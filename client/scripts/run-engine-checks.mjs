@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const clientDir = join(dirname(fileURLToPath(import.meta.url)), '..')
-const entry = process.argv[2] ?? 'src/engine/_checks.ts'
+const entry = process.argv[2] ?? 'checks/engine/_checks-core.ts'
 const name = entry.split(/[\\/]/).pop().replace(/\.tsx?$/, '')
 const outfile = join(clientDir, 'node_modules', '.cache', `${name}.cjs`)
 

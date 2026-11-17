@@ -73,7 +73,6 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     jiangwei: { active: 70, passive: 0, hand: 6 },
     jiangwei_jie: { active: 70, passive: 0, hand: 6 },
     sunquan: { active: 80, passive: 0, hand: 8 },
-    sunquan_jie: { active: 82, passive: 0, hand: 8 },
     ganning: { active: 70, passive: 0, hand: 4 },
     huanggai: { active: 70, passive: 0, hand: 4 },
     zhouyu: { active: 75, passive: 0, hand: 5 },
@@ -101,7 +100,6 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     wangyi: { active: 65, passive: -50, hand: 4 },
     wangji: { active: 70, passive: 0, hand: 6 },
     yuejin: { active: 70, passive: 0, hand: 3 },
-    simalang: { active: 60, passive: 0, hand: 3 },
     litong: { active: 70, passive: -30, hand: 4 },
     caocao_jie: { active: 35, passive: -85, hand: 3 },
     dianwei_jie: { active: 75, passive: -35, hand: 3 },
@@ -210,8 +208,6 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     caochong_jie: { active: 45, passive: -75, hand: 3 },
     mizhu: { active: 60, passive: -40, hand: 6 },
     caorui: { active: 60, passive: -45, hand: 5 },
-    liufeng: { active: 65, passive: 0, hand: 4 },
-    zhanghe: { active: 75, passive: 0, hand: 7 },
     guanqiujian: { active: 65, passive: 0, hand: 4 },
     hanhaosihuan: { active: 65, passive: 0, hand: 4 },
     shenzhaoyun: { active: 75, passive: -85, hand: 6 },
@@ -365,10 +361,6 @@ export function tauntVector(state: GameState, g: GeneralView): TauntVector {
  */
 export function tauntScore(v: TauntVector): number {
     return Math.round(v.active + v.passive * 0.65 - v.health * 0.45)
-}
-
-export function tauntOf(state: GameState, g: GeneralView): number {
-    return tauntScore(tauntVector(state, g))
 }
 
 /** 威胁度 0..3，供 targetScore 使用；主动能力和身份拉高，健康状态压低 */

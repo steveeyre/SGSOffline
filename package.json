@@ -2,6 +2,7 @@
   "name": "sgs3v3",
   "version": "1.0.0",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "workspaces": [
     "client",
     "shared"
@@ -10,7 +11,11 @@
     "dev:client": "npm run dev --workspace=client",
     "build": "npm run build --workspace=shared && npm run build --workspace=client",
     "build:standalone": "npm run build:standalone --workspace=client",
-    "check": "npm run check --workspace=client"
+    "check": "npm run check --workspace=client",
+    "check:ci": "npm run check && npm run budget:perf && npm run build:standalone && npm run budget",
+    "audit:inventory": "npm run audit:inventory --workspace=client",
+    "budget": "npm run budget --workspace=client",
+    "budget:perf": "npm run budget:perf --workspace=client"
   },
   "overrides": {
     "qs": "^6.17.1",

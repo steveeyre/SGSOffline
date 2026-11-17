@@ -41,14 +41,19 @@ export function useTooltip(delay = 1500) {
         e: React.MouseEvent,
         content: { title: string; items: { name: string; desc: string }[] }
     ) => {
+        // 拖拽出牌时扫过面板不弹提示，避免每个面板都排队计时器
+        if (document.body.classList.contains('card-dragging')) return
         posRef.current = measureAnchor(e.currentTarget, e.clientX, e.clientY)
         if (timerRef.current) clearTimeout(timerRef.current)
         timerRef.current = window.setTimeout(() => {
+            if (document.body.classList.contains('card-dragging')) return
             setTooltip({ visible: true, ...posRef.current, content })
         }, delay)
     }, [delay])
 
     const onMove = useCallback((e: React.MouseEvent) => {
+        // 拖拽期间不跟随鼠标，避免每帧更新提示位置
+        if (document.body.classList.contains('card-dragging')) return
         posRef.current = measureAnchor(e.currentTarget, e.clientX, e.clientY)
         // 如果已经显示则实时跟踪位置
         setTooltip(prev => prev.visible ? { ...prev, ...posRef.current } : prev)

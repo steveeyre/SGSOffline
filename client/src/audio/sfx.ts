@@ -2,6 +2,8 @@
  * 程序化音效：不引入音频素材，用 Web Audio 直接合成。
  * 音量刻意压得低，只做操作反馈，不抢背景音乐。
  */
+import { getSettings } from '../engine/settings'
+
 export type SfxKind = 'draw' | 'play' | 'damage' | 'heal' | 'judge' | 'skill'
 
 let ctx: AudioContext | null = null
@@ -67,6 +69,7 @@ function tone(
 }
 
 export function playSfx(kind: SfxKind): void {
+    if (getSettings().muted) return
     const ac = ensure()
     if (!ac) return
     // 同一瞬间只播一次，避免多目标连线时叠成噪音

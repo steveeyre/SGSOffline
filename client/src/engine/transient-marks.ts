@@ -1,0 +1,78 @@
+/**
+ * 结算途中的临时标记。
+ *
+ * 一批技能需要在「这张牌 / 这个角色」上挂一次性状态：无距离、本回合不计入次数、
+ * 已造成过伤害、横锋的发起者与目标、九连环的剩余目标数……这些标记由引擎在结算
+ * 过程中写入、结算完删除，既不显示给玩家，也不是武将或牌的固有属性。
+ *
+ * 过去它们一律用 `(card as any).xxx` / `(general as any).xxx` 读写：拼错字段名不会报错，
+ * 字段改名也不会被 tsc 发现，而这类标记漏读的后果是技能静默失效（肉林就是栽在这里）。
+ * 这里用模块扩展把它们声明出来，读写都走普通属性访问，拼错即编译失败。
+ */
+import type { CardCategory, CardSuit } from 'sgs3v3-shared'
+
+/** 谋溃（麹义）：一张【杀】上记录的「谁对谁宣告过哪一项」 */
+export interface MoukuiJingMark {
+    ownerIdx: number
+    targetIdx: number
+    mode: 'draw' | 'discard' | 'both'
+}
+
+declare module 'sgs3v3-shared' {
+    interface Card {
+        /** 此牌无距离限制（奔袭、奇才等） */
+        noRange?: boolean
+        /** 此牌不计入本回合的使用次数（流兵、咆哮等） */
+        noAttackLimit?: boolean
+        /** 此牌已经造成过伤害（谋溃、侵凌按此结算） */
+        didDamage?: boolean
+        /** 侻失（彭羕）：本次使用是否已造成伤害（用于第三次未造成伤害后封印嚣翻） */
+        __tuishiPending?: boolean
+        __tuishiHit?: boolean
+        /** 九连环：还需要依次结算的目标数 */
+        __ljPending?: number
+        /** 花色视为（流兵：第一张【杀】视为方块） */
+        suitOverride?: CardSuit
+        /** 合击：发起者在场上的下标 */
+        __hejiUser?: number
+        /** 合击：待依次结算的目标下标 */
+        __hejiTargets?: number[]
+        /** 此牌不能被【闪】响应（诈降等） */
+        unavoidable?: boolean
+        /** 横锋：发起者在场上的下标 */
+        tanfengOwner?: number
+        /** 横锋：目标在场上对的下标 */
+        tanfengTarget?: number
+        /** 此牌造成的伤害无视防具（青釭剑、贯石斧等虚拟牌） */
+        ignoreArmor?: boolean
+        /** 流矢（曹性）：伤害成立时目标手牌上限-1 */
+        liushi?: boolean
+        /** 矫诏：被视为此牌之前的原始牌 */
+        jiaozhaoOriginal?: Card
+        /** 谋溃：记录在【杀】上的宣告 */
+        __moukuiJing?: MoukuiJingMark[]
+        /** 透髓（成济）：抵消此【杀】所需的【闪】数 */
+        requiredDodges?: number
+        /** 同协（赵俨）：这张【杀】的唯一目标，结算结束后触发同协后续 */
+        __tongxieTarget?: number
+    }
+
+    interface GeneralInstance {
+        /** 盈门/评鉴（界许劭）：本阶段已用过的技能类别，防止同类重复 */
+        yingyuanCategories?: CardCategory[]
+        /** 流兵（界徐盛）：本回合已经用过的回合序号 */
+        liubingTurn?: number
+        /** 审时（谋法正）：当前是否为阴 */
+        shenshiYin?: boolean
+        /** 审时（阴）：交给对方的牌，用于回合结束时判断是否仍在其区域 */
+        shenshiGiftCardId?: string
+        shenshiGiftReceiverIndex?: number
+        shenshiGiftTurn?: number
+        /** 弘援（诸葛瑾）：待依次交牌的角色下标（与 GeneralInstance 上的同名字段同源） */
+        hongyuanGiveQueue?: number[]
+        /** 清忠（界陈群）：本回合的清忠状态是否生效 */
+        qingzhongActive?: boolean
+        /** 渐营②（界沮授）：已发动过的阶段键（出牌阶段限一次） */
+        jianyingUsePhase?: string
+    }
+}

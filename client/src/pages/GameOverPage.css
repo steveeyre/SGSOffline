@@ -100,6 +100,28 @@
     color: #9aa7b3;
 }
 
+/* 「技能发动」下的逐项技能明细 */
+.battle-stats-table .stat-skill-row td {
+    padding: 2px 10px;
+    border-bottom: none;
+    font-size: 12px;
+}
+
+.battle-stats-table .stat-skill-row .stat-label {
+    padding-left: 26px;
+    color: #8f8168;
+}
+
+.battle-stats-table .stat-skill-row .stat-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbb27c;
+}
+
+.battle-stats-table .stat-skill-row .stat-value.foe {
+    color: #7f8b96;
+}
+
 .gameover-seed {
     display: flex;
     align-items: center;

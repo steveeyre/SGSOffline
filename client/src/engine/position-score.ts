@@ -89,7 +89,7 @@ export function slotOf(faction: Faction, position: Position): SlotKey {
 }
 
 const SKILL_HINTS: Array<[RegExp, Partial<GeneralTraits>]> = [
-    [/yiji|rende|jieyin|qingnang|mingce|zhichi|qice|zhiyu|huituo|mingjian|ziyuan|jujia|xianzhou|qieting|danxin|shenxing|bingyi|renxin|xianzhu|qiaoyan|qingjian/, { support: 1, anchor: 1 }],
+    [/yiji|rende|jieyin|qingnang|mingce|zhichi|qice|zhiyu|huituo|mingjian|ziyuan|jujia|xianzhou|qieting|shenxing|bingyi|renxin|xianzhu|qiaoyan|qingjian/, { support: 1, anchor: 1 }],
     [/wusheng|paoxiao|tieqi|wushuang|mengjin|jianchu|qiangxi|duwu|liegong|juece|mieji|fencheng|xiongluan|quanji|jiangchi|zhanshen|lihuo|qingxi|duanbing|juedi|qiaobian/, { offense: 1 }],
     [/qixi|tuxi|guose|luoshen|fanjian|luanwu|wansha|duanliang|qianxi|tiaoxin|zongxuan|zhiyan|bingyi|weimu|kongcheng|fangzhu|yinfeng|juejing|qianxun|zhenwei/, { control: 1 }],
     [/qingguo|jijiu|longdan|jiuzhu|tianxiang|liuli|weimu|kongcheng|fangzhu|yinfeng|renxin|qiaoyan|xianzhu|juejing|buqu|ganglie|jueqing/, { survive: 1 }],
@@ -232,6 +232,7 @@ function positionFit(
         }
     }
 
+    const total = POSITION_BASE[slot] + traitFit + roleBias + override + synergy + matchup
     const reasons = [slotText(slot), `定位：${POSITION_ROLE_LABEL[role]}`]
     if (roleBias !== 0) reasons.push(`定位适配 ${roleBias > 0 ? '+' : ''}${roleBias}`)
     if (override > 0) reasons.push(`位置先验 +${override}`)
@@ -241,7 +242,6 @@ function positionFit(
     if (slot === 'coldCommander') reasons.push('冷方主帅第 1 回合先动、起手 4 牌')
     if (slot === 'warmCommander') reasons.push('暖方主帅起手 5 牌，但第一轮最后行动')
 
-    const total = POSITION_BASE[slot] + traitFit + roleBias + override + synergy + matchup
     return {
         position,
         slot,
@@ -313,8 +313,6 @@ export function rankDeployments(
     for (const group of combinations(team, take)) {
         // 配合只在上阵的这三人之间计算；替补席不该给正选加成
         const groupCtx: PositionContext = ctx.team ? { ...ctx, team: group } : ctx
-        const score = (def: GeneralDefinition, position: Position) =>
-            scoreOf ? scoreOf(def, position, groupCtx) : positionFit(def, position, groupCtx).total
         for (const slots of positionAssignments(take)) {
             const assignment: Record<Position, GeneralDefinition | null> = {
                 commander: null, flankA: null, flankB: null,
@@ -323,9 +321,11 @@ export function rankDeployments(
             let total = 0
             slots.forEach((position, index) => {
                 const def = group[index]
-                const value = score(def, position)
+                // 原先 score() 与 positions.push 各算一次 positionFit，同一组输入算了两遍
+                const fit = positionFit(def, position, groupCtx)
+                const value = scoreOf ? scoreOf(def, position, groupCtx) : fit.total
                 assignment[position] = def
-                positions.push({ ...positionFit(def, position, groupCtx), total: value })
+                positions.push({ ...fit, total: value })
                 total += value
             })
             results.push({ assignment, total, positions })

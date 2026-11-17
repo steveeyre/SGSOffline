@@ -1,11 +1,12 @@
-import { BattleSideStats, BattleStats, Card, Faction, GameState, GeneralInstance } from 'sgs3v3-shared'
-import { getGeneralById } from './generals'
+import { BattleSideStats, BattleStats, Card, Faction, GameState, GeneralInstance, LogMeta } from 'sgs3v3-shared'
 
 /** 本局战绩累计：赛后结算页读取，结算过程中只累加、不回溯 */
 function blankSide(): BattleSideStats {
     return {
         skillUses: 0,
-        draws: 0,
+        skillUsesByName: {},
+        assists: 0,
+        selfDraws: 0,
         damageDealt: 0,
         damageToEnemy: 0,
         kills: 0,
@@ -17,6 +18,14 @@ function blankSide(): BattleSideStats {
 export function ensureBattleStats(state: GameState): BattleStats {
     if (!state.battleStats) {
         state.battleStats = { warm: blankSide(), cool: blankSide() }
+    }
+    // 旧存档里的战绩没有新版明细字段，读到时补齐
+    for (const side of [state.battleStats.warm, state.battleStats.cool]) {
+        if (!side.skillUsesByName) side.skillUsesByName = {}
+        const legacy = side as BattleSideStats & { draws?: number }
+        if (legacy.assists === undefined) legacy.assists = 0
+        if (legacy.selfDraws === undefined) legacy.selfDraws = 0
+        delete legacy.draws
     }
     return state.battleStats
 }
@@ -57,45 +66,125 @@ export function recordKill(
     sideOf(ensureBattleStats(state), attacker.faction).kills += 1
 }
 
-/** 日志 `【武将名】发动【技能】` 是技能真正发动的统一文案；“可发动”询问不计 */
-export function recordSkillLog(state: GameState, text: string): void {
-    const matched = /^【([^】]+)】发动【/.exec(text)
-    if (!matched) return
-    const owner = state.generals.find(
-        (g) => (getGeneralById(g.generalId)?.name ?? g.generalId) === matched[1],
-    )
+/**
+ * 技能发动的日志证据。
+ *
+ * 大多数技能会写一条明确的“发动【技能】”；少数锁定技/被动技只留下
+ * “【角色】【技能】…”的结算明细。明细既可能一次发动写多条（判定、分步结算），
+ * 也可能与明确发动混用。这里按（阵营，技能名）记录：
+ * - 明细先到：逐条计数，但同一技能的连续明细只算一次；
+ * - 之后出现明确发动：说明明细只是同一次发动的分步日志，把已计的数量回滚。
+ */
+type SkillEvidence = { activated: boolean; details: number }
+const skillEvidence = new WeakMap<GameState, Map<string, SkillEvidence>>()
+
+/** 技能真正发动时累加；“可发动”询问不会生成 skillName */
+export function recordSkillMeta(state: GameState, meta: LogMeta): void {
+    if (!meta.skillName || meta.actorSeat === undefined) return
+    const owner = state.generals[meta.actorSeat]
     if (!owner) return
-    sideOf(ensureBattleStats(state), owner.faction).skillUses += 1
+    let bag = skillEvidence.get(state)
+    if (!bag) {
+        bag = new Map()
+        skillEvidence.set(state, bag)
+    }
+    const key = `${owner.faction}|${meta.skillName}`
+    const evidence = bag.get(key) ?? { activated: false, details: 0 }
+    bag.set(key, evidence)
+    const side = sideOf(ensureBattleStats(state), owner.faction)
+
+    if (meta.skillDetail) {
+        if (evidence.activated) return
+        const prev = state.log[state.log.length - 2]?.meta
+        if (prev?.skillDetail && prev.actorSeat === meta.actorSeat && prev.skillName === meta.skillName) return
+        evidence.details += 1
+        side.skillUses += 1
+        side.skillUsesByName[meta.skillName] = (side.skillUsesByName[meta.skillName] ?? 0) + 1
+        return
+    }
+
+    if (!evidence.activated) {
+        evidence.activated = true
+        if (evidence.details > 0) {
+            side.skillUses = Math.max(0, side.skillUses - evidence.details)
+            const counted = (side.skillUsesByName[meta.skillName] ?? 0) - evidence.details
+            if (counted > 0) side.skillUsesByName[meta.skillName] = counted
+            else delete side.skillUsesByName[meta.skillName]
+            evidence.details = 0
+        }
+    }
+    side.skillUses += 1
+    side.skillUsesByName[meta.skillName] = (side.skillUsesByName[meta.skillName] ?? 0) + 1
 }
 
 /**
- * 摸牌归属：牌堆摸出的牌先记 id，落到某名角色手牌时再计入该方「补牌」。
- * 这样获得/抢夺来的牌不会被算成摸牌，摸到后又立即用掉也不会漏计。
+ * 摸牌归属：牌堆摸出的牌先记 id 与来源，落到某名角色手牌时再结算。
+ * - 摸牌阶段保底 2 张：base，不计入过牌/补牌；
+ * - 牌本身的效果（无中生有、五谷丰登）：cause='card'，不计入；
+ * - 其余牌堆摸牌落入某方手牌：
+ *   - 由该方其他角色（当前回合角色）技能带来 → 补牌；
+ *   - 自己技能摸到 → 过牌。
+ * 获得/抢夺来的牌不会经过牌堆记录，因此不会被算成过牌。
  */
-const drawnCardIds = new WeakMap<GameState, Set<string>>()
+type DeckDrawInfo = { base?: boolean; cause?: 'card' }
+const drawnCardInfo = new WeakMap<GameState, Map<string, DeckDrawInfo>>()
 
-export function noteDeckDraws(state: GameState, cards: Card[]): void {
+export function noteDeckDraws(
+    state: GameState,
+    cards: Card[],
+    info: DeckDrawInfo = {},
+): void {
     if (cards.length === 0) return
-    let ids = drawnCardIds.get(state)
-    if (!ids) {
-        ids = new Set<string>()
-        drawnCardIds.set(state, ids)
+    let map = drawnCardInfo.get(state)
+    if (!map) {
+        map = new Map()
+        drawnCardInfo.set(state, map)
     }
-    for (const card of cards) ids.add(card.id)
+    for (const card of cards) map.set(card.id, info)
 }
 
-/** 手牌新增时调用：只返回其中来自牌堆、尚未结算过的张数 */
-export function takeDeckDrawCount(state: GameState, addedIds: string[]): number {
-    const ids = drawnCardIds.get(state)
-    if (!ids || addedIds.length === 0) return 0
-    let count = 0
+export interface DeckDrawClaim {
+    /** 自身技能过牌 */
+    selfDraws: number
+    /** 令队友摸牌 */
+    assists: number
+    /** 本次确认属于牌堆摸到的牌，供“交给队友”去重 */
+    deckIds: Set<string>
+}
+
+/**
+ * 手牌新增时调用：结算其中来自牌堆的牌，并按来源分到过牌/补牌。
+ * 当前回合角色与摸牌角色同阵营且不是本人时，视为队友技能带来的补牌。
+ */
+export function claimDeckDraws(
+    state: GameState,
+    owner: GeneralInstance,
+    addedIds: string[],
+): DeckDrawClaim {
+    const result: DeckDrawClaim = { selfDraws: 0, assists: 0, deckIds: new Set() }
+    const map = drawnCardInfo.get(state)
+    if (!map || addedIds.length === 0) return result
+    const active = state.generals[state.activeGeneralIndex]
     for (const id of addedIds) {
-        if (ids.delete(id)) count += 1
+        const info = map.get(id)
+        if (!info) continue
+        map.delete(id)
+        result.deckIds.add(id)
+        if (info.base || info.cause === 'card') continue
+        if (active?.alive && active.faction === owner.faction && active !== owner) result.assists += 1
+        else result.selfDraws += 1
     }
-    return count
+    return result
 }
 
-export function recordDraws(state: GameState, owner: GeneralInstance, count: number): void {
-    if (count <= 0) return
-    sideOf(ensureBattleStats(state), owner.faction).draws += count
+export function recordDraws(
+    state: GameState,
+    owner: GeneralInstance,
+    selfDraws: number,
+    assists: number,
+): void {
+    if (selfDraws <= 0 && assists <= 0) return
+    const side = sideOf(ensureBattleStats(state), owner.faction)
+    if (selfDraws > 0) side.selfDraws += selfDraws
+    if (assists > 0) side.assists += assists
 }

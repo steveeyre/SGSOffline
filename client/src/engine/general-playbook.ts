@@ -3,7 +3,7 @@
  *
  * 通用规则 AI 只读这里的结论，不再在各处重复写技能名判断；
  * 新增武将时在此登记一条即可被拆牌、弃牌、选目标等逻辑共用。
- * 这里的每条结论都必须与 game-actions.ts 的实际结算一致，否则 AI 会做出引擎拒绝的操作。
+ * 这里的每条结论都必须与 game-actions/index.ts 的实际结算一致，否则 AI 会做出引擎拒绝的操作。
  *
  * 已登记：奇才（拆牌目标过滤）、杀伤害加成来源、青囊（主动治疗）、拆牌位选择、
  * 断粮（合法目标）、解烦（目标阵营）、崩坏与将驰（选项取舍）、胆守（牌差取舍）。
@@ -16,7 +16,7 @@ export type GeneralView = GameState['generals'][number]
 /**
  * 奇才（黄月英/界黄月英）：其他角色弃置其装备区里的防具牌时，取消之。
  *
- * 判定只看技能 id：game-actions.ts 的 TRICK_TARGET_CARD_PICK 对拥有【奇才】的角色
+ * 判定只看技能 id：game-actions/index.ts 的 TRICK_TARGET_CARD_PICK 对拥有【奇才】的角色
  * 一律取消防具的弃置（removeCardFromHandOrEquip 那条路径另加了界黄月英限定，两处不一致）。
  * 手册按更宽的那条走，否则 AI 选防具会被引擎拒绝，整张拆/顺锦囊白费。
  */
@@ -67,7 +67,7 @@ export interface SlashBonus {
 /**
  * 该角色打出【杀】时能吃到的伤害加成，只算公开可判断的来源。
  *
- * 必须与 game-actions.ts 的 calcKillDamage 对齐，否则 AI 会误判「这一刀痛不痛」，
+ * 必须与 game-actions/index.ts 的 calcKillDamage 对齐，否则 AI 会误判「这一刀痛不痛」，
  * 从而错判该不该留【闪】。
  *
  * 酒只绑定紧跟着的那一张【杀】。结算 current 时酒还没被 consumeWineBonus 清掉，
@@ -115,10 +115,13 @@ export function slashDamageBonus(
  * 弃的是手牌（不含装备区），限一次由 skillsUsedThisTurn 记录。
  * 通用出牌表此前没有为它生成候选，自对弈 400 局里华佗 1354 次出牌决策一次都没发动过青囊。
  */
-export function canUseQingnang(general: GeneralView): boolean {
-    return hasSkillOf(general, 'huatuo_qingnang')
-        && !general.skillsUsedThisTurn.includes('huatuo_qingnang')
-        && general.hand.length > 0
+export function canUseQingnang(general: GeneralView, currentTurn?: number): boolean {
+    if (!hasSkillOf(general, 'huatuo_qingnang') || general.hand.length === 0) return false
+    // 界华佗：弃置红色牌才能在本阶段再发动一次，否则本回合已用掉
+    if (general.generalId === 'huatuo_jie') {
+        return !(general.qingnangTurn === currentTurn && !general.qingnangRepeat)
+    }
+    return !general.skillsUsedThisTurn.includes('huatuo_qingnang')
 }
 
 export interface QingnangPlan {
@@ -135,11 +138,14 @@ export function pickQingnangPlan(
     selfIndex: number,
     generals: GameState['generals'],
     playerFaction: string | undefined,
+    currentTurn?: number,
 ): QingnangPlan | null {
-    if (!canUseQingnang(general) || !playerFaction) return null
+    if (!canUseQingnang(general, currentTurn) || !playerFaction) return null
+    // 界华佗本回合已青囊过的角色不能再选（引擎按 qingnangTurn + qingnangTargets 拦截）
+    const treated = general.qingnangTurn === currentTurn ? (general.qingnangTargets ?? []) : []
     const wounded = generals
         .map((g, index) => ({ g, index }))
-        .filter(({ g }) => g.alive && g.hp < g.maxHp)
+        .filter(({ g, index }) => g.alive && g.hp < g.maxHp && !treated.includes(index))
         .sort((a, b) => {
             const aAlly = a.g.faction === playerFaction
             const bAlly = b.g.faction === playerFaction
@@ -258,7 +264,7 @@ export function pickBanghuaiChoice(hp: number, maxHp: number): 'loseHp' | 'reduc
 
 /**
  * 胆守（界朱然）：四项各只能执行一次，执行后须弃置「本次序号」张牌
- * （game-actions.ts 的 dsCost = min(dsItem, 手牌 + 装备)）。
+ * （game-actions/index.ts 的 dsCost = min(dsItem, 手牌 + 装备)）。
  *
  * 代价与收益必须按相对牌差算，否则会高估③的价值：
  *   ① 弃敌方一张（lowValueCard 取敌方最低价值牌） / 弃自己 1 张 → 牌差 0

@@ -3,26 +3,19 @@
  * 全部基于公开信息（手牌数、装备、体力、日志）与牌堆比例做估计。
  */
 import {
-    BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameState, TrickCardName,
+    BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameState, SeatRole, TrickCardName,
 } from 'sgs3v3-shared'
 import { getGeneralById, skillMatches } from './generals'
-import { DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
+import { generalHasSkill as hasSkill } from './skill-state'
+import { atMostChance, DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
 import { guessHand, teamResource } from './ai-memory'
+import { damageSeverity, damageTriggerValue, effectiveDamage, type DamageNature } from './ai-damage'
 import { slashDamageBonus } from './general-playbook'
+import { isBlackCard, isSlashCard } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
 
 const DODGE_RATE = KEY_CARD_COUNTS.dodge / DECK_SIZE
-
-function hasSkill(g: GeneralView, id: string): boolean {
-    const gid = g.generalId
-    if (g.acquiredSkills?.some((sid) => skillMatches(gid, sid, id))) return true
-    return !!getGeneralById(gid)?.skills.some((s) => skillMatches(gid, s.id, id))
-}
-
-function isBlack(card: Card): boolean {
-    return card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
-}
 
 /** n 张未知牌里至少有一张指定牌的概率 */
 function atLeastOne(rate: number, count: number): number {
@@ -81,7 +74,7 @@ export function predictSlash(
     let dodge = opts.cannotDodge ? 0 : (opts.dodgeChance ?? atLeastOne(DODGE_RATE, target.hand.length))
     const armor = target.equip.armor?.name
     if (!opts.ignoresArmor && !opts.cannotDodge) {
-        if (armor === EquipmentCardName.NIOH_SHIELD && isBlack(slash)) dodge = 1
+        if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(slash)) dodge = 1
         else if (armor === EquipmentCardName.VINE && slash.name === BasicCardName.ATTACK) dodge = 1
         else if (armor === EquipmentCardName.EIGHT_TRIGRAMS) dodge = dodge + (1 - dodge) * 0.5
     }
@@ -94,13 +87,61 @@ export function predictSlash(
     }
 }
 
-/** 决斗：按双方可动用的【杀】估计胜负（对手手里已知的杀直接算数） */
+/** 【杀】的伤害属性（火杀/雷杀/普通杀） */
+export function slashNature(card: Card): DamageNature {
+    if (card.name === BasicCardName.FIRE_SLASH || card.nature === 'fire') return 'fire'
+    if (card.name === BasicCardName.THUNDER_SLASH || card.nature === 'thunder') return 'thunder'
+    return 'normal'
+}
+
+/** 一次【杀】命中后的实际伤害：技能加成 + 酒（extra）+ 藤甲/白银狮子修正 */
+export function slashDamageAgainst(
+    state: GameState,
+    attacker: GeneralView | undefined,
+    target: GeneralView,
+    slash: Card,
+    extra = 0,
+): number {
+    const bonus = slashDamageBonus(state, attacker, target, 'current')
+    return effectiveDamage(target, {
+        amount: 1 + bonus.amount + extra,
+        nature: slashNature(slash),
+        ignoresArmor: attacker?.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD,
+    })
+}
+
+/**
+ * 属性伤害命中横置目标后的传导收益：铁索会把同点数伤害传给每一名横置角色。
+ * 只用于目标排序，不含命中概率。
+ */
+export function chainSplashValue(
+    state: GameState,
+    source: GeneralView | undefined,
+    excludeIndex: number,
+    amount: number,
+    nature: DamageNature,
+): number {
+    if (!source || nature === 'normal' || amount <= 0) return 0
+    let value = 0
+    state.generals.forEach((g, index) => {
+        if (index === excludeIndex || !g.alive || !g.chained) return
+        const severity = damageSeverity(g, { state, source, amount, nature })
+        value += (g.faction === source.faction ? -1 : 1) * severity
+    })
+    return value
+}
+
+/** 决斗：按“目标先出杀”的规则，用目标手牌里杀的数量分布估计胜负 */
 export function predictDuel(
     state: GameState, playerId: string, ourSlashes: number, target: GeneralView,
 ): { winChance: number; expectedDamage: number } {
-    const theirs = guessHand(state, playerId, state.generals.indexOf(target)).expected.slash
-    const margin = ourSlashes - theirs
-    const winChance = margin >= 2 ? 0.92 : margin >= 1 ? 0.78 : margin >= 0.5 ? 0.6 : margin >= 0 ? 0.45 : 0.2
+    const guess = guessHand(state, playerId, state.generals.indexOf(target))
+    const known = guess.known.filter((c) => c.name === BasicCardName.ATTACK).length
+    const unknownRate = guess.unknown > 0
+        ? Math.max(0, guess.expected.slash - known) / guess.unknown
+        : 0
+    // 目标杀数不超过我们手里的杀数时，先出杀的一方会先接不上
+    const winChance = atMostChance(guess.unknown, unknownRate, Math.floor(ourSlashes) - known)
     return { winChance, expectedDamage: winChance }
 }
 
@@ -128,14 +169,228 @@ export function predictAoe(state: GameState, playerId: string, kind: 'barbarians
     return { enemyLoss, allyLoss, net: enemyLoss - allyLoss }
 }
 
+export interface AoeTargetEvaluation {
+    index: number
+    ally: boolean
+    commander: boolean
+    immune: boolean
+    answerChance: number
+    hitChance: number
+    lethal: boolean
+    triggerValue: number
+    severity: number
+    contribution: number
+}
+
+export interface AoeEvaluation {
+    targets: AoeTargetEvaluation[]
+    enemyLoss: number
+    allyLoss: number
+    net: number
+    /** 团队总价值，单位与 1 点体力同量级（约 14 分） */
+    score: number
+    expectedHits: number
+    ownCommanderLethal: number
+    enemyCommanderLethal: number
+    allImmune: boolean
+}
+
+function weijingReady(g: GeneralView, state: GameState): boolean {
+    if (!hasSkill(g, 'luzhi_weijing')) return false
+    const round = state.roundState?.roundNumber ?? 0
+    return g.weijingRound === undefined || g.weijingRound !== round
+}
+
+/** 八卦阵 / 卧龙八阵：没有防具时的虚拟【闪】判定 */
+function hasBaguaArmor(g: GeneralView): boolean {
+    if (g.equip.armor) return g.equip.armor.name === EquipmentCardName.EIGHT_TRIGRAMS
+    return hasSkill(g, 'wolong_bazhen')
+}
+
+function unknownAtLeastOne(rate: number, count: number): number {
+    if (count <= 0) return 0
+    return Math.min(0.95, 1 - Math.pow(1 - Math.max(0, Math.min(0.95, rate)), count))
+}
+
+/** 目标实际手牌里能打出【杀】/【闪】的确定答案（只用于己方明牌） */
+function exactAoeAnswer(g: GeneralView, kind: 'barbarians' | 'arrows', state: GameState): boolean {
+    if (weijingReady(g, state)) return true
+    if (kind === 'arrows') {
+        if (g.hand.some((c) => c.name === BasicCardName.DODGE)) return true
+        if (hasSkill(g, 'zhaoyun_longdan') && g.hand.some(isSlashCard)) return true
+        if (hasSkill(g, 'zhenji_qingguo') && g.hand.some(isBlackCard)) return true
+        if (hasSkill(g, 'shenzhaoyun_longhun') && g.hand.some((c) => c.suit === CardSuit.CLUB)) return true
+        return false
+    }
+    if (g.hand.some(isSlashCard)) return true
+    if (hasSkill(g, 'zhaoyun_longdan') && g.hand.some((c) => c.name === BasicCardName.DODGE)) return true
+    if ((hasSkill(g, 'guanyu_wusheng') || hasSkill(g, 'guanyu_jie_wusheng'))
+        && g.hand.some((c) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND)) return true
+    return false
+}
+
+/** 敌人未知手牌里由技能转化出答案的概率 */
+function conversionAnswerChance(
+    g: GeneralView,
+    kind: 'barbarians' | 'arrows',
+    guess: ReturnType<typeof guessHand>,
+): number {
+    const known = guess.known
+    const unknown = guess.unknown
+    const knownRate = (kindOf: (c: Card) => boolean, expected: number): number => {
+        if (known.some(kindOf)) return 1
+        const knownCount = known.filter(kindOf).length
+        const rate = unknown > 0 ? Math.max(0, expected - knownCount) / unknown : 0
+        return unknownAtLeastOne(rate, unknown)
+    }
+    let chance = 0
+    const add = (value: number) => {
+        chance = 1 - (1 - chance) * (1 - value)
+    }
+    if (kind === 'arrows') {
+        if (hasSkill(g, 'zhaoyun_longdan')) {
+            add(knownRate(isSlashCard, guess.expected.slash))
+        }
+        if (hasSkill(g, 'zhenji_qingguo')) {
+            add(knownRate(isBlackCard, known.length * 0.5 + unknown * 0.5))
+        }
+        if (hasSkill(g, 'shenzhaoyun_longhun')) {
+            add(knownRate((c) => c.suit === CardSuit.CLUB, known.length * 0.25 + unknown * 0.25))
+        }
+    } else {
+        if (hasSkill(g, 'zhaoyun_longdan')) {
+            add(knownRate((c) => c.name === BasicCardName.DODGE, guess.expected.dodge))
+        }
+        if (hasSkill(g, 'guanyu_wusheng') || hasSkill(g, 'guanyu_jie_wusheng')) {
+            add(knownRate((c) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND,
+                known.length * 0.5 + unknown * 0.5))
+        }
+    }
+    return chance
+}
+
+function aoeAnswerChance(
+    state: GameState,
+    playerId: string,
+    index: number,
+    kind: 'barbarians' | 'arrows',
+    ally: boolean,
+): number {
+    const g = state.generals[index]
+    if (weijingReady(g, state)) return 1
+    if (ally) {
+        if (exactAoeAnswer(g, kind, state)) return 1
+        return kind === 'arrows' && hasBaguaArmor(g) ? 0.5 : 0
+    }
+    const guess = guessHand(state, playerId, index)
+    let chance = guess.atLeastOne(kind === 'barbarians' ? 'slash' : 'dodge')
+    chance = 1 - (1 - chance) * (1 - conversionAnswerChance(g, kind, guess))
+    if (kind === 'arrows' && hasBaguaArmor(g)) {
+        chance = 1 - (1 - chance) * 0.5
+    }
+    return Math.min(1, chance)
+}
+
+function aoeImmune(
+    state: GameState,
+    g: GeneralView,
+    kind: 'barbarians' | 'arrows',
+    card: Card | undefined,
+): boolean {
+    if (g.equip.armor?.name === EquipmentCardName.VINE) return true
+    if (kind === 'barbarians' && hasSkill(g, 'zhurong_juxiang')) return true
+    if (card && isBlackCard(card)
+        && (hasSkill(g, 'jiaxu_weimu') || hasSkill(g, 'jiaxu_jie_weimu'))) return true
+    if ((hasSkill(g, 'chengong_zhichi') || hasSkill(g, 'chengong_jie_zhichi'))
+        && g.zhichiImmuneTurn !== undefined
+        && g.zhichiImmuneTurn === state.activeGeneralIndex) return true
+    return false
+}
+
 /**
- * 延时锦囊真正生效的概率：判定花色会解除，且对方有改判将时更容易被改掉。
- * 乐不思蜀判定♥解除，兵粮寸断判定♣解除，基础概率都按 25% 估。
+ * 群体锦囊的团队价值：逐目标判断能否响应、是否免疫、挨打后谁赚谁亏，
+ * 并把主帅濒死与卖血将收益单独计价。老版 `predictAoe` 把施放者自己也当成
+ * 目标，也没有技能转化与技能收益，只保留给回归检查做对照。
+ */
+export function evaluateAoe(
+    state: GameState,
+    playerId: string,
+    kind: 'barbarians' | 'arrows',
+    card?: Card,
+    sourceIndex: number = state.activeGeneralIndex,
+): AoeEvaluation {
+    const faction = state.players[playerId]?.faction
+    const source = state.generals[sourceIndex]
+    const targets: AoeTargetEvaluation[] = []
+    let enemyLoss = 0
+    let allyLoss = 0
+    let score = 0
+    let expectedHits = 0
+    let ownCommanderLethal = 0
+    let enemyCommanderLethal = 0
+    let allImmune = true
+
+    state.generals.forEach((g, index) => {
+        if (!g.alive || index === sourceIndex) return
+        const ally = g.faction === faction
+        const commander = g.seatRole === SeatRole.COMMANDER
+        const immune = aoeImmune(state, g, kind, card)
+        if (!immune) allImmune = false
+        const answerChance = immune ? 1 : aoeAnswerChance(state, playerId, index, kind, ally)
+        const hitChance = immune ? 0 : 1 - answerChance
+        const lethal = g.hp <= 1
+        const triggerValue = lethal ? 0 : damageTriggerValue(g, { state, source, card })
+        const severity = lethal ? 0 : damageSeverity(g, { state, source, card })
+        let contribution = 0
+        if (hitChance > 0) {
+            expectedHits += hitChance
+            if (lethal) {
+                if (ally) {
+                    contribution = commander ? -500 : -100
+                    if (commander) ownCommanderLethal += hitChance
+                } else {
+                    contribution = commander ? 500 : 100
+                    if (commander) enemyCommanderLethal += hitChance
+                }
+            } else {
+                // 打到 1 体力会为下一次收人铺路，轻微加权
+                const next = g.hp === 2 ? 3 : 0
+                contribution = (severity + next) * (ally ? -1 : 1)
+            }
+            if (ally) allyLoss += hitChance
+            else enemyLoss += hitChance
+        }
+        score += hitChance * contribution
+        targets.push({
+            index, ally, commander, immune, answerChance, hitChance, lethal,
+            triggerValue, severity, contribution,
+        })
+    })
+
+    return {
+        targets,
+        enemyLoss,
+        allyLoss,
+        net: enemyLoss - allyLoss,
+        score,
+        expectedHits,
+        ownCommanderLethal,
+        enemyCommanderLethal,
+        allImmune,
+    }
+}
+
+/**
+ * 延时锦囊真正生效的概率：判定花纹会解除，且对方有改判将时更容易被改掉。
+ * 乐不思蜀判定♥解除、兵粮寸断判定♣解除，四色在牌堆里大致均分，基础解除率 1/4；
+ * 每名改判将按“手里至少有一张该花色”的概率折算。
  */
 export function delayedSuccessChance(state: GameState, target: GeneralView): number {
     const escapeRate = 0.25
-    const helpers = judgeHelpers(state, target.faction).length
-    const escape = Math.min(0.95, escapeRate + helpers * 0.2)
+    const helpers = judgeHelpers(state, target.faction)
+    const helperEscape = 1 - helpers.reduce(
+        (miss, g) => miss * Math.pow(0.75, g.hand.length), 1)
+    const escape = Math.min(0.95, 1 - (1 - escapeRate) * (1 - helperEscape))
     return 1 - escape
 }
 
@@ -286,6 +541,6 @@ export function dodgeHoldValue(
 /** 判定系武将（鬼才 / 鬼道 / 缓释）是否在指定阵营里 */
 export function judgeHelpers(state: GameState, faction: string | undefined): GeneralView[] {
     return state.generals.filter((g) => g.alive && g.faction === faction && g.hand.length > 0 &&
-        (hasSkill(g, 'simayi_guicai') || hasSkill(g, 'simayi_jie_guicai') ||
+        (hasSkill(g, 'simayi_guicai') ||
             hasSkill(g, 'zhangjiao_guidao') || hasSkill(g, 'zhugejin_huanshi')))
 }

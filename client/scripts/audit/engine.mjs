@@ -1,5 +1,5 @@
 /**
- * 引擎侧执行器：把 src/engine/_audit.ts 打成 CJS，按 spec 分片并行跑，再合并 JSONL。
+ * 引擎侧执行器：把 checks/engine/_audit.ts 打成 CJS，按 spec 分片并行跑，再合并 JSONL。
  * 每个分片是独立进程，因此全局 RNG 互不干扰。
  */
 import { build } from 'esbuild'
@@ -38,7 +38,7 @@ export async function ensureBundle() {
     mkdirSync(dirname(BUNDLE), { recursive: true })
     const temp = `${BUNDLE}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`
     await build({
-        entryPoints: [join(clientDir, 'src/engine/_audit.ts')],
+        entryPoints: [join(clientDir, 'checks/engine/_audit.ts')],
         bundle: true,
         platform: 'node',
         format: 'cjs',

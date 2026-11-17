@@ -1,7 +1,7 @@
-import type { GameState, LogEntry } from 'sgs3v3-shared'
+import type { GameState, LogEntry, LogMeta } from 'sgs3v3-shared'
 import { getGeneralById } from './generals'
 import { cardFullName } from './card-utils'
-import { readStorageItem, removeStorageItem } from './storage-keys'
+import { readStorageItem } from './storage-keys'
 
 /**
  * 玩家对局日志：记录每一手的操作、参与武将与该手产生的引擎日志，
@@ -173,30 +173,20 @@ export function captureSnapshot(state: GameState): DecisionSnapshot {
     }
 }
 
-const KEY_TRICKS = ['桃园结义', '五谷丰登', '万箭齐发', '南蛮入侵', '决斗', '借刀杀人', '铁索连环', '无懈可击', '火攻']
-
 /**
  * 关键事件标记：把复盘搜索范围压到“可能出问题的一手”。
- * 既看这一手产生的引擎日志，也看快照之间的血量/手牌落差。
+ * 事件来自日志写入边界生成的结构化标签，这里不再解析中文文案；
+ * 另外补充快照之间的血量/手牌落差。
  */
-export function detectKeyEvents(logs: string[], before: DecisionSnapshot, after: DecisionSnapshot): string[] {
+export function detectKeyEvents(
+    before: DecisionSnapshot,
+    after: DecisionSnapshot,
+    metas: Array<LogMeta | undefined> = [],
+): string[] {
     const events = new Set<string>()
-    const text = logs.join('\n')
-    if (/阵亡|死亡/.test(text)) events.add('death')
-    if (/濒死|求桃/.test(text)) events.add('dying')
-    if (/主帅/.test(text) && /受到|濒死|阵亡/.test(text)) events.add('commander_hit')
-    if (/无懈可击/.test(text)) events.add('negate')
-    for (const trick of KEY_TRICKS) {
-        if (text.includes(trick)) {
-            events.add(`trick:${trick}`)
-            break
-        }
+    for (const meta of metas) {
+        for (const flag of meta?.flags ?? []) events.add(flag)
     }
-    if (/觉醒/.test(text)) events.add('awaken')
-    if (/限定技/.test(text)) events.add('limited_skill')
-    if (/判定/.test(text)) events.add('judge')
-    if (/闪电/.test(text)) events.add('lightning')
-    if (/摸[了得]?\s*\d+\s*张/.test(text) && /摸\s*[3-9]\s*张/.test(text)) events.add('big_draw')
 
     let handSwing = 0
     let hpSwing = 0
@@ -252,10 +242,6 @@ export function beginMatchLog(
         actions: [],
         decisions: [],
     }
-}
-
-export function isMatchLogging(): boolean {
-    return current !== null
 }
 
 /** 未结束对局的全量记录：断点续局时随局面一起落盘 */
@@ -348,7 +334,13 @@ export function recordDecision(state: GameState, input: DecisionInput): void {
         snapshot: input.snapshot,
         candidates: input.candidates,
         chosen: input.chosen,
-        events: detectKeyEvents(input.logs, input.snapshot, after),
+        events: detectKeyEvents(
+            input.snapshot,
+            after,
+            input.logFrom !== undefined
+                ? state.log.slice(input.logFrom).map((entry) => entry.meta)
+                : [],
+        ),
         logs: input.logs,
     })
 }
@@ -407,11 +399,6 @@ export function listMatchLogs(): MatchLogRecord[] {
     } catch {
         return []
     }
-}
-
-export function clearMatchLogs(): void {
-    const store = safeStorage()
-    if (store) removeStorageItem(store, STORAGE_KEY)
 }
 
 export function exportMatchLogs(): string {

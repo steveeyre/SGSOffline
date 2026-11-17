@@ -53,7 +53,3 @@ export function wait(base: number): Promise<void> {
     if (d <= 0) return Promise.resolve()
     return new Promise((resolve) => window.setTimeout(resolve, d))
 }
-
-export function staggerDelay(index: number, base: number): number {
-    return scaled(index * base)
-}

@@ -4,14 +4,6 @@
  */
 export type GeneralRole = 'core' | 'damage' | 'tank' | 'support' | 'control'
 
-export const ROLE_LABEL: Record<GeneralRole, string> = {
-    core: '核心',
-    damage: '输出',
-    tank: '盾将',
-    support: '辅助',
-    control: '控制',
-}
-
 /** 武将定位（按主要职责排序，首位即主定位） */
 export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     // 魏
@@ -31,7 +23,6 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     wangyi: ['control', 'support'],
     wangji: ['core', 'control'],
     yuejin: ['damage'],
-    simalang: ['support'],
     litong: ['damage'],
     caocao: ['tank', 'core'],
     caocao_jie: ['tank', 'core'],
@@ -62,7 +53,6 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     sunqian_jie: ['support', 'core'],
     // 吴
     sunquan: ['core'],
-    sunquan_jie: ['core'],
     ganning: ['control'],
     ganning_jie: ['control'],
     huanggai: ['damage'],
@@ -173,8 +163,6 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     caochong_jie: ['tank', 'support'],
     mizhu: ['support', 'core'],
     caorui: ['support', 'tank'],
-    liufeng: ['control', 'damage'],
-    zhanghe: ['control', 'core'],
     // 洛书版扩展（六）
     xuezong: ['control', 'support'],
     jiangqin: ['control', 'support'],
@@ -183,6 +171,13 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     qiaozhou: ['support', 'core'],
     liuyan: ['damage', 'core'],
     lvbu_jie: ['damage'],
+    // 族王氏
+    wanghun_zu: ['support', 'core'],
+    wanglun_zu: ['control', 'damage'],
+    wangguang_zu: ['core', 'damage'],
+    // 族荀采 / 族荀谌
+    xuncai_zu: ['damage', 'core'],
+    xunchen_zu: ['control', 'core'],
 }
 
 export function rolesOf(generalId: string): GeneralRole[] {
@@ -240,11 +235,4 @@ function synergyId(generalId: string): string {
 /** 两名武将之间的配合权重（无配合返回 0） */
 export function synergyWeight(a: string, b: string): number {
     return SYNERGY_MAP.get(`${synergyId(a)}|${synergyId(b)}`) ?? 0
-}
-
-/** 某武将的搭档列表（调试与选将提示用） */
-export function partnersOf(generalId: string): string[] {
-    const id = synergyId(generalId)
-    return SYNERGY.filter(([a, b]) => a === id || b === id)
-        .map(([a, b]) => (a === id ? b : a))
 }

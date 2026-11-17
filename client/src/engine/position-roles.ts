@@ -94,12 +94,41 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 新增武将：田畴（善刀全场发牌后压制）、崔琰（雅俊/尊嫡补牌与移装备）
     tianchou: 'support',
     cuiyan: 'support',
+    // 洛书扩充（2026-11）：周旋/百出偏过牌，龙怒与追命偏进攻，盈门/渐专/忍戒偏控制与续航
+    xunyou_zu: 'card',
+    chenqun_zu: 'support',
+    chentai_zu: 'blade',
+    luyusheng_zu: 'support',
+    lujing_zu: 'blade',
+    lukang_zu: 'card',
+    yangxiu_zu: 'control',
+    yangzhong_zu: 'control',
+    wangling_zu: 'blade',
+    zhanghe_sp: 'card',
+    xushao_jie: 'support',
+    machao_zhuan: 'blade',
+    liubei_shen: 'blade',
+    caoshuang_mou: 'control',
+    simayi_shen: 'control',
+    yanyan_jie: 'tank',
+    // 族钟氏：迂志/挟术偏控制与续航，捷谏/承启/诫厉偏过牌
+    zhonghui_zu: 'control',
+    zhongyu_zu: 'card',
+    zhongyao_zu: 'card',
+    // 族王氏：抚循换牌辅助、求心压制、离论过牌
+    wanghun_zu: 'support',
+    wanglun_zu: 'control',
+    wangguang_zu: 'card',
+    // 族荀采 / 族荀谌：烈誓直伤、点盏过牌；三恇控制
+    xuncai_zu: 'burst',
+    xunchen_zu: 'control',
 
     // 牌差（48）
+    // 新增武将：郤正（耽意按相同目标补牌、文灿限制敌方用牌）
+    xizheng: 'card',
     lidian_jie: 'card',
     wangji: 'card',
     sunquan: 'card',
-    sunquan_jie: 'card',
     sunquan_jing: 'card',
     lingtong: 'card',
     huangyueying_jie: 'card',
@@ -170,6 +199,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     pangde_jie: 'blade',
     pangde: 'blade',
     fuwan: 'blade',
+    fuwan_jing: 'blade',
     guanyu: 'blade',
     weiyan: 'blade',
     caoxiu_jie: 'blade',
@@ -228,6 +258,8 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     zhouyu: 'burst',
 
     // 控制（36）
+    // 新增武将：陆凯（玄注转化用牌、謇谔封锁抵消与目标）
+    lukai: 'control',
     daqiao_jie: 'control',
     daqiao: 'control',
     fuhuanghou_jie: 'control',
@@ -248,8 +280,8 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     zhanghulelin: 'control',
     zhangliao_jie: 'control',
     zhangliao: 'control',
-    liufeng: 'control',
-    zhanghe: 'control',
+    liufeng_jie: 'control',
+    zhanghe_jing: 'control',
     wolong: 'control',
     caoren: 'control',
     caoren_sp: 'control',
@@ -290,6 +322,14 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 新增武将：张翼（执义，4 血稳定摸牌/复用基本牌）
     zhangyi: 'tank',
 
+    // 2026-11-14：吕范（调度换装备、典财补牌）辅助，孙邵（弼政补牌、佚典扩大目标）辅助，
+    // 吾彦（澜疆按手牌数交换牌差）牌差
+    lvfan: 'support',
+    sunshao: 'support',
+    wuyan: 'card',
+    // 神孙权：驭衡临时获得技能，帝力觉醒后靠圣质/权道/持纲持续制造牌差
+    sunquan_shen: 'card',
+
     // 回复（10）
     zhaoyun_jing: 'heal',
     shenzhaoyun: 'heal',
@@ -308,6 +348,54 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     chengpu: 'support',
     guyong_jie: 'card',
     yufan_jie: 'card',
+
+    // 乱斗池扩充（2026-11-16）
+    // 张翼-竞：殿军额外行动+亢锐续航，坐得住但输出有限
+    zhangyi_jing: 'tank',
+    // 闪张辽：整兵换牌、突围抢牌，偏控制与牌差
+    shanzhangliao: 'control',
+    // 闪张郃：穷途无懈、先著多刀，偏控制与直伤
+    shanzhanghe: 'control',
+    // 成济：透髓多闪杀、畜鸣增伤，直伤定位
+    chengji: 'burst',
+    // 杨艳：选备送杀过牌、娴婉自带杀闪，偏牌差
+    yangyan: 'card',
+    // 钟琰：博览共享技能、仪法压制手牌上限，辅助定位
+    zhongyan: 'support',
+    // 陈珪：营图抢牌、从势摸牌，偏牌差
+    chengui: 'card',
+    // 谋沮授：佐军爆发/蓄牌、暮往回收，偏辅助
+    jushou_mou: 'support',
+    // 承许攸：离叛额外回合、轻袭/烬灭强攻，爆发定位
+    xuyou_cheng: 'burst',
+    // 星董卓：雄进过牌、镇边收花色涨上限，暴袭以体力换输出，肉盾定位
+    dongzhuo_xing: 'tank',
+    // 谋戏志才：薪传补牌、金烬移出弃牌堆视为锦囊，偏辅助
+    xizhicai_mou: 'support',
+    // 周不疑：十计借他人之牌、四论反复调度，偏控制
+    zhoubuyi: 'control',
+    // 周处：善断随阶段调数值、义烈同色转化基本牌，偏菜刀
+    zhouchu: 'burst',
+    // 羊祜：怀远初始牌加成、崇信重铸、德彰卫戍续航，辅助定位
+    yanghu: 'support',
+    // 界曹植：落英捡判定弃牌、酒诗翻面换酒，偏控制
+    caozhi_jie: 'control',
+    // 势田丰：刚鲠给牌拆牌、死谏背水，偏辅助
+    tianfeng_shi: 'support',
+    // 杜预：三陈过牌、昭讨破竹直伤，牌差兼输出
+    duyu: 'card',
+    // 秦朗：贤膺摸二弃牌并可复用同名牌，牌差定位
+    qinlang: 'card',
+    // 谋蒋干：明访标记加伤、拼点压制，偏控制
+    jianggan_mou: 'control',
+    // 蒋干：伪诚补牌、盗书看花色夺牌，偏控制
+    jianggan: 'control',
+    // 赵俨-竞：抚宁过牌、秉纪无次数杀，偏菜刀
+    zhaoyan_jing: 'blade',
+    // 赵俨：同协联动队友出杀与挡伤，辅助定位
+    zhaoyan: 'support',
+    // 彭羕：嚣翻从牌堆底取牌、侻失限制，牌差定位
+    pengyang: 'card',
 }
 
 export type SlotKey = 'coldCommander' | 'coldFlankA' | 'coldFlankB' | 'warmCommander' | 'warmFlankA' | 'warmFlankB'

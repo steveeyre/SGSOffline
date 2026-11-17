@@ -1,0 +1,138 @@
+/**
+ * 统率三军武将自对弈报表：双方全 AI、随机选将，按武将统计出场、胜率与存活。
+ *
+ * 用法：
+ *   node scripts/run-engine-checks.mjs checks/engine/_general-report.ts 200
+ *   npm run report:generals -- 500
+ *
+ * 口径说明：
+ * - 胜率 = 该武将所在阵营获胜的场次 / 该武将出场且分出胜负的场次；
+ *   双方 AI 相同，因此 50% 是“无强弱信号”的基准。
+ * - 存活/残余体力来自对局终局快照，只统计分出胜负的局。
+ * - 出场次数少的武将会被单独列出，避免把小样本当结论。
+ */
+import { Faction, SeatRole } from 'sgs3v3-shared'
+import { runSelfPlayGame } from '../../src/engine/selfplay'
+import { getGeneralById } from '../../src/engine/generals'
+
+const games = Math.max(1, Number(process.argv[2] ?? 200))
+const minGames = Math.max(1, Number(process.argv[3] ?? 12))
+const FIRST_SEED = 4000
+
+interface Acc {
+    id: string
+    name: string
+    games: number
+    decided: number
+    wins: number
+    alive: number
+    hpSum: number
+    cmdGames: number
+    cmdWins: number
+    flankGames: number
+    flankWins: number
+}
+
+const acc = new Map<string, Acc>()
+let decided = 0
+let warmWins = 0
+let roundSum = 0
+let cmdWins = 0
+let cmdGames = 0
+let flankWins = 0
+let flankGames = 0
+
+for (let i = 0; i < games; i++) {
+    const seed = FIRST_SEED + i
+    const result = runSelfPlayGame(seed, Faction.WARM)
+    if (!result.ok) {
+        console.log(`seed ${seed} 自对弈未正常结束，已跳过`)
+        continue
+    }
+    const winner = result.winner
+    if (winner) decided++
+    roundSum += result.state.roundState?.roundNumber ?? 0
+    if (winner === Faction.WARM) warmWins++
+
+    for (const g of result.state.generals) {
+        const def = getGeneralById(g.generalId)
+        const key = g.generalId
+        let row = acc.get(key)
+        if (!row) {
+            row = {
+                id: key,
+                name: def?.name ?? key,
+                games: 0, decided: 0, wins: 0, alive: 0, hpSum: 0,
+                cmdGames: 0, cmdWins: 0, flankGames: 0, flankWins: 0,
+            }
+            acc.set(key, row)
+        }
+        row.games++
+        const won = winner === g.faction
+        if (winner) {
+            row.decided++
+            if (won) row.wins++
+            if (g.hp > 0) row.alive++
+            row.hpSum += Math.max(0, g.hp)
+        }
+        if (g.seatRole === SeatRole.COMMANDER) {
+            if (winner) {
+                row.cmdGames++
+                cmdGames++
+                if (won) { row.cmdWins++; cmdWins++ }
+            }
+        } else {
+            if (winner) {
+                row.flankGames++
+                flankGames++
+                if (won) { row.flankWins++; flankWins++ }
+            }
+        }
+    }
+}
+
+const pct = (num: number, den: number): string =>
+    den > 0 ? `${((num / den) * 100).toFixed(1)}%` : '—'
+
+const rows = [...acc.values()]
+    .filter((r) => r.decided >= minGames)
+    .sort((a, b) => (b.wins / Math.max(1, b.decided)) - (a.wins / Math.max(1, a.decided)) ||
+        b.decided - a.decided || a.name.localeCompare(b.name, 'zh'))
+const few = [...acc.values()]
+    .filter((r) => r.decided < minGames)
+    .sort((a, b) => b.decided - a.decided || a.name.localeCompare(b.name, 'zh'))
+
+console.log('# 统率三军 · 武将自对弈报表')
+console.log('')
+console.log('> 生成命令：`npm run report:generals -- ' + games + '`')
+console.log('> 口径：双方全 AI、随机选将；胜率 = 所在阵营获胜 / 出场且分出胜负；50% 为无强弱信号基准。')
+console.log('> 只统计统率三军模式；出场不足的武将单列，不并入排名。')
+console.log('')
+console.log('## 总览')
+console.log('')
+console.log(`- 局数：${games}，分出胜负：${decided}，平均回合：${(roundSum / Math.max(1, games)).toFixed(1)}`)
+console.log(`- 暖方胜率：${pct(warmWins, decided)}；主帅胜率：${pct(cmdWins, cmdGames)}；前锋胜率：${pct(flankWins, flankGames)}`)
+console.log(`- 出场 ≥ ${minGames} 局（分出胜负）的武将：${rows.length} 名；样本不足：${few.length} 名`)
+console.log('')
+console.log('## 出场充足（按胜率排序）')
+console.log('')
+console.log('| 武将 | 有效出场 | 胜率 | 存活率 | 平均残余体力 | 主帅出场/胜率 | 前锋出场/胜率 |')
+console.log('| --- | ---: | ---: | ---: | ---: | ---: | ---: |')
+for (const r of rows) {
+    console.log(`| ${r.name} \`${r.id}\` | ${r.decided} | ${pct(r.wins, r.decided)} | ${pct(r.alive, r.decided)} | ` +
+        `${(r.hpSum / Math.max(1, r.decided)).toFixed(2)} | ` +
+        `${r.cmdGames}/${pct(r.cmdWins, r.cmdGames)} | ${r.flankGames}/${pct(r.flankWins, r.flankGames)} |`)
+}
+console.log('')
+if (few.length > 0) {
+    console.log(`## 样本不足（有效出场 < ${minGames}）`)
+    console.log('')
+    console.log('| 武将 | 有效出场 | 胜率 |')
+    console.log('| --- | ---: | ---: |')
+    for (const r of few) {
+        console.log(`| ${r.name} \`${r.id}\` | ${r.decided} | ${pct(r.wins, r.decided)} |`)
+    }
+    console.log('')
+}
+console.log('> 解读：双 AI 同规则下，胜率显著偏离 50% 说明该武将在当前 AI 手里偏强/偏弱；')
+console.log('> 也可能是该武将的技能 AI 尚未接好（见 `docs/selfplay-validation.md` 的失误分类）。')

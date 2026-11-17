@@ -1,28 +1,15 @@
-import { Faction, GamePhase, GameState } from 'sgs3v3-shared'
-import { checkAndOpenNegateWindow, negateWindowTimeout, processAutoExecutePending } from '../../engine/game-actions'
-import { checkGameOver } from '../../engine/game-state'
-import { aiAct, aiOwnsPending, aiRespond, takePlayTrace, type PlayTrace } from '../../engine/local-ai'
-import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../engine/local-match'
-import { resumeStalledTurn } from '../../engine/turn-manager'
+import { type Faction, GamePhase, GameState } from 'sgs3v3-shared'
+import { runSelfPlayLoop, type SelfPlayDecision, type SelfPlayLoopResult } from '../../engine/selfplay-loop'
 import { pickBestForPool } from './pair-draft'
 import { createPairMatch, pairPickGeneral, setupPairPlay } from './pair-match'
 
-export type PairSelfPlayResult = {
-    ok: boolean
-    winner?: Faction
-    steps: number
-    state: GameState
-    seed: number
-}
+export type PairSelfPlayResult = SelfPlayLoopResult
+export type PairSelfPlayTrace = SelfPlayDecision
 
-/** 一步出牌决策的轻量快照，供回归/失误统计使用 */
-export interface PairSelfPlayTrace {
-    seed: number
-    step: number
-    round: number
-    faction?: Faction
-    activeIndex: number
-    play: PlayTrace
+export interface PairSelfPlayOptions {
+    maxSteps?: number
+    oddityMode?: boolean
+    onDecision?: (trace: PairSelfPlayTrace) => void
 }
 
 /** 让人类席位也按 AI 的思路选将，使自对弈能完整跑完 */
@@ -43,17 +30,13 @@ function finishDraft(state: GameState): void {
     }
 }
 
-function describePending(state: GameState): string {
-    const p = state.pendingResponseQueue[0]
-    if (!p) return 'none'
-    return `${p.type}@${p.targetGeneralIndex} ${JSON.stringify(p.context ?? {})}`
-}
-
 function dump(state: GameState, steps: number, seed: number): void {
     console.log('--- STUCK (pair) ---')
     console.log('seed', seed, 'steps', steps, 'phase', state.phase, 'turnPhase', state.turnPhase)
     console.log('round', JSON.stringify(state.roundState), 'active', state.activeGeneralIndex, 'faction', state.activePlayerFaction)
-    console.log('pending', describePending(state))
+    console.log('pending', state.pendingResponseQueue[0]
+        ? `${state.pendingResponseQueue[0].type}@${state.pendingResponseQueue[0].targetGeneralIndex} ${JSON.stringify(state.pendingResponseQueue[0].context ?? {})}`
+        : 'none')
     console.log('generals', state.generals
         .map((g, i) => `${i}:${g.generalId}/${g.faction}/hp${g.hp}/${g.hand.length}手`)
         .join(' | '))
@@ -65,76 +48,14 @@ function dump(state: GameState, steps: number, seed: number): void {
 export function runPairSelfPlay(
     seed: number,
     humanFaction: Faction,
-    maxSteps = 60000,
-    onDecision?: (trace: PairSelfPlayTrace) => void,
-    oddityMode = false,
+    options: PairSelfPlayOptions = {},
 ): PairSelfPlayResult {
-    const state = createPairMatch(humanFaction, seed, true, oddityMode)
+    const state = createPairMatch(humanFaction, seed, true, options.oddityMode ?? false)
     finishDraft(state)
-    let steps = 0
-    for (; steps < maxSteps; steps++) {
-        if (state.phase === GamePhase.PLAYING) {
-            const over = checkGameOver(state)
-            if (over.over) return { ok: true, winner: over.winnerFaction, steps, state, seed }
-        }
-        if (state.phase === GamePhase.GAME_OVER) return { ok: true, steps, state, seed }
-        processAutoExecutePending(state)
-        if (resumeStalledTurn(state)) continue
-        checkAndOpenNegateWindow(state)
-        if (state.negateWindow) {
-            const a = aiAct(state, HUMAN_PLAYER_ID)
-            const b = aiAct(state, AI_PLAYER_ID)
-            if (!a && !b) negateWindowTimeout(state)
-            continue
-        }
-        let progressed = false
-        if (state.phase === GamePhase.PLAYING && state.pendingResponseQueue.length > 0) {
-            if (aiOwnsPending(state, HUMAN_PLAYER_ID)) progressed = aiRespond(state, HUMAN_PLAYER_ID)
-            else if (aiOwnsPending(state, AI_PLAYER_ID)) progressed = aiRespond(state, AI_PLAYER_ID)
-        } else {
-            progressed = aiAct(state, HUMAN_PLAYER_ID) || aiAct(state, AI_PLAYER_ID)
-        }
-        if (!progressed) {
-            dump(state, steps, seed)
-            return { ok: false, steps, state, seed }
-        }
-        const play = takePlayTrace()
-        if (play && onDecision) {
-            onDecision({
-                seed,
-                step: steps,
-                round: state.roundState?.roundNumber ?? 0,
-                faction: state.activePlayerFaction,
-                activeIndex: state.activeGeneralIndex,
-                play,
-            })
-        }
-    }
-    dump(state, steps, seed)
-    return { ok: false, steps, state, seed }
-}
-
-const isCli = process.argv[1]?.includes('selfplay-pair')
-if (isCli) {
-    const games = Number(process.argv[2] ?? 5)
-    const oddityMode = process.argv[3] === 'oddity'
-    let warmWins = 0
-    let coolWins = 0
-    let failures = 0
-    let maxSteps = 0
-    for (let i = 0; i < games; i++) {
-        const humanFaction = i % 2 === 0 ? Faction.COOL : Faction.WARM
-        const seed = 7000 + i
-        const result = runPairSelfPlay(seed, humanFaction, 60000, undefined, oddityMode)
-        maxSteps = Math.max(maxSteps, result.steps)
-        if (!result.ok) {
-            failures++
-            console.log(`game ${i} seed=${seed} STUCK as ${humanFaction} after ${result.steps} steps`)
-        } else {
-            if (result.winner === Faction.WARM) warmWins++
-            else if (result.winner === Faction.COOL) coolWins++
-            console.log(`game ${i} seed=${seed} ok winner=${result.winner} steps=${result.steps} rounds=${result.state.roundState.roundNumber} logLines=${result.state.log.length}`)
-        }
-    }
-    console.log(`\nsummary: games=${games} oddity=${oddityMode} warmWins=${warmWins} coolWins=${coolWins} failures=${failures} maxSteps=${maxSteps}`)
+    return runSelfPlayLoop(seed, state, {
+        maxSteps: options.maxSteps,
+        step: { resumeBeforeNegate: true },
+        onDecision: options.onDecision,
+        onStuck: (stuck, steps) => dump(stuck, steps, seed),
+    })
 }

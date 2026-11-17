@@ -28,6 +28,7 @@ import {
     syncCardState,
 } from './game-actions'
 import { addLog, checkGameOver, toClientView } from './game-state'
+import { pendingCtx } from './pending-context'
 import { exportMemory, importMemory, knownHand, poolView, type MemoryEntry } from './ai-memory'
 import { KEY_CARD_COUNTS } from './deck-meta'
 import { getGeneralById } from './generals'
@@ -50,6 +51,7 @@ import {
 import { aiPairDraft } from '../modes/HappyPair/pair-draft'
 import { pairSeatsOf } from '../modes/HappyPair/pair-draft'
 import { readStorageItem, removeStorageItem } from './storage-keys'
+import { getSettings, saveSettings } from './settings'
 
 let activeGame: GameState | null = null
 /** 斗地主：本地玩家执哪一方（统率三军为 null） */
@@ -93,8 +95,9 @@ function deployFactionFor(state: GameState, ids: string[]): Faction {
     return Faction.WARM
 }
 
-/** AI 每步之间的停顿（毫秒）：正常 700（看清每一步）、快速 320（原有速度） */
-let paceMs = 700
+/** AI 每步之间的停顿（毫秒）：正常 700（看清每一步）、快速 320（原有速度）、0 瞬时。
+ *  取值来自玩家设置，改动时写回，重开不用重调。 */
+let paceMs = getSettings().pace
 let stepTimer: ReturnType<typeof setTimeout> | null = null
 let paceToken = 0
 
@@ -103,7 +106,7 @@ export function getLocalPace(): number {
 }
 
 export function setLocalPace(ms: number): void {
-    paceMs = Math.max(0, Math.floor(ms))
+    paceMs = saveSettings({ pace: Math.max(0, Math.floor(ms)) }).pace
 }
 
 function stopPacing(): void {
@@ -216,26 +219,39 @@ export function getPoolStats(): PoolStats | null {
     }
 }
 
+interface MatchStoreInit {
+    mode: GameMode
+    hotseat: boolean
+    landlordSide: LandlordSide | null
+    myFaction: Faction
+    nickname: string
+}
+
+/** 建局/续局后统一重置界面状态（以前六个入口各写一遍同样的 13 行） */
+function initMatchStore(init: MatchStoreInit): void {
+    const store = useGameStore.getState()
+    store.setMode(init.mode)
+    store.setLandlordSide(init.landlordSide)
+    store.setHotseat(init.hotseat)
+    store.setHotseatViews(null)
+    store.setPlayerId(HUMAN_PLAYER_ID)
+    store.setNickname(init.nickname)
+    store.setRoomCode('local')
+    store.setMyFaction(init.myFaction)
+    store.setIsSpectator(false)
+    store.setWinnerFaction(null)
+    store.setError(null)
+    store.clearSelection()
+    publish()
+}
+
 export function startLocalMatch(humanFaction: Faction, seed?: number, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean): void {
     hotseatMode = false
     activeLandlordSide = null
     activePairSide = null
     activeGame = createLocalMatch(humanFaction, seed, false, undefined, skillLimitRule, weaponEnhance)
     beginMatchLog(activeGame, getRandomSeed(), 'classic', { humanFaction })
-    const store = useGameStore.getState()
-    store.setMode(GameMode.CLASSIC)
-    store.setLandlordSide(null)
-    store.setHotseat(false)
-    store.setHotseatViews(null)
-    store.setPlayerId(HUMAN_PLAYER_ID)
-    store.setNickname('我')
-    store.setRoomCode('local')
-    store.setMyFaction(humanFaction)
-    store.setIsSpectator(false)
-    store.setWinnerFaction(null)
-    store.setError(null)
-    store.clearSelection()
-    publish()
+    initMatchStore({ mode: GameMode.CLASSIC, hotseat: false, landlordSide: null, myFaction: humanFaction, nickname: '我' })
 }
 
 /** 左右手对弈：暖方 HUMAN_PLAYER_ID、冷方 HUMAN2_PLAYER_ID，同屏两方都由本地玩家操作 */
@@ -245,20 +261,7 @@ export function startLocalHotseatMatch(seed?: number, skillLimitRule?: SkillLimi
     activePairSide = null
     activeGame = createLocalMatch(Faction.WARM, seed, true, undefined, skillLimitRule, weaponEnhance)
     beginMatchLog(activeGame, getRandomSeed(), 'hotseat', { hotseat: true })
-    const store = useGameStore.getState()
-    store.setMode(GameMode.CLASSIC)
-    store.setLandlordSide(null)
-    store.setHotseat(true)
-    store.setHotseatViews(null)
-    store.setPlayerId(HUMAN_PLAYER_ID)
-    store.setNickname('暖方')
-    store.setRoomCode('local')
-    store.setMyFaction(Faction.WARM)
-    store.setIsSpectator(false)
-    store.setWinnerFaction(null)
-    store.setError(null)
-    store.clearSelection()
-    publish()
+    initMatchStore({ mode: GameMode.CLASSIC, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '暖方' })
 }
 
 /** 欢乐成双本地对战：暖方 HUMAN_PLAYER_ID、冷方 HUMAN2_PLAYER_ID，双方同屏操作 */
@@ -268,20 +271,7 @@ export function startLocalPairHotseatMatch(seed?: number, oddityMode = false, sk
     activePairSide = null
     activeGame = createPairMatch(Faction.WARM, seed, false, oddityMode, skillLimitRule, weaponEnhance, true)
     beginMatchLog(activeGame, getRandomSeed(), 'huanle_shuang', { hotseat: true, humanFaction: Faction.WARM })
-    const store = useGameStore.getState()
-    store.setHotseat(true)
-    store.setHotseatViews(null)
-    store.setMode(GameMode.HUANLE_SHUANG)
-    store.setLandlordSide(null)
-    store.setPlayerId(HUMAN_PLAYER_ID)
-    store.setNickname('本地对战')
-    store.setRoomCode('local')
-    store.setMyFaction(Faction.WARM)
-    store.setIsSpectator(false)
-    store.setWinnerFaction(null)
-    store.setError(null)
-    store.clearSelection()
-    publish()
+    initMatchStore({ mode: GameMode.HUANLE_SHUANG, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
 }
 
 /** 斗地主本地对战：地主 HUMAN_PLAYER_ID、农民 HUMAN2_PLAYER_ID，双方同屏操作 */
@@ -291,20 +281,7 @@ export function startLocalLandlordHotseatMatch(seed?: number, oddityMode = false
     activePairSide = null
     activeGame = createLandlordMatch('landlord', seed, false, oddityMode, skillLimitRule, weaponEnhance, true)
     beginMatchLog(activeGame, getRandomSeed(), 'doudizhu', { hotseat: true, humanFaction: Faction.WARM })
-    const store = useGameStore.getState()
-    store.setHotseat(true)
-    store.setHotseatViews(null)
-    store.setMode(GameMode.DOUDIZHU)
-    store.setLandlordSide(null)
-    store.setPlayerId(HUMAN_PLAYER_ID)
-    store.setNickname('本地对战')
-    store.setRoomCode('local')
-    store.setMyFaction(Faction.WARM)
-    store.setIsSpectator(false)
-    store.setWinnerFaction(null)
-    store.setError(null)
-    store.clearSelection()
-    publish()
+    initMatchStore({ mode: GameMode.DOUDIZHU, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
 }
 
 /** 斗地主：本地玩家执地主或农民（两个农民同屏控制） */
@@ -317,20 +294,13 @@ export function startLocalLandlordMatch(side: LandlordSide, seed?: number, oddit
     beginMatchLog(activeGame, getRandomSeed(), 'doudizhu', {
         humanFaction: side === 'landlord' ? Faction.WARM : Faction.COOL,
     })
-    const store = useGameStore.getState()
-    store.setHotseat(false)
-    store.setHotseatViews(null)
-    store.setMode(GameMode.DOUDIZHU)
-    store.setLandlordSide(side)
-    store.setPlayerId(HUMAN_PLAYER_ID)
-    store.setNickname(side === 'landlord' ? '地主' : '农民')
-    store.setRoomCode('local')
-    store.setMyFaction(side === 'landlord' ? Faction.WARM : Faction.COOL)
-    store.setIsSpectator(false)
-    store.setWinnerFaction(null)
-    store.setError(null)
-    store.clearSelection()
-    publish()
+    initMatchStore({
+        mode: GameMode.DOUDIZHU,
+        hotseat: false,
+        landlordSide: side,
+        myFaction: side === 'landlord' ? Faction.WARM : Faction.COOL,
+        nickname: side === 'landlord' ? '地主' : '农民',
+    })
 }
 
 /** 欢乐成双：本地玩家执冷色（1、4 号位）或暖色（2、3 号位） */
@@ -341,20 +311,13 @@ export function startLocalPairMatch(side: Faction, seed?: number, oddityMode = f
     // 玩家先选将，AI 等人类席位全部确定后再补
     activeGame = createPairMatch(side, seed, false, oddityMode, skillLimitRule, weaponEnhance)
     beginMatchLog(activeGame, getRandomSeed(), 'huanle_shuang', { humanFaction: side })
-    const store = useGameStore.getState()
-    store.setHotseat(false)
-    store.setHotseatViews(null)
-    store.setMode(GameMode.HUANLE_SHUANG)
-    store.setLandlordSide(null)
-    store.setPlayerId(HUMAN_PLAYER_ID)
-    store.setNickname(side === Faction.WARM ? '暖方' : '冷方')
-    store.setRoomCode('local')
-    store.setMyFaction(side)
-    store.setIsSpectator(false)
-    store.setWinnerFaction(null)
-    store.setError(null)
-    store.clearSelection()
-    publish()
+    initMatchStore({
+        mode: GameMode.HUANLE_SHUANG,
+        hotseat: false,
+        landlordSide: null,
+        myFaction: side,
+        nickname: side === Faction.WARM ? '暖方' : '冷方',
+    })
 }
 
 /** 人类席位是否已全部选好武将（奇技模式下奇技也要选） */
@@ -572,11 +535,6 @@ export function dispatchLocalSurrender(): void {
     store.setGameState(toClientView(state, HUMAN_PLAYER_ID))
     finishMatchLog(winner)
     clearResumeSave()
-}
-
-/** 单机重开：保留当前模式与阵营，重新开始一局 */
-export function dispatchLocalRestart(): void {
-    rematchLocalMatch()
 }
 
 export interface LocalRematchOptions {
@@ -928,7 +886,7 @@ function stepOnce(state: GameState): boolean {
             if (ownerIsAi) {
                 if (head.type === ResponseType.PEACH_SAVE_ASK) {
                     // 濒死询问绝不能被丢弃：按“无人救援”结算，否则该角色会以 0 体力继续行动
-                    handleRespond(state, AI_PLAYER_ID, { action: 'skip_all' } as any)
+                    handleRespond(state, AI_PLAYER_ID, { action: 'skip_all' })
                 } else {
                     state.pendingResponseQueue.shift()
                     addLog(state, `【${head.context?.skillName ?? '待操作'}】无法完成，已自动跳过`)
@@ -964,7 +922,7 @@ function noteStalledPending(state: GameState): void {
     if (front.type === ResponseType.PEACH_SAVE_ASK && owner && owner.alive) {
         // 濒死询问不能被丢弃：按“无人救援”结算，否则该角色会以 0 体力继续行动
         stalledPending = null
-        handleRespond(state, owner.playerId, { action: 'skip_all' } as any)
+        handleRespond(state, owner.playerId, { action: 'skip_all' })
         return
     }
     state.pendingResponseQueue.shift()
@@ -975,7 +933,7 @@ function noteStalledPending(state: GameState): void {
 /** 队首询问的“身份”：类型 + 响应者（用于判断这一步是否真的推进了） */
 function pendingKey(p: GameState['pendingResponseQueue'][number] | undefined): string {
     if (!p) return ''
-    const ctx = (p.context ?? {}) as any
+    const ctx = pendingCtx(p)
     return `${p.type}#${p.targetGeneralIndex}#${ctx.dyingGeneralIndex ?? ''}`
 }
 
@@ -1135,20 +1093,13 @@ export function resumeLocalMatch(): boolean {
     importMemory(save.state, save.aiMemory)
     importJianmieColors(save.state, save.jianmieColors)
 
-    const store = useGameStore.getState()
-    store.setMode(save.mode)
-    store.setLandlordSide(save.landlordSide)
-    store.setHotseat(save.hotseat)
-    store.setHotseatViews(null)
-    store.setPlayerId(HUMAN_PLAYER_ID)
-    store.setNickname(nicknameForResume(save))
-    store.setRoomCode('local')
-    store.setMyFaction(save.humanFaction ?? Faction.WARM)
-    store.setIsSpectator(false)
-    store.setWinnerFaction(null)
-    store.setError(null)
-    store.clearSelection()
-    publish()
+    initMatchStore({
+        mode: save.mode,
+        hotseat: save.hotseat,
+        landlordSide: save.landlordSide,
+        myFaction: save.humanFaction ?? Faction.WARM,
+        nickname: nicknameForResume(save),
+    })
     return true
 }
 

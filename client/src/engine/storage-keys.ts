@@ -34,3 +34,13 @@ export function removeStorageItem(store: Storage, key: string): void {
     const legacy = legacyKeyFor(key)
     if (legacy) store.removeItem(legacy)
 }
+
+/** 写键：写入失败（配额不足/隐私模式）由调用方决定如何处理，这里只返回是否成功 */
+export function writeStorageItem(store: Storage, key: string, value: string): boolean {
+    try {
+        store.setItem(key, value)
+        return true
+    } catch {
+        return false
+    }
+}

@@ -1,5 +1,5 @@
-import { Card, CardSuit, GameState, GeneralInstance, TrickCardName } from 'sgs3v3-shared'
-import { getGeneralById } from './generals'
+import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, TrickCardName } from 'sgs3v3-shared'
+import { generalHasSkill as hasSkillId, skillKingdomAllowed } from './skill-state'
 
 const CARD_DISPLAY: Record<string, string> = {
     attack: '杀', fire_slash: '火杀', thunder_slash: '雷杀', dodge: '闪', peach: '桃', wine: '酒',
@@ -19,7 +19,7 @@ const CARD_DISPLAY: Record<string, string> = {
     plus_horse: '+1马', minus_horse: '-1马',
 }
 
-export function cardDisplayName(card: Pick<Card, 'name'>): string {
+export function cardDisplayName(card: { name: string }): string {
     return CARD_DISPLAY[card.name] ?? card.name
 }
 
@@ -36,19 +36,28 @@ export function valueName(value: number): string {
     return { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[value] ?? String(value)
 }
 
+/** 黑色花色（♠/♣）：帷幕、仁王盾、看破等判定共用 */
+export function isBlackCard(card: Pick<Card, 'suit'>): boolean {
+    return card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
+}
+
+/** 实体【杀】牌（普通杀 / 火杀 / 雷杀）；技能转化出的虚拟杀不在此列 */
+export function isSlashCard(card: Pick<Card, 'name' | 'category'>): boolean {
+    return card.category === CardCategory.BASIC
+        && (card.name === BasicCardName.ATTACK
+            || card.name === BasicCardName.FIRE_SLASH
+            || card.name === BasicCardName.THUNDER_SLASH)
+}
+
 /** 完整牌名，如 "♠A【杀】" */
 export function cardFullName(card: Pick<Card, 'suit' | 'value' | 'name'>): string {
     return `${suitSymbol(card.suit as CardSuit)}${valueName(card.value as number)}【${cardDisplayName(card as Pick<Card, 'name'>)}】`
 }
 
-function hasSkillId(general: GeneralInstance, skillId: string): boolean {
-    const def = getGeneralById(general.generalId)
-    return (def?.skills.some(s => s.id === skillId) ?? false)
-        || (general.acquiredSkills?.includes(skillId) ?? false)
-}
-
 /** 能否将这张牌当【无懈可击】打出（看破 / 龙魂♠） */
 export function canPlayAsNegate(general: GeneralInstance, card: Card): boolean {
+    // 侻失（彭羕）：你不能使用【无懈可击】
+    if (hasSkillId(general, 'pengyang_tuishi')) return false
     if (card.name === TrickCardName.NEGATE) return true
     if (hasSkillId(general, 'wolong_kanpo')
         && (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB)) return true
@@ -56,7 +65,22 @@ export function canPlayAsNegate(general: GeneralInstance, card: Card): boolean {
     return false
 }
 
+/** 穷途（闪张郃）：群势力、本回合未发动时可视为使用【无懈可击】 */
+export function canUseQiongtu(state: GameState, general: GeneralInstance): boolean {
+    return general.alive
+        && hasSkillId(general, 'shanzhanghe_qiongtu')
+        && skillKingdomAllowed(general, 'shanzhanghe_qiongtu')
+        && (general.qiongtuTurn === undefined || general.qiongtuTurn !== state.turnSerial)
+}
+
+/** 该角色能否响应本次无懈询问（实体牌 / 转化 / 穷途） */
+export function canRespondNegate(state: GameState, general: GeneralInstance): boolean {
+    if (!general.alive) return false
+    if (general.hand.some(c => canPlayAsNegate(general, c))) return true
+    return canUseQiongtu(state, general)
+}
+
 /** 检查所有武将中是否有人持有（或可转化出）无懈可击 */
 export function anyoneHasNegate(state: GameState): boolean {
-    return state.generals.some(g => g.alive && g.hand.some(c => canPlayAsNegate(g, c)))
+    return state.generals.some(g => canRespondNegate(state, g))
 }

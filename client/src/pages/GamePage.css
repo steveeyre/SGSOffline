@@ -2430,6 +2430,15 @@
     max-width: 100%;
 }
 
+/* 行动单元选择面板回到文档流：fixed/absolute 不贡献高度，浮层高度会变成 0，
+   其 max-height 百分比随之归零，按钮被裁掉只剩引导文字。 */
+.game-center.ask-overlay .action-unit-choice {
+    position: static;
+    transform: none;
+    max-height: none;
+    overflow-y: visible;
+}
+
 /* 询问卡片统一浮在桌面上，不再撑高页面 */
 .game-center.ask-overlay .action-unit-choice,
 .game-center.ask-overlay .negate-window-panel,
@@ -2766,6 +2775,12 @@
 .log-skill { color: #8a4a1e; font-weight: 600; }
 .log-damage { color: #a8241a; font-weight: 600; }
 
+/* 宣纸底上的武将名：深墨赭，避免浅金看不清 */
+.log-general {
+    color: #6f3a12;
+    font-weight: 700;
+}
+
 .btn-surrender {
     background: linear-gradient(180deg, #f7ecdc, #e9d8c2);
     border: 1px solid #b58a72;
@@ -2866,6 +2881,20 @@
 
 .action-hint {
     color: var(--color-text-muted);
+}
+
+/* 行动引导条：常驻在操作坞最左侧，说明当前这一步该做什么 */
+.action-guide {
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: #3a2c10;
+    background: linear-gradient(180deg, #fbf0d4 0%, #efd9ac 100%);
+    border: 1px solid #b8903f;
+    border-radius: 5px;
+    padding: 3px 9px;
+    margin-right: 8px;
+    white-space: nowrap;
 }
 
 .action-unit-choice,
@@ -3108,10 +3137,12 @@
 
 .card-drag-ghost {
     position: fixed;
+    left: 0;
+    top: 0;
     z-index: 9999;
     pointer-events: none;
     margin: 0;
-    transform: translate(-50%, -54%) rotate(-3deg) scale(1.06);
+    will-change: transform;
     box-shadow:
         inset 0 0 0 1px rgba(255, 255, 255, 0.6),
         0 0 0 2px rgba(232, 192, 90, 0.9),
@@ -3119,12 +3150,37 @@
     opacity: 0.94;
 }
 
+/* 拖拽指示线：起点为手牌中心，虚线跟光标，实线指向已扫选目标 */
+.card-drag-lines {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9998;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.card-drag-line {
+    stroke: #ffd94a;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 9 6;
+    opacity: 0.92;
+}
+
+.card-drag-line.target {
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+    opacity: 1;
+}
+
 body.card-dragging,
 body.card-dragging * {
     cursor: grabbing !important;
 }
 
-.general-panel.drag-target {
+body.card-dragging .general-panel.drag-allowed:hover {
     border-color: #7fe08a !important;
     box-shadow:
         inset 0 0 0 1px rgba(0, 0, 0, 0.7),
@@ -3133,8 +3189,8 @@ body.card-dragging * {
     transform: translateY(-3px) scale(1.02);
 }
 
-.general-panel.drag-target::after {
-    content: '松手出牌';
+body.card-dragging .general-panel.drag-allowed:hover::after {
+    content: '拖过即选中';
     position: absolute;
     left: 50%;
     bottom: -22px;

@@ -1,0 +1,28 @@
+/**
+ * 响应表汇总。
+ *
+ * 分文件的口径是「武将流派」（见 general-archetypes.ts），不再按扩展批次分段：
+ * 同一流派的武将响应放在一起，新增武将时只需改对应流派的文件。
+ *
+ * 依赖方向：responses/* → ../index 只取结算函数（useVirtualSlash、handleUseCardImpl 等）。
+ * 因此各表在模块顶层只能引用函数，不能读取 index 导出的 const/let——
+ * 那时 index 尚未求值，读到的是暂时性死区。
+ */
+import type { ResponseHandler } from '../../skill-registry'
+import { SPECIAL_RESPONSES } from './special'
+import { SUPPORT_RESPONSES } from './support'
+import { DIRECT_DAMAGE_RESPONSES } from './direct-damage'
+import { CONTROL_RESPONSES } from './control'
+import { CARD_ADVANTAGE_RESPONSES } from './card-advantage'
+import { SLASH_RESPONSES } from './slash'
+import { DEFENSE_RESPONSES } from './defense'
+
+export const ARCHETYPE_RESPONSE_TABLES: Array<Record<string, ResponseHandler>> = [
+    SPECIAL_RESPONSES,
+    SUPPORT_RESPONSES,
+    DIRECT_DAMAGE_RESPONSES,
+    CONTROL_RESPONSES,
+    CARD_ADVANTAGE_RESPONSES,
+    SLASH_RESPONSES,
+    DEFENSE_RESPONSES,
+]

@@ -79,7 +79,7 @@ const RULES: TendencyRule[] = [
     },
     {
         // 改判/手牌流动：红黑牌都有用途，倾向留结构牌
-        skills: ['simayi_guicai', 'simayi_jie_guicai', 'simayi_jie_jiaozhao', 'luxun_jie_lianying'],
+        skills: ['simayi_guicai', 'luxun_jie_lianying'],
         weight: { other: 1.1 },
     },
     {

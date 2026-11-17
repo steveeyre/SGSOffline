@@ -12,7 +12,7 @@ import {
 import { createDeck158, shuffleDeck } from '../../engine/cards'
 import { drawCards } from '../../engine/deck'
 import { addLog, createGeneralInstance, hasSkillOnGeneral } from '../../engine/game-state'
-import { triggerShuzhiChoose } from '../../engine/game-actions'
+import { triggerShanKingdomChoose, triggerShuzhiChoose, triggerXuyouChengKingdomChoose } from '../../engine/game-actions/setup'
 import { getGeneralById } from '../../engine/generals'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, isHotseatState } from '../../engine/local-match'
 import { newRandomSeed, setRandomSeed } from '../../engine/rng'
@@ -218,11 +218,6 @@ export function setupLandlordPlay(state: GameState): void {
             general.jueMarks = 4
             addLog(state, `【${name}】发动【袭爵】，获得4个“爵”`)
         }
-        // 魄袭（神甘宁）：游戏开始时失去3点体力
-        if (hasSkillOnGeneral(general, 'ganning_shen_poxi')) {
-            general.hp = Math.max(1, general.hp - 3)
-            addLog(state, `【${name}】发动【魄袭】，游戏开始时失去3点体力`)
-        }
     }
     for (const general of state.generals) {
         general.hand = drawCards(state, 4)
@@ -248,5 +243,8 @@ export function setupLandlordPlay(state: GameState): void {
     state.generals.forEach((g) => resetSkillUses(g))
     addLog(state, '═══ 第 1 大回合开始 ═══ 地主先手')
     triggerShuzhiChoose(state)
+    // 闪张辽 / 承许攸：开局选定势力（势力技的前置条件）
+    triggerShanKingdomChoose(state)
+    triggerXuyouChengKingdomChoose(state)
     if (state.pendingResponseQueue.length === 0) runTurnStart(state)
 }

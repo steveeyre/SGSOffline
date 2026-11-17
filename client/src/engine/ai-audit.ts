@@ -307,6 +307,8 @@ export interface DecisionContext {
 const MARGIN_EPSILON = 6
 
 let options: AuditOptions | null = null
+/** 假设推演期间静音：推演内部的决策点既不该入库，也不该占用决策序号 */
+let muted = false
 let gameMeta: { seed: number; game: number } | null = null
 let decisionIndex = 0
 let playSeen = 0
@@ -332,6 +334,11 @@ export function stopAudit(): void {
 
 export function auditEnabled(): boolean {
     return !!options?.record
+}
+
+/** 推演期间关闭决策录制：所有 begin/end 立即变成空操作 */
+export function setAuditMuted(next: boolean): void {
+    muted = next
 }
 
 export function interventionEnabled(): boolean {
@@ -371,7 +378,7 @@ export function beginDecision(
     kind: DecisionKind,
     extras: Features = {},
 ): DecisionContext | null {
-    if (!options) return null
+    if (!options || muted) return null
     const player = state.players[playerId]
     if (!player) return null
     const mine = state.generals.filter((g) => g.playerId === playerId && g.alive)
@@ -461,10 +468,6 @@ export function endDecision(
         alternative: kind === 'play' && candidates.length > 1 ? 'enumerated' : 'none',
         meta,
     })
-}
-
-export function pendingDecisionCount(): number {
-    return buffer.length
 }
 
 /** 本局干预命中次数（反事实分析用来判断该局是否真的被改动过） */

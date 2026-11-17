@@ -1,0 +1,67 @@
+/**
+ * 自对弈的单步推进，供统率三军 / 欢乐成双 / 斗地主三个入口共用。
+ *
+ * 一个“步”包含：自动结算、停滞回合续接、无懈窗口、待响应、AI 出牌。
+ * 返回 continue 表示本步没有产生出牌决策（调用方不要取 `takePlayTrace`），
+ * acted 表示正常推进，stuck 表示再也推不动（由调用方决定是否再兜底一次）。
+ */
+import { Faction, GamePhase, GameState } from 'sgs3v3-shared'
+import { checkAndOpenNegateWindow, negateWindowTimeout, processAutoExecutePending } from './game-actions'
+import { aiAct, aiOwnsPending, aiRespond, takeRespondTrace, type RespondTrace } from './local-ai'
+import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from './local-match'
+import { resumeStalledTurn } from './turn-manager'
+import { valueFeatures } from './ai-value'
+
+export type SelfPlayStepOutcome = 'continue' | 'acted' | 'stuck'
+
+export interface SelfPlayStepResult {
+    outcome: SelfPlayStepOutcome
+    /** 本次出牌决策前的公开局面特征（只有开启 withPrior 时存在） */
+    prior?: number[]
+}
+
+export interface SelfPlayStepOptions {
+    /** 出牌前做一次局面快照（价值蒸馏用） */
+    onBeforeAct?: (state: GameState) => void
+    /** 记录局面价值特征；关闭时省去两次特征计算 */
+    withPrior?: boolean
+    /** 进入无懈窗口前先兜底续接停滞回合（欢乐成双 / 斗地主沿用的顺序） */
+    resumeBeforeNegate?: boolean
+    onRespond?: (trace: RespondTrace) => void
+}
+
+export function runSelfPlayStep(state: GameState, opts: SelfPlayStepOptions = {}): SelfPlayStepResult {
+    processAutoExecutePending(state)
+    if (opts.resumeBeforeNegate && resumeStalledTurn(state)) return { outcome: 'continue' }
+    checkAndOpenNegateWindow(state)
+    if (state.negateWindow) {
+        const a = aiAct(state, HUMAN_PLAYER_ID)
+        const traceA = takeRespondTrace()
+        const b = aiAct(state, AI_PLAYER_ID)
+        const traceB = takeRespondTrace()
+        const respond = traceA ?? traceB
+        if (!a && !b) negateWindowTimeout(state)
+        else if (respond) opts.onRespond?.(respond)
+        return { outcome: 'continue' }
+    }
+
+    let progressed = false
+    let prior: number[] | undefined
+    if (state.phase === GamePhase.PLAYING && state.pendingResponseQueue.length > 0) {
+        if (aiOwnsPending(state, HUMAN_PLAYER_ID)) progressed = aiRespond(state, HUMAN_PLAYER_ID)
+        else if (aiOwnsPending(state, AI_PLAYER_ID)) progressed = aiRespond(state, AI_PLAYER_ID)
+        const respond = takeRespondTrace()
+        if (respond) opts.onRespond?.(respond)
+    } else {
+        opts.onBeforeAct?.(state)
+        if (opts.withPrior) prior = valueFeatures(state, Faction.WARM)
+        if (aiAct(state, HUMAN_PLAYER_ID)) {
+            progressed = true
+        } else {
+            if (opts.withPrior) prior = valueFeatures(state, Faction.COOL)
+            if (aiAct(state, AI_PLAYER_ID)) progressed = true
+        }
+    }
+    if (!progressed) return { outcome: 'stuck' }
+    return opts.withPrior ? { outcome: 'acted', prior } : { outcome: 'acted' }
+}

@@ -2,23 +2,19 @@
  * 武将技能与联动：把“这名武将能拿这张牌做什么”“失去牌/挨打会不会反而帮他”
  * 变成可打分的修正，供出牌、给牌、选目标共用。按技能 id 判断，扩展武将时自动生效。
  */
-import { BasicCardName, Card, CardCategory, CardSuit, GameState, TrickCardName } from 'sgs3v3-shared'
+import {
+    BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameState, SeatRole, TrickCardName,
+} from 'sgs3v3-shared'
 import { getGeneralById } from './generals'
+import { generalHasSkillMaybe } from './skill-state'
+
+/** 兼容旧调用名：唯一实现在 skill-state（含失去技能与义绝失效） */
+export const hasSkillOf = generalHasSkillMaybe
 import { synergyWeight } from './general-meta'
 
 export type GeneralView = GameState['generals'][number]
 
 const SLASH_NAMES: string[] = [BasicCardName.ATTACK, BasicCardName.FIRE_SLASH, BasicCardName.THUNDER_SLASH]
-
-function skillIdsOf(g: GeneralView | undefined): string[] {
-    return getGeneralById(g?.generalId ?? '')?.skills.map((s) => s.id) ?? []
-}
-
-export function hasSkillOf(g: GeneralView | undefined, id: string): boolean {
-    if (!g) return false
-    if (g.acquiredSkills?.includes(id)) return true
-    return skillIdsOf(g).includes(id)
-}
 
 /** 这张牌在这名角色手里的边际价值 0..3：能转化、能联动、能补缺口 */
 export function cardFit(g: GeneralView | undefined, card: Card | undefined): number {
@@ -86,7 +82,7 @@ export function damageBackfire(g: GeneralView | undefined): number {
     let backfire = 0
     if (has('guojia_yiji') || has('guojia_jie_yiji')) backfire += 10
     if (has('caocao_jianxiong') || has('caocao_jie_jianxiong')) backfire += 8
-    if (has('simayi_fankui') || has('simayi_jie_fankui')) backfire += 8
+    if (has('simayi_fankui')) backfire += 8
     if (has('xiahoudun_ganglie') || has('xiahoudun_jing_ganglie')) backfire += 10
     if (has('sunce_jiang') || has('sunce_jie_jiang')) backfire += 4
     return backfire
@@ -103,4 +99,63 @@ export function bestGiftTarget(
         synergyWeight(giverId, a.g.generalId) +
         (a.g.hand.length === 0 ? 4 : 0) - a.g.hand.length * 0.5
     return [...allies].sort((a, b) => value(b) - value(a) || a.index - b.index)[0]
+}
+
+/**
+ * 一名队友对“这张牌（或任意一张牌）”的需求分。
+ * 除了手牌缺口，还看体力、主帅身份、缺哪个装备位，以及空城这类“给牌反而害他”的技能。
+ */
+export function cardNeedScore(g: GeneralView | undefined, card?: Card): number {
+    if (!g?.alive) return -100
+    const has = (id: string) => hasSkillOf(g, id)
+    // 空城：手里有牌才安全；给他一张牌等于亲手拆掉防线
+    if (has('zhugeliang_kongcheng') && g.hand.length === 0) return -80
+
+    let need = (g.seatRole === SeatRole.COMMANDER ? 12 : 0)
+        + Math.max(0, 3 - g.hand.length) * 6
+        + Math.max(0, g.maxHp - g.hp) * 4
+        + cardFit(g, card) * 3
+    if (!card) return need
+
+    const red = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+    if (card.name === BasicCardName.PEACH || card.name === BasicCardName.WINE) {
+        if (g.hp <= 2) need += 20
+        if (g.hp <= 1) need += 10
+    }
+    if (card.name === BasicCardName.DODGE) {
+        if (g.hp <= 2) need += 10
+        if (g.hand.length === 0) need += 8
+        if (has('zhaoyun_longdan') || has('zhenji_qingguo') || has('xiaoqiao_hongyan')) need += 5
+    }
+    if (SLASH_NAMES.includes(card.name)) {
+        if (g.hand.length === 0) need += 6
+        if (has('zhangfei_paoxiao') || has('lvbu_wushuang') || has('machao_tieqi')
+            || has('machao_jie_tieqi')) need += 5
+    }
+    if (card.category === CardCategory.EQUIPMENT) {
+        const slot = card.equipSlot
+        if (slot) need += g.equip[slot] ? -6 : 10
+        if (card.name === EquipmentCardName.CROSSBOW
+            && g.hand.filter((c) => SLASH_NAMES.includes(c.name)).length >= 2) need += 12
+        if (card.equipSlot === 'armor' && g.hp <= 2) need += 10
+        if (card.equipSlot === 'plus_horse' && g.hp <= 2) need += 8
+        if (card.equipSlot === 'minus_horse' && !g.equip.weapon) need += 6
+    }
+    if (red && has('huatuo_jijiu')) need += 8
+    need += Math.min(6, suitAffinity(g, card) / 2)
+    return need
+}
+
+/** 与 bestGiftTarget 同样的接口，但按“队友真正缺什么”排序；牌给不出去时返回 undefined */
+export function bestGiftTargetByNeed(
+    allies: { g: GeneralView; index: number }[],
+    card: Card | undefined,
+    giverId: string,
+) {
+    const value = (a: { g: GeneralView; index: number }) =>
+        cardNeedScore(a.g, card) +
+        synergyWeight(giverId, a.g.generalId) +
+        (a.g.hand.length === 0 ? 4 : 0) - a.g.hand.length * 0.5
+    const best = [...allies].sort((a, b) => value(b) - value(a) || a.index - b.index)[0]
+    return best && value(best) > -50 ? best : undefined
 }

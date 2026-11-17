@@ -12,7 +12,7 @@ import {
 } from 'sgs3v3-shared'
 import { createDeck, getDeckPreference, shuffleDeck } from './cards'
 import { addLog, createGeneralInstance } from './game-state'
-import { triggerShuzhiChoose } from './game-actions'
+import { triggerQiaojiChoose, triggerShuzhiChoose, triggerXuyouChengKingdomChoose, refillYingmenVisitors, triggerShanKingdomChoose } from './game-actions/setup'
 import { getGeneralById, getGeneralPool, type GeneralPoolVersion } from './generals'
 import { drawCards } from './deck'
 import { newRandomSeed, setRandomSeed, shuffleInPlace } from './rng'
@@ -185,26 +185,23 @@ export function localDeployGenerals(
                 general.jueMarks = 4
                 addLog(state, `【${def.name}】发动【袭爵】，获得4个“爵”`)
             }
-            // 矢北（界沮授）：游戏开始时失去1点体力并获得3点护甲
-            if (def?.skills.some((s) => s.id === 'jushou_jie_shibei')) {
-                general.hp -= 1
-                general.armorPoints = (general.armorPoints ?? 0) + 3
-                addLog(state, `【${def.name}】发动【矢北】，失去1点体力并获得3点护甲`)
-            }
-            // 英魂（界孙坚）：游戏开始时失去1点体力
-            if (general.generalId === 'sunjian_jie') {
-                general.hp -= 1
-                addLog(state, `【${def.name}】发动【英魂】，游戏开始时失去1点体力`)
-            }
-            // 魄袭（神甘宁）：游戏开始时失去3点体力
-            if (def?.skills.some((s) => s.id === 'ganning_shen_poxi')) {
-                general.hp = Math.max(1, general.hp - 3)
-                addLog(state, `【${def.name}】发动【魄袭】，游戏开始时失去3点体力`)
+            // 结营（神刘备）：游戏开始时横置自己（手牌上限+2 的标记一并打上）
+            if (def?.skills.some((s) => s.id === 'liubei_shen_jieying')) {
+                general.chained = true
+                general.jieyingBonus = true
+                addLog(state, `【${def.name}】发动【结营】，游戏开始时横置自己`)
             }
         }
         for (const general of state.generals) {
             const isWarmCommander = general.faction === Faction.WARM && general.seatRole === SeatRole.COMMANDER
             general.hand = drawCards(state, isWarmCommander ? 5 : 4)
+        }
+        // 怀远（羊祜）：“绥”为你的初始手牌
+        for (const general of state.generals) {
+            const def = getGeneralById(general.generalId)
+            if (!def?.skills.some((s) => s.id === 'yanghu_huaiyuan')) continue
+            general.huaiyuanSui = general.hand.map((c) => c.id)
+            addLog(state, `【${def.name}】的初始手牌成为“绥”（${general.huaiyuanSui.length}张）`)
         }
         // 巨贾（糜竺）：游戏开始时多摸 X 张牌（X 为体力上限）
         for (const general of state.generals) {
@@ -215,6 +212,14 @@ export function localDeployGenerals(
             general.hand.push(...jujiaCards)
             general.jujiaDrawn = true
             addLog(state, `【${def.name}】发动【巨贾】，游戏开始时多摸${jujiaCards.length}张牌`)
+        }
+        // 巧变（张郃-竞）：游戏开始时额外摸两张牌
+        for (const general of state.generals) {
+            const def = getGeneralById(general.generalId)
+            if (!def?.skills.some((s) => s.id === 'zhanghe_jing_qiaobian')) continue
+            const qiaobianCards = drawCards(state, 2)
+            general.hand.push(...qiaobianCards)
+            addLog(state, `【${def.name}】发动【巧变】，游戏开始时额外摸${qiaobianCards.length}张牌`)
         }
         state.phase = GamePhase.PLAYING
         state.turnPhase = TurnPhase.TURN_START
@@ -228,6 +233,14 @@ export function localDeployGenerals(
             currentActionStep: 0,
         }
         triggerShuzhiChoose(state)
+        // 巧计（界貂蝉）：游戏开始时从【离间】【离魂】中选择一个获得
+        triggerQiaojiChoose(state)
+        // 闪张辽：游戏开始时选择势力为群或魏
+        triggerShanKingdomChoose(state)
+        // 承许攸：游戏开始时选择本局势力（群→轻袭 / 魏→烬灭）
+        triggerXuyouChengKingdomChoose(state)
+        // 盈门（界许劭）：游戏开始时将四张武将牌置于武将牌上，称为“访客”
+        for (const general of state.generals) refillYingmenVisitors(state, general)
     }
     return { allDeployed }
 }

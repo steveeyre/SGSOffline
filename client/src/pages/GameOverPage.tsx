@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
 import { BattleSideStats, Faction, GameMode } from 'sgs3v3-shared'
@@ -6,15 +6,31 @@ import { exitLocalMatch, getLocalSeed, getLocalState, isLocalMatchActive, rematc
 import { ensureBattleStats } from '../engine/combat-stats'
 import './GameOverPage.css'
 
-const STAT_ROWS: Array<{ key: keyof BattleSideStats; label: string; hint?: string }> = [
+/** 统计表格里按数值展示的行（skillUsesByName 这类明细字段不参与） */
+type StatRowKey = 'skillUses' | 'assists' | 'selfDraws' | 'damageDealt' | 'damageToEnemy' | 'kills' | 'damageTaken' | 'healing'
+
+const STAT_ROWS: Array<{ key: StatRowKey; label: string; hint?: string }> = [
     { key: 'skillUses', label: '技能发动', hint: '技能实际发动的次数' },
-    { key: 'draws', label: '补牌', hint: '从牌堆摸到手的牌数' },
+    { key: 'assists', label: '补牌', hint: '交给队友的牌，或让队友从牌堆获得的牌' },
+    { key: 'selfDraws', label: '过牌', hint: '自身因技能从牌堆获得的牌（不含摸牌阶段保底2张）' },
     { key: 'damageDealt', label: '总伤害', hint: '对全场造成的伤害总量' },
     { key: 'damageToEnemy', label: '对敌伤害', hint: '对敌方阵营造成的伤害' },
     { key: 'kills', label: '击杀', hint: '直接击杀的敌方角色数' },
     { key: 'damageTaken', label: '承伤', hint: '己方承受的伤害总量' },
     { key: 'healing', label: '回复', hint: '己方实际回复的体力' },
 ]
+
+/** 「技能发动」明细：合并双方发动过的技能，按总次数排序 */
+function skillBreakdown(my: BattleSideStats, foe: BattleSideStats) {
+    const names = new Set([...Object.keys(my.skillUsesByName), ...Object.keys(foe.skillUsesByName)])
+    return [...names]
+        .map((name) => ({
+            name,
+            mine: my.skillUsesByName[name] ?? 0,
+            foe: foe.skillUsesByName[name] ?? 0,
+        }))
+        .sort((a, b) => (b.mine + b.foe) - (a.mine + a.foe) || a.name.localeCompare(b.name))
+}
 
 export default function GameOverPage() {
     const navigate = useNavigate()
@@ -30,6 +46,7 @@ export default function GameOverPage() {
     const stats = statsState ? ensureBattleStats(statsState) : null
     const myStats = stats && myFaction ? (myFaction === Faction.WARM ? stats.warm : stats.cool) : null
     const foeStats = stats && myFaction ? (myFaction === Faction.WARM ? stats.cool : stats.warm) : null
+    const skills = myStats && foeStats ? skillBreakdown(myStats, foeStats) : []
 
     async function copySeed(): Promise<void> {
         if (seed === null) return
@@ -88,11 +105,20 @@ export default function GameOverPage() {
                         </thead>
                         <tbody>
                             {STAT_ROWS.map((row) => (
-                                <tr key={row.key}>
-                                    <td className="stat-label" title={row.hint}>{row.label}</td>
-                                    <td className={`stat-value ${isWin ? 'win' : ''}`}>{myStats[row.key]}</td>
-                                    <td className="stat-value foe">{foeStats[row.key]}</td>
-                                </tr>
+                                <Fragment key={row.key}>
+                                    <tr>
+                                        <td className="stat-label" title={row.hint}>{row.label}</td>
+                                        <td className={`stat-value ${isWin ? 'win' : ''}`}>{myStats[row.key]}</td>
+                                        <td className="stat-value foe">{foeStats[row.key]}</td>
+                                    </tr>
+                                    {row.key === 'skillUses' && skills.map((skill) => (
+                                        <tr key={`skill-${skill.name}`} className="stat-skill-row">
+                                            <td className="stat-label" title={`${skill.name}发动次数`}>{skill.name}</td>
+                                            <td className="stat-value">{skill.mine}</td>
+                                            <td className="stat-value foe">{skill.foe}</td>
+                                        </tr>
+                                    ))}
+                                </Fragment>
                             ))}
                         </tbody>
                     </table>

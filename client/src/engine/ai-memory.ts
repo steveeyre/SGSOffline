@@ -8,6 +8,9 @@ import {
 import { atLeastOneChance, DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
 import { getAttackRange } from './game-state'
 import { handTendencyOf, type HandTendency } from './hand-tendency'
+import { declineOf } from './public-events'
+import { generalHasSkill as hasSkill } from './skill-state'
+import { slashDamageBonus } from './general-playbook'
 
 export type GeneralView = GameState['generals'][number]
 export type HandKind = 'slash' | 'dodge' | 'peach' | 'negate'
@@ -21,6 +24,9 @@ interface Remembered {
 
 /** 一局一份记忆；state 对象在对局中就地更新，故用 WeakMap 挂靠 */
 const memories = new WeakMap<GameState, Map<string, Remembered>>()
+
+/** 记忆内容的变化计数：poolView 的缓存键靠它感知“又亮出了一张牌” */
+let memoryStamp = 0
 
 function memoryOf(state: GameState): Map<string, Remembered> {
     let map = memories.get(state)
@@ -37,6 +43,7 @@ export function rememberCards(state: GameState, generalIndex: number, cards: Car
     const map = memoryOf(state)
     const round = state.roundState?.roundNumber ?? 0
     for (const card of cards) map.set(card.id, { card, ownerIndex: generalIndex, source, round })
+    memoryStamp++
 }
 
 /** 记忆里的明牌中，此刻仍在指定角色手上的那些（牌一旦离手记忆即作废） */
@@ -80,6 +87,7 @@ export function importMemory(state: GameState, snapshot: MemoryEntry[] | null | 
         })
     }
     memories.set(state, map)
+    memoryStamp++
 }
 
 const KIND_BY_NAME: Record<string, keyof typeof KEY_CARD_COUNTS | undefined> = {
@@ -132,7 +140,7 @@ export interface PoolView {
  * 同一张牌可能同时出现在弃牌堆和某个公开区域，按 id 只扣一次；
  * 伏兵/粮只公开张数、不公开牌名，因此只减少 unseen，不进入按牌名的计数。
  */
-export function poolView(state: GameState, playerId: string): PoolView {
+export function buildPoolView(state: GameState, playerId: string): PoolView {
     const faction = state.players[playerId]?.faction
     const known = new Map<string, Card>()
     const hidden = new Set<string>()
@@ -199,6 +207,41 @@ export function poolView(state: GameState, playerId: string): PoolView {
     }
 }
 
+/**
+ * poolView 的缓存键。
+ *
+ * 一次出牌决策里“对手还剩几张闪”会被问十几次，而重建一次要扫弃牌堆、装备区、
+ * 判定区以及全部明牌。键覆盖 poolView 读到的每一个区域，局面一变键就变，
+ * 因此不会拿到过期结果。
+ */
+function poolKey(state: GameState, playerId: string): string {
+    const parts: string[] = [playerId, String(memoryStamp), String(state.discard.length)]
+    const last = state.discard[state.discard.length - 1]
+    if (last) parts.push(last.id)
+    for (const card of state.harvestPool ?? []) parts.push(card.id)
+    for (const g of state.generals) {
+        for (const slot of Object.keys(g.equip) as (keyof typeof g.equip)[]) {
+            parts.push(g.equip[slot]?.id ?? '-')
+        }
+        parts.push(g.judgeZone.map((c) => c.id).join(','))
+        parts.push(g.hand.map((c) => c.id).join(','))
+        parts.push(`${(g.generalPile ?? []).length}/${(g.fubing ?? []).length}/${(g.liangCards ?? []).length}`)
+        parts.push(g.loyaltyCard?.id ?? '-')
+    }
+    return parts.join('|')
+}
+
+const viewCache = new Map<string, { key: string; view: PoolView }>()
+
+export function poolView(state: GameState, playerId: string): PoolView {
+    const key = poolKey(state, playerId)
+    const cached = viewCache.get(playerId)
+    if (cached?.key === key) return cached.view
+    const view = buildPoolView(state, playerId)
+    viewCache.set(playerId, { key, view })
+    return view
+}
+
 export interface HandGuess {
     size: number
     known: Card[]
@@ -225,7 +268,9 @@ export interface HandGuess {
  */
 export function guessHand(state: GameState, playerId: string, generalIndex: number): HandGuess {
     const g = state.generals[generalIndex]
-    const known = knownHand(state, generalIndex)
+    // 己方手牌是公开的（对 AI 自己而言），按明牌处理；只有敌人才需要推断
+    const allyPerspective = !!g && g.faction === state.players[playerId]?.faction
+    const known = allyPerspective && g ? [...g.hand] : knownHand(state, generalIndex)
     const size = g?.hand.length ?? 0
     const unknown = Math.max(0, size - known.length)
     const pool = poolView(state, playerId)
@@ -243,6 +288,16 @@ export function guessHand(state: GameState, playerId: string, generalIndex: numb
         Math.min(0.95, weightedLeft(kind) / totalWeighted)
     const knownCountOf = (kind: keyof typeof KEY_CARD_COUNTS): number =>
         known.filter((c) => KIND_BY_NAME[actualName(c)] === kind).length
+    // 公开的“没出牌”观察：只在该回合内、且此后手牌没有变多时折减。
+    // 手牌变多说明又进过新牌，这类牌可能已经补回来了，证据自动作废。
+    const roundNumber = state.roundState?.roundNumber ?? 0
+    const evidenceFactor = (kind: keyof typeof KEY_CARD_COUNTS): number => {
+        if (unknown <= 0) return 1
+        if (kind !== 'dodge' && kind !== 'slash' && kind !== 'peach') return 1
+        const evidence = declineOf(state, generalIndex, kind)
+        if (!evidence || evidence.round !== roundNumber || size > evidence.handSize) return 1
+        return 1 - evidence.weight
+    }
     const chanceOf = (kind: keyof typeof KEY_CARD_COUNTS): number => {
         if (knownCountOf(kind) > 0) return 1
         if (unknown <= 0) return 0
@@ -251,7 +306,7 @@ export function guessHand(state: GameState, playerId: string, generalIndex: numb
             Math.round(weightedLeft(kind)),
             Math.max(0, deckSize - 1),
         )
-        return atLeastOneChance(unknown, count, deckSize)
+        return atLeastOneChance(unknown, count, deckSize) * evidenceFactor(kind)
     }
 
     const expected = {
@@ -261,12 +316,12 @@ export function guessHand(state: GameState, playerId: string, generalIndex: numb
         negate: 0,
     } as Record<HandKind, number>
     for (const kind of CORE_KINDS) {
-        expected[kind] = knownCountOf(kind) + unknown * rateOf(kind)
+        expected[kind] = knownCountOf(kind) + unknown * rateOf(kind) * evidenceFactor(kind)
     }
 
     const keyCardOdds = {} as Record<keyof typeof KEY_CARD_COUNTS, number>
     for (const kind of Object.keys(KEY_CARD_COUNTS) as (keyof typeof KEY_CARD_COUNTS)[]) {
-        keyCardOdds[kind] = knownCountOf(kind) + unknown * rateOf(kind)
+        keyCardOdds[kind] = knownCountOf(kind) + unknown * rateOf(kind) * evidenceFactor(kind)
     }
 
     return {
@@ -342,6 +397,8 @@ export interface EnemyTurnPlan {
     rawDamage: number
     /** 现有延时锦囊折算后的实际伤害 */
     damage: number
+    /** 其中来自直伤技能与决斗/火攻的部分（调试与复盘用） */
+    skillDamage: number
     /** 攻击范围能否够到我们主帅 */
     reachesCommander: boolean
     /** 本大回合还没行动（马上就要动） */
@@ -350,9 +407,73 @@ export interface EnemyTurnPlan {
     threat: number
 }
 
+function isRedCard(card: Card): boolean {
+    return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+}
+
 /**
- * 预测敌方下一回合的行动：手里还估得出多少张杀、有没有连弩、能不能够到主帅，
- * 以及判定区里已有的乐/兵会削弱多少。连续多回合的威胁按同一套估计外推。
+ * 除【杀】之外，敌方下一回合还能造成的伤害。
+ *
+ * 只按公开信息估算：技能是否可用、体力与装备、手牌数、我方明牌；
+ * 拼点按均势折算，锦囊命中再扣掉我方【无懈】。
+ */
+function extraThreatDamage(
+    state: GameState,
+    attacker: GeneralView,
+    target: GeneralView | undefined,
+    reachesTarget: boolean,
+    guess: HandGuess,
+    targetSlashes: number,
+    negateChance: number,
+): { damage: number; reasons: string[] } {
+    let damage = 0
+    const reasons: string[] = []
+    const has = (id: string) => hasSkill(attacker, id)
+
+    // 强袭（界典韦）：每阶段两次，直伤不经过闪；没有武器时每次自损 1 点体力。
+    // 没有武器且只剩 1 点体力时无法支付；目标濒死窗口里才会连发两次。
+    if (has('dianwei_jie_qiangxi')) {
+        const canPay = attacker.hp >= 2 || !!attacker.equip.weapon
+        const uses = canPay ? (target && target.hp <= 2 ? 2 : 1) : 0
+        if (uses > 0) {
+            damage += uses
+            reasons.push('强袭')
+        }
+    }
+    // 雪恨（关银屏）：弃一张红牌造成 1 点火焰伤害，不受距离限制
+    if (has('guanyinping_xuehen') && target) {
+        const chance = guess.known.some(isRedCard)
+            ? 1 : guess.unknown > 0 ? 1 - Math.pow(0.5, guess.unknown) : 0
+        if (chance > 0) {
+            damage += chance
+            reasons.push('雪恨')
+        }
+    }
+    if (!target || !reachesTarget) return { damage, reasons }
+
+    // 决斗：目标（我方）先出杀；目标手里的杀是明牌，敌人估出的杀数不少于目标就会赢
+    const duelChance = guess.atLeastOneKey('duel') * (1 - negateChance)
+    if (duelChance > 0 && targetSlashes <= guess.expected.slash) {
+        damage += duelChance
+        reasons.push('决斗')
+    }
+    // 火攻：敌人需要有一张与展示牌同花色的牌；目标明牌的花色是已知的
+    const fireChance = guess.atLeastOneKey('fire_attack') * (1 - negateChance)
+    if (fireChance > 0 && target.hand.length > 0 && guess.unknown > 0) {
+        const suits = new Set(target.hand.map((c) => c.suit)).size
+        const match = 1 - Math.pow(1 - suits / 4, guess.unknown)
+        if (match > 0) {
+            damage += fireChance * match
+            reasons.push('火攻')
+        }
+    }
+    return { damage, reasons }
+}
+
+/**
+ * 预测敌方下一回合的行动：手里还估得出多少张杀、有没有连弩/咆哮，
+ * 加上直伤技能与决斗火攻，以及判定区里已有的乐/兵会削弱多少。
+ * 连续多回合的威胁按同一套估计外推。
  */
 export function predictEnemyTurn(
     state: GameState,
@@ -363,27 +484,60 @@ export function predictEnemyTurn(
     const g = state.generals[index]
     const guess = guessHand(state, playerId, index)
     const commander = commanderIndex >= 0 ? state.generals[commanderIndex] : undefined
+    const commanderGuess = commander ? guessHand(state, playerId, commanderIndex) : null
     const crossbow = g.equip.weapon?.name === EquipmentCardName.CROSSBOW
+    const paoxiao = hasSkill(g, 'zhangfei_paoxiao')
     const reachesCommander = !!commander &&
         getAttackRange(g, commander, state.generals).inRange
-    // 对方主帅手里的闪决定我们这边挨不挨得住
-    const dodge = commander ? Math.min(0.8, 0.2 + commander.hand.length * 0.12) : 0.4
-    // 诸葛连弩默认不限次数（按 99 估算）；开启“限五次”规则时按 5 张；没有连弩时为 1 张
-    const slashCap = crossbow ? (state.skillLimitRule === 'limited' ? 5 : 99) : 1
-    const rawDamage = reachesCommander
-        ? Math.min(guess.expected.slash, slashCap) * (1 - dodge) +
-            (guess.atLeastOne('slash') > 0.5 && guess.size >= 3 ? 0.3 : 0)
-        : 0
+    const has = (id: string) => hasSkill(g, id)
+    // 诸葛连弩默认不限次数（按 99 估算）；开启“限五次”规则时按 5 张；咆哮同样不限；否则 1 张
+    const slashCap = crossbow ? (state.skillLimitRule === 'limited' ? 5 : 99) : paoxiao ? 99 : 1
+    let slashAttempts = reachesCommander ? Math.min(guess.expected.slash, slashCap) : 0
+    // 侵陵/长标：任意手牌当杀；长标不受距离限制
+    if (g.hand.length > 0 &&
+        (has('zhurong_changbiao') || (has('liufeng_qinling') && reachesCommander))) {
+        slashAttempts = Math.min(slashCap, Math.max(slashAttempts, 1))
+    }
+    // 天义：拼点赢了本回合多一张杀且无距离，均势按一半折算
+    if (has('taishici_tianyi') && g.hand.length > 0 && (commander?.hand.length ?? 0) > 0) {
+        slashAttempts = Math.min(slashCap, slashAttempts + 0.5)
+    }
+    // 主帅手里的闪是明牌：每张闪恰好抵消一刀；防具按期望折算
+    const dodgeCards = commanderGuess
+        ? commanderGuess.known.filter((c) => c.name === BasicCardName.DODGE).length : 0
+    let hitFactor = 1
+    const armor = commander?.equip.armor?.name
+    if (armor === EquipmentCardName.VINE) hitFactor = 0
+    else if (armor === EquipmentCardName.EIGHT_TRIGRAMS) hitFactor = 0.5
+    const slashHits = Math.max(0, slashAttempts - dodgeCards) * hitFactor
+    const perHit = commander
+        ? 1 + slashDamageBonus(state, g, commander, 'future').amount +
+            (has('xuchu_jie_luoyi') && !g.luoyiActive ? 1 : 0)
+        : 1
+    // 酒只加成紧跟着的一张杀
+    const wineExtra = Math.min(1, slashHits) * guess.atLeastOneKey('wine')
+    const negateChance = teamResource(state, playerId, 'negate').atLeastOne
+    const burst = extraThreatDamage(
+        state, g, commander, reachesCommander, guess,
+        commanderGuess
+            ? commanderGuess.known.filter((c) => c.name === BasicCardName.ATTACK).length
+            : 0,
+        negateChance,
+    )
+    const rawDamage = slashHits * perHit + wineExtra + burst.damage
     let tempoScale = 1
     if (g.judgeZone.some((c) => c.name === TrickCardName.OVERINDULGENCE)) tempoScale = 0.25
     if (g.judgeZone.some((c) => c.name === TrickCardName.SUPPLY_SHORTAGE)) tempoScale *= 0.5
     const damage = rawDamage * tempoScale
     const actsThisRound = !g.hasActed
     const threat = Math.round(
-        (damage * 10 + guess.size * 1.5 + (crossbow ? 4 : 0) +
+        (damage * 10 + guess.size * 1.5 + (crossbow || paoxiao ? 4 : 0) +
             (g.seatRole === SeatRole.COMMANDER ? 3 : 0) + (actsThisRound ? 4 : 0)) * 10,
     ) / 10
-    return { index, rawDamage, damage, reachesCommander, actsThisRound, threat }
+    return {
+        index, rawDamage, damage, skillDamage: burst.damage,
+        reachesCommander, actsThisRound, threat,
+    }
 }
 
 /** 敌方全部座位的下一回合预测，按威胁从高到低 */
@@ -402,15 +556,6 @@ export function enemyPlans(state: GameState, playerId: string): EnemyTurnPlan[] 
 /** 我方主帅在下一轮预计要吃的伤害 */
 export function incomingDamage(state: GameState, playerId: string): number {
     return enemyPlans(state, playerId).reduce((sum, plan) => sum + plan.damage, 0)
-}
-
-/** 敌方手里已知的【无懈可击】数量 */
-export function knownNegates(state: GameState, playerId: string): number {
-    const faction = state.players[playerId]?.faction
-    return state.generals.reduce((sum, g, index) => {
-        if (!g.alive || g.faction === faction) return sum
-        return sum + knownHand(state, index).filter((c) => c.name === TrickCardName.NEGATE).length
-    }, 0)
 }
 
 /** 记忆里某名角色明牌含有的花色集合，用于火攻这类“按花色”结算的牌 */

@@ -9,15 +9,55 @@ import { downloadMatchLogs, listMatchLogs } from '../engine/match-log'
 import { GamePhase, GameMode, Faction, type SkillLimitRule } from 'sgs3v3-shared'
 import './LobbyPage.css'
 
+const MODE_KEY = 'sgsoffline.gameMode'
+const ODDITY_KEY = 'sgsoffline.oddityMode'
 const SKILL_LIMIT_KEY = 'sgsoffline.skillLimitRule'
 const WEAPON_ENHANCE_KEY = 'sgsoffline.weaponEnhance'
 
+function getModePreference(): GameMode {
+    try {
+        const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(MODE_KEY) : null
+        if (stored === GameMode.DOUDIZHU || stored === GameMode.HUANLE_SHUANG || stored === GameMode.CLASSIC) {
+            return stored
+        }
+    } catch {
+        /* ignore */
+    }
+    // 无记忆时默认第一项
+    return GameMode.DOUDIZHU
+}
+
+function setModePreference(mode: GameMode): void {
+    try {
+        if (typeof localStorage !== 'undefined') localStorage.setItem(MODE_KEY, mode)
+    } catch {
+        /* ignore */
+    }
+}
+
+function getOddityPreference(): boolean {
+    try {
+        return typeof localStorage !== 'undefined' && localStorage.getItem(ODDITY_KEY) === 'on'
+    } catch {
+        return false
+    }
+}
+
+function setOddityPreference(on: boolean): void {
+    try {
+        if (typeof localStorage !== 'undefined') localStorage.setItem(ODDITY_KEY, on ? 'on' : 'off')
+    } catch {
+        /* ignore */
+    }
+}
+
 function getSkillLimitPreference(): SkillLimitRule {
     try {
-        return typeof localStorage !== 'undefined' && localStorage.getItem(SKILL_LIMIT_KEY) === 'unlimited'
-            ? 'unlimited' : 'limited'
+        const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(SKILL_LIMIT_KEY) : null
+        // 无记忆时开关默认关闭，即不限次数
+        return stored === 'limited' ? 'limited' : 'unlimited'
     } catch {
-        return 'limited'
+        return 'unlimited'
     }
 }
 
@@ -48,17 +88,33 @@ function setWeaponEnhancePreference(on: boolean): void {
 /** 单机对局里“我”选哪一方；随机由开始按钮现场决定 */
 type LocalSide = 'random' | 'cool' | 'warm' | 'hotseat' | 'landlord' | 'farmers'
 
+/** 开局设置开关：开启为朱红，关闭为灰色 */
+function ToggleSwitch({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) {
+    return (
+        <button
+            type="button"
+            role="switch"
+            aria-checked={on}
+            aria-label={label}
+            className={`toggle-switch${on ? ' on' : ''}`}
+            onClick={() => onChange(!on)}
+        >
+            <span className="toggle-thumb" />
+        </button>
+    )
+}
+
 export default function LobbyPage() {
     const navigate = useNavigate()
     const { gameState, error, setError } = useGameStore()
 
     const [deckType, setDeckType] = useState<DeckType>(() => getDeckPreference())
     const [poolVersion, setPoolVersion] = useState<GeneralPoolVersion>(() => getPoolPreference())
-    const [mode, setMode] = useState<GameMode>(GameMode.CLASSIC)
+    const [mode, setMode] = useState<GameMode>(() => getModePreference())
     const [seedText, setSeedText] = useState('')
     const [side, setSide] = useState<LocalSide>('random')
     /** 斗地主 / 欢乐成双的奇技模式：选将时额外从洛书池抽 3 个技能 */
-    const [oddity, setOddity] = useState(false)
+    const [oddity, setOddity] = useState<boolean>(() => getOddityPreference())
     /** 开局技能规则：同一武将技能/武器效果每回合至多发动五次，或不受限制 */
     const [skillLimitRule, setSkillLimitRule] = useState<SkillLimitRule>(() => getSkillLimitPreference())
     /** 武器牌加强：开启后七件武器按加强版规则结算 */
@@ -90,7 +146,13 @@ export default function LobbyPage() {
 
     function selectMode(next: GameMode) {
         setMode(next)
+        setModePreference(next)
         setSide('random')
+    }
+
+    function selectOddity(on: boolean) {
+        setOddity(on)
+        setOddityPreference(on)
     }
 
     function selectDeck(t: DeckType) {
@@ -205,10 +267,6 @@ export default function LobbyPage() {
                         <label className="form-label">模式</label>
                         <div className="lobby-actions">
                             <button
-                                className={`btn lobby-btn ${mode === GameMode.CLASSIC ? 'btn-primary' : 'btn-secondary'}`}
-                                onClick={() => selectMode(GameMode.CLASSIC)}
-                            >统率三军</button>
-                            <button
                                 className={`btn lobby-btn ${mode === GameMode.DOUDIZHU ? 'btn-primary' : 'btn-secondary'}`}
                                 onClick={() => selectMode(GameMode.DOUDIZHU)}
                             >斗地主</button>
@@ -216,6 +274,10 @@ export default function LobbyPage() {
                                 className={`btn lobby-btn ${mode === GameMode.HUANLE_SHUANG ? 'btn-primary' : 'btn-secondary'}`}
                                 onClick={() => selectMode(GameMode.HUANLE_SHUANG)}
                             >欢乐成双</button>
+                            <button
+                                className={`btn lobby-btn ${mode === GameMode.CLASSIC ? 'btn-primary' : 'btn-secondary'}`}
+                                onClick={() => selectMode(GameMode.CLASSIC)}
+                            >统率三军</button>
                         </div>
                     </div>
 
@@ -262,50 +324,49 @@ export default function LobbyPage() {
 
                     {(mode === GameMode.DOUDIZHU || mode === GameMode.HUANLE_SHUANG) && (
                         <div className="form-group">
-                            <label className="form-label">玩法</label>
-                            <div className="lobby-actions">
-                                <button
-                                    className={`btn lobby-btn ${!oddity ? 'btn-primary' : 'btn-secondary'}`}
-                                    onClick={() => setOddity(false)}
-                                >标准</button>
-                                <button
-                                    className={`btn lobby-btn ${oddity ? 'btn-primary' : 'btn-secondary'}`}
-                                    title="选将时每名角色额外从洛书池抽 3 个技能，选定武将时一并选择"
-                                    onClick={() => setOddity(true)}
-                                >奇技模式</button>
+                            <div className="lobby-switch-row">
+                                <div className="lobby-switch-text">
+                                    <span className="lobby-switch-title">奇技模式</span>
+                                    <span className="lobby-switch-hint">
+                                        {oddity
+                                            ? '开启 · 选将时每名角色额外从洛书池抽 3 个技能，选定武将时一并选择'
+                                            : '关闭 · 按武将自带技能选将'}
+                                    </span>
+                                </div>
+                                <ToggleSwitch on={oddity} onChange={selectOddity} label="奇技模式" />
                             </div>
                         </div>
                     )}
 
                     <div className="form-group">
-                        <label className="form-label">武将技能 / 武器效果</label>
-                        <div className="lobby-actions">
-                            <button
-                                className={`btn lobby-btn ${skillLimitRule === 'limited' ? 'btn-primary' : 'btn-secondary'}`}
-                                title="同一武将技能 / 武器效果每回合至多发动或触发五次"
-                                onClick={() => selectSkillLimitRule('limited')}
-                            >限五次（每回合至多五次）</button>
-                            <button
-                                className={`btn lobby-btn ${skillLimitRule === 'unlimited' ? 'btn-primary' : 'btn-secondary'}`}
-                                title="同一武将技能 / 武器效果每回合发动次数不限"
-                                onClick={() => selectSkillLimitRule('unlimited')}
-                            >无限制</button>
+                        <div className="lobby-switch-row">
+                            <div className="lobby-switch-text">
+                                <span className="lobby-switch-title">武将技能 / 武器效果每回合限五次</span>
+                                <span className="lobby-switch-hint">
+                                    {skillLimitRule === 'limited'
+                                        ? '开启 · 同一武将技能 / 武器效果每回合至多发动或触发五次'
+                                        : '关闭 · 同一武将技能 / 武器效果每回合发动次数不限'}
+                                </span>
+                            </div>
+                            <ToggleSwitch
+                                on={skillLimitRule === 'limited'}
+                                onChange={(on) => selectSkillLimitRule(on ? 'limited' : 'unlimited')}
+                                label="武将技能 / 武器效果每回合限五次"
+                            />
                         </div>
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">武器牌加强</label>
-                        <div className="lobby-actions">
-                            <button
-                                className={`btn lobby-btn ${!weaponEnhance ? 'btn-primary' : 'btn-secondary'}`}
-                                title="七件武器按标准规则结算"
-                                onClick={() => selectWeaponEnhance(false)}
-                            >标准</button>
-                            <button
-                                className={`btn lobby-btn ${weaponEnhance ? 'btn-primary' : 'btn-secondary'}`}
-                                title="雌雄双股剑 / 青龙偃月刀 / 麒麟弓 / 青釭剑 / 连弩 / 方天画戟 / 朱雀羽扇按加强版规则结算"
-                                onClick={() => selectWeaponEnhance(true)}
-                            >加强</button>
+                        <div className="lobby-switch-row">
+                            <div className="lobby-switch-text">
+                                <span className="lobby-switch-title">武器牌加强</span>
+                                <span className="lobby-switch-hint">
+                                    {weaponEnhance
+                                        ? '开启 · 雌雄双股剑 / 青龙偃月刀 / 麒麟弓 / 青釭剑 / 连弩 / 方天画戟 / 朱雀羽扇按加强版规则结算'
+                                        : '关闭 · 七件武器按标准规则结算'}
+                                </span>
+                            </div>
+                            <ToggleSwitch on={weaponEnhance} onChange={selectWeaponEnhance} label="武器牌加强" />
                         </div>
                     </div>
 

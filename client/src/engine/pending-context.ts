@@ -1,0 +1,780 @@
+/**
+ * 待响应队列（PendingResponse）上下文的结构化声明。
+ *
+ * context 在协议层是 `Record<string, unknown>` 的开放袋子：每种技能、每张牌的询问
+ * 都往里塞自己的字段。字段名没有约束，拼错一个字母不会报错，只会在对局里静默变成
+ * undefined——AI 与引擎对同一件事的判断就是这么慢慢分叉的。
+ *
+ * 这里把所有实际用到的字段集中声明一次，读取与就地写入统一走 pendingCtx()：
+ * 拼错字段名、写错类型、字段改名后漏改某一侧，都会在编译期暴露。
+ * 字段全部可选，不同 pending 各自只填自己关心的那几个。
+ */
+import type {
+    C2S_UseCard,
+    Card,
+    CardCategory,
+    CardSuit,
+    EquipSlot,
+    Faction,
+    ResponseType,
+    BasicCardName,
+    TrickCardName,
+    EquipmentCardName,
+} from 'sgs3v3-shared'
+import type { DeferredTrickEffect } from './negate'
+import type { DamageOpts } from './damage-opts'
+
+/** 牌名（基本牌 / 锦囊牌 / 装备牌） */
+export type CardName = BasicCardName | TrickCardName | EquipmentCardName
+
+/** 技能询问里给出的一项可选项 */
+export type PendingSkillOption = { action: string; label: string }
+
+/**
+ * 技能判定类型：区分不同的判定来源
+ * - delayedTrick: 延时锦囊（乐不思蜀/兵粮寸断）— 由 turn-manager 处理
+ * - ganglie: 刚烈
+ * - tieqi: 铁骑
+ * - luoshen: 洛神
+ * - eight_trigrams: 八卦阵
+ * - leiji: 雷击（张角）——判定牌归属被指定的角色
+ */
+export type SkillJudgeType = 'ganglie' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi'
+
+export type PendingContext = {
+    aiConfirm?: boolean
+    allowEquip?: boolean
+    anxuReceiverIndex?: number
+    anyEquip?: boolean
+    aocaiTried?: boolean
+    areaOwnerIndex?: number
+    atActionEnd?: boolean
+    attackCard?: Card
+    attackCardId?: string
+    attackCardLabel?: string
+    attackerGeneralIndex?: number
+    attackerIndex?: number
+    attacksReceived?: number
+    autoExecute?: boolean
+    baozuSkillId?: string
+    baozuTargetIndex?: number
+    beigeOwnerIndex?: number
+    beigeSourceIndex?: number
+    beigeVictimIndex?: number
+    benyuSourceIndex?: number
+    benyuX?: number
+    bifaCardId?: string
+    bifaStage?: string
+    bifaTargetIndex?: number
+    bingyiDiscardPhase?: boolean
+    bingyiPhaseKey?: string
+    bingzhengTargetIndex?: number
+    biyueCount?: number
+    bizhengOwnerIndex?: number
+    bizhengRemaining?: number[]
+    bizhengSkipAction?: boolean
+    bolongOwnerIndex?: number
+    bolongTargetIndex?: number
+    candidateCardIds?: string[]
+    candidateIndices?: number[]
+    candidateSlots?: EquipSlot[]
+    cangqiUpgrade?: boolean
+    cardSelectOnActivate?: boolean
+    chengqiCostIds?: string[]
+    chengqiName?: string
+    chengqiX?: number
+    chengxiangSumLimit?: number
+    chengzhaoTargetIndex?: number
+    chenqingDyingIndex?: number
+    chenqingOwnerIndex?: number
+    chenyaTargetIndex?: number
+    chenyaX?: number
+    chongzhenOpponentIndex?: number
+    chosenIndex?: number
+    chouceOwnerIndex?: number
+    chuikongOpponentIndex?: number
+    congjianCandidates?: number[]
+    congjianReceiverIndex?: number
+    count?: number
+    currentJudgeIndex?: number
+    damageAmount?: number
+    damageCardId?: string
+    tianxiangResumeOpts?: DamageOpts
+    danshouTargetIndex?: number
+    daojieCardId?: string
+    daojieLockedSkillId?: string
+    declinedIntervenors?: number[]
+    delayedTrickCardId?: string
+    delayedTrickName?: CardName
+    description?: string
+    diancaiLost?: number
+    dianliLoseCandidates?: string[]
+    diaoduAfterEnd?: boolean
+    diaoduCardId?: string
+    diaoduOwnerIndex?: number
+    diaoduStage?: string
+    discardCount?: number
+    discardedCardId?: string
+    dodgeCardIds?: string[]
+    dodgeCardLabel?: string
+    dodgeCards?: Card[]
+    dodgesReceived?: number
+    duanjinCandidateIndices?: number[]
+    duelCardId?: string
+    duelTargetIndex?: number
+    duliangTargetIndex?: number
+    dyingFromDamage?: boolean
+    dyingGeneralIndex?: number
+    eightTrigramsUsed?: boolean
+    endPhase?: boolean
+    endPhaseSkill?: boolean
+    endingIndex?: number
+    enyuanTargetIndex?: number
+    equipSlots?: string[]
+    exactCount?: boolean
+    extraCardId?: string
+    extraSourceIndex?: number
+    extraTargetIndex?: number
+    faction?: Faction
+    faenTargetIndex?: number
+    fangquanTargetIndex?: number
+    fangzhuDraw?: number
+    fanjianCardId?: string
+    fanjianSuit?: CardSuit
+    fanjianUserIndex?: number
+    feijunTargetIndex?: number
+    feijunUserIndex?: number
+    fenchengNeed?: number
+    fenchengOrder?: number[]
+    fenchengPos?: number
+    fenchengUserIndex?: number
+    fenjiVictimIndex?: number
+    fenjianTargetIndex?: number
+    fenliSkipAction?: boolean
+    fenweiCandidates?: number[]
+    fenweiCardId?: string
+    fenweiTrickName?: CardName
+    fenxinDeadIndex?: number
+    fireAttackCardId?: string
+    firstCard?: Card
+    firstOwnerIndex?: number
+    fubingName?: string
+    fudouMode?: string
+    fudouTargetIndex?: number
+    fumanCardId?: string
+    fumanOwnerIndex?: number
+    fuxunConvertName?: string
+    fuxunCostCardId?: string
+    fuxunGiveToIndex?: number
+    fuxunMode?: string
+    ganglieSourceIndex?: number
+    gezhiSourceIndex?: number
+    gezhiStep?: number
+    glShownId?: string
+    glTargetIndex?: number
+    guanweiTargetIndex?: number
+    guanxingBottomLabel?: string
+    guanxingCards?: Card[]
+    guanxingEndPhase?: boolean
+    guanxingTopLabel?: string
+    guzhengCardIds?: string[]
+    guzhengGiverIndex?: number
+    guzhengOrderedIds?: string[]
+    hanzhanCardId?: string
+    haoshiCount?: number
+    haoshiGuardOwnerIndex?: number
+    haoshiReceiverIndex?: number
+    haoshiSkipAction?: boolean
+    healerIndex?: number
+    hejiCardIds?: string[]
+    hejiTargetIndex?: number
+    hezhongShown?: number
+    hongyuanCandidates?: number[]
+    horseType?: string
+    huaiyiX?: number
+    huanghanDiscard?: number
+    huanghanX?: number
+    huanshiOwnerIndex?: number
+    huituoAmount?: number
+    huiyunOwnerIndex?: number
+    huiyunRecastAll?: boolean
+    huiyunRecastShown?: boolean
+    huiyunShownCardId?: string
+    huiyunTargetIndex?: number
+    hyBlack?: number
+    hyRed?: number
+    iceTargetIndex?: number
+    initiatorGeneralIndex?: number
+    jianchuTargetIndex?: number
+    jianchuUserIndex?: number
+    jiangJieCardId?: string
+    jianheCategory?: CardCategory
+    jianheCount?: number
+    jianheOwnerIndex?: number
+    jianjiCanSlash?: boolean
+    jianjiCardId?: string
+    jianjiTurnIndex?: number
+    jianmieOpponentIndex?: number
+    jianmieOwnerIndex?: number
+    /** 翦灭：伤逝结算后补开的【决斗】使用者 / 目标下标 */
+    jianmieDuelUserIndex?: number
+    jianmieDuelTargetIndex?: number
+    jianyiCardIds?: string[]
+    jianzhengAttackerIndex?: number
+    jianzhuanX?: number
+    jianyingCardId?: string
+    jianyingNature?: 'normal' | 'fire' | 'thunder'
+    jianyingSuit?: CardSuit
+    jianyingValue?: number
+    jiaozhaoOwnerIndex?: number
+    jiaozhaoVirtual?: boolean
+    jiaozhaoVirtualName?: string
+    jiefanRemaining?: number[]
+    jiefanTargetIndex?: number
+    jiejianX?: number
+    jieliCandidates?: number[]
+    jieliY?: number
+    jiemingCandidates?: number[]
+    jiemingMode?: number
+    jieyuanAmount?: number
+    jieyuanAttackerIndex?: number
+    jieyuanCardId?: string
+    jieyuanResumeOpts?: DamageOpts
+    jieyuanTargetIndex?: number
+    jiliCount?: number
+    jinceCount?: number
+    jingzhouMax?: number
+    jinjuQizhi?: number
+    jizhiCardId?: string
+    judgeCard?: Card
+    judgeCardId?: string
+    judgeName?: string
+    judgeType?: SkillJudgeType
+    judgingGeneralIndex?: number
+    juetaoCandidates?: number[]
+    juetaoCastIndex?: number
+    juetaoTargetIndex?: number
+    juetaoUsed?: number
+    jueweiCardId?: string
+    jueweiMode?: string
+    jungongCost?: number
+    junxingCount?: number
+    junxingOwnerIndex?: number
+    junxingTargetIndex?: number
+    juzhanPhase?: string
+    kaigongOtherIndex?: number
+    kangkaiEquipId?: string
+    kangkaiTargetIndex?: number
+    keshouAmount?: number
+    keshouAttackerIndex?: number
+    keshouCardId?: string
+    keshouOpts?: DamageOpts
+    keshouSide?: string
+    keshouTargetIndex?: number
+    killDamage?: number
+    killTargetIndex?: number
+    killedName?: string
+    kuangbiOwnerIndex?: number
+    kuansaiOwnerIndex?: number
+    label?: string
+    lanjiangAsked?: number[]
+    lanjiangEligible?: number[]
+    lanjiangOwnerIndex?: number
+    lanjiangYes?: number
+    leijiTargetIndex?: number
+    liangyinHelperIndex?: number
+    liangyinVictimIndex?: number
+    lianhuanVictimIndex?: number
+    lianyingDiscardPhase?: boolean
+    lianyingMax?: number
+    liegongBonus?: boolean
+    liegongNoDodge?: boolean
+    liegongTargetIndex?: number
+    lierendTargetIndex?: number
+    lieshiOwnerIndex?: number
+    lieshiRemaining?: string[]
+    lilunCardIds?: string[]
+    liyu?: boolean
+    liyuTargetIndex?: number
+    liyuUserIndex?: number
+    longlinUserIndex?: number
+    longyinRed?: boolean
+    lostHp?: number
+    luanwuUserIndex?: number
+    luechengSourceIndex?: number
+    mandatory?: boolean
+    manwangRemaining?: number
+    manwangStep?: number
+    maxCards?: number
+    maxHpLoss?: number
+    maxPicks?: number
+    maxTargets?: number
+    meibuTargetIndex?: number
+    mengjinTargetIndex?: number
+    miejiOwnerIndex?: number
+    miejiSecond?: boolean
+    mijiDraw?: number
+    mijiEndPhase?: boolean
+    minCards?: number
+    minCount?: number
+    minTargets?: number
+    mingceDrawOtherIndex?: number
+    mingceFromIndex?: number
+    mingceSlashTargetIndex?: number
+    mode?: string
+    moshiCardId?: string
+    moshiCategory?: CardCategory
+    moshiName?: string
+    moshiStage?: number
+    moukuiJingCard?: Card
+    moukuiJingSettleCard?: Card
+    moukuiJingTargetIndex?: number
+    moukuiPenalty?: boolean
+    moukuiSlash?: { attackerGeneralIndex: number; attackCard: Card; requiredDodges: number; targetIndex: number; moukuiPenalty: boolean }
+    moukuiTargetIndex?: number
+    multi?: boolean
+    mumuMode?: string
+    nearestIndices?: number[]
+    neededHp?: number
+    needsNegate?: boolean
+    niguOwnerIndex?: number
+    nishouCardId?: string
+    opponentIndex?: number
+    optional?: boolean
+    options?: PendingSkillOption[]
+    otherIndex?: number
+    pairReward?: boolean
+    paiyiTargetIndex?: number
+    panqinCount?: number
+    panqinOwnerIndex?: number
+    panqinResume?: string
+    phase?: string
+    pickStep?: number
+    pickedIndices?: number[]
+    pindiTargetIndex?: number
+    pindiTimes?: number
+    pindianStage?: string
+    pingjianTiming?: string
+    pingjianVisitorId?: string
+    qiangshiVictimIndex?: number
+    qianlongMax?: number
+    qianxiCandidates?: number[]
+    qianxiUserIndex?: number
+    qiaobianMoveDest?: number
+    qiaobianMoveSource?: number
+    qiaobianPhase?: string
+    qiaobianSkipAction?: boolean
+    qiaojiStart?: boolean
+    qiaoshiPartnerIndex?: number
+    qiceCostCount?: number
+    qiceTargetIndices?: number[]
+    qiejianTargetIndex?: number
+    qiluanCount?: number
+    qingjianCardId?: string
+    qingjianTargetIndex?: number
+    qingxiAmount?: number
+    qingxiAttackerIndex?: number
+    qingxiCardId?: string
+    qingxiCount?: number
+    qingxiDropWeapon?: boolean
+    qingxiHasWeapon?: boolean
+    qingxiJieAttackerIndex?: number
+    qingxiJieTargetIndex?: number
+    qingxiNature?: string
+    qingxiPos?: number
+    qingxiResumeOpts?: DamageOpts
+    qingxiTargetIndices?: number[]
+    qingzhengSuit?: CardSuit
+    qingzhengTargetIndex?: number
+    qiuxinOwnerIndex?: number
+    qiuxinRewardTargetIndex?: number
+    qizhiCandidates?: number[]
+    qizhiTarget?: number
+    qizhiUserIndex?: number
+    quanjiOwnerIndex?: number
+    quanjiTimes?: number
+    quanjianUserIndex?: number
+    quediBoth?: boolean
+    quediCardId?: string
+    quediTargetIndex?: number
+    quhuOpponentIndex?: number
+    receiverIndex?: number
+    remaining?: number
+    remainingAskers?: number[]
+    remainingIndices?: number[]
+    remainingPicks?: number
+    rendeNature?: string
+    renxinTargetIndex?: number
+    requiredAttacks?: number
+    requiredDodges?: number
+    sankuangCardId?: string
+    sankuangMin?: number
+    sankuangOwnerIndex?: number
+    sankuangPreHand?: number
+    sankuangTargetIndex?: number
+    sankuangX?: number
+    shangshiTarget?: number
+    /** 伤逝由弃牌阶段触发：结算后续接弃牌阶段的收尾流程 */
+    shangshiDiscardPhase?: boolean
+    shangyiCards?: Card[]
+    shangyiTargetIndex?: number
+    shanjiaSlash?: boolean
+    shanjiaX?: number
+    shefuCardId?: string
+    shefuName?: string
+    shefuUseData?: C2S_UseCard
+    shefuUserId?: string
+    shefuUserIndex?: number
+    shenduanCardId?: string
+    shengxiCount?: number
+    shengxiTargetIndex?: number
+    shenshiAttackerIndex?: number
+    shensuPhase?: number
+    shensuRemaining?: number
+    sheyanBaseTargets?: number[]
+    sheyanCardId?: string
+    sheyanCardName?: CardName
+    sheyanCasterIndex?: number
+    sheyanDefer?: boolean
+    sheyanExtra?: Record<string, unknown>
+    sheyanExtraTarget?: number
+    sheyanOwnerIndex?: number
+    shicaiCardId?: string
+    shifeiTried?: boolean
+    shijianTargetIndex?: number
+    shixiSuit?: string
+    shouchengTargetIndex?: number
+    shownCard?: Card
+    shuliangTargetIndex?: number
+    shuomengAtActionEnd?: boolean
+    shuzhiStart?: boolean
+    skillId?: string
+    skillName?: string
+    skipAction?: boolean
+    skipDraw?: boolean
+    slashSourceIndex?: number
+    slashTargetIndex?: number
+    sourceCardId?: string
+    sourceGeneralIndex?: number
+    stage?: string
+    sujianCardId?: string
+    sujianEligibleIds?: string[]
+    sujianRemaining?: string[]
+    tamoPartnerIndex?: number
+    tamoStage?: number
+    targetCandidates?: number[]
+    targetIndex?: number
+    targetIndices?: number[]
+    targetSelectOnActivate?: boolean
+    tianduCardId?: string
+    tiaoxinCanSlash?: boolean
+    tiaoxinUserIndex?: number
+    tieqiSuit?: CardSuit
+    tieqiTargetIndex?: number
+    tishenRecover?: number
+    toIndex?: number
+    toJudgeCardIds?: string[]
+    trickCardName?: CardName
+    trickTargetName?: string
+    trickType?: string
+    tusheCount?: number
+    tuxiCap?: number
+    tuxiSkipAll?: boolean
+    unavoidable?: boolean
+    userIndex?: number
+    variant?: string
+    victimIndex?: number
+    virtual?: boolean
+    xianfuChoose?: boolean
+    xiansiOwnerIndex?: number
+    xiantuGiveCount?: number
+    xiantuGiveToIndex?: number
+    xiantuTargetIndex?: number
+    xianzhouChooserIndex?: number
+    xianzhouCount?: number
+    xianzhouUserIndex?: number
+    xianzhuHolderIndex?: number
+    xiaoguoSourceIndex?: number
+    xiaoguoTargetIndex?: number
+    xiashuOwnerIndex?: number
+    xiashuShownIds?: string[]
+    xiashuTargetIndex?: number
+    xiayuanArmor?: number
+    xiayuanTargetIndex?: number
+    xieshuDraw?: number
+    xieshuX?: number
+    xijueCost?: boolean
+    xingbuMode?: string
+    xingxueOwnerIndex?: number
+    xingxuePicks?: number[]
+    xingxuePos?: number
+    xiuhaoAmount?: number
+    xiuhaoAttackerIndex?: number
+    xiuhaoCardId?: string
+    xiuhaoOpts?: DamageOpts
+    xiuhaoOwnerIndex?: number
+    xiuhaoTargetIndex?: number
+    xuanfengCandidates?: number[]
+    xuanfengDiscardPhase?: boolean
+    xuanfengRemaining?: number
+    xuanhuoDrawerIndex?: number
+    xuanhuoFromIndex?: number
+    xuanhuoResumeIndex?: number
+    xuanhuoSlashTargetIndex?: number
+    xuanhuoUserIndex?: number
+    xuanqiuCardCategory?: CardCategory
+    xuanqiuCardId?: string
+    xuanqiuCardName?: CardName
+    xuanqiuCasterIndex?: number
+    xuanqiuCtx?: PendingContext
+    xuanqiuExtraTarget?: number
+    xuanqiuOwnerIndex?: number
+    xuanqiuTargetIndices?: number[]
+    xuanqiuUserIndex?: number
+    xushuJianyanCardId?: string
+    yanruDrawAfter?: boolean
+    yanruMin?: number
+    yanzhuOwnerIndex?: number
+    yaomingTargetIndex?: number
+    yidianBaseTargets?: number[]
+    yidianCardId?: string
+    yidianCardName?: CardName
+    yidianExtra?: { [x: string]: unknown; } | Record<string, unknown>
+    yijiCardIds?: string[]
+    yijueHealIndex?: number
+    yimouFromIndex?: number
+    yimouTargetIndex?: number
+    yimouToIndex?: number
+    yinbingMax?: number
+    yingyuanCategory?: CardCategory
+    yirongLimit?: number
+    yiyiCardName?: CardName
+    yonglueOwnerIndex?: number
+    yonglueTargetIndex?: number
+    yuceCategory?: CardCategory
+    yuceOwnerIndex?: number
+    zhanjueUserIndex?: number
+    zhendanDrawCount?: number
+    zhenduTargetIndex?: number
+    zhenguOwnerIndex?: number
+    zhenlieAoe?: { responseType: ResponseType; sourceIndex: number; cardId: string; cardName: string; }
+    zhenlieCancelled?: boolean
+    zhenlieDeclined?: boolean
+    zhenlieEffect?: DeferredTrickEffect
+    zhenlieSourceIndex?: number
+    zhenweiAction?: string
+    zhenweiCardId?: string
+    zhenweiCasterIndex?: number
+    zhenweiOwnerIndex?: number
+    zhenweiTargetIndex?: number
+    zhimanAmount?: number
+    zhimanCardId?: string
+    zhimanFromSlash?: boolean
+    zhimanNature?: string
+    zhimanResumeOpts?: DamageOpts
+    zhimanTargetIndex?: number
+    zhimingTiming?: string
+    zhiyuAllSame?: boolean
+    zhiyuOwnerIndex?: number
+    zhongyongAll?: boolean
+    zhongyongCardId?: string
+    zhongyongFromIndex?: number
+    zhongyongTargetIndex?: number
+    zhouxuanMax?: number
+    zhouxuanResume?: boolean
+    zhuanDuiAttackerIndex?: number
+    zhuanDuiTargetIndex?: number
+    zhuhaiTargetIndex?: number
+    zhuimingAttackerIndex?: number
+    zhuimingCard?: Card
+    zhuimingCardId?: string
+    zhuimingColor?: string
+    zhuimingOwnerIndex?: number
+    zhuimingTargetIndex?: number
+    zhuqueTargetIndex?: number
+    zhuweiCardId?: string
+    ziyuanTargetIndex?: number
+    zuilunGainCount?: number
+    zuilunMet?: string[]
+    zumaoCandidates?: number[]
+    zundiMoveSource?: number
+    zundiMoveDest?: number
+    zundiMoveCardId?: string
+    /** 善刀（田畴）：尚未取牌的已选目标下标（按座次，队首为当前目标） */
+    shandaoPicks?: number[]
+    shandaoQueue?: number[]
+    /** 善刀（田畴）：已经取下、等待统一置于牌堆顶的牌（按取牌顺序） */
+    shandaoStolen?: Card[]
+    /** 巧变（张郃）：已选定、等待移动的具体牌 id */
+    qiaobianMoveCardId?: string
+    /** 营图（陈珪）：获得牌的角色下标 / 接收牌的角色下标 */
+    yingtuGainerIndex?: number
+    yingtuRecipientIndex?: number
+    /** 佐军（谋沮授）：本次摸到的牌 / 尚未尝试使用的牌 */
+    zuojunDrawnIds?: string[]
+    zuojunUseIds?: string[]
+    /** 离叛（承许攸）：许攸下标 / 待响应角色下标 */
+    lipanXuyouIndex?: number
+    lipanCandidates?: number[]
+    /** 暮往（谋沮授）：弃牌的角色下标 */
+    muwangOwnerIndex?: number
+    /** 刺【杀】：攻击者下标 / 闪避成功后的悬壶续接 */
+    stabAttackerIndex?: number
+    stabXuanhuoResumeIndex?: number
+    /** 亢锐（张翼-竞）：本回合首次受伤的角色下标 */
+    kangruiTargetIndex?: number
+    /** 突围（闪张辽）：获得牌的角色下标 / 回合结束时其归还一张牌 */
+    tuweiTargetIndex?: number
+    /** 整兵（闪张辽）：本次重铸的牌 id */
+    zhengbingCardId?: string
+    /** 穷途（闪张郃）：被响应的牌 id */
+    qiongtuCardId?: string
+    /** 先著（闪张郃）：使用的弃置牌 id */
+    xianzhuCardId?: string
+    /** 选备（杨艳）：被指定出杀的角色下标 / 视为【杀】的牌 id */
+    xuanbeiTargetIndex?: number
+    xuanbeiCardId?: string
+    /** 博览（钟琰）：当前回合角色下标 / 随机技能三选一 */
+    bolanTurnIndex?: number
+    bolanCandidates?: string[]
+    /** 畜鸣（成济）：债务来源角色下标 / 造成伤害的牌 id */
+    chumingSourceIndex?: number
+    chumingCardId?: string
+    /** 薪传（谋戏志才）：发起者下标 / 当前执行者下标 / 当前阶段 / 已完成步数 / 当前X */
+    xinchuanOwnerIndex?: number
+    xinchuanCurrentIndex?: number
+    xinchuanStage?: 'draw' | 'discard'
+    xinchuanDone?: number
+    xinchuanX?: number
+    /** 十计（周不疑）：周不疑下标 / 结束回合的角色下标 / 声明的牌名 */
+    shijiOwnerIndex?: number
+    shijiEndingIndex?: number
+    shijiName?: string
+    /** 四论（周不疑）：是否准备阶段触发 / 剩余次数 / 当前选的牌 id */
+    silunPrep?: boolean
+    silunRemaining?: number
+    silunCardId?: string
+    /** 四论：当前牌是否可置入装备区 / 判定区 */
+    silunFieldEquip?: boolean
+    silunFieldDelay?: boolean
+    /** 金烬（谋戏志才）：声明的锦囊牌名 */
+    jinjinName?: string
+    /** 金烬 / 十计：视为牌的花色与点数 */
+    jinjinSuit?: CardSuit
+    jinjinValue?: number
+    shijiSuit?: CardSuit
+    shijiValue?: number
+    /** 借刀杀人：已选定的持刀角色下标 */
+    jinjinHolderIndex?: number
+    shijiHolderIndex?: number
+    /** 金烬 / 十计：被声明的虚拟锦囊是否禁止指定自己 */
+    virtualTrickNoSelf?: boolean
+    /** 雄进②：令其摸牌的角色下标 */
+    xiongjinDrawTargetIndex?: number
+    /** 暴袭（星董卓）：本次发动的是①决斗还是②杀 */
+    baoxiMode?: 'duel' | 'slash'
+    /** 暴袭：选牌阶段的牌 id */
+    baoxiCardId?: string
+    /** 金烬：技能拥有者下标（归还阶段） */
+    jinjinOwnerIndex?: number
+    /** 善断（周处）：本次可选数值快照 */
+    shanduanChoices?: number[]
+    /** 义烈（周处）：本次转化的两张手牌 id */
+    yilieCardIds?: string[]
+    /** 义烈：主动使用时预选的目标下标 */
+    yilieTargetIndices?: number[]
+    /** 怀远（羊祜）：获得加值的角色下标 */
+    huaiyuanTargetIndex?: number
+    /** 崇信（羊祜）：发起重铸的角色下标 */
+    chongxinOwnerIndex?: number
+    /** 落英（界曹植）：本次可获得的判定/弃置牌 id */
+    luoyingCardIds?: string[]
+    /** 酒诗（界曹植）：受到此伤害时是否背面朝上（濒死被救回后补开受伤结算用） */
+    damageFlippedAt?: boolean
+    /** 死谏（势田丰）：此时没有角色处于濒死状态，可以“背水” */
+    sijianCanBeishui?: boolean
+    /** 三陈（杜预）：发动者下标（弃牌结算后判断是否增加次数上限） */
+    sanchenOwnerIndex?: number
+    /** 贤膺（秦朗）：发动者下标 / 待弃置的牌 id / 本轮以此法弃置的牌数 */
+    xianyingOwnerIndex?: number
+    xianyingCardId?: string
+    xianyingDiscardCounts?: number[]
+    xianyingEndCardId?: string
+    xianyingTrickName?: CardName
+    xianyingTrickSuit?: CardSuit
+    xianyingTrickValue?: number
+    xianyingHolderIndex?: number
+    /** 明访（谋蒋干）：发动者、目标与展示的牌 id */
+    mingfangOwnerIndex?: number
+    mingfangTargetIndex?: number
+    mingfangCardId?: string
+    /** 急辩（谋蒋干）：本次拼点摸牌数与发动者下标 */
+    jibianOwnerIndex?: number
+    jibianDraw?: number
+    jibianSide?: 'initiator' | 'opponent'
+    /** 伪诚（蒋干）：发动者下标 */
+    weichengOwnerIndex?: number
+    /** 盗书（蒋干）：发动者、选择的花色与目标 */
+    daoshuOwnerIndex?: number
+    daoshuSuit?: CardSuit
+    daoshuTargetIndex?: number
+    daoshuCardSuit?: CardSuit
+    daoshuPhaseKey?: string
+    daoshuCandidates?: number[]
+    /** 抚宁（赵俨-竞）：发动者下标与本次弃牌数 */
+    funingOwnerIndex?: number
+    funingDiscardCount?: number
+    /** 秉纪（赵俨-竞）：发动者、花色与视为使用的牌名 */
+    bingjiOwnerIndex?: number
+    bingjiSuit?: CardSuit
+    bingjiAs?: 'peach' | 'slash'
+    /** 同协（赵俨）：发动者、目标与本次【杀】牌 id */
+    tongxieOwnerIndex?: number
+    tongxieTargetIndex?: number
+    tongxieCardId?: string
+    /** 同协：后续【杀】不再触发同协 */
+    tongxieFollowup?: boolean
+    /** 同协①：待询问的“协”角色与当前位置 */
+    tongxieCandidates?: number[]
+    tongxieCandidatePos?: number
+    /** 同协②：伤害来源、伤害值与恢复结算参数 */
+    tongxieAttackerIndex?: number
+    tongxieAmount?: number
+    tongxieOpts?: DamageOpts
+    /** 嚣翻（彭羕）：发动者、观看的牌 id、X 与所选牌 id */
+    xiaofanOwnerIndex?: number
+    xiaofanCardIds?: string[]
+    xiaofanX?: number
+    xiaofanPickedId?: string
+    xiaofanActive?: boolean
+    /** 嚣翻：借刀结算时持有武器的角色下标 */
+    xiaofanHolderIndex?: number
+    /** 侻失（彭羕）：发动者下标与本次使用的牌 id */
+    tuishiOwnerIndex?: number
+    tuishiCardId?: string
+    /** 玄注（陆凯）：当前形态、视为使用的牌名/花色/点数与借刀杀人的持刀者 */
+    xuanzhuYangForm?: boolean
+    xuanzhuName?: string
+    xuanzhuSuit?: CardSuit
+    xuanzhuValue?: number
+    xuanzhuHolderIndex?: number
+    /** 耽意（郤正）：本次可摸的牌数 */
+    danyiDraw?: number
+    /** 文灿（郤正）：发动者下标、待选择的目标队列与当前位置 */
+    wenkanOwnerIndex?: number
+    wenkanQueue?: number[]
+    wenkanDone?: number
+}
+
+/**
+ * 把 pending 的 context 收窄成 PendingContext。
+ * 这是全引擎唯一允许把 context 当结构化对象读写的入口：
+ * context 缺失时先补一个空对象，读与就地写都落在同一条 pending 上。
+ */
+export function pendingCtx<T extends PendingContext = PendingContext>(
+    pending: { context?: Record<string, unknown> } | null | undefined,
+): PendingContext & T {
+    if (!pending) return {} as PendingContext & T
+    if (!pending.context) pending.context = {}
+    return pending.context as PendingContext & T
+}

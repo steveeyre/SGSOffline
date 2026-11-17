@@ -7,7 +7,7 @@
 import { Faction } from 'sgs3v3-shared'
 import { NEGATE_THRESHOLD, PASS_SCORE } from './ai-policy'
 import {
-    auditEnabled, evalPredicate, forcedRule, interventionEnabled, validatePredicate,
+    evalPredicate, forcedRule, validatePredicate,
     type DecisionContext, type Predicate,
 } from './ai-audit'
 
@@ -51,9 +51,9 @@ export interface Choice {
 /**
  * 代码级改动的开关：补丁只能改分/否决候选，改不了「怎么选目标」这类分支，
  * 而 A/B 必须让同一处改进只作用在一方，否则成对比较永远是 0。
- * 未配置 = 走原有实现，保证不带开关跑出来的对局与改动前逐局一致。
+ * 未配置 = 使用调用方的 defaultOn（默认 false），保证不带开关时逐局行为可预期。
  */
-export type ExperimentName = 'steal_slot_by_value' | 'yinghun_pressure' | 'tuxi_priority'
+export type ExperimentName = 'steal_slot_by_value' | 'yinghun_pressure' | 'tuxi_priority' | 'hand_pressure_slack' | 'play_rollout' | 'respond_rollout' | 'negate_rollout' | 'belief_determinize' | 'decline_determinize' | 'macro_pimc' | 'macro_pimc_deep' | 'macro_focus' | 'macro_rep_topk' | 'value_prior' | 'ssx_jieyin' | 'huanggai_kurou_safety' | 'huanggai_kurou_more' | 'ganning_qixi_targets' | 'aoe_team_value' | 'damage_appetite' | 'gift_need_model' | 'keep_skill_model' | 'keep_duplicate_decay'
 
 export interface PatchSet {
     id: string
@@ -76,6 +76,8 @@ export interface PlayOptionLike {
 
 const MAX_REASONABLE_SCORE = 500
 let bank: PatchBank | null = null
+/** 假设推演期间静音：推演内部的命中不计入 A/B 统计 */
+let muted = false
 const counters: Record<string, number> = {}
 const thresholdCounters: Record<string, number> = {}
 
@@ -155,19 +157,15 @@ export function variantEnabled(): boolean {
     return !!bank && (!!bank.warm || !!bank.cool)
 }
 
-export function reviewEnabled(): boolean {
-    return variantEnabled() || auditEnabled() || interventionEnabled()
-}
-
 function patchFor(faction: string): PatchSet | null {
     if (!bank) return null
     return faction === Faction.WARM ? bank.warm ?? null : bank.cool ?? null
 }
 
-/** 该阵营是否开启了某处代码级改动；无补丁或未登记一律返回 false */
-export function experimentOn(faction: string | undefined, name: ExperimentName): boolean {
-    if (!faction) return false
-    return patchFor(faction)?.experiments?.[name] === true
+/** 该阵营是否开启了某处代码级改动；无补丁时使用 defaultOn，未登记一律 false */
+export function experimentOn(faction: string | undefined, name: ExperimentName, defaultOn = false): boolean {
+    if (!faction) return defaultOn
+    return patchFor(faction)?.experiments?.[name] ?? defaultOn
 }
 
 /**
@@ -176,8 +174,14 @@ export function experimentOn(faction: string | undefined, name: ExperimentName):
  * 不登记就会出现「改动生效了却被判成 inconclusive」。
  */
 export function noteExperiment(name: ExperimentName): void {
+    if (muted) return
     const key = `exp:${name}`
     counters[key] = (counters[key] ?? 0) + 1
+}
+
+/** 推演期间关闭命中统计；开关本身仍读取补丁，保持推演内规则一致 */
+export function setVariantMuted(next: boolean): void {
+    muted = next
 }
 
 /**
@@ -349,5 +353,6 @@ export function thresholdFor(context: DecisionContext | null, name: ThresholdNam
  * 计数必须由调用方在结论确实被改动时显式登记。
  */
 export function noteThresholdDecision(name: ThresholdName): void {
+    if (muted) return
     thresholdCounters[name] = (thresholdCounters[name] ?? 0) + 1
 }

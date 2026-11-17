@@ -9,7 +9,6 @@ import {
     GameStateClientView,
     GeneralClientView,
     TurnPhase,
-    GamePhase,
     SkillDefinition,
     CardSuit,
     Card,
@@ -17,10 +16,14 @@ import {
     ResponseType,
     PendingResponse,
     FxEvent,
+    LogMeta,
 } from 'sgs3v3-shared'
 import { getGeneralById, skillMatches } from './generals'
+import { generalHasSkill, type SkillHolder } from './skill-state'
+import { pendingCtx, type PendingContext } from './pending-context'
 import { cardFullName } from './card-utils'
-import { recordSkillLog } from './combat-stats'
+import { recordSkillMeta } from './combat-stats'
+import { inferLogMeta } from './log-meta'
 
 /**
  * 从武将定义创建武将实例
@@ -36,7 +39,7 @@ export function createGeneralInstance(
         playerId,
         faction,
         seatRole,
-        hp: def.maxHp,
+        hp: def.startingHp ?? def.maxHp,
         maxHp: def.maxHp,
         hand: [],
         equip: {} as EquipZone,
@@ -55,7 +58,7 @@ export function createGeneralInstance(
         generalPile: [],
         abolishedSlots: [],
         flipped: false,
-        armorPoints: 0,
+        armorPoints: def.startingArmor ?? 0,
     }
 }
 
@@ -89,7 +92,7 @@ function visibleHand(g: GeneralInstance, fullyVisible: boolean): Card[] | undefi
  */
 function activationInputsFor(state: GameState, pending: PendingResponse): ActivationInputsSpec | null {
     if (pending.type !== ResponseType.SKILL_ACTIVATE_CONFIRM) return null
-    const ctx = pending.context as any
+    const ctx = pendingCtx(pending)
     if (!ctx?.skillId) return null
     // 选项型询问本身就是“选什么”，不叠加目标/选牌（献图例外：选项只决定交牌张数）
     if ((ctx.options as unknown[] | undefined)?.length && ctx.skillId !== 'zhangsong_xiantu') return null
@@ -174,6 +177,14 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             if (self.hand.length === 0) return null
             return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id) }
         }
+        case 'pangtong_sp_guolun_swap': {
+            // 过论已展示对方那张牌，这里让玩家挑自己交换出去的那张
+            if (self.hand.length === 0) return null
+            return {
+                cardSelectOnActivate: true, minCards: 1, maxCards: 1,
+                candidateCardIds: self.hand.map(c => c.id),
+            }
+        }
         case 'doudizhu_feiyang': {
             if (self.hand.length < 2) return null
             return { cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id) }
@@ -214,6 +225,7 @@ export function toClientView(
         const isMine = g.playerId === myPlayerId
         return {
             generalId: g.generalId,
+            kingdom: g.kingdomOverride ?? getGeneralById(g.generalId)?.kingdom ?? 'qun',
             faction: g.faction,
             seatRole: g.seatRole,
             hp: g.hp,
@@ -248,6 +260,7 @@ export function toClientView(
             lieMarks: g.lieMarks,
             juzhanYang: g.juzhanYang,
             acquiredSkills: g.acquiredSkills,
+            lostSkills: g.lostSkills,
             // 智迟：免疫只在“受伤所在回合”内有效
             zhichiImmune: g.zhichiImmuneTurn !== undefined
                 && g.zhichiImmuneTurn === state.activeGeneralIndex,
@@ -265,6 +278,8 @@ export function toClientView(
             pearlMarks: g.pearlMarks,
             // 雄乱（张绣）：判定区已废除
             abolishedJudgeZone: g.abolishedJudgeZone,
+            // 嚣翻（彭羕）：本回合是否失效
+            xiaofanDisabledTurn: g.xiaofanDisabledTurn,
             // 排异（界钟会）/ 称象（界曹冲）：阶段状态与加成
             paiyiUsesPhase: g.paiyiUsesPhase,
             paiyiLimitPhase: g.paiyiLimitPhase,
@@ -274,6 +289,25 @@ export function toClientView(
                 ? g.basicUsedThisRound : undefined,
             zhendanDisabledRound: g.zhendanDisabledRound,
             kuanshiSourceIndex: g.kuanshiSourceIndex,
+            // 龙怒（神刘备）：转换技本阶段形态（UI/自对弈据此开放转化入口）
+            longnuFirePhase: g.longnuFirePhase,
+            longnuThunderPhase: g.longnuThunderPhase,
+            // 族陈群 / 族陈泰：技能状态
+            dongxuYang: g.dongxuYang,
+            fenjianUsed: g.fenjianUsed,
+            fenjianRangePenalty: g.fenjianRangePenalty,
+            shizeBonus: g.shizeBonus,
+            shanduanRange: g.shanduanRange,
+            huaiyuanRange: g.huaiyuanRange,
+            gezhiLockCategories: g.gezhiLockTurn === state.turnSerial
+                ? g.gezhiLockCategories : undefined,
+            weijingRound: g.weijingRound,
+            xuanzhuYang: g.xuanzhuYang,
+            xuanzhuUsed: g.xuanzhuTurn !== undefined && g.xuanzhuTurn === state.turnSerial,
+            zhengbinCount: g.zhengbinCount,
+            zhengbinOptions: g.zhengbinOptions,
+            qiongtuUsed: g.qiongtuTurn !== undefined && g.qiongtuTurn === state.turnSerial,
+            xianzhuCategories: g.xianzhuCategories,
         }
     })
 
@@ -319,113 +353,15 @@ export function toClientView(
 }
 
 /**
- * 将服务端完整 GameState 转换为观战者视图
- * - 观战者以所选阵营为视角，可以看到该阵营的手牌
- * - 部署阶段不显示部署信息
- */
-export function toSpectatorView(
-    state: GameState,
-    viewFaction: Faction
-): GameStateClientView {
-    const isDeploy = state.phase === GamePhase.DEPLOY
-
-    const generals: GeneralClientView[] = state.generals.map((g) => {
-        const isViewFaction = g.faction === viewFaction
-        return {
-            generalId: g.generalId,
-            faction: g.faction,
-            seatRole: g.seatRole,
-            hp: g.hp,
-            maxHp: g.maxHp,
-            handCount: g.hand.length,
-            hand: visibleHand(g, isViewFaction),
-            revealedCards: g.hand.filter(c => (g.revealedCardIds ?? []).includes(c.id)),
-            equip: g.equip,
-            judgeZone: g.judgeZone,
-            alive: g.alive,
-            hasActed: g.hasActed,
-            awakened: g.awakened,
-            loyaltyCard: g.loyaltyCard,
-            skillsUsedThisTurn: g.skillsUsedThisTurn,
-            usedLimitedSkills: g.usedLimitedSkills,
-            shuzhiLimited: g.shuzhiLimited,
-            extraSlashTargets: g.extraSlashTargets,
-            chained: g.chained,
-            wineDrunk: g.wineDrunk,
-            wineBonusAttackNo: g.wineBonusAttackNo,
-            generalPile: g.generalPile,
-            kongshengActive: g.kongshengActive,
-            liangCards: g.liangCards?.length ?? 0,
-            acquiredSkills: g.acquiredSkills,
-            armorPoints: g.armorPoints ?? 0,
-            // 智迟：免疫只在“受伤所在回合”内有效（观战视图同样公开）
-            zhichiImmune: g.zhichiImmuneTurn !== undefined
-                && g.zhichiImmuneTurn === state.activeGeneralIndex,
-            jiaozhaoCardId: g.jiaozhaoCardId,
-            jiaozhaoAs: g.jiaozhaoAs,
-            jiaozhaoUpgrade: g.jiaozhaoUpgrade,
-            jiaozhaoMod1Round: g.jiaozhaoMod1Round,
-            jiaozhaoMod2Round: g.jiaozhaoMod2Round,
-            chunlaoCost: g.chunlaoWineRound !== undefined
-                && g.chunlaoWineRound === state.roundState?.roundNumber
-                ? (g.chunlaoWineCount ?? 0) : 0,
-            // 珠（李肃）：标记数
-            pearlMarks: g.pearlMarks,
-            // 雄乱（张绣）：判定区已废除
-            abolishedJudgeZone: g.abolishedJudgeZone,
-            // 排异（界钟会）/ 称象（界曹冲）：阶段状态与加成
-            paiyiUsesPhase: g.paiyiUsesPhase,
-            paiyiLimitPhase: g.paiyiLimitPhase,
-            chengxiangBonus: g.chengxiangBonus,
-            basicUsedThisRound: g.basicUsedRound === state.roundState?.roundNumber
-                ? g.basicUsedThisRound : undefined,
-            zhendanDisabledRound: g.zhendanDisabledRound,
-            kuanshiSourceIndex: g.kuanshiSourceIndex,
-        }
-    })
-
-    return {
-        roomId: state.roomId,
-        phase: state.phase,
-        myPlayerId: '',
-        myFaction: viewFaction,
-        pickState: state.pickState,
-        deployState: isDeploy ? undefined : state.deployState,
-        generals: isDeploy ? [] : generals,
-        deckCount: state.deck.length,
-        discardTop: state.discard[state.discard.length - 1],
-        discard: state.discard,
-        turnPhase: state.turnPhase,
-        activePlayerFaction: state.activePlayerFaction,
-        currentActionUnit: state.currentActionUnit,
-        activeGeneralIndex: state.activeGeneralIndex,
-        turnSerial: state.turnSerial,
-        attackUsedThisTurn: state.attackUsedThisTurn,
-        pendingResponse: describePendingResponse(state, state.pendingResponseQueue[0]),
-        negateWindow: state.negateWindow ? {
-            trickCardName: state.negateWindow.trickCardName,
-            trickTargetName: state.negateWindow.trickTargetName,
-            isCurrentlyNegated: state.negateWindow.isCurrentlyNegated,
-            anyoneHasNegate: state.negateWindow.anyoneHasNegate,
-            startedAt: state.negateWindow.startedAt,
-        } : undefined,
-        roundState: state.roundState,
-        harvestPool: state.harvestPool,
-        matchId: state.matchId,
-        log: [...state.log],
-        fx: state.fx,
-        isSpectator: true,
-    }
-}
-
-/**
  * 添加日志条目
+ * structured 用于已经知道事件语义的生产者；缺省时由写入边界从文案补全。
  */
-export function addLog(state: GameState, text: string): void {
+export function addLog(state: GameState, text: string, structured?: LogMeta): void {
     const seq = (state.logSeq ?? 0) + 1
     state.logSeq = seq
-    state.log.push({ timestamp: Date.now(), text, seq, matchId: state.matchId })
-    recordSkillLog(state, text)
+    const meta = structured ?? inferLogMeta(state, text)
+    state.log.push({ timestamp: Date.now(), text, seq, matchId: state.matchId, meta })
+    if (meta) recordSkillMeta(state, meta)
 }
 
 /** 记录一条动效事件；只保留尾部 40 条，避免长对局无限增长 */
@@ -460,9 +396,9 @@ export function getActiveGeneral(state: GameState): GeneralInstance | undefined 
  * 3v3 标准座次：冷前A(0) → 冷主(1) → 冷前B(2) → 暖前B(3) → 暖主(4) → 暖前A(5)
  */
 export function getSeatDistance(
-    from: GeneralInstance,
-    to: GeneralInstance,
-    allGenerals: GeneralInstance[]
+    from: { alive: boolean },
+    to: { alive: boolean },
+    allGenerals: ReadonlyArray<{ alive: boolean }>
 ): number {
     const aliveSeats = allGenerals.filter((g) => g.alive)
     const fromIdx = aliveSeats.indexOf(from)
@@ -478,13 +414,40 @@ export function getSeatDistance(
 export type DistanceModifier = { label: string; value: number }
 
 /**
+ * 距离计算需要的角色字段。
+ *
+ * 对局实例与客户端视图都满足这个形状：视图缺的实例级修正（奇谋、奋迅、伪溃、
+ * 弓骑、独锋等）为 undefined，等价于「没有这项修正」——界面据此算出的距离与
+ * 引擎一致到「视图能看见的那部分」，不再需要把视图强转成 GeneralInstance。
+ */
+export type RangeSubject = SkillHolder & {
+    equip: EquipZone
+    alive: boolean
+    faction: Faction
+    hp: number
+    maxHp: number
+    generalPile?: Card[]
+    qimouDistanceReduce?: number
+    fenxunTargetIndex?: number
+    weikuiTargetSeat?: number
+    infiniteRangePhase?: boolean
+    dufengBonus?: number
+    shizeBonus?: number
+    fenjianRangePenalty?: number
+    /** 善断（周处）：本阶段攻击范围基数 */
+    shanduanRange?: number
+    /** 怀远（羊祜）：攻击范围加值 */
+    huaiyuanRange?: number
+}
+
+/**
  * 计算攻击范围
  * 实际攻击范围 = 武器攻击范围（默认1）- 出击方-1马加成 - 马术技能 + 防守方+1马加成 + 镇卫技能
  */
 export function getAttackRange(
-    attacker: GeneralInstance,
-    target: GeneralInstance,
-    allGenerals: GeneralInstance[]
+    attacker: RangeSubject,
+    target: RangeSubject,
+    allGenerals: RangeSubject[]
 ): { inRange: boolean; distance: number; baseDistance: number; range: number; modifiers: DistanceModifier[] } {
     const baseDist = getSeatDistance(attacker, target, allGenerals)
     // 记录每一处距离修正，出杀被拒时可以把账算给玩家看
@@ -500,16 +463,18 @@ export function getAttackRange(
     if (attacker.equip.minus_horse) apply('-1马', -1)
     if (target.equip.plus_horse) apply('目标+1马', 1)
 
-    // 马术技能：马超/庞德/马岱 → 攻击其他角色距离-1
+    // 马术技能：马超/庞德/马岱/转马超 → 攻击其他角色距离-1
     if (hasSkillOnGeneral(attacker, 'machao_mashu')
         || hasSkillOnGeneral(attacker, 'pangde_mashu')
         || hasSkillOnGeneral(attacker, 'madai_mashu')
+        || hasSkillOnGeneral(attacker, 'machao_zhuan_mashu')
         || hasSkillOnGeneral(attacker, 'lvbu_jing_mashu')) apply('马术', -1)
 
-    // 镇卫技能：文聘 → 对方计算与己方其他角色距离+1（仅限目标非文聘自己的己方角色受文聘保护）
+    // 镇卫（文聘-竞）：对方计算与己方其他角色距离+1。普通文聘的镇卫是转移/无效，不提供光环。
     const wenpinAlly = allGenerals.find(g =>
-        g.alive && g !== target && g.faction === target.faction &&
-        hasSkillOnGeneral(g, 'wenpin_zhenwei')
+        g.alive && g !== target && g.faction === target.faction
+        && attacker.faction !== target.faction &&
+        hasSkillOnGeneral(g, 'wenpin_jing_zhenwei')
     )
     if (wenpinAlly) apply('镇卫', 1)
 
@@ -553,32 +518,46 @@ export function getAttackRange(
         return { inRange: true, distance: effectiveDist, baseDistance: baseDist, range: 999, modifiers }
     }
 
-    const weaponRange = (attacker.equip.weapon?.attackRange ?? 1) + (attacker.dufengBonus ?? 0)
+    const weaponRange = Math.max(0,
+        (attacker.equip.weapon?.attackRange ?? 1) + (attacker.dufengBonus ?? 0)
+        + (attacker.shizeBonus ?? 0) - (attacker.fenjianRangePenalty ?? 0))
 
+    // 善断（周处）：本阶段攻击范围基数改为分配的数值（武器范围更大时取其大者）
+    const shanduanRange = hasSkillOnGeneral(attacker, 'zhouchu_shanduan')
+        && typeof attacker.shanduanRange === 'number'
+        ? attacker.shanduanRange : 0
+
+    // 怀远（羊祜）：攻击范围+X（永久加值）
+    const huaiyuanRange = attacker.huaiyuanRange ?? 0
+
+    const baseRange = Math.max(weaponRange, shanduanRange) + huaiyuanRange
     return {
-        inRange: effectiveDist <= weaponRange,
+        inRange: effectiveDist <= baseRange,
         distance: effectiveDist,
         baseDistance: baseDist,
-        range: weaponRange,
+        range: baseRange,
         modifiers,
     }
 }
 
-/** 检查武将是否拥有某技能（含原生 + 觉醒获得 + 奇技授予） */
-export function hasSkillOnGeneral(general: GeneralInstance, skillId: string): boolean {
-    const gid = general.generalId
-    const def = getGeneralById(gid)
-    const hasNative = def?.skills.some(s => skillMatches(gid, s.id, skillId)) ?? false
-    const hasAcquired = general.acquiredSkills?.some((id) => skillMatches(gid, id, skillId)) ?? false
-    return hasNative || hasAcquired
-}
+/**
+ * 检查武将是否拥有某技能（原生 + 觉醒/授予 + 已失去技能 + 义绝失效）。
+ * 唯一实现在 skill-state，六个模块共用同一份判断，避免 AI 与引擎得出不同答案。
+ */
+export const hasSkillOnGeneral = generalHasSkill
 
 /**
  * 手牌上限
  * 默认等于当前体力值；界周瑜【英姿】改为等于体力上限
  */
 export function getHandLimit(general: GeneralInstance): number {
+    // 亢锐（张翼-竞）：本回合造成伤害后手牌上限为0
+    if (general.kangruiHandLimitZero) return 0
     let delta = general.handLimitDelta ?? 0
+    // 整兵（闪张辽）：重铸【杀】累计获得的手牌上限
+    if (hasSkillOnGeneral(general, 'shanzhangliao_zhengbing')) delta += general.zhengbinHandLimit ?? 0
+    // 佐军（谋沮授）：被标记的牌不计入手牌上限
+    delta += general.hand.filter(c => c.zuojunTagged).length
     // 永久上限修正（流矢/魄袭等）：不随回合清零
     delta -= general.handLimitPenalty ?? 0
     // 巨贾（糜竺）：手牌上限+X（X 为体力上限）
@@ -587,10 +566,16 @@ export function getHandLimit(general: GeneralInstance): number {
     if (hasSkillOnGeneral(general, 'shenzhaoyun_juejing')) delta += 2
     // 明鉴（曹叡）：其下个回合手牌上限+1
     if (general.mingjianBonus) delta += 1
+    // 穆荫（族吴苋）：永久手牌上限加成
+    if (general.muyinBonus) delta += general.muyinBonus
     // 劫营（神甘宁）：持有“营”时手牌上限+1
     if (general.yingMark) delta += 1
     // 辟田（郑浑）：因弃置或受伤累计的手牌上限加值
     if (hasSkillOnGeneral(general, 'zhenghun_pitian')) delta += general.pitianBonus ?? 0
+    // 结营（神刘备）：已横置的角色手牌上限+2（标记在横置时打上，重置时清除）
+    if (general.jieyingBonus) delta += 2
+    // 怀远（羊祜）：手牌上限+X（永久加值）
+    delta += general.huaiyuanHandLimit ?? 0
     // 急攻（郭图逢纪）：本回合手牌上限等于本阶段造成的伤害值
     if (general.jigongActive) return Math.max(0, (general.damageDealtThisTurn ?? 0) + delta)
     if (general.handLimitOverride !== undefined) {
@@ -600,7 +585,8 @@ export function getHandLimit(general: GeneralInstance): number {
     if (hasSkillOnGeneral(general, 'zhoutai_buqu') && (general.generalPile?.length ?? 0) > 0) {
         return Math.max(0, (general.generalPile?.length ?? 0) + delta)
     }
-    let limit = hasSkillOnGeneral(general, 'zhouyu_jie_yingzi') ? general.maxHp : general.hp
+    let limit = (hasSkillOnGeneral(general, 'zhouyu_jie_yingzi')
+        || hasSkillOnGeneral(general, 'dongzhuo_xing_zhenbian')) ? general.maxHp : general.hp
     // 权计（界钟会）：手牌上限增加“权”的数量
     if (hasSkillOnGeneral(general, 'zhonghui_quanji')) limit += general.generalPile?.length ?? 0
     // 将驰（界曹彰）：以第一项跳过时，本回合【杀】不计入手牌上限
@@ -610,28 +596,6 @@ export function getHandLimit(general: GeneralInstance): number {
     // 腹鳞（李严）：你于回合内获得的牌不计入本回合的手牌上限
     if (hasSkillOnGeneral(general, 'liyan_fulin')) limit += general.gainedCardsThisTurn ?? 0
     return Math.max(0, limit + delta)
-}
-
-/**
- * 获取牌的有效花色（红颜：小乔的♠视为♥）
- * @param card 目标牌
- * @param owner 持有该牌的角色（可选，判定牌等无持有者时不转换）
- */
-export function getEffectiveSuit(card: { suit: CardSuit }, owner?: GeneralInstance): CardSuit {
-    if (owner && card.suit === CardSuit.SPADE && hasSkillOnGeneral(owner, 'xiaoqiao_hongyan')) {
-        return CardSuit.HEART
-    }
-    return card.suit
-}
-
-/**
- * 找到武将在 generals 数组中的下标
- */
-export function findGeneralIndex(
-    state: GameState,
-    generalId: string
-): number {
-    return state.generals.findIndex((g) => g.generalId === generalId)
 }
 
 /** 牌名是否为【杀】（含火杀/雷杀） */
@@ -655,7 +619,7 @@ export function maybeChunlaoPickup(
     for (const g of state.generals) {
         if (!g.alive || !hasSkillOnGeneral(g, 'chengpu_chunlao')) continue
         // 界程普的醇醪改为“弃置时收集”，原版仍是结束阶段主动放置
-        if (!hasSkillOnGeneral(g, 'chengpu_jie_lihuo')) continue
+        if (!hasSkillOnGeneral(g, 'chengpu_jie_chunlao')) continue
         const nearby = g === discardingGeneral
             || getSeatDistance(g, discardingGeneral, state.generals) === 1
         if (nearby) owners.push(g)
