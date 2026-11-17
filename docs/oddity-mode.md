@@ -57,14 +57,14 @@
 
 ## 扩展
 
-新增武将技能后不需要额外登记，`oddityCatalog()` 会自动收录。若某个技能不能作为奇技（例如依赖觉醒前置或其他武将专属状态），把技能 id 加入 `EXCLUDED_SKILL_IDS`，并在 `client/src/modes/_checks-oddity.ts` 补一条断言固定该排除行为。
+新增武将技能后不需要额外登记，`oddityCatalog()` 会自动收录。若某个技能不能作为奇技（例如依赖觉醒前置或其他武将专属状态），把技能 id 加入 `EXCLUDED_SKILL_IDS`，并在 `client/checks/modes/_checks-oddity.ts` 补一条断言固定该排除行为。
 
 新增开局类技能时，落座钩子要用 `hasSkillOnGeneral` 而不是 `def.skills` 判断，否则被选作奇技时不会触发。
 
 ## 验证
 
 ```bash
-npm run check                 # 含 src/modes/_checks-oddity.ts
+npm run check                 # 含 checks/modes/_checks-oddity.ts
 npm run check:selfplay-pair   # 标准模式
 npm run check:selfplay-ddz
 ```
@@ -72,8 +72,8 @@ npm run check:selfplay-ddz
 自对弈支持奇技模式：
 
 ```bash
-node scripts/run-engine-checks.mjs src/modes/HappyPair/selfplay-pair.ts 6 oddity
-node scripts/run-engine-checks.mjs src/modes/FightTheLandlord/selfplay-ddz.ts 6 oddity
+node scripts/run-engine-checks.mjs checks/modes/HappyPair/_selfplay-pair.ts 6 oddity
+node scripts/run-engine-checks.mjs checks/modes/FightTheLandlord/_selfplay-ddz.ts 6 oddity
 ```
 
 第三个参数为 `oddity` 时开启奇技模式，用于确认授予技能后不会让 AI 卡死。

@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 引擎规则自检
+        run: npm run check
+      - name: 自对弈性能预算
+        run: npm run budget:perf
+      - name: 构建离线单文件
+        run: npm run build:standalone
+      - name: 产物体积预算
+        run: npm run budget

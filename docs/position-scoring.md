@@ -302,9 +302,9 @@ interface PositionProfile {
 - 定位表：`client/src/engine/position-roles.ts`
 - 评分模块：`client/src/engine/position-score.ts`
 - AI 接入：`client/src/engine/local-ai.ts` 的 `draftScore` / `aiDraftRaw`
-- 检查：`client/src/engine/_position-check.ts`
+- 检查：`client/checks/engine/_position-check.ts`
 - 全量检查：`npm run check`
-- 自对弈冒烟：`node scripts/run-engine-checks.mjs src/engine/_selfplay.ts 20`
+- 自对弈冒烟：`node scripts/run-engine-checks.mjs checks/engine/_selfplay.ts 20`
 - 历史对局复盘：`npm run review -- <matchlogs.json> <复盘 ID>`
 
 当前 `_position-check.ts` 覆盖：

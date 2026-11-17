@@ -16,7 +16,7 @@
 
 ### 对局配置
 
-- **武将池**：洛书版（196 将）、平衡扩展版（60 将）、平衡版（40 将）、2013 版（32 将）
+- **武将池**：洛书版（248 将）、平衡扩展版（60 将）、平衡版（40 将）、2013 版（32 将）
 - **牌堆**：156 张军争 / 108 张标准（洛书版、平衡版只能配 156 张）
 - **随机种子**：留空则随机；结算页会给出本局种子，填入即可复现同一局
 - **本地对战**：统率三军、斗地主、欢乐成双均可选择「本地对战」，两名玩家在同一设备上分屏操作；斗地主为地主 vs 农民，欢乐成双为暖方（2、3 号位）vs 冷方（1、4 号位）
@@ -50,7 +50,7 @@ npm run build:standalone
 
 ```bash
 npm install
-npm run dev:client      # http://localhost:5174
+npm run dev:client      # http://localhost:5173/
 ```
 
 Windows 下也可以直接双击仓库根目录的 `SGSOffline.html`：不装依赖、不起服务、不打开终端窗口，也不会启动任何本地模型服务。该文件是构建产物，不入库，需要时用 `npm run build:standalone` 重新生成。
@@ -104,7 +104,9 @@ SGSOffline/
 
 ## License
 
-本项目采用 [MIT License](./LICENSE)。Copyright (c) 2026 steveeyre。
+本项目采用 [GNU General Public License v3.0 or later](./LICENSE)。Copyright (c) 2026 steveeyre。
+
+部分规则电脑逻辑移植自 QSanguosha（太阳神三国杀）的 Lua AI 脚本，来源与署名见 [NOTICE](./NOTICE)。
 
 ## 声明
 

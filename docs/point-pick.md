@@ -34,7 +34,7 @@
 ## 验证
 
 ```bash
-npm run check   # 含 src/modes/_checks-pointpick.ts
+npm run check   # 含 checks/modes/_checks-pointpick.ts
 ```
 
 检查覆盖：点将池顺序、无重复、剔除项、建局时 AI 尚未选将、池外武将可选中、重复与池外武将（如经典池的曹操）被拒绝、非人类席位不可点将、人类选完后 AI 补齐且不重复、奇技模式下点将与奇技同时落位、奇技可任选。
