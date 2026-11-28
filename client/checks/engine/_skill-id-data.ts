@@ -1,0 +1,46 @@
+/**
+ * 技能 id 的登记表：`_skill-id-check` 与 `_pending-coverage-check` 共用。
+ *
+ * 两个检查覆盖的是同一组 id 的两件事：
+ *   - 每个书写位置（skillId / hasSkill / register*）都能归属到一个技能或机制；
+ *   - 每个询问（skillId 写进 pending）都能找到处理它的分支。
+ * 登记表放这里，避免「新增子阶段只在一个检查里加了一行」导致两边口径分叉。
+ */
+
+/** 子阶段/分段询问的后缀：`<skillId>_<后缀>` */
+export const PHASE_SUFFIXES = new Set([
+    '1', '2', '3', '4', 'action', 'adjust', 'after', 'apply', 'ask', 'atk', 'backfire', 'black',
+    'buff', 'choice', 'choose', 'cleanup', 'continue', 'convert', 'cost', 'damage', 'declare',
+    'def', 'discard', 'draw', 'draw4', 'duel', 'effect', 'end', 'end_card', 'end_finish', 'end_holder',
+    'end_target', 'equal', 'expire', 'extra', 'field', 'finish', 'flip', 'free', 'front', 'gain', 'after_slash',
+    'give', 'guard', 'heal', 'holder', 'in', 'item', 'jie', 'keep', 'kind', 'limit', 'lose', 'mode',
+    'move', 'mouyi', 'name', 'negate', 'next', 'opp', 'option', 'other', 'penalty', 'pick', 'place', 'range',
+    'recast', 'record', 'red', 'remove', 'remove_pick', 'respond', 'resume', 'return', 'reveal', 'reuse', 'reuse_target', 'reward', 'self', 'settle', 'sha',
+    'show', 'skip', 'slash', 'slash_target', 'start', 'start_give', 'suit', 'swap', 'target', 'targets',
+    'top', 'trick_target', 'use', 'use_next', 'victim', 'wine', 'wuzhong', 'yin',
+])
+
+/** 不属于任何武将技能的机制 id */
+export const MECHANIC_IDS = new Map<string, string>([
+    ['equip_double_swords', '雌雄双股剑：武器效果询问'],
+    ['equip_green_dragon', '青龙偃月刀：武器效果询问'],
+    ['equip_ice_sword', '寒冰剑：武器效果询问'],
+    ['equip_kylin_bow', '麒麟弓：武器效果询问'],
+    ['equip_kylin_bow_auto', '麒麟弓：命中后自动结算'],
+    ['equip_stone_axe', '贯石斧：武器效果询问'],
+    ['equip_zhuque_chain', '朱雀羽扇：武器效果询问'],
+    ['extra_target_use', '额外目标（方天画戟等）确认'],
+    ['jiaozhao_declare', '矫诏：声明牌名'],
+    ['pindian', '拼点流程'],
+    ['pindian_pick', '拼点：选牌'],
+    ['stab_discard', '刺【杀】：弃牌或仍受伤'],
+])
+
+/**
+ * 不是技能、但会通过 skillId 字段传递的询问（选势力等）。
+ * 这类 id 在武将定义里查不到是正常的；新增前先确认真的是「不是技能的询问」，
+ * 否则就是又一处「注册了但武将没有此技能」的死代码。
+ */
+export const NON_SKILL_IDS = new Map<string, string>([
+    ['setup_kingdom', '势力技武将的开局选势力询问（闪张辽/闪张郃/承许攸），不是技能'],
+])

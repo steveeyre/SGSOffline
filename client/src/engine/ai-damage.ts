@@ -2,7 +2,7 @@
  * 伤害价值模型：把“这一下打在谁身上到底赚不赚”拆成体力代价、卖血收益与
  * 目标自己想要的体力线。只服务 AI 评估，不参与引擎结算。
  */
-import { Card, EquipmentCardName, GameState, SeatRole } from 'sgs3v3-shared'
+import { Card, EquipmentCardName, GameState, SeatRole } from 'sgsoffline-shared'
 import { generalHasSkillMaybe as hasSkill } from './skill-state'
 
 export type GeneralView = GameState['generals'][number]
@@ -21,7 +21,7 @@ export function bestHp(g: GeneralView): number {
     }
 
     // 英魂按已损失体力结算，低体力是收益来源；主帅仍保留 3 体力的安全底线。
-    if (hasSkill(g, 'sunjian_yinghun') || hasSkill(g, 'sunjian_jie_yinghun')) {
+    if (hasSkill(g, 'sunjian_yinghun')) {
         const floor = g.seatRole === SeatRole.COMMANDER ? 3 : 2
         return Math.min(max, Math.max(floor, max - 2))
     }
@@ -129,6 +129,7 @@ export function damageTriggerValue(g: GeneralView, ctx: DamageContext = {}): num
     add('xunyu_jieming', 8)
     add('fazheng_enyuan', 8)
     add('xunyou_zhiyu', 7)
+    add('xunyou_jie_zhiyu', 8)
     add('chengyu_benyu', 4)
     add('manchong_yuce', g.hand.length > 0 ? 5 : 0)
     add('zhonghui_quanji', 3)

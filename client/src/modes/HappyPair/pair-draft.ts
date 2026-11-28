@@ -1,4 +1,4 @@
-import { Faction, GeneralDefinition, GameState } from 'sgs3v3-shared'
+import { Faction, GeneralDefinition, GameState } from 'sgsoffline-shared'
 import { GENERALS, getGeneralPool } from '../../engine/generals'
 import { draftScore, setDraftTrace } from '../../engine/local-ai'
 import { drawOddities, pickOddity } from '../../engine/oddity'
@@ -115,7 +115,11 @@ export function aiPairDraft(state: GameState, onAllPicked?: () => void): boolean
                 pick.oddities[i] = drawOddities([...own, ...taken])
             }
             const options = (pick.oddities?.[i] ?? []).filter((o) => !taken.includes(o.skillId))
-            const oddity = options.length > 0 ? pickOddity(options) : pickOddity(drawOddities([...own, ...taken]))
+            // 联动分只看这名武将自己的技能：奇技只作用于同一名角色
+            const ownSkills = def.skills.map((s) => s.id)
+            const oddity = options.length > 0
+                ? pickOddity(options, ownSkills)
+                : pickOddity(drawOddities([...own, ...taken]), ownSkills)
             if (oddity) pick.oddityPicked[i] = oddity.skillId
         }
         allyPicked.push(def)

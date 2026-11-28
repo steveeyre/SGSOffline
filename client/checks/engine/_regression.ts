@@ -9,11 +9,11 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { Faction, GameState } from 'sgs3v3-shared'
+import { Faction, GameState } from 'sgsoffline-shared'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
 import { runPairSelfPlay } from '../../src/modes/HappyPair/selfplay-pair'
 import { runDdzSelfPlay } from '../../src/modes/FightTheLandlord/selfplay-ddz'
-import { classifyMistake, summarizeMistakes, type DecisionTrace, type Mistake } from './_mistakes'
+import { classifyTraces, summarizeMistakes, type DecisionTrace } from './_mistakes'
 
 type Mode = '3v3' | 'pair' | 'ddz-landlord' | 'ddz-farmers'
 
@@ -92,15 +92,7 @@ function runCase(testCase: RegressionCase): CaseResult {
         state = result.state
     }
 
-    const seenTurns = new Set<string>()
-    const mistakes = traces
-        .map((trace) => {
-            const turnKey = `${trace.round}:${trace.activeIndex}:${trace.faction}`
-            const firstOfTurn = !seenTurns.has(turnKey)
-            seenTurns.add(turnKey)
-            return classifyMistake(trace, { firstOfTurn })
-        })
-        .filter((mistake): mistake is Mistake => !!mistake)
+    const mistakes = classifyTraces(traces).map((hit) => hit.mistake)
 
     return {
         id: testCase.id,

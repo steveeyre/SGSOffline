@@ -8,6 +8,8 @@
  *   A. `game-actions` 桶文件只允许下方 BARREL_IMPORTERS 里的存量引用者引用；
  *      新代码必须从具体子模块导入（结算原语见 damage.ts，牌/区域工具见 base.ts）。
  *   B. `game-actions/responses/*` 不得新增 `../index` 反向引用（现存 6 个是待还的债）。
+ *   C. 阶段键（`turnSerial:turnPhase`）只能由 `currentPhaseKey()` 生成，禁止手写拼字符串——
+ *      写键与读键口径一旦分叉，就会出现「AI 以为能发动、引擎判非法」这类静默 bug。
  *
  * 基线只许变短：文件不在基线里就失败；基线里列了但已经不引用只提示、不失败，
  * 免得删除重构后还要专门回来清基线。
@@ -94,6 +96,22 @@ check(
     newBackRefs.length === 0
         ? undefined
         : `${[...new Set(newBackRefs)].join(', ')} → 结算原语应由被依赖的子模块提供，不要再回指主文件`,
+)
+
+// ── C. 阶段键只能由 currentPhaseKey() 生成 ──
+const PHASE_KEY_OWNER = 'engine/game-actions/base.ts'
+const handBuiltPhaseKeys: string[] = []
+for (const rel of files) {
+    if (rel === PHASE_KEY_OWNER) continue
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    if (/\$\{[^}]*turnSerial[^}]*\}:\$\{[^}]*turnPhase[^}]*\}/.test(src)) handBuiltPhaseKeys.push(rel)
+}
+check(
+    '阶段键统一由 currentPhaseKey 生成',
+    handBuiltPhaseKeys.length === 0,
+    handBuiltPhaseKeys.length === 0
+        ? undefined
+        : `${handBuiltPhaseKeys.join(', ')} → 请改用 currentPhaseKey(state)，不要手写阶段键`,
 )
 
 for (const stale of [...BARREL_IMPORTERS].filter((f) => !barrelFound.has(f))) {

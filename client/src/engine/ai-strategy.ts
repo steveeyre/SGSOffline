@@ -2,12 +2,20 @@
  * 战略层：集火目标与对手意图分析。
  * 只用公开信息（座位、体力、手牌数、公开日志），不读敌方手牌内容。
  */
-import { GameState, SeatRole } from 'sgs3v3-shared'
+import { GameState, SeatRole, type LogMeta } from 'sgsoffline-shared'
 import { getGeneralById } from './generals'
+import { inferLogMeta } from './log-meta'
 import { rolesOf } from './general-meta'
 import { damageBackfire } from './ai-synergy'
+import { threatLevel } from './ai-taunt'
+import { enemyRankScore } from './ai-policy'
 
 export type GeneralView = GameState['generals'][number]
+
+/** 只看最近这么多个「出手 / 受伤」事件：结算明细再多也不会把样本挤掉 */
+const STRATEGY_EVENT_WINDOW = 48
+/** 回看条目上限，长局不至于每回合全表扫描 */
+const STRATEGY_SCAN_LIMIT = 400
 
 function nameOf(g: GeneralView): string {
     return getGeneralById(g.generalId)?.name ?? g.generalId
@@ -24,6 +32,12 @@ export interface StrategyView {
     enemyCarryIndex: number
     /** 对手在攒牌：手牌普遍偏多且近期几乎不出牌 */
     enemySaving: boolean
+    /**
+     * 本回合我方已对每个敌方座位出手的次数（按座位下标索引）。
+     * 暖二连 / 冷四连的接力账本：第二个出手的人据此判断「队友这一波已经在打谁」，
+     * 而不是把上个回合的投入算成本回合的进度。
+     */
+    teamCommitment: number[]
 }
 
 export function analyzeStrategy(state: GameState, playerId: string): StrategyView {
@@ -35,43 +49,82 @@ export function analyzeStrategy(state: GameState, playerId: string): StrategyVie
     const ourHits = new Map<number, number>()
     let enemyPlays = 0
 
-    for (const entry of state.log.slice(-48)) {
-        const text = entry.text
-        const use = text.match(/^【([^】]+)】对(.*)使用了/)
-        if (!use) {
+    // 同名的两名武将无法从日志文本判定归属。宁可少算，也不要把 A 的出手算到 B 头上：
+    // 错配的集火目标比少一条证据更坏，前者会直接改掉本回合的打法。
+    const nameCounts = new Map<string, number>()
+    for (const seat of seats) {
+        const name = nameOf(seat.g)
+        nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1)
+    }
+    const ambiguousSeat = (index: number | undefined): boolean => {
+        if (index === undefined) return true
+        const g = state.generals[index]
+        return !g || (nameCounts.get(nameOf(g)) ?? 0) > 1
+    }
+
+    // 读结构化事件而不是自己解析中文文案：文案改字（“使用了”→“使用”）时
+    // 这里不会静默失效，解析口径只有 log-meta 一处。
+    // trusted = 这条日志自带座位（引擎写入时就知道了）；只有退回推断的那些，
+    // 座位是拿名字反查的，才需要下面的歧义检查。
+    const events: Array<{ meta: LogMeta; trusted: boolean }> = []
+    const floor = Math.max(0, state.log.length - STRATEGY_SCAN_LIMIT)
+    for (let i = state.log.length - 1; i >= floor && events.length < STRATEGY_EVENT_WINDOW; i--) {
+        const entry = state.log[i]
+        const meta = entry.meta ?? inferLogMeta(state, entry.text)
+        if (meta?.visual === 'use' || meta?.visual === 'damage') {
+            events.push({ meta, trusted: !!entry.meta })
+        }
+    }
+    events.reverse()
+    // 旧日志（在线对局的历史记录）可能没有 round；此时退回旧口径，
+    // 不把集火接力一刀切掉。
+    const currentRound = state.roundState?.roundNumber
+    const hasRoundInfo = events.some((e) => e.meta.round !== undefined)
+
+    for (const { meta, trusted } of events) {
+        const usable = (seat: number): boolean => trusted || !ambiguousSeat(seat)
+        const sameRound = !hasRoundInfo || (currentRound !== undefined && meta.round === currentRound)
+        if (meta.visual === 'damage') {
             // 伤害行不带来源，按“我方挨打”计入压力
-            for (const ally of allies) {
-                if (text.startsWith(`【${nameOf(ally.g)}】受到`)) pressure[ally.index] += 2
+            for (const seat of meta.targetSeats ?? []) {
+                if (!usable(seat)) continue
+                if (state.generals[seat]?.alive && state.generals[seat].faction === faction) {
+                    pressure[seat] += 2
+                }
             }
             continue
         }
-        const [, userName, targets] = use
-        const user = seats.find((e) => nameOf(e.g) === userName)
-        if (!user) continue
-        if (user.g.faction === faction) {
-            for (const enemy of enemies) {
-                if (targets.includes(`【${nameOf(enemy.g)}】`)) {
-                    ourHits.set(enemy.index, (ourHits.get(enemy.index) ?? 0) + 1)
+        const actor = meta.actorSeat
+        if (actor === undefined) continue
+        if (!usable(actor)) continue
+        const actorFaction = state.generals[actor].faction
+        if (actorFaction === faction) {
+            // 集火接力只看本回合：上回合打过的人不算「队友这一波已经在打」。
+            // 否则暖二连/冷四连的第二个出手者会把上个回合的投入当成本回合的进度，
+            // 一直叠同一个目标而不去补刀。
+            if (!sameRound) continue
+            for (const seat of meta.targetSeats ?? []) {
+                if (!usable(seat)) continue
+                if (state.generals[seat]?.faction !== faction) {
+                    ourHits.set(seat, (ourHits.get(seat) ?? 0) + 1)
                 }
             }
             continue
         }
         enemyPlays += 1
-        for (const ally of allies) {
-            if (targets.includes(`【${nameOf(ally.g)}】`)) pressure[ally.index] += 1
+        for (const seat of meta.targetSeats ?? []) {
+            if (!usable(seat)) continue
+            if (state.generals[seat]?.faction === faction) pressure[seat] += 1
         }
     }
 
-    // 集火：主帅 > 已受伤 > 手牌少 > 我们正在打的目标 > 卖血将打折
-    const focusScore = (e: { g: GeneralView; index: number }): number => {
-        let score = e.g.seatRole === SeatRole.COMMANDER ? 40 : 0
-        score += (e.g.maxHp - e.g.hp) * 6
-        if (e.g.hp <= 1) score += 20
-        score += Math.max(0, 3 - e.g.hand.length) * 4
-        score += (ourHits.get(e.index) ?? 0) * 4
-        score -= e.g.hp <= 1 ? 0 : damageBackfire(e.g)
-        return score
-    }
+    // 集火：与出牌层共用 enemyRankScore（主帅 > 威胁 > 已受伤 > 手牌少 > 卖血将打折）
+    const focusScore = (e: { g: GeneralView; index: number }): number =>
+        enemyRankScore(e.g, {
+            threat: threatLevel(state, e.g),
+            backfire: e.g.hp <= 1 ? 0 : damageBackfire(e.g),
+            hits: ourHits.get(e.index) ?? 0,
+        })
     let focusIndex = -1
     let focusBest = -Infinity
     for (const enemy of enemies) {
@@ -112,5 +165,8 @@ export function analyzeStrategy(state: GameState, playerId: string): StrategyVie
         : 0
     const enemySaving = enemies.length > 0 && enemyHandAvg >= 2.5 && enemyPlays <= 1
 
-    return { focusIndex, pressure, pressureIndex, enemyCarryIndex, enemySaving }
+    return {
+        focusIndex, pressure, pressureIndex, enemyCarryIndex, enemySaving,
+        teamCommitment: seats.map((_, index) => ourHits.get(index) ?? 0),
+    }
 }

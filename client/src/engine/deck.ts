@@ -1,4 +1,4 @@
-import { GameState } from 'sgs3v3-shared'
+import { GameState } from 'sgsoffline-shared'
 import { shuffleInPlace } from './rng'
 import { noteDeckDraws } from './combat-stats'
 

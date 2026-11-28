@@ -1,4 +1,4 @@
-import { Faction, GameState } from 'sgs3v3-shared'
+import { Faction, GameState } from 'sgsoffline-shared'
 import { addLog, resetActedFlags } from '../../engine/game-state'
 
 /** 欢乐成双：按存活座次找到下一个行动者；wrapped 表示一整轮结束 */

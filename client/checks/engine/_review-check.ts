@@ -1,5 +1,5 @@
-import { Faction, GamePhase, TurnPhase } from 'sgs3v3-shared'
-import type { GameState } from 'sgs3v3-shared'
+import { Faction, GamePhase, TurnPhase } from 'sgsoffline-shared'
+import type { GameState } from 'sgsoffline-shared'
 import { addLog } from '../../src/engine/game-state'
 import {
     beginMatchLog, captureSnapshot, finishMatchLog, listMatchLogs, logReviewId,

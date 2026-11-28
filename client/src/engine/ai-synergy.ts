@@ -1,10 +1,10 @@
 /**
- * 武将技能与联动：把“这名武将能拿这张牌做什么”“失去牌/挨打会不会反而帮他”
+ * 武将技能与联动：把“这名武将能拿这张牌做什么”“失去牌/挨打会不会反而帮他””武将甲与武将乙组队发生意想不到的化学反应“”武将获得一个额外技能时与现有技能发生联动获取额外收益“
  * 变成可打分的修正，供出牌、给牌、选目标共用。按技能 id 判断，扩展武将时自动生效。
  */
 import {
     BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameState, SeatRole, TrickCardName,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { getGeneralById } from './generals'
 import { generalHasSkillMaybe } from './skill-state'
 
@@ -24,7 +24,7 @@ export function cardFit(g: GeneralView | undefined, card: Card | undefined): num
     let fit = 0
     if (SLASH_NAMES.includes(card.name)) {
         if (has('zhangfei_paoxiao') || has('guanyu_wusheng') || has('lvbu_wushuang') ||
-            has('machao_tieqi') || has('machao_jie_tieqi') || has('xuchu_jie_luoyi') ||
+            has('machao_tieqi') || has('machao_jie_tieqi') || has('machao_mou_tieqi') || has('xuchu_jie_luoyi') ||
             has('dianwei_jie_qiangxi') || has('fuwan_moukui')) fit += 2
     }
     if (card.name === BasicCardName.DODGE) {
@@ -130,7 +130,7 @@ export function cardNeedScore(g: GeneralView | undefined, card?: Card): number {
     if (SLASH_NAMES.includes(card.name)) {
         if (g.hand.length === 0) need += 6
         if (has('zhangfei_paoxiao') || has('lvbu_wushuang') || has('machao_tieqi')
-            || has('machao_jie_tieqi')) need += 5
+            || has('machao_jie_tieqi') || has('machao_mou_tieqi')) need += 5
     }
     if (card.category === CardCategory.EQUIPMENT) {
         const slot = card.equipSlot

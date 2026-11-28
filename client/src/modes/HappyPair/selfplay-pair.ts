@@ -1,4 +1,4 @@
-import { type Faction, GamePhase, GameState } from 'sgs3v3-shared'
+import { type Faction, GamePhase, GameState } from 'sgsoffline-shared'
 import { runSelfPlayLoop, type SelfPlayDecision, type SelfPlayLoopResult } from '../../engine/selfplay-loop'
 import { pickBestForPool } from './pair-draft'
 import { createPairMatch, pairPickGeneral, setupPairPlay } from './pair-match'

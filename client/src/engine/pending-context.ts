@@ -20,7 +20,7 @@ import type {
     BasicCardName,
     TrickCardName,
     EquipmentCardName,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import type { DeferredTrickEffect } from './negate'
 import type { DamageOpts } from './damage-opts'
 
@@ -34,12 +34,13 @@ export type PendingSkillOption = { action: string; label: string }
  * 技能判定类型：区分不同的判定来源
  * - delayedTrick: 延时锦囊（乐不思蜀/兵粮寸断）— 由 turn-manager 处理
  * - ganglie: 刚烈
+ * - ganglie_jing: 刚烈（夏侯惇-竞）
  * - tieqi: 铁骑
  * - luoshen: 洛神
  * - eight_trigrams: 八卦阵
  * - leiji: 雷击（张角）——判定牌归属被指定的角色
  */
-export type SkillJudgeType = 'ganglie' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi'
+export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi' | 'lixun' | 'piaoling' | 'hongyi' | 'dingpin_sp'
 
 export type PendingContext = {
     aiConfirm?: boolean
@@ -66,6 +67,11 @@ export type PendingContext = {
     bifaCardId?: string
     bifaStage?: string
     bifaTargetIndex?: number
+    /** 别君（李婉）：翻面防止伤害的伤害值 / 交牌对象 / 是否防伤分支 / 交牌分支 */
+    biejunAmount?: number
+    biejunGive?: boolean
+    biejunOwnerIndex?: number
+    biejunPrevent?: boolean
     bingyiDiscardPhase?: boolean
     bingyiPhaseKey?: string
     bingzhengTargetIndex?: number
@@ -75,12 +81,18 @@ export type PendingContext = {
     bizhengSkipAction?: boolean
     bolongOwnerIndex?: number
     bolongTargetIndex?: number
+    /** 补益（界吴国太）：进入濒死的角色下标 */
+    buyiDyingIndex?: number
     candidateCardIds?: string[]
     candidateIndices?: number[]
     candidateSlots?: EquipSlot[]
     cangqiUpgrade?: boolean
     cardSelectOnActivate?: boolean
+    /** 承帆（志孙权）：准备阶段可移除的“志”上限 */
+    chengfanPrepMax?: number
     chengqiCostIds?: string[]
+    /** 承启（族钟繇）：借刀杀人的持武器者 */
+    chengqiHolderIndex?: number
     chengqiName?: string
     chengqiX?: number
     chengxiangSumLimit?: number
@@ -100,6 +112,9 @@ export type PendingContext = {
     damageAmount?: number
     damageCardId?: string
     tianxiangResumeOpts?: DamageOpts
+    tianxiangDamageAmount?: number
+    tianxiangAttackerIndex?: number
+    tianxiangDamageCardId?: string
     danshouTargetIndex?: number
     daojieCardId?: string
     daojieLockedSkillId?: string
@@ -109,6 +124,8 @@ export type PendingContext = {
     description?: string
     diancaiLost?: number
     dianliLoseCandidates?: string[]
+    /** 定品（势陈群）：为本回合失去牌最多的角色补牌 */
+    dingpinShiPick?: boolean
     diaoduAfterEnd?: boolean
     diaoduCardId?: string
     diaoduOwnerIndex?: number
@@ -125,10 +142,14 @@ export type PendingContext = {
     duliangTargetIndex?: number
     dyingFromDamage?: boolean
     dyingGeneralIndex?: number
+    /** 以牌名代替技能名时的日志标签（如逐近弃远借用拆/顺结算） */
+    effectLabel?: string
     eightTrigramsUsed?: boolean
     endPhase?: boolean
     endPhaseSkill?: boolean
     endingIndex?: number
+    /** 恩怨①（法正）：本次获得牌的原持有者 */
+    enyuanDonorIndex?: number
     enyuanTargetIndex?: number
     equipSlots?: string[]
     exactCount?: boolean
@@ -137,6 +158,10 @@ export type PendingContext = {
     extraTargetIndex?: number
     faction?: Faction
     faenTargetIndex?: number
+    /** 法恩（势陈群）：令谁摸牌/弃牌 */
+    faenShiUserIndex?: number
+    /** 法恩（SP陈群）：令谁摸一张牌 */
+    faenSpTargetIndex?: number
     fangquanTargetIndex?: number
     fangzhuDraw?: number
     fanjianCardId?: string
@@ -163,15 +188,34 @@ export type PendingContext = {
     fudouTargetIndex?: number
     fumanCardId?: string
     fumanOwnerIndex?: number
+    /** 覆火②（谋庞统）：造成伤害时可改为火焰伤害 */
+    fuhuoAmount?: number
+    fuhuoAttackerIndex?: number
+    fuhuoCardId?: string
+    fuhuoOpts?: DamageOpts
+    fuhuoTargetIndex?: number
+    /** 复难（薛综）：响应者下标与其打出的牌（确认后按 id 从弃牌堆取回交换） */
+    funanResponderIndex?: number
+    funanResponseCardId?: string
+    /** 伏骑（麹义）：该目标不能响应此牌，AOE 询问由 processAutoExecutePending 直接结算 */
+    fuqiNoRespond?: boolean
     fuxunConvertName?: string
     fuxunCostCardId?: string
     fuxunGiveToIndex?: number
     fuxunMode?: string
+    gaoshiLimit?: number
+    gaoshiCardId?: string
     ganglieSourceIndex?: number
+    /** 刚烈（谋夏侯惇）：受伤者下标与伤害来源下标（选项1/2 链式结算用） */
+    ganglieMouOwnerIndex?: number
+    ganglieMouSourceIndex?: number
     gezhiSourceIndex?: number
     gezhiStep?: number
     glShownId?: string
     glTargetIndex?: number
+    /** 攻心（界吕蒙）：展示的♥牌与目标下标 */
+    gongxinCardId?: string
+    gongxinTargetIndex?: number
     guanweiTargetIndex?: number
     guanxingBottomLabel?: string
     guanxingCards?: Card[]
@@ -204,7 +248,11 @@ export type PendingContext = {
     hyBlack?: number
     hyRed?: number
     iceTargetIndex?: number
+    /** 弃目标两张牌的来源标签：寒冰剑 / 冰杀 */
+    iceLabel?: string
     initiatorGeneralIndex?: number
+    /** 坚白②（族陆郁生）：已选定的交付对象 */
+    jianbaiRecipientIndex?: number
     jianchuTargetIndex?: number
     jianchuUserIndex?: number
     jiangJieCardId?: string
@@ -236,11 +284,18 @@ export type PendingContext = {
     jieliY?: number
     jiemingCandidates?: number[]
     jiemingMode?: number
+    jieyueOwnerIndex?: number
     jieyuanAmount?: number
     jieyuanAttackerIndex?: number
     jieyuanCardId?: string
+    /** 竭缘（灵雎）：弃牌修正的数值（背水后为 2） */
+    jieyuanDelta?: number
     jieyuanResumeOpts?: DamageOpts
     jieyuanTargetIndex?: number
+    /** 捷悟（族杨修）：展示对象的座位、所用牌的花色、以及要置顶牌的所有者 */
+    jiewuVictimIndex?: number
+    jiewuCardSuit?: string
+    jiewuRichIndex?: number
     jiliCount?: number
     jinceCount?: number
     jingzhouMax?: number
@@ -257,11 +312,22 @@ export type PendingContext = {
     juetaoUsed?: number
     jueweiCardId?: string
     jueweiMode?: string
+    jueweiTargetIndices?: number[]
+    jueweiRepeatCardId?: string
+    /** 绝途（族杨众）：发动者下标（令目标弃牌、花色比对与回到弃牌阶段都靠它） */
+    juetuOwnerIndex?: number
     jungongCost?: number
     junxingCount?: number
     junxingOwnerIndex?: number
     junxingTargetIndex?: number
     juzhanPhase?: string
+    /** 馈珠（李肃）：牌的所有者下标、弃置/获得的张数，以及由谁造成伤害 */
+    lisuKuizhuDiscarded?: number
+    lisuKuizhuOwnerIndex?: number
+    lisuKuizhuVictimFrom?: number
+    lisuKuizhuVictims?: number[]
+    /** 利熏②（李肃）：判定时的“珠”数 */
+    lixunMarks?: number
     kaigongOtherIndex?: number
     kangkaiEquipId?: string
     kangkaiTargetIndex?: number
@@ -283,8 +349,15 @@ export type PendingContext = {
     lanjiangYes?: number
     leijiTargetIndex?: number
     liangyinHelperIndex?: number
+    /** 联对（李婉）：令上一张牌的使用者摸两张牌 */
+    lianduiTargetIndex?: number
     liangyinVictimIndex?: number
-    lianhuanVictimIndex?: number
+    /** 连环（谋庞统）：为此牌增加目标的牌、使用者、原目标与候选 */
+    lianhuanBaseTargets?: number[]
+    lianhuanCandidateIndices?: number[]
+    lianhuanCardId?: string
+    lianhuanCasterIndex?: number
+    lianhuanExtra?: Record<string, unknown>
     lianyingDiscardPhase?: boolean
     lianyingMax?: number
     liegongBonus?: boolean
@@ -332,6 +405,10 @@ export type PendingContext = {
     moukuiPenalty?: boolean
     moukuiSlash?: { attackerGeneralIndex: number; attackCard: Card; requiredDodges: number; targetIndex: number; moukuiPenalty: boolean }
     moukuiTargetIndex?: number
+    mouyiAttackerIndex?: number
+    mouyiGain?: boolean
+    mouyiSide?: string
+    mouyiVictimIndex?: number
     multi?: boolean
     mumuMode?: string
     nearestIndices?: number[]
@@ -353,9 +430,14 @@ export type PendingContext = {
     pickedIndices?: number[]
     pindiTargetIndex?: number
     pindiTimes?: number
+    /** 飘零（界小乔）：判定牌与拥有者 */
+    piaolingCard?: Card
+    piaolingCardId?: string
+    piaolingOwnerIndex?: number
     pindianStage?: string
     pingjianTiming?: string
     pingjianVisitorId?: string
+    poxiTargetIndex?: number
     qiangshiVictimIndex?: number
     qianlongMax?: number
     qianxiCandidates?: number[]
@@ -372,6 +454,9 @@ export type PendingContext = {
     qiluanCount?: number
     qingjianCardId?: string
     qingjianTargetIndex?: number
+    /** 清俭（谋夏侯惇）：被弃的单张牌与弃牌角色下标 */
+    mouQingjianCardId?: string
+    mouQingjianDiscarderIndex?: number
     qingxiAmount?: number
     qingxiAttackerIndex?: number
     qingxiCardId?: string
@@ -458,6 +543,7 @@ export type PendingContext = {
     sourceGeneralIndex?: number
     stage?: string
     sujianCardId?: string
+    sujianCount?: number
     sujianEligibleIds?: string[]
     sujianRemaining?: string[]
     tamoPartnerIndex?: number
@@ -469,8 +555,10 @@ export type PendingContext = {
     tianduCardId?: string
     tiaoxinCanSlash?: boolean
     tiaoxinUserIndex?: number
-    tieqiSuit?: CardSuit
     tieqiTargetIndex?: number
+    /** 界马超铁骑：判定结果花色（目标须弃同花色牌才能出闪） */
+    tieqiSuit?: CardSuit
+    tanfengMissOwner?: number
     tishenRecover?: number
     toIndex?: number
     toJudgeCardIds?: string[]
@@ -482,7 +570,6 @@ export type PendingContext = {
     tuxiSkipAll?: boolean
     unavoidable?: boolean
     userIndex?: number
-    variant?: string
     victimIndex?: number
     virtual?: boolean
     xianfuChoose?: boolean
@@ -520,6 +607,9 @@ export type PendingContext = {
     xuanhuoDrawerIndex?: number
     xuanhuoFromIndex?: number
     xuanhuoResumeIndex?: number
+    xuanhuoReceiverIndex?: number
+    xuanhuoSkipAction?: boolean
+    xuanhuoStage?: string
     xuanhuoSlashTargetIndex?: number
     xuanhuoUserIndex?: number
     xuanqiuCardCategory?: CardCategory
@@ -547,6 +637,8 @@ export type PendingContext = {
     yimouToIndex?: number
     yinbingMax?: number
     yingyuanCategory?: CardCategory
+    /** 应援（马良）：待交给其他角色的牌 id */
+    yingyuanCardId?: string
     yirongLimit?: number
     yiyiCardName?: CardName
     yonglueOwnerIndex?: number
@@ -562,11 +654,6 @@ export type PendingContext = {
     zhenlieDeclined?: boolean
     zhenlieEffect?: DeferredTrickEffect
     zhenlieSourceIndex?: number
-    zhenweiAction?: string
-    zhenweiCardId?: string
-    zhenweiCasterIndex?: number
-    zhenweiOwnerIndex?: number
-    zhenweiTargetIndex?: number
     zhimanAmount?: number
     zhimanCardId?: string
     zhimanFromSlash?: boolean
@@ -627,6 +714,18 @@ export type PendingContext = {
     tuweiTargetIndex?: number
     /** 整兵（闪张辽）：本次重铸的牌 id */
     zhengbingCardId?: string
+    /** 突袭（谋张辽）：本次获得、可置入弃牌堆的牌 id */
+    tuxiMouGainIds?: string[]
+    /** 突袭（谋张辽）：本次以此法置入弃牌堆的牌数（即 X） */
+    tuxiMouDiscardCount?: number
+    /** 登锋（谋张辽）：目标装备区里可令其获得之的牌 id */
+    dengfengEquipIds?: string[]
+    /** 登锋（谋张辽）：本段询问的选项（equip / slash / beishui） */
+    dengfengMode?: string
+    /** 登锋（谋张辽）：选定的角色下标 */
+    dengfengTargetIndex?: number
+    /** 登锋（谋张辽）：本次选项为背水，选牌后还要执行选项2并失去1点体力 */
+    dengfengBackshui?: boolean
     /** 穷途（闪张郃）：被响应的牌 id */
     qiongtuCardId?: string
     /** 先著（闪张郃）：使用的弃置牌 id */
@@ -714,6 +813,7 @@ export type PendingContext = {
     jibianSide?: 'initiator' | 'opponent'
     /** 伪诚（蒋干）：发动者下标 */
     weichengOwnerIndex?: number
+    weikuiTargetIndex?: number
     /** 盗书（蒋干）：发动者、选择的花色与目标 */
     daoshuOwnerIndex?: number
     daoshuSuit?: CardSuit
@@ -764,6 +864,37 @@ export type PendingContext = {
     wenkanOwnerIndex?: number
     wenkanQueue?: number[]
     wenkanDone?: number
+    /** 夺荆（谋吕蒙）：目标下标与本次【杀】牌 id */
+    duojingTargetIndex?: number
+    duojingCardId?: string
+    /** 领戍（谋淳于琼）：所选非基本牌 id 与目标下标 */
+    lingshuCardId?: string
+    lingshuTargetIndices?: number[]
+    /** 动虚（族陈泰）：被抵消【杀】的目标下标 */
+    dongxuPierceTarget?: number
+    /** 安国（界朱治）：发动者、目标、当前项、已获得牌数与此项要使用的【杀】 */
+    anGuoOwnerIndex?: number
+    anGuoTargetIndex?: number
+    anGuoStep?: number
+    anGuoGained?: number
+    anGuoSlashCardId?: string
+    /** 威风（星张辽）：当前为阳/阴，以及本次可用目标 */
+    weifengYang?: boolean
+    weifengTargets?: number[]
+    /** 审时（蒯良蒯越）：本次为阳面 */
+    shenshiYang?: boolean
+    /** 知略（星张郃）：视为【杀】的目标选择；移动牌的来源与牌 id */
+    zhilueSlash?: boolean
+    zhilueCardOwners?: Record<string, number>
+    zhilueMoveCardId?: string
+    zhilueMoveSource?: number
+    /** 率俭（王元姬）：选择的区域与本次弃置的张数 */
+    shuaijianArea?: 'hand' | 'equip'
+    shuaijianDiscardCount?: number
+    /** 识预（王元姬）：被猜测的角色、第几项与已给出的三项猜测 */
+    shiyuTargetIndex?: number
+    shiyuStep?: number
+    shiyuGuesses?: string[]
 }
 
 /**

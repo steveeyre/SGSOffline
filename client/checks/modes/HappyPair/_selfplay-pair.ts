@@ -3,7 +3,7 @@
  *
  *   node scripts/run-engine-checks.mjs checks/modes/HappyPair/_selfplay-pair.ts [局数] [oddity]
  */
-import { Faction } from 'sgs3v3-shared'
+import { Faction } from 'sgsoffline-shared'
 import { runPairSelfPlay } from '../../../src/modes/HappyPair/selfplay-pair'
 import { check, finishChecks } from '../../harness'
 

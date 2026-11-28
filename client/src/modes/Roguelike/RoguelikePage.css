@@ -1,0 +1,806 @@
+/* 爬塔模式：地图、队伍面板与节点交互 */
+
+.rl-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+}
+
+.rl-topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.rl-title {
+    font-family: var(--font-body);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-gold-deep);
+}
+
+.rl-meta {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+/* ── 开局 ── */
+
+.rl-open {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 18px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.rl-block-title {
+    font-family: var(--font-body);
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: var(--color-gold-deep);
+}
+
+.rl-difficulties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rl-difficulty-desc {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.rl-candidates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.rl-candidate {
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    text-align: center;
+    transition: var(--transition);
+}
+
+.rl-candidate:hover {
+    border-color: var(--color-gold);
+    box-shadow: var(--shadow-glow-gold);
+    transform: translateY(-2px);
+}
+
+.rl-portrait {
+    height: 168px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--edge-dim);
+    font-size: 40px;
+    color: var(--color-text-dim);
+}
+
+.rl-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rl-candidate-name {
+    margin-top: 8px;
+    font-family: var(--font-body);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.rl-candidate-hp {
+    color: var(--color-warm);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.rl-candidate-skills {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    min-height: 32px;
+}
+
+.rl-tip {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--color-text-dim);
+}
+
+/* ── 局面 ── */
+
+.rl-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    padding: 16px 18px 28px;
+    align-items: start;
+}
+
+.rl-map {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    padding: 12px 14px 18px;
+}
+
+.rl-map-head {
+    font-family: var(--font-body);
+    color: var(--color-gold-deep);
+    margin-bottom: 8px;
+}
+
+.rl-layers {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+}
+
+/* 路径连线：绝对定位在滚动内容里，随节点一起滚动 */
+.rl-links {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.rl-link {
+    fill: none;
+    stroke: var(--edge-dim);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.rl-link.open {
+    stroke: var(--color-gold);
+    opacity: 0.55;
+    stroke-dasharray: 4 4;
+}
+
+.rl-link.past {
+    stroke: var(--color-gold-deep);
+    stroke-width: 2.2;
+    opacity: 0.9;
+}
+
+.rl-layer {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+}
+
+.rl-layer-no {
+    font-size: 11px;
+    color: var(--color-text-dim);
+    text-align: right;
+}
+
+/* 三轨网格：节点的轨道号决定落在哪一列，连线因此不会交叉 */
+.rl-nodes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    justify-items: center;
+}
+
+.rl-node {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    max-width: 96px;
+    padding: 6px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--edge-dim);
+    color: var(--color-text-muted);
+    cursor: default;
+    transition: var(--transition);
+}
+
+.rl-node-icon {
+    font-size: 16px;
+}
+
+.rl-node-kind {
+    font-size: 11px;
+}
+
+.rl-node.option {
+    border-color: var(--color-gold);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-glow-gold);
+    cursor: pointer;
+}
+
+.rl-node.option:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-gold-light);
+}
+
+.rl-node.done {
+    border-color: var(--color-cool);
+    background: rgba(51, 86, 107, 0.14);
+    color: var(--color-cool);
+}
+
+.rl-node.kind-boss.option,
+.rl-node.kind-boss.done {
+    border-color: var(--color-warm);
+    color: var(--color-warm);
+}
+
+.rl-node.kind-elite.option {
+    border-color: var(--color-warm-light);
+    color: var(--color-warm-light);
+}
+
+/* 不可达节点退到背景里，玩家一眼看到的是自己这条路径 */
+.rl-node.locked {
+    opacity: 0.55;
+}
+
+.rl-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rl-panel {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    padding: 10px 12px;
+}
+
+.rl-panel-title {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--color-gold-deep);
+    margin-bottom: 6px;
+}
+
+.rl-member {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 10px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--edge-dim);
+    font-size: 13px;
+}
+
+.rl-member:last-of-type {
+    border-bottom: none;
+}
+
+.rl-member-name {
+    font-weight: 600;
+}
+
+.rl-member-hp {
+    color: var(--color-warm);
+    font-size: 12px;
+}
+
+.rl-member-skills {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+.rl-slots {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--color-text-dim);
+}
+
+/* 预备席：招募得到的武将停在这里，玩家自己决定谁上阵 */
+.rl-bench {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--edge-dim);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.rl-bench-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.rl-bench-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--edge-dim);
+    color: var(--color-text);
+    font-size: 13px;
+    text-align: left;
+    transition: var(--transition);
+}
+
+.rl-bench-item:hover {
+    border-color: var(--color-gold);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.rl-bench-name {
+    flex: 1;
+}
+
+.rl-bench-hp {
+    font-size: 12px;
+    color: var(--color-warm);
+}
+
+.rl-bench-act {
+    font-size: 11px;
+    color: var(--color-gold-deep);
+}
+
+.rl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.rl-chip {
+    padding: 2px 7px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 12px;
+    background: var(--edge-dim);
+}
+
+.rl-empty {
+    font-size: 12px;
+    color: var(--color-text-dim);
+}
+
+.rl-log {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.rl-notice {
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    border-left: 3px solid var(--color-gold);
+    background: rgba(168, 128, 47, 0.12);
+    font-size: 12px;
+}
+
+.rl-log-line {
+    font-size: 11px;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+}
+
+.rl-hint {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--color-gold-deep);
+    color: #f3e9d3;
+    font-size: 12px;
+}
+
+/* ── 选择弹窗 ── */
+
+.rl-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(36, 31, 24, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 40;
+}
+
+.rl-modal {
+    width: min(560px, 100%);
+    max-height: 82vh;
+    overflow-y: auto;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px 20px;
+}
+
+.rl-modal-title {
+    font-family: var(--font-body);
+    font-size: 18px;
+    color: var(--color-gold-deep);
+    margin-bottom: 12px;
+}
+
+.rl-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rl-option {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--edge-dim);
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.rl-option:hover:not(:disabled) {
+    border-color: var(--color-gold);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.rl-option:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.rl-option-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.rl-option-desc {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.rl-option-price {
+    font-size: 12px;
+    color: var(--color-gold-deep);
+}
+
+.rl-modal-actions {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* ── 牌堆改造 ── */
+
+.rl-deck-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 46vh;
+    overflow-y: auto;
+    margin-top: 8px;
+    padding-right: 4px;
+}
+
+.rl-deck-card {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 5px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--edge-dim);
+    color: var(--color-text);
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.rl-deck-card:hover {
+    border-color: var(--color-gold);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.rl-deck-sub {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--color-text-dim);
+}
+
+/* ── 失败 / 通关 ── */
+
+.rl-defeat {
+    margin: 0 auto;
+    max-width: 420px;
+    text-align: center;
+    padding: 90px 20px;
+}
+
+.rl-defeat-title,
+.rl-victory-title {
+    font-family: var(--font-body);
+    font-size: 26px;
+    color: var(--color-warm);
+    margin-bottom: 10px;
+}
+
+.rl-victory-title {
+    color: var(--color-gold-deep);
+}
+
+.rl-defeat-meta {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin-bottom: 20px;
+}
+
+.rl-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+/* ── 顶部资源条 ── */
+
+.rl-stats {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.rl-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 54px;
+    padding: 3px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+}
+
+.rl-stat b {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--color-gold-deep);
+}
+
+.rl-stat span {
+    font-size: 11px;
+    color: var(--color-text-muted);
+}
+
+/* ── 队伍体力条 ── */
+
+.rl-hpbar {
+    grid-column: 1 / -1;
+    height: 4px;
+    margin-top: 2px;
+    border-radius: 999px;
+    background: var(--edge-dim);
+    overflow: hidden;
+}
+
+.rl-hpbar > span {
+    display: block;
+    height: 100%;
+    background: var(--color-warm);
+    transition: width 0.25s ease;
+}
+
+/* ── 战法稀��度 ── */
+
+.rl-chip[data-rarity='rare'] {
+    border-color: var(--color-gold);
+    background: rgba(168, 128, 47, 0.12);
+    color: var(--color-gold-deep);
+}
+
+/* ── 战前简报 ── */
+
+.rl-brief-env {
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    border-left: 3px solid var(--color-cool);
+    background: rgba(51, 86, 107, 0.08);
+    font-size: 13px;
+}
+
+.rl-brief {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 10px;
+}
+
+.rl-brief > div {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 8px;
+    font-size: 13px;
+}
+
+.rl-brief dt {
+    color: var(--color-text-muted);
+}
+
+.rl-brief dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ── 焦点可见性 ── */
+
+.rl-page :focus-visible {
+    outline: 2px solid var(--color-gold-deep);
+    outline-offset: 2px;
+}
+
+/* ── 地图层 ── */
+
+.rl-layer {
+    position: relative;
+}
+
+/* ── 对比度与字号修正：dim 在宣纸底上不足 4.5:1 ── */
+
+.rl-tip,
+.rl-empty,
+.rl-slots,
+.rl-deck-sub,
+.rl-layer-no {
+    color: var(--color-text-muted);
+}
+
+.rl-log-line,
+.rl-node-kind,
+.rl-deck-sub {
+    font-size: 12px;
+}
+
+/* ── 弹窗动效 ── */
+
+@keyframes rl-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.99);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes rl-breathe {
+
+    0%,
+    100% {
+        box-shadow: var(--shadow-glow-gold);
+    }
+
+    50% {
+        box-shadow: 0 0 6px rgba(168, 128, 47, 0.18);
+    }
+}
+
+.rl-modal {
+    animation: rl-fade-in 0.16s ease-out;
+}
+
+/* 可点节点轻微呼吸，提示“现在能点” */
+.rl-node.option {
+    animation: rl-breathe 2.6s ease-in-out infinite;
+}
+
+/* 可点元素统一手型光标，chip 提到及格的可点高度 */
+.rl-page button:not(:disabled) {
+    cursor: pointer;
+}
+
+.rl-chip {
+    min-height: 26px;
+    display: inline-flex;
+    align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rl-modal,
+    .rl-node.option {
+        animation: none;
+    }
+
+    .rl-candidate:hover,
+    .rl-node.option:hover {
+        transform: none;
+    }
+
+    .rl-page *,
+    .rl-page *::before,
+    .rl-page *::after {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ── 响应式 ── */
+
+@media (max-width: 1080px) {
+    .rl-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rl-layers {
+        max-height: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .rl-candidates {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rl-topbar {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .rl-stats {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .rl-layer {
+        grid-template-columns: 24px minmax(0, 1fr);
+    }
+
+    .rl-node {
+        min-height: 48px;
+        padding: 4px 6px;
+    }
+
+    .rl-modal {
+        padding: 14px 14px 16px;
+    }
+}

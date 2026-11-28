@@ -1,0 +1,214 @@
+import { experimentOn, noteExperiment } from './ai-variant'
+import { generalHasSkillMaybe as knowsSkill } from './skill-state'
+/**
+ * 手牌保留价值：KeepContext 的构建与应用。
+ *
+ * 依赖方向：与 local-ai.ts 互相引用（函数体延迟求值），不参与模块顶层计算。
+ */
+import {
+    ActionUnitType,
+    BasicCardName,
+    Card,
+    CardCategory,
+    CardSuit,
+    EquipmentCardName,
+    EquipSlot,
+    Faction,
+    GamePhase,
+    GameMode,
+    GameState,
+    GeneralDefinition,
+    ResponseType,
+    SeatRole,
+    SkillType,
+    TrickCardName,
+    TurnPhase,
+} from 'sgsoffline-shared'
+import { getActiveGeneral, checkGameOver, getAttackRange, getHandLimit } from './game-state'
+import { getGeneralById, getSkillDefById, skillBaseId, skillMatches } from './generals'
+import { canPlayAsNegate, isBlackCard } from './card-utils'
+import { cardNameLength } from './card-name-length'
+import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice } from './turn-manager'
+import { AI_PLAYER_ID, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
+import { getRandomCursor, randomInt, setRandomCursor } from './rng'
+import { hasRole, rolesOf, synergyWeight } from './general-meta'
+import { bestDeployment, pickValue, positionScore, rankDeployments } from './position-score'
+import { expectedSlashes } from './deck-meta'
+import {
+    BASE_SCORE, NEGATE_THRESHOLD, PASS_SCORE, PLAN_BONUS, choosePlan, deckInfo, equipmentScore,
+    estimateAction, holdPenalty, isWeak, matchTempo, negateScore, presetPriority, targetScore, enemyRankScore,
+    reachableFocus, viableActions,
+    turnValueOf, type ActionEstimate, type PlanKind,
+} from './ai-policy'
+import { OBJECTIVE_TARGET_BONUS, detectObjective, objectiveFocusIndex, type ObjectivePlan } from './ai-objective'
+import { decideUnregisteredSkill } from './ai-skill'
+import { threatLevel } from './ai-taunt'
+import { bestGiftTarget, bestGiftTargetByNeed, cardFit, cardNeedScore, damageBackfire, lossBenefit, suitAffinity } from './ai-synergy'
+import { analyzeStrategy } from './ai-strategy'
+import { chainSplashValue, dodgeHoldValue, delayedSuccessChance, evaluateAoe, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView } from './ai-forecast'
+import { damageAppetite, damageSeverity } from './ai-damage'
+import { planGuanxing } from './ai-guanxing'
+import { duplicateKeepDelta, keepTieBreak, skillKeepDelta, situationalKeepDelta } from './ai-keep'
+import { macroBudget, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, macroOf, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, opponentWeights, combineBranches, responseBeliefKind, ismctsBudget, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
+import { ismcts, type IsmctsResult } from './ai-ismcts'
+import { leafScore, valueOf } from './ai-value'
+import { enemyPlans, exportDeckTop, exportMemory, guessHand, handDodgeChance, importDeckTop, importMemory, knownDeckTop, knownHand, knownSuits, rememberDeckTop } from './ai-memory'
+import { declineOf, exportDeclines, importDeclines } from './public-events'
+import { handTendencyOf, type HandTendency } from './hand-tendency'
+import { lethalLine, responseOdds } from './lethal'
+import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai-determinize'
+// 旧的导出位置保持不变：checks 与批处理脚本仍从 local-ai 取这两个函数
+import { GeneralView, discardContext, discardContextDelta, enemySlashAttempts, equipCardValue, isDodge, isPeach, isSlash, trickValue, keepCtx } from './local-ai'
+
+export function staticKeepValue(card: Card): number {
+    if (isPeach(card)) return 100
+    if (isDodge(card)) return 90
+    if (isSlash(card)) return 80
+    if (card.name === BasicCardName.WINE) return 55
+    if (card.category === CardCategory.EQUIPMENT) return equipCardValue(card)
+    if (card.category === CardCategory.TRICK) return trickValue(card)
+    return 70
+}
+
+/**
+ * 当前决策的情境。同一张牌在不同局面下价值不同：
+ * 残血时闪/酒更值钱，满血且没人打得到时闪可以让路，
+ * 能斩杀时杀/酒/武器更值钱。
+ */
+export interface KeepContext {
+    self?: GeneralView
+    /** 敌方下一轮预计能落到自己身上的【杀】（已扣除手里已有的闪） */
+    hpPressure: number
+    /** 自己这回合是否能直接砍到一个残血敌人 */
+    killWindow: boolean
+    /** 我方（含自己）手里的桃数 */
+    teamPeaches: number
+    /** 技能留牌模型：按武将偏好、延时锦囊与潜袭威胁调整 */
+    skillModel: boolean
+    /** 重复牌衰减：第 3 张闪/杀开始降值 */
+    duplicateModel: boolean
+    allyJudgeNeedsNegate: boolean
+    qianxiPressure: boolean
+}
+
+export function buildKeepContext(state: GameState, playerId: string, selfIndex?: number): KeepContext {
+    const faction = state.players[playerId]?.faction
+    const self = selfIndex !== undefined && selfIndex >= 0 ? state.generals[selfIndex] : undefined
+    const skillModel = experimentOn(faction, 'keep_skill_model', true)
+    const duplicateModel = experimentOn(faction, 'keep_duplicate_decay', true)
+    let hpPressure = 0
+    let teamPeaches = 0
+    let killWindow = false
+    let allyJudgeNeedsNegate = false
+    let qianxiPressure = false
+    if (faction) {
+        for (const g of state.generals) {
+            if (!g.alive) continue
+            if (g.faction === faction) {
+                teamPeaches += g.hand.filter(isPeach).length
+                continue
+            }
+            if (self && getAttackRange(self, g, state.generals).inRange && g.hp <= 1) killWindow = true
+        }
+        if (self) {
+            // 己方手牌是明牌：手里有几张闪就抵消几刀，剩下的才是真压力
+            let attempts = 0
+            for (const g of state.generals) {
+                if (!g.alive || g.faction === faction) continue
+                // 够不到的敌人出不了杀
+                if (getAttackRange(g, self, state.generals).inRange) attempts += enemySlashAttempts(g)
+            }
+            hpPressure = Math.max(0, attempts - self.hand.filter(isDodge).length)
+            if (skillModel) {
+                const judgedAllies = state.generals.filter((g) =>
+                    g.alive && g.faction === faction && (g.judgeZone?.length ?? 0) > 0)
+                allyJudgeNeedsNegate = self.hand.length > 3
+                    && judgedAllies.some((g) => !g.hand.some((c) => canPlayAsNegate(g, c)))
+                qianxiPressure = state.generals.some((g) =>
+                    g.alive && g.faction !== faction && knowsSkill(g, 'madai_qianxi')
+                    && getAttackRange(g, self, state.generals).distance <= 1)
+            }
+        }
+    }
+    if (skillModel && self
+        && (allyJudgeNeedsNegate || qianxiPressure || self.hand.some((c) => skillKeepDelta(c, self) !== 0))) {
+        noteExperiment('keep_skill_model')
+    }
+    if (duplicateModel && self && self.hand.some((c) => duplicateKeepDelta(c, self.hand) < 0)) {
+        noteExperiment('keep_duplicate_decay')
+    }
+    return {
+        self,
+        hpPressure: Math.min(3, hpPressure),
+        killWindow,
+        teamPeaches,
+        skillModel,
+        duplicateModel,
+        allyJudgeNeedsNegate,
+        qianxiPressure,
+    }
+}
+
+export function applyKeepContext(
+    base: number,
+    card: Card,
+    self: GeneralView | undefined,
+    ctx: Pick<KeepContext, 'hpPressure' | 'killWindow' | 'teamPeaches'>,
+): number {
+    if (!self) return base
+    const lowHp = self.hp <= 2
+    const fullHp = self.hp >= self.maxHp
+    const pressured = ctx.hpPressure >= 0.9
+    const quiet = ctx.hpPressure < 0.4
+    let v = base
+    if (isPeach(card)) {
+        // 残血且队里只有这一张桃：比什么都金贵
+        if (lowHp && ctx.teamPeaches <= 1) v += 8
+        // 满血、队里桃够分：这张桃可以当成普通资源弃掉
+        else if (fullHp && ctx.teamPeaches >= 2) v -= 12
+    } else if (isDodge(card)) {
+        if (lowHp) v += 8
+        if (pressured) v += 10
+        else if (quiet && self.hp >= 3) v -= 14
+    } else if (isSlash(card)) {
+        if (ctx.killWindow) v += 23
+    } else if (card.name === BasicCardName.WINE) {
+        // 酒既能配合斩杀，也能在自己濒死时当桃
+        if (ctx.killWindow) v += 18
+        if (lowHp) v += 12
+    } else if (card.category === CardCategory.EQUIPMENT) {
+        if (card.equipSlot === EquipSlot.ARMOR && pressured) v += 6
+        else if (card.equipSlot === EquipSlot.PLUS_HORSE && pressured) v += 5
+        else if (card.equipSlot === EquipSlot.WEAPON && ctx.killWindow) v += 5
+        else if (card.equipSlot === EquipSlot.MINUS_HORSE && ctx.killWindow) v += 3
+    }
+    return v
+}
+
+export function keepValue(card: Card, subject?: GeneralView): number {
+    const ctx = keepCtx
+    if (!ctx) return staticKeepValue(card) + keepTieBreak(card)
+    return contextualKeepValue(card, subject ?? ctx.self, ctx)
+}
+
+export function contextualKeepValue(card: Card, subject: GeneralView | undefined, ctx: KeepContext): number {
+    let value = applyKeepContext(staticKeepValue(card), card, subject, ctx)
+    if (subject) {
+        if (ctx.skillModel) {
+            value += skillKeepDelta(card, subject)
+            // 延时锦囊/潜袭威胁只看自己手里的牌，替别人选弃牌时不套用
+            if (subject === ctx.self) value += situationalKeepDelta(card, ctx)
+        }
+        if (ctx.duplicateModel) value += duplicateKeepDelta(card, subject.hand)
+    }
+    return value + keepTieBreak(card)
+}
+
+export function keepValueInContext(state: GameState, playerId: string, selfIndex: number, card: Card): number {
+    const ctx = buildKeepContext(state, playerId, selfIndex)
+    return contextualKeepValue(card, ctx.self, ctx)
+}
+
+export function discardKeepDelta(state: GameState, playerId: string, selfIndex: number, card: Card): number {
+    return discardContextDelta(card, discardContext(state, playerId, selfIndex))
+}

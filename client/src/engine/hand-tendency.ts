@@ -23,16 +23,20 @@ interface TendencyRule {
     weight: Partial<HandTendency>
 }
 
+/** 合成后的上下限：给多条规则同时命中时封顶，避免某一类被抬到必留/必弃 */
+export const TENDENCY_CLAMP = { min: 0.75, max: 1.6 }
+
 /**
  * 权重含义：1 = 与牌池同密度，>1 = 更可能留在手里，<1 = 更容易被打出/弃掉。
  * 数值是启发式，不是统计拟合；宁可保守，也不要把某一类抬到必留。
+ * 导出是为了让 `ai-config` 把它们登记进 schema——改权重时越界会直接打红。
  */
-const RULES: TendencyRule[] = [
+export const TENDENCY_RULES: TendencyRule[] = [
     {
         // 菜刀：杀是回合内资源，没杀时连输出都没有
         skills: [
             'zhangfei_paoxiao', 'zhangfei_tishen', 'guanyu_wusheng', 'lvbu_wushuang',
-            'lvbu_jing_zhanshen', 'machao_tieqi', 'machao_jie_tieqi', 'xuchu_jie_luoyi',
+            'lvbu_jing_zhanshen', 'machao_tieqi', 'machao_jie_tieqi', 'machao_mou_tieqi', 'xuchu_jie_luoyi',
             'dianwei_jie_qiangxi', 'fuwan_moukui', 'huangzhong_liegong', 'zhangxiu_xiongluan',
             'quyi_jiaozi', 'taishici_hanzhan', 'caoxiu_jie_qingxi', 'dingfeng_duanbing',
             'lingcao_dufeng', 'madai_qianxi', 'zhoucang_zhongyong', 'zhoucang_jie_zhongyong',
@@ -92,14 +96,14 @@ const RULES: TendencyRule[] = [
 export function handTendencyOf(g: GeneralView | undefined): HandTendency {
     if (!g) return { ...NEUTRAL }
     const out = { ...NEUTRAL }
-    for (const rule of RULES) {
+    for (const rule of TENDENCY_RULES) {
         if (!rule.skills.some((id) => hasSkillOf(g, id))) continue
         for (const key of Object.keys(rule.weight) as (keyof HandTendency)[]) {
             out[key] *= rule.weight[key] ?? 1
         }
     }
     for (const key of Object.keys(out) as (keyof HandTendency)[]) {
-        out[key] = Math.max(0.75, Math.min(1.6, out[key]))
+        out[key] = Math.max(TENDENCY_CLAMP.min, Math.min(TENDENCY_CLAMP.max, out[key]))
     }
     return out
 }

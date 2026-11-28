@@ -8,7 +8,7 @@
  * 已登记：奇才（拆牌目标过滤）、杀伤害加成来源、青囊（主动治疗）、拆牌位选择、
  * 断粮（合法目标）、解烦（目标阵营）、崩坏与将驰（选项取舍）、胆守（牌差取舍）。
  */
-import { BasicCardName, Card, EquipSlot, EquipmentCardName, Faction, GameState, SeatRole, TrickCardName } from 'sgs3v3-shared'
+import { BasicCardName, Card, EquipSlot, EquipmentCardName, Faction, GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
 import { hasSkillOf } from './ai-synergy'
 
 export type GeneralView = GameState['generals'][number]
@@ -211,14 +211,18 @@ export function pickYijiReceiver(
 /**
  * 断粮（徐晃）：能否对目标合法使用。
  *
- * 引擎要求距离 1 以内；界徐晃在目标手牌数不少于自己时可无视距离；黄月英的奇才同样无距离。
- * 判定区已废除或已有兵粮寸断时会被引擎拒绝，AI 不应出价。
+ * 引擎要求距离 1 以内；徐晃对距离 2 的角色无距离限制，界徐晃改为对手牌数不少于自己的角色无限制；
+ * 黄月英的奇才同样无距离。判定区已废除或已有兵粮寸断时会被引擎拒绝，AI 不应出价。
  */
 export function duanliangTargetLegal(active: GeneralView, target: GeneralView, distance: number): boolean {
     if (!target.alive || target.abolishedJudgeZone) return false
     if (target.judgeZone.some((c) => c.name === TrickCardName.SUPPLY_SHORTAGE)) return false
     if (hasSkillOf(active, 'huangyueying_qicai')) return true
-    if (hasSkillOf(active, 'xuhuang_jie_duanliang') && target.hand.length >= active.hand.length) return true
+    // 界徐晃：基 id 查询同样命中，先按形态分流
+    if (hasSkillOf(active, 'xuhuang_jie_duanliang')) {
+        return target.hand.length >= active.hand.length || distance <= 1
+    }
+    if (hasSkillOf(active, 'xuhuang_duanliang')) return distance <= 2
     return distance <= 1
 }
 

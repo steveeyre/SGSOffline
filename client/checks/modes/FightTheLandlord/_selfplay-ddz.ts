@@ -3,7 +3,7 @@
  *
  *   node scripts/run-engine-checks.mjs checks/modes/FightTheLandlord/_selfplay-ddz.ts [局数] [oddity]
  */
-import { Faction } from 'sgs3v3-shared'
+import { Faction } from 'sgsoffline-shared'
 import { runDdzSelfPlay } from '../../../src/modes/FightTheLandlord/selfplay-ddz'
 import { check, finishChecks } from '../../harness'
 

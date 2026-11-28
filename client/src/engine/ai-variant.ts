@@ -4,7 +4,7 @@
  * 补丁是数据而不是源码修改：A/B 验证期间只叠加这一层，
  * 回滚就是丢弃 patch 文件，不会污染 local-ai.ts。
  */
-import { Faction } from 'sgs3v3-shared'
+import { Faction } from 'sgsoffline-shared'
 import { NEGATE_THRESHOLD, PASS_SCORE } from './ai-policy'
 import {
     evalPredicate, forcedRule, validatePredicate,
@@ -53,7 +53,7 @@ export interface Choice {
  * 而 A/B 必须让同一处改进只作用在一方，否则成对比较永远是 0。
  * 未配置 = 使用调用方的 defaultOn（默认 false），保证不带开关时逐局行为可预期。
  */
-export type ExperimentName = 'steal_slot_by_value' | 'yinghun_pressure' | 'tuxi_priority' | 'hand_pressure_slack' | 'play_rollout' | 'respond_rollout' | 'negate_rollout' | 'belief_determinize' | 'decline_determinize' | 'macro_pimc' | 'macro_pimc_deep' | 'macro_focus' | 'macro_rep_topk' | 'value_prior' | 'ssx_jieyin' | 'huanggai_kurou_safety' | 'huanggai_kurou_more' | 'ganning_qixi_targets' | 'aoe_team_value' | 'damage_appetite' | 'gift_need_model' | 'keep_skill_model' | 'keep_duplicate_decay'
+export type ExperimentName = 'steal_slot_by_value' | 'hand_pressure_slack' | 'kill_search_admit' | 'play_rollout' | 'respond_rollout' | 'negate_rollout' | 'peach_rollout' | 'belief_determinize' | 'decline_determinize' | 'known_top_determinize' | 'rejection_determinize' | 'macro_pimc' | 'macro_pimc_deep' | 'macro_focus' | 'macro_rep_topk' | 'macro_sequential' | 'kill_expectimax' | 'opponent_expectimax' | 'opponent_worst' | 'opponent_conservative' | 'ismcts_root' | 'value_prior' | 'leaf_features' | 'ssx_jieyin' | 'huanggai_kurou_safety' | 'huanggai_kurou_more' | 'ganning_qixi_targets' | 'aoe_team_value' | 'damage_appetite' | 'gift_need_model' | 'keep_skill_model' | 'keep_duplicate_decay'
 
 export interface PatchSet {
     id: string
@@ -81,9 +81,48 @@ let muted = false
 const counters: Record<string, number> = {}
 const thresholdCounters: Record<string, number> = {}
 
+/**
+ * 补丁对候选的实际改写。
+ *
+ * 行为由「代码默认 + 补丁」两层决定，出问题时必须先分清是哪一层的责任：
+ * counters 只回答「命中几次」，这里回答「把谁从多少改成多少」，
+ * 复盘时据此能直接判断「这手是代码定的还是补丁改的」。
+ */
+export interface PatchChange {
+    hook: PatchHook
+    ruleId: string
+    target: string
+    kind: 'dropped' | 'priority' | 'fallback'
+    before: number | null
+    after: number | null
+}
+
+const changes: PatchChange[] = []
+
+function recordChange(
+    hook: PatchHook,
+    ruleId: string,
+    target: string,
+    kind: PatchChange['kind'],
+    before: number | null,
+    after: number | null,
+): void {
+    // 推演期间的改写只是假设，不能混进对局记录
+    if (muted) return
+    changes.push({ hook, ruleId, target, kind, before, after })
+}
+
+/** 取走此前的补丁改写记录；调用方按需消费，避免长对局无限增长 */
+export function takePatchChanges(): PatchChange[] {
+    const out = [...changes]
+    changes.length = 0
+    return out
+}
+
 export function resetVariantStats(): void {
     for (const key of Object.keys(counters)) delete counters[key]
     for (const key of Object.keys(thresholdCounters)) delete thresholdCounters[key]
+    changes.length = 0
 }
 
 export function variantStats(): { rules: Record<string, number>; thresholds: Record<string, number> } {
@@ -191,30 +230,31 @@ export function setVariantMuted(next: boolean): void {
 export function applyPatchToOptions<T extends PlayOptionLike>(context: DecisionContext, options: T[]): T[] {
     const patch = patchFor(context.faction)
     if (!patch || options.length === 0) return options
-    const dropped = new Set<string>()
-    const deltas = new Map<string, number>()
-    const fallbacks = new Map<string, number>()
+    const dropped = new Map<string, string>()
+    const deltas = new Map<string, { delta: number; ruleId: string }>()
+    const fallbacks = new Map<string, { score: number; ruleId: string }>()
     for (const rule of patch.rules) {
         switch (rule.type) {
             case 'veto':
-                dropped.add(rule.target)
+                dropped.set(rule.target, rule.id)
                 counters[rule.id] = (counters[rule.id] ?? 0) + 1
                 break
             case 'guard':
                 if (evalPredicate(rule.when, context.feats)) {
-                    dropped.add(rule.target)
+                    dropped.set(rule.target, rule.id)
                     counters[rule.id] = (counters[rule.id] ?? 0) + 1
                 }
                 break
             case 'priority':
                 if (!rule.when || evalPredicate(rule.when, context.feats)) {
-                    deltas.set(rule.target, (deltas.get(rule.target) ?? 0) + rule.delta)
+                    const prev = deltas.get(rule.target)
+                    deltas.set(rule.target, { delta: (prev?.delta ?? 0) + rule.delta, ruleId: rule.id })
                     counters[rule.id] = (counters[rule.id] ?? 0) + 1
                 }
                 break
             case 'fallback':
                 if (evalPredicate(rule.when, context.feats)) {
-                    fallbacks.set(rule.target, rule.baseScore)
+                    fallbacks.set(rule.target, { score: rule.baseScore, ruleId: rule.id })
                     counters[rule.id] = (counters[rule.id] ?? 0) + 1
                 }
                 break
@@ -228,14 +268,26 @@ export function applyPatchToOptions<T extends PlayOptionLike>(context: DecisionC
     let changed = false
     const result: T[] = []
     for (const option of options) {
-        if (dropped.has(option.key)) {
+        const droppedBy = dropped.get(option.key)
+        if (droppedBy !== undefined) {
             changed = true
+            recordChange('play', droppedBy, option.key, 'dropped', option.score, null)
             continue
         }
-        let score = option.score + (deltas.get(option.key) ?? 0)
-        if (lifted && fallbacks.has(option.key)) score = Math.max(score, fallbacks.get(option.key)!)
+        const delta = deltas.get(option.key)
+        const fallback = fallbacks.get(option.key)
+        let score = option.score + (delta?.delta ?? 0)
+        if (lifted && fallback) score = Math.max(score, fallback.score)
         if (score !== option.score) {
             changed = true
+            // 兜底提分优先归因给 fallback：它才是最终生效的那条规则
+            const viaFallback = !!fallback && score === fallback.score
+            recordChange('play',
+                viaFallback ? fallback!.ruleId : (delta?.ruleId ?? ''),
+                option.key,
+                viaFallback ? 'fallback' : 'priority',
+                option.score,
+                score)
             result.push({ ...option, score })
         } else {
             result.push(option)
@@ -278,31 +330,32 @@ export function applyChoicePatches(
 ): Choice[] {
     const patch = patchFor(context.faction)
     if (!patch) return candidates
-    const dropped = new Set<string>()
-    const deltas = new Map<string, number>()
-    const fallbacks = new Map<string, number>()
+    const dropped = new Map<string, string>()
+    const deltas = new Map<string, { delta: number; ruleId: string }>()
+    const fallbacks = new Map<string, { score: number; ruleId: string }>()
     for (const rule of patch.rules) {
         if (patchHookOf(rule) !== hook) continue
         switch (rule.type) {
             case 'veto':
-                dropped.add(rule.target)
+                dropped.set(rule.target, rule.id)
                 counters[rule.id] = (counters[rule.id] ?? 0) + 1
                 break
             case 'guard':
                 if (evalPredicate(rule.when, context.feats)) {
-                    dropped.add(rule.target)
+                    dropped.set(rule.target, rule.id)
                     counters[rule.id] = (counters[rule.id] ?? 0) + 1
                 }
                 break
             case 'priority':
                 if (!rule.when || evalPredicate(rule.when, context.feats)) {
-                    deltas.set(rule.target, (deltas.get(rule.target) ?? 0) + rule.delta)
+                    const prev = deltas.get(rule.target)
+                    deltas.set(rule.target, { delta: (prev?.delta ?? 0) + rule.delta, ruleId: rule.id })
                     counters[rule.id] = (counters[rule.id] ?? 0) + 1
                 }
                 break
             case 'fallback':
                 if (evalPredicate(rule.when, context.feats)) {
-                    fallbacks.set(rule.target, rule.baseScore)
+                    fallbacks.set(rule.target, { score: rule.baseScore, ruleId: rule.id })
                     counters[rule.id] = (counters[rule.id] ?? 0) + 1
                 }
                 break
@@ -316,9 +369,24 @@ export function applyChoicePatches(
     const lifted = fallbacks.size > 0 && bestScore <= 0
     const result: Choice[] = []
     for (const candidate of candidates) {
-        if (dropped.has(candidate.ruleId)) continue
-        let score = candidate.score + (deltas.get(candidate.ruleId) ?? 0)
-        if (lifted && fallbacks.has(candidate.ruleId)) score = Math.max(score, fallbacks.get(candidate.ruleId)!)
+        const droppedBy = dropped.get(candidate.ruleId)
+        if (droppedBy !== undefined) {
+            recordChange(hook, droppedBy, candidate.ruleId, 'dropped', candidate.score, null)
+            continue
+        }
+        const delta = deltas.get(candidate.ruleId)
+        const fallback = fallbacks.get(candidate.ruleId)
+        let score = candidate.score + (delta?.delta ?? 0)
+        if (lifted && fallback) score = Math.max(score, fallback.score)
+        if (score !== candidate.score) {
+            const viaFallback = !!fallback && score === fallback.score
+            recordChange(hook,
+                viaFallback ? fallback!.ruleId : (delta?.ruleId ?? ''),
+                candidate.ruleId,
+                viaFallback ? 'fallback' : 'priority',
+                candidate.score,
+                score)
+        }
         result.push(score === candidate.score ? candidate : { ...candidate, score })
     }
     return result

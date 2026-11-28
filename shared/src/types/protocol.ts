@@ -1,0 +1,393 @@
+/**
+ * 客户端视图与协议：GeneralClientView / GameStateClientView、响应类型、待响应上下文、
+ * 特效与日志条目、客户端上行消息。
+ */
+import { ActionUnitType, CardCategory, EquipSlot, Faction, GameMode, GamePhase, SeatRole, TurnPhase, type Card, type EquipZone } from './cards'
+import type { DeployState, GeneralPickState, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
+
+export interface GeneralClientView {
+    generalId: string
+    /** 当前势力（含变更势力的结果），界面据此判断势力技是否可用 */
+    kingdom?: 'wei' | 'shu' | 'wu' | 'qun'
+    faction: Faction
+    seatRole: SeatRole
+    hp: number
+    maxHp: number
+    handCount: number
+    hand?: Card[]
+    /** 因技能公开亮出、所有角色可见的手牌（火攻等，UI 直接展示） */
+    revealedCards?: Card[]
+    equip: EquipZone
+    judgeZone: Card[]
+    alive: boolean
+    hasActed: boolean
+    awakened: boolean
+    loyaltyCard?: Card
+    skillsUsedThisTurn?: string[]
+    usedLimitedSkills?: string[]
+    /** 述志（界曹操）：被修改为限定技的技能 ID（UI 展示用） */
+    shuzhiLimited?: string
+    /** 本回合【杀】可指定的目标数加成（UI 选择目标用） */
+    extraSlashTargets?: number
+    chained: boolean
+    wineDrunk: boolean
+    /** 酒的加成已绑定到的那张【杀】的本回合序号（UI 标记用） */
+    wineBonusAttackNo?: number
+    /** 置于武将牌上的牌（UI 展示用） */
+    generalPile?: Card[]
+    /** 箜声（周妃）：武将牌上的牌尚未在结束阶段结算（UI 标记用） */
+    kongshengActive?: boolean
+    /** 屯储（李丰）：武将牌上的“粮”数量（UI 标记用） */
+    liangCards?: number
+    /** 已废除的装备栏（UI 展示用） */
+    abolishedSlots?: EquipSlot[]
+    /** 智迟（陈宫）：当前回合【杀】与普通锦囊牌对其无效（UI 标记用） */
+    zhichiImmune?: boolean
+    /** 拒战（严颜）：true/undefined=阳，false=阴（UI 标记用） */
+    juzhanYang?: boolean
+    /** 觉醒/转化获得的技能 id（UI 技能列表用） */
+    acquiredSkills?: string[]
+    /** 已失去的技能 id（UI 技能列表用） */
+    lostSkills?: string[]
+    /** 怀橘（陆绩）：“橘”标记数（UI 展示用） */
+    orangeMarks?: number
+    /** 袭爵（张虎乐綝）：“爵”标记数（UI 展示用） */
+    jueMarks?: number
+    /** 翻面状态（UI 展示用） */
+    flipped?: boolean
+    /** 护甲点数（UI 展示用） */
+    armorPoints?: number
+    /** 本回合造成的伤害值（领戍等时机技的 UI 判断用） */
+    damageDealtThisTurn?: number
+    /** 本回合受到的伤害值（领戍等时机技的 UI 判断用） */
+    damageTakenThisTurn?: number
+    /** 武烈：“烈”标记数（UI 展示用） */
+    lieMarks?: number
+    /** 成略（许攸）：true = 阳 */
+    chenglueYang?: boolean
+    /** 矫诏（郭皇后）：展示的牌与声明的牌名（UI 展示用） */
+    jiaozhaoCardId?: string
+    jiaozhaoAs?: string
+    /** 矫诏（界郭皇后）：修改等级（UI 按钮解锁用） */
+    jiaozhaoUpgrade?: number
+    /** 矫诏（界司马懿）：修改一/修改二已发动的大回合号（UI 按钮禁用用） */
+    jiaozhaoMod1Round?: number
+    jiaozhaoMod2Round?: number
+    /** 醇醪（界程普）：本轮以此法使用【酒】需移去的“醇”数量（UI 展示用） */
+    chunlaoCost?: number
+    /** 珠（李肃）标记数（UI 展示用） */
+    pearlMarks?: number
+    /** 雄乱（张绣）：判定区已废除（UI 展示用） */
+    abolishedJudgeZone?: boolean
+    /** 嚣翻（彭羕）：失效的大回合号（UI 按钮禁用用） */
+    xiaofanDisabledTurn?: number
+    /** 排异（界钟会）：本阶段已发动次数（UI 按钮禁用用） */
+    paiyiUsesPhase?: number
+    /** 排异（界钟会）：本阶段发动次数上限（UI 按钮禁用用） */
+    paiyiLimitPhase?: number
+    /** 称象（界曹冲）：下次亮出的牌数加成（UI 展示用） */
+    chengxiangBonus?: number
+    /** 镇胆（闪赵云）：本轮已使用过的基本牌（UI 展示用） */
+    basicUsedThisRound?: string[]
+    /** 镇胆（闪赵云）：本轮失效的大回合号（UI 展示用） */
+    zhendanDisabledRound?: number
+    /** 宽释（阚泽）：施加者座位（UI 展示用） */
+    kuanshiSourceIndex?: number
+    /** 龙怒（神刘备）：本阶段红色手牌可当火【杀】（转换技阳形态，UI/自对弈用） */
+    longnuFirePhase?: boolean
+    /** 龙怒（神刘备）：本阶段锦囊牌可当雷【杀】（转换技阴形态） */
+    longnuThunderPhase?: boolean
+    /** 动虚（族陈泰）：转换技当前形态，true（或缺省）= 阳 */
+    dongxuYang?: boolean
+    /** 奋剑（族陈泰）：本阶段已使用的比较项 */
+    fenjianUsed?: string[]
+    /** 奋剑（族陈泰）：本回合攻击范围减值 */
+    fenjianRangePenalty?: number
+    /** 士则：攻击范围加成 */
+    shizeBonus?: number
+    /** 善断（周处）：本回合攻击范围基数 */
+    shanduanRange?: number
+    /** 怀远（羊祜）：攻击范围加值 */
+    huaiyuanRange?: number
+    /** 革制（族陈群）：本回合只能使用的牌的类别 */
+    gezhiLockCategories?: CardCategory[]
+    /** 卫境（界周泰）：本视为使用【闪】的回合序号（UI 据此禁掉重复点击） */
+    weijingRound?: number
+    /** 玄注（陆凯）：转换技当前形态，false = 阴；缺省为阳 */
+    xuanzhuYang?: boolean
+    /** 玄注（陆凯）：本回合是否已发动（UI 据此禁用响应按钮） */
+    xuanzhuUsed?: boolean
+    /** 整兵（闪张辽）：本阶段已发动次数（UI 按钮禁用用） */
+    zhengbinCount?: number
+    /** 整兵：已触发过的选项（sha/dodge/peach_jiu） */
+    zhengbinOptions?: string[]
+    /** 穷途（闪张郃）：本回合已发动过（UI 无懈窗口按钮禁用用） */
+    qiongtuUsed?: boolean
+    /** 先著（闪张郃）：本阶段已弃置过的牌的类别（UI 按钮禁用用） */
+    xianzhuCategories?: string[]
+    /** 镇御（谋朱然）：本轮已发动后是否仍处于失效状态（UI 按钮禁用用） */
+    zhenyuDisabled?: boolean
+}
+
+export interface GameStateClientView {
+    roomId: string
+    phase: GamePhase
+    mode?: GameMode
+    /** 奇技模式：选将页据此显示奇技候选与确认按钮 */
+    oddityMode?: boolean
+    landlordPick?: LandlordPickState
+    landlordHumanSide?: 'landlord' | 'farmers'
+    pairPick?: PairPickState
+    pairHumanSide?: Faction
+    myPlayerId: string
+    myFaction: Faction
+    pickState?: GeneralPickState
+    deployState?: DeployState
+    generals: GeneralClientView[]
+    deckCount: number
+    discardTop?: Card
+    discard?: Card[]
+    turnPhase: TurnPhase
+    activePlayerFaction: Faction
+    currentActionUnit?: ActionUnitType
+    activeGeneralIndex: number
+    /** 当前回合序号；界面用于判断“同一回合内的连续击杀” */
+    turnSerial?: number
+    attackUsedThisTurn: number
+    pendingResponse?: PendingResponse
+    negateWindow?: NegateWindowClientView
+    roundState: RoundState
+    harvestPool?: Card[]
+    /** 本局复盘 ID，界面据此拼出可复制的日志 ID */
+    matchId?: string
+    log: LogEntry[]
+    /** 最近的动效事件，界面据此直接播放，不必解析日志 */
+    fx?: FxEvent[]
+    isSpectator?: boolean
+}
+
+// ─────────────────────────────────────────────────────────────
+// 响应
+// ─────────────────────────────────────────────────────────────
+
+export enum ResponseType {
+    DODGE = 'dodge',
+    NEGATE = 'negate',
+    ATTACK_DUEL = 'attack_duel',
+    PEACH_SAVE = 'peach_save',
+    HARVEST_CHOICE = 'harvest_choice',
+    BARBARIANS_RESPONSE = 'barbarians_response',
+    ARROWS_RESPONSE = 'arrows_response',
+    // ── 技能交互 ──
+    SKILL_YIJI_DISTRIBUTE = 'skill_yiji_distribute',       // 遗计：选择分配2张牌给谁
+    SKILL_GANGLIE_CHOICE = 'skill_ganglie_choice',         // 刚烈：来源选弃2牌或受1伤
+    SKILL_FANJIAN_SUIT = 'skill_fanjian_suit',             // 反间(周瑜)：目标选花色
+    SKILL_FANKUI_PICK = 'skill_fankui_pick',               // 反馈(司马懿)：选来源一张牌
+    SKILL_TIAOXIN_RESPONSE = 'skill_tiaoxin_response',     // 挑衅：目标出杀或放弃
+    SKILL_TIANXIANG_CHOOSE = 'skill_tianxiang_choose',      // 天香(小乔)：选转移目标
+    SKILL_TIANXIANG_OPTION = 'skill_tianxiang_option',      // 天香(小乔)：选择后续效果
+    SKILL_KUANGGU_CHOICE = 'skill_kuanggu_choice',          // 狂骨(魏延)：回血或摸牌
+    SKILL_QIMOU_HP = 'skill_qimou_hp',                      // 奇谋(魏延)：选择失去的体力数
+    SKILL_GUANXING_ARRANGE = 'skill_guanxing_arrange',     // 观星：排列牌堆顶/底
+    SKILL_LUOSHEN_CONTINUE = 'skill_luoshen_continue',     // 洛神：是否继续判定
+    SKILL_TUXI_CHOOSE = 'skill_tuxi_choose',               // 突袭(张辽)：选偷谁的牌
+    SKILL_SHENSU_TARGET = 'skill_shensu_target',           // 神速：选杀的目标
+    SKILL_SHENSU_EQUIP = 'skill_shensu_equip',             // 神速二：选弃哪件装备
+    SKILL_LUANWU_RESPONSE = 'skill_luanwu_response',       // 乱武：出杀或失血
+    SKILL_LUANWU_PICK_TARGET = 'skill_luanwu_pick_target', // 乱武：选择出杀目标（多个最近）
+    SKILL_LUANWU_EXTRA_SLASH = 'skill_luanwu_extra_slash', // 乱武②(界贾诩)：结算结束后视为使用一张无距离限制的【杀】
+    SKILL_RENDE_GIVE = 'skill_rende_give',                 // 仁德(刘备)：给牌
+    SKILL_YINGHUN_CHOOSE = 'skill_yinghun_choose',         // 英魂(孙坚)：选目标+模式
+    SKILL_YINGHUN_DISCARD = 'skill_yinghun_discard',       // 英魂(孙坚)：目标弃牌
+    SKILL_LIULI_REDIRECT = 'skill_liuli_redirect',         // 流离(大乔)：重定向杀
+    SKILL_YINGHUN_OPTION = 'skill_yinghun_option',         // 英魂(孙坚)：选模式
+    SKILL_ZHIJI_CHOICE = 'skill_zhiji_choice',             // 志继(姜维)：回血或摸牌
+    HARVEST_PICK = 'harvest_pick',                         // 五谷丰登：选择一张牌
+    AOE_DODGE = 'aoe_dodge',                               // 万箭齐发：出闪或受伤
+    AOE_ATTACK = 'aoe_attack',                             // 南蛮入侵：出杀或受伤
+    PEACH_GARDEN_HEAL = 'peach_garden_heal',               // 桃园结义：回复体力（逐目标无懈）
+    EQUIP_DOUBLE_SWORDS_CHOICE = 'equip_double_swords_choice', // 雌雄双股剑：目标选弃牌或让对方摸牌
+    EQUIP_KYLIN_BOW_CHOICE = 'equip_kylin_bow_choice',     // 麒麟弓：选择弃哪匹马
+    SKILL_EIGHT_TRIGRAMS = 'skill_eight_trigrams',          // 八卦阵：翻牌判定
+    NEGATE_CHANCE = 'negate_chance',                       // 无懈可击：询问是否打出
+    TRICK_TARGET_CARD_PICK = 'trick_target_card_pick',     // 过河拆桥/顺手牵羊：选目标的牌
+    EQUIP_ICE_SWORD_PICK = 'equip_ice_sword_pick',         // 寒冰剑：选弃目标的牌
+    BORROW_SWORD_RESPONSE = 'borrow_sword_response',       // 借刀杀人：出杀或交武器
+    FIRE_ATTACK_SHOW = 'fire_attack_show',                 // 火攻：展示手牌/弃同花色牌
+    // ── 濒死询问 ──
+    PEACH_SAVE_ASK = 'peach_save_ask',                     // 逐人询问是否出桃/救主/急救
+    // ── 判定介入 ──
+    JUDGE_INTERVENE = 'judge_intervene',                   // 鬼才/缓释/鬼道：打出牌替换判定牌
+    // ── 雷击（张角）──
+    SKILL_LEIJI_TARGET = 'skill_leiji_target',             // 雷击：选择令哪名角色判定（可放弃）
+    // ── 技能确认 ──
+    SKILL_ACTIVATE_CONFIRM = 'skill_activate_confirm',     // 通用：确认是否发动某技能
+    IRON_CHAIN_RECAST = 'iron_chain_recast',               // 铁索连环：重铸换牌确认
+    // ── 自用平衡版新武将 ──
+    SKILL_QICE_PICK = 'skill_qice_pick',                   // 奇策(荀攸)：选择当作哪张普通锦囊
+    SKILL_FANJIAN_CHOICE = 'skill_fanjian_choice',          // 反间(界周瑜)：弃同花色或失去1点体力
+    SKILL_QIANXI_PICK = 'skill_qianxi_pick',                // 潜袭(马岱)：弃一张牌并选距离1的目标
+    SKILL_GANGLIE_TARGET = 'skill_ganglie_target',          // 刚烈(夏侯惇-竞)：选择令哪名敌方角色判定
+    SKILL_DIANHU_TARGET = 'skill_dianhu_target',            // 点虎(黄权)：选择一名其他角色
+    SKILL_ZHONGYONG_GIVE = 'skill_zhongyong_give',          // 忠勇(周仓)：将杀/闪交给另一名角色
+    SKILL_ZHONGYONG_SLASH = 'skill_zhongyong_slash',        // 忠勇：受牌者视为使用一张【杀】
+    SKILL_SHUOMENG_TARGET = 'skill_shuomeng_target',        // 说盟(孙乾)：选择拼点对象
+    SKILL_SHUOMENG_CARD = 'skill_shuomeng_card',            // 说盟(孙乾)：选择拼点用的手牌
+    SKILL_MIJI_GIVE = 'skill_miji_give',                    // 秘计(王异)：选交牌对象与手牌
+    SKILL_QIZHI_TARGET = 'skill_qizhi_target',              // 奇制(王基)：选择弃牌目标
+    SKILL_DUFENG_CHOICE = 'skill_dufeng_choice',            // 独锋(凌操)：失去体力或废除装备栏
+    SKILL_JINQU_DISCARD = 'skill_jinqu_discard',            // 进趋(王基)：选择弃置到X张
+    SKILL_CHOOSE_TARGET = 'skill_choose_target',            // 通用：技能选择目标（谦雅/旋风/弘援等）
+    SKILL_GIVE_CARDS = 'skill_give_cards',                  // 通用：选择交给指定角色的手牌
+    SKILL_PICK_CARD = 'skill_pick_card',                    // 通用：选择自己的一张牌（弃置/置于武将牌上）
+    SKILL_SHANGYI_PICK = 'skill_shangyi_pick',              // 尚义(蒋钦)：观看目标手牌并选一张获得
+    // ── 斗地主 ──
+    LANDLORD_REWARD = 'landlord_reward',                    // 农民阵亡奖励：存活农民二选一（摸2张 / 回复1点体力）
+}
+
+export interface PendingResponse {
+    type: ResponseType
+    /** 需要响应的武将下标（或列表中当前响应者） */
+    targetGeneralIndex: number
+    /** 上下文 */
+    context?: Record<string, unknown>
+    /** 可使用的卡牌过滤 */
+    validCardIds?: string[]
+}
+
+// ─────────────────────────────────────────────────────────────
+// 日志
+// ─────────────────────────────────────────────────────────────
+
+/** 表现层结构化事件：引擎在关键动作点发出，界面据此播放动效，不再依赖日志文本解析 */
+export type FxEventKind = 'use' | 'skill' | 'damage' | 'death'
+
+export interface FxEvent {
+    /** 单调递增序号，界面按它消费 */
+    seq: number
+    kind: FxEventKind
+    /** 发起者座位下标 */
+    actor?: number
+    /** 目标座位下标 */
+    targets?: number[]
+    /** 使用的牌名（kind === 'use'） */
+    cardName?: string
+    /** 技能 id（kind === 'skill'） */
+    skillName?: string
+    /** 伤害值（kind === 'damage'） */
+    amount?: number
+}
+
+export interface LogEntry {
+    timestamp: number
+    text: string
+    /** 对局内单调递增的日志序号；与操作/决策序号一起组成复盘 ID */
+    seq?: number
+    /** 本局复盘 ID（仅离线对局生成；在线对局缺省） */
+    matchId?: string
+    /** 产生这条日志的操作序号（对应 MatchLogRecord.actions[].seq） */
+    actionSeq?: number
+    /** 产生这条日志的决策序号（对应 MatchLogRecord.decisions[].seq） */
+    decisionSeq?: number
+    /** 结构化事件：界面动效、复盘标记与赛后统计都读这里，不再解析中文日志 */
+    meta?: LogMeta
+}
+
+/** 日志的结构化事件（由日志写入边界统一生成） */
+export interface LogMeta {
+    /** 界面动效类型：用牌 / 发动技能 / 受到伤害 */
+    visual?: 'use' | 'skill' | 'damage'
+    /** 发起者座位 */
+    actorSeat?: number
+    /** 目标座位（按日志中出现的顺序） */
+    targetSeats?: number[]
+    /** 技能名（visual === 'skill'） */
+    skillName?: string
+    /** 技能名来自“【角色】【技能】…”这类结算明细日志，而非明确的“发动【技能】” */
+    skillDetail?: boolean
+    /** 牌面名（去掉书名号后的第一段，如“♠7杀”） */
+    cardName?: string
+    /** 复盘关键事件标签，可多个，如 death / dying / commander_hit / trick:决斗 */
+    flags?: string[]
+    /**
+     * 该日志所属的大回合号。
+     *
+     * 给「本回合队友已经打过谁」这类时序判断用：同一方连续行动（暖二连 / 冷四连）时，
+     * 第二个出手的人必须知道第一个人把资源投在了哪个目标上，否则配合无从谈起。
+     */
+    round?: number
+}
+
+// ─────────────────────────────────────────────────────────────
+// 玩家动作参数
+// ─────────────────────────────────────────────────────────────
+
+export interface C2S_PickGeneral { generalId: string }
+export interface C2S_DeployGenerals { commander: string; flankA: string; flankB: string }
+
+/** 选择行动单元（主帅 or 边锋） */
+export interface C2S_ChooseActionUnit {
+    unit: ActionUnitType
+    /** 选边锋时指定行动顺序：[先动边锋 generalIndex, 后动边锋 generalIndex] */
+    flankOrder?: number[]
+}
+
+export interface C2S_UseCard {
+    cardId: string
+    targetIndices: number[]
+    /** 额外参数：AOE 方向 ('clockwise' | 'counterclockwise') 等 */
+    extra?: Record<string, unknown>
+    /** 技能转换声明：如 'ganning_qixi' 表示此黑色牌当过河拆桥使用 */
+    asSkill?: string
+}
+
+export interface C2S_UseSkill {
+    skillId: string
+    targetIndices?: number[]
+    cardIds?: string[]
+    /** 技能附带的结构化参数（如荐言的亮牌筛选条件 category / suit） */
+    extra?: Record<string, unknown>
+}
+
+export interface C2S_Respond {
+    cardId?: string
+    /** 一次提交多张牌（技能发动时提前选好的手牌等） */
+    cardIds?: string[]
+    /** 用哪个武将的牌响应（无懈可击方案B需要） */
+    generalIndex?: number
+    /** 技能发动时提前选好的单个目标 */
+    targetIndex?: number
+    /** 技能发动时提前选好的多个目标 */
+    targetIndices?: number[]
+    /** 具体动作（如 'peach' / 'jiuzhu' / 'jijiu'） */
+    action?: string
+    /** 观星：置于牌堆顶的牌 id（按顶→底） */
+    topCardIds?: string[]
+    /** 观星：置于牌堆底的牌 id（按顶→底） */
+    bottomCardIds?: string[]
+    /** 反间等：选择的花色（CardSuit 的字符串值） */
+    suit?: string
+    /** 独锋：废除的装备栏（equip 的栏位名） */
+    slot?: string
+    /** 英魂等：弃置的装备栏（equip 的键名） */
+    equipSlots?: string[]
+    /** 奇谋等：选择的数值（如失去的体力数） */
+    amount?: number
+}
+
+export interface C2S_Discard { cardIds: string[] }
+export interface C2S_YieldChoice {
+    yield: boolean
+    /** pick = 暖色方选将阶段的先选/让先；缺省为冷色方的先手/让先 */
+    phase?: 'pick' | 'action'
+}
+export interface C2S_NegateRespond {
+    /** 无懈可击牌 ID（undefined = 放弃） */
+    cardId?: string
+    /** 出牌武将 index */
+    generalIndex: number
+    /** 不打出实体牌、改用技能视为使用【无懈可击】（穷途 / 承启） */
+    skillId?: string
+    /** 承启：当作【无懈可击】用的手牌（至少两张） */
+    cardIds?: string[]
+}

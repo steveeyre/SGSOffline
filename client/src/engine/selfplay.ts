@@ -1,4 +1,4 @@
-import { Faction, GameState } from 'sgs3v3-shared'
+import { Faction, GameState } from 'sgsoffline-shared'
 import type { GeneralPoolVersion } from './generals'
 import { createLocalMatch } from './local-match'
 import { runSelfPlayLoop, type SelfPlayDecision, type SelfPlayLoopResult } from './selfplay-loop'
@@ -13,9 +13,6 @@ export interface SelfPlayGameOptions {
     setup?: (state: GameState) => void
     onSnapshot?: (state: GameState) => void
 }
-
-/** 双方都打不动对方（如只剩对藤甲无解的主帅）时按平局收场，避免 60000 步空转 */
-const MAX_SELFPLAY_ROUNDS = 200
 
 function describePending(state: GameState): string {
     const p = state.pendingResponseQueue[0]
@@ -55,7 +52,6 @@ export function runSelfPlayGame(
     options.setup?.(state)
     return runSelfPlayLoop(seed, state, {
         maxSteps: options.maxSteps,
-        maxRounds: MAX_SELFPLAY_ROUNDS,
         resumeStalledOnStuck: true,
         // 回合已进入 TURN_END 且无待响应时，收尾技能（如神速的杀）结算完不会自己推进，
         // 浏览器端由 local-dispatch 兜底，自对弈需要同样处理，否则会误判为卡死。

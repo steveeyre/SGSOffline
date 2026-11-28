@@ -42,18 +42,23 @@ const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     'diaochan_jie_lihun', 'diaochan_jie_qiaoji',
     'ganning_jie_fenwei', 'ganning_jing_fenwei',
     'guanyu_jie_yijue',
-    'jiangwan_jing_shengxi', 'jiangwan_jing_shoucheng',
+    'guotu_jie_jigong', 'guotu_jie_shifei',
+    'jiangwan_jing_shengxi', 'jiangwan_jing_shoucheng', 'jiangwan_jing_jincui',
     'lusu_jie_dimeng', 'lusu_jie_haoshi',
+    'lusu_jing_tamo', 'lusu_jing_dingzhou', 'lusu_jing_zhimeng',
     'lvbu_jie_liyu', 'lvbu_jing_mashu', 'lvbu_jing_xiaoxiong', 'lvbu_jing_zhanshen',
     'lvmeng_jie_botu', 'lvmeng_jie_gongxin', 'lvmeng_jie_keji', 'lvmeng_jie_qinxue',
     'luxun_jie_lianying', 'luxun_jie_qianxun',
     'simayi_jing_cangqi', 'simayi_jing_jiaozhao',
     'xuchu_jie_luoyi',
-    'xuhuang_jie_duanliang', 'xuhuang_jing_duanliang',
     'xushao_jie_yingmen',
     'zhanghe_jing_qiaobian',
     'zhangyi_jing_dianjun', 'zhangyi_jing_kangrui',
-    'zhaoyan_jing_bingji', 'zhaoyan_jing_funing',
+    'wuguotai_jie_ganlu', 'wuguotai_jie_buyi',
+    'xiaoqiao_jie_piaoling',
+    'wolong_jie_cangzhuo',
+    // 刘禅整体升级为界刘禅后不再有基武将：两个技能都是界版独有
+    'liushan_jie_xiangle', 'liushan_jie_fangquan',
 ])
 
 const defs = new Map<string, { general: string; description: string }[]>()

@@ -4,7 +4,7 @@
  * 目标只负责“往哪打”，具体收益/风险仍由 ai-policy 的动作评分计算；
  * 这样 AI 的行为会围绕一个明确目的展开，而不是每个动作各自为战。
  */
-import { GameState, SeatRole, TrickCardName } from 'sgs3v3-shared'
+import { GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
 import type { EnemyTurnPlan } from './ai-memory'
 
 export type GeneralView = GameState['generals'][number]
@@ -31,6 +31,23 @@ export interface ObjectiveContext {
     plans: EnemyTurnPlan[]
     killWindow: boolean
     commanderKill: boolean
+}
+
+/** 目标层选定的座位在动作目标评分里的加权：让“打谁”跟随“这回合要做什么” */
+export const OBJECTIVE_TARGET_BONUS = 8
+
+/**
+ * 目标层产出的座位在“选谁当敌方目标”这一层是否可用。
+ * 保护队友与解延时打的是自己人，返回 -1；座位不在敌方名单里同样返回 -1，
+ * 由调用方退回战略层的集火目标。
+ */
+export function objectiveFocusIndex(
+    plan: ObjectivePlan | null,
+    enemies: Array<{ index: number }>,
+): number {
+    if (!plan) return -1
+    if (plan.kind === 'protect-ally' || plan.kind === 'break-ally-delayed') return -1
+    return enemies.some(({ index }) => index === plan.targetIndex) ? plan.targetIndex : -1
 }
 
 const DELAYED = new Set<string>([

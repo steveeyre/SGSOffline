@@ -5,7 +5,7 @@ import {
     GameMode,
     Faction,
     GeneralClientView,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 
 interface AppState {
     // 连接状态
@@ -29,6 +29,8 @@ interface AppState {
     // 选牌状态（客户端 UI 交互）
     selectedCardIds: string[]
     selectedTargets: number[]
+    /** 选牌归属方：左右手对弈时两块分屏共用一份 store，靠它区分是谁选的 */
+    selectionOwner: Faction | null
 
     // 错误信息
     error: string | null
@@ -46,9 +48,9 @@ interface AppState {
     setHotseat: (v: boolean) => void
     setHotseatViews: (v: { warm: GameStateClientView | null; cool: GameStateClientView | null } | null) => void
     setError: (msg: string | null) => void
-    toggleCardSelection: (cardId: string) => void
-    toggleTargetSelection: (index: number) => void
-    clearSelection: () => void
+    toggleCardSelection: (cardId: string, owner?: Faction) => void
+    toggleTargetSelection: (index: number, owner?: Faction) => void
+    clearSelection: (owner?: Faction) => void
 }
 
 export const useGameStore = create<AppState>((set) => ({
@@ -65,6 +67,7 @@ export const useGameStore = create<AppState>((set) => ({
     hotseatViews: null,
     selectedCardIds: [],
     selectedTargets: [],
+    selectionOwner: null,
     error: null,
 
     setPlayerId: (id) => set({ playerId: id }),
@@ -80,19 +83,33 @@ export const useGameStore = create<AppState>((set) => ({
     setHotseatViews: (v) => set({ hotseatViews: v }),
     setError: (msg) => set({ error: msg }),
 
-    toggleCardSelection: (cardId) =>
-        set((s) => ({
-            selectedCardIds: s.selectedCardIds.includes(cardId)
-                ? s.selectedCardIds.filter((id) => id !== cardId)
-                : [...s.selectedCardIds, cardId],
-        })),
+    toggleCardSelection: (cardId, owner) =>
+        set((s) => {
+            // 换了归属方就从头计，不能把对方分屏的选牌拼进来
+            const cards = owner && s.selectionOwner !== owner ? [] : s.selectedCardIds
+            return {
+                selectionOwner: owner ?? null,
+                selectedCardIds: cards.includes(cardId)
+                    ? cards.filter((id) => id !== cardId)
+                    : [...cards, cardId],
+            }
+        }),
 
-    toggleTargetSelection: (index) =>
-        set((s) => ({
-            selectedTargets: s.selectedTargets.includes(index)
-                ? s.selectedTargets.filter((i) => i !== index)
-                : [...s.selectedTargets, index],
-        })),
+    toggleTargetSelection: (index, owner) =>
+        set((s) => {
+            const targets = owner && s.selectionOwner !== owner ? [] : s.selectedTargets
+            return {
+                selectionOwner: owner ?? null,
+                selectedTargets: targets.includes(index)
+                    ? targets.filter((i) => i !== index)
+                    : [...targets, index],
+            }
+        }),
 
-    clearSelection: () => set({ selectedCardIds: [], selectedTargets: [] }),
+    clearSelection: (owner) =>
+        set((s) => {
+            // 只清自己那一边：对方分屏切了询问提示，不该把这边手上的选牌一起清掉
+            if (owner && s.selectionOwner && s.selectionOwner !== owner) return {}
+            return { selectedCardIds: [], selectedTargets: [], selectionOwner: owner ?? null }
+        }),
 }))

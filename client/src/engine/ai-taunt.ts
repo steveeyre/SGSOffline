@@ -12,7 +12,7 @@
  */
 import {
     EquipmentCardName, GameState, SeatRole, SkillType, TrickCardName,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { getAttackRange } from './game-state'
 import { getGeneralById } from './generals'
 import { synergyWeight } from './general-meta'
@@ -57,9 +57,10 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     guojia: { active: 25, passive: -90, hand: 2 },
     zhenji: { active: 65, passive: -45, hand: 6 },
     xiahouyuan: { active: 70, passive: 0, hand: 4 },
-    xuhuang_jing: { active: 70, passive: 0, hand: 5 },
+    xuhuang: { active: 70, passive: 0, hand: 5 },
     xiahoudun: { active: 25, passive: -95, hand: 1 },
     xiahoudun_jing: { active: 35, passive: -85, hand: 2 },
+    xiahoudun_mou: { active: 45, passive: -80, hand: 2 },
     wenpin: { active: 40, passive: -70, hand: 3 },
     wenpin_jing: { active: 40, passive: -70, hand: 3 },
     liubei: { active: 70, passive: -40, hand: 5 },
@@ -81,7 +82,7 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     sunjian: { active: 70, passive: 0, hand: 4 },
     xiaoqiao: { active: 40, passive: -75, hand: 4 },
     sunce: { active: 65, passive: -50, hand: 5 },
-    zhugejin: { active: 60, passive: 0, hand: 4 },
+    zhugejin_jie: { active: 60, passive: 0, hand: 4 },
     huatuo: { active: 80, passive: -20, hand: 5 },
     lvbu: { active: 40, passive: 0, hand: 3 },
     diaochan: { active: 70, passive: 0, hand: 3 },
@@ -97,6 +98,7 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     xuchu_jie: { active: 80, passive: 0, hand: 2 },
     dengai: { active: 70, passive: 0, hand: 7 },
     xunyou: { active: 75, passive: -35, hand: 6 },
+    xunyou_jie: { active: 75, passive: -35, hand: 6 },
     wangyi: { active: 65, passive: -50, hand: 4 },
     wangji: { active: 70, passive: 0, hand: 6 },
     yuejin: { active: 70, passive: 0, hand: 3 },
@@ -104,6 +106,7 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     caocao_jie: { active: 35, passive: -85, hand: 3 },
     dianwei_jie: { active: 75, passive: -35, hand: 3 },
     machao_jie: { active: 80, passive: 0, hand: 3 },
+    machao_mou: { active: 80, passive: 0, hand: 3 },
     madai: { active: 70, passive: 0, hand: 3 },
     sunshangxiang_sp: { active: 60, passive: 0, hand: 3 },
     zhoucang: { active: 70, passive: 0, hand: 4 },
@@ -133,25 +136,25 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     luji: { active: 50, passive: -48, hand: 2 },
     haozhao: { active: 60, passive: 0, hand: 4 },
     xuyou: { active: 80, passive: 0, hand: 8 },
-    handang: { active: 70, passive: 0, hand: 5 },
+    handang_jie: { active: 70, passive: 0, hand: 5 },
     fazheng: { active: 65, passive: -50, hand: 4 },
-    masu: { active: 65, passive: 0, hand: 4 },
+    masu_jie: { active: 65, passive: 0, hand: 4 },
     zhongyao: { active: 70, passive: 0, hand: 6 },
     chengpu: { active: 65, passive: -25, hand: 3 },
     cenhun: { active: 60, passive: 0, hand: 5 },
     sundeng: { active: 60, passive: 0, hand: 3 },
-    guotu: { active: 65, passive: -35, hand: 5 },
+    guotu_jie: { active: 65, passive: -35, hand: 5 },
     xiahoushi: { active: 65, passive: 0, hand: 3 },
     gongsunyuan: { active: 65, passive: 0, hand: 3 },
     quancong: { active: 60, passive: -33, hand: 3 },
     xiahouyuan_jie: { active: 75, passive: 0, hand: 4 },
-    caoren: { active: 45, passive: -80, hand: 3 },
+    caoren_mou: { active: 40, passive: -60, hand: 4 },
     caoren_sp: { active: 45, passive: -75, hand: 3 },
     guanyinping: { active: 70, passive: 0, hand: 5 },
     chenqun: { active: 60, passive: 0, hand: 6 },
     xunyu: { active: 68, passive: -28, hand: 3 },
     zhurong_jie: { active: 65, passive: 0, hand: 3 },
-    liushan: { active: 50, passive: -30, hand: 3 },
+    liushan_jie: { active: 50, passive: -30, hand: 3 },
     zhangzhaozhanghong_jie: { active: 60, passive: 0, hand: 3 },
     dongzhuo: { active: 50, passive: 0, hand: 3 },
     pangtong: { active: 65, passive: -40, hand: 4 },
@@ -172,6 +175,7 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     xuhuang_jie: { active: 75, passive: 0, hand: 5 },
     huangyueying_jie: { active: 85, passive: 0, hand: 7 },
     zhangliao_jie: { active: 75, passive: 0, hand: 5 },
+    zhangliao_mou: { active: 78, passive: 0, hand: 6 },
     zhenji_jie: { active: 70, passive: -45, hand: 6 },
     huanggai_jie: { active: 70, passive: 0, hand: 4 },
     pangde_jie: { active: 80, passive: 0, hand: 3 },
@@ -189,14 +193,14 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     zhangfei_jie: { active: 85, passive: 0, hand: 7 },
     taishici_jie: { active: 65, passive: 0, hand: 3 },
     guohuai_jie: { active: 60, passive: 0, hand: 5 },
-    sunxiu: { active: 60, passive: 0, hand: 3 },
+    sunxiu_jie: { active: 60, passive: 0, hand: 3 },
     zhuhuan: { active: 70, passive: 0, hand: 4 },
     huangzhong_jie: { active: 75, passive: 0, hand: 4 },
-    zhuzhi: { active: 60, passive: -50, hand: 4 },
+    zhuzhi_jie: { active: 60, passive: -50, hand: 4 },
     zhugezhan: { active: 65, passive: -35, hand: 4 },
     zhangxiu: { active: 75, passive: 0, hand: 3 },
     liru: { active: 70, passive: 0, hand: 3 },
-    lisu: { active: 45, passive: 0, hand: 3 },
+    lisu: { active: 35, passive: -55, hand: 4 },
     xujing: { active: 60, passive: 0, hand: 4 },
     quyi: { active: 70, passive: 0, hand: 3 },
     zhonghui_jie: { active: 70, passive: -50, hand: 6 },
@@ -222,7 +226,7 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     shamoke: { active: 75, passive: 0, hand: 8 },
     caochun: { active: 75, passive: 0, hand: 3 },
     caiwenji_sp: { active: 50, passive: -70, hand: 4 },
-    shenlusu: { active: 90, passive: 0, hand: 9 },
+    lusu_shen: { active: 90, passive: 0, hand: 9 },
     sunchen: { active: 70, passive: 0, hand: 5 },
     peixiu: { active: 65, passive: 0, hand: 5 },
     panjun: { active: 60, passive: -45, hand: 4 },
@@ -232,6 +236,8 @@ export const GENERAL_TAUNT: Record<string, TauntPreset> = {
     xizhicai: { active: 55, passive: -80, hand: 4 },
     liuxie: { active: 50, passive: -50, hand: 4 },
     lifeng: { active: 50, passive: 0, hand: 4 },
+    wuguotai_jie: { active: 55, passive: -45, hand: 4 },
+    zhuran_mou: { active: 65, passive: -50, hand: 4 },
 }
 
 const FALLBACK_PRESET: TauntPreset = { active: 60, passive: 0, hand: 3 }
@@ -260,8 +266,9 @@ function awakeningReady(state: GameState, g: GeneralView): boolean {
     if (!skills.some((s) => s.type === SkillType.AWAKENED)) return false
     const has = (id: string) => skills.some((s) => s.id === id)
     if (has('jiangwei_zhiji')) return g.hand.length === 0
-    if (has('sunce_hunzi') || has('sunce_jie_hunzi')) return g.hp === 1
-    if (has('dengai_zaoxian')) return (g.generalPile?.length ?? 0) >= 2
+    if (has('sunce_jie_hunzi')) return g.hp <= 2
+    if (has('sunce_hunzi')) return g.hp === 1
+    if (has('dengai_zaoxian')) return (g.generalPile?.length ?? 0) >= 3
     if (has('sp_sunshangxiang_fanxiang')) {
         return state.generals.some((a) => a.alive && a.hp < a.maxHp &&
             (g.liangzhuHelped ?? []).includes(a.generalId))
@@ -269,8 +276,7 @@ function awakeningReady(state: GameState, g: GeneralView): boolean {
     if (has('lvbu_jing_zhanshen')) {
         return g.hp < g.maxHp && state.generals.some((a) => !a.alive && a.faction === g.faction)
     }
-    if (has('guanyinping_wuji')) return (g.damageDealtThisTurn ?? 0) >= 2
-    if (has('zhonghui_zili')) return (g.generalPile?.length ?? 0) >= 2
+    if (has('zhonghui_zili')) return (g.generalPile?.length ?? 0) >= 3
     if (has('guanqiujian_hongju')) return (g.generalPile?.length ?? 0) >= 2
     return g.hp <= 2
 }
@@ -363,8 +369,11 @@ export function tauntScore(v: TauntVector): number {
     return Math.round(v.active + v.passive * 0.65 - v.health * 0.45)
 }
 
-/** 威胁度 0..3，供 targetScore 使用；主动能力和身份拉高，健康状态压低 */
+/**
+ * 威胁度 0..3，供 targetScore / enemyRankScore 使用：主动能力拉高、健康状态压低。
+ * 身份（主帅）由字用方按各自权重单独计价，不在这里重复计入。
+ */
 export function threatLevel(state: GameState, g: GeneralView): number {
     const v = tauntVector(state, g)
-    return Math.round(clamp(1 + v.active * 0.018 - v.health * 0.008 + v.identity * 0.012, 0, 3))
+    return Math.round(clamp(1 + v.active * 0.018 - v.health * 0.008, 0, 3))
 }

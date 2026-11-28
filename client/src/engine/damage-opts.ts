@@ -27,8 +27,12 @@ export interface DamageOpts {
     skipXiuhao?: boolean
     /** 同协（赵俨）已询问完或已防止，避免重复询问 */
     skipTongxie?: boolean
+    /** 覆火（谋庞统）已询问过，避免重复询问 */
+    skipFuhuo?: boolean
     /** 帷幕（贾诩）已放弃，避免重复询问 */
     skipWeimu?: boolean
+    /** 别君（李婉）已放弃，避免重复询问 */
+    skipBiejun?: boolean
     /** 恪守（陆抗）已结算过的方向 */
     keshouDone?: string[]
     /** 竭缘放弃后继续结算时沿用的选项 */

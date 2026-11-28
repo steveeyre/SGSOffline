@@ -6,7 +6,7 @@ import type { LandlordSide } from '../modes/FightTheLandlord/landlord-match'
 import { getDeckPreference, setDeckPreference, type DeckType } from '../engine/cards'
 import { getGeneralPool, getPoolPreference, setPoolPreference, type GeneralPoolVersion } from '../engine/generals'
 import { downloadMatchLogs, listMatchLogs } from '../engine/match-log'
-import { GamePhase, GameMode, Faction, type SkillLimitRule } from 'sgs3v3-shared'
+import { GamePhase, GameMode, Faction, type SkillLimitRule } from 'sgsoffline-shared'
 import './LobbyPage.css'
 
 const MODE_KEY = 'sgsoffline.gameMode'
@@ -278,6 +278,17 @@ export default function LobbyPage() {
                                 className={`btn lobby-btn ${mode === GameMode.CLASSIC ? 'btn-primary' : 'btn-secondary'}`}
                                 onClick={() => selectMode(GameMode.CLASSIC)}
                             >统率三军</button>
+                        </div>
+                    </div>
+
+                    <div className="form-group">
+                        <label className="form-label">爬塔</label>
+                        <div className="lobby-actions">
+                            <button
+                                className="btn lobby-btn btn-secondary"
+                                title="单局制：选难度与主将，三幕地图逐层推进；进度自动保存"
+                                onClick={() => { navigate('/roguelike') }}
+                            >进入爬塔模式（3 幕）</button>
                         </div>
                     </div>
 

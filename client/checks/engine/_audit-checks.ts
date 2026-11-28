@@ -2,7 +2,7 @@
  * 审计层的断言检查：谓词 DSL、补丁覆盖、录制、确定性。
  * 用法：node scripts/run-engine-checks.mjs checks/engine/_audit-checks.ts
  */
-import { Faction, GamePhase } from 'sgs3v3-shared'
+import { Faction, GamePhase } from 'sgsoffline-shared'
 import { createLocalMatch } from '../../src/engine/local-match'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
 import {
@@ -121,6 +121,18 @@ console.log('录制与确定性')
         record.kind === 'play' && record.candidates.length > 0 && record.alternative === 'enumerated'))
     check('记录含局面特征', collected.every((record) => typeof record.feats.my_hp === 'number'))
     check('响应/弃牌等非出牌决策也被记录', collected.some((record) => record.kind !== 'play'))
+
+    // 未被选中的候选也要带排序分：screen 的 conflict 判定是
+    // 「other.score > chosen.score 且 other.final < chosen.final」，缺 final 时
+    // other.final 退化成 0，凡是原始分更高的候选都会被记成冲突（实测 8 局 486 条
+    // 出牌决策里 49 条假冲突，占全部嫌疑的相当比例）。
+    const rankedOthers = collected.filter((record) => record.kind === 'play' && record.ruleId !== 'PASS')
+        .filter((record) => record.candidates.length > 1)
+    check('录制到「有多个候选」的出牌决策', rankedOthers.length > 0, `n=${rankedOthers.length}`)
+    const othersWithFinal = rankedOthers.filter((record) => record.candidates.some((candidate) =>
+        !candidate.chosen && (candidate.score ?? 0) >= 20 && typeof candidate.final === 'number'))
+    check('未选中候选也带排序分', othersWithFinal.length > 0,
+        `带 final 的决策 ${othersWithFinal.length}/${rankedOthers.length}`)
 
     loadPatchBank({ warm: { id: 'empty', rules: [] }, cool: null })
     startAudit({ runId: 'unit', record: false })

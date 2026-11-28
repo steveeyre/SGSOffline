@@ -7,7 +7,7 @@
  * 仅用于验证克隆实现，不参与对局。GameState 新增字段后应重跑，确认没有漏拷。
  */
 import { deepStrictEqual } from 'node:assert'
-import { Faction, GameState } from 'sgs3v3-shared'
+import { Faction, GameState } from 'sgsoffline-shared'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
 import { loadPatchBank } from '../../src/engine/ai-variant'
 import { cloneGameState } from '../../src/engine/local-ai'

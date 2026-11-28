@@ -1,4 +1,4 @@
-import { Faction, type GeneralDefinition } from 'sgs3v3-shared'
+import { Faction, type GeneralDefinition } from 'sgsoffline-shared'
 import { getGeneralPool, type GeneralPoolVersion } from '../../src/engine/generals'
 import { POSITION_ROLE_BY_ID, POSITION_ROLE_LABEL, roleOfGeneral } from '../../src/engine/position-roles'
 import { positionScore, type Position } from '../../src/engine/position-score'

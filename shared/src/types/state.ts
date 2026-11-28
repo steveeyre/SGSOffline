@@ -1,0 +1,339 @@
+/**
+ * 对局状态：玩家、选将与布阵、回合、战场统计、无懈窗口。
+ */
+import { ActionUnitType, Faction, GameMode, GamePhase, SkillType, TurnPhase, type Card, type GeneralDefinition, type SkillLimitRule } from './cards'
+import type { GeneralInstance } from './general'
+import type { FxEvent, LogEntry, PendingResponse } from './protocol'
+
+export interface Player {
+    id: string
+    nickname: string
+    faction?: Faction
+    connected: boolean
+}
+
+// ─────────────────────────────────────────────────────────────
+// 选将
+// ─────────────────────────────────────────────────────────────
+
+/** 1-2-2-2-2-2-2-2-1 选将顺序（16步） */
+export const PICK_SEQUENCE: Faction[] = [
+    Faction.WARM,
+    Faction.COOL, Faction.COOL,
+    Faction.WARM, Faction.WARM,
+    Faction.COOL, Faction.COOL,
+    Faction.WARM, Faction.WARM,
+    Faction.COOL, Faction.COOL,
+    Faction.WARM, Faction.WARM,
+    Faction.COOL, Faction.COOL,
+    Faction.WARM,
+]
+
+export interface GeneralPickState {
+    pool: GeneralDefinition[]
+    pickStep: number
+    warmPicked: GeneralDefinition[]
+    coolPicked: GeneralDefinition[]
+    /** 暖色方是否正在选择先选/让先（选将前） */
+    waitingForPickYield?: boolean
+    /** 暖色方让先：冷色方先选将（选将顺序反转） */
+    yieldedPick?: boolean
+}
+
+export interface DeployState {
+    warmDeployed: boolean
+    coolDeployed: boolean
+}
+
+/** 奇技候选：从洛书池武将技能中随机抽出的额外技能 */
+export interface OddityOption {
+    /** 技能 id，选定后写入武将的 acquiredSkills */
+    skillId: string
+    skillName: string
+    description: string
+    type: SkillType
+    /** 技能原属武将，仅用于界面展示 */
+    sourceGeneralId: string
+    sourceGeneralName: string
+}
+
+/** 斗地主选将态：三池互不重复，地主 6 选 1、农民各 5 选 1，同时进行 */
+export interface LandlordPickState {
+    /** [地主池, 农民一池, 农民二池] */
+    pools: GeneralDefinition[][]
+    /** 各池已选武将 id，null 表示还没选 */
+    picked: (string | null)[]
+    /** 奇技模式：各席位的奇技候选，未开启奇技时为 undefined */
+    oddities?: OddityOption[][]
+    /** 奇技模式：各席位已选奇技的 skillId，null 表示还没选 */
+    oddityPicked?: (string | null)[]
+}
+
+/** 欢乐成双选将态：四个座位各一个池，同时进行 */
+export interface PairPickState {
+    /** [1号位池, 2号位池, 3号位池, 4号位池] */
+    pools: GeneralDefinition[][]
+    /** 各池已选武将 id，null 表示还没选 */
+    picked: (string | null)[]
+    /** 奇技模式：各座位的奇技候选，未开启奇技时为 undefined */
+    oddities?: OddityOption[][]
+    /** 奇技模式：各座位已选奇技的 skillId，null 表示还没选 */
+    oddityPicked?: (string | null)[]
+}
+
+// ─────────────────────────────────────────────────────────────
+// 大回合状态
+// ─────────────────────────────────────────────────────────────
+
+export interface RoundState {
+    /** 当前大回合编号（从 1 开始） */
+    roundNumber: number
+    /** 先手方（冷色方决定，暖主保护轮时暖色方自动先手） */
+    firstMover: Faction
+    /** 是否让先（冷色方选择让先→暖色方永久先手） */
+    yieldedFirst?: boolean
+    /** 是否正在等待冷色方选择先手/让先（仅第1大回合前） */
+    waitingForYield?: boolean
+    /** 先手方选择的行动单元（commander / flanks），undefined 表示尚未选择 */
+    firstMoverChoice?: ActionUnitType
+    /** 后手方选择的行动单元 */
+    secondMoverChoice?: ActionUnitType
+    /** 先手方选边锋时的顺序（[先动边锋index, 后动边锋index]） */
+    firstMoverFlankOrder?: number[]
+    /** 后手方选边锋时的顺序 */
+    secondMoverFlankOrder?: number[]
+    /** 当前执行到第几个行动单元（0~3） */
+    currentActionStep: number
+    /** 本轮已执行过的回合数（镇胆 X 值） */
+    turnsThisRound?: number
+}
+
+// ─────────────────────────────────────────────────────────────
+// 游戏核心状态
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * 模式自定义的特殊行动：某名角色不按常规座次行动，而是在指定阵营的角色回合结束后插入。
+ * 虎牢关的吕布即用它实现"每名玩家角色行动后插入一次"。
+ */
+export interface SpecialActionRule {
+    /** 插入行动的角色下标 */
+    actorIndex: number
+    /** 在哪个阵营的角色回合结束后计数 */
+    afterFaction: Faction
+    /** 每累计 N 次该阵营角色回合结束后插入一次 */
+    every: number
+    /** 已累计次数（引擎维护） */
+    counter: number
+    /** 已插入次数（引擎维护） */
+    used: number
+    /** 最多插入次数，缺省不限 */
+    limit?: number
+    /** 该角色不参与常规座次，只通过插入行动行动 */
+    excludeFromSeats?: boolean
+}
+
+/** 武将池版本：决定本局可选武将，也决定“从将池抽取技能/武将”类技能的取值范围 */
+export type GeneralPoolVersion = 'classic2013' | 'balance' | 'balance_ext' | 'brawl'
+
+export interface GameState {
+    roomId: string
+    phase: GamePhase
+    /** 对局模式，缺省为统率三军 */
+    mode?: GameMode
+    /** 本局使用的武将池；缺省时回退玩家本地偏好 */
+    poolVersion?: GeneralPoolVersion
+    /** 奇技模式：选将时每名角色额外获得 3 个奇技候选，须一并选定 */
+    oddityMode?: boolean
+    /** 开局技能规则：缺省按无限制处理 */
+    skillLimitRule?: SkillLimitRule
+    /** 武器牌加强：开启后七件武器按加强版规则结算 */
+    weaponEnhance?: boolean
+    /** 斗地主选将态 */
+    landlordPick?: LandlordPickState
+    /** 斗地主：本地玩家执哪一方 */
+    landlordHumanSide?: 'landlord' | 'farmers'
+    /** 欢乐成双选将态 */
+    pairPick?: PairPickState
+    /** 欢乐成双：本地玩家执哪个阵营（两个座位同属该阵营） */
+    pairHumanSide?: Faction
+
+    players: Record<string, Player>
+    warmPlayerId: string
+    coolPlayerId: string
+
+    pickState?: GeneralPickState
+    deployState?: DeployState
+
+    generals: GeneralInstance[]
+
+    deck: Card[]
+    discard: Card[]
+
+    // 回合状态
+    turnPhase: TurnPhase
+    /** 出牌阶段实例序号：同一回合的额外出牌阶段（殿军/贵相/观微）靠它区分 */
+    actionPhaseSerial?: number
+    activePlayerFaction: Faction
+    currentActionUnit?: ActionUnitType
+    activeGeneralIndex: number
+
+    /** 大回合状态 */
+    roundState: RoundState
+
+    attackUsedThisTurn: number
+    /** 模式自定义的特殊行动队列（爬塔虎牢关的吕布插入行动等） */
+    specialActions?: SpecialActionRule[]
+    /** 待响应队列（队首为当前需响应的事件） */
+    pendingResponseQueue: PendingResponse[]
+    /** 开局/换人时被“游戏开始时”技能询问挡住，队列清空后需补跑被跳过的回合开始 */
+    turnStartResume?: boolean
+
+    /** 五谷丰登可选牌池 */
+    harvestPool?: Card[]
+
+    /** 无懈可击独立窗口 */
+    negateWindow?: NegateWindow
+
+    /** 本出牌阶段内已造成的伤害总量（佐定判定用） */
+    damageThisActionPhase?: number
+
+    /** 拼点进行中 */
+    pindian?: {
+        initiatorIndex: number
+        opponentIndex: number
+        skillId: string
+        skillName: string
+        stage: 'initiator' | 'opponent'
+        firstCard?: Card
+        extra?: Record<string, unknown>
+    }
+    /**
+     * 乱武（贾诩）：待询问的后续角色。
+     * 上一名角色的【杀】结算（出闪 / 造成伤害 / 濒死）全部完成后，
+     * 再从这里创建下一次询问，避免下一名角色的提示插在本次结算中间。
+     */
+    pendingLuanwu?: {
+        luanwuUserIndex: number
+        remainingIndices: number[]
+    }
+    /** 放权：本回合结束后由该下标角色执行额外回合 */
+    fangquanFor?: number
+    /** 额外回合的技能来源（放权/博图等），仅用于日志 */
+    fangquanLabel?: string
+    /** 回合序号（每回合开始自增，用于“每回合限一次”判定） */
+    turnSerial?: number
+    /**
+     * 上一张被使用的牌的牌名字数与类别（钟毓【智对】判定用）。
+     * 记在场上而不是武将身上：文本说的是“上一张被使用的牌”，别的角色用牌也算。
+     */
+    lastUsedCardLen?: number
+    lastUsedCardCategory?: string
+    /**
+     * 上一张被使用的牌的使用者下标（李婉【联对】、势陈群【法恩】判定用）。
+     * 与 lastUsedCardLen 一样记在场上：文本说的是“上一张牌的使用者”，别的角色用牌也算。
+     */
+    lastCardUserIndex?: number
+    /**
+     * 赏誉（SP许靖）：“赏誉”标记的【杀】牌 id。牌会在角色间流动，所以记在场上而不是武将身上。
+     */
+    shangyuCardId?: string
+    /** 赏誉：本回合已以此法拿到这张【杀】的角色下标 */
+    shangyuRecipients?: number[]
+    /** 赏誉：上一条记录对应的回合序号，换回合即清空 */
+    shangyuTurn?: number
+    /** 轮次序号（每名存活角色各行动一次记为一轮，用于“每轮限一次”） */
+    roundSerial?: number
+    /** 本轮已行动过的角色下标 */
+    roundSeen?: number[]
+    /** 本回合各角色击杀数（按下标）与死亡总数（戚乱） */
+    turnKillCounts?: number[]
+    turnDeathCount?: number
+
+    /** 复盘用对局 ID，由 match-log 在开局时写入 */
+    matchId?: string
+    /** 日志序号计数（不依赖 log 数组长度，避免日志裁切后重号） */
+    logSeq?: number
+    /** 动效事件序号计数 */
+    fxSeq?: number
+
+    log: LogEntry[]
+    /** 最近的动效事件（只保留尾部若干条） */
+    fx?: FxEvent[]
+    /** 本局累计战绩（赛后统计） */
+    battleStats?: BattleStats
+}
+
+/** 单方（暖/冷）的本局累计战绩 */
+export interface BattleSideStats {
+    /** 主动/被动技能发动次数 */
+    skillUses: number
+    /** 各技能 / 武器效果分别发动的次数（键为技能或武器名） */
+    skillUsesByName: Record<string, number>
+    /** 补牌：交给队友的牌，或让队友从牌堆获得的牌（体现对队友的辅助） */
+    assists: number
+    /** 过牌：自身因技能从牌堆获得的牌（不含摸牌阶段的保底2张） */
+    selfDraws: number
+    /** 造成的总伤害 */
+    damageDealt: number
+    /** 对敌方造成的伤害 */
+    damageToEnemy: number
+    /** 击杀数 */
+    kills: number
+    /** 承受的伤害 */
+    damageTaken: number
+    /** 回复的体力 */
+    healing: number
+}
+
+/** 本局双方累计战绩：赛后统计页直接读取 */
+export interface BattleStats {
+    warm: BattleSideStats
+    cool: BattleSideStats
+}
+
+/** 无懈可击窗口（服务端完整版） */
+export interface NegateWindow {
+    trickCardName: string
+    trickUserIndex: number
+    trickTargetIndex: number
+    trickTargetName: string
+    isCurrentlyNegated: boolean
+    deferredEffect?: any
+    hasFollowUpResponse: boolean
+    passedPlayerIds: string[]
+    startedAt: number
+    anyoneHasNegate: boolean
+    /** 伏骑（麹义）：与使用者距离为 1 的其他角色不能打出【无懈可击】响应此牌 */
+    fuqiBlockedIndices?: number[]
+    /** 被响应的牌 id（穷途：无懈生效后置于武将牌上） */
+    trickCardId?: string
+    /** 最后一次无懈响应的角色下标（穷途判定是否由自己的无懈生效） */
+    lastNegateByIdx?: number
+    /** 最后一次无懈响应是否来自技能视为使用（穷途） */
+    lastNegateBySkill?: boolean
+    /** 最后一次无懈响应打出的实体牌 id（反制无懈时作为“被响应牌”） */
+    lastNegateCardId?: string
+    /** 延时锦囊判定上下文：无懈结算后继续/跳过判定 */
+    delayedTrickJudgeContext?: {
+        judgingGeneralIndex: number
+        delayedTrickCardId: string
+        toJudgeCardIds: string[]
+        currentJudgeIndex: number
+        skipAction: boolean
+        skipDraw: boolean
+    }
+}
+
+/** 无懈可击窗口（客户端脱敏版） */
+export interface NegateWindowClientView {
+    trickCardName: string
+    trickTargetName: string
+    isCurrentlyNegated: boolean
+    anyoneHasNegate: boolean
+    startedAt: number
+}
+
+// ─────────────────────────────────────────────────────────────
+// 客户端视图
+// ─────────────────────────────────────────────────────────────

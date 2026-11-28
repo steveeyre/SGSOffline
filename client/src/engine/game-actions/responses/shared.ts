@@ -4,11 +4,11 @@
 import { cardFullName } from '../../card-utils'
 import { addLog, isSlashLikeCard } from '../../game-state'
 import { getGeneralName } from '../../generals'
-import { clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, indexOfGeneral, recoverHp, triggerLianying, triggerXiaoji } from '../base'
-import { dealDamage, drawForGeneral } from '../damage'
+import { clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, expEquipCount, indexOfGeneral, recoverHp, triggerLianying, triggerXiaoji } from '../base'
+import { dealDamage, expDrawTo } from '../damage'
 import { maybeBeishi } from '../responses/control'
 import { triggerXianfuHeal } from '../responses/support'
-import { BasicCardName, Card, CardCategory, EquipSlot, GameState, GeneralInstance, ResponseType } from 'sgs3v3-shared'
+import { BasicCardName, Card, CardCategory, EquipSlot, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 /**
  * 响应表共用的辅助函数。
  *
@@ -32,7 +32,7 @@ export function restoreOriginalCard(card: Card): void {
     delete card.originalTrickType
 }
 
-/** 定州（神鲁肃）：把目标场上的所有牌转移到自己手中 */
+/** 定州（鲁肃-竞）：把目标场上的所有牌转移到自己手中 */
 export function expDingzhouTake(state: GameState, owner: GeneralInstance, target: GeneralInstance): void {
     const taken: Card[] = []
     for (const slot of Object.values(EquipSlot)) {
@@ -84,20 +84,12 @@ export function expChenqingSave(state: GameState, dying: GeneralInstance, healer
     triggerXianfuHeal(state, dying, 1)
 }
 
-export function expDrawTo(state: GameState, general: GeneralInstance, count: number): number {
-    const drawn = drawForGeneral(state, general, count)
-    general.hand.push(...drawn)
-    return drawn.length
-}
+export { expDrawTo, expEquipCount }
 
 export function expCategoryName(category: CardCategory): string {
     if (category === CardCategory.BASIC) return '基本牌'
     if (category === CardCategory.TRICK) return '锦囊牌'
     return '装备牌'
-}
-
-export function expEquipCount(general: GeneralInstance): number {
-    return Object.values(general.equip).filter(Boolean).length
 }
 
 export function expHasAnyCard(general: GeneralInstance): boolean {
@@ -127,7 +119,7 @@ export function settleSankuang(
         target.hand.splice(idx, 1)
         owner.hand.push(card)
     }
-    addLog(state, `【${getGeneralName(owner)}】【三���】令【${getGeneralName(target)}】交给${given.length}张牌（X=${opts.x}）`)
+    addLog(state, `【${getGeneralName(owner)}】【三恇】令【${getGeneralName(target)}】交给${given.length}张牌（X=${opts.x}）`)
     // 卑势：永久记录首次三恇选中的角色，并在交牌后立刻检查“失去最后的手牌”
     if (!owner.beishiDesignated) {
         owner.beishiDesignated = true

@@ -6,7 +6,7 @@
  */
 import {
     BasicCardName, CardCategory, Faction, GameState, SeatRole, TrickCardName,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { getActiveGeneral, getAttackRange } from './game-state'
 import { PASS_SCORE } from './ai-policy'
 

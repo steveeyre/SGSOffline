@@ -12,7 +12,7 @@
 import {
     BasicCardName, CardCategory, CardSuit, EquipmentCardName, EquipSlot, Faction, GamePhase,
     ResponseType, SeatRole, TrickCardName, TurnPhase,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { createGeneralInstance } from '../../src/engine/game-state'
 import { getGeneralById } from '../../src/engine/generals'
 import { handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
@@ -208,9 +208,9 @@ function loneGeneral(id: string) {
 
 {
     // 义绝 / 反间 / 铁骑共用的「令其本回合非锁定技失效」：只压非锁定技
-    const mch = loneGeneral('machao_jie')
+    const mch = loneGeneral('machao_mou')
     mch.yijueNoSkillTurn = 3
-    check('非锁定技失效：压住铁骑', !generalHasSkill(mch, 'machao_jie_tieqi'))
+    check('非锁定技失效：压住铁骑', !generalHasSkill(mch, 'machao_mou_tieqi'))
     check('非锁定技失效：锁定技仍然生效', generalHasSkill(mch, 'machao_mashu'))
 }
 
@@ -260,13 +260,13 @@ function loneGeneral(id: string) {
     // 各批次 / 族分组的分派已逐个迁入注册表。少注册一个 id 不会报错，只会让该技能
     // 静默变成「未知技能」，所以这里逐个确认能查到处理器，并各抽一个走完整链路。
     const migrated = [
-        'liuyan_limu', 'chenlin_songci', 'shenlusu_tamo', 'shenlusu_dingzhou',
+        'liuyan_limu', 'chenlin_songci', 'lusu_jing_tamo', 'lusu_jing_dingzhou',
         'sunchen_shi_nigu', 'peixiu_juezhi', 'baoxin_taotao', 'liuxie_mizhao',
         'manchong_junxing', 'mazhong_fuman', 'zhanghua_jianhe', 'sunchen_zigu',
         'zhenghun_qiangzhi', 'wuxian_zu_yirong', 'qianzhao_weifu',
         'tianchou_shandao', 'gaolan_jungong', 'cuiyan_zundi',
         'lukai_xuanzhu', 'xizheng_wenkan',
-        'chenqun_zu_mingdian', 'chentai_zu_dongxu', 'chentai_zu_fenjian',
+        'chenqun_zu_mingdian', 'chentai_zu_fenjian',
         'luyusheng_zu_shixi', 'lujing_zu_tanfeng', 'lukang_zu_gucheng',
         'yangxiu_zu_jiewu', 'wangling_zu_bolong', 'zhongyao_zu_chengqi',
         'wanghun_zu_fuxun', 'wanglun_zu_qiuxin', 'wangguang_zu_lilun',
@@ -280,7 +280,7 @@ function loneGeneral(id: string) {
 
     const probes: [string, string, Record<string, unknown>, string][] = [
         ['tianchou', 'tianchou_shandao', { targetIndices: [] }, '请选择至少一名手牌或装备区有牌的角色'],
-        ['manchong', 'manchong_junxing', { targetIndices: [0] }, '你没有可弃置的手牌'],
+        ['manchong_jie', 'manchong_junxing', { targetIndices: [0] }, '你没有可弃置的手牌'],
         ['liuyan', 'liuyan_limu', { cardIds: [] }, '请选择一张牌'],
         ['luyusheng_zu', 'luyusheng_zu_shixi', {}, '还没有记录任何牌'],
         ['chenqun_zu', 'chenqun_zu_mingdian', {}, '请选择要重铸的基本牌'],

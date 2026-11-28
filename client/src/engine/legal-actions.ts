@@ -13,10 +13,13 @@
 import {
     BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameState, GeneralInstance,
     TrickCardName, TrickType, TurnPhase,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { getActiveGeneral, getAttackRange, isSlashLikeCard } from './game-state'
 import { isBlackCard } from './card-utils'
 import { expansionCardUseBlocked, hasSkill } from './game-actions/base'
+import { getGeneralById, skillBaseId, skillMatches } from './generals'
+import { skillBlockedReason } from './skill-state'
+import { SKILL_USE_LIMIT, skillUseBlocked } from './skill-limit'
 
 export interface CardUseInfo {
     /** 这张牌此刻能否使用 */
@@ -29,13 +32,14 @@ export interface CardUseInfo {
     responseOnly?: boolean
 }
 
-/** 目标由引擎内部展开、玩家不需要点选的锦囊 */
-const ENGINE_TARGET_TRICKS = new Set<string>([
+/** 目标由引擎内部展开、玩家不需要点选的锦囊（空 targets 是它们的正确用法，不能当成「缺目标」） */
+export const ENGINE_TARGET_TRICKS = new Set<string>([
     TrickCardName.PEACH_GARDEN,
     TrickCardName.HARVEST,
     TrickCardName.BARBARIANS,
     TrickCardName.ARROWS,
     TrickCardName.DRAW_TWO,
+    TrickCardName.CANDLE,
     TrickCardName.LIGHTNING,
 ])
 
@@ -56,6 +60,7 @@ const OTHER_TARGET_TRICKS = new Set<string>([
     TrickCardName.FIRE_ATTACK,
     TrickCardName.OVERINDULGENCE,
     TrickCardName.SUPPLY_SHORTAGE,
+    TrickCardName.NEAR_FAR,
 ])
 
 /**
@@ -153,6 +158,8 @@ function targetAllowed(state: GameState, active: GeneralInstance, card: Card, in
 /** 顺手牵羊 / 兵粮寸断的距离限制（奇才无视） */
 function nearOnly(state: GameState, active: GeneralInstance, targetIndex: number): boolean {
     if (hasSkill(active, 'huangyueying_qicai')) return true
+    // 虎啸（关银屏）：本回合使用牌无距离限制
+    if (active.huxiaoNoRangeTurn !== undefined && active.huxiaoNoRangeTurn === state.turnSerial) return true
     const target = state.generals[targetIndex]
     if (!target) return false
     return getAttackRange(active, target, state.generals).distance <= 1
@@ -168,7 +175,16 @@ export function cardUseInfo(state: GameState, playerId: string, cardId: string):
     }
     const card = active.hand.find((c) => c.id === cardId)
     if (!card) return { usable: false, targets: [], reason: '手牌里没有这张牌' }
+    return cardUseInfoOutsideAction(state, active, card)
+}
 
+/**
+ * 与阶段无关的「这张牌此刻能不能用」查询。
+ *
+ * 高视这类在结束阶段取得使用权的技能要同一套次数与目标规则，
+ * 否则亮出来的【杀】会因为这里按出牌阶段判定而永远打不出去。
+ */
+export function cardUseInfoOutsideAction(state: GameState, active: GeneralInstance, card: Card): CardUseInfo {
     const blocked = useBlockReason(state, active, card)
     if (blocked) return { usable: false, targets: [], reason: blocked }
 
@@ -188,7 +204,7 @@ export function cardUseInfo(state: GameState, playerId: string, cardId: string):
         && card.name !== TrickCardName.NEGATE) {
         const targets = state.generals
             .map((_, i) => i)
-            .filter((i) => i !== state.activeGeneralIndex
+            .filter((i) => i !== state.generals.indexOf(active)
                 && targetAllowed(state, active, card, i)
                 && getAttackRange(active, state.generals[i], state.generals).inRange)
         return targets.length > 0
@@ -199,14 +215,16 @@ export function cardUseInfo(state: GameState, playerId: string, cardId: string):
     if (card.category === CardCategory.EQUIPMENT) return { usable: true, targets: [] }
 
     if (isSlashLikeCard(card)) {
-        if (state.attackUsedThisTurn >= slashQuota(state, active)) {
+        if (card.noAttackLimit !== true && state.attackUsedThisTurn >= slashQuota(state, active)) {
             return { usable: false, targets: [], reason: '本回合使用【杀】的次数已用完' }
         }
+        const noRange = active.huxiaoNoRangeTurn !== undefined
+            && active.huxiaoNoRangeTurn === state.turnSerial
         const targets = state.generals
             .map((_, i) => i)
-            .filter((i) => i !== state.activeGeneralIndex
+            .filter((i) => i !== state.generals.indexOf(active)
                 && targetAllowed(state, active, card, i)
-                && getAttackRange(active, state.generals[i], state.generals).inRange)
+                && (noRange || getAttackRange(active, state.generals[i], state.generals).inRange))
         return targets.length > 0
             ? { usable: true, targets }
             : { usable: false, targets: [], reason: '攻击范围内没有可选目标' }
@@ -243,7 +261,7 @@ export function cardUseInfo(state: GameState, playerId: string, cardId: string):
         const near = card.name === TrickCardName.STEAL || card.name === TrickCardName.SUPPLY_SHORTAGE
         const targets = state.generals
             .map((_, i) => i)
-            .filter((i) => i !== state.activeGeneralIndex
+            .filter((i) => i !== state.generals.indexOf(active)
                 && targetAllowed(state, active, card, i)
                 && (!near || nearOnly(state, active, i)))
         return targets.length > 0
@@ -253,6 +271,49 @@ export function cardUseInfo(state: GameState, playerId: string, cardId: string):
 
     // 未列入的锦囊交给引擎判断，默认按可用处理，避免误禁用
     return { usable: true, targets: [] }
+}
+
+export interface SkillUseInfo {
+    /** 这个技能此刻能否发动 */
+    usable: boolean
+    /** 不能发动的原因，可直接展示给玩家 */
+    reason?: string
+}
+
+/**
+ * 出牌阶段的「这个主动技能现在能不能发动」查询。
+ *
+ * 与 cardUseInfo 对称：AI 的 useSkill 与界面按钮都该先过这一层。
+ * 引擎一次拒绝就会让整条候选作废，高价候选被拒还会把整个出牌阶段拉空。
+ *
+ * 只回答「持有 / 次数 / 失效标记」三类，不判各技能自己的目标与牌耗——
+ * 那些由技能分支与引擎结算负责。
+ */
+export function skillUseInfo(
+    state: GameState,
+    active: GeneralInstance,
+    skillId: string,
+): SkillUseInfo {
+    const base = skillBaseId(skillId)
+    if (skillUseBlocked(state, active, base)) {
+        return { usable: false, reason: `本回合该技能发动次数已达上限（${SKILL_USE_LIMIT} 次）` }
+    }
+    // 引擎写限定技时有的用完整 id、有的用基础 id，两边都认
+    if (active.usedLimitedSkills.some((id) => id === skillId || skillBaseId(id) === base)) {
+        return { usable: false, reason: '限定技已发动过' }
+    }
+    // 形态合成出来的伪 id（xxx_mod1 之类）在武将定义里查不到，无从判定持有性，
+    // 交给技能分支自己把关，不在这里误杀
+    const def = getGeneralById(active.generalId)
+    const knowable = def?.skills.some((s) => skillMatches(active.generalId, s.id, skillId)) ?? false
+    const acquired = active.acquiredSkills?.some((id) => skillMatches(active.generalId, id, skillId)) ?? false
+    if (!knowable && !acquired) return { usable: true }
+    const blocked = skillBlockedReason(active, skillId, {
+        turnSerial: state.turnSerial,
+        roundNumber: state.roundState?.roundNumber ?? 0,
+        state,
+    })
+    return blocked ? { usable: false, reason: blocked } : { usable: true }
 }
 
 /** 出牌阶段所有「现在就能用」的手牌 id */

@@ -1,13 +1,13 @@
-import { GeneralDefinition, GameState } from 'sgs3v3-shared'
+import { GeneralDefinition, GameState } from 'sgsoffline-shared'
 import { GENERALS, getGeneralPool } from '../../engine/generals'
 import { draftScore, setDraftTrace } from '../../engine/local-ai'
 import { drawOddities, pickOddity } from '../../engine/oddity'
 import { shuffleInPlace } from '../../engine/rng'
 
-/** 斗地主模式剔除的武将 */
-export const LANDLORD_EXCLUDED_GENERAL_IDS = ['wenpin', 'zhugejin']
+/** 斗地主模式剔除的武将（当前无：文聘-竞、诸葛瑾已并入本模式） */
+export const LANDLORD_EXCLUDED_GENERAL_IDS: string[] = []
 
-/** 斗地主武将池：乱斗池去掉文聘、诸葛瑾 */
+/** 斗地主武将池：乱斗池 */
 export function getLandlordGeneralPool(): GeneralDefinition[] {
     return getGeneralPool('brawl').filter((g) => !LANDLORD_EXCLUDED_GENERAL_IDS.includes(g.id))
 }
@@ -38,7 +38,7 @@ const LANDLORD_SOLO_SKILLS: Record<string, number> = {
     liubei_rende: 8, liubei_jie_rende: 8,
     caorui_mingjian: 8,
     zhugejin_hongyuan: 6, zhugejin_jing_hongyuan: 6,
-    sunjian_yinghun: 6, sunjian_jie_yinghun: 6,
+    sunjian_yinghun: 6,
     lusu_jie_haoshi: 6,
 }
 
@@ -114,7 +114,11 @@ export function aiLandlordDraft(state: GameState, onAllPicked?: () => void): boo
                 pick.oddities[i] = drawOddities([...own, ...taken])
             }
             const options = (pick.oddities?.[i] ?? []).filter((o) => !taken.includes(o.skillId))
-            const oddity = options.length > 0 ? pickOddity(options) : pickOddity(drawOddities([...own, ...taken]))
+            // 联动分只看这名武将自己的技能：奇技只作用于同一名角色
+            const ownSkills = def.skills.map((s) => s.id)
+            const oddity = options.length > 0
+                ? pickOddity(options, ownSkills)
+                : pickOddity(drawOddities([...own, ...taken]), ownSkills)
             if (oddity) pick.oddityPicked[i] = oddity.skillId
         }
         allyPicked.push(def)

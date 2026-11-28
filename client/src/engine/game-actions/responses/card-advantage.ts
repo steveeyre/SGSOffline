@@ -2,18 +2,20 @@
 import type { ResponseHandler } from '../../skill-registry'
 import { expCategoryName } from './shared'
 import { cardFullName } from '../../card-utils'
-import { addLog } from '../../game-state'
+import { addLog, getAttackRange } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { continueFromPrepPhase } from '../../turn-manager'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, detachCardFromHandOrEquip, expAliveIdx, indexOfGeneral, kingdomOf, lowValueCard, recoverHp, sameClan } from '../base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, detachCardFromHandOrEquip, expAliveIdx, indexOfGeneral, isLimitedSkillSpent, kingdomOf, lowValueCard, recoverHp, sameClan } from '../base'
 import { removeCardFromHandOrEquip } from '../damage'
-import { Card, GameState, GeneralInstance, ResponseType } from 'sgs3v3-shared'
+import { duanchangSkillOptions } from '../damage'
+import { Card, GameState, GeneralInstance, ResponseType, TrickCardName } from 'sgsoffline-shared'
 import { cardDisplayName } from '../../card-utils'
 import { type PendingContext } from '../../pending-context'
 import { continueEndPhase } from '../../turn-manager'
-import { askChooseTarget, dealDamage, drawForGeneral, loseHp, triggerJuejing } from '../damage'
-import { CHENGQI_AOE_NAMES, CHENGQI_NAMES, CHENGQI_SELF_NAMES, GOUDE_KINGDOM, GOUDE_SLASH, KINGDOM_NAMES, advanceTurnGuarded, applyJieli, chengqiTargetsOf, discardRandomHandCardOf, flipGeneral, gainRandomTrickCard, markDaili, performChengqiUse, pindianStart, resolveBaozu, resolveHuanghan, resolveJianji, resolveLilunRecast, resolveXieshu, triggerDamagePassiveSkills, useLilunCard, useShixiRecord, useVirtualSlash, weishuSelfDrawIds } from '../index'
+import { finishTurn } from '../../turn-manager'
+import { askChooseTarget, dealDamage, drawForGeneral, loseHp, triggerDamagePassiveSkills, triggerJuejing } from '../damage'
+import { CHENGQI_AOE_NAMES, CHENGQI_NAMES, CHENGQI_SELF_NAMES, GOUDE_KINGDOM, GOUDE_SLASH, KINGDOM_NAMES, advanceTurnGuarded, continueGaoshi, currentPhaseKey, applyJieli, chengqiTargetsOf, discardRandomHandCardOf, flipGeneral, gainRandomTrickCard, markDaili, performChengqiUse, pindianStart, resolveBaozu, resolveHuanghan, resolveGaoshi, useGaoshiCard, resolveJianji, resolveLilunRecast, resolveXieshu, useLilunCard, useShixiRecord, useVirtualSlash, weishuSelfDrawIds } from '../index'
 import { askPickCard, expDrawTo } from '../responses/shared'
 export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|wuxian_zu_muyin_target': (state, general, pending, data) => {
@@ -30,8 +32,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         continueFromPrepPhase(state)
         return
     },
-
-    // xuncai_zu_lieshi_target
 
     'SKILL_PICK_CARD|chenlin_bifa': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -114,6 +114,9 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const selfIdx = indexOfGeneral(state, general)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
+        const drawn = drawForGeneral(state, general, 1)
+        general.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(general)}】【笔伐】摸${drawn.length}张牌`)
         const cands = expAliveIdx(state, g => g !== general && (g.bifaCards?.length ?? 0) === 0)
         if (cands.length === 0) return
         state.pendingResponseQueue.unshift({
@@ -206,8 +209,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // lujing_zu_juewei
-
     'SKILL_ACTIVATE_CONFIRM|luoxian_daili': (state, general, pending, data) => {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
@@ -219,8 +220,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(general)}】【带砺】摸${dlDrawn.length}张牌并展示之`)
         return
     },
-
-    // huban_huiyun
 
     'SKILL_ACTIVATE_CONFIRM|luyusheng_zu_shixi': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -244,6 +243,50 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     },
 
     // luyusheng_zu_shixi_target：askChooseTarget 产生的是 SKILL_CHOOSE_TARGET
+
+    // 断肠（界蔡文姬）：蔡文姬指定一名角色，由该角色选择失去一个技能
+    'SKILL_CHOOSE_TARGET|caiwenji_jie_duanchang_target': (state, general, pending, data) => {
+        const targetIdx = data.targetIndex as number | undefined
+        state.pendingResponseQueue.shift()
+        if (targetIdx === undefined) return
+        const victim = state.generals[targetIdx]
+        if (!victim?.alive || victim === general) return
+        const options = duanchangSkillOptions(victim)
+        if (options.length === 0) return
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: targetIdx,
+            context: {
+                skillId: 'caiwenji_jie_duanchang', skillName: '断肠',
+                description: `【${getGeneralName(general)}】的【断肠】：选择失去一个武将技能`,
+                options,
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】【断肠】指定【${getGeneralName(victim)}】，其选择失去一个技能`)
+        return
+    },
+
+    'SKILL_CHOOSE_TARGET|dengzhi_sujian_target': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const targetIdx = data.targetIndex as number | undefined
+        const count = Math.max(0, (ctx.sujianCount as number) ?? 0)
+        state.pendingResponseQueue.shift()
+        const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
+        if (!target?.alive || target === general) {
+            finishTurn(state)
+            return
+        }
+        // 弃哪些牌由该角色自己决定，这里取价值最低的若干张作为自动选择，避免再插一层选牌询问
+        const sjDrop = [...target.hand].sort((a, b) => a.value - b.value).slice(0, Math.min(count, target.hand.length))
+        for (const c of sjDrop) {
+            const ci = target.hand.indexOf(c)
+            if (ci >= 0) target.hand.splice(ci, 1)
+            state.discard.push(c)
+        }
+        addLog(state, `【${getGeneralName(general)}】【素俭】令【${getGeneralName(target)}】弃置${sjDrop.length}张手牌`)
+        finishTurn(state)
+        return
+    },
 
     'SKILL_ACTIVATE_CONFIRM|mengda_goude': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -290,8 +333,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // zhangyi_jing_kangrui
-
     'SKILL_ACTIVATE_CONFIRM|shamoke_jili': (state, general, pending, data) => {
         const action = data.action as string | undefined
         const ctx = pendingCtx(pending)
@@ -327,8 +368,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // lidian_ji_duanjin
-
     'SKILL_ACTIVATE_CONFIRM|yanghu_huaiyuan_option': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
@@ -349,8 +388,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         }
     },
 
-    // yanghu_huaiyuan_die
-
     'SKILL_ACTIVATE_CONFIRM|zhonghui_zu_baozu': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const skillId = (ctx?.skillId as string | undefined) ?? ''
@@ -362,18 +399,36 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // zhongyu_zu_baozu
-
     'SKILL_ACTIVATE_CONFIRM|zhonghui_zu_xieshu': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        resolveXieshu(state, general, (ctx.xieshuX as number) ?? 0, (ctx.xieshuDraw as number) ?? 0)
+        const xsX = (ctx.xieshuX as number) ?? 0
+        const xsDraw = (ctx.xieshuDraw as number) ?? 0
+        const xsCandidates = [
+            ...general.hand.map(c => c.id),
+            ...Object.values(general.equip).filter((c): c is NonNullable<typeof c> => !!c).map(c => c.id),
+        ]
+        if (xsX <= 0 || xsCandidates.length === 0) {
+            resolveXieshu(state, general, 0, xsDraw)
+            return
+        }
+        // 弃置哪几张由玩家自己选：手牌与装备区的牌都可以作为代价
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_PICK_CARD,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: {
+                skillId: 'zhonghui_zu_xieshu_pick', skillName: '挟术',
+                description: `弃置${xsX}张牌（手牌或装备区）`,
+                count: xsX,
+                mode: 'discard',
+                candidateCardIds: xsCandidates,
+                xieshuDraw: xsDraw,
+            },
+        })
         return
     },
-
-    // zhongyu_zu_huanghan
 
     'SKILL_ACTIVATE_CONFIRM|zhonghui_zu_yuzhi': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -400,8 +455,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // zhonghui_zu_xieshu
-
     'SKILL_ACTIVATE_CONFIRM|zhongyao_zu_baozu': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const skillId = (ctx?.skillId as string | undefined) ?? ''
@@ -412,8 +465,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         resolveBaozu(state, general, (ctx.baozuSkillId as string) ?? skillId, dyingIdx)
         return
     },
-
-    // zhongyao_zu_jieli
 
     'SKILL_ACTIVATE_CONFIRM|zhongyao_zu_chengqi': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -462,8 +513,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // zhongyu_zu_jiejian
-
     'SKILL_ACTIVATE_CONFIRM|zhongyao_zu_jieli': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
@@ -493,8 +542,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // zhongyao_zu_chengqi
-
     'SKILL_ACTIVATE_CONFIRM|zhongyu_zu_baozu': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const skillId = (ctx?.skillId as string | undefined) ?? ''
@@ -506,8 +553,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // zhongyao_zu_baozu
-
     'SKILL_ACTIVATE_CONFIRM|zhongyu_zu_huanghan': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
@@ -517,15 +562,13 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // zhonghui_zu_baozu
-
     'SKILL_CHOOSE_TARGET|lukang_zu_gucheng_target': (state, general, pending, data) => {
         const targetIdx = data.targetIndex as number | undefined
         state.pendingResponseQueue.shift()
         if (targetIdx === undefined) return
         const target = state.generals[targetIdx]
         if (!target?.alive) return
-        general.guchengPhaseKey = `${state.turnSerial}:${state.turnPhase}`
+        general.guchengPhaseKey = currentPhaseKey(state)
         general.guchengCount = 0
         if (!pindianStart(state, general, target, 'lukang_zu_gucheng', '孤城', {})) {
             general.guchengPhaseKey = undefined
@@ -534,8 +577,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // lujing_zu_juewei_pick
-
     'SKILL_CHOOSE_TARGET|luyusheng_zu_shixi_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const targetIdx = data.targetIndex as number | undefined
@@ -543,8 +584,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         if (targetIdx === undefined) return
         return useShixiRecord(state, general, String(ctx.shixiSuit), targetIdx)
     },
-
-    // lu_zu_zelie
 
     'SKILL_CHOOSE_TARGET|yanghu_huaiyuan_die': (state, general, pending, data) => {
         state.pendingResponseQueue.shift()
@@ -563,8 +602,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         if (n2 > 0) parts.push(`攻击范围+${n2}`)
         addLog(state, `【${getGeneralName(general)}】【怀远】令【${getGeneralName(target)}】获得${parts.join('、')}`)
     },
-
-    // yanghu_weishu_draw
 
     'SKILL_CHOOSE_TARGET|yanghu_huaiyuan_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -596,8 +633,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // yanghu_huaiyuan_option
-
     'SKILL_CHOOSE_TARGET|yanghu_weishu_discard': (state, general, pending, data) => {
         const candidates = pendingCtx(pending).candidateIndices ?? []
         const targetIdx = data.targetIndex as number | undefined
@@ -614,8 +649,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         })
         return
     },
-
-    // shanzhangliao_kingdom
 
     'SKILL_CHOOSE_TARGET|yanghu_weishu_draw': (state, general, pending, data) => {
         const candidates = pendingCtx(pending).candidateIndices ?? []
@@ -647,8 +680,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(general)}】【卫戍】令【${getGeneralName(target)}】摸${drawn.length}张牌`)
     },
 
-    // yanghu_weishu_discard
-
     'SKILL_CHOOSE_TARGET|yangxiu_zu_jiewu_target': (state, general, pending, data) => {
         const targetIdx = data.targetIndex as number | undefined
         state.pendingResponseQueue.shift()
@@ -664,8 +695,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // wangling_zu_bolong_target
-
     'SKILL_CHOOSE_TARGET|zhongyao_zu_chengqi_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const targetIdx = data.targetIndex as number | undefined
@@ -676,6 +705,22 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         }
         state.pendingResponseQueue.shift()
         performChengqiUse(state, general, name, targetIdx)
+        return
+    },
+
+    'SKILL_CHOOSE_TARGET|zhongyao_zu_chengqi_victim': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const victimIdx = data.targetIndex as number | undefined
+        const holderIdx = ctx.chengqiHolderIndex as number | undefined
+        const candidates = (ctx.candidateIndices as number[]) ?? []
+        if (victimIdx === undefined || holderIdx === undefined) {
+            state.pendingResponseQueue.shift()
+            return
+        }
+        if (!candidates.includes(victimIdx)) return { error: '请选择一名合法目标' }
+        if (!state.generals[victimIdx]?.alive) return { error: '目标已阵亡' }
+        state.pendingResponseQueue.shift()
+        performChengqiUse(state, general, TrickCardName.BORROW_SWORD, holderIdx, victimIdx)
         return
     },
 
@@ -692,8 +737,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         advanceTurnGuarded(state)
         return
     },
-
-    // zhongyao_zu_chengqi_target
 
     'SKILL_CHOOSE_TARGET|zhongyu_zu_jiejian': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -715,8 +758,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(general)}】【捷谏】令【${getGeneralName(target)}】摸${drawn.length}张牌`)
         return
     },
-
-    // zhongyao_zu_jieli_target
 
     // ── 少弃牌 ──
     'SKILL_ACTIVATE_CONFIRM|caozhi_jie_jiushi_flip': (state, targetGeneral, pending, data) => {
@@ -756,7 +797,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             actx.neededHp = 1 - targetGeneral.hp
         }
     },
-    // yanghu_huaiyuan_target
 
     'SKILL_ACTIVATE_CONFIRM|caozhi_jie_luoying': (state, targetGeneral, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -775,16 +815,76 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     /** 酒诗②：受伤后翻面（成章前翻面时一并摸锦囊牌） */
 
     // ── 利用废牌 ──
-    'SKILL_ACTIVATE_CONFIRM|wangguang_zu_jianji': (state, general, pending, data) => {
+    'SKILL_ACTIVATE_CONFIRM|yangxiu_zu_gaoshi': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        resolveJianji(state, general, (ctx.jianjiTurnIndex as number) ?? -1)
+        resolveGaoshi(state, general, (ctx.gaoshiLimit as number) ?? 0)
         return
     },
 
-    // wanghun_zu_chenya
+    /** 高视：逐张询问是否使用亮出的牌 */
+    'SKILL_ACTIVATE_CONFIRM|yangxiu_zu_gaoshi_use': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const action = data.action as string | undefined
+        const cardId = ctx.gaoshiCardId as string | undefined
+        state.pendingResponseQueue.shift()
+        const queue = general.gaoshiPendingIds ?? []
+        if (queue[0] === cardId) queue.shift()
+        if (action === 'use' && cardId) {
+            // 需要选目标的牌会先入队目标询问，由该询问继续下一张
+            if (useGaoshiCard(state, general, cardId) === 'deferred') return
+        }
+        continueGaoshi(state, general)
+        return
+    },
+
+    /** 高视：亮出的牌需要指定目标 */
+    'SKILL_CHOOSE_TARGET|yangxiu_zu_gaoshi_target': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const cardId = ctx.gaoshiCardId as string | undefined
+        const targetIdx = data.targetIndex as number | undefined
+        state.pendingResponseQueue.shift()
+        if (cardId !== undefined && targetIdx !== undefined) {
+            const candidates = ctx.candidateIndices ?? []
+            if (!candidates.includes(targetIdx)) return { error: '请选择一名合法目标' }
+            const target = state.generals[targetIdx]
+            if (!target?.alive) return { error: '目标已阵亡' }
+            useGaoshiCard(state, general, cardId, targetIdx)
+        }
+        continueGaoshi(state, general)
+        return
+    },
+
+    'SKILL_ACTIVATE_CONFIRM|wangguang_zu_jianji': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const action = data.action as string | undefined
+        state.pendingResponseQueue.shift()
+        if (!action || action === 'decline') return
+        resolveJianji(
+            state, general, (ctx.jianjiTurnIndex as number) ?? -1,
+            action === 'draw' || action === 'both',
+            action === 'slash' || action === 'both',
+        )
+        return
+    },
+
+    /** 见机：视为使用的【杀】由玩家选目标；放弃目标不计入限定技已发动 */
+    'SKILL_CHOOSE_TARGET|wangguang_zu_jianji_slash': (state, general, pending, data) => {
+        state.pendingResponseQueue.shift()
+        const targetIdx = data.targetIndex as number | undefined
+        if (targetIdx === undefined) return
+        const target = state.generals[targetIdx]
+        const selfIdx = indexOfGeneral(state, general)
+        if (!target?.alive || targetIdx === selfIdx) return
+        if (!getAttackRange(general, target, state.generals).inRange) return
+        if (!isLimitedSkillSpent(general, 'wangguang_zu_jianji')) {
+            general.usedLimitedSkills.push('wangguang_zu_jianji')
+        }
+        useVirtualSlash(state, general, targetIdx, { label: '（见机）' })
+        return
+    },
 
     'SKILL_ACTIVATE_CONFIRM|wangguang_zu_lilun_use': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -793,8 +893,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         useLilunCard(state, general, action.slice(4))
         return
     },
-
-    // wangguang_zu_jianji
 
     'SKILL_PICK_CARD|wangguang_zu_lilun_pick': (state, general, pending, data) => {
         const action = data.action as string | undefined

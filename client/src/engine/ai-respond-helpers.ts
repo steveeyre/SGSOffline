@@ -1,0 +1,640 @@
+/**
+ * 响应期候选构造：选【闪】/【杀】/求桃/无懈与拿牌判定的候选排序。
+ *
+ * 依赖方向单向：本模块不 import local-ai。需要读引擎判定的九个函数
+ * （isSlash / isDodge / isPeach / isRedCard / isEnemy / aliveEnemies /
+ * equippedCards / isDelayedTrickInJudgeZone / lowestValueCardsWithEquip）
+ * 由 initAiRespondHelpers 注入，模块顶层不做任何求值。
+ */
+import {
+    BasicCardName,
+    Card,
+    CardCategory,
+    CardSuit,
+    EquipmentCardName,
+    EquipSlot,
+    Faction,
+    GameState,
+    GeneralDefinition,
+    SeatRole,
+} from 'sgsoffline-shared'
+import { currentRound } from './game-actions/base'
+import { hasRole, rolesOf, synergyWeight } from './general-meta'
+import { positionScore } from './position-score'
+import { enemyRankScore } from './ai-policy'
+import { threatLevel } from './ai-taunt'
+import { isBlackCard, canPlayAsNegate } from './card-utils'
+import { damageSeverity } from './ai-damage'
+import { chainSplashValue, slashNature } from './ai-forecast'
+import { damageBackfire, cardNeedScore } from './ai-synergy'
+import { generalHasSkillMaybe as knowsSkill } from './skill-state'
+import { keepValue } from './ai-keep-context'
+import { pickYijiReceiver } from './general-playbook'
+import type { PendingContext } from './pending-context'
+
+export interface AiRespondHelperDeps {
+    aliveEnemies: (state: GameState, playerId: string) => Array<{ g: GeneralView; index: number }>
+    equippedCards: (g: GeneralView | undefined) => Card[]
+    isDelayedTrickInJudgeZone: (card: Card) => boolean
+    isDodge: (card: Card) => boolean
+    isEnemy: (state: GameState, g: { faction: Faction }, playerId: string) => boolean
+    isPeach: (card: Card) => boolean
+    isRedCard: (card: Card) => boolean
+    isSlash: (card: Card) => boolean
+    lowestValueCardsWithEquip: (g: GeneralView | undefined, count: number, excludeIds?: string[]) => string[]
+}
+
+let aliveEnemies: AiRespondHelperDeps['aliveEnemies']
+let equippedCards: AiRespondHelperDeps['equippedCards']
+let isDelayedTrickInJudgeZone: AiRespondHelperDeps['isDelayedTrickInJudgeZone']
+let isDodge: AiRespondHelperDeps['isDodge']
+let isEnemy: AiRespondHelperDeps['isEnemy']
+let isPeach: AiRespondHelperDeps['isPeach']
+let isRedCard: AiRespondHelperDeps['isRedCard']
+let isSlash: AiRespondHelperDeps['isSlash']
+let lowestValueCardsWithEquip: AiRespondHelperDeps['lowestValueCardsWithEquip']
+
+export function initAiRespondHelpers(deps: AiRespondHelperDeps): void {
+    aliveEnemies = deps.aliveEnemies
+    equippedCards = deps.equippedCards
+    isDelayedTrickInJudgeZone = deps.isDelayedTrickInJudgeZone
+    isDodge = deps.isDodge
+    isEnemy = deps.isEnemy
+    isPeach = deps.isPeach
+    isRedCard = deps.isRedCard
+    isSlash = deps.isSlash
+    lowestValueCardsWithEquip = deps.lowestValueCardsWithEquip
+}
+
+/** 与已选武将的组合协同加成（按真实联动权重累加，封顶 12） */
+export function synergyBonus(generalId: string, picked: GeneralDefinition[]): number {
+    let bonus = 0
+    for (const g of picked) bonus += synergyWeight(generalId, g.id)
+    return Math.min(bonus, 12)
+}
+
+/** 拆对方组合：对手已有搭档时，抢走其缺的那一半；抢核心搭档的价值高于普通同定位补位 */
+export function denialBonus(generalId: string, rivalPicked: GeneralDefinition[]): number {
+    let best = 0
+    for (const g of rivalPicked) best = Math.max(best, synergyWeight(generalId, g.id))
+    return Math.min(10, Math.round(best * 1.2))
+}
+
+/**
+ * 阵容缺口：主帅（辅助/盾）一席、边锋（输出/核心）两席，
+ * 缺哪个位置就补哪个位置，凑齐后同定位继续堆叠边际收益递减。
+ */
+export function compositionBonus(generalId: string, myPicked: GeneralDefinition[]): number {
+    if (myPicked.length === 0) return 0
+    const owned = myPicked.map((g) => rolesOf(g.id))
+    const damageCount = owned.filter((roles) => roles.includes('damage') || roles.includes('core')).length
+    const supportCount = owned.filter((roles) => roles.includes('support') || roles.includes('tank')).length
+    const canDamage = hasRole(generalId, 'damage') || hasRole(generalId, 'core')
+    const canSupport = hasRole(generalId, 'support') || hasRole(generalId, 'tank')
+    const bonus = Math.max(damageCount < 2 && canDamage ? 14 : 0, supportCount < 1 && canSupport ? 14 : 0)
+    const overlap = rolesOf(generalId).filter((role) => owned.some((roles) => roles.includes(role))).length
+    return bonus - overlap * 3
+}
+
+export const DRAFT_POSITIONS = ['commander', 'flankA', 'flankB'] as const
+
+/**
+ * 克制：候选人在对位修正（双方能力向量）下最好的一席。
+ * 压制敌方输出、又扛得住敌方伤害的武将得正分，被敌方克制得负分。
+ */
+export function counterBonus(def: GeneralDefinition, rivalPicked: GeneralDefinition[], faction: Faction): number {
+    if (rivalPicked.length === 0) return 0
+    const best = Math.max(...DRAFT_POSITIONS.map((position) =>
+        positionScore(def, position, { faction, rival: rivalPicked }).matchup))
+    return best * 1.5
+}
+
+/** 抓将一步前瞻的权重：抢走对手首选时，按对手损失的 40% 计价 */
+export const RIVAL_STEP_WEIGHT = 0.4
+
+/** 武将综合评分：体力 + 技能数量/类型 + 强技能权重 */
+/** 按座位职责评分：主帅看体力与主帅适配度，前锋看输出/控制；保留作 A/B 对照 */
+/**
+ * 让先判定：暖色方在选将前决定先选还是让先。
+ *
+ * 序列是 1-2-2-2…：先选方拿第 1 抓，让先方拿第 2、3 抓。
+ * 所以池里只有一个核心时必须先选（否则白送）；有两个以上核心时让先更赚——
+ * 对手只能拿走一个，己方可以连拿两个。
+ */
+export const CORE_PARTNER_WEIGHT = 5
+export const CORE_PARTNER_BONUS = 4
+export const CORE_GAP = 12
+export const CORE_FLOOR = 60
+
+/** 核心度：自身强度 + 与池内其他武将的强协同密度（能和多数武将组队的人才是核心） */
+/**
+ * 敌方基础分：与 ai-strategy 的集火目标共用 ai-policy.enemyRankScore（同一口径）。
+ * 卖血反击与“已投入火力”由调用方按需补入。
+ */
+export function enemyTargetScore(state: GameState, g: GeneralView): number {
+    return enemyRankScore(g, { threat: threatLevel(state, g) })
+}
+
+/**
+ * 出【杀】的目标价值：无手牌几乎必中、可斩杀优先，再叠加威胁分。
+ * 黑色【杀】对仁王盾无效，直接压到最低。
+ */
+export function slashTargetValue(
+    state: GameState, g: GeneralView, slash?: Card, damage = 1, appetite = false,
+): number {
+    if (slash && g.equip.armor?.name === EquipmentCardName.NIOH_SHIELD && isBlackCard(slash)) return -100
+    let score = enemyTargetScore(state, g)
+    if (g.hand.length === 0) score += 35
+    else if (g.hand.length === 1) score += 8
+    // 一击必杀优先：主帅倒地直接赢，边锋倒地有击杀奖励（摸2张），
+    // 价值高于继续压一个血还厚的目标
+    if (g.hp <= damage) score += g.seatRole === SeatRole.COMMANDER ? 70 : 50
+    else if (g.hp === 2) score += 10
+    if (g.equip.armor?.name === EquipmentCardName.EIGHT_TRIGRAMS) score -= 5
+    if (g.hp > damage) {
+        if (appetite) {
+            // 卖血将、体力高于自身最佳线的目标：这一下对他们未必是损失
+            const source = state.generals[state.activeGeneralIndex]
+            score += damageSeverity(g, {
+                state, source, card: slash,
+                amount: damage,
+                nature: slash ? slashNature(slash) : 'normal',
+            }) - 14
+        } else {
+            score -= damageBackfire(g)
+        }
+    }
+    // 属性【杀】命中横置目标会把同点数伤害传导给所有横置角色，按敌我净收益加权
+    if (slash && g.chained && damage > 0) {
+        const source = state.generals[state.activeGeneralIndex]
+        score += chainSplashValue(state, source, state.generals.indexOf(g), damage, slashNature(slash)) * 0.6
+    }
+    return score
+}
+
+/** 敌方按威胁降序；传入集火目标时给它加权，避免伤害摊薄 */
+export function rankEnemies(state: GameState, playerId: string, focusIndex = -1) {
+    const value = (e: { g: GeneralView; index: number }) =>
+        enemyRankScore(e.g, {
+            threat: threatLevel(state, e.g),
+            focus: e.index === focusIndex,
+        })
+    return aliveEnemies(state, playerId).sort(
+        (a, b) => value(b) - value(a) || a.index - b.index
+    )
+}
+
+/** 敌方“可拆价值”：装备与判定区延时锦囊越多越值得拆 */
+export function cardRiches(g: GeneralView): number {
+    const equipCount = equippedCards(g).length
+    const delayed = g.judgeZone.filter(isDelayedTrickInJudgeZone).length
+    return equipCount * 2 + delayed * 3
+}
+
+/** 謇谔（陆凯）②：本回合不能再成为牌的目标（AI 侧的目标过滤） */
+export function immuneToCardsView(g: GeneralView): boolean {
+    return g.jianEImmuneThisTurn === true
+}
+
+/** 帷幕：黑色锦囊不能指定贾诩 */
+export function blockedByWeimu(g: GeneralView, card: Card): boolean {
+    if (immuneToCardsView(g)) return true
+    return isBlackCard(card) && knowsSkill(g, 'jiaxu_weimu')
+}
+
+/** 空城：诸葛亮无手牌时不能被【杀】/【决斗】指定 */
+export function blockedByKongcheng(g: GeneralView): boolean {
+    return immuneToCardsView(g) || (knowsSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0)
+}
+
+/** 潜袭：该角色本回合不能使用/打出指定颜色的手牌 */
+export function blockedByQianxiView(g: GeneralView, c: Card): boolean {
+    if (!g.qianxiColor) return false
+    const isRed = c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
+    return (g.qianxiColor === 'red') === isRed
+}
+
+/** 找一张可当【闪】用的牌（含倾国 / 龙胆转换） */
+export function pickDodge(state: GameState, index: number): string | undefined {
+    const g = state.generals[index]
+    if (!g) return undefined
+    const dodge = g.hand.find((c) => isDodge(c) && !blockedByQianxiView(g, c))
+    if (dodge) return dodge.id
+    // 倾国：黑色手牌当闪
+    if (knowsSkill(g, 'zhenji_qingguo')) {
+        const black = [...g.hand].filter((c) => isBlackCard(c) && !blockedByQianxiView(g, c)).sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (black) return black.id
+    }
+    // 龙胆：普通【杀】当闪（火杀/雷杀不可）
+    if (knowsSkill(g, 'zhaoyun_longdan')) {
+        const slash = [...g.hand]
+            .filter((c) => c.name === BasicCardName.ATTACK && !blockedByQianxiView(g, c))
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (slash) return slash.id
+    }
+    // 龙魂（神赵云）：♣牌当【闪】
+    if (knowsSkill(g, 'shenzhaoyun_longhun')) {
+        const club = [...g.hand]
+            .filter((c) => c.suit === CardSuit.CLUB && !blockedByQianxiView(g, c))
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (club) return club.id
+    }
+    return undefined
+}
+
+/** 义烈（周处）：挑两张最便宜的同色手牌，本轮该牌名还没用过时返回 */
+export function pickYiliePair(
+    state: GameState,
+    g: GeneralView | undefined,
+    name: string,
+): Card[] | undefined {
+    if (!g?.alive || !knowsSkill(g, 'zhouchu_yilie')) return undefined
+    const round = state.roundState?.roundNumber ?? 0
+    if (g.yilieRound === round && (g.yilieNames ?? []).includes(name)) return undefined
+    const usable = (c: Card) => !blockedByQianxiView(g, c)
+    const reds = g.hand.filter((c) => isRedCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
+    const blacks = g.hand.filter((c) => isBlackCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
+    const pairs = [reds, blacks]
+        .filter((arr) => arr.length >= 2)
+        .map((arr) => [arr[0], arr[1]])
+        .sort((a, b) => (keepValue(a[0]) + keepValue(a[1])) - (keepValue(b[0]) + keepValue(b[1])))
+    return pairs[0]
+}
+
+/** 找一张可当【杀】用的牌（含龙胆 / 武圣转换） */
+export function pickSlash(state: GameState, index: number): string | undefined {
+    const g = state.generals[index]
+    if (!g) return undefined
+    const slash = g.hand.find((c) => isSlash(c) && !blockedByQianxiView(g, c))
+    if (slash) return slash.id
+    if (knowsSkill(g, 'zhaoyun_longdan')) {
+        const dodge = [...g.hand].filter((c) => isDodge(c) && !blockedByQianxiView(g, c)).sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (dodge) return dodge.id
+    }
+    if (knowsSkill(g, 'guanyu_wusheng')) {
+        const red = [...g.hand]
+            .filter((c) => isRedCard(c) && keepValue(c) <= 70 && !blockedByQianxiView(g, c))
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (red) return red.id
+    }
+    return undefined
+}
+
+/** 遗计（郭嘉）给牌：按“这两张牌对谁最有用”选人，而不是只看谁手牌少 */
+export function pickYijiReceiverByNeed(
+    state: GameState, selfIndex: number, faction: Faction | undefined, cardIds: string[],
+): number {
+    const cards: Card[] = []
+    for (const id of cardIds) {
+        for (const g of state.generals) {
+            const found = g.hand.find((c) => c.id === id)
+            if (found) { cards.push(found); break }
+        }
+    }
+    if (cards.length === 0) return pickYijiReceiver(state.generals, selfIndex, faction)
+    const receivers = state.generals
+        .map((g, index) => ({ g, index }))
+        .filter(({ g }) => g.alive && g.faction === faction)
+    const value = ({ g, index }: { g: GeneralView; index: number }) =>
+        cards.reduce((sum, card) => sum + cardNeedScore(g, card), 0) / cards.length +
+        (index === selfIndex ? -6 : 0)
+    const best = receivers.sort((a, b) => value(b) - value(a) || a.index - b.index)[0]
+    return best ? best.index : -1
+}
+
+/** 赈赡（界全琮）：可交换手牌的最优对象（己方手牌最少者优先，其次敌方手牌最少者） */
+export function pickZhenshanPartner(state: GameState, selfIdx: number, playerId: string): number | undefined {
+    const self = state.generals[selfIdx]
+    if (!self || !knowsSkill(self, 'quancong_zhenshan')) return undefined
+    if (self.zhenshanFreeSeat !== state.activeGeneralIndex && self.zhenshanUseTurn === state.turnSerial) return undefined
+    const candidates = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== selfIdx && g.hand.length < self.hand.length)
+        .sort((a, b) => {
+            const ea = isEnemy(state, a.g, playerId) ? 1 : 0
+            const eb = isEnemy(state, b.g, playerId) ? 1 : 0
+            return ea - eb || a.g.hand.length - b.g.hand.length
+        })
+    return candidates[0]?.i
+}
+
+/** 卫境（鲁芝）：每轮限一次的视为【杀】/【闪】是否仍可用 */
+export function canWeijing(g: GeneralView | undefined, state: GameState): boolean {
+    if (!g?.alive || !knowsSkill(g, 'luzhi_weijing')) return false
+    // 必须与引擎的记账口径一致：引擎（dodge-response / duel-response / respond-batch
+    // / index.ts）统一用 currentRound = state.roundSerial 写 weijingRound，
+    // 这里原先读 roundState.roundNumber（另一个计数器，不同步），AI 会以为还能发动，
+    // 提交时被引擎以「本轮已发动过【卫境】」拒绝，本该出【闪】/【杀】的场合白丢一次防御。
+    const roundNo = currentRound(state)
+    return g.weijingRound === undefined || g.weijingRound !== roundNo
+}
+
+export const EQUIP_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE] as const
+
+export type GeneralView = GameState['generals'][number]
+
+export function firstFilledSlot(g: GeneralView | undefined): string | undefined {
+    if (!g) return undefined
+    return EQUIP_SLOTS.find((slot) => !!g.equip[slot])
+}
+
+export function firstHandEquipCard(g: GeneralView | undefined): string | undefined {
+    return g?.hand.find((c) => c.category === CardCategory.EQUIPMENT)?.id
+}
+
+/** 优先选敌方，其次任意其他存活角色 */
+export function otherAliveIndex(state: GameState, excludeIndex: number, playerId: string): number | undefined {
+    const others = state.generals
+        .map((g, index) => ({ g, index }))
+        .filter(({ g, index }) => g.alive && index !== excludeIndex)
+    const enemy = others.find(({ g }) => isEnemy(state, g, playerId))
+    return (enemy ?? others[0])?.index
+}
+
+// ─────────────────────────────────────────────────────────────
+// 求桃的团队协同：先算清每个己方角色“最便宜”的救援方式，
+// 只让全局最便宜的人付账，其余人依次放弃。
+// ─────────────────────────────────────────────────────────────
+
+export interface SaveMethod {
+    action: string
+    cardId?: string
+    cardIds?: string[]
+    targetIndex?: number
+    label: string
+    /** 机会成本：越低越该由这个人救 */
+    cost: number
+}
+
+export interface SaveOption {
+    index: number
+    method: SaveMethod
+}
+
+/** 该角色救活濒死者所有可行方式中最便宜的一种 */
+export function bestSaveMethod(
+    state: GameState,
+    askerIndex: number,
+    dyingIndex: number,
+    playerId: string,
+): SaveMethod | undefined {
+    const asker = state.generals[askerIndex]
+    const dying = state.generals[dyingIndex]
+    if (!asker?.alive || !dying) return undefined
+    const methods: SaveMethod[] = []
+
+    // 桃：多出来的第二、三张桃机会成本递减
+    const peaches = asker.hand.filter(isPeach)
+    if (peaches.length > 0) {
+        const peach = [...peaches].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        methods.push({
+            action: 'peach',
+            cardId: peach.id,
+            label: '桃',
+            cost: 100 - Math.min(peaches.length - 1, 2) * 8,
+        })
+    }
+    // 酒只能自救；濒死时救命的酒比留着酒杀更值
+    if (askerIndex === dyingIndex) {
+        const wine = asker.hand.find((c) => c.name === BasicCardName.WINE)
+        if (wine) methods.push({ action: 'peach', cardId: wine.id, label: '酒', cost: 46 })
+    }
+    // 龙魂（神赵云）：红桃当桃，保留价值高于桃的红桃才轮得到它
+    if (knowsSkill(asker, 'shenzhaoyun_longhun')) {
+        const heart = asker.hand
+            .filter((c) => c.suit === CardSuit.HEART && !isPeach(c) && c.name !== BasicCardName.WINE)
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (heart) methods.push({ action: 'peach', cardId: heart.id, label: '龙魂', cost: keepValue(heart) + 10 })
+    }
+    // 醇醪：移去“醇”，不消耗手牌；界程普每轮成本递增
+    if (knowsSkill(asker, 'chengpu_chunlao')) {
+        const chunPile = asker.generalPile?.length ?? 0
+        const chunCost = knowsSkill(asker, 'chengpu_jie_lihuo')
+            ? Math.max(1, asker.chunlaoWineRound === (state.roundState?.roundNumber ?? 0)
+                ? (asker.chunlaoWineCount ?? 0) : 0)
+            : 1
+        if (chunPile >= chunCost) methods.push({ action: 'chunlao', label: '醇醪', cost: 8 + chunCost * 8 })
+    }
+    // 活墨：黑色非基本牌置于牌堆顶
+    if (knowsSkill(asker, 'zhongyao_huomo')) {
+        const hmName = (askerIndex === dyingIndex
+            ? [BasicCardName.PEACH, BasicCardName.WINE]
+            : [BasicCardName.PEACH])
+            .find((n) => !(asker.basicUsedThisTurn ?? []).includes(n))
+        const black = asker.hand
+            .filter((c) => c.category !== CardCategory.BASIC && isBlackCard(c))
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (hmName && black) {
+            methods.push({ action: 'huomo', cardId: black.id, label: '活墨', cost: keepValue(black) + 10 })
+        }
+    }
+    // 救主：失去 1 体力再弃 1 牌；体力见底时这一下可能把自己送进濒死
+    if (knowsSkill(asker, 'zhaoyun_jiuzhu') && askerIndex !== dyingIndex && asker.hp > 1) {
+        const cardId = lowestValueCardsWithEquip(asker, 1)[0]
+        if (cardId) {
+            const card = [...asker.hand, ...equippedCards(asker)].find((c) => c.id === cardId)
+            methods.push({
+                action: 'jiuzhu',
+                cardId,
+                label: '救主',
+                cost: 74 + (card ? keepValue(card) : 70) * 0.25 + (asker.hp <= 2 ? 16 : 0),
+            })
+        }
+    }
+    // 急救：回合外红色牌当桃
+    if (knowsSkill(asker, 'huatuo_jijiu') && state.activeGeneralIndex !== askerIndex) {
+        const red = [...asker.hand, ...equippedCards(asker)]
+            .filter((c) => isRedCard(c) && !isPeach(c))
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (red) methods.push({ action: 'jijiu', cardId: red.id, label: '急救', cost: keepValue(red) + 12 })
+    }
+    // 赈赡：交换手牌视为桃，手上没有桃时的兜底
+    const partner = pickZhenshanPartner(state, askerIndex, playerId)
+    if (partner !== undefined) methods.push({ action: 'zhenshan', targetIndex: partner, label: '赈赡', cost: 106 })
+    // 义烈（周处）：两张同色手牌当【桃】
+    const yiliePair = pickYiliePair(state, asker, 'peach')
+    if (yiliePair) {
+        methods.push({
+            action: 'yilie',
+            cardIds: yiliePair.map((c) => c.id),
+            label: '义烈',
+            cost: keepValue(yiliePair[0]) + keepValue(yiliePair[1]) + 10,
+        })
+    }
+
+    return methods.sort((a, b) => a.cost - b.cost)[0]
+}
+
+/**
+ * 求桃的指定付款人：把当前及后续询问者都算一遍，只让最便宜的人出手。
+ * 同价时先被问的人付，保证队列一定会结算出结果。
+ */
+export function planPeachSave(
+    state: GameState,
+    playerId: string,
+    currentAsker: number,
+    ctx: PendingContext,
+): { payerIndex: number; method: SaveMethod; options: SaveOption[] } | undefined {
+    const dyingIndex = ctx.dyingGeneralIndex
+    if (typeof dyingIndex !== 'number') return undefined
+    const dying = state.generals[dyingIndex]
+    const myFaction = state.players[playerId]?.faction
+    if (!dying || !myFaction || dying.faction !== myFaction) return undefined
+
+    const queue = [currentAsker, ...(ctx.remainingAskers ?? [])]
+    const options: SaveOption[] = []
+    for (const index of queue) {
+        const g = state.generals[index]
+        if (!g?.alive || g.playerId !== playerId) continue
+        const method = bestSaveMethod(state, index, dyingIndex, playerId)
+        if (method) options.push({ index, method })
+    }
+    if (options.length === 0) return undefined
+    const payer = options.reduce((best, cur) => cur.method.cost < best.method.cost ? cur : best)
+    return { payerIndex: payer.index, method: payer.method, options }
+}
+
+/**
+ * 己方所有能打出无懈的角色及其可用的无懈牌。
+ * 无懈是团队资源：优先让“牌最多、最便宜”的人出，而不是询问顺序里的第一个人。
+ */
+export function negateOptions(state: GameState, playerId: string): Array<{ index: number; g: GeneralView; cards: Card[] }> {
+    return state.generals
+        .map((g, index) => ({
+            index,
+            g,
+            cards: g.alive && g.playerId === playerId
+                && !(state.negateWindow?.fuqiBlockedIndices ?? []).includes(index)
+                ? g.hand.filter((c) => canPlayAsNegate(g, c) && !blockedByQianxiView(g, c)
+                    && g.jianEBlockNegateThisTurn !== true)
+                : [],
+        }))
+        .filter((option) => option.cards.length > 0)
+        .sort((a, b) => {
+            const costA = Math.min(...a.cards.map((c) => keepValue(c)))
+            const costB = Math.min(...b.cards.map((c) => keepValue(c)))
+            return b.cards.length - a.cards.length || costA - costB || a.index - b.index
+        })
+}
+
+/** 五谷丰登：先看自己的即时需求；下家是队友时留下他缺的牌，是敌人时拿走他最缺的牌 */
+export function pickHarvestCard(state: GameState, selfIndex: number): Card | undefined {
+    const pool = state.harvestPool ?? []
+    if (pool.length <= 1) return pool[0]
+    const self = state.generals[selfIndex]
+    if (!self) return pool[0]
+    let nextAlive: GeneralView | undefined
+    for (let step = 1; step < state.generals.length; step++) {
+        const g = state.generals[(selfIndex + step) % state.generals.length]
+        if (g?.alive) { nextAlive = g; break }
+    }
+    const nextAlly = !!nextAlive && nextAlive.faction === self.faction
+    // 五谷按座次依次选牌，下家会拿走剩余牌里对他最有价值的一张；
+    // 所以本家选哪张，要连同“下家最终能拿到什么”一起算总账。
+    const scored = pool.map((card) => {
+        const ownValue = keepValue(card, self)
+        const rest = pool.filter((c) => c.id !== card.id)
+        const nextBest = nextAlive && rest.length > 0
+            ? Math.max(...rest.map((c) => keepValue(c, nextAlive)))
+            : 0
+        const value = ownValue + (nextAlly ? nextBest : -nextBest)
+        // 总账接近时，把队友更需要的那张留给他。
+        const ownNeed = cardNeedScore(self, card)
+        const leftNeed = nextAlive && rest.length > 0
+            ? Math.max(...rest.map((c) => cardNeedScore(nextAlive, c)))
+            : 0
+        const tieBreak = nextAlly ? leftNeed - ownNeed : 0
+        return { card, value, tieBreak }
+    })
+    return scored.sort((a, b) => b.value - a.value || b.tieBreak - a.tieBreak)[0]?.card ?? pool[0]
+}
+
+/** 空城且空手：此时给他牌/让他摸牌会亲手拆掉防线 */
+export function isKongchengEmpty(g: GeneralView): boolean {
+    return knowsSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0
+}
+
+/**
+ * 弘援的受援者：摸牌版只帮队友（空手空城除外），给牌版同理；
+ * 给牌版没有可给队友时，可以给“空手空城”的敌人，顺手破掉他的空城。
+ */
+/**
+ * 缔盟 / 界缔盟的目标：弃置数等于两名目标手牌数之差，不能超过自己的手牌数；
+ * 方向固定为“把手牌少的一方换成手牌多的一方”，差值为 0 时没有收益。
+ */
+export function pickDimengPair(
+    allies: { g: { hand: unknown[] }; index: number }[],
+    enemies: { g: { hand: unknown[] }; index: number }[],
+    self: number,
+    handCount: number,
+): { ally: number; foe: number } | undefined {
+    let best: { ally: number; foe: number; x: number } | undefined
+    for (const al of allies) {
+        if (al.index === self) continue
+        for (const fo of enemies) {
+            const x = fo.g.hand.length - al.g.hand.length
+            if (x <= 0 || x > handCount) continue
+            if (!best || x > best.x) best = { ally: al.index, foe: fo.index, x }
+        }
+    }
+    return best ? { ally: best.ally, foe: best.foe } : undefined
+}
+
+export function hongyuanPicks(
+    state: GameState, playerId: string, candidates: number[], give: boolean,
+): number[] {
+    const valid = candidates.filter((i) => state.generals[i]?.alive)
+    const need = (i: number): number => {
+        const g = state.generals[i]
+        return (g.seatRole === SeatRole.COMMANDER ? 10 : 0)
+            + Math.max(0, 3 - g.hand.length) * 6
+            + Math.max(0, g.maxHp - g.hp) * 4
+    }
+    const allies = valid
+        .filter((i) => !isEnemy(state, state.generals[i], playerId) && !isKongchengEmpty(state.generals[i]))
+        .sort((a, b) => need(b) - need(a) || a - b)
+        .slice(0, 2)
+    if (!give) return allies
+    // 给牌版：队友不够两人时，可以用一张牌破掉敌方空手的空城
+    if (allies.length >= 2) return allies
+    const sabotage = valid
+        .filter((i) => isEnemy(state, state.generals[i], playerId) && isKongchengEmpty(state.generals[i]))
+        .slice(0, 2 - allies.length)
+    return [...allies, ...sabotage]
+}
+
+/** 弘援（少摸一张）是否值得发动：至少要有一名能正常受益的队友，两张才净赚 */
+export function hongyuanDrawWorth(state: GameState, playerId: string, selfIndex: number): number {
+    return state.generals.filter((g, i) =>
+        i !== selfIndex && g.alive && !isEnemy(state, g, playerId) && !isKongchengEmpty(g)).length
+}
+
+/** 群体锦囊的响应牌（用于判断卖血收益） */
+export function aoeSourceCard(state: GameState, ctx: PendingContext): Card | undefined {
+    const id = ctx.sourceCardId
+    if (!id) return undefined
+    for (const g of state.generals) {
+        const inHand = g.hand.find((c) => c.id === id)
+        if (inHand) return inHand
+        const inEquip = Object.values(g.equip).find((c): c is Card => !!c && c.id === id)
+        if (inEquip) return inEquip
+    }
+    return state.discard.find((c) => c.id === id)
+}
+
+/** 卖血将是否宁可硬吃 1 点 AOE 伤害：只有体力安全时才换收益 */
+export function takeAoeDamageByChoice(state: GameState, targetIndex: number, ctx: PendingContext): boolean {
+    const g = state.generals[targetIndex]
+    if (!g?.alive || g.hp <= 2) return false
+    const sourceIndex = ctx.sourceGeneralIndex ?? ctx.attackerGeneralIndex ?? -1
+    const source = sourceIndex >= 0 ? state.generals[sourceIndex] : undefined
+    return damageSeverity(g, { state, source, card: aoeSourceCard(state, ctx) }) < 9
+}
+
+/** 仅为一张群体锦囊交出最后的手牌是否值得：只有关键防御牌才留 */
+export function holdsLastHandForAoe(state: GameState, targetIndex: number, cardId: string): boolean {
+    const g = state.generals[targetIndex]
+    if (!g || g.hand.length !== 1) return false
+    const only = g.hand[0]
+    return only.id === cardId && keepValue(only, g) >= 70
+}

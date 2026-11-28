@@ -7,7 +7,7 @@
  */
 import {
     BasicCardName, Card, CardCategory, CardSuit, GameState, TrickCardName,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { hasSkillOf } from './ai-synergy'
 import { isBlackCard, isSlashCard } from './card-utils'
 

@@ -6,14 +6,14 @@ import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { cardKeepValue, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, expAliveIdx, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
 import { dealDamage, removeCardFromHandOrEquip } from '../damage'
-import { C2S_Respond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgs3v3-shared'
+import { C2S_Respond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { expChenqingSave } from './shared'
 import { getAttackRange, getHandLimit } from '../../game-state'
 import { getGeneralById } from '../../generals'
 import { drawForGeneral, loseHp, triggerNishou } from '../damage'
-import { advanceTurnGuarded, dispatchCardUse, handleLingjuJieyuanConfirm, handleUseCardImpl, markBasicUsed, noteExpansionCardUsed, pushJungongTarget, resolveFenjianChoice, resolveTrickBorrowSword, resolveTrickDismantle, useVirtualSlash, virtualSlashTargetIndices } from '../index'
+import { advanceTurnGuarded, currentPhaseKey, dispatchCardUse, handleLingjuJieyuanConfirm, handleUseCardImpl, markBasicUsed, noteExpansionCardUsed, pushJungongTarget, resolveFenjianChoice, resolveJueweiRepeat, resolveTrickBorrowSword, resolveTrickDismantle, useVirtualSlash, virtualSlashTargetIndices } from '../index'
 import { askPickCard, expDrawTo } from '../responses/shared'
-import { BasicCardName, C2S_UseCard, EquipSlot, TrickCardName, TrickType } from 'sgs3v3-shared'
+import { BasicCardName, C2S_UseCard, EquipSlot, TrickCardName, TrickType } from 'sgsoffline-shared'
 export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|caiwenji_sp_chenqing_discard': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -211,31 +211,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    'SKILL_ACTIVATE_CONFIRM|chentai_zu_dongxu_choice': (state, general, pending, data) => {
-        const action = data.action as string | undefined
-        state.pendingResponseQueue.shift()
-        if (action === 'pierce') {
-            general.dongxuPierceTurn = state.turnSerial
-            addLog(state, `【${getGeneralName(general)}】【动虚】本回合被抵消的【杀】依然造成伤害`)
-            return
-        }
-        if (action !== 'dodge') return
-        const vc: Card = {
-            id: `virtual_dodge_dongxu_${state.log.length}`,
-            suit: CardSuit.SPADE,
-            value: 1,
-            category: CardCategory.BASIC,
-            name: BasicCardName.DODGE,
-            virtual: true,
-        }
-        state.discard.push(vc)
-        noteExpansionCardUsed(state, general, vc, [], undefined, true)
-        addLog(state, `【${getGeneralName(general)}】【动虚】视为使用一张【闪】`)
-        return
-    },
-
-    // chen_zu_shize
-
     'SKILL_ACTIVATE_CONFIRM|chentai_zu_fenjian_choice': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
@@ -245,8 +220,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         if (!choice || !['lt', 'eq', 'gt'].includes(choice) || targetIdx < 0) return
         return resolveFenjianChoice(state, general, choice, targetIdx)
     },
-
-    // chentai_zu_dongxu_choice
 
     'SKILL_ACTIVATE_CONFIRM|gaolan_dengli': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -258,8 +231,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${name}】发动【等力】，摸${dlDrawn.length}张牌`)
         return
     },
-
-    // gaolan_jungong
 
     'SKILL_ACTIVATE_CONFIRM|gaolan_jungong': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -292,8 +263,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // cuiyan_yajun
-
     'SKILL_ACTIVATE_CONFIRM|jiangwei_mou_kunfen': (state, general, pending, data) => {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
@@ -307,8 +276,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         }
         return
     },
-
-    // mengda_goude
 
     'SKILL_ACTIVATE_CONFIRM|jiangwei_mou_ranji': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -334,8 +301,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // jiangwei_mou_ranji_adjust
-
     'SKILL_ACTIVATE_CONFIRM|jiangwei_mou_ranji_adjust': (state, general, pending, data) => {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
@@ -356,8 +321,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // jiangwei_mou_kunfen
-
     'SKILL_ACTIVATE_CONFIRM|jiangwei_mou_zhuri_lose': (state, general, pending, data) => {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
@@ -370,8 +333,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         loseHp(state, general, 1)
         return
     },
-
-    // luoxian_daili
 
     'SKILL_ACTIVATE_CONFIRM|jiangwei_mou_zhuri_use': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -408,13 +369,12 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // jiangwei_mou_zhuri_lose
-
     'SKILL_ACTIVATE_CONFIRM|lujing_zu_juewei': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        if (!action) return
+        if (!action || action === 'decline') return
+        general.jueweiTurn = state.turnSerial
         const equips = equipCardsOf(general)
         if (equips.length === 0) return
         state.pendingResponseQueue.unshift({
@@ -426,12 +386,40 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
                 count: 1, mode: action === 'recast' ? 'recast' : 'discard',
                 candidateCardIds: equips.map(c => c.id),
                 jueweiMode: action, jueweiCardId: ctx.jueweiCardId,
+                jueweiTargetIndices: ctx.jueweiTargetIndices,
             },
         })
         return
     },
 
-    // lujing_zu_tanfeng_target
+    /** 绝围：重铸装备后，由此牌的使用者从原目标中选一名再次使用 */
+    'SKILL_CHOOSE_TARGET|lujing_zu_juewei_target': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const targetIdx = data.targetIndex as number | undefined
+        const candidates = (ctx.candidateIndices as number[]) ?? []
+        if (targetIdx !== undefined && !candidates.includes(targetIdx)) return { error: '目标无效' }
+        state.pendingResponseQueue.shift()
+        const cardId = ctx.jueweiRepeatCardId as string | undefined
+        if (targetIdx === undefined || !cardId) return
+        const card = state.discard.find(c => c.id === cardId)
+            ?? state.generals.flatMap(g => g.hand).find(c => c.id === cardId)
+        if (!card) return
+        resolveJueweiRepeat(state, general, card, targetIdx)
+        return
+    },
+
+    'SKILL_ACTIVATE_CONFIRM|lujing_zu_tanfeng_miss': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const action = data.action as string | undefined
+        state.pendingResponseQueue.shift()
+        if (action !== 'confirm') return
+        const ownerIdx = ctx.tanfengMissOwner as number | undefined
+        const owner = ownerIdx === undefined ? undefined : state.generals[ownerIdx]
+        if (ownerIdx === undefined || !owner?.alive || !general.alive) return
+        addLog(state, `【${getGeneralName(general)}】【探锋】未造成伤害，视为对【${getGeneralName(owner)}】使用一张【杀】`)
+        useVirtualSlash(state, general, ownerIdx, { label: '（探锋）', noLimit: true })
+        return
+    },
 
     'SKILL_ACTIVATE_CONFIRM|machao_sp_zhuiji': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -473,8 +461,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // quhuang_nishou
-
     'SKILL_ACTIVATE_CONFIRM|qianzhao_kuansai': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
@@ -493,8 +479,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         }
         return
     },
-
-    // sunchen_zuowei
 
     'SKILL_ACTIVATE_CONFIRM|zhangyi_yiyi': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -557,8 +541,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         })
         return
     },
-
-    // gaolan_jungong_target
 
     'SKILL_CHOOSE_TARGET|caiwenji_sp_chenqing': (state, general, pending, data) => {
         const chosenIdx = data.targetIndex as number | undefined
@@ -654,13 +636,11 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // cuiyan_yajun_target
-
     'SKILL_CHOOSE_TARGET|lujing_zu_tanfeng_target': (state, general, pending, data) => {
         const targetIdx = data.targetIndex as number | undefined
         state.pendingResponseQueue.shift()
         if (targetIdx === undefined) return
-        general.tanfengPhaseKey = `${state.turnSerial}:${state.turnPhase}`
+        general.tanfengPhaseKey = currentPhaseKey(state)
         const res = useVirtualSlash(state, general, targetIdx, {
             noLimit: true, ignoreArmor: true, label: '（探锋）',
             onCreated: (vc) => {
@@ -675,8 +655,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         }
         return
     },
-
-    // lukang_zu_gucheng_target
 
     'SKILL_CHOOSE_TARGET|zhangyi_yiyi_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -705,8 +683,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         if (ctx.endPhaseSkill) advanceTurnGuarded(state)
         return
     },
-
-    // gaolan_jungong_discard
 
     'SKILL_PICK_CARD|gaolan_jungong_discard': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -748,6 +724,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             addLog(state, `【${getGeneralName(general)}】【绝围】弃置${cardFullName(picked)}，令此牌无效`)
         } else {
             general.jueweiRepeatCardId = String(ctx.jueweiCardId)
+            general.jueweiRepeatTargets = (ctx.jueweiTargetIndices as number[] | undefined) ?? []
             const drawn = drawForGeneral(state, general, 1)
             general.hand.push(...drawn)
             addLog(state, `【${getGeneralName(general)}】【绝围】重铸${cardFullName(picked)}，摸${drawn.length}张牌`)
@@ -813,15 +790,13 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // wangling_zu_bolong_give
-
     'SKILL_CHOOSE_TARGET|wangling_zu_bolong_target': (state, general, pending, data) => {
         const targetIdx = data.targetIndex as number | undefined
         state.pendingResponseQueue.shift()
         if (targetIdx === undefined) return
         const target = state.generals[targetIdx]
         if (!target?.alive) return
-        general.bolongPhaseKey = `${state.turnSerial}:${state.turnPhase}`
+        general.bolongPhaseKey = currentPhaseKey(state)
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: targetIdx,
@@ -838,8 +813,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         })
         return
     },
-
-    // yang_zu_quhuo
 
     'SKILL_PICK_CARD|wangling_zu_bolong_give': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -898,10 +871,9 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         }
     },
 
-    // tianchou_shandao_pick
 }
 
-/** 竭缘（灵雎）：确认后选牌，攻击/防御两半共用；按 ctx.skillId 决定加伤还是减伤 */
+/** 竭缘（灵雎）：确认后选牌，攻击/防御两半共用；数值由 ctx.jieyuanDelta 给出（背水后为 2） */
 export function handleLingjuJieyuanPick(
     state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond,
 ): void {
@@ -910,6 +882,7 @@ export function handleLingjuJieyuanPick(
     const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     state.pendingResponseQueue.shift()
     const atkSlot = ctx.skillId === 'lingju_jieyuan_atk'
+    const delta = (ctx.jieyuanDelta as number) ?? 1
     let ok = false
     if (action !== 'decline' && cardIds.length > 0) {
         const res = removeCardFromHandOrEquip(state, general, cardIds[0])
@@ -917,8 +890,8 @@ export function handleLingjuJieyuanPick(
     }
     const attackerIdx = ctx.jieyuanAttackerIndex as number
     const targetIdx = ctx.jieyuanTargetIndex as number
-    const amount = ((ctx.jieyuanAmount as number) ?? 1) + (ok ? (atkSlot ? 1 : -1) : 0)
-    if (ok) addLog(state, `【${getGeneralName(general)}】【竭缘】令此伤害${atkSlot ? '+1' : '-1'}`)
+    const amount = ((ctx.jieyuanAmount as number) ?? 1) + (ok ? (atkSlot ? delta : -delta) : 0)
+    if (ok) addLog(state, `【${getGeneralName(general)}】【竭缘】令此伤害${atkSlot ? `+${delta}` : `-${delta}`}`)
     if (amount > 0) {
         dealDamage(state, state.generals[attackerIdx], state.generals[targetIdx], amount,
             ctx.jieyuanCardId as string | undefined,

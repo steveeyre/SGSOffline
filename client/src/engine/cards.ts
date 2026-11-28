@@ -7,7 +7,7 @@ import {
     TrickType,
     EquipmentCardName,
     EquipSlot,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { shuffleInPlace } from './rng'
 
 // ─────────────────────────────────────────────────────────────

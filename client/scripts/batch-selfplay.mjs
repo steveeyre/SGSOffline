@@ -2,8 +2,8 @@
 /**
  * 批量自对弈调度器：逐局 spawn _batch-game，带超时与隔离，产出 summary。
  *
- *   npm run batch:bug -- --from=2000 --count=200
- *   npm run batch:strength -- --from=3000 --count=12
+ *   npm run selfplay:bug -- --from=2000 --count=200
+ *   npm run selfplay:review -- --from=3000 --count=12
  *
  * 产物：summary.txt / summary.json / games.jsonl / failing.jsonl / repro-<seed>.json
  */
@@ -12,34 +12,40 @@ import { spawnSync } from 'node:child_process'
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ciText, pct, wilson } from './lib/stats.mjs'
 
 const clientDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 const entry = join(clientDir, 'checks', 'engine', '_batch-game.ts')
 const bundle = join(clientDir, 'node_modules', '.cache', '_batch-game.batch.cjs')
 const VALUE_KEYS = new Set([
     'profile', 'from', 'count', 'seeds', 'pool', 'faction', 'max-steps',
-    'timeout', 'out', 'repeat', 'allow-rejected', 'repro',
+    'timeout', 'out', 'repeat', 'allow-rejected', 'repro', 'patch',
 ])
-const BOOLEAN_FLAGS = new Set(['fast', 'search', 'help'])
+const BOOLEAN_FLAGS = new Set(['fast', 'search', 'trace', 'help'])
 const POOLS = new Set(['classic2013', 'balance', 'balance_ext', 'brawl'])
+const PROFILE_TITLES = {
+    bug: '轻量自对弈·重点找 bug',
+    strength: '自对弈复盘·重点找错手',
+}
 const MISTAKE_KINDS = [
     'missed-kill', 'focus-drift', 'landlord-passive',
-    'wasted-negate', 'missed-critical-negate', 'dodge-decline-lethal',
+    'wasted-negate', 'missed-critical-negate', 'negate-backfire', 'negate-counter-missed',
+    'dodge-decline-lethal',
 ]
 
 function usage() {
     return [
-        '批量自对弈',
+        `批量自对弈：--profile=bug（${PROFILE_TITLES.bug}）/ --profile=strength（${PROFILE_TITLES.strength}）`,
         '',
         '用法：',
-        '  npm run batch:bug -- --from=2000 --count=200',
-        '  npm run batch:strength -- --from=3000 --count=4',
+        '  npm run selfplay:bug -- --from=2000 --count=200',
+        '  npm run selfplay:review -- --from=3000 --count=4',
         '',
         '参数：',
         '  --from=N           起始种子（默认 1000）',
         '  --count=N          种子数（bug 默认 50，strength 默认 4）',
         '  --seeds=1,2,3      指定种子列表，优先于 --from/--count',
-        '  --pool=V           classic2013（默认）/ balance / balance_ext / brawl',
+        '  --pool=V           brawl（默认，乱斗池）/ classic2013 / balance / balance_ext',
         '  --faction=M        alternate（默认）/ warm / cool',
         '  --timeout=S        单局超时秒数（bug 默认 30，strength 默认 900）',
         '  --max-steps=N      单局最大步数（默认 60000）',
@@ -47,8 +53,10 @@ function usage() {
         '  --out=DIR          产物目录（默认 .batch/<profile>-<时间>）',
         '  --allow-rejected=N 允许的拒绝动作总数（默认 0，超过则退出码 1）',
         '  --repro=N          为前 N 个问题写 repro-<seed>.json（默认 bug 5 / strength 3）',
+        '  --patch=FILE       把补丁集同时套在暖/冷两方，用来看开关类实验的统计（如确定化）',
         '  --fast             强制关闭搜索（bug 档默认）',
         '  --search           强制开启搜索（strength 档默认）',
+        '  --trace            写出逐动作轨迹 traces/seed-<seed>.jsonl（复盘用）',
         '  --help             显示本帮助',
         '',
         '判定：',
@@ -116,7 +124,7 @@ if (flags.has('search')) fast = false
 
 const from = integer('from', 1000)
 const count = positive('count', profile === 'bug' ? 50 : 4)
-const pool = values.pool ?? 'classic2013'
+const pool = values.pool ?? 'brawl'
 if (!POOLS.has(pool)) throw new Error(`未知武将池：${pool}`)
 const factionMode = values.faction ?? 'alternate'
 if (!['alternate', 'warm', 'cool'].includes(factionMode)) throw new Error('--faction 只能是 alternate / warm / cool')
@@ -125,6 +133,7 @@ const maxSteps = positive('max-steps', 60000)
 const repeat = positive('repeat', 1)
 const allowRejected = integer('allow-rejected', 0)
 const reproCount = integer('repro', profile === 'bug' ? 5 : 3)
+const patchPath = values.patch ? resolve(process.cwd(), values.patch) : undefined
 
 let seeds
 if (values.seeds !== undefined) {
@@ -141,6 +150,8 @@ if (seeds.length > 5000) throw new Error('单批种子过多（上限 5000）')
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-')
 const outDir = resolve(process.cwd(), values.out ?? join('.batch', `${profile}-${stamp}`))
 mkdirSync(outDir, { recursive: true })
+const traceDir = join(outDir, 'traces')
+if (flags.has('trace')) mkdirSync(traceDir, { recursive: true })
 const gamesPath = join(outDir, 'games.jsonl')
 const failingPath = join(outDir, 'failing.jsonl')
 const summaryPath = join(outDir, 'summary.txt')
@@ -166,6 +177,9 @@ seeds.forEach((seed, index) => {
         : factionMode
     for (let run = 0; run < repeat; run++) tasks.push({ seed, faction, repeat: run, index })
 })
+
+console.log(`${PROFILE_TITLES[profile]} · profile=${profile} · 种子 ${seeds[0]}..${seeds[seeds.length - 1]}（${seeds.length}）· 池 ${pool} · 搜索 ${fast ? 'off' : 'full'} · 单局超时 ${timeoutSec}s`)
+console.log(`产物目录：${outDir}`)
 
 const quiet = profile === 'bug' && tasks.length > 30
 const records = []
@@ -255,6 +269,10 @@ for (let i = 0; i < tasks.length; i++) {
         `--max-steps=${maxSteps}`,
     ]
     if (fast) args.push('--fast')
+    if (patchPath) args.push(`--patch=${patchPath}`)
+    if (flags.has('trace')) {
+        args.push(`--trace-all=${join(traceDir, `seed-${task.seed}-r${task.repeat}.jsonl`)}`)
+    }
 
     if (!quiet || i === 0 || i === tasks.length - 1 || (i + 1) % 10 === 0) {
         process.stdout.write(`[${i + 1}/${tasks.length}] seed=${task.seed} faction=${task.faction}\n`)
@@ -425,6 +443,59 @@ const searchTotals = records.reduce((total, entry) => {
     elapsedMs: 0, maxElapsedMs: 0, tiers: {}, swapTiers: {},
 })
 
+// 分阶段/分宏线统计：每局的结构由 _batch-game 给出，这里只做同名聚加。
+// 新增阶段的旧批次记录没有这些字段，按空对象跳过，不会把旧产物读坏。
+const phaseTotals = {}
+const macroTotals = {}
+const mistakePhaseTotals = {}
+// 技能发动：准备/判定/摸牌阶段没有出牌决策，按阶段 × 技能 id 计数
+const skillTotals = {}
+const PHASE_KEYS = ['decisions', 'searches', 'swaps', 'reps', 'marginSum', 'evaluated', 'elapsedMs']
+const MACRO_KEYS = ['reps', 'chosen', 'priorSum', 'medianCount', 'medianSum']
+const FUNNEL_KEYS = ['candidates', 'buckets', 'perMacroDropped', 'spreadDropped', 'limitDropped', 'gapSum', 'gapCount']
+const funnelTotals = Object.fromEntries(FUNNEL_KEYS.map((key) => [key, 0]))
+// 确定化遥测：世界数/发牌次数/残留公开矛盾/重发世界数，只有开 rejection 实验时才非零
+const DETERMINIZE_KEYS = ['worlds', 'attempts', 'violations', 'repaired']
+const determinizeTotals = Object.fromEntries(DETERMINIZE_KEYS.map((key) => [key, 0]))
+// 响应/无懈推演没有逐决策遥测，只记“改写命中”：分母仍是该阶段决策数，按上界参考
+const PHASE_FIRE = { respond: 'exp:respond_rollout', negate: 'exp:negate_rollout' }
+const fireTotals = {}
+for (const entry of records) {
+    for (const [phase, stat] of Object.entries(entry.search?.byPhase ?? {})) {
+        const total = phaseTotals[phase] ?? Object.fromEntries(PHASE_KEYS.map((key) => [key, 0]))
+        for (const key of PHASE_KEYS) total[key] += Number(stat?.[key] ?? 0)
+        phaseTotals[phase] = total
+    }
+    for (const [macro, stat] of Object.entries(entry.search?.byMacro ?? {})) {
+        const total = macroTotals[macro] ?? Object.fromEntries(MACRO_KEYS.map((key) => [key, 0]))
+        for (const key of MACRO_KEYS) total[key] += Number(stat?.[key] ?? 0)
+        macroTotals[macro] = total
+    }
+    for (const [phase, count] of Object.entries(entry.mistakesByPhase ?? {})) {
+        mistakePhaseTotals[phase] = (mistakePhaseTotals[phase] ?? 0) + Number(count ?? 0)
+    }
+    for (const [phase, bucket] of Object.entries(entry.skillsByPhase ?? {})) {
+        const target = skillTotals[phase] ?? {}
+        for (const [skillId, count] of Object.entries(bucket ?? {})) {
+            target[skillId] = (target[skillId] ?? 0) + Number(count ?? 0)
+        }
+        skillTotals[phase] = target
+    }
+    for (const [name, count] of Object.entries(entry.experimentFires ?? {})) {
+        fireTotals[name] = (fireTotals[name] ?? 0) + Number(count ?? 0)
+    }
+    for (const key of FUNNEL_KEYS) {
+        funnelTotals[key] += Number(entry.funnel?.[key] ?? 0)
+    }
+    for (const key of DETERMINIZE_KEYS) {
+        determinizeTotals[key] += Number(entry.determinize?.[key] ?? 0)
+    }
+}
+// 胜率只算分出胜负的局：平局既不是胜也不是负，计入分母会把胜率拉向 50%
+const decided = winnerCounts.warm + winnerCounts.cool
+const warmRate = wilson(winnerCounts.warm, decided)
+const coolRate = wilson(winnerCounts.cool, decided)
+
 const determinism = { checked: 0, mismatches: [] }
 for (const [key, group] of determinismGroups) {
     if (group.length < 2) continue
@@ -455,9 +526,9 @@ if (determinism.mismatches.length > 0) {
 }
 if (hardFailures === 0 && rejects <= allowRejected) {
     if (profile === 'bug') {
-        next.push(`本轮干净：换新种子段继续扩大，npm run batch:bug -- --from=${seeds[seeds.length - 1] + 1} --count=200`)
+        next.push(`本轮干净：换新种子段继续扩大，npm run selfplay:bug -- --from=${seeds[seeds.length - 1] + 1} --count=200`)
     } else {
-        next.push('选一类失误只做一个补丁，再用 npm run check:swing -- --patch=patch.json --games 20 --out=.batch/swing 做成对 A/B')
+        next.push('选一类失误只做一个补丁，先用 npm run check:swing -- --patch=patch.json --games 3 --out=.batch/swing 在乱斗池做成对 A/B 初筛')
         next.push('只有胜率提升且 npm run check:regression 不漂移才保留补丁')
     }
 }
@@ -474,6 +545,7 @@ const summary = {
     repeat,
     allowRejected,
     outDir,
+    traceDir: flags.has('trace') ? traceDir : null,
     seeds,
     totals: {
         games: records.length,
@@ -489,6 +561,7 @@ const summary = {
         determinismMismatches: determinism.mismatches.length,
     },
     winners: winnerCounts,
+    winRate: { warm: warmRate, cool: coolRate },
     steps: {
         avg: steps.length ? Math.round(steps.reduce((sum, value) => sum + value, 0) / steps.length) : 0,
         p95: p95(steps),
@@ -499,8 +572,11 @@ const summary = {
         avg: walls.length ? Math.round(walls.reduce((sum, value) => sum + value, 0) / walls.length) : 0,
         slowest: slowest.map((entry) => ({ seed: entry.seed, wallMs: entry.wallMs })),
     },
-    search: searchTotals,
+    search: { ...searchTotals, byPhase: phaseTotals, byMacro: macroTotals, funnel: funnelTotals, skillsByPhase: skillTotals },
+    determinize: determinizeTotals,
     mistakes: Object.fromEntries(mistakeList.map((item) => [item.kind, item.count])),
+    mistakesByPhase: mistakePhaseTotals,
+    experimentFires: fireTotals,
     mistakeSamples,
     failures: failures.map((failure) => ({
         kind: failure.kind,
@@ -518,14 +594,17 @@ const summary = {
 }
 
 const lines = []
-lines.push(`批量自对弈 · ${profile}`)
+lines.push(`${PROFILE_TITLES[profile]} · ${profile}`)
 lines.push(`批次：${outDir}`)
 lines.push(`种子：${seeds.length === 1 ? seeds[0] : `${seeds[0]}..${seeds[seeds.length - 1]}`}（${seeds.length}）×${repeat}，池 ${pool}，搜索 ${fast ? 'off' : 'full'}，超时 ${timeoutSec}s，拒绝预算 ${allowRejected}`)
 lines.push(`结果：完成 ${completed.length} / 卡死 ${byKind('stuck').length} / 异常 ${byKind('error').length} / 超时 ${byKind('timeout').length} / 崩溃 ${byKind('crash').length} / 协议 ${byKind('protocol').length}`)
 lines.push(`拒绝：${rejects} 次（${gamesWithRejected} 局）`)
-lines.push(`胜方：warm ${winnerCounts.warm} / cool ${winnerCounts.cool} / 平 ${winnerCounts.draw}；步数 平均 ${summary.steps.avg} / p95 ${summary.steps.p95} / 最长 ${summary.steps.max}`)
+lines.push(`胜方：warm ${winnerCounts.warm} / cool ${winnerCounts.cool} / 平 ${winnerCounts.draw}；` +
+    `胜率 warm ${pct(warmRate.rate)} ${ciText(warmRate)}，cool ${pct(coolRate.rate)} ${ciText(coolRate)}（有效 ${decided} 局）`)
+lines.push(`步数：平均 ${summary.steps.avg} / p95 ${summary.steps.p95} / 最长 ${summary.steps.max}`)
 lines.push(`耗时：总计 ${(summary.wallMs.total / 1000).toFixed(1)}s，平均 ${(summary.wallMs.avg / 1000).toFixed(1)}s，最慢 ${slowest.map((entry) => `seed=${entry.seed} ${((entry.wallMs ?? 0) / 1000).toFixed(1)}s`).join('，')}`)
 lines.push(`确定性：${determinism.checked === 0 ? '未校验（--repeat=1）' : `${determinism.checked} 组，差异 ${determinism.mismatches.length}`}`)
+if (flags.has('trace')) lines.push(`逐动作轨迹：${traceDir}（每局一个 jsonl，含候选分/目标依据/动作前局面）`)
 if (profile === 'strength' || searchTotals.decisions > 0) {
     const avgSearch = searchTotals.decisions ? Math.round(searchTotals.elapsedMs / searchTotals.decisions) : 0
     const swapRate = searchTotals.decisions
@@ -539,6 +618,48 @@ if (profile === 'strength' || searchTotals.decisions > 0) {
         : 0
     lines.push(`搜索：决策 ${searchTotals.decisions}，评估 ${searchTotals.evaluated}，采样 ${searchTotals.samples}，平均 ${avgSearch}ms，最大 ${searchTotals.maxElapsedMs}ms，档位 ${JSON.stringify(searchTotals.tiers)}`)
     lines.push(`搜索改写：${searchTotals.swaps} 次（${swapRate}%），每决策代表 ${avgReps} 条，平均分差 ${avgMargin}，按档位 ${JSON.stringify(searchTotals.swapTiers)}`)
+    const phaseRows = Object.entries(phaseTotals)
+        .filter(([, stat]) => stat.decisions > 0)
+        .sort((a, b) => b[1].decisions - a[1].decisions)
+        .map(([phase, stat]) => {
+            const fire = PHASE_FIRE[phase] ? fireTotals[PHASE_FIRE[phase]] ?? 0 : 0
+            const rate = stat.searches > 0
+                ? pct(stat.swaps / stat.searches)
+                : fire > 0 ? `${fire}次` : '-'
+            const reps = stat.searches > 0 ? Math.round(stat.reps / stat.searches * 10) / 10 : 0
+            const mistakes = mistakePhaseTotals[phase] ?? 0
+            return `${phase} 决策${stat.decisions} 搜索${stat.searches} 改写${rate} 代表${reps} 失误${mistakes}`
+        })
+    lines.push(`分阶段：${phaseRows.length > 0 ? phaseRows.join('；') : 'none'}`)
+    const skillRows = Object.entries(skillTotals)
+        .filter(([, bucket]) => Object.keys(bucket).length > 0)
+        .map(([phase, bucket]) => {
+            const items = Object.entries(bucket)
+                .sort((a, b) => b[1] - a[1])
+                .map(([skillId, count]) => `${skillId}×${count}`)
+                .join(' ')
+            return `${phase} ${items}`
+        })
+    lines.push(`技能发动：${skillRows.length > 0 ? skillRows.join('；') : 'none'}`)
+    const macroRows = Object.entries(macroTotals)
+        .filter(([, stat]) => stat.reps > 0)
+        .sort((a, b) => b[1].reps - a[1].reps)
+        .map(([macro, stat]) =>
+            `${macro} 代表${stat.reps} 选中${stat.chosen} 均先验${Math.round(stat.priorSum / stat.reps)} ` +
+            `均推演${stat.medianCount > 0 ? Math.round(stat.medianSum / stat.medianCount) : '-'}`)
+    lines.push(`宏线：${macroRows.length > 0 ? macroRows.join('；') : 'none'}`)
+    const funnelGap = funnelTotals.gapCount > 0
+        ? Math.round(funnelTotals.gapSum / funnelTotals.gapCount * 10) / 10
+        : 0
+    lines.push(`代表漏斗：候选 ${funnelTotals.candidates}，宏线 ${funnelTotals.buckets}，`
+        + `配额丢 ${funnelTotals.perMacroDropped}，分差丢 ${funnelTotals.spreadDropped}，`
+        + `上限丢 ${funnelTotals.limitDropped}，保留次选均差 ${funnelGap}`)
+    if (determinizeTotals.worlds > 0) {
+        const retryRate = Math.round(determinizeTotals.repaired / determinizeTotals.worlds * 1000) / 10
+        const attemptsPer = Math.round(determinizeTotals.attempts / determinizeTotals.worlds * 100) / 100
+        lines.push(`确定化：世界 ${determinizeTotals.worlds}，发牌 ${determinizeTotals.attempts} 次（均 ${attemptsPer}），`
+            + `残留公开矛盾 ${determinizeTotals.violations}，重发 ${determinizeTotals.repaired}（${retryRate}%）`)
+    }
 }
 if (profile === 'strength') {
     const mistakeText = mistakeList.filter((item) => item.count > 0).map((item) => `${item.kind} ${item.count}`).join('，')

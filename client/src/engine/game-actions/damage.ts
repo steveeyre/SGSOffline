@@ -21,10 +21,11 @@ import {
     SkillTrigger,
     SkillType,
     TrickCardName,
+    TrickType,
     TurnPhase,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { type DamageOpts } from '../damage-opts'
-import { addFx, addLog, getActiveGeneral, getAttackRange, maybeChunlaoPickup } from '../game-state'
+import { addFx, addLog, getActiveGeneral, getAttackRange, getHandLimit, maybeChunlaoPickup } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { cardNameLength } from '../card-name-length'
 import {
@@ -39,14 +40,41 @@ import {
 } from './base'
 import { consumeSkillUse } from '../skill-limit'
 import { drawCards, ensureDeck } from '../deck'
-import { getGeneralById, getGeneralName, getGeneralPool, getSkillDefById } from '../generals'
+import { getGeneralById, getGeneralName, getMatchGeneralPool, getSkillDefById } from '../generals'
 import { isSkillSuppressedByWansha, skillBlockedReason } from '../skill-state'
 import { noteDeckDraws, recordDamage, recordKill } from '../combat-stats'
 import { pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
-import { traitsOf } from '../position-score'
 import { BAOZU_SKILL_IDS, CLAN_PREFIXES, clanOf, sameColorPairAvailable } from './base'
 import { GOUDE_DISCARD_HAND, GOUDE_DRAW, baozuSkillOf, cardCategoryLabel, cardKeepValue, currentPhaseKey, currentRound, equipCardsOf, expAliveIdx, expAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, indexOfGeneral, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, noteFenjiActiveLoss, renjieMarksOf, sameClan, seatOrderFrom, spendRenjie, tryResetChain, virtualCardRegistry, zhanshenEffect } from './base'
+import { initDamageTriggers, triggerExpansionDamageHooks, maybeShangshi, triggerLingjuFenxin, triggerJiangJieDiscard, maybeBingyiDiscard, maybeZongxuan, triggerJuejing, triggerDamagePassiveSkills, triggerZhendanDraw, checkKuanshiPrevent, triggerChenqing, maybeShanduanDamage, maybeHuaiyuanDeathTransfer, maybeWeishuDiscard, askLuoying, askJiushiAfterDamage, askJiushiDyingWine, maybeGezhi, mingdianAvailableNames, mingdianCandidates, handleZuDamageHooks, handleZhongshiDamageHooks, maybeTanfengDamage, maybeXieshu, expireXuehenCards, markXieshuDisabled, maybeHuanghan, maybeBaozu, maybeSilunDamage, tongxieMarkActive, pushTongxieDamageAsk, maybeTongxieDamage, maybeXianyingDamage } from './damage-triggers'
+import type { TongxieDamageQueue } from './damage-triggers'
+import { initDying, enterDyingState, handleDeath } from './dying'
+import { maybeXujingShangyuDamage, maybeXujingSpCaixia } from './brawl6-skills'
+import { hongyiOwnerActive } from './brawl7-skills'
+
+/**
+ * 弘仪（羊徽瑜）的伤害时机要发起判定，但判定流程在 judge.ts，而 judge.ts 反过来依赖本文件的
+ * dealDamage。直接 import 会形成 damage → judge → damage 的环，响应表会在 index.ts 完成前被求值，
+ * 所以按 initXxx 的口径注入，避免静态环。
+ */
+type SkillJudgeRequest = (
+    state: GameState,
+    general: GeneralInstance,
+    judgeType: any,
+    judgeName: string,
+    extraContext: Record<string, any>,
+) => boolean
+let requestSkillJudge: SkillJudgeRequest | undefined
+
+export function initDamageJudge(fn: SkillJudgeRequest): void {
+    requestSkillJudge = fn
+}
+
+// 原先在本文件以 export function 声明、现已下沉到 damage-triggers 的符号，
+// 保留出口以维持既有的 import 路径。
+export { askLuoying, chainGeneral, checkKuanshiPrevent, expDrawTo, maybeHuaiyuanDeathTransfer, maybeShanduanDamage, maybeWeishuDiscard, maybeZongxuan, triggerChenqing, triggerDamagePassiveSkills, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerXianfuDamage, triggerYimou, triggerZhendanDraw } from './damage-triggers'
+export { duanchangSkillOptions, resolvePangtongNiepan } from './dying'
 
 /** 武器牌加强：青龙偃月刀在【杀】被无效或抵消后补一次出杀次数 */
 function compensateGreenDragon(state: GameState, attacker: GeneralInstance | null | undefined): void {
@@ -209,7 +237,8 @@ function removeCardFromHandOrEquip(
         askLuoying(state, [card], general)
         maybeChunlaoPickup(state, general, [card])
         checkMingzhe(state, general, card)
-        checkTuntian(state, general)
+        // 传入弃置的牌：回合内弃置【杀】同样触发屯田（制衡、苦肉等主动弃牌路径）
+        checkTuntian(state, general, card)
         triggerLianying(state, general)
         triggerJiangJieDiscard(state, [card])
         maybeZongxuan(state, general, [card])
@@ -315,16 +344,10 @@ export function loseHp(state: GameState, target: GeneralInstance, amount: number
 
 
 // ── 评荐（许劭）──────────────────────────────────────────────
-/** 评荐技能池：整个将池中符合对应时机可发动的技能（不含评荐自身） */
-function pingjianSkillPool(timing: 'action' | 'end' | 'damage' = 'action'): string[] {
-    let pool: { skills: { id: string; type?: SkillType; trigger?: SkillTrigger }[] }[] = []
-    try {
-        pool = getGeneralPool()
-    } catch {
-        pool = getGeneralPool('brawl')
-    }
+/** 评荐技能池：本局武将池中符合对应时机可发动的技能（不含评荐自身） */
+function pingjianSkillPool(state: GameState, timing: 'action' | 'end' | 'damage' = 'action'): string[] {
     const ids = new Set<string>()
-    for (const g of pool) {
+    for (const g of getMatchGeneralPool(state)) {
         for (const s of g.skills) {
             if (timing === 'action' && s.type !== SkillType.ACTIVE) continue
             if (timing === 'end' && s.trigger !== SkillTrigger.ON_TURN_END) continue
@@ -348,7 +371,7 @@ export function maybePingjian(
     if (hasSkill(owner, 'xushao_jie_pingjian')) return
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'xushao_pingjian')) return
     const gained = owner.pingjianGained ?? []
-    const pool = pingjianSkillPool(timing).filter(id => !gained.includes(id))
+    const pool = pingjianSkillPool(state, timing).filter(id => !gained.includes(id))
     if (pool.length === 0) return
     const picks: string[] = []
     const bag = [...pool]
@@ -411,14 +434,13 @@ export function expireXushaoJiePassive(
     general: GeneralInstance,
     trigger: SkillTrigger,
 ): void {
-    const granted = general.xushaoJieGranted
+    const grants = general.xushaoJieGrants ?? []
+    const granted = grants.find(id => getSkillDefById(id)?.trigger === trigger)
     if (!granted) return
     const def = getSkillDefById(granted)
-    if (!def || def.trigger !== trigger) return
     general.acquiredSkills = (general.acquiredSkills ?? []).filter(id => id !== granted)
-    general.xushaoJieGranted = undefined
-    general.xushaoJieGrantedTurn = undefined
-    addLog(state, `【${getGeneralName(general)}】【评鉴】发动【${def.name}】后失去之`)
+    general.xushaoJieGrants = grants.filter(id => id !== granted)
+    addLog(state, `【${getGeneralName(general)}】【评鉴】发动【${def?.name ?? granted}】后失去之`)
 }
 
 /**
@@ -437,11 +459,253 @@ function maybeJilueFangzhu(state: GameState, general: GeneralInstance): void {
         .map(({ idx }) => idx)
     if (candidates.length === 0) return
 
+    // 放逐只在「受到伤害后」结算，此时已损失体力至少为 1；max(1) 明示本次结算不会摸 0 张
     const lost = Math.max(1, general.maxHp - general.hp)
     askChooseTarget(state, general, 'simayi_shen_fangzhu', '极略·放逐',
         `移去1枚“忍”，令一名其他角色摸${lost}张牌并翻面`, candidates, { fangzhuDraw: lost })
 }
 
+
+/**
+ * 伤害修正钩子：供模式层接入全局伤害规则（爬塔模式的〖狂暴〗即用此实现）。
+ * 返回修正后的伤害值，返回 0 视为不造成伤害。钩子摯到比的顺序执行。
+ */
+export interface DamageHookInfo {
+    /** 造成伤害的牌 ID；体力流失等无牌伤害为 undefined */
+    cardId?: string
+    /** 此伤害是否来自【杀】 */
+    fromSlash?: boolean
+    /** 此伤害是否来自【决斗】 */
+    fromDuel?: boolean
+    /** 造成伤害的牌名（能在场上 / 各牌区按 id 找回时才有） */
+    cardName?: string
+    /** 伤害属性（藤甲、火攻连营等依赖它） */
+    nature?: 'normal' | 'fire' | 'thunder'
+}
+
+export type DamageHook = (
+    state: GameState,
+    attacker: GeneralInstance | null,
+    target: GeneralInstance,
+    amount: number,
+    info?: DamageHookInfo,
+) => number
+
+const damageHooks: DamageHook[] = []
+
+/** 注册伤害钩子，返回注销函数；不注册时引擎行为不变 */
+export function registerDamageHook(hook: DamageHook): () => void {
+    damageHooks.push(hook)
+    return () => {
+        const i = damageHooks.indexOf(hook)
+        if (i >= 0) damageHooks.splice(i, 1)
+    }
+}
+
+/** 清空全部伤害钩子（自对弈/检查脚本收尾用） */
+export function clearDamageHooks(): void {
+    damageHooks.length = 0
+}
+
+/** 伤害钩子用的牌名：按实例 id 从各牌区找回，找不到则不判定牌名 */
+function hookCardNameOf(state: GameState, cardId: string): string | undefined {
+    for (const g of state.generals) {
+        const inHand = g.hand.find(c => c.id === cardId)
+        if (inHand) return inHand.name
+        for (const slot of Object.values(EquipSlot)) {
+            const eq = g.equip[slot]
+            if (eq?.id === cardId) return eq.name
+        }
+        const inJudge = g.judgeZone.find(c => c.id === cardId)
+        if (inJudge) return inJudge.name
+    }
+    return state.discard.find(c => c.id === cardId)?.name
+        ?? state.deck.find(c => c.id === cardId)?.name
+}
+
+/** 失路（王瓘）：受到伤害后，摸体力值数张牌，然后令攻击范围内一名角色的一张手牌视为【杀】 */
+function maybeWangguanShilu(state: GameState, general: GeneralInstance): void {
+    if (!general.alive || !hasSkill(general, 'wangguan_shilu')) return
+    const n = Math.max(0, general.hp)
+    if (n > 0) {
+        const drawn = drawForGeneral(state, general, n)
+        general.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(general)}】【失路】摸${drawn.length}张牌`)
+    }
+    const selfIdx = indexOfGeneral(state, general)
+    const cands = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== selfIdx && g.hand.length > 0
+            && getAttackRange(general, g, state.generals).inRange)
+    if (cands.length === 0) return
+    const pick = cands[randomInt(cands.length)]
+    const card = pick.g.hand[randomInt(pick.g.hand.length)]
+    const converted = {
+        ...card,
+        name: BasicCardName.ATTACK,
+        category: CardCategory.BASIC,
+        trickType: undefined,
+        nature: undefined,
+    } as Card
+    const ci = pick.g.hand.findIndex(c => c.id === card.id)
+    if (ci < 0) return
+    pick.g.hand[ci] = converted
+    general.shiluCardId = card.id
+    addLog(state, `【${getGeneralName(general)}】【失路】展示【${getGeneralName(pick.g)}】的${cardFullName(card)}，此牌视为【杀】`)
+}
+
+/** 勤励（王皑）：受到1点伤害后摸一张牌并标记为“勤励”牌 */
+function maybeWangaiQinliDamage(state: GameState, general: GeneralInstance, amount: number): void {
+    if (!general.alive || !hasSkill(general, 'wangai_qinli')) return
+    const times = Math.min(Math.max(1, amount), 3)
+    for (let i = 0; i < times; i++) {
+        if (state.deck.length === 0) return
+        const drawn = drawForGeneral(state, general, 1)
+        general.hand.push(...drawn)
+        general.qinliCardIds = [...(general.qinliCardIds ?? []), ...drawn.map(c => c.id)]
+    }
+    addLog(state, `【${getGeneralName(general)}】【勤励】受到伤害后摸${times}张牌`)
+}
+
+/** 矜谨（SP秦朗）：造成或受到伤害后，调整手牌上限并令伤害来源弃牌，然后摸牌 */
+function maybeQinlangSpJinjin(state: GameState, owner: GeneralInstance, other: GeneralInstance): void {
+    if (!owner.alive || !hasSkill(owner, 'qinlang_sp_jinjin')) return
+    if (owner.jinjinUsesTurn !== state.turnSerial) {
+        owner.jinjinUsesTurn = state.turnSerial
+        owner.jinjinUses = 0
+    }
+    if ((owner.jinjinUses ?? 0) >= 2) return
+    owner.jinjinUses = (owner.jinjinUses ?? 0) + 1
+    const limit = getHandLimit(owner)
+    const x = Math.max(1, Math.abs(limit - owner.hp))
+    owner.handLimitDelta = (owner.handLimitDelta ?? 0) + (owner.hp - limit)
+    let discarded = 0
+    if (other?.alive) {
+        const pool = [
+            ...other.hand,
+            ...Object.values(other.equip).filter((c): c is Card => !!c),
+        ].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
+        for (const c of pool.slice(0, x)) {
+            const removed = removeCardFromHandOrEquip(state, other, c.id)
+            if (!('error' in removed)) discarded++
+        }
+    }
+    const y = Math.max(0, x - discarded)
+    if (y > 0) {
+        const drawn = drawForGeneral(state, owner, y)
+        owner.hand.push(...drawn)
+    }
+    addLog(state, `【${getGeneralName(owner)}】【矜谨】手牌上限调整为体力值，令【${getGeneralName(other ?? owner)}】弃置${discarded}张牌，摸${y}张牌`)
+}
+
+/** 擅专①（曹爽）：对其他角色造成伤害后，将其一张牌置于其判定区 */
+function maybeCaoshuangShanzhuan(
+    state: GameState,
+    attacker: GeneralInstance,
+    target: GeneralInstance,
+): void {
+    if (!attacker.alive || !hasSkill(attacker, 'caoshuang_shanzhuan')) return
+    if (target.judgeZone.length > 0) return
+    const pool = [
+        ...target.hand,
+        ...Object.values(target.equip).filter((c): c is Card => !!c),
+    ]
+    if (pool.length === 0) return
+    const card = pool[randomInt(pool.length)]
+    const removed = removeCardFromHandOrEquip(state, target, card.id)
+    if ('error' in removed) return
+    const red = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+    target.judgeZone.push({
+        ...card,
+        name: red ? TrickCardName.OVERINDULGENCE : TrickCardName.SUPPLY_SHORTAGE,
+        category: CardCategory.TRICK,
+        trickType: TrickType.DELAYED,
+        originalName: card.name,
+        originalCategory: card.category,
+        originalTrickType: card.trickType,
+    } as Card)
+    addLog(state, `【${getGeneralName(attacker)}】【擅专】将【${getGeneralName(target)}】的${cardFullName(card)}置于其判定区，视为【${red ? '乐不思蜀' : '兵粮寸断'}】`)
+}
+
+/** 分敌（闪朱儁）：此【杀】对其造成伤害后，获得其手牌或弃牌堆中的展示牌 */
+function settleShanzhujunFendi(
+    state: GameState,
+    attacker: GeneralInstance | null,
+    target: GeneralInstance,
+    damageCardId?: string,
+): void {
+    if (!attacker || !attacker.alive || !hasSkill(attacker, 'shanzhujun_fendi')) return
+    if (attacker.fendiTargetIndex !== indexOfGeneral(state, target)) return
+    if (damageCardId && attacker.fendiSlashId !== damageCardId) return
+    const ids = attacker.fendiCardIds ?? []
+    attacker.fendiCardIds = []
+    attacker.fendiSlashId = undefined
+    attacker.fendiTargetIndex = undefined
+    const gained: Card[] = []
+    for (const id of ids) {
+        const hi = target.hand.findIndex(c => c.id === id)
+        if (hi >= 0) {
+            gained.push(...target.hand.splice(hi, 1))
+            continue
+        }
+        const di = state.discard.findIndex(c => c.id === id)
+        if (di >= 0) gained.push(...state.discard.splice(di, 1))
+    }
+    if (gained.length === 0) return
+    attacker.hand.push(...gained)
+    addLog(state, `【${getGeneralName(attacker)}】【分敌】获得【${getGeneralName(target)}】的${gained.map(c => cardFullName(c)).join('、')}`)
+}
+
+/** 仁政（骆统）：一次伤害被减少或防止后摸两张牌（同一伤害只结算一次） */
+function notifyRenzhengOnce(state: GameState, done: Set<string>): void {
+    if (done.has('renzheng')) return
+    done.add('renzheng')
+    const owner = state.generals.find(g => g.alive && hasSkill(g, 'luotong_renzheng'))
+    if (!owner) return
+    const drawn = drawForGeneral(state, owner, 2)
+    owner.hand.push(...drawn)
+    addLog(state, `【${getGeneralName(owner)}】【仁政】此次伤害被减少或防止，摸${drawn.length}张牌`)
+}
+
+/** 竭缘可取（弃）的牌：造成伤害取黑色，受到伤害取红色 */
+function isJieyuanCard(card: Card, slot: 'atk' | 'def'): boolean {
+    return slot === 'atk'
+        ? card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
+        : card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+}
+
+/**
+ * 竭缘选项：背水前造成 / 受到伤害都能选，背水后只留一个时机且数值翻倍（摸两张、伤害±2）。
+ * 返回空数组表示该时机已因背水删除。
+ */
+function jieyuanOptions(
+    state: GameState,
+    general: GeneralInstance,
+    slot: 'atk' | 'def',
+): { action: string; label: string }[] {
+    if (general.jieyuanMode && general.jieyuanMode !== slot) return []
+    const doubled = !!general.jieyuanMode
+    const color = slot === 'atk' ? '黑色' : '红色'
+    const options: { action: string; label: string }[] = []
+    if (state.deck.some(c => isJieyuanCard(c, slot))) {
+        options.push({ action: 'gain', label: `获得牌堆中${doubled ? '两' : '一'}张${color}牌` })
+    }
+    if (general.hand.some(c => isJieyuanCard(c, slot))) {
+        options.push({
+            action: 'discard',
+            label: `弃置一张${color}牌，令此伤害${slot === 'atk' ? '+' : '-'}${doubled ? 2 : 1}`,
+        })
+    }
+    if (!general.jieyuanMode) {
+        options.push({
+            action: 'beishui',
+            label: `背水：删除${slot === 'atk' ? '受到伤害' : '造成伤害'}时的效果，令竭缘改为数值翻倍`,
+        })
+    }
+    if (options.length === 0) return []
+    options.push({ action: 'decline', label: '不发动' })
+    return options
+}
 
 export function dealDamage(
     state: GameState,
@@ -453,6 +717,30 @@ export function dealDamage(
     opts?: DamageOpts
 ): void {
     if (!target.alive) return
+    for (const hook of damageHooks) {
+        amount = hook(state, attacker, target, amount, {
+            cardId: damageCardId,
+            fromSlash: opts?.fromSlash,
+            fromDuel: opts?.fromDuel,
+            cardName: damageCardId ? hookCardNameOf(state, damageCardId) : undefined,
+            nature: opts?.nature,
+        })
+    }
+    if (amount <= 0) return
+    // ── 识预（王元姬）：被标记角色本轮下一次对王元姬的伤害被防止
+    //    直接内联而不从 brawl8-skills 导入：那边的结算要用 dealDamage，反向引用会成环
+    if (attacker && attacker !== target && attacker.shiyuGuardOwner !== undefined) {
+        const guardOwner = state.generals[attacker.shiyuGuardOwner]
+        if (attacker.shiyuGuardRound !== (state.roundSerial ?? 0)) {
+            attacker.shiyuGuardOwner = undefined
+            attacker.shiyuGuardRound = undefined
+        } else if (guardOwner === target && guardOwner.alive) {
+            attacker.shiyuGuardOwner = undefined
+            attacker.shiyuGuardRound = undefined
+            addLog(state, `【${getGeneralName(target)}】【识预】防止了【${getGeneralName(attacker)}】的这次伤害`)
+            return
+        }
+    }
     // 酒诗②（界曹植）：需要“受到伤害时”也背面朝上，先记录伤害发生前的状态
     const jiushiFlippedAtDamage = !!target.flipped
     // 绝围（族陆景）：弃置装备牌令此牌无效
@@ -473,6 +761,36 @@ export function dealDamage(
     }
     // 伤害被询问打断后，恢复时会从函数开头重跑；静态修正只结算一次。
     const staticDone = new Set(opts?.staticApplied ?? [])
+    const preAdjustAmount = amount
+    // ── 进谏（骆统）：造成伤害时+1 / 受到伤害时-1，然后本回合下一次反向修正
+    if (amount > 0 && !staticDone.has('jinjian')) {
+        staticDone.add('jinjian')
+        const jinjianTurn = state.turnSerial ?? 0
+        if (attacker && attacker !== target && attacker.alive && hasSkill(attacker, 'luotong_jinjian')) {
+            if (attacker.jinjianPenalty === 'atk' && attacker.jinjianTurn === jinjianTurn) {
+                attacker.jinjianPenalty = undefined
+                amount = Math.max(1, amount - 1)
+                addLog(state, `【${getGeneralName(attacker)}】【进谏】上次已加伤，此次伤害-1`)
+            } else {
+                attacker.jinjianPenalty = 'atk'
+                attacker.jinjianTurn = jinjianTurn
+                amount += 1
+                addLog(state, `【${getGeneralName(attacker)}】【进谏】此伤害+1，本回合下次造成伤害时-1`)
+            }
+        }
+        if (target.alive && hasSkill(target, 'luotong_jinjian')) {
+            if (target.jinjianPenalty === 'def' && target.jinjianTurn === jinjianTurn) {
+                target.jinjianPenalty = undefined
+                amount += 1
+                addLog(state, `【${getGeneralName(target)}】【进谏】上次已减伤，此次伤害+1`)
+            } else if (amount > 1) {
+                target.jinjianPenalty = 'def'
+                target.jinjianTurn = jinjianTurn
+                amount -= 1
+                addLog(state, `【${getGeneralName(target)}】【进谏】此伤害-1，本回合下次受到伤害时+1`)
+            }
+        }
+    }
     const resumeOpts = (extra: DamageOpts = {}): DamageOpts => ({
         ...(opts ?? {}),
         ...extra,
@@ -515,6 +833,13 @@ export function dealDamage(
         staticDone.add('qianxi')
         amount += 1
         addLog(state, `【${getGeneralName(attacker)}】【潜袭】使用展示的牌，伤害+1`)
+    }
+    // 诛（界孙休）：有“诛”的角色受到伤害时，移去“诛”，此伤害+1
+    if (amount > 0 && target.yanzhuMarked && !staticDone.has('yanzhu')) {
+        staticDone.add('yanzhu')
+        target.yanzhuMarked = false
+        amount += 1
+        addLog(state, `【${getGeneralName(target)}】的“诛”被移去，此伤害+1`)
     }
     // 明访（谋蒋干）：展示牌仍在其手牌中时，该角色受到的伤害+1
     if (amount > 0 && !staticDone.has('mingfang')) {
@@ -564,6 +889,32 @@ export function dealDamage(
     }
     const nature = opts?.nature ?? 'normal'
 
+    // ── 覆火②（谋庞统）：造成伤害时，可改为造成等量的火焰伤害
+    if (!opts?.skipFuhuo && amount > 0 && nature !== 'fire'
+        && attacker && attacker !== target && attacker.alive && hasSkill(attacker, 'pangtong_fuhuo')) {
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(attacker),
+            context: {
+                skillId: 'pangtong_fuhuo_convert',
+                skillName: '覆火',
+                description: `将对此伤害改为等量火焰伤害（${amount}点）`,
+                fuhuoAttackerIndex: state.generals.indexOf(attacker),
+                fuhuoTargetIndex: state.generals.indexOf(target),
+                fuhuoAmount: amount,
+                fuhuoCardId: damageCardId,
+                fuhuoOpts: resumeOpts({ skipFuhuo: true }),
+            },
+        })
+        addLog(state, `【${getGeneralName(attacker)}】可发动【覆火】`)
+        return
+    }
+
+    // 誓仇（SP马超）：累计本张【杀】造成的伤害，结算结束后判定是否摸牌
+    if (attacker && damageCardId && attacker.shichouCardId === damageCardId) {
+        attacker.shichouDamage = (attacker.shichouDamage ?? 0) + amount
+    }
+
     // ── 公清（潘濬）：锁定技，伤害来源的攻击范围<3 则此伤害调整为1，>3 则+1
     if (amount > 0 && attacker && attacker !== target && attacker.alive
         && hasSkill(target, 'panjun_gongqing') && !staticDone.has('gongqing')) {
@@ -592,6 +943,47 @@ export function dealDamage(
         staticDone.add('zhanshen2')
         amount += 1
         addLog(state, `【${getGeneralName(attacker)}】【战神】使用【杀】造成的伤害+1`)
+    }
+
+    // ── 摧破（朱儁）：本回合第 X 张牌造成的伤害+X（同一张牌对多个目标都要生效，牌结算结束才清除）
+    if (amount > 0 && attacker && damageCardId && attacker.cuipoBonus?.cardId === damageCardId
+        && !staticDone.has('cuipo')) {
+        staticDone.add('cuipo')
+        const cuipoX = attacker.cuipoBonus.amount
+        amount += cuipoX
+        addLog(state, `【${getGeneralName(attacker)}】【摧破】此牌造成的伤害+${cuipoX}`)
+    }
+    // ── 威风（星张辽）：目标下次受到的伤害+1
+    if (amount > 0 && target.weifengBonus !== undefined) {
+        target.weifengBonus = undefined
+        amount += 1
+        addLog(state, `【${getGeneralName(target)}】因【威风】本次受到的伤害+1`)
+    }
+    // ── 枪舞（张星彩）：乘势，点数与弃置牌相同的【杀】伤害+1
+    if (amount > 0 && attacker && damageCardId && attacker.qiangwuBonusCardId === damageCardId) {
+        amount += 1
+        addLog(state, `【${getGeneralName(attacker)}】【枪舞】乘势，此【杀】伤害+1`)
+    }
+    // ── 凌人（曹婴）：猜对至少一项时，此牌对该目标造成的伤害+1
+    if (amount > 0 && attacker && damageCardId && attacker.lingrenBonusCardId === damageCardId
+        && attacker.lingrenBonusTargetIndex === state.generals.indexOf(target)) {
+        amount += 1
+        addLog(state, `【${getGeneralName(attacker)}】【凌人】猜中手牌类别，此牌造成的伤害+1`)
+    }
+    // ── 无双②（谋吕布）：每回合限一次，对方未使用或打出【杀】/【闪】时此【杀】/【决斗】伤害+1
+    if (amount > 0 && attacker && attacker !== target && (opts?.fromSlash || opts?.fromDuel)
+        && hasSkill(attacker, 'lvbu_mou_wushuang')
+        && attacker.wushuangBonusTurn !== state.turnSerial && !staticDone.has('lvbuMouWushuang')) {
+        staticDone.add('lvbuMouWushuang')
+        attacker.wushuangBonusTurn = state.turnSerial
+        amount += 1
+        addLog(state, `【${getGeneralName(attacker)}】【无双】对方未使用【杀】或【闪】，此伤害+1`)
+    }
+    if (amount > 0 && attacker && damageCardId && attacker.juelieBonusCardId === damageCardId) {
+        // 不对标记做清除：【杀】可能有多个目标，每个目标的伤害都要 +1
+        attacker.juelieKillTurn = state.turnSerial
+        amount += 1
+        addLog(state, `【${getGeneralName(attacker)}】【绝烈】此【杀】伤害+1`)
     }
 
     // ── 恪守（陆抗）：受到/造成伤害时，可弃两张同色手牌令此伤害-1/+1，然后判定
@@ -624,41 +1016,30 @@ export function dealDamage(
         }
     }
 
-    // ── 竭缘（灵雎）：造成/受到伤害时可弃牌修正伤害
+    // ── 竭缘（灵雎）：造成/受到伤害时可摸牌或弃牌修正；背水后只留一个时机且数值翻倍
     if (!opts?.skipJieyuan && amount > 0 && attacker && attacker !== target && attacker.alive) {
         const jyResume = resumeOpts() as Record<string, unknown>
-        if (hasSkill(attacker, 'lingju_jieyuan') && target.hp >= attacker.hp
-            && attacker.hand.some(c => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)) {
+        const owners: { owner: GeneralInstance; slot: 'atk' | 'def'; other: GeneralInstance }[] = []
+        if (hasSkill(attacker, 'lingju_jieyuan')) owners.push({ owner: attacker, slot: 'atk', other: target })
+        if (hasSkill(target, 'lingju_jieyuan')) owners.push({ owner: target, slot: 'def', other: attacker })
+        for (const { owner, slot, other } of owners) {
+            const options = jieyuanOptions(state, owner, slot)
+            if (options.length === 0) continue
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: state.generals.indexOf(attacker),
+                targetGeneralIndex: state.generals.indexOf(owner),
                 context: {
-                    skillId: 'lingju_jieyuan_atk', skillName: '竭缘',
-                    description: `弃置一张黑色手牌，令对【${getGeneralName(target)}】的伤害+1`,
+                    skillId: slot === 'atk' ? 'lingju_jieyuan_atk' : 'lingju_jieyuan_def',
+                    skillName: '竭缘',
+                    description: `对【${getGeneralName(other)}】的${amount}点伤害，选择一项`,
+                    options,
                     jieyuanAttackerIndex: state.generals.indexOf(attacker),
                     jieyuanTargetIndex: state.generals.indexOf(target),
                     jieyuanAmount: amount, jieyuanCardId: damageCardId,
                     jieyuanResumeOpts: jyResume,
                 },
             })
-            addLog(state, `【${getGeneralName(attacker)}】可发动【竭缘】`)
-            return
-        }
-        if (hasSkill(target, 'lingju_jieyuan') && attacker.hp >= target.hp
-            && target.hand.some(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND)) {
-            state.pendingResponseQueue.unshift({
-                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: state.generals.indexOf(target),
-                context: {
-                    skillId: 'lingju_jieyuan_def', skillName: '竭缘',
-                    description: `弃置一张红色手牌，令受到的伤害-1`,
-                    jieyuanAttackerIndex: state.generals.indexOf(attacker),
-                    jieyuanTargetIndex: state.generals.indexOf(target),
-                    jieyuanAmount: amount, jieyuanCardId: damageCardId,
-                    jieyuanResumeOpts: jyResume,
-                },
-            })
-            addLog(state, `【${getGeneralName(target)}】可发动【竭缘】`)
+            addLog(state, `【${getGeneralName(owner)}】可发动【竭缘】`)
             return
         }
     }
@@ -671,8 +1052,7 @@ export function dealDamage(
         return
     }
 
-    // ── 宽释（阚泽）：防止其下一次受到的大于1点的伤害
-    if (amount > 1 && checkKuanshiPrevent(state, target, amount)) return
+    // ── 宽释（阚泽）：改为“受到第2点伤害后回复1点体力”，在伤害结算后处理
 
     // ── 绝情（界张春华）：锁定技，你即将造成的伤害视为失去体力
     // 失去体力没有属性与来源、不触发任何受伤类技能，濒死仍由 loseHp 正常处理
@@ -683,33 +1063,12 @@ export function dealDamage(
         return
     }
 
-    // ── 巧言（李肃）：锁定技，其他角色于你的回合外对你造成伤害时，
-    //    若你有“珠”，则其获得“珠”，否则你防止此伤害，摸一张牌并将一张牌置于武将牌上称为“珠”
-    if (amount > 0 && attacker && attacker !== target && attacker.alive
-        && hasSkill(target, 'lisu_qiaoyan')
-        && state.activeGeneralIndex !== state.generals.indexOf(target)) {
-        const qyPearls = target.generalPile?.length ?? 0
-        if (qyPearls > 0) {
-            // “珠”是李肃武将牌上的那张牌：来源“获得珠”即把这张牌置入其手牌
-            const pearl = target.generalPile!.pop()!
-            attacker.hand.push(pearl)
-            target.pearlMarks = Math.max(0, (target.pearlMarks ?? 1) - 1)
-            attacker.pearlMarks = (attacker.pearlMarks ?? 0) + 1
-            addLog(state, `【${getGeneralName(target)}】发动【巧言】，【${getGeneralName(attacker)}】获得其武将牌上的${cardFullName(pearl)}（“珠”）`)
-        } else {
-            const qyDrawn = drawForGeneral(state, target, 1)
-            target.hand.push(...qyDrawn)
-            target.pearlMarks = (target.pearlMarks ?? 0) + 1
-            const qyCard = lowValueCard(target)
-            if (qyCard) {
-                const qyRemoved = detachCardFromHandOrEquip(state, target, qyCard.id)
-                if (!('error' in qyRemoved)) {
-                    target.generalPile = [...(target.generalPile ?? []), qyCard]
-                }
-            }
-            addLog(state, `【${getGeneralName(target)}】发动【巧言】，防止此伤害，摸${qyDrawn.length}张牌并将一张牌置于武将牌上称为“珠”`)
-            return
-        }
+    // ── 利熏①（李肃）：锁定技，受到伤害时，防止此伤害并获得伤害值数个“珠”
+    if (amount > 0 && hasSkill(target, 'lisu_lixun') && !staticDone.has('lixun')) {
+        staticDone.add('lixun')
+        target.pearlMarks = (target.pearlMarks ?? 0) + amount
+        addLog(state, `【${getGeneralName(target)}】发动【利熏】，防止${amount}点伤害并获得${amount}个“珠”（共${target.pearlMarks}个）`)
+        return
     }
 
     // ── 制蛮（马谡）：对其他角色造成伤害时，可防止此伤害并获得其区域里的一张牌
@@ -845,20 +1204,52 @@ export function dealDamage(
         }
     }
 
-    // ── 天香（小乔）：弃♥手牌防止伤害，再选转移目标与后续效果（红颜：♠也算♥）
-    if (!opts?.skipTianxiang && hasSkill(target, 'xiaoqiao_tianxiang')) {
-        const hasHeart = target.hand.some(c =>
+    // ── 弘仪（羊徽瑜）：被标记的角色造成伤害时，其判定，红色受伤角色摸一张牌，黑色此伤害-1
+    if (amount > 0 && attacker && attacker !== target && attacker.alive
+        && attacker.hongyiOwnerIndex !== undefined && !staticDone.has('hongyi')) {
+        const hongyiOwner = hongyiOwnerActive(state, attacker.hongyiOwnerIndex)
+        if (!hongyiOwner || !requestSkillJudge) {
+            attacker.hongyiOwnerIndex = undefined
+            attacker.hongyiOwnerTurn = undefined
+        } else {
+            staticDone.add('hongyi')
+            // 判定可能被改判介入，伤害由 resolveSkillJudge 的 'hongyi' 分支接着结算
+            requestSkillJudge(state, attacker, 'hongyi', '弘仪', {
+                hongyiResume: {
+                    attackerIndex: state.generals.indexOf(attacker),
+                    targetIndex: state.generals.indexOf(target),
+                    amount,
+                    cardId: damageCardId,
+                    opts: resumeOpts(),
+                },
+            })
+            return
+        }
+    }
+
+    // ── 天香（小乔/界小乔）：弃♥牌防止伤害，再选转移目标与后续效果（红颜：♠也算♥）
+    // 界小乔的“一张♥牌”含装备区；普通小乔仍只弃手牌
+    const jieTianxiang = hasSkill(target, 'xiaoqiao_jie_tianxiang')
+    if (!opts?.skipTianxiang && (jieTianxiang || hasSkill(target, 'xiaoqiao_tianxiang'))) {
+        const txHearts = [
+            ...target.hand,
+            ...(jieTianxiang
+                ? Object.values(target.equip).filter((c): c is Card => !!c)
+                : []),
+        ].filter(c =>
             c.suit === CardSuit.HEART ||
-            (c.suit === CardSuit.SPADE && hasSkill(target, 'xiaoqiao_hongyan'))
+            (c.suit === CardSuit.SPADE && hasSkill(target, 'xiaoqiao_hongyan')),
         )
-        if (hasHeart) {
+        if (txHearts.length > 0) {
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(target),
                 context: {
-                    skillId: 'xiaoqiao_tianxiang',
+                    skillId: jieTianxiang ? 'xiaoqiao_jie_tianxiang' : 'xiaoqiao_tianxiang',
                     skillName: '天香',
-                    description: '弃1张♥手牌，防止此伤害并选择另一角色',
+                    description: jieTianxiang
+                        ? '弃1张♥牌（手牌或装备区），防止此伤害并选择另一角色'
+                        : '弃1张♥手牌，防止此伤害并选择另一角色',
                     damageAmount: amount,
                     attackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
                     damageCardId,
@@ -869,9 +1260,31 @@ export function dealDamage(
         }
     }
 
+    // ── 别君②（李婉）：手牌中没有本回合以此法获得的牌时，可翻面防止此伤害
+    if (!opts?.skipBiejun && amount > 0 && target.alive
+        && hasSkill(target, 'liwan_biejun')
+        && target.biejunPreventTurn !== state.turnSerial
+        && !(target.biejunGivenTurn === state.turnSerial
+            && target.hand.some(c => (target.biejunGivenIds ?? []).includes(c.id)))) {
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(target),
+            context: {
+                skillId: 'liwan_biejun', skillName: '别君',
+                description: `翻面，防止此${amount}点伤害`,
+                biejunPrevent: true,
+                biejunAmount: amount,
+                biejunAttackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
+                biejunCardId: damageCardId,
+                biejunResumeOpts: resumeOpts({ skipBiejun: true }),
+            },
+        })
+        return // 中断伤害，等待响应
+    }
+
     // ── 帷幕②（界贾诩）：你的回合内受到伤害时，防止此伤害并摸伤害值两倍的牌
-    if (amount > 0 && !opts?.skipWeimu && hasSkill(target, 'jiaxu_weimu')
-        && target.generalId === 'jiaxu_jie'
+    // 用界版技能 id 判定形态：奇技授予的【帷幕】同样生效，普通贾诩不会误触发
+    if (amount > 0 && !opts?.skipWeimu && hasSkill(target, 'jiaxu_jie_weimu')
         && state.activeGeneralIndex === state.generals.indexOf(target)) {
         const wmCards = drawForGeneral(state, target, amount * 2)
         target.hand.push(...wmCards)
@@ -888,6 +1301,7 @@ export function dealDamage(
         amount -= absorbed
         if (target.armorPoints === 0) armorBroken = absorbed
         addLog(state, `【${getGeneralName(target)}】的护甲抵消${absorbed}点伤害（剩余护甲 ${target.armorPoints}）`)
+        if (absorbed > 0) notifyRenzhengOnce(state, staticDone)
         if (amount <= 0) return
     }
 
@@ -914,8 +1328,31 @@ export function dealDamage(
             amount,
         })
     }
+    if (amount > 0 && amount < preAdjustAmount) notifyRenzhengOnce(state, staticDone)
     target.hp -= amount
     recordDamage(state, attacker, target, amount)
+    // ── 覆火①（谋庞统）：造成或受到火焰伤害后摸一张牌
+    if (amount > 0 && nature === 'fire') {
+        const fuhuoDrawers = new Set<GeneralInstance>()
+        if (attacker && attacker.alive && hasSkill(attacker, 'pangtong_fuhuo')) fuhuoDrawers.add(attacker)
+        if (target.alive && hasSkill(target, 'pangtong_fuhuo')) fuhuoDrawers.add(target)
+        for (const owner of fuhuoDrawers) {
+            const fuhuoDrawn = drawForGeneral(state, owner, 1)
+            owner.hand.push(...fuhuoDrawn)
+            addLog(state, `【${getGeneralName(owner)}】【覆火】因火焰伤害摸${fuhuoDrawn.length}张牌`)
+        }
+    }
+    // 领戍②（谋淳于琼）：每回合首次造成或受到伤害后，随机获得一张本回合进入弃牌堆的牌
+    if (amount > 0) {
+        if (attacker && attacker !== target) maybeLingshuDamageGain(state, attacker)
+        maybeLingshuDamageGain(state, target)
+        // 顽抗（谋淳于琼）：记录本回合对其造成过伤害的角色
+        if (attacker && attacker !== target && hasSkill(target, 'chunyuqiong_mou_wankang')) {
+            target.wankangSources = [...new Set([
+                ...(target.wankangSources ?? []), indexOfGeneral(state, attacker),
+            ])]
+        }
+    }
     // 忍戒（神司马懿）：锁定技，受到伤害后获得 X 枚“忍”（X 为伤害值）
     if (amount > 0 && hasSkill(target, 'simayi_shen_renjie')) {
         target.renjieMarks = renjieMarksOf(target) + amount
@@ -1025,7 +1462,19 @@ export function dealDamage(
     if (target.hp <= 0) triggerJuejing(state, target, 'enter')
     const atkName = attacker ? getGeneralName(attacker) : '效果'
     const tgtName = getGeneralName(target)
-    addLog(state, `【${tgtName}】受到 ${amount} 点伤害，剩余 ${Math.max(0, target.hp)}/${target.maxHp}`)
+    addLog(state, `【${tgtName}】受到 ${amount} 点伤害，剩余 ${Math.max(0, target.hp)}/${target.maxHp}`, {
+        // 伤害行的座位在这里是已知的：写成结构化字段，战略层的“谁在挨打”
+        // 统计就不必再从中文名字反查（同名武将反查会归错人）
+        visual: 'damage',
+        targetSeats: [state.generals.indexOf(target)],
+    })
+
+    // ── 龙临（闪赵云）：因【龙临】的【决斗】受到伤害后，本阶段使用的下一张牌只能指定自己为目标
+    if (target.longlinDuelCardId && damageCardId === target.longlinDuelCardId) {
+        target.longlinDuelCardId = undefined
+        target.onlySelfTargetPhase = true
+        addLog(state, `【${tgtName}】【龙临】受到决斗伤害，本阶段使用的下一张牌只能指定自己为目标`)
+    }
 
     // ── 狭援（谋于禁）：此次伤害令其失去全部护甲后，可弃两张手牌令其重新获得失去的护甲
     if (armorBroken > 0 && target.alive) {
@@ -1079,7 +1528,7 @@ export function dealDamage(
 
     // ── 耀武（界华雄）：锁定技，受到牌造成的伤害时，红牌由伤害来源摸一张，否则自己摸一张
     if (amount > 0 && target.alive && damageCardId && hasSkill(target, 'huaxiong_yaowu')) {
-        const srcCard = findCardAnywhere(state, damageCardId)
+        const srcCard = findCardAnywhere(state, damageCardId) ?? virtualCardRegistry.get(damageCardId)
         const isRed = !!srcCard && (srcCard.suit === CardSuit.HEART || srcCard.suit === CardSuit.DIAMOND)
         const drawer = isRed ? attacker : target
         if (drawer && drawer.alive) {
@@ -1137,6 +1586,25 @@ export function dealDamage(
     if (target.alive && target.hp > 0) {
         // 亢锐（张翼-竞）：本回合首次受伤
         maybeKangrui(state, target, amount)
+
+        // 失路（王瓘）：受到伤害后摸体力值数张牌，并令一名角色一张手牌视为【杀】
+        maybeWangguanShilu(state, target)
+        // 勤励（王皑）：受到1点伤害后摸一张并标记为“勤励”牌
+        maybeWangaiQinliDamage(state, target, amount)
+        // 矜谨（SP秦朗）：造成或受到伤害后
+        if (attacker && attacker !== target) maybeQinlangSpJinjin(state, target, attacker)
+        // 赏誉①（SP许靖）：标记的【杀】造成伤害后，许靖与使用者各摸一张牌
+        maybeXujingShangyuDamage(state, attacker, damageCardId)
+        // 才瑕（SP许靖）：造成或受到伤害后，摸至多 X 张牌
+        maybeXujingSpCaixia(state, target)
+        if (attacker && attacker !== target) maybeXujingSpCaixia(state, attacker)
+        if (attacker && attacker !== target && attacker.alive) {
+            maybeQinlangSpJinjin(state, attacker, target)
+            // 擅专①（曹爽）：对其他角色造成伤害后，将其一张牌置于其判定区
+            maybeCaoshuangShanzhuan(state, attacker, target)
+        }
+        // 分敌（闪朱儁）：此【杀】造成伤害后获得展示过的牌
+        settleShanzhujunFendi(state, attacker, target, damageCardId)
 
         // 先著（闪张郃）：此【杀】造成伤害后，可使用本次弃置的牌
         if (attacker && attacker.alive && damageCardId && attacker.xianzhuSlashId === damageCardId
@@ -1247,25 +1715,11 @@ export function dealDamage(
             addLog(state, `【${tgtName}】可发动【遗计】（${amount}次）`)
         }
 
-        // 审时（蒯良蒯越）：阴面——受到其他角色造成的伤害后，观看其手牌并交给其一张牌
-        if (attacker && attacker !== target && target.hand.length > 0
-            && target.shenshiYin === true && hasSkill(target, 'kuailiang_shenshi')) {
-            state.pendingResponseQueue.unshift({
-                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: state.generals.indexOf(target),
-                context: {
-                    skillId: 'kuailiang_shenshi_yin',
-                    skillName: '审时',
-                    description: `观看【${getGeneralName(attacker)}】的手牌，然后交给其一张牌`,
-                    shenshiAttackerIndex: state.generals.indexOf(attacker),
-                    candidateCardIds: target.hand.map((c) => c.id),
-                },
-            })
-            addLog(state, `【${tgtName}】可发动【审时】（阴）`)
-        }
-
         // 刚烈（夏侯惇 / 夏侯惇-竞）：每受1点伤害可发动一次
         queueGangliePrompts(state, target, attacker, amount)
+
+        // 解围①（谋曹仁）：受到伤害后若武将牌背面朝上，选择翻面或获得1点护甲
+        queueCaorenMouJieweiPrompt(state, target)
 
         // 忘隙（界李典）：造成或受到 1 点伤害后，可摸两张牌并交给对方一张
         if (attacker && attacker !== target) {
@@ -1307,15 +1761,18 @@ export function dealDamage(
             }
         }
 
-        // 智愚（荀攸）：受伤后可摸一张牌，若手牌颜色均相同，伤害来源弃一张手牌
-        if (hasSkill(target, 'xunyou_zhiyu')) {
+        // 智愚（荀攸 / 界荀攸）：受伤后可摸一张牌；界版无论颜色都令伤害来源弃一张手牌
+        const zhiyuJie = hasSkill(target, 'xunyou_jie_zhiyu')
+        if (zhiyuJie || hasSkill(target, 'xunyou_zhiyu')) {
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(target),
                 context: {
-                    skillId: 'xunyou_zhiyu',
+                    skillId: zhiyuJie ? 'xunyou_jie_zhiyu' : 'xunyou_zhiyu',
                     skillName: '智愚',
-                    description: '摸一张牌并展示手牌；若颜色均相同，伤害来源弃一张手牌',
+                    description: zhiyuJie
+                        ? '摸一张牌并展示手牌，然后令伤害来源弃一张手牌'
+                        : '摸一张牌并展示手牌；若颜色均相同，伤害来源弃一张手牌',
                     attackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
                 },
             })
@@ -1416,7 +1873,7 @@ export function dealDamage(
             addLog(state, `【${getGeneralName(target)}】可发动【称象】（${cxTimes}次）`)
         }
 
-        // 恢拓（曹叡）：受到伤害后，令一名角色判定，红色回复1点体力，黑色摸X张牌
+        // 恢拓（界曹叡）：受到伤害后，令一名角色判定，红色回复1点体力，黑色摸X张牌
         if (hasSkill(target, 'caorui_huituo') && state.deck.length > 0 && target.alive) {
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -1429,6 +1886,26 @@ export function dealDamage(
                 },
             })
             addLog(state, `【${getGeneralName(target)}】可发动【恢拓】`)
+        }
+
+        // 明鉴（界曹叡）：被明鉴的角色于其下个回合首次造成伤害后，界曹叡可以发动一次【恢拓】
+        if (amount > 0 && attacker && attacker !== target && attacker.mingjianHuituoOwner !== undefined
+            && state.activeGeneralIndex === state.generals.indexOf(attacker)) {
+            const mjOwner = state.generals[attacker.mingjianHuituoOwner]
+            attacker.mingjianHuituoOwner = undefined
+            if (mjOwner?.alive && hasSkill(mjOwner, 'caorui_huituo') && state.deck.length > 0) {
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                    targetGeneralIndex: state.generals.indexOf(mjOwner),
+                    context: {
+                        skillId: 'caorui_huituo',
+                        skillName: '恢拓',
+                        description: `【${getGeneralName(attacker)}】首次造成伤害，令一名角色判定：红色其回复1点体力；黑色其摸X张牌`,
+                        huituoAmount: amount,
+                    },
+                })
+                addLog(state, `【${getGeneralName(mjOwner)}】【明鉴】令【${getGeneralName(attacker)}】首次造成伤害，可发动【恢拓】`)
+            }
         }
     }
 
@@ -1550,199 +2027,107 @@ export function dealDamage(
 }
 
 
+/** 领戍②（谋淳于琼）：每回合首次造成或受到伤害后，随机获得一张本回合进入弃牌堆的牌 */
+function maybeLingshuDamageGain(state: GameState, general: GeneralInstance): void {
+    if (!general.alive || !hasSkill(general, 'chunyuqiong_mou_lingshu')) return
+    if (general.lingshuTurn === state.turnSerial) return
+    general.lingshuTurn = state.turnSerial
+    const pool = state.discard.filter(c => c.discardTurn === state.turnSerial)
+    if (pool.length === 0) return
+    const card = pool[randomInt(pool.length)]
+    const idx = state.discard.indexOf(card)
+    if (idx >= 0) state.discard.splice(idx, 1)
+    general.hand.push(card)
+    addLog(state, `【${getGeneralName(general)}】【领戍】获得本回合进入弃牌堆的${cardFullName(card)}`)
+}
+
 /**
  * 濒死处理：从濒死者开始逆时针询问每个角色是否使用桃
  * 简化实现：自动检查所有角色手中的桃
  * TODO: 完整实现需要异步响应链
  */
-function enterDyingState(
-    state: GameState,
-    attacker: GeneralInstance | null,
-    target: GeneralInstance,
-    damageCardId?: string,
-    damageAmount: number = 1,
-    /** 因失去体力（非伤害）进入濒死时为 false：被救活后不触发受伤类技能 */
-    fromDamage: boolean = true,
-    /** 酒诗②（界曹植）：受到此伤害时是否背面朝上 */
-    flippedAtDamage: boolean = !!target.flipped,
-): void {
-    // 不屈（周泰）：濒死时翻一张牌堆顶置于武将牌上称为“创”，点数不与已有“创”重复则回复至1体力
-    if (target.alive && hasSkill(target, 'zhoutai_buqu') && ensureDeck(state)) {
-        const chuang = state.deck.shift()!
-        const pile = target.generalPile ?? (target.generalPile = [])
-        const chuangDup = pile.some(c => c.value === chuang.value)
-        if (chuangDup) {
-            state.discard.push(chuang)
-            addLog(state, `【${getGeneralName(target)}】【不屈】翻出${cardFullName(chuang)}，点数与已有“创”重复，置入弃牌堆`)
-        } else {
-            pile.push(chuang)
-            target.hp = Math.max(target.hp, 1)
-            addLog(state, `【${getGeneralName(target)}】【不屈】翻出${cardFullName(chuang)}，置于武将牌上称为“创”（${pile.length}），体力回复至1点`)
-            return
-        }
-    }
-
-    const tgtName = getGeneralName(target)
-
-    // 陈情（SP蔡文姬）：一名角色进入濒死状态时
-    triggerChenqing(state, target)
-
-    // 涅槃（谋庞统）：限定技，濒死时弃置区域内所有牌，摸两张，体力回复至2，复原武将牌并修改【连环】
-    if (target.alive && hasSkill(target, 'pangtong_niepan') && !target.usedLimitedSkills.includes('pangtong_niepan')) {
-        const removed: Card[] = [...target.hand]
-        const lostEquips: Card[] = []
-        target.hand = []
-        for (const slot of Object.values(EquipSlot)) {
-            if (!target.equip[slot]) continue
-            const eq = target.equip[slot]!
-            removed.push(eq)
-            lostEquips.push(eq)
-            clearEquipSlot(state, target, slot)
-            triggerXiaoji(state, target)
-        }
-        removed.push(...target.judgeZone.splice(0))
-        state.discard.push(...removed)
-        for (const eq of lostEquips) triggerNishou(state, target, eq)
-        target.usedLimitedSkills.push('pangtong_niepan')
-        target.flipped = false
-        target.chained = false
-        target.hp = 2
-        target.lianhuanModified = true
-        const npDrawn = drawCards(state, 2)
-        target.hand.push(...npDrawn)
-        addLog(state, `【${tgtName}】发动【涅槃】，弃置${removed.length}张牌，回复至2点体力并摸${npDrawn.length}张牌，修改【连环】`)
-        return
-    }
-
-    addLog(state, `【${tgtName}】进入濒死状态！`)
-    // 还阴（族荀采）：锁定技，进入濒死状态时将手牌摸至四张
-    if (hasSkill(target, 'xuncai_zu_huanyin') && target.hand.length < 4) {
-        const hyNeed = 4 - target.hand.length
-        const hyDrawn = drawForGeneral(state, target, hyNeed)
-        target.hand.push(...hyDrawn)
-        addLog(state, `【${tgtName}】【还阴】将手牌摸至四张，摸${hyDrawn.length}张牌`)
-    }
-    // 挟术（族钟会）：本回合有角色进入过濒死状态，本回合此技能失效
-    markXieshuDisabled(state)
-
-    // 建立逆时针询问顺序（从濒死者自己开始）
-    const aliveGenerals = state.generals.filter(g => g.alive || g === target)
-    const targetPos = aliveGenerals.indexOf(target)
-
-    // 贾诩完杀：锁定技，你的回合内，除你以外，不处于濒死状态的角色不能使用【桃】
-    // → 濒死者本人 与 完杀拥有者本人 仍然都留在询问队列中
-    const activeGeneral = getActiveGeneral(state)
-    const wanshaOwner = activeGeneral && activeGeneral.alive
-        && (hasSkill(activeGeneral, 'jiaxu_wansha')
-            || (hasSkill(activeGeneral, 'simayi_shen_wansha') && renjieMarksOf(activeGeneral) > 0))
-        ? activeGeneral
-        : undefined
-    // 极略·完杀（神司马懿）：发动一次移去 1 枚“忍”
-    if (wanshaOwner && !hasSkill(wanshaOwner, 'jiaxu_wansha')
-        && hasSkill(wanshaOwner, 'simayi_shen_wansha')) {
-        spendRenjie(state, wanshaOwner)
-    }
-
-    const askOrder: number[] = [] // 存储 generals 数组中的下标
-    for (let i = 0; i < aliveGenerals.length; i++) {
-        const idx = (targetPos - i + aliveGenerals.length) % aliveGenerals.length
-        const g = aliveGenerals[idx]
-
-        if (wanshaOwner && g !== target && g !== wanshaOwner) {
-            continue
-        }
-
-        askOrder.push(state.generals.indexOf(g))
-    }
-
-    if (askOrder.length === 0) {
-        // 无人可询问，直接死亡
-        handleDeath(state, attacker, target)
-        return
-    }
-
-    // 设置第一个被询问者的 PendingResponse
-    const firstAskerIdx = askOrder[0]
-    const remainingAskers = askOrder.slice(1)
-
-    state.pendingResponseQueue.unshift({
-        type: ResponseType.PEACH_SAVE_ASK,
-        targetGeneralIndex: firstAskerIdx,
-        context: {
-            dyingGeneralIndex: state.generals.indexOf(target),
-            attackerGeneralIndex: attacker ? state.generals.indexOf(attacker) : -1,
-            remainingAskers,
-            neededHp: 1 - target.hp, // 需要恢复的体力数
-            damageCardId, // 传递伤害卡牌 ID 用于被救后触发被动技能
-            damageAmount, // 传递伤害量用于遗计等技能
-            // 失去体力导致的濒死不是“受伤”，被救活后不触发遗计/刚烈等受伤类技能
-            dyingFromDamage: fromDamage,
-            damageFlippedAt: flippedAtDamage,
-        },
-    })
-
-    addLog(state, `请【${getGeneralName(state.generals[firstAskerIdx])}】选择是否使用【桃】救援【${tgtName}】`)
-
-    // 酒诗①（界曹植）：濒死需要【酒】时，若正面朝上可翻面视为使用【酒】
-    askJiushiDyingWine(state, target)
-
-    // 死谏（势田丰）：进入濒死状态时
-    maybeTianfengSijian(state, target)
-
-    // 仁心（界曹冲）：其他角色进入濒死状态时，可翻面并弃置一张装备牌，令其将体力回复至1点
-    for (const rxOwner of state.generals) {
-        if (!rxOwner.alive || rxOwner === target) continue
-        if (!hasSkill(rxOwner, 'caochong_renxin')) continue
-        // 完杀②（界贾诩）：濒死期间其他角色的非锁定技失效
-        if (isSkillSuppressedByWansha(state, rxOwner)) continue
-        const rxHasEquip = Object.values(rxOwner.equip).some((c) => !!c)
-            || rxOwner.hand.some((c) => c.category === CardCategory.EQUIPMENT)
-        if (!rxHasEquip) continue
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(rxOwner),
-            context: {
-                skillId: 'caochong_renxin',
-                skillName: '仁心',
-                description: `翻面并弃置一张装备牌，令【${tgtName}】将体力回复至1点`,
-                renxinTargetIndex: state.generals.indexOf(target),
-            },
-        })
-        addLog(state, `【${getGeneralName(rxOwner)}】可发动【仁心】`)
-    }
-
-    // 保族（族钟会 / 族钟毓 / 族钟繇）：一名同族角色进入濒死状态时，可令其横置并回复1点体力
-    maybeBaozu(state, target)
-}
-
-
+/**
+ * 涅槃（谋庞统）的结算：限定技，弃置区域内所有牌，摸两张，体力回复至2，复原武将牌并修改【连环】。
+ * 发动即结束本次濒死，因此要作废其余针对该角色的救援询问，并补触发受伤后的被动技。
+ */
+/** 濒死已被技能救活：作废其余针对该角色的救援询问（桃 / 仁心 / 保族 / 陈情 / 酒诗） */
 /**
  * 从濒死被救活后触发受伤被动技能（遗计/奸雄/反馈/刚烈）
  * 在 dealDamage 中 target.hp <= 0 时被动不触发，被救后在此补充触发
  */
-/** 刚烈（夏侯惇 / 夏侯惇-竞）：受伤后排队发动；竞版令任意敌方角色判定，不要求伤害来源 */
+/** 解围①（谋曹仁）：受到伤害后，若武将牌背面朝上，可选择翻面或获得1点护甲（每次伤害只问一次） */
+function queueCaorenMouJieweiPrompt(state: GameState, target: GeneralInstance): void {
+    if (!target.alive || !hasSkill(target, 'caoren_mou_jiewei')) return
+    if (!target.flipped) return
+    const ownerIdx = state.generals.indexOf(target)
+    if (state.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'caoren_mou_jiewei'
+        && p.targetGeneralIndex === ownerIdx)) return
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: ownerIdx,
+        context: {
+            skillId: 'caoren_mou_jiewei',
+            skillName: '解围',
+            description: '选择一项：1.翻面；2.获得1点“护甲”',
+            options: [
+                { action: 'flip', label: '翻面' },
+                { action: 'armor', label: '获得1点“护甲”' },
+            ],
+        },
+    })
+    addLog(state, `【${getGeneralName(target)}】可发动【解围】`)
+}
+
+/** 刚烈（夏侯惇 / 夏侯惇-竞）：受伤后排队发动；竞版先选一名其他角色再判定，不要求伤害来源 */
 function queueGangliePrompts(
     state: GameState,
     target: GeneralInstance,
     attacker: GeneralInstance | null | undefined,
     amount: number,
 ): void {
+    // 谋夏侯惇【刚烈】不用判定牌，先于牌堆检查处理：一次伤害只问一次
+    if (target.alive && hasSkill(target, 'xiahoudun_mou_ganglie')) {
+        if (!attacker || !attacker.alive) return
+        const mouOwnerIdx = state.generals.indexOf(target)
+        const mouSrcIdx = state.generals.indexOf(attacker)
+        const areaOf = (g: GeneralInstance) =>
+            g.hand.length + Object.values(g.equip).filter(Boolean).length + g.judgeZone.length
+        const canDiscard = areaOf(target) > 0 || (attacker !== target && areaOf(attacker) > 0)
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: mouOwnerIdx,
+            context: {
+                skillId: 'xiahoudun_mou_ganglie',
+                skillName: '刚烈',
+                description: '选择一项执行：1.弃置你或伤害来源的一张牌；2.对伤害来源造成1点伤害',
+                options: [
+                    ...(canDiscard ? [{ action: 'ganglie_mou_option1', label: '弃置你或伤害来源的一张牌' }] : []),
+                    { action: 'ganglie_mou_option2', label: `对【${getGeneralName(attacker)}】造成1点伤害` },
+                ],
+                ganglieMouOwnerIndex: mouOwnerIdx,
+                ganglieMouSourceIndex: mouSrcIdx,
+            },
+        })
+        addLog(state, `【${getGeneralName(target)}】可发动【刚烈】`)
+        return
+    }
     if (!target.alive || state.deck.length === 0) return
     const tgtName = getGeneralName(target)
     if (hasSkill(target, 'xiahoudun_jing_ganglie')) {
-        const hasEnemy = state.generals.some(g => g.alive && g.faction !== target.faction)
-        if (!hasEnemy) return
-        // 文本为“当你受到伤害后”：按伤害事件发动一次，不按点数拆成多次
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(target),
-            context: {
-                skillId: 'xiahoudun_jing_ganglie',
-                skillName: '刚烈',
-                description: '令一名敌方角色判定，非♥则其弃2张手牌或受1点伤害',
-            },
-        })
-        addLog(state, `【${tgtName}】可发动【刚烈】`)
+        // 文本为“当你受到1点伤害后”：按点数逐次询问；判定对象由夏侯惇自己选
+        if (!state.generals.some(g => g.alive && g !== target)) return
+        for (let gi = 0; gi < amount; gi++) {
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: state.generals.indexOf(target),
+                context: {
+                    skillId: 'xiahoudun_jing_ganglie',
+                    skillName: '刚烈',
+                    description: `选择一名其他角色判定：红色你对其造成1点伤害、黑色你弃其一张牌（第${gi + 1}/${amount}次）`,
+                },
+            })
+        }
+        addLog(state, `【${tgtName}】可发动【刚烈】（${amount}次）`)
         return
     }
     if (!attacker || !hasSkill(target, 'xiahoudun_ganglie')) return
@@ -1779,175 +2164,8 @@ function queueQianlongPrompt(state: GameState, target: GeneralInstance): void {
     addLog(state, `【${getGeneralName(target)}】可发动【潜龙】`)
 }
 
+/** 断肠（界蔡文姬）：目标可失去的技能项（锁定/限定/觉醒技与已失去的技能不可选） */
 /** 处理角色死亡：弃置所有牌、击杀奖励 */
-function handleDeath(
-    state: GameState,
-    attacker: GeneralInstance | null,
-    target: GeneralInstance
-): void {
-    target.alive = false
-    target.hp = 0
-    const killer = attacker && attacker !== target ? attacker : null
-    recordKill(state, killer, target)
-    // 连破（神司马懿）：记录本回合杀死过角色，回合结束时据此获得额外回合
-    if (killer && hasSkill(killer, 'simayi_shen_lianpo')) {
-        killer.lianpoKillTurn = state.turnSerial
-    }
-    // 击杀/阵亡动效：界面据此播放连斩与阵亡特效
-    addFx(state, {
-        kind: 'death',
-        actor: killer ? state.generals.indexOf(killer) : undefined,
-        targets: [state.generals.indexOf(target)],
-    })
-    const tgtName = getGeneralName(target)
-    addLog(state, `【${tgtName}】阵亡！`)
-
-    // 断肠（界蔡文姬）：死亡时你指定一名角色，其选择失去一个武将技能；优先敌方能力最强者
-    if (hasSkill(target, 'caiwenji_jie_duanchang')) {
-        const dcPower = (g: GeneralInstance): number => {
-            const def = getGeneralById(g.generalId)
-            if (!def) return 0
-            const t = traitsOf(def)
-            return t.offense + t.control + t.support + t.tempo + t.survive * 0.5 - t.fragile * 0.5
-        }
-        // 断肠只在还有敌方角色时发生（敌方全灭即游戏结束），所以只从敌方里选能力最强者
-        const dcVictim = state.generals
-            .filter(g => g.alive && g !== target && g.faction !== target.faction)
-            .sort((a, b) => dcPower(b) - dcPower(a))[0]
-        if (dcVictim) {
-            const dcLost = dcVictim.lostSkills ?? []
-            const dcOptions = (getGeneralById(dcVictim.generalId)?.skills ?? [])
-                .filter(s => s.type !== SkillType.LOCKED && s.type !== SkillType.LIMITED
-                    && s.type !== SkillType.AWAKENED && !dcLost.includes(s.id))
-                .map(s => ({ action: s.id, label: `失去【${s.name}】` }))
-            if (dcOptions.length > 0) {
-                state.pendingResponseQueue.push({
-                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                    targetGeneralIndex: state.generals.indexOf(dcVictim),
-                    context: {
-                        skillId: 'caiwenji_jie_duanchang', skillName: '断肠',
-                        description: `【${tgtName}】的【断肠】：选择失去一个武将技能`,
-                        options: dcOptions,
-                    },
-                })
-                addLog(state, `【${tgtName}】【断肠】：【${getGeneralName(dcVictim)}】选择失去一个技能`)
-            }
-        }
-    }
-
-    // 送丧（SP庞统）：限定技，其他角色死亡时，可回复1点体力（否则加1点体力上限）并获得【展骥】
-    for (const ss of state.generals) {
-        if (!ss.alive || ss === target) continue
-        if (!hasSkill(ss, 'pangtong_sp_songsang')) continue
-        if (ss.usedLimitedSkills.includes('pangtong_sp_songsang')) continue
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(ss),
-            context: {
-                skillId: 'pangtong_sp_songsang', skillName: '送丧',
-                description: ss.hp < ss.maxHp
-                    ? '回复1点体力并获得【展骥】'
-                    : '加1点体力上限并获得【展骥】',
-            },
-        })
-        addLog(state, `【${getGeneralName(ss)}】可发动【送丧】`)
-    }
-
-    // 燃己（谋姜维）：杀死角色后解除体力回复限制
-    if (attacker && attacker !== target && attacker.noRecoverUntilKill) {
-        attacker.noRecoverUntilKill = false
-        addLog(state, `【${getGeneralName(attacker)}】杀死角色，【燃己】的体力回复限制解除`)
-    }
-
-    // 戚乱（何太后）：记录本回合击杀数与死亡数
-    if (attacker && attacker !== target) {
-        const killerIdx = state.generals.indexOf(attacker)
-        if (killerIdx >= 0) {
-            const counts = state.turnKillCounts ?? []
-            counts[killerIdx] = (counts[killerIdx] ?? 0) + 1
-            state.turnKillCounts = counts
-        }
-    }
-    state.turnDeathCount = (state.turnDeathCount ?? 0) + 1
-
-    // 仇决（文鸯）：杀死其他角色后，加1点体力上限、摸两张牌，本回合【却敌】次数上限+1
-    if (attacker && attacker !== target && attacker.alive && hasSkill(attacker, 'wenyang_qiujue')) {
-        attacker.maxHp += 1
-        if (attacker.quediTurn !== state.turnSerial) {
-            attacker.quediTurn = state.turnSerial
-            attacker.quediCount = 0
-            attacker.quediExtra = 0
-        }
-        attacker.quediExtra = (attacker.quediExtra ?? 0) + 1
-        const qjDrawn = drawCards(state, 2)
-        attacker.hand.push(...qjDrawn)
-        addLog(state, `【${getGeneralName(attacker)}】发动【仇决】，加1点体力上限（${attacker.maxHp}）并摸${qjDrawn.length}张牌，本回合【却敌】次数上限+1`)
-    }
-    // 焚心（灵雎）
-    triggerLingjuFenxin(state, attacker, target)
-
-    // 弃置所有牌
-    state.discard.push(...target.hand)
-    target.hand = []
-    for (const slot of Object.values(EquipSlot)) {
-        if (target.equip[slot]) {
-            const lostEquip = clearEquipSlot(state, target, slot)
-            if (lostEquip) state.discard.push(lostEquip)
-        }
-    }
-    state.discard.push(...target.judgeZone)
-    target.judgeZone = []
-
-    // 怀远②（羊祜）：死亡时可把以怀远增加的加值交给一名其他角色
-    maybeHuaiyuanDeathTransfer(state, target)
-
-    // 斗地主：农民阵亡时由存活农民二选一（摸2张 / 回复1点体力），地主击杀无奖励
-    if (state.mode === GameMode.DOUDIZHU) {
-        if (target.faction === Faction.COOL) {
-            const survivor = state.generals.find(
-                (g) => g.faction === Faction.COOL && g.alive && g !== target)
-            if (survivor) {
-                state.pendingResponseQueue.push({
-                    type: ResponseType.LANDLORD_REWARD,
-                    targetGeneralIndex: state.generals.indexOf(survivor),
-                    context: {
-                        killedName: tgtName,
-                        options: ['draw', 'recover'],
-                    },
-                })
-                addLog(state, `【${getGeneralName(survivor)}】获得阵亡奖励：摸两张牌或回复1点体力`)
-            }
-        }
-        return
-    }
-
-    // 欢乐成双：同阵营角色阵亡时，存活的队友二选一（摸2张 / 回复1点体力）
-    if (state.mode === GameMode.HUANLE_SHUANG) {
-        const survivor = state.generals.find(
-            (g) => g.faction === target.faction && g.alive && g !== target)
-        if (survivor) {
-            state.pendingResponseQueue.push({
-                type: ResponseType.LANDLORD_REWARD,
-                targetGeneralIndex: state.generals.indexOf(survivor),
-                context: {
-                    killedName: tgtName,
-                    options: ['draw', 'recover'],
-                    pairReward: true,
-                },
-            })
-            addLog(state, `【${getGeneralName(survivor)}】因同阵营阵亡，可选择摸两张牌或回复1点体力`)
-        }
-        return
-    }
-
-    // 击杀奖励（统率）：仅边锋阵亡时击杀者摸 2 张，无论敌我；主帅击杀不摸
-    if (attacker && attacker.alive && target.seatRole !== SeatRole.COMMANDER) {
-        const bonus = drawCards(state, 2)
-        attacker.hand.push(...bonus)
-        addLog(state, `【${getGeneralName(attacker)}】获得击杀奖励，摸 2 张牌`)
-    }
-}
-
 /** 清俭（界夏侯惇）：摸牌阶段外获得牌后，可将一张牌交给其他角色，当前回合角色手牌上限+1 */
 function triggerQingjian(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'xiahoudun_qingjian')) return
@@ -2035,755 +2253,84 @@ function maybeJieQingxiOnUse(
 }
 
 /** 伤害结算后的技能触发 */
-function triggerExpansionDamageHooks(
-    state: GameState,
-    attacker: GeneralInstance | null,
-    target: GeneralInstance,
-    amount: number,
-    damageCardId: string | undefined,
-    nature: 'normal' | 'fire' | 'thunder',
-    fromSlash: boolean,
-): void {
-    if (amount <= 0) return
-    const targetIdx = state.generals.indexOf(target)
-    // 双雄②（界颜良文丑）：记录本回合对你造成伤害的牌
-    if (target.alive && damageCardId && hasSkill(target, 'yanliang_shuangxiong')) {
-        target.damagedCardIds = [...(target.damagedCardIds ?? []), damageCardId]
-    }
-    // 虎啸（关银屏）：对一名角色造成火焰伤害后，其摸一张牌，本回合你对其使用牌无次数限制
-    if (attacker && attacker.alive && attacker !== target && hasSkill(attacker, 'guanyinping_huxiao')
-        && nature === 'fire') {
-        const drawn = drawForGeneral(state, target, 1)
-        target.hand.push(...drawn)
-        attacker.unlimitedTargetIndex = targetIdx
-        addLog(state, `【${getGeneralName(attacker)}】发动【虎啸】，【${getGeneralName(target)}】摸一张牌`)
-    }
-    // 烈刃（界祝融）：使用【杀】造成伤害后，可与其拼点
-    if (attacker && attacker.alive && attacker !== target && fromSlash && target.alive
-        && hasSkill(attacker, 'zhurong_lierend')) {
-        askSkill(state, attacker, 'zhurong_lierend', '烈刃',
-            `与【${getGeneralName(target)}】拼点，赢则获得其一张牌`,
-            { lierendTargetIndex: targetIdx })
-    }
-    // 慨公（骥李典）：对他人造成伤害后，或受到他人造成的伤害后
-    if (attacker && attacker !== target) {
-        triggerKaigong(state, attacker, targetIdx)
-        triggerKaigong(state, target, state.generals.indexOf(attacker))
-    }
-    // 节命（界荀彧）：受到1点伤害后，选择一项：①令一名角色摸X张，然后其将手牌弃置至X张；②令一名角色摸两张，然后若其手牌数小于体力上限，你可以摸一张（X为其体力上限，至多5）
-    if (target.alive && hasSkill(target, 'xunyu_jieming')) {
-        const candidates = state.generals
-            .map((g, i) => ({ g, i }))
-            .filter(({ g }) => g.alive)
-            .map(({ i }) => i)
-        if (candidates.length > 0) {
-            askSkill(state, target, 'xunyu_jieming', '节命',
-                '选择一项：1.令一名角色摸X张，然后其将手牌弃置至X张；2.令一名角色摸两张，然后若其手牌数小于体力上限，你可以摸一张（X为其体力上限，至多5）',
-                {
-                    jiemingCandidates: candidates,
-                    options: [
-                        { action: 'mode1', label: '选项1：摸X张，然后弃至X张' },
-                        { action: 'mode2', label: '选项2：摸两张，然后可能摸一张' },
-                    ],
-                }, false)
-        }
-    }
-    // ── 受伤后的技能触发 ──
-    if (target.alive) {
-        // 筹策（戏志才）：受到1点伤害后判定
-        if (hasSkill(target, 'xizhicai_chouce')) {
-            askSkill(state, target, 'xizhicai_chouce', '筹策',
-                '进行一次判定：黑色你弃置一名角色区域里的一张牌；红色你令一名角色摸一张牌', {}, false)
-        }
-        // 贲育（程昱）
-        if (hasSkill(target, 'chengyu_benyu') && attacker) {
-            const byX = attacker.hand.length
-            if (target.hand.length < byX) {
-                askSkill(state, target, 'chengyu_benyu_draw', '贲育',
-                    `将手牌摸至${Math.min(5, byX)}张（至多摸五张）`, { benyuX: byX }, false)
-            } else if (target.hand.length > byX) {
-                askSkill(state, target, 'chengyu_benyu_discard', '贲育',
-                    `弃置至少${byX + 1}张手牌，对【${getGeneralName(attacker)}】造成1点伤害`,
-                    { benyuX: byX, benyuSourceIndex: state.generals.indexOf(attacker) }, false)
-            }
-        }
-        // 先辅（戏志才）
-        triggerXianfuDamage(state, target, amount)
-    }
-    // 毅谋（鲍信）
-    triggerYimou(state, target)
-    // 族陈群 / 族陈泰：革制 / 明典 / 奋剑 / 士则
-    handleZuDamageHooks(state, attacker, target, amount, damageCardId)
-    // 族钟会 / 族钟毓：挟术 / 惶汗
-    handleZhongshiDamageHooks(state, attacker, target, amount, damageCardId)
-    // 探锋（族陆景）：造成伤害后按装备数差摸牌
-    maybeTanfengDamage(state, attacker, target, damageCardId)
-}
-
-
 /** 伤逝（界张春华）：手牌数小于已损失的体力值时，可以将手牌摸至该值 */
-function maybeShangshi(state: GameState, general: GeneralInstance): boolean {
-    if (!general.alive || !hasSkill(general, 'zhangchunhua_shangshi')) return false
-    const lost = general.maxHp - general.hp
-    if (lost <= 0 || general.hand.length >= lost) return false
-    const idx = indexOfGeneral(state, general)
-    // 已经在等待同一个询问时不重复压入
-    if (state.pendingResponseQueue.some(p => p.targetGeneralIndex === idx
-        && pendingCtx(p).skillId === 'zhangchunhua_shangshi')) return false
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: idx,
-        context: {
-            skillId: 'zhangchunhua_shangshi',
-            skillName: '伤逝',
-            description: `将手牌摸至${lost}张（X为你已损失的体力值）`,
-            shangshiTarget: lost,
-        },
-    })
-    return true
-}
-
 // ── 鲍信 ──────────────────────────────────────────────
 
 /** 毅谋（鲍信）：一名角色受到伤害后，距离1以内可令其执行一项 */
-export function triggerYimou(state: GameState, damaged: GeneralInstance): void {
-    for (const owner of state.generals) {
-        if (!owner.alive) continue
-        if (!hasSkill(owner, 'baoxin_yimou')) continue
-        if (getAttackRange(owner, damaged, state.generals).distance > 1) continue
-        askSkill(state, owner, 'baoxin_yimou', '毅谋',
-            `令【${getGeneralName(damaged)}】选择一项：1.从牌堆中获得一张【杀】；2.将一张手牌交给另一名角色，然后摸一张牌`,
-            {
-                yimouTargetIndex: indexOfGeneral(state, damaged),
-                options: [
-                    { action: 'gainSlash', label: `其从牌堆中获得一张【杀】` },
-                    { action: 'giveDraw', label: '其将一张手牌交给另一名角色，然后摸一张牌' },
-                ],
-            }, false)
-        addLog(state, `【${getGeneralName(owner)}】可发动【毅谋】`)
-    }
-}
-
-
 /** 先辅：目标受到伤害后 */
-export function triggerXianfuDamage(state: GameState, damaged: GeneralInstance, amount: number): void {
-    for (const owner of state.generals) {
-        if (!owner.alive || owner === damaged) continue
-        if (!hasSkill(owner, 'xizhicai_xianfu')) continue
-        if (owner.xianfuIndex !== indexOfGeneral(state, damaged)) continue
-        addLog(state, `【${getGeneralName(owner)}】【先辅】：【${getGeneralName(damaged)}】受到${amount}点伤害，其失去等量体力`)
-        loseHp(state, owner, amount)
-    }
-}
-
-
-
 /** 焚心（灵雎）：被你杀死的角色亮出身份牌前，可获得其武将牌上的技能 */
-export function triggerLingjuFenxin(
-    state: GameState,
-    killer: GeneralInstance | null,
-    dead: GeneralInstance,
-): void {
-    if (!killer || killer === dead || !killer.alive) return
-    if (!hasSkill(killer, 'lingju_fenxin')) return
-    if (killer.fenxinGained) return
-    const skip = ['limited', 'awakened', 'mission', 'lord']
-    const usable = (getGeneralById(dead.generalId)?.skills ?? [])
-        .filter(s => !skip.includes(String(s.type)))
-        .filter(s => !(killer.acquiredSkills ?? []).includes(s.id))
-    if (usable.length === 0) return
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: state.generals.indexOf(killer),
-        context: {
-            skillId: 'lingju_fenxin', skillName: '焚心',
-            description: `获得【${getGeneralName(dead)}】的技能：${usable.map(s => s.name).join('、')}`,
-            fenxinDeadIndex: state.generals.indexOf(dead),
-        },
-    })
-    addLog(state, `【${getGeneralName(killer)}】可发动【焚心】`)
-}
-
-
 /**
  * 激昂②（界孙策）：每回合首次有【决斗】或红色【杀】因弃置进入弃牌堆后，
  * 孙策可失去1点体力并获得之
  */
-export function triggerJiangJieDiscard(state: GameState, cards: Card[]): void {
-    const target = cards.find(c => c.name === TrickCardName.DUEL
-        || (c.name === BasicCardName.ATTACK
-            && (c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND)))
-    if (!target) return
-    if (!state.discard.some(c => c.id === target.id)) return
-    for (const owner of state.generals) {
-        if (!owner.alive || owner.generalId !== 'sunce_jie') continue
-        if (!hasSkill(owner, 'sunce_jie_jiang')) continue
-        if (owner.jiangJieTurn !== undefined && owner.jiangJieTurn === state.turnSerial) continue
-        owner.jiangJieTurn = state.turnSerial
-        askSkill(state, owner, 'sunce_jiang_jie', '激昂',
-            `失去1点体力，获得${cardFullName(target)}`,
-            { jiangJieCardId: target.id })
-        addLog(state, `【${getGeneralName(owner)}】可发动【激昂】获得${cardFullName(target)}`)
-    }
-}
-
-
 /**
  * 纵玄（界虞翻）：你距离 1 以内角色的牌每回合第一次因弃置而置入弃牌堆时，
  * 可以将其中任意张牌置于牌堆顶。cards 必须已经进入 state.discard。
  */
 /** 秉壹（界顾雍）：每阶段限一次，你的牌因弃置置入弃牌堆后，展示手牌，颜色均相同则你与至多X名角色各摸一张 */
-function maybeBingyiDiscard(state: GameState, discarder: GeneralInstance): void {
-    if (!hasSkill(discarder, 'guyong_jie_bingyi')) return
-    if (discarder.hand.length === 0) return
-    const phaseKey = `${state.turnSerial}:${state.turnPhase}`
-    if (discarder.bingyiPhaseKey === phaseKey) return
-    const allRed = discarder.hand.every(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND)
-    const allBlack = discarder.hand.every(c => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)
-    if (!allRed && !allBlack) return
-    const ownerIdx = state.generals.indexOf(discarder)
-    const existing = state.pendingResponseQueue.find((p) => p.type === ResponseType.SKILL_CHOOSE_TARGET
-        && pendingCtx(p).skillId === 'guyong_jie_bingyi')
-    if (existing) return
-    const candidates = state.generals
-        .map((g, i) => ({ g, i }))
-        .filter(({ g, i }) => g.alive && i !== ownerIdx)
-        .map(({ i }) => i)
-    addLog(state, `【${getGeneralName(discarder)}】展示手牌（颜色均相同），可发动【秉壹】`)
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_CHOOSE_TARGET,
-        targetGeneralIndex: ownerIdx,
-        context: {
-            skillId: 'guyong_jie_bingyi',
-            skillName: '秉壹',
-            description: `你与至多 ${discarder.hand.length} 名角色各摸一张牌`,
-            candidateIndices: candidates,
-            multi: true,
-            maxPicks: discarder.hand.length,
-            bingyiDiscardPhase: state.turnPhase === TurnPhase.DISCARD
-                && state.activeGeneralIndex === ownerIdx,
-            bingyiPhaseKey: phaseKey,
-        },
-    })
-}
-
-
-export function maybeZongxuan(state: GameState, discarder: GeneralInstance | undefined, cards: Card[]): void {
-    if (!discarder || cards.length === 0) return
-    const ids = cards.filter((c) => state.discard.some((d) => d.id === c.id)).map((c) => c.id)
-    if (ids.length === 0) return
-    const discarderIdx = state.generals.indexOf(discarder)
-    if (discarderIdx < 0) return
-    maybeBingyiDiscard(state, discarder)
-    for (const [idx, owner] of state.generals.entries()) {
-        const zongxuanId = hasSkill(owner, 'yufan_jie_zongxuan') ? 'yufan_jie_zongxuan'
-            : hasSkill(owner, 'yufan_zongxuan') ? 'yufan_zongxuan' : undefined
-        if (!owner.alive || !zongxuanId) continue
-        const isJieYufan = zongxuanId === 'yufan_jie_zongxuan'
-        if (!isJieYufan && idx !== discarderIdx) continue
-        if (isJieYufan) {
-            // 界虞翻：距离 1 以内（含自己）的角色每回合第一次因弃置进弃牌堆时才询问
-            if (getAttackRange(owner, discarder, state.generals).distance > 1) continue
-            const turn = state.turnSerial ?? 0
-            const asked = owner.zongxuanAskedTurns ?? {}
-            if (asked[discarderIdx] === turn) continue
-            owner.zongxuanAskedTurns = { ...asked, [discarderIdx]: turn }
-        }
-        const existing = state.pendingResponseQueue.find((p) => p.type === ResponseType.SKILL_PICK_CARD
-            && pendingCtx(p).skillId === zongxuanId && p.targetGeneralIndex === idx)
-        if (existing) {
-            const ctx = pendingCtx(existing)
-            const merged: string[] = [...new Set([...(ctx.candidateCardIds ?? []), ...ids])]
-            ctx.candidateCardIds = merged
-            ctx.count = merged.length
-            continue
-        }
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_PICK_CARD,
-            targetGeneralIndex: idx,
-            context: {
-                skillId: zongxuanId,
-                skillName: '纵玄',
-                description: '将其中任意张牌置于牌堆顶',
-                candidateCardIds: [...ids],
-                count: ids.length,
-            },
-        })
-        addLog(state, `【${getGeneralName(owner)}】可发动【纵玄】`)
-    }
-}
-
-
 /** 绝境（神赵云）：进入/脱离濒死状态时摸一张牌 */
-export function triggerJuejing(state: GameState, general: GeneralInstance, phase: 'enter' | 'leave'): void {
-    if (!general.alive || !hasSkill(general, 'shenzhaoyun_juejing')) return
-    if (phase === 'enter') {
-        if (general.juejingDying) return
-        general.juejingDying = true
-    } else {
-        if (!general.juejingDying) return
-        general.juejingDying = false
-    }
-    const drawn = drawForGeneral(state, general, 1)
-    general.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(general)}】发动【绝境】，摸${drawn.length}张牌`)
-}
-
-
+/** 摸牌至手牌（返回实际摸到的张数）：技能结算的通用摸牌原语 */
+/** 横置（触发结营加值、法恩询问） */
 /** 镇胆②（闪赵云）：受伤后或轮末摸X张牌，然后本轮此技能失效 */
-export function triggerZhendanDraw(state: GameState, general: GeneralInstance): void {
-    const round = state.roundState?.roundNumber ?? 0
-    if (!general.alive) return
-    if (skillBlockedReason(general, 'shanzhaoyun_zhendan', { roundNumber: round })) return
-    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'shanzhaoyun_zhendan_draw')) return
-    const x = Math.max(1, Math.min(5, state.roundState?.turnsThisRound ?? 1))
-    askSkill(state, general, 'shanzhaoyun_zhendan_draw', '镇胆',
-        `摸${x}张牌，然后本轮此技能失效`, { zhendanDrawCount: x }, false)
-    addLog(state, `【${getGeneralName(general)}】可发动【镇胆】摸牌`)
-}
-
-
 /** 宽释的伤害防止（dealDamage 前置检查） */
-export function checkKuanshiPrevent(state: GameState, target: GeneralInstance, amount: number): boolean {
-    const srcIdx = target.kuanshiSourceIndex
-    if (srcIdx === undefined || amount <= 1) return false
-    target.kuanshiSourceIndex = undefined
-    const src = state.generals[srcIdx]
-    if (src?.alive) src.skipDrawNextTurn = true
-    addLog(state, `【宽释】防止了【${getGeneralName(target)}】受到的${amount}点伤害`
-        + (src?.alive ? `，【${getGeneralName(src)}】将跳过下个摸牌阶段` : ''))
-    return true
-}
-
 // ── SP蔡文姬 ──────────────────────────────────────────
 
 /** 陈情（SP蔡文姬）：一名角色进入濒死状态时 */
-export function triggerChenqing(state: GameState, dying: GeneralInstance): void {
-    const round = state.roundState?.roundNumber ?? 0
-    const dyingIdx = indexOfGeneral(state, dying)
-    for (const owner of state.generals) {
-        if (!owner.alive || owner === dying) continue
-        if (!hasSkill(owner, 'caiwenji_sp_chenqing')) continue
-        if (owner.chenqingRound === round) continue
-        const others = expAliveIdx(state, g => g !== owner && indexOfGeneral(state, g) !== dyingIdx)
-        if (others.length === 0) continue
-        askSkill(state, owner, 'caiwenji_sp_chenqing', '陈情',
-            '令另一名其他角色摸四张牌并弃置四张牌，若其弃置的牌花色均不相同，其视为对濒死角色使用一张【桃】',
-            { chenqingDyingIndex: dyingIdx })
-        addLog(state, `【${getGeneralName(owner)}】可发动【陈情】`)
-    }
-}
-
 /** 善断①：回合外受到伤害后，最小的可选数值+1（至多9） */
-export function maybeShanduanDamage(state: GameState, target: GeneralInstance): void {
-    if (!hasSkill(target, 'zhouchu_shanduan')) return
-    if (state.activeGeneralIndex === state.generals.indexOf(target)) return
-    const values = target.shanduanValues ?? (target.shanduanValues = [1, 2, 3, 4])
-    let pick = -1
-    for (let i = 0; i < values.length; i++) {
-        if (values[i] >= 9) continue
-        if (pick < 0 || values[i] < values[pick]) pick = i
-    }
-    if (pick < 0) return
-    values[pick] += 1
-    addLog(state, `【${getGeneralName(target)}】【善断】可选数值变为 ${values.join('/')}`)
-}
-
-
 /** 怀远②：死亡时把“以此法增加的加值”交给一名其他角色 */
-export function maybeHuaiyuanDeathTransfer(state: GameState, dead: GeneralInstance): void {
-    if (!hasSkill(dead, 'yanghu_huaiyuan')) return
-    const n1 = dead.huaiyuanHandLimit ?? 0
-    const n2 = dead.huaiyuanRange ?? 0
-    if (n1 <= 0 && n2 <= 0) return
-    const candidates = state.generals
-        .map((g, i) => ({ g, i }))
-        .filter(({ g }) => g.alive && g !== dead)
-        .map(({ i }) => i)
-    if (candidates.length === 0) return
-    const parts: string[] = []
-    if (n1 > 0) parts.push(`手牌上限+${n1}`)
-    if (n2 > 0) parts.push(`攻击范围+${n2}`)
-    askChooseTarget(state, dead, 'yanghu_huaiyuan_die', '怀远',
-        `令一名其他角色获得你以此法增加的${parts.join('、')}`, candidates)
-    addLog(state, `【${getGeneralName(dead)}】的【怀远】可将${parts.join('、')}交给一名其他角色`)
-}
-
-
 /** 卫戍②：自己的弃牌阶段外，弃置牌后弃置一名其他角色的一张牌 */
-export function maybeWeishuDiscard(state: GameState, owner: GeneralInstance): void {
-    if (!owner.alive || !hasSkill(owner, 'yanghu_weishu') || owner.weishuBusy) return
-    if (state.activeGeneralIndex === state.generals.indexOf(owner)
-        && state.turnPhase === TurnPhase.DISCARD) return
-    const selfIdx = state.generals.indexOf(owner)
-    const candidates = state.generals
-        .map((g, i) => ({ g, i }))
-        .filter(({ g, i }) => g.alive && i !== selfIdx
-            && (g.hand.length > 0 || Object.values(g.equip).some(Boolean)))
-        .map(({ i }) => i)
-    if (candidates.length === 0) return
-    askChooseTarget(state, owner, 'yanghu_weishu_discard', '卫戍', '弃置一名其他角色的一张牌', candidates)
-    addLog(state, `【${getGeneralName(owner)}】【卫戍】`)
-}
-
-
 /** 落英（界曹植）：其他角色的牌因判定或弃置置入弃牌堆后，询问是否获得 */
-export function askLuoying(state: GameState, cards: Card[], owner: GeneralInstance | null): void {
-    const inPile = cards.filter((c) => state.discard.includes(c))
-    if (inPile.length === 0) return
-    const ids = inPile.map((c) => c.id)
-    for (const g of state.generals) {
-        if (!g.alive || g === owner) continue
-        if (!hasSkill(g, 'caozhi_jie_luoying')) continue
-        if (isSkillSuppressedByWansha(state, g)) continue
-        const gIdx = state.generals.indexOf(g)
-        // 同一批牌已在询问中就不重复入队
-        const dup = state.pendingResponseQueue.some((p) => p.targetGeneralIndex === gIdx
-            && pendingCtx(p).skillId === 'caozhi_jie_luoying'
-            && ids.every((id) => (pendingCtx(p).luoyingCardIds ?? []).includes(id)))
-        if (dup) continue
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: gIdx,
-            context: {
-                skillId: 'caozhi_jie_luoying',
-                skillName: '落英',
-                description: `获得${inPile.map((c) => cardFullName(c)).join('、')}`,
-                luoyingCardIds: ids.slice(),
-            },
-        })
-        addLog(state, `【${getGeneralName(g)}】可发动【落英】获得${ids.length}张牌`)
-    }
-}
-
-
 /** 酒诗②：受到伤害后，若受伤时与现在均背面朝上，可翻面 */
-function askJiushiAfterDamage(state: GameState, target: GeneralInstance, flippedAtDamage: boolean): void {
-    if (!target.alive || target.hp <= 0) return
-    if (!target.flipped || !flippedAtDamage) return
-    if (!hasSkill(target, 'caozhi_jie_jiushi')) return
-    const tIdx = state.generals.indexOf(target)
-    if (state.pendingResponseQueue.some((p) => p.targetGeneralIndex === tIdx
-        && pendingCtx(p).skillId === 'caozhi_jie_jiushi_flip')) return
-    state.pendingResponseQueue.unshift({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: tIdx,
-        context: {
-            skillId: 'caozhi_jie_jiushi_flip',
-            skillName: '酒诗',
-            description: target.jiushiModified ? '翻面' : '翻面并从牌堆随机获得一张锦囊牌',
-        },
-    })
-    addLog(state, `【${getGeneralName(target)}】可发动【酒诗】翻面`)
-}
-
-
 /** 酒诗①：濒死需要【酒】时，若正面朝上可翻面视为使用【酒】 */
-function askJiushiDyingWine(state: GameState, dying: GeneralInstance): void {
-    if (dying.flipped || !hasSkill(dying, 'caozhi_jie_jiushi')) return
-    state.pendingResponseQueue.unshift({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: state.generals.indexOf(dying),
-        context: {
-            skillId: 'caozhi_jie_jiushi_wine',
-            skillName: '酒诗',
-            description: '翻面，视为使用一张【酒】',
-        },
-    })
-    addLog(state, `【${getGeneralName(dying)}】可发动【酒诗】翻面视为使用一张【酒】`)
-}
-
 // ── 革制（族陈群）──
-
-function maybeGezhi(state: GameState, victim: GeneralInstance, source: GeneralInstance | null): void {
-    if (!victim?.alive || !source?.alive) return
-    for (const owner of state.generals) {
-        if (!owner.alive || !hasSkill(owner, 'chenqun_zu_gezhi')) continue
-        if (owner.gezhiTurn === state.turnSerial) continue
-        if (owner === source) continue
-        if (victim !== owner && !getAttackRange(owner, victim, state.generals).inRange) continue
-        if (!hasCardInArea(owner) || !hasCardInArea(source)) continue
-        if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'chenqun_zu_gezhi')) continue
-        askSkill(state, owner, 'chenqun_zu_gezhi', '革制',
-            `弃置你与【${getGeneralName(source)}】各一张牌，且可分配这些牌`,
-            { gezhiSourceIndex: state.generals.indexOf(source) }, false)
-    }
-}
-
 
 // ── 明典（族陈群）──
 
-function mingdianAvailableNames(state: GameState, owner: GeneralInstance): string[] {
-    const round = currentRound(state)
-    const used = owner.mingdianRound === round ? (owner.mingdianNames ?? []) : []
-    return used
-}
-
-
-function mingdianCandidates(state: GameState, owner: GeneralInstance): Card[] {
-    const used = mingdianAvailableNames(state, owner)
-    const seen = new Set<string>()
-    return owner.hand.filter((c) => {
-        if (c.category !== CardCategory.BASIC) return false
-        const name = String(c.name)
-        if (used.includes(name) || seen.has(name)) return false
-        seen.add(name)
-        return true
-    })
-}
-
-
 /** 族陈群 / 族陈泰：伤害结算后的触发 */
-function handleZuDamageHooks(
-    state: GameState,
-    attacker: GeneralInstance | null,
-    target: GeneralInstance,
-    amount: number,
-    damageCardId: string | undefined,
-): void {
-    if (amount <= 0) return
-    if (target.alive && hasSkill(target, 'chenqun_zu_mingdian')
-        && mingdianCandidates(state, target).length > 0) {
-        askSkill(state, target, 'chenqun_zu_mingdian', '明典',
-            '重铸任意张基本牌（每轮每个牌名限一次）', {}, false)
-    }
-    maybeGezhi(state, target, attacker)
-    if (attacker?.fenjianCardId && damageCardId === attacker.fenjianCardId) {
-        attacker.fenjianRangePenalty = (attacker.fenjianRangePenalty ?? 0) + 1
-        attacker.fenjianCardId = undefined
-        addLog(state, `【${getGeneralName(attacker)}】【奋剑】造成伤害，本回合攻击范围-1（-${attacker.fenjianRangePenalty}）`)
-    }
-    if (target.shizeBonus) {
-        addLog(state, `【${getGeneralName(target)}】受到伤害，【士则】的攻击范围加成消失`)
-        target.shizeBonus = undefined
-    }
-}
-
-
 /** 族钟会 / 族钟毓（2026-11-14）：伤害后的挟术 / 惶汗 */
-function handleZhongshiDamageHooks(
-    state: GameState,
-    attacker: GeneralInstance | null,
-    target: GeneralInstance,
-    amount: number,
-    damageCardId: string | undefined,
-): void {
-    if (attacker) maybeXieshu(state, attacker, amount, damageCardId)
-    maybeXieshu(state, target, amount, damageCardId)
-    maybeHuanghan(state, target, amount, damageCardId)
-}
-
 /** 探锋：造成伤害后按装备数差摸牌 */
-function maybeTanfengDamage(state: GameState, attacker: GeneralInstance | null, target: GeneralInstance, damageCardId?: string): void {
-    if (!attacker?.tanfengCardId || attacker.tanfengCardId !== damageCardId) return
-    attacker.tanfengCardId = undefined
-    const diff = Math.abs(equipCardsOf(attacker).length - equipCardsOf(target).length)
-    if (diff <= 0) return
-    const drawn = drawForGeneral(state, attacker, diff)
-    attacker.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(attacker)}】【探锋】造成伤害，摸${drawn.length}张牌`)
-}
-
 // ── 挟术（族钟会）──────────────────────────────────────────────
 
 /**
  * 挟术：当你使用牌造成伤害后，或受到牌造成的伤害后，你可以横置并弃置
  * 伤害牌名字数张牌，摸已损失体力值数张牌。若本回合有角色进入过濒死状态，本回合此技能失效。
  */
-function maybeXieshu(
-    state: GameState,
-    owner: GeneralInstance,
-    amount: number,
-    damageCardId: string | undefined,
-): void {
-    if (amount <= 0 || !owner.alive) return
-    if (skillBlockedReason(owner, 'zhonghui_zu_xieshu', {
-        turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
-    })) return
-    const lost = Math.max(0, owner.maxHp - owner.hp)
-    if (lost <= 0) return
-    const card = damageCardId ? findCardAnywhere(state, damageCardId) : undefined
-    const x = cardNameLength(card)
-    if (x <= 0) return
-    if (owner.hand.length < x) return
-    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhonghui_zu_xieshu'
-        && p.targetGeneralIndex === state.generals.indexOf(owner))) return
-    askSkill(state, owner, 'zhonghui_zu_xieshu', '挟术',
-        `横置并弃置${x}张牌，摸${lost}张牌（已损失${lost}点体力）`,
-        { xieshuX: x, xieshuDraw: lost },
-        false)
-    addLog(state, `【${getGeneralName(owner)}】可发动【挟术】`)
-}
-
-
 /**
  * 挟术的失效条件：本回合有角色进入过濒死状态，则本回合此技能失效。
  * 在 enterDyingState 里给场上持有【挟术】的角色打上本回合失效标记。
  */
-function markXieshuDisabled(state: GameState): void {
-    for (const g of state.generals) {
-        if (!g.alive || !hasSkill(g, 'zhonghui_zu_xieshu')) continue
-        g.xieshuDisabledTurn = state.turnSerial
-    }
-}
-
-
 // ── 惶汗（族钟毓）──────────────────────────────────────────────
 
 /**
  * 惶汗：当你受到牌造成的伤害后，你可以摸伤害牌名字数张牌，弃置已损失体力值数张牌。
  * 然后若你本回合发动此技能的次数大于 1，你复原技能“保族”。
  */
-function maybeHuanghan(
-    state: GameState,
-    target: GeneralInstance,
-    amount: number,
-    damageCardId: string | undefined,
-): void {
-    if (amount <= 0 || !target.alive) return
-    if (!hasSkill(target, 'zhongyu_zu_huanghan')) return
-    const card = damageCardId ? findCardAnywhere(state, damageCardId) : undefined
-    const x = cardNameLength(card)
-    if (x <= 0) return
-    const lost = Math.max(0, target.maxHp - target.hp)
-    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhongyu_zu_huanghan'
-        && p.targetGeneralIndex === state.generals.indexOf(target))) return
-    askSkill(state, target, 'zhongyu_zu_huanghan', '惶汗',
-        `摸${x}张牌，然后弃置${lost}张牌`,
-        { huanghanX: x, huanghanDiscard: lost },
-        false)
-    addLog(state, `【${getGeneralName(target)}】可发动【惶汗】`)
-}
-
-
 // ── 保族（三名族钟氏各一份）────────────────────────────────────
 
 /** 保族：当一名同族角色进入濒死状态时，你可以令其横置并回复 1 点体力（限定技） */
-function maybeBaozu(state: GameState, dying: GeneralInstance): void {
-    for (const owner of state.generals) {
-        if (!owner.alive) continue
-        const skillId = baozuSkillOf(owner)
-        if (!skillId) continue
-        if (owner.usedLimitedSkills.includes(skillId)) continue
-        if (!sameClan(owner, dying)) continue
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: indexOfGeneral(state, owner),
-            context: {
-                skillId,
-                skillName: '保族',
-                description: `令同族角色【${getGeneralName(dying)}】横置并回复1点体力`,
-                baozuTargetIndex: indexOfGeneral(state, dying),
-                baozuSkillId: skillId,
-            },
-        })
-        addLog(state, `【${getGeneralName(owner)}】可发动【保族】救援同族【${getGeneralName(dying)}】`)
-    }
-}
-
-
 /** 受到伤害后：询问四论 */
-function maybeSilunDamage(state: GameState, target: GeneralInstance): void {
-    if (!target.alive || target.hp <= 0) return
-    if (!hasSkill(target, 'zhoubuyi_silun')) return
-    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhoubuyi_silun'
-        && p.targetGeneralIndex === indexOfGeneral(state, target))) return
-    askSkill(state, target, 'zhoubuyi_silun', '四论',
-        '摸四张牌，然后依次将四张牌置于场上、牌堆顶或牌堆底', { silunPrep: false }, false)
-}
-
-
 // ── 赵俨：同协 ───────────────────────────────────────────────
 
 /** “协”标记是否仍有效：标记来源（赵俨）存活 */
-function tongxieMarkActive(state: GameState, general: GeneralInstance): boolean {
-    return general.tongxieBy !== undefined && !!state.generals[general.tongxieBy]?.alive
-}
-
-
-interface TongxieDamageQueue {
-    candidates: number[]
-    pos: number
-    targetIdx: number
-    attackerIdx?: number
-    amount: number
-    cardId?: string
-    resume: DamageOpts
-}
-
-
 /** 同协②：逐个询问“协”角色是否防止伤害；返回是否还有询问排队 */
-function pushTongxieDamageAsk(state: GameState, q: TongxieDamageQueue): boolean {
-    while (q.pos < q.candidates.length) {
-        const i = q.candidates[q.pos]
-        q.pos += 1
-        const g = state.generals[i]
-        const target = state.generals[q.targetIdx]
-        if (!g?.alive || !target?.alive) continue
-        if (g.tongxieLostHpTurn === state.turnSerial) continue
-        if (!tongxieMarkActive(state, g)) continue
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: i,
-            context: {
-                skillId: 'zhaoyan_tongxie_damage',
-                skillName: '同协',
-                description: `失去1点体力，防止【${getGeneralName(target)}】受到的${q.amount}点伤害？`,
-                tongxieCandidates: q.candidates,
-                tongxieCandidatePos: q.pos,
-                tongxieTargetIndex: q.targetIdx,
-                tongxieAttackerIndex: q.attackerIdx,
-                tongxieAmount: q.amount,
-                tongxieCardId: q.cardId,
-                tongxieOpts: q.resume,
-            },
-        })
-        return true
-    }
-    return false
-}
-
-
 /** 同协②：目标受到伤害时，其他未失去过体力的“协”角色可防止；返回是否已暂停伤害结算 */
-function maybeTongxieDamage(
-    state: GameState,
-    attacker: GeneralInstance | null,
-    target: GeneralInstance,
-    amount: number,
-    damageCardId: string | undefined,
-    resume: DamageOpts,
-): boolean {
-    const ownerIdx = target.tongxieBy
-    if (ownerIdx === undefined || !state.generals[ownerIdx]?.alive) return false
-    const marked = state.generals
-        .filter(g => g.alive && g !== target && g.tongxieBy === ownerIdx
-            && tongxieMarkActive(state, g) && g.tongxieLostHpTurn !== state.turnSerial)
-    if (marked.length === 0) return false
-    const active = getActiveGeneral(state) ?? target
-    const candidates = seatOrderFrom(state, active, marked).map(g => state.generals.indexOf(g))
-    if (candidates.length === 0) return false
-    addLog(state, `【${getGeneralName(target)}】受到伤害，“协”角色可为其防止`)
-    pushTongxieDamageAsk(state, {
-        candidates,
-        pos: 0,
-        targetIdx: state.generals.indexOf(target),
-        attackerIdx: attacker ? state.generals.indexOf(attacker) : undefined,
-        amount,
-        cardId: damageCardId,
-        resume,
-    })
-    return true
-}
-
-
 /** 受到伤害后：询问贤膺 */
-function maybeXianyingDamage(state: GameState, target: GeneralInstance): void {
-    if (!target.alive || target.hp <= 0 || !hasSkill(target, 'qinlang_xianying')) return
-    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'qinlang_xianying'
-        && p.targetGeneralIndex === indexOfGeneral(state, target))) return
-    askSkill(state, target, 'qinlang_xianying', '贤膺',
-        '摸两张牌，然后弃置任意张牌（本轮不能弃置与此前相同数量的牌）', {}, false)
-}
-
 export type { TongxieDamageQueue }
-export { BAOZU_SKILL_IDS, CLAN_PREFIXES, GOUDE_DISCARD_HAND, GOUDE_DRAW, askChooseTarget, askJiushiAfterDamage, askJiushiDyingWine, askSkill, baozuSkillOf, cardCategoryLabel, checkMingzhe, clanOf, compensateGreenDragon, currentPhaseKey, drawForGeneral, enterDyingState, equipCardsOf, expAliveIdx, expAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, handleDeath, handleZhongshiDamageHooks, handleZuDamageHooks, hasCardInArea, indexOfGeneral, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, markXieshuDisabled, maybeBaozu, maybeBingyiDiscard, maybeGezhi, maybeHuanghan, maybeJieQingxiOnUse, maybeJilueFangzhu, maybeKangrui, maybeShangshi, maybeSilunDamage, maybeTanfengDamage, maybeTongxieDamage, maybeXianyingDamage, maybeXieshu, mingdianAvailableNames, mingdianCandidates, noteFenjiActiveLoss, pingjianSkillPool, pushTongxieDamageAsk, queueGangliePrompts, queueQianlongPrompt, removeCardFromHandOrEquip, sameClan, sameColorPairAvailable, seatOrderFrom, tongxieMarkActive, triggerExpansionDamageHooks, triggerKaigong, triggerQingjian, triggerShibei, triggerZhaxiang, virtualCardRegistry, zhanshenEffect }
+export { BAOZU_SKILL_IDS, CLAN_PREFIXES, GOUDE_DISCARD_HAND, GOUDE_DRAW, askChooseTarget, askJiushiAfterDamage, askJiushiDyingWine, askSkill, baozuSkillOf, cardCategoryLabel, checkMingzhe, clanOf, compensateGreenDragon, currentPhaseKey, drawForGeneral, enterDyingState, equipCardsOf, expAliveIdx, expAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, handleDeath, handleZhongshiDamageHooks, handleZuDamageHooks, hasCardInArea, indexOfGeneral, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, markXieshuDisabled, maybeBaozu, maybeBingyiDiscard, maybeGezhi, maybeHuanghan, maybeJieQingxiOnUse, maybeJilueFangzhu, maybeKangrui, maybeShangshi, maybeSilunDamage, maybeTanfengDamage, maybeTongxieDamage, maybeXianyingDamage, maybeXieshu, expireXuehenCards, mingdianAvailableNames, mingdianCandidates, noteFenjiActiveLoss, pingjianSkillPool, pushTongxieDamageAsk, queueGangliePrompts, queueQianlongPrompt, removeCardFromHandOrEquip, sameClan, sameColorPairAvailable, seatOrderFrom, tongxieMarkActive, triggerExpansionDamageHooks, triggerKaigong, triggerQingjian, triggerShibei, triggerZhaxiang, virtualCardRegistry, zhanshenEffect }
+
+initDamageTriggers({
+    askChooseTarget,
+    askSkill,
+    drawForGeneral,
+    loseHp,
+    queueGangliePrompts,
+    queueQianlongPrompt,
+    triggerKaigong,
+})
+
+initDying({
+    askChooseTarget,
+    askSkill,
+    drawForGeneral,
+    triggerNishou,
+})

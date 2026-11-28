@@ -15,7 +15,7 @@
  * 这里按最严格的那份统一，其它模块一律转调。放在独立文件是为了避开
  * game-state ↔ card-utils 已有的互相引用。
  */
-import { GameState, GeneralInstance, ResponseType, SkillType } from 'sgs3v3-shared'
+import { GameState, GeneralInstance, ResponseType, SkillType } from 'sgsoffline-shared'
 import { pendingCtx, type PendingContext } from './pending-context'
 import { getGeneralById, skillBaseId, skillMatches } from './generals'
 
@@ -36,7 +36,9 @@ export interface SkillHolder {
  */
 function isNonLockedSkill(general: SkillHolder, skillId: string): boolean {
     const def = getGeneralById(general.generalId)
-    const skillDef = def?.skills.find((s) => skillMatches(general.generalId, s.id, skillId))
+    if (!def) return true
+    const skillDef = def.skills.find((s) => skillMatches(general.generalId, s.id, skillId))
+        ?? (def.grantedSkills ?? []).find((s) => skillMatches(general.generalId, s.id, skillId))
     return !skillDef || skillDef.type !== SkillType.LOCKED
 }
 
@@ -134,7 +136,8 @@ export function isSkillSuppressedByWansha(state: GameState, general: GeneralInst
     const ask = state.pendingResponseQueue.find((p) => p.type === ResponseType.PEACH_SAVE_ASK)
     if (!ask) return false
     const owner = state.generals[state.activeGeneralIndex]
-    if (!owner?.alive || owner.generalId !== 'jiaxu_jie' || !generalHasSkill(owner, 'jiaxu_wansha')) return false
+    // 按界版完杀的技能 id 判定：奇技授予的【完杀】同样能压制非锁定技
+    if (!owner?.alive || !generalHasSkill(owner, 'jiaxu_jie_wansha')) return false
     if (general === owner) return false
     const dyingIdx = pendingCtx(ask).dyingGeneralIndex as number | undefined
     if (dyingIdx !== undefined && state.generals[dyingIdx] === general) return false

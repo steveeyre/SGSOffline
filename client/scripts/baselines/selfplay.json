@@ -3,28 +3,28 @@
     "id": "3v3-warm",
     "mode": "3v3",
     "seed": 1000,
-    "winner": "warm",
-    "steps": 190,
+    "winner": "cool",
+    "steps": 456,
     "draft": [
-      "liubei",
       "guanyu",
-      "huangyueying",
-      "zhugeliang",
-      "simayi",
-      "daqiao",
-      "xuhuang_jing",
-      "wenpin_jing",
-      "zhangliao",
+      "liubei",
       "huatuo",
+      "simayi",
+      "xiahoudun",
+      "huangyueying",
+      "sunjian",
+      "xiahouyuan",
       "machao",
       "sunquan",
-      "xiahoudun",
+      "zhugeliang",
       "zhenji",
-      "sunjian",
-      "xiahouyuan"
+      "daqiao",
+      "zhangliao",
+      "xuhuang_jing",
+      "wenpin_jing"
     ],
     "firstPlay": {
-      "key": "overindulgence",
+      "key": "duel",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
@@ -41,28 +41,28 @@
     "id": "3v3-cool",
     "mode": "3v3",
     "seed": 1001,
-    "winner": "warm",
-    "steps": 319,
+    "winner": "cool",
+    "steps": 264,
     "draft": [
-      "guojia",
-      "huangyueying",
       "guanyu",
-      "lvbu",
-      "jiaxu",
-      "zhouyu",
-      "xiaoqiao",
-      "wenpin_jing",
-      "zhangliao",
-      "huanggai",
       "sunquan",
-      "sunshangxiang",
+      "xiaoqiao",
+      "lvbu",
+      "huangyueying",
+      "zhangliao",
       "daqiao",
-      "xuhuang_jing",
+      "zhouyu",
+      "sunce",
+      "guojia",
+      "huanggai",
+      "sunshangxiang",
+      "jiaxu",
       "ganning",
-      "sunce"
+      "xuhuang_jing",
+      "wenpin_jing"
     ],
     "firstPlay": {
-      "key": "overindulgence",
+      "key": "barbarians",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
@@ -80,20 +80,20 @@
     "mode": "pair",
     "seed": 7000,
     "winner": "cool",
-    "steps": 72,
+    "steps": 158,
     "draft": [
+      "zhuhuan",
       "xuncai_zu",
-      "xunchen_zu",
-      "caorui",
-      "machao_jie"
+      "qiaozhou",
+      "shanzhangliao"
     ],
     "firstPlay": {
-      "key": "draw_two",
+      "key": "iron_chain_recast",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
     "mistakes": {
-      "missed-kill": 4,
+      "missed-kill": 0,
       "focus-drift": 0,
       "landlord-passive": 0,
       "wasted-negate": 0,
@@ -105,16 +105,16 @@
     "id": "pair-cool",
     "mode": "pair",
     "seed": 7001,
-    "winner": "warm",
-    "steps": 106,
+    "winner": "cool",
+    "steps": 90,
     "draft": [
-      "xuyou_cheng",
-      "zhaoyun_jing",
-      "zhangchunhua_jie",
-      "xiahoudun_jing"
+      "ganning_shen",
+      "wanglun_zu",
+      "dongzhuo_xing",
+      "liufeng_jie"
     ],
     "firstPlay": {
-      "key": "slash",
+      "key": "equip_weapon",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
@@ -132,21 +132,21 @@
     "mode": "ddz-landlord",
     "seed": 8000,
     "winner": "cool",
-    "steps": 93,
+    "steps": 91,
     "draft": [
-      "zhenji_jie",
-      "zhangxiu",
-      "wangguang_zu"
+      "xunyou",
+      "zhonghui_jie",
+      "sunce_jie"
     ],
     "firstPlay": {
-      "key": "iron_chain",
+      "key": "slash",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
     "mistakes": {
-      "missed-kill": 4,
+      "missed-kill": 0,
       "focus-drift": 0,
-      "landlord-passive": 1,
+      "landlord-passive": 0,
       "wasted-negate": 0,
       "missed-critical-negate": 0,
       "dodge-decline-lethal": 0
@@ -157,21 +157,21 @@
     "mode": "ddz-farmers",
     "seed": 8000,
     "winner": "cool",
-    "steps": 79,
+    "steps": 45,
     "draft": [
-      "xuncai_zu",
-      "wanghun_zu",
+      "lisu",
+      "xushu",
       "yangxiu_zu"
     ],
     "firstPlay": {
-      "key": "iron_chain",
+      "key": "slash",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
     "mistakes": {
       "missed-kill": 0,
       "focus-drift": 0,
-      "landlord-passive": 1,
+      "landlord-passive": 0,
       "wasted-negate": 0,
       "missed-critical-negate": 0,
       "dodge-decline-lethal": 0

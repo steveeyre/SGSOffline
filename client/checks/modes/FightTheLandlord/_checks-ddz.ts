@@ -9,26 +9,31 @@ import {
     TrickCardName,
     TrickType,
     TurnPhase,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { pendingCtx } from '../../../src/engine/pending-context'
 import { createDeck158 } from '../../../src/engine/cards'
 import { checkGameOver } from '../../../src/engine/game-state'
 import { getGeneralById, getGeneralPool } from '../../../src/engine/generals'
 import { dealDamage, handleRespond } from '../../../src/engine/game-actions'
-import { continueTurnFromJudge } from '../../../src/engine/turn-manager'
+import { continueTurnFromJudge, resumeStalledTurn } from '../../../src/engine/turn-manager'
 import { aiLandlordDraft, buildLandlordPools, getLandlordGeneralPool, landlordSeatBonus } from '../../../src/modes/FightTheLandlord/landlord-draft'
 import { createLandlordMatch, landlordPickGeneral, type LandlordSide } from '../../../src/modes/FightTheLandlord/landlord-match'
 import { assert, finishChecks } from '../../harness'
 
-/** 依次放弃队头待响应，直到队列清空（建局时地主可能已有技能询问待处理） */
+/** 依次放弃队头待响应，直到队列清空，并按真实调度补跑被开局询问挡住的回合开始 */
 function settleAll(state: ReturnType<typeof createLandlordMatch>): void {
-    for (let i = 0; i < 200; i++) {
-        const head = state.pendingResponseQueue[0]
-        if (!head) return
-        const responder = state.generals[head.targetGeneralIndex]
-        const res = handleRespond(state, responder.playerId, { action: 'decline' }) as
-            { error?: string } | undefined
-        if (res?.error) return
+    for (let round = 0; round < 20; round++) {
+        for (let i = 0; i < 200; i++) {
+            const head = state.pendingResponseQueue[0]
+            if (!head) break
+            const responder = state.generals[head.targetGeneralIndex]
+            const res = handleRespond(state, responder.playerId, { action: 'decline' }) as
+                { error?: string } | undefined
+            if (res?.error) return
+        }
+        if (state.pendingResponseQueue.length > 0) return
+        if (!state.turnStartResume) return
+        resumeStalledTurn(state)
     }
 }
 
@@ -59,9 +64,10 @@ function finishDraft(state: ReturnType<typeof createLandlordMatch>): void {
 
 console.log('[斗地主：池与牌堆]')
 const pool = getLandlordGeneralPool()
-const luoshuSize = getGeneralPool('brawl').length
-assert(pool.length === luoshuSize - 2, `模式池 = 洛书池去 2 名（${luoshuSize} → ${pool.length}）`)
-assert(!pool.some((g) => g.id === 'wenpin' || g.id === 'zhugejin'), '剔除文聘、诸葛瑾')
+const brawlSize = getGeneralPool('brawl').length
+assert(pool.length === brawlSize, `模式池 = 乱斗池（${brawlSize} → ${pool.length}）`)
+assert(pool.some((g) => g.id === 'wenpin') && pool.some((g) => g.id === 'zhugejin_jie'),
+    '文聘、诸葛瑾已并入模式池')
 const pools = buildLandlordPools()
 assert(pools[0].length === 6 && pools[1].length === 5 && pools[2].length === 5, '三池 6/5/5')
 const ids = pools.flat().map((g) => g.id)

@@ -6,10 +6,10 @@ import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { detachCardFromHandOrEquip } from '../base'
 import { dealDamage, removeCardFromHandOrEquip } from '../damage'
-import { Card } from 'sgs3v3-shared'
+import { Card } from 'sgsoffline-shared'
 import { handleUseCard, handleUseCardImpl, xianzhuReuseTargets } from '../index'
 import { askPickCard, expDrawTo } from '../responses/shared'
-import { C2S_UseCard } from 'sgs3v3-shared'
+import { C2S_UseCard } from 'sgsoffline-shared'
 export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|chengyu_benyu_discard': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -138,6 +138,5 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         }
     },
 
-    // chengji_chuming_end
 }
 

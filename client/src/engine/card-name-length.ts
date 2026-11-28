@@ -13,7 +13,7 @@
  * 坐骑牌在本引擎里统一为 plus_horse / minus_horse（显示为 “+1马”/“-1马”），
  * 按其代表的中文坐骑名（如 的卢）计 2 字。
  */
-import { Card } from 'sgs3v3-shared'
+import { Card } from 'sgsoffline-shared'
 import { cardNameOf } from './card-utils'
 
 const CARD_NAME_LENGTH: Record<string, number> = {

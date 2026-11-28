@@ -1,13 +1,17 @@
-import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, TrickCardName } from 'sgs3v3-shared'
+import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, TrickCardName } from 'sgsoffline-shared'
+// 与 card-name-length 互相引用：两边都只在函数体里用对方的导出，不在模块顶层求值
+import { cardNameLength, cardNameLengthOf } from './card-name-length'
 import { generalHasSkill as hasSkillId, skillKingdomAllowed } from './skill-state'
 
 const CARD_DISPLAY: Record<string, string> = {
-    attack: '杀', fire_slash: '火杀', thunder_slash: '雷杀', dodge: '闪', peach: '桃', wine: '酒',
+    attack: '杀', fire_slash: '火杀', thunder_slash: '雷杀', ice_slash: '冰杀', assassinate: '刺杀',
+    dodge: '闪', peach: '桃', wine: '酒',
     draw_two: '无中生有', dismantle: '过河拆桥', steal: '顺手牵羊',
     duel: '决斗', barbarians: '南蛮入侵', arrows: '万箭齐发',
     peach_garden: '桃园结义', harvest: '五谷丰登', negate: '无懈可击',
     borrow_sword: '借刀杀人', overindulgence: '乐不思蜀',
     supply_shortage: '兵粮寸断', fire_attack: '火攻', iron_chain: '铁索连环', lightning: '闪电',
+    candle: '洞烛先机', near_far: '逐近弃远',
     crossbow: '诸葛连弩',
     green_dragon: '青龙偃月刀', zhangba_spear: '丈八蛇矛',
     fangtian_halberd: '方天画戟', kylin_bow: '麒麟弓',
@@ -32,6 +36,12 @@ export function suitSymbol(suit: CardSuit): string {
     return { spade: '♠', heart: '♥', club: '♣', diamond: '♦' }[suit] ?? suit
 }
 
+/** 花色符号表：日志与选项文案按花色下标取符号 */
+export const SUIT_SYMBOL: Record<string, string> = {
+    [CardSuit.SPADE]: '♠', [CardSuit.HEART]: '♥',
+    [CardSuit.CLUB]: '♣', [CardSuit.DIAMOND]: '♦',
+}
+
 export function valueName(value: number): string {
     return { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[value] ?? String(value)
 }
@@ -41,12 +51,19 @@ export function isBlackCard(card: Pick<Card, 'suit'>): boolean {
     return card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
 }
 
-/** 实体【杀】牌（普通杀 / 火杀 / 雷杀）；技能转化出的虚拟杀不在此列 */
+/** 实体【杀】牌（普通杀 / 火杀 / 雷杀 / 冰杀 / 刺杀）；技能转化出的虚拟杀不在此列 */
 export function isSlashCard(card: Pick<Card, 'name' | 'category'>): boolean {
     return card.category === CardCategory.BASIC
         && (card.name === BasicCardName.ATTACK
             || card.name === BasicCardName.FIRE_SLASH
-            || card.name === BasicCardName.THUNDER_SLASH)
+            || card.name === BasicCardName.THUNDER_SLASH
+            || card.name === BasicCardName.ICE_SLASH
+            || card.name === BasicCardName.ASSASSINATE)
+}
+
+/** 刺【杀】类：被【闪】抵消后目标须弃一张手牌，否则仍造成伤害 */
+export function isStabSlash(card: (Pick<Card, 'name'> & { stab?: boolean }) | undefined | null): boolean {
+    return !!card && (card.stab === true || card.name === BasicCardName.ASSASSINATE)
 }
 
 /** 完整牌名，如 "♠A【杀】" */
@@ -73,11 +90,38 @@ export function canUseQiongtu(state: GameState, general: GeneralInstance): boole
         && (general.qiongtuTurn === undefined || general.qiongtuTurn !== state.turnSerial)
 }
 
-/** 该角色能否响应本次无懈询问（实体牌 / 转化 / 穷途） */
+/**
+ * 承启（族钟繇）：能否用至少两张手牌当【无懈可击】响应。
+ * 条件与主动发动一致：牌名字数之和 X 要 ≥ 【无懈可击】的 4 字，且本回合未使用过【无懈可击】。
+ * 取手中字数最大的两张估算上限（多选只会让 X 更大，所以两张就够判可行性）。
+ */
+export function canUseChengqiAsNegate(general: GeneralInstance): boolean {
+    if (!general.alive) return false
+    if (!hasSkillId(general, 'zhongyao_zu_chengqi')) return false
+    if (general.hand.length < 2) return false
+    if ((general.usedCardNamesThisTurn ?? []).includes(TrickCardName.NEGATE)) return false
+    const maxX = general.hand
+        .map(c => cardNameLength(c))
+        .sort((a, b) => b - a)
+        .slice(0, 2)
+        .reduce((sum, n) => sum + n, 0)
+    return maxX >= cardNameLengthOf(TrickCardName.NEGATE)
+}
+
+/** 据守②（谋曹仁）：装备区里有牌即可当【无懈可击】使用 */
+export function canUseJushouAsNegate(general: GeneralInstance): boolean {
+    if (!general.alive) return false
+    if (!hasSkillId(general, 'caoren_mou_jushou')) return false
+    if (hasSkillId(general, 'pengyang_tuishi')) return false
+    return Object.values(general.equip).some(c => !!c)
+}
+
+/** 该角色能否响应本次无懈询问（实体牌 / 转化 / 穷途 / 承启 / 据守） */
 export function canRespondNegate(state: GameState, general: GeneralInstance): boolean {
     if (!general.alive) return false
     if (general.hand.some(c => canPlayAsNegate(general, c))) return true
-    return canUseQiongtu(state, general)
+    return canUseQiongtu(state, general) || canUseChengqiAsNegate(general)
+        || canUseJushouAsNegate(general)
 }
 
 /** 检查所有武将中是否有人持有（或可转化出）无懈可击 */

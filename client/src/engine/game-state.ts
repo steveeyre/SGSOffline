@@ -17,7 +17,7 @@ import {
     PendingResponse,
     FxEvent,
     LogMeta,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { getGeneralById, skillMatches } from './generals'
 import { generalHasSkill, type SkillHolder } from './skill-state'
 import { pendingCtx, type PendingContext } from './pending-context'
@@ -117,6 +117,25 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
                 maxTargets: Math.max(1, self.hp - 1), targetCandidates: otherIndices,
             }
         }
+        case 'bulianshi_zhuiyi': {
+            if (otherIndices.length === 0) return null
+            return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }
+        }
+        case 'zhoufang_youdi': {
+            if (otherIndices.length === 0) return null
+            return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }
+        }
+        case 'xuezong_jiexun': {
+            if (otherIndices.length === 0) return null
+            return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }
+        }
+        case 'yangzhong_zu_kudu': {
+            if (otherIndices.length === 0 || self.hand.length < 2) return null
+            return {
+                targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices,
+                cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id),
+            }
+        }
         case 'liufeng_xiansi': {
             const candidates = others.filter(({ g }) => hasCardsInArea(g)).map(({ i }) => i)
             if (candidates.length === 0) return null
@@ -144,6 +163,7 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
         }
         case 'xiaoqiao_tianxiang': {
+            // 界小乔可弃装备区的♥牌，候选无法在“手牌点选”里表达，确认后再发选牌询问
             const hasHeart = (c: Card) => c.suit === CardSuit.HEART
                 || (c.suit === CardSuit.SPADE
                     && (getGeneralById(self.generalId)?.skills.some(s => s.id === 'xiaoqiao_hongyan') ?? false))
@@ -257,6 +277,8 @@ export function toClientView(
             jueMarks: g.jueMarks,
             flipped: g.flipped,
             armorPoints: g.armorPoints ?? 0,
+            damageDealtThisTurn: g.damageDealtThisTurn ?? 0,
+            damageTakenThisTurn: g.damageTakenThisTurn ?? 0,
             lieMarks: g.lieMarks,
             juzhanYang: g.juzhanYang,
             acquiredSkills: g.acquiredSkills,
@@ -308,6 +330,8 @@ export function toClientView(
             zhengbinOptions: g.zhengbinOptions,
             qiongtuUsed: g.qiongtuTurn !== undefined && g.qiongtuTurn === state.turnSerial,
             xianzhuCategories: g.xianzhuCategories,
+            zhenyuDisabled: g.zhenyuUsedName !== undefined
+                && g.zhenyuUsedRound === (state.roundState?.roundNumber ?? 0),
         }
     })
 
@@ -359,7 +383,13 @@ export function toClientView(
 export function addLog(state: GameState, text: string, structured?: LogMeta): void {
     const seq = (state.logSeq ?? 0) + 1
     state.logSeq = seq
-    const meta = structured ?? inferLogMeta(state, text)
+    // 生产者给的字段优先，推断只用来补齐（flags / 技能名等）。
+    // 反过来会让「已知座位」的日志丢掉关键事件标记，而那正是复盘要用的。
+    const inferred = inferLogMeta(state, text)
+    const round = state.roundState?.roundNumber
+    // 回合号由写入边界统一补：战略层判断「本回合队友打过谁」需要它，
+    // 否则暖二连/冷四连的第二个出手者拿不到接力信息。
+    const meta = (inferred || structured) ? { ...inferred, round, ...structured } : undefined
     state.log.push({ timestamp: Date.now(), text, seq, matchId: state.matchId, meta })
     if (meta) recordSkillMeta(state, meta)
 }
@@ -470,11 +500,11 @@ export function getAttackRange(
         || hasSkillOnGeneral(attacker, 'machao_zhuan_mashu')
         || hasSkillOnGeneral(attacker, 'lvbu_jing_mashu')) apply('马术', -1)
 
-    // 镇卫（文聘-竞）：对方计算与己方其他角色距离+1。普通文聘的镇卫是转移/无效，不提供光环。
+    // 镇卫（文聘 / 文聘-竞）：对方计算与己方其他角色距离+1
     const wenpinAlly = allGenerals.find(g =>
         g.alive && g !== target && g.faction === target.faction
         && attacker.faction !== target.faction &&
-        hasSkillOnGeneral(g, 'wenpin_jing_zhenwei')
+        hasSkillOnGeneral(g, 'wenpin_zhenwei')
     )
     if (wenpinAlly) apply('镇卫', 1)
 
@@ -576,6 +606,10 @@ export function getHandLimit(general: GeneralInstance): number {
     if (general.jieyingBonus) delta += 2
     // 怀远（羊祜）：手牌上限+X（永久加值）
     delta += general.huaiyuanHandLimit ?? 0
+    // 英略②（谋鲁肃）：下个弃牌阶段手牌上限-2（回合结束时清除）
+    delta -= general.yinglueDiscardPenalty ?? 0
+    // 克己②（谋吕蒙）：手牌上限+X（X为护甲值）
+    if (hasSkillOnGeneral(general, 'lvmeng_mou_keji')) delta += general.armorPoints ?? 0
     // 急攻（郭图逢纪）：本回合手牌上限等于本阶段造成的伤害值
     if (general.jigongActive) return Math.max(0, (general.damageDealtThisTurn ?? 0) + delta)
     if (general.handLimitOverride !== undefined) {
@@ -585,8 +619,13 @@ export function getHandLimit(general: GeneralInstance): number {
     if (hasSkillOnGeneral(general, 'zhoutai_buqu') && (general.generalPile?.length ?? 0) > 0) {
         return Math.max(0, (general.generalPile?.length ?? 0) + delta)
     }
+    // 红颜②（界小乔）：装备区有♥牌（含视为♥的♠）时，手牌上限等于体力上限
+    const jieHongyanLimit = hasSkillOnGeneral(general, 'xiaoqiao_jie_hongyan')
+        && Object.values(general.equip).some((c) =>
+            !!c && (c.suit === CardSuit.HEART || c.suit === CardSuit.SPADE))
     let limit = (hasSkillOnGeneral(general, 'zhouyu_jie_yingzi')
-        || hasSkillOnGeneral(general, 'dongzhuo_xing_zhenbian')) ? general.maxHp : general.hp
+        || hasSkillOnGeneral(general, 'dongzhuo_xing_zhenbian') || jieHongyanLimit)
+        ? general.maxHp : general.hp
     // 权计（界钟会）：手牌上限增加“权”的数量
     if (hasSkillOnGeneral(general, 'zhonghui_quanji')) limit += general.generalPile?.length ?? 0
     // 将驰（界曹彰）：以第一项跳过时，本回合【杀】不计入手牌上限
@@ -598,11 +637,13 @@ export function getHandLimit(general: GeneralInstance): number {
     return Math.max(0, limit + delta)
 }
 
-/** 牌名是否为【杀】（含火杀/雷杀） */
+/** 牌名是否为【杀】（含火杀/雷杀/冰杀/刺杀） */
 export function isSlashLikeCard(card: Card): boolean {
     return card.name === BasicCardName.ATTACK
         || card.name === BasicCardName.FIRE_SLASH
         || card.name === BasicCardName.THUNDER_SLASH
+        || card.name === BasicCardName.ICE_SLASH
+        || card.name === BasicCardName.ASSASSINATE
 }
 
 /**

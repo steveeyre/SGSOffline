@@ -182,7 +182,7 @@ PickScore(g) =
   + 0.5 × (TeamValue(己方 ∪ {g}) − TeamValue(己方))
 ```
 
-- `Base`：体力 ×10 + 抓将梯度 + 技能权重与技能类型，沿用既有 `scoreGeneral`。
+- `Base`：体力 ×10 + 技能权重与技能类型，沿用既有 `scoreGeneral`。
 - `Synergy`：现有 `synergyWeight` 累加，封顶 12。
 - `Denial`：对手已有搭档时，抢走其缺的一半；`min(10, round(best × 1.2))`。抢核心搭档的价值高于普通同定位补位。
 - `Composition`：补输出/辅助缺口，同定位堆叠 −3。
@@ -257,7 +257,7 @@ DeployScore(assignment) = Σ_{i=1..3} [ Base(g_i) + PositionScore(g_i, p_i) ]
 - 阵容价值与胜率的相关性：`TeamValue(warm) − TeamValue(cool)` 对 `warm 胜=1` 做 logistic 回归，看系数是否显著、AUC 是否高于 0.5。
 - 位置权重校准：固定能力向量与 `Base`，只调 `POSITION_WEIGHTS` / `POSITION_BASE` / `SLOT_OVERRIDE`，用坐标上升或小网格搜索最大化 AUC / 最小化对数损失。
 - 定位向量校准：如果七类定位内部差异过大，再调 `ROLE_TRAITS`；但应优先修正技能微调，而不是直接改定位基础向量。
-- 分层：按将池版本（2013 / 平衡 / 洛书）、先手方、是否让先分层，避免把版本差异学进权重。
+- 分层：按将池版本（2013 / 平衡 / 平衡扩展 / 乱斗）、先手方、是否让先分层，避免把版本差异学进权重。
 
 ### 6.3 A/B
 

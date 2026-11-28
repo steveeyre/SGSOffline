@@ -4,11 +4,14 @@
  * 各模式的差别只有建局、选将收尾、卡死兜底与调试输出；循环本身（判定胜负、
  * 推进单步、收集决策快照）应当只有一份，避免分模式各写一份后悄悄跑偏。
  */
-import { Faction, GamePhase, GameState } from 'sgs3v3-shared'
+import { Faction, GamePhase, GameState } from 'sgsoffline-shared'
 import { checkGameOver } from './game-state'
-import { takePlayTrace, type PlayTrace, type RespondTrace } from './local-ai'
+import { takeDiscardTrace, takePlayTrace, takeSkillTrace, type DiscardTrace, type PlayTrace, type RespondTrace, type SkillTrace } from './local-ai'
 import { resumeStalledTurn } from './turn-manager'
 import { runSelfPlayStep, type SelfPlayStepOptions } from './selfplay-step'
+
+/** 双方都打不动对方（如只剩对藤甲无解的主帅）时按平局收场，避免 60000 步空转 */
+export const MAX_SELFPLAY_ROUNDS = 200
 
 /** 一步出牌决策的轻量快照，供回归 / 失误统计使用 */
 export interface SelfPlayDecision {
@@ -19,6 +22,14 @@ export interface SelfPlayDecision {
     activeIndex: number
     play?: PlayTrace
     respond?: RespondTrace
+    /** 弃牌阶段的决策；只在真正弃牌（超出上限）时记录 */
+    discard?: DiscardTrace
+    /** 响应决策来自待响应还是无懈窗口；出牌决策没有该字段 */
+    window?: 'respond' | 'negate'
+    /** 出牌动作执行前的回合阶段（turnPhase 原值），供分阶段统计归桶 */
+    turnPhase?: string
+    /** 技能选项决策；准备/判定/摸牌阶段多数决策只有它，没有出牌轨迹 */
+    skill?: SkillTrace
     /** 出牌前的公开局面特征，只在 step.withPrior 开启时有值 */
     prior?: number[]
 }
@@ -29,6 +40,10 @@ export interface SelfPlayLoopOptions {
     maxRounds?: number
     /** 卡死时先尝试续接停滞回合，仍推不动再判定失败 */
     resumeStalledOnStuck?: boolean
+    /** 外部提前终止（模式自定义胜负条件）；返回 true 时以 ok 结束，胜负由调用方判定 */
+    shouldStop?: (state: GameState) => boolean
+    /** 跳过引擎的主帅阵亡判定（爬塔模式按三人全灭判负） */
+    ignoreGameOver?: boolean
     step?: SelfPlayStepOptions
     onDecision?: (decision: SelfPlayDecision) => void
     /** 判定卡死时被调用，用于打印局面快照 */
@@ -45,34 +60,60 @@ export interface SelfPlayLoopResult {
 
 export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLoopOptions = {}): SelfPlayLoopResult {
     const maxSteps = opts.maxSteps ?? 60000
+    const maxRounds = opts.maxRounds ?? MAX_SELFPLAY_ROUNDS
     let steps = 0
     for (; steps < maxSteps; steps++) {
+        if (opts.shouldStop?.(state)) return { ok: true, steps, state, seed }
         if (state.phase === GamePhase.PLAYING) {
-            const over = checkGameOver(state)
-            if (over.over) return { ok: true, winner: over.winnerFaction, steps, state, seed }
-            if (opts.maxRounds !== undefined && state.roundState.roundNumber > opts.maxRounds) {
+            if (!opts.ignoreGameOver) {
+                const over = checkGameOver(state)
+                if (over.over) return { ok: true, winner: over.winnerFaction, steps, state, seed }
+            }
+            if (state.roundState.roundNumber > maxRounds) {
                 return { ok: true, steps, state, seed }
             }
         }
         if (state.phase === GamePhase.GAME_OVER) return { ok: true, steps, state, seed }
+        // 步开始时的回合阶段：技能发动（观星/突袭/洛神…）按它归桶
+        const phaseBefore = state.turnPhase
         const step = runSelfPlayStep(state, {
             ...opts.step,
-            onRespond: (respond) => opts.onDecision?.({
+            onRespond: (respond, window, turnPhase) => opts.onDecision?.({
                 seed,
                 step: steps,
                 round: state.roundState?.roundNumber ?? 0,
                 faction: state.activePlayerFaction,
                 activeIndex: state.activeGeneralIndex,
                 respond,
+                window,
+                turnPhase,
             }),
         })
+        const skill = takeSkillTrace() ?? undefined
         if (step.outcome === 'stuck') {
+            // 模式已自行判定胜负时，卡死只说明无行动可做，不算失败
+            if (opts.shouldStop?.(state)) return { ok: true, steps, state, seed }
             if (opts.resumeStalledOnStuck && resumeStalledTurn(state)) continue
             opts.onStuck?.(state, steps)
             return { ok: false, steps, state, seed }
         }
-        if (step.outcome === 'continue') continue
+        if (step.outcome === 'continue') {
+            if (skill && opts.onDecision) {
+                opts.onDecision({
+                    seed,
+                    step: steps,
+                    round: state.roundState?.roundNumber ?? 0,
+                    faction: state.activePlayerFaction,
+                    activeIndex: state.activeGeneralIndex,
+                    skill,
+                    turnPhase: phaseBefore,
+                })
+            }
+            continue
+        }
         const play = takePlayTrace()
+        // 弃牌阶段不产 PlayTrace；单独取一次，避免残留到下一步
+        const discard = takeDiscardTrace()
         if (play && opts.onDecision) {
             opts.onDecision({
                 seed,
@@ -81,7 +122,32 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
                 faction: state.activePlayerFaction,
                 activeIndex: state.activeGeneralIndex,
                 play,
+                skill,
+                turnPhase: step.turnPhase,
                 prior: step.prior,
+            })
+        } else if (discard && opts.onDecision) {
+            opts.onDecision({
+                seed,
+                step: steps,
+                round: state.roundState?.roundNumber ?? 0,
+                faction: state.activePlayerFaction,
+                activeIndex: state.activeGeneralIndex,
+                discard,
+                skill,
+                turnPhase: step.turnPhase,
+                prior: step.prior,
+            })
+        } else if (skill && opts.onDecision) {
+            // 只有技能、没有出牌/弃牌的决策（准备/判定/摸牌阶段的主动技）
+            opts.onDecision({
+                seed,
+                step: steps,
+                round: state.roundState?.roundNumber ?? 0,
+                faction: state.activePlayerFaction,
+                activeIndex: state.activeGeneralIndex,
+                skill,
+                turnPhase: step.turnPhase ?? phaseBefore,
             })
         }
     }

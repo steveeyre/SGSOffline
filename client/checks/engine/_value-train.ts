@@ -6,7 +6,7 @@
  *
  * 用法：node scripts/run-engine-checks.mjs checks/engine/_value-train.ts [局数]
  */
-import { Faction } from 'sgs3v3-shared'
+import { Faction } from 'sgsoffline-shared'
 import { VALUE_FEATURES } from '../../src/engine/ai-value'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
 

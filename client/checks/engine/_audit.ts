@@ -9,7 +9,7 @@
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { Faction, GamePhase, type GameState } from 'sgs3v3-shared'
+import { Faction, GamePhase, type GameState } from 'sgsoffline-shared'
 import { runSelfPlayGame, type SelfPlayResult } from '../../src/engine/selfplay'
 import { getGeneralById, type GeneralPoolVersion } from '../../src/engine/generals'
 import { localDeployGenerals } from '../../src/engine/local-match'
@@ -30,7 +30,7 @@ export interface AuditSpec {
     games?: number
     startSeed?: number
     maxSteps?: number
-    /** 自对弈使用的武将池，默认跟浏览器一致（2013） */
+    /** 自对弈使用的武将池，默认乱斗池 */
     poolVersion?: GeneralPoolVersion
     faction?: FactionMode
     patchBank?: PatchBank | null
@@ -95,8 +95,8 @@ interface SwingOptions {
 }
 
 const SWING_USAGE = [
-    '用法：node <bundle> --swing [--games N] [--start-seed S] [--patch FILE] [--pool V] [--max-steps N] [--out DIR]',
-    '  --games      种子数（每种子跑 2 局，默认 20）',
+    '用法：node <bundle> --swing [--games N] [--start-seed S] [--patch FILE] [--pool V（默认 brawl）] [--max-steps N] [--out DIR]',
+    '  --games      种子数（每种子跑 2 局，默认 3；初筛够用，定论再显式加大）',
     '  --patch      补丁文件（PatchSet，或只含一侧的 PatchBank）；不给则跑基线对称性校验',
     '  --out        写出 swing.json 明细的目录',
     '  --force-general  双方固定同一名武将（如 ganning），用于单项技能 A/B',
@@ -115,10 +115,14 @@ function readPatchFile(path: string): PatchSet {
 }
 
 function parseSwingArgs(argv: string[]): SwingOptions {
-    const opts: SwingOptions = { games: 20, startSeed: 1000, patch: { id: 'baseline', rules: [] } }
+    const opts: SwingOptions = { games: 3, startSeed: 1000, poolVersion: 'brawl', patch: { id: 'baseline', rules: [] } }
     for (let i = 1; i < argv.length; i++) {
-        const key = argv[i]
+        const token = argv[i]
+        const eq = token.indexOf('=')
+        const key = eq >= 0 ? token.slice(0, eq) : token
+        const inline = eq >= 0 ? token.slice(eq + 1) : undefined
         const next = (): string => {
+            if (inline !== undefined) return inline
             const value = argv[++i]
             if (value === undefined) throw new Error(`${key} 缺少取值`)
             return value
@@ -360,10 +364,14 @@ function fnv1a(text: string): string {
 }
 
 function parseFingerprintArgs(argv: string[]): FingerprintOptions {
-    const opts: FingerprintOptions = { games: 20, startSeed: 1000 }
+    const opts: FingerprintOptions = { games: 20, startSeed: 1000, poolVersion: 'brawl' }
     for (let i = 1; i < argv.length; i++) {
-        const key = argv[i]
+        const token = argv[i]
+        const eq = token.indexOf('=')
+        const key = eq >= 0 ? token.slice(0, eq) : token
+        const inline = eq >= 0 ? token.slice(eq + 1) : undefined
         const next = (): string => {
+            if (inline !== undefined) return inline
             const value = argv[++i]
             if (value === undefined) throw new Error(`${key} 缺少取值`)
             return value
@@ -585,7 +593,7 @@ function main(): void {
 
     const runOne = (seed: number, gameIndex: number): SelfPlayResult => {
         startAuditGame({ seed, game: gameIndex })
-        const result = runSelfPlayGame(seed, Faction.WARM, { maxSteps: spec.maxSteps, poolVersion: spec.poolVersion })
+        const result = runSelfPlayGame(seed, Faction.WARM, { maxSteps: spec.maxSteps, poolVersion: spec.poolVersion ?? 'brawl' })
         return result
     }
 

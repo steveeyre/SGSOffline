@@ -5,11 +5,12 @@
 import {
     Faction, SeatRole, GamePhase, TurnPhase, CardSuit, CardCategory, ActionUnitType,
     BasicCardName, TrickCardName, TrickType, EquipSlot, EquipmentCardName, ResponseType,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { createGeneralInstance, getHandLimit, getAttackRange, toClientView, addLog, maybeChunlaoPickup } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS, skillBaseId } from '../../src/engine/generals'
 import { POSITION_ROLE_BY_ID } from '../../src/engine/position-roles'
+import { positionScore } from '../../src/engine/position-score'
 import {
     dealDamage, handleRespond, handleUseCard, handleUseSkill, handleNegateRespond, negateWindowTimeout, processAutoExecutePending,
     triggerJiangJieDiscard, triggerQingzheng, triggerShuzhiChoose, loseHp, syncCardState, triggerGoude,
@@ -18,7 +19,7 @@ import {
     triggerYuzhiRoundStart, triggerYuzhiRoundEnd, triggerJieliEnd,
     triggerJianjiTurnEnd, triggerJianyuanChenya, resolveLuoshenJudge,
     triggerCongshi, triggerLipanTurnEnd, triggerChumingTurnEnd,
-    maybeBolanActionPhasePrompt, expireBolan, triggerShanKingdomChoose, triggerXuyouChengKingdomChoose,
+    maybeBolanActionPhasePrompt, expireBolan,
     maybeXiongjinActionStart, maybeXiongjinDiscardPhase, maybeJinjinReturn, maybeShijiEnd, maybeSilunPrep,
     maybeShanduanPhase, maybeHuaiyuanLosses, maybeHuaiyuanDeathTransfer, maybeWeishuDraw, maybeWeishuDiscard,
     askLuoying, maybeTianfengSijian, noteExpansionCardUsed,
@@ -27,10 +28,11 @@ import { cardNameLength } from '../../src/engine/card-name-length'
 import { restoreOriginalCard } from '../../src/engine/game-actions/responses/shared'
 import { beginMatchLog, captureSnapshot, detectKeyEvents } from '../../src/engine/match-log'
 import { ensureBattleStats, noteDeckDraws } from '../../src/engine/combat-stats'
-import { createLocalMatch, localDeployGenerals, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
+import { createLocalMatch, localDeployGenerals, pickSequenceFor, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { createPairMatch, pairPickGeneral } from '../../src/modes/HappyPair/pair-match'
 import { createLandlordMatch, landlordPickGeneral } from '../../src/modes/FightTheLandlord/landlord-match'
 import { skillUseBlocked } from '../../src/engine/skill-limit'
+import { cardUseInfo, skillUseInfo } from '../../src/engine/legal-actions'
 import {
     finishJudgePhaseAndContinue, handleEndTurn, finishTurn, chooseActionUnit, handleYieldChoice, handleDiscard,
     runTurnStart, enterDiscardPhaseOrSkip, beginActionPhase, startJudgePhase, judgeInterveneSkillName,
@@ -38,8 +40,8 @@ import {
 } from '../../src/engine/turn-manager'
 import { generalHasSkill } from '../../src/engine/skill-state'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
-import { aiAct, aiDraft, aiRespond, keepValueInContext, takePlayTrace } from '../../src/engine/local-ai'
-import { classifyMistake } from './_mistakes'
+import { aiAct, aiDraft, aiRespond, decidePickYield, discardKeepDelta, draftScore, keepValueInContext, listPlayOptions, predictRivalPick, publicViolations, runPlayOption, takeDiscardTrace, takePlayTrace, takeRespondTrace } from '../../src/engine/local-ai'
+import { classifyMistake, classifyTraces } from './_mistakes'
 import { atLeastOneChance, expectedSlashes, KEY_CARD_COUNTS } from '../../src/engine/deck-meta'
 import { drawCards, ensureDeck } from '../../src/engine/deck'
 import { bestGiftTarget, bestGiftTargetByNeed, cardFit, cardNeedScore, damageBackfire } from '../../src/engine/ai-synergy'
@@ -48,12 +50,18 @@ import { chainSplashValue, delayedSuccessChance, dodgeHoldValue, evaluateAoe, ne
 import { judgeFavorable, planGuanxing } from '../../src/engine/ai-guanxing'
 import { damageAppetite, damageSeverity, damageTriggerValue, effectiveDamage } from '../../src/engine/ai-damage'
 import { duplicateKeepDelta, keepTieBreak, skillKeepDelta } from '../../src/engine/ai-keep'
-import { loadPatchBank } from '../../src/engine/ai-variant'
-import { estimateAction, presetPriority, turnValueOf } from '../../src/engine/ai-policy'
-import { detectObjective } from '../../src/engine/ai-objective'
+import { applyChoicePatches, experimentOn, loadPatchBank, takePatchChanges } from '../../src/engine/ai-variant'
+import { auditGeneralTables } from '../../src/engine/general-tables'
+import { aiConfigEntries, validateAiConfig, type AiConfigEntry } from '../../src/engine/ai-config'
+import { TENDENCY_RULES } from '../../src/engine/hand-tendency'
+import { enemyRankScore, estimateAction, negateCounterDirection, negateScore, NEGATE_THRESHOLD, presetPriority, reachableFocus, turnValueOf, viableActions } from '../../src/engine/ai-policy'
+import { detectObjective, objectiveFocusIndex } from '../../src/engine/ai-objective'
 import {
-    enemyPlans, guessHand, handDodgeChance, knownHand, poolView, predictEnemyTurn, rememberCards,
-    teamResource,
+    SKILL_RULES, decideSkill, decideUnregisteredSkill, rankSkillTargets, scoreSkillOption, skillTarget,
+} from '../../src/engine/ai-skill'
+import {
+    enemyPlans, exportDeckTop, guessHand, handDodgeChance, importDeckTop, knownDeckTop, knownHand,
+    poolView, predictEnemyTurn, rememberCards, rememberDeckTop, teamResource,
 } from '../../src/engine/ai-memory'
 import {
     activeAbility, healthState, identityValue, passiveAbility, tauntPresetOf, tauntScore, tauntVector,
@@ -61,6 +69,15 @@ import {
 import { noteDecline } from '../../src/engine/public-events'
 import { GENERAL_IMAGE } from '../../src/data/generalImages'
 import { check, finishChecks } from '../harness'
+import { emptyFunnelStat, emptyPhaseStats, noteDecision, noteFunnel, noteMacros, phaseOfDecision, type MacroStats } from '../../src/engine/search-stats'
+import { LEAF_SCALE, VALUE_WEIGHTS, leafScore, logistic, scoreToWinProb, valueOf, winProbToScore } from '../../src/engine/ai-value'
+import {
+    pickMacroReps, sequentialStop, macroScore, MACRO_UNIT, MACRO_CLAMP, MACRO_SEQUENTIAL_FLOOR, type MacroRepFunnel,
+    DECISION_CLASS_MS, DECISION_NODE_CAP, decisionClassOf, expectimaxBudget, ismctsBudget,
+    opponentWeights, combineBranches, responseBeliefKind,
+} from '../../src/engine/ai-pimc'
+import { ismcts } from '../../src/engine/ai-ismcts'
+import { enemyNegateChance, killEndsGame, landChance, rescueChance, responseOdds } from '../../src/engine/lethal'
 
 function card(id: string, name: any, suit: CardSuit, value: number, category = CardCategory.BASIC, extra: any = {}) {
     return { id, name, suit, value, category, ...extra } as any
@@ -123,7 +140,36 @@ console.log('[选将]')
     check('首抓按强度拿郭嘉', chosen(pickState(['guojia', 'huatuo', 'huangyueying', 'zhangfei'], [], []), []) === 'guojia')
     check('已有两输出时补辅助',
         chosen(pickState(['machao', 'sunshangxiang'], ['zhangfei', 'huanggai'], []), ['zhangfei', 'huanggai']) === 'sunshangxiang')
-    check('抢对手的郭嘉搭档', chosen(pickState(['huangyueying', 'zhaoyun_jing'], [], ['guojia']), []) === 'huangyueying')
+    check('抢对手的郭嘉搭档', chosen(pickState(['huangyueying', 'xuhuang'], [], ['guojia']), []) === 'huangyueying')
+
+    // 让先：池里只有一个核心时先选（否则白送），两个以上时让先（1-2-2 序列让己方连拿两个）
+    check('唯一核心时先选',
+        decidePickYield(picks(['dengai', 'fazheng', 'xunyu', 'wolong'])).yield === false)
+    check('两个以上核心时让先',
+        decidePickYield(picks(['guojia', 'liubei', 'huatuo', 'huangyueying'])).yield === true)
+    check('让先后暖方连拿第2、3抓',
+        pickSequenceFor({ pickState: { yieldedPick: true } }).slice(0, 3).join()
+            === [Faction.COOL, Faction.WARM, Faction.WARM].join())
+
+    const yieldState = (pool: string[]) => {
+        const s = createLocalMatch(Faction.COOL, 23)
+        s.phase = GamePhase.GENERAL_PICK
+        s.pickState = {
+            pool: picks(pool),
+            pickStep: 0,
+            warmPicked: [],
+            coolPicked: [],
+            waitingForPickYield: true,
+            yieldedPick: false,
+        }
+        aiDraft(s, AI_PLAYER_ID)
+        return s
+    }
+    const yielded = yieldState(['guojia', 'liubei', 'huatuo', 'huangyueying'])
+    check('选将入口执行让先', yielded.pickState!.yieldedPick === true,
+        yielded.log.map((l: any) => l.text).join(' || '))
+    check('先选池不退让',
+        yieldState(['dengai', 'fazheng', 'xunyu', 'wolong']).pickState!.yieldedPick === false)
 
     const deploy = createLocalMatch(Faction.COOL, 22)
     deploy.phase = GamePhase.DEPLOY
@@ -190,9 +236,21 @@ console.log('[牌序]')
         s.generals[2].equip.weapon = card('w1', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5,
             CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
     }).includes('铁索连环'))
-    check('无属性伤害时铁索先重铸', actionState([
-        card('t4', TrickCardName.IRON_CHAIN, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' }),
-        card('s4', BasicCardName.ATTACK, CardSuit.SPADE, 9),
+    // 无属性伤害时铁索该重铸过牌：横置只会把一张牌送给对手，不报案。至于重铸与出杀的先后，
+    // 两者都不消耗出杀次数，顺序不影响收益，交给统一的 plan 评分决定即可。
+    {
+        let keys: string[] = []
+        actionState([
+            card('t4', TrickCardName.IRON_CHAIN, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' }),
+            card('s4', BasicCardName.ATTACK, CardSuit.SPADE, 9),
+        ], (s) => {
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        check('无属性伤害时铁索只报重铸、不横置',
+            keys.includes('iron_chain_recast') && !keys.includes('iron_chain'), keys)
+    }
+    check('无属性伤害时铁索会重铸过牌', actionState([
+        card('t5', TrickCardName.IRON_CHAIN, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' }),
     ]).includes('重铸'))
     check('酒紧接在杀之前', actionState([
         card('w1', BasicCardName.WINE, CardSuit.DIAMOND, 9),
@@ -237,6 +295,60 @@ console.log('[牌序]')
         })
         return first === TrickCardName.OVERINDULGENCE
     })())
+}
+
+console.log('[目标层]')
+{
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhangfei', 'zhenji'])
+    const allies = [0, 1, 2].map((index) => ({ g: s.generals[index], index }))
+    const enemies = [3, 4, 5].map((index) => ({ g: s.generals[index], index }))
+    const when = (fakePlans: any[]) => detectObjective({
+        focusIndex: 3, allies, enemies, plans: fakePlans, killWindow: false, commanderKill: false,
+    })
+    // 威胁更高的敌人马上要动：目标层选他，不再沿用战略层的默认集火目标
+    const threatPlan = when([{ index: 4, actsThisRound: true, threat: 2, damage: 0 }])
+    check('目标层改选更该限制的敌人',
+        threatPlan?.kind === 'limit-enemy-next' && threatPlan.targetIndex === 4,
+        `${threatPlan?.kind}/${threatPlan?.targetIndex}`)
+    check('目标层座位成为动作目标', objectiveFocusIndex(threatPlan, enemies) === 4)
+    // 队友被贴延时：目标是自己人，不能顶成敌方目标
+    allies[1].g.judgeZone = [card('jd1', TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6,
+        CardCategory.TRICK, { trickType: 'delayed' })]
+    const allyPlan = when([])
+    check('解队友延时不算敌方目标',
+        allyPlan?.kind === 'break-ally-delayed' && objectiveFocusIndex(allyPlan, enemies) === -1,
+        allyPlan?.kind)
+    allies[1].g.judgeZone = []
+    check('目标座位不在敌方名单时不生效',
+        objectiveFocusIndex({ kind: 'focus-core', priority: 55, targetIndex: 2, sequence: [], reason: '' },
+            enemies) === -1)
+    check('没有目标时不加权', objectiveFocusIndex(null, enemies) === -1)
+
+    // 目标价值：战略集火目标与出牌层选敌人共用 enemyRankScore
+    const foeOf = (role: any, hp: number) => {
+        const g = createGeneralInstance(getGeneralById('sunquan')!, HUMAN_PLAYER_ID, Faction.WARM, role)
+        g.hp = hp
+        g.hand = [card('mk1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+        return g
+    }
+    check('主帅优先于同条件边锋',
+        enemyRankScore(foeOf(SeatRole.COMMANDER, 3), { threat: 2 })
+        > enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 2 }))
+    check('威胁度直接拉高排序',
+        enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 3 })
+        > enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 1 }))
+    check('集火加权只差 10 分',
+        enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 1, focus: true })
+        - enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 1 }) === 10)
+    check('卖血将的排序被压低',
+        enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 1, backfire: 40 })
+        < enemyRankScore(foeOf(SeatRole.FLANK_A, 3), { threat: 1 }))
+
+    // 集火加权只在可达目标上生效：够不着的人继续加权只会把伤害摊薄
+    check('够得着时保持首选', reachableFocus(4, [3, 4, 5]) === 4)
+    check('够不着时退到可达首位', reachableFocus(4, [3, 5]) === 3)
+    check('没有可达目标时不加权', reachableFocus(4, []) === -1)
+    check('没有首选时用可达首位', reachableFocus(-1, [3]) === 3)
 }
 
 console.log('[技能联动]')
@@ -362,6 +474,99 @@ console.log('[战略]')
     }
     check('对手攒牌时判定为保守局面', analyzeStrategy(s4, AI_PLAYER_ID).enemySaving === true,
         `saving=${analyzeStrategy(s4, AI_PLAYER_ID).enemySaving}`)
+
+    // 结构化事件替代中文正则：文案少一个“了”也不会让统计静默失效，
+    // 解析口径只剩 log-meta 一处，这里不再自己维护正则
+    const foeName = getGeneralById(s3.generals[4].generalId)?.name ?? ''
+    const allyNameS = getGeneralById(s3.generals[1].generalId)?.name ?? ''
+    const s5 = fresh()
+    s5.log.push({ timestamp: 0, text: `【${foeName}】对【${allyNameS}】使用【杀】` })
+    check('文案改字后仍能统计（走结构化事件）',
+        analyzeStrategy(s5, AI_PLAYER_ID).pressure[1] >= 1,
+        analyzeStrategy(s5, AI_PLAYER_ID).pressure.join(','))
+
+    // 窗口按「出手 / 受伤」事件计数：后面堆 200 条结算明细，早先的出手不能被挤掉
+    const s6 = fresh()
+    s6.log.push({ timestamp: 0, text: `【${foeName}】对【${allyNameS}】使用了【杀】` })
+    for (let i = 0; i < 200; i++) s6.log.push({ timestamp: 0, text: `【${allyNameS}】摸了两张牌` })
+    check('结算明细再多也不把出手挤出窗口',
+        analyzeStrategy(s6, AI_PLAYER_ID).pressure[1] >= 1,
+        analyzeStrategy(s6, AI_PLAYER_ID).pressure.join(','))
+
+    // 同名武将无法从日志文本判定归属：宁可这条不算，也不能算到另一个同名的人头上
+    const s7 = fresh()
+    s7.generals[4].generalId = s7.generals[1].generalId
+    const dupName = getGeneralById(s7.generals[4].generalId)?.name ?? ''
+    s7.log.push({ timestamp: 0, text: `【${dupName}】对【${allyNameS}】使用了【杀】` })
+    check('同名武将的出手不计入任何一方',
+        analyzeStrategy(s7, AI_PLAYER_ID).pressure.every((v) => v === 0),
+        analyzeStrategy(s7, AI_PLAYER_ID).pressure.join(','))
+
+    // 写日志侧现在直接给座位：引擎知道是谁在出牌，就不该再让读侧靠名字反查。
+    // 这条与上一条配对——同样的同名局面，带座位线索时必须算对，不带才丢弃。
+    const s8 = fresh()
+    s8.generals[4].generalId = s8.generals[1].generalId
+    addLog(s8, `【${dupName}】对【${allyNameS}】使用了【杀】`, {
+        visual: 'use', actorSeat: 4, targetSeats: [1], cardName: '杀',
+    })
+    check('带座位线索时同名武将也能正确统计',
+        analyzeStrategy(s8, AI_PLAYER_ID).pressure[1] === 1,
+        analyzeStrategy(s8, AI_PLAYER_ID).pressure.join(','))
+
+    // 暖二连 / 冷四连的接力账本：上回合的出手不能算成本回合的进度，
+    // 否则第二个出手者会一直叠同一个目标而不去补刀
+    const s9 = fresh()
+    s9.roundState = { ...s9.roundState, roundNumber: 2 }
+    const useAt = (round: number, targetSeat: number) => ({
+        timestamp: 0,
+        text: `【${foeName}】对【${allyNameS}】使用了【杀】`,
+        meta: { visual: 'use' as const, actorSeat: 0, targetSeats: [targetSeat], cardName: '杀', round },
+    })
+    s9.log.push(useAt(1, 4), useAt(1, 4), useAt(2, 3))
+    const commit = analyzeStrategy(s9, AI_PLAYER_ID).teamCommitment
+    check('接力账本只统计本回合', commit[3] === 1 && commit[4] === 0, commit.join(','))
+
+    // 旧日志没有回合号：退回旧口径，不把接力一刀切掉
+    const s10 = fresh()
+    s10.log.push({
+        timestamp: 0,
+        text: `【${foeName}】对【${allyNameS}】使用了【杀】`,
+        meta: { visual: 'use' as const, actorSeat: 0, targetSeats: [4], cardName: '杀' },
+    })
+    check('没有回合号的旧日志仍计入', analyzeStrategy(s10, AI_PLAYER_ID).teamCommitment[4] === 1)
+}
+
+console.log('[斩杀期望]')
+{
+    check('三层响应：任一层必挡就是 0',
+        landChance(1, 0, 0) === 0 && landChance(0, 1, 0) === 0 && landChance(0, 0, 1) === 0)
+    check('三层响应按独立近似连乘', landChance(0.5, 0.5, 0) === 0.25 && landChance(0.2, 0.1, 0.5) === 0.36,
+        `cross=${landChance(0.2, 0.1, 0.5)}`)
+    check('越界概率按 0/1 截断', landChance(-1, 2, 0) === 0 && landChance(0, 0, 0) === 1)
+
+    const s = build(['guojia', 'huatuo', 'xiahoudun'], ['sunquan', 'caocao', 'zhenji'])
+    for (const g of s.generals) {
+        g.hand = []
+        g.hp = g.maxHp
+    }
+    check('空手时桃救与无懈都是 0',
+        rescueChance(s, AI_PLAYER_ID, 5) === 0 && enemyNegateChance(s, AI_PLAYER_ID) === 0)
+    // 明牌按 1 计：只要有一条必挡的响应，兑现概率就归零
+    const peach = card('x-peach', BasicCardName.PEACH, CardSuit.HEART, 3)
+    s.generals[5].hand = [peach]
+    rememberCards(s, 5, [peach], 'checks')
+    check('明牌桃让救援概率确定为 1', rescueChance(s, AI_PLAYER_ID, 5) === 1,
+        `rescue=${rescueChance(s, AI_PLAYER_ID, 5)}`)
+    const negate = card('x-negate', TrickCardName.NEGATE, CardSuit.SPADE, 2, CardCategory.TRICK, { trickType: 'instant' })
+    s.generals[4].hand = [negate]
+    rememberCards(s, 4, [negate], 'checks')
+    const trick = responseOdds(s, AI_PLAYER_ID, 5, { block: 0, trick: true })
+    check('锦囊斩杀被明牌无懈挡下即为 0', trick.land === 0 && trick.negate === 1, JSON.stringify(trick))
+    const slash = responseOdds(s, AI_PLAYER_ID, 5, { block: 1 })
+    check('杀被闪挡下时斩杀期望为 0', slash.land === 0 && slash.negate === 0, JSON.stringify(slash))
+    s.generals[5].hand = []
+    check('明牌离手后不再计入', rescueChance(s, AI_PLAYER_ID, 5) === 0,
+        `rescue=${rescueChance(s, AI_PLAYER_ID, 5)}`)
 }
 
 console.log('[评分]')
@@ -379,8 +584,15 @@ console.log('[评分]')
         { immediate: 30, plans: ['value' as const] },
     ]
     const turn = turnValueOf(50, ['burst'], peers)
-    check('回合总收益计入同计划后续动作',
-        Math.abs(turn - (50 + 0.35 * (0.85 * 60 + 0.7 * 40 + 0.5 * 30))) < 1e-9, turn)
+    // 只有比自己低的同伴才算后续：60 分那条是前置，在它自己那一轮计价
+    check('回合总收益只计更低的同计划后续',
+        Math.abs(turn - (50 + 0.35 * (0.85 * 40 + 0.5 * 30))) < 1e-9, turn)
+    check('更高分的同伴不当作自己的后续',
+        turnValueOf(50, ['burst'], [{ immediate: 60, plans: ['burst'] }]) === 50)
+    check('同分同伴不互相抬分',
+        turnValueOf(50, ['burst'], [{ immediate: 50, plans: ['burst'] }]) === 50)
+    check('低于门槛的动作不参与评分',
+        viableActions([{ score: 19 }, { score: 20 }], 20).length === 1)
     check('没有后续动作时回合收益等于即时价值',
         turnValueOf(50, ['burst'], []) === 50)
 }
@@ -464,6 +676,76 @@ console.log('[预测]')
     s.generals[4].hand = [card('g1', BasicCardName.DODGE, CardSuit.HEART, 2)]
     check('同阵营有鬼才时延时更难生效', delayedSuccessChance(s, s.generals[3]) < before,
         `${before} -> ${delayedSuccessChance(s, s.generals[3])}`)
+}
+
+console.log('[群体锦囊的执行路径]')
+{
+    // 万箭/南蛮的目标由引擎内部展开，legal-actions 对它们返回空 targets。
+    // 曾经 use() 把「空目标」一律当成缺目标拒掉，于是这两张牌能报价、却永远打不出去
+    // （51000 起的 60 局里万箭/南蛮各 0 次使用）。这里锁住「报价 → 真正执行」整条链路。
+    const s = build(['sunquan', 'huatuo', 'guojia'], ['caocao', 'machao', 'zhenji'], 412)
+    s.generals = s.generals.map((g) => Object.assign(g, { hasActed: true }))
+    s.activeGeneralIndex = 1
+    s.activePlayerFaction = Faction.COOL
+    s.attackUsedThisTurn = 0
+    for (const g of s.generals) {
+        g.hand = []
+        g.hp = g.maxHp
+    }
+    s.generals[1].hasActed = false
+    s.generals[1].hand = [card('exe-arrows', TrickCardName.ARROWS, CardSuit.HEART, 1, CardCategory.TRICK)]
+    // 敌方主帅 1 体力、空手：这一发万箭就是直接结束对局的一击
+    s.generals[4].hp = 1
+    s.generals[4].hand = []
+    for (const i of [3, 5]) s.generals[i].hand = []
+
+    const info = cardUseInfo(s, AI_PLAYER_ID, 'exe-arrows')
+    check('万箭的空目标是合法用法，不是缺目标',
+        info.usable && info.targets.length === 0, info)
+
+    check('打死敌方主帅会结束对局，打死边锋不会',
+        killEndsGame(s, 4) && !killEndsGame(s, 3))
+
+    const options = listPlayOptions(s, AI_PLAYER_ID)
+    const arrowsOption = options.find((o) => o.key === 'arrows')
+    check('能斩杀主帅时万箭进入候选', !!arrowsOption,
+        options.map((o) => o.key).join('/'))
+
+    // 修复前这里恒为 false：use() 的 DAMAGE_TRICK_NAMES 空目标拦截在引擎之前就返回了
+    const played = runPlayOption(s, AI_PLAYER_ID, arrowsOption?.id ?? 'o1')
+    check('万箭候选能真正打出（不是永远失败的死候选）', played,
+        s.log.map((l) => l.text).join(' || '))
+    // 伤害要经过响应队列才结算，这一刻只校验「牌真的出出去了」：离手 + 留下使用记录
+    check('打出后牌已离手并留下使用记录',
+        !s.generals[1].hand.some((c) => c.id === 'exe-arrows')
+            && s.log.some((l) => l.text.includes('万箭齐发')),
+        s.log.map((l) => l.text).join(' || '))
+}
+
+console.log('[群体锦囊的斩杀门槛]')
+{
+    // 满血敌方主帅并不构成“这一发结束对局”：旧判定只问 killEndsGame 与“可能没闪”，
+    // 不看体力，于是任何 AOE 都能拿到 +120 的斩杀保底分（自对弈 seed 4003 step 42：
+    // 敌方主帅 3 血仍被当作可斩杀，万箭打伤两名队友换 1 点敌方伤害）。
+    const s = build(['sunquan', 'huatuo', 'guojia'], ['caocao', 'machao', 'zhenji'], 414)
+    s.generals = s.generals.map((g) => Object.assign(g, { hasActed: true }))
+    s.activeGeneralIndex = 1
+    s.activePlayerFaction = Faction.COOL
+    s.attackUsedThisTurn = 0
+    for (const g of s.generals) {
+        g.hand = []
+        g.hp = g.maxHp
+    }
+    s.generals[1].hasActed = false
+    s.generals[1].hand = [card('gate-arrows', TrickCardName.ARROWS, CardSuit.HEART, 1, CardCategory.TRICK)]
+    // 另外两名敌人有明闪，己方无人有闪：这一发只伤队友
+    for (const i of [3, 5]) {
+        s.generals[i].hand = [card('gate-dodge' + i, BasicCardName.DODGE, CardSuit.HEART, 2)]
+        rememberCards(s, i, s.generals[i].hand, '检查')
+    }
+    const gateOptions = listPlayOptions(s, AI_PLAYER_ID)
+    check('满血敌方主帅不触发 AOE 斩杀保底', !gateOptions.some((o) => o.key === 'arrows'),
+        gateOptions.map((o) => `${o.key}:${o.score}`).join('/'))
 }
 
 console.log('[伤害价值]')
@@ -660,47 +942,33 @@ console.log('[五谷与AOE]')
 }
 
 {
-    // 巧言（李肃）：回合外没有“珠”时南蛮伤害会被防止，不交【杀】
+    // 利熏（李肃）：受到的伤害会被锁定技防止，AI 不交【杀】响应南蛮
     const s = build(['sunquan', 'huatuo', 'caocao'], ['lisu', 'zhenji', 'xiahoudun'], 413)
     const lisu = s.generals[0]
     lisu.hp = 3
-    lisu.hand = [
-        card('qy-slash', BasicCardName.ATTACK, CardSuit.SPADE, 8),
-        card('qy-peach', BasicCardName.PEACH, CardSuit.HEART, 3),
-    ]
-    s.deck = [card('qy-draw', BasicCardName.PEACH, CardSuit.CLUB, 4)]
+    const slash = card('lx-slash', BasicCardName.ATTACK, CardSuit.SPADE, 8)
+    lisu.hand = [slash, card('lx-peach', BasicCardName.PEACH, CardSuit.HEART, 3)]
     s.pendingResponseQueue = [{
         type: ResponseType.AOE_ATTACK,
         targetGeneralIndex: 0,
         context: { sourceGeneralIndex: 3, trickCardName: TrickCardName.BARBARIANS },
     } as any]
     aiRespond(s, AI_PLAYER_ID)
-    check('巧言：回合外无珠时南蛮不交【杀】',
-        lisu.hp === 3 && (lisu.pearlMarks ?? 0) === 1 && (lisu.generalPile ?? []).length === 1,
-        `hp=${lisu.hp} pearl=${lisu.pearlMarks} pile=${lisu.generalPile?.length} hand=${lisu.hand.map(c => c.id).join(',')}`)
+    check('利熏：南蛮伤害会被防止，AI 不交【杀】',
+        lisu.hp === 3 && lisu.hand.some(c => c.id === 'lx-slash')
+        && s.pendingResponseQueue.length === 0,
+        `hp=${lisu.hp} hand=${lisu.hand.map(c => c.id).join(',')} queue=${s.pendingResponseQueue.length}`)
 }
 
 {
-    // 巧言（李肃）：有“珠”时受伤会把珠交给来源，AI 应交【杀】抵挡
+    // 利熏（李肃）：伤害被防止并转化为“珠”
     const s = build(['sunquan', 'huatuo', 'caocao'], ['lisu', 'zhenji', 'xiahoudun'], 414)
     const lisu = s.generals[0]
-    lisu.hp = 3
-    lisu.generalPile = [card('qy-pearl', BasicCardName.DODGE, CardSuit.CLUB, 5)]
-    lisu.pearlMarks = 1
-    lisu.hand = [
-        card('qy-slash2', BasicCardName.ATTACK, CardSuit.SPADE, 9),
-        card('qy-peach2', BasicCardName.PEACH, CardSuit.HEART, 4),
-    ]
-    s.pendingResponseQueue = [{
-        type: ResponseType.AOE_ATTACK,
-        targetGeneralIndex: 0,
-        context: { sourceGeneralIndex: 3, trickCardName: TrickCardName.BARBARIANS },
-    } as any]
-    aiRespond(s, AI_PLAYER_ID)
-    check('巧言：有珠时交【杀】抵挡南蛮',
-        lisu.hp === 3 && (lisu.generalPile ?? []).length === 1
-        && !lisu.hand.some(c => c.id === 'qy-slash2'),
-        `hp=${lisu.hp} pile=${lisu.generalPile?.length} hand=${lisu.hand.map(c => c.id).join(',')}`)
+    const hpBefore = lisu.hp
+    dealDamage(s, s.generals[3], lisu, 1)
+    check('利熏：受伤改为获得1个“珠”',
+        lisu.hp === hpBefore && (lisu.pearlMarks ?? 0) === 1,
+        `hp=${lisu.hp} marks=${lisu.pearlMarks}`)
 }
 
 console.log('[记忆]')
@@ -954,6 +1222,750 @@ console.log('[记忆]')
     noteDecline(sEv, 3, 'slash', 0.8)
     check('“没出杀”压低该角色的杀估计',
         guessHand(sEv, AI_PLAYER_ID, 3).expected.slash < slashPrior * 0.5)
+}
+
+console.log('[搜索观测]')
+{
+    check('回合阶段归桶',
+        phaseOfDecision({ turnPhase: 'action' }) === 'play'
+        && phaseOfDecision({ turnPhase: 'judge' }) === 'judge'
+        && phaseOfDecision({ turnPhase: 'discard' }) === 'discard'
+        && phaseOfDecision({ turnPhase: 'turn_start' }) === 'prepare')
+    check('响应与无懈窗口分开成桶',
+        phaseOfDecision({ window: 'respond' }) === 'respond'
+        && phaseOfDecision({ window: 'negate' }) === 'negate'
+        && phaseOfDecision({ window: 'negate', turnPhase: 'action' }) === 'negate')
+
+    const phases = emptyPhaseStats()
+    noteDecision(phases, 'play', {
+        reps: 3, margin: 9, evaluated: 40, elapsedMs: 120, swapped: true,
+        details: [
+            { macro: 'burst', prior: 60, median: 12, chosen: true },
+            { macro: 'value', prior: 55, median: null, chosen: false },
+        ],
+    })
+    noteDecision(phases, 'play', null)
+    noteDecision(phases, 'negate', null)
+    check('改写率分母只算进入搜索的决策',
+        phases.play.decisions === 2 && phases.play.searches === 1 && phases.play.swaps === 1,
+        phases.play)
+    check('未进入搜索的决策不污染分差与耗时',
+        phases.play.marginSum === 9 && phases.play.elapsedMs === 120 && phases.play.reps === 3)
+    check('无懈窗口单独计数', phases.negate.decisions === 1 && phases.negate.searches === 0)
+
+    const macros: MacroStats = {}
+    noteMacros(macros, {
+        reps: 2, margin: 8, evaluated: 10, elapsedMs: 5, swapped: false,
+        details: [
+            { macro: 'burst', prior: 60, median: 10, chosen: true },
+            { macro: 'defense', prior: 40, median: null, chosen: false },
+        ],
+    })
+    check('宏线统计：选中数与先验累加',
+        macros.burst.reps === 1 && macros.burst.chosen === 1 && macros.burst.priorSum === 60
+        && macros.defense.chosen === 0 && macros.defense.medianCount === 0,
+        macros)
+
+    check('弃牌决策归入弃牌桶', phaseOfDecision({ discard: { excess: 2 } }) === 'discard'
+        && phaseOfDecision({ discard: { excess: 2 }, turnPhase: 'discard' }) === 'discard')
+
+    // 响应/无懈的推演与出牌搜索同形，改写率才能用同一口径比较
+    noteDecision(phases, 'respond', { reps: 2, margin: 21, evaluated: 192, elapsedMs: 900, swapped: true })
+    check('响应窗口的推演进入改写率',
+        phases.respond.searches === 1 && phases.respond.swaps === 1 && phases.respond.marginSum === 21,
+        phases.respond)
+
+    // 弃牌阶段没有 PlayTrace：轨迹只在真正溢出时产生，且必须能被取走
+    const discardState = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhangfei', 'zhenji'])
+    discardState.turnPhase = TurnPhase.DISCARD
+    const discardActor = discardState.generals[3]
+    discardActor.hp = 1
+    discardActor.hand = [
+        card('dc1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('dc2', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('dc3', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    discardState.deck = [card('dc0', BasicCardName.PEACH, CardSuit.CLUB, 4)]
+    takeDiscardTrace()
+    aiAct(discardState, HUMAN_PLAYER_ID)
+    const discardTrace = takeDiscardTrace()
+    const expectedExcess = discardActor.hand.length + 2 - getHandLimit(discardActor)
+    check('弃牌决策留下轨迹与溢出张数',
+        !!discardTrace && discardTrace.excess === expectedExcess
+        && discardTrace.candidates.filter((c) => c.chosen).length === expectedExcess,
+        discardTrace)
+    check('弃牌轨迹记录保留价值',
+        !!discardTrace && discardTrace.candidates.every((c) => Number.isFinite(c.keep))
+        && discardTrace.candidates.some((c) => c.chosen && c.name === BasicCardName.ATTACK),
+        discardTrace?.candidates)
+
+    // 叶节点评估统一入口：推演与 value_prior 共用量纲（LEAF_SCALE 分 = 1 logit）
+    const leafState = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhangfei', 'zhenji'])
+    for (const g of leafState.generals) g.hp = 3
+    const leafCtx = { keepValue: () => 0, equipValue: () => 0 }
+    check('叶节点分数左右对称',
+        leafScore(leafState, Faction.WARM, leafCtx) + leafScore(leafState, Faction.COOL, leafCtx) === 0,
+        `${leafScore(leafState, Faction.WARM, leafCtx)} / ${leafScore(leafState, Faction.COOL, leafCtx)}`)
+    const deadCool = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhangfei', 'zhenji'])
+    deadCool.generals[0].alive = false
+    deadCool.activePlayerFaction = Faction.WARM
+    const baseLeaf = leafScore(deadCool, Faction.WARM, leafCtx)
+    const extraLeaf = leafScore(deadCool, Faction.WARM, leafCtx, { endgame: true, tempo: true })
+    check('残局与行动方特征只在开启时加分', extraLeaf - baseLeaf === 26, `${baseLeaf} -> ${extraLeaf}`)
+    check('叶节点分差可换算胜率差',
+        Math.abs(scoreToWinProb(0) - 0.5) < 1e-9
+        && Math.abs(scoreToWinProb(LEAF_SCALE) - logistic(1)) < 1e-9
+        && Math.abs(winProbToScore(scoreToWinProb(37)) - 37) < 1e-6)
+
+    // 代表选择漏斗：spread 与配额各自统计被丢的候选
+    const repEntries = [100, 95, 60, 50, 40].map((final, index) => ({
+        item: index, key: `k${index}`, final, plans: ['burst'],
+    }))
+    const funnel: MacroRepFunnel = {
+        candidates: 0, buckets: 0, perMacroDropped: 0,
+        spreadDropped: 0, limitDropped: 0, gapSum: 0, gapCount: 0,
+    }
+    const kept = pickMacroReps(repEntries, 0, 4, { perMacro: 2, spread: 12 }, funnel)
+    check('配额只留每线前二', kept.length === 2 && funnel.perMacroDropped === 3, funnel)
+    check('保留次选的分差被记录', funnel.gapCount === 1 && funnel.gapSum === 5, funnel)
+    const tightFunnel: MacroRepFunnel = {
+        candidates: 0, buckets: 0, perMacroDropped: 0,
+        spreadDropped: 0, limitDropped: 0, gapSum: 0, gapCount: 0,
+    }
+    const tight = pickMacroReps(repEntries, 0, 4, { perMacro: 2, spread: 3 }, tightFunnel)
+    check('分差超过 spread 的次选被丢掉',
+        tight.length === 1 && tightFunnel.spreadDropped === 1 && tightFunnel.gapCount === 0, tightFunnel)
+
+    const funnelStat = emptyFunnelStat()
+    noteFunnel(funnelStat, { reps: 2, margin: 8, evaluated: 10, elapsedMs: 5, swapped: false, funnel })
+    check('漏斗统计按同名累加',
+        funnelStat.candidates === 5 && funnelStat.perMacroDropped === 3 && funnelStat.gapCount === 1,
+        funnelStat)
+
+    // 序贯采样：样本不足不停，方差盖过领先不停，领先够大且方差小才停
+    const flat = (value: number, count: number) => Array.from({ length: count }, () => value)
+    const noisy = Array.from({ length: 32 }, (_, i) => (i % 2 === 0 ? 0 : 200))
+    check('序贯采样：样本低于下限时不提前停',
+        sequentialStop({
+            samples: [flat(200, MACRO_SEQUENTIAL_FLOOR - 1), flat(0, MACRO_SEQUENTIAL_FLOOR)],
+            targets: [0, 1], priors: [0, 0], floor: MACRO_SEQUENTIAL_FLOOR, margin: 8,
+        }) === 'continue')
+    check('序贯采样：领先被方差吃掉时不提前停',
+        sequentialStop({
+            samples: [noisy, flat(90, 32)],
+            targets: [0, 1], priors: [0, 0], floor: MACRO_SEQUENTIAL_FLOOR, margin: 8,
+        }) === 'continue')
+    check('序贯采样：领先稳定跨过门槛时提前停',
+        sequentialStop({
+            samples: [flat(200, 32), flat(0, 32)],
+            targets: [0, 1], priors: [0, 0], floor: MACRO_SEQUENTIAL_FLOOR, margin: 8,
+        }) === 'confident')
+
+    // 已知牌堆顶：观星/恂恂排好的牌在采样世界里必须保持在堆顶与相对顺序
+    const topState = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhangfei', 'zhenji'])
+    topState.deck = [
+        card('dt1', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('dt2', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('dt3', BasicCardName.DODGE, CardSuit.HEART, 2),
+    ]
+    rememberDeckTop(topState, ['dt2', 'dt1'])
+    check('已知牌堆顶按记录顺序返回',
+        knownDeckTop(topState).join(',') === 'dt2,dt1', knownDeckTop(topState))
+    topState.deck = topState.deck.filter((c) => c.id !== 'dt2')
+    check('牌离开牌堆后不再算已知牌序',
+        knownDeckTop(topState).join(',') === 'dt1', knownDeckTop(topState))
+    const topClone = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhangfei', 'zhenji'])
+    importDeckTop(topClone, exportDeckTop(topState))
+    check('已知牌序可跨克隆导出/导入',
+        exportDeckTop(topClone).join(',') === 'dt2,dt1', exportDeckTop(topClone))
+
+    // 公开历史一致性：除弃牌证据外，还要覆盖火攻/五谷/反间等亮出的明牌归属
+    const elsewhere = new Set(['v2'])
+    const violationEvidence = [
+        { slash: 1, dodge: 0.2, peach: 1 },
+        { slash: 1, dodge: 1, peach: 1 },
+    ]
+    const violationHands = [
+        [card('v1', BasicCardName.DODGE, CardSuit.HEART, 2)],
+        [card('v2', BasicCardName.ATTACK, CardSuit.SPADE, 7)],
+    ]
+    const violations = publicViolations(violationHands, [new Set<string>(), elsewhere], violationEvidence)
+    check('弃牌证据违规被计数', violations.decline === 1, violations)
+    // 拒绝采样的阈值为 ≤0.3：正好 0.3 仍算矛盾，0.31 不算
+    const boundary = (dodge: number) => publicViolations(
+        [[card('v9', BasicCardName.DODGE, CardSuit.HEART, 5)], []],
+        [new Set<string>(), new Set<string>()],
+        [{ slash: 1, dodge, peach: 1 }, { slash: 1, dodge: 1, peach: 1 }]).decline
+    check('证据阈值边界：0.3 仍算矛盾', boundary(0.3) === 1, boundary(0.3))
+    check('证据阈值边界：0.31 不算矛盾', boundary(0.31) === 0, boundary(0.31))
+    check('明牌归属错位被计数（火攻/五谷等亮牌）',
+        publicViolations([[card('v6', BasicCardName.ATTACK, CardSuit.SPADE, 8)], []],
+            [new Set<string>(), new Set(['v6'])], [{ slash: 1, dodge: 1, peach: 1 }, { slash: 1, dodge: 1, peach: 1 }]).misplaced === 1)
+    check('同一张牌发进两手被计数',
+        publicViolations([
+            [card('v4', BasicCardName.PEACH, CardSuit.HEART, 3)],
+            [card('v4', BasicCardName.PEACH, CardSuit.HEART, 3)],
+        ], [new Set<string>(), new Set<string>()], []).duplicate === 1)
+    check('干净世界没有违规',
+        publicViolations([[card('v5', BasicCardName.PEACH, CardSuit.HEART, 4)]],
+            [new Set<string>()], [{ slash: 1, dodge: 1, peach: 1 }]).total === 0)
+}
+
+console.log('[搜索预算]')
+{
+    check('决策时限口径：简单 5 秒 / 复杂 20 秒',
+        DECISION_CLASS_MS.simple === 5000 && DECISION_CLASS_MS.complex === 20000)
+    check('复杂档节点上限不放大总步数', DECISION_NODE_CAP.complex === 3840)
+    check('关键档与深档归入复杂决策',
+        decisionClassOf('critical') === 'complex' && decisionClassOf('deep') === 'complex'
+        && decisionClassOf('normal') === 'simple')
+    const simple = expectimaxBudget(2, 'normal')
+    const complex = expectimaxBudget(2, 'critical')
+    check('常规档预算保持原值', simple.plies === 20 && simple.samples === 12 && simple.branches === 2, simple)
+    check('响应节点预算不越节点上限',
+        simple.nodes <= DECISION_NODE_CAP.simple && complex.nodes <= DECISION_NODE_CAP.complex,
+        `simple=${simple.nodes}/${DECISION_NODE_CAP.simple} complex=${complex.nodes}/${DECISION_NODE_CAP.complex}`)
+    check('分支成倍放大时下调采样而不是超时', complex.samples < 96 && complex.plies === 40, complex.samples)
+    check('ISMCTS 复杂档更深更宽',
+        ismctsBudget('critical').depth > ismctsBudget('normal').depth
+        && ismctsBudget('critical').iterations > ismctsBudget('normal').iterations)
+}
+
+console.log('[对手响应模型]')
+{
+    const [act, decline] = opponentWeights(0.4)
+    check('平均模型按持牌信念加权', Math.abs(act - 0.4) < 1e-9 && Math.abs(decline - 0.6) < 1e-9)
+    check('保守对手更少交牌', opponentWeights(0.5, 'conservative')[0] < 0.5)
+    check('激进对手更多交牌', opponentWeights(0.5, 'aggressive')[0] > 0.5)
+    check('最坏模型取对我方最不利的一支', combineBranches([100, -40], [1, 0], 'worst') === -40)
+    check('加权合成期望', combineBranches([100, 0], [0.25, 0.75]) === 25)
+    check('两支都无效时返回 NaN', Number.isNaN(combineBranches([NaN, Infinity], [1, 1])))
+    check('权重全为零时退回简单平均', combineBranches([10, 30], [0, 0]) === 20)
+    check('响应询问映射到对应的响应牌',
+        responseBeliefKind('peach_save') === 'peach'
+        && responseBeliefKind('aoe_dodge') === 'dodge'
+        && responseBeliefKind('arrows_response') === 'slash'
+        && responseBeliefKind('skill_yiji_distribute') === null)
+}
+
+console.log('[信息集树]')
+{
+    const pick = () => ismcts<{ picked: string | null; plies: number }>({
+        sample: () => ({ picked: null, plies: 0 }),
+        choices: () => [{ key: 'burst', score: 20 }, { key: 'defense', score: 18 }],
+        apply: (s, key) => {
+            s.picked = key
+            s.plies++
+            return true
+        },
+        advance: () => false,
+        evaluate: (s) => (s.picked === 'burst' ? 120 : -80),
+    }, { iterations: 24, depth: 1 })
+    const first = pick()
+    const again = pick()
+    check('选访问次数最多的根动作', first?.key === 'burst', first?.children)
+    check('同一输入的树结论可复现', JSON.stringify(first) === JSON.stringify(again))
+
+    const deep = ismcts<{ chain: string[] }>({
+        sample: () => ({ chain: [] }),
+        choices: (s) => (s.chain.length === 0
+            ? [{ key: 'a', score: 10 }, { key: 'b', score: 9 }]
+            : [{ key: 'x', score: 5 }, { key: 'y', score: 4 }]),
+        apply: (s, key) => {
+            s.chain.push(key)
+            return true
+        },
+        advance: () => true,
+        evaluate: (s) => (s.chain[0] === 'a' && s.chain[1] === 'x' ? 200 : -50),
+    }, { iterations: 40, depth: 2 })
+    check('深层节点参与回传', deep !== null && deep.stats.maxDepth === 2, deep?.stats)
+    check('两层路径也能选到高价值动作', deep?.key === 'a', deep?.children)
+
+    const skipped = ismcts<{ ok: boolean }>({
+        sample: () => ({ ok: true }),
+        choices: () => [{ key: 'a', score: 1 }],
+        apply: () => true,
+        advance: () => false,
+        evaluate: () => NaN,
+    }, { iterations: 5, depth: 1 })
+    check('叶节点分数无效时不回传', skipped === null)
+
+    const failed = ismcts<{ ok: boolean }>({
+        sample: () => null,
+        choices: () => [{ key: 'a', score: 1 }],
+        apply: () => true,
+        advance: () => false,
+        evaluate: () => 1,
+    }, { iterations: 5, depth: 1 })
+    check('采样失败时不返回结论', failed === null)
+}
+
+console.log('[]技能决策')
+{
+    const opt = (action: string, label = '') => ({ action, label })
+    const ctx = { hp: 3, maxHp: 3 }
+
+    check('未登记技能：能摸牌就发动',
+        decideUnregisteredSkill([opt('decline', '放弃'), opt('draw', '摸一张牌')], ctx).option === 'draw')
+    check('未登记技能：交牌与失去体力不发动',
+        !decideUnregisteredSkill([opt('decline', '放弃'), opt('give', '把牌交给对手'), opt('loseHp', '失去1点体力')], ctx).fire)
+    check('未登记技能：体力见底时不为摸牌失去体力',
+        !decideUnregisteredSkill([opt('decline', '放弃'), opt('loseHp', '失去1点体力，摸三张牌')], { hp: 1, maxHp: 3 }).fire)
+    check('选项语义：伤害高于杀高于加上限',
+        scoreSkillOption(opt('damage', '造成伤害'), ctx) > scoreSkillOption(opt('sha', '视为使用杀'), ctx)
+        && scoreSkillOption(opt('sha', '视为使用杀'), ctx) > scoreSkillOption(opt('limit', '手牌上限+2'), ctx))
+
+    const tgt = createLocalMatch(Faction.WARM, 41)
+    tgt.generals = [
+        createGeneralInstance(getGeneralById('caocao')!, AI_PLAYER_ID, Faction.COOL, SeatRole.FLANK_A),
+        createGeneralInstance(getGeneralById('guojia')!, AI_PLAYER_ID, Faction.COOL, SeatRole.COMMANDER),
+        createGeneralInstance(getGeneralById('huatuo')!, HUMAN_PLAYER_ID, Faction.WARM, SeatRole.COMMANDER),
+    ]
+    tgt.generals[0].hp = 1
+    const ranked = rankSkillTargets(tgt, Faction.WARM)
+    check('技能目标：残血敌人排在满血主帅之前', ranked.enemies.join() === '0,1', ranked)
+    check('技能目标：己方不进入敌方名单', ranked.enemies.length === 2 && ranked.allies.length === 1)
+    check('技能目标：可达名单按同一价值排序过滤',
+        rankSkillTargets(tgt, Faction.WARM, { inRange: (i) => i === 1 }).inRange.join() === '1')
+    check('技能目标：首选够不着时退到可达首位',
+        skillTarget(0, { enemies: [0, 1], inRange: [1], allies: [] }, 'in-range') === 1)
+    check('技能目标：没有首选时取价值首位', skillTarget(-1, ranked) === 0)
+    check('技能目标：无可达目标时不指定',
+        skillTarget(0, { enemies: [], inRange: [], allies: [] }) === -1)
+
+    const ruleCtx = {
+        playerId: AI_PLAYER_ID, hp: 1, maxHp: 4, handSize: 3, options: [], targets: ranked, killWindow: false,
+    }
+    check('登记技能 id 唯一', new Set(SKILL_RULES.map((rule) => rule.skillId)).size === SKILL_RULES.length)
+    const qiangxi = decideSkill('dianwei_jie_qiangxi', ruleCtx)
+    check('强袭：体力不足且无斩杀窗口时等窗口', !qiangxi.fire && qiangxi.timing === 'wait-lethal', qiangxi)
+    const shizhan = decideSkill('huaxiong_shizhan', { ...ruleCtx, hp: 2 })
+    check('势斩：体力足够时立刻发动并指定价值最高的敌人',
+        shizhan.fire && shizhan.targets.join() === '0', shizhan)
+    check('未登记技能走同一决策入口',
+        decideSkill('__unknown_skill__', { ...ruleCtx, hp: 3, options: [opt('decline'), opt('draw', '摸两张牌')] }).option === 'draw')
+}
+
+console.log('[技能预检]')
+{
+    // 与 cardUseInfo 对称：AI 的 useSkill 先过这一层，引擎要拒的技能不报价——
+    // 一次被拒不仅作废这条候选，高价候选被拒还会把整个出牌阶段拉空
+    const s = build(['caocao', 'guojia', 'huatuo'], ['zhugeke', 'guojia', 'xiahouyuan'])
+    const zg = s.generals[0]
+    check('持有且未失效的技能可用', skillUseInfo(s, zg, 'zhugeke_duwu').usable)
+    check('合成形态伪 id 不被误杀', skillUseInfo(s, zg, 'zhugeke_duwu_mod1').usable)
+
+    zg.lostSkills = ['zhugeke_duwu']
+    const lost = skillUseInfo(s, zg, 'zhugeke_duwu')
+    check('已失去的技能不可发动', !lost.usable && lost.reason === '已失去该技能', lost)
+    zg.lostSkills = []
+
+    zg.duwuLockedThisPhase = true
+    const duwu = skillUseInfo(s, zg, 'zhugeke_duwu')
+    check('本阶段失效的技能不可发动', !duwu.usable && /黩武/.test(duwu.reason ?? ''), duwu)
+    delete zg.duwuLockedThisPhase
+    check('失效标记清除后重新可用', skillUseInfo(s, zg, 'zhugeke_duwu').usable)
+
+    zg.usedLimitedSkills = ['ganning_jie_fenwei']
+    check('已发动的限定技不可再发动', !skillUseInfo(s, zg, 'ganning_jie_fenwei').usable)
+    check('限定技标记不牵连其它技能', skillUseInfo(s, zg, 'zhugeke_duwu').usable)
+
+    s.skillLimitRule = 'limited'
+    zg.skillUseCountsThisTurn = { zhugeke_duwu: 5 }
+    check('达到回合发动上限后不可发动', !skillUseInfo(s, zg, 'zhugeke_duwu').usable)
+    zg.skillUseCountsThisTurn = { zhugeke_duwu: 4 }
+    check('未达上限时仍可发动', skillUseInfo(s, zg, 'zhugeke_duwu').usable)
+}
+
+console.log('[捷思的发动门槛]')
+{
+    // 捷思拿一张后要按牌名字数弃回等量张；手牌不足字数时会把刚拿到的牌也弃掉，
+    // 等于净丢全部手牌。自对弈 seed 4002 step 199：钟毓用闪/桃/雷杀换了一张立即被弃的牌。
+    const s = build(['caocao', 'guojia', 'huatuo'], ['zhongyu', 'sunquan', 'zhenji'], 415)
+    s.activeGeneralIndex = 0
+    s.activePlayerFaction = Faction.COOL
+    s.attackUsedThisTurn = 0
+    s.deck = []
+    for (const g of s.generals) g.hp = g.maxHp
+    const zy = s.generals[0]
+    const optionsOf = () => listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+    zy.hand = [
+        card('js-dodge', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('js-peach', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    check('手牌少于捷思字数时不发动', !optionsOf().includes('skill:jiesi'), optionsOf())
+    for (let i = 0; i < 3; i++) {
+        zy.hand.push(card('js-slash' + i, BasicCardName.ATTACK, CardSuit.SPADE, 7 + i))
+    }
+    check('手牌足够时才报价捷思', optionsOf().includes('skill:jiesi'), optionsOf())
+}
+
+console.log('[弃牌视角]')
+{
+    // 弃牌不只看这张牌自己值多少：我之后先动几个敌人（行动顺序）、
+    // 现在够不够得到人（距离）、队友缺什么（残血无桃/空手）
+    const s = build(['caocao', 'guojia', 'huatuo'], ['guojia', 'zhenji', 'xiahouyuan'])
+    const slash = card('k1', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    const dodge = card('k2', BasicCardName.DODGE, CardSuit.HEART, 2)
+    const peach = card('k3', BasicCardName.PEACH, CardSuit.HEART, 3)
+
+    // 座次 0 与 5 相邻，敌人 3/4/5 里的 5 在攻击范围内；座次 1 的两邻都是自己人
+    check('够得到人时【杀】保留价值有加成', discardKeepDelta(s, AI_PLAYER_ID, 0, slash) > 0)
+    check('够不到人时【杀】先让路', discardKeepDelta(s, AI_PLAYER_ID, 1, slash) < 0)
+
+    // 0 号之后还有 3 名敌人；换到末位（且属我方）时后面没人了
+    check('我之后还有两名以上敌人时闪更该留', discardKeepDelta(s, AI_PLAYER_ID, 0, dodge) > 0)
+    s.generals[5].faction = Faction.COOL
+    check('敌人都在我之前时不额外留闪', discardKeepDelta(s, AI_PLAYER_ID, 5, dodge) === 0)
+
+    // 初始手牌为空：除自己外的两名队友都算短板
+    s.generals[5].faction = Faction.WARM
+    check('队友空手无桃时桃更该留', discardKeepDelta(s, AI_PLAYER_ID, 0, peach) > 0)
+    for (const i of [1, 2]) {
+        s.generals[i].hand = [card('f' + i, BasicCardName.DODGE, CardSuit.HEART, 4)]
+        s.generals[i].hp = s.generals[i].maxHp
+    }
+    check('队友手牌充足时桃不额外加权', discardKeepDelta(s, AI_PLAYER_ID, 0, peach) === 0)
+}
+
+console.log('[手牌推断]')
+{
+    // 公开的“没打无懈”此前不参与推断：evidenceFactor 只认闪/杀/桃
+    const s = build(['caocao', 'guojia', 'huatuo'], ['guojia', 'zhenji', 'xiahouyuan'])
+    const foe = s.generals[3]
+    foe.hand = [
+        card('n1', TrickCardName.NEGATE, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' }),
+        card('n2', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+    ]
+    const before = guessHand(s, AI_PLAYER_ID, 3).atLeastOneKey('negate')
+    noteDecline(s, 3, 'negate', 0.5)
+    const after = guessHand(s, AI_PLAYER_ID, 3).atLeastOneKey('negate')
+    check('没打无懈会压低对手无懈估计', before > 0 && after < before, `${before} -> ${after}`)
+    foe.hand.push(card('n3', BasicCardName.DODGE, CardSuit.HEART, 2))
+    check('手牌变多后证据作废', guessHand(s, AI_PLAYER_ID, 3).atLeastOneKey('negate') > after)
+}
+
+console.log('[宏搜索量纲]')
+{
+    // 推演只做微调：折算系数与轴制上限不再散在 ai-pimc / local-ai 各处写魔法数
+    check('推演微调被钳在半格内', macroScore(50, 100000) === 50 + MACRO_CLAMP)
+    check('负向微调同样钳制', macroScore(50, -100000) === 50 - MACRO_CLAMP)
+    check('未触钳制时按 1:10 折算', macroScore(50, 120) === 62)
+    // 轴制上限必须与叶分同量纲：半格 = LEAF_SCALE / 2
+    check('钳制与叶分同量纲', MACRO_CLAMP * MACRO_UNIT === LEAF_SCALE / 2,
+        `${MACRO_CLAMP * MACRO_UNIT} vs ${LEAF_SCALE / 2}`)
+    check('无样本时保持先验', macroScore(50, null) === 50)
+}
+
+console.log('[价值先验]')
+{
+    // 权重由 300 局自对弈拟合，存在自举偏差（commander_hp_diff / equip / delayed 近零，tempo 为负）。
+    // 这里不改数值，只守方向：训练跑偏先把这三条断言打红，而不是静默地反过来指导决策。
+    const s = build(['caocao', 'guojia', 'huatuo'], ['guojia', 'zhenji', 'xiahouyuan'])
+    const f = Faction.COOL
+    const base = valueOf(s, f)
+
+    s.generals[0].alive = false
+    check('己方掉人压低胜率', valueOf(s, f) < base)
+    s.generals[0].alive = true
+    s.generals[3].alive = false
+    check('敌方掉人抬高胜率', valueOf(s, f) > base)
+    s.generals[3].alive = true
+
+    const commander = s.generals[1]
+    const hp = commander.hp
+    commander.hp = hp - 1
+    check('己方主帅掉血压低胜率', valueOf(s, f) < base)
+    commander.hp = hp
+
+    s.generals[1].hand.push(card('v1', BasicCardName.ATTACK, CardSuit.SPADE, 7))
+    check('己方手牌优势抬高胜率', valueOf(s, f) > base)
+    s.generals[1].hand.pop()
+
+    s.generals[1].equip.armor = card('v2', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.CLUB, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    check('己方装备优势抬高胜率', valueOf(s, f) >= base)
+}
+
+console.log('[对手建模]')
+{
+    const d = (id: string) => getGeneralById(id)!
+    const pool = ['guojia', 'huatuo', 'zhangfei', 'machao'].map(d)
+    const baseOf = (def: any) => draftScore(def, [], [], { faction: Faction.COOL, pickStep: 0 }).base
+    const strongest = [...pool].sort((a, b) => baseOf(b) - baseOf(a))[0]
+    check('预测对手首选＝池内强度最高者', predictRivalPick(pool, [], [])?.def.id === strongest.id)
+    check('预测结果只来自候选池',
+        pool.some((g) => g.id === predictRivalPick(pool, [], [])?.def.id))
+
+    // 抢走对手的搭档（郭嘉-黄月英）后，对手下一抓只能退而求其次
+    const rivalPicked = [d('guojia')]
+    const rivalPool = ['huangyueying', 'xuhuang'].map(d)
+    const before = predictRivalPick(rivalPool, rivalPicked, [])!
+    const after = predictRivalPick(rivalPool.filter((g) => g.id !== 'huangyueying'), rivalPicked, [d('huangyueying')])!
+    check('抢走对手搭档后对手下一抓分数下降',
+        before.def.id === 'huangyueying' && after.score < before.score,
+        `${before.def.id}:${before.score} -> ${after.def.id}:${after.score}`)
+
+    // 布阵按最克我方的一手估算：同一组对手，worst 不高于平均
+    const avgCtx = { faction: Faction.COOL, rival: [d('lvbu'), d('huatuo')] }
+    const avgFit = positionScore(d('guojia'), 'commander', avgCtx)
+    const worstFit = positionScore(d('guojia'), 'commander', { ...avgCtx, matchupModel: 'worst' })
+    check('worst 对位不高于平均对位', worstFit.matchup < avgFit.matchup,
+        `${avgFit.matchup} vs ${worstFit.matchup}`)
+    check('worst 对位影响位置总分', worstFit.total < avgFit.total)
+}
+
+console.log('[响应可观测]')
+{
+    // aiRespond 有 54 个 case，其中约 45 个只产出 payload、不写候选分；
+    // 之前 traceCandidates 为空就不落 trace，这些技能类响应在自对弈里完全不可见
+    // （统计看不到、回归定位不到）。现在统一兜底落一条，并用 noCandidates 区分
+    // 「只有一个可行动作」与「压根没记录」。
+    takeRespondTrace()
+
+    const s = build(['caocao', 'guojia', 'huatuo'], ['guojia', 'zhenji', 'xiahouyuan'])
+    s.pendingResponseQueue = [{
+        type: ResponseType.SKILL_JINQU_DISCARD,
+        targetGeneralIndex: 0,
+        context: { discardCount: 0, qizhiTarget: 0 },
+    }]
+    check('技能类响应能被处理', aiRespond(s, AI_PLAYER_ID))
+    const skillTrace = takeRespondTrace()
+    check('技能类响应也留下 trace', !!skillTrace && skillTrace.pendingType === ResponseType.SKILL_JINQU_DISCARD,
+        skillTrace?.chosen)
+    check('无候选的 trace 被显式标注', skillTrace?.meta.noCandidates === true, skillTrace?.meta)
+    check('兜底 trace 仍记下真实动作', skillTrace?.chosen === `${ResponseType.SKILL_JINQU_DISCARD}:decline`,
+        skillTrace?.chosen)
+
+    // 有候选的分支不应被标成 noCandidates，否则上新排查时会误判「这类决策没法比较」
+    const d = build(['caocao', 'guojia', 'huatuo'], ['guojia', 'zhenji', 'xiahouyuan'])
+    d.generals[0].hand = [card('q1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    d.pendingResponseQueue = [{ type: ResponseType.DODGE, targetGeneralIndex: 0, context: {} }]
+    aiRespond(d, AI_PLAYER_ID)
+    const dodgeTrace = takeRespondTrace()
+    check('带候选的响应不标 noCandidates',
+        !!dodgeTrace && dodgeTrace.meta.noCandidates !== true && dodgeTrace.candidates.length >= 2,
+        dodgeTrace?.candidates.map((c) => c.key))
+
+    // 救桃此前是唯一没有任何前瞻的高价值响应：规则层只按固定机会成本排序，
+    // 看不到「留着这张桃让队友付」这笔账。新实验默认关闭，必须先过成对 A/B。
+    check('救桃前瞻默认关闭', !experimentOn(Faction.WARM, 'peach_rollout'))
+    loadPatchBank({ warm: { id: 'check-peach-ab', rules: [], experiments: { peach_rollout: true } } })
+    check('补丁可以单独开启救桃前瞻', experimentOn(Faction.WARM, 'peach_rollout'))
+    check('另一侧不受影响', !experimentOn(Faction.COOL, 'peach_rollout'))
+    loadPatchBank(null)
+    check('卸载补丁后回到默认关闭', !experimentOn(Faction.WARM, 'peach_rollout'))
+
+    // 技能分支里也有「两个动作互斥」的场合（独锋：失去体力 vs 废除装备栏）。
+    // 这类此前只记一个兜底动作，看不出在权衡什么；补上候选表后可比较、可统计。
+    const dufeng = (hp: number) => {
+        takeRespondTrace()
+        const s2 = build(['caocao', 'guojia', 'huatuo'], ['lingcao', 'zhenji', 'xiahouyuan'])
+        s2.generals[0].hp = hp
+        s2.pendingResponseQueue = [{
+            type: ResponseType.SKILL_DUFENG_CHOICE,
+            targetGeneralIndex: 0,
+            context: { candidateSlots: [EquipSlot.ARMOR] },
+        }]
+        aiRespond(s2, AI_PLAYER_ID)
+        return takeRespondTrace()
+    }
+    const rich = dufeng(3)
+    check('互斥动作都进候选表', rich?.candidates.length === 2, rich?.candidates.map((c) => c.key))
+    check('体力充裕时选失去体力',
+        rich?.chosen === `${ResponseType.SKILL_DUFENG_CHOICE}:loseHp`, rich?.chosen)
+    const poor = dufeng(2)
+    check('体力见底时改废除装备栏',
+        poor?.chosen === `${ResponseType.SKILL_DUFENG_CHOICE}:abolish`, poor?.chosen)
+    check('候选表与最终动作一致',
+        !!poor && poor.candidates.some((c) => c.key === poor.chosen))
+}
+
+console.log('[数值配置]')
+{
+    // 数值散在 6+ 个模块里，调参时最容易犯的是少写一个 0、正负颠倒、
+    // 或只改了折算系数没改钳制。登记表把这三类错误变成可检查的：
+    // 这里守住「登记表自洽」与「跨模块量纲关系」两件事。
+    const entries = aiConfigEntries()
+    check('登记表自洽（无越界/重名/非有限数）', validateAiConfig(entries).length === 0, validateAiConfig(entries))
+    check('每个价值权重都被单独登记',
+        entries.filter((e) => e.name.startsWith('value.weight.')).length === VALUE_WEIGHTS.length)
+    // 留牌倾向的权重之前没有导出，只能靠读源码；现在跟随规则表自动登记
+    check('留牌倾向的每条规则权重都被登记',
+        entries.filter((e) => e.name.startsWith('tendency.')).length
+        === TENDENCY_RULES.reduce((n, r) => n + Object.keys(r.weight).length, 0) + 2,
+        entries.filter((e) => e.name.startsWith('tendency.')).length)
+    // 乘子型权重必须为正：负数会把「更可能留」直接反转成「更可能不留」
+    check('留牌倾向下限为正',
+        entries.find((e) => e.name === 'tendency.clamp.min')!.value > 0)
+
+    const byName = new Map(entries.map((e) => [e.name, e]))
+    const unit = byName.get('macro.unit')!.value
+    const clamp = byName.get('macro.clamp')!.value
+    const leaf = byName.get('value.leaf_scale')!.value
+    check('量纲关系由登记表守住：钳制 = 半格', clamp * unit === leaf / 2, `${clamp} × ${unit} vs ${leaf / 2}`)
+
+    const one = (over: Partial<AiConfigEntry>): AiConfigEntry[] => [
+        { name: 'check.entry', value: 1, min: 0, max: 10, owner: 'check', ...over },
+    ]
+    check('越界值被报出来', validateAiConfig(one({ value: 11 })).length === 1)
+    check('非有限数被报出来', validateAiConfig(one({ value: Number.NaN })).some((e) => e.includes('不是有限数')))
+    check('区间颠倒被报出来',
+        validateAiConfig([{ name: 'check.entry', value: 5, min: 10, max: 0, owner: 'check' }])
+            .some((e) => e.includes('区间非法')))
+    check('重名被报出来', validateAiConfig([...one({}), ...one({})]).some((e) => e.includes('重名')))
+}
+
+console.log('[选将表一致性]')
+{
+    // 抓将分两处取值：定位 / 布阵。两表各自维护，新增武将很容易只补一处；
+    // 而 rolesOf 缺省返回 ['core']，没登记的武将会被静默当成核心——
+    // 这里守「不错键」与「缺口不恶化」。
+    const audit = auditGeneralTables()
+    check('定位表没有错键', audit.roles.extra.length === 0, audit.roles.extra.slice(0, 5))
+    check('布阵表没有错键', audit.position.extra.length === 0, audit.position.extra.slice(0, 5))
+    // 缺口是待补技术债（这些武将还没有定位数据），守的是不要变多：
+    // 新增武将忘了登记会直接把这两条打红
+    check('定位表缺口不扩大', audit.roles.missing.length <= 132, audit.roles.missing.length)
+    check('布阵表缺口不扩大', audit.position.missing.length <= 1, audit.position.missing)
+}
+
+console.log('[补丁可追溯]')
+{
+    // 行为是「代码默认 + 补丁」两层，出问题时必须先分清是哪一层的责任。
+    // counters 只回答「命中几次」，这里要求能回答「把谁从多少改成多少」。
+    const ctx = { faction: Faction.COOL, feats: {} } as any
+    const fresh = () => [{ ruleId: 'a', score: 10 }, { ruleId: 'b', score: 12 }]
+
+    loadPatchBank(null)
+    takePatchChanges()
+    applyChoicePatches(ctx, 'respond', fresh())
+    check('无补丁时不产生改写记录', takePatchChanges().length === 0)
+
+    loadPatchBank({
+        cool: { id: 'trace-priority', rules: [{ id: 'p-up', type: 'priority', target: 'a', delta: 5, hook: 'respond' }] },
+    })
+    takePatchChanges()
+    const scored = applyChoicePatches(ctx, 'respond', fresh())
+    const priorityLog = takePatchChanges()
+    check('优先级改写可追溯到具体规则',
+        priorityLog.length === 1 && priorityLog[0].ruleId === 'p-up' && priorityLog[0].kind === 'priority',
+        priorityLog)
+    check('改写记录含改前改后',
+        priorityLog[0]?.before === 10 && priorityLog[0]?.after === 15, priorityLog[0])
+    check('候选分真的被改了', scored.find((c) => c.ruleId === 'a')?.score === 15)
+
+    loadPatchBank({
+        cool: { id: 'trace-veto', rules: [{ id: 'v-drop', type: 'veto', target: 'a', hook: 'respond' }] },
+    })
+    takePatchChanges()
+    const kept = applyChoicePatches(ctx, 'respond', fresh())
+    const vetoLog = takePatchChanges()
+    check('否决记录标记为删除',
+        vetoLog.length === 1 && vetoLog[0].kind === 'dropped' && vetoLog[0].after === null, vetoLog[0])
+    check('被否决的候选确实消失', !kept.some((c) => c.ruleId === 'a'))
+
+    loadPatchBank(null)
+    applyChoicePatches(ctx, 'respond', fresh())
+    check('卸载补丁后回到零改写', takePatchChanges().length === 0)
+}
+
+console.log('[无懈反制方向]')
+{
+    // isCurrentlyNegated = 「锦囊此刻已被抵消」。此时再打无懈是反制，会让锦囊重新生效，
+    // 所以只有「己方锦囊被敌方无懈」才值得反制；敌方锦囊已被挡下时反制是自伤。
+    // 16 局自对弈里实测打出过 3 次自伤（dismantle/overindulgence 打在队友身上又被放回）。
+    const negated = (ownTrick: boolean, allyTarget: boolean) => negateScore({
+        ownTrick, allyTarget, isCurrentlyNegated: true,
+        allyKeyDelayed: false, lethalOnAlly: false, allyLosingKeyCard: false,
+        mediumOnAlly: false, enemyLowHandDraw: false, enemyGreedyValue: false,
+        aoeNonLethal: false, myNegates: 1, savingNegate: false,
+    })
+    check('锦囊已被抵消时反制己方锦囊值得打', negated(true, true) >= NEGATE_THRESHOLD)
+    check('锦囊已被抵消时把敌方锦囊放回是自伤', negated(false, true) < NEGATE_THRESHOLD)
+
+    // 失误判定侧的同一维度：方向由「打出前」的状态推出，两类误判各自独立计数。
+    // 这两个类型能发现「规则分算错」以外的方向问题，是 wasted/missed-critical-negate
+    // 只看分数与门槛时抓不到的（F-028 就是这么漏掉的）。
+    const negateRespond = (chosen: string, ownTrick: boolean, negatedBefore: boolean) => ({
+        seed: 1, step: 5, round: 2, faction: Faction.WARM, activeIndex: 0,
+        respond: {
+            pendingType: 'negate', targetIndex: 1, chosen, candidates: [],
+            meta: {
+                trick: 'duel', ownTrick, allyTarget: true, negatedBefore,
+                counterDirection: negateCounterDirection(ownTrick, negatedBefore),
+                negateValue: ownTrick ? 95 : 70, threshold: NEGATE_THRESHOLD, teamNegates: 1,
+            },
+        },
+    })
+    check('已抵消却把敌方锦囊放回 → negate-backfire',
+        classifyMistake(negateRespond('negate:play', false, true))?.kind === 'negate-backfire')
+    check('己方锦囊被无懈却未反制 → negate-counter-missed',
+        classifyMistake(negateRespond('negate:pass', true, true))?.kind === 'negate-counter-missed')
+    check('己方锦囊被无懈且已反制 → 不算失误',
+        classifyMistake(negateRespond('negate:play', true, true)) === null)
+    check('未被抵消时不走反制维度',
+        classifyMistake(negateRespond('negate:play', false, false))?.kind !== 'negate-backfire')
+}
+
+console.log('[失误判定]')
+{
+    // missed-kill 必须建立在「确实有刀可打」之上。目标层的斩杀线来自 lethal.ts，
+    // 它只看手牌、配额与范围；候选池还额外剔除空城、陷阵落败等目标。两者不一致时
+    // 会出现「目标层说能斩、一张伤害牌都报不出来」，旧判定照样记一次 missed-kill
+    // （seed=3022 step=196：唯一候选是 skill:kurou，手里没有伤害牌）。
+    const playTrace = (keys: string[], chosen: string) => ({
+        plan: 'burst',
+        objective: { kind: 'focus-core', targetIndex: 1, reason: '核心目标已进入斩杀线', sequence: [] },
+        candidates: keys.map((key) => ({ key, score: 60, chosen: key === chosen })),
+    })
+    const trace = (play: any) => ({ seed: 1, step: 2, round: 3, faction: Faction.WARM, activeIndex: 0, play })
+
+    check('斩杀线但无伤害候选不算漏刀',
+        classifyMistake(trace(playTrace(['skill:kurou'], 'skill:kurou'))) === null)
+    check('斩杀线有伤害候选却摸牌算漏刀',
+        classifyMistake(trace(playTrace(['slash', 'draw_two'], 'draw_two')))?.kind === 'missed-kill')
+    check('斩杀线有伤害候选且已出杀不算漏刀',
+        classifyMistake(trace(playTrace(['slash', 'draw_two'], 'slash'))) === null)
+
+    // 同名候选：一个动作键对应多张牌时（同时持有两件甲就是两条 equip_armor），
+    // 取被选中的那条比分数。按 key 找会命中第一条，拿错分数后把「选了最高分的甲」
+    // 判成 focus-drift（seed=9213 step=50：打出的甲 final 117 > 火攻 108，却被
+    // 另一件 final 50 的甲顶替比较）。
+    const dupKey = (candidates: Array<{ key: string; score: number; final?: number; chosen: boolean }>) =>
+        classifyMistake({ seed: 1, step: 2, round: 3, faction: Faction.WARM, activeIndex: 0,
+            play: {
+                plan: 'burst',
+                objective: { kind: 'focus-core', targetIndex: 1, reason: '集火敌方核心', sequence: [] },
+                candidates,
+            } })
+    check('选了同名候选里分更高的那条不算走偏',
+        dupKey([
+            { key: 'equip_armor', score: 30, final: 50, chosen: false },
+            { key: 'equip_armor', score: 88, final: 117, chosen: true },
+            { key: 'fire_attack', score: 92, final: 108, chosen: false },
+        ]) === null)
+    check('选了同名候选里分更低的那条算走偏',
+        dupKey([
+            { key: 'equip_armor', score: 30, final: 50, chosen: true },
+            { key: 'equip_armor', score: 88, final: 117, chosen: false },
+            { key: 'fire_attack', score: 92, final: 108, chosen: false },
+        ])?.kind === 'focus-drift')
+
+    // landlord-passive 判的是「整回合没有任何压制」，不是「第一手不是压制」。
+    // 重铸【铁索】不消耗出杀次数，AI 会先过一张牌再出杀；拿第一手当结论会把
+    // 「重铸之后连出三张杀」记成消极（自对弈 ddz-landlord seed=8000 step=0）。
+    // 这里不复用上面的 playTrace：它带 focus-core 斩杀目标，会先命中 missed-kill 并返回。
+    const landlordTurn = (keys: string[]) => keys.map((key, i) => ({
+        seed: 1, step: i, round: 1, faction: Faction.WARM, activeIndex: 0,
+        play: { plan: 'value', candidates: [{ key, score: 60, chosen: true }] },
+    }))
+    check('地主首回合先重铸随后出杀不算消极',
+        classifyTraces(landlordTurn(['iron_chain_recast', 'slash']))
+            .every((hit) => hit.mistake.kind !== 'landlord-passive'))
+    check('地主首回合全程摸牌上装备算消极',
+        classifyTraces(landlordTurn(['draw_two', 'equip_weapon']))
+            .some((hit) => hit.mistake.kind === 'landlord-passive'))
 }
 
 finishChecks('检查')

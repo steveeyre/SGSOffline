@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
-import { BattleSideStats, Faction, GameMode } from 'sgs3v3-shared'
+import { BattleSideStats, Faction, GameMode } from 'sgsoffline-shared'
 import { exitLocalMatch, getLocalSeed, getLocalState, isLocalMatchActive, rematchLocalMatch } from '../engine/local-dispatch'
 import { ensureBattleStats } from '../engine/combat-stats'
 import './GameOverPage.css'

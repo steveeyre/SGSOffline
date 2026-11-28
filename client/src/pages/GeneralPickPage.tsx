@@ -8,7 +8,7 @@ import {
     GamePhase,
     Faction,
     GameStateClientView,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { pickSequenceFor } from '../engine/local-match'
 import HotseatSplit from './HotseatSplit'
 import './GeneralPickPage.css'

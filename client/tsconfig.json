@@ -17,7 +17,7 @@
         "jsx": "react-jsx",
         "strict": true,
         "paths": {
-            "sgs3v3-shared": [
+            "sgsoffline-shared": [
                 "../shared/src/index.ts"
             ]
         }

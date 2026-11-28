@@ -1,6 +1,6 @@
 # 三国杀单机版 — 开发文档
 
-> 最后更新：2026-11-07 ｜ 对应版本 1.0
+> 最后更新：2026-11-18 ｜ 对应版本 1.0
 
 本项目是纯前端的三国杀单机版：规则引擎、规则 AI 与界面全部运行在浏览器里，没有后端服务、没有联机模式，也不依赖任何本地大模型。
 
@@ -43,7 +43,7 @@ SGSOffline/
 
 | 模块 | 职责 |
 |------|------|
-| `game-actions/` | 使用牌/技能、响应链、判定、伤害与濒死结算。`index.ts` 是主流程；`damage.ts` 收 `dealDamage` 与伤害类钩子；`base.ts` 是公共底座（失去牌/回复体力等结算 + 牌查找、区域判定、势力座次等通用工具）；`responses/` 存放**全部**响应表，按武将流派分文件（特殊/辅助/牌差/菜刀/直伤/控制/防御），`shared.ts` 放跨流派共用的辅助。响应表要调用 `index.ts` 的结算函数，所以 `responses/* → ../index` 有一条回指；表内容只在函数体里用到这些函数，模块顶层不得读 `index` 的 `const` |
+| `game-actions/` | 使用牌/技能、响应链、判定、伤害与濒死结算。`index.ts` 是主流程；`damage.ts` 收 `dealDamage` 与伤害类钩子；`base.ts` 是公共底座（失去牌/回复体力等结算 + 牌查找、区域判定、势力座次等通用工具）；`options.ts` 放**全部**选项类技能第二阶段处理器（68 条，依赖由 `index.ts` 注入，保持单向依赖）；`pindian.ts` 收**全部**拼点流程（发起、选牌提示、急辩/天辩/酣战前置、结算与各技能结果分支、AI 自动拼点），结算依赖由 `index.ts` 用 `initPindian` 注入，保持 index → pindian 单向；`responses/` 存放**全部**响应表，按武将流派分文件（特殊/辅助/牌差/菜刀/直伤/控制/防御），`shared.ts` 放跨流派共用的辅助。响应表要调用 `index.ts` 的结算函数，所以 `responses/* → ../index` 有一条回指；表内容只在函数体里用到这些函数，模块顶层不得读 `index` 的 `const` |
 | `turn-manager.ts` | 回合阶段、弃牌、行动单元与响应队列推进 |
 | `game-state.ts` | 状态工具、距离、客户端视图（`toClientView`）与胜负判定 |
 | `generals.ts` / `general-meta.ts` / `general-playbook.ts` | 武将定义、定位与角色标签、技能专用决策手册 |
@@ -51,14 +51,17 @@ SGSOffline/
 | `rng.ts` | 可复现的随机数与种子 |
 | `local-match.ts` | 统率三军建局、选将/部署入口 |
 | `local-dispatch.ts` | 单机对局调度：人类操作、AI 推进节奏、日志记录 |
-| `local-ai.ts` | 规则 AI 主入口（出牌、响应、选将、弃牌、技能选择） |
+| `local-ai.ts` | 规则 AI 主入口（出牌、响应、弃牌、技能选择）。选将评分在 `ai-draft.ts`，手牌保留价值在 `ai-keep-context.ts`，前瞻推演在 `ai-mcts.ts`，三者由 `local-ai` 重导出保持调用方不变 |
 | `match-log.ts` / `review.ts` | 对局日志、决策快照与复盘 ID |
-| `position-roles.ts` / `position-score.ts` | 位置职责与部署评分 |
-| `general-archetypes.ts` | 武将流派（乱斗版 248 名，8 大类 / 23 子流派）：引擎、AI 与界面共用的分类口径 |
+| `position-roles.ts` / `position-score.ts` | 位置职责与部署评分（能力向量 = 定位基础值 + 体力 + 技能关键词 + `GENERAL_TRAIT_ADJUST` 武将级修正表）；出杀次数限制只对「当前回合角色自己的出牌阶段」生效 |
+| `general-archetypes.ts` | 武将流派（乱斗版 252 名，8 大类 / 29 子流派 + 一人多值的副标签）：引擎、AI 与界面共用的分类口径 |
 
 规则 AI 的分层模块：
 
 - `ai-policy.ts`：出牌基础分与动态修正分
+- `ai-mcts.ts`：前瞻推演（采样世界、对手响应节点、ISMCTS 根搜索）。推演要对真实 AI 做「假装打一步」，所以 `isEnemy` / `pickDodge` / `aiAct` / `aiRespond` / `aiPlayOne` / 引擎响应入口以及 trace 快照与推演计数器，全部由 `local-ai` 用 `initAiMcts()` 注入，模块不反向持有 `local-ai` 的模块级可变状态
+- `ai-draft.ts`：选将评分（`draftScore` / `predictRivalPick` / `coreScoreOf` / `decidePickYield` / `aiDraft`）
+- `ai-keep-context.ts`：手牌保留价值（`KeepContext` / `buildKeepContext` / `keepValue` 及其上下文修正）
 - `ai-memory.ts`：只基于公开信息的对手手牌推断（`hand-tendency.ts` 提供出牌倾向）
 - `ai-forecast.ts`：对手能打出什么、伤害与桃/闪概率预测
 - `ai-strategy.ts` / `ai-taunt.ts` / `ai-synergy.ts`：集火目标、威胁度、技能与牌的配合
@@ -79,7 +82,7 @@ AI 只读取公开信息与自己的手牌，不读取对手暗牌。
 - `pages/GeneralPickPage.tsx`：统率三军选将与部署
 - `modes/ModePickPage.tsx`：斗地主 / 欢乐成双共用的选将页；`modes/*/LandlordPickPage.tsx`、`PairPickPage.tsx` 只保留席位配置与派发映射
 - `pages/GamePage.tsx`：主对局界面（含 AI 出牌节奏切换、日志与复盘入口）
-- `pages/HotseatGamePage.tsx`：同屏两方轮流操作的本地对战
+- `pages/HotseatGamePage.tsx`：本地对战；`pages/HotseatSplit.tsx` 把窗口分成两块分屏（跨两块屏时按屏幕边缘压到物理接缝，可拖动中间手柄微调，偏移存在 `localStorage`），两块分屏共用一份 store，选牌归属方记在 `selectionOwner` 上
 - `store/gameStore.ts`：对局状态、选牌/选目标、错误提示等
 
 页面通过 `actions.ts` 派发操作，所有调用直接进入浏览器内引擎，不经过网络。
@@ -88,6 +91,8 @@ AI 只读取公开信息与自己的手牌，不读取对手暗牌。
 
 ```bash
 npm run check               # 统率三军 + 斗地主 + 欢乐成双 + 复盘/位置检查
+npm run selfplay:bug        # 轻量自对弈：关搜索跑批量种子，找崩溃/卡死/拒绝动作
+npm run selfplay:review     # 自对弈复盘：全搜索跑少量种子，出失误分类与样本
 npm run check:selfplay      # 统率三军自对弈
 npm run check:selfplay-pair # 欢乐成双自对弈
 npm run check:selfplay-ddz  # 斗地主自对弈（地主/农民分开统计）
@@ -98,6 +103,9 @@ npm run review              # 复盘本机导出的对局日志
 npm run audit               # 规则审计流水线
 ```
 
+两条批量入口在仓库根目录也可直接调用（转发到 `client`），触发词与只读约束见根目录 `AGENTS.md`；
+产物写在 `client/.batch/`，默认 `--from` 分别为 2000 与 3000。
+
 自对弈的三层验证（固定种子回归、分模式胜率、失误分类）见 `docs/selfplay-validation.md`。
 
 ### 体积与性能预算
@@ -106,11 +114,14 @@ npm run audit               # 规则审计流水线
 npm run build:standalone   # 先产出 dist 与根目录单文件
 npm run budget             # 产物体积：JS/CSS gzip、武将原画、单文件
 npm run budget:perf        # 20 局自对弈墙钟耗时
+npm run bench:budget       # 四条搜索路径的单次决策 p50 / p95 / max
 ```
 
 阈值写在 `client/scripts/check-budget.mjs`：JS gzip 520KB、CSS gzip 40KB、武将原画 40MB、单文件 34MB；性能默认 20 局 20s（当前约 3.7s，`--fast` 关闭宏动作 PIMC/响应深搜，只量规则计算）。常规决策搜索约 200ms/步，关键节点 2–5s，单局全 AI 对局约十余秒至数十秒，不计入性能基线。超出预算需要显式调整并说明理由，避免离线包悄悄膨胀或 AI 决策变慢。
 
-`.github/workflows/ci.yml` 在每次 push / PR 时依次执行 `npm run check`、`npm run budget:perf`、构建与 `npm run budget`；本地可一次跑完同一套：
+`.github/workflows/ci.yml` 在每次 push / PR 时依次执行 `npm run check`、`npm run check:selfplay:fast`、
+`npm run check:regression`、同种子重放指纹（`_audit.ts --fingerprint --games 6`）、`npm run budget:perf`、
+构建与 `npm run budget`；本地可一次跑完前四项：
 
 ```bash
 npm run check:ci
@@ -124,5 +135,7 @@ npm run check:ci
 
 - 新规则一律走「引擎校验 + 规则 AI 评分」两条路径，避免只改界面不改进引擎
 - 修改技能时同步更新对应的 `_checks` 用例与 `docs/skill-implementation-plan.md`
-- 新增武将时在 `general-archetypes.ts` 对应流派下补一行（`checks/engine/_archetypes-check.ts` 会核对人数与 id）
+- 新增武将时在 `general-archetypes.ts` 对应流派下补一行（`checks/engine/_archetypes-check.ts` 会核对人数、id、副标签合法性（含「有子流派的大类不许只写裸大类」）与主分类指纹；副标签写法见文件头注释，口径变更需同步 `EXPECTED` / `EXPECTED_EXTRA` / `PRIMARY_FINGERPRINT`。技能形态与标签口径不符的个例走 `position-score.ts` 的 `GENERAL_TRAIT_ADJUST`（武将级能力向量）与 `local-ai.ts` 的 `SKILL_SCORE`（武将评分；未登记的技能一律按 6 分算），改完重跑 `npm run report:strength`）
+- 新武将 / 分类改判时，`general-archetypes.ts` 的主分类与 `position-roles.ts` 的 `POSITION_ROLE_BY_ID` 要同步（两处口径不该分叉；刻意偏离时在定位表注释里写理由）。
+- 新增「视为使用【无懈可击】」的替代响应，接入 `card-utils.ts` 的 `canRespondNegate` + `respond-batch.ts` 的 `handleNegateRespondImpl`，否则无懈窗口不会为它留着（穷途是现成范式）。
 - 不引入后端或联网依赖；单机可离线运行是 1.0 的硬性目标

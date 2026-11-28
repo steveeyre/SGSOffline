@@ -4,11 +4,11 @@
  */
 import {
     BasicCardName, Card, CardSuit, EquipmentCardName, GameState, SeatRole, TrickCardName,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { atLeastOneChance, DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
 import { getAttackRange } from './game-state'
 import { handTendencyOf, type HandTendency } from './hand-tendency'
-import { declineOf } from './public-events'
+import { declineOf, type DeclinedKind } from './public-events'
 import { generalHasSkill as hasSkill } from './skill-state'
 import { slashDamageBonus } from './general-playbook'
 
@@ -263,6 +263,12 @@ export interface HandGuess {
 }
 
 /**
+ * 有公开“没出牌”证据、可据此折减的牌型。
+ * 闪/杀/桃之外，无懈的“放弃”同样是无人不知的观察（引擎在无懈窗口记入）。
+ */
+const EVIDENCE_KINDS: ReadonlySet<DeclinedKind> = new Set<DeclinedKind>(['dodge', 'slash', 'peach', 'negate'])
+
+/**
  * 猜一名角色的手牌：明牌固定，未知部分按剩余牌池密度 × 武将留牌倾向折算。
  * 至少一张用无放回的超几何近似，而不是独立同分布。
  */
@@ -293,8 +299,8 @@ export function guessHand(state: GameState, playerId: string, generalIndex: numb
     const roundNumber = state.roundState?.roundNumber ?? 0
     const evidenceFactor = (kind: keyof typeof KEY_CARD_COUNTS): number => {
         if (unknown <= 0) return 1
-        if (kind !== 'dodge' && kind !== 'slash' && kind !== 'peach') return 1
-        const evidence = declineOf(state, generalIndex, kind)
+        if (!EVIDENCE_KINDS.has(kind as DeclinedKind)) return 1
+        const evidence = declineOf(state, generalIndex, kind as DeclinedKind)
         if (!evidence || evidence.round !== roundNumber || size > evidence.handSize) return 1
         return 1 - evidence.weight
     }
@@ -440,14 +446,10 @@ function extraThreatDamage(
             reasons.push('强袭')
         }
     }
-    // 雪恨（关银屏）：弃一张红牌造成 1 点火焰伤害，不受距离限制
-    if (has('guanyinping_xuehen') && target) {
-        const chance = guess.known.some(isRedCard)
-            ? 1 : guess.unknown > 0 ? 1 - Math.pow(0.5, guess.unknown) : 0
-        if (chance > 0) {
-            damage += chance
-            reasons.push('雪恨')
-        }
+    // 虎啸（关银屏）：出牌阶段限一次，对体力值不小于你的角色造成 1 点火焰伤害
+    if (has('guanyinping_huxiao') && target && target.hp >= attacker.hp) {
+        damage += 1
+        reasons.push('虎啸')
     }
     if (!target || !reachesTarget) return { damage, reasons }
 
@@ -561,4 +563,33 @@ export function incomingDamage(state: GameState, playerId: string): number {
 /** 记忆里某名角色明牌含有的花色集合，用于火攻这类“按花色”结算的牌 */
 export function knownSuits(state: GameState, generalIndex: number): Set<CardSuit> {
     return new Set(knownHand(state, generalIndex).map((c) => c.suit))
+}
+
+// ─────────────────────────────────────────────────────────────
+// 已知牌堆顶：观星/恂恂这类“自己把牌排到堆顶”的技能，牌序对 AI 是公开信息
+// ─────────────────────────────────────────────────────────────
+
+const deckTopLedger = new WeakMap<GameState, string[]>()
+
+/** 记录自己排到牌堆顶的牌（按堆顶从前到后的顺序） */
+export function rememberDeckTop(state: GameState, ids: readonly string[]): void {
+    if (ids.length === 0) return
+    deckTopLedger.set(state, [...ids])
+}
+
+/** 仍然可确定的牌堆顶：牌一旦离开牌堆（被摸走/弃置）就作废 */
+export function knownDeckTop(state: GameState): string[] {
+    const ids = deckTopLedger.get(state)
+    if (!ids || ids.length === 0) return []
+    const deckIds = new Set(state.deck.map((card) => card.id))
+    return ids.filter((id) => deckIds.has(id))
+}
+
+export function exportDeckTop(state: GameState): string[] {
+    return [...(deckTopLedger.get(state) ?? [])]
+}
+
+export function importDeckTop(state: GameState, snapshot: readonly string[] | null | undefined): void {
+    if (!snapshot || snapshot.length === 0) return
+    deckTopLedger.set(state, [...snapshot])
 }

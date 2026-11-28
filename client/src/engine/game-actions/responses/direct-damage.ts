@@ -8,13 +8,120 @@ import { pendingCtx } from '../../pending-context'
 import { cardKeepValue, detachCardFromHandOrEquip, expAliveIdx, indexOfGeneral, triggerLianying } from '../base'
 import { askChooseTarget, dealDamage, removeCardFromHandOrEquip } from '../damage'
 import { expDrawTo } from '../responses/shared'
-import { CardSuit, GameState, GeneralInstance, ResponseType } from 'sgs3v3-shared'
+import { CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { randomInt } from '../../rng'
 import { drawForGeneral } from '../damage'
 import { finishShandao, pushShandaoPick, takeShandaoCard } from '../index'
 import { askPickCard } from '../responses/shared'
-import { BasicCardName } from 'sgs3v3-shared'
+import { BasicCardName, Card } from 'sgsoffline-shared'
+import { maybeZongxuan } from '../damage-triggers'
+import { performSkillJudge } from '../judge'
 export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
+    // ── 刚烈（谋夏侯惇）：选项1 弃牌 / 选项2 伤害，黑色与手牌数相同会互相续接 ──
+    'SKILL_ACTIVATE_CONFIRM|xiahoudun_mou_ganglie': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const action = data.action as string | undefined
+        state.pendingResponseQueue.shift()
+        if (!action || action === 'decline') return
+        const owner = state.generals[(ctx.ganglieMouOwnerIndex as number) ?? -1] ?? general
+        const source = state.generals[(ctx.ganglieMouSourceIndex as number) ?? -1]
+        if (!owner?.alive || !source?.alive) return
+        if (action === 'ganglie_mou_option1') askGanglieMouDiscard(state, owner, source)
+        else if (action === 'ganglie_mou_option2') resolveGanglieMouDamage(state, owner, source)
+        return
+    },
+
+    'SKILL_CHOOSE_TARGET|xiahoudun_mou_ganglie_role': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const idx = data.targetIndex as number | undefined
+        state.pendingResponseQueue.shift()
+        const owner = state.generals[(ctx.ganglieMouOwnerIndex as number) ?? -1]
+        const source = state.generals[(ctx.ganglieMouSourceIndex as number) ?? -1]
+        if (!owner?.alive || !source?.alive || idx === undefined) return
+        const who = state.generals[idx]
+        if (!who || (who !== owner && who !== source)) return
+        askGanglieMouDiscardFrom(state, owner, source, who)
+        return
+    },
+
+    // ── 刚烈（夏侯惇-竞）：确认后先选一名其他角色，再判定 ──
+    'SKILL_CHOOSE_TARGET|xiahoudun_jing_ganglie': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const idx = data.targetIndex as number | undefined
+        const candidates = (ctx.candidateIndices as number[]) ?? []
+        if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名其他角色' }
+        const picked = state.generals[idx]
+        if (!picked?.alive || picked === general) return { error: '目标无效' }
+        state.pendingResponseQueue.shift()
+        performSkillJudge(state, general, 'ganglie_jing', '刚烈', { ganglieJingTargetIndex: idx })
+        return
+    },
+
+    'SKILL_PICK_CARD|xiahoudun_mou_ganglie': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const cardId = (data.cardIds as string[] | undefined)?.[0] ?? (data.cardId as string | undefined)
+        state.pendingResponseQueue.shift()
+        const owner = state.generals[(ctx.ganglieMouOwnerIndex as number) ?? -1]
+        const source = state.generals[(ctx.ganglieMouSourceIndex as number) ?? -1]
+        if (!owner?.alive || !source?.alive || !cardId) return
+        const res = removeCardFromHandOrEquip(state, owner, cardId)
+        if ('error' in res) return
+        finishGanglieMouDiscard(state, owner, source, owner, res)
+        return
+    },
+
+    'TRICK_TARGET_CARD_PICK|xiahoudun_mou_ganglie': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const who = state.generals[(ctx.targetIndex as number) ?? -1]
+        const owner = state.generals[(ctx.ganglieMouOwnerIndex as number) ?? -1]
+        const source = state.generals[(ctx.ganglieMouSourceIndex as number) ?? -1]
+        state.pendingResponseQueue.shift()
+        if (!who?.alive || !owner?.alive || !source?.alive) return
+        const action = data.action as string | undefined
+        const wantId = data.cardId as string | undefined
+        let card: Card | undefined
+        if (action === 'hand' && who.hand.length > 0) {
+            const exact = wantId ? who.hand.findIndex(c => c.id === wantId) : -1
+            card = who.hand.splice(exact >= 0 ? exact : randomInt(who.hand.length), 1)[0]
+        } else if (action === 'judge' && who.judgeZone.length > 0) {
+            const exact = wantId ? who.judgeZone.findIndex(c => c.id === wantId) : -1
+            card = who.judgeZone.splice(exact >= 0 ? exact : 0, 1)[0]
+        } else {
+            const slot = (['weapon', 'armor', 'plus_horse', 'minus_horse'] as const)
+                .find(s => !!who.equip[s] && (action ? action === s : true))
+            if (slot) {
+                const res = removeCardFromHandOrEquip(state, who, who.equip[slot]!.id)
+                if (!('error' in res)) card = res
+            }
+        }
+        if (!card) return
+        if (!state.discard.includes(card)) state.discard.push(card)
+        addLog(state, `【${getGeneralName(owner)}】【刚烈】弃置【${getGeneralName(who)}】的${cardFullName(card)}`)
+        finishGanglieMouDiscard(state, owner, source, who, card)
+        return
+    },
+
+    // ── 清俭（谋夏侯惇）：令被弃单张牌的角色收回此牌，然后摸一张 ──
+    'SKILL_ACTIVATE_CONFIRM|xiahoudun_mou_qingjian': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const action = data.action as string | undefined
+        state.pendingResponseQueue.shift()
+        if (action === 'decline') return
+        const cardId = ctx.mouQingjianCardId as string | undefined
+        const discarderIdx = ctx.mouQingjianDiscarderIndex as number | undefined
+        const discarder = discarderIdx !== undefined ? state.generals[discarderIdx] : undefined
+        if (!cardId || discarderIdx === undefined || !discarder?.alive) return
+        const idx = state.discard.findIndex(c => c.id === cardId)
+        if (idx < 0) return
+        const [card] = state.discard.splice(idx, 1)
+        discarder.hand.push(card)
+        const drawn = drawForGeneral(state, general, 1)
+        general.hand.push(...drawn)
+        general.mouQingjianRounds = { ...(general.mouQingjianRounds ?? {}), [discarderIdx]: state.roundSerial ?? 0 }
+        addLog(state, `【${getGeneralName(general)}】【清俭】令【${getGeneralName(discarder)}】获得${cardFullName(card)}，然后摸${drawn.length}张牌`)
+        return
+    },
+
     'SKILL_ACTIVATE_CONFIRM|xuncai_zu_lieshi': (state, general, pending, data) => {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
@@ -24,8 +131,6 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // xuncai_zu_lieshi_choice
-
     'SKILL_ACTIVATE_CONFIRM|xuncai_zu_lieshi_choice': (state, general, pending, data) => {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
@@ -33,8 +138,6 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         applyLieshiOption(state, general, action.slice('lieshi_'.length))
         return
     },
-
-    // wuxian_zu_muyin_target
 
     'SKILL_CHOOSE_TARGET|xuncai_zu_lieshi_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -61,8 +164,6 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(general)}】【烈誓】令【${getGeneralName(picked)}】选择一项执行`)
         return
     },
-
-    // xunchen_zu_sankuang_target
 
     'SKILL_GIVE_CARDS|sunchen_shi_nigu_give': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -254,8 +355,6 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // zhenghun_pitian
-
     'SKILL_ACTIVATE_CONFIRM|zhanghua_jianhe_choice': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
@@ -290,8 +389,6 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // wuxian_zu_yirong_choice
-
     'SKILL_ACTIVATE_CONFIRM|zhaoyun_sp_chongzhen': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
@@ -318,8 +415,6 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         }
         return
     },
-
-    // jiangwei_mou_zhuri_use
 
     'SKILL_CHOOSE_TARGET|baoxin_yimou_give': (state, general, pending, data) => {
         const chosenIdx = data.targetIndex as number | undefined
@@ -390,7 +485,6 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // gaolan_dengli
 }
 
 /** 烈誓：使用者执行完后，选择一名其他角色选择其余两项 */
@@ -404,4 +498,66 @@ export function continueLieshi(state: GameState, owner: GeneralInstance, chosenA
     askChooseTarget(state, owner, 'xuncai_zu_lieshi_target', '烈誓',
         '选择一名其他角色，由其选择其余两项中的一项并执行之',
         candidates, { lieshiRemaining: remaining, lieshiOwnerIndex: indexOfGeneral(state, owner) })
+}
+
+/** 刚烈（谋夏侯惇）：双方区域里所有可弃的牌 */
+function ganglieMouAreaCards(g: GeneralInstance): Card[] {
+    return [...g.hand, ...Object.values(g.equip).filter((c): c is Card => !!c), ...g.judgeZone]
+}
+
+/** 刚烈：选项1——选择弃置自己还是伤害来源的一张牌 */
+export function askGanglieMouDiscard(state: GameState, owner: GeneralInstance, source: GeneralInstance): void {
+    const ownerIdx = indexOfGeneral(state, owner)
+    const sourceIdx = indexOfGeneral(state, source)
+    const own = ganglieMouAreaCards(owner)
+    const other = source === owner ? [] : ganglieMouAreaCards(source)
+    if (own.length === 0 && other.length === 0) return
+    if (own.length > 0 && other.length > 0) {
+        askChooseTarget(state, owner, 'xiahoudun_mou_ganglie_role', '刚烈',
+            '选择弃置谁的牌', [ownerIdx, sourceIdx],
+            { ganglieMouOwnerIndex: ownerIdx, ganglieMouSourceIndex: sourceIdx })
+        return
+    }
+    askGanglieMouDiscardFrom(state, owner, source, own.length > 0 ? owner : source)
+}
+
+/** 刚烈：对指定角色的一张牌下手（自己走手牌面板，他人走拆牌面板） */
+export function askGanglieMouDiscardFrom(
+    state: GameState, owner: GeneralInstance, source: GeneralInstance, who: GeneralInstance,
+): void {
+    const ownerIdx = indexOfGeneral(state, owner)
+    const sourceIdx = indexOfGeneral(state, source)
+    const extra = { ganglieMouOwnerIndex: ownerIdx, ganglieMouSourceIndex: sourceIdx }
+    if (who === owner) {
+        askPickCard(state, owner, 'xiahoudun_mou_ganglie', '刚烈', '弃置你的一张牌',
+            { count: 1, mode: 'discard', extra })
+        return
+    }
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.TRICK_TARGET_CARD_PICK,
+        targetGeneralIndex: ownerIdx,
+        context: {
+            skillId: 'xiahoudun_mou_ganglie', skillName: '刚烈',
+            trickType: 'dismantle', targetIndex: indexOfGeneral(state, who), label: '刚烈', ...extra,
+        },
+    })
+}
+
+/** 刚烈：选项2——对伤害来源造成1点伤害，手牌数相同时再执行选项1 */
+export function resolveGanglieMouDamage(state: GameState, owner: GeneralInstance, source: GeneralInstance): void {
+    if (!owner.alive || !source.alive) return
+    addLog(state, `【${getGeneralName(owner)}】【刚烈】对【${getGeneralName(source)}】造成1点伤害`)
+    dealDamage(state, owner, source, 1)
+    if (!owner.alive || !source.alive) return
+    if (owner.hand.length === source.hand.length) askGanglieMouDiscard(state, owner, source)
+}
+
+/** 刚烈：弃牌落地后，黑色则接着执行选项2 */
+function finishGanglieMouDiscard(
+    state: GameState, owner: GeneralInstance, source: GeneralInstance, discarder: GeneralInstance, card: Card,
+): void {
+    maybeZongxuan(state, discarder, [card])
+    if (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB) {
+        resolveGanglieMouDamage(state, owner, source)
+    }
 }

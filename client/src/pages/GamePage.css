@@ -512,6 +512,31 @@
     justify-content: center;
 }
 
+/* 承启当【无懈可击】：代价牌由玩家自己选 */
+.negate-chengqi-pick {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    padding: 6px 8px;
+    border: 1px solid rgba(212, 160, 48, 0.55);
+    border-radius: var(--radius-md);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.negate-chengqi-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+}
+
+.negate-chengqi-hint {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: #d8c48a;
+}
+
 .pending-response-banner {
     padding: 6px 16px;
     background: rgba(192, 32, 32, 0.2);
@@ -1635,7 +1660,6 @@
     margin-left: 4px;
 }
 
-.table-chip.phase { color: #9a8a6a; }
 .table-chip.click { cursor: pointer; border-color: #a8843f; }
 .table-chip.click:hover { filter: brightness(1.3); }
 .table-chip.click::after {
@@ -1643,8 +1667,6 @@
     color: var(--color-text-dim);
     font-size: 10px;
 }
-.table-chip .faction-warm { color: var(--color-warm-light); }
-.table-chip .faction-cool { color: var(--color-cool-light); }
 
 /* ── 询问 / 操作条 ── */
 .action-btns {
@@ -2742,7 +2764,6 @@
 }
 
 .table-chip b { color: var(--color-warm); }
-.table-chip.phase { color: #6b5f49; }
 .table-chip.click { border-color: var(--edge); }
 .table-chip.click:hover { background: linear-gradient(180deg, #fdf7e8, #f0e5ca); border-color: var(--edge-strong); }
 
@@ -3203,4 +3224,113 @@ body.card-dragging .general-panel.drag-allowed:hover::after {
     color: #0d1a0d;
     background: #7fe08a;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* ── 爬塔战况（只有爬塔战斗会出现；深色信息块，浅底深底都能读） ── */
+
+.rogue-brief {
+    margin: 6px 8px 0;
+    padding: 6px 9px;
+    border: 1px solid rgba(201, 162, 83, 0.42);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.38);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.rogue-brief > summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.rogue-brief > summary::-webkit-details-marker {
+    display: none;
+}
+
+.rogue-brief > summary::after {
+    content: '展开';
+    margin-left: auto;
+    color: rgba(255, 226, 168, 0.55);
+    font-size: 11px;
+}
+
+.rogue-brief[open] > summary::after {
+    content: '收起';
+}
+
+.rogue-brief > summary:focus-visible {
+    outline: 2px solid rgba(232, 207, 150, 0.85);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+.rb-title {
+    color: #f0d79c;
+    font-weight: 600;
+}
+
+.rb-tac {
+    color: #f3b9a2;
+}
+
+.rb-meta {
+    flex-basis: 100%;
+    color: rgba(255, 232, 190, 0.72);
+}
+
+.rb-body {
+    display: grid;
+    gap: 3px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(201, 162, 83, 0.3);
+}
+
+.rb-line {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 6px;
+}
+
+.rb-line b {
+    font-weight: 400;
+    color: rgba(255, 232, 190, 0.66);
+}
+
+.rb-line span {
+    color: rgba(255, 246, 226, 0.94);
+    overflow-wrap: anywhere;
+}
+
+/* ================================================================
+   左右手对弈分屏适配
+   两块 2880×1800@200% 的屏并排时，每个分屏只有 1440×900 左右：
+   牌面按分屏尺寸放大，日志栏让出一点宽度，避免大屏上留一片空桌。
+   ================================================================ */
+@container game-page (min-width: 1200px) {
+    .hotseat-pane .general-panel {
+        width: 152px;
+    }
+
+    .hotseat-pane .general-card-img {
+        height: 172px;
+    }
+
+    .hotseat-pane .general-name {
+        font-size: 15px;
+    }
+
+    .hotseat-pane .generals-row {
+        gap: 16px;
+    }
+
+    .hotseat-pane .generals-row.opp-row > .general-panel:first-child,
+    .hotseat-pane .generals-row.opp-row > .general-panel:last-child {
+        margin-left: 56px;
+        margin-right: 56px;
+    }
 }

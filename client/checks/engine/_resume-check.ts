@@ -1,5 +1,5 @@
-import { Faction, GamePhase, TurnPhase } from 'sgs3v3-shared'
-import type { GameState } from 'sgs3v3-shared'
+import { Faction, GamePhase, TurnPhase } from 'sgsoffline-shared'
+import type { GameState } from 'sgsoffline-shared'
 import { checkGameOver } from '../../src/engine/game-state'
 import { createLocalMatch, HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { aiAct, aiOwnsPending, aiRespond } from '../../src/engine/local-ai'

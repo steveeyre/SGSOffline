@@ -9,7 +9,7 @@
  * 字段改名也不会被 tsc 发现，而这类标记漏读的后果是技能静默失效（肉林就是栽在这里）。
  * 这里用模块扩展把它们声明出来，读写都走普通属性访问，拼错即编译失败。
  */
-import type { CardCategory, CardSuit } from 'sgs3v3-shared'
+import type { CardCategory, CardSuit } from 'sgsoffline-shared'
 
 /** 谋溃（麹义）：一张【杀】上记录的「谁对谁宣告过哪一项」 */
 export interface MoukuiJingMark {
@@ -18,7 +18,7 @@ export interface MoukuiJingMark {
     mode: 'draw' | 'discard' | 'both'
 }
 
-declare module 'sgs3v3-shared' {
+declare module 'sgsoffline-shared' {
     interface Card {
         /** 此牌无距离限制（奔袭、奇才等） */
         noRange?: boolean
@@ -55,6 +55,7 @@ declare module 'sgs3v3-shared' {
         requiredDodges?: number
         /** 同协（赵俨）：这张【杀】的唯一目标，结算结束后触发同协后续 */
         __tongxieTarget?: number
+        /** 誓仇（SP马超）：这张【杀】的使用者下标与已造成的伤害 */
     }
 
     interface GeneralInstance {
@@ -74,5 +75,23 @@ declare module 'sgs3v3-shared' {
         qingzhongActive?: boolean
         /** 渐营②（界沮授）：已发动过的阶段键（出牌阶段限一次） */
         jianyingUsePhase?: string
+        /** 雪恨（关银屏）：本回合已触发过伤害时机的回合序号 */
+        xuehenTurn?: number
+        /** 雪恨（关银屏）：被展示、只能当【杀】使用或打出的牌 id */
+        xuehenCardIds?: string[]
+        /** 武继（关银屏）：永久修改【雪恨】 */
+        xuehenPermanent?: boolean
+        /** 武继（关银屏）：阶段性修改【雪恨】所在的阶段键 */
+        xuehenPhaseKey?: string
+        /** 武继（关银屏）：修改期间因【雪恨】摸到的牌数（满 2 张改为永久） */
+        xuehenModifyGain?: number
+        /** 虎啸（关银屏）：本回合使用牌无距离限制的回合序号 */
+        huxiaoNoRangeTurn?: number
+        /** 放权（刘禅）：跳过出牌阶段的回合序号 */
+        fangquanTurn?: number
+        /** 生息（蒋琬-竞）：本局发动次数 */
+        shengxiCount?: number
+        /** 应援（马良）：本回合已交给过其他角色的牌名 */
+        yingyuanNames?: string[]
     }
 }

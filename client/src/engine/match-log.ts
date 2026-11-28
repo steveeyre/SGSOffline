@@ -1,4 +1,4 @@
-import type { GameState, LogEntry, LogMeta } from 'sgs3v3-shared'
+import type { GameState, LogEntry, LogMeta } from 'sgsoffline-shared'
 import { getGeneralById } from './generals'
 import { cardFullName } from './card-utils'
 import { readStorageItem } from './storage-keys'

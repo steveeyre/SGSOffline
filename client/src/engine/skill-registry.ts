@@ -14,7 +14,7 @@
  *
  * 新技能可以直接只注册、不写 case —— 不必再让 game-actions.ts 变长。
  */
-import type { C2S_Respond, C2S_UseSkill, GameState, PendingResponse, ResponseType } from 'sgs3v3-shared'
+import type { C2S_Respond, C2S_UseSkill, GameState, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { pendingCtx } from './pending-context'
 
 export type SkillGeneral = GameState['generals'][number]

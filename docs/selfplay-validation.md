@@ -72,11 +72,25 @@ npm run check:selfplay-ddz
 | 类型 | 判定 | 说明 |
 | --- | --- | --- |
 | `missed-kill` | 目标已进入斩杀线，选择的不是伤害牌或酒/铁索前置 | 该杀不杀 |
-| `focus-drift` | 集火目标明确，却去摸牌/上装备，且伤害候选分数不低于它 | 集火目标漂移 |
-| `landlord-passive` | 地主首回合第一手没有伤害或延时控制 | 地主首轮不压制 |
-| `wasted-negate` | 无懈价值低于 50，仍然打出 | 无懈换小节奏 |
+| `focus-drift` | 集火目标明确，却去摸牌/上装备，且伤害候选的计划加权分不低于它 | 集火目标漂移 |
+| `landlord-passive` | 地主首回合**整回合**都没有伤害或延时控制 | 地主首轮不压制 |
+| `wasted-negate` | 无懈价值低于策略层门槛 `NEGATE_THRESHOLD`（当前 45），仍然打出 | 无懈换小节奏 |
 | `missed-critical-negate` | 无懈价值 ≥ 85 且团队仍有牌，却选择放弃 | 该拦不拦 |
+| `negate-backfire` | 锦囊已被抵消（打出前 `negatedBefore`）、又不是己方锦囊，仍然打出无懈 | 反制方向判反，把敌方锦囊放回队友身上 |
+| `negate-counter-missed` | 己方锦囊被无懈、团队还有无懈，却选择放弃反制 | 该反制不反制 |
 | `dodge-decline-lethal` | 手里有闪、未触发留闪逻辑，却硬吃致死伤害 | 该闪不闪 |
+
+「反制方向」两个类型靠 `RespondTrace.meta` 的 `negatedBefore` / `counterDirection` 判定，
+方向口径由 `ai-policy.ts` 的 `negateCounterDirection()` 统一产出，与 `negateScore` 共用：
+
+- `none`：锦囊尚未被抵消，按威胁分级评分（不走反制分支）；
+- `favorable`：己方锦囊被敌方无懈，反制回来有利；
+- `backfire`：敌方锦囊已被挡下，反制会让它重新生效，等于把收益还回去。
+
+> 这两个字段必须记录**打出前**的状态。`negateWindow.isCurrentlyNegated` 会被
+> `handleNegateRespond` 翻转，`writeNegateTrace` 在其后才写 trace，所以 trace 里现成的
+> `isCurrentlyNegated` 是打完后的值，不能拿来判方向（F-028 的探针曾因此虚报）。
+> 同时 `negate-counter-missed` 要求 `teamNegates > 0`：团队没牌时放弃是唯一合法选择。
 
 错误率 = 命中数 / 对应阶段决策数。比总胜率更敏感，适合验证“这处改动有没有减少某类失误”。
 
@@ -93,11 +107,14 @@ npm run check:selfplay-ddz
 
 ```bash
 cd client
-npm run report:generals -- 300 > ../docs/general-selfplay-report.md
+npm run report:generals -- 100            # 四个将池各 100 局（完整搜索，单局较慢）
+npm run report:generals -- 100 --fast     # 关闭 AI 搜索，适合批量跑样本
+npm run report:generals -- 100 12 brawl   # 只跑乱斗池，出场阈值 12 局
 ```
 
-同规则双 AI、随机选将，统计每名武将的出场、胜率、存活率、平均残余体力与主帅/前锋分项。
+同规则双 AI、随机选将，按将池分别统计每名武将的出场、胜率、存活率、平均残余体力与主帅/前锋分项。
 50% 为无强弱信号基准；出场不足的武将单列。用于发现“武将偏强/偏弱”或“技能 AI 未接好”。
+乱斗池 248 将，同样局数下每将样本远少于 2013 池，需要更大局数才能得到稳定排名。
 最新结果见 `docs/general-selfplay-report.md`。
 
 ## 搜索式 AI 验证（阶段 A）
@@ -388,8 +405,8 @@ node scripts/run-engine-checks.mjs checks/engine/_audit.ts --swing --games 1200 
 
 | 目的 | 命令 | 搜索 | 默认规模 | 主要产物 |
 | --- | --- | --- | --- | --- |
-| 找崩溃/卡死/拒绝动作 | `npm run batch:bug -- --from=2000 --count=200` | 关闭 | 200 局，约 2–3 分钟 | `summary.txt`、`failing.jsonl`、`repro-*.json` |
-| 找错手、评估 AI | `npm run batch:strength -- --from=3000 --count=4` | 完整 | 4 局，约 5–8 分钟 | `summary.txt`（失误分类+样本）、`summary.json` |
+| 轻量自对弈（找崩溃/卡死/拒绝动作） | `npm run selfplay:bug -- --from=2000 --count=200` | 关闭 | 200 局，约 2–3 分钟 | `summary.txt`、`failing.jsonl`、`repro-*.json` |
+| 自对弈复盘（找错手、评估 AI） | `npm run selfplay:review -- --from=3000 --count=4` | 完整 | 4 局，约 5–8 分钟 | `summary.txt`（失误分类+样本）、`summary.json` |
 
 - 单局入口为 `checks/engine/_batch-game.ts`，由 `scripts/batch-selfplay.mjs` 逐局 spawn；
   每局独立超时（bug 30s / strength 900s），单局卡死不会中断整批。
@@ -406,3 +423,597 @@ node scripts/run-engine-checks.mjs checks/engine/_audit.ts --swing --games 1200 
 1. 改 AI 前：`--write` 存一份基线，跑三组胜率。
 2. 改 AI 后：`npm run check` → `--check` → 三组胜率。
 3. 看差异：预期方向内的变化才更新基线；胜率提升但某类失误上升，要单独说明。
+
+## 搜索观测口径（分阶段 + 胜率区间）
+
+`summary.json` 与 `games.jsonl` 里每局都带 `search.byPhase`、`search.byMacro`、
+`mistakesByPhase`、`experimentFires`，批次层由 `scripts/batch-selfplay.mjs` 同名聚加，
+`summary.txt` 输出 `分阶段：`、`宏线：` 两行。字段定义在 `src/engine/search-stats.ts`。
+
+阶段归桶（`phaseOfDecision`）：
+
+| 桶 | 来源 | 说明 |
+| --- | --- | --- |
+| 准备 / 判定 / 摸牌 / 出牌 | `turnPhase` 原值 | 只在出牌决策上有意义 |
+| 弃牌 | `DiscardTrace`（`discard` 字段） | 只有真正溢出上限时才记录 |
+| 响应 | 待响应窗口（`window='respond'`） | 与无懈共用 `RespondTrace`，必须按窗口分开 |
+| 无懈 | 无懈窗口（`window='negate'`） | 同上 |
+
+统计口径：
+
+- **改写率 = `swaps / searches`**，分母只算真正进入搜索的决策；
+  没进搜索的决策只进 `decisions`，不摊薄改写率。
+- **每决策代表数 = `reps / searches`**，`marginSum` 是首选与次选分差合计。
+- **出牌搜索**按 `search.details` 累加宏线：`reps`（被选为代表）、`chosen`（最终执行）、
+  `priorSum`（规则先验）、`medianSum/medianCount`（推演中位数）。用来回答
+  “哪条宏线真正决定结果”，而不是只看总改写率。
+- **弃牌决策**（`DiscardTrace`）：`excess` 是溢出张数，`candidates` 给出每张手牌的
+  保留价值与是否被弃。用来回答“弃牌有没有丢错牌”，不进 `searches`。
+- **响应/无懈搜索**（`RespondTrace.search`）：窗口里只有「当前动作 / 放弃」两个候选，
+  所以 `reps` 恒为 2；`baseKey` 是规则层选择，`chosenKey` 是最终执行，`swapped`
+  表示推演推翻了规则层；`margin` 是两个候选的推演差。字段名与 `PlayTrace.search`
+  同形，`byPhase` 的改写率因此可以跨阶段比较。
+- **胜率区间**用 Wilson 95%（`scripts/lib/stats.mjs`）：`decided = warm 胜 + cool 胜`，
+  平局不进分母；`summary.txt` 的 `胜率` 行同时打印区间与有效局数，
+  样本量 < 20 时区间宽度会超过 20 个百分点，不能据此判定强弱。
+
+已知缺口（写统计前先确认，别把手表当尺子）：
+
+- `prepare`/`judge`/`draw` 没有决策轨迹：AI 只在 `ACTION` 阶段报价，
+  这三个桶的 `decisions` 恒为 0，不代表没决策。
+- 弃牌只在 `excess > 0` 时记一条轨迹；空弃牌阶段不计数，
+  所以“弃牌决策数”是“真的弃过牌的回合数”，不是弃牌阶段总回合数。
+- 响应/无懈只有两处推演（闪/杀响应、无懈窗口）带遥测；拼点、改判、
+  分段选择等其它 pending 仍只有规则分，`searches` 为 0。
+- 搜索只改写排序、不改写动作合法性；`swaps` 统计的是“规则首选被推翻”，
+  与胜负没有必然关系，判定收益仍要看成对种子的胜率区间。
+
+校验方式：
+
+```bash
+cd client
+npm run check                                    # 含 checks/engine/_checks-ai.ts 的搜索观测断言
+node scripts/batch-selfplay.mjs --profile=bug --from=2400 --count=2 --out=.batch/verify-stats
+node -e "const s=require('./.batch/verify-stats/summary.json'); console.log(s.search.byPhase, s.winRate)"
+```
+
+### 实测一局（seed 2500，完整搜索）
+
+```text
+出牌 决策 57 搜索 16 改写 6.3% 代表 2.1
+弃牌 决策 10 搜索 0  改写 -    代表 0
+响应 决策 50 搜索 12 改写 8.3% 代表 2
+无懈 决策 16 搜索 0  改写 -    代表 0
+```
+
+- 出牌搜索 16 次里只有 1 次改写；响应推演 12 次里 1 次改写；
+  无懈 0 次搜索是因为本局没有「贴近门槛」的无懈询问（`nearThreshold` 不满足），
+  不是统计缺失。
+- 单局总耗时 260s，其中出牌搜索平均 5.4s/次、最大 14.2s。
+
+### 实测两局（seed 2501–2502，完整搜索）
+
+```text
+出牌 决策 384 搜索 75 改写 4.0%  代表 2.2 失误 1
+响应 决策 207 搜索 30 改写 16.7% 代表 2   失误 0
+无懈 决策 153 搜索 3  改写 66.7% 代表 2   失误 0
+弃牌 决策 131 搜索 0  改写 -     代表 0   失误 0
+```
+
+- 无懈窗口的遥测确实会触发：153 次无懈询问里有 3 次满足「贴近门槛」而进入推演，
+  其中 2 次被推演推翻（66.7%），说明该窗口的改写率比出牌高一个量级，
+  但绝对次数很少，单局不足以定论。
+- 弃牌 131 次决策全部是「真弃过牌」的回合（`excess > 0`），不参与改写率。
+
+## 搜索改写 A/B 初筛（2026-11-18）
+
+用 `check:swing` 做补丁单侧 A/B：每个种子跑两局，补丁在暖/冷之间对调，
+抵消先手与座位偏差。补丁文件在 `.batch/`（已忽略），内容只有一行实验开关：
+
+| 开关 | 种子 | 局数 | 结果 | 胜率 | 95%CI | p | 耗时 |
+| --- | --- | ---: | --- | ---: | --- | ---: | ---: |
+| `macro_rep_topk=false` | 1000–1002 | 6 | 3 胜 3 负 | 50.0% | [10.0%, 90.0%] | 1.000 | 16.7 min |
+| `decline_determinize=false` | 1000–1002 | 6 | 3 胜 3 负 | 50.0% | [10.0%, 90.0%] | 1.000 | 8.2 min |
+
+结论（只能当方向，不能当结论）：
+
+- 6 局样本的区间宽到 80 个百分点，两组都落在“完全无法区分”的范围；
+  `p=1.000` 的含义是“这次没有证据”，不是“确认没差别”。
+- 同一批种子下两个开关都是 3:3，说明这两个开关在当前规则策略下没有改变胜负走向；
+  结合改写率（出牌 6.3%、响应 8.3%）看，搜索改写本身很少发生，
+  任何收益的上限都很小。
+- 要判定需要 ≥20 种子（每组 40 局）。按本次单局 1.4–2.8 分钟估算，每组 1–2 小时：
+
+  ```bash
+  npm run check:swing -- --patch .batch/patch-rep-topk-off.json --games 20 --out .batch/swing-rep-topk-20
+  npm run check:swing -- --patch .batch/patch-decline-off.json --games 20 --out .batch/swing-decline-20
+  ```
+
+- 在拿到 ≥20 种子结果之前，`macro_rep_topk` 与 `decline_determinize` 保持默认开启，
+  不调默认值；上表只用于决定“要不要继续投入样本”，不用于决定“关掉搜索”。
+
+## 叶节点评估统一与量纲校准（2026-11-18）
+
+推演终点（`evaluateRollout`）与价值先验（`ai-value.valueOf`）以前各用一套分数，
+一个是几十到几百的结构分，一个是 0–1 的胜率，`macroScore` 又把前者除以 10 再钳到 ±20，
+没人说得清「8 分差」到底值多少胜率。现在：
+
+- **唯一入口** `ai-value.leafScore(state, faction, ctx, options)`：结构分公式从 `local-ai`
+  搬到价值模块，`local-ai.evaluateRollout` 只保留终局判定（±10000）再委托。
+  `LeafContext` 传入 `keepValue` / `equipValue`，避免价值模块反向依赖 `local-ai`。
+- **量纲** `LEAF_SCALE = 400`：1 logit 对应 400 分，`scoreToWinProb` / `winProbToScore` 互逆。
+  据此：`MACRO_MARGIN=8` 约 0.5 个百分点，`macroScore` 的 ±20 钳制约 1.3 个百分点，
+  与「搜索只做微调」的定位一致；一次典型推演的结构分差（40–200）约合 2–12 个百分点。
+- **新增余量特征**（残局人数 ±20、行动方 ±6）挂在 `leaf_features` 开关后，**默认关闭**，
+  所以默认行为与旧实现逐位一致；打开后按补丁 A/B 验证：
+
+  ```json
+  { "id": "leaf-features-on", "rules": [], "experiments": { "leaf_features": true } }
+  ```
+
+  ```bash
+  npm run check:swing -- --patch .batch/patch-leaf-features-on.json --games 3 --out .batch/swing-leaf
+  ```
+
+- **代表性核算**：`evaluateRollout` 搬到 `leafScore` 时保持运算顺序与取值不变，
+  用同种子哈希对比验证（`--profile=strength --from=2501 --count=1` 与改动前
+  `.batch/verify-negate` 的 `hash=b3a5f90031a04335` 必须一致）。
+
+### 宏代表漏斗（判断 `MACRO_REP_SPREAD=12`）
+
+`pickMacroReps` 新增可选出参 `MacroRepFunnel`：`candidates`（过门槛候选）、`buckets`
+（有候选的宏线）、`perMacroDropped`（被每线 2 个的配额丢掉）、`spreadDropped`
+（被 `MACRO_REP_SPREAD` 丢掉）、`limitDropped`（被总上限 4 丢掉）、
+`gapSum/gapCount`（保留的次选与本线首名的分差）。
+
+每局写进 `games.jsonl` 的 `funnel`，批次层聚加后 `summary.txt` 输出 `代表漏斗：` 行：
+
+```text
+代表漏斗：候选 1234，宏线 987，配额丢 246，分差丢 12，上限丢 8，保留次选均差 6.4
+```
+
+读法：
+
+- `分差丢 / (配额丢 + 分差丢)` 是 spread 的实际拦截率；若长期接近 0，
+  说明 `spread=12` 从未生效（候选本来就不接近），调大调小都不影响决策；
+  若占比显著（>20%），才值得做 spread=4/8/12 的成对比较。
+- `保留次选均差` 离 12 很近时，说明门槛正好切在常见分差上，属于敏感区，
+  改动 spread 前必须先看这一行的分布，不能直接改常量。
+
+实测（seed 2501，完整搜索一局）：
+
+```text
+代表漏斗：候选 42，宏线 36，配额丢 0，分差丢 3，上限丢 0，保留次选均差 3.7
+```
+
+39 个可保留的次选里只有 3 个（7.7%）被 `spread=12` 拦下，保留次选的平均分差只有 3.7。
+也就是说 `MACRO_REP_SPREAD=12` 在当前局面分布下**几乎不生效**：候选本来就挤在一起，
+调成 4 才会开始拦东西。要调这个常量，先攒几批 `代表漏斗` 行看分差丢占比，
+再做成对 A/B，不要按单局判断。
+
+### 已知牌堆顶与拒绝采样（2026-11-18）
+
+- **已知牌序**：`ai-memory` 新增 `rememberDeckTop` / `knownDeckTop` / `exportDeckTop` / `importDeckTop`。
+  观星与恂恂把牌排到堆顶后记录牌序，采样世界克隆时随记忆一起导入；`determinizeUnknown`
+  在 `known_top_determinize` 打开时先把已知牌从牌池取出、洗牌后再按原顺序放回堆顶，
+  避免它们被发进对手暗牌。牌一旦离开牌堆（被摸走/弃置）自动作废。
+- **拒绝采样**：`rejection_determinize` 打开后，同一份洗好的牌池最多重发 3 次
+  （`REJECTION_ATTEMPTS`），直到不再出现「公开证据给出概率 ≤0.3、却仍发到手里」的牌；
+  次数固定，同种子仍然确定。默认关闭，两项都用补丁打开再 A/B。
+- **公开事实清单**：除了「没出闪/杀/桃」的证据，采样世界还要与这些亮牌记录一致——
+  火攻展示、五谷挑选、反间、裸衣、智愚、伪溃、破竹、带砺（都由 `rememberCards` 记入
+  记忆，`knownHand` 按手牌成员过滤后随克隆导入）。`publicViolations` 把三类矛盾都算违规：
+  `decline`（证据说几乎不可能却有）、`misplaced`（明牌被发到别人手里）、
+  `duplicate`（同一张牌进两只手）。任一大于 0 就重发。
+- **可观测性**：每局 `games.jsonl` 新增 `determinize: { worlds, attempts, violations, repaired }`，
+  记录进入拒绝采样的世界数、发牌次数、最后一次仍存在的违规数与重发过的世界数。
+  目前 `misplaced` / `duplicate` 预期恒为 0（牌池按 id 剔除明牌），它们是防回归的守卫；
+  真正会触发重发的是 `decline`。
+- 未列入本轮：称象/罪论的 `topCardIds` 表示「获得的牌」，不是堆顶，不记入已知牌序；
+  最终仍失败的世界按最后一次发牌接受，不无限重试。
+
+轻量 A/B（**只做方向检查**，2 个种子 × 2 局，约 5–10 分钟一组）：
+
+```bash
+npm run check:swing -- --patch .batch/patch-leaf-on.json --games 2 --out .batch/swing-leaf
+npm run check:swing -- --patch .batch/patch-determinize-on.json --games 2 --out .batch/swing-determinize
+```
+
+补丁内容只有实验开关：
+
+```json
+{ "id": "leaf-features-on", "rules": [], "experiments": { "leaf_features": true } }
+{ "id": "determinize-on", "rules": [], "experiments": { "known_top_determinize": true, "rejection_determinize": true } }
+```
+
+2 个种子的置信区间宽到 90 个百分点，只用于判断「有没有方向性差异」；
+要判定收益仍需要 ≥20 种子，但**不要用 20 种子的长跑**做日常检查，先用轻量组筛掉没有方向的补丁。
+
+实测（2026-11-18，种子 1000–1001，每种子 2 局）：
+
+| 开关 | 局数 | 结果 | 胜率 | 95%CI | p | 耗时 |
+| --- | ---: | --- | ---: | --- | ---: | ---: |
+| `leaf_features=true` | 4 | 2 胜 2 负 | 50.0% | [1.0%, 99.0%] | 1.000 | 171s |
+| `known_top+rejection=true` | 4 | 2 胜 2 负 | 50.0% | [1.0%, 99.0%] | 1.000 | 115s |
+
+两组都是 2:2，没有方向性差异；4 局的区间接近 0–100%，只能说明「看不出差异」，
+不能说明「没有收益」。三处开关继续保持默认关闭。
+
+默认行为未变的证据：seed 2501 完整搜索改动前后终局哈希一致
+（`b3a5f90031a04335`，373 步、warm 胜）。已知牌序与拒绝采样都在开关后面，
+不开开关时 `determinizeUnknown` 的分支与旧实现等价。
+
+### 确定化进汇总与序贯采样（P2，2026-11-18）
+
+**确定化计数进 `summary.txt`**：`_batch-game` 早就在每局写 `determinize: { worlds, attempts, violations, repaired }`，
+现在 `batch-selfplay.mjs` 按同名累加，只有 `worlds > 0` 时才输出一行：
+
+```
+确定化：世界 396，发牌 398 次（均 1.01），残留公开矛盾 0，重发 2（0.5%）
+```
+
+同时给 `batch-selfplay` 加了 `--patch=FILE`（平铺的 `PatchSet` 套在暖/冷两方，`PatchBank` 按方分流），
+用来跑「开关类实验」的整体统计；以前只有 `check:swing` 能带补丁。
+
+**序贯采样与方差自适应**（`macro_sequential`，默认关闭）：
+
+- `ai-pimc.sequentialStop()` 用中位数绝对偏差估中位数标准误，把领先幅度按 `z=1.645` 打折：
+  `(score₁-score₂) - z·√(se₁²+se₂²) ≥ MACRO_MARGIN` 才提前停；每条线至少采到
+  `MACRO_SEQUENTIAL_FLOOR=8` 个世界才允许判定，样本不足或标准差缺值时一律继续。
+- 同一个世界在多个代表之间共用，两侧噪声正相关，独立假设算出的合成标准误会偏大，
+  因此判定偏保守（该停时可能不停），不会因低估方差提前收手。
+- 接线点从「两段式采样」的**同一条循环**里做：粗筛跑满 `probe` 个世界后再切 `targets`，
+  与旧顺序逐样本一致；只有开关打开时才多一次每 8 个世界的判定。
+- 开启后写入 `searchMeta.sequential = { stoppedAt, planned }`，并命中 `exp:macro_sequential`。
+
+单局对照（seed 2600，完整搜索，`--patch` 只打开该开关，双方都开）：
+
+| 运行 | 搜索决策 | 评估次数 | 搜索耗时 | `exp:macro_sequential` |
+| --- | ---: | ---: | ---: | ---: |
+| 关闭（基线） | 12 | 792 | 10907ms | 0 |
+| 打开 | 12 | 560 | 9287ms | 10 |
+
+同一局里 12 次搜索有 10 次提前停，推演评估少 29%，该局搜索耗时少 15%；
+关键档（`critical`，`samples=96`）才是真正省得上限的地方，常规档只采 12 个世界，本来就停不下来。
+
+**关键档预算实测**：这些单局里 `critical` 单次决策最大 3.1–4.4 秒，
+此前 4 局批次记录的最大值 14.2 秒也在 15 秒预算内；预算按固定节点数控制，不看墙钟，同种子可复现。
+
+轻量成对 A/B（种子 1000–1001，每种子 2 局，4 局，215s）：
+
+| 开关 | 局数 | 结果 | 胜率 | 95%CI | p | `exp:macro_sequential` |
+| --- | ---: | --- | ---: | --- | ---: | ---: |
+| `macro_sequential=true` | 4 | 2 胜 2 负 | 50.0% | [1.0%, 99.0%] | 1.000 | 14 |
+
+这个开关的目标是**省预算**而不是提强度：4 局看不出胜率差异符合预期，
+它只在需要「同样节点预算跑更多决策」时才进默认路径，目前保持默认关闭。
+
+
+- 未知牌池构成已逐来源核对：弃牌堆、装备区、判定区、己方手牌、明牌都不进池；
+  伏兵/粮只减少 `unseen`、不参与按牌名计数，维持现状即可。
+- 在拿到 ≥20 种子结论前，`leaf_features` / `known_top_determinize` / `rejection_determinize`
+  都保持默认关闭，不加进默认路径。
+- `macro_sequential` 同理：它的收益是「省节点预算」，4 局 A/B 看不出胜率差异，
+  要在长跑预算紧张时再决定是否设为默认。
+
+### P2 关键档斩杀期望（`kill_expectimax`，2026-11-18）
+
+以前「能斩杀」只看一击能不能命中：`lethalLine` 判致死、杀的目标分只按 `predictSlash` 的
+`hitChance` 折一次。漏掉的两层是**桃救**与**无懈**——打死一个边锋之后整队掏桃救回来，
+或锦囊伤害被一张无懈抵消，都会被当成「已经拿到人头」计分。
+
+口径集中在 `client/src/engine/lethal.ts`，三层响应按独立近似连乘：
+
+| 响应 | 概率来源 | 函数 |
+| --- | --- | --- |
+| 闪 / 防具 | 调用方给的 `block`（杀用 `1 - hitChance`，已含明牌闪与防具） | 入参 |
+| 桃救 | 目标阵营每名存活者 `guessHand().atLeastOne('peach')` 的并集 | `rescueChance()` |
+| 无懈 | 敌方阵营每名存活者 `atLeastOne('negate')` 的并集 | `enemyNegateChance()` |
+| 兑现 | `(1-block)(1-rescue)(1-negate)`，四位小数 | `landChance()` / `responseOdds()` |
+
+接线点只有两处，都在 `kill_expectimax` 开关后（默认关闭，命中时计 `exp:kill_expectimax`）：
+
+- 杀：`lethalChance = responseOdds(..., { block: 1 - hitChance }).land`，随后进 `killBonus`
+  与 `terms(..., { killChance })`；未开开关时仍是 `hitChance`。
+- 决斗：致死时 `killChance = winChance * (1 - 无懈概率)`；未开开关时仍是 `winChance`。
+
+断言（`checks/engine/_checks-ai.ts` 的 `[斩杀期望]`）：连乘、越界截断、空手时为 0、
+明牌桃让救援确定为 1、明牌无懈让锦囊斩杀归零、明牌离手后不再计入。
+
+轻量成对 A/B（种子 1000–1001，每种子 2 局，4 局，126s）：
+
+| 开关 | 局数 | 结果 | 胜率 | 95%CI | p | `exp:kill_expectimax` |
+| --- | ---: | --- | ---: | --- | ---: | ---: |
+| `kill_expectimax=true` | 4 | 2 胜 2 负 | 50.0% | [1.0%, 99.0%] | 1.000 | 9 |
+
+命中 9 次说明接线生效（杀/决斗的致死窗口确实被折算过），但 4 局区间仍接近 0–100%，
+只能算「没有方向性差异」，开关保持默认关闭，等 ≥20 种子再判。
+
+**为什么只做重点窗口**：全套浅层 expectimax（根动作 → 对手响应 → 机会节点）需要引擎提供
+「枚举某个 pending 的合法响应负载」的接口，现在没有；而 PIMC 已经在采样世界里让规则 AI
+真实响应，等于按采样边缘化了对手响应。本轮只补「公开信息已经确定、采样边缘化不掉」的两层
+（桃救、无懈），成本是一次查表，不影响预算。
+
+**团队桃/无懈与搜索复用：现状结论**（本轮核对，无需新代码）
+
+- 桃救已经是联合决策：`planPeachSave()` 把 `[currentAsker, ...remainingAskers]` 全枚举，
+  对每个候选者跑 `bestSaveMethod()`（含留牌代价），取代价最小者付款；轮到自己但不是
+  最佳付款者时直接 `decline`，不会两个人抢着出桃。
+- 无懈同样是联合决策：`negateOptions()` 按牌价排全队，`handleNegateRespond` 用「最便宜的那张」，
+  并在 `savingNegate`（全队 ≤ 1 张或主帅残血）时压低分数；`maybeRolloutNegate` 在阈值附近
+  再推演一次「花了值不值」。
+- 剩下的不是结构问题而是数值校准：`bestSaveMethod` 的 `cost`、`negateScore` 的
+  分级权重都靠 A/B 调，改结构没有收益。
+- 搜索复用：`withSampledWorld(..., { world })` 已经在**同一决策内**让多条宏线共用同一批
+  已确定化的世界（含牌序与对手手牌），差异只来自动作本身。**跨决策**不能复用：摸牌、弃牌、
+  伤害都会改手牌与牌堆，旧采样世界会和这些公开事实矛盾，等价做法只能是重新确定化。
+  「同一回合内复用根节点样本」因此按「同一决策内共享世界」落地，跨决策部分不做。
+
+### 确定化 expectimax 与 ISMCTS 原型（P2 第 2 项，2026-11-18）
+
+本项把「双方同一规则 AI 自对弈」的推演拆成两层：根动作之后的**对手响应节点**显式展开，
+以及主回合出牌阶段的**信息集树**原型。两者都在实验开关后，默认关闭。
+
+#### 决策分类与固定节点预算
+
+| 分类 | 单次上限 | 推演步数上限 | 覆盖档位 |
+| --- | ---: | ---: | --- |
+| 简单决策 | 5 秒 | 1800 步 | normal（常规出牌） |
+| 复杂决策 | 20 秒 | 7200 步 | critical / deep（斩杀线、主帅濒死、深档实验） |
+
+- `decisionClassOf(tier)` 把档位映射到分类，`DECISION_CLASS_MS` 是口径本身，
+  `DECISION_CLASS_LABELS` 供报告复用。
+- `DECISION_NODE_CAP` 由实测换算：关键档 40 plies × 96 samples ≈ 10 秒，即单步约 2.6 毫秒；
+  1800 × 2.6ms ≈ 4.7 秒、7200 × 2.6ms ≈ 18.7 秒，两类各留约一成余量给克隆与叶评估。
+  复杂档从 15 秒放宽到 20 秒，是因为真实对局（seed 1000，2 局全搜索）里关键档单次搜索
+  实测到过 15.7 秒：节点数固定不等于时间固定，单步成本随局面复杂度上涨。
+- 预算一律按**固定步数**收口，不用墙钟裁剪：墙钟会让同一局面在同一随机游标下跑出不同结论，
+  确定性回归与成对 A/B 都会失真。
+
+#### 对手响应节点（`opponent_expectimax`）
+
+推演结构从「执行根动作 → 双方规则 AI 继续走」变成显式的一层期望：
+
+```text
+根动作（宏线代表）
+└─ 对手响应节点（紧邻的 pending）
+   ├─ 分支 A：敌方按规则自行决定（有牌时出闪 / 杀 / 桃）
+   └─ 分支 B：强制放弃
+      └─ 机会节点：采样世界已经定死牌序与未知手牌，跨世界求期望
+```
+
+- `opponentResponseWindow()` 只认闪、杀响应、桃救三类 pending（`responseBeliefKind` 映射）；
+  技能选择、无懈链、牌序交给规则层与采样世界，避免分支数随响应类型爆炸。
+- 权重来自公开信念：`guessHand().atLeastOne(kind)`（明牌 → 1，刚拒绝过同类响应则被压低）。
+- 对手模型（`opponentWeights` / `combineBranches`）：
+  - `average`（默认）：按持牌信念加权；
+  - `conservative`（`opponent_conservative`）：响应概率打六折，对手更愿意留牌；
+  - `aggressive`：放弃概率减半，对手更愿意交牌；
+  - `worst`（`opponent_worst`）：两支取对我方不利的一支。
+- 接线：`expectimaxRollout()` 通过 `withSampledWorld` 的 `probe` 钩子，在根动作执行后、
+  推进前分支；`expectimaxBudget()` 在同一节点上限内下调采样数（常规 12 不变、关键 96 → 67），
+  而不是让单次决策越过口径。
+- 观测：`PlayTrace.search.expectimax = { branches, model, nodes }`；命中计 `exp:opponent_expectimax`
+  （推演内补丁统计被静音，由 `runSample` 按分支计数补记）。
+
+#### ISMCTS 原型（`ismcts_root`）
+
+`client/src/engine/ai-ismcts.ts` 只放搜索本身，采样、候选、执行、推进、评估全部由回调注入，
+因此可以脱离引擎单测。落地点在主回合出牌：
+
+- 根节点 = 当前这批宏线代表（`pickMacroReps` 的 key）；深层节点 = 同一回合里的下一次出牌，
+  用**宏线**（集火 / 蓄防 / 控制 / 过牌）作为动作抽象。
+- 每次迭代**重新确定化**一个世界（`sampleWorld`），统计只在同一构造上累积：
+  既不会把某个世界里的具体牌当成另一个世界可用的动作（非局部性），
+  也不会让不同世界共用同一个候选策略（策略融合）。
+- 选择用 UCB1（未试候选按规则先验展开），回传归一化叶分（`valueScale = LEAF_SCALE = 400`）；
+  预算 `ismctsBudget()`：简单档 48 次迭代 × 2 层、复杂档 160 × 3 层，仍按迭代数收口。
+- 推进函数 `advanceToOwnDecision()` 只走完本回合：行动权一旦交给对手就止于叶节点，
+  对手回合的展开仍交给采样推演。
+- 观测：`PlayTrace.search.algorithm = 'ismcts'`、
+  `search.ismcts = { iterations, simulated, nodes, maxDepth }`，命中计 `exp:ismcts_root`。
+
+#### 断言与验证
+
+`checks/engine/_checks-ai.ts` 新增三组：
+
+- `[搜索预算]`：时限口径、档位映射、常规档预算不变、`nodes ≤ DECISION_NODE_CAP`、
+  分支放大时下调采样、ISMCTS 复杂档更深更宽。
+- `[对手响应模型]`：平均 / 保守 / 激进 / 最坏的权重方向、加权期望、全 NaN 返回 NaN、
+  权重为零退回平均、响应类型映射。
+- `[信息集树]`：选访问最多的根动作、同输入结论可复现、两层路径、叶分无效或采样失败时不返回结论。
+
+`npx tsc -b` 干净，`node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` 全部通过。
+
+#### 成对 A/B（种子 1000–1001，每种子 2 局，共 4 局）
+
+| 开关 | 结果 | 胜率 | 95%CI | 耗时 | 命中 |
+| --- | --- | ---: | --- | ---: | --- |
+| `opponent_expectimax=true` | 2 胜 2 负 | 50.0% | [1.0%, 99.0%] | 80.8s | `exp:opponent_expectimax` 329 |
+| `ismcts_root=true` | 2 胜 2 负 | 50.0% | [1.0%, 99.0%] | 88.2s | `exp:ismcts_root` 13 |
+
+4 局区间宽到 1–99 个百分点，两组都只能判定「接线生效、没有方向性差异」：
+响应节点 329 次展开说明分支确实在跑；ISMCTS 命中 13 次，说明它确实接管了多宏线局面。
+两个开关都保持默认关闭，等 ≥20 种子再判。
+
+#### 结论与后续
+
+- 本项产出的是两条可 A/B 的实验路径，默认行为不变：`macro_pimc` 仍是默认搜索，
+  未开开关时 `expectimaxRollout` 与 `ismctsSearch` 都不会被调用。
+- 响应节点按「一个 pending 一层分支」落地；无懈链与技能选择仍交给规则层与采样世界。
+  无懈可以无懈无懈，展开会让分支数随层数增长，收益要等单层结论先出来。
+- ISMCTS 命中只有 13 次：多数决策在 `pickMacroReps` 之后只剩 2 条宏线，
+  且同回合的下一次决策很快把行动权交回对手，深度 2 的树实际很浅。
+  要把迭代预算吃满，得先把「同回合连环出牌」的候选表做宽（`macro_rep_topk` 的
+  `perMacro=2` 只作用在根），那属于候选层的工作。
+- 按路线图约定，只有当 PIMC 出现明显平台期、且 A/B 证明有收益时，才把 ISMCTS
+  扩到响应 / 无懈阶段；本轮不扩。
+- 预算：响应节点让关键档采样从 96 降到 67；口径随后放宽到 20 秒（见上），两组 4 局都没有超时或卡死。
+
+### 非功能：预算基准、确定性、CI 与模块拆分（第 3 项，2026-11-18）
+
+#### 预算基准（四条路径）
+
+`checks/engine/_budget-bench.ts` 现在按四条路径各测一次决策，报告决策耗时与搜索耗时的
+p50 / p95 / max，并按简单（≤5s）/ 复杂（≤15s）分组核对口径：
+
+| 路径 | 搜索次数 | 档位 | 决策 p50 | p95 | max | 超时 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| normal | 3 | 简单 | 150ms | 177ms | 177ms | 0 |
+| critical | 3 | 复杂 | 2200ms | 4077ms | 4077ms | 0 |
+| top-k | 3 | 简单 | 275ms | 301ms | 301ms | 0 |
+| deep | 1 | 复杂 | 4939ms | 4939ms | 4939ms | 0 |
+
+- 关键档强制把敌方压到 1 血触发斩杀窗口；不这么做会整轮都落在常规档（旧脚本正是因为
+  只取残局末尾快照、候选不足两条宏线，`search` 恒为 null，见 F-015）。
+- 深档实测节点 5280，未越过当时的 `DECISION_NODE_CAP.complex = 5400`（该上限已随 20 秒口径放宽到 7200）。
+- 命令：`node scripts/run-engine-checks.mjs checks/engine/_budget-bench.ts --runs=2 --picks=3`。
+
+#### 测试补强
+
+- `_pimc-checks.ts` 新增 `[top-k 代表选择与漏斗计数]`：门槛过滤、spread 丢弃与 gap 统计、
+  limit 截断、perMacro 配额、代表按先验降序。
+- 同文件新增 `[搜索统计 schema]`：按阶段分桶（弃牌优先于窗口、窗口优先于回合阶段）、
+  改写率 / 代表数 / 分差累加、携带 `algorithm` / `expectimax` / `ismcts` 的搜索对象
+  不改变聚合口径、宏线统计忽略缺失中位数、漏斗整体累加。
+- `_checks-ai.ts` 补证据采样阈值边界：`≤0.3` 仍算矛盾、`0.31` 不算矛盾。
+- 这三个文件都在 `npm run check` 的调用链里。
+
+#### 全量回归（2026-11-18）
+
+| 命令 | 结果 |
+| --- | --- |
+| `npm run check` | 通过（台账 F-001…F-015 编号检查也在其中） |
+| `npm run check:selfplay:fast` | 20 局：暖 12 / 冷 8，失败 0，拒绝动作 0，maxSteps 726 |
+| `npm run check:regression` | 通过（失误分类仅 `landlord-passive=1`，其余 0） |
+| `_audit.ts --fingerprint` | 通过：`--dump` + `--against` 4 局全搜索，两次逐局一致（winner / steps / 日志全文哈希全同，270s） |
+
+#### ESLint
+
+仓库当前没有 ESLint 依赖、配置与 lint 脚本（`package.json` 无 devDependencies，
+也没有 `eslint.config.*`），第 3 项里的「补配置或移除失效脚本」不需要动作。
+如果将来重启 lint，补 `eslint.config.mjs` 并把 `lint` 串进 `check`。
+
+#### 巨型文件维护
+
+`local-ai.ts` 的确定化层（约 250 行）整体搬出，搬完时从 9991 行降到 9737 行（这个数字会被
+同期的并行改动继续推高，行数只用于说明搬走了多少）：内容为采样世界重发、留牌倾向加权、证据折减、
+拒绝采样、公开历史一致性校验）整体搬到 `client/src/engine/ai-determinize.ts`，
+`publicViolations` 与 `takeDeterminizeStats` 仍在 `local-ai` 的原位置再导出，
+`checks/` 与批处理脚本的引用不变。宏搜索在 `ai-pimc.ts`、叶评估在 `ai-value.ts`、
+信息集树在 `ai-ismcts.ts`，`local-ai` 只留调度与规则层。
+
+搬迁等价性用日志哈希核对：抽取前 `--fingerprint --games 6` 与抽取后的 `--dump`
+在 seed 1000–1003 上逐位相同（`a10437f0` / `c7975220` / `3e239b8d` / `63bad80e`），
+说明这次搬家没有改变任何决策；抽取后重跑 `npx tsc -b`、`_checks-ai`（227 条）与
+`_pimc-checks`（28 条）也都通过。
+
+### 上游 AI 吸收：覆盖矩阵、数值表与逐将 A/B（第 4 项，2026-11-18）
+
+本轮只动 AI 决策层：`local-ai.ts`、`ai-*.ts`、`position-*.ts` 与审计脚本；
+`generals.ts` 的技能文本与 `game-actions` 的结算一行未改（第 4 项的边界约定）。
+
+#### 覆盖矩阵：从「上游有没有」升级为「本地吸没吸收」
+
+`client/scripts/audit/upstream-ai-inventory.mjs` 现在同时扫描两处：
+
+- 上游命中：技能 token（完整 id / 去武将前缀 / nos+技能）出现在 `lua/ai/*.lua`；
+- 本地吸收：同一 token 出现在 AI 决策层（local-ai、general-playbook、ai-*.ts、position-*.ts、lethal）。
+  只在 `generals.ts` 技能文本或 `game-actions` 结算里出现不算吸收。
+
+状态口径：有上游逻辑的技能全部被 AI 层引用 = 已吸收；一部分 = 部分吸收；一个都没有 = 未吸收；
+上游本身没有该技能逻辑 = 上游无逻辑（不属于待补）。
+
+| 池 | 武将 | 已吸收 | 部分吸收 | 未吸收 | 上游无逻辑 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| classic2013 | 32 | 31 | 1 | 0 | 0 |
+| balance | 40 | 38 | 2 | 0 | 0 |
+| balance_ext | 60 | 57 | 2 | 0 | 1 |
+| brawl | 248 | 150 | 34 | 11 | 53 |
+
+明细见 `docs/audit/upstream-ai-coverage.md`（每将状态、上游文件、待补技能）。
+token 命中只说明「引用过」，不保证吸收得对；正确性仍要靠逐将 A/B 与实战回归。
+
+#### 数值表：生成的 TS 表与归属
+
+`client/scripts/audit/upstream-ai-tables.mjs` 生成 `client/src/engine/ai-upstream-tables.ts`：
+表头写明来源目录与生成脚本，只收多文件取值一致、且能映射到本项目牌名的条目
+（`ai_use_priority` 33 张、`ai_use_value` 36 张，另含 keep / equip / range）。
+本次抽取：键 1865、映射 37 张、冲突 5、未映射 1748。
+
+该表**未接入决策**：上游数值与本项目 `BASE_SCORE` 不是同一尺度，直接替换会打乱分数分布；
+接入必须单独做成补丁 A/B，属于后续工作。
+
+#### 通用策略：逐项状态
+
+| 策略 | 上游来源 | 本地实现 | 状态 |
+| --- | --- | --- | --- |
+| 出牌优先级 | `ai_use_priority` / `ai_use_value` | `ai-policy.ts` 的 `BASE_SCORE` / `presetPriority` / `PLAN_BONUS` / `turnValueOf` | 已吸收（自建数值） |
+| 目标选择 | `ai_get_targets` / 威胁表 | `ai-objective.ts`、`ai-taunt.ts`、`rankEnemies`、`reachableFocus` | 已吸收 |
+| 伤害预防 | `ai_defensive` / keep 修正 | `ai-damage.ts`（`damageAppetite` / `damageSeverity`）+ `lethal.ts` | 已吸收 |
+| AOE 取舍 | 群体锦囊估算 | `ai-forecast.ts` 的 `predictAoe` / `evaluateAoe`，`aoe_team_value` | 已吸收 |
+| 装备使用 | `ai_equip_value` | `equipCardValue` + 四个装备报价分支 | 已吸收（未用上游数值） |
+| 延时锦囊 | `Indulgence` / `SupplyShortage` 评分 | `delayedSuccessChance` + 乐/兵分档 + 「能斩杀不贴」 | 已吸收 |
+| 留牌 | `ai_keep_value` | `ai-keep.ts`（重复衰减 / 技能模型 / 情境修正）+ `keepValue` | 已吸收（自建数值） |
+| 主公保护 | `isLord` / `isLordInDanger` | `ai-strategy.ts` 主帅权重、`underThreat → tempo.defense`、AOE `ownCommanderLethal` 早退 | 部分吸收：没有单独的「主帅危急」专表 |
+| 团队救援 / 无懈协同 | 桃救与无懈链路 | `planPeachSave`（全队比价）、`negateOptions`（最便宜的一张）、`maybeRolloutNegate` | 已吸收 |
+
+#### 3v3 专项
+
+- 结算方向：上游 `special3v3-ai.lua` 的 `3v3_direction`（AOE 先结算敌方、桃园/五谷先结算己方）；
+  本地 `pickDirection(state, self, false)` 用在南蛮/万箭，`true` 用在桃园/五谷，口径一致。
+- 主帅保护：见上表，权重分散在集火排序、防守节奏与 AOE 早退三处，没有集中表。
+- 团队资源：桃救与无懈都是全队联合决策（第 2 项已核对）。
+
+#### 逐将 A/B（强制武将）
+
+新增 `client/scripts/audit/general-ab.mjs` 与 `general-ab-manifest.json`：
+
+```bash
+node client/scripts/audit/general-ab.mjs --games=2 [--only=ganning,sunshangxiang]
+```
+
+- 按清单逐项生成补丁（只开该武将的实验开关），跑
+  `_audit.ts --swing --force-general <id> --patch <...>`，汇总局数、胜率、95%CI 与命中数。
+- 硬约束：每个武将必须先有一个能用补丁切换、且在 `local-ai` 里真正被读取的实验开关；
+  没有开关时两侧行为完全一致，胜率恒为 50%，A/B 没有信息量。
+- 清单目前 4 项：甘宁奇袭（`ganning_qixi_targets`）、尚香结姻（`ssx_jieyin`）、
+  黄盖苦肉安全线与追加（`huanggai_kurou_safety` / `huanggai_kurou_more`）。
+- 冒烟验证（`--games=1 --max-steps=120 --only=ganning`）：补丁生成、`--force-general`、结果解析与汇总
+  都跑通；被截断的对局会报「2 平（对局未结束）」而不计入胜负。正式结果不要加 `--max-steps`：
+  一次强制武将对局约 50–100 秒，单项 2 种子约 3–4 分钟，整份清单按批处理跑。
+- 顺带清理：`ExperimentName` 里的 `tuxi_priority` / `yinghun_pressure` 已无人读取
+  （补丁里写了也只会静默失效），本轮移除，避免 A/B 假阳性。
+
+### 斩杀窗口准入、技能探针与 20 秒预算（2026-11-19）
+
+**斩杀窗口强制准入**（`kill_search_admit`）：规则层可能把斩杀线排在非伤害动作之后——
+seed 1000 step 141 是「铁索 149 vs 杀 110」，`spread=12` 会把落后 39 分的杀筛掉，
+搜索就永远看不到斩杀支路。现在 `killWindow || commanderKill` 时放开门槛与 spread（限 4 条），
+命中计 `exp:kill_search_admit`。实测该局准入 4 次，出牌搜索 17 → 19 次，
+改写率 11.8% → 15.8%，其中 1 次改写发生在关键档。
+
+**代价与修正**：多准入支路会让「支路数 × 采样数 × plies」成倍放大。首版没有反推采样，
+单次决策实测到 **219.9 秒**（突破 20 秒口径十倍）。修正为按总步数反推每支采样：
+
+```ts
+plan.samples = min(plan.samples, DECISION_NODE_CAP[class] / (plies × reps × branches))
+```
+
+并把 `DECISION_NODE_CAP.complex` 定为 **3840**（与旧的 40×96 持平；20 秒是给「单步更贵」留的余量，
+不是把总步数放大）。修正后同种子关键档最大 **3.6 秒**，整局 49 秒。
+
+**技能探针**：`SelfPlayDecision.skill` + `search-stats.SkillPhaseStats`，按步首 `turnPhase`
+归桶（准备/判定/摸牌），`skill_xxx` 形式的 pendingType 也计入。实测（2 局）：
+
+| 阶段 | 技能发动 |
+| --- | --- |
+| 准备 | `skill_activate_confirm×4` |
+| 判定 | — |
+| 摸牌 | `skill_tuxi_choose×10`、`skill_activate_confirm×9` |
+| 出牌 | `skill_activate_confirm×12`、`skill_shensu_target×4`、`skill_yiji_distribute×1` |
+
+summary 新增「技能发动：…」一行；`_pimc-checks` 增加技能统计的计数、合并与阶段归桶断言。
+
+**预算**：复杂档 15 秒 → **20 秒**（`DECISION_CLASS_MS.complex = 20000`），节点上限 3840 不变。
+

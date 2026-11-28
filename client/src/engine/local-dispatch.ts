@@ -13,7 +13,7 @@ import {
     ResponseType,
     SkillLimitRule,
     TurnPhase,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { useGameStore } from '../store/gameStore'
 import {
     checkAndOpenNegateWindow,
@@ -52,6 +52,7 @@ import { aiPairDraft } from '../modes/HappyPair/pair-draft'
 import { pairSeatsOf } from '../modes/HappyPair/pair-draft'
 import { readStorageItem, removeStorageItem } from './storage-keys'
 import { getSettings, saveSettings } from './settings'
+import type { BattleResult, BattleSession } from '../modes/Roguelike/roguelike-battle'
 
 let activeGame: GameState | null = null
 /** 斗地主：本地玩家执哪一方（统率三军为 null） */
@@ -60,6 +61,8 @@ let activeLandlordSide: LandlordSide | null = null
 let activePairSide: Faction | null = null
 /** 左右手对弈：两边都是本地玩家，不跑 AI */
 let hotseatMode = false
+/** 爬塔战斗：规则钩子与胜负条件都在模式层，这里只负责逐步驱动并把结果交回去 */
+let rogueSession: { session: BattleSession; onEnd: (result: BattleResult) => void } | null = null
 
 export function isHotseatMatch(): boolean {
     return hotseatMode
@@ -243,6 +246,39 @@ function initMatchStore(init: MatchStoreInit): void {
     store.setError(null)
     store.clearSelection()
     publish()
+}
+
+/** 爬塔：进入模式层建好的战斗，结束后回调结果（调用方负责回地图或结算） */
+export function startLocalRoguelikeBattle(session: BattleSession, onEnd: (result: BattleResult) => void): void {
+    stopPacing()
+    hotseatMode = false
+    activeLandlordSide = null
+    activePairSide = null
+    rogueSession = { session, onEnd }
+    activeGame = session.state
+    initMatchStore({ mode: GameMode.CLASSIC, hotseat: false, landlordSide: null, myFaction: Faction.WARM, nickname: '我方' })
+}
+
+/** 爬塔战斗的关键信息（战斗界面顶部展示）；非爬塔对局返回 undefined */
+export interface RogueBattleStatus {
+    brief: BattleSession['brief']
+    /** 当前〖狂暴〗层数 */
+    frenzyLevel: number
+    /** 已完成的己方轮次 */
+    ownRound: number
+    /** 本场是否已分胜负 */
+    finished: boolean
+}
+
+export function getRogueBattleStatus(): RogueBattleStatus | undefined {
+    if (!rogueSession) return undefined
+    const { session } = rogueSession
+    return {
+        brief: session.brief,
+        frenzyLevel: session.ctx.frenzyLevel,
+        ownRound: session.ctx.ownRound,
+        finished: !!session.ctx.outcome,
+    }
 }
 
 export function startLocalMatch(humanFaction: Faction, seed?: number, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean): void {
@@ -430,6 +466,11 @@ export function exitLocalMatch(): void {
     stopPacing()
     finishMatchLog()
     clearResumeSave()
+    // 爬塔战斗中途退出：释放本场钩子，不产出结果
+    if (rogueSession) {
+        rogueSession.session.finish()
+        rogueSession = null
+    }
     activeGame = null
     hotseatMode = false
     activeLandlordSide = null
@@ -523,6 +564,13 @@ export function dispatchLocalDiscard(data: C2S_Discard): void {
 export function dispatchLocalSurrender(): void {
     const state = activeGame
     if (!state || state.phase === GamePhase.GAME_OVER) return
+    if (rogueSession) {
+        rogueSession.session.ctx.outcome = 'lose'
+        rogueSession.session.ctx.reason = '我方认输'
+        stopPacing()
+        finishIfOver(state)
+        return
+    }
     const faction = hotseatMode
         ? state.activePlayerFaction
         : state.players[HUMAN_PLAYER_ID]?.faction
@@ -645,7 +693,8 @@ function reveal(state: GameState): void {
     syncCardState(state)
     finishIfOver(state)
     pushViewToStore(state)
-    scheduleResumeSave()
+    // 爬塔战斗不写通用续局存档：单局进度由模式层自己保存
+    if (!rogueSession) scheduleResumeSave()
 }
 
 function pushViewToStore(state: GameState): void {
@@ -676,6 +725,19 @@ function pushViewToStore(state: GameState): void {
 
 /** 判定胜负；一旦结束就锁定为 GAME_OVER，让路由跳转结算页 */
 function finishIfOver(state: GameState): boolean {
+    if (rogueSession) {
+        if (!rogueSession.session.finished()) return false
+        const active = rogueSession
+        rogueSession = null
+        const result = active.session.finish()
+        state.phase = GamePhase.GAME_OVER
+        useGameStore.getState().setWinnerFaction(result.outcome === 'win' ? Faction.WARM : Faction.COOL)
+        useGameStore.getState().setGameState(toClientView(state, HUMAN_PLAYER_ID))
+        finishMatchLog(result.outcome === 'win' ? Faction.WARM : Faction.COOL)
+        clearResumeSave()
+        active.onEnd(result)
+        return true
+    }
     if (state.phase === GamePhase.GAME_OVER) return true
     if (state.phase !== GamePhase.PLAYING) return false
     const over = checkGameOver(state)
@@ -701,6 +763,12 @@ function runSteps(state: GameState, token: number): void {
             return
         }
         fillAiDraftByRule(state)
+        // 爬塔：每步推进前结算阵亡与轮次规则（狂暴 / 休整回场 / 关卡条件）
+        if (rogueSession) rogueSession.session.beforeAct()
+        if (finishIfOver(state)) {
+            reveal(state)
+            return
+        }
         const logBefore = state.log.length
         let advanced = false
         try {
@@ -710,6 +778,8 @@ function runSteps(state: GameState, token: number): void {
             console.warn('[local-dispatch] 结算步骤异常，已跳过', err)
             advanced = true
         }
+        // 过五关斩六将：场上敌人清空后补下一名守将
+        if (rogueSession && rogueSession.session.nextWave()) advanced = true
         if (!advanced) {
             reveal(state)
             return

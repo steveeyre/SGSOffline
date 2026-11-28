@@ -8,7 +8,7 @@
 import {
     BasicCardName, Card, CardCategory, EquipmentCardName, EquipSlot, GameState,
     SeatRole, TrickCardName,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
 
 export type GeneralView = GameState['generals'][number]
@@ -198,6 +198,47 @@ export function targetScore(g: GeneralView, terms: TargetTerms): number {
     return Math.max(-10, Math.min(28, raw * TARGET_SCALE))
 }
 
+// ─────────────────────────────────────────────────────────────
+// §4b 敌方排序分：战略层与出牌层共用同一口径
+// ─────────────────────────────────────────────────────────────
+
+export interface EnemyRankTerms {
+    /** 威胁度 0..3，来源是 ai-taunt.threatLevel */
+    threat?: number
+    /** 卖血反击的期望惩罚，由 ai-synergy.damageBackfire 提供 */
+    backfire?: number
+    /** 本大回合我们已经打在他身上的次数 */
+    hits?: number
+    /** 本回合的集火目标 */
+    focus?: boolean
+}
+
+/**
+ * “打谁”的排序分：身份（主帅）> 威胁 > 失血 / 空手 > 已投入火力。
+ * ai-strategy 的集火目标与 local-ai 的敌人排序都从这里出发，各自只再加动作特有项。
+ */
+export function enemyRankScore(g: GeneralView, t: EnemyRankTerms = {}): number {
+    let score = g.seatRole === SeatRole.COMMANDER ? 40 : 0
+    score += 12 * (t.threat ?? 0)
+    score += 6 * Math.max(0, g.maxHp - g.hp)
+    // 一击必杀的窗口比“威胁”更值钱：先减员，威胁自然消失
+    if (g.hp <= 1) score += 35
+    score += 4 * Math.max(0, 3 - g.hand.length)
+    score += 4 * (t.hits ?? 0)
+    score -= t.backfire ?? 0
+    if (t.focus) score += 10
+    return score
+}
+
+/**
+ * 集火首选必须够得着：首选不在可达名单里时退到名单首位（调用方已按威胁排好序）。
+ * 够不着的目标继续吃集火加权，只会把伤害摊薄到打不到的人身上。
+ */
+export function reachableFocus(preferred: number, inRange: number[]): number {
+    if (preferred >= 0 && inRange.includes(preferred)) return preferred
+    return inRange[0] ?? -1
+}
+
 /** 虚弱（学自 QSanguosha 的 isWeak）：体力≤1，或体力≤2 且手牌≤2 */
 export function isWeak(g: GeneralView): boolean {
     return g.alive && (g.hp <= 1 || (g.hp <= 2 && g.hand.length <= 2))
@@ -298,8 +339,31 @@ export interface NegateEvent {
     savingNegate: boolean
 }
 
+/**
+ * 无懈「反制方向」：`isCurrentlyNegated` 为真时锦囊此刻已被抵消，再打一张会让它重新生效，
+ * 方向取决于这张锦囊原本对谁有利。
+ *   - `favorable` 己方锦囊被敌方无懈掉，反制回来对我方有利；
+ *   - `backfire`  敌方锦囊已被挡下，反制会让它重新生效，等于把收益还回去。
+ * 规则评分与自对弈失误判定共用这一处口径，避免两边各写一套。
+ */
+export type NegateCounterDirection = 'none' | 'favorable' | 'backfire'
+
+export function negateCounterDirection(
+    ownTrick: boolean,
+    negatedBefore: boolean,
+): NegateCounterDirection {
+    if (!negatedBefore) return 'none'
+    return ownTrick ? 'favorable' : 'backfire'
+}
+
 export function negateScore(e: NegateEvent): number {
-    if (e.isCurrentlyNegated) return e.ownTrick || e.allyTarget ? 95 : 0
+    // isCurrentlyNegated 表示「锦囊此刻已被抵消」，每打一张无懈就翻转一次。
+    // 所以这里再打是无懈「反制」，效果是让锦囊重新生效：
+    //   - 己方锦囊被敌方无懈掉 → 反制回来是有利的，值得打；
+    //   - 敌方锦囊已经被挡下 → 反制等于把它放回去，纯自伤。
+    // 旧值写成 `e.ownTrick || e.allyTarget`，把 allyTarget 当成「值得保护」的正向信号，
+    // 于是「敌方锦囊打在队友身上、已被挡下」也判 95 分（阈值 45），AI 会主动反向自伤。
+    if (e.isCurrentlyNegated) return e.ownTrick ? 95 : 0
     if (e.ownTrick) return 0
     let score = 0
     if (e.allyKeyDelayed) score = 100
@@ -402,9 +466,20 @@ export function turnValueOf(
 ): number {
     const shares = (peer: { plans: PlanKind[] }) =>
         peer.plans.some((plan) => plans.includes(plan))
-    const same = peers.filter(shares).map((peer) => peer.immediate).sort((a, b) => b - a)
+    // 只有比当前动作更低的同伴才算“后续”：高分同伴是前置，会在自己那一轮计价，
+    // 否则两个候选互相把对方当后续，分数一起被抬高。
+    const same = peers
+        .filter(shares)
+        .map((peer) => peer.immediate)
+        .filter((value) => value < immediate)
+        .sort((a, b) => b - a)
     const cross = peers.filter((peer) => !shares(peer)).map((peer) => peer.immediate).sort((a, b) => b - a)
     const follow = 0.85 * (same[0] ?? 0) + 0.7 * (same[1] ?? 0) + 0.55 * (same[2] ?? 0) +
         0.5 * (cross[0] ?? 0)
     return immediate + TURN_FOLLOW_SCALE * follow
+}
+
+/** 候选门槛：低于门槛的动作不参与计划评分，也不参与后续折算 */
+export function viableActions<T extends { score: number }>(candidates: T[], threshold: number): T[] {
+    return candidates.filter((candidate) => candidate.score >= threshold)
 }

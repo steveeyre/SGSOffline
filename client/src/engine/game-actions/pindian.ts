@@ -1,0 +1,558 @@
+/**
+ * 拼点流程：发起、选牌、急辩 / 天辩 / 酣战等前置、结算与各技能的拼点结果分支。
+ *
+ * 依赖方向：本文件不 import index；index.ts 在末尾把自己的结算函数注入进来，
+ * 保持 index → pindian 单向（依赖方向守卫会检查这一点）。
+ */
+import { Card, CardSuit, ResponseType, type GameState, type GeneralInstance } from 'sgsoffline-shared'
+import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
+import { cardFullName, valueName } from '../card-utils'
+import { getGeneralName } from '../generals'
+import { pendingCtx } from '../pending-context'
+import type { DamageOpts } from '../damage-opts'
+import { cardKeepValue, equipCardsOf, hasSkill, indexOfGeneral } from './base'
+import type { ResponseHandler } from '../skill-registry'
+import { askPickCard } from './responses/shared'
+import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
+
+/** 拼点流程用到的 index.ts 结算函数（伤害、虚拟杀、修备收益等） */
+export interface PindianDeps {
+    applyXiubeiGain: (state: GameState, owner: GeneralInstance, ownCard: Card | undefined) => void
+    calcKillDamage: (state: GameState, attacker: GeneralInstance | null, target?: GeneralInstance | null, attackCard?: Card) => number
+    dropSlashDodgePrompts: (state: GameState, cardId: string, targetIdx: number) => boolean
+    gainRandomCardFrom: (state: GameState, picker: GeneralInstance, victim: GeneralInstance) => Card | undefined
+    handAndEquipOf: (general: GeneralInstance) => Card[]
+    slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean) => DamageOpts
+    useVirtualSlash: (
+        state: GameState, source: GeneralInstance, targetIndex: number,
+        opts?: {
+            noRange?: boolean; unavoidable?: boolean; label?: string
+            nature?: 'normal' | 'fire' | 'thunder'; liushi?: boolean; ignoreArmor?: boolean
+            noLimit?: boolean; requiredDodges?: number; onCreated?: (card: Card) => void
+        },
+    ) => { error: string } | void
+}
+
+let deps: PindianDeps
+
+/** index.ts 在模块末尾注入依赖；拼点只在运行期被调用，晚于注入 */
+export function initPindian(d: PindianDeps): void {
+    deps = d
+}
+
+/** 天辩（秦宓）：拼点牌♥时点数视为K */
+export function tianbianValue(general: GeneralInstance, card: Card): number {
+    if (!hasSkill(general, 'qinmi_tianbian')) return card.value ?? 0
+    if (card.suit === CardSuit.HEART) return 13
+    return card.value ?? 0
+}
+
+/** 修备（族陆康）：有装备牌时，拼点须用装备区的牌。返回本次可选牌 */
+export function pindianPoolOf(state: GameState, general: GeneralInstance): Card[] {
+    if (state.pindian?.extra?.xiubei === true) {
+        const equips = equipCardsOf(general)
+        if (equips.length > 0) return [...equips]
+    }
+    return [...general.hand]
+}
+
+/**
+ * 急辩（谋蒋干）：拼点开始时，参与者可以摸至多三张牌，令自己本次拼点牌点数减少摸牌数。
+ * 发起方与对方依次询问；返回 true 表示已压入询问，调用方应等待响应。
+ */
+export function askJibianIfNeeded(state: GameState): boolean {
+    const pin = state.pindian
+    if (!pin) return false
+    const asked = (pin.extra?.jibianAsked as number[] | undefined) ?? []
+    for (const idx of [pin.initiatorIndex, pin.opponentIndex]) {
+        const g = state.generals[idx]
+        if (!g?.alive || !hasSkill(g, 'jianggan_mou_jibian')) continue
+        if (asked.includes(idx)) continue
+        pin.extra = { ...(pin.extra ?? {}), jibianAsked: [...asked, idx] }
+        askSkill(state, g, 'jianggan_mou_jibian', '急辩',
+            '摸至多三张牌；每摸一张，你本次拼点的牌点数-1（最低为1）',
+            {
+                jibianSide: idx === pin.initiatorIndex ? 'initiator' : 'opponent',
+                options: [
+                    { action: '1', label: '摸一张牌（点数-1）' },
+                    { action: '2', label: '摸两张牌（点数-2）' },
+                    { action: '3', label: '摸三张牌（点数-3）' },
+                ],
+            })
+        // 每回合技能次数上限用完时 askSkill 不会入队，继续询问下一位
+        const queued = state.pendingResponseQueue.some(p =>
+            pendingCtx(p).skillId === 'jianggan_mou_jibian' && p.targetGeneralIndex === idx)
+        if (queued) return true
+    }
+    return false
+}
+
+/** 按当前阶段压入拼点选牌提示 */
+function pushPindianPick(state: GameState): void {
+    const pin = state.pindian
+    if (!pin) return
+    const initiator = state.generals[pin.initiatorIndex]
+    const opponent = state.generals[pin.opponentIndex]
+    if (!initiator?.alive || !opponent?.alive) {
+        state.pindian = undefined
+        return
+    }
+    const pickDesc = (g: GeneralInstance, other: GeneralInstance) => {
+        const useEquip = pin.extra?.xiubei === true && equipCardsOf(g).length > 0
+        return `与【${getGeneralName(other)}】拼点：选择一张${useEquip ? '装备区的牌' : '手牌'}`
+    }
+    if (pin.stage === 'initiator') {
+        const pool = pindianPoolOf(state, initiator)
+        if (pool.length === 0) {
+            addLog(state, `【${getGeneralName(initiator)}】没有可以拼点的牌，拼点取消`)
+            state.pindian = undefined
+            return
+        }
+        askPickCard(state, initiator, 'pindian', pin.skillName,
+            pickDesc(initiator, opponent),
+            { count: 1, mode: 'pindian', candidateCardIds: pool.map(c => c.id),
+                extra: { pindianStage: 'initiator' } })
+        return
+    }
+    const oppPool = pindianPoolOf(state, opponent)
+    if (oppPool.length === 0) {
+        if (pin.firstCard) resolvePindian(state, pin.firstCard, undefined)
+        else state.pindian = undefined
+        return
+    }
+    askPickCard(state, opponent, 'pindian', pin.skillName,
+        pickDesc(opponent, initiator),
+        { count: 1, mode: 'pindian', candidateCardIds: oppPool.map(c => c.id),
+            extra: { pindianStage: 'opponent' } })
+}
+
+/** 急辩响应结束后继续：走拼点开始流程，或直接进入选牌 */
+function resumePindianAfterJibian(state: GameState): void {
+    const pin = state.pindian
+    if (!pin) return
+    if (pin.extra?.pindianStartTail) {
+        continuePindianStart(state)
+        return
+    }
+    pushPindianPick(state)
+}
+
+/** 急辩（谋蒋干）：选择摸牌数并降低自己本次拼点的点数 */
+export const respondJibian: ResponseHandler = (state, general, pending, data) => {
+    const action = data.action
+    state.pendingResponseQueue.shift()
+    if (action !== '1' && action !== '2' && action !== '3') {
+        addLog(state, `【${getGeneralName(general)}】放弃发动【急辩】`)
+        resumePindianAfterJibian(state)
+        return
+    }
+    const n = Number(action)
+    const drawn = drawForGeneral(state, general, n)
+    general.hand.push(...drawn)
+    const pin = state.pindian
+    if (pin) {
+        const key = pendingCtx(pending).jibianSide === 'opponent'
+            ? 'jibianReduceOpponent' : 'jibianReduceInitiator'
+        pin.extra = {
+            ...(pin.extra ?? {}),
+            [key]: ((pin.extra?.[key] as number | undefined) ?? 0) + drawn.length,
+        }
+    }
+    if (drawn.length > 0) {
+        addLog(state, `【${getGeneralName(general)}】【急辩】摸${drawn.length}张牌，本次拼点牌点数-${drawn.length}`)
+    } else {
+        addLog(state, `【${getGeneralName(general)}】【急辩】牌堆已空，未摸到牌`)
+    }
+    resumePindianAfterJibian(state)
+}
+
+/** pindianStart 的后半段：急辩询问结束后按天辩 / 酣战 / 正常选牌依次处理 */
+function continuePindianStart(state: GameState): void {
+    const pin = state.pindian
+    if (!pin) return
+    if (askJibianIfNeeded(state)) return
+    const initiator = state.generals[pin.initiatorIndex]
+    const opponent = state.generals[pin.opponentIndex]
+    if (!initiator?.alive || !opponent?.alive) {
+        state.pindian = undefined
+        return
+    }
+    const skillName = pin.skillName
+    // 天辩①（秦宓）：可以改为用牌堆顶的一张牌拼点
+    if (hasSkill(initiator, 'qinmi_tianbian') && state.deck.length > 0) {
+        const tbCard = state.deck.shift()!
+        pin.stage = 'opponent'
+        pin.firstCard = tbCard
+        addLog(state, `【${getGeneralName(initiator)}】发动【天辩】，以牌堆顶的${cardFullName(tbCard)}拼点`)
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_PICK_CARD,
+            targetGeneralIndex: pin.opponentIndex,
+            context: {
+                skillId: 'pindian', skillName, count: 1, mode: 'pindian',
+                description: `与【${getGeneralName(initiator)}】拼点：选择一张手牌`,
+                pindianStage: 'opponent',
+            },
+        })
+        return
+    }
+    // 酣战①（界太史慈）：拼点开始时，可令对方改为用随机的一张手牌拼点
+    if (hasSkill(initiator, 'taishici_hanzhan') && !pin.extra?.hanzhanAsked) {
+        askSkill(state, initiator, 'taishici_hanzhan', '酣战',
+            `令【${getGeneralName(opponent)}】改为用随机的一张手牌拼点`,
+            { hanzhanStart: true })
+        return
+    }
+    pushPindianPick(state)
+}
+
+/** 开始拼点：双方各选一张手牌（拼点牌结算后进入弃牌堆） */
+export function pindianStart(
+    state: GameState,
+    initiator: GeneralInstance,
+    opponent: GeneralInstance,
+    skillId: string,
+    skillName: string,
+    extra: Record<string, unknown> = {},
+): boolean {
+    if (initiator === opponent) return false
+    // 修备（族陆康）：只要参与者中有陆康，双方有装备牌时都必须用装备区的牌拼点
+    const xiubei = hasSkill(initiator, 'lukang_zu_xiubei') || hasSkill(opponent, 'lukang_zu_xiubei')
+    const canPin = (g: GeneralInstance) => g.hand.length > 0 || (xiubei && equipCardsOf(g).length > 0)
+    if (!canPin(initiator) || !canPin(opponent)) return false
+    state.pindian = {
+        initiatorIndex: indexOfGeneral(state, initiator),
+        opponentIndex: indexOfGeneral(state, opponent),
+        skillId, skillName, stage: 'initiator',
+        extra: { ...extra, pindianStartTail: true, ...(xiubei ? { xiubei: true } : {}) },
+    }
+    continuePindianStart(state)
+    return true
+}
+
+/** 拼点发起方的选牌提示（酣战确认后继续） */
+export function pushPindianInitiatorPick(state: GameState, initiator: GeneralInstance, opponent: GeneralInstance, skillName: string): void {
+    const pool = pindianPoolOf(state, initiator)
+    const useEquip = state.pindian?.extra?.xiubei === true && equipCardsOf(initiator).length > 0
+    askPickCard(state, initiator, 'pindian', skillName,
+        `与【${getGeneralName(opponent)}】拼点：选择一张${useEquip ? '装备区的牌' : '手牌'}`,
+        { count: 1, mode: 'pindian', candidateCardIds: pool.map(c => c.id),
+            extra: { pindianStage: 'initiator' } })
+}
+
+/** 拼点结算：比较点数并执行各技能后续 */
+export function resolvePindian(state: GameState, initiatorCard: Card, opponentCard?: Card): void {
+    const pin = state.pindian
+    if (!pin) return
+    state.pindian = undefined
+    const initiator = state.generals[pin.initiatorIndex]
+    const opponent = state.generals[pin.opponentIndex]
+    if (opponentCard) state.discard.push(opponentCard)
+    state.discard.push(initiatorCard)
+    if (!initiator || !opponent) return
+    // 天辩（秦宓）：拼点牌花色为♥时，点数视为K
+    const iRed = (pin.extra?.jibianReduceInitiator as number | undefined) ?? 0
+    const oRed = (pin.extra?.jibianReduceOpponent as number | undefined) ?? 0
+    const iVal = Math.max(1, tianbianValue(initiator, initiatorCard) - iRed)
+    const oVal = opponentCard
+        ? Math.max(1, tianbianValue(opponent, opponentCard) - oRed)
+        : 0
+    const won = iVal > oVal
+    addLog(state, `【${getGeneralName(initiator)}】与【${getGeneralName(opponent)}】拼点：${valueName(iVal)} vs ${opponentCard ? valueName(oVal) : '无牌'}，${won ? '赢' : '没赢'}`)
+    // 修备（族陆康）：拼点没赢时获得同色基本牌与装备牌各一张。
+    // 必须排在孤城分支之前——孤城每次「没赢」都会立刻结束并 return，放在后面会导致孤城期间永不结算。
+    if (hasSkill(initiator, 'lukang_zu_xiubei') && !won) deps.applyXiubeiGain(state, initiator, initiatorCard)
+    if (hasSkill(opponent, 'lukang_zu_xiubei') && won) deps.applyXiubeiGain(state, opponent, opponentCard)
+    // 孤城（族陆康）：赢了继续拼点，没赢则摸X张并结算后续
+    if (pin.skillId === 'lukang_zu_gucheng') {
+        const gkCount = (initiator.guchengCount ?? 0) + 1
+        initiator.guchengCount = gkCount
+        if (won && opponent.alive && initiator.alive
+            && initiator.hand.length > 0 && opponent.hand.length > 0) {
+            pindianStart(state, initiator, opponent, 'lukang_zu_gucheng', '孤城', {})
+            return
+        }
+        const gkDrawn = drawForGeneral(state, initiator, gkCount)
+        initiator.hand.push(...gkDrawn)
+        addLog(state, `【${getGeneralName(initiator)}】【孤城】本阶段拼点${gkCount}次，摸${gkDrawn.length}张牌`)
+        if (gkCount === 1) {
+            const victimCards = deps.handAndEquipOf(opponent)
+            if (victimCards.length > 0) {
+                const victim = [...victimCards].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
+                removeCardFromHandOrEquip(state, opponent, victim.id)
+                addLog(state, `【${getGeneralName(initiator)}】【孤城】弃置【${getGeneralName(opponent)}】的${cardFullName(victim)}`)
+            }
+            initiator.extraSlashCount = (initiator.extraSlashCount ?? 0) + 99
+            addLog(state, `【${getGeneralName(initiator)}】【孤城】本回合使用【杀】无次数限制`)
+        }
+        return
+    }
+
+    switch (pin.skillId) {
+        // 专对（秦宓）：拼点赢则此【杀】对其无效 / 其不能使用【闪】响应
+        case 'qinmi_zhuandui_def':
+        case 'qinmi_zhuandui_atk': {
+            if (!won) break
+            const qzPinCtx = pin.extra
+            const qzPinTargetIdx = qzPinCtx?.targetIndex as number | undefined
+            const qzPinAttackId = qzPinCtx?.attackCardId as string | undefined
+            if (qzPinAttackId && qzPinTargetIdx !== undefined) {
+                deps.dropSlashDodgePrompts(state, qzPinAttackId, qzPinTargetIdx)
+            }
+            if (pin.skillId === 'qinmi_zhuandui_def') {
+                addLog(state, `【${getGeneralName(initiator)}】发动【专对】获胜，此【杀】对其无效`)
+            } else {
+                addLog(state, `【${getGeneralName(initiator)}】发动【专对】获胜，【${getGeneralName(opponent)}】不能使用【闪】响应`)
+                const qzKillDamage = deps.calcKillDamage(state, initiator, opponent)
+                dealDamage(state, initiator, opponent, qzKillDamage, qzPinAttackId,
+                    deps.slashDamageOpts(initiator, undefined))
+            }
+            break
+        }
+        case 'xunyu_quhu': {
+            // 引用的 skillId 实际由上下文传入（见 handleUseSkill）
+            break
+        }
+        case 'xunyu_quhu_skill': {
+            if (won) {
+                const candidates = state.generals
+                    .map((g, i) => ({ g, i }))
+                    .filter(({ g }) => g.alive && g !== opponent && getAttackRange(opponent, g, state.generals).inRange)
+                    .map(({ i }) => i)
+                if (candidates.length > 0) {
+                    askChooseTarget(state, initiator, 'xunyu_quhu_damage', '驱虎',
+                        `令【${getGeneralName(opponent)}】对一名角色造成1点伤害`, candidates,
+                        { quhuOpponentIndex: pin.opponentIndex })
+                } else {
+                    addLog(state, `【${getGeneralName(opponent)}】攻击范围内没有可选角色，【驱虎】未造成伤害`)
+                }
+            } else {
+                addLog(state, `【${getGeneralName(opponent)}】【驱虎】对【${getGeneralName(initiator)}】造成1点伤害`)
+                dealDamage(state, opponent, initiator, 1)
+            }
+            break
+        }
+        case 'taishici_tianyi': {
+            if (won) {
+                initiator.extraSlashCount = (initiator.extraSlashCount ?? 0) + 1
+                initiator.extraSlashTargets = (initiator.extraSlashTargets ?? 0) + 1
+                initiator.slashNoRangeTurn = true
+                addLog(state, `【${getGeneralName(initiator)}】【天义】拼点赢：本回合【杀】次数+1、无距离限制、目标数+1`)
+            } else {
+                initiator.cannotSlashTurn = true
+                addLog(state, `【${getGeneralName(initiator)}】【天义】拼点没赢：本回合不能使用【杀】`)
+            }
+            break
+        }
+        case 'gaoshun_xianzhen': {
+            const opIdx = pin.opponentIndex
+            if (won) {
+                initiator.ignoreArmorTargetIndex = opIdx
+                initiator.unlimitedTargetIndex = opIdx
+                initiator.extraTargetIndex = opIdx
+                addLog(state, `【${getGeneralName(initiator)}】【陷阵】拼点赢：无视【${getGeneralName(opponent)}】防具，对其用牌无距离与次数限制`)
+            } else {
+                initiator.xianzhenLoseIndex = opIdx
+                addLog(state, `【${getGeneralName(initiator)}】【陷阵】拼点没赢：本回合不能对【${getGeneralName(opponent)}】使用【杀】`)
+            }
+            break
+        }
+        // 巧说（界简雍）：赢则本回合下一张基本牌可增加一个目标；没赢则本回合不能使用锦囊牌
+        case 'jianyong_qiaoshuo': {
+            if (won) {
+                initiator.qiaoshuoWin = true
+                addLog(state, `【${getGeneralName(initiator)}】【巧说】拼点赢：本回合下一张基本牌可以增加一个目标`)
+            } else {
+                initiator.cannotUseTrickTurn = state.turnSerial ?? 0
+                addLog(state, `【${getGeneralName(initiator)}】【巧说】拼点没赢：本回合不能使用锦囊牌`)
+            }
+            break
+        }
+        case 'dongcheng_chengzhao': {
+            if (won) {
+                addLog(state, `【${getGeneralName(initiator)}】【承诏】拼点赢，视为对【${getGeneralName(opponent)}】使用一张无视防具的【杀】`)
+                deps.useVirtualSlash(state, initiator, pin.opponentIndex, { label: '（承诏）', ignoreArmor: true })
+            } else {
+                addLog(state, `【${getGeneralName(initiator)}】【承诏】拼点没赢，无效果`)
+            }
+            break
+        }
+        // 明访（谋蒋干）：赢则造成1点伤害，本回合结束阶段可再次拼点；没赢则摸一张牌并与其横置
+        case 'jianggan_mou_mingfang':
+        case 'jianggan_mou_mingfang_end': {
+            if (won) {
+                addLog(state, `【${getGeneralName(initiator)}】【明访】拼点赢，对【${getGeneralName(opponent)}】造成1点伤害`)
+                dealDamage(state, initiator, opponent, 1)
+                if (pin.skillId === 'jianggan_mou_mingfang') {
+                    initiator.mingfangExtraPindian = true
+                    addLog(state, `【${getGeneralName(initiator)}】【明访】本回合结束阶段可再次拼点`)
+                }
+            } else {
+                const mfDrawn = drawForGeneral(state, initiator, 1)
+                initiator.hand.push(...mfDrawn)
+                addLog(state, `【${getGeneralName(initiator)}】【明访】拼点没赢，摸${mfDrawn.length}张牌并与其横置`)
+                if (initiator.alive) chainGeneral(state, initiator, '明访')
+                if (opponent.alive) chainGeneral(state, opponent, '明访')
+            }
+            break
+        }
+        // 密诏（刘协）：拼点赢，视为接收者对拼点对象使用一张【杀】
+        case 'liuxie_mizhao': {
+            if (won) {
+                addLog(state, `【${getGeneralName(initiator)}】【密诏】拼点赢，视为对【${getGeneralName(opponent)}】使用一张【杀】`)
+                // 密诏是交出全部手牌换来的效果杀，按无距离限制处理，避免拼点赢了却因距离空过
+                deps.useVirtualSlash(state, initiator, pin.opponentIndex, { noRange: true, label: '（密诏）' })
+            } else {
+                addLog(state, `【${getGeneralName(opponent)}】【密诏】拼点赢，视为对【${getGeneralName(initiator)}】使用一张【杀】`)
+                deps.useVirtualSlash(state, opponent, pin.initiatorIndex, { noRange: true, label: '（密诏）' })
+            }
+            break
+        }
+        case 'zhurong_lierend': {
+            if (won) {
+                const got = deps.gainRandomCardFrom(state, initiator, opponent)
+                if (got) addLog(state, `【${getGeneralName(initiator)}】【烈刃】获得【${getGeneralName(opponent)}】一张牌`)
+            }
+            break
+        }
+        // 逐日（谋姜维）：赢则可使用其中一张拼点牌，否则失去1点体力或失去此技能直到回合结束
+        case 'jiangwei_mou_zhuri': {
+            if (won) {
+                const pinIds = [initiatorCard, opponentCard]
+                    .filter((c): c is Card => !!c && state.discard.some(d => d.id === c.id))
+                    .map(c => c.id)
+                if (pinIds.length > 0) {
+                    state.pendingResponseQueue.push({
+                        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                        targetGeneralIndex: pin.initiatorIndex,
+                        context: {
+                            skillId: 'jiangwei_mou_zhuri_use', skillName: '逐日',
+                            description: '拼点赢：可使用其中一张拼点牌',
+                            options: [
+                                ...pinIds.map(id => ({
+                                    action: `use:${id}`,
+                                    label: `使用${cardFullName(state.discard.find(c => c.id === id)!)}`,
+                                })),
+                                { action: 'decline', label: '放弃使用' },
+                            ],
+                        },
+                    })
+                }
+            } else {
+                state.pendingResponseQueue.push({
+                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                    targetGeneralIndex: pin.initiatorIndex,
+                    context: {
+                        skillId: 'jiangwei_mou_zhuri_lose', skillName: '逐日',
+                        description: '拼点没赢：选择一项',
+                        options: [
+                            { action: 'loseHp', label: '失去1点体力' },
+                            { action: 'loseSkill', label: '失去此技能直到回合结束' },
+                        ],
+                    },
+                })
+            }
+            break
+        }
+        // 惴恐（界伏皇后）：赢则对方本回合使用牌只能指定自己为目标；否则获得其拼点的牌并被其视为使用【杀】
+        case 'fuhuanghou_zhuikong': {
+            if (won) {
+                opponent.useOnlySelfTurn = state.turnSerial
+                addLog(state, `【${getGeneralName(initiator)}】【惴恐】拼点赢：【${getGeneralName(opponent)}】本回合使用牌只能指定自己为目标`)
+            } else {
+                if (opponentCard) {
+                    const dcIdx = state.discard.indexOf(opponentCard)
+                    if (dcIdx >= 0) state.discard.splice(dcIdx, 1)
+                    initiator.hand.push(opponentCard)
+                    addLog(state, `【${getGeneralName(initiator)}】【惴恐】拼点没赢：获得【${getGeneralName(opponent)}】拼点的牌（${cardFullName(opponentCard)}）`)
+                }
+                deps.useVirtualSlash(state, opponent, pin.initiatorIndex, { noRange: true, label: '（惴恐）' })
+            }
+            break
+        }
+        // 雅俊②（崔琰）：赢则可将其中一张拼点牌置于牌堆顶；没赢则本回合手牌上限-1
+        case 'cuiyan_yajun': {
+            if (!won) {
+                initiator.handLimitDelta = (initiator.handLimitDelta ?? 0) - 1
+                addLog(state, `【${getGeneralName(initiator)}】【雅俊】拼点没赢，本回合手牌上限-1（${initiator.handLimitDelta}）`)
+                break
+            }
+            addLog(state, `【${getGeneralName(initiator)}】【雅俊】拼点赢，可以将其中一张拼点牌置于牌堆顶`)
+            const placeOptions = [
+                { action: `place:${initiatorCard.id}`, label: `将你的拼点牌${cardFullName(initiatorCard)}置于牌堆顶` },
+                ...(opponentCard
+                    ? [{ action: `place:${opponentCard.id}`, label: `将对方的拼点牌${cardFullName(opponentCard)}置于牌堆顶` }]
+                    : []),
+                { action: 'decline', label: '不放置' },
+            ]
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: pin.initiatorIndex,
+                context: {
+                    skillId: 'cuiyan_yajun_place', skillName: '雅俊',
+                    description: '可以将其中一张拼点牌置于牌堆顶',
+                    options: placeOptions,
+                },
+            })
+            break
+        }
+        default:
+            break
+    }
+    // 纵适（界简雍）：赢则获得点数较小的一张拼点牌，没赢则收回自己的拼点牌
+    if (hasSkill(initiator, 'jianyong_zongshi')) {
+        const zsPick = won
+            ? [initiatorCard, opponentCard]
+                .filter((c): c is Card => !!c)
+                .reduce((a, b) => (b.value < a.value ? b : a))
+            : initiatorCard
+        const zsIdx = state.discard.indexOf(zsPick)
+        if (zsIdx >= 0) {
+            state.discard.splice(zsIdx, 1)
+            initiator.hand.push(zsPick)
+            addLog(state, `【${getGeneralName(initiator)}】【纵适】获得${cardFullName(zsPick)}`)
+        }
+    }
+
+    // 酣战②（界太史慈）：拼点结束后，可获得拼点牌中点数最大的【杀】
+    for (const owner of [initiator, opponent]) {
+        if (!owner.alive || !hasSkill(owner, 'taishici_hanzhan')) continue
+        const slashCards = [initiatorCard, opponentCard]
+            .filter((c): c is Card => !!c && isSlashLikeCard(c))
+        if (slashCards.length === 0) continue
+        const best = slashCards.reduce((a, b) => (b.value > a.value ? b : a))
+        askSkill(state, owner, 'taishici_hanzhan_gain', '酣战',
+            `获得拼点牌中点数最大的【杀】（${cardFullName(best)}）`,
+            { hanzhanCardId: best.id })
+    }
+}
+
+/** 拼点：双方各自选择拼点牌（玩家自选，AI 按点数与手牌价值评估） */
+export function autoPindian(state: GameState, initiator: GeneralInstance, opponent: GeneralInstance, skillId: string, skillName: string): void {
+    // 修备（族陆康）：参与者中有陆康时，有装备牌的一方须用装备区的牌拼点
+    const xiubei = hasSkill(initiator, 'lukang_zu_xiubei') || hasSkill(opponent, 'lukang_zu_xiubei')
+    const canPin = (g: GeneralInstance) => g.hand.length > 0 || (xiubei && equipCardsOf(g).length > 0)
+    if (!canPin(initiator) || !canPin(opponent)) {
+        addLog(state, `【${skillName}】拼点条件不足（一方没有可以拼点的牌）`)
+        return
+    }
+    state.pindian = {
+        initiatorIndex: state.generals.indexOf(initiator),
+        opponentIndex: state.generals.indexOf(opponent),
+        skillId, skillName, stage: 'initiator',
+        extra: xiubei ? { xiubei: true } : undefined,
+    }
+    if (askJibianIfNeeded(state)) return
+    const initPool = pindianPoolOf(state, initiator)
+    const initUseEquip = xiubei && equipCardsOf(initiator).length > 0
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: state.generals.indexOf(initiator),
+        context: {
+            skillId: 'pindian_pick', skillName,
+            mode: 'show', count: 1,
+            description: `选择一张${initUseEquip ? '装备区的牌' : '手牌'}拼点（${skillName}）`,
+            candidateCardIds: initPool.map(c => c.id),
+        },
+    })
+    addLog(state, `【${getGeneralName(initiator)}】与【${getGeneralName(opponent)}】拼点（${skillName}）`)
+}

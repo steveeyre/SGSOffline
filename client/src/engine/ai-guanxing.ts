@@ -3,7 +3,7 @@
  * 顺序假设：本人判定区（后放先判）→ 本人摸牌 → 下家判定区 → 其余置底。
  * 只做排列建议，不参与引擎结算。
  */
-import { Card, CardSuit, GameState, TrickCardName } from 'sgs3v3-shared'
+import { Card, CardSuit, GameState, TrickCardName } from 'sgsoffline-shared'
 import { generalHasSkillMaybe as hasSkill } from './skill-state'
 
 export type GeneralView = GameState['generals'][number]

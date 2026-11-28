@@ -1,0 +1,291 @@
+/**
+ * 决斗响应（ATTACK_DUEL）：双方轮流出【杀】，放弃或出完即结算伤害与后续技能。
+ *
+ * 依赖方向：本文件不 import index；用到的 index 私有结算函数由 index.ts 在模块末尾
+ * 通过 initDuelResponse 注入，保持 index → duel-response 单向（依赖方向守卫会检查）。
+ */
+import { BasicCardName, C2S_Respond, Card, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
+import { addLog } from '../game-state'
+import { drawCards } from '../deck'
+import { getGeneralName } from '../generals'
+import { pendingCtx, type PendingContext } from '../pending-context'
+import { currentRound, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
+import { chainGeneral, dealDamage } from './damage'
+import { noteExpansionCardUsed } from './expansion-cards'
+
+/** 决斗响应用到的 index.ts 私有函数 */
+export interface DuelResponseDeps {
+    applyZhendanRespond: (state: GameState, general: GeneralInstance, cardId: string | undefined, need: BasicCardName) => { error: string } | void
+    applyLingshuResponse: (state: GameState, general: GeneralInstance, data: C2S_Respond, need: BasicCardName) => { error: string } | void
+    applyXuanzhuResponse: (state: GameState, general: GeneralInstance, cardId: string | undefined, label: string) => { error: string } | void
+    startXiaofanResponse: (state: GameState, general: GeneralInstance, pending: PendingResponse, kind: 'dodge' | 'slash' | 'peach') => { error: string } | void
+    triggerWujingDuelResolved: (state: GameState, userIdx: number, targetIdx: number) => void
+    markPlayedBasic: (general: GeneralInstance, card: Card) => void
+    maybeShize: (state: GameState, user: GeneralInstance | null | undefined) => void
+    triggerChongzhen: (state: GameState, owner: GeneralInstance, card: Card, opponentIndex: number) => void
+    blockedByQianxi: (general: GeneralInstance, card: Card) => boolean
+    isCardUsableAsAttack: (general: GeneralInstance, card: Card) => boolean
+}
+
+let deps: DuelResponseDeps
+
+/** index.ts 在模块末尾注入依赖；决斗响应只在运行期被调用，晚于注入 */
+export function initDuelResponse(d: DuelResponseDeps): void {
+    deps = d
+}
+
+export function handleDuelResponse(
+    state: GameState,
+    targetGeneral: GeneralInstance,
+    pending: PendingResponse,
+    data: C2S_Respond
+): { error: string } | void {
+    const ctx = pendingCtx<Required<Pick<PendingContext, 'attacksReceived' | 'initiatorGeneralIndex' | 'requiredAttacks'>>>(pending)
+    const initiator = state.generals[ctx.initiatorGeneralIndex]
+    const targetIdx = pending.targetGeneralIndex
+    // 决斗双方：发起者 vs 目标。当前轮到谁出杀，对方就是另一个
+    const duelTargetIdx = ctx.duelTargetIndex ?? targetIdx // 决斗被指定的那个人
+    const opponentIdx = targetIdx === ctx.initiatorGeneralIndex
+        ? duelTargetIdx
+        : ctx.initiatorGeneralIndex
+
+    let playedSlash: Card | undefined
+    // 士则（族陈群 / 族陈泰）：任何一方出【杀】响应决斗后都是“使用牌被响应”
+    const noteDuelResponded = () => {
+        if (initiator?.alive) deps.maybeShize(state, initiator)
+    }
+    // ── 镇胆①（闪赵云）：非基本手牌当【杀】打出
+    if (data.action === 'zhendan') {
+        const outcome = deps.applyZhendanRespond(state, targetGeneral, data.cardId, BasicCardName.ATTACK)
+        if (outcome) return outcome
+        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        noteDuelResponded()
+        addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        if (ctx.attacksReceived >= ctx.requiredAttacks) {
+            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.ATTACK_DUEL,
+                targetGeneralIndex: opponentIdx,
+                context: {
+                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+                    duelTargetIndex: duelTargetIdx,
+                    requiredAttacks: nextRequired,
+                    attacksReceived: 0,
+                    duelCardId: ctx.duelCardId,
+                    zhanjueUserIndex: ctx.zhanjueUserIndex,
+                },
+            })
+        }
+        return
+    }
+    // ── 玄注（陆凯·阳）：置一张牌，视为使用【杀】
+    if (data.action === 'lukai_xuanzhu') {
+        const outcome = deps.applyXuanzhuResponse(state, targetGeneral, data.cardId, '杀')
+        if (outcome) return outcome
+        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        noteDuelResponded()
+        if (ctx.attacksReceived >= ctx.requiredAttacks) {
+            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.ATTACK_DUEL,
+                targetGeneralIndex: opponentIdx,
+                context: {
+                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+                    duelTargetIndex: duelTargetIdx,
+                    requiredAttacks: nextRequired,
+                    attacksReceived: 0,
+                    duelCardId: ctx.duelCardId,
+                    zhanjueUserIndex: ctx.zhanjueUserIndex,
+                },
+            })
+        }
+        return
+    }
+    // ── 嚣翻（彭羕）：观看牌堆底，取一张【杀】响应
+    if (data.action === 'xiaofan') return deps.startXiaofanResponse(state, targetGeneral, pending, 'slash')
+    // ── 卫境（鲁芝）：每轮限一次，视为使用一张【杀】
+    if (data.action === 'weijing_slash') {
+        if (!hasSkill(targetGeneral, 'luzhi_weijing')) return { error: '你没有此技能' }
+        const roundNo = currentRound(state)
+        if (targetGeneral.weijingRound !== undefined && targetGeneral.weijingRound === roundNo) {
+            return { error: '本轮已发动过【卫境】' }
+        }
+        targetGeneral.weijingRound = roundNo
+        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        noteDuelResponded()
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【卫境】，视为打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        if (ctx.attacksReceived >= ctx.requiredAttacks) {
+            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.ATTACK_DUEL,
+                targetGeneralIndex: opponentIdx,
+                context: {
+                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+                    duelTargetIndex: duelTargetIdx,
+                    requiredAttacks: nextRequired,
+                    attacksReceived: 0,
+                    duelCardId: ctx.duelCardId,
+                    zhanjueUserIndex: ctx.zhanjueUserIndex,
+                },
+            })
+        }
+        return
+    }
+    // ── 镇御（谋朱然）：横置一名未横置的角色，视为使用一张【杀】
+    if (data.action === 'zhenyu_slash') {
+        const zyReason = zhenyuBlockedReason(state, targetGeneral)
+        if (zyReason) return { error: zyReason }
+        const zyChain = pickZhenyuChainTarget(state, targetGeneral)
+        if (!zyChain) return { error: '没有未横置的角色' }
+        chainGeneral(state, zyChain, '镇御')
+        markZhenyuUsed(state, targetGeneral, BasicCardName.ATTACK)
+        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        noteDuelResponded()
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【镇御】，横置【${getGeneralName(zyChain)}】，视为打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        if (ctx.attacksReceived >= ctx.requiredAttacks) {
+            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.ATTACK_DUEL,
+                targetGeneralIndex: opponentIdx,
+                context: {
+                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+                    duelTargetIndex: duelTargetIdx,
+                    requiredAttacks: nextRequired,
+                    attacksReceived: 0,
+                    duelCardId: ctx.duelCardId,
+                    zhanjueUserIndex: ctx.zhanjueUserIndex,
+                },
+            })
+        }
+        return
+    }
+    // ── 娴婉（杨艳）：横置时重置武将牌，视为使用一张【杀】
+    if (data.action === 'xianwan_slash') {
+        if (!hasSkill(targetGeneral, 'yangyan_xianwan')) return { error: '你没有此技能' }
+        if (!targetGeneral.chained) return { error: '【娴婉】需横置时发动' }
+        if (!tryResetChain(state, targetGeneral, '娴婉')) {
+            return { error: '武将牌未能重置，无法发动【娴婉】' }
+        }
+        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        noteDuelResponded()
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【娴婉】，重置武将牌，视为打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        if (ctx.attacksReceived >= ctx.requiredAttacks) {
+            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.ATTACK_DUEL,
+                targetGeneralIndex: opponentIdx,
+                context: {
+                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+                    duelTargetIndex: duelTargetIdx,
+                    requiredAttacks: nextRequired,
+                    attacksReceived: 0,
+                    duelCardId: ctx.duelCardId,
+                    zhanjueUserIndex: ctx.zhanjueUserIndex,
+                },
+            })
+        }
+        return
+    }
+    // ── 领戍（谋淳于琼）：非基本手牌当【杀】打出
+    if (data.action === 'lingshu_slash') {
+        const outcome = deps.applyLingshuResponse(state, targetGeneral, data, BasicCardName.ATTACK)
+        if (outcome) return outcome
+        // 领戍已在 applyLingshuResponse 里把原牌弃置，下面不能再走「从手牌找 data.cardId」的分支
+        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        noteDuelResponded()
+        addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        if (ctx.attacksReceived >= ctx.requiredAttacks) {
+            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.ATTACK_DUEL,
+                targetGeneralIndex: opponentIdx,
+                context: {
+                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+                    duelTargetIndex: duelTargetIdx,
+                    requiredAttacks: nextRequired,
+                    attacksReceived: 0,
+                    duelCardId: ctx.duelCardId,
+                    zhanjueUserIndex: ctx.zhanjueUserIndex,
+                },
+            })
+        }
+        return
+    }
+    if (data.cardId) {
+        const cardIdx = targetGeneral.hand.findIndex((c) => c.id === data.cardId)
+        if (cardIdx === -1) return { error: '手牌中没有这张牌' }
+        const card = targetGeneral.hand[cardIdx]
+        if (!deps.isCardUsableAsAttack(targetGeneral, card)) return { error: '决斗中需要出【杀】' }
+        if (deps.blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+
+        playedSlash = card
+        targetGeneral.hand.splice(cardIdx, 1)
+        state.discard.push(card)
+        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        noteDuelResponded()
+        addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中出了【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+
+        if (ctx.attacksReceived >= ctx.requiredAttacks) {
+            // 完成本轮出杀，切换到对方
+            // 计算对方需要出几张杀（吕布无双：若刚出完杀的人有无双，对方需出2杀）
+            const opponent = state.generals[opponentIdx]
+            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+
+            // 先移除当前，再推入新的
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.ATTACK_DUEL,
+                targetGeneralIndex: opponentIdx,
+                context: {
+                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+                    duelTargetIndex: duelTargetIdx,
+                    requiredAttacks: nextRequired,
+                    attacksReceived: 0,
+                    duelCardId: ctx.duelCardId,
+                    zhanjueUserIndex: ctx.zhanjueUserIndex,
+                },
+            })
+        }
+    } else {
+        // 放弃出杀 → 受到伤害，来源是对方
+        const opponent = state.generals[opponentIdx]
+        addLog(state, `【${getGeneralName(targetGeneral)}】决斗中放弃，受到伤害`)
+        state.pendingResponseQueue.shift()
+        const duelDamage = opponent && opponent.luoyiActive ? 2 : 1
+        dealDamage(state, opponent || null, targetGeneral, duelDamage, ctx.duelCardId, { fromDuel: true })
+        // 椎锋：决斗结束时清理待.prevent 标记（未受伤时也要清）
+        if (initiator && initiator.zhuifengDuelCardId === ctx.duelCardId) {
+            initiator.zhuifengDuelCardId = undefined
+        }
+        deps.triggerWujingDuelResolved(state, ctx.initiatorGeneralIndex, duelTargetIdx)
+
+        // 战绝（刘谌）：决斗结算后，使用者与受伤角色各摸一张
+        if (ctx.zhanjueUserIndex !== undefined) {
+            const zjUser = state.generals[ctx.zhanjueUserIndex]
+            if (zjUser) {
+                const drawers = new Set([zjUser, targetGeneral])
+                for (const g of drawers) {
+                    if (!g.alive) continue
+                    const drawn = drawCards(state, 1)
+                    g.hand.push(...drawn)
+                    addLog(state, `【${getGeneralName(g)}】因【战绝】摸一张牌`)
+                }
+                zjUser.zhanjueDrawnThisPhase = (zjUser.zhanjueDrawnThisPhase ?? 0) + 1
+            }
+        }
+    }
+    if (playedSlash) {
+        noteExpansionCardUsed(state, targetGeneral, playedSlash, [], undefined, true)
+        deps.markPlayedBasic(targetGeneral, playedSlash)
+        // 冲阵（SP赵云）：以【龙胆】将【闪】当【杀】打出后
+        if (playedSlash.name === BasicCardName.DODGE) {
+            deps.triggerChongzhen(state, targetGeneral, playedSlash, opponentIdx)
+        }
+    }
+}

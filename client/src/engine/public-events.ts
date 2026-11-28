@@ -1,13 +1,13 @@
 /**
  * 公开响应事件：只记录牌桌上人人可见的“某人没出牌”，供 AI 推断手牌。
  *
- * 一次“没出闪/没出杀/没救桃”既可能是手里真没有，也可能是故意留着。
+ * 一次“没出闪/没出杀/没救桃/没打无懈”既可能是手里真没有，也可能是故意留着。
  * 这里只存事件本身与一个 0..1 的“像真没有”权重，由记录方按公开局面给出；
  * 读取方还要检查“该角色此后是否又摸了牌”，摸过就作废。
  */
-import type { GameState } from 'sgs3v3-shared'
+import type { GameState } from 'sgsoffline-shared'
 
-export type DeclinedKind = 'dodge' | 'slash' | 'peach'
+export type DeclinedKind = 'dodge' | 'slash' | 'peach' | 'negate'
 
 export interface DeclineEvent {
     kind: DeclinedKind

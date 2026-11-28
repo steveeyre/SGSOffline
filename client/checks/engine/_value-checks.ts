@@ -1,6 +1,6 @@
 import {
     BasicCardName, CardCategory, CardSuit, Faction, GamePhase, SeatRole, TrickCardName, TurnPhase,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { createGeneralInstance } from '../../src/engine/game-state'
 import { getGeneralById } from '../../src/engine/generals'
 import { AI_PLAYER_ID, createLocalMatch } from '../../src/engine/local-match'

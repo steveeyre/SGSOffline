@@ -1,9 +1,10 @@
-import { Faction } from 'sgs3v3-shared'
+import { Faction } from 'sgsoffline-shared'
 import { getGeneralById } from '../../src/engine/generals'
+import { generalsWithTag } from '../../src/engine/general-archetypes'
 import { draftScore } from '../../src/engine/local-ai'
 import { POSITION_ROLE_BY_ID, roleOfGeneral } from '../../src/engine/position-roles'
 import {
-    bestDeployment, firstFlankOf, pickValue, positionScore, rankDeployments,
+    bestDeployment, firstFlankOf, GENERAL_TRAIT_ADJUST, pickValue, positionScore, rankDeployments,
     secondFlankOf, teamValue, traitsOf,
 } from '../../src/engine/position-score'
 import { check, finishChecks } from '../harness'
@@ -66,6 +67,20 @@ console.log('[能力向量]')
     check('张飞输出高于华佗', zhangfei.offense > huatuo.offense, `${zhangfei.offense} / ${huatuo.offense}`)
     check('华佗辅助高于张飞', huatuo.support > zhangfei.support, `${huatuo.support} / ${zhangfei.support}`)
     check('三血武将更脆弱', traitsOf(d('zhenji')).fragile > traitsOf(d('xiahoudun')).fragile)
+    // 修正表按武将 id 登记，改名 / 删将后不能变成静默失效的条目
+    check('量化分修正表只含现有武将',
+        GENERAL_TRAIT_ADJUST.every(([id]) => !!getGeneralById(id)),
+        GENERAL_TRAIT_ADJUST.map(([id]) => id).filter((id) => !getGeneralById(id)).join(' '))
+    check('量化分修正表只含有定位的武将',
+        GENERAL_TRAIT_ADJUST.every(([id]) => !!POSITION_ROLE_BY_ID[id]),
+        GENERAL_TRAIT_ADJUST.map(([id]) => id).filter((id) => !POSITION_ROLE_BY_ID[id]).join(' '))
+    check('量化分修正表无重复条目',
+        new Set(GENERAL_TRAIT_ADJUST.map(([id]) => id)).size === GENERAL_TRAIT_ADJUST.length)
+    // 台账登记「3 血无防」就该在量化分里扣防御，否则标签与强弱分两套口径
+    const adjustIds = new Set(GENERAL_TRAIT_ADJUST.map(([id]) => id))
+    check('带「3血无防」的武将都有量化分修正',
+        generalsWithTag('3血无防').every((id) => adjustIds.has(id)),
+        generalsWithTag('3血无防').filter((id) => !adjustIds.has(id)).join(' '))
 }
 
 console.log('[位置职责校准]')

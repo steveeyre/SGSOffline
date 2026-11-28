@@ -5,7 +5,7 @@
  * 返回 continue 表示本步没有产生出牌决策（调用方不要取 `takePlayTrace`），
  * acted 表示正常推进，stuck 表示再也推不动（由调用方决定是否再兜底一次）。
  */
-import { Faction, GamePhase, GameState } from 'sgs3v3-shared'
+import { Faction, GamePhase, GameState } from 'sgsoffline-shared'
 import { checkAndOpenNegateWindow, negateWindowTimeout, processAutoExecutePending } from './game-actions'
 import { aiAct, aiOwnsPending, aiRespond, takeRespondTrace, type RespondTrace } from './local-ai'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from './local-match'
@@ -18,6 +18,8 @@ export interface SelfPlayStepResult {
     outcome: SelfPlayStepOutcome
     /** 本次出牌决策前的公开局面特征（只有开启 withPrior 时存在） */
     prior?: number[]
+    /** 出牌动作执行前的回合阶段（turnPhase 原值），供分阶段统计归桶 */
+    turnPhase?: string
 }
 
 export interface SelfPlayStepOptions {
@@ -27,10 +29,13 @@ export interface SelfPlayStepOptions {
     withPrior?: boolean
     /** 进入无懈窗口前先兜底续接停滞回合（欢乐成双 / 斗地主沿用的顺序） */
     resumeBeforeNegate?: boolean
-    onRespond?: (trace: RespondTrace) => void
+    /** window 区分待响应与无懈窗口：两者同一份 RespondTrace，统计要分开；turnPhase 用于技能归桶 */
+    onRespond?: (trace: RespondTrace, window: 'respond' | 'negate', turnPhase: string) => void
 }
 
 export function runSelfPlayStep(state: GameState, opts: SelfPlayStepOptions = {}): SelfPlayStepResult {
+    // 步开始时先记下回合阶段：无懈/待响应/技能提示都按它归桶
+    const turnPhase = state.turnPhase
     processAutoExecutePending(state)
     if (opts.resumeBeforeNegate && resumeStalledTurn(state)) return { outcome: 'continue' }
     checkAndOpenNegateWindow(state)
@@ -41,7 +46,7 @@ export function runSelfPlayStep(state: GameState, opts: SelfPlayStepOptions = {}
         const traceB = takeRespondTrace()
         const respond = traceA ?? traceB
         if (!a && !b) negateWindowTimeout(state)
-        else if (respond) opts.onRespond?.(respond)
+        else if (respond) opts.onRespond?.(respond, 'negate', turnPhase)
         return { outcome: 'continue' }
     }
 
@@ -51,7 +56,7 @@ export function runSelfPlayStep(state: GameState, opts: SelfPlayStepOptions = {}
         if (aiOwnsPending(state, HUMAN_PLAYER_ID)) progressed = aiRespond(state, HUMAN_PLAYER_ID)
         else if (aiOwnsPending(state, AI_PLAYER_ID)) progressed = aiRespond(state, AI_PLAYER_ID)
         const respond = takeRespondTrace()
-        if (respond) opts.onRespond?.(respond)
+        if (respond) opts.onRespond?.(respond, 'respond', turnPhase)
     } else {
         opts.onBeforeAct?.(state)
         if (opts.withPrior) prior = valueFeatures(state, Faction.WARM)
@@ -63,5 +68,5 @@ export function runSelfPlayStep(state: GameState, opts: SelfPlayStepOptions = {}
         }
     }
     if (!progressed) return { outcome: 'stuck' }
-    return opts.withPrior ? { outcome: 'acted', prior } : { outcome: 'acted' }
+    return { outcome: 'acted', turnPhase, ...(opts.withPrior ? { prior } : {}) }
 }

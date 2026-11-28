@@ -1,0 +1,9 @@
+{
+  "note": "逐将 A/B 清单：每个武将必须有一个能用补丁切换、且在 local-ai 里真正被读取的实验开关；没有开关的武将暂时无法做强制武将 A/B。",
+  "entries": [
+    { "general": "ganning", "experiment": "ganning_qixi_targets", "note": "奇袭目标选择" },
+    { "general": "sunshangxiang", "experiment": "ssx_jieyin", "note": "结姻是否发动" },
+    { "general": "huanggai", "experiment": "huanggai_kurou_safety", "note": "苦肉安全线" },
+    { "general": "huanggai", "experiment": "huanggai_kurou_more", "note": "苦肉追加次数" }
+  ]
+}

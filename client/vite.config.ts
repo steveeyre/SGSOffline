@@ -6,7 +6,7 @@ export default defineConfig({
     plugins: [react()],
     resolve: {
         alias: {
-            'sgs3v3-shared': path.resolve(__dirname, '../shared/src/index.ts'),
+            'sgsoffline-shared': path.resolve(__dirname, '../shared/src/index.ts'),
         },
     },
     server: {

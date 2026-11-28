@@ -2,21 +2,28 @@
 
 ## 自对弈触发词（优先按此执行）
 
-以下两句语义相同即可；命中后直接执行对应流程，不要重新设计。
+命中下列任一句（语义相同即可）就直接执行对应入口，不要重新设计流程。
 
-- 用户说 **“跑自对弈，重点发现 bug，尤其是引起对局崩溃或卡死的 bug”**
-  → 执行下面的「bug 快跑」流程。
-- 用户说 **“跑自对弈，重点复盘分析发现错手，提升规则电脑水平”**
-  → 执行下面的「AI 强弱」流程。
+| 用户说 | 入口 | 命令（在 `client/` 下执行） |
+|--------|------|------------------------------|
+| **“跑轻量自对弈，重点发现 bug”**（含“…尤其是引起对局崩溃或卡死的 bug”） | 轻量自对弈 | `npm run selfplay:bug -- --from=2000 --count=200` |
+| **“跑自对弈，重点复盘分析发现错手，提升规则电脑水平”** | 自对弈复盘 | `npm run selfplay:review -- --from=3000 --count=4` |
+
+- 两条入口都由 `client/scripts/batch-selfplay.mjs` 驱动：`selfplay:bug` = `--profile=bug`（关闭搜索、重吞吐），
+  `selfplay:review` = `--profile=strength`（完整搜索、重质量）。
+- 默认武将池统一为 **brawl（乱斗池）**；`--pool` 省略时不再跑 2013 池。
+- 涉及“改动是否更强”的结论一律做成对 A/B：`check:swing` 默认乱斗池、3 个种子（6 局），每种子把补丁分别套在暖/冷方两局，对调座位抵消先手偏差。
+- 仓库根目录有同名转发脚本，在根目录直接 `npm run selfplay:bug` / `npm run selfplay:review` 也可以，产物同样落在 `client/.batch/`。
+- 命中后按下方对应小节执行，只读 `summary.txt` 与单个复现文件。
 
 以下命令均在 `client/` 下执行；如果当前在仓库根目录，先 `cd client`。
 
 ---
 
-## bug 快跑（搜索关闭，重吞吐）
+## 轻量自对弈（找 bug：搜索关闭，重吞吐）
 
 ```bash
-npm run batch:bug -- --from=2000 --count=200
+npm run selfplay:bug -- --from=2000 --count=200
 ```
 
 - 默认关闭 PIMC/推演，单局超时 30 秒；每局独立子进程，崩溃或卡死不会中断整批。
@@ -28,7 +35,7 @@ npm run batch:bug -- --from=2000 --count=200
 - 复现一个失败：
 
 ```bash
-npm run repro -- --seed=2007 --pool=classic2013 --fast --dump=.batch/repro-2007.json
+npm run repro -- --seed=2007 --pool=brawl --fast --dump=.batch/repro-2007.json
 ```
 
 - 只读 dump 里的 `final.logTail`、`recent`、`rejected`、`error`、`final.pending`；不要读完整 `games.jsonl` 或整局日志。
@@ -44,10 +51,10 @@ npm run check:selfplay:fast
 
 ---
 
-## AI 强弱（完整搜索，重质量）
+## 自对弈复盘（找错手：完整搜索，重质量）
 
 ```bash
-npm run batch:strength -- --from=3000 --count=4
+npm run selfplay:review -- --from=3000 --count=4 --trace
 ```
 
 - 默认开启完整搜索，单局可能数十秒到数分钟，默认超时 900 秒；**不要用它跑数百局**。4 局通常需要数分钟；需要更多样本时再显式加 `--count=8`。
@@ -56,10 +63,12 @@ npm run batch:strength -- --from=3000 --count=4
   - `失误：...` 分类计数
   - `失误样本`（每条带 seed/step）
   - `搜索：...` 评估次数与耗时
+  - `traces/seed-<seed>.jsonl`：逐动作轨迹，每条决策含候选与分数、`objective.reason`、选中键，
+    以及动作前的手牌/装备/体力；复盘以它为准，不只看失误计数
 - 单步复盘：
 
 ```bash
-npm run repro -- --seed=3002 --pool=classic2013 --focus-step=88 --dump=.batch/repro-3002.json
+npm run repro -- --seed=3002 --pool=brawl --focus-step=88 --dump=.batch/repro-3002.json
 ```
 
 - 一次只提出一个假设、只做一个补丁；先用少量种子做成对初筛：
@@ -137,7 +146,7 @@ npm run check:swing -- --patch=patch.json --games 3 --out=.batch/swing
 ## 完成时的回报格式
 
 ```text
-批次：种子 2000–2199，搜索 off
+批次：种子 2000–2199，搜索 off（selfplay:bug）
 结果：完成 198 / 卡死 1 / 超时 1 / 拒绝 2
 首个问题：seed=2011，stuck pending=...
 复现：npm run repro -- --seed=2011 --fast --dump=...

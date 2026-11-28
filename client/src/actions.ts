@@ -8,7 +8,7 @@ import {
     C2S_UseCard,
     C2S_UseSkill,
     C2S_YieldChoice,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import {
     dispatchLocalChooseActionUnit,
     dispatchLocalDeployGenerals,

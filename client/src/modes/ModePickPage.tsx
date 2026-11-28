@@ -7,7 +7,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { GamePhase, GeneralDefinition, OddityOption } from 'sgs3v3-shared'
+import { GamePhase, GeneralDefinition, OddityOption } from 'sgsoffline-shared'
 import { useGameStore } from '../store/gameStore'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from '../components/Tooltip'

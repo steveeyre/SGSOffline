@@ -7,27 +7,34 @@ import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { type PendingContext } from '../../pending-context'
 import { continueFromPrepPhase, finishTurn } from '../../turn-manager'
-import { cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, expAliveIdx, hasCardInArea, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
+import { KINGDOM_NAMES, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, expAliveIdx, hasCardInArea, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
 import { removeCardFromHandOrEquip } from '../damage'
 import { markCardStateBaseline } from '../responses/shared'
-import { BasicCardName, CardCategory, CardSuit, GameState, GeneralInstance } from 'sgs3v3-shared'
+import { BasicCardName, CardCategory, CardSuit, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { cardNameLength } from '../../card-name-length'
 import { getAttackRange, getHandLimit } from '../../game-state'
 import { enterDiscardPhaseOrSkip } from '../../turn-manager'
 import { drawForGeneral, loseHp } from '../damage'
 import { applyFieldMove, applyKaigongSwap, dispatchCardUse, flipGeneral, gainRandomCardFrom, putDelayedTrickAs, runQiuxinTrick, useVirtualSlash } from '../index'
 import { expEquipCount } from '../responses/shared'
-import { Card, EquipSlot, ResponseType, TrickCardName } from 'sgs3v3-shared'
+import { Card, EquipSlot, ResponseType, TrickCardName } from 'sgsoffline-shared'
+
+/** 开局可选势力：目前势力技武将都是群/魏双形态，这里按四种势力统一校验 */
+type Kingdom = NonNullable<GeneralInstance['kingdomOverride']>
+const SETUP_KINGDOMS: Kingdom[] = ['wei', 'shu', 'wu', 'qun']
+const isSetupKingdom = (value: unknown): value is Kingdom =>
+    typeof value === 'string' && (SETUP_KINGDOMS as string[]).includes(value)
 
 /**
- * 开局选势力（闪张辽整兵/突围、承许攸轻袭/烬灭）：两种武将共用一份落地逻辑，
- * 只把选择写进 kingdomOverride，势力技是否可用交给 skillKingdomAllowed 判定。
+ * 开局选势力（势力技武将共用一份落地逻辑）：只把选择写进 kingdomOverride，
+ * 势力技是否可用交给 skillKingdomAllowed 判定。
  */
 const chooseSetupKingdom: ResponseHandler = (state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const pick = data.action === 'wei' ? 'wei' : 'qun'
+    const pick = data.action
+    if (!isSetupKingdom(pick)) return
     general.kingdomOverride = pick
-    addLog(state, `【${getGeneralName(general)}】选择${pick === 'wei' ? '魏' : '群'}势力`)
+    addLog(state, `【${getGeneralName(general)}】选择${KINGDOM_NAMES[pick]}势力`)
 }
 
 export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
@@ -125,8 +132,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // manchong_yuce
-
     'SKILL_ACTIVATE_CONFIRM|manchong_yuce': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
@@ -147,8 +152,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         }
         return
     },
-
-    // mazhong_fuman_use
 
     'SKILL_ACTIVATE_CONFIRM|sunluyu_meibu': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -249,8 +252,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // manchong_junxing_choice
-
     // ── 减少手牌 ──
     'SKILL_ACTIVATE_CONFIRM|lidian_ji_duanjin': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -268,8 +269,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(general)}】【断津】弃置【${getGeneralName(duanjinVictim)}】的${cardFullName(duanjinCard)}`)
         return
     },
-
-    // qianzhao_kuansai
 
     'SKILL_ACTIVATE_CONFIRM|lidian_ji_kaigong': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -297,8 +296,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         })
         return
     },
-
-    // lidian_ji_kaigong_use
 
     'SKILL_ACTIVATE_CONFIRM|lidian_ji_kaigong_use': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -333,10 +330,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    'SKILL_ACTIVATE_CONFIRM|shanzhangliao_kingdom': chooseSetupKingdom,
-    'SKILL_ACTIVATE_CONFIRM|xuyou_cheng_kingdom': chooseSetupKingdom,
-
-    // shanzhangliao_tuwei
+    'SKILL_ACTIVATE_CONFIRM|setup_kingdom': chooseSetupKingdom,
 
     'SKILL_ACTIVATE_CONFIRM|shanzhangliao_tuwei': (state, general, pending, data) => {
         state.pendingResponseQueue.shift()
@@ -362,8 +356,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         })
     },
 
-    // shanzhangliao_tuwei_target
-
     'SKILL_ACTIVATE_CONFIRM|zhenghun_pitian': (state, general, pending, data) => {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
@@ -379,8 +371,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         general.pitianBonus = 0
         return
     },
-
-    // machao_sp_zhuiji
 
     'SKILL_CHOOSE_TARGET|shanzhangliao_tuwei_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -398,8 +388,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             }
         }
     },
-
-    // shanzhanghe_xianzhu_use
 
     // ── 影响手牌 ──
     'SKILL_ACTIVATE_CONFIRM|quhuang_nishou': (state, general, pending, data) => {
@@ -420,8 +408,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             `【${getGeneralName(general)}】【泥首】将${cardFullName(nishouCard)}当【闪电】置于判定区`)
         return
     },
-
-    // quhuang_qiejian
 
     'SKILL_ACTIVATE_CONFIRM|quhuang_qiejian': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -452,8 +438,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // quhuang_qiejian_choice
-
     'SKILL_ACTIVATE_CONFIRM|quhuang_qiejian_choice': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
@@ -475,8 +459,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(general)}】【切谏】弃置【${getGeneralName(holder)}】的${cardFullName(card)}`)
         return
     },
-
-    // zhaoyun_sp_chongzhen
 
     'SKILL_ACTIVATE_CONFIRM|wanglun_zu_jianyuan': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -501,8 +483,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // wanghun_zu_fuxun_target
-
     'SKILL_ACTIVATE_CONFIRM|wanglun_zu_qiuxin_choice': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
@@ -515,8 +495,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(owner)}】【求心】：【${getGeneralName(general)}】选择${owner.qiuxinDeclared === 'slash' ? '【杀】' : '普通锦囊牌'}`)
         return
     },
-
-    // wanglun_zu_qiuxin_reward
 
     'SKILL_ACTIVATE_CONFIRM|wanglun_zu_qiuxin_reward': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -536,8 +514,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         }
         return
     },
-
-    // wangguang_zu_lilun_use
 
     'SKILL_CHOOSE_TARGET|wanglun_zu_qiuxin_target': (state, general, pending, data) => {
         const targetIdx = data.targetIndex as number | undefined
@@ -562,8 +538,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(general)}】【求心】令【${getGeneralName(target)}】选择牌类型`)
         return
     },
-
-    // wanghun_zu_fuxun_give
 
     'SKILL_PICK_CARD|wanglun_zu_jianyuan_pick': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -593,8 +567,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(general)}】【${skillName}】重铸${picked.length}张牌，摸${drawn.length}张牌`)
         return
     },
-
-    // wangguang_zu_lilun_pick
 
     // ── 控制距离 ──
     'SKILL_PICK_CARD|zhanghe_qiaobian_move_card': (state, general, pending, data) => {
@@ -626,7 +598,6 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    // zhangyi_yiyi_target
 }
 
 /** 卑势（族荀谌）：首次三恇点名的角色失去最后的手牌后，回复1点体力 */

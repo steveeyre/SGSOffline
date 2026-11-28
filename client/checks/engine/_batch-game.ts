@@ -2,18 +2,23 @@
  * 批量自对弈的单局入口：跑一局全 AI 对局，输出一行 JSON（或 --format=text 摘要）。
  *
  * 由 scripts/batch-selfplay.mjs 逐局 spawn；也可用 npm run repro 单独复现：
- *   npm run repro -- --seed=2007 --pool=classic2013 --fast --dump=.batch/repro-2007.json
+ *   npm run repro -- --seed=2007 --pool=brawl --fast --dump=.batch/repro-2007.json
  *
  * 只依赖 Node，浏览器端不引用。
  */
-import { createHash } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { Faction, type GameState, type GeneralInstance } from 'sgs3v3-shared'
+import { Faction, type GameState } from 'sgsoffline-shared'
 import { runSelfPlayGame, type SelfPlayTrace } from '../../src/engine/selfplay'
+import { stateHash } from './_state-hash'
+import { takeDeterminizeStats } from '../../src/engine/local-ai'
 import { takeRejectedActions } from '../../src/engine/game-actions'
-import { loadPatchBank } from '../../src/engine/ai-variant'
-import { classifyMistake, summarizeMistakes, type DecisionTrace, type Mistake } from './_mistakes'
+import { loadPatchBank, variantStats } from '../../src/engine/ai-variant'
+import {
+    PHASE_LABELS, emptyPhaseStats, emptyFunnelStat, emptySkillStats, noteDecision, noteFunnel, noteMacros, noteSkill,
+    phaseOfDecision, type MacroStats,
+} from '../../src/engine/search-stats'
+import { classifyTraces, summarizeMistakes, type DecisionTrace, type Mistake } from './_mistakes'
 import type { GeneralPoolVersion } from '../../src/engine/generals'
 
 const POOLS: GeneralPoolVersion[] = ['classic2013', 'balance', 'balance_ext', 'brawl']
@@ -43,43 +48,6 @@ function toPlain<T>(value: T): T | null {
     } catch {
         return null
     }
-}
-
-function cardIds(cards: GeneralInstance['hand'] | undefined): string {
-    return (cards ?? []).map((card) => card.id).join(',')
-}
-
-function equipIds(general: GeneralInstance): string {
-    return Object.keys(general.equip)
-        .sort()
-        .map((slot) => {
-            const card = (general.equip as Record<string, { id: string } | undefined>)[slot]
-            return `${slot}:${card?.id ?? ''}`
-        })
-        .join('|')
-}
-
-/** 终局摘要哈希：同种子 + 同搜索档 + 同代码必须一致，用于发现不确定性 */
-function stateHash(state: GameState, winner: Faction | undefined, steps: number): string {
-    const parts = [
-        winner ?? '-',
-        steps,
-        state.roundState?.roundNumber ?? 0,
-        ...state.generals.map((g) =>
-            [
-                g.generalId,
-                g.faction,
-                g.seatRole,
-                g.hp,
-                cardIds(g.hand),
-                equipIds(g),
-                cardIds(g.judgeZone),
-            ].join(':')
-        ),
-        `deck:${cardIds(state.deck)}`,
-        `discard:${cardIds(state.discard)}`,
-    ]
-    return createHash('sha1').update(parts.join('|')).digest('hex').slice(0, 16)
 }
 
 function describePending(state: GameState): string {
@@ -126,6 +94,7 @@ function summarizeFinal(state: GameState) {
 
 function chosenOf(trace: SelfPlayTrace): string | null {
     if (trace.respond) return trace.respond.chosen
+    if (trace.discard) return `discard:${trace.discard.excess}`
     return trace.play?.candidates.find((candidate) => candidate.chosen)?.key ?? null
 }
 
@@ -145,7 +114,7 @@ if (!Number.isInteger(seed) || seed < 0) {
     process.exit(2)
 }
 
-const poolArg = (readArg('pool') ?? 'classic2013') as GeneralPoolVersion
+const poolArg = (readArg('pool') ?? 'brawl') as GeneralPoolVersion
 if (!POOLS.includes(poolArg)) {
     console.error(`未知武将池：${poolArg}（可选：${POOLS.join(' / ')}）`)
     process.exit(2)
@@ -174,6 +143,9 @@ if (focusStep !== undefined && (!Number.isInteger(focusStep) || focusStep < 0)) 
 const fast = hasFlag('fast')
 const format = readArg('format') === 'text' ? 'text' : 'json'
 const dumpPath = readArg('dump')
+/** 逐动作轨迹：每条决策一行 JSON，带候选分、目标依据和动作前局面 */
+const tracePath = readArg('trace-all')
+if (tracePath) mkdirSync(dirname(tracePath), { recursive: true })
 
 if (fast) {
     const experiments = {
@@ -184,6 +156,27 @@ if (fast) {
         warm: { id: 'batch-fast', rules: [], experiments },
         cool: { id: 'batch-fast', rules: [], experiments },
     })
+}
+
+// 补丁文件：平铺的 PatchSet 同时套在两方，PatchBank 则按 warm/cool 分流
+const patchPath = readArg('patch')
+if (patchPath) {
+    let parsed: { rules?: unknown; warm?: unknown; cool?: unknown }
+    try {
+        parsed = JSON.parse(readFileSync(patchPath, 'utf8'))
+    } catch (error) {
+        console.error(`补丁读取失败：${patchPath}：${(error as Error).message}`)
+        process.exit(2)
+    }
+    const bank = Array.isArray(parsed.rules)
+        ? { warm: parsed, cool: parsed }
+        : parsed
+    const errors = loadPatchBank(bank as Parameters<typeof loadPatchBank>[0])
+    if (errors.length > 0) {
+        console.error('补丁校验失败：')
+        for (const error of errors) console.error(`  - ${error}`)
+        process.exit(2)
+    }
 }
 
 takeRejectedActions()
@@ -213,7 +206,8 @@ let thrown: ReturnType<typeof safeMessage> | null = null
 const startedAt = Date.now()
 const decisions: SelfPlayTrace[] = []
 const mistakes: Mistake[] = []
-const seenTurns = new Set<string>()
+/** 失误需要按回合汇总后再分类，先把每条决策的阶段记下来，收官时归桶 */
+const phaseByTrace = new Map<DecisionTrace, string>()
 const focusTraces: SelfPlayTrace[] = []
 const searchStats = {
     decisions: 0,
@@ -228,15 +222,75 @@ const searchStats = {
     totalCloneMs: 0,
     maxElapsedMs: 0,
     tiers: {} as Record<string, number>,
+    /** 按回合阶段/响应窗口分桶，形状见 src/engine/search-stats.ts */
+    byPhase: emptyPhaseStats(),
+    /** 按宏动作线汇总代表数与最终选择，用来判断哪条线真正决定结果 */
+    byMacro: {} as MacroStats,
 }
+const mistakesByPhase: Record<string, number> = {}
+/** 宏代表选择的漏斗计数：判断 spread=12 / perMacro=2 是否真在筛候选 */
+const funnelStat = emptyFunnelStat()
+/** 技能发动：准备/判定/摸牌阶段没有出牌决策，只能靠技能提示观察 */
+const skillStats = emptySkillStats()
+
+/** 动作前的局面快照：复盘时要能对照「当时手里有什么牌、对手剩多少血」看选择依据 */
+function snapshotOf(state: GameState) {
+    return {
+        phase: state.phase,
+        turnPhase: state.turnPhase,
+        round: state.roundState?.roundNumber ?? 0,
+        activeIndex: state.activeGeneralIndex,
+        activeFaction: state.activePlayerFaction,
+        deck: state.deck.length,
+        discard: state.discard.length,
+        generals: state.generals.map((general, index) => ({
+            index,
+            id: general.generalId,
+            faction: general.faction,
+            role: general.seatRole,
+            hp: general.hp,
+            maxHp: general.maxHp,
+            alive: general.alive,
+            hand: general.hand.map((card) => card.name),
+            equip: Object.entries(general.equip)
+                .filter(([, card]) => !!card)
+                .map(([slot, card]) => `${slot}:${(card as { name: string }).name}`),
+        })),
+        logTail: state.log.slice(-3).map((line) => line.text),
+    }
+}
+
+let latestSnapshot: ReturnType<typeof snapshotOf> | null = null
 
 const collect = (trace: SelfPlayTrace) => {
     decisions.push(trace)
-    const turnKey = `${trace.round}:${trace.activeIndex}:${trace.faction}`
-    const firstOfTurn = !seenTurns.has(turnKey)
-    seenTurns.add(turnKey)
-    const mistake = classifyMistake(trace as DecisionTrace, { firstOfTurn })
-    if (mistake) mistakes.push(mistake)
+    if (tracePath) {
+        const playLike = !!(trace.play || trace.discard)
+        appendFileSync(tracePath, `${JSON.stringify({
+            step: trace.step,
+            round: trace.round,
+            faction: trace.faction,
+            activeIndex: trace.activeIndex,
+            turnPhase: trace.turnPhase,
+            window: trace.window,
+            snapshot: playLike ? latestSnapshot : null,
+            play: trace.play,
+            respond: trace.respond,
+            discard: trace.discard,
+            skill: trace.skill,
+        })}\n`)
+    }
+    const phase = phaseOfDecision(trace)
+    phaseByTrace.set(trace as unknown as DecisionTrace, phase)
+    // 技能发动按"回合阶段"归桶：准备/判定/摸牌阶段的主动技（观星、突袭、洛神…）
+    // 要么走技能选项轨迹，要么以 skill_xxx 的 pendingType 出现
+    const skillId = trace.skill?.skillId
+        ?? (trace.respond?.pendingType?.startsWith('skill_') ? trace.respond.pendingType : null)
+    if (skillId) noteSkill(skillStats, phaseOfDecision({ turnPhase: trace.turnPhase }), skillId)
+    // 响应/无懈的推演遥测与出牌搜索同形（reps/margin/swapped），共用一套累加
+    noteDecision(searchStats.byPhase, phase, trace.play?.search ?? trace.respond?.search ?? null)
+    noteMacros(searchStats.byMacro, trace.play?.search)
+    noteFunnel(funnelStat, trace.play?.search)
     if (trace.play?.search) {
         const search = trace.play.search
         searchStats.decisions++
@@ -259,13 +313,26 @@ const collect = (trace: SelfPlayTrace) => {
 }
 
 try {
-    result = runSelfPlayGame(seed, humanFaction, { maxSteps, poolVersion: poolArg, onDecision: collect })
+    result = runSelfPlayGame(seed, humanFaction, {
+        maxSteps,
+        poolVersion: poolArg,
+        onDecision: collect,
+        onSnapshot: tracePath ? (state) => { latestSnapshot = snapshotOf(state) } : undefined,
+    })
 } catch (error) {
     thrown = safeMessage(error)
 } finally {
     console.log = originalLog
     console.error = originalError
     console.warn = originalWarn
+}
+
+// 失误分类放在整局跑完之后：landlord-passive 要看整回合出过什么牌，
+// 逐决策实时分类只能看到第一手，会把「先重铸再过牌、随后连出杀」判成消极。
+for (const hit of classifyTraces(decisions as unknown as DecisionTrace[])) {
+    mistakes.push(hit.mistake)
+    const phase = phaseByTrace.get(hit.trace) ?? 'play'
+    mistakesByPhase[phase] = (mistakesByPhase[phase] ?? 0) + 1
 }
 
 const elapsedMs = Date.now() - startedAt
@@ -309,7 +376,14 @@ const record = {
     rejected,
     mistakes: summarizeMistakes(mistakes),
     mistakeSamples,
+    mistakesByPhase,
+    funnel: funnelStat,
+    skillsByPhase: skillStats,
     search: searchStats,
+    /** 搜索改写命中次数，按实验名计数（含响应/无懈推演，它们没有逐决策遥测） */
+    experimentFires: variantStats().rules,
+    /** 确定化与拒绝采样的统计：世界数、重发次数、残留违规 */
+    determinize: takeDeterminizeStats(),
     elapsedMs,
     hash: state ? stateHash(state, winner, result?.steps ?? 0) : '',
     error: thrown,
@@ -343,6 +417,41 @@ if (format === 'text') {
         .map(([kind, count]) => `${kind}=${count}`)
         .join(' ')
     lines.push(`mistakes=${mistakeText || 'none'}`)
+    lines.push(`mistakesByPhase=${JSON.stringify(mistakesByPhase)}`)
+    const phaseText = Object.entries(record.search.byPhase)
+        .filter(([, stat]) => stat.decisions > 0)
+        .map(([phase, stat]) => {
+            const label = PHASE_LABELS[phase as keyof typeof PHASE_LABELS] ?? phase
+            const swapRate = stat.searches > 0 ? `${Math.round(stat.swaps / stat.searches * 1000) / 10}%` : '-'
+            const avgReps = stat.searches > 0 ? Math.round(stat.reps / stat.searches * 10) / 10 : 0
+            return `${label} 决策 ${stat.decisions} 搜索 ${stat.searches} 改写 ${swapRate} 代表 ${avgReps}`
+        })
+        .join('；')
+    lines.push(`searchByPhase=${phaseText || 'none'}`)
+    const skillText = Object.entries(skillStats)
+        .filter(([, bucket]) => Object.keys(bucket).length > 0)
+        .map(([phase, bucket]) => {
+            const label = PHASE_LABELS[phase as keyof typeof PHASE_LABELS] ?? phase
+            const items = Object.entries(bucket)
+                .sort((a, b) => b[1] - a[1])
+                .map(([skillId, count]) => `${skillId}×${count}`)
+                .join(' ')
+            return `${label} ${items}`
+        })
+        .join('；')
+    lines.push(`skillsByPhase=${skillText || 'none'}`)
+    const gapAvg = funnelStat.gapCount > 0 ? Math.round(funnelStat.gapSum / funnelStat.gapCount * 10) / 10 : 0
+    lines.push(`funnel=候选${funnelStat.candidates} 宏线${funnelStat.buckets} 配额丢${funnelStat.perMacroDropped} `
+        + `分差丢${funnelStat.spreadDropped} 上限丢${funnelStat.limitDropped} 次选均差${gapAvg}`)
+    const macroText = Object.entries(record.search.byMacro)
+        .filter(([, stat]) => stat.reps > 0)
+        .map(([macro, stat]) => {
+            const avgPrior = Math.round(stat.priorSum / stat.reps)
+            const avgMedian = stat.medianCount > 0 ? Math.round(stat.medianSum / stat.medianCount) : null
+            return `${macro} 代表 ${stat.reps} 选中 ${stat.chosen} 先验 ${avgPrior} 推演 ${avgMedian ?? '-'}`
+        })
+        .join('；')
+    lines.push(`searchByMacro=${macroText || 'none'}`)
     if (thrown) {
         lines.push(`error=${thrown.name}: ${thrown.message}`)
         for (const line of thrown.stack.slice(1, 5)) lines.push(`  ${line}`)

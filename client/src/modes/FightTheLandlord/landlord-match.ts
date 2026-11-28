@@ -8,11 +8,13 @@ import {
     SeatRole,
     SkillLimitRule,
     TurnPhase,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { createDeck158, shuffleDeck } from '../../engine/cards'
 import { drawCards } from '../../engine/deck'
 import { addLog, createGeneralInstance, hasSkillOnGeneral } from '../../engine/game-state'
-import { triggerShanKingdomChoose, triggerShuzhiChoose, triggerXuyouChengKingdomChoose } from '../../engine/game-actions/setup'
+import { triggerKingdomChoose, triggerShuzhiChoose } from '../../engine/game-actions/setup'
+import { initCangzhuoRecords } from '../../engine/game-actions/new-brawl-skills'
+import { initXujingShangyu } from '../../engine/game-actions/brawl6-skills'
 import { getGeneralById } from '../../engine/generals'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, isHotseatState } from '../../engine/local-match'
 import { newRandomSeed, setRandomSeed } from '../../engine/rng'
@@ -73,6 +75,7 @@ export function createLandlordMatch(
         roomId: 'local',
         phase: GamePhase.GENERAL_PICK,
         mode: GameMode.DOUDIZHU,
+        poolVersion: 'brawl',
         oddityMode: oddityMode || undefined,
         skillLimitRule,
         weaponEnhance,
@@ -155,7 +158,11 @@ function commitLandlordPick(
     // 奇技模式：未显式给出时由规则 AI 兜底（自对弈、脚本构造局面的路径）
     let oddity = oddityId
     if (pick.oddityPicked) {
-        if (!oddity) oddity = pickOddity(pick.oddities?.[poolIndex] ?? [])?.skillId
+        if (!oddity) {
+            // 兜底选奇技时按本席位武将的技能计算联动分
+            const ownSkills = getGeneralById(generalId)?.skills.map((s) => s.id) ?? []
+            oddity = pickOddity(pick.oddities?.[poolIndex] ?? [], ownSkills)?.skillId
+        }
         if (!oddity) return { error: '请选择奇技' }
         // 奇技可任选：只要求是奇技目录里的技能，候选 3 个只是快捷入口
         if (!oddityCatalog().some((o) => o.skillId === oddity)) return { error: '奇技不存在' }
@@ -243,8 +250,13 @@ export function setupLandlordPlay(state: GameState): void {
     state.generals.forEach((g) => resetSkillUses(g))
     addLog(state, '═══ 第 1 大回合开始 ═══ 地主先手')
     triggerShuzhiChoose(state)
-    // 闪张辽 / 承许攸：开局选定势力（势力技的前置条件）
-    triggerShanKingdomChoose(state)
-    triggerXuyouChengKingdomChoose(state)
+    // 势力技武将（闪张辽 / 闪张郃 / 承许攸）：开局选定势力
+    triggerKingdomChoose(state)
+    // 藏拙（界卧龙诸葛）：游戏开始时记录牌名
+    initCangzhuoRecords(state)
+    // 赏誉（SP许靖）：游戏开始时获得并标记一张【杀】，然后交给一名角色
+    initXujingShangyu(state)
     if (state.pendingResponseQueue.length === 0) runTurnStart(state)
+    // 有“游戏开始时”技能在询问：记下标记，队列清空后由 resumeStalledTurn 补跑
+    else state.turnStartResume = true
 }

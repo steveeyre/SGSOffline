@@ -50,7 +50,7 @@ await build({
     outfile: dumpOut,
     logLevel: 'warning',
     alias: {
-        'sgs3v3-shared': join(repoRoot, 'shared/src/index.ts'),
+        'sgsoffline-shared': join(repoRoot, 'shared/src/index.ts'),
     },
 })
 

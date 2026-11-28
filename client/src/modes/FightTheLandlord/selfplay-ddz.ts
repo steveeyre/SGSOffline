@@ -1,4 +1,4 @@
-import { GamePhase, GameState } from 'sgs3v3-shared'
+import { GamePhase, GameState } from 'sgsoffline-shared'
 import { runSelfPlayLoop, type SelfPlayDecision, type SelfPlayLoopResult } from '../../engine/selfplay-loop'
 import { aiLandlordDraft } from './landlord-draft'
 import { createLandlordMatch, landlordPickGeneral, type LandlordSide } from './landlord-match'

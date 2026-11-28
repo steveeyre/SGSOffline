@@ -1,0 +1,699 @@
+/**
+ * 弃牌阶段：进入/跳过判断、弃牌结算、弃牌后的收尾与续接。
+ *
+ * 从 turn-manager.ts 搬出。这一块与回合推进主干只有两个交接点
+ * （`finishTurn` 与本文件的 `enterDiscardPhaseOrSkip`），其余是弃牌阶段内部的
+ * 询问与收尾；结算原语大多定义在 game-actions/index.ts，由 initTurnDiscardPhase 注入。
+ */
+import {
+    Card,
+    CardCategory,
+    GameState,
+    GeneralInstance,
+    ResponseType,
+    TurnPhase,
+} from 'sgsoffline-shared'
+import { addLog, getActiveGeneral, getHandLimit, isSlashLikeCard, maybeChunlaoPickup } from './game-state'
+import { cardFullName } from './card-utils'
+import { generalHasSkill as hasSkillById } from './skill-state'
+import { pendingCtx } from './pending-context'
+import { getGeneralName } from './generals'
+import { recoverHp } from './game-actions/base'
+import { maybeGuixiang } from './turn-judge-phase'
+import { maybeKuangbiEnd, maybeZhurongMouYalian } from './game-actions/new-brawl-skills'
+import { noteYanyuSlashLost } from './game-actions/brawl4-skills'
+import { sweepXujingEjianLoss, triggerBinglueDiscard, triggerZhangxingcaiShenxian } from './game-actions/brawl5-skills'
+import { duduanAtBoundary } from './turn-duduan'
+
+export interface TurnDiscardPhaseDeps {
+    finishTurn: any
+    askLuoying: any
+    cardKeepValue: any
+    checkTuntian: any
+    expireBolan: any
+    expirePingjian: any
+    markCardStateBaseline: any
+    maybeShanduanPhase: any
+    maybeTianfengSijian: any
+    maybeXiongjinDiscardPhase: any
+    maybeZhuri: any
+    maybeZongxuan: any
+    startLipanBackfirePhase: any
+    triggerGuanwei: any
+    triggerJiangJieDiscard: any
+    triggerJianzhuanPhaseEnd: any
+    triggerJueTu: any
+    triggerShenduan: any
+    triggerXuanfeng: any
+    resolveNishouPendingSwap: any
+    resumeGuixiangPhase: any
+}
+
+let finishTurn: TurnDiscardPhaseDeps['finishTurn']
+let askLuoying: TurnDiscardPhaseDeps['askLuoying']
+let cardKeepValue: TurnDiscardPhaseDeps['cardKeepValue']
+let checkTuntian: TurnDiscardPhaseDeps['checkTuntian']
+let expireBolan: TurnDiscardPhaseDeps['expireBolan']
+let expirePingjian: TurnDiscardPhaseDeps['expirePingjian']
+let markCardStateBaseline: TurnDiscardPhaseDeps['markCardStateBaseline']
+let maybeShanduanPhase: TurnDiscardPhaseDeps['maybeShanduanPhase']
+let maybeTianfengSijian: TurnDiscardPhaseDeps['maybeTianfengSijian']
+let maybeXiongjinDiscardPhase: TurnDiscardPhaseDeps['maybeXiongjinDiscardPhase']
+let maybeZhuri: TurnDiscardPhaseDeps['maybeZhuri']
+let maybeZongxuan: TurnDiscardPhaseDeps['maybeZongxuan']
+let startLipanBackfirePhase: TurnDiscardPhaseDeps['startLipanBackfirePhase']
+let triggerGuanwei: TurnDiscardPhaseDeps['triggerGuanwei']
+let triggerJiangJieDiscard: TurnDiscardPhaseDeps['triggerJiangJieDiscard']
+let triggerJianzhuanPhaseEnd: TurnDiscardPhaseDeps['triggerJianzhuanPhaseEnd']
+let triggerJueTu: TurnDiscardPhaseDeps['triggerJueTu']
+let triggerShenduan: TurnDiscardPhaseDeps['triggerShenduan']
+let triggerXuanfeng: TurnDiscardPhaseDeps['triggerXuanfeng']
+let resolveNishouPendingSwap: TurnDiscardPhaseDeps['resolveNishouPendingSwap']
+let resumeGuixiangPhase: TurnDiscardPhaseDeps['resumeGuixiangPhase']
+
+export function initTurnDiscardPhase(deps: TurnDiscardPhaseDeps): void {
+    finishTurn = deps.finishTurn
+    askLuoying = deps.askLuoying
+    cardKeepValue = deps.cardKeepValue
+    checkTuntian = deps.checkTuntian
+    expireBolan = deps.expireBolan
+    expirePingjian = deps.expirePingjian
+    markCardStateBaseline = deps.markCardStateBaseline
+    maybeShanduanPhase = deps.maybeShanduanPhase
+    maybeTianfengSijian = deps.maybeTianfengSijian
+    maybeXiongjinDiscardPhase = deps.maybeXiongjinDiscardPhase
+    maybeZhuri = deps.maybeZhuri
+    maybeZongxuan = deps.maybeZongxuan
+    startLipanBackfirePhase = deps.startLipanBackfirePhase
+    triggerGuanwei = deps.triggerGuanwei
+    triggerJiangJieDiscard = deps.triggerJiangJieDiscard
+    triggerJianzhuanPhaseEnd = deps.triggerJianzhuanPhaseEnd
+    triggerJueTu = deps.triggerJueTu
+    triggerShenduan = deps.triggerShenduan
+    triggerXuanfeng = deps.triggerXuanfeng
+    resolveNishouPendingSwap = deps.resolveNishouPendingSwap
+    resumeGuixiangPhase = deps.resumeGuixiangPhase
+}
+
+export function maybeSkipDiscardPhase(state: GameState, general: GeneralInstance): boolean {
+    if (!general.skipDiscardPhase) return false
+    general.skipDiscardPhase = false
+    addLog(state, `【${getGeneralName(general)}】的【星卜】生效，跳过弃牌阶段`)
+    finishTurn(state)
+    return true
+}
+
+export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstance): void {
+    // 独断（谋鲁肃）：出牌阶段结束，按本回合的阶段计划决定下一步
+    if (duduanAtBoundary(state, general, 'discard')) return
+    // 贵相（族吴苋）：出牌阶段被替换进别处后重新开出的额外出牌阶段结束时，
+    // 要续接被替换阶段的下一个阶段，而不是直接跳到弃牌阶段。
+    if (general.guixiangResumePhase) {
+        resumeGuixiangPhase(state, general)
+        return
+    }
+    // 离叛（承许攸）：额外出牌阶段结束时，势力相同的其他角色依次可对其使用【决斗】
+    if (general.lipanExtraPhase) {
+        general.lipanExtraPhase = false
+        startLipanBackfirePhase(state, general)
+        return
+    }
+    if (state.pendingResponseQueue.length > 0) return
+    // 匡弼（界孙登）：出牌阶段结束时，把剩余“匡弼”牌归还原角色
+    maybeKuangbiEnd(state, general)
+    // 牙镰（谋祝融）：出牌阶段结束时结算
+    maybeZhurongMouYalian(state, general, 'action')
+    // 急攻（界郭图逢纪）：阶段结束时，若本阶段造成的伤害不小于摸的牌数，回复1点体力
+    // 手牌上限保持到本回合结束（弃牌阶段仍按伤害值计算），只在结算回复后清掉摸牌记录
+    if (hasSkillById(general, 'guotu_jie_jigong') && general.jigongActive
+        && general.jigongDrawn !== undefined) {
+        const jgDamage = general.damageDealtThisTurn ?? 0
+        const jgDrawn = general.jigongDrawn
+        general.jigongDrawn = undefined
+        if (jgDamage >= jgDrawn) {
+            recoverHp(state, general, 1)
+            addLog(state, `【${getGeneralName(general)}】【急攻】：本阶段造成${jgDamage}点伤害，不小于摸的${jgDrawn}张牌，回复1点体力`)
+        } else {
+            addLog(state, `【${getGeneralName(general)}】【急攻】：本阶段造成${jgDamage}点伤害，小于摸的${jgDrawn}张牌，不回复体力`)
+        }
+    }
+    // 馈珠（李肃）：出牌阶段结束时，可将手牌摸至与一名体力值最大的其他角色相同
+    if (hasSkillById(general, 'lisu_kuizhu')
+        && !general.skillsUsedThisTurn.includes('lisu_kuizhu_asked')) {
+        const maxHpAmong = Math.max(...state.generals.filter(g => g.alive).map(g => g.hp))
+        const kuizhuCands = state.generals
+            .map((g, idx) => ({ g, idx }))
+            .filter(({ g }) => g.alive && g !== general && g.hp === maxHpAmong)
+            .map(({ idx }) => idx)
+        if (kuizhuCands.length > 0) {
+            general.skillsUsedThisTurn.push('lisu_kuizhu_asked')
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: state.generals.indexOf(general),
+                context: {
+                    skillId: 'lisu_kuizhu',
+                    skillName: '馈珠',
+                    description: '将手牌摸至与一名体力值最大的其他角色相同（至多摸至五张），然后其弃置任意张手牌并获得你的等量张手牌',
+                    candidateIndices: kuizhuCands,
+                },
+            })
+            addLog(state, `【${getGeneralName(general)}】可发动【馈珠】`)
+            return
+        }
+    }
+    // 绝途（族杨众）：弃牌阶段开始时先选择每种花色各留一张，其余流程等它结算完再回来
+    if (triggerJueTu(state, general)) return
+    // 渐专（谋曹爽）：本阶段四个选项都选过后，于本阶段结束时随机删除一个选项
+    triggerJianzhuanPhaseEnd(state, general)
+    // 周旋（SP张郃）：出牌阶段结束时，把上个回合置入的“旋”收回手牌
+    if (hasSkillById(general, 'zhanghe_sp_zhouxuan')
+        && general.zhouxuanTurn !== undefined
+        && general.zhouxuanTurn < (state.turnSerial ?? 0)
+        && (general.generalPile?.length ?? 0) > 0) {
+        const zxBack = general.generalPile!.splice(0)
+        general.hand.push(...zxBack)
+        general.zhouxuanTurn = undefined
+        addLog(state, `【${getGeneralName(general)}】【周旋】收回${zxBack.length}张“旋”`)
+    }
+    // 评荐（许劭）：出牌阶段结束，失去此时机获得的技能
+    expirePingjian(state, general, 'action')
+    // 博览（钟琰）：出牌阶段结束，收回本阶段授予的技能
+    expireBolan(state)
+    // 离魂（界貂蝉）：出牌阶段结束时，将本阶段获得的牌交还 X 张（X 为其体力值，不超过获得张数）。
+    // 为简化自动选牌：按保留价值从低到高交还，不弹询问。
+    if (general.lihunTargetIndex !== undefined) {
+        const lhIdx = general.lihunTargetIndex
+        const lhDebt = Math.max(0, general.lihunDebt ?? 0)
+        general.lihunTargetIndex = undefined
+        general.lihunDebt = undefined
+        const lhTarget = state.generals[lhIdx]
+        const lhBack: Card[] = []
+        for (const c of [...general.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))) {
+            if (lhBack.length >= lhDebt) break
+            const idx = general.hand.indexOf(c)
+            if (idx < 0) continue
+            lhBack.push(general.hand.splice(idx, 1)[0])
+        }
+        if (lhBack.length > 0) {
+            if (lhTarget?.alive) {
+                lhTarget.hand.push(...lhBack)
+                addLog(state, `【${getGeneralName(general)}】【离魂】将该阶段获得的${lhBack.length}张牌交还给【${getGeneralName(lhTarget)}】`)
+            } else {
+                state.discard.push(...lhBack)
+            }
+            markCardStateBaseline(state, general)
+        }
+    }
+    // 引兵（祖茂）：出牌阶段结束时，可将任意张非基本牌置于武将牌上
+    if (hasSkillById(general, 'zumao_yinbing')
+        && !general.skillsUsedThisTurn.includes('zumao_yinbing_asked')
+        && !general.skillsUsedThisTurn.includes('zumao_yinbing')) {
+        const nonBasic = [
+            ...general.hand.filter(c => c.category !== CardCategory.BASIC),
+            ...Object.values(general.equip)
+                .filter((c): c is Card => !!c && c.category !== CardCategory.BASIC),
+        ]
+        if (nonBasic.length > 0) {
+            general.skillsUsedThisTurn.push('zumao_yinbing_asked')
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: state.generals.indexOf(general),
+                context: {
+                    skillId: 'zumao_yinbing',
+                    skillName: '引兵',
+                    description: `将任意张非基本牌置于武将牌上（现有${nonBasic.length}张可选）`,
+                    yinbingMax: nonBasic.length,
+                    candidateCardIds: nonBasic.map(c => c.id),
+                },
+            })
+            addLog(state, `【${getGeneralName(general)}】可发动【引兵】`)
+            return
+        }
+    }
+    // 周旋①（SP张郃）：弃牌阶段开始时，可将至多五张手牌置于武将牌上，称为“旋”
+    if (hasSkillById(general, 'zhanghe_sp_zhouxuan')
+        && general.zhouxuanAskedTurn !== state.turnSerial
+        && general.hand.length > 0) {
+        const zxMax = Math.min(5, general.hand.length)
+        general.zhouxuanAskedTurn = state.turnSerial
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: {
+                skillId: 'zhanghe_sp_zhouxuan',
+                skillName: '周旋',
+                description: `将至多${zxMax}张手牌置于武将牌上，称为“旋”`,
+                zhouxuanMax: zxMax,
+                candidateCardIds: general.hand.map(c => c.id),
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】可发动【周旋】`)
+        return
+    }
+    // 贵相（族吴苋）：第 X 个阶段改为出牌阶段
+    if (maybeGuixiang(state, general, 'discard')) return
+    // 泥首（屈晃）：本阶段结束，执行待结算的手牌交换
+    resolveNishouSwaps(state)
+    // 逐日（谋姜维）：出牌阶段结束时手牌数变化则拼点
+    maybeZhuri(state, general)
+    // 叛侵（SP孟获）：出牌阶段结束时，可将本阶段弃置的牌当【南蛮入侵】使用
+    if (general.panqinOwned && (general.panqinDiscardIds?.length ?? 0) > 0
+        && general.panqinPhaseKey === 'action' && general.panqinAskedPhase !== 'action') {
+        general.panqinAskedPhase = 'action'
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: {
+                skillId: 'menghuo_sp_panqin', skillName: '叛侵',
+                description: `将本阶段弃置的${general.panqinDiscardIds!.length}张牌当【南蛮入侵】使用？`,
+                panqinOwnerIndex: state.generals.indexOf(general),
+                panqinCount: general.panqinDiscardIds!.length,
+                panqinResume: 'action',
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】可发动【叛侵】`)
+        return
+    }
+    // 素俭（邓芝）：弃牌阶段改为分配/弃置本回合未获得的牌
+    if (hasSkillById(general, 'dengzhi_sujian')) {
+        const sjGained = new Set(general.gainedCardIdsThisTurn ?? [])
+        const sjEligible = general.hand.filter(c => !sjGained.has(c.id))
+        if (sjEligible.length > 0) {
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: state.generals.indexOf(general),
+                context: {
+                    skillId: 'dengzhi_sujian', skillName: '素俭',
+                    description: '选择本回合未获得的牌：分配给其他角色，或弃置并令一名其他角色弃等量牌',
+                    options: [
+                        { action: 'sujian_give', label: '分配给其他角色' },
+                        { action: 'sujian_discard', label: '弃置并令一名其他角色弃等量牌' },
+                    ],
+                    sujianEligibleIds: sjEligible.map(c => c.id),
+                },
+            })
+            addLog(state, `【${getGeneralName(general)}】可发动【素俭】`)
+            return
+        }
+    }
+    // 清忠（鲁芝）：本阶段结束时，与手牌数最少的角色交换手牌
+    if (general.qingzhongActive) {
+        general.qingzhongActive = false
+        const qzAlive = state.generals.filter(g => g.alive)
+        const qzMin = Math.min(...qzAlive.map(g => g.hand.length))
+        const qzCands = qzAlive.filter(g => g !== general && g.hand.length === qzMin)
+        if (qzCands.length === 1) {
+            swapQingzhongHands(state, general, qzCands[0])
+        } else if (qzCands.length > 1) {
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_CHOOSE_TARGET,
+                targetGeneralIndex: state.generals.indexOf(general),
+                context: {
+                    skillId: 'luzhi_qingzhong',
+                    skillName: '清忠',
+                    description: '选择一名手牌数最少的角色交换手牌',
+                    candidateIndices: qzCands.map(g => state.generals.indexOf(g)),
+                    mandatory: true,
+                    endPhase: true,
+                },
+            })
+            addLog(state, `【${getGeneralName(general)}】发动【清忠】，选择交换手牌的角色`)
+            return
+        }
+        // 手牌数最少者只有自己时，交换对象只能是自己，视为无变化
+    }
+    // 缔盟（界鲁肃）：此阶段结束时弃置 X 张牌（X 为两名角色交换前的牌数差）
+    if (hasSkillById(general, 'lusu_jie_dimeng') && (general.dimengDebt ?? 0) > 0) {
+        let debt = general.dimengDebt ?? 0
+        general.dimengDebt = 0
+        const dropped: Card[] = []
+        for (const c of [...general.hand].sort((a, b) => a.value - b.value)) {
+            if (debt <= 0) break
+            const idx = general.hand.indexOf(c)
+            if (idx < 0) continue
+            general.hand.splice(idx, 1)
+            state.discard.push(c)
+            dropped.push(c)
+            debt--
+        }
+        if (dropped.length > 0) {
+            addLog(state, `【${getGeneralName(general)}】【缔盟】弃置${dropped.length}张牌`)
+            markCardStateBaseline(state, general)
+        }
+    }
+    // 观微（潘濬）：出牌阶段结束时，本回合使用过至少两张同花色的牌
+    triggerGuanwei(state, general)
+    if (state.pendingResponseQueue.length > 0) return
+    // 克己（界吕蒙）：本回合未使用或打出过【杀】时，跳过弃牌阶段
+    if (hasSkillById(general, 'lvmeng_jie_keji')
+        && state.attackUsedThisTurn === 0
+        && !(general.basicUsedThisTurn ?? []).includes('attack')) {
+        addLog(state, `【${getGeneralName(general)}】发动【克己】，跳过弃牌阶段`)
+        finishTurn(state)
+        return
+    }
+    // 巧变（张郃）：弃牌阶段入口询问是否弃一张手牌跳过弃牌阶段
+    if (maybeQiaobian(state, general, 'discard')) return
+    // 奋励（朱桓）：装备区里有牌且数量为全场最多，可跳过弃牌阶段
+    if (hasSkillById(general, 'zhuhuan_fenli')
+        && !general.skillsUsedThisTurn.includes('zhuhuan_fenli_discard')
+        && isEquipMaxOverall(state, general)) {
+        general.skillsUsedThisTurn.push('zhuhuan_fenli_discard')
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: {
+                skillId: 'zhuhuan_fenli_discard',
+                skillName: '奋励',
+                description: '你的装备区牌数为全场最多：跳过弃牌阶段？',
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】可发动【奋励】跳过弃牌阶段`)
+        return
+    }
+    if (maybeSkipDiscardPhase(state, general)) return
+    enterDiscardPhase(state, general)
+    if (general.hand.length <= getHandLimit(general)) {
+        finishTurn(state)
+    }
+}
+
+export function continueAfterYanyu(state: GameState): void {
+    const general = getActiveGeneral(state)
+    if (!general) return
+    if (state.pendingResponseQueue.length > 0) return
+    if (maybeSkipDiscardPhase(state, general)) return
+    enterDiscardPhase(state, general)
+    if (general.hand.length <= getHandLimit(general)) finishTurn(state)
+}
+
+export function continueAfterZhouxuan(state: GameState): void {
+    const general = getActiveGeneral(state)
+    if (!general) return
+    if (state.pendingResponseQueue.length > 0) return
+    if (maybeSkipDiscardPhase(state, general)) return
+    enterDiscardPhase(state, general)
+    if (general.hand.length <= getHandLimit(general)) finishTurn(state)
+}
+
+export function proceedAfterShuomeng(state: GameState): void {
+    const general = getActiveGeneral(state)
+    if (!general) return
+    if (maybeSkipDiscardPhase(state, general)) return
+    enterDiscardPhase(state, general)
+    if (general.hand.length <= getHandLimit(general)) finishTurn(state)
+}
+
+export function enterDiscardPhase(state: GameState, general: GeneralInstance): void {
+    state.turnPhase = TurnPhase.DISCARD
+    general.discardedHandThisPhase = 0
+    // 善断（周处）：弃牌阶段开始时分配手牌上限
+    if (maybeShanduanPhase(state, general, 'discard')) return
+    // 雄进（星董卓）：弃牌阶段开始时弃置全部基本牌 / 非基本牌
+    maybeXiongjinDiscardPhase(state, general)
+}
+
+export function handleDiscard(
+    state: GameState,
+    playerId: string,
+    cardIds: string[]
+): { error: string } | void {
+    const general = getActiveGeneral(state)
+    if (!general || general.playerId !== playerId) return { error: '不是你的回合' }
+    if (state.turnPhase !== TurnPhase.DISCARD) return { error: '现在不是弃牌阶段' }
+
+    const handLimit = getHandLimit(general)
+    const mustDiscard = general.hand.length - handLimit
+
+    if (mustDiscard <= 0) {
+        finishTurn(state)
+        return
+    }
+
+    if (cardIds.length === 0) return { error: '请选择要弃置的牌' }
+    if (cardIds.length > mustDiscard) return { error: `最多弃置 ${mustDiscard} 张牌` }
+    if (new Set(cardIds).size !== cardIds.length) return { error: '弃牌选择重复' }
+
+    // 先校验全部手牌存在，避免中途失败留下半弃状态
+    for (const id of cardIds) {
+        const card = general.hand.find(c => c.id === id)
+        if (!card) return { error: `手牌中没有牌 ${id}` }
+    }
+
+    const discarded: Card[] = []
+    for (const id of cardIds) {
+        const idx = general.hand.findIndex(c => c.id === id)
+        discarded.push(general.hand.splice(idx, 1)[0])
+    }
+    state.discard.push(...discarded)
+    // 燕语（界夏侯氏）：本阶段失去【杀】的计数（弃牌也算失去）
+    for (const c of discarded) noteYanyuSlashLost(state, general, c)
+    triggerZhangxingcaiShenxian(state, general, discarded)
+    triggerBinglueDiscard(state, general, discarded)
+    sweepXujingEjianLoss(state)
+    // 落英（界曹植）：其他角色因弃置置入弃牌堆的牌
+    askLuoying(state, discarded, general)
+    // 弃牌已在下面显式判定屯田；先把基线推进到弃牌后的手牌，
+    // 避免回合切换后的界面刷新把同一批弃牌误判成回合外失去牌。
+    markCardStateBaseline(state, general)
+    maybeChunlaoPickup(state, general, discarded)
+    general.discardedHandThisPhase = (general.discardedHandThisPhase ?? 0) + discarded.length
+    // 忍戒（神司马懿）：锁定技，弃牌阶段弃置手牌后获得等量“忍”
+    if (discarded.length > 0 && hasSkillById(general, 'simayi_shen_renjie')) {
+        general.renjieMarks = (general.renjieMarks ?? 0) + discarded.length
+        addLog(state, `【${getGeneralName(general)}】【忍戒】弃置${discarded.length}张手牌，获得${discarded.length}枚“忍”（共${general.renjieMarks}枚）`)
+    }
+    // 叛侵（SP孟获）：记录本阶段弃置的牌
+    if (general.panqinOwned) {
+        if (general.panqinPhaseKey !== 'discard') {
+            general.panqinPhaseKey = 'discard'
+            general.panqinDiscardIds = []
+            general.panqinAskedPhase = undefined
+        }
+        general.panqinDiscardIds = [...(general.panqinDiscardIds ?? []), ...discarded.map(c => c.id)]
+    }
+
+    const cardNames = discarded.map(c => cardFullName(c)).join('、')
+    addLog(state, `【${getGeneralName(general)}】弃置了 ${discarded.length} 张牌：${cardNames}`)
+
+    // 固政（界张昭张纮）：其他角色至少两张牌因弃置进入弃牌堆后
+    if (discarded.length >= 2) {
+        for (const gz of state.generals) {
+            if (!gz.alive || gz === general) continue
+            if (!hasSkillById(gz, 'zhangzhao_guzheng')) continue
+            if (gz.skillsUsedThisTurn.includes('zhangzhao_guzheng')) continue
+            gz.skillsUsedThisTurn.push('zhangzhao_guzheng')
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: state.generals.indexOf(gz),
+                context: {
+                    skillId: 'zhangzhao_guzheng',
+                    skillName: '固政',
+                    description: `选择一张牌交还【${getGeneralName(general)}】，然后获得其余牌`,
+                    guzhengCardIds: discarded.map(c => c.id),
+                    guzhengGiverIndex: state.generals.indexOf(general),
+                    guzhengOrderedIds: [...discarded]
+                        .sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
+                        .map(c => c.id),
+                    options: discarded.map(c => ({
+                        action: `return:${c.id}`,
+                        label: `交还${cardFullName(c)}`,
+                    })),
+                },
+            })
+        }
+    }
+
+    // 旋风（凌统）：弃牌阶段弃置至少两张牌后，可弃置至多两名其他角色各一张牌
+    if (hasSkillById(general, 'lingtong_xuanfeng') && discarded.length >= 2) {
+        triggerXuanfeng(state, general, true)
+    }
+
+    // 屯田（界邓艾）：回合内弃置【杀】后判定
+    for (const c of discarded) {
+        if (isSlashLikeCard(c)) checkTuntian(state, general, c)
+    }
+
+    // 慎断（韩浩史涣）：黑色基本牌因弃置进入弃牌堆时，可当无距离限制的【兵粮寸断】使用
+    triggerShenduan(state, general, discarded)
+
+    // 激昂②（界孙策）：红杀/决斗因弃置进入弃牌堆
+    triggerJiangJieDiscard(state, discarded)
+
+    // 纵玄（界虞翻）：自己弃置时，或上家的牌每回合第一次因弃置进入弃牌堆时，
+    // 可将其中任意张牌置于牌堆顶
+    maybeZongxuan(state, general, discarded)
+
+    // 死谏（势田丰）：失去最后一张手牌后
+    if (general.hand.length === 0 && discarded.length > 0) maybeTianfengSijian(state, general)
+
+    // 连营（界陆逊）：失去最后的手牌后，可令至多 X 名角色各摸一张牌（X 为此次失去的手牌数）
+    if (hasSkillById(general, 'luxun_jie_lianying') && general.hand.length === 0
+        && discarded.length > 0 && state.deck.length > 0) {
+        const candidates = state.generals
+            .map((g, i) => ({ g, i }))
+            .filter(({ g }) => g.alive)
+            .map(({ i }) => i)
+        const maxTargets = Math.min(discarded.length, candidates.length)
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: {
+                skillId: 'luxun_jie_lianying',
+                skillName: '连营',
+                description: `你失去了最后的手牌，可令至多${maxTargets}名角色各摸一张牌`,
+                lianyingMax: maxTargets,
+                targetSelectOnActivate: true,
+                minTargets: 1,
+                maxTargets,
+                targetCandidates: candidates,
+                lianyingDiscardPhase: true,
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】可发动【连营】`)
+        return
+    }
+
+    // 允许分多次弃置：弃够为止，未弃完则停留在弃牌阶段
+    if (general.hand.length > handLimit) {
+        addLog(state, `【${getGeneralName(general)}】还需弃置 ${general.hand.length - handLimit} 张牌`)
+        return
+    }
+    // 伤逝（界张春华）：弃牌阶段弃牌后，若手牌低于已损失的体力值，询问是否摸至该值
+    if (hasSkillById(general, 'zhangchunhua_shangshi')) {
+        const lost = general.maxHp - general.hp
+        if (lost > 0 && general.hand.length < lost
+            && !state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhangchunhua_shangshi')) {
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: state.generals.indexOf(general),
+                context: {
+                    skillId: 'zhangchunhua_shangshi',
+                    skillName: '伤逝',
+                    description: `将手牌摸至${lost}张（X为你已损失的体力值）`,
+                    shangshiTarget: lost,
+                    shangshiDiscardPhase: true,
+                },
+            })
+            return
+        }
+    }
+    finishDiscardPhaseTail(state)
+}
+
+export function finishDiscardPhaseTail(state: GameState): void {
+    const general = getActiveGeneral(state)
+    if (!general) return
+    // 旋风等技能的询问尚未结算时，先等玩家响应
+    if (state.pendingResponseQueue.length > 0) return
+    // 叛侵（SP孟获）：弃牌阶段结束时，可将本阶段弃置的牌当【南蛮入侵】使用
+    if (general.panqinOwned && (general.panqinDiscardIds?.length ?? 0) > 0
+        && general.panqinPhaseKey === 'discard' && general.panqinAskedPhase !== 'discard') {
+        general.panqinAskedPhase = 'discard'
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: {
+                skillId: 'menghuo_sp_panqin', skillName: '叛侵',
+                description: `将本阶段弃置的${general.panqinDiscardIds!.length}张牌当【南蛮入侵】使用？`,
+                panqinOwnerIndex: state.generals.indexOf(general),
+                panqinCount: general.panqinDiscardIds!.length,
+                panqinResume: 'discard',
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】可发动【叛侵】`)
+        return
+    }
+    // 止啼②（神张辽）：其他角色的弃牌阶段结束时，若其有被废除的装备栏，弃置其区域内的等量张牌
+    const abolishedCount = ((general.abolishedSlots ?? []) as string[]).length
+    if (abolishedCount > 0) {
+        const zhitiOwner = state.generals.find(g => g.alive && g !== general
+            && hasSkillById(g, 'zhangliao_shen_zhiti') && g.zhitiTurn !== state.turnSerial)
+        if (zhitiOwner) {
+            zhitiOwner.zhitiTurn = state.turnSerial
+            let dropped = 0
+            for (let i = 0; i < abolishedCount; i++) {
+                const handCard = general.hand.shift()
+                if (handCard) {
+                    state.discard.push(handCard)
+                    dropped += 1
+                    continue
+                }
+                const slot = (Object.keys(general.equip) as Array<keyof typeof general.equip>)
+                    .find(k => !!general.equip[k])
+                if (!slot) break
+                const equipCard = general.equip[slot]
+                if (equipCard) {
+                    state.discard.push(equipCard)
+                    general.equip[slot] = undefined as any
+                    dropped += 1
+                }
+            }
+            if (dropped > 0) {
+                addLog(state, `【${getGeneralName(zhitiOwner)}】【止啼】弃置【${getGeneralName(general)}】的${dropped}张牌`)
+            }
+        }
+    }
+    finishTurn(state)
+}
+
+export function maybeQiaobian(
+    state: GameState,
+    general: GeneralInstance,
+    phase: 'judge' | 'draw' | 'action' | 'discard',
+    extra: Record<string, unknown> = {},
+): boolean {
+    if (!hasSkillById(general, 'zhanghe_qiaobian')) return false
+    if (general.hand.length === 0) return false
+    const key = `zhanghe_qiaobian_${phase}`
+    if (general.skillsUsedThisTurn.includes(key)) return false
+    general.skillsUsedThisTurn.push(key)
+    const label = phase === 'judge' ? '判定'
+        : phase === 'draw' ? '摸牌'
+            : phase === 'action' ? '出牌' : '弃牌'
+    const reward = phase === 'draw' ? '，并获得至多两名角色的各一张手牌'
+        : phase === 'action' ? '，并移动场上的一张牌'
+            : ''
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(general),
+        context: {
+            skillId: 'zhanghe_qiaobian',
+            skillName: '巧变',
+            description: `弃置一张手牌，跳过${label}阶段${reward}`,
+            qiaobianPhase: phase,
+            ...extra,
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】可发动【巧变】跳过${label}阶段`)
+    return true
+}
+
+export function resolveNishouSwaps(state: GameState): void {
+    for (const g of state.generals) resolveNishouPendingSwap(state, g)
+}
+
+export function swapQingzhongHands(
+    state: GameState,
+    general: GeneralInstance,
+    target: GeneralInstance,
+): void {
+    const mine = general.hand.splice(0)
+    const theirs = target.hand.splice(0)
+    general.hand.push(...theirs)
+    target.hand.push(...mine)
+    addLog(state, `【${getGeneralName(general)}】发动【清忠】，与【${getGeneralName(target)}】交换手牌`)
+}
+
+export function isEquipMaxOverall(state: GameState, general: GeneralInstance): boolean {
+    const mine = equipCountOf(general)
+    if (mine === 0) return false
+    return state.generals.every(
+        (g) => !g.alive || g === general || equipCountOf(g) <= mine,
+    )
+}
+
+export function equipCountOf(general: GeneralInstance): number {
+    return Object.values(general.equip).filter(Boolean).length
+}
+

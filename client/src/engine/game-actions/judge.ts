@@ -1,0 +1,718 @@
+/**
+ * 判定流程：技能判定的发起、判定牌结算与各技能的判定结果分支
+ * （洛神 / 天妒 / 雷击 / 鬼道 / 铁骑 / 观星类判定的结果处理）。
+ *
+ * 依赖方向：本文件不 import index；用到的 index 私有结算函数由 index.ts
+ * 用 initJudge 注入，保持 index → judge 单向（依赖方向守卫会检查）。
+ */
+import { Card, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { addLog } from '../game-state'
+import { ensureDeck } from '../deck'
+import { cardFullName, suitSymbol, valueName } from '../card-utils'
+import { getGeneralById, getGeneralName } from '../generals'
+import { pendingCtx, type SkillJudgeType } from '../pending-context'
+import { findJudgeIntervenor, judgeInterveneSkillName } from '../turn-manager'
+import { cardCategoryLabel, expAliveIdx, findCardAnywhere, hasSkill, lowValueCard, recoverHp, virtualCardRegistry } from './base'
+import { askLuoying, dealDamage, drawForGeneral, loseHp } from './damage'
+import { expHasAnyCard } from './responses/shared'
+
+/** 判定流程用到的 index.ts 结算函数 */
+export interface JudgeDeps {
+    advanceTurnGuarded: (state: GameState) => void
+    calcKillDamage: (state: GameState, attacker: GeneralInstance | null, target?: GeneralInstance | null, attackCard?: Card) => number
+    checkZhuwei: (state: GameState, ...args: any[]) => void
+    flipGeneral: (state: GameState, general: GeneralInstance, ...args: any[]) => void
+    handleDodgeSucceededAfterRemoval: (state: GameState, ...args: any[]) => void
+    maybeShize: (state: GameState, user: GeneralInstance | null | undefined) => void
+    slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean) => any
+}
+
+let deps: JudgeDeps
+
+/** index.ts 在模块末尾注入依赖；判定只在运行期被调用，晚于注入 */
+export function initJudge(d: JudgeDeps): void {
+    deps = d
+}
+
+export function resolveLuoshenJudge(state: GameState, general: GeneralInstance, judgeCard: Card): boolean {
+    const name = getGeneralName(general)
+    const jie = hasSkill(general, 'zhenji_jie_luoshen')
+    const isRed = judgeCard.suit === CardSuit.HEART || judgeCard.suit === CardSuit.DIAMOND
+    if (!jie && isRed) {
+        addLog(state, `【${name}】【洛神】判定红色（${cardFullName(judgeCard)}），停止`)
+        checkTiandu(state, general, judgeCard)
+        return false
+    }
+    // 获得生效后的判定牌（界甄姬不要求黑色）
+    const discardIdx = state.discard.indexOf(judgeCard)
+    if (discardIdx >= 0) state.discard.splice(discardIdx, 1)
+    general.hand.push(judgeCard)
+    if (!jie) {
+        addLog(state, `【${name}】【洛神】判定黑色！获得${cardFullName(judgeCard)}`)
+    } else {
+        if (general.luoshenTurn !== state.turnSerial) {
+            general.luoshenTurn = state.turnSerial
+            general.luoshenGainedCount = 0
+            general.luoshenColors = []
+        }
+        general.luoshenColors = [...(general.luoshenColors ?? []), isRed ? 'red' : 'black']
+        general.luoshenGainedCount = (general.luoshenGainedCount ?? 0) + 1
+        addLog(state, `【${name}】【洛神】获得${cardFullName(judgeCard)}（本回合洛神已获得${general.luoshenGainedCount}张）`)
+        // 界版：手牌上限 +X（X 为本回合洛神获得的牌数），逐张累加，下个回合开始时清零
+        general.handLimitDelta = (general.handLimitDelta ?? 0) + 1
+    }
+    if (state.deck.length === 0) return false
+    if (!jie) return true
+    const colors = general.luoshenColors ?? []
+    return colors.every((c) => c === colors[0])
+}
+
+export function performSkillJudge(
+    state: GameState,
+    judgingGeneral: GeneralInstance,
+    judgeType: SkillJudgeType,
+    judgeName: string,
+    extraContext: Record<string, any>,
+): boolean {
+    if (!ensureDeck(state)) return false
+
+    const judgeCard = state.deck.shift()!
+    state.discard.push(judgeCard)
+
+    const name = getGeneralName(judgingGeneral)
+    addLog(state, `【${name}】的【${judgeName}】判定：${cardFullName(judgeCard)}`)
+
+    // 检查鬼才/缓释
+    const intervenor = findJudgeIntervenor(state, judgingGeneral)
+    if (intervenor) {
+        // 缓释：由判定角色选择诸葛瑾的一张手牌，而不是诸葛瑾自己选。
+        const huanshiOwnerIndex = hasSkill(intervenor, 'zhugejin_huanshi')
+            ? state.generals.indexOf(intervenor) : undefined
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.JUDGE_INTERVENE,
+            targetGeneralIndex: huanshiOwnerIndex !== undefined
+                ? state.generals.indexOf(judgingGeneral)
+                : state.generals.indexOf(intervenor),
+            context: {
+                judgeType,
+                judgingGeneralIndex: state.generals.indexOf(judgingGeneral),
+                judgeCardId: judgeCard.id,
+                judgeCard,
+                judgeName,
+                huanshiOwnerIndex,
+                ...extraContext,
+            },
+        })
+        const skillName = judgeInterveneSkillName(intervenor)
+        addLog(state, huanshiOwnerIndex !== undefined
+            ? `【${getGeneralName(judgingGeneral)}】可选择【${getGeneralName(intervenor)}】的一张牌（手牌或装备区）发动【${skillName}】修改判定`
+            : `【${getGeneralName(intervenor)}】可发动【${skillName}】修改判定`)
+        return true // 被介入，等待
+    }
+
+    // 无人介入 → 直接结算
+    resolveSkillJudge(state, judgingGeneral, judgeCard, judgeType, extraContext)
+    return false
+}
+
+/**
+ * 结算技能判定结果（被介入后也用此函数，传入替换后的牌）
+ */
+export function resolveSkillJudge(
+    state: GameState,
+    judgingGeneral: GeneralInstance,
+    judgeCard: Card,
+    judgeType: SkillJudgeType,
+    extraContext: Record<string, any>,
+): void {
+    const name = getGeneralName(judgingGeneral)
+
+    switch (judgeType) {
+        case 'weifu': {
+            const weifuCostCategory = extraContext.weifuCostCategory as string
+            judgingGeneral.weifuCategory = judgeCard.category
+            judgingGeneral.weifuTurn = state.turnSerial
+            addLog(state, `【${name}】【威抚】判定为${cardCategoryLabel(judgeCard.category)}，本回合下一张同类别的牌无距离限制且可多指定一个目标`)
+            if (weifuCostCategory === judgeCard.category) {
+                const weifuDrawn = drawForGeneral(state, judgingGeneral, 1)
+                judgingGeneral.hand.push(...weifuDrawn)
+                addLog(state, `【${name}】【威抚】弃置牌与判定牌类别相同，摸${weifuDrawn.length}张牌`)
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'lixun': {
+            const pearls = judgingGeneral.pearlMarks ?? 0
+            if (judgeCard.value >= pearls) {
+                addLog(state, `【${name}】【利熏】判定${cardFullName(judgeCard)}（${judgeCard.value}），不小于“珠”数（${pearls}），无效果`)
+            } else if (judgingGeneral.hand.length === 0) {
+                addLog(state, `【${name}】【利熏】判定${cardFullName(judgeCard)}（${judgeCard.value}）小于“珠”数（${pearls}），没有手牌可弃，失去${pearls}点体力`)
+                loseHp(state, judgingGeneral, pearls)
+            } else {
+                const maxDiscard = Math.min(pearls, judgingGeneral.hand.length)
+                addLog(state, `【${name}】【利熏】判定${cardFullName(judgeCard)}（${judgeCard.value}）小于“珠”数（${pearls}），可弃置至多${maxDiscard}张手牌`)
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.SKILL_PICK_CARD,
+                    targetGeneralIndex: state.generals.indexOf(judgingGeneral),
+                    context: {
+                        skillId: 'lisu_lixun_discard',
+                        skillName: '利熏',
+                        description: `弃置任意张手牌（至多${maxDiscard}张），然后失去X点体力（X为“珠”数减去弃置牌数）`,
+                        mode: 'discard',
+                        count: maxDiscard,
+                        minCount: 0,
+                        candidateCardIds: judgingGeneral.hand.map(c => c.id),
+                        lixunMarks: pearls,
+                    },
+                })
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'ganglie': {
+            const attackerIdx = extraContext.attackerGeneralIndex as number
+            if (judgeCard.suit !== CardSuit.HEART) {
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.SKILL_GANGLIE_CHOICE,
+                    targetGeneralIndex: attackerIdx,
+                    context: {
+                        ganglieSourceIndex: extraContext.ganglieSourceIndex
+                            ?? state.generals.indexOf(judgingGeneral),
+                    },
+                })
+                const atkName = getGeneralName(state.generals[attackerIdx])
+                addLog(state, `【刚烈】判定非♥！【${atkName}】须弃2张手牌或受1点伤害`)
+            } else {
+                addLog(state, `【刚烈】判定为♥，无效果`)
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'ganglie_jing': {
+            // 目标由夏侯惇在确认后自行选定（不一定是伤害来源）
+            const glTargetIdx = extraContext.ganglieJingTargetIndex as number | undefined
+            const glTarget = glTargetIdx === undefined ? undefined : state.generals[glTargetIdx]
+            const glRed = judgeCard.suit === CardSuit.HEART || judgeCard.suit === CardSuit.DIAMOND
+            checkTiandu(state, judgingGeneral, judgeCard)
+            if (!glTarget?.alive || glTargetIdx === undefined) {
+                addLog(state, `【${name}】【刚烈】选定的角色已不在场，无效果`)
+                break
+            }
+            const glTargetName = getGeneralName(glTarget)
+            if (glRed) {
+                addLog(state, `【${name}】【刚烈】判定红色，对【${glTargetName}】造成1点伤害`)
+                dealDamage(state, judgingGeneral, glTarget, 1)
+            } else if (glTarget.hand.length > 0
+                || Object.values(glTarget.equip).some(Boolean)
+                || glTarget.judgeZone.length > 0) {
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.TRICK_TARGET_CARD_PICK,
+                    targetGeneralIndex: state.generals.indexOf(judgingGeneral),
+                    context: {
+                        trickType: 'dismantle',
+                        targetIndex: glTargetIdx,
+                        label: '刚烈',
+                    },
+                })
+                addLog(state, `【${name}】【刚烈】判定黑色，选择弃置【${glTargetName}】的一张牌`)
+            } else {
+                addLog(state, `【${name}】【刚烈】判定黑色，但【${glTargetName}】没有牌可弃`)
+            }
+            break
+        }
+        case 'tieqi': {
+            const isRed = judgeCard.suit === CardSuit.HEART || judgeCard.suit === CardSuit.DIAMOND
+            const tieqiTargetIdx = extraContext.tieqiTargetIndex as number
+            const tieqiTarget = state.generals[tieqiTargetIdx]
+            if (isRed) {
+                addLog(state, `【${name}】【铁骑】判定（${suitSymbol(judgeCard.suit)}${valueName(judgeCard.value)}）红色！【${getGeneralName(tieqiTarget)}】不能出闪`)
+                // 移除紧跟的 DODGE 响应
+                const dodgeIdx = state.pendingResponseQueue.findIndex(
+                    p => p.type === ResponseType.DODGE && p.targetGeneralIndex === tieqiTargetIdx
+                )
+                if (dodgeIdx >= 0) {
+                    state.pendingResponseQueue.splice(dodgeIdx, 1)
+                }
+                // 直接造伤（保留【火杀】/【雷杀】属性与“杀伤害”标记）
+                const killDmg = deps.calcKillDamage(state, judgingGeneral, tieqiTarget)
+                const tieqiCard = extraContext.attackCardId
+                    ? (findCardAnywhere(state, extraContext.attackCardId as string)
+                        ?? virtualCardRegistry.get(extraContext.attackCardId as string))
+                    : undefined
+                dealDamage(state, judgingGeneral, tieqiTarget, killDmg, extraContext.attackCardId as string,
+                    deps.slashDamageOpts(judgingGeneral, tieqiCard))
+            } else {
+                addLog(state, `【${name}】【铁骑】判定（${suitSymbol(judgeCard.suit)}${valueName(judgeCard.value)}）黑色，无效`)
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'tieqi_jie': {
+            const tieqiTargetIdx = extraContext.tieqiTargetIndex as number
+            const tieqiTarget = state.generals[tieqiTargetIdx]
+            if (tieqiTarget?.alive) {
+                const sameSuit = tieqiTarget.hand.filter(c => c.suit === judgeCard.suit)
+                const suitText = `${suitSymbol(judgeCard.suit)}`
+                if (sameSuit.length > 0) {
+                    // 由目标自己决定是否弃牌抵消，不能替其操作
+                    state.pendingResponseQueue.unshift({
+                        type: ResponseType.SKILL_PICK_CARD,
+                        targetGeneralIndex: tieqiTargetIdx,
+                        context: {
+                            skillId: 'machao_jie_tieqi_keep',
+                            skillName: '铁骑',
+                            description: `弃置一张${suitText}牌以抵消【铁骑】，否则不能使用【闪】响应此【杀】`,
+                            candidateCardIds: sameSuit.map(c => c.id),
+                            tieqiSuit: judgeCard.suit,
+                            attackerGeneralIndex: state.generals.indexOf(judgingGeneral),
+                            attackCardId: extraContext.attackCardId,
+                        },
+                    })
+                    addLog(state, `【${name}】【铁骑】判定（${suitText}${valueName(judgeCard.value)}）：【${getGeneralName(tieqiTarget)}】可弃置一张${suitText}牌抵消`)
+                } else {
+                    const dodgeIdx = state.pendingResponseQueue.findIndex(
+                        p => p.type === ResponseType.DODGE && p.targetGeneralIndex === tieqiTargetIdx
+                    )
+                    if (dodgeIdx >= 0) state.pendingResponseQueue.splice(dodgeIdx, 1)
+                    addLog(state, `【${name}】【铁骑】判定（${suitText}${valueName(judgeCard.value)}）：【${getGeneralName(tieqiTarget)}】无同花色牌，不能出闪`)
+                    const killDmg = deps.calcKillDamage(state, judgingGeneral, tieqiTarget)
+                    const tieqiCard = extraContext.attackCardId
+                        ? (findCardAnywhere(state, extraContext.attackCardId as string)
+                            ?? virtualCardRegistry.get(extraContext.attackCardId as string))
+                        : undefined
+                    dealDamage(state, judgingGeneral, tieqiTarget, killDmg, extraContext.attackCardId as string,
+                        deps.slashDamageOpts(judgingGeneral, tieqiCard))
+                }
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'luoshen': {
+            if (resolveLuoshenJudge(state, judgingGeneral, judgeCard)) {
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                    targetGeneralIndex: state.generals.indexOf(judgingGeneral),
+                    context: {
+                        skillId: 'zhenji_luoshen_continue',
+                        skillName: '洛神',
+                        description: '继续判定',
+                    },
+                })
+            }
+            break
+        }
+        case 'eight_trigrams': {
+            const isRed = judgeCard.suit === CardSuit.HEART || judgeCard.suit === CardSuit.DIAMOND
+            const isAoe = extraContext.pendingType === 'AOE_DODGE'
+            if (isRed) {
+                addLog(state, `【${name}】【八卦阵】判定红色！视为出闪`)
+                if (isAoe) {
+                    // 万箭齐发：shift 掉 AOE_DODGE pending
+                    const aoePendingIdx = state.pendingResponseQueue.findIndex(
+                        p => p.type === ResponseType.AOE_DODGE && p.targetGeneralIndex === state.generals.indexOf(judgingGeneral)
+                    )
+                    if (aoePendingIdx >= 0) {
+                        const aoeSourceIdx = pendingCtx(state.pendingResponseQueue[aoePendingIdx]).sourceGeneralIndex
+                        state.pendingResponseQueue.splice(aoePendingIdx, 1)
+                        // 士则（族陈群 / 族陈泰）：使用牌被响应
+                        deps.maybeShize(state, aoeSourceIdx === undefined ? undefined : state.generals[aoeSourceIdx])
+                    }
+                    addLog(state, `【${name}】抵挡万箭齐发`)
+                } else {
+                    // 杀：八卦阵成功视为打出一张【闪】，同样计入无双等需要多张闪的技能
+                    const dodgePendingIdx = state.pendingResponseQueue.findIndex(
+                        p => p.type === ResponseType.DODGE && p.targetGeneralIndex === state.generals.indexOf(judgingGeneral)
+                    )
+                    if (dodgePendingIdx >= 0) {
+                        const dodgePending = state.pendingResponseQueue[dodgePendingIdx]
+                        const dodgeCtx = pendingCtx(dodgePending)
+                        dodgeCtx.dodgesReceived = (dodgeCtx.dodgesReceived || 0) + 1
+                        const required = dodgeCtx.requiredDodges ?? 1
+                        if (dodgeCtx.dodgesReceived >= required) {
+                            // 先用 splice 精确移除 DODGE pending，避免 shift 移除错误元素
+                            state.pendingResponseQueue.splice(dodgePendingIdx, 1)
+                            addLog(state, `【${name}】成功防御【杀】`)
+                            // 处理武器效果（贯石斧/青龙偃月刀/猛进等）
+                            deps.handleDodgeSucceededAfterRemoval(state, judgingGeneral, dodgeCtx)
+                        } else {
+                            addLog(state, `【${name}】【八卦阵】视为出闪（${dodgeCtx.dodgesReceived}/${required}），还需继续响应`)
+                        }
+                    }
+                }
+            } else {
+                addLog(state, `【${name}】【八卦阵】判定黑色，判定失败`)
+                // 玩家仍可继续出闪或放弃
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'leiji': {
+            // ♠：2点雷电伤害；♣：张角回复1点体力，然后造成1点雷电伤害
+            const sourceIdx = extraContext.leijiSourceIndex as number
+            const source = state.generals[sourceIdx]
+            const leijiTargetIdx = (extraContext.leijiTargetIndex as number) ?? state.generals.indexOf(judgingGeneral)
+            const leijiTarget = state.generals[leijiTargetIdx]
+            if (source && leijiTarget) {
+                if (judgeCard.suit === CardSuit.SPADE) {
+                    addLog(state, `【${name}】【雷击】判定${cardFullName(judgeCard)}！【${getGeneralName(source)}】对【${getGeneralName(leijiTarget)}】造成2点雷电伤害`)
+                    dealDamage(state, source, leijiTarget, 2, undefined, { nature: 'thunder' })
+                } else if (judgeCard.suit === CardSuit.CLUB) {
+                    addLog(state, `【${name}】【雷击】判定${cardFullName(judgeCard)}！【${getGeneralName(source)}】回复1点体力，并对【${getGeneralName(leijiTarget)}】造成1点雷电伤害`)
+                    if (source.alive && source.hp > 0 && source.hp < source.maxHp) {
+                        recoverHp(state, source, 1)
+                    }
+                    dealDamage(state, source, leijiTarget, 1, undefined, { nature: 'thunder' })
+                } else {
+                    addLog(state, `【${name}】【雷击】判定${cardFullName(judgeCard)}，无效果`)
+                }
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'leiji_jie': {
+            addLog(state, `【${name}】【雷击】判定${cardFullName(judgeCard)}`)
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'huituo': {
+            // 恢拓（曹叡）：红色其回复1点体力；黑色其摸X张牌（X 为此伤害的伤害值）
+            const htIdx = extraContext.huituoOwnerIndex as number | undefined
+            const htTarget = htIdx !== undefined ? state.generals[htIdx] : undefined
+            if (!htTarget?.alive) break
+            const htRed = judgeCard.suit === CardSuit.HEART || judgeCard.suit === CardSuit.DIAMOND
+            if (htRed) {
+                if (htTarget.hp < htTarget.maxHp) {
+                    recoverHp(state, htTarget, 1)
+                    addLog(state, `【${getGeneralName(htTarget)}】因【恢拓】回复1点体力（${htTarget.hp}/${htTarget.maxHp}）`)
+                } else {
+                    addLog(state, `【${getGeneralName(htTarget)}】因【恢拓】判定红色，但体力已满`)
+                }
+            } else {
+                const htAmount = Math.max(1, (extraContext.huituoAmount as number) ?? 1)
+                const htDrawn = drawForGeneral(state, htTarget, htAmount)
+                htTarget.hand.push(...htDrawn)
+                addLog(state, `【${getGeneralName(htTarget)}】因【恢拓】判定黑色，摸${htDrawn.length}张牌`)
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'beige': {
+            // 悲歌（界蔡文姬）：判定花色决定效果；蔡文姬弃一张牌（引擎代选最便宜的一张）
+            const beigeOwnerIdx = extraContext.beigeOwnerIndex as number
+            const beigeOwner = state.generals[beigeOwnerIdx]
+            const beigeVictimIdx = extraContext.beigeVictimIndex as number
+            const beigeVictim = state.generals[beigeVictimIdx]
+            const beigeSourceIdx = extraContext.beigeSourceIndex as number
+            const beigeSource = beigeSourceIdx >= 0 ? state.generals[beigeSourceIdx] : undefined
+            let beigePaid: Card | undefined
+            if (beigeOwner?.alive) {
+                beigePaid = lowValueCard(beigeOwner)
+                if (beigePaid) {
+                    const pi = beigeOwner.hand.indexOf(beigePaid)
+                    if (pi >= 0) beigeOwner.hand.splice(pi, 1)
+                    state.discard.push(beigePaid)
+                    addLog(state, `【${getGeneralName(beigeOwner)}】【悲歌】弃置${cardFullName(beigePaid)}`)
+                }
+            }
+            if (judgeCard.suit === CardSuit.HEART) {
+                if (beigeVictim?.alive && beigeVictim.hp < beigeVictim.maxHp) {
+                    recoverHp(state, beigeVictim, 1)
+                    addLog(state, `【${getGeneralName(beigeVictim)}】因【悲歌】回复1点体力（${beigeVictim.hp}/${beigeVictim.maxHp}）`)
+                }
+            } else if (judgeCard.suit === CardSuit.DIAMOND) {
+                if (beigeVictim?.alive) {
+                    const bd = drawForGeneral(state, beigeVictim, 2)
+                    beigeVictim.hand.push(...bd)
+                    addLog(state, `【${getGeneralName(beigeVictim)}】因【悲歌】摸${bd.length}张牌`)
+                }
+            } else if (judgeCard.suit === CardSuit.CLUB) {
+                if (beigeSource?.alive) {
+                    let bdCount = 0
+                    for (let k = 0; k < 2; k++) {
+                        const dc = lowValueCard(beigeSource)
+                        if (!dc) break
+                        const di = beigeSource.hand.indexOf(dc)
+                        if (di >= 0) beigeSource.hand.splice(di, 1)
+                        state.discard.push(dc)
+                        bdCount += 1
+                    }
+                    addLog(state, `【${getGeneralName(beigeSource)}】因【悲歌】弃置${bdCount}张手牌`)
+                }
+            } else {
+                if (beigeSource?.alive) deps.flipGeneral(state, beigeSource, '悲歌')
+            }
+            if (beigeOwner?.alive && beigePaid) {
+                if (beigePaid.value === judgeCard.value) {
+                    const pi2 = state.discard.indexOf(beigePaid)
+                    if (pi2 >= 0) state.discard.splice(pi2, 1)
+                    beigeOwner.hand.push(beigePaid)
+                    addLog(state, `【${getGeneralName(beigeOwner)}】【悲歌】弃置牌与判定牌点数相同，获得${cardFullName(beigePaid)}`)
+                }
+                if (beigePaid.suit === judgeCard.suit) {
+                    const ji = state.discard.indexOf(judgeCard)
+                    if (ji >= 0) state.discard.splice(ji, 1)
+                    beigeOwner.hand.push(judgeCard)
+                    addLog(state, `【${getGeneralName(beigeOwner)}】【悲歌】弃置牌与判定牌花色相同，获得判定牌`)
+                }
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'chouce': {
+            const chouceOwner = (extraContext.chouceIndex as number)
+            const isBlack = judgeCard.suit === CardSuit.SPADE || judgeCard.suit === CardSuit.CLUB
+            if (isBlack) {
+                const cands = expAliveIdx(state, g => expHasAnyCard(g))
+                if (cands.length > 0) {
+                    state.pendingResponseQueue.unshift({
+                        type: ResponseType.SKILL_CHOOSE_TARGET,
+                        targetGeneralIndex: chouceOwner,
+                        context: {
+                            skillId: 'xizhicai_chouce_black', skillName: '筹策',
+                            description: '选择一名角色，弃置其区域里的一张牌',
+                            candidateIndices: cands, chouceOwnerIndex: chouceOwner,
+                        },
+                    })
+                }
+                addLog(state, `【${name}】【筹策】判定黑色：弃置一名角色区域里的一张牌`)
+            } else {
+                const cands = expAliveIdx(state)
+                if (cands.length > 0) {
+                    state.pendingResponseQueue.unshift({
+                        type: ResponseType.SKILL_CHOOSE_TARGET,
+                        targetGeneralIndex: chouceOwner,
+                        context: {
+                            skillId: 'xizhicai_chouce_red', skillName: '筹策',
+                            description: '选择一名角色，令其摸一张牌（先辅角色改为摸两张）',
+                            candidateIndices: cands,
+                        },
+                    })
+                }
+                addLog(state, `【${name}】【筹策】判定红色：令一名角色摸一张牌`)
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'zundi': {
+            // 尊嫡（崔琰）：判定黑色（♠♣）目标摸三张牌；红色（♥♦）目标可以移动场上的一张牌
+            const zdIdx = extraContext.zundiTargetIndex as number | undefined
+            const zdTarget = zdIdx !== undefined ? state.generals[zdIdx] : undefined
+            const zdBlack = judgeCard.suit === CardSuit.SPADE || judgeCard.suit === CardSuit.CLUB
+            if (zdBlack) {
+                if (zdTarget?.alive) {
+                    const zdDrawn = drawForGeneral(state, zdTarget, 3)
+                    zdTarget.hand.push(...zdDrawn)
+                    addLog(state, `【${name}】【尊嫡】判定${cardFullName(judgeCard)}（黑色），【${getGeneralName(zdTarget)}】摸${zdDrawn.length}张牌`)
+                } else {
+                    addLog(state, `【${name}】【尊嫡】判定${cardFullName(judgeCard)}（黑色），但目标已不在场`)
+                }
+            } else if (!zdTarget?.alive) {
+                addLog(state, `【${name}】【尊嫡】判定${cardFullName(judgeCard)}（红色），但目标已不在场`)
+            } else if (!state.generals.some(g => g.alive
+                && (Object.values(g.equip).some(Boolean) || g.judgeZone.length > 0))) {
+                addLog(state, `【${name}】【尊嫡】判定${cardFullName(judgeCard)}（红色），场上没有可移动的牌`)
+            } else {
+                addLog(state, `【${name}】【尊嫡】判定${cardFullName(judgeCard)}（红色），【${getGeneralName(zdTarget)}】可以移动场上的一张牌`)
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                    targetGeneralIndex: zdIdx!,
+                    context: {
+                        skillId: 'cuiyan_zundi_move',
+                        skillName: '尊嫡',
+                        description: '判定为红色：你可以移动场上的一张牌',
+                    },
+                })
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
+        case 'keshou': {
+            const isRed = judgeCard.suit === CardSuit.HEART || judgeCard.suit === CardSuit.DIAMOND
+            if (isRed) {
+                const khDrawn = drawForGeneral(state, judgingGeneral, 1)
+                judgingGeneral.hand.push(...khDrawn)
+                addLog(state, `【${name}】【恪守】判定红色（${cardFullName(judgeCard)}），摸${khDrawn.length}张牌`)
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            const resume = extraContext.keshouResume as
+                { attackerIndex: number; targetIndex: number; amount: number; cardId?: string; opts?: Record<string, unknown> } | undefined
+            if (resume && resume.amount > 0) {
+                const kAttacker = state.generals[resume.attackerIndex]
+                const kTarget = state.generals[resume.targetIndex]
+                if (kTarget?.alive) dealDamage(state, kAttacker ?? null, kTarget, resume.amount, resume.cardId, resume.opts)
+            }
+            break
+        }
+        case 'hongyi': {
+            const hyResume = extraContext.hongyiResume as
+                { attackerIndex: number; targetIndex: number; amount: number; cardId?: string; opts?: Record<string, unknown> } | undefined
+            const hyAttacker = hyResume ? state.generals[hyResume.attackerIndex] : undefined
+            const hyTarget = hyResume ? state.generals[hyResume.targetIndex] : undefined
+            const hyRed = judgeCard.suit === CardSuit.HEART || judgeCard.suit === CardSuit.DIAMOND
+            checkTiandu(state, judgingGeneral, judgeCard)
+            if (!hyResume || !hyTarget) break
+            let hyAmount = hyResume.amount
+            if (hyRed) {
+                if (hyTarget.alive) {
+                    const hyDrawn = drawForGeneral(state, hyTarget, 1)
+                    hyTarget.hand.push(...hyDrawn)
+                    addLog(state, `【${name}】【弘仪】判定红色，受伤角色【${getGeneralName(hyTarget)}】摸${hyDrawn.length}张牌`)
+                }
+            } else {
+                hyAmount = Math.max(0, hyAmount - 1)
+                addLog(state, `【${name}】【弘仪】判定黑色，此伤害-1（${hyResume.amount} → ${hyAmount}）`)
+            }
+            if (hyAmount > 0 && hyTarget.alive) {
+                dealDamage(state, hyAttacker ?? null, hyTarget, hyAmount, hyResume.cardId, hyResume.opts as any)
+            }
+            break
+        }
+        case 'piaoling': {
+            // 飘零（界小乔）：结束阶段判定，♥则置顶或交给一名角色
+            checkTiandu(state, judgingGeneral, judgeCard)
+            if (judgeCard.suit !== CardSuit.HEART) {
+                addLog(state, `【${name}】【飘零】判定${cardFullName(judgeCard)}不为♥，无效果`)
+                deps.advanceTurnGuarded(state)
+                break
+            }
+            if (!state.discard.includes(judgeCard)) {
+                addLog(state, `【${name}】【飘零】判定牌已不在弃牌堆，无法处理`)
+                deps.advanceTurnGuarded(state)
+                break
+            }
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: state.generals.indexOf(judgingGeneral),
+                context: {
+                    skillId: 'xiaoqiao_jie_piaoling',
+                    skillName: '飘零',
+                    description: '判定为♥：将判定牌置于牌堆顶，或交给一名角色',
+                    options: [
+                        { action: 'top', label: '将判定牌置于牌堆顶' },
+                        { action: 'give', label: '将判定牌交给一名角色' },
+                    ],
+                    piaolingCardId: judgeCard.id,
+                    piaolingOwnerIndex: state.generals.indexOf(judgingGeneral),
+                },
+            })
+            addLog(state, `【${name}】【飘零】判定${cardFullName(judgeCard)}为♥`)
+            break
+        }
+        case 'dingpin_sp': {
+            // 定品（SP陈群）：黑色则该角色摸已损失体力张牌并封锁，红色则陈群翻面
+            checkTiandu(state, judgingGeneral, judgeCard)
+            const dpOwner = state.generals[extraContext.dingpinSpOwnerIndex ?? -1]
+            if (!dpOwner?.alive) break
+            const dpBlack = judgeCard.suit === CardSuit.SPADE || judgeCard.suit === CardSuit.CLUB
+            if (dpBlack) {
+                const dpLost = Math.max(0, judgingGeneral.maxHp - judgingGeneral.hp)
+                const dpDrawn = dpLost > 0 ? drawForGeneral(state, judgingGeneral, dpLost) : []
+                judgingGeneral.hand.push(...dpDrawn)
+                const dpTargetIdx = state.generals.indexOf(judgingGeneral)
+                dpOwner.dingpinSpBlocked = [...(dpOwner.dingpinSpBlocked ?? []), dpTargetIdx]
+                addLog(state, `【${getGeneralName(judgingGeneral)}】【定品】判定${cardFullName(judgeCard)}为黑色，`
+                    + `摸${dpDrawn.length}张牌（已损失${dpLost}点体力），本回合不能再对其发动`)
+            } else {
+                addLog(state, `【${getGeneralName(judgingGeneral)}】【定品】判定${cardFullName(judgeCard)}为红色，`
+                    + `【${getGeneralName(dpOwner)}】翻面`)
+                deps.flipGeneral(state, dpOwner, '定品判定为红色')
+            }
+            break
+        }
+    }
+    maybeJieLeijiAfterJudge(state, judgingGeneral, judgeCard)
+    // 落英（界曹植）：判定牌生效后仍在弃牌堆时，其他角色的判定牌可被获得
+    askLuoying(state, [judgeCard], judgingGeneral)
+}
+
+export function checkTiandu(state: GameState, general: GeneralInstance, judgeCard: Card): void {
+    deps.checkZhuwei(state, general, judgeCard)
+    const def = getGeneralById(general.generalId)
+    const tiandu = def?.skills.find(s =>
+        s.id === 'guojia_tiandu' || s.id === 'guojia_jie_tiandu' || s.id === 'xizhicai_tiandu')
+    if (!tiandu) return
+    if (!state.discard.includes(judgeCard)) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(general),
+        context: {
+            skillId: tiandu.id,
+            skillName: '天妒',
+            description: `获得判定牌${cardFullName(judgeCard)}`,
+            tianduCardId: judgeCard.id,
+        },
+    })
+}
+
+/**
+ * 张角使用或打出【闪】后开雷击窗口（可选，目标为任意存活角色，含自己与敌方）。
+ * 判定由被指定的角色承担（可被鬼才/缓释/鬼道改判，并按该角色触发天妒）。
+ */
+export function maybeTriggerLeiji(state: GameState, general: GeneralInstance): void {
+    if (!general.alive) return
+    const isJieLeiji = hasSkill(general, 'zhangjiao_jie_leiji')
+    if (!hasSkill(general, 'zhangjiao_leiji') && !isJieLeiji) return
+    // 没有牌可判定时不开窗口，避免卡住 pending
+    if (state.deck.length === 0) return
+    const selfIdx = state.generals.indexOf(general)
+
+    // 界雷击①：使用/打出【闪】或使用【闪电】时，自己进行一次判定
+    if (isJieLeiji) {
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: selfIdx,
+            context: {
+                skillId: 'zhangjiao_jie_leiji',
+                skillName: '雷击',
+                description: '你可以进行一次判定',
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】可发动【雷击】进行一次判定`)
+        return
+    }
+
+    const candidateIndices = state.generals
+        .map((g, idx) => ({ g, idx }))
+        .filter(({ g, idx }) => g.alive && idx !== selfIdx)
+        .map(({ idx }) => idx)
+    if (candidateIndices.length === 0) return
+
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_LEIJI_TARGET,
+        targetGeneralIndex: selfIdx,
+        context: {
+            skillId: 'zhangjiao_leiji',
+            skillName: '雷击',
+            description: '令一名其他角色判定：♠则你对其造成2点雷电伤害；♣则你回复1点体力并对其造成1点雷电伤害',
+            candidateIndices,
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】可发动【雷击】，令一名其他角色判定`)
+}
+
+/**
+ * 界雷击②：张角的判定牌生效后，若为黑色，可令一名角色承担花色效果。
+ * 作为独立函数导出，延时锦囊判定也可复用。
+ */
+export function maybeJieLeijiAfterJudge(state: GameState, general: GeneralInstance, judgeCard: Card): void {
+    if (!general.alive || !hasSkill(general, 'zhangjiao_jie_leiji')) return
+    if (judgeCard.suit !== CardSuit.SPADE && judgeCard.suit !== CardSuit.CLUB) return
+    const candidates = state.generals
+        .map((g, idx) => ({ g, idx }))
+        .filter(({ g }) => g.alive)
+        .map(({ idx }) => idx)
+    if (candidates.length === 0) return
+    const selfIdx = state.generals.indexOf(general)
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: selfIdx,
+        context: {
+            skillId: 'zhangjiao_jie_leiji_after',
+            skillName: '雷击',
+            description: '判定为黑色：选择一名角色，♠造成2点雷电伤害；♣你回复1点体力并对其造成1点雷电伤害',
+            candidateIndices: candidates,
+            judgeCard,
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】【雷击】判定${cardFullName(judgeCard)}为黑色，可选择一名角色`)
+}

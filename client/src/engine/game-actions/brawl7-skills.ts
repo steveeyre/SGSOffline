@@ -1,0 +1,55 @@
+/**
+ * 羊徽瑜 · 弘仪。
+ *
+ * 弘仪的标记打在「造成伤害的角色」身上，到期时刻是羊徽瑜的下个回合开始，
+ * 所以清理点放在 turn-start-phase：谁的回合开始，就清掉以他为来源的标记。
+ * 伤害时机的判定在 damage.ts 里发起（判定结果要回灌到伤害值），
+ * 结算分支在 judge.ts 的 'hongyi' 分支。
+ */
+import { GameState, GeneralInstance } from 'sgsoffline-shared'
+import { addLog } from '../game-state'
+import { getGeneralName } from '../generals'
+import { registerSkillHandler } from '../skill-registry'
+import { hasSkill, indexOfGeneral } from './base'
+
+/** 弘仪（羊徽瑜）：出牌阶段限一次，标记一名其他角色直到自己的下个回合开始 */
+export function runYanghuiyuHongyi(
+    state: GameState,
+    general: GeneralInstance,
+    data: { targetIndices?: number[] },
+): { error: string } | void {
+    if (!hasSkill(general, 'yanghuiyu_hongyi')) return { error: '你没有此技能' }
+    if (general.skillsUsedThisTurn.includes('yanghuiyu_hongyi')) return { error: '本回合已发动过【弘仪】' }
+    const targetIdx = (data.targetIndices ?? [])[0]
+    const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
+    if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
+    const ownerIdx = indexOfGeneral(state, general)
+    general.skillsUsedThisTurn.push('yanghuiyu_hongyi')
+    // 同一时间只保留一个弘仪标记：再次发动时旧标记直接作废
+    clearHongyiMarksOf(state, ownerIdx)
+    target.hongyiOwnerIndex = ownerIdx
+    target.hongyiOwnerTurn = state.turnSerial
+    addLog(state, `【${getGeneralName(general)}】发动【弘仪】，令【${getGeneralName(target)}】直到下个回合开始，`
+        + '造成伤害时判定：红色则受伤角色摸一张牌，黑色则此伤害-1')
+}
+registerSkillHandler('yanghuiyu_hongyi', runYanghuiyuHongyi)
+
+/** 清掉以 ownerIdx 为来源的弘仪标记，返回清掉的个数 */
+export function clearHongyiMarksOf(state: GameState, ownerIdx: number): number {
+    let cleared = 0
+    for (const g of state.generals) {
+        if (g.hongyiOwnerIndex !== ownerIdx) continue
+        g.hongyiOwnerIndex = undefined
+        g.hongyiOwnerTurn = undefined
+        cleared++
+    }
+    return cleared
+}
+
+/** 弘仪的施加者已经失效（死亡 / 失去技能）时，标记随之作废 */
+export function hongyiOwnerActive(state: GameState, ownerIdx: number | undefined): GeneralInstance | undefined {
+    if (ownerIdx === undefined) return undefined
+    const owner = state.generals[ownerIdx]
+    if (!owner?.alive || !hasSkill(owner, 'yanghuiyu_hongyi')) return undefined
+    return owner
+}

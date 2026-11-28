@@ -1,13 +1,17 @@
 import {
     BasicCardName, CardCategory, CardSuit, Faction, GamePhase, SeatRole, TrickCardName, TurnPhase,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { createGeneralInstance } from '../../src/engine/game-state'
 import { getGeneralById } from '../../src/engine/generals'
 import { AI_PLAYER_ID, createLocalMatch } from '../../src/engine/local-match'
-import { macroBudget, macroOf, macroScore, macroSearchPlan, pickMacroReps } from '../../src/engine/ai-pimc'
+import { DECISION_NODE_CAP, macroBudget, macroOf, macroScore, macroSearchPlan, pickMacroReps } from '../../src/engine/ai-pimc'
 import { aiAct, takePlayTrace } from '../../src/engine/local-ai'
 import { loadPatchBank } from '../../src/engine/ai-variant'
 import { check, finishChecks } from '../harness'
+import {
+    emptyFunnelStat, emptyPhaseStats, emptySkillStats, mergeSkillStats, noteDecision, noteFunnel, noteMacros,
+    noteSkill, phaseOfDecision,
+} from '../../src/engine/search-stats'
 
 function card(id: string, name: any, suit: CardSuit, value: number, category = CardCategory.BASIC) {
     return { id, name, suit, value, category } as any
@@ -162,9 +166,108 @@ console.log('[阶段 B：三线分段采样]')
     const trace = takePlayTrace()
     loadPatchBank(null)
     const search = trace?.search ?? null
+    // 采样数按总步数预算反推（3 条线 × 28 plies → 3840/84 = 45），不再是固定的 80
     check('三线关键决策先粗筛再集中前两条', acted && search?.reps === 3
-        && search.probe === 16 && search.focus === 2 && search.samples === 80
-        && search.evaluated === 176, search)
+        && search.probe === 16 && search.focus === 2
+        && search.samples === 45 && search.evaluated === 106
+        && search.samples * search.reps * search.plies <= DECISION_NODE_CAP.complex, search)
+}
+
+console.log('[top-k 代表选择与漏斗计数]')
+{
+    const entries = [
+        { item: 'a', key: 'a', final: 50, plans: ['burst'] },
+        { item: 'b', key: 'b', final: 45, plans: ['burst'] },
+        { item: 'g', key: 'g', final: 30, plans: ['burst'] },
+        { item: 'd', key: 'd', final: 48, plans: ['defense'] },
+        { item: 'e', key: 'e', final: 40, plans: ['control'] },
+        { item: 'f', key: 'f', final: 10, plans: ['value'] },
+    ]
+    const funnel = emptyFunnelStat()
+    const reps = pickMacroReps(entries, 25, 3, { perMacro: 3, spread: 12 }, funnel)
+    check('top-k：低于门槛的候选不计入', funnel.candidates === 5, funnel.candidates)
+    check('top-k：同线次选在容差内保留，超出容差的丢弃并计数',
+        funnel.spreadDropped === 1 && funnel.gapSum === 5 && funnel.gapCount === 1, funnel)
+    check('top-k：总条数受 limit 限制并计数',
+        reps.length === 3 && funnel.limitDropped === 1, { keys: reps.map((r) => r.entry.key), funnel })
+    check('top-k：代表按先验降序排列', reps.map((r) => r.entry.key).join() === 'a,d,b', reps.map((r) => r.entry.key))
+
+    const quota = emptyFunnelStat()
+    pickMacroReps(entries, 25, 3, { perMacro: 1 }, quota)
+    check('top-k：同线配额被丢弃并计数', quota.perMacroDropped === 2, quota.perMacroDropped)
+}
+
+console.log('[搜索统计 schema]')
+{
+    const phases = emptyPhaseStats()
+    // 携带新字段的完整搜索对象：聚合只读老字段，新增字段不能改变分桶结果
+    const fullSearch = {
+        reps: 3, margin: 12, evaluated: 36, elapsedMs: 400, swapped: true,
+        algorithm: 'ismcts' as const,
+        expectimax: { branches: 2, model: 'average', nodes: 240 },
+        ismcts: { iterations: 48, simulated: 48, nodes: 20, maxDepth: 2 },
+    }
+    noteDecision(phases, 'play', fullSearch)
+    noteDecision(phases, 'discard', null)
+    noteDecision(phases, 'negate', null)
+    check('统计按阶段分桶：搜索只计入有搜索的阶段',
+        phases.play.searches === 1 && phases.discard.decisions === 1 && phases.discard.searches === 0
+        && phases.negate.decisions === 1)
+    check('改写率、代表数与分差按预期累加',
+        phases.play.swaps === 1 && phases.play.reps === 3 && phases.play.marginSum === 12)
+    check('新增搜索字段不改变聚合口径',
+        phases.play.evaluated === 36 && phases.play.elapsedMs === 400)
+
+    const macros: Record<string, { reps: number; chosen: number; priorSum: number; medianCount: number; medianSum: number }> = {}
+    noteMacros(macros, {
+        reps: 2, margin: 8, evaluated: 10, elapsedMs: 5, swapped: true,
+        details: [
+            { macro: 'burst', prior: 40, median: 120, chosen: true },
+            { macro: 'defense', prior: 30, median: null, chosen: false },
+        ],
+    })
+    check('宏线统计：推演缺失的线不计中位数',
+        macros.burst.reps === 1 && macros.burst.chosen === 1 && macros.burst.medianSum === 120
+        && macros.defense.reps === 1 && macros.defense.medianCount === 0)
+
+    const funnelStat = emptyFunnelStat()
+    noteFunnel(funnelStat, {
+        reps: 2, margin: 8, evaluated: 10, elapsedMs: 5, swapped: false,
+        funnel: { candidates: 6, buckets: 3, perMacroDropped: 1, spreadDropped: 2, limitDropped: 1, gapSum: 5, gapCount: 1 },
+    })
+    check('漏斗计数整体累加',
+        funnelStat.candidates === 6 && funnelStat.spreadDropped === 2 && funnelStat.gapSum === 5)
+
+    check('阶段判定：弃牌优先于窗口，窗口优先于回合阶段',
+        phaseOfDecision({ discard: {} }) === 'discard'
+        && phaseOfDecision({ window: 'negate', turnPhase: 'action' }) === 'negate'
+        && phaseOfDecision({ window: 'respond' }) === 'respond'
+        && phaseOfDecision({ turnPhase: 'action' }) === 'play'
+        && phaseOfDecision({ turnPhase: 'draw' }) === 'draw')
+}
+
+console.log('[技能发动统计]')
+{
+    const skills = emptySkillStats()
+    noteSkill(skills, 'draw', 'skill_tuxi_choose')
+    noteSkill(skills, 'draw', 'skill_tuxi_choose')
+    noteSkill(skills, 'prepare', 'skill_guanxing_arrange')
+    check('技能按阶段与 id 计数',
+        skills.draw.skill_tuxi_choose === 2 && skills.prepare.skill_guanxing_arrange === 1, skills)
+    check('未发动的阶段保持空桶', Object.keys(skills.judge).length === 0)
+
+    const merged = emptySkillStats()
+    mergeSkillStats(merged, skills)
+    mergeSkillStats(merged, skills)
+    check('技能统计可按批次合并',
+        merged.draw.skill_tuxi_choose === 4 && merged.prepare.skill_guanxing_arrange === 2, merged)
+    mergeSkillStats(merged, undefined)
+    check('空来源不影响合并结果', merged.draw.skill_tuxi_choose === 4)
+
+    // 技能按"回合阶段"归桶，不受响应窗口影响：摸牌阶段的突袭仍算摸牌
+    check('技能阶段不受响应窗口改写',
+        phaseOfDecision({ turnPhase: 'draw' }) === 'draw'
+        && phaseOfDecision({ window: 'respond', turnPhase: 'draw' }) === 'respond')
 }
 
 finishChecks('检查')

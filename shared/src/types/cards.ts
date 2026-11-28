@@ -1,0 +1,266 @@
+/**
+ * 基础枚举与卡牌定义：阵营 / 阶段 / 花色 / 牌名 / 装备槽，以及 Card、装备区、技能与武将定义。
+ */
+// ============================================================
+// 三国杀单机版 — 共享类型定义
+// ============================================================
+
+// ─────────────────────────────────────────────────────────────
+// 基础枚举
+// ─────────────────────────────────────────────────────────────
+
+/** 阵营 */
+export enum Faction {
+    WARM = 'warm',
+    COOL = 'cool',
+}
+
+/** 座位角色 */
+export enum SeatRole {
+    COMMANDER = 'commander',
+    FLANK_A = 'flank_a',
+    FLANK_B = 'flank_b',
+}
+
+/** 游戏阶段 */
+export enum GamePhase {
+    WAITING = 'waiting',
+    GENERAL_PICK = 'general_pick',
+    DEPLOY = 'deploy',
+    PLAYING = 'playing',
+    GAME_OVER = 'game_over',
+}
+
+/** 对局模式 */
+export enum GameMode {
+    CLASSIC = 'classic',
+    DOUDIZHU = 'doudizhu',
+    HUANLE_SHUANG = 'huanle_shuang',
+}
+
+/** 开局技能规则：limited=同一武将技能/武器效果每回合至多发动五次，unlimited=无限制 */
+export type SkillLimitRule = 'limited' | 'unlimited'
+
+/** 回合阶段 */
+export enum TurnPhase {
+    TURN_START = 'turn_start',
+    JUDGE = 'judge',
+    DRAW = 'draw',
+    ACTION = 'action',
+    DISCARD = 'discard',
+    TURN_END = 'turn_end',
+}
+
+/** 行动单元类型 */
+export enum ActionUnitType {
+    COMMANDER = 'commander',
+    FLANKS = 'flanks',
+}
+
+/** 卡牌花色 */
+export enum CardSuit {
+    SPADE = 'spade',
+    HEART = 'heart',
+    CLUB = 'club',
+    DIAMOND = 'diamond',
+}
+
+/** 卡牌类型大类 */
+export enum CardCategory {
+    BASIC = 'basic',
+    TRICK = 'trick',
+    EQUIPMENT = 'equipment',
+}
+
+/** 基本牌名 */
+export enum BasicCardName {
+    ATTACK = 'attack',
+    FIRE_SLASH = 'fire_slash',
+    THUNDER_SLASH = 'thunder_slash',
+    /** 冰杀（爬塔模式）：造成伤害时防止该伤害，改为弃置目标两张牌 */
+    ICE_SLASH = 'ice_slash',
+    /** 刺杀（爬塔模式）：被【闪】抵消时需弃一张牌，否则仍造成伤害 */
+    ASSASSINATE = 'assassinate',
+    DODGE = 'dodge',
+    PEACH = 'peach',
+    WINE = 'wine',
+}
+
+/** 锦囊牌子类型 */
+export enum TrickType {
+    INSTANT = 'instant',
+    DELAYED = 'delayed',
+}
+
+/** 锦囊牌名 */
+export enum TrickCardName {
+    DRAW_TWO = 'draw_two',
+    DISMANTLE = 'dismantle',
+    STEAL = 'steal',
+    DUEL = 'duel',
+    BARBARIANS = 'barbarians',
+    ARROWS = 'arrows',
+    PEACH_GARDEN = 'peach_garden',
+    HARVEST = 'harvest',
+    NEGATE = 'negate',
+    BORROW_SWORD = 'borrow_sword',
+    OVERINDULGENCE = 'overindulgence',
+    SUPPLY_SHORTAGE = 'supply_shortage',
+    FIRE_ATTACK = 'fire_attack',
+    IRON_CHAIN = 'iron_chain',
+    LIGHTNING = 'lightning',
+    /** 洞烛先机（爬塔模式）：卜算 2，然后摸 2 张 */
+    CANDLE = 'candle',
+    /** 逐近弃远（爬塔模式）：距离大于 1 弃置其一张牌，距离等于 1 获得其一张牌 */
+    NEAR_FAR = 'near_far',
+}
+
+/** 装备区槽位 */
+export enum EquipSlot {
+    WEAPON = 'weapon',
+    ARMOR = 'armor',
+    PLUS_HORSE = 'plus_horse',
+    MINUS_HORSE = 'minus_horse',
+}
+
+/** 装备牌名 */
+export enum EquipmentCardName {
+    // 武器
+    CROSSBOW = 'crossbow',               // 连弩
+    DOUBLE_SWORDS = 'double_swords',     // 雌雄双股剑
+    QINGGANG_SWORD = 'qinggang_sword',   // 青釭剑
+    ICE_SWORD = 'ice_sword',             // 寒冰剑
+    ZHANGBA_SPEAR = 'zhangba_spear',     // 丈八蛇矛
+    GREEN_DRAGON = 'green_dragon',       // 青龙偃月刀
+    STONE_AXE = 'stone_axe',             // 贯石斧
+    FANGTIAN_HALBERD = 'fangtian_halberd', // 方天画戟
+    KYLIN_BOW = 'kylin_bow',             // 麒麟弓
+    GUDING_BLADE = 'guding_blade',       // 古锭刀
+    ZHUQUE_FAN = 'zhuque_fan',           // 朱雀羽扇
+    // 防具
+    EIGHT_TRIGRAMS = 'eight_trigrams',    // 八卦阵
+    NIOH_SHIELD = 'nioh_shield',         // 仁王盾
+    VINE = 'vine',                       // 藤甲
+    SILVER_LION = 'silver_lion',         // 白银狮子
+    // 坐骑
+    PLUS_HORSE = 'plus_horse',           // +1 马
+    MINUS_HORSE = 'minus_horse',         // -1 马
+}
+
+/** 武将技能类型 */
+export enum SkillType {
+    ACTIVE = 'active',
+    PASSIVE = 'passive',
+    LOCKED = 'locked',
+    LIMITED = 'limited',
+    AWAKENED = 'awakened',
+}
+
+/** 技能触发时机 */
+export enum SkillTrigger {
+    ON_TURN_START = 'on_turn_start',
+    ON_DRAW_CARDS = 'on_draw_cards',
+    ON_USE_CARD = 'on_use_card',
+    ON_USED_AS_TARGET = 'on_used_as_target',
+    ON_DAMAGE_DEALT = 'on_damage_dealt',
+    ON_DAMAGE_RECEIVED = 'on_damage_received',
+    ON_HP_CHANGED = 'on_hp_changed',
+    ON_DYING = 'on_dying',
+    ON_KILLED = 'on_killed',
+    ON_TURN_END = 'on_turn_end',
+    ON_JUDGE = 'on_judge',
+    ON_DISCARD = 'on_discard',
+    ON_LOSE_EQUIP = 'on_lose_equip',
+    ACTIVE = 'active',
+}
+
+// ─────────────────────────────────────────────────────────────
+// 卡牌
+// ─────────────────────────────────────────────────────────────
+
+export interface Card {
+    id: string
+    suit: CardSuit
+    value: number           // 1(A) ~ 13(K)
+    category: CardCategory
+    name: BasicCardName | TrickCardName | EquipmentCardName
+    equipSlot?: EquipSlot
+    trickType?: TrickType
+    attackRange?: number    // 武器专属
+    /** 杀的属性：普通 / 火 / 雷 / 冰（仅杀类基本牌） */
+    nature?: 'normal' | 'fire' | 'thunder' | 'ice'
+    // 技能转换牌在判定区时保存原始身份（断粮/国色等）
+    originalName?: BasicCardName | TrickCardName | EquipmentCardName
+    originalCategory?: CardCategory
+    /** 被改写前的锦囊子类型：素材本身是延时锦囊时，恢复后仍是延时锦囊 */
+    originalTrickType?: TrickType
+    /** 虚视为的牌（如神速/长标），不进入弃牌堆 */
+    virtual?: boolean
+    /** 进入弃牌堆的回合序号（俭衣：本回合因弃置置入的防具牌） */
+    discardTurn?: number
+    /** 因装备替换进入弃牌堆的回合序号：不算作“弃置” */
+    replacedEquipTurn?: number
+    /** 被使用的回合序号与使用者下标（暮往等“因使用进入弃牌堆”的判定用） */
+    usedTurnSerial?: number
+    usedByIndex?: number
+    /** 刺【杀】：被【闪】抵消后须弃一张手牌，否则仍造成伤害 */
+    stab?: boolean
+    /** 佐军：不计入手牌上限，且不能使用或打出 */
+    zuojunTagged?: boolean
+    /** 暮往：本回合收回的牌，下一次失去时须弃一张牌 */
+    muwangTagged?: boolean
+    /** 烬灭：造成伤害后弃置目标手牌至与使用者相同 */
+    jinmieUserIndex?: number
+    /** 薪传（谋戏志才）：已触发过薪传的回合序号 */
+    xinchuanFiredTurn?: number
+    /** 连环（谋庞统）：本牌以此技能额外增加的目标下标 */
+    lianhuanExtraTargets?: number[]
+}
+
+// ─────────────────────────────────────────────────────────────
+// 武将
+// ─────────────────────────────────────────────────────────────
+
+export interface SkillDefinition {
+    id: string
+    name: string
+    description: string
+    type: SkillType
+    trigger?: SkillTrigger
+    /** 势力技：仅在该势力下可用（闪张辽/闪张郃的群、魏双形态） */
+    kingdomOnly?: 'wei' | 'shu' | 'wu' | 'qun'
+}
+
+export interface GeneralDefinition {
+    id: string
+    name: string
+    maxHp: number
+    /** 起始体力（缺省等于体力上限），用于 3/5、2/3 这类武将 */
+    startingHp?: number
+    /** 起始护甲（缺省为 0） */
+    startingArmor?: number
+    gender: 'male' | 'female'
+    kingdom: 'wei' | 'shu' | 'wu' | 'qun'
+    skills: SkillDefinition[]
+    /**
+     * 衍生技：觉醒、限定技、转化等途径「获得」的技能，开局并不拥有。
+     * 不能写进 `skills`——那会让 `generalHasSkill` 把它当成原生技能（展骥就曾这样错给）。
+     */
+    grantedSkills?: SkillDefinition[]
+    /**
+     * 可从「技能池」随机获得的技能 id（神孙权【驭衡】）。
+     * 只记 id：定义仍属各技能原本的武将，不在这里复制一份文本。
+     */
+    obtainableSkills?: string[]
+}
+
+// ─────────────────────────────────────────────────────────────
+// 武将实例（游戏中）
+// ─────────────────────────────────────────────────────────────
+
+export interface EquipZone {
+    [EquipSlot.WEAPON]?: Card
+    [EquipSlot.ARMOR]?: Card
+    [EquipSlot.PLUS_HORSE]?: Card
+    [EquipSlot.MINUS_HORSE]?: Card
+}

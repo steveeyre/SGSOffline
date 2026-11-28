@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { CARD_TOOLTIP, NO_TOOLTIP_CARDS } from '../data/tooltipData'
 import { getGeneralById, getSkillDefById } from '../engine/generals'
-import type { GeneralDefinition } from 'sgs3v3-shared'
+import type { GeneralDefinition } from 'sgsoffline-shared'
 
 // ── 通用 Tooltip state hook ──
 

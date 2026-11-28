@@ -32,6 +32,10 @@ import {
 } from './kb.mjs'
 
 const COMMANDS = ['run', 'screen', 'review', 'apply', 'ab', 'adopt', 'observe', 'reject', 'report', 'status']
+// 与 batch-selfplay.mjs 同源。武将池名会一路透传到 getGeneralPool()，
+// 而那里对未知值静默回落到经典池——不在这里拦住，`--pool luoshu` 这类
+// 已废弃的池名会安静地跑成 2013 池，整批产局作废。
+const POOLS = new Set(['classic2013', 'balance', 'balance_ext', 'brawl'])
 
 function parseFlags(argv) {
     const flags = {}
@@ -95,7 +99,7 @@ async function commandRun(flags) {
         playStride: num(flags.stride, 8),
         maxDecisionsPerGame: num(flags['max-decisions'], 400),
         maxSteps: 60000,
-        poolVersion: typeof flags.pool === 'string' ? flags.pool : undefined,
+        poolVersion: typeof flags.pool === 'string' ? flags.pool : 'brawl',
     }
     console.log(`产出 ${games} 局（种子 ${startSeed}..${startSeed + games - 1}，${workers} 进程）→ ${runDir}`)
     const summary = await runEngineBatch({ runDir, spec, seeds, workers, stage: 'run' })
@@ -569,7 +573,7 @@ async function commandAb(flags) {
             runId: abId, mode: 'ab', patchId: patch.id,
             abSeats: seats.map(({ side, focus, ...rest }) => rest),
             maxSteps: 60000,
-            poolVersion: typeof flags.pool === 'string' ? flags.pool : undefined,
+            poolVersion: typeof flags.pool === 'string' ? flags.pool : 'brawl',
         },
         seeds,
         workers,
@@ -784,7 +788,7 @@ function commandStatus() {
 function help() {
     console.log(`用法：node scripts/audit/pipeline.mjs <命令> [参数]
 
-  run       --games 200 --workers 4 [--seed 1000] [--stride 8] [--pool classic2013|luoshu|custom] [--run <id>]
+  run       --games 200 --workers 4 [--seed 1000] [--stride 8] [--pool brawl|classic2013|balance|balance_ext（默认 brawl）] [--run <id>]
   screen    --run <id> [--ratio 0.07] [--max 20000] [--clusters 8]
   review    --run <id> [--clusters 6] [--evidence-games 200] [--workers 4] [--max-hits 12]
             [--llm-clusters 4] [--llm on|off] [--compact] [--model <name>] [--num-ctx 8192] [--max-tokens 800]
@@ -813,6 +817,9 @@ function help() {
 async function main() {
     const [command, ...rest] = process.argv.slice(2)
     const flags = parseFlags(rest)
+    if (typeof flags.pool === 'string' && !POOLS.has(flags.pool)) {
+        fail(`未知武将池 ${flags.pool}（可选：${[...POOLS].join(' / ')}）`)
+    }
     if (!command || command === 'help' || command === '--help') {
         help()
         return

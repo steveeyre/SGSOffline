@@ -1,0 +1,280 @@
+/**
+ * autoExecute 型 pending 的处理表：这类询问不经过玩家，直接按 skillId 结算。
+ *
+ * 依赖方向：本文件不 import index；用到的 index 私有结算函数由 index.ts
+ * 用 initAutoExecute 注入，保持 index → auto-execute 单向。
+ */
+import { ResponseType, TurnPhase, Card, GameState, GeneralInstance, PendingResponse } from 'sgsoffline-shared'
+import { addLog, getActiveGeneral } from '../game-state'
+import { drawCards } from '../deck'
+import { cardFullName } from '../card-utils'
+import { getGeneralName } from '../generals'
+import { pendingCtx, type PendingContext } from '../pending-context'
+import type { ResponseHandler } from '../skill-registry'
+import { beginActionPhase, enterDiscardPhaseOrSkip, finishTurn, proceedAfterShuomeng } from '../turn-manager'
+import { hasCardInArea, indexOfGeneral } from './base'
+import { dealDamage, drawForGeneral, loseHp } from './damage'
+
+/** 自动执行表用到的 index.ts 私有结算函数（签名由调用处约束，这里只保证可调用） */
+export interface AutoExecuteDeps {
+    advanceTurnGuarded: (...args: any[]) => any
+    drawTwoCount: (...args: any[]) => any
+    expirePingjian: (...args: any[]) => any
+    handleTrickCard: (...args: any[]) => any
+    juetaoStep: (...args: any[]) => any
+    lanjiangDrawStep: (...args: any[]) => any
+    maybeXianyingEnd: (...args: any[]) => any
+    resolveMoukuiJingAfter: (...args: any[]) => any
+    resolveXiantuCost: (...args: any[]) => any
+    resumeAfterBizheng: (...args: any[]) => any
+    resumeSheyanExtra: (...args: any[]) => any
+    resumeXuanqiuExtra: (...args: any[]) => any
+    respondSunshaoBizhengTarget: (...args: any[]) => any
+    useVirtualDuel: (...args: any[]) => any
+    xiaofanAfter: (...args: any[]) => any
+    zuojunCleanupUse: (...args: any[]) => any
+    zuojunUseNextStep: (...args: any[]) => any
+}
+
+let deps: AutoExecuteDeps
+
+/** index.ts 在模块末尾注入依赖；自动执行只在运行期触发，晚于注入 */
+export function initAutoExecute(d: AutoExecuteDeps): void {
+    deps = d
+}
+
+/** index 里零散补充的条目（如玄注结算）走这里登记，避免表被外部改写 */
+export function registerAutoExecute(skillId: string, handler: (state: GameState, general: GeneralInstance) => void): void {
+    AUTO_EXECUTE_HANDLERS[skillId] = handler as never
+}
+
+export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: GeneralInstance, pending: PendingResponse, ctx: PendingContext) => void> = {
+    // 佐军（谋沮授）：依次尝试使用本次摸到的牌，最后弃置未使用的牌
+    'jushou_mou_zuojun_use_next': (state, general, pending, ctx) => {
+        deps.zuojunUseNextStep(state, general, ctx)
+    },
+
+    'jushou_mou_zuojun_cleanup': (state, general, pending, ctx) => {
+        deps.zuojunCleanupUse(state, general, ctx)
+    },
+
+    // 离叛（承许攸）：额外出牌阶段结束后的收尾
+    'xuyou_cheng_lipan_finish': (state) => {
+        finishTurn(state)
+    },
+
+    // 嚣翻（彭羕）：此牌结算结束后依次弃置判定区 / 装备区 / 手牌
+    'pengyang_xiaofan_after': (state, general) => {
+        deps.xiaofanAfter(state, general)
+    },
+
+    'xushao_pingjian_expire': (state, general, pending, ctx) => {
+        deps.expirePingjian(state, general, 'damage')
+    },
+
+    'wuyan_lanjiang_resume': (state, general, pending, ctx) => {
+        deps.lanjiangDrawStep(state, ctx.lanjiangOwnerIndex as number,
+            ((ctx.lanjiangEligible as number[] | undefined) ?? []).slice(),
+            (ctx.lanjiangYes as number) ?? 1)
+    },
+
+    'huanggai_kurou_draw': (state, general, pending, ctx) => {
+        if (general.alive) {
+            const drawn = drawCards(state, 2)
+            general.hand.push(...drawn)
+            addLog(state, `【${getGeneralName(general)}】苦肉结算：摸了2张牌`)
+        }
+    },
+
+    'sunqian_shuomeng_wuzhong': (state, general, pending, ctx) => {
+        if (general.alive) {
+            const drawn = drawCards(state, deps.drawTwoCount(state, general))
+            general.hand.push(...drawn)
+            addLog(state, `【${getGeneralName(general)}】视为使用【无中生有】，摸了 ${drawn.length} 张牌`)
+        }
+        if (ctx.atActionEnd) proceedAfterShuomeng(state)
+        else deps.advanceTurnGuarded(state)
+    },
+
+    'huanggai_zhaxiang_draw': (state, general, pending, ctx) => {
+        if (general.alive) {
+            const drawn = drawCards(state, 3)
+            general.hand.push(...drawn)
+            addLog(state, `【${getGeneralName(general)}】诈降结算：摸了${drawn.length}张牌`)
+        }
+    },
+
+    'chengong_mingce_draw': (state, general, pending, ctx) => {
+        const mcOther = state.generals[ctx.mingceDrawOtherIndex as number]
+        if (general.alive) {
+            const mcOwn = drawCards(state, 1)
+            general.hand.push(...mcOwn)
+            addLog(state, `【${getGeneralName(general)}】【明策】摸1张牌`)
+        }
+        if (mcOther?.alive) {
+            const mcOtherDrawn = drawCards(state, 1)
+            mcOther.hand.push(...mcOtherDrawn)
+            addLog(state, `【${getGeneralName(mcOther)}】因【明策】摸1张牌`)
+        }
+    },
+
+    'sunce_jiang_jie_gain': (state, general, pending, ctx) => {
+        const jjGainId = ctx.jiangJieCardId as string
+        const jjGainIdx = state.discard.findIndex(c => c.id === jjGainId)
+        if (general.alive && jjGainIdx >= 0) {
+            const jjGainCard = state.discard.splice(jjGainIdx, 1)[0]
+            general.hand.push(jjGainCard)
+            addLog(state, `【${getGeneralName(general)}】【激昂】获得${cardFullName(jjGainCard)}`)
+        }
+    },
+
+    'yuejin_xiaoguo_apply': (state, general, pending, ctx) => {
+        const src = state.generals[ctx.xiaoguoSourceIndex as number]
+        const tgt = state.generals[ctx.xiaoguoTargetIndex as number]
+        if (tgt?.alive) dealDamage(state, src ?? null, tgt, 1)
+    },
+
+    'dongyun_sheyan_extra': (state, general, pending, ctx) => {
+        deps.resumeSheyanExtra(state, ctx)
+    },
+
+    'fuwan_jie_moukui_settle': (state, general, pending, ctx) => {
+        const mkCard = ctx.moukuiJingSettleCard as Card | undefined
+        if (mkCard) deps.resolveMoukuiJingAfter(state, mkCard)
+    },
+
+    'fuhuanghou_xuanqiu_extra': (state, general, pending, ctx) => {
+        deps.resumeXuanqiuExtra(state, ctx)
+    },
+
+    'caomao_juetao_next': (state, general, pending, ctx) => {
+        const jtCaster = state.generals[(ctx.juetaoCastIndex as number) ?? -1]
+        if (jtCaster?.alive) {
+            deps.juetaoStep(state, jtCaster, ctx.juetaoTargetIndex as number,
+                (ctx.juetaoUsed as number) ?? 0)
+        }
+    },
+
+    'zhanghe_qiaobian_resume': (state, general, pending, ctx) => {
+        const zbActive = getActiveGeneral(state)
+        if (!zbActive) return
+        if (state.pendingResponseQueue.length > 0) {
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: indexOfGeneral(state, zbActive),
+                context: { skillId: 'zhanghe_qiaobian_resume', autoExecute: true },
+            })
+        }
+        enterDiscardPhaseOrSkip(state, zbActive)
+    },
+
+    'zhangchunhua_jianmie_duel': (state, general, pending, ctx) => {
+        if (state.pendingResponseQueue.length > 0) {
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: pending.targetGeneralIndex,
+                context: {
+                    skillId: 'zhangchunhua_jianmie_duel',
+                    autoExecute: true,
+                    jianmieDuelUserIndex: ctx.jianmieDuelUserIndex,
+                    jianmieDuelTargetIndex: ctx.jianmieDuelTargetIndex,
+                },
+            })
+            return
+        }
+        const jmUser = state.generals[ctx.jianmieDuelUserIndex as number]
+        if (jmUser?.alive) {
+            deps.useVirtualDuel(state, jmUser, ctx.jianmieDuelTargetIndex as number, '翦灭')
+        }
+    },
+
+    'zhangsong_xiantu_cost': (state, general, pending, ctx) => {
+        deps.resolveXiantuCost(state, general)
+    },
+
+    'zhangsong_xiantu_resume': (state, general, pending, ctx) => {
+        const xtActive = getActiveGeneral(state)
+        if (xtActive) enterDiscardPhaseOrSkip(state, xtActive)
+    },
+
+    'chengpu_lihuo_cost': (state, general, pending, ctx) => {
+        if (general.alive) {
+            const damaged = !!general.lihuoDamaged
+            general.lihuoFirePhase = false
+            general.lihuoDamaged = false
+            if (damaged) {
+                loseHp(state, general, 1)
+                addLog(state, `【${getGeneralName(general)}】【疠火】反噬，失去1点体力`)
+            }
+        }
+    },
+
+    'chengpu_jie_lihuo_cost': (state, general, pending, ctx) => {
+        if (general.alive) {
+            const damaged = !!general.lihuoDamaged
+            general.lihuoFirePhase = false
+            general.lihuoDamaged = false
+            if (damaged) {
+                if (hasCardInArea(general)) {
+                    state.pendingResponseQueue.unshift({
+                        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                        targetGeneralIndex: state.generals.indexOf(general),
+                        context: {
+                            skillId: 'chengpu_jie_lihuo_cost',
+                            skillName: '疠火',
+                            description: '此【杀】造成过伤害，选择一项',
+                            options: [
+                                { action: 'discard', label: '弃置一张牌' },
+                                { action: 'loseHp', label: '失去1点体力' },
+                            ],
+                        },
+                    })
+                } else {
+                    loseHp(state, general, 1)
+                    addLog(state, `【${getGeneralName(general)}】【疠火】没有牌可弃，失去1点体力`)
+                }
+            }
+        }
+    },
+
+    'fazheng_jie_xuanhuo_resume': (state, general, pending, ctx) => {
+        const owner = state.generals[(ctx.xuanhuoResumeIndex as number) ?? -1]
+        if (!owner?.alive) return
+        if (ctx.xuanhuoSkipAction) enterDiscardPhaseOrSkip(state, owner)
+        else beginActionPhase(state, owner)
+    },
+
+    'fazheng_xuanhuo_resume': (state, general, pending, ctx) => {
+        // 眩惑出杀结算完毕：队列空了就把当前回合角色送回出牌阶段
+        if (state.turnPhase === TurnPhase.DRAW) {
+            const xhResume = getActiveGeneral(state)
+            if (xhResume?.alive) beginActionPhase(state, xhResume)
+        }
+        return
+    },
+
+    'extra_target_use': (state, general, pending, ctx) => {
+        // 巧说（界简雍）：本牌额外指定的目标，在结算完成后单独再结算一次
+        const etSource = state.generals[ctx.extraSourceIndex as number]
+        const etTarget = state.generals[ctx.extraTargetIndex as number]
+        const etCard = state.discard.find(c => c.id === ctx.extraCardId)
+            ?? etSource?.hand.find(c => c.id === ctx.extraCardId)
+        if (etSource?.alive && etTarget?.alive && etCard) {
+            deps.handleTrickCard(state, etSource, etCard, -1, [etTarget], { __sheyanSecond: true })
+        }
+    },
+}
+
+const AUTO_EXECUTE_HANDLERS_BATCH2 = {
+    'zhoubuyi_shiji_finish': (state: GameState) => {
+        deps.advanceTurnGuarded(state)
+    },
+    'qinlang_xianying_end_finish': (state: GameState) => {
+        if (deps.maybeXianyingEnd(state)) return
+        deps.advanceTurnGuarded(state)
+    },
+}
+
+for (const [skillId, handler] of Object.entries(AUTO_EXECUTE_HANDLERS_BATCH2)) {
+    AUTO_EXECUTE_HANDLERS[skillId] = handler
+}

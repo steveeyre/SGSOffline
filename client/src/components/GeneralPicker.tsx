@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { GeneralDefinition } from 'sgs3v3-shared'
+import { GeneralDefinition } from 'sgsoffline-shared'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from './Tooltip'
 import './GeneralPicker.css'

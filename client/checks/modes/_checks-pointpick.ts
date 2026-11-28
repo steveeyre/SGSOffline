@@ -1,4 +1,4 @@
-import { Faction, GamePhase } from 'sgs3v3-shared'
+import { Faction, GamePhase } from 'sgsoffline-shared'
 import { GENERALS } from '../../src/engine/generals'
 import { oddityCatalog } from '../../src/engine/oddity'
 import { aiPairDraft, getPairGeneralPool, getPairPointPickPool } from '../../src/modes/HappyPair/pair-draft'
@@ -15,7 +15,8 @@ assert(pairPool.map((g) => g.id).join(',') === expectedIds.join(','),
     '欢乐成双点将池按 generals.ts 的 GENERALS 定义顺序排列')
 assert(pairPool.length === getPairGeneralPool().length, `点将池覆盖模式全池（${pairPool.length} 名）`)
 assert(new Set(pairPool.map((g) => g.id)).size === pairPool.length, '点将池无重复')
-assert(!pairPool.some((g) => g.id === 'wenpin' || g.id === 'zhugejin'), '点将池同样剔除文聘、诸葛瑾')
+assert(pairPool.some((g) => g.id === 'wenpin') && pairPool.some((g) => g.id === 'zhugejin_jie'),
+    '点将池包含文聘、诸葛瑾')
 
 const landlordPool = getLandlordPointPickPool()
 assert(landlordPool.map((g) => g.id).join(',') === orderIds

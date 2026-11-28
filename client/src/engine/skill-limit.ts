@@ -1,4 +1,4 @@
-import type { GameState, GeneralInstance } from 'sgs3v3-shared'
+import type { GameState, GeneralInstance } from 'sgsoffline-shared'
 
 /** 同一武将技能 / 武器效果每回合的发动上限（开局“限五次”规则） */
 export const SKILL_USE_LIMIT = 5

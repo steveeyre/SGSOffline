@@ -6,12 +6,12 @@
  * missed-kill 失误统计也跟着失真。所有伤害源汇总到这里，以后改口径只改这一处。
  */
 import {
-    BasicCardName, Card, EquipmentCardName, GameState, TrickCardName,
-} from 'sgs3v3-shared'
+    BasicCardName, Card, EquipmentCardName, Faction, GameMode, GameState, SeatRole, TrickCardName,
+} from 'sgsoffline-shared'
 import { getActiveGeneral, getAttackRange } from './game-state'
-import { guessHand } from './ai-memory'
-import { predictDuel } from './ai-forecast'
-import { isSlashCard } from './card-utils'
+import { guessHand, knownSuits } from './ai-memory'
+import { predictDuel, evaluateAoe } from './ai-forecast'
+import { isBlackCard, isSlashCard } from './card-utils'
 
 export interface LethalLine {
     /** 本回合手牌能兑现的最大单点伤害（含【酒】加成） */
@@ -52,7 +52,22 @@ export function lethalLine(
         if (target.hp <= damage) sources.push(label)
     }
 
-    if ((opts.canSlash ?? true) && slashes.length > 0
+    // 防具能让整张【杀】打不出去：仁王盾挡黑杀、藤甲挡普通杀。口径必须与候选生成侧的
+    // slashCandidates / slashTargetValue 完全一致，否则斩杀线会宣称一条根本报不出来的路径，
+    // AI 在「已进入斩杀线」下却只剩摸牌可选（自对弈 seed 0 step 241、seed 5 step 195）。
+    const slashLands = (card: Card): boolean => {
+        const armor = target.equip.armor?.name
+        const weapon = active.equip.weapon?.name
+        if (armor === EquipmentCardName.VINE) {
+            const matches = card.name === BasicCardName.FIRE_SLASH
+                || card.name === BasicCardName.THUNDER_SLASH
+                || weapon === EquipmentCardName.ZHUQUE_FAN
+            if (!matches && weapon !== EquipmentCardName.QINGGANG_SWORD) return false
+        }
+        if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(card)) return false
+        return true
+    }
+    if ((opts.canSlash ?? true) && slashes.some(slashLands)
         && getAttackRange(active, target, state.generals).inRange) {
         lethalIf('杀', (opts.slashDamage ?? 1) + (opts.wineReady ? 1 : 0))
     }
@@ -69,12 +84,108 @@ export function lethalLine(
         ]
         for (const [name, label, answer] of aoe) {
             if (!hand.some((c) => c.name === name)) continue
-            if (1 - guessHand(state, playerId, targetIndex).atLeastOne(answer) >= 0.5) lethalIf(label, 1)
+            if (1 - guessHand(state, playerId, targetIndex).atLeastOne(answer) < 0.5) continue
+            // 群体牌会连自己人一起打：己方主帅也接不住时，这一发先把自家主帅送掉，
+            // 主帅阵亡直接判负，不是能走的斩杀路径。接不接得住交给 evaluateAoe 判
+            // （含卫境/龙胆/武圣/帷幕/八卦/藤甲），自己数手牌会把带转化技能的队友误判成接不住
+            // （自对弈 seed 59 step 129：吕布的南蛮打得到庞德，但自家 1 血刘备同样接不住）。
+            if (evaluateAoe(state, playerId, answer === 'slash' ? 'barbarians' : 'arrows',
+                hand.find((c) => c.name === name)).ownCommanderLethal >= 0.5) continue
+            lethalIf(label, 1)
         }
     }
-    // 火攻要目标有手牌可展示，代价是随后弃一张同花色牌
-    if (target.hand.length > 0 && hand.some((c) => c.name === TrickCardName.FIRE_ATTACK)) {
-        lethalIf('火攻', 1)
+    // 火攻要目标有手牌可展示，代价是随后弃一张同花色牌。命中率与手牌数门槛必须与候选侧
+    // 的火攻分支一致（手牌 ≥3 且命中 ≥0.5），否则斩杀线会算出一条报不出来的路径
+    // （自对弈 seed 14 step 485：姜维只剩 2 张手牌，火攻整条不报价）。
+    const fireAttack = hand.find((c) => c.name === TrickCardName.FIRE_ATTACK)
+    if (fireAttack && target.hand.length > 0 && hand.length >= 3) {
+        const mySuits = new Set(hand.map((c) => c.suit))
+        const suitCover = mySuits.size / 4
+        const guess = guessHand(state, playerId, targetIndex)
+        const guaranteed = [...knownSuits(state, targetIndex)].some((suit) => mySuits.has(suit))
+        const chance = guaranteed ? 1 : guess.unknown === 0 ? 0 : 1 - Math.pow(1 - suitCover, guess.unknown)
+        if (chance >= 0.5) lethalIf('火攻', 1)
     }
     return { maxDamage, lethal: sources.length > 0, sources }
+}
+
+/**
+ * 打死这名角色是否直接结束对局。
+ *
+ * 汇总层原来只算「这一击打出多少伤害」，于是能把敌方主帅打死的【万箭齐发】会
+ * 因为「己方也要掉血、净收益不为正」被当成亏牌丢掉 —— 而三 3v3 是主帅阵亡即结束，
+ * 这一发是赢下整局的一击，不是一次普通伤害。判定口径与 game-state 的 checkGameOver 一致。
+ */
+export function killEndsGame(state: GameState, targetIndex: number): boolean {
+    const target = state.generals[targetIndex]
+    if (!target?.alive) return false
+    // 欢乐成双：某方全员阵亡才结束，单个角色阵亡不决定胜负
+    if (state.mode === GameMode.HUANLE_SHUANG) {
+        return state.generals.every((g) => g.faction !== target.faction || g === target || !g.alive)
+    }
+    if (state.mode === GameMode.DOUDIZHU) {
+        // 地主（暖色）阵亡即农民胜；农民要全部阵亡才算地主胜
+        if (target.faction === Faction.WARM) return true
+        return state.generals.every((g) => g.faction !== Faction.COOL || g === target || !g.alive)
+    }
+    return target.seatRole === SeatRole.COMMANDER
+}
+
+export interface ResponseOdds {
+    /** 闪 / 防具挡下 */
+    block: number
+    /** 打死后被桃救回（含自救与队友） */
+    rescue: number
+    /** 锦囊伤害被无懈 */
+    negate: number
+    /** 三层响应都没发生：这一击真的兑现 */
+    land: number
+}
+
+/**
+ * 三类响应按独立近似连乘：任一环节挡下，这一击就不兑现。
+ * 斩杀窗口用它把「能杀」折成「真能杀掉」，而不是把一次命中当成一次击杀。
+ */
+export function landChance(block: number, rescue: number, negate: number): number {
+    const miss = (p: number): number => (Number.isFinite(p) ? Math.min(1, Math.max(0, p)) : 0)
+    const land = (1 - miss(block)) * (1 - miss(rescue)) * (1 - miss(negate))
+    return Math.round(land * 10000) / 10000
+}
+
+/** 打死之后的桃救援概率：同阵营任一存活者手里有桃就算救回，各自独立近似 */
+export function rescueChance(state: GameState, playerId: string, targetIndex: number): number {
+    const target = state.generals[targetIndex]
+    if (!target?.alive) return 0
+    let miss = 1
+    for (let index = 0; index < state.generals.length; index++) {
+        const g = state.generals[index]
+        if (!g?.alive || g.faction !== target.faction || g.hand.length === 0) continue
+        miss *= 1 - guessHand(state, playerId, index).atLeastOne('peach')
+    }
+    return Math.round((1 - miss) * 10000) / 10000
+}
+
+/** 敌方阵营还能拿出无懈的概率：任何一名存活敌人挡住，锦囊伤害就落空 */
+export function enemyNegateChance(state: GameState, playerId: string): number {
+    const myFaction = state.players[playerId]?.faction
+    let miss = 1
+    for (let index = 0; index < state.generals.length; index++) {
+        const g = state.generals[index]
+        if (!g?.alive || g.faction === myFaction || g.hand.length === 0) continue
+        miss *= 1 - guessHand(state, playerId, index).atLeastOne('negate')
+    }
+    return Math.round((1 - miss) * 10000) / 10000
+}
+
+/** 一击的兑现概率：闪/防具 → 桃救 → 无懈，逐层折算到同一个分数上 */
+export function responseOdds(
+    state: GameState,
+    playerId: string,
+    targetIndex: number,
+    opts: { block?: number; trick?: boolean } = {},
+): ResponseOdds {
+    const block = opts.block ?? 0
+    const rescue = rescueChance(state, playerId, targetIndex)
+    const negate = opts.trick ? enemyNegateChance(state, playerId) : 0
+    return { block, rescue, negate, land: landChance(block, rescue, negate) }
 }

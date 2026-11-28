@@ -1,4 +1,4 @@
-import { BattleSideStats, BattleStats, Card, Faction, GameState, GeneralInstance, LogMeta } from 'sgs3v3-shared'
+import { BattleSideStats, BattleStats, Card, Faction, GameState, GeneralInstance, LogMeta } from 'sgsoffline-shared'
 
 /** 本局战绩累计：赛后结算页读取，结算过程中只累加、不回溯 */
 function blankSide(): BattleSideStats {

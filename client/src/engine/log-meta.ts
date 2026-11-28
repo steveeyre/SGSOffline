@@ -1,4 +1,4 @@
-import type { GameState, GeneralInstance, LogMeta } from 'sgs3v3-shared'
+import type { GameState, GeneralInstance, LogMeta } from 'sgsoffline-shared'
 import { getGeneralById, getSkillDefById } from './generals'
 
 /**

@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useGameStore } from './store/gameStore'
-import { GamePhase } from 'sgs3v3-shared'
+import { GamePhase } from 'sgsoffline-shared'
 import LobbyPage from './pages/LobbyPage'
 import GeneralPickPage from './pages/GeneralPickPage'
 import LandlordPickPage from './modes/FightTheLandlord/LandlordPickPage'
@@ -9,6 +9,7 @@ import GamePage from './pages/GamePage'
 import HotseatGamePage from './pages/HotseatGamePage'
 import GameOverPage from './pages/GameOverPage'
 import ReviewPage from './pages/ReviewPage'
+import RoguelikePage from './modes/Roguelike/RoguelikePage'
 import { hasResumeSave, isLocalMatchActive, resumeLocalMatch } from './engine/local-dispatch'
 
 /** 当前路由：file:// 下是 hash 路由，开发服务器下是普通路径 */
@@ -63,6 +64,7 @@ export default function App() {
                 }
             />
             <Route path="/gameover" element={<GameOverPage />} />
+            <Route path="/roguelike" element={<RoguelikePage />} />
             <Route path="/review" element={<ReviewPage />} />
             <Route path="/review/:id" element={<ReviewPage />} />
         </Routes>

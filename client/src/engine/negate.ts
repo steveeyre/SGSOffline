@@ -1,4 +1,4 @@
-import { GameState, TrickCardName } from 'sgs3v3-shared'
+import { GameState, TrickCardName } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from './game-state'
 import { anyoneHasNegate, canRespondNegate, cardDisplayName } from './card-utils'
 import { getGeneralName } from './generals'

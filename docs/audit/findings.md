@@ -1,6 +1,6 @@
 # 首轮静态发现（自动生成）
 
-生成时间：2026-11-16T14:06:55.471Z
+生成时间：2026-11-26T07:54:23.139Z
 
 > 这些是“需要人工确认”的线索，不是已判定的 bug。修改武将实现前逐条与作者确认。
 
@@ -25,7 +25,7 @@
 - 变体文本：锁定技，①当你使用【杀】指定一名角色为目标后，其需连续使用两张【闪】才能抵消；②当你使用【决斗】指定其他角色为目标后，或成为其他角色使用【决斗】的目标后，其每次响应需连续打出两张【杀】。
 - 基 id `lvbu_wushuang`（吕布）：锁定技，你使用【杀】时目标需打出两张【闪】才能抵消；你使用/成为【决斗】目标时，对方每次需打出两张【杀】。
 - 基 id `lvbu_wushuang`（界吕布）：锁定技，你使用【杀】时目标需打出两张【闪】才能抵消；你使用/成为【决斗】目标时，对方每次需打出两张【杀】。
-- 引用：字面 0 / 基 id 22 / AI 5
+- 引用：字面 0 / 基 id 27 / AI 5
 
 ### 界孙乾 / 谦雅 `sunqian_jie_qianya`
 
@@ -49,25 +49,19 @@
 
 - 变体文本：锁定技，①你使用锦囊牌无距离限制；②当其他角色弃置你装备区里的防具牌时，取消之。
 - 基 id `huangyueying_qicai`（黄月英）：锁定技，你使用锦囊牌无距离限制。
-- 引用：字面 0 / 基 id 16 / AI 3
+- 引用：字面 0 / 基 id 17 / AI 3
+
+### 界郭图逢纪 / 饰非 `guotu_jie_shifei`
+
+- 变体文本：当你需要使用或打出【闪】时，你可以令当前回合角色摸一张牌，然后若其手牌不是全场唯一最多，你弃置手牌全场最多的角色一张牌，视为你使用或打出一张【闪】。
+- 基 id：未找到同名基技能定义
+- 引用：字面 0 / 基 id 3 / AI 1
 
 ### 界夏侯渊 / 神速 `xiahouyuan_jie_shensu`
 
 - 变体文本：你可以选择至多三项：1.跳过判定阶段和摸牌阶段；2.跳过出牌阶段并弃置一张装备牌；3.翻面。你每选择一项，便视为你使用一张无距离限制的【杀】。
 - 基 id `xiahouyuan_shensu`（夏侯渊）：可选一至两项：①跳过判定和摸牌阶段；②跳过出牌阶段弃一张装备牌。每选一项视为对一名角色使用一张无距离限制的【杀】。
-- 引用：字面 0 / 基 id 8 / AI 1
-
-### 界庞德 / 鞬出 `pangde_jie_jianchu`
-
-- 变体文本：当你使用【杀】指定其他角色为目标后，你可以弃置该角色的一张牌，若此牌不为基本牌，则其不能使用【闪】响应此【杀】、你本回合使用【杀】的次数上限+1，否则其获得此【杀】。
-- 基 id `pangde_jianchu`（庞德）：当你使用【杀】指定其他角色为目标后，你可以弃置该角色的一张牌，若此牌不为基本牌，则其不能使用【闪】响应此【杀】，否则其获得此【杀】。
-- 引用：字面 0 / 基 id 6 / AI 3
-
-### 界贾诩 / 完杀 `jiaxu_jie_wansha`
-
-- 变体文本：锁定技，你的回合内，当一名角色进入濒死状态时，你令除你和其以外的角色不能对其使用【桃】且所有非锁定技失效直到此次濒死结算结束。
-- 基 id `jiaxu_wansha`（贾诩）：锁定技，你的回合内，不处于濒死状态的其他角色不能使用【桃】。
-- 引用：字面 0 / 基 id 4 / AI 1
+- 引用：字面 0 / 基 id 9 / AI 1
 
 ### 界貂蝉 / 闭月 `diaochan_jie_biyue`
 
@@ -79,7 +73,7 @@
 
 - 变体文本：当你成为其他角色使用【杀】的目标时，你可以弃置一张牌，将此【杀】转移给你攻击范围内的另一名其他角色。
 - 基 id `daqiao_liuli`（大乔）：你成为【杀】的目标时，可弃置一张牌，将此【杀】转移给你攻击范围内的另一名角色。
-- 引用：字面 0 / 基 id 8 / AI 2
+- 引用：字面 0 / 基 id 9 / AI 2
 
 ### 界姜维 / 挑衅 `jiangwei_jie_tiaoxin`
 
@@ -91,13 +85,25 @@
 
 - 变体文本：觉醒技，准备阶段，若你没有手牌，你选择一项：1.回复1点体力；2.摸两张牌。若如此做，你减1点体力上限，获得技能“观星”。
 - 基 id `jiangwei_zhiji`（姜维）：觉醒技，准备阶段，若你没有手牌，你须回复1点体力或摸两张牌，然后减1点体力上限，获得技能"观星"。
+- 引用：字面 0 / 基 id 4 / AI 2
+
+### 界卧龙诸葛 / 八阵 `wolong_jie_bazhen`
+
+- 变体文本：锁定技，若你的装备区里没有防具牌，视为你装备着【八卦阵】。
+- 基 id `wolong_bazhen`（卧龙诸葛）：锁定技，若你的装备区里没有防具牌，视为你装备着【八卦阵】。
 - 引用：字面 0 / 基 id 3 / AI 2
 
-### 界诸葛亮 / 观星 `zhugeliang_jie_guanxing`
+### 界卧龙诸葛 / 火计 `wolong_jie_huoji`
 
-- 变体文本：准备阶段，你可以观看牌堆顶的五张牌（当存活角色数小于4时改为三张），然后将这些牌以任意顺序置于牌堆顶或牌堆底。若你将这些牌均置于牌堆底，你可以于结束阶段再次“观星”。
-- 基 id `zhugeliang_guanxing`（诸葛亮）：准备阶段，观看牌堆顶X张牌（X为存活角色数，最多5），以任意顺序置于牌堆顶或底。
-- 引用：字面 0 / 基 id 4 / AI 1
+- 变体文本：出牌阶段，你可以将一张红色手牌当【火攻】使用。
+- 基 id `wolong_huoji`（卧龙诸葛）：出牌阶段，你可以将一张红色手牌当【火攻】使用。
+- 引用：字面 0 / 基 id 8 / AI 5
+
+### 界卧龙诸葛 / 看破 `wolong_jie_kanpo`
+
+- 变体文本：你可以将一张黑色手牌当【无懈可击】使用。
+- 基 id `wolong_kanpo`（卧龙诸葛）：你可以将一张黑色手牌当【无懈可击】使用。
+- 引用：字面 0 / 基 id 5 / AI 1
 
 ### 界华佗 / 青囊 `huatuo_jie_qingnang`
 
@@ -111,29 +117,31 @@
 
 AI 源码中没有直接引用。被动/锁定技可能无需 AI 分支；主动技与可选触发技需要重点确认。
 
-- [active] 刘协 `liuxie` / 密诏 `liuxie_mizhao`
-- [active] 界徐庶 `xushu` / 荐言 `xushu_jianyan`
 - [active] 鲁芝 `luzhi` / 清忠 `luzhi_qingzhong`
-- [active] 神鲁肃 `shenlusu` / 定州 `shenlusu_dingzhou`
+- [active] 鲁肃-竞 `lusu_jing` / 定州 `lusu_jing_dingzhou`
+- [active] 族陆康 `lukang_zu` / 孤城 `lukang_zu_gucheng`
 - [active] 陈琳 `chenlin` / 颂词 `chenlin_songci`
 - [active] 界关羽 `guanyu_jie` / 义绝 `guanyu_jie_yijue`
 - [active] 裴秀 `peixiu` / 爵制 `peixiu_juezhi`
 - [active] 张曼成 `zhangmancheng` / 掠城 `zhangmancheng_luecheng`
 - [active] 牵招 `qianzhao` / 威抚 `qianzhao_weifu`
+- [active] 族陈泰 `chentai_zu` / 奋剑 `chentai_zu_fenjian`
+- [active] 族陆景 `lujing_zu` / 探锋 `lujing_zu_tanfeng`
 - [active] 势孙綝 `sunchen_shi` / 逆固 `sunchen_shi_nigu`
 - [active] 鲍信 `baoxin` / 募讨 `baoxin_taotao`
 - [active] 蔡瑁 `caimao` / 佐练 `caimao_zuolian`
+- [limited] 族王允 `wangyun_zu` / 铭戒 `wangyun_zu_mingjie`
 - [active] SP曹仁 `caoren_sp` / 伪溃 `caoren_weikui`
 - [active] 董允 `dongyun` / 秉正 `dongyun_bingzheng`
+- [active] 谋大乔 `daqiao_mou` / 国色 `daqiao_mou_guose`
+- [active] 桓阶 `huanjie` / 谏立 `huanjie_jianli`
+- [limited] 势桓阶 `huanjie_shi` / 正朔 `huanjie_shi_zhengshuo`
+- [active] 阳球 `yangqiu` / 扫奸 `yangqiu_saojian`
+- [active] 陈登 `chendeng` / 周旋 `chendeng_zhouxuan`
 - [active] 界华佗 `huatuo_jie` / 除疠 `huatuo_chuli`
-- [active] 族陈泰 `chentai_zu` / 奋剑 `chentai_zu_fenjian`
-- [active] 族陈泰 `chentai_zu` / 动虚 `chentai_zu_dongxu`
-- [active] 族陆景 `lujing_zu` / 探锋 `lujing_zu_tanfeng`
-- [active] 族陆康 `lukang_zu` / 孤城 `lukang_zu_gucheng`
-- [limited] 族杨众 `yangzhong_zu` / 苦渡 `yangzhong_zu_kudu`
-- [active] 谋戏志才 `xizhicai_mou` / 金烬 `xizhicai_mou_jinjin`
+- [limited] 蒋琬-竞 `jiangwan_jing` / 尽瘁 `jiangwan_jing_jincui`
 
-完整无 AI 引用清单见 `inventory.json`（共 116 条，含被动技）。
+完整无 AI 引用清单见 `inventory.json`（共 139 条，含被动技）。
 
 ## 4. 同 id 重复定义
 
@@ -145,14 +153,15 @@ AI 源码中没有直接引用。被动/锁定技可能无需 AI 分支；主动
 - `pangde_mashu`：定义相同（共享）；庞德 `pangde`、界庞德 `pangde_jie`
 - `ganning_qixi`：定义相同（共享）；甘宁 `ganning`、界甘宁 `ganning_jie`、甘宁-竞 `ganning_jing`
 - `zhugeliang_kongcheng`：定义相同（共享）；诸葛亮 `zhugeliang`、界诸葛亮 `zhugeliang_jie`
+- `wenpin_zhenwei`：定义相同（共享）；文聘-竞 `wenpin_jing`、文聘 `wenpin`
+- `sunjian_yinghun`：定义相同（共享）；孙坚 `sunjian`、界孙坚 `sunjian_jie`
 - `huatuo_jijiu`：定义相同（共享）；华佗 `huatuo`、界华佗 `huatuo_jie`
 - `zhaoyun_longdan`：定义相同（共享）；赵云-竞 `zhaoyun_jing`、SP赵云 `zhaoyun_sp`
 - `caifuren_xianzhou`：定义相同（共享）；蔡夫人 `caifuren`、界蔡夫人 `caifuren_jie`
-- `liufeng_xiansi`：定义相同（共享）；刘封 `liufeng`、界刘封 `liufeng_jie`
 - `chen_zu_shize`：定义相同（共享）；族陈群 `chenqun_zu`、族陈泰 `chentai_zu`
-- `lu_zu_zelie`：定义相同（共享）；族陆郁生 `luyusheng_zu`、族陆景 `lujing_zu`、族陆康 `lukang_zu`
-- `yang_zu_quhuo`：定义相同（共享）；族杨修 `yangxiu_zu`、族杨众 `yangzhong_zu`
-- `wangling_zu_zhongliu`：定义相同（共享）；族王凌 `wangling_zu`、族王浑 `wanghun_zu`、族王沦 `wanglun_zu`、族王广 `wangguang_zu`
+- `wangling_zu_zhongliu`：定义相同（共享）；族王浑 `wanghun_zu`、族王广 `wangguang_zu`、族王凌 `wangling_zu`、族王沦 `wanglun_zu`
+- `yang_zu_quhuo`：定义相同（共享）；族杨众 `yangzhong_zu`、族杨修 `yangxiu_zu`
+- `lu_zu_zelie`：定义相同（共享）；族陆康 `lukang_zu`、族陆郁生 `luyusheng_zu`、族陆景 `lujing_zu`
 
 ## 5. 同基 id 变体组
 
@@ -161,11 +170,13 @@ AI 源码中没有直接引用。被动/锁定技可能无需 AI 分支；主动
 - 文本不同；`guojia_tiandu`：`guojia_tiandu`、`guojia_jie_tiandu`
 - 文本不同；`guojia_yiji`：`guojia_yiji`、`guojia_jie_yiji`
 - 文本不同；`liubei_rende`：`liubei_rende`、`liubei_jie_rende`
+- 文本不同；`xiaoqiao_tianxiang`：`xiaoqiao_tianxiang`、`xiaoqiao_jie_tianxiang`
+- 文本不同；`xiaoqiao_hongyan`：`xiaoqiao_hongyan`、`xiaoqiao_jie_hongyan`
 - 文本不同；`zhugejin_huanshi`：`zhugejin_jing_huanshi`、`zhugejin_huanshi`
 - 文本不同；`zhugejin_hongyuan`：`zhugejin_jing_hongyuan`、`zhugejin_hongyuan`
 - 文本不同；`zhugejin_mingzhe`：`zhugejin_jing_mingzhe`、`zhugejin_mingzhe`
 - 文本不同；`simayi_guicai`：`simayi_guicai`、`simayi_jing_guicai`
-- 文本不同；`sunquan_zhiheng`：`sunquan_zhiheng`、`sunquan_jie_zhiheng`、`sunquan_jing_zhiheng`
+- 文本不同；`sunquan_zhiheng`：`sunquan_zhiheng`、`sunquan_jing_zhiheng`
 - 文本不同；`huangyueying_jizhi`：`huangyueying_jizhi`、`huangyueying_jie_jizhi`
 - 文本不同；`huangyueying_qicai`：`huangyueying_qicai`、`huangyueying_jie_qicai`
 - 文本不同；`huanggai_kurou`：`huanggai_kurou`、`huanggai_jie_kurou`
@@ -193,7 +204,6 @@ AI 源码中没有直接引用。被动/锁定技可能无需 AI 分支；主动
 - 文本不同；`xiahoudun_ganglie`：`xiahoudun_ganglie`、`xiahoudun_jing_ganglie`
 - 文本不同；`sunce_jiang`：`sunce_jiang`、`sunce_jie_jiang`
 - 文本不同；`sunce_hunzi`：`sunce_hunzi`、`sunce_jie_hunzi`
-- 文本不同；`sunjian_yinghun`：`sunjian_yinghun`、`sunjian_jie_yinghun`
 - 文本不同；`huatuo_qingnang`：`huatuo_qingnang`、`huatuo_jie_qingnang`
 - 文本不同；`sunshangxiang_jieyin`：`sunshangxiang_jieyin`、`sunshangxiang_jie_jieyin`
 - 文本不同；`sunshangxiang_xiaoji`：`sunshangxiang_xiaoji`、`sunshangxiang_jie_xiaoji`
@@ -219,10 +229,13 @@ AI 源码中没有直接引用。被动/锁定技可能无需 AI 分支；主动
 - 文本不同；`yanyan_juzhan`：`yanyan_juzhan`、`yanyan_jie_juzhan`
 - 文本不同；`chengpu_lihuo`：`chengpu_lihuo`、`chengpu_jie_lihuo`
 - 文本不同；`chengpu_chunlao`：`chengpu_chunlao`、`chengpu_jie_chunlao`
-- 文本不同；`xushao_pingjian`：`xushao_pingjian`、`xushao_jie_pingjian`
-- 文本不同；`zhanghe_qiaobian`：`zhanghe_qiaobian`、`zhanghe_jing_qiaobian`
+- 文本不同；`xushao_pingjian`：`xushao_jie_pingjian`、`xushao_pingjian`
+- 文本不同；`fazheng_enyuan`：`fazheng_enyuan`、`fazheng_jie_enyuan`
+- `wolong_bazhen`：`wolong_bazhen`、`wolong_jie_bazhen`
+- `wolong_huoji`：`wolong_huoji`、`wolong_jie_huoji`
+- `wolong_kanpo`：`wolong_kanpo`、`wolong_jie_kanpo`
 
-共 62 组变体文本不同（版本差异，不逐条展开）；高风险项已在上面的“变体实现核对清单”。
+共 63 组变体文本不同（版本差异，不逐条展开）；高风险项已在上面的“变体实现核对清单”。
 
 ## 6. 同名不同 id
 
@@ -231,11 +244,13 @@ AI 源码中没有直接引用。被动/锁定技可能无需 AI 分支；主动
 - 天妒：`guojia_tiandu`、`guojia_jie_tiandu`、`xizhicai_tiandu`
 - 遗计：`guojia_yiji`、`guojia_jie_yiji`
 - 仁德：`liubei_rende`、`liubei_jie_rende`
+- 天香：`xiaoqiao_tianxiang`、`xiaoqiao_jie_tianxiang`
+- 红颜：`xiaoqiao_hongyan`、`xiaoqiao_jie_hongyan`
 - 缓释：`zhugejin_jing_huanshi`、`zhugejin_huanshi`
 - 弘援：`zhugejin_jing_hongyuan`、`zhugejin_hongyuan`
 - 明哲：`zhugejin_jing_mingzhe`、`zhugejin_mingzhe`
 - 鬼才：`simayi_guicai`、`simayi_jing_guicai`
-- 制衡：`sunquan_zhiheng`、`sunquan_jie_zhiheng`、`sunquan_jing_zhiheng`
+- 制衡：`sunquan_zhiheng`、`sunquan_jing_zhiheng`
 - 集智：`huangyueying_jizhi`、`huangyueying_jie_jizhi`
 - 奇才：`huangyueying_qicai`、`huangyueying_jie_qicai`
 - 苦肉：`huanggai_kurou`、`huanggai_jie_kurou`
@@ -247,7 +262,7 @@ AI 源码中没有直接引用。被动/锁定技可能无需 AI 分支；主动
 - 咆哮：`zhangfei_paoxiao`、`zhangfei_jie_paoxiao`
 - 神速：`xiahouyuan_shensu`、`xiahouyuan_jie_shensu`
 - 武圣：`guanyu_wusheng`、`guanyu_jie_wusheng`
-- 无双：`lvbu_wushuang`、`lvbu_jing_wushuang`
+- 无双：`lvbu_wushuang`、`lvbu_jing_wushuang`、`lvbu_mou_wushuang`
 - 马术：`machao_mashu`、`pangde_mashu`、`madai_mashu`、`machao_zhuan_mashu`
 - 铁骑：`machao_tieqi`、`machao_jie_tieqi`
 - 鞬出：`pangde_jianchu`、`pangde_jie_jianchu`
@@ -255,17 +270,15 @@ AI 源码中没有直接引用。被动/锁定技可能无需 AI 分支；主动
 - 乱武：`jiaxu_luanwu`、`jiaxu_jie_luanwu`
 - 帷幕：`jiaxu_weimu`、`jiaxu_jie_weimu`
 - 闭月：`diaochan_biyue`、`diaochan_jie_biyue`
-- 国色：`daqiao_guose`、`daqiao_jie_guose`
-- 流离：`daqiao_liuli`、`daqiao_jie_liuli`
+- 国色：`daqiao_guose`、`daqiao_jie_guose`、`daqiao_mou_guose`
+- 流离：`daqiao_liuli`、`daqiao_jie_liuli`、`daqiao_mou_liuli`
 - 观星：`zhugeliang_guanxing`、`zhugeliang_jie_guanxing`
 - 断粮：`xuhuang_jing_duanliang`、`xuhuang_jie_duanliang`
-- 镇卫：`wenpin_jing_zhenwei`、`wenpin_zhenwei`
 - 突袭：`zhangliao_tuxi`、`zhangliao_jie_tuxi`、`zhanghulelin_tuxi`
 - 奸雄：`caocao_jianxiong`、`caocao_jie_jianxiong`
-- 刚烈：`xiahoudun_ganglie`、`xiahoudun_jing_ganglie`
+- 刚烈：`xiahoudun_ganglie`、`xiahoudun_jing_ganglie`、`xiahoudun_mou_ganglie`
 - 激昂：`sunce_jiang`、`sunce_jie_jiang`
 - 魂姿：`sunce_hunzi`、`sunce_jie_hunzi`
-- 英魂：`sunjian_yinghun`、`sunjian_jie_yinghun`
 - 青囊：`huatuo_qingnang`、`huatuo_jie_qingnang`
 - 结姻：`sunshangxiang_jieyin`、`sunshangxiang_jie_jieyin`
 - 枭姬：`sunshangxiang_xiaoji`、`sunshangxiang_jie_xiaoji`
@@ -280,6 +293,7 @@ AI 源码中没有直接引用。被动/锁定技可能无需 AI 分支；主动
 - 雷击：`zhangjiao_leiji`、`zhangjiao_jie_leiji`
 - 鬼道：`zhangjiao_guidao`、`zhangjiao_jie_guidao`
 - 奋威：`ganning_jie_fenwei`、`ganning_jing_fenwei`
+- 清俭：`xiahoudun_qingjian`、`xiahoudun_mou_qingjian`
 - 谦雅：`sunqian_qianya`、`sunqian_jie_qianya`
 - 说盟：`sunqian_shuomeng`、`sunqian_jie_shuomeng`
 - 渐营：`jushou_jianying`、`jushou_jie_jianying`
@@ -292,10 +306,19 @@ AI 源码中没有直接引用。被动/锁定技可能无需 AI 分支；主动
 - 拒战：`yanyan_juzhan`、`yanyan_jie_juzhan`
 - 疠火：`chengpu_lihuo`、`chengpu_jie_lihuo`
 - 醇醪：`chengpu_chunlao`、`chengpu_jie_chunlao`
-- 寸目：`xuyou_cunmu`、`pengyang_cunmu`
-- 巧变：`zhanghe_qiaobian`、`zhanghe_jing_qiaobian`
+- 中流：`wangling_zu_zhongliu`、`wangyun_zu_zhongliu`
+- 保族：`zhongyu_zu_baozu`、`zhongyao_zu_baozu`、`zhonghui_zu_baozu`
+- 恩怨：`fazheng_enyuan`、`fazheng_jie_enyuan`
+- 眩惑：`fazheng_xuanhuo`、`fazheng_jie_xuanhuo`
+- 匡弼：`sundeng_kuangbi`、`sundeng_jie_kuangbi`
 - 蹈节：`xunyou_zu_daojie`、`xuncai_zu_daojie`、`xunchen_zu_daojie`
-- 保族：`zhonghui_zu_baozu`、`zhongyu_zu_baozu`、`zhongyao_zu_baozu`
+- 周旋：`zhanghe_sp_zhouxuan`、`chendeng_zhouxuan`
+- 寸目：`pengyang_cunmu`、`xuyou_cunmu`
+- 克己：`lvmeng_jie_keji`、`lvmeng_mou_keji`
+- 利驭：`lvbu_jie_liyu`、`lvbu_mou_liyu`
+- 八阵：`wolong_bazhen`、`wolong_jie_bazhen`
+- 火计：`wolong_huoji`、`wolong_jie_huoji`
+- 看破：`wolong_kanpo`、`wolong_jie_kanpo`
 
 ## 7. 零引用且变更日志未覆盖
 

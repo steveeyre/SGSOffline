@@ -1,7 +1,9 @@
-import { Faction } from 'sgs3v3-shared'
+import { createHash } from 'node:crypto'
+import { Faction } from 'sgsoffline-shared'
 import { takeRejectedActions } from '../../src/engine/game-actions'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
 import { loadPatchBank } from '../../src/engine/ai-variant'
+import { stateHash } from './_state-hash'
 
 const games = Number(process.argv[2] ?? 5)
 // 性能预算只看搜索之外的规则计算；宏动作 PIMC 默认开启，单局约数十秒，
@@ -30,27 +32,33 @@ let failures = 0
 let maxSteps = 0
 let rejected = 0
 const rejectedSamples = new Set<string>()
+/** 逐局终局哈希：胜负分布会拖，但同代码同 seed 的哈希必须一致，回归就看它 */
+const hashes: string[] = []
 
 for (let i = 0; i < games; i++) {
     const humanFaction = i % 2 === 0 ? Faction.WARM : Faction.COOL
     const seed = 1000 + i
     takeRejectedActions()
-    const result = runSelfPlayGame(seed, humanFaction)
+    const result = runSelfPlayGame(seed, humanFaction, { poolVersion: 'brawl' })
     const rejects = takeRejectedActions()
     rejected += rejects.length
     for (const r of rejects) rejectedSamples.add(`${r.action}：${r.reason}`)
     maxSteps = Math.max(maxSteps, result.steps)
+    const hash = stateHash(result.state, result.winner, result.steps)
+    hashes.push(hash)
     if (!result.ok) {
         failures++
-        console.log(`game ${i} seed=${seed} STUCK with human=${humanFaction} after ${result.steps} steps`)
+        console.log(`game ${i} seed=${seed} STUCK with human=${humanFaction} after ${result.steps} steps hash=${hash}`)
     } else {
         if (result.winner === Faction.WARM) warmWins++
         else if (result.winner === Faction.COOL) coolWins++
-        console.log(`game ${i} seed=${seed} ok winner=${result.winner} steps=${result.steps} rounds=${result.state.roundState.roundNumber} logLines=${result.state.log.length} rejected=${rejects.length}`)
+        console.log(`game ${i} seed=${seed} ok winner=${result.winner} steps=${result.steps} rounds=${result.state.roundState.roundNumber} logLines=${result.state.log.length} rejected=${rejects.length} hash=${hash}`)
     }
 }
 
-console.log(`\nsummary: games=${games} warmWins=${warmWins} coolWins=${coolWins} failures=${failures} maxSteps=${maxSteps} rejected=${rejected}`)
+const hashAgg = createHash('sha1').update(hashes.join(',')).digest('hex').slice(0, 16)
+
+console.log(`\nsummary: games=${games} warmWins=${warmWins} coolWins=${coolWins} failures=${failures} maxSteps=${maxSteps} rejected=${rejected} hashAgg=${hashAgg}`)
 
 if (rejectedSamples.size > 0) {
     console.log('拒绝样本（AI 以为能打、引擎不认）：')

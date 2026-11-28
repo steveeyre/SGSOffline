@@ -5,11 +5,11 @@
  * 这些函数只往待响应队列里压询问，不参与出牌结算主流程，因此单独成文件：
  * 建局流程（local-match 与两个玩法模式）直接引用本文件，不必依赖 index.ts。
  */
-import { GameState, GeneralInstance, ResponseType } from 'sgs3v3-shared'
+import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
-import { getGeneralById, getGeneralName, getGeneralPool } from '../generals'
+import { getGeneralById, getGeneralName, getMatchGeneralPool } from '../generals'
 import { randomInt } from '../rng'
-import { hasSkill } from './base'
+import { KINGDOM_NAMES, hasSkill } from './base'
 
 /** 述志（界曹操）：游戏开始时，将【清正】或【奸雄】之一修改为限定技 */
 export function triggerShuzhiChoose(state: GameState): void {
@@ -62,65 +62,53 @@ export function triggerQiaojiChoose(state: GameState): void {
     }
 }
 
-/** 闪张辽：游戏开始时选择势力为群（整兵）或魏（突围） */
-export function triggerShanKingdomChoose(state: GameState): void {
-    for (let i = 0; i < state.generals.length; i++) {
-        const general = state.generals[i]
-        if (!general.alive || !hasSkill(general, 'shanzhangliao_zhengbing')) continue
-        if (general.kingdomOverride) continue
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: i,
-            context: {
-                skillId: 'shanzhangliao_kingdom',
-                skillName: '整兵',
-                description: '游戏开始时，选择势力为群或魏',
-                options: [
-                    { action: 'qun', label: '群势力（整兵）' },
-                    { action: 'wei', label: '魏势力（突围）' },
-                ],
-                mandatory: true,
-            },
-        })
-        addLog(state, `【${getGeneralName(general)}】选择势力：群（整兵）或魏（突围）`)
-    }
-}
-
 /**
- * 承许攸：开局选择本局势力——群势力技【轻袭】/ 魏势力技【烬灭】二选一。
- * 势力本身也可以由【离叛】在回合结束时再变更，这里只定开局形态。
+ * 拥有势力技（`kingdomOnly`）的武将：开局选择本局势力，不用武将牌上的固有势力。
+ *
+ * 选项由武将定义反推，不维护武将名单——新增一个势力技武将自动获得询问。
+ * 只落在一种势力时不必询问，直接定为该势力：否则固有势力不符时，势力技整局都用不出来。
  */
-export function triggerXuyouChengKingdomChoose(state: GameState): void {
+export function triggerKingdomChoose(state: GameState): void {
     for (let i = 0; i < state.generals.length; i++) {
         const general = state.generals[i]
-        if (!general.alive || !hasSkill(general, 'xuyou_cheng_lipan')) continue
-        if (general.kingdomOverride) continue
+        if (!general.alive || general.kingdomOverride) continue
+        const def = getGeneralById(general.generalId)
+        if (!def) continue
+        const skillsByKingdom = new Map<NonNullable<GeneralInstance['kingdomOverride']>, string[]>()
+        for (const skill of def.skills) {
+            if (!skill.kingdomOnly) continue
+            const names = skillsByKingdom.get(skill.kingdomOnly) ?? []
+            names.push(skill.name)
+            skillsByKingdom.set(skill.kingdomOnly, names)
+        }
+        if (skillsByKingdom.size === 0) continue
+        const options = [...skillsByKingdom].map(([kingdom, names]) => ({
+            action: kingdom,
+            label: `${KINGDOM_NAMES[kingdom] ?? kingdom}势力（${names.join('/')}）`,
+        }))
+        if (options.length === 1) {
+            general.kingdomOverride = options[0].action
+            addLog(state, `【${getGeneralName(general)}】势力技仅${options[0].label}可用，本局势力定为${options[0].label}`)
+            continue
+        }
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: i,
             context: {
-                skillId: 'xuyou_cheng_kingdom',
+                skillId: 'setup_kingdom',
                 skillName: '势力',
-                description: '游戏开始时，选择本局势力：群势力技【轻袭】或魏势力技【烬灭】',
-                options: [
-                    { action: 'qun', label: '群势力（轻袭）' },
-                    { action: 'wei', label: '魏势力（烬灭）' },
-                ],
+                description: `游戏开始时选择本局势力：${options.map((o) => o.label).join(' / ')}`,
+                options,
                 mandatory: true,
             },
         })
-        addLog(state, `【${getGeneralName(general)}】选择本局势力：群（轻袭）或魏（烬灭）`)
+        addLog(state, `【${getGeneralName(general)}】选择本局势力：${options.map((o) => o.label).join(' / ')}`)
     }
 }
 
-/** 盈门（界许劭）：“剩余武将牌堆” = 将池中排除本局已上场、且尚未成为“访客”的武将 */
+/** 盈门（界许劭）：“剩余武将牌堆” = 本局武将池中排除已上场、且尚未成为“访客”的武将 */
 function yingmenPool(state: GameState, owner: GeneralInstance): string[] {
-    let pool: { id: string }[] = []
-    try {
-        pool = getGeneralPool()
-    } catch {
-        pool = getGeneralPool('brawl')
-    }
+    const pool = getMatchGeneralPool(state)
     const inPlay = new Set(state.generals.map(g => g.generalId))
     const taken = new Set(owner.yingmenVisitors ?? [])
     return pool.map(g => g.id).filter(id => !inPlay.has(id) && !taken.has(id))

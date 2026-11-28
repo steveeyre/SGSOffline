@@ -17,6 +17,12 @@ jobs:
       - run: npm ci
       - name: 引擎规则自检
         run: npm run check
+      - name: 批量自对弈（快速档）
+        run: npm run check:selfplay:fast
+      - name: 回归对局
+        run: npm run check:regression
+      - name: 确定性指纹（同种子重放一致）
+        run: node scripts/run-engine-checks.mjs checks/engine/_audit.ts --fingerprint --games 6
       - name: 自对弈性能预算
         run: npm run budget:perf
       - name: 构建离线单文件

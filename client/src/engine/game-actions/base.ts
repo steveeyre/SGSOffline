@@ -11,14 +11,15 @@ import {
     ResponseType,
     EquipSlot,
     EquipmentCardName,
-} from 'sgs3v3-shared'
+    TurnPhase,
+} from 'sgsoffline-shared'
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { drawCards } from '../deck'
 import { getGeneralById, getGeneralName } from '../generals'
 import { recordHeal } from '../combat-stats'
 import { generalHasSkill as hasSkill, isSkillSuppressedByWansha } from '../skill-state'
 import { pendingCtx } from '../pending-context'
-import { BasicCardName, CardCategory, CardSuit } from 'sgs3v3-shared'
+import { BasicCardName, CardCategory, CardSuit } from 'sgsoffline-shared'
 
 // ─────────────────────────────────────────────────────────────
 // 枭姬（孙尚香）：失去装备区牌时摸2张；他人回合改为询问
@@ -139,7 +140,7 @@ export function detachCardFromHandOrEquip(
     const handIdx = general.hand.findIndex(c => c.id === cardId)
     if (handIdx >= 0) {
         const card = general.hand.splice(handIdx, 1)[0]
-        checkTuntian(state, general)
+        checkTuntian(state, general, card)
         triggerLianying(state, general)
         return card
     }
@@ -240,9 +241,26 @@ export function isUniqueHandMax(state: GameState, general: GeneralInstance): boo
     return state.generals.every((g) => !g.alive || g === general || g.hand.length < mine)
 }
 
+/**
+ * 记录“本回合失去牌数”，供定品（势陈群）统计失去牌最多的角色。
+ * 失去牌的入口很多（弃置、交给他人、被他人获得、使用），各处按需调用。
+ */
+export function noteCardLoss(state: GameState, general: GeneralInstance, count = 1): void {
+    if (count <= 0 || !general) return
+    const turn = state.turnSerial ?? 0
+    if (general.cardLossTurn !== turn) {
+        general.cardLossTurn = turn
+        general.cardLossCount = 0
+    }
+    general.cardLossCount = (general.cardLossCount ?? 0) + count
+}
+
 /** 阶段键：回合序号 + 阶段（用于“每阶段限一次”） */
 export function currentPhaseKey(state: GameState): string {
-    return `${state.turnSerial ?? 0}:${state.turnPhase}`
+    // 出牌阶段要带上实例序号：殿军/贵相/观微会在同一回合再造一个出牌阶段，
+    // 只按 turnSerial+turnPhase 取值会让「每阶段限一次」退化成「每回合限一次」。
+    const base = `${state.turnSerial ?? 0}:${state.turnPhase}`
+    return state.turnPhase === TurnPhase.ACTION ? `${base}:${state.actionPhaseSerial ?? 0}` : base
 }
 
 /** 轮次序号（每名存活角色各行动一次记为一轮） */
@@ -255,6 +273,9 @@ export function kingdomOf(general: GeneralInstance | undefined): string {
     if (!general) return 'qun'
     return general.kingdomOverride ?? getGeneralById(general.generalId)?.kingdom ?? 'qun'
 }
+
+/** 势力 id → 中文名。开局选势力、变更势力的提示文案共用这一份 */
+export const KINGDOM_NAMES: Record<string, string> = { wei: '魏', shu: '蜀', wu: '吴', qun: '群' }
 
 // ── 苟得（孟达）──────────────────────────────────────────────
 /** 苟得的四项：与执行的位掩码对应 */
@@ -379,6 +400,36 @@ export function tryResetChain(state: GameState, general: GeneralInstance, reason
  */
 export const virtualCardRegistry = new Map<string, Card>()
 
+/** 镇御（谋朱然）：本轮已用过同名牌且还没用同名牌的手牌解除失效 */
+export function zhenyuBlockedReason(state: GameState, general: GeneralInstance): string | undefined {
+    if (!general.alive || !hasSkill(general, 'zhuran_mou_zhenyu')) return '你没有此技能'
+    if (general.zhenyuUsedName && general.zhenyuUsedRound === currentRound(state)) return '本轮已发动过【镇御】'
+    if (!state.generals.some(g => g.alive && !g.chained)) return '没有未横置的角色'
+    return undefined
+}
+
+/** 横置目标：优先未横置的敌人，其次其他角色，最后自己 */
+export function pickZhenyuChainTarget(state: GameState, owner: GeneralInstance): GeneralInstance | undefined {
+    const pool = state.generals.filter(g => g.alive && !g.chained)
+    return [...pool].sort((a, b) => {
+        const aFoe = a.faction !== owner.faction ? 1 : 0
+        const bFoe = b.faction !== owner.faction ? 1 : 0
+        return bFoe - aFoe || b.hand.length - a.hand.length
+    })[0]
+}
+
+/** 镇御：记录本轮以此法使用的基本牌牌名 */
+export function markZhenyuUsed(state: GameState, general: GeneralInstance, name: string): void {
+    general.zhenyuUsedName = name
+    general.zhenyuUsedRound = currentRound(state)
+}
+
+/** 使用手牌中与镇御记录相同的基本牌后，技能立即恢复 */
+export function clearZhenyuOnHandBasic(general: GeneralInstance, name: string): void {
+    if (!general.zhenyuUsedName) return
+    if (general.zhenyuUsedName === name) general.zhenyuUsedName = undefined
+}
+
 /** 牌的类别名称（强识等技能日志用） */
 export function cardCategoryLabel(category: CardCategory): string {
     return category === CardCategory.BASIC ? '基本牌'
@@ -474,4 +525,15 @@ export function expansionCardUseBlocked(general: GeneralInstance, card?: Card): 
         return '【屯储】：武将牌上有“粮”，不能使用【杀】'
     }
     return undefined
+}
+
+/** 因装备替换置入弃牌堆：俭衣只认“因弃置”置入的防具牌，替换不算 */
+export function pushReplacedEquip(state: GameState, card: Card): void {
+    card.replacedEquipTurn = state.turnSerial
+    state.discard.push(card)
+}
+
+/** 装备区牌数（区域计数的通用口径） */
+export function expEquipCount(general: GeneralInstance): number {
+    return Object.values(general.equip).filter(Boolean).length
 }

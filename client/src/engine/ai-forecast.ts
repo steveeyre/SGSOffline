@@ -4,13 +4,14 @@
  */
 import {
     BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameState, SeatRole, TrickCardName,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { getGeneralById, skillMatches } from './generals'
 import { generalHasSkill as hasSkill } from './skill-state'
 import { atMostChance, DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
 import { guessHand, teamResource } from './ai-memory'
 import { damageSeverity, damageTriggerValue, effectiveDamage, type DamageNature } from './ai-damage'
 import { slashDamageBonus } from './general-playbook'
+import { currentRound } from './game-actions/base'
 import { isBlackCard, isSlashCard } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
@@ -197,7 +198,9 @@ export interface AoeEvaluation {
 
 function weijingReady(g: GeneralView, state: GameState): boolean {
     if (!hasSkill(g, 'luzhi_weijing')) return false
-    const round = state.roundState?.roundNumber ?? 0
+    // 与引擎记账口径一致（引擎用 currentRound = roundSerial 写 weijingRound），
+    // 否则候选评估会反复认为还能发动【卫境】，而提交时被拒。
+    const round = currentRound(state)
     return g.weijingRound === undefined || g.weijingRound !== round
 }
 
@@ -291,7 +294,7 @@ function aoeAnswerChance(
     return Math.min(1, chance)
 }
 
-function aoeImmune(
+export function aoeImmune(
     state: GameState,
     g: GeneralView,
     kind: 'barbarians' | 'arrows',

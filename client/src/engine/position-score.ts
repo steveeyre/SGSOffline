@@ -11,7 +11,7 @@
  * - 暖主帅最后行动：回合外支援与保护优先，回合内主动进攻权重低。
  * - 冷 A / 暖 A 分别沿用两边的边锋职责，只按先手/后手做小幅修正。
  */
-import { Faction, GeneralDefinition, SkillType } from 'sgs3v3-shared'
+import { Faction, GeneralDefinition, SkillType } from 'sgsoffline-shared'
 import { synergyWeight } from './general-meta'
 import {
     POSITION_ROLE_LABEL,
@@ -36,6 +36,11 @@ export interface PositionContext {
     team?: GeneralDefinition[]
     /** 对手已选武将，用于估算对位压力 */
     rival?: GeneralDefinition[]
+    /**
+     * 对位聚合方式。默认按对手平均能力；`worst` 按对手每一项的最大值，
+     * 即假设对手会摆出最克我方的座次，用于布阵阶段的 minimax。
+     */
+    matchupModel?: 'average' | 'worst'
 }
 
 export interface PositionScore {
@@ -97,6 +102,60 @@ const SKILL_HINTS: Array<[RegExp, Partial<GeneralTraits>]> = [
     [/zhiheng|guanxing|qice|tunjian|jixi|zaoxian|shefu|yuxu|shijian|qianya/, { tempo: 1 }],
 ]
 
+/**
+ * 武将级量化分修正：`traitsOf` 只按「定位基础向量 + 技能名关键词 + 体力」推导，
+ * 两条信息它拿不到 —— 技能的收益落在哪条轴上、技能要付什么代价。定位校验时被推翻的
+ * 判断大多属于这两类（例如享乐只挡【杀】、佐军摸到的牌锁到下回合结束），
+ * 不在这里掰回来，强弱分和位置分就会按「有这项能力」继续虚高或虚低。
+ *
+ * 按武将 id 登记而不是技能 id：同名技能（奇袭）会出现在不同武将身上，
+ * 技能 id 匹配会把一处修正带到另一名武将头上。
+ */
+export const GENERAL_TRAIT_ADJUST: ReadonlyArray<readonly [string, Partial<GeneralTraits>]> = [
+    // 刘禅：享乐是【杀】的定向防御，残局好用但挡不住直伤 / 失去体力 → 生存按弱防御计（§12.2）
+    ['liushan_jie', { survive: -1, fragile: 1 }],
+    // 刘协：天命是成为【杀】目标后弃两张（回合外常空手，即弃 0）摸两张，属自保续牌，不是给队友补牌（§3.1-3）
+    ['liuxie', { survive: 1 }],
+    // 谋沮授：佐军的三张牌默认锁到其下个回合结束（另一分支要失去 1 点体力），即期支援打折、手牌容载上升（§3.1-1）
+    ['jushou_mou', { support: -1, anchor: 0.5 }],
+    // 谋戏志才：薪传是己方摸 X、敌方弃 X，属团队净牌差，原判「目标净手牌不变」（§11.6-8）
+    ['xizhicai_mou', { support: 0.5, control: 0.5 }],
+    // 法正：眩惑改为令他人摸两张，主分类已改辅助 / 条件补牌，支援权重跟随（§3.1-4）
+    ['fazheng', { support: 1.5 }],
+    ['fazheng_jie', { support: 1.5 }],
+    // 界曹植：落英收的是「其他角色」判定 / 弃置进弃牌堆的牌（含队友的梅花无懈），是团队牌流；本身没有限制对手的手段（§3.1-5）
+    ['caozhi_jie', { support: 1.5, control: -1 }],
+    // 甘宁-竞：奇袭 1 张黑牌换拆 1 张是净 0，不是亏牌；奋威令多目标锦囊对任意个目标无效（§3.1-8）
+    ['ganning_jing', { support: 1 }],
+    // 张翼-竞：殿军每回合自伤 1 点换一个额外出牌阶段（真多刀），亢锐再把首次受伤转成摸 1 / 下一刀 +1（§13.1）
+    ['zhangyi_jing', { offense: 2, tempo: 1, survive: -1 }],
+    // 族吴苋：贵相把第 X 个阶段改写为出牌阶段，同样是真多刀（§13.1）
+    ['wuxian_zu', { offense: 1.5, tempo: 1 }],
+    // 李肃：利熏①把伤害存成「珠」，②在出牌阶段开始按珠数弃牌 / 失血 —— 是延迟付账，不是真免伤（§3.2-26、§12.4）
+    ['lisu', { survive: -1.5, fragile: 1 }],
+    // 潘濬：3 血无防，且公清对攻击范围 < 3 的来源把伤害调为 1、> 3 的来源反而 +1，是双刃（§3.2-21）
+    ['panjun', { survive: -1, fragile: 1 }],
+    // 夏侯氏 / 李严 / 星董卓：台账已登记「3 血无防」（起始 3 体力、无有效减伤），量化分跟着打折；
+    // 星董卓吃的是肉盾基础向量（9 + 4 体力 1.5），所以扣得更狠（§7.6、§12.7 的遗留项按此口径落地）
+    ['xiahoushi', { survive: -1, fragile: 1 }],
+    ['liyan', { survive: -1, fragile: 1 }],
+    ['dongzhuo_xing', { survive: -1.5, fragile: 1 }],
+    // SP 陈群：3 血无防，且定品判定为红时自己翻面（额外代价）
+    ['chenqun_sp', { survive: -1.5, fragile: 1 }],
+    // 界曹叡 / 界郭嘉 / 界荀彧：肉盾指「受伤后收益」的威慑，不减免伤害，但受伤即换价值、撑住阵线（§3.2-13 / 2 / 3）
+    ['caorui', { anchor: 1 }],
+    ['guojia_jie', { anchor: 1 }],
+    ['xunyu', { anchor: 1 }],
+    // 陈群：品第每种类别的牌、每名角色每回合各限一次，单回合可多次发动（§3.2-5）
+    ['chenqun', { tempo: 1 }],
+    // 戏志才：先辅让团队回血时自己也回一份（一桃两吃），属团队续航（§3.2-4）
+    ['xizhicai', { support: 0.5 }],
+    // 界孙休：宴诛给目标挂「诛」，该角色受到伤害时 +1（加伤），另逼其弃牌 / 交装备；§3.1-7 复核推翻了原先「不加伤」的判断
+    ['sunxiu_jie', { offense: 0.5 }],
+    // 秦朗：回合结束时「视为使用」的【杀】不占用出牌阶段次数，实际是多刀（§3.2-36，与 §14.4 的出杀次数口径一致）
+    ['qinlang', { offense: 1 }],
+]
+
 const TRAIT_CACHE = new Map<string, GeneralTraits>()
 
 function clamp(value: number, min: number, max: number): number {
@@ -127,6 +186,13 @@ export function traitsOf(def: GeneralDefinition): GeneralTraits {
         else if (skill.type === SkillType.LOCKED) traits.anchor += 0.5
         else if (skill.type === SkillType.LIMITED) traits.offense += 0.5
         else if (skill.type === SkillType.AWAKENED) traits.survive += 0.5
+    }
+
+    for (const [generalId, delta] of GENERAL_TRAIT_ADJUST) {
+        if (def.id !== generalId) continue
+        for (const [key, value] of Object.entries(delta)) {
+            traits[key as keyof GeneralTraits] += value ?? 0
+        }
     }
 
     for (const key of Object.keys(traits) as Array<keyof GeneralTraits>) {
@@ -216,16 +282,18 @@ function positionFit(
     const rival = ctx.rival ?? []
     if (rival.length > 0) {
         const rivalTraits = rival.map((g) => traitsOf(g))
-        const avg = (key: keyof GeneralTraits) =>
-            rivalTraits.reduce((sum, t) => sum + t[key], 0) / rivalTraits.length
+        // 公式里除自己的 offense 外都是减项，所以对手每一项取最大值就是对我方最不利的一手
+        const pick = (key: keyof GeneralTraits) => ctx.matchupModel === 'worst'
+            ? Math.max(...rivalTraits.map((t) => t[key]))
+            : rivalTraits.reduce((sum, t) => sum + t[key], 0) / rivalTraits.length
         if (position === 'commander') {
             const guard = ctx.faction === Faction.COOL ? traits.control : traits.support
-            matchup = clamp((guard + traits.survive - avg('offense')) * 0.12, -2, 2)
+            matchup = clamp((guard + traits.survive - pick('offense')) * 0.12, -2, 2)
         } else if (slot === 'coldFlankA' || slot === 'warmFlankB') {
-            matchup = clamp((traits.offense - avg('survive')) * 0.25, -2.5, 2.5)
+            matchup = clamp((traits.offense - pick('survive')) * 0.25, -2.5, 2.5)
         } else {
             matchup = clamp(
-                (traits.offense + traits.control * 0.5 - avg('survive') - avg('control') * 0.5) * 0.18,
+                (traits.offense + traits.control * 0.5 - pick('survive') - pick('control') * 0.5) * 0.18,
                 -2.5,
                 2.5,
             )

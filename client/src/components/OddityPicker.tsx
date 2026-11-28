@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { OddityOption } from 'sgs3v3-shared'
+import { OddityOption } from 'sgsoffline-shared'
 import './GeneralPicker.css'
 import './OddityPicker.css'
 

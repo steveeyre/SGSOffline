@@ -1,5 +1,6 @@
-import { GeneralDefinition, OddityOption, SkillDefinition, SkillType } from 'sgs3v3-shared'
+import { GeneralDefinition, OddityOption, SkillDefinition, SkillType } from 'sgsoffline-shared'
 import { getGeneralPool } from './generals'
+import { skillSynergyWeight } from './general-meta'
 import { shuffleInPlace } from './rng'
 
 /** 每个席位提供的奇技候选数 */
@@ -62,8 +63,13 @@ export function drawOddities(
     return shuffleInPlace(pool).slice(0, count)
 }
 
-/** 奇技的一次性静态评分，供规则 AI 在候选里挑一个 */
-export function oddityScore(option: OddityOption): number {
+/**
+ * 奇技的静态评分，供规则 AI 在候选里挑一个。
+ *
+ * ownSkillIds 是该角色实际拥有的技能 id（武将自带 + 已选奇技；双将/首领多技能同理）。
+ * 技能级联动只在同一名角色身上成立，不与同队其他武将的技能配对。
+ */
+export function oddityScore(option: OddityOption, ownSkillIds: readonly string[] = []): number {
     const text = option.description
     let score = 4
     if (option.type === SkillType.ACTIVE) score += 1.2
@@ -75,15 +81,19 @@ export function oddityScore(option: OddityOption): number {
     if (/(不能|无法|防止)/.test(text)) score += 0.4
     if (/(出牌阶段限一次|每回合限一次|每轮限一次)/.test(text)) score -= 0.8
     if (/(翻面|失去[^。]{0,4}点体力)/.test(text)) score -= 0.6
+    for (const own of ownSkillIds) score += skillSynergyWeight(own, option.skillId)
     return score
 }
 
 /** 规则 AI：在候选里取评分最高者，同分时取先出现的（候选已被洗牌） */
-export function pickOddity(options: readonly OddityOption[]): OddityOption | undefined {
+export function pickOddity(
+    options: readonly OddityOption[],
+    ownSkillIds: readonly string[] = [],
+): OddityOption | undefined {
     let best: OddityOption | undefined
     let bestScore = -Infinity
     for (const option of options) {
-        const score = oddityScore(option)
+        const score = oddityScore(option, ownSkillIds)
         if (score > bestScore) {
             bestScore = score
             best = option

@@ -9,7 +9,7 @@
  */
 import {
     BasicCardName, CardCategory, CardSuit, Faction, GameState, SeatRole, TrickCardName,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { aiAct, takePlayTrace } from '../../src/engine/local-ai'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
 import { loadPatchBank } from '../../src/engine/ai-variant'

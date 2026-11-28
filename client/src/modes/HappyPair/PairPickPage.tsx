@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Faction } from 'sgs3v3-shared'
+import { Faction } from 'sgsoffline-shared'
 import { useGameStore } from '../../store/gameStore'
 import { emit } from '../../actions'
 import { getPairPointPickPool, pairSeatsOf } from './pair-draft'

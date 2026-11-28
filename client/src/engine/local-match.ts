@@ -9,11 +9,14 @@ import {
     SeatRole,
     SkillLimitRule,
     TurnPhase,
-} from 'sgs3v3-shared'
+} from 'sgsoffline-shared'
 import { createDeck, getDeckPreference, shuffleDeck } from './cards'
 import { addLog, createGeneralInstance } from './game-state'
-import { triggerQiaojiChoose, triggerShuzhiChoose, triggerXuyouChengKingdomChoose, refillYingmenVisitors, triggerShanKingdomChoose } from './game-actions/setup'
-import { getGeneralById, getGeneralPool, type GeneralPoolVersion } from './generals'
+import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, refillYingmenVisitors } from './game-actions/setup'
+import { initCangzhuoRecords } from './game-actions/new-brawl-skills'
+import { initXujingShangyu } from './game-actions/brawl6-skills'
+import { initChengfanMarks } from './game-actions/brawl10-skills'
+import { getGeneralById, getGeneralPool, getPoolPreference, type GeneralPoolVersion } from './generals'
 import { drawCards } from './deck'
 import { newRandomSeed, setRandomSeed, shuffleInPlace } from './rng'
 
@@ -45,6 +48,7 @@ export function createLocalMatch(
         roomId: 'local',
         phase: GamePhase.GENERAL_PICK,
         mode: GameMode.CLASSIC,
+        poolVersion: poolVersion ?? getPoolPreference(),
         skillLimitRule,
         weaponEnhance,
         players: { [HUMAN_PLAYER_ID]: human, [ai.id]: ai },
@@ -235,12 +239,16 @@ export function localDeployGenerals(
         triggerShuzhiChoose(state)
         // 巧计（界貂蝉）：游戏开始时从【离间】【离魂】中选择一个获得
         triggerQiaojiChoose(state)
-        // 闪张辽：游戏开始时选择势力为群或魏
-        triggerShanKingdomChoose(state)
-        // 承许攸：游戏开始时选择本局势力（群→轻袭 / 魏→烬灭）
-        triggerXuyouChengKingdomChoose(state)
+        // 势力技武将（闪张辽 / 闪张郃 / 承许攸）：开局选定势力
+        triggerKingdomChoose(state)
+        // 藏拙（界卧龙诸葛）：游戏开始时记录牌名
+        initCangzhuoRecords(state)
         // 盈门（界许劭）：游戏开始时将四张武将牌置于武将牌上，称为“访客”
         for (const general of state.generals) refillYingmenVisitors(state, general)
+        // 赏誉（SP许靖）：游戏开始时获得并标记一张【杀】，然后交给一名角色
+        initXujingShangyu(state)
+        // 承帆（志孙权）：游戏开始时获得2个“志”
+        initChengfanMarks(state)
     }
     return { allDeployed }
 }

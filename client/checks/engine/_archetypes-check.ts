@@ -1,35 +1,201 @@
 /**
  * 武将流派表的一致性检查。
  *
- * 分类是引擎、AI 与界面共用的口径，写在 general-archetypes.ts 里。这里防止两类漂移：
+ * 分类是引擎、AI 与界面共用的口径，写在 general-archetypes.ts 里。这里防止五类漂移：
  * 一是表里出现 generals.ts 已经没有的 id（改名/删除后残留），
- * 二是同一名武将出现在两个流派里（重复会导致「按流派找武将」结果不稳定）。
+ * 二是同一名武将出现在两个流派里（重复会导致「按流派找武将」结果不稳定），
+ * 三是主分类（条数 / 顺序 / 大类 / 子流派）被无意改动，
+ * 四是副标签越界：标签值未声明、同一武将重复、与主分类重复、只写裸大类（如 `防御`），
+ * 五是副标签与校验报告的口径不符（§3.3 的 29 条缺失 + §11 / §15 的逐条更正）。
+ *
+ * 「只写裸大类」单独拦一道：大类下有子流派时写 `防御`，谁也分不清是团队防御、团队保护
+ * 还是肉盾，消费方（分析脚本 / AI）拿到这种标签等于没拿到信息。只有 `特殊` / `回复`
+ * 这种本来就不细分的大类允许单独出现。
  */
 import { check, finishChecks } from '../harness'
 import { GENERALS } from '../../src/engine/generals'
+import type { ArchetypeTag } from '../../src/engine/general-archetypes'
 import {
     ARCHETYPE_CATEGORIES,
+    ARCHETYPE_EXTRA_TAGS,
     archetypeOf,
     GENERAL_ARCHETYPE_LIST,
     generalsOfArchetype,
+    generalsWithTag,
 } from '../../src/engine/general-archetypes'
 
-/** 设计稿给出的分档人数，改分类时同步改这里 */
+/** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
-    特殊: 2,
-    辅助: 44,
-    牌差: 59,
-    菜刀: 46,
-    直伤: 29,
-    控制: 37,
-    防御: 23,
+    特殊: 3,
+    辅助: 51,
+    牌差: 66,
+    菜刀: 51,
+    直伤: 34,
+    控制: 42,
+    防御: 28,
     回复: 8,
+}
+
+/** 已登记副标签的武将数与副标签总数，增减副标签时同步改这里 */
+const EXPECTED_TAGS = { generals: 70, tags: 109 }
+
+/**
+ * 主分类指纹：按列表顺序把 `id|大类|子流派` 拼起来做 FNV-1a。
+ * 副标签不计入，所以「扩多值」不会动它；改主分类（含顺序）必须同步此常量。
+ *
+ * 2026-11-22：鲁肃-竞 的武将 id 由 `lushu_jing` 修正为 `lusu_jing`（技能实现里的
+ * `lushu_jing_*` 技能 id 属于对局逻辑，不在本次改名范围内），指纹随之重定；
+ * 同日第七轮重判 4 条主分类（蒯良蒯越 / 黄权-竞 / 陈琳 / 薛综，报告 §15.3）后再重定。
+ * 2026-11-25：乱斗池第五批新增星张郃 / 星张辽 / 张星彩（均菜刀），指纹更新。
+ * 2026-11-25：乱斗池的小乔 / 法正 改用界版，连带已移出池的文聘 删条，指纹更新。
+ * 2026-11-25：第六批新增 SP许靖（辅助/主动补牌）；李通 / 丁奉 / 界曹彰 / 张曼成 移出乱斗池
+ * （技能实现保留），菜刀档随之减少；赵俨-竞 改名 SP赵俨。指纹更新。
+ * 2026-11-26：第七批新增羊徽瑜（防御/团队保护）。指纹更新。
+ * 2026-11-26：第九批新增王元姬（控制/影响手牌）。指纹更新。
+ * 2026-11-26：第十批 马谡 升级为界马谡并重做散谣（控制/减少手牌 → 直伤/技能直伤）。指纹更新。
+ * 2026-11-26：满宠 / 张郃-竞 / 诸葛瑾 / 鲁肃-竞 分别改名为界满宠 / 界张郃 / 界诸葛瑾 / 神鲁肃
+ * （id 同步为 manchong_jie / zhanghe_jie / zhugejin_jie / lusu_shen，技能 id 不变）。指纹更新。
+ * 2026-11-27：赵云-竞 移出乱斗池、界吴国太 补入回复档；曹仁 改为谋曹仁（id `caoren_mou`），
+ * 界马超 的条目改挂到 `machao_mou`，另有防御档新增骆统等条目。指纹更新。
+ * 2026-11-27：伏完-竞 改名界伏完（id `fuwan_jie`），技能 id 同步为 `fuwan_jie_moukui`。指纹更新。
+ * 2026-11-27：界马超 回到乱斗池（条目从 `machao_mou` 拆回两条），文聘换回乱斗池（`wenpin` 取代
+ * `wenpin_jing` 的条目）。指纹更新。
+ * 2026-11-27：荀攸拆为 荀攸（`xunyou`，平衡拓展）与 界荀攸（`xunyou_jie`，乱斗池），
+ * 两条件目共存（均为防御/团队保护）。指纹更新。
+ * 2026-11-27：乱斗池新增谋张辽（`zhangliao_mou`，控制/减少手牌），同时把界张辽移出乱斗池
+ * （定义保留，平衡池仍在使用）。指纹更新。
+ */
+const PRIMARY_FINGERPRINT = '26c8489d'
+
+/**
+ * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
+ * 29 条落在 28 名武将上（界朱然 拆牌 + 偷牌 两条）。
+ * 两处口径已按复核结论改写：阚泽（§3.3-7）的「偷牌」由主分类 `牌差/破坏手牌` 取代；
+ * 孙邵 的「进攻辅助」已升为辅助子流派；李肃改为利熏 / 馈珠后按免伤与给牌登记。
+ */
+const MISSING_TAGS: ReadonlyArray<readonly [string, readonly ArchetypeTag[]]> = [
+    ['zhongyan', ['辅助/特殊辅助']],
+    ['wanghun_zu', ['给牌']],
+    ['cuiyan', ['额外摸牌']],
+    ['sunshao', ['辅助/进攻辅助']],
+    ['caorui', ['卖血', '辅助/受伤补牌']],
+    ['tianfeng_shi', ['牌差/拆牌']],
+    ['kanze', ['给牌', '防御/团队保护']],
+    ['liushan_jie', ['防御/肉盾']],
+    ['lusu_shen', ['拆装备']],
+    ['yangzhong_zu', ['回复']],
+    ['zhuzhi_jie', ['辅助/条件补牌', '防御/团队防御']],
+    ['lisu', ['给牌', '防御/肉盾', '失去体力']],
+    ['luyusheng_zu', ['给牌']],
+    ['kuailiangkuaiyue', ['辅助/条件补牌']],
+    ['yangyan', ['条件视为【闪】']],
+    ['sunjian_jie', ['防御/团队保护', '卖血']],
+    ['zhanghe_sp', ['牌差/少弃牌']],
+    // §3.3 原写「辅助/主动补牌」，复核后改判 `辅助/条件补牌`（已升为主分类，§15）
+    ['huangquan_jing', ['辅助/条件补牌']],
+    ['zhongyu_zu', ['防御/团队保护']],
+    ['zhonghui_zu', ['防御/团队保护']],
+    ['chenlin', ['牌差/拆牌']],
+    ['zhuran_jie', ['牌差/拆牌']],
+    ['zhuran_jie', ['牌差/偷牌']],
+    ['lvmeng_jie', ['牌差/破坏手牌']],
+    ['jiangqin', ['牌差/偷牌']],
+    ['zhanghulelin', ['牌差/偷牌']],
+    ['zhenghun', ['直伤/技能直伤']],
+    ['chengui', ['牌差/拆牌']],
+    ['zhoufang', ['牌差/需牌']],
+]
+
+/**
+ * 校正后的完整副标签口径：§3.3 的 29 条缺失 + §11 / §15 的逐条更正（主分类重判 / 存疑转正）。
+ * 逐人锁定，少一条、多一条、换个写法都算漂移；顺序不计。
+ */
+const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
+    zhongyan: ['辅助/特殊辅助', '牌差/破坏手牌'],
+    zhangsong_jie: ['卖血'],
+    caorui: ['卖血', '辅助/受伤补牌', '防御/肉盾'],
+    liuxie: ['额外摸牌'],
+    sunqian_jie: ['额外摸牌'],
+    sunshao: ['辅助/进攻辅助', '辅助/条件补牌'],
+    guojia_jie: ['防御/肉盾'],
+    xunyu: ['防御/肉盾'],
+    xizhicai: ['防御/团队保护'],
+    chenqun: ['牌差/爆发式牌差'],
+    xiahoushi: ['需【杀】', '3血无防'],
+    cuiyan: ['额外摸牌'],
+    luzhi: ['额外摸牌', '防御/肉盾'],
+    wanghun_zu: ['给牌'],
+    tianfeng_shi: ['牌差/拆牌', '牌差/爆发式牌差'],
+    xizhicai_mou: ['卖血', '牌差/拆牌'],
+    guanping: ['需【杀】'],
+    lisu: ['给牌', '防御/肉盾', '失去体力'],
+    liushan_jie: ['防御/肉盾'],
+    panjun: ['3血无防'],
+    yangzhong_zu: ['回复'],
+    lusu_shen: ['给牌', '拆装备'],
+    sunquan_shen: ['牌差/爆发式牌差'],
+    zhongyu_zu: ['防御/团队保护', '牌差/爆发式牌差'],
+    lukang_zu: ['菜刀/多刀'],
+    luyusheng_zu: ['给牌'],
+    zhenji_jie: ['防御/肉盾'],
+    sunjian_jie: ['防御/团队保护', '卖血'],
+    handang_jie: ['牌差/拆牌'],
+    quancong: ['补牌', '任意基本牌'],
+    kuailiangkuaiyue: ['直伤/技能直伤', '额外摸牌'],
+    zhoufang: ['牌差/需牌', '额外摸牌'],
+    zhuzhi_jie: ['辅助/条件补牌', '防御/团队防御'],
+    chenlin: ['失去体力', '牌差/拆牌'],
+    sunquan_zhi: ['额外摸牌', '菜刀/多刀'],
+    chenqun_sp: ['牌差/爆发式牌差', '3血无防'],
+    pangtong_sp: ['牌差/偷牌'],
+    liyan: ['补牌', '3血无防'],
+    zumao: ['额外摸牌'],
+    lvfan: ['额外摸牌'],
+    yanghu: ['额外摸牌', '死亡威慑', '牌差/拆牌'],
+    zhanghe_sp: ['牌差/少弃牌'],
+    yangyan: ['条件视为【闪】', '牌差/拆牌'],
+    chengui: ['牌差/拆牌', '牌差/偷牌', '给牌'],
+    qinlang: ['菜刀/多刀'],
+    pengyang: ['额外摸牌'],
+    zhonghui_zu: ['防御/团队保护', '牌差/爆发式牌差'],
+    zhugezhan: ['防御/肉盾'],
+    lvmeng_jie: ['牌差/破坏手牌'],
+    wangji: ['额外摸牌'],
+    sunquan_jing: ['额外摸牌'],
+    wangguang_zu: ['额外摸牌'],
+    caozhi_jie: ['牌差/少弃牌', '防御/团队保护'],
+    xujing: ['牌差/需牌'],
+    zhongyao_zu: ['任意基本牌', '任意锦囊牌'],
+    simayi_shen: ['控制/限制出牌', '额外摸牌', '收割残血'],
+    ganning_jing: ['牌差/需牌', '牌差/爆发式牌差'],
+    dongzhuo_xing: ['额外摸牌', '直伤/决斗', '菜刀/多刀', '3血无防'],
+    kanze: ['给牌', '防御/团队保护'],
+    zhenghun: ['直伤/技能直伤', '额外摸牌'],
+    gongsunyuan: ['卖血'],
+    zhanghulelin: ['牌差/偷牌'],
+    jiangwei_jie: ['牌堆顶'],
+    haozhao: ['补牌'],
+    shanzhangliao: ['牌差/偷牌'],
+    zhuran_jie: ['牌差/拆牌', '牌差/偷牌'],
+    sunxiu_jie: ['菜刀/加伤', '额外摸牌'],
+    jiangqin: ['牌差/偷牌'],
+    jianyong: ['牌差/破坏手牌'],
+    quhuang: ['牌差/破坏手牌'],
+}
+
+function fnv1a(text: string): string {
+    let hash = 0x811c9dc5
+    for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i)
+        hash = Math.imul(hash, 0x01000193) >>> 0
+    }
+    return hash.toString(16).padStart(8, '0')
 }
 
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 248', GENERAL_ARCHETYPE_LIST.length === 248, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 283', GENERAL_ARCHETYPE_LIST.length === 283, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))
@@ -54,7 +220,102 @@ check(
     ids.every((id) => archetypeOf(id) !== undefined),
 )
 
+// ── 主分类快照 ──
+const primaryText = GENERAL_ARCHETYPE_LIST.map(([id, cat, sub]) => `${id}|${cat}|${sub}`).join('\n')
+const primaryFingerprint = fnv1a(primaryText)
+check(
+    '主分类指纹不变（283 条的 id / 顺序 / 大类 / 子流派）',
+    primaryFingerprint === PRIMARY_FINGERPRINT,
+    primaryFingerprint,
+)
+
+// ── 副标签 ──
+const declaredTags = new Set<string>()
+for (const { category, subs } of ARCHETYPE_CATEGORIES) {
+    declaredTags.add(category)
+    for (const sub of subs) declaredTags.add(`${category}/${sub}`)
+}
+for (const def of ARCHETYPE_EXTRA_TAGS) declaredTags.add(def.tag)
+
+const taggedRows = GENERAL_ARCHETYPE_LIST.filter(([, , , tags]) => (tags?.length ?? 0) > 0)
+const tagValues = taggedRows.flatMap(([, , , tags]) => tags ?? [])
+
+const undeclared = tagValues.filter((tag) => !declaredTags.has(tag))
+check('副标签都在 ARCHETYPE_CATEGORIES / ARCHETYPE_EXTRA_TAGS 中声明', undeclared.length === 0, undeclared)
+
+const dupTags = taggedRows.filter(([, , , tags]) => new Set(tags).size !== (tags?.length ?? 0))
+check('同一武将的副标签不重复', dupTags.length === 0, dupTags.map(([id]) => id))
+
+/** 有子流派的大类：副标签必须写到子流派，不能只写大类 */
+const subdivided = new Set(
+    ARCHETYPE_CATEGORIES.filter(({ subs }) => subs.length > 0).map(({ category }) => category as string),
+)
+const bareTags = taggedRows.filter(([, , , tags]) => (tags ?? []).some((tag) => subdivided.has(tag)))
+check('副标签不写裸大类（特殊 / 回复 除外）', bareTags.length === 0, bareTags.map(([id]) => id))
+
+const clashTags = taggedRows.filter(([, cat, sub, tags]) =>
+    (tags ?? []).some((tag) => tag === cat || (sub !== '' && tag === `${cat}/${sub}`)),
+)
+check('副标签不与主分类重复', clashTags.length === 0, clashTags.map(([id]) => id))
+
+check(
+    `登记副标签的武将 = ${EXPECTED_TAGS.generals}`,
+    taggedRows.length === EXPECTED_TAGS.generals,
+    taggedRows.length,
+)
+check(`副标签总数 = ${EXPECTED_TAGS.tags}`, tagValues.length === EXPECTED_TAGS.tags, tagValues.length)
+
+/**
+ * §3.3 的条目按「主分类或副标签」判定：条目要求的档次如果已经成为该武将的主分类
+ * （蒯良蒯越 / 黄权-竞 的 `辅助/条件补牌`），台账就算已经登记，不必再重复写一条副标签。
+ */
+const missingRows = MISSING_TAGS.filter(([id, tags]) => {
+    const arch = archetypeOf(id)
+    const got = arch?.tags ?? []
+    const satisfied = (tag: string) => got.includes(tag as ArchetypeTag)
+        || (!!arch && (tag === arch.category || (arch.sub !== '' && tag === `${arch.category}/${arch.sub}`)))
+    return !tags.every(satisfied)
+})
+check(
+    `校验报告 §3.3 的 ${MISSING_TAGS.length} 条缺失已处置`,
+    MISSING_TAGS.length === 29 && missingRows.length === 0,
+    missingRows.map(([id]) => id),
+)
+
+const registeredKeys = taggedRows.flatMap(([id, , , tags]) => (tags ?? []).map((tag) => `${id}:${tag}`))
+
+const extraMismatch = Object.entries(EXPECTED_EXTRA)
+    .filter(([id, want]) => {
+        const got = archetypeOf(id)?.tags ?? []
+        return JSON.stringify([...got].sort()) !== JSON.stringify([...want].sort())
+    })
+    .map(([id]) => id)
+check(
+    `副标签逐人符合校正后口径（${Object.keys(EXPECTED_EXTRA).length} 名）`,
+    extraMismatch.length === 0,
+    extraMismatch,
+)
+
+const strayTags = taggedRows.filter(([id]) => !(id in EXPECTED_EXTRA))
+check('没有口径外的副标签登记', strayTags.length === 0, strayTags.map(([id]) => id))
+
+check(
+    'generalsWithTag 与列表一致',
+    registeredKeys.every((key) => {
+        const [id, tag] = key.split(':')
+        return generalsWithTag(tag as ArchetypeTag).includes(id)
+    }),
+)
+
+check(
+    'archetypeOf 的副标签与列表一致',
+    GENERAL_ARCHETYPE_LIST.every(
+        ([id, , , tags]) => JSON.stringify(archetypeOf(id)?.tags) === JSON.stringify(tags ?? []),
+    ),
+)
+
 const uncovered = [...generalIds].filter((id) => archetypeOf(id) === undefined)
-console.log(`\n未纳入乱斗版分类的武将：${uncovered.length} 名（如需归类，在对应流派下补一行）`)
+console.log(`\n副标签覆盖 ${taggedRows.length} 名武将 / ${tagValues.length} 个标签`)
+console.log(`未纳入乱斗版分类的武将：${uncovered.length} 名（如需归类，在对应流派下补一行）`)
 
 finishChecks('武将流派检查')
