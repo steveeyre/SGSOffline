@@ -20,6 +20,7 @@ import { createRequire } from 'node:module'
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { wilson as wilsonOf } from './lib/stats.mjs'
 
 const clientDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 const repoDir = join(clientDir, '..')
@@ -276,13 +277,10 @@ function erf(x) {
 function pTwoSided(z) {
     return 2 * (1 - 0.5 * (1 + erf(Math.abs(z) / Math.SQRT2)))
 }
-function wilson(wins, n, z = 1.96) {
-    if (n === 0) return [0, 0]
-    const p = wins / n
-    const d = 1 + (z * z) / n
-    const c = p + (z * z) / (2 * n)
-    const s = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))
-    return [(c - s) / d, (c + s) / d]
+/** 区间视图：公式唯一实现在 lib/stats.mjs，组合统计只用到一对上下界 */
+function ciPair(wins, n) {
+    const { low, high } = wilsonOf(wins, n)
+    return [low, high]
 }
 function bhFdr(rows) {
     const sorted = [...rows].sort((a, b) => a.p - b.p)
@@ -364,7 +362,7 @@ for (const row of pairMap.values()) {
         lift: obs - exp,
         z,
         p: pTwoSided(z),
-        ci: wilson(row.wins, row.n),
+        ci: ciPair(row.wins, row.n),
         aliveBothRate: row.aliveBoth / row.n,
         roles: row.roles,
         byPool: row.byPool,
@@ -425,7 +423,7 @@ for (const row of trioMap.values()) {
         lift: row.wins / row.n - row.sumP / row.n,
         z,
         p: pTwoSided(z),
-        ci: wilson(row.wins, row.n),
+        ci: ciPair(row.wins, row.n),
         sourceCount: row.sources.size,
     })
 }
@@ -495,7 +493,7 @@ const soloRows = [...solo.values()].map((row) => ({
     n: row.n,
     wins: row.wins,
     winRate: row.wins / row.n,
-    ci: wilson(row.wins, row.n),
+    ci: ciPair(row.wins, row.n),
     aliveRate: row.alive / row.n,
     theta: finalTheta[gi.get(row.id)],
     byPool: row.byPool,

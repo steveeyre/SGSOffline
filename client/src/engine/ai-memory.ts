@@ -11,6 +11,7 @@ import { handTendencyOf, type HandTendency } from './hand-tendency'
 import { declineOf, type DeclinedKind } from './public-events'
 import { generalHasSkill as hasSkill } from './skill-state'
 import { slashDamageBonus } from './general-playbook'
+import { isRedCard } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
 export type HandKind = 'slash' | 'dodge' | 'peach' | 'negate'
@@ -166,7 +167,7 @@ export function buildPoolView(state: GameState, playerId: string): PoolView {
         }
         for (const card of g.judgeZone) addKnown(card)
         for (const card of g.generalPile ?? []) addKnown(card)
-        addKnown(g.loyaltyCard)
+        for (const card of g.zhongyiCards ?? []) addKnown(card)
         if (g.faction === faction) {
             for (const card of g.hand) addKnown(card)
         } else {
@@ -226,7 +227,7 @@ function poolKey(state: GameState, playerId: string): string {
         parts.push(g.judgeZone.map((c) => c.id).join(','))
         parts.push(g.hand.map((c) => c.id).join(','))
         parts.push(`${(g.generalPile ?? []).length}/${(g.fubing ?? []).length}/${(g.liangCards ?? []).length}`)
-        parts.push(g.loyaltyCard?.id ?? '-')
+        parts.push((g.zhongyiCards ?? []).map((c) => c.id).join(','))
     }
     return parts.join('|')
 }
@@ -411,10 +412,6 @@ export interface EnemyTurnPlan {
     actsThisRound: boolean
     /** 综合威胁：先贴延时、先集火都看这个值 */
     threat: number
-}
-
-function isRedCard(card: Card): boolean {
-    return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
 }
 
 /**

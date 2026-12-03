@@ -20,7 +20,13 @@ import { getGeneralName } from './generals'
 import { maybeGuixiang } from './turn-judge-phase'
 import { enterDiscardPhaseOrSkip, maybeQiaobian, resolveNishouSwaps } from './turn-discard-phase'
 import { maybeKuangbiStart, maybeZhurongMouYalian } from './game-actions/new-brawl-skills'
-import { maybeLiwanBiejunGive } from './game-actions/brawl10-skills'
+import { maybeLiwanBiejunGive, resetZhenxianPhase } from './game-actions/brawl10-skills'
+import { maybeLuxunMouYujin } from './game-actions/brawl17-skills'
+import { maybeZhaoyunJieJiezhan } from './game-actions/brawl19-skills'
+import { maybeWangchenAnranStart } from './game-actions/brawl20-skills'
+import { maybeGuanyuSpWushengPhaseStart } from './game-actions/brawl22-skills'
+import { maybeGuojiaMouTiandu } from './game-actions/brawl26-skills'
+import { isWithinDistanceOne } from './game-actions/base'
 
 /** 独锋废除装备栏的顺序（武器/防具/+马/-马） */
 export const DUFENG_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE] as const
@@ -33,6 +39,7 @@ export interface TurnActionPhaseDeps {
     maybeTongxie: any
     maybeXiongjinActionStart: any
     maybeZhuri: any
+    maybeLiyanFuhanStart: any
     performSkillJudge: any
     triggerMeibu: any
     triggerMumu: any
@@ -49,6 +56,7 @@ let maybeShanduanPhase: any
 let maybeTongxie: any
 let maybeXiongjinActionStart: any
 let maybeZhuri: any
+let maybeLiyanFuhanStart: any
 let performSkillJudge: any
 let triggerMeibu: any
 let triggerMumu: any
@@ -65,6 +73,7 @@ export function initTurnActionPhase(deps: TurnActionPhaseDeps): void {
     maybeTongxie = deps.maybeTongxie
     maybeXiongjinActionStart = deps.maybeXiongjinActionStart
     maybeZhuri = deps.maybeZhuri
+    maybeLiyanFuhanStart = deps.maybeLiyanFuhanStart
     performSkillJudge = deps.performSkillJudge
     triggerMeibu = deps.triggerMeibu
     triggerMumu = deps.triggerMumu
@@ -92,6 +101,7 @@ export function beginExtraActionPhase(state: GameState, general: GeneralInstance
 /** 出牌阶段的额度重置：出杀次数与酒的加伤绑定，每个出牌阶段各一份 */
 export function resetActionPhaseQuota(state: GameState, general: GeneralInstance): void {
     state.attackUsedThisTurn = 0
+    state.slashUsedThisTurn = 0
     general.wineBonusAttackNo = undefined
 }
 
@@ -127,6 +137,18 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     }
     // 善断（周处）：出牌阶段开始时分配攻击范围与【杀】次数上限
     if (maybeShanduanPhase(state, general, 'action')) return
+    // 诱进（谋陆逊）：出牌阶段开始时，可与一名角色拼点
+    if (maybeLuxunMouYujin(state, general)) return
+    // 竭战（界赵云）：其他角色的出牌阶段开始时，若其在你攻击范围内
+    if (maybeZhaoyunJieJiezhan(state, general)) return
+    // 岸然（族王沈）：出牌阶段开始时
+    if (maybeWangchenAnranStart(state, general)) return
+    // 武圣②（SP关羽）：出牌阶段开始时指定展示手牌的角色
+    if (maybeGuanyuSpWushengPhaseStart(state, general)) return
+    // 天妒（谋郭嘉）：出牌阶段开始时的转换技（阳：弃两张当普通锦囊；阴：判定）
+    if (maybeGuojiaMouTiandu(state, general)) return
+    // ☆辅汉（李严）：限定技，出牌阶段开始时从五张蜀势力武将牌中选两张各获得一个技能
+    if (maybeLiyanFuhanStart(state, general)) return
     // 界刘备：仁德按“本阶段”统计受牌者与第二张奖励
     if (hasSkillById(general, 'liubei_jie_rende')) {
         general.rendeGivenThisTurn = 0
@@ -176,7 +198,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
 
     // 龙怒（神刘备·转换技，锁定）：出牌阶段开始时切换形态
     // 阳：失去1点体力并摸“已损失体力值”张牌，本阶段红色手牌当火【杀】且无距离限制
-    // 阴：减1点体力上限并摸“体力值”张牌，本阶段锦囊牌当雷【杀】且无次数限制
+    // 阴：减1点体力上限并摸“体力值”张牌，本阶段锦囊牌当雷【杀】且不计入次数限制
     if (hasSkillById(general, 'liubei_shen_longnu')) {
         general.longnuFirePhase = false
         general.longnuThunderPhase = false
@@ -195,7 +217,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
             if (general.hp > general.maxHp) general.hp = general.maxHp
             const lnDrawn = drawCards(state, Math.max(0, general.hp))
             general.hand.push(...lnDrawn)
-            addLog(state, `【${getGeneralName(general)}】【龙怒】（阴）减1点体力上限，摸${lnDrawn.length}张牌：本阶段锦囊牌视为雷【杀】且使用雷【杀】无次数限制`)
+            addLog(state, `【${getGeneralName(general)}】【龙怒】（阴）减1点体力上限，摸${lnDrawn.length}张牌：本阶段锦囊牌视为雷【杀】且使用雷【杀】不计入次数限制`)
         }
     }
 
@@ -240,7 +262,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     maybeMingfangAction(state, general)
     // 同协（赵俨）：出牌阶段开始时，令自己与至多两名其他角色获得“协”标记
     maybeTongxie(state, general)
-    // 洛书版扩展（九）：出牌阶段开始时的技能
+    // 乱斗版扩展（九）：出牌阶段开始时的技能
     general.zhixiPhase = false
     general.meibuZhixi = false
     general.meibuSeat = undefined
@@ -256,7 +278,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     maybeLiwanBiejunGive(state, general)
     triggerMumu(state, general)
     triggerShanjia(state, general)
-    // 洛书版扩展（五）：出牌阶段级状态重置
+    // 乱斗版扩展（五）：出牌阶段级状态重置
     general.paiyiUsesPhase = 0
     general.paiyiLimitPhase = 1
     general.danshouItems = []
@@ -284,10 +306,16 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
             : undefined
     }
 
+    // 镇舷（志孙权）：本阶段的重铸次数上限 = 出牌阶段开始时“志”的数量
+    for (const g of state.generals) {
+        if (!g.alive || !hasSkillById(g, 'sunquan_zhi_zhenxian')) continue
+        resetZhenxianPhase(state, g)
+    }
+
     // 调度（吕范）：出牌阶段开始时，可获得距离1以内一名角色装备区里的一张牌交给另一名角色
     if (hasSkillById(general, 'lvfan_diaodu')) {
         const ddHasCard = state.generals.some(g => g.alive
-            && (g === general || getAttackRange(general, g, state.generals).distance <= 1)
+            && isWithinDistanceOne(state, general, g)
             && Object.values(g.equip).some(Boolean))
         const ddHasRecipient = state.generals.some(g => g.alive && g !== general)
         if (ddHasCard && ddHasRecipient) {

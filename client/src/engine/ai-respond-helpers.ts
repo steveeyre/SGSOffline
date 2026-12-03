@@ -19,6 +19,7 @@ import {
     SeatRole,
 } from 'sgsoffline-shared'
 import { currentRound } from './game-actions/base'
+import { wanshaSpConvertsCard } from './game-actions/brawl12-skills'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
 import { positionScore } from './position-score'
 import { enemyRankScore } from './ai-policy'
@@ -199,7 +200,7 @@ export function immuneToCardsView(g: GeneralView): boolean {
 /** 帷幕：黑色锦囊不能指定贾诩 */
 export function blockedByWeimu(g: GeneralView, card: Card): boolean {
     if (immuneToCardsView(g)) return true
-    return isBlackCard(card) && knowsSkill(g, 'jiaxu_weimu')
+    return isBlackCard(card) && (knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_sp_weimu'))
 }
 
 /** 空城：诸葛亮无手牌时不能被【杀】/【决斗】指定 */
@@ -218,7 +219,9 @@ export function blockedByQianxiView(g: GeneralView, c: Card): boolean {
 export function pickDodge(state: GameState, index: number): string | undefined {
     const g = state.generals[index]
     if (!g) return undefined
-    const dodge = g.hand.find((c) => isDodge(c) && !blockedByQianxiView(g, c))
+    // 完杀（SP贾诩）：其回合内红色基本牌视为【杀】，红色【闪】不能再当【闪】打出
+    const dodge = g.hand.find((c) => isDodge(c) && !blockedByQianxiView(g, c)
+        && !wanshaSpConvertsCard(state, g, c))
     if (dodge) return dodge.id
     // 倾国：黑色手牌当闪
     if (knowsSkill(g, 'zhenji_qingguo')) {

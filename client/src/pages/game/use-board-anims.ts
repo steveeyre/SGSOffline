@@ -65,7 +65,7 @@ export function useHandCardAnims({
                 [{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }],
                 { duration: DUR.card + 80, delay, easing: 'linear' },
             )
-            void fxRef.current?.flyCard({ from: deck, to, label: card ? cardNameOf(card.name) : '牌', delay })
+            void fxRef.current?.flyCard({ from: deck, to, label: card ? cardNameOf(card.name) : '牌', delay, card: el ?? null })
             if (fresh === 0) sfx('draw')
             fresh += 1
         })

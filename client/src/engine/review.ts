@@ -3,7 +3,7 @@
  * 清单只保存 ID，不复制对局数据；真正的上下文由导出的对局日志提供。
  */
 
-import { readStorageItem, removeStorageItem } from './storage-keys'
+import { readStorageItem, removeStorageItem, safeStorage } from './storage-keys'
 
 const REVIEW_QUEUE_KEY = 'sgsoffline.reviewQueue.v1'
 const MAX_QUEUE = 100
@@ -11,14 +11,6 @@ const MAX_QUEUE = 100
 export interface ReviewMark {
     id: string
     at: number
-}
-
-function safeStorage(): Storage | null {
-    try {
-        return typeof localStorage !== 'undefined' ? localStorage : null
-    } catch {
-        return null
-    }
 }
 
 export function getReviewQueue(): ReviewMark[] {

@@ -1,4 +1,5 @@
 import {
+    BasicCardName,
     Card,
     CardCategory,
     CardSuit,
@@ -66,8 +67,8 @@ console.log('[斗地主：池与牌堆]')
 const pool = getLandlordGeneralPool()
 const brawlSize = getGeneralPool('brawl').length
 assert(pool.length === brawlSize, `模式池 = 乱斗池（${brawlSize} → ${pool.length}）`)
-assert(pool.some((g) => g.id === 'wenpin') && pool.some((g) => g.id === 'zhugejin_jie'),
-    '文聘、诸葛瑾已并入模式池')
+assert(pool.some((g) => g.id === 'wenpin_jing') && pool.some((g) => g.id === 'zhugejin_jie'),
+    '文聘-竞、诸葛瑾已并入模式池')
 const pools = buildLandlordPools()
 assert(pools[0].length === 6 && pools[1].length === 5 && pools[2].length === 5, '三池 6/5/5')
 const ids = pools.flat().map((g) => g.id)
@@ -95,8 +96,9 @@ assert(state.generals[1].faction === Faction.COOL && state.generals[2].faction =
     '2、3 号位为农民')
 assert(state.generals[1].playerId === state.generals[2].playerId, '两名农民由同一玩家控制')
 const landlordDef = getGeneralById(state.generals[0].generalId)!
-assert(state.generals[0].maxHp === state.generals[0].hp
-    && state.generals[0].maxHp === landlordDef.maxHp + 1,
+// 有「初始体力值」的武将（startingHp < maxHp）起手就不是满血，地主的 +1 同时加在上限与当前体力上
+assert(state.generals[0].maxHp === landlordDef.maxHp + 1
+    && state.generals[0].hp === (landlordDef.startingHp ?? landlordDef.maxHp) + 1,
     `地主体力上限+1（${state.generals[0].hp}/${state.generals[0].maxHp}，基础 ${landlordDef.maxHp}）`)
 assert(state.generals[0].acquiredSkills.includes('doudizhu_feiyang')
     && state.generals[0].acquiredSkills.includes('doudizhu_bahu'), '地主获得【飞扬】【跋扈】')
@@ -127,18 +129,27 @@ const handBefore = landlord.hand.length
 handleRespond(state, 'human', { action: 'confirm' })
 pend = state.pendingResponseQueue[0]
 assert(pend?.type === ResponseType.SKILL_PICK_CARD, '确认后进入选牌')
+// 相邻的界程普【醇醪】会把弃置的【杀】收上武将牌：断言按「离开原区域」而不是
+// 「一定在弃牌堆」，否则阵容一换（乱斗池扩员）这条就会误报
 const picked = landlord.hand.slice(0, 2).map((c) => c.id)
+const pileCount = (st: typeof state) => st.discard.length
+    + st.generals.reduce((n, g) => n + (g.generalPile?.length ?? 0), 0)
 const discardBefore = state.discard.length
+const pileBefore = pileCount(state)
 handleRespond(state, 'human', { cardIds: picked })
 assert(landlord.judgeZone.length === 0, '弃置判定区一张牌')
-assert(picked.every((id) => state.discard.some((c) => c.id === id)), '弃置两张手牌')
-assert(state.discard.length >= discardBefore + 3, '弃牌 + 判定区牌进入弃牌堆')
+assert(picked.every((id) => !landlord.hand.some((c) => c.id === id)
+    && (state.discard.some((c) => c.id === id)
+        || state.generals.some((g) => (g.generalPile ?? []).some((c) => c.id === id)))), '弃置两张手牌')
+assert(pileCount(state) + landlord.judgeZone.length >= pileBefore + 3, '弃牌 + 判定区牌进入弃牌堆')
 assert(landlord.skillsUsedThisTurn.includes('doudizhu_feiyang'), '本回合已用【飞扬】')
 
 console.log('[斗地主：阵亡奖励]')
 const rewardState = createLandlordMatch('landlord', 777)
 finishDraft(rewardState)
 settleAll(rewardState)
+// 该段只验证击杀奖励：开局遗留的询问（如孙坚【英魂】这种不能放弃的）会挡在奖励询问前面，先清空
+rewardState.pendingResponseQueue = []
 const rLandlord = rewardState.generals[0]
 const farmerA = rewardState.generals[1]
 const farmerB = rewardState.generals[2]

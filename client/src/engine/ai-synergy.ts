@@ -7,6 +7,7 @@ import {
 } from 'sgsoffline-shared'
 import { getGeneralById } from './generals'
 import { generalHasSkillMaybe } from './skill-state'
+import { isSlashCard, isSlashName } from './card-utils'
 
 /** 兼容旧调用名：唯一实现在 skill-state（含失去技能与义绝失效） */
 export const hasSkillOf = generalHasSkillMaybe
@@ -14,15 +15,13 @@ import { synergyWeight } from './general-meta'
 
 export type GeneralView = GameState['generals'][number]
 
-const SLASH_NAMES: string[] = [BasicCardName.ATTACK, BasicCardName.FIRE_SLASH, BasicCardName.THUNDER_SLASH]
-
 /** 这张牌在这名角色手里的边际价值 0..3：能转化、能联动、能补缺口 */
 export function cardFit(g: GeneralView | undefined, card: Card | undefined): number {
     if (!g || !card) return 0
     const has = (id: string) => hasSkillOf(g, id)
     const red = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
     let fit = 0
-    if (SLASH_NAMES.includes(card.name)) {
+    if (isSlashName(card.name)) {
         if (has('zhangfei_paoxiao') || has('guanyu_wusheng') || has('lvbu_wushuang') ||
             has('machao_tieqi') || has('machao_jie_tieqi') || has('machao_mou_tieqi') || has('xuchu_jie_luoyi') ||
             has('dianwei_jie_qiangxi') || has('fuwan_moukui')) fit += 2
@@ -127,7 +126,7 @@ export function cardNeedScore(g: GeneralView | undefined, card?: Card): number {
         if (g.hand.length === 0) need += 8
         if (has('zhaoyun_longdan') || has('zhenji_qingguo') || has('xiaoqiao_hongyan')) need += 5
     }
-    if (SLASH_NAMES.includes(card.name)) {
+    if (isSlashName(card.name)) {
         if (g.hand.length === 0) need += 6
         if (has('zhangfei_paoxiao') || has('lvbu_wushuang') || has('machao_tieqi')
             || has('machao_jie_tieqi') || has('machao_mou_tieqi')) need += 5
@@ -136,7 +135,7 @@ export function cardNeedScore(g: GeneralView | undefined, card?: Card): number {
         const slot = card.equipSlot
         if (slot) need += g.equip[slot] ? -6 : 10
         if (card.name === EquipmentCardName.CROSSBOW
-            && g.hand.filter((c) => SLASH_NAMES.includes(c.name)).length >= 2) need += 12
+            && g.hand.filter(isSlashCard).length >= 2) need += 12
         if (card.equipSlot === 'armor' && g.hp <= 2) need += 10
         if (card.equipSlot === 'plus_horse' && g.hp <= 2) need += 8
         if (card.equipSlot === 'minus_horse' && !g.equip.weapon) need += 6

@@ -15,7 +15,7 @@
  * 这里按最严格的那份统一，其它模块一律转调。放在独立文件是为了避开
  * game-state ↔ card-utils 已有的互相引用。
  */
-import { GameState, GeneralInstance, ResponseType, SkillType } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
 import { pendingCtx, type PendingContext } from './pending-context'
 import { getGeneralById, skillBaseId, skillMatches } from './generals'
 
@@ -27,6 +27,7 @@ export interface SkillHolder {
     generalId: string
     lostSkills?: string[]
     acquiredSkills?: string[]
+    tempSkills?: string[]
     yijueNoSkillTurn?: number
 }
 
@@ -55,7 +56,9 @@ export function generalHasSkill(general: SkillHolder, skillId: string): boolean 
     const def = getGeneralById(gid)
     const native = def?.skills.some((s) => skillMatches(gid, s.id, skillId)) ?? false
     const acquired = general.acquiredSkills?.some((id) => skillMatches(gid, id, skillId)) ?? false
-    if (!native && !acquired) return false
+    // 诈夺：结算期临时继承的技能按已有技能处理
+    const temp = general.tempSkills?.some((id) => skillMatches(gid, id, skillId)) ?? false
+    if (!native && !acquired && !temp) return false
     // 「本回合非锁定技失效」：义绝（界关羽）、反间（界周瑜）、铁骑（界马超）共用此标记，
     // 回合开始时统一清理。
     if (general.yijueNoSkillTurn !== undefined && isNonLockedSkill(general, skillId)) return false
@@ -108,6 +111,9 @@ const TURN_SCOPED_BLOCKERS: Array<{
     { skillId: 'zhonghui_zu_xieshu', turn: (g) => g.xieshuDisabledTurn, reason: '本回合【挟术】已失效' },
     { skillId: 'dongzhuo_banghuai', turn: (g) => g.banghuaiDisabledTurn, reason: '本回合【崩坏】已失效' },
     { skillId: 'jianyong_qiaoshuo', turn: (g) => g.cannotUseTrickTurn, reason: '本回合【巧说】已失效' },
+    // 奋剑（夏侯荣）：「每回合各限一次」的两条分支各记一次，这里只封已用过的【决斗】分支；
+    // 【桃】分支由濒死询问自己按 fenjianPeachTurn 判定
+    { skillId: 'xiahourong_fenjian', turn: (g) => g.fenjianDuelTurn, reason: '本回合【奋剑】的【决斗】已发动过' },
 ]
 
 /**
@@ -169,6 +175,12 @@ export function skillBlockedReason(
         if (current !== needKingdom) {
             return `势力技：需${KINGDOM_NAMES[needKingdom]}势力（当前${KINGDOM_NAMES[current] ?? current}）`
         }
+    }
+    // 主帅技：边锋位拿不到（激将这类要求「令你的边锋……」的技能只能由主帅发动）
+    const needCommander = def?.skills.find((s) => skillMatches(general.generalId, s.id, skillId))?.commanderOnly
+        ?? (def?.grantedSkills ?? []).find((s) => skillMatches(general.generalId, s.id, skillId))?.commanderOnly
+    if (needCommander && general.seatRole !== SeatRole.COMMANDER) {
+        return '主帅技：需主帅位'
     }
 
     const base = skillBaseId(skillId)

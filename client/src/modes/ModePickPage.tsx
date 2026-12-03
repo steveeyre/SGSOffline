@@ -13,6 +13,7 @@ import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from '../components/Tooltip'
 import { GeneralPicker } from '../components/GeneralPicker'
 import { OddityPicker } from '../components/OddityPicker'
+import ExitHomeButton from '../components/ExitHomeButton'
 import { oddityCatalog } from '../engine/oddity'
 
 export interface PickDispatch {
@@ -168,6 +169,7 @@ export default function ModePickPage({
             <div className="landlord-pick-title">
                 {title}{oddityMode ? '（奇技模式）' : ''}
             </div>
+            <ExitHomeButton className="landlord-pick-exit" />
 
             <div className={`landlord-pick-columns ${columnsExtraClassName ?? ''}`}>
                 {pick.pools.map((pool, seat) => {

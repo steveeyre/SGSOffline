@@ -11,8 +11,8 @@ import { atMostChance, DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
 import { guessHand, teamResource } from './ai-memory'
 import { damageSeverity, damageTriggerValue, effectiveDamage, type DamageNature } from './ai-damage'
 import { slashDamageBonus } from './general-playbook'
-import { currentRound } from './game-actions/base'
-import { isBlackCard, isSlashCard } from './card-utils'
+import { currentRound, hasWeimu } from './game-actions/base'
+import { hasBaguaArmor, isBlackCard, isSlashCard } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -204,12 +204,7 @@ function weijingReady(g: GeneralView, state: GameState): boolean {
     return g.weijingRound === undefined || g.weijingRound !== round
 }
 
-/** 八卦阵 / 卧龙八阵：没有防具时的虚拟【闪】判定 */
-function hasBaguaArmor(g: GeneralView): boolean {
-    if (g.equip.armor) return g.equip.armor.name === EquipmentCardName.EIGHT_TRIGRAMS
-    return hasSkill(g, 'wolong_bazhen')
-}
-
+/** n 张未知牌里至少有一张的概率；单张上限 0.95，避免“必中”的假精确 */
 function unknownAtLeastOne(rate: number, count: number): number {
     if (count <= 0) return 0
     return Math.min(0.95, 1 - Math.pow(1 - Math.max(0, Math.min(0.95, rate)), count))
@@ -302,8 +297,7 @@ export function aoeImmune(
 ): boolean {
     if (g.equip.armor?.name === EquipmentCardName.VINE) return true
     if (kind === 'barbarians' && hasSkill(g, 'zhurong_juxiang')) return true
-    if (card && isBlackCard(card)
-        && (hasSkill(g, 'jiaxu_weimu') || hasSkill(g, 'jiaxu_jie_weimu'))) return true
+    if (card && isBlackCard(card) && hasWeimu(g)) return true
     if ((hasSkill(g, 'chengong_zhichi') || hasSkill(g, 'chengong_jie_zhichi'))
         && g.zhichiImmuneTurn !== undefined
         && g.zhichiImmuneTurn === state.activeGeneralIndex) return true

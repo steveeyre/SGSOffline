@@ -16,7 +16,7 @@ import { randomInt } from '../rng'
 import { drawCards } from '../deck'
 import { pendingCtx } from '../pending-context'
 import { registerSkillOption, registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { detachCardFromHandOrEquip, equipCardsOf, hasSkill, indexOfGeneral } from './base'
+import { detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasSkill, indexOfGeneral } from './base'
 import { loseHp } from './damage'
 
 const TUXI = 'zhangliao_mou_tuxi'
@@ -101,15 +101,18 @@ const pickTuxi: ResponseHandler = (state, general, pending, data) => {
         discarded.push(...general.hand.splice(i, 1))
     }
     if (discarded.length === 0) return
-    state.discard.push(...discarded)
+    discardCardsOf(state, general, discarded)
     if (general.tuxiMouTurn !== state.turnSerial) {
         general.tuxiMouTurn = state.turnSerial
         general.tuxiMouUses = 0
     }
     general.tuxiMouUses = (general.tuxiMouUses ?? 0) + 1
     const x = discarded.length
-    addLog(state, `【${getGeneralName(general)}】【突袭】将${x}张牌置入弃牌堆（X=${x}）`)
     const ownIdx = indexOfGeneral(state, general)
+    // 发动次数由 SKILL_ACTIVATE_CONFIRM 的统一钩子记（确认即一次）；
+    // 这里及后续「获得 / 重铸」都只是同一次发动的明细，带上 skillName 供复盘，不再参与计数。
+    addLog(state, `【${getGeneralName(general)}】【突袭】将${x}张牌置入弃牌堆（X=${x}）`,
+        { actorSeat: ownIdx, skillName: '突袭' })
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
         .filter(({ g, i }) => g.alive && i !== ownIdx && g.hand.length > 0)

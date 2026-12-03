@@ -1,54 +1,26 @@
 /**
- * 文本与实现一致性检查（2026-11-22 修复批次）。
+ * 文本与实现一致性检查。
  *
  * 覆盖：殿军 / 贵相 的额外出牌阶段（多刀）、恩怨①、骁果基本牌限制、
  * 拾昔的火攻与铁索连环、承启的借刀杀人与铁索连环、送丧授予展骥、素俭弃牌对象自选。
  * 全部使用固定随机种子，失败时退出码非 0。
  */
 import {
-    Faction, SeatRole, GamePhase, TurnPhase, CardSuit, CardCategory,
+    Faction, TurnPhase, CardSuit, CardCategory,
     BasicCardName, TrickCardName, TrickType, ResponseType,
 } from 'sgsoffline-shared'
-import { createGeneralInstance, getHandLimit } from '../../src/engine/game-state'
-import { getGeneralById } from '../../src/engine/generals'
+import { getHandLimit } from '../../src/engine/game-state'
 import { generalHasSkill } from '../../src/engine/skill-state'
 import { pendingCtx } from '../../src/engine/pending-context'
 import {
     handleUseCard, handleUseSkill, handleRespond, negateWindowTimeout, syncCardState, useShixiRecord,
 } from '../../src/engine/game-actions'
-import { createLocalMatch, HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
+import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import {
     handleEndTurn, beginActionPhase, continueEndPhase, startJudgePhase, finishJudgePhaseAndContinue, runTurnStart,
 } from '../../src/engine/turn-manager'
 import { maybeGuixiang } from '../../src/engine/turn-judge-phase'
-import { check, finishChecks } from '../harness'
-
-function card(id: string, name: any, suit: CardSuit, value: number,
-    category = CardCategory.BASIC, extra: any = {}) {
-    return { id, name, suit, value, category, ...extra } as any
-}
-
-function build(humanIds: string[], aiIds: string[], seed = 7) {
-    const state = createLocalMatch(Faction.WARM, seed)
-    state.phase = GamePhase.PLAYING
-    state.turnPhase = TurnPhase.ACTION
-    state.deck = []
-    const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
-    state.generals = [
-        ...aiIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.COOL, roles[i])),
-        ...humanIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, HUMAN_PLAYER_ID, Faction.WARM, roles[i])),
-    ]
-    state.activeGeneralIndex = aiIds.length
-    state.activePlayerFaction = Faction.WARM
-    state.roundState = { roundNumber: 1, firstMover: Faction.WARM, currentActionStep: 3 }
-    state.log = []
-    return state
-}
-
-const queue = (state: any) =>
-    state.pendingResponseQueue.map((p: any) => p.type + '/' + (pendingCtx(p).skillId ?? ''))
-const findPending = (state: any, skillId: string) =>
-    state.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === skillId)
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[殿军：额外出牌阶段可以再出一刀]')
 {
@@ -223,7 +195,7 @@ console.log('[贵相：第 6 个阶段（结束）改为出牌阶段并正常收
 
 console.log('[恩怨①：一次性获得至少两张牌]')
 {
-    const s = build(['fazheng', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3103)
+    const s = build(['fazheng_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3103)
     const fz = s.generals[3]
     const donor = s.generals[0]
     s.pendingResponseQueue = []
@@ -247,7 +219,7 @@ console.log('[恩怨①：一次性获得至少两张牌]')
             `${before}→${donor.hand.length}`)
     }
     // 只获得一张：不触发
-    const s2 = build(['fazheng', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3104)
+    const s2 = build(['fazheng_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3104)
     s2.pendingResponseQueue = []
     const fz2 = s2.generals[3]
     const donor2 = s2.generals[0]

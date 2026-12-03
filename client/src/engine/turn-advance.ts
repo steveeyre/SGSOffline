@@ -26,6 +26,7 @@ import { beginActionPhase, beginExtraActionPhase } from './turn-action-phase'
 import { finishJudgePhaseAndContinue } from './turn-phase-flow'
 import { runTurnStart } from './turn-start-phase'
 import { resolveNishouSwaps } from './turn-discard-phase'
+import { maybeLvbosheQingjunTurnEnd } from './game-actions/lvboshe-skills'
 import { bumpLandlordRound, nextLandlordSeat } from '../modes/FightTheLandlord/landlord-turn'
 import { bumpPairRound, nextPairSeat } from '../modes/HappyPair/pair-turn'
 import { duduanContinue } from './turn-duduan'
@@ -251,6 +252,9 @@ export function advanceAfterTurn(state: GameState): void {
         addLog(state, `【${getGeneralName(lp)}】【连破】本回合杀死过角色，可执行一个额外的回合`)
         return
     }
+    // 请君（吕伯奢）：额外回合结束时移去所有“伏兵”，未于该回合受到伤害的“设伏”角色
+    // 各视为对其使用一张【杀】；有【杀】要结算时先停在这里，队列清空后会再进本函数
+    if (maybeLvbosheQingjunTurnEnd(state)) return
     resumeAdvanceAfterTurn(state)
 }
 

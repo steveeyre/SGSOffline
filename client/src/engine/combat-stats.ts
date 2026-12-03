@@ -67,30 +67,70 @@ export function recordKill(
 }
 
 /**
- * 技能发动的日志证据。
+ * 单个（阵营，技能名）的计数证据。
  *
- * 大多数技能会写一条明确的“发动【技能】”；少数锁定技/被动技只留下
- * “【角色】【技能】…”的结算明细。明细既可能一次发动写多条（判定、分步结算），
- * 也可能与明确发动混用。这里按（阵营，技能名）记录：
- * - 明细先到：逐条计数，但同一技能的连续明细只算一次；
- * - 之后出现明确发动：说明明细只是同一次发动的分步日志，把已计的数量回滚。
+ * - activated：该技能出现过“明确发动/显式钩子”，其后的明细日志只是同一次发动的分步，不再计数；
+ * - details：纯明细累计到下一次明确发动前的临时计数，遇到明确发动时回滚；
+ * - hookPending：统一钩子刚记过一次发动，紧随其后的那条「发动【技能】」是重复文案。
  */
-type SkillEvidence = { activated: boolean; details: number }
+type SkillEvidence = { activated: boolean; details: number; hookPending: boolean }
 const skillEvidence = new WeakMap<GameState, Map<string, SkillEvidence>>()
+
+function evidenceOf(state: GameState, faction: Faction, skillName: string): SkillEvidence {
+    let bag = skillEvidence.get(state)
+    if (!bag) {
+        bag = new Map()
+        skillEvidence.set(state, bag)
+    }
+    const key = `${faction}|${skillName}`
+    let evidence = bag.get(key)
+    if (!evidence) {
+        evidence = { activated: false, details: 0, hookPending: false }
+        bag.set(key, evidence)
+    }
+    return evidence
+}
+
+/**
+ * 技能发动的统一钩子。
+ *
+ * 技能在“真正发动”的那一刻显式调用（主动技入口、确认型技能入口，或技能实现内部），
+ * 记一次发动并接管这次发动的计数：紧随其后的「发动【技能】」被跳过，其余明细一律忽略。
+ * 没接钩子的技能仍走日志推断，两条路径互不干扰。
+ */
+export function noteSkillUsed(
+    state: GameState,
+    actor: GeneralInstance | undefined,
+    skillName: string | undefined,
+): (() => void) | undefined {
+    if (!actor || !skillName) return undefined
+    const evidence = evidenceOf(state, actor.faction, skillName)
+    const side = sideOf(ensureBattleStats(state), actor.faction)
+    const prev = { activated: evidence.activated, details: evidence.details, hookPending: evidence.hookPending }
+    side.skillUses += 1
+    side.skillUsesByName[skillName] = (side.skillUsesByName[skillName] ?? 0) + 1
+    evidence.activated = true
+    evidence.details = 0
+    evidence.hookPending = true
+    // 调用方在技能真正执行前打点（好让技能内部的「发动【技能】」被识别为同一次），
+    // 执行报错时用它把这一次撤掉
+    return () => {
+        side.skillUses = Math.max(0, side.skillUses - 1)
+        const left = (side.skillUsesByName[skillName] ?? 1) - 1
+        if (left > 0) side.skillUsesByName[skillName] = left
+        else delete side.skillUsesByName[skillName]
+        evidence.activated = prev.activated
+        evidence.details = prev.details
+        evidence.hookPending = prev.hookPending
+    }
+}
 
 /** 技能真正发动时累加；“可发动”询问不会生成 skillName */
 export function recordSkillMeta(state: GameState, meta: LogMeta): void {
     if (!meta.skillName || meta.actorSeat === undefined) return
     const owner = state.generals[meta.actorSeat]
     if (!owner) return
-    let bag = skillEvidence.get(state)
-    if (!bag) {
-        bag = new Map()
-        skillEvidence.set(state, bag)
-    }
-    const key = `${owner.faction}|${meta.skillName}`
-    const evidence = bag.get(key) ?? { activated: false, details: 0 }
-    bag.set(key, evidence)
+    const evidence = evidenceOf(state, owner.faction, meta.skillName)
     const side = sideOf(ensureBattleStats(state), owner.faction)
 
     if (meta.skillDetail) {
@@ -103,6 +143,11 @@ export function recordSkillMeta(state: GameState, meta: LogMeta): void {
         return
     }
 
+    // 钩子刚记过这一次：紧随其后的「发动【技能】」只是同一次发动的文案
+    if (evidence.hookPending) {
+        evidence.hookPending = false
+        return
+    }
     if (!evidence.activated) {
         evidence.activated = true
         if (evidence.details > 0) {

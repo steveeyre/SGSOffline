@@ -16,7 +16,8 @@ import {
 } from 'sgsoffline-shared'
 import { getActiveGeneral, getAttackRange, isSlashLikeCard } from './game-state'
 import { isBlackCard } from './card-utils'
-import { expansionCardUseBlocked, hasSkill } from './game-actions/base'
+import { expansionCardUseBlocked, hasSkill, hasWeimu, slashIgnoresQuota, slashQuota, wineUsableThisTurn, xianzhenNoLimit } from './game-actions/base'
+import { xiaceHandCardBlocked } from './game-actions/chengong-sp-skills'
 import { getGeneralById, skillBaseId, skillMatches } from './generals'
 import { skillBlockedReason } from './skill-state'
 import { SKILL_USE_LIMIT, skillUseBlocked } from './skill-limit'
@@ -40,6 +41,7 @@ export const ENGINE_TARGET_TRICKS = new Set<string>([
     TrickCardName.ARROWS,
     TrickCardName.DRAW_TWO,
     TrickCardName.CANDLE,
+    TrickCardName.SHUSHANG,
     TrickCardName.LIGHTNING,
 ])
 
@@ -61,6 +63,11 @@ const OTHER_TARGET_TRICKS = new Set<string>([
     TrickCardName.OVERINDULGENCE,
     TrickCardName.SUPPLY_SHORTAGE,
     TrickCardName.NEAR_FAR,
+    TrickCardName.BINGLIN,
+    TrickCardName.CHUYI,
+    TrickCardName.SHUIYAN,
+    TrickCardName.CHENHUO,
+    TrickCardName.TUIXIN,
 ])
 
 /**
@@ -69,21 +76,8 @@ const OTHER_TARGET_TRICKS = new Set<string>([
  * 必须与 game-actions 的 handleBasicCard 计算次数上限的方式对齐，否则「提示可用」
  * 与「引擎接受」会分叉（自对弈里曾出现 108 次高分【杀】被执行端拒绝，整回合空过）。
  */
-export function slashQuota(state: GameState, active: GeneralInstance): number {
-    if (active.cannotSlashTurn) return 0
-    let max = 1
-    const unlimitedCap = state.skillLimitRule === 'limited' ? 5 : 999
-    if (hasSkill(active, 'zhangfei_paoxiao')) max = unlimitedCap
-    else if (active.equip.weapon?.name === EquipmentCardName.CROSSBOW) {
-        max = state.weaponEnhance === true ? 4 : unlimitedCap
-    }
-    max += (active.dufengBonus ?? 0) + (active.extraSlashCount ?? 0)
-        + (active.qimouSlashBonus ?? 0)
-        + (active.slashLimitDelta ?? 0)
-        + (active.mingjianBonus ? 1 : 0)
-        + (hasSkill(active, 'doudizhu_bahu') ? 1 : 0)
-    return Math.max(0, max)
-}
+/** 本回合的【杀】次数上限：实现与引擎共用 base.ts 的 slashQuota，这里只做转发 */
+export { slashQuota } from './game-actions/base'
 
 /** 通用的「本回合不能使用这张牌」拦截：与 handleUseCardImpl 的前置判断保持一致 */
 function useBlockReason(state: GameState, active: GeneralInstance, card: Card): string | undefined {
@@ -95,6 +89,10 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
         return '【燃己】：杀死角色前不能回复体力'
     }
     if (card.zuojunTagged) return '【佐军】：这些牌暂时不能使用'
+    // 岸然（族王沈）：以「岸然」摸到的牌本回合不能使用
+    if (card.anranBlockTurn !== undefined && card.anranBlockTurn === state.turnSerial) {
+        return '【岸然】：这张牌本回合不能使用'
+    }
     if (active.gezhiLockTurn === state.turnSerial && (active.gezhiLockCategories?.length ?? 0) > 0
         && !active.gezhiLockCategories!.includes(card.category)) {
         return '【革制】：本回合只能使用指定类别的牌'
@@ -109,6 +107,9 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
     if (active.handForbiddenTurn !== undefined && active.handForbiddenTurn === state.turnSerial) {
         return '【雄乱】：本回合不能使用或打出手牌'
     }
+    // 狭策（SP陈宫）：本阶段只能使用一张手牌（与 handleUseCardImpl 共用同一份判据）
+    const xiaceBlocked = xiaceHandCardBlocked(state, active, card)
+    if (xiaceBlocked) return xiaceBlocked
     if (active.mumuNoSlashPhase && isSlashLikeCard(card)) return '【穆穆】：本阶段不能使用【杀】'
     // 惴恐（界伏皇后）/ 龙临（闪赵云）：本回合（阶段）只能指定自己，群体锦囊引擎也会整张拒绝
     const onlySelf = (active.useOnlySelfTurn !== undefined && active.useOnlySelfTurn === state.turnSerial)
@@ -134,7 +135,7 @@ export function zhichiImmuneNow(state: GameState, index: number): boolean {
 function targetAllowed(state: GameState, active: GeneralInstance, card: Card, index: number): boolean {
     const target = state.generals[index]
     if (!target?.alive) return false
-    if (card.category === CardCategory.TRICK && isBlackCard(card) && hasSkill(target, 'jiaxu_weimu')) return false
+    if (card.category === CardCategory.TRICK && isBlackCard(card) && hasWeimu(target)) return false
     if (target.hand.length === 0 && hasSkill(target, 'zhugeliang_kongcheng')
         && (isSlashLikeCard(card) || card.name === TrickCardName.DUEL)) return false
     if (active.forbiddenTargetIndex === index && active.forbiddenTargetTurn === state.activeGeneralIndex) return false
@@ -162,6 +163,8 @@ function nearOnly(state: GameState, active: GeneralInstance, targetIndex: number
     if (active.huxiaoNoRangeTurn !== undefined && active.huxiaoNoRangeTurn === state.turnSerial) return true
     const target = state.generals[targetIndex]
     if (!target) return false
+    // 陷阵（界高顺）：拼点赢后对其使用牌无距离限制
+    if (xianzhenNoLimit(state, active, [target])) return true
     return getAttackRange(active, target, state.generals).distance <= 1
 }
 
@@ -185,6 +188,20 @@ export function cardUseInfo(state: GameState, playerId: string, cardId: string):
  * 否则亮出来的【杀】会因为这里按出牌阶段判定而永远打不出去。
  */
 export function cardUseInfoOutsideAction(state: GameState, active: GeneralInstance, card: Card): CardUseInfo {
+    const info = cardUseInfoCore(state, active, card)
+    // 流转（刘巴）：其他角色于其回合摸牌阶段外获得的牌，本回合不能指定刘巴为目标
+    if (card.liubaBlockTurn !== state.turnSerial) return info
+    const liubaIdx = state.generals.findIndex(g => g.alive && hasSkill(g, 'liuba_liuzhuan'))
+    if (liubaIdx < 0 || state.generals.indexOf(active) === liubaIdx) return info
+    const kept = info.targets.filter(i => i !== liubaIdx)
+    if (kept.length === info.targets.length) return info
+    if (kept.length === 0) {
+        return { usable: false, targets: [], reason: '【流转】：这些牌本回合无法对刘巴使用' }
+    }
+    return { ...info, targets: kept }
+}
+
+function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card): CardUseInfo {
     const blocked = useBlockReason(state, active, card)
     if (blocked) return { usable: false, targets: [], reason: blocked }
 
@@ -215,16 +232,21 @@ export function cardUseInfoOutsideAction(state: GameState, active: GeneralInstan
     if (card.category === CardCategory.EQUIPMENT) return { usable: true, targets: [] }
 
     if (isSlashLikeCard(card)) {
-        if (card.noAttackLimit !== true && state.attackUsedThisTurn >= slashQuota(state, active)) {
-            return { usable: false, targets: [], reason: '本回合使用【杀】的次数已用完' }
-        }
         const noRange = active.huxiaoNoRangeTurn !== undefined
             && active.huxiaoNoRangeTurn === state.turnSerial
         const targets = state.generals
             .map((_, i) => i)
             .filter((i) => i !== state.generals.indexOf(active)
                 && targetAllowed(state, active, card, i)
-                && (noRange || getAttackRange(active, state.generals[i], state.generals).inRange))
+                && (noRange || getAttackRange(active, state.generals[i], state.generals).inRange
+                    // 陷阵（界高顺）：拼点赢后对其使用【杀】无距离限制
+                    || xianzhenNoLimit(state, active, [state.generals[i]])))
+        // 「不计入次数限制」的【杀】不占次数：成略 / 弓骑 / 行图 / 掠城 / 雄乱 /
+        // 立牧 / 文灿 / 陇骁 / 承帆 / 枪舞与牌面自带 noAttackLimit 的虚拟【杀】
+        const ignoresQuota = slashIgnoresQuota(state, active, card, targets.map((i) => state.generals[i]))
+        if (!ignoresQuota && state.attackUsedThisTurn >= slashQuota(state, active)) {
+            return { usable: false, targets: [], reason: '本回合使用【杀】的次数已用完' }
+        }
         return targets.length > 0
             ? { usable: true, targets }
             : { usable: false, targets: [], reason: '攻击范围内没有可选目标' }
@@ -236,9 +258,9 @@ export function cardUseInfoOutsideAction(state: GameState, active: GeneralInstan
             : { usable: false, targets: [], reason: '体力已满，不能使用【桃】' }
     }
     if (card.name === BasicCardName.WINE) {
-        return active.wineDrunk
-            ? { usable: false, targets: [], reason: '本回合已经喝过【酒】' }
-            : { usable: true, targets: [] }
+        return wineUsableThisTurn(state, active, card)
+            ? { usable: true, targets: [] }
+            : { usable: false, targets: [], reason: '本回合已经喝过【酒】' }
     }
     if (card.name === BasicCardName.DODGE) {
         return { usable: false, targets: [], reason: '【闪】只能在响应时使用', responseOnly: true }
@@ -259,18 +281,54 @@ export function cardUseInfoOutsideAction(state: GameState, active: GeneralInstan
 
     if (OTHER_TARGET_TRICKS.has(card.name)) {
         const near = card.name === TrickCardName.STEAL || card.name === TrickCardName.SUPPLY_SHORTAGE
+            || card.name === TrickCardName.TUIXIN
+        // 爬塔模式单体锦囊的额外目标条件：与 handleTrickCard 的校验同一口径
+        const hasEquip = (g: GeneralInstance) => Object.values(g.equip).some(Boolean)
+        const hasArea = (g: GeneralInstance) => g.hand.length > 0
+            || Object.values(g.equip).some(Boolean) || g.judgeZone.length > 0
         const targets = state.generals
             .map((_, i) => i)
             .filter((i) => i !== state.generals.indexOf(active)
                 && targetAllowed(state, active, card, i)
                 && (!near || nearOnly(state, active, i)))
-        return targets.length > 0
-            ? { usable: true, targets }
-            : { usable: false, targets: [], reason: near ? '距离 1 以内没有可选目标' : '没有可选目标' }
+            .filter((i) => {
+                if (card.name === TrickCardName.SHUIYAN) return hasEquip(state.generals[i])
+                if (card.name === TrickCardName.CHENHUO) return state.generals[i].hand.length > 0
+                // 火攻：目标须有手牌（与 handleTrickCard 的校验同一口径）
+                if (card.name === TrickCardName.FIRE_ATTACK) return state.generals[i].hand.length > 0
+                if (card.name === TrickCardName.TUIXIN) return hasArea(state.generals[i])
+                return true
+            })
+        if (targets.length > 0) return { usable: true, targets }
+        const reason = card.name === TrickCardName.SHUIYAN ? '没有装备区有牌的角色'
+            : card.name === TrickCardName.CHENHUO ? '没有手牌的角色'
+                : card.name === TrickCardName.FIRE_ATTACK ? '没有有手牌的角色'
+                    : card.name === TrickCardName.TUIXIN ? '距离 1 以内没有区域里有牌的角色'
+                        : near ? '距离 1 以内没有可选目标' : '没有可选目标'
+        return { usable: false, targets: [], reason }
     }
 
     // 未列入的锦囊交给引擎判断，默认按可用处理，避免误禁用
     return { usable: true, targets: [] }
+}
+
+/**
+ * 技能把一张牌「视为使用」时的报价查询（AI 报价与引擎结算共用同一份判据）。
+ *
+ * 从弃牌堆取出、或用技能造出的虚拟牌，也要按「从手里打出」的口径算次数、距离与
+ * 目标是否合法（【杀】的额度、【火攻】目标须有手牌、帷幕/空城/智迟不能指定…）。
+ * 单目标技能给不全目标的牌（借刀杀人要两名目标、延时锦囊另有判定区限制）直接判不可用，
+ * 免得报出必定被引擎拒绝的候选。
+ */
+export function quoteVirtualUse(
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+): CardUseInfo {
+    if (card.name === TrickCardName.BORROW_SWORD || card.trickType === TrickType.DELAYED) {
+        return { usable: false, targets: [], reason: '单目标技能给不全这张牌的目标' }
+    }
+    return cardUseInfoOutsideAction(state, user, card)
 }
 
 export interface SkillUseInfo {
@@ -278,9 +336,7 @@ export interface SkillUseInfo {
     usable: boolean
     /** 不能发动的原因，可直接展示给玩家 */
     reason?: string
-}
-
-/**
+}/**
  * 出牌阶段的「这个主动技能现在能不能发动」查询。
  *
  * 与 cardUseInfo 对称：AI 的 useSkill 与界面按钮都该先过这一层。

@@ -26,46 +26,26 @@ import {
 
 /** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
-    特殊: 3,
-    辅助: 51,
-    牌差: 66,
-    菜刀: 51,
-    直伤: 34,
-    控制: 42,
-    防御: 28,
+    特殊: 4,
+    辅助: 58,
+    牌差: 75,
+    菜刀: 62,
+    直伤: 40,
+    控制: 52,
+    防御: 31,
     回复: 8,
 }
 
 /** 已登记副标签的武将数与副标签总数，增减副标签时同步改这里 */
-const EXPECTED_TAGS = { generals: 70, tags: 109 }
+const EXPECTED_TAGS = { generals: 82, tags: 126 }
 
 /**
  * 主分类指纹：按列表顺序把 `id|大类|子流派` 拼起来做 FNV-1a。
  * 副标签不计入，所以「扩多值」不会动它；改主分类（含顺序）必须同步此常量。
  *
- * 2026-11-22：鲁肃-竞 的武将 id 由 `lushu_jing` 修正为 `lusu_jing`（技能实现里的
- * `lushu_jing_*` 技能 id 属于对局逻辑，不在本次改名范围内），指纹随之重定；
- * 同日第七轮重判 4 条主分类（蒯良蒯越 / 黄权-竞 / 陈琳 / 薛综，报告 §15.3）后再重定。
- * 2026-11-25：乱斗池第五批新增星张郃 / 星张辽 / 张星彩（均菜刀），指纹更新。
- * 2026-11-25：乱斗池的小乔 / 法正 改用界版，连带已移出池的文聘 删条，指纹更新。
- * 2026-11-25：第六批新增 SP许靖（辅助/主动补牌）；李通 / 丁奉 / 界曹彰 / 张曼成 移出乱斗池
- * （技能实现保留），菜刀档随之减少；赵俨-竞 改名 SP赵俨。指纹更新。
- * 2026-11-26：第七批新增羊徽瑜（防御/团队保护）。指纹更新。
- * 2026-11-26：第九批新增王元姬（控制/影响手牌）。指纹更新。
- * 2026-11-26：第十批 马谡 升级为界马谡并重做散谣（控制/减少手牌 → 直伤/技能直伤）。指纹更新。
- * 2026-11-26：满宠 / 张郃-竞 / 诸葛瑾 / 鲁肃-竞 分别改名为界满宠 / 界张郃 / 界诸葛瑾 / 神鲁肃
- * （id 同步为 manchong_jie / zhanghe_jie / zhugejin_jie / lusu_shen，技能 id 不变）。指纹更新。
- * 2026-11-27：赵云-竞 移出乱斗池、界吴国太 补入回复档；曹仁 改为谋曹仁（id `caoren_mou`），
- * 界马超 的条目改挂到 `machao_mou`，另有防御档新增骆统等条目。指纹更新。
- * 2026-11-27：伏完-竞 改名界伏完（id `fuwan_jie`），技能 id 同步为 `fuwan_jie_moukui`。指纹更新。
- * 2026-11-27：界马超 回到乱斗池（条目从 `machao_mou` 拆回两条），文聘换回乱斗池（`wenpin` 取代
- * `wenpin_jing` 的条目）。指纹更新。
- * 2026-11-27：荀攸拆为 荀攸（`xunyou`，平衡拓展）与 界荀攸（`xunyou_jie`，乱斗池），
- * 两条件目共存（均为防御/团队保护）。指纹更新。
- * 2026-11-27：乱斗池新增谋张辽（`zhangliao_mou`，控制/减少手牌），同时把界张辽移出乱斗池
- * （定义保留，平衡池仍在使用）。指纹更新。
+ * 主分类 / 顺序变动后按新表重算此常量；历次批次变动见 git log。
  */
-const PRIMARY_FINGERPRINT = '26c8489d'
+const PRIMARY_FINGERPRINT = '3ccbbe3f'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
@@ -111,6 +91,18 @@ const MISSING_TAGS: ReadonlyArray<readonly [string, readonly ArchetypeTag[]]> = 
  * 逐人锁定，少一条、多一条、换个写法都算漂移；顺序不计。
  */
 const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
+    weizi: ['给牌'],
+    ganning_jie: ['防御/团队保护'],
+    wuban_zu: ['额外摸牌', '菜刀/多刀'],
+    luxun_mou: ['菜刀/加伤', '额外摸牌'],
+    zhaoyun_jie: ['菜刀/加伤'],
+    wangchen_zu: ['控制/限制出牌'],
+    guanhai: ['牌差/破坏手牌'],
+    guanyu_sp: ['辅助/特殊辅助'],
+    wenyang_sp: ['群杀', '额外摸牌'],
+    zhuji: ['群杀', '牌差/破坏手牌', '额外摸牌'],
+    guojia_mou: ['任意锦囊牌'],
+    liuba: ['额外摸牌', '牌堆顶', '3血无防'],
     zhongyan: ['辅助/特殊辅助', '牌差/破坏手牌'],
     zhangsong_jie: ['卖血'],
     caorui: ['卖血', '辅助/受伤补牌', '防御/肉盾'],
@@ -148,7 +140,7 @@ const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
     sunquan_zhi: ['额外摸牌', '菜刀/多刀'],
     chenqun_sp: ['牌差/爆发式牌差', '3血无防'],
     pangtong_sp: ['牌差/偷牌'],
-    liyan: ['补牌', '3血无防'],
+    liyan: ['补牌'],
     zumao: ['额外摸牌'],
     lvfan: ['额外摸牌'],
     yanghu: ['额外摸牌', '死亡威慑', '牌差/拆牌'],
@@ -161,13 +153,13 @@ const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
     zhugezhan: ['防御/肉盾'],
     lvmeng_jie: ['牌差/破坏手牌'],
     wangji: ['额外摸牌'],
+    wangji_jie: ['额外摸牌'],
     sunquan_jing: ['额外摸牌'],
     wangguang_zu: ['额外摸牌'],
     caozhi_jie: ['牌差/少弃牌', '防御/团队保护'],
     xujing: ['牌差/需牌'],
     zhongyao_zu: ['任意基本牌', '任意锦囊牌'],
     simayi_shen: ['控制/限制出牌', '额外摸牌', '收割残血'],
-    ganning_jing: ['牌差/需牌', '牌差/爆发式牌差'],
     dongzhuo_xing: ['额外摸牌', '直伤/决斗', '菜刀/多刀', '3血无防'],
     kanze: ['给牌', '防御/团队保护'],
     zhenghun: ['直伤/技能直伤', '额外摸牌'],
@@ -195,7 +187,7 @@ function fnv1a(text: string): string {
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 283', GENERAL_ARCHETYPE_LIST.length === 283, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 330', GENERAL_ARCHETYPE_LIST.length === 330, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))
@@ -224,7 +216,7 @@ check(
 const primaryText = GENERAL_ARCHETYPE_LIST.map(([id, cat, sub]) => `${id}|${cat}|${sub}`).join('\n')
 const primaryFingerprint = fnv1a(primaryText)
 check(
-    '主分类指纹不变（283 条的 id / 顺序 / 大类 / 子流派）',
+    '主分类指纹不变（330 条的 id / 顺序 / 大类 / 子流派）',
     primaryFingerprint === PRIMARY_FINGERPRINT,
     primaryFingerprint,
 )

@@ -3,11 +3,11 @@
  * 全部用例使用固定随机种子，失败时退出码非 0。
  */
 import {
-    Faction, SeatRole, GamePhase, TurnPhase, CardSuit, CardCategory, ActionUnitType,
+    Faction, TurnPhase, CardSuit, CardCategory, ActionUnitType,
     BasicCardName, TrickCardName, TrickType, EquipSlot, EquipmentCardName, ResponseType,
 } from 'sgsoffline-shared'
 import { pendingCtx } from '../../src/engine/pending-context'
-import { createGeneralInstance, getHandLimit, getAttackRange, toClientView, addLog, maybeChunlaoPickup } from '../../src/engine/game-state'
+import { getHandLimit, getAttackRange, toClientView, addLog, maybeChunlaoPickup } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS, skillBaseId } from '../../src/engine/generals'
 import { POSITION_ROLE_BY_ID } from '../../src/engine/position-roles'
 import {
@@ -60,34 +60,9 @@ import {
 } from '../../src/engine/ai-taunt'
 import { noteDecline } from '../../src/engine/public-events'
 import { GENERAL_IMAGE } from '../../src/data/generalImages'
-import { check, finishChecks } from '../harness'
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
-function card(id: string, name: any, suit: CardSuit, value: number, category = CardCategory.BASIC, extra: any = {}) {
-    return { id, name, suit, value, category, ...extra } as any
-}
-
-function build(humanIds: string[], aiIds: string[], seed = 7) {
-    const state = createLocalMatch(Faction.WARM, seed)
-    state.phase = GamePhase.PLAYING
-    state.turnPhase = TurnPhase.ACTION
-    state.deck = []
-    const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
-    state.generals = [
-        ...aiIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.COOL, roles[i])),
-        ...humanIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, HUMAN_PLAYER_ID, Faction.WARM, roles[i])),
-    ]
-    state.activeGeneralIndex = aiIds.length
-    state.activePlayerFaction = Faction.WARM
-    state.roundState = { roundNumber: 1, firstMover: Faction.WARM, currentActionStep: 3 }
-    state.log = []
-    return state
-}
-
-const queue = (state: any) => state.pendingResponseQueue.map((p: any) => p.type + '/' + (pendingCtx(p).skillId ?? ''))
-const findPending = (state: any, skillId: string) =>
-    state.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === skillId)
-
-console.log('[洛书池武将]')
+console.log('[乱斗池武将]')
 
 const tableCardCount = (s: any): number => {
     let n = s.deck.length + s.discard.length + (s.harvestPool?.length ?? 0)
@@ -99,7 +74,7 @@ const tableCardCount = (s: any): number => {
     return n
 }
 
-console.log('[洛书池武将]')
+console.log('[乱斗池武将]')
 {
     const ids = BRAWL_POOL_IDS
     const missing = ids.filter((id) => !getGeneralById(id))
@@ -107,8 +82,13 @@ console.log('[洛书池武将]')
     check('池内无重复', new Set(ids).size === ids.length)
     const unregistered = ids.filter((id) => !POSITION_ROLE_BY_ID[id])
     check('池内武将均有定位', unregistered.length === 0, unregistered)
-    check('界版已替换洛书池旧版',
+    check('界版已替换乱斗池旧版',
         ids.includes('jushou_jie') && ids.includes('lusu_jie') && ids.includes('guanyu_jie'))
+    check('乱斗池使用界乐进 / 界诸葛恪',
+        ids.includes('yuejin_jie') && ids.includes('zhugeke_jie')
+        && !ids.includes('yuejin') && !ids.includes('zhugeke'))
+    check('乱斗池只保留界王基',
+        ids.includes('wangji_jie') && !ids.includes('wangji'))
 }
 
 console.log('[统率三军将池]')
@@ -125,20 +105,6 @@ console.log('[统率三军将池]')
     check('司马朗已移出将池', !BALANCE_EXT_POOL_IDS.includes('simalang')
         && !BRAWL_POOL_IDS.includes('simalang'))
     check('蒋琬-竞已加入乱斗版', BRAWL_POOL_IDS.includes('jiangwan_jing'))
-}
-
-console.log('[螽集]')
-{
-    const s = build(['zhangmancheng', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 71)
-    const zm = s.generals[3]
-    zm.hand = [card('zj1', TrickCardName.DRAW_TWO, CardSuit.SPADE, 7, CardCategory.TRICK, { trickType: 'instant' })]
-    s.deck = Array.from({ length: 10 }, (_, i) =>
-        card('zd' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
-    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'zj1', targetIndices: [] } as any)
-    negateWindowTimeout(s)
-    // 使用时触发：摸至体力上限 4 张、弃 1 张（余 3），随后无中生有再摸 2 张
-    check('无同花色手牌时摸至体力上限并弃一张',
-        zm.hand.length === zm.maxHp + 1, `${zm.hand.length}/${zm.maxHp}`)
 }
 
 console.log('[通用状态位：护甲/手牌上限/翻面]')
@@ -934,10 +900,76 @@ console.log('[奋威（界甘宁）]')
         check('界奋威只令选定目标无效',
             s.pendingResponseQueue.some((p: any) => p.type === ResponseType.PEACH_GARDEN_HEAL && p.targetGeneralIndex === 4),
             queue(s))
-        check('界奋威消耗限定技', gn.usedLimitedSkills.includes('ganning_jie_fenwei'))
+        check('界奋威每轮限一次（已记录本轮）',
+            gn.fenweiRound !== undefined && gn.fenweiRound === (s.roundSerial ?? 0),
+            `${gn.fenweiRound} vs ${s.roundSerial}`)
         const rest = findPending(s, 'ganning_jie_fenwei')
         if (rest) handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
     }
+}
+
+console.log('[奋威：一次豁免己方所有人]')
+{
+    // 逐个点目标容易漏掉队友（seed 3241003642 漏了吕布-竞），询问里要有一个「己方全体」选项
+    const s = build(['ganning_jie', 'lvbu_jing', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 987002)
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    const gn = s.generals[3]
+    const arrows = card('fw-arrows', TrickCardName.ARROWS, CardSuit.HEART, 1, CardCategory.TRICK, { trickType: 'instant' })
+    gn.hand = [arrows]
+    const res = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: arrows.id, targetIndices: [] } as any)
+    check('万箭齐发触发界奋威', !(res && 'error' in res), res)
+    const fwAsk = findPending(s, 'ganning_jie_fenwei')
+    const fwActions = ((pendingCtx(fwAsk).options as { action: string }[] | undefined) ?? []).map(o => o.action)
+    check('奋威询问提供「令所有己方目标无效」', fwActions.includes('allFriendly'), fwActions)
+    if (fwAsk) {
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'allFriendly' } as any)
+        const dodgeTargets = s.pendingResponseQueue
+            .filter((p: any) => p.type === ResponseType.AOE_DODGE)
+            .map((p: any) => p.targetGeneralIndex)
+        check('奋威一次豁免己方所有人（含吕布-竞与华佗）',
+            !dodgeTargets.includes(4) && !dodgeTargets.includes(5)
+            && [0, 1, 2].every(i => dodgeTargets.includes(i)), dodgeTargets)
+    }
+}
+
+console.log('[奋威：每轮限一次]')
+{
+    const s = build(['ganning_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 987003)
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    const gn = s.generals[3]
+    const makeArrows = (id: string) =>
+        card(id, TrickCardName.ARROWS, CardSuit.HEART, 1, CardCategory.TRICK, { trickType: 'instant' })
+    // 本轮第一次：放弃不算发动，可以再问
+    gn.hand = [makeArrows('fw-a')]
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'fw-a', targetIndices: [] } as any)
+    const firstAsk = findPending(s, 'ganning_jie_fenwei')
+    check('界奋威本轮首次询问', !!firstAsk, queue(s))
+    if (firstAsk) handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    gn.hand = [makeArrows('fw-b')]
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'fw-b', targetIndices: [] } as any)
+    const secondAsk = findPending(s, 'ganning_jie_fenwei')
+    check('界奋威放弃后同一轮仍可再问', !!secondAsk, queue(s))
+    if (secondAsk) {
+        handleRespond(s, HUMAN_PLAYER_ID, { action: '0' } as any)
+        // 选完一个目标后引擎会继续询问剩余目标：全部放弃，清掉本轮的残留询问
+        for (let i = 0; i < 10; i++) {
+            if (!findPending(s, 'ganning_jie_fenwei')) break
+            handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+        }
+    }
+    check('界奋威发动后记录本轮', gn.fenweiRound === (s.roundSerial ?? 0),
+        `${gn.fenweiRound} vs ${s.roundSerial}`)
+    // 本轮已发动：第三次不再询问
+    gn.hand = [makeArrows('fw-c')]
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'fw-c', targetIndices: [] } as any)
+    check('界奋威每轮限一次（本轮已发动不再询问）', !findPending(s, 'ganning_jie_fenwei'), queue(s))
+    // 进入下一轮：重新可用
+    s.roundSerial = (s.roundSerial ?? 0) + 1
+    gn.hand = [makeArrows('fw-d')]
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'fw-d', targetIndices: [] } as any)
+    check('界奋威下一轮重新可用', !!findPending(s, 'ganning_jie_fenwei'), queue(s))
 }
 
 console.log('[直言（虞翻）]')

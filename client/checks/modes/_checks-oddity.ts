@@ -12,7 +12,7 @@ import { assert, finishChecks } from '../harness'
 
 console.log('[奇技：目录与抽取]')
 const catalog = oddityCatalog()
-assert(catalog.length > 200, `目录覆盖洛书池技能（实际 ${catalog.length} 项）`)
+assert(catalog.length > 200, `目录覆盖乱斗池技能（实际 ${catalog.length} 项）`)
 assert(catalog.every((o) => !!getGeneralById(o.sourceGeneralId)), '每项奇技都能追溯到原武将')
 assert(catalog.every((o) => o.type !== SkillType.AWAKENED), '目录不含觉醒技')
 assert(catalog.some((o) => o.type === SkillType.LIMITED), '目录收录限定技')
@@ -132,8 +132,8 @@ assert(synergyWeight('wangji', 'luxun_jie') === 6,
     '组队：奇制弃牌配合界陆逊')
 assert(synergyWeight('lusu_jie', 'caorui') === 4,
     '组队：界鲁肃 + 明鉴给牌')
-assert(synergyWeight('fazheng', 'xunyu') === 5,
-    '组队：法正 + 补牌将')
+assert(synergyWeight('fazheng_jie', 'xunyu') === 5,
+    '组队：界法正 + 补牌将')
 assert(synergyWeight('caorui', 'fuwan') === 5,
     '组队：明鉴 + 出杀收益')
 assert(synergyWeight('liushan_jie', 'huangyueying') === 5,

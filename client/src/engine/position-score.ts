@@ -120,13 +120,10 @@ export const GENERAL_TRAIT_ADJUST: ReadonlyArray<readonly [string, Partial<Gener
     ['jushou_mou', { support: -1, anchor: 0.5 }],
     // 谋戏志才：薪传是己方摸 X、敌方弃 X，属团队净牌差，原判「目标净手牌不变」（§11.6-8）
     ['xizhicai_mou', { support: 0.5, control: 0.5 }],
-    // 法正：眩惑改为令他人摸两张，主分类已改辅助 / 条件补牌，支援权重跟随（§3.1-4）
-    ['fazheng', { support: 1.5 }],
+    // 界法正：眩惑改为令他人摸两张，主分类已改辅助 / 条件补牌，支援权重跟随（§3.1-4）
     ['fazheng_jie', { support: 1.5 }],
     // 界曹植：落英收的是「其他角色」判定 / 弃置进弃牌堆的牌（含队友的梅花无懈），是团队牌流；本身没有限制对手的手段（§3.1-5）
     ['caozhi_jie', { support: 1.5, control: -1 }],
-    // 甘宁-竞：奇袭 1 张黑牌换拆 1 张是净 0，不是亏牌；奋威令多目标锦囊对任意个目标无效（§3.1-8）
-    ['ganning_jing', { support: 1 }],
     // 张翼-竞：殿军每回合自伤 1 点换一个额外出牌阶段（真多刀），亢锐再把首次受伤转成摸 1 / 下一刀 +1（§13.1）
     ['zhangyi_jing', { offense: 2, tempo: 1, survive: -1 }],
     // 族吴苋：贵相把第 X 个阶段改写为出牌阶段，同样是真多刀（§13.1）
@@ -135,10 +132,9 @@ export const GENERAL_TRAIT_ADJUST: ReadonlyArray<readonly [string, Partial<Gener
     ['lisu', { survive: -1.5, fragile: 1 }],
     // 潘濬：3 血无防，且公清对攻击范围 < 3 的来源把伤害调为 1、> 3 的来源反而 +1，是双刃（§3.2-21）
     ['panjun', { survive: -1, fragile: 1 }],
-    // 夏侯氏 / 李严 / 星董卓：台账已登记「3 血无防」（起始 3 体力、无有效减伤），量化分跟着打折；
+    // 夏侯氏 / 星董卓：台账已登记「3 血无防」（起始 3 体力、无有效减伤），量化分跟着打折；
     // 星董卓吃的是肉盾基础向量（9 + 4 体力 1.5），所以扣得更狠（§7.6、§12.7 的遗留项按此口径落地）
     ['xiahoushi', { survive: -1, fragile: 1 }],
-    ['liyan', { survive: -1, fragile: 1 }],
     ['dongzhuo_xing', { survive: -1.5, fragile: 1 }],
     // SP 陈群：3 血无防，且定品判定为红时自己翻面（额外代价）
     ['chenqun_sp', { survive: -1.5, fragile: 1 }],
@@ -154,6 +150,18 @@ export const GENERAL_TRAIT_ADJUST: ReadonlyArray<readonly [string, Partial<Gener
     ['sunxiu_jie', { offense: 0.5 }],
     // 秦朗：回合结束时「视为使用」的【杀】不占用出牌阶段次数，实际是多刀（§3.2-36，与 §14.4 的出杀次数口径一致）
     ['qinlang', { offense: 1 }],
+    // 刘巴：3 血无防，流转 / 铸币都不减免伤害也不自保，被针对时只能靠手牌硬扛（§12.2 的口径）
+    ['liuba', { survive: -1, fragile: 1 }],
+    // 谋郭嘉 / 界赵云：遗计卖血换牌、龙烬濒死时接管（体力回到 2 并撑住阵线），属受伤后收益的威慑
+    ['guojia_mou', { anchor: 1 }],
+    ['zhaoyun_jie', { anchor: 1 }],
+    // SP文鸯 / 朱绩 / 族吴班 / 关海 / 谋陆逊：「视为使用」的【杀】不占出牌阶段次数，实际是多刀
+    // （与 qinlang 的口径一致；关海靠“饵”转化、族吴班未造成伤害时不计次数）
+    ['wenyang_sp', { offense: 1 }],
+    ['zhuji', { offense: 1 }],
+    ['wuban_zu', { offense: 1 }],
+    ['guanhai', { offense: 1 }],
+    ['luxun_mou', { offense: 1 }],
 ]
 
 const TRAIT_CACHE = new Map<string, GeneralTraits>()

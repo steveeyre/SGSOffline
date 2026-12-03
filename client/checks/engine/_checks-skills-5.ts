@@ -6,54 +6,26 @@
  * 同时覆盖本回合两次上限与「因本技能获得的牌不再触发自己」。
  */
 import {
-    Faction, SeatRole, GamePhase, TurnPhase, CardSuit, CardCategory,
+    Faction, TurnPhase, CardSuit, CardCategory,
     BasicCardName, EquipmentCardName, ResponseType,
 } from 'sgsoffline-shared'
 import { pendingCtx } from '../../src/engine/pending-context'
-import { createGeneralInstance } from '../../src/engine/game-state'
+import { addLog } from '../../src/engine/game-state'
 import { getGeneralById, BRAWL_POOL_IDS } from '../../src/engine/generals'
-import { createLocalMatch, HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
-import { ensureBattleStats } from '../../src/engine/combat-stats'
-import { handleRespond, syncCardState } from '../../src/engine/game-actions'
+import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
+import { dealDamage, handleRespond, handleUseSkill, syncCardState } from '../../src/engine/game-actions'
 import { aiRespond } from '../../src/engine/local-ai'
 import { runTurnStart } from '../../src/engine/turn-manager'
-import { check, finishChecks } from '../harness'
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
-function card(id: string, name: any, suit: CardSuit, value: number,
-    category = CardCategory.BASIC, extra: any = {}) {
-    return { id, name, suit, value, category, ...extra } as any
-}
-
-function build(humanIds: string[], aiIds: string[], seed = 7) {
-    const state = createLocalMatch(Faction.WARM, seed)
-    state.phase = GamePhase.PLAYING
-    state.turnPhase = TurnPhase.ACTION
-    state.deck = []
-    const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
-    state.generals = [
-        ...aiIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.COOL, roles[i])),
-        ...humanIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, HUMAN_PLAYER_ID, Faction.WARM, roles[i])),
-    ]
-    state.activeGeneralIndex = aiIds.length
-    state.activePlayerFaction = Faction.WARM
-    state.roundState = { roundNumber: 1, firstMover: Faction.WARM, currentActionStep: 3 }
-    state.log = []
-    state.pendingResponseQueue = []
-    ensureBattleStats(state)
-    return state
-}
-
-const queue = (state: any) =>
-    state.pendingResponseQueue.map((p: any) => p.type + '/' + (pendingCtx(p).skillId ?? ''))
-const findPending = (state: any, skillId: string) =>
-    state.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === skillId)
 const deckOf = (n: number, tag = 'dk') => Array.from({ length: n }, (_, i) =>
     card(`${tag}${i}`, BasicCardName.ATTACK, CardSuit.SPADE, (i % 9) + 1))
 
 console.log('[谋张辽：池与定义]')
 {
-    check('乱斗池用谋张辽替换界张辽',
-        BRAWL_POOL_IDS.includes('zhangliao_mou') && !BRAWL_POOL_IDS.includes('zhangliao_jie'))
+    // 界张辽与谋张辽并存：两条突袭路线各有一份实现
+    check('乱斗池同时有谋张辽与界张辽',
+        BRAWL_POOL_IDS.includes('zhangliao_mou') && BRAWL_POOL_IDS.includes('zhangliao_jie'))
     const def = getGeneralById('zhangliao_mou')
     check('谋张辽有突袭与登锋',
         !!def && def.skills.some(s => s.id === 'zhangliao_mou_tuxi')
@@ -271,6 +243,109 @@ console.log('[登锋：AI 选项决策]')
     }]
     aiRespond(s, AI_PLAYER_ID)
     check('登锋：AI 优先拆敌方装备', !!findPending(s, 'zhangliao_mou_dengfeng_target'), queue(s))
+}
+
+console.log('[突袭：发动次数统计]')
+{
+    // 一次突袭会写「置入弃牌堆 / 获得 / 重铸」多条明细。
+    // 发动次数由 SKILL_ACTIVATE_CONFIRM 的统一钩子记一次，其余日志一律视为同一次发动的明细；
+    // 以前靠“与上一条日志同技能”去重，结算中插进别的日志就会被重复计数（实战里一次发动曾被记成多次）。
+    const s = build(['zhangliao_mou', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 9610)
+    const zl = s.generals[3]
+    s.turnSerial = 1
+    s.deck = deckOf(30)
+    s.discard = []
+    zl.hand = []
+    s.generals[0].hand = [
+        card('st-foe1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('st-foe2', BasicCardName.PEACH, CardSuit.HEART, 3),
+    ]
+    s.generals[1].hand = [card('st-mate1', BasicCardName.PEACH, CardSuit.HEART, 5)]
+    syncCardState(s)
+    const tuxiCount = () => s.battleStats!.warm.skillUsesByName['突袭'] ?? 0
+
+    zl.hand.push(card('st-g1', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
+        card('st-g2', BasicCardName.DODGE, CardSuit.DIAMOND, 6))
+    syncCardState(s)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('突袭统计：确认发动记一次', tuxiCount() === 1, tuxiCount())
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['st-g1', 'st-g2'] } as any)
+    check('突袭统计：选牌不重复计', tuxiCount() === 1, tuxiCount())
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0, 1] } as any)
+    check('突袭统计：偷多张仍只记一次', tuxiCount() === 1, tuxiCount())
+
+    // 第二次发动，在明细之间插入一条普通日志
+    zl.hand.push(card('st-g3', BasicCardName.DODGE, CardSuit.DIAMOND, 7))
+    syncCardState(s)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['st-g3'] } as any)
+    addLog(s, '牌堆重新洗牌')
+    const secondPrompt = findPending(s, 'zhangliao_mou_tuxi_target')
+    if (secondPrompt) handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    check('突袭统计：明细被其它日志打断也不重复计数', tuxiCount() === 2, tuxiCount())
+}
+
+
+console.log('[星马岱：隐锋 / 陇骁 / 决仇]')
+{
+    const s = build(['madai_xing', 'sunquan', 'zhenji'], ['caocao', 'guojia', 'xiahoudun'], 9620)
+    const md = s.generals[3]
+    const mdDef = getGeneralById('madai_xing')
+    check('星马岱在乱斗池且四技能齐全',
+        BRAWL_POOL_IDS.includes('madai_xing')
+        && !!mdDef && mdDef.skills.some(x => x.id === 'madai_mashu')
+        && mdDef.skills.some(x => x.id === 'madai_xing_yinfeng')
+        && mdDef.skills.some(x => x.id === 'madai_xing_longxiao')
+        && mdDef.skills.some(x => x.id === 'madai_xing_juechou'),
+        mdDef?.skills.map(x => x.id))
+
+    // 决仇：距离1以内角色体力上限调整到当前体力值
+    s.deck = deckOf(20, 'lx')
+    s.generals[2].hp = 2
+    s.generals[2].maxHp = 4
+    const before = md.hand.length
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'madai_xing_juechou' } as any)
+    check('决仇：体力上限调整为当前体力值',
+        s.generals[2].maxHp === 2 && md.usedLimitedSkills.includes('madai_xing_juechou'),
+        `maxHp=${s.generals[2].maxHp} limited=${md.usedLimitedSkills.join(',')}`)
+    check('决仇：体力上限变化触发陇骁摸牌', md.hand.length > before,
+        `${before} -> ${md.hand.length}`)
+
+    // 决仇：「距离1以内的所有角色」包含自己——星马岱自己也要被调到当前体力
+    const sSelf = build(['madai_xing', 'sunquan', 'zhenji'], ['caocao', 'guojia', 'xiahoudun'], 9622)
+    const mdSelf = sSelf.generals[3]
+    sSelf.deck = deckOf(20, 'lz')
+    mdSelf.hp = 3
+    mdSelf.maxHp = 4
+    // 远离他的角色不受影响（曹操与 3 号位相隔 3 格）
+    sSelf.generals[2].hp = 2
+    sSelf.generals[2].maxHp = 4
+    handleUseSkill(sSelf, HUMAN_PLAYER_ID, { skillId: 'madai_xing_juechou' } as any)
+    check('决仇：自己也包含在「距离1以内」',
+        mdSelf.maxHp === 3, `maxHp=${mdSelf.maxHp},hp=${mdSelf.hp}`)
+    check('决仇：距离1以内的邻座同样被调',
+        sSelf.generals[2].maxHp === 2, sSelf.generals[2].maxHp)
+
+    // 隐锋：选项2 受伤角色获得伤害牌并减少上限
+    const s2 = build(['madai_xing', 'sunquan', 'zhenji'], ['caocao', 'guojia', 'xiahoudun'], 9621)
+    const md2 = s2.generals[3]
+    md2.hp = 3
+    s2.generals[0].hp = 3
+    const slashCard = card('yf-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    s2.discard.push(slashCard)
+    const maxBefore = s2.generals[0].maxHp
+    dealDamage(s2, md2, s2.generals[0], 1, 'yf-slash')
+    const yf = findPending(s2, 'madai_xing_yinfeng')
+    check('隐锋：造成伤害后询问', !!yf, queue(s2))
+    if (yf) {
+        // 只保留隐锋这一条待响应，避免被同一次伤害的其它询问挡在前面
+        s2.pendingResponseQueue = [yf]
+        handleRespond(s2, HUMAN_PLAYER_ID, { action: 'maxHp' } as any)
+        check('隐锋：受伤角色获得伤害牌并减少体力上限',
+            s2.generals[0].hand.some(c => c.id === 'yf-slash')
+            && s2.generals[0].maxHp === maxBefore - 1,
+            `hand=${s2.generals[0].hand.map(c => c.id)} maxHp=${s2.generals[0].maxHp}`)
+    }
 }
 
 finishChecks('谋张辽检查')

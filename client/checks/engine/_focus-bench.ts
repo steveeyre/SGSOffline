@@ -15,6 +15,7 @@ import { runSelfPlayGame } from '../../src/engine/selfplay'
 import { loadPatchBank } from '../../src/engine/ai-variant'
 import { getRandomCursor, setRandomCursor } from '../../src/engine/rng'
 import type { GeneralPoolVersion } from '../../src/engine/generals'
+import { card } from '../harness'
 
 /** 不同武将池的候选技能差异很大，三线局面要靠扩展池才容易碰到 */
 const RUNS: Array<{ pool?: GeneralPoolVersion; seeds: number[] }> = [
@@ -76,10 +77,6 @@ function run(state: GameState, mode: Mode, cursor: number) {
         after: signature(clone),
         search: trace?.search ?? null,
     }
-}
-
-function card(id: string, name: any, suit: CardSuit, value: number, category = CardCategory.BASIC) {
-    return { id, name, suit, value, category } as any
 }
 
 /**

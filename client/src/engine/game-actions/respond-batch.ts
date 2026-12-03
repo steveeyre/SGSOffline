@@ -9,7 +9,7 @@ import { anyoneHasNegate, canRespondNegate, canUseQiongtu, cardDisplayName, card
 import { cardNameLength, cardNameLengthOf } from '../card-name-length'
 import { claimDeckDraws, recordDraws } from '../combat-stats'
 import { drawCards } from '../deck'
-import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
+import { addFx, addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import type { PendingContext } from '../pending-context'
@@ -18,8 +18,9 @@ import { randomInt } from '../rng'
 import { applyNegateResolvedHooks } from '../rule-hooks'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
-import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, zhanshenEffect, zhenyuBlockedReason } from './base'
+import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason } from './base'
 import { askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
+import { maybeLiubaLiuzhuanMark } from './brawl16-skills'
 import { maybeShanzhujunJujiang } from './new-brawl-skills'
 import { maybeZhangliaoMouTuxi } from './brawl9-skills'
 import { handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
@@ -192,6 +193,21 @@ function pickChengqiNegateCost(
     return { error: `【承启】的牌名字数不足（需要 ${need} 字）` }
 }
 
+/**
+ * 无懈响应的表现层事件：界面据此播「无懈可击」特效。
+ * `counter` 标记这一次是反制无懈（对无懈的无懈），表现层会给一套更醒目的动画。
+ */
+function noteNegateFx(state: GameState, generalIndex: number, counter: boolean): void {
+    const nw = state.negateWindow
+    addFx(state, {
+        kind: 'use',
+        actor: generalIndex,
+        targets: nw && nw.trickTargetIndex >= 0 ? [nw.trickTargetIndex] : [],
+        cardName: TrickCardName.NEGATE,
+        counter,
+    })
+}
+
 export function handleNegateRespondImpl(
     state: GameState,
     playerId: string,
@@ -215,7 +231,9 @@ export function handleNegateRespondImpl(
         general.qiongtuTurn = state.turnSerial
         const drawn = drawForGeneral(state, general, 1)
         general.hand.push(...drawn)
+        const qiongtuCounter = nw.isCurrentlyNegated
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
+        noteNegateFx(state, data.generalIndex, qiongtuCounter)
         nw.lastNegateByIdx = data.generalIndex
         nw.lastNegateBySkill = true
         nw.lastNegateCardId = undefined
@@ -263,7 +281,9 @@ export function handleNegateRespondImpl(
         state.discard.push(...picked.cards)
         general.usedCardNamesThisTurn = [...(general.usedCardNamesThisTurn ?? []), negateName]
 
+        const chengqiCounter = nw.isCurrentlyNegated
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
+        noteNegateFx(state, data.generalIndex, chengqiCounter)
         nw.lastNegateByIdx = data.generalIndex
         nw.lastNegateBySkill = true
         nw.lastNegateCardId = picked.cards[0].id
@@ -304,7 +324,9 @@ export function handleNegateRespondImpl(
         if ('error' in detached) return { error: detached.error }
         const playedCard: Card = { ...detached, name: TrickCardName.NEGATE, category: CardCategory.TRICK }
         state.discard.push(playedCard)
+        const jushouCounter = nw.isCurrentlyNegated
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
+        noteNegateFx(state, data.generalIndex, jushouCounter)
         nw.lastNegateByIdx = data.generalIndex
         nw.lastNegateBySkill = true
         nw.lastNegateCardId = playedCard.id
@@ -360,7 +382,9 @@ export function handleNegateRespondImpl(
         if (kanpoPlay) addLog(state, `【${getGeneralName(general)}】发动【看破】，将${cardFullName(card)}当【无懈可击】使用`)
         if (longhunNegate) addLog(state, `【${getGeneralName(general)}】发动【龙魂】，将${cardFullName(card)}当【无懈可击】打出`)
 
+        const cardCounter = nw.isCurrentlyNegated
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
+        noteNegateFx(state, data.generalIndex, cardCounter)
         nw.lastNegateByIdx = data.generalIndex
         nw.lastNegateBySkill = false
         nw.lastNegateCardId = playedCard.id
@@ -421,7 +445,7 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
     // 帷幕：跳过不能被黑色锦囊指定的角色（万箭齐发是♥红色，标准不会触发，但防御性检查）
     if (isBlackCard) {
         others = others.filter(t => {
-            if (hasSkill(t, 'jiaxu_weimu')) {
+            if (hasWeimu(t)) {
                 addLog(state, `【${getGeneralName(t)}】发动【帷幕】，免疫黑色锦囊【万箭齐发】`)
                 return false
             }
@@ -534,6 +558,7 @@ export function processAutoExecutePendingImpl(state: GameState): void {
             }
             if (target?.equip.armor?.name === EquipmentCardName.NIOH_SHIELD
                 && attacker?.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD
+                && !xianzhenIgnoresArmor(state, attacker, target)
                 && dodgeCtx.attackCard
                 && (dodgeCtx.attackCard.suit === CardSuit.SPADE || dodgeCtx.attackCard.suit === CardSuit.CLUB)) {
                 addLog(state, `【${getGeneralName(target)}】的仁王盾抵消了黑色【杀】`)
@@ -670,7 +695,9 @@ export function tryAoeVirtualDodge(
             return { error: '【傲才】只能在回合外发动' }
         }
         if (state.deck.length === 0) return { error: '牌堆为空' }
-        const top = state.deck.splice(0, Math.min(2, state.deck.length))
+        // 界傲才：无手牌时改为观看四张
+        const aocaiCount = hasSkill(targetGeneral, 'zhugeke_jie_aocai') && targetGeneral.hand.length === 0 ? 4 : 2
+        const top = state.deck.splice(0, Math.min(aocaiCount, state.deck.length))
         const usable = top.find(c => isCardUsableAsDodge(targetGeneral, c) && !blockedByQianxi(targetGeneral, c))
         if (!usable) {
             state.deck.unshift(...top)
@@ -1083,6 +1110,7 @@ export function useCaseEquipZhangbaSpear(a: SkillUseCaseArgs): { error: string }
     const sortedIndices = [card1Idx, card2Idx].sort((a, b) => b - a)
     sortedIndices.forEach(i => general.hand.splice(i, 1))
     state.discard.push(...cards)
+    state.slashUsedThisTurn = (state.slashUsedThisTurn ?? 0) + 1
     if (quotaApplies) state.attackUsedThisTurn++
     consumeWineBonus(state, general)
 
@@ -1350,6 +1378,8 @@ export function noteGainedHandCards(state: GameState): void {
         if (added.length === 0) continue
         const owner = state.generals[idx]
         if (!owner?.alive) continue
+        // 流转（刘巴）：其他角色于其回合摸牌阶段外获得的牌打上标记
+        maybeLiubaLiuzhuanMark(state, owner, added)
         const claim = claimDeckDraws(state, owner, added)
         // 拒降（闪朱儁）：摸牌阶段外获得牌后，可弃置之
         maybeShanzhujunJujiang(state, owner,

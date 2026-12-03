@@ -14,16 +14,22 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getHandLimit, isSlashLikeCard, maybeChunlaoPickup } from './game-state'
+import { drawCards } from './deck'
+import { tryMifangTanduo } from './game-actions/mifang-skills'
+import { maybeJinfanPlace, syncJinfanLing } from './game-actions/xingganning-skills'
 import { cardFullName } from './card-utils'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { pendingCtx } from './pending-context'
 import { getGeneralName } from './generals'
-import { recoverHp } from './game-actions/base'
+import { discardCardsOf, recoverHp } from './game-actions/base'
 import { maybeGuixiang } from './turn-judge-phase'
 import { maybeKuangbiEnd, maybeZhurongMouYalian } from './game-actions/new-brawl-skills'
 import { noteYanyuSlashLost } from './game-actions/brawl4-skills'
 import { sweepXujingEjianLoss, triggerBinglueDiscard, triggerZhangxingcaiShenxian } from './game-actions/brawl5-skills'
 import { duduanAtBoundary } from './turn-duduan'
+import { maybeShuomengPhaseEnd } from './shuomeng'
+import { maybeLuyushengRunwei } from './game-actions/brawl15-skills'
+import { maybeMenghuoJieZaiqi } from './game-actions/brawl16-skills'
 
 export interface TurnDiscardPhaseDeps {
     finishTurn: any
@@ -44,7 +50,9 @@ export interface TurnDiscardPhaseDeps {
     triggerJianzhuanPhaseEnd: any
     triggerJueTu: any
     triggerShenduan: any
+    triggerTunchu: any
     triggerXuanfeng: any
+    triggerYongsiDiscard: any
     resolveNishouPendingSwap: any
     resumeGuixiangPhase: any
 }
@@ -67,7 +75,9 @@ let triggerJiangJieDiscard: TurnDiscardPhaseDeps['triggerJiangJieDiscard']
 let triggerJianzhuanPhaseEnd: TurnDiscardPhaseDeps['triggerJianzhuanPhaseEnd']
 let triggerJueTu: TurnDiscardPhaseDeps['triggerJueTu']
 let triggerShenduan: TurnDiscardPhaseDeps['triggerShenduan']
+let triggerTunchu: TurnDiscardPhaseDeps['triggerTunchu']
 let triggerXuanfeng: TurnDiscardPhaseDeps['triggerXuanfeng']
+let triggerYongsiDiscard: TurnDiscardPhaseDeps['triggerYongsiDiscard']
 let resolveNishouPendingSwap: TurnDiscardPhaseDeps['resolveNishouPendingSwap']
 let resumeGuixiangPhase: TurnDiscardPhaseDeps['resumeGuixiangPhase']
 
@@ -90,7 +100,9 @@ export function initTurnDiscardPhase(deps: TurnDiscardPhaseDeps): void {
     triggerJianzhuanPhaseEnd = deps.triggerJianzhuanPhaseEnd
     triggerJueTu = deps.triggerJueTu
     triggerShenduan = deps.triggerShenduan
+    triggerTunchu = deps.triggerTunchu
     triggerXuanfeng = deps.triggerXuanfeng
+    triggerYongsiDiscard = deps.triggerYongsiDiscard
     resolveNishouPendingSwap = deps.resolveNishouPendingSwap
     resumeGuixiangPhase = deps.resumeGuixiangPhase
 }
@@ -118,6 +130,9 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
         startLipanBackfirePhase(state, general)
         return
     }
+    if (state.pendingResponseQueue.length > 0) return
+    // 屯储（李丰）：出牌阶段结束时，可将任意张手牌置于武将牌上称为“粮”
+    triggerTunchu(state, general)
     if (state.pendingResponseQueue.length > 0) return
     // 匡弼（界孙登）：出牌阶段结束时，把剩余“匡弼”牌归还原角色
     maybeKuangbiEnd(state, general)
@@ -407,6 +422,18 @@ export function proceedAfterShuomeng(state: GameState): void {
 export function enterDiscardPhase(state: GameState, general: GeneralInstance): void {
     state.turnPhase = TurnPhase.DISCARD
     general.discardedHandThisPhase = 0
+    // ☆庸肆②（李严）：弃牌阶段开始时弃置X张牌（X为场上势力数），结算后回到本函数
+    if (triggerYongsiDiscard(state, general)) return
+    // 润微（陆郁生）：已受伤角色弃牌阶段开始时的选项
+    maybeLuyushengRunwei(state, general)
+    // 锦帆（星甘宁）：弃牌阶段开始时把牌置为“铃”（每种花色一张，引擎代选）
+    maybeJinfanPlace(state, general)
+    syncJinfanLing(state)
+    // 贪惰（糜芳）：需要弃牌的弃牌阶段改为摸牌阶段（摸牌阶段的基础 2 张）
+    if (tryMifangTanduo(state, general, getHandLimit(general), () => drawCards(state, 2))) {
+        finishTurn(state)
+        return
+    }
     // 善断（周处）：弃牌阶段开始时分配手牌上限
     if (maybeShanduanPhase(state, general, 'discard')) return
     // 雄进（星董卓）：弃牌阶段开始时弃置全部基本牌 / 非基本牌
@@ -445,7 +472,8 @@ export function handleDiscard(
         const idx = general.hand.findIndex(c => c.id === id)
         discarded.push(general.hand.splice(idx, 1)[0])
     }
-    state.discard.push(...discarded)
+    // 统一弃牌原语：进入弃牌堆并触发「一次性弃置」钩子（兼虑）
+    discardCardsOf(state, general, discarded)
     // 燕语（界夏侯氏）：本阶段失去【杀】的计数（弃牌也算失去）
     for (const c of discarded) noteYanyuSlashLost(state, general, c)
     triggerZhangxingcaiShenxian(state, general, discarded)
@@ -586,6 +614,8 @@ export function finishDiscardPhaseTail(state: GameState): void {
     if (!general) return
     // 旋风等技能的询问尚未结算时，先等玩家响应
     if (state.pendingResponseQueue.length > 0) return
+    // 说盟（孙乾）：弃牌阶段结束的检查点
+    if (maybeShuomengPhaseEnd(state, 'discard')) return
     // 叛侵（SP孟获）：弃牌阶段结束时，可将本阶段弃置的牌当【南蛮入侵】使用
     if (general.panqinOwned && (general.panqinDiscardIds?.length ?? 0) > 0
         && general.panqinPhaseKey === 'discard' && general.panqinAskedPhase !== 'discard') {
@@ -604,6 +634,8 @@ export function finishDiscardPhaseTail(state: GameState): void {
         addLog(state, `【${getGeneralName(general)}】可发动【叛侵】`)
         return
     }
+    // 再起（界孟获）：弃牌阶段结束时，令至多 X 名角色各摸一张或令其回复 1 点体力
+    if (maybeMenghuoJieZaiqi(state, general)) return
     // 止啼②（神张辽）：其他角色的弃牌阶段结束时，若其有被废除的装备栏，弃置其区域内的等量张牌
     const abolishedCount = ((general.abolishedSlots ?? []) as string[]).length
     if (abolishedCount > 0) {

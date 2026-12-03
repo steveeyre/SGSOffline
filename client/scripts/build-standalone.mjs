@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
@@ -50,6 +50,54 @@ for (const file of readdirSync(imageDir)) {
 
 // 单文件不内嵌 24MB 音乐；把 bgm.flac 放在 html 旁边即可恢复
 js = js.split('/bgm.flac').join('bgm.flac')
+
+// 牌框贴图是 SVG，内联成 data URI 才能保住“双击即玩”的单文件形态；
+// 只转义在 CSS url() 与 <style> 里有特殊含义的字符，体积几乎不膨胀
+function svgToDataUri(text) {
+    const compact = text.replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim()
+    return 'data:image/svg+xml,' + compact
+        .replace(/%/g, '%25')
+        .replace(/</g, '%3C')
+        .replace(/>/g, '%3E')
+        .replace(/#/g, '%23')
+        .replace(/"/g, '%22')
+        .replace(/'/g, '%27')
+        .replace(/\(/g, '%28')
+        .replace(/\)/g, '%29')
+        .replace(/ /g, '%20')
+}
+// 整段 url() 一起替换：vite 会把 public 路径改写成 ./x、../x 或 /x 三种形态，
+// 只替换裸路径会留下残缺的 url(..
+function urlRefPattern(publicSubDir, file) {
+    const escapedFile = file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return new RegExp(`url\\(\\s*['"]?(?:\\.\\.?)?/?${publicSubDir}/${escapedFile}['"]?\\s*\\)`, 'g')
+}
+
+const cardDir = join(publicDir, 'cards')
+if (existsSync(cardDir)) {
+    for (const file of readdirSync(cardDir)) {
+        if (!file.endsWith('.svg')) continue
+        const dataUri = svgToDataUri(readFileSync(join(cardDir, file), 'utf8'))
+        const swap = () => `url('${dataUri}')`
+        js = js.replace(urlRefPattern('cards', file), swap)
+        css = css.replace(urlRefPattern('cards', file), swap)
+    }
+}
+
+// 字体也必须内联：@font-face 的 url() 会被 --base ./ 改写成 ../fonts/，
+// 而单文件 html 落在仓库根、同级没有 fonts 目录，字体请求必然 404 并回退系统字体
+const fontDir = join(publicDir, 'fonts')
+const fontMime = { '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' }
+if (existsSync(fontDir)) {
+    for (const file of readdirSync(fontDir)) {
+        const mime = fontMime[extname(file).toLowerCase()]
+        if (!mime) continue
+        const dataUri = `data:${mime};base64,${readFileSync(join(fontDir, file)).toString('base64')}`
+        const swap = () => `url('${dataUri}')`
+        js = js.replace(urlRefPattern('fonts', file), swap)
+        css = css.replace(urlRefPattern('fonts', file), swap)
+    }
+}
 
 if (js.includes('</script')) js = js.split('</script').join('<\\/script')
 if (css.includes('</style')) css = css.split('</style').join('<\\/style')

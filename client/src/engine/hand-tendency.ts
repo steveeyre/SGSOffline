@@ -38,7 +38,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
             'zhangfei_paoxiao', 'zhangfei_tishen', 'guanyu_wusheng', 'lvbu_wushuang',
             'lvbu_jing_zhanshen', 'machao_tieqi', 'machao_jie_tieqi', 'machao_mou_tieqi', 'xuchu_jie_luoyi',
             'dianwei_jie_qiangxi', 'fuwan_moukui', 'huangzhong_liegong', 'zhangxiu_xiongluan',
-            'quyi_jiaozi', 'taishici_hanzhan', 'caoxiu_jie_qingxi', 'dingfeng_duanbing',
+            'quyi_jiaozi', 'taishici_hanzhan', 'caoxiu_jie_qingxi', 'dingfeng_duanbing', 'dingfeng_jie_duanbing',
             'lingcao_dufeng', 'madai_qianxi', 'zhoucang_zhongyong', 'zhoucang_jie_zhongyong',
         ],
         weight: { slash: 1.35, dodge: 0.9 },

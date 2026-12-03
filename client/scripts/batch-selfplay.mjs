@@ -30,7 +30,7 @@ const PROFILE_TITLES = {
 const MISTAKE_KINDS = [
     'missed-kill', 'focus-drift', 'landlord-passive',
     'wasted-negate', 'missed-critical-negate', 'negate-backfire', 'negate-counter-missed',
-    'dodge-decline-lethal',
+    'dodge-decline-lethal', 'search-swap-missed', 'commit-before-cycle',
 ]
 
 function usage() {
@@ -54,6 +54,7 @@ function usage() {
         '  --allow-rejected=N 允许的拒绝动作总数（默认 0，超过则退出码 1）',
         '  --repro=N          为前 N 个问题写 repro-<seed>.json（默认 bug 5 / strength 3）',
         '  --patch=FILE       把补丁集同时套在暖/冷两方，用来看开关类实验的统计（如确定化）',
+        '  --generals=ID,...  点将：把这些武将钉进阵容（其余席位仍按种子随机），用来验证待测武将',
         '  --fast             强制关闭搜索（bug 档默认）',
         '  --search           强制开启搜索（strength 档默认）',
         '  --trace            写出逐动作轨迹 traces/seed-<seed>.jsonl（复盘用）',
@@ -134,6 +135,10 @@ const repeat = positive('repeat', 1)
 const allowRejected = integer('allow-rejected', 0)
 const reproCount = integer('repro', profile === 'bug' ? 5 : 3)
 const patchPath = values.patch ? resolve(process.cwd(), values.patch) : undefined
+// 点将：原样透传给每局的 _batch-game（引擎侧 applyPointGenerals 负责钉进阵容）
+const pointGenerals = values.generals ? values.generals.trim() : undefined
+// 复现提示里要带上同一个点将参数，否则 repro 抽出来的阵容和本批不一致
+const reproPointArg = pointGenerals ? ` --generals=${pointGenerals}` : ''
 
 let seeds
 if (values.seeds !== undefined) {
@@ -270,6 +275,7 @@ for (let i = 0; i < tasks.length; i++) {
     ]
     if (fast) args.push('--fast')
     if (patchPath) args.push(`--patch=${patchPath}`)
+    if (pointGenerals) args.push(`--generals=${pointGenerals}`)
     if (flags.has('trace')) {
         args.push(`--trace-all=${join(traceDir, `seed-${task.seed}-r${task.repeat}.jsonl`)}`)
     }
@@ -516,7 +522,7 @@ const rejectedOver = rejects > allowRejected
 const next = []
 for (const failure of failures.slice(0, 3)) {
     const seed = failure.seeds[0]
-    next.push(`复现 ${failure.kind}：npm run repro -- --seed=${seed} --pool=${pool}${fast ? ' --fast' : ''} --dump=${commandPath(join(outDir, `repro-${seed}.json`))}`)
+    next.push(`复现 ${failure.kind}：npm run repro -- --seed=${seed} --pool=${pool}${fast ? ' --fast' : ''}${reproPointArg} --dump=${commandPath(join(outDir, `repro-${seed}.json`))}`)
 }
 if (rejectGroups.length > 0) {
     next.push(`修复拒绝动作：${rejectGroups[0].signature}`)
@@ -688,10 +694,10 @@ if (profile === 'strength' && mistakeSamples.length > 0) {
 lines.push('--- 复现 ---')
 if (failures.length > 0) {
     const seed = failures[0].seeds[0]
-    lines.push(`首个失败：npm run repro -- --seed=${seed} --pool=${pool}${fast ? ' --fast' : ''} --dump=${commandPath(reproPathOf({ seed }))}`)
+    lines.push(`首个失败：npm run repro -- --seed=${seed} --pool=${pool}${fast ? ' --fast' : ''}${reproPointArg} --dump=${commandPath(reproPathOf({ seed }))}`)
 } else if (rejectGroups.length > 0) {
     const seed = rejectGroups[0].seeds[0]
-    lines.push(`首个拒绝：npm run repro -- --seed=${seed} --pool=${pool}${fast ? ' --fast' : ''} --dump=${commandPath(reproPathOf({ seed }))}`)
+    lines.push(`首个拒绝：npm run repro -- --seed=${seed} --pool=${pool}${fast ? ' --fast' : ''}${reproPointArg} --dump=${commandPath(reproPathOf({ seed }))}`)
 } else {
     lines.push('本轮没有失败；如需排查单个种子，直接运行 npm run repro -- --seed=<seed>')
 }

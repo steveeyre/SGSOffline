@@ -15,7 +15,7 @@ import { type PendingContext } from '../../pending-context'
 import { continueEndPhase } from '../../turn-manager'
 import { finishTurn } from '../../turn-manager'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, triggerDamagePassiveSkills, triggerJuejing } from '../damage'
-import { CHENGQI_AOE_NAMES, CHENGQI_NAMES, CHENGQI_SELF_NAMES, GOUDE_KINGDOM, GOUDE_SLASH, KINGDOM_NAMES, advanceTurnGuarded, continueGaoshi, currentPhaseKey, applyJieli, chengqiTargetsOf, discardRandomHandCardOf, flipGeneral, gainRandomTrickCard, markDaili, performChengqiUse, pindianStart, resolveBaozu, resolveHuanghan, resolveGaoshi, useGaoshiCard, resolveJianji, resolveLilunRecast, resolveXieshu, useLilunCard, useShixiRecord, useVirtualSlash, weishuSelfDrawIds } from '../index'
+import { CHENGQI_AOE_NAMES, CHENGQI_NAMES, CHENGQI_SELF_NAMES, GOUDE_KINGDOM, GOUDE_SLASH, KINGDOM_NAMES, advanceTurnGuarded, continueGaoshi, continuePlayPhaseEnd, currentPhaseKey, applyJieli, chengqiTargetsOf, discardRandomHandCardOf, flipGeneral, gainRandomTrickCard, markDaili, performChengqiUse, pindianStart, resolveBaozu, resolveHuanghan, resolveGaoshi, useGaoshiCard, resolveJianji, resolveLilunRecast, resolveXieshu, useLilunCard, useShixiRecord, useVirtualSlash, weishuSelfDrawIds } from '../index'
 import { askPickCard, expDrawTo } from '../responses/shared'
 export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|wuxian_zu_muyin_target': (state, general, pending, data) => {
@@ -94,6 +94,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action === 'decline') {
             addLog(state, `【${getGeneralName(general)}】【屯储】未将手牌置于武将牌上`)
+            continuePlayPhaseEnd(state, general)
             return
         }
         const placed: Card[] = []
@@ -105,6 +106,8 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         if (placed.length > 0) {
             addLog(state, `【${getGeneralName(general)}】【屯储】将${placed.length}张手牌置于武将牌上称为“粮”`)
         }
+        // 屯储在出牌阶段结束时询问：结算完继续进入弃牌阶段
+        continuePlayPhaseEnd(state, general)
         return
     },
 
@@ -187,14 +190,13 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_ACTIVATE_CONFIRM|lifeng_tunchu': (state, general, pending, data) => {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        if (action !== 'confirm') return
-        const n = expDrawTo(state, general, 2)
-        addLog(state, `【${getGeneralName(general)}】发动【屯储】，多摸${n}张牌`)
-        if (general.hand.length > 0) {
-            askPickCard(state, general, 'lifeng_tunchu', '屯储',
-                '可以将任意张手牌置于武将牌上称为“粮”',
-                { count: general.hand.length, mode: 'tunchu', extra: { tunchuPlace: true } })
+        if (action !== 'confirm' || general.hand.length === 0) {
+            continuePlayPhaseEnd(state, general)
+            return
         }
+        askPickCard(state, general, 'lifeng_tunchu', '屯储',
+            '将任意张手牌置于武将牌上称为“粮”',
+            { count: general.hand.length, mode: 'tunchu', extra: { tunchuPlace: true } })
         return
     },
 

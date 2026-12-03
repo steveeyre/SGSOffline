@@ -1,24 +1,3 @@
-.landlord-pick-page {
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 18px 12px;
-    background: var(--color-bg);
-}
-
-/* 标题只占一行小字，把高度留给武将卡 */
-.landlord-pick-title {
-    flex: 0 0 auto;
-    font-family: var(--font-ui);
-    font-size: 15px;
-    letter-spacing: 2px;
-    color: var(--color-text-muted);
-}
-
 .landlord-pick-columns {
     display: grid;
     grid-template-columns: 1.15fr 1fr 1fr;
@@ -28,65 +7,11 @@
     min-height: 0;
 }
 
-.landlord-pick-column {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 8px;
-    min-height: 0;
-    overflow: hidden;
-    border-radius: 10px;
-    background: var(--color-panel, rgba(255, 255, 255, 0.04));
-    border: 1px solid var(--color-border, rgba(255, 255, 255, 0.12));
-}
-
-.landlord-pick-column.landlord {
-    border-color: #c9a227;
-}
-
-.landlord-pick-column.mine {
-    box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.35);
-}
-
-.landlord-pick-seat {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: var(--font-ui);
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.landlord-pick-owner {
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--color-text-muted);
-}
-
 /* 席位标题右侧：点将按钮 + 阵营标签 */
 .landlord-pick-seat-right {
     display: flex;
     align-items: center;
     gap: 8px;
-}
-
-.gp-open {
-    flex: 0 0 auto;
-    padding: 1px 8px;
-    border-radius: 4px;
-    border: 1px solid rgba(201, 162, 39, 0.6);
-    background: rgba(201, 162, 39, 0.12);
-    color: #e8dcc0;
-    font-family: var(--font-ui);
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 1px;
-    cursor: pointer;
-}
-
-.gp-open:hover {
-    border-color: #ffd700;
-    color: #ffe066;
 }
 
 .landlord-pick-cards {
@@ -99,31 +24,6 @@
     overflow: hidden;
 }
 
-.landlord-pick-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    min-width: 0;
-    overflow: hidden;
-    padding: 4px;
-    border-radius: 8px;
-    border: 1px solid var(--color-border, rgba(255, 255, 255, 0.14));
-    background: rgba(255, 255, 255, 0.03);
-    animation: landlordCardIn 0.3s ease-out backwards;
-}
-
-/* 武将卡：头像占满整张卡，名字与技能只在悬停气泡里看 */
-.lpc-portrait {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
-    border-radius: 5px;
-    overflow: hidden;
-    background: radial-gradient(90% 70% at 50% 22%, rgba(110, 86, 52, 0.85) 0%, rgba(28, 21, 13, 0.95) 70%);
-    border: 1px solid rgba(122, 92, 44, 0.6);
-}
-
 .lpc-portrait-img {
     position: absolute;
     inset: 0;
@@ -131,44 +31,6 @@
     height: 100%;
     object-fit: cover;
     object-position: top center;
-}
-
-.lpc-avatar {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-body);
-    font-size: 34px;
-    color: rgba(212, 160, 48, 0.4);
-}
-
-.lpc-hp {
-    position: absolute;
-    left: 4px;
-    bottom: 3px;
-    font-size: 10px;
-    color: #ff8a8a;
-    text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9);
-    letter-spacing: -1px;
-}
-
-/* 武将名压在原画左上角：该处原画渐隐，露出卡面底色，名字更醒目 */
-.lpc-name {
-    position: absolute;
-    top: 3px;
-    left: 5px;
-    z-index: 3;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: #fff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.7);
-    pointer-events: none;
-}
-
-.lpc-portrait-img {
     -webkit-mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.12) 17%, #000 48%);
     mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.12) 17%, #000 48%);
 }
@@ -176,50 +38,6 @@
 .landlord-pick-card.selectable {
     cursor: pointer;
     transition: transform 0.12s ease, border-color 0.12s ease;
-}
-
-.landlord-pick-card.selectable:hover {
-    transform: translateY(-2px);
-    border-color: #ffd700;
-}
-
-.landlord-pick-card.picked {
-    border-color: #57c785;
-    background: rgba(87, 199, 133, 0.12);
-}
-
-.landlord-pick-badge {
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    padding: 0 4px;
-    border-radius: 3px;
-    background: rgba(8, 24, 14, 0.82);
-    font-size: 10px;
-    font-family: var(--font-ui);
-    color: #57c785;
-}
-
-.landlord-pick-card.pending {
-    border-color: #ffd700;
-    background: rgba(255, 215, 0, 0.1);
-}
-
-.landlord-pick-badge.pending {
-    color: #ffd700;
-}
-
-.landlord-pick-hidden {
-    display: flex;
-    flex: 1;
-    min-height: 160px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    border-radius: 8px;
-    border: 1px dashed var(--color-border, rgba(255, 255, 255, 0.14));
-    background: rgba(0, 0, 0, 0.18);
 }
 
 .landlord-pick-hidden-mark {
@@ -235,14 +53,6 @@
     color: var(--color-text-muted);
 }
 
-/* 双点确认：没有任何按钮，提示语在列底部 */
-.landlord-pick-status {
-    font-family: var(--font-ui);
-    font-size: 13px;
-    color: var(--color-text-muted);
-    min-height: 18px;
-}
-
 .landlord-pick-empty {
     display: flex;
     flex-direction: column;
@@ -253,21 +63,7 @@
     margin-top: 20vh;
 }
 
-@keyframes landlordCardIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.97);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-/* ── 奇技模式：武将区与奇技区平分列高 ── */
-.landlord-pick-page.oddity-mode .landlord-pick-cards {
-    flex: 1 1 0;
-}
+.landlord-pick-page.oddity-mode .landlord-pick-cards { flex: 1 1 0; }
 
 .oddity-block {
     display: flex;
@@ -275,18 +71,6 @@
     min-height: 0;
     flex-direction: column;
     gap: 4px;
-}
-
-.oddity-label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex: 0 0 auto;
-    font-family: var(--font-ui);
-    font-size: 11px;
-    letter-spacing: 1px;
-    color: var(--color-text-muted);
 }
 
 .oddity-list {
@@ -298,36 +82,13 @@
     overflow-y: auto;
 }
 
-.oddity-card {
-    flex: 0 0 auto;
-    padding: 4px 6px;
-    border-radius: 6px;
-    border: 1px solid rgba(150, 128, 255, 0.4);
-    background: rgba(110, 86, 220, 0.12);
-    transition: border-color 0.12s ease, transform 0.12s ease;
-}
-
-.oddity-card.selectable {
-    cursor: pointer;
-}
-
-.oddity-card.selectable:hover {
-    border-color: #b49bff;
-    transform: translateX(1px);
-}
+.oddity-card.selectable { cursor: pointer; }
 
 .oddity-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 4px;
-}
-
-.oddity-name {
-    font-family: var(--font-ui);
-    font-size: 12px;
-    font-weight: 700;
-    color: #e8ddff;
 }
 
 .oddity-source {
@@ -346,11 +107,6 @@
     color: var(--color-text-muted);
 }
 
-.oddity-card.taken {
-    border-color: #57c785;
-    background: rgba(87, 199, 133, 0.12);
-}
-
 .oddity-confirm {
     flex: 0 0 auto;
     width: 100%;
@@ -364,62 +120,93 @@
     cursor: not-allowed;
 }
 
-/* 单击选中：持续闪动的金色描边 */
-@keyframes pickFlash {
-    0%, 100% {
-        box-shadow: inset 0 0 0 1px rgba(255, 215, 0, 0.7), 0 0 4px rgba(255, 215, 0, 0.3);
-        border-color: rgba(255, 215, 0, 0.75);
-    }
-    50% {
-        box-shadow: inset 0 0 0 2px rgba(255, 235, 130, 1), 0 0 18px rgba(255, 215, 0, 0.85);
-        border-color: #ffe066;
-    }
-}
-
-
-/* ── 传统水墨：选将页 ── */
 .landlord-pick-page {
-    background:
-        radial-gradient(70% 42% at 50% -6%, rgba(62, 78, 90, 0.12) 0%, transparent 64%),
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px 12px;
+    /* 退出口固定在右上角：标题是居中的，不能挤进居中那一行 */
+    position: relative;
+    background: radial-gradient(70% 42% at 50% -6%, rgba(62, 78, 90, 0.12) 0%, transparent 64%),
         radial-gradient(80% 50% at 50% 106%, rgba(120, 96, 52, 0.12) 0%, transparent 66%),
         linear-gradient(180deg, #e6dabd 0%, #d9caa7 60%, #cebc93 100%);
 }
 
+.landlord-pick-exit {
+    position: absolute;
+    top: 10px;
+    right: 18px;
+}
+
+
+/* 标题只占一行小字，把高度留给武将卡 */
 .landlord-pick-title {
+    flex: 0 0 auto;
+    font-family: var(--font-ui);
+    font-size: 15px;
     color: #4a4133;
     letter-spacing: 6px;
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .landlord-pick-column {
-    background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 38%),
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 38%),
         linear-gradient(180deg, #f3e9d3 0%, #e6d8b9 100%);
     border: 1px solid var(--color-border-light);
-    box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5),
         0 6px 18px rgba(80, 60, 28, 0.20);
 }
 
 .landlord-pick-column.landlord {
     border-color: #b08a3a;
-    box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55),
         0 0 0 1px rgba(168, 128, 47, 0.30),
         0 6px 18px rgba(80, 60, 28, 0.20);
 }
 
 .landlord-pick-column.mine {
-    box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6),
         0 0 0 2px rgba(176, 58, 46, 0.45),
         0 6px 18px rgba(80, 60, 28, 0.22);
 }
 
-.landlord-pick-seat { color: #2b2519; letter-spacing: 2px; }
-.landlord-pick-owner { color: var(--color-text-muted); }
+.landlord-pick-seat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-weight: 700;
+    color: #2b2519;
+    letter-spacing: 2px;
+}
+
+.landlord-pick-owner {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
 
 .gp-open {
+    flex: 0 0 auto;
+    padding: 1px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(201, 162, 39, 0.6);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 1px;
+    cursor: pointer;
     border-color: rgba(168, 128, 47, 0.55);
     background: rgba(168, 128, 47, 0.12);
     color: #6f5420;
@@ -432,23 +219,70 @@
 }
 
 .landlord-pick-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    padding: 4px;
+    border-radius: 8px;
+    animation: landlordCardIn 0.3s ease-out backwards;
     border: 1px solid var(--color-border);
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.12));
 }
 
 .landlord-pick-card.selectable:hover {
+    transform: translateY(-2px);
     border-color: var(--color-warm);
     box-shadow: 0 4px 14px rgba(70, 52, 22, 0.26);
 }
 
+/* 武将卡：头像占满整张卡，名字与技能只在悬停气泡里看 */
 .lpc-portrait {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 5px;
+    overflow: hidden;
     background: radial-gradient(90% 70% at 50% 22%, rgba(200, 184, 148, 0.9) 0%, rgba(232, 220, 192, 0.95) 72%);
     border: 1px solid rgba(95, 79, 46, 0.30);
 }
 
-.lpc-avatar { color: rgba(95, 79, 46, 0.30); }
-.lpc-hp { color: #f4e2c0; }
-.lpc-name { color: #fff8ea; }
+.lpc-avatar {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-body);
+    font-size: 34px;
+    color: rgba(95, 79, 46, 0.30);
+}
+
+.lpc-hp {
+    position: absolute;
+    left: 4px;
+    bottom: 3px;
+    font-size: 10px;
+    text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9);
+    letter-spacing: -1px;
+    color: #f4e2c0;
+}
+
+/* 武将名压在原画左上角：该处原画渐隐，露出卡面底色，名字更醒目 */
+.lpc-name {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    z-index: 3;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+    color: #fff8ea;
+}
 
 .landlord-pick-card.picked {
     border-color: #4f7d33;
@@ -456,6 +290,13 @@
 }
 
 .landlord-pick-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-family: var(--font-ui);
     background: rgba(240, 250, 236, 0.92);
     color: #3f7a2e;
 }
@@ -467,33 +308,78 @@
 
 .landlord-pick-badge.pending { color: var(--color-warm); }
 
-.landlord-pick-card.selected,
-.oddity-card.selected {
-    background: rgba(176, 58, 46, 0.08);
-}
+.landlord-pick-card.selected, .oddity-card.selected { background: rgba(176, 58, 46, 0.08); }
 
 .landlord-pick-hidden {
+    display: flex;
+    flex: 1;
+    min-height: 160px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 8px;
     border: 1px dashed rgba(95, 79, 46, 0.36);
     background: rgba(255, 255, 255, 0.22);
 }
 
-.landlord-pick-status { color: var(--color-text-muted); }
+/* 双点确认：没有任何按钮，提示语在列底部 */
+.landlord-pick-status {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    min-height: 18px;
+    color: var(--color-text-muted);
+}
 
 /* 奇技卡：花青 */
 .oddity-card {
+    flex: 0 0 auto;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: border-color 0.12s ease, transform 0.12s ease;
     border: 1px solid rgba(51, 86, 107, 0.40);
     background: linear-gradient(180deg, rgba(51, 86, 107, 0.10), rgba(255, 255, 255, 0.24));
 }
 
-.oddity-card.selectable:hover { border-color: var(--color-cool); }
-.oddity-name { color: #24404f; }
+.oddity-card.selectable:hover {
+    transform: translateX(1px);
+    border-color: var(--color-cool);
+}
+
+.oddity-name {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    color: #24404f;
+}
 
 .oddity-card.taken {
     border-color: #4f7d33;
     background: rgba(79, 125, 51, 0.10);
 }
 
-.oddity-label { color: var(--color-text-muted); letter-spacing: 2px; }
+.oddity-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    color: var(--color-text-muted);
+    letter-spacing: 2px;
+}
+
+@keyframes landlordCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
 
 @keyframes pickFlash {
     0%, 100% {
@@ -504,4 +390,7 @@
         box-shadow: inset 0 0 0 2px rgba(176, 58, 46, 0.75), 0 0 14px rgba(176, 58, 46, 0.28);
         border-color: var(--color-warm);
     }
+}
+
+@keyframes pickFlash {
 }

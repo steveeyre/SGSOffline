@@ -10,8 +10,8 @@
  *   node scripts/run-engine-checks.mjs checks/engine/_legal-check.ts
  */
 import {
-    BasicCardName, CardCategory, CardSuit, EquipmentCardName, EquipSlot, Faction, GamePhase,
-    ResponseType, SeatRole, TrickCardName, TurnPhase,
+    BasicCardName, CardCategory, CardSuit, EquipmentCardName, EquipSlot, Faction,
+    ResponseType, SeatRole, TrickCardName,
 } from 'sgsoffline-shared'
 import { createGeneralInstance } from '../../src/engine/game-state'
 import { getGeneralById } from '../../src/engine/generals'
@@ -22,32 +22,14 @@ import {
     registeredOptionSkillIds, registeredResponseKeys, registeredSkillIds,
 } from '../../src/engine/skill-registry'
 import { generalHasSkill, isSkillSuppressedByWansha, skillBlockedReason } from '../../src/engine/skill-state'
-import { AI_PLAYER_ID, HUMAN_PLAYER_ID, createLocalMatch } from '../../src/engine/local-match'
-import { check, finishChecks } from '../harness'
+import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { buildMatch, card, check, finishChecks } from '../harness'
 
-function card(id: string, name: string, suit: string, value: number,
-    category: string = CardCategory.BASIC, extra: Record<string, unknown> = {}) {
-    return { id, name, suit, value, category, ...extra } as any
-}
-
-function build(seed = 1) {
-    const state = createLocalMatch(Faction.WARM, seed)
-    state.phase = GamePhase.PLAYING
-    state.turnPhase = TurnPhase.ACTION
+/** 本片固定阵容，牌堆换成 20 张桃，便于验证「有牌可打」时的合法出牌路径 */
+const build = (seed = 1) => {
+    const state = buildMatch(['sunquan', 'liubei', 'huatuo'], ['caocao', 'guojia', 'zhenji'], seed)
     state.deck = Array.from({ length: 20 }, (_, i) =>
         card(`deck${i}`, BasicCardName.PEACH, CardSuit.HEART, 3))
-    const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
-    state.generals = [
-        ...['caocao', 'guojia', 'zhenji'].map((id, i) =>
-            createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.COOL, roles[i])),
-        ...['sunquan', 'liubei', 'huatuo'].map((id, i) =>
-            createGeneralInstance(getGeneralById(id)!, HUMAN_PLAYER_ID, Faction.WARM, roles[i])),
-    ]
-    state.activeGeneralIndex = 3
-    state.activePlayerFaction = Faction.WARM
-    state.roundState = { roundNumber: 1, firstMover: Faction.WARM, currentActionStep: 3 } as any
-    state.pendingResponseQueue = []
-    state.log = []
     return state
 }
 
@@ -385,6 +367,27 @@ function loneGeneral(id: string) {
         miss.length === 0 && optIds.length >= 60, miss)
     check('第二阶段路由：未注册的 skillId 返回空', !getSkillOption('no_such_skill'))
     check('第二阶段路由：没有 skillId 时返回空', !getSkillOption(undefined))
+}
+
+// ── 狭策（SP陈宫）：本阶段唯一的一张手牌用掉后，第二张查询与引擎必须同步拒绝
+{
+    const s = buildMatch(['chengong_sp', 'liubei', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 3)
+    const cg = s.generals[s.activeGeneralIndex]
+    s.turnSerial = 1
+    cg.xiaceTurn = 1
+    cg.hand = [
+        card('xc1', BasicCardName.WINE, CardSuit.SPADE, 7),
+        card('xc2', TrickCardName.DRAW_TWO, CardSuit.HEART, 5, CardCategory.TRICK),
+    ]
+    const before = cardUseInfo(s, HUMAN_PLAYER_ID, 'xc1')
+    check('狭策：第一张手牌查询为可用', before.usable, before.reason)
+    const use1 = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'xc1', targetIndices: [] } as any)
+    check('狭策：第一张手牌引擎接受', !(use1 && 'error' in use1), use1)
+    const after = cardUseInfo(s, HUMAN_PLAYER_ID, 'xc2')
+    check('狭策：第二张手牌查询为不可用',
+        !after.usable && String(after.reason).includes('狭策'), after.reason)
+    const use2 = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'xc2', targetIndices: [] } as any)
+    check('狭策：第二张手牌引擎拒绝', !!(use2 && 'error' in use2), use2)
 }
 
 finishChecks('出牌可用性对照')

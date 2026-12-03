@@ -8,7 +8,7 @@ import { pendingCtx } from '../../pending-context'
 import { type PendingContext } from '../../pending-context'
 import { continueFromPrepPhase, finishTurn } from '../../turn-manager'
 import { KINGDOM_NAMES, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, expAliveIdx, hasCardInArea, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
-import { removeCardFromHandOrEquip } from '../damage'
+import { removeCardFromHandOrEquip, dealDamage } from '../damage'
 import { markCardStateBaseline } from '../responses/shared'
 import { BasicCardName, CardCategory, CardSuit, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { cardNameLength } from '../../card-name-length'
@@ -268,6 +268,20 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         removeCardFromHandOrEquip(state, duanjinVictim, duanjinCard.id)
         addLog(state, `【${getGeneralName(general)}】【断津】弃置【${getGeneralName(duanjinVictim)}】的${cardFullName(duanjinCard)}`)
         return
+    },
+
+    'SKILL_ACTIVATE_CONFIRM|dingfeng_jie_duanbing': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const action = data.action as string | undefined
+        state.pendingResponseQueue.shift()
+        if (action !== 'confirm') return
+        const overlap = (ctx.duanbingOverlapIndices as number[]) ?? []
+        for (const idx of overlap) {
+            const victim = state.generals[idx]
+            if (!victim?.alive || victim === general) continue
+            addLog(state, `【${getGeneralName(general)}】【短兵】对【${getGeneralName(victim)}】造成1点伤害`)
+            dealDamage(state, general, victim, 1)
+        }
     },
 
     'SKILL_ACTIVATE_CONFIRM|lidian_ji_kaigong': (state, general, pending, data) => {

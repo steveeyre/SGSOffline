@@ -113,7 +113,7 @@ export default function LobbyPage() {
     const [mode, setMode] = useState<GameMode>(() => getModePreference())
     const [seedText, setSeedText] = useState('')
     const [side, setSide] = useState<LocalSide>('random')
-    /** 斗地主 / 欢乐成双的奇技模式：选将时额外从洛书池抽 3 个技能 */
+    /** 斗地主 / 欢乐成双的奇技模式：选将时额外从乱斗池抽 3 个技能 */
     const [oddity, setOddity] = useState<boolean>(() => getOddityPreference())
     /** 开局技能规则：同一武将技能/武器效果每回合至多发动五次，或不受限制 */
     const [skillLimitRule, setSkillLimitRule] = useState<SkillLimitRule>(() => getSkillLimitPreference())
@@ -126,7 +126,7 @@ export default function LobbyPage() {
     const poolForces156 = poolVersion !== 'classic2013'
     const effectiveDeck: DeckType = poolForces156 ? 'tongshuai156' : deckType
 
-    // 已存下的偏好若与武将池冲突（例如上次选了洛书版 + 108 张），进页面就纠正
+    // 已存下的偏好若与武将池冲突（例如上次选了乱斗版 + 108 张），进页面就纠正
     useEffect(() => {
         if (!poolForces156 || deckType === 'tongshuai156') return
         setDeckType('tongshuai156')
@@ -325,7 +325,7 @@ export default function LobbyPage() {
                                     <button
                                         className={`btn lobby-btn ${effectiveDeck === 'standard108' ? 'btn-primary' : 'btn-secondary'}`}
                                         disabled={poolForces156}
-                                        title={poolForces156 ? '洛书版 / 平衡版武将池只能使用 156 张（军争）牌堆' : undefined}
+                                        title={poolForces156 ? '乱斗版 / 平衡版武将池只能使用 156 张（军争）牌堆' : undefined}
                                         onClick={() => { if (!poolForces156) selectDeck('standard108') }}
                                     >108 张（标准）</button>
                                 </div>
@@ -340,7 +340,7 @@ export default function LobbyPage() {
                                     <span className="lobby-switch-title">奇技模式</span>
                                     <span className="lobby-switch-hint">
                                         {oddity
-                                            ? '开启 · 选将时每名角色额外从洛书池抽 3 个技能，选定武将时一并选择'
+                                            ? '开启 · 选将时每名角色额外从乱斗池抽 3 个技能，选定武将时一并选择'
                                             : '关闭 · 按武将自带技能选将'}
                                     </span>
                                 </div>

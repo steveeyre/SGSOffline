@@ -13,7 +13,7 @@ import { cardFullName, cardNameOf } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { shuffleInPlace } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { detachCardFromHandOrEquip, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, recoverHp } from './base'
+import { detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, recoverHp } from './base'
 import { askSkill, dealDamage, drawForGeneral, loseHp } from './damage'
 
 const ctxOf = (pending: unknown): Record<string, any> =>
@@ -103,9 +103,37 @@ export function maybeDaqiaoMouLiuli(
     return true
 }
 
-/** 流离确认：弃牌 → 转移给攻击范围内另一名其他角色；弃♥牌可给“流离”标记 */
+/** 流离转移落地（确认阶段与选目标阶段共用）：把【杀】交给出闪对象，再结算红桃牌的“流离”标记 */
+function finishDaqiaoMouLiuliTransfer(
+    state: GameState,
+    general: GeneralInstance,
+    to: GeneralInstance,
+    discarded: Card,
+    attackerIdx: number,
+    requiredDodges: number,
+    attackCard: Card | undefined,
+): void {
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.DODGE,
+        targetGeneralIndex: indexOfGeneral(state, to),
+        context: {
+            attackerGeneralIndex: attackerIdx,
+            requiredDodges,
+            dodgesReceived: 0,
+            attackCard,
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】【流离】弃置${cardFullName(discarded)}，将此【杀】转移给【${getGeneralName(to)}】`)
+    if (discarded.suit !== CardSuit.HEART) return
+    const receiver = otherAlive(state, general, g => state.generals.indexOf(g) !== attackerIdx)[0]
+    if (!receiver) return
+    general.liuliMarkSeat = indexOfGeneral(state, receiver)
+    addLog(state, `【${getGeneralName(general)}】【流离】令【${getGeneralName(receiver)}】获得“流离”标记`)
+}
+
 const confirmDaqiaoMouLiuli: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
+    const selfIdx = indexOfGeneral(state, general)
     state.pendingResponseQueue.shift()
     const attackerIdx = ctx.attackerIndex as number
     const attacker = state.generals[attackerIdx]
@@ -144,28 +172,62 @@ const confirmDaqiaoMouLiuli: ResponseHandler = (state, general, pending, data) =
     // 已有“流离”标记：直接转移给标记持有者
     const markSeat = general.liuliMarkSeat
     const marked = markSeat === undefined ? undefined : state.generals[markSeat]
-    let to = marked?.alive && marked !== general ? marked : undefined
-    if (!to) {
-        const candidates = otherAlive(state, general, g => g !== attacker
-            && getAttackRange(general, g, state.generals).inRange)
-        to = candidates.sort((a, b) => b.hp - a.hp)[0]
+    if (marked?.alive && marked !== general) {
+        finishDaqiaoMouLiuliTransfer(state, general, marked, detached, attackerIdx, requiredDodges, attackCard)
+        return
     }
-    if (!to) {
-        restoreDodge(indexOfGeneral(state, general))
+    const candidates = otherAlive(state, general, g => g !== attacker
+        && getAttackRange(general, g, state.generals).inRange)
+    if (candidates.length === 0) {
+        restoreDodge(selfIdx)
         addLog(state, `【${getGeneralName(general)}】【流离】没有合格的转移目标`)
         return
     }
-    restoreDodge(indexOfGeneral(state, to))
-    addLog(state, `【${getGeneralName(general)}】【流离】弃置${cardFullName(detached)}，将此【杀】转移给【${getGeneralName(to)}】`)
-    if (detached.suit === CardSuit.HEART) {
-        const receivers = otherAlive(state, general, g => g !== attacker)
-        const receiver = receivers[0]
-        if (receiver) {
-            general.liuliMarkSeat = indexOfGeneral(state, receiver)
-            addLog(state, `【${getGeneralName(general)}】【流离】令【${getGeneralName(receiver)}】获得“流离”标记`)
-        }
+    if (candidates.length === 1) {
+        finishDaqiaoMouLiuliTransfer(state, general, candidates[0], detached, attackerIdx, requiredDodges, attackCard)
+        return
     }
+    // 多个候选时由大乔自行指定转移对象（弃牌已付，放弃则【杀】仍由自己承受）
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: selfIdx,
+        context: {
+            skillId: 'daqiao_mou_liuli_target',
+            skillName: '流离',
+            description: '选择将此【杀】转移给攻击范围内的一名其他角色',
+            candidateIndices: candidates.map(g => indexOfGeneral(state, g)),
+            attackerIndex: attackerIdx,
+            requiredDodges,
+            attackCard,
+            liuliDiscardedCardId: detached.id,
+        },
+    })
 }
+
+/** 流离选目标：把【杀】转移给指定角色；放弃时仍由自己出闪 */
+const chooseDaqiaoMouLiuliTarget: ResponseHandler = (state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    state.pendingResponseQueue.shift()
+    const attackerIdx = ctx.attackerIndex as number
+    const requiredDodges = (ctx.requiredDodges as number) ?? 1
+    const attackCard = ctx.attackCard as Card | undefined
+    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const chosenIdx = data.targetIndex as number | undefined
+    const to = chosenIdx === undefined ? undefined : state.generals[chosenIdx]
+    if (!to?.alive || !candidates.includes(chosenIdx!)) {
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.DODGE,
+            targetGeneralIndex: indexOfGeneral(state, general),
+            context: { attackerGeneralIndex: attackerIdx, requiredDodges, dodgesReceived: 0, attackCard },
+        })
+        addLog(state, `【${getGeneralName(general)}】【流离】放弃转移`)
+        return
+    }
+    const discarded = state.discard.find(c => c.id === ctx.liuliDiscardedCardId)
+    if (!discarded) return { error: '找不到弃置的牌' }
+    finishDaqiaoMouLiuliTransfer(state, general, to, discarded, attackerIdx, requiredDodges, attackCard)
+}
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'daqiao_mou_liuli_target', chooseDaqiaoMouLiuliTarget)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'daqiao_mou_liuli', confirmDaqiaoMouLiuli)
 
 /** 流离标记：拥有者回合开始时执行一个额外的出牌阶段（回合结束时补出牌阶段）并移去标记 */
@@ -410,7 +472,10 @@ const confirmHuanjieQingzheng: ResponseHandler = (state, general, pending, data)
     if (x === 3) {
         general.qingzhengItems = []
         general.handLimitOverride = general.hand.length + 99
-        addLog(state, `【${getGeneralName(general)}】【清政】X为3：技能视为未发动过，本回合使用手牌无次数限制`)
+        // 本回合使用当前手牌无次数限制：手牌【杀】不计入出杀次数（slashIgnoresQuota），
+        // 【酒】也不受「每回合一次」限制（wineUsableThisTurn）
+        general.qingzhengFreeHandTurn = state.turnSerial
+        addLog(state, `【${getGeneralName(general)}】【清政】X为3：技能视为未发动过，本回合使用手牌不限次数（【杀】不计入出杀次数，【酒】可重复使用）`)
     }
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'huanjie_qingzheng', confirmHuanjieQingzheng)
@@ -467,7 +532,7 @@ const runHuanjieShiZhengshuo: SkillHandler = (state, general) => {
     general.usedLimitedSkills.push('huanjie_shi_zhengshuo')
     for (const g of state.generals) {
         if (!g.alive) continue
-        state.discard.push(...g.hand)
+        discardCardsOf(state, g, g.hand)
         g.hand = []
     }
     shuffleInPlace(state.deck)

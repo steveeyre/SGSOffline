@@ -9,14 +9,14 @@
 
 /** 子阶段/分段询问的后缀：`<skillId>_<后缀>` */
 export const PHASE_SUFFIXES = new Set([
-    '1', '2', '3', '4', 'action', 'adjust', 'after', 'apply', 'ask', 'atk', 'backfire', 'black',
+    '1', '2', '3', '4', 'action', 'adjust', 'after', 'again', 'apply', 'ask', 'atk', 'backfire', 'black',
     'buff', 'choice', 'choose', 'cleanup', 'continue', 'convert', 'cost', 'damage', 'declare',
-    'def', 'discard', 'draw', 'draw4', 'duel', 'effect', 'end', 'end_card', 'end_finish', 'end_holder',
+    'death', 'def', 'discard', 'draw', 'draw4', 'duel', 'dying', 'effect', 'end', 'end_card', 'end_finish', 'end_holder',
     'end_target', 'equal', 'expire', 'extra', 'field', 'finish', 'flip', 'free', 'front', 'gain', 'after_slash',
-    'give', 'guard', 'heal', 'holder', 'in', 'item', 'jie', 'keep', 'kind', 'limit', 'lose', 'mode',
+    'give', 'guard', 'heal', 'holder', 'in', 'invalid', 'item', 'jie', 'join', 'keep', 'kind', 'limit', 'lose', 'mode',
     'move', 'mouyi', 'name', 'negate', 'next', 'opp', 'option', 'other', 'penalty', 'pick', 'place', 'range',
     'recast', 'record', 'red', 'remove', 'remove_pick', 'respond', 'resume', 'return', 'reveal', 'reuse', 'reuse_target', 'reward', 'self', 'settle', 'sha',
-    'show', 'skip', 'slash', 'slash_target', 'start', 'start_give', 'suit', 'swap', 'target', 'targets',
+    'secret', 'show', 'skip', 'slash', 'slash_target', 'start', 'start_give', 'suit', 'swap', 'target', 'targets',
     'top', 'trick_target', 'use', 'use_next', 'victim', 'wine', 'wuzhong', 'yin',
 ])
 
@@ -34,6 +34,14 @@ export const MECHANIC_IDS = new Map<string, string>([
     ['pindian', '拼点流程'],
     ['pindian_pick', '拼点：选牌'],
     ['stab_discard', '刺【杀】：弃牌或仍受伤'],
+    // Roguelike 模式的扩展牌（树上开花 / 水淹七军 / 趁火打劫 / 推心置腹 / 兵临城下）的
+    // 结算询问，属于牌的效果而不是任何武将的技能
+    ['rogue_shushang', '树上开花：结算选牌'],
+    ['rogue_shuiyan', '水淹七军：结算确认'],
+    ['rogue_chenhuo', '趁火打劫：结算确认'],
+    ['rogue_tuixin', '推心置腹：选牌'],
+    ['rogue_tuixin_give', '推心置腹：交出选中的牌'],
+    ['rogue_binglin_next', '兵临城下：下一张牌的结算询问'],
 ])
 
 /**

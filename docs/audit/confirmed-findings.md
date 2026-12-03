@@ -2235,3 +2235,127 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
   `selfplay:bug --pool=balance` 种子 4800..4919 共 120 局：卡死 / 异常 / 超时 / 崩溃 / 协议 / 拒绝 全 0。
   `docs/audit/inventory.{json,md}` 与 `docs/audit/findings.md` 未重生成：这三份快照在本批之前
   就已落后于源码（重生成会带进 329 → 331 名武将、近 3 万行无关漂移），需要时再单独刷新。
+
+## 第四十四批（2026-11-30）：离间决斗的队友一侧省【杀】，结算页/选将页与反制无懈表现层
+
+### F-047 离间把两名队友放进【决斗】时，被决斗方仍按“有杀就出”白搭一张【杀】（P2，已实现）
+
+- **文本依据**：作者口径（自对弈 seed 3992499368，貂蝉【离间】令周瑜与庞德各出一张【杀】属浪费）。
+  【离间】的双方是队友时：①被决斗方 1 血且全队无桃、之后极可能被敌方收掉时，放弃出【杀】
+  让队友收人头（奖励留在队内）；②被决斗方残血而队友健康时，可以出【杀】把这一刀转给队友；
+  ③其余情况放弃出【杀】、吃 1 点伤害，把牌留住。
+- **修复前现象**：`respondSlashOrAoe`（`ai-respond-branches.ts`）对所有【决斗】一律
+  `card` 82 / `decline` 10，不区分对手是队友还是敌人，离间双方轮流出一张【杀】。
+- **改动**：`ai-respond-branches.ts` 的 `respondSlashOrAoe` 在取到可用【杀】后先判断对决对手
+  （由 `initiatorGeneralIndex` / `duelTargetIndex` 推出）是否为己方：是且不满足
+  「自己 ≤2 血、对手 ≥3 血、且（自己 >1 血或全队有桃）」或「主帅吃这一刀就阵亡」时直接
+  `decline`（74 分，注「决斗对手是队友，留牌」）。主帅例外是模式规则要求的：统率三军 / 斗地主
+  主帅阵亡直接判负，一张【杀】换不起。
+  判定只读 `isEnemy`、`teamView(...).peaches` 与 `seatRole`，不引入对 `virtual_duel_` 牌 id 的字符串依赖。
+- **断言**：`_checks-ai.ts` 新增
+  「离间：决斗对手是队友时放弃出杀、留牌吃 1 点伤害」（4 手牌、4 血，修复前 FAIL）、
+  「离间：自己残血、队友健康且队里有桃时出杀，把伤害转给队友」（关掉 `respond_rollout` 后断言）
+  与「离间：主帅 1 血吃这一刀会阵亡时仍然出杀」。
+- **验证**：`npx tsc -b` 通过；`npm run check` 仅 `_images-check` 的
+  「原画目录只保留 webp」FAIL（工作区里 bianyue.png / jianggan_sp.png / liubei_sp.jpg / wenqin.png
+  为未跟踪资源，与本批无关）；`npm run check:regression` 通过；`npm run build` 通过。
+
+### 同批（非台账条目，界面表现）
+
+- **反制无懈可击的动效**：无懈响应此前只写日志、舞台没有任何特效。`respond-batch.ts` 的四个
+  无懈入口（穷途 / 承启 / 据守 / 实体牌）统一经 `noteNegateFx` 发一条 `FxEvent`（`cardName = negate`，
+  新增 `counter` 标记本次是反制），`use-play-fx.ts` 交给 `FxLayer.negateCast`：冷青贯穿光带
+  （`canvas-fx.ts` 新增 `surge`）＋飞牌；反制时再加全屏闪白（`.fx-screen-flash`）、震屏与
+  40px「反制」大字（`.fx-combo-tag.negate`）。
+- **换边再战沿用种子**：`GameOverPage.tsx` 的「换边再战」改为 `startRematch({ swapSide: true, seed })`，
+  同一副牌序只交换冷暖方，胜负差别可归因到座位。
+- **统率三军选将可中断**：`GeneralPickPage.tsx` 的四处分区（先选/让先、选将、部署、观战部署）
+  标题后新增 `ExitHomeButton`，确认后 `exitLocalMatch()` + 回 `/`。
+
+## 第四十五批（2026-11-30）：界刘备激将、界张辽突袭改机制、奋威一次豁免己方、选将页退出口
+
+### F-048 界张辽突袭仍是「少摸牌」旧机制、界刘备缺激将、奋威逐个点目标会漏掉队友（P2，已实现）
+
+- **文本依据**：作者口径。
+  - 界张辽【突袭】：摸牌阶段结束时，你可以弃置至多两张手牌，选择等量名其他角色，获得其各一张手牌。
+  - 界刘备【激将】：主帅技，出牌阶段限一次，你可以选择一名敌方角色，令你的边锋选择是否打出一张【杀】，
+    来视为你使用一张无距离限制的普通【杀】。
+  - 界甘宁【奋威】应豁免己方所有人，不应漏掉界吕布（seed 3241003642：mmx30cnjp-1hllyey.l51 / d13）。
+  - 吕布-竞体力上限改为 4。
+- **修复前现象**：
+  - `zhangliao_jie_tuxi` 被 `hasSkillById` 归一命中 `zhangliao_tuxi` 的旧分支，走的是「摸牌阶段少摸 X 张」。
+  - 界刘备只有【仁德】，没有【激将】；技能定义里也没有「主帅技」这一类。
+  - 奋威的选项是「一个目标一个按钮」，逐个点很容易漏掉队友，且 AI 也只能逐个选。
+- **改动**：
+  1. 界张辽：`turn-phase-flow.ts` 的旧突袭分支排除界张辽；摸牌阶段结束时调
+     `askZhangliaoJieTuxi`（`game-actions/classic-extra-skills.ts`），结算为
+     确认 → `SKILL_PICK_CARD`（1~2 张）→ `SKILL_CHOOSE_TARGET`（等量名持牌角色，随机获得各一张）。
+     摸牌阶段收尾抽成 `finishDrawPhaseTail`，由 `index.ts` 注入给该文件，避免与 turn-phase-flow 互相引用。
+  2. 界刘备【激将】：`shared` 的 `SkillDefinition` 新增 `commanderOnly`，`skillBlockedReason` 统一拒绝非主帅位；
+     技能经 `registerSkillHandler('liubei_jie_jijiang')` 注册（不 import index），依次询问己方边锋，
+     边锋打出【杀】后由注入的 `useVirtualSlash(..., { noRange: true })` 视为刘备使用；
+     `game-state.ts` 的 `activationInputsFor` 声明「先点一张能当【杀】的牌」，界面按钮按 `seatRole` 过滤。
+  3. 奋威：`fenweiOptions()` 在选项首位加「令所有己方目标无效」；`applyFenweiAllFriends()` 一次豁免全部己方目标，
+     AI（`ai-skill-option.ts`）对伤害类锦囊优先选它。
+  4. 吕布-竞 `maxHp` 5 → 4（`generals.ts`），`_checks-skills-4b.ts` 的断言同步。
+  5. 斗地主 / 欢乐成双选将页：抽出共用组件 `components/ExitHomeButton.tsx`（`GeneralPickPage` 一并改用），
+     `ModePickPage.tsx` 右上角新增「回到首页」。
+- **断言**：
+  - `_checks-skills-1.ts`：改写「界张辽突袭少摸1张补摸1张」为
+    「摸牌阶段照常摸两张」「摸牌阶段结束时询问突袭」「弃至多两张 → 选两名角色 → 各获得一张」「突袭后进入出牌阶段」。
+  - `_checks-skills-2.ts`：新增「激将登记为主帅技」「非主帅位不能发动」「主帅发动后询问边锋」
+    「边锋打出【杀】后视为刘备对目标使用（无视距离）」「目标放弃出【闪】后受到1点伤害」「出牌阶段限一次」。
+  - `_checks-core.ts`：新增「奋威询问提供『令所有己方目标无效』」「一次豁免己方所有人（含吕布-竞与华佗）」。
+  - `_checks-skills-4b.ts`：「阳球 4 体力、吕布-竞 4 体力」。
+  - `_variant-check.ts`：`liubei_jie_jijiang` 登记为界版独有技能（本体刘备没有同名技能）。
+- **验证**：`npx tsc -b` 通过；`npm run build` 通过；`npm run check` 仅
+  `_images-check` 的「原画目录只保留 webp」FAIL（工作区里 bianyue.png / jianggan_sp.png /
+  liubei_sp.jpg / wenqin.png 为未跟踪资源，与本批无关）；`npm run check:regression` 通过。
+  `selfplay:bug --pool=balance` 种子 5600..5699 共 100 局：卡死 / 异常 / 超时 / 崩溃 / 协议 / 拒绝 全 0；
+  `selfplay:bug` 乱斗池种子 5400..5519 共 120 局：卡死 0 / 崩溃 0 / 协议 0，6 次
+  「每回合最多使用 1 张【杀】」拒绝（seed 5447 等，阵容不含界刘备，属 F-045 记的既有分歧）。
+  激将报价最初漏判 `canAttack`，平衡池首轮因此多出 6 次同样的拒绝，补上判断后归零。
+
+## 第四十六批（2026-11-30）：关羽武圣/忠义重做、界甘宁奋威改每轮、乱斗池换界甘宁
+
+### F-049 关羽【忠义】是旧「全队伤害+1 至本轮结束」、武圣缺方块杀无距离、界甘宁奋威仍是限定技（P2，已实现）
+
+- **文本依据**：作者口径。
+  - 武圣：你可以将一张红色牌当【杀】使用或打出；你使用方块【杀】无距离限制。
+  - 忠义：限定技，出牌阶段，你可以在任意名己方角色武将上各放置一张牌，然后摸等量张牌。
+    武将牌上有“忠义”牌的角色使用【杀】无视目标防具，且下一次【杀】造成的伤害+1。
+    此【杀】结算完毕后，将“忠义”牌置于弃牌堆。
+  - 平衡版 / 平衡扩展版的界甘宁【奋威】：每轮限一次，当目标数大于1的锦囊牌指定目标后，
+    你可以令此牌对其中任意个目标无效。
+  - 乱斗池的甘宁-竞改为界甘宁。
+- **修复前现象**：
+  - 武圣只支持红牌当【杀】，没有「方块【杀】无距离限制」；
+  - 忠义是「置一张红色手牌，己方【杀】伤害+1 至本轮结束」：`loyaltyCard` 单张放在关羽身上，
+    全队扫描加成（`calcKillDamage` / 冰剑 / 补牌记忆 / 出牌手册各一处），没有无视防具、
+    也没有「结算完毕后进弃牌堆」；
+  - 界甘宁奋威是 `SkillType.LIMITED`（`usedLimitedSkills` 判一次性），与甘宁-竞的每轮限一次不同；
+  - 乱斗池用的是 `ganning_jing`。
+- **改动**：
+  1. 武圣：`handleSlashUse` 的距离检查新增 `wushengDiamondFree`（`slashSuitOf(card) === DIAMOND`）。
+  2. 忠义：新增 `GeneralInstance.zhongyiCards`（客户端视图透传），移除 `loyaltyCard` 与四个模式文件里的
+     轮末清理；主动技改为「多选己方角色 + 交出等量张牌 + 摸等量张」，每名角色最多一张。
+     加成只认使用者自己的“忠义”牌（`calcKillDamage` +1、`slashDamageOpts` 无视防具）；
+     `handleSlashUse` 在牌上记 `zhongyiOwnerIndex / zhongyiPending`，
+     `noteSlashTargetResolved` 逐目标递减、归零时把牌置入弃牌堆。
+     界面：`display-parts` 增加“忠义N”徽标，`GamePage` 放开手牌多选并只允许点己方存活角色。
+  3. 界甘宁：技能文本与 `type`（LIMITED → PASSIVE）更新，可用性改读 `fenweiRound`（与甘宁-竞同口径），
+     询问入口与确认结算同步；乱斗池 `ganning_jing` → `ganning_jie`，补 `ACTIVE_SKILL_IDS` 的界甘宁奇袭按钮。
+  4. AI：忠义的报价改为「自己必放 + 能用出【杀】的队友」至多两名，交最没用的等量张牌。
+- **断言**：
+  - `_checks-skills-2.ts`：「武圣：非方块【杀】仍受攻击距离限制」「方块【杀】无距离限制」；
+    「忠义：两名己方角色各有一张“忠义”牌」「交几张摸几张」「限定技只能用一次」
+    「使用【杀】伤害+1」「此【杀】结算完毕后“忠义”牌进弃牌堆」「无视藤甲」；乱斗池断言改为界甘宁。
+  - `_checks-core.ts`：「界奋威每轮限一次（已记录本轮）」「同轮放弃后仍可再问」「本轮已发动不再询问」
+    「下一轮重新可用」。
+  - `_checks-engine-rules.ts`：「忠义：队友无杀时只给自己放一张（不空放给队友）」。
+  - `_checks-ai.ts`：限定技可用性用例改用 `jiaxu_luanwu`（原用 `ganning_jie_fenwei`，该技能已非限定技）。
+- **验证**：`npx tsc -b`、`npm run build` 通过；`npm run check` 仅 `_images-check` 的
+  「原画目录只保留 webp」FAIL（工作区里 bianyue.png 等未跟踪资源，与本批无关）；
+  `npm run check:regression` 通过；`selfplay:bug --pool=balance` 种子 5700..5799 共 100 局：
+  卡死 / 异常 / 超时 / 崩溃 / 协议 / 拒绝 全 0；乱斗池种子 5800..5919 共 120 局：卡死 0 / 崩溃 0 / 协议 0，
+  9 次「每回合最多使用 1 张【杀】」拒绝（seed 5812 阵容不含界甘宁，属 F-045 记的既有分歧）。

@@ -15,7 +15,8 @@ import { noteDecline } from '../public-events'
 import { randomInt } from '../rng'
 import { applyIronChainHooks } from '../rule-hooks'
 import { isSkillSuppressedByWansha } from '../skill-state'
-import { checkTuntian, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, hasSkill, indexOfGeneral, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason } from './base'
+import { checkTuntian, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason } from './base'
+import { shushangCandidates } from './rogue-skills'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, loseHp, maybeZongxuan, removeCardFromHandOrEquip, triggerDamagePassiveSkills, triggerJuejing, triggerNishou, triggerQingjian } from './damage'
 import { handleDodgeSucceeded } from './dodge-response'
 import { pushPindianInitiatorPick } from './pindian'
@@ -45,8 +46,10 @@ export interface initRespondConfirmDeps {
     maybeDoubleSwords: any
     maybeWenyangQuedi: any
     proceedAfterShuomeng: any
+    resumeShuomengPhase: any
     resolveSkillOption: any
     slashDamageOpts: any
+    startBinglin: any
     startJudgePhase: any
     startXiaofanResponse: any
     triggerJianjiang: any
@@ -73,8 +76,10 @@ let markBasicUsed: any
 let maybeDoubleSwords: any
 let maybeWenyangQuedi: any
 let proceedAfterShuomeng: any
+let resumeShuomengPhase: any
 let resolveSkillOption: any
 let slashDamageOpts: any
+let startBinglin: any
 let startJudgePhase: any
 let startXiaofanResponse: any
 let triggerJianjiang: any
@@ -101,8 +106,10 @@ export function initRespondConfirm(deps: initRespondConfirmDeps): void {
     maybeDoubleSwords = deps.maybeDoubleSwords
     maybeWenyangQuedi = deps.maybeWenyangQuedi
     proceedAfterShuomeng = deps.proceedAfterShuomeng
+    resumeShuomengPhase = deps.resumeShuomengPhase
     resolveSkillOption = deps.resolveSkillOption
     slashDamageOpts = deps.slashDamageOpts
+    startBinglin = deps.startBinglin
     startJudgePhase = deps.startJudgePhase
     startXiaofanResponse = deps.startXiaofanResponse
     triggerJianjiang = deps.triggerJianjiang
@@ -213,17 +220,19 @@ export function handleConfirmDecline(
         const isCtx = ctx;
         const iceTarget = state.generals[isCtx.targetIndex ?? -1];
         if (iceTarget) {
-            let killDamage = isCtx.killDamage ?? 1;
-            const allySameTeam = state.generals.filter((g) => g.alive && g.faction === targetGeneral.faction);
-            if (allySameTeam.some((g) => g.loyaltyCard)) killDamage += 1;
-            dealDamage(state, targetGeneral, iceTarget, killDamage, isCtx.attackCard?.id, slashDamageOpts(null, isCtx.attackCard));
+            // 放弃寒冰剑才结算伤害，必须按当前局面重算：询问里的 killDamage 只是占位
+            // （发动时伤害被完全防止），酒 / 忠义 / 古锭刀 / 烈弓等加成都在 calcKillDamage 里。
+            const killDamage = calcKillDamage(state, targetGeneral, iceTarget, isCtx.attackCard);
+            dealDamage(state, targetGeneral, iceTarget, killDamage, isCtx.attackCard?.id, slashDamageOpts(targetGeneral, isCtx.attackCard));
         }
     }
     if (ctx.skillId === "equip_kylin_bow" || ctx.skillId === "equip_kylin_bow_auto") {
         const kbCtx = ctx;
         const kbTarget = state.generals[kbCtx.targetIndex ?? -1];
         if (kbTarget?.alive) {
-            dealDamage(state, targetGeneral, kbTarget, kbCtx.killDamage ?? 1, kbCtx.attackCard?.id, slashDamageOpts(null, kbCtx.attackCard));
+            // 放弃麒麟弓也照常造成伤害；询问里的 killDamage 只是预览，结算时按当前局面重算
+            const killDamage = calcKillDamage(state, targetGeneral, kbTarget, kbCtx.attackCard);
+            dealDamage(state, targetGeneral, kbTarget, killDamage, kbCtx.attackCard?.id, slashDamageOpts(targetGeneral, kbCtx.attackCard));
         }
     }
     if (ctx.skillId === "xuchu_jie_luoyi") {
@@ -358,14 +367,6 @@ export function handleConfirmDecline(
         const zlDrawn = drawForGeneral(state, targetGeneral, zlCount);
         targetGeneral.hand.push(...zlDrawn);
         addLog(state, `【${getGeneralName(targetGeneral)}】摸了${zlDrawn.length}张牌`);
-        beginActionPhase(state, targetGeneral);
-        return;
-    }
-    if (ctx.skillId === "fazheng_xuanhuo") {
-        const xhCount = hasSkill(targetGeneral, "zhouyu_yingzi") || hasSkill(targetGeneral, "zhouyu_jie_yingzi") ? 3 : 2;
-        const xhDrawn = drawForGeneral(state, targetGeneral, xhCount);
-        targetGeneral.hand.push(...xhDrawn);
-        addLog(state, `【${getGeneralName(targetGeneral)}】摸了${xhDrawn.length}张牌`);
         beginActionPhase(state, targetGeneral);
         return;
     }
@@ -627,10 +628,12 @@ export function respondTrickTargetCardPick(
             addLog(state, `【${getGeneralName(pickTarget)}】因【奇制】摸 ${drawn.length} 张牌`)
         }
     }
-    // 说盟（界孙乾）：对方拆完牌后继续推进回合
-    if (ctx.shuomengAtActionEnd !== undefined) {
-        if (ctx.shuomengAtActionEnd) proceedAfterShuomeng(state)
-        else advanceTurnGuarded(state)
+    // 说盟（孙乾）：对方拆完牌后回到发起询问的那个阶段结束流程
+    if (ctx.shuomengResume !== undefined) {
+        resumeShuomengPhase(state, ctx.shuomengResume as string | undefined, {
+            skipAction: !!ctx.shuomengSkipAction,
+            skipDraw: !!ctx.shuomengSkipDraw,
+        })
         return
     }
     return
@@ -1059,6 +1062,120 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
                     stage: 'show',
                     userIndex: effect.userIndex,
                     fireAttackCardId: effect.extra?.fireAttackCardId,
+                },
+            })
+            break
+        }
+        // ── 爬塔模式专属锦囊 ──
+        case 'binglin': {
+            if (!target || !target.alive) break
+            startBinglin(state, user, effect.targetIndex)
+            break
+        }
+        case 'chuyi': {
+            if (!target || !target.alive) break
+            if (target.hand.length === 0) {
+                addLog(state, `【${getGeneralName(target)}】没有手牌，【出其不意】未造成伤害`)
+                break
+            }
+            // 手牌不可见：随机展示一张（等价于使用者随机点一张）
+            const chuyiShown = target.hand[randomInt(target.hand.length)]
+            addLog(state, `【${getGeneralName(user)}】【出其不意】展示了【${getGeneralName(target)}】的${cardFullName(chuyiShown)}`)
+            const trickSuit = effect.extra?.trickSuit as CardSuit | undefined
+            if (trickSuit && chuyiShown.suit !== trickSuit) {
+                dealDamage(state, user, target, 1, effect.extra?.sourceCardId as string | undefined)
+            } else {
+                addLog(state, `花色相同，【出其不意】未造成伤害`)
+            }
+            break
+        }
+        case 'shushang': {
+            const candidates = shushangCandidates(user)
+            if (candidates.length === 0) {
+                addLog(state, `【${getGeneralName(user)}】【树上开花】没有牌可弃置`)
+                break
+            }
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_PICK_CARD,
+                targetGeneralIndex: effect.userIndex,
+                context: {
+                    skillId: 'rogue_shushang',
+                    skillName: '树上开花',
+                    description: '弃置至多两张牌，然后摸等量的牌（弃置装备牌则额外多摸一张）',
+                    count: Math.min(2, candidates.length),
+                    candidateCardIds: candidates,
+                },
+            })
+            break
+        }
+        case 'shuiyan': {
+            if (!target || !target.alive) break
+            const equips = (['weapon', 'armor', 'plus_horse', 'minus_horse'] as const)
+                .map(slot => target.equip[slot])
+                .filter((c): c is Card => !!c)
+            if (equips.length === 0) {
+                addLog(state, `【${getGeneralName(target)}】装备区没有牌，【水淹七军】未造成伤害`)
+                break
+            }
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: effect.targetIndex,
+                context: {
+                    skillId: 'rogue_shuiyan',
+                    skillName: '水淹七军',
+                    description: '弃置装备区所有牌，或受到 1 点伤害',
+                    sourceGeneralIndex: effect.userIndex,
+                    sourceCardId: effect.extra?.sourceCardId,
+                    options: [
+                        { action: 'discard_equips', label: `弃置装备区的${equips.length}张牌` },
+                        { action: 'take_damage', label: '受到 1 点伤害' },
+                    ],
+                },
+            })
+            break
+        }
+        case 'chenhuo': {
+            if (!target || !target.alive) break
+            if (target.hand.length === 0) {
+                addLog(state, `【${getGeneralName(target)}】没有手牌，【趁火打劫】未造成伤害`)
+                break
+            }
+            const chenhuoShown = target.hand[randomInt(target.hand.length)]
+            addLog(state, `【${getGeneralName(user)}】【趁火打劫】展示了【${getGeneralName(target)}】的${cardFullName(chenhuoShown)}`)
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: effect.targetIndex,
+                context: {
+                    skillId: 'rogue_chenhuo',
+                    skillName: '趁火打劫',
+                    description: `将被展示的${cardFullName(chenhuoShown)}交给【${getGeneralName(user)}】，或受到 1 点伤害`,
+                    sourceGeneralIndex: effect.userIndex,
+                    sourceCardId: effect.extra?.sourceCardId,
+                    chenhuoCardId: chenhuoShown.id,
+                    options: [
+                        { action: 'give', label: `交出${cardFullName(chenhuoShown)}` },
+                        { action: 'take_damage', label: '受到 1 点伤害' },
+                    ],
+                },
+            })
+            break
+        }
+        case 'tuixin': {
+            if (!target || !target.alive) break
+            if (!hasCardInArea(target)) {
+                addLog(state, `【${getGeneralName(target)}】区域里没有牌，【推心置腹】无事发生`)
+                break
+            }
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.TRICK_TARGET_CARD_PICK,
+                targetGeneralIndex: effect.userIndex,
+                context: {
+                    skillId: 'rogue_tuixin',
+                    trickType: 'steal',
+                    label: '推心置腹',
+                    targetIndex: effect.targetIndex,
+                    tuixinGained: 0,
+                    description: '获得其区域内一张牌（至多两张，可放弃）',
                 },
             })
             break

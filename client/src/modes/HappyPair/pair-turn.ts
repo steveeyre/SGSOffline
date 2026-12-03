@@ -20,11 +20,5 @@ export function bumpPairRound(state: GameState): void {
     rs.currentActionStep = 0
     resetActedFlags(state, Faction.WARM)
     resetActedFlags(state, Faction.COOL)
-    for (const g of state.generals) {
-        if (g.loyaltyCard) {
-            state.discard.push(g.loyaltyCard)
-            g.loyaltyCard = undefined
-        }
-    }
     addLog(state, `═══ 第 ${rs.roundNumber} 大回合开始 ═══`)
 }

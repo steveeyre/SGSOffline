@@ -1,0 +1,292 @@
+[
+    {
+        "entry": "checks/engine/_checks-core.ts",
+        "note": "原语与状态位"
+    },
+    {
+        "entry": "checks/engine/_checks-engine-rules.ts",
+        "note": "引擎机制与模式规则（不针对具体武将）"
+    },
+    {
+        "entry": "checks/engine/_checks-ai.ts",
+        "note": "AI 决策"
+    },
+    {
+        "entry": "checks/engine/_checks-ai-legality.ts",
+        "note": "AI 出招合法性（报价与引擎校验一致）"
+    },
+    {
+        "entry": "checks/engine/_checks-lidian.ts",
+        "note": "李典 / 界李典（忘隙分歧、池归属）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-1.ts",
+        "note": "武将技能 1"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-1b.ts",
+        "note": "武将技能 1（后段）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-2.ts",
+        "note": "武将技能 2"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-2b.ts",
+        "note": "武将技能 2（后段）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-3.ts",
+        "note": "武将技能 3"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-3b.ts",
+        "note": "武将技能 3（后段）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-4.ts",
+        "note": "武将技能 4"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-4b.ts",
+        "note": "武将技能 4（后段）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-5.ts",
+        "note": "武将技能 5"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-6.ts",
+        "note": "武将技能 6（SP贾诩）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-7.ts",
+        "note": "武将技能 7（赵云）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-8.ts",
+        "note": "武将技能 8（SP伏皇后）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-9.ts",
+        "note": "武将技能 9（志张角）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-10.ts",
+        "note": "武将技能 10（SP貂蝉）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-11.ts",
+        "note": "武将技能 11（SP陈宫）"
+    },
+    {
+        "entry": "checks/engine/_checks-shefu.ts",
+        "note": "设伏（程昱版 / ☆设伏）"
+    },
+    {
+        "entry": "checks/engine/_checks-qingjun.ts",
+        "note": "请君（吕伯奢）"
+    },
+    {
+        "entry": "checks/engine/_checks-wangji-jie.ts",
+        "note": "奇制/进趋（界王基）"
+    },
+    {
+        "entry": "checks/engine/_checks-huatuo-sp.ts",
+        "note": "灭害（SP华佗）"
+    },
+    {
+        "entry": "checks/engine/_checks-caoren.ts",
+        "note": "佯北/阴锋（曹仁）"
+    },
+    {
+        "entry": "checks/engine/_checks-liufeng-sp.ts",
+        "note": "怀兵（SP刘封）"
+    },
+    {
+        "entry": "checks/engine/_checks-yanfuren.ts",
+        "note": "保城/长醉（严夫人）"
+    },
+    {
+        "entry": "checks/engine/_checks-huanjie.ts",
+        "note": "谏立/清政（桓阶）"
+    },
+    {
+        "entry": "checks/engine/_checks-mifang.ts",
+        "note": "火厄/贪惰（糜芳）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl13.ts",
+        "note": "迴策/异合/赍志、定安/抚宁/蹈节、谄谀/从风（SP荀彧/族荀彧/SP陆逊）"
+    },
+    {
+        "entry": "checks/engine/_checks-jianggan-sp.ts",
+        "note": "延时拼点机制、纵横/对辩（SP蒋干）"
+    },
+    {
+        "entry": "checks/engine/_checks-bianyue.ts",
+        "note": "庇族/无胁（卞玥）"
+    },
+    {
+        "entry": "checks/engine/_checks-liubei-sp.ts",
+        "note": "乘变（SP刘备，延时拼点 + 视为决斗）"
+    },
+    {
+        "entry": "checks/engine/_checks-wenqin.ts",
+        "note": "彗企/偕举（文钦）"
+    },
+    {
+        "entry": "checks/engine/_checks-xusheng.ts",
+        "note": "疑城/破军（徐盛）"
+    },
+    {
+        "entry": "checks/engine/_checks-xingganning.ts",
+        "note": "锦帆/射却（星甘宁）"
+    },
+    {
+        "entry": "checks/engine/_checks-xiahourong.ts",
+        "note": "奋剑（夏侯荣）"
+    },
+    {
+        "entry": "checks/engine/_checks-sunquan-zhi.ts",
+        "note": "承帆/镇舷（志孙权）"
+    },
+    {
+        "entry": "checks/engine/_checks-sunqian.ts",
+        "note": "谦雅/说盟（孙乾）"
+    },
+    {
+        "entry": "checks/engine/_checks-dingfeng-jie.ts",
+        "note": "短兵/奋迅（界丁奉）、陷阵（界高顺）、说盟（界孙乾）"
+    },
+    {
+        "entry": "checks/engine/_checks-litong-jie.ts",
+        "note": "推锋（界李通）：受到/造成伤害摸牌存锋、准备阶段移锋"
+    },
+    {
+        "entry": "checks/engine/_checks-caomao-sp.ts",
+        "note": "潜龙/决进（SP曹髦）、行殇/放逐（界曹丕）"
+    },
+    {
+        "entry": "checks/engine/_pimc-checks.ts"
+    },
+    {
+        "entry": "checks/engine/_value-checks.ts"
+    },
+    {
+        "entry": "checks/modes/FightTheLandlord/_checks-ddz.ts",
+        "note": "斗地主"
+    },
+    {
+        "entry": "checks/modes/HappyPair/_checks-pair.ts",
+        "note": "欢乐成双"
+    },
+    {
+        "entry": "checks/modes/_checks-oddity.ts",
+        "note": "奇偶"
+    },
+    {
+        "entry": "checks/modes/_checks-pointpick.ts",
+        "note": "点将"
+    },
+    {
+        "entry": "checks/engine/_review-check.ts",
+        "note": "复盘"
+    },
+    {
+        "entry": "checks/engine/_position-check.ts",
+        "note": "位置"
+    },
+    {
+        "entry": "checks/engine/_resume-check.ts",
+        "note": "续接"
+    },
+    {
+        "entry": "checks/engine/_legal-check.ts",
+        "note": "合法动作"
+    },
+    {
+        "entry": "checks/engine/_context-keys-check.ts",
+        "note": "context 键"
+    },
+    {
+        "entry": "checks/engine/_archetypes-check.ts",
+        "note": "武将定位"
+    },
+    {
+        "entry": "checks/engine/_checks-skill-text.ts",
+        "note": "技能文本"
+    },
+    {
+        "entry": "checks/engine/_skill-id-check.ts",
+        "note": "技能 id"
+    },
+    {
+        "entry": "checks/engine/_pending-coverage-check.ts",
+        "note": "pending 覆盖"
+    },
+    {
+        "entry": "checks/engine/_import-guard-check.ts",
+        "note": "依赖方向"
+    },
+    {
+        "entry": "checks/engine/_variant-check.ts",
+        "note": "变体 id"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl14.ts",
+        "note": "刚直/备战（审配）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl15.ts",
+        "note": "弘德/定叛（步骘）、斩钉/穆荫（族吴班）、润微/藏心（陆郁生）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl16.ts",
+        "note": "援资/烈节（卫兹）、祸首/再起（界孟获）、流转/铸币（刘巴）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl17.ts",
+        "note": "诱进/待劳/逐北（谋陆逊）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl18.ts",
+        "note": "相谶/命定（张裕）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl19.ts",
+        "note": "竭战/龙烬（界赵云）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl20.ts",
+        "note": "岸然/告变/中流（族王沈）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl21.ts",
+        "note": "卸尾/诱阙（管亥）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl22.ts",
+        "note": "武圣/义绝（SP关羽）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl23.ts",
+        "note": "覆阵（SP文鸯）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl25.ts",
+        "note": "竭逐/还施/兼虑（朱绩）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl27.ts",
+        "note": "天妒/遗计（谋郭嘉）、整辎（界夏侯渊）"
+    },
+    {
+        "entry": "checks/repo/_findings-check.ts",
+        "note": "审计台账"
+    },
+    {
+        "entry": "checks/repo/_images-check.ts",
+        "note": "原画映射"
+    }
+]

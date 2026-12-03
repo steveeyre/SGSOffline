@@ -2,6 +2,7 @@
  * 成对胜负统计：McNemar 精确检验 + 分层 bootstrap 置信区间。
  * 不引入第三方依赖；随机源是本地 mulberry32，避免污染引擎种子。
  */
+import { wilson as wilsonInterval } from '../lib/stats.mjs'
 
 export function mulberry32(seed) {
     let a = seed >>> 0
@@ -42,17 +43,15 @@ export function mcnemarExact(b, c) {
     return binomialTwoSided(Math.min(b, c), b + c)
 }
 
+/**
+ * Wilson 区间，公式唯一实现在 lib/stats.mjs。
+ * 空样本按「完全不确定」报满区间 [0,1]：审计报告里 0 局要给读者“无从判断”的信号，
+ * 与自对弈汇总（lib/stats 的 [0,0]、n=0）口径不同，所以这里只做形状与空样本适配。
+ */
 export function wilson(success, total, z = 1.96) {
-    if (total <= 0) return { p: 0, low: 0, high: 1 }
-    const p = success / total
-    const denom = 1 + (z * z) / total
-    const centre = p + (z * z) / (2 * total)
-    const spread = z * Math.sqrt((p * (1 - p)) / total + (z * z) / (4 * total * total))
-    return {
-        p,
-        low: Math.max(0, (centre - spread) / denom),
-        high: Math.min(1, (centre + spread) / denom),
-    }
+    if (!(total > 0)) return { p: 0, low: 0, high: 1 }
+    const { rate, low, high } = wilsonInterval(success, total, z)
+    return { p: rate, low, high }
 }
 
 export function mean(values) {

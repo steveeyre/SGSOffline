@@ -8,16 +8,17 @@ import { ResponseType, TurnPhase, Card, GameState, GeneralInstance, PendingRespo
 import { addLog, getActiveGeneral } from '../game-state'
 import { drawCards } from '../deck'
 import { cardFullName } from '../card-utils'
-import { getGeneralName } from '../generals'
+import { getGeneralById, getGeneralName } from '../generals'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import type { ResponseHandler } from '../skill-registry'
-import { beginActionPhase, enterDiscardPhaseOrSkip, finishTurn, proceedAfterShuomeng } from '../turn-manager'
+import { beginActionPhase, enterDiscardPhaseOrSkip, finishTurn, resumeShuomengPhase } from '../turn-manager'
 import { hasCardInArea, indexOfGeneral } from './base'
 import { dealDamage, drawForGeneral, loseHp } from './damage'
 
 /** 自动执行表用到的 index.ts 私有结算函数（签名由调用处约束，这里只保证可调用） */
 export interface AutoExecuteDeps {
     advanceTurnGuarded: (...args: any[]) => any
+    binglinResume: (...args: any[]) => any
     drawTwoCount: (...args: any[]) => any
     expirePingjian: (...args: any[]) => any
     handleTrickCard: (...args: any[]) => any
@@ -92,8 +93,11 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
             general.hand.push(...drawn)
             addLog(state, `【${getGeneralName(general)}】视为使用【无中生有】，摸了 ${drawn.length} 张牌`)
         }
-        if (ctx.atActionEnd) proceedAfterShuomeng(state)
-        else deps.advanceTurnGuarded(state)
+        // 说盟的询问可能来自任意阶段的结束检查点，按 resume 标签回到对应流程
+        resumeShuomengPhase(state, ctx.shuomengResume as string | undefined, {
+            skipAction: !!ctx.shuomengSkipAction,
+            skipDraw: !!ctx.shuomengSkipDraw,
+        })
     },
 
     'huanggai_zhaxiang_draw': (state, general, pending, ctx) => {
@@ -155,6 +159,12 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
         }
     },
 
+    // 兵临城下：一张【杀】的响应链清空后，继续结算展示区里剩下的【杀】
+    'rogue_binglin_next': (state, general, pending, ctx) => {
+        const bcCaster = state.generals[(ctx.binglinCasterIndex as number) ?? -1]
+        if (bcCaster?.alive) deps.binglinResume(state, bcCaster, ctx)
+    },
+
     'zhanghe_qiaobian_resume': (state, general, pending, ctx) => {
         const zbActive = getActiveGeneral(state)
         if (!zbActive) return
@@ -186,6 +196,64 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
         if (jmUser?.alive) {
             deps.useVirtualDuel(state, jmUser, ctx.jianmieDuelTargetIndex as number, '翦灭')
         }
+    },
+
+    // 诈夺（赵云）：【杀】结算完毕后，另一名角色视为对赵云使用一张【决斗】，期间赵云改用其技能
+    'zhaoyun_zhaduo_duel': (state, general, pending, ctx) => {
+        if (state.pendingResponseQueue.length > 0) {
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: pending.targetGeneralIndex,
+                context: {
+                    skillId: 'zhaoyun_zhaduo_duel',
+                    autoExecute: true,
+                    zhaduoOwnerIndex: ctx.zhaduoOwnerIndex,
+                    zhaduoDuelUserIndex: ctx.zhaduoDuelUserIndex,
+                    zhaduoInheritFrom: ctx.zhaduoInheritFrom,
+                },
+            })
+            return
+        }
+        const zdOwner = state.generals[(ctx.zhaduoOwnerIndex as number) ?? -1]
+        const zdDuelUser = state.generals[(ctx.zhaduoDuelUserIndex as number) ?? -1]
+        const zdInherit = state.generals[(ctx.zhaduoInheritFrom as number) ?? -1]
+        if (zdOwner?.alive) {
+            const zdDef = zdInherit ? getGeneralById(zdInherit.generalId) : undefined
+            zdOwner.tempSkills = zdDef
+                ? [...zdDef.skills, ...(zdDef.grantedSkills ?? [])].map((s) => s.id)
+                : []
+            if (zdDuelUser?.alive) {
+                deps.useVirtualDuel(state, zdDuelUser, state.generals.indexOf(zdOwner), '诈夺')
+            }
+        }
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: pending.targetGeneralIndex,
+            context: {
+                skillId: 'zhaoyun_zhaduo_cleanup',
+                autoExecute: true,
+                zhaduoOwnerIndex: ctx.zhaduoOwnerIndex,
+            },
+        })
+    },
+
+    // 诈夺（赵云）：【决斗】结算完毕，清除结算期临时继承的技能并推进回合
+    'zhaoyun_zhaduo_cleanup': (state, general, pending, ctx) => {
+        if (state.pendingResponseQueue.length > 0) {
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: pending.targetGeneralIndex,
+                context: {
+                    skillId: 'zhaoyun_zhaduo_cleanup',
+                    autoExecute: true,
+                    zhaduoOwnerIndex: ctx.zhaduoOwnerIndex,
+                },
+            })
+            return
+        }
+        const zdClean = state.generals[(ctx.zhaduoOwnerIndex as number) ?? -1]
+        if (zdClean) zdClean.tempSkills = undefined
+        deps.advanceTurnGuarded(state)
     },
 
     'zhangsong_xiantu_cost': (state, general, pending, ctx) => {
@@ -242,15 +310,6 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
         if (!owner?.alive) return
         if (ctx.xuanhuoSkipAction) enterDiscardPhaseOrSkip(state, owner)
         else beginActionPhase(state, owner)
-    },
-
-    'fazheng_xuanhuo_resume': (state, general, pending, ctx) => {
-        // 眩惑出杀结算完毕：队列空了就把当前回合角色送回出牌阶段
-        if (state.turnPhase === TurnPhase.DRAW) {
-            const xhResume = getActiveGeneral(state)
-            if (xhResume?.alive) beginActionPhase(state, xhResume)
-        }
-        return
     },
 
     'extra_target_use': (state, general, pending, ctx) => {

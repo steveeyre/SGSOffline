@@ -31,6 +31,11 @@ export type MistakeKind =
     // 旧逻辑遇 search.swapped 一律 return null，于是这类"搜索自己失误"完全不进统计。
     // 现在规则首选其实更差（候选里存在分数更高的同池候选）时，单独记一类供复盘。
     | 'search-swap-missed'
+    // 先交牌、后过牌：重铸【铁索】/【无中生有】是零成本换牌（不占出杀次数、不需目标），
+    // 【酒】却要消耗一张牌、【青囊】要弃一张牌。计划顺序是 burst → control → value →
+    // defense，酒（75+burst）天然压过重铸（78），于是「先酒再重铸，酒喝完摸到的杀又
+    // 用不上」这类整回合空过在九个旧类目里全都对不上号，属于分类器盲区。
+    | 'commit-before-cycle'
 
 export interface Mistake {
     kind: MistakeKind
@@ -66,6 +71,12 @@ const PRESSURE_KEYS = new Set([
 ])
 
 const PASSIVE_VALUE_KEYS = new Set(['draw_two', 'harvest', 'peach'])
+
+// 零成本换牌：重铸【铁索】不占出杀次数，【无中生有】只是补两张，两者都不需要目标。
+const CYCLE_KEYS = new Set(['iron_chain_recast', 'draw_two'])
+// 要先付一张牌的主动作：【酒】消耗这张牌、【青囊】要弃一张手牌。
+// 它们本身没错，错在排到了换牌之前——换来的牌可能改变这两种动作该不该做。
+const COMMIT_KEYS = new Set(['wine', 'skill:qingnang'])
 
 function chosenKey(play: PlayTrace): string | null {
     return play.candidates.find((candidate) => candidate.chosen)?.key ?? null
@@ -180,7 +191,7 @@ function classifyRespondMistake(trace: DecisionTrace, respond: RespondTrace): Mi
 /** 命中返回一种失误；同一决策只归入最严重的一类 */
 export function classifyMistake(
     trace: DecisionTrace,
-    opts: { firstOfTurn?: boolean; turnKeys?: string[] } = {},
+    opts: { firstOfTurn?: boolean; turnKeys?: string[]; laterKeys?: string[] } = {},
 ): Mistake | null {
     if (trace.respond) return classifyRespondMistake(trace, trace.respond)
     const play = trace.play
@@ -230,6 +241,21 @@ export function classifyMistake(
         }
     }
 
+    // 先交牌、后过牌：正在花掉一张牌的主动作（酒/青囊）排在零成本换牌之前，
+    // 而换牌在同一回合里确实发生了。判据要求两条同时成立：
+    //   1) 这个决策的候选池里当时就有换牌键（换来的牌不是后来才摸到的）；
+    //   2) 同一回合在它之后真的出了换牌键（顺序确实反了，而不是整回合都没换）。
+    // 只看「选了酒」会把正常的酒杀记成失误——酒杀之后不再重铸，laterKeys 里没有换牌键。
+    const laterKeys = opts.laterKeys ?? []
+    if (COMMIT_KEYS.has(chosen) && hasCandidate(play, CYCLE_KEYS) &&
+        laterKeys.some((key) => CYCLE_KEYS.has(key))) {
+        const cycleKey = laterKeys.find((key) => CYCLE_KEYS.has(key))
+        return {
+            kind: 'commit-before-cycle', seed: trace.seed, step: trace.step,
+            detail: `先 ${chosen} 再 ${String(cycleKey)}，换牌应排在交牌之前`,
+        }
+    }
+
     // 地主首回合全程都没有做任何压制（伤害或延时控制）。
     // 判整回合而不是只看第一手：重铸【铁索】不消耗出杀次数，AI 会先过一张牌再出杀，
     // 拿第一手当结论会把「重铸之后连出三张杀」记成消极（自对弈 ddz-landlord seed=8000
@@ -264,12 +290,21 @@ export function classifyTraces<T extends DecisionTrace>(traces: T[]): Array<{ tr
         else keysByTurn.set(turn, [chosen])
     }
     const seenTurns = new Set<string>()
+    // 回合内已消费到第几手：commit-before-cycle 要判断「这个动作之后还换过牌」。
+    const consumedByTurn = new Map<string, number>()
     const out: Array<{ trace: T; mistake: Mistake }> = []
     for (const trace of traces) {
         const turn = turnOf(trace)
         const firstOfTurn = !seenTurns.has(turn)
         seenTurns.add(turn)
-        const mistake = classifyMistake(trace, { firstOfTurn, turnKeys: keysByTurn.get(turn) })
+        const idx = consumedByTurn.get(turn) ?? 0
+        consumedByTurn.set(turn, idx + (trace.play ? 1 : 0))
+        const turnKeys = keysByTurn.get(turn)
+        const mistake = classifyMistake(trace, {
+            firstOfTurn,
+            turnKeys,
+            laterKeys: turnKeys?.slice(idx + 1),
+        })
         if (mistake) out.push({ trace, mistake })
     }
     return out
@@ -286,6 +321,7 @@ export function summarizeMistakes(mistakes: Mistake[]): Record<MistakeKind, numb
         'negate-counter-missed': 0,
         'dodge-decline-lethal': 0,
         'search-swap-missed': 0,
+        'commit-before-cycle': 0,
     }
     for (const mistake of mistakes) out[mistake.kind]++
     return out

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170" width="120" height="170">
+<defs>
+<linearGradient id="p" x1="0" y1="0" x2=".35" y2="1">
+<stop offset="0" stop-color="#f8fbfd"/><stop offset=".5" stop-color="#e9f1f6"/><stop offset="1" stop-color="#ccdae4"/>
+</linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#e5d597"/><stop offset=".3" stop-color="#9d7c34"/><stop offset=".56" stop-color="#f0e2b2"/>
+<stop offset=".8" stop-color="#846628"/><stop offset="1" stop-color="#cbad63"/>
+</linearGradient>
+<radialGradient id="h" cx=".5" cy=".28" r=".72">
+<stop offset="0" stop-color="#fff" stop-opacity=".78"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</radialGradient>
+<filter id="n" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="41"/>
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer><feFuncA type="linear" slope=".055"/></feComponentTransfer>
+</filter>
+<clipPath id="cp"><rect width="120" height="170" rx="7"/></clipPath>
+<g id="c">
+<path d="M2.6 15V2.6H15" fill="none" stroke="url(#g)" stroke-width="1.2"/>
+<path d="M5.8 14.4V5.8h8.6" fill="none" stroke="#33566b" stroke-width=".5" opacity=".5"/>
+<circle cx="8.2" cy="8.2" r="1" fill="#33566b" opacity=".45"/>
+</g>
+<g id="r">
+<rect x="-.6" y="-.6" width="5.2" height="5.2" rx="1" fill="none" stroke="#33566b" stroke-width=".55" opacity=".35"/>
+</g>
+</defs>
+<g clip-path="url(#cp)">
+<rect width="120" height="170" fill="url(#p)"/>
+<rect width="120" height="170" fill="url(#h)" opacity=".5"/>
+<rect width="120" height="170" filter="url(#n)"/>
+<g fill="none" stroke="#33566b" opacity=".15">
+<circle cx="60" cy="92" r="27"/><circle cx="60" cy="92" r="22.5"/>
+<circle cx="60" cy="92" r="17.5" stroke-dasharray="1.5 3.5"/>
+</g>
+<path d="M0 0h34c-3 12-16 24-34 27z" fill="#fff" opacity=".28"/>
+<path d="M120 170H86c3-12 16-24 34-27z" fill="#fff" opacity=".2"/>
+<rect x="1.1" y="1.1" width="117.8" height="167.8" rx="6.4" fill="none" stroke="url(#g)" stroke-width="1.8"/>
+<rect x="4.9" y="4.9" width="110.2" height="160.2" rx="4.4" fill="none" stroke="#33566b" stroke-width=".7" opacity=".4"/>
+<rect x="7.1" y="7.1" width="105.8" height="155.8" rx="3" fill="none" stroke="#9d7c34" stroke-width=".4" opacity=".45"/>
+<use href="#c" transform="translate(3.4 3.4)"/>
+<use href="#c" transform="translate(116.6 3.4) rotate(90)"/>
+<use href="#c" transform="translate(116.6 166.6) rotate(180)"/>
+<use href="#c" transform="translate(3.4 166.6) rotate(270)"/>
+<use href="#r" transform="translate(30 38)"/>
+<use href="#r" transform="translate(90 38)"/>
+<use href="#r" transform="translate(30 132)"/>
+<use href="#r" transform="translate(90 132)"/>
+<path d="M52 38h16" stroke="url(#g)" stroke-width=".6" fill="none" opacity=".55"/>
+<path d="M60 34.6l3.4 3.4-3.4 3.4-3.4-3.4z" fill="#9d7c34" opacity=".75"/>
+<path d="M52 132h16" stroke="url(#g)" stroke-width=".6" fill="none" opacity=".55"/>
+<path d="M60 128.6l3.4 3.4-3.4 3.4-3.4-3.4z" fill="#9d7c34" opacity=".75"/>
+</g>
+</svg>

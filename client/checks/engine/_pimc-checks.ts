@@ -1,46 +1,15 @@
 import {
-    BasicCardName, CardCategory, CardSuit, Faction, GamePhase, SeatRole, TrickCardName, TurnPhase,
+    BasicCardName, CardCategory, CardSuit, TrickCardName,
 } from 'sgsoffline-shared'
-import { createGeneralInstance } from '../../src/engine/game-state'
-import { getGeneralById } from '../../src/engine/generals'
-import { AI_PLAYER_ID, createLocalMatch } from '../../src/engine/local-match'
+import { AI_PLAYER_ID } from '../../src/engine/local-match'
 import { DECISION_NODE_CAP, macroBudget, macroOf, macroScore, macroSearchPlan, pickMacroReps } from '../../src/engine/ai-pimc'
 import { aiAct, takePlayTrace } from '../../src/engine/local-ai'
 import { loadPatchBank } from '../../src/engine/ai-variant'
-import { check, finishChecks } from '../harness'
+import { buildBench as build, card, check, finishChecks } from '../harness'
 import {
     emptyFunnelStat, emptyPhaseStats, emptySkillStats, mergeSkillStats, noteDecision, noteFunnel, noteMacros,
     noteSkill, phaseOfDecision,
 } from '../../src/engine/search-stats'
-
-function card(id: string, name: any, suit: CardSuit, value: number, category = CardCategory.BASIC) {
-    return { id, name, suit, value, category } as any
-}
-
-function build(seed: number) {
-    const state = createLocalMatch(Faction.WARM, seed)
-    state.phase = GamePhase.PLAYING
-    state.turnPhase = TurnPhase.ACTION
-    const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
-    state.generals = [
-        ...['zhangfei', 'sunquan', 'huatuo'].map((id, i) =>
-            createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.COOL, roles[i])),
-        ...['caocao', 'zhenji', 'machao'].map((id, i) =>
-            createGeneralInstance(getGeneralById(id)!, 'human', Faction.WARM, roles[i])),
-    ]
-    state.activeGeneralIndex = 0
-    state.activePlayerFaction = Faction.WARM
-    state.roundState = { roundNumber: 1, firstMover: Faction.WARM, currentActionStep: 3 }
-    state.log = []
-    state.deck = Array.from({ length: 30 }, (_, i) => card('pimc-d' + i, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
-    state.generals[0].hand = [
-        card('pimc-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
-        card('pimc-dodge', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
-        card('pimc-peach', BasicCardName.PEACH, CardSuit.HEART, 3),
-        card('pimc-draw', TrickCardName.DRAW_TWO, CardSuit.HEART, 8, CardCategory.TRICK),
-    ]
-    return state
-}
 
 console.log('[阶段 B：宏动作与预算]')
 {

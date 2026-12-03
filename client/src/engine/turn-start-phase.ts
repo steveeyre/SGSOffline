@@ -29,8 +29,19 @@ import { expireLingrenSkills } from './game-actions/brawl4-skills'
 import { clearHongyiMarksOf } from './game-actions/brawl7-skills'
 import { maybeWangyuanjiShiyuTurnStart, maybeWangyuanjiShuaijian } from './game-actions/brawl8-skills'
 import { DENGFENG_OPTIONS } from './game-actions/brawl9-skills'
-import { maybeDuduanTurnStart } from './turn-duduan'
-import { maybeChengfanPrep } from './game-actions/brawl10-skills'
+import { duduanContinue, maybeDuduanTurnStart, planResumeOrJudge } from './turn-duduan'
+import { maybeChengongSpMangfu, maybeChengongSpXiace } from './game-actions/chengong-sp-skills'
+import { maybeXingganningSheque } from './game-actions/xingganning-skills'
+import { maybeWeiziYuanzi } from './game-actions/brawl16-skills'
+import { tickZhaoyunJieLongjin } from './game-actions/brawl19-skills'
+import { maybeGuanyuSpYijue } from './game-actions/brawl22-skills'
+import { maybeWenyangSpFuzhen } from './game-actions/brawl23-skills'
+import { maybeJiangganSpZongheng } from './game-actions/jianggan-sp-zongheng'
+import { maybeChengbian } from './game-actions/liubei-sp-trigger'
+import { clearCaorenYinfengMarks, maybeCaorenBangbeiPrep } from './game-actions/caoren-skills'
+import { maybeHuaibingPrep } from './game-actions/liufeng-sp-skills'
+import { maybeLvmengMouDujiang } from './game-actions/lvmeng-mou-skills'
+import { maybeShenpeiBeizhanTurnStart } from './game-actions/shenpei-skills'
 
 export interface TurnStartPhaseDeps {
     advanceAfterTurn: any
@@ -136,8 +147,6 @@ export function runTurnStart(state: GameState): void {
 
     addLog(state, `【${name}】回合开始`)
     state.turnPhase = TurnPhase.TURN_START
-    // 承帆（志孙权）：准备阶段可移除任意张“志”，摸等量牌
-    maybeChengfanPrep(state, general)
     state.turnSerial = (state.turnSerial ?? 0) + 1
     // 轮次：每名存活角色各行动一次记为一轮（“每轮限一次”以此为基准）
     const roundSelfIdx = state.generals.indexOf(general)
@@ -147,6 +156,7 @@ export function runTurnStart(state: GameState): void {
     }
     state.roundSeen = [...(state.roundSeen ?? []), roundSelfIdx]
     state.attackUsedThisTurn = 0
+    state.slashUsedThisTurn = 0
     resetSkillUses(general)
     general.wineDrunk = false
     general.wineBonusAttackNo = undefined
@@ -170,6 +180,12 @@ export function runTurnStart(state: GameState): void {
         ? state.discard.map((c) => c.id)
         : undefined
     general.fenxunTargetIndex = undefined
+    general.fenxunNoPenalty = undefined
+    // 陷阵（界高顺）：“本回合下一张牌被取消”的标记只在自己回合内有效
+    general.xianzhenCancelTurn = undefined
+    // 短兵（界丁奉）：上一张牌的目标记录随回合重置
+    general.duanbingPrevTargets = undefined
+    general.duanbingPrevTurn = undefined
     general.duwuLockedThisPhase = false
     // 平衡版新武将的回合级状态
     general.luoyiActive = false
@@ -203,14 +219,14 @@ export function runTurnStart(state: GameState): void {
     general.qiceBonusThisTurn = 0
     general.weikuiTargetSeat = undefined
     general.weikuiTurn = undefined
-    // 洛书版新增武将的回合级状态
+    // 乱斗版新增武将的回合级状态
     general.chenglueSuits = []
     general.usedCardCategories = []
     general.basicUsedThisTurn = []
     general.basicUsedActualThisTurn = []
     // 族陈群 / 族陈泰：回合级状态
     general.usedCardNamesThisTurn = []
-    // 族钟毓 / 族钟繇（2026-11-14）：本回合使用过的牌数（捷谏 / 诫厉）
+    // 族钟毓 / 族钟繇：本回合使用过的牌数（捷谏 / 诫厉）
     general.usedCardsTurnNoResponse = 0
     // 族钟毓：惶汗的本回合发动次数
     general.huanghanCount = 0
@@ -226,6 +242,7 @@ export function runTurnStart(state: GameState): void {
     general.gongqiSuit = undefined
     general.yanyuRecast = 0
     general.handLimitDelta = 0
+    general.runweiDelta = 0
     general.handLimitOverride = undefined
     general.jigongActive = false
     general.jigongDrawn = undefined
@@ -239,7 +256,7 @@ export function runTurnStart(state: GameState): void {
     general.zhenguTargets = []
     general.paoxiaoBonus = false
     general.mijiExtraThisTurn = false
-    // 洛书版扩展（二）回合级状态
+    // 乱斗版扩展（二）回合级状态
     general.extraSlashTargets = 0
     general.slashNoRangeTurn = false
     general.cannotSlashTurn = false
@@ -248,6 +265,7 @@ export function runTurnStart(state: GameState): void {
     general.ignoreArmorTargetIndex = undefined
     general.unlimitedTargetIndex = undefined
     general.extraTargetIndex = undefined
+    general.xianzhenTurn = undefined
     general.xianzhenLoseIndex = undefined
     general.shuangxiongColor = undefined
     general.pindiCount = 0
@@ -256,6 +274,21 @@ export function runTurnStart(state: GameState): void {
     general.pindiCategories = []
     // 乱斗池第四批：本回合/本阶段的技能状态
     general.duduanPlan = undefined
+    // 狭策（SP陈宫）：目标的下个回合开始时装上“只能使用一张手牌”的限制
+    if (general.xiaceAwait) {
+        general.xiaceAwait = false
+        general.xiaceTurn = state.turnSerial
+        general.xiaceCardId = undefined
+    }
+    // 秘会（SP貂蝉）：额外回合按选定的阶段计划执行（六个阶段里挑三个）
+    general.skipEndPhaseThisTurn = undefined
+    if (general.mihuiPlanPending && general.mihuiPlanPending.length > 0) {
+        const order = [...general.mihuiPlanPending]
+        general.duduanPlan = { order, idx: 0, sixPhases: true }
+        general.mihuiPlanPending = undefined
+        // 计划里没有结束阶段时，本回合收尾跳过整段结束阶段
+        general.skipEndPhaseThisTurn = !order.includes('end')
+    }
     general.yingluePhaseKey = undefined
     general.yinglueUsed = []
     general.yanyuLostSlashes = 0
@@ -269,7 +302,7 @@ export function runTurnStart(state: GameState): void {
     general.phaseEndDraw = 0
     general.changbiaoDamaged = 0
     general.kongshengActive = false
-    // 洛书版扩展（四）：回合级状态
+    // 乱斗版扩展（四）：回合级状态
     general.jinceCategories = []
     general.jinceSuits = []
     general.fenliSkips = 0
@@ -278,7 +311,7 @@ export function runTurnStart(state: GameState): void {
     general.yuxuPenalty = false
     general.xiongluanTarget = undefined
     general.xiongluanTurn = undefined
-    // 洛书版扩展（五）：回合级状态
+    // 乱斗版扩展（五）：回合级状态
     general.slashLimitDelta = 0
     general.slashNotInHandLimit = false
     // 善断（周处）：本回合阶段数值在首次进入阶段时重新分配
@@ -286,7 +319,7 @@ export function runTurnStart(state: GameState): void {
     general.shanduanRange = undefined
     general.shanduanShaValue = undefined
     general.shanduanHandLimit = undefined
-    // 洛书版扩展（七）：龙临（闪赵云）的“只能指定自己”限制
+    // 乱斗版扩展（七）：龙临（闪赵云）的“只能指定自己”限制
     general.onlySelfTargetPhase = false
 
     // 星卜（谯周）：上回合亮出红牌数对应的效果，在自己的下个回合开始时生效
@@ -326,7 +359,7 @@ export function runTurnStart(state: GameState): void {
         // 奇谋（魏延）：距离与杀次数加成只持续到本回合结束
         g.qimouDistanceReduce = 0
         g.qimouSlashBonus = 0
-        // 洛书版扩展（四）：“本回合”语义的状态位在回合切换时统一作废
+        // 乱斗版扩展（四）：“本回合”语义的状态位在回合切换时统一作废
         g.discardedCardThisTurn = false
         // 识预（王元姬）：被标记角色本回合使用过的牌的类别
         g.shiyuUsedCategories = []
@@ -414,13 +447,12 @@ export function runTurnStart(state: GameState): void {
     triggerMuyinTurnStart(state, general)
     // 明访①（谋蒋干）：回合开始时，令一名其他角色展示一张手牌
     maybeMingfangTurnStart(state, general)
+    // 备战（审配）：上回合被备战补过牌的角色，若起手手牌最多则本回合只能指定自己
+    maybeShenpeiBeizhanTurnStart(state, general)
+
     // 渡江（谋吕蒙）：觉醒技，准备阶段若护甲不小于3，获得“夺荆”
-    if (hasSkillById(general, 'lvmeng_mou_dujiang') && !general.awakened
-        && (general.armorPoints ?? 0) >= 3) {
-        general.awakened = true
-        general.acquiredSkills = [...new Set([...(general.acquiredSkills ?? []), 'lvmeng_mou_duojing'])]
-        addLog(state, `【${name}】【渡江】觉醒，获得技能【夺荆】`)
-    }
+    // 判定与 index.ts 的主动触发共用 lvmeng-mou-skills.ts 里那一份
+    maybeLvmengMouDujiang(state, general)
 
     // 贵相（族吴苋）：第 X 个阶段改为出牌阶段
     if (maybeGuixiang(state, general, 'prep')) return
@@ -438,7 +470,13 @@ export function runTurnStart(state: GameState): void {
         triggerFensi(state, general)
     }
 
-    // 洛书版扩展（九）：回合级状态
+    // 天启（志张角）：“本回合被使用过牌名”的全局记录随回合重置
+    state.usedCardNamesThisTurn = []
+    // 众信（志张角）：本回合已选择的选项随回合重置
+    for (const g of state.generals) {
+        g.zhongxinChosenTurn = []
+    }
+    // 乱斗版扩展（九）：回合级状态
     general.cardsUsedTurnCount = 0
     general.yingyuanNames = []
     general.moshiCards = []
@@ -451,6 +489,31 @@ export function runTurnStart(state: GameState): void {
     triggerXianfuChoose(state, general)
 
     // ── 回合开始时（其他角色的技能）
+    // 骁果（界乐进）：其他角色的开始阶段，可弃置一张牌，令其弃置装备牌或受到1点伤害
+    for (const yj of state.generals) {
+        if (!yj.alive || yj === general) continue
+        if (!hasSkillById(yj, 'yuejin_jie_xiaoguo')) continue
+        const yjCandidates = [
+            ...yj.hand.map(c => c.id),
+            ...Object.values(yj.equip).filter(Boolean).map(c => c!.id),
+        ]
+        if (yjCandidates.length === 0) continue
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(yj),
+            context: {
+                skillId: 'yuejin_xiaoguo',
+                skillName: '骁果',
+                description: `弃置一张牌，令【${name}】选择一项：1.弃置一张装备牌；2.受到你对其造成的1点伤害`,
+                candidateCardIds: yjCandidates,
+                allowEquip: true,
+                xiaoguoTargetIndex: state.generals.indexOf(general),
+                xiaoguoJie: true,
+            },
+        })
+        addLog(state, `【${getGeneralName(yj)}】可发动【骁果】`)
+    }
+
     // 惴恐（界伏皇后）：其他角色的回合开始时，若你已受伤，你可以与其拼点
     for (const fh of state.generals) {
         if (!fh.alive || fh === general) continue
@@ -513,27 +576,47 @@ export function runTurnStart(state: GameState): void {
         })
     }
 
-    // ── 匡弼（孙登）：下个回合开始时获得“匡弼”牌，来源摸等量的牌
-    if (hasSkillById(general, 'sundeng_kuangbi') && (general.kuangbiCount ?? 0) > 0) {
-        const kbCards = general.generalPile ?? []
-        const kbCount = general.kuangbiCount ?? kbCards.length
-        const kbGiver = state.generals[general.kuangbiGiver as number]
-        general.hand.push(...kbCards)
-        general.generalPile = []
-        general.kuangbiCount = undefined
-        general.kuangbiGiver = undefined
-        if (kbGiver?.alive) {
-            const kbBonus = drawCards(state, kbCount)
-            kbGiver.hand.push(...kbBonus)
+    // ── 准备阶段门禁：秘会（SP貂蝉）的六阶段计划里没有准备阶段时，整段准备阶段技能略过
+    if (general.duduanPlan?.sixPhases) {
+        if (general.duduanPlan.order[general.duduanPlan.idx] === 'prep') {
+            general.duduanPlan.idx += 1
+        } else {
+            addLog(state, `【${name}】本回合没有准备阶段`)
+            duduanContinue(state, general)
+            return
         }
-        addLog(state, `【${name}】【匡弼】获得${kbCards.length}张牌` +
-            (kbGiver?.alive ? `，【${getGeneralName(kbGiver)}】摸${kbCount}张牌` : ''))
-
-        // 良姻②（周妃）：游戏外的牌进入角色的手牌区时
-        triggerLiangyinIn(state)
     }
 
     // ── 准备阶段被动
+
+    // 纵横（SP蒋干）：准备阶段观看两名其他角色的手牌并拆牌
+    maybeJiangganSpZongheng(state, general)
+
+    // 乘变（SP刘备）：准备阶段摸一张、延时拼点并视为使用【决斗】
+    maybeChengbian(state, general)
+
+    // 阴锋（曹仁）：下个回合开始时，之前挂出的“伤害视为失去体力”到此结束
+    clearCaorenYinfengMarks(state, general)
+    // 佯北（曹仁）：准备阶段可翻面并摸三张牌
+    maybeCaorenBangbeiPrep(state, general)
+
+    // 莽伏（SP陈宫）：其他角色的准备阶段。询问排进队列即可，准备阶段的续接由它的响应负责
+    maybeChengongSpMangfu(state, general)
+
+    // 射却（星甘宁）：其他角色的准备阶段，若其装备区里有牌 → 可对其使用一张【杀】（无视防具）
+    maybeXingganningSheque(state, general)
+
+    // 援资（卫兹）：其他角色的准备阶段，可把全部手牌交给其（每轮限一次）
+    maybeWeiziYuanzi(state, general)
+    // 义绝（SP关羽）：准备阶段，其他角色依次决定是否交给其一张牌
+    maybeGuanyuSpYijue(state, general)
+    // 覆阵（SP文鸯）：准备阶段失去1点体力，视为使用一张可多目标的雷【杀】
+    maybeWenyangSpFuzhen(state, general)
+    // 龙烬（界赵云）：觉醒后的五个回合逐次递减，归零收回【龙胆】【冲阵】
+    tickZhaoyunJieLongjin(state)
+
+    // 狭策（SP陈宫）：准备阶段，令一名角色于其下个出牌阶段只能使用一张手牌
+    if (maybeChengongSpXiace(state, general)) return
 
     // 点虎（黄权）：游戏开始时选择一名其他角色（首次回合开始时询问一次）
     for (const g of state.generals) {
@@ -727,7 +810,7 @@ export function runTurnStart(state: GameState): void {
         addLog(state, `【${name}】发动【绝地】`)
     }
 
-    // 推锋（李通）：准备阶段移去所有“锋”，摸等量牌并获得等量额外【杀】次数
+    // 推锋（李通 / 界李通）：准备阶段移去所有“锋”，摸等量牌并获得等量额外【杀】次数（界版另无距离限制）
     if (hasSkillById(general, 'litong_tuifeng') && (general.generalPile?.length ?? 0) > 0) {
         const count = general.generalPile!.length
         state.discard.push(...general.generalPile!)
@@ -735,7 +818,9 @@ export function runTurnStart(state: GameState): void {
         const drawn = drawCards(state, count)
         general.hand.push(...drawn)
         general.extraSlashCount = (general.extraSlashCount ?? 0) + count
-        addLog(state, `【${name}】发动【推锋】，移去 ${count} 张“锋”，摸 ${drawn.length} 张牌，本回合【杀】次数上限+${count}`)
+        const tuifengJie = hasSkillById(general, 'litong_jie_tuifeng')
+        if (tuifengJie) general.slashNoRangeTurn = true
+        addLog(state, `【${name}】发动【推锋】，移去 ${count} 张“锋”，摸 ${drawn.length} 张牌，本回合【杀】次数上限+${count}${tuifengJie ? '且无距离限制' : ''}`)
     }
 
     // 洛神（甄姬）：判定若黑色获得此牌，可选择继续判定（支持鬼才/缓释介入）
@@ -751,9 +836,7 @@ export function runTurnStart(state: GameState): void {
                 ? state.generals.indexOf(intervenor) : undefined
             state.pendingResponseQueue.push({
                 type: ResponseType.JUDGE_INTERVENE,
-                targetGeneralIndex: huanshiOwnerIndex !== undefined
-                    ? state.generals.indexOf(general)
-                    : state.generals.indexOf(intervenor),
+                targetGeneralIndex: state.generals.indexOf(intervenor),
                 context: {
                     judgeType: 'luoshen',
                     judgingGeneralIndex: state.generals.indexOf(general),
@@ -765,7 +848,7 @@ export function runTurnStart(state: GameState): void {
             })
             const skillName = judgeInterveneSkillName(intervenor)
             addLog(state, huanshiOwnerIndex !== undefined
-                ? `【${getGeneralName(general)}】可选择【${getGeneralName(intervenor)}】的一张牌（手牌或装备区）发动【${skillName}】修改判定`
+                ? `【${getGeneralName(intervenor)}】可发动【${skillName}】，选择一张牌（手牌或装备区）修改判定`
                 : `【${getGeneralName(intervenor)}】可发动【${skillName}】修改判定`)
         } else {
             // 无人介入，直接结算
@@ -898,6 +981,25 @@ export function runTurnStart(state: GameState): void {
         addLog(state, `【${name}】可发动【陷嗣】`)
     }
 
+    // 密图（SP伏皇后）：准备阶段，令至多三名角色各摸一张牌并展示，然后可与指定的一名角色拼点
+    if (hasSkillById(general, 'fuhuanghou_sp_mitu')
+        && state.generals.filter(g => g.alive).length >= 2) {
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_CHOOSE_TARGET,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: {
+                skillId: 'fuhuanghou_sp_mitu',
+                skillName: '密图',
+                description: '选择至多三名角色：各摸一张牌并展示，然后其可与一名角色拼点',
+                candidateIndices: state.generals.map((g, idx) => ({ g, idx }))
+                    .filter(({ g }) => g.alive).map(({ idx }) => idx),
+                multi: true,
+                maxPicks: 3,
+            },
+        })
+        addLog(state, `【${name}】可发动【密图】`)
+    }
+
     // 帝力（神孙权）：技能数大于体力上限时觉醒
     if (maybeSunquanShenDianli(state, general)) return
 
@@ -1009,10 +1111,15 @@ export function runTurnStart(state: GameState): void {
     // 贤膺（秦朗）：准备阶段
     if (maybeXianyingPrep(state, general)) return
 
+    // 怀兵（SP刘封）：准备阶段获得两名角色各一张手牌，再按红色牌数改写体力较少者的下个回合
+    // 放在准备阶段链的末尾：发动后由 prepSkill 标记接回 continueFromPrepPhase
+    if (maybeHuaibingPrep(state, general)) return
+
     // 独断（谋鲁肃）：回合开始摸一张牌，重排本回合的四个阶段
     if (maybeDuduanTurnStart(state)) return
 
-    startJudgePhase(state)
+    // 秘会（SP貂蝉）：六阶段计划接管后续阶段，否则照常进入判定阶段
+    planResumeOrJudge(state)
 }
 
 export function triggerFrontFlipSkills(state: GameState, general: GeneralInstance): void {

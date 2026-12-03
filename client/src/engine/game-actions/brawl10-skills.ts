@@ -1,5 +1,5 @@
 /**
- * 技能实现：志孙权 / 李婉 / SP陈群 / 势陈群（乱斗池新增，2026-11-28）。
+ * 技能实现：志孙权 / 李婉 / SP陈群 / 势陈群。
  *
  * 与 brawl2/brawl3 同构：主动技走技能注册表，触发型技能由
  * index.ts / damage.ts / turn-* 调用本文件导出的 maybe* 函数。
@@ -16,7 +16,7 @@ import { ensureDeck } from '../deck'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
+import { ZHI_CAP, chengfanNoLimit, chengfanRange, currentPhaseKey, hasSkill, inChengfanRange, indexOfGeneral } from './base'
 import {
     askChooseTarget, askSkill, dealDamage, drawForGeneral, lowValueCard, removeCardFromHandOrEquip,
 } from './damage'
@@ -50,62 +50,50 @@ const draw = (state: GameState, general: GeneralInstance, n: number): number => 
 }
 
 // ═════════════════════════════════════════════════════════════
-// 志孙权 · 承帆
+// 志孙权 · 承帆 / 镇舷
 // ═════════════════════════════════════════════════════════════
 
-/** 承帆点数区间：6 至 5+X（X 为“志”的数量）；“志”为 0 时没有区间 */
-export function chengfanRange(general: GeneralInstance): { min: number; max: number } | undefined {
-    const x = general.zhiMarks ?? 0
-    if (x <= 0) return undefined
-    return { min: 6, max: 5 + x }
-}
-
-export function inChengfanRange(general: GeneralInstance, card: Card): boolean {
-    const range = chengfanRange(general)
-    return !!range && card.value >= range.min && card.value <= range.max
-}
-
-/** 镇舷：“点数不为承帆区间”的牌无次数限制且不计入次数 */
-export function chengfanNoLimit(general: GeneralInstance, card: Card): boolean {
-    if (!hasSkill(general, 'sunquan_zhi_zhenxian')) return false
-    if (card.value <= 0) return false
-    return !inChengfanRange(general, card)
-}
+/** 承帆 / 镇舷的点数区间与不计次数判定已下沉到 base.ts：出杀次数与 AI 报价共用一份 */
+export { ZHI_CAP, chengfanRange, inChengfanRange, chengfanNoLimit }
 
 /** 游戏开始时获得 2 个“志”（锁定技部分） */
 export function initChengfanMarks(state: GameState): void {
     for (const general of state.generals) {
         if (!general.alive || !hasSkill(general, 'sunquan_zhi_chengfan')) continue
         if ((general.zhiMarks ?? 0) > 0) continue
-        general.zhiMarks = 2
+        general.zhiMarks = Math.min(ZHI_CAP, 2)
         addLog(state, `【${getGeneralName(general)}】【承帆】获得2个“志”`)
     }
 }
 
-/** 准备阶段：可移除任意张“志”，摸等量牌 */
-export function maybeChengfanPrep(state: GameState, general: GeneralInstance): boolean {
-    if (!general.alive || !hasSkill(general, 'sunquan_zhi_chengfan')) return false
-    const marks = general.zhiMarks ?? 0
-    if (marks <= 0) return false
-    const options = Array.from({ length: marks }, (_, i) => ({
-        action: String(i + 1),
-        label: `移除${i + 1}个“志”，摸${i + 1}张牌`,
-    }))
-    askSkill(state, general, 'sunquan_zhi_chengfan_start', '承帆',
-        `移除任意张“志”，摸等量牌（当前${marks}个）`, { options, chengfanPrepMax: marks })
-    addLog(state, `【${getGeneralName(general)}】可发动【承帆】移除“志”摸牌`)
-    return true
+/**
+ * 镇舷：出牌阶段开始时记录 X（= 此刻的“志”数），并清空本阶段的重铸记录。
+ * X 是本阶段的固定上限，阶段中途“志”的变化不再改变上限。
+ */
+export function resetZhenxianPhase(state: GameState, general: GeneralInstance): void {
+    general.chengfanStartZhi = general.zhiMarks ?? 0
+    general.chengfanRecastPhase = currentPhaseKey(state)
+    general.chengfanRecastValues = []
+    general.chengfanRecastCount = 0
 }
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunquan_zhi_chengfan_start', ((state, general, _pending, data) => {
-    state.pendingResponseQueue.shift()
-    if (data.action === 'decline') return
-    const n = Math.max(0, Math.min(Number(data.action) || 0, general.zhiMarks ?? 0))
-    if (n <= 0) return
-    general.zhiMarks = (general.zhiMarks ?? 0) - n
-    const got = draw(state, general, n)
-    addLog(state, `【${getGeneralName(general)}】【承帆】移除${n}个“志”，摸${got}张牌（剩余${general.zhiMarks}个）`)
-}) as ResponseHandler)
+/** 镇舷：出牌阶段结束时，每有一次未使用的重铸次数，你失去一个“志” */
+export function applyZhenxianPhaseEnd(state: GameState, general: GeneralInstance): void {
+    if (!general.alive || !hasSkill(general, 'sunquan_zhi_zhenxian')) return
+    // 只在“自己的出牌阶段结束”结算：别人的出牌阶段结束时不能拿残留快照扣“志”
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) return
+    const start = general.chengfanStartZhi ?? (general.zhiMarks ?? 0)
+    const used = general.chengfanRecastPhase === currentPhaseKey(state)
+        ? (general.chengfanRecastCount ?? 0) : 0
+    general.chengfanStartZhi = undefined
+    const unused = Math.max(0, start - used)
+    if (unused <= 0) return
+    const before = general.zhiMarks ?? 0
+    const lost = Math.min(before, unused)
+    if (lost <= 0) return
+    general.zhiMarks = before - lost
+    addLog(state, `【${getGeneralName(general)}】【镇舷】有${unused}次重铸未使用，失去${lost}个“志”（剩余${general.zhiMarks}个）`)
+}
 
 /**
  * 摸牌阶段（锁定）：改为从牌堆或弃牌堆获得 X 张点数为 6 至 5+X 的牌。
@@ -142,11 +130,10 @@ const runZhenxianRecast: SkillHandler = (state, general, data) => {
     const turn = state.turnSerial ?? 0
     const phase = currentPhaseKey(state)
     if (general.chengfanRecastPhase !== phase) {
-        general.chengfanRecastPhase = phase
-        general.chengfanRecastValues = []
-        general.chengfanRecastCount = 0
+        // 兜底：没经过 beginActionPhase 的直接调用也按此刻的“志”数快照
+        resetZhenxianPhase(state, general)
     }
-    const limit = general.zhiMarks ?? 0
+    const limit = general.chengfanStartZhi ?? 0
     if (limit <= 0) return { error: '没有“志”，不能重铸' }
     if ((general.chengfanRecastCount ?? 0) >= limit) return { error: `本阶段最多发动${limit}次` }
     const cardId = (data.cardIds ?? [])[0]
@@ -160,17 +147,22 @@ const runZhenxianRecast: SkillHandler = (state, general, data) => {
     general.chengfanRecastValues = [...(general.chengfanRecastValues ?? []), card.value]
     general.chengfanRecastCount = (general.chengfanRecastCount ?? 0) + 1
     const got = draw(state, general, 1)
-    // 与本回合上次重铸的点数相邻 → 获得1个“志”（不超过9）
+    // 本回合第一次重铸没有“上次点数”，不结算“志”；之后相邻 → +1，不相邻 → −1
     const prevValue = general.chengfanLastRecastTurn === turn ? general.chengfanLastRecastValue : undefined
-    let gained = false
-    if (prevValue !== undefined && Math.abs(prevValue - card.value) === 1 && (general.zhiMarks ?? 0) < 9) {
-        general.zhiMarks = (general.zhiMarks ?? 0) + 1
-        gained = true
-    }
+    const adjacent = prevValue !== undefined && Math.abs(prevValue - card.value) === 1
     general.chengfanLastRecastValue = card.value
     general.chengfanLastRecastTurn = turn
-    addLog(state, `【${getGeneralName(general)}】【镇舷】重铸${cardFullName(card)}，摸${got}张牌`
-        + (gained ? `；与上次重铸点数相邻，获得1个“志”（共${general.zhiMarks}个）` : ''))
+    const before = general.zhiMarks ?? 0
+    let changeText = '本回合第一次重铸，不结算“志”'
+    if (prevValue !== undefined) {
+        if (adjacent) general.zhiMarks = Math.min(ZHI_CAP, before + 1)
+        else general.zhiMarks = Math.max(0, before - 1)
+        const gained = adjacent ? general.zhiMarks - before : before - general.zhiMarks
+        changeText = adjacent
+            ? `与上次重铸点数相邻，获得${gained}个“志”（共${general.zhiMarks}个）`
+            : `与上次重铸点数不相邻，失去${gained}个“志”（剩余${general.zhiMarks}个）`
+    }
+    addLog(state, `【${getGeneralName(general)}】【镇舷】重铸${cardFullName(card)}，摸${got}张牌；${changeText}`)
     return
 }
 

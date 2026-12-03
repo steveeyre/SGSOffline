@@ -12,6 +12,7 @@ import { cardFullName, suitSymbol, valueName } from '../card-utils'
 import { getGeneralById, getGeneralName } from '../generals'
 import { pendingCtx, type SkillJudgeType } from '../pending-context'
 import { findJudgeIntervenor, judgeInterveneSkillName } from '../turn-manager'
+import { checkTiandu } from '../turn-judge-phase'
 import { cardCategoryLabel, expAliveIdx, findCardAnywhere, hasSkill, lowValueCard, recoverHp, virtualCardRegistry } from './base'
 import { askLuoying, dealDamage, drawForGeneral, loseHp } from './damage'
 import { expHasAnyCard } from './responses/shared'
@@ -20,7 +21,6 @@ import { expHasAnyCard } from './responses/shared'
 export interface JudgeDeps {
     advanceTurnGuarded: (state: GameState) => void
     calcKillDamage: (state: GameState, attacker: GeneralInstance | null, target?: GeneralInstance | null, attackCard?: Card) => number
-    checkZhuwei: (state: GameState, ...args: any[]) => void
     flipGeneral: (state: GameState, general: GeneralInstance, ...args: any[]) => void
     handleDodgeSucceededAfterRemoval: (state: GameState, ...args: any[]) => void
     maybeShize: (state: GameState, user: GeneralInstance | null | undefined) => void
@@ -85,14 +85,12 @@ export function performSkillJudge(
     // 检查鬼才/缓释
     const intervenor = findJudgeIntervenor(state, judgingGeneral)
     if (intervenor) {
-        // 缓释：由判定角色选择诸葛瑾的一张手牌，而不是诸葛瑾自己选。
+        // 缓释：由诸葛瑾本人决定是否发动并挑牌（技能所有者是诸葛瑾，不是判定者）
         const huanshiOwnerIndex = hasSkill(intervenor, 'zhugejin_huanshi')
             ? state.generals.indexOf(intervenor) : undefined
         state.pendingResponseQueue.unshift({
             type: ResponseType.JUDGE_INTERVENE,
-            targetGeneralIndex: huanshiOwnerIndex !== undefined
-                ? state.generals.indexOf(judgingGeneral)
-                : state.generals.indexOf(intervenor),
+            targetGeneralIndex: state.generals.indexOf(intervenor),
             context: {
                 judgeType,
                 judgingGeneralIndex: state.generals.indexOf(judgingGeneral),
@@ -105,7 +103,7 @@ export function performSkillJudge(
         })
         const skillName = judgeInterveneSkillName(intervenor)
         addLog(state, huanshiOwnerIndex !== undefined
-            ? `【${getGeneralName(judgingGeneral)}】可选择【${getGeneralName(intervenor)}】的一张牌（手牌或装备区）发动【${skillName}】修改判定`
+            ? `【${getGeneralName(intervenor)}】可发动【${skillName}】，选择一张牌（手牌或装备区）修改判定`
             : `【${getGeneralName(intervenor)}】可发动【${skillName}】修改判定`)
         return true // 被介入，等待
     }
@@ -598,6 +596,21 @@ export function resolveSkillJudge(
             addLog(state, `【${name}】【飘零】判定${cardFullName(judgeCard)}为♥`)
             break
         }
+        case 'tiandu_mou': {
+            // 天妒（谋郭嘉）阴：获得判定牌；花色与以此技能弃置过的牌相同则受到1点无来源伤害
+            const tdIdx = state.discard.findIndex(c => c.id === judgeCard.id)
+            if (tdIdx >= 0) {
+                state.discard.splice(tdIdx, 1)
+                judgingGeneral.hand.push(judgeCard)
+                addLog(state, `【${getGeneralName(judgingGeneral)}】【天妒】获得判定牌${cardFullName(judgeCard)}`)
+            }
+            const tdSuits = judgingGeneral.tianduDiscardedSuits ?? []
+            if (tdSuits.includes(String(judgeCard.suit))) {
+                addLog(state, `【${getGeneralName(judgingGeneral)}】【天妒】判定花色与以此法弃置过的牌相同，受到1点伤害`)
+                dealDamage(state, null, judgingGeneral, 1)
+            }
+            break
+        }
         case 'dingpin_sp': {
             // 定品（SP陈群）：黑色则该角色摸已损失体力张牌并封锁，红色则陈群翻面
             checkTiandu(state, judgingGeneral, judgeCard)
@@ -623,25 +636,6 @@ export function resolveSkillJudge(
     maybeJieLeijiAfterJudge(state, judgingGeneral, judgeCard)
     // 落英（界曹植）：判定牌生效后仍在弃牌堆时，其他角色的判定牌可被获得
     askLuoying(state, [judgeCard], judgingGeneral)
-}
-
-export function checkTiandu(state: GameState, general: GeneralInstance, judgeCard: Card): void {
-    deps.checkZhuwei(state, general, judgeCard)
-    const def = getGeneralById(general.generalId)
-    const tiandu = def?.skills.find(s =>
-        s.id === 'guojia_tiandu' || s.id === 'guojia_jie_tiandu' || s.id === 'xizhicai_tiandu')
-    if (!tiandu) return
-    if (!state.discard.includes(judgeCard)) return
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: state.generals.indexOf(general),
-        context: {
-            skillId: tiandu.id,
-            skillName: '天妒',
-            description: `获得判定牌${cardFullName(judgeCard)}`,
-            tianduCardId: judgeCard.id,
-        },
-    })
 }
 
 /**

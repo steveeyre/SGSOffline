@@ -12,7 +12,6 @@ import {
     SkillDefinition,
     CardSuit,
     Card,
-    BasicCardName,
     ResponseType,
     PendingResponse,
     FxEvent,
@@ -21,7 +20,7 @@ import {
 import { getGeneralById, skillMatches } from './generals'
 import { generalHasSkill, type SkillHolder } from './skill-state'
 import { pendingCtx, type PendingContext } from './pending-context'
-import { cardFullName } from './card-utils'
+import { cardFullName, isSlashName } from './card-utils'
 import { recordSkillMeta } from './combat-stats'
 import { inferLogMeta } from './log-meta'
 
@@ -105,6 +104,12 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
     const otherIndices = others.map(({ i }) => i)
 
     switch (ctx.skillId) {
+        case 'liubei_jie_jijiang': {
+            // 激将：边锋先点一张能当【杀】用的牌，再点「发动」
+            const slashes = self.hand.filter(c => isSlashLikeCard(c)).map(c => c.id)
+            if (slashes.length === 0) return null
+            return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: slashes }
+        }
         case 'zhangliao_tuxi': {
             const candidates = others.filter(({ g }) => g.hand.length > 0).map(({ i }) => i)
             if (candidates.length === 0) return null
@@ -145,11 +150,6 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             const candidates = ((ctx.xuanfengCandidates as number[] | undefined) ?? []).filter(i => state.generals[i]?.alive)
             if (candidates.length === 0) return null
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
-        }
-        case 'fazheng_xuanhuo': {
-            // 受牌者的选项询问带 options，已在上面排除；这里只剩法正本人发起
-            if (otherIndices.length === 0) return null
-            return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }
         }
         // ── 确认后立刻选一名角色（目标集合由询问上下文直接给出） ──
         case 'kanze_xiashu':
@@ -193,7 +193,8 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             if (self.hand.length === 0) return null
             return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id) }
         }
-        case 'litong_tuifeng': {
+        case 'litong_tuifeng':
+        case 'litong_jie_tuifeng': {
             if (self.hand.length === 0) return null
             return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id) }
         }
@@ -215,6 +216,16 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
                 cardSelectOnActivate: true, minCards: 1, maxCards: self.hand.length,
                 candidateCardIds: self.hand.map(c => c.id),
             }
+        }
+        case 'lvboshe_qingjun': {
+            if (otherIndices.length === 0) return null
+            return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }
+        }
+        case 'wangji_jie_qizhi': {
+            const candidates = ((ctx.qizhiJieCandidates as number[] | undefined)
+                ?? otherIndices).filter(i => state.generals[i]?.alive)
+            if (candidates.length === 0) return null
+            return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
         }
         default:
             return null
@@ -259,7 +270,7 @@ export function toClientView(
             alive: g.alive,
             hasActed: g.hasActed,
             awakened: g.awakened,
-            loyaltyCard: g.loyaltyCard,
+            zhongyiCards: g.zhongyiCards,
             skillsUsedThisTurn: g.skillsUsedThisTurn,
             usedLimitedSkills: g.usedLimitedSkills,
             shuzhiLimited: g.shuzhiLimited,
@@ -282,6 +293,7 @@ export function toClientView(
             lieMarks: g.lieMarks,
             juzhanYang: g.juzhanYang,
             acquiredSkills: g.acquiredSkills,
+            tempSkills: g.tempSkills,
             lostSkills: g.lostSkills,
             // 智迟：免疫只在“受伤所在回合”内有效
             zhichiImmune: g.zhichiImmuneTurn !== undefined
@@ -358,6 +370,7 @@ export function toClientView(
         activeGeneralIndex: state.activeGeneralIndex,
         turnSerial: state.turnSerial,
         attackUsedThisTurn: state.attackUsedThisTurn,
+        slashUsedThisTurn: state.slashUsedThisTurn,
         pendingResponse: describePendingResponse(state, state.pendingResponseQueue[0]),
         negateWindow: state.negateWindow ? {
             trickCardName: state.negateWindow.trickCardName,
@@ -460,6 +473,8 @@ export type RangeSubject = SkillHolder & {
     qimouDistanceReduce?: number
     fenxunTargetIndex?: number
     weikuiTargetSeat?: number
+    /** 龙烬（界赵云）：觉醒后剩余回合数，>0 时计算与其他角色的距离视为 1 */
+    longjinTurnsLeft?: number
     infiniteRangePhase?: boolean
     dufengBonus?: number
     shizeBonus?: number
@@ -497,8 +512,7 @@ export function getAttackRange(
     if (hasSkillOnGeneral(attacker, 'machao_mashu')
         || hasSkillOnGeneral(attacker, 'pangde_mashu')
         || hasSkillOnGeneral(attacker, 'madai_mashu')
-        || hasSkillOnGeneral(attacker, 'machao_zhuan_mashu')
-        || hasSkillOnGeneral(attacker, 'lvbu_jing_mashu')) apply('马术', -1)
+        || hasSkillOnGeneral(attacker, 'machao_zhuan_mashu')) apply('马术', -1)
 
     // 镇卫（文聘 / 文聘-竞）：对方计算与己方其他角色距离+1
     const wenpinAlly = allGenerals.find(g =>
@@ -525,6 +539,11 @@ export function getAttackRange(
         && allGenerals.indexOf(target) === attacker.weikuiTargetSeat
         && effectiveDist > 1) {
         apply('伪溃', 1 - effectiveDist)
+    }
+
+    // 龙烬（界赵云）：觉醒后的五个回合内，计算与其他角色的距离视为1
+    if ((attacker.longjinTurnsLeft ?? 0) > 0 && effectiveDist > 1) {
+        apply('龙烬', 1 - effectiveDist)
     }
 
     // 千驹（曹休）：计算与其他角色的距离-X（X为已损失的体力值）
@@ -581,6 +600,8 @@ export const hasSkillOnGeneral = generalHasSkill
  * 默认等于当前体力值；界周瑜【英姿】改为等于体力上限
  */
 export function getHandLimit(general: GeneralInstance): number {
+    // 怀兵（SP刘封）：本回合弃牌阶段的手牌上限「改为」红色牌数量
+    if (general.huaibingCount !== undefined) return Math.max(0, general.huaibingCount)
     // 亢锐（张翼-竞）：本回合造成伤害后手牌上限为0
     if (general.kangruiHandLimitZero) return 0
     let delta = general.handLimitDelta ?? 0
@@ -588,6 +609,8 @@ export function getHandLimit(general: GeneralInstance): number {
     if (hasSkillOnGeneral(general, 'shanzhangliao_zhengbing')) delta += general.zhengbinHandLimit ?? 0
     // 佐军（谋沮授）：被标记的牌不计入手牌上限
     delta += general.hand.filter(c => c.zuojunTagged).length
+    // 锦帆（星甘宁）：“铃”在引擎里仍留在 hand，但不属于手牌，不计入手牌上限
+    delta += (general.lingCards ?? []).filter(c => general.hand.some(h => h.id === c.id)).length
     // 永久上限修正（流矢/魄袭等）：不随回合清零
     delta -= general.handLimitPenalty ?? 0
     // 巨贾（糜竺）：手牌上限+X（X 为体力上限）
@@ -610,6 +633,8 @@ export function getHandLimit(general: GeneralInstance): number {
     delta -= general.yinglueDiscardPenalty ?? 0
     // 克己②（谋吕蒙）：手牌上限+X（X为护甲值）
     if (hasSkillOnGeneral(general, 'lvmeng_mou_keji')) delta += general.armorPoints ?? 0
+    // 润微（陆郁生）：本阶段手牌上限±1
+    delta += general.runweiDelta ?? 0
     // 急攻（郭图逢纪）：本回合手牌上限等于本阶段造成的伤害值
     if (general.jigongActive) return Math.max(0, (general.damageDealtThisTurn ?? 0) + delta)
     if (general.handLimitOverride !== undefined) {
@@ -632,18 +657,12 @@ export function getHandLimit(general: GeneralInstance): number {
     if (general.slashNotInHandLimit) {
         limit += general.hand.filter(isSlashLikeCard).length
     }
-    // 腹鳞（李严）：你于回合内获得的牌不计入本回合的手牌上限
-    if (hasSkillOnGeneral(general, 'liyan_fulin')) limit += general.gainedCardsThisTurn ?? 0
     return Math.max(0, limit + delta)
 }
 
-/** 牌名是否为【杀】（含火杀/雷杀/冰杀/刺杀） */
+/** 牌名是否为【杀】（含火杀/雷杀/冰杀/刺杀）；名单唯一来源在 card-utils */
 export function isSlashLikeCard(card: Card): boolean {
-    return card.name === BasicCardName.ATTACK
-        || card.name === BasicCardName.FIRE_SLASH
-        || card.name === BasicCardName.THUNDER_SLASH
-        || card.name === BasicCardName.ICE_SLASH
-        || card.name === BasicCardName.ASSASSINATE
+    return isSlashName(card.name)
 }
 
 /**

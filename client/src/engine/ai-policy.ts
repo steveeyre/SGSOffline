@@ -6,10 +6,11 @@
  * 的调用方重新进入本函数，用最新的手牌与公开信息重新评分。
  */
 import {
-    BasicCardName, Card, CardCategory, EquipmentCardName, EquipSlot, GameState,
+    BasicCardName, Card, EquipmentCardName, EquipSlot, GameState,
     SeatRole, TrickCardName,
 } from 'sgsoffline-shared'
 import { DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
+import { isDodgeCard as isDodge, isPeachCard as isPeach, isSlashCard } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
 export type PlanKind = 'value' | 'control' | 'burst' | 'defense'
@@ -43,6 +44,13 @@ export const BASE_SCORE = {
     barbarians: 45,
     arrows: 45,
     borrow_sword: 40,
+    // 爬塔模式专属锦囊（加牌池）
+    binglin: 58,
+    chuyi: 46,
+    shushang: 34,
+    shuiyan: 52,
+    chenhuo: 48,
+    tuixin: 50,
     skill: 60,
 } as const
 
@@ -65,20 +73,6 @@ export const EQUIP_BASE: Record<string, number> = {
     [EquipmentCardName.FANGTIAN_HALBERD]: 30,
     [EquipmentCardName.ZHUQUE_FAN]: 40,
     [EquipmentCardName.KYLIN_BOW]: 30,
-}
-
-const SLASH_NAMES: string[] = [BasicCardName.ATTACK, BasicCardName.FIRE_SLASH, BasicCardName.THUNDER_SLASH]
-
-function isSlash(card: Card): boolean {
-    return card.category === CardCategory.BASIC && SLASH_NAMES.includes(card.name)
-}
-
-function isDodge(card: Card): boolean {
-    return card.category === CardCategory.BASIC && card.name === BasicCardName.DODGE
-}
-
-function isPeach(card: Card): boolean {
-    return card.category === CardCategory.BASIC && card.name === BasicCardName.PEACH
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -154,7 +148,7 @@ export function deckInfo(state: GameState, own: GeneralView): DeckInfo {
     const visible = publicCards.length + own.hand.length
     const unseen = Math.max(1, DECK_SIZE - visible)
     const seenDodge = publicCards.filter(isDodge).length + own.hand.filter(isDodge).length
-    const seenSlash = publicCards.filter(isSlash).length + own.hand.filter(isSlash).length
+    const seenSlash = publicCards.filter(isSlashCard).length + own.hand.filter(isSlashCard).length
     const dodgeDensity = Math.max(0, KEY_CARD_COUNTS.dodge - seenDodge) / unseen
     const slashDensity = Math.max(0, KEY_CARD_COUNTS.slash - seenSlash) / unseen
     return {

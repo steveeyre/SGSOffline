@@ -11,6 +11,15 @@ function legacyKeyFor(key: string): string | null {
     return key.startsWith(NEW_PREFIX) ? LEGACY_PREFIX + key.slice(NEW_PREFIX.length) : null
 }
 
+/** 取 localStorage：不存在（服务端渲染、隐私模式访问抛错）时返回 null，调用方自行降级 */
+export function safeStorage(): Storage | null {
+    try {
+        return typeof localStorage !== 'undefined' ? localStorage : null
+    } catch {
+        return null
+    }
+}
+
 /** 读键：新键缺失时回退旧键，并把它迁到新键 */
 export function readStorageItem(store: Storage, key: string): string | null {
     const raw = store.getItem(key)

@@ -7,12 +7,14 @@
  */
 import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, EquipmentCardName, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
-import { cardFullName, isStabSlash } from '../card-utils'
+import { cardFullName, hasBaguaArmor, isStabSlash } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import { noteDecline } from '../public-events'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
-import { currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, zhenyuBlockedReason } from './base'
+import { currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
+import { wanshaSpConvertsCard } from './brawl12-skills'
+import { yujinBlocks } from './brawl17-skills'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { maybeTriggerLeiji, performSkillJudge } from './judge'
@@ -24,13 +26,13 @@ export interface DodgeResponseDeps {
     applyDongxuDodge: (state: GameState, general: GeneralInstance, data: C2S_Respond) => { error: string } | void
     applyZhendanRespond: (state: GameState, general: GeneralInstance, cardId: string | undefined, need: BasicCardName) => { error: string } | void
     blockedByQianxi: (general: GeneralInstance, card: Card) => boolean
-    calcKillDamage: (state: GameState, attacker: GeneralInstance | null, target?: GeneralInstance | null, attackCard?: Card) => number
+    /** preview=true 只算伤害不消耗一次性加成：武器询问里用它做预览，结算时再真实计算 */
+    calcKillDamage: (state: GameState, attacker: GeneralInstance | null, target?: GeneralInstance | null, attackCard?: Card, preview?: boolean) => number
     discardRandomHandCardOf: (state: GameState, picker: GeneralInstance, victim: GeneralInstance) => Card | undefined
     handleDodgeSucceededAfterRemoval: (state: GameState, general: GeneralInstance, ctx: PendingContext) => void
     markPlayedBasic: (general: GeneralInstance, card: Card) => void
     maybeZhongyong: (state: GameState, attackerIdx: number, targetIdx: number, ctx: PendingContext) => void
     noteSlashTargetResolved: (state: GameState, card: Card | undefined) => void
-    queueXuanhuoResume: (state: GameState, ctx: { xuanhuoResumeIndex?: number }) => void
     slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean) => any
     startXiaofanResponse: (state: GameState, general: GeneralInstance, pending: PendingResponse, kind: 'dodge' | 'slash' | 'peach') => { error: string } | void
     triggerChongzhen: (state: GameState, owner: GeneralInstance, card: Card, opponentIndex: number) => void
@@ -203,7 +205,9 @@ export function handleDodgeResponse(
         const aocaiCtx = ctx
         if (aocaiCtx.aocaiTried) return { error: '本次响应已使用过【傲才】' }
         aocaiCtx.aocaiTried = true
-        const top = state.deck.splice(0, Math.min(2, state.deck.length))
+        // 界傲才：无手牌时改为观看四张
+        const aocaiCount = hasSkill(targetGeneral, 'zhugeke_jie_aocai') && targetGeneral.hand.length === 0 ? 4 : 2
+        const top = state.deck.splice(0, Math.min(aocaiCount, state.deck.length))
         const usable = top.find(c => isCardUsableAsDodge(targetGeneral, c) && !deps.blockedByQianxi(targetGeneral, c))
         if (!usable) {
             state.deck.unshift(...top)
@@ -280,6 +284,10 @@ export function handleDodgeResponse(
         if (!hasBaguaArmor(targetGeneral)) return { error: '未装备八卦阵' }
         // 青釭剑无视防具
         if (attacker?.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD) return { error: '青釭剑无视防具，无法使用八卦阵' }
+        // 陷阵（界高顺）：拼点赢后对其使用牌无视防具
+        if (xianzhenIgnoresArmor(state, attacker, targetGeneral)) {
+            return { error: '【陷阵】无视防具，无法使用八卦阵' }
+        }
         if (ctx.eightTrigramsUsed) return { error: '本次响应已使用过【八卦阵】' }
         if (state.deck.length === 0) return { error: '牌堆为空' }
         ;ctx.eightTrigramsUsed = true
@@ -293,6 +301,13 @@ export function handleDodgeResponse(
         const card = targetGeneral.hand[cardIdx]
 
         if (!isCardUsableAsDodge(targetGeneral, card)) return { error: '此牌不能当【闪】使用' }
+        // 诱进（谋陆逊）：本回合不能打出点数小于拼点牌的手牌
+        const yujinDodge = yujinBlocks(targetGeneral, state, card)
+        if (yujinDodge) return { error: yujinDodge }
+        // 完杀（SP贾诩）：其回合内其他角色的红色基本牌均视为【杀】，不能当【闪】打出
+        if (wanshaSpConvertsCard(state, targetGeneral, card)) {
+            return { error: '【完杀】：红色基本牌视为【杀】，不能当【闪】使用' }
+        }
         if (deps.blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
 
         targetGeneral.hand.splice(cardIdx, 1)
@@ -331,7 +346,7 @@ export function handleDodgeResponse(
 export function handleDodgeSucceeded(
     state: GameState,
     targetGeneral: GeneralInstance,
-    ctx: { attackerGeneralIndex: number; attackCard?: Card; xuanhuoResumeIndex?: number }
+    ctx: { attackerGeneralIndex: number; attackCard?: Card }
 ): void {
     // 先移除 DODGE pending（必须在 unshift 武器效果之前，否则 shift 会移错对象）
     state.pendingResponseQueue.shift()
@@ -357,7 +372,6 @@ export function handleDodgeSucceeded(
                 count: 1, mode: 'discard',
                 candidateCardIds: targetGeneral.hand.map(c => c.id),
                 stabAttackerIndex: ctx.attackerGeneralIndex,
-                stabXuanhuoResumeIndex: ctx.xuanhuoResumeIndex,
                 attackCard: ctx.attackCard,
             },
         })
@@ -372,7 +386,6 @@ function handleDodgeFailed(
     ctx: {
         attackerGeneralIndex: number
         attackCard?: Card
-        xuanhuoResumeIndex?: number
         mingceJieOwnerIndex?: number
     }
 ): void {
@@ -415,7 +428,6 @@ function handleDodgeFailed(
                     skillName: '寒冰剑',
                     description: `弃【${getGeneralName(targetGeneral)}】2张牌，不造成伤害`,
                     targetIndex: state.generals.indexOf(targetGeneral),
-                    killDamage: 1,
                     attackCard: ctx.attackCard,
                 },
             })
@@ -440,7 +452,7 @@ function handleDodgeFailed(
                         skillName: '麒麟弓',
                         description: `是否弃置【${getGeneralName(targetGeneral)}】装备区的一张牌？`,
                         targetIndex: state.generals.indexOf(targetGeneral),
-                        killDamage: deps.calcKillDamage(state, attacker, targetGeneral, ctx.attackCard),
+                        killDamage: deps.calcKillDamage(state, attacker, targetGeneral, ctx.attackCard, true),
                         attackCard: ctx.attackCard,
                         anyEquip: true,
                         equipSlots,
@@ -454,7 +466,8 @@ function handleDodgeFailed(
         if (hasPlus || hasMinus) {
             consumeSkillUse(state, attacker, 'weapon:kylin_bow')
             state.pendingResponseQueue.shift()
-            const killDamage = deps.calcKillDamage(state, attacker, targetGeneral, ctx.attackCard)
+            // 只做预览：真正伤害在弃马 / 放弃后结算时重算，避免询问期就消耗一次性加成
+            const killDamage = deps.calcKillDamage(state, attacker, targetGeneral, ctx.attackCard, true)
             if (hasPlus && hasMinus) {
                 // 两匹马，需要选择
                 state.pendingResponseQueue.unshift({
@@ -511,12 +524,6 @@ function handleDodgeFailed(
         })
     }
     deps.noteSlashTargetResolved(state, ctx.attackCard)
-    deps.queueXuanhuoResume(state, ctx)
-}
-
-export function hasBaguaArmor(general: GeneralInstance): boolean {
-    if (general.equip.armor) return general.equip.armor.name === EquipmentCardName.EIGHT_TRIGRAMS
-    return hasSkill(general, 'wolong_bazhen')
 }
 
 export function isCardUsableAsDodge(general: GeneralInstance, card: Card): boolean {

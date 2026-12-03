@@ -35,18 +35,26 @@ import { check, finishChecks } from '../harness'
  */
 const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     'caocao_jie_qingzheng', 'caocao_jie_shuzhi',
+    // 行殇 / 放逐只有界曹丕有（普通曹丕未实装），潜龙按 id 授予这两条
+    'caopi_jie_xingshang', 'caopi_jie_fangzhu',
     'caozhi_jie_chengzhang', 'caozhi_jie_jiushi', 'caozhi_jie_luoying',
+    // 祸首 / 再起只有界孟获有（本体孟获未实装）
+    'menghuo_jie_huoshou', 'menghuo_jie_zaiqi',
+    // 竭战 / 龙烬只有界赵云有（幻赵云改名而来，本体赵云是诈夺）
+    'zhaoyun_jie_jiezhan', 'zhaoyun_jie_longjin',
     'caoxiu_jie_qingxi',
     'caiwenji_jie_beige', 'caiwenji_jie_duanchang',
     'dianwei_jie_ninge', 'dianwei_jie_qiangxi',
     'diaochan_jie_lihun', 'diaochan_jie_qiaoji',
-    'ganning_jie_fenwei', 'ganning_jing_fenwei',
+    'ganning_jie_fenwei',
     'guanyu_jie_yijue',
     'guotu_jie_jigong', 'guotu_jie_shifei',
     'jiangwan_jing_shengxi', 'jiangwan_jing_shoucheng', 'jiangwan_jing_jincui',
     'lusu_jie_dimeng', 'lusu_jie_haoshi',
     'lusu_jing_tamo', 'lusu_jing_dingzhou', 'lusu_jing_zhimeng',
-    'lvbu_jie_liyu', 'lvbu_jing_mashu', 'lvbu_jing_xiaoxiong', 'lvbu_jing_zhanshen',
+    'lvbu_jie_liyu', 'lvbu_jing_xiaoxiong', 'lvbu_jing_zhanshen',
+    // 激将只有界刘备有：本体刘备没有同名技能，没有可复用的基实现
+    'liubei_jie_jijiang',
     'lvmeng_jie_botu', 'lvmeng_jie_gongxin', 'lvmeng_jie_keji', 'lvmeng_jie_qinxue',
     'luxun_jie_lianying', 'luxun_jie_qianxun',
     'simayi_jing_cangqi', 'simayi_jing_jiaozhao',
@@ -57,8 +65,12 @@ const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     'wuguotai_jie_ganlu', 'wuguotai_jie_buyi',
     'xiaoqiao_jie_piaoling',
     'wolong_jie_cangzhuo',
+    // 卧龙诸葛本体已删除：八阵 / 火计 / 看破只剩界版定义，基 id 归一到幽灵 id
+    'wolong_jie_bazhen', 'wolong_jie_huoji', 'wolong_jie_kanpo',
     // 刘禅整体升级为界刘禅后不再有基武将：两个技能都是界版独有
     'liushan_jie_xiangle', 'liushan_jie_fangquan',
+    // 法正删除本体后只剩界法正：恩怨的基 id 不再有定义，界版独有
+    'fazheng_jie_enyuan',
 ])
 
 const defs = new Map<string, { general: string; description: string }[]>()

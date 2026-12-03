@@ -45,7 +45,7 @@ export interface DeployState {
     coolDeployed: boolean
 }
 
-/** 奇技候选：从洛书池武将技能中随机抽出的额外技能 */
+/** 奇技候选：从乱斗池武将技能中随机抽出的额外技能 */
 export interface OddityOption {
     /** 技能 id，选定后写入武将的 acquiredSkills */
     skillId: string
@@ -182,6 +182,8 @@ export interface GameState {
     roundState: RoundState
 
     attackUsedThisTurn: number
+    /** 本回合使用过的【杀】张数（含「不计入次数限制」的【杀】）；酒的加伤绑定到这个序号 */
+    slashUsedThisTurn?: number
     /** 模式自定义的特殊行动队列（爬塔虎牢关的吕布插入行动等） */
     specialActions?: SpecialActionRule[]
     /** 待响应队列（队首为当前需响应的事件） */
@@ -246,6 +248,38 @@ export interface GameState {
     roundSerial?: number
     /** 本轮已行动过的角色下标 */
     roundSeen?: number[]
+    /** 本回合被使用过的牌名（天启：本回合被使用过牌名的牌） */
+    usedCardNamesThisTurn?: string[]
+    /** 本回合是否有角色进入过濒死状态（定安：有则本回合不再发动） */
+    dyingTurnSerial?: number
+    /** 犷骜（文钦）：用【杀】被暂时挂起、等待追加目标 / 无效目标确认的那次用牌 */
+    pendingKuangaoUse?: {
+        playerId: string
+        cardId: string
+        baseTargets: number[]
+        extra?: Record<string, unknown>
+        extraTarget?: number
+        invalid?: number[]
+    }
+    /** 本回合成为过牌的目标的角色下标（彗企 / 偕举判定用） */
+    targetedIndices?: number[]
+    /** 上面那组记录对应的回合序号 */
+    targetedTurn?: number
+    /** 本回合各牌名被使用的次数（定安：一个牌名每回合第二次被使用） */
+    cardNameUses?: { turn: number; counts: Record<string, number> }
+    /**
+     * 延时拼点：拼点牌扣置并移出游戏，满足条件时才公开结果。
+     * 回合结束时仍未公开的，在 finishTurnMeta 里移回弃牌堆且不执行后续。
+     */
+    delayedPindians?: Array<{
+        initiatorIndex: number
+        opponentIndex: number
+        initiatorCard: Card
+        opponentCard: Card
+        skillId: string
+        skillName: string
+        extra?: Record<string, unknown>
+    }>
     /** 本回合各角色击杀数（按下标）与死亡总数（戚乱） */
     turnKillCounts?: number[]
     turnDeathCount?: number

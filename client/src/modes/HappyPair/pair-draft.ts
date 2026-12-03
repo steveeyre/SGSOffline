@@ -8,7 +8,7 @@ import { LANDLORD_EXCLUDED_GENERAL_IDS } from '../FightTheLandlord/landlord-draf
 /** 欢乐成双剔除的武将（与斗地主一致） */
 export const PAIR_EXCLUDED_GENERAL_IDS = LANDLORD_EXCLUDED_GENERAL_IDS
 
-/** 欢乐成双武将池：乱斗池去掉文聘、诸葛瑾 */
+/** 欢乐成双武将池：乱斗池去掉文聘-竞、诸葛瑾 */
 export function getPairGeneralPool(): GeneralDefinition[] {
     return getGeneralPool('brawl').filter((g) => !PAIR_EXCLUDED_GENERAL_IDS.includes(g.id))
 }

@@ -231,9 +231,7 @@ export function continueDelayedTrickJudge(
                 ? state.generals.indexOf(intervenor) : undefined
             state.pendingResponseQueue.unshift({
                 type: ResponseType.JUDGE_INTERVENE,
-                targetGeneralIndex: huanshiOwnerIndex !== undefined
-                    ? state.generals.indexOf(general)
-                    : state.generals.indexOf(intervenor),
+                targetGeneralIndex: state.generals.indexOf(intervenor),
                 context: {
                     judgingGeneralIndex: ctx.judgingGeneralIndex,
                     judgeCardId: judgeCard.id,

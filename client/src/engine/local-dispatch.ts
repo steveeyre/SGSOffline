@@ -50,7 +50,7 @@ import {
 } from '../modes/HappyPair/pair-match'
 import { aiPairDraft } from '../modes/HappyPair/pair-draft'
 import { pairSeatsOf } from '../modes/HappyPair/pair-draft'
-import { readStorageItem, removeStorageItem } from './storage-keys'
+import { readStorageItem, removeStorageItem, safeStorage } from './storage-keys'
 import { getSettings, saveSettings } from './settings'
 import type { BattleResult, BattleSession } from '../modes/Roguelike/roguelike-battle'
 
@@ -1041,16 +1041,8 @@ export interface ResumeInfo {
     savedAt: number
 }
 
-function resumeStorage(): Storage | null {
-    try {
-        return typeof localStorage !== 'undefined' ? localStorage : null
-    } catch {
-        return null
-    }
-}
-
 function readResumeSave(): ResumeSave | null {
-    const store = resumeStorage()
+    const store = safeStorage()
     if (!store) return null
     try {
         const raw = readStorageItem(store, RESUME_KEY)
@@ -1070,7 +1062,7 @@ function clearResumeSave(): void {
         clearTimeout(resumeSaveTimer)
         resumeSaveTimer = null
     }
-    const store = resumeStorage()
+    const store = safeStorage()
     if (store) removeStorageItem(store, RESUME_KEY)
 }
 
@@ -1080,7 +1072,7 @@ function flushResumeSave(): void {
         resumeSaveTimer = null
     }
     const state = activeGame
-    const store = resumeStorage()
+    const store = safeStorage()
     if (!state || !store) return
     if (state.phase === GamePhase.GAME_OVER) {
         removeStorageItem(store, RESUME_KEY)

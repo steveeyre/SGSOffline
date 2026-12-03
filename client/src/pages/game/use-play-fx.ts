@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { GameStateClientView, GeneralClientView, LogEntry } from 'sgsoffline-shared'
 import type { FxHandle, LineTone } from '../../fx/FxLayer'
 import { centerIn } from '../../fx/measure'
+import type { Pt } from '../../fx/measure'
 import { cardNameOf } from '../../engine/card-utils'
 import { getSkillDefById } from '../../engine/generals'
 import type { SfxKind } from '../../audio/sfx'
@@ -23,6 +24,20 @@ function lineToneOf(cardName: string): LineTone {
     return 'trick'
 }
 
+/** 一次事件批内复用测量结果：同一武将只量一次，避免反复读取布局 */
+function makePointCache(fxRoot: HTMLDivElement) {
+    const scope = fxRoot.closest('.game-main')
+    const cache = new Map<number, Pt | null>()
+    return (i: number): Pt | null => {
+        if (cache.has(i)) return cache.get(i) ?? null
+        const point = scope
+            ? centerIn(scope.querySelector(`[data-general-index="${i}"]`), fxRoot)
+            : null
+        cache.set(i, point)
+        return point
+    }
+}
+
 export function usePlayFx({
     fxRef, gameState, generals, log, sfx, setPlayBanner,
 }: {
@@ -42,17 +57,15 @@ export function usePlayFx({
     const killTurn = useRef<{ turn: number; actors: Set<number> } | null>(null)
 
     // 表现层：从施法者面板画一条引导线到目标，并让一张牌飞过去
-    const castVisual = (fromIdx: number, target: number, name: string, tone: LineTone) => {
+    const castVisual = (fromIdx: number, target: number, name: string, tone: LineTone, pointAt: (i: number) => Pt | null) => {
         const fxRoot = fxRef.current?.root()
         if (!fxRoot || fromIdx < 0) return
-        const scope = fxRoot.closest('.game-main')
-        const panelAt = (i: number) => centerIn(scope?.querySelector(`[data-general-index="${i}"]`), fxRoot)
-        const from = panelAt(fromIdx)
+        const from = pointAt(fromIdx)
         if (!from) return
-        const to = target >= 0 ? panelAt(target) : centerIn(fxRoot, fxRoot)
+        const to = target >= 0 ? pointAt(target) : centerIn(fxRoot, fxRoot)
         if (!to) return
-        void fxRef.current?.drawLine({ from, to, tone })
-        void fxRef.current?.flyCard({ from, to, label: name })
+        // 一整组（线 + 飞牌 + 标签）交给调度器：并发封顶，追不上就丢
+        fxRef.current?.cast({ from, to, tone, label: name })
     }
 
     useEffect(() => {
@@ -62,10 +75,7 @@ export function usePlayFx({
         lastFxSeq.current = list[list.length - 1].seq
         fxHandled.current = true
         const fxRoot = fxRef.current?.root()
-        const scope = fxRoot?.closest('.game-main')
-        const panelPoint = (i: number) => (fxRoot
-            ? centerIn(scope?.querySelector(`[data-general-index="${i}"]`), fxRoot)
-            : null)
+        const panelPoint = fxRoot ? makePointCache(fxRoot) : () => null
 
         // 同一批事件中若目标已被 3 点以上伤害击毙，无双与击杀合并为一次特效
         const dyingTargets = new Set<number>()
@@ -123,14 +133,31 @@ export function usePlayFx({
                 sfx('damage')
                 continue
             }
+            if (e.kind === 'damage') {
+                const at = target >= 0 ? panelPoint(target) : null
+                if (at) void fxRef.current?.hit(at, 'damage')
+                continue
+            }
             if (e.actor === undefined) continue
             if (e.kind === 'use' && e.cardName) {
-                castVisual(e.actor, target, cardNameOf(e.cardName), lineToneOf(e.cardName))
+                const name = cardNameOf(e.cardName)
+                // 【无懈可击】单独走一套：冷青光带 + 飞牌，反制无懈时界面再放全屏闪白与「反制」大字
+                if (name === '无懈可击') {
+                    const from = panelPoint(e.actor)
+                    const to = target >= 0 ? panelPoint(target) : (fxRoot ? centerIn(fxRoot, fxRoot) : null)
+                    if (from && to) {
+                        void fxRef.current?.negateCast({ from, to, counter: e.counter === true })
+                    }
+                    sfx('skill')
+                    setPlayBanner({ name: e.counter ? '反制 · 无懈可击' : name, key: Date.now() })
+                    continue
+                }
+                castVisual(e.actor, target, name, lineToneOf(e.cardName), panelPoint)
                 sfx('play')
-                setPlayBanner({ name: cardNameOf(e.cardName), key: Date.now() })
+                setPlayBanner({ name, key: Date.now() })
             } else if (e.kind === 'skill' && e.skillName) {
                 const name = getSkillDefById(e.skillName)?.name ?? e.skillName
-                castVisual(e.actor, target, name, 'skill')
+                castVisual(e.actor, target, name, 'skill', panelPoint)
                 sfx('skill')
             }
         }
@@ -150,10 +177,12 @@ export function usePlayFx({
         // 日志只负责补充结构化动效；语义信息由写入边界生成的 meta 提供
         const meta = latest.meta
         if (!meta) return
+        const logRoot = fxRef.current?.root()
+        const logPoint = logRoot ? makePointCache(logRoot) : () => null
         if (meta.visual === 'use' && meta.actorSeat !== undefined && meta.cardName) {
             const target = meta.targetSeats?.[0] ?? -1
             setFx({ kind: 'pointer', target, from: meta.actorSeat, card: meta.cardName, key: Date.now() })
-            castVisual(meta.actorSeat, target, meta.cardName, lineToneOf(meta.cardName))
+            castVisual(meta.actorSeat, target, meta.cardName, lineToneOf(meta.cardName), logPoint)
             sfx('play')
             setPlayBanner({ name: meta.cardName, key: Date.now() })
             return
@@ -161,7 +190,7 @@ export function usePlayFx({
         if (meta.visual === 'skill' && meta.actorSeat !== undefined && meta.skillName) {
             const target = meta.targetSeats?.[0] ?? -1
             setFx({ kind: 'pointer', target, from: meta.actorSeat, card: meta.skillName, key: Date.now() })
-            castVisual(meta.actorSeat, target, meta.skillName, 'skill')
+            castVisual(meta.actorSeat, target, meta.skillName, 'skill', logPoint)
             sfx('skill')
             return
         }

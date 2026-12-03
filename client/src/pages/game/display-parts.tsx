@@ -12,6 +12,7 @@ import { GENERAL_IMAGE } from '../../data/generalImages'
 import { CARD_TOOLTIP } from '../../data/tooltipData'
 import { GENERALS } from '../../engine/generals'
 import { cardNameOf, suitSymbol, valueName } from '../../engine/card-utils'
+import './card-face.css'
 /** 武将显示名统一取 generals.ts，避免同一武将在选将页与对战页显示不同名字 */
 export const GENERAL_NAMES: Record<string, string> = Object.fromEntries(GENERALS.map((def) => [def.id, def.name]))
 export const GENERAL_NAME_SET = new Set(Object.values(GENERAL_NAMES))
@@ -162,6 +163,17 @@ export function GeneralPanel({
                     废判
                 </span>
             )}
+            {(general.zhongyiCards?.length ?? 0) > 0 && (() => {
+                const zyCards = general.zhongyiCards!
+                const zyNames = zyCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
+                return (
+                    <span className="chain-badge"
+                        style={{ left: '-4px', right: 'auto', top: '72px', color: '#ffd0d0', borderColor: '#a85050', boxShadow: '0 0 8px rgba(200,90,90,0.45)' }}
+                        title={`忠义：武将牌上有 ${zyCards.length} 张“忠义”牌——${zyNames}（使用【杀】无视防具且伤害+1，该【杀】结算完毕后置入弃牌堆）`}>
+                        忠义{zyCards.length}
+                    </span>
+                )
+            })()}
             {(general.generalPile?.length ?? 0) > 0 && (() => {
                 const pileCards = general.generalPile!
                 const pileNames = pileCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
@@ -200,7 +212,7 @@ export function GeneralPanel({
             {(general.liangCards ?? 0) > 0 && (
                 <span className="chain-badge"
                     style={{ left: 'auto', right: '-4px', top: '72px', color: '#d8f0b0', borderColor: '#6f9a3c', boxShadow: '0 0 8px rgba(140,190,80,0.4)' }}
-                    title={`屯储：武将牌上有 ${general.liangCards} 张“粮”（有“粮”时不能使用【杀】，可用于发动【输粮】）`}>
+                    title={`屯储：武将牌上有 ${general.liangCards} 张“粮”（可用于发动【输粮】）`}>
                     粮{general.liangCards}
                 </span>
             )}
@@ -268,6 +280,26 @@ export function GeneralPanel({
     )
 }
 
+/** 延时锦囊：牌面走另一套贴图（紫墨雷纹），与普通锦囊区分 */
+const DELAYED_TRICK_NAMES = new Set(['overindulgence', 'supply_shortage', 'lightning'])
+
+/** 牌面类别 → 牌框贴图与角标文字 */
+function cardSkin(card: Card): { skin: 'basic' | 'trick' | 'equip' | 'delayed'; tag: string } {
+    if (card.category === CardCategory.BASIC) return { skin: 'basic', tag: '基' }
+    if (card.category === CardCategory.EQUIPMENT) return { skin: 'equip', tag: '装' }
+    if (DELAYED_TRICK_NAMES.has(card.name)) return { skin: 'delayed', tag: '延' }
+    return { skin: 'trick', tag: '锦' }
+}
+
+/** 牌名字号跟着字数收，避免长名字竖排时溢出错行 */
+function cardNameScale(label: string): number {
+    const n = label.length
+    if (n <= 2) return 1
+    if (n === 3) return 0.82
+    if (n === 4) return 0.66
+    return 0.55
+}
+
 export function PlayingCard({ card, selected, dragging, onClick, dimmed, onTooltipEnter, onTooltipMove, onTooltipLeave, onPointerDown }: {
     card: Card; selected: boolean; dragging?: boolean; onClick?: () => void; dimmed?: boolean;
     onTooltipEnter?: (e: React.MouseEvent) => void;
@@ -276,25 +308,37 @@ export function PlayingCard({ card, selected, dragging, onClick, dimmed, onToolt
     onPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
 }) {
     const red = isRedSuit(card.suit)
-    const categoryCls = card.category === CardCategory.BASIC ? 'card-basic'
-        : card.category === CardCategory.TRICK ? 'card-trick' : 'card-equip'
+    const label = cardNameOf(card.name)
+    const { skin, tag } = cardSkin(card)
+    const pip = suitSymbol(card.suit)
+    const value = valueName(card.value)
     return (
         <div data-card-id={card.id}
-            className={`playing-card ${categoryCls} ${selected ? 'selected' : ''} ${dragging ? 'dragging-source' : ''} ${red ? 'red' : 'black'} ${dimmed ? 'dimmed' : ''}`}
+            className={`playing-card cf cf-${skin} ${selected ? 'selected' : ''} ${dragging ? 'dragging-source' : ''} ${red ? 'red' : 'black'} ${dimmed ? 'dimmed' : ''}`}
+            style={{ '--cf-name-scale': cardNameScale(label) } as React.CSSProperties}
             onClick={onClick}
             onPointerDown={onPointerDown}
             onMouseEnter={onTooltipEnter}
             onMouseMove={onTooltipMove}
             onMouseLeave={onTooltipLeave}
         >
-            <div className="card-corner top">
-                <div className={`card-suit ${red ? 'suit-red' : ''}`}>{suitSymbol(card.suit)}</div>
-                <div className="card-value">{valueName(card.value)}</div>
+            <div className="cf-frame" />
+            <div className="cf-gloss" />
+            <div className="cf-corner top">
+                <span className="cf-num">{value}</span>
+                <span className="cf-pip">{pip}</span>
             </div>
-            <div className="card-seal" />
-            <div className="card-name">{cardNameOf(card.name)}</div>
-            <div className="card-corner bottom">
-                <div className="card-value">{valueName(card.value)}</div>
+            <span className="cf-tag">{tag}</span>
+            <div className="cf-name">{label}</div>
+            {/* 手牌叠压到只露左侧一条时的窄条信息列：花色点数 + 牌名首字 */}
+            <span className="cf-edge" aria-hidden="true">
+                <span className="cf-edge-pip">{pip}</span>
+                <span className="cf-edge-num">{value}</span>
+                <span className="cf-edge-name">{label.slice(0, 1)}</span>
+            </span>
+            <div className="cf-corner bottom">
+                <span className="cf-num">{value}</span>
+                <span className="cf-pip">{pip}</span>
             </div>
         </div>
     )

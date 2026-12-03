@@ -9,21 +9,9 @@ import {
     BasicCardName, Card, CardCategory, CardSuit, GameState, TrickCardName,
 } from 'sgsoffline-shared'
 import { hasSkillOf } from './ai-synergy'
-import { isBlackCard, isSlashCard } from './card-utils'
+import { isBlackCard, isDodgeCard, isPeachCard, isRedCard as isRed, isSlashCard } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
-
-function isDodgeCard(card: Card): boolean {
-    return card.category === CardCategory.BASIC && card.name === BasicCardName.DODGE
-}
-
-function isPeachCard(card: Card): boolean {
-    return card.category === CardCategory.BASIC && card.name === BasicCardName.PEACH
-}
-
-function isRed(card: Card): boolean {
-    return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-}
 
 /**
  * 技能带来的额外保留价值。

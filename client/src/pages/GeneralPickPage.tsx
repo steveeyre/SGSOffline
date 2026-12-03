@@ -10,6 +10,7 @@ import {
     GameStateClientView,
 } from 'sgsoffline-shared'
 import { pickSequenceFor } from '../engine/local-match'
+import ExitHomeButton from '../components/ExitHomeButton'
 import HotseatSplit from './HotseatSplit'
 import './GeneralPickPage.css'
 import './HotseatSplit.css'
@@ -19,6 +20,7 @@ type DeploySelection = {
     flankA?: string
     flankB?: string
 }
+
 
 /** 单方部署面板：普通对局占满全屏，左右手对弈时放进各自的分屏 */
 function DeployPanel({ view, faction }: { view: GameStateClientView; faction: Faction }) {
@@ -57,6 +59,7 @@ function DeployPanel({ view, faction }: { view: GameStateClientView; faction: Fa
         <div className="pick-page">
             <div className="pick-header">
                 <div className="pick-title page-title">部署武将</div>
+                <ExitHomeButton />
                 <div className="pick-turn-info">
                     你是 <span className={faction === Faction.WARM ? 'faction-warm' : 'faction-cool'}>{factionLabel}</span>
                     ，将 3 名武将分配到阵营位置
@@ -169,6 +172,7 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
             <div className="pick-page">
                 <div className="pick-header">
                     <div className="pick-title page-title">武将选择</div>
+                    <ExitHomeButton />
                     {!canChoose && <div className="pick-turn-info">等待暖色方选择先选/让先...</div>}
                 </div>
                 <div className="pick-main">
@@ -228,6 +232,7 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
             <div className="pick-page">
                 <div className="pick-header">
                     <div className="pick-title page-title">武将选择</div>
+                    <ExitHomeButton />
                     <div className="pick-turn-info">
                         <span className={currentFaction === Faction.WARM ? 'faction-warm' : 'faction-cool'}>
                             {currentFaction === Faction.WARM ? '暖色方' : '冷色方'}
@@ -321,6 +326,7 @@ export default function GeneralPickPage() {
             <div className="pick-page">
                 <div className="pick-header">
                     <div className="pick-title page-title">武将部署</div>
+                    <ExitHomeButton />
                     <div className="pick-my-turn-badge" style={{ background: 'rgba(255,180,0,0.15)', color: '#ffb400' }}>👁 观战中</div>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, fontSize: 20, color: '#aaa' }}>

@@ -1,9 +1,21 @@
 /**
- * 检查脚本共用的断言与退出处理。
+ * 检查脚本共用的断言、对局夹具与退出处理。
  *
  * 各检查文件以前各写一份 `check` / `assert`（两种输出格式、三种退出方式），
  * 这里统一为一种实现：失败计数集中在这里，结束时调用 finishChecks() 决定退出码。
+ *
+ * 夹具（card / buildMatch / findPending / queue / buildBench）同理：曾经 12 个文件
+ * 各抄一份 `card()`、8 个文件各抄一份 `build()`，改一处口径要改十几遍。
+ * 各文件用 `buildMatch as build` 这类别名导入，调用处保持不变。
  */
+import { BasicCardName, CardCategory, CardSuit, Faction, GamePhase, SeatRole, TrickCardName, TurnPhase } from 'sgsoffline-shared'
+import type { GameState } from 'sgsoffline-shared'
+import { ensureBattleStats } from '../src/engine/combat-stats'
+import { createGeneralInstance } from '../src/engine/game-state'
+import { getGeneralById } from '../src/engine/generals'
+import { AI_PLAYER_ID, createLocalMatch, HUMAN_PLAYER_ID } from '../src/engine/local-match'
+import { pendingCtx } from '../src/engine/pending-context'
+
 export let failures = 0
 
 export function check(name: string, ok: boolean, detail?: unknown): void {
@@ -27,4 +39,77 @@ export function finishChecks(label: string): void {
         process.exit(1)
     }
     console.log(`\n${label}全部通过`)
+}
+
+/** 造一张牌；extra 用来补技能需要的字段 */
+export function card(
+    id: string,
+    name: any,
+    suit: CardSuit | string,
+    value: number,
+    category: any = CardCategory.BASIC,
+    extra: any = {},
+): any {
+    return { id, name, suit, value, category, ...extra }
+}
+
+/**
+ * 3v3 对局夹具：aiIds 坐冷方、humanIds 坐暖方，人类方处于出牌阶段、空牌堆。
+ * 先手方与当前行动武将都指向暖方第一个武将（即 generals[aiIds.length]）。
+ */
+export function buildMatch(humanIds: string[], aiIds: string[], seed = 7): GameState {
+    const state = createLocalMatch(Faction.WARM, seed)
+    state.phase = GamePhase.PLAYING
+    state.turnPhase = TurnPhase.ACTION
+    state.deck = []
+    const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
+    state.generals = [
+        ...aiIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.COOL, roles[i])),
+        ...humanIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, HUMAN_PLAYER_ID, Faction.WARM, roles[i])),
+    ]
+    state.activeGeneralIndex = aiIds.length
+    state.activePlayerFaction = Faction.WARM
+    state.roundState = { roundNumber: 1, firstMover: Faction.WARM, currentActionStep: 3 }
+    state.log = []
+    state.pendingResponseQueue = []
+    ensureBattleStats(state)
+    return state
+}
+
+/** 找出当前挂在队列里的某个技能询问 */
+export const findPending = (state: any, skillId: string) =>
+    state.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === skillId)
+
+/** 待响应队列的简短描述，失败输出里用来看卡在哪一步 */
+export const queue = (state: any) =>
+    state.pendingResponseQueue.map((p: any) => p.type + '/' + (pendingCtx(p).skillId ?? ''))
+
+/**
+ * AI 决策基准对局：固定阵容（张飞/孙权/华佗 对 曹操/甄姬/马超），
+ * 牌堆全是闪、曹操手牌固定一刀一闪一桃一无中。prefix 用来区分各基准的牌 id。
+ */
+export function buildBench(seed: number, prefix = 'bench'): GameState {
+    const state = createLocalMatch(Faction.WARM, seed)
+    state.phase = GamePhase.PLAYING
+    state.turnPhase = TurnPhase.ACTION
+    const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
+    state.generals = [
+        ...['zhangfei', 'sunquan', 'huatuo'].map((id, i) =>
+            createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.COOL, roles[i])),
+        ...['caocao', 'zhenji', 'machao'].map((id, i) =>
+            createGeneralInstance(getGeneralById(id)!, HUMAN_PLAYER_ID, Faction.WARM, roles[i])),
+    ]
+    state.activeGeneralIndex = 0
+    state.activePlayerFaction = Faction.WARM
+    state.roundState = { roundNumber: 1, firstMover: Faction.WARM, currentActionStep: 3 }
+    state.log = []
+    state.deck = Array.from({ length: 30 }, (_, i) =>
+        card(prefix + '-d' + i, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
+    state.generals[0].hand = [
+        card(prefix + '-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card(prefix + '-dodge', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
+        card(prefix + '-peach', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card(prefix + '-draw', TrickCardName.DRAW_TWO, CardSuit.HEART, 8, CardCategory.TRICK),
+    ]
+    return state
 }

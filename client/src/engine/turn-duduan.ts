@@ -26,6 +26,9 @@ import { beginActionPhase } from './turn-action-phase'
 import { enterDiscardPhaseOrSkip } from './turn-discard-phase'
 import { finishTurn } from './turn-finish'
 
+import type { TurnPlanPhase } from 'sgsoffline-shared'
+
+/** 独断四阶段（重排范围） */
 type PhaseKey = 'judge' | 'draw' | 'action' | 'discard'
 
 const PHASES: PhaseKey[] = ['judge', 'draw', 'action', 'discard']
@@ -160,8 +163,23 @@ export function duduanAtTurnEnd(state: GameState, general: GeneralInstance): boo
     }
     const next = plan.order[plan.idx]
     plan.idx += 1
+    if (next === 'end' || next === 'prep') {
+        // 结束阶段交给默认的回合收尾流程执行；准备阶段不会出现在回合尾
+        if (plan.idx >= plan.order.length) general.duduanPlan = undefined
+        return false
+    }
     runPhase(state, general, next)
     return true
+}
+
+/** 秘会（SP貂蝉）：准备阶段结束后由六阶段计划接管，否则照常进入判定阶段 */
+export function planResumeOrJudge(state: GameState): void {
+    const general = getActiveGeneral(state)
+    if (general?.duduanPlan?.sixPhases) {
+        duduanContinue(state, general)
+        return
+    }
+    startJudgePhase(state)
 }
 
 /** 回合已被引擎推进但计划还没跑完时的兜底（advanceAfterTurn 入口） */
@@ -187,8 +205,20 @@ export function duduanContinue(state: GameState, general: GeneralInstance): void
     runPhase(state, general, phase)
 }
 
-function runPhase(state: GameState, general: GeneralInstance, phase: PhaseKey): void {
+function runPhase(state: GameState, general: GeneralInstance, phase: TurnPlanPhase): void {
     switch (phase) {
+        case 'prep': {
+            // 准备阶段只在回合开始时执行，计划里余下的 prep 位置直接略过
+            addLog(state, `【${getGeneralName(general)}】计划中的准备阶段已过`)
+            duduanContinue(state, general)
+            return
+        }
+        case 'end': {
+            // 结束阶段交给回合收尾流程；先清掉计划，避免 duduanAtTurnEnd 再次接管
+            general.duduanPlan = undefined
+            finishTurn(state)
+            return
+        }
         case 'judge': {
             state.turnPhase = TurnPhase.JUDGE
             // 判定区为空时直接续到下一阶段；有延时锦囊则走标准判定链（其内部会回到边界插桩）

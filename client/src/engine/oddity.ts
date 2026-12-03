@@ -13,7 +13,7 @@ export const ODDITY_CHOICES = 3
  * - 主公技（以“主公技”开头的才是真主公技；焚心这类仅在描述中提到主公技的技能仍可入池）
  * 限定技、以及开局补标记的怀橘/袭爵/巨贾可入池：前者按 usedLimitedSkills 正常去重，
  * 后者依赖各模式落座后的开局钩子补标记，钩子已改为同时识别 acquiredSkills。
- * 眩惑（fazheng_xuanhuo）也已入池：出杀后的出牌阶段恢复改为按“当前回合角色”收尾。
+ * 眩惑（界法正的 fazheng_jie_xuanhuo）也已入池：出杀后的出牌阶段恢复改为按“当前回合角色”收尾。
  */
 const EXCLUDED_SKILL_IDS = new Set([
     'doudizhu_feiyang',

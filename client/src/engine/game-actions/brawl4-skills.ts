@@ -5,10 +5,10 @@
  * index.ts / turn-* / damage.ts 调用本文件导出的 maybe* / trigger* 函数。
  */
 import {
-    BasicCardName, Card, CardCategory, GameState, GeneralInstance, ResponseType, TrickCardName,
+    Card, CardCategory, GameState, GeneralInstance, ResponseType, TrickCardName,
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
-import { cardFullName } from '../card-utils'
+import { cardFullName, isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
@@ -165,10 +165,7 @@ export function maybeCaoyingLingrenUse(
     targets: GeneralInstance[],
 ): void {
     if (!hasSkill(general, 'caoying_lingren') || !general.alive) return
-    const isSlash = card.category === CardCategory.BASIC
-        && (card.name === BasicCardName.ATTACK || card.name === BasicCardName.FIRE_SLASH
-            || card.name === BasicCardName.THUNDER_SLASH || card.name === BasicCardName.ICE_SLASH
-            || card.name === BasicCardName.ASSASSINATE)
+    const isSlash = isSlashCard(card)
     const isDamageTrick = card.category === CardCategory.TRICK && DAMAGE_TRICKS.has(String(card.name))
     if (!isSlash && !isDamageTrick) return
     const key = currentPhaseKey(state)
@@ -353,10 +350,7 @@ export function maybeQiaoshiEndPhase(state: GameState, turnOwner: GeneralInstanc
 /** 燕语（界夏侯氏）：本阶段失去【杀】时累计，用于出牌阶段结束时的判定 */
 export function noteYanyuSlashLost(state: GameState, general: GeneralInstance, card: Card): void {
     if (!hasSkill(general, 'xiahoushi_yanyu')) return
-    if (card.category !== CardCategory.BASIC) return
-    if (card.name !== BasicCardName.ATTACK && card.name !== BasicCardName.FIRE_SLASH
-        && card.name !== BasicCardName.THUNDER_SLASH && card.name !== BasicCardName.ICE_SLASH
-        && card.name !== BasicCardName.ASSASSINATE) return
+    if (!isSlashCard(card)) return
     const key = currentPhaseKey(state)
     if (general.yanyuPhaseKey !== key) {
         general.yanyuPhaseKey = key

@@ -31,8 +31,8 @@ console.log('[欢乐成双：池与牌堆]')
 const pool = getPairGeneralPool()
 const brawlSize = getGeneralPool('brawl').length
 assert(pool.length === brawlSize, `模式池 = 乱斗池（${brawlSize} → ${pool.length}）`)
-assert(pool.some((g) => g.id === 'wenpin') && pool.some((g) => g.id === 'zhugejin_jie'),
-    '文聘、诸葛瑾已并入模式池')
+assert(pool.some((g) => g.id === 'wenpin_jing') && pool.some((g) => g.id === 'zhugejin_jie'),
+    '文聘-竞、诸葛瑾已并入模式池')
 const pools = buildPairPools()
 assert(pools.length === 4 && pools.every((p) => p.length === 5), '四池各 5 名')
 assert(new Set(pools.flat().map((g) => g.id)).size === 20, '四池互不重复（20 名）')

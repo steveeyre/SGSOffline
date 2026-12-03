@@ -56,7 +56,7 @@ export function estimateDrawCount(self: GeneralView, skipDraw: boolean): number 
         count = 3
     }
     if (self.yingMark) count += 1
-    if (self.duliangDrawBonus) count += 1
+    if (self.duliangDrawBonusCount) count += self.duliangDrawBonusCount
     return count
 }
 

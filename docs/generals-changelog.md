@@ -2,6 +2,201 @@
 
 本文件保存 generals.ts 的历史修改痕迹；代码文件本身只保留最终版。
 
+## 2026-12-03 糜芳调整（体力上限 3 / 归入直伤-火攻）
+
+- 糜芳 `mifang` 体力上限 4 → 3。
+- 糜芳从「技能直伤」移入「直伤-火攻」：技能直伤 21 → 20，直伤-火攻 1 → 2。定义段、池分组注释同步（乱斗版仍 323 名）。
+- `_checks-mifang.ts` 的体力上限断言跟随改为 3；其余火厄 / 贪惰 用例不受影响。
+- 汇总：`tsc -b` 0 错误，`npm run check` 73 项全部通过。
+
+## 2026-12-03 乱斗池分类微调（管亥）
+
+- 管亥 `guanhai`：「多刀」→「额外出杀」；多刀 21 → 20，额外出杀 12 → 13。定义段、池分组注释与段头计数同步（乱斗版仍 323 名）。
+- 汇总：`tsc -b` 0 错误，`npm run check` 73 项全部通过。
+
+## 2026-12-03 乱斗池分类微调（SP伏皇后 / 赵云 / 文钦）
+
+乱斗池三名武将换段，定义段、池分组注释与段头计数同步（乱斗版仍 323 名，段头 51 个）。
+
+- SP伏皇后 `fuhuanghou_sp`：「破坏手牌」→「进攻辅助」；进攻辅助 15 → 16。
+- 赵云 `zhaoyun`：「多刀」→「额外出杀」；额外出杀 11 → 12。
+- 文钦 `wenqin`：「多刀」→「群杀」；群杀 4 → 5。
+- 多刀 23 → 21；破坏手牌 20 → 19。
+- 顺带修正 `_checks-ai.ts` 两个用例的报价取点：「铁索待重铸时不报价酒」「无中生有待结算时不报价青囊」原先在 `aiAct` 之后取 `listPlayOptions`，此时牌已被打掉，断言 `keys` 含 `iron_chain_recast` / `draw_two` 不可能成立；改为在 `setup`（AI 行动前）取点，断言内容不变。
+- 汇总：`tsc -b` 0 错误，`npm run check` 73 项全部通过。
+
+## 2026-12-03 乱斗池分类微调（界韩当 / 吕伯奢 / SP陈宫 / 徐盛）
+
+乱斗池四名武将换段，定义段、池分组注释与段头计数同步（乱斗版仍 323 名，段头 51 个）。
+
+- 界韩当 `handang_jie`：由「爆发式牌差但后劲差（1）」并入「爆发式牌差」，该独立段头删除；爆发式牌差 9 → 10。
+- 吕伯奢 `lvboshe`：「破坏手牌」→「额外摸牌」；额外摸牌 39 → 40。
+- SP陈宫 `chengong_sp`：「破坏手牌」→「进攻辅助」；进攻辅助 14 → 15。
+- 徐盛 `xusheng`：「破坏手牌」→「强中」；强中 8 → 9。
+- 破坏手牌 23 → 20。
+- 汇总：`tsc -b` 0 错误，`npm run check` 73 项全部通过。
+
+## 2026-12-02 定义段与池分组对齐（文聘 / 界大乔 / 分类迁移）
+
+`generals.ts` 的「定义段」与四个池的「分组注释」现一一对应：逐段核对 52 个段头，条数与成员全部一致（乱斗版仍 323 名）。
+
+- 文聘 / 文聘-竞归位：经典 / 平衡 / 平衡扩展池用本体 `wenpin`（仅镇卫），定义放在 2013 经典版「控制」段；乱斗池用 `wenpin_jing`（镇卫 + 守御），定义移到乱斗版「团队保护」段；平衡 / 平衡扩展「控制」段的引用注释改为 `文聘（wenpin）：同 2013 经典版`。
+- 界大乔归位：`daqiao_jie` 只在平衡 / 平衡扩展池，定义从乱斗版「控制」段移到平衡版「控制」段；平衡扩展改为引用 `界大乔（daqiao_jie）：同平衡版`。
+- 分类迁移（定义段 + 池分组 + 流派表同步）：谋郭嘉 → 乱斗「被动补牌」；SP文鸯、朱绩 → 「群杀」；界孟获 → 「肉盾」；界甘宁补入「破坏手牌」引用；SP刘封 → 「偷牌」；步骘 → 「条件补牌」；族吴班 → 「额外摸牌」；陆郁生 → 「肉盾」；审配 → 「限制出牌」。
+- 跨池引用补齐：乱斗版各段补上定义在其他池的成员引用（界陆逊 / SP孙尚香 / 黄权-竞 / 界周瑜 / 祖茂 / 王平 / 界张辽 / 界许褚 / 吕布-竞 / 凌操 / 界马岱 / 界典韦 / 司马懿-竞 / 夏侯惇-竞 / 界邓艾 / 界曹操 / 界孙策 / 界孙坚）。
+- 段头计数同步：条件补牌 19、额外摸牌 39、偷牌 12、加伤 14、群杀 4、强中 8、技能直伤 21、改判定 2、肉盾 18、团队保护 13、破坏手牌 23、多刀 23、控制 15、直伤-决斗 7、直伤-群体锦囊 3；平衡扩展「直伤」7。
+- 汇总：`tsc -b` 0 错误，`npm run check` 73 项全部通过。
+
+## 2026-12-02 删除四个未入池武将（ganning_jing / zhangmancheng / caozhang_jie / wolong）
+
+四名武将已不在任何池名单，属孤立定义，整条移除；删除后 `GENERALS` 与四个池完全对应（无未入池定义）。
+
+- **界曹彰 `caozhang_jie`**：删除定义；【将驰】整条实现（`turn-phase-flow` 的摸牌阶段询问、
+  `options.ts` 选项结算、`index.ts` 的重铸分支、`ai-skill-option` / `ai-respond-branches`、
+  `local-ai` 报价与 `general-playbook.pickJiangchiChoice`）；表条目 `general-meta` / `position-roles` / `ai-taunt` / `generalImages`。
+- **张曼成 `zhangmancheng`**：删除定义；【掠城】主动技结算、回合结束询问（`turn-end-phase`）、
+  确认结算与注册、AI 分支、技能按钮；【螽集】的使用牌钩子；表条目；
+  `_checks-core` 的螽集用例与 `_checks-skills-4b` 的保留实现断言同步改写。
+- **甘宁-竞 `ganning_jing`**：删除定义；【奋威】竞版整套实现（伤害锦囊触发分支、确认结算函数、
+  case 分派、`fenweiLike` 判定、AI 选项与报价）；表条目（含 `position-score` 修正与 archetype 条目）。
+  池仍只保留界甘宁 `ganning_jie`，`_variant-check` 移除 `ganning_jing_fenwei`。
+  流派：牌差人数 74、副标签 82 名 / 126 个、指纹 `497a1632`。
+- **卧龙诸葛 `wolong`**：删除定义与表条目；八阵 / 火计 / 看破的实现**保留**——界卧龙诸葛
+  `wolong_jie` 用 `<id>_jie_` 形态走同一套判定，共谋（势桓阶）授予的“看破”也按 base id 归一命中。
+  `_variant-check` 把 `wolong_jie_bazhen/huoji/kanpo` 登记为变体独有技能；
+  `_checks-ai` 的八阵 / 留牌 / 让先用例改用 `wolong_jie`。
+
+## 2026-12-02 删除孙登本体（sundeng）
+
+乱斗池只有界孙登 `sundeng_jie`，本体 `sundeng` 已不在任何池名单，仅剩定义与实现，属孤立数据，整条移除：
+
+- `generals.ts`：删除 `sundeng` 定义（原在乱斗版「额外摸牌」段）。
+- 专属实现：`index.ts` 的 `useCaseSundengKuangbi`、`case 'sundeng_kuangbi'` 与 `SKILL_PICK_CARD` 分支；
+  `turn-start-phase.ts` 的准备阶段获得“匡弼”牌分支；`ai-respond-branches.ts` 的选牌分支；
+  `local-ai.ts` 的报价块；`skill-buttons.ts` 的按钮表条目。
+- 登记表：`general-meta.ts`（`GENERAL_ROLES` 与周妃协同）、`position-roles.ts`、`ai-taunt.ts`、`generalImages.ts` 的 `sundeng` 条目。
+- 状态字段：`kuangbiGiver`、`kuangbiCount`（`GeneralInstance` / 客户端视图）、`kuangbiOwnerIndex`（pending 上下文）。
+- 保留：`public/generals/sundeng.webp` —— 界孙登 `sundeng_jie` 的原画映射指向它。
+
+## 2026-12-02 乱斗池同步：323 名与登记表补齐
+
+乱斗池在工作区已更新到 323 名（相对 HEAD 新增 49 名、移出 5 名），本次把依赖池名单的登记表逐项补齐：
+
+- `generals.ts`：池头注释改为 323 名；「需牌」组注释 6 → 5（组内实有 5 名）。
+- `general-archetypes.ts`：补界甘宁 `ganning_jie`（牌差 / 破坏手牌，副标签「防御/团队保护」）。
+- `general-meta.ts`：补界张辽 `zhangliao_jie` 的 `GENERAL_ROLES`（control）。
+- `ai-taunt.ts`：44 名新增武将补 `GENERAL_TAUNT` 基础预设（按定位分组：辅助 / 控制 / 菜刀·肉盾 / 直伤）。
+- `local-ai.ts`：14 个缺报价的主动技补 `SKILL_SCORE`（定叛、卸尾、诱阙、天妒、诱进、待劳、再起、备战、
+  岸然、援资、覆阵、斩钉、相谶、竭逐）。
+- `position-score.ts`：按「机制与定位基础向量不符」补 7 条修正（谋郭嘉 / 界赵云受伤后收益、SP文鸯 /
+  朱绩 / 族吴班 / 关海 / 谋陆逊的「视为使用」【杀】不占次数）；该表是例外修正表，未按覆盖率逐人补。
+- 检查与文档：`_archetypes-check.ts` 同步条数 331、牌差人数 74、副标签 82 名 / 124 个与主分类指纹；
+  `README.md` 与两份历史报告的人数口径同步（报告标注为 248 名时的快照）。
+
+同日流派口径调整（按定位复核结论）：
+
+- 审配 `shenpei`：辅助 / 条件补牌 → 控制 / 限制出牌（备战把目标补至体力上限后禁止其指定他人）。
+- 陆郁生 `luyusheng`：辅助 / 条件补牌 → 防御 / 肉盾（润微调手牌上限、藏心从牌堆底摸牌并防伤）。
+- 族吴班 `wuban_zu`：菜刀 / 多刀 → 牌差 / 多摸牌，副标签「额外摸牌」「菜刀/多刀」（斩钉命中后把手牌补至上限）。
+- 步骘 `buzhi` 维持辅助 / 条件补牌。
+- 同批同步：`BRAWL_POOL_IDS` 分组（条件补牌 19、额外摸牌 39、控制 15、肉盾 17）、
+  `_archetypes-check.ts` 的人数 / 副标签 / 指纹（331 条，指纹 `a5effcb4`）。
+- 布阵定位补 `xiahoudun: 'tank'`，`_checks-ai.ts` 的「布阵表缺口不扩大」由 ≤1 收紧为 =0。
+
+同日再调整（群杀 / 被动补牌 / 肉盾）：
+
+- SP文鸯 `wenyang_sp`、朱绩 `zhuji`：池分组移入「群杀」（原在「直伤-决斗」组；
+  archetype 主分类仍为菜刀 / 多刀，新增细标签「群杀」登记多目标收益）。
+- 谋郭嘉 `guojia_mou`：池分组移入「被动补牌」（archetype 原本就是辅助 / 受伤补牌，语义一致）。
+- 界孟获 `menghuo_jie`：直伤 / 群体锦囊 → **防御 / 肉盾**（祸首把【南蛮入侵】的伤害转给自己、
+  再起按红色弃牌数回复）。
+- 新登记细标签「群杀」（归属轴：菜刀）；副标签 83 名 / 128 个，指纹 `6a3d2f3b`；
+  池分组计数：群杀 4、被动补牌 5、肉盾 18、直伤-决斗 7、直伤-群体锦囊 3。
+
+同日定义归位（界诸葛恪 / 界乐进）：
+
+- `zhugeke_jie`、`yuejin_jie` 的定义从「平衡扩展版 / 直伤」段移到「乱斗版 / 技能直伤」段
+  （平衡扩展池用本体 `zhugeke` / `yuejin`，界版只在乱斗池）。原位置保留一行指路注释；
+  平衡扩展「直伤」段计数 7 → 5，乱斗「技能直伤」段计数 18 → 20。
+- 两人的 archetype 与池分组本就归「直伤 / 技能直伤」，未改。
+
+## 2026-12-01 「无次数限制」并入「不计入次数限制」
+
+官方规则已把这两种描述合并：卡面写「不计入次数限制」的【杀】使用后不占用本回合的出杀次数。
+引擎原先只把这类【杀】当作「豁免上限」，结算时照样 `attackUsedThisTurn++`，于是先出这种【杀】
+会吃掉常规的那一次（先出免次杀就打不出普通【杀】）。
+
+- 新增 `base.ts` 的 `slashIgnoresQuota(state, general, card, targets)`：成略 / 弓骑 / 行图 / 掠城 /
+  雄乱 / 立牧 / 文灿 / 陇骁 / 承帆（镇舷）/ 枪舞与牌面自带 `noAttackLimit` 的虚拟【杀】统一走这一判据。
+  `chengfanRange` / `inChengfanRange` / `chengfanNoLimit`（原 brawl10-skills）、`qiangwuFreeOfLimit`
+  （原 brawl5-skills）、`limuNoLimit` / `wenkanNoLimit`（原 index.ts）一并下沉到 `base.ts`，
+  brawl5 / brawl10 只做 re-export；引擎结算与 AI 报价（`legal-actions`、`local-ai`）共用同一份。
+- `handleSlashUse` 与武圣路径（`handleWushengAttack`）：上限判断与 `attackUsedThisTurn++` 都改用该判据，
+  免次的【杀】不再占次数；「使用【杀】无次数限制」（咆哮 / 诸葛连弩 / 孤城）仍是提高次数上限，不受影响。
+- 新字段 `state.slashUsedThisTurn`（本回合使用过的【杀】张数，含免次）：`consumeWineBonus` 的
+  `wineBonusAttackNo` 改为绑定它。原先绑 `attackUsedThisTurn`，免次杀不推进计数会让酒的加成
+  延续到下一张免次的【杀】（酒杀 2 点后第二张仍按 2 点算）。
+- 文案：generals.ts 与日志里与【杀】相关的「无次数限制」（含「无次数限制且不计入次数限制」）
+  统一改为「不计入次数限制」。【酒】无次数限制（酒池）、【赈赡】无次数限制（邀名）、
+  诸葛连弩的卡面，以及清政的「使用当前手牌无次数限制」（实现只做了手牌上限）保持原文。
+- 检查：`_checks-skills-4b.ts` 新增「不计入次数限制：先出这种【杀】不再吃掉常规的那一次」（5 条）
+  与「酒的加成只对一张【杀】生效」（2 条）。
+- 桓阶【清政】补实现：X=3 时「使用当前手牌无次数限制」原先只设了手牌上限，没有次数效果。
+  现在手牌【杀】走 `slashIgnoresQuota` 不计入出杀次数（新字段 `qingzhengFreeHandTurn`），
+  【酒】走新的 `base.wineUsableThisTurn` 可重复使用；酒的「每回合一次」判断统一收口到
+  `wineUsableThisTurn`（引擎主路径 / 玄注 / 义烈 / 领戍 / 贤膺 / 啸翻 / 契心 / 界面报价 / AI），
+  顺带覆盖酒池与承帆的旧豁免。新增检查 `checks/engine/_checks-huanjie.ts`（13 条），
+  并登记到 `checks-manifest.json`。
+- 结姻版本分派改用 `hasSkill(general, 'sunshangxiang_jie_jieyin')`（原按
+  `generalId === 'sunshangxiang_jie'`）：博览 / 评荐把界结姻授予其他角色时会误走基础版、
+  要求弃 2 张，而 AI 按界版只给 1 张，于是被拒「需弃置2张手牌」（seed 20261298）。
+  `_checks-skills-4.ts` 补「授予的界结姻按界版结算」与基础版两条对照。
+
+## 2026-11-30 关羽【武圣】【忠义】重做、界甘宁【奋威】改每轮限一次、乱斗池换界甘宁
+
+- 关羽（`guanyu`）【武圣】：红色牌当【杀】使用或打出；使用方块【杀】无距离限制。
+  - 距离检查（`handleSlashUse`）新增 `wushengDiamondFree`：`card.suit === DIAMOND` 时跳过攻击距离，
+    红牌转化的方块【杀】同样生效（转化后花色仍是原牌花色）。
+- 关羽（`guanyu`）【忠义】改为：限定技，出牌阶段，在任意名己方角色武将牌上各放置一张牌（从关羽手牌出），
+  然后摸等量张牌。武将有“忠义”牌的角色使用【杀】无视目标防具且伤害+1；该【杀】结算完毕后把这些牌置入弃牌堆。
+  - 新字段 `GeneralInstance.zhongyiCards`（客户端视图同名透传），替掉原来的 `loyaltyCard`；
+    原“全队伤害+1 至本轮结束”的实现（`calcKillDamage` 全队扫描、四个模式文件里的轮末清理）全部移除。
+  - 加成：`calcKillDamage` 只看使用者自己的“忠义”牌（伤害+1），`slashDamageOpts` 叠加 `ignoresArmor`；
+    `handleSlashUse` 在本张【杀】上记 `zhongyiOwnerIndex / zhongyiPending`（目标数），
+    `noteSlashTargetResolved` 每结算完一个目标递减，归零时把该角色的“忠义”牌置入弃牌堆。
+  - 界面：`display-parts` 增加“忠义N”徽标；`GamePage` 的主动技放开手牌多选（`handSelectionLimit`），
+    `toggleTarget` 只允许点己方存活角色、数量不限。
+  - AI：按“自己必放 + 能用出【杀】的队友”选至多两名，交最没用的等量张牌换摸牌。
+- 界甘宁（`ganning_jie`）【奋威】由限定技改为「每轮限一次，当目标数大于1的锦囊牌指定目标后，
+  你可以令此牌对其中任意个目标无效」。
+  - `SkillType.LIMITED` → `PASSIVE`；可用性判定由 `usedLimitedSkills` 改为 `fenweiRound`（与甘宁-竞一致），
+    询问入口与确认结算三处同步。
+- 池：乱斗池的 `ganning_jing` 换成 `ganning_jie`（甘宁-竞 定义保留，其它池不再使用）；
+  `skill-buttons` 补 `ganning_jie` 的奇袭按钮映射。
+- 检查：`_checks-skills-2.ts` 新增关羽武圣/忠义 10 条，改写乱斗池断言为界甘宁；
+  `_checks-core.ts` 改写“界奋威消耗限定技”为“每轮限一次”，并新增同轮/跨轮 5 条；
+  `_checks-engine-rules.ts` 改写“队友无杀时不空放”为“只给自己放一张”；
+  `_checks-ai.ts` 的限定技可用性用例改用 `jiaxu_luanwu`。
+
+## 2026-11-30 界刘备加【激将】、界张辽【突袭】改机制、吕布-竞体力 4
+
+- 界刘备（`liubei_jie`）新增【激将】：主帅技，出牌阶段限一次，选择一名敌方角色，令你的边锋选择是否
+  打出一张【杀】，来视为你使用一张无距离限制的普通【杀】。
+  - `SkillDefinition` 新增 `commanderOnly`（「主帅技」）；`skillBlockedReason` 统一按 `seatRole` 拒绝
+    非主帅位，`ACTIVE_SKILLS_FOR` / `GamePage` 的按钮栏同步过滤。
+  - 实现：注册表 `registerSkillHandler('liubei_jie_jijiang')`（`game-actions/classic-extra-skills.ts`），
+    依次询问己方边锋（`SKILL_ACTIVATE_CONFIRM`，界面由 `activationInputsFor` 声明「先点一张能当【杀】的牌」），
+    边锋打出后由注入的 `useVirtualSlash(..., { noRange: true })` 视为刘备使用；【杀】次数与目标合法性
+    （空城 / 智迟 / 阵营）在发动时先校验，避免边锋白扔牌。
+- 界张辽（`zhangliao_jie`）【突袭】改为：摸牌阶段结束时，你可以弃置至多两张手牌，选择等量名其他角色，
+  获得其各一张手牌。
+  - 不再走 `zhangliao_tuxi` 的「少摸牌」旧分支（`turn-phase-flow.ts` 显式排除）；
+    摸牌阶段收尾抽成 `finishDrawPhaseTail` 供新流程复用。
+  - 响应链：确认 → 选牌（1~2 张，`_pick`）→ 选等量名有手牌的其他角色（`_target`，随机获得各一张）→ 进入出牌阶段。
+- 吕布-竞（`lvbu_jing`）体力上限 5 → 4。
+- 检查：`_checks-skills-1.ts` 改写界张辽突袭一组；`_checks-skills-2.ts` 新增界刘备激将 6 条；
+  `_checks-skills-4b.ts` 的体力断言同步为 4；`_variant-check.ts` 登记 `liubei_jie_jijiang`。
+
 ## 2026-11-27 乱斗池：界张辽换为谋张辽
 
 - 池成员：乱斗池的 `zhangliao_jie` 替换为 `zhangliao_mou`（谋张辽，魏 4 男）；界张辽的定义保留，

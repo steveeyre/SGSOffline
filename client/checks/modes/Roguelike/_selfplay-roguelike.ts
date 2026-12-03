@@ -4,10 +4,10 @@
  *   node scripts/run-engine-checks.mjs checks/modes/Roguelike/_selfplay-roguelike.ts [局数] [每幕节点数]
  */
 import {
-    BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, Faction, ResponseType, TrickCardName, TrickType, TurnPhase,
+    BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, EquipSlot, Faction, ResponseType, TrickCardName, TrickType, TurnPhase,
 } from 'sgsoffline-shared'
 import { check, finishChecks } from '../../harness'
-import { handleRespond, handleUseCard, negateWindowTimeout } from '../../../src/engine/game-actions'
+import { handleRespond, handleUseCard, negateWindowTimeout, processAutoExecutePending } from '../../../src/engine/game-actions'
 import { isSlashCard, isStabSlash } from '../../../src/engine/card-utils'
 import { isSlashLikeCard } from '../../../src/engine/game-state'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../../src/engine/local-match'
@@ -232,6 +232,247 @@ function duelState(seed: number) {
         p.type === ResponseType.SKILL_PICK_CARD
         && (p.context as { skillId?: string }).skillId === 'stab_discard')
     check('刺杀被闪抵消后仍须弃牌否则受伤', !!stab, stab?.type)
+}
+
+// ── 爬塔专属锦囊：加牌池与六张牌的结算 ──
+for (const [key, name] of [
+    ['binglin', TrickCardName.BINGLIN], ['chuyi', TrickCardName.CHUYI],
+    ['shushang', TrickCardName.SHUSHANG], ['shuiyan', TrickCardName.SHUIYAN],
+    ['chenhuo', TrickCardName.CHENHUO], ['tuixin', TrickCardName.TUIXIN],
+] as const) {
+    const pool = createRoguelikeDeck()
+    const res = addCardToDeck(pool, key)
+    check(`加牌池含${key}`, res.ok && pool.length === 53 && pool.some(c => c.name === name), res)
+}
+
+{
+    // 兵临城下：牌堆顶四张＝杀、非杀、杀、非杀
+    const { state, warm, cool } = duelState(5160)
+    const binglin: Card = {
+        id: 'binglin_1', suit: CardSuit.HEART, value: 7, category: CardCategory.TRICK,
+        name: TrickCardName.BINGLIN, trickType: TrickType.INSTANT,
+    }
+    const slashA: Card = {
+        id: 'bl_slash_a', suit: CardSuit.SPADE, value: 8, category: CardCategory.BASIC,
+        name: BasicCardName.ATTACK, nature: 'normal',
+    }
+    const junkA: Card = {
+        id: 'bl_junk_a', suit: CardSuit.HEART, value: 2, category: CardCategory.BASIC, name: BasicCardName.PEACH,
+    }
+    const slashB: Card = {
+        id: 'bl_slash_b', suit: CardSuit.CLUB, value: 9, category: CardCategory.BASIC,
+        name: BasicCardName.ATTACK, nature: 'normal',
+    }
+    const junkB: Card = {
+        id: 'bl_junk_b', suit: CardSuit.DIAMOND, value: 3, category: CardCategory.BASIC, name: BasicCardName.PEACH,
+    }
+    warm.hand = [binglin]
+    cool.hand = []
+    state.deck = [slashA, junkA, slashB, junkB]
+    const hp0 = cool.hp
+    const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'binglin_1', targetIndices: [1] } as never)
+    check('兵临城下可以使用', !(res && 'error' in res), res)
+    negateWindowTimeout(state)
+    check('兵临城下逐张要求出闪', state.pendingResponseQueue.some(p => p.type === ResponseType.DODGE))
+    for (let guard = 0; guard < 20 && state.pendingResponseQueue.length > 0; guard++) {
+        if (state.pendingResponseQueue[0].type === ResponseType.DODGE) {
+            handleRespond(state, AI_PLAYER_ID, { action: 'decline' } as never)
+        } else {
+            processAutoExecutePending(state)
+        }
+    }
+    check('兵临城下两张杀都命中', cool.hp === hp0 - 2, cool.hp)
+    check('兵临城下其余牌按原顺序回到牌堆顶',
+        state.deck[0]?.id === junkA.id && state.deck[1]?.id === junkB.id,
+        state.deck.slice(0, 2).map(c => c.id))
+}
+
+{
+    // 出其不意：花色不同 → 1 点伤害；花色相同 → 无伤害
+    function chuyiCard(id: string, suit: CardSuit): Card {
+        return {
+            id, suit, value: 8, category: CardCategory.TRICK,
+            name: TrickCardName.CHUYI, trickType: TrickType.INSTANT,
+        }
+    }
+    {
+        const { state, warm, cool } = duelState(5161)
+        warm.hand = [chuyiCard('cy_1', CardSuit.HEART)]
+        cool.hand = [{ id: 'cy_other', suit: CardSuit.CLUB, value: 4, category: CardCategory.BASIC, name: BasicCardName.PEACH }]
+        const hp0 = cool.hp
+        const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'cy_1', targetIndices: [1] } as never)
+        check('出其不意可以使用', !(res && 'error' in res), res)
+        negateWindowTimeout(state)
+        check('出其不意花色不同时造成 1 点伤害', cool.hp === hp0 - 1, cool.hp)
+    }
+    {
+        const { state, warm, cool } = duelState(5162)
+        warm.hand = [chuyiCard('cy_2', CardSuit.HEART)]
+        cool.hand = [{ id: 'cy_same', suit: CardSuit.HEART, value: 4, category: CardCategory.BASIC, name: BasicCardName.PEACH }]
+        const hp0 = cool.hp
+        const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'cy_2', targetIndices: [1] } as never)
+        check('出其不意（同花色）可以使用', !(res && 'error' in res), res)
+        negateWindowTimeout(state)
+        check('出其不意花色相同时不造成伤害', cool.hp === hp0, cool.hp)
+    }
+}
+
+{
+    // 树上开花：弃一张摸一张；弃装备牌额外多摸一张
+    const shushangCard: Card = {
+        id: 'ss_1', suit: CardSuit.CLUB, value: 9, category: CardCategory.TRICK,
+        name: TrickCardName.SHUSHANG, trickType: TrickType.INSTANT,
+    }
+    const junk = (id: string): Card => ({
+        id, suit: CardSuit.DIAMOND, value: 3, category: CardCategory.BASIC, name: BasicCardName.PEACH,
+    })
+    const weapon: Card = {
+        id: 'ss_weapon', suit: CardSuit.SPADE, value: 6, category: CardCategory.EQUIPMENT,
+        name: EquipmentCardName.GUDING_BLADE, equipSlot: EquipSlot.WEAPON, attackRange: 2,
+    }
+    {
+        const { state, warm } = duelState(5163)
+        warm.hand = [shushangCard, junk('ss_junk_1'), junk('ss_junk_2')]
+        const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'ss_1', targetIndices: [] } as never)
+        check('树上开花可以使用', !(res && 'error' in res), res)
+        negateWindowTimeout(state)
+        const pick = state.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_PICK_CARD
+            && (p.context as { skillId?: string }).skillId === 'rogue_shushang')
+        check('树上开花要求弃牌', !!pick, pick?.type)
+        const handBefore = warm.hand.length
+        handleRespond(state, HUMAN_PLAYER_ID, { cardIds: ['ss_junk_1'] } as never)
+        check('树上开花弃一张摸一张', warm.hand.length === handBefore, warm.hand.length)
+        check('树上开花弃掉的是指定的那张牌',
+            state.discard.some(c => c.id === 'ss_junk_1') && !warm.hand.some(c => c.id === 'ss_junk_1'))
+    }
+    {
+        const { state, warm } = duelState(5164)
+        warm.hand = [{ ...shushangCard, id: 'ss_2' }, junk('ss_junk_3')]
+        warm.equip.weapon = weapon
+        const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'ss_2', targetIndices: [] } as never)
+        check('树上开花（带装备）可以使用', !(res && 'error' in res), res)
+        negateWindowTimeout(state)
+        const handBefore = warm.hand.length
+        handleRespond(state, HUMAN_PLAYER_ID, { cardIds: ['ss_weapon'] } as never)
+        check('树上开花弃装备牌额外多摸一张',
+            !warm.equip.weapon && warm.hand.length === handBefore + 2, warm.hand.length)
+    }
+}
+
+{
+    // 水淹七军：弃装备区所有牌，或受到 1 点伤害
+    const shuiyanCard: Card = {
+        id: 'sy_1', suit: CardSuit.DIAMOND, value: 8, category: CardCategory.TRICK,
+        name: TrickCardName.SHUIYAN, trickType: TrickType.INSTANT,
+    }
+    function armor(id: string): Card {
+        return {
+            id, suit: CardSuit.SPADE, value: 2, category: CardCategory.EQUIPMENT,
+            name: EquipmentCardName.EIGHT_TRIGRAMS, equipSlot: EquipSlot.ARMOR,
+        }
+    }
+    {
+        const { state, warm, cool } = duelState(5165)
+        warm.hand = [{ ...shuiyanCard, id: 'sy_a' }]
+        cool.equip.armor = armor('sy_armor_a')
+        const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'sy_a', targetIndices: [1] } as never)
+        check('水淹七军可以使用', !(res && 'error' in res), res)
+        negateWindowTimeout(state)
+        const ask = state.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+            && (p.context as { skillId?: string }).skillId === 'rogue_shuiyan')
+        check('水淹七军由目标二选一', !!ask, ask?.type)
+        handleRespond(state, AI_PLAYER_ID, { action: 'discard_equips' } as never)
+        check('水淹七军弃置装备区所有牌', !cool.equip.armor && state.discard.some(c => c.id === 'sy_armor_a'))
+    }
+    {
+        const { state, warm, cool } = duelState(5166)
+        warm.hand = [{ ...shuiyanCard, id: 'sy_b' }]
+        cool.equip.armor = armor('sy_armor_b')
+        const hp0 = cool.hp
+        const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'sy_b', targetIndices: [1] } as never)
+        check('水淹七军（受伤分支）可以使用', !(res && 'error' in res), res)
+        negateWindowTimeout(state)
+        handleRespond(state, AI_PLAYER_ID, { action: 'take_damage' } as never)
+        check('水淹七军选择受伤时保留装备', !!cool.equip.armor && cool.hp === hp0 - 1, cool.hp)
+    }
+    {
+        const { state, warm, cool } = duelState(5167)
+        warm.hand = [{ ...shuiyanCard, id: 'sy_c' }]
+        const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'sy_c', targetIndices: [1] } as never)
+        check('水淹七军不能指定装备区为空的目标', !!res && 'error' in res, res)
+        void cool
+    }
+}
+
+{
+    // 趁火打劫：展示一张手牌，目标交牌或受到 1 点伤害
+    const chenhuoCard: Card = {
+        id: 'ch_1', suit: CardSuit.DIAMOND, value: 7, category: CardCategory.TRICK,
+        name: TrickCardName.CHENHUO, trickType: TrickType.INSTANT,
+    }
+    {
+        const { state, warm, cool } = duelState(5168)
+        warm.hand = [{ ...chenhuoCard, id: 'ch_a' }]
+        cool.hand = [{ id: 'ch_gift', suit: CardSuit.CLUB, value: 4, category: CardCategory.BASIC, name: BasicCardName.PEACH }]
+        const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'ch_a', targetIndices: [1] } as never)
+        check('趁火打劫可以使用', !(res && 'error' in res), res)
+        negateWindowTimeout(state)
+        const ask = state.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+            && (p.context as { skillId?: string }).skillId === 'rogue_chenhuo')
+        check('趁火打劫由目标二选一', !!ask, ask?.type)
+        handleRespond(state, AI_PLAYER_ID, { action: 'give' } as never)
+        check('趁火打劫交牌后归使用者', warm.hand.some(c => c.id === 'ch_gift') && cool.hand.length === 0)
+    }
+    {
+        const { state, warm, cool } = duelState(5169)
+        warm.hand = [{ ...chenhuoCard, id: 'ch_b' }]
+        cool.hand = [{ id: 'ch_keep', suit: CardSuit.CLUB, value: 4, category: CardCategory.BASIC, name: BasicCardName.PEACH }]
+        const hp0 = cool.hp
+        const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'ch_b', targetIndices: [1] } as never)
+        check('趁火打劫（受伤分支）可以使用', !(res && 'error' in res), res)
+        negateWindowTimeout(state)
+        handleRespond(state, AI_PLAYER_ID, { action: 'take_damage' } as never)
+        check('趁火打劫选择受伤时保留手牌', cool.hp === hp0 - 1 && cool.hand.length === 1, cool.hp)
+    }
+    {
+        const { state, warm, cool } = duelState(5170)
+        warm.hand = [{ ...chenhuoCard, id: 'ch_c' }]
+        cool.hand = []
+        const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'ch_c', targetIndices: [1] } as never)
+        check('趁火打劫不能指定没有手牌的目标', !!res && 'error' in res, res)
+    }
+}
+
+{
+    // 推心置腹：获得目标区域一张牌，然后交回等量手牌
+    const { state, warm, cool } = duelState(5171)
+    const tuixin: Card = {
+        id: 'tx_1', suit: CardSuit.HEART, value: 6, category: CardCategory.TRICK,
+        name: TrickCardName.TUIXIN, trickType: TrickType.INSTANT,
+    }
+    const junk: Card = {
+        id: 'tx_junk', suit: CardSuit.DIAMOND, value: 3, category: CardCategory.BASIC, name: BasicCardName.PEACH,
+    }
+    const armor: Card = {
+        id: 'tx_armor', suit: CardSuit.SPADE, value: 2, category: CardCategory.EQUIPMENT,
+        name: EquipmentCardName.EIGHT_TRIGRAMS, equipSlot: EquipSlot.ARMOR,
+    }
+    warm.hand = [tuixin, junk]
+    cool.hand = []
+    cool.equip.armor = armor
+    const res = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'tx_1', targetIndices: [1] } as never)
+    check('推心置腹可以使用', !(res && 'error' in res), res)
+    negateWindowTimeout(state)
+    const pick = state.pendingResponseQueue.find(p => p.type === ResponseType.TRICK_TARGET_CARD_PICK
+        && (p.context as { skillId?: string }).skillId === 'rogue_tuixin')
+    check('推心置腹先获得目标区域一张牌', !!pick, pick?.type)
+    const pickRes = handleRespond(state, HUMAN_PLAYER_ID, { action: 'armor' } as never)
+    check('推心置腹可以拿装备区的牌', !(pickRes && 'error' in pickRes) && warm.hand.some(c => c.id === 'tx_armor'), pickRes)
+    const give = state.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_GIVE_CARDS
+        && (p.context as { skillId?: string }).skillId === 'rogue_tuixin_give')
+    check('推心置腹要求交回等量手牌', !!give, give?.type)
+    handleRespond(state, HUMAN_PLAYER_ID, { cardIds: ['tx_junk'] } as never)
+    check('推心置腹把牌交给原目标', cool.hand.some(c => c.id === 'tx_junk') && !cool.equip.armor)
 }
 
 // ── 地图 ──

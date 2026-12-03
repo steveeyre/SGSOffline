@@ -25,7 +25,16 @@ import { maybeChendengFengjiEnd, maybeClearGongmou } from './game-actions/brawl2
 import { clearWeilinMarks } from './game-actions/brawl3-skills'
 import { triggerMengshiTurnEnd } from './game-actions/brawl4-skills'
 import { maybeWangyuanjiTurnEnd } from './game-actions/brawl8-skills'
+import { maybeDiaochanSpMihuiHandoff } from './game-actions/brawl12-skills'
+import { maybeZhangyuTurnEnd } from './game-actions/brawl18-skills'
+import { maybeWangchenGaobian } from './game-actions/brawl20-skills'
+import { chengongSpMangfuTurnEnd } from './game-actions/chengong-sp-skills'
+import { expireDelayedPindians } from './game-actions/delayed-pindian'
+import { maybeWenqinHuiqi } from './game-actions/wenqin-skills'
+import { returnPojunCards } from './game-actions/xusheng-skills'
 import { duduanAtTurnEnd } from './turn-duduan'
+import { maybeShuomengPhaseEnd } from './shuomeng'
+import { currentPhaseKey } from './game-actions/base'
 import {
     advanceAfterTurn, maybeTianfengGanggengEnd, triggerDianjun, triggerTuweiReturn,
 } from './turn-advance'
@@ -89,6 +98,18 @@ export function finishTurn(state: GameState): void {
     const general = getActiveGeneral(state)
     // 独断（谋鲁肃）：弃牌阶段结束但本回合还有被换到后面的阶段时，先把它们跑完
     if (general && duduanAtTurnEnd(state, general)) return
+    // 秘会（SP貂蝉）：计划里没有结束阶段的额外回合不结算结束阶段技能，
+    // 但“直到回合结束”的状态清理与回合推进照常
+    if (general?.skipEndPhaseThisTurn) {
+        general.skipEndPhaseThisTurn = undefined
+        addLog(state, `【${getGeneralName(general)}】本回合没有结束阶段`)
+        restoreChuanwu(state)
+        expireBolan(state)
+        // 秘会（SP貂蝉）：结束阶段被裁掉时，剩余阶段仍要交给搭档
+        maybeDiaochanSpMihuiHandoff(state, general)
+        finishTurnMeta(state)
+        return
+    }
     // 牙镰（谋祝融）：弃牌阶段结束（进入结束阶段）时结算
     if (general) maybeZhurongMouYalian(state, general, 'discard')
     // 殿军（张翼-竞）：回合结束时受伤并额外出牌，需在最前结算，避免被其他结束阶段询问挤掉
@@ -160,6 +181,10 @@ export function finishTurn(state: GameState): void {
  */
 export function finishTurnTail(state: GameState): void {
     const general = getActiveGeneral(state)
+    // 说盟（孙乾）：结束阶段结束的检查点。结束阶段没有独立的 turnPhase，
+    // 用覆盖键与弃牌阶段的检查点区分开
+    if (state.pendingResponseQueue.length === 0
+        && maybeShuomengPhaseEnd(state, 'end', { phaseKey: `${currentPhaseKey(state)}:end` })) return
     // 穿屋（张华）：回合结束时恢复本回合失去的技能
     restoreChuanwu(state)
     // 博览（钟琰）：本阶段结束，收回授予的技能
@@ -181,6 +206,9 @@ export function finishTurnTail(state: GameState): void {
     if (general) {
         // 英略②（谋鲁肃）：下个弃牌阶段的手牌上限-2 用掉即清
         general.yinglueDiscardPenalty = undefined
+        // 将驰（界曹彰）/ 陷阵（界高顺）：「本回合【杀】不计入手牌上限」只在本回合有效。
+        // 回合开始才清会让它在其他角色的回合里继续生效（穆荫会拿它比较全场手牌上限）
+        general.slashNotInHandLimit = false
         // 畜鸣（成济）：本回合由实体牌造成的伤害，另一方须于回合结束时当【借刀】/【拆桥】使用
         triggerChumingTurnEnd(state)
         // 谦逊（界陆逊）：当前回合结束时，取回因谦逊置于武将牌上的手牌
@@ -412,8 +440,9 @@ export function finishTurnTail(state: GameState): void {
             g.yonglueWatchIndex = undefined
             g.yonglueTurn = undefined
         }
-        // 奋迅（丁奉）：直到回合结束未对其造成伤害，弃置一张牌
-        if (general.fenxunTargetIndex !== undefined && !general.fenxunDamagedTarget) {
+        // 奋迅（丁奉）：直到回合结束未对其造成伤害，弃置一张牌（界丁奉没有这段代价）
+        if (!general.fenxunNoPenalty
+            && general.fenxunTargetIndex !== undefined && !general.fenxunDamagedTarget) {
             const fxTarget = state.generals[general.fenxunTargetIndex]
             const fxHasCard = general.hand.length > 0 || Object.values(general.equip).some(Boolean)
             if (fxTarget?.alive && fxHasCard) {
@@ -486,6 +515,20 @@ export function finishTurnTail(state: GameState): void {
         if (state.pendingResponseQueue.length > 0) return
     }
 
+    finishTurnMeta(state)
+}
+
+/** 回合结束的记账与推进：跳过结束阶段的回合（秘会）也走这里 */
+export function finishTurnMeta(state: GameState): void {
+    // 延时拼点：本回合仍未公开的拼点作废，拼点牌移回弃牌堆且不执行后续
+    expireDelayedPindians(state)
+    // 莽伏（SP陈宫）：此回合结束时移去剩余“伏兵”并失去等量体力
+    chengongSpMangfuTurnEnd(state)
+    // 相谶 / 命定（张裕）：回合结束时失去相谶获得的技能；命定已发动则失去 1 点体力
+    const zyTurnEnd = getActiveGeneral(state)
+    if (zyTurnEnd) maybeZhangyuTurnEnd(state, zyTurnEnd)
+    // 告变（族王沈）：其他角色的回合结束时，本回合仅一名角色受伤则令其选择
+    if (zyTurnEnd) maybeWangchenGaobian(state, zyTurnEnd)
     if (state.roundState) {
         state.roundState.turnsThisRound = (state.roundState.turnsThisRound ?? 0) + 1
     }
@@ -495,6 +538,10 @@ export function finishTurnTail(state: GameState): void {
     triggerMengshiTurnEnd(state)
     // 识预 / 率俭（王元姬）：识预自动结算，率俭在本回合此时询问（有询问则不推进）
     if (maybeWangyuanjiTurnEnd(state)) return
+    // 破军（徐盛）：本回合被置于武将牌上的牌在回合结束时归还
+    returnPojunCards(state)
+    // 彗企（文钦）：一名角色的回合结束时觉醒并获得额外回合
+    maybeWenqinHuiqi(state)
     advanceAfterTurn(state)
 }
 

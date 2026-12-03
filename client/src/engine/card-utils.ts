@@ -1,4 +1,4 @@
-import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, TrickCardName } from 'sgsoffline-shared'
+import { BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameState, GeneralInstance, TrickCardName } from 'sgsoffline-shared'
 // 与 card-name-length 互相引用：两边都只在函数体里用对方的导出，不在模块顶层求值
 import { cardNameLength, cardNameLengthOf } from './card-name-length'
 import { generalHasSkill as hasSkillId, skillKingdomAllowed } from './skill-state'
@@ -12,6 +12,8 @@ const CARD_DISPLAY: Record<string, string> = {
     borrow_sword: '借刀杀人', overindulgence: '乐不思蜀',
     supply_shortage: '兵粮寸断', fire_attack: '火攻', iron_chain: '铁索连环', lightning: '闪电',
     candle: '洞烛先机', near_far: '逐近弃远',
+    binglin: '兵临城下', chuyi: '出其不意', shushang: '树上开花',
+    shuiyan: '水淹七军', chenhuo: '趁火打劫', tuixin: '推心置腹',
     crossbow: '诸葛连弩',
     green_dragon: '青龙偃月刀', zhangba_spear: '丈八蛇矛',
     fangtian_halberd: '方天画戟', kylin_bow: '麒麟弓',
@@ -51,14 +53,47 @@ export function isBlackCard(card: Pick<Card, 'suit'>): boolean {
     return card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
 }
 
+/** 红色花色（♥/♦）：火计、红颜、忠义等判定共用 */
+export function isRedCard(card: Pick<Card, 'suit'>): boolean {
+    return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+}
+
+/** 实体【闪】 */
+export function isDodgeCard(card: Pick<Card, 'name' | 'category'>): boolean {
+    return card.category === CardCategory.BASIC && card.name === BasicCardName.DODGE
+}
+
+/** 实体【桃】 */
+export function isPeachCard(card: Pick<Card, 'name' | 'category'>): boolean {
+    return card.category === CardCategory.BASIC && card.name === BasicCardName.PEACH
+}
+
+/**
+ * 八卦阵 / 卧龙八阵：能否把这次【闪】的要求交给判定。
+ * 装备位有空防具时只看装备，没有防具才看技能——两处（引擎结算与 AI 预测）共用这一份。
+ */
+export function hasBaguaArmor(general: GeneralInstance): boolean {
+    if (general.equip.armor) return general.equip.armor.name === EquipmentCardName.EIGHT_TRIGRAMS
+    return hasSkillId(general, 'wolong_bazhen')
+}
+
+/** 【杀】系牌名：普通杀 / 火杀 / 雷杀 / 冰杀 / 刺杀。全仓只此一份，AI 与引擎共用 */
+export const SLASH_CARD_NAMES: readonly string[] = [
+    BasicCardName.ATTACK,
+    BasicCardName.FIRE_SLASH,
+    BasicCardName.THUNDER_SLASH,
+    BasicCardName.ICE_SLASH,
+    BasicCardName.ASSASSINATE,
+]
+
+/** 牌名是否属于【杀】系（不看牌类；响应链与虚拟杀判定用这个） */
+export function isSlashName(name: string): boolean {
+    return SLASH_CARD_NAMES.includes(name)
+}
+
 /** 实体【杀】牌（普通杀 / 火杀 / 雷杀 / 冰杀 / 刺杀）；技能转化出的虚拟杀不在此列 */
 export function isSlashCard(card: Pick<Card, 'name' | 'category'>): boolean {
-    return card.category === CardCategory.BASIC
-        && (card.name === BasicCardName.ATTACK
-            || card.name === BasicCardName.FIRE_SLASH
-            || card.name === BasicCardName.THUNDER_SLASH
-            || card.name === BasicCardName.ICE_SLASH
-            || card.name === BasicCardName.ASSASSINATE)
+    return card.category === CardCategory.BASIC && isSlashName(card.name)
 }
 
 /** 刺【杀】类：被【闪】抵消后目标须弃一张手牌，否则仍造成伤害 */

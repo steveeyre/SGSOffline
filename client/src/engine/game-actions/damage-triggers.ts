@@ -11,9 +11,11 @@ import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralById, getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha, skillBlockedReason } from '../skill-state'
-import { baozuSkillOf, currentPhaseKey, currentRound, equipCardsOf, expAliveIdx, findCardAnywhere, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, recoverHp, sameClan, seatOrderFrom } from './base'
+import { baozuSkillOf, currentPhaseKey, currentRound, equipCardsOf, expAliveIdx, findCardAnywhere, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, isWithinDistanceOne, recoverHp, sameClan, seatOrderFrom } from './base'
 import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { maybeZhurongSpTanluanHit } from './brawl3-skills'
+import { maybeWeiziLieJie, maybeWeiziYuanziDamage } from './brawl16-skills'
+import { maybeWangchenAnranDamage } from './brawl20-skills'
 
 export interface DamageTriggersDeps {
     askChooseTarget: any
@@ -53,6 +55,11 @@ export function triggerExpansionDamageHooks(
     fromSlash: boolean,
 ): void {
     if (amount <= 0) return
+    // 援资（卫兹）/ 烈节（卫兹）：交牌对象造成伤害后摸两张；受伤后弃牌重摸并拆源
+    maybeWeiziYuanziDamage(state, attacker)
+    maybeWeiziLieJie(state, target, attacker)
+    // 岸然（族王沈）：受到伤害后可发动
+    maybeWangchenAnranDamage(state, target)
     const targetIdx = state.generals.indexOf(target)
     // 双雄②（界颜良文丑）：记录本回合对你造成伤害的牌
     if (target.alive && damageCardId && hasSkill(target, 'yanliang_shuangxiong')) {
@@ -201,7 +208,7 @@ export function triggerYimou(state: GameState, damaged: GeneralInstance): void {
     for (const owner of state.generals) {
         if (!owner.alive) continue
         if (!hasSkill(owner, 'baoxin_yimou')) continue
-        if (getAttackRange(owner, damaged, state.generals).distance > 1) continue
+        if (!isWithinDistanceOne(state, owner, damaged)) continue
         askSkill(state, owner, 'baoxin_yimou', '毅谋',
             `令【${getGeneralName(damaged)}】选择一项：1.从牌堆中获得一张【杀】；2.将一张手牌交给另一名角色，然后摸一张牌`,
             {
@@ -348,7 +355,7 @@ export function maybeZongxuan(state: GameState, discarder: GeneralInstance | und
         if (!isJieYufan && idx !== discarderIdx) continue
         if (isJieYufan) {
             // 界虞翻：距离 1 以内（含自己）的角色每回合第一次因弃置进弃牌堆时才询问
-            if (getAttackRange(owner, discarder, state.generals).distance > 1) continue
+            if (!isWithinDistanceOne(state, owner, discarder)) continue
             const turn = state.turnSerial ?? 0
             const asked = owner.zongxuanAskedTurns ?? {}
             if (asked[discarderIdx] === turn) continue
@@ -449,7 +456,8 @@ export function triggerDamagePassiveSkills(
     queueGangliePrompts(state, target, attacker, damageAmount)
 
     // 遗计：每受1点伤害可发动一次
-    const yijiSkillId2 = hasSkill(target, 'guojia_jie_yiji') ? 'guojia_jie_yiji'
+    const yijiSkillId2 = hasSkill(target, 'guojia_jie_yiji') || hasSkill(target, 'guojia_mou_yiji')
+        ? 'guojia_jie_yiji'
         : hasSkill(target, 'guojia_yiji') ? 'guojia_yiji' : undefined
     if (yijiSkillId2 && state.deck.length > 0) {
         for (let yi = 0; yi < damageAmount; yi++) {
@@ -777,7 +785,7 @@ export function maybeTanfengDamage(state: GameState, attacker: GeneralInstance |
 
 /**
  * 雪恨（关银屏）：每回合首次造成或受到伤害后，展示至多已损失体力值张手牌，
- * 这些牌只能当不计入次数且无次数限制的【杀】使用或打出。
+ * 这些牌只能当不计入次数限制的【杀】使用或打出。
  */
 export function maybeXuehen(
     state: GameState,
@@ -798,7 +806,7 @@ export function maybeXuehen(
             targetGeneralIndex: state.generals.indexOf(g),
             context: {
                 skillId: 'guanyinping_xuehen', skillName: '雪恨',
-                description: `展示至多${max}张手牌，这些牌只能当不计入次数且无次数限制的【杀】使用或打出`,
+                description: `展示至多${max}张手牌，这些牌只能当不计入次数限制的【杀】使用或打出`,
                 count: max, minCount: 1, mode: 'show',
                 candidateCardIds: g.hand.map(c => c.id),
             },

@@ -12,6 +12,8 @@ export interface SkillDef {
     roundField?: 'jiaozhaoMod1Round' | 'jiaozhaoMod2Round'
     /** 需要觉醒等方式获得该技能后才可用（界钟会排异） */
     requireAcquired?: boolean
+    /** 主帅技：只有主帅位才显示按钮（激将） */
+    commanderOnly?: boolean
 }
 
 // ── 各武将出牌阶段可主动发动的技能（顺序即按钮顺序；名称与描述统一取 generals.ts）──
@@ -23,21 +25,30 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     huatuo: ['huatuo_qingnang'],
     dongyun: ['dongyun_bingzheng'],
     caoren_sp: ['caoren_weikui'],
+    caomao_sp: ['caomao_sp_qianlong', 'caomao_sp_juejin'],
+    buzhi: ['buzhi_dingpan'],
+    luxun_mou: ['luxun_mou_dailao'],
+    zhangyu: ['zhangyu_xiangchen'],
+    guanhai: ['guanhai_xiewan', 'guanhai_youque'],
+    guanyu_sp: ['guanyu_sp_wusheng'],
+    wuban_zu: ['wuban_zu_zhanding'],
+    zhuji: ['zhuji_jiezhu', 'zhuji_huanshi'],
     jiangwei: ['jiangwei_tiaoxin'],
     jiangwei_jie: ['jiangwei_tiaoxin'],
     diaochan: ['diaochan_lijian'],
     zhouyu: ['zhouyu_fanjian'],
     liubei: ['liubei_rende'],
-    liubei_jie: ['liubei_rende'],
+    liubei_jie: ['liubei_rende', 'liubei_jie_jijiang'],
     guanyu: ['guanyu_wusheng', 'guanyu_zhongyi'],
     jiaxu: ['jiaxu_luanwu'],
+    jiaxu_sp: ['jiaxu_luanwu'],
+    madai_xing: ['madai_xing_juechou'],
     guanyu_jie: ['guanyu_jie_yijue'],
-    zhangmancheng: ['zhangmancheng_luecheng'],
     menghuo_sp: ['menghuo_sp_manwang'],
     caimao: ['caimao_zuolian'],
     chengong: ['chengong_mingce'],
     ganning: ['ganning_qixi'],
-    ganning_jing: ['ganning_qixi'],
+    ganning_jie: ['ganning_qixi'],
     xuhuang: ['xuhuang_duanliang'],
     daqiao: ['daqiao_guose'],
     dianwei_jie: ['dianwei_jie_qiangxi'],
@@ -48,7 +59,9 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     guyong: ['guyong_shenxing'],
     guyong_jie: ['guyong_jie_shenxing'],
     dingfeng: ['dingfeng_fenxun'],
+    dingfeng_jie: ['dingfeng_jie_fenxun'],
     zhugeke: ['zhugeke_duwu'],
+    zhugeke_jie: ['zhugeke_duwu'],
     caifuren: ['caifuren_xianzhou'],
     xunyou: ['xunyou_qice'],
     xunyou_jie: ['xunyou_qice'],
@@ -61,7 +74,6 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     handang_jie: ['handang_gongqi', 'handang_jiefan'],
     masu_jie: ['masu_sanyao'],
     cenhun: ['cenhun_jishe'],
-    sundeng: ['sundeng_kuangbi'],
     xiahoushi: ['xiahoushi_yanyu'],
     gongsunyuan: ['gongsunyuan_huaiyi'],
     xiahouyuan_jie: [],
@@ -69,8 +81,14 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     guanyinping: ['guanyinping_huxiao', 'guanyinping_wuji'],
     chenqun: ['chenqun_pindi'],
     sunquan_zhi: ['sunquan_zhi_zhenxian'],
+    zhangjiao_zhi: ['zhangjiao_zhi_tianqi'],
     chenqun_sp: ['chenqun_sp_dingpin'],
+    huatuo_sp: ['huatuo_sp_miehai'],
+    yanfuren: ['yanfuren_changzui'],
     chenqun_zu: ['chenqun_zu_mingdian'],
+    xunyu_sp: ['xunyu_sp_huice'],
+    luxun_sp: ['luxun_sp_chanju'],
+    bianyue: ['bianyue_bizu'],
     yangxiu_zu: ['yangxiu_zu_jiewu'],
     wangling_zu: ['wangling_zu_bolong'],
     luyusheng_zu: ['luyusheng_zu_shixi'],
@@ -85,7 +103,6 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     dongzhuo: ['dongzhuo_jiuchi'],
     pangtong: ['pangtong_lianhuan', 'pangtong_niepan'],
     yanliangwenchou_jie: ['yanliang_shuangxiong'],
-    wolong: ['wolong_huoji'],
     zhoufei: [],
     bulianshi_jie: ['bulianshi_anxu'],
     kuailiangkuaiyue: ['kuailiang_shenshi'],
@@ -179,6 +196,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     zhangxingcai: ['zhangxingcai_qiangwu'],
     xujing: [],
     dengzhi: [],
+    xiahourong: ['xiahourong_fenjian'],
 }
 
 // ── 未在 generals.ts 中定义、由技能授予或作为附加动作的按钮 ──
@@ -213,6 +231,8 @@ export const EXTRA_SKILL_ACTIONS: Record<string, SkillDef[]> = {
 // ── 需要先获得该技能才显示按钮（觉醒 / 授予）──
 export const BUTTON_REQUIRES_ACQUIRED: Record<string, string[]> = {
     diaochan_jie: ['diaochan_lijian'],
+    // 决进（SP曹髦）：攒到 15 个“决”才由潜龙授予
+    caomao_sp: ['caomao_sp_juejin'],
 }
 
 /** 各武将在出牌阶段可主动发动的技能 */
@@ -223,7 +243,11 @@ export function ACTIVE_SKILLS_FOR(generalId: string): SkillDef[] {
     for (const id of ids) {
         const def = getSkillDefById(id)
         if (!def) continue
-        fromDefs.push({ id, name: def.name, desc: def.description, requireAcquired: requireAcquired.has(id) || undefined })
+        fromDefs.push({
+            id, name: def.name, desc: def.description,
+            requireAcquired: requireAcquired.has(id) || undefined,
+            commanderOnly: def.commanderOnly,
+        })
     }
     return [...fromDefs, ...(EXTRA_SKILL_ACTIONS[generalId] ?? [])]
 }

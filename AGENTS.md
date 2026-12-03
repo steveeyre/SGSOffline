@@ -127,8 +127,17 @@ npm run check:swing -- --patch=patch.json --games 3 --out=.batch/swing
 - 移动文件用一次提交完成并保持 `npm run check` 通过，不要边移边改逻辑。
 - 临时脚本只放 `checks/`（共用 `harness.ts`）或 `.batch/`；`src/` 下不新增 `_` 前缀脚本。
   验证日志同样进 `.batch/`，不要落仓库根目录。
-- 基础设施检查各写一片、各跑一个进程：`_checks-core`（原语与状态位）、`_checks-ai`（AI 决策）、
-  `_checks-skills-1..4`（武将技能）。新增断言按主题放进已有分片，单文件超过约 3000 行就再开一片。
+- 基础设施检查各写一片、各跑一个进程：`_checks-core`（原语与状态位）、`_checks-engine-rules`（引擎机制与模式规则）、
+  `_checks-ai`（AI 决策）、`_checks-skills-1..5`（武将技能）。新增断言按主题放进已有分片：
+  与具体武将无关的结算 / 日志 / 统计 / 询问流程 / 模式规则进 `_checks-engine-rules`，AI 决策进 `_checks-ai`，
+  某武将的技能与它的 AI 行为进同一片技能分片。单文件超过约 3000 行就再开一片。
+  拆分时原片保留前半段、新增 `<原片名>b.ts` 收后半段（在 `console.log('[段落]')` 边界处切），并在清单里紧跟原片登记；
+  两片各自按实际使用裁剪 import、各自以 `finishChecks(...)` 收尾。
+- 检查清单在 `client/checks-manifest.json`：新增/调整一片只改清单，不要再去拼 `package.json` 里的 check 长命令。
+  单跑某几片用 `npm run check -- variant position`（按路径子串过滤）。
+- 断言与夹具都在 `client/checks/harness.ts`：`check`/`finishChecks` 之外，`card()`、`buildMatch()`
+  （3v3 空牌堆对局）、`buildBench()`（AI 基准固定阵容）、`findPending()`、`queue()` 也只此一份。
+  检查文件按需导入（如 `import { buildMatch as build, card, check } from '../harness'`），不要在分片里再抄。
 - 提交前 `npm run check` 必须通过；引擎改动再跑 `npm run check:regression`。
 
 ---

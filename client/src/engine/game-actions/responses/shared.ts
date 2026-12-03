@@ -167,7 +167,7 @@ export function askPickCard(
     })
 }
 
-// 族吴苋 / 族荀采 / 族荀谌（2026-11-14）
+// 族吴苋 / 族荀采 / 族荀谌
 
 export const LIESHI_OPTIONS: Array<{ action: string; label: string }> = [
     { action: 'lieshi_judge', label: '废除判定区并受到1点火焰伤害' },

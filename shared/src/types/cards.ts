@@ -113,6 +113,18 @@ export enum TrickCardName {
     CANDLE = 'candle',
     /** 逐近弃远（爬塔模式）：距离大于 1 弃置其一张牌，距离等于 1 获得其一张牌 */
     NEAR_FAR = 'near_far',
+    /** 兵临城下（爬塔模式）：展示牌堆顶四张牌，依次对目标使用其中的【杀】，其余按原顺序放回牌堆顶 */
+    BINGLIN = 'binglin',
+    /** 出其不意（爬塔模式）：展示目标一张手牌，花色与自身不同则造成 1 点伤害 */
+    CHUYI = 'chuyi',
+    /** 树上开花（爬塔模式）：弃置至多两张牌后摸等量的牌，弃置装备牌则额外多摸一张 */
+    SHUSHANG = 'shushang',
+    /** 水淹七军（爬塔模式）：目标弃置装备区所有牌，或受到 1 点伤害 */
+    SHUIYAN = 'shuiyan',
+    /** 趁火打劫（爬塔模式）：展示目标一张手牌，其交给你或受到你造成的 1 点伤害 */
+    CHENHUO = 'chenhuo',
+    /** 推心置腹（爬塔模式）：获得距离 1 目标区域内至多两张牌，然后交给其等量手牌 */
+    TUIXIN = 'tuixin',
 }
 
 /** 装备区槽位 */
@@ -200,6 +212,19 @@ export interface Card {
     discardTurn?: number
     /** 因装备替换进入弃牌堆的回合序号：不算作“弃置” */
     replacedEquipTurn?: number
+    /** 弃置这张牌的角色下标（进趋：本回合弃置过非伤害牌的角色） */
+    discardedByIndex?: number
+    /**
+     * 流转（刘巴）：其他角色于其回合摸牌阶段外获得此牌的回合序号与获得者下标。
+     * 本回合内此牌不能指定刘巴为目标；本回合进入弃牌堆后刘巴获得之。
+     */
+    liubaBlockTurn?: number
+    liubaBlockOwner?: number
+    /**
+     * 岸然（族王沈）：以「岸然」摸到的牌的回合序号。
+     * 本回合获得者在下一张牌里不能使用它，因此本回合内直接拦截使用。
+     */
+    anranBlockTurn?: number
     /** 被使用的回合序号与使用者下标（暮往等“因使用进入弃牌堆”的判定用） */
     usedTurnSerial?: number
     usedByIndex?: number
@@ -215,6 +240,27 @@ export interface Card {
     xinchuanFiredTurn?: number
     /** 连环（谋庞统）：本牌以此技能额外增加的目标下标 */
     lianhuanExtraTargets?: number[]
+    /** 忠义（关羽）：使用这张【杀】的角色下标（结算完毕后弃置其“忠义”牌） */
+    zhongyiOwnerIndex?: number
+    /** 忠义：这张【杀】还有几个目标没结算完 */
+    zhongyiPending?: number
+    /** 斩钉（族吴班）：以此法转化出的【杀】，命中时计入次数限制并整理手牌 */
+    zhanding?: boolean
+    /** 覆阵（SP文鸯）：这张【杀】的使用者下标 */
+    fuzhenOwnerIndex?: number
+    /** 覆阵：此【杀】指定的全部目标下标 */
+    fuzhenTargets?: number[]
+    /** 覆阵：指定目标后秘密选择的那名目标 */
+    fuzhenSecretTarget?: number
+    /** 覆阵：此【杀】实际造成过伤害的目标下标 */
+    fuzhenDamaged?: number[]
+    /** 竭逐（朱绩）：这张【杀】的使用者、目标、已造成伤害的目标与以此法弃置的牌数 */
+    jiezhuOwnerIndex?: number
+    jiezhuTargets?: number[]
+    jiezhuDamaged?: number[]
+    jiezhuX?: number
+    /** 还施（朱绩）：此【杀】是本回合第一张，伤害 +1 */
+    huanshiBonus?: boolean
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -229,6 +275,8 @@ export interface SkillDefinition {
     trigger?: SkillTrigger
     /** 势力技：仅在该势力下可用（闪张辽/闪张郃的群、魏双形态） */
     kingdomOnly?: 'wei' | 'shu' | 'wu' | 'qun'
+    /** 主帅技：只有主帅位（SeatRole.COMMANDER）才能发动 */
+    commanderOnly?: boolean
 }
 
 export interface GeneralDefinition {

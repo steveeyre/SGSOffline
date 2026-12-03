@@ -9,7 +9,8 @@ import { cardDisplayName, cardFullName, SUIT_SYMBOL, suitSymbol } from '../card-
 import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import { rememberCards } from '../ai-memory'
-import { expAliveIdx, expAttackRange, expEquipCount, hasSkill, indexOfGeneral } from './base'
+import { discardCardsOf, expAliveIdx, expAttackRange, expEquipCount, hasSkill, indexOfGeneral } from './base'
+import { noteWanshaSpCardUsed } from './brawl12-skills'
 import { askChooseTarget, askSkill, chainGeneral, drawForGeneral, expDrawTo } from './damage'
 
 /** 带砺（罗宪）：手牌被展示时，将展示的牌标记为“带砺”牌（对所有人可见） */
@@ -39,12 +40,14 @@ export function noteExpansionCardUsed(
     playedByResponse = false,
     usedFromClanHand = true,
 ): void {
+    // 完杀（SP贾诩）：其他角色使用红色基本牌时，贾诩摸两张牌
+    noteWanshaSpCardUsed(state, general, card)
     if (!general.alive) return
     const selfIdx = indexOfGeneral(state, general)
     const isActive = state.activeGeneralIndex === selfIdx
     general.cardsUsedTurnCount = (general.cardsUsedTurnCount ?? 0) + 1
     if (isActive) general.cardsUsedPhaseCount = (general.cardsUsedPhaseCount ?? 0) + 1
-    // 族钟氏（2026-11-14）：本回合使用过的牌数（不含打出/响应）与本轮使用过的牌数
+    // 族钟氏：本回合使用过的牌数（不含打出/响应）与本轮使用过的牌数
     if (!playedByResponse) {
         general.usedCardsTurnNoResponse = (general.usedCardsTurnNoResponse ?? 0) + 1
         general.roundCardsUsed = (general.roundCardsUsed ?? 0) + 1
@@ -114,7 +117,7 @@ export function noteExpansionCardUsed(
                 const n = expDrawTo(state, general, 1)
                 addLog(state, `【${getGeneralName(general)}】【行图】${card.value} 是 ${prev} 的约数，摸${n}张牌`)
             } else if (card.value % prev === 0) {
-                addLog(state, `【${getGeneralName(general)}】【行图】${card.value} 是 ${prev} 的倍数，此牌无次数限制`)
+                addLog(state, `【${getGeneralName(general)}】【行图】${card.value} 是 ${prev} 的倍数，此牌不计入次数限制`)
             }
         }
         general.xingtuLastPoint = card.value
@@ -242,7 +245,7 @@ export function settleJianbaiKeep(state: GameState, general: GeneralInstance, ke
     const recast = general.hand.filter(c => String(c.suit) !== keepSuit)
     if (recast.length === 0) return
     general.hand = kept
-    state.discard.push(...recast)
+    discardCardsOf(state, general, recast)
     const keptMap = { ...(general.jianbaiKept ?? {}) }
     for (const c of kept) keptMap[c.id] = (keptMap[c.id] ?? 0) + 1
     general.jianbaiKept = keptMap

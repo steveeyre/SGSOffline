@@ -50,10 +50,26 @@ export const ROLE_TRAITS: Record<PositionRole, RoleTraits> = {
 
 /**
  * 使用者划定的统率三军定位。
- * 同一武将的经典版与界/竞版分别登记；洛书池实际使用界版 ID。
+ * 同一武将的经典版与界/竞版分别登记；乱斗池实际使用界版 ID。
  */
 export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 辅助（55）
+    shenpei: 'support',
+    buzhi: 'support',
+    luyusheng: 'support',
+    wuban_zu: 'blade',
+    weizi: 'support',
+    luxun_mou: 'control',
+    zhangyu: 'control',
+    zhaoyun_jie: 'tank',
+    wangchen_zu: 'card',
+    guanhai: 'blade',
+    guanyu_sp: 'blade',
+    wenyang_sp: 'blade',
+    zhuji: 'blade',
+    guojia_mou: 'support',
+    liuba: 'support',
+    menghuo_jie: 'burst',
     liubei: 'support',
     liubei_jie: 'support',
     guojia_jie: 'support',
@@ -94,14 +110,14 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     zhugejin_jie: 'support',
     zhugejin_jing: 'support',
     simayi: 'support',
-    // 2026-11-22 主分类改判为 辅助/条件补牌，定位跟随：
+    // 主分类改判为 辅助/条件补牌，定位跟随：
     // 黄权-竞（谏计令其他角色摸 1）、蒯良蒯越（荐降让手牌最少者摸 1）
     huangquan_jing: 'support',
     kuailiangkuaiyue: 'support',
     // 新增武将：田畴（善刀全场发牌后压制）、崔琰（雅俊/尊嫡补牌与移装备）
     tianchou: 'support',
     cuiyan: 'support',
-    // 洛书扩充（2026-11）：周旋/百出偏过牌，龙怒与追命偏进攻，盈门/渐专/忍戒偏控制与续航
+    // 乱斗扩充：周旋/百出偏过牌，龙怒与追命偏进攻，盈门/渐专/忍戒偏控制与续航
     xunyou_zu: 'card',
     chenqun_zu: 'support',
     chentai_zu: 'blade',
@@ -133,8 +149,10 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 牌差（65）
     // 新增武将：郤正（耽意按相同目标补牌、文灿限制敌方用牌）
     xizheng: 'card',
+    lidian: 'card',
     lidian_jie: 'card',
     wangji: 'card',
+    wangji_jie: 'card',
     sunquan: 'card',
     sunquan_jing: 'card',
     lingtong: 'card',
@@ -150,9 +168,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     zumao: 'card',
     jushou: 'card',
     handang_jie: 'card',
-    fazheng: 'card',
     fazheng_jie: 'card',
-    sundeng: 'card',
     guotu_jie: 'card',
     quancong: 'card',
     zhangzhaozhanghong_jie: 'card',
@@ -197,10 +213,20 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     machao_mou: 'blade',
     machao: 'blade',
     litong: 'blade',
+    litong_jie: 'blade',
     zhoucang: 'blade',
     zhoucang_jie: 'blade',
     madai: 'blade',
+    madai_xing: 'blade',
+    zhangjiao_zhi: 'control',
+    jiaxu_sp: 'control',
+    diaochan_sp: 'support',
+    lvboshe: 'control',
+    chengong_sp: 'control',
+    fuhuanghou_sp: 'control',
+    zhaoyun: 'blade',
     dingfeng: 'blade',
+    dingfeng_jie: 'blade',
     lingcao: 'blade',
     lvbu_jing: 'blade',
     lvbu: 'blade',
@@ -217,13 +243,11 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     taishici_jie: 'blade',
     gaoshun_jie: 'blade',
     lisu: 'blade',
-    caozhang_jie: 'blade',
     caochun: 'blade',
     lingju: 'blade',
     peixiu: 'blade',
     caiwenji_sp: 'blade',
     guanyu_jie: 'blade',
-    zhangmancheng: 'blade',
     caoxing: 'blade',
     dongcheng: 'blade',
     zhaoyun_sp: 'blade',
@@ -238,7 +262,9 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     dianwei_jie: 'burst',
     huanggai_jie: 'burst',
     yuejin: 'burst',
+    yuejin_jie: 'burst',
     zhugeke: 'burst',
+    zhugeke_jie: 'burst',
     zhangjiao: 'burst',
     zhangjiao_jie: 'burst',
     jiaxu_jie: 'burst',
@@ -278,7 +304,6 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     hanhaosihuan: 'control',
     ganning_jie: 'control',
     ganning: 'control',
-    ganning_jing: 'control',
     wenpin: 'control',
     wenpin_jing: 'control',
     zhugeliang_jie: 'control',
@@ -293,9 +318,29 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     zhangliao: 'control',
     liufeng_jie: 'control',
     zhanghe_jie: 'control',
-    wolong: 'control',
     caoren_mou: 'control',
     caoren_sp: 'control',
+    // 曹仁：佯北翻面摸三张、阴锋压制受伤者的体力上限，偏控制
+    caoren: 'control',
+    caomao_sp: 'control',
+    caopi_jie: 'control',
+    // SP刘封：怀兵改写对方的摸牌数 / 出杀次数 / 手牌上限，偏控制
+    liufeng_sp: 'control',
+    // 严夫人：保城把队友的【杀】改成【兵临城下】并回收♥牌，偏辅助
+    yanfuren: 'support',
+    // 糜芳：火厄在结束阶段铺火攻，偏直伤
+    mifang: 'burst',
+    xunyu_sp: 'burst',
+    xunyu_zu: 'support',
+    luxun_sp: 'control',
+    jianggan_sp: 'control',
+    bianyue: 'support',
+    liubei_sp: 'burst',
+    wenqin: 'blade',
+    xusheng: 'control',
+    xingganning: 'blade',
+    // 夏侯荣：奋剑把「自己受到的伤害+1」换成一张无中生有的【决斗】，偏直伤
+    xiahourong: 'burst',
     dongyun: 'control',
     simayi_jing: 'control',
     xunyou: 'control',
@@ -312,7 +357,8 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     zhanghua: 'control',
     quhuang: 'control',
 
-    // 肉盾（25）
+    // 肉盾（26）
+    xiahoudun: 'tank',
     xiahoudun_mou: 'tank',
     qinmi: 'tank',
     caoang: 'tank',
@@ -338,7 +384,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 谋淳于琼：领戍卖血摸牌、顽抗濒死反复回血，5 血肉盾
     chunyuqiong_mou: 'tank',
 
-    // 2026-11-14：吕范（调度换装备、典财补牌）辅助，孙邵（弼政补牌、佚典扩大目标）辅助，
+    // 吕范（调度换装备、典财补牌）辅助，孙邵（弼政补牌、佚典扩大目标）辅助，
     // 吾彦（澜疆按手牌数交换牌差）牌差
     lvfan: 'support',
     sunshao: 'support',
@@ -346,8 +392,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 神孙权：驭衡临时获得技能，帝力觉醒后靠圣质/权道/持纲持续制造牌差
     sunquan_shen: 'card',
 
-    // 2026-11-28：乱斗池新增
-    // 志孙权：承帆按点数区间检索牌、区间外的牌无次数限制，属牌差
+    // 志孙权：承帆按点数区间检索牌、区间外的牌不计入次数限制，属牌差
     sunquan_zhi: 'card',
     // 李婉：联对双向摸牌、别君收牌并翻面防伤，属辅助
     liwan: 'support',
@@ -355,6 +400,8 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     chenqun_sp: 'support',
     // 势陈群：定品令失去牌最多者补牌，属辅助
     chenqun_shi: 'support',
+    // SP华佗：两张牌当无距离与次数限制的刺【杀】，属菜刀
+    huatuo_sp: 'blade',
 
     // 回复（10）
     zhaoyun_jing: 'heal',
@@ -502,11 +549,11 @@ export const SLOT_OVERRIDE: Record<string, Partial<Record<SlotKey, number>>> = {
     ganning_jie: { coldCommander: 3 },
     xuhuang_jie: { coldCommander: 3 },
     wenpin: { coldCommander: 4 },
+    wenpin_jing: { coldCommander: 4 },
     qinmi: { coldCommander: 3 },
     caoang: { coldCommander: 3 },
     zhugeliang_jie: { coldCommander: 2 },
     zhugeliang: { coldCommander: 1 },
-    wolong: { coldCommander: 1 },
     caoren_mou: { coldCommander: 1 },
     caoren_sp: { coldCommander: 1 },
     haozhao: { coldCommander: 1 },

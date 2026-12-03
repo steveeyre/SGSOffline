@@ -51,6 +51,7 @@ export interface RespondSimpleDeps {
     judgeInterveneSkillName: any
     maybeQianya: any
     proceedAfterShuomeng: any
+    resumeShuomengPhase: any
     pushHuiyunOptions: any
     startXiaofanResponse: any
     tuxiShownCard: any
@@ -72,6 +73,7 @@ let isCardUsableAsAttack: any
 let judgeInterveneSkillName: any
 let maybeQianya: any
 let proceedAfterShuomeng: any
+let resumeShuomengPhase: any
 let pushHuiyunOptions: any
 let startXiaofanResponse: any
 let tuxiShownCard: any
@@ -93,6 +95,7 @@ export function initRespondSimple(deps: RespondSimpleDeps): void {
     judgeInterveneSkillName = deps.judgeInterveneSkillName
     maybeQianya = deps.maybeQianya
     proceedAfterShuomeng = deps.proceedAfterShuomeng
+    resumeShuomengPhase = deps.resumeShuomengPhase
     pushHuiyunOptions = deps.pushHuiyunOptions
     startXiaofanResponse = deps.startXiaofanResponse
     tuxiShownCard = deps.tuxiShownCard
@@ -350,6 +353,15 @@ export function respondSkillGuanxingArrange(
         noteDeckDraws(state, busuanDrawn, { cause: 'card' })
         targetGeneral.hand.push(...busuanDrawn)
         addLog(state, `【${getGeneralName(targetGeneral)}】卜算完成（${topCards.length}张置顶，${bottomCards.length}张置底），摸了 ${busuanDrawn.length} 张牌`)
+        return
+    }
+
+    // 潜流（SP伏皇后）：任意张置于牌堆顶、其余置于牌堆底
+    if (ctx.mode === 'qianliu') {
+        state.deck.unshift(...topCards)
+        state.deck.push(...bottomCards)
+        state.pendingResponseQueue.shift()
+        addLog(state, `【${getGeneralName(targetGeneral)}】【潜流】${topCards.length}张置于牌堆顶，${bottomCards.length}张置于牌堆底`)
         return
     }
 
@@ -675,9 +687,7 @@ export function respondJudgeIntervene(
             // 还有其他人可以介入 → 继续询问
             state.pendingResponseQueue.unshift({
                 type: ResponseType.JUDGE_INTERVENE,
-                targetGeneralIndex: nextIsHuanshi
-                    ? state.generals.indexOf(judgingGeneral)
-                    : state.generals.indexOf(nextIntervenor),
+                targetGeneralIndex: state.generals.indexOf(nextIntervenor),
                 context: {
                     ...ctx,
                     judgeCardId: replacementCard.id,
@@ -720,9 +730,7 @@ export function respondJudgeIntervene(
             state.pendingResponseQueue.shift()
             state.pendingResponseQueue.unshift({
                 type: ResponseType.JUDGE_INTERVENE,
-                targetGeneralIndex: nextIsHuanshi
-                    ? state.generals.indexOf(judgingGeneral)
-                    : nextIntervenorIdx,
+                targetGeneralIndex: nextIntervenorIdx,
                 context: {
                     ...ctx,
                     declinedIntervenors: newDeclined,
@@ -914,8 +922,10 @@ export function respondSkillShuomengCard(
         if (!opponent || !opponent.alive || opponent.hand.length === 0) {
             state.pendingResponseQueue.shift()
             addLog(state, `【${getGeneralName(targetGeneral)}】说盟的目标已无法拼点，取消`)
-            if (sctx.atActionEnd) proceedAfterShuomeng(state)
-            else advanceTurnGuarded(state)
+            resumeShuomengPhase(state, sctx.shuomengResume as string | undefined, {
+                skipAction: !!sctx.shuomengSkipAction,
+                skipDraw: !!sctx.shuomengSkipDraw,
+            })
             return
         }
         const card = targetGeneral.hand.splice(cardIdx, 1)[0]
@@ -929,7 +939,9 @@ export function respondSkillShuomengCard(
                 opponentIndex: state.generals.indexOf(targetGeneral),
                 firstCard: card,
                 firstOwnerIndex: state.generals.indexOf(targetGeneral),
-                atActionEnd: !!sctx.atActionEnd,
+                shuomengResume: sctx.shuomengResume,
+                shuomengSkipAction: sctx.shuomengSkipAction,
+                shuomengSkipDraw: sctx.shuomengSkipDraw,
             },
         })
         addLog(state, `【${getGeneralName(targetGeneral)}】拼点亮出${cardFullName(card)}`)
@@ -942,8 +954,10 @@ export function respondSkillShuomengCard(
 
     const firstCard = sctx.firstCard as Card
     const initiator = state.generals[sctx.firstOwnerIndex as number]
+    const smResume = sctx.shuomengResume as string | undefined
+    const smExtra = { skipAction: !!sctx.shuomengSkipAction, skipDraw: !!sctx.shuomengSkipDraw }
     if (!firstCard || !initiator) {
-        advanceTurnGuarded(state)
+        resumeShuomengPhase(state, smResume, smExtra)
         return
     }
     const win = firstCard.value > card.value
@@ -957,7 +971,9 @@ export function respondSkillShuomengCard(
                 skillName: '无中生有',
                 description: '说盟拼点赢，视为使用【无中生有】',
                 autoExecute: true,
-                atActionEnd: !!sctx.atActionEnd,
+                shuomengResume: smResume,
+                shuomengSkipAction: sctx.shuomengSkipAction,
+                shuomengSkipDraw: sctx.shuomengSkipDraw,
             },
         })
         maybeQianya(state, initiator)
@@ -976,15 +992,16 @@ export function respondSkillShuomengCard(
                 trickType: 'dismantle',
                 targetIndex: state.generals.indexOf(initiator),
                 label: '说盟',
-                shuomengAtActionEnd: !!sctx.atActionEnd,
+                shuomengResume: smResume,
+                shuomengSkipAction: sctx.shuomengSkipAction,
+                shuomengSkipDraw: sctx.shuomengSkipDraw,
             },
         })
         maybeQianya(state, initiator)
         addLog(state, `【${getGeneralName(targetGeneral)}】视为对【${getGeneralName(initiator)}】使用【过河拆桥】，由【${getGeneralName(targetGeneral)}】选择弃置哪张牌`)
         return
     }
-    if (sctx.atActionEnd) proceedAfterShuomeng(state)
-    else advanceTurnGuarded(state)
+    resumeShuomengPhase(state, smResume, smExtra)
     return
 }
 

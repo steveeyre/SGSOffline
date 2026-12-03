@@ -5,15 +5,15 @@
  * index.ts / damage.ts / turn-* 调用本文件导出的 maybe* 函数。
  */
 import {
-    BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance,
+    BasicCardName, Card, CardCategory, GameState, GeneralInstance,
     ResponseType, TrickCardName,
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
-import { cardFullName } from '../card-utils'
+import { cardFullName, isRedCard } from '../card-utils'
 import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, recoverHp } from './base'
+import { currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, recoverHp, wineUsableThisTurn } from './base'
 import { askSkill, drawForGeneral, loseHp } from './damage'
 
 export interface Brawl3SkillDeps {
@@ -31,7 +31,7 @@ export function initBrawl3Skills(d: Brawl3SkillDeps): void {
 const ctxOf = (pending: unknown): Record<string, any> =>
     (pending as { context: Record<string, any> }).context
 
-const isRed = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
+const isRed = isRedCard
 
 const draw = (state: GameState, general: GeneralInstance, n: number): number => {
     const drawn = drawForGeneral(state, general, n)
@@ -271,10 +271,7 @@ function qixinCardUsable(state: GameState, general: GeneralInstance, card: Card)
     if (card.name === BasicCardName.PEACH) {
         return general.hp < general.maxHp || general.peachToArmor === true
     }
-    if (card.name === BasicCardName.WINE) {
-        if (hasSkill(general, 'dongzhuo_jiuchi')) return true
-        return !(general.wineDrunk || (general.basicUsedThisTurn ?? []).includes(BasicCardName.WINE))
-    }
+    if (card.name === BasicCardName.WINE) return wineUsableThisTurn(state, general, card)
     return otherAlive(state, general, g => getAttackRange(general, g, state.generals).inRange).length > 0
 }
 

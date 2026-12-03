@@ -136,7 +136,10 @@ export default function GameOverPage() {
                     <button className="btn btn-primary" onClick={() => startRematch()}>再战一局</button>
                 )}
                 {matchAlive && !hotseat && (
-                    <button className="btn btn-secondary" onClick={() => startRematch({ swapSide: true })}>换边再战</button>
+                    // 换边沿用本局种子：同一副牌序、只交换冷暖方，胜负差别才归因到座位
+                    <button className="btn btn-secondary"
+                        title={seed !== null ? `换边并沿用种子 ${seed}` : '换边再战'}
+                        onClick={() => startRematch({ swapSide: true, seed: seed ?? undefined })}>换边再战</button>
                 )}
                 {matchAlive && seed !== null && (
                     <button className="btn btn-secondary" title="用本局种子重开，过程与结果与本局完全相同"

@@ -8,6 +8,7 @@ import {
     BasicCardName, CardCategory, Faction, GameState, SeatRole, TrickCardName,
 } from 'sgsoffline-shared'
 import { getActiveGeneral, getAttackRange } from './game-state'
+import { isSlashCard } from './card-utils'
 import { PASS_SCORE } from './ai-policy'
 
 export type DecisionKind = 'play' | 'respond' | 'discard' | 'skill' | 'negate' | 'unit' | 'draft'
@@ -79,8 +80,6 @@ export function featureTable(): FeatureSpec[] {
     return FEATURE_SPECS.map((spec) => ({ ...spec }))
 }
 
-const SLASH_NAMES: string[] = [BasicCardName.ATTACK, BasicCardName.FIRE_SLASH, BasicCardName.THUNDER_SLASH]
-
 /** 局面特征抽取；extras 覆盖同名项（由出牌阶段已有的中间量提供，避免重复推导） */
 export function extractFeatures(state: GameState, playerId: string, extras: Features = {}): Features {
     const faction = state.players[playerId]?.faction
@@ -123,7 +122,7 @@ export function extractFeatures(state: GameState, playerId: string, extras: Feat
         enemy_hand_total: foes.reduce((sum, g) => sum + g.hand.length, 0),
         enemy_equip_total: foes.reduce((sum, g) => sum + Object.values(g.equip).filter(Boolean).length, 0),
         hp_gap: mineAlive.reduce((sum, g) => sum + g.hp, 0) - foes.reduce((sum, g) => sum + g.hp, 0),
-        slash: hand.filter((c) => c.category === CardCategory.BASIC && SLASH_NAMES.includes(c.name)).length,
+        slash: hand.filter(isSlashCard).length,
         dodge: hand.filter((c) => c.name === BasicCardName.DODGE).length,
         peach: hand.filter((c) => c.name === BasicCardName.PEACH).length,
         wine: hand.filter((c) => c.name === BasicCardName.WINE).length,

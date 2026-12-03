@@ -14,6 +14,7 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
+import { cardFullName, isSlashCard } from '../card-utils'
 import { drawCards } from '../deck'
 import { getGeneralById, getGeneralName } from '../generals'
 import { recordHeal } from '../combat-stats'
@@ -173,11 +174,45 @@ export function recoverHp(state: GameState, target: GeneralInstance | null | und
         addLog(state, `【${getGeneralName(target)}】【燃己】杀死角色前不能回复体力，治疗无效`)
         return 0
     }
+    if (target.noRecoverTurn !== undefined && target.noRecoverTurn === state.turnSerial) {
+        addLog(state, `【${getGeneralName(target)}】【隐锋】本回合无法回复体力，治疗无效`)
+        return 0
+    }
     const before = target.hp
     target.hp = Math.min(target.maxHp, target.hp + amount)
     const healed = target.hp - before
     recordHeal(state, target, healed)
+    if (healed !== 0) notifyHpChanged(state, target, before)
     return healed
+}
+
+// ── 体力值变化钩子（抚宁等「体力值首次变化后」的技能用）──
+//
+// 放在 base 而不是 damage：恢复走 recoverHp、失去体力走 loseHp、受伤走 dealDamage，
+// 三处都要通知。钩子在 base 注册、由技能模块自己挂上，base 不反向 import 技能模块。
+
+export type HpChangeHook = (
+    state: GameState,
+    general: GeneralInstance,
+    before: number,
+    after: number,
+) => void
+
+const hpChangeHooks: HpChangeHook[] = []
+
+/** 注册体力值变化钩子；不注册时引擎行为不变 */
+export function registerHpChangeHook(hook: HpChangeHook): () => void {
+    hpChangeHooks.push(hook)
+    return () => {
+        const i = hpChangeHooks.indexOf(hook)
+        if (i >= 0) hpChangeHooks.splice(i, 1)
+    }
+}
+
+/** 体力值实际发生变化后调用（before !== after 才通知） */
+export function notifyHpChanged(state: GameState, general: GeneralInstance, before: number): void {
+    if (before === general.hp) return
+    for (const hook of hpChangeHooks) hook(state, general, before, general.hp)
 }
 
 /**
@@ -185,6 +220,16 @@ export function recoverHp(state: GameState, target: GeneralInstance | null | und
  * 本文件内直接叫 hasSkill，对外保留同名导出；不要在这里再包一层转发函数。
  */
 export { hasSkill }
+
+/**
+ * 帷幕①（贾诩 / 界贾诩 / SP贾诩）：不能成为黑色锦囊牌的目标。
+ * 三个版本的①完全一致，界/SP 另有各自的②，因此①统一走这里判定。
+ */
+export function hasWeimu(general: GeneralInstance): boolean {
+    return hasSkill(general, 'jiaxu_weimu')
+        || hasSkill(general, 'jiaxu_jie_weimu')
+        || hasSkill(general, 'jiaxu_sp_weimu')
+}
 
 /**
  * 死谏（势田丰）：失去最后一张手牌后 / 进入濒死状态时，每回合限两次。
@@ -235,6 +280,217 @@ export function isLimitedSkillSpent(general: GeneralInstance, skillId: string): 
     return general.shuzhiLimited === skillId && general.usedLimitedSkills.includes(skillId)
 }
 
+/**
+ * 体力上限变化：统一入口。
+ *
+ * 陇骁（星马岱）是「一名角色的体力上限变化时，你摸一张牌」的锁定技，
+ * 所以改变体力上限的地方都应走这里，不要直接写 maxHp。
+ */
+export function changeMaxHp(state: GameState, general: GeneralInstance, delta: number): void {
+    if (!general || !delta) return
+    const before = general.maxHp
+    general.maxHp = Math.max(1, general.maxHp + delta)
+    if (general.maxHp === before) return
+    for (const g of state.generals) {
+        if (!g.alive || !hasSkill(g, 'madai_xing_longxiao')) continue
+        const drawn = drawCards(state, 1)
+        g.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(g)}】【陇骁】有角色的体力上限变化，摸${drawn.length}张牌`)
+    }
+}
+
+/**
+ * 陇骁（星马岱）：你对已损失体力值小于你的角色使用牌不计入次数限制。
+ * 目标里只要有一名不满足就仍然受限。
+ */
+export function longxiaoNoLimit(
+    state: GameState,
+    general: GeneralInstance,
+    targets: GeneralInstance[],
+): boolean {
+    if (!hasSkill(general, 'madai_xing_longxiao')) return false
+    const lost = general.maxHp - general.hp
+    if (lost <= 0) return false
+    const others = (targets ?? []).filter(t => t && t.alive)
+    return others.length > 0 && others.every(t => t !== general && (t.maxHp - t.hp) < lost)
+}
+
+// ─────────────────────────────────────────────────────────────
+// 「不计入次数限制」的统一判据
+//
+// 官方规则已把「无次数限制」与「不计入次数限制」合并为后者：这类【杀】使用后
+// 不占用本回合的出杀次数。引擎原先只把它当作「豁免上限」，结算时照样
+// attackUsedThisTurn++，于是先出这种【杀】会吃掉常规的那一次。现在上限判断
+// 与计数都走 slashIgnoresQuota，AI 报价与引擎结算共用同一份。
+// ─────────────────────────────────────────────────────────────
+
+/** “志”的上限（承帆：你至多拥有 8 个“志”） */
+export const ZHI_CAP = 8
+
+/** 承帆点数区间：6 至 5+X（X 为“志”的数量）；“志”为 0 时没有区间 */
+export function chengfanRange(general: GeneralInstance): { min: number; max: number } | undefined {
+    const x = general.zhiMarks ?? 0
+    if (x <= 0) return undefined
+    return { min: 6, max: 5 + x }
+}
+
+export function inChengfanRange(general: GeneralInstance, card: Card): boolean {
+    const range = chengfanRange(general)
+    return !!range && card.value >= range.min && card.value <= range.max
+}
+
+/** 镇舷（志孙权）：“点数不为承帆区间”的牌不计入次数限制 */
+export function chengfanNoLimit(general: GeneralInstance, card: Card): boolean {
+    if (!hasSkill(general, 'sunquan_zhi_zhenxian')) return false
+    if (card.value <= 0) return false
+    return !inChengfanRange(general, card)
+}
+
+/** 枪舞（张星彩）：点数不小于弃置牌的【杀】不计入次数限制 */
+export function qiangwuFreeOfLimit(general: GeneralInstance, card: Card): boolean {
+    if (!hasSkill(general, 'zhangxingcai_qiangwu')) return false
+    if (general.qiangwuValue === undefined) return false
+    if (!isSlashCard(card)) return false
+    return (card.value ?? 1) >= general.qiangwuValue
+}
+
+/**
+ * 立牧②（刘焉）：判定区有牌时，对攻击范围内的其他角色用牌无距离和次数限制。
+ * 只对“目标全部是自己以外且在攻击范围内”的牌生效。
+ */
+export function limuNoLimit(
+    state: GameState,
+    general: GeneralInstance,
+    targets: GeneralInstance[],
+): boolean {
+    if (!hasSkill(general, 'liuyan_limu')) return false
+    if (general.judgeZone.length === 0) return false
+    const others = targets.filter(t => t !== general)
+    if (others.length === 0 || others.length !== targets.length) return false
+    return others.every(t => t.alive && getAttackRange(general, t, state.generals).inRange)
+}
+
+/** 文灿（郤正）：本回合对其用牌无距离与次数限制的角色 */
+export function wenkanNoLimit(state: GameState, general: GeneralInstance, targets: GeneralInstance[]): boolean {
+    if (!hasSkill(general, 'xizheng_wenkan')) return false
+    if (general.wenkanTurn === undefined || general.wenkanTurn !== state.turnSerial) return false
+    const list = general.wenkanTargets ?? []
+    const others = targets.filter(t => t !== general)
+    if (others.length === 0) return false
+    return others.every(t => list.includes(state.generals.indexOf(t)))
+}
+
+/**
+ * 陷阵（界高顺）：拼点赢后，本回合对该角色使用牌无距离与次数限制。
+ * 三个标记在拼点结算里写入、回合开始时清空，这里再用 xianzhenTurn 卡住生效回合 ——
+ * 否则标记会漏到其他角色的回合里（借刀杀人的响应等）继续生效。
+ */
+export function xianzhenNoLimit(
+    state: GameState,
+    general: GeneralInstance,
+    targets: GeneralInstance[],
+): boolean {
+    if (!hasSkill(general, 'gaoshun_xianzhen')) return false
+    if (general.xianzhenTurn === undefined || general.xianzhenTurn !== state.turnSerial) return false
+    const idx = general.unlimitedTargetIndex
+    if (idx === undefined) return false
+    return targets.some(t => state.generals.indexOf(t) === idx)
+}
+
+/** 陷阵（界高顺）：拼点赢后，本回合对指定角色使用牌无视其防具 */
+export function xianzhenIgnoresArmor(
+    state: GameState,
+    attacker: GeneralInstance | null | undefined,
+    target: GeneralInstance | null | undefined,
+): boolean {
+    if (!attacker || !target || attacker === target) return false
+    if (!hasSkill(attacker, 'gaoshun_xianzhen')) return false
+    if (attacker.xianzhenTurn === undefined || attacker.xianzhenTurn !== state.turnSerial) return false
+    if (attacker.ignoreArmorTargetIndex === undefined) return false
+    return state.generals.indexOf(target) === attacker.ignoreArmorTargetIndex
+}
+
+/** 陷阵（界高顺）：本回合使用【杀】或普通锦囊牌可以额外指定的角色 */
+export function xianzhenExtraTarget(state: GameState, general: GeneralInstance): GeneralInstance | undefined {
+    if (!hasSkill(general, 'gaoshun_xianzhen')) return undefined
+    if (general.xianzhenTurn === undefined || general.xianzhenTurn !== state.turnSerial) return undefined
+    if (general.extraTargetIndex === undefined) return undefined
+    const extra = state.generals[general.extraTargetIndex]
+    return extra?.alive ? extra : undefined
+}
+
+/**
+ * 清政（桓阶）：发动时 X 为 3，本回合「使用当前手牌」无次数限制。
+ * 手牌里的【杀】不计入出杀次数，【酒】也不再受「每回合一次」的限制。
+ */
+export function qingzhengHandFreeThisTurn(state: GameState, general: GeneralInstance): boolean {
+    return general.qingzhengFreeHandTurn !== undefined
+        && general.qingzhengFreeHandTurn === state.turnSerial
+}
+
+/**
+ * 本回合还能不能再使用一张【酒】。
+ * 豁免：酒池（界董卓）不限次数、承帆（志孙权）点数在区间外、清政（桓阶）的手牌免限。
+ */
+export function wineUsableThisTurn(state: GameState, general: GeneralInstance, card?: Card): boolean {
+    if (hasSkill(general, 'dongzhuo_jiuchi')) return true
+    if (card && chengfanNoLimit(general, card)) return true
+    if (qingzhengHandFreeThisTurn(state, general)) return true
+    return !general.wineDrunk && !(general.basicUsedThisTurn ?? []).includes(BasicCardName.WINE)
+}
+
+/**
+ * 这张【杀】是否「不计入次数限制」：使用后不占用本回合的出杀次数。
+ *
+ * 成略 / 弓骑 / 行图 / 掠城 / 雄乱 / 立牧 / 文灿 / 陇骁 / 承帆 / 枪舞 / 清政，以及牌面
+ * 自带 noAttackLimit 的虚拟【杀】（流矢、先著、雪恨…）都走这一个判据。
+ * 注意「使用【杀】无次数限制」（咆哮 / 诸葛连弩）是提高次数上限，不走这里。
+ */
+export function slashIgnoresQuota(
+    state: GameState,
+    general: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+): boolean {
+    if (card.noAttackLimit === true) return true
+    // 清政（桓阶）：X=3 的本回合使用手牌不限次数（手牌里的【杀】不占次数）
+    if (!card.virtual && qingzhengHandFreeThisTurn(state, general)) return true
+    // 承帆（志孙权）/ 镇舷：点数不在区间的牌
+    if (chengfanNoLimit(general, card)) return true
+    // 枪舞（张星彩）：点数不小于弃置牌的【杀】
+    if (qiangwuFreeOfLimit(general, card)) return true
+    // 成略（许攸）：与弃置牌同花色的牌
+    if (hasSkill(general, 'xuyou_chenglue') && (general.chenglueSuits ?? []).includes(card.suit)) return true
+    // 弓骑（界韩当）：与弃置牌同花色的【杀】
+    if (general.gongqiSuit !== undefined && general.gongqiSuit === card.suit) return true
+    // 行图（裴秀）：点数为上一张牌点数的倍数
+    if (hasSkill(general, 'peixiu_xingtu') && general.xingtuFreeCardId === card.id) return true
+    // 雄乱（张绣）：对本回合指定的角色
+    if (general.xiongluanTurn !== undefined && general.xiongluanTurn === state.turnSerial
+        && general.xiongluanTarget !== undefined
+        && targets.some(t => state.generals.indexOf(t) === general.xiongluanTarget)) return true
+    // 武圣②（SP关羽）：本阶段对指定目标的前 X 张【杀】不计次数
+    if (hasSkill(general, 'guanyu_sp_wusheng')
+        && general.guanyuSpTurn === state.turnSerial && (general.guanyuSpLeft ?? 0) > 0
+        && targets.some(t => state.generals.indexOf(t) === general.guanyuSpTarget)) return true
+    // 逐北（谋陆逊）：对本回合受到过伤害 / 失去过最后手牌的角色使用牌无次数限制
+    if (hasSkill(general, 'luxun_mou_zhubei')
+        && targets.some(t => (t.damageTakenThisTurn ?? 0) > 0 || t.handEmptiedTurn === state.turnSerial)) {
+        return true
+    }
+    // 掠城（张曼成）：对本回合标记的目标使用被标记的【杀】
+    if (general.luechengTurn !== undefined && general.luechengTurn === state.turnSerial
+        && general.luechengTarget !== undefined
+        && (general.luechengSlashIds ?? []).includes(card.id)
+        && targets.some(t => state.generals.indexOf(t) === general.luechengTarget)) return true
+    // 立牧（刘焉）/ 文灿（郤正）
+    if (limuNoLimit(state, general, targets) || wenkanNoLimit(state, general, targets)) return true
+    // 陷阵（界高顺）：拼点赢后对该角色使用牌无次数限制
+    if (xianzhenNoLimit(state, general, targets)) return true
+    // 陇骁（星马岱）
+    return longxiaoNoLimit(state, general, targets)
+}
+
 /** 手牌数是否为全场唯一最多（骄恣） */
 export function isUniqueHandMax(state: GameState, general: GeneralInstance): boolean {
     const mine = general.hand.length
@@ -245,6 +501,29 @@ export function isUniqueHandMax(state: GameState, general: GeneralInstance): boo
  * 记录“本回合失去牌数”，供定品（势陈群）统计失去牌最多的角色。
  * 失去牌的入口很多（弃置、交给他人、被他人获得、使用），各处按需调用。
  */
+/**
+ * 「一次性弃置」钩子：一张 / 一批牌真正因弃置进入弃牌堆时触发。
+ *
+ * 技能模块在 init 时注册（避免 base 反向 import 技能模块造成循环依赖），
+ * 弃牌原语 `discardCardsOf` 统一回调。兼虑（朱绩）就是挂在这里——
+ * 以前只在弃牌阶段手写一次调用，技能里的弃置全都漏掉了。
+ */
+export type DiscardBatchHook = (state: GameState, general: GeneralInstance, count: number) => void
+
+const discardBatchHooks: DiscardBatchHook[] = []
+
+export function registerDiscardBatchHook(hook: DiscardBatchHook): void {
+    if (!discardBatchHooks.includes(hook)) discardBatchHooks.push(hook)
+}
+
+/** 弃牌原语：把一批牌置入弃牌堆，并通知「一次性弃置」钩子 */
+export function discardCardsOf(state: GameState, general: GeneralInstance | null, cards: Card[]): void {
+    if (!cards.length) return
+    state.discard.push(...cards)
+    if (!general) return
+    for (const hook of discardBatchHooks) hook(state, general, cards.length)
+}
+
 export function noteCardLoss(state: GameState, general: GeneralInstance, count = 1): void {
     if (count <= 0 || !general) return
     const turn = state.turnSerial ?? 0
@@ -276,6 +555,15 @@ export function kingdomOf(general: GeneralInstance | undefined): string {
 
 /** 势力 id → 中文名。开局选势力、变更势力的提示文案共用这一份 */
 export const KINGDOM_NAMES: Record<string, string> = { wei: '魏', shu: '蜀', wu: '吴', qun: '群' }
+
+/** 场上势力数（存活角色，按 kingdomOf 口径），庸肆等技能用 */
+export function kingdomCount(state: GameState): number {
+    const kinds = new Set<string>()
+    for (const g of state.generals) {
+        if (g.alive) kinds.add(kingdomOf(g))
+    }
+    return kinds.size
+}
 
 // ── 苟得（孟达）──────────────────────────────────────────────
 /** 苟得的四项：与执行的位掩码对应 */
@@ -379,6 +667,53 @@ export function indexOfGeneral(state: GameState, general: GeneralInstance): numb
 }
 
 /**
+ * 技能文本里的「与你距离1以内的角色」是否包含对方。
+ *
+ * 三国杀的距离从 1 起算，所以「距离1以内」的集合里天然有自己的位置（距离 0）；
+ * 不能直接拿 getAttackRange 的 distance 判 <=1 —— 骑马 / 马术 / 镇卫 这些修正会让
+ * 自身距离算成 0 以外的值。先判同一角色，其余仍按有效距离（含修正）算。
+ */
+export function isWithinDistanceOne(
+    state: GameState,
+    owner: GeneralInstance | null | undefined,
+    other: GeneralInstance | null | undefined,
+): boolean {
+    if (!owner || !other) return false
+    if (owner === other) return true
+    return getAttackRange(owner, other, state.generals).distance <= 1
+}
+
+/**
+ * 本回合还能使用几张【杀】——引擎结算与 AI 报价共用的唯一口径。
+ *
+ * 两边各写一份的历史教训（seed 27032）：legal-actions 漏了怀兵 / 战神 / 缨，
+ * 而怀兵又是「改为」整段覆盖，结果 AI 报价说有次数、引擎却说没有，连着被拒三次、
+ * 出牌阶段整段空过。所以这里一份实现，index.ts 的 slashQuotaThisTurn 与
+ * legal-actions 的 slashQuota 都只做转发。
+ */
+export function slashQuota(state: GameState, general: GeneralInstance): number {
+    if (general.cannotSlashTurn) return 0
+    // 怀兵（SP刘封）：「改为」红色牌数量——连弩 / 咆哮 / 其它加成都在这之下
+    if (general.huaibingCount !== undefined) return Math.max(0, general.huaibingCount)
+    // 诸葛连弩 / 咆哮都是“不限次数”；开启“限五次”规则时统一按 5 张计
+    const unlimitedCap = state.skillLimitRule === 'limited' ? 5 : 999
+    const enhancedCrossbow = state.weaponEnhance === true
+        && general.equip.weapon?.name === EquipmentCardName.CROSSBOW
+    let quota = 1
+    if (hasSkill(general, 'zhangfei_paoxiao')) quota = unlimitedCap
+    else if (general.equip.weapon?.name === EquipmentCardName.CROSSBOW) {
+        quota = enhancedCrossbow ? 4 : unlimitedCap
+    }
+    return quota + (general.dufengBonus ?? 0) + (general.extraSlashCount ?? 0)
+        + (general.qimouSlashBonus ?? 0)
+        + (zhanshenEffect(general, 4) ? 1 : 0)
+        + (general.slashLimitDelta ?? 0)
+        + (general.mingjianBonus ? 1 : 0)
+        + (hasSkill(general, 'doudizhu_bahu') ? 1 : 0)
+        + (general.yingMark ? 1 : 0)
+}
+
+/**
  * 重置武将牌的统一入口。
  * 结营（神刘备）：拥有【结营】的角色即将重置时取消之，返回 false 表示重置被取消。
  */
@@ -392,6 +727,14 @@ export function tryResetChain(state: GameState, general: GeneralInstance, reason
     general.jieyingBonus = false
     addLog(state, `【${getGeneralName(general)}】重置（${reason}）`)
     return true
+}
+
+/**
+ * 这个角色此刻能否被「重置武将牌」类效果选中（AI 报价与引擎结算共用）。
+ * 结营（神刘备）是锁定技，会取消即将进行的重置——选了他等于白付代价。
+ */
+export function canResetChainTarget(general: GeneralInstance | null | undefined): boolean {
+    return !!general?.alive && !!general.chained && !hasSkill(general, 'liubei_shen_jieying')
 }
 
 /**
@@ -481,7 +824,7 @@ export function seatOrderFrom(state: GameState, from: GeneralInstance, list: Gen
         ((indexOfGeneral(state, a) - start + n) % n) - ((indexOfGeneral(state, b) - start + n) % n))
 }
 
-// 族陈群 / 族陈泰（2026-11-13）
+// 族陈群 / 族陈泰
 
 /** 同族：按武将名的姓氏判断，「族/界/SP/谋/竞/转/神」等前缀不计 */
 export const CLAN_PREFIXES = ['族', '界', 'SP', '谋', '竞', '转', '神', '星', 'OL']
@@ -502,13 +845,13 @@ export function sameClan(a: GeneralInstance, b: GeneralInstance): boolean {
     return clan.length > 0 && clan === clanOf(b)
 }
 
-// 族陆郁生 / 族陆景 / 族陆康（2026-11-13）
+// 族陆郁生 / 族陆景 / 族陆康
 
 export function equipCardsOf(general: GeneralInstance): Card[] {
     return Object.values(general.equip).filter((c): c is Card => !!c)
 }
 
-// 族钟会 / 族钟毓 / 族钟繇（2026-11-14）
+// 族钟会 / 族钟毓 / 族钟繇
 
 /** 三名族钟氏各自的【保族】技能 id */
 export const BAOZU_SKILL_IDS = ['zhonghui_zu_baozu', 'zhongyu_zu_baozu', 'zhongyao_zu_baozu']
@@ -518,12 +861,9 @@ export function baozuSkillOf(general: GeneralInstance): string | undefined {
     return BAOZU_SKILL_IDS.find(id => hasSkill(general, id))
 }
 
-/** 止息 / 屯储：判断此牌能否使用。出牌前查询（legal-actions）与实际结算共用这一份判据 */
-export function expansionCardUseBlocked(general: GeneralInstance, card?: Card): string | undefined {
+/** 止息：判断此牌能否使用。出牌前查询（legal-actions）与实际结算共用这一份判据 */
+export function expansionCardUseBlocked(general: GeneralInstance, _card?: Card): string | undefined {
     if (general.zhixiPhase || general.meibuZhixi) return '【止息】：本阶段不能再使用牌'
-    if ((general.liangCards?.length ?? 0) > 0 && card?.name === BasicCardName.ATTACK) {
-        return '【屯储】：武将牌上有“粮”，不能使用【杀】'
-    }
     return undefined
 }
 
@@ -536,4 +876,68 @@ export function pushReplacedEquip(state: GameState, card: Card): void {
 /** 装备区牌数（区域计数的通用口径） */
 export function expEquipCount(general: GeneralInstance): number {
     return Object.values(general.equip).filter(Boolean).length
+}
+
+// ─────────────────────────────────────────────────────────────
+// 移牌（巧变 / 尊嫡 / 知略）：三个技能共用的候选、合法性与结算
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * 场上可被“移动”的牌：装备区（目标同槽位必须为空，不替换）与判定区
+ * （目标判定区不能已有同名延时锦囊）。判定区的牌不属于角色，但对这类
+ * “移动场上一张牌”的技能仍是合法牌。
+ */
+export function movableFieldCards(src: GeneralInstance, dest: GeneralInstance): Card[] {
+    const cards: Card[] = []
+    for (const slot of Object.values(EquipSlot)) {
+        const eq = src.equip[slot]
+        if (eq && !dest.equip[slot]) cards.push(eq)
+    }
+    for (const card of src.judgeZone) {
+        if (!dest.judgeZone.some(c => c.name === card.name)) cards.push(card)
+    }
+    return cards
+}
+
+/** 某张牌能否从 src 移到 dest；候选列表与结算共用同一判据 */
+export function fieldMoveLegal(src: GeneralInstance, dest: GeneralInstance, cardId: string): boolean {
+    return movableFieldCards(src, dest).some(c => c.id === cardId)
+}
+
+/**
+ * 执行移牌：装备不替换同槽已占用的目标，判定区不能有同名延时锦囊。
+ * 牌真的离开原角色后才记 lostCardTurn，并触发枭姬 / 屯田。
+ */
+export function applyFieldMove(
+    state: GameState,
+    mover: GeneralInstance,
+    srcIdx: number,
+    destIdx: number,
+    cardId: string,
+    skillName: string,
+): boolean {
+    const src = state.generals[srcIdx]
+    const dest = state.generals[destIdx]
+    if (!src?.alive || !dest?.alive) return false
+    if (!fieldMoveLegal(src, dest, cardId)) return false
+    for (const slot of Object.values(EquipSlot)) {
+        const card = src.equip[slot]
+        if (!card || card.id !== cardId) continue
+        src.lostCardTurn = state.turnSerial
+        clearEquipSlot(state, src, slot)
+        triggerXiaoji(state, src)
+        checkTuntian(state, src)
+        dest.equip[slot] = card
+        addLog(state, `【${getGeneralName(mover)}】发动【${skillName}】，将【${getGeneralName(src)}】的${cardFullName(card)}移动到【${getGeneralName(dest)}】的装备区`)
+        return true
+    }
+    const jIdx = src.judgeZone.findIndex(c => c.id === cardId)
+    if (jIdx < 0) return false
+    const card = src.judgeZone[jIdx]
+    src.lostCardTurn = state.turnSerial
+    src.judgeZone.splice(jIdx, 1)
+    checkTuntian(state, src)
+    dest.judgeZone.push(card)
+    addLog(state, `【${getGeneralName(mover)}】发动【${skillName}】，将【${getGeneralName(src)}】判定区的${cardFullName(card)}移动到【${getGeneralName(dest)}】的判定区`)
+    return true
 }

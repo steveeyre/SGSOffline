@@ -144,6 +144,13 @@ export const ADD_POOL: AddableCard[] = [
     { key: 'shan', label: '闪 ♦4', make: () => basicCard(D, 4, BasicCardName.DODGE) },
     { key: 'tao', label: '桃 ♥3', make: () => basicCard(H, 3, BasicCardName.PEACH) },
     { key: 'jiu', label: '酒 ♦9', make: () => basicCard(D, 9, BasicCardName.WINE) },
+    // 爬塔模式专属锦囊：引擎里已有牌名与结算，只能通过加牌进入共用牌堆
+    { key: 'binglin', label: '兵临城下 ♠7', make: () => trickCard(S, 7, TrickCardName.BINGLIN) },
+    { key: 'chuyi', label: '出其不意 ♥8', make: () => trickCard(H, 8, TrickCardName.CHUYI) },
+    { key: 'shushang', label: '树上开花 ♣9', make: () => trickCard(C, 9, TrickCardName.SHUSHANG) },
+    { key: 'shuiyan', label: '水淹七军 ♦8', make: () => trickCard(D, 8, TrickCardName.SHUIYAN) },
+    { key: 'chenhuo', label: '趁火打劫 ♦7', make: () => trickCard(D, 7, TrickCardName.CHENHUO) },
+    { key: 'tuixin', label: '推心置腹 ♥6', make: () => trickCard(H, 6, TrickCardName.TUIXIN) },
 ]
 
 export interface UpgradeOption {

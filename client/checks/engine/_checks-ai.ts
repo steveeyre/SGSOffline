@@ -6,7 +6,6 @@ import {
     Faction, SeatRole, GamePhase, TurnPhase, CardSuit, CardCategory, ActionUnitType,
     BasicCardName, TrickCardName, TrickType, EquipSlot, EquipmentCardName, ResponseType,
 } from 'sgsoffline-shared'
-import { pendingCtx } from '../../src/engine/pending-context'
 import { createGeneralInstance, getHandLimit, getAttackRange, toClientView, addLog, maybeChunlaoPickup } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS, skillBaseId } from '../../src/engine/generals'
 import { POSITION_ROLE_BY_ID } from '../../src/engine/position-roles'
@@ -22,9 +21,10 @@ import {
     maybeBolanActionPhasePrompt, expireBolan,
     maybeXiongjinActionStart, maybeXiongjinDiscardPhase, maybeJinjinReturn, maybeShijiEnd, maybeSilunPrep,
     maybeShanduanPhase, maybeHuaiyuanLosses, maybeHuaiyuanDeathTransfer, maybeWeishuDraw, maybeWeishuDiscard,
-    askLuoying, maybeTianfengSijian, noteExpansionCardUsed,
+    askLuoying, maybeTianfengSijian, noteExpansionCardUsed
 } from '../../src/engine/game-actions'
 import { cardNameLength } from '../../src/engine/card-name-length'
+import { hasBaguaArmor } from '../../src/engine/card-utils'
 import { restoreOriginalCard } from '../../src/engine/game-actions/responses/shared'
 import { beginMatchLog, captureSnapshot, detectKeyEvents } from '../../src/engine/match-log'
 import { ensureBattleStats, noteDeckDraws } from '../../src/engine/combat-stats'
@@ -40,7 +40,7 @@ import {
 } from '../../src/engine/turn-manager'
 import { generalHasSkill } from '../../src/engine/skill-state'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
-import { aiAct, aiDraft, aiRespond, decidePickYield, discardKeepDelta, draftScore, keepValueInContext, listPlayOptions, predictRivalPick, publicViolations, runPlayOption, takeDiscardTrace, takePlayTrace, takeRespondTrace } from '../../src/engine/local-ai'
+import { aiAct, aiDraft, aiRespond, decideNegateByValue, decidePickYield, discardKeepDelta, draftScore, keepValueInContext, listPlayOptions, predictRivalPick, publicViolations, runPlayOption, takeDiscardTrace, takePlayTrace, takeRespondTrace } from '../../src/engine/local-ai'
 import { classifyMistake, classifyTraces } from './_mistakes'
 import { atLeastOneChance, expectedSlashes, KEY_CARD_COUNTS } from '../../src/engine/deck-meta'
 import { drawCards, ensureDeck } from '../../src/engine/deck'
@@ -52,6 +52,7 @@ import { damageAppetite, damageSeverity, damageTriggerValue, effectiveDamage } f
 import { duplicateKeepDelta, keepTieBreak, skillKeepDelta } from '../../src/engine/ai-keep'
 import { applyChoicePatches, experimentOn, loadPatchBank, takePatchChanges } from '../../src/engine/ai-variant'
 import { auditGeneralTables } from '../../src/engine/general-tables'
+import { extractFeatures } from '../../src/engine/ai-audit'
 import { aiConfigEntries, validateAiConfig, type AiConfigEntry } from '../../src/engine/ai-config'
 import { TENDENCY_RULES } from '../../src/engine/hand-tendency'
 import { enemyRankScore, estimateAction, negateCounterDirection, negateScore, NEGATE_THRESHOLD, presetPriority, reachableFocus, turnValueOf, viableActions } from '../../src/engine/ai-policy'
@@ -68,7 +69,7 @@ import {
 } from '../../src/engine/ai-taunt'
 import { noteDecline } from '../../src/engine/public-events'
 import { GENERAL_IMAGE } from '../../src/data/generalImages'
-import { check, finishChecks } from '../harness'
+import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
 import { emptyFunnelStat, emptyPhaseStats, noteDecision, noteFunnel, noteMacros, phaseOfDecision, type MacroStats } from '../../src/engine/search-stats'
 import { LEAF_SCALE, VALUE_WEIGHTS, leafScore, logistic, scoreToWinProb, valueOf, winProbToScore } from '../../src/engine/ai-value'
 import {
@@ -79,32 +80,7 @@ import {
 import { ismcts } from '../../src/engine/ai-ismcts'
 import { enemyNegateChance, killEndsGame, landChance, rescueChance, responseOdds } from '../../src/engine/lethal'
 
-function card(id: string, name: any, suit: CardSuit, value: number, category = CardCategory.BASIC, extra: any = {}) {
-    return { id, name, suit, value, category, ...extra } as any
-}
-
-function build(humanIds: string[], aiIds: string[], seed = 7) {
-    const state = createLocalMatch(Faction.WARM, seed)
-    state.phase = GamePhase.PLAYING
-    state.turnPhase = TurnPhase.ACTION
-    state.deck = []
-    const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
-    state.generals = [
-        ...aiIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.COOL, roles[i])),
-        ...humanIds.map((id, i) => createGeneralInstance(getGeneralById(id)!, HUMAN_PLAYER_ID, Faction.WARM, roles[i])),
-    ]
-    state.activeGeneralIndex = aiIds.length
-    state.activePlayerFaction = Faction.WARM
-    state.roundState = { roundNumber: 1, firstMover: Faction.WARM, currentActionStep: 3 }
-    state.log = []
-    return state
-}
-
-const queue = (state: any) => state.pendingResponseQueue.map((p: any) => p.type + '/' + (pendingCtx(p).skillId ?? ''))
-const findPending = (state: any, skillId: string) =>
-    state.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === skillId)
-
-console.log('[洛书池武将]')
+console.log('[乱斗池武将]')
 
 const tableCardCount = (s: any): number => {
     let n = s.deck.length + s.discard.length + (s.harvestPool?.length ?? 0)
@@ -144,7 +120,7 @@ console.log('[选将]')
 
     // 让先：池里只有一个核心时先选（否则白送），两个以上时让先（1-2-2 序列让己方连拿两个）
     check('唯一核心时先选',
-        decidePickYield(picks(['dengai', 'fazheng', 'xunyu', 'wolong'])).yield === false)
+        decidePickYield(picks(['dengai', 'fazheng_jie', 'xunyu', 'wolong_jie'])).yield === false)
     check('两个以上核心时让先',
         decidePickYield(picks(['guojia', 'liubei', 'huatuo', 'huangyueying'])).yield === true)
     check('让先后暖方连拿第2、3抓',
@@ -169,7 +145,7 @@ console.log('[选将]')
     check('选将入口执行让先', yielded.pickState!.yieldedPick === true,
         yielded.log.map((l: any) => l.text).join(' || '))
     check('先选池不退让',
-        yieldState(['dengai', 'fazheng', 'xunyu', 'wolong']).pickState!.yieldedPick === false)
+        yieldState(['dengai', 'fazheng_jie', 'xunyu', 'wolong_jie']).pickState!.yieldedPick === false)
 
     const deploy = createLocalMatch(Faction.COOL, 22)
     deploy.phase = GamePhase.DEPLOY
@@ -191,7 +167,8 @@ console.log('[选将]')
 
 console.log('[牌序]')
 {
-    const actionState = (hand: any[], setup?: (s: any) => void, inspect?: (s: any) => void) => {
+    const actionState = (hand: any[], setup?: (s: any) => void, inspect?: (s: any) => void,
+        actor: string = AI_PLAYER_ID) => {
         const s = createLocalMatch(Faction.COOL, 31)
         s.phase = GamePhase.PLAYING
         s.turnPhase = TurnPhase.ACTION
@@ -214,7 +191,7 @@ console.log('[牌序]')
         }
         s.generals[2].hand = hand
         setup?.(s)
-        aiAct(s, AI_PLAYER_ID)
+        aiAct(s, actor)
         inspect?.(s)
         return s.log.map((l) => l.text).join(' || ')
     }
@@ -258,6 +235,33 @@ console.log('[牌序]')
     ], (s) => {
         s.generals[3].hp = 1
     }).includes('饮【酒】'))
+    // 同一个回合里既有酒又有铁索时，酒不该抢在重铸前面：酒喝完摸到的牌可能让这一刀
+    // 根本不该出，先喝就是拿一张未知牌赌。做法是重铸待结算时干脆不挂酒的报价。
+    {
+        let keys: string[] = []
+        const log = actionState([
+            card('w2', BasicCardName.WINE, CardSuit.DIAMOND, 9),
+            card('t9', TrickCardName.IRON_CHAIN, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' }),
+            card('s9', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        ], (s) => {
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        check('铁索待重铸时不报价酒',
+            keys.includes('iron_chain_recast') && !keys.includes('wine') && !log.includes('饮【酒】'), { keys, log })
+    }
+    // 华佗：青囊要弃一张牌，先【无中生有】把牌补上再弃，否则等于拿关键牌去换血。
+    {
+        let keys: string[] = []
+        const log = actionState([
+            card('t10', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK, { trickType: 'instant' }),
+            card('s10', BasicCardName.ATTACK, CardSuit.SPADE, 6),
+        ], (s) => {
+            s.generals[4].hp = s.generals[4].maxHp - 1
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        check('无中生有待结算时不报价青囊',
+            keys.includes('draw_two') && !keys.includes('skill:qingnang') && !log.includes('青囊'), { keys, log })
+    }
     check('延时锦囊先于输出（不能斩杀时）', (() => {
         const log = actionState([
             card('s6', BasicCardName.ATTACK, CardSuit.SPADE, 9),
@@ -363,6 +367,19 @@ console.log('[技能联动]')
         `${damageBackfire(guojia)} / ${damageBackfire(zhangfei)}`)
     const target = bestGiftTarget([{ g: guojia, index: 0 }, { g: zhangfei, index: 1 }], slash, 'sunquan')
     check('给牌优先给能吃下这张牌的队友', target?.index === 1, target?.g.generalId)
+
+    // 杀系名单唯一来源是 card-utils：冰杀/刺杀在 AI 眼里必须与普通杀等价
+    // （以前 ai-policy / ai-audit / ai-synergy 各抄一份三种杀的名单，冰杀刺杀被漏掉）
+    const ice = card('bs5', BasicCardName.ICE_SLASH, CardSuit.CLUB, 5)
+    const stab = card('cs10', BasicCardName.ASSASSINATE, CardSuit.HEART, 10)
+    check('冰杀/刺杀与普通杀在联动价值上等价',
+        cardFit(zhangfei, ice) === cardFit(zhangfei, slash) && cardFit(zhangfei, stab) === cardFit(zhangfei, slash),
+        `${cardFit(zhangfei, ice)}/${cardFit(zhangfei, stab)}/${cardFit(zhangfei, slash)}`)
+    const featState = build(['zhangfei', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 918)
+    featState.generals[3].hand = [slash, ice, stab]
+    check('冰杀/刺杀计入局面特征 slash',
+        extractFeatures(featState, HUMAN_PLAYER_ID).slash === 3,
+        String(extractFeatures(featState, HUMAN_PLAYER_ID).slash))
 
     const hurt = createGeneralInstance(getGeneralById('sunquan')!, HUMAN_PLAYER_ID, Faction.WARM, SeatRole.FLANK_A)
     hurt.hp = 1
@@ -660,6 +677,14 @@ console.log('[预测]')
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
     check('藤甲让普通杀失效', predictSlash(s.generals[3], slash).hitChance === 0)
     s.generals[3].equip.armor = undefined
+    // 八卦阵判据只有一份（card-utils.hasBaguaArmor）：装备优先，无防具才看卧龙八阵（界卧龙同样走基础 id 归一）
+    const bazhen = createGeneralInstance(getGeneralById('wolong_jie')!, HUMAN_PLAYER_ID, Faction.WARM, SeatRole.FLANK_A)
+    check('八阵：无防具时视为装备八卦阵', hasBaguaArmor(bazhen))
+    bazhen.equip[EquipSlot.ARMOR] = card('a3', EquipmentCardName.VINE, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    check('八阵：防具位有别的防具时不视为八卦阵', !hasBaguaArmor(bazhen))
+    const plainGeneral = createGeneralInstance(getGeneralById('huatuo')!, HUMAN_PLAYER_ID, Faction.WARM, SeatRole.FLANK_A)
+    check('无八阵无防具：不能靠判定挡闪', !hasBaguaArmor(plainGeneral))
 
     // 群体锦囊：敌方空手、己方有闪时净收益为正
     // （己方手牌对 AI 是明的，这里必须真的给闪；旧写法靠“队友手牌未知”的近似蒙混过关）
@@ -969,6 +994,75 @@ console.log('[五谷与AOE]')
     check('利熏：受伤改为获得1个“珠”',
         lisu.hp === hpBefore && (lisu.pearlMarks ?? 0) === 1,
         `hp=${lisu.hp} marks=${lisu.pearlMarks}`)
+}
+
+{
+    // 离间（貂蝉）令两名男性决斗：对手是队友时出【杀】只是把这一刀转给队友、白搭一张牌，
+    // 默认放弃、吃 1 点伤害把牌留住（自对弈 seed 3992499368 里周瑜与庞德各出一张杀属浪费）
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['sunquan', 'huatuo', 'caocao'], 415)
+    const me = s.generals[0]
+    const ally = s.generals[1]
+    me.hp = 4
+    ally.hp = 4
+    const duelSlash = card('duel-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    me.hand = [
+        duelSlash,
+        card('duel-dodge', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('duel-dodge2', BasicCardName.DODGE, CardSuit.CLUB, 4),
+        card('duel-dodge3', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
+    ]
+    s.pendingResponseQueue = [{
+        type: ResponseType.ATTACK_DUEL,
+        targetGeneralIndex: 0,
+        context: { initiatorGeneralIndex: 1, duelTargetIndex: 0, requiredAttacks: 1, attacksReceived: 0 },
+    } as any]
+    aiRespond(s, AI_PLAYER_ID)
+    check('离间：决斗对手是队友时放弃出杀、留牌吃 1 点伤害',
+        me.hp === 3 && me.hand.some((c) => c.id === 'duel-slash'),
+        `hp=${me.hp} hand=${me.hand.map((c) => c.id).join(',')}`)
+}
+
+{
+    // 离间：自己只剩 2 血、队友满血且队里有桃时，出【杀】把这一刀转给队友
+    loadPatchBank({ cool: { id: 'no-respond-rollout', rules: [], experiments: { respond_rollout: false } } })
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['sunquan', 'huatuo', 'caocao'], 416)
+    const me = s.generals[0]
+    const ally = s.generals[1]
+    me.hp = 2
+    ally.hp = 4
+    me.hand = [card('duel-slash2', BasicCardName.ATTACK, CardSuit.SPADE, 8)]
+    s.generals[2].hand = [card('duel-peach', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    s.pendingResponseQueue = [{
+        type: ResponseType.ATTACK_DUEL,
+        targetGeneralIndex: 0,
+        context: { initiatorGeneralIndex: 1, duelTargetIndex: 0, requiredAttacks: 1, attacksReceived: 0 },
+    } as any]
+    aiRespond(s, AI_PLAYER_ID)
+    const nextAsker = s.pendingResponseQueue[0]?.targetGeneralIndex
+    check('离间：自己残血、队友健康且队里有桃时出杀，把伤害转给队友',
+        me.hp === 2 && !me.hand.some((c) => c.id === 'duel-slash2') && nextAsker === 1,
+        `hp=${me.hp} hand=${me.hand.map((c) => c.id).join(',')} next=${nextAsker}`)
+    loadPatchBank(null)
+}
+
+{
+    // 离间：主帅吃这一刀就阵亡时不省牌——主帅阵亡直接判负，一张【杀】换不起
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['sunquan', 'huatuo', 'caocao'], 417)
+    const commander = s.generals[1]
+    const ally = s.generals[0]
+    commander.seatRole = SeatRole.COMMANDER
+    commander.hp = 1
+    ally.hp = 4
+    commander.hand = [card('duel-cmd-slash', BasicCardName.ATTACK, CardSuit.CLUB, 9)]
+    s.pendingResponseQueue = [{
+        type: ResponseType.ATTACK_DUEL,
+        targetGeneralIndex: 1,
+        context: { initiatorGeneralIndex: 0, duelTargetIndex: 1, requiredAttacks: 1, attacksReceived: 0 },
+    } as any]
+    aiRespond(s, AI_PLAYER_ID)
+    check('离间：主帅 1 血吃这一刀会阵亡时仍然出杀',
+        commander.hp === 1 && !commander.hand.some((c) => c.id === 'duel-cmd-slash'),
+        `hp=${commander.hp} hand=${commander.hand.map((c) => c.id).join(',')}`)
 }
 
 console.log('[记忆]')
@@ -1566,9 +1660,10 @@ console.log('[技能预检]')
     delete zg.duwuLockedThisPhase
     check('失效标记清除后重新可用', skillUseInfo(s, zg, 'zhugeke_duwu').usable)
 
-    zg.usedLimitedSkills = ['ganning_jie_fenwei']
-    check('已发动的限定技不可再发动', !skillUseInfo(s, zg, 'ganning_jie_fenwei').usable)
+    zg.usedLimitedSkills = ['jiaxu_luanwu']
+    check('已发动的限定技不可再发动', !skillUseInfo(s, zg, 'jiaxu_luanwu').usable)
     check('限定技标记不牵连其它技能', skillUseInfo(s, zg, 'zhugeke_duwu').usable)
+    zg.usedLimitedSkills = []
 
     s.skillLimitRule = 'limited'
     zg.skillUseCountsThisTurn = { zhugeke_duwu: 5 }
@@ -1826,8 +1921,8 @@ console.log('[选将表一致性]')
     check('布阵表没有错键', audit.position.extra.length === 0, audit.position.extra.slice(0, 5))
     // 缺口是待补技术债（这些武将还没有定位数据），守的是不要变多：
     // 新增武将忘了登记会直接把这两条打红
-    check('定位表缺口不扩大', audit.roles.missing.length <= 132, audit.roles.missing.length)
-    check('布阵表缺口不扩大', audit.position.missing.length <= 1, audit.position.missing)
+    check('定位表缺口不扩大', audit.roles.missing.length <= 131, audit.roles.missing.length)
+    check('布阵表缺口不扩大', audit.position.missing.length === 0, audit.position.missing)
 }
 
 console.log('[补丁可追溯]')
@@ -1906,6 +2001,47 @@ console.log('[无懈反制方向]')
         classifyMistake(negateRespond('negate:play', true, true)) === null)
     check('未被抵消时不走反制维度',
         classifyMistake(negateRespond('negate:play', false, false))?.kind !== 'negate-backfire')
+
+    // search-swap-missed 依赖 RespondSearch 的 ruleTop / negateValue。这两个字段以前
+    // 声明了却从没赋值，该失误类永远命中 0：前瞻把一手好无懈换成过牌时完全静默。
+    const withSwap = (chosen: string, top: number | undefined, value: number) => {
+        const base = negateRespond(chosen, false, false)
+        return {
+            ...base,
+            respond: {
+                ...base.respond,
+                meta: { ...base.respond.meta, negateValue: value },
+                search: {
+                    window: 'negate' as const, reps: 2, plies: 2, samples: 6, evaluated: 12, elapsedMs: 5,
+                    baseKey: 'negate:play', chosenKey: chosen, swapped: true, margin: 30,
+                    baseValue: 10000, altValue: 10000, ruleTop: top, negateValue: value,
+                },
+            },
+        }
+    }
+    check('前瞻把高价值无懈换成保留 → search-swap-missed',
+        classifyMistake(withSwap('negate:pass', 95, 70))?.kind === 'search-swap-missed')
+    check('前瞻把低价值无懈换成保留 → 不算换差',
+        classifyMistake(withSwap('negate:pass', 40, 70)) === null)
+    check('前瞻改判但确实打了无懈 → 不算换差',
+        classifyMistake(withSwap('negate:play', 95, 70)) === null)
+    check('search 缺 ruleTop 时不误报',
+        classifyMistake(withSwap('negate:pass', undefined, 70)) === null)
+}
+
+console.log('[无懈前瞻改判]')
+{
+    // 采样局常在推演深度内直接分出胜负：两条线的中位数同为 10000 或 -10000，差值 0。
+    // 打平说明「这一手在搜索视野里不改变结果」，不是「该保留」的证据，
+    // 必须维持规则层结论。旧写法 playValue > passValue + margin 在打平时恒为 false，
+    // 规则层的「打出」被系统性改判成「保留」（seed=7001 step=219 队友被拆即此例）。
+    check('两条线打平时规则层判打出就打出', decideNegateByValue(true, 10000, 10000))
+    check('两条线打平时规则层判保留就保留', !decideNegateByValue(false, 10000, 10000))
+    check('保留线反而更低时不改判', decideNegateByValue(true, 10000, -10000))
+    check('保留线明显更高才允许改判', !decideNegateByValue(true, 100, 140))
+    check('打平或微弱的劣势都不改判：100 vs 112 保持打出', decideNegateByValue(true, 100, 112))
+    check('规则层判保留时反制要多挣一个边际', decideNegateByValue(false, 130, 100) &&
+        !decideNegateByValue(false, 115, 100))
 }
 
 console.log('[失误判定]')
@@ -1966,6 +2102,325 @@ console.log('[失误判定]')
     check('地主首回合全程摸牌上装备算消极',
         classifyTraces(landlordTurn(['draw_two', 'equip_weapon']))
             .some((hit) => hit.mistake.kind === 'landlord-passive'))
+
+    // commit-before-cycle：酒/青囊这类要花掉一张牌的主动作，排在零成本换牌之前。
+    // 正负对照都要成立，否则把正常的酒杀也记成失误。
+    const cycleTurn = (...keys: string[]) => keys.map((key, i) => ({
+        seed: 1, step: i, round: 1, faction: Faction.WARM, activeIndex: 0,
+        play: {
+            plan: 'value',
+            candidates: keys.map((k) => ({ key: k, score: 60, chosen: k === key })),
+        },
+    }))
+    check('先酒再重铸 → commit-before-cycle',
+        classifyTraces(cycleTurn('wine', 'iron_chain_recast'))
+            .some((hit) => hit.mistake.kind === 'commit-before-cycle'))
+    check('先重铸再酒 → 不算交牌顺序失误',
+        classifyTraces(cycleTurn('iron_chain_recast', 'wine'))
+            .every((hit) => hit.mistake.kind !== 'commit-before-cycle'))
+    check('酒杀之后不再重铸 → 不算交牌顺序失误',
+        classifyTraces(cycleTurn('wine', 'slash'))
+            .every((hit) => hit.mistake.kind !== 'commit-before-cycle'))
+    // 过牌当时不在候选池里（本回合没摸到铁索/无中生有），选酒就是唯一解。
+    check('候选池里没有换牌键时选酒不算失误',
+        classifyMistake({
+            seed: 1, step: 0, round: 1, faction: Faction.WARM, activeIndex: 0,
+            play: { plan: 'burst', candidates: [
+                { key: 'wine', score: 60, chosen: true },
+                { key: 'slash', score: 50, chosen: false },
+            ] },
+        })?.kind !== 'commit-before-cycle')
+}
+console.log('[情境牌值]')
+{
+    const dodgeCard = () => card('kv-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)
+    const slashCard = () => card('kv-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    const peachCard = () => card('kv-peach', BasicCardName.PEACH, CardSuit.HEART, 3)
+    const wineCard = () => card('kv-wine', BasicCardName.WINE, CardSuit.DIAMOND, 9)
+
+    const setup = (opts: { hp?: number; enemyHand?: number; crossbow?: boolean; weakFoe?: boolean } = {}) => {
+        const s = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhenji', 'xiahoudun'], 120)
+        const me = s.generals[0]
+        me.hp = opts.hp ?? me.maxHp
+        me.hand = []
+        for (const g of s.generals) g.hand = []
+        // 相邻座位的敌人（0 号的邻座是 5 号），保证在攻击范围内
+        const foe = s.generals[5]
+        if (opts.enemyHand) {
+            foe.hand = Array.from({ length: opts.enemyHand }, (_, i) =>
+                card('kv-eh' + i, BasicCardName.DODGE, CardSuit.CLUB, i + 2))
+        }
+        if (opts.crossbow) {
+            foe.equip.weapon = card('kv-cb', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
+                CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+        }
+        if (opts.weakFoe) foe.hp = 1
+        return { s, me, foe }
+    }
+    const value = (s: any, c: any) => keepValueInContext(s, AI_PLAYER_ID, 0, c)
+
+    // 满血、没人打得到：闪可以给杀让路
+    {
+        const { s } = setup({ hp: 4 })
+        check('无威胁时闪低于杀', value(s, dodgeCard()) < value(s, slashCard()),
+            `${value(s, dodgeCard())} vs ${value(s, slashCard())}`)
+    }
+    // 对方连弩压境：闪重新变成硬通货
+    {
+        const { s } = setup({ hp: 4, enemyHand: 4, crossbow: true })
+        check('连弩压境时闪高于杀', value(s, dodgeCard()) > value(s, slashCard()),
+            `${value(s, dodgeCard())} vs ${value(s, slashCard())}`)
+    }
+    // 手里已有的闪会抵消压力：两张闪配一个普通敌人，压力归零
+    {
+        const { s, me } = setup({ hp: 4, enemyHand: 7 })
+        me.hand = [dodgeCard(), card('kv-d2', BasicCardName.DODGE, CardSuit.DIAMOND, 4)]
+        const withDodges = value(s, dodgeCard())
+        me.hand = []
+        const withoutDodges = value(s, dodgeCard())
+        check('已有闪会抵消敌方压力', withDodges < withoutDodges, `${withDodges} vs ${withoutDodges}`)
+    }
+    // 斩杀窗口：杀和酒都能终结残血敌人
+    {
+        const { s } = setup({ hp: 4, weakFoe: true })
+        check('斩杀窗口里杀高于闪', value(s, slashCard()) > value(s, dodgeCard()),
+            `${value(s, slashCard())} vs ${value(s, dodgeCard())}`)
+        check('斩杀窗口里酒跟着升值', value(s, wineCard()) > 60, value(s, wineCard()))
+    }
+    // 残血且只有一张桃：桃比闪更金贵
+    {
+        const { s, me } = setup({ hp: 2 })
+        me.hand = [peachCard()]
+        check('残血独桃优先保留', value(s, peachCard()) > value(s, dodgeCard()),
+            `${value(s, peachCard())} vs ${value(s, dodgeCard())}`)
+        check('残血时酒可以救命', value(s, wineCard()) > 60, value(s, wineCard()))
+    }
+    // 满血、队里桃够分：这张桃可以弃
+    {
+        const { s, me } = setup({ hp: 4 })
+        me.hand = [peachCard()]
+        s.generals[1].hand = [peachCard()]
+        check('满血桃多时桃可以弃', value(s, peachCard()) < 90, value(s, peachCard()))
+    }
+}
+
+
+console.log('[留牌模型]')
+{
+    const trickCard = () => card('kp-trick', TrickCardName.DRAW_TWO, CardSuit.HEART, 3, CardCategory.TRICK)
+    const slashCard = () => card('kp-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    const dodgeCard = (id: string) => card(id, BasicCardName.DODGE, CardSuit.DIAMOND, 2)
+    const peachCard = (id: string) => card(id, BasicCardName.PEACH, CardSuit.HEART, 3)
+    const negateCard = () => card('kp-negate', TrickCardName.NEGATE, CardSuit.SPADE, 3, CardCategory.TRICK)
+
+    const skillSetup = (aiId: string, seed: number) => build(
+        ['sunquan', 'huatuo', 'caocao'], [aiId, 'guojia', 'zhenji'], seed).generals[0]
+
+    check('集智：锦囊保留价值 +5',
+        skillKeepDelta(trickCard(), skillSetup('huangyueying', 121)) === 5,
+        skillKeepDelta(trickCard(), skillSetup('huangyueying', 121)))
+    check('集智：杀不额外加值',
+        skillKeepDelta(slashCard(), skillSetup('huangyueying', 121)) === 0)
+    check('苦肉：酒 +7、桃 +3',
+        skillKeepDelta(card('kp-wine', BasicCardName.WINE, CardSuit.SPADE, 9), skillSetup('huanggai', 122)) === 7
+        && skillKeepDelta(peachCard('kp-peach-hg'), skillSetup('huanggai', 122)) === 3)
+    check('龙魂：非基本牌可转化，保留价值 +4',
+        skillKeepDelta(trickCard(), skillSetup('shenzhaoyun', 123)) === 4)
+    check('火计/看破：红黑散牌都能转化',
+        skillKeepDelta(card('kp-eq', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.HEART, 1,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR }), skillSetup('wolong_jie', 124)) === 4
+        && skillKeepDelta(card('kp-club', TrickCardName.DISMANTLE, CardSuit.CLUB, 3,
+            CardCategory.TRICK), skillSetup('wolong_jie', 124)) === 4)
+
+    // 重复牌：第二张 -9，第三张 -18，第四张封顶 -24；桃衰减更慢
+    const d1 = dodgeCard('kp-d1'), d2 = dodgeCard('kp-d2'), d3 = dodgeCard('kp-d3'), d4 = dodgeCard('kp-d4')
+    check('第 2 张闪 -9', duplicateKeepDelta(d2, [d1, d2]) === -9, duplicateKeepDelta(d2, [d1, d2]))
+    check('第 3 张闪 -18', duplicateKeepDelta(d3, [d1, d2, d3]) === -18)
+    check('第 4 张闪封顶 -24', duplicateKeepDelta(d4, [d1, d2, d3, d4]) === -24,
+        duplicateKeepDelta(d4, [d1, d2, d3, d4]))
+    const p1 = peachCard('kp-p1'), p2 = peachCard('kp-p2'), p3 = peachCard('kp-p3')
+    check('第 3 张桃 -10', duplicateKeepDelta(p3, [p1, p2, p3]) === -10,
+        duplicateKeepDelta(p3, [p1, p2, p3]))
+    check('不同牌型不互相衰减', duplicateKeepDelta(slashCard(), [d1, d2]) === 0)
+
+    // 稳定排序：同点数红桃比黑桃更值得留
+    check('同点数红桃优先于黑桃',
+        keepTieBreak(card('kp-h2', BasicCardName.DODGE, CardSuit.HEART, 2))
+        > keepTieBreak(card('kp-s2', BasicCardName.DODGE, CardSuit.SPADE, 2)))
+
+    // 集智开关：同一张锦囊在模型开启后保留价值提高
+    {
+        const s = build(['sunquan', 'huatuo', 'caocao'], ['huangyueying', 'guojia', 'zhenji'], 125)
+        const me = s.generals[0]
+        const trick = trickCard()
+        me.hand = [trick]
+        loadPatchBank({ cool: { id: 'keep-skill-off', rules: [], experiments: { keep_skill_model: false } } })
+        const before = keepValueInContext(s, AI_PLAYER_ID, 0, trick)
+        loadPatchBank(null)
+        const after = keepValueInContext(s, AI_PLAYER_ID, 0, trick)
+        check('集智：开关打开后锦囊保留价值提高', after >= before + 4.9, `${before} -> ${after}`)
+    }
+    // 队友被延时锦囊压着且他手里没有无懈：自己留无懈
+    {
+        const s = build(['sunquan', 'huatuo', 'caocao'], ['liubei', 'guojia', 'zhenji'], 126)
+        const me = s.generals[0]
+        const negate = negateCard()
+        me.hand = [negate, dodgeCard('kp-n1'), dodgeCard('kp-n2'), dodgeCard('kp-n3')]
+        s.generals[1].hand = []
+        s.generals[1].judgeZone = [card('kp-judge', TrickCardName.SUPPLY_SHORTAGE, CardSuit.SPADE, 3, CardCategory.TRICK)]
+        loadPatchBank({ cool: { id: 'keep-skill-off', rules: [], experiments: { keep_skill_model: false } } })
+        const before = keepValueInContext(s, AI_PLAYER_ID, 0, negate)
+        loadPatchBank(null)
+        const after = keepValueInContext(s, AI_PLAYER_ID, 0, negate)
+        check('队友被延时锦囊压着时无懈更值得留', after >= before + 11.9, `${before} -> ${after}`)
+    }
+    // 相邻的界马岱可能发动潜袭：闪的保留价值提高
+    {
+        const s = build(['sunquan', 'huatuo', 'madai'], ['liubei', 'guojia', 'zhenji'], 127)
+        const me = s.generals[0]
+        const dodge = dodgeCard('kp-q1')
+        me.hand = [dodge]
+        loadPatchBank({ cool: { id: 'keep-skill-off', rules: [], experiments: { keep_skill_model: false } } })
+        const before = keepValueInContext(s, AI_PLAYER_ID, 0, dodge)
+        loadPatchBank(null)
+        const after = keepValueInContext(s, AI_PLAYER_ID, 0, dodge)
+        check('相邻潜袭威胁下闪更值得留', after >= before + 5.9, `${before} -> ${after}`)
+    }
+}
+
+
+console.log('[牌堆估计]')
+{
+    check('两张未知牌摸到杀约 50%', Math.abs(atLeastOneChance(2, KEY_CARD_COUNTS.slash) - 0.49) < 0.03)
+    check('两张未知牌摸到桃约 15%', Math.abs(atLeastOneChance(2, KEY_CARD_COUNTS.peach) - 0.148) < 0.02)
+    check('四张手牌期望杀数约 1.1', Math.abs(expectedSlashes(4) - 1.13) < 0.02)
+}
+
+
+console.log('[自对弈]')
+{
+    // 这里只验证确定性与能否终局，不验证搜索质量：开启搜索后单局数分钟，
+    // 整套检查会被拖到半小时以上。与 _selfplay.ts --fast 用同一组开关。
+    const experiments = {
+        macro_pimc: false, play_rollout: false, value_prior: false,
+        respond_rollout: false, negate_rollout: false,
+    }
+    loadPatchBank({
+        warm: { id: 'checks-fast', rules: [], experiments },
+        cool: { id: 'checks-fast', rules: [], experiments },
+    })
+    const a = runSelfPlayGame(20251023, Faction.WARM)
+    const b = runSelfPlayGame(20251023, Faction.WARM)
+    const fingerprint = (r: typeof a) => `${r.winner}/${r.steps}/${r.state.log.length}/${r.state.deck.length}`
+    check('同种子对局完全一致', fingerprint(a) === fingerprint(b), `${fingerprint(a)} vs ${fingerprint(b)}`)
+    check('对局能正常结束', a.ok, `steps=${a.steps}`)
+    const c = runSelfPlayGame(1010, Faction.COOL)
+    check('换边后对局能正常结束', c.ok, `steps=${c.steps}`)
+    loadPatchBank(null)
+}
+
+
+console.log('[嘲讽向量]')
+{
+    const hand = (n: number) => Array.from({ length: n }, (_, i) =>
+        card(`tv-h${i}`, BasicCardName.ATTACK, CardSuit.SPADE, (i % 9) + 1))
+
+    // 鲁肃的“无被动防御”要单独测：与张飞同场时，新增的组队配合会把被动拉成负值
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'lusu_jie', 'huatuo'], 120)
+    const gj = s.generals[0]
+    const lsState = build(['sunquan', 'huatuo', 'caocao'], ['zhenji', 'lusu_jie', 'xiahoudun'], 131)
+    const ls = lsState.generals[1]
+    const zfState = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhangfei', 'xiahoudun'], 130)
+    const zf = zfState.generals[1]
+    check('郭嘉：主动低、被动强（负值）', activeAbility(s, gj) < 40 && passiveAbility(s, gj) < -60,
+        { active: activeAbility(s, gj), passive: passiveAbility(s, gj) })
+    check('鲁肃：主动高、无被动防御', activeAbility(lsState, ls) > 80 && passiveAbility(lsState, ls) === 0,
+        { active: activeAbility(lsState, ls), passive: passiveAbility(lsState, ls) })
+    check('指定武将近战预设生效',
+        tauntPresetOf('lusu_jie').active === 95 && tauntPresetOf('lusu_jie').hand === 9 &&
+        tauntPresetOf('lusu_shen').active === 90 && tauntPresetOf('lusu_shen').hand === 9 &&
+        tauntPresetOf('lvbu').active === 40 && tauntPresetOf('lvbu_jing').active === 40 &&
+        tauntPresetOf('zhangfei').hand === 7 && tauntPresetOf('zhangfei_jie').hand === 7,
+        [tauntPresetOf('lusu_jie'), tauntPresetOf('lusu_shen'), tauntPresetOf('lvbu'), tauntPresetOf('zhangfei')])
+    check('无防御被动为 0，防御被动为负',
+        tauntPresetOf('lusu_jie').passive === 0 && tauntPresetOf('lusu_shen').passive === 0 &&
+        tauntPresetOf('guojia').passive < 0 && tauntPresetOf('xiahoudun').passive < 0)
+
+    const zfBase = activeAbility(zfState, zf)
+    zf.hand = hand(6)
+    check('张飞手牌越多主动能力越高', activeAbility(zfState, zf) > zfBase + 10,
+        { before: zfBase, after: activeAbility(zfState, zf) })
+    zf.hand = []
+
+    const activeBase = activeAbility(s, gj)
+    gj.judgeZone = [card('tv-le', TrickCardName.OVERINDULGENCE, CardSuit.HEART, 6,
+        CardCategory.TRICK, { trickType: 'delayed' })]
+    const withLe = activeAbility(s, gj)
+    gj.judgeZone = [card('tv-bing', TrickCardName.SUPPLY_SHORTAGE, CardSuit.CLUB, 6,
+        CardCategory.TRICK, { trickType: 'delayed' })]
+    const withBing = activeAbility(s, gj)
+    gj.judgeZone = []
+    check('乐不思蜀明显降低主动能力', withLe < activeBase - 20, { base: activeBase, withLe })
+    check('兵粮寸断降低主动能力但弱于乐', withBing < activeBase && withBing > withLe,
+        { withBing, withLe })
+    gj.flipped = true
+    check('翻面降低主动能力', activeAbility(s, gj) < activeBase - 30, activeAbility(s, gj))
+    gj.flipped = false
+
+    const s2 = build(['sunquan', 'huatuo', 'caocao'], ['weiyan', 'lusu_jie', 'zhangfei'], 121)
+    const wy = s2.generals[0]
+    const wyBase = activeAbility(s2, wy)
+    wy.usedLimitedSkills = ['weiyan_qimou']
+    check('限定技用掉后主动能力下降', activeAbility(s2, wy) < wyBase - 15,
+        { before: wyBase, after: activeAbility(s2, wy) })
+
+    const s3 = build(['sunquan', 'huatuo', 'caocao'], ['sunce', 'lusu_jie', 'zhangfei'], 122)
+    const sc = s3.generals[0]
+    const scBase = activeAbility(s3, sc)
+    sc.awakened = true
+    check('觉醒后主动能力提升', activeAbility(s3, sc) > scBase + 10,
+        { before: scBase, after: activeAbility(s3, sc) })
+
+    const s4 = build(['sunquan', 'huatuo', 'caocao'], ['zhangfei', 'lusu_jie', 'guojia'], 123)
+    const t = s4.generals[0]
+    t.hp = t.maxHp
+    t.hand = hand(4)
+    t.equip.armor = card('tv-armor', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    t.equip.plus_horse = card('tv-horse', EquipmentCardName.PLUS_HORSE, CardSuit.HEART, 5,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.PLUS_HORSE })
+    const healthy = healthState(s4, t)
+    t.hp = 1
+    t.hand = []
+    delete t.equip.armor
+    delete t.equip.plus_horse
+    const weak = healthState(s4, t)
+    check('体力/手牌/防具越差健康状态越低', healthy > weak + 30, { healthy, weak })
+
+    const commander = s4.generals[1]
+    check('主帅身份单独计价', identityValue(commander) === 100 && identityValue(t) === 0,
+        { commander: identityValue(commander), flank: identityValue(t) })
+
+    // 同一健康状态下，主动高的鲁肃比卖血的郭嘉更该先压
+    const gja = s4.generals[2]
+    const lsa = s4.generals[1]
+    for (const g of [gja, lsa]) {
+        g.seatRole = SeatRole.FLANK_A
+        g.hp = g.maxHp
+        g.hand = hand(2)
+        g.equip = {}
+    }
+    check('主动高的目标嘲讽更高',
+        tauntScore(tauntVector(s4, lsa)) > tauntScore(tauntVector(s4, gja)) + 50,
+        { lusu: tauntScore(tauntVector(s4, lsa)), guojia: tauntScore(tauntVector(s4, gja)) })
+
+    // 连携：郭嘉 + 小乔比郭嘉 + 无关武将更能放大主动/被动
+    const withSynergy = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'xiaoqiao', 'zhangfei'], 124)
+    const alone = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'yuejin', 'madai'], 124)
+    check('队友连携使郭嘉的被动更负',
+        activeAbility(withSynergy, withSynergy.generals[0]) > activeAbility(alone, alone.generals[0]) + 3 &&
+        passiveAbility(withSynergy, withSynergy.generals[0]) < passiveAbility(alone, alone.generals[0]) - 2)
 }
 
 finishChecks('检查')
+

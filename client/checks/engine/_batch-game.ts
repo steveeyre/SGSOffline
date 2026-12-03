@@ -19,7 +19,8 @@ import {
     phaseOfDecision, type MacroStats,
 } from '../../src/engine/search-stats'
 import { classifyTraces, summarizeMistakes, type DecisionTrace, type Mistake } from './_mistakes'
-import type { GeneralPoolVersion } from '../../src/engine/generals'
+import { getGeneralPool, type GeneralPoolVersion } from '../../src/engine/generals'
+import { applyPointGenerals } from '../../src/engine/local-match'
 
 const POOLS: GeneralPoolVersion[] = ['classic2013', 'balance', 'balance_ext', 'brawl']
 const KEEP_RECENT_DECISIONS = 8
@@ -138,6 +139,23 @@ const focusStep = focusStepRaw === undefined ? undefined : Number(focusStepRaw)
 if (focusStep !== undefined && (!Number.isInteger(focusStep) || focusStep < 0)) {
     console.error('--focus-step 需为非负整数')
     process.exit(2)
+}
+
+/** 点将：把待测武将钉进阵容，其余席位仍按种子随机 */
+const pointGenerals = (readArg('generals') ?? '').split(',').map((id) => id.trim()).filter(Boolean)
+const pointSideRaw = readArg('generals-side') ?? 'both'
+if (pointSideRaw !== 'warm' && pointSideRaw !== 'cool' && pointSideRaw !== 'both') {
+    console.error('--generals-side 只能是 warm / cool / both')
+    process.exit(2)
+}
+const pointSide = pointSideRaw as 'warm' | 'cool' | 'both'
+if (pointGenerals.length > 0) {
+    const pool = getGeneralPool(poolArg)
+    const unknown = pointGenerals.filter((id) => !pool.some((g) => g.id === id))
+    if (unknown.length > 0) {
+        console.error(`--generals 里有不在 ${poolArg} 池的武将：${unknown.join(', ')}`)
+        process.exit(2)
+    }
 }
 
 const fast = hasFlag('fast')
@@ -317,6 +335,12 @@ try {
         maxSteps,
         poolVersion: poolArg,
         onDecision: collect,
+        setup: pointGenerals.length > 0
+            ? (state) => {
+                const outcome = applyPointGenerals(state, pointGenerals, pointSide)
+                if (outcome && 'error' in outcome) throw new Error(outcome.error)
+            }
+            : undefined,
         onSnapshot: tracePath ? (state) => { latestSnapshot = snapshotOf(state) } : undefined,
     })
 } catch (error) {

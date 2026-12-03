@@ -1,0 +1,423 @@
+/**
+ * SP曹髦（潜龙 / 决进）与界曹丕（行殇 / 放逐）。
+ *
+ * 潜龙用“决”标记做成长轴：获得牌 +1 / 受伤 +2 / 造成伤害 +3，达到 2 / 5 / 10 / 15
+ * 分别获得【清正】【酒诗】【放逐】【决进】——授予随“决”数双向同步，跌破阈值即失去；
+ * 另有主动用法（出牌阶段限一次）：失去任意个“决”，摸失去数量一半（向下取整）的牌。
+ * 清正与酒诗直接授予已有的技能 id（界曹操的 caocao_jie_qingzheng、界曹植的
+ * caozhi_jie_jiushi），实现只有一份；放逐是界曹丕的原生技能，曹髦升到 10 决时授予同一个 id。
+ *
+ * 注意 caomao_qianlong 是普通曹髦的同名技能（受伤后看牌堆顶），与本武将无关；
+ * 本武将的技能 id 一律带 _sp 段。
+ *
+ * 依赖方向：只 import base / damage / game-state，不 import index.ts；
+ * 翻面要走 index 的 flipGeneral（法恩 / 酒诗③的连带效果都在那边），因此用注入。
+ */
+import {
+    BasicCardName, Card, EquipSlot, GameState, GeneralInstance, ResponseType, TurnPhase,
+} from 'sgsoffline-shared'
+import { addLog } from '../game-state'
+import { cardFullName } from '../card-utils'
+import { getGeneralName } from '../generals'
+import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { currentPhaseKey, hasSkill, indexOfGeneral, lowValueCard, recoverHp } from './base'
+import { drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
+
+export interface CaomaoSpDeps {
+    /** 翻面（含法恩 / 酒诗③等连带效果），由 index.ts 注入 */
+    flipGeneral: (state: GameState, general: GeneralInstance, reason: string) => void
+}
+
+let deps: CaomaoSpDeps
+
+export function initCaomaoSpSkills(d: CaomaoSpDeps): void {
+    deps = d
+}
+
+const ctxOf = (pending: unknown): Record<string, any> =>
+    (pending as { context: Record<string, any> }).context
+
+// ═════════════════════════════════════════════════════════════
+// SP曹髦 · 潜龙
+// ═════════════════════════════════════════════════════════════
+
+/** “决”的上限（潜龙：你至多拥有 20 个“决”） */
+export const JUE_CAP = 20
+
+/** 潜龙阈值：达到后永久获得对应技能 */
+export const QIANLONG_TIERS: ReadonlyArray<{ at: number; id: string; name: string }> = [
+    { at: 2, id: 'caocao_jie_qingzheng', name: '清正' },
+    { at: 5, id: 'caozhi_jie_jiushi', name: '酒诗' },
+    { at: 10, id: 'caopi_jie_fangzhu', name: '放逐' },
+    { at: 15, id: 'caomao_sp_juejin', name: '决进' },
+]
+
+/**
+ * 按当前“决”数双向同步：达到阈值得技，跌破阈值失去（授予不是永久的）。
+ * 幂等：状态一致时不做任何事。
+ */
+export function syncQianlongSkills(state: GameState, general: GeneralInstance): void {
+    const marks = general.jueMarks ?? 0
+    for (const tier of QIANLONG_TIERS) {
+        const held = hasSkill(general, tier.id)
+        if (marks >= tier.at) {
+            if (held) continue
+            general.acquiredSkills = [...new Set([...(general.acquiredSkills ?? []), tier.id])]
+            // 酒诗③（曹髦版）：没有【成章】，翻面后固定从牌堆获得一张锦囊牌
+            if (tier.id === 'caozhi_jie_jiushi') general.jiushiModified = true
+            addLog(state, `【${getGeneralName(general)}】【潜龙】拥有${marks}个“决”，获得技能【${tier.name}】`)
+        } else if (held) {
+            general.acquiredSkills = (general.acquiredSkills ?? []).filter(id => id !== tier.id)
+            if (tier.id === 'caozhi_jie_jiushi') general.jiushiModified = false
+            addLog(state, `【${getGeneralName(general)}】【潜龙】“决”不足${tier.at}个，失去技能【${tier.name}】`)
+        }
+    }
+}
+
+/** 增减“决”（0..JUE_CAP），并结算阈值授予 */
+export function addJue(
+    state: GameState,
+    general: GeneralInstance,
+    n: number,
+    reason: string,
+): void {
+    if (!general.alive || n <= 0) return
+    if (!hasSkill(general, 'caomao_sp_qianlong')) return
+    const before = general.jueMarks ?? 0
+    if (before >= JUE_CAP) return
+    general.jueMarks = Math.min(JUE_CAP, before + n)
+    const gained = general.jueMarks - before
+    if (gained <= 0) return
+    addLog(state, `【${getGeneralName(general)}】【潜龙】${reason}，获得${gained}个“决”（共${general.jueMarks}个）`)
+    syncQianlongSkills(state, general)
+}
+
+/** 区域内的牌 id（手牌 / 装备区 / 判定区），用于统计“获得牌” */
+function areaCardIds(general: GeneralInstance): Set<string> {
+    const ids = new Set<string>(general.hand.map(c => c.id))
+    for (const card of Object.values(general.equip)) if (card) ids.add(card.id)
+    for (const card of general.judgeZone) ids.add(card.id)
+    return ids
+}
+
+/** “获得牌”基线：动作前后比 id 差集（与典财 / 势陈群定品同一口径） */
+const gainBaseline = new WeakMap<GameState, Map<number, Set<string>>>()
+
+/**
+ * ①1：获得一张牌后 +1。由 syncCardState（每个动作结算后）调用，
+ * 覆盖摸牌 / 获得 / 判定区回手 / 装备替换等全部入口。
+ */
+export function syncQianlongCardGains(state: GameState): void {
+    // 场上没有潜龙就不必每题动作都拍一遍快照（与典财 / 定品同一做法）
+    if (!state.generals.some(g => g.alive && hasSkill(g, 'caomao_sp_qianlong'))) {
+        gainBaseline.delete(state)
+        return
+    }
+    const cur = new Map<number, Set<string>>()
+    state.generals.forEach((g, i) => cur.set(i, areaCardIds(g)))
+    const prev = gainBaseline.get(state)
+    gainBaseline.set(state, cur)
+    if (!prev) return
+    for (const [idx, ids] of cur) {
+        const general = state.generals[idx]
+        if (!general?.alive || !hasSkill(general, 'caomao_sp_qianlong')) continue
+        const before = prev.get(idx)
+        if (!before) continue
+        let gained = 0
+        for (const id of ids) if (!before.has(id)) gained++
+        if (gained > 0) addJue(state, general, gained, `获得${gained}张牌`)
+    }
+}
+
+/** 给“获得牌”统计打基线（开局手牌不算获得） */
+export function initQianlong(state: GameState): void {
+    const baseline = new Map<number, Set<string>>()
+    state.generals.forEach((g, i) => baseline.set(i, areaCardIds(g)))
+    gainBaseline.set(state, baseline)
+}
+
+/**
+ * ①2/1：受到 1 点伤害 +2、造成 1 点伤害 +3（按伤害点数计）
+ */
+export function maybeQianlongDamage(
+    state: GameState,
+    attacker: GeneralInstance | null,
+    target: GeneralInstance,
+    amount: number,
+): void {
+    if (amount <= 0) return
+    if (target?.alive) addJue(state, target, amount * 2, `受到${amount}点伤害`)
+    if (attacker && attacker !== target && attacker.alive) {
+        addJue(state, attacker, amount * 3, `造成${amount}点伤害`)
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// 潜龙③：失去任意个“决”，摸失去数量一半（向下取整）的牌
+// ─────────────────────────────────────────────────────────────
+
+/** 主动用法：先询问要失去多少个“决”（出牌阶段限一次） */
+const runQianlongJue: SkillHandler = (state, general) => {
+    if (!hasSkill(general, 'caomao_sp_qianlong')) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
+        return { error: '只能在你的出牌阶段发动' }
+    }
+    const phaseKey = currentPhaseKey(state)
+    if (general.qianlongJuePhase === phaseKey) return { error: '【潜龙】本出牌阶段已发动过' }
+    const max = general.jueMarks ?? 0
+    if (max <= 0) return { error: '没有“决”，不能发动' }
+    general.qianlongJuePhase = phaseKey
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_QIANLONG_JUE,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'caomao_sp_qianlong', skillName: '潜龙',
+            description: `失去任意个“决”（至多${max}个），摸失去数量一半（向下取整）的牌`,
+            qianlongJueMax: max,
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】【潜龙】选择失去的“决”数（至多${max}个）`)
+    return
+}
+
+registerSkillHandler('caomao_sp_qianlong', runQianlongJue)
+
+registerSkillResponse(ResponseType.SKILL_QIANLONG_JUE, 'caomao_sp_qianlong', ((state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    const max = Math.max(0, (ctx.qianlongJueMax as number) ?? 0)
+    const amount = Number(data.amount)
+    if (!Number.isFinite(amount) || amount < 1 || amount > max) {
+        return { error: `请选择 1 到 ${max} 个“决”` }
+    }
+    state.pendingResponseQueue.shift()
+    general.jueMarks = Math.max(0, (general.jueMarks ?? 0) - amount)
+    // 技能不是永久授予：跌破阈值要收回
+    syncQianlongSkills(state, general)
+    const drawn = drawForGeneral(state, general, Math.floor(amount / 2))
+    general.hand.push(...drawn)
+    addLog(state, `【${getGeneralName(general)}】【潜龙】失去${amount}个“决”（剩余${general.jueMarks}个），摸${drawn.length}张牌`)
+}) as ResponseHandler)
+
+// ═════════════════════════════════════════════════════════════
+// SP曹髦 · 决进（限定技）
+// ═════════════════════════════════════════════════════════════
+
+const isJuejinCard = (card: Card): boolean =>
+    card.name === BasicCardName.DODGE
+    || card.name === BasicCardName.PEACH
+    || card.name === BasicCardName.WINE
+
+/** 决进：将牌堆、弃牌堆、场上、所有角色的【闪】【桃】【酒】移出游戏 */
+const runJuejin: SkillHandler = (state, general) => {
+    if (!hasSkill(general, 'caomao_sp_juejin')) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
+        return { error: '只能在你的出牌阶段发动' }
+    }
+    if (general.usedLimitedSkills.includes('caomao_sp_juejin')) return { error: '【决进】本局已发动过' }
+    general.usedLimitedSkills.push('caomao_sp_juejin')
+    let removed = 0
+    const sweep = (pile: Card[]): void => {
+        for (let i = pile.length - 1; i >= 0; i--) {
+            if (!isJuejinCard(pile[i])) continue
+            pile.splice(i, 1)
+            removed++
+        }
+    }
+    sweep(state.deck)
+    sweep(state.discard)
+    for (const g of state.generals) {
+        sweep(g.hand)
+        for (const slot of Object.values(EquipSlot)) {
+            const card = g.equip[slot]
+            if (!card || !isJuejinCard(card)) continue
+            g.equip[slot] = undefined
+            removed++
+        }
+        sweep(g.judgeZone)
+        if (g.generalPile?.length) {
+            const kept = g.generalPile.filter(c => !isJuejinCard(c))
+            removed += g.generalPile.length - kept.length
+            g.generalPile = kept
+        }
+    }
+    addLog(state, `【${getGeneralName(general)}】发动【决进】，将${removed}张【闪】【桃】【酒】移出游戏`)
+    return
+}
+
+registerSkillHandler('caomao_sp_juejin', runJuejin)
+
+// ═════════════════════════════════════════════════════════════
+// 放逐（界曹丕原生 / 曹髦潜龙获得）
+// ═════════════════════════════════════════════════════════════
+
+/** 放逐：受到伤害后，令一名其他角色二选一（X 为你的已损失体力值） */
+export function maybeFangzhuAfterDamage(state: GameState, target: GeneralInstance): void {
+    if (!target.alive || !hasSkill(target, 'caopi_jie_fangzhu')) return
+    if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'caopi_jie_fangzhu')) return
+    const candidates = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, target))
+        .map(({ i }) => i)
+    if (candidates.length === 0) return
+    const lost = Math.max(0, target.maxHp - target.hp)
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, target),
+        context: {
+            skillId: 'caopi_jie_fangzhu',
+            skillName: '放逐',
+            description: `令一名其他角色选择：摸${lost}张牌并翻面 / 弃置${lost}张牌并失去1点体力`,
+            fangzhuStage: 'owner',
+            fangzhuLost: lost,
+            candidateIndices: candidates,
+        },
+    })
+    addLog(state, `【${getGeneralName(target)}】可发动【放逐】`)
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_fangzhu', ((state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    const action = data.action as string | undefined
+    if (ctx.fangzhuStage === 'choice') {
+        // 被放逐的角色二选一：摸X张牌并翻面 / 弃X张牌并失去1点体力
+        state.pendingResponseQueue.shift()
+        const lost = Math.max(0, (ctx.fangzhuLost as number) ?? 0)
+        const ownerIndex = (ctx.fangzhuOwnerIndex as number) ?? -1
+        const owner = state.generals[ownerIndex]
+        if (action === 'discard') {
+            let dropped = 0
+            for (let i = 0; i < lost; i++) {
+                const card = lowValueCard(general)
+                if (!card) break
+                const removed = removeCardFromHandOrEquip(state, general, card.id)
+                if ('error' in removed) break
+                dropped++
+            }
+            addLog(state, `【${getGeneralName(general)}】【放逐】弃置${dropped}张牌并失去1点体力`)
+            loseHp(state, general, 1)
+            return
+        }
+        const drawn = drawForGeneral(state, general, lost)
+        general.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(general)}】【放逐】摸${drawn.length}张牌并翻面（来自【${owner ? getGeneralName(owner) : '放逐'}】）`)
+        deps.flipGeneral(state, general, '（放逐）')
+        return
+    }
+    state.pendingResponseQueue.shift()
+    if (action === 'decline' || action === undefined) return
+    const candidates = (ctx.candidateIndices as number[]) ?? []
+    if (candidates.length === 0) return
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'caopi_jie_fangzhu',
+            skillName: '放逐',
+            description: '选择一名其他角色，其选择：摸X张牌并翻面 / 弃置X张牌并失去1点体力',
+            candidateIndices: candidates,
+            fangzhuLost: ctx.fangzhuLost,
+        },
+    })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caopi_jie_fangzhu', ((state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    const chosenIdx = data.targetIndex as number | undefined
+    const candidates = (ctx.candidateIndices as number[]) ?? []
+    if (chosenIdx === undefined || !candidates.includes(chosenIdx)) {
+        return { error: '请选择一名其他角色' }
+    }
+    const victim = state.generals[chosenIdx]
+    if (!victim?.alive) return { error: '目标已阵亡' }
+    const lost = Math.max(0, (ctx.fangzhuLost as number) ?? 0)
+    state.pendingResponseQueue.shift()
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: chosenIdx,
+        context: {
+            skillId: 'caopi_jie_fangzhu',
+            skillName: '放逐',
+            description: `【${getGeneralName(general)}】对你发动【放逐】：选择一项`,
+            options: [
+                { action: 'draw', label: `摸${lost}张牌并翻面` },
+                { action: 'discard', label: `弃置${lost}张牌并失去1点体力` },
+            ],
+            fangzhuStage: 'choice',
+            fangzhuLost: lost,
+            fangzhuOwnerIndex: indexOfGeneral(state, general),
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】【放逐】选择【${getGeneralName(victim)}】`)
+}) as ResponseHandler)
+
+// ═════════════════════════════════════════════════════════════
+// 界曹丕 · 行殇
+// ═════════════════════════════════════════════════════════════
+
+const deadAreaCards = (dying: GeneralInstance): Card[] => {
+    const cards: Card[] = [...dying.hand, ...dying.judgeZone]
+    for (const card of Object.values(dying.equip)) if (card) cards.push(card)
+    return cards
+}
+
+/** 行殇：其他角色死亡时，获得其所有牌 或 回复1点体力 */
+export function maybeCaopiXingshangOnDeath(state: GameState, dying: GeneralInstance): void {
+    const cardCount = deadAreaCards(dying).length
+    for (const owner of state.generals) {
+        if (!owner.alive || owner === dying) continue
+        if (!hasSkill(owner, 'caopi_jie_xingshang')) continue
+        const options = [
+            ...(cardCount > 0
+                ? [{ action: 'take', label: `获得其${cardCount}张牌` }]
+                : []),
+            { action: 'heal', label: '回复1点体力' },
+        ]
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: indexOfGeneral(state, owner),
+            context: {
+                skillId: 'caopi_jie_xingshang',
+                skillName: '行殇',
+                description: `【${getGeneralName(dying)}】阵亡：选择一项`,
+                options,
+                xingshangTargetIndex: indexOfGeneral(state, dying),
+                // 阵亡流程在询问排进队列后就把牌推进弃牌堆，这里记下 id 供结算时找回来
+                xingshangCardIds: deadAreaCards(dying).map(c => c.id),
+            },
+        })
+        addLog(state, `【${getGeneralName(owner)}】可发动【行殇】`)
+    }
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_xingshang', ((state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    state.pendingResponseQueue.shift()
+    const action = data.action as string | undefined
+    if (action === 'heal') {
+        recoverHp(state, general, 1)
+        addLog(state, `【${getGeneralName(general)}】【行殇】回复1点体力（${general.hp}/${general.maxHp}）`)
+        return
+    }
+    if (action !== 'take') return
+    const dying = state.generals[(ctx.xingshangTargetIndex as number) ?? -1]
+    if (!dying) return
+    const ids = (ctx.xingshangCardIds as string[] | undefined)
+        ?? deadAreaCards(dying).map(c => c.id)
+    const kept: Card[] = []
+    for (const id of ids) {
+        // 先看仍在阵亡者区域里的（询问发生在弃置之前的情形），
+        // 再从弃牌堆里找（阵亡流程已经把牌推进弃牌堆的常见情形）
+        const inHand = dying.hand.findIndex(c => c.id === id)
+        if (inHand >= 0) { kept.push(dying.hand.splice(inHand, 1)[0]); continue }
+        const slot = (Object.keys(dying.equip) as (keyof typeof dying.equip)[])
+            .find(k => dying.equip[k]?.id === id)
+        if (slot) { const card = dying.equip[slot]!; dying.equip[slot] = undefined; kept.push(card); continue }
+        const jIdx = dying.judgeZone.findIndex(c => c.id === id)
+        if (jIdx >= 0) { kept.push(dying.judgeZone.splice(jIdx, 1)[0]); continue }
+        const dIdx = state.discard.findIndex(c => c.id === id)
+        if (dIdx >= 0) kept.push(state.discard.splice(dIdx, 1)[0])
+    }
+    general.hand.push(...kept)
+    addLog(state, `【${getGeneralName(general)}】【行殇】获得【${getGeneralName(dying)}】的${kept.length}张牌`
+        + (kept.length > 0 ? `（${kept.map(c => cardFullName(c)).join('、')}）` : ''))
+}) as ResponseHandler)

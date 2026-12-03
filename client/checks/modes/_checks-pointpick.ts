@@ -15,8 +15,8 @@ assert(pairPool.map((g) => g.id).join(',') === expectedIds.join(','),
     '欢乐成双点将池按 generals.ts 的 GENERALS 定义顺序排列')
 assert(pairPool.length === getPairGeneralPool().length, `点将池覆盖模式全池（${pairPool.length} 名）`)
 assert(new Set(pairPool.map((g) => g.id)).size === pairPool.length, '点将池无重复')
-assert(pairPool.some((g) => g.id === 'wenpin') && pairPool.some((g) => g.id === 'zhugejin_jie'),
-    '点将池包含文聘、诸葛瑾')
+assert(pairPool.some((g) => g.id === 'wenpin_jing') && pairPool.some((g) => g.id === 'zhugejin_jie'),
+    '点将池包含文聘-竞、诸葛瑾')
 
 const landlordPool = getLandlordPointPickPool()
 assert(landlordPool.map((g) => g.id).join(',') === orderIds

@@ -91,9 +91,11 @@ export function slashDamageBonus(
         reasons.push(label)
     }
 
-    if (state.generals.some((g) => g.alive && g.faction === attacker.faction && g.loyaltyCard)) add('忠义')
+    // 忠义（关羽）：武将有“忠义”牌的角色使用【杀】无视防具且伤害+1
+    if ((attacker.zhongyiCards?.length ?? 0) > 0) add('忠义')
     if (which === 'current') {
-        const wine = attacker.wineDrunk === true || attacker.wineBonusAttackNo === state.attackUsedThisTurn
+        const wine = attacker.wineDrunk === true
+            || (attacker.wineBonusAttackNo !== undefined && attacker.wineBonusAttackNo === state.slashUsedThisTurn)
         if (wine) add('酒')
     }
     if (attacker.luoyiActive) add('裸衣')
@@ -347,20 +349,3 @@ export function juzhanForbiddenIndex(state: GameState, general: GeneralView): nu
     return general.forbiddenTargetIndex
 }
 
-/**
- * 将驰（界曹彰）：摸一张牌（杀次数 -1、杀不计手牌上限）或重铸一张牌
- * （杀无距离限制、次数 +1）。手里没有【杀】时重铸换来的距离用不上，摸牌更实在。
- */
-export function pickJiangchiChoice(
-    hand: Card[],
-    hasRecast: boolean,
-    hasDraw: boolean,
-): 'recast' | 'draw' {
-    const junk = hand.filter((c) => c.name !== BasicCardName.ATTACK
-        && c.name !== BasicCardName.FIRE_SLASH && c.name !== BasicCardName.THUNDER_SLASH
-        && c.name !== BasicCardName.DODGE && c.name !== BasicCardName.PEACH).length
-    const hasSlash = hand.some((c) => c.name === BasicCardName.ATTACK
-        || c.name === BasicCardName.FIRE_SLASH || c.name === BasicCardName.THUNDER_SLASH)
-    if (hasRecast && junk > 0 && hand.length >= 2 && hasSlash) return 'recast'
-    return hasDraw ? 'draw' : 'recast'
-}

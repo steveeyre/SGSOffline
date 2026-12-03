@@ -14,7 +14,11 @@ import { isSkillSuppressedByWansha } from '../skill-state'
 import { clearEquipSlot, hasSkill, indexOfGeneral, maybeTianfengSijian, recoverHp, renjieMarksOf, spendRenjie, triggerXiaoji } from './base'
 import { askJiushiDyingWine, markXieshuDisabled, maybeBaozu, maybeHuaiyuanDeathTransfer, triggerChenqing, triggerDamagePassiveSkills, triggerLingjuFenxin } from './damage-triggers'
 import { maybeXingshangOnDeath } from './brawl4-skills'
+import { maybeCaopiXingshangOnDeath } from './caomao-sp-skills'
+import { askFenjianPeach } from './xiahourong-skills'
 import { clearHongyiMarksOf } from './brawl7-skills'
+import { maybeZhangyuMingding } from './brawl18-skills'
+import { maybeZhaoyunJieLongjin } from './brawl19-skills'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { Card, CardCategory, EquipSlot, Faction, GameMode, GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
 
@@ -37,6 +41,8 @@ export function initDying(deps: DyingDeps): void {
     triggerNishou = deps.triggerNishou
 }
 
+import { maybeGuojiaMouYijiDying } from './brawl26-skills'
+
 export function enterDyingState(
     state: GameState,
     attacker: GeneralInstance | null,
@@ -48,6 +54,10 @@ export function enterDyingState(
     /** 酒诗②（界曹植）：受到此伤害时是否背面朝上 */
     flippedAtDamage: boolean = !!target.flipped,
 ): void {
+    // 命定（张裕）：濒死时接管——体力回到 1 并开启一段伤害免疫，不再走常规濒死流程
+    if (maybeZhangyuMingding(state, target)) return
+    // 龙烬（界赵云）：濒死时觉醒——体力回到 2 点并获得【龙胆】【冲阵】
+    if (maybeZhaoyunJieLongjin(state, target)) return
     // 不屈（周泰）：濒死时翻一张牌堆顶置于武将牌上称为“创”，点数不与已有“创”重复则回复至1体力
     if (target.alive && hasSkill(target, 'zhoutai_buqu') && ensureDeck(state)) {
         const chuang = state.deck.shift()!
@@ -73,6 +83,15 @@ export function enterDyingState(
     // 且最后入队以保证它是濒死结算的第一问（发动后本次濒死直接结束，其余询问作废）
 
     addLog(state, `【${tgtName}】进入濒死状态！`)
+    // 定安（族荀彧）：本回合有角色进入过濒死状态则本回合不再发动
+    state.dyingTurnSerial = state.turnSerial
+    // 赍志（SP荀彧）：每回合首次进入濒死状态时，回复1点体力
+    if (hasSkill(target, 'xunyu_sp_jizhi') && target.jizhiTurn !== state.turnSerial) {
+        target.jizhiTurn = state.turnSerial
+        const jzHealed = recoverHp(state, target, 1)
+        addLog(state, `【${tgtName}】【赍志】本回合首次进入濒死状态，回复${jzHealed}点体力`)
+        if (target.hp > 0) return
+    }
     // 还阴（族荀采）：锁定技，进入濒死状态时将手牌摸至四张
     if (hasSkill(target, 'xuncai_zu_huanyin') && target.hand.length < 4) {
         const hyNeed = 4 - target.hand.length
@@ -109,6 +128,10 @@ export function enterDyingState(
         if (wanshaOwner && g !== target && g !== wanshaOwner) {
             continue
         }
+        // 赍志（SP荀彧）：其他角色不能对其使用【桃】→ 濒死救援只问他本人
+        if (g !== target && hasSkill(target, 'xunyu_sp_jizhi')) {
+            continue
+        }
 
         askOrder.push(state.generals.indexOf(g))
     }
@@ -139,10 +162,16 @@ export function enterDyingState(
         },
     })
 
-    addLog(state, `请【${getGeneralName(state.generals[firstAskerIdx])}】选择是否使用【桃】救援【${tgtName}】`)
+    // 濒死的是被询问者本人时，除了【桃】还能用【酒】自救
+    addLog(state, firstAskerIdx === state.generals.indexOf(target)
+        ? `请【${getGeneralName(target)}】选择是否使用【桃】/【酒】自救`
+        : `请【${getGeneralName(state.generals[firstAskerIdx])}】选择是否使用【桃】救援【${tgtName}】`)
 
     // 酒诗①（界曹植）：濒死需要【酒】时，若正面朝上可翻面视为使用【酒】
     askJiushiDyingWine(state, target)
+
+    // 奋剑②（夏侯荣）：其他角色濒死时，可令自己本回合受到的伤害+1，视为使用一张【桃】
+    askFenjianPeach(state, target, askOrder)
 
     // 死谏（势田丰）：进入濒死状态时
     maybeTianfengSijian(state, target)
@@ -322,6 +351,7 @@ export function clearDyingRescuePrompts(state: GameState, dyingIdx: number): voi
         if (ctx.buyiDyingIndex === dyingIdx) return false
         if (ctx.baozuTargetIndex === dyingIdx) return false
         if (ctx.chenqingDyingIndex === dyingIdx) return false
+        if (ctx.fenjianDyingIndex === dyingIdx) return false
         if (ctx.skillId === 'caozhi_jie_jiushi_wine' && p.targetGeneralIndex === dyingIdx) return false
         return true
     })
@@ -490,6 +520,8 @@ export function handleDeath(
 
     // 行殇（曹婴经【凌人】临时获得）：其他角色死亡时，可获得其所有牌
     maybeXingshangOnDeath(state, target)
+    // 行殇（界曹丕）：获得其所有牌 或 回复1点体力
+    maybeCaopiXingshangOnDeath(state, target)
 
     // 弃置所有牌
     state.discard.push(...target.hand)

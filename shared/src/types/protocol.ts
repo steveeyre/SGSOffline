@@ -22,7 +22,8 @@ export interface GeneralClientView {
     alive: boolean
     hasActed: boolean
     awakened: boolean
-    loyaltyCard?: Card
+    /** 忠义（关羽）：武将牌上的“忠义”牌 */
+    zhongyiCards?: Card[]
     skillsUsedThisTurn?: string[]
     usedLimitedSkills?: string[]
     /** 述志（界曹操）：被修改为限定技的技能 ID（UI 展示用） */
@@ -154,6 +155,8 @@ export interface GameStateClientView {
     /** 当前回合序号；界面用于判断“同一回合内的连续击杀” */
     turnSerial?: number
     attackUsedThisTurn: number
+    /** 本回合使用过的【杀】张数（含「不计入次数限制」的【杀】）；酒的加伤绑定到这个序号 */
+    slashUsedThisTurn?: number
     pendingResponse?: PendingResponse
     negateWindow?: NegateWindowClientView
     roundState: RoundState
@@ -188,6 +191,7 @@ export enum ResponseType {
     SKILL_TIANXIANG_OPTION = 'skill_tianxiang_option',      // 天香(小乔)：选择后续效果
     SKILL_KUANGGU_CHOICE = 'skill_kuanggu_choice',          // 狂骨(魏延)：回血或摸牌
     SKILL_QIMOU_HP = 'skill_qimou_hp',                      // 奇谋(魏延)：选择失去的体力数
+    SKILL_QIANLONG_JUE = 'skill_qianlong_jue',              // 潜龙(SP曹髦)：选择失去的“决”数
     SKILL_GUANXING_ARRANGE = 'skill_guanxing_arrange',     // 观星：排列牌堆顶/底
     SKILL_LUOSHEN_CONTINUE = 'skill_luoshen_continue',     // 洛神：是否继续判定
     SKILL_TUXI_CHOOSE = 'skill_tuxi_choose',               // 突袭(张辽)：选偷谁的牌
@@ -276,6 +280,8 @@ export interface FxEvent {
     skillName?: string
     /** 伤害值（kind === 'damage'） */
     amount?: number
+    /** 本次用牌是否在反制另一张牌（目前只用于「无懈可击」反制无懈，界面据此放更醒目的特效） */
+    counter?: boolean
 }
 
 export interface LogEntry {

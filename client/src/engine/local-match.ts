@@ -16,9 +16,10 @@ import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, refillY
 import { initCangzhuoRecords } from './game-actions/new-brawl-skills'
 import { initXujingShangyu } from './game-actions/brawl6-skills'
 import { initChengfanMarks } from './game-actions/brawl10-skills'
+import { initQianlong } from './game-actions/caomao-sp-skills'
 import { getGeneralById, getGeneralPool, getPoolPreference, type GeneralPoolVersion } from './generals'
 import { drawCards } from './deck'
-import { newRandomSeed, setRandomSeed, shuffleInPlace } from './rng'
+import { newRandomSeed, randomInt, setRandomSeed, shuffleInPlace } from './rng'
 
 export const HUMAN_PLAYER_ID = 'human'
 export const AI_PLAYER_ID = 'ai'
@@ -81,6 +82,70 @@ export function createLocalMatch(
 export function pickSequenceFor(state: { pickState?: { yieldedPick?: boolean } }): Faction[] {
     if (!state.pickState?.yieldedPick) return PICK_SEQUENCE
     return PICK_SEQUENCE.map((f) => (f === Faction.WARM ? Faction.COOL : Faction.WARM))
+}
+
+/**
+ * 点将（自对弈 / 复现用）：跳过选将阶段，把指定武将直接塞进某一方的已选武将。
+ * 被点满三个的一方直接沿用点将结果，没点满的席位与另一方仍按种子随机，
+ * 这样即使只想测一名武将，也能保证它一定出现在阵容里。
+ *
+ * @param generals 要点名的武将 id（重复自动去重，单方超过 3 个按前 3 个算）
+ * @param side 只点名某一方（warm / cool），both 时先塞暖色再塞冷色
+ */
+export function applyPointGenerals(
+    state: GameState,
+    generals: string[],
+    side: 'warm' | 'cool' | 'both' = 'both',
+): { error: string } | void {
+    const pick = state.pickState
+    if (!pick || state.phase !== GamePhase.GENERAL_PICK) return { error: '不在选将阶段' }
+    const pool = getGeneralPool(state.poolVersion)
+    const wanted: GeneralDefinition[] = []
+    for (const id of [...new Set(generals)]) {
+        if (!id) continue
+        const def = pool.find((g) => g.id === id)
+        if (!def) return { error: `点将失败：武将 ${id} 不在当前武将池` }
+        wanted.push(def)
+    }
+
+    const taken = new Set<string>()
+    const fill = (count: number, seedPool: GeneralDefinition[]): GeneralDefinition[] => {
+        const rest = seedPool.filter((g) => !taken.has(g.id))
+        const picked: GeneralDefinition[] = []
+        while (picked.length < count && rest.length > 0) {
+            const def = rest.splice(randomInt(rest.length), 1)[0]
+            picked.push(def)
+            taken.add(def.id)
+        }
+        return picked
+    }
+
+    const sides: Array<{ faction: Faction; bucket: GeneralDefinition[] }> = []
+    if (side === 'warm' || side === 'both') sides.push({ faction: Faction.WARM, bucket: pick.warmPicked })
+    if (side === 'cool' || side === 'both') sides.push({ faction: Faction.COOL, bucket: pick.coolPicked })
+    if (sides.length === 0) return { error: `点将失败：--generals-side 只能是 warm / cool / both` }
+
+    let cursor = 0
+    for (const entry of sides) {
+        const designated = wanted.slice(cursor, cursor + 3)
+        cursor += designated.length
+        for (const def of designated) taken.add(def.id)
+        entry.bucket.length = 0
+        entry.bucket.push(...designated)
+        entry.bucket.push(...fill(3 - designated.length, pool))
+    }
+    // 另一方的已选武将也要避开被点走的武将（双方不能重复）
+    for (const bucket of [pick.warmPicked, pick.coolPicked]) {
+        if (sides.some((entry) => entry.bucket === bucket)) continue
+        bucket.length = 0
+        bucket.push(...fill(3, pool))
+    }
+
+    pick.waitingForPickYield = false
+    pick.yieldedPick = false
+    pick.pickStep = PICK_SEQUENCE.length
+    state.phase = GamePhase.DEPLOY
+    state.deployState = { warmDeployed: false, coolDeployed: false }
 }
 
 /** 本地对战：冷方也是本地玩家（冷方 id 为 HUMAN2_PLAYER_ID） */
@@ -249,6 +314,8 @@ export function localDeployGenerals(
         initXujingShangyu(state)
         // 承帆（志孙权）：游戏开始时获得2个“志”
         initChengfanMarks(state)
+        // 潜龙（SP曹髦）：游戏开始时获得2个“决”
+        initQianlong(state)
     }
     return { allDeployed }
 }

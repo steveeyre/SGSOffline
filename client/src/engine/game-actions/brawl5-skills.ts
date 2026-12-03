@@ -6,16 +6,16 @@
  * index.ts / damage.ts / turn-* 调用本文件导出的 maybe* / trigger* 函数。
  */
 import {
-    Card, CardCategory, EquipSlot, GameState, GeneralInstance, ResponseType, TrickCardName,
+    Card, CardCategory, GameState, GeneralInstance, ResponseType, TrickCardName,
 } from 'sgsoffline-shared'
 import { addLog, isSlashLikeCard } from '../game-state'
-import { cardFullName } from '../card-utils'
+import { cardFullName, isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import {
-    checkTuntian, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf,
-    hasCardInArea, hasSkill, indexOfGeneral, triggerXiaoji,
+    applyFieldMove, currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf,
+    fieldMoveLegal, hasCardInArea, hasSkill, indexOfGeneral, qiangwuFreeOfLimit,
 } from './base'
 import { askSkill, dealDamage, drawForGeneral, loseHp } from './damage'
 
@@ -50,9 +50,6 @@ const DAMAGE_TRICKS: ReadonlySet<string> = new Set([
 const isDamageCard = (card: Card): boolean =>
     (card.category === CardCategory.BASIC && isSlashLikeCard(card))
     || (card.category === CardCategory.TRICK && DAMAGE_TRICKS.has(String(card.name)))
-
-const isSlashCard = (card: Card): boolean =>
-    card.category === CardCategory.BASIC && isSlashLikeCard(card)
 
 // ─────────────────────────────────────────────────────────────
 // 星张郃 · 知略
@@ -166,47 +163,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhanghe_xing_zhilue_tar
     const cardId = ctx.zhilueMoveCardId as string | undefined
     const srcIdx = ctx.zhilueMoveSource as number | undefined
     if (cardId === undefined || srcIdx === undefined) return
-    applyFieldMove(state, srcIdx, targetIdx, cardId, '知略')
+    applyFieldMove(state, general, srcIdx, targetIdx, cardId, '知略')
 }) as ResponseHandler)
-
-/** 该牌能否移动到 dest（装备同槽位必须为空，判定区不能已有同名延时锦囊） */
-function fieldMoveLegal(src: GeneralInstance, dest: GeneralInstance, cardId: string): boolean {
-    for (const slot of Object.values(EquipSlot)) {
-        const card = src.equip[slot]
-        if (card && card.id === cardId) return !dest.equip[slot]
-    }
-    const judgeCard = src.judgeZone.find(c => c.id === cardId)
-    if (judgeCard) return !dest.judgeZone.some(c => c.name === judgeCard.name)
-    return false
-}
-
-function applyFieldMove(
-    state: GameState,
-    srcIdx: number,
-    destIdx: number,
-    cardId: string,
-    skillName: string,
-): void {
-    const src = state.generals[srcIdx]
-    const dest = state.generals[destIdx]
-    if (!src?.alive || !dest?.alive) return
-    if (!fieldMoveLegal(src, dest, cardId)) return
-    for (const slot of Object.values(EquipSlot)) {
-        const card = src.equip[slot]
-        if (!card || card.id !== cardId) continue
-        clearEquipSlot(state, src, slot)
-        triggerXiaoji(state, src)
-        checkTuntian(state, src)
-        dest.equip[slot] = card
-        addLog(state, `【${getGeneralName(src)}】的${cardFullName(card)}被移动到【${getGeneralName(dest)}】的装备区（${skillName}）`)
-        return
-    }
-    const judgeIdx = src.judgeZone.findIndex(c => c.id === cardId)
-    if (judgeIdx < 0) return
-    const judgeCard = src.judgeZone.splice(judgeIdx, 1)[0]
-    dest.judgeZone.push(judgeCard)
-    addLog(state, `【${getGeneralName(src)}】的${cardFullName(judgeCard)}被移动到【${getGeneralName(dest)}】的判定区（${skillName}）`)
-}
 
 // ─────────────────────────────────────────────────────────────
 // 星张辽 · 威风
@@ -337,17 +295,12 @@ const runQiangwu: SkillHandler = (state, general, data) => {
     }
     general.qiangwuPhaseKey = key
     general.qiangwuValue = used.value ?? 1
-    addLog(state, `【${getGeneralName(general)}】【枪舞】本阶段：点数≤${general.qiangwuValue}的【杀】无距离且不可响应；点数≥${general.qiangwuValue}的【杀】无次数限制`)
+    addLog(state, `【${getGeneralName(general)}】【枪舞】本阶段：点数≤${general.qiangwuValue}的【杀】无距离且不可响应；点数≥${general.qiangwuValue}的【杀】不计入次数限制`)
 }
 registerSkillHandler('zhangxingcai_qiangwu', runQiangwu)
 
-/** 枪舞：点数不小于弃置牌的【杀】不计入次数限制（次数校验前调用） */
-export function qiangwuFreeOfLimit(general: GeneralInstance, card: Card): boolean {
-    if (!hasSkill(general, 'zhangxingcai_qiangwu')) return false
-    if (general.qiangwuValue === undefined) return false
-    if (!isSlashCard(card)) return false
-    return (card.value ?? 1) >= general.qiangwuValue
-}
+/** 枪舞的「不计入次数限制」判据已下沉到 base.ts：出杀次数与 AI 报价共用一份 */
+export { qiangwuFreeOfLimit }
 
 /** 枪舞对该【杀】的修正：≤ 无距离且不可响应；≥ 不计次数；两者都满足即“乘势”加伤 */
 export function applyQiangwuOnSlash(

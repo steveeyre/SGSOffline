@@ -18,6 +18,9 @@ import { resolveTargets } from '../skill-registry'
 import { expansionCardUseBlocked, hasSkill, noteFenjiActiveLoss } from './base'
 import { askSkill, drawForGeneral } from './damage'
 import { noteXujingSpCaixiaCardUsed } from './brawl6-skills'
+import { yujinBlocks } from './brawl17-skills'
+import { maybeWangchenZhongliu } from './brawl20-skills'
+import { noteXiaceHandCardUsed, xiaceHandCardBlocked } from './chengong-sp-skills'
 
 /** 用牌入口用到的 index.ts 私有分发函数（签名由调用处约束，这里只保证可调用） */
 export interface CardUseDeps {
@@ -33,6 +36,7 @@ export interface CardUseDeps {
     maybeJuewei: (...args: any[]) => any
     maybeXuanqiu: (...args: any[]) => any
     maybeYidianDefer: (...args: any[]) => any
+    maybeKuangaoDefer: (...args: any[]) => any
     maybePangtongLianhuanDefer: (...args: any[]) => any
     triggerJianying: (...args: any[]) => any
 }
@@ -101,11 +105,53 @@ export function handleUseCardImpl(
         return { error: '【复难】：本回合不能使用或打出此牌' }
     }
     const targets = resolveTargets(state, data)
+    // 岸然（族王沈）：以「岸然」摸到的牌本回合不能使用
+    if (card.anranBlockTurn !== undefined && card.anranBlockTurn === state.turnSerial) {
+        return { error: '【岸然】：这张牌本回合不能使用' }
+    }
+    // 中流（族王沈）：使用非同族角色的手牌后，武将牌上的技能视为未发动过
+    maybeWangchenZhongliu(state, general, card)
+    // 流转（刘巴）：其他角色本回合于摸牌阶段外获得的牌，无法对刘巴使用
+    if (card.liubaBlockTurn !== undefined && card.liubaBlockTurn === state.turnSerial) {
+        const liubaIdx = state.generals.findIndex(g => g.alive && hasSkill(g, 'liuba_liuzhuan'))
+        if (liubaIdx >= 0 && targets.some(t => state.generals.indexOf(t) === liubaIdx)) {
+            for (let i = targets.length - 1; i >= 0; i--) {
+                if (state.generals.indexOf(targets[i]) === liubaIdx) targets.splice(i, 1)
+            }
+            if (targets.length === 0) return { error: '【流转】：这些牌本回合无法对刘巴使用' }
+            addLog(state, `【流转】${cardFullName(card)}不能指定刘巴为目标，已剔除`)
+        }
+    }
+    // 陷阵（界高顺）拼点没赢：本回合使用的下一张牌被取消，唯一目标摸两张牌
+    if (general.xianzhenCancelTurn !== undefined && general.xianzhenCancelTurn === state.turnSerial) {
+        general.xianzhenCancelTurn = undefined
+        general.hand.splice(cardIdx, 1)
+        if (!card.virtual) state.discard.push(card)
+        addLog(state, `【${getGeneralName(general)}】【陷阵】${cardFullName(card)}被取消`)
+        if (targets.length === 1 && targets[0].alive) {
+            const only = targets[0]
+            const drawn = drawForGeneral(state, only, 2)
+            only.hand.push(...drawn)
+            addLog(state, `【${getGeneralName(only)}】因【陷阵】摸${drawn.length}张牌`)
+        }
+        return
+    }
     // 侻失（彭羕）：对手牌数小于你的角色使用的下一张牌无距离与次数限制
     deps.consumeTuishiBuff(state, general, card, targets)
     // 佚典（孙邵）：使用基本牌或普通锦囊指定目标后，若弃牌堆没有同名牌，可额外选择一个目标
     if (!data.extra?.__yidianResume
         && deps.maybeYidianDefer(state, general, card, targets, data.extra)) return
+    // 犷骜（文钦）：用【杀】前先确认是否追加目标、以及令其对哪些目标无效
+    if (!data.extra?.__kuangaoResume
+        && deps.maybeKuangaoDefer(state, general, card, targets, data.extra, data.targetIndices ?? [])) return
+    // 犷骜：被宣布无效的目标从本次结算中剔除（在逐目标结算之前）
+    const kuangaoInvalid = (data.extra?.__kuangaoInvalid as number[] | undefined) ?? []
+    if (kuangaoInvalid.length > 0) {
+        for (let i = targets.length - 1; i >= 0; i--) {
+            if (kuangaoInvalid.includes(state.generals.indexOf(targets[i]))) targets.splice(i, 1)
+        }
+        addLog(state, `【${getGeneralName(general)}】【犷骜】${kuangaoInvalid.length}名目标对此【杀】无效`)
+    }
     // 连环（谋庞统）：首次对连环状态的目标使用牌时，可增加任意名连环状态的目标
     if (!data.extra?.__lianhuanResume
         && deps.maybePangtongLianhuanDefer(state, general, card, targets, data.extra)) return
@@ -211,6 +257,14 @@ export function handleUseCardImpl(
         return { error: '【雄乱】：本回合不能使用或打出手牌' }
     }
 
+    // 诱进（谋陆逊）：本回合不能使用点数小于拼点牌的手牌
+    const yujinBlocked = yujinBlocks(general, state, card)
+    if (yujinBlocked) return { error: yujinBlocked }
+
+    // 狭策（SP陈宫）：本阶段只能使用一张手牌
+    const xiaceBlocked = xiaceHandCardBlocked(state, general, card)
+    if (xiaceBlocked) return { error: xiaceBlocked }
+
     // 潜袭（马岱）：不能使用指定颜色的手牌
     if (general.qianxiColor) {
         const isRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
@@ -235,17 +289,26 @@ export function handleUseCardImpl(
         return { error: '【龙临】：本阶段使用牌只能指定自己为目标' }
     }
 
+    // 狭策（SP陈宫）：这一张就是本阶段唯一的一次用牌（技能转化同样算“使用手牌”）
+    noteXiaceHandCardUsed(state, general, card)
+
     // asSkill 转换：将牌转换为技能使用（奇袭/断粮/国色等）
     if (data.asSkill) {
-        return deps.handleUseSkillImpl(state, playerId, {
+        const asSkillOutcome = deps.handleUseSkillImpl(state, playerId, {
             skillId: data.asSkill,
             cardIds: [data.cardId],
             targetIndices: data.targetIndices,
         })
+        // 技能没发动成功就不算用掉这次机会
+        if (asSkillOutcome && 'error' in asSkillOutcome && general.xiaceCardId === card.id) {
+            general.xiaceCardId = undefined
+        }
+        return asSkillOutcome
     }
 
     // 武圣（关羽）：客户端激活武圣模式后，红色牌当杀使用
-    if (data.extra?.wusheng && (hasSkill(general, 'guanyu_wusheng') || hasSkill(general, 'guanyu_jie_wusheng'))) {
+    if (data.extra?.wusheng && (hasSkill(general, 'guanyu_wusheng')
+        || hasSkill(general, 'guanyu_jie_wusheng') || hasSkill(general, 'guanyu_sp_wusheng'))) {
         const isRedCard = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
         if (!isRedCard) return { error: '武圣须使用红色牌' }
         const wushengOutcome = deps.handleWushengAttack(state, general, card, cardIdx, targets)
@@ -255,7 +318,7 @@ export function handleUseCardImpl(
     }
 
     // 龙怒（神刘备·锁定技，不需要玩家选择发动）：阳形态红色手牌均视为火【杀】且无距离限制；
-    // 阴形态锦囊牌均视为雷【杀】且无次数限制。
+    // 阴形态锦囊牌均视为雷【杀】且不计入次数限制。
     // 只对「指定了其他角色」的牌生效：以自己为目标的红牌（桃/装备）仍按原牌结算，
     // 否则【桃】和装备会被当成火【杀】打自己。
     const lnOtherTarget = targets.some(t => t !== general)
@@ -377,6 +440,28 @@ export function handleUseCardImpl(
             return jzOutcome
         }
         return { error: '【矫诏】声明的牌当前无法使用' }
+    }
+
+    // 帷幕（SP贾诩）：将一张黑色非锦囊牌当【借刀杀人】使用
+    if (data.extra?.weimu) {
+        if (!hasSkill(general, 'jiaxu_sp_weimu')) return { error: '你没有【帷幕】' }
+        const wmBlack = card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
+        if (!wmBlack || card.category === CardCategory.TRICK) {
+            return { error: '【帷幕】须将一张黑色非锦囊牌当【借刀杀人】使用' }
+        }
+        const wmConverted: Card = {
+            ...card,
+            name: TrickCardName.BORROW_SWORD,
+            category: CardCategory.TRICK,
+            trickType: TrickType.INSTANT,
+            nature: undefined,
+        }
+        const wmOutcome = deps.handleTrickCard(state, general, wmConverted, cardIdx, targets, data.extra)
+        if (wmOutcome && 'error' in wmOutcome) return wmOutcome
+        addLog(state, `【${getGeneralName(general)}】发动【帷幕】，将${cardFullName(card)}当【借刀杀人】使用`)
+        general.cardsUsedThisTurn = (general.cardsUsedThisTurn ?? 0) + 1
+        noteXujingSpCaixiaCardUsed(general)
+        return wmOutcome
     }
 
     // 活墨（钟繇）：将一张黑色非基本牌置于牌堆顶，视为使用一张基本牌

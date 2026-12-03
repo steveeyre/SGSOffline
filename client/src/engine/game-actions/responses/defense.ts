@@ -26,19 +26,6 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    'SKILL_PICK_CARD|chengyu_shefu': (state, general, pending, data) => {
-        const action = data.action as string | undefined
-        const ctx = pendingCtx(pending)
-        const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
-        state.pendingResponseQueue.shift()
-        if (action === 'decline' || cardIds.length === 0) return
-        const taken = detachCardFromHandOrEquip(state, general, cardIds[0])
-        if ('error' in taken) return
-        general.fubing = [...(general.fubing ?? []), { card: taken, name: String(ctx.fubingName) }]
-        addLog(state, `【${getGeneralName(general)}】【设伏】扣置${cardFullName(taken)}，记录牌名${cardDisplayName({ name: String(ctx.fubingName) } as Card)}`)
-        return
-    },
-
     // ── 团队保护 ──
     'SKILL_ACTIVATE_CONFIRM|chengyu_benyu_discard': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -64,48 +51,6 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
             const n = expDrawTo(state, general, need)
             addLog(state, `【${getGeneralName(general)}】发动【贲育】，摸${n}张牌`)
         }
-        return
-    },
-
-    'SKILL_ACTIVATE_CONFIRM|chengyu_shefu': (state, general, pending, data) => {
-        const action = data.action as string | undefined
-        state.pendingResponseQueue.shift()
-        if (!action || action === 'decline' || action === 'confirm') return
-        askPickCard(state, general, 'chengyu_shefu', '设伏',
-            `扣置一张手牌作为记录【${cardDisplayName({ name: action } as Card)}】的“伏兵”`,
-            { count: 1, mode: 'shefu', extra: { fubingName: action } })
-        return
-    },
-
-    'SKILL_ACTIVATE_CONFIRM|chengyu_shefu_negate': (state, general, pending, data) => {
-        const action = data.action as string | undefined
-        const ctx = pendingCtx(pending)
-        state.pendingResponseQueue.shift()
-        const useData = ctx.shefuUseData as C2S_UseCard
-        if (action !== 'confirm') {
-            if (useData) {
-                handleUseCardImpl(state, ctx.shefuUserId as string, {
-                    ...useData,
-                    extra: { ...(useData.extra ?? {}), shefuChecked: true },
-                })
-            }
-            return
-        }
-        const fubing = general.fubing ?? []
-        const idx = fubing.findIndex(f => f.name === String(ctx.shefuName))
-        if (idx < 0) return
-        const removed = fubing[idx]
-        general.fubing = fubing.filter((_, i) => i !== idx)
-        state.discard.push(removed.card)
-        const user = state.generals[ctx.shefuUserIndex as number]
-        if (user?.alive) {
-            const cardIdx = user.hand.findIndex(c => c.id === (ctx.shefuCardId as string))
-            if (cardIdx >= 0) {
-                state.discard.push(user.hand.splice(cardIdx, 1)[0])
-            }
-        }
-        expDrawTo(state, general, 1)
-        addLog(state, `【${getGeneralName(general)}】发动【设伏】，移去“伏兵”令此牌无效并摸一张牌`)
         return
     },
 

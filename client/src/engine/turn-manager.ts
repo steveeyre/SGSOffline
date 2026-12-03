@@ -10,15 +10,13 @@ import {
     CardSuit,
     TrickCardName,
     ResponseType,
-    CardCategory,
     EquipSlot,
-    BasicCardName,
 } from 'sgsoffline-shared'
 import { drawCards, ensureDeck } from './deck'
 import { addLog, getActiveGeneral, getHandLimit, getAttackRange, resetActedFlags, maybeChunlaoPickup, isSlashLikeCard } from './game-state'
-import { getGeneralById, getSkillDefById, skillMatches } from './generals'
+import { getGeneralById, getGeneralName, getSkillDefById, skillMatches } from './generals'
 import { DUFENG_SLOTS, initTurnActionPhase, beginActionPhase, beginExtraActionPhase, resetActionPhaseQuota, isHpMaxOverall } from './turn-action-phase'
-import { initTurnPhaseFlow, finishJudgePhaseAndContinue, drawForTurn, notifyDrawPhaseSkipped, hasYingziSkill, isHandMaxOverall } from './turn-phase-flow'
+import { initTurnPhaseFlow, finishJudgePhaseAndContinue, finishDrawPhaseTail, drawForTurn, notifyDrawPhaseSkipped, hasYingziSkill, isHandMaxOverall } from './turn-phase-flow'
 import { initTurnStartPhase, runTurnStart, triggerFrontFlipSkills } from './turn-start-phase'
 import { initTurnAdvance, executeCurrentStep, advanceStep, takeSpecialAction, restoreAfterSpecialAction, specialExcludedSeats, getUnitCandidates, advanceAfterTurn, resumeAdvanceAfterTurn, resumeStalledTurn, expireYuheng, advanceLandlordTurn, advancePairTurn, triggerDianjun, triggerTuweiReturn, maybeTianfengGanggengEnd } from './turn-advance'
 import { finishTurn, finishTurnTail, initTurnFinish } from './turn-finish'
@@ -35,8 +33,10 @@ import { initTurnEndPhase, runEndPhaseSkills } from './turn-end-phase'
 import { generalHasSkill as hasSkillById, skillBlockedReason, skillKingdomAllowed } from './skill-state'
 import { pendingCtx, type PendingContext } from './pending-context'
 import { duduanContinue, maybeDuduanTurnStart } from './turn-duduan'
-import { anyoneHasNegate, cardDisplayName, cardFullName, isBlackCard, isSlashCard } from './card-utils'
+import { anyoneHasNegate, cardDisplayName, cardFullName, isBlackCard, isSlashCard, valueName } from './card-utils'
 import { resetSkillUses } from './skill-limit'
+import { applyZhenxianPhaseEnd } from './game-actions/brawl10-skills'
+import { maybeShuomengPhaseEnd } from './shuomeng'
 import { randomInt } from './rng'
 import { noteDeckDraws } from './combat-stats'
 import { applyDrawPhaseHooks } from './rule-hooks'
@@ -47,7 +47,8 @@ import {
     resolveYonglueAttack, checkTuntian, markCardStateBaseline, syncCardState, triggerXuanfeng,
     triggerBifa, triggerBifaTurnStart, triggerZhendu, triggerQiluan, triggerMeibu,
     triggerMumu, triggerShanjia, triggerChenqing, triggerMoshi, triggerGuanwei,
-    triggerYimou, triggerShefu, triggerTunchu, triggerShuliang, triggerXianfuChoose,
+    triggerYimou, triggerShefu, triggerTunchu, triggerShuliang, triggerShuliangDraw, triggerYongsiDiscard, triggerXianfuChoose,
+    maybeLiyanFuhanStart,
     triggerXianfuDamage, triggerXianfuHeal, triggerLingjuFenxin, maybeZongxuan, triggerZhimeng,
     triggerFensi, startJuetao, triggerPitian, restoreChuanwu, triggerGoude, triggerDaili, maybeZhuri, maybeJianbaiEnd, triggerGaoshi, triggerKudu, triggerKuduDraw, triggerJueTu,
     maybePingjian, expirePingjian, resolveNishouPendingSwap, maybeHongyuan, checkZhuwei, cardKeepValue,
@@ -145,14 +146,6 @@ export function startNewRound(state: GameState): void {
 
     resetActedFlags(state, Faction.WARM)
     resetActedFlags(state, Faction.COOL)
-
-    // 清除忠义效果（"至本轮结束"）
-    for (const g of state.generals) {
-        if (g.loyaltyCard) {
-            state.discard.push(g.loyaltyCard)
-            g.loyaltyCard = undefined
-        }
-    }
 
     // 迂志（族钟会）①：每轮开始时展示一张手牌、标记并摸 X 张牌
     triggerYuzhiRoundStart(state)
@@ -536,6 +529,9 @@ export function continueFromPrepPhase(state: GameState): void {
         return // 等待神速响应，后续由 handler 继续推进回合
     }
 
+    // 说盟（孙乾）：准备阶段结束的检查点
+    if (maybeShuomengPhaseEnd(state, 'prep')) return
+
     // 直接进入判定阶段
     continueTurnFromJudge(state, false, false, false)
 }
@@ -574,6 +570,12 @@ export function handleEndTurn(
     const general = getActiveGeneral(state)
     if (!general || general.playerId !== playerId) return { error: '不是你的回合' }
     if (state.turnPhase !== TurnPhase.ACTION) return { error: '当前不是出牌阶段' }
+
+    // 镇舷（志孙权）：出牌阶段结束时，每有一次未使用的重铸次数，失去一个“志”（锁定）
+    for (const zx of state.generals) {
+        if (!zx.alive) continue
+        applyZhenxianPhaseEnd(state, zx)
+    }
 
     // 典财（吕范）：其他角色的出牌阶段结束时，本阶段失去过至少体力值数张牌 → 摸至体力上限并可再次调度
     for (const dc of state.generals) {
@@ -624,28 +626,6 @@ export function handleEndTurn(
 
     // 燕语结算完成后（或放弃）继续弃牌阶段
     if (state.pendingResponseQueue.length > 0) return
-
-    // 说盟（孙乾）：出牌阶段结束时，可以和一名角色拼点
-    if (hasSkillById(general, 'sunqian_shuomeng') && general.hand.length > 0) {
-        const candidates = state.generals
-            .map((g, idx) => ({ g, idx }))
-            .filter(({ g }) => g.alive && g !== general && g.hand.length > 0)
-            .map(({ idx }) => idx)
-        if (candidates.length > 0) {
-            state.pendingResponseQueue.unshift({
-                type: ResponseType.SKILL_SHUOMENG_TARGET,
-                targetGeneralIndex: state.generals.indexOf(general),
-                context: {
-                    skillId: 'sunqian_shuomeng',
-                    skillName: '说盟',
-                    candidateIndices: candidates,
-                    description: '与一名角色拼点：若你赢，视为使用【无中生有】；否则其视为对你使用【过河拆桥】',
-                    atActionEnd: true,
-                },
-            })
-            return
-        }
-    }
 
     // 精策①（界郭淮）：一名角色的出牌阶段结束时，可摸本回合使用过的牌的类别数张牌
     for (const gc of state.generals) {
@@ -698,6 +678,10 @@ export function handleEndTurn(
     if (state.pendingResponseQueue.length > 0) return
     if (state.pendingResponseQueue.length > 0) return
 
+    // 说盟（孙乾）：出牌阶段结束的检查点放在整条阶段结束链的最后，
+    // 免得一句“要不要拼点”把精策 / 献图这些同阶段结束的技能挤掉
+    if (maybeShuomengPhaseEnd(state, 'action')) return
+
     enterDiscardPhaseOrSkip(state, general)
 }
 
@@ -729,8 +713,8 @@ export function handleEndTurn(
  * 说明：部分技能按“玩家会同意的最优选择”自动结算，以免打断单机节奏。
  */
 /** 泥首（屈晃）：阶段结束时统一结算待交换的手牌 */
-/** 骁果结算：目标弃置装备牌（乐进摸一张），否则受到1点伤害 */
-export function resolveXiaoguo(state: GameState, yuejin: GeneralInstance, target: GeneralInstance): void {
+/** 骁果结算：目标弃置装备牌（乐进摸一张），否则受到1点伤害；界乐进弃装备时不摸牌 */
+export function resolveXiaoguo(state: GameState, yuejin: GeneralInstance, target: GeneralInstance, drawOnEquip = true): void {
     const equipSlot = (['weapon', 'armor', 'plus_horse', 'minus_horse'] as const).find(s => target.equip[s])
     if (equipSlot) {
         const card = target.equip[equipSlot]!
@@ -738,6 +722,10 @@ export function resolveXiaoguo(state: GameState, yuejin: GeneralInstance, target
         state.discard.push(card)
         triggerXiaoji(state, target)
         triggerNishou(state, target, card)
+        if (!drawOnEquip) {
+            addLog(state, `【${getGeneralName(yuejin)}】发动【骁果】，【${getGeneralName(target)}】弃置装备牌`)
+            return
+        }
         const drawn = drawCards(state, 1)
         yuejin.hand.push(...drawn)
         addLog(state, `【${getGeneralName(yuejin)}】发动【骁果】，【${getGeneralName(target)}】弃置装备牌，乐进摸一张牌`)
@@ -875,11 +863,6 @@ function resumeGuixiangPhase(state: GameState, general: GeneralInstance): void {
 /** 装备区有牌且数量为全场最多（奋励） */
 /** 手牌数是否为全场最少（并列最少也算，罪论） */
 /** 检查武将是否拥有某技能（含原生技能 + 觉醒后获得的技能） */
-function getGeneralName(general: GeneralInstance): string {
-    const def = getGeneralById(general.generalId)
-    return def?.name ?? general.generalId
-}
-
 function factionName(f: Faction): string {
     return f === Faction.WARM ? '暖色方' : '冷色方'
 }
@@ -891,10 +874,6 @@ function suitName(suit: CardSuit): string {
     return map[suit] ?? suit
 }
 
-function valueName(value: number): string {
-    const map: Record<number, string> = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }
-    return map[value] ?? String(value)
-}
 /** 良姻②（周妃）：有牌从游戏外（武将牌上等）进入角色手牌区时询问 */
 function triggerLiangyinIn(state: GameState): void {
     for (const ly of state.generals) {
@@ -954,7 +933,9 @@ initTurnDiscardPhase({
     triggerJianzhuanPhaseEnd,
     triggerJueTu,
     triggerShenduan,
+    triggerTunchu,
     triggerXuanfeng,
+    triggerYongsiDiscard,
     resolveNishouPendingSwap,
     resumeGuixiangPhase,
 })
@@ -968,6 +949,7 @@ initTurnActionPhase({
     maybeTongxie,
     maybeXiongjinActionStart,
     maybeZhuri,
+    maybeLiyanFuhanStart,
     performSkillJudge,
     triggerMeibu,
     triggerMumu,
@@ -983,7 +965,7 @@ initTurnPhaseFlow({
     maybeHongyuan,
     maybeShanduanPhase,
     maybeZhuri,
-    triggerTunchu,
+    triggerShuliangDraw,
 })
 
 
@@ -1020,6 +1002,37 @@ initTurnAdvance({
     syncCardState,
 })
 
+
+/**
+ * 说盟（孙乾）：询问结算完后，按检查点回到对应阶段的流程。
+ * 各分支重入该阶段结束时的函数；shuomengSnapshotPhase 保证同一阶段只评估一次，
+ * 因此重入不会重复询问。
+ */
+export function resumeShuomengPhase(
+    state: GameState,
+    resume?: string,
+    extra: { skipAction?: boolean; skipDraw?: boolean } = {},
+): void {
+    const general = getActiveGeneral(state)
+    if (!general) return
+    switch (resume) {
+        case 'prep':
+            return continueFromPrepPhase(state)
+        case 'judge':
+            return finishJudgePhaseAndContinue(state, general, !!extra.skipAction, !!extra.skipDraw)
+        case 'draw':
+            return finishDrawPhaseTail(state, general, !!extra.skipAction)
+        case 'action':
+            return proceedAfterShuomeng(state)
+        case 'discard':
+            return finishDiscardPhaseTail(state)
+        case 'end':
+            return finishTurnTail(state)
+        default:
+            // 没带续接标签（早期存档 / 直调）按出牌阶段结束处理
+            return proceedAfterShuomeng(state)
+    }
+}
 
 initTurnFinish({
     triggerLiangyinIn,

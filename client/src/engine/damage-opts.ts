@@ -33,6 +33,8 @@ export interface DamageOpts {
     skipWeimu?: boolean
     /** 别君（李婉）已放弃，避免重复询问 */
     skipBiejun?: boolean
+    /** 对辩（SP蒋干）已询问过，避免重复询问 */
+    skipDuibian?: boolean
     /** 恪守（陆抗）已结算过的方向 */
     keshouDone?: string[]
     /** 竭缘放弃后继续结算时沿用的选项 */

@@ -1,7 +1,7 @@
 import type { GameState, LogEntry, LogMeta } from 'sgsoffline-shared'
 import { getGeneralById } from './generals'
 import { cardFullName } from './card-utils'
-import { readStorageItem } from './storage-keys'
+import { readStorageItem, safeStorage } from './storage-keys'
 
 /**
  * 玩家对局日志：记录每一手的操作、参与武将与该手产生的引擎日志，
@@ -124,14 +124,6 @@ export interface MatchLogRecord {
 }
 
 let current: MatchLogRecord | null = null
-
-function safeStorage(): Storage | null {
-    try {
-        return typeof localStorage !== 'undefined' ? localStorage : null
-    } catch {
-        return null
-    }
-}
 
 function generalName(state: GameState, index: number): string {
     const g = state.generals[index]

@@ -4,6 +4,7 @@
  */
 import { Card, EquipmentCardName, GameState, SeatRole } from 'sgsoffline-shared'
 import { generalHasSkillMaybe as hasSkill } from './skill-state'
+import { isRedCard as isRed } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -134,6 +135,7 @@ export function damageTriggerValue(g: GeneralView, ctx: DamageContext = {}): num
     add('manchong_yuce', g.hand.length > 0 ? 5 : 0)
     add('zhonghui_quanji', 3)
     add('litong_tuifeng', 2)
+    add('litong_jie_tuifeng', 2)
     add('quancong_yaoming', 2)
     add('baoxin_yimou', 2)
     add('zhonghui_zu_xieshu', 5)
@@ -167,8 +169,4 @@ export function damageSeverity(g: GeneralView, ctx: DamageContext = {}): number 
     // 卖血将的受伤收益可以抵消一部分伤害价值，但不会把伤害变成正收益；
     // 体力线以上的目标自己愿意换血，也从“打他”的价值里扣掉。
     return Math.max(0, 14 * count * (1 - 0.45 * appetite) - trigger)
-}
-
-function isRed(card: Card): boolean {
-    return card.suit === 'heart' || card.suit === 'diamond'
 }

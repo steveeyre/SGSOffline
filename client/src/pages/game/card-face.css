@@ -1,0 +1,268 @@
+/* ================================================================
+   牌面体系（阶段 B）：贴图牌框 + 文字层
+   牌框是 4 张 SVG 贴图（client/public/cards/*.svg），按牌类别铺设；
+   花色点数、牌名仍是 DOM 文字，随尺寸用 em 等比缩放。
+   1em = 牌高 / 10.8，即 108px 高的牌下 1em = 10px。
+   ================================================================ */
+
+.playing-card.cf {
+    /* 抵消 GamePage.css 里旧牌面规则的 padding / border / 背景 */
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    /* 贴图四角是圆的，底色垫一层纸色，避免圆角缝隙透出桌面 */
+    background: #f3e8cf;
+    overflow: visible;
+    isolation: isolate;
+    font-size: calc(var(--card-h, 108px) / 10.8);
+    line-height: 1;
+    color: #2b1d10;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.55),
+        0 3px 8px rgba(10, 7, 3, 0.45),
+        0 8px 18px rgba(10, 7, 3, 0.3);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+/* 牌框贴图：整张贴满，四角随尺寸等比拉伸 */
+.cf-frame {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--cf-src);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 0;
+    /* 贴图与高光各自隔离绘制，悬停变形时不牵连文字层重绘 */
+    contain: paint;
+}
+
+/* 只有交互中的牌才升层：20+ 张牌常驻 will-change 反而更吃显存 */
+.playing-card.cf:hover,
+.playing-card.cf.selected {
+    will-change: transform;
+}
+
+/* 内描边 + 底部压暗：让贴图有实体厚度 */
+.playing-card.cf::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    box-shadow:
+        inset 0 0 0 1px rgba(122, 92, 42, 0.32),
+        inset 0 2px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -0.9em 1.4em rgba(120, 92, 44, 0.14);
+}
+
+/* 斜向高光：静态一层，悬停时扫一道 */
+.cf-gloss {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(118deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 68%, rgba(122, 92, 42, 0.08) 100%);
+}
+
+.cf-gloss::after {
+    content: '';
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: -60%;
+    width: 45%;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.62) 50%, rgba(255, 255, 255, 0) 100%);
+    transform: skewX(-18deg);
+    opacity: 0;
+}
+
+.playing-card.cf:hover .cf-gloss::after,
+.playing-card.cf.selected .cf-gloss::after {
+    animation: cfSheen 0.5s ease-out;
+}
+
+@keyframes cfSheen {
+    from { opacity: 0; transform: translateX(0) skewX(-18deg); }
+    30%  { opacity: 1; }
+    to   { opacity: 0; transform: translateX(260%) skewX(-18deg); }
+}
+
+/* ── 花色点数 ── */
+.cf-corner {
+    position: absolute;
+    display: flex;
+    align-items: baseline;
+    gap: 0.1em;
+    z-index: 2;
+    font-family: var(--font-ui);
+    line-height: 1;
+    pointer-events: none;
+}
+
+.cf-corner.top {
+    top: 0.62em;
+    left: 0.72em;
+}
+
+.cf-corner.bottom {
+    right: 0.72em;
+    bottom: 0.62em;
+    transform: rotate(180deg);
+}
+
+.cf-num {
+    font-size: 1.16em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.cf-pip {
+    font-size: 0.92em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.playing-card.cf .cf-num,
+.playing-card.cf .cf-pip {
+    color: #241f18;
+}
+
+.playing-card.cf.red .cf-num,
+.playing-card.cf.red .cf-pip {
+    color: #a8241a;
+}
+
+/* ── 类别角标 ── */
+.cf-tag {
+    position: absolute;
+    top: 0.6em;
+    right: 0.6em;
+    z-index: 2;
+    padding: 0.04em 0.16em;
+    font-family: var(--font-body);
+    font-size: 0.82em;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+    border-radius: 0.18em;
+    color: #6f5420;
+    background: rgba(255, 249, 232, 0.62);
+    border: 1px solid rgba(150, 118, 56, 0.42);
+    box-shadow: 0 1px 2px rgba(90, 66, 24, 0.18);
+    pointer-events: none;
+}
+
+.playing-card.cf.cf-trick .cf-tag { color: #5a3f74; border-color: rgba(107, 74, 134, 0.45); }
+.playing-card.cf.cf-equip .cf-tag { color: #2c4d61; border-color: rgba(51, 86, 107, 0.45); }
+.playing-card.cf.cf-delayed .cf-tag { color: #4b3a6b; border-color: rgba(75, 58, 107, 0.5); background: rgba(246, 240, 250, 0.6); }
+
+/* ── 牌名：竖排书法字 ── */
+.cf-name {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    writing-mode: vertical-rl;
+    max-height: 74%;
+    font-family: var(--font-body);
+    font-size: calc(1.96em * var(--cf-name-scale, 1));
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: 0.04em;
+    text-align: center;
+    color: #2a1a0c;
+    text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.92),
+        0 0 0.14em rgba(120, 90, 40, 0.28);
+    pointer-events: none;
+    user-select: none;
+}
+
+/* ── 窄条信息列：手牌叠压到只露左侧一条时，花色/点数/牌名首字仍可扫读 ──
+   默认不显示，只有 .hand-cards.show-edge 打开时才出现；悬停/选中的牌已展开，不再画窄条 */
+.cf-edge {
+    display: none;
+}
+
+.hand-cards.show-edge .cf-edge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+    width: 1.4em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.06em;
+    padding: 0.5em 0 0.55em;
+    border-top-left-radius: inherit;
+    border-bottom-left-radius: inherit;
+    border-right: 1px solid rgba(120, 96, 52, 0.32);
+    background: linear-gradient(180deg, rgba(255, 253, 245, 0.86), rgba(246, 238, 220, 0.76));
+    pointer-events: none;
+    user-select: none;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.hand-cards.show-edge .playing-card:hover .cf-edge,
+.hand-cards.show-edge .playing-card.selected .cf-edge {
+    display: none;
+}
+
+.cf-edge-pip { font-size: 0.92em; line-height: 1; }
+.cf-edge-num { font-size: 1.14em; font-weight: 800; line-height: 1; }
+.cf-edge-name { font-family: var(--font-body); font-size: 1.02em; font-weight: 700; line-height: 1; }
+
+/* ── 状态 ── */
+/* 抬升幅度控制在手牌区可容纳的范围内（.hand-cards 是滚动容器，超出的部分会被裁掉） */
+.playing-card.cf:hover {
+    transform: translateY(-1.5em) scale(1.045);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.6),
+        0 0 0 2px rgba(232, 192, 90, 0.8),
+        0 10px 22px rgba(10, 7, 3, 0.55),
+        0 0 22px rgba(232, 192, 90, 0.35);
+}
+
+.playing-card.cf.selected {
+    transform: translateY(-1.8em) scale(1.045);
+    box-shadow:
+        0 0 0 2px #e8c05a,
+        0 0 26px rgba(232, 192, 90, 0.6),
+        0 12px 24px rgba(10, 7, 3, 0.55);
+}
+
+.playing-card.cf.dimmed {
+    opacity: 0.5;
+    filter: grayscale(0.5) brightness(0.86);
+}
+
+.playing-card.cf.dragging-source {
+    opacity: 0.4;
+    filter: brightness(0.8);
+}
+
+/* 飘在飞行中的牌：不参与交互 */
+.playing-card.cf.is-flying {
+    pointer-events: none;
+}
+
+/* ── 牌框贴图绑定 ── */
+.playing-card.cf-basic { --cf-src: url('/cards/frame-basic.svg'); }
+.playing-card.cf-trick { --cf-src: url('/cards/frame-trick.svg'); }
+.playing-card.cf-equip { --cf-src: url('/cards/frame-equip.svg'); }
+.playing-card.cf-delayed { --cf-src: url('/cards/frame-delayed.svg'); }
+
+.playing-card.cf.cf-trick { background: #f4e6df; }
+.playing-card.cf.cf-equip { background: #e7eff5; }
+.playing-card.cf.cf-delayed { background: #e9dff0; }

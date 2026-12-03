@@ -14,10 +14,16 @@ import { cardKeepValue, equipCardsOf, hasSkill, indexOfGeneral } from './base'
 import type { ResponseHandler } from '../skill-registry'
 import { askPickCard } from './responses/shared'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
+import { notifyDelayedPindianStashed } from './delayed-pindian-hooks'
+
 
 /** 拼点流程用到的 index.ts 结算函数（伤害、虚拟杀、修备收益等） */
 export interface PindianDeps {
     applyXiubeiGain: (state: GameState, owner: GeneralInstance, ownCard: Card | undefined) => void
+    /** 密图（SP伏皇后）：本次拼点结算完成后继续询问下一位被选中的角色 */
+    continueMitu?: (state: GameState) => void
+    /** 诱进（谋陆逊）：按拼点牌记录本回合的点数下限（由 index.ts 注入，避免 pindian ← brawl17 的环） */
+    recordYujinRestriction: (general: GeneralInstance, card: Card, turnSerial: number) => void
     calcKillDamage: (state: GameState, attacker: GeneralInstance | null, target?: GeneralInstance | null, attackCard?: Card) => number
     dropSlashDodgePrompts: (state: GameState, cardId: string, targetIdx: number) => boolean
     gainRandomCardFrom: (state: GameState, picker: GeneralInstance, victim: GeneralInstance) => Card | undefined
@@ -246,6 +252,27 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
     state.pindian = undefined
     const initiator = state.generals[pin.initiatorIndex]
     const opponent = state.generals[pin.opponentIndex]
+    // 延时拼点：两张牌扣置并移出游戏，等技能给出公开条件时再比较（见 ./delayed-pindian）
+    if (pin.extra?.delayed) {
+        if (!initiator || !opponent || !opponentCard) {
+            state.discard.push(initiatorCard)
+            if (opponentCard) state.discard.push(opponentCard)
+            addLog(state, `【${pin.skillName}】延时拼点无法成立，拼点牌进入弃牌堆`)
+            return
+        }
+        state.delayedPindians = [...(state.delayedPindians ?? []), {
+            initiatorIndex: pin.initiatorIndex,
+            opponentIndex: pin.opponentIndex,
+            initiatorCard,
+            opponentCard,
+            skillId: pin.skillId,
+            skillName: pin.skillName,
+            extra: pin.extra,
+        }]
+        addLog(state, `【${pin.skillName}】双方扣置拼点牌，延时公开结果`)
+        notifyDelayedPindianStashed(state, state.delayedPindians![state.delayedPindians!.length - 1])
+        return
+    }
     if (opponentCard) state.discard.push(opponentCard)
     state.discard.push(initiatorCard)
     if (!initiator || !opponent) return
@@ -282,7 +309,24 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
                 addLog(state, `【${getGeneralName(initiator)}】【孤城】弃置【${getGeneralName(opponent)}】的${cardFullName(victim)}`)
             }
             initiator.extraSlashCount = (initiator.extraSlashCount ?? 0) + 99
-            addLog(state, `【${getGeneralName(initiator)}】【孤城】本回合使用【杀】无次数限制`)
+            addLog(state, `【${getGeneralName(initiator)}】【孤城】本回合使用【杀】不计入次数限制`)
+        }
+        return
+    }
+
+    // 诱进（谋陆逊）：双方按各自拼点牌压点数下限；赢的角色视为对没赢的角色使用一张【杀】
+    if (pin.skillId === 'luxun_mou_yujin') {
+        deps.recordYujinRestriction(initiator, initiatorCard, state.turnSerial ?? 0)
+        if (opponentCard) deps.recordYujinRestriction(opponent, opponentCard, state.turnSerial ?? 0)
+        const yjWinner = won ? initiator : opponent
+        const yjLoser = won ? opponent : initiator
+        if (yjWinner.alive && yjLoser.alive) {
+            const yjRes = deps.useVirtualSlash(state, yjWinner, state.generals.indexOf(yjLoser), { label: '诱进' })
+            if (yjRes && 'error' in yjRes) {
+                addLog(state, `【诱进】视为使用【杀】未成立：${yjRes.error}`)
+            } else {
+                addLog(state, `【${getGeneralName(yjWinner)}】【诱进】赢，视为对【${getGeneralName(yjLoser)}】使用一张【杀】`)
+            }
         }
         return
     }
@@ -310,6 +354,39 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         }
         case 'xunyu_quhu': {
             // 引用的 skillId 实际由上下文传入（见 handleUseSkill）
+            break
+        }
+        case 'xunyu_sp_huice': {
+            // 迴策（SP荀彧）：第一次拼点结束，接着与第二名角色拼点
+            // 拼点只有「赢 / 没赢」两种结果：点数相同视为发起人没赢，对方即赢家
+            const hcOpp2Idx = pin.extra?.huiceOpp2Index as number | undefined
+            const hcFirstWinner = won ? pin.initiatorIndex : pin.opponentIndex
+            const hcFirstLoser = won ? pin.opponentIndex : pin.initiatorIndex
+            const hcOpp2 = hcOpp2Idx !== undefined ? state.generals[hcOpp2Idx] : undefined
+            if (!initiator.alive || !hcOpp2?.alive || hcOpp2.hand.length === 0 || initiator.hand.length === 0) {
+                addLog(state, '【迴策】无法完成第二次拼点，本次不造成伤害')
+                break
+            }
+            pindianStart(state, initiator, hcOpp2, 'xunyu_sp_huice_2', '迴策',
+                { huiceFirstWinner: hcFirstWinner, huiceFirstLoser: hcFirstLoser })
+            break
+        }
+        case 'xunyu_sp_huice_2': {
+            // 第二次拼点结束：两次的赢家各打另一次的输家
+            const hcW1 = pin.extra?.huiceFirstWinner as number | undefined
+            const hcL1 = pin.extra?.huiceFirstLoser as number | undefined
+            const hcW2 = won ? pin.initiatorIndex : pin.opponentIndex
+            const hcL2 = won ? pin.opponentIndex : pin.initiatorIndex
+            const hit = (fromIdx: number, toIdx: number) => {
+                if (fromIdx < 0 || toIdx < 0) return
+                const from = state.generals[fromIdx]
+                const to = state.generals[toIdx]
+                if (!from?.alive || !to?.alive) return
+                addLog(state, `【${getGeneralName(from)}】【迴策】对【${getGeneralName(to)}】造成1点伤害`)
+                dealDamage(state, from, to, 1)
+            }
+            if (hcW1 !== undefined) hit(hcW1, hcL2)
+            if (hcL1 !== undefined) hit(hcW2, hcL1)
             break
         }
         case 'xunyu_quhu_skill': {
@@ -349,10 +426,16 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
                 initiator.ignoreArmorTargetIndex = opIdx
                 initiator.unlimitedTargetIndex = opIdx
                 initiator.extraTargetIndex = opIdx
+                initiator.xianzhenTurn = state.turnSerial
                 addLog(state, `【${getGeneralName(initiator)}】【陷阵】拼点赢：无视【${getGeneralName(opponent)}】防具，对其用牌无距离与次数限制`)
             } else {
                 initiator.xianzhenLoseIndex = opIdx
-                addLog(state, `【${getGeneralName(initiator)}】【陷阵】拼点没赢：本回合不能对【${getGeneralName(opponent)}】使用【杀】`)
+                // 没赢的另一半：本回合【杀】不计入手牌上限，且下一张使用的牌被取消
+                // 三条标记都只在拼点的这一回合里有效，跨回合的判据统一看 xianzhenTurn
+                initiator.xianzhenTurn = state.turnSerial
+                initiator.slashNotInHandLimit = true
+                initiator.xianzhenCancelTurn = state.turnSerial
+                addLog(state, `【${getGeneralName(initiator)}】【陷阵】拼点没赢：本回合不能对【${getGeneralName(opponent)}】使用【杀】，【杀】不计入手牌上限，使用的下一张牌将被取消`)
             }
             break
         }
@@ -393,6 +476,17 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
                 if (initiator.alive) chainGeneral(state, initiator, '明访')
                 if (opponent.alive) chainGeneral(state, opponent, '明访')
             }
+            break
+        }
+        // 密图（SP伏皇后）：赢的角色视为对没赢的角色使用一张【杀】
+        case 'fuhuanghou_sp_mitu': {
+            const mtWinner = won ? initiator : opponent
+            const mtLoser = won ? opponent : initiator
+            if (mtWinner.alive && mtLoser.alive) {
+                addLog(state, `【${getGeneralName(mtWinner)}】【密图】拼点赢，视为对【${getGeneralName(mtLoser)}】使用一张【杀】`)
+                deps.useVirtualSlash(state, mtWinner, indexOfGeneral(state, mtLoser), { label: '（密图）' })
+            }
+            deps.continueMitu?.(state)
             break
         }
         // 密诏（刘协）：拼点赢，视为接收者对拼点对象使用一张【杀】

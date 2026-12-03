@@ -26,16 +26,16 @@
 3. 目标层（`detectObjective`）选出的目标**只以 +8 分进入动作分**，而【杀】/拆/顺/酒仍旧钦定战略层 `strategy.focusIndex`
    （`local-ai.ts:2520`、`:2234`、`:2478`）。「这回合要打谁」在两个地方各说一遍（§9.2-H4）。
 
-**规模与覆盖（本次实测，命令见 §12）**：
+**规模与覆盖（撰写时实测，命令见 §12；换池或补登记后按探针重算，不要当成固定基准）**：
 
 | 指标 | 值 | 来源 |
 | --- | --- | --- |
-| 乱斗池武将 / 全量武将 | 252 / 295 | 探针 A |
-| 池内技能总数 / `SKILL_SCORE` 命中 | 514 / 211（41.1%） | 探针 A |
-| 全部技能未登记（评分退化为 6 分/技能）的武将 | 140 名 | 探针 A |
-| 池内缺 `GENERAL_ROLES`（`rolesOf` 缺省返回 `['core']`）/ 缺 `POSITION_ROLE_BY_ID` | 131 / 0 | 探针 A |
-| `base` 极差（252 人全池）/ 单个 16 人池 | 76 / 32 | 探针 A |
-| `position × 0.5` 极差（252 人全池）/ 单个 16 人池 | 7.17 / 4.5 | 探针 A |
+| 池内武将 / 全量武将 | 以所选池的实际大小为准 | 探针 A |
+| 池内技能总数 / `SKILL_SCORE` 命中 | 命中率约四成（具体数量随池变化） | 探针 A |
+| 全部技能未登记（评分退化为 6 分/技能）的武将 | 清单见探针输出 | 探针 A |
+| 池内缺 `GENERAL_ROLES`（`rolesOf` 缺省返回 `['core']`）/ 缺 `POSITION_ROLE_BY_ID` | 缺口数见 `auditGeneralTables()` | 探针 A |
+| `base` 极差（全池）/ 单个 16 人池 | 两个作用域分别统计 | 探针 A |
+| `position × 0.5` 极差（全池）/ 单个 16 人池 | 两个作用域分别统计 | 探针 A |
 | `ai-config.ts` 登记的可调参数 | 15 条固定项 + 每条 `tendency.*` + 8 条 `value.weight.*` | `ai-config.ts:37-98` |
 | 结论：选将/目标/技能/留牌四段的数值**一条都没登记** | — | §8.1 |
 
@@ -187,7 +187,7 @@ total = base + synergy + denial + composition + counter + 0.5 × position     # 
 
 | 项 | 实现 | 量纲/上限 | 数据源 |
 | --- | --- | --- | --- |
-| `base` | `scoreGeneral`（`:116-130`） | `maxHp×10 + Σ(SKILL_SCORE[skill] ?? 6) + 类型分`；3 血再 −6；池内极差 32（16 人池）/ 76（252 人全池） | `SKILL_SCORE` `local-ai.ts:397-527` |
+| `base` | `scoreGeneral`（`:116-130`） | `maxHp×10 + Σ(SKILL_SCORE[skill] ?? 6) + 类型分`；3 血再 −6；极差按「单个 16 人池」与「全池」两个作用域分别统计 | `SKILL_SCORE` `local-ai.ts:397-527` |
 | `synergy` | `synergyBonus`（`ai-respond-helpers.ts:70-74`） | `min(Σ synergyWeight, 12)` | `SYNERGY` `general-meta.ts:200-351` |
 | `denial` | `denialBonus`（`:77-81`） | `min(10, round(1.2×max synergyWeight))` | 同上 |
 | `composition` | `compositionBonus`（`:87-97`） | 缺口 +14，同定位重叠 −3/个 | `GENERAL_ROLES` `general-meta.ts:8-186` |
@@ -531,7 +531,7 @@ keepValue(card, subject?) = contextualKeepValue(card, subject ?? keepCtx.self, k
 | --- | --- | --- | --- | --- |
 | `local-match.ts` | 建局、池、序列、座次、起手 | 引擎 / AI 驱动 | `slice(0,16)`(55)、`PICK_SEQUENCE`(78-81)、`pickStep`(106-132) | 改池大小会同时改变抓将/布阵复杂度与位置项权重 |
 | `ai-draft.ts` | 让先、抓将评分、布阵入口 | `local-ai.ts:3945` | `draftScore`(67-90)、`scoreGeneral`(116-130)、`decidePickYield`(171-188)、布阵(250-283) | 选将全部策略；无配置层 |
-| `general-meta.ts` | 5 类定位 + 武将级协同 | `compositionBonus`、`ai-strategy`、`rolesOf` | `GENERAL_ROLES`(8)、`rolesOf` 缺省 `['core']`(188-190)、`SYNERGY`(200)、`synergyWeight`(365-367) | 补位判定与「对手核心」；缺登记 131/252 |
+| `general-meta.ts` | 5 类定位 + 武将级协同 | `compositionBonus`、`ai-strategy`、`rolesOf` | `GENERAL_ROLES`(8)、`rolesOf` 缺省 `['core']`(188-190)、`SYNERGY`(200)、`synergyWeight`(365-367) | 补位判定与「对手核心」；缺口数见 `auditGeneralTables()` |
 | `position-roles.ts` | 7 类位置定位 + 座位先验 | 位置评分 | `ROLE_TRAITS`(41)、`POSITION_ROLE_BY_ID`(55)、`SLOT_OVERRIDE`(413)、`ROLE_SLOT_BIAS`(463) | 布阵与抓将位置项；全池覆盖 |
 | `position-score.ts` | 位置分与布阵枚举 | `ai-draft.ts:263`、`counterBonus` | `POSITION_WEIGHTS`(204)、`POSITION_TRAIT_SCALE`(231)、`POSITION_BASE`(232)、`total`(300)、`rankDeployments`(367)、`pickValue`(436) | 直接改布阵结果；改错无断言 |
 | `local-ai.ts` | 出牌主流程、候选报价、弃牌、响应分派 | `aiAct`/`aiRespond` | `SKILL_SCORE`(397)、`FLANK_SKILL_SCORE`(529)、`COMMANDER_FIT`(544)、`KILL_OFFER_KEYS`(151)、`offer`(990)、`aiPlayOne`(895)、`aiAct`(3939) | 影响面最大；约 120 处技能报价字面量都在这 |
@@ -708,7 +708,7 @@ keepValue(card, subject?) = contextualKeepValue(card, subject ?? keepCtx.self, k
   1. `GENERAL_ROLES`（5 类，`general-meta.ts:8-186`）→ `compositionBonus`、`ai-strategy` 的 `enemyCarryIndex`、`rolesOf` 缺省；
   2. `POSITION_ROLE_BY_ID`（7 类，`position-roles.ts:55`）→ 位置评分，全池覆盖；
   3. `general-archetypes.ts`（8 大类 + 副标签）→ **AI 不 import**。
-  `rolesOf` 缺省返回 `['core']`（`general-meta.ts:188-190`），池内缺登记 **131/252**。
+  `rolesOf` 缺省返回 `['core']`（`general-meta.ts:188-190`），池内缺登记数量见 `auditGeneralTables()` 与探针 A。
 - **证据**（探针 A）：
   ```
   池内缺 GENERAL_ROLES 131 / 缺 POSITION_ROLE_BY_ID 0
@@ -743,7 +743,7 @@ keepValue(card, subject?) = contextualKeepValue(card, subject ?? keepCtx.self, k
 
 | # | 缺陷 | 现象 → 成因 → 证据 | 建议 | 前序 |
 | --- | --- | --- | --- | --- |
-| M1 | `SKILL_SCORE` 覆盖率 41% | `base` 退化为「体力×10 + 技能条数 + 类型」，140 名武将全部技能按 6 分算，同体力同技能数时 base 完全并列，并列取「洗牌后先出现者」（`ai-draft.ts:237` 严格 `>`）→ 探针 A：514 技能命中 211；`scoreGeneral` `ai-draft.ts:116-130` | 优先补池内高频技能；给 `SKILL_SCORE` 加覆盖率断言（与 GENERAL_ROLES 的 132 上限同思路） | 01-D03 |
+| M1 | `SKILL_SCORE` 覆盖率不足 | `base` 退化为「体力×10 + 技能条数 + 类型」，大量武将的全部技能按 6 分算，同体力同技能数时 base 完全并列，并列取「洗牌后先出现者」（`ai-draft.ts:237` 严格 `>`）→ 探针 A 给出命中率；`scoreGeneral` `ai-draft.ts:116-130` | 优先补池内高频技能；给 `SKILL_SCORE` 加覆盖率断言（与 GENERAL_ROLES 的缺口上限同思路） | 01-D03 |
 | M2 | 模式抓将不传 `ctx` | 斗地主/成双落到 `COOL` 与 `pickStep=0`（`ai-draft.ts:77,81`）→ 位置项按冷方计价、无座次概念的模式里仍计位置分；01 实测 16/16 候选分数不同、最大差 5.05 | 显式传 `ctx`，或按模式关闭位置项并注释 | 01-D06 |
 | M3 | 斗地主不做对手建模 | `landlord-draft.ts:99,101` 传 `[]`（`:61` 是转发点）→ `denialBonus`/`counterBonus` 恒 0；同文件已收集 `allyPicked`，说明是漏改 | 按 `pick.picked` 收集对手已选 | 01-D07 |
 | M4 | 成双没有 `COMMANDER` | `pair-match.ts:206` 全员 `FLANK_A` → `ai-policy.ts:109` 的 `commander` 恒 undefined，`hp ≤ 2` 分支永不生效，`+40` 主帅权重无人吃 | 给成双单独的模式级防守判定，不依赖 `SeatRole.COMMANDER` | 01-D08 |
@@ -769,7 +769,7 @@ keepValue(card, subject?) = contextualKeepValue(card, subject ?? keepCtx.self, k
 | L1 | 目标层/斩杀/排序的数值全写死，不可配置（成因：数值分散在各公式使用处，从未建立登记习惯） | `ai-objective.ts:37,75-128`；`local-ai.ts:160,997,1103-1105,1003-1007`；`ai-policy.ts:185-231`；`ai-config.ts:37-98` 无对应条目；`ai-variant.ts:14-16` 只允许两个阈值名 | 至少把 `OBJECTIVE_TARGET_BONUS` / `KILL_WINDOW_BOOST` / 目标优先级登记，并加「斩杀价 > 任意铺牌价」的关系断言 | 01-D09、02-D05（前序标「高」，本文降为低：不影响单局结果） |
 | L2 | `targetScore` 无任何断言（成因：断言只覆盖战略层入口，出牌层目标分没有独立用例） | `_checks-ai.ts:57` 的 import 列表没有 `targetScore`；而 `enemyRankScore` 有 5 条（`:322-333`） | 补「同条件下主帅 > 边锋」「饱和点不早于 X」两条 | 02-D04 |
 | L3 | `pickStep` 是死参数（成因：轮次折扣从未实现，参数先加了占位） | 仅声明于 `position-score.ts:34`；调用方 `ai-draft.ts:81,259`、`_position-check.ts:117` 仍在传 | 接上末抓折扣或删参数 | 01-D02 |
-| L4 | 4 张主帅/前锋适配表 + `scoreGeneralForRole` 无人调用（成因：适配表是早期抓将方案，被 positionScore 取代后未删） | `ai-draft.ts:132-150` 定义，`local-ai.ts:62` 仅导入；`COMMANDER_FIT` 覆盖 37/252 | 删或接上；否则维护者改表零效果 | 01-D01 |
+| L4 | 4 张主帅/前锋适配表 + `scoreGeneralForRole` 无人调用（成因：适配表是早期抓将方案，被 positionScore 取代后未删） | `ai-draft.ts:132-150` 定义，`local-ai.ts:62` 仅导入；`COMMANDER_FIT` 只覆盖部分武将 | 删或接上；否则维护者改表零效果 | 01-D01 |
 | L5 | `ai-skill.ts` 规则层是死代码且与内联报价不一致（成因：规则层先设计后弃用，内联报价另行演进） | `decideSkill`（`:193`）只被检查调用；`SKILL_RULES` 的强袭要求「`hp≤2` 且非斩杀窗口不发动」（`:172-174`），内联报价只要求 `hp>1` 且无武器仍报 42（`local-ai.ts:1612-1623`） | 二选一：接线或删除；保留就必须统一判据 | 03-D07 |
 | L6 | 死计算 `damagePotential` / `deckInfo` / `PositionScore.faction`（成因：注释保留了「供复盘/贴延时」的意图，消费点后来被删） | `local-ai.ts:1042`（无读取）、`:1091`（`deck` 无读取）、`position-score.ts:321`（恒 0） | 删除；`damagePotential` 每回合白跑一遍 `lethalLine` | 01-D10、02-D13 |
 | L7 | 计划与最终排序口径不同（成因：计划线与排序线在不同阶段实现，未共用分数） | `choosePlan` 用 `a.score`（`ai-policy.ts:374-383`），排序用 `turnValueOf + PLAN_BONUS`（`local-ai.ts:3191-3197`）→ `PlayTrace.plan` 与 `chosen` 可能不属于同一条线 | 用同一分数排序，或在 trace 里分别记「计划线分数」与「执行线」 | 02-D14 |
@@ -827,9 +827,9 @@ keepValue(card, subject?) = contextualKeepValue(card, subject ?? keepCtx.self, k
 | # | 冲突 | 双方说法 | 代码事实 | 定论 |
 | --- | --- | --- | --- | --- |
 | 1 | `KILL_OFFER_KEYS` 键数 | 02-§5「21 个键，与 `_mistakes` 一致」；03-§4.2「覆盖 20 个 key」 | `local-ai.ts:151-157` 逐项计数 = 21；`_mistakes.ts:40-49` = 21，集合完全相同 | **21**。03 的「20」是笔误 |
-| 2 | `GENERAL_ROLES` 缺口是否有断言 | 01-D11「没有断言 `SKILL_SCORE`/`GENERAL_ROLES` 的覆盖率或缺口不扩大」，同段又说「现在只剩定位表/布阵表」 | `_checks-ai.ts:1768` `定位表缺口不扩大 ≤132`；`:1769` `布阵表缺口不扩大 ≤1` | **有缺口上限断言，没有覆盖率断言**。准确说法：`GENERAL_ROLES` 有 132 上限；`SKILL_SCORE` 完全没有 |
+| 2 | `GENERAL_ROLES` 缺口是否有断言 | 01-D11「没有断言 `SKILL_SCORE`/`GENERAL_ROLES` 的覆盖率或缺口不扩大」，同段又说「现在只剩定位表/布阵表」 | `_checks-ai.ts` 的 `定位表缺口不扩大 ≤ 当前缺口`；`布阵表缺口 = 0` | **有缺口上限断言，没有覆盖率断言**。准确说法：`GENERAL_ROLES` 有缺口上限；`SKILL_SCORE` 完全没有 |
 | 3 | 是否存在失败断言 | 03-§7「与已知失败断言无关：仓库内没有记录任何当前失败的断言」 | 02-§7 实测 `_variant-check` 2 项 FAIL；`_checks-skills-1` 1 项 FAIL（本次复跑一致）；`docs/audit/confirmed-findings.md:1212` 与 `武将定位校验报告.md:1097` 均有记录 | **03 的结论只在它跑的两支成立**；全仓现状是「2 + 1」项红，措辞应收窄为「本文相关两支全绿」 |
-| 4 | `base` 与 `position` 的极差 | 01 附录 A「base 极差 32；position×0.5 极差 4.5」 | 探针 A 在 252 人全池测得 **76 / 7.17**；在 16 人池上复现出 32 / 4.5 量级 | **不矛盾，作用域不同**。本文同时给出两个作用域，避免「base:position ≈ 7:1」被误读成绝对值 |
+| 4 | `base` 与 `position` 的极差 | 01 附录 A 的 16 人池量级 | 探针 A 在全池与 16 人池分别测得两套量级 | **不矛盾，作用域不同**。本文同时给出两个作用域，避免「base:position ≈ 7:1」被误读成绝对值 |
 | 5 | 目标层改选是否生效 | 02-D01「杀/拆/顺/酒不生效」；01-§3.4 只描述「四个叠加点」 | `local-ai.ts:2520,2234,2242,2478` 写死 `strategy.focusIndex`；`:1099` 只有 +8 | **02 正确，01 描述不完整**（01 未指出钦定分支） |
 | 6 | `enemyCarryIndex` 的消费者 | 02-D06「零消费者」；01-D10 同 | `ai-strategy.ts:139-151` 只写不读；`teamCommitment` 仅 `_checks-ai.ts` 读 | 一致：**死字段** |
 | 7 | 技能报价是否「无配置表」 | 03-§0「分值全是硬编码字面量，没有一张配置表」；01-§2.7 只列了 `SKILL_SCORE` 等表 | `SKILL_SCORE` 只被 `ai-draft.ts:120` 用于抓将（03-§4.3 自己也说了） | 一致：**技能发动无配置表**，`SKILL_SCORE` 不是发动权重 |
@@ -850,20 +850,19 @@ node scripts/run-engine-checks.mjs checks/engine/_checks-skills-1.ts  # 检查�
 
 ### 12.2 探针 A：规模与量纲（esbuild 打包到会话临时目录，不入库）
 
-方法与 01 附录 A 相同（`esbuild` + `nodePaths: ['../node_modules']`，`absWorkingDir: client`）。关键输出（原文）：
+方法与 01 附录 A 相同（`esbuild` + `nodePaths: ['../node_modules']`，`absWorkingDir: client`），把 `getGeneralPool` 的参数换成任意池即可复用。输出字段：
 
 ```
-池规模 brawl=252 GENERALS=295
-SKILL_SCORE: 池内技能 514 个，命中 211 个（41.1%）
-全部技能未登记武将 140 名
-池内缺 GENERAL_ROLES 131 / 缺 POSITION_ROLE_BY_ID 0
-base 极差 76；position×0.5 极差 7.17
-首抓前五：dongzhuo(base=109,total=116.17), simayi_shen(base=98,total=109.50),
-          liubei_shen(base=96,total=107.05), xuncai_zu(base=97,total=106.82), zhonghui_zu(base=95,total=106.33)
-compositionBonus(machao,[xushao,dengzhi]) = 0
-compositionBonus(machao,[liubei,huatuo]) = 14
-decidePickYield 抽样 32 池：让先 25 次      # 本探针用轮转切片取样，与 01 的真洗牌不同，故次数不同
-base 前三：dongzhuo(109), simayi_shen(98), xuncai_zu(97)
+池规模（所选池的实际大小）与全量 GENERALS
+SKILL_SCORE: 池内技能命中数与命中率
+全部技能未登记武将清单
+池内缺 GENERAL_ROLES / 缺 POSITION_ROLE_BY_ID 的缺口数
+base 极差；position×0.5 极差
+首抓前五（随池变化）
+compositionBonus(<输出位武将>, [<缺登记武将>,<缺登记武将>]) = 0
+compositionBonus(<输出位武将>, [<有核心标签>,<有核心标签>]) = 非 0
+decidePickYield 抽样：让先 / 先选次数（取样方式不同次数会不同）
+base 前三（随池变化）
 ```
 
 探针内容（全部只读调用导出函数）：`getGeneralPool('brawl')`、`GENERALS`、`draftScore`、`scoreGeneral`、`decidePickYield`、`coreScoreOf`、`compositionBonus`、`SKILL_SCORE`、`GENERAL_ROLES`、`POSITION_ROLE_BY_ID`。
@@ -927,7 +926,7 @@ cd client && npm run selfplay:bug -- --count=8
 5. **H8 杀牌配对**：按牌重试；顺带把转化杀分支的 `!slash` 改成「无可用普通杀目标」。
 6. **H6 定位口径**：`compositionBonus` 与核心识别切到 7 类或 8 类口径；`rolesOf` 缺省不再返回 `['core']`。
 7. **H7 布阵**：决定「加不加 base」，并把 `docs/position-scoring.md:206` 与实现对齐。
-8. **M1 `SKILL_SCORE`**：补高频技能 + 覆盖率断言（与 132 上限同思路）。
+8. **M1 `SKILL_SCORE`**：补高频技能 + 覆盖率断言（与定位表的缺口上限同思路）。
 
 **P2（一致性 / 可维护性，可与上面并行）**
 

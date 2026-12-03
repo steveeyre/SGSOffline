@@ -16,7 +16,7 @@ import { drawCards } from '../deck'
 import { addLog, getActiveGeneral, getAttackRange, maybeChunlaoPickup } from '../game-state'
 import { cardFullName, SUIT_SYMBOL } from '../card-utils'
 import { continueFromPrepPhase, enterDiscardPhaseOrSkip, finishJudgePhaseAndContinue, finishTurn, runTurnStart } from '../turn-manager'
-import { checkTuntian, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasSkill, lowValueCard, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji } from './base'
+import { checkTuntian, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasSkill, lowValueCard, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji, wineUsableThisTurn } from './base'
 import { askPickCard } from './responses/shared'
 import { checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeShangshi, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { settleJianbaiKeep } from './expansion-cards'
@@ -49,7 +49,6 @@ export interface OptionDeps {
         state: GameState, attackerIdx: number, cardId: string,
         targetIndices: number[], pos: number, dropWeapon: boolean,
     ) => void
-    queueXuanhuoResume: (state: GameState, ctx: { xuanhuoResumeIndex?: number }) => void
     runZhuzhiAnguoStep: (
         state: GameState, owner: GeneralInstance, targetIdx: number, step: number, gained: number,
     ) => void
@@ -84,7 +83,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         advanceTurnGuarded, applyJianzhuanOption, applyJieming, discardRandomHandCardOf, flipGeneral,
         gainRandomCardFrom, grantJieQingxiBonus, handleBasicCard, isCardUsableAsAttack, jianyingSlashTargets,
         markBasicUsed, pindianStart, pingjianVisitorSkills, pushFenchengStep, pushJieQingxiChoice,
-        queueXuanhuoResume, resolveJiaozhaoVirtual, resolveMoukui, resolveMoukuiJing, resolveZhuimingReveal,
+        resolveJiaozhaoVirtual, resolveMoukui, resolveMoukuiJing, resolveZhuimingReveal,
         setJianmieColor, takeJianmieColor, triggerFenji, triggerJianying,
         useVirtualDuel, useVirtualSlash, visitorWeakness, xunyouZuDaojieOption,
         runZhuzhiAnguoStep, askZhuzhiAnguoSlash, resolveZhuzhiAnguoSlashChoice,
@@ -305,71 +304,6 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             },
         })
         addLog(state, `【${name}】【飘零】选择获得判定牌的角色`)
-        return
-    },
-
-    'fazheng_xuanhuo': (state, general, pending, action) => {
-        const ctx = pendingCtx(pending)
-        const selfIdx = state.generals.indexOf(general)
-        const name = getGeneralName(general)
-        state.pendingResponseQueue.shift()
-        const owner = state.generals[ctx.xuanhuoUserIndex as number]
-        const slashTarget = state.generals[ctx.xuanhuoSlashTargetIndex as number]
-        if (action === 'slash') {
-            const slashCard = general.hand.find(c => isCardUsableAsAttack(general, c))
-            if (slashCard && slashTarget?.alive) {
-                general.hand.splice(general.hand.indexOf(slashCard), 1)
-                state.discard.push(slashCard)
-                addLog(state, `【${name}】因【眩惑】对【${getGeneralName(slashTarget)}】使用【杀】`)
-                state.pendingResponseQueue.unshift({
-                    type: ResponseType.DODGE,
-                    targetGeneralIndex: state.generals.indexOf(slashTarget),
-                    context: {
-                        attackerGeneralIndex: selfIdx,
-                        requiredDodges: hasSkill(general, 'lvbu_wushuang') ? 2 : 1,
-                        dodgesReceived: 0,
-                        attackCard: slashCard,
-                        xuanhuoResumeIndex: state.activeGeneralIndex,
-                    },
-                })
-            } else {
-                // 手上已无【杀】：眩惑仍需收尾，回到摸牌者的出牌阶段
-                queueXuanhuoResume(state, { xuanhuoResumeIndex: state.activeGeneralIndex })
-            }
-            return
-        }
-        if (owner?.alive && hasCardInArea(general)) {
-            const xhVisible = owner.faction === general.faction
-            const xhIds = xhVisible
-                ? [...general.hand.map(c => c.id),
-                   ...Object.values(general.equip).filter(Boolean).map(c => c!.id)]
-                : []
-            if (xhIds.length > 0) {
-                // 同阵营手牌为明牌：由法正自行挑选获得的牌
-                state.pendingResponseQueue.unshift({
-                    type: ResponseType.SKILL_PICK_CARD,
-                    targetGeneralIndex: state.generals.indexOf(owner),
-                    context: {
-                        skillId: 'fazheng_xuanhuo_gain',
-                        skillName: '眩惑',
-                        description: `从【${getGeneralName(general)}】处选择至多2张牌获得`,
-                        count: Math.min(2, xhIds.length),
-                        mode: 'gain',
-                        candidateCardIds: xhIds,
-                        xuanhuoFromIndex: state.generals.indexOf(general),
-                    },
-                })
-            } else {
-                let gained = 0
-                for (let i = 0; i < 2; i++) {
-                    if (gainRandomCardFrom(state, owner, general)) gained++
-                }
-                addLog(state, `【${name}】选择令【${getGeneralName(owner)}】获得其${gained}张牌（眩惑）`)
-            }
-        }
-    // 眩惑的使用者未必是本回合角色（奇技授予时尤其如此），
-    // 出牌阶段要还给当前回合角色，否则回合会停在摸牌阶段
-        queueXuanhuoResume(state, { xuanhuoResumeIndex: state.activeGeneralIndex })
         return
     },
 
@@ -1210,30 +1144,6 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             return
         },
 
-        // ── 将驰（界曹彰）：摸牌阶段结束时选择一项
-        'caozhang_jiangchi': (state, general, pending, action) => {
-            const ctx = pendingCtx(pending)
-            const name = getGeneralName(general)
-            state.pendingResponseQueue.shift()
-            if (action === 'draw') {
-                const jcDrawn = drawForGeneral(state, general, 1)
-                general.hand.push(...jcDrawn)
-                general.slashLimitDelta = (general.slashLimitDelta ?? 0) - 1
-                general.slashNotInHandLimit = true
-                addLog(state, `【${name}】【将驰】：摸${jcDrawn.length}张牌，本回合使用【杀】次数上限-1且【杀】不计入手牌上限`)
-            } else {
-                addLog(state, `【${name}】【将驰】：重铸一张牌，本回合使用【杀】无距离限制且次数上限+1`)
-                askPickCard(state, general, 'caozhang_jiangchi_recast', '将驰', '重铸一张牌', {
-                    count: 1,
-                    mode: 'discard',
-                    extra: { jiangchiRecast: true, skipAction: ctx.skipAction },
-                })
-                return
-            }
-            finishJudgePhaseAndContinue(state, general, !!ctx.skipAction, true)
-            return
-        },
-
         // ── 献图（界张松）：摸至多两张牌然后交给其等量牌
         'zhangsong_xiantu': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
@@ -1505,7 +1415,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         // 先校验后出队：返回 error 时 pending 必须仍在队首，调用方才能改发 decline；
         // 先 shift 再报错会让兜底 decline 落到「当前没有待响应的事件」而被迫强制跳过。
             if (action === 'peach' && general.hp >= general.maxHp) return { error: '你已满血，不能使用【桃】' }
-            if (action === 'wine' && general.wineDrunk) return { error: '本回合已饮过酒' }
+            if (action === 'wine' && !wineUsableThisTurn(state, general)) return { error: '本回合已饮过酒' }
             const rendeSlash = action !== 'decline' && action !== 'peach' && action !== 'wine'
             const rendeCandidates = rendeSlash
                 ? state.generals

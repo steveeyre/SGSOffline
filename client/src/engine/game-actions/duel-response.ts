@@ -10,6 +10,7 @@ import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import { currentRound, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
+import { wanshaSpAllowsSlash } from './brawl12-skills'
 import { chainGeneral, dealDamage } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 
@@ -25,6 +26,8 @@ export interface DuelResponseDeps {
     triggerChongzhen: (state: GameState, owner: GeneralInstance, card: Card, opponentIndex: number) => void
     blockedByQianxi: (general: GeneralInstance, card: Card) => boolean
     isCardUsableAsAttack: (general: GeneralInstance, card: Card) => boolean
+    /** 乘变（SP刘备）：决斗结算完毕后的收尾（公开延时拼点 + 赢家摸至体力上限） */
+    triggerChengbianDuelResolved: (state: GameState, initiatorIndex: number, targetIndex: number) => void
 }
 
 let deps: DuelResponseDeps
@@ -74,6 +77,10 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
+                    chengbian: ctx.chengbian,
+                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
+                    chengbianCaps: ctx.chengbianCaps,
+                    chengbianUses: ctx.chengbianUses,
                 },
             })
         }
@@ -98,6 +105,10 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
+                    chengbian: ctx.chengbian,
+                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
+                    chengbianCaps: ctx.chengbianCaps,
+                    chengbianUses: ctx.chengbianUses,
                 },
             })
         }
@@ -129,6 +140,10 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
+                    chengbian: ctx.chengbian,
+                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
+                    chengbianCaps: ctx.chengbianCaps,
+                    chengbianUses: ctx.chengbianUses,
                 },
             })
         }
@@ -158,6 +173,10 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
+                    chengbian: ctx.chengbian,
+                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
+                    chengbianCaps: ctx.chengbianCaps,
+                    chengbianUses: ctx.chengbianUses,
                 },
             })
         }
@@ -186,6 +205,10 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
+                    chengbian: ctx.chengbian,
+                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
+                    chengbianCaps: ctx.chengbianCaps,
+                    chengbianUses: ctx.chengbianUses,
                 },
             })
         }
@@ -212,6 +235,45 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
+                    chengbian: ctx.chengbian,
+                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
+                    chengbianCaps: ctx.chengbianCaps,
+                    chengbianUses: ctx.chengbianUses,
+                },
+            })
+        }
+        return
+    }
+    // ── 乘变（SP刘备）：把一张手牌当【杀】打出（双方各有次数上限）
+    if (data.action === 'chengbian') {
+        if (!ctx.chengbian) return { error: '当前不是【乘变】的决斗' }
+        const side = targetIdx === ctx.initiatorGeneralIndex ? 0 : 1
+        const caps = ctx.chengbianCaps ?? [0, 0]
+        const uses = ctx.chengbianUses ?? [0, 0]
+        if ((uses[side] ?? 0) >= (caps[side] ?? 0)) return { error: '【乘变】本次决斗的手牌当【杀】次数已用完' }
+        const card = data.cardId ? targetGeneral.hand.find((c) => c.id === data.cardId) : undefined
+        if (!card) return { error: '请选择一张手牌当【杀】打出' }
+        targetGeneral.hand.splice(targetGeneral.hand.indexOf(card), 1)
+        state.discard.push(card)
+        const nextUses = [...uses]
+        nextUses[side] = (nextUses[side] ?? 0) + 1
+        ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
+        addLog(state, `【${getGeneralName(targetGeneral)}】【乘变】将一张手牌当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        if (ctx.attacksReceived >= ctx.requiredAttacks) {
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.ATTACK_DUEL,
+                targetGeneralIndex: opponentIdx,
+                context: {
+                    initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+                    duelTargetIndex: duelTargetIdx,
+                    requiredAttacks: 1,
+                    attacksReceived: 0,
+                    duelCardId: ctx.duelCardId,
+                    chengbian: true,
+                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
+                    chengbianCaps: ctx.chengbianCaps,
+                    chengbianUses: nextUses,
                 },
             })
         }
@@ -221,7 +283,10 @@ export function handleDuelResponse(
         const cardIdx = targetGeneral.hand.findIndex((c) => c.id === data.cardId)
         if (cardIdx === -1) return { error: '手牌中没有这张牌' }
         const card = targetGeneral.hand[cardIdx]
-        if (!deps.isCardUsableAsAttack(targetGeneral, card)) return { error: '决斗中需要出【杀】' }
+        // 完杀（SP贾诩）：红色基本牌均视为【杀】，可以拿来响应决斗
+        if (!deps.isCardUsableAsAttack(targetGeneral, card) && !wanshaSpAllowsSlash(state, targetGeneral, card)) {
+            return { error: '决斗中需要出【杀】' }
+        }
         if (deps.blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
 
         playedSlash = card
@@ -249,6 +314,10 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
+                    chengbian: ctx.chengbian,
+                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
+                    chengbianCaps: ctx.chengbianCaps,
+                    chengbianUses: ctx.chengbianUses,
                 },
             })
         }
@@ -264,6 +333,8 @@ export function handleDuelResponse(
             initiator.zhuifengDuelCardId = undefined
         }
         deps.triggerWujingDuelResolved(state, ctx.initiatorGeneralIndex, duelTargetIdx)
+        // 乘变（SP刘备）：决斗结束后公开延时拼点，赢家摸至体力上限
+        if (ctx.chengbian) deps.triggerChengbianDuelResolved(state, ctx.initiatorGeneralIndex, duelTargetIdx)
 
         // 战绝（刘谌）：决斗结算后，使用者与受伤角色各摸一张
         if (ctx.zhanjueUserIndex !== undefined) {
