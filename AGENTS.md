@@ -8,9 +8,13 @@
 |--------|------|------------------------------|
 | **“跑轻量自对弈，重点发现 bug”**（含“…尤其是引起对局崩溃或卡死的 bug”） | 轻量自对弈 | `npm run selfplay:bug -- --from=2000 --count=200` |
 | **“跑自对弈，重点复盘分析发现错手，提升规则电脑水平”** | 自对弈复盘 | `npm run selfplay:review -- --from=3000 --count=4` |
+| **“跑武将校准自对弈 / 用自对弈校准 generals-tags”** | 标签校准 | `npm run selfplay:pair:calib -- --cycles=8 --fast` |
+| **“跑爬塔批量自对弈 / 看通关率和翻车层”** | 爬塔批量 | `npm run selfplay:roguelike -- --from=1000 --count=8` |
 
 - 两条入口都由 `client/scripts/batch-selfplay.mjs` 驱动：`selfplay:bug` = `--profile=bug`（关闭搜索、重吞吐），
   `selfplay:review` = `--profile=strength`（完整搜索、重质量）。
+- 标签校准走 `client/scripts/pair-selfplay-calib.mjs`（欢乐成双 4 席、无选将、全池均衡轮转），产物同时给出
+  `calibration.csv` 与 `tags-diff.md`；口径见 `docs/design/data-general-calibration.md`，不会自动改 xlsx。
 - 默认武将池统一为 **brawl（乱斗池）**；`--pool` 省略时不再跑 2013 池。
 - 涉及“改动是否更强”的结论一律做成对 A/B：`check:swing` 默认乱斗池、3 个种子（6 局），每种子把补丁分别套在暖/冷方两局，对调座位抵消先手偏差。
 - 仓库根目录有同名转发脚本，在根目录直接 `npm run selfplay:bug` / `npm run selfplay:review` 也可以，产物同样落在 `client/.batch/`。
@@ -82,19 +86,65 @@ npm run check:swing -- --patch=patch.json --games 3 --out=.batch/swing
 
 ---
 
+## 武将标签校准（欢乐成双均衡自对弈）
+
+```bash
+npm run selfplay:pair:calib -- --dry-run              # 只排阵容，看均衡性
+npm run selfplay:pair:calib -- --cycles=4 --games=323 # 冒烟/小样本，约 8 分钟
+npm run selfplay:pair:calib                          # 默认每将 8 次 = 646 局，约 15~20 分钟
+```
+
+- **没有选将环节**。driver 按“欠场次优先 + 随机抖动 + 重复搭档惩罚”逐局排 4 席：整批每名武将出场次数相同，
+  每个座位的次数也相同，同一对武将基本只碰一次——不是“ABCD 打一批再 EFGH”。
+- 指标口径（`docs/design/data-general-calibration.md`）：
+  - **A / R**：自己回合内 / 回合外的手牌+装备净增（技能摸牌、收回、夺取 − 被夺 − 弃牌阶段被迫弃牌）；
+  - **G**：给队友的牌 + 令队友摸的牌（归因给发起者，不重复计入 A/R）；
+  - **C**：从敌方获得牌 + 日志里“弃置【敌方】的牌”；
+  - **O**：对敌方造成的实际伤害；摸牌阶段保底 2 张与牌本身效果不计。
+- 完成后**只读**：
+  - `.batch/pair-calib-*/summary.txt`
+  - `.batch/pair-calib-*/tags-diff.md`（只列样本 ≥ `--min-games` 且 |差值| ≥ 2 的项）
+  - `calibration.xlsx`（另存的三页参考表）/ `calibration.csv` 仅按需抽查个别武将，不要整表粘进上下文
+- 单局复跑：
+
+```bash
+node scripts/run-engine-checks.mjs checks/modes/HappyPair/_pair-calib-game.ts \
+  --seed=7000 --lineup=xiahoushi,zhoutai,guohuai_jie,manchong_jie --fast --format=text
+```
+
+- 已有批次重新汇总（不跑对局）：`--reuse=.batch/pair-calib-xxx`。
+- **不自动改 `generals-tags.xlsx`**：只在 CSV 里给“现有 / 建议 / 差值”，改表由人工确认。
+
+---
+
+## 爬塔批量自对弈（看通关率与翻车层）
+
+```bash
+npm run selfplay:roguelike -- --from=1000 --count=8
+```
+
+- 逐种子 spawn 一局完整爬塔，默认难度 1、走满 3 幕；`--per-act=6` 冒烟、`--difficulty=3` 提难度、
+  `--search` 打开重搜索（很慢，默认关闭）。
+- 完成后**只读** `.batch/roguelike-*/summary.txt`：通关率、翻车层、失败原因、节点胜率、战法 / 主将选取、
+  战法分类分布、首领分布；单局细节看同目录 `runs.jsonl`，崩溃 / 超时看 `crashes.jsonl`；
+  需要图表时直接打开同目录 `dashboard.html`，不要为可视化另起脚本。
+- 玩家方也由 AI 接管，口径是「这套规则与数值能否被合理利用」，不是人类操作水平；出现崩溃 / 超时退出码为 1。
+
+---
+
 ## 修复纪律（每轮都适用）
 
-来源是 `docs/retro/2026-11-17-retro.md` 的返工统计：同类问题在两周内以不同武将、
+来源是历史返工统计：同类问题在两周内以不同武将、
 不同文件重复出现，成本都花在重新定位上。
 
 - **一个根因一条断言。** 修完要让 `checks/` 里某个检查在「修复前会失败」。
   只改实现、不留会失败的断言，等于这次修复下次要再做一遍。
-  确实无法断言时，把复现条件写进 `docs/audit/confirmed-findings.md` 对应条目，并在回报里说明。
+  确实无法断言时，把复现条件写进根目录 `CHANGELOG.md` 的「问题修复台账」对应条目，并在回报里说明。
 - **先判归属再动手。** 动手前先回答属于哪一类：字符串契约、AI 与引擎合法性不一致、
   变体继承、响应链重复入队。四类各有对应检查与修法，混在一起改会引入第二种不一致。
 - **同一技能一次查完。** 改某个技能的判定时，搜出它的全部使用点一起确认，
-  否则会出现 F-001 修完、F-005 才暴露的情况。
-- 修复记录写进 `docs/audit/confirmed-findings.md`，编号唯一递增（`checks/repo/_findings-check.ts` 校验），条目含：文本依据、
+  否则会出现改完一个使用点、另一个使用点才暴露的情况。
+- 修复记录写进根目录 `CHANGELOG.md` 的「问题修复台账」，编号唯一递增，条目含：文本依据、
   修复前现象、只读探针输出、改动位置、验证命令。
 - 技能实现改动先等作者确认；`generals.ts` 的技能文本是权威。
 
@@ -114,12 +164,33 @@ npm run check:swing -- --patch=patch.json --games 3 --out=.batch/swing
 变体技能（`<武将>_jie_<技能>` / `<武将>_jing_<技能>`）遵循：
 
 - 变体形态只写在**中缀**。写成后缀 `..._jing` 不会被 `skillBaseId` 归一，
-  会串到别的技能上（F-001 文聘镇卫就是这么错的）。
+  会串到别的技能上。
 - 基武将有同名技能 ⇒ 复用基 id 共享实现；没有 ⇒ 登记进
   `_variant-check.ts` 的 `VARIANT_ONLY_SKILL_IDS`。
-- 文本与基实现不同、机制也不同 ⇒ 用独立基 id 并登记 `SEPARATE_BASE_SKILL_IDS`（F-001 的做法）。
+- 文本与基实现不同、机制也不同 ⇒ 用独立基 id 并登记 `SEPARATE_BASE_SKILL_IDS`。
 - 新增变体后必须回答「基武将的同名技能文本是否一致」，不一致就按上一条处理，
   不要靠归一蒙过去。
+
+## 文档分流
+
+`docs/` 按用途分三类，新增文档按内容归位；索引见 `docs/README.md`：
+
+| 目录 | 放什么 | 写法 |
+|---|---|---|
+| `docs/design/` | 口径与设计 | 描述当前实现，不写日期流水；数字与行号以 HEAD 为准；**不写死计数**（武将数 / 技能数 / 检查片数 / 将池规模 / 表行数随数据变化，正文只写口径与产出命令，实际数字看 `reports/`） |
+| `docs/log/` | 变更记录与实施日志 | 按时间追加，允许写当时的片数、行号与结论 |
+| `docs/reports/` | 命令生成的快照 | 不入库（`.gitignore` 已忽略），只留生成命令 |
+
+问题修复台账只写在根目录 `CHANGELOG.md`；`docs/武将标签/generals-tags.xlsx` 是手工维护的数据文件，不属于以上三类。
+
+命名：`design/` 用 `<领域>-<主题>.md`（`arch-` / `ai-` / `data-` / `mode-` / `test-`，全小写 ASCII）；
+`log/` 用 `YYYY-MM-DD-<主题>.md`。改名属于结构改动，必须同步 `README.md`、`AGENTS.md` 与代码注释里的路径，
+改完 `grep -rn "<旧文件名>" client/ docs/ AGENTS.md README.md` 应为 0（历史 log、`CHANGELOG.md` 与归档快照保留旧路径）。
+每篇 design 末尾有「相关文档」块写上下游，新增文档照此补齐。
+
+这五条由 `checks/repo/_doc-links-check.ts` 守护（随 `npm run check` 进 CI，单跑
+`npm run check -- doc-links`）：相对链接必须能解析、design 文件名守规则、每篇有「相关文档」块、
+`docs/README.md` 索引覆盖全部 design、`log/` 文件名以日期开头。`docs/reports/` 是生成快照，整目录跳过。
 
 ## 提交与工作区
 

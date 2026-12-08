@@ -1,6 +1,8 @@
 # AI 决策全链路与缺陷分析
 
-> 汇总对象：`docs/AI决策链路/01-选将与战略目标.md`、`02-集火目标与出牌顺序.md`、`03-技能发动与手牌管理.md`。
+> 口径（2026-12-05 核对）：本文的 `文件名:行号` 是 HEAD `1f268aa` 时期的快照，当前工作区已整体漂移（`aiPlayOne` 895→990、`aiAct` 3939→5042，其余差值 90–840 行不等）。**定位请按函数名 / 小节标题**，行号只作方向参考。文中引用的 `docs/武将定位校验/` 目录已不存在，等价材料见 `docs/design/position-scoring.md` 与 `docs/武将标签/generals-tags.xlsx`。
+
+> 汇总对象：`docs/design/AI决策链路/01-选将与战略目标.md`、`02-集火目标与出牌顺序.md`、`03-技能发动与手牌管理.md`。
 > 本文不是三份文档的摘抄：每一条结论都回到代码复核过，与前序文档冲突处以代码为准并在 §11 单列。
 > 只读产出：未改任何源码、数据与配置，未 git 提交，未跑长时自对弈（只跑了三支引擎检查与只读统计探针）。
 >
@@ -213,7 +215,7 @@ best = argmax over C(8,3)×3! = 336 方案 of Σ positionScore(..., matchupModel
   - `POSITION_BASE` `position-score.ts:232`；`POSITION_TRAIT_SCALE = 0.85` `:231`
   - `ROLE_TRAITS` `position-roles.ts:41`；`POSITION_WEIGHTS` `position-score.ts:204`
   - `SLOT_OVERRIDE` `position-roles.ts:413`；`ROLE_SLOT_BIAS` `position-roles.ts:463`
-- **不加 `base`**。这与前序文档 01-D05（本文 §9.2-H7）以及 `docs/position-scoring.md:206` 的
+- **不加 `base`**。这与前序文档 01-D05（本文 §9.2-H7）以及 `docs/design/position-scoring.md:206` 的
   公式（`Σ[Base + PositionScore]`）直接冲突。
 
 **配置依据（本节全部无登记项）**：池/序列/座次 `local-match.ts:55,78-111,154-162`；分值表 `SKILL_SCORE` `local-ai.ts:397`、
@@ -722,7 +724,7 @@ keepValue(card, subject?) = contextualKeepValue(card, subject ?? keepCtx.self, k
 
 - **现象**：`base` 第一的武将被排进替补；同一武将在抓将阶段（看重 base）与布阵阶段（只看座位适配）价值可以反向。
 - **成因**：`ai-draft.ts:263-264` 只把 `positionScore(...).total` 交给 `rankDeployments`，不加 `scoreGeneral`；
-  注释（`:260-262`）解释了动机（避免「先挑三个最强的再排位」），但代价是 `docs/position-scoring.md:206` 的
+  注释（`:260-262`）解释了动机（避免「先挑三个最强的再排位」），但代价是 `docs/design/position-scoring.md:206` 的
   `Σ[Base + PositionScore]` 与实现不符。
 - **证据**：探针 A 的全池 base 前三 `dongzhuo(109) / simayi_shen(98) / xuncai_zu(97)`；
   01 附录 A 的 8 人池实测「实际首发 = simayi_shen, lvbu_jie, liubei_shen，dongzhuo 进替补」。
@@ -780,7 +782,7 @@ keepValue(card, subject?) = contextualKeepValue(card, subject ?? keepCtx.self, k
 | L12 | `general-archetypes.ts` 与 AI 零连接（成因：多值标签先服务定位台账，未设计进 AI 公式） | `grep from './general-archetypes'` 只命中两个 check 文件；副标签注释明确「不参与对局结算」 | 若要用于 AI，先定义「哪些标签进哪个公式」；否则文档里别把它写成 AI 的定位来源 | 01-D04 |
 | L13 | 检查体系对链路的结构性缺口（成因：断言只锁方向性结论，评分组成没有用例） | 无 `SKILL_SCORE` 覆盖率断言；无 `targetScore` 断言；无「模式 `draftScore` 必须传 ctx」断言；无「技能确认率/放弃率」断言；无「部署必须考虑 base」断言 | 按 §13 的顺序补最小断言 | 01-D11、02-D04、03-§7 |
 | L14 | 放弃决策不可统计（成因：放弃走「无候选」短路，没进候选记录） | `local-ai.ts:652-659` 的 `{noCandidates:true}` 没有候选分，`_mistakes.ts` 也没有「该发动却放弃」类 | 给「放弃」也记一条候选记录（分=0，原因=未命中分支） | 03-D01（症状） |
-| L15 | 模式/输出文案与实现漂移（成因：文档与代码分别演进，缺同步校验） | `docs/position-scoring.md:206` 的 `DeployScore` 公式、`01` 里「无 GENERAL_ROLES 缺口断言」的说法、`03` 里「斩杀窗口覆盖 20 个 key」（实为 21） | 见 §11；文档与代码同时改 | — |
+| L15 | 模式/输出文案与实现漂移（成因：文档与代码分别演进，缺同步校验） | `docs/design/position-scoring.md:206` 的 `DeployScore` 公式、`01` 里「无 GENERAL_ROLES 缺口断言」的说法、`03` 里「斩杀窗口覆盖 20 个 key」（实为 21） | 见 §11；文档与代码同时改 | — |
 
 ---
 
@@ -792,7 +794,7 @@ keepValue(card, subject?) = contextualKeepValue(card, subject ?? keepCtx.self, k
 | --- | --- | --- | --- |
 | 2 项 | `node scripts/run-engine-checks.mjs checks/engine/_variant-check.ts` | `归一到无定义的基 id 的技能已登记为独有`（`lushu_jing_tamo/_dingzhou/_zhimeng`）；`ALL_SKILL_IDS 中不存在未登记的幽灵 id`（`lushu_tamo/_dingzhou/_zhimeng`） | **命名契约层，不改变当下决策**：引擎与 AI 都按全 id 字面量匹配（`ai-respond-branches.ts:364,1600`、`ai-skill-option.ts:407`），所以 AI 分支今天仍能命中。但 `skillBaseId` 归一化会得到不存在的 `lushu_*` 基 id，任何「按基 id 分派」的改造（含本次 H2 的批量补分支）都会静默失配。见 §10.3 |
 | 1 项 | `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-1.ts` | `有闪且非留闪却硬吃致死伤害 → dodge-decline-lethal` | **失误统计口径漂移**：用例传 `currentDamage: 1, hp: 1`（`_checks-skills-1.ts:112-115`），而 `_mistakes.ts:105` 已收紧为 `currentDamage >= 2`（注释说明 1 点伤害属边缘合法深算）。这是「规则收紧后断言未同步」，与 AI 出闪决策无因果。见 §10.3 |
-| 3 项（历史） | `_checks-ai.ts`「抓将分数相关」 | 当前**实测全绿** | 报告 `docs/武将定位校验/武将定位校验报告.md:1097` 记录的是历史状态；`docs/audit/confirmed-findings.md:1212` 记录了处理方式：`GENERAL_TIER_SCORE` 整表删除 + `[选将]` 段 4 条断言换等价数据（抢搭档改「黄月英/文聘」等），**断言口径不变**。这正是 L13 的例证：断言只锁方向性结论，不锁评分组成 |
+| 3 项（历史） | `_checks-ai.ts`「抓将分数相关」 | 当前**实测全绿** | 报告 `docs/武将定位校验/武将定位校验报告.md:1097` 记录的是历史状态；`CHANGELOG.md 的问题修复台账` 记录了处理方式：`GENERAL_TIER_SCORE` 整表删除 + `[选将]` 段 4 条断言换等价数据（抢搭档改「黄月英/文聘」等），**断言口径不变**。这正是 L13 的例证：断言只锁方向性结论，不锁评分组成 |
 
 ### 10.2 失败与「本文缺陷」的映射
 
@@ -828,7 +830,7 @@ keepValue(card, subject?) = contextualKeepValue(card, subject ?? keepCtx.self, k
 | --- | --- | --- | --- | --- |
 | 1 | `KILL_OFFER_KEYS` 键数 | 02-§5「21 个键，与 `_mistakes` 一致」；03-§4.2「覆盖 20 个 key」 | `local-ai.ts:151-157` 逐项计数 = 21；`_mistakes.ts:40-49` = 21，集合完全相同 | **21**。03 的「20」是笔误 |
 | 2 | `GENERAL_ROLES` 缺口是否有断言 | 01-D11「没有断言 `SKILL_SCORE`/`GENERAL_ROLES` 的覆盖率或缺口不扩大」，同段又说「现在只剩定位表/布阵表」 | `_checks-ai.ts` 的 `定位表缺口不扩大 ≤ 当前缺口`；`布阵表缺口 = 0` | **有缺口上限断言，没有覆盖率断言**。准确说法：`GENERAL_ROLES` 有缺口上限；`SKILL_SCORE` 完全没有 |
-| 3 | 是否存在失败断言 | 03-§7「与已知失败断言无关：仓库内没有记录任何当前失败的断言」 | 02-§7 实测 `_variant-check` 2 项 FAIL；`_checks-skills-1` 1 项 FAIL（本次复跑一致）；`docs/audit/confirmed-findings.md:1212` 与 `武将定位校验报告.md:1097` 均有记录 | **03 的结论只在它跑的两支成立**；全仓现状是「2 + 1」项红，措辞应收窄为「本文相关两支全绿」 |
+| 3 | 是否存在失败断言 | 03-§7「与已知失败断言无关：仓库内没有记录任何当前失败的断言」 | 02-§7 实测 `_variant-check` 2 项 FAIL；`_checks-skills-1` 1 项 FAIL（本次复跑一致）；`CHANGELOG.md 的问题修复台账` 与 `武将定位校验报告.md:1097` 均有记录 | **03 的结论只在它跑的两支成立**；全仓现状是「2 + 1」项红，措辞应收窄为「本文相关两支全绿」 |
 | 4 | `base` 与 `position` 的极差 | 01 附录 A 的 16 人池量级 | 探针 A 在全池与 16 人池分别测得两套量级 | **不矛盾，作用域不同**。本文同时给出两个作用域，避免「base:position ≈ 7:1」被误读成绝对值 |
 | 5 | 目标层改选是否生效 | 02-D01「杀/拆/顺/酒不生效」；01-§3.4 只描述「四个叠加点」 | `local-ai.ts:2520,2234,2242,2478` 写死 `strategy.focusIndex`；`:1099` 只有 +8 | **02 正确，01 描述不完整**（01 未指出钦定分支） |
 | 6 | `enemyCarryIndex` 的消费者 | 02-D06「零消费者」；01-D10 同 | `ai-strategy.ts:139-151` 只写不读；`teamCommitment` 仅 `_checks-ai.ts` 读 | 一致：**死字段** |
@@ -925,7 +927,7 @@ cd client && npm run selfplay:bug -- --count=8
 4. **H4/H5 目标口径统一**：把【杀】/拆/顺/酒切到 `preferredTarget`；统一「目标价值」为单一函数并重定 `clamp`。
 5. **H8 杀牌配对**：按牌重试；顺带把转化杀分支的 `!slash` 改成「无可用普通杀目标」。
 6. **H6 定位口径**：`compositionBonus` 与核心识别切到 7 类或 8 类口径；`rolesOf` 缺省不再返回 `['core']`。
-7. **H7 布阵**：决定「加不加 base」，并把 `docs/position-scoring.md:206` 与实现对齐。
+7. **H7 布阵**：决定「加不加 base」，并把 `docs/design/position-scoring.md:206` 与实现对齐。
 8. **M1 `SKILL_SCORE`**：补高频技能 + 覆盖率断言（与定位表的缺口上限同思路）。
 
 **P2（一致性 / 可维护性，可与上面并行）**

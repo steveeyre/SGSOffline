@@ -1,6 +1,7 @@
 # 三国杀单机版 — 开发文档
 
-> 最后更新：2026-11-18 ｜ 对应版本 1.0
+> 最后更新：2026-12-06 ｜ 对应版本 1.0
+> 计数不写死：武将 / 技能数由 `node scripts/audit/skills-inventory.mjs` 产出，检查片数以 `client/checks-manifest.json` 为准
 
 本项目是纯前端的三国杀单机版：规则引擎、规则 AI 与界面全部运行在浏览器里，没有后端服务、没有联机模式，也不依赖任何本地大模型。
 
@@ -28,8 +29,9 @@ SGSOffline/
 │   ├── scripts/              执行器、离线打包、复盘与审计流水线
 │   └── src/
 │       ├── engine/           规则引擎、规则 AI、本地对局调度
-│       ├── modes/            斗地主（FightTheLandlord）、欢乐成双（HappyPair）
-│       ├── pages/            大厅、选将、对战、本地对战、结算
+│       ├── modes/            统率三军（引擎内建 3v3）、欢乐成双（HappyPair）、斗地主（FightTheLandlord）、肉鸽（Roguelike）
+│       ├── pages/            大厅、选将、对战（pages/game）、本地对战、结算
+│       ├── fx/               出牌/受击/技能特效与音画同步（8 个模块）
 │       ├── store/            Zustand 状态
 │       ├── actions.ts        页面操作 → 本地引擎的派发层
 │       └── main.tsx / App.tsx
@@ -43,7 +45,7 @@ SGSOffline/
 
 | 模块 | 职责 |
 |------|------|
-| `game-actions/` | 使用牌/技能、响应链、判定、伤害与濒死结算。`index.ts` 是主流程；`damage.ts` 收 `dealDamage` 与伤害类钩子；`base.ts` 是公共底座（失去牌/回复体力等结算 + 牌查找、区域判定、势力座次等通用工具）；`options.ts` 放**全部**选项类技能第二阶段处理器（68 条，依赖由 `index.ts` 注入，保持单向依赖）；`pindian.ts` 收**全部**拼点流程（发起、选牌提示、急辩/天辩/酣战前置、结算与各技能结果分支、AI 自动拼点），结算依赖由 `index.ts` 用 `initPindian` 注入，保持 index → pindian 单向；`responses/` 存放**全部**响应表，按武将流派分文件（特殊/辅助/牌差/菜刀/直伤/控制/防御），`shared.ts` 放跨流派共用的辅助。响应表要调用 `index.ts` 的结算函数，所以 `responses/* → ../index` 有一条回指；表内容只在函数体里用到这些函数，模块顶层不得读 `index` 的 `const` |
+| `game-actions/` | 使用牌/技能、响应链、判定、伤害与濒死结算。`index.ts` 只剩入口调度与对外导出，按主题分成八层：`skill-asks.ts`（确认/选目标/取牌询问）、`skill-hooks.ts`（回合与结算时点的 `maybe*`/`trigger*`）、`skill-response.ts`（技能自己的响应）、`skill-resolve.ts`（技能结算细则与虚拟牌使用）、`skill-use.ts`（发动入口与 `useCase`）、`respond.ts`（闪响应链、无懈窗口、选目标/选牌受理）、`card-play.ts`（使用卡牌入口与基本/锦囊/装备结算）、`skill-core.ts`（武将通用工具与通用判定）；依赖单向下行，只在同层内互相调用。技能包（`*-skills.ts`）在模块求值时往 `skill-registry` 登记，清单在 `skill-packages.ts`，由 `checks/repo/_skill-packages-check.ts` 校验目录与入口引用一致；`damage.ts` 收 `dealDamage` 与伤害类钩子；`base.ts` 是公共底座（失去牌/回复体力等结算 + 牌查找、区域判定、势力座次等通用工具）；`options.ts` 放**大部分**选项类技能第二阶段处理器（59 条，其余仍在 `index.ts`；依赖由 `index.ts` 注入，保持单向依赖）；`pindian.ts` 收**全部**拼点流程（发起、选牌提示、急辩/天辩/酣战前置、结算与各技能结果分支、AI 自动拼点），结算依赖由 `index.ts` 用 `initPindian` 注入，保持 index → pindian 单向；`responses/` 存放**全部**响应表，按武将流派分文件（特殊/辅助/牌差/菜刀/直伤/控制/防御），`shared.ts` 放跨流派共用的辅助。响应表要调用 `index.ts` 的结算函数，所以 `responses/* → ../index` 有一条回指；表内容只在函数体里用到这些函数，模块顶层不得读 `index` 的 `const` |
 | `turn-manager.ts` | 回合阶段、弃牌、行动单元与响应队列推进 |
 | `game-state.ts` | 状态工具、距离、客户端视图（`toClientView`）与胜负判定 |
 | `generals.ts` / `general-meta.ts` / `general-playbook.ts` | 武将定义、定位与角色标签、技能专用决策手册 |
@@ -51,10 +53,12 @@ SGSOffline/
 | `rng.ts` | 可复现的随机数与种子 |
 | `local-match.ts` | 统率三军建局、选将/部署入口 |
 | `local-dispatch.ts` | 单机对局调度：人类操作、AI 推进节奏、日志记录 |
-| `local-ai.ts` | 规则 AI 主入口（出牌、响应、弃牌、技能选择）。选将评分在 `ai-draft.ts`，手牌保留价值在 `ai-keep-context.ts`，前瞻推演在 `ai-mcts.ts`，三者由 `local-ai` 重导出保持调用方不变 |
+| `local-ai.ts` | 规则 AI 主入口 `aiAct`（推进顺序、无懈窗口、响应与弃牌）。出牌阶段拆到 `local-ai-play.ts`（`aiPlayOne`）、`local-ai-play-candidates.ts`（候选）、`local-ai-play-tail.ts`（收尾）；选将评分在 `ai-draft.ts`，手牌保留价值在 `ai-keep-context.ts`，前瞻推演在 `ai-mcts.ts` |
 | `match-log.ts` / `review.ts` | 对局日志、决策快照与复盘 ID |
 | `position-roles.ts` / `position-score.ts` | 位置职责与部署评分（能力向量 = 定位基础值 + 体力 + 技能关键词 + `GENERAL_TRAIT_ADJUST` 武将级修正表）；出杀次数限制只对「当前回合角色自己的出牌阶段」生效 |
-| `general-archetypes.ts` | 武将流派（乱斗版 252 名，8 大类 / 29 子流派 + 一人多值的副标签）：引擎、AI 与界面共用的分类口径 |
+| `general-archetypes.ts` | 武将流派（乱斗池全覆盖，8 大类 / 29 子流派 + 一人多值的副标签）：引擎、AI 与界面共用的分类口径 |
+| `ai-teach.ts` / `teach-store.ts` | 教学提示与对局内教学状态（AI 讲解「这一步为什么这么打」） |
+| `general-tags.ts` / `tag-score.ts` / `general-metrics.ts` | 武将标签源（`generals-tags.xlsx` 生成物）、标签评分与对局指标汇总 |
 
 规则 AI 的分层模块：
 
@@ -73,6 +77,7 @@ AI 只读取公开信息与自己的手牌，不读取对手暗牌。
 
 - **FightTheLandlord**：`landlord-match.ts` 建局与落座，`landlord-draft.ts` 三方选将，`landlord-turn.ts` 地主专技与回合差异
 - **HappyPair**：`pair-match.ts` 四方落座，`pair-draft.ts` 四池选将与固定座次（1/4 冷、2/3 暖）
+- **Roguelike**（肉鸽）：`roguelike-run.ts` 爬塔进度与战利品、`roguelike-battle.ts` 战斗接入、其余文件负责事件/敌人/遗物与存档；规则说明见 `docs/design/mode-roguelike-spire.md`，自对弈入口 `checks/engine/_selfplay-roguelike.ts`
 
 自对弈入口按模式放在 `client/checks/modes/<模式>/`，模式目录下的 `selfplay-*.ts` 只提供纯函数驱动，不再内嵌命令行入口。
 
@@ -106,7 +111,7 @@ npm run audit               # 规则审计流水线
 两条批量入口在仓库根目录也可直接调用（转发到 `client`），触发词与只读约束见根目录 `AGENTS.md`；
 产物写在 `client/.batch/`，默认 `--from` 分别为 2000 与 3000。
 
-自对弈的三层验证（固定种子回归、分模式胜率、失误分类）见 `docs/selfplay-validation.md`。
+自对弈的三层验证（固定种子回归、分模式胜率、失误分类）见 `docs/design/test-selfplay.md`。
 
 ### 体积与性能预算
 
@@ -134,8 +139,17 @@ npm run check:ci
 ## 七、约定
 
 - 新规则一律走「引擎校验 + 规则 AI 评分」两条路径，避免只改界面不改进引擎
-- 修改技能时同步更新对应的 `_checks` 用例与 `docs/skill-implementation-plan.md`
+- 修改技能时同步更新对应的 `_checks` 用例（清单登记在 `client/checks-manifest.json`，不要再改 `package.json` 里的 check 长命令）
 - 新增武将时在 `general-archetypes.ts` 对应流派下补一行（`checks/engine/_archetypes-check.ts` 会核对人数、id、副标签合法性（含「有子流派的大类不许只写裸大类」）与主分类指纹；副标签写法见文件头注释，口径变更需同步 `EXPECTED` / `EXPECTED_EXTRA` / `PRIMARY_FINGERPRINT`。技能形态与标签口径不符的个例走 `position-score.ts` 的 `GENERAL_TRAIT_ADJUST`（武将级能力向量）与 `local-ai.ts` 的 `SKILL_SCORE`（武将评分；未登记的技能一律按 6 分算），改完重跑 `npm run report:strength`）
 - 新武将 / 分类改判时，`general-archetypes.ts` 的主分类与 `position-roles.ts` 的 `POSITION_ROLE_BY_ID` 要同步（两处口径不该分叉；刻意偏离时在定位表注释里写理由）。
 - 新增「视为使用【无懈可击】」的替代响应，接入 `card-utils.ts` 的 `canRespondNegate` + `respond-batch.ts` 的 `handleNegateRespondImpl`，否则无懈窗口不会为它留着（穷途是现成范式）。
 - 不引入后端或联网依赖；单机可离线运行是 1.0 的硬性目标
+
+---
+
+## 相关文档
+
+- 验证命令与自对弈口径：[test-selfplay.md](test-selfplay.md)
+- 模式实现：[mode-roguelike-spire.md](mode-roguelike-spire.md)（爬塔）、[mode-oddity.md](mode-oddity.md) / [mode-point-pick.md](mode-point-pick.md)（选将附加规则）
+- 模式设计稿（未实现）：[mode-roguelike-tower-defense.md](mode-roguelike-tower-defense.md)（塔防）
+- 位置评分链路：[data-position-score.md](data-position-score.md) → [data-general-calibration.md](data-general-calibration.md)

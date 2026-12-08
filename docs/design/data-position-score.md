@@ -122,23 +122,12 @@ xlsx 的「主要定位」是约 30 个描述性分组（额外摸牌、多刀�
 
 ### 3.1 位置权重
 
-「维度权重」表按 13 个位置给出十维权重的当前快照。`Σ|w|` 是分母，负数权重（如 `X`）按绝对值计入。
+「维度权重」表按 13 个位置给出十维权重。**唯一源头是 `src/engine/general-tags.ts` 的 `TAG_SLOT_WEIGHTS`**（由 `npm run tags:gen` 从 `docs/武将标签/generals-tags.xlsx` 的「维度权重」页生成），这里不再抄一份数值：抄一份的下场是表改了文档忘了改，两边各说各话。需要看当前数值时：
 
-| 模式·位置 | R | A | O | C | S | K | Q | G | D | X | Σ\|w\| |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 统率冷主 | 5 | 6 | 4 | 10 | 10 | 2 | 1 | 1 | 3 | -2 | 44 |
-| 统率冷边先动 | 5 | 10 | 2 | 6 | 8 | 1 | 1 | 5 | 2 | 0 | 40 |
-| 统率冷边后动 | 5 | 10 | 2 | 6 | 8 | 1 | 1 | 4 | 1 | 0 | 38 |
-| 统率暖主 | 4 | 2 | 4 | 4 | 6 | 2 | 2 | 6 | 3 | 1 | 34 |
-| 统率暖边先动 | 2 | 10 | 10 | 2 | 4 | 1 | 2 | 5 | 2 | 2 | 40 |
-| 统率暖边后动 | 2 | 10 | 10 | 2 | 4 | 1 | 2 | 2 | 1 | 2 | 36 |
-| 欢乐成双1号 | 4 | 10 | 6 | 8 | 6 | 2 | 2 | 3 | 1 | 2 | 44 |
-| 欢乐成双2号 | 4 | 6 | 4 | 6 | 10 | 2 | 1 | 5 | 2 | -2 | 42 |
-| 欢乐成双3号 | 4 | 10 | 8 | 4 | 8 | 2 | 1 | 2 | 1 | 2 | 42 |
-| 欢乐成双4号 | 4 | 4 | 4 | 4 | 10 | 2 | 2 | 6 | 2 | -2 | 40 |
-| 斗地主地主 | 2 | 10 | 10 | 6 | 4 | 2 | 4 | 0 | 3 | 2 | 43 |
-| 斗地主农民先动 | 2 | 6 | 6 | 2 | 6 | 1 | 3 | 3 | 3 | 1 | 33 |
-| 斗地主农民后动 | 2 | 8 | 8 | 2 | 6 | 1 | 3 | 1 | 3 | 1 | 35 |
+- 看代码：`TAG_SLOT_WEIGHTS` / `TAG_SLOT_ORDER`；
+- 看渲染后的整表：`npm run report:position > ../docs/reports/position-scores.md`（生成物，不入库）。
+
+`Σ|w|` 是分母，负数权重（如 `X`）按绝对值计入。
 
 权重方向：
 
@@ -175,90 +164,92 @@ SlotScore = 10 × 118 / 44 = 26.8
 读数注意：
 
 - 位置分只在**同一位置内**比较；不同位置的权重与分母不同，不能直接拿“冷主 30 分”和“暖边 40 分”比强弱。
+  引擎为了布阵求和会把分母统一成 40（换算见 4.1），这不改变任何座位内的排序。
 - 平均分混合了三种模式与不同职责，只适合做粗筛，不是强度榜。
 - `Q`（配合需求）在位置分里是正向权重：`Q` 高表示“不依赖队友”，不是“很需要队友”。读表时不要按字面理解。
 - 评估表是人工先验，不是自对弈拟合结果；它的价值在于口径一致、可逐项解释。
 
-## 4. 引擎执行层：七类定位 + 八维向量
+## 4. 引擎执行层：xlsx 标签直通（回退八维）
 
-评估表适合人工维护，但选将时每个候选都要重算位置分，引擎需要一个更小、可缓存的计算模型。当前实现把它压缩为“七类定位 + 八维能力向量”。
+引擎的位置分不再手写近似，而是把评估表的十维向量与 13 个座位权重**生成进代码**：
 
-### 4.1 七类定位与基础向量
+- **数据**：`npm run tags:gen`（`scripts/gen-general-tags.mjs`）读 `docs/武将标签/generals-tags.xlsx`，
+  生成 `client/src/engine/general-tags.ts`：乱斗池每名武将的十维向量 + 13 个座位权重（规模随 `BRAWL_POOL_IDS` 变化，不写死）。
+  生成时逐行核对表内 13 列位置分缓存值，不一致会整列告警（见 4.4）。
+  表本身已覆盖四种模式将池（乱斗池 + 统率三军三池，行数随池变化），但生成器只把乱斗池的行写进代码：
+  三池那部分行的十维取自同源变体、没有按本体重估，接入评分会改掉 3v3 的抓将判据（标张飞首抓 72.81 > 郭嘉 71.94），
+  等重估后再放开（`scripts/gen-general-tags.mjs` 里的 `scored` 一行）。
+- **公式**：`tag-score.ts` 按 `10 × Σ(w·d) / 40` 计算引擎位置分。
+- **回退**：表里没有进代码的武将（统率三军三池，以及池外李通 / 严颜）仍走「七类定位 + 八维向量」的旧模型，
+  `positionScore().source` 标 `'tags'` 或 `'traits'`，两种来源不混算。
 
-`ROLE_TRAITS`（`position-roles.ts`）给每类定位一条 0–10 的基础向量：
+### 4.1 为什么分母统一成 40
 
-| 定位 | survive | offense | control | support | tempo | reach | fragile | anchor |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 辅助 | 4 | 1 | 4 | 9 | 4 | 1 | 3 | 7 |
-| 牌差 | 4 | 2 | 5 | 6 | 8 | 2 | 3 | 4 |
-| 菜刀 | 5 | 9 | 3 | 1 | 7 | 4 | 4 | 2 |
-| 直伤 | 3 | 9 | 4 | 1 | 7 | 6 | 6 | 2 |
-| 控制 | 5 | 3 | 9 | 3 | 6 | 3 | 4 | 5 |
-| 肉盾 | 9 | 2 | 4 | 3 | 2 | 1 | 1 | 7 |
-| 回复 | 7 | 1 | 2 | 8 | 3 | 1 | 2 | 8 |
+表内口径是 `10 × Σ(w·d)/Σ|w|`，而各座位权重行的 `Σ|w|` 在 33–44 之间。布阵要在三人 × 三座位之间求和，
+直接用各自的分母会让「Σ|w| 小」的座位系统性偏高，所以引擎统一用 40 当分母：
 
-`POSITION_ROLE_BY_ID` 按武将 id 指定这七类之一；未登记时回退旧的 `GENERAL_ROLES`（core/damage/tank/support/control），再回退到“牌差”。经典版与界/竞版分别登记，乱斗池使用对应版本的 id。
+```text
+tagSlotFit(g, slot) = 10 × Σ w·d / 40
+表内位置分 = tagSlotFit × 40 / Σ|w|
+```
 
-### 4.2 八维能力向量的修正
+统一分母只做**同一座位内排序的线性缩放**，不改变表内的相对次序；它换来的是「冷主均衡型」与
+「暖 A 均衡型」可以直接相加。引擎再把 0–70 的 `tagSlotFit` 乘 `TAG_POSITION_SCALE = 0.5`，压到 0–35，
+与回退层的量级对齐。
 
-`traitsOf(def)` 以定位基础向量为起点，只做小幅修正：
+### 4.2 十维直通与对位
 
-1. **体力**：`survive += 1.5 × max(0, maxHp − 3)`；`maxHp ≤ 3` 时 `fragile += 1.5`。
-2. **技能关键词**：给牌/回复、输出、控制、防御、距离、节奏六组正则；每个技能只取第一组命中，命中后加该组增量（辅助组同时加 `support`/`anchor`，其余组各 +1）。
-3. **技能类型**：主动 +0.5 `tempo`，锁定 +0.5 `anchor`，限定 +0.5 `offense`，觉醒 +0.5 `survive`。
-4. **武将级修正**：`GENERAL_TRAIT_ADJUST` 按武将 id 补“技能收益落在哪条轴、要付什么代价”。例如“3 血无防”扣 `survive`、加 `fragile`；卖血/受伤收益加 `anchor`；额外出杀加 `offense`。
-5. 最后把每个维度 clamp 到 0–10。
+标签武将的位置分**完全由表决定**：不再叠加 `ROLE_TRAITS` / `ROLE_SLOT_BIAS` / `SLOT_OVERRIDE`，
+避免「表说该坐主帅、引擎先验又扣 8 分」的两套口径打架。
 
-修正只服务位置倾向，不替代评估表的十维判断。新增武将时优先：
+对位项改成读表里的四项能力：`O`（输出）、`C`（控制）、`S`（生存）、`G`（供给）。
 
-- 先在 xlsx 填十维与位置分；
-- 再在 `POSITION_ROLE_BY_ID` 选一个位置族；
-- 只有当技能名关键词无法表达其位置倾向时，才加 `GENERAL_TRAIT_ADJUST`；
-- 不要按武将名批量写“强/弱”，只写“哪一维被高估/低估”。
-
-### 4.3 六个位置的引擎权重
-
-`POSITION_WEIGHTS`（`position-score.ts`）当前只覆盖统率三军六个位置：
-
-| 维度 | 冷主 | 冷 A | 冷 B | 暖主 | 暖 A | 暖 B |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| survive | 0.95 | 0.50 | 0.65 | 0.95 | 0.55 | 0.45 |
-| offense | 0.15 | 1.05 | 1.10 | 0.10 | 1.00 | 1.20 |
-| control | 1.15 | 0.80 | 0.75 | 0.50 | 0.75 | 0.90 |
-| support | 0.35 | 0.15 | 0.20 | 1.20 | 0.20 | 0.15 |
-| tempo | 0.65 | 0.85 | 0.55 | 0.10 | 0.55 | 0.85 |
-| reach | 0.15 | 0.55 | 0.60 | 0.10 | 0.60 | 0.65 |
-| fragile | -0.95 | -0.50 | -0.50 | -0.85 | -0.50 | -0.50 |
-| anchor | 0.60 | 0.15 | 0.20 | 1.00 | 0.20 | 0.10 |
-
-位置基准 `POSITION_BASE`：冷主 +4、冷 A +2、冷 B +1.5、暖主 +4.5、暖 A +1.5、暖 B +2.5；缩放 `POSITION_TRAIT_SCALE = 0.85`。
-
-方向与评估表一致：冷主吃 control/survive、暖主吃 support/anchor、暖 B 吃 offense/control，但八维模型额外有 `reach`（距离/射程）与 `fragile`（位置风险），这是评估表的 `O`/`D`/`S` 没有单独拆出的量。
-
-### 4.4 引擎位置分公式
+### 4.3 引擎位置分公式
 
 ```text
 PositionScore(g, p) =
+    0.5 × tagSlotFit(g, slot)          ← 标签层
+  + Synergy(g, team)
+  + Matchup(g, slot, rival)
+
+PositionScore(g, p) =                  ← 回退层（表里没有该武将）
     POSITION_BASE[slot]
   + 0.85 × Σ_d POSITION_WEIGHTS[slot][d] × traits(g)[d]
   + ROLE_SLOT_BIAS[role][slot]
   + SLOT_OVERRIDE[g][slot]
   + Synergy(g, team)
-  + Matchup(g, p, rival)
+  + Matchup(g, slot, rival)
 ```
 
-- `ROLE_SLOT_BIAS`：定位与座位的固有冲突。肉盾坐主帅为负（冷主 −8、暖主 −11），菜刀坐主帅为 −4；个体确有控制/辅助能力时由 `SLOT_OVERRIDE` 补回。
-- `SLOT_OVERRIDE`：只记录定位与技能修正解释不了的个体偏离；没有校准证据时不要新增。
+- `slot`：统率三军用 `faction + position` 推；欢乐成双 / 斗地主由 `PositionContext.slot` 显式传入
+  （`pairSeat1..4`、`landlord`、`farmerFirst`、`farmerSecond`）。
 - `Synergy`：与己方已选武将的 `synergyWeight` 累加，主帅位 ×0.8，封顶 12。
 - `Matchup`：
-  - 主帅：`clamp((guard + survive − pick('offense')) × 0.12, −2, 2)`；冷方 `guard = control`，暖方 `guard = support`。
-  - 冷 A / 暖 B：`clamp((offense − pick('survive')) × 0.25, −2.5, 2.5)`。
-  - 冷 B / 暖 A：`clamp((offense + 0.5 control − pick('survive') − 0.5 pick('control')) × 0.18, −2.5, 2.5)`。
-  - `pick` 默认取对手平均；`matchupModel: 'worst'` 时取每一项的最大值，供布阵 minimax 使用。
+  - 主帅（冷主 / 暖主）：`clamp((guard + S − pick(O)) × 0.12, −2, 2)`；冷主 `guard = C`，暖主 `guard = G`。
+  - 先手边锋（冷 A / 暖 B / 欢乐 1、3 号位 / 地主 / 农民先动）：`clamp((O − pick(S)) × 0.25, −2.5, 2.5)`。
+  - 其余座位：`clamp((O + 0.5C − pick(S) − 0.5 pick(C)) × 0.18, −2.5, 2.5)`。
+  - `pick` 默认取对手平均；`matchupModel: 'worst'` 取每一项的最大值，供布阵 minimax。
 
-### 4.5 两层如何对应
+### 4.4 生成与维护
 
-| 评估表 | 引擎八维 | 说明 |
+1. 改表（十维 / 维度权重 / 位置分缓存列）；
+2. `npm run tags:gen` 重新生成 `general-tags.ts`；
+3. `npm run check`（`_position-check.ts` 会核对标签覆盖、公式抽样与座位方向）；
+4. 需要重新出引擎报告时再跑 `npm run report:position`。
+
+生成器的硬校验按**四张将池的并集**判：并集里每名 3v3 武将都要有行，表内每行都必须属于其中一张将池；
+生成物只取乱斗池的行（原因见上）。
+缓存列不一致只告警不阻断，因为**引擎以「维度权重 + 公式」为准**：缓存列是表内的便利值，
+复制行时容易忘记改分母，或者权重行改过后没有重算。
+
+> 当前已知：`暖色先动边锋适配性` 整列比公式低 10%（分母写成了 44，而该行 `Σ|w|` 是 40）。
+> 对比该列时以权重行为准；`_position-check.ts` 的抽样断言避开了这一列。
+
+### 4.5 回退层与评估表的对照
+
+回退层为「表里有行但还没进代码」的武将服务（统率三军三池，加池外李通 / 严颜），它和评估表的对应关系仍是近似：
+
+| 评估表 | 回退八维 | 说明 |
 | --- | --- | --- |
 | S | survive | 直接对应 |
 | O | offense | 直接对应 |
@@ -269,11 +260,8 @@ PositionScore(g, p) =
 | K | anchor | 长线/阵型价值 |
 | — | reach | 引擎额外拆出的距离/射程维度，评估表的 O/D 间接表达 |
 
-这不是逐项等式，而是维护时的对照。评估表调整后，是否需要改引擎，按以下规则判断：
-
-- 只改“这名武将的长期能力画像”，不影响选将结论 → 不改引擎；
-- 改变它在主帅/边锋的相对排序 → 改 `POSITION_ROLE_BY_ID`、`GENERAL_TRAIT_ADJUST` 或 `SLOT_OVERRIDE` 中的一处；
-- 改变所有同定位武将的方向 → 才考虑改 `ROLE_TRAITS` 或 `POSITION_WEIGHTS`，并先跑 A/B。
+新增武将时优先在 xlsx 补十维；没进代码（乱斗池之外）的武将仍需要在 `POSITION_ROLE_BY_ID` / `GENERAL_TRAIT_ADJUST`
+里保留回退口径。
 
 ## 5. 抓将：边际部署价值
 
@@ -302,15 +290,17 @@ PickScore(g) =
   + Synergy(g, 己方已选)
   + Denial(g, 对手已选)
   + Composition(g, 己方已选)
-  + Counter(g, 对手已选, 阵营)
-  + 0.5 × (TeamValue(己方 ∪ {g}) − TeamValue(己方))
+  + Counter(g, 对手已选, 座位)
+  + 0.5 × position(g)
 ```
 
+- `position`：统率三军取「加入后最佳三人部署的提升」（`pickValue().deployGain`）；
+  欢乐成双 / 斗地主座位固定、不部署，直接取该座位的标签位置分（0–35）。
 - `Base`：`scoreGeneral`，体力 ×10 + 技能权重 + 技能类型，3 血额外 −6；衍生技（觉醒/获得）也计入。
 - `Synergy`：`synergyWeight` 累加，封顶 12。
 - `Denial`：对手已有搭档时，抢走其缺的一半；`min(10, round(best × 1.2))`。
 - `Composition`：缺输出/辅助时 +14；同定位堆叠每项 −3。
-- `Counter`：候选在三个位置上对对手的最优 `matchup` × 1.5，可正可负。
+- `Counter`：候选在对手阵容下的最优 `matchup` × 1.5；统率按三个位置取最大，固定席位直接取该座位。
 - 位置项系数 **0.5**：位置分只做同强度下的排序修正，不能盖过武将强度与抢人价值。
 
 `aiDraftRaw` 还加一步对手下一抓的预判：
@@ -361,10 +351,14 @@ DeployScore(assignment) = Σ_{i=1..3} PositionScore(g_i, p_i)
 `positionScore` 返回：
 
 ```ts
-{ position, slot, role, total, base, traitFit, roleBias, override, synergy, matchup, faction, reasons }
+{ position, slot, source, role, total, base, traitFit, roleBias, override,
+  synergy, matchup, faction, reasons, tagScore }
 ```
 
-`reasons` 是中文短句，例如“冷主帅：先手限制暖二连，控制/阻断/防御优先”“定位：控制”“定位适配 -4”“位置先验 +4”“与已选配合 +8.0”“对位修正 +1.2”。这些可以直接进选将提示或复盘报告。
+- `source`：`'tags'` 表示该武将走了 xlsx 标签层，`'traits'` 表示表里没有、走八维回退；复盘时先看这个字段。
+- `tagScore`：表内口径位置分（0–100），只在 `source === 'tags'` 时有值；`traitFit` 是引擎统一分母后的 0–35 项。
+- `reasons` 是中文短句，例如“冷主帅：先手限制暖二连，控制/阻断/防御优先”“定位：控制”
+  “标签位置分 59.5/100（统率冷主）”“与已选配合 +8.0”“对位修正 +1.2”。
 
 ### 7.2 与复盘体系衔接
 
@@ -374,7 +368,8 @@ DeployScore(assignment) = Σ_{i=1..3} PositionScore(g_i, p_i)
   - 选将卡片角标显示“推荐位置：主帅/前锋 A/前锋 B”；
   - 部署面板每个槽位显示该武将在此位置的分数与前三项理由；
   - 点击分数可复制复盘 ID，沿用现有剪贴板链路。
-- `docs/position-scores.md` 是 `npm run report:position` 生成的引擎八维报告，不是评估表的 13 位置分；两者不要混读。
+- `docs/reports/position-scores.md` 是 `npm run report:position` 生成的引擎报告（乱斗池走标签层、表外走八维回退，表尾标明来源人数），
+  分母已统一到 40，不是评估表的 13 列原始位置分；两者不要混读。
 
 ## 8. 校准流程
 
@@ -420,60 +415,55 @@ DeployScore(assignment) = Σ_{i=1..3} PositionScore(g_i, p_i)
 - `Y..AK` 是 13 个位置分的缓存值，按第 3 节公式重算；`AL` 是 `SUM(Y:AK)/13`。用普通 xlsx 库保存时公式缓存可能丢失，导致不读公式的消费方看到空值；改完要重算受影响行并手算核对 1–2 行。
 - 新增位置时先加「维度权重」行，再加「武将标签」列，最后同步 `AL` 的平均范围；不要只加列不改权重。
 
-## 9. 扩展到其他模式
+## 9. 其他模式：已接入固定席位
 
-当前引擎把“位置集合、位置权重、先手修正、对位映射”写在统率三军常量里，且只接了 6 个统率位置。xlsx 已经给出欢乐成双 4 个位置、斗地主 3 个位置的权重，但 `landlord-draft.ts` / `pair-draft.ts` 目前只调用 `draftScore`，没有传 `faction`/`pickStep`，位置项固定落在冷方口径。
+欢乐成双与斗地主不再借用冷方口径，而是显式传座位：
 
-扩展时建议抽出 `PositionProfile`，不要复制统率常量：
+| 模式 | 座位（`PositionContext.slot`） | 座位来源 |
+| --- | --- | --- |
+| 统率三军 | `coldCommander` / `coldFlankA` / `coldFlankB` / `warmCommander` / `warmFlankA` / `warmFlankB` | `faction + position` 推导 |
+| 欢乐成双 | `pairSeat1` … `pairSeat4` | 1 号位先手，座位号即表内列号 |
+| 斗地主 | `landlord` / `farmerFirst` / `farmerSecond` | 地主先手，农民池 1 先动、2 后动 |
 
-```ts
-interface PositionProfile {
-  slots: string[]
-  weights: Record<string, WeightProfile>
-  base: Record<string, number>
-  seatFacts: (slot: string) => {
-    actionOrder: number
-    distanceToEnemyCommander: number
-    startingHand: number
-  }
-  matchup: (slot: string, rival: GeneralDefinition[], model: 'average' | 'worst') => number
-}
-```
-
-接入步骤：
-
-1. 在 xlsx「维度权重」增加该模式的位置行，并在「武将标签」增加对应位置分列；
-2. 在引擎增加 `SlotKey` / `POSITION_WEIGHTS` / `POSITION_BASE` / 座位事实，不要复用统率的 `reach`/`fragile` 方向；
-3. 七类定位仍按武将 id 映射；模式专属的职责冲突用该模式的 `ROLE_SLOT_BIAS`，不要改全局；
-4. 选将入口传入正确的 `faction`、`pickStep`、`team`、`rival`；
-5. 检查优先写“方向性不变量”（先手位输出型 > 主帅、后手位生存型 > 先手位），点名武将只作回归锚点。
-
-模式职责：
-
-- **斗地主**：地主单核，吃输出与资源，`A`/`O` 权重最高；农民先动吃压制与承伤，农民后动吃收尾与救援。
-- **欢乐成双**：1 号位先手压制，2 号位承伤，3 号位爆发，4 号位保护/续航；不要沿用统率的“主帅即核心”假设。
-- **统率三军**：继续使用 `commander / flankA / flankB` 与冷暖先手规则。
+- 这两个模式**没有部署**：每个座位从自己的池里选将，位置项直接取该座位的位置分，不走三人部署枚举。
+- `pickBestForPool` 接收 `seatSlot` 与该座位阵营（对位项用）；`aiPairDraft` / `aiLandlordDraft` 按座位序号传参，
+  `DraftTrace` 里的候选分也带同一座位，便于复盘。
+- 表内座位职责：
+  - 欢乐成双：1 号位先手压制（A10 O6 C6 S6）、2 号位承伤（S10）、3 号位爆发（A10 O8 S8）、4 号位续航（S10 G6）。
+  - 斗地主：地主单核（A10 O10 C6）、农民先动（A6 O6 S6）、农民后动（A8 O8 S6）。
+- 新增模式时：先在「维度权重」加行、「武将标签」加列 → `npm run tags:gen` → 在 `tag-score.ts` 登记
+  座位映射（与 `pairSlotOfSeat` / `landlordSlotOfSeat` 同形）→ 选将入口传 `slot`。不要另抄一份权重表。
 
 ## 10. 已知限制
 
-- 权重与先验表是人工估计，尚未经过大规模自对弈校准。
+- 权重与十维向量是人工估计，尚未经过大规模自对弈校准；这次只做了「让引擎按表执行」。
+- 位置分是**绝对分**：十维都高的全能型（如界许劭全 7、张裕全 6）在每个座位都排前列，
+  布阵会优先把这类武将放上去，座位差异只在其后调整。若不想让全能型通吃，应在表里压低它的十维，
+  而不是在引擎里加池内归一（那会让“强弱”与“适配”混在一起）。
+- 冷边锋权重 `O` 只有 2（暖边锋是 10）：表内两条边锋口径不对称，引擎按表执行，未做平衡。
 - 对位只用对手名单的平均能力或最坏能力，没有建模对手的具体部署；部署同时暗置，精确对位本来也不可得。
-- 位置评分只影响统率三军的选将/部署，不影响出牌决策；出牌阶段仍由 `ai-policy` / `ai-forecast` 等模块负责。
-- 斗地主/欢乐成双尚未接入位置评分；xlsx 的对应列目前只是评估表口径。
+- 位置评分只影响选将/部署，不影响出牌决策；出牌阶段仍由 `ai-policy` / `ai-forecast` 等模块负责。
+- 表内 13 列位置分只是缓存：`暖色先动边锋适配性` 整列偏低 10%（分母 44 而非 40），引擎按权重行计算。
+- 表覆盖四种模式将池的并集，其中只有乱斗池的行进代码；
+  其余行与池外李通 / 严颜走八维回退，两种来源的分数只是量级对齐，不是同一模型。
 - 主帅 +1 体力上限、暖方主帅起手 5 牌已在规则层生效，评分不重复计算这些数值。
 - 3 血武将的 `fragile` 是位置风险，不是绝对强度；`Base` 里的 3 血 −6 仍保留，两者分别服务“选不选”和“放哪”。
-- 评估表是十维，引擎是八维；两者会随维护产生漂移，检查只覆盖引擎，不能保证表与代码始终一致。
 - `平均分` 混合了 13 个位置与三种模式，不能当强度榜；`Q` 是“配合需求”，高分表示更独立，读表时容易误解。
 
 ## 11. 代码与命令
 
 - 评估表：`docs/武将标签/generals-tags.xlsx`（「武将标签」「维度权重」两个工作表）
-- 定位与先验：`client/src/engine/position-roles.ts`
+- 生成数据：`client/src/engine/general-tags.ts`（勿手改，`npm run tags:gen` 生成）
+- 生成器与 xlsx 读取：`client/scripts/gen-general-tags.mjs` / `client/scripts/lib/xlsx-read.mjs`
+- 标签换算与座位映射：`client/src/engine/tag-score.ts`
+- 回退层定位与先验：`client/src/engine/position-roles.ts`
 - 评分模块：`client/src/engine/position-score.ts`
 - 抓将/部署入口：`client/src/engine/ai-draft.ts`（`draftScore` / `aiDraftRaw`）
+- 固定席位选将：`client/src/modes/HappyPair/pair-draft.ts` / `client/src/modes/FightTheLandlord/landlord-draft.ts`
 - 抓将辅助项：`client/src/engine/ai-respond-helpers.ts`（`synergyBonus` / `denialBonus` / `compositionBonus` / `counterBonus`）
 - 检查：`client/checks/engine/_position-check.ts`
-- 引擎位置报告：`npm run report:position > ../docs/position-scores.md`
+- 重新生成标签：`npm run tags:gen`
+- 引擎位置报告：`npm run report:position > ../docs/reports/position-scores.md`
 - 全量检查：`npm run check`
 - 自对弈冒烟：`node scripts/run-engine-checks.mjs checks/engine/_selfplay.ts 20`
 - 历史对局复盘：`npm run review -- <matchlogs.json> <复盘 ID>`
@@ -483,7 +473,16 @@ interface PositionProfile {
 - 冷暖先手前锋的 A/B 归属；
 - 三人部署恰好 6 种排列；
 - 八人池深度价值高于三人；
-- 定位向量的方向（辅助/菜刀/直伤/控制/肉盾/回复）；
-- 主帅位对控制/防御型更友好、纯输出被压；
-- 先手边锋对输出/节奏型更友好；
+- 标签覆盖（乱斗池每名武将都有标签、表内其余行与池外走回退）、13 个座位权重；
+- 位置分公式抽样（冷主 / 暖 A / 欢乐成双 2 号位）与统一分母换算；
+- 冷主偏好控制、暖主偏好辅助、先手边锋偏好输出；
+- 固定席位方向（2 号位生存型 > 菜刀、地主输出型 > 辅助、农民后动输出型 > 辅助）；
 - 少数点名武将作回归锚点（只用于防止方向翻转，不作为规则来源）。
+
+---
+
+## 相关文档
+
+- 数据生产：[data-general-calibration.md](data-general-calibration.md)（用自对弈给十维取观测值，结果只进 CSV，不自动改表）
+- 数据文件：`武将标签/generals-tags.xlsx`（手工维护）；生成物：`client/src/engine/general-tags.ts`
+- 消费方：[ai-decision-chain.md](ai-decision-chain.md)（选将/部署）、[ai-taunt-vector.md](ai-taunt-vector.md)（威胁分）

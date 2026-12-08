@@ -79,3 +79,10 @@ node scripts/run-engine-checks.mjs checks/modes/FightTheLandlord/_selfplay-ddz.t
 ```
 
 第三个参数为 `oddity` 时开启奇技模式，用于确认授予技能后不会让 AI 卡死。
+
+---
+
+## 相关文档
+
+- 同属选将阶段：[mode-point-pick.md](mode-point-pick.md)（点将）
+- 工程结构与命令：[arch-overview.md](arch-overview.md)

@@ -1,121 +1,8 @@
-# 自对弈验证
+# 自对弈验证：实验记录（2026-11）
 
-三层验证，从“行为有没有变”到“变好还是变坏”：
-
-1. **固定种子回归**：同一批种子跑同一批局面，比较胜负、选将、首个出牌与失误分类。
-2. **自对弈胜率**：按模式统计；斗地主必须分开统计地主胜率与农民胜率。
-3. **失误分类**：只统计规则上明显错误的动作，用错误率下降衡量进展。
-
-## 固定种子回归
-
-```bash
-cd client
-node scripts/run-engine-checks.mjs checks/engine/_regression.ts            # 打印当前结果
-node scripts/run-engine-checks.mjs checks/engine/_regression.ts --write    # 写入基线
-node scripts/run-engine-checks.mjs checks/engine/_regression.ts --check    # 与基线对比
-```
-
-基线文件：`client/scripts/baselines/selfplay.json`。
-
-当前覆盖：
-
-| id | 模式 | 种子 | 关注点 |
-| --- | --- | --- | --- |
-| `3v3-warm` | 统率三军 | 1000 | 暖方先手、选将分支 |
-| `3v3-cool` | 统率三军 | 1001 | 冷方先手、冷四连 |
-| `pair-warm` | 欢乐成双 | 7000 | 暖方集火 |
-| `pair-cool` | 欢乐成双 | 7001 | 冷方集火 |
-| `ddz-landlord` | 斗地主 | 8000 | 地主首回合压制 |
-| `ddz-farmers` | 斗地主 | 8000 | 农民协同 |
-
-对比项：胜方、选将结果、首个出牌的 `key` 与目标、三类失误计数。`steps` 不参与对比，避免长局波动误报。
-
-更新基线的时机：
-
-- 有意改变 AI 目标或选将逻辑，且新结果符合预期；
-- 规则改动导致同一个种子必然走出不同局面，旧基线已失效。
-
-不要为了让 `--check` 变绿而直接覆盖基线；先看差异是否在预期方向。
-
-## 自对弈胜率
-
-```bash
-cd client
-npm run check:selfplay        # 统率三军，20 局
-npm run check:selfplay-pair   # 欢乐成双，20 局
-npm run check:selfplay-ddz    # 斗地主，地主/农民各 20 局
-```
-
-斗地主是不对称模式：地主多 1 点体力上限、多摸牌、有飞扬/跋扈。总体胜率 50% 可能同时意味着“地主偏弱、农民偏强”，所以脚本按 `landlord` / `farmers` 两组分别输出胜率与失败局数。
-
-### 新 AI vs 旧 AI
-
-严格 A/B 用两个 worktree，跑同一批种子：
-
-```bash
-git worktree add .rebon/worktrees/ai-baseline <baseline-commit>
-cd .rebon/worktrees/ai-baseline/client
-npm ci
-npm run check:selfplay
-npm run check:selfplay-pair
-npm run check:selfplay-ddz
-```
-
-当前工作区跑同样命令，对比三组数字。斗地主必须分别看地主/农民两行，不要只比较总数。
-
-只改一处评分或补丁时，也可以用 `ai-variant.ts` 的 patch 做同代码 A/B，避免跨版本环境差异；但跨版本对比仍以 worktree 为准。
-
-## 失误分类
-
-定义在 `client/checks/engine/_mistakes.ts`：
-
-| 类型 | 判定 | 说明 |
-| --- | --- | --- |
-| `missed-kill` | 目标已进入斩杀线，选择的不是伤害牌或酒/铁索前置 | 该杀不杀 |
-| `focus-drift` | 集火目标明确，却去摸牌/上装备，且伤害候选的计划加权分不低于它 | 集火目标漂移 |
-| `landlord-passive` | 地主首回合**整回合**都没有伤害或延时控制 | 地主首轮不压制 |
-| `wasted-negate` | 无懈价值低于策略层门槛 `NEGATE_THRESHOLD`（当前 45），仍然打出 | 无懈换小节奏 |
-| `missed-critical-negate` | 无懈价值 ≥ 85 且团队仍有牌，却选择放弃 | 该拦不拦 |
-| `negate-backfire` | 锦囊已被抵消（打出前 `negatedBefore`）、又不是己方锦囊，仍然打出无懈 | 反制方向判反，把敌方锦囊放回队友身上 |
-| `negate-counter-missed` | 己方锦囊被无懈、团队还有无懈，却选择放弃反制 | 该反制不反制 |
-| `dodge-decline-lethal` | 手里有闪、未触发留闪逻辑，却硬吃致死伤害 | 该闪不闪 |
-
-「反制方向」两个类型靠 `RespondTrace.meta` 的 `negatedBefore` / `counterDirection` 判定，
-方向口径由 `ai-policy.ts` 的 `negateCounterDirection()` 统一产出，与 `negateScore` 共用：
-
-- `none`：锦囊尚未被抵消，按威胁分级评分（不走反制分支）；
-- `favorable`：己方锦囊被敌方无懈，反制回来有利；
-- `backfire`：敌方锦囊已被挡下，反制会让它重新生效，等于把收益还回去。
-
-> 这两个字段必须记录**打出前**的状态。`negateWindow.isCurrentlyNegated` 会被
-> `handleNegateRespond` 翻转，`writeNegateTrace` 在其后才写 trace，所以 trace 里现成的
-> `isCurrentlyNegated` 是打完后的值，不能拿来判方向（F-028 的探针曾因此虚报）。
-> 同时 `negate-counter-missed` 要求 `teamNegates > 0`：团队没牌时放弃是唯一合法选择。
-
-错误率 = 命中数 / 对应阶段决策数。比总胜率更敏感，适合验证“这处改动有没有减少某类失误”。
-
-响应阶段的闪、桃、无懈、拼点与改判由 `RespondTrace` 记录候选与 `meta`；
-自对弈的 `SelfPlayTrace` 允许只带 `respond` 而不带 `play`，两类决策分开统计。
-
-局限：
-
-- 只覆盖规则上明确错误的动作，不评价风格差异（例如主动留牌、提前布防）。
-- `focus-drift` 依赖 `PlayTrace.objective`；目标层没有给出目标时不计。
-- 求桃的“指定付款人”是团队协同策略，不把“后位队友付桃”判为失误。
-
-## 按武将报表
-
-```bash
-cd client
-npm run report:generals -- 100            # 四个将池各 100 局（完整搜索，单局较慢）
-npm run report:generals -- 100 --fast     # 关闭 AI 搜索，适合批量跑样本
-npm run report:generals -- 100 12 brawl   # 只跑乱斗池，出场阈值 12 局
-```
-
-同规则双 AI、随机选将，按将池分别统计每名武将的出场、胜率、存活率、平均残余体力与主帅/前锋分项。
-50% 为无强弱信号基准；出场不足的武将单列。用于发现“武将偏强/偏弱”或“技能 AI 未接好”。
-乱斗池 248 将，同样局数下每将样本远少于 2013 池，需要更大局数才能得到稳定排名。
-最新结果见 `docs/general-selfplay-report.md`。
+> 状态：**已归档的快照流水**，只作追溯，不再维护。
+> 口径（命令、三层验证、失误分类、回归节奏）见 [design/test-selfplay.md](../design/test-selfplay.md)。
+> 文中的池规模、样本量与胜率都是**当时**的数值，将池已变化，不要按当前规模重算。
 
 ## 搜索式 AI 验证（阶段 A）
 
@@ -399,83 +286,8 @@ node scripts/run-engine-checks.mjs checks/engine/_audit.ts --swing --games 1200 
   `macro_pimc: false`（及 `respond_rollout/negate_rollout: false`）关闭搜索做对照，
   并接受“只验证正确性、不验证胜率”的结论。
 
-## 批量自对弈入口（2026-11-16）
 
-给小参数模型用的两条固定流水线；触发词与读文件约束写在仓库根 `AGENTS.md`。
-
-| 目的 | 命令 | 搜索 | 默认规模 | 主要产物 |
-| --- | --- | --- | --- | --- |
-| 轻量自对弈（找崩溃/卡死/拒绝动作） | `npm run selfplay:bug -- --from=2000 --count=200` | 关闭 | 200 局，约 2–3 分钟 | `summary.txt`、`failing.jsonl`、`repro-*.json` |
-| 自对弈复盘（找错手、评估 AI） | `npm run selfplay:review -- --from=3000 --count=4` | 完整 | 4 局，约 5–8 分钟 | `summary.txt`（失误分类+样本）、`summary.json` |
-
-- 单局入口为 `checks/engine/_batch-game.ts`，由 `scripts/batch-selfplay.mjs` 逐局 spawn；
-  每局独立超时（bug 30s / strength 900s），单局卡死不会中断整批。
-- 产物在 `.batch/`（已忽略）。`games.jsonl` 保留每局终局摘要、最后 40 条日志、
-  最近 8 个决策、拒绝动作、失误分类与终局哈希；模型只需读 `summary.txt` 和单个复现文件。
-- 复现：`npm run repro -- --seed=2007 --pool=classic2013 --fast --dump=.batch/repro-2007.json`；
-  单步复盘加 `--focus-step=N`，输出该步全部候选与搜索预算。
-- `--repeat=2` 用同种子跑两遍并比较终局哈希，用于发现不确定性。
-- 退出码只在 0 卡死/异常/超时/崩溃/协议错误、确定性一致且拒绝动作不超过
-  `--allow-rejected`（默认 0）时为 0。
-
-## 回归节奏
-
-1. 改 AI 前：`--write` 存一份基线，跑三组胜率。
-2. 改 AI 后：`npm run check` → `--check` → 三组胜率。
-3. 看差异：预期方向内的变化才更新基线；胜率提升但某类失误上升，要单独说明。
-
-## 搜索观测口径（分阶段 + 胜率区间）
-
-`summary.json` 与 `games.jsonl` 里每局都带 `search.byPhase`、`search.byMacro`、
-`mistakesByPhase`、`experimentFires`，批次层由 `scripts/batch-selfplay.mjs` 同名聚加，
-`summary.txt` 输出 `分阶段：`、`宏线：` 两行。字段定义在 `src/engine/search-stats.ts`。
-
-阶段归桶（`phaseOfDecision`）：
-
-| 桶 | 来源 | 说明 |
-| --- | --- | --- |
-| 准备 / 判定 / 摸牌 / 出牌 | `turnPhase` 原值 | 只在出牌决策上有意义 |
-| 弃牌 | `DiscardTrace`（`discard` 字段） | 只有真正溢出上限时才记录 |
-| 响应 | 待响应窗口（`window='respond'`） | 与无懈共用 `RespondTrace`，必须按窗口分开 |
-| 无懈 | 无懈窗口（`window='negate'`） | 同上 |
-
-统计口径：
-
-- **改写率 = `swaps / searches`**，分母只算真正进入搜索的决策；
-  没进搜索的决策只进 `decisions`，不摊薄改写率。
-- **每决策代表数 = `reps / searches`**，`marginSum` 是首选与次选分差合计。
-- **出牌搜索**按 `search.details` 累加宏线：`reps`（被选为代表）、`chosen`（最终执行）、
-  `priorSum`（规则先验）、`medianSum/medianCount`（推演中位数）。用来回答
-  “哪条宏线真正决定结果”，而不是只看总改写率。
-- **弃牌决策**（`DiscardTrace`）：`excess` 是溢出张数，`candidates` 给出每张手牌的
-  保留价值与是否被弃。用来回答“弃牌有没有丢错牌”，不进 `searches`。
-- **响应/无懈搜索**（`RespondTrace.search`）：窗口里只有「当前动作 / 放弃」两个候选，
-  所以 `reps` 恒为 2；`baseKey` 是规则层选择，`chosenKey` 是最终执行，`swapped`
-  表示推演推翻了规则层；`margin` 是两个候选的推演差。字段名与 `PlayTrace.search`
-  同形，`byPhase` 的改写率因此可以跨阶段比较。
-- **胜率区间**用 Wilson 95%（`scripts/lib/stats.mjs`）：`decided = warm 胜 + cool 胜`，
-  平局不进分母；`summary.txt` 的 `胜率` 行同时打印区间与有效局数，
-  样本量 < 20 时区间宽度会超过 20 个百分点，不能据此判定强弱。
-
-已知缺口（写统计前先确认，别把手表当尺子）：
-
-- `prepare`/`judge`/`draw` 没有决策轨迹：AI 只在 `ACTION` 阶段报价，
-  这三个桶的 `decisions` 恒为 0，不代表没决策。
-- 弃牌只在 `excess > 0` 时记一条轨迹；空弃牌阶段不计数，
-  所以“弃牌决策数”是“真的弃过牌的回合数”，不是弃牌阶段总回合数。
-- 响应/无懈只有两处推演（闪/杀响应、无懈窗口）带遥测；拼点、改判、
-  分段选择等其它 pending 仍只有规则分，`searches` 为 0。
-- 搜索只改写排序、不改写动作合法性；`swaps` 统计的是“规则首选被推翻”，
-  与胜负没有必然关系，判定收益仍要看成对种子的胜率区间。
-
-校验方式：
-
-```bash
-cd client
-npm run check                                    # 含 checks/engine/_checks-ai.ts 的搜索观测断言
-node scripts/batch-selfplay.mjs --profile=bug --from=2400 --count=2 --out=.batch/verify-stats
-node -e "const s=require('./.batch/verify-stats/summary.json'); console.log(s.search.byPhase, s.winRate)"
-```
+## 搜索实测与调参（2026-11-18 起）
 
 ### 实测一局（seed 2500，完整搜索）
 
@@ -864,8 +676,8 @@ p50 / p95 / max，并按简单（≤5s）/ 复杂（≤15s）分组核对口径�
 | top-k | 3 | 简单 | 275ms | 301ms | 301ms | 0 |
 | deep | 1 | 复杂 | 4939ms | 4939ms | 4939ms | 0 |
 
-- 关键档强制把敌方压到 1 血触发斩杀窗口；不这么做会整轮都落在常规档（旧脚本正是因为
-  只取残局末尾快照、候选不足两条宏线，`search` 恒为 null，见 F-015）。
+- 关键档强制把敌方压到 1 血触发斩杀窗口；不这么做会整轮都落在常规档（只取残局末尾快照、
+  候选不足两条宏线时，`search` 恒为 null）。
 - 深档实测节点 5280，未越过当时的 `DECISION_NODE_CAP.complex = 5400`（该上限已随 20 秒口径放宽到 7200）。
 - 命令：`node scripts/run-engine-checks.mjs checks/engine/_budget-bench.ts --runs=2 --picks=3`。
 
@@ -883,7 +695,7 @@ p50 / p95 / max，并按简单（≤5s）/ 复杂（≤15s）分组核对口径�
 
 | 命令 | 结果 |
 | --- | --- |
-| `npm run check` | 通过（台账 F-001…F-015 编号检查也在其中） |
+| `npm run check` | 通过（75 片，清单见 `client/checks-manifest.json`） |
 | `npm run check:selfplay:fast` | 20 局：暖 12 / 冷 8，失败 0，拒绝动作 0，maxSteps 726 |
 | `npm run check:regression` | 通过（失误分类仅 `landlord-passive=1`，其余 0） |
 | `_audit.ts --fingerprint` | 通过：`--dump` + `--against` 4 局全搜索，两次逐局一致（winner / steps / 日志全文哈希全同，270s） |
@@ -931,7 +743,7 @@ p50 / p95 / max，并按简单（≤5s）/ 复杂（≤15s）分组核对口径�
 | balance_ext | 60 | 57 | 2 | 0 | 1 |
 | brawl | 248 | 150 | 34 | 11 | 53 |
 
-明细见 `docs/audit/upstream-ai-coverage.md`（每将状态、上游文件、待补技能）。
+明细由 `node client/scripts/audit/upstream-ai-inventory.mjs` 在本地生成 `docs/reports/audit/upstream-ai-coverage.md`（生成物不入库）。
 token 命中只说明「引用过」，不保证吸收得对；正确性仍要靠逐将 A/B 与实战回归。
 
 #### 数值表：生成的 TS 表与归属
