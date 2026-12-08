@@ -17,6 +17,7 @@ import { cardFullName, isStabSlash } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, type SkillHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral, recoverHp, seatOrderFrom } from './base'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { drawForGeneral, removeCardFromHandOrEquip } from './damage'
 
 export interface HuatuoSpDeps {
@@ -66,7 +67,7 @@ const runMiehai: SkillHandler = (state, general, data) => {
     if (!target?.alive) return { error: '请选择一名其他角色' }
     if (target === general) return { error: '不能对自己使用【杀】' }
     // 先把会被引擎拒掉的两种情况拦在支付之前：空城 / 謇谔②（抵消牌后本回合不能再成为目标）
-    if (hasSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0) {
+    if (kongchengBlocksTarget(target)) {
         return { error: `【${getGeneralName(target)}】发动【空城】，不能被【杀】指定` }
     }
     if (target.jianEImmuneThisTurn === true) {

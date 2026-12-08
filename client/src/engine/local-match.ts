@@ -13,6 +13,7 @@ import {
 import { createDeck, getDeckPreference, shuffleDeck } from './cards'
 import { deckMetaFromDeck } from './deck-meta'
 import { addLog, createGeneralInstance } from './game-state'
+import { initGameActions } from './game-actions/lifecycle'
 import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerBrawl28GameStart } from './game-actions/setup'
 import { initCangzhuoRecords } from './game-actions/new-brawl-skills'
 import { initXujingShangyu } from './game-actions/brawl6-skills'
@@ -39,6 +40,8 @@ export function createLocalMatch(
     skillLimitRule?: SkillLimitRule,
     weaponEnhance?: boolean,
 ): GameState {
+    // 两段式装配：所有表 / 包模块求值完之后再登记一次（见 docs/log/2026-12-09-index-wiring.md §12）
+    initGameActions()
     setRandomSeed(seed)
     const humanSide = hotseat ? Faction.WARM : humanFaction
     const aiFaction = humanSide === Faction.WARM ? Faction.COOL : Faction.WARM

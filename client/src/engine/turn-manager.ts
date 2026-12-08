@@ -26,7 +26,7 @@ export { runTurnStart } from './turn-start-phase'
 export { finishJudgePhaseAndContinue, notifyDrawPhaseSkipped } from './turn-phase-flow'
 export { beginActionPhase, beginExtraActionPhase } from './turn-action-phase'
 import { initTurnDiscardPhase, maybeSkipDiscardPhase, enterDiscardPhaseOrSkip, continueAfterYanyu, continueAfterZhouxuan, proceedAfterShuomeng, enterDiscardPhase, handleDiscard, finishDiscardPhaseTail, maybeQiaobian, resolveNishouSwaps, swapQingzhongHands, isEquipMaxOverall, equipCountOf } from './turn-discard-phase'
-export { enterDiscardPhaseOrSkip, continueAfterYanyu, continueAfterZhouxuan, proceedAfterShuomeng, enterDiscardPhase, handleDiscard, finishDiscardPhaseTail, swapQingzhongHands } from './turn-discard-phase'
+export { enterDiscardPhaseOrSkip, continueAfterYanyu, continueAfterZhouxuan, proceedAfterShuomeng, enterDiscardPhase, handleDiscard, finishDiscardPhaseTail, finishDiscardPhaseIfSettled, swapQingzhongHands } from './turn-discard-phase'
 import { initTurnJudgePhase, maybeChigang, startJudgePhase, maybeGuixiang, runJudgePhase, processNextJudge, continueDelayedTrickJudge, nextJudgeReceiver, maybeQinxue, resolveJudge, hasBlackCard, judgeInterveneSkillName, findJudgeIntervenor, continueJudgePhase, checkTiandu } from './turn-judge-phase'
 export { startJudgePhase, continueDelayedTrickJudge, judgeInterveneSkillName, findJudgeIntervenor, continueJudgePhase } from './turn-judge-phase'
 import { initTurnEndPhase, runEndPhaseSkills } from './turn-end-phase'
@@ -453,7 +453,7 @@ export function continueTurnFromJudge(
  * 知命（谯周）：准备阶段或弃牌阶段结束时摸一张牌，然后可将一张牌置于牌堆顶。
  * 返回 true 表示已入队“置顶”询问，当前流程需等待响应。
  */
-function triggerZhiming(
+export function triggerZhiming(
     state: GameState,
     general: GeneralInstance,
     timing: 'prep' | 'discard',
@@ -479,7 +479,7 @@ function triggerZhiming(
 }
 
 /** 星卜（谯周）不大于1：准备阶段弃置一张手牌 */
-function triggerXingbuPrepDiscard(state: GameState, general: GeneralInstance): boolean {
+export function triggerXingbuPrepDiscard(state: GameState, general: GeneralInstance): boolean {
     if ((general.prepDiscardPending ?? 0) <= 0) return false
     general.prepDiscardPending = 0
     addLog(state, `【${getGeneralName(general)}】的【星卜】生效：弃置一张手牌`)
@@ -757,7 +757,7 @@ export function resolveXiaoguo(state: GameState, yuejin: GeneralInstance, target
  * 飞扬（斗地主地主技）：判定阶段开始时，若判定区有牌，可弃2张手牌再弃置判定区一张牌。
  * @returns true 表示已压入询问，调用方应直接返回等待响应
  */
-function maybeFeiyang(state: GameState, general: GeneralInstance): boolean {
+export function maybeFeiyang(state: GameState, general: GeneralInstance): boolean {
     if (state.mode !== GameMode.DOUDIZHU) return false
     if (!hasSkillById(general, 'doudizhu_feiyang')) return false
     if (general.judgeZone.length === 0) return false
@@ -801,7 +801,7 @@ export function continueEndPhase(state: GameState): void {
  * 列表，所以每个被替换的阶段在这里各自显式续接；「跳过该阶段」与「结束本阶段」分开，
  * 否则被替换的摸牌阶段会连正常的出牌阶段也一起吞掉。
  */
-function resumeGuixiangPhase(state: GameState, general: GeneralInstance): void {
+export function resumeGuixiangPhase(state: GameState, general: GeneralInstance): void {
     const replaced = general.guixiangResumePhase
     general.guixiangResumePhase = undefined
     if (!replaced || !general.alive) {
@@ -861,7 +861,7 @@ function resumeGuixiangPhase(state: GameState, general: GeneralInstance): void {
 /** 装备区有牌且数量为全场最多（奋励） */
 /** 手牌数是否为全场最少（并列最少也算，罪论） */
 /** 检查武将是否拥有某技能（含原生技能 + 觉醒后获得的技能） */
-function factionName(f: Faction): string {
+export function factionName(f: Faction): string {
     return f === Faction.WARM ? '暖色方' : '冷色方'
 }
 
@@ -873,7 +873,7 @@ function suitName(suit: CardSuit): string {
 }
 
 /** 良姻②（周妃）：有牌从游戏外（武将牌上等）进入角色手牌区时询问 */
-function triggerLiangyinIn(state: GameState): void {
+export function triggerLiangyinIn(state: GameState): void {
     for (const ly of state.generals) {
         if (!ly.alive || !hasSkillById(ly, 'zhoufei_liangyin')) continue
         if (ly.skillsUsedThisTurn.includes('zhoufei_liangyin_in')) continue

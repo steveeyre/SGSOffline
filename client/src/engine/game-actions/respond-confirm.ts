@@ -7,7 +7,7 @@
 import { cardDisplayName, cardFullName } from '../card-utils'
 import { noteDeckDraws } from '../combat-stats'
 import { drawCards } from '../deck'
-import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
+import { addLog, getActiveGeneral, getAttackRange, getHandLimit } from '../game-state'
 import { getGeneralName } from '../generals'
 import { DeferredTrickEffect } from '../negate'
 import { PendingContext, pendingCtx } from '../pending-context'
@@ -27,64 +27,64 @@ import { restoreOriginalCard } from './responses/shared'
 import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 
 export interface initRespondConfirmDeps {
-    ZHENLIE_TRICK_NAMES: any
-    advanceTurnGuarded: any
-    applyXuanzhuResponse: any
-    beginActionPhase: any
-    blockedByQianxi: any
-    calcKillDamage: any
-    confirmCaseYangzhongJueTuKeep: any
-    continueFromPrepPhase: any
-    continueTurnFromJudge: any
+    ZHENLIE_TRICK_NAMES: typeof import('./skill-core').ZHENLIE_TRICK_NAMES
+    advanceTurnGuarded: typeof import('./skill-core').advanceTurnGuarded
+    applyXuanzhuResponse: typeof import('./respond-tail').applyXuanzhuResponse
+    beginActionPhase: typeof import('../turn-action-phase').beginActionPhase
+    blockedByQianxi: typeof import('./respond-tail').blockedByQianxi
+    calcKillDamage: typeof import('./respond-tail').calcKillDamage
+    confirmCaseYangzhongJueTuKeep: typeof import('./respond').confirmCaseYangzhongJueTuKeep
+    continueFromPrepPhase: typeof import('../turn-manager').continueFromPrepPhase
+    continueTurnFromJudge: typeof import('../turn-manager').continueTurnFromJudge
     continueYingtuGive: any
-    drawTwoCount: any
-    enterDiscardPhaseOrSkip: any
-    finishDiscardPhaseTail: any
-    finishDrawPhaseAfterXunxun: any
-    finishJudgePhaseAndContinue: any
-    finishTurn: any
-    fuqiBlocksResponse: any
-    markBasicUsed: any
-    maybeDoubleSwords: any
-    maybeWenyangQuedi: any
-    proceedAfterShuomeng: any
-    resumeShuomengPhase: any
-    resolveSkillOption: any
-    slashDamageOpts: any
-    startBinglin: any
-    startJudgePhase: any
-    startXiaofanResponse: any
-    triggerJianjiang: any
+    drawTwoCount: typeof import('./skill-core').drawTwoCount
+    enterDiscardPhaseOrSkip: typeof import('../turn-discard-phase').enterDiscardPhaseOrSkip
+    finishDiscardPhaseTail: typeof import('../turn-discard-phase').finishDiscardPhaseTail
+    finishDrawPhaseAfterXunxun: typeof import('../turn-manager').finishDrawPhaseAfterXunxun
+    finishJudgePhaseAndContinue: typeof import('../turn-phase-flow').finishJudgePhaseAndContinue
+    finishTurn: typeof import('../turn-finish').finishTurn
+    fuqiBlocksResponse: typeof import('./skill-core').fuqiBlocksResponse
+    markBasicUsed: typeof import('./card-play-tail').markBasicUsed
+    maybeDoubleSwords: typeof import('./card-play').maybeDoubleSwords
+    maybeWenyangQuedi: typeof import('./card-play').maybeWenyangQuedi
+    proceedAfterShuomeng: typeof import('../turn-discard-phase').proceedAfterShuomeng
+    resumeShuomengPhase: typeof import('../turn-manager').resumeShuomengPhase
+    resolveSkillOption: typeof import('./respond').resolveSkillOption
+    slashDamageOpts: typeof import('./card-play').slashDamageOpts
+    startBinglin: typeof import('./card-play').startBinglin
+    startJudgePhase: typeof import('../turn-judge-phase').startJudgePhase
+    startXiaofanResponse: typeof import('./respond-tail').startXiaofanResponse
+    triggerJianjiang: typeof import('./card-play-tail').triggerJianjiang
 }
 
-let ZHENLIE_TRICK_NAMES: any
-let advanceTurnGuarded: any
-let applyXuanzhuResponse: any
-let beginActionPhase: any
-let blockedByQianxi: any
-let calcKillDamage: any
-let confirmCaseYangzhongJueTuKeep: any
-let continueFromPrepPhase: any
-let continueTurnFromJudge: any
-let continueYingtuGive: any
-let drawTwoCount: any
-let enterDiscardPhaseOrSkip: any
-let finishDiscardPhaseTail: any
-let finishDrawPhaseAfterXunxun: any
-let finishJudgePhaseAndContinue: any
-let finishTurn: any
-let fuqiBlocksResponse: any
-let markBasicUsed: any
-let maybeDoubleSwords: any
-let maybeWenyangQuedi: any
-let proceedAfterShuomeng: any
-let resumeShuomengPhase: any
-let resolveSkillOption: any
-let slashDamageOpts: any
-let startBinglin: any
-let startJudgePhase: any
-let startXiaofanResponse: any
-let triggerJianjiang: any
+let ZHENLIE_TRICK_NAMES: initRespondConfirmDeps['ZHENLIE_TRICK_NAMES']
+let advanceTurnGuarded: initRespondConfirmDeps['advanceTurnGuarded']
+let applyXuanzhuResponse: initRespondConfirmDeps['applyXuanzhuResponse']
+let beginActionPhase: initRespondConfirmDeps['beginActionPhase']
+let blockedByQianxi: initRespondConfirmDeps['blockedByQianxi']
+let calcKillDamage: initRespondConfirmDeps['calcKillDamage']
+let confirmCaseYangzhongJueTuKeep: initRespondConfirmDeps['confirmCaseYangzhongJueTuKeep']
+let continueFromPrepPhase: initRespondConfirmDeps['continueFromPrepPhase']
+let continueTurnFromJudge: initRespondConfirmDeps['continueTurnFromJudge']
+let continueYingtuGive: initRespondConfirmDeps['continueYingtuGive']
+let drawTwoCount: initRespondConfirmDeps['drawTwoCount']
+let enterDiscardPhaseOrSkip: initRespondConfirmDeps['enterDiscardPhaseOrSkip']
+let finishDiscardPhaseTail: initRespondConfirmDeps['finishDiscardPhaseTail']
+let finishDrawPhaseAfterXunxun: initRespondConfirmDeps['finishDrawPhaseAfterXunxun']
+let finishJudgePhaseAndContinue: initRespondConfirmDeps['finishJudgePhaseAndContinue']
+let finishTurn: initRespondConfirmDeps['finishTurn']
+let fuqiBlocksResponse: initRespondConfirmDeps['fuqiBlocksResponse']
+let markBasicUsed: initRespondConfirmDeps['markBasicUsed']
+let maybeDoubleSwords: initRespondConfirmDeps['maybeDoubleSwords']
+let maybeWenyangQuedi: initRespondConfirmDeps['maybeWenyangQuedi']
+let proceedAfterShuomeng: initRespondConfirmDeps['proceedAfterShuomeng']
+let resumeShuomengPhase: initRespondConfirmDeps['resumeShuomengPhase']
+let resolveSkillOption: initRespondConfirmDeps['resolveSkillOption']
+let slashDamageOpts: initRespondConfirmDeps['slashDamageOpts']
+let startBinglin: initRespondConfirmDeps['startBinglin']
+let startJudgePhase: initRespondConfirmDeps['startJudgePhase']
+let startXiaofanResponse: initRespondConfirmDeps['startXiaofanResponse']
+let triggerJianjiang: initRespondConfirmDeps['triggerJianjiang']
 
 export function initRespondConfirm(deps: initRespondConfirmDeps): void {
     ZHENLIE_TRICK_NAMES = deps.ZHENLIE_TRICK_NAMES
@@ -136,6 +136,16 @@ export function handleConfirmDecline(
             startJudgePhase(state);
         }
         return;
+    }
+    if (ctx.skillId === "dengai_tuntian") {
+        // 弃牌阶段里弃【杀】触发的屯田：玩家放弃判定也要把弃牌阶段收尾
+        if (ctx.tuntianDiscardPhase && state.pendingResponseQueue.length === 0) {
+            const discarder = getActiveGeneral(state)
+            if (discarder && discarder.alive && discarder.hand.length <= getHandLimit(discarder)) {
+                finishDiscardPhaseTail(state)
+            }
+        }
+        return
     }
     if (ctx.skillId === "yangzhong_zu_juetu_keep") {
         // 绝途是锁定技，玩家点了放弃也照常结算：按花色各留一张，然后继续问弃牌者

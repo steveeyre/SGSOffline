@@ -34,20 +34,20 @@ import { bumpTdRound, isTdBattle, nextTdSeat } from '../modes/TowerDefense/td-tu
 import { duduanContinue } from './turn-duduan'
 
 export interface TurnAdvanceDeps {
-    startNewRound: any
-    factionName: any
-    maybeFeiyang: any
-    expirePingjian: any
-    maybeZhuri: any
-    syncCardState: any
+    startNewRound: typeof import('./turn-manager').startNewRound
+    factionName: typeof import('./turn-manager').factionName
+    maybeFeiyang: typeof import('./turn-manager').maybeFeiyang
+    expirePingjian: typeof import('./game-actions/index').expirePingjian
+    maybeZhuri: typeof import('./game-actions/skill-core').maybeZhuri
+    syncCardState: typeof import('./game-actions/skill-core').syncCardState
 }
 
-let startNewRound: any
-let factionName: any
-let maybeFeiyang: any
-let expirePingjian: any
-let maybeZhuri: any
-let syncCardState: any
+let startNewRound: TurnAdvanceDeps['startNewRound']
+let factionName: TurnAdvanceDeps['factionName']
+let maybeFeiyang: TurnAdvanceDeps['maybeFeiyang']
+let expirePingjian: TurnAdvanceDeps['expirePingjian']
+let maybeZhuri: TurnAdvanceDeps['maybeZhuri']
+let syncCardState: TurnAdvanceDeps['syncCardState']
 
 export function initTurnAdvance(deps: TurnAdvanceDeps): void {
     startNewRound = deps.startNewRound

@@ -26,6 +26,8 @@ import {
     grantWuyiSkills, maybeDangchenExtra, maybeHongyaDefer, maybeYihunDraw, noteGuquUsed,
     noteWuyiBasic, noteZhenyiUsedName, quHandCardBlocked,
 } from './brawl28-skills'
+import { liubaOwnerIndex } from '../liuzhuan-predicates'
+import { wumouPay } from '../fanxin-predicates'
 
 /** 用牌入口用到的 index.ts 私有分发函数（签名由调用处约束，这里只保证可调用） */
 export interface CardUseDeps {
@@ -116,9 +118,9 @@ export function handleUseCardImpl(
     }
     // 中流（族王沈）：使用非同族角色的手牌后，武将牌上的技能视为未发动过
     maybeWangchenZhongliu(state, general, card)
-    // 流转（刘巴）：其他角色本回合于摸牌阶段外获得的牌，无法对刘巴使用
+    // 流转（刘巴）：其他角色本回合于摸牌阶段外获得的牌，无法对刘巴使用（判据见 liuzhuan-predicates）
     if (card.liubaBlockTurn !== undefined && card.liubaBlockTurn === state.turnSerial) {
-        const liubaIdx = state.generals.findIndex(g => g.alive && hasSkill(g, 'liuba_liuzhuan'))
+        const liubaIdx = liubaOwnerIndex(state)
         if (liubaIdx >= 0 && targets.some(t => state.generals.indexOf(t) === liubaIdx)) {
             for (let i = targets.length - 1; i >= 0; i--) {
                 if (state.generals.indexOf(targets[i]) === liubaIdx) targets.splice(i, 1)
@@ -541,15 +543,9 @@ export function handleUseCardImpl(
     if (!data.extra?.__hongyaResume
         && maybeHongyaDefer(state, general, card, targets, data.extra, data.targetIndices ?? [])) return
 
-    // 无谋（燔心授予的技能）：使用非延时锦囊须弃1枚“暴怒”，否则此牌无效
-    if (card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
-        && hasSkill(general, 'shenlvbu_wumou')) {
-        if ((general.fanxinBaoNu ?? 0) <= 0) {
-            return { error: '【无谋】：没有“暴怒”标记，此牌无效' }
-        }
-        general.fanxinBaoNu = (general.fanxinBaoNu ?? 0) - 1
-        addLog(state, `【${getGeneralName(general)}】【无谋】弃1枚“暴怒”`)
-    }
+    // 无谋（燔心授予的技能）：使用非延时锦囊须弃1枚“暴怒”，否则此牌无效（判据见 fanxin-predicates）
+    const wumouErr = wumouPay(state, general, card)
+    if (wumouErr) return { error: wumouErr }
 
     // 顾曲（谋周瑜）：手牌中有“阙”的其他角色只能使用“阙”
     const guquBlocked = quHandCardBlocked(state, general, card)

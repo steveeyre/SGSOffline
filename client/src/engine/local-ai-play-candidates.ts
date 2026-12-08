@@ -876,6 +876,30 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 useSkill('ganning_shen_poxi', [pxFoe.index]))
         }
     }
+    // 晖云（胡班）：把一张手牌当【火攻】砸向有手牌的目标。只在目标残血（≤2）时赌这一张，
+    // 亮牌后的「摸 / 交牌 / 重铸」二选一已有应答策略，缺的就是这个报价。
+    if (knowsSkill(active, 'huban_huiyun') && (active.huiyunTurn ?? -1) !== (state.turnSerial ?? 0)
+        && hand.length >= 2) {
+        const hyFoe = enemies
+            .filter(({ g }) => g.alive && g.hand.length > 0 && g.hp <= 2)
+            .sort((a, b) => a.g.hp - b.g.hp)[0]
+        const hyCard = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (hyFoe && hyCard) {
+            offer('huban_huiyun', 44 + (hyFoe.g.hp === 1 ? 8 : 0), ['burst'], () =>
+                useSkill('huban_huiyun', [hyFoe.index], [hyCard.id]))
+        }
+    }
+    // 联诛（吴匡）：手牌不到 5 张时把张数调到 5 等于纯白摸（内层只挑比自己当前手牌大的档）。
+    if (knowsSkill(active, 'wukuang_lianzhu') && (active.wukuangTurn ?? -1) !== (state.turnSerial ?? 0)) {
+        const ljSizes = [1, 3, 5]
+            .filter((n) => !(active.wukuangUsed ?? []).includes(n))
+            .filter((n) => n > active.hand.length)
+        if (ljSizes.length > 0) {
+            const ljBest = Math.max(...ljSizes)
+            offer('wukuang_lianzhu', 50 + Math.min(12, (ljBest - active.hand.length) * 4), ['value'], () =>
+                useSkill('wukuang_lianzhu'))
+        }
+    }
     // 制衡（SP孙权）：本回合弃牌堆张数比手牌还多时，发动就是纯白摸（摸至弃牌堆张数）。
     // 反过来「弃到弃牌堆张数」是纯丢牌，不报——只有外层报价知道该不该亏牌，内层只认「摸」。
     if (knowsSkill(active, 'sunquan_sp_zhiheng')) {

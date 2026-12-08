@@ -1,0 +1,299 @@
+# 技能挂载模型（谁在什么时点生效）
+
+> 本文补的是 `arch-overview.md` 缺的那一层：**技能逻辑住在哪、在什么时点被调用、同一点上谁先谁后**。
+> 12-07 的重构把武将逻辑从核心结算里搬了出去，搬法（锚点 + order）只记在 `docs/log/2026-12-07-engine-structure-review.md`
+> 的施工日志里；那篇按日期写、允许过期，所以把结论固化到这里。锚点表由 `npm run map:anchors` 生成，不手写。
+
+## 一、五种挂法
+
+一个技能"生效"的方式只有五种，选错会导致**永远不触发**（没有编译错误，只有静默失效）。
+
+| # | 挂法 | 写法 | 典型场景 | 实现位置 |
+|---|---|---|---|---|
+| 1 | 主动技 | `registerSkillHandler(skillId, handler)`，`handler(state, general, data: C2S_UseSkill)` | 出牌阶段玩家点技能、选目标、选牌后结算 | 武将自己的 `*-skills.ts` |
+| 2 | 第二阶段 | `registerSkillOption(skillId, handler)`，`handler(state, general, pending, action)` | 确认之后还要再选一次（选项 / 二次选牌） | 同上，`options.ts` 收一部分 |
+| 3 | 响应 | `registerSkillResponse(type, skillId, handler)` / `registerSkillResponseMatched(type, skillId, match, handler)` | 求闪、求桃、无懈、选牌、确认这类窗口 | 同上；`responses/` 按流派分文件 |
+| 4 | 锚点钩子 | `registerXxxHook(stage, order, fn)` / `registerXxxHook(order, fn)` / `registerXxxHook(fn)` | 结算过程中被动生效：受伤后、濒死、阵亡、摸牌、失去牌 | 武将自己的包，**必须**走钩子 |
+| 5 | 静态出口 | `export function maybeXxx(state, general, ...)` / `triggerXxx(...)` | 回合阶段的固定时点（准备 / 结束 / 弃牌） | 武将包导出，`turn-*` / `card-play` 直接调用（**遗留**） |
+
+选择顺序：**能在窗口里被问到的走 1–3；在结算中间被动生效的走 4；只有回合阶段固定时点才用 5。**
+第 5 种是历史形态（`turn-start-phase.ts` 等文件里现有 129 个 `maybe*` 调用），**新技能不要再加**：
+新增一个"回合开始时的询问"，先看同类技能是否已有锚点可挂，没有就按 12-07 的批次方法开一个语义锚点并登记。
+
+另有一种变体：核心需要一个被十几处静态引用的出口函数时（明哲 / 泥首 / 评荐），
+**核心留同名空壳 + 包内 `initXxxHook` 注册实现**，调用点签名不变。这不是第六种挂法，是第 4 种在"调用点太多搬不动"时的落地方式。
+
+登记写在哪：**目标态是自己包的模块求值时自登记**。现状是 `game-actions/index.ts` 里还有 39 条与实现写在一起的登记，
+以及 `skill-wiring.ts` 里 192 条纯登记（处理器都在别的模块，2026-12-09 从 index 搬出，见
+[../log/2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md)）。新技能请在自己的包里登记，
+`_skill-map-check.ts` 会拦"index.ts 登记变多"和"wiring 里长实现"。此外还有 27 条多行登记、11 条绑定本文件实现的登记、
+6 条内联闭包留在 index，属于待迁的实现。已按这个范式迁走两个：`wanghun-zu-skills.ts`（族王浑 抚循）与
+`chenlin-skills.ts`（陈琳 笔伐）——包内自带登记，index 只 `import './<包>'` 做加载。
+
+## 二、为什么是"锚点"而不是事件总线
+
+锚点就是结算函数里的一个**位置**。名字编码的是"相对位置"，不是领域概念：
+
+- `afterDamageAliveJinjinSource` = 存活段里、矜谨来源侧那个位置；
+- `afterDamageAliveShanzhuan` = 擅专之前那个位置；
+- `ninge` / `fudou` 直接用技能名当位置。
+
+之所以不合并成"受伤后"一个事件，是因为**顺序本身就是规则**：把辟田提到评荐之前、把邀名提到伤逝之前，结算结果就会变。
+12-07 的日志里记了不止一次"合并锚点导致行为变化"的返工，所以现在的做法是**一个位置一个锚点**，用 `order` 显式排序。
+
+代价要认：伤害侧有 21 个位置、濒死/阵亡侧有 15 组注册函数。看名字猜不出来是正常的——**不要猜，查表**。
+
+约定：
+
+- `order` 取 10 的倍数，新订阅者在该锚点末尾续一个更大的数；
+- **不要改既有 order**，改了就是改结算顺序；
+- 同一锚点内 order 必须唯一（相等时先后退化为模块求值顺序，`_skill-map-check.ts` 会拦）；
+- 同一技能 id 只能在一个文件登记（重复登记会被 `Map.set` 静默覆盖，后加载的赢，同一检查会拦）。
+
+## 三、锚点总表
+
+由 `npm run map:anchors` 生成（唯一实现在 `client/checks/repo/_skill-map-check.ts --print-anchors`），
+覆盖源码里**全部** `register*` 调用点：技能登记之外的少数是基础设施注册（AI 目标提供、自动执行续接），
+一并列出是为了不漏。`首参` 是该调用的第一个字符串实参（阶段名 / 键），`order` 是紧随的数字实参；
+两者都为 `—` 表示该注册函数不带位置或顺序（例如按回调集合触发的伤害钩子）。
+
+<!-- BEGIN:anchors -->
+| 注册函数 | 首参（阶段 / 键） | order | 文件 |
+| --- | --- | --- | --- |
+| `registerArmorIgnore` | — | — | `game-actions/brawl29-skills.ts` |
+| `registerAutoExecute` | `lisu_kuizhu_resume` | — | `game-actions/index.ts` |
+| `registerAutoExecute` | `lukai_xuanzhu_settle` | — | `game-actions/index.ts` |
+| `registerAutoExecute` | `shefu_resume` | — | `game-actions/index.ts` |
+| `registerAutoExecute` | `yangzhong_zu_juetu_resume` | — | `game-actions/index.ts` |
+| `registerCardGainHook` | — | — | `game-actions/brawl30-skills.ts` |
+| `registerCardGainHook` | — | — | `game-actions/brawl33-skills.ts` |
+| `registerCardLostHook` | — | — | `game-actions/brawl30-skills.ts` |
+| `registerCardLostHook` | — | — | `game-actions/brawl32-skills.ts` |
+| `registerCardLostHook` | — | — | `game-actions/brawl41-skills.ts` |
+| `registerCardLostHook` | — | — | `game-actions/brawl43-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/brawl30-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/brawl31-skills.ts` ×2 |
+| `registerCardUsedHook` | — | — | `game-actions/brawl32-skills.ts` ×2 |
+| `registerCardUsedHook` | — | — | `game-actions/brawl33-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/brawl34-skills.ts` ×3 |
+| `registerCardUsedHook` | — | — | `game-actions/brawl36-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/brawl44-skills.ts` ×2 |
+| `registerCardUsedHook` | — | — | `game-actions/zhangyi-skills.ts` |
+| `registerCardUseInterceptHook` | — | — | `game-actions/brawl34-skills.ts` ×2 |
+| `registerCardUseInterceptHook` | — | — | `game-actions/brawl35-skills.ts` |
+| `registerCardUseInterceptHook` | — | — | `game-actions/brawl36-skills.ts` |
+| `registerCardUseInterceptHook` | — | — | `game-actions/brawl39-skills.ts` |
+| `registerDamageAftershock` | `afterDamage` | 5 | `game-actions/chunyuqiong-mou-skills.ts` |
+| `registerDamageAftershock` | `afterDamage` | 7 | `game-actions/chunyuqiong-mou-skills.ts` |
+| `registerDamageAftershock` | `afterDamage` | 10 | `game-actions/brawl24-skills.ts` |
+| `registerDamageAftershock` | `afterDamage` | 15 | `game-actions/chunyuqiong-mou-skills.ts` |
+| `registerDamageAftershock` | `afterDamage` | 20 | `game-actions/simayi-shen-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAlive` | 10 | `game-actions/brawl6-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAlive` | 20 | `game-actions/brawl6-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAlive` | 30 | `game-actions/brawl6-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveAsk` | 10 | `game-actions/simayi-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveAsk` | 20 | `game-actions/guojia-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveAsk` | 30 | `game-actions/caoxing-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveAsk` | 40 | `game-actions/xiahoudun-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveAsk` | 50 | `game-actions/caoren-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveCard` | 10 | `game-actions/zhanghe-shan-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveCard` | 20 | `game-actions/lvbu-jie-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveCard` | 30 | `game-actions/brawl4-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveCard` | 40 | `game-actions/caomao-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveCard` | 50 | `game-actions/simayi-shen-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveEarly` | 10 | `game-actions/zhangyi-sp-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveEarly` | 20 | `game-actions/wangguan-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveEarly` | 30 | `game-actions/new-brawl-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveJinjin` | 10 | `game-actions/qinlang-sp-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveJinjinSource` | 10 | `game-actions/qinlang-sp-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveShanzhuan` | 10 | `game-actions/caoshuang-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveShanzhuan` | 20 | `game-actions/zhujun-shan-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveTail` | 10 | `game-actions/lidian-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveTail` | 20 | `game-actions/huangquan-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveTail` | 30 | `game-actions/xunyou-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveTail` | 40 | `game-actions/litong-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveTail` | 50 | `game-actions/zumao-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAny` | 10 | `game-actions/caoren-skills.ts` |
+| `registerDamageAftershock` | `afterDamageBoth` | 10 | `game-actions/fazheng-skills.ts` |
+| `registerDamageAftershock` | `afterDamageBoth` | 20 | `game-actions/zhonghui-skills.ts` |
+| `registerDamageAftershock` | `afterDamageBoth` | 30 | `game-actions/caochong-skills.ts` |
+| `registerDamageAftershock` | `afterDamageBoth` | 40 | `game-actions/caorui-skills.ts` |
+| `registerDamageAftershock` | `afterDamageBoth` | 50 | `game-actions/caorui-skills.ts` |
+| `registerDamageAftershock` | `afterDamageBothTail` | 10 | `game-actions/quancong-skills.ts` |
+| `registerDamageAftershock` | `afterDamageCard` | 10 | `game-actions/brawl23-skills.ts` |
+| `registerDamageAftershock` | `afterDamageCard` | 20 | `game-actions/brawl24-skills.ts` |
+| `registerDamageAftershock` | `afterDamageCard` | 30 | `game-actions/skill-asks-branches.ts` |
+| `registerDamageAftershock` | `afterDamageCardPost` | 10 | `game-actions/mazhong-skills.ts` |
+| `registerDamageAftershock` | `afterDamageCardPost` | 20 | `game-actions/manchong-skills.ts` |
+| `registerDamageAftershock` | `afterDamageChuanwu` | 10 | `game-actions/zhanghua-skills.ts` |
+| `registerDamageAftershock` | `afterDamagePitian` | 10 | `game-actions/zhenghun-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 10 | `game-actions/yujin-mou-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 20 | `game-actions/caiwenji-jie-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 30 | `game-actions/dongzhuo-jie-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 40 | `game-actions/huaxiong-jie-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 50 | `game-actions/litong-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 60 | `game-actions/weiyan-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 70 | `game-actions/chengong-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 9000 | `game-actions/brawl30-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 9100 | `game-actions/brawl31-skills.ts` |
+| `registerDamageAftershock` | `afterHp` | 10 | `game-actions/caomao-sp-skills.ts` |
+| `registerDamageAftershock` | `afterHp` | 20 | `game-actions/caomao-sp-skills.ts` |
+| `registerDamageAftershock` | `afterHp` | 30 | `game-actions/lvboshe-skills.ts` |
+| `registerDamageAftershock` | `afterHp` | 40 | `game-actions/brawl11-skills.ts` |
+| `registerDamageAftershock` | `afterHp` | 50 | `game-actions/pangtong-skills.ts` |
+| `registerDamageAftershock` | `beforeDamageTakenAccrual` | 10 | `game-actions/jushou-skills.ts` |
+| `registerDamageAftershock` | `fudou` | 10 | `game-actions/caoshuang-mou-skills.ts` |
+| `registerDamageAftershock` | `ninge` | 10 | `game-actions/dianwei-jie-skills.ts` |
+| `registerDamageAsHpLoss` | — | — | `game-actions/caoren-skills.ts` |
+| `registerDamageHook` | — | — | `game-actions/brawl17-skills.ts` |
+| `registerDamageHook` | — | — | `game-actions/brawl30-skills.ts` |
+| `registerDamageHook` | — | — | `game-actions/brawl31-skills.ts` |
+| `registerDamageHook` | — | — | `game-actions/brawl34-skills.ts` |
+| `registerDamageHook` | — | — | `game-actions/brawl35-skills.ts` ×2 |
+| `registerDamageHook` | — | — | `game-actions/brawl42-skills.ts` |
+| `registerDamageHook` | — | — | `game-actions/index.ts` ×4 |
+| `registerDamageHook` | — | — | `game-actions/zhangyi-skills.ts` |
+| `registerDamageInterceptHook` | — | — | `game-actions/index.ts` |
+| `registerDamageInterceptHook` | — | — | `game-actions/jianggan-sp-skills.ts` |
+| `registerDamageModifyHook` | `amount` | 10 | `game-actions/cenhun-skills.ts` |
+| `registerDamageModifyHook` | `amount` | 20 | `game-actions/quyi-skills.ts` |
+| `registerDamageModifyHook` | `amount` | 30 | `game-actions/quyi-skills.ts` |
+| `registerDamageModifyHook` | `amount` | 40 | `game-actions/chengji-skills.ts` |
+| `registerDamageModifyHook` | `gongqing` | 10 | `game-actions/panjun-skills.ts` |
+| `registerDamageModifyHook` | `wushuang` | 10 | `game-actions/brawl2-skills.ts` |
+| `registerDamageNatureAsk` | — | — | `game-actions/pangtong-skills.ts` |
+| `registerDamagePreHook` | `convert` | 10 | `game-actions/shenpei-skills.ts` |
+| `registerDamagePreHook` | `jinjian` | 10 | `game-actions/luotong-skills.ts` |
+| `registerDamagePreHook` | `yihe` | 10 | `game-actions/xunyu-sp-skills.ts` |
+| `registerDamagePreventHook` | `biejun` | 10 | `game-actions/brawl10-skills.ts` |
+| `registerDamagePreventHook` | `jieyuan` | 10 | `game-actions/lingju-skills.ts` |
+| `registerDamagePreventHook` | `jueqing` | 10 | `game-actions/zhangchunhua-skills.ts` |
+| `registerDamagePreventHook` | `keshou` | 10 | `game-actions/lukang-skills.ts` |
+| `registerDamagePreventHook` | `lixun` | 10 | `game-actions/lisu-skills.ts` |
+| `registerDamagePreventHook` | `qingxi` | 10 | `game-actions/caoxiu-skills.ts` |
+| `registerDamagePreventHook` | `tianxiang` | 10 | `game-actions/xiaoqiao-skills.ts` |
+| `registerDamagePreventHook` | `weimu` | 10 | `game-actions/jiaxu-skills.ts` |
+| `registerDamagePreventHook` | `xiuhao` | 10 | `game-actions/dengzhi-skills.ts` |
+| `registerDamagePreventHook` | `zhiman` | 10 | `game-actions/masu-skills.ts` |
+| `registerDeathAfterDiscardHook` | — | 10 | `game-actions/brawl28-skills.ts` |
+| `registerDeathAskHook` | — | 10 | `game-actions/pangtong-sp-skills.ts` |
+| `registerDeathAskHook` | — | 20 | `game-actions/caoshuang-skills.ts` |
+| `registerDeathAskHook` | — | 30 | `game-actions/brawl7-skills.ts` |
+| `registerDeathBeforeDiscardHook` | — | 10 | `game-actions/brawl4-skills.ts` |
+| `registerDeathBeforeDiscardHook` | — | 20 | `game-actions/caomao-sp-skills.ts` |
+| `registerDeathKillerAfterAskHook` | — | 10 | `game-actions/sunjian-shan-skills.ts` |
+| `registerDeathKillerRewardHook` | — | 10 | `game-actions/wenyang-skills.ts` |
+| `registerDeathRecordedHook` | — | 10 | `game-actions/simayi-shen-skills.ts` |
+| `registerDeathSelfAskHook` | — | 10 | `game-actions/caiwenji-jie-skills.ts` |
+| `registerDeathSelfAskHook` | — | 20 | `game-actions/bulianshi-skills.ts` |
+| `registerDelayedPindian` | `jianggan_sp_duibian` | — | `game-actions/jianggan-sp-skills.ts` |
+| `registerDiscardBatchHook` | — | — | `game-actions/brawl24-skills.ts` |
+| `registerDiscardBatchHook` | — | — | `game-actions/index.ts` |
+| `registerDrawAmountHook` | — | — | `game-actions/brawl34-skills.ts` |
+| `registerDrawDoneHook` | — | — | `game-actions/brawl34-skills.ts` |
+| `registerDrawExtraHook` | — | — | `game-actions/pangtong-sp-skills.ts` |
+| `registerDrawGainedHook` | — | — | `game-actions/xiahoudun-skills.ts` |
+| `registerDrawSourceHook` | — | — | `game-actions/xuyou-skills.ts` |
+| `registerDyingAskHook` | — | 10 | `game-actions/xiahourong-skills.ts` |
+| `registerDyingEntryHook` | — | 10 | `game-actions/xunyu-sp-skills.ts` |
+| `registerDyingEntryHook` | — | 20 | `game-actions/xuncai-zu-skills.ts` |
+| `registerDyingQueueHook` | — | 10 | `game-actions/pangtong-skills.ts` |
+| `registerDyingQueueHook` | — | 20 | `game-actions/chunyuqiong-mou-skills.ts` |
+| `registerDyingQueueHook` | — | 30 | `game-actions/brawl7-skills.ts` |
+| `registerDyingQueueHook` | — | 40 | `game-actions/brawl18-skills.ts` |
+| `registerDyingRescueAskHook` | — | 10 | `game-actions/caochong-skills.ts` |
+| `registerDyingRescueAskTailHook` | — | 10 | `game-actions/wuguotai-skills.ts` |
+| `registerDyingSoloRescueHook` | — | 10 | `game-actions/xunyu-sp-skills.ts` |
+| `registerDyingStartHook` | — | 10 | `game-actions/brawl19-skills.ts` |
+| `registerDyingStartHook` | — | 20 | `game-actions/zhoutai-skills.ts` |
+| `registerDyingTailHook` | — | 10 | `game-actions/brawl26-skills.ts` |
+| `registerDyingWanshaResolver` | — | 10 | `game-actions/jiaxu-skills.ts` |
+| `registerDyingWanshaResolver` | — | 20 | `game-actions/simayi-shen-skills.ts` |
+| `registerEquipLossVetoHook` | — | — | `game-actions/huangyueying-skills.ts` |
+| `registerGiveCardsHook` | — | — | `game-actions/brawl30-skills.ts` ×2 |
+| `registerHandCardGate` | `guqu` | — | `game-actions/brawl28-skills.ts` |
+| `registerHandCardGate` | `xiace` | — | `game-actions/chengong-sp-skills.ts` |
+| `registerHandCardGate` | `yujin` | — | `game-actions/brawl17-skills.ts` |
+| `registerHealHook` | — | — | `game-actions/brawl31-skills.ts` |
+| `registerHealHook` | — | — | `game-actions/responses/support.ts` |
+| `registerHealPreHook` | — | — | `game-actions/brawl34-skills.ts` |
+| `registerHongyiOwnerLookup` | — | — | `game-actions/brawl7-skills.ts` |
+| `registerHpChangeHook` | — | — | `game-actions/brawl13-skills.ts` |
+| `registerHpChangeHook` | — | — | `game-actions/brawl18-skills.ts` |
+| `registerHpChangeHook` | — | — | `game-actions/brawl30-skills.ts` |
+| `registerHpChangeHook` | — | — | `game-actions/brawl32-skills.ts` ×2 |
+| `registerHpChangeHook` | — | — | `game-actions/brawl41-skills.ts` |
+| `registerHpLostHook` | — | 10 | `game-actions/huanggai-skills.ts` |
+| `registerLegalTargetGuard` | `target` | — | `game-actions/zhugeliang-skills.ts` |
+| `registerLegalTargetGuard` | `trickTarget` | — | `game-actions/liuba-skills.ts` |
+| `registerLostSkillCleanup` | — | — | `game-actions/brawl7-skills.ts` |
+| `registerMingdingResolver` | — | — | `game-actions/brawl18-skills.ts` |
+| `registerQuanfengLossHook` | — | 10 | `game-actions/yanghuiyu-skills.ts` |
+| `registerRangeFreeHook` | — | — | `game-actions/huangyueying-skills.ts` |
+| `registerSlashConversion` | — | — | `game-actions/brawl29-skills.ts` |
+| `registerSlashDodgedHook` | — | — | `game-actions/brawl35-skills.ts` |
+<!-- END:anchors -->
+
+## 四、找东西
+
+```bash
+npm run map:skills -- --id=zuifeng      # 按技能 id / 中文技能名 / 武将 id / 武将名查：登记、出口、提及文件
+npm run map:skills -- --owners          # 登记全表：skillId → 中文名 → 武将 → 挂载方式 → 文件
+npm run map:skills                      # 概览：包数、登记数、静态出口数、无登记的 id 数
+npm run map:anchors                     # 刷新本文第三节
+```
+
+`--id` 有两种命中：**完整 id**（如 `caomao_sp_qianlong`）与**后缀片段**（如 `qianlong`——实现里常写成
+`ctx.qianlongMax`、`confirmCaomaoQianlong`）。后者会把 `skill-asks.ts` 这类"按阶段分家"的文件也带出来。
+
+## 五、新增一个技能的检查清单
+
+1. 技能 id 必须已出现在 `generals.ts`（`_skill-id-check.ts` 拦拼写）；
+2. 变体形态只写**中缀**：`<武将>_jie_<技能>` / `<武将>_jing_<技能>`，写成后缀不会被归一，会串到别的技能上；
+3. 按第一节选挂法。被动生效的**只能**走第 4 种；核心文件（`damage` / `dying` / `legal-actions`）里出现
+   `hasSkill` 会被 `_import-guard-check.ts` 拦下；
+4. 新包登记进 `skill-packages.ts` 清单，并由 `skill-packs-load.ts` 或 `index.ts` 加载（`_skill-packages-check.ts` 拦孤儿包）；
+5. 新锚点 / 新 order 之后跑一次 `npm run map:anchors`，否则 `_skill-map-check.ts` 会红。
+
+## 六、出口动词与文件名约定
+
+静态出口的前缀决定"要不要问"，不决定"谁调用"。选错前缀的代价不是编译错误，而是读代码的人
+无法从名字判断这次调用会不会弹出询问。
+
+| 前缀 | 什么时候用 | 返回 | 现状 |
+| --- | --- | --- | --- |
+| `maybe*` | 条件可能不成立；成立时要走询问或可选生效 | `void` / `boolean` | 245 个（其中 75 个返回 boolean） |
+| `trigger*` | 条件已在挂载点判完，调用即必然生效 | `void` | 87 个（9 个返回 boolean，是待收口的存量） |
+| `apply*` / `consume*` / `gain*` / `reduce*` | 立即改状态，不产生 pending | `void` | — |
+| `execute*` | 会 queue pending 并等待应答的交互流程 | `void` | — |
+
+判据只有一条：**函数体里出现 `queuePending` / `pendingCtx` 才叫 `execute*`**，只有 `state.x = …`
+的叫 `apply*`；而"要不要先问一句"决定 `maybe*` 还是 `trigger*`。同一个技能同时有询问版和必然版时，
+`maybe*` 只留给询问版，否则调用点分不清哪一行会弹窗。
+
+文件名：
+
+- 技能包 = 一个武将一个文件，命名 `<武将 id>-skills.ts`（`sunjian-shan-skills.ts` 对应 id `sunjian_shan`
+  去下划线连写）；闪 / 界 / 族等变体靠 id 前缀区分，不靠额外后缀。
+- `brawlN-skills.ts` 是历史批次编号（现存 42 个），名字与内容无关——`brawl10` 装的是陈群【定品】+ 孙权【制衡】。
+  新增禁止，只有合并旧包时才删编号；`_skill-map-check.ts` 的断言 6 会拦新编号。
+- `-tail` 的意思是"从同名文件里拆出来的一半"（`respond-tail.ts`、`card-play-tail.ts`），是搬迁过程的临时命名，
+  新文件按职责命名，不要沿用。同类里已经收拾过一例：`skill-asks-b.ts` 的 `-b` 只表示"第二个文件"，
+  2026-12-08 改名 `skill-asks-branches.ts`（说的是内容：询问分支），并把 `equipCountOf` / `reduceMaxHp` /
+  `gainArmorPoints` 归到 `base.ts`、虚拟锦囊与借刀的目标候选归到 `skill-candidates.ts`。
+
+## 七、三个容易踩的坑
+
+- **`pending.context` 是平铺大袋子**（908 个可选字段）：类型能拦住拼错，但拦不住"谁在用"。新字段请用
+  `<skillId>` 前缀命名（如 `zuifengTargetIndex`），这是后续把字段收成"每个技能一片"的前提。
+- **`hasSkill` 的守卫只覆盖三个核心文件**：`damage-triggers.ts` / `card-play.ts` / `skill-resolve.ts` / `index.ts`
+  里还有存量（`_import-guard-check.ts` 已改成只许降的棘轮），搬新逻辑时优先往外搬，不要再往里加。
+- **静态出口没有 id**：`maybeXxx` / `triggerXxx` 靠函数名而不是 skillId 定位，改名等于换调用点。
+  移动这类函数的检查办法是"新旧两版各跑一次同种子，`hashAgg` 一致"。
+
+## 相关文档
+
+- 目录与分层：[arch-overview.md](arch-overview.md)
+- 结构债与搬迁方法（施工日志，按当时快照）：[../log/2026-12-07-engine-structure-review.md](../log/2026-12-07-engine-structure-review.md)
+- 挂载点地图与断言：[../../client/checks/repo/_skill-map-check.ts](../../client/checks/repo/_skill-map-check.ts)
+- 依赖方向守卫：[../../client/checks/engine/_import-guard-check.ts](../../client/checks/engine/_import-guard-check.ts)

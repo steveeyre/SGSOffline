@@ -37,7 +37,7 @@
 - **41 个 `brawl2-skills.ts` … `brawl46-skills.ts`** 是批次编号，与内容无关。实测 `brawl10-skills.ts` 里是陈群【定品】与孙权【制衡】；`brawl24-skills.ts` 是朱儁两个技能。同一武将还会被拆到两个批次（`zhurong_sp_*` 在 `brawl3`，`zhurong-mou` 在 `new-brawl-skills`）。新人无法建立"武将 → 文件"的映射。
 - **同一个武将三种文件顺序**：闪系武将 id 是 `<名>_shan`（`sunjian_shan`），文件名也是 `sunjian-shan-skills.ts`，但 12-07 的评审日志里写的是 `shansunjian-skills.ts`、`shanzhanghe-skills.ts`、`shanzhujun-skills.ts`——这三个文件名**在仓库里不存在**（见 §2.5）。
 - **`-tail` / `-b` / `-post` 这类后缀没有语义**：`respond-tail.ts`、`card-play-tail.ts`、`local-ai-play-tail.ts`、`turn-finish.ts`，以及 `skill-asks-b.ts`（文件头自述"由 skill-asks.ts 拆出（executeQingxi … 文件末尾）"）。名字只说"这是后半段"，不说后半段是什么。
-- **`skill-asks-b.ts` 里混着通用工具与技能实现**：`equipCountOf`、`reduceMaxHp`、`gainArmorPoints` 这种谁都可能用的工具，和 `executeQingxi`、`maybeXianyingEnd`、`applyDongxuForm` 挤在一个叫"询问-b"的文件里。要找 `reduceMaxHp` 的定义，没有任何线索指向这里。
+- **`skill-asks-b.ts` 里混着通用工具与技能实现**：`equipCountOf`、`reduceMaxHp`、`gainArmorPoints` 这种谁都可能用的工具，和 `executeQingxi`、`maybeXianyingEnd`、`applyDongxuForm` 挤在一个叫"询问-b"的文件里。要找 `reduceMaxHp` 的定义，没有任何线索指向这里。（已修：见 §8）
 - **8 种拼音版本后缀**：`_jie`(89) / `_sp`(36) / `_zu`(26) / `_mou`(22) / `_shen`(8) / `_jing`(7) / `_xing`(7) / `_shan`(5)。界、SP、族、谋能猜，`_jing` 与 `_xing` 不能——我自己就是靠读 `generals.ts` 才确认的。
 - **英文词与中文概念的映射不固定**：`GeneralRole = 'core'|'damage'|'tank'|'support'|'control'` 与 `PositionRole = 'support'|'card'|'blade'|'burst'|'control'|'tank'|'heal'` 并存，`card`=牌差、`blade`=菜刀、`burst`=爆发，只能靠猜。
 
@@ -165,6 +165,97 @@ grep -c "hasSkill(" src/engine/game-actions/damage-triggers.ts
 grep -c "hasSkill(" src/engine/game-actions/card-play.ts
 grep -c "hasSkill(" src/engine/game-actions/skill-resolve.ts
 ```
+
+## 7. P0 落地（2026-12-08）
+
+三条全部落地，且都带"改前会失败"的反证。
+
+| 原计划 | 落点 | 说明 |
+|---|---|---|
+| ① 技能归属索引 | `npm run map:skills -- --owners` / `--id=<技能id\|中文名\|武将>` | 没写成 `docs/reports/*.md`：`reports/` 整个目录被 gitignore，新人 clone 下来看不到，等于没做。改成**命令 + 设计文档里的表** |
+| ② 锚点总表 | `docs/design/arch-trigger-model.md` 第三节（172 行，`npm run map:anchors` 生成） | 唯一实现在 `checks/repo/_skill-map-check.ts --print-anchors`，脚本只负责调它并回写标记块 |
+| ③ 边界外棘轮 | `_import-guard-check.ts` 新增 `HAS_SKILL_OUTSIDE_BASELINE`：`damage-triggers` 49 / `card-play` 93 / `skill-resolve` 40 / `index` 13 | 只许降；新逻辑要么搬进包、要么挂锚点 |
+
+新增的检查片 `checks/repo/_skill-map-check.ts` 一并把三条历来靠人肉守的约定写成了断言：
+
+- 同一技能 id 只在一个文件登记（重复会被 `Map.set` 静默覆盖，实际生效的取决于加载顺序）；
+- 同一挂载函数 + 同一首参内 `order` 不重复（相等时先后退化为模块求值顺序）；
+- 没有空技能包（136 个包至少挂了一样东西）。
+
+反证（注入后均 FAIL、随后还原）：
+
+```text
+card-play.ts 加一处 hasSkill           → engine/game-actions/card-play.ts: 94 处（基线 93），退出码 1
+zhugejin-skills.ts 重复登记一个 id      → 主动技|caomao_sp_qianlong: 两个文件
+arch-trigger-model.md 篡改一行锚点表     → 锚点表已与源码不一致
+```
+
+两个附带发现：
+
+- **顺带修的既有红**：`skill-packages.ts` 的字符串清单漏了 `brawl43-skills`（该包早已 `import` 且已
+  `initBrawl43Skills(deps)`，只是清单少一行，`_skill-packages-check` 因此红）。`SKILL_PACKAGES` 只被检查
+  读文件文本、没有运行时消费点，补这一行不影响行为。
+- **未解决的既有红**：`_checks-engine-rules.ts` 的谋弈 10 条断言在 HEAD 就是红的（`_checks-engine-rules.ts`
+  本身未被本批改动），因此 `npm run check` 全量仍未绿。已留给该功能的作者，本批不动。
+
+## 8. P1 落地（2026-12-08）
+
+| 原计划 | 落点 | 结果 |
+|---|---|---|
+| ④ 文件名对齐 `generalId` | `_skill-map-check.ts` 断言 6（`BATCH_NUMBERS` 42 个编号 + 文件数必须相等） | 只做「不再新增批次名」；改名留到合并旧包时做 |
+| ⑤ 拆 `skill-asks-b.ts` | 6 个函数按层拆走 + 改名 `skill-asks-branches.ts` | 原计划写错了，按修正后的层次做，见下 |
+| ⑥ `Deps` 去 `any` | 11 个接口 169 个字段 → 剩 8 个；`_import-guard-check.ts` 新增断言 E 锁基线 | 161 个机械替换 + 10 个靠补 `export` |
+| ⑦ 出口动词 / 文件名约定 | `arch-trigger-model.md` 第六节 | `maybe*` / `trigger*` / `apply*` / `execute*` 的判据与现状 |
+
+**⑥ 的做法**：注入的动机就是「不 import」以免循环依赖，所以类型不能写成 `typeof X`，只能写在
+`typeof import('./x').name`——类型位置的 import 运行时被擦除，不产生依赖边。
+
+- 161 个：目标在别的文件里有唯一 `export`（含 `export { a }` 名单）→ 脚本替换。
+- 10 个：目标在 `turn-manager.ts` 里只是普通 `function`，补 `export` 后即可引用，共 6 个函数
+  （`triggerZhiming` / `triggerXingbuPrepDiscard` / `maybeFeiyang` / `resumeGuixiangPhase` / `factionName` /
+  `triggerLiangyinIn`）；`ZHENLIE_TRICK_NAMES` 本来就在 `skill-core.ts` 导出，只是引用没写类型。
+- 8 个没动：全部指向 `game-actions/index.ts` 的内部辅助（`gainedHandBaseline` / `ownershipBaseline` /
+  `tuxiPickCap` / `tuxiShownCard`（两个文件各一处）/ `continueYingtuGive` / `dropLuoyingAskFor` / `pushHuiyunOptions`）。
+  没有顺手给桶文件加 `export` 去凑类型：守卫的意图是「从具体子模块导入」，反向加宽桶文件出口等于把债挖深；
+  这 8 个随 P2 拆 `index.ts` 时跟辅助一起迁出。
+- 顺带把各文件模块级 `let x: any` 统一成 `let x: <Interface>['x']`（`turn-end-phase.ts` 已有的写法），
+  否则接口有类型、持有变量的那一侧还是 `any`，等于白改。
+- `tsc` 全程 0 报错，说明这些注入点的签名本来就是对的——之前只是没有任何类型能替它们把关。
+
+**⑤ 按修正后的层次落地**：原方案说「6 个通用工具移入 `base.ts`」，实际只有 3 个是通用工具。
+`borrowHolderCandidates` / `virtualTrickTargetCandidates` / `virtualTrickUsable` 都调 `isZhichiImmune`
+（在 `skill-core.ts`），而依赖方向是 `skill-core → base`（1 处）、反向 0 处；搬进 `base.ts` 会凭空造出
+`base ↔ skill-core` 的运行时环。所以按层分家：
+
+| 搬什么 | 搬到哪 | 为什么是这一层 |
+|---|---|---|
+| `equipCountOf` / `reduceMaxHp` / `gainArmorPoints` | `base.ts` | 纯函数，只依赖 `addLog` / `getGeneralName`，谁都可能用 |
+| `borrowHolderCandidates` / `virtualTrickTargetCandidates` / `virtualTrickUsable` + 私有 `hasCardInAnyArea` | 新建 `skill-candidates.ts` | 要读 `isZhichiImmune`（`skill-core`），只能落在 `base` 之上；候选判断被技能流程、AI、可用性判定三方共用，比武将实现低一层 |
+| `AOE_VIRTUAL_TRICKS` 常量 | `base.ts`，`respond-tail.ts` 原样再导出 | 候选层也要用它，而 `respond-tail → skill-candidates` 会成环（实测 `respond-tail` 已能到达 `skill-asks-branches`）；纯常量属于最底层 |
+| `skill-asks-b.ts` 本体（21 个技能实现/询问分支） | 改名 `skill-asks-branches.ts` | `-b` 只表示"第二个文件"，无语文；新名说的是内容（询问分支） |
+
+搬动前后零行为改动：函数体逐字照搬（分文件时只补了类型与注释），日志文案未动。引用面只改了 3 处
+（`skill-asks.ts` 的导入与再导出、`xiaofan-usable.ts` 的导入、`turn-finish.ts` 的类型引用），
+其余 19 / 17 / 14 处调用点仍从 `skill-asks.ts` 取到——`skill-asks.ts` 保留同名再导出，避免一次性改几十处 import。
+
+搬迁前先用只读图探针确认「新边不成环」（`base/ skill-core / respond-tail / target-predicates` 均无法回到
+`skill-asks*`），再动手；`_import-guard-check.ts` 的 `HAS_SKILL_OUTSIDE_BASELINE` 里该文件的路径同步改名，
+否则棘轮会静默漏掉这个文件。
+
+反证（注入后 FAIL、随后还原）：
+
+```text
+turn-phase-flow.ts 加一个 __probeAny: any   → 注入接口没有新增 any 字段（退出码 1）
+新建 game-actions/brawl47-skills.ts 空文件   → 技能包文件名没有新增批次号（退出码 1）
+```
+
+验证：`npx tsc -b` 退出 0；`npm run check -- import-guard skill-map skill-packages doc-links` 全绿；
+`skill-id`（351 个文件 / 2193 处）、`context-keys`（801 个被读取键）、`_checks-skill-asks`、
+`_checks-skills-4`、`variant`、`legal` 复跑全绿；`npm run map:anchors` 重新生成后 172 行锚点表与源码一致。
+
+另外把 `2026-12-07-engine-structure-review.md` 里三个**仓库中不存在**的文件名就地改正
+（`shansunjian` / `shanzhanghe` / `shanzhujun-skills.ts` → `sunjian-shan` / `zhanghe-shan` / `zhujun-shan-skills.ts`，
+id 顺序是 `<名>_shan`）——这类错引会让接手者按图索骥找不到文件。
 
 ## 相关文档
 

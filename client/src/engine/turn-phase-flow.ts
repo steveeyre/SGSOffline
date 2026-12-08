@@ -33,18 +33,18 @@ import { duduanAtBoundary, duduanContinue } from './turn-duduan'
 import { kingdomCount } from './game-actions/base'
 
 export interface TurnPhaseFlowDeps {
-    finishTurn: any
-    maybeHongyuan: any
-    maybeShanduanPhase: any
-    maybeZhuri: any
-    triggerShuliangDraw: any
+    finishTurn: typeof import('./turn-finish').finishTurn
+    maybeHongyuan: typeof import('./game-actions/skill-hooks').maybeHongyuan
+    maybeShanduanPhase: typeof import('./game-actions/skill-hooks').maybeShanduanPhase
+    maybeZhuri: typeof import('./game-actions/skill-core').maybeZhuri
+    triggerShuliangDraw: typeof import('./game-actions/skill-hooks').triggerShuliangDraw
 }
 
-let finishTurn: any
-let maybeHongyuan: any
-let maybeShanduanPhase: any
-let maybeZhuri: any
-let triggerShuliangDraw: any
+let finishTurn: TurnPhaseFlowDeps['finishTurn']
+let maybeHongyuan: TurnPhaseFlowDeps['maybeHongyuan']
+let maybeShanduanPhase: TurnPhaseFlowDeps['maybeShanduanPhase']
+let maybeZhuri: TurnPhaseFlowDeps['maybeZhuri']
+let triggerShuliangDraw: TurnPhaseFlowDeps['triggerShuliangDraw']
 
 export function initTurnPhaseFlow(deps: TurnPhaseFlowDeps): void {
     finishTurn = deps.finishTurn

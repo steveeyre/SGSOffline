@@ -10,8 +10,8 @@ import { drawCards, ensureDeck } from '../deck'
 import { addFx, addLog, getActiveGeneral } from '../game-state'
 import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
 import { pendingCtx } from '../pending-context'
-import { isSkillSuppressedByWansha } from '../skill-state'
-import { clearEquipSlot, hasSkill, indexOfGeneral, maybeTianfengSijian, recoverHp, triggerXiaoji } from './base'
+import { generalHasSkill, isSkillSuppressedByWansha } from '../skill-state'
+import { clearEquipSlot, indexOfGeneral, maybeTianfengSijian, recoverHp, triggerXiaoji } from './base'
 import { askJiushiDyingWine, markXieshuDisabled, maybeBaozu, maybeHuaiyuanDeathTransfer, triggerChenqing, triggerDamagePassiveSkills, triggerLingjuFenxin } from './damage-triggers'
 import {
     resolveDyingWansha, resolveMingdingActivation, runDeathAfterDiscardHooks, runDeathAskHooks,
@@ -24,16 +24,16 @@ import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { Card, EquipSlot, Faction, GameMode, GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
 
 export interface DyingDeps {
-    askChooseTarget: any
-    askSkill: any
-    drawForGeneral: any
-    triggerNishou: any
+    askChooseTarget: typeof import('./damage').askChooseTarget
+    askSkill: typeof import('./damage').askSkill
+    drawForGeneral: typeof import('./damage').drawForGeneral
+    triggerNishou: typeof import('./damage').triggerNishou
 }
 
-let askChooseTarget: any
-let askSkill: any
-let drawForGeneral: any
-let triggerNishou: any
+let askChooseTarget: DyingDeps['askChooseTarget']
+let askSkill: DyingDeps['askSkill']
+let drawForGeneral: DyingDeps['drawForGeneral']
+let triggerNishou: DyingDeps['triggerNishou']
 
 export function initDying(deps: DyingDeps): void {
     askChooseTarget = deps.askChooseTarget
@@ -230,7 +230,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'yanghuiyu_quanfeng_d
     resolveYanghuiyuQuanfengDeath(state, general, victim)
 }) as ResponseHandler)
 
-function resolveYanghuiyuQuanfengDeath(state: GameState, yh: GeneralInstance, target: GeneralInstance): void {
+export function resolveYanghuiyuQuanfengDeath(state: GameState, yh: GeneralInstance, target: GeneralInstance): void {
     const tgtName = getGeneralName(target)
     yh.usedLimitedSkills.push('yanghuiyu_quanfeng')
     // 弘仪（羊徽瑜）：劝封①结算前先失去自身技能并清理标记 —— 各技能包登记在 quanfengLoss
@@ -239,7 +239,9 @@ function resolveYanghuiyuQuanfengDeath(state: GameState, yh: GeneralInstance, ta
     const lostOnCard = target.lostSkills ?? []
     const gained = (yhDef?.skills ?? [])
         .map(s => s.id)
-        .filter(id => !lostOnCard.includes(id) && !hasSkill(yh, id))
+        // 这里是「按动态 id 查拥有性」，不是「核心认识某个武将」：
+        // 用 generalHasSkill 而不是 hasSkill，让核心文件的武将单点判定计数只统计字面量 id 的用法
+        .filter(id => !lostOnCard.includes(id) && !generalHasSkill(yh, id))
     if (gained.length > 0) yh.acquiredSkills = [...new Set([...(yh.acquiredSkills ?? []), ...gained])]
     yh.maxHp += 1
     recoverHp(state, yh, 1)

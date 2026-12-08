@@ -16,6 +16,7 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { handleUseCardImpl } from './card-use'
 
 const KUANGAO = 'wenqin_kuangao'
@@ -27,7 +28,7 @@ function kuangaoOwner(state: GameState): GeneralInstance | undefined {
 /** 文钦能否合法地成为这张【杀】的额外目标 */
 function canJoinAsTarget(state: GameState, user: GeneralInstance, card: Card, wq: GeneralInstance): boolean {
     if (!wq.alive || wq === user) return false
-    if (hasSkill(wq, 'zhugeliang_kongcheng') && wq.hand.length === 0) return false
+    if (kongchengBlocksTarget(wq)) return false
     const noRange = user.infiniteRangePhase || card.noRange === true
     return noRange || getAttackRange(user, wq, state.generals).inRange
 }

@@ -7,13 +7,13 @@ import { pendingCtx } from '../../src/engine/pending-context'
 import { createGeneralInstance, getHandLimit, getAttackRange } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS } from '../../src/engine/generals'
 import { POSITION_ROLE_BY_ID } from '../../src/engine/position-roles'
-import { dealDamage, handleRespond, handleUseCard, handleUseSkill, processAutoExecutePending, maybeZongxuan, triggerZhimeng, triggerQiluan, xiaofanCardUsable } from '../../src/engine/game-actions'
+import { dealDamage, handleRespond, handleUseCard, handleUseSkill, processAutoExecutePending, maybeZongxuan, syncCardState, triggerZhimeng, triggerQiluan, xiaofanCardUsable } from '../../src/engine/game-actions'
 import { applyFieldMove, currentPhaseKey, discardCardsOf } from '../../src/engine/game-actions/base'
 import { resolvePindian } from '../../src/engine/game-actions/pindian'
 import { maybeChendengZhouxuanOnCard } from '../../src/engine/game-actions/brawl2-skills'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { createLandlordMatch, setupLandlordPlay } from '../../src/modes/FightTheLandlord/landlord-match'
-import { finishJudgePhaseAndContinue, runTurnStart } from '../../src/engine/turn-manager'
+import { finishJudgePhaseAndContinue, runTurnStart, handleDiscard } from '../../src/engine/turn-manager'
 import { generalHasSkill } from '../../src/engine/skill-state'
 import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
 import { aiRespond } from '../../src/engine/local-ai'
@@ -1216,6 +1216,40 @@ console.log('[乱斗池第五批：知略 / 威风 / 甚贤 / 枪舞 / 追击 / 
     applyFieldMove(s, s.generals[4], 3, 0, 'tt_leo', '巧变')
     check('移牌：判定区的牌被移走后开启屯田（回合外失去牌）',
         !!findPending(s, 'dengai_tuntian') && dengai.judgeZone.length === 0, queue(s))
+}
+
+{
+    // 屯田（界邓艾）在弃牌阶段里弃【杀】：判定回来后必须把弃牌阶段收尾。
+    // 修复前的现象：玩家弃完牌、屯田判定结束，界面停在「还需弃 0 张」，只剩一个禁用的「弃置所选」，
+    // 引擎侧也再没有任何收尾入口，对局就此卡死。断言放在“确认/放弃”两个分支之前，先看询问是否带收尾标记。
+    const s = build(['dengai', 'sunquan', 'zhenji'], ['caocao', 'huatuo', 'guojia'], 1504)
+    const tuntianDengai = s.generals[3]
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.DISCARD
+    s.deck = [
+        card('ttt_judge1', BasicCardName.ATTACK, CardSuit.SPADE, 9),
+        card('ttt_judge2', BasicCardName.ATTACK, CardSuit.CLUB, 3),
+        card('ttt_judge3', BasicCardName.ATTACK, CardSuit.DIAMOND, 4),
+    ]
+    const limit = getHandLimit(tuntianDengai)
+    tuntianDengai.hand = [
+        card('ttt_slash', BasicCardName.ATTACK, CardSuit.CLUB, 3),
+        ...Array.from({ length: limit }, (_, i) =>
+            card(`ttt_fill_${i}`, BasicCardName.PEACH, CardSuit.HEART, i + 2)),
+    ]
+    syncCardState(s) // 界面刷新，建立“失去牌”基线
+    handleDiscard(s, HUMAN_PLAYER_ID, ['ttt_slash'])
+    const tuntianAsk = findPending(s, 'dengai_tuntian')
+    check('屯田：弃牌阶段弃【杀】后询问判定，并标记需要收尾弃牌阶段',
+        !!tuntianAsk && pendingCtx(tuntianAsk).tuntianDiscardPhase === true, queue(s))
+    check('屯田：判定前仍停在弃牌阶段等响应',
+        s.turnPhase === TurnPhase.DISCARD && s.activeGeneralIndex === 3,
+        `phase=${s.turnPhase} active=${s.activeGeneralIndex}`)
+    // 确认发动：判定完手牌已不超上限，回合应直接交给下一位
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('屯田：判定结算后弃牌阶段收尾（不再停在还需弃 0 张）',
+        s.activeGeneralIndex !== 3,
+        `active=${s.activeGeneralIndex} phase=${s.turnPhase} queue=${queue(s)}`)
 }
 
 {

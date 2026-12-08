@@ -427,6 +427,15 @@ export function addFx(state: GameState, ev: Omit<FxEvent, 'seq'>): void {
     if (list.length > 40) list.splice(0, list.length - 40)
 }
 
+/**
+ * 防具把一张牌整个挡掉（藤甲挡普通【杀】/【万箭齐发】、仁王盾挡黑色【杀】）：
+ * 这张牌不结算、也没有伤害事件，界面唯一能挂的演出就是目标身上那版「无效」。
+ */
+export function noteArmorNullify(state: GameState, targetIdx: number, armorId: string): void {
+    if (!state.generals[targetIdx]) return
+    addFx(state, { kind: 'nullify', targets: [targetIdx], cardName: armorId })
+}
+
 /** 按卡牌实例 id 找牌名（用过的牌可能已进弃牌堆） */
 export function cardNameById(state: GameState, id: string): string | undefined {
     for (const g of state.generals) {

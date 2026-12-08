@@ -71,6 +71,7 @@ import {
     isCardUsableAsAttack, noteSlashTargetResolved, queueNextTongxieSlash, slashDamageOpts,
     useVirtualSlash,
 } from './card-play'
+import { kongchengBlocksTarget } from '../target-predicates'
 
 
 /** 覆火②（谋庞统）：造成伤害时可改为等量火焰伤害 */
@@ -214,7 +215,7 @@ function jieXuanhuoOptions(
 ): { action: string; label: string }[] {
     const options: { action: string; label: string }[] = []
     const target = state.generals[targetIdx]
-    const noTarget = !target?.alive || (hasSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0)
+    const noTarget = !target?.alive || (kongchengBlocksTarget(target))
     if (!noTarget && getAttackRange(receiver, target, state.generals).inRange) {
         options.push(
             { action: 'attack', label: `视为对【${getGeneralName(target)}】使用【杀】` },

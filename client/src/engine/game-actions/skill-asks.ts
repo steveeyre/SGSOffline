@@ -76,6 +76,7 @@ import {
     pushTianxiangChoose, resolveSkillOption, resumeAfterJieXuanhuo, sameCardColor,
     settleXuanzhu, xiaofanCategoryCount, yilieNameFree,
 } from './respond'
+import { kongchengBlocksTarget } from '../target-predicates'
 
 
 /** SKILL_ACTIVATE_CONFIRM 的响应结算，从 handleRespondImpl 的 switch 中提取 */
@@ -1603,28 +1604,7 @@ export function juetaoStep(
 
 // ═════════════════════════════════════════════════════════════
 // 武将技能辅助
-/** 取走区域里的一张牌（装备 / 判定区） */
-export function expTakeAreaCard(state: GameState, owner: GeneralInstance, cardId: string, discardIt = true): Card | undefined {
-    for (const slot of Object.values(EquipSlot)) {
-        if (owner.equip[slot]?.id === cardId) {
-            const card = owner.equip[slot]!
-            clearEquipSlot(state, owner, slot)
-            triggerXiaoji(state, owner)
-            if (discardIt) {
-                state.discard.push(card)
-                triggerNishou(state, owner, card)
-            }
-            return card
-        }
-    }
-    const jIdx = owner.judgeZone.findIndex(c => c.id === cardId)
-    if (jIdx >= 0) {
-        const [card] = owner.judgeZone.splice(jIdx, 1)
-        if (discardIt) state.discard.push(card)
-        return card
-    }
-    return undefined
-}
+
 
 
 /** 善刀：取牌完毕，统一置于牌堆顶（后取的在上），再结算五谷/万箭 */
@@ -1719,7 +1699,7 @@ function xuanzhuSlashTargets(state: GameState, general: GeneralInstance): number
     return state.generals
         .map((g, i) => ({ g, i }))
         .filter(({ g, i }) => g.alive && i !== selfIdx)
-        .filter(({ g }) => !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0))
+        .filter(({ g }) => !(kongchengBlocksTarget(g)))
         .filter(({ g }) => !isZhichiImmune(state, g) && g.jianEImmuneThisTurn !== true)
         .filter(({ g }) => getAttackRange(general, g, state.generals).inRange)
         .map(({ i }) => i)
@@ -2932,5 +2912,14 @@ export const chooseQingxiTarget: ResponseHandler = (state, general, pending, dat
     return executeQingxi(state, general, target)
 }
 
-import { executeQingxi, borrowHolderCandidates, virtualTrickTargetCandidates, virtualTrickUsable, gainArmorPoints } from './skill-asks-b'
-export { executeQingxi, chooseJinmieTarget, executeJinmie, xiongjinLostHp, equipCountOf, reduceMaxHp, confirmXiongjinSelf, confirmXiongjinOther, confirmBaoxi, pickBaoxiCard, chooseBaoxiTarget, confirmXinchuan, chooseXinchuanTarget, pickXinchuanDiscard, borrowHolderCandidates, virtualTrickTargetCandidates, virtualTrickUsable, chooseVirtualTrickSingleTarget, chooseVirtualTrickHolder, applyJinjinCards, chooseJinjinName, chooseJinjinCards, chooseJinjinReturnTarget, SHIJI_TRICK_NAMES, confirmShiji, pickShijiCard, confirmSilun, pickSilunCard, chooseSilunPlace, chooseSilunField, confirmWeicheng, chooseDaoshuTarget, pickDaoshuGive, confirmFuning, pickFuningDiscard, chooseBingjiCard, chooseBingjiTarget, confirmTongxie, chooseTongxieTargets, confirmTongxieDamage, confirmXianying, pickXianyingDiscard, maybeXianyingEnd, confirmXianyingEnd, chooseXianyingEndTarget, chooseXianyingEndHolder, finishXianyingEnd, consumeTuishiBuff, chooseXiaofanResponse, xiaofanAfter, chooseXiaofanCard, chooseXiaofanTarget, chooseXiaofanHolder, gainArmorPoints, confirmLvmengMouKeji, pickLvmengMouKejiCard, confirmDuojing, lingshuNoDamageThisTurn, confirmLingshuPick, confirmWankang, applyDongxuForm, confirmDongxuPierce, confirmWuguotaiBuyi } from './skill-asks-b'
+import { executeQingxi } from './skill-asks-branches'
+import { borrowHolderCandidates, virtualTrickTargetCandidates, virtualTrickUsable } from './skill-candidates'
+import { equipCountOf, gainArmorPoints, reduceMaxHp } from './base'
+export { executeQingxi, chooseJinmieTarget, executeJinmie, xiongjinLostHp, confirmXiongjinSelf, confirmXiongjinOther, confirmBaoxi, pickBaoxiCard, chooseBaoxiTarget, confirmXinchuan, chooseXinchuanTarget, pickXinchuanDiscard, chooseVirtualTrickSingleTarget, chooseVirtualTrickHolder, applyJinjinCards, chooseJinjinName, chooseJinjinCards, chooseJinjinReturnTarget, SHIJI_TRICK_NAMES, confirmShiji, pickShijiCard, confirmSilun, pickSilunCard, chooseSilunPlace, chooseSilunField, confirmWeicheng, chooseDaoshuTarget, pickDaoshuGive, confirmFuning, pickFuningDiscard, chooseBingjiCard, chooseBingjiTarget, confirmTongxie, chooseTongxieTargets, confirmTongxieDamage, confirmXianying, pickXianyingDiscard, maybeXianyingEnd, confirmXianyingEnd, chooseXianyingEndTarget, chooseXianyingEndHolder, finishXianyingEnd, consumeTuishiBuff, chooseXiaofanResponse, xiaofanAfter, chooseXiaofanCard, chooseXiaofanTarget, chooseXiaofanHolder, confirmLvmengMouKeji, pickLvmengMouKejiCard, confirmDuojing, lingshuNoDamageThisTurn, confirmLingshuPick, confirmWankang, applyDongxuForm, confirmDongxuPierce, confirmWuguotaiBuyi } from './skill-asks-branches'
+export { equipCountOf, gainArmorPoints, reduceMaxHp } from './base'
+export { borrowHolderCandidates, virtualTrickTargetCandidates, virtualTrickUsable } from './skill-candidates'
+
+// expTakeAreaCard 2026-12-09 下移到 skill-primitives：技能包要 import 它，
+// 经 skill-asks 会连成 包 → skill-asks → index → 包 的环；本文件内部仍在用，故 import + 再导出。
+import { expTakeAreaCard } from './skill-primitives'
+export { expTakeAreaCard }

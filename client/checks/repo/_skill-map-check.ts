@@ -161,12 +161,16 @@ check(
 )
 
 // ── 断言 3：没有空技能包 ───────────────────────────────────
+// 「贡献」按文件统计，四种都算：字面量登记、锚点挂载、maybe*/trigger* 静态出口、
+// 以及注入式出口（`initXxxHook(...)` 调用 / `initXxxSkills(...)` 定义——明哲、泥首、评荐这类
+// 把实现交给核心出口的包就是这种形态，登记发生在自己被调用时，扫描看不到 id）。
 const packs = sources.filter((s) => /-skills\.ts$|-kuangao\.ts$/.test(s.rel))
 const emptyPacks = packs.filter((p) => {
     const regs = registrations.filter((r) => r.file === p.rel).length
     const hooks = mounts.filter((m) => m.file === p.rel).length
     const statics = staticExports.filter((s) => s.file === p.rel).length
-    return regs + hooks + statics === 0
+    const injected = (p.text.match(/\binit[A-Za-z0-9]*(?:Hook|Check|Skills)\s*\(/g) ?? []).length
+    return regs + hooks + statics + injected === 0
 })
 check(
     `技能包都至少挂了一样东西（${packs.length} 个包）`,
@@ -177,14 +181,56 @@ check(
           + '通常是被搬空后忘了删除，或者挂载写在了别的包里',
 )
 
-// ── 断言 4：扫描器自身没和源码脱节 ─────────────────────────
+// ── 断言 6：技能包文件名不许再起批次号 ─────────────────────
+// `brawlN-skills.ts` 记的是"第几批加进来的"，内容与名字无关（brawl10 里是陈群【定品】+ 孙权【制衡】，
+// brawl24 是朱儁两技能）。新包按武将命名：`<generalId>-skills.ts`。批次号只减不增。
+const BATCH_NUMBERS = new Set([
+    2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+    26, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46,
+])
+const batchPacks = packs.filter((p) => /brawl\d+-skills\.ts$/.test(p.rel))
+const newBatch = batchPacks.filter((p) => !BATCH_NUMBERS.has(Number(p.rel.match(/brawl(\d+)-skills/)?.[1])))
+check(
+    `技能包文件名没有新增批次号（现存 ${batchPacks.length} 个）`,
+    newBatch.length === 0 && batchPacks.length === BATCH_NUMBERS.size,
+    newBatch.length === 0 && batchPacks.length === BATCH_NUMBERS.size
+        ? undefined
+        : `${newBatch.map((p) => p.rel).join('、') || '（数量变化）'} → 新技能包请按武将命名：<武将 id>-skills.ts，`
+          + '不要再用 brawlN 批次号；已有包合并时同步从 BATCH_NUMBERS 里删掉对应编号',
+)
+
+// ── 断言 7：登记留在装配文件，不回流到桶文件 ───────────────
+// index.ts 曾经既是桶文件又是登记表（238 条 register* 写在 2,328 行里，中间夹着实现）。
+// 2026-12-09 把「处理器在别的模块」的 192 条搬到 skill-wiring.ts，剩 44 条与实现写在一起。
+// 这条断言锁住两头：桶文件里的登记只减不增；装配文件里不许长实现。
+const BARREL_REG_BASELINE = 39
+const barrelRegs = sources
+    .filter((s) => s.rel === 'game-actions/index.ts')
+    .flatMap((s) => [...s.text.matchAll(/^register(SkillHandler|SkillResponse|SkillResponseMatched|SkillOption|AutoExecute)\(/gm)])
+const wiring = sources.find((s) => s.rel === 'game-actions/skill-wiring.ts')
+const wiringImpls = wiring
+    ? [...wiring.text.matchAll(/^function |^const \w+ = |=>\s*\{/gm)]
+    : []
+check(
+    `桶文件的登记没有回流（当前 ${barrelRegs.length} 条，基线 ${BARREL_REG_BASELINE}）`,
+    barrelRegs.length <= BARREL_REG_BASELINE && wiring !== undefined && wiringImpls.length === 0,
+    wiring === undefined
+        ? '找不到 game-actions/skill-wiring.ts'
+        : barrelRegs.length > BARREL_REG_BASELINE
+            ? `index.ts 里新增了 ${barrelRegs.length - BARREL_REG_BASELINE} 条登记 → 新技能请在自己的包里登记，`
+              + '需要集中写的话放 skill-wiring.ts（只放 register* 调用，不写实现）'
+            : `skill-wiring.ts 里出现了 ${wiringImpls.length} 处实现（function/const/箭头块）→ `
+              + '装配文件只做登记；实现请回到具体武将包或 skill-resolve / skill-asks',
+)
+
+// ── 断言 8：扫描器自身没和源码脱节 ─────────────────────────
 check(
     '扫描器扫到了登记与挂载点',
     registrations.length > 0 && mounts.length > 0 && staticExports.length > 0,
     `登记 ${registrations.length} 条 / 挂载 ${mounts.length} 处 / 静态出口 ${staticExports.length} 个`,
 )
 
-// ── 断言 5：设计文档里的锚点表与源码一致 ───────────────────
+// ── 断言 8：设计文档里的锚点表与源码一致 ───────────────────
 const BEGIN = '<!-- BEGIN:anchors -->'
 const END = '<!-- END:anchors -->'
 const docText = existsSync(DOC_PATH) ? readFileSync(DOC_PATH, 'utf8') : ''

@@ -53,48 +53,48 @@ import { registerSkillResponse, type ResponseHandler } from './skill-registry'
 import { pendingCtx } from './pending-context'
 
 export interface TurnStartPhaseDeps {
-    advanceAfterTurn: any
-    maybeFeiyang: any
-    triggerXingbuPrepDiscard: any
-    triggerZhiming: any
-    triggerLiangyinIn: any
-    askLuoying: any
-    expireTongxieMarks: any
-    grantJilue: any
-    maybeMingfangTurnStart: any
-    maybeSilunPrep: any
-    maybeSunquanShenDianli: any
-    maybeXianyingPrep: any
-    refillYingmenVisitors: any
-    resolveLuoshenJudge: any
-    triggerBifaTurnStart: any
-    triggerFensi: any
-    triggerMuyinTurnStart: any
-    triggerXianfuChoose: any
-    triggerYonglueQueue: any
-    expireXuehenCards: any
+    advanceAfterTurn: typeof import('./turn-advance').advanceAfterTurn
+    maybeFeiyang: typeof import('./turn-manager').maybeFeiyang
+    triggerXingbuPrepDiscard: typeof import('./turn-manager').triggerXingbuPrepDiscard
+    triggerZhiming: typeof import('./turn-manager').triggerZhiming
+    triggerLiangyinIn: typeof import('./turn-manager').triggerLiangyinIn
+    askLuoying: typeof import('./game-actions/damage-triggers').askLuoying
+    expireTongxieMarks: typeof import('./game-actions/index').expireTongxieMarks
+    grantJilue: typeof import('./game-actions/index').grantJilue
+    maybeMingfangTurnStart: typeof import('./game-actions/skill-hooks').maybeMingfangTurnStart
+    maybeSilunPrep: typeof import('./game-actions/skill-hooks').maybeSilunPrep
+    maybeSunquanShenDianli: typeof import('./game-actions/skill-asks').maybeSunquanShenDianli
+    maybeXianyingPrep: typeof import('./game-actions/skill-hooks').maybeXianyingPrep
+    refillYingmenVisitors: typeof import('./game-actions/setup').refillYingmenVisitors
+    resolveLuoshenJudge: typeof import('./game-actions/judge').resolveLuoshenJudge
+    triggerBifaTurnStart: typeof import('./game-actions/responses/card-advantage').triggerBifaTurnStart
+    triggerFensi: typeof import('./game-actions/skill-hooks').triggerFensi
+    triggerMuyinTurnStart: typeof import('./game-actions/skill-hooks').triggerMuyinTurnStart
+    triggerXianfuChoose: typeof import('./game-actions/skill-hooks').triggerXianfuChoose
+    triggerYonglueQueue: typeof import('./game-actions/skill-hooks').triggerYonglueQueue
+    expireXuehenCards: typeof import('./game-actions/damage-triggers').expireXuehenCards
 }
 
-let advanceAfterTurn: any
-let maybeFeiyang: any
-let triggerXingbuPrepDiscard: any
-let triggerZhiming: any
-let triggerLiangyinIn: any
-let askLuoying: any
-let expireTongxieMarks: any
-let grantJilue: any
-let maybeMingfangTurnStart: any
-let maybeSilunPrep: any
-let maybeSunquanShenDianli: any
-let maybeXianyingPrep: any
-let refillYingmenVisitors: any
-let resolveLuoshenJudge: any
-let triggerBifaTurnStart: any
-let triggerFensi: any
-let triggerMuyinTurnStart: any
-let triggerXianfuChoose: any
-let triggerYonglueQueue: any
-let expireXuehenCards: any
+let advanceAfterTurn: TurnStartPhaseDeps['advanceAfterTurn']
+let maybeFeiyang: TurnStartPhaseDeps['maybeFeiyang']
+let triggerXingbuPrepDiscard: TurnStartPhaseDeps['triggerXingbuPrepDiscard']
+let triggerZhiming: TurnStartPhaseDeps['triggerZhiming']
+let triggerLiangyinIn: TurnStartPhaseDeps['triggerLiangyinIn']
+let askLuoying: TurnStartPhaseDeps['askLuoying']
+let expireTongxieMarks: TurnStartPhaseDeps['expireTongxieMarks']
+let grantJilue: TurnStartPhaseDeps['grantJilue']
+let maybeMingfangTurnStart: TurnStartPhaseDeps['maybeMingfangTurnStart']
+let maybeSilunPrep: TurnStartPhaseDeps['maybeSilunPrep']
+let maybeSunquanShenDianli: TurnStartPhaseDeps['maybeSunquanShenDianli']
+let maybeXianyingPrep: TurnStartPhaseDeps['maybeXianyingPrep']
+let refillYingmenVisitors: TurnStartPhaseDeps['refillYingmenVisitors']
+let resolveLuoshenJudge: TurnStartPhaseDeps['resolveLuoshenJudge']
+let triggerBifaTurnStart: TurnStartPhaseDeps['triggerBifaTurnStart']
+let triggerFensi: TurnStartPhaseDeps['triggerFensi']
+let triggerMuyinTurnStart: TurnStartPhaseDeps['triggerMuyinTurnStart']
+let triggerXianfuChoose: TurnStartPhaseDeps['triggerXianfuChoose']
+let triggerYonglueQueue: TurnStartPhaseDeps['triggerYonglueQueue']
+let expireXuehenCards: TurnStartPhaseDeps['expireXuehenCards']
 
 export function initTurnStartPhase(deps: TurnStartPhaseDeps): void {
     advanceAfterTurn = deps.advanceAfterTurn

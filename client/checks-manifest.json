@@ -437,8 +437,16 @@
         "note": "技能包注册清单与入口引用"
     },
     {
+        "entry": "checks/repo/_skill-map-check.ts",
+        "note": "技能挂载点地图（锚点表、重复登记、order 冲突、空包）"
+    },
+    {
         "entry": "checks/repo/_doc-links-check.ts",
         "note": "文档相对链接、design/log 命名与 README 索引"
+    },
+    {
+        "entry": "checks/repo/_design-token-check.ts",
+        "note": "设计 token（裸 hex、字号阶、色阶骨架、未定义引用）"
     }
 ]
 

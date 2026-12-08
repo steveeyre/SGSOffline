@@ -17,13 +17,13 @@
 }
 
 .pick-title {
-    font-size: 22px;
+    font-size: var(--text-20);
     letter-spacing: 3px;
 }
 
 .pick-turn-info {
     font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: var(--text-14);
     color: var(--color-text-muted);
 }
 
@@ -38,8 +38,8 @@
     background: var(--color-warm);
     border-radius: 20px;
     font-family: var(--font-ui);
-    font-size: 13px;
-    color: #fff;
+    font-size: var(--text-14);
+    color: var(--paper-pure);
     animation: pulse 1.2s ease-in-out infinite;
 }
 
@@ -49,7 +49,7 @@
     border-bottom: 1px solid var(--color-border);
     background: rgba(176, 58, 46, 0.08);
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--text-14);
     line-height: 1.6;
     text-align: center;
     color: var(--color-text-muted);
@@ -147,7 +147,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
+    font-size: var(--text-20);
     color: var(--color-gold);
     overflow: hidden;
 }
@@ -155,7 +155,7 @@
 .gpc-avatar.small {
     width: 36px;
     height: 36px;
-    font-size: 16px;
+    font-size: var(--text-16);
 }
 
 .gpc-avatar .gpc-portrait-img,
@@ -177,13 +177,13 @@
 }
 
 .gpc-name {
-    font-size: 12px;
+    font-size: var(--text-12);
     font-weight: 700;
     color: var(--color-gold-light);
 }
 
 .gpc-hp {
-    font-size: 10px;
+    font-size: var(--text-12);
     color: var(--color-red);
 }
 
@@ -200,7 +200,7 @@
     border: 1px solid var(--color-border-light);
     border-radius: var(--radius-sm);
     font-family: var(--font-ui);
-    font-size: 10px;
+    font-size: var(--text-12);
     color: var(--color-text-muted);
 }
 
@@ -211,7 +211,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: var(--text-20);
     font-weight: 700;
     color: var(--color-text-muted);
 }
@@ -235,7 +235,7 @@
 
 .pick-sidebar-title {
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--text-14);
     font-weight: 600;
     letter-spacing: 1px;
 }
@@ -248,7 +248,7 @@
 
 .pick-picked-item {
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--text-14);
     padding: 4px 8px;
     background: var(--color-surface);
     border-radius: var(--radius-sm);
@@ -305,7 +305,7 @@
 
 .deploy-slot-label {
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--text-14);
     color: var(--color-text-muted);
 }
 
@@ -320,12 +320,12 @@
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    font-size: 14px;
+    font-size: var(--text-14);
     color: var(--color-gold-light);
 }
 
 .deploy-empty {
-    font-size: 13px;
+    font-size: var(--text-14);
     color: var(--color-text-dim);
 }
 
@@ -358,7 +358,7 @@
 
 .deploy-assign-btn {
     padding: 3px 8px;
-    font-size: 11px;
+    font-size: var(--text-12);
     font-family: var(--font-ui);
 }
 
@@ -386,7 +386,7 @@
 
 .deploy-opponent-title {
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--text-14);
     letter-spacing: 1px;
     color: var(--color-text-muted);
 }
@@ -409,20 +409,20 @@
 
 .deploy-opponent-name {
     font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: var(--text-14);
     font-weight: 700;
     color: var(--color-gold-light);
 }
 
 .deploy-opponent-skills {
     font-family: var(--font-ui);
-    font-size: 11px;
+    font-size: var(--text-12);
     color: var(--color-text-dim);
 }
 
 .deploy-confirm-btn {
     padding: 12px 48px;
-    font-size: 16px;
+    font-size: var(--text-16);
     letter-spacing: 4px;
 }
 
@@ -466,7 +466,7 @@
     flex-basis: 100%;
     text-align: center;
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: var(--text-12);
     line-height: 1.6;
     color: var(--color-text-dim);
 }

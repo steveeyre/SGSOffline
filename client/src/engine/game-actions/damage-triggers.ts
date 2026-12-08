@@ -24,16 +24,16 @@ import { queueGangliePrompts } from './xiahoudun-skills'
 import { triggerKaigong } from './lidian-skills'
 
 export interface DamageTriggersDeps {
-    askChooseTarget: any
-    askSkill: any
-    drawForGeneral: any
-    loseHp: any
+    askChooseTarget: typeof import('./damage').askChooseTarget
+    askSkill: typeof import('./damage').askSkill
+    drawForGeneral: typeof import('./damage').drawForGeneral
+    loseHp: typeof import('./damage').loseHp
 }
 
-let askChooseTarget: any
-let askSkill: any
-let drawForGeneral: any
-let loseHp: any
+let askChooseTarget: DamageTriggersDeps['askChooseTarget']
+let askSkill: DamageTriggersDeps['askSkill']
+let drawForGeneral: DamageTriggersDeps['drawForGeneral']
+let loseHp: DamageTriggersDeps['loseHp']
 
 export function initDamageTriggers(deps: DamageTriggersDeps): void {
     askChooseTarget = deps.askChooseTarget

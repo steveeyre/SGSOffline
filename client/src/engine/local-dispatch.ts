@@ -53,6 +53,10 @@ import { aiPairDraft } from '../modes/HappyPair/pair-draft'
 import { pairSeatsOf } from '../modes/HappyPair/pair-draft'
 import { readStorageItem, removeStorageItem, safeStorage } from './storage-keys'
 import { getSettings, saveSettings } from './settings'
+
+// 自对弈入口不经过 createLocalMatch，这里补一次装配（幂等）
+import { initGameActions } from './game-actions/lifecycle'
+initGameActions()
 import type { BattleResult, BattleSession } from '../modes/Roguelike/roguelike-battle'
 
 let activeGame: GameState | null = null
@@ -859,6 +863,8 @@ const FX_HOLD: Record<string, number> = {
     death: 1500,
     // 响应牌（闪/杀/桃）只播一组逐帧，比“出牌”短：约 20 帧 × 40ms
     respond: 900,
+    // 防具「无效」：15 帧 × ~35ms，给一点停留就够看清两个字
+    nullify: 800,
 }
 
 function holdForFx(state: GameState, sinceSeq: number): number {

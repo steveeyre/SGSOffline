@@ -26,9 +26,11 @@ import {
 import { cardNameLength } from '../../src/engine/card-name-length'
 import { trickTargetAllowed } from '../../src/engine/legal-actions'
 import { runRangeFreeHooks } from '../../src/engine/game-actions/legal-target-hooks'
+import { liubaOwnerIndex, liuzhuanAllowsTarget } from '../../src/engine/liuzhuan-predicates'
+import { wumouBlocked, wumouPay } from '../../src/engine/fanxin-predicates'
 import { drawForGeneral, checkMingzhe, removeCardFromHandOrEquip, triggerNishou } from '../../src/engine/game-actions/damage'
 import { maybeJieQingxiOnUse } from '../../src/engine/game-actions/caoxiu-skills'
-import { enterDyingState } from '../../src/engine/game-actions/dying'
+import { enterDyingState, resolveYanghuiyuQuanfengDeath } from '../../src/engine/game-actions/dying'
 import { restoreOriginalCard } from '../../src/engine/game-actions/responses/shared'
 import { beginMatchLog, captureSnapshot, detectKeyEvents } from '../../src/engine/match-log'
 import { ensureBattleStats, noteDeckDraws } from '../../src/engine/combat-stats'
@@ -2139,13 +2141,23 @@ console.log('[合法目标守卫：空城 / 流转 / 奇才①]')
     const lbTgt = lb.generals.find((g) => g.generalId === 'liuba')!
     const lbActive = lb.generals.find((g) => g.generalId === 'sunquan')!
     const lbIdx = lb.generals.indexOf(lbTgt)
+    const lbActiveIdx = lb.generals.indexOf(lbActive)
     const lbCard = card('lb-c', TrickCardName.DUEL, CardSuit.SPADE, 1, CardCategory.TRICK,
         { trickType: TrickType.INSTANT, liubaBlockTurn: lb.turnSerial }) as any
     const lbBlocked = trickTargetAllowed(lb, lbActive, lbCard, lbIdx)
     lbCard.liubaBlockTurn = (lb.turnSerial ?? 0) - 1
     const lbAllowed = trickTargetAllowed(lb, lbActive, lbCard, lbIdx)
+    // 谓词同时给出「谁能用」与「谁不能被指定」，与候选层、结算层共用同一判据
+    lbCard.liubaBlockTurn = lb.turnSerial
+    const lbOwner = liubaOwnerIndex(lb)
+    const lbThird = lb.generals.findIndex((g) => g.generalId === 'guojia')
     check('流转：本回合获得的牌不能指定刘巴，过回合后放行',
         !lbBlocked && lbAllowed, `blocked=${lbBlocked} later=${lbAllowed}`)
+    check('流转：谓词与标记一致（他人目标放行、刘巴本人目标拦截）',
+        lbOwner === lbIdx
+        && liuzhuanAllowsTarget(lb, lbActiveIdx, lbCard, lbThird)
+        && !liuzhuanAllowsTarget(lb, lbActiveIdx, lbCard, lbIdx),
+        `owner=${lbOwner} idx=${lbIdx}`)
 
     // 奇才①（黄月英）：方程内启用 distance 豁免（顺手/兵粮距离检查走 `rangeFree` 表）
     const qcR = build(['huangyueying', 'huatuo', 'caocao'], ['sunquan', 'guojia', 'zhenji'], 3761)
@@ -2156,6 +2168,43 @@ console.log('[合法目标守卫：空城 / 流转 / 奇才①]')
         runRangeFreeHooks(qcR, qcRActive, qcR.generals.indexOf(qcROther))
         && !runRangeFreeHooks(noQc, noQc.generals.find((g) => g.generalId === 'sunquan')!, 1),
         'hook 未按持有者判定')
+    // 旧版无谋（燔心授予）：非延时锦囊须弃 1 枚“暴怒”，没有则无效
+    const wm = build(['sunquan', 'huatuo', 'caocao'], ['lvbu_shen', 'guojia', 'zhenji'], 3763)
+    const wmG = wm.generals.find((g) => g.generalId === 'lvbu_shen')!
+    wmG.acquiredSkills = ['shenlvbu_wumou']
+    const wmTrick = card('wm-t', TrickCardName.DUEL, CardSuit.SPADE, 1, CardCategory.TRICK,
+        { trickType: TrickType.INSTANT })
+    const wmBasic = card('wm-b', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    wmG.fanxinBaoNu = 0
+    const blockedAtZero = wumouBlocked(wmG, wmTrick)
+    const basicUnaffected = wumouBlocked(wmG, wmBasic)
+    const payNoMarks = wumouPay(wm, wmG, wmTrick)
+    wmG.fanxinBaoNu = 1
+    const payOk = wumouPay(wm, wmG, wmTrick)
+    check('旧版无谋：无“暴怒”时非延时锦囊被拦，基本牌不受影响',
+        blockedAtZero && !basicUnaffected && payNoMarks !== null,
+        `blocked=${blockedAtZero} basic=${basicUnaffected} pay=${String(payNoMarks)}`)
+    check('旧版无谋：有“暴怒”时支付 1 枚并放行',
+        payOk === null && (wmG.fanxinBaoNu ?? 0) === 0,
+        `pay=${String(payOk)} marks=${wmG.fanxinBaoNu}`)
+
+    // 劝封①（羊徽瑜）：获得阵亡者的全部原生技能，但「自己已有的技能」不重复获得
+    // —— 这里的拥有性判断是「按动态 id 查」，用 generalHasSkill 表达，核心不再出现 hasSkill 字面量
+    const qf = build(['yanghuiyu', 'huatuo', 'caocao'], ['guanyu', 'guojia', 'zhenji'], 3764)
+    const qfYh = qf.generals.find((g) => g.generalId === 'yanghuiyu')!
+    const qfGy = qf.generals.find((g) => g.generalId === 'guanyu')!
+    qfYh.acquiredSkills = ['guanyu_wusheng']
+    qfYh.maxHp = 3
+    qfYh.hp = 2
+    resolveYanghuiyuQuanfengDeath(qf, qfYh, qfGy)
+    const qfOwned = (qfYh.acquiredSkills ?? []).filter((id) => id === 'guanyu_wusheng').length
+    const qfGainedZhongyi = (qfYh.acquiredSkills ?? []).includes('guanyu_zhongyi')
+    check('劝封①：获得阵亡者技能、跳过自己已有的，体力上限+1 并回复',
+        qfOwned === 1 && qfGainedZhongyi && qfYh.maxHp === 4 && qfYh.hp === 3,
+        `owned=${qfOwned} zhongyi=${qfGainedZhongyi} hp=${qfYh.hp}/${qfYh.maxHp}`)
+    check('劝封①：结算前失去自身【弘仪】',
+        (qfYh.lostSkills ?? []).includes('yanghuiyu_hongyi'),
+        `lost=${JSON.stringify(qfYh.lostSkills ?? [])}`)
 }
 
 finishChecks('检查')

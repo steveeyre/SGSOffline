@@ -4,7 +4,7 @@
  */
 
 import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, Faction, C2S_UseSkill, C2S_Respond, CardCategory, EquipmentCardName, SkillType, SkillTrigger } from 'sgsoffline-shared'
-import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard } from '../game-state'
+import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard, noteArmorNullify } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, isSlashCard, suitSymbol, valueName } from '../card-utils'
 import '../card-name-length'
@@ -1381,7 +1381,7 @@ export function handleSlashUse(
 
     // 空城：诸葛亮无手牌时不能被杀指定
     for (const t of targets) {
-        if (hasSkill(t, 'zhugeliang_kongcheng') && t.hand.length === 0) {
+        if (kongchengBlocksTarget(t)) {
             return { error: `【${getGeneralName(t)}】发动【空城】，不能被【杀】指定` }
         }
     }
@@ -1618,6 +1618,7 @@ export function handleSlashUse(
             && !armorDisabledByWuqian(state, target)
             && !xianzhenIgnoresArmor(state, general, target)) {
             addLog(state, `【${getGeneralName(target)}】的【藤甲】使普通【杀】无效`)
+            noteArmorNullify(state, targetIdx, EquipmentCardName.VINE)
             noteSlashTargetResolved(state, card)
             continue
         }
@@ -1630,6 +1631,7 @@ export function handleSlashUse(
             if (general.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD) {
                 if (attackSuit === CardSuit.SPADE || attackSuit === CardSuit.CLUB) {
                     addLog(state, `【${getGeneralName(target)}】的仁王盾抵消了黑色【杀】`)
+                    noteArmorNullify(state, targetIdx, EquipmentCardName.NIOH_SHIELD)
                     compensateGreenDragon(state, general)
                     noteSlashTargetResolved(state, card)
                     continue
@@ -2130,7 +2132,7 @@ export function handleWushengAttack(
 
     if (targets.some(t => t === general)) return { error: '不能对自己使用【杀】' }
     for (const t of targets) {
-        if (hasSkill(t, 'zhugeliang_kongcheng') && t.hand.length === 0) {
+        if (kongchengBlocksTarget(t)) {
             return { error: `【${getGeneralName(t)}】发动【空城】，不能被【杀】指定` }
         }
     }
@@ -2386,7 +2388,7 @@ export function maybeSheyanDefer(
             if (hasWeimu(g) && isBlack) return false
             if (isZhichiImmune(state, g)) return false
             if (card.name === TrickCardName.DUEL
-                && hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0) return false
+                && kongchengBlocksTarget(g)) return false
             if (card.name === TrickCardName.FIRE_ATTACK && g.hand.length === 0) return false
             return true
         })
@@ -2801,8 +2803,10 @@ export function resolveTrickHarvest(a: TrickCaseArgs): { error: string } | void 
 export function resolveTrickFireAttack(a: TrickCaseArgs): { error: string } | void {
     const { state, general, card, targets, triggerJizhi, isBlackCard, aoeExclude, extra } = a
     if (targets.length !== 1) return { error: '【火攻】需要指定一个目标' }
+    // 火攻可以打自己：目标合法性（存活 / 有手牌 / 帷幕）已在 handleTrickCard 移除手牌之前校验过，
+    // 这里只做兜底，不再排除自己。
     const fireTarget = targets[0]
-    if (fireTarget === general) return { error: '不能对自己使用【火攻】' }
+    if (!fireTarget.alive) return { error: '【火攻】的目标须为存活角色' }
     if (fireTarget.hand.length === 0) return { error: '【火攻】的目标须有手牌' }
     if (hasWeimu(fireTarget) && isBlackCard) {
         return { error: `【${getGeneralName(fireTarget)}】发动【帷幕】，不能被黑色锦囊指定` }
@@ -2870,6 +2874,7 @@ export function resolveTrickBorrowSword(a: TrickCaseArgs): { error: string } | v
 }
 
 import { handleTrickCard, handleEquipCard } from './card-play-tricks'
+import { kongchengBlocksTarget } from '../target-predicates'
 export { handleTrickCard, handleEquipCard } from './card-play-tricks'
 
 import { moukuiOptions, moukuiDescription, moukuiJingOptions, moukuiJingDescription, resolveMoukuiJingAfter, triggerQianliu, maybeZhongxin, maybeZhongyong, consumeWineBonus, getDirectionalTargets, triggerJianjiang, markBasicUsed, slashSuitOf, noteSlashTargetResolved, isCardUsableAsAttack, triggerLonglin, triggerKangkai, triggerJianzheng, isAoeTrickCard, markJianETargets, maybeDanyi, maybeJueweiIncoming, maybeQiuxinResolve, maybeFuning, noteXiaofanCategory, noteTuishiDamageCard, maybeTuishiNullify, maybeDuojingSlash } from './card-play-tail'

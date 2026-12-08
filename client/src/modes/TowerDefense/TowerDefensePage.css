@@ -4,11 +4,11 @@
     background:
         linear-gradient(rgba(10, 12, 16, 0.84), rgba(10, 12, 16, 0.93)),
         url('/td/td-bg.jpg') center top / cover no-repeat fixed;
-    color: #e8e6e1;
+    color: var(--paper-50);
     display: flex;
     flex-direction: column;
     gap: 14px;
-    font-size: 15px;
+    font-size: var(--text-14);
 }
 
 /* 背景压暗后仍要保证正文对比度：所有面板用半透明底 */
@@ -55,8 +55,8 @@
 .td-setup select {
     padding: 6px 8px;
     border-radius: 6px;
-    border: 1px solid #3a3f4b;
-    background: #1e2129;
+    border: 1px solid var(--slate-800);
+    background: var(--slate-900);
     color: inherit;
 }
 
@@ -67,19 +67,19 @@
     padding: 10px 14px;
     border-radius: 8px;
     background: rgba(27, 30, 38, 0.9);
-    border: 1px solid #2a2f3a;
+    border: 1px solid var(--slate-800);
     font-variant-numeric: tabular-nums;
 }
 
 .td-hint {
-    color: #8f95a3;
+    color: var(--faction-qun);
 }
 
 /* 难度下拉下方的累积修正说明：贴着选择器，不与主提示抢行高 */
 .td-difficulty-hint {
     margin: 0 0 6px;
     max-width: 520px;
-    font-size: 13px;
+    font-size: var(--text-14);
     text-align: center;
 }
 
@@ -90,7 +90,7 @@
 }
 
 .td-floor {
-    border: 1px solid #2a2f3a;
+    border: 1px solid var(--slate-800);
     border-radius: 8px;
     padding: 10px 12px;
     background: rgba(25, 28, 35, 0.86);
@@ -99,7 +99,7 @@
 
 /* 帅旗层压一格色，视觉上作为"底线" */
 .td-floor-flag {
-    border-color: #5a4a2a;
+    border-color: var(--line-900);
     background: rgba(38, 31, 20, 0.9);
 }
 
@@ -107,7 +107,7 @@
     display: flex;
     justify-content: space-between;
     margin-bottom: 8px;
-    color: #b9bec9;
+    color: var(--faction-qun);
 }
 
 .td-units {
@@ -123,7 +123,7 @@
     gap: 7px;
     padding: 3px 10px 3px 4px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: var(--text-14);
     border: 1px solid transparent;
 }
 
@@ -133,7 +133,7 @@
     border-radius: 50%;
     object-fit: cover;
     object-position: center 18%;
-    background: #2a2f3a;
+    background: var(--slate-800);
     flex: none;
 }
 
@@ -141,8 +141,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
-    color: #cfd4de;
+    font-size: var(--text-14);
+    color: var(--paper-pure);
 }
 
 .td-unit-text {
@@ -150,13 +150,13 @@
 }
 
 .td-unit.ally {
-    background: #1d3a2c;
-    border-color: #2f5f47;
+    background: var(--board-800);
+    border-color: var(--board-700);
 }
 
 .td-unit.enemy {
-    background: #3a1d22;
-    border-color: #6b2f38;
+    background: var(--ink-800);
+    border-color: var(--debuff);
 }
 
 .td-hand {
@@ -173,17 +173,17 @@
     padding: 10px;
     border-radius: 8px;
     background: rgba(29, 32, 41, 0.92);
-    border: 1px solid #333845;
+    border: 1px solid var(--slate-800);
     border-top-width: 3px;
 }
 
 /* 按卡种给一道顶边色，和武将立绘一起替代纯文字区分 */
-.td-card-general { border-top-color: #6f8f5f; }
-.td-card-spell { border-top-color: #5a7fa8; }
-.td-card-tactic { border-top-color: #a8875a; }
-.td-card-skill { border-top-color: #8f6aa8; }
-.td-card-equipment { border-top-color: #a85a5a; }
-.td-card-extraHand { border-top-color: #5aa3a8; }
+.td-card-general { border-top-color: var(--jade-600); }
+.td-card-spell { border-top-color: var(--info); }
+.td-card-tactic { border-top-color: var(--line-500); }
+.td-card-skill { border-top-color: var(--buff); }
+.td-card-equipment { border-top-color: var(--debuff); }
+.td-card-extraHand { border-top-color: var(--indigo-300); }
 
 .td-card-portrait {
     width: 100%;
@@ -199,8 +199,8 @@
 }
 
 .td-todo {
-    color: #8f95a3;
-    font-size: 12px;
+    color: var(--faction-qun);
+    font-size: var(--text-12);
 }
 
 .td-branches,
@@ -218,7 +218,7 @@
     padding: 12px;
     border-radius: 8px;
     background: rgba(27, 30, 38, 0.9);
-    border: 1px solid #2a2f3a;
+    border: 1px solid var(--slate-800);
     color: inherit;
     text-align: left;
 }
@@ -236,8 +236,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #b9bec9;
-    font-size: 13px;
+    color: var(--faction-qun);
+    font-size: var(--text-14);
 }
 
 .td-station-icon {
@@ -251,7 +251,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 15px;
+    font-size: var(--text-14);
 }
 
 .td-station-art {
@@ -277,20 +277,20 @@
     gap: 2px;
     padding: 8px 10px;
     border-radius: 8px;
-    border: 1px solid #4a4331;
-    background: #23201a;
+    border: 1px solid var(--board-700);
+    background: var(--ink-800);
     color: inherit;
     text-align: left;
-    font-size: 13px;
+    font-size: var(--text-14);
 }
 
 .td-chest-choice:hover {
-    border-color: #c8a45a;
+    border-color: var(--gold-400);
 }
 
 .td-chest-choice small {
-    color: #a9a294;
-    font-size: 12px;
+    color: var(--board-300);
+    font-size: var(--text-12);
     line-height: 1.4;
 }
 
@@ -307,9 +307,9 @@
     gap: 4px;
     padding: 8px 10px;
     border-radius: 8px;
-    background: #1d2029;
-    border: 1px solid #333845;
-    font-size: 13px;
+    background: var(--slate-900);
+    border: 1px solid var(--slate-800);
+    font-size: var(--text-14);
 }
 
 .td-shop-slot.sold {
@@ -323,11 +323,11 @@
 }
 
 .td-shop-sold {
-    color: #8f95a3;
+    color: var(--faction-qun);
 }
 
 .td-shop-slot small {
-    color: #a9a294;
+    color: var(--board-300);
     line-height: 1.4;
 }
 
@@ -343,7 +343,7 @@
 
 .td-shop-option summary {
     cursor: pointer;
-    color: #d8c9a3;
+    color: var(--paper-400);
 }
 
 .td-shop-targets {
@@ -354,11 +354,11 @@
 }
 
 .td-shop-target {
-    font-size: 12px;
+    font-size: var(--text-12);
     padding: 3px 8px;
     border-radius: 999px;
-    border: 1px solid #3a3f4b;
-    background: #23262f;
+    border: 1px solid var(--slate-800);
+    background: var(--slate-900);
     color: inherit;
 }
 
@@ -367,8 +367,8 @@
     padding: 8px 16px;
     border-radius: 8px;
     border: none;
-    background: #c8a45a;
-    color: #1a1c22;
+    background: var(--gold-400);
+    color: var(--slate-900);
     font-weight: 600;
     cursor: pointer;
 }
@@ -378,8 +378,8 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    color: #8f95a3;
-    font-size: 12px;
+    color: var(--faction-qun);
+    font-size: var(--text-12);
 }
 
 .td-log span {
@@ -388,31 +388,31 @@
 
 /* 完整日志：默认收起，展开后按时间顺序从头读 */
 .td-log-more {
-    font-size: 12px;
-    color: #8f95a3;
+    font-size: var(--text-12);
+    color: var(--faction-qun);
 }
 
 .td-log-more summary {
     cursor: pointer;
-    color: #b9bec9;
+    color: var(--faction-qun);
 }
 
 .td-log-full {
     max-height: 240px;
     overflow-y: auto;
     padding-left: 10px;
-    border-left: 2px solid #2a2f3a;
+    border-left: 2px solid var(--slate-800);
 }
 
 /* 战斗记录：一行一场，清空的绿、没清空的红 */
 .td-history {
-    font-size: 12px;
-    color: #8f95a3;
+    font-size: var(--text-12);
+    color: var(--faction-qun);
 }
 
 .td-history summary {
     cursor: pointer;
-    color: #b9bec9;
+    color: var(--faction-qun);
 }
 
 .td-history-list {
@@ -428,16 +428,16 @@
     gap: 8px;
     padding: 4px 8px;
     border-radius: 6px;
-    background: #191c23;
-    border-left: 3px solid #3a3f4b;
+    background: var(--slate-900);
+    border-left: 3px solid var(--slate-800);
 }
 
 .td-history-row.ok {
-    border-left-color: #2f5f47;
+    border-left-color: var(--board-700);
 }
 
 .td-history-row.bad {
-    border-left-color: #6b2f38;
+    border-left-color: var(--debuff);
 }
 
 /* 单位出现 / 按钮按压：塔防没有逐帧动画，只补这两个瞬时反馈 */
@@ -470,15 +470,15 @@
     padding: 16px;
     border-radius: 10px;
     background: rgba(27, 30, 38, 0.92);
-    border: 1px solid #3a3f4b;
+    border: 1px solid var(--slate-800);
 }
 
 .td-result.won {
-    border-color: #6f8f5f;
+    border-color: var(--jade-600);
 }
 
 .td-result.lost {
-    border-color: #8f4a4a;
+    border-color: var(--debuff);
 }
 
 .td-result-flag {

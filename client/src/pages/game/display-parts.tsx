@@ -299,6 +299,17 @@ export function GeneralPanel({
             </div>
             {!general.alive && <div className="general-dead-overlay">阵亡</div>}
             {general.alive && general.hasActed && <div className="general-acted-badge">已行动</div>}
+            {/* 选中目标：四角准星 + 卡内红晕，比一道细边框显眼 */}
+            {isTarget && (
+                <span className="target-lock" aria-hidden="true">
+                    <span className="tl-veil" />
+                    <span className="tl-shine" />
+                    <i className="tl-corner tl-tl" />
+                    <i className="tl-corner tl-tr" />
+                    <i className="tl-corner tl-bl" />
+                    <i className="tl-corner tl-br" />
+                </span>
+            )}
         </div>
     )
 }

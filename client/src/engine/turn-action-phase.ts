@@ -34,38 +34,38 @@ import { isWithinDistanceOne } from './game-actions/base'
 export const DUFENG_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE] as const
 
 export interface TurnActionPhaseDeps {
-    loseHp: any
-    maybeBolanActionPhasePrompt: any
-    maybeMingfangAction: any
-    maybeShanduanPhase: any
-    maybeTongxie: any
-    maybeXiongjinActionStart: any
-    maybeZhuri: any
-    maybeLiyanFuhanStart: any
-    performSkillJudge: any
-    triggerMeibu: any
-    triggerMumu: any
-    triggerQingzheng: any
-    triggerShanjia: any
-    triggerXiashu: any
-    triggerZhendu: any
+    loseHp: typeof import('./game-actions/damage').loseHp
+    maybeBolanActionPhasePrompt: typeof import('./game-actions/skill-hooks').maybeBolanActionPhasePrompt
+    maybeMingfangAction: typeof import('./game-actions/skill-hooks').maybeMingfangAction
+    maybeShanduanPhase: typeof import('./game-actions/skill-hooks').maybeShanduanPhase
+    maybeTongxie: typeof import('./game-actions/skill-hooks').maybeTongxie
+    maybeXiongjinActionStart: typeof import('./game-actions/skill-hooks').maybeXiongjinActionStart
+    maybeZhuri: typeof import('./game-actions/skill-core').maybeZhuri
+    maybeLiyanFuhanStart: typeof import('./game-actions/skill-hooks').maybeLiyanFuhanStart
+    performSkillJudge: typeof import('./game-actions/judge').performSkillJudge
+    triggerMeibu: typeof import('./game-actions/skill-hooks').triggerMeibu
+    triggerMumu: typeof import('./game-actions/skill-hooks').triggerMumu
+    triggerQingzheng: typeof import('./game-actions/skill-hooks').triggerQingzheng
+    triggerShanjia: typeof import('./game-actions/skill-hooks').triggerShanjia
+    triggerXiashu: typeof import('./game-actions/skill-hooks').triggerXiashu
+    triggerZhendu: typeof import('./game-actions/skill-hooks').triggerZhendu
 }
 
-let loseHp: any
-let maybeBolanActionPhasePrompt: any
-let maybeMingfangAction: any
-let maybeShanduanPhase: any
-let maybeTongxie: any
-let maybeXiongjinActionStart: any
-let maybeZhuri: any
-let maybeLiyanFuhanStart: any
-let performSkillJudge: any
-let triggerMeibu: any
-let triggerMumu: any
-let triggerQingzheng: any
-let triggerShanjia: any
-let triggerXiashu: any
-let triggerZhendu: any
+let loseHp: TurnActionPhaseDeps['loseHp']
+let maybeBolanActionPhasePrompt: TurnActionPhaseDeps['maybeBolanActionPhasePrompt']
+let maybeMingfangAction: TurnActionPhaseDeps['maybeMingfangAction']
+let maybeShanduanPhase: TurnActionPhaseDeps['maybeShanduanPhase']
+let maybeTongxie: TurnActionPhaseDeps['maybeTongxie']
+let maybeXiongjinActionStart: TurnActionPhaseDeps['maybeXiongjinActionStart']
+let maybeZhuri: TurnActionPhaseDeps['maybeZhuri']
+let maybeLiyanFuhanStart: TurnActionPhaseDeps['maybeLiyanFuhanStart']
+let performSkillJudge: TurnActionPhaseDeps['performSkillJudge']
+let triggerMeibu: TurnActionPhaseDeps['triggerMeibu']
+let triggerMumu: TurnActionPhaseDeps['triggerMumu']
+let triggerQingzheng: TurnActionPhaseDeps['triggerQingzheng']
+let triggerShanjia: TurnActionPhaseDeps['triggerShanjia']
+let triggerXiashu: TurnActionPhaseDeps['triggerXiashu']
+let triggerZhendu: TurnActionPhaseDeps['triggerZhendu']
 
 export function initTurnActionPhase(deps: TurnActionPhaseDeps): void {
     loseHp = deps.loseHp

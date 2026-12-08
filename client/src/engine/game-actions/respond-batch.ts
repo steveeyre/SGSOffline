@@ -9,7 +9,7 @@ import { anyoneHasNegate, canRespondNegate, canUseQiongtu, cardDisplayName, card
 import { cardNameLength, cardNameLengthOf } from '../card-name-length'
 import { claimDeckDraws, recordDraws } from '../combat-stats'
 import { drawCards } from '../deck'
-import { addFx, addLog, getActiveGeneral, getAttackRange } from '../game-state'
+import { addFx, addLog, getActiveGeneral, getAttackRange, noteArmorNullify } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import type { PendingContext } from '../pending-context'
@@ -25,6 +25,7 @@ import { maybeZhujunShanJujiang } from './new-brawl-skills'
 import { maybeZhangliaoMouTuxi } from './brawl9-skills'
 import { runCardGainHooks } from './card-gain-hooks'
 import { handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, C2S_UseSkill } from 'sgsoffline-shared'
 
 interface TrickCaseArgs {
@@ -63,64 +64,64 @@ interface SkillUseCaseArgs {
 }
 
 export interface initRespondBatchDeps {
-    applyDongxuDodge: any
-    applyLingshuResponse: any
-    applyXuanzhuResponse: any
-    applyZhendanRespond: any
-    blockedByQianxi: any
-    cannotUseHandCards: any
-    consumeWineBonus: any
-    continueFromPrepPhase: any
-    equippedCount: any
-    finishTurn: any
-    fuqiBlocksResponse: any
-    gainedHandBaseline: any
-    getDirectionalTargets: any
-    isZhichiImmune: any
-    isCardUsableAsAttack: any
-    maybeCongjian: any
-    maybeDoubleSwords: any
-    maybeHongyuan: any
-    maybeQianya: any
-    maybeWeishuDraw: any
-    maybeYingtuTrigger: any
-    ownershipBaseline: any
-    resolveNegateWindow: any
-    slashLimitReached: any
-    triggerJianjiang: any
-    tuxiPickCap: any
-    tuxiShownCard: any
-    zhenshanRequiredBasic: any
+    applyDongxuDodge: typeof import('./index').applyDongxuDodge
+    applyLingshuResponse: typeof import('./index').applyLingshuResponse
+    applyXuanzhuResponse: typeof import('./respond-tail').applyXuanzhuResponse
+    applyZhendanRespond: typeof import('./respond-tail').applyZhendanRespond
+    blockedByQianxi: typeof import('./respond-tail').blockedByQianxi
+    cannotUseHandCards: typeof import('./skill-core').cannotUseHandCards
+    consumeWineBonus: typeof import('./card-play-tail').consumeWineBonus
+    continueFromPrepPhase: typeof import('../turn-manager').continueFromPrepPhase
+    equippedCount: typeof import('./skill-core').equippedCount
+    finishTurn: typeof import('../turn-finish').finishTurn
+    fuqiBlocksResponse: typeof import('./skill-core').fuqiBlocksResponse
+    gainedHandBaseline: typeof import('./respond-helpers').gainedHandBaseline
+    getDirectionalTargets: typeof import('./card-play-tail').getDirectionalTargets
+    isZhichiImmune: typeof import('./skill-core').isZhichiImmune
+    isCardUsableAsAttack: typeof import('./card-play-tail').isCardUsableAsAttack
+    maybeCongjian: typeof import('./skill-core').maybeCongjian
+    maybeDoubleSwords: typeof import('./card-play').maybeDoubleSwords
+    maybeHongyuan: typeof import('./skill-hooks').maybeHongyuan
+    maybeQianya: typeof import('./card-play').maybeQianya
+    maybeWeishuDraw: typeof import('./skill-hooks').maybeWeishuDraw
+    maybeYingtuTrigger: typeof import('./skill-hooks').maybeYingtuTrigger
+    ownershipBaseline: typeof import('./respond-helpers').ownershipBaseline
+    resolveNegateWindow: typeof import('./skill-core').resolveNegateWindow
+    slashLimitReached: typeof import('./skill-use').slashLimitReached
+    triggerJianjiang: typeof import('./card-play-tail').triggerJianjiang
+    tuxiPickCap: typeof import('./respond-helpers').tuxiPickCap
+    tuxiShownCard: typeof import('./respond-helpers').tuxiShownCard
+    zhenshanRequiredBasic: typeof import('./respond-tail').zhenshanRequiredBasic
 }
 
-let applyDongxuDodge: any
-let applyLingshuResponse: any
-let applyXuanzhuResponse: any
-let applyZhendanRespond: any
-let blockedByQianxi: any
-let cannotUseHandCards: any
-let consumeWineBonus: any
-let continueFromPrepPhase: any
-let equippedCount: any
-let finishTurn: any
-let fuqiBlocksResponse: any
-let gainedHandBaseline: any
-let getDirectionalTargets: any
-let isZhichiImmune: any
+let applyDongxuDodge: initRespondBatchDeps['applyDongxuDodge']
+let applyLingshuResponse: initRespondBatchDeps['applyLingshuResponse']
+let applyXuanzhuResponse: initRespondBatchDeps['applyXuanzhuResponse']
+let applyZhendanRespond: initRespondBatchDeps['applyZhendanRespond']
+let blockedByQianxi: initRespondBatchDeps['blockedByQianxi']
+let cannotUseHandCards: initRespondBatchDeps['cannotUseHandCards']
+let consumeWineBonus: initRespondBatchDeps['consumeWineBonus']
+let continueFromPrepPhase: initRespondBatchDeps['continueFromPrepPhase']
+let equippedCount: initRespondBatchDeps['equippedCount']
+let finishTurn: initRespondBatchDeps['finishTurn']
+let fuqiBlocksResponse: initRespondBatchDeps['fuqiBlocksResponse']
+let gainedHandBaseline: initRespondBatchDeps['gainedHandBaseline']
+let getDirectionalTargets: initRespondBatchDeps['getDirectionalTargets']
+let isZhichiImmune: initRespondBatchDeps['isZhichiImmune']
 let isCardUsableAsAttack: (general: GeneralInstance, card: Card) => boolean
-let maybeCongjian: any
-let maybeDoubleSwords: any
-let maybeHongyuan: any
-let maybeQianya: any
-let maybeWeishuDraw: any
-let maybeYingtuTrigger: any
-let ownershipBaseline: any
-let resolveNegateWindow: any
-let slashLimitReached: any
-let triggerJianjiang: any
-let tuxiPickCap: any
-let tuxiShownCard: any
-let zhenshanRequiredBasic: any
+let maybeCongjian: initRespondBatchDeps['maybeCongjian']
+let maybeDoubleSwords: initRespondBatchDeps['maybeDoubleSwords']
+let maybeHongyuan: initRespondBatchDeps['maybeHongyuan']
+let maybeQianya: initRespondBatchDeps['maybeQianya']
+let maybeWeishuDraw: initRespondBatchDeps['maybeWeishuDraw']
+let maybeYingtuTrigger: initRespondBatchDeps['maybeYingtuTrigger']
+let ownershipBaseline: initRespondBatchDeps['ownershipBaseline']
+let resolveNegateWindow: initRespondBatchDeps['resolveNegateWindow']
+let slashLimitReached: initRespondBatchDeps['slashLimitReached']
+let triggerJianjiang: initRespondBatchDeps['triggerJianjiang']
+let tuxiPickCap: initRespondBatchDeps['tuxiPickCap']
+let tuxiShownCard: initRespondBatchDeps['tuxiShownCard']
+let zhenshanRequiredBasic: initRespondBatchDeps['zhenshanRequiredBasic']
 
 export function initRespondBatch(deps: initRespondBatchDeps): void {
     applyDongxuDodge = deps.applyDongxuDodge
@@ -478,6 +479,7 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
     others = others.filter(t => {
         if (t.equip.armor?.name === EquipmentCardName.VINE) {
             addLog(state, `【${getGeneralName(t)}】的【藤甲】使【万箭齐发】无效`)
+            noteArmorNullify(state, state.generals.indexOf(t), EquipmentCardName.VINE)
             return false
         }
         return true
@@ -581,6 +583,7 @@ export function processAutoExecutePendingImpl(state: GameState): void {
                 && dodgeCtx.attackCard
                 && (dodgeCtx.attackCard.suit === CardSuit.SPADE || dodgeCtx.attackCard.suit === CardSuit.CLUB)) {
                 addLog(state, `【${getGeneralName(target)}】的仁王盾抵消了黑色【杀】`)
+                noteArmorNullify(state, state.generals.indexOf(target), EquipmentCardName.NIOH_SHIELD)
                 handleDodgeSucceeded(state, target, dodgeCtx)
                 continue
             }
@@ -1120,7 +1123,7 @@ export function useCaseEquipZhangbaSpear(a: SkillUseCaseArgs): { error: string }
     // 不能杀自己
     if (target === general) return { error: '不能对自己使用【杀】' }
     // 空城
-    if (hasSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0) {
+    if (kongchengBlocksTarget(target)) {
         return { error: '目标发动空城，不能被杀指定' }
     }
 
@@ -1193,7 +1196,7 @@ export function useCaseLiubeiRende(a: SkillUseCaseArgs): { error: string } | voi
         const slashTargets = state.generals
             .map((g, idx) => ({ g, idx }))
             .filter(({ g, idx }) => g.alive && idx !== rendeSelfIdx
-                && !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0)
+                && !(kongchengBlocksTarget(g))
                 && getAttackRange(general, g, state.generals).inRange)
         const rendeOptions: { action: string; label: string }[] = []
         // 视为使用的【杀】同样走 handleBasicCard 的次数限制，次数已满时给选项只会被拒

@@ -1,9 +1,19 @@
 /**
- * 由 skill-asks.ts 拆出（executeQingxi … 文件末尾）。
- * 只做搬运：逻辑、导出名与调用点都没改。
+ * `skill-asks.ts` 的第二份文件（按体量硬切的）：里面是会被询问的技能流程分支
+ * （`confirm*` / `choose*` / `pick*`）与少量直接生效的实现（`execute*` / `apply*`）。
+ *
+ * 改名与减肥记录：原叫 `skill-asks-b.ts`（`-b` 只是个拆出来的后缀，没有语义）；
+ * 2026-12-08 把这几个不属于任何武将的通用判断搬走了——
+ * `equipCountOf` / `reduceMaxHp` / `gainArmorPoints` → `base.ts`，
+ * 虚拟锦囊/借刀的目标候选 → `skill-candidates.ts`。
+ *
+ * 新技能不要往这里加：按武将建包（`<武将 id>-skills.ts`），这里只收"按阶段分家时
+ * 必须跟 skill-asks.ts 放在同一层的询问分支"。
  */
 import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, C2S_Respond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange, getHandLimit, isSlashLikeCard } from '../game-state'
+
+import { borrowHolderCandidates, virtualTrickTargetCandidates, virtualTrickUsable } from './skill-candidates'
 import { drawCards } from '../deck'
 import { cardDisplayName, cardFullName, suitSymbol } from '../card-utils'
 import '../card-name-length'
@@ -25,7 +35,7 @@ import type { DamageOpts } from '../damage-opts'
 import '../negate'
 import '../rule-hooks'
 import { continueFromPrepPhase, finishTurn, beginActionPhase, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, enterDiscardPhase } from '../turn-manager'
-import { discardCardsOf, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, expAliveIdx, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, isHongyanHeart, isWithinDistanceOne, lowValueCard, recoverHp, seatOrderFrom, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, limuNoLimit, wenkanNoLimit, wineUsableThisTurn } from './base'
+import { discardCardsOf, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, expAliveIdx, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, isHongyanHeart, isWithinDistanceOne, lowValueCard, recoverHp, seatOrderFrom, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, limuNoLimit, wenkanNoLimit, wineUsableThisTurn, equipCountOf, gainArmorPoints, reduceMaxHp } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, triggerNishou, TongxieDamageQueue } from './damage'
 import { triggerDamagePassiveSkills } from './damage'
 import './damage'
@@ -76,8 +86,8 @@ import {
     settleXuanzhu, xiaofanCategoryCount, yilieNameFree,
 } from './respond'
 import { ownAttackRange } from './skill-asks'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { registerDamageAftershock } from './damage-aftershock'
-
 
 
 export function executeQingxi(
@@ -153,21 +163,6 @@ export function executeJinmie(
 /** 已损失的体力值，雄进 X 的取值范围：1 – 3 */
 export function xiongjinLostHp(general: GeneralInstance): number {
     return Math.min(3, Math.max(1, general.maxHp - general.hp))
-}
-
-
-/** 装备区牌数 */
-export function equipCountOf(general: GeneralInstance): number {
-    return Object.values(general.equip).filter(c => !!c).length
-}
-
-
-/** 减 1 点体力上限（暴袭代价）；体力值随之压到上限 */
-export function reduceMaxHp(state: GameState, general: GeneralInstance, reason: string): void {
-    if (!general.alive) return
-    general.maxHp = Math.max(1, general.maxHp - 1)
-    if (general.hp > general.maxHp) general.hp = general.maxHp
-    addLog(state, `【${getGeneralName(general)}】${reason}：减1点体力上限（${general.hp}/${general.maxHp}）`)
 }
 
 
@@ -345,92 +340,6 @@ export const pickXinchuanDiscard: ResponseHandler = (state, general, pending, da
             xinchuanX: x, xinchuanDone: nextDone,
         },
     })
-}
-
-
-function hasCardInAnyArea(general: GeneralInstance): boolean {
-    return general.hand.length > 0
-        || Object.values(general.equip).some(Boolean)
-        || general.judgeZone.length > 0
-}
-
-
-/** 借刀杀人的持刀者候选：有武器，且存在可被要求出杀的合法目标 */
-export function borrowHolderCandidates(state: GameState, user: GeneralInstance, noSelf: boolean): number[] {
-    const out: number[] = []
-    for (const g of state.generals) {
-        if (!g.alive || g === user || !g.equip.weapon) continue
-        const victims = state.generals.some(t => t.alive && t !== g && t !== user
-            && !isZhichiImmune(state, t)
-            && (!noSelf || t !== user)
-            && getAttackRange(g, t, state.generals).inRange)
-        if (victims) out.push(indexOfGeneral(state, g))
-    }
-    return out
-}
-
-
-/** 金烬 / 十计可指定的单个目标候选 */
-export function virtualTrickTargetCandidates(
-    state: GameState,
-    user: GeneralInstance,
-    name: TrickCardName,
-    noSelf: boolean,
-): number[] {
-    const others = state.generals.map((g, idx) => ({ g, idx }))
-        .filter(({ g }) => g.alive && g !== user && !isZhichiImmune(state, g))
-    const selfAllowed = !noSelf
-    switch (name) {
-        case TrickCardName.DRAW_TWO:
-            return []
-        case TrickCardName.DISMANTLE:
-            return others.filter(({ g }) => hasCardInAnyArea(g)).map(({ idx }) => idx)
-        case TrickCardName.STEAL:
-            return others.filter(({ g, idx }) => {
-                if (!hasCardInAnyArea(g)) return false
-                const free = hasSkill(user, 'huangyueying_qicai')
-                    || limuNoLimit(state, user, [g])
-                    || wenkanNoLimit(state, user, [g])
-                    || (user.xiongluanTurn === state.turnSerial && user.xiongluanTarget === idx)
-                return free || getAttackRange(user, g, state.generals).distance <= 1
-            }).map(({ idx }) => idx)
-        case TrickCardName.DUEL:
-            return others
-                .filter(({ g }) => !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0))
-                .map(({ idx }) => idx)
-        case TrickCardName.FIRE_ATTACK:
-            return others.filter(({ g }) => g.hand.length > 0).map(({ idx }) => idx)
-        case TrickCardName.BARBARIANS:
-        case TrickCardName.ARROWS:
-            return others.map(({ idx }) => idx)
-        case TrickCardName.PEACH_GARDEN:
-        case TrickCardName.HARVEST: {
-            const pool = state.generals.map((g, idx) => ({ g, idx }))
-                .filter(({ g }) => g.alive && (selfAllowed || g !== user))
-            return pool.map(({ idx }) => idx)
-        }
-        case TrickCardName.IRON_CHAIN:
-            return state.generals.map((g, idx) => ({ g, idx }))
-                .filter(({ g }) => g.alive && (selfAllowed || g !== user))
-                .map(({ idx }) => idx)
-        default:
-            return []
-    }
-}
-
-
-export function virtualTrickUsable(
-    state: GameState,
-    user: GeneralInstance,
-    name: TrickCardName,
-    noSelf: boolean,
-): boolean {
-    if (name === TrickCardName.DRAW_TWO) return true
-    if (name === TrickCardName.BORROW_SWORD) return borrowHolderCandidates(state, user, noSelf).length > 0
-    if (AOE_VIRTUAL_TRICKS.includes(name)) {
-        return state.generals.some(g => g.alive && (noSelf ? g !== user : true))
-    }
-    return virtualTrickTargetCandidates(state, user, name, noSelf).length > 0
 }
 
 
@@ -1839,17 +1748,6 @@ export const chooseXiaofanHolder: ResponseHandler = (state, general, pending, da
 // ═════════════════════════════════════════════════════════════
 // 谋吕蒙 / 谋淳于琼
 // ═════════════════════════════════════════════════════════════
-
-export function gainArmorPoints(
-    state: GameState,
-    general: GeneralInstance,
-    amount: number,
-    label: string,
-): void {
-    general.armorPoints = (general.armorPoints ?? 0) + amount
-    addLog(state, `【${getGeneralName(general)}】【${label}】获得${amount}点护甲（当前${general.armorPoints}点）`)
-}
-
 
 export const confirmLvmengMouKeji: ResponseHandler = (state, general, pending, data) => {
     state.pendingResponseQueue.shift()

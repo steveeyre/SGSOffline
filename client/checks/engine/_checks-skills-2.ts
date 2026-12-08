@@ -8,6 +8,7 @@ import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALA
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, processAutoExecutePending, loseHp, syncCardState, triggerGoude, markDaili, triggerDaili, maybeZhuri, kingdomOf, maybePingjian, maybeZongxuan, currentPhaseKey } from '../../src/engine/game-actions'
 import { maybeDaqiaoMouLiuli } from '../../src/engine/game-actions/brawl2-skills'
 import { createLocalMatch, localDeployGenerals, HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
+import { listPlayOptions } from '../../src/engine/local-ai'
 import { handleEndTurn, finishTurn, runTurnStart, enterDiscardPhaseOrSkip } from '../../src/engine/turn-manager'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
@@ -451,6 +452,21 @@ console.log('[界徐庶：荐言]')
                 { hand: hy.generals[0].hand.length })
         }
     }
+
+    // 晖云（胡班）的 AI 接线：目标残血且手上有牌时才报价。修复前探针 2 局【晖云】×0 ——
+    // 引擎结算与「亮牌」后的选项策略都在，唯独没有报价，AI 永远看不见这个技能。
+    const hyAi = build(['caocao', 'huatuo', 'sunquan'], ['huban', 'guojia', 'zhenji'], 132)
+    hyAi.generals[0].hand = [
+        card('hy-a1', BasicCardName.ATTACK, CardSuit.SPADE, 6),
+        card('hy-a2', BasicCardName.DODGE, CardSuit.HEART, 3),
+    ]
+    hyAi.generals[3].hp = 2
+    hyAi.generals[3].hand = [card('hy-b1', BasicCardName.DODGE, CardSuit.CLUB, 4)]
+    hyAi.turnPhase = TurnPhase.ACTION
+    hyAi.activeGeneralIndex = 0
+    hyAi.turnSerial = 3
+    const hyAiKeys = listPlayOptions(hyAi, AI_PLAYER_ID).map(o => o.key)
+    check('晖云（AI）目标残血时进入出牌候选', hyAiKeys.some(k => k.includes('huban_huiyun')), hyAiKeys)
 
     // 评荐：随机抽取三个技能并获得其中一个
     const pj = build(['xushao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 129)

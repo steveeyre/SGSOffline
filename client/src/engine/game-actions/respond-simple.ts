@@ -36,48 +36,48 @@ interface SkillUseCaseArgs {
 }
 
 export interface RespondSimpleDeps {
-    advanceTurnGuarded: any
-    continueEndPhase: any
-    continueFromPrepPhase: any
-    continueJudgePhase: any
-    continueTurnFromJudge: any
-    dropLuoyingAskFor: any
-    enterDiscardPhaseOrSkip: any
-    findJudgeIntervenor: any
-    finishDrawPhaseAfterXunxun: any
-    finishJudgePhaseAndContinue: any
-    finishTurn: any
-    handleSlashUse: any
-    isCardUsableAsAttack: any
-    judgeInterveneSkillName: any
-    maybeQianya: any
-    proceedAfterShuomeng: any
-    resumeShuomengPhase: any
-    pushHuiyunOptions: any
-    startXiaofanResponse: any
-    tuxiShownCard: any
+    advanceTurnGuarded: typeof import('./skill-core').advanceTurnGuarded
+    continueEndPhase: typeof import('../turn-manager').continueEndPhase
+    continueFromPrepPhase: typeof import('../turn-manager').continueFromPrepPhase
+    continueJudgePhase: typeof import('../turn-judge-phase').continueJudgePhase
+    continueTurnFromJudge: typeof import('../turn-manager').continueTurnFromJudge
+    dropLuoyingAskFor: typeof import('./respond-helpers').dropLuoyingAskFor
+    enterDiscardPhaseOrSkip: typeof import('../turn-discard-phase').enterDiscardPhaseOrSkip
+    findJudgeIntervenor: typeof import('../turn-judge-phase').findJudgeIntervenor
+    finishDrawPhaseAfterXunxun: typeof import('../turn-manager').finishDrawPhaseAfterXunxun
+    finishJudgePhaseAndContinue: typeof import('../turn-phase-flow').finishJudgePhaseAndContinue
+    finishTurn: typeof import('../turn-finish').finishTurn
+    handleSlashUse: typeof import('./card-play').handleSlashUse
+    isCardUsableAsAttack: typeof import('./card-play-tail').isCardUsableAsAttack
+    judgeInterveneSkillName: typeof import('../turn-judge-phase').judgeInterveneSkillName
+    maybeQianya: typeof import('./card-play').maybeQianya
+    proceedAfterShuomeng: typeof import('../turn-discard-phase').proceedAfterShuomeng
+    resumeShuomengPhase: typeof import('../turn-manager').resumeShuomengPhase
+    pushHuiyunOptions: typeof import('./respond-helpers').pushHuiyunOptions
+    startXiaofanResponse: typeof import('./respond-tail').startXiaofanResponse
+    tuxiShownCard: typeof import('./respond-helpers').tuxiShownCard
 }
 
-let advanceTurnGuarded: any
-let continueEndPhase: any
-let continueFromPrepPhase: any
-let continueJudgePhase: any
-let continueTurnFromJudge: any
-let dropLuoyingAskFor: any
-let enterDiscardPhaseOrSkip: any
-let findJudgeIntervenor: any
-let finishDrawPhaseAfterXunxun: any
-let finishJudgePhaseAndContinue: any
-let finishTurn: any
-let handleSlashUse: any
-let isCardUsableAsAttack: any
-let judgeInterveneSkillName: any
-let maybeQianya: any
-let proceedAfterShuomeng: any
-let resumeShuomengPhase: any
-let pushHuiyunOptions: any
-let startXiaofanResponse: any
-let tuxiShownCard: any
+let advanceTurnGuarded: RespondSimpleDeps['advanceTurnGuarded']
+let continueEndPhase: RespondSimpleDeps['continueEndPhase']
+let continueFromPrepPhase: RespondSimpleDeps['continueFromPrepPhase']
+let continueJudgePhase: RespondSimpleDeps['continueJudgePhase']
+let continueTurnFromJudge: RespondSimpleDeps['continueTurnFromJudge']
+let dropLuoyingAskFor: RespondSimpleDeps['dropLuoyingAskFor']
+let enterDiscardPhaseOrSkip: RespondSimpleDeps['enterDiscardPhaseOrSkip']
+let findJudgeIntervenor: RespondSimpleDeps['findJudgeIntervenor']
+let finishDrawPhaseAfterXunxun: RespondSimpleDeps['finishDrawPhaseAfterXunxun']
+let finishJudgePhaseAndContinue: RespondSimpleDeps['finishJudgePhaseAndContinue']
+let finishTurn: RespondSimpleDeps['finishTurn']
+let handleSlashUse: RespondSimpleDeps['handleSlashUse']
+let isCardUsableAsAttack: RespondSimpleDeps['isCardUsableAsAttack']
+let judgeInterveneSkillName: RespondSimpleDeps['judgeInterveneSkillName']
+let maybeQianya: RespondSimpleDeps['maybeQianya']
+let proceedAfterShuomeng: RespondSimpleDeps['proceedAfterShuomeng']
+let resumeShuomengPhase: RespondSimpleDeps['resumeShuomengPhase']
+let pushHuiyunOptions: RespondSimpleDeps['pushHuiyunOptions']
+let startXiaofanResponse: RespondSimpleDeps['startXiaofanResponse']
+let tuxiShownCard: RespondSimpleDeps['tuxiShownCard']
 
 export function initRespondSimple(deps: RespondSimpleDeps): void {
     advanceTurnGuarded = deps.advanceTurnGuarded

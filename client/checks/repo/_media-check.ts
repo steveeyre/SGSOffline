@@ -24,7 +24,7 @@ import { HIT_TEXTURE } from '../../src/fx/hit-textures'
 import {
     CARD_CLIPS, DELAYED_EFFECT, DAMAGE_CLIP, DEATH_CLIP, EQUIP_LAND, FIRE_BOOM, FIRE_BURST, FIRST_BLOOD,
     JUDGE_BAD, JUDGE_GOOD, JUDGE_LOSE, JUDGE_WIN, KILL_FLASH, KILL_INK, KILL_PLATE, KILL_WORD,
-    REVIVE_CLIP, WEAPON_CLIPS, cardIdOfDisplayName, isEquipmentId,
+    NULLIFY_CLIP, REVIVE_CLIP, WEAPON_CLIPS, cardIdOfDisplayName, isEquipmentId,
 } from '../../src/fx/effect-clips'
 import { check, finishChecks } from '../harness'
 
@@ -139,6 +139,19 @@ check('结算页胜利时播胜方台词',
     const badTrick = rogueTricks.filter(([name, id]) => cardIdOfDisplayName(name) !== id)
     check('爬塔 7 张扩展锦囊可从中文名反查到牌 id', badTrick.length === 0, badTrick)
 
+    // ── 防具「无效」：素材是 skill_nullify（书法「无效」15 帧），
+    //    挂在被打的目标身上；引擎发 nullify 事件、界面消费，两边都要在 ──
+    check('「无效」帧用 skill_nullify（15 帧）',
+        NULLIFY_CLIP.dir === 'skill_nullify' && NULLIFY_CLIP.frames === 15,
+        `${NULLIFY_CLIP.dir}/${NULLIFY_CLIP.frames}`)
+    check('「无效」接到被打的目标身上（use-play-fx 消费 nullify 事件）',
+        playFxSrc.includes('NULLIFY_CLIP') && playFxSrc.includes("kind === 'nullify'"),
+        'use-play-fx 未接 nullify 事件')
+    const respondSrc = readFileSync(join(process.cwd(), 'src', 'engine', 'game-actions', 'card-play.ts'), 'utf8')
+    check('防具判定点发 nullify 事件（藤甲 / 仁王盾）',
+        (respondSrc.match(/noteArmorNullify\(/g) ?? []).length >= 2,
+        '藤甲/仁王盾的「无效」判定没有发事件')
+
     // ── 命中贴图与弹窗边框 ──
 const texturePaths = Object.values(HIT_TEXTURE)
 const borderPath = '/image/system/border.png'
@@ -160,7 +173,7 @@ for (const def of [
     ...Object.values(CARD_CLIPS), ...Object.values(DELAYED_EFFECT), ...Object.values(WEAPON_CLIPS),
     ...Object.values(KILL_WORD),
     DAMAGE_CLIP, DEATH_CLIP, REVIVE_CLIP, KILL_PLATE, KILL_INK, KILL_FLASH, FIRST_BLOOD,
-    JUDGE_GOOD, JUDGE_BAD, JUDGE_WIN, JUDGE_LOSE, FIRE_BOOM, FIRE_BURST, EQUIP_LAND,
+    JUDGE_GOOD, JUDGE_BAD, JUDGE_WIN, JUDGE_LOSE, FIRE_BOOM, FIRE_BURST, EQUIP_LAND, NULLIFY_CLIP,
 ]) {
     clipDefs.set(`${def.dir}#${def.prefix ?? ''}#${def.files?.join('|') ?? def.frames ?? 0}`, def)
 }

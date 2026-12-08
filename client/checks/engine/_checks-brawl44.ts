@@ -222,13 +222,16 @@ console.log('[谋马超 铁骑]')
     handleRespond(state, me.playerId!, { cardIds: ['mc-black'] } as any)
     handleRespond(state, victim.playerId!, { cardIds: ['v-black'] } as any)
     const gain = state.pendingResponseQueue[0]
-    check('铁骑：双黑时进入「交给马超一张牌」',
-        gain?.type === 'skill_pick_card' && (gain.context as any).skillId === 'machao_mou_tieqi_gain',
+    check('铁骑：双黑时进入「马超挑牌」询问（问的是发动者）',
+        gain?.type === 'skill_pick_card' && (gain.context as any).skillId === 'machao_mou_tieqi_gain'
+        && gain.targetGeneralIndex === ME,
         gain && `${gain.type}/${(gain.context as any).skillId}`)
     const before = me.hand.length
-    handleRespond(state, victim.playerId!, { cardIds: ['v-other'] } as any)
-    check('铁骑：马超获得目标一张牌', me.hand.length === before + 1
+    handleRespond(state, me.playerId!, { cardIds: ['v-other'] } as any)
+    check('铁骑：马超获得自己挑中的一张牌', me.hand.length === before + 1
         && me.hand.some((c) => c.id === 'v-other'), me.hand.map((c) => c.id).join(','))
+    check('铁骑：被挑走的牌离开目标手牌', !victim.hand.some((c) => c.id === 'v-other'),
+        victim.hand.map((c) => c.id).join(','))
 }
 
 console.log('[界甘宁 奇袭]')

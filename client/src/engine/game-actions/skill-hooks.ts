@@ -71,6 +71,7 @@ import {
 import {
     isZhichiImmune,
 } from './skill-core'
+import { kongchengBlocksTarget } from '../target-predicates'
 
 
 /** 弘援（界诸葛瑾）：每阶段限一次，一次获得至少两张牌后，可交给至多两名其他角色各一张牌 */
@@ -776,7 +777,7 @@ export function triggerChumingTurnEnd(state: GameState): void {
                 ? state.generals
                     .map((g, i) => ({ g, i }))
                     .filter(({ g, i }) => g.alive && i !== debt.sourceIndex
-                        && !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0)
+                        && !(kongchengBlocksTarget(g))
                         && !isZhichiImmune(state, g)
                         && getAttackRange(owner, g, state.generals).inRange)
                     .map(({ i }) => i)
@@ -1178,7 +1179,7 @@ export function maybeYidianDefer(
         .filter(({ g, idx }) => {
             if (!g.alive || idx === casterIdx || targets.includes(g)) return false
             if (slashLike) {
-                if (hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0) return false
+                if (kongchengBlocksTarget(g)) return false
                 // 【杀】的目标数上限没把【佚典】算在内，额外目标根本加不进去。
                 // 给出这种选项会让恢复用牌被校验拒掉、牌留在手里被反复重试。
                 if (slashMaxTargets(state, caster, card) < 2) return false
@@ -1189,7 +1190,7 @@ export function maybeYidianDefer(
             }
             if (isBlack && hasWeimu(g)) return false
             if (trickName === TrickCardName.DUEL) {
-                return !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0)
+                return !(kongchengBlocksTarget(g))
             }
             if (trickName === TrickCardName.FIRE_ATTACK) return g.hand.length > 0
             if (trickName === TrickCardName.STEAL) {
@@ -1258,11 +1259,11 @@ export function maybePangtongLianhuanDefer(
             if (idx === casterIdx) return false
             if (g.jianEImmuneThisTurn === true) return false
             if (slashLike) {
-                return !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0)
+                return !(kongchengBlocksTarget(g))
             }
             if (isBlack && hasWeimu(g)) return false
             if (trickName === TrickCardName.DUEL) {
-                return !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0)
+                return !(kongchengBlocksTarget(g))
             }
             if (trickName === TrickCardName.FIRE_ATTACK) return g.hand.length > 0
             if (trickName === TrickCardName.DISMANTLE) return hasCardInArea(g)

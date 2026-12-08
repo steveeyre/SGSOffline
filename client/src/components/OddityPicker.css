@@ -20,7 +20,7 @@
 }
 
 .op-card.selectable:hover {
-    border-color: #b49bff;
+    border-color: var(--buff-light);
     transform: translateY(-2px);
 }
 
@@ -38,14 +38,14 @@
 
 .op-name {
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--text-14);
     font-weight: 700;
-    color: #e8ddff;
+    color: var(--paper-pure);
 }
 
 .op-source {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: var(--text-12);
     color: var(--color-text-muted);
 }
 
@@ -61,5 +61,5 @@
     box-shadow: 0 3px 12px rgba(38, 64, 76, 0.20);
 }
 
-.op-name { color: #24404f; }
+.op-name { color: var(--indigo-700); }
 .op-source, .op-desc { color: var(--color-text-muted); }

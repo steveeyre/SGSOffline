@@ -58,7 +58,7 @@ import type { MoukuiJingMark } from '../transient-marks'
 import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import { applyIronChainHooks, applyNegateResolvedHooks, applySlashDodgedHooks, applySlashPreHooks } from '../rule-hooks'
-import { continueJudgePhase, continueTurnFromJudge, continueFromPrepPhase, findJudgeIntervenor, judgeInterveneSkillName, finishTurn, continueDelayedTrickJudge, beginActionPhase, beginExtraActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, finishDrawPhaseAfterXunxun, proceedAfterShuomeng, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, notifyDrawPhaseSkipped, enterDiscardPhaseOrSkip, enterDiscardPhase, startJudgePhase, continueEndPhase, runTurnStart, finishDiscardPhaseTail, resumeShuomengPhase } from '../turn-manager'
+import { continueJudgePhase, continueTurnFromJudge, continueFromPrepPhase, findJudgeIntervenor, judgeInterveneSkillName, finishTurn, continueDelayedTrickJudge, beginActionPhase, beginExtraActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, finishDrawPhaseAfterXunxun, proceedAfterShuomeng, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, notifyDrawPhaseSkipped, enterDiscardPhaseOrSkip, enterDiscardPhase, startJudgePhase, continueEndPhase, runTurnStart, finishDiscardPhaseTail, finishDiscardPhaseIfSettled, resumeShuomengPhase } from '../turn-manager'
 import { GOUDE_DISCARD_HAND, GOUDE_DRAW, KINGDOM_NAMES, applyFieldMove, baozuSkillOf, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, expAliveIdx, expansionCardUseBlocked, expAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, isWithinDistanceOne, kingdomCount, kingdomOf, lowValueCard, markGoude, maybeTianfengSijian, movableFieldCards, noteCardLoss, noteFenjiActiveLoss, recoverHp, registerDiscardBatchHook, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit, zhenyuBlockedReason } from './base'
 import { askChooseTarget, askJiushiAfterDamage, askLuoying, askSkill, chainGeneral, checkKuanshiPrevent, checkMingzhe, compensateGreenDragon, dealDamage, drawForGeneral, expireXushaoJiePassive, handleDeath, loseHp, maybeHuaiyuanDeathTransfer, maybePingjian, maybeShanduanDamage, maybeShangshi, maybeWeishuDiscard, maybeZongxuan, mingdianCandidates, pingjianSkillPool, pushTongxieDamageAsk, registerDamageHook, registerDamageInterceptHook, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerChenqing, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerNishou, triggerXianfuDamage, triggerYimou, triggerZhendanDraw, type TongxieDamageQueue } from './damage'
 import { askJizhiOnTrickUse, jizhiDrawOnce, triggerDamagePassiveSkills } from './damage'
@@ -198,6 +198,7 @@ import {
     resolveYonglueAttack,
     triggerKudu,
 } from './respond'
+import { kongchengBlocksTarget } from '../target-predicates'
 
 export function confirmCaseSunceJiangJie({
     state, targetGeneral, pending, data, ctx, action, name,
@@ -1013,17 +1014,18 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_opp', ((st
     }
     if (tieqiBlack(selfCard) && tieqiBlack(card)) {
         if (general.hand.length === 0) return
+        // 「你获得其一张牌」由马超来挑：询问发给发动者，候选是目标的手牌。
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_PICK_CARD,
-            targetGeneralIndex: state.generals.indexOf(general),
+            targetGeneralIndex: ownerIdx,
             context: {
                 skillId: 'machao_mou_tieqi_gain',
                 skillName: '铁骑',
-                description: `交给【${getGeneralName(owner)}】一张牌`,
+                description: `选择【${getGeneralName(general)}】的一张牌获得`,
                 count: 1,
-                mode: 'give',
+                mode: 'tieqi_gain',
                 candidateCardIds: general.hand.map((c) => c.id),
-                tieqiReceiverIndex: ownerIdx,
+                tieqiVictimIndex: state.generals.indexOf(general),
             },
         })
         return
@@ -1034,15 +1036,16 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_opp', ((st
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_gain', ((state, general, pending, data) => {
     const ids = (data.cardIds as string[]) ?? (data.cardId ? [data.cardId as string] : [])
     if (ids.length !== 1) return { error: '请选择 1 张牌' }
-    const idx = general.hand.findIndex((c) => c.id === ids[0])
-    if (idx === -1) return { error: '手牌中没有这张牌' }
-    const receiverIdx = Number((pending.context as Record<string, unknown>).tieqiReceiverIndex ?? -1)
-    const receiver = state.generals[receiverIdx]
-    if (!receiver?.alive) return { error: '获得者不存在' }
+    // 响应者是马超；被拿牌的是 tieqiVictimIndex 指向的目标
+    const victimIdx = Number((pending.context as Record<string, unknown>).tieqiVictimIndex ?? -1)
+    const victim = state.generals[victimIdx]
+    if (!victim?.alive) return { error: '目标不存在' }
+    const idx = victim.hand.findIndex((c) => c.id === ids[0])
+    if (idx === -1) return { error: '目标手牌中没有这张牌' }
     state.pendingResponseQueue.shift()
-    const moved = general.hand.splice(idx, 1)[0]
-    receiver.hand.push(moved)
-    addLog(state, `【${getGeneralName(general)}】【铁骑】将${cardFullName(moved)}交给【${getGeneralName(receiver)}】`)
+    const moved = victim.hand.splice(idx, 1)[0]
+    general.hand.push(moved)
+    addLog(state, `【${getGeneralName(general)}】【铁骑】获得【${getGeneralName(victim)}】的${cardFullName(moved)}`)
 }) as ResponseHandler)
 
 export function confirmCaseWangyiZhenlie({
@@ -1265,6 +1268,8 @@ export function confirmCaseDengaiTuntian({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
     resolveTuntian(state, targetGeneral);
+    // 弃牌阶段里弃【杀】触发的屯田：判定完要回到弃牌阶段收尾，否则留在「还需弃 0 张」的死局
+    if (ctx.tuntianDiscardPhase) finishDiscardPhaseIfSettled(state);
     return;
 }
 
@@ -1984,7 +1989,7 @@ export function confirmCaseZhugejinHongyuan({
     const picks = state.generals
         .map((g, i) => ({ g, i }))
         .filter(({ g, i }) => g.alive && i !== selfIdx && g.faction === targetGeneral.faction
-            && !(g.hand.length === 0 && hasSkill(g, 'zhugeliang_kongcheng')))
+            && !(kongchengBlocksTarget(g)))
         .sort((a, b) => (b.g.maxHp - b.g.hp) - (a.g.maxHp - a.g.hp)
             || a.g.hand.length - b.g.hand.length
             || a.i - b.i)

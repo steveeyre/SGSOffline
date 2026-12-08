@@ -119,6 +119,13 @@ export const DEATH_CLIP: ClipDef = { dir: 'death', frames: 41, size: 260, ms: 15
 /** 濒死：一束救援光柱，落在求助的那名武将身上 */
 export const REVIVE_CLIP: ClipDef = { dir: 'revive', frames: 18, size: 320, ms: 900 }
 
+/**
+ * 「无效」：`skill_nullify`（15 帧，书法的「无效」两字）。
+ * 挂在被挡掉那张牌的目标身上——藤甲挡普通杀/万箭、仁王盾挡黑色杀都走这里；
+ * 这类牌不结算也没有伤害事件，不挂这一版的话整张牌在界面上就是没发生。
+ */
+export const NULLIFY_CLIP: ClipDef = { dir: 'skill_nullify', frames: 15, size: 220, ms: 520 }
+
 /** combo 素材是多图层拼装的（墨盘 + 虎符金印 + 刀光 + 连斩字），路径都在 animate 下 */
 const COMBO = '/image/animate/mobile_effects/combo'
 
@@ -258,6 +265,7 @@ export function preloadCommonClips(): void {
     framesOf(FIRE_BURST)
     framesOf(REVIVE_CLIP)
     framesOf(EQUIP_LAND)
+    framesOf(NULLIFY_CLIP)
     // 最常用的两个武器（连弩、青龙刀）先解码，其余第一次用到时再加载
     for (const id of ['crossbow', 'green_dragon']) {
         const def = WEAPON_CLIPS[id]

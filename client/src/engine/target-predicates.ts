@@ -1,0 +1,17 @@
+/**
+ * 目标层面的技能谓词（空城这一批）。
+ *
+ * 空城的判据原本内联在解析层、候选层、结算层与各技能包里共二十余处，写法互相等价但不一致
+ * （有的先判手牌、有的先判技能，有的取反后再包一层）。
+ * 收敛到一个函数：只换调用，不改逻辑，避免守卫表与结算层两份实现以后漂移。
+ *
+ * 注意它和 AI 侧的 `knowsSkill` 不是一回事：AI 用的是「玩家是否知道这个技能」，
+ * 这里用的是「引擎里这名角色是否真的持有」。
+ */
+import type { GeneralInstance } from 'sgsoffline-shared'
+import { hasSkill } from './game-actions/base'
+
+/** 空城（诸葛亮）：没有手牌时不是【杀】/【决斗】的合法目标 */
+export function kongchengBlocksTarget(g: GeneralInstance): boolean {
+    return g.hand.length === 0 && hasSkill(g, 'zhugeliang_kongcheng')
+}

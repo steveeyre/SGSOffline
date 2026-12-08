@@ -1939,6 +1939,16 @@ if (skillId_pick === 'zhaoyun_shi_zhenyi_pick') {
     if (zyPick) payload.cardIds = [zyPick.id]
     return
 }
+// 铁骑（谋马超）：候选牌在目标手里，由马超挑——通用池（self.hand ∩ candidates）必为空。
+// 「获得其一张牌」挑保留价值最高的（拿走对方的好牌最划算）。
+if (skillId_pick === 'machao_mou_tieqi_gain') {
+    const tqCtx = ctx as unknown as Record<string, unknown>
+    const tqVictim = state.generals[(tqCtx.tieqiVictimIndex as number) ?? -1]
+    const tqPool = (tqVictim?.hand ?? []).filter((c) => candidates.includes(c.id))
+    const tqPick = [...tqPool].sort((a, b) => keepValue(b) - keepValue(a))[0]
+    if (tqPick) payload.cardIds = [tqPick.id]
+    return
+}
 // 醉锋（谋周瑜）：候选牌在“目标”手里，不在自己手里——通用池（self.hand ∩ candidates）会是空的。
 // 优先挑与弃牌花色相同的牌（展示后能造成火焰伤害），没有同花色的就随便挑一张保证询问能结算。
 if (skillId_pick === 'zhouyu_mou_zuifeng_pick') {

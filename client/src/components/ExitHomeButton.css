@@ -1,6 +1,6 @@
 /* 选将 / 部署阶段的退出口：默认按行内小按钮排版，位置由调用方的 className 决定 */
 .exit-home-btn {
     flex: none;
-    font-size: 13px;
+    font-size: var(--text-14);
     padding: 4px 12px;
 }

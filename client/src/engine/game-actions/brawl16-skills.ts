@@ -23,6 +23,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { cardKeepValue, currentRound, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp } from './base'
 import { drawForGeneral } from './damage'
+import { liubaOwnerIndex } from '../liuzhuan-predicates'
 
 // ═════════════════════════════════════════════════════════════
 // 卫兹 · 援资 / 烈节
@@ -249,7 +250,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'menghuo_jie_zaiqi', 
 export function maybeLiubaLiuzhuanMark(state: GameState, owner: GeneralInstance, addedIds: string[]): void {
     if (addedIds.length === 0) return
     const selfIdx = state.generals.indexOf(owner)
-    const liubaIdx = state.generals.findIndex(g => g.alive && hasSkill(g, 'liuba_liuzhuan'))
+    const liubaIdx = liubaOwnerIndex(state)
     if (liubaIdx < 0 || liubaIdx === selfIdx) return
     // 「其他角色的回合内」：刘巴自己的回合不算
     if (state.activeGeneralIndex === liubaIdx) return
@@ -264,7 +265,8 @@ export function maybeLiubaLiuzhuanMark(state: GameState, owner: GeneralInstance,
 
 /** 流转②：这些牌本回合进入弃牌堆后，刘巴获得之 */
 export function maybeLiubaLiuzhuanCapture(state: GameState, fresh: Card[]): void {
-    const owner = state.generals.find(g => g.alive && hasSkill(g, 'liuba_liuzhuan'))
+    const ownerIdx = liubaOwnerIndex(state)
+    const owner = ownerIdx >= 0 ? state.generals[ownerIdx] : undefined
     if (!owner) return
     const captured: Card[] = []
     for (const card of fresh) {

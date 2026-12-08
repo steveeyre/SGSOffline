@@ -43,40 +43,40 @@ import {
 } from './turn-advance'
 
 export interface TurnFinishDeps {
-    triggerLiangyinIn: any
-    triggerZhiming: any
-    expireBolan: any
-    maybeJianbaiEnd: any
-    maybeJinjinReturn: any
-    maybeMingfangEndPindian: any
-    maybeShijiEnd: any
-    maybeXianyingEnd: any
-    maybeZhuri: any
-    restoreChuanwu: any
-    triggerChumingTurnEnd: any
-    triggerGaoshi: any
-    triggerJianjiTurnEnd: any
-    triggerKuduDraw: any
-    triggerLipanTurnEnd: any
-    triggerZhimeng: any
+    triggerLiangyinIn: typeof import('./turn-manager').triggerLiangyinIn
+    triggerZhiming: typeof import('./turn-manager').triggerZhiming
+    expireBolan: typeof import('./game-actions/index').expireBolan
+    maybeJianbaiEnd: typeof import('./game-actions/expansion-cards').maybeJianbaiEnd
+    maybeJinjinReturn: typeof import('./game-actions/skill-hooks').maybeJinjinReturn
+    maybeMingfangEndPindian: typeof import('./game-actions/skill-hooks').maybeMingfangEndPindian
+    maybeShijiEnd: typeof import('./game-actions/skill-hooks').maybeShijiEnd
+    maybeXianyingEnd: typeof import('./game-actions/skill-asks-branches').maybeXianyingEnd
+    maybeZhuri: typeof import('./game-actions/skill-core').maybeZhuri
+    restoreChuanwu: typeof import('./game-actions/index').restoreChuanwu
+    triggerChumingTurnEnd: typeof import('./game-actions/skill-hooks').triggerChumingTurnEnd
+    triggerGaoshi: typeof import('./game-actions/skill-hooks').triggerGaoshi
+    triggerJianjiTurnEnd: typeof import('./game-actions/skill-hooks').triggerJianjiTurnEnd
+    triggerKuduDraw: typeof import('./game-actions/skill-hooks').triggerKuduDraw
+    triggerLipanTurnEnd: typeof import('./game-actions/skill-hooks').triggerLipanTurnEnd
+    triggerZhimeng: typeof import('./game-actions/skill-hooks').triggerZhimeng
 }
 
-let triggerLiangyinIn: any
-let triggerZhiming: any
-let expireBolan: any
-let maybeJianbaiEnd: any
-let maybeJinjinReturn: any
-let maybeMingfangEndPindian: any
-let maybeShijiEnd: any
-let maybeXianyingEnd: any
-let maybeZhuri: any
-let restoreChuanwu: any
-let triggerChumingTurnEnd: any
-let triggerGaoshi: any
-let triggerJianjiTurnEnd: any
-let triggerKuduDraw: any
-let triggerLipanTurnEnd: any
-let triggerZhimeng: any
+let triggerLiangyinIn: TurnFinishDeps['triggerLiangyinIn']
+let triggerZhiming: TurnFinishDeps['triggerZhiming']
+let expireBolan: TurnFinishDeps['expireBolan']
+let maybeJianbaiEnd: TurnFinishDeps['maybeJianbaiEnd']
+let maybeJinjinReturn: TurnFinishDeps['maybeJinjinReturn']
+let maybeMingfangEndPindian: TurnFinishDeps['maybeMingfangEndPindian']
+let maybeShijiEnd: TurnFinishDeps['maybeShijiEnd']
+let maybeXianyingEnd: TurnFinishDeps['maybeXianyingEnd']
+let maybeZhuri: TurnFinishDeps['maybeZhuri']
+let restoreChuanwu: TurnFinishDeps['restoreChuanwu']
+let triggerChumingTurnEnd: TurnFinishDeps['triggerChumingTurnEnd']
+let triggerGaoshi: TurnFinishDeps['triggerGaoshi']
+let triggerJianjiTurnEnd: TurnFinishDeps['triggerJianjiTurnEnd']
+let triggerKuduDraw: TurnFinishDeps['triggerKuduDraw']
+let triggerLipanTurnEnd: TurnFinishDeps['triggerLipanTurnEnd']
+let triggerZhimeng: TurnFinishDeps['triggerZhimeng']
 
 export function initTurnFinish(deps: TurnFinishDeps): void {
     triggerLiangyinIn = deps.triggerLiangyinIn

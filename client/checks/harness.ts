@@ -15,6 +15,12 @@ import { createGeneralInstance } from '../src/engine/game-state'
 import { getGeneralById } from '../src/engine/generals'
 import { AI_PLAYER_ID, createLocalMatch, HUMAN_PLAYER_ID } from '../src/engine/local-match'
 import { pendingCtx } from '../src/engine/pending-context'
+// 结算层必须先求值，下面才能登记响应表与技能包（规则 A 只扫 src，checks 侧允许桶引用）
+import '../src/engine/game-actions'
+import { initGameActions } from '../src/engine/game-actions/lifecycle'
+
+// 全部引擎用例共用：先装配响应表与技能包，再做任何断言
+initGameActions()
 
 export let failures = 0
 

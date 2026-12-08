@@ -36,6 +36,8 @@
         "check:fingerprint": "node scripts/run-engine-checks.mjs checks/engine/_audit.ts --fingerprint --games 20",
         "audit": "node scripts/audit/pipeline.mjs",
         "audit:inventory": "node scripts/audit/skills-inventory.mjs",
+        "map:skills": "node scripts/audit/skill-map.mjs",
+        "map:anchors": "node scripts/audit/skill-map.mjs --anchors",
         "review": "node scripts/review-match.mjs",
         "report:position": "node scripts/run-engine-checks.mjs checks/engine/_position-report.ts",
         "report:generals": "node scripts/run-engine-checks.mjs checks/engine/_general-report.ts",

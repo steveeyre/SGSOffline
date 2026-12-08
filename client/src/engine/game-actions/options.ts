@@ -9,6 +9,7 @@
  */
 import { BasicCardName, CardCategory, CardSuit, EquipSlot, GamePhase, ResponseType, TurnPhase, type Card, type GeneralInstance, type GameState, type PendingResponse } from 'sgsoffline-shared'
 import { resolveTargets, type SkillOptionHandler } from '../skill-registry'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
 import { randomInt } from '../rng'
@@ -1424,7 +1425,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 ? state.generals
                     .map((g, idx) => ({ g, idx }))
                     .filter(({ g, idx }) => g.alive && idx !== selfIdx
-                        && !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0)
+                        && !(kongchengBlocksTarget(g))
                         && getAttackRange(general, g, state.generals).inRange)
                     .map(({ idx }) => idx)
                 : []

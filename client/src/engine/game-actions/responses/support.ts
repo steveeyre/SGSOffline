@@ -10,11 +10,13 @@ import { removeCardFromHandOrEquip } from '../damage'
 import { C2S_Respond, Card, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { cardNameLength } from '../../card-name-length'
 import { getAttackRange } from '../../game-state'
+import { kongchengBlocksTarget } from '../../target-predicates'
+import { offerFuxunConvert } from '../wanghun-zu-skills'
 import { randomInt } from '../../rng'
 import { continueEndPhase } from '../../turn-manager'
 import { askChooseTarget, drawForGeneral, mingdianCandidates } from '../damage'
 import { pindianStartWithCard } from '../pindian'
-import { applyFieldMove, applyShize, askJibianIfNeeded, canHuiyunUse, finishGezhiDiscard, markBasicUsed, offerFuxunConvert, performSkillJudge, pushFieldMoveCardPick, pushFieldMoveDest, pushGezhiGive, recastAllHand, resolveMingdian, startGezhi, swapSeats, useVirtualSlash } from '../index'
+import { applyFieldMove, applyShize, askJibianIfNeeded, canHuiyunUse, finishGezhiDiscard, markBasicUsed, performSkillJudge, pushFieldMoveCardPick, pushFieldMoveDest, pushGezhiGive, recastAllHand, resolveMingdian, startGezhi, swapSeats, useVirtualSlash } from '../index'
 import { askPickCard, expEquipCount } from '../responses/shared'
 import { BasicCardName } from 'sgsoffline-shared'
 export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
@@ -843,7 +845,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             .map((g, i) => ({ g, i }))
             .filter(({ g }) => g.alive && g !== general
                 && getAttackRange(general, g, state.generals).inRange
-                && !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0))
+                && !kongchengBlocksTarget(g))
             .map(({ i }) => i)
         if (candidates.length === 0) {
             state.pendingResponseQueue.shift()

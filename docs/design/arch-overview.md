@@ -45,7 +45,7 @@ SGSOffline/
 
 | 模块 | 职责 |
 |------|------|
-| `game-actions/` | 使用牌/技能、响应链、判定、伤害与濒死结算。`index.ts` 只剩入口调度与对外导出，按主题分成八层：`skill-asks.ts`（确认/选目标/取牌询问）、`skill-hooks.ts`（回合与结算时点的 `maybe*`/`trigger*`）、`skill-response.ts`（技能自己的响应）、`skill-resolve.ts`（技能结算细则与虚拟牌使用）、`skill-use.ts`（发动入口与 `useCase`）、`respond.ts`（闪响应链、无懈窗口、选目标/选牌受理）、`card-play.ts`（使用卡牌入口与基本/锦囊/装备结算）、`skill-core.ts`（武将通用工具与通用判定）；依赖单向下行，只在同层内互相调用。技能包（`*-skills.ts`）在模块求值时往 `skill-registry` 登记；加载清单目前是**两处**——`skill-packs-load.ts`（旧包，由 15 个文件统一 import）与 `index.ts`（brawl28 之后新增的包），登记与依赖注入在 `skill-packages.ts`，三者与目录的一致性由 `checks/repo/_skill-packages-check.ts` 校验。「单一清单」尚未收敛，现状与代价见 [2026-12-08-git-history-audit.md](../log/2026-12-08-git-history-audit.md) §5.1；`damage.ts` 收 `dealDamage` 与伤害类钩子；`base.ts` 是公共底座（失去牌/回复体力等结算 + 牌查找、区域判定、势力座次等通用工具）；`options.ts` 放**大部分**选项类技能第二阶段处理器（59 条，其余仍在 `index.ts`；依赖由 `index.ts` 注入，保持单向依赖）；`pindian.ts` 收**全部**拼点流程（发起、选牌提示、急辩/天辩/酣战前置、结算与各技能结果分支、AI 自动拼点），结算依赖由 `index.ts` 用 `initPindian` 注入，保持 index → pindian 单向；`responses/` 存放**全部**响应表，按武将流派分文件（特殊/辅助/牌差/菜刀/直伤/控制/防御），`shared.ts` 放跨流派共用的辅助。响应表要调用 `index.ts` 的结算函数，所以 `responses/* → ../index` 有一条回指；表内容只在函数体里用到这些函数，模块顶层不得读 `index` 的 `const` |
+| `game-actions/` | 使用牌/技能、响应链、判定、伤害与濒死结算。`index.ts` 是入口调度与对外导出（另有 39 条与实现写在一起的登记），"处理器在别的模块"的登记集中在 `skill-wiring.ts`，只被注入使用的响应链小工具集中在 `respond-helpers.ts`；按主题分成八层：`skill-asks.ts`（确认/选目标/取牌询问，按体量切出的后半在 `skill-asks-branches.ts`）、`skill-hooks.ts`（回合与结算时点的 `maybe*`/`trigger*`）、`skill-response.ts`（技能自己的响应）、`skill-resolve.ts`（技能结算细则与虚拟牌使用）、`skill-use.ts`（发动入口与 `useCase`）、`respond.ts`（闪响应链、无懈窗口、选目标/选牌受理）、`card-play.ts`（使用卡牌入口与基本/锦囊/装备结算）、`skill-core.ts`（武将通用工具与通用判定）；依赖单向下行，只在同层内互相调用。技能包（`*-skills.ts`）在模块求值时往 `skill-registry` 登记；加载清单目前是**两处**——`skill-packs-load.ts`（旧包，由 15 个文件统一 import）与 `index.ts`（brawl28 之后新增的包），登记与依赖注入在 `skill-packages.ts`，三者与目录的一致性由 `checks/repo/_skill-packages-check.ts` 校验。「单一清单」尚未收敛，现状与代价见 [2026-12-08-git-history-audit.md](../log/2026-12-08-git-history-audit.md) §5.1；`damage.ts` 收 `dealDamage` 与伤害类钩子；`base.ts` 是公共底座（失去牌/回复体力等结算 + 牌查找、区域判定、势力座次等通用工具；`equipCountOf` / `reduceMaxHp` / `gainArmorPoints` / `AOE_VIRTUAL_TRICKS` 也收在这里；`skill-candidates.ts` 是它之上的小模块，只回答「虚拟锦囊 / 借刀现在能指到谁」，不算单独一层；`skill-primitives.ts` 收「塞一次选牌询问、取走区域里的一张牌」这类原子动作与共享选项表，位于 base 与 skill-asks 之间，技能包可以直接 import 而不成环）；`options.ts` 放**大部分**选项类技能第二阶段处理器（59 条，其余仍在 `index.ts`；依赖由 `index.ts` 注入，保持单向依赖）；`pindian.ts` 收**全部**拼点流程（发起、选牌提示、急辩/天辩/酣战前置、结算与各技能结果分支、AI 自动拼点），结算依赖由 `index.ts` 用 `initPindian` 注入，保持 index → pindian 单向；`responses/` 存放**全部**响应表，按武将流派分文件（特殊/辅助/牌差/菜刀/直伤/控制/防御），`shared.ts` 放跨流派共用的辅助。响应表要调用 `index.ts` 的结算函数，所以 `responses/* → ../index` 有一条回指；表内容只在函数体里用到这些函数，模块顶层不得读 `index` 的 `const` |
 | `turn-manager.ts` | 回合阶段、弃牌、行动单元与响应队列推进 |
 | `game-state.ts` | 状态工具、距离、客户端视图（`toClientView`）与胜负判定 |
 | `generals.ts` / `general-meta.ts` / `general-playbook.ts` | 武将定义、定位与角色标签、技能专用决策手册 |
@@ -150,6 +150,7 @@ npm run check:ci
 
 ## 相关文档
 
+- 技能挂载点（五种挂法、锚点与 `order`、锚点总表）：[arch-trigger-model.md](arch-trigger-model.md)
 - 验证命令与自对弈口径：[test-selfplay.md](test-selfplay.md)
 - 模式实现：[mode-roguelike-spire.md](mode-roguelike-spire.md)（爬塔）、[mode-oddity.md](mode-oddity.md) / [mode-point-pick.md](mode-point-pick.md)（选将附加规则）
 - 模式设计稿：[mode-roguelike-tower-defense.md](mode-roguelike-tower-defense.md)（塔防）

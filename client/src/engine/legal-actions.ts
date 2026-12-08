@@ -19,6 +19,7 @@ import { isBlackCard } from './card-utils'
 import { currentPhaseKey, expansionCardUseBlocked, hasSkill, hasWeimu, slashIgnoresQuota, slashQuota, wineUsableThisTurn, xianzhenNoLimit } from './game-actions/base'
 import { handCardGateReason, slashConversionFor } from './game-actions/legal-gates'
 import { runLegalTargetGuards, runRangeFreeHooks } from './game-actions/legal-target-hooks'
+import { wumouBlocked } from './fanxin-predicates'
 import { getGeneralById, skillBaseId, skillMatches } from './generals'
 import { skillBlockedReason } from './skill-state'
 import { SKILL_USE_LIMIT, skillUseBlocked } from './skill-limit'
@@ -127,9 +128,8 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
         && card.category === CardCategory.TRICK) {
         return '【巧说】：本回合不能使用锦囊牌'
     }
-    // 无谋（燔心授予）：没有“暴怒”标记时非延时锦囊牌无效
-    if (card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
-        && hasSkill(active, 'shenlvbu_wumou') && (active.fanxinBaoNu ?? 0) <= 0) {
+    // 无谋（燔心授予）：没有“暴怒”标记时非延时锦囊牌无效 → 判据见 fanxin-predicates
+    if (wumouBlocked(active, card)) {
         return '【无谋】：没有“暴怒”标记，此牌无效'
     }
     // 顾曲（谋周瑜）：手牌中有“阙”的角色只能使用“阙”
@@ -400,16 +400,23 @@ function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card):
         const hasEquip = (g: GeneralInstance) => Object.values(g.equip).some(Boolean)
         const hasArea = (g: GeneralInstance) => g.hand.length > 0
             || Object.values(g.equip).some(Boolean) || g.judgeZone.length > 0
+        const selfIdx = state.generals.indexOf(active)
+        // 火攻可以打自己（自己也算「有手牌的角色」），其余单体锦囊仍不给自己选。
+        const selfAllowed = card.name === TrickCardName.FIRE_ATTACK
         const targets = state.generals
             .map((_, i) => i)
-            .filter((i) => i !== state.generals.indexOf(active)
+            .filter((i) => (i !== selfIdx || selfAllowed)
                 && targetAllowed(state, active, card, i)
                 && (!near || nearOnly(state, active, i)))
             .filter((i) => {
                 if (card.name === TrickCardName.SHUIYAN) return hasEquip(state.generals[i])
                 if (card.name === TrickCardName.CHENHUO) return state.generals[i].hand.length > 0
-                // 火攻：目标须有手牌（与 handleTrickCard 的校验同一口径）
-                if (card.name === TrickCardName.FIRE_ATTACK) return state.generals[i].hand.length > 0
+                // 火攻：目标须有手牌（与 handleTrickCard 的校验同一口径）。
+                // 打自己时这张牌会先离手，按「付完牌之后」的手牌数算，剩最后一张时不给选。
+                if (card.name === TrickCardName.FIRE_ATTACK) {
+                    const paid = i === selfIdx && active.hand.some((c) => c.id === card.id)
+                    return state.generals[i].hand.length - (paid ? 1 : 0) > 0
+                }
                 if (card.name === TrickCardName.TUIXIN) return hasArea(state.generals[i])
                 return true
             })

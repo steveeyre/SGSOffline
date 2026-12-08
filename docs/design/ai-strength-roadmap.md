@@ -51,23 +51,41 @@
 | --- | ---: | --- |
 | 零触发武将 | 89 / 362 | 至少一个技能整局没在日志里出现过 |
 | 主动技零触发 | 38 条 | 主动技必须走发动询问、日志一定留痕 → 高置信 |
-| 其中「有分无候选」 | **28 条** | `SKILL_SCORE` 里有分，但 `local-ai-play-candidates.ts` 没有 `offer(...)` → AI 从不报价 |
-| 有候选但不触发 | 10 条 | 条件苛刻或触发条件写错，需单将复核 |
+| 其中「有分无候选」 | **24 条** | `SKILL_SCORE` 里有分，但候选层（`local-ai-play*.ts`）没有 `offer(...)` → AI 从不报价 |
+| 有候选但不触发 | 14 条 | 条件苛刻或触发条件写错，需单将复核 |
+
+口径修正：第一版分诊只扫了 `local-ai-play-candidates.ts` 与 `local-ai-play.ts`，漏掉 `local-ai-play-tail.ts`，
+把羊祜【崇信】、周鲂【断发】、闪孙坚【平讨】误判成「无候选」；补上后 28 → 24。
 
 「有分无候选」是这一轮最值钱的形态：引擎实现、响应链、分数表都齐，只差一行候选生成器，AI 就永远看不见这个技能。
-样例修复——界甘宁【奇袭】：补上「先拆队友判定区的乐/兵粮、否则拆最富的敌人」两个报价分支，
-探针从 **0 次** 变为 **116 次 / 2 局**，并留断言 `_checks-ai`「界甘宁的【奇袭】会进入出牌候选」（修复前必失败）。
-其余 27 条按同样模板批量接线，逐将验收（探针计数 > 0 + 一条候选断言）。
+已修 3 条，每条的验收都是「探针计数从 0 变正 + 一条会在修复前失败的断言」：
+
+| 技能 | 探针（2 局） | 断言位置 |
+| --- | ---: | --- |
+| 界甘宁【奇袭】 | 0 → 116 次 | `_checks-ai` |
+| SP孙权【制衡】 | 0 → 6 次 | `_checks-brawl38.ts`（候选 + 内层各一条） |
+| 吴匡【联诛】 | 0 → 16 次 | `_checks-brawl35.ts`（候选 + 内层 + 不报价各一条） |
+| 胡班【晖云】 | 0 → 16 次 | `_checks-skills-2.ts`（候选一条） |
+
+接线是**两条**，缺一条都白接：外报价（`local-ai-play-candidates.ts` 的 `offer`）+ 内应答（`ai-skill-option.ts`
+的 `pickSkillOption` 分支 / 或通用的 `skill_choose_target` 目标选择）。只加外报价时，AI 会发动技能然后在询问里
+一律放弃（`safeSkillFallback` 默认 decline），日志里有「发动」但没有任何结算，探针计数骗人、胜率不动。
+
+反面样例（**别照搬**）：徐母【嚣獚】只加外报价 → 挑衅询问链没有对应应答策略，两局都跑到 8000 步上限（卡死）。
+这类「发动后进入多段询问」的技能，必须先把询问侧的每个 `pending` 都对上策略，再报第一个价。
 
 被动/锁定技的零触发只作低置信提示：很多锁定技静默生效、不写日志，靠 2 局样本无法区分「没接上」和「没触发」。
+另外，阶段询问型技能（如王濬【踏浪】走摸牌阶段 `askSkill`）本来就不该出现在「出牌候选」清单里，
+扫描时会被误报为「无候选」——判归属要看它入口是 `local-ai-play` 还是阶段钩子。
 
-待接线队列（28 条「有分无候选」中已修 1 条，剩 27 条，按技能 id 排序）：
-`yanghu_chongxin`、`xizhicai_mou_jinjin`、`liuxie_mizhao`、`peixiu_juezhi`、`zhoufang_duanfa`、
-`sunxiu_yanzhu`、`caimao_zuolian`、`huanjie_jianli`、`zhuzhi_anguo`、`huban_huiyun`、
-`sunchen_shi_nigu`、`liru_mieji`、`sunjian_shan_pingtao`、`guanyu_jie_yijue`、`baoxin_taotao`、
-`wukuang_lianzhu`、`xiangchong_weilv`、`zhongyao_sp_huomo`、`lusu_sp_mengmo`、`feishi_zanhe`、
-`xumu_xiaohuang`、`tiaoxin`、`xumu_yanjiao`、`sunquan_sp_zhiheng`、`zhangni_juanwang`、
-`malun_bianmei`、`malun_yingying`、`wangjun_talang`。
+待接线队列（24 条「有分无候选」中已修 4 条：`ganning_jie_qixi`、`sunquan_sp_zhiheng`、`wukuang_lianzhu`、
+`huban_huiyun`，剩 20 条，按技能 id 排序；括号里是归属，决定改哪个层）：
+`xizhicai_mou_jinjin`、`liuxie_mizhao`、`peixiu_juezhi`、`sunxiu_yanzhu`、`caimao_zuolian`、
+`huanjie_jianli`、`zhuzhi_anguo`（应答侧已有策略，但要先确认入口是事件钩子还是出牌）、`sunchen_shi_nigu`、
+`liru_mieji`、`guanyu_jie_yijue`、`baoxin_taotao`（目标需敌手牌有【杀】，盲报易被拒）、
+`xiangchong_weilv`（先确认後选目标，两段询问）、`zhongyao_sp_huomo`（引擎侧 id 为 `zhongyao_huomo`，先核契约）、
+`lusu_sp_mengmo`、`feishi_zanhe`、`xumu_xiaohuang`（卡死风险，先对询问侧）、`tiaoxin`、`xumu_yanjiao`、
+`zhangni_juanwang`（拼点链）、`malun_bianmei`、`malun_yingying`、`wangjun_talang`（阶段询问型，不属出牌候选）。
 
 ### P2 首轮实测（为什么「权重变好」不等于「变强」）
 
@@ -87,6 +105,19 @@
 接线已就位：`evaluateRollout`（`ai-mcts.ts`）里新增实验开关 `value_net`，打开后推演终点直接用
 `winProbToScore(valueOf(state, faction))` 代替结构分。验收要用**完整搜索**的成对 A/B（`--swing` 不给 `--fast`），
 因为 `--fast` 会把 `macro_pimc` 关掉，等于没测到搜索里的叶评估；搜索类改动只能小样本专项，不能用百局级批跑。
+
+首轮完整搜索 A/B（`--games=3`，6 局，411 秒/局，合计 2467 秒）：
+
+| 口径 | 结果 |
+| --- | --- |
+| 合计 | 5 胜 1 负，胜率 83.3%，95%CI [53.5%, 100%]，p=0.102 |
+| 补丁在暖方 | 2 胜 1 负（66.7%） |
+| 补丁在冷方 | **3 胜 0 负** |
+| Elo | **+280**（95%CI −44～+604） |
+
+6 局远不够下结论（区间跨 0），但方向明确：把 `valueOf` 接到推演终点，比只在分差 ≤6 的候选里重排有效得多。
+第二轮的 20 局（`--start-seed=1010`，约 2.3 小时）就为把区间压到能判定的宽度；在此之前 `value_net` 保持实验开关、
+不进默认值。**完整搜索单局 ~411 秒**，任何“百局级搜索验证”都是 10 小时量级，测量预算必须先算清楚再排。
 
 另一条副产物：同一批种子里补丁在暖方一侧 67.5%、冷方一侧 32.5%（z=2.21），而合计 50%。
 **先手优势远大于旧文档假设的 55–57%**，任何单侧对比都会把座位优势误读成补丁效果。

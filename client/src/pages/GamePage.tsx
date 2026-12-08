@@ -2362,7 +2362,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         if (isDiscardPhase && isMyTurn && isViewingActive) {
                             return (
                                 <span className="action-guide">
-                                    弃牌阶段：还需弃 {Math.max(0, discardNeed - selectedCardIds.length)} 张
+                                    {discardNeed === 0
+                                        ? '弃牌阶段：已无需弃牌，点「结束弃牌阶段」继续'
+                                        : `弃牌阶段：还需弃 ${Math.max(0, discardNeed - selectedCardIds.length)} 张`}
                                 </span>
                             )
                         }
@@ -2580,13 +2582,23 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             <span className="action-hint">
                                 需弃 {discardNeed} 张 · 已选 {selectedCardIds.length} 张（可分批弃置）
                             </span>
-                            <button className="btn btn-primary"
-                                disabled={selectedCardIds.length === 0 || selectedCardIds.length > discardNeed}
-                                title={selectedCardIds.length === 0 ? '先选要弃置的牌'
-                                    : selectedCardIds.length > discardNeed ? `最多只能弃 ${discardNeed} 张` : '弃置所选（空格）'}
-                                onClick={handleDiscard}>
-                                弃置所选
-                            </button>
+                            {discardNeed === 0 ? (
+                                // 已弃够（含「弃【杀】触发屯田判定」这类中途询问回来后）必须留出口，
+                                // 否则只剩一个永远禁用的「弃置所选」，玩家会卡在弃牌阶段出不去
+                                <button className="btn btn-primary"
+                                    title="手牌已不超过上限，结束弃牌阶段"
+                                    onClick={() => emit.discard({ cardIds: [] })}>
+                                    结束弃牌阶段
+                                </button>
+                            ) : (
+                                <button className="btn btn-primary"
+                                    disabled={selectedCardIds.length === 0 || selectedCardIds.length > discardNeed}
+                                    title={selectedCardIds.length === 0 ? '先选要弃置的牌'
+                                        : selectedCardIds.length > discardNeed ? `最多只能弃 ${discardNeed} 张` : '弃置所选（空格）'}
+                                    onClick={handleDiscard}>
+                                    弃置所选
+                                </button>
+                            )}
                         </>
                     )}
                     {/* 有待响应但不在查看响应武将时，提示点击切换 */}
@@ -3507,6 +3519,28 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             </>
                         )
                     })()}
+                    {/* 铁骑（谋马超）：双黑时「你获得其一张牌」由马超挑，候选在目标手里 */}
+                    {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_PICK_CARD
+                        && pendingCtx(pendingResponse).skillId === 'machao_mou_tieqi_gain' && (() => {
+                        const ctx = pendingCtx(pendingResponse)
+                        const victim = generals[ctx.tieqiVictimIndex as number]
+                        const ids: string[] = ctx.candidateCardIds ?? []
+                        const choices = (victim?.hand ?? []).filter((c: Card) => ids.includes(c.id))
+                        return (
+                            <>
+                                <span className="skill-confirm-label">
+                                    铁骑：选择【{victim ? (GENERAL_NAMES[victim.generalId] ?? victim.generalId) : '?'}】的一张手牌获得
+                                </span>
+                                {choices.map((card: Card) => (
+                                    <button key={card.id} className="btn btn-skill"
+                                        style={{ margin: '2px', fontSize: '12px' }}
+                                        onClick={() => handleRespond(undefined, { cardIds: [card.id] })}>
+                                        {valueName(card.value)}{suitSymbol(card.suit)} {cardNameOf(card.name)}
+                                    </button>
+                                ))}
+                            </>
+                        )
+                    })()}
                     {/* 强识（界张松）：观看手牌后展示其中一张 */}
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_PICK_CARD
                         && pendingCtx(pendingResponse).skillId === 'zhangsong_qiangshi' && (() => {
@@ -3622,6 +3656,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         && pendingCtx(pendingResponse).skillId !== 'xizhicai_mou_jinjin_pick'
                         && pendingCtx(pendingResponse).skillId !== 'zhangsong_qiangshi'
                         && pendingCtx(pendingResponse).skillId !== 'zhangliao_mou_dengfeng_pick'
+                        && pendingCtx(pendingResponse).skillId !== 'machao_mou_tieqi_gain'
                         && pendingCtx(pendingResponse).skillId !== 'zhujun_shan_fendi_pick'
                         && !['yufan_zongxuan', 'yufan_jie_zongxuan'].includes(pendingCtx(pendingResponse).skillId ?? '') && (() => {
                         const pctx = pendingCtx(pendingResponse)

@@ -10,13 +10,13 @@
  */
 import { TrickCardName, type Card, type GameState, type GeneralInstance } from 'sgsoffline-shared'
 import { isSlashLikeCard } from '../game-state'
-import { hasSkill } from './base'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { registerLegalTargetGuard } from './legal-target-hooks'
 
 registerLegalTargetGuard('target', (state: GameState, active: GeneralInstance, card: Card, index: number) => {
     const target = state.generals[index]
     if (!target) return true
-    if (target.hand.length > 0) return true
-    if (!hasSkill(target, 'zhugeliang_kongcheng')) return true
+    // 判据只在 `target-predicates.ts` 有一份：结算层十余处也调它，避免两份实现漂移
+    if (!kongchengBlocksTarget(target)) return true
     return !(isSlashLikeCard(card) || card.name === TrickCardName.DUEL)
 })
