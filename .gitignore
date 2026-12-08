@@ -2,7 +2,6 @@
 node_modules/
 dist/
 client/dist/
-server/dist/
 *.tsbuildinfo
 client/tsconfig.tsbuildinfo
 
@@ -14,13 +13,10 @@ client/tsconfig.tsbuildinfo
 Thumbs.db
 .rebon/
 
-# 单文件版复制出来的音频目录（约 376MB）
+# 单文件版复制出来的音频目录（约 376MB；本地保留，不入库）
 /audio/
-# 单文件版复制出来的图像目录（约 74MB，逐帧特效与牌面插画）
-/image/
 
 # ── 大体积多媒体与离线发布包（不入库，见 README「资源说明」）──
-client/public/bgm.flac
 # 音频 397MB / 图像 74MB：只保留目录说明，素材本体留在本地
 client/public/audio/*
 !client/public/audio/README.md
@@ -34,9 +30,6 @@ client/public/qss/
 
 # ── AI 审计与调试产物 ───────────────────────────
 ai-review/
-selfplay-build/
-poolcheck-build/
-scratch/
 .batch/
 
 # ── 命令生成的报表与盘点（本地产出，不入库）──────

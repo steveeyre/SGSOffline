@@ -9,7 +9,6 @@ export interface Player {
     id: string
     nickname: string
     faction?: Faction
-    connected: boolean
 }
 
 // ─────────────────────────────────────────────────────────────

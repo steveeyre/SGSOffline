@@ -623,8 +623,8 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
     const mods = { extraHand: opts.enemyExtraHand ?? 0, extraMaxHp: opts.enemyExtraMaxHp ?? 0 }
     const enemyMods = enemyModsOf(opts.enemyTactics ?? [])
     const players: Record<string, Player> = {
-        [HUMAN_PLAYER_ID]: { id: HUMAN_PLAYER_ID, nickname: '我方', faction: Faction.WARM, connected: true },
-        [AI_PLAYER_ID]: { id: AI_PLAYER_ID, nickname: '敌方', faction: Faction.COOL, connected: true },
+        [HUMAN_PLAYER_ID]: { id: HUMAN_PLAYER_ID, nickname: '我方', faction: Faction.WARM },
+        [AI_PLAYER_ID]: { id: AI_PLAYER_ID, nickname: '敌方', faction: Faction.COOL },
     }
     const state: GameState = {
         roomId: 'roguelike',

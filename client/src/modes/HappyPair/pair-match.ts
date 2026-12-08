@@ -63,11 +63,11 @@ export function createPairMatch(
     const humanSide = hotseat ? Faction.WARM : humanFaction
     const aiFaction = humanSide === Faction.WARM ? Faction.COOL : Faction.WARM
     const human: Player = hotseat
-        ? { id: HUMAN_PLAYER_ID, nickname: '暖方', faction: Faction.WARM, connected: true }
-        : { id: HUMAN_PLAYER_ID, nickname: '我', faction: humanFaction, connected: true }
+        ? { id: HUMAN_PLAYER_ID, nickname: '暖方', faction: Faction.WARM }
+        : { id: HUMAN_PLAYER_ID, nickname: '我', faction: humanFaction }
     const opponent: Player = hotseat
-        ? { id: HUMAN2_PLAYER_ID, nickname: '冷方', faction: Faction.COOL, connected: true }
-        : { id: AI_PLAYER_ID, nickname: 'AI', faction: aiFaction, connected: true }
+        ? { id: HUMAN2_PLAYER_ID, nickname: '冷方', faction: Faction.COOL }
+        : { id: AI_PLAYER_ID, nickname: 'AI', faction: aiFaction }
     const pools = buildPairPools()
     const pairPick: PairPickState = { pools, picked: [null, null, null, null] }
     if (oddityMode) {

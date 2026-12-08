@@ -47,13 +47,11 @@ export function createLandlordMatch(
             id: landlordPlayerId,
             nickname: hotseat ? '地主' : (side === 'landlord' ? '我（地主）' : 'AI（地主）'),
             faction: Faction.WARM,
-            connected: true,
         },
         [farmerPlayerId]: {
             id: farmerPlayerId,
             nickname: hotseat ? '农民' : (side === 'farmers' ? '我（农民）' : 'AI（农民）'),
             faction: Faction.COOL,
-            connected: true,
         },
     }
     const pools = buildLandlordPools()

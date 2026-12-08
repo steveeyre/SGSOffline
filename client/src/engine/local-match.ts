@@ -42,10 +42,10 @@ export function createLocalMatch(
     setRandomSeed(seed)
     const humanSide = hotseat ? Faction.WARM : humanFaction
     const aiFaction = humanSide === Faction.WARM ? Faction.COOL : Faction.WARM
-    const human: Player = { id: HUMAN_PLAYER_ID, nickname: hotseat ? '暖方' : '我', faction: humanSide, connected: true }
+    const human: Player = { id: HUMAN_PLAYER_ID, nickname: hotseat ? '暖方' : '我', faction: humanSide }
     const ai: Player = hotseat
-        ? { id: HUMAN2_PLAYER_ID, nickname: '冷方', faction: Faction.COOL, connected: true }
-        : { id: AI_PLAYER_ID, nickname: 'AI', faction: aiFaction, connected: true }
+        ? { id: HUMAN2_PLAYER_ID, nickname: '冷方', faction: Faction.COOL }
+        : { id: AI_PLAYER_ID, nickname: 'AI', faction: aiFaction }
     const state: GameState = {
         roomId: 'local',
         phase: GamePhase.GENERAL_PICK,

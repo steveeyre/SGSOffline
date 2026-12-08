@@ -23,8 +23,8 @@ const state = {
     roomId: 'local',
     phase: GamePhase.PLAYING,
     players: {
-        human: { id: 'human', nickname: '我', faction: Faction.WARM, connected: true },
-        ai: { id: 'ai', nickname: 'AI', faction: Faction.COOL, connected: true },
+        human: { id: 'human', nickname: '我', faction: Faction.WARM },
+        ai: { id: 'ai', nickname: 'AI', faction: Faction.COOL },
     },
     generals: [],
     deck: [],

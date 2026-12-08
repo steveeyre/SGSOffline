@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "dev:client": "npm run dev --workspace=client",
-    "build": "npm run build --workspace=shared && npm run build --workspace=client",
+    "build": "npm run build --workspace=client",
     "build:standalone": "npm run build:standalone --workspace=client",
     "check": "npm run check --workspace=client",
     "check:ci": "npm run check && npm run budget:perf && npm run build:standalone && npm run budget",
