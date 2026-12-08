@@ -244,6 +244,29 @@ npm run check:swing -- --patch=patch.json --games 3 --out=.batch/swing
 - **不要直接 merge 两条 `rebon/bg-*` 分支**：它们与 main 是同一段工作的复制，且已完成部分在工作区以另一形式重做（§1.4）。
 - **不要在未提交工作区上做批量删除**：`git diff HEAD` 有 −89,088 行，其中包含未入库的搬迁；批量 `git clean -fd` 会直接毁掉塔防模式。
 
+## 8. 执行记录（2026-12-08 当晚）
+
+**档 0 / 档 1 已落地，四笔提交：**
+
+| 提交 | 内容 |
+|---|---|
+| `7b2bed7` docs | 12-05～12-08 复盘与设计稿入库（50 文件，−46,400 行旧稿） |
+| `4a16f90` assets | 96 张新原画 + 塔防素材 + 19 张已撤武将图删除 |
+| `30b3719` feat | 12-03 之后约五天工作（塔防 / 标签体系 / 结构收敛，412 文件） |
+| `4bd410c` chore | A 档清理：`Player.connected`、两个孤儿脚本、6 条 `.gitignore`、shared 去 emit |
+
+**验证**：`tsc -p client --noEmit` 通过；`npm run check` 前后失败数一致（10 项，全部为
+谋马超【谋弈】的断言，属当时正在进行的在途改动，与清理无关）。基线日志：
+`client/.batch/check-baseline-20261208.txt`、`client/.batch/check-after-a-tier.txt`。
+
+**未执行的部分与原因**：
+
+- 档 2（`roomId` / `C2S_*` / `local-*` 重命名）与档 3（双 loader、三张武将表）**暂缓**：
+  清理当天检测到有另一进程在连续改写仓库（`src/`、`checks/` 文件以 15–20 秒的间隔被写入，
+  涉及 `skill-map` 与【谋弈】），此时做跨百文件的机械替换必然与其互相覆盖。
+- `CHANGELOG.md` 的 `F-020` 撞号**未改**：重新编号会打断现有交叉引用，留待人工确认新编号后一次性处理。
+- `shared/dist/` 目录仍在本地（已无任何消费者），属生成物，未在本机删除。
+
 ## 相关文档
 
 - 当前结构与分层口径：[arch-overview.md](../design/arch-overview.md)
