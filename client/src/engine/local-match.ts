@@ -47,7 +47,7 @@ export function createLocalMatch(
         ? { id: HUMAN2_PLAYER_ID, nickname: '冷方', faction: Faction.COOL }
         : { id: AI_PLAYER_ID, nickname: 'AI', faction: aiFaction }
     const state: GameState = {
-        roomId: 'local',
+        variant: 'standard',
         phase: GamePhase.GENERAL_PICK,
         mode: GameMode.CLASSIC,
         poolVersion: poolVersion ?? getPoolPreference(),

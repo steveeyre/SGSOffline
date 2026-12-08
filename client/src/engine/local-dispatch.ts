@@ -13,6 +13,7 @@ import {
     ResponseType,
     SkillLimitRule,
     TurnPhase,
+    isSpireVariant,
 } from 'sgsoffline-shared'
 import { useGameStore } from '../store/gameStore'
 import {
@@ -525,7 +526,7 @@ export function dispatchLocalDeployGenerals(commander: string, flankA: string, f
 export function dispatchLocalChooseActionUnit(data: C2S_ChooseActionUnit): void {
     runHuman((state) => {
         // 爬塔按存活座次逐个行动，没有统率三军的行动单元选择
-        if (state.roomId === 'roguelike') return { error: '爬塔没有行动单元选择' }
+        if (isSpireVariant(state.variant)) return { error: '爬塔没有行动单元选择' }
         return chooseActionUnit(state, actorId(state), data.unit, data.flankOrder)
     }, { kind: 'choose_unit', payload: data })
 }
@@ -1172,6 +1173,11 @@ function readResumeSave(): ResumeSave | null {
         if (!raw) return null
         const parsed = JSON.parse(raw) as ResumeSave
         if (parsed?.version !== RESUME_VERSION || !parsed.state) return null
+        // 旧存档里是联机时代的 roomId，读档时就地迁移成 variant，避免老存档接不上断点续局
+        if (!parsed.state.variant) {
+            const legacy = (parsed.state as unknown as { roomId?: string }).roomId
+            parsed.state.variant = legacy === 'roguelike' ? 'roguelike' : 'standard'
+        }
         return parsed
     } catch {
         return null

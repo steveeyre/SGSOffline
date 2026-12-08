@@ -14,6 +14,7 @@ import {
     ResponseType,
     SeatRole,
     TurnPhase,
+    isSpireVariant,
 } from 'sgsoffline-shared'
 import { checkGameOver, getActiveGeneral, getAttackRange } from './game-state'
 import { chooseActionUnit } from './turn-manager'
@@ -271,7 +272,7 @@ function aiChooseUnitRaw(state: GameState, playerId: string): boolean {
 
 export function aiChooseUnit(state: GameState, playerId: string): boolean {
     // 爬塔按存活座次逐个行动，没有统率三军的行动单元选择
-    if (state.roomId === 'roguelike') return false
+    if (isSpireVariant(state.variant)) return false
     const dc = beginDecision(state, playerId, 'unit')
     const progressed = aiChooseUnitRaw(state, playerId)
     if (progressed) {

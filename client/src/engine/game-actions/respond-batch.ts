@@ -25,7 +25,7 @@ import { maybeZhujunShanJujiang } from './new-brawl-skills'
 import { maybeZhangliaoMouTuxi } from './brawl9-skills'
 import { runCardGainHooks } from './card-gain-hooks'
 import { handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
-import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, C2S_UseSkill } from 'sgsoffline-shared'
+import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, C2S_UseSkill, isSpireVariant } from 'sgsoffline-shared'
 
 interface TrickCaseArgs {
     state: GameState
@@ -451,7 +451,7 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
 
     // 群体锦囊从使用者开始按逆时针结算；只有统率三军允许改选方向
     const fixedDirection = (state.mode !== undefined && state.mode !== GameMode.CLASSIC)
-        || state.roomId === 'roguelike'
+        || isSpireVariant(state.variant)
     const direction = fixedDirection
         ? 'counterclockwise'
         : ((extra?.direction as string) || 'counterclockwise')

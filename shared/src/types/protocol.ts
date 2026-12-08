@@ -3,7 +3,7 @@
  * 特效与日志条目、客户端上行消息。
  */
 import { ActionUnitType, CardCategory, EquipSlot, Faction, GameMode, GamePhase, SeatRole, TurnPhase, type Card, type EquipZone } from './cards'
-import type { DeployState, GeneralPickState, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
+import type { DeployState, GameVariant, GeneralPickState, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
 
 export interface GeneralClientView {
     generalId: string
@@ -131,7 +131,7 @@ export interface GeneralClientView {
 }
 
 export interface GameStateClientView {
-    roomId: string
+    variant: GameVariant
     phase: GamePhase
     mode?: GameMode
     /** 奇技模式：选将页据此显示奇技候选与确认按钮 */

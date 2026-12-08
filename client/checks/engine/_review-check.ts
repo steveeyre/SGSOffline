@@ -20,7 +20,7 @@ class MemoryStorage {
 ;(globalThis as any).localStorage = new MemoryStorage()
 
 const state = {
-    roomId: 'local',
+    variant: 'standard',
     phase: GamePhase.PLAYING,
     players: {
         human: { id: 'human', nickname: '我', faction: Faction.WARM },

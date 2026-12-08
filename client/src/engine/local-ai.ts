@@ -1,4 +1,4 @@
-﻿import {
+import {
     ActionUnitType,
     BasicCardName,
     Card,
@@ -16,6 +16,7 @@
     SkillType,
     TrickCardName,
     TurnPhase,
+    isSpireVariant,
 } from 'sgsoffline-shared'
 import { xiaofanCardUsable } from './game-actions/xiaofan-usable'
 import { DiscardTrace } from './local-ai-play'
@@ -1737,7 +1738,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
     }
 
     // 斗地主/欢乐成双/爬塔没有统率三军的行动单元概念，直接由座次轮转
-    if (state.roomId !== 'roguelike'
+    if (!isSpireVariant(state.variant)
         && state.mode !== GameMode.DOUDIZHU && state.mode !== GameMode.HUANLE_SHUANG
         && aiChooseUnit(state, playerId)) return true
 

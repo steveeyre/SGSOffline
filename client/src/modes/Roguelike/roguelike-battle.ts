@@ -627,7 +627,7 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         [AI_PLAYER_ID]: { id: AI_PLAYER_ID, nickname: '敌方', faction: Faction.COOL },
     }
     const state: GameState = {
-        roomId: 'roguelike',
+        variant: 'roguelike',
         phase: GamePhase.PLAYING,
         mode: GameMode.CLASSIC,
         poolVersion: getPoolPreference(),

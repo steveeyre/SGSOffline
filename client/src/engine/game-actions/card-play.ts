@@ -3,7 +3,7 @@
  * 依赖 skill-core 与引擎下层模块，不反向引用 index.ts。
  */
 
-import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, Faction, C2S_UseSkill, C2S_Respond, CardCategory, EquipmentCardName, SkillType, SkillTrigger } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, Faction, C2S_UseSkill, C2S_Respond, CardCategory, EquipmentCardName, SkillType, SkillTrigger, isSpireVariant } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, isSlashCard, suitSymbol, valueName } from '../card-utils'
@@ -2754,7 +2754,7 @@ export function resolveTrickHarvest(a: TrickCaseArgs): { error: string } | void 
 
     // 群体锦囊从使用者开始按逆时针结算；只有统率三军允许人类改选方向
     const fixedDirection = (state.mode !== undefined && state.mode !== GameMode.CLASSIC)
-        || state.roomId === 'roguelike'
+        || isSpireVariant(state.variant)
     const direction = fixedDirection
         ? 'counterclockwise'
         : ((extra?.direction as string) || 'counterclockwise')

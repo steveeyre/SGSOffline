@@ -71,7 +71,7 @@ export function createLandlordMatch(
         landlordPick.oddityPicked = [null, null, null]
     }
     const state: GameState = {
-        roomId: 'local',
+        variant: 'standard',
         phase: GamePhase.GENERAL_PICK,
         mode: GameMode.DOUDIZHU,
         poolVersion: 'brawl',

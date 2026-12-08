@@ -16,6 +16,7 @@ import {
     PendingResponse,
     FxEvent,
     LogMeta,
+    isSpireVariant,
 } from 'sgsoffline-shared'
 import { getGeneralById, skillMatches } from './generals'
 import { generalHasSkill, type SkillHolder } from './skill-state'
@@ -358,7 +359,7 @@ export function toClientView(
     })
 
     return {
-        roomId: state.roomId,
+        variant: state.variant,
         phase: state.phase,
         mode: state.mode,
         oddityMode: state.oddityMode,
@@ -749,7 +750,7 @@ export function checkGameOver(
 ): { over: boolean; winnerFaction?: Faction; reason?: string } {
     // 爬塔的胜负由 BattleSession 按关卡条件判定；主帅阵亡本身不判负，
     // 不能套用统率三军「主帅阵亡即结束」的规则。
-    if (state.roomId === 'roguelike') return { over: false }
+    if (isSpireVariant(state.variant)) return { over: false }
     // 斗地主：地主阵亡 → 农民胜；两名农民均阵亡 → 地主胜
     if (state.mode === GameMode.DOUDIZHU) {
         const landlord = state.generals.find((g) => g.faction === Faction.WARM)

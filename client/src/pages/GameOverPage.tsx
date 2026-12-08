@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
-import { BattleSideStats, Faction, GameMode, SeatRole } from 'sgsoffline-shared'
+import { BattleSideStats, Faction, GameMode, SeatRole, isSpireVariant } from 'sgsoffline-shared'
 import { exitLocalMatch, getLocalSeed, getLocalState, isLocalMatchActive, rematchLocalMatch } from '../engine/local-dispatch'
 import { ensureBattleStats } from '../engine/combat-stats'
 import { getTdSession, isTdBattleActive } from '../modes/TowerDefense/td-session'
@@ -58,7 +58,7 @@ export default function GameOverPage() {
 
     const statsState = getLocalState()
     // 爬塔战斗结束后也走这张结算页；房间 id 是战斗模式最可靠的标记
-    const rogueMode = statsState?.roomId === 'roguelike'
+    const rogueMode = isSpireVariant(statsState?.variant)
     const stats = statsState ? ensureBattleStats(statsState) : null
     const myStats = stats && myFaction ? (myFaction === Faction.WARM ? stats.warm : stats.cool) : null
     const foeStats = stats && myFaction ? (myFaction === Faction.WARM ? stats.cool : stats.warm) : null
