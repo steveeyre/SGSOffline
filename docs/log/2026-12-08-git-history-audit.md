@@ -261,11 +261,50 @@ npm run check:swing -- --patch=patch.json --games 3 --out=.batch/swing
 
 **未执行的部分与原因**：
 
-- 档 2（`roomId` / `C2S_*` / `local-*` 重命名）与档 3（双 loader、三张武将表）**暂缓**：
-  清理当天检测到有另一进程在连续改写仓库（`src/`、`checks/` 文件以 15–20 秒的间隔被写入，
-  涉及 `skill-map` 与【谋弈】），此时做跨百文件的机械替换必然与其互相覆盖。
+- 档 2（`roomId` / `C2S_*` 重命名）在 12-09 于隔离分支完成，见 §9；`local-*` 经复核**不做**，理由同样见 §9。
+- 档 3（双 loader、三张武将表）**暂缓**：属于口径变更，要先定新口径再动。
 - `CHANGELOG.md` 的 `F-020` 撞号**未改**：重新编号会打断现有交叉引用，留待人工确认新编号后一次性处理。
 - `shared/dist/` 目录仍在本地（已无任何消费者），属生成物，未在本机删除。
+
+## 9. 执行记录（2026-12-09，档 2 命名替换）
+
+**为什么在隔离分支做**：12-08 夜间之外的另一进程仍在以 15～20 秒间隔改写本仓库（12-09 凌晨
+`_design-token-check.ts` 等文件持续被写、`tsc` 因该文件报 TS2554 为红）。跨 30+ 文件的机械替换
+与在途改动同库并行，会互相覆盖且无法验证，因此改用独立工作树：
+
+```bash
+git worktree add .wt/tier2 -b refactor/tier2 291e437   # .wt/ 已进 .git/info/exclude
+# node_modules / client/node_modules 用目录联接共享，避免重新安装
+```
+
+基线 `291e437` 上 `tsc -p client --noEmit` 干净通过。
+
+| 提交 | 内容 |
+|---|---|
+| `0cb6bc3` | `GameState.roomId` → `GameVariant` + `isSpireVariant()`，20 文件 |
+| `7e00318` | `C2S_*` → `Intent*`（9 类型 / 31 文件 / 239 处） |
+
+**`roomId` 的处理口径**：不扩 `GameMode`（它是有 UI 语义的三值枚举），而新增与之正交的
+`variant: 'standard' | 'roguelike' | 'tower_defense'`；15 处 `roomId === 'roguelike'` 全部换成
+`isSpireVariant(state.variant)`，塔防沿用爬塔语义，行为不变。顺带两处结构性收益：
+
+- 塔防原来另开 `WeakSet` 侧信道标记「这是塔防」（`td-turn.ts`），现在直接写 `state.variant`，
+  `isTdBattle(state)` 读它——读档恢复的塔防战斗也能正确识别。
+- 断点续局把整局 `GameState` 存进 localStorage（`local-dispatch.ts` 的 `RESUME_KEY`），
+  旧存档里是 `roomId`，读档时就地迁移成 `variant`，老存档不失效。
+
+**两条被复核推翻的判断**（写在 §4.1 / §4.2 的原判有误，以此处为准）：
+
+- `ai-mcts.ts` **不是名不副实**：它确实导出 `ismctsSearch`、`expectimaxRollout`、`sampleWorld`
+  等推演与根搜索实现；207 行的 `ai-ismcts.ts` 才是「ISMCTS 原型」的通用驱动。改名无收益，不做。
+- `local-*`（7 文件 7,734 行）**不做去前缀**：`roomId`、`C2S_*` 的问题是「描述了不存在的东西」
+  （房间号、服务端通道），而 `local-` 只是说明「这是本地对局实现」，在纯单机仓库里没有虚假陈述。
+  改动会把 7 千行代码的 import 面全部重排，与在途改动冲突成本极高，语义收益为零。
+
+**验证**：`tsc -p client --noEmit` 通过；`npm run check` 失败 **10 项**，与基线逐条一致，全部是
+谋马超【谋弈】的在途断言（日志 `.check-tier2-roomid.txt`、`.check-tier2-final.txt`）。
+
+**未合并**：`refactor/tier2` 仍停在工作树里，等主工作区那批在途改动落地后再 merge 或 cherry-pick。
 
 ## 相关文档
 
