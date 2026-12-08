@@ -306,6 +306,44 @@ git worktree add .wt/tier2 -b refactor/tier2 291e437   # .wt/ 已进 .git/info/e
 
 **未合并**：`refactor/tier2` 仍停在工作树里，等主工作区那批在途改动落地后再 merge 或 cherry-pick。
 
+## 10. 执行记录（2026-12-09，档 3 技能包清单收敛）
+
+分支 `refactor/tier3`（接在 `refactor/tier2` 之上，隔离理由同 §9）。
+
+**收敛前后**：原来有两份副作用清单——`skill-packs-load.ts`（43 个包，由 16 个文件 import）
+与 `game-actions/index.ts`（107 行侧载，含 103 个包 + 4 个非包模块），交集只有 **10** 个。
+现在 `skill-packs-load.ts` 是唯一清单（目录里 **136** 个包全部在内，保留 index 的既有顺序，
+loader 独有的 33 个接在其后），`index.ts` 只写一行 `import './skill-packs-load'`。
+
+**顺带删掉第二份清单**：`skill-packages.ts` 里的 `SKILL_PACKAGES: readonly string[]`（135 项）
+**没有任何消费者**，只负责与 loader 平行维护。它不是抽象装饰，而是已经漏过一次：
+`brawl43-skills` 不在数组里，档 2 基线上 `npm run check -- skill-packages` 一直是红的
+（`FAIL 目录里的技能包都登记在清单里: brawl43-skills`），而功能上它一直正常（靠 import + init 分发）。
+数组删掉后这类「漏登而静默」不再可能。
+
+**检查口径收紧**（`client/checks/repo/_skill-packages-check.ts`）：
+
+| 原来 | 现在 |
+|---|---|
+| 目录包 ∈ `SKILL_PACKAGES` 数组 | 目录包 ∈ `skill-packs-load.ts`（唯一清单） |
+| 允许 `index.ts` 与 loader 两处侧载 | 只允许 loader 一处；`index.ts` 直接侧载即红 |
+| 可达性 = loader ∪ index ∪ 数组（并集兜底） | 可达性 = loader（无兜底） |
+
+**`index.ts` 的取舍**：`dying` / `target-registry` / `responses/control` / `responses/slash` /
+`skill-wiring` / `diaochan-sp-sizhi` 这 6 个非包模块仍留在 `index.ts` 原位（它们不是技能包，
+混进 loader 会让「唯一清单」名不副实）。
+
+**三张武将表：不合并，理由记档**。`GENERAL_ROLES` 是 `GeneralRole[]`（多维定位、首位即主定位），
+`POSITION_ROLE_BY_ID` 是单值 `PositionRole`，两套枚举语义不同；「合并成一张表」必须先决定
+`blade → damage` 之类的映射，那是**改抓将与布阵口径**，不属于安全清理。因此 `general-tables.ts`
+（43 行）保留——它是这两张表与将池之间唯一的漂移守卫，`_checks-ai-b` 已在用它。
+`ai-upstream-tables.ts` 同样保留：12-05 的批次已把它定为「校准对照底表 + 形状检查」，删了会丢
+不可复现的上游抽取数据（见 `docs/log/2026-12-05-engine-batches.md`）。
+
+**验证**：`tsc -p client --noEmit` 通过；`npm run check` 仍是那 10 项谋弈（与基线逐条一致，
+`client/.batch/check-tier3-final.txt`）；`check:selfplay:fast` 20 局的 `hashAgg` 与档 2 完全相同
+（`8b2ef92c5dc717ef`，暖 12 / 冷 8），说明求值顺序调整没有改变任何一局的走向。
+
 ## 相关文档
 
 - 当前结构与分层口径：[arch-overview.md](../design/arch-overview.md)
