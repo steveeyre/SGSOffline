@@ -9,8 +9,9 @@ import {
     BasicCardName, Card, EquipmentCardName, EquipSlot, GameState,
     SeatRole, TrickCardName,
 } from 'sgsoffline-shared'
-import { DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
+import { deckMetaOf, KEY_CARD_COUNTS } from './deck-meta'
 import { isDodgeCard as isDodge, isPeachCard as isPeach, isSlashCard } from './card-utils'
+import { spendCostOf } from './ai-keep'
 
 export type GeneralView = GameState['generals'][number]
 export type PlanKind = 'value' | 'control' | 'burst' | 'defense'
@@ -146,14 +147,15 @@ export function deckInfo(state: GameState, own: GeneralView): DeckInfo {
         publicCards.push(...g.judgeZone)
     }
     const visible = publicCards.length + own.hand.length
-    const unseen = Math.max(1, DECK_SIZE - visible)
+    const meta = deckMetaOf(state)
+    const unseen = Math.max(1, meta.size - visible)
     const seenDodge = publicCards.filter(isDodge).length + own.hand.filter(isDodge).length
     const seenSlash = publicCards.filter(isSlashCard).length + own.hand.filter(isSlashCard).length
-    const dodgeDensity = Math.max(0, KEY_CARD_COUNTS.dodge - seenDodge) / unseen
-    const slashDensity = Math.max(0, KEY_CARD_COUNTS.slash - seenSlash) / unseen
+    const dodgeDensity = Math.max(0, meta.counts.dodge - seenDodge) / unseen
+    const slashDensity = Math.max(0, meta.counts.slash - seenSlash) / unseen
     return {
-        dodgeThin: dodgeDensity < (KEY_CARD_COUNTS.dodge / DECK_SIZE) * 0.8,
-        slashThin: slashDensity < (KEY_CARD_COUNTS.slash / DECK_SIZE) * 0.8,
+        dodgeThin: dodgeDensity < (meta.counts.dodge / meta.size) * 0.8,
+        slashThin: slashDensity < (meta.counts.slash / meta.size) * 0.8,
     }
 }
 
@@ -242,16 +244,18 @@ export function isWeak(g: GeneralView): boolean {
 // 风险 / 保留 / 组合修正
 // ─────────────────────────────────────────────────────────────
 
-/** 消耗关键牌的机会成本（作为负分使用） */
+/**
+ * 消耗关键牌的机会成本（作为负分使用）。
+ *
+ * 口径统一到 `ai-keep.spendCostOf`：保留值 − 使用值 才算机会成本。
+ * 不要在这里自带常数（桃 20 / 闪 12 / 无懈 20 / 酒 8 那套与保留值表脱钩）：
+ * 否则换掉一张火杀和换掉一张桃扣一样多，转化类技能（龙胆/武圣/活墨/龙怒）就没有代价感。
+ */
 export function holdPenalty(
     card: Card,
     ctx: { peaches: number; dodges: number; danger: boolean },
 ): number {
-    if (isPeach(card)) return ctx.peaches <= 1 && !ctx.danger ? 20 : 0
-    if (isDodge(card)) return ctx.dodges <= 1 ? 12 : 4
-    if (card.name === TrickCardName.NEGATE) return 20
-    if (card.name === BasicCardName.WINE) return 8
-    return 0
+    return spendCostOf(card, ctx)
 }
 
 export interface EquipContext {

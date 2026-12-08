@@ -53,7 +53,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     dianwei_jie: ['damage'],
     xuhuang_jie: ['control'],
     xuhuang: ['control'],
-    hanhaosihuan: ['control'],
+    hanhaoshihuan: ['control'],
     xiahouyuan: ['damage'],
     // 蜀
     liubei: ['support', 'core'],
@@ -81,7 +81,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     zhoucang: ['damage'],
     yanyan: ['tank', 'damage'],
     wangping: ['control'],
-    huangquan_jing: ['support', 'control'],
+    huangquan: ['support', 'control'],
     sunqian: ['support'],
     sunqian_jie: ['support', 'core'],
     // 吴
@@ -171,7 +171,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     dongzhuo: ['tank', 'damage'],
     pangtong: ['core', 'damage'],
     yanliangwenchou_jie: ['damage', 'core'],
-    zhoufei: ['support', 'control'],
+    zhoufei_jie: ['support', 'control'],
     bulianshi_jie: ['support'],
     kuailiangkuaiyue: ['control', 'support'],
     gaoshun_jie: ['damage', 'control'],
@@ -233,9 +233,9 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     wuguotai_jie: ['support', 'control'],
     zhuran_mou: ['tank', 'control'],
     wangyun_zu: ['control'],
-    shansunjian: ['damage'],
+    sunjian_shan: ['damage'],
     zhujun: ['damage'],
-    shanzhujun: ['damage'],
+    zhujun_shan: ['damage'],
     caoshuang: ['control'],
     zhurong_mou: ['damage'],
     wangguan: ['damage'],
@@ -252,7 +252,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     zhangliao_shen: ['control', 'damage'],
     guanyu_mou: ['damage'],
     zhurong_sp: ['damage', 'control'],
-    liujin_liupei: ['support', 'core'],
+    liujinliupei: ['support', 'core'],
     luotong: ['tank', 'support'],
     zhongyu: ['core', 'control'],
     lusu_mou: ['support', 'control'],
@@ -267,6 +267,50 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     chenqun_sp: ['support'],
     chenqun_shi: ['support'],
     huatuo_sp: ['damage', 'support'],
+    // 2026-12-06 新增武将
+    zhugeliang_sp: ['support', 'control'],
+    zhouyu_mou: ['damage', 'control'],
+    zuoci_jie: ['support', 'damage'],
+    ganning_sp: ['control', 'damage'],
+    dingfeng_xing: ['control', 'damage'],
+    zhugejin_xing: ['support', 'control'],
+    zhaoyun_shi: ['damage', 'core'],
+    lvbu_shen: ['damage'],
+    ruanyu: ['support', 'control'],
+    // 2026-12-07 新增第十批
+    wutugu: ['damage', 'core'],
+    huangquan_mou: ['support'],
+    xunshi_zu: ['support', 'core'],
+    // 2026-12-07 新增第十一批
+    menghuo: ['damage', 'core'],
+    zhongyan_zu: ['control', 'core'],
+    // 2026-12-07 新增第十二批
+    xunshu_zu: ['support', 'core'],
+    xunguan_zu: ['damage'],
+    xuncan: ['support', 'control'],
+    liulanzhi: ['support'],
+    yuanshao: ['damage'],
+    gongsunzan: ['damage'],
+    yuanshu: ['control'],
+    wukuang: ['control'],
+    zhugeliang_shi: ['control'],
+    xiangchong: ['support'],
+    zhongyao_sp: ['support'],
+    lusu_sp: ['support', 'control'],
+    simayi_sp: ['control', 'damage'],
+    wangbi: ['control'],
+    feishi: ['support'],
+    xumu: ['control'],
+    xuhuang_sp: ['control'],
+    lijue_guosi: ['damage'],
+    caozhang: ['control'],
+    zhangzhi: ['support', 'damage'],
+    // 2026-12-07 新增第十五批
+    sunquan_sp: ['core'],
+    lvmeng_sp: ['core', 'support'],
+    zhangni: ['damage'],
+    malun: ['support'],
+    wangjun: ['core'],
 }
 
 export function rolesOf(generalId: string): GeneralRole[] {
@@ -307,7 +351,7 @@ const SYNERGY: Array<[string, string, number]> = [
     ['fuwan', 'zhangliao', 4],
     // 回复/续航
     ['sunshangxiang', 'huanggai', 6], ['sunshangxiang', 'xiahoudun', 5],
-    ['sunqian', 'liubei', 5], ['guyong', 'sunquan', 5], ['huangquan_jing', 'sunquan', 4],
+    ['sunqian', 'liubei', 5], ['guyong', 'sunquan', 5], ['huangquan', 'sunquan', 4],
     // 改判 + 判定牌收益：鬼道/鬼才让洛神连续拿黑；华佗自疗触发良助
     ['zhangjiao_jie', 'zhenji_jie', 6], ['simayi_jing', 'zhenji_jie', 6],
     ['huatuo_jie', 'sunshangxiang_sp', 6],
@@ -316,7 +360,7 @@ const SYNERGY: Array<[string, string, number]> = [
     ['caocao', 'xiaoqiao', 6], ['caocao_jie', 'xiaoqiao', 6],
     ['xunyu', 'xiaoqiao', 5],
     // 组队：诸葛瑾缓释替甄姬改洛神判定
-    ['zhugejin_jie', 'zhenji', 5], ['zhugejin_jing', 'zhenji_jie', 5],
+    ['zhugejin_jie', 'zhenji', 5], ['zhugejin', 'zhenji_jie', 5],
     // 组队：孙权/张飞吃补牌将
     ['guojia', 'sunquan', 5], ['xunyu', 'sunquan', 5], ['lusu_jie', 'sunquan', 5],
     ['xunyu', 'zhangfei', 5], ['lusu_jie', 'zhangfei', 5],
@@ -325,7 +369,7 @@ const SYNERGY: Array<[string, string, number]> = [
     ['jiaxu_jie', 'fuwan_jie', 5], ['jiaxu_jie', 'zhurong_jie', 5], ['jiaxu_jie', 'weiyan', 5],
     // 组队：国色判定 → 改判武将
     ['daqiao', 'simayi', 4], ['daqiao', 'zhangjiao', 4], ['daqiao', 'zhugejin_jie', 4],
-    ['daqiao_jie', 'simayi_jing', 5], ['daqiao_jie', 'zhangjiao_jie', 5], ['daqiao_jie', 'zhugejin_jing', 5],
+    ['daqiao_jie', 'simayi_jing', 5], ['daqiao_jie', 'zhangjiao_jie', 5], ['daqiao_jie', 'zhugejin', 5],
     // 组队：离间决斗 → 决斗收益将
     ['diaochan', 'lvbu', 5], ['diaochan', 'sunce', 4], ['diaochan', 'liuchen', 4],
     ['diaochan_jie', 'lvbu_jie', 5], ['diaochan_jie', 'yanliangwenchou_jie', 4],
@@ -398,12 +442,12 @@ const SYNERGY: Array<[string, string, number]> = [
     ['huatuo_jie', 'xizhicai', 5], ['huatuo_jie', 'zhoubuyi', 5], ['huatuo_jie', 'zhonghui_jie', 5],
     ['lidian_jie', 'xizhicai', 4], ['lidian_jie', 'zhoubuyi', 4], ['lidian_jie', 'zhonghui_jie', 4],
     // 组队：周妃良姻吃“置于武将牌上”的牌（屯田/权计/谦逊）
-    ['zhoufei', 'dengai', 5], ['zhoufei', 'zhonghui_jie', 5], ['zhoufei', 'luxun_jie', 5],
-    ['zhoufei', 'zumao', 5], ['zhoufei', 'litong', 5], ['zhoufei', 'chengpu', 5],
-    ['zhoufei', 'lisu', 5], ['zhoufei', 'guanqiujian', 5], ['zhoufei', 'chenlin', 5],
-    ['zhoufei', 'lifeng', 5], ['zhoufei', 'zhanghe_sp', 5],
-    ['zhoufei', 'lukai', 5], ['zhoufei', 'baoxin', 5], ['zhoufei', 'liufeng_jie', 5],
-    ['zhoufei', 'shanzhanghe', 5], ['zhoufei', 'zhoutai', 5],
+    ['zhoufei_jie', 'dengai', 5], ['zhoufei_jie', 'zhonghui_jie', 5], ['zhoufei_jie', 'luxun_jie', 5],
+    ['zhoufei_jie', 'zumao', 5], ['zhoufei_jie', 'litong', 5], ['zhoufei_jie', 'chengpu', 5],
+    ['zhoufei_jie', 'lisu', 5], ['zhoufei_jie', 'guanqiujian', 5], ['zhoufei_jie', 'chenlin', 5],
+    ['zhoufei_jie', 'lifeng', 5], ['zhoufei_jie', 'zhanghe_sp', 5],
+    ['zhoufei_jie', 'lukai', 5], ['zhoufei_jie', 'baoxin', 5], ['zhoufei_jie', 'liufeng_jie', 5],
+    ['zhoufei_jie', 'zhanghe_shan', 5], ['zhoufei_jie', 'zhoutai', 5],
     // 组队：关平龙吟吃多摸牌武将（英姿/好施/巨贾）
     ['guanping', 'zhouyu_jie', 5], ['guanping', 'lusu_jie', 5], ['guanping', 'mizhu', 5],
     ['guanping', 'sunquan', 4],
@@ -484,7 +528,7 @@ const SKILL_SYNERGY: Array<[string, string, number]> = [
     ['dianwei_qiangxi', 'zhangchunhua_shangshi', 10],
     ['dianwei_qiangxi', 'caochong_chengxiang', 10],
     ['dianwei_qiangxi', 'xizhicai_chouce', 8],
-    ['dianwei_qiangxi', 'shanzhaoyun_zhendan', 8],
+    ['dianwei_qiangxi', 'zhaoyun_shan_zhendan', 8],
     ['jiaxu_weimu', 'dianwei_qiangxi', 14],
     // 失去装备 → 枭姬摸牌 / 旋风拆牌
     ['sunshangxiang_xiaoji', 'caifuren_xianzhou', 14],
@@ -635,3 +679,6 @@ for (const [a, b, w] of SKILL_SYNERGY) {
 export function skillSynergyWeight(a: string, b: string): number {
     return SKILL_SYNERGY_MAP.get(`${skillKey(a)}|${skillKey(b)}`) ?? 0
 }
+
+
+

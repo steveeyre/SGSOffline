@@ -6,6 +6,7 @@
  * 只用于候选排序时的局面价值差，权重由 _value-train.ts 离线拟合。
  */
 import { BasicCardName, Card, EquipSlot, Faction, GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
+import { DECK_SIZE } from './deck-meta'
 
 export const VALUE_FEATURES = [
     'bias',
@@ -16,10 +17,29 @@ export const VALUE_FEATURES = [
     'equip_diff',
     'delayed_diff',
     'tempo',
+    // 以下四项为 2026-12-08 新增的公开信息特征，权重先置 0（= 不参与决策），
+    // 等 _value-calibrate.ts 在留出集上证明更优后再改写权重，避免「没训练就先改行为」
+    'hp_ratio_diff',
+    'low_hp_diff',
+    'commander_armor',
+    'deck_remaining',
 ] as const
 
-/** 与 VALUE_FEATURES 对应；由 _value-train.ts 在 300 局自对弈（31490 样本）上拟合 */
-export const VALUE_WEIGHTS: readonly number[] = [0.1226, 0.2901, 0.2758, 0.0041, 0.1374, 0.0073, 0.0084, -0.0864]
+/**
+ * 与 VALUE_FEATURES 对应。
+ * 前八项原由 _value-train.ts（300 局 / 31490 样本）拟合；2026-12-08 改用
+ * `_value-calibrate.ts --games 80 --fast`（train 780 / holdout 910）重拟合，并加上
+ * 「越大越好」的非负约束（未加约束时拟合出「主帅有甲更容易输」，被
+ * `己方装备优势抬高胜率` 断言当场抓出）。留出集 log-loss 0.6604 → 0.5490、准确率 70.0%。
+ *
+ * 装备与延时区被拟合压到 0（与手牌/存活强相关，信息被吸收），但领域上装备优势必须抬高胜率，
+ * 因此保底给 0.05；这两个值不是拟合结果，改动要单独跑成对 A/B。
+ * 本次改动只影响 value_prior（默认关闭）与训练记录，不改变默认对局行为。
+ */
+export const VALUE_WEIGHTS: readonly number[] = [
+    0.3354, 2.2345, 0, 0.7002, 0.8138, 0.05, 0.05, 0.1219,
+    3.3427, 0, 0, -0.0043,
+]
 
 function clampUnit(value: number): number {
     return Math.max(-1, Math.min(1, value))
@@ -39,14 +59,34 @@ export function valueFeatures(state: GameState, faction: Faction): number[] {
     let foeDelayed = 0
     let myCommanderHp = 0
     let foeCommanderHp = 0
+    let myMaxHp = 0
+    let foeMaxHp = 0
+    let myLowHp = 0
+    let foeLowHp = 0
+    /** 主帅有甲 +1 / 无甲 -1；没有主帅（已阵亡）记 0 */
+    let myCommanderArmor = 0
+    let foeCommanderArmor = 0
     for (const g of state.generals) {
         if (!g.alive) continue
         const mine = g.faction === faction
         if (mine) myAlive++
         else foeAlive++
+        if (mine) {
+            myMaxHp += g.maxHp
+            if (g.hp <= 1) myLowHp++
+        } else {
+            foeMaxHp += g.maxHp
+            if (g.hp <= 1) foeLowHp++
+        }
         if (g.seatRole === SeatRole.COMMANDER) {
-            if (mine) myCommanderHp += g.hp
-            else foeCommanderHp += g.hp
+            const armor = g.equip.armor ? 1 : -1
+            if (mine) {
+                myCommanderHp += g.hp
+                myCommanderArmor = armor
+            } else {
+                foeCommanderHp += g.hp
+                foeCommanderArmor = armor
+            }
         }
         const equips = Object.values(g.equip).filter(Boolean).length
         const delayed = g.judgeZone.length
@@ -71,6 +111,14 @@ export function valueFeatures(state: GameState, faction: Faction): number[] {
         clampUnit((myEquip - foeEquip) / 8),
         clampUnit((foeDelayed - myDelayed) / 4),
         state.activePlayerFaction === faction ? 0.5 : -0.5,
+        // 血量占比差：同样掉 2 血，3 人残阵和 1 人满血的处境完全不同，绝对差看不出来
+        clampUnit((myMaxHp > 0 ? myHp / myMaxHp : 0) - (foeMaxHp > 0 ? foeHp / foeMaxHp : 0)),
+        // 残血人数差：≤1 体力的角色既是斩杀窗口，也是随时会掉人的风险点
+        clampUnit((myLowHp - foeLowHp) / 3),
+        // 主帅裸装：没有防具的主帅在下一轮更容易被打穿
+        clampUnit((myCommanderArmor - foeCommanderArmor) / 2),
+        // 牌堆余量：残局价值与开局价值不能用同一把尺子
+        clampUnit(1 - state.deck.length / DECK_SIZE),
     ]
 }
 

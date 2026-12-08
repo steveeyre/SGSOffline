@@ -11,16 +11,17 @@ import { addFx, addLog, getActiveGeneral } from '../game-state'
 import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha } from '../skill-state'
-import { clearEquipSlot, hasSkill, indexOfGeneral, maybeTianfengSijian, recoverHp, renjieMarksOf, spendRenjie, triggerXiaoji } from './base'
+import { clearEquipSlot, hasSkill, indexOfGeneral, maybeTianfengSijian, recoverHp, triggerXiaoji } from './base'
 import { askJiushiDyingWine, markXieshuDisabled, maybeBaozu, maybeHuaiyuanDeathTransfer, triggerChenqing, triggerDamagePassiveSkills, triggerLingjuFenxin } from './damage-triggers'
-import { maybeXingshangOnDeath } from './brawl4-skills'
-import { maybeCaopiXingshangOnDeath } from './caomao-sp-skills'
-import { askFenjianPeach } from './xiahourong-skills'
-import { clearHongyiMarksOf } from './brawl7-skills'
-import { maybeZhangyuMingding } from './brawl18-skills'
-import { maybeZhaoyunJieLongjin } from './brawl19-skills'
+import {
+    resolveDyingWansha, resolveMingdingActivation, runDeathAfterDiscardHooks, runDeathAskHooks,
+    runDeathBeforeDiscardHooks, runDeathKillerAfterAskHooks, runDeathKillerRewardHooks, runDeathRecordedHooks,
+    runDeathSelfAskHooks, runDyingAskHooks, runDyingEntryHooks, runDyingQueueHooks,
+    runDyingRescueAskHooks, runDyingRescueAskTailHooks, runDyingSoloRescueHooks,
+    runDyingStartHooks, runDyingTailHooks, runLostSkillCleanups, runQuanfengLossHooks,
+} from './dying-hooks'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { Card, CardCategory, EquipSlot, Faction, GameMode, GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
+import { Card, EquipSlot, Faction, GameMode, GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
 
 export interface DyingDeps {
     askChooseTarget: any
@@ -41,7 +42,6 @@ export function initDying(deps: DyingDeps): void {
     triggerNishou = deps.triggerNishou
 }
 
-import { maybeGuojiaMouYijiDying } from './brawl26-skills'
 
 export function enterDyingState(
     state: GameState,
@@ -54,25 +54,9 @@ export function enterDyingState(
     /** 酒诗②（界曹植）：受到此伤害时是否背面朝上 */
     flippedAtDamage: boolean = !!target.flipped,
 ): void {
-    // 命定（张裕）：濒死时接管——体力回到 1 并开启一段伤害免疫，不再走常规濒死流程
-    if (maybeZhangyuMingding(state, target)) return
+    // 命定（张裕）：限定技，可选——询问统一放在本函数末尾，与其他濒死询问一起入队
     // 龙烬（界赵云）：濒死时觉醒——体力回到 2 点并获得【龙胆】【冲阵】
-    if (maybeZhaoyunJieLongjin(state, target)) return
-    // 不屈（周泰）：濒死时翻一张牌堆顶置于武将牌上称为“创”，点数不与已有“创”重复则回复至1体力
-    if (target.alive && hasSkill(target, 'zhoutai_buqu') && ensureDeck(state)) {
-        const chuang = state.deck.shift()!
-        const pile = target.generalPile ?? (target.generalPile = [])
-        const chuangDup = pile.some(c => c.value === chuang.value)
-        if (chuangDup) {
-            state.discard.push(chuang)
-            addLog(state, `【${getGeneralName(target)}】【不屈】翻出${cardFullName(chuang)}，点数与已有“创”重复，置入弃牌堆`)
-        } else {
-            pile.push(chuang)
-            target.hp = Math.max(target.hp, 1)
-            addLog(state, `【${getGeneralName(target)}】【不屈】翻出${cardFullName(chuang)}，置于武将牌上称为“创”（${pile.length}），体力回复至1点`)
-            return
-        }
-    }
+    if (runDyingStartHooks(state, target)) return
 
     const tgtName = getGeneralName(target)
 
@@ -85,51 +69,35 @@ export function enterDyingState(
     addLog(state, `【${tgtName}】进入濒死状态！`)
     // 定安（族荀彧）：本回合有角色进入过濒死状态则本回合不再发动
     state.dyingTurnSerial = state.turnSerial
-    // 赍志（SP荀彧）：每回合首次进入濒死状态时，回复1点体力
-    if (hasSkill(target, 'xunyu_sp_jizhi') && target.jizhiTurn !== state.turnSerial) {
-        target.jizhiTurn = state.turnSerial
-        const jzHealed = recoverHp(state, target, 1)
-        addLog(state, `【${tgtName}】【赍志】本回合首次进入濒死状态，回复${jzHealed}点体力`)
-        if (target.hp > 0) return
-    }
-    // 还阴（族荀采）：锁定技，进入濒死状态时将手牌摸至四张
-    if (hasSkill(target, 'xuncai_zu_huanyin') && target.hand.length < 4) {
-        const hyNeed = 4 - target.hand.length
-        const hyDrawn = drawForGeneral(state, target, hyNeed)
-        target.hand.push(...hyDrawn)
-        addLog(state, `【${tgtName}】【还阴】将手牌摸至四张，摸${hyDrawn.length}张牌`)
-    }
+    // 赍志(10) → 还阴(20)：各技能包登记在 dyingEntry；赍志回血后若已脱离濒死则整段中止
+    // drawForGeneral 来自 damage.ts 的注入，通过 ctx 传给技能包
+    if (runDyingEntryHooks({ state, dying: target, drawForGeneral })) return
     // 挟术（族钟会）：本回合有角色进入过濒死状态，本回合此技能失效
     markXieshuDisabled(state)
 
-    // 建立逆时针询问顺序（从濒死者自己开始）
+    // 建立询问顺序：从濒死角色本人开始，按逆时针（座位顺序）依次询问。
+    // 座次表是顺时针排列的（0→1→…），逆时针即下标递增：
+    // 种子 2989436278 实测：华佗(2) 回合黄盖(3) 濒死，正确顺序 黄盖 3→庞德 4→司马懿 5→诸葛亮 0→
+    // 黄月英 1→华佗 2（旧实现从当前回合角色开始且方向相反，先问华佗再问黄月英）。
     const aliveGenerals = state.generals.filter(g => g.alive || g === target)
-    const targetPos = aliveGenerals.indexOf(target)
-
-    // 贾诩完杀：锁定技，你的回合内，除你以外，不处于濒死状态的角色不能使用【桃】
-    // → 濒死者本人 与 完杀拥有者本人 仍然都留在询问队列中
     const activeGeneral = getActiveGeneral(state)
-    const wanshaOwner = activeGeneral && activeGeneral.alive
-        && (hasSkill(activeGeneral, 'jiaxu_wansha')
-            || (hasSkill(activeGeneral, 'simayi_shen_wansha') && renjieMarksOf(activeGeneral) > 0))
-        ? activeGeneral
-        : undefined
-    // 极略·完杀（神司马懿）：发动一次移去 1 枚“忍”
-    if (wanshaOwner && !hasSkill(wanshaOwner, 'jiaxu_wansha')
-        && hasSkill(wanshaOwner, 'simayi_shen_wansha')) {
-        spendRenjie(state, wanshaOwner)
-    }
+    const targetPos = aliveGenerals.indexOf(target)
+    const startPos = targetPos >= 0 ? targetPos : 0
+
+    // 完杀（贾诩 / 神司马懿·极略）：解析出本回合封锁【桃】的角色；
+    // 拥有普通【完杀】时不消耗“忍”，只有极略·完杀才移去 1 枚——短路顺序由 order 保证
+    const wanshaOwner = resolveDyingWansha(state, target, activeGeneral ?? null)
 
     const askOrder: number[] = [] // 存储 generals 数组中的下标
     for (let i = 0; i < aliveGenerals.length; i++) {
-        const idx = (targetPos - i + aliveGenerals.length) % aliveGenerals.length
+        const idx = (startPos + i) % aliveGenerals.length
         const g = aliveGenerals[idx]
 
         if (wanshaOwner && g !== target && g !== wanshaOwner) {
             continue
         }
         // 赍志（SP荀彧）：其他角色不能对其使用【桃】→ 濒死救援只问他本人
-        if (g !== target && hasSkill(target, 'xunyu_sp_jizhi')) {
+        if (g !== target && runDyingSoloRescueHooks(state, target)) {
             continue
         }
 
@@ -171,102 +139,26 @@ export function enterDyingState(
     askJiushiDyingWine(state, target)
 
     // 奋剑②（夏侯荣）：其他角色濒死时，可令自己本回合受到的伤害+1，视为使用一张【桃】
-    askFenjianPeach(state, target, askOrder)
+    runDyingAskHooks(state, target, askOrder)
 
     // 死谏（势田丰）：进入濒死状态时
     maybeTianfengSijian(state, target)
 
-    // 仁心（界曹冲）：其他角色进入濒死状态时，可翻面并弃置一张装备牌，令其将体力回复至1点
-    for (const rxOwner of state.generals) {
-        if (!rxOwner.alive || rxOwner === target) continue
-        if (!hasSkill(rxOwner, 'caochong_renxin')) continue
-        // 完杀②（界贾诩）：濒死期间其他角色的非锁定技失效
-        if (isSkillSuppressedByWansha(state, rxOwner)) continue
-        const rxHasEquip = Object.values(rxOwner.equip).some((c) => !!c)
-            || rxOwner.hand.some((c) => c.category === CardCategory.EQUIPMENT)
-        if (!rxHasEquip) continue
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(rxOwner),
-            context: {
-                skillId: 'caochong_renxin',
-                skillName: '仁心',
-                description: `翻面并弃置一张装备牌，令【${tgtName}】将体力回复至1点`,
-                renxinTargetIndex: state.generals.indexOf(target),
-            },
-        })
-        addLog(state, `【${getGeneralName(rxOwner)}】可发动【仁心】`)
-    }
+    // 仁心（界曹冲）：其他角色进入濒死状态时翻面弃装备、令其回复至1点 → 各技能包登记在 dyingRescueAsk
+    runDyingRescueAskHooks(state, target)
 
     // 保族（族钟会 / 族钟毓 / 族钟繇）：一名同族角色进入濒死状态时，可令其横置并回复1点体力
     maybeBaozu(state, target)
 
-    // 补益（界吴国太）：一名角色进入濒死状态时，可展示其一张手牌
-    for (const byOwner of state.generals) {
-        if (!byOwner.alive || !hasSkill(byOwner, 'wuguotai_jie_buyi')) continue
-        if (isSkillSuppressedByWansha(state, byOwner)) continue
-        if (target.hand.length === 0) continue
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(byOwner),
-            context: {
-                skillId: 'wuguotai_jie_buyi',
-                skillName: '补益',
-                description: `展示【${tgtName}】的一张手牌，若不为基本牌则其弃置之并回复1点体力`,
-                buyiDyingIndex: state.generals.indexOf(target),
-            },
-        })
-        addLog(state, `【${getGeneralName(byOwner)}】可发动【补益】`)
-    }
+    // 补益（界吴国太）：一名角色进入濒死状态时，可展示其一张手牌 → 挂在 dyingRescueAskTail（保族之后）
+    runDyingRescueAskTailHooks(state, target)
 
-    // 涅槃（谋庞统）：限定技 —— 放在最后入队，成为本次濒死结算的第一问
-    if (target.alive && hasSkill(target, 'pangtong_niepan')
-        && !target.usedLimitedSkills.includes('pangtong_niepan')
-        && !isSkillSuppressedByWansha(state, target)) {
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(target),
-            context: {
-                skillId: 'pangtong_niepan',
-                skillName: '涅槃',
-                description: '弃置区域内的所有牌，摸三张牌，将体力回复至3点，复原武将牌并获得技能“覆火”',
-                niepanDyingIndex: state.generals.indexOf(target),
-            },
-        })
-        addLog(state, `【${tgtName}】可发动【涅槃】`)
-    }
+    // 濒死入队询问（涅槃 / 顽抗 / 劝封 / 命定）：各技能包登记，order 与原书写顺序一致
+    runDyingQueueHooks(state, target)
 
-    // 顽抗（谋淳于琼）：进入濒死状态时，可回复1点体力、获得“抗”并摸两张牌
-    if (target.alive && hasSkill(target, 'chunyuqiong_mou_wankang')
-        && target.wankangTurn !== state.turnSerial) {
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(target),
-            context: {
-                skillId: 'chunyuqiong_mou_wankang',
-                skillName: '顽抗',
-                description: '回复1点体力，获得一个“抗”并摸两张牌；本回合结束时须用【杀】消尽所有“抗”，否则阵亡',
-            },
-        })
-        addLog(state, `【${tgtName}】可发动【顽抗】`)
-    }
-
-    // 劝封②（羊徽瑜）：濒死时加2点体力上限并回复4点体力。限定技与①共用一次，
-    // 放在最后入队（同涅槃）：救活后本次濒死直接结束，其余救援询问作废
-    if (target.alive && hasSkill(target, 'yanghuiyu_quanfeng')
-        && !target.usedLimitedSkills.includes('yanghuiyu_quanfeng')
-        && !isSkillSuppressedByWansha(state, target)) {
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(target),
-            context: {
-                skillId: 'yanghuiyu_quanfeng',
-                skillName: '劝封',
-                description: '加2点体力上限并回复4点体力（限定技，使用后不能再发动①）',
-            },
-        })
-        addLog(state, `【${tgtName}】可发动【劝封】`)
-    }
+    // 遗计②（谋郭嘉）：每轮首次进入濒死状态时摸两张并可交给一名其他角色。
+    // 放在最后入队：本身 unshift 到队首，先摸牌分牌，再是涅槃/求桃。
+    runDyingTailHooks(state, target)
 }
 
 /** 劝封②（羊徽瑜）：濒死时的自救结算 */
@@ -301,6 +193,60 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'yanghuiyu_quanfeng',
     }
     resolveYanghuiyuQuanfengDying(state, general)
 }) as ResponseHandler)
+
+/** 托孤（曹爽）：死亡结算中的询问；确认后获得所选技能 */
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoshuang_tuogu', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = pendingCtx(pending)
+    const action = String(data.action ?? '')
+    if (action === 'decline') {
+        addLog(state, `【${getGeneralName(general)}】放弃发动【托孤】`)
+        return
+    }
+    const victim = state.generals[(ctx.tuoguVictimIndex as number | undefined) ?? -1]
+    if (!victim) return
+    const def = getGeneralById(victim.generalId)
+    const options = (def?.skills ?? [])
+        .filter(s => s.type !== SkillType.LIMITED && s.type !== SkillType.AWAKENED)
+    const chosen = options.find(s => s.id === action)
+    if (!chosen) return
+    if (general.tuoguSkillId) {
+        general.acquiredSkills = (general.acquiredSkills ?? []).filter(id => id !== general.tuoguSkillId)
+    }
+    general.acquiredSkills = [...new Set([...(general.acquiredSkills ?? []), chosen.id])]
+    general.tuoguSkillId = chosen.id
+    addLog(state, `【${getGeneralName(general)}】【托孤】获得【${chosen.name}】（【${getGeneralName(victim)}】的技能）`)
+}) as ResponseHandler)
+
+/** 劝封①（羊徽瑜）：其他角色死亡后的询问，确认后按原结算执行 */
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'yanghuiyu_quanfeng_death', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') === 'decline') {
+        addLog(state, `【${getGeneralName(general)}】放弃发动【劝封】`)
+        return
+    }
+    const victim = state.generals[(pendingCtx(pending).quanfengVictimIndex as number | undefined) ?? -1]
+    if (!victim) return
+    resolveYanghuiyuQuanfengDeath(state, general, victim)
+}) as ResponseHandler)
+
+function resolveYanghuiyuQuanfengDeath(state: GameState, yh: GeneralInstance, target: GeneralInstance): void {
+    const tgtName = getGeneralName(target)
+    yh.usedLimitedSkills.push('yanghuiyu_quanfeng')
+    // 弘仪（羊徽瑜）：劝封①结算前先失去自身技能并清理标记 —— 各技能包登记在 quanfengLoss
+    runQuanfengLossHooks(state, yh)
+    const yhDef = getGeneralById(target.generalId)
+    const lostOnCard = target.lostSkills ?? []
+    const gained = (yhDef?.skills ?? [])
+        .map(s => s.id)
+        .filter(id => !lostOnCard.includes(id) && !hasSkill(yh, id))
+    if (gained.length > 0) yh.acquiredSkills = [...new Set([...(yh.acquiredSkills ?? []), ...gained])]
+    yh.maxHp += 1
+    recoverHp(state, yh, 1)
+    const gainedNames = gained.map(id => getSkillDefById(id)?.name ?? id).join('】【')
+    addLog(state, `【${getGeneralName(yh)}】【劝封】失去【弘仪】，获得【${tgtName}】的技能`
+        + (gainedNames ? `【${gainedNames}】` : '（无）') + '，体力上限+1并回复1点体力')
+}
 
 export function resolvePangtongNiepan(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
@@ -342,8 +288,31 @@ export function resolvePangtongNiepan(state: GameState, general: GeneralInstance
     }
 }
 
-export function clearDyingRescuePrompts(state: GameState, dyingIdx: number): void {
-    state.pendingResponseQueue = state.pendingResponseQueue.filter((p) => {
+/**
+ * 命定（张裕）：询问后由玩家决定是否接管濒死。
+ * 接手时先取出现有的求桃询问（读伤害来源等信息），再作废其余救援询问。
+ */
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhangyu_mingding', ((state, general, _pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') === 'decline') {
+        addLog(state, `【${getGeneralName(general)}】放弃发动【命定】`)
+        return
+    }
+    const idx = indexOfGeneral(state, general)
+    const dyingAsk = state.pendingResponseQueue.find(p => p.type === ResponseType.PEACH_SAVE_ASK
+        && pendingCtx(p).dyingGeneralIndex === idx)
+    const ctx = dyingAsk ? pendingCtx(dyingAsk) : undefined
+    if (!resolveMingdingActivation(state, general)) return
+    clearDyingRescuePrompts(state, idx)
+    if (!ctx || ctx.dyingFromDamage === false) return
+    const attacker = ((ctx.attackerGeneralIndex as number) ?? -1) >= 0
+        ? state.generals[ctx.attackerGeneralIndex as number]
+        : null
+    triggerDamagePassiveSkills(state, attacker, general,
+        ctx.damageCardId as string | undefined, (ctx.damageAmount as number) ?? 1, !!ctx.damageFlippedAt)
+}) as ResponseHandler)
+
+export function clearDyingRescuePrompts(state: GameState, dyingIdx: number): void {    state.pendingResponseQueue = state.pendingResponseQueue.filter((p) => {
         const ctx = pendingCtx(p)
         if (p.type === ResponseType.PEACH_SAVE_ASK) return ctx.dyingGeneralIndex !== dyingIdx
         if (p.type !== ResponseType.SKILL_ACTIVATE_CONFIRM) return true
@@ -375,9 +344,8 @@ export function handleDeath(
     const killer = attacker && attacker !== target ? attacker : null
     recordKill(state, killer, target)
     // 连破（神司马懿）：记录本回合杀死过角色，回合结束时据此获得额外回合
-    if (killer && hasSkill(killer, 'simayi_shen_lianpo')) {
-        killer.lianpoKillTurn = state.turnSerial
-    }
+    // 必须在任何阵亡询问之前记账，故挂在 deathRecorded
+    runDeathRecordedHooks(state, target, killer)
     // 击杀/阵亡动效：界面据此播放连斩与阵亡特效
     addFx(state, {
         kind: 'death',
@@ -387,103 +355,17 @@ export function handleDeath(
     const tgtName = getGeneralName(target)
     addLog(state, `【${tgtName}】阵亡！`)
 
-    // 断肠（界蔡文姬）：死亡时你指定一名角色，其选择失去一个武将技能
-    if (hasSkill(target, 'caiwenji_jie_duanchang')) {
-        const dcCandidates = state.generals
-            .map((g, i) => ({ g, i }))
-            .filter(({ g, i }) => g.alive && i !== state.generals.indexOf(target)
-                && duanchangSkillOptions(g).length > 0)
-            .map(({ i }) => i)
-        if (dcCandidates.length > 0) {
-            askChooseTarget(state, target, 'caiwenji_jie_duanchang_target', '断肠',
-                '指定一名角色，其选择失去一个武将技能', dcCandidates)
-            addLog(state, `【${tgtName}】【断肠】：指定一名角色失去一个武将技能`)
-        }
-    }
+    // 断肠(10) → 追忆(20)：阵亡者本人的结算，各技能包登记在 deathSelfAsk
+    // askChooseTarget / askSkill / duanchangSkillOptions 由本文件注入，技能包不回读 dying.ts
+    runDeathSelfAskHooks({
+        state, dead: target, askChooseTarget, askSkill, duanchangSkillOptions,
+    })
 
-    // 追忆（界步练师）：死亡时可对结束阶段指定的角色再次发动
-    if (hasSkill(target, 'bulianshi_zhuiyi') && target.zhuiyiTargetSeat !== undefined) {
-        const zyAgain = state.generals[target.zhuiyiTargetSeat]
-        if (zyAgain?.alive) {
-            askSkill(state, target, 'bulianshi_zhuiyi_die', '追忆',
-                `对其再次发动【追忆】：令【${getGeneralName(zyAgain)}】摸三张牌并回复1点体力`)
-            addLog(state, `【${tgtName}】死亡，可对【${getGeneralName(zyAgain)}】再次发动【追忆】`)
-        }
-    }
+    // 阵亡询问（送丧 10 / 托孤 20 / 劝封① 30）：各技能包登记，push 到队尾，order 复原原书写顺序
+    runDeathAskHooks(state, target)
 
-    // 送丧（SP庞统）：限定技，其他角色死亡时，可回复1点体力（否则加1点体力上限）并获得【展骥】
-    for (const ss of state.generals) {
-        if (!ss.alive || ss === target) continue
-        if (!hasSkill(ss, 'pangtong_sp_songsang')) continue
-        if (ss.usedLimitedSkills.includes('pangtong_sp_songsang')) continue
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(ss),
-            context: {
-                skillId: 'pangtong_sp_songsang', skillName: '送丧',
-                description: ss.hp < ss.maxHp
-                    ? '回复1点体力并获得【展骥】'
-                    : '加1点体力上限并获得【展骥】',
-            },
-        })
-        addLog(state, `【${getGeneralName(ss)}】可发动【送丧】`)
-    }
-
-    // 托孤（曹爽）：其他角色死亡时，获得其武将牌上一个技能（先失去上次以此法获得的技能）。
-    // 死亡结算期间不压待响应：中断死亡流程会让回合停在 TURN_END 无人推进（seed 7101）。
-    for (const cs of state.generals) {
-        if (!cs.alive || cs === target) continue
-        if (!hasSkill(cs, 'caoshuang_tuogu')) continue
-        const def = getGeneralById(target.generalId)
-        const options = (def?.skills ?? [])
-            .filter(s => s.type !== SkillType.LIMITED && s.type !== SkillType.AWAKENED)
-        if (options.length === 0) continue
-        const chosen = options[0]
-        if (cs.tuoguSkillId) {
-            cs.acquiredSkills = (cs.acquiredSkills ?? []).filter(id => id !== cs.tuoguSkillId)
-        }
-        cs.acquiredSkills = [...new Set([...(cs.acquiredSkills ?? []), chosen.id])]
-        cs.tuoguSkillId = chosen.id
-        addLog(state, `【${getGeneralName(cs)}】【托孤】获得【${chosen.name}】（【${tgtName}】的技能）`)
-    }
-
-    // 劝封①（羊徽瑜）：其他角色死亡后，失去【弘仪】并获得其武将牌上的技能，加1点体力上限并回复1点体力。
-    // 与托孤同理，死亡结算期间不压待响应——中断死亡流程会让回合停在 TURN_END 无人推进。
-    for (const yh of state.generals) {
-        if (!yh.alive || yh === target) continue
-        if (!hasSkill(yh, 'yanghuiyu_quanfeng')) continue
-        if (yh.usedLimitedSkills.includes('yanghuiyu_quanfeng')) continue
-        const yhDef = getGeneralById(target.generalId)
-        const lostOnCard = target.lostSkills ?? []
-        const gained = (yhDef?.skills ?? [])
-            .map(s => s.id)
-            .filter(id => !lostOnCard.includes(id) && !hasSkill(yh, id))
-        if (gained.length === 0 && !hasSkill(yh, 'yanghuiyu_hongyi')) continue
-        yh.usedLimitedSkills.push('yanghuiyu_quanfeng')
-        if (hasSkill(yh, 'yanghuiyu_hongyi')) {
-            yh.lostSkills = [...new Set([...(yh.lostSkills ?? []), 'yanghuiyu_hongyi'])]
-            // 失去弘仪后，已打出的标记随之失效
-            clearHongyiMarksOf(state, state.generals.indexOf(yh))
-        }
-        if (gained.length > 0) yh.acquiredSkills = [...new Set([...(yh.acquiredSkills ?? []), ...gained])]
-        yh.maxHp += 1
-        recoverHp(state, yh, 1)
-        const gainedNames = gained.map(id => getSkillDefById(id)?.name ?? id).join('】【')
-        addLog(state, `【${getGeneralName(yh)}】【劝封】失去【弘仪】，获得【${tgtName}】的技能`
-            + (gainedNames ? `【${gainedNames}】` : '（无）') + '，体力上限+1并回复1点体力')
-    }
-
-    // 绝烈（闪孙坚）：因此【杀】杀死角色后，将手牌摸至体力上限
-    if (killer && killer.alive && hasSkill(killer, 'shansunjian_juelie')
-        && killer.juelieKillTurn === state.turnSerial) {
-        killer.juelieKillTurn = undefined
-        const need = Math.max(0, killer.maxHp - killer.hand.length)
-        if (need > 0) {
-            const drawn = drawCards(state, need)
-            killer.hand.push(...drawn)
-            addLog(state, `【${getGeneralName(killer)}】【绝烈】杀死角色，将手牌摸至体力上限（摸${drawn.length}张牌）`)
-        }
-    }
+    // 绝烈（闪孙坚）：杀死角色后摸至体力上限——挂在 deathKillerAfterAsk，位置在阵亡询问之后
+    runDeathKillerAfterAskHooks(state, target, killer)
 
     // 燃己（谋姜维）：杀死角色后解除体力回复限制
     if (attacker && attacker !== target && attacker.noRecoverUntilKill) {
@@ -502,26 +384,14 @@ export function handleDeath(
     }
     state.turnDeathCount = (state.turnDeathCount ?? 0) + 1
 
-    // 仇决（文鸯）：杀死其他角色后，加1点体力上限、摸两张牌，本回合【却敌】次数上限+1
-    if (attacker && attacker !== target && attacker.alive && hasSkill(attacker, 'wenyang_qiujue')) {
-        attacker.maxHp += 1
-        if (attacker.quediTurn !== state.turnSerial) {
-            attacker.quediTurn = state.turnSerial
-            attacker.quediCount = 0
-            attacker.quediExtra = 0
-        }
-        attacker.quediExtra = (attacker.quediExtra ?? 0) + 1
-        const qjDrawn = drawCards(state, 2)
-        attacker.hand.push(...qjDrawn)
-        addLog(state, `【${getGeneralName(attacker)}】发动【仇决】，加1点体力上限（${attacker.maxHp}）并摸${qjDrawn.length}张牌，本回合【却敌】次数上限+1`)
-    }
+    // 仇决（文鸯）：杀死其他角色后加体力上限并摸两张——挂在 deathKillerReward，
+    // 位置在戚乱/死亡计数之后（与绝烈之间隔着燃己与计数两块内联）
+    runDeathKillerRewardHooks(state, target, killer)
     // 焚心（灵雎）
     triggerLingjuFenxin(state, attacker, target)
 
-    // 行殇（曹婴经【凌人】临时获得）：其他角色死亡时，可获得其所有牌
-    maybeXingshangOnDeath(state, target)
-    // 行殇（界曹丕）：获得其所有牌 或 回复1点体力
-    maybeCaopiXingshangOnDeath(state, target)
+    // 行殇（曹婴 / 界曹丕）：其他角色死亡时，弃牌前结算（牌还在阵亡者区域里）
+    runDeathBeforeDiscardHooks(state, target)
 
     // 弃置所有牌
     state.discard.push(...target.hand)
@@ -537,6 +407,8 @@ export function handleDeath(
 
     // 怀远②（羊祜）：死亡时可把以怀远增加的加值交给一名其他角色
     maybeHuaiyuanDeathTransfer(state, target)
+    // 燔心（SP诸葛亮）：被指定角色死亡后，可改指另一名其他角色
+    runDeathAfterDiscardHooks(state, target)
 
     // 斗地主：农民阵亡时由存活农民二选一（摸2张 / 回复1点体力），地主击杀无奖励
     if (state.mode === GameMode.DOUDIZHU) {

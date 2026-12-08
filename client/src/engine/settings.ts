@@ -10,11 +10,11 @@ import { readStorageItem, writeStorageItem } from './storage-keys'
 export interface Settings {
     /** AI 每步之间的停顿（毫秒）：700 正常 / 320 快速 / 0 瞬时 */
     pace: number
-    /** 关闭全部音效与背景音乐 */
+    /** 关闭全部音效与语音 */
     muted: boolean
 }
 
-export const PAUSE_NORMAL = 700
+export const PAUSE_NORMAL = 850
 export const PAUSE_FAST = 320
 
 const KEY = 'sgsoffline.settings'

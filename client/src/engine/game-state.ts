@@ -110,6 +110,16 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             if (slashes.length === 0) return null
             return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: slashes }
         }
+        case 'cuiyan_yajun':
+        case 'luxun_mou_yujin': {
+            // 雅俊 / 诱进：开拼点前就点好对手与自己的拼点牌，确认后直接进拼点
+            const pinOpponents = others.filter(({ g }) => g.hand.length > 0).map(({ i }) => i)
+            if (pinOpponents.length === 0 || self.hand.length === 0) return null
+            return {
+                targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: pinOpponents,
+                cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id),
+            }
+        }
         case 'zhangliao_tuxi': {
             const candidates = others.filter(({ g }) => g.hand.length > 0).map(({ i }) => i)
             if (candidates.length === 0) return null
@@ -378,6 +388,7 @@ export function toClientView(
             isCurrentlyNegated: state.negateWindow.isCurrentlyNegated,
             anyoneHasNegate: state.negateWindow.anyoneHasNegate,
             startedAt: state.negateWindow.startedAt,
+            lastNegateByIdx: state.negateWindow.lastNegateByIdx,
         } : undefined,
         roundState: state.roundState,
         harvestPool: state.harvestPool,
@@ -436,7 +447,7 @@ export function getActiveGeneral(state: GameState): GeneralInstance | undefined 
 
 /**
  * 计算两个武将之间的距离（座位距离）
- * 3v3 标准座次：冷前A(0) → 冷主(1) → 冷前B(2) → 暖前B(3) → 暖主(4) → 暖前A(5)
+ * 3v3 标准座次（座次表按逆时针排列）：冷前A(0) → 冷主(1) → 冷前B(2) → 暖前B(3) → 暖主(4) → 暖前A(5)
  */
 export function getSeatDistance(
     from: { alive: boolean },
@@ -489,6 +500,13 @@ export type RangeSubject = SkillHolder & {
  * 计算攻击范围
  * 实际攻击范围 = 武器攻击范围（默认1）- 出击方-1马加成 - 马术技能 + 防守方+1马加成 + 镇卫技能
  */
+/** 同裳（向宠）：本轮共享装备的伙伴（座位号记在 tongshangPartner 上） */
+function tongshangPartnerOf(g: RangeSubject, all: RangeSubject[]): RangeSubject | undefined {
+    const seat = (g as { tongshangPartner?: number }).tongshangPartner
+    if (typeof seat !== 'number') return undefined
+    return all[seat]
+}
+
 export function getAttackRange(
     attacker: RangeSubject,
     target: RangeSubject,
@@ -504,9 +522,11 @@ export function getAttackRange(
         modifiers.push({ label, value: delta })
     }
 
-    // 坐骑影响
-    if (attacker.equip.minus_horse) apply('-1马', -1)
-    if (target.equip.plus_horse) apply('目标+1马', 1)
+    // 坐骑影响（同裳：双方共享坐骑，取并集）
+    const attackerPartner = tongshangPartnerOf(attacker, allGenerals)
+    const targetPartner = tongshangPartnerOf(target, allGenerals)
+    if (attacker.equip.minus_horse || attackerPartner?.equip.minus_horse) apply('-1马', -1)
+    if (target.equip.plus_horse || targetPartner?.equip.plus_horse) apply('目标+1马', 1)
 
     // 马术技能：马超/庞德/马岱/转马超 → 攻击其他角色距离-1
     if (hasSkillOnGeneral(attacker, 'machao_mashu')
@@ -567,9 +587,11 @@ export function getAttackRange(
         return { inRange: true, distance: effectiveDist, baseDistance: baseDist, range: 999, modifiers }
     }
 
-    const weaponRange = Math.max(0,
+    // 同裳（向宠）：共享武器，攻击范围取双方武器的较大者
+    const ownWeaponRange = Math.max(0,
         (attacker.equip.weapon?.attackRange ?? 1) + (attacker.dufengBonus ?? 0)
         + (attacker.shizeBonus ?? 0) - (attacker.fenjianRangePenalty ?? 0))
+    const weaponRange = Math.max(ownWeaponRange, attackerPartner?.equip.weapon?.attackRange ?? 0)
 
     // 善断（周处）：本阶段攻击范围基数改为分配的数值（武器范围更大时取其大者）
     const shanduanRange = hasSkillOnGeneral(attacker, 'zhouchu_shanduan')
@@ -602,21 +624,23 @@ export const hasSkillOnGeneral = generalHasSkill
 export function getHandLimit(general: GeneralInstance): number {
     // 怀兵（SP刘封）：本回合弃牌阶段的手牌上限「改为」红色牌数量
     if (general.huaibingCount !== undefined) return Math.max(0, general.huaibingCount)
-    // 亢锐（张翼-竞）：本回合造成伤害后手牌上限为0
+    // 亢锐（SP张翼）：本回合造成伤害后手牌上限为0
     if (general.kangruiHandLimitZero) return 0
     let delta = general.handLimitDelta ?? 0
     // 整兵（闪张辽）：重铸【杀】累计获得的手牌上限
-    if (hasSkillOnGeneral(general, 'shanzhangliao_zhengbing')) delta += general.zhengbinHandLimit ?? 0
+    if (hasSkillOnGeneral(general, 'zhangliao_shan_zhengbing')) delta += general.zhengbinHandLimit ?? 0
     // 佐军（谋沮授）：被标记的牌不计入手牌上限
     delta += general.hand.filter(c => c.zuojunTagged).length
     // 锦帆（星甘宁）：“铃”在引擎里仍留在 hand，但不属于手牌，不计入手牌上限
     delta += (general.lingCards ?? []).filter(c => general.hand.some(h => h.id === c.id)).length
     // 永久上限修正（流矢/魄袭等）：不随回合清零
     delta -= general.handLimitPenalty ?? 0
+    // 流矢②（曹性）：令当前回合角色本回合手牌上限-1（回合结束清零）
+    delta -= general.liushiTurnPenalty ?? 0
     // 巨贾（糜竺）：手牌上限+X（X 为体力上限）
     if (hasSkillOnGeneral(general, 'mizhu_jujia')) delta += general.maxHp
     // 绝境（神赵云）：手牌上限+2
-    if (hasSkillOnGeneral(general, 'shenzhaoyun_juejing')) delta += 2
+    if (hasSkillOnGeneral(general, 'zhaoyun_shen_juejing')) delta += 2
     // 明鉴（曹叡）：其下个回合手牌上限+1
     if (general.mingjianBonus) delta += 1
     // 穆荫（族吴苋）：永久手牌上限加成
@@ -648,11 +672,19 @@ export function getHandLimit(general: GeneralInstance): number {
     const jieHongyanLimit = hasSkillOnGeneral(general, 'xiaoqiao_jie_hongyan')
         && Object.values(general.equip).some((c) =>
             !!c && (c.suit === CardSuit.HEART || c.suit === CardSuit.SPADE))
-    let limit = (hasSkillOnGeneral(general, 'zhouyu_jie_yingzi')
-        || hasSkillOnGeneral(general, 'dongzhuo_xing_zhenbian') || jieHongyanLimit)
-        ? general.maxHp : general.hp
+    // 英姿（界周瑜）：弃牌阶段改为把手牌调整至三张（不再按体力/体力上限计）
+    let limit = hasSkillOnGeneral(general, 'zhouyu_jie_yingzi')
+        ? 3
+        : (hasSkillOnGeneral(general, 'dongzhuo_xing_zhenbian') || jieHongyanLimit)
+            ? general.maxHp : general.hp
     // 权计（界钟会）：手牌上限增加“权”的数量
     if (hasSkillOnGeneral(general, 'zhonghui_quanji')) limit += general.generalPile?.length ?? 0
+    // 清绝①（族荀莳）：手牌中每个花色仅一张的牌不计入手牌上限
+    if (hasSkillOnGeneral(general, 'xunshi_zu_qingjue')) {
+        const counts = new Map<CardSuit, number>()
+        for (const c of general.hand) counts.set(c.suit, (counts.get(c.suit) ?? 0) + 1)
+        limit += general.hand.filter(c => counts.get(c.suit) === 1).length
+    }
     // 将驰（界曹彰）：以第一项跳过时，本回合【杀】不计入手牌上限
     if (general.slashNotInHandLimit) {
         limit += general.hand.filter(isSlashLikeCard).length
@@ -710,11 +742,14 @@ export function resetActedFlags(state: GameState, faction: Faction): void {
 
 /**
  * 判断游戏是否结束
- * 任意一方主帅阵亡 → 立即结束
+ * 统率三军：任意一方主帅阵亡 → 立即结束；爬塔不走这条判定（主帅阵亡不判负）
  */
 export function checkGameOver(
     state: GameState
 ): { over: boolean; winnerFaction?: Faction; reason?: string } {
+    // 爬塔的胜负由 BattleSession 按关卡条件判定；主帅阵亡本身不判负，
+    // 不能套用统率三军「主帅阵亡即结束」的规则。
+    if (state.roomId === 'roguelike') return { over: false }
     // 斗地主：地主阵亡 → 农民胜；两名农民均阵亡 → 地主胜
     if (state.mode === GameMode.DOUDIZHU) {
         const landlord = state.generals.find((g) => g.faction === Faction.WARM)
@@ -764,3 +799,5 @@ export function checkGameOver(
     }
     return { over: false }
 }
+
+

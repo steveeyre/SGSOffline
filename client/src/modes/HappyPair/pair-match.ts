@@ -9,10 +9,11 @@ import {
     SkillLimitRule,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { createDeck158, shuffleDeck } from '../../engine/cards'
+import { createDeck160, shuffleDeck } from '../../engine/cards'
+import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { drawCards } from '../../engine/deck'
 import { addLog, createGeneralInstance, hasSkillOnGeneral } from '../../engine/game-state'
-import { triggerKingdomChoose, triggerShuzhiChoose } from '../../engine/game-actions/setup'
+import { triggerKingdomChoose, triggerShuzhiChoose, triggerXianfuChooseAll } from '../../engine/game-actions/setup'
 import { initCangzhuoRecords } from '../../engine/game-actions/new-brawl-skills'
 import { initXujingShangyu } from '../../engine/game-actions/brawl6-skills'
 import { getGeneralById } from '../../engine/generals'
@@ -93,8 +94,10 @@ export function createPairMatch(
         weaponEnhance,
         pairHumanSide: humanSide,
         players: { [human.id]: human, [opponent.id]: opponent },
-        warmPlayerId: humanSide === Faction.WARM ? HUMAN_PLAYER_ID : AI_PLAYER_ID,
-        coolPlayerId: humanSide === Faction.COOL ? HUMAN_PLAYER_ID : (hotseat ? HUMAN2_PLAYER_ID : AI_PLAYER_ID),
+        factionPlayerIds: {
+            [Faction.WARM]: humanSide === Faction.WARM ? HUMAN_PLAYER_ID : AI_PLAYER_ID,
+            [Faction.COOL]: humanSide === Faction.COOL ? HUMAN_PLAYER_ID : (hotseat ? HUMAN2_PLAYER_ID : AI_PLAYER_ID),
+        },
         pairPick,
         generals: [],
         deck: [],
@@ -204,7 +207,7 @@ export function setupPairPlay(state: GameState): void {
         const def = pick.pools[i].find((g) => g.id === id)
             ?? getPairPointPickPool().find((g) => g.id === id)!
         const faction = PAIR_SEAT_FACTIONS[i]
-        const playerId = faction === Faction.WARM ? state.warmPlayerId : state.coolPlayerId
+        const playerId = state.factionPlayerIds[faction]
         const general = createGeneralInstance(def, playerId, faction, SeatRole.FLANK_A)
         const oddity = pick.oddityPicked?.[i]
         if (oddity) {
@@ -215,7 +218,9 @@ export function setupPairPlay(state: GameState): void {
         return general
     })
 
-    state.deck = shuffleDeck(createDeck158('tongshuai156'))
+    const deck = createDeck160('tongshuai156')
+    state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }
+    state.deck = shuffleDeck(deck)
 
     // 怀橘（陆绩）：游戏开始时获得3个“橘”
     // 用 hasSkillOnGeneral 而非 def.skills，奇技授予的同名技能同样在开局补标记
@@ -226,7 +231,7 @@ export function setupPairPlay(state: GameState): void {
             addLog(state, `【${name}】发动【怀橘】，获得3个“橘”`)
         }
         // 袭爵（张虎乐綝）：游戏开始时获得4个“爵”
-        if (hasSkillOnGeneral(general, 'zhanghulelin_xijue')) {
+        if (hasSkillOnGeneral(general, 'zhanghuyuechen_xijue')) {
             general.jueMarks = 4
             addLog(state, `【${name}】发动【袭爵】，获得4个“爵”`)
         }
@@ -259,7 +264,9 @@ export function setupPairPlay(state: GameState): void {
     state.generals.forEach((g) => resetSkillUses(g))
     addLog(state, '═══ 第 1 大回合开始 ═══ 1 号位先手')
     triggerShuzhiChoose(state)
-    // 势力技武将（闪张辽 / 闪张郃 / 承许攸）：开局选定势力
+    // 先辅（戏志才）：游戏开始时选择一名其他角色
+    triggerXianfuChooseAll(state)
+    // 势力技武将（闪张辽 / 闪张郃 / SP许攸）：开局选定势力
     triggerKingdomChoose(state)
     // 藏拙（界卧龙诸葛）：游戏开始时记录牌名
     initCangzhuoRecords(state)

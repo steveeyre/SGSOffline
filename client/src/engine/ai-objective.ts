@@ -6,6 +6,7 @@
  */
 import { GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
 import type { EnemyTurnPlan } from './ai-memory'
+import type { AiObjectiveHint } from './ai-objective-hint'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -31,6 +32,8 @@ export interface ObjectiveContext {
     plans: EnemyTurnPlan[]
     killWindow: boolean
     commanderKill: boolean
+    /** 模式层注入的关卡目标（爬塔的斩首 / 生擒 / 护卫等） */
+    hints?: AiObjectiveHint[]
 }
 
 /** 目标层选定的座位在动作目标评分里的加权：让“打谁”跟随“这回合要做什么” */
@@ -67,6 +70,23 @@ function hasDelayed(g: GeneralView): boolean {
 export function detectObjective(ctx: ObjectiveContext): ObjectivePlan | null {
     const candidates: ObjectivePlan[] = []
     const focus = ctx.enemies.find(({ index }) => index === ctx.focusIndex)
+
+    // 0. 模式层目标优先：生擒要控住指定敌将、护卫要集火/保护 NPC、斩首要盯主将
+    for (const hint of ctx.hints ?? []) {
+        const target = hint.aim === 'focus'
+            ? ctx.enemies.find(({ index }) => index === hint.targetIndex)
+            : ctx.allies.find(({ index }) => index === hint.targetIndex)
+        if (!target || !target.g.alive) continue
+        candidates.push({
+            kind: hint.aim === 'focus' ? 'focus-core' : 'protect-ally',
+            priority: hint.priority,
+            targetIndex: hint.targetIndex,
+            sequence: hint.sequence ?? (hint.aim === 'focus'
+                ? ['wine', 'slash', 'duel', 'fire_attack', 'barbarians', 'arrows']
+                : ['peach_garden', 'harvest', 'equip_armor', 'equip_plus_horse', 'steal_ally']),
+            reason: hint.reason,
+        })
+    }
 
     // 1. 核心已经进入斩杀线：所有伤害动作围绕这一刀
     if (focus && (ctx.commanderKill || (ctx.killWindow && focus.g.hp <= 2))) {

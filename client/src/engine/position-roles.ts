@@ -51,9 +51,12 @@ export const ROLE_TRAITS: Record<PositionRole, RoleTraits> = {
 /**
  * 使用者划定的统率三军定位。
  * 同一武将的经典版与界/竞版分别登记；乱斗池实际使用界版 ID。
+ *
+ * 分档标题只写定位名、不写人数：表里本体与界/竞版混排，逐段行数既不等于
+ * 定位值人数、也不等于任何单个将池的规模，写死只会漂（2026-12-04 重排时已清掉）。
  */
 export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
-    // 辅助（55）
+    // 辅助
     shenpei: 'support',
     buzhi: 'support',
     luyusheng: 'support',
@@ -88,7 +91,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     chengong: 'support',
     xiaoqiao: 'support',
     xiaoqiao_jie: 'support',
-    zhoufei: 'support',
+    zhoufei_jie: 'support',
     xiahoushi: 'support',
     sunshangxiang_sp: 'support',
     guyong: 'support',
@@ -108,11 +111,11 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     mazhong: 'support',
     xushao: 'support',
     zhugejin_jie: 'support',
-    zhugejin_jing: 'support',
+    zhugejin: 'support',
     simayi: 'support',
     // 主分类改判为 辅助/条件补牌，定位跟随：
-    // 黄权-竞（谏计令其他角色摸 1）、蒯良蒯越（荐降让手牌最少者摸 1）
-    huangquan_jing: 'support',
+    // 黄权（谏计令其他角色摸 1）、蒯良蒯越（荐降让手牌最少者摸 1）
+    huangquan: 'support',
     kuailiangkuaiyue: 'support',
     // 新增武将：田畴（善刀全场发牌后压制）、崔琰（雅俊/尊嫡补牌与移装备）
     tianchou: 'support',
@@ -146,7 +149,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     xuncai_zu: 'burst',
     xunchen_zu: 'control',
 
-    // 牌差（65）
+    // 牌差
     // 新增武将：郤正（耽意按相同目标补牌、文灿限制敌方用牌）
     xizheng: 'card',
     lidian: 'card',
@@ -193,6 +196,13 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     lvmeng_jie: 'card',
     // 谋吕蒙：克己累积护甲叠手牌上限，主分类为牌差/少弃牌
     lvmeng_mou: 'card',
+    // SP吕蒙：克己换摸牌阶段 + 博图额外回合，归牌差
+    lvmeng_sp: 'card',
+    // SP孙权：制衡按本回合弃牌堆数量调整手牌
+    sunquan_sp: 'card',
+    zhangni: 'card',
+    malun: 'card',
+    wangjun: 'card',
     lidian_ji: 'card',
     mengda: 'card',
     luoxian: 'card',
@@ -205,7 +215,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     jiangwei: 'card',
     jiangwei_jie: 'card',
 
-    // 菜刀（48）
+    // 菜刀
     xuchu_jie: 'blade',
     zhangfei_jie: 'blade',
     zhangfei: 'blade',
@@ -258,12 +268,11 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 新增武将：高览（峻攻视为使用【杀】、等力补牌）
     gaolan: 'blade',
 
-    // 直伤（35）
+    // 直伤
     dianwei_jie: 'burst',
     huanggai_jie: 'burst',
     yuejin: 'burst',
     yuejin_jie: 'burst',
-    zhugeke: 'burst',
     zhugeke_jie: 'burst',
     zhangjiao: 'burst',
     zhangjiao_jie: 'burst',
@@ -293,7 +302,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 陈琳：笔伐以 loseHp 结算，主分类改判 直伤/技能直伤，定位跟随
     chenlin: 'burst',
 
-    // 控制（54）
+    // 控制
     // 新增武将：陆凯（玄注转化用牌、謇谔封锁抵消与目标）
     lukai: 'control',
     daqiao_jie: 'control',
@@ -301,7 +310,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     fuhuanghou_jie: 'control',
     xuhuang_jie: 'control',
     xuhuang: 'control',
-    hanhaosihuan: 'control',
+    hanhaoshihuan: 'control',
     ganning_jie: 'control',
     ganning: 'control',
     wenpin: 'control',
@@ -312,7 +321,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     zhugezhan: 'control',
     gongsunyuan: 'control',
     masu_jie: 'control',
-    zhanghulelin: 'control',
+    zhanghuyuechen: 'control',
     zhangliao_jie: 'control',
     zhangliao_mou: 'control',
     zhangliao: 'control',
@@ -357,7 +366,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     zhanghua: 'control',
     quhuang: 'control',
 
-    // 肉盾（26）
+    // 肉盾
     xiahoudun: 'tank',
     xiahoudun_mou: 'tank',
     qinmi: 'tank',
@@ -368,6 +377,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     caocao: 'tank',
     xiahoudun_jing: 'tank',
     yanyan: 'tank',
+    zhugeke: 'tank',
     sunce_jie: 'tank',
     sunce: 'tank',
     luji: 'tank',
@@ -379,7 +389,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     yujin_mou: 'tank',
     zhoutai: 'tank',
     lukang: 'tank',
-    // 新增武将：张翼（执义，4 血稳定摸牌/复用基本牌）
+    // 新增武将：张翼（暮锐 / 鏖刃，4 血：三时机主动用牌 + 按删项数回收基本牌）
     zhangyi: 'tank',
     // 谋淳于琼：领戍卖血摸牌、顽抗濒死反复回血，5 血肉盾
     chunyuqiong_mou: 'tank',
@@ -403,10 +413,10 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // SP华佗：两张牌当无距离与次数限制的刺【杀】，属菜刀
     huatuo_sp: 'blade',
 
-    // 回复（10）
+    // 回复
     zhaoyun_jing: 'heal',
-    shenzhaoyun: 'heal',
-    shanzhaoyun: 'heal',
+    zhaoyun_shen: 'heal',
+    zhaoyun_shan: 'heal',
     huatuo_jie: 'heal',
     huatuo: 'heal',
     sunshangxiang_jie: 'heal',
@@ -422,12 +432,12 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     guyong_jie: 'card',
     yufan_jie: 'card',
 
-    // 张翼-竞：殿军额外行动+亢锐续航，坐得住但输出有限
-    zhangyi_jing: 'tank',
+    // SP张翼：殿军额外行动+亢锐续航，坐得住但输出有限
+    zhangyi_sp: 'tank',
     // 闪张辽：整兵换牌、突围抢牌，偏控制与牌差
-    shanzhangliao: 'control',
+    zhangliao_shan: 'control',
     // 闪张郃：穷途无懈、先著多刀，偏控制与直伤
-    shanzhanghe: 'control',
+    zhanghe_shan: 'control',
     // 成济：透髓多闪杀、畜鸣增伤，直伤定位
     chengji: 'burst',
     // 杨艳：选备送杀过牌、娴婉自带杀闪，偏牌差
@@ -438,8 +448,8 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     chengui: 'card',
     // 谋沮授：佐军爆发/蓄牌、暮往回收，偏辅助
     jushou_mou: 'support',
-    // 承许攸：离叛额外回合、轻袭/烬灭强攻，爆发定位
-    xuyou_cheng: 'burst',
+    // SP许攸：离叛额外回合、轻袭/烬灭强攻，爆发定位
+    xuyou_sp: 'burst',
     // 星董卓：雄进过牌、镇边收花色涨上限，暴袭以体力换输出，肉盾定位
     dongzhuo_xing: 'tank',
     // 谋戏志才：薪传补牌、金烬移出弃牌堆视为锦囊，偏辅助
@@ -475,11 +485,11 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 族王允：解悬偷牌/拆牌，铭戒延长目标，控制定位
     wangyun_zu: 'control',
     // 闪孙坚：平讨逼牌/借刀、绝烈弃牌加伤，先手边锋
-    shansunjian: 'blade',
+    sunjian_shan: 'blade',
     // 朱儁：摧破按牌名字数加伤，直伤
     zhujun: 'burst',
     // 闪朱儁：分敌展示手牌、拒降加出杀次数，菜刀
-    shanzhujun: 'blade',
+    zhujun_shan: 'blade',
     // 曹爽：托孤继承技能、擅专控判定区，控制
     caoshuang: 'control',
     // 谋祝融：刃掣弃牌、牙镰火杀，直伤
@@ -515,7 +525,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // SP祝融：蛮后摸四换弃置、探乱复用本回合弃牌，牌差
     zhurong_sp: 'card',
     // 刘衿刘佩：契心摸牌或出基本牌，纠思翻面视为基本牌，牌差
-    liujin_liupei: 'card',
+    liujinliupei: 'card',
     // 骆统：仁政被减伤后摸两张、进谏调整伤害，肉盾
     luotong: 'tank',
     // 钟毓：智对连续同名牌摸牌、捷思按牌名字数取牌，牌差
@@ -538,6 +548,68 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
 
     // 王元姬：识预猜测并夺牌+防伤、率俭压缩手牌/装备最多的角色，控制
     wangyuanji: 'control',
+
+    // ── 2026-12-06 新增武将（原画补齐后随 generals.ts 一并登记） ──
+    // SP诸葛亮：并驱把双方手牌当声明锦囊用、燔心给他人狂暴无谋并摸牌，偏辅助
+    zhugeliang_sp: 'support',
+    // 谋周瑜：醉锋弃花色唯一手牌展示并打火伤、顾曲限制“阙”的使用，输出兼控制
+    zhouyu_mou: 'burst',
+    // 界左慈：役魂按花色取牌并摸牌，牌差
+    zuoci_jie: 'card',
+    // SP甘宁：奇袭一牌当过河拆桥、奋威回收弃牌堆【杀】，控制
+    ganning_sp: 'control',
+    // 星丁奉：荡尘令他人交牌并额外结算、翦羽失去装备摸牌，控制
+    dingfeng_xing: 'control',
+    // 星诸葛瑾：尊谏弃牌令他人摸牌、弘雅重铸免伤，辅助
+    zhugejin_xing: 'support',
+    // 始赵云：武翊叠基本牌牌名数解锁龙胆/龙魂与无次数限制，输出
+    zhaoyun_shi: 'blade',
+    // 神吕布：狂暴标记转无前/神愤，群体伤害与多刀，输出
+    lvbu_shen: 'blade',
+    // 阮瑀：兴作换手牌质量、妙弦把最后一张黑色手牌当任意锦囊，辅助/控制
+    ruanyu: 'control',
+    // 兀突骨：15 体力肉盾，燃殇按“燃”换体力、悍勇受伤后加伤，坦克
+    wutugu: 'tank',
+    // 谋黄权：巧对交牌换额外结算/无效，推诚交牌后回牌或补牌，辅助
+    huangquan_mou: 'support',
+    // 族荀莳：清绝单花色手牌不计上限、萦香把给出的牌变成摸牌，辅助
+    xunshi_zu: 'support',
+    // 孟获：蛮王摸牌/回血、叛侵把“蛮”当南蛮入侵群伤，输出
+    menghuo: 'blade',
+    // 族荀淑：神君转化同名牌、八龙按类别摸至角色数，辅助
+    xunshu_zu: 'support',
+    // 族荀灌：云影把黑手牌当无距离【杀】，输出
+    xunguan_zu: 'blade',
+    // 荀粲：灼然按条件把场上的牌/半数手牌转成锦囊，辅助
+    xuncan: 'support',
+    // 刘兰芝：相赴按手牌差变化视为使用基本牌，辅助
+    liulanzhi: 'support',
+    // 袁绍：会盟转移目标、雄望把锦囊转【无中生有】，输出
+    yuanshao: 'blade',
+    // 公孙瓒：义从每次用牌明置并摸牌，输出
+    gongsunzan: 'blade',
+    // 袁术：倾鼎在摸牌/回复/伤害之间循环改写，控制
+    yuanshu: 'control',
+    // 族钟琰：观骨查看牌堆顶与手牌后取用，控制
+    zhongyan_zu: 'control',
+    // 张芝：笔心按类别摸牌并把同类手牌转基本牌，辅助
+    zhangzhi: 'support',
+    // 吴匡：联诛反复调整手牌张数并给最中间的牌开距离/次数，控制
+    wukuang: 'control',
+    // 势诸葛亮：空城改写伤害牌、远虑回收弃牌，控制
+    zhugeliang_shi: 'control',
+    // 向宠：维律废栏换装备回血、同裳共享装备，辅助
+    xiangchong: 'support',
+    // SP钟繇：活墨转换基本牌、佐定保护黑桃牌目标，辅助
+    zhongyao_sp: 'support',
+    lusu_sp: 'control',
+    simayi_sp: 'control',
+    wangbi: 'control',
+    feishi: 'support',
+    xumu: 'control',
+    xuhuang_sp: 'control',
+    lijue_guosi: 'burst',
+    caozhang: 'control',
 }
 
 export type SlotKey = 'coldCommander' | 'coldFlankA' | 'coldFlankB' | 'warmCommander' | 'warmFlankA' | 'warmFlankB'
@@ -617,3 +689,6 @@ export function roleOfGeneral(id: string): PositionRole {
     const legacy = GENERAL_ROLES[id]?.[0]
     return legacy ? LEGACY_ROLE_MAP[legacy] : 'card'
 }
+
+
+

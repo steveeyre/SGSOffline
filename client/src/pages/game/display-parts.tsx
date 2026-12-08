@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
     Faction,
     SeatRole,
@@ -9,6 +9,7 @@ import {
     GeneralClientView,
 } from 'sgsoffline-shared'
 import { GENERAL_IMAGE } from '../../data/generalImages'
+import { cardImageOf } from '../../data/cardImages'
 import { CARD_TOOLTIP } from '../../data/tooltipData'
 import { GENERALS } from '../../engine/generals'
 import { cardNameOf, suitSymbol, valueName } from '../../engine/card-utils'
@@ -19,6 +20,24 @@ export const GENERAL_NAME_SET = new Set(Object.values(GENERAL_NAMES))
 
 export function isRedSuit(suit: string) {
     return suit === CardSuit.HEART || suit === CardSuit.DIAMOND
+}
+
+/** 花色图标：只用于牌面；日志、气泡等纯文本角落继续用 suitSymbol */
+const SUIT_ICON: Record<string, string> = {
+    [CardSuit.SPADE]: '/image/system/cardsuit/spade.png',
+    [CardSuit.HEART]: '/image/system/cardsuit/heart.png',
+    [CardSuit.CLUB]: '/image/system/cardsuit/club.png',
+    [CardSuit.DIAMOND]: '/image/system/cardsuit/diamond.png',
+}
+
+/** 贴图缺失（单文件版 / 未拷素材）时退回 Unicode 花色，避免出现破图 */
+function SuitGlyph({ suit, pip, className }: { suit: string; pip: string; className: string }) {
+    const [failed, setFailed] = useState(false)
+    if (failed) return <span className={className}>{pip}</span>
+    return (
+        <img className={className} src={SUIT_ICON[suit]} alt=""
+            draggable={false} onError={() => setFailed(true)} />
+    )
 }
 
 /** 装备区只露类型图标 + 双字简称（青龙偃月刀 → 青龙），其余信息走悬停 */
@@ -185,7 +204,8 @@ export function GeneralPanel({
                                     : general.generalId === 'dengai' ? '田'
                                         : general.generalId === 'zhonghui_jie' ? '权'
                                             : general.generalId === 'lukai' ? '玄'
-                                            : '牌'
+                                                : general.generalId === 'zhanghe_sp' ? '旋'
+                                                    : '牌'
                 const pileTip = kongsheng
                     ? `箜声：武将牌上有 ${pileCards.length} 张牌——${pileNames}（本回合结束阶段使用其中的装备牌，并获得其余的牌）`
                     : pileLabel === '逆'
@@ -200,10 +220,12 @@ export function GeneralPanel({
                                             ? `权计：武将牌上有 ${pileCards.length} 个“权”——${pileNames}（手牌上限+${pileCards.length}）`
                                             : pileLabel === '玄'
                                                 ? `玄注：武将牌上有 ${pileCards.length} 张“玄注”——${pileNames}（再置入装备牌时移去它们并摸等量的牌）`
-                                            : `武将牌上有 ${pileCards.length} 张牌——${pileNames}`
+                                                : pileLabel === '旋'
+                                                    ? `周旋：武将牌上有 ${pileCards.length} 张“旋”——${pileNames}（使用牌后可摸等量的牌并移去一张“旋”，弃牌阶段开始时收回）`
+                                                    : `武将牌上有 ${pileCards.length} 张牌——${pileNames}`
                 return (
                     <span className="chain-badge"
-                        style={{ left: '-4px', right: 'auto', top: '54px', color: '#ffe6b0', borderColor: '#a8802f', boxShadow: '0 0 8px rgba(210,170,80,0.45)' }}
+                        style={{ left: '-4px', right: 'auto', top: '54px', color: '#6b3f00', borderColor: '#a8802f', boxShadow: '0 0 8px rgba(210,170,80,0.45)' }}
                         title={pileTip}>
                         {pileLabel}{pileCards.length}
                     </span>
@@ -231,7 +253,7 @@ export function GeneralPanel({
                         ))}
                     </div>
                 )}
-                {/* 装备区：只露类型图标 + 双字简称，细节走悬停 */}
+                {/* 装备区：类型图标 + 双字简称，第二行补花色点数（花色决定【顺手牵羊】等判定，不能只靠悬停） */}
                 {(general.equip.weapon || general.equip.armor || general.equip.plus_horse || general.equip.minus_horse) && (
                     <div className="general-equip-zone">
                         {([
@@ -248,7 +270,8 @@ export function GeneralPanel({
                                 onMouseMove={onEquipTooltip ? onTooltipMove : undefined}
                                 onMouseLeave={onEquipTooltip ? onTooltipLeave : undefined}
                             >
-                                {icon}{equipShortName(card.name)}
+                                <span className="equip-name">{icon}{equipShortName(card.name)}</span>
+                                <span className="equip-meta">{suitSymbol(card.suit)}{valueName(card.value)}</span>
                             </div>
                         ))}
                     </div>
@@ -283,25 +306,20 @@ export function GeneralPanel({
 /** 延时锦囊：牌面走另一套贴图（紫墨雷纹），与普通锦囊区分 */
 const DELAYED_TRICK_NAMES = new Set(['overindulgence', 'supply_shortage', 'lightning'])
 
-/** 牌面类别 → 牌框贴图与角标文字 */
-function cardSkin(card: Card): { skin: 'basic' | 'trick' | 'equip' | 'delayed'; tag: string } {
-    if (card.category === CardCategory.BASIC) return { skin: 'basic', tag: '基' }
-    if (card.category === CardCategory.EQUIPMENT) return { skin: 'equip', tag: '装' }
-    if (DELAYED_TRICK_NAMES.has(card.name)) return { skin: 'delayed', tag: '延' }
-    return { skin: 'trick', tag: '锦' }
+/** 牌面类别 → 牌框贴图 */
+function cardSkin(card: Card): 'basic' | 'trick' | 'equip' | 'delayed' {
+    if (card.category === CardCategory.BASIC) return 'basic'
+    if (card.category === CardCategory.EQUIPMENT) return 'equip'
+    if (DELAYED_TRICK_NAMES.has(card.name)) return 'delayed'
+    return 'trick'
 }
 
-/** 牌名字号跟着字数收，避免长名字竖排时溢出错行 */
-function cardNameScale(label: string): number {
-    const n = label.length
-    if (n <= 2) return 1
-    if (n === 3) return 0.82
-    if (n === 4) return 0.66
-    return 0.55
-}
+/** 牌名字号由 CSS 按字数收（--cf-name-len）：竖排只占一列，字数多的牌自动缩字号 */
 
-export function PlayingCard({ card, selected, dragging, onClick, dimmed, onTooltipEnter, onTooltipMove, onTooltipLeave, onPointerDown }: {
+export function PlayingCard({ card, selected, dragging, onClick, dimmed, revealed, onTooltipEnter, onTooltipMove, onTooltipLeave, onPointerDown }: {
     card: Card; selected: boolean; dragging?: boolean; onClick?: () => void; dimmed?: boolean;
+    /** 该手牌已被技能“明置”（会盟 / 义从）：对所有角色可见 */
+    revealed?: boolean;
     onTooltipEnter?: (e: React.MouseEvent) => void;
     onTooltipMove?: (e: React.MouseEvent) => void;
     onTooltipLeave?: () => void;
@@ -309,13 +327,16 @@ export function PlayingCard({ card, selected, dragging, onClick, dimmed, onToolt
 }) {
     const red = isRedSuit(card.suit)
     const label = cardNameOf(card.name)
-    const { skin, tag } = cardSkin(card)
+    const skin = cardSkin(card)
+    // 素材缺失时不再渲染插画层，牌名回到常显状态
+    const [artFailed, setArtFailed] = useState(false)
+    const art = artFailed ? undefined : cardImageOf(card.name, card.suit, card.value)
     const pip = suitSymbol(card.suit)
     const value = valueName(card.value)
     return (
         <div data-card-id={card.id}
-            className={`playing-card cf cf-${skin} ${selected ? 'selected' : ''} ${dragging ? 'dragging-source' : ''} ${red ? 'red' : 'black'} ${dimmed ? 'dimmed' : ''}`}
-            style={{ '--cf-name-scale': cardNameScale(label) } as React.CSSProperties}
+            className={`playing-card cf cf-${skin} ${art ? 'cf-has-art' : ''} ${selected ? 'selected' : ''} ${dragging ? 'dragging-source' : ''} ${red ? 'red' : 'black'} ${dimmed ? 'dimmed' : ''} ${revealed ? 'revealed' : ''}`}
+            style={{ '--cf-name-len': label.length } as React.CSSProperties}
             onClick={onClick}
             onPointerDown={onPointerDown}
             onMouseEnter={onTooltipEnter}
@@ -323,23 +344,29 @@ export function PlayingCard({ card, selected, dragging, onClick, dimmed, onToolt
             onMouseLeave={onTooltipLeave}
         >
             <div className="cf-frame" />
+            {art && (
+                <div className="cf-art">
+                    <img src={art} alt="" loading="lazy" decoding="async" draggable={false}
+                        onError={() => setArtFailed(true)} />
+                </div>
+            )}
             <div className="cf-gloss" />
             <div className="cf-corner top">
                 <span className="cf-num">{value}</span>
-                <span className="cf-pip">{pip}</span>
+                <SuitGlyph suit={card.suit} pip={pip} className="cf-pip" />
             </div>
-            <span className="cf-tag">{tag}</span>
             <div className="cf-name">{label}</div>
             {/* 手牌叠压到只露左侧一条时的窄条信息列：花色点数 + 牌名首字 */}
             <span className="cf-edge" aria-hidden="true">
-                <span className="cf-edge-pip">{pip}</span>
+                <SuitGlyph suit={card.suit} pip={pip} className="cf-edge-pip" />
                 <span className="cf-edge-num">{value}</span>
                 <span className="cf-edge-name">{label.slice(0, 1)}</span>
             </span>
             <div className="cf-corner bottom">
                 <span className="cf-num">{value}</span>
-                <span className="cf-pip">{pip}</span>
+                <SuitGlyph suit={card.suit} pip={pip} className="cf-pip" />
             </div>
+            {revealed && <span className="cf-revealed-tag" title="已明置：对所有角色可见">明置</span>}
         </div>
     )
 }
@@ -369,3 +396,4 @@ export function highlightLogText(text: string) {
         return part
     })
 }
+

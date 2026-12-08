@@ -16,6 +16,7 @@ import { randomInt } from '../rng'
 import { checkTuntian, clearEquipSlot, findCardInHandOrEquip, hasSkill, indexOfGeneral, spendRenjie, triggerLianying, triggerXiaoji } from './base'
 import { dealDamage, loseHp, maybeZongxuan, removeCardFromHandOrEquip } from './damage'
 import { markDaili } from './expansion-cards'
+import { shefuNegateOnUseWithResume } from './shefu'
 import { resolveSkillJudge } from './judge'
 import { C2S_UseSkill } from 'sgsoffline-shared'
 import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, EquipSlot, GameState, GeneralInstance, PendingResponse, ResponseType, TurnPhase } from 'sgsoffline-shared'
@@ -616,6 +617,22 @@ export function respondJudgeIntervene(
     const isSkillJudge = !!ctx.judgeType // 技能判定 vs 延时锦囊判定
     const declinedIntervenors: number[] = ctx.declinedIntervenors ?? []
 
+    // 缓释两段式第一步：只问诸葛瑾是否发动；发动后才由判定者挑牌（种子 1973429898 .l60）
+    if (ctx.huanshiStage === 'ask' && typeof ctx.huanshiOwnerIndex === 'number') {
+        const owner = state.generals[ctx.huanshiOwnerIndex]
+        if (data.action === 'activate' && owner?.alive) {
+            state.pendingResponseQueue.shift()
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.JUDGE_INTERVENE,
+                targetGeneralIndex: ctx.judgingGeneralIndex!,
+                context: { ...ctx, huanshiStage: 'pick' },
+            })
+            addLog(state, `【${getGeneralName(owner)}】发动【缓释】，由【${getGeneralName(judgingGeneral)}】从其手牌或装备区选择一张牌替换判定`)
+            return
+        }
+        // 未发动：落到下面的「跳过」分支，按放弃处理
+    }
+
     if (data.cardId) {
         const huanshiOwnerIndex = typeof ctx.huanshiOwnerIndex === 'number'
             ? ctx.huanshiOwnerIndex as number : undefined
@@ -694,6 +711,7 @@ export function respondJudgeIntervene(
                     judgeCard: replacementCard,
                     declinedIntervenors: newDeclined,
                     huanshiOwnerIndex: nextIsHuanshi ? state.generals.indexOf(nextIntervenor) : undefined,
+                    huanshiStage: nextIsHuanshi ? 'ask' : undefined,
                 },
             })
             const nextSkillName = judgeInterveneSkillName(nextIntervenor)
@@ -735,6 +753,7 @@ export function respondJudgeIntervene(
                     ...ctx,
                     declinedIntervenors: newDeclined,
                     huanshiOwnerIndex: nextIsHuanshi ? nextIntervenorIdx : undefined,
+                    huanshiStage: nextIsHuanshi ? 'ask' : undefined,
                 },
             })
             const nextSkillName = judgeInterveneSkillName(nextIntervenor)
@@ -833,6 +852,58 @@ export function respondSkillMijiGive(
     return
 }
 
+/**
+ * 乱武中出【杀】的结算。
+ * 设伏询问插在上面时牌还留在手里；放弃后由 shefu_resume 的 autoExecute 调用这里续接。
+ */
+export function resolveLuanwuSlashUse(
+    state: GameState,
+    userIndex: number,
+    cardId: string,
+    luanwuUserIndex: number,
+    remainingIndices: number[],
+    nearestIndices: number[],
+): void {
+    const targetGeneral = state.generals[userIndex]
+    const cardIdx = targetGeneral?.hand.findIndex(c => c.id === cardId) ?? -1
+    if (!targetGeneral?.alive || cardIdx < 0) return
+    const card = targetGeneral.hand[cardIdx]
+    targetGeneral.hand.splice(cardIdx, 1)
+    state.discard.push(card)
+
+    if (nearestIndices.length === 1) {
+        // 唯一最近 → 直接对该角色使用杀
+        const nearestIdx = nearestIndices[0]
+        const nearest = state.generals[nearestIdx]
+        addLog(state, `【${getGeneralName(targetGeneral)}】在乱武中对【${getGeneralName(nearest)}】使用了【杀】`)
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.DODGE,
+            targetGeneralIndex: nearestIdx,
+            context: {
+                attackerGeneralIndex: userIndex,
+                attackCard: card,
+                // 乱武视为该角色打出的【杀】，需尊重其【无双】
+                requiredDodges: hasSkill(targetGeneral, 'lvbu_wushuang') ? 2 : 1,
+                dodgesReceived: 0,
+            },
+        })
+    } else if (nearestIndices.length > 1) {
+        // 多个最近 → 让玩家选目标
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_LUANWU_PICK_TARGET,
+            targetGeneralIndex: userIndex,
+            context: {
+                attackCard: card,
+                candidateIndices: nearestIndices,
+            },
+        })
+        const names = nearestIndices.map(i => getGeneralName(state.generals[i])).join('、')
+        addLog(state, `【${getGeneralName(targetGeneral)}】在乱武中出杀，距离最近有多人（${names}），请选择目标`)
+    }
+
+    state.pendingLuanwu = { luanwuUserIndex, remainingIndices }
+}
+
 export function respondSkillLuanwuResponse(
     state: GameState,
     targetGeneral: GeneralInstance,
@@ -858,43 +929,23 @@ export function respondSkillLuanwuResponse(
         if (cardIdx === -1) return { error: '手牌中找不到此牌' }
         const card = targetGeneral.hand[cardIdx]
         if (!isCardUsableAsAttack(targetGeneral, card)) return { error: '需要出【杀】' }
-        targetGeneral.hand.splice(cardIdx, 1)
-        state.discard.push(card)
-
         state.pendingResponseQueue.shift()
 
-        const nearestIndices = ctx.nearestIndices ?? []
-        if (nearestIndices.length === 1) {
-            // 唯一最近 → 直接对该角色使用杀
-            const nearestIdx = nearestIndices[0]
-            const nearest = state.generals[nearestIdx]
-            addLog(state, `【${getGeneralName(targetGeneral)}】在乱武中对【${getGeneralName(nearest)}】使用了【杀】`)
-            state.pendingResponseQueue.unshift({
-                type: ResponseType.DODGE,
-                targetGeneralIndex: nearestIdx,
-                context: {
-                    attackerGeneralIndex: state.generals.indexOf(targetGeneral),
-                    attackCard: card,
-                    // 乱武视为该角色打出的【杀】，需尊重其【无双】
-                    requiredDodges: hasSkill(targetGeneral, 'lvbu_wushuang') ? 2 : 1,
-                    dodgesReceived: 0,
-                },
-            })
-        } else if (nearestIndices.length > 1) {
-            // 多个最近 → 让玩家选目标
-            state.pendingResponseQueue.unshift({
-                type: ResponseType.SKILL_LUANWU_PICK_TARGET,
-                targetGeneralIndex: state.generals.indexOf(targetGeneral),
-                context: {
-                    attackCard: card,
-                    candidateIndices: nearestIndices,
-                },
-            })
-            const names = nearestIndices.map(i => getGeneralName(state.generals[i])).join('、')
-            addLog(state, `【${getGeneralName(targetGeneral)}】在乱武中出杀，距离最近有多人（${names}），请选择目标`)
-        }
-
-        scheduleNext()
+        const userIndex = state.generals.indexOf(targetGeneral)
+        const luanwuUserIndex = ctx.luanwuUserIndex ?? userIndex
+        const remainingIndices = ctx.remainingIndices ?? []
+        // 确认前点好了目标：直接用这个目标，不再弹“多个最近选一个”
+        const pickedTargetIdx = data.targetIndex as number | undefined
+        const nearestIndices = typeof pickedTargetIdx === 'number'
+            && (ctx.nearestIndices ?? []).includes(pickedTargetIdx)
+            ? [pickedTargetIdx]
+            : (ctx.nearestIndices ?? [])
+        // 设伏（程昱 / ☆设伏）：乱武的【杀】也是“使用”，出牌阶段外同样要问
+        if (shefuNegateOnUseWithResume(state, targetGeneral, card, {
+            kind: 'luanwu_slash', userIndex, cardId: card.id,
+            luanwuUserIndex, remainingIndices, nearestIndices,
+        })) return
+        resolveLuanwuSlashUse(state, userIndex, card.id, luanwuUserIndex, remainingIndices, nearestIndices)
     } else {
         // 放弃 → 失去1点体力
         state.pendingResponseQueue.shift()

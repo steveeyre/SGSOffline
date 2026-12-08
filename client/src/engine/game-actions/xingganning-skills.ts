@@ -35,22 +35,44 @@ function isLing(general: GeneralInstance, card: Card): boolean {
 
 /**
  * 锦帆①：弃牌阶段开始时置“铃”。
- * 每种花色至多一张，取手里该花色价值最低的一张；已在武将牌上的花色不再重复置。
+ * 每种花色至多一张；已在武将牌上的花色不再重复置。选牌由玩家确认，询问在 turn-discard-phase 里。
  */
-export function maybeJinfanPlace(state: GameState, general: GeneralInstance): void {
-    if (!general.alive || !hasSkill(general, 'xingganning_jinfan')) return
-    if (general.hand.length === 0) return
+export function jinfanCandidateCards(general: GeneralInstance): Card[] {
+    if (!general.alive || !hasSkill(general, 'xingganning_jinfan')) return []
+    if (general.hand.length === 0) return []
     const taken = new Set((general.lingCards ?? []).map(c => c.suit))
+    return general.hand.filter(c => !taken.has(c.suit) && !isLing(general, c))
+}
+
+export function placeJinfanCards(state: GameState, general: GeneralInstance, cards: Card[]): void {
+    const legal = cards.filter(c => general.hand.some(h => h.id === c.id) && !isLing(general, c))
+    const suits = new Set<CardSuit>()
     const picked: Card[] = []
-    for (const suit of SUIT_ORDER) {
-        if (taken.has(suit)) continue
-        const cands = general.hand.filter(c => c.suit === suit && !isLing(general, c))
-        if (cands.length === 0) continue
-        picked.push([...cands].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0])
+    for (const c of legal) {
+        if (suits.has(c.suit)) continue
+        suits.add(c.suit)
+        picked.push(c)
     }
     if (picked.length === 0) return
     general.lingCards = [...(general.lingCards ?? []), ...picked]
     addLog(state, `【${getGeneralName(general)}】【锦帆】将${picked.map(cardFullName).join('、')}置于武将牌上，称为“铃”`)
+}
+
+/** 引擎代选的旧入口：仅供不经过弃牌流程的调用方使用 */
+export function maybeJinfanPlace(state: GameState, general: GeneralInstance): void {
+    const cands = jinfanCandidateCards(general)
+    if (cands.length === 0) return
+    const picked: Card[] = []
+    const suits = new Set<CardSuit>()
+    for (const suit of SUIT_ORDER) {
+        const ofSuit = cands.filter(c => c.suit === suit)
+        if (ofSuit.length === 0) continue
+        const best = [...ofSuit].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
+        if (suits.has(best.suit)) continue
+        suits.add(best.suit)
+        picked.push(best)
+    }
+    placeJinfanCards(state, general, picked)
 }
 
 /**

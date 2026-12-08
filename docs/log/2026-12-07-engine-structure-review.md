@@ -916,6 +916,30 @@ ctx 的 `amount` 改成可变盒子 `{ value }`，钩子直接改、调用方读
 这样之后任何人往 `damage.ts` 里加武将单点判定都会被 `_import-guard-check` 拦住。
 全仓剩下的单点判定：`dying.ts` 1 处、`legal-actions.ts` 4 处。
 
+## 6.38 P1c 第二十九段：空城 / 流转 / 奇才①——合法目标守卫，`legal-actions` 只剩无谋
+
+合法性判断和结算不同：它被候选层与 AI 反复调用，不能弹询问、不能写状态，所以这批用的是
+「纯查询守卫」而不是伤害那套 stage。
+
+| 技能 | 挂钩 | 落点 |
+|---|---|---|
+| 空城（诸葛亮） | `target` stage（返回 false = 不可指定） | 新建 `zhugeliang-skills.ts` |
+| 流转（刘巴） | `trickTarget` stage | 新建 `liuba-skills.ts` |
+| 奇才①（黄月英 / 界黄月英） | `rangeFree` 表（返回 true = 无视距离） | 并入 `huangyueying-skills.ts` |
+
+**为什么 `target` 与 `trickTarget` 必须分开**：`targetAllowed` 不只服务锦囊候选，还服务借刀杀人的
+双目标校验（`wmSlash` 分支直接对两名目标调 `targetAllowed`）。流转若并进 `target`，
+借刀的持刀者/被杀者会被一起过滤，表现为「这张借刀永远不可用」——这是搬这一批最容易踩的坑。
+
+`rangeFree` 的签名故意不带 `Card`：它的落点是顺手牵羊 / 兵粮寸断的距离检查，本来就不看具体牌。
+带上牌参数会诱导后来者在「任意牌」上复用这条豁免。奇才① 的判据仍是基 id 查询
+（同时命中界版），与搬走前一致。
+
+遗留：空城的**结算侧**判据（`card-play.ts` / `respond-*.ts` / `skill-resolve.ts` 等十余处）
+与流转的**结算侧**剔除（`card-use.ts` / `brawl16-skills.ts`）仍是各自内联，和守卫表是两份实现。
+收敛属于下一批「单点谓词化」：不改逻辑，只把各处改成调用同一个谓词函数，
+否则守卫表与结算层迟早会漂移。
+
 ## 7. 相关文档
 
 - 分层与入口：`docs/design/arch-overview.md`

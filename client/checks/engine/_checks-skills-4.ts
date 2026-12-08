@@ -13,6 +13,7 @@ import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { handleEndTurn, finishTurn, handleDiscard, runTurnStart, enterDiscardPhaseOrSkip } from '../../src/engine/turn-manager'
 import { aiRespond } from '../../src/engine/local-ai'
 import { GENERAL_IMAGE } from '../../src/data/generalImages'
+import { GENERAL_ART_FALLBACK } from '../../src/data/generalArtFallbacks'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[成济：透髓]')
@@ -341,8 +342,11 @@ console.log('[钟琰：仪法]')
 
 console.log('[武将原画映射]')
 {
-    check('界伏完沿用伏完原画', GENERAL_IMAGE['fuwan_jie'] === '/generals/fuwan.webp',
-        GENERAL_IMAGE['fuwan_jie'])
+    // 界伏完补了自己的图之后要从共用表里摘掉；两条必须同时成立，否则会出现
+    // 「映射指向自己、但共用表还留着一行」的半更新状态（_images-check 的失效条目断言也会红）。
+    check('界伏完指向自己的原画且不在共用表', GENERAL_IMAGE['fuwan_jie'] === '/generals/fuwan_jie.webp'
+        && GENERAL_ART_FALLBACK['fuwan_jie'] === undefined,
+        `${GENERAL_IMAGE['fuwan_jie']} / fallback=${GENERAL_ART_FALLBACK['fuwan_jie']}`)
 }
 
 console.log('[星董卓 / 谋戏志才 / 周不疑：定义与乱斗池]')
@@ -1780,17 +1784,59 @@ console.log('[第十六批：突袭 / 独锋 / 清忠 / 推锋 / 强识 / 弘援
 
 {
     // 弘援（诸葛瑾：竞版不触发基础版的“获得至少两张牌后转交”
-    const sJing = build(['zhugejin_jing', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 828)
+    const sJing = build(['zhugejin', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 828)
     maybeHongyuan(sJing, sJing.generals[3], 2)
     check('竞版弘援不触发基础版弘援',
-        !sJing.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhugejin_hongyuan'),
+        !sJing.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhugejin_jie_hongyuan'),
         queue(sJing))
     const sBase = build(['zhugejin_jie', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 829)
     sBase.generals[3].hand = [card('hyb1', BasicCardName.PEACH, CardSuit.HEART, 2)]
     maybeHongyuan(sBase, sBase.generals[3], 2)
     check('基础弘援仍按获得两张牌触发',
-        sBase.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhugejin_hongyuan'),
+        sBase.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhugejin_jie_hongyuan'),
         queue(sBase))
+}
+
+{
+    // 明哲（诸葛瑾）：决斗中打出红色【杀】属于“回合外打出红色牌”，必须询问
+    const mkDuel = (seed: number, responseCard: any) => {
+        const s = build(['zhugejin', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], seed)
+        const gj = s.generals[0]
+        const zj = s.generals[3]
+        s.activeGeneralIndex = 0
+        s.activePlayerFaction = Faction.COOL
+        s.turnPhase = TurnPhase.ACTION
+        gj.hand = [card('mz-duel' + seed, TrickCardName.DUEL, CardSuit.CLUB, 1,
+            CardCategory.TRICK, { trickType: 'instant' })]
+        zj.hand = [responseCard]
+        s.deck = Array.from({ length: 10 }, (_, i) => card('mzd' + seed + i, BasicCardName.PEACH, CardSuit.CLUB, 3))
+        const used = handleUseCard(s, AI_PLAYER_ID, { cardId: 'mz-duel' + seed, targetIndices: [3] } as any)
+        negateWindowTimeout(s)
+        const resp = handleRespond(s, HUMAN_PLAYER_ID, { cardId: responseCard.id } as any)
+        return { s, zj, used, resp }
+    }
+
+    const red = mkDuel(833, card('mz-red', BasicCardName.ATTACK, CardSuit.HEART, 7))
+    check('明哲：红【杀】在决斗中打出成功',
+        !(red.used && 'error' in red.used) && !(red.resp && 'error' in red.resp),
+        { used: red.used, resp: red.resp, queue: queue(red.s) })
+    const mingzheAsk = red.s.pendingResponseQueue.find((p: any) =>
+        pendingCtx(p).skillId === 'zhugejin_mingzhe')
+    check('明哲：决斗中打出红【杀】询问是否发动明哲',
+        !!mingzheAsk && mingzheAsk.targetGeneralIndex === 3,
+        queue(red.s))
+
+    // 对照：同样的决斗流程，换成黑色【杀】不该询问（排除“决斗里出杀一律询问”）
+    const black = mkDuel(834, card('mz-black', BasicCardName.ATTACK, CardSuit.SPADE, 8))
+    check('明哲：决斗中打出黑【杀】不询问',
+        !black.s.pendingResponseQueue.some((p: any) => pendingCtx(p).skillId === 'zhugejin_mingzhe'),
+        queue(black.s))
+
+    // 对照：红【杀】打出的牌确实离手（排除牌还在手上、询问只是错挂）
+    check('明哲：红【杀】已进入弃牌堆',
+        !red.zj.hand.some((c: any) => c.id === 'mz-red')
+        && red.s.discard.some((c: any) => c.id === 'mz-red'),
+        { hand: red.zj.hand.map((c: any) => c.id), discard: red.s.discard.map((c: any) => c.id) })
 }
 
 {
@@ -1993,6 +2039,32 @@ console.log('[曹性：流矢与红颜]')
         { res, deckTop: s.deck[0]?.id })
 }
 
+console.log('[曹性：流矢②受伤后令当前回合角色手牌上限-1]')
+{
+    const s = build(['caocao', 'huatuo', 'sunquan'], ['caoxing', 'zhenji', 'xiahoudun'], 840)
+    s.turnSerial = 79
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    const cur = s.generals[3]
+    const cx = s.generals[0]
+    const before = getHandLimit(cur)
+    dealDamage(s, cur, cx, 1)
+    const pr = findPending(s, 'caoxing_liushi_penalty')
+    check('流矢②：曹性受伤后询问是否令当前回合角色手牌上限-1', !!pr, queue(s))
+    if (pr) {
+        handleRespond(s, AI_PLAYER_ID, { action: 'confirm' } as any)
+        check('流矢②：确认后当前回合角色本回合手牌上限-1',
+            (cur.liushiTurnPenalty ?? 0) === 1 && getHandLimit(cur) === before - 1,
+            `${cur.liushiTurnPenalty} / ${before} -> ${getHandLimit(cur)}`)
+        s.turnPhase = TurnPhase.DISCARD
+        finishTurn(s)
+        check('流矢②：本回合结束后手牌上限恢复',
+            cur.liushiTurnPenalty === undefined && getHandLimit(cur) === before,
+            `${cur.liushiTurnPenalty} / ${getHandLimit(cur)}`)
+    }
+}
+
 console.log('[孙权：制衡弃杀触发屯田]')
 {
     const s = build(['sunquan', 'xiaoqiao', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 839)
@@ -2129,7 +2201,9 @@ console.log('[谋吕蒙 / 谋淳于琼 / 界荀攸奇策]')
     s.discard.push({ ...card('ls2', TrickCardName.STEAL, CardSuit.CLUB, 6, CardCategory.TRICK), discardTurn: 8 } as any)
     const lsBefore = cyq.hand.length
     dealDamage(s, cyq, foe, 1)
-    check('领戍：首次伤害后获得本回合弃牌堆的牌', cyq.hand.length === lsBefore + 1,
+    check('领戍：首次伤害后先询问是否发动', !!findPending(s, 'chunyuqiong_mou_lingshu'), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('领戍：确认后获得本回合弃牌堆的牌', cyq.hand.length === lsBefore + 1,
         `${lsBefore} -> ${cyq.hand.length}`)
 }
 {

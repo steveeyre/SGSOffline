@@ -4,6 +4,7 @@ import type { DecisionRecord, MatchLogAction, MatchLogRecord } from '../engine/m
 import {
     computeMatchStats, getMatchRecord, matchModeName, matchRecordWin,
 } from '../engine/match-stats'
+import { teachStatusLine } from '../engine/teach-store'
 import './ReviewPage.css'
 
 type TimelineItem =
@@ -194,6 +195,7 @@ export default function ReviewPage() {
     const { id } = useParams()
     const stats = useMemo(() => computeMatchStats(), [])
     const record = useMemo(() => (id ? getMatchRecord(id) : null), [id])
+    const teachLine = useMemo(() => teachStatusLine(), [])
 
     if (record) {
         return <MatchDetail record={record} onBack={() => navigate('/review')} />
@@ -204,7 +206,7 @@ export default function ReviewPage() {
             <div className="review-header">
                 <button className="btn btn-secondary" onClick={() => navigate('/')}>返回大厅</button>
                 <div className="review-title">复盘与统计</div>
-                <div className="review-subtitle">记录只存在本机，最多保留最近 100 局</div>
+                <div className="review-subtitle">记录只存在本机，最多保留最近 100 局 · {teachLine}</div>
             </div>
 
             <div className="review-stats">

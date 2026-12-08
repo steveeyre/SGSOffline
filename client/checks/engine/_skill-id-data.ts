@@ -18,6 +18,8 @@ export const PHASE_SUFFIXES = new Set([
     'recast', 'record', 'red', 'remove', 'remove_pick', 'respond', 'resume', 'return', 'reveal', 'reuse', 'reuse_target', 'reward', 'self', 'settle', 'sha',
     'secret', 'show', 'skip', 'slash', 'slash_target', 'start', 'start_give', 'suit', 'swap', 'target', 'targets',
     'top', 'trick_target', 'use', 'use_next', 'victim', 'wine', 'wuzhong', 'yin',
+    // SP诸葛亮【燔心】：令他人获得“狂暴”“无谋”后，移去其“暴怒”并摸牌的子阶段
+    'take',
 ])
 
 /** 不属于任何武将技能的机制 id */
@@ -34,6 +36,8 @@ export const MECHANIC_IDS = new Map<string, string>([
     ['pindian', '拼点流程'],
     ['pindian_pick', '拼点：选牌'],
     ['stab_discard', '刺【杀】：弃牌或仍受伤'],
+    ['tie_chain_transmit', '铁索连环：属性伤害的传导结算（濒死之后执行）'],
+    ['shefu_resume', '设伏打断乱武/借刀后的流程续接'],
     // Roguelike 模式的扩展牌（树上开花 / 水淹七军 / 趁火打劫 / 推心置腹 / 兵临城下）的
     // 结算询问，属于牌的效果而不是任何武将的技能
     ['rogue_shushang', '树上开花：结算选牌'],

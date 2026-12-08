@@ -223,7 +223,7 @@ export function maybeZhurongSpTanluanNegated(state: GameState, userIndex: number
 
 /** 契心（刘衿刘佩）：不因此技能使用基本牌后，可摸两张 */
 export function maybeLiujinQixinUse(state: GameState, general: GeneralInstance, card: Card): void {
-    if (!hasSkill(general, 'liujin_liupei_qixin')) return
+    if (!hasSkill(general, 'liujinliupei_qixin')) return
     if (card.category !== CardCategory.BASIC) return
     // 契心②自己使用的那张基本牌不算“不因此技能”
     if (general.qixinCardUsing) return
@@ -233,12 +233,12 @@ export function maybeLiujinQixinUse(state: GameState, general: GeneralInstance, 
         general.qixinUses = 0
     }
     if ((general.qixinUses ?? 0) >= 2) return
-    if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'liujin_liupei_qixin')) return
+    if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'liujinliupei_qixin')) return
     general.qixinUses = (general.qixinUses ?? 0) + 1
-    askSkill(state, general, 'liujin_liupei_qixin', '契心', '摸两张牌', {}, false)
+    askSkill(state, general, 'liujinliupei_qixin', '契心', '摸两张牌', {}, false)
     addLog(state, `【${getGeneralName(general)}】可发动【契心】`)
 }
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liujin_liupei_qixin', ((state, general, _pending, data) => {
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liujinliupei_qixin', ((state, general, _pending, data) => {
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const n = draw(state, general, 2)
@@ -248,7 +248,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liujin_liupei_qixin'
 /** 契心②（刘衿刘佩）：一次性摸两张牌后，可使用一张基本牌 */
 export function maybeLiujinQixinOnDraw(state: GameState, general: GeneralInstance, count: number): void {
     if (count < 2) return
-    if (!hasSkill(general, 'liujin_liupei_qixin')) return
+    if (!hasSkill(general, 'liujinliupei_qixin')) return
     const turn = state.turnSerial ?? 0
     if (general.qixinTurn !== turn) {
         general.qixinTurn = turn
@@ -257,9 +257,9 @@ export function maybeLiujinQixinOnDraw(state: GameState, general: GeneralInstanc
     if ((general.qixinUses ?? 0) >= 2) return
     const usable = general.hand.filter(c => qixinCardUsable(state, general, c))
     if (usable.length === 0) return
-    if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'liujin_liupei_qixin_use')) return
+    if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'liujinliupei_qixin_use')) return
     general.qixinUses = (general.qixinUses ?? 0) + 1
-    askSkill(state, general, 'liujin_liupei_qixin_use', '契心', '使用一张基本牌',
+    askSkill(state, general, 'liujinliupei_qixin_use', '契心', '使用一张基本牌',
         { candidateCardIds: usable.map(c => c.id) }, false)
     addLog(state, `【${getGeneralName(general)}】【契心】一次性摸${count}张牌，可使用一张基本牌`)
 }
@@ -286,7 +286,7 @@ function useQixinCard(state: GameState, general: GeneralInstance, card: Card, ta
     if (res && typeof res === 'object' && 'error' in res) addLog(state, `【契心】${res.error}`)
 }
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liujin_liupei_qixin_use', ((state, general, _pending, data) => {
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liujinliupei_qixin_use', ((state, general, _pending, data) => {
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const usable = general.hand.filter(c => qixinCardUsable(state, general, c))
@@ -295,7 +295,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liujin_liupei_qixin_
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
-            skillId: 'liujin_liupei_qixin_pick',
+            skillId: 'liujinliupei_qixin_pick',
             skillName: '契心',
             description: '选择一张基本牌使用',
             count: 1,
@@ -306,7 +306,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liujin_liupei_qixin_
     })
 }) as ResponseHandler)
 
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'liujin_liupei_qixin_pick', ((state, general, _pending, data) => {
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'liujinliupei_qixin_pick', ((state, general, _pending, data) => {
     state.pendingResponseQueue.shift()
     const chosenId = (data.cardIds ?? [])[0] ?? data.cardId
     const card = chosenId ? general.hand.find(c => c.id === chosenId) : undefined
@@ -319,7 +319,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'liujin_liupei_qixin_pick', 
             type: ResponseType.SKILL_CHOOSE_TARGET,
             targetGeneralIndex: indexOfGeneral(state, general),
             context: {
-                skillId: 'liujin_liupei_qixin_target',
+                skillId: 'liujinliupei_qixin_target',
                 skillName: '契心',
                 description: '选择【杀】的目标',
                 candidateIndices: cands.map(g => indexOfGeneral(state, g)),
@@ -331,7 +331,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'liujin_liupei_qixin_pick', 
     useQixinCard(state, general, card, [])
 }) as ResponseHandler)
 
-registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liujin_liupei_qixin_target', ((state, general, pending, data) => {
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liujinliupei_qixin_target', ((state, general, pending, data) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
     const cardId = ctx.qixinCardId as string | undefined
@@ -344,21 +344,31 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liujin_liupei_qixin_tar
 
 /** 纠思（刘衿刘佩）：每回合限一次，翻面并视为使用一张基本牌 */
 const runLiujinJiusi: SkillHandler = (state, general, data) => {
-    if (!hasSkill(general, 'liujin_liupei_jiusi')) return { error: '你没有此技能' }
+    if (!hasSkill(general, 'liujinliupei_jiusi')) return { error: '你没有此技能' }
     if (general.jiusiTurn === state.turnSerial) return { error: '本回合已发动过【纠思】' }
     if (general.flipped) return { error: '你已背面朝上' }
+    // 翻面与「本回合已发动」的记账必须在【杀】真的成立之后：纠思的【杀】会占配额，
+    // 额度用完时 useVirtualSlash 会拒绝，先翻面再被拒会把这张牌白烧掉。
+    const prevFlipped = general.flipped
+    const prevTurn = general.jiusiTurn
     general.flipped = true
     general.jiusiTurn = state.turnSerial
     const targetIdx = (data.targetIndices ?? [])[0]
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (target?.alive && target !== general) {
         addLog(state, `【${getGeneralName(general)}】【纠思】翻面，视为对【${getGeneralName(target)}】使用一张【杀】`)
-        return deps.useVirtualSlash(state, general, targetIdx!, { label: '（纠思）' })
+        const used = deps.useVirtualSlash(state, general, targetIdx!, { label: '（纠思）' })
+        if (used && 'error' in used) {
+            general.flipped = prevFlipped
+            general.jiusiTurn = prevTurn
+            return used
+        }
+        return used
     }
     recoverHp(state, general, 1)
     addLog(state, `【${getGeneralName(general)}】【纠思】翻面，视为使用一张【桃】`)
 }
-registerSkillHandler('liujin_liupei_jiusi', runLiujinJiusi)
+registerSkillHandler('liujinliupei_jiusi', runLiujinJiusi)
 
 // ─────────────────────────────────────────────────────────────
 // 钟毓 · 智对 / 捷思

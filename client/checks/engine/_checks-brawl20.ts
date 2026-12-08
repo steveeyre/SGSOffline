@@ -6,12 +6,13 @@
  */
 import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
 import { BRAWL_POOL_IDS } from '../../src/engine/generals'
+import { pendingCtx } from '../../src/engine/pending-context'
 import { dealDamage, handleRespond, handleUseCard } from '../../src/engine/game-actions'
 import {
     maybeWangchenAnranDamage, maybeWangchenAnranStart, maybeWangchenGaobian, maybeWangchenZhongliu,
 } from '../../src/engine/game-actions/brawl20-skills'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
-import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[族王沈：岸然 / 告变 / 中流]')
 {
@@ -90,6 +91,28 @@ console.log('[族王沈：岸然 / 告变 / 中流]')
     maybeWangchenZhongliu(s4, wc4, { id: 'own-card' })
     check('中流：技能视为未发动过', wc4.skillsUsedThisTurn.length === 0 && wc4.anranPhaseKey === undefined,
         [wc4.skillsUsedThisTurn, wc4.anranPhaseKey])
+}
+
+{
+    // 修复前：受伤后的【岸然】结算会调 beginActionPhase，把别人的结束阶段重开成族王沈的出牌阶段，
+    // 平寇 → 掉血 → 岸然 → 再续出牌阶段的循环让对局永不推进（seed 1004 跑满 60000 步仍卡死）。
+    const s = build(['wangchen_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 2005)
+    s.pendingResponseQueue = []
+    s.turnSerial = 7
+    s.turnPhase = TurnPhase.DRAW
+    s.activeGeneralIndex = 0
+    s.deck = [card('an-end1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    const wc = s.generals[3]
+    dealDamage(s, s.generals[0], wc, 1)
+    const ask = findPending(s, 'wangchen_zu_anran')
+    check('岸然：受伤后询问带上 damage 标记',
+        !!ask && pendingCtx(ask).anranKind === 'damage', ask && pendingCtx(ask).anranKind)
+    handleRespond(s, wc.playerId, { action: 'anran_self' } as any)
+    check('岸然：受伤后的结算不重开出牌阶段（阶段与行动者不变）',
+        s.turnPhase === TurnPhase.DRAW && s.activeGeneralIndex === 0,
+        `${s.turnPhase}/${s.activeGeneralIndex}`)
+    check('岸然：受伤后的结算不会排上新的岸然询问',
+        findPending(s, 'wangchen_zu_anran') === undefined, queue(s))
 }
 
 finishChecks('族王沈')

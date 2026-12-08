@@ -15,6 +15,7 @@ import { shuffleInPlace } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, recoverHp } from './base'
 import { askSkill, dealDamage, drawForGeneral, loseHp } from './damage'
+import { registerDamageModifyHook } from './damage-modify-hooks'
 
 const ctxOf = (pending: unknown): Record<string, any> =>
     (pending as { context: Record<string, any> }).context
@@ -904,3 +905,25 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wenpin_yushou', conf
 export function jianyanUsedLabel(general: GeneralInstance, label: string): boolean {
     return (general.jianyanUsed ?? []).includes(label)
 }
+
+// ─────────────────────────────────────────────────────────────
+// 谋吕布 · 无双②（伤害值修正）
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * 无双②：每回合限一次，对方未使用或打出【杀】/【闪】时此【杀】/【决斗】伤害 +1。
+ *
+ * 原为 `damage.ts` 中段的内联块，位置在「凌人之后、绝烈之前」。
+ * 这里单独一个 `wushuang` stage，由核心在原位置调一次；返回增量为 +1。
+ */
+registerDamageModifyHook('wushuang', 10, ({ state, attacker, target, amount, opts, staticDone }) => {
+    if (amount <= 0 || !attacker || attacker === target) return 0
+    if (!(opts?.fromSlash || opts?.fromDuel)) return 0
+    if (!hasSkill(attacker, 'lvbu_mou_wushuang')) return 0
+    if (attacker.wushuangBonusTurn === state.turnSerial) return 0
+    if (staticDone.has('lvbuMouWushuang')) return 0
+    staticDone.add('lvbuMouWushuang')
+    attacker.wushuangBonusTurn = state.turnSerial
+    addLog(state, `【${getGeneralName(attacker)}】【无双】对方未使用【杀】或【闪】，此伤害+1`)
+    return 1
+})

@@ -1,0 +1,489 @@
+/**
+ * 乱斗池第十五批 B（2026-12-08）：张嶷（捐往 / 矢志）、马伦（辩眉 / 营盈）、王濬（踏浪 / 乘流）。
+ *
+ * 口径说明（原文见 generals.ts，差异处在此标注）：
+ *
+ * 捐往（张嶷）——出牌阶段限一次
+ *   - 选一名有手牌的其他角色拼点；拼点后「输家使用拼点牌中的伤害牌或失去 1 点体力」：
+ *     若输家自己的拼点牌是伤害牌（【杀】/【决斗】/【南蛮入侵】/【万箭齐发】/【火攻】），
+ *     可以选「对赢家使用」，否则只能失去 1 点体力；由输家本人二选一。
+ *   - 「此流程重复至你赢」：只要张嶷没赢，就自动用同一名对手再拼一次（不再消耗技能次数）。
+ *   - 【差异】拼点牌已经进弃牌堆，这里按「虚拟牌」结算，不触发实体牌的使用钩子。
+ *
+ * 矢志（张嶷）——锁定技
+ *   - 失去牌后手牌为 0 时：摸 4 张；体力上限 > 1 则减 1 点上限（压当前体力），否则直接结束回合。
+ *   - 【差异】不区分「使用」还是「弃置」，只看失去后手牌数是否为 0。
+ *
+ * 辩眉（马伦）——出牌阶段限一次
+ *   - 目标须手牌数恰好比自己多 1 张；拼点赢后二选一：①摸 1 张；②摸 2 张并令对方收回自己的拼点牌。
+ *   - 「若你赢，你可以再一次发动」：赢后不消耗本阶段次数，可继续发动（最多连开 5 次防死循环）。
+ *
+ * 营盈（马伦）
+ *   - 出牌阶段主动技：把手牌数调整到手牌上限（多则弃、少则摸），然后视为使用一张【杀】。
+ *   - 「因营盈累计摸牌数 > 弃牌数则只能通过弃牌发动」：累计在 `yingyingDraw` / `yingyingDiscard`。
+ *   - 【差异】「视为打出【闪】」没有响应窗口，落地为只调整手牌并写日志，不产生实际【闪】。
+ *
+ * 踏浪（王濬）——摸牌阶段
+ *   - 摸牌阶段入口询问；发动则反复与「手牌比自己多 1 张」的角色交换手牌，直到没有这样的角色，之后不再摸牌。
+ *   - 【差异】交换对象由引擎按「符合差值者」代选，不逐次点目标；不发动时补摸 2 张后进入阶段末。
+ *
+ * 乘流（王濬）——弃牌阶段
+ *   - 弃牌阶段入口询问；发动则与手牌比自己少的角色反复交换，直到手牌不多于上限；
+ *     然后对「期间因交换而减少手牌的其他角色」各造成 1 点伤害，随后直接结束回合。
+ *   - 【差异】不逐次选交换对象，按「手牌最少者优先」代选。
+ */
+import { Card, CardSuit, GameState, GeneralInstance, ResponseType, SkillType, TurnPhase } from 'sgsoffline-shared'
+import { addLog, getHandLimit } from '../game-state'
+import { getGeneralName } from '../generals'
+import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
+import { askChooseTarget, askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
+import { registerCardLostHook } from './card-loss-hooks'
+
+export const ZHANGNI_JUANWANG = 'zhangni_juanwang'
+export const ZHANGNI_SHIZHI = 'zhangni_shizhi'
+export const MALUN_BIANMEI = 'malun_bianmei'
+export const MALUN_YINGYING = 'malun_yingying'
+export const WANGJUN_TALANG = 'wangjun_talang'
+export const WANGJUN_CHENGLIU = 'wangjun_chengliu'
+
+interface Brawl43Deps {
+    drawForGeneral: (state: GameState, general: GeneralInstance, count: number) => Card[]
+    finishTurn: (state: GameState) => void
+    finishDrawPhaseTail: (state: GameState, general: GeneralInstance, skipAction: boolean) => void
+    pindianStart: (
+        state: GameState,
+        initiator: GeneralInstance,
+        opponent: GeneralInstance,
+        skillId: string,
+        skillName: string,
+        extra?: Record<string, unknown>,
+    ) => void
+    useVirtualSlash: (state: GameState, source: GeneralInstance, targetIndex: number, opts?: Record<string, unknown>) => { error: string } | void
+    executeVirtualTrick: (
+        state: GameState,
+        user: GeneralInstance,
+        trick: string,
+        suit: CardSuit,
+        value: number,
+        targetIndices: number[],
+        isVirtual: boolean,
+    ) => void
+    loseHp: (state: GameState, general: GeneralInstance, amount: number, source?: GeneralInstance) => void
+    dealDamage: (state: GameState, attacker: GeneralInstance, target: GeneralInstance, amount: number, cardId?: string, opts?: Record<string, unknown>) => void
+}
+
+const deps: Brawl43Deps = {
+    drawForGeneral: () => [],
+    finishTurn: () => undefined,
+    finishDrawPhaseTail: () => undefined,
+    pindianStart: () => undefined,
+    useVirtualSlash: () => undefined,
+    executeVirtualTrick: () => undefined,
+    loseHp: () => undefined,
+    dealDamage: () => undefined,
+}
+
+export function initBrawl43Skills(d: Brawl43Deps): void {
+    Object.assign(deps, d)
+}
+
+const SLASH_NAMES = ['slash']
+const DAMAGE_TRICKS = ['duel', 'savage_assault', 'archery_attack', 'fire_attack']
+const isDamageCard = (c: Card | undefined): boolean =>
+    !!c && (SLASH_NAMES.includes(c.name) || DAMAGE_TRICKS.includes(c.name))
+
+function drawCards(state: GameState, general: GeneralInstance, n: number): number {
+    const got = deps.drawForGeneral(state, general, n)
+    general.hand.push(...got)
+    return got.length
+}
+
+/** 放弃技能时回到正常弃牌阶段：把超出上限的牌弃掉（按手牌末位） */
+function discardDownToLimit(state: GameState, general: GeneralInstance): void {
+    const limit = getHandLimit(general)
+    let n = 0
+    while (general.hand.length > limit) {
+        const card = general.hand[general.hand.length - 1]
+        const removed = removeCardFromHandOrEquip(state, general, card.id)
+        if ('error' in removed) break
+        card.discardTurn = state.turnSerial
+        state.discard.push(card)
+        n++
+    }
+    if (n > 0) addLog(state, `【${getGeneralName(general)}】弃牌阶段弃置${n}张牌`)
+    deps.finishTurn(state)
+}
+
+/** 使用一张拼点牌当作伤害牌（对指定目标） */
+function usePindianDamageCard(
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targetIndex: number,
+): void {
+    if (SLASH_NAMES.includes(card.name)) {
+        deps.useVirtualSlash(state, user, targetIndex, {})
+        addLog(state, `【${getGeneralName(user)}】将拼点牌【${card.name}】当作【杀】对【${getGeneralName(state.generals[targetIndex])}】使用`)
+        return
+    }
+    deps.executeVirtualTrick(state, user, card.name, card.suit, card.value, [targetIndex], true)
+    addLog(state, `【${getGeneralName(user)}】将拼点牌【${card.name}】对【${getGeneralName(state.generals[targetIndex])}】使用`)
+}
+
+// ─── 捐往 ─────────────────────────────────────────────
+
+const runJuanwang: SkillHandler = (state, general) => {
+    if (!hasSkill(general, ZHANGNI_JUANWANG)) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
+        return { error: '只能在你的出牌阶段发动' }
+    }
+    const phaseKey = currentPhaseKey(state)
+    if (general.juanwangPhase === phaseKey) return { error: '本阶段已发动过【捐往】' }
+    const me = indexOfGeneral(state, general)
+    const candidates = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== me && g.hand.length > 0)
+        .map(({ i }) => i)
+    if (candidates.length === 0) return { error: '没有可以拼点的角色' }
+    general.juanwangPhase = phaseKey
+    askChooseTarget(state, general, `${ZHANGNI_JUANWANG}_target`, '捐往', '选择一名有手牌的角色拼点', candidates, {})
+    return
+}
+registerSkillHandler(ZHANGNI_JUANWANG, runJuanwang)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHANGNI_JUANWANG}_target`, ((state, general, _pending, data) => {
+    state.pendingResponseQueue.shift()
+    const idx = (data.targetIndices ?? [])[0]
+    const target = state.generals[idx]
+    if (!target) return
+    addLog(state, `【${getGeneralName(general)}】发动【捐往】，与【${getGeneralName(target)}】拼点`)
+    deps.pindianStart(state, general, target, ZHANGNI_JUANWANG, '捐往', {})
+}) as ResponseHandler)
+
+/** 拼点结算（pindian.ts 的 switch 调用） */
+export function resolveJuanwang(
+    state: GameState,
+    initiator: GeneralInstance,
+    opponent: GeneralInstance,
+    initiatorCard: Card,
+    _opponentCard: Card | undefined,
+    won: boolean,
+): void {
+    if (won) {
+        addLog(state, `【${getGeneralName(initiator)}】【捐往】拼点赢，流程结束`)
+        return
+    }
+    const options: Array<{ action: string; label: string }> = []
+    if (isDamageCard(initiatorCard)) {
+        options.push({ action: 'juanwang_card', label: `使用拼点牌【${initiatorCard.name}】对【${getGeneralName(opponent)}】使用` })
+    }
+    options.push({ action: 'juanwang_hp', label: '失去 1 点体力' })
+    askSkill(state, initiator, `${ZHANGNI_JUANWANG}_pay`, '捐往',
+        '你拼点没赢：使用拼点牌中的伤害牌，或失去 1 点体力（之后继续拼点）', {
+        options,
+        juanwangLoserCardId: initiatorCard.id,
+        juanwangWinnerIndex: indexOfGeneral(state, opponent),
+        juanwangOpponentIndex: indexOfGeneral(state, opponent),
+    })
+    addLog(state, `【${getGeneralName(initiator)}】【捐往】拼点没赢，由输家选择代价`)
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHANGNI_JUANWANG}_pay`, ((state, general, pending, data) => {
+    const ctx = pending.context as unknown as Record<string, unknown>
+    const action = String(data.action ?? '')
+    state.pendingResponseQueue.shift()
+    if (action === 'juanwang_card') {
+        const cardId = ctx.juanwangLoserCardId as string | undefined
+        const i = state.discard.findIndex((c) => c.id === cardId)
+        const card = i >= 0 ? state.discard.splice(i, 1)[0] : undefined
+        const winnerIdx = ctx.juanwangWinnerIndex as number
+        if (card && state.generals[winnerIdx]) {
+            usePindianDamageCard(state, general, card, winnerIdx)
+            state.discard.push(card)
+        }
+    } else {
+        deps.loseHp(state, general, 1)
+        addLog(state, `【${getGeneralName(general)}】【捐往】失去 1 点体力`)
+    }
+    // 输家是张嶷本人：继续与同一对手拼点
+    const myIdx = indexOfGeneral(state, general)
+    if (myIdx === ctx.juanwangOpponentIndex) {
+        const target = state.generals[myIdx]
+        if (target && general.alive && target.alive) {
+            deps.pindianStart(state, general, target, ZHANGNI_JUANWANG, '捐往', {})
+        }
+    }
+}) as ResponseHandler)
+
+// ─── 矢志 ─────────────────────────────────────────────
+
+registerCardLostHook((state, owner, cards) => {
+    if (!hasSkill(owner, ZHANGNI_SHIZHI)) return
+    if (owner.hand.length !== 0 || cards.length === 0) return
+    if (typeof owner.shizhiTurn === 'number' && owner.shizhiTurn === state.turnSerial) return
+    owner.shizhiTurn = state.turnSerial
+    addLog(state, `【${getGeneralName(owner)}】失去最后手牌，发动【矢志】摸 4 张牌`)
+    drawCards(state, owner, 4)
+    if (owner.maxHp > 1) {
+        owner.maxHp -= 1
+        if (owner.hp > owner.maxHp) owner.hp = owner.maxHp
+        addLog(state, `【${getGeneralName(owner)}】【矢志】减 1 点体力上限（${owner.maxHp}）`)
+    } else {
+        addLog(state, `【${getGeneralName(owner)}】【矢志】体力上限已为 1，结束回合`)
+        deps.finishTurn(state)
+    }
+})
+
+// ─── 辩眉 ─────────────────────────────────────────────
+
+function bianmeiCandidates(state: GameState, me: GeneralInstance): number[] {
+    const myIdx = indexOfGeneral(state, me)
+    return state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== myIdx && g.hand.length === me.hand.length + 1)
+        .map(({ i }) => i)
+}
+
+const runBianmei: SkillHandler = (state, general) => {
+    if (!hasSkill(general, MALUN_BIANMEI)) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
+        return { error: '只能在你的出牌阶段发动' }
+    }
+    const phaseKey = currentPhaseKey(state)
+    const chained = (general.bianmeiChain ?? 0) > 0
+    if (general.bianmeiPhase === phaseKey && !chained) return { error: '本阶段已发动过【辩眉】' }
+    if ((general.bianmeiChain ?? 0) >= 5) return { error: '【辩眉】连开次数已达上限' }
+    const candidates = bianmeiCandidates(state, general)
+    if (candidates.length === 0) return { error: '没有手牌恰好比你多 1 张的角色' }
+    general.bianmeiPhase = phaseKey
+    askChooseTarget(state, general, `${MALUN_BIANMEI}_target`, '辩眉', '选择一名手牌比你多 1 张的角色拼点', candidates, {})
+    return
+}
+registerSkillHandler(MALUN_BIANMEI, runBianmei)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${MALUN_BIANMEI}_target`, ((state, general, _pending, data) => {
+    state.pendingResponseQueue.shift()
+    const idx = (data.targetIndices ?? [])[0]
+    const target = state.generals[idx]
+    if (!target) return
+    addLog(state, `【${getGeneralName(general)}】发动【辩眉】，与【${getGeneralName(target)}】拼点`)
+    deps.pindianStart(state, general, target, MALUN_BIANMEI, '辩眉', {})
+}) as ResponseHandler)
+
+/** 拼点结算（pindian.ts 的 switch 调用） */
+export function resolveBianmei(
+    state: GameState,
+    initiator: GeneralInstance,
+    opponent: GeneralInstance,
+    _initiatorCard: Card,
+    opponentCard: Card | undefined,
+    won: boolean,
+): void {
+    if (!won) {
+        initiator.bianmeiChain = 0
+        addLog(state, `【${getGeneralName(initiator)}】【辩眉】拼点没赢，本阶段结束`)
+        return
+    }
+    initiator.bianmeiChain = (initiator.bianmeiChain ?? 0) + 1
+    askSkill(state, initiator, `${MALUN_BIANMEI}_win`, '辩眉', '拼点赢：选择一项', {
+        options: [
+            { action: 'bianmei_draw1', label: '摸 1 张牌' },
+            { action: 'bianmei_draw2', label: `摸 2 张牌，令【${getGeneralName(opponent)}】收回拼点牌` },
+        ],
+        bianmeiOpponentIndex: indexOfGeneral(state, opponent),
+        bianmeiOpponentCardId: opponentCard?.id,
+    })
+}
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${MALUN_BIANMEI}_win`, ((state, general, pending, data) => {
+    const ctx = pending.context as unknown as Record<string, unknown>
+    const action = String(data.action ?? '')
+    state.pendingResponseQueue.shift()
+    if (action === 'bianmei_draw1') {
+        addLog(state, `【${getGeneralName(general)}】【辩眉】摸 1 张牌`)
+        drawCards(state, general, 1)
+        return
+    }
+    if (action === 'bianmei_draw2') {
+        addLog(state, `【${getGeneralName(general)}】【辩眉】摸 2 张牌，对方收回拼点牌`)
+        drawCards(state, general, 2)
+        const target = state.generals[ctx.bianmeiOpponentIndex as number]
+        const cardId = ctx.bianmeiOpponentCardId as string | undefined
+        if (target && cardId) {
+            const i = state.discard.findIndex((c) => c.id === cardId)
+            if (i >= 0) {
+                const card = state.discard.splice(i, 1)[0]
+                target.hand.push(card)
+                addLog(state, `【${getGeneralName(target)}】收回拼点牌【${card.name}】`)
+            }
+        }
+    }
+}) as ResponseHandler)
+
+// ─── 营盈 ─────────────────────────────────────────────
+
+const runYingying: SkillHandler = (state, general) => {
+    if (!hasSkill(general, MALUN_YINGYING)) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
+        return { error: '只能在你的出牌阶段发动' }
+    }
+    const limit = getHandLimit(general)
+    const hand = general.hand.length
+    if (hand === limit) return { error: '手牌数已等于手牌上限' }
+    const drawn = general.yingyingDraw ?? 0
+    const dumped = general.yingyingDiscard ?? 0
+    const options: Array<{ action: string; label: string }> = []
+    if (hand > limit) options.push({ action: 'yingying_down', label: `弃置${hand - limit}张牌至上限${limit}，视为使用【杀】` })
+    if (hand < limit && drawn <= dumped) options.push({ action: 'yingying_up', label: `摸${limit - hand}张牌至上限${limit}，视为使用【杀】` })
+    if (options.length === 0) return { error: '因【营盈】累计摸牌多于弃牌，只能通过弃牌发动' }
+    options.push({ action: 'decline', label: '不发动' })
+    askSkill(state, general, `${MALUN_YINGYING}_use`, '营盈', '调整手牌数至手牌上限，视为使用一张【杀】', { options })
+    return
+}
+registerSkillHandler(MALUN_YINGYING, runYingying)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${MALUN_YINGYING}_use`, ((state, general, _pending, data) => {
+    const action = String(data.action ?? '')
+    state.pendingResponseQueue.shift()
+    if (!action.startsWith('yingying_')) return
+    const limit = getHandLimit(general)
+    if (action === 'yingying_down') {
+        let n = 0
+        while (general.hand.length > limit) {
+            const card = general.hand[general.hand.length - 1]
+            const removed = removeCardFromHandOrEquip(state, general, card.id)
+            if ('error' in removed) break
+            card.discardTurn = state.turnSerial
+            state.discard.push(card)
+            n++
+        }
+        general.yingyingDiscard = (general.yingyingDiscard ?? 0) + n
+        addLog(state, `【${getGeneralName(general)}】【营盈】弃置${n}张牌至上限${limit}，视为使用【杀】`)
+    } else {
+        const n = limit - general.hand.length
+        const got = drawCards(state, general, n)
+        general.yingyingDraw = (general.yingyingDraw ?? 0) + got
+        addLog(state, `【${getGeneralName(general)}】【营盈】摸${got}张牌至上限${limit}，视为使用【杀】`)
+    }
+    // 视为使用【杀】：有合法目标就出刀（对象由引擎代选）
+    const myIdx = indexOfGeneral(state, general)
+    const targets = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== myIdx)
+        .map(({ i }) => i)
+    if (targets.length > 0) deps.useVirtualSlash(state, general, targets[0], {})
+}) as ResponseHandler)
+
+// ─── 踏浪 ─────────────────────────────────────────────
+
+function talangCandidates(state: GameState, me: GeneralInstance): number[] {
+    const myIdx = indexOfGeneral(state, me)
+    return state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== myIdx && g.hand.length === me.hand.length + 1)
+        .sort((a, b) => b.g.hand.length - a.g.hand.length)
+        .map(({ i }) => i)
+}
+
+function swapHands(a: GeneralInstance, b: GeneralInstance): void {
+    const tmp = a.hand
+    a.hand = b.hand
+    b.hand = tmp
+}
+
+/** 摸牌阶段入口：踏浪（返回 true 表示已接管摸牌阶段） */
+export function maybeWangjunTalang(state: GameState, general: GeneralInstance, skipAction: boolean): boolean {
+    if (!hasSkill(general, WANGJUN_TALANG)) return false
+    if (talangCandidates(state, general).length === 0) return false
+    askSkill(state, general, `${WANGJUN_TALANG}_use`, '踏浪',
+        '改为与手牌比你多 1 张的角色交换手牌（可重复）？', {
+        options: [
+            { action: 'talang_yes', label: '发动：交换手牌' },
+            { action: 'decline', label: '不发动' },
+        ],
+        talangSkipAction: skipAction,
+    })
+    return true
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${WANGJUN_TALANG}_use`, ((state, general, pending, data) => {
+    const ctx = pending.context as unknown as Record<string, unknown>
+    const action = String(data.action ?? '')
+    state.pendingResponseQueue.shift()
+    const skipAction = !!ctx.talangSkipAction
+    if (action !== 'talang_yes') {
+        drawCards(state, general, 2)
+        deps.finishDrawPhaseTail(state, general, skipAction)
+        return
+    }
+    let rounds = 0
+    while (rounds < 4) {
+        const candidates = talangCandidates(state, general)
+        if (candidates.length === 0) break
+        const target = state.generals[candidates[0]]
+        const before = general.hand.length
+        swapHands(general, target)
+        addLog(state, `【${getGeneralName(general)}】【踏浪】与【${getGeneralName(target)}】交换手牌（${before} ↔ ${general.hand.length}）`)
+        rounds++
+    }
+    deps.finishDrawPhaseTail(state, general, skipAction)
+}) as ResponseHandler)
+
+// ─── 乘流 ─────────────────────────────────────────────
+
+/** 弃牌阶段入口：乘流（返回 true 表示已接管弃牌阶段） */
+export function maybeWangjunChengliu(state: GameState, general: GeneralInstance): boolean {
+    if (!hasSkill(general, WANGJUN_CHENGLIU)) return false
+    const limit = getHandLimit(general)
+    if (general.hand.length <= limit) return false
+    const candidates = state.generals.filter((g) => g.alive && g !== general && g.hand.length < general.hand.length)
+    if (candidates.length === 0) return false
+    askSkill(state, general, `${WANGJUN_CHENGLIU}_use`, '乘流',
+        '改为与手牌比你少的角色交换手牌至不多于上限，然后对期间失去牌的其他角色各造成 1 点伤害？', {
+        options: [
+            { action: 'chengliu_yes', label: '发动：交换手牌并造成伤害' },
+            { action: 'decline', label: '不发动' },
+        ],
+    })
+    return true
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${WANGJUN_CHENGLIU}_use`, ((state, general, _pending, data) => {
+    const action = String(data.action ?? '')
+    state.pendingResponseQueue.shift()
+    if (action !== 'chengliu_yes') {
+        // 放弃：回到正常弃牌阶段，弃到上限后结束回合
+        discardDownToLimit(state, general)
+        return
+    }
+    const limit = getHandLimit(general)
+    const lost: GeneralInstance[] = []
+    let rounds = 0
+    while (general.hand.length > limit && rounds < 5) {
+        const candidates = state.generals
+            .filter((g) => g.alive && g !== general && g.hand.length < general.hand.length)
+            .sort((a, b) => a.hand.length - b.hand.length)
+        if (candidates.length === 0) break
+        const target = candidates[0]
+        const before = target.hand.length
+        swapHands(general, target)
+        if (target.hand.length < before) lost.push(target)
+        addLog(state, `【${getGeneralName(general)}】【乘流】与【${getGeneralName(target)}】交换手牌至${general.hand.length}张`)
+        rounds++
+    }
+    for (const g of lost) {
+        if (!g.alive) continue
+        deps.dealDamage(state, general, g, 1)
+        addLog(state, `【${getGeneralName(general)}】【乘流】对【${getGeneralName(g)}】造成 1 点伤害`)
+    }
+    deps.finishTurn(state)
+}) as ResponseHandler)
+
+export const BRAWL43_SKILL_TYPES: Record<string, SkillType> = {
+    [ZHANGNI_JUANWANG]: SkillType.ACTIVE,
+    [ZHANGNI_SHIZHI]: SkillType.LOCKED,
+    [MALUN_BIANMEI]: SkillType.ACTIVE,
+    [MALUN_YINGYING]: SkillType.ACTIVE,
+    [WANGJUN_TALANG]: SkillType.ACTIVE,
+    [WANGJUN_CHENGLIU]: SkillType.ACTIVE,
+}

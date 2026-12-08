@@ -4,8 +4,10 @@
  * 本文件是"局外"的一层：它决定下一场战斗的敌人、我方入场状态（体力 / 技能 / 战法 / 消耗品）
  * 以及关卡胜负条件，战斗本身交给 roguelike-battle。
  */
-import { Card } from 'sgsoffline-shared'
-import { GENERALS, getGeneralById, getGeneralPool, getSkillDefById } from '../../engine/generals'
+import { Card, SkillType } from 'sgsoffline-shared'
+import { cardDisplayName, valueName } from '../../engine/card-utils'
+import { GENERALS, getGeneralById, getGeneralPool, getSkillDefById, type GeneralPoolVersion } from '../../engine/generals'
+import { archetypeOf, type ArchetypeCategory } from '../../engine/general-archetypes'
 import { randomInt, setRandomSeed, shuffleInPlace } from '../../engine/rng'
 import {
     addCardToDeck,
@@ -20,7 +22,18 @@ import type { EnemyMods, PhaseShiftSpec, TacticEffects, VictoryKind, VictorySpec
 import { ENEMY_TACTICS, KILL_VICTORY } from './roguelike-battle'
 import { ActMap, generateActMap, MapNode, nextNodes, nodeById, progressOf } from './roguelike-map'
 
-export type Difficulty = 1 | 2 | 3 | 4 | 5 | 6
+export type Difficulty = 0 | 1 | 2 | 3 | 4 | 5 | 6
+
+/** 开局难度说明：从 0 起逐级累积，界面与大厅难度弹窗共用 */
+export const DIFFICULTY_DESC: Record<Difficulty, string> = {
+    0: '每场战斗结束后，己方所有武将回复 1 点体力',
+    1: '敌人初始手牌 +1',
+    2: '追加：敌方摸牌阶段 +1',
+    3: '追加：敌全体体力上限 +1',
+    4: '追加：精英与首领多一个随机战法',
+    5: '追加：狂暴阈值提前 1 轮',
+    6: '追加：首领战封印我方一个技能',
+}
 
 export interface DifficultyModifiers {
     enemyExtraHand: number
@@ -49,29 +62,33 @@ export function frenzyThreshold(difficulty: Difficulty): number {
     return 8 - difficultyModifiers(difficulty).frenzyThresholdDelta
 }
 
-/** 节点金币收入：多打战斗一层约 400–500，避战约 200–300 */
+/** 节点金币收入：多打战斗一层约 500，避战约 340–480（§11.1） */
 export const GOLD_BY_NODE = {
-    battle: 50,
-    elite: 100,
-    boss: 150,
+    battle: 30,
+    elite: 70,
+    boss: 120,
     event: 30,
     camp: 0,
     shop: 0,
     chest: 0,
 } as const
 
-/** 营地 / 商店的价目：大件 180–300，小件 50–150 */
+/** 商店价目（§11.2）：普通 50–120，稀有 160–260；战法单价已上调，事件求策同价 */
 export const PRICES = {
-    remove: 50,
-    add: 100,
-    upgrade: 100,
-    tactic: 100,
+    remove: 60,
+    removeFirst: 48,
+    add: 50,
+    upgrade: 90,
+    tactic: 120,
     rareTactic: 200,
-    skill: 200,
+    skill: 180,
+    rareSkill: 260,
     recruit: 100,
-    rareRecruit: 200,
-    equip: 100,
-    hand: 100,
+    rareRecruit: 160,
+    equip: 60,
+    rareEquip: 100,
+    hand: 50,
+    rareHand: 90,
 } as const
 
 export interface Consumable {
@@ -134,103 +151,139 @@ function consumeOneBattle(run: RunState): void {
     }
 }
 
-/** 战法（§5.3）。稀有度决定商店定价：普通 100，稀有 200 */
+/** 战法六类：开局流派倾向与构筑短板都按这一维加权 */
+export type TacticCategory = '输出' | '防御' | '续航' | '控制' | '牌堆' | '经济'
+
+export const TACTIC_CATEGORIES: TacticCategory[] = ['输出', '防御', '续航', '控制', '牌堆', '经济']
+
+/** 开局流派：由主将的既有流派与初始战法隐式推导；均衡不加成 */
+export type TacticBias = TacticCategory | '均衡'
+
+/** 主将既有流派 → 战法流派。不新增第二套武将标签，直接复用 general-archetypes。 */
+const ARCHETYPE_TACTIC: Record<ArchetypeCategory, TacticBias> = {
+    菜刀: '输出',
+    直伤: '输出',
+    控制: '控制',
+    防御: '防御',
+    回复: '续航',
+    牌差: '牌堆',
+    辅助: '牌堆',
+    特殊: '均衡',
+}
+
+/** 主将的隐性流派倾向；没有流派数据的武将按均衡处理 */
+export function tacticAffinityOf(generalId: string): TacticBias {
+    const archetype = archetypeOf(generalId)
+    return archetype ? ARCHETYPE_TACTIC[archetype.category] : '均衡'
+}
+
+/** 战法（§5.3）。稀有度决定商店定价：普通 120，稀有 200 */
 export interface Tactic {
     key: string
     label: string
     desc: string
+    category: TacticCategory
     rarity?: 'common' | 'rare'
 }
 
 export const TACTICS: Tactic[] = [
-    { key: 'danliang', label: '胆量剥夺', desc: '敌方每名角色每回合出【杀】次数 -1（最低 1 次）' },
-    { key: 'geshan', label: '隔山打牛', desc: '敌方防具对我方的【杀】失效' },
-    { key: 'yizhan', label: '以战养战', desc: '击杀一名敌方角色后回复 1 点体力' },
-    { key: 'shiqiduo', label: '士气剥夺', desc: '全体敌人最大体力 -1（至少保留 1 点）' },
-    { key: 'houqin', label: '招募后勤', desc: '起始手牌 -2，每回合摸牌阶段额外摸 1 张' },
-    { key: 'qianlong', label: '潜龙在渊', desc: '每有一个空战法槽，出【杀】次数 +1（原型按常驻 +1 结算）' },
-    { key: 'cuixue', label: '淬血', desc: '每轮首次【杀】造成伤害后摸 1 张牌' },
-    { key: 'tunliang', label: '屯粮积草', desc: '每场战斗开始时，我方全体各摸 1 张牌' },
-    { key: 'pofu', label: '破釜沉舟', desc: '我方体力为 1 的角色造成的伤害 +1', rarity: 'rare' },
-    { key: 'kongcheng', label: '空城之计', desc: '我方没有手牌的角色受到的伤害 -1', rarity: 'rare' },
-    { key: 'yanxing', label: '严刑峻法', desc: '每名敌方角色首次受伤时，该伤害 +1', rarity: 'rare' },
-    { key: 'anbing', label: '按兵不动', desc: '第一轮内敌方不能使用【杀】', rarity: 'rare' },
-    { key: 'fanke', label: '反客为主', desc: '敌方角色阵亡时，我方全体各摸 1 张牌', rarity: 'rare' },
-    { key: 'aibing', label: '哀兵必胜', desc: '我方角色阵亡时，其余我方角色各摸 2 张牌', rarity: 'rare' },
-    { key: 'jianbi', label: '坚壁清野', desc: '我方有防具的角色受到的【杀】伤害 -1', rarity: 'rare' },
-    { key: 'weiwu', label: '围魏救赵', desc: '伤害来源手牌不少于 3 张时，我方受到的伤害 -1', rarity: 'rare' },
-    { key: 'yiyi', label: '以逸待劳', desc: '我方角色回合内未出【杀】，回合结束摸 1 张牌' },
-    { key: 'jiaobing', label: '骄兵之计', desc: '敌方角色回合内首次造成伤害后，本回合手牌上限 -1', rarity: 'rare' },
-    { key: 'binggui', label: '兵贵神速', desc: '第一轮我方【杀】无距离限制' },
-    { key: 'huogong', label: '火烧连营', desc: '我方【火杀】造成伤害时，对另一名敌方造成 1 点火焰伤害', rarity: 'rare' },
-    { key: 'beishui', label: '背水一战', desc: '整局我方全体体力上限 -1，但【杀】伤害 +1', rarity: 'rare' },
-    { key: 'caomu', label: '草木皆兵', desc: '敌方摸牌阶段 +1，但初始手牌 -1', rarity: 'rare' },
-    { key: 'kaoshang', label: '犒赏三军', desc: '每轮结束时，手牌最少的我方角色摸 1 张牌' },
-    { key: 'dongfeng', label: '借东风', desc: '战斗开始时，我方全体各获得 1 张【闪】' },
-    { key: 'jiaguang', label: '甲光向日', desc: '我方装备区有防具的角色摸牌阶段多摸 1 张' },
-    { key: 'fuxu', label: '抚恤', desc: '有休整机制的战役里，休整回合数 -1' },
-    { key: 'jianzheng', label: '简政', desc: '商店所有商品价格 -20%' },
-    { key: 'tuntian', label: '屯田', desc: '每场战斗胜利额外获得 15 金币' },
-    { key: 'beicheng', label: '背城借一', desc: '我方全体手牌上限 -1，但每轮首次【杀】伤害 +1', rarity: 'rare' },
-    { key: 'kongying', label: '空营', desc: '我方角色阵亡时，对敌方全体各造成 1 点伤害', rarity: 'rare' },
-    { key: 'xianzhen', label: '陷阵', desc: '我方对体力值高于自己的敌方使用【杀】伤害 +1', rarity: 'rare' },
-    { key: 'duanliang', label: '断粮', desc: '敌方摸牌阶段摸牌数 -1（最低 1 张）', rarity: 'rare' },
-    { key: 'yibing', label: '疑兵之计', desc: '敌方每回合首张【杀】需弃 1 张牌，否则该【杀】无效', rarity: 'rare' },
-    { key: 'chenhuo', label: '趁火打劫', desc: '敌方受到火焰伤害时，我方手牌最少者摸 1 张牌', rarity: 'rare' },
-    { key: 'xiansheng', label: '先声夺人', desc: '战斗开始时，敌方每名角色随机弃 1 张手牌', rarity: 'rare' },
-    { key: 'jieying', label: '结营', desc: '我方角色受伤后，其下个回合开始回复 1 点体力' },
-    { key: 'yexi', label: '夜袭', desc: '第 1 个己方轮次内，我方【杀】伤害 +1' },
-    { key: 'junxie', label: '军械整备', desc: '装备区有武器的我方角色回合开始摸 1 张牌' },
-    { key: 'haoling', label: '号令三军', desc: '手牌少于体力值的我方角色回合开始摸 1 张牌' },
-    { key: 'fenghuo', label: '烽火', desc: '我方【杀】造成伤害后，目标随机弃 1 张手牌', rarity: 'rare' },
-    { key: 'kaojun', label: '犒军', desc: '每场战斗胜利后，我方全体回复 1 点体力' },
-    { key: 'shuiyan', label: '水淹七军', desc: '造成伤害时，若目标有防具则该伤害 +1 并弃置其防具', rarity: 'rare' },
-    { key: 'yisha', label: '以杀止杀', desc: '我方【杀】被【闪】抵消后摸 1 张牌（每个己方轮次限一次）', rarity: 'rare' },
-    { key: 'wengzhong', label: '瓮中捉鳖', desc: '对没有手牌的敌方造成的伤害 +1', rarity: 'rare' },
-    { key: 'tiesuo', label: '铁索横江', desc: '我方【铁索连环】结算后，额外横置一名敌方角色', rarity: 'rare' },
-    { key: 'bingbuyanzha', label: '兵不厌诈', desc: '我方【无懈可击】成功抵消或反制后摸 1 张牌' },
-    { key: 'wangmei', label: '望梅止渴', desc: '我方角色回合开始时，若体力未满则摸 1 张牌' },
-    { key: 'tuibi', label: '退避三舍', desc: '第一轮内，敌方对我方使用【杀】时距离 +1' },
-    { key: 'paozhuan', label: '抛砖引玉', desc: '我方角色成功闪避【杀】后摸 1 张牌' },
-    { key: 'lianhuan', label: '连环计', desc: '我方使用【铁索连环】结算后摸 1 张牌' },
-    { key: 'zengbing', label: '增兵减灶', desc: '我方手牌上限 +1，但摸牌阶段 -1' },
-    { key: 'fudi', label: '釜底抽薪', desc: '每个敌方角色的首个回合，其摸牌阶段 -2' },
-    { key: 'lidai', label: '李代桃僵', desc: '我方角色阵亡时，体力最低的另一名我方角色回复 1 点体力' },
-    { key: 'siliang', label: '四两拨千斤', desc: '我方角色闪避【杀】后，该【杀】的使用者弃 1 张手牌（每己方轮次一次）', rarity: 'rare' },
-    { key: 'qinzei', label: '擒贼擒王', desc: '对敌方体力上限最高的角色造成的伤害 +1', rarity: 'rare' },
-    { key: 'diaohu', label: '调虎离山', desc: '第一轮内，座次最靠前的一名敌方角色使用牌只能以自己为目标', rarity: 'rare' },
-    { key: 'simian', label: '四面楚歌', desc: '敌方角色回合开始时若没有手牌，受到 1 点伤害', rarity: 'rare' },
-    { key: 'guanmen', label: '关门捉贼', desc: '每个己方轮次限一次：我方【杀】不能被【闪】响应', rarity: 'rare' },
-    { key: 'andu', label: '暗度陈仓', desc: '每场战斗首次【杀】无距离限制且不计入次数', rarity: 'rare' },
-    { key: 'woxin', label: '卧薪尝胆', desc: '我方全体体力上限 -1；此后每胜一场战斗，随机一名我方武将体力上限永久 +1（不超过 5）', rarity: 'rare' },
-    { key: 'qingbing', label: '轻兵疾进', desc: '己方角色的手牌数小于体力值时，造成的伤害 +1' },
-    { key: 'juechu', label: '绝处逢生', desc: '己方角色于回合外失去最后一张手牌后，摸 1 张牌' },
-    { key: 'yushi', label: '玉石俱焚', desc: '每轮首次有己方角色受到伤害后，对所有敌方角色各造成 1 点伤害', rarity: 'rare' },
-    { key: 'houji', label: '厚积薄发', desc: '己方角色手牌上限 +X（X 为本回合摸牌阶段摸牌数的一半）' },
-    { key: 'kunshou', label: '困兽犹斗', desc: '己方角色体力值小于等于 2 时，造成的伤害 +1' },
-    { key: 'liaoshi', label: '料事如神', desc: '敌方角色于判定阶段判定时，所有己方角色摸 1 张牌', rarity: 'rare' },
-    { key: 'yinshi', label: '因势利导', desc: '己方角色的技能直接造成伤害时，此伤害 +1', rarity: 'rare' },
-    { key: 'yizhi', label: '以夷制夷', desc: '己方角色的【南蛮入侵】伤害 +1' },
-    { key: 'yongguan', label: '勇冠三军', desc: '己方角色的【决斗】伤害 +1' },
-    { key: 'suojiang', label: '锁江连舟', desc: '己方角色使用【铁索连环】可以指定任意名角色为目标', rarity: 'rare' },
-    { key: 'juxian', label: '据险观变', desc: '敌方角色于其回合没有对其他角色使用过牌时，所有己方角色摸 1 张牌' },
-    { key: 'yangjing', label: '养精蓄锐', desc: '己方角色回复体力后，摸 1 张牌' },
-    { key: 'yixue', label: '以血还血', desc: '己方角色回复体力后，对随机一名敌方角色造成 1 点伤害' },
-    { key: 'cangfeng', label: '藏锋敛锐', desc: '己方角色满体力时可以使用【桃】，改为增加 1 点护甲；手牌上限 +护甲数', rarity: 'rare' },
+    { key: 'danliang', label: '胆量剥夺', desc: '敌方每名角色每回合出【杀】次数 -1（最低 1 次）', category: '控制' },
+    { key: 'geshan', label: '隔山打牛', desc: '敌方防具对我方的【杀】失效', category: '输出' },
+    { key: 'yizhan', label: '以战养战', desc: '击杀一名敌方角色后回复 1 点体力', category: '续航' },
+    { key: 'shiqiduo', label: '士气剥夺', desc: '全体敌人最大体力 -1（至少保留 1 点）', category: '控制' },
+    { key: 'houqin', label: '招募后勤', desc: '起始手牌 -2，每回合摸牌阶段额外摸 1 张', category: '牌堆' },
+    { key: 'qianlong', label: '潜龙在渊', desc: '每有一个空装备区，出【杀】次数 +1（最多 +5）', category: '输出' },
+    { key: 'cuixue', label: '淬血', desc: '每轮首次【杀】造成伤害后摸 1 张牌', category: '续航' },
+    { key: 'tunliang', label: '屯粮积草', desc: '每场战斗开始时，我方全体各摸 1 张牌', category: '牌堆' },
+    { key: 'pofu', label: '破釜沉舟', desc: '我方体力为 1 的角色造成的伤害 +1', category: '输出', rarity: 'rare' },
+    { key: 'kongcheng', label: '空城之计', desc: '我方没有手牌的角色受到的伤害 -1', category: '防御', rarity: 'rare' },
+    { key: 'yanxing', label: '严刑峻法', desc: '每名敌方角色首次受伤时，该伤害 +1', category: '输出', rarity: 'rare' },
+    { key: 'anbing', label: '按兵不动', desc: '第一轮内敌方不能使用【杀】', category: '控制', rarity: 'rare' },
+    { key: 'fanke', label: '反客为主', desc: '敌方角色阵亡时，我方全体各摸 1 张牌', category: '牌堆', rarity: 'rare' },
+    { key: 'aibing', label: '哀兵必胜', desc: '我方角色阵亡时，其余我方角色各摸 2 张牌', category: '牌堆', rarity: 'rare' },
+    { key: 'jianbi', label: '坚壁清野', desc: '我方有防具的角色受到的【杀】伤害 -1', category: '防御', rarity: 'rare' },
+    { key: 'weiwu', label: '围魏救赵', desc: '伤害来源手牌不少于 3 张时，我方受到的伤害 -1', category: '防御', rarity: 'rare' },
+    { key: 'yiyi', label: '以逸待劳', desc: '我方角色回合内未出【杀】，回合结束摸 1 张牌', category: '牌堆' },
+    { key: 'jiaobing', label: '骄兵之计', desc: '敌方角色回合内首次造成伤害后，本回合手牌上限 -1', category: '控制', rarity: 'rare' },
+    { key: 'binggui', label: '兵贵神速', desc: '第一轮我方【杀】无距离限制', category: '输出' },
+    { key: 'huogong', label: '火烧连营', desc: '我方【火杀】造成伤害时，对另一名敌方造成 1 点火焰伤害', category: '输出', rarity: 'rare' },
+    { key: 'beishui', label: '背水一战', desc: '整局我方全体体力上限 -1，但【杀】伤害 +1', category: '输出', rarity: 'rare' },
+    { key: 'caomu', label: '草木皆兵', desc: '敌方摸牌阶段 +1，但初始手牌 -1', category: '牌堆', rarity: 'rare' },
+    { key: 'kaoshang', label: '犒赏三军', desc: '每轮结束时，手牌最少的我方角色摸 1 张牌', category: '牌堆' },
+    { key: 'dongfeng', label: '借东风', desc: '战斗开始时，我方全体各获得 1 张【闪】', category: '防御' },
+    { key: 'jiaguang', label: '甲光向日', desc: '我方装备区有防具的角色摸牌阶段多摸 1 张', category: '牌堆' },
+    { key: 'fuxu', label: '抚恤', desc: '有休整机制的战役里，休整回合数 -1', category: '经济' },
+    { key: 'jianzheng', label: '简政', desc: '商店所有商品价格 -20%', category: '经济' },
+    { key: 'tuntian', label: '屯田', desc: '每场战斗胜利额外获得 15 金币', category: '经济' },
+    { key: 'beicheng', label: '背城借一', desc: '我方全体手牌上限 -1，但每轮首次【杀】伤害 +1', category: '输出', rarity: 'rare' },
+    { key: 'kongying', label: '空营', desc: '我方角色阵亡时，对敌方全体各造成 1 点伤害', category: '输出', rarity: 'rare' },
+    { key: 'xianzhen', label: '陷阵', desc: '我方对体力值高于自己的敌方使用【杀】伤害 +1', category: '输出', rarity: 'rare' },
+    { key: 'duanliang', label: '断粮', desc: '敌方摸牌阶段摸牌数 -1（最低 1 张）', category: '控制', rarity: 'rare' },
+    { key: 'yibing', label: '疑兵之计', desc: '敌方每回合首张【杀】需弃 1 张牌，否则该【杀】无效', category: '控制', rarity: 'rare' },
+    { key: 'chenhuo', label: '趁火打劫', desc: '敌方受到火焰伤害时，我方手牌最少者摸 1 张牌', category: '牌堆', rarity: 'rare' },
+    { key: 'xiansheng', label: '先声夺人', desc: '战斗开始时，敌方每名角色随机弃 1 张手牌', category: '控制', rarity: 'rare' },
+    { key: 'jieying', label: '结营', desc: '我方角色受伤后，其下个回合开始回复 1 点体力', category: '续航' },
+    { key: 'yexi', label: '夜袭', desc: '第 1 个己方轮次内，我方【杀】伤害 +1', category: '输出' },
+    { key: 'junxie', label: '军械整备', desc: '装备区有武器的我方角色回合开始摸 1 张牌', category: '牌堆' },
+    { key: 'haoling', label: '号令三军', desc: '手牌少于体力值的我方角色回合开始摸 1 张牌', category: '牌堆' },
+    { key: 'fenghuo', label: '烽火', desc: '我方【杀】造成伤害后，目标随机弃 1 张手牌', category: '控制', rarity: 'rare' },
+    { key: 'kaojun', label: '犒军', desc: '每场战斗胜利后，我方全体回复 1 点体力', category: '续航' },
+    { key: 'shuiyan', label: '水淹七军', desc: '造成伤害时，若目标有防具则该伤害 +1 并弃置其防具', category: '输出', rarity: 'rare' },
+    { key: 'yisha', label: '以杀止杀', desc: '我方【杀】被【闪】抵消后摸 1 张牌（每个己方轮次限一次）', category: '牌堆', rarity: 'rare' },
+    { key: 'wengzhong', label: '瓮中捉鳖', desc: '对没有手牌的敌方造成的伤害 +1', category: '输出', rarity: 'rare' },
+    { key: 'tiesuo', label: '铁索横江', desc: '我方【铁索连环】结算后，额外横置一名敌方角色', category: '控制', rarity: 'rare' },
+    { key: 'bingbuyanzha', label: '兵不厌诈', desc: '我方【无懈可击】成功抵消或反制后摸 1 张牌', category: '牌堆' },
+    { key: 'wangmei', label: '望梅止渴', desc: '我方角色回合开始时，若体力未满则摸 1 张牌', category: '牌堆' },
+    { key: 'tuibi', label: '退避三舍', desc: '第一轮内，敌方角色对我方角色使用【杀】的距离 +1', category: '防御' },
+    { key: 'paozhuan', label: '抛砖引玉', desc: '我方角色成功闪避【杀】后摸 1 张牌', category: '牌堆' },
+    { key: 'lianhuan', label: '连环计', desc: '我方使用【铁索连环】结算后摸 1 张牌', category: '牌堆' },
+    { key: 'zengbing', label: '增兵减灶', desc: '我方手牌上限 +1，但摸牌阶段 -1', category: '牌堆' },
+    { key: 'fudi', label: '釜底抽薪', desc: '每个敌方角色的首个回合，其摸牌阶段 -2', category: '控制' },
+    { key: 'lidai', label: '李代桃僵', desc: '我方角色阵亡时，体力最低的另一名我方角色回复 1 点体力', category: '续航' },
+    { key: 'siliang', label: '四两拨千斤', desc: '我方角色闪避【杀】后，该【杀】的使用者弃 1 张手牌（每己方轮次一次）', category: '控制', rarity: 'rare' },
+    { key: 'qinzei', label: '擒贼擒王', desc: '对敌方体力上限最高的角色造成的伤害 +1', category: '输出', rarity: 'rare' },
+    { key: 'diaohu', label: '调虎离山', desc: '第一轮内，座次最靠前的一名敌方角色使用牌只能以自己为目标', category: '控制', rarity: 'rare' },
+    { key: 'simian', label: '四面楚歌', desc: '敌方角色回合开始时若没有手牌，受到 1 点伤害', category: '控制', rarity: 'rare' },
+    { key: 'guanmen', label: '关门捉贼', desc: '每个己方角色限一次，己方角色使用【杀】不能被【闪】响应', category: '输出', rarity: 'rare' },
+    { key: 'andu', label: '暗度陈仓', desc: '每场战斗首次【杀】无距离限制且不计入次数', category: '输出', rarity: 'rare' },
+    { key: 'woxin', label: '卧薪尝胆', desc: '己方角色于回合外每受到 1 次伤害，己方角色下一次造成的伤害 +1（可累计）', category: '防御', rarity: 'rare' },
+    { key: 'renrubofu', label: '忍辱负重', desc: '我方全体体力上限 -1；此后每胜一场战斗，随机一名我方武将体力上限永久 +1（不超过 5）', category: '续航', rarity: 'rare' },
+    { key: 'qingbing', label: '轻兵疾进', desc: '己方角色的手牌数小于体力值时，造成的伤害 +1', category: '输出' },
+    { key: 'juechu', label: '绝处逢生', desc: '己方角色于回合外失去最后一张手牌后，摸 1 张牌', category: '牌堆' },
+    { key: 'yushi', label: '玉石俱焚', desc: '每轮首次有己方角色受到伤害后，对所有敌方角色各造成 1 点伤害', category: '输出', rarity: 'rare' },
+    { key: 'houji', label: '厚积薄发', desc: '己方角色手牌上限 +X（X 为本回合摸牌阶段摸牌数的一半，向下取整，至少 1）', category: '牌堆' },
+    { key: 'kunshou', label: '困兽犹斗', desc: '己方角色体力值小于等于 2 时，造成的伤害 +1', category: '输出' },
+    { key: 'liaoshi', label: '料事如神', desc: '敌方角色于判定阶段判定时，所有己方角色摸 1 张牌', category: '牌堆', rarity: 'rare' },
+    { key: 'yinshi', label: '因势利导', desc: '己方角色的技能直接造成伤害时，此伤害 +1', category: '输出', rarity: 'rare' },
+    { key: 'yizhi', label: '以夷制夷', desc: '己方角色的【南蛮入侵】伤害 +1', category: '输出' },
+    { key: 'yongguan', label: '勇冠三军', desc: '己方角色的【决斗】伤害 +1', category: '输出' },
+    { key: 'suojiang', label: '锁江连舟', desc: '己方角色使用【铁索连环】可以指定任意名角色为目标', category: '控制', rarity: 'rare' },
+    { key: 'juxian', label: '据险观变', desc: '敌方角色于其回合没有对其他角色使用过牌时，所有己方角色摸 1 张牌', category: '牌堆' },
+    { key: 'yangjing', label: '养精蓄锐', desc: '己方角色回复体力后，摸 1 张牌', category: '续航' },
+    { key: 'yixue', label: '以血还血', desc: '己方角色回复体力后，对随机一名敌方角色造成 1 点伤害', category: '输出' },
+    { key: 'cangfeng', label: '藏锋敛锐', desc: '己方角色满体力时可以使用【桃】，改为增加 1 点护甲；手牌上限 +护甲数', category: '防御', rarity: 'rare' },
+    { key: 'jishiyu', label: '及时雨', desc: '己方角色于回合外失去最后一张手牌后，摸 2 张牌', category: '牌堆', rarity: 'rare' },
+    { key: 'shoucainu', label: '守财奴', desc: '金币大于 500 时，己方初始手牌 +2', category: '经济' },
+    { key: 'huiyuan', label: '会员', desc: '每间商店可消耗 100 金币刷新一次货架', category: '经济' },
+    { key: 'leiming', label: '雷鸣', desc: '所有角色于判定阶段各进行一次【闪电】判定（支持改判与天妒）', category: '控制', rarity: 'rare' },
+    { key: 'cedingtianxia', label: '策定天下', desc: '每名己方角色的出牌阶段限一次，使用锦囊牌造成伤害后摸 2 张牌', category: '牌堆', rarity: 'rare' },
+    { key: 'leizhen', label: '雷震', desc: '战斗开始时，全场所有角色各受到 1 点雷电伤害', category: '输出', rarity: 'rare' },
+    { key: 'pianzhuanjia', label: '偏转甲', desc: '己方角色每次受到伤害后，对随机一名敌方角色造成 1 点伤害', category: '输出', rarity: 'rare' },
+    { key: 'jiyi', label: '技艺', desc: '己方角色的技能直接造成伤害时，此伤害 +1', category: '输出' },
 ]
 
 /** 战法组合落到建局参数的效果（战法以 label 入队） */
-export function tacticEffects(tactics: string[]): TacticEffects {
+export function tacticEffects(tactics: string[], gold = 0): TacticEffects {
     const out: TacticEffects = {}
     if (tactics.includes('士气剥夺')) out.enemyMaxHp = (out.enemyMaxHp ?? 0) - 1
     if (tactics.includes('招募后勤')) {
-        out.warmHand = (out.warmHand ?? 0) - 2
-        out.warmDraw = (out.warmDraw ?? 0) + 1
+        out.allyHand = (out.allyHand ?? 0) - 2
+        out.allyDraw = (out.allyDraw ?? 0) + 1
     }
     if (tactics.includes('以战养战')) out.onKillHeal = (out.onKillHeal ?? 0) + 1
     if (tactics.includes('胆量剥夺')) out.enemySlashMinus = (out.enemySlashMinus ?? 0) + 1
     if (tactics.includes('隔山打牛')) out.ignoreEnemyArmor = true
-    if (tactics.includes('潜龙在渊')) out.warmSlashPlus = (out.warmSlashPlus ?? 0) + 1
+    if (tactics.includes('潜龙在渊')) out.allySlashPlus = (out.allySlashPlus ?? 0) + 1
     if (tactics.includes('淬血')) out.cuixueDraw = (out.cuixueDraw ?? 0) + 1
     if (tactics.includes('屯粮积草')) out.stockpile = (out.stockpile ?? 0) + 1
     if (tactics.includes('破釜沉舟')) out.lastStandDamage = (out.lastStandDamage ?? 0) + 1
@@ -238,7 +291,7 @@ export function tacticEffects(tactics: string[]): TacticEffects {
     if (tactics.includes('严刑峻法')) out.firstHitBonus = (out.firstHitBonus ?? 0) + 1
     if (tactics.includes('按兵不动')) out.holdFireRounds = (out.holdFireRounds ?? 0) + 1
     if (tactics.includes('反客为主')) out.onEnemyDeathDraw = (out.onEnemyDeathDraw ?? 0) + 1
-    if (tactics.includes('哀兵必胜')) out.onWarmDownDraw = (out.onWarmDownDraw ?? 0) + 2
+    if (tactics.includes('哀兵必胜')) out.onAllyDownDraw = (out.onAllyDownDraw ?? 0) + 2
     if (tactics.includes('坚壁清野')) out.fortifySlash = (out.fortifySlash ?? 0) + 1
     if (tactics.includes('围魏救赵')) out.intervene = (out.intervene ?? 0) + 1
     if (tactics.includes('以逸待劳')) out.restraintDraw = (out.restraintDraw ?? 0) + 1
@@ -283,7 +336,7 @@ export function tacticEffects(tactics: string[]): TacticEffects {
     if (tactics.includes('连环计')) out.chainDraw = (out.chainDraw ?? 0) + 1
     if (tactics.includes('增兵减灶')) {
         out.handLimitBonus = (out.handLimitBonus ?? 0) + 1
-        out.warmDrawMinus = (out.warmDrawMinus ?? 0) + 1
+        out.allyDrawMinus = (out.allyDrawMinus ?? 0) + 1
     }
     if (tactics.includes('釜底抽薪')) out.enemyFirstDrawMinus = (out.enemyFirstDrawMinus ?? 0) + 2
     if (tactics.includes('李代桃僵')) out.lastGaspHeal = (out.lastGaspHeal ?? 0) + 1
@@ -307,6 +360,14 @@ export function tacticEffects(tactics: string[]): TacticEffects {
     if (tactics.includes('养精蓄锐')) out.healDraw = (out.healDraw ?? 0) + 1
     if (tactics.includes('以血还血')) out.healBlast = (out.healBlast ?? 0) + 1
     if (tactics.includes('藏锋敛锐')) out.peachArmor = true
+    if (tactics.includes('卧薪尝胆')) out.revengeDamage = (out.revengeDamage ?? 0) + 1
+    if (tactics.includes('及时雨')) out.timelyRainDraw = (out.timelyRainDraw ?? 0) + 2
+    if (tactics.includes('守财奴') && gold > 500) out.allyHand = (out.allyHand ?? 0) + 2
+    if (tactics.includes('雷鸣')) out.thunderJudge = true
+    if (tactics.includes('策定天下')) out.strategyDraw = (out.strategyDraw ?? 0) + 2
+    if (tactics.includes('雷震')) out.thunderStart = (out.thunderStart ?? 0) + 1
+    if (tactics.includes('偏转甲')) out.deflectArmor = (out.deflectArmor ?? 0) + 1
+    if (tactics.includes('技艺')) out.craftDamage = (out.craftDamage ?? 0) + 1
     return out
 }
 
@@ -320,7 +381,7 @@ export interface RunState {
     deck: Card[]
     /** 上阵武将（roster[0] 固定为主将） */
     roster: string[]
-    /** 预备席：招募到的武将一律先到这里，上阵与否由玩家决定 */
+    /** 预备席：招募时名额已满才进入这里，有空位则直接上阵 */
     bench: string[]
     /** 武将槽上限：初始 1，每胜一名首领 +1，上限 3 */
     maxSlots: number
@@ -337,6 +398,10 @@ export interface RunState {
     /** 宝箱 / 战斗奖励待三选一的战法 */
     tacticChoices: string[] | null
     tactics: string[]
+    /** 开局流派倾向：影响战法三选一与商店的权重；老存档缺省按均衡 */
+    tacticBias?: TacticBias
+    /** 初始战法三选一尚未完成；完成后按主将 / 初始战法隐式确定流派 */
+    initialTactic?: boolean
     equipment: Consumable[]
     extraHand: Consumable[]
     /** 队伍体力（跨战斗保留；缺省按满血） */
@@ -354,8 +419,12 @@ export interface RunState {
     cleared: boolean
     /** 本局是否已失败 */
     defeated: boolean
-    /** 本次商店已购商品 key（每店每件限购一次） */
+    /** 本次商店已购商品 key（每店每件限购一次；删牌最多两次） */
     shopBought: string[]
+    /** 本次商店已用会员刷新次数（每店一次） */
+    shopRefresh: number
+    /** 本次商店的固定货架；购买后保留原货位并置灰，不重新抽货 */
+    shopOffer?: ShopItem[]
     /** 斗将（KOF）进行中的队列；胜利或失败后清空 */
     duel?: DuelState
     /** 待执行的精简次数（营地一次给两次；其余渠道为 0） */
@@ -371,10 +440,40 @@ export interface RunState {
 
 const MAX_SKILLS_PER_GENERAL = 2
 
-/** 主将三选一：从将池随机三名 */
+/** 主将三选一只从平衡扩展池取人；乱斗池武将留给稀有招募 */
+export const MAIN_GENERAL_POOL: GeneralPoolVersion = 'balance_ext'
+/** 普通招募的三张底池：2013 经典 / 平衡 / 平衡扩展，按 id 去重 */
+export const NORMAL_RECRUIT_POOLS: readonly GeneralPoolVersion[] = ['classic2013', 'balance', 'balance_ext']
+/** 稀有招募只从乱斗池取人 */
+export const RARE_RECRUIT_POOL: GeneralPoolVersion = 'brawl'
+
+function poolIdsOf(versions: readonly GeneralPoolVersion[]): string[] {
+    const ids: string[] = []
+    const seen = new Set<string>()
+    for (const version of versions) {
+        for (const g of getGeneralPool(version)) {
+            if (seen.has(g.id)) continue
+            seen.add(g.id)
+            ids.push(g.id)
+        }
+    }
+    return ids
+}
+
+/** 普通招募候选池（经典 / 平衡 / 平衡扩展的并集） */
+export function normalRecruitPoolIds(): string[] {
+    return poolIdsOf(NORMAL_RECRUIT_POOLS)
+}
+
+/** 稀有招募候选池（乱斗池） */
+export function rareRecruitPoolIds(): string[] {
+    return poolIdsOf([RARE_RECRUIT_POOL])
+}
+
+/** 主将三选一：从平衡扩展池随机三名 */
 export function mainGeneralCandidates(seed: number, count = 3): string[] {
     setRandomSeed(seed)
-    const pool = getGeneralPool().map(g => g.id)
+    const pool = poolIdsOf([MAIN_GENERAL_POOL])
     return shuffleInPlace([...pool]).slice(0, count)
 }
 
@@ -389,7 +488,7 @@ export function startingHpOf(run: RunState, generalId: string): number {
 export function maxHpOf(run: RunState, generalId: string): number {
     const base = getGeneralById(generalId)?.maxHp ?? 4
     const bonus = run.maxHpBonus?.[generalId] ?? 0
-    // 卧薪尝胆的加成最多把上限抬到 5，且不会压低原本就高于 5 的武将
+    // 忍辱负重的加成最多把上限抬到 5，且不会压低原本就高于 5 的武将
     const withBonus = bonus > 0 ? Math.max(base, Math.min(5, base + bonus)) : base
     return Math.max(1, withBonus - (run.maxHpPenalty ?? 0))
 }
@@ -398,10 +497,17 @@ function skillLabel(skillId: string): string {
     return getSkillDefById(skillId)?.name ?? skillId
 }
 
-export function createRun(seed: number, difficulty: Difficulty, mainGeneralId?: string, interactive = false): RunState {
+export function createRun(
+    seed: number,
+    difficulty: Difficulty,
+    mainGeneralId?: string,
+    interactive = false,
+    tacticBias?: TacticBias,
+): RunState {
     setRandomSeed(seed)
     const candidates = mainGeneralCandidates(seed)
     const main = mainGeneralId && getGeneralById(mainGeneralId) ? mainGeneralId : candidates[0]
+    const affinity = tacticAffinityOf(main)
     const run: RunState = {
         seed,
         difficulty,
@@ -418,6 +524,8 @@ export function createRun(seed: number, difficulty: Difficulty, mainGeneralId?: 
         skillChoices: null,
         tacticChoices: null,
         tactics: [],
+        tacticBias: tacticBias ?? (affinity === '均衡' ? '均衡' : affinity),
+        initialTactic: false,
         equipment: [],
         extraHand: [],
         teamHp: {},
@@ -431,12 +539,13 @@ export function createRun(seed: number, difficulty: Difficulty, mainGeneralId?: 
         defeated: false,
         cleared: false,
         shopBought: [],
+        shopRefresh: 0,
         deckTrims: 0,
         interactive,
         log: [],
     }
     const name = getGeneralById(main)?.name ?? main
-    run.log.push(`难度 ${difficulty}，主将【${name}】，牌堆 ${run.deck.length} 张`)
+    run.log.push(`种子 ${seed}，难度 ${difficulty}，主将【${name}】，牌堆 ${run.deck.length} 张`)
     return run
 }
 
@@ -445,17 +554,41 @@ export function nextChoices(run: RunState): MapNode[] {
     return nextNodes(run.actMap, run.current)
 }
 
+/**
+ * 开局初始战法三选一（§5.3）：从全池抽取，不按主将流派加权。
+ * 选择完成后由 chooseTactic 把主将 / 初始战法合成隐性的 tacticBias。
+ */
+export function beginInitialTactic(run: RunState): void {
+    if (!run.interactive || run.initialTactic) return
+    const options = draftTacticChoices(run, 3, '均衡')
+    run.initialTactic = true
+    run.tacticChoices = options
+    run.pending = { kind: 'tactic', label: '初始战法：战法三选一', options }
+}
+
+export interface DeckBriefEntry {
+    label: string
+    count: number
+}
+
+export interface TacticBriefEntry {
+    label: string
+    description: string
+    category: string
+    rarity?: 'common' | 'rare'
+}
+
 export interface BattleSpec {
     enemies: string[]
     boss: boolean
+    /** 敌方主将（boss 战的首领 id）；斩首 / 生擒据此锁定目标 */
+    leaderId?: string
     extraMaxHp: number
     extraHand: number
     /** 难度 2：敌方摸牌阶段摸牌数 +1 */
     extraDraw: number
     /** 本战役是否用休整替代阵亡（虎牢关 / 剑阁 / 逍遥津） */
     rest: boolean
-    /** 特殊行动：该首领不参与常规座次，在我方每名角色行动后插入一次 */
-    special?: string
     /** 关卡胜利条件 */
     victory: VictorySpec
     /** 护卫目标（作为我方额外角色入场） */
@@ -466,12 +599,22 @@ export interface BattleSpec {
     maxHp: number[]
     /** 我放入场技能（与 roster 对齐） */
     skills: string[][]
+    /** 敌方额外技能（与 enemies 对齐；只用于固定敌人包） */
+    enemySkills?: string[][]
+    /** 判定前公开牌堆顶（雷狱·雷云） */
+    judgeReveal?: boolean
+    /** 固定敌方包的开局手牌（index 对应 enemies） */
+    enemyStartCards?: { index: number; card: Card }[]
     /** 开局装备（消耗一次次数） */
     equip: { index: number; card: Card }[]
     /** 开局额外手牌（消耗一次次数） */
     extraHandCards: { index: number; card: Card }[]
     /** 战法落到建局参数的效果 */
     tactic: TacticEffects
+    /** 战斗内可查看的公有牌堆摘要 */
+    publicDeck: DeckBriefEntry[]
+    /** 战斗内可查看的我方战法详情 */
+    allyTacticDetails: TacticBriefEntry[]
     /** 精英特殊战役 id（过五关斩六将 / 斗将等） */
     campaignId?: string
     /** 波次：首波之后的守将（过五关斩六将） */
@@ -484,22 +627,24 @@ export interface BattleSpec {
     deploy?: string[]
     /** 敌方开局横置（赤壁·联军） */
     enemyChained?: boolean
+    /** 开局横置的战斗日志标签（缺省「赤壁」） */
+    enemyChainedLabel?: string
     /** 敌方先手（逍遥津·孙权 / 乌巢·曹操） */
     enemyFirst?: boolean
     /** 我方主将开局装备【八卦阵】（街亭·蜀军） */
-    warmArmorGift?: number
+    allyArmorGift?: number
     /** 敌方全体手牌上限 -N（街亭·魏军） */
     enemyHandLimitMinus?: number
     /** 敌方【杀】指定我方后我方全体摸 N（草船借箭·孔明） */
     enemySlashDraw?: number
     /** 我方全体体力上限 +N（乌巢·袁绍） */
-    warmMaxHpBonus?: number
+    allyMaxHpBonus?: number
     /** 赤壁·曹操：连环 */
-    warmChain?: boolean
+    allyChain?: boolean
     /** 定军山·黄忠 / 下邳·吕布：我方【杀】无距离限制 */
-    warmSlashNoRange?: boolean
+    allySlashNoRange?: boolean
     /** 界桥·麴义 / 下邳·吕布：每轮首杀不可闪避 */
-    warmAvoidSlash?: boolean
+    allyAvoidSlash?: boolean
     /** 夷陵·刘备：连营（每场每人首次阵亡变为 1 点体力） */
     lastStandSave?: boolean
     /** 夷陵·陆逊：火焰伤害 +N 并横置目标 */
@@ -521,7 +666,7 @@ export interface BattleSpec {
     /** 东兴·丁奉：低手牌补牌数 */
     lowHandDraw?: number
     /** 陈仓·孔明：我方【杀】伤害 +N */
-    warmSlashBonus?: number
+    allySlashBonus?: number
     /** 陈仓·郝昭：每名我方角色每场首次受伤减免 */
     firstDamageGuard?: number
     /** 白狼山·张辽：开战先制伤害 */
@@ -559,7 +704,7 @@ export type NodeResolution =
     | { kind: 'battle'; spec: BattleSpec }
     | { kind: 'resolved'; text: string }
 
-interface Campaign {
+export interface Campaign {
     name: string
     boss: string
     pool: string[]
@@ -567,60 +712,144 @@ interface Campaign {
     rest: boolean
     /** 首领关的胜利条件 */
     bossVictory: VictorySpec
+    /** 首领单骑入场：首领战只出该首领一人，不补战役池副将（虎牢关） */
+    bossAlone?: boolean
     /** 护卫目标（NPC） */
     npcId?: string
-    /** 首领拥有插入行动（虎牢关的吕布） */
-    specialActor?: string
     /** 首领阶段转换：体力降到阈值时暴怒（虎牢关） */
     bossPhase?: PhaseShiftSpec
     /** 首领的开局装备（加牌池 key） */
     bossEquip?: string[]
     /** 首领自带的战法 */
     bossTactics?: string[]
+    /** 战前简报里的战役环境说明 */
+    env?: string
 }
 
 /**
  * 每幕对应的真实战役。只使用将池里真实存在的武将；
  * 原本缺员的战役用同阵营参战武将顶替，不新增武将。
+ *
+ * 每幕给 3 个首领候选，按「种子 + 幕」稳定抽取：同一局重开前不会变，
+ * 不同种子会打到不同战役。三个候选各挂一种胜利条件（牵制 / 斩首 / 生存 / 护卫 / 生擒），
+ * 避免重开十次都在打同一关。
  */
-const CAMPAIGNS: Record<number, Campaign> = {
-    1: {
-        name: '虎牢关',
-        boss: 'lvbu',
-        // 董卓军（190）：吕布是本关首领，池里不再放其高级形态
-        pool: ['huaxiong_jie', 'lisu', 'zhangliao', 'jiaxu'],
-        rest: true,
-        // 牵制：连续 2 个吕布行动轮未对我方造成伤害；吕布累计 2 次击破则失败
-        bossVictory: { kind: 'tieUp', streak: 2, loseOnBroken: 2, rounds: 12 },
-        specialActor: 'lvbu',
-        // 体力降到 3 立即暴怒：回复至 5、行动序重置、伤害 +1
-        bossPhase: { hpAt: 3, healTo: 5, damageBonus: 1, resetOrder: true },
-        bossEquip: ['fangtian'],
-        bossTactics: ['潜龙在渊'],
-    },
-    2: {
-        name: '宛城',
-        boss: 'zhangxiu',
-        // 张绣军 + 刘表援军；张绣本身是本关首领，池里不重复
-        pool: ['jiaxu', 'wenpin'],
-        rest: false,
-        // 护卫：曹操存活 5 个己方轮次
-        bossVictory: { kind: 'guard', rounds: 5, loseOnBroken: 3 },
-        npcId: 'caocao',
-    },
-    3: {
-        name: '守卫剑阁',
-        boss: 'dengai',
-        // 守剑阁：玩家守蜀，敌方是钟会伐蜀的魏军；邓艾是本关首领，池里不重复
-        pool: ['zhonghui_zu', 'wangji', 'zhongyu_zu', 'wenyang', 'zhonghui_jie'],
-        rest: true,
-        // 坚守：撑到第 6 个己方轮次
-        bossVictory: { kind: 'survive', rounds: 6, loseOnBroken: 3 },
-    },
+const CAMPAIGNS: Record<number, Campaign[]> = {
+    1: [
+        {
+            name: '虎牢关',
+            boss: 'lvbu',
+            // 董卓军（190）：吕布是本关首领，池里不再放其高级形态
+            pool: ['huaxiong_jie', 'lisu', 'zhangliao', 'jiaxu'],
+            rest: true,
+            // 单骑守关：首领战只有吕布一人，三名我方角色轮流行动
+            bossAlone: true,
+            // 牵制：连续 2 个吕布行动轮未对我方造成伤害；吕布累计 2 次击破则失败
+            bossVictory: { kind: 'tieUp', streak: 2, loseOnBroken: 2, rounds: 12 },
+            // 体力降到 3 立即暴怒：回复至上限（4）、此后伤害 +1
+            bossPhase: { hpAt: 3, healTo: 4, damageBonus: 1 },
+            bossEquip: ['fangtian'],
+            bossTactics: ['潜龙在渊'],
+            env: '吕布单骑守关，按正常座次每轮行动一次；体力首次降到 3 时暴怒，回复至 4（上限）、伤害 +1，并清空牵制进度',
+        },
+        {
+            name: '汜水关',
+            boss: 'huaxiong_jie',
+            pool: ['lisu', 'zhangliao', 'jiaxu'],
+            rest: true,
+            // 斩首：击破华雄即胜；被他各个击破 2 次则败
+            bossVictory: { kind: 'decapitate', decapitate: 'leader', loseOnBroken: 2 },
+            bossTactics: ['士气剥夺'],
+            env: '华雄坐镇汜水关，联军诸侯观望不前；击破华雄即可破关',
+        },
+        {
+            name: '洛阳·董卓',
+            boss: 'dongzhuo',
+            pool: ['lisu', 'jiaxu', 'zhangliao'],
+            rest: true,
+            // 生存：董卓焚洛阳西迁，联军追击受挫，撑过 7 个己方轮次即胜
+            bossVictory: { kind: 'survive', rounds: 7, loseOnBroken: 3 },
+            bossTactics: ['四面楚歌'],
+            env: '董卓挟天子西迁，坚壁清野；撑过 7 个己方轮次即为追击成功',
+        },
+    ],
+    2: [
+        {
+            name: '宛城',
+            boss: 'zhangxiu',
+            // 张绣军 + 刘表援军；张绣本身是本关首领，池里不重复
+            pool: ['jiaxu', 'wenpin'],
+            rest: false,
+            // 护卫：曹操存活 5 个己方轮次
+            bossVictory: { kind: 'guard', rounds: 5, loseOnBroken: 3 },
+            npcId: 'caocao',
+            env: '曹操中军遇袭，护卫他撑过 5 个己方轮次；本关阵亡不回场',
+        },
+        {
+            name: '下邳',
+            boss: 'lvbu_jie',
+            pool: ['chengong', 'zhangliao', 'jiaxu'],
+            rest: false,
+            // 生擒：把吕布压到 1 点体力并令其失去行动能力；打死他判负
+            bossVictory: { kind: 'capture', capture: { hpAt: 1 }, loseOnBroken: 3 },
+            bossTactics: ['反客为主'],
+            env: '水淹下邳：吕布困守孤城。要生擒，不能击杀',
+        },
+        {
+            name: '徐州',
+            boss: 'liubei',
+            pool: ['guanyu', 'zhangfei'],
+            rest: false,
+            // 斩首：击破刘备即胜；关羽、张飞在场时他能不断获得掩护
+            bossVictory: { kind: 'decapitate', decapitate: 'leader', loseOnBroken: 3 },
+            bossTactics: ['潜龙在渊'],
+            env: '刘备据徐州，关羽张飞护其左右；直接击破刘备即可瓦解徐州军',
+        },
+    ],
+    3: [
+        {
+            name: '守卫剑阁',
+            boss: 'dengai',
+            // 守剑阁：玩家守蜀，敌方是钟会伐蜀的魏军；邓艾是本关首领，池里不重复
+            pool: ['zhonghui_zu', 'wangji', 'zhongyu_zu', 'wenyang', 'zhonghui_jie'],
+            rest: true,
+            // 坚守：撑到第 6 个己方轮次
+            bossVictory: { kind: 'survive', rounds: 6, loseOnBroken: 3 },
+            env: '钟会大军压境，坚守剑阁 6 个己方轮次；阵亡者 3 轮后归队',
+        },
+        {
+            name: '绵竹',
+            boss: 'zhugezhan',
+            pool: ['zhangyi', 'qiaozhou', 'liushan_jie'],
+            rest: false,
+            // 斩首：击破诸葛瞻即破成都最后一道防线
+            bossVictory: { kind: 'decapitate', decapitate: 'leader', loseOnBroken: 3 },
+            bossTactics: ['士气剥夺'],
+            env: '邓艾偷渡阴平，诸葛瞻父子死守绵竹；击破主将即可长驱成都',
+        },
+        {
+            name: '成都',
+            boss: 'liushan_jie',
+            pool: ['qiaozhou', 'zhangyi'],
+            rest: false,
+            // 生擒：把刘禅压到 1 点体力并令其失去行动能力，逼其出降
+            bossVictory: { kind: 'capture', capture: { hpAt: 1 }, loseOnBroken: 3 },
+            bossTactics: ['四面楚歌'],
+            env: '兵临成都：要生擒刘禅逼其出降，不能把他打死',
+        },
+    ],
 }
 
-function campaignFor(act: number): Campaign {
+/** 一幕里的首领候选（每幕 3 个，各带一种胜利条件） */
+export function actCampaigns(act: number): Campaign[] {
     return CAMPAIGNS[act] ?? CAMPAIGNS[1]
+}
+
+/** 按「种子 + 幕」稳定抽取本局该幕的首领战役 */
+function campaignFor(run: RunState): Campaign {
+    const list = actCampaigns(run.act)
+    const hash = Math.abs((run.seed * 1103515245 + run.act * 12345) % 2147483647)
+    return list[hash % list.length]
 }
 
 function existing(id: string): boolean {
@@ -636,10 +865,45 @@ function fillFromPool(ids: string[], count: number): string[] {
     return out
 }
 
-/** 普通战斗的敌人池：2013 经典版里强度一般的武将，给玩家开局发育空间 */
-function weakEnemyIds(count: number): string[] {
-    const pool = getGeneralPool('classic2013').map(g => g.id)
-    return shuffleInPlace([...pool]).slice(0, count)
+/** 普通战斗的敌人池：第一幕用 2013 经典池，第二幕混入中原战役武将，第三幕直接用魏晋战役池 */
+const ACT_BATTLE_SCALE: Record<number, {
+    poolNames: string[]
+    ids: string[]
+    /** 额外体力上限 */
+    maxHp: number
+    /** 额外初始手牌 */
+    startHand: number
+    /** 额外敌方战法条数 */
+    tactics: number
+}> = {
+    1: { poolNames: ['classic2013'], ids: [], maxHp: 0, startHand: 0, tactics: 0 },
+    2: {
+        poolNames: ['classic2013'],
+        ids: ['wenpin', 'jiaxu', 'zhangliao', 'lisu', 'chengong', 'guanyu', 'zhangfei'],
+        maxHp: 1, startHand: 0, tactics: 1,
+    },
+    3: {
+        poolNames: [],
+        ids: [
+            'zhonghui_zu', 'wangji', 'zhongyu_zu', 'wenyang', 'dengai',
+            'zhangyi', 'qiaozhou', 'madai', 'wangping', 'zhugezhan',
+        ],
+        maxHp: 2, startHand: 1, tactics: 2,
+    },
+}
+
+/** 普通战斗可抽的敌人（按幕分层；池子不够时由 fillFromPool 回落全局池） */
+export function actBattleEnemyPool(act: number): string[] {
+    const scale = ACT_BATTLE_SCALE[act] ?? ACT_BATTLE_SCALE[1]
+    const ids = [...scale.ids]
+    for (const poolName of scale.poolNames) {
+        ids.push(...getGeneralPool(poolName as GeneralPoolVersion).map(g => g.id))
+    }
+    return ids
+}
+
+function weakEnemyIds(count: number, act = 1): string[] {
+    return shuffleInPlace([...actBattleEnemyPool(act)]).slice(0, count)
 }
 
 function consumableFor(list: Consumable[]): { index: number; key: string } | undefined {
@@ -695,6 +959,13 @@ export type SpecialCampaignId =
     | 'houhe_dengai' | 'houhe_jiangwei'
     | 'weimieshu_dengai' | 'weimieshu_jiangwei'
     | 'xiling_lukang'
+    | 'leiyu'
+    | 'tengjia'
+    | 'miaoshou'
+    | 'huozhou'
+    | 'tieqi'
+    | 'shuiyan'
+    | 'huchi'
 
 /**
  * 一场战役可以拆成两个视角：玩家扮演其中一方，敌人、胜利条件与建局修正
@@ -715,15 +986,17 @@ interface SpecialCampaignDef {
     rest?: boolean
     enemyFirst?: boolean
     enemyChained?: boolean
-    warmArmorGift?: number
+    /** 开局横置的战斗日志标签（缺省「赤壁」） */
+    enemyChainedLabel?: string
+    allyArmorGift?: number
     enemyHandLimitMinus?: number
     enemySlashDraw?: number
-    warmMaxHpBonus?: number
-    warmChain?: boolean
+    allyMaxHpBonus?: number
+    allyChain?: boolean
     /** 我方【杀】无距离限制 */
-    warmSlashNoRange?: boolean
+    allySlashNoRange?: boolean
     /** 每轮首杀不可闪避 */
-    warmAvoidSlash?: boolean
+    allyAvoidSlash?: boolean
     /** 连营：每场每人首次阵亡变为 1 点体力 */
     lastStandSave?: boolean
     /** 火焰伤害 +N 并横置目标 */
@@ -745,7 +1018,7 @@ interface SpecialCampaignDef {
     /** 低手牌补牌数 */
     lowHandDraw?: number
     /** 我方【杀】伤害 +N */
-    warmSlashBonus?: number
+    allySlashBonus?: number
     /** 每名我方角色每场首次受伤减免 */
     firstDamageGuard?: number
     /** 开战先制伤害 */
@@ -776,6 +1049,14 @@ interface SpecialCampaignDef {
     mods?: (t: TacticEffects) => TacticEffects
     /** 敌人自带的战法（取自 ENEMY_TACTICS，必须是敌方能真实结算的那几条） */
     enemyTactics?: string[]
+    /** 固定敌方阵容（按顺序生效；缺省则从敌人池随机） */
+    fixedEnemies?: string[]
+    /** 与 fixedEnemies 一一对应的额外技能 */
+    enemySkills?: string[][]
+    /** 判定前公开牌堆顶（雷狱·雷云） */
+    judgeReveal?: boolean
+    /** 固定敌方包的开局手牌（按敌人下标，从加牌池 key 构造） */
+    enemyStartCards?: { index: number; key: string }[]
     /** 首领阶段转换（体力降到阈值时暴怒） */
     phaseShift?: PhaseShiftSpec
     /** 敌人开局装备（加牌池 key） */
@@ -833,7 +1114,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '连环：我方满血角色回合开始可失 1 点体力，令体力最低的队友回 1 点',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmChain: true,
+        allyChain: true,
     },
     // 街亭：蜀军上山扎营，魏军断其汲道
     jieting_shu: {
@@ -841,7 +1122,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '据山扎营：我方主将开局装备【八卦阵】',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmArmorGift: 1,
+        allyArmorGift: 1,
     },
     jieting_wei: {
         name: '街亭·魏军',
@@ -895,7 +1176,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '守粮待援：我方全体体力上限 +1',
         squad: 'squad',
         victory: { kind: 'survive', rounds: 5, loseOnBroken: 3 },
-        warmMaxHpBonus: 1,
+        allyMaxHpBonus: 1,
     },
     // 定军山：黄忠居高临下斩将；夏侯渊分兵救火
     dingshan_huangzhong: {
@@ -903,7 +1184,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '居高临下：我方【杀】无距离限制；击破敌方体力上限最高的武将即胜',
         squad: 'squad',
         victory: { kind: 'decapitate', decapitate: 'highest', loseOnBroken: 3 },
-        warmSlashNoRange: true,
+        allySlashNoRange: true,
     },
     dingshan_xiahou: {
         name: '定军山·夏侯渊',
@@ -940,8 +1221,8 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '飞将：我方【杀】无距离限制，且每个己方轮次首张【杀】不能被【闪】响应',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmSlashNoRange: true,
-        warmAvoidSlash: true,
+        allySlashNoRange: true,
+        allyAvoidSlash: true,
     },
     // 界桥：麴义弩兵破骑，公孙瓒白马突阵
     jieqiao_quyi: {
@@ -949,14 +1230,14 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '强弩伏盾：每个己方轮次首张【杀】不能被【闪】响应',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmAvoidSlash: true,
+        allyAvoidSlash: true,
     },
     jieqiao_gongsun: {
         name: '界桥·公孙瓒',
         env: '白马义从：我方【杀】无距离限制；第 1 个己方轮次我方伤害 +1',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmSlashNoRange: true,
+        allySlashNoRange: true,
         mods: t => ({ ...t, nightRaid: (t.nightRaid ?? 0) + 1 }),
     },
     // 潼关：马超铁骑冲阵，曹操渭南离间
@@ -965,7 +1246,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '铁骑冲阵：我方【杀】无距离限制，命中后令目标下一回合不能使用【杀】',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmSlashNoRange: true,
+        allySlashNoRange: true,
         hitSilence: true,
     },
     tongguan_caocao: {
@@ -1004,7 +1285,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '云梯强攻：我方【杀】伤害 +1',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmSlashBonus: 1,
+        allySlashBonus: 1,
     },
     chencang_haozhao: {
         name: '陈仓·郝昭',
@@ -1074,7 +1355,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '残卒死战：我方角色阵亡时，其余我方角色各摸 2 张牌',
         squad: 'squad',
         victory: { kind: 'survive', rounds: 4, loseOnBroken: 3 },
-        mods: t => ({ ...t, onWarmDownDraw: (t.onWarmDownDraw ?? 0) + 2 }),
+        mods: t => ({ ...t, onAllyDownDraw: (t.onAllyDownDraw ?? 0) + 2 }),
     },
     // 段谷：邓艾预判进军路线，姜维孤军深入
     duangu_dengai: {
@@ -1113,7 +1394,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '高楼自固：我方全体体力上限 +1',
         squad: 'squad',
         victory: { kind: 'survive', rounds: 5, loseOnBroken: 3 },
-        warmMaxHpBonus: 1,
+        allyMaxHpBonus: 1,
     },
     // 晋灭吴：王濬楼船顺江而下
     jinguow_wangjun: {
@@ -1121,7 +1402,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '楼船顺流：我方【杀】无距离限制；敌方每减员一人，我方全体摸 1 张牌',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmSlashNoRange: true,
+        allySlashNoRange: true,
         killDraw: 1,
     },
     // 讨董：曹操追击至荥阳，遭徐荣伏兵
@@ -1141,7 +1422,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         mods: t => ({
             ...t,
             lastGaspHeal: (t.lastGaspHeal ?? 0) + 1,
-            onWarmDownDraw: (t.onWarmDownDraw ?? 0) + 1,
+            onAllyDownDraw: (t.onAllyDownDraw ?? 0) + 1,
         }),
     },
     yanzhou_lvbu: {
@@ -1149,14 +1430,14 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '濮阳反复：每个己方轮次首张【杀】不能被【闪】响应',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmAvoidSlash: true,
+        allyAvoidSlash: true,
     },
     sunce_jiangdong: {
         name: '平江东·孙策',
         env: '转斗千里：我方【杀】无距离限制；敌方每减员一人，我方全体摸 1 张牌',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmSlashNoRange: true,
+        allySlashNoRange: true,
         killDraw: 1,
     },
     yijing_yuanshao: {
@@ -1257,7 +1538,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         env: '回救荆州：我方【杀】伤害 +1；每名我方角色每场首次阵亡保留 1 点体力',
         squad: 'squad',
         victory: KILL_VICTORY,
-        warmSlashBonus: 1,
+        allySlashBonus: 1,
         lastStandSave: true,
     },
     nanzhong_kongming: {
@@ -1324,7 +1605,7 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         squad: 'squad',
         victory: KILL_VICTORY,
         openingStrike: 2,
-        warmSlashNoRange: true,
+        allySlashNoRange: true,
     },
     weimieshu_jiangwei: {
         name: '魏灭蜀·姜维',
@@ -1340,6 +1621,135 @@ export const SPECIAL_CAMPAIGNS: Record<SpecialCampaignId, SpecialCampaignDef> = 
         enemyCountBonus: 1,
         victory: KILL_VICTORY,
         killDraw: 1,
+    },
+    leiyu: {
+        name: '雷狱',
+        env: '雷云：判定牌全程公开；小乔【红颜】使自己的黑桃判定变红桃，司马懿【鬼才】为全队改判',
+        squad: 'squad',
+        enemyCount: 3,
+        fixedEnemies: ['xiaoqiao', 'zhangjiao', 'simayi'],
+        enemySkills: [['guojia_tiandu'], [], []],
+        enemyTactics: ['雷鸣'],
+        enemyEquip: ['bagua_add', 'silver_lion_add'],
+        judgeReveal: true,
+        victory: KILL_VICTORY,
+    },
+    tengjia: {
+        name: '藤甲壁',
+        env: '藤甲壁：敌方全体装备【藤甲】，普通【杀】无效、火焰伤害 +1；敌方以【南蛮入侵】为链，孟获【祸首】、祝融【巨象】交叉接牌，【以夷制夷】使南蛮伤害 +1',
+        squad: 'squad',
+        enemyCount: 3,
+        fixedEnemies: ['menghuo_jie', 'zhurong_jie', 'zhurong_sp'],
+        enemySkills: [
+            ['zhurong_juxiang'],
+            ['menghuo_jie_huoshou'],
+            ['zhurong_juxiang'],
+        ],
+        enemyTactics: ['以夷制夷'],
+        enemyEquip: ['vine_add', 'vine_add', 'vine_add'],
+        enemyStartCards: [{ index: 0, key: 'nanman' }],
+        enemyFirst: true,
+        victory: KILL_VICTORY,
+    },
+    miaoshou: {
+        name: '妙手回春',
+        env: '妙手回春：敌方三人互为回血；每次敌方回复体力，回复者摸 1 张牌，我方随机一人受到 1 点伤害。华佗【青囊】、孙尚香【结姻】、刘备【仁德】形成回血链',
+        squad: 'squad',
+        enemyCount: 3,
+        fixedEnemies: ['huatuo_jie', 'sunshangxiang_jie', 'liubei_jie'],
+        enemySkills: [
+            ['sunshangxiang_jie_jieyin'],
+            [],
+            ['huatuo_jie_qingnang'],
+        ],
+        enemyTactics: ['以血还血', '养精蓄锐'],
+        enemyFirst: true,
+        victory: KILL_VICTORY,
+    },
+    huozhou: {
+        name: '连营火舟',
+        env: '火舟相连：敌方全体开局横置，三人各持【朱雀羽扇】，可将普通【杀】转为火【杀】；【火烧连营】令火杀溅射，【连环计】让铁索额外摸牌。周瑜【诈降】、黄盖【英姿】、陆逊【连营】互相续火',
+        squad: 'squad',
+        enemyCount: 3,
+        fixedEnemies: ['zhouyu', 'huanggai_jie', 'luxun_jie'],
+        enemySkills: [
+            ['huanggai_zhaxiang'],
+            ['zhouyu_yingzi'],
+            ['pangtong_lianhuan'],
+        ],
+        enemyTactics: ['火烧连营', '连环计'],
+        enemyEquip: ['zhuque', 'zhuque', 'zhuque'],
+        enemyStartCards: [
+            { index: 0, key: 'huogong' },
+            { index: 1, key: 'huosha' },
+            { index: 2, key: 'tiesuo' },
+        ],
+        enemyChained: true,
+        enemyChainedLabel: '火舟',
+        enemyFirst: true,
+        victory: KILL_VICTORY,
+    },
+    tieqi: {
+        name: '夜袭铁骑',
+        env: '月黑风高：敌方先手；首轮【杀】无距离限制且伤害 +1；手牌少于体力时伤害 +1。张辽【神速】、夏侯渊【缮甲】、曹纯【突袭】交叉成骑阵',
+        squad: 'squad',
+        enemyCount: 3,
+        fixedEnemies: ['zhangliao', 'xiahouyuan_jie', 'caochun'],
+        enemySkills: [
+            ['xiahouyuan_jie_shensu'],
+            ['caochun_shanjia'],
+            ['zhangliao_jie_tuxi'],
+        ],
+        enemyTactics: ['夜袭', '兵贵神速', '轻兵疾进'],
+        enemyEquip: ['qinggang', 'crossbow_add', 'qinggang'],
+        enemyStartCards: [
+            { index: 0, key: 'juedou' },
+            { index: 1, key: 'cisha' },
+            { index: 2, key: 'guohe' },
+        ],
+        enemyFirst: true,
+        victory: KILL_VICTORY,
+    },
+    shuiyan: {
+        name: '水淹七军',
+        env: '秋水暴涨：我方主将开局【八卦阵】，但敌方【水淹七军】会冲毁防具并加伤；【背水一战】使敌方【杀】伤害 +1。关羽【武圣】、庞德【鞬出】负责破阵，于禁持【水淹七军】开局',
+        squad: 'squad',
+        enemyCount: 3,
+        fixedEnemies: ['guanyu', 'yujin_mou', 'pangde'],
+        enemySkills: [
+            ['pangde_jianchu'],
+            ['guanyu_wusheng'],
+            [],
+        ],
+        enemyTactics: ['水淹七军', '背水一战'],
+        allyArmorGift: 1,
+        enemyStartCards: [
+            { index: 0, key: 'shuiyan' },
+            { index: 1, key: 'shuiyan' },
+            { index: 2, key: 'juedou' },
+        ],
+        victory: KILL_VICTORY,
+    },
+    huchi: {
+        name: '虎痴卫队',
+        env: '虎卫环伺：许褚【裸衣】、典韦【强袭】、曹操【奸雄】互相喂牌；【勇冠三军】令【决斗】伤害 +1，开局【决斗】直接压阵；三把武器分别提供多目标、连射与破甲',
+        squad: 'squad',
+        enemyCount: 3,
+        fixedEnemies: ['xuchu_jie', 'dianwei_jie', 'caocao_jie'],
+        enemySkills: [
+            ['dianwei_jie_qiangxi'],
+            ['xuchu_jie_luoyi'],
+            ['dianwei_jie_ninge'],
+        ],
+        enemyTactics: ['勇冠三军', '以杀止杀'],
+        enemyEquip: ['fangtian', 'crossbow_add', 'qinggang'],
+        enemyStartCards: [
+            { index: 0, key: 'juedou' },
+            { index: 1, key: 'juedou' },
+            { index: 2, key: 'wuzhong' },
+        ],
+        enemyFirst: true,
+        victory: KILL_VICTORY,
     },
 }
 
@@ -1365,7 +1775,7 @@ export const CAMPAIGN_FOES: Partial<Record<SpecialCampaignId, string[]>> = {
     dingshan_huangzhong: ['xiahouyuan', 'caocao', 'xuhuang_xing', 'guohuai_jie', 'zhanghe_sp', 'jiaxu'],
     dingshan_xiahou: ['zhaoyun_jing', 'huangzhong_jie', 'machao', 'weiyan', 'fazheng_jie', 'liubei'],
     yiling_liubei: ['luxun_jie', 'zhuran_jie', 'handang_jie', 'zhoutai', 'quancong', 'luotong'],
-    yiling_luxun: ['liubei', 'zhaoyun_jing', 'weiyan', 'machao', 'huangquan_jing', 'maliang'],
+    yiling_luxun: ['liubei', 'zhaoyun_jing', 'weiyan', 'machao', 'huangquan', 'maliang'],
     xiapi_caocao: ['lvbu', 'chengong', 'chengong_sp', 'diaochan', 'zhangliao', 'gaoshun_jie'],
     xiapi_lvbu: ['caocao', 'yujin_mou', 'xiahoudun_jing', 'xuchu_jie', 'xunyu', 'yuejin'],
     jieqiao_quyi: ['zhaoyun_jing', 'liubei', 'guanyu', 'zhangfei', 'tianchou', 'qianzhao'],
@@ -1384,8 +1794,8 @@ export const CAMPAIGN_FOES: Partial<Record<SpecialCampaignId, string[]>> = {
     ruxukou_zhuhuan: ['caoren_mou', 'xuhuang_xing', 'manchong_jie', 'wangji', 'caoxiu_jie', 'simayi_jing'],
     ruxukou_caoren: ['zhuhuan', 'lukai', 'luotong', 'sunquan', 'quancong', 'zhuran_jie'],
     taoxi_jiangwei: ['dengai', 'chentai_zu', 'wangyi', 'zhongyu_zu', 'wangji', 'guohuai_jie'],
-    taoxi_wangjing: ['jiangwei', 'zhangyi', 'zhangyi_jing', 'luoxian', 'qiaozhou', 'zhugezhan'],
-    duangu_dengai: ['jiangwei', 'zhangyi', 'zhangyi_jing', 'zhugezhan', 'luoxian', 'qiaozhou'],
+    taoxi_wangjing: ['jiangwei', 'zhangyi', 'zhangyi_sp', 'luoxian', 'qiaozhou', 'zhugezhan'],
+    duangu_dengai: ['jiangwei', 'zhangyi', 'zhangyi_sp', 'zhugezhan', 'luoxian', 'qiaozhou'],
     duangu_jiangwei: ['dengai', 'chentai_zu', 'wangyi', 'zhongyu_zu', 'wangji', 'yanghu'],
     xingshi_wangping: ['caoshuang', 'caoshuang_mou', 'guohuai_jie', 'simayi_jing', 'wangji', 'wangyi'],
     xingshi_caoshuang: ['wangping', 'feiyi', 'jiangwan_jing', 'jiangwei', 'zhangyi', 'mazhong'],
@@ -1402,7 +1812,7 @@ export const CAMPAIGN_FOES: Partial<Record<SpecialCampaignId, string[]>> = {
     pingyang_zhongyao: ['gaolan', 'yanliangwenchou_jie', 'guotu_jie', 'tianfeng_shi', 'jushou_jie', 'chunyuqiong_mou'],
     bowang_liubei: ['xiahoudun_jing', 'yujin_mou', 'lidian_jie', 'caoren_mou', 'yuejin', 'xuchu_jie'],
     nanjun_zhouyu: ['caoren_mou', 'xuhuang_xing', 'yuejin', 'lidian_jie', 'jiaxu', 'xuchu_jie'],
-    yizhou_liubei: ['fazheng_jie', 'liyan', 'xujing', 'huangquan_jing', 'mengda', 'zhangsong_jie'],
+    yizhou_liubei: ['fazheng_jie', 'liyan', 'xujing', 'huangquan', 'mengda', 'zhangsong_jie'],
     wancheng_sunquan: ['zhangliao', 'lidian_jie', 'yuejin', 'yujin_mou', 'xiahoudun_jing', 'manchong_jie'],
     hanzhong_liubei: ['caocao', 'xiahouyuan', 'zhanghe_sp', 'xuhuang_xing', 'guohuai_jie', 'manchong_jie'],
     xiangfan_guanyu: ['caoren_mou', 'pangde', 'yujin_mou', 'xuhuang_xing', 'manchong_jie', 'zhanghe_jie'],
@@ -1415,11 +1825,18 @@ export const CAMPAIGN_FOES: Partial<Record<SpecialCampaignId, string[]>> = {
     huainan_zhugedan: ['wangji', 'wangji_jie', 'zhonghui_zu', 'zhongyu_zu', 'chentai_zu', 'wenyang'],
     xincheng_zhugeke: ['wangji', 'wangji_jie', 'guanqiujian', 'zhongyu_zu', 'zhonghui_zu', 'chentai_zu'],
     xincheng_zhangte: ['zhugeke', 'quancong', 'dingfeng', 'zhuran_jie', 'lukai', 'lukang'],
-    houhe_dengai: ['jiangwei', 'zhangyi', 'zhangyi_jing', 'zhugezhan', 'luoxian', 'qiaozhou'],
+    houhe_dengai: ['jiangwei', 'zhangyi', 'zhangyi_sp', 'zhugezhan', 'luoxian', 'qiaozhou'],
     houhe_jiangwei: ['dengai', 'zhonghui_zu', 'wangyi', 'zhongyu_zu', 'chentai_zu', 'zhonghui_jie'],
-    weimieshu_dengai: ['jiangwei', 'zhangyi', 'zhangyi_jing', 'zhugezhan', 'luoxian', 'liushan_jie'],
+    weimieshu_dengai: ['jiangwei', 'zhangyi', 'zhangyi_sp', 'zhugezhan', 'luoxian', 'liushan_jie'],
     weimieshu_jiangwei: ['dengai', 'zhonghui_zu', 'wangyi', 'chentai_zu', 'zhongyu_zu', 'wenyang'],
     xiling_lukang: ['yanghu', 'duyu', 'wanghun_zu', 'zhanghua', 'yanghuiyu', 'wenyang'],
+    leiyu: ['xiaoqiao', 'zhangjiao', 'simayi'],
+    tengjia: ['menghuo_jie', 'zhurong_jie', 'zhurong_sp'],
+    miaoshou: ['huatuo_jie', 'sunshangxiang_jie', 'liubei_jie'],
+    huozhou: ['zhouyu', 'huanggai_jie', 'luxun_jie', 'lusu_jie', 'chengpu', 'ganning_jie'],
+    tieqi: ['zhangliao', 'xiahouyuan_jie', 'caochun', 'caocao_jie', 'yuejin', 'lidian_jie'],
+    shuiyan: ['guanyu', 'yujin_mou', 'pangde', 'caocao_jie', 'xuchu_jie', 'zhangliao'],
+    huchi: ['xuchu_jie', 'dianwei_jie', 'caocao_jie', 'xiahoudun_jing', 'yuejin', 'zhangliao'],
 }
 
 export const SPECIAL_CAMPAIGN_NAMES = Object.fromEntries(
@@ -1472,6 +1889,13 @@ export const SPECIAL_CAMPAIGN_ORDER: SpecialCampaignId[] = [
     'houhe_dengai', 'houhe_jiangwei',
     'weimieshu_dengai', 'weimieshu_jiangwei',
     'xiling_lukang',
+    'leiyu',
+    'tengjia',
+    'miaoshou',
+    'huozhou',
+    'tieqi',
+    'shuiyan',
+    'huchi',
 ]
 
 /** 一半的精英节点仍是普通精英，另一半换成特殊战役 */
@@ -1492,18 +1916,21 @@ export interface BattleSetupOptions {
     soloHero?: string
 }
 
-/** 敌人配置：普通战斗取弱池，精英 / 首领取战役池；人数跟随队伍规模 */
+/** 敌人配置：普通战斗取弱池，精英 / 首领取战役池；人数至少 2，避免前期全是单挑 */
 export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOptions = {}): BattleSpec {
     const mods = difficultyModifiers(run.difficulty)
-    const campaign = campaignFor(run.act)
+    const campaign = campaignFor(run)
     const boss = node.kind === 'boss'
-    const count = Math.max(1, Math.min(3, run.roster.length))
-    const base = node.kind === 'battle'
-        ? weakEnemyIds(count)
+    const count = Math.min(3, Math.max(2, run.roster.length))
+    const enemyCount = boss && campaign.bossAlone ? 1 : count
+    const normal = node.kind === 'battle'
+    const actScale = ACT_BATTLE_SCALE[run.act] ?? ACT_BATTLE_SCALE[1]
+    const base = normal
+        ? weakEnemyIds(count, run.act)
         : boss
             ? [campaign.boss, ...shuffleInPlace([...campaign.pool])]
             : shuffleInPlace([...campaign.pool])
-    let enemies = fillFromPool(base, count)
+    let enemies = fillFromPool(base, enemyCount)
     if (boss && enemies.length > 0) enemies[0] = existing(campaign.boss) ? campaign.boss : enemies[0]
 
     // 精英特殊战役（§10 战役池）
@@ -1512,14 +1939,15 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
     let soloHero: string | undefined
     let soloPool: string[] | undefined
     let enemyChained = false
+    let enemyChainedLabel: string | undefined
     let enemyFirst = false
-    let warmArmorGift = 0
+    let allyArmorGift = 0
     let enemyHandLimitMinus = 0
     let enemySlashDraw = 0
-    let warmMaxHpBonus = 0
-    let warmChain = false
-    let warmSlashNoRange = false
-    let warmAvoidSlash = false
+    let allyMaxHpBonus = 0
+    let allyChain = false
+    let allySlashNoRange = false
+    let allyAvoidSlash = false
     let lastStandSave = false
     let fireBonus = 0
     let roundEndDiscard = 0
@@ -1530,7 +1958,7 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
     let damageReflect = 0
     let killDraw = 0
     let lowHandDraw = 0
-    let warmSlashBonus = 0
+    let allySlashBonus = 0
     let firstDamageGuard = 0
     let openingStrike = 0
     let hurtDraw = 0
@@ -1542,16 +1970,25 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
     let bulwark = 0
     let breakSupply = false
     let lonelySlash = 0
-    let env: string | undefined
+    let env: string | undefined = boss ? campaign.env : undefined
     let victory = boss ? campaign.bossVictory : KILL_VICTORY
     let rest = campaign.rest
-    let label = `${campaign.name}·${node.kind}`
-    let tactic = tacticEffects(run.tactics)
+    let label = normal ? '普通战斗' : boss ? campaign.name : `精英·${campaign.name}`
+    let tactic = tacticEffects(run.tactics, run.gold)
     let startHpOverride: number[] | undefined
     let specialNpcId: string | undefined
-    // 敌方战法：战役首领自带 + 战役配置 + 难度 4 的额外一条
+    // 敌方战法：战役首领自带 + 战役配置 + 难度 4 的额外一条 + 普通战斗的幕次加成
     const enemyTactics: string[] = boss ? [...(campaign.bossTactics ?? [])] : []
+    if (normal && actScale.tactics > 0) {
+        const pool = Object.keys(ENEMY_TACTICS).filter(l => !enemyTactics.includes(l))
+        for (let i = 0; i < actScale.tactics && pool.length > 0; i++) {
+            enemyTactics.push(pool.splice(randomInt(pool.length), 1)[0])
+        }
+    }
     const enemyEquip: { index: number; card: Card }[] = []
+    const enemyStartCards: { index: number; card: Card }[] = []
+    let enemySkills: string[][] = []
+    let judgeReveal = false
     let phaseShift: PhaseShiftSpec | undefined = boss ? campaign.bossPhase : undefined
     if (boss) {
         for (const [i, key] of (campaign.bossEquip ?? []).entries()) {
@@ -1563,20 +2000,23 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
         const def = SPECIAL_CAMPAIGNS[specialCampaign]
         // 战役专属敌人池；未配置时回落到本幕战役池（斗将）
         const foePool = CAMPAIGN_FOES[specialCampaign] ?? [...campaign.pool]
-        const guards = fillFromPool(shuffleInPlace([...foePool]), 8)
+        const guards = def.fixedEnemies
+            ? def.fixedEnemies.filter(existing)
+            : fillFromPool(shuffleInPlace([...foePool]), 8)
         label = `精英·${def.name}`
         rest = def.rest ?? false
         victory = def.victory
         env = def.env
         enemyFirst = def.enemyFirst ?? false
         enemyChained = def.enemyChained ?? false
-        warmArmorGift = def.warmArmorGift ?? 0
+        enemyChainedLabel = def.enemyChainedLabel
+        allyArmorGift = def.allyArmorGift ?? 0
         enemyHandLimitMinus = def.enemyHandLimitMinus ?? 0
         enemySlashDraw = def.enemySlashDraw ?? 0
-        warmMaxHpBonus = def.warmMaxHpBonus ?? 0
-        warmChain = def.warmChain ?? false
-        warmSlashNoRange = def.warmSlashNoRange ?? false
-        warmAvoidSlash = def.warmAvoidSlash ?? false
+        allyMaxHpBonus = def.allyMaxHpBonus ?? 0
+        allyChain = def.allyChain ?? false
+        allySlashNoRange = def.allySlashNoRange ?? false
+        allyAvoidSlash = def.allyAvoidSlash ?? false
         lastStandSave = def.lastStandSave ?? false
         fireBonus = def.fireBonus ?? 0
         roundEndDiscard = def.roundEndDiscard ?? 0
@@ -1587,7 +2027,7 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
         damageReflect = def.damageReflect ?? 0
         killDraw = def.killDraw ?? 0
         lowHandDraw = def.lowHandDraw ?? 0
-        warmSlashBonus = def.warmSlashBonus ?? 0
+        allySlashBonus = def.allySlashBonus ?? 0
         firstDamageGuard = def.firstDamageGuard ?? 0
         openingStrike = def.openingStrike ?? 0
         hurtDraw = def.hurtDraw ?? 0
@@ -1614,6 +2054,12 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
             const card = makeConsumableCard(key)
             if (card) enemyEquip.push({ index: i, card })
         }
+        enemySkills = [...(def.enemySkills ?? [])]
+        judgeReveal = def.judgeReveal ?? false
+        for (const { index, key } of def.enemyStartCards ?? []) {
+            const card = makeConsumableCard(key)
+            if (card) enemyStartCards.push({ index, card })
+        }
 
         if (specialCampaign === 'duel') {
             // 斗将：双方各派一人 1v1，胜者留场，直到一方队列打空
@@ -1622,8 +2068,8 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
             const pair = nextDuelBattle(run.duel)
             if (pair) {
                 enemies = [pair.coolId]
-                soloHero = pair.warmId
-                startHpOverride = [pair.warmHp]
+                soloHero = pair.allyId
+                startHpOverride = [pair.allyHp]
             }
         }
     }
@@ -1631,7 +2077,7 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
     // 难度 4：精英 / 首领额外获得一条随机战法（从敌方可结算的战法池抽）
     if (specialCampaign) enemyTactics.push(...SPECIAL_CAMPAIGNS[specialCampaign].enemyTactics ?? [])
     if (mods.eliteBossExtraTactic && (boss || node.kind === 'elite')) {
-        const pool = Object.keys(ENEMY_TACTICS).filter(l => !run.tactics.includes(l))
+        const pool = Object.keys(ENEMY_TACTICS).filter(l => !enemyTactics.includes(l))
         if (pool.length > 0) enemyTactics.push(pool[randomInt(pool.length)])
     }
 
@@ -1649,11 +2095,11 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
     return {
         enemies,
         boss,
-        extraMaxHp: mods.enemyExtraMaxHp,
-        extraHand: mods.enemyExtraHand,
+        leaderId: boss && existing(campaign.boss) ? campaign.boss : undefined,
+        extraMaxHp: mods.enemyExtraMaxHp + (normal ? actScale.maxHp : 0),
+        extraHand: mods.enemyExtraHand + (normal ? actScale.startHand : 0),
         extraDraw: mods.enemyExtraDraw,
         rest,
-        special: boss ? campaign.specialActor : undefined,
         victory,
         npcId,
         startHp: startHpOverride ?? deploy.map(id => run.teamHp[id] ?? startingHpOf(run, id)),
@@ -1663,18 +2109,29 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
         equip: equipCard ? [{ index: 0, card: equipCard }] : [],
         extraHandCards: handCard ? [{ index: 0, card: handCard }] : [],
         tactic,
+        publicDeck: deckBrief(run.deck),
+        allyTacticDetails: run.tactics.map(label => {
+            const def = TACTICS.find(t => t.label === label)
+            return {
+                label,
+                description: def?.desc ?? '',
+                category: def?.category ?? '未分类',
+                rarity: def?.rarity,
+            }
+        }),
         campaignId: specialCampaign,
         waves,
         soloHero,
         enemyChained,
+        enemyChainedLabel,
         enemyFirst,
-        warmArmorGift,
+        allyArmorGift,
         enemyHandLimitMinus,
         enemySlashDraw,
-        warmMaxHpBonus,
-        warmChain,
-        warmSlashNoRange,
-        warmAvoidSlash,
+        allyMaxHpBonus,
+        allyChain,
+        allySlashNoRange,
+        allyAvoidSlash,
         lastStandSave,
         fireBonus,
         roundEndDiscard,
@@ -1685,7 +2142,7 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
         damageReflect,
         killDraw,
         lowHandDraw,
-        warmSlashBonus,
+        allySlashBonus,
         firstDamageGuard,
         openingStrike,
         hurtDraw,
@@ -1701,6 +2158,9 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
         soloPool,
         deploy: soloHero ? deploy : undefined,
         enemyTactics,
+        enemySkills: enemySkills.length > 0 ? enemySkills : undefined,
+        judgeReveal: judgeReveal || undefined,
+        enemyStartCards: enemyStartCards.length > 0 ? enemyStartCards : undefined,
         enemyEquip: enemyEquip.length > 0 ? enemyEquip : undefined,
         phaseShift,
         label,
@@ -1736,13 +2196,7 @@ export function enterNode(run: RunState, nodeId: string): NodeResolution {
             return { kind: 'battle', spec: battleSpecFor(run, node) }
         }
         case 'chest': {
-            if (run.interactive) {
-                run.pending = { kind: 'tactic', label: '宝箱：战法三选一', options: ensureTacticChoices(run) }
-                return { kind: 'resolved', text: '宝箱：等待选择战法' }
-            }
-            ensureTacticChoices(run)
-            const picked = chooseTactic(run, 0)
-            return { kind: 'resolved', text: `宝箱：${picked}` }
+            return { kind: 'resolved', text: `宝箱：${grantTacticReward(run, '宝箱：战法三选一')}` }
         }
         case 'camp': {
             if (run.interactive) {
@@ -1755,6 +2209,8 @@ export function enterNode(run: RunState, nodeId: string): NodeResolution {
         }
         case 'shop': {
             run.shopBought = []
+            run.shopRefresh = 0
+            run.shopOffer = undefined
             if (run.interactive) {
                 run.pending = { kind: 'shop', label: '商店：选择要买的商品', items: shopStock(run) }
                 return { kind: 'resolved', text: '商店：等待购买' }
@@ -1770,17 +2226,49 @@ export function enterNode(run: RunState, nodeId: string): NodeResolution {
     }
 }
 
-/** 招募：一律进入预备席，绝不自动顶替上阵武将 */
-function recruit(run: RunState, preferred?: string): string {
+/**
+ * 招募：有空余上阵名额就直接上阵，满员才进入预备席。
+ * `rare` 决定抽哪张池：普通招募走 2013 经典 / 平衡 / 平衡扩展，稀有招募走乱斗池。
+ */
+function recruit(run: RunState, preferred?: string, rare = false): string {
     const taken = new Set([...run.roster, ...run.bench])
-    const candidates = [...(preferred ? [preferred] : []), ...getGeneralPool().map(g => g.id)]
-        .filter(id => existing(id) && !taken.has(id))
+    const pool = rare ? rareRecruitPoolIds() : normalRecruitPoolIds()
+    const candidates = [
+        ...(preferred && pool.includes(preferred) ? [preferred] : []),
+        ...pool,
+    ].filter(id => existing(id) && !taken.has(id))
     if (candidates.length === 0) return '没有可招募的武将'
     const picked = candidates[0]
-    run.bench.push(picked)
     const name = getGeneralById(picked)?.name ?? picked
+    if (run.roster.length < run.maxSlots) {
+        run.roster.push(picked)
+        run.teamHp[picked] = Math.min(maxHpOf(run, picked), startingHpOf(run, picked))
+        run.log.push(`招募【${name}】直接上阵（上阵 ${run.roster.length}/${run.maxSlots}）`)
+        return `招募【${name}】，直接上阵`
+    }
+    run.bench.push(picked)
     run.log.push(`招募【${name}】进入预备席（上阵 ${run.roster.length}/${run.maxSlots}）`)
     return `招募【${name}】，进入预备席`
+}
+
+/**
+ * 调整己方行动顺序：1 号位固定为主将，其余上阵武将可与相邻席位交换。
+ * 返回空字符串表示已经到头，界面据此禁用按钮。
+ */
+export function moveRosterOrder(run: RunState, generalId: string, delta: number): string {
+    const from = run.roster.indexOf(generalId)
+    if (from < 0) return '这名武将不在上阵名单里'
+    if (from === 0) return '主将固定在 1 号位，不能调整'
+    const to = from + delta
+    if (to <= 0 || to >= run.roster.length) return ''
+    const other = run.roster[to]
+    run.roster[to] = generalId
+    run.roster[from] = other
+    const name = getGeneralById(generalId)?.name ?? generalId
+    const otherName = getGeneralById(other)?.name ?? other
+    const text = `行动顺序：${name} 与 ${otherName} 交换席位`
+    run.log.push(text)
+    return text
 }
 
 /**
@@ -1805,6 +2293,14 @@ export function deployFromBench(run: RunState, generalId: string, replaceId?: st
     if (idx < 0) return '要下场的武将不在阵中'
     if (idx === 0) return '主将不能下场'
     const out = run.roster[idx]
+    const benchSkills = run.generalSkills[out] ?? []
+    for (const skillId of benchSkills) {
+        if (!run.skillPackage.includes(skillId)) run.skillPackage.push(skillId)
+    }
+    if (benchSkills.length > 0) {
+        run.log.push(`【${getGeneralById(out)?.name ?? out}】下场，${benchSkills.map(skillLabel).join('、')}回到包裹`)
+    }
+    delete run.generalSkills[out]
     run.roster[idx] = generalId
     run.bench.splice(at, 1)
     run.bench.push(out)
@@ -1848,12 +2344,20 @@ export function campRemove(run: RunState): string {
 // ── 技能 ──
 
 /** 技能池：将池里真实存在的技能，排除已携带与同名重复 */
-export function skillPool(run: RunState): string[] {
+export function skillRarityOf(skillId: string): 'common' | 'rare' {
+    const def = getSkillDefById(skillId)
+    if (!def) return 'common'
+    if (def.rarity) return def.rarity
+    return def.type === SkillType.LIMITED || def.type === SkillType.AWAKENED ? 'rare' : 'common'
+}
+
+export function skillPool(run: RunState, rarity?: 'common' | 'rare'): string[] {
     const owned = new Set(Object.values(run.generalSkills).flat())
     const ids: string[] = []
     for (const def of GENERALS) {
         for (const skill of def.skills ?? []) {
             if (owned.has(skill.id)) continue
+            if (rarity && skillRarityOf(skill.id) !== rarity) continue
             if (ids.includes(skill.id)) continue
             ids.push(skill.id)
         }
@@ -1945,11 +2449,85 @@ export function attachSkillToAny(run: RunState, skillId: string): string {
 
 // ── 战法 ──
 
+/** 战法抽取的输入：只取加权真正用到的字段，便于单测不建整局 */
+export interface TacticDraftContext {
+    bias: TacticBias
+    /** 已拥有的战法 label */
+    tactics: string[]
+    /** 队伍当前体力 / 上限（0–1） */
+    teamHpRatio: number
+    gold: number
+    deckSize: number
+    act: number
+}
+
+export function tacticCategoryOf(label: string): TacticCategory | undefined {
+    return TACTICS.find(t => t.label === label)?.category
+}
+
+/** 构筑短板与流派倾向合成一条权重；数值只影响抽取概率，不改战法本身 */
+export function tacticDraftWeight(ctx: TacticDraftContext, tactic: Tactic): number {
+    const owned = ctx.tactics.filter(label => tacticCategoryOf(label) === tactic.category).length
+    let weight = 1
+    if (ctx.bias === tactic.category) weight *= 3
+    // 短板：这一类还没拿到时优先补，堆到第 3 个开始明显降权
+    if (owned === 0) weight *= 1.35
+    else weight *= Math.max(0.55, 1 - 0.12 * owned)
+    if (ctx.teamHpRatio < 0.55 && (tactic.category === '防御' || tactic.category === '续航')) weight *= 1.4
+    if (ctx.teamHpRatio < 0.35 && tactic.category === '防御') weight *= 1.3
+    if (ctx.gold < 80 && tactic.category === '经济') weight *= 1.5
+    if (ctx.deckSize > 56 && tactic.category === '牌堆') weight *= 1.35
+    if (ctx.act >= 2
+        && ctx.tactics.filter(label => tacticCategoryOf(label) === '输出').length === 0
+        && tactic.category === '输出') weight *= 1.4
+    if (ctx.bias === '均衡' && owned === 0) weight *= 1.1
+    // 稀有战法更强，出现率压低；普通战法承担流派骨架
+    if (tactic.rarity === 'rare') weight *= 0.7
+    return weight
+}
+
+export function tacticDraftContext(run: RunState): TacticDraftContext {
+    const maxTotal = run.roster.reduce((sum, id) => sum + maxHpOf(run, id), 0)
+    const curTotal = run.roster.reduce((sum, id) => sum + (run.teamHp[id] ?? maxHpOf(run, id)), 0)
+    return {
+        bias: run.tacticBias ?? '均衡',
+        tactics: run.tactics,
+        teamHpRatio: maxTotal > 0 ? curTotal / maxTotal : 1,
+        gold: run.gold,
+        deckSize: run.deck.length,
+        act: run.act,
+    }
+}
+
+/** 按权重抽一条；pool 必须非空。bias 可覆盖本局倾向（初始战法三选一用均衡） */
+function pickWeightedTactic(run: RunState, pool: Tactic[], bias?: TacticBias): Tactic {
+    const ctx = { ...tacticDraftContext(run), bias: bias ?? run.tacticBias ?? '均衡' }
+    const weights = pool.map(t => tacticDraftWeight(ctx, t))
+    const total = weights.reduce((a, b) => a + b, 0)
+    let roll = (randomInt(1_000_000) / 1_000_000) * total
+    for (let i = 0; i < pool.length; i++) {
+        roll -= weights[i]
+        if (roll < 0) return pool[i]
+    }
+    return pool[pool.length - 1]
+}
+
+/** 三选一的候选；同一批不重复，且排除已拥有 */
+export function draftTacticChoices(run: RunState, count = 3, bias?: TacticBias): string[] {
+    const pool = TACTICS.filter(t => !run.tactics.includes(t.label))
+    const picked: Tactic[] = []
+    while (picked.length < Math.min(count, pool.length)) {
+        const choice = pickWeightedTactic(run, pool, bias)
+        picked.push(choice)
+        pool.splice(pool.indexOf(choice), 1)
+    }
+    return picked.map(t => t.label)
+}
+
 export function ensureTacticChoices(run: RunState): string[] {
     if (run.tacticChoices && run.tacticChoices.length > 0) return run.tacticChoices
     setRandomSeed(run.seed + run.nodesCleared * 131 + run.battlesWon * 17)
-    const pool = TACTICS.map(t => t.label).filter(label => !run.tactics.includes(label))
-    run.tacticChoices = shuffleInPlace([...pool]).slice(0, 3)
+    run.tacticChoices = draftTacticChoices(run, 3)
     return run.tacticChoices
 }
 
@@ -1957,15 +2535,43 @@ export function chooseTactic(run: RunState, index: number): string {
     const choices = run.tacticChoices ?? ensureTacticChoices(run)
     const label = choices[index]
     if (!label) return '没有这个选项'
+    const wasInitial = run.initialTactic === true
     if (!run.tactics.includes(label)) {
         run.tactics.push(label)
         if (label === '背水一战') applyWholeRunMaxHpPenalty(run, 1, '背水一战')
-        if (label === '卧薪尝胆') applyWholeRunMaxHpPenalty(run, 1, '卧薪尝胆')
+        if (label === '忍辱负重') applyWholeRunMaxHpPenalty(run, 1, '忍辱负重')
+    }
+    if (wasInitial) {
+        // §5.3：初始战法与主将不同流派时以主将为准；主将无倾向时由初始战法决定
+        const affinity = tacticAffinityOf(run.roster[0])
+        const chosen = tacticCategoryOf(label) ?? '均衡'
+        run.tacticBias = affinity === '均衡' ? chosen : affinity
+        run.initialTactic = false
     }
     run.tacticChoices = null
     const text = `获得战法【${label}】`
     run.log.push(text)
     return text
+}
+
+/**
+ * 战法奖励：精英 / 宝箱 / 事件求策共用一条发放路径。
+ * 交互模式写 pending 等玩家三选一，非交互模式直接选第一项；
+ * 全池已收齐时改发金币，避免弹出一个没有选项的空三选一。
+ */
+function grantTacticReward(run: RunState, label: string): string {
+    const options = ensureTacticChoices(run)
+    if (options.length === 0) {
+        run.gold += 30
+        const text = '战法已全部收集，改发 30 金币'
+        run.log.push(`${label}：${text}`)
+        return text
+    }
+    if (run.interactive) {
+        run.pending = { kind: 'tactic', label, options }
+        return '等待选择战法'
+    }
+    return chooseTactic(run, 0)
 }
 
 /** 一张牌的一个升级形态，直接摆在待选列表里 */
@@ -2056,8 +2662,9 @@ function resolveOne(run: RunState, index: number): string {
             const item = pending.items[index]
             if (!item) return '没有这件商品'
             const res = buy(run, item.key)
-            // 删牌 / 升级 / 加牌会进入二级选择，此时不能把 pending 重置回商品列表
-            if (res.ok && !run.pending) {
+            // 删牌 / 升级 / 加牌会进入二级选择，此时不能把 pending 重置回商品列表；
+            // 直接购买后必须刷新同一份货架，让已购货位显示为售罄
+            if (res.ok && run.pending === pending) {
                 run.pending = { kind: 'shop', label: pending.label, items: shopStock(run) }
             }
             return res.text
@@ -2142,12 +2749,64 @@ const SUIT_SYMBOL: Record<string, string> = { spade: '♠', heart: '♥', club: 
 /** 牌的展示名：花色点数在前，方便在长列表里扫读 */
 export function cardLabel(card: Card): string {
     const suit = SUIT_SYMBOL[String(card.suit)] ?? ''
-    return `${suit}${card.value} ${card.name}`
+    return `${suit}${valueName(card.value)}【${cardDisplayName(card)}】`
+}
+
+/** 公有牌堆摘要：按牌名合并计数（战斗内查看用） */
+export function deckBrief(cards: Card[]): DeckBriefEntry[] {
+    const counts = new Map<string, number>()
+    for (const card of cards) {
+        const label = cardLabel(card)
+        counts.set(label, (counts.get(label) ?? 0) + 1)
+    }
+    return [...counts.entries()]
+        .map(([label, count]) => ({ label, count }))
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'zh-CN'))
+}
+
+/**
+ * 按玩家调整后的上阵顺序重排 BattleSpec 的我方数组。
+ *
+ * 战前简报里的敌人、战法、装备已经抽定；开战时不能再调一次 battleSpecFor，
+ * 否则随机数会重新滚一遍，弹窗与实际战斗对不上。这里只把 startHp / maxHp /
+ * skills 及带下标的开局装备 / 额外手牌按旧顺序映射到新顺序。
+ */
+export function reorderBattleSpec(spec: BattleSpec, oldOrder: string[], newOrder: string[]): BattleSpec {
+    if (spec.deploy || oldOrder.length !== newOrder.length) return spec
+    if (oldOrder.every((id, i) => id === newOrder[i])) return spec
+    const oldAt = new Map(oldOrder.map((id, i) => [id, i]))
+    if (newOrder.some(id => !oldAt.has(id))) return spec
+    const move = <T,>(list: T[]): T[] => newOrder.map(id => list[oldAt.get(id)!])
+    const remapIndexed = <T extends { index: number }>(list: T[]): T[] => list
+        .map(entry => {
+            const id = oldOrder[entry.index]
+            return id === undefined ? entry : { ...entry, index: newOrder.indexOf(id) }
+        })
+        .filter(entry => entry.index >= 0)
+    return {
+        ...spec,
+        startHp: move(spec.startHp),
+        maxHp: move(spec.maxHp),
+        skills: move(spec.skills),
+        equip: remapIndexed(spec.equip),
+        extraHandCards: remapIndexed(spec.extraHandCards),
+    }
 }
 
 /** 可删的牌（牌堆快照；真正删除按实例 id） */
 export function deckRemoveCards(run: RunState): Card[] {
     return [...run.deck]
+}
+
+/** 牌堆精简的候选：按牌名去重后随机取 3 个，避免三张同名【杀】占满选项 */
+export function deckTrimCards(run: RunState): Card[] {
+    const byName = new Map<string, Card>()
+    for (const card of run.deck) {
+        if (!byName.has(card.name)) byName.set(card.name, card)
+    }
+    const unique = [...byName.values()]
+    if (unique.length <= 3) return unique
+    return shuffleInPlace([...unique]).slice(0, 3)
 }
 
 /** 可升级的牌 × 每个升级形态（扁平化，界面直接列成一行一项） */
@@ -2170,7 +2829,7 @@ export function deckAddPool(): Array<{ key: string; label: string }> {
 /** 进入牌堆改造的选择；牌堆到下限或指定升级时直接给升级列表 */
 function enterDeckTrim(run: RunState, label: string, preferUpgrade = false): string {
     if (!preferUpgrade && run.deck.length > DECK_MIN) {
-        run.pending = { kind: 'deckRemove', label: `${label}：选择要移除的牌`, cards: deckRemoveCards(run) }
+        run.pending = { kind: 'deckRemove', label: `${label}：选择要移除的牌`, cards: deckTrimCards(run) }
         return '选择要移除的牌'
     }
     const entries = deckUpgradeEntries(run)
@@ -2179,7 +2838,7 @@ function enterDeckTrim(run: RunState, label: string, preferUpgrade = false): str
     return '选择要升级的牌'
 }
 
-/** 整局体力上限惩罚（背水一战 / 卧薪尝胆），并把当前体力压到新上限 */
+/** 整局体力上限惩罚（背水一战 / 忍辱负重），并把当前体力压到新上限 */
 function applyWholeRunMaxHpPenalty(run: RunState, amount: number, reason: string): void {
     run.maxHpPenalty += amount
     for (const id of run.roster) {
@@ -2196,7 +2855,11 @@ export interface ShopItem {
     key: string
     label: string
     price: number
-    kind: 'remove' | 'add' | 'upgrade' | 'tactic' | 'rareTactic' | 'skill' | 'recruit' | 'rareRecruit' | 'equip' | 'hand'
+    kind: 'remove' | 'add' | 'upgrade' | 'tactic' | 'rareTactic' | 'skill' | 'rareSkill' | 'recruit' | 'rareRecruit' | 'equip' | 'rareEquip' | 'hand' | 'rareHand'
+    /** 已售罄：界面保留货位但置灰，不可再买 */
+    sold?: boolean
+    /** 删牌剩余次数（仅 remove 使用） */
+    remaining?: number
 }
 
 /** 商店实际价格：简政后全场 -20% */
@@ -2205,40 +2868,90 @@ export function priceOf(run: RunState, base: number): number {
     return Math.max(1, Math.round(base * 0.8))
 }
 
-/** 商店库存：牌堆精简 / 加牌各一件（每店限购一次），普通与稀有战法各一，技能一，招募两档 */
+/** 删牌每店最多两次；第一次 8 折，第二次原价（§11.2） */
+export const SHOP_REMOVE_LIMIT = 2
+
+/** 会员刷新商店：每店一次，100 金币；删牌已用次数与价格进度保留 */
+export const SHOP_REFRESH_COST = 100
+
+export function refreshShop(run: RunState): { ok: boolean; text: string } {
+    if (!run.tactics.includes('会员')) return { ok: false, text: '没有【会员】战法' }
+    if ((run.shopRefresh ?? 0) >= 1) return { ok: false, text: '本店已经刷新过一次' }
+    if (run.gold < SHOP_REFRESH_COST) return { ok: false, text: `金币不足（${SHOP_REFRESH_COST}）` }
+    run.gold -= SHOP_REFRESH_COST
+    run.shopRefresh = (run.shopRefresh ?? 0) + 1
+    // 删牌次数按“本店”累计，不因刷新重置；其余已购货位随旧货架一起换掉
+    run.shopBought = run.shopBought.filter(key => key === 'remove')
+    run.shopOffer = undefined
+    if (run.pending?.kind === 'shop') {
+        run.pending = { kind: 'shop', label: run.pending.label, items: shopStock(run) }
+    }
+    run.log.push(`【会员】消耗 ${SHOP_REFRESH_COST} 金币刷新商店`)
+    return { ok: true, text: '商店已刷新' }
+}
+
+/** 商店库存：删牌每店最多两次，其余货位每店限购一次；已购货位保留并置灰 */
 export function shopStock(run: RunState): ShopItem[] {
-    setRandomSeed(run.seed + run.nodesCleared * 131)
+    if (!run.shopOffer) {
+        run.shopOffer = buildShopStock(run)
+    }
+    const removeBuys = run.shopBought.filter(key => key === 'remove').length
+    return run.shopOffer.map(item => {
+        if (item.kind === 'remove') {
+            return {
+                ...item,
+                price: priceOf(run, removeBuys === 0 ? PRICES.removeFirst : PRICES.remove),
+                remaining: Math.max(0, SHOP_REMOVE_LIMIT - removeBuys),
+                sold: removeBuys >= SHOP_REMOVE_LIMIT,
+            }
+        }
+        return { ...item, sold: run.shopBought.includes(item.key) }
+    })
+}
+
+/** 第一次进入商店时抽定货架；之后购买只改售罄状态，不重新抽货 */
+function buildShopStock(run: RunState): ShopItem[] {
+    setRandomSeed(run.seed + run.nodesCleared * 131 + (run.shopRefresh ?? 0) * 977)
     const stock: ShopItem[] = [
-        { key: 'remove', label: '删牌：从共用牌堆移除一张', price: priceOf(run, PRICES.remove), kind: 'remove' },
+        { key: 'remove', label: '删牌：从公用牌堆移除一张', price: priceOf(run, PRICES.removeFirst), kind: 'remove' },
         { key: 'upgrade', label: '升级：把一张基础牌换成升级版', price: priceOf(run, PRICES.upgrade), kind: 'upgrade' },
-        { key: 'add', label: '加牌：牌堆加入一张无中生有', price: priceOf(run, PRICES.add), kind: 'add' },
+        { key: 'add', label: '加牌：从加牌池加入一张', price: priceOf(run, PRICES.add), kind: 'add' },
     ]
-    const common = TACTICS.find(t => t.rarity !== 'rare' && !run.tactics.includes(t.label))
+    const commonPool = TACTICS.filter(t => t.rarity !== 'rare' && !run.tactics.includes(t.label))
+    const common = commonPool.length > 0 ? pickWeightedTactic(run, commonPool) : undefined
     if (common) {
         stock.push({ key: `tactic:${common.label}`, label: `普通战法【${common.label}】`, price: priceOf(run, PRICES.tactic), kind: 'tactic' })
     }
-    const rare = TACTICS.find(t => t.rarity === 'rare' && !run.tactics.includes(t.label))
+    const rarePool = TACTICS.filter(t => t.rarity === 'rare' && !run.tactics.includes(t.label))
+    const rare = rarePool.length > 0 ? pickWeightedTactic(run, rarePool) : undefined
     if (rare) {
         stock.push({ key: `rareTactic:${rare.label}`, label: `稀有战法【${rare.label}】`, price: priceOf(run, PRICES.rareTactic), kind: 'rareTactic' })
     }
-    const pool = skillPool(run)
+    const pool = skillPool(run, 'common')
     if (pool.length > 0) {
         const skill = shuffleInPlace([...pool])[0]
-        stock.push({ key: `skill:${skill}`, label: `技能【${skillLabel(skill)}】`, price: priceOf(run, PRICES.skill), kind: 'skill' })
+        stock.push({ key: `skill:${skill}`, label: `普通技能【${skillLabel(skill)}】`, price: priceOf(run, PRICES.skill), kind: 'skill' })
     }
-    stock.push({ key: 'recruit', label: '招募一名武将（普通）', price: priceOf(run, PRICES.recruit), kind: 'recruit' })
-    stock.push({ key: 'rareRecruit', label: '招募一名战役武将（稀有）', price: priceOf(run, PRICES.rareRecruit), kind: 'rareRecruit' })
+    const rareSkillPool = skillPool(run, 'rare').filter(id => !pool.includes(id))
+    if (rareSkillPool.length > 0) {
+        const skill = shuffleInPlace([...rareSkillPool])[0]
+        stock.push({ key: `rareSkill:${skill}`, label: `稀有技能【${skillLabel(skill)}】`, price: priceOf(run, PRICES.rareSkill), kind: 'rareSkill' })
+    }
+    stock.push({ key: 'recruit', label: '招募一名普通武将', price: priceOf(run, PRICES.recruit), kind: 'recruit' })
+    stock.push({ key: 'rareRecruit', label: '招募一名稀有武将', price: priceOf(run, PRICES.rareRecruit), kind: 'rareRecruit' })
     stock.push({ key: 'equip', label: '开局装备（随机一件）', price: priceOf(run, PRICES.equip), kind: 'equip' })
+    stock.push({ key: 'rareEquip', label: '稀有开局装备（随机一件）', price: priceOf(run, PRICES.rareEquip), kind: 'rareEquip' })
     stock.push({ key: 'hand', label: '开局额外手牌（随机一张）', price: priceOf(run, PRICES.hand), kind: 'hand' })
-    return stock.filter(i => !run.shopBought.includes(i.key))
+    stock.push({ key: 'rareHand', label: '稀有开局额外手牌（随机一张）', price: priceOf(run, PRICES.rareHand), kind: 'rareHand' })
+    return stock
 }
 
 /** 购买：返回是否成功，失败时给出原因；每店每件商品限购一次 */
 export function buy(run: RunState, key: string): { ok: boolean; text: string } {
-    if (run.shopBought.includes(key)) return { ok: false, text: '本店已购买过这件商品' }
     const stock = shopStock(run)
     const item = stock.find(i => i.key === key)
     if (!item) return { ok: false, text: '商店没有这件商品' }
+    if (item.sold) return { ok: false, text: item.kind === 'remove' ? '本店删牌次数已用完' : '本店已购买过这件商品' }
     if (run.gold < item.price) return { ok: false, text: `金币不足（${item.price}）` }
 
     let detail = ''
@@ -2248,7 +2961,7 @@ export function buy(run: RunState, key: string): { ok: boolean; text: string } {
             run.deckTrims = 0
             run.pending = {
                 kind: 'deckRemove', label: '商店：选择要移除的牌',
-                cards: deckRemoveCards(run), refund: item.price, returnToShop: true,
+                cards: deckTrimCards(run), refund: item.price, returnToShop: true,
             }
             detail = '进入删牌选择'
             break
@@ -2289,20 +3002,34 @@ export function buy(run: RunState, key: string): { ok: boolean; text: string } {
             detail = chooseSkill(run, 0)
             break
         }
+        case 'rareSkill': {
+            const skillId = item.key.slice('rareSkill:'.length)
+            run.skillChoices = [skillId]
+            detail = chooseSkill(run, 0)
+            break
+        }
         case 'recruit':
             detail = recruit(run)
             break
         case 'rareRecruit': {
-            const campaign = campaignFor(run.act)
-            const preferred = campaign.pool.find(id => !run.roster.includes(id) && existing(id))
-            detail = recruit(run, preferred)
+            // 稀有招募只从乱斗池取人；战役优先人选也要先落在乱斗池里
+            const brawl = rareRecruitPoolIds()
+            const campaign = campaignFor(run)
+            const preferred = campaign.pool.find(id => brawl.includes(id) && !run.roster.includes(id) && existing(id))
+            detail = recruit(run, preferred, true)
             break
         }
         case 'equip':
             detail = `获得开局装备【${grantConsumable(run, 'equip').label}】`
             break
+        case 'rareEquip':
+            detail = `获得稀有开局装备【${grantConsumable(run, 'equip').label}】`
+            break
         case 'hand':
             detail = `获得开局额外手牌【${grantConsumable(run, 'hand').label}】`
+            break
+        case 'rareHand':
+            detail = `获得稀有开局额外手牌【${grantConsumable(run, 'hand').label}】`
             break
         default:
             return { ok: false, text: '未实现的商品' }
@@ -2315,7 +3042,7 @@ export function buy(run: RunState, key: string): { ok: boolean; text: string } {
 
 function buyBest(run: RunState): string {
     const stock = shopStock(run)
-    const affordable = stock.filter(i => i.price <= run.gold)
+    const affordable = stock.filter(i => !i.sold && i.price <= run.gold)
     if (affordable.length === 0) return '金币不足，什么都没买'
     const picked = affordable.sort((a, b) => b.price - a.price)[0]
     const res = buy(run, picked.key)
@@ -2327,7 +3054,7 @@ function buyBest(run: RunState): string {
 /** 事件内容池：以代价换资源（§4.2） */
 export function resolveEvent(run: RunState): string {
     setRandomSeed(run.seed + run.nodesCleared * 613)
-    const roll = randomInt(6)
+    const roll = randomInt(7)
     if (roll === 0) {
         run.gold += GOLD_BY_NODE.event
         const res = addCardToDeck(run.deck, 'shan')
@@ -2367,23 +3094,42 @@ export function resolveEvent(run: RunState): string {
         }
         return `整顿行装：${campRemove(run)}`
     }
-    // 拾得新兵：花 30 金币往共用牌堆里加一张牌
-    if (run.gold < GOLD_BY_NODE.event) {
+    if (roll === 5) {
+        // 拾得新兵：花 30 金币往共用牌堆里加一张牌
+        if (run.gold < GOLD_BY_NODE.event) {
+            run.gold += GOLD_BY_NODE.event
+            return '金币不足，改为获得 30 金币'
+        }
+        run.gold -= GOLD_BY_NODE.event
+        if (run.interactive) {
+            run.pending = deckAddChoice(run, '事件：拾得新兵', 3)
+            return '事件：选择要加入的牌'
+        }
+        return grantDeckAdd(run, '拾得新兵')
+    }
+    // 军师献策：按稀有战法的价格换一次战法三选一；金币不足时只当作拾得辎重
+    const tacticPrice = PRICES.rareTactic
+    if (run.gold < tacticPrice) {
         run.gold += GOLD_BY_NODE.event
-        return '金币不足，改为获得 30 金币'
+        return `金币不足 ${tacticPrice}，改为获得 ${GOLD_BY_NODE.event} 金币`
     }
-    run.gold -= GOLD_BY_NODE.event
+    const options = ensureTacticChoices(run)
+    if (options.length === 0) {
+        run.gold += GOLD_BY_NODE.event
+        return '战法已全部收集，军师无策可献，改为获得 30 金币'
+    }
+    run.gold -= tacticPrice
     if (run.interactive) {
-        run.pending = deckAddChoice(run, '事件：拾得新兵')
-        return '事件：选择要加入的牌'
+        run.pending = { kind: 'tactic', label: `事件：军师献策（-${tacticPrice} 金币）`, options }
+        return '事件：选择要获得的战法'
     }
-    return grantDeckAdd(run, '拾得新兵')
+    return `军师献策：${chooseTactic(run, 0)}（-${tacticPrice} 金币）`
 }
 
 /** 战斗结算：胜利后发金币、回写体力、推进节点；首领额外加槽并进入下一幕 */
 export type BattleReport = {
     outcome: 'win' | 'lose' | 'timeout'
-    warmHp?: number[]
+    allyHp?: number[]
     broken?: number
 }
 
@@ -2391,7 +3137,7 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
     const node = nodeById(run.actMap, nodeId)
     if (!node) return
     const outcome = typeof result === 'boolean' ? (result ? 'win' : 'lose') : result.outcome
-    const warmHp = typeof result === 'boolean' ? undefined : result.warmHp
+    const allyHp = typeof result === 'boolean' ? undefined : result.allyHp
     const broken = typeof result === 'boolean' ? 0 : (result.broken ?? 0)
 
     // 消耗品：每场战斗结束扣一次次数，耗尽即损毁
@@ -2403,13 +3149,13 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
     let duelSettled = false
     const duel = run.duel
     if (duel && !duel.winner && specialEliteFor(run, node) === 'duel') {
-        const warmId = duel.warmAlive[0]
-        const hp = warmHp?.[0] ?? (warmId ? duel.warmHp[warmId] ?? 1 : 1)
+        const allyId = duel.allyAlive[0]
+        const hp = allyHp?.[0] ?? (allyId ? duel.allyHp[allyId] ?? 1 : 1)
         applyDuelResult(duel, outcome === 'win' ? 'warm' : 'cool', hp)
-        if (warmId) {
-            const max = maxHpOf(run, warmId)
-            run.teamHp[warmId] = outcome === 'win'
-                ? Math.min(max, Math.max(1, duel.warmHp[warmId] ?? hp))
+        if (allyId) {
+            const max = maxHpOf(run, allyId)
+            run.teamHp[allyId] = outcome === 'win'
+                ? Math.min(max, Math.max(1, duel.allyHp[allyId] ?? hp))
                 : Math.max(1, Math.floor(max / 2))
         }
         if (!duel.winner) {
@@ -2427,14 +3173,41 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
     }
 
     // 体力回写：阵亡者下场以体力上限一半登场
-    if (warmHp && !duelSettled) {
+    if (allyHp && !duelSettled) {
         run.roster.forEach((id, i) => {
-            const hp = warmHp[i]
+            const hp = allyHp[i]
             if (hp === undefined) return
             run.teamHp[id] = hp > 0 ? hp : Math.max(1, Math.floor(maxHpOf(run, id) / 2))
         })
     }
     run.brokenCount += broken
+
+    // 难度 0：每场战斗结束后，己方所有武将回复 1 点体力（不超上限）
+    if (run.difficulty === 0) {
+        const healed: string[] = []
+        for (const id of run.roster) {
+            const max = maxHpOf(run, id)
+            const cur = run.teamHp[id] ?? startingHpOf(run, id)
+            if (cur >= max) continue
+            run.teamHp[id] = Math.min(max, cur + 1)
+            healed.push(`${getGeneralById(id)?.name ?? id} ${run.teamHp[id]}/${max}`)
+        }
+        if (healed.length > 0) run.log.push(`【难度 0】战斗结束，${healed.join('、')} 回复 1 点体力`)
+    }
+
+    // 忍辱负重：每胜一场，随机一名我方武将体力上限永久 +1（不超过 5）
+    if (run.tactics.includes('忍辱负重') && run.roster.length > 0) {
+        const lucky = run.roster[randomInt(run.roster.length)]
+        const before = maxHpOf(run, lucky)
+        if (before < 5) {
+            run.maxHpBonus = run.maxHpBonus ?? {}
+            run.maxHpBonus[lucky] = (run.maxHpBonus[lucky] ?? 0) + 1
+            const after = maxHpOf(run, lucky)
+            if (after > before) {
+                run.log.push(`【忍辱负重】【${getGeneralById(lucky)?.name ?? lucky}】体力上限 ${before} → ${after}`)
+            }
+        }
+    }
 
     if (outcome !== 'win') {
         run.defeated = true
@@ -2449,6 +3222,13 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
     run.gold += gold
     run.log.push(`战斗胜利（${node.kind}）：+${gold} 金币，敌人强度 ${progressOf(node).toFixed(2)}`)
 
+    // 第三幕首领：只结算金币，跳过技能 / 招募 / 牌堆奖励，直接通关（§2、§5.2）
+    if (node.kind === 'boss' && run.act >= 3) {
+        run.cleared = true
+        run.log.push('第三幕首领击败，本局通关（仅结算首领金币）')
+        return
+    }
+
     // 战斗奖励：精英 / 首领必给一件消耗品，普通战斗偶尔给
     if (node.kind === 'elite' || node.kind === 'boss') {
         grantConsumable(run, randomInt(2) === 0 ? 'equip' : 'hand')
@@ -2456,15 +3236,9 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
         grantConsumable(run, randomInt(2) === 0 ? 'equip' : 'hand')
     }
 
-    // 普通战斗的额外战利：低概率给战法三选一或一次招募
-    if (node.kind === 'battle') {
-        if (randomInt(4) === 0) {
-            const options = ensureTacticChoices(run)
-            if (run.interactive) run.pending = { kind: 'tactic', label: '战斗战利：战法三选一', options }
-            else chooseTactic(run, 0)
-        } else if (randomInt(5) === 0) {
-            recruit(run)
-        }
+    // 普通战斗的额外战利：低概率给一次招募；战法只由精英 / 宝箱 / 商店 / 事件产出
+    if (node.kind === 'battle' && randomInt(5) === 0) {
+        recruit(run)
     }
 
     // 犒军：战斗胜利后我方全体回复 1 点体力（不超上限）
@@ -2480,20 +3254,6 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
         if (healed.length > 0) run.log.push(`【犒军】战斗胜利，${healed.join('、')}`)
     }
 
-    // 卧薪尝胆：每胜一场，随机一名我方武将体力上限永久 +1（不超过 5）
-    if (run.tactics.includes('卧薪尝胆') && run.roster.length > 0) {
-        const lucky = run.roster[randomInt(run.roster.length)]
-        const before = maxHpOf(run, lucky)
-        if (before < 5) {
-            run.maxHpBonus = run.maxHpBonus ?? {}
-            run.maxHpBonus[lucky] = (run.maxHpBonus[lucky] ?? 0) + 1
-            const after = maxHpOf(run, lucky)
-            if (after > before) {
-                run.log.push(`【卧薪尝胆】【${getGeneralById(lucky)?.name ?? lucky}】体力上限 ${before} → ${after}`)
-            }
-        }
-    }
-
     if (node.kind === 'boss') {
         run.maxSlots = Math.min(3, run.maxSlots + 1)
         if (run.interactive) {
@@ -2505,24 +3265,16 @@ export function applyBattleResult(run: RunState, nodeId: string, result: BattleR
         recruit(run)
         // 首领奖励的第二项：牌堆精简 / 加牌（§4.2）
         grantDeckReward(run, '首领战利')
-        if (run.act >= 3) {
-            run.cleared = true
-            run.log.push('第三幕首领击败，本局通关')
-            return
-        }
         run.act++
         run.actMap = generateActMap(run.seed, run.act)
         run.current = null
-        run.log.push(`进入第 ${run.act} 幕：${campaignFor(run.act).name}`)
+        run.log.push(`进入第 ${run.act} 幕：${campaignFor(run).name}`)
         return
     }
 
     if (node.kind === 'elite') {
-        if (run.interactive) {
-            run.pending = { kind: 'tactic', label: '精英战利：战法三选一', options: ensureTacticChoices(run) }
-        } else {
-            ensureTacticChoices(run)
-        }
+        // 精英战斗必定给战法：非交互模式也要真正入手，不能只写候选
+        grantTacticReward(run, '精英战利：战法三选一')
         recruit(run)
         // 精英奖励的第二项：牌堆精简 / 加牌（§4.2）
         grantDeckReward(run, '精英战利')
@@ -2541,11 +3293,14 @@ function grantDeckReward(run: RunState, label: string): void {
 
 function deckTrimChoice(run: RunState, label: string): PendingChoice {
     if (run.deck.length <= DECK_MIN) return { kind: 'deckAdd', label: `${label}：牌堆已到下限，改为加牌`, pool: deckAddPool() }
-    return { kind: 'deckRemove', label: `${label}：选择要移除的牌`, cards: deckRemoveCards(run) }
+    return { kind: 'deckRemove', label: `${label}：选择要移除的牌`, cards: deckTrimCards(run) }
 }
 
-function deckAddChoice(run: RunState, label: string): PendingChoice {
-    return { kind: 'deckAdd', label: `${label}：选择要加入的牌`, pool: deckAddPool() }
+function deckAddChoice(run: RunState, label: string, limit = 0): PendingChoice {
+    let pool = deckAddPool()
+    // 事件只给少量候选；用当前随机游标抽取，保证同一存档可复现
+    if (limit > 0 && pool.length > limit) pool = shuffleInPlace([...pool]).slice(0, limit)
+    return { kind: 'deckAdd', label: `${label}：选择要加入的牌`, pool }
 }
 
 function grantDeckTrim(run: RunState, label: string): string {
@@ -2563,9 +3318,9 @@ function grantDeckAdd(run: RunState, label: string): string {
 // ── 斗将（KOF） ──
 
 export interface DuelState {
-    warmAlive: string[]
+    allyAlive: string[]
     coolAlive: string[]
-    warmHp: Record<string, number>
+    allyHp: Record<string, number>
     coolHp: Record<string, number>
     turn: number
     winner?: 'warm' | 'cool'
@@ -2573,43 +3328,43 @@ export interface DuelState {
 
 /** 斗将开局：双方各 3 人（按 roster / 敌方列表顺序上阵） */
 export function createDuel(run: RunState, enemies: string[]): DuelState {
-    const warmHp: Record<string, number> = {}
-    for (const id of run.roster) warmHp[id] = run.teamHp[id] ?? startingHpOf(run, id)
+    const allyHp: Record<string, number> = {}
+    for (const id of run.roster) allyHp[id] = run.teamHp[id] ?? startingHpOf(run, id)
     return {
-        warmAlive: [...run.roster],
+        allyAlive: [...run.roster],
         coolAlive: [...enemies],
-        warmHp,
+        allyHp,
         coolHp: {},
         turn: 0,
     }
 }
 
 /** 取下一场 1v1 的对阵；某方无人可上时结算斗将胜负 */
-export function nextDuelBattle(duel: DuelState): { warmId: string; coolId: string; warmHp: number } | undefined {
-    const warmId = duel.warmAlive[0]
+export function nextDuelBattle(duel: DuelState): { allyId: string; coolId: string; allyHp: number } | undefined {
+    const allyId = duel.allyAlive[0]
     const coolId = duel.coolAlive[0]
-    if (!warmId || !coolId) {
-        duel.winner = warmId ? 'warm' : 'cool'
+    if (!allyId || !coolId) {
+        duel.winner = allyId ? 'warm' : 'cool'
         return undefined
     }
-    return { warmId, coolId, warmHp: duel.warmHp[warmId] ?? 4 }
+    return { allyId, coolId, allyHp: duel.allyHp[allyId] ?? 4 }
 }
 
 /** 结算一场 1v1：我方胜者留场并回复 1 点体力，败者淘汰 */
-export function applyDuelResult(duel: DuelState, winner: 'warm' | 'cool', warmHp: number): void {
+export function applyDuelResult(duel: DuelState, winner: 'warm' | 'cool', allyHp: number): void {
     if (duel.winner) return
-    const warmId = duel.warmAlive[0]
+    const allyId = duel.allyAlive[0]
     const coolId = duel.coolAlive[0]
-    if (!warmId || !coolId) return
+    if (!allyId || !coolId) return
     duel.turn++
     if (winner === 'warm') {
-        duel.warmHp[warmId] = Math.max(1, warmHp) + 1
+        duel.allyHp[allyId] = Math.max(1, allyHp) + 1
         duel.coolAlive.shift()
     } else {
-        duel.warmAlive.shift()
+        duel.allyAlive.shift()
     }
     if (duel.coolAlive.length === 0) duel.winner = 'warm'
-    else if (duel.warmAlive.length === 0) duel.winner = 'cool'
+    else if (duel.allyAlive.length === 0) duel.winner = 'cool'
 }
 
 /** 斗将下一场：调用方在上一场结算后取新的建局参数；队列已结清时返回 undefined */

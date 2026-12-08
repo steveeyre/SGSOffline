@@ -3,6 +3,7 @@ import {
     Card,
     CardCategory,
     CardSuit,
+    EquipmentCardName,
     Faction,
     GameMode,
     GamePhase,
@@ -12,7 +13,7 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { pendingCtx } from '../../../src/engine/pending-context'
-import { createDeck158 } from '../../../src/engine/cards'
+import { createDeck160 } from '../../../src/engine/cards'
 import { checkGameOver } from '../../../src/engine/game-state'
 import { getGeneralById, getGeneralPool } from '../../../src/engine/generals'
 import { dealDamage, handleRespond } from '../../../src/engine/game-actions'
@@ -73,11 +74,14 @@ const pools = buildLandlordPools()
 assert(pools[0].length === 6 && pools[1].length === 5 && pools[2].length === 5, '三池 6/5/5')
 const ids = pools.flat().map((g) => g.id)
 assert(new Set(ids).size === 16, '三池互不重复（16 名）')
-const deck = createDeck158('tongshuai156')
+const deck = createDeck160('tongshuai156')
+assert(deck.length === 160, `斗地主牌堆 160 张（实际 ${deck.length}）`)
 const lightnings = deck.filter((c) => c.name === TrickCardName.LIGHTNING)
 assert(lightnings.length === 2, '牌堆含 2 张闪电')
 assert(lightnings.some((c) => c.suit === CardSuit.SPADE && c.value === 1), '闪电♠A')
 assert(lightnings.some((c) => c.suit === CardSuit.HEART && c.value === 12), '闪电♥Q')
+assert(deck.filter((c) => c.name === TrickCardName.NEGATE).length === 7, '含 7 张无懈可击（含♦Q）')
+assert(deck.filter((c) => c.name === EquipmentCardName.VINE).length === 2, '含 2 张藤甲（含♠2）')
 
 console.log('[斗地主：建局]')
 const state = createLandlordMatch('landlord', 4242)
@@ -89,6 +93,8 @@ assert(state.landlordPick!.picked[0] === null, '地主席等待人类选择')
 
 finishDraft(state)
 assert(state.phase === GamePhase.PLAYING, '三方选完后进入对局')
+assert(state.deckMeta?.size === 160 && state.deckMeta?.counts.negate === 7,
+    `斗地主按军争 160 定基准（实际 ${state.deckMeta?.size} 张、无懈 ${state.deckMeta?.counts.negate}）`)
 assert(state.generals.length === 3, '三名武将落座')
 assert(state.generals[0].faction === Faction.WARM && state.generals[0].seatRole === 'commander',
     '1 号位为地主（暖方主帅）')
@@ -105,7 +111,7 @@ assert(state.generals[0].acquiredSkills.includes('doudizhu_feiyang')
 assert(state.generals.every((g) => g.hand.length >= 4), '三人初始各 4 张手牌')
 const totalCards = state.deck.length + state.discard.length + state.generals.reduce(
     (n, g) => n + g.hand.length + Object.values(g.equip).filter(Boolean).length, 0)
-assert(totalCards === 158, `牌堆+手牌+弃牌 = 158（实际 ${totalCards}，牌堆 ${state.deck.length}）`)
+assert(totalCards === 160, `牌堆+手牌+弃牌 = 160（实际 ${totalCards}，牌堆 ${state.deck.length}）`)
 settleAll(state)
 assert(state.log.some((l) => l.text.includes('跋扈')), '首回合【跋扈】摸牌')
 assert(state.activeGeneralIndex === 0, '地主先手')

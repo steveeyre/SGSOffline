@@ -1,0 +1,43 @@
+/**
+ * 小乔 / 界小乔 · 天香（弃一张♥牌防止伤害，再选择另一角色与其后续效果）。
+ *
+ * 原为 `damage.ts` `dealDamage` 里的内联块，位置在「弘仪之后、别君之前」。
+ * 搬走后由 `damage-prevent-hooks.ts` 的 `tianxiang` stage 在原位置接回。
+ * 响应处理（`xiaoqiao_jie_tianxiang` 的挑牌与后续结算）本来就在 `index.ts`，不在核心，未动。
+ *
+ * 界小乔的「一张♥牌」含装备区；普通小乔仍只弃手牌。
+ */
+import { ResponseType } from 'sgsoffline-shared'
+import type { Card } from 'sgsoffline-shared'
+import { hasSkill, isHongyanHeart } from './base'
+import { registerDamagePreventHook, type DamagePreventCtx } from './damage-prevent-hooks'
+
+registerDamagePreventHook('tianxiang', 10, (ctx: DamagePreventCtx) => {
+    const { state, attacker, target, amount, damageCardId, opts, resume } = ctx
+    if (opts?.skipTianxiang) return false
+    const jieTianxiang = hasSkill(target, 'xiaoqiao_jie_tianxiang')
+    if (!jieTianxiang && !hasSkill(target, 'xiaoqiao_tianxiang')) return false
+    const txHearts = [
+        ...target.hand,
+        ...(jieTianxiang
+            ? Object.values(target.equip).filter((c): c is Card => !!c)
+            : []),
+    ].filter(c => isHongyanHeart(target, c))
+    if (txHearts.length === 0) return false
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(target),
+        context: {
+            skillId: jieTianxiang ? 'xiaoqiao_jie_tianxiang' : 'xiaoqiao_tianxiang',
+            skillName: '天香',
+            description: jieTianxiang
+                ? '弃1张♥牌（手牌或装备区），防止此伤害并选择另一角色'
+                : '弃1张♥手牌，防止此伤害并选择另一角色',
+            damageAmount: amount,
+            attackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
+            damageCardId,
+            tianxiangResumeOpts: resume({ skipArmor: true, skipTianxiang: true }),
+        },
+    })
+    return true // 中断伤害，等待响应
+})

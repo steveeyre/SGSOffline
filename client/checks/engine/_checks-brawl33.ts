@@ -1,0 +1,565 @@
+/**
+ * 乱斗池第十四批（2026-12-07）：族荀淑 / 族荀灌 / 荀粲 / 刘兰芝，以及张翼改版、步骘改版。
+ *
+ * 断言目标：每条技能至少一条「修复前会失败」的行为断言，而不是只查文本。
+ * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-brawl33.ts
+ *
+ * 注意 buildMatch 的第一个参数是人类（下标 3–5），第二个参数是 AI（下标 0–2）；
+ * 被测武将统一放在 3 号位，敌方取 0–2 号位。
+ */
+import { BasicCardName, CardSuit, CardCategory, TurnPhase, TrickCardName } from 'sgsoffline-shared'
+import { card, check, buildMatch as build, findPending, finishChecks } from '../harness'
+import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
+import { dealDamage, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
+import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
+import { maybeBuzhiHongde } from '../../src/engine/game-actions/brawl15-skills'
+import {
+    DUNJI, SHENJUN, maybeYunyingEnd,
+} from '../../src/engine/game-actions/brawl32-skills'
+import {
+    XIANGFU, YIXIN, ZHUORAN,
+} from '../../src/engine/game-actions/brawl33-skills'
+import {
+    AOREN, MURUI, maybeMuruiTurnStart,
+} from '../../src/engine/game-actions/zhangyi-skills'
+import { xiangfuItemOf, xiangfuItemWanted, zhuoranQuoteScore } from '../../src/engine/ai-quote-rules'
+import { pickSkillOption } from '../../src/engine/ai-skill-option'
+import { respondChooseTarget } from '../../src/engine/ai-respond-branches'
+
+const ME = 3
+const FOE = 0
+const MALE_ALLY = 4
+
+console.log('[族荀淑 / 族荀灌 / 荀粲 / 刘兰芝]')
+
+{
+    const xs = getGeneralById('xunshu_zu')
+    check('族荀淑登记为 3 血群势力男性', !!xs && xs.maxHp === 3 && xs.kingdom === 'qun' && xs.gender === 'male',
+        xs && `${xs.maxHp}/${xs.kingdom}/${xs.gender}`)
+    check('族荀淑原生技能为神君/八龙/蹈节',
+        !!xs && ['xunshu_zu_shenjun', 'xunshu_zu_balong', 'xunshu_zu_daojie'].every(id => xs.skills.some(s => s.id === id)),
+        xs?.skills.map(s => s.id))
+    const xg = getGeneralById('xunguan_zu')
+    check('族荀灌登记为 3 血群势力女性', !!xg && xg.maxHp === 3 && xg.kingdom === 'qun' && xg.gender === 'female',
+        xg && `${xg.maxHp}/${xg.kingdom}/${xg.gender}`)
+    check('族荀灌原生技能为遁迹/云影/蹈节',
+        !!xg && ['xunguan_zu_dunji', 'xunguan_zu_yunying', 'xunguan_zu_daojie'].every(id => xg.skills.some(s => s.id === id)),
+        xg?.skills.map(s => s.id))
+    const xc = getGeneralById('xuncan')
+    check('荀粲登记为 3 血魏势力男性', !!xc && xc.maxHp === 3 && xc.kingdom === 'wei' && xc.gender === 'male',
+        xc && `${xc.maxHp}/${xc.kingdom}/${xc.gender}`)
+    check('荀粲原生技能只有灼然', !!xc && xc.skills.length === 1 && xc.skills[0].id === ZHUORAN,
+        xc?.skills.map(s => s.id))
+    const ll = getGeneralById('liulanzhi')
+    check('刘兰芝登记为 3 血群势力女性', !!ll && ll.maxHp === 3 && ll.kingdom === 'qun' && ll.gender === 'female',
+        ll && `${ll.maxHp}/${ll.kingdom}/${ll.gender}`)
+    check('刘兰芝原生技能为相赴/一心',
+        !!ll && ['liulanzhi_xiangfu', 'liulanzhi_yixin'].every(id => ll.skills.some(s => s.id === id)),
+        ll?.skills.map(s => s.id))
+    check('四名新武将都在乱斗池',
+        ['xunshu_zu', 'xunguan_zu', 'xuncan', 'liulanzhi'].every(id => BRAWL_POOL_IDS.includes(id)))
+}
+
+{
+    // ── 神君：他人使用【杀】→ 荀淑展示同名牌记为“神君”；出牌阶段用“神君”牌转化 ──
+    const s = build(['xunshu_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3301)
+    s.pendingResponseQueue = []
+    s.turnSerial = 2
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xs = s.generals[ME]
+    xs.hand = [card('sj-1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    const foe = s.generals[FOE]
+    const foeSlash = card('sj-used', BasicCardName.ATTACK, CardSuit.CLUB, 5)
+    runCardUsedHooks(s, foe, foeSlash)
+    check('神君：他人用【杀】且手里有同名牌时弹出询问', !!findPending(s, SHENJUN),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, xs.playerId, { action: 'confirm' } as any)
+    check('神君：展示后记录牌名与“神君”牌',
+        (xs.shenjunNames ?? []).includes(String(BasicCardName.ATTACK))
+        && (xs.shenjunCards ?? []).includes('sj-1'),
+        `names=${xs.shenjunNames} cards=${xs.shenjunCards}`)
+    const sjUse = handleUseSkill(s, xs.playerId, { skillId: SHENJUN, cardIds: [], targetIndices: [], useCard: false } as any)
+    check('神君：出牌阶段可发动转化', !(sjUse && 'error' in sjUse), sjUse)
+    const sjAsk = findPending(s, `${SHENJUN}_use`)
+    check('神君：转化询问的可选项按已记录牌名生成',
+        ((sjAsk?.context as any)?.options ?? []).some((o: any) => o.action === 'shenjun_0'), (sjAsk?.context as any)?.options)
+    handleRespond(s, xs.playerId, { action: 'shenjun_0' } as any)
+    check('神君：转化消耗手里的“神君”牌并进入弃牌堆',
+        !xs.hand.some(c => c.id === 'sj-1') && s.discard.some(c => c.id === 'sj-1'),
+        `hand=${xs.hand.map(c => c.id)} discard=${s.discard.map(c => c.id)}`)
+    check('神君：当【杀】使用后进入选目标', !!findPending(s, `${SHENJUN}_target`),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+}
+
+{
+    // ── 八龙：本回合体力首次变化后，锦囊牌为唯一最多则摸至存活角色数 ──
+    const s = build(['xunshu_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3302)
+    s.pendingResponseQueue = []
+    s.turnSerial = 9
+    const xs = s.generals[ME]
+    xs.hp = 3
+    xs.hand = [
+        card('bl-t1', TrickCardName.DISMANTLE, CardSuit.CLUB, 3, CardCategory.TRICK),
+        card('bl-t2', TrickCardName.STEAL, CardSuit.SPADE, 4, CardCategory.TRICK),
+        card('bl-b1', BasicCardName.ATTACK, CardSuit.HEART, 5),
+    ]
+    s.deck = Array.from({ length: 6 }, (_, i) => card('bl-d' + i, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 9) + 1))
+    dealDamage(s, null, xs, 1)
+    const alive = s.generals.filter(g => g.alive).length
+    check('八龙：锦囊唯一最多时把手牌摸至存活角色数', xs.hand.length === alive,
+        `hand=${xs.hand.length} alive=${alive}`)
+}
+
+{
+    // ── 遁迹：每回合首次使用黑色实体牌后，与一名角色交换一张手牌 ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3303)
+    s.pendingResponseQueue = []
+    s.turnSerial = 4
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xg = s.generals[ME]
+    const target = s.generals[FOE]
+    const blackCard = card('dj-used', TrickCardName.DISMANTLE, CardSuit.SPADE, 6, CardCategory.TRICK)
+    s.discard.push(blackCard)
+    xg.hand = []
+    target.hand = [card('dj-pick', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    runCardUsedHooks(s, xg, blackCard)
+    check('遁迹：使用黑色牌后询问交换目标', !!findPending(s, DUNJI),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, xg.playerId, { targetIndex: FOE } as any)
+    check('遁迹：目标选定后弹出目标选牌询问', !!findPending(s, DUNJI),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, target.playerId, { cardIds: ['dj-pick'] } as any)
+    check('遁迹：荀灌拿到目标的手牌，目标拿到所用的牌',
+        xg.hand.some(c => c.id === 'dj-pick') && target.hand.some(c => c.id === 'dj-used'),
+        `xg=${xg.hand.map(c => c.id)} target=${target.hand.map(c => c.id)}`)
+    check('遁迹：记录上次目标（荀灌记目标、目标记荀灌）',
+        xg.dunjiTargetIdx === FOE && target.dunjiOwnerIdx === ME,
+        `target=${xg.dunjiTargetIdx} owner=${target.dunjiOwnerIdx}`)
+}
+
+{
+    // ── 遁迹：候选目标在排队期间手牌被打空 ⇒ 换人 / 跳过，不返回错误（seed 2690） ──
+    // 根因：候选是「这次用牌之后」的快照，而询问 push 在队尾；轮到这里之前，排在它前面的
+    // 濒死救援 / 响应可能已经把目标的手牌用掉。旧实现在这种情况下报「该角色没有手牌」
+    // 且不 shift，同一条询问会被 AI 反复重试（一局 6 次拒绝动作）。
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3307)
+    s.pendingResponseQueue = []
+    s.turnSerial = 6
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xg = s.generals[ME]
+    const t0 = s.generals[FOE]
+    const t1 = s.generals[1]
+    xg.hand = []
+    t0.hand = [card('dj2-a', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    t1.hand = [card('dj2-b', BasicCardName.DODGE, CardSuit.HEART, 4)]
+    const used = card('dj2-used', TrickCardName.DISMANTLE, CardSuit.SPADE, 6, CardCategory.TRICK)
+    s.discard.push(used)
+    runCardUsedHooks(s, xg, used)
+    check('遁迹：过期用例先有自己的询问', !!findPending(s, DUNJI),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    t0.hand = [] // 排队期间前面的濒死救援把这张【桃】用掉了
+    const res = handleRespond(s, xg.playerId, { targetIndex: FOE } as any) as any
+    check('遁迹：候选目标手牌被用光时自动换人，不返回错误', !(res && 'error' in res), res)
+    const pick = findPending(s, DUNJI)
+    check('遁迹：换到仍有手牌的角色', pick?.targetGeneralIndex === 1
+        && ((pick?.context as any)?.candidateCardIds ?? []).includes('dj2-b'),
+        `target=${pick?.targetGeneralIndex}`)
+}
+
+{
+    // ── 遁迹：所有候选都空手 ⇒ 跳过本次遁迹，询问被消费（不再留下必然被拒的 pending） ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3308)
+    s.pendingResponseQueue = []
+    s.turnSerial = 7
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xg = s.generals[ME]
+    const t0 = s.generals[FOE]
+    s.generals[1].hand = []
+    xg.hand = []
+    t0.hand = [card('dj3-a', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    const used = card('dj3-used', TrickCardName.DISMANTLE, CardSuit.SPADE, 5, CardCategory.TRICK)
+    s.discard.push(used)
+    runCardUsedHooks(s, xg, used)
+    t0.hand = []
+    const res = handleRespond(s, xg.playerId, { targetIndex: FOE } as any) as any
+    check('遁迹：没有可交换角色时跳过且不返回错误', !(res && 'error' in res), res)
+    check('遁迹：跳过后询问被消费', !findPending(s, DUNJI),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    check('遁迹：日志说明本次取消',
+        s.log.some(l => (l as any).text.includes('没有仍有手牌的角色')),
+        s.log.slice(-2).map(l => (l as any).text))
+}
+
+{
+    // ── 云影：上次遁迹目标本回合失去过手牌 → 摸至弃牌堆黑色牌数（至多 5） ──
+    const s = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3304)
+    s.pendingResponseQueue = []
+    s.turnSerial = 6
+    const xg = s.generals[ME]
+    const target = s.generals[FOE]
+    xg.dunjiTargetIdx = FOE
+    target.dunjiOwnerIdx = ME
+    target.yunyingHandLossTurn = 6
+    s.discard = [
+        card('yy-1', BasicCardName.ATTACK, CardSuit.SPADE, 2),
+        card('yy-2', BasicCardName.DODGE, CardSuit.CLUB, 3),
+        card('yy-3', BasicCardName.ATTACK, CardSuit.SPADE, 4),
+    ]
+    for (const c of s.discard) c.discardTurn = 6
+    xg.hand = [card('yy-h', BasicCardName.PEACH, CardSuit.HEART, 5)]
+    s.deck = Array.from({ length: 4 }, (_, i) => card('yy-d' + i, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 9) + 1))
+    maybeYunyingEnd(s)
+    check('云影：按弃牌堆黑色牌数（3）摸至 3 张', xg.hand.length === 3, xg.hand.length)
+}
+
+{
+    // ── 灼然：体力等于上限时把一半手牌当【桃园结义】 ──
+    const s = build(['xuncan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3305)
+    s.pendingResponseQueue = []
+    s.turnSerial = 8
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const xc = s.generals[ME]
+    xc.hp = xc.maxHp
+    xc.hand = [
+        card('zr-1', BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+        card('zr-2', BasicCardName.DODGE, CardSuit.HEART, 3),
+        card('zr-3', BasicCardName.DODGE, CardSuit.CLUB, 4),
+        card('zr-4', BasicCardName.DODGE, CardSuit.SPADE, 5),
+    ]
+    const zr = handleUseSkill(s, xc.playerId, { skillId: ZHUORAN, cardIds: [], targetIndices: [], useCard: false } as any)
+    check('灼然：体力满时提供【桃园结义】选项', !(zr && 'error' in zr)
+        && ((findPending(s, `${ZHUORAN}_use`)?.context as any)?.options ?? []).some((o: any) => o.action === 'zhuoran_peach'),
+        zr)
+    handleRespond(s, xc.playerId, { action: 'zhuoran_peach' } as any)
+    check('灼然：支付半数手牌并当【桃园结义】结算',
+        xc.hand.length === 2 && s.log.some(l => (l as any).text.includes('桃园结义')),
+        `hand=${xc.hand.length}`)
+}
+
+{
+    // ── 相赴：手牌差 1 变为 -1（互为相反数）→ 视为【闪】；一心把相赴写给唯一目标 ──
+    const s = build(['liulanzhi', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 3306)
+    s.pendingResponseQueue = []
+    s.turnSerial = 2
+    s.roundSerial = 6
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const ll = s.generals[ME]
+    ll.hand = [
+        card('xf-a', BasicCardName.ATTACK, CardSuit.SPADE, 2),
+        card('xf-b', BasicCardName.DODGE, CardSuit.CLUB, 3),
+        card('xf-c', BasicCardName.DODGE, CardSuit.HEART, 4),
+    ]
+    const male = s.generals[MALE_ALLY]
+    male.hand = [
+        card('xf-t1', BasicCardName.PEACH, CardSuit.HEART, 6),
+        card('xf-t2', BasicCardName.PEACH, CardSuit.DIAMOND, 7),
+    ]
+    const xf = handleUseSkill(s, ll.playerId, { skillId: XIANGFU, cardIds: [], targetIndices: [], useCard: false } as any)
+    check('相赴：出牌阶段可选其他男性角色', !(xf && 'error' in xf) && !!findPending(s, XIANGFU), xf)
+    handleRespond(s, ll.playerId, { targetIndex: MALE_ALLY } as any)
+    check('相赴：差 1 变 -1 对应【闪】，本轮项记为 3',
+        (ll.xiangfuUsed ?? []).includes(3) && ll.hand.length === 2 && male.hand.length === 3,
+        `used=${ll.xiangfuUsed} hand=${ll.hand.length}/${male.hand.length}`)
+    check('一心：唯一目标获得【相赴】', (male.acquiredSkills ?? []).includes(XIANGFU), male.acquiredSkills)
+    // 换一名男性角色：旧目标身上的相赴要被移除（手牌差 2 → 0 对应【酒】，与已用过的【闪】不冲突）
+    ll.hand = [
+        card('xf2-a', BasicCardName.ATTACK, CardSuit.SPADE, 2),
+        card('xf2-b', BasicCardName.DODGE, CardSuit.CLUB, 3),
+        card('xf2-c', BasicCardName.DODGE, CardSuit.HEART, 4),
+    ]
+    const male2 = s.generals[5]
+    male2.hand = [card('xf2-t1', BasicCardName.PEACH, CardSuit.HEART, 5)]
+    handleUseSkill(s, ll.playerId, { skillId: XIANGFU, cardIds: [], targetIndices: [], useCard: false } as any)
+    handleRespond(s, ll.playerId, { targetIndex: 5 } as any)
+    check('一心：换目标后旧目标不再拥有【相赴】、新目标获得',
+        !(male.acquiredSkills ?? []).includes(XIANGFU) && (male2.acquiredSkills ?? []).includes(XIANGFU),
+        `old=${male.acquiredSkills} new=${male2.acquiredSkills}`)
+    check('一心：技能 id 与相赴一致', YIXIN === 'liulanzhi_yixin')
+}
+
+{
+    // ── 暮锐 / 鏖刃：张翼改版后不再有执义 ──
+    const zy = getGeneralById('zhangyi')
+    check('张翼改版为暮锐/鏖刃，执义已移除',
+        !!zy && ['zhangyi_murui', 'zhangyi_aoren'].every(id => zy.skills.some(s => s.id === id))
+        && !zy.skills.some(s => s.id === 'zhangyi_zhiyi' || s.id === 'zhangyi_yiyi'),
+        zy?.skills.map(s => s.id))
+    const s = build(['zhangyi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3307)
+    s.pendingResponseQueue = []
+    s.turnSerial = 11
+    s.turnPhase = TurnPhase.TURN_START
+    s.activeGeneralIndex = ME
+    const zhangyi = s.generals[ME]
+    zhangyi.hand = [card('mr-w', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK)]
+    s.deck = [
+        card('mr-d1', BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+        card('mr-d2', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+    ]
+    maybeMuruiTurnStart(s, zhangyi)
+    const mrAsk = findPending(s, MURUI)
+    check('暮锐：回合开始时询问（slot=3）', (mrAsk?.context as any)?.muruiSlot === 3, (mrAsk?.context as any)?.muruiSlot)
+    handleRespond(s, zhangyi.playerId, { action: 'murui_use' } as any)
+    check('暮锐：确认后进入选牌', !!findPending(s, MURUI), s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, zhangyi.playerId, { cardIds: ['mr-w'] } as any)
+    check('暮锐：选中的牌真正用出（离开手牌并进入弃牌堆）',
+        !zhangyi.hand.some(c => c.id === 'mr-w') && s.discard.some(c => c.id === 'mr-w')
+        && s.log.some(l => (l as any).text.includes('【暮锐】')),
+        `hand=${zhangyi.hand.map(c => c.id)} discard=${s.discard.map(c => c.id)}`)
+    // 造成伤害：摸 2 并删除该时机
+    zhangyi.muruiCardId = 'mr-hit'
+    zhangyi.muruiSlot = 1
+    zhangyi.muruiDamaged = false
+    zhangyi.muruiDeleted = []
+    s.deck = [card('mr-d3', BasicCardName.DODGE, CardSuit.DIAMOND, 4), card('mr-d4', BasicCardName.DODGE, CardSuit.DIAMOND, 5)]
+    const handBefore = zhangyi.hand.length
+    dealDamage(s, zhangyi, s.generals[FOE], 1, 'mr-hit')
+    check('暮锐：此牌造成伤害后摸两张并删除对应时机',
+        (zhangyi.muruiDeleted ?? []).includes(1) && zhangyi.hand.length === handBefore + 2,
+        `deleted=${zhangyi.muruiDeleted} hand=${zhangyi.hand.length}`)
+}
+
+{
+    // ── 鏖刃：X = 已删除选项数，收回自己的基本牌（独立对局，避开暮锐留下的锦囊结算窗口） ──
+    const s = build(['zhangyi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3317)
+    s.pendingResponseQueue = []
+    s.turnSerial = 11
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    s.roundSerial = 3
+    const zhangyi = s.generals[ME]
+    zhangyi.hand = []
+    zhangyi.muruiDeleted = [1]
+    zhangyi.aorenRound = undefined
+    zhangyi.aorenCount = 0
+    const aoSlash = card('ao-1', BasicCardName.ATTACK, CardSuit.SPADE, 8)
+    s.discard.push(aoSlash)
+    runCardUsedHooks(s, zhangyi, aoSlash)
+    check('鏖刃：基本牌结算后可询问收回', !!findPending(s, AOREN),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+    handleRespond(s, zhangyi.playerId, { action: 'aoren_take', cardIds: ['ao-1'] } as any)
+    check('鏖刃：收回后回到手牌、离开弃牌堆',
+        zhangyi.hand.some(c => c.id === 'ao-1') && !s.discard.some(c => c.id === 'ao-1'),
+        `hand=${zhangyi.hand.map(c => c.id)} discard=${s.discard.map(c => c.id)} queue=${s.pendingResponseQueue.map(q => (q.context as any)?.skillId)}`)
+    // X=0 时不再询问
+    zhangyi.muruiDeleted = []
+    zhangyi.aorenRound = undefined
+    s.pendingResponseQueue = []
+    runCardUsedHooks(s, zhangyi, card('ao-2', BasicCardName.ATTACK, CardSuit.HEART, 9))
+    check('鏖刃：没有删除选项（X=0）时不询问', !findPending(s, AOREN),
+        s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
+}
+
+{
+    // ── 步骘改版：弘德二选一（摸/弃），定叛上限 = 本回合使用过的类别数 ──
+    const s = build(['buzhi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3308)
+    s.pendingResponseQueue = []
+    const bz = s.generals[ME]
+    bz.hand = []
+    s.deck = Array.from({ length: 4 }, (_, i) => card('hd-d' + i, BasicCardName.DODGE, CardSuit.DIAMOND, (i % 9) + 1))
+    maybeBuzhiHongde(s)
+    bz.hand.push(
+        card('hd-1', BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+        card('hd-2', BasicCardName.DODGE, CardSuit.HEART, 3),
+    )
+    maybeBuzhiHongde(s)
+    const hd = findPending(s, 'buzhi_hongde')
+    check('弘德：一次获得两张牌后可令一名角色摸或弃',
+        ((hd?.context as any)?.options ?? []).some((o: any) => o.action === 'hongde_draw')
+        && ((hd?.context as any)?.options ?? []).some((o: any) => o.action === 'hongde_discard'),
+        (hd?.context as any)?.options)
+    // 定叛：本回合没使用过牌 → 上限 0，不能发动
+    s.pendingResponseQueue = []
+    s.turnSerial = 12
+    s.roundSerial = 7
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    bz.usedCardCategories = []
+    const dp0 = handleUseSkill(s, bz.playerId, { skillId: 'buzhi_dingpan', cardIds: [], targetIndices: [], useCard: false } as any)
+    check('定叛：本回合没使用过牌时上限为 0，发动被拒', !!(dp0 && 'error' in dp0), dp0)
+    bz.usedCardCategories = ['basic']
+    s.generals[FOE].equip.weapon = card('dp-eq', 'qinggang', CardSuit.SPADE, 2)
+    const dp1 = handleUseSkill(s, bz.playerId, { skillId: 'buzhi_dingpan', cardIds: [], targetIndices: [], useCard: false } as any)
+    check('定叛：类别数 1 时可用一次并进入选目标', !(dp1 && 'error' in dp1) && !!findPending(s, 'buzhi_dingpan_target'), dp1)
+}
+
+console.log('[AI 报价与面板口径：灼然 / 相赴 不再空转]')
+
+{
+    // 根因：报价「灼然」后选项分支放弃，引擎仍算一次成功动作 → 出牌阶段不结束、步数刷到上限。
+    // 断言：报价分与选项分支必须同步——无人带伤时报价分 ≤ 0，且选项分支确实放弃。
+    const s = build(['xuncan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3401)
+    const zr = s.generals[ME]
+    zr.playerId = 'zr-me'
+    s.generals[4].playerId = 'zr-ally-1'
+    s.generals[5].playerId = 'zr-ally-2'
+    zr.hp = zr.maxHp
+    zr.hand = [card('zr-a', 'dodge', CardSuit.DIAMOND, 6), card('zr-b', 'wine', CardSuit.SPADE, 4)]
+    s.generals[4].hp = s.generals[4].maxHp
+    s.generals[5].hp = s.generals[5].maxHp
+    const quietScore = zhuoranQuoteScore(zr, 0, [], 3)
+    const quietPick = pickSkillOption(s, zr as any, zr.playerId, 'xuncan_zhuoran_use',
+        [
+            { action: 'zhuoran_peach', label: '将2张手牌当【桃园结义】使用' },
+            { action: 'zhuoran_chuyi', label: '将2张手牌当【出其不意】使用' },
+            { action: 'decline', label: '不发动' },
+        ], {})
+    check('灼然：无人带伤时不报价（报价分 ≤ 0）', quietScore <= 0, quietScore)
+    check('灼然：同一局面选项分支也放弃（不会「报价→放弃」空转）', quietPick === 'decline', quietPick)
+    // 反面：有队友带伤、要付的牌不多时，报价与选项都为真
+    s.generals[4].hp = 1
+    s.generals[5].hp = 1
+    const loudScore = zhuoranQuoteScore(zr, 2, [], 3)
+    const loudPick = pickSkillOption(s, zr as any, zr.playerId, 'xuncan_zhuoran_use',
+        [
+            { action: 'zhuoran_peach', label: '将2张手牌当【桃园结义】使用' },
+            { action: 'decline', label: '不发动' },
+        ], {})
+    check('灼然：有带伤队友时报价分 > 0', loudScore > 0, loudScore)
+    check('灼然：报价成立时选项分支不会放弃', loudPick !== 'decline', loudPick)
+}
+
+{
+    // 根因：相赴选目标时不看「这次会落到哪一项」，总是挑手牌最多的人，
+    // 手牌相等 →【桃】已用过 → 两人之间来回换同一张牌，局面不推进。
+    const s = build(['liulanzhi', 'xuncan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 3402)
+    const lz = s.generals[ME]
+    lz.playerId = 'lz-me'
+    s.generals[4].playerId = 'lz-ally'
+    s.generals[5].playerId = 'lz-ally-2'
+    lz.hand = [
+        card('lz-1', 'slash', CardSuit.SPADE, 7), card('lz-2', 'slash', CardSuit.HEART, 8),
+        card('lz-3', 'dodge', CardSuit.DIAMOND, 9), card('lz-4', 'wine', CardSuit.CLUB, 3),
+    ]
+    lz.xiangfuUsed = [4]
+    s.generals[4].hand = [card('xg-1', 'dodge', CardSuit.CLUB, 5)]
+    s.generals[5].hand = [
+        card('ht-1', 'peach', CardSuit.HEART, 3), card('ht-2', 'dodge', CardSuit.DIAMOND, 6),
+        card('ht-3', 'wine', CardSuit.SPADE, 9),
+    ]
+    const payload: any = {}
+    respondChooseTarget(s, lz.playerId, { skillId: 'liulanzhi_xiangfu', candidateIndices: [4, 5] } as any,
+        ME, payload)
+    check('相赴：优先挑「换到未用过的【杀】」的男性，而不是手牌相等的那个',
+        payload.targetIndex === 4 && xiangfuItemOf(4 - 1) === 1, payload)
+    check('相赴：【闪】与已用项不计入收益，避免无进展的重复发动',
+        !xiangfuItemWanted(3, false) && xiangfuItemWanted(1, false) && !xiangfuItemWanted(4, false),
+        [xiangfuItemWanted(3, false), xiangfuItemWanted(1, false), xiangfuItemWanted(4, false)])
+}
+
+{
+    // 根因（seed 6013 卡死）：一名玩家操控三名武将，playerId 相同。相赴的选目标分支按 playerId
+    // 找「自己」，拿到的是同队第一名武将的手牌数；报价按真正的行动者算 → 报价说「能换到【酒】」，
+    // 选目标却挑了另一个目标，换完仍是已用项，两名相赴持有者把同一张牌来回换到步数耗尽。
+    const s = build(['liulanzhi', 'xusheng', 'huatuo'], ['caocao', 'guojia', 'dianwei_jie'], 3405)
+    const lz = s.generals[3]
+    const xs = s.generals[4]
+    const responder = s.generals[5]
+    for (const g of [lz, xs, responder]) g.playerId = 'xf-same-player'
+    lz.hand = [card('xf-lz-1', 'dodge', CardSuit.CLUB, 5)]
+    xs.hand = [
+        card('xf-xs-1', 'slash', CardSuit.SPADE, 7), card('xf-xs-2', 'slash', CardSuit.HEART, 8),
+        card('xf-xs-3', 'dodge', CardSuit.DIAMOND, 9), card('xf-xs-4', 'wine', CardSuit.CLUB, 3),
+        card('xf-xs-5', 'peach', CardSuit.HEART, 4),
+    ]
+    responder.hand = [card('xf-r-1', 'slash', CardSuit.SPADE, 6), card('xf-r-2', 'dodge', CardSuit.DIAMOND, 4)]
+    responder.xiangfuUsed = []
+    s.generals[0].hand = [card('xf-c-1', 'peach', CardSuit.HEART, 3), card('xf-c-2', 'dodge', CardSuit.CLUB, 2),
+        card('xf-c-3', 'wine', CardSuit.SPADE, 9)]
+    s.generals[1].hand = [card('xf-g-1', 'dodge', CardSuit.DIAMOND, 8)]
+    s.generals[2].hand = []
+    check('相赴选目标用例：三名武将共用同一 playerId',
+        lz.playerId === xs.playerId && xs.playerId === responder.playerId && lz.playerId === 'xf-same-player',
+        [lz.playerId, xs.playerId, responder.playerId])
+    const payload: any = {}
+    respondChooseTarget(s, responder.playerId, { skillId: 'liulanzhi_xiangfu', candidateIndices: [0, 1, 2] } as any,
+        5, payload)
+    // 只有「自己 2 张 vs 他 0 张」（差 2 → 差 0）能换到未用过的【酒】；按同队第一名（1 张）算会错挑 0
+    check('相赴选目标：按响应者自己的手牌数算，而不是同队第一名武将的',
+        payload.targetIndex === 2, payload)
+}
+
+{
+    // 同一根因的另一处：灼然的面板选项若按 playerId 找「自己」，会拿到同队第一名武将的体力，
+    // 报价（按真正的行动者算）说「能开桃园」，面板却因为「已经满血」放弃 → 出牌阶段空转（seed 6180）。
+    const s = build(['liulanzhi', 'xusheng', 'xuncan'], ['caocao', 'guojia', 'dianwei_jie'], 3406)
+    const zrUser = s.generals[5]
+    for (const i of [3, 4, 5]) s.generals[i].playerId = 'zr-same-player'
+    s.generals[3].hp = s.generals[3].maxHp - 1 // 同队第一名武将带伤：按它算会得到「不能开桃园」
+    s.generals[4].hp = 1
+    zrUser.hp = zrUser.maxHp
+    zrUser.hand = [
+        card('zr-o-1', 'qinggang_sword', CardSuit.SPADE, 6, CardCategory.EQUIPMENT),
+        card('zr-o-2', 'plus_horse', CardSuit.CLUB, 5, CardCategory.EQUIPMENT),
+    ]
+    const zrQuote = zhuoranQuoteScore(zrUser, 2, [], 3)
+    const zrPick = pickSkillOption(s, zrUser as any, zrUser.playerId, 'xuncan_zhuoran_use',
+        [
+            { action: 'zhuoran_peach', label: '将2张手牌当【桃园结义】使用' },
+            { action: 'decline', label: '不发动' },
+        ], {})
+    check('灼然：响应者不是同队第一名武将时，面板仍按自己的体力算', zrQuote > 0, zrQuote)
+    check('灼然：报价成立时面板不会放弃（不按同队第一名武将的体力放弃）', zrPick === 'zhuoran_peach', zrPick)
+}
+
+{
+    // 根因：0 张手牌时引擎的【桃园结义】选项不成立（half = 0），报价却只看体力与伤兵，
+    // 于是 AI 报价 → 引擎报「当前没有满足条件的【灼然】用法」→ 拒绝动作（seed 2004）。
+    const s = build(['xuncan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3407)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = ME
+    const zr = s.generals[ME]
+    zr.hp = zr.maxHp
+    zr.hand = []
+    zr.judgeZone = []
+    zr.equip = {}
+    s.generals[4].hp = 1
+    const emptyScore = zhuoranQuoteScore(zr, 1, [], 3)
+    check('灼然：0 张手牌时报价分 ≤ 0', emptyScore <= 0, emptyScore)
+    const emptyUse = handleUseSkill(s, zr.playerId,
+        { skillId: ZHUORAN, cardIds: [], targetIndices: [], useCard: false } as any) as any
+    check('灼然：0 张手牌时引擎确实没有可用选项', !!emptyUse?.error, emptyUse)
+}
+
+console.log('[AI 报价：神君 / 暮锐 会主动发动]')
+{
+    // 神君：手里留着“神君”牌、记录里有【无中生有】时应当折成它
+    const s = build(['xunshu_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3403)
+    const xs = s.generals[ME]
+    xs.playerId = 'sj-me'
+    xs.hand = [
+        card('sj-1', 'draw_two', CardSuit.HEART, 7), card('sj-2', 'draw_two', CardSuit.DIAMOND, 8),
+        card('sj-3', 'dodge', CardSuit.CLUB, 4),
+    ]
+    xs.shenjunCards = ['sj-1']
+    xs.shenjunNames = ['draw_two']
+    const sjPick = pickSkillOption(s, xs as any, xs.playerId, 'xunshu_zu_shenjun_use',
+        [
+            { action: 'shenjun_0', label: '将1张“神君”牌当【无中生有】使用' },
+            { action: 'decline', label: '不发动' },
+        ], { shenjunNames: ['draw_two'] })
+    check('神君：记录里有【无中生有】时 AI 会折牌发动', sjPick === 'shenjun_0', sjPick)
+}
+
+{
+    // 暮锐：带伤且手里有【桃】时白捡一次回复
+    const s = build(['zhangyi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3404)
+    const zy = s.generals[ME]
+    zy.playerId = 'zy-me'
+    zy.hp = zy.maxHp - 1
+    zy.hand = [card('zy-1', 'peach', CardSuit.HEART, 3), card('zy-2', 'dodge', CardSuit.DIAMOND, 4)]
+    const zyPick = pickSkillOption(s, zy as any, zy.playerId, 'zhangyi_murui',
+        [
+            { action: 'murui_use', label: '使用一张牌' },
+            { action: 'decline', label: '不发动' },
+        ], {})
+    check('暮锐：带伤且有【桃】时 AI 会发动', zyPick === 'murui_use', zyPick)
+}
+
+finishChecks('乱斗池新技能')

@@ -8,7 +8,7 @@
  * 该文件只在 Node 下运行，浏览器端不引用。
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { Faction, GamePhase, type GameState } from 'sgsoffline-shared'
 import { runSelfPlayGame, type SelfPlayResult } from '../../src/engine/selfplay'
 import { getGeneralById, type GeneralPoolVersion } from '../../src/engine/generals'
@@ -17,7 +17,11 @@ import {
     featureTable, finishAuditGame, forcedAppliedCount, interventionHitCount, startAudit, startAuditGame, stopAudit,
     type AuditIntervention,
 } from '../../src/engine/ai-audit'
-import { THRESHOLD_DEFAULTS, THRESHOLD_NAMES, loadPatchBank, resetVariantStats, variantStats, type PatchBank, type PatchSet } from '../../src/engine/ai-variant'
+import { THRESHOLD_DEFAULTS, THRESHOLD_NAMES, loadPatchBank, resetVariantStats, variantStats, type ExperimentName, type PatchBank, type PatchSet } from '../../src/engine/ai-variant'
+import { installTeachTableFromEnv } from './_teach-env'
+
+// 成对 A/B 里示教表全局装载，靠 teach_values 补丁只给处理组生效
+installTeachTableFromEnv()
 
 type AuditMode = 'describe' | 'selfplay' | 'ab' | 'counterfactual' | 'fingerprint'
 type FactionMode = 'warm' | 'cool' | 'alternate'
@@ -92,13 +96,27 @@ interface SwingOptions {
     /** 双方固定同一名武将，用于单项技能策略的成对比较 */
     forceGeneral?: string
     forceSeat?: 'commander' | 'flank'
+    /** 关闭推演类搜索（与 selfplay:bug / --fast 同一套开关），用于大批量跑样本 */
+    fast?: boolean
+    /** 只做基线对称性判定：不看补丁命中数，胜率必须贴着 50% */
+    calibrate?: boolean
+    /** 记录标签，写进历史流水，用来区分不同检查点 */
+    label?: string
+    /** 追加一行检查点记录到该文件；不给则默认 .batch/arena-history.jsonl */
+    recordPath?: string
 }
 
 const SWING_USAGE = [
     '用法：node <bundle> --swing [--games N] [--start-seed S] [--patch FILE] [--pool V（默认 brawl）] [--max-steps N] [--out DIR]',
+    '        node <bundle> --arena [--games N] [--patch FILE] [--label NAME] [--record FILE]   # 大批量成对 A/B（自动 --fast）',
     '  --games      种子数（每种子跑 2 局，默认 3；初筛够用，定论再显式加大）',
     '  --patch      补丁文件（PatchSet，或只含一侧的 PatchBank）；不给则跑基线对称性校验',
     '  --out        写出 swing.json 明细的目录',
+    '  --fast       关闭推演类搜索，只算规则分；大批量样本必须开，否则单局数十秒起',
+    '  --arena      竞技场模式：等价于 --fast + 默认 30 种子 + 记录 Elo 到 .batch/arena-history.jsonl',
+    '  --label      检查点标签（写进历史流水，如 p2-value-net）',
+    '  --record     历史流水路径，追加一行 JSON；默认 .batch/arena-history.jsonl',
+    '  --calibrate  基线对称性校验：空补丁下胜率应贴着 50%，跑偏说明种子/座位有系统偏差',
     '  --force-general  双方固定同一名武将（如 ganning），用于单项技能 A/B',
     '  --force-seat     该武将的位置：commander 或 flank（默认 flank）',
 ].join('\n')
@@ -116,8 +134,15 @@ function readPatchFile(path: string): PatchSet {
 
 function parseSwingArgs(argv: string[]): SwingOptions {
     const opts: SwingOptions = { games: 3, startSeed: 1000, poolVersion: 'brawl', patch: { id: 'baseline', rules: [] } }
-    for (let i = 1; i < argv.length; i++) {
+    let arena = false
+    let gamesGiven = false
+    // argv 里带着模式 token（--swing / --arena），循环必须从 0 开始，否则会把它整个跳过
+    for (let i = 0; i < argv.length; i++) {
         const token = argv[i]
+        if (token === '--swing' || token === '--arena') {
+            if (token === '--arena') { arena = true; opts.fast = true }
+            continue
+        }
         const eq = token.indexOf('=')
         const key = eq >= 0 ? token.slice(0, eq) : token
         const inline = eq >= 0 ? token.slice(eq + 1) : undefined
@@ -127,7 +152,7 @@ function parseSwingArgs(argv: string[]): SwingOptions {
             if (value === undefined) throw new Error(`${key} 缺少取值`)
             return value
         }
-        if (key === '--games') opts.games = Number(next())
+        if (key === '--games') { opts.games = Number(next()); gamesGiven = true }
         else if (key === '--start-seed') opts.startSeed = Number(next())
         else if (key === '--patch') opts.patch = readPatchFile(next())
         else if (key === '--pool') opts.poolVersion = next() as GeneralPoolVersion
@@ -135,8 +160,15 @@ function parseSwingArgs(argv: string[]): SwingOptions {
         else if (key === '--out') opts.outDir = next()
         else if (key === '--force-general') opts.forceGeneral = next()
         else if (key === '--force-seat') opts.forceSeat = next() as 'commander' | 'flank'
+        else if (key === '--fast') opts.fast = true
+        else if (key === '--arena') { arena = true; opts.fast = true }
+        else if (key === '--calibrate') opts.calibrate = true
+        else if (key === '--label') opts.label = next()
+        else if (key === '--record') opts.recordPath = next()
         else throw new Error(`未知参数：${key}`)
     }
+    // 竞技场默认 30 个种子（60 局）：足够把 ±13pp 的区间压到 ±6pp 以内做方向判定
+    if (arena && !gamesGiven) opts.games = 30
     if (!Number.isInteger(opts.games) || opts.games <= 0) throw new Error('--games 需为正整数')
     if (opts.forceSeat && opts.forceSeat !== 'commander' && opts.forceSeat !== 'flank') {
         throw new Error('--force-seat 只能是 commander 或 flank')
@@ -192,6 +224,37 @@ interface SwingTally {
 
 const emptyTally = (): SwingTally => ({ wins: 0, losses: 0, draws: 0 })
 
+/**
+ * 关闭推演类搜索的开关组，与 `_batch-game.ts` 的 `--fast` / `selfplay:bug` 完全一致。
+ * 竞技场必须开它：完整搜索单局 40–240 秒，凑不出 200 局的有效样本。
+ */
+const FAST_OFF: Partial<Record<ExperimentName, boolean>> = {
+    macro_pimc: false, play_rollout: false, value_prior: false,
+    respond_rollout: false, negate_rollout: false,
+}
+
+/** Wilson 区间（与 scripts/lib/stats.mjs 同一口径：小样本、接近 50% 时不能用正态近似） */
+function wilson(success: number, total: number, z = 1.96): { rate: number; low: number; high: number } {
+    if (total <= 0) return { rate: 0.5, low: 0, high: 1 }
+    const p = Math.max(0, Math.min(1, success / total))
+    const z2 = z * z
+    const denom = 1 + z2 / total
+    const center = (p + z2 / (2 * total)) / denom
+    const margin = (z * Math.sqrt((p * (1 - p)) / total + z2 / (4 * total * total))) / denom
+    return { rate: p, low: Math.max(0, center - margin), high: Math.min(1, center + margin) }
+}
+
+/** 胜率 → Elo 差：rate=0.5 为 0，0.64 约 +100，0.76 约 +200，0.91 约 +400 */
+function eloOf(rate: number): number {
+    const p = Math.max(0.001, Math.min(0.999, rate))
+    return 400 * Math.log10(p / (1 - p))
+}
+
+function eloText(rate: number, low: number, high: number): string {
+    return `Elo ${eloOf(rate) >= 0 ? '+' : ''}${eloOf(rate).toFixed(0)}` +
+        `（95%CI ${eloOf(low).toFixed(0)}～${eloOf(high) >= 0 ? '+' : ''}${eloOf(high).toFixed(0)}）`
+}
+
 function tallyLine(label: string, tally: SwingTally): string {
     const n = tally.wins + tally.losses
     if (n === 0) return `${label.padEnd(12)} 无有效对局（${tally.draws} 平）`
@@ -206,12 +269,20 @@ function tallyLine(label: string, tally: SwingTally): string {
 
 function runSwing(opts: SwingOptions): void {
     const patch = opts.patch
+    // 快速模式两侧都关掉推演：对照方也关，否则「处理组弱」可能只是因为对照组多算了搜索
+    const candidatePatch: PatchSet = opts.fast
+        ? { ...patch, experiments: { ...FAST_OFF, ...patch.experiments } }
+        : patch
+    const controlPatch: PatchSet | null = opts.fast
+        ? { id: `${patch.id}-control`, rules: [], experiments: { ...FAST_OFF } }
+        : null
     const seeds = Array.from({ length: opts.games }, (_, i) => opts.startSeed + i)
     const total = emptyTally()
     const bySeat: Record<'warm' | 'cool', SwingTally> = { warm: emptyTally(), cool: emptyTally() }
     const fires = { rules: {} as Record<string, number>, thresholds: {} as Record<string, number> }
     const rows: Array<Record<string, unknown>> = []
     let failures = 0
+    let stepsSum = 0
     const startedAt = Date.now()
     const setup = opts.forceGeneral
         ? forcedSetup(opts.forceGeneral, opts.forceSeat ?? 'flank')
@@ -220,8 +291,8 @@ function runSwing(opts: SwingOptions): void {
     for (const seed of seeds) {
         for (const side of ['warm', 'cool'] as const) {
             const bank: PatchBank = side === 'warm'
-                ? { warm: patch, cool: null }
-                : { warm: null, cool: patch }
+                ? { warm: candidatePatch, cool: controlPatch }
+                : { warm: controlPatch, cool: candidatePatch }
             const errors = loadPatchBank(bank)
             if (errors.length) {
                 console.error('补丁校验失败：')
@@ -235,6 +306,7 @@ function runSwing(opts: SwingOptions): void {
                 setup,
             })
             const winner = result.winner ?? null
+            stepsSum += result.steps
             finishAuditGame({ winner, steps: result.steps, ok: result.ok })
             if (!result.ok) failures++
 
@@ -263,19 +335,38 @@ function runSwing(opts: SwingOptions): void {
     const rate = n > 0 ? total.wins / n : 0.5
     const z = n > 0 ? (rate - 0.5) / Math.sqrt(0.25 / n) : 0
     const pValue = twoSidedP(z)
-    const fireCount = Object.values(fires.rules).reduce((a, b) => a + b, 0)
-        + Object.values(fires.thresholds).reduce((a, b) => a + b, 0)
-    const isBaselineCheck = patch.rules.length === 0 && fireCount === 0
+    const interval = wilson(total.wins, n)
+    // 只认「处理组补丁自己」的命中：默认开启的代码开关（keep_* / gift_*）两侧都会记，
+    // 算进来会让「补丁没生效」被误报成「生效了但无差异」
+    const expectedKeys = new Set<string>([
+        ...patch.rules.map((rule) => (rule.type === 'threshold' ? rule.name : rule.id)),
+        ...Object.keys(patch.experiments ?? {}).map((name) => `exp:${name}`),
+    ])
+    const FAST_KEYS = new Set(Object.keys(FAST_OFF).map((name) => `exp:${name}`))
+    const EXPLICIT_KEYS = new Set(Object.keys(patch.experiments ?? {}).map((name) => `exp:${name}`))
+    const candidateHits = Object.entries(fires.rules)
+        .filter(([key]) => expectedKeys.has(key))
+        // 快速模式的开关两侧都会记；只有处理组**显式**写进补丁的开关才算它的命中
+        .filter(([key]) => !(opts.fast && FAST_KEYS.has(key)) || EXPLICIT_KEYS.has(key))
+        .reduce((sum, [, value]) => sum + value, 0)
+        + Object.entries(fires.thresholds)
+            .filter(([key]) => expectedKeys.has(key))
+            .reduce((sum, [, value]) => sum + value, 0)
+    const isBaselineCheck = opts.calibrate ?? (patch.rules.length === 0 && candidateHits === 0)
 
     console.log('')
-    console.log(`补丁：${patch.id}${patch.note ? `（${patch.note}）` : ''}`)
+    console.log(`补丁：${patch.id}${patch.note ? `（${patch.note}）` : ''}${opts.label ? ` ［${opts.label}］` : ''}`)
     if (opts.forceGeneral) {
         console.log(`强制武将：${getGeneralById(opts.forceGeneral)?.name ?? opts.forceGeneral}（${opts.forceSeat ?? 'flank'}）`)
     }
-    console.log(`种子：${seeds[0]}..${seeds[seeds.length - 1]}，每种子 2 局，共 ${seeds.length * 2} 局，耗时 ${Date.now() - startedAt}ms`)
+    console.log(`种子：${seeds[0]}..${seeds[seeds.length - 1]}，每种子 2 局，共 ${seeds.length * 2} 局，` +
+        `搜索 ${opts.fast ? 'off' : 'full'}，耗时 ${((Date.now() - startedAt) / 1000).toFixed(1)}s` +
+        `（${((Date.now() - startedAt) / Math.max(1, seeds.length * 2) / 1000).toFixed(2)}s/局）`)
     console.log(tallyLine('合计', total))
     console.log(tallyLine('  补丁在暖方', bySeat.warm))
     console.log(tallyLine('  补丁在冷方', bySeat.cool))
+    if (n > 0) console.log(`强弱：${eloText(rate, interval.low, interval.high)}`)
+    console.log(`步数：平均 ${(stepsSum / Math.max(1, seeds.length * 2)).toFixed(0)}`)
     if (fires.rules && Object.keys(fires.rules).length > 0) console.log(`命中 rules：${JSON.stringify(fires.rules)}`)
     if (fires.thresholds && Object.keys(fires.thresholds).length > 0) console.log(`命中 thresholds：${JSON.stringify(fires.thresholds)}`)
 
@@ -287,8 +378,8 @@ function runSwing(opts: SwingOptions): void {
         verdict = pValue < 0.05
             ? '基线不对称！空补丁下胜率显著偏离 50%，说明种子或座位存在系统偏差，先查这个'
             : '基线对称性正常（空补丁下无显著偏离，可作为对照组）'
-    } else if (fireCount === 0) {
-        verdict = '无法判定：补丁在整批对局里一次都没命中，胜率差说明不了任何问题'
+    } else if (candidateHits === 0) {
+        verdict = '无法判定：处理组在整批对局里一次都没命中，胜率差说明不了任何问题'
     } else {
         verdict = pValue < 0.05
             ? (rate > 0.5 ? `显著更强（+${((rate - 0.5) * 100).toFixed(1)} 个百分点）` : `显著更弱（${((rate - 0.5) * 100).toFixed(1)} 个百分点）`)
@@ -301,9 +392,31 @@ function runSwing(opts: SwingOptions): void {
         const outPath = join(opts.outDir, 'swing.json')
         writeFileSync(outPath, JSON.stringify({
             patch: patch.id, note: patch.note ?? null, seeds, games: seeds.length * 2,
+            fast: !!opts.fast, label: opts.label ?? null,
             total, bySeat, fires, failures, winRate: rate, z, p: pValue, verdict, rows,
+            interval, elo: eloOf(rate),
         }, null, 2))
         console.log(`明细已写入 ${outPath}`)
+    }
+
+    // 检查点流水：每次竞技场结果追加一行，用来画「Elo 阶梯」而不是靠翻历史输出。
+    // 对称性校验也记一行（kind=calibrate），它就是阶梯的零点
+    {
+        const recordPath = opts.recordPath ?? '.batch/arena-history.jsonl'
+        mkdirSync(dirname(recordPath), { recursive: true })
+        appendFileSync(recordPath, `${JSON.stringify({
+            at: new Date().toISOString(),
+            kind: isBaselineCheck ? 'calibrate' : 'candidate',
+            label: opts.label ?? patch.id,
+            patch: patch.id,
+            fast: !!opts.fast,
+            seeds: [seeds[0], seeds[seeds.length - 1]],
+            games: seeds.length * 2,
+            wins: total.wins, losses: total.losses, draws: total.draws,
+            winRate: rate, ci: [interval.low, interval.high],
+            elo: eloOf(rate), p: pValue, verdict,
+        })}\n`)
+        console.log(`检查点已记入 ${recordPath}`)
     }
     if (failures > 0) process.exitCode = 1
 }
@@ -515,7 +628,7 @@ function main(): void {
         }
         return
     }
-    if (first === '--swing') {
+    if (first === '--swing' || first === '--arena') {
         try {
             runSwing(parseSwingArgs(process.argv.slice(2)))
         } catch (error) {

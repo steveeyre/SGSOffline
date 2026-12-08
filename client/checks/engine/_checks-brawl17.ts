@@ -15,6 +15,8 @@ import { maybeLuxunMouYujin } from '../../src/engine/game-actions/brawl17-skills
 import { resolvePindian } from '../../src/engine/game-actions/pindian'
 import { slashIgnoresQuota } from '../../src/engine/game-actions/base'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { pendingCtx } from '../../src/engine/pending-context'
+import { toClientView } from '../../src/engine/game-state'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
 
 console.log('[谋陆逊：诱进 / 待劳 / 逐北]')
@@ -45,6 +47,30 @@ console.log('[谋陆逊：诱进 / 待劳 / 逐北]')
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
     check('诱进：选定目标后开始拼点', s.pindian?.skillId === 'luxun_mou_yujin',
         s.pindian?.skillId)
+
+    // 直接发起：发动时点好对手与拼点牌，确认后一步进拼点
+    const yjDirect = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1710)
+    yjDirect.pendingResponseQueue = []
+    yjDirect.turnSerial = 5
+    yjDirect.turnPhase = TurnPhase.ACTION
+    yjDirect.activeGeneralIndex = 3
+    const yjLx = yjDirect.generals[3]
+    yjLx.hand = [
+        card('yd_k', BasicCardName.ATTACK, CardSuit.SPADE, 13),
+        card('yd_2', BasicCardName.DODGE, CardSuit.HEART, 2),
+    ]
+    yjDirect.generals[4].hand = [card('yd_foe', BasicCardName.ATTACK, CardSuit.CLUB, 2)]
+    maybeLuxunMouYujin(yjDirect, yjLx)
+    const yjView = toClientView(yjDirect, HUMAN_PLAYER_ID)
+    const yjCtx = yjView.pendingResponse ? pendingCtx(yjView.pendingResponse) : ({} as Record<string, unknown>)
+    check('诱进：发动询问声明了可选目标与拼点牌',
+        !!yjCtx.targetSelectOnActivate && !!yjCtx.cardSelectOnActivate, yjCtx)
+    handleRespond(yjDirect, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [4], cardIds: ['yd_k'] } as any)
+    check('诱进：带目标与拼点牌发动后直接进入拼点',
+        yjDirect.pindian?.opponentIndex === 4 && yjDirect.pindian?.firstCard?.id === 'yd_k'
+        && !findPending(yjDirect, 'luxun_mou_yujin_target'),
+        { pindian: yjDirect.pindian, pending: yjDirect.pendingResponseQueue.map((p: any) => p.type) })
+
     s.pindian = undefined
     s.pendingResponseQueue = []
 
@@ -102,6 +128,30 @@ console.log('[谋陆逊：诱进 / 待劳 / 逐北]')
         used && 'error' in used ? used.error : 'ok')
     check('待劳：摸两张牌', lx2.hand.length === 4, lx2.hand.length)
     check('待劳：然后结束此回合', s2.turnPhase !== TurnPhase.ACTION, s2.turnPhase)
+
+    // 诱进的点数下限把整手牌都封住时，待劳同样满足「没有可以使用的手牌」。
+    // 拼点赢成 J、手里全是小牌，旧实现只按牌面判可用性，会拒绝发动并提示"你还有可以使用的手牌"。
+    const s6 = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1706)
+    s6.pendingResponseQueue = []
+    s6.turnSerial = 6
+    s6.turnPhase = TurnPhase.ACTION
+    s6.activeGeneralIndex = 3
+    s6.deck = [
+        card('ld6', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+        card('ld7', BasicCardName.ATTACK, CardSuit.CLUB, 4),
+    ]
+    const lx6 = s6.generals[3]
+    lx6.yujinMinTurn = 6
+    lx6.yujinMinValue = 11
+    lx6.hand = [
+        card('ld8', BasicCardName.ATTACK, CardSuit.HEART, 10),
+        card('ld9', TrickCardName.DRAW_TWO, CardSuit.DIAMOND, 9, CardCategory.TRICK),
+    ]
+    const blockedByYujin = handleUseSkill(s6, HUMAN_PLAYER_ID, { skillId: 'luxun_mou_dailao' } as any)
+    check('诱进下限封住整手牌时待劳仍可发动',
+        !blockedByYujin || !('error' in blockedByYujin),
+        blockedByYujin && 'error' in blockedByYujin ? blockedByYujin.error : 'ok')
+    check('诱进下限下的待劳摸两张牌', lx6.hand.length === 4, lx6.hand.length)
 
     // 逐北：对受过伤害的目标伤害 +1
     const s3 = build(['luxun_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1703)

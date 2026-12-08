@@ -22,12 +22,15 @@ import { ensureDeck } from './deck'
 import { getGeneralById, getGeneralName } from './generals'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { dealDamage } from './game-actions/damage'
+import { hongyanSuit } from './game-actions/base'
 import { maybeZhurongMouYalian } from './game-actions/new-brawl-skills'
 
 export interface TurnJudgePhaseDeps {
     beginActionPhase: (state: GameState, general: GeneralInstance) => void
     beginExtraActionPhase: (state: GameState, general: GeneralInstance) => void
     finishJudgePhaseAndContinue: (state: GameState, general: GeneralInstance, skipAction: boolean, skipDraw: boolean) => void
+    /** 蓄谋（SP司马懿 / 王必）：判定阶段入口处理蓄谋牌，返回 true 表示已排队等回答 */
+    maybeXumouJudge?: (state: GameState, general: GeneralInstance) => boolean
     askLuoying: (state: GameState, ...args: any[]) => any
     checkZhuwei: (state: GameState, ...args: any[]) => any
     resolveMoukuiJingAfter: (state: GameState, ...args: any[]) => any
@@ -39,6 +42,7 @@ let finishJudgePhaseAndContinue: TurnJudgePhaseDeps['finishJudgePhaseAndContinue
 let askLuoying: TurnJudgePhaseDeps['askLuoying']
 let checkZhuwei: TurnJudgePhaseDeps['checkZhuwei']
 let resolveMoukuiJingAfter: TurnJudgePhaseDeps['resolveMoukuiJingAfter']
+let maybeXumouJudge: TurnJudgePhaseDeps['maybeXumouJudge']
 
 export function initTurnJudgePhase(deps: TurnJudgePhaseDeps): void {
     beginActionPhase = deps.beginActionPhase
@@ -47,6 +51,7 @@ export function initTurnJudgePhase(deps: TurnJudgePhaseDeps): void {
     askLuoying = deps.askLuoying
     checkZhuwei = deps.checkZhuwei
     resolveMoukuiJingAfter = deps.resolveMoukuiJingAfter
+    maybeXumouJudge = deps.maybeXumouJudge
 }
 
 /** 归乡②（陈群-竞）进行中：避免把同一批牌重复询问 */
@@ -75,6 +80,8 @@ export function startJudgePhase(state: GameState): void {
     if (maybeChigang(state, general)) return
     // 贵相（族吴苋）：第 X 个阶段改为出牌阶段
     if (maybeGuixiang(state, general, 'judge')) return
+    // 蓄谋（SP司马懿 / 王必）：判定阶段开始时处理判定区内的蓄谋牌
+    if (maybeXumouJudge?.(state, general)) return
     const { skipAction, skipDraw } = runJudgePhase(state, general)
 
     // 如果判定被鬼才/缓释中断 或 延时锦囊正在询问无懈可击，等待结算
@@ -243,6 +250,7 @@ export function continueDelayedTrickJudge(
                     skipAction,
                     skipDraw,
                     huanshiOwnerIndex,
+                    huanshiStage: huanshiOwnerIndex !== undefined ? 'ask' : undefined,
                 },
             })
             addLog(state, `【${getGeneralName(intervenor)}】可发动【${judgeInterveneSkillName(intervenor)}】修改判定`)
@@ -313,9 +321,14 @@ export function resolveJudge(
     skipAction: boolean,
     skipDraw: boolean,
 ): { skipAction: boolean; skipDraw: boolean } {
-    const isHeart = judgeCard.suit === CardSuit.HEART
-    const isClub = judgeCard.suit === CardSuit.CLUB
+    // 红颜（小乔/界小乔）：判定牌在判定过程中算判定者的牌，♠ 视为 ♥ 后再判读结果
+    const judgeSuit = hongyanSuit(general, judgeCard.suit)
+    const isHeart = judgeSuit === CardSuit.HEART
+    const isClub = judgeSuit === CardSuit.CLUB
     const name = getGeneralName(general)
+    if (judgeSuit !== judgeCard.suit) {
+        addLog(state, `【${name}】【红颜】将${cardFullName(judgeCard)}的♠视为♥`)
+    }
 
     if (delayedCard.name === TrickCardName.OVERINDULGENCE) {
         if (!isHeart) {
@@ -339,7 +352,7 @@ export function resolveJudge(
         checkTiandu(state, general, judgeCard)
     } else if (delayedCard.name === TrickCardName.LIGHTNING) {
         // 闪电：判定♠2~♠9 则受到3点雷电伤害，否则移到下家的判定区
-        const hit = judgeCard.suit === CardSuit.SPADE && judgeCard.value >= 2 && judgeCard.value <= 9
+        const hit = judgeSuit === CardSuit.SPADE && judgeCard.value >= 2 && judgeCard.value <= 9
         general.judgeZone = general.judgeZone.filter(c => c.id !== delayedCard.id)
         if (hit) {
             state.discard.push(delayedCard)
@@ -383,9 +396,9 @@ export function findJudgeIntervenor(state: GameState, judgingGeneral: GeneralIns
     const judgingIdx = state.generals.indexOf(judgingGeneral)
     const n = state.generals.length
 
-    // 从判定者开始，逆时针遍历所有角色（包括判定者自身）
+    // 从判定者开始，逆时针遍历所有角色（包括判定者自身）；座次表按逆时针排列，逆时针 = 下标递增
     for (let i = 0; i < n; i++) {
-        const idx = ((judgingIdx - i) % n + n) % n // 逆时针
+        const idx = (judgingIdx + i) % n
         const g = state.generals[idx]
         if (!g.alive) continue
         if (!hasCards(g)) continue
@@ -443,9 +456,13 @@ export function continueJudgePhase(
 
 export function checkTiandu(state: GameState, general: GeneralInstance, judgeCard: Card): void {
     checkZhuwei(state, general, judgeCard)
-    const def = getGeneralById(general.generalId)
-    const tdId = def?.skills.find((s) => s.id === 'guojia_tiandu' || s.id === 'guojia_jie_tiandu'
-        || s.id === 'xizhicai_tiandu')?.id
+    const tdCandidates = ['guojia_tiandu', 'guojia_jie_tiandu', 'xizhicai_tiandu']
+    const nativeSkills = getGeneralById(general.generalId)?.skills.map((s) => s.id) ?? []
+    const tdId = tdCandidates.find((id) =>
+        nativeSkills.includes(id)
+        || (general.acquiredSkills ?? []).includes(id)
+        || (general.tempSkills ?? []).includes(id))
+        ?? tdCandidates.find((id) => hasSkillById(general, id))
     if (!tdId) return
     if (!state.discard.some((c) => c.id === judgeCard.id)) return
     state.pendingResponseQueue.push({

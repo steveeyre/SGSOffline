@@ -18,9 +18,14 @@ import { resolveTargets } from '../skill-registry'
 import { expansionCardUseBlocked, hasSkill, noteFenjiActiveLoss } from './base'
 import { askSkill, drawForGeneral } from './damage'
 import { noteXujingSpCaixiaCardUsed } from './brawl6-skills'
+import { asWumouSlash, wumouConvertsToSlash } from './brawl29-skills'
 import { yujinBlocks } from './brawl17-skills'
 import { maybeWangchenZhongliu } from './brawl20-skills'
 import { noteXiaceHandCardUsed, xiaceHandCardBlocked } from './chengong-sp-skills'
+import {
+    grantWuyiSkills, maybeDangchenExtra, maybeHongyaDefer, maybeYihunDraw, noteGuquUsed,
+    noteWuyiBasic, noteZhenyiUsedName, quHandCardBlocked,
+} from './brawl28-skills'
 
 /** 用牌入口用到的 index.ts 私有分发函数（签名由调用处约束，这里只保证可调用） */
 export interface CardUseDeps {
@@ -151,6 +156,14 @@ export function handleUseCardImpl(
             if (kuangaoInvalid.includes(state.generals.indexOf(targets[i]))) targets.splice(i, 1)
         }
         addLog(state, `【${getGeneralName(general)}】【犷骜】${kuangaoInvalid.length}名目标对此【杀】无效`)
+    }
+    // 弘雅：挂起恢复后把已被无效的目标剔除（在逐目标结算之前）
+    const hongyaInvalid = (data.extra?.__hongyaInvalid as number[] | undefined) ?? []
+    if (hongyaInvalid.length > 0) {
+        for (let i = targets.length - 1; i >= 0; i--) {
+            if (hongyaInvalid.includes(state.generals.indexOf(targets[i]))) targets.splice(i, 1)
+        }
+        addLog(state, `【弘雅】${hongyaInvalid.length}名目标对此牌无效`)
     }
     // 连环（谋庞统）：首次对连环状态的目标使用牌时，可增加任意名连环状态的目标
     if (!data.extra?.__lianhuanResume
@@ -291,6 +304,24 @@ export function handleUseCardImpl(
 
     // 狭策（SP陈宫）：这一张就是本阶段唯一的一次用牌（技能转化同样算“使用手牌”）
     noteXiaceHandCardUsed(state, general, card)
+
+    // 无谋（神吕布）：普通锦囊牌只能当作普通【杀】使用。
+    // 放在技能转化与锦囊钩子之前：既然这张牌已经按【杀】结算，就不该再走弘雅 / 求援 /
+    // 旧版无谋这些「使用锦囊」的钩子。
+    // 重铸不算「使用」，无谋管不到它，必须放过去（否则铁索连环会带着空目标撞进【杀】的距离判定）。
+    if (!data.extra?.recast && wumouConvertsToSlash(general, card)) {
+        const wmSlash = asWumouSlash(card)
+        // 无谋：目标数等于转化前锦囊指定的目标数（借刀 2 个），不能被【杀】默认 1 个的上限卡住
+        wmSlash.slashMaxTargetsOverride = Math.max(1, targets.length)
+        const wmOutcome = deps.handleBasicCard(state, general, wmSlash, cardIdx, targets)
+        if (wmOutcome && 'error' in wmOutcome) return wmOutcome
+        // 不走 dispatchCardUse，这里补记「使用过的牌」与才瑕
+        general.cardsUsedThisTurn = (general.cardsUsedThisTurn ?? 0) + 1
+        noteXujingSpCaixiaCardUsed(general)
+        noteZhenyiUsedName(general, card)
+        addLog(state, `【${getGeneralName(general)}】【无谋】将${cardFullName(card)}当普通【杀】使用`)
+        return wmOutcome
+    }
 
     // asSkill 转换：将牌转换为技能使用（奇袭/断粮/国色等）
     if (data.asSkill) {
@@ -505,5 +536,43 @@ export function handleUseCardImpl(
     // 求援（界伏皇后）：成为其他角色使用伤害牌的目标时，可能追加目标（延迟本次结算）
     if (deps.maybeXuanqiu(state, general, card, targets)) return
 
-    return deps.dispatchCardUse(state, general, card, cardIdx, targets, data.extra)
+    // 弘雅（星诸葛瑾）：成为其他角色使用牌的目标时，询问是否重铸一张点数更大的牌令此牌无效。
+    // 挂起点放在无谋 / 顾曲 / 役魂这些「会改状态」的钩子之前，恢复时才只跑一次。
+    if (!data.extra?.__hongyaResume
+        && maybeHongyaDefer(state, general, card, targets, data.extra, data.targetIndices ?? [])) return
+
+    // 无谋（燔心授予的技能）：使用非延时锦囊须弃1枚“暴怒”，否则此牌无效
+    if (card.category === CardCategory.TRICK && card.trickType !== TrickType.DELAYED
+        && hasSkill(general, 'shenlvbu_wumou')) {
+        if ((general.fanxinBaoNu ?? 0) <= 0) {
+            return { error: '【无谋】：没有“暴怒”标记，此牌无效' }
+        }
+        general.fanxinBaoNu = (general.fanxinBaoNu ?? 0) - 1
+        addLog(state, `【${getGeneralName(general)}】【无谋】弃1枚“暴怒”`)
+    }
+
+    // 顾曲（谋周瑜）：手牌中有“阙”的其他角色只能使用“阙”
+    const guquBlocked = quHandCardBlocked(state, general, card)
+    if (guquBlocked) return { error: guquBlocked }
+
+    // 武翊（势赵云）：记录从手牌使用过的基本牌牌名，并按阈值授予【龙胆】【龙魂】等
+    if (hasSkill(general, 'zhaoyun_shi_wuyi') && card.category === CardCategory.BASIC) {
+        noteWuyiBasic(general, card)
+        grantWuyiSkills(state, general)
+        noteZhenyiUsedName(general, card)
+    }
+
+    // 役魂（界左慈）：使用指定花色的牌时摸一张
+    maybeYihunDraw(state, general, card)
+
+    const dispatched = deps.dispatchCardUse(state, general, card, cardIdx, targets, data.extra)
+    if (!(dispatched && 'error' in dispatched)) {
+        // 顾曲：有“阙”被使用后，谋周瑜摸两张牌
+        noteGuquUsed(state, card)
+        // 振翼：本局从手牌使用过的牌名
+        noteZhenyiUsedName(general, card)
+        // 荡尘：本阶段对指定角色使用【杀】/普通锦囊牌后，可判定额外结算一次
+        maybeDangchenExtra(state, general, card, targets)
+    }
+    return dispatched
 }

@@ -56,7 +56,7 @@ export function suitAffinity(g: GeneralView | undefined, card: Card): number {
     if (red && has('huatuo_jijiu')) bonus += 8
     if (black && (has('zhenji_qingguo') || has('zhenji_luoshen'))) bonus += 6
     if (black && (has('zhangjiao_guidao') || has('zhangjiao_leiji'))) bonus += 6
-    if (has('shenzhaoyun_longhun') && (suit === CardSuit.HEART || suit === CardSuit.CLUB || suit === CardSuit.SPADE)) bonus += 4
+    if (has('zhaoyun_shen_longhun') && (suit === CardSuit.HEART || suit === CardSuit.CLUB || suit === CardSuit.SPADE)) bonus += 4
     if (black && has('ganning_qixi')) bonus += 3
     if (red && has('guanyu_wusheng')) bonus += 3
     return bonus

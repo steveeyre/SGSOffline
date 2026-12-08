@@ -31,7 +31,7 @@ import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice } fro
 import { AI_PLAYER_ID, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
 import { getRandomCursor, randomInt, setRandomCursor } from './rng'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
-import { bestDeployment, pickValue, positionScore, rankDeployments } from './position-score'
+import { bestDeployment, pickValue, positionScore, rankDeployments, type TagSlot } from './position-score'
 import { expectedSlashes } from './deck-meta'
 import {
     BASE_SCORE, NEGATE_THRESHOLD, PASS_SCORE, PLAN_BONUS, choosePlan, deckInfo, equipmentScore,
@@ -57,31 +57,53 @@ import { handTendencyOf, type HandTendency } from './hand-tendency'
 import { lethalLine, responseOdds } from './lethal'
 import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai-determinize'
 // 旧的导出位置保持不变：checks 与批处理脚本仍从 local-ai 取这些函数
-import { COMMANDER_FIT, FLANK_SKILL_SCORE, PRESSURE_COMMANDERS, SKILL_SCORE, SUPPORT_COMMANDERS, setDraftTrace } from './local-ai'
+import { COMMANDER_FIT, FLANK_SKILL_SCORE, PRESSURE_COMMANDERS, SUPPORT_COMMANDERS, setDraftTrace, skillScoreOf } from './local-ai'
 import { CORE_FLOOR, CORE_GAP, CORE_PARTNER_BONUS, CORE_PARTNER_WEIGHT, RIVAL_STEP_WEIGHT, compositionBonus, counterBonus, denialBonus, synergyBonus } from './ai-respond-helpers'
 
 export type DraftScore = { base: number; synergy: number; denial: number; composition: number; counter: number; position: number; total: number }
 
-/** 抓将评分拆解：base 看武将本身，position 看加入后的最佳三人部署提升，其余看局势 */
+export interface DraftContext {
+    faction: Faction
+    pickStep: number
+    /**
+     * 固定席位（欢乐成双 / 斗地主）：选将只决定“这名武将坐我这个座位好不好”，
+     * 不做三人部署枚举，位置项直接取该座位的标签位置分。
+     * 统率三军不传，位置项按“加入后最佳三人部署的提升”计算。
+     */
+    slot?: TagSlot
+}
+
+/**
+ * 抓将评分拆解：base 看武将本身，position 看位置价值，其余看局势。
+ * - 统率三军：position = 加入该武将后最佳三人部署价值的提升（`pickValue().deployGain`）
+ * - 固定席位：position = 该席位的标签位置分（0–35，含配合与对位）
+ */
 
 export function draftScore(
     def: GeneralDefinition,
     myPicked: GeneralDefinition[],
     rivalPicked: GeneralDefinition[],
-    ctx?: { faction: Faction; pickStep: number },
+    ctx?: DraftContext,
 ): DraftScore {
     const base = scoreGeneral(def)
     const synergy = synergyBonus(def.id, myPicked)
     const denial = denialBonus(def.id, rivalPicked)
     const composition = compositionBonus(def.id, myPicked)
     const faction = ctx?.faction ?? Faction.COOL
-    const counter = counterBonus(def, rivalPicked, faction)
-    const position = pickValue(def, {
-        faction,
-        pickStep: ctx?.pickStep ?? 0,
-        team: myPicked,
-        rival: rivalPicked,
-    }).deployGain
+    const counter = counterBonus(def, rivalPicked, faction, ctx?.slot)
+    const position = ctx?.slot
+        ? positionScore(def, 'commander', {
+            faction,
+            team: myPicked,
+            rival: rivalPicked,
+            slot: ctx.slot,
+        }).total
+        : pickValue(def, {
+            faction,
+            pickStep: ctx?.pickStep ?? 0,
+            team: myPicked,
+            rival: rivalPicked,
+        }).deployGain
     // 位置项只做同强度下的排序修正；系数压到 0.5，避免位置先验盖过抢人与武将强度
     return {
         base, synergy, denial, composition, counter, position,
@@ -118,7 +140,7 @@ export function scoreGeneral(def: GeneralDefinition): number {
     let score = def.maxHp * 10
     // 衍生技（觉醒/发动后获得）也是武将战力的一部分，只算原生技能会把界邓艾这类武将算低
     for (const skill of [...(def.skills ?? []), ...(def.grantedSkills ?? [])]) {
-        score += SKILL_SCORE[skill.id] ?? 6
+        score += skillScoreOf(skill.id)
         if (skill.type === SkillType.ACTIVE) score += 5
         else if (skill.type === SkillType.LOCKED) score += 4
         else if (skill.type === SkillType.LIMITED) score += 2
@@ -130,24 +152,45 @@ export function scoreGeneral(def: GeneralDefinition): number {
     return score
 }
 
-export function scoreGeneralForRole(def: GeneralDefinition, role: 'commander' | 'flank', faction: Faction): number {
-    const base = scoreGeneral(def)
+/**
+ * 位置角色先验（相对 `scoreGeneral` 的增量）：主帅要活到中后期，辅助/盾将适配、纯输出往后站；
+ * 前锋位偏输出。量级约 ±40，不可直接叠加到布阵总分，只在 `deployRoleTerm` 里折算后使用。
+ */
+export function roleFitOf(def: GeneralDefinition, role: 'commander' | 'flank', faction: Faction): number {
     const roles = rolesOf(def.id)
     if (role === 'commander') {
         let fit = COMMANDER_FIT[def.id] ?? 0
         if (faction === Faction.COOL && PRESSURE_COMMANDERS.includes(def.id)) fit += 6
         if (faction === Faction.WARM && SUPPORT_COMMANDERS.includes(def.id)) fit += 6
-        // 主帅要活到中后期：辅助/盾将适配，纯输出往后站
         if (roles.includes('support')) fit += 8
         if (roles.includes('tank')) fit += 6
         if (roles.includes('damage')) fit -= 6
-        return base + def.maxHp * 4 + fit
+        return fit
     }
     let flankFit = 0
     if (roles.includes('damage')) flankFit += 6
     if (roles.includes('control')) flankFit += 3
     if (roles.includes('support')) flankFit -= 3
-    return base + flankFit + (def.skills ?? []).reduce((sum, skill) => sum + (FLANK_SKILL_SCORE[skill.id] ?? 0), 0)
+    return flankFit + (def.skills ?? []).reduce((sum, skill) => sum + (FLANK_SKILL_SCORE[skill.id] ?? FLANK_SKILL_SCORE[skillBaseId(skill.id)] ?? 0), 0)
+}
+
+/** 整将评分：强度 + 三血容错调整 + 位置角色先验（选将/让先阶段用） */
+export function scoreGeneralForRole(def: GeneralDefinition, role: 'commander' | 'flank', faction: Faction): number {
+    const base = scoreGeneral(def)
+    return role === 'commander'
+        ? base + def.maxHp * 4 + roleFitOf(def, role, faction)
+        : base + roleFitOf(def, role, faction)
+}
+
+/**
+ * 布阵时角色先验的折算系数：先归一化到 ±6，再乘以 0.25，最大只摆动 ±1.5 分。
+ * 位置适配由标签分（`positionScore`）主导，这里只做近似并列时的取舍。
+ */
+export const ROLE_FIT_WEIGHT = 0.25
+
+export function deployRoleTerm(def: GeneralDefinition, position: Parameters<typeof positionScore>[1], faction: Faction): number {
+    const fit = roleFitOf(def, position === 'commander' ? 'commander' : 'flank', faction)
+    return Math.max(-6, Math.min(6, fit / 4)) * ROLE_FIT_WEIGHT
 }
 
 export interface PickYieldDecision {
@@ -262,7 +305,8 @@ export function aiDraftRaw(state: GameState, playerId: string = AI_PLAYER_ID): b
         // 先加武将强度会把“选哪三人”退化成先挑三个最强的、再排主帅和边锋。
         // 对手座次未知，按最克我方的一手估算（minimax），不用对手平均能力
         const ranked = rankDeployments(picked, ctx, (def, position, groupCtx) =>
-            positionScore(def, position, { ...groupCtx, matchupModel: 'worst' }).total)
+            positionScore(def, position, { ...groupCtx, matchupModel: 'worst' }).total
+            + deployRoleTerm(def, position, aiFaction))
         const best = ranked[0]
         if (!best) return false
         const { commander, flankA, flankB } = best.assignment

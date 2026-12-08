@@ -1,17 +1,189 @@
 /**
- * 留牌模型：技能偏好、重复牌衰减与公开威胁对保留价值的影响。
- * 只服务 AI 的打分与弃牌，不参与引擎结算。
+ * 牌值模型：同一张牌的两个头——**保留值**（留着它值多少）与**使用值**（打出去换回多少）。
  *
- * 每条偏好都必须对应引擎里真实可用的转化/联动，否则 AI 会为了
- * 一个不存在的收益把关键牌留在手里。
+ * 两者都是 0..100 量纲，理由：出牌决策本质是「花掉一张牌的保留值，换回它的使用值」，
+ * 只有同量纲才能直接相减。保留值只写在 `staticKeepValue`，使用值只写在 `BASE_SCORE`
+ * 与 `EQUIP_BASE`：同一张牌在这两处必须给出同一个排序，否则「值得留」和「值得打」会互相打架。
+ *
+ * 分工：
+ * - `BASE_SCORE`（ai-policy）是**动作**预设分，带目标/风险修正，仍是出牌评分的主口径；
+ * - 本表的 `useValueOf` 是**牌**的使用值，只用于机会成本、弃牌与诊断，
+ *   数值必须与 `BASE_SCORE` 同名动作一致（`checks/engine/_checks-ai.ts` 里有对偶断言）。
+ *
+ * 只服务 AI 的判断，不参与引擎结算。
  */
 import {
-    BasicCardName, Card, CardCategory, CardSuit, GameState, TrickCardName,
+    BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, EquipSlot,
+    GameState, TrickCardName,
 } from 'sgsoffline-shared'
 import { hasSkillOf } from './ai-synergy'
 import { isBlackCard, isDodgeCard, isPeachCard, isRedCard as isRed, isSlashCard } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
+
+// ─────────────────────────────────────────────────────────────
+// 保留值：牌本身值多少
+// ─────────────────────────────────────────────────────────────
+
+/** 基本牌保留值（桃 > 闪 > 杀 > 酒），与旧 `staticKeepValue` 数值一致 */
+export const KEEP_BASE = {
+    peach: 100,
+    dodge: 90,
+    slash: 80,
+    wine: 55,
+} as const
+
+/**
+ * 属性杀的保留值加成。
+ *
+ * 火杀/雷杀能穿藤甲、能给铁索传导点火，普通杀不能，所以保留值要高出一档：
+ * 不区分就会在弃牌时把火杀当普通杀先弃掉。刺【杀】/冰【杀】只在扩充牌堆出现，给同样的加成。
+ */
+export const ATTRIBUTE_SLASH_BONUS = 6
+
+export function isAttributeSlash(card: Card): boolean {
+    return isSlashCard(card) && card.name !== BasicCardName.ATTACK
+}
+
+/** 装备牌价值：武器看攻击范围，防具按强度，坐骑按类型（数值沿用旧 `equipCardValue`） */
+export function equipKeepValue(card: Card): number {
+    if (card.category !== CardCategory.EQUIPMENT) return 0
+    if (card.equipSlot === EquipSlot.WEAPON) return 40 + (card.attackRange ?? 1) * 8
+    switch (card.name) {
+        case EquipmentCardName.EIGHT_TRIGRAMS:
+            return 95
+        case EquipmentCardName.NIOH_SHIELD:
+            return 90
+        case EquipmentCardName.VINE:
+            return 72
+        case EquipmentCardName.SILVER_LION:
+            return 66
+        default:
+            break
+    }
+    if (card.equipSlot === EquipSlot.MINUS_HORSE) return 70
+    if (card.equipSlot === EquipSlot.PLUS_HORSE) return 68
+    return 60
+}
+
+/** 锦囊保留值：能直接换来节奏的牌留得更紧，需要配合的牌相对可弃（数值沿用旧 `trickValue`） */
+export function trickKeepValue(card: Card): number {
+    switch (card.name) {
+        case TrickCardName.NEGATE: return 92
+        case TrickCardName.DRAW_TWO: return 90
+        case TrickCardName.CANDLE: return 92
+        case TrickCardName.STEAL: return 78
+        case TrickCardName.DISMANTLE: return 76
+        case TrickCardName.NEAR_FAR: return 80
+        case TrickCardName.OVERINDULGENCE: return 76
+        case TrickCardName.SUPPLY_SHORTAGE: return 74
+        case TrickCardName.DUEL: return 72
+        case TrickCardName.BARBARIANS:
+        case TrickCardName.ARROWS: return 70
+        case TrickCardName.HARVEST:
+        case TrickCardName.PEACH_GARDEN: return 66
+        case TrickCardName.FIRE_ATTACK: return 64
+        case TrickCardName.BORROW_SWORD: return 58
+        case TrickCardName.IRON_CHAIN: return 64
+        case TrickCardName.LIGHTNING: return 56
+        default: return 70
+    }
+}
+
+/** 保留值的静态底价：只由牌本身决定，不含局面修正 */
+export function keepBaseOf(card: Card): number {
+    if (isPeachCard(card)) return KEEP_BASE.peach
+    if (isDodgeCard(card)) return KEEP_BASE.dodge
+    if (isSlashCard(card)) return KEEP_BASE.slash + (isAttributeSlash(card) ? ATTRIBUTE_SLASH_BONUS : 0)
+    if (card.name === BasicCardName.WINE) return KEEP_BASE.wine
+    if (card.category === CardCategory.EQUIPMENT) return equipKeepValue(card)
+    if (card.category === CardCategory.TRICK) return trickKeepValue(card)
+    return 70
+}
+
+// ─────────────────────────────────────────────────────────────
+// 使用值：打出去换回多少（与 BASE_SCORE 同名动作一致）
+// ─────────────────────────────────────────────────────────────
+
+/**
+ * 牌的使用值。
+ *
+ * 口径 = 「这张牌按本分使用一次，当回合能换回的收益」：
+ * - 杀 50、无中 90、拆 60、顺 65、决斗 55 取自 BASE_SCORE 同名动作；
+ * - 闪 0：只在回合外响应时才有价值，主动无法使用；
+ * - 桃 10：只有残血才真能兑现，普通局面打出去是纯亏（由 applyKeepContext 的局面修正处理）；
+ * - 无懈 45 = NEGATE_THRESHOLD，低于它的场景本就不该打；
+ * - 装备 0：装备的使用价值体现在「穿上之后的保留值」，不作为转化料计价。
+ */
+export const USE_VALUE: Record<string, number> = {
+    [BasicCardName.ATTACK]: 50,
+    [BasicCardName.FIRE_SLASH]: 50,
+    [BasicCardName.THUNDER_SLASH]: 50,
+    [BasicCardName.ICE_SLASH]: 50,
+    [BasicCardName.ASSASSINATE]: 50,
+    [BasicCardName.DODGE]: 0,
+    [BasicCardName.PEACH]: 10,
+    [BasicCardName.WINE]: 15,
+    [TrickCardName.DRAW_TWO]: 90,
+    [TrickCardName.DISMANTLE]: 60,
+    [TrickCardName.STEAL]: 65,
+    [TrickCardName.DUEL]: 55,
+    [TrickCardName.FIRE_ATTACK]: 50,
+    [TrickCardName.BARBARIANS]: 45,
+    [TrickCardName.ARROWS]: 45,
+    [TrickCardName.HARVEST]: 40,
+    [TrickCardName.PEACH_GARDEN]: 30,
+    [TrickCardName.OVERINDULGENCE]: 70,
+    [TrickCardName.SUPPLY_SHORTAGE]: 65,
+    [TrickCardName.BORROW_SWORD]: 40,
+    [TrickCardName.IRON_CHAIN]: 20,
+    [TrickCardName.NEGATE]: 45,
+    [TrickCardName.LIGHTNING]: 40,
+}
+
+/** 未登记牌名（爬塔专属锦囊等）的使用值：按 BASE_SCORE.skill 折算 */
+export const USE_VALUE_DEFAULT = 45
+
+export function useValueOf(card: Card): number {
+    if (card.category === CardCategory.EQUIPMENT) return 0
+    return USE_VALUE[card.name] ?? USE_VALUE_DEFAULT
+}
+
+/**
+ * 出牌的机会成本 = 保留值 − 使用值，再折算成出牌评分的量纲。
+ *
+ * 机会成本必须由「保留值 − 使用值」推出，不能用与保留值脱钩的常数：
+ * 否则换一张火杀和换一张桃扣一样多，转化类技能（龙胆/武圣/活墨/龙怒）就没有真正的代价感。
+ * 系数 0.2 让典型值落在桃 18、闪 18、酒 8 附近，并保留下限兜底。
+ */
+export const SPEND_RATE = 0.2
+
+export interface SpendContext {
+    peaches: number
+    dodges: number
+    /** 己方已进入危险窗口（残血/斩杀威胁）：救命牌的保留值可以折价换即时收益 */
+    danger: boolean
+}
+
+export function spendCostOf(card: Card, ctx: SpendContext): number {
+    let cost = Math.max(0, keepBaseOf(card) - useValueOf(card)) * SPEND_RATE
+    if (ctx.danger) cost *= 0.5
+    // 最后一张桃/闪/无懈/酒：兑现价值远低于保命，沿用旧表的下限
+    if (isPeachCard(card) && ctx.peaches <= 1 && !ctx.danger) cost = Math.max(cost, 20)
+    if (isDodgeCard(card) && ctx.dodges <= 1) cost = Math.max(cost, 12)
+    if (card.name === TrickCardName.NEGATE) cost = Math.max(cost, 14)
+    if (card.name === BasicCardName.WINE) cost = Math.max(cost, 8)
+    return Math.round(cost * 10) / 10
+}
+
+/** 净打值：>0 说明此刻打出去换回的比留着多，供弃牌/诊断与补丁判断 */
+export function netPlayValue(card: Card): number {
+    return useValueOf(card) - keepBaseOf(card)
+}
+
+// ─────────────────────────────────────────────────────────────
+// 技能带来的额外保留价值
+// ─────────────────────────────────────────────────────────────
 
 /**
  * 技能带来的额外保留价值。
@@ -36,7 +208,7 @@ export function skillKeepDelta(card: Card, g: GeneralView | undefined): number {
         if (card.name === BasicCardName.PEACH) delta += 3
     }
     // 龙魂：四花色分别可当桃/闪/杀/无懈，非基本牌也变成了响应资源。
-    if (has('shenzhaoyun_longhun') && card.category !== CardCategory.BASIC) delta += 4
+    if (has('zhaoyun_shen_longhun') && card.category !== CardCategory.BASIC) delta += 4
     // 火计/看破：红牌可当火攻，黑牌可当无懈；摸到的散牌不是废牌。
     if (has('wolong_huoji') && isRed(card) && card.category !== CardCategory.BASIC) delta += 4
     if (has('wolong_kanpo') && isBlackCard(card) && card.name !== TrickCardName.NEGATE) delta += 4
@@ -64,6 +236,21 @@ export function duplicateKeepDelta(card: Card, hand: readonly Card[]): number {
     if (count <= 1) return 0
     const per = key === 'peach' ? -5 : key === 'wine' ? -6 : -9
     return Math.max(-24, per * (count - 1))
+}
+
+/**
+ * 同一装备栏已经穿着更强（或同级）装备时，手里这件只剩「换装料」价值。
+ *
+ * 只看装备本身强弱、不看同栏重复时，手里同时留着八卦阵×2 与仁王盾会被算成 90+，
+ * 弃牌阶段就会先把【闪】丢掉。这里只在下调，不改变「栏位是空的」时的原值。
+ */
+export const DUPLICATE_EQUIP_PENALTY = 22
+
+export function duplicateEquipPenalty(card: Card, g: GeneralView | undefined): number {
+    if (!g || card.category !== CardCategory.EQUIPMENT || !card.equipSlot) return 0
+    const equipped = g.equip[card.equipSlot]
+    if (!equipped) return 0
+    return equipKeepValue(equipped) >= equipKeepValue(card) ? -DUPLICATE_EQUIP_PENALTY : 0
 }
 
 /**

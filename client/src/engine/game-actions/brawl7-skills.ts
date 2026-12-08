@@ -6,10 +6,13 @@
  * 伤害时机的判定在 damage.ts 里发起（判定结果要回灌到伤害值），
  * 结算分支在 judge.ts 的 'hongyi' 分支。
  */
-import { GameState, GeneralInstance } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
-import { getGeneralName } from '../generals'
+import { getGeneralById, getGeneralName } from '../generals'
 import { registerSkillHandler } from '../skill-registry'
+import { isSkillSuppressedByWansha } from '../skill-state'
+import { registerHongyiOwnerLookup } from './damage-hooks'
+import { registerDeathAskHook, registerDyingQueueHook, registerLostSkillCleanup } from './dying-hooks'
 import { hasSkill, indexOfGeneral } from './base'
 
 /** 弘仪（羊徽瑜）：出牌阶段限一次，标记一名其他角色直到自己的下个回合开始 */
@@ -53,3 +56,52 @@ export function hongyiOwnerActive(state: GameState, ownerIdx: number | undefined
     if (!owner?.alive || !hasSkill(owner, 'yanghuiyu_hongyi')) return undefined
     return owner
 }
+
+// 弘仪：标记持有者的解析交给核心结算按注册表调用（失效 / 阵亡 / 已失去技能时返回 undefined）
+registerHongyiOwnerLookup((state, ownerIdx) => hongyiOwnerActive(state, ownerIdx))
+// 失去弘仪（劝封）后的标记清理
+registerLostSkillCleanup((state, owner) => {
+    clearHongyiMarksOf(state, state.generals.indexOf(owner))
+})
+// 濒死入队 30：劝封②（限定技，救活后本次濒死直接结束）
+registerDyingQueueHook(30, (state, target) => {
+    if (!target.alive || !hasSkill(target, 'yanghuiyu_quanfeng')) return
+    if (target.usedLimitedSkills.includes('yanghuiyu_quanfeng')) return
+    if (isSkillSuppressedByWansha(state, target)) return
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(target),
+        context: {
+            skillId: 'yanghuiyu_quanfeng',
+            skillName: '劝封',
+            description: '加2点体力上限并回复4点体力（限定技，使用后不能再发动①）',
+        },
+    })
+    addLog(state, `【${getGeneralName(target)}】可发动【劝封】`)
+})
+// 阵亡询问 30：劝封①（其他角色死亡后，失去【弘仪】获得其技能，加体力上限并回复）
+registerDeathAskHook(30, (state, dead) => {
+    const deadName = getGeneralName(dead)
+    for (const yh of state.generals) {
+        if (!yh.alive || yh === dead) continue
+        if (!hasSkill(yh, 'yanghuiyu_quanfeng')) continue
+        if (yh.usedLimitedSkills.includes('yanghuiyu_quanfeng')) continue
+        const yhDef = getGeneralById(dead.generalId)
+        const lostOnCard = dead.lostSkills ?? []
+        const gained = (yhDef?.skills ?? [])
+            .map(s => s.id)
+            .filter(id => !lostOnCard.includes(id) && !hasSkill(yh, id))
+        if (gained.length === 0 && !hasSkill(yh, 'yanghuiyu_hongyi')) continue
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(yh),
+            context: {
+                skillId: 'yanghuiyu_quanfeng_death',
+                skillName: '劝封',
+                description: `失去【弘仪】，获得【${deadName}】的技能，加1点体力上限并回复1点体力`,
+                quanfengVictimIndex: state.generals.indexOf(dead),
+            },
+        })
+        addLog(state, `【${getGeneralName(yh)}】可发动【劝封】`)
+    }
+})

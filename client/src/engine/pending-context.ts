@@ -31,6 +31,27 @@ export type CardName = BasicCardName | TrickCardName | EquipmentCardName
 export type PendingSkillOption = { action: string; label: string }
 
 /**
+ * 设伏打断乱武 / 借刀后的续接描述。
+ * 这两个入口没有可重放的 C2S_UseCard，只把结算所需编号带进 context。
+ */
+export type ShefuResumeContext =
+    | {
+        kind: 'luanwu_slash'
+        userIndex: number
+        cardId: string
+        luanwuUserIndex: number
+        remainingIndices: number[]
+        nearestIndices: number[]
+    }
+    | {
+        kind: 'borrow_slash'
+        userIndex: number
+        cardId: string
+        bladeUserIndex: number
+        killTargetIndex: number
+    }
+
+/**
  * 技能判定类型：区分不同的判定来源
  * - delayedTrick: 延时锦囊（乐不思蜀/兵粮寸断）— 由 turn-manager 处理
  * - ganglie: 刚烈
@@ -40,7 +61,7 @@ export type PendingSkillOption = { action: string; label: string }
  * - eight_trigrams: 八卦阵
  * - leiji: 雷击（张角）——判定牌归属被指定的角色
  */
-export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi' | 'lixun' | 'piaoling' | 'hongyi' | 'dingpin_sp' | 'tiandu_mou'
+export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'thunder' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi' | 'lixun' | 'piaoling' | 'hongyi' | 'dingpin_sp' | 'tiandu_mou'
 
 export type PendingContext = {
     aiConfirm?: boolean
@@ -146,6 +167,10 @@ export type PendingContext = {
     /** 以牌名代替技能名时的日志标签（如逐近弃远借用拆/顺结算） */
     effectLabel?: string
     eightTrigramsUsed?: boolean
+    /** 八卦阵是在第几张【闪】的需求上判定的（= 判定时的 dodgesReceived）。
+     *  一张【杀】需要多张【闪】时，每张【闪】的需求各能判一次：
+     *  判红后 dodgesReceived 会 +1，与该值不等，于是允许再判；判黑则相等，本次需求不能再判。 */
+    eightTrigramsJudgedFor?: number
     endPhase?: boolean
     endPhaseSkill?: boolean
     /** 准备阶段的询问链：队列走完后接回准备阶段（continueFromPrepPhase） */
@@ -172,6 +197,11 @@ export type PendingContext = {
     /** 放逐：X（发动者的已损失体力值）与发动者下标 */
     fangzhuLost?: number
     fangzhuOwnerIndex?: number
+    /** 分敌（闪朱儁）：展示的是哪名角色的手牌 */
+    fendiTargetIndex?: number
+    fendiMax?: number
+    /** 拒降（闪朱儁）：询问时要弃置的本次获得的牌 */
+    jujiangCardIds?: string[]
     fanjianCardId?: string
     fanjianSuit?: CardSuit
     fanjianUserIndex?: number
@@ -187,6 +217,12 @@ export type PendingContext = {
     fenweiCandidates?: number[]
     fenweiCardId?: string
     fenweiTrickName?: CardName
+    /** 奋威：本条锦囊的全部目标（含已被判无效的），据它算「其余目标」 */
+    fenweiAll?: number[]
+    /** 奋威：已被判无效的目标下标 */
+    fenweiNegated?: number[]
+    /** 奋威：使用该锦囊牌的角色下标 */
+    fenweiSourceIndex?: number
     fenxinDeadIndex?: number
     fireAttackCardId?: string
     firstCard?: Card
@@ -267,6 +303,8 @@ export type PendingContext = {
     huanghanDiscard?: number
     huanghanX?: number
     huanshiOwnerIndex?: number
+    /** 缓释两段式：ask=问诸葛瑾是否发动，pick=由判定者从他手里挑牌 */
+    huanshiStage?: 'ask' | 'pick'
     huituoAmount?: number
     huiyunOwnerIndex?: number
     huiyunRecastAll?: boolean
@@ -335,6 +373,13 @@ export type PendingContext = {
     jingzhouMax?: number
     jinjuQizhi?: number
     jizhiCardId?: string
+    /** 集智①：使用普通锦囊时的摸牌询问，答完继续本次用牌 */
+    jizhiPrompt?: boolean
+    jizhiCasterIndex?: number
+    jizhiTargetIndices?: number[]
+    jizhiExtra?: Record<string, unknown>
+    /** 集智①：无懈响应链上的摸牌询问（答完直接摸，不再续接结算） */
+    jizhiDrawAsk?: boolean
     judgeCard?: Card
     judgeCardId?: string
     judgeName?: string
@@ -417,6 +462,8 @@ export type PendingContext = {
     manwangStep?: number
     maxCards?: number
     maxHpLoss?: number
+    /** 奇谋：已失去的体力数，濒死结算后据此续接摸牌与加成 */
+    qimouAmount?: number
     maxPicks?: number
     maxTargets?: number
     meibuTargetIndex?: number
@@ -492,6 +539,8 @@ export type PendingContext = {
     qianlongMax?: number
     /** 潜龙（SP曹髦）③：可失去的“决”数上限 */
     qianlongJueMax?: number
+    /** 岸然（族王沈）：这次询问来自「出牌阶段开始」还是「受到伤害后」 */
+    anranKind?: string
     /** 潜流（SP伏皇后）：观看的牌与发动者下标 */
     qianliuGainCards?: Card[]
     qianliuOwnerIndex?: number
@@ -526,6 +575,12 @@ export type PendingContext = {
     qingxiResumeOpts?: DamageOpts
     qingxiTargetIndices?: number[]
     qingzhengSuit?: CardSuit
+    /** 兴作（阮瑀）：观看的牌堆底三张（换牌选择面板的候选） */
+    xingzuoViewedIds?: string[]
+    /** 妙弦②（阮瑀）：被当作锦囊使用的最后一张黑牌的颜色与点数，及选定的目标锦囊 */
+    miaoxianSuit?: CardSuit
+    miaoxianValue?: number
+    miaoxianTrick?: string
     qingzhengTargetIndex?: number
     qiuxinOwnerIndex?: number
     qiuxinRewardTargetIndex?: number
@@ -547,6 +602,22 @@ export type PendingContext = {
     quediCardId?: string
     quediTargetIndex?: number
     quhuOpponentIndex?: number
+    /** 矜谨（SP秦朗）：令谁弃牌、可弃几张、弃完谁摸牌 */
+    jinjinSourceIndex?: number
+    jinjinPickOwnerIndex?: number
+    jinjinX?: number
+    /** 进谏（骆统）：被打断的伤害结算参数 */
+    luotongAttackerIndex?: number
+    luotongTargetIndex?: number
+    luotongAmount?: number
+    luotongCardId?: string
+    luotongOpts?: DamageOpts
+    /** 润微（陆郁生）：受伤角色与技能拥有者 */
+    runweiTargetIndex?: number
+    runweiOwnerIndex?: number
+    /** 托孤 / 劝封①：死亡角色的座位 */
+    tuoguVictimIndex?: number
+    quanfengVictimIndex?: number
     receiverIndex?: number
     remaining?: number
     remainingAskers?: number[]
@@ -579,6 +650,16 @@ export type PendingContext = {
     shefuUseData?: C2S_UseCard
     shefuUserId?: string
     shefuUserIndex?: number
+    /** 设伏打断乱武 / 借刀后的续接描述（见 ShefuResumeContext） */
+    shefuResume?: ShefuResumeContext
+    /** 设伏续接时的结果：true = 牌已被无效 */
+    shefuNegated?: boolean
+    /** 铁索连环：属性伤害传导，排在濒死结算之后由 autoExecute 续接 */
+    chainTargetIndices?: number[]
+    chainAmount?: number
+    chainCardId?: string
+    chainNature?: 'fire' | 'thunder'
+    chainAttackerIndex?: number
     shenduanCardId?: string
     shengxiCount?: number
     shengxiTargetIndex?: number
@@ -630,6 +711,8 @@ export type PendingContext = {
     targetIndex?: number
     targetIndices?: number[]
     targetSelectOnActivate?: boolean
+    /** 响应类询问（乱武出杀）：允许在确认前先点选目标 */
+    targetSelectOnRespond?: boolean
     tianduCardId?: string
     tiaoxinCanSlash?: boolean
     tiaoxinUserIndex?: number
@@ -786,7 +869,7 @@ export type PendingContext = {
     /** 佐军（谋沮授）：本次摸到的牌 / 尚未尝试使用的牌 */
     zuojunDrawnIds?: string[]
     zuojunUseIds?: string[]
-    /** 离叛（承许攸）：许攸下标 / 待响应角色下标 */
+    /** 离叛（SP许攸）：许攸下标 / 待响应角色下标 */
     lipanXuyouIndex?: number
     lipanCandidates?: number[]
     /** 暮往（谋沮授）：弃牌的角色下标 */
@@ -794,7 +877,7 @@ export type PendingContext = {
     /** 刺【杀】：攻击者下标 / 闪避成功后的悬壶续接 */
     stabAttackerIndex?: number
     stabXuanhuoResumeIndex?: number
-    /** 亢锐（张翼-竞）：本回合首次受伤的角色下标 */
+    /** 亢锐（SP张翼）：本回合首次受伤的角色下标 */
     kangruiTargetIndex?: number
     /** 突围（闪张辽）：获得牌的角色下标 / 回合结束时其归还一张牌 */
     tuweiTargetIndex?: number
@@ -1049,6 +1132,40 @@ export type PendingContext = {
     duibianAmount?: number
     duibianCardId?: string
     duibianOpts?: unknown
+
+    // ── 乱斗第十批：兀突骨 / 谋黄权 / 族荀莳 ──
+    /** 悍勇：询问中的牌 id 与目标数（伤害 +1 按目标数记次数） */
+    hanyongCardId?: string
+    hanyongTargetCount?: number
+    /** 巧对：询问中的牌 id、属于哪一半、原目标下标 */
+    qiaoduiCardId?: string
+    qiaoduiKind?: string
+    qiaoduiTargets?: number[]
+    /** 推诚：给出方下标、张数、本回合已交给接收者因而不能交回的牌 */
+    tuichengGiverIndex?: number
+    tuichengCount?: number
+    tuichengExcluded?: string[]
+    /** 清绝：等待交给目标的牌 id */
+    qingjueCardIds?: string[]
+    /** 观骨：本次观看来自牌堆顶（deck）还是某人的手牌（hand）、来源角色下标、看过的牌 id */
+    guanguKind?: string
+    guanguSourceIndex?: number
+    guanguViewedIds?: string[]
+    /** 观骨：等待使用的那张牌 */
+    guanguPickId?: string
+    /** 观骨：这张牌取走前的原区域（deck / hand）、来源角色下标、原下标（用不出去时复位） */
+    guanguRestoreKind?: string
+    guanguRestoreSource?: number
+    guanguRestoreIndex?: number
+    /** 观骨：正在使用的临时手牌 id，以及已选定的借刀持刀者下标 */
+    guanguUseCardId?: string
+    guanguHolderIndex?: number
+    /** 笔心：本次声明的类别、洗墨进度、参与转化的手牌 id */
+    bixinCategory?: string
+    bixinStage?: number
+    bixinCardIds?: string[]
+    /** 笔心：挂起时所在的阶段（prep / end），用于答完后续跑 */
+    bixinPhase?: string
 }
 
 /**

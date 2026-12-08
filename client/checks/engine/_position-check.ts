@@ -1,12 +1,19 @@
 import { Faction } from 'sgsoffline-shared'
-import { getGeneralById } from '../../src/engine/generals'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { generalsWithTag } from '../../src/engine/general-archetypes'
 import { draftScore } from '../../src/engine/local-ai'
 import { POSITION_ROLE_BY_ID, roleOfGeneral } from '../../src/engine/position-roles'
 import {
     bestDeployment, firstFlankOf, GENERAL_TRAIT_ADJUST, pickValue, positionScore, rankDeployments,
-    secondFlankOf, teamValue, traitsOf,
+    secondFlankOf, TAG_POSITION_SCALE, teamValue, traitsOf,
 } from '../../src/engine/position-score'
+import { GENERAL_TAGS, TAG_SLOT_WEIGHTS, TAG_SLOT_ORDER, TAG_SOURCE } from '../../src/engine/general-tags'
+import {
+    hasTags, landlordSlotOfSeat, pairSlotOfSeat, slotWeightSum, tagSlotScore, tagsOf, type TagSlot,
+} from '../../src/engine/tag-score'
 import { check, finishChecks } from '../harness'
 
 function d(id: string) {
@@ -103,7 +110,12 @@ console.log('[位置职责校准]')
     check('界张飞暖B高于暖主', warm('zhangfei_jie', 'flankB') > warm('zhangfei_jie', 'commander'))
     check('吕布竞暖B高于暖主', warm('lvbu_jing', 'flankB') > warm('lvbu_jing', 'commander'))
     check('界张辽冷主分高于冷边锋', cold('zhangliao_jie', 'commander') > cold('zhangliao_jie', 'flankB'))
-    check('夏侯惇竞不是冷主（无控制/保护）', cold('xiahoudun_jing', 'flankB') > cold('xiahoudun_jing', 'commander'))
+    // 表内冷主权重 C/S 各 10：控制型高于菜刀型；这是「冷主先手限制暖二连」的唯一判据，
+    // 不再用旧引擎的 ROLE_SLOT_BIAS 兜底（肉盾在表内同样因 S=10 排得靠前，属于表的口径）
+    check('冷主偏好控制（谋大乔高于界张飞）', cold('daqiao_mou', 'commander') > cold('zhangfei_jie', 'commander'),
+        `${cold('daqiao_mou', 'commander').toFixed(1)} / ${cold('zhangfei_jie', 'commander').toFixed(1)}`)
+    check('暖主偏好辅助（界郭嘉暖主高于暖边）', warm('guojia_jie', 'commander') > warm('guojia_jie', 'flankA'))
+    // 肉盾：冷主 S+10 / C+10 让它排得比冷边锋还靠前，是表的口径
     check('肉盾边锋优先于双主帅', ['caocao', 'sunce', 'sunjian'].every((id) =>
         cold(id, 'flankB') > cold(id, 'commander') && warm(id, 'flankB') > warm(id, 'commander')))
     check('马超不适合主帅（马术也不补）', cold('machao', 'commander') < cold('xiahoudun_jing', 'commander'))
@@ -118,6 +130,85 @@ console.log('[抓将评分]')
     check('克制：对郭嘉时张辽分更高', score('zhangliao', [], ['guojia']) > score('zhangliao'))
     check('阵容完整：郭嘉在队时优先补边锋', score('zhangfei', ['guojia']) > score('liubei', ['guojia']))
     check('联动：郭嘉在队时张飞分更高', score('zhangfei', ['guojia']) > score('zhangfei'))
+}
+
+console.log('[标签表]')
+{
+    const nearly = (a: number, b: number) => Math.abs(a - b) < 0.02
+    check('标签行数 = 乱斗池规模', TAG_SOURCE.rows === BRAWL_POOL_IDS.length &&
+        Object.keys(GENERAL_TAGS).length === BRAWL_POOL_IDS.length,
+        `${TAG_SOURCE.rows} / ${BRAWL_POOL_IDS.length}`)
+    check('乱斗池每名武将都有标签', BRAWL_POOL_IDS.every((id) => hasTags(id)),
+        BRAWL_POOL_IDS.filter((id) => !hasTags(id)).join(' '))
+    // 表已覆盖四种模式将池（382 行），但引擎标签层仍只接乱斗池：三池那 52 行的十维是同源变体的向量、
+    // 没按本体重估，直接接入会把 3v3 的抓将判据翻掉（标张飞首抓 72.81 > 郭嘉 71.94）。见 F-159。
+    // 因此 2013 / 平衡池仍走八维回退，否则会拿变体标签冒充本体
+    check('池外武将没有标签（走回退层）', !hasTags('guojia') && !hasTags('zhangfei'))
+    check('13 个座位都有十维权重', TAG_SLOT_ORDER.length === 13 &&
+        TAG_SLOT_ORDER.every((slot) => TAG_SLOT_WEIGHTS[slot]?.length === 10), String(TAG_SLOT_ORDER.length))
+    check('界许劭十维与表一致', tagsOf('xushao_jie')!.join(',') === '7,7,7,7,7,0,8,5,8,10',
+        tagsOf('xushao_jie')!.join(','))
+    // 张裕这一行的 L–P 是自闭合空单元格（`<c r="L3" s="3"/>`）：只认 `<c …>…</c>` 的解析器会吞掉 Q3，
+    // 让 R 维读成空值/0。这条断言锁住「自闭合单元格不吃下一格」
+    check('张裕十维与表一致（自闭合空单元格不吃下一格）',
+        tagsOf('zhangyu')!.join(',') === '6,6,6,6,6,0,7,6,8,10', tagsOf('zhangyu')!.join(','))
+    // 表内位置分列口径 = 10 × Σ(w·d) / Σ|w|；抽样三行（冷主 / 暖A / 欢乐成双2号）
+    check('位置分公式与表内缓存一致：界许劭冷主',
+        nearly(tagSlotScore('xushao_jie', 'coldCommander')!, 59.545),
+        tagSlotScore('xushao_jie', 'coldCommander')!.toFixed(3))
+    check('位置分公式与表内缓存一致：谋郭嘉暖A',
+        nearly(tagSlotScore('guojia_mou', 'warmFlankA')!, 43.33),
+        tagSlotScore('guojia_mou', 'warmFlankA')!.toFixed(3))
+    check('位置分公式与表内缓存一致：闪赵云欢乐2号',
+        nearly(tagSlotScore('zhaoyun_shan', 'pairSeat2')!, 40.71),
+        tagSlotScore('zhaoyun_shan', 'pairSeat2')!.toFixed(3))
+    check('标签武将走标签层', positionScore(d('xushao_jie'), 'commander', ctx(Faction.COOL)).source === 'tags')
+    check('池外武将走回退层', positionScore(d('guojia'), 'commander', ctx(Faction.COOL)).source === 'traits')
+    // 生成物带源表哈希：表被改过却没重跑 `npm run tags:gen`，这条立刻红，避免标签静默过期
+    check('标签表哈希 = 源 xlsx 当前哈希', (() => {
+        const xlsx = join(process.cwd(), '..', 'docs', '武将标签', 'generals-tags.xlsx')
+        if (!existsSync(xlsx)) return false
+        const actual = createHash('sha256').update(readFileSync(xlsx)).digest('hex')
+        return TAG_SOURCE.xlsxSha256 === actual
+    })(), TAG_SOURCE.xlsxSha256.slice(0, 12))
+    // 引擎把分母统一成 40，才能跨座位相加；表内分 = 引擎分 × 40 / Σ|w|
+    check('统一分母：表内分 = 引擎分 × 40/Σ|w|', TAG_SLOT_ORDER.every((slot) => {
+        const score = positionScore(d('xushao_jie'), 'commander', { faction: Faction.COOL, slot })
+        if (!score.tagScore) return true
+        const normalized = score.traitFit / TAG_POSITION_SCALE * 40 / slotWeightSum(slot)
+        return nearly(normalized, score.tagScore)
+    }))
+}
+
+console.log('[固定席位]')
+{
+    const seat = (id: string, slot: TagSlot) =>
+        positionScore(d(id), 'commander', { faction: Faction.COOL, slot }).total
+    check('座位映射：欢乐成双 1 号位', pairSlotOfSeat(0) === 'pairSeat1')
+    check('座位映射：斗地主 0 号池 = 地主', landlordSlotOfSeat(0) === 'landlord' && landlordSlotOfSeat(2) === 'farmerSecond')
+    check('欢乐成双 2 号位（S=10）生存型高于菜刀',
+        seat('huatuo_jie', 'pairSeat2') > seat('zhangfei_jie', 'pairSeat2'),
+        `${seat('huatuo_jie', 'pairSeat2').toFixed(1)} / ${seat('zhangfei_jie', 'pairSeat2').toFixed(1)}`)
+    check('欢乐成双 3 号位（A/O 高）菜刀高于辅助',
+        seat('zhangfei_jie', 'pairSeat3') > seat('huatuo_jie', 'pairSeat3'))
+    check('欢乐成双 4 号位（S/G 高）辅助高于菜刀',
+        seat('guojia_jie', 'pairSeat4') > seat('zhangfei_jie', 'pairSeat4'))
+    check('斗地主地主（O=10）菜刀高于辅助',
+        seat('zhangfei_jie', 'landlord') > seat('huatuo_jie', 'landlord'))
+    check('斗地主农民后动（A/O 8）菜刀高于辅助',
+        seat('zhangfei_jie', 'farmerSecond') > seat('huatuo_jie', 'farmerSecond'))
+    // 固定席位选将：位置项 = 该席位位置分，不再走三人部署枚举
+    const fixed = draftScore(d('zhangfei_jie'), [], [], { faction: Faction.COOL, pickStep: 0, slot: 'pairSeat2' })
+    check('固定席位选将把位置项写成席位分', fixed.position > 0, fixed.position.toFixed(2))
+}
+
+console.log('[标签部署]')
+{
+    // 表内冷主 C=10：控制型（谋大乔）坐冷主，菜刀与辅助去边锋
+    const ranked = rankDeployments(['daqiao_mou', 'zhangfei_jie', 'huatuo_jie'].map(d), ctx(Faction.COOL))
+    check('控制型坐冷主帅（C=10）', ranked[0].assignment.commander?.id === 'daqiao_mou',
+        ranked[0].positions.map((p) => `${p.position}:${p.total.toFixed(1)}`).join(' '))
+    check('标签部署三项分数都来自标签层', ranked[0].positions.every((p) => p.source === 'tags'))
 }
 
 finishChecks('位置评分检查')

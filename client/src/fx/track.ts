@@ -1,4 +1,5 @@
 import { getLocalPace } from '../engine/local-dispatch'
+import { getSettings } from '../engine/settings'
 
 let reduced: boolean | null = null
 
@@ -11,9 +12,19 @@ function prefersReducedMotion(): boolean {
     return reduced
 }
 
-/** pace 为 0（瞬时结算）或系统关闭动效时，一律不出动画 */
+/** pace 为 0（瞬时结算）或系统关闭动效时，一律不出动画；特效本身常开，不再有档位开关 */
 export function fxEnabled(): boolean {
     return getLocalPace() > 0 && !prefersReducedMotion()
+}
+
+/** 特效档位变更事件：canvas 层的氛围粒子等常驻效果据此即时开/关 */
+export const FX_LEVEL_EVENT = 'sgsoffline:fxlevel'
+
+/** 把档位写到根元素上：纯 CSS 的动效据此自停（关闭档已移除，恒为满档） */
+export function syncFxLevel(): void {
+    if (typeof document === 'undefined') return
+    document.documentElement.dataset.fx = '2'
+    window.dispatchEvent(new CustomEvent(FX_LEVEL_EVENT))
 }
 
 function scaled(base: number): number {

@@ -7,8 +7,8 @@
  *     只响应对【手牌】的使用；不摸牌。
  */
 import { BasicCardName, CardCategory, CardSuit, ResponseType, TrickCardName } from 'sgsoffline-shared'
-import { handleRespond, triggerShefu } from '../../src/engine/game-actions'
-import { shefuNegateOnUse } from '../../src/engine/game-actions/shefu'
+import { handleRespond, processAutoExecutePending, triggerShefu } from '../../src/engine/game-actions'
+import { shefuNegateOnUse, shefuNegateOnUseWithResume } from '../../src/engine/game-actions/shefu'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
@@ -157,6 +157,53 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
     user.hand = [redSlash]
     check('程昱：只按牌名匹配，颜色类别相同也不响应',
         shefuNegateOnUse(s, user, redSlash, {} as any) === false)
+}
+
+// ── 设伏覆盖乱武／借刀：回合外「使用【杀】」也要询问，放弃/无效后原流程续接
+// build 的第一个数组是暖色方（后 2 个座位），用 4 将阵容保证双方主帅都在场，
+// 否则乱武续接会先被判成胜负已分
+{
+    const s: any = build(['caocao', 'chengyu'], ['liubei', 'sunquan'])
+    const cy = s.generals[3]
+    cy.fubing = [{ card: card('fb7', BasicCardName.DODGE, CardSuit.HEART, 2), name: 'attack' }]
+    s.activeGeneralIndex = 0
+    s.deck = deckOf(4, 'lw')
+    const user = s.generals[2]
+    const slash = card('lw1', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    user.hand = [slash]
+    const asked = shefuNegateOnUseWithResume(s, user, slash, {
+        kind: 'luanwu_slash', userIndex: 2, cardId: 'lw1', luanwuUserIndex: 0, remainingIndices: [], nearestIndices: [1],
+    })
+    check('设伏：乱武中出杀同样询问程昱', asked && !!findPending(s, 'chengyu_shefu_negate'), currentQueue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    processAutoExecutePending(s)
+    check('设伏：放弃后乱武出杀照常结算',
+        user.hand.length === 0 && s.discard.some((c: any) => c.id === 'lw1'), user.hand.map((c: any) => c.id))
+    check('设伏：放弃后续接乱武，距离唯一直接出闪',
+        s.pendingLuanwu?.luanwuUserIndex === 0
+        && s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE), currentQueue(s))
+}
+{
+    const s: any = build(['caocao', 'chengyu'], ['liubei', 'sunquan'])
+    const cy = s.generals[3]
+    cy.fubing = [{ card: card('fb8', BasicCardName.DODGE, CardSuit.HEART, 2), name: 'attack' }]
+    s.activeGeneralIndex = 0
+    s.deck = deckOf(4, 'lw2')
+    const user = s.generals[2]
+    const slash = card('lw2', BasicCardName.ATTACK, CardSuit.SPADE, 8)
+    user.hand = [slash]
+    shefuNegateOnUseWithResume(s, user, slash, {
+        kind: 'luanwu_slash', userIndex: 2, cardId: 'lw2', luanwuUserIndex: 0, remainingIndices: [1], nearestIndices: [1],
+    })
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    processAutoExecutePending(s)
+    check('设伏：无效后乱武出杀不再结算',
+        user.hand.length === 0 && !s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE),
+        currentQueue(s))
+    check('设伏：无效后乱武继续询问下一名角色',
+        (cy.fubing ?? []).length === 0
+        && s.pendingResponseQueue[0]?.type === ResponseType.SKILL_LUANWU_RESPONSE
+        && s.pendingResponseQueue[0]?.targetGeneralIndex === 1, currentQueue(s))
 }
 
 function currentQueue(state: any): string {

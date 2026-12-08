@@ -43,6 +43,23 @@
     animation: pulse 1.2s ease-in-out infinite;
 }
 
+/* 暖色方让先时，选将阶段顶部明示当前顺序 */
+.pick-yield-note {
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--color-border);
+    background: rgba(176, 58, 46, 0.08);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+.pick-yield-note b {
+    color: var(--color-warm);
+    font-weight: 600;
+}
+
 @keyframes pulse {
 
     0%,
@@ -436,11 +453,22 @@
 }
 .yield-choice-bar {
     display: flex;
+    flex-wrap: wrap;
     gap: 14px;
     justify-content: center;
     padding: 14px 16px;
     background: var(--color-surface);
     border-top: 1px solid var(--color-border);
+}
+
+/* 先选 / 让先的选将顺序说明，单独占一行 */
+.yield-choice-hint {
+    flex-basis: 100%;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-text-dim);
 }
 
 .general-pick-card.preview {

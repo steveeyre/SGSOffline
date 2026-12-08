@@ -7,10 +7,12 @@
  * 三处口径说明：
  * 1. 弘德用「动作前后手牌 + 装备的牌 id 差集」判定一次性获得 / 失去至少两张牌，
  *    与定品（势陈群）的失去统计同口径；装备从手牌进自己的装备区不算失去。
- * 2. 定叛的「X 为场上反贼数」在乱斗池没有身份概念，按敌方阵营的存活角色数取值
- *    （warm / cool 分队即身份）。
- * 3. 润微是弃牌阶段开始时的询问，挂待响应会把弃牌流程卡住，因此按
- *    「友方摸一张、敌方弃一张」代选。
+ *    触发后先问「令其摸一张 / 令其弃一张」，再选目标角色。
+ * 2. 定叛的 X 为「本回合使用过的类别数」（usedCardCategories 去重后的长度），
+ *    按出牌阶段限次（dingpanPhase / dingpanCount）；X 为 0 时不可发动。
+ *    选项 1「你弃置其两张牌」按手牌优先、手牌不足时吃装备区结算；
+ *    选项 2 收回其装备区所有牌后对其造成 1 点伤害。
+ * 3. 润微是弃牌阶段开始时的询问：由 turn-discard-phase 发待响应，结算后回到弃牌阶段。
  */
 import {
     Card, CardSuit, EquipSlot, GameState, GeneralInstance, ResponseType, TurnPhase,
@@ -20,7 +22,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral, lowValueCard } from './base'
-import { askChooseTarget, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
+import { askChooseTarget, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 
 export interface Brawl15SkillDeps {
     /** 视为使用一张【杀】（由 index.ts 注入） */
@@ -93,9 +95,10 @@ export function maybeBuzhiHongde(state: GameState): void {
             context: {
                 skillId: 'buzhi_hongde',
                 skillName: '弘德',
-                description: `你一次${lost >= 2 ? '失去' : '获得'}了至少两张牌，可令一名角色摸一张牌`,
+                description: `你一次${lost >= 2 ? '失去' : '获得'}了至少两张牌，可令一名角色摸一张牌或弃置一张牌`,
                 options: [
-                    { action: 'activate', label: '发动弘德' },
+                    { action: 'hongde_draw', label: '令其摸一张牌' },
+                    { action: 'hongde_discard', label: '令其弃置一张牌' },
                     { action: 'decline', label: '不发动' },
                 ],
                 hongdeCandidates: others,
@@ -107,25 +110,40 @@ export function maybeBuzhiHongde(state: GameState): void {
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'buzhi_hongde', ((state, general, pending, data) => {
     const ctx = pending.context as Record<string, any>
     state.pendingResponseQueue.shift()
-    if (data.action === 'decline') return
+    const action = String(data.action ?? 'decline')
+    if (action !== 'hongde_draw' && action !== 'hongde_discard') return
     const candidates = (ctx.hongdeCandidates as number[]) ?? []
     if (candidates.length === 0) return
-    askChooseTarget(state, general, 'buzhi_hongde_target', '弘德', '令一名角色摸一张牌', candidates)
+    askChooseTarget(state, general, 'buzhi_hongde_target', '弘德',
+        action === 'hongde_draw' ? '令一名角色摸一张牌' : '令一名角色弃置一张牌', candidates, { hongdeAction: action })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'buzhi_hongde_target', ((state, general, pending, data) => {
     const idx = data.targetIndex as number | undefined
-    const candidates = ((pending.context as Record<string, any>).candidateIndices as number[]) ?? []
+    const ctx = pending.context as Record<string, any>
+    const candidates = (ctx.candidateIndices as number[]) ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }
     state.pendingResponseQueue.shift()
+    if (String(ctx.hongdeAction ?? '') === 'hongde_discard') {
+        const low = lowValueCard(target)
+        if (!low) {
+            addLog(state, `【${getGeneralName(general)}】【弘德】令【${getGeneralName(target)}】弃置一张牌，但其没有牌可弃`)
+            return
+        }
+        const removed = removeCardFromHandOrEquip(state, target, low.id)
+        if ('error' in removed) return removed
+        state.discard.push(removed)
+        addLog(state, `【${getGeneralName(general)}】【弘德】令【${getGeneralName(target)}】弃置${cardFullName(removed)}`)
+        return
+    }
     const drawn = drawForGeneral(state, target, 1)
     target.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【弘德】令【${getGeneralName(target)}】摸${drawn.length}张牌`)
 }) as ResponseHandler)
 
-/** 定叛：出牌阶段限 X 次（X 为场上敌对存活角色数） */
+/** 定叛：出牌阶段限 X 次（X 为你本回合使用过的类别数） */
 const runDingpan: SkillHandler = (state, general, data) => {
     if (!hasSkill(general, 'buzhi_dingpan')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
@@ -133,11 +151,13 @@ const runDingpan: SkillHandler = (state, general, data) => {
     }
     const phaseKey = currentPhaseKey(state)
     const index = indexOfGeneral(state, general)
+    // 「本回合使用过的类别数」：usedCardCategories 在回合开始时清空，按去重后的类别数取值
+    const limit = (general.usedCardCategories ?? []).length
+    if (limit <= 0) return { error: '本回合还没有使用过牌，【定叛】可用次数为 0' }
     if (general.dingpanPhase !== phaseKey) {
         general.dingpanPhase = phaseKey
         general.dingpanCount = 0
     }
-    const limit = state.generals.filter(g => g.alive && g.faction !== general.faction).length
     if ((general.dingpanCount ?? 0) >= limit) return { error: `本阶段已发动${limit}次【定叛】` }
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
@@ -145,9 +165,9 @@ const runDingpan: SkillHandler = (state, general, data) => {
         .map(({ i }) => i)
     if (candidates.length === 0) return { error: '场上没有装备区有牌的角色' }
     general.dingpanCount = (general.dingpanCount ?? 0) + 1
-    addLog(state, `【${getGeneralName(general)}】发动【定叛】（本阶段第${general.dingpanCount}次）`)
+    addLog(state, `【${getGeneralName(general)}】发动【定叛】（本阶段第${general.dingpanCount}次，上限${limit}）`)
     askChooseTarget(state, general, 'buzhi_dingpan_target', '定叛',
-        '令一名装备区有牌的角色摸一张牌，然后其选择收回一张装备牌并受到1点伤害，或令你弃置其一张装备牌',
+        '令一名装备区有牌的角色摸一张牌，然后其选择一项：1.你弃置其两张牌；2.收回装备区所有牌，然后你对其造成1点伤害',
         candidates, { dingpanOwner: index })
     return
 }
@@ -171,10 +191,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'buzhi_dingpan_target', 
         context: {
             skillId: 'buzhi_dingpan_choice',
             skillName: '定叛',
-            description: '选择一项：1.令步骘弃置你一张装备牌；2.收回一张装备牌，然后受到1点伤害',
+            description: '选择一项：1.令步骘弃置你两张牌；2.收回装备区所有牌，然后步骘对你造成1点伤害',
             options: [
-                { action: 'dingpan_discard', label: '令其弃置你一张装备牌' },
-                { action: 'dingpan_recall', label: '收回一张装备牌并受到1点伤害' },
+                { action: 'dingpan_discard', label: '令其弃置你两张牌' },
+                { action: 'dingpan_recall', label: '收回装备区所有牌并受到1点伤害' },
             ],
             dingpanOwner: ctx.dingpanOwner,
         },
@@ -184,19 +204,39 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'buzhi_dingpan_target', 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'buzhi_dingpan_choice', ((state, general, pending, data) => {
     const ctx = pending.context as Record<string, any>
     const owner = state.generals[ctx.dingpanOwner as number]
-    const pick = worstEquip(general)
     state.pendingResponseQueue.shift()
-    if (!pick) return
     if (data.action === 'dingpan_recall') {
-        general.equip[pick.slot] = undefined
-        general.hand.push(pick.card)
-        addLog(state, `【${getGeneralName(general)}】【定叛】收回${cardFullName(pick.card)}，然后受到1点伤害`)
-        loseHp(state, general, 1)
+        const recalled: Card[] = []
+        for (const slot of Object.values(EquipSlot)) {
+            const card = general.equip[slot]
+            if (!card) continue
+            general.equip[slot] = undefined
+            recalled.push(card)
+        }
+        general.hand.push(...recalled)
+        addLog(state, `【${getGeneralName(general)}】【定叛】收回装备区所有牌（${recalled.length}张）`)
+        if (owner?.alive) {
+            addLog(state, `【${getGeneralName(owner)}】【定叛】对【${getGeneralName(general)}】造成1点伤害`)
+            dealDamage(state, owner, general, 1)
+        }
         return
     }
-    general.equip[pick.slot] = undefined
-    state.discard.push(pick.card)
-    addLog(state, `${owner ? `【${getGeneralName(owner)}】` : ''}【定叛】弃置【${getGeneralName(general)}】的${cardFullName(pick.card)}`)
+    // 选项1：步骘弃置其两张牌（手牌优先，其次装备区）
+    const taken: Card[] = []
+    for (let k = 0; k < 2; k += 1) {
+        if (general.hand.length > 0) {
+            const cheapest = [...general.hand].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))[0]
+            general.hand = general.hand.filter((c) => c.id !== cheapest.id)
+            taken.push(cheapest)
+            continue
+        }
+        const eq = worstEquip(general)
+        if (!eq) break
+        general.equip[eq.slot] = undefined
+        taken.push(eq.card)
+    }
+    state.discard.push(...taken)
+    addLog(state, `${owner ? `【${getGeneralName(owner)}】` : ''}【定叛】弃置【${getGeneralName(general)}】的${taken.map(c => cardFullName(c)).join('、') || '0张牌'}`)
 }) as ResponseHandler)
 
 // ─────────────────────────────────────────────────────────────
@@ -277,24 +317,24 @@ export function maybeZhandingHit(state: GameState, damageCardId: string | undefi
 // 陆郁生
 // ─────────────────────────────────────────────────────────────
 
-/** 润微：已受伤角色的弃牌阶段开始时，友方摸一张（手牌上限-1），敌方弃一张（手牌上限+1） */
-export function maybeLuyushengRunwei(state: GameState, general: GeneralInstance): void {
-    const owner = state.generals.find(g => g.alive && hasSkill(g, 'luyusheng_runwei'))
-    if (!owner) return
-    if (!general.alive || general.hp >= general.maxHp) return
-    const friendly = general.faction === owner.faction
-    general.runweiDelta = (general.runweiDelta ?? 0) + (friendly ? -1 : 1)
-    if (friendly) {
+/** 润微：已受伤角色弃牌阶段开始时的选项结算（询问在 turn-discard-phase 里） */
+export function luyushengRunweiApply(
+    state: GameState,
+    general: GeneralInstance,
+    owner: GeneralInstance,
+    mode: 'draw' | 'discard',
+    discarded?: Card,
+): void {
+    if (mode === 'draw') {
+        general.runweiDelta = (general.runweiDelta ?? 0) - 1
         const drawn = drawForGeneral(state, general, 1)
         general.hand.push(...drawn)
         addLog(state, `【${getGeneralName(owner)}】【润微】令【${getGeneralName(general)}】摸${drawn.length}张牌，本阶段手牌上限-1`)
         return
     }
-    const card = general.hand.length > 0 ? lowValueCard(general) : undefined
-    if (card) {
-        general.hand = general.hand.filter(c => c.id !== card.id)
-        state.discard.push(card)
-        addLog(state, `【${getGeneralName(owner)}】【润微】令【${getGeneralName(general)}】弃置${cardFullName(card)}，本阶段手牌上限+1`)
+    general.runweiDelta = (general.runweiDelta ?? 0) + 1
+    if (discarded) {
+        addLog(state, `【${getGeneralName(owner)}】【润微】令【${getGeneralName(general)}】弃置${cardFullName(discarded)}，本阶段手牌上限+1`)
         return
     }
     addLog(state, `【${getGeneralName(owner)}】【润微】令【${getGeneralName(general)}】本阶段手牌上限+1`)

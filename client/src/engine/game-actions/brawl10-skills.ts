@@ -20,6 +20,7 @@ import { ZHI_CAP, chengfanNoLimit, chengfanRange, currentPhaseKey, hasSkill, inC
 import {
     askChooseTarget, askSkill, dealDamage, drawForGeneral, lowValueCard, removeCardFromHandOrEquip,
 } from './damage'
+import { registerDamagePreventHook, type DamagePreventCtx } from './damage-prevent-hooks'
 
 export interface Brawl10SkillDeps {
     /** 翻面（含法恩 / 酒诗等连带效果），由 index.ts 注入 */
@@ -232,6 +233,32 @@ export function maybeLiwanBiejunGive(state: GameState, active: GeneralInstance):
     })
     addLog(state, `【${getGeneralName(holder)}】【别君】：【${getGeneralName(active)}】可交给其一张手牌`)
 }
+
+/**
+ * 别君②：手牌中没有本回合以此法获得的牌时，可翻面防止此伤害。
+ * 原本内联在 `damage.ts` 的「天香之后、帷幕之前」，搬来后挂在 `biejun` stage，与原位置一一对应。
+ */
+registerDamagePreventHook('biejun', 10, (ctx: DamagePreventCtx) => {
+    const { state, attacker, target, amount, damageCardId, opts, resume } = ctx
+    if (opts?.skipBiejun || amount <= 0 || !target.alive) return false
+    if (!hasSkill(target, 'liwan_biejun') || target.biejunPreventTurn === state.turnSerial) return false
+    if (target.biejunGivenTurn === state.turnSerial
+        && target.hand.some(c => (target.biejunGivenIds ?? []).includes(c.id))) return false
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(target),
+        context: {
+            skillId: 'liwan_biejun', skillName: '别君',
+            description: `翻面，防止此${amount}点伤害`,
+            biejunPrevent: true,
+            biejunAmount: amount,
+            biejunAttackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
+            biejunCardId: damageCardId,
+            biejunResumeOpts: resume({ skipBiejun: true }),
+        },
+    })
+    return true // 中断伤害，等待响应
+})
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liwan_biejun', ((state, general, pending, data) => {
     const ctx = ctxOf(pending)

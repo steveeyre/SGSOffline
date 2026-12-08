@@ -19,9 +19,9 @@ import {
     SeatRole,
 } from 'sgsoffline-shared'
 import { currentRound } from './game-actions/base'
-import { wanshaSpConvertsCard } from './game-actions/brawl12-skills'
+import { wanshaSpApplies, wanshaSpConvertsCard } from './game-actions/brawl12-skills'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
-import { positionScore } from './position-score'
+import { positionScore, type TagSlot } from './position-score'
 import { enemyRankScore } from './ai-policy'
 import { threatLevel } from './ai-taunt'
 import { isBlackCard, canPlayAsNegate } from './card-utils'
@@ -103,8 +103,10 @@ export const DRAFT_POSITIONS = ['commander', 'flankA', 'flankB'] as const
  * 克制：候选人在对位修正（双方能力向量）下最好的一席。
  * 压制敌方输出、又扛得住敌方伤害的武将得正分，被敌方克制得负分。
  */
-export function counterBonus(def: GeneralDefinition, rivalPicked: GeneralDefinition[], faction: Faction): number {
+export function counterBonus(def: GeneralDefinition, rivalPicked: GeneralDefinition[], faction: Faction, slot?: TagSlot): number {
     if (rivalPicked.length === 0) return 0
+    // 固定席位（欢乐成双 / 斗地主）直接用该座位的对位修正，不再按统率六座位取最大
+    if (slot) return positionScore(def, 'commander', { faction, rival: rivalPicked, slot }).matchup * 1.5
     const best = Math.max(...DRAFT_POSITIONS.map((position) =>
         positionScore(def, position, { faction, rival: rivalPicked }).matchup))
     return best * 1.5
@@ -215,30 +217,52 @@ export function blockedByQianxiView(g: GeneralView, c: Card): boolean {
     return (g.qianxiColor === 'red') === isRed
 }
 
+/**
+ * 分敌（闪朱儁）：展示期间，只有展示过的牌能当【闪】使用或打出。
+ *
+ * 返回 `null` 表示这次响应不受分敌限制；返回数组表示「只允许这些牌 id」，
+ * 空数组即「他这刀只能硬吃」。判定与引擎 `handleDodgeResponse` 同一条口径：
+ * 攻击方的 `fendiSlashId` 指向当前这张【杀】、且目标就是本人。
+ */
+export function fendiDodgeLimit(
+    state: GameState,
+    targetIndex: number,
+    attackCardId: string | undefined,
+): string[] | null {
+    if (!attackCardId) return null
+    const owner = state.generals.find((g) => g.alive && g.fendiSlashId === attackCardId
+        && g.fendiTargetIndex === targetIndex)
+    return owner ? owner.fendiCardIds ?? [] : null
+}
+
 /** 找一张可当【闪】用的牌（含倾国 / 龙胆转换） */
-export function pickDodge(state: GameState, index: number): string | undefined {
+export function pickDodge(state: GameState, index: number, allowed?: readonly string[] | null): string | undefined {
     const g = state.generals[index]
     if (!g) return undefined
-    // 完杀（SP贾诩）：其回合内红色基本牌视为【杀】，红色【闪】不能再当【闪】打出
-    const dodge = g.hand.find((c) => isDodge(c) && !blockedByQianxiView(g, c)
-        && !wanshaSpConvertsCard(state, g, c))
+    // 分敌展示期间只能从展示过的牌里挑，别把没展示的牌交出去（引擎会直接拒）
+    const pool = allowed ? g.hand.filter((c) => allowed.includes(c.id)) : g.hand
+    if (pool.length === 0) return undefined
+    // 完杀（SP贾诩）：其回合内红色基本牌视为【杀】，红色【闪】不能再当【闪】打出。
+    // 这条对四类来源（真【闪】/ 倾国 / 龙胆 / 龙魂）同样成立，所以共用一个判据。
+    const unusable = (c: Card) => blockedByQianxiView(g, c) || wanshaSpConvertsCard(state, g, c)
+    const dodge = pool.find((c) => isDodge(c) && !unusable(c))
     if (dodge) return dodge.id
     // 倾国：黑色手牌当闪
     if (knowsSkill(g, 'zhenji_qingguo')) {
-        const black = [...g.hand].filter((c) => isBlackCard(c) && !blockedByQianxiView(g, c)).sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const black = [...pool].filter((c) => isBlackCard(c) && !unusable(c)).sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (black) return black.id
     }
     // 龙胆：普通【杀】当闪（火杀/雷杀不可）
     if (knowsSkill(g, 'zhaoyun_longdan')) {
-        const slash = [...g.hand]
-            .filter((c) => c.name === BasicCardName.ATTACK && !blockedByQianxiView(g, c))
+        const slash = [...pool]
+            .filter((c) => c.name === BasicCardName.ATTACK && !unusable(c))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (slash) return slash.id
     }
     // 龙魂（神赵云）：♣牌当【闪】
-    if (knowsSkill(g, 'shenzhaoyun_longhun')) {
-        const club = [...g.hand]
-            .filter((c) => c.suit === CardSuit.CLUB && !blockedByQianxiView(g, c))
+    if (knowsSkill(g, 'zhaoyun_shen_longhun')) {
+        const club = [...pool]
+            .filter((c) => c.suit === CardSuit.CLUB && !unusable(c))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (club) return club.id
     }
@@ -257,7 +281,12 @@ export function pickYiliePair(
     const usable = (c: Card) => !blockedByQianxiView(g, c)
     const reds = g.hand.filter((c) => isRedCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
     const blacks = g.hand.filter((c) => isBlackCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
-    const pairs = [reds, blacks]
+    // 义烈变出的虚拟牌继承所选两张牌的颜色。完杀（SP贾诩）回合里红色基本牌一律视为【杀】，
+    // 所以红色牌对出来的【闪】/【桃】在结算层会被拒——候选层就不该报这一对。
+    const redBasicBlocked = (name === 'dodge' || name === 'peach')
+        && wanshaSpApplies(state, g as unknown as Parameters<typeof wanshaSpApplies>[1])
+    const colorPools = redBasicBlocked ? [blacks] : [reds, blacks]
+    const pairs = colorPools
         .filter((arr) => arr.length >= 2)
         .map((arr) => [arr[0], arr[1]])
         .sort((a, b) => (keepValue(a[0]) + keepValue(a[1])) - (keepValue(b[0]) + keepValue(b[1])))
@@ -403,7 +432,7 @@ export function bestSaveMethod(
         if (wine) methods.push({ action: 'peach', cardId: wine.id, label: '酒', cost: 46 })
     }
     // 龙魂（神赵云）：红桃当桃，保留价值高于桃的红桃才轮得到它
-    if (knowsSkill(asker, 'shenzhaoyun_longhun')) {
+    if (knowsSkill(asker, 'zhaoyun_shen_longhun')) {
         const heart = asker.hand
             .filter((c) => c.suit === CardSuit.HEART && !isPeach(c) && c.name !== BasicCardName.WINE)
             .sort((a, b) => keepValue(a) - keepValue(b))[0]

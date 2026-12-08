@@ -17,9 +17,11 @@ import { applyIronChainHooks } from '../rule-hooks'
 import { isSkillSuppressedByWansha } from '../skill-state'
 import { checkTuntian, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason } from './base'
 import { shushangCandidates } from './rogue-skills'
-import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, loseHp, maybeZongxuan, removeCardFromHandOrEquip, triggerDamagePassiveSkills, triggerJuejing, triggerNishou, triggerQingjian } from './damage'
+import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, loseHp, maybeZongxuan, removeCardFromHandOrEquip, triggerDamagePassiveSkills, triggerJuejing, triggerNishou } from './damage'
+import { triggerQingjian } from './xiahoudun-skills'
 import { handleDodgeSucceeded } from './dodge-response'
 import { pushPindianInitiatorPick } from './pindian'
+import { maybeHuatuoJiePuji } from './brawl45-skills'
 import { respondXuanbeiPick } from './respond-simple'
 import { restoreOriginalCard } from './responses/shared'
 import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
@@ -129,8 +131,8 @@ export function handleConfirmDecline(
     if (targetGeneral.shengzhiNext && hasSkill(targetGeneral, 'sunquan_shen_shengzhi')) {
         targetGeneral.shengzhiNext = undefined;
     }
-    if (ctx.skillId === "hanhaosihuan_yonglue") {
-        if (!state.pendingResponseQueue.some((p) => p.context?.skillId === "hanhaosihuan_yonglue")) {
+    if (ctx.skillId === "hanhaoshihuan_yonglue") {
+        if (!state.pendingResponseQueue.some((p) => p.context?.skillId === "hanhaoshihuan_yonglue")) {
             startJudgePhase(state);
         }
         return;
@@ -146,11 +148,11 @@ export function handleConfirmDecline(
         advanceTurnGuarded(state);
         return;
     }
-    if (ctx.skillId === "zhugejin_hongyuan") {
+    if (ctx.skillId === "zhugejin_jie_hongyuan") {
         // 弘援已改为获得牌后触发，放弃时不需补摸
         return
     }
-    if (ctx.skillId === "zhugejin_jing_hongyuan") {
+    if (ctx.skillId === "zhugejin_hongyuan") {
         // 少摸一张是发动代价；放弃时按正常摸牌阶段摸两张并继续
         finishDrawPhaseAfterXunxun(state, targetGeneral, !!ctx.skipAction)
         return
@@ -697,7 +699,7 @@ export function respondPeachSaveAsk(
         if (cardIdx === -1) return { error: '手牌中找不到此牌' }
         const card = targetGeneral.hand[cardIdx]
         const isWineSave = card.name === BasicCardName.WINE && targetGeneral === dyingGeneral
-        const lhHeartSave = hasSkill(targetGeneral, 'shenzhaoyun_longhun') && card.suit === CardSuit.HEART
+        const lhHeartSave = hasSkill(targetGeneral, 'zhaoyun_shen_longhun') && card.suit === CardSuit.HEART
         if (card.name !== BasicCardName.PEACH && !isWineSave && !lhHeartSave) return { error: '此牌不是【桃】' }
         if (blockedByQianxi(targetGeneral, card)) return { error: '【潜袭】：不能使用该颜色的手牌' }
         targetGeneral.hand.splice(cardIdx, 1)
@@ -709,6 +711,8 @@ export function respondPeachSaveAsk(
         addLog(state, `【${getGeneralName(targetGeneral)}】${lhHeartSave && card.name !== BasicCardName.PEACH
             ? `发动【龙魂】，将${cardFullName(card)}当【桃】使用` : `使用【${isWineSave ? '酒' : '桃'}】`}，【${getGeneralName(dyingGeneral)}】回复至 ${dyingGeneral.hp}/${dyingGeneral.maxHp}`)
         if (dyingGeneral.hp > 0) {
+            // 普济（界华佗）：对本方/他人用【桃】救活后，令其选择重铸 / 展示手牌
+            maybeHuatuoJiePuji(state, targetGeneral, dyingGeneral)
             state.pendingResponseQueue.shift()
             // 被救活后触发受伤被动技能
             if (ctx.dyingFromDamage !== false) triggerDamagePassiveSkills(state, attacker, dyingGeneral, ctx.damageCardId, ctx.damageAmount ?? 1, ctx.damageFlippedAt)
@@ -853,6 +857,8 @@ export function respondPeachSaveAsk(
             recoverHp(state, dyingGeneral, 1); if (dyingGeneral.hp > 0) triggerJuejing(state, dyingGeneral, 'leave')
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【急救】，【${getGeneralName(dyingGeneral)}】回复至 ${dyingGeneral.hp}/${dyingGeneral.maxHp}`)
             if (dyingGeneral.hp > 0) {
+                // 普济（界华佗）：【急救】当【桃】救活他人后同样触发
+                maybeHuatuoJiePuji(state, targetGeneral, dyingGeneral)
                 state.pendingResponseQueue.shift()
                 // 被救活后触发受伤被动技能
                 if (ctx.dyingFromDamage !== false) triggerDamagePassiveSkills(state, attacker, dyingGeneral, ctx.damageCardId, ctx.damageAmount ?? 1, ctx.damageFlippedAt)
@@ -1182,3 +1188,4 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
         }
     }
 }
+

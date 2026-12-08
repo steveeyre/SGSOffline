@@ -1,7 +1,7 @@
 /**
  * 爬塔模式：共用牌堆（52 张）与牌堆改造。
  *
- * 牌表见 docs/roguelike-mode.md 附录 A。正式局与原型局共用同一副 52 张牌，
+ * 牌表见 docs/design/mode-roguelike-spire.md 附录 A。正式局与原型局共用同一副 52 张牌，
  * 覆盖四种花色各 13 个点数、无重复；加牌之后可能出现同花色点数的重复牌，
  * 因此引擎侧一律按 `Card.id` 识别，不要用「花色+点数」当唯一键。
  */
@@ -128,6 +128,14 @@ export const ADD_POOL: AddableCard[] = [
     { key: 'zhuque', label: '朱雀羽扇 ♦A', make: () => weaponCard(D, 1, EquipmentCardName.ZHUQUE_FAN, 4) },
     { key: 'kylin', label: '麒麟弓 ♥5', make: () => weaponCard(H, 5, EquipmentCardName.KYLIN_BOW, 5) },
     { key: 'qinglong', label: '青龙偃月刀 ♠5', make: () => weaponCard(S, 5, EquipmentCardName.GREEN_DRAGON, 3) },
+    { key: 'hanbing', label: '寒冰剑 ♠2', make: () => weaponCard(S, 2, EquipmentCardName.ICE_SWORD, 2) },
+    { key: 'qinggang', label: '青釭剑 ♠6', make: () => weaponCard(S, 6, EquipmentCardName.QINGGANG_SWORD, 2) },
+    { key: 'cixiong', label: '雌雄双股剑 ♠2', make: () => weaponCard(S, 2, EquipmentCardName.DOUBLE_SWORDS, 2) },
+    { key: 'crossbow_add', label: '诸葛连弩 ♣A', make: () => weaponCard(C, 1, EquipmentCardName.CROSSBOW, 1) },
+    { key: 'silver_lion_add', label: '白银狮子 ♣A', make: () => armorCard(C, 1, EquipmentCardName.SILVER_LION) },
+    { key: 'nioh', label: '仁王盾 ♣2', make: () => armorCard(C, 2, EquipmentCardName.NIOH_SHIELD) },
+    { key: 'bagua_add', label: '八卦阵 ♣2', make: () => armorCard(C, 2, EquipmentCardName.EIGHT_TRIGRAMS) },
+    { key: 'vine_add', label: '藤甲 ♣2', make: () => armorCard(C, 2, EquipmentCardName.VINE) },
     { key: 'huogong', label: '火攻 ♦Q', make: () => trickCard(D, 12, TrickCardName.FIRE_ATTACK) },
     { key: 'juedou', label: '决斗 ♥9', make: () => trickCard(H, 9, TrickCardName.DUEL) },
     { key: 'guohe', label: '过河拆桥 ♥Q', make: () => trickCard(H, 12, TrickCardName.DISMANTLE) },

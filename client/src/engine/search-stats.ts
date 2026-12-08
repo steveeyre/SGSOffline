@@ -2,7 +2,7 @@
  * 自对弈搜索观测：把每步决策归入阶段与宏动作线，供 summary.txt / summary.json 汇总。
  *
  * 只做纯统计，不参与决策。字段名是外部契约：scripts/batch-selfplay.mjs 直接按同名
- * 字段求和，docs/selfplay-validation.md 记录口径；改名或改形状要一起改。
+ * 字段求和，docs/design/test-selfplay.md 记录口径；改名或改形状要一起改。
  */
 
 export type DecisionPhase = 'prepare' | 'judge' | 'draw' | 'play' | 'discard' | 'respond' | 'negate'

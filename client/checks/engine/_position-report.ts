@@ -2,6 +2,7 @@ import { Faction, type GeneralDefinition } from 'sgsoffline-shared'
 import { getGeneralPool, type GeneralPoolVersion } from '../../src/engine/generals'
 import { POSITION_ROLE_BY_ID, POSITION_ROLE_LABEL, roleOfGeneral } from '../../src/engine/position-roles'
 import { positionScore, type Position } from '../../src/engine/position-score'
+import { hasTags } from '../../src/engine/tag-score'
 
 const POSITIONS: Position[] = ['commander', 'flankA', 'flankB']
 const POS_LABEL: Record<Position, string> = {
@@ -39,10 +40,10 @@ function fmt(value: number): string {
 
 console.log('# 统率三军武将位置评分')
 console.log('')
-console.log('> 生成命令：`npm run report:position > ../docs/position-scores.md`')
+console.log('> 生成命令：`npm run report:position > ../docs/reports/position-scores.md`')
 console.log('> 口径：位置适配分，不含武将基础强度（`scoreGeneral`）、配合（`team`）与对位（`rival`）。')
 console.log('> 位置职责：冷主帅=先手限制暖二连；暖 B=暖二连先手爆发；冷 B=承接冷四连；暖主帅=回合外支援。')
-console.log('> 定位由使用者划定；未登记武将回退旧定位表。')
+console.log('> 数据来源：乱斗池武将按 `generals-tags.xlsx` 十维 + 13 座位权重（分母统一 40）；表外武将按七类定位八维回退，两处不混算。')
 console.log('> 冷方先行动前锋 A，暖方先行动前锋 B；两套分数按各自先手/后手职责分别计算。')
 console.log('> 分数越高，越适合该位置；同分时按武将名称排序。')
 console.log('')
@@ -71,5 +72,7 @@ for (const pool of POOLS) {
     }
     console.log('')
     console.log(`> 本池最高位置分：${rows[0]?.def.name ?? '—'}（${rows[0]?.bestValue.toFixed(1) ?? '—'}）`)
+    const tagged = rows.filter((row) => hasTags(row.def.id)).length
+    console.log(`> 来源：标签层 ${tagged} 名 / 八维回退 ${rows.length - tagged} 名`)
     console.log('')
 }

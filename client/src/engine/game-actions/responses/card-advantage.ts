@@ -401,6 +401,17 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
+    'SKILL_ACTIVATE_CONFIRM|zhongyan_zu_baozu': (state, general, pending, data) => {
+        const ctx = pendingCtx(pending)
+        const skillId = (ctx?.skillId as string | undefined) ?? ''
+        const action = data.action as string | undefined
+        state.pendingResponseQueue.shift()
+        if (action !== 'confirm') return
+        const dyingIdx = (ctx.baozuTargetIndex as number) ?? -1
+        resolveBaozu(state, general, (ctx.baozuSkillId as string) ?? skillId, dyingIdx)
+        return
+    },
+
     'SKILL_ACTIVATE_CONFIRM|zhonghui_zu_xieshu': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined

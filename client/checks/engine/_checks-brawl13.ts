@@ -7,8 +7,8 @@
  * 抚宁的体力变化触发 / 同色回血 / 手牌调整 / 每轮限一次、谄谀的摸牌拼点与换牌、从风的转换技。
  */
 import { BasicCardName, CardCategory, CardSuit, ResponseType, TrickCardName, TrickType } from 'sgsoffline-shared'
-import { handleUseCard, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
-import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
+import { handleUseCard, handleRespond, handleUseSkill, negateWindowTimeout } from '../../src/engine/game-actions'
+import { BRAWL_POOL_IDS, GENERALS, getGeneralById } from '../../src/engine/generals'
 import { dealDamage, loseHp } from '../../src/engine/game-actions/damage'
 import { enterDyingState } from '../../src/engine/game-actions/dying'
 import { clanOf } from '../../src/engine/game-actions/base'
@@ -16,6 +16,8 @@ import { maybeCongfeng, maybeDinganNameUsed } from '../../src/engine/game-action
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { pendingCtx } from '../../src/engine/pending-context'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 const dodge = (id: string, suit: CardSuit = CardSuit.CLUB, value = 2) =>
@@ -41,6 +43,15 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     check('三名武将都在乱斗池',
         ['xunyu_sp', 'xunyu_zu', 'luxun_sp'].every(id => BRAWL_POOL_IDS.includes(id)),
         BRAWL_POOL_IDS.length)
+
+    // 蹈节四形态靠 `maybeDaojie` 按技能 id 开 pending，结算却走选项表：
+    // 只登记三个族荀× 的 id 时，族荀彧一旦触发就会卡在待响应队列里（没有 handler）。
+    // 这里静态核对「每个 *_daojie 都在 options.ts 里有键」，比逐个跑对局便宜且不会漏。
+    const optionSrc = readFileSync(join(process.cwd(), 'src', 'engine', 'game-actions', 'options.ts'), 'utf8')
+    const daoJieIds = [...new Set(GENERALS.flatMap(g => g.skills.map(s => s.id)).filter(id => id.endsWith('_daojie')))]
+    const noHandler = daoJieIds.filter(id => !new RegExp(`'${id}'\\s*:`).test(optionSrc))
+    check('蹈节每个形态都有结算入口', noHandler.length === 0,
+        `${daoJieIds.length} 个形态，缺 ${noHandler.join(',')}`)
 }
 
 // ── ②：迴策（两次拼点，赢家各打另一次的输家）──────────────
@@ -401,6 +412,45 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     const atk = handleUseCard(s, AI_PLAYER_ID, { cardId: 'cfs1', targetIndices: [3] } as any)
     check('从风：成为其他角色牌的目标后询问', !atk && !!findPending(s, 'luxun_sp_congfeng'),
         `${atk}/${queue(s)}`)
+}
+
+// ── ⑩：蹈节（每回合首次非伤害普通锦囊结算后二选一 + 同族交牌）────
+{
+    const s = build(['xunyu_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 4121)
+    s.activeGeneralIndex = 3
+    s.turnSerial = 21
+    const xz = s.generals[3]
+    const trick = (id: string) => ({
+        id, name: TrickCardName.DRAW_TWO, suit: CardSuit.HEART, value: 7,
+        category: CardCategory.TRICK, trickType: TrickType.INSTANT,
+    }) as any
+    xz.hand = [trick('st1')]
+    s.deck = [dodge('dk1'), dodge('dk2'), dodge('dk3'), dodge('dk4')]
+
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'st1', targetIndices: [] } as any)
+    negateWindowTimeout(s)
+    const ask = findPending(s, 'xunyu_zu_daojie')
+    check('蹈节：族荀彧的第一次普通锦囊结算后询问', !!ask, queue(s))
+    check('蹈节：选项含「失去1点体力」与「失去锁定技」',
+        ((pendingCtx(ask).options as any[]) ?? []).map(o => o.action).join() === 'loseHp,loseSkill',
+        ((pendingCtx(ask).options as any[]) ?? []).map(o => o.action))
+    check('蹈节：待响应里带着刚结算的锦囊牌 id',
+        pendingCtx(ask).daojieCardId === 'st1', pendingCtx(ask).daojieCardId)
+
+    const hpBefore = xz.hp
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'loseHp' } as any)
+    check('蹈节：选失去体力后体力 -1', xz.hp === hpBefore - 1, `${hpBefore} -> ${xz.hp}`)
+    check('蹈节：没有同族时锦囊牌回到自己手里', xz.hand.some(c => c.id === 'st1'),
+        xz.hand.map(c => c.id))
+    // 失去体力会顺带触发同族荀彧的【抚宁】，这里只确认蹈节自身已经结算完毕
+    check('蹈节：结算后离开待响应队列', !findPending(s, 'xunyu_zu_daojie'), queue(s))
+
+    // 同一回合第二次普通锦囊：不再询问
+    s.pendingResponseQueue = []
+    xz.hand = [trick('st2')]
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'st2', targetIndices: [] } as any)
+    negateWindowTimeout(s)
+    check('蹈节：每回合只触发一次', !findPending(s, 'xunyu_zu_daojie'), queue(s))
 }
 
 finishChecks('SP荀彧/族荀彧/SP陆逊')

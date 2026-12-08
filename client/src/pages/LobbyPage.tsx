@@ -3,10 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
 import { getResumeInfo, resumeLocalMatch, startLocalHotseatMatch, startLocalLandlordHotseatMatch, startLocalLandlordMatch, startLocalMatch, startLocalPairHotseatMatch, startLocalPairMatch, type ResumeInfo } from '../engine/local-dispatch'
 import type { LandlordSide } from '../modes/FightTheLandlord/landlord-match'
+import { DIFFICULTY_DESC, type Difficulty } from '../modes/Roguelike/roguelike-run'
 import { getDeckPreference, setDeckPreference, type DeckType } from '../engine/cards'
 import { getGeneralPool, getPoolPreference, setPoolPreference, type GeneralPoolVersion } from '../engine/generals'
 import { downloadMatchLogs, listMatchLogs } from '../engine/match-log'
+import { getSettings, saveSettings } from '../engine/settings'
 import { GamePhase, GameMode, Faction, type SkillLimitRule } from 'sgsoffline-shared'
+import { startTdSession } from '../modes/TowerDefense/td-session'
+import { TD_DIFFICULTY_LABEL, TD_DIFFICULTY_STACK } from '../modes/TowerDefense/td-tables'
 import './LobbyPage.css'
 
 const MODE_KEY = 'sgsoffline.gameMode'
@@ -89,15 +93,22 @@ function setWeaponEnhancePreference(on: boolean): void {
 type LocalSide = 'random' | 'cool' | 'warm' | 'hotseat' | 'landlord' | 'farmers'
 
 /** 开局设置开关：开启为朱红，关闭为灰色 */
-function ToggleSwitch({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) {
+function ToggleSwitch({ on, onChange, label, disabled }: {
+    on: boolean
+    onChange: (on: boolean) => void
+    label: string
+    /** 置灰但仍显示当前状态（例如武将池强制 156 张时） */
+    disabled?: boolean
+}) {
     return (
         <button
             type="button"
             role="switch"
             aria-checked={on}
             aria-label={label}
-            className={`toggle-switch${on ? ' on' : ''}`}
-            onClick={() => onChange(!on)}
+            disabled={disabled}
+            className={`toggle-switch${on ? ' on' : ''}${disabled ? ' disabled' : ''}`}
+            onClick={() => { if (!disabled) onChange(!on) }}
         >
             <span className="toggle-thumb" />
         </button>
@@ -112,6 +123,11 @@ export default function LobbyPage() {
     const [poolVersion, setPoolVersion] = useState<GeneralPoolVersion>(() => getPoolPreference())
     const [mode, setMode] = useState<GameMode>(() => getModePreference())
     const [seedText, setSeedText] = useState('')
+    /** 爬塔难度弹窗：进入前先选难度，可带种子 */
+    const [rogueOpen, setRogueOpen] = useState(false)
+    const [rogueDifficulty, setRogueDifficulty] = useState<Difficulty>(1)
+    const [rogueSeed, setRogueSeed] = useState('')
+    const [rogueSeedError, setRogueSeedError] = useState('')
     const [side, setSide] = useState<LocalSide>('random')
     /** 斗地主 / 欢乐成双的奇技模式：选将时额外从乱斗池抽 3 个技能 */
     const [oddity, setOddity] = useState<boolean>(() => getOddityPreference())
@@ -119,12 +135,19 @@ export default function LobbyPage() {
     const [skillLimitRule, setSkillLimitRule] = useState<SkillLimitRule>(() => getSkillLimitPreference())
     /** 武器牌加强：开启后七件武器按加强版规则结算 */
     const [weaponEnhance, setWeaponEnhance] = useState<boolean>(() => getWeaponEnhancePreference())
+    const [muted, setMuted] = useState<boolean>(() => getSettings().muted)
+    // 塔防：点了大厅入口先开难度对话框，确认后才建局并跳转
+    const [tdDialogOpen, setTdDialogOpen] = useState(false)
+    const [tdDifficulty, setTdDifficulty] = useState(0)
+    const [tdSeedText, setTdSeedText] = useState('')
     // 进大厅时读一次未打完的对局；没有存档时不显示入口
     const [resumeInfo] = useState<ResumeInfo | null>(() => getResumeInfo())
 
-    // 平衡版 / 平衡扩展版 / 乱斗版含有军争牌技能，只能配 156 张（军争）牌堆
-    const poolForces156 = poolVersion !== 'classic2013'
-    const effectiveDeck: DeckType = poolForces156 ? 'tongshuai156' : deckType
+    // 斗地主 / 欢乐成双固定「标准+军争」牌堆，不开放牌堆开关；
+    // 统率三军里平衡版 / 平衡扩展版 / 乱斗版含军争牌技能，只能配 156 张（军争）牌堆
+    const poolForces156 = mode === GameMode.CLASSIC && poolVersion !== 'classic2013'
+    const deckLocked = mode !== GameMode.CLASSIC || poolForces156
+    const effectiveDeck: DeckType = deckLocked ? 'tongshuai156' : deckType
 
     // 已存下的偏好若与武将池冲突（例如上次选了乱斗版 + 108 张），进页面就纠正
     useEffect(() => {
@@ -143,6 +166,15 @@ export default function LobbyPage() {
     }, [gameState?.phase])
 
     useEffect(() => () => setError(null), [])
+
+    useEffect(() => {
+        if (!rogueOpen) return
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setRogueOpen(false)
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [rogueOpen])
 
     function selectMode(next: GameMode) {
         setMode(next)
@@ -201,6 +233,26 @@ export default function LobbyPage() {
         return `${modeName}${info.hotseat ? '（本地对战）' : ''} · ${stage}`
     }
 
+    function openRoguelikeSetup() {
+        setRogueSeed('')
+        setRogueSeedError('')
+        setError(null)
+        setRogueOpen(true)
+    }
+
+    function enterRoguelike() {
+        const raw = rogueSeed.trim()
+        if (raw !== '' && (!/^\d{1,10}$/.test(raw) || Number(raw) > 4294967295)) {
+            setRogueSeedError('种子必须是 0~4294967295 之间的整数')
+            return
+        }
+        setRogueSeedError('')
+        const query = new URLSearchParams({ difficulty: String(rogueDifficulty) })
+        if (raw !== '') query.set('seed', String(Number(raw)))
+        setRogueOpen(false)
+        navigate(`/roguelike?${query.toString()}`)
+    }
+
     function handleStart() {
         const seed = parseSeed()
         if (seed === null) return
@@ -236,6 +288,14 @@ export default function LobbyPage() {
         startLocalMatch(faction, seed, skillLimitRule, weaponEnhance)
     }
 
+    /** 塔防：在弹窗里选完难度与种子就直接建局，跳到塔防页从选将开始 */
+    function startTowerDefense() {
+        const seed = Number(tdSeedText) || (Date.now() % 1_000_000)
+        startTdSession(seed, tdDifficulty)
+        setTdDialogOpen(false)
+        navigate('/tower-defense')
+    }
+
     const sideButton = (value: LocalSide, label: string) => (
         <button
             key={value}
@@ -249,10 +309,6 @@ export default function LobbyPage() {
     return (
         <div className="lobby-page">
             <div className="lobby-bg" />
-            <button className="btn btn-secondary lobby-log-btn" title="导出本机保存的对局日志"
-                onClick={() => downloadMatchLogs()}>
-                导出对局日志（{listMatchLogs().length}）
-            </button>
             <div className="lobby-container">
                 <div className="lobby-header">
                     <h1 className="page-title">三国杀</h1>
@@ -282,13 +338,18 @@ export default function LobbyPage() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">爬塔</label>
+                        <label className="form-label">爬塔 / 塔防</label>
                         <div className="lobby-actions">
                             <button
                                 className="btn lobby-btn btn-secondary"
                                 title="单局制：选难度与主将，三幕地图逐层推进；进度自动保存"
-                                onClick={() => { navigate('/roguelike') }}
+                                onClick={openRoguelikeSetup}
                             >进入爬塔模式（3 幕）</button>
+                            <button
+                                className="btn lobby-btn btn-secondary"
+                                title="10 环、四层战场：部署武将牵制上行敌人，守住 10 点帅旗耐久"
+                                onClick={() => { setTdSeedText(''); setTdDifficulty(0); setTdDialogOpen(true) }}
+                            >进入塔防模式（10 环）</button>
                         </div>
                     </div>
 
@@ -315,69 +376,59 @@ export default function LobbyPage() {
                                     >2013 版（32 将）</button>
                                 </div>
                             </div>
-                            <div className="form-group">
-                                <label className="form-label">牌堆</label>
-                                <div className="lobby-actions">
-                                    <button
-                                        className={`btn lobby-btn ${effectiveDeck === 'tongshuai156' ? 'btn-primary' : 'btn-secondary'}`}
-                                        onClick={() => selectDeck('tongshuai156')}
-                                    >156 张（军争）</button>
-                                    <button
-                                        className={`btn lobby-btn ${effectiveDeck === 'standard108' ? 'btn-primary' : 'btn-secondary'}`}
-                                        disabled={poolForces156}
-                                        title={poolForces156 ? '乱斗版 / 平衡版武将池只能使用 156 张（军争）牌堆' : undefined}
-                                        onClick={() => { if (!poolForces156) selectDeck('standard108') }}
-                                    >108 张（标准）</button>
-                                </div>
-                            </div>
                         </>
                     )}
 
-                    {(mode === GameMode.DOUDIZHU || mode === GameMode.HUANLE_SHUANG) && (
-                        <div className="form-group">
-                            <div className="lobby-switch-row">
-                                <div className="lobby-switch-text">
+                    <div className="form-group">
+                        <div className="lobby-switch-grid">
+                            {/* 开关固定两列两排：斗地主 / 欢乐成双是奇技、限次、武器、音效，
+                                统率三军没有奇技模式，换成军争篇占第一排右格，武器与音效仍在第二排 */}
+                            {(mode === GameMode.DOUDIZHU || mode === GameMode.HUANLE_SHUANG) && (
+                                <div className="lobby-switch-row">
                                     <span className="lobby-switch-title">奇技模式</span>
-                                    <span className="lobby-switch-hint">
-                                        {oddity
-                                            ? '开启 · 选将时每名角色额外从乱斗池抽 3 个技能，选定武将时一并选择'
-                                            : '关闭 · 按武将自带技能选将'}
-                                    </span>
+                                    <ToggleSwitch on={oddity} onChange={selectOddity} label="奇技模式" />
                                 </div>
-                                <ToggleSwitch on={oddity} onChange={selectOddity} label="奇技模式" />
-                            </div>
-                        </div>
-                    )}
+                            )}
 
-                    <div className="form-group">
-                        <div className="lobby-switch-row">
-                            <div className="lobby-switch-text">
-                                <span className="lobby-switch-title">武将技能 / 武器效果每回合限五次</span>
-                                <span className="lobby-switch-hint">
-                                    {skillLimitRule === 'limited'
-                                        ? '开启 · 同一武将技能 / 武器效果每回合至多发动或触发五次'
-                                        : '关闭 · 同一武将技能 / 武器效果每回合发动次数不限'}
-                                </span>
+                            <div className="lobby-switch-row">
+                                <span className="lobby-switch-title">技能 / 武器每回合限五次</span>
+                                <ToggleSwitch
+                                    on={skillLimitRule === 'limited'}
+                                    onChange={(on) => selectSkillLimitRule(on ? 'limited' : 'unlimited')}
+                                    label="技能 / 武器每回合限五次"
+                                />
                             </div>
-                            <ToggleSwitch
-                                on={skillLimitRule === 'limited'}
-                                onChange={(on) => selectSkillLimitRule(on ? 'limited' : 'unlimited')}
-                                label="武将技能 / 武器效果每回合限五次"
-                            />
-                        </div>
-                    </div>
 
-                    <div className="form-group">
-                        <div className="lobby-switch-row">
-                            <div className="lobby-switch-text">
+                            {mode === GameMode.CLASSIC && (
+                                <div className="lobby-switch-row">
+                                    <span className="lobby-switch-title"
+                                        title={poolForces156
+                                            ? '当前武将池含军争牌技能，只能使用 156 张（军争）牌堆'
+                                            : '开启为 156 张军争牌堆，关闭为 108 张标准牌堆'}>
+                                        军争篇
+                                    </span>
+                                    <ToggleSwitch
+                                        on={effectiveDeck === 'tongshuai156'}
+                                        onChange={(on) => selectDeck(on ? 'tongshuai156' : 'standard108')}
+                                        label="军争篇"
+                                        disabled={poolForces156}
+                                    />
+                                </div>
+                            )}
+
+                            <div className="lobby-switch-row">
                                 <span className="lobby-switch-title">武器牌加强</span>
-                                <span className="lobby-switch-hint">
-                                    {weaponEnhance
-                                        ? '开启 · 雌雄双股剑 / 青龙偃月刀 / 麒麟弓 / 青釭剑 / 连弩 / 方天画戟 / 朱雀羽扇按加强版规则结算'
-                                        : '关闭 · 七件武器按标准规则结算'}
-                                </span>
+                                <ToggleSwitch on={weaponEnhance} onChange={selectWeaponEnhance} label="武器牌加强" />
                             </div>
-                            <ToggleSwitch on={weaponEnhance} onChange={selectWeaponEnhance} label="武器牌加强" />
+
+                            <div className="lobby-switch-row">
+                                <span className="lobby-switch-title">音效与语音</span>
+                                <ToggleSwitch
+                                    on={!muted}
+                                    onChange={(on) => setMuted(saveSettings({ muted: !on }).muted)}
+                                    label="音效与语音"
+                                />
+                            </div>
                         </div>
                     </div>
 
@@ -423,9 +474,13 @@ export default function LobbyPage() {
                     <div className="lobby-actions lobby-start-row">
                         <button className="btn btn-primary lobby-start-btn" onClick={handleStart}>开始</button>
                     </div>
-                    <div className="lobby-actions lobby-start-row">
+                    <div className="lobby-actions lobby-start-row lobby-review-row">
                         <button className="btn btn-secondary lobby-start-btn" onClick={() => navigate('/review')}>
-                            复盘与统计（{listMatchLogs().length} 局）
+                            复盘与统计
+                        </button>
+                        <button className="btn btn-secondary lobby-log-inline" title="导出本机保存的对局日志"
+                            onClick={() => downloadMatchLogs()}>
+                            导出对局日志（{listMatchLogs().length}）
                         </button>
                     </div>
                     {resumeInfo && (
@@ -441,6 +496,91 @@ export default function LobbyPage() {
                     )}
                 </div>
             </div>
+
+            {rogueOpen && (
+                <div className="lobby-modal-mask" onClick={() => setRogueOpen(false)}>
+                    <div className="lobby-modal" role="dialog" aria-modal="true" aria-labelledby="rogue-modal-title"
+                        onClick={e => e.stopPropagation()}>
+                        <h3 id="rogue-modal-title">爬塔模式 · 3 幕</h3>
+                        <p className="lobby-modal-sub">
+                            单局制：选难度与主将，逐层推进三幕地图；进度自动保存。
+                        </p>
+                        <div className="lobby-modal-difficulty">
+                            {([0, 1, 2, 3, 4, 5, 6] as Difficulty[]).map(d => (
+                                <button
+                                    key={d}
+                                    className={`lobby-diff-btn ${rogueDifficulty === d ? 'active' : ''}`}
+                                    onClick={() => setRogueDifficulty(d)}
+                                    autoFocus={d === rogueDifficulty}
+                                >
+                                    <b>难度 {d}</b>
+                                </button>
+                            ))}
+                        </div>
+                        <p className="lobby-modal-hint">难度累积生效：{DIFFICULTY_DESC[rogueDifficulty]}</p>
+                        <label className="lobby-modal-seed">
+                            种子
+                            <input
+                                className="input"
+                                placeholder="留空则随机"
+                                value={rogueSeed}
+                                onChange={e => {
+                                    setRogueSeed(e.target.value.replace(/[^0-9]/g, ''))
+                                    setRogueSeedError('')
+                                }}
+                                maxLength={10}
+                                inputMode="numeric"
+                                onKeyDown={e => { if (e.key === 'Enter') enterRoguelike() }}
+                            />
+                        </label>
+                        <p className="lobby-modal-hint">种子会写入本局日志，并显示在爬塔顶栏，方便复现。</p>
+                        {rogueSeedError && <p className="lobby-modal-error" role="alert">{rogueSeedError}</p>}
+                        <div className="lobby-modal-actions">
+                            <button className="btn btn-secondary" onClick={() => setRogueOpen(false)}>取消</button>
+                            <button className="btn btn-primary" onClick={enterRoguelike}>进入爬塔</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {tdDialogOpen && (
+                <div className="lobby-modal-mask" onClick={() => setTdDialogOpen(false)}>
+                    <div className="lobby-modal" onClick={e => e.stopPropagation()}>
+                        <h3>塔防模式 · 10 环</h3>
+                        <p className="lobby-modal-sub">四层战场（下 / 中 / 上 / 帅旗）：部署武将牵制上行敌人，守住 10 点帅旗耐久。</p>
+                        <div className="lobby-modal-difficulty">
+                            {[0, 1, 2, 3, 4, 5].map(d => (
+                                <button
+                                    key={d}
+                                    className={`lobby-diff-btn ${tdDifficulty === d ? 'active' : ''}`}
+                                    onClick={() => setTdDifficulty(d)}
+                                >
+                                    <b>{d} · {TD_DIFFICULTY_LABEL[d]}</b>
+                                </button>
+                            ))}
+                        </div>
+                        <p className="lobby-modal-hint">难度累积生效：{TD_DIFFICULTY_STACK[tdDifficulty]}</p>
+                        <label className="lobby-modal-seed">
+                            种子
+                            <input
+                                className="input"
+                                placeholder="留空则随机"
+                                value={tdSeedText}
+                                onChange={e => setTdSeedText(e.target.value.replace(/[^0-9]/g, ''))}
+                                maxLength={10}
+                                inputMode="numeric"
+                                onKeyDown={e => { if (e.key === 'Enter') startTowerDefense() }}
+                            />
+                        </label>
+                        <div className="lobby-modal-actions">
+                            <button className="btn btn-secondary" onClick={() => setTdDialogOpen(false)}>取消</button>
+                            <button className="btn btn-primary" onClick={startTowerDefense}>
+                                开始第 1 环
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

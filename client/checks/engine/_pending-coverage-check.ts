@@ -72,6 +72,21 @@ for (const root of ROOTS) walk(root)
 const handled = new Set<string>()
 const asked = new Map<string, string[]>()
 
+// 技能 id 常被写成模块常量再注册（`const ZUIFENG = 'zhouyu_mou_zuifeng'` +
+// `registerSkillHandler(ZUIFENG, …)`），只认字面量会把这类实现误判成「问了没人接」。
+// 先扫一遍常量别名，注册点引用别名时按别名的字面值记处理器。
+const aliases = new Map<string, string>()
+for (const file of files) {
+    const src = readFileSync(join(process.cwd(), file), 'utf8')
+    for (const m of src.matchAll(/const\s+([A-Z][A-Z0-9_]*)\s*=\s*['"]([a-z][a-z0-9_]{2,})['"]/g)) {
+        aliases.set(m[1], m[2])
+    }
+}
+const ALIAS_REGISTRATION_RES: RegExp[] = [
+    /registerSkill(?:Handler|Option)\(\s*([A-Z][A-Z0-9_]*)/g,
+    /registerSkillResponse(?:Matched)?\(\s*[A-Za-z0-9_.]+\s*,\s*([A-Z][A-Z0-9_]*)/g,
+]
+
 for (const file of files) {
     const lines = readFileSync(join(process.cwd(), file), 'utf8').split('\n')
     for (let i = 0; i < lines.length; i++) {
@@ -91,6 +106,14 @@ for (const file of files) {
                 // 响应表 key 的 id 在第 3 组，其余在第 2 组
                 const id = (m[3] ?? m[2]) as string
                 if (id) handled.add(id)
+            }
+        }
+        for (const re of ALIAS_REGISTRATION_RES) {
+            re.lastIndex = 0
+            let m: RegExpExecArray | null
+            while ((m = re.exec(line))) {
+                const resolved = aliases.get(m[1])
+                if (resolved) handled.add(resolved)
             }
         }
         for (const { marker, indent } of TABLE_MARKERS) {

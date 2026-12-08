@@ -66,6 +66,25 @@ recordDecision(state, {
 check('决策覆盖日志打 decisionSeq', state.log[1].decisionSeq === 1)
 check('点击决策日志得到 d ID', logReviewId(state.log[1]) === `${matchId}.d1`, String(logReviewId(state.log[1])))
 
+// 玩家出牌决策：示教层唯一的标签来源，必须带 source=human 与选中项落盘
+recordDecision(state, {
+    kind: 'play',
+    source: 'human',
+    side: 'human',
+    seat: 0,
+    snapshot: {
+        ...snapshot,
+        seats: [{ seat: 0, id: 'sunquan', name: '孙权', faction: 'warm', role: 'flank_a',
+            hp: 3, maxHp: 4, handCount: 3, hand: [], equip: [], judge: [], chained: false, alive: true }],
+    } as any,
+    candidates: [
+        { id: 'slash', ruleId: 'slash', label: '使用【杀】', score: 50, chosen: true },
+        { id: 'draw_two', ruleId: 'draw_two', label: '使用【无中生有】', score: 52, chosen: false },
+    ],
+    chosen: { id: 'slash', ruleId: 'slash', label: '使用【杀】', score: 50, chosen: true },
+    logs: [],
+})
+
 addLog(state, '第三条日志')
 check('未归属日志退化为 l ID', logReviewId(state.log[2]) === `${matchId}.l3`, String(logReviewId(state.log[2])))
 check('无 matchId 的日志不产生 ID', logReviewId({ timestamp: 0, text: '在线' }) === null)
@@ -75,5 +94,7 @@ const saved = listMatchLogs()[0]
 check('记录带对局 ID', saved?.id === matchId, String(saved?.id))
 check('操作记录带 a ID', saved?.actions[0]?.id === `${matchId}.a1`, String(saved?.actions[0]?.id))
 check('决策记录带 d ID', saved?.decisions[0]?.id === `${matchId}.d1`, String(saved?.decisions[0]?.id))
+check('玩家出牌决策标记 human 来源', saved?.decisions[1]?.source === 'human', saved?.decisions[1]?.source)
+check('玩家出牌决策带选中项', saved?.decisions[1]?.chosen?.ruleId === 'slash', saved?.decisions[1]?.chosen?.ruleId)
 
 finishChecks('复盘 ID 检查')

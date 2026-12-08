@@ -36,8 +36,9 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
         cands.length === 3 && cands.includes(2), cands)
 
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 2 } as any)
-    check('狭策：选自己后挂上待生效标记',
-        cg.xiaceAwait === true && cg.xiaceOwnerIndex === 2, `${cg.xiaceAwait}/${cg.xiaceOwnerIndex}`)
+    check('狭策：选自己后本回合立即生效',
+        cg.xiaceTurn === s.turnSerial && cg.xiaceAwait !== true,
+        `${cg.xiaceTurn}/${s.turnSerial}/${cg.xiaceAwait}`)
 }
 
 // ── 不发动也能正常继续
@@ -168,8 +169,13 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
     s.turnSerial = 4
     check('莽伏：其他角色准备阶段询问', maybeChengongSpMangfu(s, cc) === true
         && !!findPending(s, 'chengong_sp_mangfu'), s.log.slice(-2))
+    const mfAsk = findPending(s, 'chengong_sp_mangfu')
+    const mfActions = ((pendingCtx(mfAsk).options as { action: string }[] | undefined) ?? [])
+        .map(o => o.action)
+    check('莽伏：询问里带 take1 / take2 选项',
+        mfActions.includes('take1') && mfActions.includes('take2'), mfActions)
 
-    handleRespond(s, AI_PLAYER_ID, { action: 'confirm' } as any)
+    handleRespond(s, AI_PLAYER_ID, { action: 'take2' } as any)
     check('莽伏：获得至多两张手牌', cg.hand.length === 2 && cc.hand.length === 1,
         `${cg.hand.length}/${cc.hand.length}`)
     check('莽伏：记下发动所在的回合', cg.chengongMangfuTurn === 4, cg.chengongMangfuTurn)
@@ -201,6 +207,27 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
     check('莽伏：不发动则不获得手牌', cg.hand.length === 0 && cc.hand.length === 1,
         `${cg.hand.length}/${cc.hand.length}`)
 }
+{
+    // 只拿一张：设伏也只发动一次
+    const s: any = build(['caocao'], ['chengong_sp', 'liubei'])
+    const cg = s.generals[0]
+    const cc = s.generals[2]
+    cc.hand = [
+        card('mf7', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+        card('mf8', BasicCardName.DODGE, CardSuit.HEART, 6),
+    ]
+    s.activeGeneralIndex = 2
+    s.turnSerial = 6
+    maybeChengongSpMangfu(s, cc)
+    handleRespond(s, AI_PLAYER_ID, { action: 'take1' } as any)
+    check('莽伏：选一张只获得一张手牌', cg.hand.length === 1 && cc.hand.length === 1,
+        `${cg.hand.length}/${cc.hand.length}`)
+    const nextShefu = s.pendingResponseQueue[0]
+    check('莽伏：选一张只发动一次设伏',
+        pendingCtx(nextShefu).skillId === 'chengong_sp_shefu'
+        && (pendingCtx(nextShefu).fubingCount as number) === 1,
+        `${pendingCtx(nextShefu).skillId}/${pendingCtx(nextShefu).fubingCount}`)
+}
 
 // ── 莽伏：走完整条准备阶段链（询问 → 设伏 → 回到判定/摸牌/出牌）
 {
@@ -218,7 +245,7 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
     runTurnStart(s)
     check('莽伏：准备阶段链上询问', !!findPending(s, 'chengong_sp_mangfu'), s.log.slice(-3))
 
-    handleRespond(s, AI_PLAYER_ID, { action: 'confirm' } as any)
+    handleRespond(s, AI_PLAYER_ID, { action: 'take2' } as any)
     for (let i = 0; i < 2; i += 1) {
         handleRespond(s, AI_PLAYER_ID, { action: 'confirm' } as any)
         handleRespond(s, AI_PLAYER_ID, { cardIds: [cg.hand[0].id] } as any)

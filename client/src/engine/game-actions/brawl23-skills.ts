@@ -18,6 +18,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { askChooseTarget, drawForGeneral, loseHp } from './damage'
 import { hasSkill, indexOfGeneral } from './base'
+import { registerDamageAftershock } from './damage-aftershock'
 
 export interface Brawl23SkillDeps {
     /** 多目标虚拟【杀】：目标列表整体交给【杀】的统一结算 */
@@ -145,3 +146,12 @@ export function maybeFuzhenResolved(state: GameState, card: Card | undefined): v
         deps.useVirtualSlashMulti(state, owner, remain, { label: '（覆阵）', nature: 'thunder' })
     }
 }
+
+// 覆阵（SP文鸯）：记录此【杀】对哪些目标造成过伤害（摸牌数与“秘密目标是否受伤”都用它）
+registerDamageAftershock('afterDamageCard', 10, ({ state, target, amount, card }) => {
+    if (!card?.fuzhenTargets || amount <= 0) return
+    const idx = indexOfGeneral(state, target)
+    if (!(card.fuzhenDamaged ?? []).includes(idx)) {
+        card.fuzhenDamaged = [...(card.fuzhenDamaged ?? []), idx]
+    }
+})

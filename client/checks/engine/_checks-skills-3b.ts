@@ -9,7 +9,8 @@ import { getGeneralById, getSkillDefById } from '../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, handleNegateRespond, negateWindowTimeout, processAutoExecutePending, syncCardState, triggerKingdomChoose } from '../../src/engine/game-actions'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { handleEndTurn, finishTurn, runTurnStart, beginActionPhase, startJudgePhase } from '../../src/engine/turn-manager'
-import { aiRespond } from '../../src/engine/local-ai'
+import { aiAct, aiRespond, takePlayTrace } from '../../src/engine/local-ai'
+import { slashMaxTargets } from '../../src/engine/game-actions/card-play'
 import { judgeFavorable, planGuanxing } from '../../src/engine/ai-guanxing'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
@@ -237,7 +238,7 @@ console.log('[神孙权 AI]')
 
 console.log('[第二批修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇醪]')
 {
-    // F-005 镇卫：同阵营角色互相计算距离时不加光环
+    // 镇卫：同阵营角色互相计算距离时不加光环
     const s = build(['sunquan', 'huatuo', 'caocao'], ['wenpin_jing', 'zhenji', 'machao'], 173)
     const sameSide = getAttackRange(s.generals[1], s.generals[2], s.generals)
     check('镇卫不作用于同阵营距离',
@@ -248,7 +249,7 @@ console.log('[第二批修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇
 }
 
 {
-    // F-006 说盟：基础版与界版都是「每个阶段结束时 + 本阶段失去至少两张牌」；
+    // 说盟：基础版与界版都是「每个阶段结束时 + 本阶段失去至少两张牌」；
     // 另外目标无手牌时取消且不先弃拼点牌
     const baseSq = getGeneralById('sunqian')!.skills.find(s => s.name === '说盟')!
     const jieSq = getGeneralById('sunqian_jie')!.skills.find(s => s.name === '说盟')!
@@ -272,7 +273,7 @@ console.log('[第二批修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇
 }
 
 {
-    // F-007 鞬出：基础庞德弃到非基本牌同样封锁【闪】
+    // 鞬出：基础庞德弃到非基本牌同样封锁【闪】
     const nonBasic = build(['pangde', 'huatuo', 'sunquan'], ['caocao', 'zhenji', 'machao'], 175)
     const pd = nonBasic.generals[3]
     const victim = nonBasic.generals[2]
@@ -343,7 +344,7 @@ console.log('[第二批修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇
 }
 
 {
-    // F-008 旋风：失去装备立即触发；界版额外支持一次性失去至少两张牌
+    // 旋风：失去装备立即触发；界版额外支持一次性失去至少两张牌
     const equip = () => card('xf-eq', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.CLUB, 2,
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
 
@@ -383,7 +384,7 @@ console.log('[第二批修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇
 }
 
 {
-    // F-009 界神速：无装备不提供②；②可用手牌装备；③只翻面不跳弃牌；逐张选杀目标
+    // 界神速：无装备不提供②；②可用手牌装备；③只翻面不跳弃牌；逐张选杀目标
     const noEquip = build(['xiahouyuan_jie', 'huatuo', 'sunquan'], ['caocao', 'zhenji', 'machao'], 180)
     runTurnStart(noEquip)
     const noEquipAsk = findPending(noEquip, 'xiahouyuan_shensu_jie')
@@ -450,7 +451,7 @@ console.log('[第二批修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇
 }
 
 {
-    // F-010/F-011 醇醪：按“醇”是否为空判断；界形态用界醇醪 id 识别
+    // 醇醪：按“醇”是否为空判断；界形态用界醇醪 id 识别
     const empty = build(['chengpu', 'huatuo', 'sunquan'], ['caocao', 'zhenji', 'machao'], 184)
     const cp = empty.generals[3]
     cp.hand = [card('cl-s1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
@@ -640,8 +641,9 @@ console.log('[P1：奇才② / 评鉴 / 谦雅 / 洛神提示 / 咆哮② / 苦�
     s.deck = [card('ls-log', BasicCardName.PEACH, CardSuit.HEART, 3)]
     s.generals[4].hand = [card('hs-log', BasicCardName.PEACH, CardSuit.CLUB, 4)]
     runTurnStart(s)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('洛神缓释提示涵盖装备区',
-        s.log.some(l => l.text.includes('一张牌（手牌或装备区）')),
+        s.log.some(l => l.text.includes('从其手牌或装备区选一张牌')),
         s.log.slice(-4).map(l => l.text))
 }
 
@@ -784,7 +786,7 @@ console.log('[观星排列]')
 console.log('[闪张郃：穷途]')
 {
     // 群势力视为使用【无懈可击】：生效 → 被响应牌置于武将牌上
-    const s = build(['shanzhanghe', 'huatuo', 'sunquan'], ['zhenji', 'caocao', 'guojia'], 641)
+    const s = build(['zhanghe_shan', 'huatuo', 'sunquan'], ['zhenji', 'caocao', 'guojia'], 641)
     const zh = s.generals[3]
     s.turnSerial = 1
     zh.hand = []
@@ -795,7 +797,7 @@ console.log('[闪张郃：穷途]')
     s.activePlayerFaction = Faction.COOL
     handleUseCard(s, AI_PLAYER_ID, { cardId: 'qk-dm', targetIndices: [5] } as any)
     check('穷途：锦囊打开无懈窗口', !!s.negateWindow && s.negateWindow.trickCardId === 'qk-dm', s.negateWindow)
-    const res = handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 3, skillId: 'shanzhanghe_qiongtu' } as any)
+    const res = handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 3, skillId: 'zhanghe_shan_qiongtu' } as any)
     check('穷途：可视为使用无懈可击', !(res && 'error' in res), res)
     // 无懈打出要发一条舞台动效（界面据此播冷青光带 + 飞牌），普通无懈不带反制标记
     const plainNegFx = s.fx && s.fx.length > 0 ? s.fx[s.fx.length - 1] : undefined
@@ -817,14 +819,14 @@ console.log('[闪张郃：穷途]')
     s.generals[0].hand.push(card('qk-dm2', TrickCardName.DISMANTLE, CardSuit.CLUB, 4,
         CardCategory.TRICK, { trickType: 'instant' }))
     handleUseCard(s, AI_PLAYER_ID, { cardId: 'qk-dm2', targetIndices: [5] } as any)
-    const res2 = handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 3, skillId: 'shanzhanghe_qiongtu' } as any)
+    const res2 = handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 3, skillId: 'zhanghe_shan_qiongtu' } as any)
     check('穷途：每回合限一次', !!res2 && 'error' in res2, res2)
     negateWindowTimeout(s)
 }
 
 {
     // 被反制无懈：未生效 → 势力变更至魏并获得武将牌上的所有牌
-    const s = build(['shanzhanghe', 'huatuo', 'sunquan'], ['zhenji', 'caocao', 'guojia'], 642)
+    const s = build(['zhanghe_shan', 'huatuo', 'sunquan'], ['zhenji', 'caocao', 'guojia'], 642)
     const zh = s.generals[3]
     s.turnSerial = 1
     zh.hand = []
@@ -836,7 +838,7 @@ console.log('[闪张郃：穷途]')
     s.activeGeneralIndex = 0
     s.activePlayerFaction = Faction.COOL
     handleUseCard(s, AI_PLAYER_ID, { cardId: 'qk2-dm', targetIndices: [5] } as any)
-    handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 3, skillId: 'shanzhanghe_qiongtu' } as any)
+    handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 3, skillId: 'zhanghe_shan_qiongtu' } as any)
     const counter = handleNegateRespond(s, AI_PLAYER_ID, { cardId: 'qk2-wp', generalIndex: 1 } as any)
     check('穷途：可被其他无懈反制', !(counter && 'error' in counter), counter)
     // 反制无懈（对无懈的无懈）动效要带反制标记：界面据它放全屏闪白与「反制」大字
@@ -852,22 +854,22 @@ console.log('[闪张郃：穷途]')
 
 console.log('[闪张郃：先著]')
 {
-    const s = build(['shanzhanghe', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 643)
+    const s = build(['zhanghe_shan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 643)
     const zh = s.generals[3]
     zh.hand = [card('xz-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)]
     const qiBlocked = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'shanzhanghe_xianzhu', cardIds: ['xz-dodge'], targetIndices: [2] } as any)
+        { skillId: 'zhanghe_shan_xianzhu', cardIds: ['xz-dodge'], targetIndices: [2] } as any)
     check('先著：群势力不能发动', !!qiBlocked && 'error' in qiBlocked, qiBlocked)
 
     zh.kingdomOverride = 'wei'
     zh.hand.push(card('xz-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7))
     const dmgBlocked = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'shanzhanghe_xianzhu', cardIds: ['xz-slash'], targetIndices: [2] } as any)
+        { skillId: 'zhanghe_shan_xianzhu', cardIds: ['xz-slash'], targetIndices: [2] } as any)
     check('先著：不能弃置伤害牌', !!dmgBlocked && 'error' in dmgBlocked, dmgBlocked)
 
     const before = s.generals[2].hp
     const res = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'shanzhanghe_xianzhu', cardIds: ['xz-dodge'], targetIndices: [2] } as any)
+        { skillId: 'zhanghe_shan_xianzhu', cardIds: ['xz-dodge'], targetIndices: [2] } as any)
     check('先著：弃置非伤害牌视为使用杀', !(res && 'error' in res), res)
     check('先著：弃置的牌进入弃牌堆', s.discard.some((c) => c.id === 'xz-dodge'),
         s.discard.map((c) => c.id))
@@ -876,7 +878,7 @@ console.log('[闪张郃：先著]')
     check('先著：产生出闪询问', s.pendingResponseQueue[0]?.type === ResponseType.DODGE, queue(s))
     handleRespond(s, AI_PLAYER_ID, { action: 'decline' } as any)
     check('先著：视为的杀造成伤害', s.generals[2].hp === before - 1, s.generals[2].hp)
-    const reuse = findPending(s, 'shanzhanghe_xianzhu_use')
+    const reuse = findPending(s, 'zhanghe_shan_xianzhu_use')
     check('先著：造成伤害后询问使用弃置牌', !!reuse, queue(s))
     if (reuse) {
         s.pendingResponseQueue = [reuse]
@@ -888,22 +890,22 @@ console.log('[闪张郃：先著]')
     // 同类型每阶段限一次
     zh.hand.push(card('xz-peach', BasicCardName.PEACH, CardSuit.HEART, 5))
     const again = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'shanzhanghe_xianzhu', cardIds: ['xz-peach'], targetIndices: [2] } as any)
+        { skillId: 'zhanghe_shan_xianzhu', cardIds: ['xz-peach'], targetIndices: [2] } as any)
     check('先著：同类型本阶段限一次', !!again && 'error' in again, again)
 }
 
 {
     // 弃置锦囊造成伤害后，可使用本次弃置的牌
-    const s = build(['shanzhanghe', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 644)
+    const s = build(['zhanghe_shan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 644)
     const zh = s.generals[3]
     zh.kingdomOverride = 'wei'
     zh.hand = [card('xz3-dm', TrickCardName.DISMANTLE, CardSuit.SPADE, 3,
         CardCategory.TRICK, { trickType: 'instant' })]
     s.generals[2].hand = [card('xz3-victim', BasicCardName.PEACH, CardSuit.HEART, 3)]
     handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'shanzhanghe_xianzhu', cardIds: ['xz3-dm'], targetIndices: [2] } as any)
+        { skillId: 'zhanghe_shan_xianzhu', cardIds: ['xz3-dm'], targetIndices: [2] } as any)
     handleRespond(s, AI_PLAYER_ID, { action: 'decline' } as any)
-    const reuse = findPending(s, 'shanzhanghe_xianzhu_use')
+    const reuse = findPending(s, 'zhanghe_shan_xianzhu_use')
     check('先著：弃置锦囊造成伤害后询问使用', !!reuse, queue(s))
     if (reuse) {
         s.pendingResponseQueue = [reuse]
@@ -915,9 +917,9 @@ console.log('[闪张郃：先著]')
     }
 }
 
-console.log('[张翼-竞：殿军]')
+console.log('[SP张翼：殿军]')
 {
-    const s = build(['zhangyi_jing', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 701)
+    const s = build(['zhangyi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 701)
     const zyj = s.generals[3]
     s.pendingResponseQueue = []
     s.turnSerial = 1
@@ -925,7 +927,7 @@ console.log('[张翼-竞：殿军]')
     const hp = zyj.hp
     finishTurn(s)
     check('殿军：回合结束时受到1点伤害', zyj.hp === hp - 1, zyj.hp)
-    const kr = findPending(s, 'zhangyi_jing_kangrui')
+    const kr = findPending(s, 'zhangyi_sp_kangrui')
     check('殿军：受伤触发亢锐询问', !!kr, queue(s))
     check('殿军：亢锐结算前等待额外出牌阶段', zyj.dianjunPending === true, zyj.dianjunPending)
     check('殿军：询问挂起时回合已标记为结束阶段',
@@ -935,7 +937,7 @@ console.log('[张翼-竞：殿军]')
         s.attackUsedThisTurn = 2
         zyj.wineBonusAttackNo = 1
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
-        check('殿军：可放弃亢锐', !findPending(s, 'zhangyi_jing_kangrui'), queue(s))
+        check('殿军：可放弃亢锐', !findPending(s, 'zhangyi_sp_kangrui'), queue(s))
         check('殿军：结算后执行额外出牌阶段',
             (s.turnPhase as TurnPhase) === TurnPhase.ACTION && zyj.dianjunPending === false,
             `${s.turnPhase}/${zyj.dianjunPending}`)
@@ -944,10 +946,10 @@ console.log('[张翼-竞：殿军]')
     }
 }
 
-console.log('[张翼-竞：亢锐]')
+console.log('[SP张翼：亢锐]')
 {
     // 选择回复：摸一张牌；其本回合造成伤害后手牌上限为0
-    const s = build(['zhangyi_jing', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 702)
+    const s = build(['zhangyi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 702)
     const zyj = s.generals[3]
     const cc = s.generals[0]
     s.pendingResponseQueue = []
@@ -956,7 +958,7 @@ console.log('[张翼-竞：亢锐]')
     s.activePlayerFaction = Faction.COOL
     s.deck = [card('kr-d1', BasicCardName.PEACH, CardSuit.HEART, 1)]
     dealDamage(s, null, cc, 1)
-    const kr = findPending(s, 'zhangyi_jing_kangrui')
+    const kr = findPending(s, 'zhangyi_sp_kangrui')
     check('亢锐：角色于自己回合首次受伤后询问', !!kr, queue(s))
     if (kr) {
         const handBefore = zyj.hand.length
@@ -974,7 +976,7 @@ console.log('[张翼-竞：亢锐]')
     }
 
     // 选择加伤：本回合下次伤害+1
-    const s2 = build(['zhangyi_jing', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 703)
+    const s2 = build(['zhangyi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 703)
     const zyj2 = s2.generals[3]
     const cc2 = s2.generals[0]
     s2.pendingResponseQueue = []
@@ -994,7 +996,7 @@ console.log('[张翼-竞：亢锐]')
 
 console.log('[闪张辽：势力选择 / 整兵]')
 {
-    const s = build(['shanzhangliao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 710)
+    const s = build(['zhangliao_shan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 710)
     const zl = s.generals[3]
     s.pendingResponseQueue = []
     triggerKingdomChoose(s)
@@ -1007,7 +1009,7 @@ console.log('[闪张辽：势力选择 / 整兵]')
 
     zl.hand = [card('zb-block', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
     const blocked = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'shanzhangliao_zhengbing', cardIds: ['zb-block'] } as any)
+        { skillId: 'zhangliao_shan_zhengbing', cardIds: ['zb-block'] } as any)
     check('整兵：魏势力不能发动', !!blocked && 'error' in blocked, blocked)
 
     zl.kingdomOverride = 'qun'
@@ -1019,27 +1021,27 @@ console.log('[闪张辽：势力选择 / 整兵]')
     s.deck = Array.from({ length: 8 }, (_, i) =>
         card('zb-draw' + i, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
     const r1 = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'shanzhangliao_zhengbing', cardIds: ['zb-s'] } as any)
+        { skillId: 'zhangliao_shan_zhengbing', cardIds: ['zb-s'] } as any)
     check('整兵：可重铸【杀】', !(r1 && 'error' in r1), r1)
     check('整兵：重铸【杀】手牌上限+1', zl.zhengbinHandLimit === 1, zl.zhengbinHandLimit)
     check('整兵：重铸后摸一张牌', zl.hand.length === 3, zl.hand.map((c) => c.id))
     check('整兵：记录【杀】选项', (zl.zhengbinOptions ?? []).includes('sha'), zl.zhengbinOptions)
 
     const r2 = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'shanzhangliao_zhengbing', cardIds: ['zb-d'] } as any)
+        { skillId: 'zhangliao_shan_zhengbing', cardIds: ['zb-d'] } as any)
     check('整兵：重铸【闪】摸两张牌',
         !(r2 && 'error' in r2) && zl.hand.length === 4, zl.hand.map((c) => c.id))
     check('整兵：记录【闪】选项', (zl.zhengbinOptions ?? []).includes('dodge'), zl.zhengbinOptions)
 
     const r3 = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'shanzhangliao_zhengbing', cardIds: ['zb-p'] } as any)
+        { skillId: 'zhangliao_shan_zhengbing', cardIds: ['zb-p'] } as any)
     check('整兵：重铸【桃】获得额外出牌阶段',
         !(r3 && 'error' in r3) && zl.zhengbinExtraPhase === true, zl.zhengbinExtraPhase)
     check('整兵：触发所有选项后变更魏势力',
         (zl.kingdomOverride as string | undefined) === 'wei', zl.kingdomOverride)
     check('整兵：本阶段发动三次', zl.zhengbinCount === 3, zl.zhengbinCount)
 
-    const s2 = build(['shanzhangliao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 712)
+    const s2 = build(['zhangliao_shan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 712)
     const zl2 = s2.generals[3]
     s2.pendingResponseQueue = []
     triggerKingdomChoose(s2)
@@ -1050,7 +1052,7 @@ console.log('[闪张辽：势力选择 / 整兵]')
 
 console.log('[闪张辽：突围]')
 {
-    const s = build(['shanzhangliao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 711)
+    const s = build(['zhangliao_shan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 711)
     const zl = s.generals[3]
     const zj = s.generals[2]
     s.pendingResponseQueue = []
@@ -1063,11 +1065,11 @@ console.log('[闪张辽：突围]')
     zj.hand = [card('tw-zj', BasicCardName.PEACH, CardSuit.HEART, 3)]
 
     beginActionPhase(s, zl)
-    const ask = findPending(s, 'shanzhangliao_tuwei')
+    const ask = findPending(s, 'zhangliao_shan_tuwei')
     check('突围：出牌阶段开始时询问', !!ask, queue(s))
     if (ask) {
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-        const pick = findPending(s, 'shanzhangliao_tuwei_target')
+        const pick = findPending(s, 'zhangliao_shan_tuwei_target')
         check('突围：选择攻击范围内的角色', pick?.type === ResponseType.SKILL_CHOOSE_TARGET, queue(s))
         if (pick) {
             const cands = pendingCtx(pick).candidateIndices as number[]
@@ -1087,6 +1089,76 @@ console.log('[闪张辽：突围]')
             check('突围：返还后清空记录', zl.tuweiTargets === undefined, zl.tuweiTargets)
         }
     }
+}
+
+console.log('[疠火：目标上限 / 转化口径 / AI 报价]')
+{
+    const s = build(['caocao', 'guojia'], ['chengpu', 'sunquan'], 1900)
+    const cp = s.generals[0]
+    s.activeGeneralIndex = 0
+    s.activePlayerFaction = Faction.COOL
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 71
+    s.pendingResponseQueue = []
+    for (const g of s.generals) g.hand = []
+
+    const fire = card('lh-fire', BasicCardName.FIRE_SLASH, CardSuit.HEART, 9,
+        CardCategory.BASIC, { nature: 'fire' })
+    const plain = card('lh-plain', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    check('疠火：基础版用火【杀】时可多选一个目标', slashMaxTargets(s, cp, fire) === 2,
+        slashMaxTargets(s, cp, fire))
+    check('疠火：基础版用普通【杀】时不加目标', slashMaxTargets(s, cp, plain) === 1,
+        slashMaxTargets(s, cp, plain))
+
+    // 转化口径：基础版只收普通【杀】，火【杀】再转化必须被拒
+    cp.hand = [fire, plain]
+    const rejectFire = handleUseCard(s, AI_PLAYER_ID,
+        { cardId: 'lh-fire', targetIndices: [3], extra: { lihuo: true } } as any)
+    check('疠火：基础版不能把火【杀】再转成火【杀】',
+        !!(rejectFire && 'error' in rejectFire), JSON.stringify(rejectFire))
+
+    // 转化成功：普通【杀】变火【杀】，并在结算末尾挂上反噬询问
+    const foe = s.generals[3]
+    const used = handleUseCard(s, AI_PLAYER_ID,
+        { cardId: 'lh-plain', targetIndices: [3], extra: { lihuo: true } } as any)
+    check('疠火：基础版把普通【杀】改为火【杀】', !(used && 'error' in used), JSON.stringify(used))
+    check('疠火：转化期间置位火杀标记', cp.lihuoFirePhase === true, cp.lihuoFirePhase)
+    check('疠火：结算末尾挂上反噬询问',
+        s.pendingResponseQueue.some((p: any) => p.context?.skillId === 'chengpu_lihuo_cost'), queue(s))
+    void foe
+
+    // 界版：任何非火【杀】都能转，反噬给二选一
+    const js = build(['caocao', 'guojia'], ['chengpu_jie', 'sunquan'], 1901)
+    const jcp = js.generals[0]
+    js.activeGeneralIndex = 0
+    js.activePlayerFaction = Faction.COOL
+    js.turnPhase = TurnPhase.ACTION
+    js.turnSerial = 72
+    js.pendingResponseQueue = []
+    for (const g of js.generals) g.hand = []
+    jcp.hand = [card('lhj-plain', BasicCardName.ATTACK, CardSuit.CLUB, 6)]
+    const jUsed = handleUseCard(js, AI_PLAYER_ID,
+        { cardId: 'lhj-plain', targetIndices: [3], extra: { lihuo: true } } as any)
+    check('疠火（界）：普通【杀】可改为火【杀】', !(jUsed && 'error' in jUsed), JSON.stringify(jUsed))
+    check('疠火（界）：结算末尾挂上弃牌/失去体力的询问',
+        js.pendingResponseQueue.some((p: any) => p.context?.skillId === 'chengpu_jie_lihuo_cost'), queue(js))
+
+    // AI：基础程普也要报价疠火（此前只有界版有出价）
+    const ai = build(['caocao', 'guojia'], ['chengpu', 'sunquan'], 1902)
+    const aiCp = ai.generals[0]
+    ai.activeGeneralIndex = 0
+    ai.activePlayerFaction = Faction.COOL
+    ai.turnPhase = TurnPhase.ACTION
+    ai.turnSerial = 73
+    ai.pendingResponseQueue = []
+    for (const g of ai.generals) g.hand = []
+    aiCp.hand = [card('lh-ai', BasicCardName.ATTACK, CardSuit.SPADE, 5)]
+    ai.generals[3].equip.armor = card('lh-vine', EquipmentCardName.VINE, CardSuit.CLUB, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    aiAct(ai, AI_PLAYER_ID)
+    const trace = takePlayTrace()
+    check('疠火：AI 为基础程普报价疠火', !!trace?.candidates.some((c) => c.key === 'lihuo'),
+        trace?.candidates.map((c) => c.key))
 }
 
 finishChecks('检查')

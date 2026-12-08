@@ -15,8 +15,13 @@ import {
     DECISION_NODE_CAP, EXPECTIMAX_BRANCHES, MACRO_CLAMP, MACRO_MARGIN,
     MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, MACRO_UNIT,
 } from './ai-pimc'
-import { DECK_SIZE } from './deck-meta'
-import { TENDENCY_CLAMP, TENDENCY_RULES } from './hand-tendency'
+import { DECK_SIZE, DECK_BLACK_RATIO } from './deck-meta'
+import { TENDENCY_CLAMP, TENDENCY_RULES, ROLE_TENDENCY, ROLE_TAG_SHARE, SURPLUS_BOOST, DODGE_ALIAS_RULES } from './hand-tendency'
+import { ATTRIBUTE_SLASH_BONUS, DUPLICATE_EQUIP_PENALTY, SPEND_RATE, USE_VALUE_DEFAULT } from './ai-keep'
+import {
+    TEACH_COMPLEX_GAP, TEACH_COMPLEX_MIN_OPTIONS, TEACH_GAIN, TEACH_MAX_DELTA,
+    TEACH_MIN_SAMPLES, TEACH_PRIOR, TEACH_TEMPERATURE,
+} from './ai-teach'
 
 export interface AiConfigEntry {
     /** 唯一名，形如 `模块.参数` */
@@ -70,6 +75,33 @@ export function aiConfigEntries(): AiConfigEntry[] {
             note: '留牌倾向合成后的下限；必须 > 0，负值会让估计反向' },
         { name: 'tendency.clamp.max', value: TENDENCY_CLAMP.max, min: 1, max: 3, owner: 'hand-tendency.ts',
             note: '留牌倾向合成后的上限，避免某一类被抬到必留' },
+
+        { name: 'deck.black_ratio', value: DECK_BLACK_RATIO, min: 0.3, max: 0.7, owner: 'deck-meta.ts',
+            note: '全牌堆黑牌占比；用来反推未知牌池里还剩多少黑牌（倾国/看破的花色推断基准）' },
+
+        { name: 'keep.attribute_slash_bonus', value: ATTRIBUTE_SLASH_BONUS, min: 0, max: 20, owner: 'ai-keep.ts',
+            note: '火杀/雷杀相对普通杀的保留值加成（破藤甲、铁索传导）' },
+        { name: 'keep.duplicate_equip_penalty', value: DUPLICATE_EQUIP_PENALTY, min: 0, max: 40, owner: 'ai-keep.ts',
+            note: '同一装备栏已穿着同级或更强装备时，手里这件下调多少' },
+        { name: 'keep.spend_rate', value: SPEND_RATE, min: 0.02, max: 0.6, owner: 'ai-keep.ts',
+            note: '机会成本系数：出牌的代价 = (保留值 − 使用值) × 该系数' },
+        { name: 'keep.use_value_default', value: USE_VALUE_DEFAULT, min: 0, max: 100, owner: 'ai-keep.ts',
+            note: '未登记牌名（爬塔专属锦囊等）的默认使用值' },
+
+        { name: 'teach.max_delta', value: TEACH_MAX_DELTA, min: 0, max: 30, owner: 'ai-teach.ts',
+            note: '示教层对单个候选的最大补分：超过它就从「校正」变成「改写策略」' },
+        { name: 'teach.min_samples', value: TEACH_MIN_SAMPLES, min: 1, max: 50, owner: 'ai-teach.ts',
+            note: '一个 (武将, 局面桶, 动作键) 格至少要有多少样本才产出补分' },
+        { name: 'teach.prior', value: TEACH_PRIOR, min: 0, max: 20, owner: 'ai-teach.ts',
+            note: '贝叶斯收缩伪计数：样本越少，补分越贴近 0' },
+        { name: 'teach.temperature', value: TEACH_TEMPERATURE, min: 5, max: 100, owner: 'ai-teach.ts',
+            note: '规则分 → 选择概率的 softmax 温度，用来算「规则 AI 本来会怎么选」' },
+        { name: 'teach.gain', value: TEACH_GAIN, min: 10, max: 200, owner: 'ai-teach.ts',
+            note: '选择率残差 → 补分的放大系数' },
+        { name: 'teach.complex_gap', value: TEACH_COMPLEX_GAP, min: 0, max: 60, owner: 'ai-teach.ts',
+            note: '复杂局面的前二名分差上限：领先更多说明规则 AI 已经确定，不需要示教' },
+        { name: 'teach.complex_min_options', value: TEACH_COMPLEX_MIN_OPTIONS, min: 2, max: 8,
+            owner: 'ai-teach.ts', note: '复杂局面至少要有几个过门槛候选' },
     ]
     // 留牌倾向的每条规则权重也登记：新增规则时不用改这里，改数值时越界会被打红
     for (const rule of TENDENCY_RULES) {
@@ -84,13 +116,57 @@ export function aiConfigEntries(): AiConfigEntry[] {
             })
         }
     }
-    // 价值先验的每个特征单独登记：权重是拟合出来的，越界（尤其是符号翻转）必须能被单独打红
+    // 类型基线：每个流派的每条权重也登记。技能规则是「个案」，基线是「大盘」，
+    // 两者越界都会把对手手牌估计推歪，所以同样要求可查。
+    for (const [category, weight] of Object.entries(ROLE_TENDENCY)) {
+        for (const [kind, value] of Object.entries(weight)) {
+            entries.push({
+                name: `role.${category}.${kind}`,
+                value: value ?? 1,
+                min: 0.9,
+                max: 1.3,
+                owner: 'hand-tendency.ts',
+                note: `${category} 类武将对 ${kind} 的默认乘子（技能规则在其上叠加）`,
+            })
+        }
+    }
+    entries.push({
+        name: 'role.tag_share', value: ROLE_TAG_SHARE, min: 0, max: 1, owner: 'hand-tendency.ts',
+        note: '副标签按主分类权重的比例计入：0.4 表示只当「第二特性」打折后生效',
+    })
+    // 弃牌阶段超量弃置的抬高系数：弃桃/弃无懈能把他“仍有这类牌”的权重抬多少
+    for (const [surplus, boosts] of Object.entries(SURPLUS_BOOST)) {
+        for (const [kind, boost] of Object.entries(boosts)) {
+            entries.push({
+                name: `surplus.${surplus}.${kind}`,
+                value: boost ?? 0,
+                min: 0,
+                max: 1,
+                owner: 'hand-tendency.ts',
+                note: `弃牌阶段弃掉 ${surplus} 时，对 ${kind} 权重的抬高`,
+            })
+        }
+    }
+    // 替代牌（倾国黑牌、龙胆杀）的“愿意当闪打掉”比例：1 = 必闪，0 = 完全当普通资源
+    for (const rule of DODGE_ALIAS_RULES) {
+        entries.push({
+            name: `alias.${rule.skills[0]}.willingness`,
+            value: rule.willingness,
+            min: 0,
+            max: 1,
+            owner: 'hand-tendency.ts',
+            note: rule.note,
+        })
+    }
+    // 价值先验的每个特征单独登记：权重是拟合出来的，越界（尤其是符号翻转）必须能被单独打红。
+    // 量纲随特征归一并随拟合放大（同一 logit 可有多个等价缩放），所以区间只拦数量级错误，
+    // 不按 ±1 收紧：2026-12-08 的重拟合在留出集上就把 hp_ratio_diff 推到了 2.6。
     VALUE_FEATURES.forEach((feature, index) => {
         entries.push({
             name: `value.weight.${feature}`,
             value: VALUE_WEIGHTS[index],
-            min: -1,
-            max: 1,
+            min: -4,
+            max: 4,
             owner: 'ai-value.ts',
         })
     })

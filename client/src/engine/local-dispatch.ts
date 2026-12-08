@@ -32,14 +32,15 @@ import { pendingCtx } from './pending-context'
 import { exportMemory, importMemory, knownHand, poolView, type MemoryEntry } from './ai-memory'
 import { KEY_CARD_COUNTS } from './deck-meta'
 import { getGeneralById } from './generals'
-import { aiRespond, aiAct, describeOption, listPlayOptions, takeDraftTraces, takePlayTrace, takeSkillTrace } from './local-ai'
+import { aiRespond, aiAct, describeOption, listPlayOptions, optionKeyOfCard, takeDraftTraces, takePlayTrace, takeSkillTrace, type AiPlayOptionView } from './local-ai'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, createLocalMatch, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
 import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice, resumeStalledTurn } from './turn-manager'
 import { getRandomCursor, getRandomSeed, setRandomCursor, setRandomSeed } from './rng'
 import {
     beginMatchLog, captureSnapshot, exportCurrentMatchLog, finishMatchLog, recordDecision, recordMatchAction,
-    resumeMatchLog, type DecisionSnapshot, type MatchLogRecord,
+    resumeMatchLog, type DecisionCandidate, type DecisionSnapshot, type MatchLogRecord,
 } from './match-log'
+import { rebuildTeachTable, refreshTeachTable } from './teach-store'
 import { aiLandlordDraft } from '../modes/FightTheLandlord/landlord-draft'
 import {
     createLandlordMatch, landlordConfirmPick, landlordPickGeneral, landlordPointPick,
@@ -84,7 +85,7 @@ function actorId(state: GameState, payload?: { generalIndex?: number }): string 
     }
     const active = state.generals[state.activeGeneralIndex]
     if (active) return active.playerId
-    return state.activePlayerFaction === Faction.WARM ? state.warmPlayerId : state.coolPlayerId
+    return state.factionPlayerIds[state.activePlayerFaction]
 }
 
 /** 部署阶段：按所选武将归属推断是谁在部署 */
@@ -98,7 +99,7 @@ function deployFactionFor(state: GameState, ids: string[]): Faction {
     return Faction.WARM
 }
 
-/** AI 每步之间的停顿（毫秒）：正常 700（看清每一步）、快速 320（原有速度）、0 瞬时。
+/** AI 每步之间的停顿（毫秒）：正常 850（看清每一步）、快速 320（原有速度）、0 瞬时。
  *  取值来自玩家设置，改动时写回，重开不用重调。 */
 let paceMs = getSettings().pace
 let stepTimer: ReturnType<typeof setTimeout> | null = null
@@ -245,6 +246,8 @@ function initMatchStore(init: MatchStoreInit): void {
     store.setWinnerFaction(null)
     store.setError(null)
     store.clearSelection()
+    // 开局装载示教表：上一局结束时会重拟合，这里只负责把它挂到引擎上
+    refreshTeachTable()
     publish()
 }
 
@@ -520,12 +523,27 @@ export function dispatchLocalDeployGenerals(commander: string, flankA: string, f
 }
 
 export function dispatchLocalChooseActionUnit(data: C2S_ChooseActionUnit): void {
-    runHuman((state) => chooseActionUnit(state, actorId(state), data.unit, data.flankOrder),
-        { kind: 'choose_unit', payload: data })
+    runHuman((state) => {
+        // 爬塔按存活座次逐个行动，没有统率三军的行动单元选择
+        if (state.roomId === 'roguelike') return { error: '爬塔没有行动单元选择' }
+        return chooseActionUnit(state, actorId(state), data.unit, data.flankOrder)
+    }, { kind: 'choose_unit', payload: data })
 }
 
 export function dispatchLocalUseCard(data: C2S_UseCard): void {
-    runHuman((state) => handleUseCard(state, actorId(state), data), { kind: 'use_card', payload: data })
+    const state = activeGame
+    let shot: HumanPlayShot | null = null
+    if (state) {
+        try {
+            shot = captureHumanPlayShot(state, data)
+        } catch (err) {
+            console.warn('[local-dispatch] 玩家出牌决策快照失败，已跳过', err)
+        }
+    }
+    runHuman((current) => handleUseCard(current, actorId(current), data), { kind: 'use_card', payload: data },
+        (logFrom) => {
+            if (state && shot) recordHumanPlayShot(state, shot, logFrom)
+        })
 }
 
 export function dispatchLocalUseSkill(data: C2S_UseSkill): void {
@@ -582,6 +600,7 @@ export function dispatchLocalSurrender(): void {
     store.setWinnerFaction(winner)
     store.setGameState(toClientView(state, HUMAN_PLAYER_ID))
     finishMatchLog(winner)
+    rebuildTeachTable()
     clearResumeSave()
 }
 
@@ -643,6 +662,8 @@ function fillAiDraftByRule(state: GameState): void {
 function runHuman(
     action: (state: GameState) => { error: string } | void,
     meta?: { kind: string; payload?: unknown },
+    /** 动作成功结算后、界面推进前执行：此时对局日志还没落盘，能安全补写决策记录 */
+    after?: (logFrom: number) => void,
 ): void {
     const state = activeGame
     if (!state) return
@@ -669,8 +690,83 @@ function runHuman(
         publish()
         return
     }
+    if (after) after(logFrom)
     useGameStore.getState().setError(null)
     publish()
+}
+
+/**
+ * 玩家出牌决策的快照。
+ *
+ * 在动作执行**之前**取：候选分必须是规则 AI 的原始分（`listPlayOptions` 只收集不执行，
+ * 且示教层只在非 collect 路径生效），否则会拿示教后的分去拟合示教表，形成自证循环。
+ */
+interface HumanPlayShot {
+    seat: number
+    side: 'human' | 'hotseat'
+    snapshot: DecisionSnapshot
+    candidates: DecisionCandidate[]
+    chosen: DecisionCandidate | null
+}
+
+function captureHumanPlayShot(state: GameState, data: C2S_UseCard): HumanPlayShot | null {
+    if (state.phase !== GamePhase.PLAYING || state.turnPhase !== TurnPhase.ACTION) return null
+    if (state.negateWindow || state.pendingResponseQueue.length > 0) return null
+    // 转化（龙胆/武圣/活墨…）走技能通道，键名与技能绑定，不算这张牌本身的使用值
+    if (data.asSkill) return null
+    const seat = state.activeGeneralIndex
+    const active = state.generals[seat]
+    if (!active) return null
+    const card = active.hand.find((entry) => entry.id === data.cardId)
+    if (!card) return null
+    const snapshot = captureSnapshot(state)
+    let options: AiPlayOptionView[] = []
+    try {
+        options = listPlayOptions(state, active.playerId)
+    } catch (err) {
+        console.warn('[local-dispatch] 玩家出牌选项枚举失败，跳过示教记录', err)
+        return null
+    }
+    if (options.length < 2) return null
+    const chosenKey = optionKeyOfCard(state, seat, card, data.targetIndices ?? [])
+    const candidates: DecisionCandidate[] = options.map((option, index) => ({
+        id: option.key || `o${index + 1}`,
+        ruleId: option.key,
+        label: describeOption(option.key),
+        score: option.score,
+        finalScore: option.turnValue,
+        chosen: false,
+    }))
+    const chosen = chosenKey
+        ? (candidates.find((candidate) => candidate.ruleId === chosenKey) ?? null)
+        : null
+    if (chosen) chosen.chosen = true
+    return {
+        seat,
+        side: hotseatMode ? 'hotseat' : 'human',
+        snapshot,
+        candidates,
+        chosen,
+    }
+}
+
+/** 出牌成功后才写：被引擎拒绝的点击不算范例。示教记录出错不能影响对局本身 */
+function recordHumanPlayShot(state: GameState, shot: HumanPlayShot, logFrom: number): void {
+    try {
+        recordDecision(state, {
+            logFrom,
+            kind: 'play',
+            source: 'human',
+            side: shot.side,
+            seat: shot.seat,
+            snapshot: shot.snapshot,
+            candidates: shot.candidates,
+            chosen: shot.chosen,
+            logs: state.log.slice(logFrom).map((entry) => entry.text),
+        })
+    } catch (err) {
+        console.warn('[local-dispatch] 玩家出牌决策写入失败，已跳过', err)
+    }
 }
 
 function publish(): void {
@@ -703,8 +799,8 @@ function pushViewToStore(state: GameState): void {
         store.setGameState(toClientView(state, HUMAN_PLAYER_ID))
         return
     }
-    const warmView = toClientView(state, state.warmPlayerId)
-    const coolView = toClientView(state, state.coolPlayerId)
+    const warmView = toClientView(state, state.factionPlayerIds[Faction.WARM])
+    const coolView = toClientView(state, state.factionPlayerIds[Faction.COOL])
     store.setHotseatViews({ warm: warmView, cool: coolView })
     // 选将/部署阶段是单人操作，主视图跟随当前操作的阵营
     if (state.phase === GamePhase.GENERAL_PICK && !state.pickState?.waitingForPickYield) {
@@ -734,6 +830,7 @@ function finishIfOver(state: GameState): boolean {
         useGameStore.getState().setWinnerFaction(result.outcome === 'win' ? Faction.WARM : Faction.COOL)
         useGameStore.getState().setGameState(toClientView(state, HUMAN_PLAYER_ID))
         finishMatchLog(result.outcome === 'win' ? Faction.WARM : Faction.COOL)
+        rebuildTeachTable()
         clearResumeSave()
         active.onEnd(result)
         return true
@@ -745,8 +842,31 @@ function finishIfOver(state: GameState): boolean {
     state.phase = GamePhase.GAME_OVER
     useGameStore.getState().setWinnerFaction(over.winnerFaction ?? null)
     finishMatchLog(over.winnerFaction ?? null)
+    // 结算后重拟合示教表：本局的玩家出牌下一局就能用上
+    rebuildTeachTable()
     clearResumeSave()
     return true
+}
+
+/**
+ * 有动效的步骤要等动画走完再推进，否则下一步会把上一张牌的特效顶掉。
+ * 键是 FxEvent 的 kind；数值按各组动画的实际时长取（出牌引导线 300 + 停留 800 ≈ 1.1s）。
+ */
+const FX_HOLD: Record<string, number> = {
+    use: 1300,
+    skill: 1150,
+    damage: 700,
+    death: 1500,
+    // 响应牌（闪/杀/桃）只播一组逐帧，比“出牌”短：约 20 帧 × 40ms
+    respond: 900,
+}
+
+function holdForFx(state: GameState, sinceSeq: number): number {
+    const fresh = (state.fx ?? []).filter((e) => e.seq > sinceSeq)
+    // 一步里可能同时落下出牌与伤害动画，取最长的那档，别让后一个盖掉前一个
+    let hold = 0
+    for (const e of fresh) hold = Math.max(hold, FX_HOLD[e.kind] ?? 0)
+    return hold
 }
 
 /**
@@ -770,6 +890,7 @@ function runSteps(state: GameState, token: number): void {
             return
         }
         const logBefore = state.log.length
+        const fxSeqBefore = state.fxSeq ?? 0
         let advanced = false
         try {
             advanced = stepOnce(state)
@@ -792,7 +913,9 @@ function runSteps(state: GameState, token: number): void {
         if (visible) {
             reveal(state)
             if (paceMs > 0) {
-                stepTimer = setTimeout(() => runSteps(state, token), paceMs)
+                // 这一步带出牌/技能/阵亡动效时，停到动画播完再走下一步
+                const hold = Math.max(paceMs, holdForFx(state, fxSeqBefore))
+                stepTimer = setTimeout(() => runSteps(state, token), hold)
                 return
             }
         }

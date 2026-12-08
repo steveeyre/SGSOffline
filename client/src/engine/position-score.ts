@@ -1,5 +1,14 @@
 /**
- * 统率三军位置评分：把“武将能力”与“座位职责”拆开，供抓将、部署与复盘共用。
+ * 位置评分：把“武将能力”与“座位职责”拆开，供抓将、部署与复盘共用。
+ *
+ * 数据来源分两层：
+ * 1. **标签层**（默认）：`docs/武将标签/generals-tags.xlsx` 的十维能力向量 + 13 个座位权重，
+ *    由 `npm run tags:gen` 生成到 `general-tags.ts`。位置分 = 10 × Σ(w·d) / 40，
+ *    分母统一到 40 是为了让不同座位的位置分可以直接相加（布阵要枚举三人 × 三座位）。
+ * 2. **回退层**：标签层只接乱斗池（330 名）。统率三军三池的武将在表里有行（2026-12-06 补齐到 382 行），
+ *    但那 52 行的十维取自同源变体、没按本体重估，暂未接入评分，仍按七类定位 + 八维向量估算
+ *    （`position-roles.ts` 的 `ROLE_TRAITS` / `SLOT_OVERRIDE`）。回退层只在 `hasTags(id)` 为假时生效，
+ *    不会和标签层混算。
  *
  * 座位事实（引擎座次）：
  *   冷 A(0) → 冷主(1) → 冷 B(2) → 暖 B(3) → 暖主(4) → 暖 A(5)
@@ -23,10 +32,24 @@ import {
     type RoleTraits,
     type SlotKey,
 } from './position-roles'
+import {
+    TAG_SLOT_LABELS,
+    commanderGuardOf,
+    hasTags,
+    seatShapeOf,
+    tagAbilityOf,
+    tagSlotFit,
+    tagSlotScore,
+    type SeatShape,
+    type TagSlot,
+} from './tag-score'
 
 export type Position = 'commander' | 'flankA' | 'flankB'
 export type GeneralTraits = RoleTraits
-export type { PositionRole, SlotKey }
+export type { PositionRole, SlotKey, TagSlot }
+
+/** 标签层位置分的系数：分母统一到 40 后的 0–70 分压到 0–35，与回退层同量级 */
+export const TAG_POSITION_SCALE = 0.5
 
 export interface PositionContext {
     faction: Faction
@@ -41,11 +64,18 @@ export interface PositionContext {
      * 即假设对手会摆出最克我方的座次，用于布阵阶段的 minimax。
      */
     matchupModel?: 'average' | 'worst'
+    /**
+     * 显式座位：欢乐成双 / 斗地主这类“座位固定、不部署”的模式用。
+     * 缺省时按 faction + position 推统率三军的六个座位。
+     */
+    slot?: TagSlot
 }
 
 export interface PositionScore {
     position: Position
-    slot: SlotKey
+    slot: TagSlot
+    /** tags：用 xlsx 标签表；traits：表里没有该武将时的八维回退 */
+    source: 'tags' | 'traits'
     role: PositionRole
     total: number
     base: number
@@ -56,6 +86,8 @@ export interface PositionScore {
     matchup: number
     faction: number
     reasons: string[]
+    /** 表内口径的位置分（0–100），回退层为 undefined */
+    tagScore?: number
 }
 
 export interface DeploymentScore {
@@ -124,8 +156,8 @@ export const GENERAL_TRAIT_ADJUST: ReadonlyArray<readonly [string, Partial<Gener
     ['fazheng_jie', { support: 1.5 }],
     // 界曹植：落英收的是「其他角色」判定 / 弃置进弃牌堆的牌（含队友的梅花无懈），是团队牌流；本身没有限制对手的手段（§3.1-5）
     ['caozhi_jie', { support: 1.5, control: -1 }],
-    // 张翼-竞：殿军每回合自伤 1 点换一个额外出牌阶段（真多刀），亢锐再把首次受伤转成摸 1 / 下一刀 +1（§13.1）
-    ['zhangyi_jing', { offense: 2, tempo: 1, survive: -1 }],
+    // SP张翼：殿军每回合自伤 1 点换一个额外出牌阶段（真多刀），亢锐再把首次受伤转成摸 1 / 下一刀 +1（§13.1）
+    ['zhangyi_sp', { offense: 2, tempo: 1, survive: -1 }],
     // 族吴苋：贵相把第 X 个阶段改写为出牌阶段，同样是真多刀（§13.1）
     ['wuxian_zu', { offense: 1.5, tempo: 1 }],
     // 李肃：利熏①把伤害存成「珠」，②在出牌阶段开始按珠数弃牌 / 失血 —— 是延迟付账，不是真免伤（§3.2-26、§12.4）
@@ -249,7 +281,7 @@ export const POSITION_BASE: Record<SlotKey, number> = {
     warmFlankB: 2.5,
 }
 
-function slotText(slot: SlotKey): string {
+function seatText(slot: TagSlot): string {
     switch (slot) {
         case 'coldCommander': return '冷主帅：先手限制暖二连，控制/阻断/防御优先'
         case 'coldFlankA': return '冷先手边锋：建立冷方连续行动，输出/控制优先'
@@ -257,7 +289,26 @@ function slotText(slot: SlotKey): string {
         case 'warmCommander': return '暖主帅：最后行动，回合外支援/保护优先'
         case 'warmFlankA': return '暖后手边锋：收尾并配合暖二连'
         case 'warmFlankB': return '暖先手边锋：直接击杀冷主或破坏冷边锋'
+        case 'pairSeat1': return '欢乐成双 1 号位：先手压制，回合内牌差与控制并重'
+        case 'pairSeat2': return '欢乐成双 2 号位：承伤位，生存权重最高'
+        case 'pairSeat3': return '欢乐成双 3 号位：爆发位，牌差与输出并重'
+        case 'pairSeat4': return '欢乐成双 4 号位：续航位，生存与配合供给并重'
+        case 'landlord': return '斗地主地主：单核，牌差与伤害权重最高'
+        case 'farmerFirst': return '斗地主农民先动：压制与承伤均衡'
+        case 'farmerSecond': return '斗地主农民后动：收尾与持续输出'
     }
+}
+
+/**
+ * 对位用的四项能力：有标签读标签（O/C/S/G），没有标签回退八维向量。
+ * `matchupModel: 'worst'` 取对手每一项的最大值——公式里除己方 offense/guard 外都是减项，
+ * 取最大值就是对我方最不利的一手。
+ */
+function abilityOf(def: GeneralDefinition) {
+    const tagged = tagAbilityOf(def.id)
+    if (tagged) return tagged
+    const traits = traitsOf(def)
+    return { offense: traits.offense, control: traits.control, survive: traits.survive, support: traits.support }
 }
 
 function positionFit(
@@ -265,19 +316,37 @@ function positionFit(
     position: Position,
     ctx: PositionContext,
 ): PositionScore {
-    const traits = traitsOf(def)
     const role = roleOfGeneral(def.id)
-    const slot = slotOf(ctx.faction, position)
-    const weights = POSITION_WEIGHTS[slot]
+    const slot: TagSlot = ctx.slot ?? slotOf(ctx.faction, position)
+    const shape: SeatShape = seatShapeOf(slot)
+    const tagged = hasTags(def.id)
 
+    let base = 0
     let traitFit = 0
-    for (const key of Object.keys(weights) as Array<keyof GeneralTraits>) {
-        traitFit += traits[key] * weights[key]
-    }
-    traitFit *= POSITION_TRAIT_SCALE
+    let roleBias = 0
+    let override = 0
+    let tagScore: number | undefined
+    const reasons: string[] = [seatText(slot), `定位：${POSITION_ROLE_LABEL[role]}`]
 
-    const roleBias = ROLE_SLOT_BIAS[role]?.[slot] ?? 0
-    const override = SLOT_OVERRIDE[def.id]?.[slot] ?? 0
+    if (tagged) {
+        // 标签层：位置分直接来自 xlsx（分母统一到 40，便于跨座位相加）
+        tagScore = tagSlotScore(def.id, slot)
+        traitFit = (tagSlotFit(def.id, slot) ?? 0) * TAG_POSITION_SCALE
+        reasons.push(`标签位置分 ${tagScore!.toFixed(1)}/100（${TAG_SLOT_LABELS[slot]}）`)
+    } else {
+        // 回退层：表里没有的武将（2013 / 平衡池）按定位八维估算
+        const legacySlot = slotOf(ctx.faction, position)
+        const traits = traitsOf(def)
+        const weights = POSITION_WEIGHTS[legacySlot]
+        for (const key of Object.keys(weights) as Array<keyof GeneralTraits>) {
+            traitFit += traits[key] * weights[key]
+        }
+        traitFit *= POSITION_TRAIT_SCALE
+        base = POSITION_BASE[legacySlot]
+        roleBias = ROLE_SLOT_BIAS[role]?.[legacySlot] ?? 0
+        override = SLOT_OVERRIDE[def.id]?.[legacySlot] ?? 0
+        reasons.push('表内无此武将，按定位八维回退')
+    }
 
     let synergy = 0
     for (const mate of ctx.team ?? []) {
@@ -289,27 +358,26 @@ function positionFit(
     let matchup = 0
     const rival = ctx.rival ?? []
     if (rival.length > 0) {
-        const rivalTraits = rival.map((g) => traitsOf(g))
-        // 公式里除自己的 offense 外都是减项，所以对手每一项取最大值就是对我方最不利的一手
-        const pick = (key: keyof GeneralTraits) => ctx.matchupModel === 'worst'
-            ? Math.max(...rivalTraits.map((t) => t[key]))
-            : rivalTraits.reduce((sum, t) => sum + t[key], 0) / rivalTraits.length
-        if (position === 'commander') {
-            const guard = ctx.faction === Faction.COOL ? traits.control : traits.support
-            matchup = clamp((guard + traits.survive - pick('offense')) * 0.12, -2, 2)
-        } else if (slot === 'coldFlankA' || slot === 'warmFlankB') {
-            matchup = clamp((traits.offense - pick('survive')) * 0.25, -2.5, 2.5)
+        const rivalAbilities = rival.map(abilityOf)
+        const pick = (key: 'offense' | 'survive' | 'control') => ctx.matchupModel === 'worst'
+            ? Math.max(...rivalAbilities.map((t) => t[key]))
+            : rivalAbilities.reduce((sum, t) => sum + t[key], 0) / rivalAbilities.length
+        const self = abilityOf(def)
+        if (shape === 'commander') {
+            const guard = commanderGuardOf(slot) === 'control' ? self.control : self.support
+            matchup = clamp((guard + self.survive - pick('offense')) * 0.12, -2, 2)
+        } else if (shape === 'firstFlank') {
+            matchup = clamp((self.offense - pick('survive')) * 0.25, -2.5, 2.5)
         } else {
             matchup = clamp(
-                (traits.offense + traits.control * 0.5 - pick('survive') - pick('control') * 0.5) * 0.18,
+                (self.offense + self.control * 0.5 - pick('survive') - pick('control') * 0.5) * 0.18,
                 -2.5,
                 2.5,
             )
         }
     }
 
-    const total = POSITION_BASE[slot] + traitFit + roleBias + override + synergy + matchup
-    const reasons = [slotText(slot), `定位：${POSITION_ROLE_LABEL[role]}`]
+    const total = base + traitFit + roleBias + override + synergy + matchup
     if (roleBias !== 0) reasons.push(`定位适配 ${roleBias > 0 ? '+' : ''}${roleBias}`)
     if (override > 0) reasons.push(`位置先验 +${override}`)
     if (override < 0) reasons.push(`位置先验 ${override}`)
@@ -321,9 +389,10 @@ function positionFit(
     return {
         position,
         slot,
+        source: tagged ? 'tags' : 'traits',
         role,
         total,
-        base: POSITION_BASE[slot],
+        base,
         traitFit,
         roleBias,
         override,
@@ -331,6 +400,7 @@ function positionFit(
         matchup,
         faction: 0,
         reasons,
+        tagScore,
     }
 }
 

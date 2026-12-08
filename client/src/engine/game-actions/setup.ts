@@ -10,6 +10,19 @@ import { addLog } from '../game-state'
 import { getGeneralById, getGeneralName, getMatchGeneralPool } from '../generals'
 import { randomInt } from '../rng'
 import { KINGDOM_NAMES, hasSkill } from './base'
+import { maybeFanxinGameStart, maybeYihunChoose } from './brawl28-skills'
+import { applyKuangbaoGameStart } from './brawl29-skills'
+
+/**
+ * 乱斗池开局询问：狂暴（神吕布）的 2 枚“暴怒”、燔心（SP诸葛亮）指定获得
+ * 【狂暴】【无谋】的角色、役魂（界左慈）选择花色。
+ * 狂暴先于燔心：两者都发标记，先发的是武将牌上的固有部分。
+ */
+export function triggerBrawl28GameStart(state: GameState): void {
+    applyKuangbaoGameStart(state)
+    maybeFanxinGameStart(state)
+    maybeYihunChoose(state)
+}
 
 /** 述志（界曹操）：游戏开始时，将【清正】或【奸雄】之一修改为限定技 */
 export function triggerShuzhiChoose(state: GameState): void {
@@ -106,8 +119,33 @@ export function triggerKingdomChoose(state: GameState): void {
     }
 }
 
-/** 盈门（界许劭）：“剩余武将牌堆” = 本局武将池中排除已上场、且尚未成为“访客”的武将 */
-function yingmenPool(state: GameState, owner: GeneralInstance): string[] {
+/**
+ * 先辅（戏志才）：锁定技，游戏开始时选择一名其他角色。
+ * 必须真正从开局就询问：挂在自己的回合开始会让非先手戏志才整局都没有对象。
+ */
+export function triggerXianfuChooseAll(state: GameState): void {
+    for (let i = 0; i < state.generals.length; i++) {
+        const general = state.generals[i]
+        if (!general.alive || !hasSkill(general, 'xizhicai_xianfu') || general.xianfuIndex !== undefined) continue
+        const candidates = state.generals
+            .map((g, j) => (g.alive && j !== i ? j : -1))
+            .filter((j) => j >= 0)
+        if (candidates.length === 0) continue
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_CHOOSE_TARGET,
+            targetGeneralIndex: i,
+            context: {
+                skillId: 'xizhicai_xianfu',
+                skillName: '先辅',
+                description: '选择一名其他角色：其受到伤害或回复体力后，你受到等量伤害或回复等量体力',
+                candidateIndices: candidates,
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】【先辅】选择一名其他角色`)
+    }
+}
+
+/** 盈门（界许劭）：“剩余武将牌堆” = 本局武将池中排除已上场、且尚未成为“访客”的武将 */function yingmenPool(state: GameState, owner: GeneralInstance): string[] {
     const pool = getMatchGeneralPool(state)
     const inPlay = new Set(state.generals.map(g => g.generalId))
     const taken = new Set(owner.yingmenVisitors ?? [])

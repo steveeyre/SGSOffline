@@ -20,6 +20,7 @@ import { pendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha } from '../skill-state'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { hasSkill, recoverHp } from './base'
+import { registerDyingAskHook } from './dying-hooks'
 import { triggerDamagePassiveSkills, triggerJuejing } from './damage-triggers'
 
 export interface XiahourongSkillDeps {
@@ -141,3 +142,6 @@ const confirmFenjianPeach: ResponseHandler = (state, general, pending, data) => 
     }
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xiahourong_fenjian', confirmFenjianPeach)
+
+// 濒死求桃段：奋剑②（夏侯荣）视为使用一张【桃】
+registerDyingAskHook(10, (state, target, askOrder) => askFenjianPeach(state, target, askOrder))

@@ -94,6 +94,8 @@ export interface SkillTurnContext {
     roundNumber?: number
     /** 传入后会额外判定「完杀」这类依赖整局状态的失效 */
     state?: GameState
+    /** 当前阶段键（currentPhaseKey）；「每阶段限一次」的技能靠它判断次数是否属于本阶段 */
+    phaseKey?: string
 }
 
 /**
@@ -151,10 +153,98 @@ export function isSkillSuppressedByWansha(state: GameState, general: GeneralInst
 }
 
 /**
+ * 「按次数用完」的主动技 → 不可发动原因。
+ *
+ * 这些技能的计数器没有写进 skillsUsedThisTurn（有的按回合序号、有的按阶段键、
+ * 有的带追加次数），界面按钮与 AI 候选只读 skillsUsedThisTurn 就会一直以为还能用，
+ * 于是出现「按钮亮着、点下去必定被拒」。结算分支仍是权威，这里把同一份状态
+ * 投影成一行判定，供按钮与 skillUseInfo 共用。
+ */
+const USAGE_EXHAUSTED_BLOCKERS: Array<{
+    skillId: string
+    reason: (g: GeneralInstance, ctx: SkillTurnContext) => string | undefined
+}> = [
+    {
+        // 三陈（杜预）：出牌阶段限一次；弃牌类别均不同时由结算分支退回次数
+        skillId: 'duyu_sanchen',
+        reason: (g, ctx) => {
+            const key = phaseKeyOf(ctx)
+            if (key === undefined || g.sanchenPhaseKey !== key) return undefined
+            return (g.sanchenUsed ?? 0) >= 1 + (g.sanchenBonus ?? 0) ? '本阶段【三陈】已发动' : undefined
+        },
+    },
+    {
+        // 破竹（杜预）：未造成伤害则本回合失效
+        skillId: 'duyu_pozhou',
+        reason: (g, ctx) => g.pozhouDisabledTurn !== undefined && g.pozhouDisabledTurn === ctx.turnSerial
+            ? '本回合【破竹】已失效' : undefined,
+    },
+    { skillId: 'caimao_zuolian', reason: (g) => (g.zuolianUsesPhase ?? 0) > 0 ? '本阶段【佐练】已发动' : undefined },
+    { skillId: 'yangqiu_saojian', reason: (g) => g.saojianUsed === true ? '本阶段【扫奸】已发动' : undefined },
+    {
+        skillId: 'zhurong_sp_manhou',
+        reason: (g, ctx) => g.manhouTurn !== undefined && g.manhouTurn === ctx.turnSerial
+            ? '本回合【蛮后】已发动' : undefined,
+    },
+    {
+        // 离论（族王广）：用阶段键判断，额外出牌阶段可以再发动
+        skillId: 'wangguang_zu_lilun',
+        reason: (g, ctx) => {
+            const key = phaseKeyOf(ctx)
+            return key !== undefined && g.lilunPhaseKey === key ? '本阶段【离论】已发动过' : undefined
+        },
+    },
+    {
+        // 青囊（界华佗）：弃红牌可在本阶段再发动一次，弃非红牌本阶段即用完
+        skillId: 'huatuo_qingnang',
+        reason: (g, ctx) => generalHasSkill(g, 'huatuo_jie_qingnang')
+            && g.qingnangTurn !== undefined && g.qingnangTurn === ctx.turnSerial && !g.qingnangRepeat
+            ? '本阶段已使用过【青囊】' : undefined,
+    },
+    // ── 乱斗池第八批 ──
+    {
+        // 醉锋（谋周瑜）：出牌阶段限 X 次（X = 体力上限）
+        skillId: 'zhouyu_mou_zuifeng',
+        reason: (g) => g.skillsUsedThisTurn.includes('__zuifeng_blocked__')
+            ? '本回合【醉锋】已失效'
+            : (g.zuifengUsesPhase ?? 0) >= g.maxHp ? '本阶段【醉锋】已用满次数' : undefined,
+    },
+    {
+        // 奇袭（SP甘宁）：基础 1 次 + 首次发动后本回合进弃牌堆的黑色牌数
+        skillId: 'ganning_sp_qixi',
+        reason: (g, ctx) => {
+            const extra = g.qixiBaseline === undefined || !ctx.state
+                ? 0
+                : ctx.state.discard
+                    .slice(Math.min(g.qixiBaseline, ctx.state.discard.length))
+                    .filter((c) => c.suit === 'spade' || c.suit === 'club').length
+            return (g.qixiUsedThisTurn ?? 0) >= 1 + extra ? '本回合【奇袭】已用尽' : undefined
+        },
+    },
+    {
+        // 尊谏（星诸葛瑾）：每个花色每阶段限一次；手牌数全场唯一最多后本回合失效
+        skillId: 'zhugejin_xing_zunjian',
+        reason: (g, ctx) => g.zunjianDisabledTurn !== undefined && g.zunjianDisabledTurn === ctx.turnSerial
+            ? '本回合【尊谏】已失效'
+            : (g.zunjianSuitsPhase ?? []).length >= 4 ? '本阶段【尊谏】各花色已用尽' : undefined,
+    },
+    {
+        // 振翼（势赵云）：出牌阶段限两次
+        skillId: 'zhaoyun_shi_zhenyi',
+        reason: (g) => (g.zhenyiUsesPhase ?? 0) >= 2 ? '本阶段【振翼】已用满两次' : undefined,
+    },
+]
+
+/** 次数判定要阶段键（额外出牌阶段可再用）；调用方没给阶段键时退化为「不判定」 */
+function phaseKeyOf(ctx: SkillTurnContext): string | undefined {
+    return ctx.phaseKey
+}
+
+/**
  * 这个技能现在能不能发动；能发动返回 undefined，不能则返回可展示的原因。
  *
- * 只覆盖「持有但暂时失效」这一类，不判次数（限一次 / 限定技由各技能与
- * skillsUsedThisTurn、usedLimitedSkills 自行判断）。
+ * 覆盖「持有但暂时失效」与「次数已用完」两类；通用的限一次 / 限定技
+ * 仍由各技能与 skillsUsedThisTurn、usedLimitedSkills 自行判断。
  */
 export function skillBlockedReason(
     general: GeneralInstance,
@@ -185,7 +275,7 @@ export function skillBlockedReason(
 
     const base = skillBaseId(skillId)
     // 镇胆（闪赵云）：每轮结束时摸牌后本轮失效
-    if (base === 'shanzhaoyun_zhendan'
+    if (base === 'zhaoyun_shan_zhendan'
         && general.zhendanDisabledRound !== undefined
         && general.zhendanDisabledRound === (ctx.roundNumber ?? 0)) {
         return '本轮【镇胆】已失效'
@@ -198,6 +288,11 @@ export function skillBlockedReason(
         if (skillBaseId(blocker.skillId) !== base) continue
         const turn = blocker.turn(general)
         if (turn !== undefined && turn === (ctx.turnSerial ?? 0)) return blocker.reason
+    }
+    for (const blocker of USAGE_EXHAUSTED_BLOCKERS) {
+        if (skillBaseId(blocker.skillId) !== base) continue
+        const reason = blocker.reason(general, ctx)
+        if (reason) return reason
     }
     if (ctx.state && isNonLockedSkill(general, skillId)
         && isSkillSuppressedByWansha(ctx.state, general)) {

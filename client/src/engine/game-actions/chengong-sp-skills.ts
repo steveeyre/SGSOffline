@@ -10,6 +10,7 @@
  *
  * 依赖方向：只用状态位与询问，不 import index.ts。
  */
+import { registerHandCardGate } from './legal-gates'
 import { BasicCardName, Card, CardCategory, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
@@ -39,6 +40,8 @@ export function xiaceHandCardBlocked(
     if (usedId === card.id) return undefined
     return '【狭策】：本阶段只能使用一张手牌'
 }
+
+registerHandCardGate('xiace', xiaceHandCardBlocked)
 
 /** 记下本阶段用过的那一张手牌；之后重复使用同一张牌不再改动 */
 export function noteXiaceHandCardUsed(
@@ -115,12 +118,20 @@ export function maybeChengongSpMangfu(state: GameState, active: GeneralInstance)
         if (owner.chengongMangfuTurn === state.turnSerial) continue
         if (state.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'chengong_sp_mangfu'
             && pendingCtx(p).mangfuVictimIndex === activeIdx)) continue
+        // 获得张数由发动者选择（至多两张），不能默认拿满
+        const mangfuOptions = active.hand.length >= 2
+            ? [
+                { action: 'take2', label: '获得两张手牌，发动两次“设伏”' },
+                { action: 'take1', label: '获得一张手牌，发动一次“设伏”' },
+            ]
+            : [{ action: 'take1', label: '获得一张手牌，发动一次“设伏”' }]
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: indexOfGeneral(state, owner),
             context: {
                 skillId: 'chengong_sp_mangfu', skillName: '莽伏',
                 description: `获得【${getGeneralName(active)}】至多两张手牌并发动等量次“设伏”；本回合结束时移去你的剩余“伏兵”并失去等量体力`,
+                options: mangfuOptions,
                 mangfuVictimIndex: activeIdx,
                 prepSkill: true,
             },
@@ -131,16 +142,18 @@ export function maybeChengongSpMangfu(state: GameState, active: GeneralInstance)
     return false
 }
 
-/** 莽伏：确认后随机获得至多两张手牌（与突袭同一口径），再发动等量次“设伏” */
+/** 莽伏：确认后按所选张数随机获得手牌（与突袭同一口径），再发动等量次“设伏” */
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengong_sp_mangfu', (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const victim = state.generals[(ctx.mangfuVictimIndex as number) ?? -1]
-    if (String(data.action ?? '') !== 'confirm' || !victim?.alive || victim.hand.length === 0) {
+    const action = String(data.action ?? '')
+    const want = action === 'take2' ? 2 : action === 'take1' ? 1 : 0
+    if (want === 0 || !victim?.alive || victim.hand.length === 0) {
         resumeAfterMangfu(state)
         return
     }
-    const take = Math.min(2, victim.hand.length)
+    const take = Math.min(want, victim.hand.length)
     const gained: Card[] = []
     for (let i = 0; i < take; i += 1) {
         const idx = randomInt(victim.hand.length)
@@ -210,7 +223,14 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'chengong_sp_xiace', (st
     state.pendingResponseQueue.shift()
     const target = state.generals[targetIdx]
     if (!target?.alive) return
-    target.xiaceAwait = true
-    target.xiaceOwnerIndex = indexOfGeneral(state, general)
+    if (targetIdx === indexOfGeneral(state, general)) {
+        // 指定自己：本回合的出牌阶段就是“下个出牌阶段”，立即装上限制
+        target.xiaceAwait = false
+        target.xiaceTurn = state.turnSerial
+        target.xiaceCardId = undefined
+    } else {
+        target.xiaceAwait = true
+        target.xiaceOwnerIndex = indexOfGeneral(state, general)
+    }
     addLog(state, `【${getGeneralName(general)}】【狭策】令【${getGeneralName(target)}】的下个出牌阶段只能使用一张手牌`)
 })

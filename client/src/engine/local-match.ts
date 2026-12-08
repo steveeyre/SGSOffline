@@ -11,8 +11,9 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { createDeck, getDeckPreference, shuffleDeck } from './cards'
+import { deckMetaFromDeck } from './deck-meta'
 import { addLog, createGeneralInstance } from './game-state'
-import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, refillYingmenVisitors } from './game-actions/setup'
+import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerBrawl28GameStart } from './game-actions/setup'
 import { initCangzhuoRecords } from './game-actions/new-brawl-skills'
 import { initXujingShangyu } from './game-actions/brawl6-skills'
 import { initChengfanMarks } from './game-actions/brawl10-skills'
@@ -53,8 +54,10 @@ export function createLocalMatch(
         skillLimitRule,
         weaponEnhance,
         players: { [HUMAN_PLAYER_ID]: human, [ai.id]: ai },
-        warmPlayerId: humanSide === Faction.WARM ? HUMAN_PLAYER_ID : AI_PLAYER_ID,
-        coolPlayerId: humanSide === Faction.COOL ? HUMAN_PLAYER_ID : (hotseat ? HUMAN2_PLAYER_ID : AI_PLAYER_ID),
+        factionPlayerIds: {
+            [Faction.WARM]: humanSide === Faction.WARM ? HUMAN_PLAYER_ID : AI_PLAYER_ID,
+            [Faction.COOL]: humanSide === Faction.COOL ? HUMAN_PLAYER_ID : (hotseat ? HUMAN2_PLAYER_ID : AI_PLAYER_ID),
+        },
         pickState: {
             pool: shuffleInPlace([...getGeneralPool(poolVersion)]).slice(0, 16),
             pickStep: 0,
@@ -210,7 +213,7 @@ export function localDeployGenerals(
     const deployState = state.deployState
     const pick = state.pickState
     if (!deployState || !pick || state.phase !== GamePhase.DEPLOY) return { error: '不在部署阶段' }
-    const playerId = faction === Faction.WARM ? state.warmPlayerId : state.coolPlayerId
+    const playerId = state.factionPlayerIds[faction]
     const picked = faction === Faction.WARM ? pick.warmPicked : pick.coolPicked
     const ids = [commanderId, flankAId, flankBId]
     for (const id of ids) {
@@ -240,7 +243,9 @@ export function localDeployGenerals(
                 g.hp += 1
             }
         }
-        state.deck = shuffleDeck(createDeck(getDeckPreference()))
+        const deck = createDeck(getDeckPreference())
+        state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }
+        state.deck = shuffleDeck(deck)
         // 怀橘（陆绩）：游戏开始时获得3个“橘”
         for (const general of state.generals) {
             const def = getGeneralById(general.generalId)
@@ -250,7 +255,7 @@ export function localDeployGenerals(
                 addLog(state, `【${def.name}】发动【怀橘】，获得3个“橘”`)
             }
             // 袭爵（张虎乐綝）：游戏开始时获得4个“爵”
-            if (def?.skills.some((s) => s.id === 'zhanghulelin_xijue')) {
+            if (def?.skills.some((s) => s.id === 'zhanghuyuechen_xijue')) {
                 general.jueMarks = 4
                 addLog(state, `【${def.name}】发动【袭爵】，获得4个“爵”`)
             }
@@ -304,7 +309,11 @@ export function localDeployGenerals(
         triggerShuzhiChoose(state)
         // 巧计（界貂蝉）：游戏开始时从【离间】【离魂】中选择一个获得
         triggerQiaojiChoose(state)
-        // 势力技武将（闪张辽 / 闪张郃 / 承许攸）：开局选定势力
+        // 先辅（戏志才）：游戏开始时选择一名其他角色
+        triggerXianfuChooseAll(state)
+        // 乱斗池第八批：燔心（SP诸葛亮）指定对象、役魂（界左慈）选择花色
+        triggerBrawl28GameStart(state)
+        // 势力技武将（闪张辽 / 闪张郃 / SP许攸）：开局选定势力
         triggerKingdomChoose(state)
         // 藏拙（界卧龙诸葛）：游戏开始时记录牌名
         initCangzhuoRecords(state)

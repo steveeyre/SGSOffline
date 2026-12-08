@@ -19,6 +19,7 @@ import {
     hasSkill, indexOfGeneral, isLimitedSkillSpent, sameClan,
 } from './base'
 import { askSkill, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
+import { registerDamageAftershock } from './damage-aftershock'
 
 export interface NewBrawlSkillDeps {
     handleBasicCard: (...args: any[]) => any
@@ -226,22 +227,22 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangyun_zu_mingjie_reus
 // ─────────────────────────────────────────────────────────────
 
 /** 平讨（闪孙坚）：令一名其他角色二选一 */
-function runShansunjianPingtao(
+function runSunjianShanPingtao(
     state: GameState,
     general: GeneralInstance,
     data: { targetIndices?: number[] },
 ): { error: string } | void {
-    if (!hasSkill(general, 'shansunjian_pingtao')) return { error: '你没有此技能' }
-    if (general.skillsUsedThisTurn.includes('shansunjian_pingtao')) return { error: '本回合已发动过【平讨】' }
+    if (!hasSkill(general, 'sunjian_shan_pingtao')) return { error: '你没有此技能' }
+    if (general.skillsUsedThisTurn.includes('sunjian_shan_pingtao')) return { error: '本回合已发动过【平讨】' }
     const targetIdx = (data.targetIndices ?? [])[0]
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
-    general.skillsUsedThisTurn.push('shansunjian_pingtao')
+    general.skillsUsedThisTurn.push('sunjian_shan_pingtao')
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: targetIdx,
         context: {
-            skillId: 'shansunjian_pingtao_choice',
+            skillId: 'sunjian_shan_pingtao_choice',
             skillName: '平讨',
             description: '选择一项',
             options: [
@@ -252,9 +253,9 @@ function runShansunjianPingtao(
         },
     })
 }
-registerSkillHandler('shansunjian_pingtao', runShansunjianPingtao)
+registerSkillHandler('sunjian_shan_pingtao', runSunjianShanPingtao)
 
-const respondShansunjianPingtao: ResponseHandler = (state, general, pending, data) => {
+const respondSunjianShanPingtao: ResponseHandler = (state, general, pending, data) => {
     const ctx = (pending as { context: Record<string, unknown> }).context
     state.pendingResponseQueue.shift()
     const ownerIdx = ctx.pingtaoOwnerIndex as number | undefined
@@ -281,22 +282,22 @@ const respondShansunjianPingtao: ResponseHandler = (state, general, pending, dat
     owner.pingtaoExtraTargets = (owner.pingtaoExtraTargets ?? 0) + 1
     addLog(state, `【${getGeneralName(general)}】交给【${getGeneralName(owner)}】${cardFullName(detached)}，其本回合下一张【杀】可多指定一个目标`)
 }
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'shansunjian_pingtao_choice', respondShansunjianPingtao)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunjian_shan_pingtao_choice', respondSunjianShanPingtao)
 
 /** 绝烈（闪孙坚）：使用【杀】指定目标后，可弃置至多X张牌，令目标角色共弃置等量牌；体力值或手牌数最小时此【杀】伤害+1 */
-export function maybeShansunjianJuelie(
+export function maybeSunjianShanJuelie(
     state: GameState,
     general: GeneralInstance,
     card: Card,
     targets: GeneralInstance[],
 ): void {
-    if (!hasSkill(general, 'shansunjian_juelie') || !isSlashLikeCard(card)) return
+    if (!hasSkill(general, 'sunjian_shan_juelie') || !isSlashLikeCard(card)) return
     const alive = targets.filter(t => t.alive && t !== general)
     if (alive.length === 0) return
     const x = Math.min(general.hp, general.hand.length
         + Object.values(general.equip).filter(Boolean).length)
     if (x <= 0) return
-    askSkill(state, general, 'shansunjian_juelie', '绝烈',
+    askSkill(state, general, 'sunjian_shan_juelie', '绝烈',
         `弃置至多${x}张牌，令目标角色共弃置等量牌；若你的体力值或手牌数最小，此【杀】伤害+1`,
         {
             juelieCardId: card.id,
@@ -308,7 +309,7 @@ export function maybeShansunjianJuelie(
 const ctxOf = (pending: unknown): Record<string, unknown> =>
     (pending as { context: Record<string, unknown> }).context
 
-const confirmShansunjianJuelie: ResponseHandler = (state, general, pending) => {
+const confirmSunjianShanJuelie: ResponseHandler = (state, general, pending) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
     const max = (ctx.juelieMax as number | undefined) ?? 0
@@ -317,7 +318,7 @@ const confirmShansunjianJuelie: ResponseHandler = (state, general, pending) => {
         ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
     ]
     if (max <= 0 || ids.length === 0) return
-    deps.askPickCard(state, general, 'shansunjian_juelie_pick', '绝烈',
+    deps.askPickCard(state, general, 'sunjian_shan_juelie_pick', '绝烈',
         `弃置至多${max}张牌`, {
             count: max,
             mode: 'discard',
@@ -329,9 +330,9 @@ const confirmShansunjianJuelie: ResponseHandler = (state, general, pending) => {
             },
         })
 }
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'shansunjian_juelie', confirmShansunjianJuelie)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunjian_shan_juelie', confirmSunjianShanJuelie)
 
-const pickShansunjianJuelie: ResponseHandler = (state, general, pending, data) => {
+const pickSunjianShanJuelie: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
     const max = (ctx.juelieMax as number | undefined) ?? 0
@@ -361,20 +362,20 @@ const pickShansunjianJuelie: ResponseHandler = (state, general, pending, data) =
     if (bonus && ctx.juelieCardId) general.juelieBonusCardId = ctx.juelieCardId as string
     addLog(state, `【${getGeneralName(general)}】【绝烈】弃置${discarded}张牌，目标共弃置等量牌${bonus ? '，此【杀】伤害+1' : ''}`)
 }
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'shansunjian_juelie_pick', pickShansunjianJuelie)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'sunjian_shan_juelie_pick', pickSunjianShanJuelie)
 
 // ─────────────────────────────────────────────────────────────
 // 闪朱儁
 // ─────────────────────────────────────────────────────────────
 
 /** 分敌（闪朱儁）：使用【杀】指定唯一目标后，展示其至多X张手牌（展示哪几张由你选） */
-export function maybeShanzhujunFendi(
+export function maybeZhujunShanFendi(
     state: GameState,
     general: GeneralInstance,
     card: Card,
     targets: GeneralInstance[],
 ): void {
-    if (!hasSkill(general, 'shanzhujun_fendi') || !isSlashLikeCard(card)) return
+    if (!hasSkill(general, 'zhujun_shan_fendi') || !isSlashLikeCard(card)) return
     const alive = targets.filter(t => t.alive && t !== general)
     if (alive.length !== 1) return
     const target = alive[0]
@@ -382,7 +383,7 @@ export function maybeShanzhujunFendi(
     general.fendiSlashId = card.id
     general.fendiTargetIndex = state.generals.indexOf(target)
     general.fendiCardIds = []
-    askSkill(state, general, 'shanzhujun_fendi', '分敌',
+    askSkill(state, general, 'zhujun_shan_fendi', '分敌',
         `展示【${getGeneralName(target)}】至多${Math.max(1, general.maxHp)}张手牌（展示期间其只能使用或打出这些牌）`,
         {
             fendiTargetIndex: state.generals.indexOf(target),
@@ -390,24 +391,31 @@ export function maybeShanzhujunFendi(
         })
 }
 
-const confirmShanzhujunFendi: ResponseHandler = (state, general, pending) => {
+const confirmZhujunShanFendi: ResponseHandler = (state, general, pending) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
     const targetIdx = ctx.fendiTargetIndex as number | undefined
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target?.alive || target.hand.length === 0) return
     const max = (ctx.fendiMax as number | undefined) ?? 1
-    deps.askPickCard(state, general, 'shanzhujun_fendi_pick', '分敌',
-        `展示【${getGeneralName(target)}】至多${max}张手牌`, {
+    // 展示必须在目标的【闪】询问之前完成（其只能用展示过的牌响应），因此插到队首
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'zhujun_shan_fendi_pick',
+            skillName: '分敌',
+            description: `展示【${getGeneralName(target)}】至多${max}张手牌`,
             count: Math.min(max, target.hand.length),
             mode: 'show',
             candidateCardIds: target.hand.map(c => c.id),
-            extra: { fendiTargetIndex: targetIdx },
-        })
+            fendiTargetIndex: targetIdx,
+        },
+    })
 }
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'shanzhujun_fendi', confirmShanzhujunFendi)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhujun_shan_fendi', confirmZhujunShanFendi)
 
-const pickShanzhujunFendi: ResponseHandler = (state, general, pending, data) => {
+const pickZhujunShanFendi: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
     const targetIdx = ctx.fendiTargetIndex as number | undefined
@@ -422,34 +430,47 @@ const pickShanzhujunFendi: ResponseHandler = (state, general, pending, data) => 
     }
     addLog(state, `【${getGeneralName(general)}】【分敌】展示【${getGeneralName(target)}】的${ids.length}张手牌`)
 }
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'shanzhujun_fendi_pick', pickShanzhujunFendi)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhujun_shan_fendi_pick', pickZhujunShanFendi)
 
-/** 拒降（闪朱儁）：摸牌阶段外获得牌后，可弃置之令当前回合角色本回合【杀】次数+1 */
-export function maybeShanzhujunJujiang(
+/** 拒降（闪朱儁）：摸牌阶段外获得牌后，可弃置之令当前回合角色本回合【杀】次数+1（由玩家决定是否发动） */
+export function maybeZhujunShanJujiang(
     state: GameState,
     general: GeneralInstance,
     gained: Card[],
 ): void {
-    if (!hasSkill(general, 'shanzhujun_jujiang')) return
+    if (!hasSkill(general, 'zhujun_shan_jujiang')) return
     if (general.jujiangTurn === state.turnSerial) return
     if (gained.length === 0) return
     if (state.turnPhase === TurnPhase.DRAW) return
+    const ids = gained
+        .filter(c => general.hand.some(h => h.id === c.id))
+        .map(c => c.id)
+    if (ids.length === 0) return
+    askSkill(state, general, 'zhujun_shan_jujiang', '拒降',
+        `弃置本次获得的${ids.length}张牌，令当前回合角色本回合使用【杀】次数+${ids.length}？`,
+        { jujiangCardIds: ids })
+}
+
+const confirmZhujunShanJujiang: ResponseHandler = (state, general, pending) => {
+    const ctx = ctxOf(pending)
+    state.pendingResponseQueue.shift()
+    const ids = (ctx.jujiangCardIds as string[] | undefined) ?? []
     general.jujiangTurn = state.turnSerial
-    const currentIdx = state.activeGeneralIndex
-    const current = state.generals[currentIdx]
     let count = 0
-    for (const card of gained) {
-        const idx = general.hand.findIndex(c => c.id === card.id)
+    for (const id of ids) {
+        const idx = general.hand.findIndex(c => c.id === id)
         if (idx < 0) continue
-        general.hand.splice(idx, 1)
+        const [card] = general.hand.splice(idx, 1)
         state.discard.push(card)
-        count++
+        count += 1
     }
+    const current = state.generals[state.activeGeneralIndex]
     if (count > 0 && current?.alive) {
         current.extraSlashCount = (current.extraSlashCount ?? 0) + count
         addLog(state, `【${getGeneralName(general)}】【拒降】弃置${count}张牌，【${getGeneralName(current)}】本回合使用【杀】次数+${count}`)
     }
 }
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhujun_shan_jujiang', confirmZhujunShanJujiang)
 
 // ─────────────────────────────────────────────────────────────
 // 朱儁
@@ -647,6 +668,19 @@ export function maybeWangaiQinliDraw(state: GameState, general: GeneralInstance,
     addLog(state, `【${getGeneralName(general)}】【勤励】${reason}，摸一张牌（“勤励”牌${general.qinliCardIds.length}张）`)
 }
 
+/** 勤励（王皑）：受到1点伤害后摸一张牌并标记为“勤励”牌（每次伤害最多 3 张） */
+registerDamageAftershock('afterDamageAliveEarly', 30, ({ state, target, amount }) => {
+    if (!target.alive || !hasSkill(target, 'wangai_qinli')) return
+    const times = Math.min(Math.max(1, amount), 3)
+    for (let i = 0; i < times; i++) {
+        if (state.deck.length === 0) return
+        const drawn = drawForGeneral(state, target, 1)
+        target.hand.push(...drawn)
+        target.qinliCardIds = [...(target.qinliCardIds ?? []), ...drawn.map(c => c.id)]
+    }
+    addLog(state, `【${getGeneralName(target)}】【勤励】受到伤害后摸${times}张牌`)
+})
+
 /** 勤励（王皑）：回合结束时置入弃牌堆，对当前回合角色造成伤害 */
 export function maybeWangaiQinliEnd(state: GameState, general: GeneralInstance): void {
     if (!hasSkill(general, 'wangai_qinli')) return
@@ -673,14 +707,30 @@ export function maybeWangaiQinliEnd(state: GameState, general: GeneralInstance):
 // 曹爽
 // ─────────────────────────────────────────────────────────────
 
-/** 擅专②（曹爽）：结束阶段，若本回合未造成过伤害，摸一张 */
+/** 擅专②（曹爽）：结束阶段，若本回合未造成过伤害，可摸一张（先询问是否发动） */
 export function maybeCaoshuangShanzhuanEnd(state: GameState, general: GeneralInstance): void {
     if (!hasSkill(general, 'caoshuang_shanzhuan')) return
     if ((general.damageDealtThisTurn ?? 0) > 0) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(general),
+        context: {
+            skillId: 'caoshuang_shanzhuan_end',
+            skillName: '擅专',
+            description: '本回合未造成过伤害：摸一张牌',
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】可发动【擅专】`)
+}
+
+const confirmCaoshuangShanzhuanEnd: ResponseHandler = (state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (data.action === 'decline') return
     const drawn = drawForGeneral(state, general, 1)
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【擅专】本回合未造成过伤害，摸${drawn.length}张牌`)
 }
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoshuang_shanzhuan_end', confirmCaoshuangShanzhuanEnd)
 
 // ─────────────────────────────────────────────────────────────
 // SP秦朗

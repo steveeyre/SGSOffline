@@ -17,6 +17,38 @@
     margin: 0;
 }
 
+/* 胜利：QS 结算的「傲视群雄」金字横幅，从上方压进画面 */
+.gameover-banner {
+    display: flex;
+    justify-content: center;
+    animation: gameover-banner-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gameover-banner img {
+    display: block;
+    width: min(340px, 72vw);
+    height: auto;
+    filter: drop-shadow(0 6px 18px rgba(255, 190, 80, 0.45));
+    user-select: none;
+}
+
+@keyframes gameover-banner-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gameover-banner {
+        animation: none;
+    }
+}
+
 .gameover-subtitle,
 .gameover-side {
     color: var(--color-text-muted);
@@ -100,26 +132,70 @@
     color: #9aa7b3;
 }
 
-/* 「技能发动」下的逐项技能明细 */
-.battle-stats-table .stat-skill-row td {
-    padding: 2px 10px;
-    border-bottom: none;
+/* 技能明细：左右两栏各自的榜并排，高度只取较长一侧 */
+.battle-skills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(122, 92, 44, 0.35);
+}
+
+.battle-skills-col {
+    min-width: 0;
+    padding: 0 10px;
+}
+
+.battle-skills-col.foe {
+    border-left: 1px solid rgba(122, 92, 44, 0.28);
+}
+
+.battle-skills-head {
+    margin-bottom: 4px;
+    font-family: var(--font-ui);
     font-size: 12px;
-}
-
-.battle-stats-table .stat-skill-row .stat-label {
-    padding-left: 26px;
-    color: #8f8168;
-}
-
-.battle-stats-table .stat-skill-row .stat-value {
-    font-size: 13px;
-    font-weight: 600;
+    letter-spacing: 1px;
     color: #cbb27c;
 }
 
-.battle-stats-table .stat-skill-row .stat-value.foe {
-    color: #7f8b96;
+.battle-skills-col.foe .battle-skills-head {
+    color: #9aa7b3;
+}
+
+.battle-skills-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 1px 0;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.battle-skills-name {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #a99a7d;
+}
+
+.battle-skills-count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: #9aa7b3;
+}
+
+.battle-skills-count.mine {
+    color: #e8c05a;
+}
+
+.battle-skills-empty {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: #6f6455;
 }
 
 .gameover-seed {

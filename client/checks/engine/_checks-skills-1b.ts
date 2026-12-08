@@ -686,7 +686,8 @@ console.log('[纵玄：其他弃置来源]')
 }
 
 {
-    // 慷忾（曹昂）：「若你与其距离1以内」包含自己——曹昂自己成为【杀】的目标也要询问
+    // 慷忾（曹昂）：曹昂自己成为【杀】的目标时不询问（「一名角色」指曹昂以外的角色，
+    // 否则会出现“交给【曹昂】”的怪询问）；别人成为目标、且在其距离1以内才询问。
     const s = build(['caoang', 'liubei', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 80)
     const za = s.generals[2]
     const caoang = s.generals[3]
@@ -697,9 +698,8 @@ console.log('[纵玄：其他弃置来源]')
     caoang.kangkaiSlashTurn = undefined
     const res: any = handleUseCard(s, AI_PLAYER_ID, { cardId: 'za_slash', targetIndices: [3] } as any)
     check('慷忾：甄姬对曹昂出杀被接受', !res?.error, res?.error)
-    const kk = findPending(s, 'caoang_kangkai')
-    check('慷忾：曹昂自己成为【杀】目标也询问（距离1以内含自己）',
-        !!kk && kk.targetGeneralIndex === 3, queue(s))
+    check('慷忾：曹昂自己成为【杀】目标时不询问',
+        !findPending(s, 'caoang_kangkai'), queue(s))
 }
 
 console.log('[良助]')
@@ -850,6 +850,7 @@ console.log('[乱武：结算完再问下一人]')
     const firstAsk = s.pendingResponseQueue[0]
     check('先询问第一名角色', firstAsk?.type === ResponseType.SKILL_LUANWU_RESPONSE, queue(s))
     const firstIdx = firstAsk.targetGeneralIndex
+    check('乱武从下家开始按逆时针（贾诩 3 → 关羽 4）', firstIdx === 4, { firstIdx })
     handleRespond(s, pidFor(firstIdx), { cardId: 'lw' + firstIdx } as any)
     const pick = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_LUANWU_PICK_TARGET)
     check('多人最近时进入选目标', !!pick, queue(s))
@@ -872,6 +873,29 @@ console.log('[乱武：结算完再问下一人]')
     }
 }
 
+console.log('[乱武：确认前点好出杀目标]')
+{
+    // 距离最近有多人时，玩家在确认出杀前就点好目标，不再弹二次选目标
+    const s = build(['jiaxu', 'guanyu', 'huatuo'], ['huanggai', 'zhangfei', 'sunquan'], 84)
+    s.activeGeneralIndex = 3
+    s.generals.forEach((g, i) => { g.hand = [card('lwt' + i, BasicCardName.ATTACK, CardSuit.SPADE, 7)] })
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'jiaxu_luanwu', cardIds: [], targetIndices: [] } as any)
+    const pidFor = (idx: number) => s.generals[idx].playerId
+    const firstAsk = s.pendingResponseQueue[0]
+    const askCtx = pendingCtx(firstAsk)
+    const nearest = (askCtx.nearestIndices as number[]) ?? []
+    check('乱武：询问声明可先选目标', askCtx.targetSelectOnRespond === true && nearest.length > 1,
+        { select: askCtx.targetSelectOnRespond, nearest })
+    const pickedIdx = nearest[0]
+    handleRespond(s, pidFor(firstAsk.targetGeneralIndex),
+        { cardId: 'lwt' + firstAsk.targetGeneralIndex, targetIndex: pickedIdx } as any)
+    const dodgeAsk = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.DODGE)
+    check('乱武：点好目标后直接进【闪】询问，不再二次选目标',
+        !!dodgeAsk && dodgeAsk.targetGeneralIndex === pickedIdx
+        && !s.pendingResponseQueue.some((p: any) => p.type === ResponseType.SKILL_LUANWU_PICK_TARGET),
+        queue(s))
+}
+
 console.log('[失去体力进濒死不触发遗计]')
 {
     // 乱武放弃出杀 = 失去体力，不是受到伤害：濒死被救回后不应询问遗计
@@ -883,12 +907,23 @@ console.log('[失去体力进濒死不触发遗计]')
         s.deck = Array.from({ length: 12 }, (_, i) => card('yjd' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
         return { s, gj }
     }
+    // 求桃从当前回合角色开始逆时针询问，濒死者不一定第一个被问；
+    // 先让排在前面的角色依次放弃，直到轮到濒死者本人。
+    const advanceToDyingAsker = (s: any, dyingIdx: number) => {
+        for (let guard = 0; guard < 8; guard++) {
+            const head = s.pendingResponseQueue[0]
+            if (!head || head.type !== ResponseType.PEACH_SAVE_ASK) return false
+            if (head.targetGeneralIndex === dyingIdx) return true
+            handleRespond(s, s.generals[head.targetGeneralIndex].playerId, {} as any)
+        }
+        return false
+    }
     {
         const { s, gj } = setup(84)
         loseHp(s, gj, 1)
         const ask = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.PEACH_SAVE_ASK)
         check('失去体力濒死会询问救援', !!ask, queue(s))
-        if (ask) {
+        if (ask && advanceToDyingAsker(s, 4)) {
             const rescueRes = handleRespond(s, HUMAN_PLAYER_ID, { action: 'peach', cardId: 'yj-peach' } as any)
             check('救援结算成功', !(rescueRes && 'error' in rescueRes), rescueRes)
             check('失去体力濒死被救回后不询问遗计',
@@ -902,7 +937,7 @@ console.log('[失去体力进濒死不触发遗计]')
         dealDamage(s, s.generals[0], gj, 1)
         const ask = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.PEACH_SAVE_ASK)
         check('受到伤害濒死也会询问救援', !!ask, queue(s))
-        if (ask) {
+        if (ask && advanceToDyingAsker(s, 4)) {
             handleRespond(s, HUMAN_PLAYER_ID, { action: 'peach', cardId: 'yj-peach' } as any)
             check('受到伤害后正常询问遗计',
                 s.pendingResponseQueue.some((p: any) => ['guojia_yiji', 'guojia_jie_yiji'].includes(pendingCtx(p).skillId ?? '')),
@@ -1028,6 +1063,14 @@ console.log('[谋庞统：主动涅槃 / 覆火 / 连环增加目标]')
 {
     check('界华雄体力上限为6', getGeneralById('huaxiong_jie')?.maxHp === 6,
         getGeneralById('huaxiong_jie')?.maxHp)
+    // 耀武：决斗的伤害也是「牌造成的伤害」。势斩造的虚拟【决斗】没有实体卡 id，
+    // 旧实现只按 damageCardId 判定，整段跳过；无色按「否则」自己摸一张。
+    const s = build(['sunquan', 'huatuo', 'jiangwei'], ['huaxiong_jie', 'caocao', 'zhenji'], 1634)
+    const hx = s.generals[0]
+    hx.hand = []
+    s.deck = Array.from({ length: 6 }, (_, i) => card('yw' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
+    dealDamage(s, s.generals[3], hx, 1, undefined, { fromDuel: true })
+    check('耀武：决斗造成的伤害也触发（虚拟决斗无色，自己摸一张）', hx.hand.length === 1, hx.hand.length)
 }
 {
     // AI 谋庞统：残血且手牌见底时主动涅槃

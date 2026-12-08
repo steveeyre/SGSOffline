@@ -20,6 +20,8 @@ export enum SeatRole {
     COMMANDER = 'commander',
     FLANK_A = 'flank_a',
     FLANK_B = 'flank_b',
+    /** 爬塔等非统率三军模式的主将位：不是 3v3 主帅，不享受主帅专属规则 */
+    LEADER = 'leader',
 }
 
 /** 游戏阶段 */
@@ -261,6 +263,26 @@ export interface Card {
     jiezhuX?: number
     /** 还施（朱绩）：此【杀】是本回合第一张，伤害 +1 */
     huanshiBonus?: boolean
+    /** 悍勇（兀突骨）：此牌伤害 +1 的剩余次数（群体牌每个目标各 +1） */
+    hanyongBonus?: number
+    /** 悍勇：这张牌已经询问过是否发动 */
+    hanyongAsked?: boolean
+    /** 萦香（族荀莳）：此牌的原持有者下标（其他角色获得后打上） */
+    yingxiangOwnerIndex?: number
+    /** 巧对（谋黄权）：此牌已被“令此牌无效”（伤害侧按 0 结算） */
+    qiaoduiVoid?: boolean
+    /** 叛侵（孟获）：这张虚拟【南蛮入侵】由几张“蛮”转化而来 */
+    panqinManCount?: number
+    /** 叛侵：发动者下标 */
+    panqinOwnerIndex?: number
+    /** 叛侵：伤害已攒够、最后一项已执行（每次使用只结算一次） */
+    panqinDone?: boolean
+    /**
+     * 目标数上限覆盖：无谋（神吕布）把普通锦囊当【杀】使用时，
+     * 目标数等于转化前锦囊指定的目标数（借刀 2 个、南蛮/万箭对全场），
+     * 不能被方天画戟那套「默认 1 个目标」的上限卡住。
+     */
+    slashMaxTargetsOverride?: number
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -273,6 +295,8 @@ export interface SkillDefinition {
     description: string
     type: SkillType
     trigger?: SkillTrigger
+    /** 技能池稀有度：普通 / 稀有；缺省时按限定技、觉醒技视为稀有 */
+    rarity?: 'common' | 'rare'
     /** 势力技：仅在该势力下可用（闪张辽/闪张郃的群、魏双形态） */
     kingdomOnly?: 'wei' | 'shu' | 'wu' | 'qun'
     /** 主帅技：只有主帅位（SeatRole.COMMANDER）才能发动 */

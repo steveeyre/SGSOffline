@@ -6,10 +6,13 @@
  * 分别由 turn-start-phase 的门禁与 turn-finish 的跳过分支处理。
  */
 import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
+// 响应表（index）先完成初始化：brawl12 现在会经 pindian 反向依赖 damage 与 responses/shared，
+// 若由技能文件先入口，index 的 RESPONSE_TABLES 会在 responses/shared 未建好时被求值。
+import { handleRespond } from '../../src/engine/game-actions'
 import { continueFromPrepPhase } from '../../src/engine/turn-manager'
 import { runTurnStart } from '../../src/engine/turn-manager'
-import { maybeDiaochanSpMihuiEnd } from '../../src/engine/game-actions/brawl12-skills'
-import { handleRespond } from '../../src/engine/game-actions'
+import { maybeDiaochanSpMihuiEnd, maybeDiaochanSpSizhi, maybeDiaochanSpSizhiEnd } from '../../src/engine/game-actions/brawl12-skills'
+import { resolvePindian } from '../../src/engine/game-actions/pindian'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { BRAWL_POOL_IDS } from '../../src/engine/generals'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
@@ -94,7 +97,7 @@ const deckOf = (n: number, tag = 'mh') => Array.from({ length: n }, (_, i) =>
     lf.mihuiPlanPending = ['draw', 'action', 'discard']
     runTurnStart(s)
     check('秘会：计划没有准备阶段时不询问准备阶段技能',
-        !s.pendingResponseQueue.some((p: any) => p.type === 'skill_guanxing_arrange'), queue(s))
+        !s.pendingResponseQueue.some((p: any) => p.context?.skillId === 'zhugeliang_guanxing'), queue(s))
     check('秘会：没有准备阶段直接摸牌进出牌阶段',
         s.turnPhase === TurnPhase.ACTION && lf.hand.length > 0,
         `${s.turnPhase}/${lf.hand.length}`)
@@ -111,7 +114,7 @@ const deckOf = (n: number, tag = 'mh') => Array.from({ length: n }, (_, i) =>
     lf.mihuiPlanPending = ['prep', 'draw', 'action']
     runTurnStart(s)
     check('秘会：计划含准备阶段时照常询问准备阶段技能',
-        s.pendingResponseQueue.some((p: any) => p.type === 'skill_guanxing_arrange'), queue(s))
+        s.pendingResponseQueue.some((p: any) => p.context?.skillId === 'zhugeliang_guanxing'), queue(s))
 }
 
 // ── 结束阶段被裁掉：turn-finish 的跳过分支不结算结束阶段技能
@@ -154,5 +157,83 @@ const deckOf = (n: number, tag = 'mh') => Array.from({ length: n }, (_, i) =>
 }
 
 check('SP貂蝉在乱斗池', BRAWL_POOL_IDS.includes('diaochan_sp'))
+
+// ── 死志（SP貂蝉）：摸两张 → 拼点 → 没赢要重复 → 结束阶段按没赢次数失去体力
+{
+    const s: any = build(['diaochan_sp', 'caocao'], ['sunquan', 'liubei'])
+    const dai = s.generals[2]
+    s.pendingResponseQueue = []
+    s.turnSerial = 7
+    s.deck = deckOf(20, 'sz')
+    dai.hand = [card('sz-self0', BasicCardName.ATTACK, CardSuit.SPADE, 5)]
+    s.generals[0].hand = [card('sz-foe0', BasicCardName.ATTACK, CardSuit.HEART, 13)]
+
+    check('死志：准备阶段可发动', maybeDiaochanSpSizhi(s, dai, 'prepare') === true)
+    check('死志：询问挂在队列里', !!findPending(s, 'diaochan_sp_sizhi'))
+
+    const handBefore = dai.hand.length
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('死志：发动后先摸两张牌', dai.hand.length === handBefore + 2, dai.hand.length)
+    check('死志：摸完牌进入选拼点对手', !!findPending(s, 'diaochan_sp_sizhi_target'), queue(s))
+
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+    check('死志：选定对手后建立拼点', s.pindian?.skillId === 'diaochan_sp_sizhi' && s.pindian?.opponentIndex === 0,
+        s.pindian)
+
+    // 没赢：记一次并重复流程（摸两张 + 再选对手）
+    s.pendingResponseQueue = []
+    const handBeforeLose = dai.hand.length
+    resolvePindian(s, card('sz-low', BasicCardName.ATTACK, CardSuit.SPADE, 3),
+        card('sz-high', BasicCardName.ATTACK, CardSuit.HEART, 13))
+    check('死志：没赢记一次', dai.sizhiFailCount === 1, dai.sizhiFailCount)
+    check('死志：记录触发所在回合', dai.sizhiTurn === 7, dai.sizhiTurn)
+    check('死志：没赢要重复并再摸两张', dai.hand.length === handBeforeLose + 2, dai.hand.length)
+    check('死志：重复流程继续选拼点对手', !!findPending(s, 'diaochan_sp_sizhi_target'), queue(s))
+
+    // 赢但不是红牌：同样不结束，再来一次
+    s.pendingResponseQueue = []
+    s.pindian = {
+        initiatorIndex: 2, opponentIndex: 0,
+        skillId: 'diaochan_sp_sizhi', skillName: '死志', stage: 'initiator', extra: {},
+    }
+    resolvePindian(s, card('sz-win-black', BasicCardName.ATTACK, CardSuit.SPADE, 13),
+        card('sz-lose-low', BasicCardName.ATTACK, CardSuit.CLUB, 4))
+    check('死志：赢了但不是红牌仍要重复', dai.sizhiFailCount === 1 && !!findPending(s, 'diaochan_sp_sizhi_target'),
+        `${dai.sizhiFailCount}/${queue(s)}`)
+
+    // 赢且红牌：流程结束
+    s.pendingResponseQueue = []
+    s.pindian = {
+        initiatorIndex: 2, opponentIndex: 0,
+        skillId: 'diaochan_sp_sizhi', skillName: '死志', stage: 'initiator', extra: {},
+    }
+    resolvePindian(s, card('sz-win-red', BasicCardName.ATTACK, CardSuit.DIAMOND, 12),
+        card('sz-lose-2', BasicCardName.ATTACK, CardSuit.CLUB, 4))
+    check('死志：赢且拼点牌为红色则流程结束', !findPending(s, 'diaochan_sp_sizhi_target'), queue(s))
+
+    // 结束阶段：本回合没赢 1 次 → 失去 1 点体力，并清零
+    const hpBefore = dai.hp
+    s.turnSerial = 7
+    dai.sizhiFailCount = 2
+    dai.sizhiTurn = 7
+    maybeDiaochanSpSizhiEnd(s, dai)
+    check('死志：结束阶段失去没赢次数点体力', dai.hp === hpBefore - 2, `${hpBefore}->${dai.hp}`)
+    check('死志：结束阶段结算后清零', dai.sizhiFailCount === 0 && dai.sizhiTurn === undefined,
+        `${dai.sizhiFailCount}/${dai.sizhiTurn}`)
+
+    // 不在触发回合的结束阶段：次数直接清掉，不扣体力
+    const hpAfterTurn = dai.hp
+    s.turnSerial = 8
+    dai.sizhiFailCount = 1
+    dai.sizhiTurn = 7
+    maybeDiaochanSpSizhiEnd(s, dai)
+    check('死志：不在触发回合时不扣体力', dai.hp === hpAfterTurn && dai.sizhiFailCount === 0,
+        `${dai.hp}/${dai.sizhiFailCount}`)
+
+    // 受伤后的入口同样可以询问
+    s.pendingResponseQueue = []
+    check('死志：受到伤害后也可发动', maybeDiaochanSpSizhi(s, dai, 'damage') === true)
+    check('死志：受伤后询问入队', !!findPending(s, 'diaochan_sp_sizhi'))
+}
 
 finishChecks('SP貂蝉检查')

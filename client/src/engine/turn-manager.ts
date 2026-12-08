@@ -30,6 +30,8 @@ export { enterDiscardPhaseOrSkip, continueAfterYanyu, continueAfterZhouxuan, pro
 import { initTurnJudgePhase, maybeChigang, startJudgePhase, maybeGuixiang, runJudgePhase, processNextJudge, continueDelayedTrickJudge, nextJudgeReceiver, maybeQinxue, resolveJudge, hasBlackCard, judgeInterveneSkillName, findJudgeIntervenor, continueJudgePhase, checkTiandu } from './turn-judge-phase'
 export { startJudgePhase, continueDelayedTrickJudge, judgeInterveneSkillName, findJudgeIntervenor, continueJudgePhase } from './turn-judge-phase'
 import { initTurnEndPhase, runEndPhaseSkills } from './turn-end-phase'
+import { maybeMuruiRoundStart } from './game-actions/zhangyi-skills'
+import { maybeXumouJudge } from './game-actions/brawl39-skills'
 import { generalHasSkill as hasSkillById, skillBlockedReason, skillKingdomAllowed } from './skill-state'
 import { pendingCtx, type PendingContext } from './pending-context'
 import { duduanContinue, maybeDuduanTurnStart } from './turn-duduan'
@@ -118,13 +120,13 @@ export function handleYieldChoice(
 
 /**
  * 开始一个新的大回合 —— 等待先手方选择行动单元
- * 先手方由开局的先手/让先选择确定，之后保持不变（暖主保护轮除外）
+ * 先手方由开局的先手/让先选择确定，之后保持不变
  */
 export function startNewRound(state: GameState): void {
     const rs = state.roundState
     // 镇胆②（闪赵云）：每轮结束时摸X张牌，然后本轮此技能失效
     for (const g of state.generals) {
-        if (g.alive && hasSkillById(g, 'shanzhaoyun_zhendan')) triggerZhendanDraw(state, g)
+        if (g.alive && hasSkillById(g, 'zhaoyun_shan_zhendan')) triggerZhendanDraw(state, g)
     }
     // 迂志（族钟会）②：每轮结束时弃置标记牌，并按条件选择一项
     triggerYuzhiRoundEnd(state)
@@ -136,19 +138,13 @@ export function startNewRound(state: GameState): void {
     rs.firstMoverFlankOrder = undefined
     rs.secondMoverFlankOrder = undefined
 
-    // 暖主保护轮：若暖色方只剩主帅存活，暖色方自动先手（临时覆盖）
-    const warmAlive = state.generals.filter(g => g.faction === Faction.WARM && g.alive)
-    const warmOnlyCommander = warmAlive.length === 1 && warmAlive[0].seatRole === SeatRole.COMMANDER
-    if (warmOnlyCommander && rs.firstMover !== Faction.WARM) {
-        rs.firstMover = Faction.WARM
-        addLog(state, `暖主保护轮！暖色方自动成为先手`)
-    }
-
     resetActedFlags(state, Faction.WARM)
     resetActedFlags(state, Faction.COOL)
 
     // 迂志（族钟会）①：每轮开始时展示一张手牌、标记并摸 X 张牌
     triggerYuzhiRoundStart(state)
+    // 暮锐（张翼）①：每轮开始时可使用一张牌
+    maybeMuruiRoundStart(state)
 
     addLog(state, `═══ 第 ${rs.roundNumber} 大回合开始 ═══ 先手方：${factionName(rs.firstMover)}`)
 
@@ -171,6 +167,8 @@ export function chooseActionUnit(
     unit: ActionUnitType,
     flankOrder?: number[]
 ): { error: string } | void {
+    // 爬塔按存活座次逐个行动，没有统率三军的行动单元选择
+    if (state.roomId === 'roguelike') return { error: '爬塔没有行动单元选择' }
     const rs = state.roundState
     const player = state.players[playerId]
     if (!player?.faction) return { error: '玩家不存在' }
@@ -343,7 +341,7 @@ export function finishDrawPhaseAfterXunxun(
     }
     if (maybeSkipDiscardPhase(state, general)) return
     enterDiscardPhase(state, general)
-    if (general.hand.length <= getHandLimit(general)) finishTurn(state)
+    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general)) finishTurn(state)
 }
 
 const DUFENG_SLOT_NAMES: Record<string, string> = {
@@ -747,7 +745,7 @@ export function resolveXiaoguo(state: GameState, yuejin: GeneralInstance, target
 
 
 /**
- * 殿军（张翼-竞）：回合结束时受到1点伤害，然后执行一个额外出牌阶段。
+ * 殿军（SP张翼）：回合结束时受到1点伤害，然后执行一个额外出牌阶段。
  * @returns true 表示已接管本回合的收尾流程
  */
 /** 突围（闪张辽）：回合结束时，本回合未受到伤害的目标各获得一张你的手牌。 */
@@ -911,6 +909,7 @@ initTurnEndPhase({
 initTurnJudgePhase({
     beginActionPhase, beginExtraActionPhase, finishJudgePhaseAndContinue,
     askLuoying, checkZhuwei, resolveMoukuiJingAfter,
+    maybeXumouJudge,
 })
 
 

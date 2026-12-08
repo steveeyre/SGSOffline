@@ -480,68 +480,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    'SKILL_ACTIVATE_CONFIRM|zhangyi_yiyi': (state, general, pending, data) => {
-        const ctx = pendingCtx(pending)
-        const action = data.action as string | undefined
-        const name = getGeneralName(general)
-        const selfIdx = indexOfGeneral(state, general)
-        state.pendingResponseQueue.shift()
-        const yiyiAction = action && action.startsWith('use:') ? action : 'draw'
-        if (!yiyiAction.startsWith('use:')) {
-            const yiyiDrawn = drawForGeneral(state, general, 1)
-            general.hand.push(...yiyiDrawn)
-            addLog(state, `【${name}】【执义】选择摸一张牌`)
-            if (ctx.endPhaseSkill) advanceTurnGuarded(state)
-            return
-        }
-        const yiyiName = yiyiAction.slice(4)
-        if (yiyiName === BasicCardName.PEACH) {
-            if (general.hp < general.maxHp) recoverHp(state, general, 1)
-            markBasicUsed(general, BasicCardName.PEACH)
-            addLog(state, `【${name}】【执义】视为使用【桃】，体力 ${general.hp}/${general.maxHp}`)
-            if (ctx.endPhaseSkill) advanceTurnGuarded(state)
-            return
-        }
-        if (yiyiName === BasicCardName.WINE) {
-            general.wineDrunk = true
-            markBasicUsed(general, BasicCardName.WINE)
-            addLog(state, `【${name}】【执义】视为使用【酒】，本回合下一张【杀】伤害+1`)
-            if (ctx.endPhaseSkill) advanceTurnGuarded(state)
-            return
-        }
-        if (yiyiName !== BasicCardName.ATTACK && yiyiName !== BasicCardName.FIRE_SLASH
-            && yiyiName !== BasicCardName.THUNDER_SLASH) {
-            addLog(state, `【${name}】【执义】无法视为使用该基本牌，改为摸一张牌`)
-            const fallback = drawForGeneral(state, general, 1)
-            general.hand.push(...fallback)
-            if (ctx.endPhaseSkill) advanceTurnGuarded(state)
-            return
-        }
-        // 视为使用【杀】仍受距离与目标限制（空城/智迟等由 virtualSlashTargetIndices 过滤）
-        const slashCandidates = virtualSlashTargetIndices(state, general)
-            .filter(i => getAttackRange(general, state.generals[i], state.generals).inRange)
-        if (slashCandidates.length === 0) {
-            addLog(state, `【${name}】【执义】攻击范围内没有合法目标，改为摸一张牌`)
-            const fallback = drawForGeneral(state, general, 1)
-            general.hand.push(...fallback)
-            if (ctx.endPhaseSkill) advanceTurnGuarded(state)
-            return
-        }
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_CHOOSE_TARGET,
-            targetGeneralIndex: selfIdx,
-            context: {
-                skillId: 'zhangyi_yiyi_target',
-                skillName: '执义',
-                description: `视为使用【${cardDisplayName({ name: yiyiName })}】，选择目标`,
-                candidateIndices: slashCandidates,
-                yiyiCardName: yiyiName,
-                endPhaseSkill: ctx.endPhaseSkill,
-            },
-        })
-        return
-    },
-
     'SKILL_CHOOSE_TARGET|caiwenji_sp_chenqing': (state, general, pending, data) => {
         const chosenIdx = data.targetIndex as number | undefined
         const action = data.action as string | undefined
@@ -653,34 +591,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             general.tanfengPhaseKey = undefined
             return res
         }
-        return
-    },
-
-    'SKILL_CHOOSE_TARGET|zhangyi_yiyi_target': (state, general, pending, data) => {
-        const ctx = pendingCtx(pending)
-        const singleIdx = data.targetIndex as number | undefined
-        const name = getGeneralName(general)
-        const candidates = (ctx.candidateIndices as number[]) ?? []
-        const targetIdx = singleIdx !== undefined && candidates.includes(singleIdx)
-            ? singleIdx : candidates[0]
-        state.pendingResponseQueue.shift()
-        if (targetIdx === undefined || !state.generals[targetIdx]?.alive) {
-            addLog(state, `【${name}】【执义】没有合法目标，改为摸一张牌`)
-            const fallback = drawForGeneral(state, general, 1)
-            general.hand.push(...fallback)
-            if (ctx.endPhaseSkill) advanceTurnGuarded(state)
-            return
-        }
-        const yiyiName = ctx.yiyiCardName as string
-        const nature = yiyiName === BasicCardName.FIRE_SLASH ? 'fire'
-            : yiyiName === BasicCardName.THUNDER_SLASH ? 'thunder' : 'normal'
-        const yiyiResult = useVirtualSlash(state, general, targetIdx, { label: '（执义）', nature })
-        if (yiyiResult && 'error' in yiyiResult) {
-            addLog(state, `【${name}】【执义】视为使用的【杀】未能生效（${yiyiResult.error}），改为摸一张牌`)
-            const fallback = drawForGeneral(state, general, 1)
-            general.hand.push(...fallback)
-        }
-        if (ctx.endPhaseSkill) advanceTurnGuarded(state)
         return
     },
 

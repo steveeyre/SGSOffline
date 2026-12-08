@@ -13,10 +13,12 @@ import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import {
-    currentPhaseKey, hasCardInArea, hasSkill,
+    currentPhaseKey, hasCardInArea, hasSkill, isLimitedSkillSpent,
     indexOfGeneral, recoverHp, tryResetChain,
 } from './base'
 import { askSkill, chainGeneral, drawForGeneral, loseHp } from './damage'
+import { registerDamageAftershock } from './damage-aftershock'
+import { registerDeathBeforeDiscardHook } from './dying-hooks'
 
 const ctxOf = (pending: unknown): Record<string, any> =>
     (pending as { context: Record<string, any> }).context
@@ -372,3 +374,30 @@ export function applyPindiChain(state: GameState, general: GeneralInstance, targ
     }
     tryResetChain(state, general, '品第')
 }
+
+// 阵亡弃牌前：行殇（曹婴经【凌人】临时获得）获得其所有牌
+registerDeathBeforeDiscardHook(10, (state, dead) => maybeXingshangOnDeath(state, dead))
+
+/**
+ * 奸雄（曹操 / 界曹操）：受伤后可选择获得造成伤害的牌；界曹操额外摸一张（每局限一次）。
+ *
+ * 原内联在 `damage.ts` 的「存活且未濒死」段里（先著、利驭之后），
+ * 由锚点 `afterDamageAliveCard` 以 order 30 接回：曹操与曹婴的【凌人】都在这一处。
+ */
+registerDamageAftershock('afterDamageAliveCard', 30, ({ state, target, damageCardId }) => {
+    const isJie = hasSkill(target, 'caocao_jie_jianxiong')
+    if (!hasSkill(target, 'caocao_jianxiong') && !isJie) return
+    if (!damageCardId && !isJie) return
+    if (isLimitedSkillSpent(target, 'caocao_jie_jianxiong')) return
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(target),
+        context: {
+            skillId: 'caocao_jianxiong',
+            skillName: '奸雄',
+            description: isJie ? '获得造成伤害的牌并摸一张牌' : '获得造成伤害的牌',
+            damageCardId,
+        },
+    })
+    addLog(state, `【${getGeneralName(target)}】可发动【奸雄】`)
+})

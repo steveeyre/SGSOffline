@@ -29,6 +29,8 @@ import { resolveNishouSwaps } from './turn-discard-phase'
 import { maybeLvbosheQingjunTurnEnd } from './game-actions/lvboshe-skills'
 import { bumpLandlordRound, nextLandlordSeat } from '../modes/FightTheLandlord/landlord-turn'
 import { bumpPairRound, nextPairSeat } from '../modes/HappyPair/pair-turn'
+import { bumpRogueRound, nextRogueSeat } from '../modes/Roguelike/rogue-turn'
+import { bumpTdRound, isTdBattle, nextTdSeat } from '../modes/TowerDefense/td-turn'
 import { duduanContinue } from './turn-duduan'
 
 export interface TurnAdvanceDeps {
@@ -160,6 +162,8 @@ export function takeSpecialAction(state: GameState): boolean {
         rule.counter = 0
         rule.used++
         addLog(state, `【特殊行动】【${getGeneralName(actor)}】插入行动（第 ${rule.used} 次）`)
+        // 记录触发插入的常规座次，插入行动结束后从这里继续
+        rule.returnIndex = state.activeGeneralIndex
         state.activePlayerFaction = actor.faction
         state.activeGeneralIndex = rule.actorIndex
         runTurnStart(state)
@@ -172,7 +176,13 @@ export function restoreAfterSpecialAction(state: GameState): void {
     const rules = state.specialActions
     if (!rules || rules.length === 0) return
     const rule = rules.find(r => r.actorIndex === state.activeGeneralIndex)
-    if (rule) state.activePlayerFaction = rule.afterFaction
+    if (rule) {
+        state.activePlayerFaction = rule.afterFaction
+        if (state.roomId === 'roguelike' && rule.returnIndex !== undefined) {
+            state.activeGeneralIndex = rule.returnIndex
+            rule.returnIndex = undefined
+        }
+    }
 }
 
 export function specialExcludedSeats(state: GameState): Set<number> {
@@ -287,6 +297,18 @@ export function resumeAdvanceAfterTurn(state: GameState): void {
             runTurnStart(state)
             return
         }
+    }
+
+    // 塔防：沿用 roguelike 的既有特判，但座次改由速度接管
+    if (state.roomId === 'roguelike' && isTdBattle(state)) {
+        advanceTowerDefenseTurn(state)
+        return
+    }
+
+    // 爬塔：没有行动单元，按存活座次逆时针逐个行动
+    if (state.roomId === 'roguelike') {
+        advanceRoguelikeTurn(state)
+        return
     }
 
     // 斗地主：不按行动单元轮转，按 1→2→3 号位依次各走一个完整回合
@@ -407,14 +429,40 @@ export function advancePairTurn(state: GameState): void {
     runTurnStart(state)
 }
 
+export function advanceRoguelikeTurn(state: GameState): void {
+    const seat = nextRogueSeat(state, specialExcludedSeats(state))
+    if (!seat) return
+    if (seat.wrapped) bumpRogueRound(state)
+    const next = state.generals[seat.index]
+    if (!next?.alive) return
+    state.activeGeneralIndex = seat.index
+    state.activePlayerFaction = next.faction
+    state.currentActionUnit = undefined
+    // 爬塔不使用统率三军的行动单元步骤
+    runTurnStart(state)
+}
+
+/** 塔防：按速度座次推进（同速星级高者先 → 我方先 → 登场顺序） */
+export function advanceTowerDefenseTurn(state: GameState): void {
+    const seat = nextTdSeat(state, specialExcludedSeats(state))
+    if (!seat) return
+    if (seat.wrapped) bumpTdRound(state)
+    const next = state.generals[seat.index]
+    if (!next?.alive) return
+    state.activeGeneralIndex = seat.index
+    state.activePlayerFaction = next.faction
+    state.currentActionUnit = undefined
+    runTurnStart(state)
+}
+
 export function triggerDianjun(state: GameState, general: GeneralInstance): boolean {
-    if (!hasSkillById(general, 'zhangyi_jing_dianjun')) return false
+    if (!hasSkillById(general, 'zhangyi_sp_dianjun')) return false
     if (general.dianjunTurn === state.turnSerial) return false
     general.dianjunTurn = state.turnSerial
     // 殿军是「回合结束时」的技能，但 finishTurn 在把回合标记为 TURN_END 之前就会调用它
     // （出牌阶段直接结束、弃牌阶段手牌未超限等路径）。伤害若压入询问，额外出牌阶段要等
     // 队列清空后才补，而 continueEndPhase / resumeStalledTurn 都以 TURN_END 为接力条件，
-    // 不先标记就会把额外阶段丢掉——张翼-竞因此整回合只能出一刀。
+    // 不先标记就会把额外阶段丢掉——SP张翼因此整回合只能出一刀。
     state.turnPhase = TurnPhase.TURN_END
     addLog(state, `【${getGeneralName(general)}】发动【殿军】，受到1点伤害`)
     dealDamage(state, null, general, 1)

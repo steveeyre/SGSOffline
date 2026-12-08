@@ -44,7 +44,7 @@ console.log('[步骘：弘德 / 定叛]')
     ]
     syncCardState(s, 3)
     check('弘德：一次性获得两张牌 → 排上询问', !!findPending(s, 'buzhi_hongde'))
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'activate' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'hongde_draw' } as any)
     check('弘德：发动后进入选目标', !!findPending(s, 'buzhi_hongde_target'))
     const before4 = s.generals[4].hand.length
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
@@ -55,12 +55,14 @@ console.log('[步骘：弘德 / 定叛]')
     syncCardState(s, 3)
     check('弘德：只获得一张牌不询问', !findPending(s, 'buzhi_hongde'))
 
-    // 定叛：目标装备区无牌时不能选
+    // 定叛：本回合使用过的类别数 = 0 时上限为 0；先补两类再测「场上无人有装备」
+    bz.usedCardCategories = ['basic']
     const noEquip = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'buzhi_dingpan' } as any)
     check('定叛：场上无人有装备时拒绝', !!noEquip && !!noEquip.error, noEquip)
     const cc = s.generals[0]
     cc.equip[EquipSlot.WEAPON] = card('eq1', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+    bz.usedCardCategories = ['basic', 'trick', 'equip']
     const use1 = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'buzhi_dingpan' } as any)
     check('定叛：排上选目标', !use1 && !!findPending(s, 'buzhi_dingpan_target'), use1)
     const ccHand = cc.hand.length
@@ -72,19 +74,22 @@ console.log('[步骘：弘德 / 定叛]')
     check('定叛：收回装备 → 装备回手牌', !cc.equip[EquipSlot.WEAPON], cc.equip[EquipSlot.WEAPON])
     check('定叛：收回装备 → 受到1点伤害', cc.hp === ccHp - 1, cc.hp)
 
-    // 第二项：令步骘弃置其装备
+    // 第二项：令步骘弃置其两张牌（手牌优先，手牌不够再吃装备）
     cc.equip[EquipSlot.ARMOR] = card('eq2', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    const ccHandBefore2 = cc.hand.length
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'buzhi_dingpan' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
     handleRespond(s, AI_PLAYER_ID, { action: 'dingpan_discard' } as any)
-    check('定叛：弃置装备 → 装备进弃牌堆', !cc.equip[EquipSlot.ARMOR]
-        && s.discard.some(c => c.id === 'eq2'), cc.equip[EquipSlot.ARMOR])
-    // 限 X 次：敌方 3 人 → 第 4 次拒绝
+    check('定叛：弃置两张牌（手牌优先，手牌不足时吃装备）',
+        cc.hand.length === ccHandBefore2 - 1
+        && s.log.some(l => (l as any).text.includes('弃置【曹操】的')),
+        `hand ${ccHandBefore2}→${cc.hand.length} armor=${!!cc.equip[EquipSlot.ARMOR]} log=${s.log.map(l => (l as any).text).filter(t => t.includes('定叛')).join('|')}`)
+    // 限 X 次（X=本回合使用过的类别数=3）：第 4 次拒绝
     cc.equip[EquipSlot.WEAPON] = card('eq3', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
     let last: any
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
         last = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'buzhi_dingpan' } as any)
         handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
         handleRespond(s, AI_PLAYER_ID, { action: 'dingpan_discard' } as any)
@@ -95,7 +100,7 @@ console.log('[步骘：弘德 / 定叛]')
         }
     }
     const fourth = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'buzhi_dingpan' } as any)
-    check('定叛：出牌阶段限敌方人数次', !!fourth && !!fourth.error, fourth)
+    check('定叛：发动次数达到本回合类别数后拒绝', !!fourth && !!fourth.error, fourth)
 }
 
 console.log('[族吴班：斩钉 / 穆荫]')
@@ -146,6 +151,9 @@ console.log('[陆郁生：润微 / 藏心]')
     ht.hp = 2
     ht.hand = []
     enterDiscardPhase(s, ht)
+    const rwAsk1 = findPending(s, 'luyusheng_runwei')
+    check('润微：弃牌阶段开始先询问是否发动', !!rwAsk1, s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'draw' } as any)
     check('润微：友方已受伤角色摸一张', ht.hand.length === 1, ht.hand.length)
     check('润微：友方本阶段手牌上限-1', getHandLimit(ht) === 1, getHandLimit(ht))
     cc.hp = 2
@@ -154,6 +162,10 @@ console.log('[陆郁生：润微 / 藏心]')
         card('rw2', BasicCardName.DODGE, CardSuit.CLUB, 8),
     ]
     enterDiscardPhase(s, cc)
+    check('润微：敌方弃牌阶段同样先询问', !!findPending(s, 'luyusheng_runwei'), s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'discard' } as any)
+    check('润微：弃牌由目标自选', !!findPending(s, 'luyusheng_runwei_pick'), s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, AI_PLAYER_ID, { cardIds: ['rw1'] } as any)
     check('润微：敌方已受伤角色弃一张', cc.hand.length === 1, cc.hand.length)
     check('润微：敌方本阶段手牌上限+1', getHandLimit(cc) === 3, getHandLimit(cc))
 

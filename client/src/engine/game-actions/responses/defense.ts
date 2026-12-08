@@ -54,7 +54,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    'SKILL_ACTIVATE_CONFIRM|shanzhanghe_xianzhu_use': (state, general, pending, data) => {
+    'SKILL_ACTIVATE_CONFIRM|zhanghe_shan_xianzhu_use': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (data.action !== 'confirm' || !general.alive) return

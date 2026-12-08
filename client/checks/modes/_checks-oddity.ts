@@ -16,7 +16,7 @@ assert(catalog.length > 200, `目录覆盖乱斗池技能（实际 ${catalog.len
 assert(catalog.every((o) => !!getGeneralById(o.sourceGeneralId)), '每项奇技都能追溯到原武将')
 assert(catalog.every((o) => o.type !== SkillType.AWAKENED), '目录不含觉醒技')
 assert(catalog.some((o) => o.type === SkillType.LIMITED), '目录收录限定技')
-assert(['luji_huaiyu', 'zhanghulelin_xijue', 'mizhu_jujia']
+assert(['luji_huaiyu', 'zhanghuyuechen_xijue', 'mizhu_jujia']
     .every((id) => catalog.some((o) => o.skillId === id)), '目录收录怀橘/袭爵/巨贾')
 assert(['doudizhu_feiyang', 'doudizhu_bahu', 'doudizhu_qiangyi']
     .every((id) => !catalog.some((o) => o.skillId === id)), '地主三专技（飞扬/跋扈/强易）不入池')
@@ -70,7 +70,7 @@ assert(skillSynergyWeight('zhangfei_paoxiao', 'mizhu_jujia') === 8,
     '咆哮吃多摸牌（巨贾）')
 assert(synergyWeight('caocao_jie', 'xiaoqiao') === 6,
     '组队：曹操 + 小乔天香回收 AOE')
-assert(synergyWeight('zhugejin_jing', 'zhenji_jie') === 5,
+assert(synergyWeight('zhugejin', 'zhenji_jie') === 5,
     '组队：诸葛瑾 + 甄姬改判')
 assert(synergyWeight('jiaxu_jie', 'weiyan') === 5,
     '组队：乱武 + 出杀收益（魏延）')
@@ -146,15 +146,15 @@ assert(skillSynergyWeight('dingfeng_duanbing', 'fuwan_moukui') === 8,
     '单人：短兵多目标 + 谋溃')
 assert(skillSynergyWeight('huanggai_zhaxiang', 'gaolan_jungong') === 8,
     '单人：峻攻失去体力 + 诈降摸牌')
-assert(synergyWeight('zhoufei', 'dengai') === 5,
+assert(synergyWeight('zhoufei_jie', 'dengai') === 5,
     '组队：良姻 + 屯田置牌')
-assert(synergyWeight('zhoufei', 'zhoutai') === 5,
+assert(synergyWeight('zhoufei_jie', 'zhoutai') === 5,
     '组队：良姻 + 周泰')
-assert(synergyWeight('zhoufei', 'guanqiujian') === 5,
+assert(synergyWeight('zhoufei_jie', 'guanqiujian') === 5,
     '组队：良姻 + 毌丘俭')
-assert(synergyWeight('zhoufei', 'liufeng_jie') === 5,
+assert(synergyWeight('zhoufei_jie', 'liufeng_jie') === 5,
     '组队：良姻 + 界刘封')
-assert(synergyWeight('zhoufei', 'shanzhanghe') === 5,
+assert(synergyWeight('zhoufei_jie', 'zhanghe_shan') === 5,
     '组队：良姻 + 闪张郃')
 assert(synergyWeight('guanping', 'zhouyu_jie') === 5,
     '组队：龙吟 + 多摸牌武将')

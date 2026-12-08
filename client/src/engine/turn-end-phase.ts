@@ -25,10 +25,11 @@ import { getGeneralName } from './generals'
 import { chainGeneral } from './game-actions/damage'
 import { clearEquipSlot, isWithinDistanceOne, pushReplacedEquip } from './game-actions/base'
 import { maybeQiaoshiEndPhase, triggerCaoyingFujian } from './game-actions/brawl4-skills'
+import { maybeWangbiYingying } from './game-actions/brawl40-skills'
 import { maybeXujingBoming, sweepXujingEjianLoss } from './game-actions/brawl5-skills'
 import { maybeShenpeiBeizhan } from './game-actions/shenpei-skills'
 import { maybeChenqunShiDingpinTurnEnd } from './game-actions/brawl10-skills'
-import { maybeDiaochanSpMihuiEnd } from './game-actions/brawl12-skills'
+import { maybeDiaochanSpMihuiEnd, maybeDiaochanSpSizhiEnd } from './game-actions/brawl12-skills'
 import { maybeLvbosheQingjunEnd } from './game-actions/lvboshe-skills'
 import { maybeWangjiJieJinquEnd } from './game-actions/wangji-jie-skills'
 import { maybeCaorenBangbeiEnd } from './game-actions/caoren-skills'
@@ -96,9 +97,30 @@ export function initTurnEndPhase(deps: TurnEndPhaseDeps): void {
 }
 
 import { maybeXiahouyuanJieZhengzi } from './game-actions/xiahouyuan-jie-skills'
+import { maybeFenweiEnd } from './game-actions/brawl28-skills'
+import { maybeWendPhaseTail } from './game-actions/brawl29-skills'
+import { maybeXingzuoEnd } from './game-actions/ruanyu-skills'
+import { maybeRanshangEnd } from './game-actions/brawl30-skills'
+import { maybeBixinEnd } from './game-actions/brawl31-skills'
+import { maybeYunyingEnd } from './game-actions/brawl32-skills'
+import { maybeMuruiDeathTurnEnd } from './game-actions/zhangyi-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
+    // 整备（郝昭）：本人或“镇骨”角色的结束阶段开始时二选一；
+    // 无前③（神吕布）：手里没有伤害类卡牌时从牌堆/弃牌堆补一张。
+    // 必须先于镇骨的结算：镇骨在下面会把 zhenguBy 清掉，之后再判就找不到“镇骨角色”了。
+    maybeWendPhaseTail(state, general)
+    // 兴作（阮瑀）：本回合发动过兴作①时，结束阶段可令一名有手牌的角色用所有手牌替换牌堆底三张
+    maybeXingzuoEnd(state, general)
+    // 燃殇②（兀突骨）：结束阶段按“燃”标记数失去体力，X>2 时减上限并摸两张
+    maybeRanshangEnd(state, general)
+    // 笔心（张芝）：任意角色的结束阶段可声明牌的类别并摸牌（洗墨会逐步收窄）
+    maybeBixinEnd(state, general)
+    // 炴营（王必）：结束阶段重铸三张牌，全为自己的牌则依次蓄谋
+    maybeWangbiYingying(state, general)
+    // 云影（族荀灌）：每个结束阶段按上次“遁迹”目标的两项状态执行效果
+    maybeYunyingEnd(state)
     // 骁果②（界乐进）：一名角色的结束阶段，若本回合有装备牌进入弃牌堆，你摸一张牌
     for (const yj of state.generals) {
         if (!yj.alive || !hasSkillById(yj, 'yuejin_jie_xiaoguo')) continue
@@ -169,7 +191,9 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         })
         const jyTarget = jyPool[0]
         if (jyTarget) chainGeneral(state, jyTarget, '结营')
-        const jyChained = state.generals.filter(g => g.alive && g.chained)
+        // ④的摸牌是「令任意名已横置的角色各摸一张牌」——横置到敌方也只是为了开战，
+        // 把牌送给敌方没有收益，按己方阵营结算（自己也是己方且始终横置）。
+        const jyChained = state.generals.filter(g => g.alive && g.chained && g.faction === general.faction)
         for (const g of jyChained) {
             const jyDrawn = drawCards(state, 1)
             g.hand.push(...jyDrawn)
@@ -235,49 +259,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         addLog(state, `【${name}】【巧变】本回合有阶段被跳过，摸${qbDrawn.length}张牌`)
     }
 
-    // 执义（张翼）：一名角色的结束阶段，若张翼本回合使用或打出过基本牌，选择一项
-    for (const zy of state.generals) {
-        if (!zy.alive || !hasSkillById(zy, 'zhangyi_yiyi')) continue
-        if (state.turnSerial !== undefined && zy.yiyiTurn === state.turnSerial) continue
-        // 只看原始牌名：火杀/雷杀要能与普通【杀】区分；旧数据没有原始记录时退回范式名
-        const zyUsed = [...new Set(zy.basicUsedActualThisTurn ?? zy.basicUsedThisTurn ?? [])]
-        if (zyUsed.length === 0) continue
-        zy.yiyiTurn = state.turnSerial
-        const zyWineUsed = (zy.basicUsedThisTurn ?? []).includes(BasicCardName.WINE)
-        const zySlashTargets = virtualSlashTargetIndices(state, zy)
-            .filter(i => getAttackRange(zy, state.generals[i], state.generals).inRange)
-        const zyOptions: { action: string; label: string }[] = []
-        for (const usedName of zyUsed) {
-            // 【闪】不能主动使用，不作为“视为使用”的选项
-            if (usedName === BasicCardName.DODGE) continue
-            if (usedName === BasicCardName.PEACH && zy.hp >= zy.maxHp) continue
-            // 酒一回合只能用一次；酒池不受此限
-            if (usedName === BasicCardName.WINE && !hasSkillById(zy, 'dongzhuo_jiuchi')
-                && (zy.wineDrunk || zyWineUsed)) continue
-            const isSlashName = usedName === BasicCardName.ATTACK
-                || usedName === BasicCardName.FIRE_SLASH || usedName === BasicCardName.THUNDER_SLASH
-            if (isSlashName && zySlashTargets.length === 0) continue
-            zyOptions.push({
-                action: `use:${usedName}`,
-                label: `视为使用${usedName === BasicCardName.PEACH ? '【桃】'
-                    : usedName === BasicCardName.WINE ? '【酒】'
-                        : `【${cardDisplayName({ name: usedName })}】`}`,
-            })
-        }
-        zyOptions.push({ action: 'draw', label: '摸一张牌' })
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(zy),
-            context: {
-                skillId: 'zhangyi_yiyi',
-                skillName: '执义',
-                description: `本回合使用或打出过基本牌（${zyUsed.map(n => cardDisplayName({ name: n })).join('、')}），选择一项`,
-                options: zyOptions,
-                endPhaseSkill: true,
-            },
-        })
-        addLog(state, `【${getGeneralName(zy)}】可发动【执义】`)
-    }
+    // 暮锐（张翼）：有角色死亡的回合结束后，可使用一张牌
+    maybeMuruiDeathTurnEnd(state)
 
     // 生息（蒋琬-竞）：一名角色回合结束时，若其已受伤，可弃置其X张牌，然后其回复1点体力
     for (const jw of state.generals) {
@@ -828,7 +811,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         const xyOwnYuejin = hasSkillById(yuejin, 'yuejin_xiaoguo')
             && !hasSkillById(yuejin, 'yuejin_jie_xiaoguo')
         // 张虎乐綝的骁果要求「弃置一张基本牌」，乐进的是任意手牌
-        const xyBasicOnly = !xyOwnYuejin && hasSkillById(yuejin, 'zhanghulelin_xiaoguo')
+        const xyBasicOnly = !xyOwnYuejin && hasSkillById(yuejin, 'zhanghuyuechen_xiaoguo')
         if (!xyOwnYuejin && !xyBasicOnly) continue
         const xyCandidates = (xyBasicOnly
             ? yuejin.hand.filter(c => c.category === CardCategory.BASIC)
@@ -850,7 +833,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     // 袭爵（张虎乐綝）：其他角色的结束阶段，可移去1个“爵”发动【骁果】
     for (const zhl of state.generals) {
         if (!zhl.alive || zhl === general) continue
-        if (!hasSkillById(zhl, 'zhanghulelin_xijue')) continue
+        if (!hasSkillById(zhl, 'zhanghuyuechen_xijue')) continue
         if ((zhl.jueMarks ?? 0) <= 0) continue
         const zhlCandidates = zhl.hand
             .filter(c => c.category === CardCategory.BASIC)
@@ -972,6 +955,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     maybeChenqunShiDingpinTurnEnd(state, general)
     // 秘会（SP貂蝉）：每轮结束时把额外回合分摊给一名男性角色
     maybeDiaochanSpMihuiEnd(state, general)
+    // 死志（SP貂蝉）：本回合拼点没赢的次数，在结束阶段折成失去体力
+    maybeDiaochanSpSizhiEnd(state, general)
     // 请君（吕伯奢）：每轮结束时令一名其他角色执行一个额外回合
     maybeLvbosheQingjunEnd(state, general)
     // 进趋（界王基）：本回合弃置过伤害牌时，可对弃置过非伤害牌的角色依次使用之
@@ -1065,6 +1050,9 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         })
         addLog(state, `【${getGeneralName(owner)}】的【顽抗】剩余${owner.wankangMarks}个“抗”，须用【杀】消尽`)
     }
+
+    // 奋威（SP甘宁）：结束阶段，使用 X 张本回合置入弃牌堆的【杀】（X 为奇袭可发动次数）
+    if (general.alive) maybeFenweiEnd(state, general)
 }
 
 function isHandMinOverall(state: GameState, general: GeneralInstance): boolean {

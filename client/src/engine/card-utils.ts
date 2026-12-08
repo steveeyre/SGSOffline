@@ -113,15 +113,15 @@ export function canPlayAsNegate(general: GeneralInstance, card: Card): boolean {
     if (card.name === TrickCardName.NEGATE) return true
     if (hasSkillId(general, 'wolong_kanpo')
         && (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB)) return true
-    if (hasSkillId(general, 'shenzhaoyun_longhun') && card.suit === CardSuit.SPADE) return true
+    if (hasSkillId(general, 'zhaoyun_shen_longhun') && card.suit === CardSuit.SPADE) return true
     return false
 }
 
 /** 穷途（闪张郃）：群势力、本回合未发动时可视为使用【无懈可击】 */
 export function canUseQiongtu(state: GameState, general: GeneralInstance): boolean {
     return general.alive
-        && hasSkillId(general, 'shanzhanghe_qiongtu')
-        && skillKingdomAllowed(general, 'shanzhanghe_qiongtu')
+        && hasSkillId(general, 'zhanghe_shan_qiongtu')
+        && skillKingdomAllowed(general, 'zhanghe_shan_qiongtu')
         && (general.qiongtuTurn === undefined || general.qiongtuTurn !== state.turnSerial)
 }
 

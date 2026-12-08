@@ -7,7 +7,6 @@ import { getGeneralName } from '../../generals'
 import { clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, expEquipCount, indexOfGeneral, recoverHp, triggerLianying, triggerXiaoji } from '../base'
 import { dealDamage, expDrawTo } from '../damage'
 import { maybeBeishi } from '../responses/control'
-import { triggerXianfuHeal } from '../responses/support'
 import { BasicCardName, Card, CardCategory, EquipSlot, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 /**
  * 响应表共用的辅助函数。
@@ -79,9 +78,9 @@ export function markCardStateBaseline(state: GameState, general?: GeneralInstanc
 /** 陈情：救回濒死角色（视为使用一张【桃】） */
 export function expChenqingSave(state: GameState, dying: GeneralInstance, healer: GeneralInstance): void {
     if (!dying.alive || dying.hp > 0) return
+    // 先辅已在 recoverHp 的回复钩子里统一处理，这里不再重复调用
     recoverHp(state, dying, 1)
     addLog(state, `【${getGeneralName(healer)}】视为对【${getGeneralName(dying)}】使用一张【桃】，其回复1点体力（${dying.hp}/${dying.maxHp}）`)
-    triggerXianfuHeal(state, dying, 1)
 }
 
 export { expDrawTo, expEquipCount }

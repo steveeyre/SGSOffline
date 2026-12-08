@@ -4,24 +4,24 @@
     "mode": "3v3",
     "seed": 1000,
     "winner": "cool",
-    "steps": 456,
+    "steps": 307,
     "draft": [
-      "guanyu",
-      "liubei",
-      "huatuo",
       "simayi",
-      "xiahoudun",
-      "huangyueying",
-      "sunjian",
-      "xiahouyuan",
-      "machao",
-      "sunquan",
-      "zhugeliang",
-      "zhenji",
-      "daqiao",
+      "lvbu",
+      "huatuo",
+      "huanggai",
       "zhangliao",
-      "xuhuang_jing",
-      "wenpin_jing"
+      "ganning",
+      "wenpin",
+      "sunjian",
+      "zhugeliang",
+      "zhangfei",
+      "liubei",
+      "sunquan",
+      "xiahoudun",
+      "xuhuang",
+      "diaochan",
+      "xiahouyuan"
     ],
     "firstPlay": {
       "key": "duel",
@@ -34,35 +34,39 @@
       "landlord-passive": 0,
       "wasted-negate": 0,
       "missed-critical-negate": 0,
-      "dodge-decline-lethal": 0
+      "negate-backfire": 0,
+      "negate-counter-missed": 0,
+      "dodge-decline-lethal": 0,
+      "search-swap-missed": 0,
+      "commit-before-cycle": 0
     }
   },
   {
     "id": "3v3-cool",
     "mode": "3v3",
     "seed": 1001,
-    "winner": "cool",
-    "steps": 264,
+    "winner": "warm",
+    "steps": 242,
     "draft": [
+      "jiangwei",
+      "zhaoyun_jing",
       "guanyu",
-      "sunquan",
-      "xiaoqiao",
-      "lvbu",
-      "huangyueying",
-      "zhangliao",
-      "daqiao",
-      "zhouyu",
-      "sunce",
       "guojia",
+      "zhangliao",
+      "xuhuang",
+      "xiaoqiao",
+      "diaochan",
+      "sunce",
+      "pangde",
+      "zhugeliang",
       "huanggai",
-      "sunshangxiang",
-      "jiaxu",
-      "ganning",
-      "xuhuang_jing",
-      "wenpin_jing"
+      "huangyueying",
+      "daqiao",
+      "wenpin",
+      "xiahouyuan"
     ],
     "firstPlay": {
-      "key": "barbarians",
+      "key": "overindulgence",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
@@ -72,23 +76,27 @@
       "landlord-passive": 0,
       "wasted-negate": 0,
       "missed-critical-negate": 0,
-      "dodge-decline-lethal": 0
+      "negate-backfire": 0,
+      "negate-counter-missed": 0,
+      "dodge-decline-lethal": 0,
+      "search-swap-missed": 0,
+      "commit-before-cycle": 0
     }
   },
   {
     "id": "pair-warm",
     "mode": "pair",
     "seed": 7000,
-    "winner": "cool",
-    "steps": 158,
+    "winner": "warm",
+    "steps": 135,
     "draft": [
-      "zhuhuan",
-      "xuncai_zu",
-      "qiaozhou",
-      "shanzhangliao"
+      "caocao_jie",
+      "liyan",
+      "zhuji",
+      "zhangjiao_jie"
     ],
     "firstPlay": {
-      "key": "iron_chain_recast",
+      "key": "arrows",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
@@ -98,7 +106,11 @@
       "landlord-passive": 0,
       "wasted-negate": 0,
       "missed-critical-negate": 0,
-      "dodge-decline-lethal": 0
+      "negate-backfire": 0,
+      "negate-counter-missed": 0,
+      "dodge-decline-lethal": 0,
+      "search-swap-missed": 0,
+      "commit-before-cycle": 0
     }
   },
   {
@@ -106,15 +118,15 @@
     "mode": "pair",
     "seed": 7001,
     "winner": "cool",
-    "steps": 90,
+    "steps": 168,
     "draft": [
-      "ganning_shen",
-      "wanglun_zu",
-      "dongzhuo_xing",
-      "liufeng_jie"
+      "zhonghui_jie",
+      "lidian_jie",
+      "zhanghuyuechen",
+      "wanghun_zu"
     ],
     "firstPlay": {
-      "key": "equip_weapon",
+      "key": "steal",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
@@ -124,7 +136,11 @@
       "landlord-passive": 0,
       "wasted-negate": 0,
       "missed-critical-negate": 0,
-      "dodge-decline-lethal": 0
+      "negate-backfire": 0,
+      "negate-counter-missed": 0,
+      "dodge-decline-lethal": 0,
+      "search-swap-missed": 0,
+      "commit-before-cycle": 0
     }
   },
   {
@@ -132,14 +148,14 @@
     "mode": "ddz-landlord",
     "seed": 8000,
     "winner": "cool",
-    "steps": 91,
+    "steps": 45,
     "draft": [
-      "xunyou",
-      "zhonghui_jie",
-      "sunce_jie"
+      "yangyan",
+      "lvbu_jing",
+      "zhuji"
     ],
     "firstPlay": {
-      "key": "slash",
+      "key": "iron_chain",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
@@ -149,7 +165,11 @@
       "landlord-passive": 0,
       "wasted-negate": 0,
       "missed-critical-negate": 0,
-      "dodge-decline-lethal": 0
+      "negate-backfire": 0,
+      "negate-counter-missed": 0,
+      "dodge-decline-lethal": 0,
+      "search-swap-missed": 0,
+      "commit-before-cycle": 0
     }
   },
   {
@@ -157,14 +177,14 @@
     "mode": "ddz-farmers",
     "seed": 8000,
     "winner": "cool",
-    "steps": 45,
+    "steps": 135,
     "draft": [
-      "lisu",
-      "xushu",
-      "yangxiu_zu"
+      "xunyou_jie",
+      "huangzhong_jie",
+      "zhuji"
     ],
     "firstPlay": {
-      "key": "slash",
+      "key": "iron_chain",
       "objective": "limit-enemy-next",
       "reason": "限制下回合威胁最高的敌人"
     },
@@ -174,7 +194,11 @@
       "landlord-passive": 0,
       "wasted-negate": 0,
       "missed-critical-negate": 0,
-      "dodge-decline-lethal": 0
+      "negate-backfire": 0,
+      "negate-counter-missed": 0,
+      "dodge-decline-lethal": 0,
+      "search-swap-missed": 0,
+      "commit-before-cycle": 0
     }
   }
 ]

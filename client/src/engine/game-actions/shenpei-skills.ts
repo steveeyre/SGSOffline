@@ -16,6 +16,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill } from './base'
 import { askChooseTarget, drawForGeneral, indexOfGeneral, loseHp } from './damage'
+import { registerDamagePreHook, type DamagePreCtx } from './damage-pre-hooks'
 
 let advanceTurnGuardedImpl: (state: GameState) => void = () => {}
 
@@ -31,6 +32,23 @@ function resumeEndPhase(state: GameState): void {
     if (state.pendingResponseQueue.length > 0) return
     advanceTurnGuardedImpl(state)
 }
+
+/**
+ * 刚直（审配）：其他角色对审配的伤害、审配对其他角色的伤害，均视为失去体力。
+ *
+ * 原为 `damage.ts` `dealDamage` 最前面的一段（在识预 / 绝围 / 椎锋之前），搬来后挂在
+ * `damage-pre-hooks.ts` 的 `convert` stage。放在最前面的理由不变：
+ * 它已经不是「伤害」，护甲 / 防具 / 防止伤害类效果都不再参与。
+ */
+registerDamagePreHook('convert', 10, (ctx: DamagePreCtx) => {
+    const { state, attacker, target, amount } = ctx
+    if (!attacker || attacker === target) return false
+    if (!hasSkill(attacker, 'shenpei_gangzhi') && !hasSkill(target, 'shenpei_gangzhi')) return false
+    addLog(state, `【${getGeneralName(target)}】【刚直】此伤害视为失去体力`)
+    loseHp(state, target, amount.value)
+    return true
+})
+
 
 /** 备战：结束阶段可失去1点体力，令一名角色将手牌补至其体力上限（至多5张） */
 export function maybeShenpeiBeizhan(state: GameState, general: GeneralInstance): void {

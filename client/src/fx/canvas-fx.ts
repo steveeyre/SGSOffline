@@ -1,4 +1,6 @@
 import type { Pt } from './measure'
+import { framesOf as clipFrames } from './effect-clips'
+import type { ClipDef } from './effect-clips'
 
 /* ================================================================
    牌桌特效的 Canvas 2D 层（阶段 D）
@@ -19,6 +21,18 @@ const TONE: Record<string, Rgb> = {
     wushuang: [255, 208, 112],
     /** 无懈可击：冷青白，和紫色锦囊线拉开距离 */
     negate: [122, 214, 255],
+    /** 火杀：橙红余烬 */
+    fire: [255, 122, 42],
+    /** 雷杀：蓝白电弧 */
+    thunder: [158, 210, 255],
+    /** 万箭：木杆 + 金羽 */
+    arrow: [206, 176, 120],
+    /** 桃园：淡粉花瓣 */
+    petal: [242, 154, 176],
+    /** 五谷：金色谷粒 */
+    grain: [232, 194, 96],
+    /** 墨点 */
+    ink: [24, 20, 16],
 }
 
 function toneOf(name: string): Rgb {
@@ -34,6 +48,8 @@ type Particle = {
     x: number; y: number; vx: number; vy: number
     age: number; life: number; size: number
     tone: string; drag: number; gravity: number
+    /** 墨点：用正片叠底式的深色实心圆，不画白色亮芯与拖尾 */
+    ink?: boolean
 }
 
 type Streak = {
@@ -46,12 +62,38 @@ type Ring = {
     x: number; y: number; tone: string
     age: number; life: number
     from: number; to: number; width: number
+    /** 横向放大倍数：南蛮入侵用横向冲击波扫过整桌 */
+    sx?: number
+    sy?: number
+}
+
+/** 雷电折线：从上方随机起点劈到落点，每帧抖动一下，160ms 内消失 */
+type Bolt = {
+    from: Pt; at: Pt
+    age: number; life: number
+    width: number; jitter: number
+}
+
+/** 桌面氛围：极淡的墨尘，慢慢向上飘 */
+type Mote = {
+    x: number; y: number; vx: number; vy: number
+    age: number; life: number; size: number
 }
 
 type Glow = {
     x: number; y: number; tone: string
     age: number; life: number
     r: number
+}
+
+/** 逐帧贴图特效（QS 素材）：一组 PNG 按时间顺序画在同一落点 */
+type Clip = {
+    images: HTMLImageElement[]
+    at: Pt
+    size: number
+    age: number
+    ms: number
+    blend: GlobalCompositeOperation
 }
 
 function quadAt(a: Pt, c: Pt, b: Pt, t: number): Pt {
@@ -82,6 +124,16 @@ export type CanvasFx = {
     impact: (at: Pt, tone?: string) => void
     /** 【无懈可击】的贯穿光带：比引导线更粗更亮，命中点炸开；反制时再加一档 */
     surge: (opts: { from: Pt; to: Pt; tone?: string; strong?: boolean }) => void
+    /** 属性伤害：火杀余烬 / 雷杀电弧，与普通伤害的墨色刀光区分 */
+    element: (at: Pt, kind: 'fire' | 'thunder') => void
+    /** 群体锦囊全桌特效：箭雨 / 横扫冲击波 / 花瓣 / 金谷 */
+    aoe: (kind: 'arrow' | 'shock' | 'petal' | 'grain') => void
+    /** 墨点飞溅：击杀特写落地时甩出几团墨 */
+    ink: (at: Pt, count?: number) => void
+    /** 逐帧贴图：牌的动画全部从这里放，落点一般就是牌桌正中 */
+    clip: (at: Pt, def: ClipDef, delay?: number, tone?: string) => void
+    /** 桌面氛围墨尘：开关一次即可，内部自己维持 ≤12 粒 */
+    ambient: (on: boolean) => void
     dispose: () => void
 }
 
@@ -101,6 +153,12 @@ export function createCanvasFx(host: HTMLElement): CanvasFx {
     const streaks: Streak[] = []
     const rings: Ring[] = []
     const glows: Glow[] = []
+    const bolts: Bolt[] = []
+    const motes: Mote[] = []
+    const clips: Clip[] = []
+    let ambientOn = false
+    /** 氛围粒子的生成节奏：每 900ms 补一粒，总数封顶 12 */
+    let moteClock = 0
 
     function resize() {
         if (!ctx) return
@@ -117,7 +175,10 @@ export function createCanvasFx(host: HTMLElement): CanvasFx {
     resize()
 
     function busy(): boolean {
-        return particles.length > 0 || streaks.length > 0 || rings.length > 0 || glows.length > 0
+        return particles.length > 0 || streaks.length > 0 || rings.length > 0
+            || glows.length > 0 || bolts.length > 0 || clips.length > 0
+            // 氛围模式要持续跑：粒子是慢慢生成的，不能因为「暂时没粒子」就停帧再也不回来
+            || ambientOn
     }
 
     function ensure() {
@@ -131,11 +192,26 @@ export function createCanvasFx(host: HTMLElement): CanvasFx {
         if (!ctx) return
         const dt = Math.min(48, Math.max(0, now - last))
         last = now
+        // 标签页在后台时浏览器自己会停 rAF；这里再兜一层，避免切回来一口气补帧
+        if (document.hidden) {
+            raf = requestAnimationFrame(frame)
+            return
+        }
+        // 只剩氛围墨尘时降到 ~30fps：静态桌面没必要 60 帧重绘整块画布
+        const idle = particles.length === 0 && streaks.length === 0 && rings.length === 0
+            && glows.length === 0 && bolts.length === 0 && clips.length === 0
+        if (idle && now - last < 30) {
+            raf = requestAnimationFrame(frame)
+            return
+        }
         ctx.clearRect(0, 0, width, height)
+        drawClips(dt)
         drawGlows(dt)
         drawRings(dt)
         drawStreaks(dt)
+        drawBolts(dt)
         drawParticles(dt)
+        drawMotes(dt)
         if (busy()) {
             raf = requestAnimationFrame(frame)
         } else {
@@ -143,6 +219,33 @@ export function createCanvasFx(host: HTMLElement): CanvasFx {
             raf = 0
             ctx.clearRect(0, 0, width, height)
         }
+    }
+
+    // ── 逐帧贴图特效 ──
+    function drawClips(dt: number) {
+        if (!ctx) return
+        for (let i = clips.length - 1; i >= 0; i--) {
+            const c = clips[i]
+            c.age += dt
+            if (c.age < 0) continue
+            const total = c.ms
+            if (c.age >= total) { clips.splice(i, 1); continue }
+            const frame = Math.min(c.images.length - 1, Math.floor((c.age / total) * c.images.length))
+            const img = c.images[frame]
+            // 还没解码完的帧跳过，避免画出一块空白
+            if (!img || !img.complete || img.naturalWidth === 0) continue
+            const longest = Math.max(img.naturalWidth, img.naturalHeight) || 1
+            const scale = c.size / longest
+            const w = img.naturalWidth * scale
+            const h = img.naturalHeight * scale
+            // 最后一帧略淡出，避免硬切
+            const tail = 1 - Math.max(0, (c.age / total - 0.86) / 0.14)
+            ctx.globalCompositeOperation = c.blend
+            ctx.globalAlpha = Math.max(0, tail)
+            ctx.drawImage(img, c.at.x - w / 2, c.at.y - h / 2, w, h)
+        }
+        ctx.globalAlpha = 1
+        ctx.globalCompositeOperation = 'source-over'
     }
 
     // ── 光晕 ──
@@ -182,17 +285,21 @@ export function createCanvasFx(host: HTMLElement): CanvasFx {
             const ease = 1 - (1 - t) * (1 - t) * (1 - t)
             const radius = r.from + (r.to - r.from) * ease
             const alpha = (1 - t) * 0.9
+            ctx.save()
+            ctx.translate(r.x, r.y)
+            ctx.scale(r.sx ?? 1, r.sy ?? 1)
             ctx.beginPath()
-            ctx.arc(r.x, r.y, radius, 0, Math.PI * 2)
+            ctx.arc(0, 0, radius, 0, Math.PI * 2)
             ctx.strokeStyle = rgba(r.tone, alpha)
             ctx.lineWidth = r.width * (1 - t * 0.7)
             ctx.stroke()
             // 内圈细环，增强层次
             ctx.beginPath()
-            ctx.arc(r.x, r.y, radius * 0.72, 0, Math.PI * 2)
+            ctx.arc(0, 0, radius * 0.72, 0, Math.PI * 2)
             ctx.strokeStyle = rgba(r.tone, alpha * 0.45)
             ctx.lineWidth = Math.max(0.6, r.width * 0.28)
             ctx.stroke()
+            ctx.restore()
         }
     }
 
@@ -271,6 +378,22 @@ export function createCanvasFx(host: HTMLElement): CanvasFx {
             p.x += p.vx * step
             p.y += p.vy * step
             const t = p.age / p.life
+            if (p.ink) {
+                // 墨点：不叠亮、不拖尾，边缘随扩散变虚，像甩在宣纸上的墨
+                const alpha = (1 - t) * (1 - t) * 0.85
+                ctx.globalCompositeOperation = 'source-over'
+                const r = p.size * (1 + t * 2.2)
+                const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r)
+                grad.addColorStop(0, rgba('ink', alpha))
+                grad.addColorStop(0.62, rgba('ink', alpha * 0.7))
+                grad.addColorStop(1, rgba('ink', 0))
+                ctx.fillStyle = grad
+                ctx.beginPath()
+                ctx.arc(p.x, p.y, r, 0, Math.PI * 2)
+                ctx.fill()
+                ctx.globalCompositeOperation = 'lighter'
+                continue
+            }
             const alpha = (1 - t) * (1 - t)
             // 火星拖尾
             ctx.beginPath()
@@ -285,6 +408,66 @@ export function createCanvasFx(host: HTMLElement): CanvasFx {
             ctx.fill()
         }
         ctx.globalCompositeOperation = 'source-over'
+    }
+
+    // ── 雷电折线 ──
+    function drawBolts(dt: number) {
+        if (!ctx) return
+        ctx.globalCompositeOperation = 'lighter'
+        ctx.lineCap = 'round'
+        for (let i = bolts.length - 1; i >= 0; i--) {
+            const b = bolts[i]
+            b.age += dt
+            if (b.age >= b.life) { bolts.splice(i, 1); continue }
+            // 每帧重新抖动：折线看起来在闪，而不是一张静态贴图
+            const pts: Pt[] = [b.from]
+            const segs = 4
+            for (let s = 1; s <= segs; s++) {
+                const t = s / segs
+                const base = { x: b.from.x + (b.at.x - b.from.x) * t, y: b.from.y + (b.at.y - b.from.y) * t }
+                pts.push(s === segs
+                    ? b.at
+                    : { x: base.x + (Math.random() - 0.5) * b.jitter, y: base.y + (Math.random() - 0.5) * b.jitter * 0.5 })
+            }
+            const alpha = 1 - b.age / b.life
+            drawPolyline(pts, rgba('thunder', 0.35 * alpha), b.width * 3.4)
+            drawPolyline(pts, rgba('thunder', 0.75 * alpha), b.width * 1.5)
+            drawPolyline(pts, `rgba(240, 250, 255, ${0.95 * alpha})`, b.width * 0.5)
+        }
+        ctx.globalCompositeOperation = 'source-over'
+    }
+
+    // ── 氛围墨尘 ──
+    function drawMotes(dt: number) {
+        if (!ctx || !ambientOn) return
+        moteClock += dt
+        while (moteClock > 900 && motes.length < 12) {
+            moteClock -= 900
+            motes.push({
+                x: Math.random() * width,
+                y: height * (0.55 + Math.random() * 0.5),
+                vx: (Math.random() - 0.5) * 8,
+                vy: -(6 + Math.random() * 10),
+                age: 0,
+                life: 5200 + Math.random() * 3600,
+                size: 0.8 + Math.random() * 1.5,
+            })
+        }
+        for (let i = motes.length - 1; i >= 0; i--) {
+            const m = motes[i]
+            m.age += dt
+            if (m.age >= m.life) { motes.splice(i, 1); continue }
+            const step = dt / 16
+            m.x += m.vx * step * 0.2
+            m.y += m.vy * step * 0.2
+            const t = m.age / m.life
+            // 进出生淡、中间最淡，整体叠不上去
+            const alpha = Math.sin(Math.PI * t) * 0.16
+            ctx.beginPath()
+            ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2)
+            ctx.fillStyle = `rgba(46, 34, 18, ${alpha})`
+            ctx.fill()
+        }
     }
 
     // ── 对外的特效入口 ──
@@ -371,6 +554,146 @@ export function createCanvasFx(host: HTMLElement): CanvasFx {
         ensure()
     }
 
+    /** 属性伤害：【火杀】甩一蓬上飘的余烬，【雷杀】从上方劈一道蓝白电弧 */
+    function element(at: Pt, kind: 'fire' | 'thunder') {
+        if (kind === 'fire') {
+            glows.push({ x: at.x, y: at.y, tone: 'fire', age: 0, life: 520, r: 62 })
+            rings.push({ x: at.x, y: at.y, tone: 'fire', age: 0, life: 440, from: 8, to: 92, width: 4 })
+            for (let i = 0; i < 18; i++) {
+                const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 0.9
+                const v = 2.4 + Math.random() * 4.2
+                particles.push({
+                    x: at.x + (Math.random() - 0.5) * 16,
+                    y: at.y + (Math.random() - 0.5) * 10,
+                    vx: Math.cos(angle) * v,
+                    // 火焰往上烧：重力取负
+                    vy: Math.sin(angle) * v - 1.2,
+                    age: 0,
+                    life: 460 + Math.random() * 380,
+                    size: 1.6 + Math.random() * 2.4,
+                    tone: 'fire',
+                    drag: 0.94,
+                    gravity: -0.55,
+                })
+            }
+        } else {
+            glows.push({ x: at.x, y: at.y, tone: 'thunder', age: 0, life: 360, r: 84 })
+            rings.push({ x: at.x, y: at.y, tone: 'thunder', age: 0, life: 360, from: 10, to: 118, width: 4.5 })
+            bolts.push({
+                from: { x: at.x + (Math.random() - 0.5) * 70, y: at.y - 190 },
+                at,
+                age: 0, life: 170, width: 3.2, jitter: 26,
+            })
+            spawnSparks(at, 'thunder', 12, 4.6)
+        }
+        ensure()
+    }
+
+    /** 群体锦囊：整桌一起受影响的四张牌各有一套 */
+    function aoe(kind: 'arrow' | 'shock' | 'petal' | 'grain') {
+        if (kind === 'arrow') {
+            // 箭雨：从画面顶端斜插下来，横向铺满整桌
+            for (let i = 0; i < 20; i++) {
+                const x = (width / 20) * (i + 0.5) + (Math.random() - 0.5) * 30
+                streaks.push({
+                    from: { x: x + 26, y: -24 },
+                    to: { x: x - 26, y: height * (0.5 + Math.random() * 0.34) },
+                    bow: 0.02, tone: 'arrow', width: 2.6,
+                    age: -i * 22, grow: 190, hold: 40, fade: 110,
+                })
+            }
+        } else if (kind === 'shock') {
+            // 南蛮：一条横向冲击波从上往下扫，再补一圈椭圆
+            rings.push({ x: width / 2, y: height * 0.42, tone: 'slash', age: 0, life: 620, from: 30, to: width * 0.62, width: 9, sx: 1, sy: 0.22 })
+            rings.push({ x: width / 2, y: height * 0.42, tone: 'kill', age: -120, life: 760, from: 20, to: width * 0.8, width: 4, sx: 1, sy: 0.18 })
+            glows.push({ x: width / 2, y: height * 0.42, tone: 'slash', age: 0, life: 640, r: width * 0.32 })
+        } else if (kind === 'petal') {
+            // 桃园：淡粉花瓣自上飘落，速度慢、几乎不加速
+            for (let i = 0; i < 26; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: -10 - Math.random() * 40,
+                    vx: (Math.random() - 0.5) * 1.4,
+                    vy: 0.9 + Math.random() * 1.6,
+                    age: 0,
+                    life: 1400 + Math.random() * 900,
+                    size: 2.4 + Math.random() * 2.2,
+                    tone: 'petal',
+                    drag: 0.99,
+                    gravity: 0.06,
+                })
+            }
+            glows.push({ x: width / 2, y: height * 0.5, tone: 'petal', age: 0, life: 900, r: width * 0.3 })
+        } else {
+            // 五谷：金色光点从桌面各处升起
+            for (let i = 0; i < 20; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: height * (0.5 + Math.random() * 0.45),
+                    vx: (Math.random() - 0.5) * 1.2,
+                    vy: -(1.2 + Math.random() * 2.4),
+                    age: -Math.random() * 260,
+                    life: 1200 + Math.random() * 700,
+                    size: 1.6 + Math.random() * 1.8,
+                    tone: 'grain',
+                    drag: 0.97,
+                    gravity: -0.12,
+                })
+            }
+        }
+        ensure()
+    }
+
+    /** 击杀落点的墨点飞溅：深色实心，和朱砂火花形成对比 */
+    function ink(at: Pt, count = 7) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2
+            const v = 2.6 + Math.random() * 4
+            particles.push({
+                x: at.x + (Math.random() - 0.5) * 10,
+                y: at.y + (Math.random() - 0.5) * 10,
+                vx: Math.cos(angle) * v,
+                vy: Math.sin(angle) * v - 1.4,
+                age: 0,
+                life: 520 + Math.random() * 420,
+                size: 2.2 + Math.random() * 3.4,
+                tone: 'ink',
+                drag: 0.9,
+                gravity: 0.55,
+                ink: true,
+            })
+        }
+        ensure()
+    }
+
+    /** 逐帧贴图：整组的帧数决定时长，delay 用于让特效落在牌飞到位之后 */
+    function clip(at: Pt, def: ClipDef, delay = 0, tone?: string) {
+        const ms = def.ms ?? (def.files?.length ?? def.frames ?? 0) * 38
+        // 垫一层同色光晕：素材本身大半是半透明笔触，直接铺在浅色桌面上几乎看不见
+        if (tone) {
+            glows.push({ x: at.x, y: at.y, tone, age: -delay, life: ms * 0.8, r: def.size * 0.44 })
+        }
+        clips.push({
+            images: clipFrames(def),
+            at,
+            size: def.size ?? 280,
+            age: -delay,
+            ms,
+            blend: def.blend ?? 'source-over',
+        })
+        ensure()
+    }
+
+    /** 桌面氛围：开关即可，粒子上限与节奏都在内部管 */
+    function ambient(on: boolean) {
+        ambientOn = on
+        if (!on) {
+            motes.length = 0
+            return
+        }
+        ensure()
+    }
+
     function dispose() {
         ro.disconnect()
         if (raf) cancelAnimationFrame(raf)
@@ -380,8 +703,11 @@ export function createCanvasFx(host: HTMLElement): CanvasFx {
         streaks.length = 0
         rings.length = 0
         glows.length = 0
+        bolts.length = 0
+        motes.length = 0
+        clips.length = 0
         canvas.remove()
     }
 
-    return { slash, guide, impact, surge, dispose }
+    return { slash, guide, impact, surge, element, aoe, ink, clip, ambient, dispose }
 }

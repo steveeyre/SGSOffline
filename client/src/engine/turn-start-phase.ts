@@ -36,12 +36,21 @@ import { maybeWeiziYuanzi } from './game-actions/brawl16-skills'
 import { tickZhaoyunJieLongjin } from './game-actions/brawl19-skills'
 import { maybeGuanyuSpYijue } from './game-actions/brawl22-skills'
 import { maybeWenyangSpFuzhen } from './game-actions/brawl23-skills'
+import { maybeDiaochanSpSizhi } from './game-actions/brawl12-skills'
 import { maybeJiangganSpZongheng } from './game-actions/jianggan-sp-zongheng'
 import { maybeChengbian } from './game-actions/liubei-sp-trigger'
 import { clearCaorenYinfengMarks, maybeCaorenBangbeiPrep } from './game-actions/caoren-skills'
 import { maybeHuaibingPrep } from './game-actions/liufeng-sp-skills'
+import { gainYihunCard, maybeBingquPrep, maybeFanxinTurnStart, expireGuqu } from './game-actions/brawl28-skills'
 import { maybeLvmengMouDujiang } from './game-actions/lvmeng-mou-skills'
 import { maybeShenpeiBeizhanTurnStart } from './game-actions/shenpei-skills'
+import { maybeBixinPrep } from './game-actions/brawl31-skills'
+import { maybeMuruiTurnStart } from './game-actions/zhangyi-skills'
+import { maybeTongshangRoundStart } from './game-actions/brawl35-skills'
+import { maybeWangbiZhini } from './game-actions/brawl40-skills'
+import { maybeCaozhangJiangchi, maybeLijueXiongsuan } from './game-actions/brawl44-skills'
+import { registerSkillResponse, type ResponseHandler } from './skill-registry'
+import { pendingCtx } from './pending-context'
 
 export interface TurnStartPhaseDeps {
     advanceAfterTurn: any
@@ -110,6 +119,84 @@ export function initTurnStartPhase(deps: TurnStartPhaseDeps): void {
     expireXuehenCards = deps.expireXuehenCards
 }
 
+/**
+ * 洛神（甄姬 / 界甄姬）：确认发动后翻出一张判定牌，按「鬼才/缓释介入 → 结算 → 是否继续」推进。
+ * 从 runTurnStart 的询问链拆出，供 SKILL_ACTIVATE_CONFIRM 回调复用。
+ */
+export function beginLuoshen(state: GameState, general: GeneralInstance): void {
+    if (!general.alive || !hasSkillById(general, 'zhenji_luoshen')) return
+    if (!ensureDeck(state)) return
+    const name = getGeneralName(general)
+    const judgeCard = state.deck.shift()!
+    state.discard.push(judgeCard)
+    addLog(state, `【${name}】的【洛神】判定：${cardFullName(judgeCard)}`)
+
+    // 检查鬼才/缓释介入
+    const intervenor = findJudgeIntervenor(state, general)
+    if (intervenor) {
+        const huanshiOwnerIndex = hasSkillById(intervenor, 'zhugejin_huanshi')
+            ? state.generals.indexOf(intervenor) : undefined
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.JUDGE_INTERVENE,
+            targetGeneralIndex: state.generals.indexOf(intervenor),
+            context: {
+                judgeType: 'luoshen',
+                judgingGeneralIndex: state.generals.indexOf(general),
+                judgeCardId: judgeCard.id,
+                judgeCard,
+                judgeName: '洛神',
+                huanshiOwnerIndex,
+                huanshiStage: huanshiOwnerIndex !== undefined ? 'ask' : undefined,
+            },
+        })
+        const skillName = judgeInterveneSkillName(intervenor)
+        addLog(state, huanshiOwnerIndex !== undefined
+            ? `【${getGeneralName(intervenor)}】可发动【${skillName}】，由判定者从其手牌或装备区选一张牌修改判定`
+            : `【${getGeneralName(intervenor)}】可发动【${skillName}】修改判定`)
+        return
+    }
+    // 无人介入，直接结算
+    if (resolveLuoshenJudge(state, general, judgeCard)) {
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: {
+                skillId: 'zhenji_luoshen_continue',
+                skillName: '洛神',
+                description: '继续判定',
+            },
+        })
+    }
+    // 落英（界曹植）：判定牌未被洛神获得时仍在弃牌堆
+    askLuoying(state, [judgeCard], general)
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhenji_luoshen', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') === 'decline') {
+        addLog(state, `【${getGeneralName(general)}】放弃发动【洛神】`)
+        return
+    }
+    beginLuoshen(state, general)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhugeliang_guanxing', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = pendingCtx(pending)
+    const cards = (ctx.guanxingCards as typeof state.deck | undefined) ?? []
+    if (String(data.action ?? '') === 'decline') {
+        state.deck.unshift(...cards)
+        addLog(state, `【${getGeneralName(general)}】放弃发动【观星】`)
+        return
+    }
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_GUANXING_ARRANGE,
+        targetGeneralIndex: state.generals.indexOf(general),
+        context: { guanxingCards: cards },
+    })
+    addLog(state, `【${getGeneralName(general)}】发动【观星】，观看了${cards.length}张牌`)
+}) as ResponseHandler)
+
 export function runTurnStart(state: GameState): void {
     const general = getActiveGeneral(state)
     if (!general) return
@@ -148,6 +235,8 @@ export function runTurnStart(state: GameState): void {
     addLog(state, `【${name}】回合开始`)
     state.turnPhase = TurnPhase.TURN_START
     state.turnSerial = (state.turnSerial ?? 0) + 1
+    // 燔心（SP诸葛亮）：被“燔心”指定的角色回合开始时，可移去其“暴怒”并摸等量牌
+    maybeFanxinTurnStart(state, general)
     // 轮次：每名存活角色各行动一次记为一轮（“每轮限一次”以此为基准）
     const roundSelfIdx = state.generals.indexOf(general)
     if ((state.roundSeen ?? []).includes(roundSelfIdx)) {
@@ -155,12 +244,25 @@ export function runTurnStart(state: GameState): void {
         state.roundSeen = []
     }
     state.roundSeen = [...(state.roundSeen ?? []), roundSelfIdx]
+    // 同裳（向宠）：每轮开始自动指定共享装备的伙伴（不弹询问，避免在回合开始插队）
+    maybeTongshangRoundStart(state)
     state.attackUsedThisTurn = 0
     state.slashUsedThisTurn = 0
+    // 戚乱（何太后）的 X 是「本回合」杀死的角色数×2 + 本回合死亡的角色数；
+    // 这两个量以前只在 dying.ts 累加、从不清零，于是 X 会累积成整局的死亡总数
+    state.turnDeathCount = 0
+    state.turnKillCounts = undefined
     resetSkillUses(general)
     general.wineDrunk = false
     general.wineBonusAttackNo = undefined
     general.skillsUsedThisTurn = []
+    // 乱斗池第八批：奇袭 / 荡尘 / 顾曲 的回合级记录
+    general.qixiUsedThisTurn = 0
+    general.qixiBaseline = undefined
+    general.dangchenTargetIndex = undefined
+    general.dangchenX = 0
+    general.dangchenPhaseKey = undefined
+    expireGuqu(state, general)
     // 巧变（张郃-竞）：本回合被跳过的阶段记录，随回合重置
     general.skippedPhasesThisTurn = []
     general.rendeGivenThisTurn = 0
@@ -176,6 +278,8 @@ export function runTurnStart(state: GameState): void {
     // 好施（界鲁肃）：“直到你的下个回合开始”的受益者标记在自己回合开始时作废
     general.haoshiGuardReceiver = undefined
     // 博图（界吕蒙）：记录弃牌堆快照，回合结束时用它判断本回合置入弃牌堆的牌是否凑齐四种花色
+    // 远虑 / 赈济：本回合进入弃牌堆的牌 = 弃牌堆相对这个快照的增量
+    state.turnDiscardBaseline = state.discard.map((c) => c.id)
     general.discardBaseline = hasSkillById(general, 'lvmeng_jie_botu')
         ? state.discard.map((c) => c.id)
         : undefined
@@ -206,7 +310,7 @@ export function runTurnStart(state: GameState): void {
     general.manwangStep = 0
     general.panqinDiscardIds = []
     general.panqinPhaseKey = undefined
-    general.zuolianUsesPhase = 0
+    // 佐练的额度是「每个出牌阶段」，重置在 beginActionPhase（回合开始这里清会让额外出牌阶段拿不到第二次）
     // 义绝（界关羽）：非锁定技失效与禁用手牌只持续到当前回合结束
     for (const g of state.generals) {
         g.yijueNoSkillTurn = undefined
@@ -367,12 +471,12 @@ export function runTurnStart(state: GameState): void {
         g.jinceCategories = []
         g.jinceSuits = []
         g.liegongBonusTarget = undefined
-        // 亢锐（张翼-竞）：“本回合首次受伤”“下次伤害+1”“手牌上限为0”均只在本回合有效
+        // 亢锐（SP张翼）：“本回合首次受伤”“下次伤害+1”“手牌上限为0”均只在本回合有效
         g.kangruiTurn = undefined
         g.kangruiBonus = false
         g.kangruiWatch = false
         g.kangruiHandLimitZero = false
-        // 殿军（张翼-竞）：上回合未消费的额外出牌阶段标记不能带进新回合
+        // 殿军（SP张翼）：上回合未消费的额外出牌阶段标记不能带进新回合
         g.dianjunPending = false
         if (g.handForbiddenTurn !== undefined && g.handForbiddenTurn !== state.turnSerial) {
             g.handForbiddenTurn = undefined
@@ -455,7 +559,13 @@ export function runTurnStart(state: GameState): void {
     maybeLvmengMouDujiang(state, general)
 
     // 贵相（族吴苋）：第 X 个阶段改为出牌阶段
+    // 暮锐（张翼）：你的回合开始时，可使用一张牌
+    maybeMuruiTurnStart(state, general)
+
     if (maybeGuixiang(state, general, 'prep')) return
+
+    // 笔心（张芝）：任意角色的准备阶段可声明牌的类别并摸牌（洗墨会逐步收窄到只有自己）
+    if (maybeBixinPrep(state, general)) return
 
     // 跋扈（斗地主地主技）：锁定技，准备阶段摸一张牌
     if (state.mode === GameMode.DOUDIZHU && hasSkillById(general, 'doudizhu_bahu')) {
@@ -612,6 +722,8 @@ export function runTurnStart(state: GameState): void {
     maybeGuanyuSpYijue(state, general)
     // 覆阵（SP文鸯）：准备阶段失去1点体力，视为使用一张可多目标的雷【杀】
     maybeWenyangSpFuzhen(state, general)
+    // 死志（SP貂蝉）：准备阶段可摸两张牌并拼点
+    maybeDiaochanSpSizhi(state, general, 'prepare')
     // 龙烬（界赵云）：觉醒后的五个回合逐次递减，归零收回【龙胆】【冲阵】
     tickZhaoyunJieLongjin(state)
 
@@ -823,49 +935,18 @@ export function runTurnStart(state: GameState): void {
         addLog(state, `【${name}】发动【推锋】，移去 ${count} 张“锋”，摸 ${drawn.length} 张牌，本回合【杀】次数上限+${count}${tuifengJie ? '且无距离限制' : ''}`)
     }
 
-    // 洛神（甄姬）：判定若黑色获得此牌，可选择继续判定（支持鬼才/缓释介入）
+    // 洛神（甄姬）：文案是「你可以进行判定」——先询问是否发动，确认后才翻判定牌
     if (hasSkillById(general, 'zhenji_luoshen') && ensureDeck(state)) {
-        const judgeCard = state.deck.shift()!
-        state.discard.push(judgeCard)
-        addLog(state, `【${name}】的【洛神】判定：${cardFullName(judgeCard)}`)
-
-        // 检查鬼才/缓释介入
-        const intervenor = findJudgeIntervenor(state, general)
-        if (intervenor) {
-            const huanshiOwnerIndex = hasSkillById(intervenor, 'zhugejin_huanshi')
-                ? state.generals.indexOf(intervenor) : undefined
-            state.pendingResponseQueue.push({
-                type: ResponseType.JUDGE_INTERVENE,
-                targetGeneralIndex: state.generals.indexOf(intervenor),
-                context: {
-                    judgeType: 'luoshen',
-                    judgingGeneralIndex: state.generals.indexOf(general),
-                    judgeCardId: judgeCard.id,
-                    judgeCard,
-                    judgeName: '洛神',
-                    huanshiOwnerIndex,
-                },
-            })
-            const skillName = judgeInterveneSkillName(intervenor)
-            addLog(state, huanshiOwnerIndex !== undefined
-                ? `【${getGeneralName(intervenor)}】可发动【${skillName}】，选择一张牌（手牌或装备区）修改判定`
-                : `【${getGeneralName(intervenor)}】可发动【${skillName}】修改判定`)
-        } else {
-            // 无人介入，直接结算
-            if (resolveLuoshenJudge(state, general, judgeCard)) {
-                state.pendingResponseQueue.push({
-                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                    targetGeneralIndex: state.generals.indexOf(general),
-                    context: {
-                        skillId: 'zhenji_luoshen_continue',
-                        skillName: '洛神',
-                        description: '继续判定',
-                    },
-                })
-            }
-            // 落英（界曹植）：判定牌未被洛神获得时仍在弃牌堆
-            askLuoying(state, [judgeCard], general)
-        }
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: {
+                skillId: 'zhenji_luoshen',
+                skillName: '洛神',
+                description: '进行判定，若结果为黑色则获得此牌并可重复此流程',
+            },
+        })
+        addLog(state, `【${name}】可发动【洛神】`)
     }
 
     // 志继（姜维觉醒技）：准备阶段无手牌→减1体力上限→获得观星→选择回1血或摸2牌
@@ -934,16 +1015,19 @@ export function runTurnStart(state: GameState): void {
             : Math.min(alive, 5)
         const count = Math.min(base, state.deck.length)
         if (count > 0) {
+            // 先询问是否发动，确认后才把牌从牌堆移出；放弃时原样放回牌堆顶
             const cards = state.deck.splice(0, count)
-            // 暂存观星牌到 context 中
             state.pendingResponseQueue.push({
-                type: ResponseType.SKILL_GUANXING_ARRANGE,
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
                 context: {
+                    skillId: 'zhugeliang_guanxing',
+                    skillName: '观星',
+                    description: `观看牌堆顶${count}张牌，并将任意张置于牌堆顶或牌堆底`,
                     guanxingCards: cards,
                 },
             })
-            addLog(state, `【${name}】发动【观星】，观看了${count}张牌`)
+            addLog(state, `【${name}】可发动【观星】`)
         }
     }
 
@@ -1115,8 +1199,25 @@ export function runTurnStart(state: GameState): void {
     // 放在准备阶段链的末尾：发动后由 prepSkill 标记接回 continueFromPrepPhase
     if (maybeHuaibingPrep(state, general)) return
 
+    // 并驱（SP诸葛亮）：准备阶段与一名其他角色各声明一种普通锦囊牌
+    if (maybeBingquPrep(state, general)) return
+
+    // 役魂（界左慈）：准备阶段获得一张指定花色的牌（可能连带触发“新生”）
+    if (hasSkillById(general, 'zuoci_jie_yihun') && general.yihunSuit) {
+        gainYihunCard(state, general, '准备阶段')
+    }
+
     // 独断（谋鲁肃）：回合开始摸一张牌，重排本回合的四个阶段
     if (maybeDuduanTurnStart(state)) return
+
+    // 指逆（王必）：准备阶段选一名其他角色，展示/重铸/弃置其三张牌
+    if (maybeWangbiZhini(state, general)) return
+
+    // 凶算（李傕郭汜）：准备阶段摸三张 → 选一名角色造成 1 点伤害并重置其一个限定技
+    if (maybeLijueXiongsuan(state, general)) return
+
+    // 将驰（曹彰）：准备阶段令自己与一名其他角色本回合使用基本牌后翻面，含自己则摸三张
+    if (maybeCaozhangJiangchi(state, general)) return
 
     // 秘会（SP貂蝉）：六阶段计划接管后续阶段，否则照常进入判定阶段
     planResumeOrJudge(state)
@@ -1151,4 +1252,6 @@ export function triggerFrontFlipSkills(state: GameState, general: GeneralInstanc
         })
     }
 }
+
+
 

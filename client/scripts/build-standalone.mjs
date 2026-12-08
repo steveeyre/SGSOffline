@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, copyFileSync } from 'node:fs'
 import { dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
@@ -15,6 +15,37 @@ const viteBin = [
     join(repoRoot, 'node_modules', 'vite', 'bin', 'vite.js'),
     join(clientDir, 'node_modules', 'vite', 'bin', 'vite.js'),
 ].find(existsSync)
+
+/** 素材清单：audio/ 下的相对路径，内嵌进 html，file:// 下不必 HEAD 探测 */
+function audioManifest() {
+    const root = join(publicDir, 'audio')
+    if (!existsSync(root)) return []
+    const out = []
+    const walk = (dir, prefix) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const rel = prefix ? `${prefix}/${entry.name}` : entry.name
+            if (entry.isDirectory()) walk(join(dir, entry.name), rel)
+            else if (entry.name.endsWith('.ogg')) out.push(rel)
+        }
+    }
+    walk(root, '')
+    return out.sort()
+}
+
+/** 递归复制，同名同大小直接跳过 */
+function copyTree(src, dst) {
+    mkdirSync(dst, { recursive: true })
+    for (const entry of readdirSync(src, { withFileTypes: true })) {
+        const from = join(src, entry.name)
+        const to = join(dst, entry.name)
+        if (entry.isDirectory()) {
+            copyTree(from, to)
+            continue
+        }
+        if (!existsSync(to) || statSync(to).size !== statSync(from).size) copyFileSync(from, to)
+    }
+}
+
 if (!viteBin) throw new Error('找不到 vite，请先安装依赖')
 
 const build = spawnSync(process.execPath, [viteBin, 'build', '--base', './'], {
@@ -102,14 +133,35 @@ if (existsSync(fontDir)) {
 if (js.includes('</script')) js = js.split('</script').join('<\\/script')
 if (css.includes('</style')) css = css.split('</style').join('<\\/style')
 
+// 图像素材（约 74MB）同样不内联：复制到 html 旁边，运行时按相对路径加载。
+// 单文件 html 落在仓库根，'/image/...' 会解析成盘符根目录，必须改成相对路径；
+// 代码里的特效帧路径是模板串拼的（`${SYSTEM}/${dir}`），只替换前缀字面量就够。
+const distImage = join(distDir, 'image')
+if (existsSync(distImage)) {
+    const target = join(outDir, 'image')
+    copyTree(distImage, target)
+    console.log(`图像素材: ${target}`)
+}
+js = js.replace(/(['"`])\/image\//g, '$1image/')
+css = css.replace(/url\(\s*(['"]?)(?:\.\.?\/)?\/?image\//g, 'url($1image/')
+
 html = html
     .replace(styleMatch[0], () => `<style>${css}</style>`)
     .replace(scriptMatch[0], () => '')
-    .replace('</body>', () => `<script>${js}</script>\n  </body>`)
+    .replace('</body>', () => `<script>window.__SGS_AUDIO_MANIFEST__=${JSON.stringify(audioManifest())}</script>\n<script>${js}</script>\n  </body>`)
     .replace(/<link[^>]*rel="modulepreload"[^>]*>/g, '')
 
 mkdirSync(outDir, { recursive: true })
 writeFileSync(outFile, html)
+
+// 音效/语音素材无法内嵌（376MB）：复制到 html 旁边，页面按相对路径 audio/... 加载。
+// 已存在的同名同大小文件跳过，反复构建不必重搬几百兆。
+const distAudio = join(distDir, 'audio')
+if (existsSync(distAudio)) {
+    const target = join(outDir, 'audio')
+    copyTree(distAudio, target)
+    console.log(`音频素材: ${target}`)
+}
 
 if (process.argv.includes('--music') && existsSync(join(publicDir, 'bgm.flac'))) {
     copyFileSync(join(publicDir, 'bgm.flac'), join(outDir, 'bgm.flac'))

@@ -21,6 +21,7 @@ import { recordHeal } from '../combat-stats'
 import { generalHasSkill as hasSkill, isSkillSuppressedByWansha } from '../skill-state'
 import { pendingCtx } from '../pending-context'
 import { BasicCardName, CardCategory, CardSuit } from 'sgsoffline-shared'
+import { runCardLostHooks } from './card-loss-hooks'
 
 // ─────────────────────────────────────────────────────────────
 // 枭姬（孙尚香）：失去装备区牌时摸2张；他人回合改为询问
@@ -125,6 +126,14 @@ export function clearEquipSlot(
         recoverHp(state, owner, 1)
         addLog(state, `【${getGeneralName(owner)}】失去【白银狮子】，回复1点体力`)
     }
+    // 翦羽（星丁奉）：其他角色于你的回合内失去装备区里的牌后，你摸一张牌
+    const jianyuOwner = state.generals[state.activeGeneralIndex]
+    if (jianyuOwner && jianyuOwner !== owner && jianyuOwner.alive && owner.alive
+        && hasSkill(jianyuOwner, 'dingfeng_xing_jianyu')) {
+        const drawn = drawCards(state, 1)
+        jianyuOwner.hand.push(...drawn)
+        addLog(state, `【${getGeneralName(jianyuOwner)}】【翦羽】摸${drawn.length}张牌`)
+    }
     return card
 }
 
@@ -170,6 +179,9 @@ export function detachCardFromHandOrEquip(
  */
 export function recoverHp(state: GameState, target: GeneralInstance | null | undefined, amount: number): number {
     if (!target || amount <= 0) return 0
+    // 倾鼎等：回复前先让技能改写数值（0 表示这次回复被取消）
+    amount = runHealPreHooks(state, target, amount)
+    if (amount <= 0) return 0
     if (target.noRecoverUntilKill) {
         addLog(state, `【${getGeneralName(target)}】【燃己】杀死角色前不能回复体力，治疗无效`)
         return 0
@@ -183,7 +195,49 @@ export function recoverHp(state: GameState, target: GeneralInstance | null | und
     const healed = target.hp - before
     recordHeal(state, target, healed)
     if (healed !== 0) notifyHpChanged(state, target, before)
+    if (healed > 0) {
+        // 回复体力后的技能（先辅等）挂在钩子上，base 不反向 import 技能模块
+        for (const hook of healHooks) hook(state, target, healed)
+    }
     return healed
+}
+
+// ── 回复前钩子（倾鼎等「回复体力」被改写/取消的技能用）──
+//
+// 与 HealHook 的区别：这一个在真正加血之前跑，返回值即为实际回复量（0 = 取消）。
+
+export type HealPreHook = (state: GameState, target: GeneralInstance, amount: number) => number
+
+const healPreHooks: HealPreHook[] = []
+
+/** 注册回复前钩子；不注册时引擎行为不变 */
+export function registerHealPreHook(hook: HealPreHook): () => void {
+    healPreHooks.push(hook)
+    return () => {
+        const i = healPreHooks.indexOf(hook)
+        if (i >= 0) healPreHooks.splice(i, 1)
+    }
+}
+
+/** 依次跑回复前钩子，返回实际回复量 */
+export function runHealPreHooks(state: GameState, target: GeneralInstance, amount: number): number {
+    let n = amount
+    for (const hook of [...healPreHooks]) n = hook(state, target, n)
+    return Math.max(0, n)
+}
+
+// ── 回复体力钩子（先辅等「某角色回复体力后」的技能用）──
+export type HealHook = (state: GameState, target: GeneralInstance, healed: number) => void
+
+const healHooks: HealHook[] = []
+
+/** 注册回复体力钩子；不注册时引擎行为不变 */
+export function registerHealHook(hook: HealHook): () => void {
+    healHooks.push(hook)
+    return () => {
+        const i = healHooks.indexOf(hook)
+        if (i >= 0) healHooks.splice(i, 1)
+    }
 }
 
 // ── 体力值变化钩子（抚宁等「体力值首次变化后」的技能用）──
@@ -229,6 +283,24 @@ export function hasWeimu(general: GeneralInstance): boolean {
     return hasSkill(general, 'jiaxu_weimu')
         || hasSkill(general, 'jiaxu_jie_weimu')
         || hasSkill(general, 'jiaxu_sp_weimu')
+}
+
+/**
+ * 红颜（小乔 / 界小乔）：锁定技，你的♠牌视为♥牌。
+ *
+ * 判定牌在判定过程中按判定者的牌处理，所以判定结果也要走这里转换：
+ * ♠判定牌对红颜拥有者算♥（乐不思蜀解除、闪电不落雷、八卦阵判红、悲歌回血等）。
+ * 这里只改“结果判读”，不改牌面本身——判定牌进弃牌堆 / 被天妒获得时仍是原花色。
+ */
+export function hongyanSuit(general: GeneralInstance | null | undefined, suit: CardSuit): CardSuit {
+    if (!general || suit !== CardSuit.SPADE) return suit
+    // skillMatches 会把 xiaoqiao_jie_hongyan 归一到 xiaoqiao_hongyan，界小乔同样命中
+    return hasSkill(general, 'xiaoqiao_hongyan') ? CardSuit.HEART : suit
+}
+
+/** 红颜：这张牌对该角色是否算♥（〖天香〗〖流矢〗等“♥牌”判据用） */
+export function isHongyanHeart(general: GeneralInstance | null | undefined, card: Card): boolean {
+    return hongyanSuit(general, card.suit) === CardSuit.HEART
 }
 
 /**
@@ -521,7 +593,11 @@ export function discardCardsOf(state: GameState, general: GeneralInstance | null
     if (!cards.length) return
     state.discard.push(...cards)
     if (!general) return
+    // 罪论（诸葛瞻）的选项「本回合未弃置过牌」：只判弃置者本人，别人的牌被别人弃置不算
+    general.discardedCardThisTurn = true
     for (const hook of discardBatchHooks) hook(state, general, cards.length)
+    // 带牌面的「不因使用而失去」通知（萦香等）：钩子只在这里拿到具体牌
+    runCardLostHooks(state, general, cards)
 }
 
 export function noteCardLoss(state: GameState, general: GeneralInstance, count = 1): void {
@@ -693,6 +769,8 @@ export function isWithinDistanceOne(
  */
 export function slashQuota(state: GameState, general: GeneralInstance): number {
     if (general.cannotSlashTurn) return 0
+    // 武翊（势赵云）：基本牌牌名数达到 2 后使用基本牌无次数限制
+    if (general.wuyiNoLimit) return state.skillLimitRule === 'limited' ? 5 : 999
     // 怀兵（SP刘封）：「改为」红色牌数量——连弩 / 咆哮 / 其它加成都在这之下
     if (general.huaibingCount !== undefined) return Math.max(0, general.huaibingCount)
     // 诸葛连弩 / 咆哮都是“不限次数”；开启“限五次”规则时统一按 5 张计
@@ -700,7 +778,10 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
     const enhancedCrossbow = state.weaponEnhance === true
         && general.equip.weapon?.name === EquipmentCardName.CROSSBOW
     let quota = 1
-    if (hasSkill(general, 'zhangfei_paoxiao')) quota = unlimitedCap
+    // 雄望（袁绍）：使用基本牌与摸两张牌的次数相同 ⇒ 使用【杀】无次数限制
+    if (hasSkill(general, 'yuanshao_xiongwang')
+        && (general.xiongwangBasic ?? 0) === (general.xiongwangDrawTwo ?? 0)) quota = unlimitedCap
+    else if (hasSkill(general, 'zhangfei_paoxiao')) quota = unlimitedCap
     else if (general.equip.weapon?.name === EquipmentCardName.CROSSBOW) {
         quota = enhancedCrossbow ? 4 : unlimitedCap
     }
@@ -711,6 +792,14 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
         + (general.mingjianBonus ? 1 : 0)
         + (hasSkill(general, 'doudizhu_bahu') ? 1 : 0)
         + (general.yingMark ? 1 : 0)
+        // 无前②（神吕布）：使用【杀】的次数 +X，X 为当前拥有【无双】的角色数
+        + (hasSkill(general, 'lvbu_shen_wuqian') ? wushuangHolderCount(state) : 0)
+}
+
+/** 当前拥有【无双】的存活角色数（无前②的 X；神吕布自己有「☆无双」，通常为 1） */
+export function wushuangHolderCount(state: GameState): number {
+    return state.generals.filter(g => g.alive
+        && (hasSkill(g, 'lvbu_wushuang') || hasSkill(g, 'lvbu_mou_wushuang'))).length
 }
 
 /**
@@ -854,7 +943,7 @@ export function equipCardsOf(general: GeneralInstance): Card[] {
 // 族钟会 / 族钟毓 / 族钟繇
 
 /** 三名族钟氏各自的【保族】技能 id */
-export const BAOZU_SKILL_IDS = ['zhonghui_zu_baozu', 'zhongyu_zu_baozu', 'zhongyao_zu_baozu']
+export const BAOZU_SKILL_IDS = ['zhonghui_zu_baozu', 'zhongyu_zu_baozu', 'zhongyao_zu_baozu', 'zhongyan_zu_baozu']
 
 /** 角色当前拥有的【保族】技能 id（没有则 undefined） */
 export function baozuSkillOf(general: GeneralInstance): string | undefined {

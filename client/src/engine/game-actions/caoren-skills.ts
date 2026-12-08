@@ -18,6 +18,8 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { changeMaxHp, hasSkill, indexOfGeneral } from './base'
+import { registerDamageAftershock } from './damage-aftershock'
+import { registerDamageAsHpLoss } from './damage-hooks'
 
 export interface CaorenSkillDeps {
     /** 翻面（含法恩 / 酒诗等连带效果），由 index.ts 注入 */
@@ -173,3 +175,37 @@ export function clearCaorenYinfengMarks(state: GameState, general: GeneralInstan
         addLog(state, `【${getGeneralName(general)}】回合开始，【阴锋】的${cleared}名角色的伤害视为失去体力效果结束`)
     }
 }
+
+// 阴锋：伤害结算的「是否视为失去体力」判定与「造成伤害后」触发，均由 damage 侧按注册表询问
+registerDamageAsHpLoss((state, general) => yinfengDamageConverted(state, general))
+registerDamageAftershock('afterDamageAny', 10, ({ state, attacker, target, amount }) => {
+    maybeCaorenYinfengAfterDamage(state, attacker, target, amount)
+})
+
+/**
+ * 解围①（谋曹仁）：受到伤害后，若武将牌背面朝上，可选择翻面或获得 1 点护甲（每次伤害只问一次）。
+ *
+ * 原为 `damage.ts` 的模块级 helper，只在该文件的「存活且未濒死」段末尾被调用（刚烈之后、解围位）。
+ * 现挂 `afterDamageAliveAsk` order 50：同一次锚点调用内排在刚烈 40 之后，与原来相邻顺序一致。
+ */
+registerDamageAftershock('afterDamageAliveAsk', 50, ({ state, target }) => {
+    if (!target.alive || !hasSkill(target, 'caoren_mou_jiewei')) return
+    if (!target.flipped) return
+    const ownerIdx = state.generals.indexOf(target)
+    if (state.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'caoren_mou_jiewei'
+        && p.targetGeneralIndex === ownerIdx)) return
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: ownerIdx,
+        context: {
+            skillId: 'caoren_mou_jiewei',
+            skillName: '解围',
+            description: '选择一项：1.翻面；2.获得1点“护甲”',
+            options: [
+                { action: 'flip', label: '翻面' },
+                { action: 'armor', label: '获得1点“护甲”' },
+            ],
+        },
+    })
+    addLog(state, `【${getGeneralName(target)}】可发动【解围】`)
+})

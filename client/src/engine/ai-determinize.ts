@@ -9,8 +9,9 @@ import { BasicCardName, Card, GameState, TrickCardName } from 'sgsoffline-shared
 import { isSlashCard } from './card-utils'
 import { experimentOn } from './ai-variant'
 import { knownDeckTop } from './ai-memory'
-import { declineOf } from './public-events'
-import { handTendencyOf, type HandTendency } from './hand-tendency'
+import { focusMargin } from './ai-taunt'
+import { declineOf, surplusWeightOf } from './public-events'
+import { cardTendencyKind, cardTendencyWeight, handTendencyOf, NEUTRAL_HAND_TENDENCY, SURPLUS_BOOST, type HandTendency } from './hand-tendency'
 
 function localRandom(seed: number): () => number {
     let cursor = seed | 0
@@ -85,9 +86,10 @@ export function determinizeUnknown(
             const working = [...pool]
             const hands: Card[][] = refill.map(() => [])
             refill.forEach(({ index, count, evidence }, i) => {
-                const tendency = handTendencyOf(state.generals[index])
+                // 与 guessHand 用同一套上下文：估计与采样不能对同一个人用两份留牌倾向
+                const tendency = handTendencyOf(state.generals[index], { focus: focusMargin(state, index) })
                 for (let n = 0; n < count && working.length > 0; n++) {
-                    hands[i].push(drawByTendency(working, tendency, evidence, rand))
+                    hands[i].push(drawByTendency(state, index, working, tendency, evidence, rand, hands[i]))
                 }
             })
             return { hands, deck: working, violations: publicViolations(hands, knownForRefill, evidenceForRefill) }
@@ -116,7 +118,7 @@ export function determinizeUnknown(
             }
             for (let n = 0; n < count && pool.length > 0; n++) {
                 state.generals[index].hand.push(
-                    drawByTendency(pool, NEUTRAL_HAND_TENDENCY, evidence, rand))
+                    drawByTendency(state, index, pool, NEUTRAL_HAND_TENDENCY, evidence, rand))
             }
         }
         state.deck = [...hoisted, ...pool]
@@ -140,9 +142,7 @@ const REJECTION_ATTEMPTS = 3
 
 const NEUTRAL_DECLINE_EVIDENCE: DeclineEvidence = { slash: 1, dodge: 1, peach: 1 }
 
-const NEUTRAL_HAND_TENDENCY: HandTendency = {
-    slash: 1, dodge: 1, peach: 1, negate: 1, other: 1,
-}
+/** 中性留牌倾向由 hand-tendency 统一维护（新增维度时这里不用再抄一份） */
 
 function hasDeclineEvidence(evidence: DeclineEvidence): boolean {
     return evidence.slash < 1 || evidence.dodge < 1 || evidence.peach < 1
@@ -236,17 +236,32 @@ export function publicViolations(
     return { decline, misplaced, duplicate, total: decline + misplaced + duplicate }
 }
 
-/** 按留牌倾向与公开响应证据从未知牌池里抽一张；权重只影响归属，不改变牌池构成 */
+/**
+ * 按留牌倾向与公开证据从未知牌池里抽一张；权重只影响归属，不改变牌池构成。
+ *
+ * 证据有两类：公开的「没出闪/杀/桃」（折减）与弃牌阶段的超量弃置（抬高）。
+ * 抬高同样乘在发牌权重上，所以采出来的世界与 `guessHand` 的估计是同一个模型。
+ *
+ * `siblings` 是这一手**已经抽到**的牌：成组偏好（渐营/兵略/坚白）需要同伴才算得出来，
+ * 逐张抽的时候把已有牌传进去，采出来的手牌才会呈现「同花色/同名成组」的结构。
+ */
 function drawByTendency(
+    state: GameState,
+    index: number,
     pool: Card[],
     tendency: HandTendency,
     evidence: DeclineEvidence,
     rand: () => number,
+    siblings: readonly Card[] = [],
 ): Card {
+    const surplus = surplusWeightsOf(state, index)
     const weights = pool.map((card) => {
-        const weight = tendencyWeightOf(card, tendency)
-        const kind = declineKindOf(card)
-        return kind ? weight * evidence[kind] : weight
+        let weight = cardTendencyWeight(card, tendency, siblings)
+        const kind = cardTendencyKind(card)
+        const boost = surplus[kind]
+        if (boost) weight *= boost
+        const declineKind = declineKindOf(card)
+        return declineKind ? weight * evidence[declineKind] : weight
     })
     let total = 0
     for (const weight of weights) total += weight
@@ -262,12 +277,22 @@ function drawByTendency(
     return pool.splice(at, 1)[0]
 }
 
-function tendencyWeightOf(card: Card, tendency: HandTendency): number {
-    const name = card.originalName ?? card.name
-    if (name === BasicCardName.ATTACK || name === BasicCardName.FIRE_SLASH
-        || name === BasicCardName.THUNDER_SLASH) return tendency.slash
-    if (name === BasicCardName.DODGE) return tendency.dodge
-    if (name === BasicCardName.PEACH) return tendency.peach
-    if (name === TrickCardName.NEGATE) return tendency.negate
-    return tendency.other
+/**
+ * 该角色各类牌因“弃牌阶段超量弃置”而获得的权重乘子。
+ * 没有事件时返回空表，避免在热路径上反复算乘子。
+ */
+function surplusWeightsOf(state: GameState, index: number): Partial<Record<keyof HandTendency, number>> {
+    const g = state.generals[index]
+    if (!g?.alive || g.hand.length === 0) return {}
+    const out: Partial<Record<keyof HandTendency, number>> = {}
+    for (const key of ['peach', 'negate', 'dodge'] as const) {
+        const weight = surplusWeightOf(state, index, key)
+        if (weight <= 0) continue
+        for (const kind of Object.keys(SURPLUS_BOOST[key]) as (keyof HandTendency)[]) {
+            const boost = SURPLUS_BOOST[key][kind]
+            if (!boost) continue
+            out[kind] = (out[kind] ?? 1) + weight * boost
+        }
+    }
+    return out
 }

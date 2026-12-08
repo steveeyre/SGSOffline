@@ -23,6 +23,8 @@ import { enterDiscardPhase, maybeQiaobian, maybeSkipDiscardPhase, resolveNishouS
 import { maybeGuixiang } from './turn-judge-phase'
 import { maybeZhurongMouYalian } from './game-actions/new-brawl-skills'
 import { askZhangliaoJieTuxi } from './game-actions/classic-extra-skills'
+import { maybeZhenji } from './game-actions/brawl37-skills'
+import { maybeWangjunTalang } from './game-actions/brawl43-skills'
 import { maybeLiujinQixinOnDraw } from './game-actions/brawl3-skills'
 import { resolveChengfanDrawPhase } from './game-actions/brawl10-skills'
 import { cangxinDrawCount } from './game-actions/brawl15-skills'
@@ -122,6 +124,8 @@ export function runDrawPhase(
         if (maybeShuliangDraw(state, general, skipAction)) return
         // 善断（周处）：摸牌阶段开始时分配摸牌数
         if (maybeShanduanPhase(state, general, 'draw', skipAction)) return
+        // 踏浪（王濬）：摸牌阶段改为与手牌多 1 张的角色交换手牌
+        if (maybeWangjunTalang(state, general, skipAction)) return
         // 贵相（族吴苋）：第 X 个阶段改为出牌阶段
         if (maybeGuixiang(state, general, 'draw')) return
 
@@ -136,6 +140,9 @@ export function runDrawPhase(
 
         // 巧变（张郃）：摸牌阶段入口询问是否弃一张手牌跳过摸牌阶段
         if (maybeQiaobian(state, general, 'draw', { qiaobianSkipAction: skipAction })) return
+
+        // 赈济（SP鲁肃）：跳过摸牌阶段并视为使用【五谷丰登】
+        if (maybeZhenji(state, general, skipAction)) return
 
         // 奋励（朱桓）：手牌数为全场最多，可跳过摸牌阶段
         if (hasSkillById(general, 'zhuhuan_fenli')
@@ -188,13 +195,13 @@ export function runDrawPhase(
             return
         }
 
-        // 弘援（诸葛瑾-竞）：摸牌阶段少摸一张，令至多两名其他角色各摸一张
-        if (hasSkillById(general, 'zhugejin_jing_hongyuan')) {
+        // 弘援（诸葛瑾）：摸牌阶段少摸一张，令至多两名其他角色各摸一张
+        if (hasSkillById(general, 'zhugejin_hongyuan')) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
                 context: {
-                    skillId: 'zhugejin_jing_hongyuan',
+                    skillId: 'zhugejin_hongyuan',
                     skillName: '弘援',
                     description: '少摸一张牌，令至多两名其他角色各摸一张牌',
                     skipAction,
@@ -219,7 +226,7 @@ export function runDrawPhase(
         }
 
         // 袭爵（张虎乐綝）：移去1个“爵”，发动一次【突袭】
-        if (hasSkillById(general, 'zhanghulelin_xijue') && (general.jueMarks ?? 0) > 0
+        if (hasSkillById(general, 'zhanghuyuechen_xijue') && (general.jueMarks ?? 0) > 0
             && state.generals.some(g => g.alive && g !== general && g.hand.length > 0)) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -240,7 +247,7 @@ export function runDrawPhase(
         // 界张辽【突袭】是「摸牌阶段结束时弃牌换抢牌」，走下面单独的询问，不再走这里的少摸牌流程
         if (!hasSkillById(general, 'zhangliao_jie_tuxi')
             && (hasSkillById(general, 'zhangliao_tuxi')
-                || hasSkillById(general, 'zhanghulelin_tuxi'))) {
+                || hasSkillById(general, 'zhanghuyuechen_tuxi'))) {
             const tuxiOthers = state.generals.filter(
                 g => g.alive && g !== general && g.hand.length > 0
             )
@@ -401,7 +408,7 @@ export function finishDrawPhaseTail(
         if (maybeGuixiang(state, general, 'discard')) return
         if (maybeSkipDiscardPhase(state, general)) return
         enterDiscardPhase(state, general)
-        if (general.hand.length <= getHandLimit(general)) {
+        if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general)) {
             finishTurn(state)
         }
     }

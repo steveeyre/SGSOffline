@@ -14,6 +14,7 @@ import { noteDecline } from '../public-events'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
 import { wanshaSpConvertsCard } from './brawl12-skills'
+import { armorDisabledByWuqian } from './brawl29-skills'
 import { yujinBlocks } from './brawl17-skills'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
@@ -84,14 +85,25 @@ export function handleDodgeResponse(
     if ((data.cardId || action) && jianECannotNegate(targetGeneral, ctx.attackCard?.id)) {
         return { error: '【謇谔】：本回合不能再抵消牌' }
     }
-    // 分敌（闪朱儁）：展示期间只能使用或打出示过的牌
+    // 分敌（闪朱儁）：展示期间只能使用或打出示过的牌。
+    // 「不能使用或打出手牌」约束的是手牌——八卦阵的判定、傲才/嚣翻读牌堆、卫境/镇御/娴婉
+    // 这类不带手牌的「视为使用【闪】」都不受影响（作者口径 2026-12-04）。
     const fendiOwner = state.generals.find(g => g.alive && !!g.fendiSlashId
         && g.fendiSlashId === ctx.attackCard?.id
         && g.fendiTargetIndex === state.generals.indexOf(targetGeneral))
     if (fendiOwner) {
-        const giveUp = !action || action === 'decline' || action === 'cancel'
-        if (!giveUp && (!data.cardId || !(fendiOwner.fendiCardIds ?? []).includes(data.cardId))) {
-            return { error: '【分敌】：只能使用或打出展示过的牌' }
+        // 「真放弃」= 什么牌也不交、也不选动作；只带 cardId 的响应仍然要过展示校验
+        const giveUp = !action && !data.cardId && (data.cardIds ?? []).length === 0
+        const shown = fendiOwner.fendiCardIds ?? []
+        if (!giveUp) {
+            if (data.cardId) {
+                if (!shown.includes(data.cardId)) return { error: '【分敌】：只能使用或打出展示过的牌' }
+            } else if (action === 'yilie') {
+                // 义烈一次交两张手牌，必须都是展示过的
+                if (!(data.cardIds ?? []).every(id => shown.includes(id))) {
+                    return { error: '【分敌】：只能使用或打出展示过的牌' }
+                }
+            }
         }
     }
 
@@ -282,15 +294,21 @@ export function handleDodgeResponse(
     // ── 八卦阵判定 ──
     if (action === 'eight_trigrams') {
         if (!hasBaguaArmor(targetGeneral)) return { error: '未装备八卦阵' }
+        // 无前（神吕布）：该角色的防具牌失效
+        if (armorDisabledByWuqian(state, targetGeneral)) return { error: '【无前】：防具牌失效，无法使用八卦阵' }
         // 青釭剑无视防具
         if (attacker?.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD) return { error: '青釭剑无视防具，无法使用八卦阵' }
         // 陷阵（界高顺）：拼点赢后对其使用牌无视防具
         if (xianzhenIgnoresArmor(state, attacker, targetGeneral)) {
             return { error: '【陷阵】无视防具，无法使用八卦阵' }
         }
-        if (ctx.eightTrigramsUsed) return { error: '本次响应已使用过【八卦阵】' }
+        if (ctx.eightTrigramsUsed && (ctx.eightTrigramsJudgedFor ?? -1) === (ctx.dodgesReceived ?? 0)) {
+            return { error: '本次响应已使用过【八卦阵】' }
+        }
         if (state.deck.length === 0) return { error: '牌堆为空' }
-        ;ctx.eightTrigramsUsed = true
+        ctx.eightTrigramsUsed = true
+        // 记账「这次是用在第几张【闪】上」：判红后 dodgesReceived +1，多闪需求里还能再判一次
+        ctx.eightTrigramsJudgedFor = ctx.dodgesReceived ?? 0
         performSkillJudge(state, targetGeneral, 'eight_trigrams', '八卦阵', {})
         return
     }
@@ -315,7 +333,7 @@ export function handleDodgeResponse(
         ctx.dodgeCards = [...(ctx.dodgeCards ?? []), card]
         checkMingzhe(state, targetGeneral, card)
         ctx.dodgesReceived = (ctx.dodgesReceived || 0) + 1
-        if (card.name !== BasicCardName.DODGE && hasSkill(targetGeneral, 'shenzhaoyun_longhun')) {
+        if (card.name !== BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_shen_longhun')) {
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙魂】，将${cardFullName(card)}当【闪】打出（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
         } else {
             addLog(state, `【${getGeneralName(targetGeneral)}】出了【闪】（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
@@ -530,7 +548,7 @@ export function isCardUsableAsDodge(general: GeneralInstance, card: Card): boole
     if (card.name === BasicCardName.DODGE) return true
     if (hasSkill(general, 'zhaoyun_longdan') && card.name === BasicCardName.ATTACK) return true
     if (hasSkill(general, 'zhenji_qingguo') && (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB)) return true
-    if (hasSkill(general, 'shenzhaoyun_longhun') && card.suit === CardSuit.CLUB) return true
+    if (hasSkill(general, 'zhaoyun_shen_longhun') && card.suit === CardSuit.CLUB) return true
     return false
 }
 

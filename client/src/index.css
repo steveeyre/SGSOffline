@@ -128,14 +128,17 @@ body::before {
   font-size: 13px;
   letter-spacing: 1px;
   cursor: pointer;
-  transition: color var(--transition), border-color var(--transition), box-shadow var(--transition), background var(--transition);
+  transition: color var(--transition), border-color var(--transition), box-shadow var(--transition),
+    background var(--transition), transform 0.12s ease;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
     inset 0 -1px 0 rgba(120, 96, 52, 0.18),
     0 1px 3px rgba(70, 52, 22, 0.22);
 }
 
+/* 内描边 + 按压墨晕：按下时从中心晕开，松手淡出 */
 .btn::before {
   content: '';
   position: absolute;
@@ -143,6 +146,11 @@ body::before {
   border: 1px solid var(--edge-dim);
   border-radius: 2px;
   pointer-events: none;
+  background: radial-gradient(118% 118% at 50% 46%,
+    rgba(95, 79, 46, 0.22) 0%, rgba(95, 79, 46, 0.07) 54%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.62);
+  transition: opacity 0.16s ease, transform 0.22s ease;
 }
 
 /* 纸纤维噪点：避免按钮表面是纯色渐变 */
@@ -164,20 +172,33 @@ body::before {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 48%),
     linear-gradient(180deg, #fdf7e6 0%, #f2e7cc 60%, #e6d7b5 100%);
+  transform: translateY(-1px);
   box-shadow:
     inset 0 1px 0 #fff,
     0 2px 8px rgba(70, 52, 22, 0.28);
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.995);
   box-shadow: inset 0 2px 5px rgba(90, 70, 35, 0.28);
+}
+
+.btn:active:not(:disabled)::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 键盘可达：统一赭金焦点环，不再依赖浏览器默认描边 */
+.btn:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
 }
 
 .btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
   filter: saturate(0.6);
+  transform: none;
 }
 
 .btn-primary {
@@ -383,4 +404,38 @@ body::before {
 
 .hover-tooltip-skill-desc {
     color: #4a4133;
+}
+
+/* 页面入场：路由切换时整体淡入并轻微上浮，替掉硬切。
+   fill-mode 用 backwards：结束后必须撤掉 transform，否则页面根节点会成为
+   固定定位元素的包含块，拖拽投放区和浮层坐标会整体偏移。 */
+@keyframes pageIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.lobby-page,
+.pick-page,
+.game-page,
+.gameover-page,
+.review-page {
+    animation: pageIn 0.28s ease-out backwards;
+}
+
+html[data-fx="0"] .lobby-page,
+html[data-fx="0"] .pick-page,
+html[data-fx="0"] .game-page,
+html[data-fx="0"] .gameover-page,
+html[data-fx="0"] .review-page {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lobby-page,
+    .pick-page,
+    .game-page,
+    .gameover-page,
+    .review-page {
+        animation: none;
+    }
 }

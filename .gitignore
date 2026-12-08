@@ -14,9 +14,23 @@ client/tsconfig.tsbuildinfo
 Thumbs.db
 .rebon/
 
+# 单文件版复制出来的音频目录（约 376MB）
+/audio/
+# 单文件版复制出来的图像目录（约 74MB，逐帧特效与牌面插画）
+/image/
+
 # ── 大体积多媒体与离线发布包（不入库，见 README「资源说明」）──
 client/public/bgm.flac
+# 音频 397MB / 图像 74MB：只保留目录说明，素材本体留在本地
+client/public/audio/*
+!client/public/audio/README.md
+client/public/image/*
+!client/public/image/README.md
 /SGSOffline.html
+
+# 上游参考素材（太阳神三国杀的界面样式与文本包，仅供比对，不参与运行）
+client/public/lang/
+client/public/qss/
 
 # ── AI 审计与调试产物 ───────────────────────────
 ai-review/
@@ -24,3 +38,14 @@ selfplay-build/
 poolcheck-build/
 scratch/
 .batch/
+
+# ── 命令生成的报表与盘点（本地产出，不入库）──────
+# 生成命令：npm run report:position、npm run report:generals、
+# client/scripts/audit/{skills-inventory,upstream-ai-inventory,upstream-ai-tables}.mjs
+docs/reports/
+
+# ── 武将标签的备份、校准产物与 Excel 锁文件 ──────
+# 只保留 generals-tags.xlsx 这一个手工维护的数据文件
+docs/武将标签/generals-tags backup-*.xlsx
+docs/武将标签/generals-calibration-*.xlsx
+docs/武将标签/~$*

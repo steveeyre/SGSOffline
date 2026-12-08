@@ -1,0 +1,60 @@
+/**
+ * 转换技当前形态（阴 / 阳）的统一取值。
+ *
+ * 各技能把形态存在自己的字段上（tianduYang、longnuYang、shenshiYin…），名字不统一，
+ * 界面要显示就得有一处集中映射，否则每加一个转换技都要去 GamePage 里补一支 if。
+ * 缺省值按各技能实现里的口径：`!== false` 视为阳；审时的字段是「阴」标记，`!== true` 才是阳。
+ */
+import { skillBaseId } from './generals'
+
+/** 只涉及形态字段的视图，实际传进来的可能是 GeneralInstance 或客户端的 GeneralClientView */
+export interface ConversionStateHolder {
+    tianduYang?: boolean
+    longnuYang?: boolean
+    dongxuYang?: boolean
+    xuanzhuYang?: boolean
+    chenglueYang?: boolean
+    chigangYang?: boolean
+    jiexuanYang?: boolean
+    miaoyanYang?: boolean
+    weifengYang?: boolean
+    congfengYang?: boolean
+    juzhanYang?: boolean
+    shenshiYin?: boolean
+    /// 观骨（族钟琰）/ 飞白（张芝）
+    guanguYang?: boolean
+    feibaiYang?: boolean
+}
+
+type YangReader = (g: ConversionStateHolder) => boolean
+
+const CONVERSION_READERS: Record<string, YangReader> = {
+    guojia_mou_tiandu: (g) => g.tianduYang !== false,
+    liubei_shen_longnu: (g) => g.longnuYang !== false,
+    chentai_zu_dongxu: (g) => g.dongxuYang !== false,
+    lukai_xuanzhu: (g) => g.xuanzhuYang !== false,
+    xuyou_chenglue: (g) => g.chenglueYang !== false,
+    sunquan_shen_chigang: (g) => g.chigangYang !== false,
+    wangyun_zu_jiexuan: (g) => g.jiexuanYang !== false,
+    wangguan_miaoyan: (g) => g.miaoyanYang !== false,
+    zhangliao_xing_weifeng: (g) => g.weifengYang !== false,
+    luxun_sp_congfeng: (g) => g.congfengYang !== false,
+    yanyan_juzhan: (g) => g.juzhanYang !== false,
+    kuailiang_shenshi: (g) => g.shenshiYin !== true,
+    zhongyan_zu_guangu: (g) => g.guanguYang !== false,
+    zhangzhi_feibai: (g) => g.feibaiYang !== false,
+}
+
+/** 这个技能当前是不是阳形态；非转换技或没有形态字段时返回 undefined */
+export function conversionYangOf(general: ConversionStateHolder | null | undefined, skillId: string): boolean | undefined {
+    if (!general) return undefined
+    const reader = CONVERSION_READERS[skillBaseId(skillId)]
+    return reader ? reader(general) : undefined
+}
+
+/** 技能名后面的形态后缀：转换技「（阳）/（阴）」，其它技能空串 */
+export function conversionTag(general: ConversionStateHolder | null | undefined, skillId: string): string {
+    const yang = conversionYangOf(general, skillId)
+    if (yang === undefined) return ''
+    return yang ? '（阳）' : '（阴）'
+}

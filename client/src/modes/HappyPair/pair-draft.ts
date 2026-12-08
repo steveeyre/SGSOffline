@@ -3,6 +3,7 @@ import { GENERALS, getGeneralPool } from '../../engine/generals'
 import { draftScore, setDraftTrace } from '../../engine/local-ai'
 import { drawOddities, pickOddity } from '../../engine/oddity'
 import { shuffleInPlace } from '../../engine/rng'
+import { pairSlotOfSeat, type TagSlot } from '../../engine/tag-score'
 import { LANDLORD_EXCLUDED_GENERAL_IDS } from '../FightTheLandlord/landlord-draft'
 
 /** 欢乐成双剔除的武将（与斗地主一致） */
@@ -38,16 +39,19 @@ export function pairSeatsOf(faction: Faction): number[] {
     return faction === Faction.COOL ? [0, 3] : [1, 2]
 }
 
-/** AI 在某个池里挑综合评分最高的武将 */
+/** AI 在某个池里挑综合评分最高的武将；`seatSlot` 传该座位的标签座位，选将按座位职责排序 */
 export function pickBestForPool(
     pool: GeneralDefinition[],
     allyPicked: GeneralDefinition[],
     rivalPicked: GeneralDefinition[] = [],
+    seatSlot?: TagSlot,
+    faction: Faction = Faction.COOL,
 ): GeneralDefinition {
     let best = pool[0]
     let bestScore = -Infinity
     for (const def of pool) {
-        const score = draftScore(def, allyPicked, rivalPicked).total
+        const ctx = seatSlot ? { faction, pickStep: 0, slot: seatSlot } : undefined
+        const score = draftScore(def, allyPicked, rivalPicked, ctx).total
         if (score > bestScore) {
             bestScore = score
             best = def
@@ -95,11 +99,15 @@ export function aiPairDraft(state: GameState, onAllPicked?: () => void): boolean
         const pool = available.length > 0
             ? available
             : getPairPointPickPool().filter((g) => !takenIds.has(g.id))
+        // 每个座位按自己的位置权重选将（1/4 号位冷色，2/3 号位暖色）
+        const seatSlot = pairSlotOfSeat(i)
+        const seatFaction = i === 0 || i === 3 ? Faction.COOL : Faction.WARM
+        const seatCtx = { faction: seatFaction, pickStep: 0, slot: seatSlot }
         const graded = pool.map((def) => ({
             id: def.id,
-            score: Math.round(draftScore(def, allyPicked, rivalPicked).total),
+            score: Math.round(draftScore(def, allyPicked, rivalPicked, seatCtx).total),
         }))
-        const def = pickBestForPool(pool, allyPicked, rivalPicked)
+        const def = pickBestForPool(pool, allyPicked, rivalPicked, seatSlot, seatFaction)
         takenIds.add(def.id)
         setDraftTrace({
             phase: 'pick',

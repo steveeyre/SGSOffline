@@ -130,6 +130,38 @@
     font-size: 18px;
     font-weight: 700;
     color: #808080;
+    animation: deathSeal 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+/* 阵亡印章：朱砂方印砸下 + 压暗底由浅转深，替代原来一帧变灰的硬切 */
+@keyframes deathSeal {
+    0% {
+        opacity: 0;
+        background: rgba(0, 0, 0, 0);
+        transform: scale(1.18) rotate(-4deg);
+    }
+
+    55% {
+        opacity: 1;
+        background: rgba(60, 6, 4, 0.55);
+        transform: scale(0.97) rotate(0.6deg);
+    }
+
+    100% {
+        opacity: 1;
+        background: rgba(0, 0, 0, 0.6);
+        transform: scale(1) rotate(0);
+    }
+}
+
+html[data-fx="0"] .general-dead-overlay {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .general-dead-overlay {
+        animation: none;
+    }
 }
 
 .general-acted-badge {
@@ -194,9 +226,10 @@
 }
 
 .general-panel.dead {
-    opacity: 0.4;
+    /* 抬到 0.5：阵亡印章要读得清，同时仍明显比在场武将暗 */
+    opacity: 0.5;
     pointer-events: none;
-    filter: grayscale(1) brightness(0.55);
+    filter: grayscale(1) brightness(0.62);
 }
 
 .general-info {
@@ -574,8 +607,11 @@
 .general-equip-zone .equip-item {
     /* 容器不拦点击，但装备格子本身要能悬停出气泡 */
     pointer-events: auto;
-    padding: 1px 3px;
-    line-height: 1.25;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 2px 4px;
+    line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -583,10 +619,22 @@
     border-color: rgba(95, 79, 46, 0.32);
 }
 
+/* 装备名一行、花色点数一行：竖排窄条里不挤，悬停前也能看见花色 */
+.equip-name {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .equip-meta {
     font-weight: 700;
-    margin: 0 1px;
-    color: var(--color-warm);
+    margin: 0;
+    font-size: 9px;
+    line-height: 1.1;
+    letter-spacing: 0;
+    color: inherit;
+    opacity: 0.9;
 }
 
 .equip-weapon { color: #8a5a1e; }
@@ -1162,6 +1210,8 @@
 }
 
 .card-drag-line {
+    /* SVG path 默认 fill 是黑色：不写 fill:none，整条弧线会被填成一大片墨块 */
+    fill: none;
     stroke: #ffd94a;
     stroke-width: 3;
     stroke-linecap: round;
@@ -1300,7 +1350,12 @@
     font-family: var(--font-ui);
     font-size: 13px;
     margin-right: 6px;
-    white-space: nowrap;
+    /* 询问文字自己换行：技能描述 + 发动说明经常一长串，nowrap 会把询问条拉成一长行，
+       在窄屏上只能靠滚动条看完整句 */
+    white-space: normal;
+    line-height: 1.45;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .trick-pick-grid {
@@ -1433,7 +1488,9 @@
     bottom: 190px;
     transform: translateX(-50%);
     z-index: 36;
-    max-width: min(900px, 92cqw);
+    /* 说明文字换行后按内容收窄；上限放宽到 1000px，多目标按钮尽量排成一行 */
+    width: max-content;
+    max-width: min(1000px, 94cqw);
     padding: 8px 16px;
     gap: 8px;
     border-radius: 10px;
@@ -1579,6 +1636,31 @@
    中央牌桌
    ================================================================ */
 
+/* 塔防单层战斗的顶部信息条（复用本页牌桌，不另建一套界面） */
+.td-battle-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    align-self: flex-start;
+    max-width: calc(100% - 200px);
+    margin: 8px 0 0 10px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(24, 27, 34, 0.86);
+    border: 1px solid rgba(200, 164, 90, 0.35);
+    color: #e8e6e1;
+    font-size: 12px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    z-index: 30;
+}
+
+.td-battle-tag {
+    color: #c8a45a;
+    font-weight: 600;
+}
+
 .table-chips {
     position: absolute;
     top: 10px;
@@ -1684,6 +1766,103 @@
         0 2px 10px rgba(70, 52, 22, 0.35);
     pointer-events: none;
     animation: playBannerIn 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 阶段横幅：一条墨线横掠 + 书法字入场；不挡操作 */
+.phase-banner {
+    position: absolute;
+    left: 50%;
+    top: 21%;
+    z-index: 39;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.phase-banner b {
+    font-family: var(--font-display);
+    font-size: 30px;
+    letter-spacing: 8px;
+    font-weight: 500;
+    color: #2f230e;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 12px rgba(70, 52, 22, 0.32);
+    animation: phaseLabelIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.phase-banner span {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #8d2a22;
+    animation: phaseSubIn 0.72s 0.1s ease-out both;
+}
+
+/* 墨线：从中线向两侧拉开再收回，替掉原来的纯文字弹幕 */
+.phase-banner::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 260px;
+    height: 2px;
+    transform: translate(-50%, -50%) scaleX(0.2);
+    background: linear-gradient(90deg, rgba(47, 35, 14, 0) 0%, rgba(47, 35, 14, 0.55) 22%,
+        rgba(47, 35, 14, 0.75) 50%, rgba(47, 35, 14, 0.55) 78%, rgba(47, 35, 14, 0) 100%);
+    animation: phaseInkSweep 0.9s ease-out both;
+}
+
+@keyframes phaseLabelIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); letter-spacing: 16px; }
+    to { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 8px; }
+}
+
+@keyframes phaseSubIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes phaseInkSweep {
+    0% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.15); }
+    30% { opacity: 1; transform: translate(-50%, -50%) scaleX(1); }
+    72% { opacity: 0.85; }
+    100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.15); }
+}
+
+/* 自己受击：屏幕边缘朱砂暗角闪一下（只在自家武将受伤时出现） */
+.fx-self-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at center, rgba(140, 30, 20, 0) 42%, rgba(140, 30, 20, 0.34) 88%, rgba(110, 20, 12, 0.5) 100%);
+    animation: selfHitVignette 0.34s ease-out forwards;
+}
+
+@keyframes selfHitVignette {
+    0% { opacity: 0; }
+    22% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+html[data-fx="0"] .phase-banner b,
+html[data-fx="0"] .phase-banner span,
+html[data-fx="0"] .phase-banner::before,
+html[data-fx="0"] .fx-self-hit {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .phase-banner b,
+    .phase-banner span,
+    .phase-banner::before,
+    .fx-self-hit {
+        animation: none;
+    }
+    .fx-self-hit { opacity: 0; }
 }
 
 .ai-thinking {
@@ -1855,6 +2034,12 @@
 
 .rb-tac { color: #f3b9a2; }
 
+.rb-tac-name {
+    cursor: help;
+    text-decoration: underline dotted rgba(243, 185, 162, 0.55);
+    text-underline-offset: 2px;
+}
+
 .rb-meta {
     flex-basis: 100%;
     color: rgba(255, 232, 190, 0.72);
@@ -1884,6 +2069,120 @@
     overflow-wrap: anywhere;
 }
 
+.rb-link {
+    margin-left: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #f0d79c;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.rb-link:hover { color: #ffe9b8; }
+
+/* 战斗内查看战法 / 公有牌堆的只读弹层 */
+.rogue-info-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.62);
+}
+
+.rogue-info-modal {
+    width: min(520px, 92vw);
+    max-height: min(76vh, 640px);
+    overflow: auto;
+    padding: 18px 20px;
+    border: 1px solid rgba(201, 162, 83, 0.55);
+    border-radius: 10px;
+    background: #1d1913;
+    color: #f5ead2;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+.rogue-info-modal h3 {
+    margin: 0 0 10px;
+    color: #f0d79c;
+    font: 600 18px/1.3 var(--font-ui);
+}
+
+.rogue-info-tip {
+    margin-bottom: 10px;
+    color: rgba(255, 232, 190, 0.62);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.rogue-info-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rogue-info-list > li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 10px;
+    border: 1px solid rgba(201, 162, 83, 0.22);
+    border-radius: 6px;
+    background: rgba(255, 238, 195, 0.06);
+    font-size: 13px;
+}
+
+.rogue-info-list > li b {
+    flex: none;
+    color: #f0d79c;
+    font-weight: 600;
+}
+
+.rogue-tactic-list > li {
+    display: grid;
+    gap: 4px;
+}
+
+.rogue-tactic-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rogue-tactic-tag {
+    padding: 1px 6px;
+    border: 1px solid rgba(201, 162, 83, 0.5);
+    border-radius: 999px;
+    color: #f0d79c;
+    font-size: 11px;
+}
+
+.rogue-tactic-rarity {
+    margin-left: auto;
+    color: rgba(255, 232, 190, 0.58);
+    font-size: 11px;
+}
+
+.rogue-info-list p {
+    margin: 0;
+    color: rgba(255, 246, 226, 0.82);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.rogue-info-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+}
+
 /* ================================================================
    按钮
    ================================================================ */
@@ -1894,16 +2193,6 @@
 /* 顺序敏感（同特异性靠先后决定）：font-size 要排在 .aoe-dir-active 之前 */
 .btn-skill { font-size: 12px; }
 
-.btn-skill:hover {
-    background: linear-gradient(135deg, #7040a0 0%, #9050c0 100%);
-    box-shadow: 0 0 8px rgba(180, 100, 255, 0.4);
-}
-
-.btn-danger:hover {
-    background: linear-gradient(135deg, #c03030 0%, #e04040 100%);
-    box-shadow: 0 0 8px rgba(255, 80, 80, 0.5);
-}
-
 .trick-pick-grid .btn {
     width: 100%;
     white-space: nowrap;
@@ -1911,29 +2200,33 @@
     padding: 4px 8px;
 }
 
+/* 弹窗里的花色选择：纸底 + 花色字，和整页水墨基调一致
+   （旧版是深黑/深红渐变块，与宣纸底反差过大） */
 .btn-suit {
     font-size: 20px;
     min-width: 40px;
     padding: 6px 10px;
     border-radius: var(--radius-sm);
     font-weight: bold;
+    border-color: var(--color-border-light);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 48%),
+        linear-gradient(180deg, #fbf4e2 0%, #efe2c4 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 1px 3px rgba(70, 52, 22, 0.2);
 }
 
 .btn-suit.suit-spade, .btn-suit.suit-club {
-    background: linear-gradient(135deg, #1a1a2a 0%, #2a2a3a 100%);
-    border-color: #444;
-    color: #ddd;
+    color: var(--color-black);
 }
 
 .btn-suit.suit-heart, .btn-suit.suit-diamond {
-    background: linear-gradient(135deg, #3a1a1a 0%, #4a2020 100%);
-    border-color: #803030;
-    color: #ff6060;
+    color: var(--color-red);
 }
 
-.btn-suit:hover {
-    transform: scale(1.1);
-    box-shadow: 0 0 10px rgba(255, 200, 80, 0.4);
+.btn-suit:hover:not(:disabled) {
+    transform: translateY(-1px) scale(1.06);
+    border-color: var(--color-gold);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 2px 10px rgba(168, 128, 47, 0.35);
 }
 
 /* 顺序敏感（同特异性靠先后决定）：box-shadow 要排在 .action-btns .btn 之前；filter 要排在 .aoe-dir-idle:hover 之前 */
@@ -1979,20 +2272,75 @@
     filter: grayscale(0.5);
 }
 
+/* 「出牌」主按钮：可出牌时呼吸金光（纯 CSS；特效档位关闭或系统减动效时自停） */
+.btn-play-cta:not(:disabled) {
+    animation: ctaBreath 2.4s ease-in-out infinite;
+}
+
+@keyframes ctaBreath {
+    0%, 100% {
+        box-shadow: inset 0 1px 0 rgba(255, 210, 190, 0.4),
+            0 2px 8px rgba(120, 34, 22, 0.35);
+    }
+    50% {
+        box-shadow: inset 0 1px 0 rgba(255, 210, 190, 0.4),
+            0 2px 8px rgba(120, 34, 22, 0.35),
+            0 0 16px rgba(232, 160, 60, 0.55);
+    }
+}
+
+/* 技能栏入场：可用技能各扫一道纸光，按次序错开，不常驻 */
+.view-skills .btn {
+    overflow: hidden;
+}
+
+.view-skills .btn::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: auto;
+    bottom: -40%;
+    left: -70%;
+    width: 45%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(255, 250, 226, 0) 0%,
+        rgba(255, 250, 226, 0.72) 50%, rgba(255, 250, 226, 0) 100%);
+    opacity: 0;
+    transform: skewX(-18deg);
+    mix-blend-mode: normal;
+    animation: skillSheen 620ms ease-out both;
+    pointer-events: none;
+}
+
+.view-skills .btn:nth-child(2)::after { animation-delay: 70ms; }
+.view-skills .btn:nth-child(3)::after { animation-delay: 140ms; }
+.view-skills .btn:nth-child(4)::after { animation-delay: 210ms; }
+
+.view-skills .btn:disabled::after { animation: none; }
+
+@keyframes skillSheen {
+    from { opacity: 0; transform: translateX(0) skewX(-18deg); }
+    35%  { opacity: 1; }
+    to   { opacity: 0; transform: translateX(340%) skewX(-18deg); }
+}
+
+/* 特效档位「关闭」：纯 CSS 动效一并停下 */
+html[data-fx="0"] .btn-play-cta,
+html[data-fx="0"] .view-skills .btn::after {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-play-cta,
+    .view-skills .btn::after {
+        animation: none;
+    }
+}
+
+/* 只留布局：配色与发光统一由下方 .btn-skill 纸金版负责 */
 .btn-skill {
     padding: 5px 10px;
     letter-spacing: 1px;
-    color: #d9f5e7;
-    background: linear-gradient(180deg, #2f5f4b 0%, #1c3a2c 60%, #12261c 100%);
-    border-color: #63b28e;
-    box-shadow: inset 0 1px 0 rgba(200, 255, 230, 0.2),
-        0 0 12px rgba(70, 180, 130, 0.22);
-}
-
-.btn-danger {
-    color: #ffd9d3;
-    background: linear-gradient(180deg, #7a2b22 0%, #47160f 60%, #2a0d09 100%);
-    border-color: #c05a45;
 }
 
 .action-btns .btn {
@@ -2089,6 +2437,30 @@
     box-shadow: 0 12px 48px rgba(0, 0, 0, 0.7);
 }
 
+/* QS 边框贴图：四角回纹 + 细线，只画边不填中心。
+   素材缺失（单文件版）时 border-image 静默失效，面板保留原有纸面与描边。 */
+.discard-modal,
+.action-unit-choice,
+.negate-window-panel,
+.pending-response-banner {
+    position: relative;
+}
+
+.discard-modal::after,
+.action-unit-choice::after,
+.negate-window-panel::after,
+.pending-response-banner::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: 6;
+    border: 7px solid transparent;
+    border-image: url('/image/system/border.png') 18 18 18 18 stretch;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.92;
+}
+
 .discard-modal-list {
     display: flex;
     flex-wrap: wrap;
@@ -2144,6 +2516,67 @@
     display: flex;
     gap: 20px;
     align-items: flex-start;
+}
+
+/* 分敌（闪朱儁）：目标手牌以背面朝上呈现，点选后再确认 */
+.fendi-board {
+    width: min(560px, 92vw);
+    max-width: min(560px, 92vw);
+}
+
+.fendi-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    padding: 6px 2px 2px;
+}
+
+.fendi-card {
+    position: relative;
+    width: 64px;
+    height: 92px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid #8a6a32;
+    background: repeating-linear-gradient(135deg, #3b2a18 0 6px, #2c2013 6px 12px),
+        linear-gradient(180deg, #46331c, #241a10);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.fendi-card:hover { transform: translateY(-3px); }
+
+.fendi-card.picked {
+    border-color: #e8c05a;
+    box-shadow: 0 0 0 2px rgba(232, 192, 90, 0.85), 0 8px 18px rgba(0, 0, 0, 0.5);
+    transform: translateY(-6px);
+}
+
+.fendi-card-mark {
+    font-family: var(--font-ui);
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: rgba(232, 192, 90, 0.55);
+}
+
+.fendi-card-no {
+    position: absolute;
+    right: 5px;
+    bottom: 3px;
+    font-size: 11px;
+    color: rgba(232, 192, 90, 0.8);
+}
+
+.fendi-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 16px;
 }
 
 .arrange-card:active { cursor: grabbing; }
@@ -2312,12 +2745,38 @@
 
 body.card-dragging, body.card-dragging * { cursor: grabbing !important; }
 
+/* 拖拽期间的合法目标：常亮呼吸，不必先 hover 才看得见 */
+body.card-dragging .general-panel.drag-allowed {
+    border-color: #a8802f !important;
+    animation: dragTargetBreath 1.7s ease-in-out infinite;
+}
+
+/* 光标压到目标上：描边锁死 + 抬起，配合磁吸 */
 body.card-dragging .general-panel.drag-allowed:hover {
-    border-color: #7fe08a !important;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7),
-        0 0 0 2px rgba(127, 224, 138, 0.85),
-        0 0 28px rgba(127, 224, 138, 0.55) !important;
+    border-color: #e0b25a !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.65),
+        0 0 0 2px rgba(224, 178, 90, 0.9),
+        0 0 28px rgba(232, 176, 70, 0.5) !important;
     transform: translateY(-3px) scale(1.02);
+    animation: none;
+}
+
+/* 其余面板压暗，把注意力留给合法目标 */
+body.card-dragging .general-panel:not(.drag-allowed) {
+    filter: saturate(0.62) brightness(0.82);
+}
+
+@keyframes dragTargetBreath {
+    0%, 100% {
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+            0 0 0 1px rgba(168, 128, 47, 0.38),
+            0 0 10px rgba(200, 150, 60, 0.18);
+    }
+    50% {
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+            0 0 0 1px rgba(206, 164, 74, 0.78),
+            0 0 20px rgba(220, 168, 60, 0.42);
+    }
 }
 
 body.card-dragging .general-panel.drag-allowed:hover::after {
@@ -2328,13 +2787,109 @@ body.card-dragging .general-panel.drag-allowed:hover::after {
     transform: translateX(-50%);
     padding: 2px 8px;
     border-radius: 3px;
+    border: 1px solid rgba(168, 128, 47, 0.6);
     font-family: var(--font-ui);
     font-size: 11px;
     white-space: nowrap;
-    color: #0d1a0d;
-    background: #7fe08a;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    color: #4a3410;
+    background: rgba(250, 243, 226, 0.96);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
+
+/* 已扫选目标的箭头与顺序徽标 */
+.card-drag-arrow {
+    stroke: none;
+}
+
+.card-drag-badge {
+    font-family: var(--font-title);
+    font-size: 15px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: rgba(255, 251, 240, 0.92);
+    stroke-width: 3px;
+}
+
+/* 光标虚线流动，方向一眼可见 */
+.card-drag-line.cursor {
+    animation: dragFlow 0.8s linear infinite;
+}
+
+@keyframes dragFlow {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -30; }
+}
+
+/* 无目标牌 / 群体锦囊的投放区：贴着手牌上方出现，松手即用 */
+.card-drop-zone {
+    position: fixed;
+    z-index: 9997;
+    transform: translate(-50%, -50%);
+    padding: 9px 20px;
+    border: 1px dashed rgba(168, 128, 47, 0.75);
+    border-radius: 4px;
+    background: rgba(250, 244, 226, 0.78);
+    box-shadow: 0 6px 22px rgba(50, 38, 16, 0.26),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    font-family: var(--font-title);
+    font-size: 15px;
+    letter-spacing: 2px;
+    color: #6f5420;
+    pointer-events: none;
+    animation: dropZoneIn 0.22s ease-out both;
+}
+
+.card-drop-zone.aoe {
+    border-color: rgba(107, 74, 134, 0.72);
+    color: #5b3d73;
+}
+
+@keyframes dropZoneIn {
+    from { opacity: 0; transform: translate(-50%, -44%) scale(0.96); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* 弃牌阶段的拖拽落点：弃牌小框直接变亮，并挂出提示 */
+body.card-dragging.discard-drag .table-chip-discard {
+    position: relative;
+    border-color: #a8802f;
+    animation: dragTargetBreath 1.7s ease-in-out infinite;
+}
+
+body.card-dragging.discard-drag .table-chip-discard::after {
+    content: '拖到这里弃置';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 8px);
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(168, 128, 47, 0.6);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    white-space: nowrap;
+    color: #4a3410;
+    background: rgba(250, 243, 226, 0.96);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* 特效档位「关闭」与系统减动效：拖拽的呼吸与流动一并停下，功能不受影响 */
+html[data-fx="0"] .card-drop-zone,
+html[data-fx="0"] .card-drag-line.cursor,
+html[data-fx="0"] body.card-dragging .general-panel.drag-allowed,
+html[data-fx="0"] body.card-dragging.discard-drag .table-chip-discard {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-drop-zone,
+    .card-drag-line.cursor,
+    body.card-dragging .general-panel.drag-allowed,
+    body.card-dragging.discard-drag .table-chip-discard {
+        animation: none;
+    }
+}
+
 
 /* ================================================================
    自适应（容器查询）
@@ -2364,6 +2919,8 @@ body.card-dragging .general-panel.drag-allowed:hover::after {
         padding: 3px 9px;
         font-size: 12px;
     }
+    /* 矮窗口：询问文字缩一点，长句也能整段显示 */
+    .skill-confirm-label { font-size: 12px; }
     .hand-area { min-height: clamp(152px, 25cqh, 184px); }
 }
 
@@ -2377,7 +2934,8 @@ body.card-dragging .general-panel.drag-allowed:hover::after {
     .generals-row.opp-row > .general-panel:first-child, .generals-row.opp-row > .general-panel:last-child {
         margin-top: 8px;
     }
-    .action-btns { max-height: 18cqh; }
+    .action-btns { max-height: 30cqh; }
+    .skill-confirm-label { font-size: 11.5px; }
     /* 极矮视口中间区可能没高度，询问面板回到视口居中避免被裁掉 */
     .action-unit-choice {
         position: fixed;
@@ -2634,15 +3192,26 @@ body.card-dragging .general-panel.drag-allowed:hover::after {
 @keyframes fxHitFlash {
     0% {
         filter: none;
+        transform: translateX(0);
     }
 
     18% {
         filter: brightness(1.9) saturate(1.6);
         box-shadow: 0 0 22px rgba(255, 60, 60, 0.9);
+        transform: translateX(-5px) rotate(-0.6deg);
+    }
+
+    34% {
+        transform: translateX(4px) rotate(0.5deg);
+    }
+
+    52% {
+        transform: translateX(-2px);
     }
 
     100% {
         filter: none;
+        transform: translateX(0);
     }
 }
 
@@ -2825,4 +3394,42 @@ body.card-dragging .general-panel.drag-allowed:hover::after {
         opacity: 1;
         transform: scale(1.15);
     }
+}
+
+/* ================================================================
+   询问条（技能确认 / 选目标 / 交牌…）的矮窗口适配
+   放在文件末尾：@container (min-width: 2100px) 把按钮放大到 14px/34px，
+   矮而宽的窗口下那套尺寸会把询问条撑高到必须滚动，这里用同等特异性覆盖回去。
+   ================================================================ */
+
+@container game-page (max-height: 660px) {
+    .game-center.ask-overlay .btn,
+    .action-btns.action-dock .btn {
+        min-height: 28px;
+        padding: 4px 12px;
+        font-size: 12.5px;
+    }
+
+    /* 询问条按容器高度给足预算：常见的一行说明 + 两行按钮不必滚动即可看全 */
+    .action-btns.action-dock {
+        max-height: 34cqh;
+        max-width: min(1000px, 95cqw);
+    }
+}
+
+@container game-page (max-height: 560px) {
+    .game-center.ask-overlay .btn,
+    .action-btns.action-dock .btn {
+        min-height: 26px;
+        padding: 3px 10px;
+        font-size: 12px;
+    }
+
+    .action-btns.action-dock { max-height: 38cqh; }
+}
+
+/* 明置的手牌（清单视图）：与牌面视图同一套金色标记 */
+.hand-chip.revealed {
+    outline: 2px solid rgba(255, 214, 102, 0.85);
+    outline-offset: -2px;
 }

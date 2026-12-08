@@ -16,6 +16,7 @@ import {
     TrickCardName,
     ResponseType,
     GameStateClientView,
+    GeneralInstance,
     EquipmentCardName,
     LogEntry,
 } from 'sgsoffline-shared'
@@ -23,26 +24,43 @@ import { emit } from '../actions'
 import { getSettings, saveSettings } from '../engine/settings'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipById, cardTooltipContent, TooltipBubble } from '../components/Tooltip'
-import { getAttackRange } from '../engine/game-state'
+import { getAttackRange, getHandLimit } from '../engine/game-state'
+import { conversionTag } from '../engine/conversion-skill'
 import { logReviewId } from '../engine/match-log'
 import { clearReviewQueue, copyText, getReviewQueue, pruneReviewQueue, pushReviewId } from '../engine/review'
 import { cardNameOf, suitSymbol, valueName } from '../engine/card-utils'
 import { cardNameLength } from '../engine/card-name-length'
 import { getGeneralById } from '../engine/generals'
+import { TACTICS } from '../modes/Roguelike/roguelike-run'
+import { getTdSession, isTdBattleActive, tdBattleBarInfo } from '../modes/TowerDefense/td-session'
 import { exitLocalMatch, getCoachSuggestions, getLocalPace, getLocalState, getPoolStats, getRogueBattleStatus, isLocalMatchActive, setLocalPace, type CoachSuggestion, type PoolStats } from '../engine/local-dispatch'
 import { cardUseInfo, usableCardIds } from '../engine/legal-actions'
 import { generalHasSkill, skillBlockedReason } from '../engine/skill-state'
+import { currentPhaseKey } from '../engine/game-actions/base'
+import { negateAlertText } from '../engine/negate-alert'
 import { pairBoardSeats } from '../modes/HappyPair/pair-match'
 import './GamePage.css'
 import './GamePagePair.css'
 import '../fx/fx.css'
 import { FxLayer, type FxHandle } from '../fx/FxLayer'
+import { fxEnabled, play } from '../fx/track'
+import { EASE } from '../fx/ease'
+import { centerIn } from '../fx/measure'
 import { playSfx, type SfxKind } from '../audio/sfx'
+import { LINE_TONE_COLOR, lineToneOf } from './game/card-tones'
+import { oppRowOrder } from './game/board-rows'
 import { GENERAL_NAMES, GeneralPanel, PlayingCard, equipTooltipContent, highlightLogText } from './game/display-parts'
 import { ACTIVE_SKILLS_FOR, acquiredSkillDefs } from './game/skill-buttons'
-import { usePlayFx } from './game/use-play-fx'
-import { useHandCardAnims, useHpFloatAnims } from './game/use-board-anims'
+import { respondPromptAllowed } from './game/respond-prompt'
+import { usePlayFx, type HandFlight } from './game/use-play-fx'
+import { useHandCardAnims, useHpFloatAnims, useSeatDrawAnims } from './game/use-board-anims'
+import { useVoice } from './game/use-voice'
 
+
+/** 爬塔战法名 → 效果描述；敌我共用同一套战法表 */
+function tacticTip(label: string): string {
+    return TACTICS.find(t => t.label === label)?.desc ?? label
+}
 
 /** 只需要一名目标、且目标唯一时可以自动选中的牌（借刀杀人是两段目标，不在此列） */
 const SINGLE_TARGET_CARD_NAMES: string[] = [
@@ -53,6 +71,16 @@ const SINGLE_TARGET_CARD_NAMES: string[] = [
 
 /** 日志面板默认渲染的最近条数；更早的日志展开后仍可查看，避免长局丢失前半段 */
 const LOG_RECENT_LIMIT = 200
+
+/** 阶段横幅文案：只在阶段真正切换时掠一次 */
+const PHASE_BANNER_LABEL: Record<string, string> = {
+    [TurnPhase.TURN_START]: '回合开始',
+    [TurnPhase.JUDGE]: '判定阶段',
+    [TurnPhase.DRAW]: '摸牌阶段',
+    [TurnPhase.ACTION]: '出牌阶段',
+    [TurnPhase.DISCARD]: '弃牌阶段',
+    [TurnPhase.TURN_END]: '回合结束',
+}
 
 /** 分屏里没轮到选牌的一方读到的空选中集：保持引用稳定，避免多渲染 */
 const NO_CARD_IDS: string[] = []
@@ -143,6 +171,40 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     }, [])
     // 动效层：飞行牌 / 引导线 / 飘字
     const fxRef = useRef<FxHandle | null>(null)
+    // 自己出手的那张手牌：出手瞬间量好坐标与克隆件，飞牌才能从手牌位置起飞
+    const handFlyRef = useRef<HandFlight | null>(null)
+    function captureHandFlight(cardId: string): void {
+        const root = fxRef.current?.root()
+        const el = handRef.current?.querySelector<HTMLElement>(`.playing-card[data-card-id="${cardId}"]`)
+        if (!root || !el) return
+        const from = centerIn(el, root)
+        if (!from) return
+        const rect = el.getBoundingClientRect()
+        handFlyRef.current = {
+            from,
+            card: el.cloneNode(true) as HTMLElement,
+            cardRect: { width: rect.width, height: rect.height },
+            at: Date.now(),
+        }
+    }
+
+    /** 弃牌归位：手牌飞向弃牌小框，错峰 70ms 免得叠成一坨 */
+    function flyDiscardedCards(cardIds: string[]): void {
+        const root = fxRef.current?.root()
+        const pile = root?.closest('.game-main')?.querySelector('.table-chip-discard')
+        const to = centerIn(pile, root)
+        if (!root || !to) return
+        cardIds.forEach((id, i) => {
+            const el = handRef.current?.querySelector<HTMLElement>(`.playing-card[data-card-id="${id}"]`)
+            const from = centerIn(el, root)
+            if (!el || !from) return
+            const rect = el.getBoundingClientRect()
+            void fxRef.current?.flyCard({
+                from, to, label: '', card: el.cloneNode(true) as HTMLElement,
+                cardRect: { width: rect.width, height: rect.height }, delay: i * 70,
+            })
+        })
+    }
     // 整理手牌：点一次只重排一次，牌序记在 handOrder 里，之后不再自动排序
     const [handSortMode, setHandSortMode] = useState<'default' | 'type' | 'suit'>('default')
     const [handOrder, setHandOrder] = useState<string[]>([])
@@ -203,43 +265,17 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         return () => clearTimeout(timer)
     }, [error, setError])
 
-    // ── 背景音乐 ──
-    const bgmRef = useRef<HTMLAudioElement | null>(null)
-    useEffect(() => {
-        // 左右手对弈同屏两个界面，只让左（暖方）那一侧播放背景音乐
-        if (view && faction === Faction.COOL) return
-        const audio = new Audio('/bgm.flac')
-        audio.loop = true
-        audio.volume = getSettings().muted ? 0 : 0.3
-        bgmRef.current = audio
-
-        // 尝试自动播放
-        const playPromise = audio.play()
-        if (playPromise) {
-            playPromise.catch(() => {
-                // 浏览器阻止自动播放，等待用户首次点击后播放
-                const resumeOnClick = () => {
-                    audio.play().catch(() => {})
-                    document.removeEventListener('click', resumeOnClick)
-                }
-                document.addEventListener('click', resumeOnClick)
-            })
-        }
-
-        return () => {
-            audio.pause()
-            audio.src = ''
-            bgmRef.current = null
-        }
-    }, [])
-
     if (!gameState) return null
 
     const { generals, turnPhase, activePlayerFaction, activeGeneralIndex, pendingResponse, log, roundState, attackUsedThisTurn } = gameState
     const isDdz = gameState.mode === 'doudizhu'
     const isPair = gameState.mode === 'huanle_shuang'
+    // 模式判定以对局状态为准：刷新 / 会话丢失时 getRogueBattleStatus() 会返回 undefined，
+    // 不能因此退回统率三军的行动单元面板。
+    const rogueMode = gameState.roomId === 'roguelike'
 
-    // 暖色方在 generals 数组中是 暖B→暖主→暖A，需要反转为 暖A→暖主→暖B 以形成环形座次
+    // 统率三军暖色方在 generals 数组中是 暖B→暖主→暖A，需要反转为 暖A→暖主→暖B 以形成环形座次；
+    // 爬塔的 allyIds 是 主将→队友 的顺序，不适用这套环形反转。
     const myRaw = generals.filter((g) => g.faction === myFaction)
     const oppRaw = generals.filter((g) => g.faction !== myFaction)
     // 欢乐成双固定座次（逆时针）：1、4 号位在上排，2、3 号位在下排。
@@ -247,13 +283,11 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const pairRows = isPair && myFaction ? pairBoardSeats(myFaction) : null
     const myGenerals = pairRows
         ? pairRows.mySeats.map((i) => generals[i]).filter((g): g is GeneralClientView => !!g)
-        : myFaction === Faction.WARM ? [...myRaw].reverse() : myRaw
+        : myFaction === Faction.WARM && !rogueMode ? [...myRaw].reverse() : myRaw
     const oppGenerals = pairRows
         ? pairRows.oppSeats.map((i) => generals[i]).filter((g): g is GeneralClientView => !!g)
-        : isDdz && myFaction === Faction.WARM
-            // 斗地主：地主在下方时，首先行动的二号位农民应在右上方
-            ? [...oppRaw].reverse()
-            : myFaction === Faction.WARM ? oppRaw : [...oppRaw].reverse()
+        // 斗地主与爬塔：我方在下方时，首先行动的二号位应在右上（见 board-rows.ts）
+        : oppRowOrder(oppRaw, gameState.mode, gameState.roomId, myFaction)
     const mineOnTop = !!pairRows?.mineOnTop
 
     const isMyTurn = !isSpectator && activePlayerFaction === myFaction
@@ -267,10 +301,14 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         : []
     const isActionPhase = turnPhase === TurnPhase.ACTION
     const isDiscardPhase = turnPhase === TurnPhase.DISCARD
-    const myPendingResponse =
-        !isSpectator &&
-        pendingResponse &&
-        generals[pendingResponse.targetGeneralIndex]?.faction === myFaction
+    // 无懈可击窗口打开时，响应提示让位给无懈面板：此时点选牌/出闪都会被引擎回
+    // 「等待无懈可击结算」，而这块面板比无懈面板层级更高，会把无懈按钮整块压住。
+    const myPendingResponse = respondPromptAllowed({
+        isSpectator,
+        negateWindowOpen: !!gameState.negateWindow,
+        pendingIsMine: !!pendingResponse
+            && generals[pendingResponse.targetGeneralIndex]?.faction === myFaction,
+    })
 
     const canInteractWithHand = !isSpectator && (isActionPhase || isDiscardPhase || myPendingResponse) &&
         (activeGeneral?.faction === myFaction || !!myPendingResponse)
@@ -281,10 +319,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 爬塔战斗的关键信息（非爬塔对局为 undefined，不影响其他模式）
     const rogue = getRogueBattleStatus()
+    // 战斗内查看：战法详情 / 公有牌堆（只读弹层，不改变对局状态）
+    const [rogueDeckOpen, setRogueDeckOpen] = useState(false)
+    const [rogueTacticsOpen, setRogueTacticsOpen] = useState(false)
 
     // 是否需要选择行动单元（3v3 座次制）：step=0（先手选）或 step=2（后手选）或 step=4/5（剩余边锋选顺序），且轮到我方
-    // 让先选择期间不显示；爬塔没有主帅 / 前锋，也不走这套选择
-    const needChooseUnit = !isPair && !rogue && roundState &&
+    // 让先选择期间不显示；爬塔没有主帅/边锋与行动单元，按座次逐个行动，始终不显示这套面板。
+    const needChooseUnit = !isPair && !rogueMode && roundState &&
         !roundState.waitingForYield &&
         (roundState.currentActionStep === 0 || roundState.currentActionStep === 2 ||
             roundState.currentActionStep === 4 || roundState.currentActionStep === 5) &&
@@ -329,7 +370,11 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         if (dodge) setSelection({ selectedCardIds: [dodge.id] })
     }, [pendingResponse])
 
-    const displayGeneralIdx = viewingGeneralIdx ?? respondingIdx ?? activeGeneralIndex
+    // 回合外没有手动查看目标时，不要跟着敌方行动者走（那会显示敌方手牌并遮住己方手牌）；
+    // 默认落回己方第一个存活武将，点击其它己方武将仍可切换查看。
+    const ownFallbackIdx = generals.findIndex(g => g.faction === myFaction && g.alive)
+    const displayGeneralIdx = viewingGeneralIdx ?? respondingIdx
+        ?? (activeGeneral?.faction === myFaction ? activeGeneralIndex : ownFallbackIdx)
     const visibleLog = showAllLog || log.length <= LOG_RECENT_LIMIT ? log : log.slice(-LOG_RECENT_LIMIT)
     const displayGeneral = displayGeneralIdx >= 0 ? generals[displayGeneralIdx] : null
     const isViewingActive = displayGeneralIdx === activeGeneralIndex
@@ -352,6 +397,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     })()
     // 可交互：正在查看活动武将或响应武将
     const canSelectCards = (isViewingActive || isViewingResponding) && canInteractWithHand
+    // 压暗只表示「当前选牌不收这张」；别人的回合（canSelectCards=false）手牌照常展示，不降透明度
+    const handCardDimmed = (card: Card) => canSelectCards
+        && activeSkillId === 'chengong_mingce'
+        && !isMingceCard(card)
 
     // 手牌一多就压缩间距而不是缩牌面：牌面尺寸固定，逐步叠压直到放得下；
     // 压到牌面读不全时打开左侧窄条信息列，压到窄条也放不下时改显紧凑清单
@@ -384,9 +433,11 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     })()
     const useHandListView = handCardMetrics.listMode && !handForceCardRow
 
-    // 弃牌阶段还需弃置的张数（手牌数 - 体力上限即当前体力）
+    // 弃牌阶段还需弃置的张数：手牌数 - 当前手牌上限。
+    // 上限不能写成体力值——结营（+2）、巨贾、绝境、劫营这些加值都在 getHandLimit 里，
+    // 用体力算会把「其实不用弃」的局面提示成还需弃几张。
     const discardNeed = displayGeneral && isDiscardPhase && isMyTurn
-        ? Math.max(0, (displayGeneral.hand?.length ?? 0) - displayGeneral.hp)
+        ? Math.max(0, (displayGeneral.hand?.length ?? 0) - getHandLimit(displayGeneral as unknown as GeneralInstance))
         : 0
 
     // 当前情境下手牌最多能选中几张：出牌阶段单选，弃牌阶段最多弃到阈值，技能/响应按需放宽
@@ -414,13 +465,22 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 const limit = Number(ctx?.count ?? 1)
                 return Number.isFinite(limit) && limit > 0 ? Math.max(1, limit) : Infinity
             }
-            return 1
+            // 义烈（周处）：求桃时可以把两张同色手牌当【桃】，因此放开到 2 张
+            if (pendingResponse.type === ResponseType.PEACH_SAVE_ASK) {
+                const respOwner = gameState.generals[pendingResponse.targetGeneralIndex]
+                const hasYilie = !!respOwner
+                    && (getGeneralById(respOwner.generalId)?.skills.some(s => s.id === 'zhouchu_yilie') ?? false)
+                if (hasYilie) return 2
+            }
         }
-        if (isDiscardPhase && isMyTurn) return Math.max(1, discardNeed)
+        // 弃牌阶段：一次能选到本轮需弃的张数（引擎既接受整批，也接受分几次弃）。
+        // 兜底的 `return 1` 是给“出牌阶段单选”用的，落在弃牌阶段就会一点第二张就被挡住。
+        if (isDiscardPhase && isMyTurn && !activeSkillId) return Math.max(1, discardNeed)
         if (isActionPhase) {
             if (!activeSkillId) return 1
             if (activeSkillId === 'sunquan_zhiheng' || activeSkillId === 'sunquan_jing_zhiheng'
-                || activeSkillId === 'simayi_shen_zhiheng' || activeSkillId === 'liubei_rende') return Infinity
+                || activeSkillId === 'simayi_shen_zhiheng' || activeSkillId === 'liubei_rende'
+                || activeSkillId === 'liubei_jie_rende') return Infinity
             if (activeSkillId === 'zhugeke_duwu' || activeSkillId === 'zumao_yinbing') return Infinity
             if (activeSkillId === 'chengji_tousui') return Infinity
             if (activeSkillId === 'xunyou_qice' || activeSkillId === 'xunyou_zu_qice') return 0
@@ -514,7 +574,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     }
 
     // ── AOE 方向选择 ──
-    const [aoeDirection, setAoeDirection] = useState<'clockwise' | 'counterclockwise'>('clockwise')
+    const [aoeDirection, setAoeDirection] = useState<'clockwise' | 'counterclockwise'>('counterclockwise')
     const [xuanhuoPicked, setXuanhuoPicked] = useState<string[]>([])
     const [dengfengPicked, setDengfengPicked] = useState<string[]>([])
     const [zongxuanPicked, setZongxuanPicked] = useState<string[]>([])
@@ -550,6 +610,25 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 中央提示：刚刚打出的牌名
     const [playBanner, setPlayBanner] = useState<{ name: string; key: number } | null>(null)
+    // 阶段切换横幅：摸牌 / 出牌 / 弃牌各掠一次墨，轮到自己时补一行「你的回合」
+    const [phaseBanner, setPhaseBanner] = useState<{ label: string; sub: string; key: number } | null>(null)
+    const lastPhaseMark = useRef('')
+    useEffect(() => {
+        const mark = `${gameState.turnSerial ?? 0}:${activeGeneralIndex}:${turnPhase}`
+        if (lastPhaseMark.current === mark) return
+        const first = lastPhaseMark.current === ''
+        lastPhaseMark.current = mark
+        // 首帧不弹（刷新中局时一进来就闪一下很吵），动效关闭也不弹
+        if (first || !fxEnabled()) return
+        const label = PHASE_BANNER_LABEL[turnPhase]
+        if (!label) return
+        const sub = isMyTurn
+            ? '你的回合'
+            : GENERAL_NAMES[generals[activeGeneralIndex]?.generalId ?? ''] ?? ''
+        setPhaseBanner({ label, sub, key: Date.now() })
+        const timer = window.setTimeout(() => setPhaseBanner(null), 760)
+        return () => window.clearTimeout(timer)
+    }, [turnPhase, activeGeneralIndex, gameState.turnSerial])
     // 键盘：Esc 取消、空格出牌/结束、数字选牌
     const keyCtx = useRef<KeyCtx | null>(null)
     useEffect(() => {
@@ -601,10 +680,21 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         },
     }
 
-    const fx = usePlayFx({ fxRef, gameState, generals, log, sfx, setPlayBanner })
+    const fx = usePlayFx({
+        fxRef, gameState, generals, log, sfx, setPlayBanner,
+        handOrigin: handFlyRef, mySeat: activeGeneralIndex,
+    })
 
     useHandCardAnims({ handRef, fxRef, sortedHandCards, handWidth, displayGeneralIdx, isViewingMyGeneral, sfx })
+    // 对手/队友摸牌、弃牌：牌在牌堆/弃牌堆与武将之间飞一趟 + 手牌数变化提示
+    // （自己那副手牌由上面的 FLIP 与弃牌按钮负责）
+    useSeatDrawAnims({
+        fxRef, generals, sfx,
+        skipSeat: isViewingMyGeneral ? displayGeneralIdx : -1,
+        discardPhase: turnPhase === TurnPhase.DISCARD,
+    })
     useHpFloatAnims({ fxRef, generals, sfx })
+    useVoice({ gameState, generals, log })
 
     // 检查当前选中的牌是否为AOE（斗地主/欢乐成双座次固定，不需要选结算方向）
     const selectedCard = displayGeneral?.hand?.find(c => c.id === selectedCardIds[0])
@@ -684,6 +774,12 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const activationCardSelect = !!activationCtx?.cardSelectOnActivate
     const activationMinCards = activationCardSelect ? Math.max(0, Number(activationCtx.minCards) || 0) : 0
     const activationMaxCards = activationCardSelect ? Math.max(1, Number(activationCtx.maxCards) || 1) : 1
+    // 响应类询问里先选目标（乱武出杀）：由引擎在询问上声明 targetSelectOnRespond
+    const respondCtx = myPendingResponse && pendingResponse ? pendingCtx(pendingResponse) : null
+    const respondTargetSelect = !!respondCtx?.targetSelectOnRespond
+    const respondTargetCandidates = respondTargetSelect
+        ? (respondCtx?.targetCandidates ?? null)
+        : null
     // 需要选两名角色的主动技能：目标数由技能自己定，不能套用“单目标牌再点就替换”的规则
     const activeSkillMaxTargets = activeSkillId === 'liuxie_mizhao' || activeSkillId === 'diaochan_lijian'
         || activeSkillId === 'xizheng_wenkan' || activeSkillId === 'wuguotai_jie_ganlu'
@@ -767,6 +863,14 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const handlePendingTargetPick = (i: number): boolean => {
         if (!myPendingResponse || !pendingResponse) return false
         const type = pendingResponse.type
+        // 乱武出杀：距离最近有多人时先点目标再确认，省掉确认后的二次提问
+        if (type === ResponseType.SKILL_LUANWU_RESPONSE) {
+            if (!respondTargetSelect) return false
+            if (!generals[i]?.alive) return true
+            if (respondTargetCandidates && !respondTargetCandidates.includes(i)) return true
+            setSelection({ selectedTargets: [i] })
+            return true
+        }
         // 赈赡（界全琮）：在需要基本牌的响应中点击手牌更少的角色作为交换对象
         if (type === ResponseType.DODGE || type === ResponseType.AOE_DODGE
             || type === ResponseType.ATTACK_DUEL || type === ResponseType.AOE_ATTACK
@@ -795,15 +899,16 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 计算AOE方向标签：使用相邻武将名称
     const aoeDirectionLabels = (() => {
-        if (isPair || !isAoeCard || activeGeneralIndex < 0) return null
+        if (isPair || isDdz || rogueMode || !isAoeCard || activeGeneralIndex < 0) return null
         const alive = generals.filter(g => g.alive)
         const caster = generals[activeGeneralIndex]
         if (!caster) return null
         const casterAliveIdx = alive.indexOf(caster)
         if (casterAliveIdx === -1 || alive.length <= 1) return null
         const n = alive.length
-        const cwFirst = alive[(casterAliveIdx + 1) % n]
-        const ccwFirst = alive[(casterAliveIdx - 1 + n) % n]
+        // 座次表按逆时针排列：逆时针 = 下标递增，顺时针 = 下标递减
+        const ccwFirst = alive[(casterAliveIdx + 1) % n]
+        const cwFirst = alive[(casterAliveIdx - 1 + n) % n]
         return {
             clockwise: GENERAL_NAMES[cwFirst.generalId] ?? cwFirst.generalId,
             counterclockwise: GENERAL_NAMES[ccwFirst.generalId] ?? ccwFirst.generalId,
@@ -812,20 +917,22 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 默认方向：增益牌（桃园/五谷）让己方先结算，伤害牌让敌方先结算
     useEffect(() => {
-        if (isPair || !isAoeCard || !selectedCard || activeGeneralIndex < 0) return
+        if (isPair || isDdz || rogueMode || !isAoeCard || !selectedCard || activeGeneralIndex < 0) return
         const allyFirst = selectedCard.name === 'peach_garden' || selectedCard.name === 'harvest'
         const alive = generals.filter(g => g.alive)
         const caster = generals[activeGeneralIndex]
         const casterAliveIdx = alive.indexOf(caster)
         if (casterAliveIdx === -1 || alive.length <= 1) return
         const nextIsAlly = alive[(casterAliveIdx + 1) % alive.length].faction === caster.faction
-        setAoeDirection(nextIsAlly === allyFirst ? 'clockwise' : 'counterclockwise')
+        setAoeDirection(nextIsAlly === allyFirst ? 'counterclockwise' : 'clockwise')
     }, [selectedCard?.id])
 
     function handleUseCard() {
         if (selectedCardIds.length === 0) return
-        // 欢乐成双的群体锦囊固定逆时针结算，不询问方向
-        let extra: any = isAoeCard ? { direction: isPair ? 'counterclockwise' : aoeDirection } : undefined
+        // 只有统率三军询问群体锦囊方向；欢乐成双 / 斗地主 / 爬塔固定逆时针
+        let extra: any = isAoeCard
+            ? { direction: isPair || isDdz || rogueMode ? 'counterclockwise' : aoeDirection }
+            : undefined
         // 武圣模式：通知服务端红色牌当杀
         if (activeSkillId === 'guanyu_wusheng') {
             extra = { ...extra, wusheng: true }
@@ -835,6 +942,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             extra = { ...extra, lihuo: true }
         }
         // 龙怒（神刘备）为锁定技，由服务端按形态自动转化，无需额外标记
+        captureHandFlight(selectedCardIds[0])
         emit.useCard({ cardId: selectedCardIds[0], targetIndices: selectedTargets, extra })
         clearSelection()
         setActiveSkillId(null)
@@ -842,6 +950,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     function handleRecast() {
         if (selectedCard?.name !== TrickCardName.IRON_CHAIN) return
+        captureHandFlight(selectedCard.id)
         emit.useCard({ cardId: selectedCard.id, targetIndices: [], extra: { recast: true } })
         clearSelection()
     }
@@ -851,6 +960,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         if (!selectedCard) return
         const targets = selectedTargets.filter(i => i !== activeGeneralIndex && generals[i]?.alive)
         if (targets.length !== 2) return
+        captureHandFlight(selectedCard.id)
         emit.useCard({ cardId: selectedCard.id, targetIndices: targets, extra: { weimu: true } })
         clearSelection()
     }
@@ -859,6 +969,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     function handleHuomoUse(as: 'attack' | 'peach' | 'wine') {
         if (!selectedCard) return
         const targetIndices = as === 'attack' ? selectedTargets : [activeGeneralIndex]
+        captureHandFlight(selectedCard.id)
         emit.useCard({ cardId: selectedCard.id, targetIndices, extra: { huomo: as } })
         clearSelection()
     }
@@ -881,19 +992,32 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // ── 拖拽出牌（参考无名杀）：按住手牌拖出，扫过目标即选中，松手自动确认 ──
     const DRAG_SVG_NS = 'http://www.w3.org/2000/svg'
+    /** 群体锦囊的结算方向另有按钮，拖拽时要读到最新值，不能用在 pointerdown 时捕获的旧闭包 */
+    const aoeDirectionRef = useRef(aoeDirection)
+    aoeDirectionRef.current = aoeDirection
+    type DragPoint = { x: number; y: number }
+    type DragMark = { group: SVGGElement }
     const dragState = useRef<{
         card: Card
+        mode: 'play' | 'aoe' | 'discard'
         startX: number
         startY: number
         active: boolean
         ghost: HTMLDivElement | null
         overlay: SVGSVGElement | null
-        cursorLine: SVGLineElement | null
-        targetLines: Map<number, SVGLineElement>
-        origin: { x: number; y: number }
+        cursorPath: SVGPathElement | null
+        marks: Map<number, DragMark>
+        points: Map<number, DragPoint>
+        origin: DragPoint
         source: HTMLElement
         hoverIdx: number | null
         overHand: boolean
+        overZone: boolean
+        overDiscard: boolean
+        ghostX: number
+        ghostY: number
+        tilt: number
+        zone: HTMLDivElement | null
         cleanup: () => void
     } | null>(null)
 
@@ -911,69 +1035,150 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         return info.usable ? info : null
     }
 
+    /** 起点到终点的弧线：控制点沿法线抬高一点（越远弧越高，但有上限），返回路径与末端切线角度 */
+    function dragArc(from: DragPoint, to: DragPoint, bend = 0.1) {
+        const dx = to.x - from.x
+        const dy = to.y - from.y
+        const dist = Math.hypot(dx, dy) || 1
+        const lift = Math.min(46, dist * bend)
+        const cx = from.x + dx * 0.5 - dy / dist * lift
+        const cy = from.y + dy * 0.5 + dx / dist * lift
+        return {
+            d: `M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`,
+            angle: (Math.atan2(to.y - cy, to.x - cx) * 180) / Math.PI,
+        }
+    }
+
+    const dragCenterOf = (el: Element): DragPoint => {
+        const r = el.getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    }
+
+    const dragHitRect = (el: Element | null, x: number, y: number): boolean => {
+        if (!el) return false
+        const r = el.getBoundingClientRect()
+        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
+    }
+
     function startCardDrag(e: React.PointerEvent<HTMLDivElement>, card: Card): void {
         if (e.button !== 0 || !canSelectCards) return
-        // 技能激活 / 响应阶段仍走点选，拖拽只负责出牌
-        const info = dragInfoFor(card)
-        if (!info) return
+        // 技能激活 / 响应阶段仍走点选，拖拽只负责出牌与弃牌
+        const discardMode = isDiscardPhase && isMyTurn && discardNeed > 0
+        const info = discardMode ? null : dragInfoFor(card)
+        if (!info && !discardMode) return
         const source = e.currentTarget
         const rect = source.getBoundingClientRect()
-        const aoe = isAoeCardName(card.name)
+        // 分屏（欢乐成双）里两副牌桌各有一套 .general-panel / .hand-area，查询必须锁在当前这桌
+        const scope: HTMLElement = source.closest('.game-page') ?? document.body
+        const aoe = !!info && isAoeCardName(card.name)
+        const mode: 'play' | 'aoe' | 'discard' = discardMode ? 'discard' : aoe ? 'aoe' : 'play'
+        // 群体锦囊没有逐个点选的目标，但可以让所有存活者一起亮起来
+        const aliveIdx = generals.map((g, i) => (g.alive ? i : -1)).filter((i) => i >= 0)
         // 拖拽期间不会发生其他出牌，合法目标固定：开局算一次即可
-        const allowed = aoe
+        const allowed = !info
             ? []
-            : info.targets.length === 0
-                ? [activeGeneralIndex]
-                : info.targets.slice()
+            : aoe
+                ? aliveIdx
+                : info.targets.length === 0
+                    ? [activeGeneralIndex]
+                    : info.targets.slice()
         const allowedSet = new Set(allowed)
+        const mayPickTarget = mode === 'play' && (info?.targets.length ?? 0) > 0
         let maxTargets = maxTargetsForCard(card)
         if (card.name === TrickCardName.IRON_CHAIN) maxTargets = Math.min(maxTargets, 2)
+        const toneColor = LINE_TONE_COLOR[lineToneOf(card.name)]
         const state = {
             card,
+            mode,
             startX: e.clientX,
             startY: e.clientY,
             active: false,
             ghost: null as HTMLDivElement | null,
             overlay: null as SVGSVGElement | null,
-            cursorLine: null as SVGLineElement | null,
-            targetLines: new Map<number, SVGLineElement>(),
+            cursorPath: null as SVGPathElement | null,
+            marks: new Map<number, DragMark>(),
+            points: new Map<number, DragPoint>(),
             origin: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
             source,
             hoverIdx: null as number | null,
             overHand: false,
+            overZone: false,
+            overDiscard: false,
+            ghostX: rect.left + rect.width / 2,
+            ghostY: rect.top + rect.height / 2,
+            tilt: 0,
+            zone: null as HTMLDivElement | null,
             cleanup: () => {},
         }
         let rafId = 0
         let pendingX: number | null = null
         let pendingY: number | null = null
+        let lastX = e.clientX
+        let lastT = performance.now()
+        let tiltTimer = 0
 
-        const setLine = (line: SVGLineElement, x1: number, y1: number, x2: number, y2: number) => {
-            line.setAttribute('x1', String(x1))
-            line.setAttribute('y1', String(y1))
-            line.setAttribute('x2', String(x2))
-            line.setAttribute('y2', String(y2))
+        const placeGhost = (x: number, y: number, tilt: number, snap: DragPoint | null) => {
+            if (!state.ghost) return
+            const gx = snap ? x + (snap.x - x) * 0.22 : x
+            const gy = snap ? y + (snap.y - y) * 0.22 : y
+            state.ghostX = gx
+            state.ghostY = gy
+            state.tilt = tilt
+            state.ghost.style.transform =
+                `translate3d(${gx}px, ${gy}px, 0) translate(-50%, -54%) rotate(${tilt}deg) scale(1.06)`
         }
 
-        const clearTargetLines = () => {
-            state.targetLines.forEach((line) => line.remove())
-            state.targetLines.clear()
+        const drawCursor = (x: number, y: number) => {
+            if (!state.cursorPath) return
+            state.cursorPath.setAttribute('d', dragArc(state.origin, { x, y }, 0.13).d)
         }
 
-        const ensureTargetLine = (idx: number) => {
-            if (!state.overlay || state.targetLines.has(idx)) return
-            const panel = document.querySelector<HTMLElement>(`.general-panel[data-general-index="${idx}"]`)
+        /** 已扫选目标：实线 + 箭头 + 顺序徽标（多目标牌才有编号） */
+        const drawTargetMark = (idx: number, order: number) => {
+            if (!state.overlay) return
+            const panel = scope.querySelector<HTMLElement>(`.general-panel[data-general-index="${idx}"]`)
             if (!panel) return
-            const r = panel.getBoundingClientRect()
-            const line = document.createElementNS(DRAG_SVG_NS, 'line')
-            line.classList.add('card-drag-line', 'target')
-            setLine(line, state.origin.x, state.origin.y, r.left + r.width / 2, r.top + r.height / 2)
-            state.overlay.appendChild(line)
-            state.targetLines.set(idx, line)
+            const to = dragCenterOf(panel)
+            const { d, angle } = dragArc(state.origin, to)
+            const group = document.createElementNS(DRAG_SVG_NS, 'g')
+            group.classList.add('card-drag-mark')
+            const path = document.createElementNS(DRAG_SVG_NS, 'path')
+            path.setAttribute('d', d)
+            path.classList.add('card-drag-line', 'target')
+            path.style.stroke = toneColor
+            const arrow = document.createElementNS(DRAG_SVG_NS, 'polygon')
+            arrow.setAttribute('points', '0,0 -9,-3.6 -6.4,0 -9,3.6')
+            arrow.setAttribute('transform', `translate(${to.x} ${to.y}) rotate(${angle})`)
+            arrow.classList.add('card-drag-arrow')
+            arrow.style.fill = toneColor
+            group.append(path, arrow)
+            if (maxTargets > 1) {
+                const badge = document.createElementNS(DRAG_SVG_NS, 'text')
+                badge.setAttribute('x', String(to.x))
+                badge.setAttribute('y', String(to.y - 34))
+                badge.setAttribute('text-anchor', 'middle')
+                badge.classList.add('card-drag-badge')
+                badge.style.fill = toneColor
+                badge.textContent = String(order)
+                group.append(badge)
+            }
+            state.overlay.appendChild(group)
+            state.marks.set(idx, { group })
+            state.points.set(idx, to)
+        }
+
+        /** 重新按当前选择绘制：单目标牌替换目标、多目标牌追加，都在这里收口 */
+        const rebuildMarks = () => {
+            state.marks.forEach((mark) => mark.group.remove())
+            state.marks.clear()
+            state.points.clear()
+            if (!mayPickTarget) return
+            readSelection().targets.forEach((idx, i) => drawTargetMark(idx, i + 1))
         }
 
         /** 扫过目标时追加选择；满员时单目标牌替换，多目标牌忽略 */
         const selectTarget = (idx: number): boolean => {
-            if (aoe || info.targets.length === 0 || !allowedSet.has(idx)) return false
+            if (!mayPickTarget || !allowedSet.has(idx)) return false
             const current = readSelection().targets
             if (!current.includes(idx)) {
                 if (current.length >= maxTargets) {
@@ -985,10 +1190,19 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             return readSelection().targets.includes(idx)
         }
 
-        const placeGhost = (x: number, y: number) => {
-            if (!state.ghost) return
-            state.ghost.style.transform =
-                `translate3d(${x}px, ${y}px, 0) translate(-50%, -54%) rotate(-3deg) scale(1.06)`
+        /** 无目标牌与群体锦囊的投放区：贴在自家手牌上方，省得非要精确拖到自己头像上 */
+        const ensureZone = (label: string) => {
+            const hand = scope.querySelector('.hand-area')
+            const zone = document.createElement('div')
+            zone.className = `card-drop-zone${mode === 'aoe' ? ' aoe' : ''}`
+            zone.textContent = label
+            document.body.appendChild(zone)
+            if (hand) {
+                const hr = hand.getBoundingClientRect()
+                zone.style.left = `${hr.left + hr.width / 2}px`
+                zone.style.top = `${hr.top - 104}px`
+            }
+            state.zone = zone
         }
 
         const activate = (x: number, y: number) => {
@@ -997,25 +1211,43 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             dragActiveRef.current = true
             tooltipLeave()
             setDragVisual({ cardId: card.id, allowed })
-            // 拖拽期间目标只来自扫选，先清掉点选残留
-            setSelection({ selectedCardIds: [card.id], selectedTargets: [] })
+            // 出牌时目标只来自扫选，先清掉点选残留；弃牌阶段不能动已有的多选
+            if (mode !== 'discard') {
+                setSelection({ selectedCardIds: [card.id], selectedTargets: [] })
+            }
 
             const ghost = source.cloneNode(true) as HTMLDivElement
             ghost.classList.add('card-drag-ghost')
             ghost.classList.remove('selected', 'dimmed', 'hover', 'dragging-source')
+            // 克隆件离开了手牌容器，尺寸相关的 CSS 变量（--card-h）与宽度都会丢，
+            // 不补回来的话幽灵牌会按默认 108px 渲染，比例和字都被压扁
+            const ghostRect = source.getBoundingClientRect()
+            ghost.style.width = `${ghostRect.width}px`
+            ghost.style.height = `${ghostRect.height}px`
+            ghost.style.flex = 'none'
+            ghost.style.setProperty('--card-h', `${ghostRect.height}px`)
             document.body.appendChild(ghost)
             state.ghost = ghost
-            placeGhost(x, y)
+            placeGhost(x, y, 0, null)
 
             const overlay = document.createElementNS(DRAG_SVG_NS, 'svg')
             overlay.classList.add('card-drag-lines')
-            const cursorLine = document.createElementNS(DRAG_SVG_NS, 'line')
-            cursorLine.classList.add('card-drag-line', 'cursor')
-            setLine(cursorLine, state.origin.x, state.origin.y, x, y)
-            overlay.appendChild(cursorLine)
+            const cursorPath = document.createElementNS(DRAG_SVG_NS, 'path')
+            cursorPath.classList.add('card-drag-line', 'cursor')
+            cursorPath.style.stroke = toneColor
+            overlay.appendChild(cursorPath)
             document.body.appendChild(overlay)
             state.overlay = overlay
-            state.cursorLine = cursorLine
+            state.cursorPath = cursorPath
+            drawCursor(x, y)
+
+            if (mode === 'discard') {
+                document.body.classList.add('discard-drag')
+            } else if (mode === 'aoe') {
+                ensureZone('松手出牌 · 群体锦囊')
+            } else if (info && info.targets.length === 0) {
+                ensureZone('松手使用')
+            }
 
             document.body.classList.add('card-dragging')
         }
@@ -1027,37 +1259,52 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             }
             // 先读布局再写样式，避免每次移动都触发强制同步布局
             const el = document.elementFromPoint(x, y)
-            placeGhost(x, y)
-            if (state.cursorLine) setLine(state.cursorLine, state.origin.x, state.origin.y, x, y)
-
-            // 拖回手牌区 = 取消，清掉已扫选的目标
             const overHand = !!el?.closest('.hand-area')
-            state.overHand = overHand
-            if (overHand) {
-                clearTargetLines()
-                state.hoverIdx = null
-                if (readSelection().targets.length > 0) {
-                    setSelection({ selectedTargets: [] })
-                }
-                return
-            }
-
+            const overZone = dragHitRect(state.zone, x, y)
+            const chip = scope.querySelector<HTMLElement>('.table-chip-discard')
+            const overDiscard = mode === 'discard' && dragHitRect(chip, x, y)
             const panel = el?.closest<HTMLElement>('.general-panel')
             const idx = panel ? Number(panel.dataset.generalIndex) : NaN
-            const valid = Number.isInteger(idx) && allowedSet.has(idx)
+            const valid = mode !== 'discard' && Number.isInteger(idx) && allowedSet.has(idx)
+            const snap = valid ? dragCenterOf(panel!) : null
+
+            state.overHand = overHand
+            state.overZone = overZone
+            state.overDiscard = overDiscard
+            const prevHover = state.hoverIdx
             state.hoverIdx = valid ? idx : null
-            // 扫过即选中：多目标牌可以连续扫，单目标牌自动替换
-            if (valid && selectTarget(idx)) {
-                // 单目标牌替换目标时，旧目标的指示线要一起移除
-                const selected = new Set(readSelection().targets)
-                state.targetLines.forEach((line, i) => {
-                    if (!selected.has(i)) {
-                        line.remove()
-                        state.targetLines.delete(i)
-                    }
-                })
-                ensureTargetLine(idx)
+            // 单目标牌扫到不在合法目标里的武将（范围外/不可选）就撤掉已扫目标：
+            // 否则从手牌拖向够不到的敌人时，牌会按途中扫过的唯一合法目标（常是队友）结算。
+            if (mode !== 'discard' && maxTargets <= 1 && panel && !valid
+                && readSelection().targets.length > 0) {
+                setSelection({ selectedTargets: [] })
+                rebuildMarks()
             }
+
+            // 跟手：横向速度决定倾斜角，停手 160ms 回正
+            const now = performance.now()
+            const dt = Math.max(8, now - lastT)
+            const tilt = Math.max(-11, Math.min(11, ((x - lastX) / dt) * 2.2))
+            lastX = x
+            lastT = now
+            placeGhost(x, y, tilt, snap)
+            drawCursor(x, y)
+            if (tiltTimer) window.clearTimeout(tiltTimer)
+            tiltTimer = window.setTimeout(() => {
+                tiltTimer = 0
+                placeGhost(state.ghostX, state.ghostY, 0, null)
+            }, 160)
+
+            // 扫到新的合法目标：一声轻响 + 光带锁定
+            if (valid && prevHover !== idx) sfx('tick')
+
+            if (overHand) {
+                if (readSelection().targets.length > 0) setSelection({ selectedTargets: [] })
+                rebuildMarks()
+                return
+            }
+            // 扫过即选中：多目标牌可以连续扫，单目标牌自动替换
+            if (valid && selectTarget(idx)) rebuildMarks()
         }
 
         const cancelPending = () => {
@@ -1065,6 +1312,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             rafId = 0
             pendingX = null
             pendingY = null
+            if (tiltTimer) window.clearTimeout(tiltTimer)
+            tiltTimer = 0
         }
 
         // 每帧最多做一次命中检测，高回报率鼠标也不会堆积
@@ -1098,16 +1347,39 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         const teardown = () => {
             cancelPending()
             setDragVisual(null)
-            document.body.classList.remove('card-dragging')
+            document.body.classList.remove('card-dragging', 'discard-drag')
             state.ghost?.remove()
             state.overlay?.remove()
+            state.zone?.remove()
             state.ghost = null
             state.overlay = null
-            state.cursorLine = null
-            state.targetLines.clear()
+            state.cursorPath = null
+            state.zone = null
+            state.marks.clear()
+            state.points.clear()
             state.active = false
             dragActiveRef.current = false
             dragState.current = null
+        }
+
+        // finish 里要把幽灵牌从 teardown 手里摘出来，才好做飞行动画
+        let detachedGhost: HTMLDivElement | null = null
+        let fromX = 0
+        let fromY = 0
+        let fromTilt = 0
+
+        /** 幽灵牌收尾：成功时飞向目标缩小淡出，取消时弹回手牌位 */
+        const flyGhost = (to: DragPoint | null, endOpacity: number) => {
+            const ghost = detachedGhost
+            if (!ghost) return
+            if (!to) {
+                ghost.remove()
+                return
+            }
+            const from = `translate3d(${fromX}px, ${fromY}px, 0) translate(-50%, -54%) rotate(${fromTilt}deg) scale(1.06)`
+            const dest = `translate3d(${to.x}px, ${to.y}px, 0) translate(-50%, -54%) rotate(0deg) scale(${endOpacity <= 0.5 ? 0.6 : 0.86})`
+            void play(ghost, [{ transform: from, opacity: 1 }, { transform: dest, opacity: endOpacity }],
+                { ms: 250, ease: EASE.out, fill: 'forwards' }).then(() => ghost.remove())
         }
 
         const finish = (ev: PointerEvent | null, cancelled: boolean) => {
@@ -1117,30 +1389,99 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             const wasActive = state.active
             const hoverIdx = state.hoverIdx
             const droppedOnHand = state.overHand
+            const droppedOnZone = state.overZone
+            const droppedOnDiscard = state.overDiscard
+            const targets = readSelection().targets
+            // 松手位置的武将：够不到 / 不在本张牌合法目标里，就不能沿用之前扫过的目标
+            const dropEl = ev ? document.elementFromPoint(ev.clientX, ev.clientY) : null
+            const dropPanel = dropEl?.closest<HTMLElement>('.general-panel')
+            const dropIdx = dropPanel ? Number(dropPanel.dataset.generalIndex) : NaN
+            const droppedOnIllegalGeneral = mode !== 'discard'
+                && Number.isInteger(dropIdx) && !allowedSet.has(dropIdx)
+            const firstPoint = targets.length > 0
+                ? state.points.get(targets[targets.length - 1]) ?? null
+                : hoverIdx !== null ? state.points.get(hoverIdx) ?? null : null
+            const zonePoint = state.zone ? dragCenterOf(state.zone) : null
+            const discardPoint = mode === 'discard'
+                ? dragCenterOf(scope.querySelector<HTMLElement>('.table-chip-discard') ?? document.body)
+                : null
+
+            detachedGhost = state.ghost
+            state.ghost = null
+            fromX = state.ghostX
+            fromY = state.ghostY
+            fromTilt = state.tilt
             stop()
             teardown()
-            if (!wasActive) return
-            // 拖拽结束后浏览器仍会补发一次 click，交给 handleCardClick 吞掉
-            setTimeout(() => { dragMoved.current = false }, 0)
-            if (cancelled || droppedOnHand) {
-                clearSelection()
+            if (!wasActive) {
+                detachedGhost?.remove()
                 return
             }
-            const targets = readSelection().targets
-            if (info.targets.length === 0) {
-                // 无目标牌只有拖到自己身上才直接使用
-                if (hoverIdx === activeGeneralIndex) {
+            // 拖拽结束后浏览器仍会补发一次 click，交给 handleCardClick 吞掉
+            setTimeout(() => { dragMoved.current = false }, 0)
+
+            if (cancelled || droppedOnHand) {
+                // 弃牌阶段的取消不能连带清掉已勾选的其他牌
+                if (mode !== 'discard') clearSelection()
+                flyGhost(state.origin, 0.8)
+                return
+            }
+            // 拖到攻击范围外 / 不合法的武将身上松手：当作取消，不能把牌打给
+            // 拖动途中扫过的唯一合法目标（常见是队友）。否则想杀够不到的敌人会误伤队友。
+            if (droppedOnIllegalGeneral) {
+                clearSelection()
+                flyGhost(state.origin, 0.8)
+                return
+            }
+            if (mode === 'discard') {
+                if (droppedOnDiscard) {
+                    flyDiscardedCards([card.id])
+                    emit.discard({ cardIds: [card.id] })
+                    clearSelection()
+                    flyGhost(discardPoint, 0.4)
+                } else {
+                    clearSelection()
+                    flyGhost(state.origin, 0.8)
+                }
+                return
+            }
+            if (mode === 'aoe') {
+                // 群体锦囊不收目标，只确认「要打出去」；方向沿用操作条上的选择
+                if (droppedOnZone || hoverIdx !== null) {
+                    captureHandFlight(card.id)
+                    emit.useCard({
+                        cardId: card.id,
+                        targetIndices: [],
+                        extra: { direction: isPair || isDdz || rogueMode ? 'counterclockwise' : aoeDirectionRef.current },
+                    })
+                    clearSelection()
+                    flyGhost(zonePoint ?? firstPoint, 0.4)
+                } else {
+                    flyGhost(state.origin, 0.8)
+                }
+                return
+            }
+            if (info && info.targets.length === 0) {
+                // 无目标牌：拖到投放区或自己头像即使用
+                if (droppedOnZone || hoverIdx === activeGeneralIndex) {
+                    captureHandFlight(card.id)
                     emit.useCard({ cardId: card.id, targetIndices: [] })
                     clearSelection()
+                    flyGhost(zonePoint ?? firstPoint, 0.4)
+                } else {
+                    flyGhost(state.origin, 0.8)
                 }
                 return
             }
             if (targets.length === 0) {
                 // 没扫到合法目标：保留选牌，回到“点目标 + 出牌”流程
+                flyGhost(state.origin, 0.8)
                 return
             }
+            captureHandFlight(card.id)
             emit.useCard({ cardId: card.id, targetIndices: targets })
             clearSelection()
+            flyGhost(firstPoint, 0.4)
         }
 
         const cancelDrag = () => finish(null, true)
@@ -1169,8 +1510,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         dragState.current?.cleanup()
         dragState.current?.ghost?.remove()
         dragState.current?.overlay?.remove()
+        dragState.current?.zone?.remove()
         dragActiveRef.current = false
-        document.body.classList.remove('card-dragging')
+        document.body.classList.remove('card-dragging', 'discard-drag')
     }, [])
 
     // 出牌阶段手上还有能主动使用的牌时，结束出牌先二次确认，避免误点直接跳过。
@@ -1191,11 +1533,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     function handleDiscard() {
         if (selectedCardIds.length === 0) return
+        flyDiscardedCards(selectedCardIds)
         emit.discard({ cardIds: selectedCardIds })
         clearSelection()
     }
 
     function handleRespond(cardId?: string, extra?: Record<string, unknown>) {
+        if (cardId) captureHandFlight(cardId)
         emit.respond({ cardId, ...extra })
         clearSelection()
     }
@@ -1219,6 +1563,27 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         <>
         <div className="game-page">
           <div className={`game-main${mineOnTop ? ' pair-mine-top' : ''}`}>
+            {/* 塔防单层战斗的顶部信息条：只读单局会话的战场快照，不复制一份塔防界面 */}
+            {(() => {
+                if (!isTdBattleActive()) return null
+                const info = tdBattleBarInfo(getTdSession())
+                if (!info) return null
+                return (
+                    <div className="td-battle-bar">
+                        <b className="td-battle-tag">塔防</b>
+                        <span title="难度 0–5，累积生效">难度 {info.difficulty}</span>
+                        <span title="帅旗耐久归零则整场失败">帅旗 {info.flagHp}/{info.flagMax}</span>
+                        <span title={`共 ${info.ringTotal} 环`}>第 {info.ring}/{info.ringTotal} 环</span>
+                        <span title="本环第几轮">第 {info.round} 轮</span>
+                        {info.floor && info.floorLabel && (
+                            <span title="S：本层敌方上行值之和；C：本层我方牵制值之和（只按武将推导）；S < C 表示已成牵制">
+                                {info.floorLabel} S {info.s} / C {info.c}{info.contained ? ' · 牵制' : ''}
+                            </span>
+                        )}
+                        <span title="本轮部署剩余费用（含结转）">费用 {info.fee}</span>
+                    </div>
+                )
+            })()}
             {/* 牌堆 / 弃牌堆 / 记牌：牌桌右上角小框（不再显示身份与阶段，它会压住上方武将的装备区） */}
             <div className="table-chips">
                 <div className="table-chip table-chip-deck">牌堆<b>{gameState.deckCount}</b></div>
@@ -1228,7 +1593,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openPoolStats() }}>
                     记牌
                 </div>
-                <div className="table-chip click" role="button" tabIndex={0}
+                <div className="table-chip click table-chip-discard" role="button" tabIndex={0}
                     title="点击查看弃牌堆"
                     onClick={() => setShowDiscard(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setShowDiscard(true) }}>
@@ -1241,20 +1606,21 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     const idx = generals.indexOf(g)
                     const isYiji = myPendingResponse && pendingResponse?.type === ResponseType.SKILL_YIJI_DISTRIBUTE
                     const isLeijiPick = myPendingResponse && pendingResponse?.type === ResponseType.SKILL_LEIJI_TARGET
-                    const isSingleSelectSkill = isYiji || isLeijiPick || activeSkillId === 'liubei_rende'
+                    const isSingleSelectSkill = isYiji || isLeijiPick
+                        || activeSkillId === 'liubei_rende' || activeSkillId === 'liubei_jie_rende'
                     return (
                         <GeneralPanel
                             key={g.generalId} general={g} index={idx}
                             isActive={idx === activeGeneralIndex}
                             isTarget={selectedTargets.includes(idx)}
                             isDragAllowed={!!dragVisual?.allowed.includes(idx)}
-                            showSeatRole={!isPair && !rogue}
+                            showSeatRole={!isPair && !rogueMode}
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
                             onSelect={isSingleSelectSkill
                                 ? (i) => { if (handlePendingTargetPick(i)) return; if (canTargetWithSelectedCard(i)) setSelection({ selectedTargets: [i] }) }
                                 : (i) => { if (handlePendingTargetPick(i)) return; toggleTarget(i) }
                             }
-                            onTooltipEnter={(e) => { const c = generalTooltipById(g.generalId, g.acquiredSkills); if (c) tooltipEnter(e, c) }}
+                            onTooltipEnter={(e) => { const c = generalTooltipById(g.generalId, g.acquiredSkills, g); if (c) tooltipEnter(e, c) }}
                             onEquipTooltip={(e, card) => tooltipEnter(e, equipTooltipContent(card))}
                             onTooltipMove={tooltipMove}
                             onTooltipLeave={tooltipLeave}
@@ -1267,7 +1633,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             <div className="game-center ask-overlay">
 
                 {/* 让先选择（仅冷色方、仅第1大回合前） */}
-                {!isPair && !rogue && roundState?.waitingForYield && myFaction === Faction.COOL && (
+                {!isPair && !rogueMode && roundState?.waitingForYield && myFaction === Faction.COOL && (
                     <div className="action-unit-choice">
                         <div className="action-choice-label" style={{ color: '#ffd700' }}>
                             请选择：先手 或 让先
@@ -1280,7 +1646,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         </button>
                     </div>
                 )}
-                {!isPair && !rogue && roundState?.waitingForYield && myFaction === Faction.WARM && (
+                {!isPair && !rogueMode && roundState?.waitingForYield && myFaction === Faction.WARM && (
                     <div className="action-unit-choice">
                         <div className="action-choice-label">等待冷色方选择先手/让先...</div>
                     </div>
@@ -1357,7 +1723,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             if (c.name === TrickCardName.NEGATE) continue
                             if (hasSkillOf(g, 'wolong_kanpo') && (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)) {
                                 out.push({ card: c, label: '看破' })
-                            } else if (hasSkillOf(g, 'shenzhaoyun_longhun') && c.suit === CardSuit.SPADE) {
+                            } else if (hasSkillOf(g, 'zhaoyun_shen_longhun') && c.suit === CardSuit.SPADE) {
                                 out.push({ card: c, label: '龙魂' })
                             }
                         }
@@ -1366,7 +1732,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     // 穷途（闪张郃）：群势力、本回合未发动时可不打实体牌，视为使用【无懈可击】
                     const canQiongtu = (g: typeof generals[number]) =>
                         g.kingdom === 'qun' && !g.qiongtuUsed
-                        && (getGeneralById(g.generalId)?.skills.some(s => s.id === 'shanzhanghe_qiongtu') ?? false)
+                        && (getGeneralById(g.generalId)?.skills.some(s => s.id === 'zhanghe_shan_qiongtu') ?? false)
                     // 承启（族钟繇）：至少两张手牌、字数之和能凑到【无懈可击】的 4 字
                     const canChengqi = (g: typeof generals[number]) =>
                         hasSkillOf(g, 'zhongyao_zu_chengqi') && (g.hand ?? []).length >= 2
@@ -1397,7 +1763,17 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 }
                             </div>
                             {nw.isCurrentlyNegated && myNegateGenerals.length > 0 && (
-                                <div className="negate-alert">对方打出【无懈可击】！现在可以用无懈可击反制</div>
+                                <div className="negate-alert">
+                                    {negateAlertText(
+                                        nw,
+                                        generals.map(g => ({
+                                            generalId: g.generalId,
+                                            faction: g.faction,
+                                            name: GENERAL_NAMES[g.generalId] ?? g.generalId,
+                                        })),
+                                        myFaction,
+                                    )}
+                                </div>
                             )}
                             <div className="negate-sub">
                                 {nw.isCurrentlyNegated ? '是否反制无懈？' : '是否使用无懈可击？'}
@@ -1489,7 +1865,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                             <button key={`${idx}-qiongtu`} className="btn btn-skill"
                                                 onClick={() => emit.negateRespond({
                                                     generalIndex: idx,
-                                                    skillId: 'shanzhanghe_qiongtu',
+                                                    skillId: 'zhanghe_shan_qiongtu',
                                                 })}>
                                                 {name} - 穷途（视为无懈并摸一张）
                                             </button>
@@ -1640,7 +2016,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             isActive={idx === activeGeneralIndex}
                             isTarget={selectedTargets.includes(idx)}
                             isDragAllowed={!!dragVisual?.allowed.includes(idx)}
-                            showSeatRole={!isPair && !rogue}
+                            showSeatRole={!isPair && !rogueMode}
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
                             onSelect={(needTargetPick)
                                 ? (i) => {
@@ -1657,7 +2033,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                         if (selectedCardIds.length > 0 || activeSkillId || activationTargetSelect) {
                                             if (!canTargetWithSelectedCard(i)) return
                                             // 仁德等单选技能：替换而非追加
-                                            if (activeSkillId === 'liubei_rende') {
+                                            if (activeSkillId === 'liubei_rende' || activeSkillId === 'liubei_jie_rende') {
                                                 setSelection({ selectedTargets: [i] })
                                             } else {
                                                 toggleTarget(i)
@@ -1671,7 +2047,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     }
                                 }}
                             isViewing={isViewing}
-                            onTooltipEnter={(e) => { const c = generalTooltipById(g.generalId, g.acquiredSkills); if (c) tooltipEnter(e, c) }}
+                            onTooltipEnter={(e) => { const c = generalTooltipById(g.generalId, g.acquiredSkills, g); if (c) tooltipEnter(e, c) }}
                             onEquipTooltip={(e, card) => tooltipEnter(e, equipTooltipContent(card))}
                             onTooltipMove={tooltipMove}
                             onTooltipLeave={tooltipLeave}
@@ -1690,7 +2066,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             ? (displayGeneral.faction === Faction.WARM ? '地主' : '农民')
                             : isPair
                                 ? (displayGeneral.faction === Faction.WARM ? '暖色方' : '冷色方')
-                                : rogue
+                                : rogueMode
                                     ? (displayGeneral.faction === Faction.WARM ? '我方上阵' : '敌方')
                                     : (displayGeneral.seatRole === SeatRole.COMMANDER ? '主将' : '前锋')
                         const vName = GENERAL_NAMES[displayGeneral.generalId] ?? displayGeneral.generalId
@@ -1732,7 +2108,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                             : skill.id === 'zhonghui_paiyi' ? 2
                                                 : (skill.id === 'cenhun_jishe' || skill.id === 'xiahoushi_yanyu'
                                                     || skill.id === 'huanggai_kurou') ? 99 : 1
-                                    // 技能“本回合/本轮失效”统一走引擎判定（椎锋、峻攻、挟术、崩坏、镇胆…）
+                                    // 技能“本回合/本轮失效/次数用完”统一走引擎判定（椎锋、峻攻、挟术、崩坏、镇胆、三陈…）
                                     const blockedReason = (() => {
                                         const st = getLocalState()
                                         if (!st) return undefined
@@ -1741,6 +2117,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                         return skillBlockedReason(eng, skill.id, {
                                             turnSerial: st.turnSerial,
                                             roundNumber: st.roundState?.roundNumber ?? 0,
+                                            state: st,
+                                            phaseKey: currentPhaseKey(st),
                                         })
                                     })()
                                     const usedThisTurn = skill.id === 'zhonghui_paiyi'
@@ -1770,16 +2148,14 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                                 }
                                                 setActiveSkillId(skill.id)
                                             }}
-                                            title={isDisabled
-                                                ? (usedLimited ? '限定技已使用'
-                                                    : blockedReason ?? (levelLocked ? `需“矫诏”修改至第${skill.jzLevel}层`
-                                                        : usedThisRound ? (rogue ? '本回合已使用' : '本大回合已使用')
-                                                            : usedThisTurn ? '本回合已使用'
-                                                                : noYinbingCards ? '没有可置于武将牌上的非基本牌'
-                                                                    : '本回合已使用'))
-                                                : skill.desc}
+                                            title={`${skill.desc}${isDisabled ? `（${usedLimited ? '限定技已使用'
+                                                : blockedReason ?? (levelLocked ? `需“矫诏”修改至第${skill.jzLevel}层`
+                                                    : usedThisRound ? (rogueMode ? '本回合已使用' : '本大回合已使用')
+                                                        : usedThisTurn ? '本回合已使用'
+                                                            : noYinbingCards ? '没有可置于武将牌上的非基本牌'
+                                                                : '本回合已使用')}）` : ''}`}
                                         >
-                                            {skill.name}{blockedReason ? '·失效' : (usedThisTurn || usedThisRound ? '·已用' : (useCount > 0 ? `·${useCount}/${maxUses}` : ''))}
+                                            {skill.name}{conversionTag(activeGeneral, skill.id)}{blockedReason ? '·失效' : (usedThisTurn || usedThisRound ? '·已用' : (useCount > 0 ? `·${useCount}/${maxUses}` : ''))}
                                         </button>
                                     )
                                 })}
@@ -1852,12 +2228,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 <div className="hand-chip-grid">
                                     {sortedHandCards.map((card) => {
                                         const chipRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-                                        const chipDimmed = !canSelectCards
+                                        const chipDisabled = !canSelectCards
                                             || (activeSkillId === 'chengong_mingce' && !isMingceCard(card))
                                         return (
                                             <button key={card.id} type="button"
-                                                className={`hand-chip ${chipRed ? 'red' : 'black'} ${selectedCardIds.includes(card.id) ? 'selected' : ''} ${chipDimmed ? 'dimmed' : ''}`}
-                                                disabled={chipDimmed}
+                                                className={`hand-chip ${chipRed ? 'red' : 'black'} ${selectedCardIds.includes(card.id) ? 'selected' : ''} ${handCardDimmed(card) ? 'dimmed' : ''} ${(displayGeneral.revealedCards ?? []).some((rc) => rc.id === card.id) ? 'revealed' : ''}`}
+                                                title={(displayGeneral.revealedCards ?? []).some((rc) => rc.id === card.id) ? '已明置：对所有角色可见' : undefined}
+                                                disabled={chipDisabled}
                                                 onClick={() => handleCardClick(card.id)}
                                                 onMouseEnter={(e) => { const c = cardTooltipContent(card.name); if (c) tooltipEnter(e, c) }}
                                                 onMouseMove={tooltipMove}
@@ -1876,7 +2253,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     dragging={dragVisual?.cardId === card.id}
                                     onClick={() => handleCardClick(card.id)}
                                     onPointerDown={(e) => startCardDrag(e, card)}
-                                    dimmed={!canSelectCards || (activeSkillId === 'chengong_mingce' && !isMingceCard(card))}
+                                    dimmed={handCardDimmed(card)}
+                                    revealed={(displayGeneral.revealedCards ?? []).some((rc) => rc.id === card.id)}
                                     onTooltipEnter={(e) => { const c = cardTooltipContent(card.name); if (c) tooltipEnter(e, c) }}
                                     onTooltipMove={tooltipMove}
                                     onTooltipLeave={tooltipLeave}
@@ -1971,13 +2349,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     {(() => {
                         if (gameState.negateWindow) return <span className="action-guide">无懈可击结算中…</span>
                         if (myPendingResponse && pendingResponse) {
-                            return (
-                                <span className="action-guide">
-                                    {isViewingResponding
-                                        ? '轮到你响应：点手牌后「出牌响应」，也可以「放弃响应」'
-                                        : '轮到你响应：先点上方按钮切换到响应武将'}
-                                </span>
-                            )
+                            // 已经切到响应武将时不再提示操作步骤：手牌加「出牌响应 / 放弃响应」本身就够明确
+                            return isViewingResponding
+                                ? null
+                                : <span className="action-guide">轮到你响应：先点上方按钮切换到响应武将</span>
                         }
                         if (needChooseUnit) return <span className="action-guide">选择本回合先行动的武将</span>
                         if (activeSkillId) {
@@ -2011,7 +2386,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         const isNonToggleSkillActive = activeSkillId && !isToggleSkillActive
                         return (
                         <>
-                            <button className="btn btn-primary"
+                            <button className="btn btn-primary btn-play-cta"
                                 disabled={selectedCardIds.length === 0 || !!isNonToggleSkillActive || !ironChainTargetReady}
                                 title={isNonToggleSkillActive ? '技能已激活：请点「确认发动」'
                                     : !ironChainTargetReady ? '铁索连环需先指定 1-2 名角色'
@@ -2025,7 +2400,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 </span>
                             )}
                             {/* AOE方向选择：显示相邻武将名表示方向 */}
-                            {!isPair && isAoeCard && aoeDirectionLabels && (
+                            {!isPair && !isDdz && !rogueMode && isAoeCard && aoeDirectionLabels && (
                                 <>
                                     <button className={`btn ${aoeDirection === 'clockwise' ? 'btn-skill aoe-dir-active' : 'btn-secondary aoe-dir-idle'}`}
                                         onClick={() => setAoeDirection('clockwise')}>
@@ -2448,7 +2823,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     <button className="btn"
                                         onClick={() => handleRespond(undefined, { action: 'decline' })}>放弃</button>
                                 </>
-                            ) : pendingCtx(pendingResponse).skillId === 'zhugejin_hongyuan' ? (
+                            ) : pendingCtx(pendingResponse).skillId === 'zhugejin_jie_hongyuan' ? (
                                 <>
                                     <button className="btn btn-skill"
                                         onClick={() => handleRespond(undefined, { action: 'confirm' })}>发动</button>
@@ -2661,6 +3036,20 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             ? gameState.generals[huanshiOwnerIndex] : undefined
                         const isZhangjiao = responderView?.generalId === 'zhangjiao'
                         const isHuanshi = !!huanshiOwner
+                        const huanshiStage = pendingCtx(pendingResponse).huanshiStage as string | undefined
+                        if (isHuanshi && huanshiStage === 'ask') {
+                            // 缓释第一步：诸葛瑾决定是否发动，牌由判定者挑
+                            return (
+                                <>
+                                    <span className="skill-confirm-label">
+                                        缓释：是否发动？发动后由判定者从你的手牌或装备区中选择一张替换判定牌
+                                    </span>
+                                    <button className="btn btn-skill"
+                                        onClick={() => handleRespond(undefined, { action: 'activate' })}>发动</button>
+                                    <button className="btn" onClick={() => handleRespond(undefined)}>不发动</button>
+                                </>
+                            )
+                        }
                         return (
                             <>
                                 <span className="skill-confirm-label">
@@ -2715,20 +3104,28 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             <button className="btn btn-suit suit-diamond" onClick={() => handleRespond(undefined, { suit: 'diamond' })}>♦</button>
                         </>
                     )}
-                    {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_QICE_PICK && (
-                        <>
-                            <span className="skill-confirm-label">奇策：选择视为使用的普通锦囊：</span>
-                            {[
-                                ['draw_two', '无中生有'], ['duel', '决斗'], ['dismantle', '过河拆桥'],
-                                ['steal', '顺手牵羊'], ['barbarians', '南蛮入侵'], ['arrows', '万箭齐发'],
-                                ['peach_garden', '桃园结义'], ['harvest', '五谷丰登'], ['borrow_sword', '借刀杀人'],
-                                ['fire_attack', '火攻'], ['iron_chain', '铁索连环'],
-                            ].map(([action, label]) => (
-                                <button key={action} className="btn btn-skill"
-                                    onClick={() => handleRespond(undefined, { action })}>{label}</button>
-                            ))}
-                        </>
-                    )}
+                    {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_QICE_PICK && (() => {
+                        // 妙弦②（阮瑀）复用奇策面板；借刀需要两个目标，这版面板只支持单目标，暂不开放
+                        const isMiaoxian = pendingCtx(pendingResponse).skillId === 'ruanyu_miaoxian'
+                        const qiceOptions: [string, string][] = [
+                            ['draw_two', '无中生有'], ['duel', '决斗'], ['dismantle', '过河拆桥'],
+                            ['steal', '顺手牵羊'], ['barbarians', '南蛮入侵'], ['arrows', '万箭齐发'],
+                            ['peach_garden', '桃园结义'], ['harvest', '五谷丰登'], ['borrow_sword', '借刀杀人'],
+                            ['fire_attack', '火攻'], ['iron_chain', '铁索连环'],
+                        ]
+                        const shown = isMiaoxian ? qiceOptions.filter(([action]) => action !== 'borrow_sword') : qiceOptions
+                        return (
+                            <>
+                                <span className="skill-confirm-label">
+                                    {isMiaoxian ? '妙弦：选择视为使用的普通锦囊：' : '奇策：选择视为使用的普通锦囊：'}
+                                </span>
+                                {shown.map(([action, label]) => (
+                                    <button key={action} className="btn btn-skill"
+                                        onClick={() => handleRespond(undefined, { action })}>{label}</button>
+                                ))}
+                            </>
+                        )
+                    })()}
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_GANGLIE_CHOICE && (
                         <>
                             <span className="skill-confirm-label">刚烈发动，选择：</span>
@@ -3170,11 +3567,62 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             </>
                         )
                     })()}
+                    {/* 分敌（闪朱儁）：展示目标手牌，以背面朝上的悬浮窗呈现，点选后确认 */}
+                    {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_PICK_CARD
+                        && pendingCtx(pendingResponse).skillId === 'zhujun_shan_fendi_pick' && (() => {
+                        const fctx = pendingCtx(pendingResponse)
+                        const fIdx = fctx.fendiTargetIndex as number | undefined
+                        const fTarget = fIdx === undefined ? undefined : gameState.generals[fIdx]
+                        const fIds = (fctx.candidateCardIds ?? []) as string[]
+                        const fMax = Math.max(1, Math.min(Number(fctx.count ?? 1), fIds.length))
+                        const fPicked = selectedCardIds.filter(id => fIds.includes(id))
+                        const fName = fTarget ? (GENERAL_NAMES[fTarget.generalId] ?? fTarget.generalId) : '目标'
+                        const toggle = (id: string) => setSelection({
+                            selectedCardIds: fPicked.includes(id)
+                                ? fPicked.filter(x => x !== id)
+                                : (fPicked.length >= fMax ? fPicked : [...fPicked, id]),
+                        })
+                        // 面板挂在行动坞里会被 backdrop-filter 压成行动坞大小，浮层挂到 body
+                        return createPortal(
+                            <div className="arrange-overlay">
+                                <div className="arrange-board fendi-board">
+                                    <div className="arrange-title">
+                                        分敌：展示【{fName}】的手牌（背面朝上，已选 {fPicked.length}/{fMax}）
+                                    </div>
+                                    <div className="fendi-cards">
+                                        {fIds.map((id, idx) => (
+                                            <button key={id}
+                                                className={`fendi-card ${fPicked.includes(id) ? 'picked' : ''}`}
+                                                title="点选这张（背面朝上，看不到牌面）"
+                                                onClick={() => toggle(id)}>
+                                                <span className="fendi-card-mark">杀</span>
+                                                <span className="fendi-card-no">{idx + 1}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <div className="fendi-foot">
+                                        <button className="btn btn-secondary"
+                                            onClick={() => {
+                                                setSelection({ selectedCardIds: [] })
+                                                emit.respond({ action: 'decline' })
+                                            }}>不展示</button>
+                                        <button className="btn btn-skill" disabled={fPicked.length === 0}
+                                            onClick={() => {
+                                                emit.respond({ cardIds: fPicked.slice(0, fMax) })
+                                                setSelection({ selectedCardIds: [] })
+                                            }}>确认展示</button>
+                                    </div>
+                                </div>
+                            </div>,
+                            document.body,
+                        )
+                    })()}
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_PICK_CARD
                         && pendingCtx(pendingResponse).skillId !== 'fazheng_xuanhuo_gain'
                         && pendingCtx(pendingResponse).skillId !== 'xizhicai_mou_jinjin_pick'
                         && pendingCtx(pendingResponse).skillId !== 'zhangsong_qiangshi'
                         && pendingCtx(pendingResponse).skillId !== 'zhangliao_mou_dengfeng_pick'
+                        && pendingCtx(pendingResponse).skillId !== 'zhujun_shan_fendi_pick'
                         && !['yufan_zongxuan', 'yufan_jie_zongxuan'].includes(pendingCtx(pendingResponse).skillId ?? '') && (() => {
                         const pctx = pendingCtx(pendingResponse)
                         const need = Math.max(1, pctx?.count ?? 1)
@@ -3769,7 +4217,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         const trickLabel = isXuanbei ? '选备' : (ctx.label as string | undefined)
                             ?? (ctx.trickType === 'dismantle' ? '过河拆桥' : '顺手牵羊')
                         const actionLabel = ctx.trickType === 'dismantle' ? '弃' : '拿'
-                        const handLen = pickTarget?.hand?.length ?? pickTarget?.handCount ?? 0
+                        // 敌方手牌不可见时 hand 是空数组（不是 null），必须回落到 handCount
+                        const handLen = Math.max(pickTarget?.hand?.length ?? 0, pickTarget?.handCount ?? 0)
                         return (
                             <>
                                 <span className="skill-confirm-label">{isXuanbei
@@ -3950,6 +4399,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         && pendingResponse?.type !== ResponseType.EQUIP_DOUBLE_SWORDS_CHOICE
                         && pendingResponse?.type !== ResponseType.EQUIP_KYLIN_BOW_CHOICE
                         && pendingResponse?.type !== ResponseType.EQUIP_ICE_SWORD_PICK
+                        && pendingResponse?.type !== ResponseType.FIRE_ATTACK_SHOW
 
                         && pendingResponse?.type !== ResponseType.TRICK_TARGET_CARD_PICK
                         && pendingResponse?.type !== ResponseType.BORROW_SWORD_RESPONSE
@@ -3983,7 +4433,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 {/* 八卦阵按钮 + 倾国按钮：在 DODGE / AOE_DODGE 响应中 */}
                                 {(pendingResponse?.type === ResponseType.DODGE || pendingResponse?.type === ResponseType.AOE_DODGE) && (() => {
                                     const rGeneral = gameState.generals[pendingResponse.targetGeneralIndex]
-                                    const baguaUsed = !!pendingCtx(pendingResponse).eightTrigramsUsed
+                                    const baguaCtx = pendingCtx(pendingResponse)
+                                    // 一张【杀】要两张【闪】时，判红后（dodgesReceived+1）还能再判；判黑则本次需求不能再判
+                                    const baguaUsed = !!baguaCtx.eightTrigramsUsed
+                                        && (baguaCtx.eightTrigramsJudgedFor ?? -1) === (baguaCtx.dodgesReceived ?? 0)
                                     const hasBazhen = !!rGeneral && !rGeneral.equip?.armor
                                         && (getGeneralById(rGeneral.generalId)?.skills.some(s => s.id === 'wolong_bazhen') ?? false)
                                     const hasEightTrigrams = (rGeneral?.equip?.armor?.name === 'eight_trigrams' || hasBazhen) && !baguaUsed
@@ -4013,7 +4466,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     const xiaofanBlocked = pendingResponse?.type === ResponseType.DODGE
                                         && !!pendingCtx(pendingResponse).unavoidable
                                     const hasLonghun = getGeneralById(rGeneral?.generalId ?? '')?.skills
-                                        .some(s => s.id === 'shenzhaoyun_longhun') ?? false
+                                        .some(s => s.id === 'zhaoyun_shen_longhun') ?? false
                                     return (
                                         <>
                                             {hasHuomo && (
@@ -4258,8 +4711,18 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                         </button>
                                     )
                                 })()}
-                                <button className="btn btn-secondary" disabled={selectedCardIds.length === 0}
-                                    onClick={() => handleRespond(selectedCardIds[0])}>出牌响应</button>
+                                {respondTargetSelect && (
+                                    <span className="skill-confirm-label">
+                                        乱武：先点选一名距离最近的角色（已选{selectedTargets.length}名），再选一张【杀】确认
+                                    </span>
+                                )}
+                                <button className="btn btn-secondary"
+                                    disabled={selectedCardIds.length === 0
+                                        || (respondTargetSelect && selectedTargets.length === 0)}
+                                    onClick={() => handleRespond(selectedCardIds[0],
+                                        respondTargetSelect && selectedTargets.length > 0
+                                            ? { targetIndex: selectedTargets[0] }
+                                            : undefined)}>出牌响应</button>
                                 <button className="btn" onClick={() => handleRespond(undefined)}>放弃响应</button>
                             </>
                         )}
@@ -4285,11 +4748,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         </button>
                     )}
                     {!isSpectator && (
-                        <button className="btn-surrender" title="开关全部音效与背景音乐"
+                        <button className="btn-surrender" title="开关全部音效"
                             onClick={() => {
                                 const next = saveSettings({ muted: !muted })
                                 setMuted(next.muted)
-                                if (bgmRef.current) bgmRef.current.volume = next.muted ? 0 : 0.3
                             }}>
                             音效：{muted ? '关' : '开'}
                         </button>
@@ -4315,7 +4777,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         <span className="rb-title">{rogue.brief.label}</span>
                         <span className="rb-tac">
                             敌方战法：{rogue.brief.enemyTactics.length
-                                ? rogue.brief.enemyTactics.join('、')
+                                ? rogue.brief.enemyTactics.map((label, i) => (
+                                    <span
+                                        key={label}
+                                        className="rb-tac-name"
+                                        title={`${label}：${tacticTip(label)}`}
+                                    >
+                                        {label}{i < rogue.brief.enemyTactics.length - 1 ? '、' : ''}
+                                    </span>
+                                ))
                                 : '无'}
                         </span>
                         <span className="rb-meta">
@@ -4338,13 +4808,131 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         </div>
                         <div className="rb-line">
                             <b>我方战法</b>
-                            <span>{rogue.brief.warmTactics.length ? rogue.brief.warmTactics.join('、') : '无'}</span>
+                            <span>
+                                {rogue.brief.allyTactics.length
+                                    ? rogue.brief.allyTactics.map((label, i) => (
+                                        <span
+                                            key={label}
+                                            className="rb-tac-name"
+                                            title={`${label}：${tacticTip(label)}`}
+                                        >
+                                            {label}{i < rogue.brief.allyTactics.length - 1 ? '、' : ''}
+                                        </span>
+                                    ))
+                                    : '无'}
+                                {rogue.brief.allyTactics.length > 0 && (
+                                    <button
+                                        type="button"
+                                        className="rb-link"
+                                        onClick={() => setRogueTacticsOpen(true)}
+                                    >
+                                        查看详情
+                                    </button>
+                                )}
+                            </span>
+                        </div>
+                        <div className="rb-line">
+                            <b>公有牌堆</b>
+                            <span>
+                                {rogue.brief.publicDeck
+                                    ? `共 ${rogue.brief.publicDeck.reduce((n, e) => n + e.count, 0)} 张`
+                                    : '暂无牌堆信息'}
+                                {rogue.brief.publicDeck && (
+                                    <button
+                                        type="button"
+                                        className="rb-link"
+                                        onClick={() => setRogueDeckOpen(true)}
+                                    >
+                                        查看牌堆
+                                    </button>
+                                )}
+                            </span>
                         </div>
                         {!rogue.brief.restEnabled && (
                             <div className="rb-line"><b>阵亡</b><span>本战无休整，阵亡即离场</span></div>
                         )}
                     </div>
                 </details>
+            )}
+            {(rogueDeckOpen || rogueTacticsOpen) && rogue && createPortal(
+                <div
+                    className="rogue-info-overlay"
+                    onClick={() => {
+                        setRogueDeckOpen(false)
+                        setRogueTacticsOpen(false)
+                    }}
+                >
+                    <div
+                        className="rogue-info-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        {rogueDeckOpen && (
+                            <>
+                                <h3>公有牌堆</h3>
+                                <div className="rogue-info-tip">
+                                    双方共用同一副牌堆；战斗内只显示构成，不显示洗牌后的顺序。
+                                </div>
+                                {rogue.brief.publicDeck?.length ? (
+                                    <ul className="rogue-info-list">
+                                        {rogue.brief.publicDeck.map(entry => (
+                                            <li key={entry.label}>
+                                                <span>{entry.label}</span>
+                                                <b>×{entry.count}</b>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <div className="rogue-info-tip">暂无牌堆信息。</div>
+                                )}
+                            </>
+                        )}
+                        {rogueTacticsOpen && (
+                            <>
+                                <h3>我方战法</h3>
+                                {rogue.brief.allyTacticDetails?.length ? (
+                                    <ul className="rogue-info-list rogue-tactic-list">
+                                        {rogue.brief.allyTacticDetails.map(t => (
+                                            <li key={t.label}>
+                                                <div className="rogue-tactic-head">
+                                                    <b>{t.label}</b>
+                                                    <span className="rogue-tactic-tag" data-category={t.category}>
+                                                        {t.category}
+                                                    </span>
+                                                    <span className="rogue-tactic-rarity">
+                                                        {t.rarity === 'rare' ? '稀有' : '普通'}
+                                                    </span>
+                                                </div>
+                                                <p>{t.description || '暂无说明'}</p>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <ul className="rogue-info-list">
+                                        {(rogue.brief.allyTactics ?? []).map(label => (
+                                            <li key={label}><span>{label}</span></li>
+                                        ))}
+                                    </ul>
+                                )}
+                                <div className="rogue-info-tip">战法在本局内一直生效。</div>
+                            </>
+                        )}
+                        <div className="rogue-info-actions">
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={() => {
+                                    setRogueDeckOpen(false)
+                                    setRogueTacticsOpen(false)
+                                }}
+                            >
+                                关闭
+                            </button>
+                        </div>
+                    </div>
+                </div>,
+                document.body,
             )}
             <div className="action-log">
                 {[...visibleLog].reverse().map((entry, i) => (
@@ -4367,6 +4955,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 </div>
             )}
             {playBanner && <div className="play-banner" key={playBanner.key}>{playBanner.name}</div>}
+            {phaseBanner && (
+                <div className="phase-banner" key={phaseBanner.key}>
+                    <b>{phaseBanner.label}</b>
+                    {phaseBanner.sub && <span>{phaseBanner.sub}</span>}
+                </div>
+            )}
+            {fx && fx.kind === 'hit' && fx.target >= 0 && generals[fx.target]?.faction === myFaction && (
+                <div className="fx-self-hit" key={`self-hit-${fx.key}`} aria-hidden="true" />
+            )}
             <FxLayer ref={fxRef} />
         </div>
         {showCoach && (
@@ -4461,3 +5058,5 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         </>
     )
 }
+
+

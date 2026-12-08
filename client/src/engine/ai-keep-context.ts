@@ -1,4 +1,5 @@
 import { experimentOn, noteExperiment } from './ai-variant'
+import { focusMargin } from './ai-taunt'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 /**
  * 手牌保留价值：KeepContext 的构建与应用。
@@ -26,14 +27,14 @@ import {
 } from 'sgsoffline-shared'
 import { getActiveGeneral, checkGameOver, getAttackRange, getHandLimit } from './game-state'
 import { getGeneralById, getSkillDefById, skillBaseId, skillMatches } from './generals'
-import { canPlayAsNegate, isBlackCard } from './card-utils'
+import { canPlayAsNegate, isBlackCard, isSlashCard } from './card-utils'
 import { cardNameLength } from './card-name-length'
 import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice } from './turn-manager'
 import { AI_PLAYER_ID, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
 import { getRandomCursor, randomInt, setRandomCursor } from './rng'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
 import { bestDeployment, pickValue, positionScore, rankDeployments } from './position-score'
-import { expectedSlashes } from './deck-meta'
+import { deckMetaOf } from './deck-meta'
 import {
     BASE_SCORE, NEGATE_THRESHOLD, PASS_SCORE, PLAN_BONUS, choosePlan, deckInfo, equipmentScore,
     estimateAction, holdPenalty, isWeak, matchTempo, negateScore, presetPriority, targetScore, enemyRankScore,
@@ -48,7 +49,7 @@ import { analyzeStrategy } from './ai-strategy'
 import { chainSplashValue, dodgeHoldValue, delayedSuccessChance, evaluateAoe, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView } from './ai-forecast'
 import { damageAppetite, damageSeverity } from './ai-damage'
 import { planGuanxing } from './ai-guanxing'
-import { duplicateKeepDelta, keepTieBreak, skillKeepDelta, situationalKeepDelta } from './ai-keep'
+import { duplicateEquipPenalty, duplicateKeepDelta, keepBaseOf, keepTieBreak, skillKeepDelta, situationalKeepDelta } from './ai-keep'
 import { macroBudget, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, macroOf, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, opponentWeights, combineBranches, responseBeliefKind, ismctsBudget, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
 import { ismcts, type IsmctsResult } from './ai-ismcts'
 import { leafScore, valueOf } from './ai-value'
@@ -58,16 +59,14 @@ import { handTendencyOf, type HandTendency } from './hand-tendency'
 import { lethalLine, responseOdds } from './lethal'
 import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai-determinize'
 // 旧的导出位置保持不变：checks 与批处理脚本仍从 local-ai 取这两个函数
-import { GeneralView, discardContext, discardContextDelta, enemySlashAttempts, equipCardValue, isDodge, isPeach, isSlash, trickValue, keepCtx } from './local-ai'
+import { GeneralView, discardContext, discardContextDelta, enemySlashAttempts, isDodge, isPeach, isSlash, keepCtx } from './local-ai'
 
+/**
+ * 保留价值的静态底价：只由牌本身决定。
+ * 数值的唯一来源在 `ai-keep.keepBaseOf`（保留值与使用值同表），这里只保留旧导出名。
+ */
 export function staticKeepValue(card: Card): number {
-    if (isPeach(card)) return 100
-    if (isDodge(card)) return 90
-    if (isSlash(card)) return 80
-    if (card.name === BasicCardName.WINE) return 55
-    if (card.category === CardCategory.EQUIPMENT) return equipCardValue(card)
-    if (card.category === CardCategory.TRICK) return trickValue(card)
-    return 70
+    return keepBaseOf(card)
 }
 
 /**
@@ -89,6 +88,11 @@ export interface KeepContext {
     duplicateModel: boolean
     allyJudgeNeedsNegate: boolean
     qianxiPressure: boolean
+    /**
+     * 队内集火余量：>0 自己最该挨打，<0 队友更该挨打。
+     * 只用于「留牌会不会自毁」的判断（空城留无懈、将来类似的空手型技能）。
+     */
+    teamFocus: number
 }
 
 export function buildKeepContext(state: GameState, playerId: string, selfIndex?: number): KeepContext {
@@ -116,7 +120,7 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
             for (const g of state.generals) {
                 if (!g.alive || g.faction === faction) continue
                 // 够不到的敌人出不了杀
-                if (getAttackRange(g, self, state.generals).inRange) attempts += enemySlashAttempts(g)
+                if (getAttackRange(g, self, state.generals).inRange) attempts += enemySlashAttempts(g, deckMetaOf(state))
             }
             hpPressure = Math.max(0, attempts - self.hand.filter(isDodge).length)
             if (skillModel) {
@@ -146,6 +150,7 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
         duplicateModel,
         allyJudgeNeedsNegate,
         qianxiPressure,
+        teamFocus: selfIndex !== undefined && selfIndex >= 0 ? focusMargin(state, selfIndex) : 0,
     }
 }
 
@@ -197,11 +202,40 @@ export function contextualKeepValue(card: Card, subject: GeneralView | undefined
         if (ctx.skillModel) {
             value += skillKeepDelta(card, subject)
             // 延时锦囊/潜袭威胁只看自己手里的牌，替别人选弃牌时不套用
-            if (subject === ctx.self) value += situationalKeepDelta(card, ctx)
+            if (subject === ctx.self) {
+                value += situationalKeepDelta(card, ctx)
+                value += kongchengFocusDelta(card, subject, ctx)
+            }
         }
-        if (ctx.duplicateModel) value += duplicateKeepDelta(card, subject.hand)
+        if (ctx.duplicateModel) {
+            value += duplicateKeepDelta(card, subject.hand)
+            // 同一栏已经穿着更强的装备：手里这件只剩换装料价值
+            value += duplicateEquipPenalty(card, subject)
+        }
     }
     return value + keepTieBreak(card)
+}
+
+/**
+ * 空城诸葛的留牌取舍。
+ *
+ * 空城是「没有手牌才生效」，所以留牌天然与空城冲突。但要不要留不只看他自己：
+ *  - 队友嘲讽更高（`teamFocus < 0`）：没人打他，空城本来就用不上；这时手里的无懈能替队友
+ *    解【乐不思蜀】/挡【决斗】，桃是团队资源，杀和其他牌是下回合的行动力——留着更值钱。
+ *  - 他本人就是集火对象（`teamFocus >= 0`）：把牌打空才是最好的防御，无懈和散牌先出掉；
+ *    但桃仍要留最后一张（空城只挡【杀】和【决斗】，南蛮/万箭/火攻照样掉血）。
+ */
+export function kongchengFocusDelta(
+    card: Card,
+    self: GeneralView | undefined,
+    ctx: Pick<KeepContext, 'teamFocus'>,
+): number {
+    if (!self || !knowsSkill(self, 'zhugeliang_kongcheng')) return 0
+    const sheltered = ctx.teamFocus < 0
+    if (card.name === TrickCardName.NEGATE) return sheltered ? 8 : -10
+    if (card.name === BasicCardName.PEACH) return sheltered ? 6 : 2
+    if (isSlashCard(card)) return sheltered ? 4 : -4
+    return sheltered ? 2 : -6
 }
 
 export function keepValueInContext(state: GameState, playerId: string, selfIndex: number, card: Card): number {

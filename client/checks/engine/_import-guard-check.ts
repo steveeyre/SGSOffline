@@ -4,12 +4,16 @@
  * 拆分 game-actions/index.ts 的前提是「先立护栏再搬东西」：只要还能随手从桶文件
  * （`from '../game-actions'`）取到任何东西，拆分就会被新的交叉引用重新缠住。
  *
- * 两条硬规则：
+ * 三条硬规则：
  *   A. `game-actions` 桶文件只允许下方 BARREL_IMPORTERS 里的存量引用者引用；
  *      新代码必须从具体子模块导入（结算原语见 damage.ts，牌/区域工具见 base.ts）。
  *   B. `game-actions/responses/*` 不得新增 `../index` 反向引用（现存 6 个是待还的债）。
  *   C. 阶段键（`turnSerial:turnPhase`）只能由 `currentPhaseKey()` 生成，禁止手写拼字符串——
  *      写键与读键口径一旦分叉，就会出现「AI 以为能发动、引擎判非法」这类静默 bug。
+ *   D. 核心结算（damage / dying / legal-actions）不得直连具体武将的技能包；
+ *      技能包注册只允许 index 与 skill-packs-load 两处加载，其余文件的重复导入不许再增。
+ *      这两条不是新规则，是把既有结构债写成基线：现状 20 条直连 + 601 行重复注册，
+ *      只许变短；要新增一个技能包，请走 skill-packages 清单，不要往各入口复制 import。
  *
  * 基线只许变短：文件不在基线里就失败；基线里列了但已经不引用只提示、不失败，
  * 免得删除重构后还要专门回来清基线。
@@ -39,6 +43,54 @@ const RESPONSE_BACK_IMPORTS = new Set([
 const BARREL = 'engine/game-actions'
 const BARREL_INDEX = 'engine/game-actions/index'
 const RESPONSES = 'engine/game-actions/responses'
+
+/** 受检的核心结算文件：任何一条直连技能包都算新增（基线已清零） */
+const CORE_FILES = [
+    'engine/game-actions/damage.ts',
+    'engine/game-actions/dying.ts',
+    'engine/legal-actions.ts',
+]
+
+/** 核心结算直连技能包的存量：已清零（P1b 全部落地），此处不再保留基线，任何一条都是新增 */
+
+/** 技能包「靠副作用注册」的重复导入存量：P2 已清零，此处不再保留基线，任何一条都是新增 */
+const PACK_SIDE_IMPORT_ALLOWED = new Map<string, number>([])
+
+/** 核心结算里还剩多少处单点 `hasSkill(...)` 判定：P1c 只许减少，不许新增 */
+const HAS_SKILL_BASELINE = new Map<string, number>([
+    ['engine/game-actions/damage.ts', 0],
+    ['engine/game-actions/dying.ts', 1],
+    ['engine/legal-actions.ts', 1],
+])
+
+/** 技能包注册的合法加载点（只允许统一 loader 与桶文件 index 这两处） */const PACK_LOADERS = new Set([
+    'engine/game-actions/index.ts',
+    'engine/game-actions/skill-packs-load.ts',
+])
+
+/**
+ * P2 收敛过的十五个文件：副作用导入已全部换成一行 `import './skill-packs-load'`，
+ * 这里冻结「还剩几条 value 依赖」的存量——它们原本各有几十条包导入，新增任何一条都是往回收敛。
+ * 若某条被搬进包里（数值下降），请把基线调低到当前值。
+ * 需要新包被求值时，加到 `skill-packs-load.ts` 的清单里，不要在这里 `from './xxx-skills'`。
+ */
+const PACK_VALUE_IMPORT_ALLOWED = new Map<string, number>([
+    ['engine/game-actions/skill-asks.ts', 0],
+    ['engine/game-actions/skill-asks-b.ts', 0],
+    ['engine/game-actions/skill-hooks.ts', 0],
+    ['engine/game-actions/skill-response.ts', 0],
+    ['engine/game-actions/skill-resolve.ts', 2],
+    ['engine/game-actions/skill-use.ts', 1],
+    ['engine/game-actions/skill-core.ts', 8],
+    ['engine/game-actions/respond.ts', 6],
+    ['engine/game-actions/respond-tail.ts', 6],
+    ['engine/game-actions/respond-target-pick.ts', 5],
+    ['engine/game-actions/respond-skill-activate.ts', 5],
+    ['engine/game-actions/respond-confirm-cases.ts', 39],
+    ['engine/game-actions/card-play.ts', 21],
+    ['engine/game-actions/card-play-tricks.ts', 17],
+    ['engine/game-actions/card-play-tail.ts', 18],
+])
 
 const files: string[] = []
 function walk(rel: string): void {
@@ -113,6 +165,106 @@ check(
         ? undefined
         : `${handBuiltPhaseKeys.join(', ')} → 请改用 currentPhaseKey(state)，不要手写阶段键`,
 )
+
+// ── D. 核心结算不认具体武将；技能包注册不重复 ──
+
+/** 一个文件里的相对导入目标（含 `import './x'` 的纯副作用形式） */
+function allTargetsOf(rel: string): string[] {
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    const out: string[] = []
+    for (const m of src.matchAll(/from\s+'([^']+)'|import\s+'([^']+)'/g)) {
+        const spec = m[1] ?? m[2]
+        if (!spec.startsWith('.')) continue
+        out.push(normalize(join(dirname(rel), spec)).replace(/\\/g, '/'))
+    }
+    return out
+}
+
+/** 只有 `import './x'`、没有 from 的纯副作用导入（按行首匹配，避免把注释掉的旧 import 算进来） */
+function sideEffectTargetsOf(rel: string): string[] {
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    const out: string[] = []
+    for (const m of src.matchAll(/^import\s+'([^']+)'/gm)) {
+        const spec = m[1]
+        if (!spec.startsWith('.')) continue
+        out.push(normalize(join(dirname(rel), spec)).replace(/\\/g, '/'))
+    }
+    return out
+}
+
+const isSkillPack = (p: string): boolean => /-skills$|-kuangao$/.test(p)
+
+const coreOverflow: string[] = []
+for (const rel of CORE_FILES) {
+    const hits = allTargetsOf(rel).filter(isSkillPack)
+    if (hits.length > 0) coreOverflow.push(`${rel}: ${hits.length} 条`)
+}
+check(
+    '核心结算没有新增对具体武将技能包的直连',
+    coreOverflow.length === 0,
+    coreOverflow.length === 0
+        ? undefined
+        : `${coreOverflow.join('；')} → 请改为在 index 初始化时 registerDamageHook / init*Skills 注册，核心文件不要认具体武将`,
+)
+
+const packOverflow: string[] = []
+const packStale: string[] = []
+for (const [rel, allowed] of PACK_SIDE_IMPORT_ALLOWED) {
+    const hits = sideEffectTargetsOf(rel).filter(isSkillPack).length
+    if (hits > allowed) packOverflow.push(`${rel}: ${hits} 行（基线 ${allowed}）`)
+    else if (hits < allowed) packStale.push(`${rel}: ${hits} 行（基线 ${allowed}）`)
+}
+const packUnlisted: string[] = []
+for (const rel of files) {
+    if (PACK_LOADERS.has(rel)) continue
+    const hits = sideEffectTargetsOf(rel).filter(isSkillPack).length
+    if (hits > 0 && !PACK_SIDE_IMPORT_ALLOWED.has(rel)) packUnlisted.push(`${rel}: ${hits} 行`)
+}
+check(
+    '技能包注册没有新增重复的副作用导入',
+    packOverflow.length === 0 && packUnlisted.length === 0,
+    packOverflow.length === 0 && packUnlisted.length === 0
+        ? undefined
+        : `${[...packOverflow, ...packUnlisted].join('；')} → 只允许 game-actions/index.ts 与 game-actions/skill-packs-load.ts 加载技能包，其余文件请 import skill-packs-load`,
+)
+
+for (const tip of packStale) console.log(`  提示 ${tip} 已减少，请把基线调低到当前值`)
+
+const valueOverflow: string[] = []
+const valueStale: string[] = []
+for (const [rel, allowed] of PACK_VALUE_IMPORT_ALLOWED) {
+    const hits = allTargetsOf(rel).filter(isSkillPack).length
+    if (hits > allowed) valueOverflow.push(`${rel}: ${hits} 条（基线 ${allowed}）`)
+    else if (hits < allowed) valueStale.push(`${rel}: ${hits} 条（基线 ${allowed}）`)
+}
+check(
+    'P2 收敛后的文件没有新增包依赖',
+    valueOverflow.length === 0,
+    valueOverflow.length === 0
+        ? undefined
+        : `${valueOverflow.join('；')} → 这些文件原本各有几十条包导入，P2 已收敛成一行 'import ./skill-packs-load'；` +
+          '要让新包被求值请加到 skill-packs-load 的清单里，不要在这里直接 from 具体武将包',
+)
+for (const tip of valueStale) console.log(`  提示 ${tip} 已减少，请把基线调低到当前值`)
+
+const hasSkillOverflow: string[] = []
+const hasSkillStale: string[] = []
+for (const [rel, allowed] of HAS_SKILL_BASELINE) {
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    const hits = src.match(/\bhasSkill\(/g)?.length ?? 0
+    if (hits > allowed) hasSkillOverflow.push(`${rel}: ${hits} 处（基线 ${allowed}）`)
+    else if (hits < allowed) hasSkillStale.push(`${rel}: ${hits} 处（基线 ${allowed}）`)
+}
+check(
+    '核心结算的武将单点判定只减不增',
+    hasSkillOverflow.length === 0,
+    hasSkillOverflow.length === 0
+        ? undefined
+        : `${hasSkillOverflow.join('；')} → 核心结算不要新增「如果某武将有某技能」的单点判定，` +
+          '请按武将建包并在 damage-aftershock / dying-hooks / damage-prevent-hooks 的锚点上接回',
+)
+for (const tip of hasSkillStale) console.log(`  提示 ${tip} 已减少，请把基线调低到当前值`)
+
 
 for (const stale of [...BARREL_IMPORTERS].filter((f) => !barrelFound.has(f))) {
     console.log(`  提示 ${stale} 已不再引用桶文件，可以从基线里删掉`)

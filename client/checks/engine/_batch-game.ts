@@ -21,8 +21,11 @@ import {
 import { classifyTraces, summarizeMistakes, type DecisionTrace, type Mistake } from './_mistakes'
 import { getGeneralPool, type GeneralPoolVersion } from '../../src/engine/generals'
 import { applyPointGenerals } from '../../src/engine/local-match'
+import { installTeachTableFromEnv } from './_teach-env'
 
 const POOLS: GeneralPoolVersion[] = ['classic2013', 'balance', 'balance_ext', 'brawl']
+// 无头自对弈没有 localStorage：示教表只能由环境变量带进来（成对 A/B 用补丁只给一侧开）
+installTeachTableFromEnv()
 const KEEP_RECENT_DECISIONS = 8
 const KEEP_MISTAKE_SAMPLES = 24
 const KEEP_LOG_LINES = 40

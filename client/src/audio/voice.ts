@@ -1,0 +1,226 @@
+/**
+ * 武将语音：技能台词、出牌/响应语音、装备音。
+ *
+ * 素材按 QSanguosha 的 id 命名（见 public/audio/README.md），仓库不收录音频本体，
+ * 因此这里不写死「谁有语音」，而是按候选路径逐个 HEAD 探测，命中第一句就播。
+ * 单文件构建/素材未拷时全部探测失败，静音降级，不影响对局。
+ */
+import { EquipmentCardName } from 'sgsoffline-shared'
+import { GRANTED_SKILL_DEFS, GENERALS, getGeneralById } from '../engine/generals'
+import { getSettings } from '../engine/settings'
+import { cardImageOf } from '../data/cardImages'
+import { probeAudio } from './sfx'
+import { audioUrl } from './audio-source'
+
+const SKILL_DIR = 'skill'
+const CARD_DIR = 'card'
+const EQUIP_DIR = 'equip'
+
+const SKILL_VOLUME = 0.55
+const CARD_VOLUME = 0.45
+/** 阵亡 / 胜利台词与技能台词同档 */
+const VOICE_VOLUME = 0.55
+
+const EQUIP_NAMES = new Set<string>(Object.values(EquipmentCardName))
+
+/** 技能显示名 → 技能 id（日志里的 skillName 是显示名，动效事件里才是 id） */
+const SKILL_ID_BY_NAME = new Map<string, string>()
+for (const general of GENERALS) {
+    for (const skill of general.skills) {
+        if (!SKILL_ID_BY_NAME.has(skill.name)) SKILL_ID_BY_NAME.set(skill.name, skill.id)
+    }
+}
+for (const skill of GRANTED_SKILL_DEFS) {
+    if (!SKILL_ID_BY_NAME.has(skill.name)) SKILL_ID_BY_NAME.set(skill.name, skill.id)
+}
+
+/** 技能引用可能是 id、可能是显示名；优先取该武将自己的同名技能，保证变体形态正确 */
+export function resolveSkillId(generalId: string, skillRef: string): string {
+    const own = getGeneralById(generalId)?.skills.find((s) => s.id === skillRef || s.name === skillRef)
+    if (own) return own.id
+    if (skillRef.includes('_')) return skillRef
+    return SKILL_ID_BY_NAME.get(skillRef) ?? skillRef
+}
+
+/**
+ * `<武将>[_jie|_jing|_mou|...]_<技能基名>` → 变体形态 + 基名。
+ * 以实际 generalId 前缀为准；技能来自他人（评鉴/觉醒授予）时退到最后一个下划线段。
+ */
+function splitSkillId(generalId: string, skillId: string): { form?: string; base: string } {
+    let rest = skillId
+    if (rest.startsWith(`${generalId}_`)) rest = rest.slice(generalId.length + 1)
+    else {
+        const cut = rest.lastIndexOf('_')
+        if (cut > 0) rest = rest.slice(cut + 1)
+    }
+    let form = /_(jie|jing|mou|sp|shen|zu|shi|xing|zhi)$/.exec(generalId)?.[1]
+    const infix = /^(jie|jing|mou)_(.+)$/.exec(rest)
+    if (infix) {
+        form = infix[1]
+        rest = infix[2]
+    }
+    return { form, base: rest }
+}
+
+/** 同名技能在不同扩展包的语音前缀；顺序即优先级 */
+function prefixesOf(form: string | undefined): string[] {
+    const first: string[] = []
+    if (form === 'jie') first.push('tenyear', 'nos')
+    else if (form === 'mou') first.push('mobilemou', 'mou')
+    else if (form === 'sp') first.push('sp')
+    return [...new Set([
+        ...first,
+        '',
+        'nos',
+        'tenyear',
+        'mou',
+        'mobilemou',
+        'ol',
+        'mobile',
+        'sp',
+    ])]
+}
+
+/** QS 语音：多句时 `<id>1.ogg`、`<id>2.ogg`；单句可能直接 `<id>.ogg` */
+function withNumberVariants(id: string): string[] {
+    return [`${id}1`, id, `${id}2`, `${id}3`]
+}
+
+export function skillVoiceCandidates(generalId: string, skillRef: string): string[] {
+    const skillId = resolveSkillId(generalId, skillRef)
+    const { form, base } = splitSkillId(generalId, skillId)
+    if (!/^[a-zA-Z0-9_]+$/.test(base)) return []
+    const out: string[] = []
+    // 只试前 4 个前缀：覆盖了 66% 的技能，ol/mobile 等冷门前缀的边际收益
+    // 抵不上每条缺语音技能多发的十几个 HEAD 请求。
+    for (const prefix of prefixesOf(form).slice(0, 4)) {
+        for (const name of withNumberVariants(`${prefix}${base}`)) {
+            out.push(`${SKILL_DIR}/${name}.ogg`)
+        }
+    }
+    return [...new Set(out)]
+}
+
+/** 牌名 → QS 牌 id；素材用同一套 id，直接从牌面插画映射的 basename 取 */
+export function cardVoiceId(cardName: string): string | undefined {
+    const art = cardImageOf(cardName)
+    return art?.split('/').pop()?.replace(/\.jpg$/i, '')
+}
+
+export function isEquipCard(cardName: string): boolean {
+    return EQUIP_NAMES.has(cardName)
+}
+
+export function cardVoicePaths(gender: 'male' | 'female', cardName: string): string[] {
+    const id = cardVoiceId(cardName)
+    return id ? [`${CARD_DIR}/${gender}/${id}.ogg`] : []
+}
+
+/** 重铸（弃牌摸牌）用 QS 的 `@recast.ogg`，不播被重铸牌的牌名台词 */
+export function recastVoicePaths(gender: 'male' | 'female'): string[] {
+    return [`${CARD_DIR}/${gender}/@recast.ogg`]
+}
+
+export function equipVoicePaths(cardName: string): string[] {
+    if (cardName === EquipmentCardName.PLUS_HORSE || cardName === EquipmentCardName.MINUS_HORSE) {
+        return [`${CARD_DIR}/common/horse.ogg`]
+    }
+    const id = cardVoiceId(cardName)
+    return id ? [`${EQUIP_DIR}/${id}.ogg`] : []
+}
+
+/**
+ * 阵亡 / 胜利台词：QS 素材按武将 id 一将一句（`death/<generalId>.ogg`、`win/<generalId>.ogg`），
+ * death 目录里另有 `bgm_*` 背景曲，这里只取武将 id 的那一份。
+ * id 非法（路径分隔符、大写、空串）直接返回空候选，交给 playFirst 静默降级。
+ */
+const DEATH_DIR = 'death'
+const WIN_DIR = 'win'
+const GENERAL_ID_RE = /^[a-z0-9_]+$/
+
+export function deathVoicePaths(generalId: string): string[] {
+    return GENERAL_ID_RE.test(generalId) ? [`${DEATH_DIR}/${generalId}.ogg`] : []
+}
+
+export function winVoicePaths(generalId: string): string[] {
+    return GENERAL_ID_RE.test(generalId) ? [`${WIN_DIR}/${generalId}.ogg`] : []
+}
+
+// ── 播放 ──────────────────────────────────────────────────────
+// 单声道：新语音顶掉上一句，避免 AI 连续发动技能时叠成一片。
+
+const audioCache = new Map<string, HTMLAudioElement>()
+let active: HTMLAudioElement | null = null
+let lastPath = ''
+let lastAt = 0
+let token = 0
+
+function startVoice(path: string, volume: number): void {
+    if (getSettings().muted) return
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (path === lastPath && now - lastAt < 900) return
+    lastPath = path
+    lastAt = now
+
+    if (active) {
+        try { active.pause() } catch { /* 忽略：元素可能已被浏览器回收 */ }
+        active = null
+    }
+    let el = audioCache.get(path)
+    if (!el) {
+        el = new Audio(audioUrl(path))
+        el.preload = 'auto'
+        audioCache.set(path, el)
+    }
+    el.volume = volume
+    try {
+        el.currentTime = 0
+        void el.play().catch(() => {})
+    } catch {
+        return
+    }
+    active = el
+}
+
+async function playFirst(paths: string[], volume: number): Promise<void> {
+    if (paths.length === 0 || getSettings().muted) return
+    const mine = ++token
+    for (const path of paths) {
+        const ok = await probeAudio(path)
+        if (mine !== token) return
+        if (!ok) continue
+        startVoice(path, volume)
+        return
+    }
+}
+
+export function playSkillVoice(generalId: string, skillRef: string): void {
+    void playFirst(skillVoiceCandidates(generalId, skillRef), SKILL_VOLUME)
+}
+
+export function playCardVoice(generalId: string, cardName: string): void {
+    if (isEquipCard(cardName)) {
+        playEquipVoice(cardName)
+        return
+    }
+    const gender = getGeneralById(generalId)?.gender === 'female' ? 'female' : 'male'
+    void playFirst(cardVoicePaths(gender, cardName), CARD_VOLUME)
+}
+
+/** 重铸语音：与牌名语音同音量、同去重规则 */
+export function playRecastVoice(generalId: string): void {
+    const gender = getGeneralById(generalId)?.gender === 'female' ? 'female' : 'male'
+    void playFirst(recastVoicePaths(gender), CARD_VOLUME)
+}
+
+export function playEquipVoice(cardName: string): void {
+    void playFirst(equipVoicePaths(cardName), CARD_VOLUME)
+}
+
+export function playDeathVoice(generalId: string): void {
+    void playFirst(deathVoicePaths(generalId), VOICE_VOLUME)
+}
+
+export function playWinVoice(generalId: string): void {
+    void playFirst(winVoicePaths(generalId), VOICE_VOLUME)
+}

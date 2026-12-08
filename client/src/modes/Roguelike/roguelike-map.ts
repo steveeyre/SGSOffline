@@ -20,7 +20,7 @@ export const NODE_WEIGHTS: ReadonlyArray<{ kind: NodeKind; weight: number }> = [
     { kind: 'battle', weight: 55 },
     { kind: 'elite', weight: 10 },
     { kind: 'event', weight: 20 },
-    { kind: 'chest', weight: 10 },
+    { kind: 'chest', weight: 5 },
     { kind: 'camp', weight: 5 },
 ]
 

@@ -19,6 +19,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { drawForGeneral } from './damage'
 import { discardCardsOf, hasSkill, indexOfGeneral } from './base'
+import { registerDyingTailHook } from './dying-hooks'
 
 export interface Brawl26SkillDeps {
     /** 天妒阳：把选中的锦囊当作虚拟锦囊结算（复用奇策那套） */
@@ -194,7 +195,8 @@ export function maybeGuojiaMouYijiDying(state: GameState, general: GeneralInstan
     const round = state.roundSerial ?? 0
     if (general.yijiDyingRound === round) return false
     general.yijiDyingRound = round
-    state.pendingResponseQueue.push({
+    // 濒死询问排到队首：先摸两张（可再交给其他角色），再回落到求桃与涅槃等询问
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
@@ -214,7 +216,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guojia_mou_yiji_dyin
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【遗计】濒死摸${drawn.length}张牌`)
     if (drawn.length === 0) return
-    state.pendingResponseQueue.push({
+    // 分牌紧接摸牌结算，先于求桃
+    state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_YIJI_DISTRIBUTE,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
@@ -224,3 +227,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guojia_mou_yiji_dyin
         },
     })
 }) as ResponseHandler)
+
+// 濒死询问收尾：遗计②（谋郭嘉）每轮首次濒死摸两张
+registerDyingTailHook(10, (state, target) => { maybeGuojiaMouYijiDying(state, target) })

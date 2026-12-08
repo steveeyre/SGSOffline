@@ -45,7 +45,10 @@ export function initAutoExecute(d: AutoExecuteDeps): void {
 }
 
 /** index 里零散补充的条目（如玄注结算）走这里登记，避免表被外部改写 */
-export function registerAutoExecute(skillId: string, handler: (state: GameState, general: GeneralInstance) => void): void {
+export function registerAutoExecute(
+    skillId: string,
+    handler: (state: GameState, general: GeneralInstance, pending: PendingResponse, ctx: PendingContext) => void,
+): void {
     AUTO_EXECUTE_HANDLERS[skillId] = handler as never
 }
 
@@ -59,8 +62,8 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
         deps.zuojunCleanupUse(state, general, ctx)
     },
 
-    // 离叛（承许攸）：额外出牌阶段结束后的收尾
-    'xuyou_cheng_lipan_finish': (state) => {
+    // 离叛（SP许攸）：额外出牌阶段结束后的收尾
+    'xuyou_sp_lipan_finish': (state) => {
         finishTurn(state)
     },
 
@@ -84,6 +87,33 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
             const drawn = drawCards(state, 2)
             general.hand.push(...drawn)
             addLog(state, `【${getGeneralName(general)}】苦肉结算：摸了2张牌`)
+        }
+    },
+
+    // 奇谋（魏延）：失去全部体力进濒死后，摸牌与距离/杀次数加成排到抢救之后再结算
+    'weiyan_qimou_finish': (state, general, pending, ctx) => {
+        if (!general.alive) return
+        const amount = Math.max(0, (ctx.qimouAmount as number | undefined) ?? 0)
+        const drawn = drawCards(state, amount)
+        general.hand.push(...drawn)
+        general.qimouDistanceReduce = amount
+        general.qimouSlashBonus = amount
+        addLog(state, `【${getGeneralName(general)}】奇谋结算：失去${amount}点体力，摸${drawn.length}张牌：本回合距离-${amount}，【杀】次数上限+${amount}`)
+    },
+
+    // 铁索连环：属性伤害传导，排在濒死结算之后续接
+    'tie_chain_transmit': (state, _general, _pending, ctx) => {
+        const indices = (ctx.chainTargetIndices as number[] | undefined) ?? []
+        const amount = (ctx.chainAmount as number) ?? 1
+        const cardId = ctx.chainCardId as string | undefined
+        const nature = ctx.chainNature as 'fire' | 'thunder'
+        const attackerIdx = (ctx.chainAttackerIndex as number) ?? -1
+        const attacker = attackerIdx >= 0 ? state.generals[attackerIdx] : null
+        for (const idx of indices) {
+            const chainedTarget = state.generals[idx]
+            if (!chainedTarget?.alive) continue
+            addLog(state, `【铁索连环】${nature === 'fire' ? '火焰' : '雷电'}伤害传导至【${getGeneralName(chainedTarget)}】`)
+            dealDamage(state, attacker, chainedTarget, amount, cardId, { nature, chainTransmit: true })
         }
     },
 

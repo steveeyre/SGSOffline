@@ -1,4 +1,5 @@
 import { BattleSideStats, BattleStats, Card, Faction, GameState, GeneralInstance, LogMeta } from 'sgsoffline-shared'
+import { noteGeneralDamage, noteGeneralHeal, noteGeneralKill } from './general-metrics'
 
 /** 本局战绩累计：赛后结算页读取，结算过程中只累加、不回溯 */
 function blankSide(): BattleSideStats {
@@ -44,6 +45,7 @@ export function recordDamage(
     if (amount <= 0) return
     const stats = ensureBattleStats(state)
     sideOf(stats, target.faction).damageTaken += amount
+    noteGeneralDamage(state, attacker, target, amount)
     if (!attacker) return
     const atkStats = sideOf(stats, attacker.faction)
     atkStats.damageDealt += amount
@@ -54,6 +56,7 @@ export function recordDamage(
 export function recordHeal(state: GameState, target: GeneralInstance | null | undefined, amount: number): void {
     if (!target || amount <= 0) return
     sideOf(ensureBattleStats(state), target.faction).healing += amount
+    noteGeneralHeal(state, target, amount)
 }
 
 /** 由其他阵营击杀时给击杀者记一次 */
@@ -64,6 +67,7 @@ export function recordKill(
 ): void {
     if (!attacker || attacker === target || attacker.faction === target.faction) return
     sideOf(ensureBattleStats(state), attacker.faction).kills += 1
+    noteGeneralKill(state, attacker, target)
 }
 
 /**
@@ -171,7 +175,7 @@ export function recordSkillMeta(state: GameState, meta: LogMeta): void {
  *   - 自己技能摸到 → 过牌。
  * 获得/抢夺来的牌不会经过牌堆记录，因此不会被算成过牌。
  */
-type DeckDrawInfo = { base?: boolean; cause?: 'card' }
+export type DeckDrawInfo = { base?: boolean; cause?: 'card' }
 const drawnCardInfo = new WeakMap<GameState, Map<string, DeckDrawInfo>>()
 
 export function noteDeckDraws(
@@ -182,10 +186,18 @@ export function noteDeckDraws(
     if (cards.length === 0) return
     let map = drawnCardInfo.get(state)
     if (!map) {
-        map = new Map()
+        map = new Map<string, DeckDrawInfo>()
         drawnCardInfo.set(state, map)
     }
     for (const card of cards) map.set(card.id, info)
+}
+
+/**
+ * 只读查询一张牌是否来自牌堆、以及是否属于基础摸牌/牌本身效果。
+ * 逐武将计量要在 `claimDeckDraws` 之前读它，且不能把记录消费掉。
+ */
+export function peekDeckDrawInfo(state: GameState, id: string): DeckDrawInfo | undefined {
+    return drawnCardInfo.get(state)?.get(id)
 }
 
 export interface DeckDrawClaim {

@@ -111,6 +111,40 @@
 .fx-float-armor { color: #23556b; }
 .fx-float-buff { color: #8a5a1e; }
 
+/* ── 连杀成套演出（combo 素材分层）：墨盘 → 金印 → 连杀字 → 刀光 ── */
+.fx-combo-layer {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transform-origin: 50% 50%;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform, opacity;
+}
+
+.fx-combo-layer img {
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.fx-combo-layer.ink img {
+    filter: drop-shadow(0 0 18px rgba(20, 10, 4, 0.55));
+    opacity: 0.92;
+}
+
+.fx-combo-layer.plate img {
+    filter: drop-shadow(0 0 22px rgba(255, 190, 80, 0.55));
+}
+
+.fx-combo-layer.word img {
+    filter: drop-shadow(0 3px 10px rgba(60, 12, 8, 0.75)) drop-shadow(0 0 20px rgba(255, 214, 140, 0.5));
+}
+
+.fx-combo-layer.flash img {
+    filter: drop-shadow(0 0 16px rgba(255, 240, 200, 0.9));
+}
+
 /* ── 击杀 / 连斩文字 ── */
 .fx-combo-tag {
     position: absolute;
@@ -163,6 +197,146 @@
     mix-blend-mode: screen;
     background:
         radial-gradient(circle at 50% 46%, rgba(232, 250, 255, 0.95), rgba(120, 210, 255, 0.5) 42%, rgba(60, 150, 255, 0) 74%);
+}
+
+/* ── 技能书法横额：2–4 字的技能名，压过牌名小标签 ── */
+.fx-skill-call {
+    position: absolute;
+    left: 50%;
+    top: 31%;
+    transform: translate(-50%, -50%);
+    padding: 0 22px 6px;
+    font-family: var(--font-display, var(--font-title, serif));
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    white-space: nowrap;
+    color: #3a2c10;
+    text-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.86),
+        0 8px 26px rgba(60, 40, 10, 0.42);
+    will-change: transform, opacity;
+}
+
+/* 横额下的墨痕：一笔扫过的余韵，不做成完整边框以免像弹窗 */
+.fx-skill-call::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 86%;
+    height: 3px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, rgba(58, 44, 16, 0), rgba(58, 44, 16, 0.55) 24%,
+        rgba(58, 44, 16, 0.7) 50%, rgba(58, 44, 16, 0.55) 76%, rgba(58, 44, 16, 0));
+}
+
+/* 类别配色：伤害朱砂 / 回复绿 / 摸牌金 / 控制紫 / 其余墨 */
+.fx-skill-call.damage { color: #a8241a; }
+.fx-skill-call.heal { color: #2f6b34; }
+.fx-skill-call.draw { color: #a86f12; }
+.fx-skill-call.control { color: #63417f; }
+
+/* 被动技能触发：武将面板旁的纸签，比横额轻一档 */
+.fx-skill-tag {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(122, 92, 44, 0.55);
+    background: rgba(250, 243, 226, 0.94);
+    box-shadow: 0 3px 10px rgba(40, 28, 10, 0.3);
+    font-family: var(--font-body, serif);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    color: #6b4a1f;
+    pointer-events: none;
+}
+
+/* 判定翻牌：牌立在判定者头顶翻正，停一下再抬走 */
+.fx-judge {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.fx-judge-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 86px;
+    border-radius: 5px;
+    border: 1px solid rgba(120, 90, 50, 0.5);
+    background: linear-gradient(160deg, #fbf5e7, #eee2c6);
+    box-shadow: 0 8px 18px rgba(30, 20, 8, 0.35);
+    font-family: var(--font-body, serif);
+    transform-origin: 50% 50%;
+}
+
+.fx-judge-card.red { color: #a8291a; }
+.fx-judge-card.black { color: #26201a; }
+
+.fx-judge-corner {
+    position: absolute;
+    left: 5px;
+    top: 3px;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.fx-judge-value {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.fx-judge-name {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 5px;
+    text-align: center;
+    font-size: 11px;
+    color: #5d4526;
+}
+
+.fx-judge-tag {
+    padding: 1px 6px;
+    border-radius: 2px;
+    border: 1px solid rgba(122, 92, 44, 0.45);
+    background: rgba(250, 243, 226, 0.9);
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: #6b4a1f;
+}
+
+/* 击杀落点定格：一刀下去先闪住 110ms，再让后续动画接上 */
+.fx-strike-freeze {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(255, 240, 210, 0.34) 46%, rgba(255, 220, 160, 0) 74%);
+}
+
+/* 命中贴图：QS 的杀/火/冰/雷/无懈贴图叠在 canvas 冲击波上；素材缺失时节点自行移除 */
+.fx-hit-tex {
+    position: absolute;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 3px 8px rgba(20, 12, 4, 0.35));
 }
 
 @media (prefers-reduced-motion: reduce) {

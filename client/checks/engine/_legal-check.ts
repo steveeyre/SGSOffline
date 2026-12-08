@@ -225,7 +225,7 @@ function loneGeneral(id: string) {
 {
     // 已迁入注册表的技能：id 在表内，且 handleUseSkill 走注册表能过目标校验
     const ids = registeredSkillIds()
-    for (const id of ['doudizhu_qiangyi', 'shanzhaoyun_zhendan',
+    for (const id of ['doudizhu_qiangyi', 'zhaoyun_shan_zhendan',
         'zhouyu_jie_fanjian', 'liuchen_zhanjue', 'zhugeke_duwu']) {
         check(`注册表含 ${id}`, ids.includes(id))
     }
@@ -253,7 +253,7 @@ function loneGeneral(id: string) {
         'yangxiu_zu_jiewu', 'wangling_zu_bolong', 'zhongyao_zu_chengqi',
         'wanghun_zu_fuxun', 'wanglun_zu_qiuxin', 'wangguang_zu_lilun',
         'xuncai_zu_lieshi',
-        'jushou_mou_zuojun', 'xuyou_cheng_qingxi', 'xuyou_cheng_jinmie',
+        'jushou_mou_zuojun', 'xuyou_sp_qingxi', 'xuyou_sp_jinmie',
         'xizhicai_mou_jinjin',
     ]
     const ids = registeredSkillIds()
@@ -268,7 +268,7 @@ function loneGeneral(id: string) {
         ['chenqun_zu', 'chenqun_zu_mingdian', {}, '请选择要重铸的基本牌'],
         ['chentai_zu', 'chentai_zu_fenjian', {}, '请选择1名目标'],
         ['zhongyao_zu', 'zhongyao_zu_chengqi', {}, '【承启】需要至少两张手牌'],
-        ['xuyou_cheng', 'xuyou_cheng_qingxi', {}, '【轻袭】仅在群势力时可用'],
+        ['xuyou_sp', 'xuyou_sp_qingxi', {}, '【轻袭】仅在群势力时可用'],
         ['xizhicai_mou', 'xizhicai_mou_jinjin', {}, '本回合弃牌堆里没有牌'],
         ['lukai', 'lukai_xuanzhu', {}, '【玄注】需要先将一张牌置于武将牌上'],
     ]
@@ -302,10 +302,10 @@ function loneGeneral(id: string) {
         [ResponseType.SKILL_PICK_CARD, 'chengui_yingtu_give'],
         [ResponseType.SKILL_ACTIVATE_CONFIRM, 'jushou_mou_zuojun_choose'],
         [ResponseType.SKILL_CHOOSE_TARGET, 'jushou_mou_zuojun'],
-        [ResponseType.SKILL_ACTIVATE_CONFIRM, 'xuyou_cheng_lipan'],
-        [ResponseType.SKILL_PICK_CARD, 'xuyou_cheng_lipan_backfire'],
-        [ResponseType.SKILL_CHOOSE_TARGET, 'xuyou_cheng_qingxi'],
-        [ResponseType.SKILL_CHOOSE_TARGET, 'xuyou_cheng_jinmie'],
+        [ResponseType.SKILL_ACTIVATE_CONFIRM, 'xuyou_sp_lipan'],
+        [ResponseType.SKILL_PICK_CARD, 'xuyou_sp_lipan_backfire'],
+        [ResponseType.SKILL_CHOOSE_TARGET, 'xuyou_sp_qingxi'],
+        [ResponseType.SKILL_CHOOSE_TARGET, 'xuyou_sp_jinmie'],
         [ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongzhuo_xing_xiongjin_self'],
         [ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongzhuo_xing_xiongjin_other'],
         [ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongzhuo_xing_baoxi'],
@@ -360,7 +360,7 @@ function loneGeneral(id: string) {
     const want = [
         'wenyang_quedi', 'xunyu_jieming', 'jiangwan_jing_shengxi', 'zumao_juedi',
         'liubei_jie_rende_use', 'caochong_chengxiang', 'fuwan_moukui',
-        'diaochan_jie_qiaoji', 'xunyou_zu_daojie', 'xuncai_zu_daojie', 'xunchen_zu_daojie',
+        'diaochan_jie_qiaoji', 'xunyou_zu_daojie', 'xuncai_zu_daojie', 'xunchen_zu_daojie', 'xunshi_zu_daojie',
     ]
     const miss = want.filter(id => !getSkillOption(id))
     check(`第二阶段处理器全部可查（${want.length} 个 / 共 ${optIds.length}）`,
@@ -391,3 +391,4 @@ function loneGeneral(id: string) {
 }
 
 finishChecks('出牌可用性对照')
+

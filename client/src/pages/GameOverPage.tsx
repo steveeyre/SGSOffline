@@ -1,9 +1,12 @@
-import { Fragment, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
-import { BattleSideStats, Faction, GameMode } from 'sgsoffline-shared'
+import { BattleSideStats, Faction, GameMode, SeatRole } from 'sgsoffline-shared'
 import { exitLocalMatch, getLocalSeed, getLocalState, isLocalMatchActive, rematchLocalMatch } from '../engine/local-dispatch'
 import { ensureBattleStats } from '../engine/combat-stats'
+import { getTdSession, isTdBattleActive } from '../modes/TowerDefense/td-session'
+import { playResultSfx } from '../audio/sfx'
+import { playWinVoice } from '../audio/voice'
 import './GameOverPage.css'
 
 /** 统计表格里按数值展示的行（skillUsesByName 这类明细字段不参与） */
@@ -20,16 +23,12 @@ const STAT_ROWS: Array<{ key: StatRowKey; label: string; hint?: string }> = [
     { key: 'healing', label: '回复', hint: '己方实际回复的体力' },
 ]
 
-/** 「技能发动」明细：合并双方发动过的技能，按总次数排序 */
-function skillBreakdown(my: BattleSideStats, foe: BattleSideStats) {
-    const names = new Set([...Object.keys(my.skillUsesByName), ...Object.keys(foe.skillUsesByName)])
-    return [...names]
-        .map((name) => ({
-            name,
-            mine: my.skillUsesByName[name] ?? 0,
-            foe: foe.skillUsesByName[name] ?? 0,
-        }))
-        .sort((a, b) => (b.mine + b.foe) - (a.mine + a.foe) || a.name.localeCompare(b.name))
+/** 单方技能明细：只列真正发动过的，按次数降序 */
+function sideSkills(stats: BattleSideStats) {
+    return Object.entries(stats.skillUsesByName)
+        .filter(([, n]) => n > 0)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
 }
 
 export default function GameOverPage() {
@@ -42,11 +41,29 @@ export default function GameOverPage() {
 
     const isWin = winnerFaction != null && winnerFaction === myFaction
 
+    // 结算音只播一次；StrictMode 下 effect 会跑两遍，用 ref 挡住第二次
+    const resultSfxPlayed = useRef(false)
+    useEffect(() => {
+        if (winnerFaction == null || resultSfxPlayed.current) return
+        resultSfxPlayed.current = true
+        playResultSfx(isWin ? 'win' : 'lose')
+        if (!isWin) return
+        // 胜利台词：胜方主将优先，其次第一名存活武将（一局只播一句，和 QS 结算一致）
+        const winners = (getLocalState()?.generals ?? []).filter((g) => g.faction === winnerFaction)
+        const speaker = winners.find((g) => g.seatRole === SeatRole.COMMANDER && g.alive)
+            ?? winners.find((g) => g.alive)
+            ?? winners[0]
+        if (speaker) playWinVoice(speaker.generalId)
+    }, [isWin, winnerFaction])
+
     const statsState = getLocalState()
+    // 爬塔战斗结束后也走这张结算页；房间 id 是战斗模式最可靠的标记
+    const rogueMode = statsState?.roomId === 'roguelike'
     const stats = statsState ? ensureBattleStats(statsState) : null
     const myStats = stats && myFaction ? (myFaction === Faction.WARM ? stats.warm : stats.cool) : null
     const foeStats = stats && myFaction ? (myFaction === Faction.WARM ? stats.cool : stats.warm) : null
-    const skills = myStats && foeStats ? skillBreakdown(myStats, foeStats) : []
+    const mySkills = myStats ? sideSkills(myStats) : []
+    const foeSkills = foeStats ? sideSkills(foeStats) : []
 
     async function copySeed(): Promise<void> {
         if (seed === null) return
@@ -64,12 +81,22 @@ export default function GameOverPage() {
         navigate('/pick')
     }
 
+    // 塔防的单层战斗同样走 roguelike 房间，但结算后要回塔防页而不是爬塔页
+    const towerDefenseMode = rogueMode && (isTdBattleActive() || Boolean(getTdSession()?.field))
+
+    function continueRogue(): void {
+        exitLocalMatch()
+        navigate(towerDefenseMode ? '/tower-defense' : '/roguelike', { replace: true })
+    }
+
     function mySideLabel(): string {
+        if (rogueMode) return '我方'
         if (mode === GameMode.DOUDIZHU) return myFaction === Faction.WARM ? '地主' : '农民'
         return myFaction === Faction.COOL ? '冷色方' : '暖色方'
     }
 
     function foeSideLabel(): string {
+        if (rogueMode) return '敌方'
         if (mode === GameMode.DOUDIZHU) return myFaction === Faction.WARM ? '农民' : '地主'
         return myFaction === Faction.WARM ? '冷色方' : '暖色方'
     }
@@ -81,15 +108,23 @@ export default function GameOverPage() {
             }}>
                 {isWin ? '🎉 胜利！' : '💀 败北'}
             </div>
+            {isWin && (
+                // 「傲视群雄」是 QS 结算素材里的金字横幅，胜利时才压上来；败北不给
+                <div className="gameover-banner" aria-hidden="true">
+                    <img src="/image/animate/mobile_effects/mvp/mvp.png" alt="" draggable={false} />
+                </div>
+            )}
             <div className="gameover-subtitle">
-                {mode === GameMode.DOUDIZHU
-                    ? `${winnerFaction === Faction.WARM ? '地主' : '农民'}获得胜利`
-                    : mode === GameMode.HUANLE_SHUANG
-                        ? `${winnerFaction === Faction.WARM ? '暖色方' : '冷色方'}获得胜利（对方全员阵亡）`
-                        : `${winnerFaction === Faction.WARM ? '暖色方' : '冷色方'}获得胜利`}
+                {rogueMode
+                    ? `${winnerFaction === Faction.WARM ? '我方' : '敌方'}获得胜利`
+                    : mode === GameMode.DOUDIZHU
+                        ? `${winnerFaction === Faction.WARM ? '地主' : '农民'}获得胜利`
+                        : mode === GameMode.HUANLE_SHUANG
+                            ? `${winnerFaction === Faction.WARM ? '暖色方' : '冷色方'}获得胜利（对方全员阵亡）`
+                            : `${winnerFaction === Faction.WARM ? '暖色方' : '冷色方'}获得胜利`}
             </div>
             <div className="gameover-side">
-                {hotseat ? '本地对战' : `你执${mySideLabel()}`}
+                {rogueMode ? '爬塔战斗' : hotseat ? '本地对战' : `你执${mySideLabel()}`}
             </div>
 
             {myStats && foeStats && (
@@ -105,52 +140,78 @@ export default function GameOverPage() {
                         </thead>
                         <tbody>
                             {STAT_ROWS.map((row) => (
-                                <Fragment key={row.key}>
-                                    <tr>
-                                        <td className="stat-label" title={row.hint}>{row.label}</td>
-                                        <td className={`stat-value ${isWin ? 'win' : ''}`}>{myStats[row.key]}</td>
-                                        <td className="stat-value foe">{foeStats[row.key]}</td>
-                                    </tr>
-                                    {row.key === 'skillUses' && skills.map((skill) => (
-                                        <tr key={`skill-${skill.name}`} className="stat-skill-row">
-                                            <td className="stat-label" title={`${skill.name}发动次数`}>{skill.name}</td>
-                                            <td className="stat-value">{skill.mine}</td>
-                                            <td className="stat-value foe">{skill.foe}</td>
-                                        </tr>
-                                    ))}
-                                </Fragment>
+                                <tr key={row.key}>
+                                    <td className="stat-label" title={row.hint}>{row.label}</td>
+                                    <td className={`stat-value ${isWin ? 'win' : ''}`}>{myStats[row.key]}</td>
+                                    <td className="stat-value foe">{foeStats[row.key]}</td>
+                                </tr>
                             ))}
                         </tbody>
                     </table>
+
+                    {(mySkills.length > 0 || foeSkills.length > 0) && (
+                        // 技能明细左右分栏：两列各自的榜并排，高度只取较长的一侧，
+                        // 不再是「双方技能合一张表、每行一个技能」那样把表格拉长一倍
+                        <div className="battle-skills">
+                            <div className="battle-skills-col">
+                                <div className="battle-skills-head">{mySideLabel()}</div>
+                                {mySkills.length === 0 && <div className="battle-skills-empty">未发动技能</div>}
+                                {mySkills.map((skill) => (
+                                    <div className="battle-skills-row" key={`mine-${skill.name}`}
+                                        title={`${skill.name}发动 ${skill.count} 次`}>
+                                        <span className="battle-skills-name">{skill.name}</span>
+                                        <span className="battle-skills-count mine">{skill.count}</span>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="battle-skills-col foe">
+                                <div className="battle-skills-head">{foeSideLabel()}</div>
+                                {foeSkills.length === 0 && <div className="battle-skills-empty">未发动技能</div>}
+                                {foeSkills.map((skill) => (
+                                    <div className="battle-skills-row" key={`foe-${skill.name}`}
+                                        title={`${skill.name}发动 ${skill.count} 次`}>
+                                        <span className="battle-skills-name">{skill.name}</span>
+                                        <span className="battle-skills-count">{skill.count}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
 
-            {seed !== null && (
+            {!rogueMode && seed !== null && (
                 <div className="gameover-seed">
                     <span>本局种子：{seed}</span>
                     <button className="btn btn-secondary" onClick={copySeed}>{copied ? '已复制' : '复制种子'}</button>
                 </div>
             )}
             <div className="gameover-actions">
-                {matchAlive && (
-                    <button className="btn btn-primary" onClick={() => startRematch()}>再战一局</button>
+                {rogueMode ? (
+                    <button className="btn btn-primary" onClick={continueRogue}>继续</button>
+                ) : (
+                    <>
+                        {matchAlive && (
+                            <button className="btn btn-primary" onClick={() => startRematch()}>再战一局</button>
+                        )}
+                        {matchAlive && !hotseat && (
+                            // 换边沿用本局种子：同一副牌序、只交换冷暖方，胜负差别才归因到座位
+                            <button className="btn btn-secondary"
+                                title={seed !== null ? `换边并沿用种子 ${seed}` : '换边再战'}
+                                onClick={() => startRematch({ swapSide: true, seed: seed ?? undefined })}>换边再战</button>
+                        )}
+                        {matchAlive && seed !== null && (
+                            <button className="btn btn-secondary" title="用本局种子重开，过程与结果与本局完全相同"
+                                onClick={() => startRematch({ seed })}>同种子复现</button>
+                        )}
+                        <button className="btn btn-secondary" onClick={() => {
+                            if (isLocalMatchActive()) exitLocalMatch()
+                            navigate('/')
+                        }}>
+                            返回大厅
+                        </button>
+                    </>
                 )}
-                {matchAlive && !hotseat && (
-                    // 换边沿用本局种子：同一副牌序、只交换冷暖方，胜负差别才归因到座位
-                    <button className="btn btn-secondary"
-                        title={seed !== null ? `换边并沿用种子 ${seed}` : '换边再战'}
-                        onClick={() => startRematch({ swapSide: true, seed: seed ?? undefined })}>换边再战</button>
-                )}
-                {matchAlive && seed !== null && (
-                    <button className="btn btn-secondary" title="用本局种子重开，过程与结果与本局完全相同"
-                        onClick={() => startRematch({ seed })}>同种子复现</button>
-                )}
-                <button className="btn btn-secondary" onClick={() => {
-                    if (isLocalMatchActive()) exitLocalMatch()
-                    navigate('/')
-                }}>
-                    返回大厅
-                </button>
             </div>
         </div>
     )

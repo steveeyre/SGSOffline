@@ -38,9 +38,9 @@ import {
     type OpponentModel,
 } from './ai-pimc'
 import { ismcts, type IsmctsResult } from './ai-ismcts'
-import { leafScore } from './ai-value'
+import { leafScore, valueOf, winProbToScore } from './ai-value'
 import { exportDeckTop, exportMemory, guessHand, importDeckTop, importMemory } from './ai-memory'
-import { exportDeclines, importDeclines } from './public-events'
+import { exportDeclines, exportSurplus, importDeclines, importSurplus } from './public-events'
 import { determinizeUnknown } from './ai-determinize'
 import { bestStealSlot, stealableEquipSlots } from './general-playbook'
 import type { ActionEstimate, PlanKind } from './ai-policy'
@@ -163,8 +163,11 @@ export function applyRespondPatches(
     }
     // 补丁把结论改成另一个具名动作（例如放弃 → 出闪），只处理能直接映射到 cardId 的情形
     if (current.endsWith(':decline') && !best.ruleId.endsWith(':decline')) {
+        // 闪响应没有合法闪可用时（完杀把红色基本牌收走、分敌只许展示过的牌）不能拿
+        // hand[0] 顶替——那是随手一张无关牌，结算层会直接拒
+        const isDodgePending = pendingType === ResponseType.DODGE || pendingType === ResponseType.AOE_DODGE
         const cardId = best.ruleId.endsWith(':card')
-            ? deps.pickDodge(state, targetIndex) ?? g?.hand[0]?.id
+            ? (deps.pickDodge(state, targetIndex) ?? (isDodgePending ? undefined : g?.hand[0]?.id))
             : undefined
         if (cardId) {
             delete payload.action
@@ -267,6 +270,8 @@ function aiChooseUnitRaw(state: GameState, playerId: string): boolean {
 }
 
 export function aiChooseUnit(state: GameState, playerId: string): boolean {
+    // 爬塔按存活座次逐个行动，没有统率三军的行动单元选择
+    if (state.roomId === 'roguelike') return false
     const dc = beginDecision(state, playerId, 'unit')
     const progressed = aiChooseUnitRaw(state, playerId)
     if (progressed) {
@@ -297,14 +302,14 @@ function enemyIndices(state: GameState, playerId: string): number[] {
         .map(({ index }) => index)
 }
 
-/** 结算方向：从施放者出发，让指定一方紧接其后先结算 */
+/** 结算方向：从施放者出发，让指定一方紧接其后先结算（逆时针 = 下标递增） */
 export function pickDirection(state: GameState, casterIndex: number, allyFirst: boolean): 'clockwise' | 'counterclockwise' {
     const alive = state.generals.filter((g) => g.alive)
     const caster = state.generals[casterIndex]
     const i = alive.indexOf(caster)
-    if (!caster || i < 0 || alive.length < 2) return 'clockwise'
+    if (!caster || i < 0 || alive.length < 2) return 'counterclockwise'
     const nextIsAlly = alive[(i + 1) % alive.length].faction === caster.faction
-    return nextIsAlly === allyFirst ? 'clockwise' : 'counterclockwise'
+    return nextIsAlly === allyFirst ? 'counterclockwise' : 'clockwise'
 }
 
 
@@ -375,6 +380,12 @@ function evaluateRollout(state: GameState, faction: Faction): number {
     // 叶节点评估统一交给 ai-value.leafScore；新增特征默认关闭，
     // 打开后才是行为改动，用补丁 leaf_features 做成对 A/B
     const features = experimentOn(faction, 'leaf_features')
+    if (experimentOn(faction, 'value_net')) {
+        // 学出来的胜率模型直接当叶评估：它回答「这个局面赢的概率」，
+        // 结构分回答「差多少血/牌」。两者量纲用 winProbToScore 统一到叶分。
+        // 打开前必须确认：训练集覆盖面与本对局一致，否则这是把偏差接进搜索
+        return winProbToScore(valueOf(state, faction))
+    }
     return leafScore(state, faction, { keepValue: deps.keepValue, equipValue: deps.equipCardValue },
         { endgame: features, tempo: features })
 }
@@ -459,6 +470,7 @@ export function sampleWorld(
     const world = timedClone(state)
     if (!world) return null
     importDeclines(world, exportDeclines(state))
+    importSurplus(world, exportSurplus(state))
     importDeckTop(world, exportDeckTop(state))
     determinizeUnknown(world, playerId, knownIds, seed, belief)
     return world
@@ -509,6 +521,7 @@ export function withSampledWorld(
     try {
         importMemory(clone, exportMemory(state))
         importDeclines(clone, exportDeclines(state))
+        importSurplus(clone, exportSurplus(state))
         importDeckTop(clone, exportDeckTop(state))
         if (!options.world) {
             determinizeUnknown(clone, playerId, knownIds, seed, options.belief === true)

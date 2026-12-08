@@ -131,7 +131,14 @@ function compare(baseline: CaseResult[], current: CaseResult[]): string[] {
 }
 
 const args = process.argv.slice(2)
-const results = CASES.map(runCase)
+// 完整搜索下单局可能要几分钟，之前「长时间无输出」会让人误判成卡死；逐局打一行开始/耗时。
+const results = CASES.map((testCase) => {
+    const started = Date.now()
+    console.log(`[regression] 开始 ${testCase.id}（${testCase.mode} seed=${testCase.seed}）`)
+    const result = runCase(testCase)
+    console.log(`[regression] 完成 ${testCase.id}：胜方 ${result.winner}，${result.steps} 步，耗时 ${((Date.now() - started) / 60000).toFixed(1)} 分钟`)
+    return result
+})
 
 if (args.includes('--write')) {
     mkdirSync(dirname(BASELINE), { recursive: true })

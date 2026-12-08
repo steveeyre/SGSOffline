@@ -4,11 +4,12 @@
  */
 import { Faction, GamePhase, TurnPhase, CardSuit, CardCategory, BasicCardName, TrickCardName, TrickType, EquipSlot, EquipmentCardName, ResponseType } from 'sgsoffline-shared'
 import { pendingCtx } from '../../src/engine/pending-context'
-import { getHandLimit, getAttackRange } from '../../src/engine/game-state'
+import { getHandLimit, getAttackRange, toClientView } from '../../src/engine/game-state'
 import { getGeneralById, BRAWL_POOL_IDS } from '../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, processAutoExecutePending, checkAndOpenNegateWindow, loseHp, triggerQiaojiChoose, tryResetChain, triggerBifa } from '../../src/engine/game-actions'
 import { createLocalMatch, localDeployGenerals, HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { finishJudgePhaseAndContinue, finishTurn, handleDiscard, runTurnStart, enterDiscardPhaseOrSkip, beginActionPhase, startJudgePhase, advanceAfterTurn } from '../../src/engine/turn-manager'
+import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
 import { aiAct } from '../../src/engine/local-ai'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
@@ -267,6 +268,38 @@ console.log('[新增武将：田畴 / 高览 / 崔琰 / 张翼]')
 }
 
 {
+    // 雅俊②直接发起：发动前点好对手与拼点牌，确认后直接进拼点，不再二次问目标
+    const s = build(['cuiyan', 'huatuo', 'sunquan'], ['xiahouyuan', 'guanyu', 'machao'], 920)
+    s.turnSerial = 5
+    const cy = s.generals[3]
+    const ht = s.generals[4]
+    cy.hand = [
+        card('yjd_k', BasicCardName.ATTACK, CardSuit.SPADE, 13),
+        card('yjd_2', BasicCardName.DODGE, CardSuit.HEART, 2),
+    ]
+    cy.gainedCardIdsThisTurn = []
+    ht.hand = [card('yjd_ht', BasicCardName.ATTACK, CardSuit.CLUB, 2)]
+    s.deck = Array.from({ length: 8 }, (_, i) => card('yjd_pin' + i, BasicCardName.DODGE, CardSuit.HEART, 4))
+    beginActionPhase(s, cy)
+    const yjAsk = findPending(s, 'cuiyan_yajun')
+    // 可提前选择的声明只在客户端视图里补（引擎状态保持原样），所以要按视图取
+    const yjView = toClientView(s, HUMAN_PLAYER_ID)
+    const yjViewPending = yjView.pendingResponse
+    const yjCtx = (yjViewPending ? pendingCtx(yjViewPending) : {}) as Record<string, unknown>
+    check('雅俊②：发动询问声明了可选目标与拼点牌',
+        !!yjAsk && !!yjCtx.targetSelectOnActivate && !!yjCtx.cardSelectOnActivate, yjCtx)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [4], cardIds: ['yjd_k'] } as any)
+    check('雅俊②：带目标与拼点牌发动后直接进入拼点',
+        s.pindian?.opponentIndex === 4 && s.pindian?.firstCard?.id === 'yjd_k'
+        && !findPending(s, 'cuiyan_yajun_target'),
+        { pindian: s.pindian, queue: queue(s) })
+    const yjOppPick = s.pendingResponseQueue[0]
+    check('雅俊②：直接进入对方选牌', yjOppPick?.type === ResponseType.SKILL_PICK_CARD
+        && pendingCtx(yjOppPick).pindianStage === 'opponent', queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'yjd_ht' } as any)
+}
+
+{
     // 尊嫡（崔琰）：判定黑色 → 目标摸三张牌
     const s = build(['cuiyan', 'huatuo', 'sunquan'], ['xiahouyuan', 'guanyu', 'machao'], 920)
     s.turnSerial = 5
@@ -368,82 +401,6 @@ console.log('[新增武将：田畴 / 高览 / 崔琰 / 张翼]')
         s.generals[1].equip.weapon?.id)
 }
 
-{
-    // 执义（张翼）：结束阶段选择视为使用本回合用过的基本牌
-    const s = build(['zhangyi', 'huatuo', 'sunquan'], ['xiahouyuan', 'guanyu', 'machao'], 930)
-    s.turnPhase = TurnPhase.TURN_END
-    s.pendingResponseQueue = []
-    const zy = s.generals[3]
-    const gy = s.generals[1]
-    zy.hand = []
-    zy.hp = 4
-    zy.equip.weapon = card('zy_bow', EquipmentCardName.KYLIN_BOW, CardSuit.SPADE, 5,
-        CardCategory.EQUIPMENT, { attackRange: 5 })
-    zy.basicUsedThisTurn = [BasicCardName.ATTACK]
-    s.deck = Array.from({ length: 8 }, (_, i) => card('yy' + i, BasicCardName.DODGE, CardSuit.HEART, 3))
-    finishTurn(s)
-    const yiyiPend = findPending(s, 'zhangyi_yiyi')
-    const yiyiOpts = (pendingCtx(yiyiPend).options ?? []) as { action: string }[]
-    check('执义：任意角色结束阶段会询问', !!yiyiPend, queue(s))
-    check('执义：选项 1 可选择本回合用过的基本牌',
-        yiyiOpts.some(o => o.action === 'use:attack'), yiyiOpts.map(o => o.action))
-    check('执义：选项 2 摸一张牌', yiyiOpts.some(o => o.action === 'draw'), yiyiOpts.map(o => o.action))
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'use:attack' } as any)
-    check('执义：视为使用【杀】须选择目标', !!findPending(s, 'zhangyi_yiyi_target'), queue(s))
-    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 1 } as any)
-    check('执义：视为使用的【杀】进入响应', s.pendingResponseQueue.some(p => p.type === ResponseType.DODGE),
-        queue(s))
-    handleRespond(s, AI_PLAYER_ID, {} as any)
-    check('执义：视为使用的【杀】造成伤害', gy.hp === gy.maxHp - 1, `${gy.hp}/${gy.maxHp}`)
-
-    // 执义：选择摸一张牌
-    const s2 = build(['zhangyi', 'huatuo', 'sunquan'], ['xiahouyuan', 'guanyu', 'machao'], 931)
-    s2.turnPhase = TurnPhase.TURN_END
-    s2.pendingResponseQueue = []
-    const zy2 = s2.generals[3]
-    zy2.hand = []
-    zy2.basicUsedThisTurn = [BasicCardName.DODGE]
-    s2.deck = Array.from({ length: 8 }, (_, i) => card('yy2_' + i, BasicCardName.DODGE, CardSuit.HEART, 3))
-    finishTurn(s2)
-    const yiyiPend2 = findPending(s2, 'zhangyi_yiyi')
-    const yiyiOpts2 = (pendingCtx(yiyiPend2).options ?? []) as { action: string }[]
-    check('执义：只记录到【闪】时没有可视为使用的基本牌',
-        !yiyiOpts2.some(o => o.action.startsWith('use:')), yiyiOpts2.map(o => o.action))
-    const zy2HandBefore = zy2.hand.length
-    handleRespond(s2, HUMAN_PLAYER_ID, { action: 'draw' } as any)
-    check('执义：选择摸一张牌', zy2.hand.length === zy2HandBefore + 1, zy2.hand.length)
-}
-
-{
-    // 执义：原始牌名区分火杀/雷杀；结束阶段不再提供【酒】；火杀伤害带火属性
-    const s = build(['zhangyi', 'huatuo', 'sunquan'], ['xiahouyuan', 'guanyu', 'machao'], 932)
-    s.turnPhase = TurnPhase.TURN_END
-    s.pendingResponseQueue = []
-    const zy = s.generals[3]
-    const xy = s.generals[0]
-    zy.hand = []
-    zy.hp = 4
-    zy.equip.weapon = card('zy_bow2', EquipmentCardName.KYLIN_BOW, CardSuit.SPADE, 5,
-        CardCategory.EQUIPMENT, { attackRange: 5 })
-    zy.basicUsedThisTurn = [BasicCardName.ATTACK, BasicCardName.WINE]
-    zy.basicUsedActualThisTurn = [BasicCardName.FIRE_SLASH, BasicCardName.WINE]
-    xy.hand = []
-    xy.equip.armor = card('xy_vine', EquipmentCardName.VINE, CardSuit.CLUB, 2, CardCategory.EQUIPMENT)
-    s.deck = Array.from({ length: 8 }, (_, i) => card('yy3_' + i, BasicCardName.DODGE, CardSuit.HEART, 3))
-    finishTurn(s)
-    const yiyiPend3 = findPending(s, 'zhangyi_yiyi')
-    const yiyiOpts3 = (pendingCtx(yiyiPend3).options ?? []) as { action: string }[]
-    check('执义：火杀作为独立选项', yiyiOpts3.some(o => o.action === 'use:fire_slash'),
-        yiyiOpts3.map(o => o.action))
-    check('执义：只使用过火杀时不提供普通【杀】选项',
-        !yiyiOpts3.some(o => o.action === 'use:attack'), yiyiOpts3.map(o => o.action))
-    check('执义：已饮酒时不再提供【酒】选项',
-        !yiyiOpts3.some(o => o.action === 'use:wine'), yiyiOpts3.map(o => o.action))
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'use:fire_slash' } as any)
-    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
-    handleRespond(s, AI_PLAYER_ID, {} as any)
-    check('执义：视为使用的火杀对藤甲造成 2 点伤害', xy.hp === xy.maxHp - 2, `${xy.hp}/${xy.maxHp}`)
-}
 
 {
     // 巧变（张郃）：跳过出牌阶段 → 来源 → 获得者 → 具体牌；判定区的牌也能移动
@@ -1370,11 +1327,17 @@ console.log('[乱斗扩充：谋曹爽 / 神刘备]')
     const jyOther = s.generals[0]
     jyOther.chained = false
     jyOther.hand = []
+    // 己方孙权已横置：结营的摸牌只该给己方，敌方被横置只是开战，不该跟着摸牌
+    const jyAlly = s.generals[4]
+    jyAlly.chained = true
+    jyAlly.hand = []
     s.deck = Array.from({ length: 10 }, (_, i) => card('jyd' + i, BasicCardName.PEACH, CardSuit.HEART, 3))
-    finishTurn(s)
+    // 只跑结束阶段：finishTurn 会接着开下一名角色的回合，队友摸牌阶段会混进计数
+    runEndPhaseSkills(s, lb)
     check('结营在结束阶段横置一名其他角色', !!(jyOther.chained as boolean), jyOther.chained)
-    check('结营令已横置的角色各摸一张牌', lb.hand.length === 1 && jyOther.hand.length === 1,
-        `${lb.hand.length}/${jyOther.hand.length}`)
+    check('结营只让己方横置的角色摸一张牌',
+        lb.hand.length === 1 && jyAlly.hand.length === 1 && jyOther.hand.length === 0,
+        `${lb.hand.length}/${jyAlly.hand.length}/${jyOther.hand.length} | ${s.log.slice(-8).map((l: any) => l.text).join(' / ')}`)
 }
 
 console.log('[乱斗扩充：神司马懿 / 界许劭]')

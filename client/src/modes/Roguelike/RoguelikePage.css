@@ -156,7 +156,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 10px;
     max-height: calc(100vh - 180px);
     overflow-y: auto;
 }
@@ -172,21 +172,25 @@
 
 .rl-link {
     fill: none;
-    stroke: var(--edge-dim);
-    stroke-width: 1.5;
+    stroke: rgba(95, 79, 46, 0.5);
+    stroke-width: 1.8;
     stroke-linecap: round;
+    stroke-linejoin: round;
+    /* 杀戮尖塔式点线：小圆点连成路径，而不是实线 / 折线 */
+    stroke-dasharray: 1.6 6.4;
 }
 
 .rl-link.open {
-    stroke: var(--color-gold);
-    opacity: 0.55;
-    stroke-dasharray: 4 4;
+    stroke: var(--color-gold-deep);
+    opacity: 0.9;
+    stroke-dasharray: 1.6 5.6;
 }
 
 .rl-link.past {
     stroke: var(--color-gold-deep);
     stroke-width: 2.2;
-    opacity: 0.9;
+    opacity: 1;
+    stroke-dasharray: none;
 }
 
 .rl-layer {
@@ -222,7 +226,8 @@
     padding: 6px 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: var(--edge-dim);
+    /* 用不透明底色压住底层连线，避免线从卡片里穿过去 */
+    background: var(--color-surface);
     color: var(--color-text-muted);
     cursor: default;
     transition: var(--transition);
@@ -251,7 +256,7 @@
 
 .rl-node.done {
     border-color: var(--color-cool);
-    background: rgba(51, 86, 107, 0.14);
+    background: linear-gradient(rgba(51, 86, 107, 0.14), rgba(51, 86, 107, 0.14)), var(--color-surface);
     color: var(--color-cool);
 }
 
@@ -266,8 +271,12 @@
     color: var(--color-warm-light);
 }
 
-/* 不可达节点退到背景里，玩家一眼看到的是自己这条路径 */
+/* 不可达节点退到背景里，玩家一眼看到的是自己这条路径；卡片底色保持不透明，避免连线透出来 */
 .rl-node.locked {
+    opacity: 1;
+}
+
+.rl-node.locked > * {
     opacity: 0.55;
 }
 
@@ -289,6 +298,66 @@
     font-size: 14px;
     color: var(--color-gold-deep);
     margin-bottom: 6px;
+}
+
+/* 右侧只留一行入口，战法 / 队伍不再随数量把侧栏撑高 */
+.rl-panel-compact {
+    padding: 8px 10px;
+}
+
+.rl-panel-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+    border: none;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+}
+
+.rl-panel-toggle-main {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--color-gold-deep);
+}
+
+.rl-panel-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.rl-panel-more {
+    font-size: 11px;
+    color: var(--color-gold-deep);
+}
+
+.rl-team-modal {
+    width: min(620px, 100%);
+}
+
+.rl-team-list {
+    margin-top: 4px;
+}
+
+.rl-tag {
+    display: inline-block;
+    margin-right: 4px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: rgba(168, 128, 47, 0.1);
+    color: var(--color-gold-deep);
+    cursor: help;
+}
+
+.rl-hover-text {
+    cursor: help;
+    text-decoration: underline dotted rgba(168, 128, 47, 0.45);
+    text-underline-offset: 2px;
 }
 
 .rl-member {
@@ -388,6 +457,54 @@
     border-radius: 999px;
     font-size: 12px;
     background: var(--edge-dim);
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.rl-chip-cat {
+    margin-right: 4px;
+    font-size: 10px;
+    opacity: 0.7;
+}
+
+.rl-chip[data-category='输出'] { border-color: rgba(190, 86, 70, 0.7); }
+.rl-chip[data-category='防御'] { border-color: rgba(86, 122, 170, 0.7); }
+.rl-chip[data-category='续航'] { border-color: rgba(92, 150, 104, 0.7); }
+.rl-chip[data-category='控制'] { border-color: rgba(150, 112, 178, 0.7); }
+.rl-chip[data-category='牌堆'] { border-color: rgba(168, 128, 47, 0.7); }
+.rl-chip[data-category='经济'] { border-color: rgba(180, 158, 96, 0.7); }
+
+.rl-stat-button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.rl-stat-button:hover {
+    border-color: var(--color-gold);
+}
+
+.rl-deck-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 42vh;
+    overflow-y: auto;
+    margin: 10px 0;
+}
+
+.rl-tactic-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.rl-tactic-desc {
+    margin-bottom: 8px;
+    font-size: 14px;
+    line-height: 1.7;
 }
 
 .rl-empty {
@@ -486,6 +603,17 @@
 .rl-option:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+}
+
+.rl-option.sold {
+    opacity: 0.4;
+    filter: grayscale(1);
+    border-color: var(--color-border);
+    box-shadow: none;
+}
+
+.rl-option.sold .rl-option-price {
+    color: var(--color-text-muted);
 }
 
 .rl-option-name {
@@ -668,6 +796,36 @@
 .rl-brief dd {
     margin: 0;
     overflow-wrap: anywhere;
+}
+
+.rl-order-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+
+.rl-order-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.rl-order-btn {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid rgba(95, 79, 46, .5);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--color-gold-deep);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.rl-order-btn:disabled {
+    opacity: .3;
+    cursor: default;
 }
 
 /* ── 焦点可见性 ── */

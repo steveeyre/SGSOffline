@@ -16,7 +16,7 @@ export function bestHp(g: GeneralView): number {
     const cardCount = g.hand.length + Object.values(g.equip).filter(Boolean).length
 
     // 龙魂需要手牌支撑；魂姿在觉醒前以 2 体力为安全线。
-    if (hasSkill(g, 'shenzhaoyun_longhun') && cardCount > 2) return 1
+    if (hasSkill(g, 'zhaoyun_shen_longhun') && cardCount > 2) return 1
     if ((hasSkill(g, 'sunce_hunzi') || hasSkill(g, 'sunce_jie_hunzi')) && !g.awakened) {
         return Math.min(2, max)
     }
@@ -147,7 +147,7 @@ export function damageTriggerValue(g: GeneralView, ctx: DamageContext = {}): num
         // 本回合第一次受伤立即回 1 体力，等于白挨；第二次开始额外失去 1 体力。
         instanceValue += (g.damageTakenThisTurn ?? 0) === 0 ? 14 : -14
     }
-    if (hasSkill(g, 'shanzhaoyun_zhendan')) {
+    if (hasSkill(g, 'zhaoyun_shan_zhendan')) {
         const round = state?.roundState?.roundNumber ?? 0
         if (g.zhendanDisabledRound === undefined || g.zhendanDisabledRound !== round) instanceValue += 5
     }

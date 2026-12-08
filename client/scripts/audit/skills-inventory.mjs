@@ -3,13 +3,14 @@
  * 武将与技能对账清单（只读）。
  *
  * 生成：
- *   docs/audit/inventory.json   完整数据，供后续上游映射与修复队列使用
- *   docs/audit/inventory.md     人读清单
- *   docs/audit/findings.md      首轮静态问题（零实现引用、仅基 id 引用、无 AI 引用等）
+ *   docs/reports/audit/inventory.json   完整数据（`generals` / `findings` 都在这一份里），供后续上游映射与修复队列使用；
+ *   不再生成 inventory.md / findings.md 两份人读视图，README 已按此更新。
  *
  * 口径：
  *   - 武将技能文本以 generals.ts 为准（你的优化版），本脚本不判断对错。
- *   - “实现引用”只统计引擎/模式源码，不含 generals.ts 的定义本身与 _checks/selfplay 等测试。
+ *   - “实现引用”只统计引擎/模式源码，不含 generals.ts 的定义本身。
+ *   - “测试引用”扫 `client/checks/`：该目录整棵树都算测试，不能只按文件名 `_` 前缀判定
+ *     （engine/checks 下的文件恰好都以 `_` 开头才没暴露这个问题，harness 与 modes 用例就不是）。
  *   - 技能 id 的 _jie/_jing 形态归一后，基 id 引用也算引用；但会单独标出“仅基 id 引用”，
  *     因为这类技能可能是靠归一机制复用，也可能是漏了形态分支。
  *   - SEPARATE_BASE_SKILL_IDS 中的 id 是“同名但机制不同”的独立基 id，不参与归一。
@@ -25,7 +26,8 @@ const clientDir = resolve(scriptDir, '../..')
 const repoRoot = resolve(clientDir, '..')
 const engineDir = join(clientDir, 'src/engine')
 const modesDir = join(clientDir, 'src/modes')
-const outDir = join(repoRoot, 'docs/audit')
+const checksDir = join(clientDir, 'checks')
+const outDir = join(repoRoot, 'docs/reports/audit')
 const cacheDir = join(clientDir, 'node_modules/.cache/audit')
 
 mkdirSync(outDir, { recursive: true })
@@ -102,17 +104,26 @@ function isTestFile(name) {
         || /selfplay|report|-check/i.test(name)
 }
 
-const sourceFiles = [...walk(engineDir), ...walk(modesDir)]
+const sourceFiles = [...walk(engineDir), ...walk(modesDir), ...walk(checksDir)]
     .filter((file) => file !== join(engineDir, 'generals.ts'))
-    .map((file) => ({
-        file,
-        rel: relative(clientDir, file).replace(/\\/g, '/'),
-        test: isTestFile(file.split(/[\\/]/).pop()),
-    }))
+    .map((file) => {
+        const rel = relative(clientDir, file).replace(/\\/g, '/')
+        return {
+            file,
+            rel,
+            // checks/ 整棵树是测试用例：这里按路径判断，而不是按文件名前缀
+            test: rel.startsWith('checks/') || isTestFile(file.split(/[\\/]/).pop()),
+        }
+    })
     .map((entry) => ({ ...entry, counts: countTokens(stripComments(readFileSync(entry.file, 'utf8'))) }))
 
 const implFiles = sourceFiles.filter((f) => !f.test)
 const testFiles = sourceFiles.filter((f) => f.test)
+
+/** AI 决策层：`local-ai.ts` / `ai-*.ts`。这里的引用只能算「AI 认识这个技能」，不算规则实现。 */
+function isAiFile(entry) {
+    return /^(local-ai|ai-)/.test(entry.file.split(/[\\/]/).pop())
+}
 
 const registered = new Set()
 const registerRe = /registerSkill(?:Handler|Response|ResponseMatched|Option)\(\s*['"]([a-z0-9_]+)['"]/g
@@ -166,16 +177,29 @@ for (const [pool, ids] of poolEntries) {
 }
 
 // ── 变更日志（你的优化白名单）──────────────────────────────────
+// 原 docs/log/generals-changelog.md 已于 2026-12-06 整段并入根 CHANGELOG.md
+// （「generals.ts 调整记录」一节），这里直接读根文件；只做 includes 匹配，不依赖章节结构。
 
-const changelogPath = join(repoRoot, 'docs/generals-changelog.md')
+const changelogPath = join(repoRoot, 'CHANGELOG.md')
 const changelog = existsSync(changelogPath) ? readFileSync(changelogPath, 'utf8') : ''
+
+/**
+ * 「已确认未实现」登记表：只给人工确认过的技能 id。
+ * 未登记的零规则实现技能会在 findings.md 里单列，防止新缺口静默混进池子。
+ */
+function readUnimplementedRegistry() {
+    const path = join(scriptDir, 'unimplemented-skills.json')
+    if (!existsSync(path)) return new Map()
+    const rows = JSON.parse(readFileSync(path, 'utf8'))
+    return new Map(rows.map((row) => [row.id, row]))
+}
 
 // ── 汇总 ──────────────────────────────────────────────────────
 
 function refsFor(skillId) {
     const base = skillBaseId(skillId)
     const auditBase = auditBaseId(skillId)
-    const makeBucket = () => ({ total: 0, impl: 0, test: 0, ai: 0, files: [] })
+    const makeBucket = () => ({ total: 0, impl: 0, test: 0, ai: 0, rules: 0, files: [] })
     const literal = makeBucket()
     const baseOnly = makeBucket()
     const auditOnly = makeBucket()
@@ -187,7 +211,8 @@ function refsFor(skillId) {
             if (entry.test) bucket.test += n
             else {
                 bucket.impl += n
-                if (/^(local-ai|ai-)/.test(entry.file.split(/[\\/]/).pop())) bucket.ai += n
+                if (isAiFile(entry)) bucket.ai += n
+                else bucket.rules += n
             }
             bucket.files.push({ file: entry.rel, count: n })
         }
@@ -202,6 +227,7 @@ function refsFor(skillId) {
         auditBase,
         normalizationGap: auditBase !== base,
         implRefs: literal.impl + baseOnly.impl,
+        rulesRefs: literal.rules + baseOnly.rules,
         testRefs: literal.test + baseOnly.test,
         aiRefs: literal.ai + baseOnly.ai,
         registered: registered.has(skillId),
@@ -279,6 +305,12 @@ const sameNameDifferentIds = [...byName.entries()]
 const zeroImpl = allSkills.filter((s) => s.implRefs === 0)
 const baseOnly = allSkills.filter((s) => s.literal.impl === 0 && s.baseOnly.impl > 0)
 const noAi = allSkills.filter((s) => s.aiRefs === 0)
+/** 规则实现 0 引用，但 AI 侧（评分表/报价分支）有引用：技能「被认识」却没被结算 */
+const aiOnly = allSkills.filter((s) => s.rulesRefs === 0 && s.implRefs > 0)
+const unimplemented = readUnimplementedRegistry()
+const aiOnlyRegistered = aiOnly.filter((s) => unimplemented.has(s.id))
+// 已登记但只有规则层引用（不是纯 AI 引用）的条目，也照样在 §1.6 列出
+const aiOnlyUnregistered = aiOnly.filter((s) => !unimplemented.has(s.id))
 const normalizationGaps = allSkills.filter((s) => s.normalizationGap)
 const skillsByAuditBase = new Map()
 for (const skill of allSkills) {
@@ -307,6 +339,9 @@ const report = {
         skillsByType: allSkills.reduce((acc, s) => ({ ...acc, [s.type]: (acc[s.type] ?? 0) + 1 }), {}),
         pools: poolCounts,
         zeroImpl: zeroImpl.length,
+        aiOnly: aiOnly.length,
+        aiOnlyUnregistered: aiOnlyUnregistered.length,
+        unimplementedRegistry: unimplemented.size,
         baseOnly: baseOnly.length,
         noAi: noAi.length,
         duplicateDefinitionGroups: duplicateDefinitions.length,
@@ -335,56 +370,6 @@ const report = {
     generals: generalReports,
 }
 
-writeFileSync(join(outDir, 'inventory.json'), JSON.stringify(report, null, 2))
-
-// ── Markdown ─────────────────────────────────────────────────
-
-const mdEscape = (v) => String(v ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ')
-const skillCell = (skills) => skills
-    .map((s) => `${s.name}(${s.implRefs}/${s.testRefs}/${s.aiRefs})`)
-    .join('、')
-
-const lines = []
-lines.push('# 武将与技能盘点（自动生成）')
-lines.push('')
-lines.push(`生成时间：${report.generatedAt}`)
-lines.push('')
-lines.push('> 只读报告。技能文本以 `generals.ts` 为准；本表不判定规则对错，只列“实现引用”分布。')
-lines.push('> 括号内为 `实现引用/测试引用/AI引用`。')
-lines.push('> “变更日志”指该武将在 `docs/generals-changelog.md` 中出现过，可能有你的主动优化或已记录的简化。')
-lines.push('')
-lines.push('## 汇总')
-lines.push('')
-lines.push('| 项 | 数量 |')
-lines.push('| --- | --- |')
-lines.push(`| 武将 | ${report.counts.generals} |`)
-lines.push(`| 技能 | ${report.counts.skills} |`)
-lines.push(`| 池规模 | 经典 ${poolCounts.classic2013} / 平衡 ${poolCounts.balance} / 平衡扩展 ${poolCounts.balance_ext} / 乱斗 ${poolCounts.brawl} |`)
-lines.push(`| 零实现引用技能 | ${report.counts.zeroImpl} |`)
-lines.push(`| 仅基 id 引用技能 | ${report.counts.baseOnly} |`)
-lines.push(`| 无 AI 引用技能 | ${report.counts.noAi} |`)
-lines.push(`| 同 id 重复定义组 | ${report.counts.duplicateDefinitionGroups}（其中定义不同 ${report.counts.duplicateDefinitionConflicts}） |`)
-lines.push(`| 归一化缺口技能 | ${report.counts.normalizationGaps} |`)
-lines.push(`| 同基 id 变体组 | ${report.counts.variantGroups}（其中描述不同 ${report.counts.variantDescriptionConflicts}） |`)
-lines.push(`| 同名不同 id 组 | ${report.counts.sameNameDifferentIds} |`)
-lines.push(`| 变更日志覆盖武将 | ${report.counts.changelogGenerals} |`)
-lines.push('')
-lines.push('说明：`☆` 等由 `GRANTED_SKILL_DEFS` 定义的临时/衍生技能不在武将技能栏内，未计入本表。')
-lines.push('')
-lines.push('## 武将清单')
-lines.push('')
-lines.push('| 武将 | 形态 | 池 | 体力 | 技能（实现/测试/AI） | 变更日志 |')
-lines.push('| --- | --- | --- | --- | --- | --- |')
-for (const general of generalReports) {
-    lines.push(`| ${mdEscape(general.name)} \`${general.id}\` | ${general.declaredForm} | ${general.pools.join('/') || '—'} | ${general.hp} | ${mdEscape(skillCell(general.skills))} | ${general.changelogHit ? '有' : '—'} |`)
-}
-lines.push('')
-lines.push('## 池完整性问题')
-lines.push('')
-if (poolProblems.length === 0) lines.push('未发现。')
-else for (const problem of poolProblems) lines.push(`- ${problem}`)
-lines.push('')
-writeFileSync(join(outDir, 'inventory.md'), lines.join('\n'))
 
 // ── findings ─────────────────────────────────────────────────
 
@@ -403,6 +388,40 @@ findings.push('')
 if (zeroImpl.length === 0) findings.push('未发现。')
 for (const skill of zeroImpl) {
     findings.push(`- ${skill.generalName} \`${skill.generalId}\` / ${skill.name} \`${skill.id}\` (${skill.type})`)
+}
+findings.push('')
+
+findings.push('## 1.5 只有 AI 引用、没有规则实现')
+findings.push('')
+findings.push('技能 id 只出现在 AI 侧（`SKILL_SCORE` 评分表、报价分支），引擎/模式源码里没有任何结算代码。')
+findings.push('这类技能在自对弈里「被 AI 认识」，但实际效果不会发生——`implRefs > 0` 会掩盖它。')
+findings.push('')
+findings.push(`未登记：${aiOnlyUnregistered.length} 条。`)
+findings.push('')
+for (const skill of aiOnlyUnregistered) {
+    findings.push(`- **未登记** [${skill.type}] ${skill.generalName} \`${skill.generalId}\` / ${skill.name} \`${skill.id}\`（AI ${skill.aiRefs} 次）`)
+}
+findings.push('')
+if (aiOnlyUnregistered.length > 0) {
+    findings.push('> 未登记条目必须先确认口径：要么补实现，要么写进 `client/scripts/audit/unimplemented-skills.json`。')
+    findings.push('')
+}
+
+findings.push('## 1.6 已登记的未实现技能')
+findings.push('')
+findings.push('人工确认过「当前没有结算实现」的技能，登记在 `client/scripts/audit/unimplemented-skills.json`。')
+findings.push('登记不等于可以长期不修：条目里的「待确认」写清缺哪一段流程，补实现时按它逐条销账。')
+findings.push('')
+const registryRows = [...unimplemented.values()]
+if (registryRows.length === 0) findings.push('未登记。')
+const skillById = new Map(allSkills.map((s) => [s.id, s]))
+for (const row of registryRows) {
+    const skill = skillById.get(row.id)
+    const refs = skill
+        ? `规则 ${skill.rulesRefs} / AI ${skill.aiRefs} / 测试 ${skill.testRefs}`
+        : '**技能 id 已不存在（登记过期）**'
+    findings.push(`- \`${row.id}\`（${row.name}，${row.generalId}）：${refs}`)
+    findings.push(`  - 待确认：${row.note}`)
 }
 findings.push('')
 
@@ -485,8 +504,9 @@ for (const skill of zeroImplNoChangelog) {
 }
 findings.push('')
 
-writeFileSync(join(outDir, 'findings.md'), findings.join('\n'))
+report.findings = findings
+writeFileSync(join(outDir, 'inventory.json'), JSON.stringify(report, null, 2))
 
 console.log(`inventory: ${report.counts.generals} generals / ${report.counts.skills} skills`)
 console.log(`zeroImpl=${report.counts.zeroImpl} baseOnly=${report.counts.baseOnly} normalizationGaps=${report.counts.normalizationGaps} noAi=${report.counts.noAi} duplicateDefs=${report.counts.duplicateDefinitionGroups} (conflicts=${report.counts.duplicateDefinitionConflicts}) variantGroups=${report.counts.variantGroups} (descConflicts=${report.counts.variantDescriptionConflicts})`)
-console.log(`written: docs/audit/inventory.{json,md}, docs/audit/findings.md`)
+console.log(`written: ${outDir.replace(/\\/g, "/")}/inventory.json（findings 在 JSON 的 findings 字段，不再产出 md 视图）`)

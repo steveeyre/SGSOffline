@@ -217,7 +217,7 @@ function exactAoeAnswer(g: GeneralView, kind: 'barbarians' | 'arrows', state: Ga
         if (g.hand.some((c) => c.name === BasicCardName.DODGE)) return true
         if (hasSkill(g, 'zhaoyun_longdan') && g.hand.some(isSlashCard)) return true
         if (hasSkill(g, 'zhenji_qingguo') && g.hand.some(isBlackCard)) return true
-        if (hasSkill(g, 'shenzhaoyun_longhun') && g.hand.some((c) => c.suit === CardSuit.CLUB)) return true
+        if (hasSkill(g, 'zhaoyun_shen_longhun') && g.hand.some((c) => c.suit === CardSuit.CLUB)) return true
         return false
     }
     if (g.hand.some(isSlashCard)) return true
@@ -252,7 +252,7 @@ function conversionAnswerChance(
         if (hasSkill(g, 'zhenji_qingguo')) {
             add(knownRate(isBlackCard, known.length * 0.5 + unknown * 0.5))
         }
-        if (hasSkill(g, 'shenzhaoyun_longhun')) {
+        if (hasSkill(g, 'zhaoyun_shen_longhun')) {
             add(knownRate((c) => c.suit === CardSuit.CLUB, known.length * 0.25 + unknown * 0.25))
         }
     } else {

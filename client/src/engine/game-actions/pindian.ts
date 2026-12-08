@@ -15,6 +15,7 @@ import type { ResponseHandler } from '../skill-registry'
 import { askPickCard } from './responses/shared'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { notifyDelayedPindianStashed } from './delayed-pindian-hooks'
+import { resolveBianmei, resolveJuanwang } from './brawl43-skills'
 
 
 /** 拼点流程用到的 index.ts 结算函数（伤害、虚拟杀、修备收益等） */
@@ -235,8 +236,33 @@ export function pindianStart(
     return true
 }
 
-/** 拼点发起方的选牌提示（酣战确认后继续） */
-export function pushPindianInitiatorPick(state: GameState, initiator: GeneralInstance, opponent: GeneralInstance, skillName: string): void {
+/**
+ * 发起方在界面上已经点好拼点牌时用这个入口（雅俊 / 诱进）：跳过发起方选牌，
+ * 直接从对方选牌开始。牌必须是发起方手里的牌，否则返回 false 让调用方回落到旧流程。
+ */
+export function pindianStartWithCard(
+    state: GameState,
+    initiator: GeneralInstance,
+    opponent: GeneralInstance,
+    skillId: string,
+    skillName: string,
+    initiatorCardId: string,
+): boolean {
+    if (initiator === opponent) return false
+    if (opponent.hand.length === 0) return false
+    const initiatorCard = initiator.hand.find(c => c.id === initiatorCardId)
+    if (!initiatorCard) return false
+    state.pindian = {
+        initiatorIndex: indexOfGeneral(state, initiator),
+        opponentIndex: indexOfGeneral(state, opponent),
+        skillId, skillName, stage: 'opponent', firstCard: initiatorCard,
+        extra: { pindianStartTail: true },
+    }
+    continuePindianStart(state)
+    return true
+}
+
+/** 拼点发起方的选牌提示（酣战确认后继续） */export function pushPindianInitiatorPick(state: GameState, initiator: GeneralInstance, opponent: GeneralInstance, skillName: string): void {
     const pool = pindianPoolOf(state, initiator)
     const useEquip = state.pindian?.extra?.xiubei === true && equipCardsOf(initiator).length > 0
     askPickCard(state, initiator, 'pindian', skillName,
@@ -332,6 +358,15 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
     }
 
     switch (pin.skillId) {
+        // 捐往（张嶷）/ 辩眉（马伦）
+        case 'zhangni_juanwang': {
+            resolveJuanwang(state, initiator, opponent, initiatorCard, opponentCard, won)
+            break
+        }
+        case 'malun_bianmei': {
+            resolveBianmei(state, initiator, opponent, initiatorCard, opponentCard, won)
+            break
+        }
         // 专对（秦宓）：拼点赢则此【杀】对其无效 / 其不能使用【闪】响应
         case 'qinmi_zhuandui_def':
         case 'qinmi_zhuandui_atk': {
@@ -354,6 +389,46 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         }
         case 'xunyu_quhu': {
             // 引用的 skillId 实际由上下文传入（见 handleUseSkill）
+            break
+        }
+        case 'diaochan_sp_sizhi': {
+            // 死志（SP貂蝉）：赢且拼点牌为红色才结束；否则摸两张再拼（重复由选目标询问接管）。
+            // 没赢次数记在本回合，结束阶段由 turn-end-phase 结算失去体力。
+            const szRedWin = won && (initiatorCard.suit === CardSuit.HEART || initiatorCard.suit === CardSuit.DIAMOND)
+            initiator.sizhiTurn = state.turnSerial
+            if (!won) initiator.sizhiFailCount = (initiator.sizhiFailCount ?? 0) + 1
+            if (szRedWin) {
+                addLog(state, `【${getGeneralName(initiator)}】【死志】拼点赢且拼点牌为红色，本次流程结束`)
+                break
+            }
+            const szSelfIdx = state.generals.indexOf(initiator)
+            const szFoes = state.generals
+                .map((g, idx) => ({ g, idx }))
+                .filter(({ g, idx }) => g.alive && idx !== szSelfIdx && g.hand.length > 0)
+                .map(({ idx }) => idx)
+            if (!initiator.alive) break
+            const szCanDraw = initiator.hand.length > 0 || state.deck.length > 0
+            if (!szCanDraw || szFoes.length === 0) {
+                addLog(state, '【死志】无法继续拼点，本次流程结束')
+                break
+            }
+            const szDrawn = drawForGeneral(state, initiator, 2)
+            initiator.hand.push(...szDrawn)
+            addLog(state, `【${getGeneralName(initiator)}】【死志】重复流程，摸${szDrawn.length}张牌`)
+            if (initiator.hand.length === 0 || szFoes.length === 0) {
+                addLog(state, '【死志】无法继续拼点，本次流程结束')
+                break
+            }
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_CHOOSE_TARGET,
+                targetGeneralIndex: szSelfIdx,
+                context: {
+                    skillId: 'diaochan_sp_sizhi_target',
+                    skillName: '死志',
+                    description: '选择一名有手牌的其他角色拼点（赢且拼点牌为红色则流程结束）',
+                    candidateIndices: szFoes,
+                },
+            })
             break
         }
         case 'xunyu_sp_huice': {

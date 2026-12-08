@@ -84,6 +84,10 @@ console.log('[张裕：相谶 / 命定]')
     const handBefore3 = zy3.hand.length
     zy3.hp = 1
     loseHp(s3, zy3, 1)
+    check('命定：濒死先询问是否发动，不自动接管',
+        !!findPending(s3, 'zhangyu_mingding') && zy3.hp <= 0 && !zy3.zhangyuImmune,
+        `${zy3.hp}/${(s3.pendingResponseQueue ?? []).length}`)
+    handleRespond(s3, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('命定：濒死后体力回到 1', zy3.hp === 1, zy3.hp)
     check('命定：开启伤害免疫', zy3.zhangyuImmune === true, zy3.zhangyuImmune)
     check('命定：失去相谶', !hasSkill(zy3, 'zhangyu_xiangchen'), hasSkill(zy3, 'zhangyu_xiangchen'))

@@ -88,7 +88,7 @@ export interface PairPickState {
 export interface RoundState {
     /** 当前大回合编号（从 1 开始） */
     roundNumber: number
-    /** 先手方（冷色方决定，暖主保护轮时暖色方自动先手） */
+    /** 先手方（由冷色方的先手/让先选择确定，之后保持不变） */
     firstMover: Faction
     /** 是否让先（冷色方选择让先→暖色方永久先手） */
     yieldedFirst?: boolean
@@ -131,6 +131,12 @@ export interface SpecialActionRule {
     limit?: number
     /** 该角色不参与常规座次，只通过插入行动行动 */
     excludeFromSeats?: boolean
+    /**
+     * 插入行动结束后的返回座次（引擎维护）。
+     * 纯座次模式下必须回到触发插入的常规角色下标，再从该下标继续推进；
+     * 否则会从插入角色的下标继续跳，整条座次顺序会错位。
+     */
+    returnIndex?: number
 }
 
 /** 武将池版本：决定本局可选武将，也决定“从将池抽取技能/武将”类技能的取值范围 */
@@ -159,8 +165,8 @@ export interface GameState {
     pairHumanSide?: Faction
 
     players: Record<string, Player>
-    warmPlayerId: string
-    coolPlayerId: string
+    /** 各阵营当前的操作玩家 id（本地玩家 / AI / 热座） */
+    factionPlayerIds: Record<Faction, string>
 
     pickState?: GeneralPickState
     deployState?: DeployState
@@ -169,6 +175,15 @@ export interface GameState {
 
     deck: Card[]
     discard: Card[]
+    /** 本回合开始时弃牌堆的牌 id 快照（远虑 / 赈济：判断「本回合进入弃牌堆的牌」） */
+    turnDiscardBaseline?: string[]
+    /**
+     * 开局牌堆构成（总张数 + 按牌型统计的张数）。
+     * AI 用它估计“未知牌里还剩几张杀/闪/桃/无懈”，必须按本局实际牌堆来，
+     * 156 统率、160 军争（欢乐成双/斗地主）、108 标准、肉鸽自定义牌堆各不相同。
+     * 缺省时由 `deck-meta.ts` 按模式回退。
+     */
+    deckMeta?: { size: number; counts: Record<string, number> }
 
     // 回合状态
     turnPhase: TurnPhase
@@ -296,6 +311,14 @@ export interface GameState {
     fx?: FxEvent[]
     /** 本局累计战绩（赛后统计） */
     battleStats?: BattleStats
+
+    /**
+     * 用牌拦截钩子已经问过的技能（「这张牌 + 这批钩子下标」）。
+     *
+     * 续跑（带 `__xxxResume` 重新进入 dispatchCardUse）时保留：同一张牌的一次使用链里，
+     * 每个拦截钩子最多接管一次；否则佐定与伏枭会互相把对方再触发一次，直到步数耗尽。
+     */
+    cardUseInterceptAsked?: { cardId: string; hooks: number[] }
 }
 
 /** 单方（暖/冷）的本局累计战绩 */
@@ -366,6 +389,8 @@ export interface NegateWindowClientView {
     isCurrentlyNegated: boolean
     anyoneHasNegate: boolean
     startedAt: number
+    /** 最后一名打出【无懈可击】的座位（用于面板区分“己方/对方”） */
+    lastNegateByIdx?: number
 }
 
 // ─────────────────────────────────────────────────────────────

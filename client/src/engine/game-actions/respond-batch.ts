@@ -19,12 +19,13 @@ import { applyNegateResolvedHooks } from '../rule-hooks'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
 import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason } from './base'
-import { askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
+import { askJizhiAfterNegate, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { maybeLiubaLiuzhuanMark } from './brawl16-skills'
-import { maybeShanzhujunJujiang } from './new-brawl-skills'
+import { maybeZhujunShanJujiang } from './new-brawl-skills'
 import { maybeZhangliaoMouTuxi } from './brawl9-skills'
+import { runCardGainHooks } from './card-gain-hooks'
 import { handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
-import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TurnPhase, C2S_UseSkill } from 'sgsoffline-shared'
+import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, C2S_UseSkill } from 'sgsoffline-shared'
 
 interface TrickCaseArgs {
     state: GameState
@@ -217,7 +218,7 @@ export function handleNegateRespondImpl(
     if (!nw) return { error: '当前没有无懈可击询问' }
 
     // ── 穷途（闪张郃）：视为使用【无懈可击】并摸一张牌 ──
-    if (data.skillId === 'shanzhanghe_qiongtu' && !data.cardId) {
+    if (data.skillId === 'zhanghe_shan_qiongtu' && !data.cardId) {
         const general = state.generals[data.generalIndex]
         if (!general || !general.alive) return { error: '武将不存在或已阵亡' }
         if (general.playerId !== playerId) return { error: '不能操作对方武将' }
@@ -369,7 +370,7 @@ export function handleNegateRespondImpl(
         const kanpoPlay = card.name !== TrickCardName.NEGATE && hasSkill(general, 'wolong_kanpo')
             && (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB)
         const longhunNegate = card.name !== TrickCardName.NEGATE && !kanpoPlay
-            && hasSkill(general, 'shenzhaoyun_longhun') && card.suit === CardSuit.SPADE
+            && hasSkill(general, 'zhaoyun_shen_longhun') && card.suit === CardSuit.SPADE
         if (card.name !== TrickCardName.NEGATE && !kanpoPlay && !longhunNegate) return { error: '此牌不是无懈可击' }
         if (blockedByQianxi(general, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
 
@@ -381,6 +382,21 @@ export function handleNegateRespondImpl(
         checkMingzhe(state, general, card)
         if (kanpoPlay) addLog(state, `【${getGeneralName(general)}】发动【看破】，将${cardFullName(card)}当【无懈可击】使用`)
         if (longhunNegate) addLog(state, `【${getGeneralName(general)}】发动【龙魂】，将${cardFullName(card)}当【无懈可击】打出`)
+
+        // 集智：无懈可击本身是普通锦囊，但这条响应分支不经过 handleUseCard，
+        // 不在这里单独触发就会漏摸。看破/龙魂把别的牌当无懈属于“转化”，界黄月英不计。
+        // 集智：无懈可击本身是普通锦囊，但这条响应分支不经过 handleTrickCard 的用牌流程，
+        // 单独询问是否摸牌。看破/龙魂把别的牌当无懈属于“转化”，界黄月英不计。
+        const negateAsTrick: Card = {
+            ...playedCard,
+            trickType: playedCard.trickType ?? TrickType.INSTANT,
+            virtual: kanpoPlay || longhunNegate || playedCard.virtual,
+        }
+        if (negateAsTrick.trickType === TrickType.INSTANT
+            && hasSkill(general, 'huangyueying_jizhi')
+            && (general.generalId !== 'huangyueying_jie' || !negateAsTrick.virtual)) {
+            askJizhiAfterNegate(state, general)
+        }
 
         const cardCounter = nw.isCurrentlyNegated
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
@@ -433,9 +449,12 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
     const { state, general, card, targets, triggerJizhi, isBlackCard, aoeExclude, extra } = a
     addLog(state, `【${getGeneralName(general)}】使用${cardFullName(card)}`)
 
-    const direction = state.mode === GameMode.HUANLE_SHUANG
+    // 群体锦囊从使用者开始按逆时针结算；只有统率三军允许改选方向
+    const fixedDirection = (state.mode !== undefined && state.mode !== GameMode.CLASSIC)
+        || state.roomId === 'roguelike'
+    const direction = fixedDirection
         ? 'counterclockwise'
-        : ((extra?.direction as string) || 'clockwise')
+        : ((extra?.direction as string) || 'counterclockwise')
     let others: GeneralInstance[] = (getDirectionalTargets(state, general, direction) as GeneralInstance[]).filter(t => t.alive)
     if (aoeExclude.length > 0) {
         others = others.filter(t => !aoeExclude.includes(state.generals.indexOf(t)))
@@ -1382,10 +1401,12 @@ export function noteGainedHandCards(state: GameState): void {
         maybeLiubaLiuzhuanMark(state, owner, added)
         const claim = claimDeckDraws(state, owner, added)
         // 拒降（闪朱儁）：摸牌阶段外获得牌后，可弃置之
-        maybeShanzhujunJujiang(state, owner,
+        maybeZhujunShanJujiang(state, owner,
             added.map(id => owner.hand.find(c => c.id === id)).filter((c): c is Card => !!c))
         // 突袭（谋张辽）：你的回合内获得牌后（不因此技能），限两次
         maybeZhangliaoMouTuxi(state, owner, added)
+        // 获得牌钩子（萦香等）：其他角色从某人处获得牌（顺手牵羊 / 突袭 / 装备区被拿走等）
+        if (prevOwn) runCardGainHooks(state, owner, added, prevOwn, curOwn)
         // 同一张牌从队友手牌/装备区进入该角色手牌：交给队友的牌
         let transferred = 0
         const enyuanDonors = new Map<number, number>()
@@ -1434,3 +1455,4 @@ export function noteGainedHandCards(state: GameState): void {
             '你的手牌被其他角色获得：手牌数小于体力值，摸一张牌？')
     }
 }
+

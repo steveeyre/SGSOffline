@@ -1247,6 +1247,9 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             return
         },
 
+        // 蹈节（族荀彧 / 族荀攸 / 族荀采 / 族荀谌）：同名同文本，共用同一份结算
+        'xunyu_zu_daojie': xunyouZuDaojieOption,
+
         // xunyou_zu_daojie / xuncai_zu_daojie / xunchen_zu_daojie：共用一份实现
         'caoshuang_mou_fudou': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
@@ -1496,7 +1499,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
 
         // ── 镇胆（闪赵云）：将一张非基本手牌当任意基本牌使用
 
-        'shanzhaoyun_zhendan_declare': (state, general, pending, action) => {
+        'zhaoyun_shan_zhendan_declare': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
@@ -1996,6 +1999,10 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         'xuncai_zu_daojie': xunyouZuDaojieOption,
 
         'xunchen_zu_daojie': xunyouZuDaojieOption,
+
+        'xunshi_zu_daojie': xunyouZuDaojieOption,
+        'xunshu_zu_daojie': xunyouZuDaojieOption,
+        'xunguan_zu_daojie': xunyouZuDaojieOption,
 
         // ── 评鉴（界许劭）：获得一名“访客”的技能，然后二选一移去“访客”
 

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const clientDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const upstreamDir = process.argv[2] ?? 'C:/softwares/games/QSanguosha2026-11/lua/ai'
-const outFile = process.argv[3] ?? join(clientDir, '..', 'docs', 'audit', 'upstream-ai-coverage.md')
+const outFile = process.argv[3] ?? join(clientDir, '..', 'docs', 'reports', 'audit', 'upstream-ai-coverage.md')
 const cacheDir = join(clientDir, 'node_modules', '.cache')
 const cacheFile = join(cacheDir, 'upstream-inventory-data.cjs')
 

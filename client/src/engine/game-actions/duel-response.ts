@@ -11,7 +11,7 @@ import { getGeneralName } from '../generals'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import { currentRound, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
 import { wanshaSpAllowsSlash } from './brawl12-skills'
-import { chainGeneral, dealDamage } from './damage'
+import { chainGeneral, checkMingzhe, dealDamage } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 
 /** 决斗响应用到的 index.ts 私有函数 */
@@ -59,6 +59,7 @@ export function handleDuelResponse(
     }
     // ── 镇胆①（闪赵云）：非基本手牌当【杀】打出
     if (data.action === 'zhendan') {
+        const zdCard = data.cardId ? targetGeneral.hand.find((c) => c.id === data.cardId) : undefined
         const outcome = deps.applyZhendanRespond(state, targetGeneral, data.cardId, BasicCardName.ATTACK)
         if (outcome) return outcome
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
@@ -84,6 +85,8 @@ export function handleDuelResponse(
                 },
             })
         }
+        // 镇胆打出的实体牌也是“回合外打出红色牌”
+        if (zdCard) checkMingzhe(state, targetGeneral, zdCard)
         return
     }
     // ── 玄注（陆凯·阳）：置一张牌，视为使用【杀】
@@ -277,6 +280,8 @@ export function handleDuelResponse(
                 },
             })
         }
+        // 乘变打出的实体手牌也是“回合外打出红色牌”
+        checkMingzhe(state, targetGeneral, card)
         return
     }
     if (data.cardId) {
@@ -352,6 +357,9 @@ export function handleDuelResponse(
         }
     }
     if (playedSlash) {
+        // 明哲（诸葛瑾/诸葛瑾）：决斗中打出红色【杀】也是“回合外打出红色牌”，
+        // 补在这里而不是牌离手处，避免询问被后面的 shift/unshift 顶掉
+        checkMingzhe(state, targetGeneral, playedSlash)
         noteExpansionCardUsed(state, targetGeneral, playedSlash, [], undefined, true)
         deps.markPlayedBasic(targetGeneral, playedSlash)
         // 冲阵（SP赵云）：以【龙胆】将【闪】当【杀】打出后

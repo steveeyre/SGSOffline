@@ -26,6 +26,8 @@ import { maybeZhaoyunJieJiezhan } from './game-actions/brawl19-skills'
 import { maybeWangchenAnranStart } from './game-actions/brawl20-skills'
 import { maybeGuanyuSpWushengPhaseStart } from './game-actions/brawl22-skills'
 import { maybeGuojiaMouTiandu } from './game-actions/brawl26-skills'
+import { maybeDangchenActionStart } from './game-actions/brawl28-skills'
+import { maybeXingzuoStart } from './game-actions/ruanyu-skills'
 import { isWithinDistanceOne } from './game-actions/base'
 
 /** 独锋废除装备栏的顺序（武器/防具/+马/-马） */
@@ -112,6 +114,15 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     state.actionPhaseSerial = (state.actionPhaseSerial ?? 0) + 1
     // 移荣（族吴苋）：每阶段限两次，进入新的出牌阶段即重新计数
     general.yirongUsesPhase = 0
+    // 「出牌阶段限一次」的裸布尔标记必须在这里重置，否则额度跟着整局走：
+    // 扫奸（阳球）原来只在首次发动时置 true，再没有任何地方清掉，等于整局一次；
+    // 佐练（蔡瑁）原先只在回合开始时重置，额外出牌阶段（殿军/贵相/观微）拿不到第二次。
+    general.saojianUsed = false
+    general.zuolianUsesPhase = 0
+    // 醉锋（谋周瑜）/ 振翼（势赵云）/ 尊谏（星诸葛瑾）：都按「每个出牌阶段」重置
+    general.zuifengUsesPhase = 0
+    general.zhenyiUsesPhase = 0
+    general.zunjianSuitsPhase = []
     // 神速（界夏侯渊）：未选①时跳过出牌阶段，此刻消费标记
     if (general.shensuSkipActionPending) {
         general.shensuSkipActionPending = false
@@ -195,6 +206,10 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     general.gongqiSuit = undefined
     // 雄进（星董卓）：出牌阶段开始时（自己① / 他人②，各自每轮限一次）
     maybeXiongjinActionStart(state, general)
+    // 荡尘（星丁奉）：出牌阶段开始时的询问（每个阶段一次，用阶段键去重）
+    maybeDangchenActionStart(state, general)
+    // 兴作（阮瑀）：出牌阶段开始时观看牌堆底三张，可用手牌替换
+    maybeXingzuoStart(state, general)
 
     // 龙怒（神刘备·转换技，锁定）：出牌阶段开始时切换形态
     // 阳：失去1点体力并摸“已损失体力值”张牌，本阶段红色手牌当火【杀】且无距离限制
@@ -333,8 +348,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     }
 
     // 突围（闪张辽）：魏势力技，出牌阶段开始时，可获得攻击范围内任意角色各一张牌
-    if (hasSkillById(general, 'shanzhangliao_tuwei')
-        && skillKingdomAllowed(general, 'shanzhangliao_tuwei')) {
+    if (hasSkillById(general, 'zhangliao_shan_tuwei')
+        && skillKingdomAllowed(general, 'zhangliao_shan_tuwei')) {
         const twTargets = state.generals.filter(g => g.alive && g !== general
             && getAttackRange(general, g, state.generals).inRange
             && (g.hand.length > 0 || Object.values(g.equip).some(Boolean) || g.judgeZone.length > 0))
@@ -343,7 +358,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
                 context: {
-                    skillId: 'shanzhangliao_tuwei',
+                    skillId: 'zhangliao_shan_tuwei',
                     skillName: '突围',
                     description: '获得攻击范围内任意角色各一张牌；回合结束时，其中本回合未受到伤害的角色各获得你一张牌',
                 },

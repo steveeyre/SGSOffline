@@ -12,6 +12,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
+import { registerDamageAftershock } from './damage-aftershock'
 import { askSkill, drawForGeneral } from './damage'
 
 const draw = (state: GameState, general: GeneralInstance, n: number): number => {
@@ -153,3 +154,14 @@ export function noteXujingSpCaixiaCardUsed(general: GeneralInstance): void {
     if ((general.caixiaRemaining ?? 0) <= 0) return
     general.caixiaRemaining = (general.caixiaRemaining ?? 0) - 1
 }
+
+// 「伤害后·目标存活」锚点（沿用 damage.ts 原位置的顺序）：赏誉 10 → 才瑕(目标) 20 → 才瑕(来源) 30
+registerDamageAftershock('afterDamageAlive', 10, ({ state, attacker, damageCardId }) => {
+    maybeXujingShangyuDamage(state, attacker, damageCardId)
+})
+registerDamageAftershock('afterDamageAlive', 20, ({ state, target }) => {
+    maybeXujingSpCaixia(state, target)
+})
+registerDamageAftershock('afterDamageAlive', 30, ({ state, attacker, target }) => {
+    if (attacker && attacker !== target) maybeXujingSpCaixia(state, attacker)
+})

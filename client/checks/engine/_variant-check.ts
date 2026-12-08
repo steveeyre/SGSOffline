@@ -4,15 +4,14 @@
  * `_skill-id-check.ts` 管用法侧：源码里写出的字符串必须是已知技能 id。
  * 本文件管定义侧：技能 id 的形状、归属与归一是否自洽。
  *
- * 起因是文聘【镇卫】(docs/audit/confirmed-findings.md F-001)：变体技能被写成
- * `wenpin_zhenwei_jing`（后缀形式），而 `skillBaseId` 只认中缀 `_jie_/_jing_`，
- * 于是该 id 不参与归一，同时命中普通文聘的转移实现，两个不同技能被串在一起。
- * 当时没有任何检查会失败：tsc 不查字符串，跑一遍自对弈也不一定触发。
+ * 变体技能只写在中缀：写成后缀 `wenpin_zhenwei_jing` 不会被 `skillBaseId` 归一，
+ * 还会命中基武将的转移实现，两个不同技能被串在一起。这类错误 tsc 查不出、
+ * 自对弈也不一定触发，只能靠下面的硬规则拦住。
  *
  * 三条硬规则：
  *   A. 技能 id 不得以 `_jie` / `_jing` 结尾。变体形态必须写成 `<武将>_jie_<技能>`。
- *   B. 同一技能 id 被多名武将定义时，文本必须完全一致；否则就是 F-003 那种
- *      「后定义被静默丢弃、文本遮蔽」，玩家看到的是没生效的那份描述。
+ *   B. 同一技能 id 被多名武将定义时，文本必须完全一致；否则后定义被静默丢弃、
+ *      文本遮蔽，玩家看到的是没生效的那份描述。
  *   C. 归一后的基 id 必须真实存在。变体武将的独有技能（基武将没有这个技能）
  *      会归一到幽灵 id，而 `ALL_SKILL_IDS` 会把幽灵 id 收进合法集合，
  *      结果是写错成基 id 的代码永远 false 却通不过任何检查。这类 id 必须
@@ -22,6 +21,8 @@
  */
 import { GENERALS, GRANTED_SKILL_DEFS, ALL_SKILL_IDS, SEPARATE_BASE_SKILL_IDS, skillBaseId } from '../../src/engine/generals'
 import { check, finishChecks } from '../harness'
+import { VARIANT_TEXT_DIFFS } from './_variant-text-data'
+import { classifyVerdict, hashDesc } from './_variant-text-util'
 
 /**
  * 变体武将的独有技能：基武将并没有同名技能，不存在可复用的实现。
@@ -31,7 +32,7 @@ import { check, finishChecks } from '../harness'
  * 而不是让归一函数悄悄制造一个永远不触发的合法 id。
  *
  * 新增条目时要回答一个问题：这个技能真的没有基实现吗？如果基武将也有同名
- * 技能、只是文本不同，那正确做法是改用基 id 共享实现（并像 F-001 那样逐条确认差异）。
+ * 技能、只是文本不同，那正确做法是改用基 id 共享实现，并逐条确认差异。
  */
 const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     'caocao_jie_qingzheng', 'caocao_jie_shuzhi',
@@ -47,6 +48,8 @@ const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     'dianwei_jie_ninge', 'dianwei_jie_qiangxi',
     'diaochan_jie_lihun', 'diaochan_jie_qiaoji',
     'ganning_jie_fenwei',
+    // 普济只有界华佗有（本体华佗没有同名技能）
+    'huatuo_jie_puji',
     'guanyu_jie_yijue',
     'guotu_jie_jigong', 'guotu_jie_shifei',
     'jiangwan_jing_shengxi', 'jiangwan_jing_shoucheng', 'jiangwan_jing_jincui',
@@ -61,7 +64,7 @@ const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     'xuchu_jie_luoyi',
     'xushao_jie_yingmen',
     'zhanghe_jing_qiaobian',
-    'zhangyi_jing_dianjun', 'zhangyi_jing_kangrui',
+    // 殿军 / 亢锐是 SP张翼独有（本体张翼是执义），id 不再带 _jing 中缀，无需登记
     'wuguotai_jie_ganlu', 'wuguotai_jie_buyi',
     'xiaoqiao_jie_piaoling',
     'wolong_jie_cangzhuo',
@@ -71,6 +74,8 @@ const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     'liushan_jie_xiangle', 'liushan_jie_fangquan',
     // 法正删除本体后只剩界法正：恩怨的基 id 不再有定义，界版独有
     'fazheng_jie_enyuan',
+    // 界左慈的役魂 / 新生：本体左慈没有同名技能（本体只有化身），归一到 zuoci_yihun / zuoci_xinsheng 是幽灵 id
+    'zuoci_jie_yihun', 'zuoci_jie_xinsheng',
 ])
 
 const defs = new Map<string, { general: string; description: string }[]>()
@@ -124,5 +129,41 @@ for (const general of GENERALS) {
 }
 check('同一武将内技能 id 不重复', selfDup.length === 0, selfDup)
 
+// E. 变体与基技能的文本差异逐条对账（快照来自 _variant-text-data.ts）
+const variantDiffs = new Map<string, { base: string; baseHash: string; textHash: string; verdict: string }>()
+for (const [id] of defs) {
+    if (!/_jie_|_jing_/.test(id)) continue
+    const base = skillBaseId(id)
+    if (base === id || !defs.has(base)) continue
+    const variantText = defs.get(id)![0].description
+    const baseText = defs.get(base)![0].description
+    if (variantText === baseText) continue
+    variantDiffs.set(id, {
+        base,
+        baseHash: hashDesc(baseText),
+        textHash: hashDesc(variantText),
+        verdict: classifyVerdict(baseText, variantText),
+    })
+}
+const registeredIds = new Set(VARIANT_TEXT_DIFFS.map(r => r.id))
+const unregisteredDiffs = [...variantDiffs.keys()].filter(id => !registeredIds.has(id))
+check('变体与基技能的文本差异都已登记（无静默漂移）', unregisteredDiffs.length === 0,
+    unregisteredDiffs.length
+        ? `${unregisteredDiffs.join(', ')}；重跑 node scripts/run-engine-checks.mjs checks/engine/_variant-text-gen.ts 并确认差异`
+        : undefined)
+
+const staleDiffs: string[] = []
+const wrongVerdict: string[] = []
+for (const row of VARIANT_TEXT_DIFFS) {
+    const live = variantDiffs.get(row.id)
+    if (!live || live.base !== row.base) { staleDiffs.push(row.id); continue }
+    if (live.baseHash !== row.baseHash || live.textHash !== row.textHash) { staleDiffs.push(row.id); continue }
+    if (live.verdict !== row.verdict) wrongVerdict.push(`${row.id}: 登记 ${row.verdict} / 实际 ${live.verdict}`)
+}
+check('变体文本对账快照与当前定义一致（哈希未漂移）', staleDiffs.length === 0, staleDiffs)
+check('变体文本差异量级分类与登记一致', wrongVerdict.length === 0, wrongVerdict)
+
 console.log(`\n技能定义 ${defs.size} 个 / 武将 ${GENERALS.length} 名 / 觉醒技能 ${grantedIds.size} 个`)
+console.log(`变体文本差异 ${VARIANT_TEXT_DIFFS.length} 条（对账目录：_variant-text-data.ts）`)
 finishChecks('技能定义契约检查')
+

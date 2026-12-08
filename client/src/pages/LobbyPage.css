@@ -3,9 +3,11 @@
     width: 100vw;
     height: 100vh;
     display: flex;
-    align-items: center;
+    /* 内容比视口高时（缩放 200%、矮屏）从顶部开始并允许滚动，而不是把上下裁掉 */
+    align-items: flex-start;
     justify-content: center;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 /* 宣纸长卷：顶部远山墨晕 + 左右阵营淡淡映色 */
@@ -38,6 +40,7 @@
     width: 100%;
     max-width: 760px;
     padding: 24px;
+    margin: auto;
     display: flex;
     flex-direction: column;
     gap: 22px;
@@ -57,18 +60,6 @@
     background: linear-gradient(90deg, transparent, rgba(70, 58, 36, 0.55), transparent);
 }
 
-/* 右上角：小号的对局日志导出 */
-.lobby-log-btn {
-    position: absolute;
-    top: 12px;
-    right: 14px;
-    z-index: 5;
-    padding: 3px 10px;
-    font-size: 11px;
-    letter-spacing: 1px;
-    opacity: 0.85;
-}
-
 .lobby-actions.lobby-start-row {
     justify-content: center;
     margin-top: 4px;
@@ -80,6 +71,21 @@
     padding: 11px 34px;
     font-size: 16px;
     letter-spacing: 8px;
+}
+
+/* 复盘与统计同一排：左侧复盘、右侧导出对局日志 */
+.lobby-actions.lobby-start-row.lobby-review-row {
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.lobby-log-inline {
+    flex: 0 0 auto;
+    padding: 7px 14px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
 }
 
 .lobby-card {
@@ -123,39 +129,198 @@
     letter-spacing: 2px;
 }
 
-/* ── 开关设置行 ── */
+/* ── 开关设置：四个开关两行两列，行高等分 ── */
+.lobby-switch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* 行高等分：长标题换行时同行另一格一起撑高，不会出现高低错位 */
+    grid-auto-rows: 1fr;
+    gap: 8px;
+}
+
 .lobby-switch-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
-    padding: 4px 2px;
+    gap: 10px;
+    min-width: 0;
+    padding: 6px 12px;
+    border: 1px solid rgba(95, 79, 46, 0.18);
+    border-radius: var(--radius-sm);
+    background: rgba(252, 246, 231, 0.72);
 }
 
-.lobby-switch-text {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
+/* 被武将池强制锁定（只能 156 张）时置灰，但仍显示开启状态 */
+.toggle-switch.disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .lobby-switch-title {
+    min-width: 0;
     font-family: var(--font-ui);
     font-size: 14px;
     letter-spacing: 1px;
+    line-height: 1.3;
     color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.lobby-switch-hint {
-    font-family: var(--font-ui);
-    font-size: 11px;
-    line-height: 1.5;
-    letter-spacing: 0.5px;
-    color: var(--color-text-dim);
+@media (max-width: 640px) {
+    .lobby-switch-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
-/* 开启：朱红；关闭：灰色 */
-.toggle-switch {
+/* ── 高度自适应：200% 缩放（视口约 540–720px）与矮屏下线留白收紧，目标是一屏放完整 ── */
+@media (max-height: 820px) {
+    .lobby-container {
+        max-width: 720px;
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .lobby-page .page-title {
+        font-size: 36px;
+        letter-spacing: 4px;
+    }
+
+    .lobby-header::after {
+        margin-top: 8px;
+    }
+
+    .lobby-card {
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .form-group {
+        gap: 4px;
+    }
+
+    .lobby-actions {
+        margin-top: 2px;
+        gap: 8px;
+    }
+
+    .lobby-btn {
+        padding: 9px;
+        font-size: 14px;
+        letter-spacing: 1px;
+    }
+
+    .lobby-actions .lobby-start-btn {
+        min-width: 190px;
+        padding: 9px 26px;
+        font-size: 15px;
+        letter-spacing: 5px;
+    }
+
+    .lobby-switch-row {
+        padding: 4px 10px;
+        gap: 8px;
+    }
+
+    .lobby-switch-title {
+        font-size: 13px;
+        letter-spacing: 0.5px;
+    }
+
+    .toggle-switch {
+        width: 44px;
+        height: 24px;
+    }
+
+    .toggle-switch .toggle-thumb {
+        width: 18px;
+        height: 18px;
+    }
+
+    .toggle-switch.on .toggle-thumb {
+        transform: translateX(20px);
+    }
+}
+
+@media (max-height: 660px) {
+    .lobby-container {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .lobby-page .page-title {
+        font-size: 30px;
+        letter-spacing: 3px;
+    }
+
+    .lobby-header::after {
+        margin-top: 6px;
+    }
+
+    .lobby-card {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .form-group {
+        gap: 3px;
+    }
+
+    .lobby-actions {
+        gap: 6px;
+    }
+
+    .lobby-btn {
+        padding: 7px;
+        font-size: 13px;
+        letter-spacing: 1px;
+    }
+
+    .lobby-actions .lobby-start-btn {
+        min-width: 160px;
+        padding: 7px 20px;
+        font-size: 14px;
+        letter-spacing: 3px;
+    }
+
+    .lobby-switch-row {
+        padding: 3px 8px;
+        gap: 6px;
+    }
+
+    .lobby-switch-title {
+        font-size: 12px;
+        letter-spacing: 0;
+    }
+
+    .toggle-switch {
+        width: 40px;
+        height: 22px;
+    }
+
+    .toggle-switch .toggle-thumb {
+        width: 16px;
+        height: 16px;
+    }
+
+    .toggle-switch.on .toggle-thumb {
+        transform: translateX(18px);
+    }
+
+    .lobby-note {
+        margin-top: 4px;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .lobby-log-inline {
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+}
+
+/* 开启：朱红；关闭：灰色 */.toggle-switch {
     position: relative;
     flex: 0 0 auto;
     width: 50px;
@@ -244,4 +409,98 @@
     to {
         transform: rotate(360deg);
     }
+}
+
+/* 爬塔 / 塔防难度弹窗：大厅是浅色纸质底，弹窗沿用 surface + 墨线，不用深色遮罩以外的自定义色 */
+.lobby-modal-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(36, 31, 24, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.lobby-modal {
+    width: min(560px, 92vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px 22px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 18px 48px rgba(36, 31, 24, 0.35);
+    color: var(--color-text);
+}
+
+.lobby-modal h3 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.lobby-modal-sub,
+.lobby-modal-hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+}
+
+.lobby-modal-error {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-danger, #a33b2b);
+}
+
+.lobby-modal-difficulty {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.lobby-diff-btn {
+    padding: 9px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-light);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.lobby-diff-btn:hover {
+    border-color: var(--color-gold);
+}
+
+.lobby-diff-btn.active {
+    border-color: var(--color-gold);
+    background: var(--color-surface-3);
+    box-shadow: inset 0 0 0 1px var(--color-gold);
+}
+
+.lobby-modal-seed {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+.lobby-modal-seed .input {
+    flex: 1;
+}
+
+.lobby-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
 }

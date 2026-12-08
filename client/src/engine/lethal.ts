@@ -9,7 +9,7 @@ import {
     BasicCardName, Card, EquipmentCardName, Faction, GameMode, GameState, SeatRole, TrickCardName,
 } from 'sgsoffline-shared'
 import { getActiveGeneral, getAttackRange } from './game-state'
-import { guessHand, knownSuits } from './ai-memory'
+import { groupAtLeastOne, guessHand, knownSuits } from './ai-memory'
 import { predictDuel, evaluateAoe } from './ai-forecast'
 import { isBlackCard, isSlashCard } from './card-utils'
 
@@ -152,29 +152,40 @@ export function landChance(block: number, rescue: number, negate: number): numbe
     return Math.round(land * 10000) / 10000
 }
 
-/** 打死之后的桃救援概率：同阵营任一存活者手里有桃就算救回，各自独立近似 */
+/**
+ * 打死之后的桃救援概率：同阵营任一存活者手里有桃就算救回。
+ *
+ * 这群人的手牌是从同一个未知牌池里一次性抽出来的，不是各自独立抽样，
+ * 所以按「共 N 张牌里至少一张桃」做无放回联合估计（`groupAtLeastOne`），
+ * 而不是把各人的概率连乘——连乘在牌池收缩的残局会明显低估。
+ */
 export function rescueChance(state: GameState, playerId: string, targetIndex: number): number {
     const target = state.generals[targetIndex]
     if (!target?.alive) return 0
-    let miss = 1
+    const members: number[] = []
     for (let index = 0; index < state.generals.length; index++) {
         const g = state.generals[index]
         if (!g?.alive || g.faction !== target.faction || g.hand.length === 0) continue
-        miss *= 1 - guessHand(state, playerId, index).atLeastOne('peach')
+        members.push(index)
     }
-    return Math.round((1 - miss) * 10000) / 10000
+    if (members.length === 0) return 0
+    return Math.round(groupAtLeastOne(state, playerId, members, 'peach') * 10000) / 10000
 }
 
-/** 敌方阵营还能拿出无懈的概率：任何一名存活敌人挡住，锦囊伤害就落空 */
+/**
+ * 敌方阵营还能拿出无懈的概率：任何一名存活敌人挡住，锦囊伤害就落空。
+ * 与救援同理，按整个敌方阵营的总手牌数做一次无放回估计。
+ */
 export function enemyNegateChance(state: GameState, playerId: string): number {
     const myFaction = state.players[playerId]?.faction
-    let miss = 1
+    const members: number[] = []
     for (let index = 0; index < state.generals.length; index++) {
         const g = state.generals[index]
         if (!g?.alive || g.faction === myFaction || g.hand.length === 0) continue
-        miss *= 1 - guessHand(state, playerId, index).atLeastOne('negate')
+        members.push(index)
     }
-    return Math.round((1 - miss) * 10000) / 10000
+    if (members.length === 0) return 0
+    return Math.round(groupAtLeastOne(state, playerId, members, 'negate') * 10000) / 10000
 }
 
 /** 一击的兑现概率：闪/防具 → 桃救 → 无懈，逐层折算到同一个分数上 */

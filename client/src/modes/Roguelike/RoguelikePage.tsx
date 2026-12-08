@@ -5,26 +5,36 @@
  * 交互式会话，本页只负责把状态画出来、把点击翻译成调用。
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getGeneralById, getSkillDefById } from '../../engine/generals'
 import { cardFullName } from '../../engine/card-utils'
 import { exitLocalMatch, startLocalRoguelikeBattle } from '../../engine/local-dispatch'
 import { GENERAL_IMAGE } from '../../data/generalImages'
+import { useTooltip, TooltipBubble, cardTooltipContent } from '../../components/Tooltip'
+import { equipTooltipContent } from '../../pages/game/display-parts'
+import { ADD_POOL } from './roguelike-cards'
 import {
     attachSkillToAny,
     battleSpecFor,
     cardLabel,
     clearPending,
     deployFromBench,
+    DIFFICULTY_DESC,
     enterNode,
     mainGeneralCandidates,
     maxHpOf,
+    moveRosterOrder,
     nextChoices,
     pendingChoice,
+    refreshShop,
+    reorderBattleSpec,
     resolvePending,
     startingHpOf,
+    START_EQUIP_KEYS,
+    SHOP_REFRESH_COST,
     TACTICS,
     type BattleSpec,
+    type Consumable,
     type Difficulty,
     type RunState,
 } from './roguelike-run'
@@ -37,7 +47,7 @@ import {
     saveRun,
     settleBattle,
 } from './roguelike-session'
-import type { BattleResult } from './roguelike-battle'
+import { victoryLabel, type BattleResult } from './roguelike-battle'
 import './RoguelikePage.css'
 
 const NOTICE_KEY = 'sgsoffline.roguelikeNotice'
@@ -119,13 +129,16 @@ function useDialogFocus(open: boolean, onEscape?: () => void) {
     return ref
 }
 
-const DIFFICULTY_DESC: Record<Difficulty, string> = {
-    1: '敌人初始手牌 +1',
-    2: '追加：敌方摸牌阶段 +1',
-    3: '追加：敌全体体力上限 +1',
-    4: '追加：精英与首领多一个随机战法',
-    5: '追加：狂暴阈值提前 1 轮',
-    6: '追加：首领战封印我方一个技能',
+/** 大厅难度弹窗带入的 query；非法值回落到默认难度 1 */
+function difficultyFromQuery(raw: string | null): Difficulty {
+    const n = raw === null ? NaN : Number(raw)
+    return Number.isInteger(n) && n >= 0 && n <= 6 ? n as Difficulty : 1
+}
+
+/** 大厅带入的种子；非法值回落到时间种子 */
+function seedFromQuery(raw: string | null): number {
+    if (raw === null || !/^\d{1,10}$/.test(raw) || Number(raw) > 4294967295) return Date.now() % 1_000_000
+    return Number(raw)
 }
 
 function nameOf(id: string): string {
@@ -138,15 +151,38 @@ function hpValues(run: RunState, id: string): { cur: number; max: number } {
     return { cur, max }
 }
 
-/** 胜利条件的人话描述（战前简报用） */
-function victoryText(v: BattleSpec['victory']): string {
-    switch (v.kind) {
-        case 'survive': return `坚守至第 ${v.rounds ?? 6} 个己方轮次`
-        case 'guard': return `护卫目标存活至第 ${v.rounds ?? 5} 个己方轮次`
-        case 'tieUp': return `连续 ${v.streak ?? 2} 个敌方行动轮未对我方造成伤害，或在敌方判定区放 2 张延时锦囊`
-        case 'decapitate': return '斩将：击破敌方体力上限最高的角色'
-        default: return '击破敌方全体'
+const EQUIP_CONSUMABLE_KEYS = new Set<string>(START_EQUIP_KEYS)
+
+/** 悬浮详情：战法 / 技能 / 装备统一复用游戏内 Tooltip 的 {title, items} 形状 */
+function tacticTooltip(label: string) {
+    const def = TACTICS.find(t => t.label === label)
+    return {
+        title: def ? `${def.label}（${def.rarity === 'rare' ? '稀有' : '普通'}·${def.category}）` : label,
+        items: [{ name: '', desc: def?.desc ?? '暂无描述' }],
     }
+}
+
+function skillTooltip(id: string) {
+    const def = getSkillDefById(id)
+    return {
+        title: def?.name ?? id,
+        items: [{ name: '', desc: def?.description ?? '暂无描述' }],
+    }
+}
+
+function consumableTooltip(item: Consumable) {
+    const card = ADD_POOL.find(a => a.key === item.key)?.make()
+    if (!card) return { title: item.label, items: [{ name: '', desc: '消耗品' }] }
+    if (EQUIP_CONSUMABLE_KEYS.has(item.key)) return equipTooltipContent(card)
+    return cardTooltipContent(card.name) ?? {
+        title: item.label,
+        items: [{ name: '', desc: '开局额外手牌；战斗开始时分配给一名武将，打出后次数 -1。' }],
+    }
+}
+
+/** 胜利条件的人话描述（战前简报用；与战斗内简报共用同一份文案） */
+function victoryText(v: BattleSpec['victory']): string {
+    return victoryLabel(v)
 }
 
 function nodeState(run: RunState, node: MapNode): 'option' | 'done' | 'locked' {
@@ -167,15 +203,22 @@ interface MapLink {
 
 export default function RoguelikePage() {
     const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
     const [run, setRun] = useState<RunState | null>(null)
-    const [difficulty, setDifficulty] = useState<Difficulty>(1)
-    const [seed] = useState(() => Date.now() % 1_000_000)
+    const [difficulty, setDifficulty] = useState<Difficulty>(() => difficultyFromQuery(searchParams.get('difficulty')))
+    // 牌堆 / 战法 / 队伍详情：点击查看，不改变规则状态
+    const [deckOpen, setDeckOpen] = useState(false)
+    const [tacticsOpen, setTacticsOpen] = useState(false)
+    const [teamOpen, setTeamOpen] = useState(false)
+    const [tacticOpen, setTacticOpen] = useState<string | null>(null)
+    const { tooltip, onEnter: showTooltip, onMove: moveTooltip, onLeave: hideTooltip } = useTooltip(400)
+    const [seed, setSeed] = useState(() => seedFromQuery(searchParams.get('seed')))
     const [notice, setNotice] = useState('')
     const [tick, setTick] = useState(0)
     // 升级弹窗的二级选择：先选牌，再选升级形态
     const [upgradeCard, setUpgradeCard] = useState<string | null>(null)
     // 开战前的敌方简报：战法 / 装备 / 胜利条件都对玩家明示
-    const [preBattle, setPreBattle] = useState<{ nodeId: string; spec: BattleSpec } | null>(null)
+    const [preBattle, setPreBattle] = useState<{ nodeId: string; spec: BattleSpec; order: string[] } | null>(null)
     // 预备席上阵：阵容满员时先选一名武将下场
     const [deploying, setDeploying] = useState<string | null>(null)
     const battleRef = useRef<{ nodeId: string } | null>(null)
@@ -210,8 +253,28 @@ export default function RoguelikePage() {
         clearRun()
         exitLocalMatch()
         setRun(null)
+        setPreBattle(null)
+        setUpgradeCard(null)
+        setSeed(Date.now() % 1_000_000)
         setNotice('')
         refresh()
+    }
+
+    const confirmRestart = () => {
+        if (!run) return
+        const ok = window.confirm('重开本局？当前爬塔进度和队伍会被清空。')
+        if (ok) restart()
+    }
+
+    const copyDebugSeed = async () => {
+        if (!run) return
+        const text = `seed=${run.seed} difficulty=${run.difficulty} act=${run.act} node=${run.current ?? 'start'}`
+        try {
+            await navigator.clipboard.writeText(text)
+            setNotice(`已复制调试信息：${text}`)
+        } catch {
+            setNotice(`种子 ${run.seed}（复制失败，请手动记录）`)
+        }
     }
 
     const finishBattle = (result: BattleResult) => {
@@ -229,7 +292,7 @@ export default function RoguelikePage() {
         } catch {
             // 存不下就靠 run.log
         }
-        navigate('/roguelike', { replace: true })
+        // 不再自动跳回地图：让 /gameover 显示战斗结算，玩家点「继续」再回到爬塔地图
     }
 
     const startBattle = (nodeId: string, spec: BattleSpec) => {
@@ -251,7 +314,7 @@ export default function RoguelikePage() {
             return
         }
         // 战斗中不落盘：刷新页面就当这场没打，回到上一个节点重选
-        setPreBattle({ nodeId: node.id, spec: res.spec })
+        setPreBattle({ nodeId: node.id, spec: res.spec, order: [...(res.spec.deploy ?? run.roster)] })
     }
 
     // 难度 6：选完要封印的技能后才真正开战
@@ -264,6 +327,14 @@ export default function RoguelikePage() {
         const spec = battleSpecFor(run, node)
         saveRun(run)
         startBattle(nodeId, spec)
+    }
+
+    const chooseMembershipRefresh = () => {
+        if (!run) return
+        const res = refreshShop(run)
+        setNotice(res.text)
+        saveRun(run)
+        refresh()
     }
 
     const choose = (index: number) => {
@@ -306,20 +377,18 @@ export default function RoguelikePage() {
         if (!box || !run) return
         const measure = () => {
             const base = box.getBoundingClientRect()
-            const pos = new Map<string, { x: number; top: number; bottom: number }>()
+            const pos = new Map<string, { x: number; y: number }>()
             for (const el of box.querySelectorAll<HTMLElement>('[data-node-id]')) {
                 const id = el.dataset.nodeId
                 if (!id) continue
                 const rect = el.getBoundingClientRect()
-                const top = rect.top - base.top + box.scrollTop
-                pos.set(id, {
-                    x: rect.left - base.left + box.scrollLeft + rect.width / 2,
-                    top,
-                    bottom: top + rect.height,
-                })
+                const x = rect.left - base.left + box.scrollLeft + rect.width / 2
+                const y = rect.top - base.top + box.scrollTop + rect.height / 2
+                pos.set(id, { x, y })
             }
             const reachable = new Set(nextChoices(run).map(n => n.id))
             const next: MapLink[] = []
+            // 参照杀戮尖塔：连线从节点中心沿直线连出，用点线穿过节点背后的纸面。
             for (const layer of run.actMap.layers) {
                 for (const node of layer) {
                     const from = pos.get(node.id)
@@ -329,9 +398,9 @@ export default function RoguelikePage() {
                         if (!to) continue
                         next.push({
                             key: `${node.id}>${id}`,
-                            x1: from.x, y1: from.bottom, x2: to.x, y2: to.top,
+                            x1: from.x, y1: from.y, x2: to.x, y2: to.y,
                             state: node.id === run.current ? 'past'
-                                : reachable.has(node.id) || reachable.has(id) ? 'open' : 'idle',
+                                : reachable.has(id) ? 'open' : 'idle',
                         })
                     }
                 }
@@ -368,7 +437,7 @@ export default function RoguelikePage() {
                     <div className="rl-open-block">
                         <div className="rl-block-title">难度（累积生效）</div>
                         <div className="rl-difficulties">
-                            {([1, 2, 3, 4, 5, 6] as Difficulty[]).map(d => (
+                            {([0, 1, 2, 3, 4, 5, 6] as Difficulty[]).map(d => (
                                 <button
                                     key={d}
                                     className={`btn ${difficulty === d ? 'btn-primary' : 'btn-secondary'}`}
@@ -395,13 +464,17 @@ export default function RoguelikePage() {
                                         <div className="rl-candidate-name">{nameOf(id)}</div>
                                         <div className="rl-candidate-hp">{'♥'.repeat(Math.max(1, def?.maxHp ?? 4))}</div>
                                         <div className="rl-candidate-skills">
-                                            {(def?.skills ?? []).map(s => s.name).join(' / ')}
+                                            {(def?.skills ?? []).map((s, i, all) => (
+                                                <span key={s.id} title={s.description}>
+                                                    {s.name}{i < all.length - 1 ? ' / ' : ''}
+                                                </span>
+                                            ))}
                                         </div>
                                     </div>
                                 )
                             })}
                         </div>
-                        <div className="rl-tip">初始牌堆 52 张，双方共用；没有开局装备与额外手牌。</div>
+                        <div className="rl-tip">主将候选来自平衡扩展池；初始牌堆 52 张，双方公用，选定主将后从全池三选一初始战法。</div>
                     </div>
                 </div>
             </div>
@@ -419,7 +492,7 @@ export default function RoguelikePage() {
                 <div className="rl-defeat">
                     <div className="rl-victory-title">三幕已破</div>
                     <div className="rl-defeat-meta">
-                        难度 {run.difficulty} · {run.battlesWon} 场战斗 · 牌堆 {run.deck.length} 张 · 战法 {run.tactics.length} 个
+                        难度 {run.difficulty} · 种子 {run.seed} · {run.battlesWon} 场战斗 · 牌堆 {run.deck.length} 张 · 战法 {run.tactics.length} 个
                     </div>
                     <div className="rl-actions">
                         <button className="btn btn-primary" onClick={restart}>再来一局</button>
@@ -440,7 +513,7 @@ export default function RoguelikePage() {
                 <div className="rl-defeat">
                     <div className="rl-defeat-title">队伍覆灭</div>
                     <div className="rl-defeat-meta">
-                        第 {run.act} 幕 · 通关 {run.nodesCleared} 节点 · 胜 {run.battlesWon} 场
+                        第 {run.act} 幕 · 种子 {run.seed} · 通关 {run.nodesCleared} 节点 · 胜 {run.battlesWon} 场
                     </div>
                     <div className="rl-actions">
                         <button className="btn btn-primary" onClick={restart}>再来一局</button>
@@ -458,11 +531,27 @@ export default function RoguelikePage() {
         <div className="rl-page" data-tick={tick}>
             <div className="rl-topbar">
                 <button className="btn btn-secondary" onClick={() => { saveRun(run); navigate('/') }}>存档并离开</button>
+                <button className="btn btn-danger" onClick={confirmRestart}>重开本局</button>
                 <span className="rl-title">第 {run.act} 幕</span>
                 <span className="rl-stats">
                     <span className="rl-stat"><b>{run.gold}</b><span>金币</span></span>
-                    <span className="rl-stat"><b>{run.deck.length}</b><span>牌堆</span></span>
+                    <button
+                        type="button"
+                        className="rl-stat rl-stat-button"
+                        onClick={() => setDeckOpen(true)}
+                        title="查看公有牌堆构成"
+                    >
+                        <b>{run.deck.length}</b><span>牌堆</span>
+                    </button>
                     <span className="rl-stat"><b>{run.battlesWon}</b><span>胜场</span></span>
+                    <button
+                        type="button"
+                        className="rl-stat rl-stat-button"
+                        onClick={copyDebugSeed}
+                        title="复制种子、难度与当前进度，用于复现本局"
+                    >
+                        <b>{run.seed}</b><span>种子</span>
+                    </button>
                     <span className="rl-stat" title="我方全员各行动一次算一轮，从这一轮起敌方每轮获得一层〖狂暴〗">
                         <b>{run.frenzyThreshold}</b><span>狂暴起始轮</span>
                     </span>
@@ -485,7 +574,7 @@ export default function RoguelikePage() {
                                 <path
                                     key={link.key}
                                     className={`rl-link ${link.state}`}
-                                    d={`M${link.x1} ${link.y1} C${link.x1} ${link.y1 + 16} ${link.x2} ${link.y2 - 16} ${link.x2} ${link.y2}`}
+                                    d={`M${link.x1} ${link.y1} L${link.x2} ${link.y2}`}
                                 />
                             ))}
                         </svg>
@@ -524,98 +613,32 @@ export default function RoguelikePage() {
                 </div>
 
                 <div className="rl-side">
-                    <div className="rl-panel">
-                        <div className="rl-panel-title">队伍</div>
-                        {run.roster.map(id => {
-                            const { cur, max } = hpValues(run, id)
-                            const pct = max > 0 ? Math.round((cur / max) * 100) : 0
-                            return (
-                                <div key={id} className="rl-member">
-                                    <span className="rl-member-name">{nameOf(id)}</span>
-                                    <span className="rl-member-hp">{cur}/{max}</span>
-                                    <span className="rl-hpbar" role="img" aria-label={`体力 ${cur}/${max}`}>
-                                        <span style={{ width: `${pct}%` }} />
-                                    </span>
-                                    <span className="rl-member-skills">
-                                        {(run.generalSkills[id] ?? []).map(s => getSkillDefById(s)?.name ?? s).join(' / ') || '—'}
-                                    </span>
-                                </div>
-                            )
-                        })}
-                        <div className="rl-slots">上阵 {run.roster.length}/{run.maxSlots}</div>
-                        {run.bench.length > 0 && (
-                            <div className="rl-bench">
-                                <div className="rl-bench-head">
-                                    <span>预备席 {run.bench.length}</span>
-                                    <span className="rl-empty">
-                                        {run.roster.length < run.maxSlots ? '点击上阵' : '名额已满，上阵需替换一人'}
-                                    </span>
-                                </div>
-                                {run.bench.map(id => {
-                                    const { cur, max } = hpValues(run, id)
-                                    const full = run.roster.length >= run.maxSlots
-                                    return (
-                                        <button
-                                            key={id}
-                                            className="rl-bench-item"
-                                            onClick={() => {
-                                                if (full) {
-                                                    setDeploying(id)
-                                                    return
-                                                }
-                                                setNotice(deployFromBench(run, id))
-                                                saveRun(run)
-                                                refresh()
-                                            }}
-                                        >
-                                            <span className="rl-bench-name">{nameOf(id)}</span>
-                                            <span className="rl-bench-hp">{cur}/{max}</span>
-                                            <span className="rl-bench-act">{full ? '替换…' : '上阵'}</span>
-                                        </button>
-                                    )
-                                })}
-                            </div>
-                        )}
-                        {run.skillPackage.length > 0 && (
-                            <div className="rl-chips">
-                                <span className="rl-empty">技能包裹：</span>
-                                {run.skillPackage.map((sid, i) => (
-                                    <button
-                                        key={`${sid}-${i}`}
-                                        className="rl-chip"
-                                        title="点击装给第一个有空位的武将"
-                                        onClick={() => {
-                                            setNotice(attachSkillToAny(run, sid))
-                                            saveRun(run)
-                                            refresh()
-                                        }}
-                                    >
-                                        {getSkillDefById(sid)?.name ?? sid}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                    <div className="rl-panel rl-panel-compact">
+                        <button
+                            type="button"
+                            className="rl-panel-toggle"
+                            onClick={() => setTeamOpen(true)}
+                            title="查看上阵队伍、预备席与技能包裹"
+                        >
+                            <span className="rl-panel-toggle-main">队伍</span>
+                            <span className="rl-panel-count">
+                                上阵 {run.roster.length}/{run.maxSlots} · 预备 {run.bench.length}
+                            </span>
+                            <span className="rl-panel-more">查看</span>
+                        </button>
                     </div>
 
-                    <div className="rl-panel">
-                        <div className="rl-panel-title">战法（{run.tactics.length}）</div>
-                        <div className="rl-chips">
-                            {run.tactics.length === 0
-                                ? <span className="rl-empty">暂无</span>
-                                : run.tactics.map(t => {
-                                    const def = TACTICS.find(x => x.label === t)
-                                    return (
-                                        <span
-                                            key={t}
-                                            className="rl-chip"
-                                            data-rarity={def?.rarity ?? 'common'}
-                                            title={def?.desc}
-                                        >
-                                            {t}
-                                        </span>
-                                    )
-                                })}
-                        </div>
+                    <div className="rl-panel rl-panel-compact">
+                        <button
+                            type="button"
+                            className="rl-panel-toggle"
+                            onClick={() => setTacticsOpen(true)}
+                            title="查看当前拥有的战法"
+                        >
+                            <span className="rl-panel-toggle-main">战法</span>
+                            <span className="rl-panel-count">当前 {run.tactics.length} 个</span>
+                            <span className="rl-panel-more">查看</span>
+                        </button>
                     </div>
 
                     <div className="rl-panel">
@@ -624,7 +647,14 @@ export default function RoguelikePage() {
                             {[...run.equipment, ...run.extraHand].length === 0
                                 ? <span className="rl-empty">暂无</span>
                                 : [...run.equipment, ...run.extraHand].map((c, i) => (
-                                    <span key={`${c.key}-${i}`} className="rl-chip">
+                                    <span
+                                        key={`${c.key}-${i}`}
+                                        className="rl-chip"
+                                        title={`${c.label} ×${c.charges}`}
+                                        onMouseEnter={e => showTooltip(e, consumableTooltip(c))}
+                                        onMouseMove={moveTooltip}
+                                        onMouseLeave={hideTooltip}
+                                    >
                                         {c.label} ×{c.charges}
                                     </span>
                                 ))}
@@ -680,6 +710,213 @@ export default function RoguelikePage() {
                     </div>
                 </div>
             )}
+
+            {teamOpen && (
+                <div className="rl-overlay" onClick={() => setTeamOpen(false)}>
+                    <div
+                        className="rl-modal rl-team-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="队伍与预备席"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <h2 className="rl-modal-title">队伍</h2>
+                        <div className="rl-tip">上阵 {run.roster.length}/{run.maxSlots} · 预备席 {run.bench.length}</div>
+                        <div className="rl-team-list">
+                            {run.roster.map(id => {
+                                const { cur, max } = hpValues(run, id)
+                                const pct = max > 0 ? Math.round((cur / max) * 100) : 0
+                                const skills = run.generalSkills[id] ?? []
+                                return (
+                                    <div key={id} className="rl-member">
+                                        <span className="rl-member-name">{nameOf(id)}</span>
+                                        <span className="rl-member-hp">{cur}/{max}</span>
+                                        <span className="rl-hpbar" role="img" aria-label={`体力 ${cur}/${max}`}>
+                                            <span style={{ width: `${pct}%` }} />
+                                        </span>
+                                        <span className="rl-member-skills">
+                                            {skills.length === 0 ? '—' : skills.map((sid, i) => (
+                                                <span
+                                                    key={`${sid}-${i}`}
+                                                    className="rl-tag"
+                                                    onMouseEnter={e => showTooltip(e, skillTooltip(sid))}
+                                                    onMouseMove={moveTooltip}
+                                                    onMouseLeave={hideTooltip}
+                                                >
+                                                    {getSkillDefById(sid)?.name ?? sid}
+                                                </span>
+                                            ))}
+                                        </span>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                        <div className="rl-slots">上阵 {run.roster.length}/{run.maxSlots}</div>
+                        {run.bench.length > 0 && (
+                            <div className="rl-bench">
+                                <div className="rl-bench-head">
+                                    <span>预备席 {run.bench.length}</span>
+                                    <span className="rl-empty">
+                                        {run.roster.length < run.maxSlots ? '点击上阵' : '名额已满，上阵需替换一人'}
+                                    </span>
+                                </div>
+                                {run.bench.map(id => {
+                                    const { cur, max } = hpValues(run, id)
+                                    const full = run.roster.length >= run.maxSlots
+                                    return (
+                                        <button
+                                            key={id}
+                                            className="rl-bench-item"
+                                            onClick={() => {
+                                                if (full) {
+                                                    setDeploying(id)
+                                                    setTeamOpen(false)
+                                                    return
+                                                }
+                                                setNotice(deployFromBench(run, id))
+                                                saveRun(run)
+                                                refresh()
+                                            }}
+                                        >
+                                            <span className="rl-bench-name">{nameOf(id)}</span>
+                                            <span className="rl-bench-hp">{cur}/{max}</span>
+                                            <span className="rl-bench-act">{full ? '替换…' : '上阵'}</span>
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        )}
+                        {run.skillPackage.length > 0 && (
+                            <div className="rl-chips">
+                                <span className="rl-empty">技能包裹：</span>
+                                {run.skillPackage.map((sid, i) => (
+                                    <button
+                                        key={`${sid}-${i}`}
+                                        className="rl-chip"
+                                        title="点击装给第一个有空位的武将"
+                                        onMouseEnter={e => showTooltip(e, skillTooltip(sid))}
+                                        onMouseMove={moveTooltip}
+                                        onMouseLeave={hideTooltip}
+                                        onClick={() => {
+                                            setNotice(attachSkillToAny(run, sid))
+                                            saveRun(run)
+                                            refresh()
+                                        }}
+                                    >
+                                        {getSkillDefById(sid)?.name ?? sid}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        <div className="rl-modal-actions">
+                            <button className="btn btn-secondary" onClick={() => setTeamOpen(false)}>关闭</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {tacticsOpen && (
+                <div className="rl-overlay" onClick={() => setTacticsOpen(false)}>
+                    <div
+                        className="rl-modal rl-tactics-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="战法"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <h2 className="rl-modal-title">战法（{run.tactics.length}）</h2>
+                        <div className="rl-tip">悬浮查看效果，点击查看完整详情。</div>
+                        <div className="rl-chips">
+                            {run.tactics.length === 0
+                                ? <span className="rl-empty">暂未获得战法</span>
+                                : run.tactics.map(t => {
+                                    const def = TACTICS.find(x => x.label === t)
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={t}
+                                            className="rl-chip"
+                                            data-rarity={def?.rarity ?? 'common'}
+                                            data-category={def?.category}
+                                            onMouseEnter={e => showTooltip(e, tacticTooltip(t))}
+                                            onMouseMove={moveTooltip}
+                                            onMouseLeave={hideTooltip}
+                                            onClick={() => {
+                                                setTacticsOpen(false)
+                                                setTacticOpen(t)
+                                            }}
+                                        >
+                                            <span className="rl-chip-cat">{def?.category ?? '—'}</span>
+                                            {t}
+                                        </button>
+                                    )
+                                })}
+                        </div>
+                        <div className="rl-modal-actions">
+                            <button className="btn btn-secondary" onClick={() => setTacticsOpen(false)}>关闭</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {deckOpen && (
+                <div className="rl-overlay" onClick={() => setDeckOpen(false)}>
+                    <div
+                        className="rl-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="公有牌堆"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <h2 className="rl-modal-title">公有牌堆（{run.deck.length} 张）</h2>
+                        <div className="rl-tip">双方公用这一副牌；删牌与加牌都会同时改变敌方能摸到的牌。</div>
+                        <div className="rl-deck-groups">
+                            {(() => {
+                                const groups = new Map<string, number>()
+                                for (const card of run.deck) {
+                                    groups.set(card.name, (groups.get(card.name) ?? 0) + 1)
+                                }
+                                return [...groups.entries()]
+                                    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+                                    .map(([name, count]) => (
+                                        <span key={name} className="rl-chip" data-rarity={count >= 4 ? 'rare' : 'common'}>
+                                            {name} ×{count}
+                                        </span>
+                                    ))
+                            })()}
+                        </div>
+                        <div className="rl-modal-actions">
+                            <button className="btn btn-secondary" onClick={() => setDeckOpen(false)}>关闭</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {tacticOpen && (() => {
+                const def = TACTICS.find(t => t.label === tacticOpen)
+                return (
+                    <div className="rl-overlay" onClick={() => setTacticOpen(null)}>
+                        <div
+                            className="rl-modal"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label={`战法 ${tacticOpen}`}
+                            onClick={e => e.stopPropagation()}
+                        >
+                            <h2 className="rl-modal-title">{tacticOpen}</h2>
+                            <div className="rl-tactic-meta">
+                                <span className="rl-chip" data-category={def?.category}>{def?.category ?? '未分类'}</span>
+                                <span className="rl-empty">{def?.rarity === 'rare' ? '稀有' : '普通'}</span>
+                            </div>
+                            <div className="rl-tactic-desc">{def?.desc ?? '暂无描述'}</div>
+                            <div className="rl-tip">已获得的战法会一直生效；本局共 {run.tactics.length} 个。</div>
+                            <div className="rl-modal-actions">
+                                <button className="btn btn-secondary" onClick={() => setTacticOpen(null)}>关闭</button>
+                            </div>
+                        </div>
+                    </div>
+                )
+            })()}
 
             {pending && (
                 <div className="rl-overlay">
@@ -749,16 +986,33 @@ export default function RoguelikePage() {
                                     {pending.items.map((item, i) => (
                                         <button
                                             key={item.key}
-                                            className="rl-option"
-                                            disabled={run.gold < item.price}
+                                            className={`rl-option${item.sold ? ' sold' : ''}`}
+                                            disabled={item.sold || run.gold < item.price}
                                             onClick={() => choose(i)}
                                         >
                                             <span className="rl-option-name">{item.label}</span>
-                                            <span className="rl-option-price">{item.price} 金币</span>
+                                            <span className="rl-option-price">
+                                                {item.sold
+                                                    ? '已售罄'
+                                                    : `${item.price} 金币${item.remaining !== undefined ? ` · 剩 ${item.remaining} 次` : ''}`}
+                                            </span>
                                         </button>
                                     ))}
                                     {pending.items.length === 0 && <div className="rl-empty">商品已售罄</div>}
                                 </div>
+                                {run.tactics.includes('会员') && (
+                                    <div className="rl-modal-actions">
+                                        <button
+                                            className="btn btn-secondary"
+                                            disabled={(run.shopRefresh ?? 0) >= 1 || run.gold < SHOP_REFRESH_COST}
+                                            onClick={chooseMembershipRefresh}
+                                        >
+                                            {(run.shopRefresh ?? 0) >= 1
+                                                ? '会员刷新：本店已用过'
+                                                : `会员刷新商店：${SHOP_REFRESH_COST} 金币`}
+                                        </button>
+                                    </div>
+                                )}
                                 <div className="rl-modal-actions">
                                     <button className="btn btn-primary" onClick={leaveShop}>离开商店</button>
                                 </div>
@@ -766,7 +1020,7 @@ export default function RoguelikePage() {
                         )}
                         {pending.kind === 'deckRemove' && (
                             <>
-                                <div className="rl-tip">共用牌堆 {run.deck.length} 张；删掉一张后双方都少摸到它。</div>
+                                <div className="rl-tip">公用牌堆 {run.deck.length} 张；从以下 3 个候选中选一张移除，双方都会少摸到它。</div>
                                 <div className="rl-deck-list">
                                     {pending.cards.map((card, i) => (
                                         <button key={card.id} className="rl-deck-card" onClick={() => choose(i)}>
@@ -858,31 +1112,131 @@ export default function RoguelikePage() {
                                 <dd>{preBattle.spec.enemies.map(nameOf).join('、')}</dd>
                             </div>
                             <div>
+                                <dt>敌方额外技能</dt>
+                                <dd>{preBattle.spec.enemySkills?.some(s => s.length > 0)
+                                    ? preBattle.spec.enemies.map((id, i) => {
+                                        const skills = preBattle.spec.enemySkills?.[i] ?? []
+                                        if (skills.length === 0) return null
+                                        return (
+                                            <span key={`${id}-enemy-skill`}>
+                                                {nameOf(id)}：
+                                                {skills.map((sid, si) => (
+                                                    <span
+                                                        key={`${sid}-${si}`}
+                                                        className="rl-hover-text"
+                                                        onMouseEnter={e => showTooltip(e, skillTooltip(sid))}
+                                                        onMouseMove={moveTooltip}
+                                                        onMouseLeave={hideTooltip}
+                                                    >
+                                                        {getSkillDefById(sid)?.name ?? sid}{si < skills.length - 1 ? '、' : ''}
+                                                    </span>
+                                                ))}
+                                            </span>
+                                        )
+                                    }).filter(Boolean).map((el, i) => (
+                                        <span key={`enemy-skill-line-${i}`}>{i > 0 ? '；' : ''}{el}</span>
+                                    ))
+                                    : '无'}</dd>
+                            </div>
+                            <div>
                                 <dt>敌方战法</dt>
                                 <dd>{preBattle.spec.enemyTactics?.length
-                                    ? preBattle.spec.enemyTactics.join('、')
+                                    ? preBattle.spec.enemyTactics.map((t, i) => (
+                                        <span
+                                            key={`${t}-${i}`}
+                                            className="rl-hover-text"
+                                            onMouseEnter={e => showTooltip(e, tacticTooltip(t))}
+                                            onMouseMove={moveTooltip}
+                                            onMouseLeave={hideTooltip}
+                                        >
+                                            {t}{i < (preBattle.spec.enemyTactics?.length ?? 0) - 1 ? '、' : ''}
+                                        </span>
+                                    ))
                                     : '无'}</dd>
                             </div>
                             <div>
                                 <dt>敌方装备</dt>
                                 <dd>{preBattle.spec.enemyEquip?.length
-                                    ? preBattle.spec.enemyEquip.map(e => cardFullName(e.card)).join('、')
+                                    ? preBattle.spec.enemyEquip.map((e, i) => (
+                                        <span
+                                            key={`${e.card.id}-${i}`}
+                                            className="rl-hover-text"
+                                            onMouseEnter={ev => showTooltip(ev, equipTooltipContent(e.card))}
+                                            onMouseMove={moveTooltip}
+                                            onMouseLeave={hideTooltip}
+                                        >
+                                            {cardFullName(e.card)}{i < (preBattle.spec.enemyEquip?.length ?? 0) - 1 ? '、' : ''}
+                                        </span>
+                                    ))
                                     : '无'}</dd>
                             </div>
+                            {preBattle.spec.enemyStartCards?.length ? (
+                                <div>
+                                    <dt>敌方开局手牌</dt>
+                                    <dd>{preBattle.spec.enemyStartCards.map((e, i) => (
+                                        <span key={`${e.card.id}-start-${i}`}>
+                                            {preBattle.spec.enemies[e.index]
+                                                ? `${nameOf(preBattle.spec.enemies[e.index])}：`
+                                                : ''}
+                                            {cardFullName(e.card)}
+                                            {i < (preBattle.spec.enemyStartCards?.length ?? 0) - 1 ? '、' : ''}
+                                        </span>
+                                    ))}</dd>
+                                </div>
+                            ) : null}
                             <div>
                                 <dt>胜利条件</dt>
                                 <dd>{victoryText(preBattle.spec.victory)}</dd>
                             </div>
                             <div>
                                 <dt>上阵</dt>
-                                <dd>{(preBattle.spec.deploy ?? run.roster).map(nameOf).join('、')}</dd>
+                                <dd className="rl-order-list">
+                                    {(preBattle.spec.deploy ?? run.roster).map((id, index, list) => (
+                                        <span className="rl-order-item" key={id}>
+                                            {nameOf(id)}
+                                            {!preBattle.spec.deploy && index > 0 && (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        className="rl-order-btn"
+                                                        aria-label={`${nameOf(id)} 上移`}
+                                                        disabled={index <= 1}
+                                                        onClick={() => {
+                                                            moveRosterOrder(run, id, -1)
+                                                            saveRun(run)
+                                                            setRun({ ...run })
+                                                        }}
+                                                    >↑</button>
+                                                    <button
+                                                        type="button"
+                                                        className="rl-order-btn"
+                                                        aria-label={`${nameOf(id)} 下移`}
+                                                        disabled={index >= list.length - 1}
+                                                        onClick={() => {
+                                                            moveRosterOrder(run, id, 1)
+                                                            saveRun(run)
+                                                            setRun({ ...run })
+                                                        }}
+                                                    >↓</button>
+                                                </>
+                                            )}
+                                        </span>
+                                    ))}
+                                </dd>
                             </div>
                         </dl>
                         <p className="rl-tip">敌人手牌与意图不可见；技能、战法、装备已全部列出。</p>
                         <div className="rl-modal-actions">
                             <button
                                 className="btn btn-primary"
-                                onClick={() => startBattle(preBattle.nodeId, preBattle.spec)}
+                                onClick={() => {
+                                    const spec = reorderBattleSpec(
+                                        preBattle.spec,
+                                        preBattle.order,
+                                        preBattle.spec.deploy ?? run.roster,
+                                    )
+                                    startBattle(preBattle.nodeId, spec)
+                                }}
                             >
                                 开战
                             </button>
@@ -896,6 +1250,7 @@ export default function RoguelikePage() {
                     第 {choices[0].layer} 层：点击地图上的高亮节点继续
                 </div>
             )}
+            <TooltipBubble tooltip={tooltip} />
         </div>
     )
 }

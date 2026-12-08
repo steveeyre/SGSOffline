@@ -15,6 +15,9 @@ import { addLog, getActiveGeneral, getAttackRange } from './game-state'
 import { drawCards } from './deck'
 import { getGeneralName } from './generals'
 import { generalHasSkill as hasSkillById } from './skill-state'
+import { maybeYuanlvTurnEnd } from './game-actions/brawl35-skills'
+import { maybeFuxiaoTurnEnd } from './game-actions/brawl39-skills'
+import { maybeLvmengSpBotu } from './game-actions/brawl38-skills'
 import { beginExtraActionPhase } from './turn-action-phase'
 import { runEndPhaseSkills } from './turn-end-phase'
 import { maybeGuixiang, maybeQinxue } from './turn-judge-phase'
@@ -112,9 +115,9 @@ export function finishTurn(state: GameState): void {
     }
     // 牙镰（谋祝融）：弃牌阶段结束（进入结束阶段）时结算
     if (general) maybeZhurongMouYalian(state, general, 'discard')
-    // 殿军（张翼-竞）：回合结束时受伤并额外出牌，需在最前结算，避免被其他结束阶段询问挤掉
+    // 殿军（SP张翼）：回合结束时受伤并额外出牌，需在最前结算，避免被其他结束阶段询问挤掉
     if (general && triggerDianjun(state, general)) return
-    // 离叛（承许攸）：回合结束时，可变更势力并执行一个额外的出牌阶段
+    // 离叛（SP许攸）：回合结束时，可变更势力并执行一个额外的出牌阶段
     if (general && triggerLipanTurnEnd(state, general)) return
     // 突围（闪张辽）：回合结束时，未受伤的目标各获得一张你的手牌
 
@@ -206,6 +209,8 @@ export function finishTurnTail(state: GameState): void {
     if (general) {
         // 英略②（谋鲁肃）：下个弃牌阶段的手牌上限-2 用掉即清
         general.yinglueDiscardPenalty = undefined
+        // 流矢②（曹性）：本回合的手牌上限-1 只在本回合有效
+        general.liushiTurnPenalty = undefined
         // 将驰（界曹彰）/ 陷阵（界高顺）：「本回合【杀】不计入手牌上限」只在本回合有效。
         // 回合开始才清会让它在其他角色的回合里继续生效（穆荫会拿它比较全场手牌上限）
         general.slashNotInHandLimit = false
@@ -222,21 +227,23 @@ export function finishTurnTail(state: GameState): void {
             }
         }
 
-        // 斩腕（曹性）：因流矢减少手牌上限的角色，弃牌阶段结束时若其弃置过牌，
-        // 曹性摸等量牌，然后恢复其因流矢减少的手牌上限
-        if ((general.liushiPenalty ?? 0) > 0 && (general.discardedHandThisPhase ?? 0) > 0) {
+        // 斩腕（曹性）：因流矢减少手牌上限的角色，弃牌阶段结束时——若其弃置过牌，
+        // 曹性摸等量牌并恢复其因流矢减少的手牌上限；否则曹性摸一张牌
+        if ((general.liushiPenalty ?? 0) > 0) {
             const zwDiscard = general.discardedHandThisPhase ?? 0
             const zwOwner = state.generals.find(
                 (g) => g.alive && hasSkillById(g, 'caoxing_zhanwan'))
             if (zwOwner) {
-                const zwDrawn = drawCards(state, zwDiscard)
+                const zwDrawn = drawCards(state, zwDiscard > 0 ? zwDiscard : 1)
                 zwOwner.hand.push(...zwDrawn)
                 addLog(state, `【${getGeneralName(zwOwner)}】发动【斩腕】，摸${zwDrawn.length}张牌`)
             }
-            const zwRestore = general.liushiPenalty ?? 0
-            general.handLimitPenalty = Math.max(0, (general.handLimitPenalty ?? 0) - zwRestore)
-            general.liushiPenalty = 0
-            addLog(state, `【${getGeneralName(general)}】因【斩腕】恢复${zwRestore}点手牌上限`)
+            if (zwDiscard > 0) {
+                const zwRestore = general.liushiPenalty ?? 0
+                general.handLimitPenalty = Math.max(0, (general.handLimitPenalty ?? 0) - zwRestore)
+                general.liushiPenalty = 0
+                addLog(state, `【${getGeneralName(general)}】因【斩腕】恢复${zwRestore}点手牌上限`)
+            }
         }
 
         // 明访（谋蒋干）：本回合拼点赢过时，结束阶段可再次拼点
@@ -423,7 +430,7 @@ export function finishTurnTail(state: GameState): void {
         general.hasActed = true
         state.turnPhase = TurnPhase.TURN_END
         // 袭爵（张虎乐綝）：回合结束时，获得X个“爵”（X为本回合造成的伤害值）
-        if (hasSkillById(general, 'zhanghulelin_xijue')) {
+        if (hasSkillById(general, 'zhanghuyuechen_xijue')) {
             const xjGain = Math.max(0, general.damageDealtThisTurn ?? 0)
             if (xjGain > 0) {
                 general.jueMarks = (general.jueMarks ?? 0) + xjGain
@@ -472,6 +479,9 @@ export function finishTurnTail(state: GameState): void {
         // 明鉴（界曹叡）：其下个回合的手牌上限与【杀】次数上限加成在本回合结束时失效
         general.mingjianBonus = false
         general.mingjianHuituoOwner = undefined
+        // 远虑（势诸葛亮）：回合结束时取一张本回合进弃牌堆的牌（每轮每种牌名限一次）
+        maybeYuanlvTurnEnd(state)
+        maybeFuxiaoTurnEnd(state)
         addLog(state, `【${getGeneralName(general)}】回合结束`)
 
         // 博图（界吕蒙）：本回合置入弃牌堆的牌包含四种花色时，可执行一个额外回合
@@ -502,6 +512,9 @@ export function finishTurnTail(state: GameState): void {
                 addLog(state, `【${getGeneralName(general)}】可发动【博图】`)
             }
         }
+
+        // 博图（SP吕蒙）：每轮限 1 次，四种花色齐备则给一个额外回合
+        if (maybeLvmengSpBotu(state, general)) return
 
         // 智盟（鲁肃-竞）：回合结束后，可与一名手牌数受限的其他角色交换手牌
         triggerZhimeng(state, general)
@@ -544,4 +557,5 @@ export function finishTurnMeta(state: GameState): void {
     maybeWenqinHuiqi(state)
     advanceAfterTurn(state)
 }
+
 

@@ -1,12 +1,25 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
 import { DUR, EASE } from './ease'
-import { fxEnabled, play, wait } from './track'
+import { FX_LEVEL_EVENT, fxEnabled, play, wait } from './track'
 import { createCanvasFx, type CanvasFx } from './canvas-fx'
 import { resetFxTimeline, runFx } from './timeline'
 import type { Pt } from './measure'
+import { HIT_TEXTURE, type HitTexture } from './hit-textures'
+import type { ClipDef } from './effect-clips'
+import {
+    FIRST_BLOOD, KILL_FLASH, KILL_INK, KILL_PLATE, KILL_WORD, framesOf, preloadCommonClips,
+} from './effect-clips'
 
 export type LineTone = 'slash' | 'trick' | 'skill' | 'equip' | 'negate'
 export type TextTone = 'damage' | 'heal' | 'armor' | 'buff'
+
+/** 群体锦囊 → 全桌特效（用显示名匹配，和 cardNameOf 的输出对齐） */
+const AOE_KIND: Record<string, 'arrow' | 'shock' | 'petal' | 'grain'> = {
+    万箭齐发: 'arrow',
+    南蛮入侵: 'shock',
+    桃园结义: 'petal',
+    五谷丰登: 'grain',
+}
 
 /** 引导线配色 → 飞行牌的牌框贴图。
     写成静态字面量：单文件构建要把 `/cards/*.svg` 逐个替换成 data URI。 */
@@ -22,14 +35,51 @@ export type FxHandle = {
     /** 动效层的根节点，用作坐标原点 */
     root: () => HTMLDivElement | null
     /** 出牌/技能一整组：引导线 + 飞牌 + 名字标签，走调度队列 */
-    cast: (opts: { from: Pt; to: Pt; tone: LineTone; label: string }) => void
-    flyCard: (opts: { from: Pt; to: Pt; label: string; sub?: string; delay?: number; tone?: LineTone; card?: HTMLElement | null }) => Promise<void>
+    cast: (opts: {
+        from: Pt; to: Pt; tone: LineTone; label: string
+        /** 从手牌飞出的真牌面（已脱手的克隆），给了就替代通用牌框 */
+        card?: HTMLElement | null
+        /** 克隆件原尺寸：离手后 DOM 已卸载，量不到尺寸时用这个 */
+        cardRect?: { width: number; height: number }
+        /** 这张牌自带的逐帧动画；没有就不放落地冲击波 */
+        clip?: ClipDef
+    }) => void
+    /** 直接在某个落点放一组帧动画（延时锦囊落位、判定好/坏这类没有飞牌的场景） */
+    clipAt: (at: Pt, clip: ClipDef, delay?: number) => void
+    /** 全屏级帧特效：火焰横扫、大爆点这类要盖住整张桌子的动画 */
+    screenClip: (clip: ClipDef, delay?: number, tone?: string) => void
+    flyCard: (opts: {
+        from: Pt; to: Pt; label: string; sub?: string; delay?: number; tone?: LineTone
+        card?: HTMLElement | null
+        cardRect?: { width: number; height: number }
+    }) => Promise<void>
     drawLine: (opts: { from: Pt; to: Pt; tone: LineTone; label?: string }) => Promise<void>
     floatText: (at: Pt, text: string, tone: TextTone) => void
-    /** 单次命中：冲击波 + 火星，用于普通伤害 */
-    hit: (at: Pt, tone?: 'damage' | 'heal') => void
-    /** 击杀/连斩/无双：向目标劈出刀光并震出命中特效 */
-    killStrike: (opts: { from?: Pt | null; at: Pt; label?: string; tone?: 'kill' | 'wushuang' }) => Promise<void>
+    /** 单次命中：冲击波 + 火星，用于普通伤害；flavor 指定火/雷时换成对应属性特效，tex 叠一张 QS 命中贴图 */
+    hit: (at: Pt, tone?: 'damage' | 'heal', flavor?: 'fire' | 'thunder', tex?: HitTexture) => void
+    /** 击杀/连斩/无双：向目标劈出刀光并震出命中特效；streak 给出连杀数时叠一整套 combo 图层 */
+    killStrike: (opts: {
+        from?: Pt | null; at: Pt; label?: string; tone?: 'kill' | 'wushuang'
+        /** 连杀数（1..4，超出按 4 算）；给了就放「墨盘 + 金印 + 刀光 + 连杀字」的成套演出 */
+        streak?: number
+        /** 全局首杀：字换成「首杀」 */
+        firstBlood?: boolean
+    }) => Promise<void>
+    /** 群体锦囊的全桌特效：万箭齐发 / 南蛮入侵 / 桃园结义 / 五谷丰登，其余牌回落为空操作 */
+    aoeCast: (cardLabel: string) => void
+    /** 技能发动的书法横额：伤害朱砂、回复绿、控制紫、摸牌金 */
+    skillCalligraphy: (label: string, category: 'damage' | 'heal' | 'draw' | 'control' | 'skill') => void
+    /** 被动触发的技能只在武将面板旁挂一枚小纸签，不抢主画面 */
+    skillTag: (at: Pt, label: string) => void
+    /** 判定翻牌：牌面由日志还原，翻出来的是这一局真实判定的那张牌 */
+    judgeReveal: (at: Pt, info: {
+        suit: '♠' | '♥' | '♣' | '♦'
+        value: string
+        cardName?: string
+        judgeName?: string
+    }) => void
+    /** 桌面氛围墨尘：只在「绚丽」档打开 */
+    ambient: (on: boolean) => void
     /** 【无懈可击】：冷青贯穿光带 + 飞牌；反制无懈（counter）再加全屏闪白、震屏与「反制」大字 */
     negateCast: (opts: { from: Pt; to: Pt; counter: boolean }) => Promise<void>
 }
@@ -45,7 +95,14 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         if (!host) return
         const engine = createCanvasFx(host)
         engineRef.current = engine
+        // 桌面墨尘常开（档位开关已去掉），系统关闭动效时自然不出
+        const applyAmbient = () => engine.ambient(fxEnabled())
+        applyAmbient()
+        // 预热最常见的出牌帧，避免第一张牌的特效还在解码
+        preloadCommonClips()
+        window.addEventListener(FX_LEVEL_EVENT, applyAmbient)
         return () => {
+            window.removeEventListener(FX_LEVEL_EVENT, applyAmbient)
             resetFxTimeline()
             engine.dispose()
             engineRef.current = null
@@ -70,8 +127,10 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
     }, [])
 
     /** 飞牌本体：不排队，摸牌时多张牌要能同时错峰飞出 */
-    const flyCard = useCallback(async ({ from, to, label, sub, delay, tone, card }: {
-        from: Pt; to: Pt; label: string; sub?: string; delay?: number; tone?: LineTone; card?: HTMLElement | null
+    const flyCard = useCallback(async ({ from, to, label, sub, delay, tone, card, cardRect }: {
+        from: Pt; to: Pt; label: string; sub?: string; delay?: number; tone?: LineTone
+        card?: HTMLElement | null
+        cardRect?: { width: number; height: number }
     }) => {
         const host = nodesRef.current
         if (!host || !fxEnabled()) return
@@ -83,7 +142,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
 
         if (card) {
             // 手牌抽出：克隆真实牌面，飞行过程中视觉不中断
-            const rect = card.getBoundingClientRect()
+            const rect = cardRect ?? card.getBoundingClientRect()
             const clone = card.cloneNode(true) as HTMLElement
             clone.removeAttribute('data-card-id')
             clone.classList.add('is-flying')
@@ -128,9 +187,13 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         wrap.remove()
     }, [])
 
-    /** 出牌/技能整组动画：引导线 + 飞牌同时起，标签跟线一起收 */
-    const cast = useCallback(({ from, to, tone, label }: {
+    /** 出牌整组动画：牌飞向牌桌正中 → 落地后放这张牌自己的逐帧特效；技能仍走书法横额 */
+    const cast = useCallback(({ from, to, tone, label, card, cardRect, clip }: {
         from: Pt; to: Pt; tone: LineTone; label: string
+        card?: HTMLElement | null
+        cardRect?: { width: number; height: number }
+        /** 牌自带的动画帧（`effect-clips`）；没有就用落点冲击波兜底 */
+        clip?: ClipDef
     }) => {
         const host = nodesRef.current
         if (!host || !fxEnabled()) return
@@ -143,13 +206,35 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             tag.style.left = `${from.x + (to.x - from.x) * 0.52}px`
             tag.style.top = `${from.y + (to.y - from.y) * 0.52}px`
             host.appendChild(tag)
-            await Promise.all([
-                flyCard({ from, to, label, tone }),
-                wait(DUR.lineGrow + DUR.lineHold),
-            ])
+            // 特效不等引导线收完：牌一落地（约 300ms）就把这张牌自己的动画放出来，
+            // 引线还在淡出，两者叠在一起更像一次「牌砸在桌上」而不是排队演出
+            const landing = flyCard({ from, to, label, tone, card, cardRect }).then(() => {
+                if (clip) engineRef.current?.clip(to, clip, 40, tone)
+                else engineRef.current?.impact(to, tone)
+            })
+            await Promise.all([landing, wait(DUR.lineGrow + DUR.lineHold)])
             tag.remove()
         })
     }, [flyCard])
+
+    /** 单独在某个落点放一组帧动画：延时锦囊贴到目标面板这类，没有飞牌 */
+    const clipAt = useCallback((at: Pt, clip: ClipDef, delay = 0) => {
+        if (!nodesRef.current || !fxEnabled()) return
+        engineRef.current?.clip(at, clip, delay)
+    }, [])
+
+    /** 全屏级帧特效：把素材拉到盖住整张桌子的大小，居中播（火焰横扫用这个） */
+    const screenClip = useCallback((clip: ClipDef, delay = 0, tone?: string) => {
+        const host = nodesRef.current
+        if (!host || !fxEnabled()) return
+        const size = Math.max(host.clientWidth, host.clientHeight) * 1.25
+        engineRef.current?.clip(
+            { x: host.clientWidth / 2, y: host.clientHeight / 2 },
+            { ...clip, size },
+            delay,
+            tone,
+        )
+    }, [])
 
     const drawLine = useCallback(async ({ from, to, tone, label }: {
         from: Pt; to: Pt; tone: LineTone; label?: string
@@ -190,15 +275,122 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         ], { ms: DUR.float, ease: EASE.out, fill: 'forwards' }).then(() => el.remove())
     }, [])
 
-    /** 伤害命中不进队列：只画在 canvas 上，代价低也不遮挡文字 */
-    const hit = useCallback((at: Pt, tone: 'damage' | 'heal' = 'damage') => {
-        if (!fxEnabled()) return
-        engineRef.current?.impact(at, tone === 'heal' ? 'equip' : 'kill')
-        shakeScene(tone === 'heal' ? 0 : 2.5, 150)
-    }, [shakeScene])
+    /** QS 命中贴图：只做一层短促的缩放淡出，canvas 冲击波继续负责力度 */
+    const addHitTexture = useCallback((at: Pt, kind: HitTexture, scale = 1) => {
+        const host = nodesRef.current
+        if (!host || !fxEnabled()) return
+        const img = document.createElement('img')
+        img.className = 'fx-hit-tex'
+        img.src = HIT_TEXTURE[kind]
+        img.alt = ''
+        img.draggable = false
+        img.style.left = `${at.x}px`
+        img.style.top = `${at.y}px`
+        img.style.height = `${Math.round(150 * scale)}px`
+        img.addEventListener('error', () => img.remove(), { once: true })
+        host.appendChild(img)
+        void play(img, [
+            { opacity: 0, transform: 'translate(-50%, -50%) scale(0.55) rotate(-6deg)' },
+            { opacity: 1, transform: 'translate(-50%, -50%) scale(1.02) rotate(0deg)', offset: 0.22 },
+            { opacity: 0, transform: 'translate(-50%, -50%) scale(1.16) rotate(3deg)' },
+        ], { ms: 460, ease: EASE.out, fill: 'forwards' }).then(() => img.remove())
+    }, [])
 
-    const killStrike = useCallback(({ from, at, label, tone = 'kill' }: {
+    /** 伤害命中不进队列：只画在 canvas 上，代价低也不遮挡文字 */
+    const hit = useCallback((at: Pt, tone: 'damage' | 'heal' = 'damage', flavor?: 'fire' | 'thunder', tex?: HitTexture) => {
+        if (!fxEnabled()) return
+        if (tone === 'damage' && tex) addHitTexture(at, tex, 1.08)
+        if (tone === 'heal') {
+            engineRef.current?.impact(at, 'equip')
+            shakeScene(0, 150)
+            return
+        }
+        if (flavor) {
+            // 火/雷杀的落点先炸一记属性特效，再叠普通冲击波，保证「杀」的力度不丢
+            engineRef.current?.element(at, flavor)
+            engineRef.current?.impact(at, flavor === 'fire' ? 'fire' : 'thunder')
+            shakeScene(flavor === 'thunder' ? 3.4 : 3, 170)
+            return
+        }
+        engineRef.current?.impact(at, 'kill')
+        shakeScene(2.5, 150)
+    }, [shakeScene, addHitTexture])
+
+    /** canvas 的 clip 一次只能画一组帧、也没法各自做缩放旋转；
+        连杀那套是「墨盘 → 金印 → 连杀字 → 刀光」四层叠出来的，所以在 DOM 上另开一层 */
+    const clipLayer = useCallback((opts: {
+        clip: ClipDef
+        at: Pt
+        cls: string
+        /** 进场延迟：四层靠这个错峰，先泼墨再盖章 */
+        delay?: number
+        /** 这一层活多久（毫秒），缺省按帧数×38 */
+        ms?: number
+        keyframes: Keyframe[]
+        z?: number
+        blend?: 'lighter'
+    }) => {
+        const host = nodesRef.current
+        if (!host || !fxEnabled()) return Promise.resolve()
+        const frames = framesOf(opts.clip)
+        if (frames.length === 0) return Promise.resolve()
+
+        const wrap = document.createElement('div')
+        wrap.className = `fx-combo-layer ${opts.cls}`
+        wrap.style.left = `${opts.at.x}px`
+        wrap.style.top = `${opts.at.y}px`
+        if (opts.z !== undefined) wrap.style.zIndex = String(opts.z)
+        if (opts.blend === 'lighter') wrap.style.mixBlendMode = 'screen'
+
+        const img = document.createElement('img')
+        img.alt = ''
+        img.draggable = false
+        // 按素材原比例把最长边拉到 clip.size，避免不同层的画面大小不齐
+        const fit = () => {
+            const nw = img.naturalWidth || 1
+            const nh = img.naturalHeight || 1
+            const k = opts.clip.size / Math.max(nw, nh)
+            img.style.width = `${Math.round(nw * k)}px`
+            img.style.height = `${Math.round(nh * k)}px`
+        }
+        img.addEventListener('load', fit)
+        img.src = frames[0].src
+        fit()
+        wrap.appendChild(img)
+        host.appendChild(wrap)
+
+        const total = opts.ms ?? opts.clip.ms ?? frames.length * 38
+        const delay = opts.delay ?? 0
+        const start = performance.now()
+        let raf = 0
+        let done = false
+        if (frames.length > 1) {
+            const tick = (now: number) => {
+                if (done) return
+                const t = (now - start - delay) / total
+                if (t >= 1) return
+                if (t >= 0) {
+                    const idx = Math.min(frames.length - 1, Math.floor(t * frames.length))
+                    const frame = frames[idx]
+                    // 未解码的帧跳过，别把画面切成空白
+                    if (frame?.complete && frame.naturalWidth > 0 && frame.src !== img.src) img.src = frame.src
+                }
+                raf = requestAnimationFrame(tick)
+            }
+            raf = requestAnimationFrame(tick)
+        }
+
+        return play(wrap, opts.keyframes, { ms: total + 220, delay, ease: EASE.out, fill: 'forwards' })
+            .then(() => {
+                done = true
+                if (raf) cancelAnimationFrame(raf)
+                wrap.remove()
+            })
+    }, [])
+
+    const killStrike = useCallback(({ from, at, label, tone = 'kill', streak, firstBlood }: {
         from?: Pt | null; at: Pt; label?: string; tone?: 'kill' | 'wushuang'
+        streak?: number; firstBlood?: boolean
     }) => {
         const host = nodesRef.current
         if (!host || !fxEnabled()) return Promise.resolve()
@@ -208,12 +400,26 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         return runFx('high', async () => {
             if (!fxEnabled()) return
             engineRef.current?.slash({ from: from ?? null, at, tone })
+            // 墨点飞溅：朱砂火花之外再甩几团深墨，落点才「砸」得住
+            engineRef.current?.ink(at, wushuang ? 11 : 7)
+            addHitTexture(at, 'slash', wushuang ? 1.3 : 1.12)
+            // 落点 80ms 定格高亮：一刀下去先定住，再让后面的动画继续走
+            const freeze = document.createElement('div')
+            freeze.className = 'fx-strike-freeze'
+            freeze.style.left = `${at.x}px`
+            freeze.style.top = `${at.y}px`
+            host.appendChild(freeze)
+            void play(freeze, [
+                { opacity: 0.92, transform: 'translate(-50%, -50%) scale(0.9)' },
+                { opacity: 0, transform: 'translate(-50%, -50%) scale(1.34)' },
+            ], { ms: 110, ease: EASE.out, fill: 'forwards' }).then(() => freeze.remove())
             shakeScene(wushuang ? 5 : 3.5, wushuang ? 240 : 180)
 
-            if (label) {
+            /** 书法字牌：没有连杀图层（无双、非击杀阵亡）时压一枚文字 */
+            const stampLabel = (delay: number) => {
                 const tag = document.createElement('div')
                 tag.className = wushuang ? 'fx-combo-tag wushuang' : 'fx-combo-tag'
-                tag.textContent = label
+                tag.textContent = label ?? ''
                 tag.style.left = `${at.x}px`
                 tag.style.top = `${at.y - 58}px`
                 host.appendChild(tag)
@@ -222,12 +428,60 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                     { transform: 'translate(-50%, -50%) scale(1.18)', opacity: 1, offset: 0.28 },
                     { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.72 },
                     { transform: 'translate(-50%, -62%) scale(1.08)', opacity: 0 },
-                ], { ms: wushuang ? 1150 : 850, delay: 80, ease: EASE.out, fill: 'forwards' }).then(() => tag.remove())
+                ], { ms: wushuang ? 1150 : 850, delay, ease: EASE.out, fill: 'forwards' }).then(() => tag.remove())
+            }
+
+            if (streak !== undefined) {
+                // 连杀成套：墨盘垫底 → 金印盖章 → 连杀字压上去 → 刀光斜切
+                const k = wushuang ? 1.08 : 1
+                const word = firstBlood ? FIRST_BLOOD : KILL_WORD[Math.min(4, Math.max(1, streak))]
+                void clipLayer({
+                    clip: KILL_INK, at, cls: 'ink', delay: 0, ms: 760, z: 0,
+                    keyframes: [
+                        { opacity: 0, transform: `translate(-50%, -50%) scale(${1.3 * k}) rotate(-10deg)` },
+                        { opacity: 0.86, transform: `translate(-50%, -50%) scale(${1.02 * k}) rotate(0deg)`, offset: 0.34 },
+                        { opacity: 0, transform: `translate(-50%, -50%) scale(${1.1 * k}) rotate(3deg)` },
+                    ],
+                })
+                void clipLayer({
+                    clip: KILL_PLATE, at, cls: 'plate', delay: 60, z: 1,
+                    keyframes: [
+                        { opacity: 0, transform: `translate(-50%, -50%) scale(${1.62 * k}) rotate(-14deg)` },
+                        { opacity: 1, transform: `translate(-50%, -50%) scale(${0.94 * k}) rotate(2deg)`, offset: 0.46 },
+                        { opacity: 1, transform: `translate(-50%, -50%) scale(${1 * k})`, offset: 0.78 },
+                        { opacity: 0, transform: `translate(-50%, -50%) scale(${1.08 * k})` },
+                    ],
+                })
+                if (word) {
+                    void clipLayer({
+                        clip: word, at: { x: at.x, y: at.y - 8 }, cls: 'word', delay: 150, ms: 960, z: 2,
+                        keyframes: [
+                            { opacity: 0, transform: `translate(-50%, -50%) scale(${2.2 * k})` },
+                            { opacity: 1, transform: `translate(-50%, -50%) scale(${0.9 * k})`, offset: 0.16 },
+                            { opacity: 1, transform: `translate(-50%, -50%) scale(${1.05 * k})`, offset: 0.3 },
+                            { opacity: 1, transform: `translate(-50%, -50%) scale(${1 * k})`, offset: 0.72 },
+                            { opacity: 0, transform: `translate(-50%, -50%) scale(${1.04 * k}) translateY(-10px)` },
+                        ],
+                    })
+                }
+                void clipLayer({
+                    clip: KILL_FLASH, at, cls: 'flash', delay: 240, z: 3, blend: 'lighter',
+                    keyframes: [
+                        { opacity: 0, transform: 'translate(-50%, -50%) scale(0.7) rotate(-18deg)' },
+                        { opacity: 0.95, transform: 'translate(-50%, -50%) scale(1.1) rotate(-4deg)', offset: 0.25 },
+                        { opacity: 0, transform: 'translate(-50%, -50%) scale(1.35) rotate(6deg)' },
+                    ],
+                })
+                // 无双叠在连杀图层之上：伤害量级仍要说清楚
+                if (wushuang && label) stampLabel(280)
+            } else if (label) {
+                // 没有连杀素材层的（无双、非击杀阵亡）继续用书法字牌
+                stampLabel(80)
             }
 
             await wait(wushuang ? 320 : 260)
         })
-    }, [shakeScene])
+    }, [shakeScene, addHitTexture, clipLayer])
 
     /** 【无懈可击】：反制无懈是全桌最该被看见的一手，给全屏闪白 + 震屏 + 「反制」大字；
         普通无懈只走粗光带与飞牌，两者靠颜色（冷青）与普通锦囊区分 */
@@ -241,6 +495,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
 
             if (counter) {
                 shakeScene(3.6, 220)
+                addHitTexture(to, 'nullification', 1.15)
                 const flash = document.createElement('div')
                 flash.className = 'fx-screen-flash'
                 host.appendChild(flash)
@@ -274,18 +529,133 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
 
             await flyCard({ from, to, label: '无懈可击', tone: 'negate' })
         })
-    }, [flyCard, shakeScene])
+    }, [flyCard, shakeScene, addHitTexture])
+
+    /** 群体锦囊的全桌特效。四种牌各一套；其余牌名直接回落，不额外画东西 */
+    const aoeCast = useCallback((cardLabel: string) => {
+        if (!fxEnabled()) return
+        const kind = AOE_KIND[cardLabel]
+        if (!kind) return
+        void runFx('normal', async () => {
+            if (!fxEnabled()) return
+            engineRef.current?.aoe(kind)
+            await wait(kind === 'petal' || kind === 'grain' ? 520 : 400)
+        })
+    }, [])
+
+    /** 技能发动：书法横额压过牌名小标签，一眼看出「是技能，不是牌」 */
+    const skillCalligraphy = useCallback((label: string, category: 'damage' | 'heal' | 'draw' | 'control' | 'skill') => {
+        const host = nodesRef.current
+        if (!host || !fxEnabled()) return
+        void runFx('normal', async () => {
+            if (!fxEnabled()) return
+            const el = document.createElement('div')
+            el.className = `fx-skill-call ${category}`
+            el.textContent = label
+            host.appendChild(el)
+            await play(el, [
+                { opacity: 0, transform: 'translate(-50%, -50%) scale(1.42)', letterSpacing: '20px' },
+                { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', letterSpacing: '8px', offset: 0.34 },
+                { opacity: 1, transform: 'translate(-50%, -62%) scale(1.02)', letterSpacing: '8px', offset: 0.78 },
+                { opacity: 0, transform: 'translate(-50%, -74%) scale(1.04)', letterSpacing: '10px' },
+            ], { ms: 660, ease: EASE.out, fill: 'forwards' })
+            el.remove()
+        })
+    }, [])
+
+    const ambient = useCallback((on: boolean) => {
+        engineRef.current?.ambient(on)
+    }, [])
+
+    /** 判定翻牌：牌背立起翻到正面，停一下再抬走 */
+    const judgeReveal = useCallback((at: Pt, info: {
+        suit: '♠' | '♥' | '♣' | '♦'
+        value: string
+        cardName?: string
+        judgeName?: string
+    }) => {
+        const host = nodesRef.current
+        if (!host || !fxEnabled()) return
+        const wrap = document.createElement('div')
+        wrap.className = 'fx-judge'
+        // 上排武将的头顶几乎没有余量，翻牌位置要夹在可视区内，否则会被裁掉半张
+        const x = Math.min(Math.max(at.x, 48), Math.max(48, host.clientWidth - 48))
+        const y = Math.min(Math.max(at.y, 74), Math.max(74, host.clientHeight - 74))
+        wrap.style.left = `${x}px`
+        wrap.style.top = `${y}px`
+
+        const card = document.createElement('div')
+        card.className = `fx-judge-card ${info.suit === '♥' || info.suit === '♦' ? 'red' : 'black'}`
+        const corner = document.createElement('span')
+        corner.className = 'fx-judge-corner'
+        corner.textContent = info.suit
+        const value = document.createElement('span')
+        value.className = 'fx-judge-value'
+        value.textContent = info.value
+        card.append(corner, value)
+        if (info.cardName) {
+            const name = document.createElement('span')
+            name.className = 'fx-judge-name'
+            name.textContent = info.cardName
+            card.appendChild(name)
+        }
+        wrap.appendChild(card)
+
+        if (info.judgeName) {
+            const tag = document.createElement('span')
+            tag.className = 'fx-judge-tag'
+            tag.textContent = `【${info.judgeName}】`
+            wrap.appendChild(tag)
+        }
+        host.appendChild(wrap)
+
+        void play(card, [
+            { transform: 'perspective(560px) rotateY(94deg) scale(0.84)', opacity: 0 },
+            { transform: 'perspective(560px) rotateY(0deg) scale(1)', opacity: 1, offset: 0.32 },
+            { transform: 'perspective(560px) rotateY(0deg) scale(1)', opacity: 1, offset: 0.74 },
+            { transform: 'perspective(560px) translateY(-18px) scale(0.94)', opacity: 0 },
+        ], { ms: 720, ease: EASE.out, fill: 'forwards' }).then(() => wrap.remove())
+    }, [])
+
+    /** 被动技能触发：面板旁一枚纸签。500ms 内只挂一枚，连续结算不会刷屏 */
+    const lastTagAt = useRef(0)
+    const skillTag = useCallback((at: Pt, label: string) => {
+        const host = nodesRef.current
+        if (!host || !fxEnabled()) return
+        const now = performance.now()
+        if (now - lastTagAt.current < 500) return
+        lastTagAt.current = now
+        const el = document.createElement('div')
+        el.className = 'fx-skill-tag'
+        el.textContent = `【${label}】`
+        el.style.left = `${at.x}px`
+        el.style.top = `${at.y}px`
+        host.appendChild(el)
+        void play(el, [
+            { opacity: 0, transform: 'translate(-50%, -50%) scale(0.86)' },
+            { opacity: 1, transform: 'translate(-50%, -62%) scale(1)', offset: 0.26 },
+            { opacity: 1, transform: 'translate(-50%, -66%) scale(1)', offset: 0.72 },
+            { opacity: 0, transform: 'translate(-50%, -82%) scale(1)' },
+        ], { ms: 640, ease: EASE.out, fill: 'forwards' }).then(() => el.remove())
+    }, [])
 
     useImperativeHandle(ref, () => ({
         root: () => rootRef.current,
         cast,
+        clipAt,
+        screenClip,
         flyCard,
         drawLine,
         floatText,
         hit,
         killStrike,
         negateCast,
-    }), [cast, flyCard, drawLine, floatText, hit, killStrike, negateCast])
+        aoeCast,
+        skillCalligraphy,
+        skillTag,
+        judgeReveal,
+        ambient,
+    }), [cast, clipAt, screenClip, flyCard, drawLine, floatText, hit, killStrike, negateCast, aoeCast, skillCalligraphy, skillTag, judgeReveal, ambient])
 
     return (
         <div className="fx-layer" ref={rootRef} aria-hidden="true">

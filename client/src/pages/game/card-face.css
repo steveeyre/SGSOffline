@@ -39,6 +39,29 @@
     contain: paint;
 }
 
+/* 插画：贴在双层金线内框里，避免与牌框自身的纸张边框打架。
+   素材缺失时 display-parts 不再渲染 .cf-art，退回纯文字牌面。 */
+.cf-art {
+    position: absolute;
+    inset: 4.2% 5.9%;
+    z-index: 1;
+    border-radius: 2.4% / 1.8%;
+    overflow: hidden;
+    background: #f3e8cf;
+    box-shadow:
+        inset 0 0 0 1px rgba(150, 118, 56, 0.4),
+        inset 0 0 0.35em rgba(80, 58, 20, 0.28);
+    pointer-events: none;
+}
+
+.cf-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+}
+
 /* 只有交互中的牌才升层：20+ 张牌常驻 will-change 反而更吃显存 */
 .playing-card.cf:hover,
 .playing-card.cf.selected {
@@ -66,7 +89,7 @@
     border-radius: inherit;
     overflow: hidden;
     pointer-events: none;
-    z-index: 1;
+    z-index: 2;
     background: linear-gradient(118deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, 0) 68%, rgba(122, 92, 42, 0.08) 100%);
 }
 
@@ -97,12 +120,20 @@
 .cf-corner {
     position: absolute;
     display: flex;
-    align-items: baseline;
-    gap: 0.1em;
-    z-index: 2;
+    align-items: center;
+    gap: 0.08em;
+    z-index: 3;
     font-family: var(--font-ui);
     line-height: 1;
     pointer-events: none;
+}
+
+/* 有插画时角标垫一张半透明纸片：深色画面上仍读得清 */
+.playing-card.cf.cf-has-art .cf-corner {
+    padding: 0.06em 0.14em;
+    border-radius: 0.18em;
+    background: rgba(250, 244, 230, 0.76);
+    box-shadow: 0 1px 2px rgba(40, 28, 10, 0.25);
 }
 
 .cf-corner.top {
@@ -125,43 +156,23 @@
 }
 
 .cf-pip {
-    font-size: 0.92em;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    display: block;
+    width: 0.86em;
+    height: auto;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85));
 }
 
-.playing-card.cf .cf-num,
-.playing-card.cf .cf-pip {
+/* 素材缺失时的文字回退 */
+span.cf-pip { width: auto; height: auto; font-size: 0.92em; line-height: 1; }
+span.cf-edge-pip { width: auto; height: auto; font-size: 0.88em; line-height: 1; }
+
+.playing-card.cf .cf-num {
     color: #241f18;
 }
 
-.playing-card.cf.red .cf-num,
-.playing-card.cf.red .cf-pip {
+.playing-card.cf.red .cf-num {
     color: #a8241a;
 }
-
-/* ── 类别角标 ── */
-.cf-tag {
-    position: absolute;
-    top: 0.6em;
-    right: 0.6em;
-    z-index: 2;
-    padding: 0.04em 0.16em;
-    font-family: var(--font-body);
-    font-size: 0.82em;
-    font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: 0.02em;
-    border-radius: 0.18em;
-    color: #6f5420;
-    background: rgba(255, 249, 232, 0.62);
-    border: 1px solid rgba(150, 118, 56, 0.42);
-    box-shadow: 0 1px 2px rgba(90, 66, 24, 0.18);
-    pointer-events: none;
-}
-
-.playing-card.cf.cf-trick .cf-tag { color: #5a3f74; border-color: rgba(107, 74, 134, 0.45); }
-.playing-card.cf.cf-equip .cf-tag { color: #2c4d61; border-color: rgba(51, 86, 107, 0.45); }
-.playing-card.cf.cf-delayed .cf-tag { color: #4b3a6b; border-color: rgba(75, 58, 107, 0.5); background: rgba(246, 240, 250, 0.6); }
 
 /* ── 牌名：竖排书法字 ── */
 .cf-name {
@@ -169,11 +180,13 @@
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    z-index: 2;
+    z-index: 3;
     writing-mode: vertical-rl;
-    max-height: 74%;
+    /* 牌名只占一列：竖排下 max-height 的百分比会按牌宽解析，四字牌名会被挤到第二列，
+       所以去掉高度限制，改成按字数收字号，并锁死不换列 */
+    white-space: nowrap;
     font-family: var(--font-body);
-    font-size: calc(1.96em * var(--cf-name-scale, 1));
+    font-size: min(1.96em, calc(6.2em / var(--cf-name-len, 2)));
     font-weight: 700;
     line-height: 1.04;
     letter-spacing: 0.04em;
@@ -184,6 +197,33 @@
         0 0 0.14em rgba(120, 90, 40, 0.28);
     pointer-events: none;
     user-select: none;
+}
+
+/* 有插画时牌名默认收起：插画自带牌名，避免重复。
+   悬停或选中再压一张纸签显示完整文字，纸签保证深色画面上可读。 */
+.playing-card.cf.cf-has-art .cf-name {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+    padding: 0.42em 0.18em;
+    border-radius: 0.22em;
+    background: linear-gradient(180deg, rgba(252, 247, 234, 0.94), rgba(240, 229, 203, 0.9));
+    border: 1px solid rgba(150, 118, 56, 0.55);
+    box-shadow: 0 2px 10px rgba(40, 28, 10, 0.4);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.playing-card.cf.cf-has-art:hover .cf-name,
+.playing-card.cf.cf-has-art.selected .cf-name {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+html[data-fx="0"] .playing-card.cf.cf-has-art .cf-name {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .playing-card.cf.cf-has-art .cf-name { transition: none; }
 }
 
 /* ── 窄条信息列：手牌叠压到只露左侧一条时，花色/点数/牌名首字仍可扫读 ──
@@ -197,7 +237,7 @@
     left: 0;
     top: 0;
     bottom: 0;
-    z-index: 3;
+    z-index: 4;
     width: 1.4em;
     display: flex;
     flex-direction: column;
@@ -219,7 +259,7 @@
     display: none;
 }
 
-.cf-edge-pip { font-size: 0.92em; line-height: 1; }
+.cf-edge-pip { display: block; width: 0.82em; height: auto; }
 .cf-edge-num { font-size: 1.14em; font-weight: 800; line-height: 1; }
 .cf-edge-name { font-family: var(--font-body); font-size: 1.02em; font-weight: 700; line-height: 1; }
 
@@ -266,3 +306,23 @@
 .playing-card.cf.cf-trick { background: #f4e6df; }
 .playing-card.cf.cf-equip { background: #e7eff5; }
 .playing-card.cf.cf-delayed { background: #e9dff0; }
+
+/* ── 明置（会盟 / 义从）：对所有角色可见的手牌 ── */
+.playing-card.cf.revealed {
+    box-shadow: 0 0 0 2px rgba(255, 214, 102, 0.9), 0 0 10px rgba(255, 190, 40, 0.45);
+}
+
+.cf-revealed-tag {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    padding: 1px 3px;
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: #4a3200;
+    background: linear-gradient(180deg, #ffe08a, #f5b731);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+}

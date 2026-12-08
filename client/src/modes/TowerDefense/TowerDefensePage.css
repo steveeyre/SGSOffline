@@ -1,0 +1,502 @@
+.td-page {
+    min-height: 100vh;
+    padding: 16px 20px 40px;
+    background:
+        linear-gradient(rgba(10, 12, 16, 0.84), rgba(10, 12, 16, 0.93)),
+        url('/td/td-bg.jpg') center top / cover no-repeat fixed;
+    color: #e8e6e1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 15px;
+}
+
+/* 背景压暗后仍要保证正文对比度：所有面板用半透明底 */
+.td-setup {
+    align-items: center;
+    justify-content: center;
+}
+
+.td-setup-flag {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6));
+}
+
+/* 顶栏 / 帅旗：小旗标与数字一起读，避免"帅旗 3/10"孤零零一行字 */
+.td-flag-hp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.td-flag-mini {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+.td-floor-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
+    object-fit: contain;
+    vertical-align: -3px;
+}
+
+.td-setup label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.td-setup input,
+.td-setup select {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #3a3f4b;
+    background: #1e2129;
+    color: inherit;
+}
+
+.td-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(27, 30, 38, 0.9);
+    border: 1px solid #2a2f3a;
+    font-variant-numeric: tabular-nums;
+}
+
+.td-hint {
+    color: #8f95a3;
+}
+
+/* 难度下拉下方的累积修正说明：贴着选择器，不与主提示抢行高 */
+.td-difficulty-hint {
+    margin: 0 0 6px;
+    max-width: 520px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.td-floors {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.td-floor {
+    border: 1px solid #2a2f3a;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: rgba(25, 28, 35, 0.86);
+    backdrop-filter: blur(2px);
+}
+
+/* 帅旗层压一格色，视觉上作为"底线" */
+.td-floor-flag {
+    border-color: #5a4a2a;
+    background: rgba(38, 31, 20, 0.9);
+}
+
+.td-floor-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: #b9bec9;
+}
+
+.td-units {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 28px;
+}
+
+.td-unit {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px 3px 4px;
+    border-radius: 999px;
+    font-size: 13px;
+    border: 1px solid transparent;
+}
+
+.td-unit-portrait {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 18%;
+    background: #2a2f3a;
+    flex: none;
+}
+
+.td-portrait-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #cfd4de;
+}
+
+.td-unit-text {
+    white-space: nowrap;
+}
+
+.td-unit.ally {
+    background: #1d3a2c;
+    border-color: #2f5f47;
+}
+
+.td-unit.enemy {
+    background: #3a1d22;
+    border-color: #6b2f38;
+}
+
+.td-hand {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.td-card {
+    width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 8px;
+    background: rgba(29, 32, 41, 0.92);
+    border: 1px solid #333845;
+    border-top-width: 3px;
+}
+
+/* 按卡种给一道顶边色，和武将立绘一起替代纯文字区分 */
+.td-card-general { border-top-color: #6f8f5f; }
+.td-card-spell { border-top-color: #5a7fa8; }
+.td-card-tactic { border-top-color: #a8875a; }
+.td-card-skill { border-top-color: #8f6aa8; }
+.td-card-equipment { border-top-color: #a85a5a; }
+.td-card-extraHand { border-top-color: #5aa3a8; }
+
+.td-card-portrait {
+    width: 100%;
+    height: 84px;
+    object-fit: cover;
+    object-position: center 22%;
+    border-radius: 6px;
+}
+
+.td-card-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.td-todo {
+    color: #8f95a3;
+    font-size: 12px;
+}
+
+.td-branches,
+.td-stations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.td-branch,
+.td-station {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(27, 30, 38, 0.9);
+    border: 1px solid #2a2f3a;
+    color: inherit;
+    text-align: left;
+}
+
+.td-branch-portrait {
+    width: 100%;
+    height: 96px;
+    object-fit: cover;
+    object-position: center 20%;
+    border-radius: 6px;
+}
+
+/* 分支卡片里的站点预览：小图 + 标签，替代一串纯文字 */
+.td-station-mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #b9bec9;
+    font-size: 13px;
+}
+
+.td-station-icon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    flex: none;
+}
+
+.td-station-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+}
+
+.td-station-art {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex: none;
+}
+
+.td-station.done {
+    opacity: 0.45;
+}
+
+.td-chest {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.td-chest-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #4a4331;
+    background: #23201a;
+    color: inherit;
+    text-align: left;
+    font-size: 13px;
+}
+
+.td-chest-choice:hover {
+    border-color: #c8a45a;
+}
+
+.td-chest-choice small {
+    color: #a9a294;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.td-shop {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 340px;
+}
+
+.td-shop-slot {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #1d2029;
+    border: 1px solid #333845;
+    font-size: 13px;
+}
+
+.td-shop-slot.sold {
+    opacity: 0.5;
+}
+
+.td-shop-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.td-shop-sold {
+    color: #8f95a3;
+}
+
+.td-shop-slot small {
+    color: #a9a294;
+    line-height: 1.4;
+}
+
+.td-shop-buy {
+    align-self: flex-start;
+}
+
+.td-shop-options {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.td-shop-option summary {
+    cursor: pointer;
+    color: #d8c9a3;
+}
+
+.td-shop-targets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 0 2px 10px;
+}
+
+.td-shop-target {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid #3a3f4b;
+    background: #23262f;
+    color: inherit;
+}
+
+.td-primary {
+    align-self: flex-start;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    background: #c8a45a;
+    color: #1a1c22;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.td-log {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: #8f95a3;
+    font-size: 12px;
+}
+
+.td-log span {
+    animation: td-log-in 0.18s ease-out;
+}
+
+/* 完整日志：默认收起，展开后按时间顺序从头读 */
+.td-log-more {
+    font-size: 12px;
+    color: #8f95a3;
+}
+
+.td-log-more summary {
+    cursor: pointer;
+    color: #b9bec9;
+}
+
+.td-log-full {
+    max-height: 240px;
+    overflow-y: auto;
+    padding-left: 10px;
+    border-left: 2px solid #2a2f3a;
+}
+
+/* 战斗记录：一行一场，清空的绿、没清空的红 */
+.td-history {
+    font-size: 12px;
+    color: #8f95a3;
+}
+
+.td-history summary {
+    cursor: pointer;
+    color: #b9bec9;
+}
+
+.td-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.td-history-row {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 0.8fr 0.8fr;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #191c23;
+    border-left: 3px solid #3a3f4b;
+}
+
+.td-history-row.ok {
+    border-left-color: #2f5f47;
+}
+
+.td-history-row.bad {
+    border-left-color: #6b2f38;
+}
+
+/* 单位出现 / 按钮按压：塔防没有逐帧动画，只补这两个瞬时反馈 */
+.td-unit {
+    animation: td-pop 0.16s ease-out;
+}
+
+.td-card-actions button,
+.td-primary,
+.td-shop-buy {
+    transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+.td-card-actions button:active,
+.td-primary:active,
+.td-shop-buy:active {
+    transform: scale(0.96);
+    filter: brightness(1.15);
+}
+
+.td-result h2 {
+    margin: 0 0 8px;
+}
+
+.td-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 10px;
+    background: rgba(27, 30, 38, 0.92);
+    border: 1px solid #3a3f4b;
+}
+
+.td-result.won {
+    border-color: #6f8f5f;
+}
+
+.td-result.lost {
+    border-color: #8f4a4a;
+}
+
+.td-result-flag {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+}
+
+@keyframes td-log-in {
+    from { opacity: 0; transform: translateY(2px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes td-pop {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: none; }
+}
+
+button {
+    cursor: pointer;
+}

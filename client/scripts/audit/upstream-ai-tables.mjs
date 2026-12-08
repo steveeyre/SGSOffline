@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 
 const clientDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const upstreamDir = process.argv[2] ?? 'C:/softwares/games/QSanguosha2026-11/lua/ai'
-const reportFile = join(clientDir, '..', 'docs', 'audit', 'upstream-ai-tables.md')
+const reportFile = join(clientDir, '..', 'docs', 'reports', 'audit', 'upstream-ai-tables.md')
 const dataFile = join(clientDir, 'src', 'engine', 'ai-upstream-tables.ts')
 
 const TABLES = ['ai_use_priority', 'ai_use_value', 'ai_keep_value', 'ai_equip_value', 'weapon_range']

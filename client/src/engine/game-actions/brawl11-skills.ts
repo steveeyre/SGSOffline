@@ -11,6 +11,7 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { changeMaxHp, hasSkill, indexOfGeneral, isWithinDistanceOne } from './base'
+import { registerDamageAftershock } from './damage-aftershock'
 
 /** 隐锋：造成伤害 / 受到伤害时，由持有者选择一项后续 */
 export function maybeMadaiXingYinfeng(
@@ -103,3 +104,8 @@ const runJuechou: SkillHandler = (state, general) => {
     return
 }
 registerSkillHandler('madai_xing_juechou', runJuechou)
+
+// 「扣血后」锚点 40：隐锋（原实现无条件调用，伤害值为 0 时也询问）
+registerDamageAftershock('afterHp', 40, ({ state, attacker, target, damageCardId }) => {
+    maybeMadaiXingYinfeng(state, attacker, target, damageCardId)
+})

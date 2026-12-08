@@ -346,7 +346,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
 
     'SKILL_ACTIVATE_CONFIRM|setup_kingdom': chooseSetupKingdom,
 
-    'SKILL_ACTIVATE_CONFIRM|shanzhangliao_tuwei': (state, general, pending, data) => {
+    'SKILL_ACTIVATE_CONFIRM|zhangliao_shan_tuwei': (state, general, pending, data) => {
         state.pendingResponseQueue.shift()
         if (data.action !== 'confirm') return
         const cands = state.generals
@@ -360,7 +360,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             type: ResponseType.SKILL_CHOOSE_TARGET,
             targetGeneralIndex: indexOfGeneral(state, general),
             context: {
-                skillId: 'shanzhangliao_tuwei_target',
+                skillId: 'zhangliao_shan_tuwei_target',
                 skillName: '突围',
                 description: '选择任意名攻击范围内的角色，各获得其一张牌',
                 candidateIndices: cands,
@@ -386,7 +386,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    'SKILL_CHOOSE_TARGET|shanzhangliao_tuwei_target': (state, general, pending, data) => {
+    'SKILL_CHOOSE_TARGET|zhangliao_shan_tuwei_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (data.action === 'decline') return

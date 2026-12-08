@@ -5,7 +5,7 @@ import { cardFullName } from '../../card-utils'
 import { addLog } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
-import { currentRound, detachCardFromHandOrEquip, expAliveIdx, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp } from '../base'
+import { currentRound, detachCardFromHandOrEquip, expAliveIdx, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp, registerHealHook } from '../base'
 import { removeCardFromHandOrEquip } from '../damage'
 import { C2S_Respond, Card, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { cardNameLength } from '../../card-name-length'
@@ -13,6 +13,7 @@ import { getAttackRange } from '../../game-state'
 import { randomInt } from '../../rng'
 import { continueEndPhase } from '../../turn-manager'
 import { askChooseTarget, drawForGeneral, mingdianCandidates } from '../damage'
+import { pindianStartWithCard } from '../pindian'
 import { applyFieldMove, applyShize, askJibianIfNeeded, canHuiyunUse, finishGezhiDiscard, markBasicUsed, offerFuxunConvert, performSkillJudge, pushFieldMoveCardPick, pushFieldMoveDest, pushGezhiGive, recastAllHand, resolveMingdian, startGezhi, swapSeats, useVirtualSlash } from '../index'
 import { askPickCard, expEquipCount } from '../responses/shared'
 import { BasicCardName } from 'sgsoffline-shared'
@@ -131,11 +132,11 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    'SKILL_ACTIVATE_CONFIRM|zhangyi_jing_kangrui': (state, general, pending, data) => {
+    'SKILL_ACTIVATE_CONFIRM|zhangyi_sp_kangrui': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         const action = data.action as string | undefined
-        // 殿军（张翼-竞）的伤害会压入这条询问：无论发动与否都要接回回合收尾，
+        // 殿军（SP张翼）的伤害会压入这条询问：无论发动与否都要接回回合收尾，
         // 否则 dianjunPending 没有人接力，额外出牌阶段永远不会到来。
         if (action !== 'heal' && action !== 'bonus') {
             continueEndPhase(state)
@@ -506,6 +507,17 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         if (candidates.length === 0) {
             addLog(state, `【${name}】【雅俊】没有可以拼点的其他角色`)
             return
+        }
+        // 发动时已经点好对手与拼点牌：直接开拼，不再二次询问
+        const pickedIdx = (data.targetIndices as number[] | undefined)?.[0]
+        const pickedCardId = (data.cardIds as string[] | undefined)?.[0]
+        if (typeof pickedIdx === 'number' && pickedCardId) {
+            const pickedOpponent = state.generals[pickedIdx]
+            if (pickedOpponent?.alive
+                && pindianStartWithCard(state, general, pickedOpponent, 'cuiyan_yajun', '雅俊', pickedCardId)) {
+                addLog(state, `【${name}】【雅俊】与【${getGeneralName(pickedOpponent)}】拼点`)
+                return
+            }
         }
         askChooseTarget(state, general, 'cuiyan_yajun_target', '雅俊',
             '选择一名其他角色拼点', candidates)
@@ -899,13 +911,26 @@ export function handleLiuxieTianmingPick(
 }
 
 /** 先辅：目标回复体力后 */
+let xianfuHealDepth = 0
 export function triggerXianfuHeal(state: GameState, healed: GeneralInstance, amount: number): void {
     if (amount <= 0) return
     for (const owner of state.generals) {
         if (!owner.alive || owner === healed) continue
         if (!hasSkill(owner, 'xizhicai_xianfu')) continue
         if (owner.xianfuIndex !== indexOfGeneral(state, healed)) continue
-        recoverHp(state, owner, amount)
+        // 直接调用 recoverHp 会再次进钩子；用深度计数器挡住，避免两个戏志才互指时递归
+        xianfuHealDepth++
+        try {
+            recoverHp(state, owner, amount)
+        } finally {
+            xianfuHealDepth--
+        }
         addLog(state, `【${getGeneralName(owner)}】【先辅】：【${getGeneralName(healed)}】回复${amount}点体力，其回复等量体力（${owner.hp}/${owner.maxHp}）`)
     }
 }
+
+/** 回复体力统一钩子：除了陈情这类显式调用，任何来源（含【狂骨】等技能）都要触发先辅 */
+registerHealHook((state, target, healed) => {
+    if (xianfuHealDepth > 0) return
+    triggerXianfuHeal(state, target, healed)
+})

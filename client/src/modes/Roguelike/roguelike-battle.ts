@@ -8,6 +8,7 @@
 import {
     BasicCardName,
     Card,
+    CardSuit,
     EquipmentCardName,
     Faction,
     GameMode,
@@ -20,8 +21,10 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { drawCards as drawCardsRaw } from '../../engine/deck'
+import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { addLog, createGeneralInstance, getAttackRange, hasSkillOnGeneral } from '../../engine/game-state'
 import { chainGeneral, dealDamage, registerDamageHook } from '../../engine/game-actions/damage'
+import { performSkillJudge } from '../../engine/game-actions/judge'
 import {
     registerDrawPhaseHook,
     registerIronChainHook,
@@ -34,6 +37,7 @@ import { getGeneralById, getPoolPreference } from '../../engine/generals'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../engine/local-match'
 import { setRandomSeed, randomInt, shuffleInPlace } from '../../engine/rng'
 import { runSelfPlayLoop } from '../../engine/selfplay-loop'
+import { registerAiObjectiveProvider, type AiObjectiveHint } from '../../engine/ai-objective-hint'
 import { resetSkillUses } from '../../engine/skill-limit'
 import { runTurnStart } from '../../engine/turn-manager'
 
@@ -51,7 +55,7 @@ export const REST_ROUNDS = 3
 export const REST_HP = 3
 export const REST_HAND = 3
 
-export type VictoryKind = 'kill' | 'survive' | 'guard' | 'tieUp' | 'decapitate'
+export type VictoryKind = 'kill' | 'survive' | 'guard' | 'tieUp' | 'decapitate' | 'capture'
 export type BattleOutcome = 'win' | 'lose' | 'timeout'
 
 /** 关卡胜利条件（§8.1） */
@@ -63,8 +67,17 @@ export interface VictorySpec {
     streak?: number
     /** 失败条件：我方被击破达到该次数即败（虎牢关 X=2） */
     loseOnBroken?: number
-    /** decapitate：斩将目标；原型只支持 'highest'（敌方体力上限最高者） */
-    decapitate?: 'highest'
+    /**
+     * decapitate（斩首）：击破指定敌方目标。
+     * `highest` 取敌方体力上限最高者（定军山·斩将）；`leader` 取敌方主将（boss 战）。
+     */
+    decapitate?: 'highest' | 'leader'
+    /**
+     * capture（生擒）：目标存活且体力被压到阈值以内，同时失去行动能力
+     * （手牌为空 / 被横置 / 判定区有【乐不思蜀】或【兵粮寸断】）。
+     * 目标阵亡即判负，所以不能靠打死完成。
+     */
+    capture?: { hpAt?: number }
     /** 混合条件（§8.1）：除主条件外，坚守到该己方轮次同样算胜 */
     orSurvive?: number
 }
@@ -87,7 +100,7 @@ export interface PhaseShiftSpec {
 }
 
 /**
- * 敌人自带战法落到战斗结算的效果。字段双向：正向是敌方增益，`warm*` 是对我方的压制。
+ * 敌人自带战法落到战斗结算的效果。字段双向：正向是敌方增益，`ally*` 是对我方的压制。
  * 敌方只能拿 `ENEMY_TACTICS` 里的战法，每条都映射到真实结算的机械效果。
  */
 export interface EnemyMods {
@@ -102,32 +115,71 @@ export interface EnemyMods {
     /** 敌方体力上限 +N（可为负） */
     maxHp?: number
     /** 敌方【杀】无视我方防具 */
-    ignoreWarmArmor?: boolean
+    ignoreAllyArmor?: boolean
     /** 我方体力上限 -N */
-    warmMaxHpMinus?: number
+    allyMaxHpMinus?: number
     /** 我方起始手牌 -N */
-    warmHandMinus?: number
+    allyHandMinus?: number
     /** 我方出【杀】次数 -N（最低 1 次） */
-    warmSlashMinus?: number
+    allySlashMinus?: number
     /** 第 N 轮内我方不能出【杀】 */
-    holdWarmRounds?: number
+    holdAllyRounds?: number
     /** 我方角色阵亡时敌方全体摸 N 张 */
-    warmDownDraw?: number
+    allyDownDraw?: number
     /** 我方空手回合开始受到 N 点伤害 */
     emptyHandBurn?: number
+    /** 敌方体力为 1 时造成的伤害 +N（破釜沉舟·敌） */
+    lastStandDamage?: number
+    /** 敌方体力 ≤2 时造成的伤害 +N（困兽犹斗·敌） */
+    lowHpDamage?: number
+    /** 敌方手牌少于体力时造成的伤害 +N（轻兵疾进·敌） */
+    lowHandDamage?: number
+    /** 敌方对体力上限最高的我方角色伤害 +N（擒贼擒王·敌） */
+    highMaxHpDamage?: number
+    /** 敌方空手时受到的伤害 -N（空城之计·敌） */
+    emptyHandGuard?: number
+    /** 敌方有防具时受到的【杀】伤害 -N（坚壁清野·敌） */
+    armorGuard?: number
+    /** 本场敌方实际持有的战法 label，供战斗内逐条钩子读取 */
+    labels?: string[]
 }
 
-/** 战法池里敌方也能拿的那部分（其余战法依赖「我方」视角，不进敌方池） */
+/** 战法池里敌方也能拿的那部分（除简易经济三件外，敌我共用同一套 71 条战法） */
 export const ENEMY_TACTICS: Record<string, EnemyMods> = {
-    胆量剥夺: { warmSlashMinus: 1 },
-    隔山打牛: { ignoreWarmArmor: true },
-    士气剥夺: { warmMaxHpMinus: 1 },
+    胆量剥夺: { allySlashMinus: 1 },
+    隔山打牛: { ignoreAllyArmor: true },
+    士气剥夺: { allyMaxHpMinus: 1 },
     招募后勤: { draw: 1, startHand: -2 },
     潜龙在渊: { slashPlus: 1 },
     屯粮积草: { startHand: 1 },
-    按兵不动: { holdWarmRounds: 1 },
+    按兵不动: { holdAllyRounds: 1 },
     四面楚歌: { emptyHandBurn: 1 },
-    反客为主: { warmDownDraw: 1 },
+    反客为主: { allyDownDraw: 1 },
+    破釜沉舟: { lastStandDamage: 1 },
+    困兽犹斗: { lowHpDamage: 1 },
+    轻兵疾进: { lowHandDamage: 1 },
+    擒贼擒王: { highMaxHpDamage: 1 },
+    空城之计: { emptyHandGuard: 1 },
+    坚壁清野: { armorGuard: 1 },
+}
+
+/** 与玩家战法池共同的 71 条；没有专门建局修正的条目仍需战斗内钩子 */
+const SHARED_ENEMY_LABELS = [
+    '胆量剥夺', '隔山打牛', '以战养战', '士气剥夺', '招募后勤', '潜龙在渊', '淬血', '屯粮积草',
+    '破釜沉舟', '空城之计', '严刑峻法', '按兵不动', '反客为主', '哀兵必胜', '坚壁清野',
+    '围魏救赵', '以逸待劳', '骄兵之计', '兵贵神速', '火烧连营', '背水一战', '草木皆兵',
+    '犒赏三军', '借东风', '甲光向日', '背城借一', '空营', '陷阵', '断粮', '疑兵之计',
+    '趁火打劫', '先声夺人', '结营', '夜袭', '军械整备', '号令三军', '烽火', '犒军',
+    '水淹七军', '以杀止杀', '瓮中捉鳖', '铁索横江', '兵不厌诈', '望梅止渴', '退避三舍',
+    '抛砖引玉', '连环计', '增兵减灶', '釜底抽薪', '李代桃僵', '四两拨千斤', '擒贼擒王',
+    '调虎离山', '四面楚歌', '关门捉贼', '暗度陈仓', '卧薪尝胆', '轻兵疾进', '绝处逢生',
+    '玉石俱焚', '厚积薄发', '困兽犹斗', '料事如神', '因势利导', '以夷制夷', '勇冠三军',
+    '锁江连舟', '据险观变', '养精蓄锐', '以血还血', '藏锋敛锐',
+    '卧薪尝胆', '及时雨', '雷鸣', '策定天下', '雷震', '偏转甲', '技艺',
+] as const
+
+for (const label of SHARED_ENEMY_LABELS) {
+    if (!ENEMY_TACTICS[label]) ENEMY_TACTICS[label] = {}
 }
 
 /** 把敌方战法组合成一份建局修正 */
@@ -141,14 +193,21 @@ export function enemyModsOf(tactics: string[]): EnemyMods {
         out.slashPlus = (out.slashPlus ?? 0) + (mod.slashPlus ?? 0)
         out.startHand = (out.startHand ?? 0) + (mod.startHand ?? 0)
         out.maxHp = (out.maxHp ?? 0) + (mod.maxHp ?? 0)
-        out.warmMaxHpMinus = (out.warmMaxHpMinus ?? 0) + (mod.warmMaxHpMinus ?? 0)
-        out.warmHandMinus = (out.warmHandMinus ?? 0) + (mod.warmHandMinus ?? 0)
-        out.warmSlashMinus = (out.warmSlashMinus ?? 0) + (mod.warmSlashMinus ?? 0)
-        out.holdWarmRounds = Math.max(out.holdWarmRounds ?? 0, mod.holdWarmRounds ?? 0)
-        out.warmDownDraw = (out.warmDownDraw ?? 0) + (mod.warmDownDraw ?? 0)
+        out.allyMaxHpMinus = (out.allyMaxHpMinus ?? 0) + (mod.allyMaxHpMinus ?? 0)
+        out.allyHandMinus = (out.allyHandMinus ?? 0) + (mod.allyHandMinus ?? 0)
+        out.allySlashMinus = (out.allySlashMinus ?? 0) + (mod.allySlashMinus ?? 0)
+        out.holdAllyRounds = Math.max(out.holdAllyRounds ?? 0, mod.holdAllyRounds ?? 0)
+        out.allyDownDraw = (out.allyDownDraw ?? 0) + (mod.allyDownDraw ?? 0)
         out.emptyHandBurn = (out.emptyHandBurn ?? 0) + (mod.emptyHandBurn ?? 0)
-        out.ignoreWarmArmor = out.ignoreWarmArmor || mod.ignoreWarmArmor
+        out.ignoreAllyArmor = out.ignoreAllyArmor || mod.ignoreAllyArmor
+        out.lastStandDamage = (out.lastStandDamage ?? 0) + (mod.lastStandDamage ?? 0)
+        out.lowHpDamage = (out.lowHpDamage ?? 0) + (mod.lowHpDamage ?? 0)
+        out.lowHandDamage = (out.lowHandDamage ?? 0) + (mod.lowHandDamage ?? 0)
+        out.highMaxHpDamage = (out.highMaxHpDamage ?? 0) + (mod.highMaxHpDamage ?? 0)
+        out.emptyHandGuard = (out.emptyHandGuard ?? 0) + (mod.emptyHandGuard ?? 0)
+        out.armorGuard = (out.armorGuard ?? 0) + (mod.armorGuard ?? 0)
     }
+    out.labels = [...tactics]
     return out
 }
 
@@ -157,7 +216,7 @@ export interface TacticEffects {
     /** 士气剥夺：敌方全体体力上限 -1 */
     enemyMaxHp?: number
     /** 招募后勤：我方起始手牌 -2 */
-    warmHand?: number
+    allyHand?: number
     /** 以战养战：每击破一名敌人，我方受伤最重者回复该点数体力 */
     onKillHeal?: number
     /** 敌方每名角色每回合摸牌 +N（难度 2 与战法共用） */
@@ -165,13 +224,13 @@ export interface TacticEffects {
     /** 胆量剥夺：敌方每名角色每回合出【杀】次数 -N（最低 1 次） */
     enemySlashMinus?: number
     /** 潜龙在渊：我方每名角色每回合出【杀】次数 +N */
-    warmSlashPlus?: number
+    allySlashPlus?: number
     /** 隔山打牛：我方的【杀】无视敌方防具 */
     ignoreEnemyArmor?: boolean
     /** 淬血：每个己方轮次首次【杀】造成伤害后摸 N 张 */
     cuixueDraw?: number
     /** 我方每名角色每回合摸牌 +N（招募后勤的第二半） */
-    warmDraw?: number
+    allyDraw?: number
     /** 屯粮积草：开局我方全体手牌 +N（与招募后勤叠加） */
     stockpile?: number
     /** 破釜沉舟：我方体力为 1 的角色造成伤害 +N */
@@ -185,7 +244,7 @@ export interface TacticEffects {
     /** 反客为主：敌方减员时我方全体摸 N 张 */
     onEnemyDeathDraw?: number
     /** 哀兵必胜：我方角色阵亡时其余我方角色摸 N 张 */
-    onWarmDownDraw?: number
+    onAllyDownDraw?: number
     /** 坚壁清野：我方有防具的角色受到的【杀】伤害 -N */
     fortifySlash?: number
     /** 围魏救赵：伤害来源手牌 ≥3 时，我方受到的伤害 -N */
@@ -198,7 +257,7 @@ export interface TacticEffects {
     rapidMarch?: boolean
     /** 火烧连营：我方【火杀】造成伤害时，对另一名敌方造成 N 点火焰伤害 */
     fireLink?: number
-    /** 背水一战：我方全体体力上限 -N（仅战斗层直接传参时用；整局走 warmMaxHp） */
+    /** 背水一战：我方全体体力上限 -N（仅战斗层直接传参时用；整局走 allyMaxHp） */
     lastStandMaxHp?: number
     /** 背水一战：我方【杀】伤害 +N */
     lastStandSlash?: number
@@ -261,7 +320,7 @@ export interface TacticEffects {
     /** 增兵减灶：我方全体手牌上限 +N */
     handLimitBonus?: number
     /** 增兵减灶：我方摸牌阶段 -N */
-    warmDrawMinus?: number
+    allyDrawMinus?: number
     /** 釜底抽薪：敌方每名角色首个回合摸牌 -N */
     enemyFirstDrawMinus?: number
     /** 李代桃僵：我方阵亡时体力最低者回复 N 点 */
@@ -272,7 +331,7 @@ export interface TacticEffects {
     tigerTrick?: boolean
     /** 四面楚歌：敌方空手回合开始受到 N 点伤害 */
     emptyHandBurn?: number
-    /** 关门捉贼：每个己方轮次限一次，我方【杀】不能被响应 */
+    /** 关门捉贼：每场战斗每名己方角色限一次，我方【杀】不能被响应 */
     lockGate?: boolean
     /** 暗度陈仓：每场战斗首次【杀】无距离且不计次数 */
     secretPass?: boolean
@@ -304,26 +363,48 @@ export interface TacticEffects {
     chainAnyTargets?: boolean
     /** 藏锋敛锐：满体力时可以用【桃】改为获得 1 点护甲，手牌上限 +护甲数 */
     peachArmor?: boolean
+    /** 卧薪尝胆：己方回合外每受到 1 次伤害，下一次己方伤害 +N */
+    revengeDamage?: number
+    /** 及时雨：己方角色回合外失去最后一张手牌后摸 N 张 */
+    timelyRainDraw?: number
+    /** 雷鸣：所有角色判定阶段各进行一次闪电判定 */
+    thunderJudge?: boolean
+    /** 策定天下：己方角色使用锦囊牌造成伤害后摸 N 张（每名角色出牌阶段一次） */
+    strategyDraw?: number
+    /** 雷震：战斗开始时全场各受到 N 点雷电伤害 */
+    thunderStart?: number
+    /** 偏转甲：己方角色每次受伤后对随机敌人造成 N 点伤害 */
+    deflectArmor?: number
+    /** 技艺：己方技能直接造成伤害 +N */
+    craftDamage?: number
 }
 
 export interface BattleOptions {
     seed: number
     /** 本局共用牌堆（会被洗牌，调用方不必保留顺序） */
     deck: Card[]
-    warmIds: string[]
+    allyIds: string[]
     coolIds: string[]
+    /** 敌方主将（boss）的武将 id；斩首 / 生擒的判定目标 */
+    leaderId?: string
     /** 护卫目标：作为我方额外角色入场，不参与养成 */
     npcId?: string
     /** 与我方武将一一对应的入场体力（不足时按体力上限） */
-    warmStartHp?: number[]
+    allyStartHp?: number[]
     /** 与我方武将一一对应的入场体力上限（整局修正，如背水一战） */
-    warmMaxHp?: number[]
+    allyMaxHp?: number[]
     /** 与我方武将一一对应的额外技能 */
-    warmSkills?: string[][]
-    /** 开局装备（下标对应 warmIds） */
-    warmEquip?: { index: number; card: Card }[]
-    /** 开局额外手牌（下标对应 warmIds） */
-    warmExtraHand?: { index: number; card: Card }[]
+    allySkills?: string[][]
+    /** 与敌方武将一一对应的额外技能（敌方固定包） */
+    enemySkills?: string[][]
+    /** 判定阶段前公开牌堆顶（雷狱·雷云） */
+    judgeReveal?: boolean
+    /** 固定敌方包的开局手牌（index 对应 coolIds） */
+    enemyStartCards?: { index: number; card: Card }[]
+    /** 开局装备（下标对应 allyIds） */
+    allyEquip?: { index: number; card: Card }[]
+    /** 开局额外手牌（下标对应 allyIds） */
+    allyExtraHand?: { index: number; card: Card }[]
     initialHand?: number
     /** 从第几个己方轮次开始获得〖狂暴〗 */
     frenzyThreshold?: number
@@ -341,22 +422,24 @@ export interface BattleOptions {
     waveHand?: number
     /** 敌方开局全部横置（赤壁·联军视角） */
     enemyChained?: boolean
+    /** 开局横置战斗日志的标签（缺省「赤壁」） */
+    enemyChainedLabel?: string
     /** 敌方先手（逍遥津·孙权 / 乌巢·曹操） */
     enemyFirst?: boolean
     /** 我方主将开局装备【八卦阵】（街亭·蜀军据山） */
-    warmArmorGift?: number
+    allyArmorGift?: number
     /** 敌方全体手牌上限 -N（街亭·魏军断汲道） */
     enemyHandLimitMinus?: number
     /** 敌方【杀】指定我方后，我方全体摸 N 张（草船借箭·孔明） */
     enemySlashDraw?: number
     /** 我方全体体力上限 +N（乌巢·袁绍守粮待援） */
-    warmMaxHpBonus?: number
+    allyMaxHpBonus?: number
     /** 赤壁·曹操：连环（满血者以 1 点体力换队友 1 点回复） */
-    warmChain?: boolean
+    allyChain?: boolean
     /** 定军山·黄忠 / 下邳·吕布：我方【杀】无距离限制 */
-    warmSlashNoRange?: boolean
+    allySlashNoRange?: boolean
     /** 界桥·麴义 / 下邳·吕布：每个己方轮次首张【杀】不能被【闪】响应 */
-    warmAvoidSlash?: boolean
+    allyAvoidSlash?: boolean
     /** 夷陵·刘备：连营（每名我方角色每场首次阵亡改为保留 1 点体力） */
     lastStandSave?: boolean
     /** 夷陵·陆逊：火攻（我方火焰伤害 +N 并横置目标） */
@@ -378,7 +461,7 @@ export interface BattleOptions {
     /** 东兴·丁奉：手牌 ≤2 的我方角色回合开始摸 N 张 */
     lowHandDraw?: number
     /** 陈仓·孔明：我方【杀】伤害 +N */
-    warmSlashBonus?: number
+    allySlashBonus?: number
     /** 陈仓·郝昭：每名我方角色每场首次受伤减免 */
     firstDamageGuard?: number
     /** 白狼山·张辽：开战先制伤害 */
@@ -412,7 +495,14 @@ export interface BattleOptions {
     /** 敌方自带战法（难度 4 的额外战法 / 战役敌人组合），按 label 传入 */
     enemyTactics?: string[]
     /** 界面顶部简报的来源文本（战役名 / 环境 / 胜��条件 / 我方战法） */
-    brief?: { label: string; env?: string; victory: string; warmTactics: string[] }
+    brief?: {
+        label: string
+        env?: string
+        victory: string
+        allyTactics: string[]
+        allyTacticDetails?: RogueBrief['allyTacticDetails']
+        publicDeck?: RogueBrief['publicDeck']
+    }
     victory?: VictorySpec
     /** 首领阶段转换（虎牢关） */
     phaseShift?: PhaseShiftSpec
@@ -443,7 +533,16 @@ export interface RogueBrief {
     /** 敌方开局装备 */
     enemyEquip: string[]
     /** 我方战法 */
-    warmTactics: string[]
+    allyTactics: string[]
+    /** 我方战法详情（战斗内查看用） */
+    allyTacticDetails?: {
+        label: string
+        description: string
+        category: string
+        rarity?: 'common' | 'rare'
+    }[]
+    /** 公有牌堆摘要（战斗内查看用） */
+    publicDeck?: { label: string; count: number }[]
     /** 狂暴从第几个己方轮次开始 */
     frenzyThreshold: number
     /** 本战是否用休整替代阵亡 */
@@ -456,7 +555,10 @@ export function victoryLabel(v: VictorySpec): string {
         case 'survive': return `坚守至第 ${v.rounds ?? 6} 个己方轮次`
         case 'guard': return `护卫目标存活至第 ${v.rounds ?? 5} 个己方轮次`
         case 'tieUp': return `连续 ${v.streak ?? 2} 个敌方行动轮未对我方造成伤害，或在敌方判定区放 2 张延时锦囊`
-        case 'decapitate': return '斩将：击破敌方体力上限最高的角色'
+        case 'decapitate': return v.decapitate === 'leader'
+            ? '斩首：击破敌方主将'
+            : '斩将：击破敌方体力上限最高的角色'
+        case 'capture': return `生擒：把敌方主将体力压到 ${v.capture?.hpAt ?? 1} 点以内，且其手牌为空 / 被横置 / 判定区有【乐不思蜀】或【兵粮寸断】；击杀目标即失败`
         default: return '击破敌方全体'
     }
 }
@@ -490,13 +592,14 @@ export interface BattleResult {
     /** 休整结束、重新回到战斗的人次 */
     revived: number
     frenzyLevel: number
-    /** 战斗结束时的我方体力（与 warmIds 对齐，NPC 不在此列） */
-    warmHp: number[]
+    /** 战斗结束时的我方体力（与 allyIds 对齐，NPC 不在此列） */
+    allyHp: number[]
     state: GameState
 }
 
-function seatRoles(count: number): SeatRole[] {
-    const roles: SeatRole[] = [SeatRole.COMMANDER, SeatRole.FLANK_A, SeatRole.FLANK_B]
+function rogueSeatRoles(count: number): SeatRole[] {
+    // 爬塔的 1 号位是主将，但不是统率三军主帅：用 LEADER 避免主帅专属规则混入
+    const roles: SeatRole[] = [SeatRole.LEADER, SeatRole.FLANK_A, SeatRole.FLANK_B]
     return roles.slice(0, count)
 }
 
@@ -513,7 +616,7 @@ function takeCardByName(state: GameState, name: Card['name']): Card | undefined 
     return undefined
 }
 
-/** 建局：按座次放武将、发初始手牌、开始第 1 大回合 */
+/** 建局：按座次放武将、发初始手牌、开始第 1 轮 */
 export function createRoguelikeBattle(opts: BattleOptions): GameState {
     setRandomSeed(opts.seed)
     const tactic = opts.tactic ?? {}
@@ -529,8 +632,10 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         mode: GameMode.CLASSIC,
         poolVersion: getPoolPreference(),
         players,
-        warmPlayerId: HUMAN_PLAYER_ID,
-        coolPlayerId: AI_PLAYER_ID,
+        factionPlayerIds: {
+            [Faction.WARM]: HUMAN_PLAYER_ID,
+            [Faction.COOL]: AI_PLAYER_ID,
+        },
         generals: [],
         deck: [],
         discard: [],
@@ -543,12 +648,12 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         log: [],
     }
 
-    const warmIds = opts.npcId ? [...opts.warmIds, opts.npcId] : [...opts.warmIds]
+    const allyIds = opts.npcId ? [...opts.allyIds, opts.npcId] : [...opts.allyIds]
     for (const [ids, faction, playerId] of [
-        [warmIds, Faction.WARM, HUMAN_PLAYER_ID],
+        [allyIds, Faction.WARM, HUMAN_PLAYER_ID],
         [opts.coolIds, Faction.COOL, AI_PLAYER_ID],
     ] as const) {
-        const roles = seatRoles(ids.length)
+        const roles = rogueSeatRoles(ids.length)
         ids.forEach((id, i) => {
             const def = getGeneralById(id)
             if (!def) return
@@ -557,27 +662,27 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
     }
 
     // 入场体力：跨战斗保留上次的剩余体力，阵亡者以一半上限登场
-    const warmInstances = state.generals.filter(g => g.faction === Faction.WARM)
-    warmInstances.forEach((g, i) => {
-        const max = opts.warmMaxHp?.[i]
+    const allyInstances = state.generals.filter(g => g.faction === Faction.WARM)
+    allyInstances.forEach((g, i) => {
+        const max = opts.allyMaxHp?.[i]
         if (max !== undefined) g.maxHp = Math.max(1, Math.min(g.maxHp, max))
-        const hp = opts.warmStartHp?.[i]
+        const hp = opts.allyStartHp?.[i]
         if (hp !== undefined) g.hp = Math.max(1, Math.min(g.maxHp, hp))
         g.hp = Math.min(g.hp, g.maxHp)
     })
 
     // 战役「乌巢·袁绍」：守粮待援，我方全体体力上限 +N
-    if ((opts.warmMaxHpBonus ?? 0) > 0) {
-        for (const g of warmInstances) {
-            g.maxHp += opts.warmMaxHpBonus as number
-            g.hp += opts.warmMaxHpBonus as number
+    if ((opts.allyMaxHpBonus ?? 0) > 0) {
+        for (const g of allyInstances) {
+            g.maxHp += opts.allyMaxHpBonus as number
+            g.hp += opts.allyMaxHpBonus as number
         }
-        addLog(state, `【守粮待援】我方全体体力上限 +${opts.warmMaxHpBonus}`)
+        addLog(state, `【守粮待援】我方全体体力上限 +${opts.allyMaxHpBonus}`)
     }
 
     // 背水一战：我方全体体力上限 -N（只影响本场战斗）
     if (tactic.lastStandMaxHp) {
-        for (const g of warmInstances) {
+        for (const g of allyInstances) {
             g.maxHp = Math.max(1, g.maxHp - tactic.lastStandMaxHp)
             g.hp = Math.min(g.hp, g.maxHp)
         }
@@ -585,17 +690,23 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
     }
 
     // 敌方战法「士气剥夺」：我方全体体力上限 -N
-    if ((enemyMods.warmMaxHpMinus ?? 0) > 0) {
-        for (const g of warmInstances) {
-            g.maxHp = Math.max(1, g.maxHp - (enemyMods.warmMaxHpMinus as number))
+    if ((enemyMods.allyMaxHpMinus ?? 0) > 0) {
+        for (const g of allyInstances) {
+            g.maxHp = Math.max(1, g.maxHp - (enemyMods.allyMaxHpMinus as number))
             g.hp = Math.min(g.hp, g.maxHp)
         }
-        addLog(state, `【敌方战法·士气剥夺】我方全体体力上限 -${enemyMods.warmMaxHpMinus}`)
+        addLog(state, `【敌方战法·士气剥夺】我方全体体力上限 -${enemyMods.allyMaxHpMinus}`)
     }
 
     // 技能：首领战三选一换来的技能写进 acquiredSkills
-    warmInstances.forEach((g, i) => {
-        for (const skill of opts.warmSkills?.[i] ?? []) {
+    allyInstances.forEach((g, i) => {
+        for (const skill of opts.allySkills?.[i] ?? []) {
+            if (!g.acquiredSkills.includes(skill)) g.acquiredSkills.push(skill)
+        }
+    })
+    // 固定敌方包的额外技能（与 enemies 顺序对齐）
+    state.generals.filter(g => g.faction === Faction.COOL).forEach((g, i) => {
+        for (const skill of opts.enemySkills?.[i] ?? []) {
             if (!g.acquiredSkills.includes(skill)) g.acquiredSkills.push(skill)
         }
     })
@@ -619,32 +730,45 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         addLog(state, `【绝其汲道】敌方全体手牌上限 -${opts.enemyHandLimitMinus}`)
     }
 
+    state.deckMeta = { size: opts.deck.length, counts: { ...deckMetaFromDeck(opts.deck).counts } }
     state.deck = shuffleInPlace([...opts.deck])
 
     // 战役「街亭·蜀军」：据山扎营，主将开局装备【八卦阵】（共用牌堆里只有一张）
-    if ((opts.warmArmorGift ?? 0) > 0) {
-        const holder = warmInstances[0]
+    if ((opts.allyArmorGift ?? 0) > 0) {
+        const holder = allyInstances[0]
         const armor = takeCardByName(state, EquipmentCardName.EIGHT_TRIGRAMS as Card['name'])
         if (holder && armor && !holder.equip.armor) {
             holder.equip.armor = armor
             addLog(state, `【据山扎营】【${nameOf(holder)}】开局装备【八卦阵】`)
         }
     }
-    const baseHand = Math.max(0, (opts.initialHand ?? 4) + (tactic.warmHand ?? 0) + (tactic.stockpile ?? 0)
-        - (enemyMods.warmHandMinus ?? 0))
-    const enemyPenalty = tactic.enemyHandPenalty ?? 0
+    // 起始手牌：我方战法只改我方，敌方战法只改敌方；基础 4 张对双方相同
+    const allyHand = Math.max(0, (opts.initialHand ?? 4)
+        + (tactic.allyHand ?? 0) + (tactic.stockpile ?? 0)
+        - (enemyMods.allyHandMinus ?? 0) - (enemyMods.labels?.includes('草木皆兵') ? 1 : 0))
+    const coolHand = Math.max(0, (opts.initialHand ?? 4)
+        + mods.extraHand + (enemyMods.startHand ?? 0) - (tactic.enemyHandPenalty ?? 0))
     for (const g of state.generals) {
-        const extra = g.faction === Faction.COOL ? mods.extraHand + (enemyMods.startHand ?? 0) - enemyPenalty : 0
-        g.hand = drawCards(state, Math.max(0, baseHand + extra))
+        g.hand = drawCards(state, g.faction === Faction.COOL ? coolHand : allyHand)
+    }
+    const setupLabels = enemyMods.labels ?? []
+    for (const g of state.generals) {
+        if (g.faction !== Faction.COOL) continue
+        if (setupLabels.includes('背城借一')) g.handLimitPenalty = (g.handLimitPenalty ?? 0) + 1
+        if (setupLabels.includes('增兵减灶')) g.handLimitPenalty = (g.handLimitPenalty ?? 0) - 1
+        if (setupLabels.includes('卧薪尝胆')) {
+            g.maxHp = Math.max(1, g.maxHp - 1)
+            g.hp = Math.min(g.hp, g.maxHp)
+        }
     }
 
     // 消耗品：开局装备已在装备区，开局额外手牌直接入手
-    for (const { index, card } of opts.warmEquip ?? []) {
-        const g = warmInstances[index]
+    for (const { index, card } of opts.allyEquip ?? []) {
+        const g = allyInstances[index]
         if (g && card.equipSlot) g.equip[card.equipSlot] = card
     }
-    for (const { index, card } of opts.warmExtraHand ?? []) {
-        warmInstances[index]?.hand.push(card)
+    for (const { index, card } of opts.allyExtraHand ?? []) {
+        allyInstances[index]?.hand.push(card)
     }
 
     // 敌方开局装备：从战役配置里取，装备槽由牌本身决定
@@ -658,11 +782,18 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
     if (opts.enemyTactics && opts.enemyTactics.length > 0) {
         addLog(state, `敌方战法：${opts.enemyTactics.join('、')}`)
     }
+    // 固定敌方包的开局手牌：直接入手，日志公开，便于战前读懂套路
+    for (const { index, card } of opts.enemyStartCards ?? []) {
+        const g = coolInstances[index]
+        if (!g) continue
+        g.hand.push(card)
+        addLog(state, `【${nameOf(g)}】开局手牌：${cardFullName(card)}`)
+    }
 
     // 战法「借东风」：开场我方全体各获得 N 张【闪】（从共用牌堆 / 弃牌区取，取不到就跳过）
     if ((tactic.dodgeGift ?? 0) > 0) {
         let given = 0
-        for (const g of warmInstances) {
+        for (const g of allyInstances) {
             for (let i = 0; i < (tactic.dodgeGift ?? 0); i++) {
                 const card = takeCardByName(state, BasicCardName.DODGE)
                 if (!card) break
@@ -684,10 +815,29 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         }
         addLog(state, `【先声夺人】敌方每人随机弃 ${tactic.preemptDiscard} 张手牌`)
     }
+    const enemyLabelsForSetup = enemyMods.labels ?? []
+    if (enemyLabelsForSetup.includes('借东风')) {
+        let given = 0
+        for (const g of coolInstances) {
+            const card = takeCardByName(state, BasicCardName.DODGE)
+            if (!card) break
+            g.hand.push(card)
+            given++
+        }
+        if (given > 0) addLog(state, `【借东风·敌】敌方共获得 ${given} 张【闪】`)
+    }
+    if (enemyLabelsForSetup.includes('先声夺人')) {
+        for (const g of allyInstances) {
+            if (g.hand.length === 0) continue
+            const [card] = g.hand.splice(randomInt(g.hand.length), 1)
+            state.discard.push(card)
+        }
+        addLog(state, `【先声夺人·敌】我方每人随机弃 1 张手牌`)
+    }
 
     // 战法「背城借一」：我方全体手牌上限 -N（代价，由【杀】加伤换回来）
     if ((tactic.handLimitPenalty ?? 0) > 0) {
-        for (const g of warmInstances) {
+        for (const g of allyInstances) {
             g.handLimitPenalty = (g.handLimitPenalty ?? 0) + (tactic.handLimitPenalty ?? 0)
         }
         addLog(state, `【背城借一】我方全体手牌上限 -${tactic.handLimitPenalty}`)
@@ -695,7 +845,7 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
 
     // 战法「增兵减灶」：我方全体手牌上限 +N（handLimitPenalty 为负即上限增加）
     if ((tactic.handLimitBonus ?? 0) > 0) {
-        for (const g of warmInstances) {
+        for (const g of allyInstances) {
             g.handLimitPenalty = (g.handLimitPenalty ?? 0) - (tactic.handLimitBonus ?? 0)
         }
         addLog(state, `【增兵减灶】我方全体手牌上限 +${tactic.handLimitBonus}`)
@@ -703,7 +853,7 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
 
     // 战役「兴势·王平」：多张旗帜，我方全体手牌上限 +2
     if ((opts.bulwark ?? 0) > 0) {
-        for (const g of warmInstances) {
+        for (const g of allyInstances) {
             g.handLimitPenalty = (g.handLimitPenalty ?? 0) - 2
         }
         addLog(state, '【多张旗帜】我方全体手牌上限 +2')
@@ -723,8 +873,8 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
     }
 
     // 敌方战法「隔山打牛」：我方的防具对敌方的【杀】失效（与我方同名战法对称）
-    if (enemyMods.ignoreWarmArmor) {
-        for (const g of warmInstances) {
+    if (enemyMods.ignoreAllyArmor) {
+        for (const g of allyInstances) {
             const armor = g.equip.armor
             if (!armor) continue
             state.discard.push(armor)
@@ -735,13 +885,25 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
 
     // 锁江连舟：我方【铁索连环】可指定任意名角色为目标（引擎侧开关 ironChainAnyTargets）
     if (tactic.chainAnyTargets) {
-        for (const g of warmInstances) g.ironChainAnyTargets = true
+        for (const g of allyInstances) g.ironChainAnyTargets = true
         addLog(state, '【锁江连舟】我方【铁索连环】可指定任意名角色为目标')
+    }
+    if (setupLabels.includes('锁江连舟')) {
+        for (const g of state.generals) {
+            if (g.faction === Faction.COOL) g.ironChainAnyTargets = true
+        }
+        addLog(state, '【锁江连舟·敌】敌方【铁索连环】可指定任意名角色为目标')
     }
     // 藏锋敛锐：满体力时可以用【桃】，改为获得 1 点护甲
     if (tactic.peachArmor) {
-        for (const g of warmInstances) g.peachToArmor = true
+        for (const g of allyInstances) g.peachToArmor = true
         addLog(state, '【藏锋敛锐】我方满体力时可以用【桃】改为获得护甲')
+    }
+    if (setupLabels.includes('藏锋敛锐')) {
+        for (const g of state.generals) {
+            if (g.faction === Faction.COOL) g.peachToArmor = true
+        }
+        addLog(state, '【藏锋敛锐·敌】敌方满体力时可以用【桃】改为获得护甲')
     }
 
     state.generals.forEach(g => resetSkillUses(g))
@@ -769,7 +931,7 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         for (const g of state.generals) {
             if (g.faction === Faction.COOL) g.chained = true
         }
-        addLog(state, '【赤壁】敌方全体开局横置')
+        addLog(state, `【${opts.enemyChainedLabel ?? '赤壁'}】敌方全体开局横置`)
     }
 
     // 战役「合肥逍遥津」：敌方先手
@@ -778,14 +940,14 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         state.roundState.firstMover = Faction.COOL
         state.activePlayerFaction = Faction.COOL
         state.activeGeneralIndex = firstEnemy >= 0 ? firstEnemy : 0
-        addLog(state, `═══ 第 1 大回合开始 ═══ 敌方先手（狂暴阈值第 ${opts.frenzyThreshold ?? 8} 轮）`)
+        addLog(state, `═══ 战斗开始 ═══ 敌方先手（狂暴阈值第 ${opts.frenzyThreshold ?? 8} 轮）`)
         if (state.pendingResponseQueue.length === 0) runTurnStart(state)
         return state
     }
 
     state.activeGeneralIndex = 0
     state.activePlayerFaction = Faction.WARM
-    addLog(state, `═══ 第 1 大回合开始 ═══ 我方先手（狂暴阈值第 ${opts.frenzyThreshold ?? 8} 轮）`)
+    addLog(state, `═══ 战斗开始 ═══ 我方先手（狂暴阈值第 ${opts.frenzyThreshold ?? 8} 轮）`)
     if (state.pendingResponseQueue.length === 0) runTurnStart(state)
     return state
 }
@@ -827,7 +989,7 @@ interface RogueContext {
     /** 敌方每人每回合额外摸牌（难度 2） */
     enemyDraw: number
     /** 我方每人每回合额外摸牌（招募后勤） */
-    warmDraw: number
+    allyDraw: number
     /** 胆量剥夺：敌方出【杀】次数 -1 */
     danliang: boolean
     /** 潜龙在渊：我方出【杀】次数 +1 */
@@ -851,7 +1013,7 @@ interface RogueContext {
     /** 反客为主：敌方减员时我方全体摸 N 张 */
     onEnemyDeathDraw: number
     /** 哀兵必胜：我方阵亡时其余我方角色摸 N 张 */
-    onWarmDownDraw: number
+    onAllyDownDraw: number
     /** 坚壁清野：我方有防具角色受到的【杀】伤害 -N */
     fortifySlash: number
     /** 围魏救赵：来源手牌 ≥3 时我方受到伤害 -N */
@@ -873,7 +1035,7 @@ interface RogueContext {
     /** 以逸待劳：上一个行动者下标 */
     lastActorIndex: number
     /** 以逸待劳：本回合记录的我方出【杀】情况 */
-    warmSlashUsed: Map<number, boolean>
+    allySlashUsed: Map<number, boolean>
     /** 犒赏三军：每轮结束时手牌最少者摸牌数 */
     bountyDraw: number
     /** 背城借一：每轮首次【杀】伤害加成 */
@@ -933,7 +1095,7 @@ interface RogueContext {
     /** 连环计：我方铁索后摸牌数 */
     chainDraw: number
     /** 增兵减灶：我方摸牌阶段减量 */
-    warmDrawMinus: number
+    allyDrawMinus: number
     /** 釜底抽薪：敌方首个回合摸牌减量 */
     enemyFirstDrawMinus: number
     /** 釜底抽薪：已结算过首个回合的敌方下标 */
@@ -948,8 +1110,8 @@ interface RogueContext {
     emptyHandBurn: number
     /** 关门捉贼：我方【杀】不可响应 */
     lockGate: boolean
-    /** 关门捉贼：最近一次生效的己方轮次 */
-    lockGateRound: number
+    /** 关门捉贼：已经用掉本次资格的角色键（playerId:generalId，每名角色每场限一次） */
+    lockGateUsed: string[]
     /** 暗度陈仓：每场首杀无距离且不计次数 */
     secretPass: boolean
     /** 暗度陈仓：本场是否已兑现 */
@@ -963,11 +1125,11 @@ interface RogueContext {
     /** 草船借箭：本己方轮次是否已触发 */
     enemySlashDrawRound: number
     /** 赤壁·曹操：连环 */
-    warmChain: boolean
+    allyChain: boolean
     /** 我方【杀】无距离限制 */
-    warmSlashNoRange: boolean
+    allySlashNoRange: boolean
     /** 每个己方轮次首张【杀】不能被【闪】响应 */
-    warmAvoidSlash: boolean
+    allyAvoidSlash: boolean
     /** 不可闪避已生效的己方轮次 */
     avoidSlashRound: number
     /** 连营：每场每人首次阵亡改为保留 1 点体力 */
@@ -989,7 +1151,7 @@ interface RogueContext {
     /** 五丈原·司马懿：受伤反击伤害 */
     damageReflect: number
     /** 五丈原：最近一次我方受伤的己方轮次 */
-    warmHurtRound: number
+    allyHurtRound: number
     /** 五丈原：已反击过的角色与轮次 */
     reflectRound: Map<number, number>
     /** 石亭·陆逊：敌方减员时我方摸牌数 */
@@ -997,7 +1159,7 @@ interface RogueContext {
     /** 东兴·丁奉：低手牌补牌数 */
     lowHandDraw: number
     /** 陈仓·孔明：我方【杀】伤害加成 */
-    warmSlashBonus: number
+    allySlashBonus: number
     /** 陈仓·郝昭：每名我方角色每场首次受伤减免 */
     firstDamageGuard: number
     /** 陈仓：已用掉首伤减免的角色下标 */
@@ -1050,6 +1212,33 @@ interface RogueContext {
     reboundDamage: number
     /** 绝处逢生：回合外失去最后一张手牌后摸牌数 */
     lastHandLostDraw: number
+    /** 及时雨：回合外失去最后一张手牌后摸牌数 */
+    timelyRainDraw: number
+    /** 卧薪尝胆：己方累计的下次伤害加成 */
+    revengeCharges: number
+    /** 卧薪尝胆：敌方累计的下次伤害加成 */
+    enemyRevengeCharges: number
+    /** 卧薪尝胆 / 偏转甲：加成值 */
+    revengeDamage: number
+    deflectArmor: number
+    /** 策定天下：敌方锦囊伤害后摸牌数 */
+    enemyStrategyDraw: number
+    /** 策定天下：己方锦囊伤害后摸牌数 */
+    strategyDraw: number
+    /** 策定天下：已触发过的角色行动 */
+    strategySeen: Set<string>
+    /** 雷鸣：所有角色判定阶段的闪电判定是否已结算 */
+    thunderJudge: boolean
+    thunderSeen: Set<number>
+    /** 雷云：判定前公开牌堆顶 */
+    judgeReveal: boolean
+    judgeRevealSeen: Set<number>
+    /** 雷震：开场雷电伤害 */
+    thunderStart: number
+    /** 技艺：技能伤害加值 */
+    craftDamage: number
+    /** 偏转甲嵌套反伤保护 */
+    deflectBusy: boolean
     /** 厚积薄发：手牌上限随摸牌阶段增长 */
     drawHandLimit: boolean
     /** 料事如神：敌方判定时我方摸牌数 */
@@ -1068,10 +1257,14 @@ interface RogueContext {
     armorLimitMarks: Map<number, number>
     /** 斩将目标下标 */
     decapTargetIndex?: number
+    /** 生擒目标下标 */
+    captureTargetIndex?: number
     /** 通过特殊行动队列行动的角色下标（不计入己方轮次） */
     specialIndices: Set<number>
-    /** 本己方轮次已行动过的角色下标 */
-    actedThisRound: Set<number>
+    /** 本己方轮次已经开始过回合的角色下标 */
+    allyTurnsThisRound: Set<number>
+    /** 上一次计数的回合序号（turnSerial），同一回合内的多次结算不重复计数 */
+    lastAllyTurnSerial: number
     outcome?: BattleOutcome
     reason: string
 }
@@ -1107,7 +1300,7 @@ export function createRogueContext(
         onKillHeal: 0,
         enemyAlive: 0,
         enemyDraw: 0,
-        warmDraw: 0,
+        allyDraw: 0,
         danliang: false,
         qianlong: false,
         cuixueDraw: 0,
@@ -1119,7 +1312,7 @@ export function createRogueContext(
         firstHitSeen: new Set<string>(),
         holdFireRounds: 0,
         onEnemyDeathDraw: 0,
-        onWarmDownDraw: 0,
+        onAllyDownDraw: 0,
         fortifySlash: 0,
         intervene: 0,
         restraintDraw: 0,
@@ -1130,7 +1323,7 @@ export function createRogueContext(
         fireLink: 0,
         lastStandSlash: 0,
         lastActorIndex: -1,
-        warmSlashUsed: new Map<number, boolean>(),
+        allySlashUsed: new Map<number, boolean>(),
         bountyDraw: 0,
         firstSlashBonus: 0,
         firstSlashRound: -1,
@@ -1160,7 +1353,7 @@ export function createRogueContext(
         deflectDiscard: 0,
         deflectRound: -1,
         chainDraw: 0,
-        warmDrawMinus: 0,
+        allyDrawMinus: 0,
         enemyFirstDrawMinus: 0,
         enemyFirstSeen: new Set<number>(),
         lastGaspHeal: 0,
@@ -1168,16 +1361,16 @@ export function createRogueContext(
         tigerTrick: false,
         emptyHandBurn: 0,
         lockGate: false,
-        lockGateRound: -1,
+        lockGateUsed: [],
         secretPass: false,
         secretUsed: false,
         pendingWaves: [],
         waveHand: 4,
         enemySlashDraw: 0,
         enemySlashDrawRound: -1,
-        warmChain: false,
-        warmSlashNoRange: false,
-        warmAvoidSlash: false,
+        allyChain: false,
+        allySlashNoRange: false,
+        allyAvoidSlash: false,
         avoidSlashRound: -1,
         lastStandSave: false,
         lastStandSaved: new Set<number>(),
@@ -1188,11 +1381,11 @@ export function createRogueContext(
         roundStartDiscardMost: 0,
         calmRoundDraw: 0,
         damageReflect: 0,
-        warmHurtRound: -1,
+        allyHurtRound: -1,
         reflectRound: new Map<number, number>(),
         killDraw: 0,
         lowHandDraw: 0,
-        warmSlashBonus: 0,
+        allySlashBonus: 0,
         firstDamageGuard: 0,
         firstDamageGuarded: new Set<number>(),
         lowHpGuard: 0,
@@ -1219,6 +1412,21 @@ export function createRogueContext(
         duelDamage: 0,
         reboundDamage: 0,
         lastHandLostDraw: 0,
+        timelyRainDraw: 0,
+        revengeCharges: 0,
+        enemyRevengeCharges: 0,
+        revengeDamage: 0,
+        deflectArmor: 0,
+        enemyStrategyDraw: 0,
+        strategyDraw: 0,
+        strategySeen: new Set<string>(),
+        thunderJudge: false,
+        thunderSeen: new Set<number>(),
+        judgeReveal: false,
+        judgeRevealSeen: new Set<number>(),
+        thunderStart: 0,
+        craftDamage: 0,
+        deflectBusy: false,
         drawHandLimit: false,
         judgeDraw: 0,
         idleRoundDraw: 0,
@@ -1228,7 +1436,8 @@ export function createRogueContext(
         peachArmor: false,
         armorLimitMarks: new Map<number, number>(),
         specialIndices: new Set<number>(),
-        actedThisRound: new Set<number>(),
+        allyTurnsThisRound: new Set<number>(),
+        lastAllyTurnSerial: -1,
         reason: '',
     }
 }
@@ -1244,6 +1453,16 @@ function delayedTricksOn(state: GameState, index: number): number {
     const g = state.generals[index]
     if (!g) return 0
     return g.judgeZone.filter(c => c.trickType === TrickType.DELAYED).length
+}
+
+/** 生擒所需的「失去行动能力」：空手 / 被横置 / 判定区有【乐不思蜀】或【兵粮寸断】 */
+function isTiedDown(state: GameState, index: number): boolean {
+    const g = state.generals[index]
+    if (!g) return false
+    if (g.hand.length === 0) return true
+    if (g.chained) return true
+    return g.judgeZone.some(c =>
+        c.name === TrickCardName.OVERINDULGENCE || c.name === TrickCardName.SUPPLY_SHORTAGE)
 }
 
 /** 每步行动前的爬塔规则：己方轮次、狂暴、休整、关卡胜负（导出供单元检查使用） */
@@ -1281,7 +1500,7 @@ export function beginOwnRound(state: GameState, ctx: RogueContext): void {
             }
         }
         // 五丈原「屯田久驻」：上一轮我方无人受伤，本轮开始前全体补牌
-        if (ctx.calmRoundDraw > 0 && ctx.warmHurtRound !== round - 1) {
+        if (ctx.calmRoundDraw > 0 && ctx.allyHurtRound !== round - 1) {
             for (const g of state.generals) {
                 if (g.faction !== Faction.WARM || !g.alive) continue
                 g.hand.push(...drawCards(state, ctx.calmRoundDraw))
@@ -1397,6 +1616,15 @@ export function beginOwnRound(state: GameState, ctx: RogueContext): void {
             addLog(state, `【犒赏三军】【${nameOf(weakest)}】手牌最少，摸 ${ctx.bountyDraw} 张牌`)
         }
     }
+    if ((ctx.enemyMods.labels ?? []).includes('犒赏三军')) {
+        const weakest = state.generals
+            .filter(g => g.faction === Faction.COOL && g.alive)
+            .sort((a, b) => a.hand.length - b.hand.length)[0]
+        if (weakest) {
+            weakest.hand.push(...drawCards(state, 1))
+            addLog(state, `【犒赏三军·敌】【${nameOf(weakest)}】手牌最少，摸 1 张牌`)
+        }
+    }
 
     reviveResting(state, ctx)
 }
@@ -1424,6 +1652,49 @@ function slashQuotaBase(g: GameState['generals'][number]): number {
     if (hasSkillOnGeneral(g, 'zhangfei_paoxiao')) return 999
     if (g.equip.weapon?.name === EquipmentCardName.CROSSBOW) return 999
     return 1
+}
+
+/** 敌方自身战法在敌方回合开始的钩子 */
+function applyEnemyHolderTurnStart(state: GameState, ctx: RogueContext, g: GameState['generals'][number], name: string): void {
+    const labels = ctx.enemyMods.labels ?? []
+    const has = (label: string) => labels.includes(label)
+    if (has('军械整备') && g.equip.weapon) {
+        g.hand.push(...drawCards(state, 1))
+        addLog(state, `【军械整备·敌】【${name}】手握${cardFullName(g.equip.weapon)}，摸 1 张牌`)
+    }
+    if (has('号令三军') && g.hand.length < g.hp) {
+        g.hand.push(...drawCards(state, 1))
+        addLog(state, `【号令三军·敌】【${name}】手牌少于体力值，摸 1 张牌`)
+    }
+    if (has('望梅止渴') && g.hp < g.maxHp) {
+        g.hand.push(...drawCards(state, 1))
+        addLog(state, `【望梅止渴·敌】【${name}】体力未满，摸 1 张牌`)
+    }
+    if (has('结营') && g.hp < g.maxHp) {
+        g.hp += 1
+        addLog(state, `【结营·敌】【${name}】整顿营寨，回复 1 点体力`)
+    }
+    if (has('兵贵神速') && ctx.ownRound < 1) {
+        g.slashNoRangeTurn = true
+        addLog(state, `【兵贵神速·敌】【${name}】第一轮【杀】无距离限制`)
+    }
+}
+
+/** 敌方战法在我方回合开始的压制钩子 */
+function applyEnemyDebuffTurnStart(state: GameState, ctx: RogueContext, g: GameState['generals'][number], name: string): void {
+    const labels = ctx.enemyMods.labels ?? []
+    const has = (label: string) => labels.includes(label)
+    if (has('调虎离山') && ctx.ownRound < 1) {
+        const front = state.generals.find(x => x.faction === Faction.WARM && x.alive)
+        if (front === g) {
+            g.useOnlySelfTurn = state.turnSerial
+            addLog(state, `【调虎离山·敌】【${name}】本回合使用牌只能以自己为目标`)
+        }
+    }
+    if (has('四面楚歌') && g.hand.length === 0) {
+        addLog(state, `【四面楚歌·敌】【${name}】没有手牌，受到 1 点伤害`)
+        dealDamage(state, null, g, 1)
+    }
 }
 
 /** 每名角色回合开始的战法与难度规则，按 turnSerial 幂等 */
@@ -1459,8 +1730,12 @@ function applyTurnStartRules(state: GameState, ctx: RogueContext): void {
             addLog(state, `【敌方战法·招募后勤】【${name}】摸牌阶段额外摸 ${ctx.enemyMods.draw} 张`)
         }
         if ((ctx.enemyMods.slashPlus ?? 0) > 0) {
-            g.extraSlashCount = (g.extraSlashCount ?? 0) + (ctx.enemyMods.slashPlus as number)
-            addLog(state, `【敌方战法·潜龙在渊】【${name}】本回合出【杀】次数 +${ctx.enemyMods.slashPlus}`)
+            const emptyEquip = Math.max(0, 4 - Object.values(g.equip).filter(Boolean).length)
+            const extra = Math.min(5, emptyEquip)
+            if (extra > 0) {
+                g.extraSlashCount = (g.extraSlashCount ?? 0) + extra
+                addLog(state, `【敌方战法·潜龙在渊】【${name}】空装备区 ${emptyEquip} 个，本回合出【杀】次数 +${extra}`)
+            }
         }
         // 最低 1 次：基础配额为 1 的角色不再受胆量剥夺影响
         if (ctx.danliang && slashQuotaBase(g) === 1 && (g.extraSlashCount ?? 0) > 0) {
@@ -1485,15 +1760,16 @@ function applyTurnStartRules(state: GameState, ctx: RogueContext): void {
             addLog(state, `【四面楚歌】【${name}】没有手牌，受到 ${ctx.emptyHandBurn} 点伤害`)
             dealDamage(state, null, g, ctx.emptyHandBurn)
         }
+        applyEnemyHolderTurnStart(state, ctx, g, name)
         return
     }
     if (g.faction !== Faction.WARM) return
     // 敌方自带战法对我方的压制
-    if ((ctx.enemyMods.warmSlashMinus ?? 0) > 0 && slashQuotaBase(g) > 1) {
-        g.extraSlashCount = Math.max(0, (g.extraSlashCount ?? 0) - (ctx.enemyMods.warmSlashMinus as number))
-        addLog(state, `【敌方战法·胆量剥夺】【${name}】本回合出【杀】次数 -${ctx.enemyMods.warmSlashMinus}`)
+    if ((ctx.enemyMods.allySlashMinus ?? 0) > 0 && slashQuotaBase(g) > 1) {
+        g.extraSlashCount = Math.max(0, (g.extraSlashCount ?? 0) - (ctx.enemyMods.allySlashMinus as number))
+        addLog(state, `【敌方战法·胆量剥夺】【${name}】本回合出【杀】次数 -${ctx.enemyMods.allySlashMinus}`)
     }
-    if ((ctx.enemyMods.holdWarmRounds ?? 0) > 0 && ctx.ownRound < (ctx.enemyMods.holdWarmRounds as number)) {
+    if ((ctx.enemyMods.holdAllyRounds ?? 0) > 0 && ctx.ownRound < (ctx.enemyMods.holdAllyRounds as number)) {
         g.cannotSlashTurn = true
         addLog(state, `【敌方战法·按兵不动】【${name}】第一轮不能使用【杀】`)
     }
@@ -1501,18 +1777,25 @@ function applyTurnStartRules(state: GameState, ctx: RogueContext): void {
         addLog(state, `【敌方战法·四面楚歌】【${name}】没有手牌，受到 ${ctx.enemyMods.emptyHandBurn} 点伤害`)
         dealDamage(state, null, g, ctx.enemyMods.emptyHandBurn as number)
     }
-    if (ctx.warmDraw > 0) {
-        g.hand.push(...drawCards(state, ctx.warmDraw))
-        addLog(state, `【${name}】摸牌阶段额外摸 ${ctx.warmDraw} 张`)
+    if (ctx.allyDraw > 0) {
+        g.hand.push(...drawCards(state, ctx.allyDraw))
+        addLog(state, `【${name}】摸牌阶段额外摸 ${ctx.allyDraw} 张`)
     }
-    if (ctx.qianlong) g.extraSlashCount = (g.extraSlashCount ?? 0) + 1
+    if (ctx.qianlong) {
+        const emptyEquip = Math.max(0, 4 - Object.values(g.equip).filter(Boolean).length)
+        const extra = Math.min(5, emptyEquip)
+        if (extra > 0) {
+            g.extraSlashCount = (g.extraSlashCount ?? 0) + extra
+            addLog(state, `【潜龙在渊】【${name}】空装备区 ${emptyEquip} 个，本回合出【杀】次数 +${extra}`)
+        }
+    }
     // 东兴「雪中奋短兵」：手牌不足时补牌
     if (ctx.lowHandDraw > 0 && g.hand.length <= 2) {
         g.hand.push(...drawCards(state, ctx.lowHandDraw))
         addLog(state, `【雪中奋短兵】【${name}】手牌不足，摸 ${ctx.lowHandDraw} 张牌`)
     }
     // 赤壁·曹操「连环」：满血者以 1 点体力换体力最低的队友 1 点回复
-    if (ctx.warmChain && g.hp >= g.maxHp) {
+    if (ctx.allyChain && g.hp >= g.maxHp) {
         const weakest = state.generals
             .filter(x => x !== g && x.faction === Faction.WARM && x.alive && x.hp < x.maxHp)
             .sort((a, b) => a.hp - b.hp)[0]
@@ -1551,38 +1834,56 @@ function applyTurnStartRules(state: GameState, ctx: RogueContext): void {
         g.hand.push(...drawCards(state, ctx.plumDraw))
         addLog(state, `【望梅止渴】【${name}】体力未满，摸 ${ctx.plumDraw} 张牌`)
     }
+    applyEnemyDebuffTurnStart(state, ctx, g, name)
 }
 
 /**
- * 己方轮次计数：我方存活角色各行动一次算一个完整轮次。
- * 阵亡 / 休整中的角色不再行动，因此不计入分母，否则轮次永远推不满。
+ * 己方轮次计数：我方存活角色各开始过一个回合，才算一个完整轮次。
+ *
+ * 以 `turnSerial` 判定「回合开始」，而不是每次结算都记一次：
+ * 一名角色在一个回合里可能出很多张牌，若按结算步计数，1 人队伍会把
+ * 每个动作都算成一轮，狂暴在第 2 个引擎轮次就叠满。
+ * 阵亡 / 休整中的角色不再行动，所以分母按存活角色算。
  */
 function countOwnRound(state: GameState, ctx: RogueContext): void {
-    const idx = state.activeGeneralIndex
-    const g = state.generals[idx]
-    if (!g || g.faction !== Faction.WARM || !g.alive) return
-    if (ctx.specialIndices.has(idx)) return
-    if (ctx.actedThisRound.has(idx)) return
-    ctx.actedThisRound.add(idx)
+    const serial = state.turnSerial ?? 0
+    if (serial !== ctx.lastAllyTurnSerial) {
+        ctx.lastAllyTurnSerial = serial
+        const idx = state.activeGeneralIndex
+        const g = state.generals[idx]
+        if (g && g.faction === Faction.WARM && g.alive && !ctx.specialIndices.has(idx)) {
+            ctx.allyTurnsThisRound.add(idx)
+        }
+    }
     const active = state.generals
         .map((x, i) => ({ x, i }))
         .filter(({ x, i }) => x.alive && x.faction === Faction.WARM && !ctx.specialIndices.has(i))
         .map(({ i }) => i)
     if (active.length === 0) return
-    if (active.some(i => !ctx.actedThisRound.has(i))) return
-    ctx.actedThisRound.clear()
+    if (active.some(i => !ctx.allyTurnsThisRound.has(i))) return
+    ctx.allyTurnsThisRound.clear()
     beginOwnRound(state, ctx)
 }
 
 /** 以逸待劳：上一名我方角色回合内未出【杀】，回合结束时摸牌 */
 function settleRestraint(state: GameState, ctx: RogueContext): void {
+    const enemyLabels = ctx.enemyMods.labels ?? []
+    const prevIndex = ctx.lastActorIndex
+    if (prevIndex >= 0) {
+        const prevGeneral = state.generals[prevIndex]
+        if (prevGeneral && prevGeneral.faction === Faction.COOL && prevGeneral.alive
+            && enemyLabels.includes('以逸待劳') && (state.attackUsedThisTurn ?? 0) === 0) {
+            prevGeneral.hand.push(...drawCards(state, 1))
+            addLog(state, `【以逸待劳·敌】【${nameOf(prevGeneral)}】回合内未出【杀】，摸 1 张牌`)
+        }
+    }
     if (ctx.restraintDraw <= 0) return
     const prev = ctx.lastActorIndex
     if (prev < 0) return
     const g = state.generals[prev]
     if (!g || g.faction !== Faction.WARM || !g.alive) return
     if (ctx.specialIndices.has(prev)) return
-    if (ctx.warmSlashUsed.get(prev)) return
+    if (ctx.allySlashUsed.get(prev)) return
     g.hand.push(...drawCards(state, ctx.restraintDraw))
     const name = getGeneralById(g.generalId)?.name ?? g.generalId
     addLog(state, `【以逸待劳】【${name}】回合内未出【杀】，摸 ${ctx.restraintDraw} 张牌`)
@@ -1590,6 +1891,21 @@ function settleRestraint(state: GameState, ctx: RogueContext): void {
 
 /** 料事如神：敌方角色于判定阶段判定时，我方全体摸牌 */
 export function settleJudgeDraw(state: GameState, ctx: RogueContext): void {
+    const enemyLabels = ctx.enemyMods.labels ?? []
+    if (enemyLabels.includes('料事如神') && state.turnPhase === TurnPhase.JUDGE) {
+        const active = state.generals[state.activeGeneralIndex]
+        if (active?.faction === Faction.WARM) {
+            const serial = `enemyJudge:${state.turnSerial ?? 0}`
+            if (!ctx.ambushSeen.has(serial)) {
+                ctx.ambushSeen.add(serial)
+                for (const g of state.generals) {
+                    if (g.faction !== Faction.COOL || !g.alive) continue
+                    g.hand.push(...drawCards(state, 1))
+                }
+                addLog(state, `【料事如神·敌】【${nameOf(active)}】判定，敌方全体各摸 1 张牌`)
+            }
+        }
+    }
     if (ctx.judgeDraw <= 0) return
     if (state.turnPhase !== TurnPhase.JUDGE) return
     const general = state.generals[state.activeGeneralIndex]
@@ -1606,9 +1922,20 @@ export function settleJudgeDraw(state: GameState, ctx: RogueContext): void {
 
 /** 据险观变：敌方角色整回合没有对其他角色使用过牌时，我方全体摸牌 */
 export function settleIdleEnemy(state: GameState, ctx: RogueContext, endedIndex: number): void {
-    if (ctx.idleRoundDraw <= 0 || endedIndex < 0) return
+    if (endedIndex < 0) return
     const ended = state.generals[endedIndex]
-    if (!ended || ended.faction !== Faction.COOL) return
+    if (!ended) return
+    const enemyLabels = ctx.enemyMods.labels ?? []
+    if (ended.faction === Faction.WARM && enemyLabels.includes('据险观变')
+        && (ended.cardsUsedOnOthersThisTurn ?? 0) === 0) {
+        for (const g of state.generals) {
+            if (g.faction !== Faction.COOL || !g.alive) continue
+            g.hand.push(...drawCards(state, 1))
+        }
+        addLog(state, `【据险观变·敌】【${nameOf(ended)}】整回合没有对其他角色使用过牌，敌方全体各摸 1 张牌`)
+    }
+    if (ctx.idleRoundDraw <= 0) return
+    if (ended.faction !== Faction.COOL) return
     if ((ended.cardsUsedOnOthersThisTurn ?? 0) > 0) return
     for (const g of state.generals) {
         if (g.faction !== Faction.WARM || !g.alive) continue
@@ -1633,16 +1960,47 @@ function settleArmorLimit(state: GameState, ctx: RogueContext): void {
 /** 绝处逢生 / 养精蓄锐 / 以血还血：按步比对快照触发 */
 export function settleTraces(state: GameState, ctx: RogueContext): void {
     const activeIdx = state.activeGeneralIndex
+    const enemyLabelsForTrace = ctx.enemyMods.labels ?? []
     state.generals.forEach((g, idx) => {
         const prevHand = ctx.handSnap.get(idx)
+        if (enemyLabelsForTrace.includes('绝处逢生') && g.faction === Faction.COOL && g.alive
+            && prevHand !== undefined && prevHand > 0 && g.hand.length === 0 && activeIdx !== idx) {
+            g.hand.push(...drawCards(state, 1))
+            addLog(state, `【绝处逢生·敌】【${nameOf(g)}】回合外失去最后一张手牌，摸 1 张牌`)
+        }
+        if (enemyLabelsForTrace.includes('及时雨') && g.faction === Faction.COOL && g.alive
+            && prevHand !== undefined && prevHand > 0 && g.hand.length === 0 && activeIdx !== idx) {
+            g.hand.push(...drawCards(state, 2))
+            addLog(state, `【及时雨·敌】【${nameOf(g)}】回合外失去最后一张手牌，摸 2 张牌`)
+        }
         if (ctx.lastHandLostDraw > 0 && g.faction === Faction.WARM && g.alive
             && prevHand !== undefined && prevHand > 0 && g.hand.length === 0 && activeIdx !== idx) {
             g.hand.push(...drawCards(state, ctx.lastHandLostDraw))
             addLog(state, `【绝处逢生】【${nameOf(g)}】回合外失去最后一张手牌，摸 ${ctx.lastHandLostDraw} 张牌`)
         }
+        if (ctx.timelyRainDraw > 0 && g.faction === Faction.WARM && g.alive
+            && prevHand !== undefined && prevHand > 0 && g.hand.length === 0 && activeIdx !== idx) {
+            g.hand.push(...drawCards(state, ctx.timelyRainDraw))
+            addLog(state, `【及时雨】【${nameOf(g)}】回合外失去最后一张手牌，摸 ${ctx.timelyRainDraw} 张牌`)
+        }
         ctx.handSnap.set(idx, g.hand.length)
 
         const prevHp = ctx.hpSnap.get(idx)
+        if (g.faction === Faction.COOL && g.alive && prevHp !== undefined && g.hp > prevHp) {
+            const labels = ctx.enemyMods.labels ?? []
+            if (labels.includes('养精蓄锐')) {
+                g.hand.push(...drawCards(state, 1))
+                addLog(state, `【养精蓄锐·敌】【${nameOf(g)}】回复体力，摸 1 张牌`)
+            }
+            if (labels.includes('以血还血')) {
+                const foes = state.generals.filter(x => x.faction === Faction.WARM && x.alive)
+                const victim = foes[randomInt(Math.max(1, foes.length))]
+                if (victim) {
+                    addLog(state, `【以血还血·敌】【${nameOf(g)}】回复体力，【${nameOf(victim)}】受到 1 点伤害`)
+                    dealDamage(state, null, victim, 1)
+                }
+            }
+        }
         if (g.faction === Faction.WARM && g.alive && prevHp !== undefined && g.hp > prevHp) {
             const healed = g.hp - prevHp
             if (ctx.healDraw > 0) {
@@ -1662,6 +2020,29 @@ export function settleTraces(state: GameState, ctx: RogueContext): void {
     })
 }
 
+/** 雷云：判定阶段开始前公开牌堆顶（每个回合一次） */
+export function settleJudgeReveal(state: GameState, ctx: RogueContext): void {
+    if (!ctx.judgeReveal || state.turnPhase !== TurnPhase.JUDGE) return
+    const serial = state.turnSerial ?? 0
+    if (ctx.judgeRevealSeen.has(serial)) return
+    ctx.judgeRevealSeen.add(serial)
+    const top = state.deck[0]
+    if (!top) return
+    addLog(state, `【雷云】牌堆顶公开：${cardFullName(top)}`)
+}
+
+/** 雷鸣：所有角色于判定阶段各进行一次闪电判定（♠2–9 受 3 点雷电伤害） */
+export function settleThunderJudge(state: GameState, ctx: RogueContext): void {
+    if (!ctx.thunderJudge || state.turnPhase !== TurnPhase.JUDGE) return
+    const active = state.generals[state.activeGeneralIndex]
+    if (!active || !active.alive) return
+    const serial = state.turnSerial ?? 0
+    if (ctx.thunderSeen.has(serial)) return
+    ctx.thunderSeen.add(serial)
+    // 走完整技能判定链：鬼才 / 鬼道 / 缓释可改判，红颜按转换后花色结算，天妒可收判定牌
+    performSkillJudge(state, active, 'thunder', '闪电', {})
+}
+
 function settleStep(state: GameState, ctx: RogueContext): void {
     if (ctx.outcome) return
     const idx = state.activeGeneralIndex
@@ -1672,9 +2053,11 @@ function settleStep(state: GameState, ctx: RogueContext): void {
     }
     const cur = state.generals[idx]
     if (cur && cur.faction === Faction.WARM && !ctx.specialIndices.has(idx)) {
-        ctx.warmSlashUsed.set(idx, state.attackUsedThisTurn > 0)
+        ctx.allySlashUsed.set(idx, state.attackUsedThisTurn > 0)
     }
     applyTurnStartRules(state, ctx)
+    settleJudgeReveal(state, ctx)
+    settleThunderJudge(state, ctx)
     settleJudgeDraw(state, ctx)
     const faction = state.activePlayerFaction
 
@@ -1724,7 +2107,11 @@ function settleStep(state: GameState, ctx: RogueContext): void {
             // 转换会打断正在累计的牵制条件，逼玩家在第二阶段重新组织
             ctx.tieStreak = 0
             ctx.enemyDamaged = false
-            addLog(state, `【阶段转换】【${nameOf(boss)}】暴怒：体力回复至 ${boss.hp}，行动序重置，伤害 +${ctx.phaseShift.damageBonus}`)
+            const healed = boss.hp >= boss.maxHp ? `回复至 ${boss.hp}（上限）` : `回复至 ${boss.hp}`
+            const tieHint = ctx.victory.kind === 'tieUp'
+                ? `；牵制进度清零，需重新连续 ${ctx.victory.streak ?? 2} 个【${nameOf(boss)}】行动轮不造成伤害`
+                : ''
+            addLog(state, `【阶段转换】【${nameOf(boss)}】暴怒：体力首次降到 ${ctx.phaseShift.hpAt} 或以下触发，${healed}，此后造成的伤害 +${ctx.phaseShift.damageBonus}${tieHint}`)
         }
     }
 
@@ -1732,7 +2119,26 @@ function settleStep(state: GameState, ctx: RogueContext): void {
     if (ctx.victory.kind === 'decapitate' && ctx.decapTargetIndex !== undefined) {
         const target = state.generals[ctx.decapTargetIndex]
         if (target && !target.alive) {
-            finish(state, ctx, 'win', `斩将：${nameOf(target)} 阵亡`)
+            finish(state, ctx, 'win', ctx.victory.decapitate === 'leader'
+                ? `斩首：${nameOf(target)} 阵亡`
+                : `斩将：${nameOf(target)} 阵亡`)
+            return
+        }
+    }
+    // 生擒：目标必须存活且体力被压到阈值以内，同时失去行动能力；打死目标判负
+    if (ctx.victory.kind === 'capture' && ctx.captureTargetIndex !== undefined) {
+        const target = state.generals[ctx.captureTargetIndex]
+        if (!target) {
+            finish(state, ctx, 'lose', '生擒目标不在场上')
+            return
+        }
+        if (!target.alive) {
+            finish(state, ctx, 'lose', `生擒目标【${nameOf(target)}】阵亡`)
+            return
+        }
+        if (target.hp >= 1 && target.hp <= (ctx.victory.capture?.hpAt ?? 1)
+            && isTiedDown(state, ctx.captureTargetIndex)) {
+            finish(state, ctx, 'win', `生擒：${nameOf(target)} 剩 ${target.hp} 点体力，已失去行动能力`)
             return
         }
     }
@@ -1789,6 +2195,40 @@ function settleKillHeal(state: GameState, ctx: RogueContext): void {
         })
         addLog(state, '【乘胜追击】击破敌将，我方本回合【杀】不计次数')
     }
+    const enemyLabels = ctx.enemyMods.labels ?? []
+    if (enemyLabels.includes('以战养战')) {
+        const wounded = state.generals
+            .filter(g => g.faction === Faction.COOL && g.alive && g.hp < g.maxHp)
+            .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]
+        if (wounded) {
+            const heal = Math.min(killed, wounded.maxHp - wounded.hp)
+            wounded.hp += heal
+            addLog(state, `【以战养战·敌】【${nameOf(wounded)}】回复 ${heal} 点体力`)
+        }
+    }
+    if (enemyLabels.includes('哀兵必胜')) {
+        for (const ally of state.generals) {
+            if (ally.faction !== Faction.COOL || !ally.alive) continue
+            ally.hand.push(...drawCards(state, 2))
+        }
+        addLog(state, `【哀兵必胜·敌】敌方有人倒下，其余角色各摸 2 张牌`)
+    }
+    if (enemyLabels.includes('李代桃僵')) {
+        const weakest = state.generals
+            .filter(g => g.faction === Faction.COOL && g.alive && g.hp < g.maxHp)
+            .sort((a, b) => a.hp - b.hp)[0]
+        if (weakest) {
+            weakest.hp += 1
+            addLog(state, `【李代桃僵·敌】【${nameOf(weakest)}】回复 1 点体力`)
+        }
+    }
+    if (enemyLabels.includes('空营')) {
+        for (const g of state.generals) {
+            if (g.faction !== Faction.WARM || !g.alive) continue
+            dealDamage(state, null, g, 1)
+        }
+        addLog(state, `【空营·敌】敌方有人倒下，我方全体受到 1 点伤害`)
+    }
     if (ctx.onKillHeal <= 0) return
     const wounded = state.generals
         .filter(g => g.faction === Faction.WARM && g.alive && g.hp < g.maxHp)
@@ -1835,21 +2275,21 @@ export function recordDeaths(state: GameState, ctx: RogueContext): void {
         ctx.deadSeen.add(idx)
         ctx.broken++
         // 哀兵必胜：我方有人阵亡，其余角色摸牌
-        if (ctx.onWarmDownDraw > 0) {
+        if (ctx.onAllyDownDraw > 0) {
             for (const ally of state.generals) {
                 if (ally.faction !== Faction.WARM || !ally.alive) continue
-                ally.hand.push(...drawCards(state, ctx.onWarmDownDraw))
+                ally.hand.push(...drawCards(state, ctx.onAllyDownDraw))
             }
-            addLog(state, `【哀兵必胜】我方有人倒下，其余角色各摸 ${ctx.onWarmDownDraw} 张牌`)
+            addLog(state, `【哀兵必胜】我方有人倒下，其余角色各摸 ${ctx.onAllyDownDraw} 张牌`)
         }
         const name = getGeneralById(g.generalId)?.name ?? g.generalId
         // 敌方战法「反客为主」：我方减员时敌方全体摸牌
-        if ((ctx.enemyMods.warmDownDraw ?? 0) > 0) {
+        if ((ctx.enemyMods.allyDownDraw ?? 0) > 0) {
             for (const foe of state.generals) {
                 if (foe.faction !== Faction.COOL || !foe.alive) continue
-                foe.hand.push(...drawCards(state, ctx.enemyMods.warmDownDraw as number))
+                foe.hand.push(...drawCards(state, ctx.enemyMods.allyDownDraw as number))
             }
-            addLog(state, `【敌方战法·反客为主】【${name}】倒下，敌方全体各摸 ${ctx.enemyMods.warmDownDraw} 张牌`)
+            addLog(state, `【敌方战法·反客为主】【${name}】倒下，敌方全体各摸 ${ctx.enemyMods.allyDownDraw} 张牌`)
         }
         // 李代桃僵：减员时体力最低的另一名我方角色回复体力
         if (ctx.lastGaspHeal > 0) {
@@ -1893,17 +2333,93 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
         enemyModsOf(opts.enemyTactics ?? []),
         opts.phaseShift,
     )
+    // 斩首 / 生擒：先锁定敌方主将（boss 战取 boss 的 id，缺省取第一名敌人）
+    const leaderIndex = opts.leaderId
+        ? state.generals.findIndex(g => g.faction === Faction.COOL && g.generalId === opts.leaderId)
+        : state.generals.findIndex(g => g.faction === Faction.COOL)
     // 斩将：锁定敌方体力上限最高的那名武将
     if (ctx.victory.kind === 'decapitate') {
-        let best = -1
-        let bestMax = -1
-        state.generals.forEach((g, i) => {
-            if (g.faction !== Faction.COOL) return
-            if (g.maxHp > bestMax) { bestMax = g.maxHp; best = i }
-        })
-        ctx.decapTargetIndex = best >= 0 ? best : undefined
-        if (best >= 0) addLog(state, `【斩将】目标：${nameOf(state.generals[best])}`)
+        if (ctx.victory.decapitate === 'leader') {
+            if (leaderIndex >= 0) {
+                ctx.decapTargetIndex = leaderIndex
+                addLog(state, `【斩首】目标：${nameOf(state.generals[leaderIndex])}`)
+            }
+        } else {
+            let best = -1
+            let bestMax = -1
+            state.generals.forEach((g, i) => {
+                if (g.faction !== Faction.COOL) return
+                if (g.maxHp > bestMax) { bestMax = g.maxHp; best = i }
+            })
+            ctx.decapTargetIndex = best >= 0 ? best : undefined
+            if (best >= 0) addLog(state, `【斩将】目标：${nameOf(state.generals[best])}`)
+        }
     }
+    if (ctx.victory.kind === 'capture' && leaderIndex >= 0) {
+        ctx.captureTargetIndex = leaderIndex
+        addLog(state, `【生擒】目标：${nameOf(state.generals[leaderIndex])}`)
+    }
+    // 关卡目标提示：让 AI 按胜利条件选目标，而不是永远集火“当前最弱”
+    const allyLeaderIndex = state.generals.findIndex(g => g.faction === Faction.WARM)
+    const disposeObjectiveHint = registerAiObjectiveProvider((s, faction): AiObjectiveHint | null => {
+        const v = ctx.victory
+        if (v.kind === 'capture' && faction === Faction.WARM && ctx.captureTargetIndex !== undefined) {
+            return {
+                faction, aim: 'focus', targetIndex: ctx.captureTargetIndex, priority: 130,
+                reason: '生擒目标：先控住，不要打死',
+                sequence: ['dismantle', 'steal', 'overindulgence', 'supply_shortage', 'iron_chain', 'slash'],
+                avoidKillIndex: ctx.captureTargetIndex,
+            }
+        }
+        if (v.kind === 'decapitate' && ctx.decapTargetIndex !== undefined) {
+            if (faction === Faction.WARM) {
+                return {
+                    faction, aim: 'focus', targetIndex: ctx.decapTargetIndex, priority: 115,
+                    reason: '斩首目标：所有伤害往这里压',
+                    sequence: ['wine', 'slash', 'duel', 'fire_attack', 'barbarians', 'arrows'],
+                }
+            }
+            return {
+                faction, aim: 'protect', targetIndex: ctx.decapTargetIndex, priority: 110,
+                reason: '保住主将，别被斩首',
+                sequence: ['peach_garden', 'harvest', 'equip_armor', 'equip_plus_horse'],
+            }
+        }
+        if (v.kind === 'guard' && npcIndex !== undefined) {
+            return faction === Faction.COOL
+                ? {
+                    faction, aim: 'focus', targetIndex: npcIndex, priority: 115,
+                    reason: '击破护卫目标即可获胜',
+                    sequence: ['wine', 'slash', 'duel', 'fire_attack', 'barbarians', 'arrows'],
+                }
+                : {
+                    faction, aim: 'protect', targetIndex: npcIndex, priority: 110,
+                    reason: '护卫目标不能倒',
+                    sequence: ['peach_garden', 'harvest', 'equip_armor', 'equip_plus_horse'],
+                }
+        }
+        if (v.kind === 'survive' && faction === Faction.WARM) {
+            const target = allyLeaderIndex >= 0 ? allyLeaderIndex : s.generals.findIndex(g => g.faction === Faction.WARM)
+            if (target >= 0) {
+                return {
+                    faction, aim: 'protect', targetIndex: target, priority: 105,
+                    reason: '生存关：先保住主帅拖满轮次',
+                    sequence: ['peach_garden', 'harvest', 'equip_armor', 'equip_plus_horse', 'steal_ally'],
+                }
+            }
+        }
+        if (v.kind === 'tieUp' && faction === Faction.WARM) {
+            const boss = s.generals.findIndex(g => g.faction === Faction.COOL && g.alive)
+            if (boss >= 0) {
+                return {
+                    faction, aim: 'focus', targetIndex: boss, priority: 110,
+                    reason: '牵制关：用乐 / 兵粮 / 拆顺拖住敌方出手',
+                    sequence: ['overindulgence', 'supply_shortage', 'dismantle', 'steal', 'iron_chain'],
+                }
+            }
+        }
+        return null
+    })
     // 白狼山「轻兵奇袭」：开战先制一击
     if ((opts.openingStrike ?? 0) > 0) {
         const aliveEnemies = state.generals.filter(g => g.faction === Faction.COOL && g.alive)
@@ -1919,6 +2435,38 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
         if (attacker?.faction === Faction.COOL) {
             if (target.faction === Faction.WARM) ctx.enemyDamaged = true
             dmg += ctx.frenzyLevel + (ctx.enemyMods.damage ?? 0) + ctx.phaseDamage
+            // 敌方战法的对称增伤：残血 / 少牌 / 一号目标
+            if ((ctx.enemyMods.lastStandDamage ?? 0) > 0 && attacker.hp <= 1) {
+                dmg += ctx.enemyMods.lastStandDamage as number
+                addLog(s, `【破釜沉舟·敌】敌方残血死战，伤害 +${ctx.enemyMods.lastStandDamage}`)
+            }
+            if ((ctx.enemyMods.lowHpDamage ?? 0) > 0 && attacker.hp <= 2) {
+                dmg += ctx.enemyMods.lowHpDamage as number
+                addLog(s, `【困兽犹斗·敌】敌方残血，伤害 +${ctx.enemyMods.lowHpDamage}`)
+            }
+            if ((ctx.enemyMods.lowHandDamage ?? 0) > 0 && attacker.hand.length < attacker.hp) {
+                dmg += ctx.enemyMods.lowHandDamage as number
+                addLog(s, `【轻兵疾进·敌】敌方手牌少于体力，伤害 +${ctx.enemyMods.lowHandDamage}`)
+            }
+            if ((ctx.enemyMods.highMaxHpDamage ?? 0) > 0 && target.faction === Faction.WARM) {
+                const top = Math.max(...s.generals
+                    .filter(g => g.faction === Faction.WARM)
+                    .map(g => g.maxHp))
+                if (target.maxHp >= top) {
+                    dmg += ctx.enemyMods.highMaxHpDamage as number
+                    addLog(s, `【擒贼擒王·敌】敌方集火体力上限最高者，伤害 +${ctx.enemyMods.highMaxHpDamage}`)
+                }
+            }
+            // 敌方战法的对称减伤：空手 / 有防具
+            if ((ctx.enemyMods.emptyHandGuard ?? 0) > 0 && target.faction === Faction.WARM && target.hand.length === 0) {
+                dmg = Math.max(0, dmg - (ctx.enemyMods.emptyHandGuard as number))
+                addLog(s, `【空城之计·敌】目标没有手牌，伤害 -${ctx.enemyMods.emptyHandGuard}`)
+            }
+            if ((ctx.enemyMods.armorGuard ?? 0) > 0 && target.faction === Faction.WARM
+                && info?.fromSlash && target.equip.armor) {
+                dmg = Math.max(0, dmg - (ctx.enemyMods.armorGuard as number))
+                addLog(s, `【坚壁清野·敌】目标有防具，伤害 -${ctx.enemyMods.armorGuard}`)
+            }
             // 陈仓「孤城死守」：每名我方角色每场首次受伤 -N
             if (ctx.firstDamageGuard > 0 && target.faction === Faction.WARM) {
                 const idx = s.generals.indexOf(target)
@@ -1985,7 +2533,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
                 }
             }
             // 五丈原「屯田久驻」：记录我方受伤的轮次
-            if (target.faction === Faction.WARM && dmg > 0) ctx.warmHurtRound = ctx.ownRound
+            if (target.faction === Faction.WARM && dmg > 0) ctx.allyHurtRound = ctx.ownRound
             // 玉石俱焚：每轮首次受到伤害后，对所有敌方各造成 N 点伤害
             if ((ctx.reboundDamage ?? 0) > 0 && target.faction === Faction.WARM && dmg > 0
                 && ctx.reboundRound !== ctx.ownRound) {
@@ -2035,9 +2583,9 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
                 addLog(s, `【火攻】【${nameOf(target)}】被火焰烧到，伤害 +${ctx.fireBonus}`)
             }
             // 陈仓「云梯强攻」：我方【杀】伤害 +N
-            if (ctx.warmSlashBonus > 0 && info?.fromSlash) {
-                dmg += ctx.warmSlashBonus
-                addLog(s, `【云梯强攻】${nameOf(attacker)} 的【杀】伤害 +${ctx.warmSlashBonus}`)
+            if (ctx.allySlashBonus > 0 && info?.fromSlash) {
+                dmg += ctx.allySlashBonus
+                addLog(s, `【云梯强攻】${nameOf(attacker)} 的【杀】伤害 +${ctx.allySlashBonus}`)
             }
             // 背水一战：【杀】伤害 +N
             if (ctx.lastStandSlash > 0 && info?.fromSlash) {
@@ -2143,21 +2691,219 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
                 }
             }
         }
+        // 敌方 71 条共用战法的伤害侧钩子（没有专门 EnemyMods 字段的条目走这里）
+        const enemyLabels = ctx.enemyMods.labels ?? []
+        const enemyHas = (label: string) => enemyLabels.includes(label)
+        if (!attacker) return dmg
+        {
+            if (enemyHas('陷阵') && target.hp > attacker.hp) {
+                dmg += 1
+                addLog(s, `【陷阵·敌】【${nameOf(attacker)}】攻击体力更高的【${nameOf(target)}】，伤害 +1`)
+            }
+            if (enemyHas('夜袭') && info?.fromSlash && ctx.ownRound <= 1) {
+                dmg += 1
+                addLog(s, `【夜袭·敌】首轮突袭，伤害 +1`)
+            }
+            if (enemyHas('背水一战') && info?.fromSlash) {
+                dmg += 1
+                addLog(s, `【背水一战·敌】【${nameOf(attacker)}】的【杀】伤害 +1`)
+            }
+            if (enemyHas('水淹七军') && target.equip.armor) {
+                dmg += 1
+                const armor = target.equip.armor
+                target.equip.armor = undefined
+                s.discard.push(armor)
+                addLog(s, `【水淹七军·敌】冲毁【${nameOf(target)}】的${cardFullName(armor)}，伤害 +1`)
+            }
+            if (enemyHas('瓮中捉鳖') && target.hand.length === 0) {
+                dmg += 1
+                addLog(s, `【瓮中捉鳖·敌】【${nameOf(target)}】没有手牌，伤害 +1`)
+            }
+            if (enemyHas('烽火') && info?.fromSlash && target.hand.length > 0) {
+                const [discarded] = target.hand.splice(randomInt(target.hand.length), 1)
+                s.discard.push(discarded)
+                addLog(s, `【烽火·敌】【${nameOf(target)}】因【杀】伤害随机弃 1 张手牌`)
+            }
+            if (enemyHas('因势利导') && !info?.cardId) {
+                dmg += 1
+                addLog(s, `【因势利导·敌】技能造成伤害，伤害 +1`)
+            }
+            if (enemyHas('以夷制夷') && info?.cardName === TrickCardName.BARBARIANS) {
+                dmg += 1
+                addLog(s, `【以夷制夷·敌】【南蛮入侵】伤害 +1`)
+            }
+            if (enemyHas('勇冠三军') && info?.fromDuel) {
+                dmg += 1
+                addLog(s, `【勇冠三军·敌】【决斗】伤害 +1`)
+            }
+            if (enemyHas('火烧连营') && info?.fromSlash && info.nature === 'fire') {
+                const another = s.generals.find(x => x.faction === Faction.WARM && x.alive && x !== target)
+                if (another) {
+                    addLog(s, `【火烧连营·敌】火焰蔓延到【${nameOf(another)}】`)
+                    dealDamage(s, attacker, another, 1, undefined, { nature: 'fire' })
+                }
+            }
+        }
+        if (target.faction === Faction.COOL) {
+            if (enemyHas('围魏救赵') && attacker && attacker.hand.length >= 3) {
+                dmg = Math.max(0, dmg - 1)
+                addLog(s, `【围魏救赵·敌】【${nameOf(target)}】受攻击者手牌过多，伤害 -1`)
+            }
+        }
+        return dmg
+    })
+
+    // 新增战法：卧薪尝胆 / 及时雨（摸牌在 settleRestraint）/ 策定天下 / 偏转甲 / 技艺
+    const disposeNewTacticsHook = registerDamageHook((s, attacker, target, amount, info) => {
+        let dmg = amount
+        const activeIdx = s.activeGeneralIndex
+        const targetIdx = s.generals.indexOf(target)
+        const outsideOwnTurn = targetIdx !== activeIdx
+        const enemyLabels = ctx.enemyMods.labels ?? []
+
+        // 卧薪尝胆：先消耗此前蓄下的伤害加成，再把本次受伤记到下一次
+        if (attacker?.faction === Faction.WARM && ctx.revengeCharges > 0) {
+            dmg += ctx.revengeCharges
+            addLog(s, `【卧薪尝胆】蓄势待发，本次伤害 +${ctx.revengeCharges}`)
+            ctx.revengeCharges = 0
+        }
+        if (attacker?.faction === Faction.COOL && ctx.enemyRevengeCharges > 0) {
+            dmg += ctx.enemyRevengeCharges
+            addLog(s, `【卧薪尝胆·敌】蓄势待发，本次伤害 +${ctx.enemyRevengeCharges}`)
+            ctx.enemyRevengeCharges = 0
+        }
+        if (attacker?.faction === Faction.WARM && ctx.craftDamage > 0 && !info?.cardId) {
+            dmg += ctx.craftDamage
+            addLog(s, `【技艺】【${nameOf(attacker)}】的技能造成伤害，伤害 +${ctx.craftDamage}`)
+        }
+        if (attacker?.faction === Faction.COOL && enemyLabels.includes('技艺') && !info?.cardId) {
+            dmg += 1
+            addLog(s, `【技艺·敌】【${nameOf(attacker)}】的技能造成伤害，伤害 +1`)
+        }
+
+        // 策定天下：己方角色出牌阶段使用锦囊造成伤害后摸牌，每名角色每次出牌阶段一次
+        if (attacker?.faction === Faction.WARM && ctx.strategyDraw > 0 && s.turnPhase === TurnPhase.ACTION
+            && info?.cardName && !info?.fromSlash && dmg > 0) {
+            const key = `warm:${s.turnSerial ?? 0}:${s.generals.indexOf(attacker)}`
+            if (!ctx.strategySeen.has(key)) {
+                ctx.strategySeen.add(key)
+                attacker.hand.push(...drawCards(s, ctx.strategyDraw))
+                addLog(s, `【策定天下】【${nameOf(attacker)}】锦囊造成伤害，摸 ${ctx.strategyDraw} 张牌`)
+            }
+        }
+        if (attacker?.faction === Faction.COOL && enemyLabels.includes('策定天下')
+            && s.turnPhase === TurnPhase.ACTION && info?.cardName && !info?.fromSlash && dmg > 0) {
+            const key = `cool:${s.turnSerial ?? 0}:${s.generals.indexOf(attacker)}`
+            if (!ctx.strategySeen.has(key)) {
+                ctx.strategySeen.add(key)
+                attacker.hand.push(...drawCards(s, ctx.enemyStrategyDraw > 0 ? ctx.enemyStrategyDraw : 2))
+                addLog(s, `【策定天下·敌】【${nameOf(attacker)}】锦囊造成伤害，摸 2 张牌`)
+            }
+        }
+
+        // 偏转甲：己方角色每次受伤后，对随机一名敌人造成 1 点伤害
+        if (ctx.deflectArmor > 0 && target.faction === Faction.WARM && dmg > 0 && !ctx.deflectBusy) {
+            const foes = s.generals.filter(g => g.faction === Faction.COOL && g.alive)
+            const victim = foes[randomInt(Math.max(1, foes.length))]
+            if (victim) {
+                ctx.deflectBusy = true
+                addLog(s, `【偏转甲】【${nameOf(target)}】受伤，${nameOf(victim)} 受到 ${ctx.deflectArmor} 点伤害`)
+                dealDamage(s, null, victim, ctx.deflectArmor)
+                ctx.deflectBusy = false
+            }
+        }
+        if (enemyLabels.includes('偏转甲') && target.faction === Faction.COOL && dmg > 0 && !ctx.deflectBusy) {
+            const foes = s.generals.filter(g => g.faction === Faction.WARM && g.alive)
+            const victim = foes[randomInt(Math.max(1, foes.length))]
+            if (victim) {
+                ctx.deflectBusy = true
+                addLog(s, `【偏转甲·敌】【${nameOf(target)}】受伤，${nameOf(victim)} 受到 1 点伤害`)
+                dealDamage(s, null, victim, 1)
+                ctx.deflectBusy = false
+            }
+        }
+
+        // 卧薪尝胆：回合外每受到 1 次伤害，己方下一次伤害 +1（可累计）
+        if (ctx.revengeDamage > 0 && target.faction === Faction.WARM && outsideOwnTurn && dmg > 0) {
+            ctx.revengeCharges += ctx.revengeDamage
+            addLog(s, `【卧薪尝胆】【${nameOf(target)}】回合外受伤，下次己方伤害 +${ctx.revengeDamage}`)
+        }
+        if (enemyLabels.includes('卧薪尝胆') && target.faction === Faction.COOL && outsideOwnTurn && dmg > 0) {
+            ctx.enemyRevengeCharges += 1
+            addLog(s, `【卧薪尝胆·敌】【${nameOf(target)}】回合外受伤，下次敌方伤害 +1`)
+        }
+        return dmg
+    })
+
+    // 敌方战法在「我方进攻 / 我方受伤」侧的钩子：骄兵、围魏、严刑、趁火
+    const disposeEnemyDefenseHook = registerDamageHook((s, attacker, target, amount, info) => {
+        let dmg = amount
+        const labels = ctx.enemyMods.labels ?? []
+        const has = (label: string) => labels.includes(label)
+        if (attacker?.faction === Faction.COOL && has('淬血') && info?.fromSlash
+            && ctx.cuixueRound !== ctx.ownRound) {
+            ctx.cuixueRound = ctx.ownRound
+            attacker.hand.push(...drawCards(s, 1))
+            addLog(s, `【淬血·敌】【${nameOf(attacker)}】首次【杀】造成伤害，摸 1 张牌`)
+        }
+        if (attacker?.faction === Faction.WARM && has('骄兵之计') && info?.fromSlash) {
+            const idx = s.generals.indexOf(attacker)
+            const key = `jiao:${idx}`
+            if (!ctx.overconfidenceSeen.has(key)) {
+                ctx.overconfidenceSeen.add(key)
+                attacker.handLimitPenalty = (attacker.handLimitPenalty ?? 0) + 1
+                addLog(s, `【骄兵之计·敌】【${nameOf(attacker)}】首次造成伤害，本回合手牌上限 -1`)
+            }
+        }
+        if (target.faction === Faction.COOL) {
+            if (has('围魏救赵') && attacker && attacker.hand.length >= 3) {
+                dmg = Math.max(0, dmg - 1)
+                addLog(s, `【围魏救赵·敌】【${nameOf(target)}】受攻击者手牌过多，伤害 -1`)
+            }
+            if (has('玉石俱焚') && dmg > 0 && ctx.reboundRound !== ctx.ownRound) {
+                ctx.reboundRound = ctx.ownRound
+                for (const foe of s.generals) {
+                    if (foe.faction !== Faction.WARM || !foe.alive) continue
+                    dealDamage(s, null, foe, 1)
+                }
+                addLog(s, `【玉石俱焚·敌】【${nameOf(target)}】受创，本轮首次反击：我方全体各受 1 点伤害`)
+            }
+        }
+        if (target.faction === Faction.WARM) {
+            if (has('严刑峻法')) {
+                const idx = s.generals.indexOf(target)
+                const key = `yan:${idx}`
+                if (!ctx.firstHitSeen.has(key)) {
+                    ctx.firstHitSeen.add(key)
+                    dmg += 1
+                    addLog(s, `【严刑峻法·敌】【${nameOf(target)}】首次受伤，伤害 +1`)
+                }
+            }
+            if (has('趁火打劫') && info?.nature === 'fire') {
+                const weakest = s.generals
+                    .filter(g => g.faction === Faction.COOL && g.alive)
+                    .sort((a, b) => a.hand.length - b.hand.length)[0]
+                if (weakest) {
+                    weakest.hand.push(...drawCards(s, 1))
+                    addLog(s, `【趁火打劫·敌】火焰伤害，【${nameOf(weakest)}】摸 1 张牌`)
+                }
+            }
+        }
         return dmg
     })
 
     ctx.onKillHeal = opts.tactic?.onKillHeal ?? 0
     ctx.enemyDraw = (opts.enemyExtraDraw ?? 0) + (opts.tactic?.enemyDraw ?? 0)
-    ctx.warmDraw = opts.tactic?.warmDraw ?? 0
+    ctx.allyDraw = opts.tactic?.allyDraw ?? 0
     ctx.danliang = (opts.tactic?.enemySlashMinus ?? 0) > 0
-    ctx.qianlong = (opts.tactic?.warmSlashPlus ?? 0) > 0
+    ctx.qianlong = (opts.tactic?.allySlashPlus ?? 0) > 0
     ctx.cuixueDraw = opts.tactic?.cuixueDraw ?? 0
     ctx.lastStandDamage = opts.tactic?.lastStandDamage ?? 0
     ctx.emptyHandGuard = opts.tactic?.emptyHandGuard ?? 0
     ctx.firstHitBonus = opts.tactic?.firstHitBonus ?? 0
     ctx.holdFireRounds = opts.tactic?.holdFireRounds ?? 0
     ctx.onEnemyDeathDraw = opts.tactic?.onEnemyDeathDraw ?? 0
-    ctx.onWarmDownDraw = opts.tactic?.onWarmDownDraw ?? 0
+    ctx.onAllyDownDraw = opts.tactic?.onAllyDownDraw ?? 0
     ctx.fortifySlash = opts.tactic?.fortifySlash ?? 0
     ctx.intervene = opts.tactic?.intervene ?? 0
     ctx.restraintDraw = opts.tactic?.restraintDraw ?? 0
@@ -2189,14 +2935,14 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
     ctx.brickDraw = opts.tactic?.brickDraw ?? 0
     ctx.deflectDiscard = opts.tactic?.deflectDiscard ?? 0
     ctx.chainDraw = opts.tactic?.chainDraw ?? 0
-    ctx.warmDrawMinus = opts.tactic?.warmDrawMinus ?? 0
+    ctx.allyDrawMinus = opts.tactic?.allyDrawMinus ?? 0
     ctx.enemyFirstDrawMinus = opts.tactic?.enemyFirstDrawMinus ?? 0
     ctx.lastGaspHeal = opts.tactic?.lastGaspHeal ?? 0
     ctx.kingSlayer = opts.tactic?.kingSlayer ?? 0
     ctx.enemySlashDraw = opts.enemySlashDraw ?? 0
-    ctx.warmChain = opts.warmChain ?? false
-    ctx.warmSlashNoRange = opts.warmSlashNoRange ?? false
-    ctx.warmAvoidSlash = opts.warmAvoidSlash ?? false
+    ctx.allyChain = opts.allyChain ?? false
+    ctx.allySlashNoRange = opts.allySlashNoRange ?? false
+    ctx.allyAvoidSlash = opts.allyAvoidSlash ?? false
     ctx.lastStandSave = opts.lastStandSave ?? false
     ctx.fireBonus = opts.fireBonus ?? 0
     ctx.roundEndDiscard = opts.roundEndDiscard ?? 0
@@ -2207,7 +2953,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
     ctx.damageReflect = opts.damageReflect ?? 0
     ctx.killDraw = opts.killDraw ?? 0
     ctx.lowHandDraw = opts.lowHandDraw ?? 0
-    ctx.warmSlashBonus = opts.warmSlashBonus ?? 0
+    ctx.allySlashBonus = opts.allySlashBonus ?? 0
     ctx.firstDamageGuard = opts.firstDamageGuard ?? 0
     ctx.lowHpGuard = opts.lowHpGuard ?? 0
     ctx.roundStartDrain = opts.roundStartDrain ?? false
@@ -2228,6 +2974,16 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
     ctx.duelDamage = opts.tactic?.duelDamage ?? 0
     ctx.reboundDamage = opts.tactic?.reboundDamage ?? 0
     ctx.lastHandLostDraw = opts.tactic?.lastHandLostDraw ?? 0
+    ctx.timelyRainDraw = opts.tactic?.timelyRainDraw ?? 0
+    ctx.revengeDamage = opts.tactic?.revengeDamage ?? 0
+    ctx.deflectArmor = opts.tactic?.deflectArmor ?? 0
+    ctx.strategyDraw = opts.tactic?.strategyDraw ?? 0
+    ctx.thunderJudge = opts.tactic?.thunderJudge ?? false
+    ctx.thunderStart = opts.tactic?.thunderStart ?? 0
+    ctx.judgeReveal = opts.judgeReveal ?? false
+    ctx.craftDamage = opts.tactic?.craftDamage ?? 0
+    if ((opts.enemyTactics ?? []).includes('雷鸣')) ctx.thunderJudge = true
+    if ((opts.enemyTactics ?? []).includes('雷震')) ctx.thunderStart = Math.max(ctx.thunderStart, 1)
     ctx.drawHandLimit = opts.tactic?.drawHandLimit ?? false
     ctx.judgeDraw = opts.tactic?.judgeDraw ?? 0
     ctx.idleRoundDraw = opts.tactic?.idleRoundDraw ?? 0
@@ -2240,8 +2996,11 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
 
     // 断粮 / 釜底抽薪 / 甲光向日 / 增兵减灶：摸牌阶段数量修正
     const disposeDrawHook = registerDrawPhaseHook((s, g, count) => {
+        const enemyLabels = ctx.enemyMods.labels ?? []
         if (g.faction === Faction.COOL) {
             let next = count
+            if (enemyLabels.includes('增兵减灶')) next = Math.max(1, next - 1)
+            if (enemyLabels.includes('甲光向日') && g.equip.armor) next += 1
             if (ctx.enemyDrawMinus > 0) {
                 next = Math.max(1, next - ctx.enemyDrawMinus)
                 addLog(s, `【断粮】【${nameOf(g)}】摸牌阶段 ${count} → ${next}`)
@@ -2253,10 +3012,28 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
                 addLog(s, `【釜底抽薪】【${nameOf(g)}】首个回合摸牌阶段 ${next} → ${after}`)
                 next = after
             }
+            if (enemyLabels.includes('厚积薄发')) {
+                const prev = ctx.drawLimitMarks.get(idx) ?? 0
+                if (prev > 0) g.handLimitPenalty = (g.handLimitPenalty ?? 0) + prev
+                const gain = Math.max(1, Math.floor(next / 2))
+                g.handLimitPenalty = (g.handLimitPenalty ?? 0) - gain
+                ctx.drawLimitMarks.set(idx, gain)
+                addLog(s, `【厚积薄发·敌】【${nameOf(g)}】本回合摸 ${next} 张，手牌上限 +${gain}`)
+            }
             return next
         }
         let next = count
-        if (ctx.warmDrawMinus > 0) next = Math.max(0, next - ctx.warmDrawMinus)
+        if (enemyLabels.includes('草木皆兵')) next += 1
+        if (enemyLabels.includes('断粮')) next = Math.max(1, next - 1)
+        if (ctx.allyDrawMinus > 0) next = Math.max(0, next - ctx.allyDrawMinus)
+        if (enemyLabels.includes('釜底抽薪')) {
+            const idx = s.generals.indexOf(g)
+            if (!ctx.enemyFirstSeen.has(idx)) {
+                ctx.enemyFirstSeen.add(idx)
+                next = Math.max(1, next - 2)
+                addLog(s, `【釜底抽薪·敌】【${nameOf(g)}】首个回合摸牌阶段 -2`)
+            }
+        }
         if (ctx.armorDraw > 0 && g.equip.armor) {
             addLog(s, `【甲光向日】【${nameOf(g)}】有防具，摸牌阶段多摸 ${ctx.armorDraw} 张`)
             next += ctx.armorDraw
@@ -2266,7 +3043,7 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
             const gIdx = s.generals.indexOf(g)
             const prev = ctx.drawLimitMarks.get(gIdx) ?? 0
             if (prev > 0) g.handLimitPenalty = (g.handLimitPenalty ?? 0) + prev
-            const gain = Math.floor(next / 2)
+            const gain = Math.max(1, Math.floor(next / 2))
             if (gain > 0) {
                 g.handLimitPenalty = (g.handLimitPenalty ?? 0) - gain
                 ctx.drawLimitMarks.set(gIdx, gain)
@@ -2278,8 +3055,9 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
         return next
     })
 
-    // 退避三舍 / 关门捉贼 / 暗度陈仓：出【杀】前的距离与响应规则
+        // 退避三舍 / 关门捉贼 / 暗度陈仓：出【杀】前的距离与响应规则
     const disposeSlashRulesHook = registerSlashPreHook((s, attacker, targets, card) => {
+        const enemyLabels = ctx.enemyMods.labels ?? []
         // 草船借箭·孔明「草人受箭」：敌方射出【杀】，我方全体各摸牌（每个己方轮次一次）
         if (ctx.enemySlashDraw > 0 && attacker.faction === Faction.COOL
             && ctx.enemySlashDrawRound !== ctx.ownRound) {
@@ -2300,9 +3078,33 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
                 }
             }
         }
+        if (attacker.faction === Faction.COOL) {
+            const attackerKey = `${attacker.playerId}:${attacker.generalId}`
+            if (enemyLabels.includes('关门捉贼')
+                && !ctx.lockGateUsed.includes(attackerKey)) {
+                ctx.lockGateUsed.push(attackerKey)
+                card.unavoidable = true
+                addLog(s, `【关门捉贼·敌】${cardFullName(card)}不能被【闪】响应`)
+            }
+            if (enemyLabels.includes('暗度陈仓') && !ctx.secretUsed) {
+                ctx.secretUsed = true
+                card.noRange = true
+                card.noAttackLimit = true
+                addLog(s, `【暗度陈仓·敌】本场首张【杀】无距离限制且不计次数`)
+            }
+        }
         if (attacker.faction === Faction.WARM) {
             // 居高临下 / 飞将：我方【杀】无距离限制
-            if (ctx.warmSlashNoRange) card.noRange = true
+            if (ctx.allySlashNoRange) card.noRange = true
+            if (enemyLabels.includes('退避三舍') && ctx.ownRound < 1) {
+                for (const t of targets) {
+                    const info = getAttackRange(attacker, t, s.generals)
+                    if (info.distance + 1 > info.range) {
+                        addLog(s, `【退避三舍·敌】第一轮【${nameOf(t)}】距离过远，${cardFullName(card)}不能使用`)
+                        return false
+                    }
+                }
+            }
             // 兴势「多张旗帜」：手牌数不少于体力值时，每轮首张【杀】声势浩大、不可响应
             if (ctx.bulwark > 0 && attacker.hand.length >= attacker.hp
                 && ctx.bulwarkRound !== ctx.ownRound) {
@@ -2311,16 +3113,17 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
                 addLog(s, `【多张旗帜】${cardFullName(card)}声势浩大，不能被【闪】响应`)
             }
             // 强弩 / 飞将：每个己方轮次首张【杀】不能被【闪】响应
-            if (ctx.warmAvoidSlash && ctx.avoidSlashRound !== ctx.ownRound) {
+            if (ctx.allyAvoidSlash && ctx.avoidSlashRound !== ctx.ownRound) {
                 ctx.avoidSlashRound = ctx.ownRound
                 card.unavoidable = true
                 addLog(s, `【强弩】${cardFullName(card)}不能被【闪】响应`)
             }
         }
         if (attacker.faction !== Faction.WARM) return true
-        // 关门捉贼：每个己方轮次限一次，我方【杀】不能被响应
-        if (ctx.lockGate && ctx.lockGateRound !== ctx.ownRound) {
-            ctx.lockGateRound = ctx.ownRound
+        // 关门捉贼：每名己方角色每场限一次，该角色使用的【杀】不能被响应
+        const attackerKey = `${attacker.playerId}:${attacker.generalId}`
+        if (ctx.lockGate && !ctx.lockGateUsed.includes(attackerKey)) {
+            ctx.lockGateUsed.push(attackerKey)
             card.unavoidable = true
             addLog(s, `【关门捉贼】${cardFullName(card)}不能被【闪】响应`)
         }
@@ -2336,6 +3139,23 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
 
     // 疑兵之计：敌方每回合第一张【杀】必须弃牌，弃不出则整张【杀】无效
     const disposeSlashHook = registerSlashPreHook((s, attacker, _targets, card) => {
+        const enemyLabels = ctx.enemyMods.labels ?? []
+        if (attacker.faction === Faction.WARM && enemyLabels.includes('疑兵之计')) {
+            const key = `enemy:${s.turnSerial ?? 0}:${s.generals.indexOf(attacker)}`
+            if (ctx.ambushSeen.has(key)) return true
+            ctx.ambushSeen.add(key)
+            const pool = attacker.hand.filter(c => c.id !== card.id)
+            if (pool.length < 1) {
+                addLog(s, `【疑兵之计·敌】【${nameOf(attacker)}】没有可弃的牌，${cardFullName(card)}无效`)
+                return false
+            }
+            const given = pool.splice(randomInt(pool.length), 1)[0]
+            const at = attacker.hand.indexOf(given)
+            if (at >= 0) attacker.hand.splice(at, 1)
+            s.discard.push(given)
+            addLog(s, `【疑兵之计·敌】【${nameOf(attacker)}】为${cardFullName(card)}弃 1 张牌`)
+            return true
+        }
         if (ctx.ambush <= 0) return true
         if (attacker.faction !== Faction.COOL) return true
         const key = `${s.turnSerial ?? 0}:${s.generals.indexOf(attacker)}`
@@ -2358,6 +3178,14 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
 
     // 以杀止杀：我方【杀】被【闪】抵消后摸牌（每个己方轮次限一次）
     const disposeDodgeHook = registerSlashDodgedHook((s, attacker, target, card) => {
+        if (attacker?.faction === Faction.COOL && (ctx.enemyMods.labels ?? []).includes('以杀止杀')) {
+            if (ctx.counterRound !== ctx.ownRound) {
+                ctx.counterRound = ctx.ownRound
+                attacker.hand.push(...drawCards(s, 1))
+                addLog(s, `【以杀止杀·敌】${card ? cardFullName(card) : '【杀】'}被闪避，【${nameOf(attacker)}】摸 1 张牌`)
+            }
+            return
+        }
         if (ctx.counterDraw <= 0) return
         if (attacker?.faction !== Faction.WARM) return
         if (ctx.counterRound === ctx.ownRound) return
@@ -2368,6 +3196,21 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
 
     // 抛砖引玉 / 四两拨千斤：我方角色闪避【杀】后的收益
     const disposeWarmDodgeHook = registerSlashDodgedHook((s, attacker, target) => {
+        const enemyLabels = ctx.enemyMods.labels ?? []
+        if (target.faction === Faction.COOL) {
+            if (enemyLabels.includes('抛砖引玉')) {
+                target.hand.push(...drawCards(s, 1))
+                addLog(s, `【抛砖引玉·敌】【${nameOf(target)}】成功闪避，摸 1 张牌`)
+            }
+            if (enemyLabels.includes('四两拨千斤') && attacker?.faction === Faction.WARM
+                && ctx.deflectRound !== ctx.ownRound && attacker.hand.length > 0) {
+                ctx.deflectRound = ctx.ownRound
+                const [discarded] = attacker.hand.splice(randomInt(attacker.hand.length), 1)
+                s.discard.push(discarded)
+                addLog(s, `【四两拨千斤·敌】【${nameOf(attacker)}】弃 1 张手牌`)
+            }
+            return
+        }
         if (target.faction !== Faction.WARM) return
         if (ctx.brickDraw > 0) {
             target.hand.push(...drawCards(s, ctx.brickDraw))
@@ -2387,6 +3230,21 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
 
     // 铁索横江：我方【铁索连环】结算后额外横置敌方角色
     const disposeChainHook = registerIronChainHook((s, user, targets) => {
+        const enemyLabels = ctx.enemyMods.labels ?? []
+        if (user.faction === Faction.COOL) {
+            if (enemyLabels.includes('连环计')) {
+                user.hand.push(...drawCards(s, 1))
+                addLog(s, `【连环计·敌】【${nameOf(user)}】使用【铁索连环】，摸 1 张牌`)
+            }
+            if (enemyLabels.includes('铁索横江')) {
+                const extra = s.generals.find(g => g.faction === Faction.WARM && g.alive && !g.chained && !targets.includes(g))
+                if (extra) {
+                    chainGeneral(s, extra, '铁索横江·敌')
+                    addLog(s, `【铁索横江·敌】额外横置【${nameOf(extra)}】`)
+                }
+            }
+            return
+        }
         if (user.faction !== Faction.WARM) return
         // 连环计：使用【铁索连环】后摸牌
         if (ctx.chainDraw > 0) {
@@ -2407,6 +3265,11 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
 
     // 兵不厌诈：我方【无懈可击】生效后摸牌
     const disposeNegateHook = registerNegateResolvedHook((s, user) => {
+        if (user.faction === Faction.COOL && (ctx.enemyMods.labels ?? []).includes('兵不厌诈')) {
+            user.hand.push(...drawCards(s, 1))
+            addLog(s, `【兵不厌诈·敌】【${nameOf(user)}】的【无懈可击】生效，摸 1 张牌`)
+            return
+        }
         if (ctx.negateDraw <= 0 || user.faction !== Faction.WARM) return
         user.hand.push(...drawCards(s, ctx.negateDraw))
         addLog(s, `【兵不厌诈】【${nameOf(user)}】的【无懈可击】生效，摸 ${ctx.negateDraw} 张牌`)
@@ -2414,6 +3277,8 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
 
     const disposeAll = (): void => {
         disposeHook()
+        disposeNewTacticsHook()
+        disposeEnemyDefenseHook()
         disposeDrawHook()
         disposeSlashHook()
         disposeDodgeHook()
@@ -2421,6 +3286,15 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
         disposeChainHook()
         disposeNegateHook()
         disposeSlashRulesHook()
+        disposeObjectiveHint()
+    }
+
+    // 雷震：开场全场各受 1 点雷电伤害（钩子已装好，可触发卧薪 / 偏转甲等后续战法）
+    if (ctx.thunderStart > 0) {
+        addLog(state, `【雷震】战斗开始，全场所有角色各受到 ${ctx.thunderStart} 点雷电伤害`)
+        for (const g of state.generals) {
+            if (g.alive) dealDamage(state, null, g, ctx.thunderStart, undefined, { nature: 'thunder' })
+        }
     }
 
     // 交互式：钩子已装好，接下来由界面接管推进
@@ -2436,9 +3310,9 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
             broken: ctx.broken,
             revived: ctx.revived,
             frenzyLevel: ctx.frenzyLevel,
-            warmHp: state.generals
+            allyHp: state.generals
                 .filter(g => g.faction === Faction.WARM)
-                .slice(0, opts.warmIds.length)
+                .slice(0, opts.allyIds.length)
                 .map(g => (g.alive ? Math.max(1, g.hp) : 0)),
             state,
         }
@@ -2481,18 +3355,18 @@ export function runRoguelikeBattle(opts: BattleOptions): BattleResult {
 
 /** 按关卡条件收尾：先补齐未判定的胜负，再汇总体力与计数 */
 export function collectBattleResult(state: GameState, ctx: RogueContext, opts: BattleOptions): BattleResult {
-    const warmAlive = state.generals.some(g => g.faction === Faction.WARM && g.alive)
+    const allyAlive = state.generals.some(g => g.faction === Faction.WARM && g.alive)
     const coolAlive = state.generals.some(g => g.faction === Faction.COOL && g.alive)
-    const engineWinner = coolAlive ? (warmAlive ? undefined : Faction.COOL) : Faction.WARM
+    const engineWinner = coolAlive ? (allyAlive ? undefined : Faction.COOL) : Faction.WARM
     if (!ctx.outcome) {
         if (!coolAlive) finish(state, ctx, 'win', '敌方全灭')
-        else if (!warmAlive) finish(state, ctx, 'lose', '我方三人全部阵亡')
+        else if (!allyAlive) finish(state, ctx, 'lose', '我方三人全部阵亡')
         else finish(state, ctx, 'timeout', `达到轮次上限（第 ${ctx.ownRound} 个己方轮次）`)
     }
 
-    const warmHp = state.generals
+    const allyHp = state.generals
         .filter(g => g.faction === Faction.WARM)
-        .slice(0, opts.warmIds.length)
+        .slice(0, opts.allyIds.length)
         .map(g => (g.alive ? Math.max(1, g.hp) : 0))
 
     return {
@@ -2506,7 +3380,7 @@ export function collectBattleResult(state: GameState, ctx: RogueContext, opts: B
         broken: ctx.broken,
         frenzyLevel: ctx.frenzyLevel,
         revived: ctx.revived,
-        warmHp,
+        allyHp,
         state,
     }
 }
@@ -2530,7 +3404,9 @@ export function beginRoguelikeBattle(opts: BattleOptions): BattleSession {
             victory: opts.brief?.victory ?? victoryLabel(opts.victory ?? KILL_VICTORY),
             enemyTactics: [...(opts.enemyTactics ?? [])],
             enemyEquip: (opts.enemyEquip ?? []).map(e => cardFullName(e.card)),
-            warmTactics: [...(opts.brief?.warmTactics ?? [])],
+            allyTactics: [...(opts.brief?.allyTactics ?? [])],
+            allyTacticDetails: opts.brief?.allyTacticDetails,
+            publicDeck: opts.brief?.publicDeck,
             frenzyThreshold: opts.frenzyThreshold ?? 8,
             restEnabled: opts.restEnabled ?? true,
         },
@@ -2542,8 +3418,8 @@ export function beginRoguelikeBattle(opts: BattleOptions): BattleSession {
         },
         finished: () => {
             if (handoff.ctx.outcome) return true
-            const warmAlive = handoff.state.generals.some(g => g.faction === Faction.WARM && g.alive)
-            if (!warmAlive) return true
+            const allyAlive = handoff.state.generals.some(g => g.faction === Faction.WARM && g.alive)
+            if (!allyAlive) return true
             const coolAlive = handoff.state.generals.some(g => g.faction === Faction.COOL && g.alive)
             return !coolAlive && handoff.ctx.pendingWaves.length === 0
         },

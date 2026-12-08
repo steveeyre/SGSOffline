@@ -24,7 +24,7 @@ import { buildMatch as build, card, check, findPending, finishChecks, queue } fr
 
 console.log('[殿军：额外出牌阶段可以再出一刀]')
 {
-    const s = build(['zhangyi_jing', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3101)
+    const s = build(['zhangyi_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3101)
     const zyj = s.generals[3]
     s.pendingResponseQueue = []
     s.turnSerial = 1
@@ -39,7 +39,7 @@ console.log('[殿军：额外出牌阶段可以再出一刀]')
     check('殿军：出牌阶段计一刀', s.attackUsedThisTurn === 1, s.attackUsedThisTurn)
     handleRespond(s, HUMAN_PLAYER_ID, {} as any)
     handleEndTurn(s, HUMAN_PLAYER_ID)
-    const kr = findPending(s, 'zhangyi_jing_kangrui')
+    const kr = findPending(s, 'zhangyi_sp_kangrui')
     check('殿军：受伤询挂在回合结束时', !!kr && (s.turnPhase as TurnPhase) === TurnPhase.TURN_END,
         `${s.turnPhase}/${queue(s)}`)
     if (kr) handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
@@ -233,7 +233,7 @@ console.log('[恩怨①：一次性获得至少两张牌]')
 
 console.log('[骁果：张虎乐綝要求基本牌]')
 {
-    const s = build(['sunquan', 'huatuo', 'caocao'], ['zhanghulelin', 'guojia', 'zhenji'], 3105)
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['zhanghuyuechen', 'guojia', 'zhenji'], 3105)
     const zhl = s.generals[0]
     zhl.hand = [
         card('xg1', BasicCardName.PEACH, CardSuit.HEART, 5),

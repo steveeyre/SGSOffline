@@ -263,8 +263,12 @@ export interface PendingResponse {
 // 日志
 // ─────────────────────────────────────────────────────────────
 
-/** 表现层结构化事件：引擎在关键动作点发出，界面据此播放动效，不再依赖日志文本解析 */
-export type FxEventKind = 'use' | 'skill' | 'damage' | 'death'
+/**
+ * 表现层结构化事件：引擎在关键动作点发出，界面据此播放动效，不再依赖日志文本解析。
+ * `respond` 专指「响应阶段打出/使用的牌」（闪、决斗/南蛮里的杀、救人的桃）——
+ * 这类牌不走 use_card，日志也不写成「使用」，靠日志反查会整片漏掉。
+ */
+export type FxEventKind = 'use' | 'skill' | 'damage' | 'death' | 'respond'
 
 export interface FxEvent {
     /** 单调递增序号，界面按它消费 */
@@ -274,7 +278,7 @@ export interface FxEvent {
     actor?: number
     /** 目标座位下标 */
     targets?: number[]
-    /** 使用的牌名（kind === 'use'） */
+    /** 使用的牌名（kind === 'use'）；响应阶段实际打出的牌（kind === 'respond'，如 dodge / attack / peach） */
     cardName?: string
     /** 技能 id（kind === 'skill'） */
     skillName?: string
@@ -282,6 +286,8 @@ export interface FxEvent {
     amount?: number
     /** 本次用牌是否在反制另一张牌（目前只用于「无懈可击」反制无懈，界面据此放更醒目的特效） */
     counter?: boolean
+    /** 本次用牌是否为重铸（弃置摸牌，不做牌面结算；语音据此处播「重铸」而非牌名台词） */
+    recast?: boolean
 }
 
 export interface LogEntry {

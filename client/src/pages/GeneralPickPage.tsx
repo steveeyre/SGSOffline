@@ -212,6 +212,9 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
                             onClick={() => emit.yieldChoice({ yield: true, phase: 'pick' })}>
                             让先（对方先选将）
                         </button>
+                        <div className="yield-choice-hint">
+                            先选：暖色方先拿 1 名；让先：冷色方先拿 1 名，暖色方随后连拿 2 名
+                        </div>
                     </div>
                 )}
                 <TooltipBubble tooltip={tooltip} />
@@ -243,6 +246,14 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
                     {isMyTurn && <div className="pick-my-turn-badge">轮到你选了！</div>}
                     {isSpectator && <div className="pick-my-turn-badge" style={{ background: 'rgba(255,180,0,0.15)', color: '#ffb400' }}>👁 观战中</div>}
                 </div>
+
+                {pickState.yieldedPick && (
+                    <div className="pick-yield-note">
+                        <span className="faction-warm">暖色方</span>已选择<b>让先</b>：
+                        冷色方先选 1 名，随后<span className="faction-warm">暖色方</span>连选 2 名，
+                        之后双方各连选 2 名交替
+                    </div>
+                )}
 
                 <div className="pick-main">
                     <div className="pick-pool">

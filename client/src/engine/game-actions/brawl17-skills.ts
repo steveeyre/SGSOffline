@@ -9,6 +9,7 @@
  * 3. 逐北的两半各走既有入口：加伤走伤害钩子，无次数限制走 slashIgnoresQuota。
  *    加伤只看「本回合受到过伤害」与 handEmptiedTurn（本回合打空手牌的回合序号）。
  */
+import { registerHandCardGate } from './legal-gates'
 import { Card, GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
@@ -29,6 +30,15 @@ export interface Brawl17SkillDeps {
         opponent: GeneralInstance,
         skillId: string,
         skillName: string,
+    ) => boolean
+    /** 诱进：发动时已经点好拼点牌，直接跳过发起方选牌 */
+    pindianStartWithCard: (
+        state: GameState,
+        initiator: GeneralInstance,
+        opponent: GeneralInstance,
+        skillId: string,
+        skillName: string,
+        initiatorCardId: string,
     ) => boolean
     /** 诱进放弃 / 选完目标后回到出牌阶段（由 index.ts 注入 beginActionPhase） */
     resumeActionPhase: (state: GameState, general: GeneralInstance) => void
@@ -59,6 +69,8 @@ export function yujinBlocks(general: GeneralInstance, state: GameState, card: Ca
     if ((card.value ?? 0) >= (general.yujinMinValue ?? 0)) return undefined
     return '【诱进】：本回合不能使用或打出点数小于拼点牌的手牌'
 }
+
+registerHandCardGate('yujin', (state, general, card) => yujinBlocks(general, state, card))
 
 // ─────────────────────────────────────────────────────────────
 // 逐北（锁定技）
@@ -120,6 +132,18 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luxun_mou_yujin', ((
         .filter(({ g, i }) => g.alive && i !== selfIdx && g.hand.length > 0)
         .map(({ i }) => i)
     if (candidates.length === 0) return
+    // 发动时已经点好拼点对象与拼点牌：直接开拼，不再二次询问
+    const pickedIdx = (data.targetIndices as number[] | undefined)?.[0]
+    const pickedCardId = (data.cardIds as string[] | undefined)?.[0]
+    if (typeof pickedIdx === 'number' && pickedCardId) {
+        const pickedOpponent = state.generals[pickedIdx]
+        if (pickedOpponent?.alive
+            && deps.pindianStartWithCard(state, general, pickedOpponent, 'luxun_mou_yujin', '诱进', pickedCardId)) {
+            addLog(state, `【${getGeneralName(general)}】【诱进】与【${getGeneralName(pickedOpponent)}】拼点`)
+            deps.resumeActionPhase(state, general)
+            return
+        }
+    }
     askChooseTarget(state, general, 'luxun_mou_yujin_target', '诱进',
         '选择拼点对象（双方本回合不能使用点数小于拼点牌的手牌）', candidates)
 }) as ResponseHandler)

@@ -118,24 +118,27 @@ function buildTongshuai156(): Card[] {
 
         // 火杀 (5)：全红
         slash(H, 4, F), slash(H, 7, F), slash(H, 10, F),
-        slash(D, 4, F), slash(D, 10, F),
+        slash(D, 4, F), slash(D, 5, F),
 
         // 雷杀 (9)：全黑
         slash(S, 4, T), slash(S, 5, T), slash(S, 6, T), slash(S, 7, T), slash(S, 8, T),
         slash(C, 5, T), slash(C, 6, T), slash(C, 7, T), slash(C, 8, T),
 
-        // 闪 (24)
+        // 闪 (24)：♦17 / ♥7
         basic(D, 2, DDG), basic(D, 2, DDG), basic(D, 3, DDG), basic(D, 4, DDG),
-        basic(D, 5, DDG), basic(D, 6, DDG), basic(D, 7, DDG), basic(D, 8, DDG),
-        basic(D, 9, DDG), basic(D, 10, DDG), basic(D, 11, DDG), basic(D, 11, DDG),
-        basic(H, 2, DDG), basic(H, 2, DDG), basic(H, 4, DDG), basic(H, 5, DDG),
-        basic(H, 6, DDG), basic(H, 7, DDG), basic(H, 8, DDG), basic(H, 9, DDG),
-        basic(H, 10, DDG), basic(H, 11, DDG), basic(H, 12, DDG), basic(H, 13, DDG),
+        basic(D, 5, DDG), basic(D, 6, DDG), basic(D, 6, DDG),
+        basic(D, 7, DDG), basic(D, 7, DDG),
+        basic(D, 8, DDG), basic(D, 8, DDG), basic(D, 9, DDG),
+        basic(D, 10, DDG), basic(D, 10, DDG),
+        basic(D, 11, DDG), basic(D, 11, DDG), basic(D, 11, DDG),
+        basic(H, 2, DDG), basic(H, 2, DDG), basic(H, 8, DDG), basic(H, 9, DDG),
+        basic(H, 11, DDG), basic(H, 12, DDG), basic(H, 13, DDG),
 
-        // 桃 (12)
-        basic(H, 2, PCH), basic(H, 3, PCH), basic(H, 4, PCH), basic(H, 5, PCH),
-        basic(H, 6, PCH), basic(H, 7, PCH), basic(H, 8, PCH), basic(H, 9, PCH),
-        basic(H, 10, PCH), basic(H, 12, PCH), basic(D, 2, PCH), basic(D, 12, PCH),
+        // 桃 (12)：♥9 / ♦3
+        basic(H, 3, PCH), basic(H, 4, PCH), basic(H, 5, PCH),
+        basic(H, 6, PCH), basic(H, 6, PCH), basic(H, 7, PCH), basic(H, 8, PCH),
+        basic(H, 9, PCH), basic(H, 12, PCH),
+        basic(D, 2, PCH), basic(D, 3, PCH), basic(D, 12, PCH),
 
         // 酒 (5)
         basic(D, 9, WINE), basic(C, 3, WINE), basic(C, 9, WINE),
@@ -165,7 +168,7 @@ function buildTongshuai156(): Card[] {
 
         // 南蛮入侵 (3)
         trick(S, 7, TrickCardName.BARBARIANS),
-        trick(C, 7, TrickCardName.BARBARIANS), trick(C, 13, TrickCardName.BARBARIANS),
+        trick(C, 7, TrickCardName.BARBARIANS), trick(S, 13, TrickCardName.BARBARIANS),
 
         // 决斗 (3)
         trick(D, 1, TrickCardName.DUEL), trick(S, 1, TrickCardName.DUEL),
@@ -206,9 +209,9 @@ function buildTongshuai156(): Card[] {
         // 连弩 (2)
         weapon(D, 1, EquipmentCardName.CROSSBOW, 1),
         weapon(C, 1, EquipmentCardName.CROSSBOW, 1),
-        // 寒冰剑♠A / 青釭剑♠2 / 雌雄双股剑♠2 / 古锭刀♠A
-        weapon(S, 1, EquipmentCardName.ICE_SWORD, 2),
-        weapon(S, 2, EquipmentCardName.QINGGANG_SWORD, 2),
+        // 寒冰剑♠2 / 青釭剑♠6 / 雌雄双股剑♠2 / 古锭刀♠A
+        weapon(S, 2, EquipmentCardName.ICE_SWORD, 2),
+        weapon(S, 6, EquipmentCardName.QINGGANG_SWORD, 2),
         weapon(S, 2, EquipmentCardName.DOUBLE_SWORDS, 2),
         weapon(S, 1, EquipmentCardName.GUDING_BLADE, 2),
         // 青龙偃月刀♠5 / 贯石斧♦5 / 丈八蛇矛♠Q
@@ -307,15 +310,17 @@ export function createDeck(deckType: DeckType = 'tongshuai156'): Card[] {
 }
 
 /**
- * 斗地主/欢乐成双牌堆：统率三军 156 张 + 两张【闪电】（♠A / ♥Q），共 158 张。
+ * 斗地主/欢乐成双牌堆：统率三军 156 张 + 军争独有的四张（闪电♠A、闪电♥Q、无懈可击♦Q、藤甲♠2），共 160 张。
  * 独立 id，避免与常规牌堆的牌的 id 冲突影响复现。
  */
-export function createDeck158(deckType: DeckType = 'tongshuai156'): Card[] {
+export function createDeck160(deckType: DeckType = 'tongshuai156'): Card[] {
     const base = createDeck(deckType)
     return [
         ...base,
-        { id: 'ddz_lightning_spade_a', suit: S, value: 1, category: CardCategory.TRICK, name: TrickCardName.LIGHTNING, trickType: TrickType.DELAYED },
-        { id: 'ddz_lightning_heart_q', suit: H, value: 12, category: CardCategory.TRICK, name: TrickCardName.LIGHTNING, trickType: TrickType.DELAYED },
+        { id: 'junzheng_lightning_spade_a', suit: S, value: 1, category: CardCategory.TRICK, name: TrickCardName.LIGHTNING, trickType: TrickType.DELAYED },
+        { id: 'junzheng_lightning_heart_q', suit: H, value: 12, category: CardCategory.TRICK, name: TrickCardName.LIGHTNING, trickType: TrickType.DELAYED },
+        { id: 'junzheng_negate_diamond_q', suit: D, value: 12, category: CardCategory.TRICK, name: TrickCardName.NEGATE },
+        { id: 'junzheng_vine_spade_2', suit: S, value: 2, category: CardCategory.EQUIPMENT, name: EquipmentCardName.VINE, equipSlot: EquipSlot.ARMOR },
     ]
 }
 

@@ -6,8 +6,10 @@
  */
 import {
     applyBattleResult,
+    beginInitialTactic,
     createRun,
     frenzyThreshold,
+    tacticAffinityOf,
     type BattleSpec,
     type Difficulty,
     type RunState,
@@ -19,15 +21,17 @@ import {
     type BattleResult,
     type BattleSession,
 } from './roguelike-battle'
-import { TRACKS } from './roguelike-map'
+import { TRACKS, generateActMap, nodeById } from './roguelike-map'
 import { readStorageItem, removeStorageItem, writeStorageItem } from '../../engine/storage-keys'
 
 export const RUN_KEY = 'sgsoffline.roguelikeRun.v1'
 const RUN_VERSION = 1
 
-/** 开新局：交互模式下节点奖励走 RunState.pending，由界面选择 */
+/** 开新局：交互模式下开局先做初始战法三选一，节点奖励走 RunState.pending */
 export function newRun(seed: number, difficulty: Difficulty, mainGeneralId?: string): RunState {
-    return createRun(seed, difficulty, mainGeneralId, true)
+    const run = createRun(seed, difficulty, mainGeneralId, true)
+    beginInitialTactic(run)
+    return run
 }
 
 /** 把建局参数译成引擎战斗参数（全部由 BattleSpec 决定，界面不再二次装配） */
@@ -35,29 +39,33 @@ export function battleOptionsFor(run: RunState, spec: BattleSpec, seed: number):
     return {
         seed,
         deck: run.deck,
-        warmIds: spec.deploy ?? run.roster,
+        allyIds: spec.deploy ?? run.roster,
         coolIds: spec.enemies,
+        leaderId: spec.leaderId,
         npcId: spec.npcId,
-        warmStartHp: spec.startHp,
-        warmMaxHp: spec.maxHp,
-        warmSkills: spec.skills,
+        allyStartHp: spec.startHp,
+        allyMaxHp: spec.maxHp,
+        allySkills: spec.skills,
+        enemySkills: spec.enemySkills,
+        judgeReveal: spec.judgeReveal,
+        enemyStartCards: spec.enemyStartCards,
         frenzyThreshold: run.frenzyThreshold,
         enemyExtraHand: spec.extraHand,
         enemyExtraMaxHp: spec.extraMaxHp,
         enemyExtraDraw: spec.extraDraw,
         restEnabled: spec.rest,
-        specialActorId: spec.special,
         enemyChained: spec.enemyChained,
-        warmEquip: spec.equip,
-        warmExtraHand: spec.extraHandCards,
+        enemyChainedLabel: spec.enemyChainedLabel,
+        allyEquip: spec.equip,
+        allyExtraHand: spec.extraHandCards,
         enemyFirst: spec.enemyFirst,
-        warmArmorGift: spec.warmArmorGift,
+        allyArmorGift: spec.allyArmorGift,
         enemyHandLimitMinus: spec.enemyHandLimitMinus,
         enemySlashDraw: spec.enemySlashDraw,
-        warmMaxHpBonus: spec.warmMaxHpBonus,
-        warmChain: spec.warmChain,
-        warmSlashNoRange: spec.warmSlashNoRange,
-        warmAvoidSlash: spec.warmAvoidSlash,
+        allyMaxHpBonus: spec.allyMaxHpBonus,
+        allyChain: spec.allyChain,
+        allySlashNoRange: spec.allySlashNoRange,
+        allyAvoidSlash: spec.allyAvoidSlash,
         lastStandSave: spec.lastStandSave,
         fireBonus: spec.fireBonus,
         roundEndDiscard: spec.roundEndDiscard,
@@ -69,7 +77,9 @@ export function battleOptionsFor(run: RunState, spec: BattleSpec, seed: number):
             label: spec.label,
             env: spec.env,
             victory: victoryLabel(spec.victory),
-            warmTactics: [...run.tactics],
+            allyTactics: [...run.tactics],
+            allyTacticDetails: spec.allyTacticDetails,
+            publicDeck: spec.publicDeck,
         },
         enemyTactics: spec.enemyTactics,
         enemyEquip: spec.enemyEquip,
@@ -79,7 +89,7 @@ export function battleOptionsFor(run: RunState, spec: BattleSpec, seed: number):
         damageReflect: spec.damageReflect,
         killDraw: spec.killDraw,
         lowHandDraw: spec.lowHandDraw,
-        warmSlashBonus: spec.warmSlashBonus,
+        allySlashBonus: spec.allySlashBonus,
         firstDamageGuard: spec.firstDamageGuard,
         openingStrike: spec.openingStrike,
         lowHpGuard: spec.lowHpGuard,
@@ -139,12 +149,15 @@ export function migrateRun(saved: RunState): RunState {
     run.skillChoices ??= null
     run.tacticChoices ??= null
     run.tactics ??= []
+    run.tacticBias ??= tacticAffinityOf(run.roster[0] ?? '')
+    run.initialTactic ??= false
     run.equipment ??= []
     run.extraHand ??= []
     run.teamHp ??= {}
     run.maxHpPenalty ??= 0
     run.maxHpBonus ??= {}
     run.shopBought ??= []
+    run.shopRefresh ??= 0
     run.deckTrims ??= 0
     run.interactive ??= false
     run.log ??= []
@@ -157,6 +170,13 @@ export function migrateRun(saved: RunState): RunState {
     run.difficulty ??= 1
     run.frenzyThreshold ??= frenzyThreshold(run.difficulty)
     run.maxSlots ??= Math.min(3, Math.max(1, run.roster?.length ?? 1))
+    // 旧档可能只推进了 act 而没有换地图：按幕次重建，否则首领胜利后仍回到上一幕节点
+    if (run.actMap.act !== run.act) {
+        run.actMap = generateActMap(run.seed, run.act)
+        run.current = null
+    } else if (run.current && !nodeById(run.actMap, run.current)) {
+        run.current = null
+    }
     // 早先的地图没有轨道号，按同层次序补一个，否则渲染时定位不到列
     for (const layer of run.actMap.layers) {
         layer.forEach((node, i) => { node.col ??= i % TRACKS })

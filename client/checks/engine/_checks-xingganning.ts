@@ -59,14 +59,21 @@ const setup = () => {
         getHandLimit(xg))
 }
 
-// ── ③：锦帆② 弃牌阶段开始时自动置“铃” ────────────────
+// ── ③：锦帆② 弃牌阶段开始时先询问，确认后选牌置“铃” ────────────────
 {
     const { s, xg } = setup()
     s.activeGeneralIndex = 2
     xg.hand = [dodge('a1', CardSuit.HEART), dodge('a2', CardSuit.CLUB)]
     enterDiscardPhase(s, xg)
-    check('锦帆②：弃牌阶段开始会置“铃”', (xg.lingCards ?? []).length === 2, (xg.lingCards ?? []).length)
+    check('锦帆②：弃牌阶段开始先询问是否发动',
+        s.pendingResponseQueue[0]?.context?.skillId === 'xingganning_jinfan'
+        && s.pendingResponseQueue[0]?.type === 'skill_activate_confirm', queue(s))
+    check('锦帆②：未确认前不置“铃”', (xg.lingCards ?? []).length === 0, (xg.lingCards ?? []).length)
     check('锦帆②：弃牌阶段已进入', s.turnPhase === TurnPhase.DISCARD, s.turnPhase)
+    handleRespond(s, AI_PLAYER_ID, { action: 'confirm' } as any)
+    check('锦帆②：确认后进入选牌', s.pendingResponseQueue[0]?.context?.skillId === 'xingganning_jinfan_pick', queue(s))
+    handleRespond(s, AI_PLAYER_ID, { cardIds: ['a1', 'a2'] } as any)
+    check('锦帆②：确认并选牌后置“铃”', (xg.lingCards ?? []).length === 2, (xg.lingCards ?? []).length)
 }
 
 // ── ④：锦帆③ “铃”离手后补同花色牌 ───────────────────

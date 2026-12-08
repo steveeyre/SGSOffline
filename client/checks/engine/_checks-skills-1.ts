@@ -6,12 +6,13 @@ import { Faction, GamePhase, TurnPhase, CardSuit, CardCategory, ActionUnitType, 
 import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit, toClientView } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS } from '../../src/engine/generals'
-import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, triggerJiangJieDiscard, triggerQingzheng, triggerShuzhiChoose, syncCardState, kingdomOf, performSkillJudge, maybeHongyuan, triggerCongshi, triggerLipanTurnEnd } from '../../src/engine/game-actions'
-import { discardCardsOf } from '../../src/engine/game-actions/base'
+import { dealDamage, handleNegateRespond, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, triggerJiangJieDiscard, triggerQingzheng, triggerShuzhiChoose, syncCardState, kingdomOf, performSkillJudge, maybeHongyuan, triggerCongshi, triggerLipanTurnEnd } from '../../src/engine/game-actions'
+import { currentPhaseKey, discardCardsOf } from '../../src/engine/game-actions/base'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { finishTurn, chooseActionUnit, handleYieldChoice, runTurnStart, enterDiscardPhaseOrSkip, judgeInterveneSkillName } from '../../src/engine/turn-manager'
 import { runDrawPhase } from '../../src/engine/turn-phase-flow'
-import { generalHasSkill } from '../../src/engine/skill-state'
+import { generalHasSkill, skillBlockedReason } from '../../src/engine/skill-state'
+import { ACTIVE_SKILLS_FOR } from '../../src/pages/game/skill-buttons'
 import { aiAct } from '../../src/engine/local-ai'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
@@ -124,13 +125,40 @@ console.log('[界将分家]')
 }
 
 {
-    // 华佗：基础青囊，界华佗青囊（红色可重复）
+    // 华佗：基础青囊，界华佗青囊（红色可重复）；界华佗已删除【除疠】
     const baseHuatuo = getGeneralById('huatuo')!
     const jieHuatuo = getGeneralById('huatuo_jie')!
     check('基础华佗拥有青囊', baseHuatuo.skills.some(s => s.id === 'huatuo_qingnang'))
     check('界华佗拥有青囊（可重复发动）',
         jieHuatuo.skills.some(s => s.id === 'huatuo_jie_qingnang')
         && jieHuatuo.skills.some(s => s.description.includes('再次发动')))
+    check('界华佗不再拥有除疠', jieHuatuo.skills.length === 2
+        && !jieHuatuo.skills.some(s => s.id === 'huatuo_chuli')
+        && getSkillDefById('huatuo_chuli') === undefined)
+}
+
+{
+    // 杜预：破竹只由昭讨授予；三陈用完后按钮同步置灰（次数记在 sanchenUsed，不在 skillsUsedThisTurn）
+    const s = build(['duyu', 'sunquan', 'guojia'], ['caocao', 'zhenji', 'machao'], 999)
+    const dy = s.generals[3]
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 90
+    s.pendingResponseQueue = []
+    s.deck = Array.from({ length: 8 }, (_, i) => card('scd' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
+    s.generals[0].hand = Array.from({ length: 4 }, (_, i) => card('sch' + i, BasicCardName.ATTACK, CardSuit.SPADE, (i % 9) + 1))
+    const pozhouButtons = ACTIVE_SKILLS_FOR('duyu').filter(x => x.id === 'duyu_pozhou')
+    check('破竹未觉醒时不出按钮（只由昭讨授予）',
+        pozhouButtons.length === 1 && pozhouButtons[0].requireAcquired === true,
+        JSON.stringify(pozhouButtons))
+    const scCtx = { turnSerial: s.turnSerial, roundNumber: 1, state: s, phaseKey: currentPhaseKey(s) }
+    check('三陈未发动时可用', skillBlockedReason(dy, 'duyu_sanchen', scCtx) === undefined)
+    const scRes = handleUseSkill(s, HUMAN_PLAYER_ID,
+        { skillId: 'duyu_sanchen', targetIndices: [0] } as any)
+    check('三陈发动成功并记账', !(scRes && 'error' in scRes) && dy.sanchenUsed === 1,
+        `${JSON.stringify(scRes)} used=${dy.sanchenUsed}`)
+    check('三陈用完后按钮置灰', !!skillBlockedReason(dy, 'duyu_sanchen', scCtx),
+        String(skillBlockedReason(dy, 'duyu_sanchen', scCtx)))
 }
 
 {
@@ -188,7 +216,7 @@ console.log('[界将分家]')
     // 陈珪 / 谋沮授 / 承许攸：定义与乱斗池
     const chengui = getGeneralById('chengui')!
     const jushouMou = getGeneralById('jushou_mou')!
-    const xuyouCheng = getGeneralById('xuyou_cheng')!
+    const xuyouCheng = getGeneralById('xuyou_sp')!
     check('陈珪3血群势力，营图+从势',
         chengui.maxHp === 3 && chengui.kingdom === 'qun'
         && chengui.skills.some(s => s.id === 'chengui_yingtu')
@@ -200,9 +228,9 @@ console.log('[界将分家]')
     check('承许攸3血魏势力，离叛+轻袭+烬灭',
         xuyouCheng.maxHp === 3 && xuyouCheng.kingdom === 'wei'
         && xuyouCheng.skills.length === 3
-        && xuyouCheng.skills.some(s => s.id === 'xuyou_cheng_lipan'))
+        && xuyouCheng.skills.some(s => s.id === 'xuyou_sp_lipan'))
     check('乱斗池含三名新武将',
-        ['chengui', 'jushou_mou', 'xuyou_cheng'].every(id => BRAWL_POOL_IDS.includes(id)))
+        ['chengui', 'jushou_mou', 'xuyou_sp'].every(id => BRAWL_POOL_IDS.includes(id)))
 }
 
 {
@@ -246,7 +274,7 @@ console.log('[界将分家]')
 
 {
     // 离叛（承许攸）：变更势力、摸同势力其他角色数张牌并获得额外出牌阶段
-    const s = build(['huatuo'], ['xuyou_cheng', 'caocao', 'zhenji'], 93)
+    const s = build(['huatuo'], ['xuyou_sp', 'caocao', 'zhenji'], 93)
     s.turnSerial = 5
     s.deck = [
         card('lp-1', BasicCardName.ATTACK, CardSuit.SPADE, 8),
@@ -257,7 +285,7 @@ console.log('[界将分家]')
     const lpOwner = s.generals[0]
     const lpTriggered = triggerLipanTurnEnd(s, lpOwner)
     check('离叛：回合结束可发动并询问变更势力',
-        lpTriggered && !!findPending(s, 'xuyou_cheng_lipan'), queue(s))
+        lpTriggered && !!findPending(s, 'xuyou_sp_lipan'), queue(s))
     const lpBefore = lpOwner.hand.length
     handleRespond(s, AI_PLAYER_ID, { action: 'qun' } as any)
     check('离叛：变更势力并摸X张（X为同势力其他角色数）',
@@ -266,8 +294,8 @@ console.log('[界将分家]')
         { kingdom: kingdomOf(lpOwner), hand: lpOwner.hand.length - lpBefore })
     enterDiscardPhaseOrSkip(s, lpOwner)
     check('离叛：额外出牌阶段结束触发同势力反噬',
-        !!findPending(s, 'xuyou_cheng_lipan_backfire')
-        && findPending(s, 'xuyou_cheng_lipan_backfire')!.targetGeneralIndex === 3,
+        !!findPending(s, 'xuyou_sp_lipan_backfire')
+        && findPending(s, 'xuyou_sp_lipan_backfire')!.targetGeneralIndex === 3,
         { queue: queue(s), extra: lpOwner.lipanExtraPhase })
 }
 
@@ -352,9 +380,9 @@ console.log('[界将分家]')
     const zj = s.generals[4]
     zj.hand = [card('hs-card', BasicCardName.PEACH, CardSuit.HEART, 3)]
     check('缓释介入技能名为缓释', judgeInterveneSkillName(zj) === '缓释', judgeInterveneSkillName(zj))
-    const sj = build(['sunquan', 'zhugejin_jing', 'huatuo'], ['caocao', 'zhenji', 'machao'], 261)
+    const sj = build(['sunquan', 'zhugejin', 'huatuo'], ['caocao', 'zhenji', 'machao'], 261)
     const zjJing = sj.generals[4]
-    check('诸葛瑾-竞缓释介入技能名为缓释',
+    check('诸葛瑾缓释介入技能名为缓释',
         judgeInterveneSkillName(zjJing) === '缓释', judgeInterveneSkillName(zjJing))
     performSkillJudge(s, judge, 'ganglie', '刚烈', {
         attackerGeneralIndex: 0, ganglieSourceIndex: 3,
@@ -439,11 +467,11 @@ console.log('[界将分家]')
         card('hy2', BasicCardName.PEACH, CardSuit.HEART, 3),
     ]
     maybeHongyuan(s, zj, 2)
-    const hyConfirm = s.pendingResponseQueue.find(p => pendingCtx(p).skillId === 'zhugejin_hongyuan')
+    const hyConfirm = s.pendingResponseQueue.find(p => pendingCtx(p).skillId === 'zhugejin_jie_hongyuan')
     check('弘援在一次获得两张牌后询问', !!hyConfirm, queue(s))
     if (hyConfirm) {
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-        const hyTargets = s.pendingResponseQueue.find(p => pendingCtx(p).skillId === 'zhugejin_hongyuan')
+        const hyTargets = s.pendingResponseQueue.find(p => pendingCtx(p).skillId === 'zhugejin_jie_hongyuan')
         check('弘援由诸葛瑾选择交牌角色',
             hyTargets?.type === ResponseType.SKILL_CHOOSE_TARGET
             && pendingCtx(hyTargets).multi === true, queue(s))
@@ -522,6 +550,25 @@ console.log('[第四类：界限突破效果]')
     const handBefore = sc.hand.length
     if (pend) handleRespond(s, HUMAN_PLAYER_ID, { skillId: 'sunce_hunzi_end', action: 'draw' } as any)
     check('魂姿②选择摸两张牌', sc.hand.length === handBefore + 2, `hand=${sc.hand.length}`)
+}
+
+{
+    // 观星：准备阶段先询问是否发动，确认后才移出牌堆顶并进入排列
+    const s = build(['zhugeliang', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.TURN_START
+    s.pendingResponseQueue = []
+    s.deck = Array.from({ length: 10 }, (_, i) => card('gxp' + i, BasicCardName.PEACH, CardSuit.CLUB, 3))
+    runTurnStart(s)
+    const gxAsk = findPending(s, 'zhugeliang_guanxing')
+    check('观星：准备阶段先询问是否发动',
+        !!gxAsk && gxAsk.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && (pendingCtx(gxAsk).guanxingCards as any[]).length === 5,
+        `${s.generals[3].generalId}/${s.activeGeneralIndex}/deck=${s.deck.length}/${queue(s)}`)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('观星：确认后移出牌堆顶并进入排列',
+        s.deck.length === 5 && !!s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_GUANXING_ARRANGE),
+        `${s.deck.length}/${queue(s)}`)
 }
 
 {
@@ -627,14 +674,30 @@ console.log('[第四类：界限突破效果]')
 }
 
 {
-    // 集智②（界黄月英）：摸到的基本牌可弃置换取手牌上限+1
+    // 集智①：使用普通锦囊先询问是否摸牌，答完才继续结算；界黄月英摸到基本牌再问②
     const jie = build(['huangyueying_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
     const hyyJie = jie.generals[3]
     hyyJie.hand = [card('jc1', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' })]
     jie.generals[0].hand = [card('jct', BasicCardName.DODGE, CardSuit.HEART, 2)]
     jie.deck = [card('jcd1', BasicCardName.DODGE, CardSuit.HEART, 2)]
     handleUseCard(jie, HUMAN_PLAYER_ID, { cardId: 'jc1', targetIndices: [0] } as any)
-    check('界黄月英集智②摸到基本牌可弃置换上限', !!findPending(jie, 'huangyueying_jizhi'), queue(jie))
+    const jieAsk = findPending(jie, 'huangyueying_jizhi')
+    check('界黄月英使用普通锦囊先询问集智',
+        !!jieAsk && pendingCtx(jieAsk).jizhiPrompt === true
+        && hyyJie.hand.some(c => c.id === 'jc1') && !jie.discard.some(c => c.id === 'jc1'),
+        `queue=${queue(jie)} hand=${hyyJie.hand.map(c => c.id).join(',')}`)
+    const jieConfirm = handleRespond(jie, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const jieSecond = findPending(jie, 'huangyueying_jizhi')
+    check('界黄月英集智②摸到基本牌可弃置换上限',
+        !!jieSecond && !!pendingCtx(jieSecond).jizhiCardId && jie.discard.some(c => c.id === 'jc1'),
+        `err=${JSON.stringify(jieConfirm)} queue=${queue(jie)} hand=${hyyJie.hand.map(c => c.id).join(',')} discard=${jie.discard.map(c => c.id).join(',')} log=${jie.log.map(l => l.text).join(' | ')}`)
+    // 确认②：弃掉摸到的【闪】，本回合手牌上限+1（无懈窗口关闭后才轮到这个询问）
+    jie.negateWindow = undefined
+    handleRespond(jie, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('界黄月英集智②确认后弃牌并提高手牌上限',
+        !hyyJie.hand.some(c => c.id === 'jcd1') && jie.discard.some(c => c.id === 'jcd1')
+        && (hyyJie.handLimitDelta ?? 0) === 1,
+        `hand=${hyyJie.hand.map(c => c.id).join(',')} delta=${hyyJie.handLimitDelta}`)
 
     const base = build(['huangyueying', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
     const hyy = base.generals[3]
@@ -642,7 +705,69 @@ console.log('[第四类：界限突破效果]')
     base.generals[0].hand = [card('jcu', BasicCardName.DODGE, CardSuit.HEART, 2)]
     base.deck = [card('jcd2', BasicCardName.DODGE, CardSuit.HEART, 2)]
     handleUseCard(base, HUMAN_PLAYER_ID, { cardId: 'jc2', targetIndices: [0] } as any)
-    check('基础黄月英集智无②选项', !findPending(base, 'huangyueying_jizhi'), queue(base))
+    const baseAsk = findPending(base, 'huangyueying_jizhi')
+    check('基础黄月英使用普通锦囊也询问集智',
+        !!baseAsk && pendingCtx(baseAsk).jizhiPrompt === true, queue(base))
+    handleRespond(base, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('基础黄月英集智摸1张后无②选项',
+        hyy.hand.some(c => c.id === 'jcd2') && !findPending(base, 'huangyueying_jizhi'),
+        `hand=${hyy.hand.map(c => c.id).join(',')} queue=${queue(base)}`)
+
+    // 放弃发动：牌照常结算，但不摸牌
+    const skip = build(['huangyueying', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
+    const hyySkip = skip.generals[3]
+    hyySkip.hand = [card('jc3', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' })]
+    skip.generals[0].hand = [card('jcs', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    skip.deck = [card('jcd3', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    handleUseCard(skip, HUMAN_PLAYER_ID, { cardId: 'jc3', targetIndices: [0] } as any)
+    handleRespond(skip, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    check('放弃集智后锦囊照常结算且不摸牌',
+        skip.discard.some(c => c.id === 'jc3') && !hyySkip.hand.some(c => c.id === 'jcd3'),
+        `hand=${hyySkip.hand.map(c => c.id).join(',')} discard=${skip.discard.map(c => c.id).join(',')}`)
+}
+
+{
+    // 无懈可击本身是普通锦囊，但它在 respond-batch 的独立响应分支里打出，不经过 handleUseCard；
+    // 旧实现只把集智写在 handleUseCard 里，黄月英用无懈就不会摸牌（用户实测）。
+    const s = build(['huangyueying', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
+    const hyy = s.generals[3]
+    hyy.hand = [card('nz1', TrickCardName.NEGATE, CardSuit.SPADE, 2, CardCategory.TRICK, { trickType: 'instant' })]
+    s.deck = [card('nzd1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.negateWindow = {
+        trickCardName: TrickCardName.DUEL, trickUserIndex: 0, trickTargetIndex: 3, trickTargetName: '黄月英',
+        isCurrentlyNegated: false, hasFollowUpResponse: false, passedPlayerIds: [],
+        startedAt: 0, anyoneHasNegate: true,
+    } as any
+    handleNegateRespond(s, HUMAN_PLAYER_ID, { cardId: 'nz1', generalIndex: 3 } as any)
+    const negAsk = findPending(s, 'huangyueying_jizhi')
+    check('黄月英打出无懈可击询问集智',
+        !!negAsk && pendingCtx(negAsk).jizhiDrawAsk === true && !hyy.hand.some(c => c.id === 'nzd1'),
+        `queue=${queue(s)} hand=${hyy.hand.map(c => c.id).join(',')}`)
+    // 无懈窗口未关闭前不接受其它响应；窗口结算后才轮到集智询问
+    s.negateWindow = undefined
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('黄月英确认集智后摸1张',
+        hyy.hand.some(c => c.id === 'nzd1') && s.log.some(l => l.text.includes('集智')),
+        `hand=${hyy.hand.map(c => c.id).join(',')} log=${s.log.map(l => l.text).join(' | ')}`)
+
+    const jie = build(['huangyueying_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
+    const hyyJie = jie.generals[3]
+    hyyJie.hand = [card('nz2', TrickCardName.NEGATE, CardSuit.SPADE, 2, CardCategory.TRICK, { trickType: 'instant' })]
+    jie.deck = [card('nzd2', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    jie.negateWindow = {
+        trickCardName: TrickCardName.DUEL, trickUserIndex: 0, trickTargetIndex: 3, trickTargetName: '黄月英',
+        isCurrentlyNegated: false, hasFollowUpResponse: false, passedPlayerIds: [],
+        startedAt: 0, anyoneHasNegate: true,
+    } as any
+    handleNegateRespond(jie, HUMAN_PLAYER_ID, { cardId: 'nz2', generalIndex: 3 } as any)
+    const jieNegAsk = findPending(jie, 'huangyueying_jizhi')
+    check('界黄月英用无懈也先询问集智',
+        !!jieNegAsk && pendingCtx(jieNegAsk).jizhiDrawAsk === true, queue(jie))
+    jie.negateWindow = undefined
+    handleRespond(jie, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const jieNegSecond = findPending(jie, 'huangyueying_jizhi')
+    check('界黄月英用无懈摸到基本牌仍询问集智②',
+        !!jieNegSecond && !!pendingCtx(jieNegSecond).jizhiCardId, queue(jie))
 }
 
 {

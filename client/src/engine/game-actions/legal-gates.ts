@@ -1,0 +1,61 @@
+/**
+ * 读牌期的合法性判据注册表。
+ *
+ * `legal-actions` 只做「这张手牌此刻能不能用 / 能不能当【杀】」的预测，
+ * 不应该认识具体武将；技能包在模块求值时把自己的判据登记进来。
+ * 与 `skill-registry` 同构，但不依赖结算层，避免 `legal-actions ↔ 技能包` 成环
+ * （那条环曾让「诱进把整手牌封住时待劳仍可发动」这种候选层与结算层不一致的 bug 藏了很久）。
+ *
+ * 判据按 id 注册、按 id 取用：调用点位置保持原样，多条件同时成立时的报错优先级不变。
+ */
+import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
+
+/** 手牌封锁判据的稳定 id（裸字符串契约，新增一处要同时补 legal-actions 的调用点） */
+export type HandCardGateId = 'yujin' | 'xiace' | 'guqu'
+
+/** 返回封锁原因表示此刻不能用；返回 undefined 表示放行 */
+export type HandCardGate = (
+    state: GameState,
+    general: GeneralInstance,
+    card: Card,
+) => string | undefined
+
+const handCardGates = new Map<HandCardGateId, HandCardGate>()
+
+/** 登记一条手牌封锁判据（同一 id 重复登记视为初始化错误） */
+export function registerHandCardGate(id: HandCardGateId, gate: HandCardGate): void {
+    if (handCardGates.has(id)) throw new Error(`手牌封锁判据重复登记：${id}`)
+    handCardGates.set(id, gate)
+}
+
+/** 取某条判据的封锁原因；未登记时按「不封锁」处理 */
+export function handCardGateReason(
+    id: HandCardGateId,
+    state: GameState,
+    general: GeneralInstance,
+    card: Card,
+): string | undefined {
+    return handCardGates.get(id)?.(state, general, card)
+}
+
+/** 把某张手牌当【杀】使用的转化（判定与换牌面拆开，避免调用点各写一份） */
+export interface SlashConversion {
+    matches: (general: GeneralInstance, card: Card) => boolean
+    convert: (card: Card) => Card
+}
+
+const slashConversions: SlashConversion[] = []
+
+/** 登记一条「当【杀】使用」的转化 */
+export function registerSlashConversion(conversion: SlashConversion): void {
+    if (slashConversions.includes(conversion)) return
+    slashConversions.push(conversion)
+}
+
+/** 这张手牌若可当【杀】使用，返回换过牌面的卡；否则 undefined */
+export function slashConversionFor(general: GeneralInstance, card: Card): Card | undefined {
+    for (const conversion of slashConversions) {
+        if (conversion.matches(general, card)) return conversion.convert(card)
+    }
+    return undefined
+}

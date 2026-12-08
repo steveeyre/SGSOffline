@@ -24,6 +24,7 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, registerSkillHandler, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { askChooseTarget, dealDamage, drawForGeneral } from './damage'
+import { registerDamageAftershock } from './damage-aftershock'
 import {
     discardCardsOf, findCardAnywhere, hasSkill, indexOfGeneral, registerDiscardBatchHook, virtualCardRegistry,
 } from './base'
@@ -327,3 +328,16 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhuji_jianlv_again', ((
     addLog(state, `【${getGeneralName(general)}】【兼虑】再对【${getGeneralName(target)}】造成1点伤害`)
     dealDamage(state, general, target, 1)
 }) as ResponseHandler)
+
+// 「扣血后」收尾锚点：还施·使命（保持在领戍之后、顽抗之前的原顺序）
+registerDamageAftershock('afterDamage', 10, ({ state, attacker, target, amount }) => {
+    maybeHuanshiMission(state, attacker, target, amount)
+})
+// 竭逐（朱绩）：记录造成过伤害的目标（收尾判定「全部命中」用）
+registerDamageAftershock('afterDamageCard', 20, ({ state, target, amount, card }) => {
+    if (!card?.jiezhuTargets || amount <= 0) return
+    const idx = indexOfGeneral(state, target)
+    if (!(card.jiezhuDamaged ?? []).includes(idx)) {
+        card.jiezhuDamaged = [...(card.jiezhuDamaged ?? []), idx]
+    }
+})

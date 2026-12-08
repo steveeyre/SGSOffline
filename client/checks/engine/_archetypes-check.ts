@@ -26,14 +26,14 @@ import {
 
 /** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
-    特殊: 4,
-    辅助: 58,
-    牌差: 75,
-    菜刀: 62,
-    直伤: 40,
-    控制: 52,
-    防御: 31,
-    回复: 8,
+    特殊: 5,
+    辅助: 74,
+    牌差: 96,
+    菜刀: 76,
+    直伤: 43,
+    控制: 71,
+    防御: 39,
+    回复: 12,
 }
 
 /** 已登记副标签的武将数与副标签总数，增减副标签时同步改这里 */
@@ -44,8 +44,24 @@ const EXPECTED_TAGS = { generals: 82, tags: 126 }
  * 副标签不计入，所以「扩多值」不会动它；改主分类（含顺序）必须同步此常量。
  *
  * 主分类 / 顺序变动后按新表重算此常量；历次批次变动见 git log。
+ * 2026-12-06 因武将 id 改名（xuyou_cheng→xuyou_sp、liujin_liupei→liujinliupei）从 2c8697cf 变为 85ca50f0，
+ * 377 条的顺位与分类都没动，只是指纹输入里的 id 变了。
+ * 2026-12-07 新增阮瑀（辅助 / 条件补牌）插在卞玥之后，385 → 386 条，指纹变为 ac509dcb。
+ * 2026-12-07 三名武将 id 改名（zhugejin_jing→zhugejin、huangquan_jing→huangquan、zhangyi_jing→zhangyi_sp），
+ * 386 条的顺位与分类都没动，只是指纹输入里的 id 变了，指纹变为 0b5e83c2。
+ * 2026-12-07 新增第十批 3 名（兀突骨 防御/肉盾、谋黄权 辅助/条件补牌、族荀莳 牌差/少弃牌），386 → 389 条，指纹变为 016591cc。
+ * 2026-12-07 新增第十一批 3 名（孟获 牌差/多摸牌、族钟琰 控制/影响手牌、张芝 牌差/多摸牌），389 → 392 条，指纹变为 e2c26ad0。
+ * 2026-12-07 新增第十二批 4 名（族荀淑 牌差/多摸牌、族荀灌 菜刀/多刀、荀粲 辅助/特殊辅助、刘兰芝 辅助/特殊辅助），392 → 396 条，指纹变为 2d87cb40。
+ * 2026-12-07 新增第十四批第二组 1 名（SP钟繇 辅助/特殊辅助），402 → 403 条。
+ * 2026-12-07 新增第十四批第一组 3 名（吴匡 控制/影响手牌、势诸葛亮 控制/特殊控制、向宠 辅助/特殊辅助），399 → 402 条，指纹变为 fb554136。
+ * 2026-12-07 新增第十五批 2 名（SP孙权 牌差/利用废牌、SP吕蒙 牌差/多摸牌），404 → 406 条，指纹变为 8f350de1。
+ * 2026-12-08 界周妃 id 改名（zhoufei→zhoufei_jie，原画 zhoufei_jie.webp 归位），
+ * 顺位与分类都没动，只是指纹输入里的 id 变了，指纹变为 2e087a97。
+ * 2026-12-08 闪/神六将 id 统一成「姓名_形态」（shanzhaoyun→zhaoyun_shan、shenzhaoyun→zhaoyun_shen
+ * 等 6 个），顺位与分类都没动，指纹变为 78c6253d。
+ * 2026-12-08 张嶷 id 按读音改为 zhangni（原 zhangyi_ni 与张翼 zhangyi 混淆），指纹变为 1403b4e2。
  */
-const PRIMARY_FINGERPRINT = '3ccbbe3f'
+const PRIMARY_FINGERPRINT = '1403b4e2'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
@@ -72,7 +88,7 @@ const MISSING_TAGS: ReadonlyArray<readonly [string, readonly ArchetypeTag[]]> = 
     ['sunjian_jie', ['防御/团队保护', '卖血']],
     ['zhanghe_sp', ['牌差/少弃牌']],
     // §3.3 原写「辅助/主动补牌」，复核后改判 `辅助/条件补牌`（已升为主分类，§15）
-    ['huangquan_jing', ['辅助/条件补牌']],
+    ['huangquan', ['辅助/条件补牌']],
     ['zhongyu_zu', ['防御/团队保护']],
     ['zhonghui_zu', ['防御/团队保护']],
     ['chenlin', ['牌差/拆牌']],
@@ -80,7 +96,7 @@ const MISSING_TAGS: ReadonlyArray<readonly [string, readonly ArchetypeTag[]]> = 
     ['zhuran_jie', ['牌差/偷牌']],
     ['lvmeng_jie', ['牌差/破坏手牌']],
     ['jiangqin', ['牌差/偷牌']],
-    ['zhanghulelin', ['牌差/偷牌']],
+    ['zhanghuyuechen', ['牌差/偷牌']],
     ['zhenghun', ['直伤/技能直伤']],
     ['chengui', ['牌差/拆牌']],
     ['zhoufang', ['牌差/需牌']],
@@ -164,10 +180,10 @@ const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
     kanze: ['给牌', '防御/团队保护'],
     zhenghun: ['直伤/技能直伤', '额外摸牌'],
     gongsunyuan: ['卖血'],
-    zhanghulelin: ['牌差/偷牌'],
+    zhanghuyuechen: ['牌差/偷牌'],
     jiangwei_jie: ['牌堆顶'],
     haozhao: ['补牌'],
-    shanzhangliao: ['牌差/偷牌'],
+    zhangliao_shan: ['牌差/偷牌'],
     zhuran_jie: ['牌差/拆牌', '牌差/偷牌'],
     sunxiu_jie: ['菜刀/加伤', '额外摸牌'],
     jiangqin: ['牌差/偷牌'],
@@ -187,7 +203,7 @@ function fnv1a(text: string): string {
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 330', GENERAL_ARCHETYPE_LIST.length === 330, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 416', GENERAL_ARCHETYPE_LIST.length === 416, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))
@@ -212,11 +228,15 @@ check(
     ids.every((id) => archetypeOf(id) !== undefined),
 )
 
+// 全池覆盖：留牌倾向的类型基线按流派查表，漏一名就是「这名武将永远拿不到基线」
+const uncoveredNow = [...generalIds].filter((id) => archetypeOf(id) === undefined)
+check('generals.ts 的每名武将都有流派登记', uncoveredNow.length === 0, uncoveredNow)
+
 // ── 主分类快照 ──
 const primaryText = GENERAL_ARCHETYPE_LIST.map(([id, cat, sub]) => `${id}|${cat}|${sub}`).join('\n')
 const primaryFingerprint = fnv1a(primaryText)
 check(
-    '主分类指纹不变（330 条的 id / 顺序 / 大类 / 子流派）',
+    `主分类指纹不变（${GENERAL_ARCHETYPE_LIST.length} 条的 id / 顺序 / 大类 / 子流派）`,
     primaryFingerprint === PRIMARY_FINGERPRINT,
     primaryFingerprint,
 )
@@ -259,7 +279,7 @@ check(`副标签总数 = ${EXPECTED_TAGS.tags}`, tagValues.length === EXPECTED_T
 
 /**
  * §3.3 的条目按「主分类或副标签」判定：条目要求的档次如果已经成为该武将的主分类
- * （蒯良蒯越 / 黄权-竞 的 `辅助/条件补牌`），台账就算已经登记，不必再重复写一条副标签。
+ * （蒯良蒯越 / 黄权 的 `辅助/条件补牌`），台账就算已经登记，不必再重复写一条副标签。
  */
 const missingRows = MISSING_TAGS.filter(([id, tags]) => {
     const arch = archetypeOf(id)
@@ -308,6 +328,10 @@ check(
 
 const uncovered = [...generalIds].filter((id) => archetypeOf(id) === undefined)
 console.log(`\n副标签覆盖 ${taggedRows.length} 名武将 / ${tagValues.length} 个标签`)
-console.log(`未纳入乱斗版分类的武将：${uncovered.length} 名（如需归类，在对应流派下补一行）`)
+console.log(`未纳入分类的武将：${uncovered.length} 名（如需归类，在对应流派下补一行）`)
 
 finishChecks('武将流派检查')
+
+
+
+

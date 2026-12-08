@@ -53,7 +53,7 @@ export interface Choice {
  * 而 A/B 必须让同一处改进只作用在一方，否则成对比较永远是 0。
  * 未配置 = 使用调用方的 defaultOn（默认 false），保证不带开关时逐局行为可预期。
  */
-export type ExperimentName = 'steal_slot_by_value' | 'hand_pressure_slack' | 'kill_search_admit' | 'play_rollout' | 'respond_rollout' | 'negate_rollout' | 'peach_rollout' | 'belief_determinize' | 'decline_determinize' | 'known_top_determinize' | 'rejection_determinize' | 'macro_pimc' | 'macro_pimc_deep' | 'macro_focus' | 'macro_rep_topk' | 'macro_sequential' | 'kill_expectimax' | 'opponent_expectimax' | 'opponent_worst' | 'opponent_conservative' | 'ismcts_root' | 'value_prior' | 'leaf_features' | 'ssx_jieyin' | 'huanggai_kurou_safety' | 'huanggai_kurou_more' | 'ganning_qixi_targets' | 'aoe_team_value' | 'damage_appetite' | 'gift_need_model' | 'keep_skill_model' | 'keep_duplicate_decay'
+export type ExperimentName = 'steal_slot_by_value' | 'hand_pressure_slack' | 'kill_search_admit' | 'play_rollout' | 'respond_rollout' | 'negate_rollout' | 'peach_rollout' | 'belief_determinize' | 'decline_determinize' | 'known_top_determinize' | 'rejection_determinize' | 'macro_pimc' | 'macro_pimc_deep' | 'macro_focus' | 'macro_rep_topk' | 'macro_sequential' | 'kill_expectimax' | 'opponent_expectimax' | 'opponent_worst' | 'opponent_conservative' | 'ismcts_root' | 'value_prior' | 'value_net' | 'leaf_features' | 'ssx_jieyin' | 'huanggai_kurou_safety' | 'huanggai_kurou_more' | 'ganning_qixi_targets' | 'aoe_team_value' | 'damage_appetite' | 'gift_need_model' | 'keep_skill_model' | 'keep_duplicate_decay' | 'teach_values'
 
 export interface PatchSet {
     id: string

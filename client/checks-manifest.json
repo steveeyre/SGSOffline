@@ -4,12 +4,20 @@
         "note": "原语与状态位"
     },
     {
+        "entry": "checks/engine/_checks-upstream-tables.ts",
+        "note": "上游 AI 参考表（不接线，只校验形状）"
+    },
+    {
         "entry": "checks/engine/_checks-engine-rules.ts",
         "note": "引擎机制与模式规则（不针对具体武将）"
     },
     {
         "entry": "checks/engine/_checks-ai.ts",
-        "note": "AI 决策"
+        "note": "AI 决策：选将、出牌、预测、搜索与记忆"
+    },
+    {
+        "entry": "checks/engine/_checks-ai-b.ts",
+        "note": "AI 决策续片：技能决策、弃牌与推断、配置与自对弈"
     },
     {
         "entry": "checks/engine/_checks-ai-legality.ts",
@@ -78,6 +86,10 @@
     {
         "entry": "checks/engine/_checks-skills-11.ts",
         "note": "武将技能 11（SP陈宫）"
+    },
+    {
+        "entry": "checks/engine/_checks-skill-asks.ts",
+        "note": "可选技能是否先询问（矜谨 / 进谏）"
     },
     {
         "entry": "checks/engine/_checks-shefu.ts",
@@ -190,6 +202,54 @@
         "note": "点将"
     },
     {
+        "entry": "checks/modes/Roguelike/_checks-roguelike.ts",
+        "note": "爬塔：地图结构、共用牌堆、难度/战法、旧档迁移"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-data.ts",
+        "note": "塔防：层的顺序、星级/费用/部署、速度与牵制值、三组权重、术法 9+9、初始 8 张"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-waves.ts",
+        "note": "塔防：10 环波次表（总星级曲线、精英环差值、空轮位置、首领轮）"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-battle.ts",
+        "note": "塔防：S/C 上行、帅旗、空层放行、复核驻留、费用结转、抽牌守恒、逐层战斗写回"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-battle-play.ts",
+        "note": "塔防：速度座次、真实建局跑完、层间公有牌堆守恒"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-ring.ts",
+        "note": "塔防：整环跑通（敌袭→部署→逐层战斗→轮进）、跨轮牌堆守恒"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-pool.ts",
+        "note": "塔防：卡池三区流转、技能/战法上限、战役结束复原、升星/删卡/加卡/术法升级"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-spells.ts",
+        "note": "塔防：11 张术法基础版 + 4 张进阶版实际生效"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-map.ts",
+        "note": "塔防：10 环地图结构、节点权重抽样、商店货位价目、金币预算、难度累积"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-run.ts",
+        "note": "塔防：单局推进（站→战斗→环）、帅旗与卡池携带、失败即结束、交互式建局入口"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-shop.ts",
+        "note": "塔防：商店货位落地、五类商品进卡池、限购与金币、军团卡池/公有牌堆改造、公有牌堆跨环"
+    },
+    {
+        "entry": "checks/modes/TowerDefense/_checks-td-draft.ts",
+        "note": "塔防：开局三次三选一、主将费用 0 / 体力上限 +1 / 必定在手牌"
+    },
+    {
         "entry": "checks/engine/_review-check.ts",
         "note": "复盘"
     },
@@ -282,11 +342,103 @@
         "note": "天妒/遗计（谋郭嘉）、整辎（界夏侯渊）"
     },
     {
-        "entry": "checks/repo/_findings-check.ts",
-        "note": "审计台账"
+        "entry": "checks/engine/_checks-brawl28.ts",
+        "note": "乱斗池第八批：并驱/燔心、醉锋/顾曲、役魂/新生、奇袭/奋威、荡尘/翦羽、尊谏/弘雅、武翊/振翼"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl29.ts",
+        "note": "乱斗池第九批：狂暴/无谋/无前/神愤/☆无双（神吕布）、整备（郝昭）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl30.ts",
+        "note": "乱斗池第十批：兴作/妙弦（阮瑀）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl31.ts",
+        "note": "乱斗池第十一批：燃殇/悍勇（兀突骨）、巧对/推诚（谋黄权）、清绝/萦香/蹈节（族荀莳）"
+    },    {
+        "entry": "checks/engine/_checks-brawl32.ts",
+        "note": "乱斗池第十二批：蛮王/叛侵（孟获）、观骨/啸咏/保族（族钟琰）、笔心/洗墨/飞白（张芝）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl33.ts",
+        "note": "乱斗池第十四批：神君/八龙/蹈节（族荀淑）、遁迹/云影/蹈节（族荀灌）、灼然（荀粲）、相赴/一心（刘兰芝）、暮锐/鏖刃（张翼改版）、弘德/定叛（步骘改版）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl34.ts",
+        "note": "乱斗池第十三批：会盟/雄望（袁绍）、义从（公孙瓒）、倾鼎（袁术）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl36.ts",
+        "note": "乱斗池第十四批第二组：活墨/佐定/挥毫（SP钟繇）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl37.ts",
+        "note": "乱斗池第十四批第三组：赈济/盟谟（SP鲁肃）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl39.ts",
+        "note": "乱斗池第十四批第四组：蓄谋/伏枭/蓄逆（SP司马懿）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl40.ts",
+        "note": "乱斗池第十四批第五组：指逆/炴营（王必）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl41.ts",
+        "note": "乱斗池第十四批第六组：攒和/按祚（费诗）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl42.ts",
+        "note": "乱斗池第十四批第七组：嚣獚/舌耕/严教（徐母）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl47.ts",
+        "note": "乱斗池第十六批：长驱（SP徐晃）、凶算（李傕郭汜）、将驰（曹彰改版）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl38.ts",
+        "note": "乱斗池第十五批：制衡（SP孙权）、克己/博图/揭江（SP吕蒙）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl43.ts",
+        "note": "乱斗池第十五批：捐往/矢志（张嶷）、辩眉/营盈（马伦）、踏浪/乘流（王濬）"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl44.ts",
+        "note": "乱斗池第十五批改版：英姿（界周瑜，弃牌阶段调整至三张）、反间文本口径"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl35.ts",
+        "note": "乱斗池第十四批：联诛（吴匡）、空城/远虑（势诸葛亮）、维律/同裳（向宠）"
+    },
+    {
+        "entry": "checks/repo/_deck-check.ts",
+        "note": "牌堆构成（统率 156 / 军争 160）"
     },
     {
         "entry": "checks/repo/_images-check.ts",
         "note": "原画映射"
+    },
+    {
+        "entry": "checks/repo/_media-check.ts",
+        "note": "语音与命中特效素材"
+    },
+    {
+        "entry": "checks/repo/_judge-verdict-check.ts",
+        "note": "判定胜负表（键名与极性）"
+    },
+    {
+        "entry": "checks/repo/_client-view-check.ts",
+        "note": "客户端视图口径（弃牌张数、转换技阴阳）"
+    },
+    {
+        "entry": "checks/repo/_skill-packages-check.ts",
+        "note": "技能包注册清单与入口引用"
+    },
+    {
+        "entry": "checks/repo/_doc-links-check.ts",
+        "note": "文档相对链接、design/log 命名与 README 索引"
     }
 ]
+

@@ -20,7 +20,7 @@ import { cardDisplayName, cardFullName } from '../card-utils'
 import { drawCards } from '../deck'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, type ShefuResumeContext } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { detachCardFromHandOrEquip, hasSkill, indexOfGeneral } from './base'
 
@@ -183,6 +183,12 @@ function findNegateIndex(
 }
 
 /**
+ * 非统一用牌入口（乱武 / 借刀）触发的设伏：放弃或无效后由 autoExecute 续接原流程。
+ * 这些入口没有可重放的 C2S_UseCard，只能把结算所需的编号带在 context 里。
+ */
+export type ShefuResume = ShefuResumeContext
+
+/**
  * 其他角色使用牌时的设伏询问（由 card-use.ts 的 expShefuNegateAvailable 钩子委托）。
  * 返回 true 表示本次用牌已被扣住，等设伏的响应处理完再继续。
  */
@@ -191,6 +197,26 @@ export function shefuNegateOnUse(
     user: GeneralInstance,
     card: Card,
     useData: C2S_UseCard,
+): boolean {
+    return enqueueNegatePrompt(state, user, card, useData, undefined)
+}
+
+/** 乱武 / 借刀等入口：放弃时把 resume 交给 autoExecute 续接 */
+export function shefuNegateOnUseWithResume(
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    resume: ShefuResume,
+): boolean {
+    return enqueueNegatePrompt(state, user, card, undefined, resume)
+}
+
+function enqueueNegatePrompt(
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    useData: C2S_UseCard | undefined,
+    resume: ShefuResume | undefined,
 ): boolean {
     const userIdx = indexOfGeneral(state, user)
     // ☆设伏只对“使用手牌”生效；程昱版任何用牌都能响应
@@ -218,15 +244,30 @@ export function shefuNegateOnUse(
                 shefuUserIndex: userIdx,
                 shefuCardId: card.id,
                 shefuName: String(card.name),
-                // 本牌的结算被扣住：放弃时要用这份原始请求重放，否则这张牌会凭空消失
-                shefuUserId: user.playerId,
-                shefuUseData: useData,
+                // 统一用牌入口：放弃时用原始请求重放，否则这张牌会凭空消失
+                ...(useData ? { shefuUserId: user.playerId, shefuUseData: useData } : {}),
+                // 乱武 / 借刀：用 autoExecute 续接
+                ...(resume ? { shefuResume: resume } : {}),
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可发动【设伏】令此牌无效`)
         return true
     }
     return false
+}
+
+/** 非统一入口的续接：排在队首，按设伏结果继续原流程 */
+function scheduleShefuResume(state: GameState, resume: ShefuResume, negated: boolean): void {
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: resume.userIndex,
+        context: {
+            skillId: 'shefu_resume',
+            autoExecute: true,
+            shefuResume: resume,
+            shefuNegated: negated,
+        },
+    })
 }
 
 /** 扣置结算：程昱版记录牌名，☆设伏只记录牌本身 */
@@ -267,8 +308,14 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'chengong_sp_shefu', makePla
 const makeNegateHandler = (id: ShefuSkillId): ResponseHandler => (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
-        const useData = ctx.shefuUseData as C2S_UseCard
+        const useData = ctx.shefuUseData as C2S_UseCard | undefined
+        const resume = ctx.shefuResume as ShefuResume | undefined
         if (String(data.action ?? '') !== 'confirm') {
+            // 乱武 / 借刀：按原流程续接（牌还在手里）
+            if (resume) {
+                scheduleShefuResume(state, resume, false)
+                return
+            }
             // 放弃：用原始请求重放这次用牌，否则这张牌会凭空消失
             if (useData) {
                 resumeUseImpl(state, ctx.shefuUserId as string, {
@@ -302,6 +349,8 @@ const makeNegateHandler = (id: ShefuSkillId): ResponseHandler => (state, general
         } else {
             addLog(state, `【${getGeneralName(general)}】发动【设伏】，移去颜色与类别相同的“伏兵”令此牌无效`)
         }
+        // 乱武 / 借刀：牌已被无效并弃置，只推进原流程的收尾
+        if (resume) scheduleShefuResume(state, resume, true)
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengyu_shefu_negate', makeNegateHandler('chengyu_shefu'))
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lvboshe_shefu_negate', makeNegateHandler('lvboshe_shefu'))

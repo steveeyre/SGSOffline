@@ -14,6 +14,7 @@ import {
 } from '../../src/engine/game-actions/brawl26-skills'
 import { maybeXiahouyuanJieZhengzi } from '../../src/engine/game-actions/xiahouyuan-jie-skills'
 import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
+import { enterDyingState } from '../../src/engine/game-actions/dying'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
 
@@ -98,6 +99,20 @@ console.log('[谋郭嘉：天妒 / 遗计；界夏侯渊：整辎]')
         [dyingHand, gm4.hand.length, s4.pendingResponseQueue.map(q => String(q.type))])
     s4.pendingResponseQueue = []
     check('遗计②：同一轮不再询问', maybeGuojiaMouYijiDying(s4, gm4) === false)
+
+    // ── 遗计②：濒死入口确实会问（接线检查） ──
+    const s7 = build(['guojia_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 2507)
+    s7.pendingResponseQueue = []
+    s7.roundSerial = 9
+    s7.deck = Array.from({ length: 8 }, (_, k) =>
+        card(`gm-in${k}`, BasicCardName.PEACH, CardSuit.DIAMOND, (k % 13) + 1))
+    const gm7 = s7.generals[3]
+    gm7.hp = 0
+    enterDyingState(s7, null, gm7, undefined, 1)
+    check('遗计②：濒死入口排上询问',
+        !!findPending(s7, 'guojia_mou_yiji_dying'),
+        s7.pendingResponseQueue.map(q => String((q.context as any)?.skillId)))
+    s7.pendingResponseQueue = []
 
     // ── 整辎 ──
     const s5 = build(['xiahouyuan_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 2505)

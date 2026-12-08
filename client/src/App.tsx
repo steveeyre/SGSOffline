@@ -10,6 +10,7 @@ import HotseatGamePage from './pages/HotseatGamePage'
 import GameOverPage from './pages/GameOverPage'
 import ReviewPage from './pages/ReviewPage'
 import RoguelikePage from './modes/Roguelike/RoguelikePage'
+import TowerDefensePage from './modes/TowerDefense/TowerDefensePage'
 import { hasResumeSave, isLocalMatchActive, resumeLocalMatch } from './engine/local-dispatch'
 
 /** 当前路由：file:// 下是 hash 路由，开发服务器下是普通路径 */
@@ -65,6 +66,7 @@ export default function App() {
             />
             <Route path="/gameover" element={<GameOverPage />} />
             <Route path="/roguelike" element={<RoguelikePage />} />
+            <Route path="/tower-defense" element={<TowerDefensePage />} />
             <Route path="/review" element={<ReviewPage />} />
             <Route path="/review/:id" element={<ReviewPage />} />
         </Routes>

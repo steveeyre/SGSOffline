@@ -20,6 +20,9 @@ import { randomInt } from '../rng'
 import { loseHp, drawForGeneral, askChooseTarget } from './damage'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral, registerHpChangeHook } from './base'
+import { pendingCtx } from '../pending-context'
+import { isSkillSuppressedByWansha } from '../skill-state'
+import { registerDyingQueueHook, registerMingdingResolver } from './dying-hooks'
 
 /** 相谶可获得的技能：同势力、同初始体力，排除限定 / 觉醒 / 主公技 */
 function xiangchenPool(state: GameState, owner: GeneralInstance, target: GeneralInstance): string[] {
@@ -197,3 +200,23 @@ export function zhangyuPreventDamage(
     addLog(state, `【${getGeneralName(target)}】【命定】防止此伤害`)
     return 0
 }
+
+// 命定（张裕）：濒死询问后的接管判定（返回 false 时 dying.ts 中止其后续清理）
+registerMingdingResolver((state, general) => maybeZhangyuMingding(state, general))
+// 濒死入队 40：命定（限定技；已在队列里就不重复入队）
+registerDyingQueueHook(40, (state, target) => {
+    if (!target.alive || !hasSkill(target, 'zhangyu_mingding')) return
+    if (target.usedLimitedSkills.includes('zhangyu_mingding')) return
+    if (isSkillSuppressedByWansha(state, target)) return
+    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhangyu_mingding')) return
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(target),
+        context: {
+            skillId: 'zhangyu_mingding',
+            skillName: '命定',
+            description: '体力回复至1点，直到你的下个回合结束防止受到伤害，然后失去除此技能外的所有技能并随机获得三个技能',
+        },
+    })
+    addLog(state, `【${getGeneralName(target)}】可发动【命定】`)
+})

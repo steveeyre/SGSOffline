@@ -59,6 +59,9 @@ declare module 'sgsoffline-shared' {
     }
 
     interface GeneralInstance {
+        /** 求援（界伏皇后）：本次用牌被强行追加的目标下标——它由伏皇后指定，
+         *  不是使用者自选的额外目标，因此不受【短兵】距离1之类“自选额外目标”的约束 */
+        xuanqiuForcedTarget?: number
         /** 盈门/评鉴（界许劭）：本阶段已用过的技能类别，防止同类重复 */
         yingyuanCategories?: CardCategory[]
         /** 流兵（界徐盛）：本回合已经用过的回合序号 */

@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { CARD_TOOLTIP, NO_TOOLTIP_CARDS } from '../data/tooltipData'
 import { getGeneralById, getSkillDefById } from '../engine/generals'
+import { conversionTag, type ConversionStateHolder } from '../engine/conversion-skill'
 import type { GeneralDefinition } from 'sgsoffline-shared'
 
 // ── 通用 Tooltip state hook ──
@@ -78,7 +79,7 @@ export function generalTooltipContent(g: { name: string; skills: { name: string;
 }
 
 /** 按 generalId 查找武将技能生成 tooltip 内容（用于 GamePage） */
-export function generalTooltipById(generalId: string, acquiredSkills: string[] = []) {
+export function generalTooltipById(generalId: string, acquiredSkills: string[] = [], general?: ConversionStateHolder | null) {
     // 觉醒后获得的技能不在原生技能列表里，需要追加展示
     const granted = acquiredSkills
         .map((id) => getSkillDefById(id))
@@ -90,7 +91,11 @@ export function generalTooltipById(generalId: string, acquiredSkills: string[] =
     if (!def) return null
     return {
         title: def.name,
-        items: withGranted(def.skills.map(s => ({ name: s.name, desc: s.description }))),
+        // 转换技标出当前形态，悬停即可确认这一回合打的是阳面还是阴面
+        items: withGranted(def.skills.map(s => ({
+            name: s.name + conversionTag(general, s.id),
+            desc: s.description,
+        }))),
     }
 }
 

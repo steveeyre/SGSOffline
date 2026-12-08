@@ -14,7 +14,7 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { pendingCtx } from '../../../src/engine/pending-context'
-import { createDeck158 } from '../../../src/engine/cards'
+import { createDeck160 } from '../../../src/engine/cards'
 import { checkGameOver, toClientView } from '../../../src/engine/game-state'
 import { getGeneralPool, getGeneralById } from '../../../src/engine/generals'
 import {
@@ -36,12 +36,14 @@ assert(pool.some((g) => g.id === 'wenpin_jing') && pool.some((g) => g.id === 'zh
 const pools = buildPairPools()
 assert(pools.length === 4 && pools.every((p) => p.length === 5), '四池各 5 名')
 assert(new Set(pools.flat().map((g) => g.id)).size === 20, '四池互不重复（20 名）')
-const fullDeck = createDeck158('tongshuai156')
-assert(fullDeck.length === 158, `158 张牌堆 = 156 统率 + 2 闪电（实际 ${fullDeck.length}）`)
+const fullDeck = createDeck160('tongshuai156')
+assert(fullDeck.length === 160, `160 张牌堆 = 156 统率 + 军争独有 4 张（实际 ${fullDeck.length}）`)
 const lightnings = fullDeck.filter((c) => c.name === TrickCardName.LIGHTNING)
 assert(lightnings.length === 2, '牌堆含 2 张闪电')
 assert(lightnings.some((c) => c.suit === CardSuit.SPADE && c.value === 1), '闪电♠A')
 assert(lightnings.some((c) => c.suit === CardSuit.HEART && c.value === 12), '闪电♥Q')
+assert(fullDeck.filter((c) => c.name === TrickCardName.NEGATE).length === 7, '军争牌堆含 7 张无懈可击')
+assert(fullDeck.filter((c) => c.name === EquipmentCardName.VINE).length === 2, '军争牌堆含 2 张藤甲')
 
 console.log('[欢乐成双：建局与选将]')
 const state = createPairMatch(Faction.COOL, 4242)
@@ -57,6 +59,8 @@ pairPickGeneral(state, 0, state.pairPick!.pools[0][0].id)
 assert(state.phase === GamePhase.GENERAL_PICK, '只选一席时仍在选将阶段')
 pairPickGeneral(state, 3, state.pairPick!.pools[3][0].id)
 assert(state.phase === GamePhase.PLAYING, '两席选完后进入对局')
+assert(state.deckMeta?.size === 160 && state.deckMeta?.counts.negate === 7,
+    `欢乐成双按军争 160 定基准（实际 ${state.deckMeta?.size} 张、无懈 ${state.deckMeta?.counts.negate}）`)
 assert(state.generals.length === 4, '四名武将落座')
 assert(state.generals.map((g) => g.faction).join(',') === 'cool,warm,warm,cool', '座次：冷、暖、暖、冷')
 assert(state.generals[0].playerId === HUMAN_PLAYER_ID && state.generals[3].playerId === HUMAN_PLAYER_ID,
@@ -105,7 +109,7 @@ assert(fixed.log.some((l) => l.text.includes('初始手牌 -1')), '日志记录 
 assert(fixed.generals[0].hand.length === 5, `1 号位起手 3 张 + 首回合摸 2 张（实际 ${fixed.generals[0].hand.length}）`)
 assert(fixed.generals.slice(1).every((g) => g.hand.length === 4),
     `其余三席各 4 张（实际 ${fixed.generals.slice(1).map((g) => g.hand.length).join('/')}）`)
-assert(fixed.deck.length === 141, `158 张牌堆扣除起手 17 张（实际 ${fixed.deck.length}）`)
+assert(fixed.deck.length === 143, `160 张牌堆扣除起手 17 张（实际 ${fixed.deck.length}）`)
 
 console.log('[欢乐成双：述志开局]')
 const shuzhiState = createPairMatch(Faction.COOL, 778, false)

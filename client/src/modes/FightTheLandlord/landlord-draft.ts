@@ -1,8 +1,9 @@
-import { GeneralDefinition, GameState } from 'sgsoffline-shared'
+import { GeneralDefinition, Faction, GameState } from 'sgsoffline-shared'
 import { GENERALS, getGeneralPool } from '../../engine/generals'
 import { draftScore, setDraftTrace } from '../../engine/local-ai'
 import { drawOddities, pickOddity } from '../../engine/oddity'
 import { shuffleInPlace } from '../../engine/rng'
+import { landlordSlotOfSeat, type TagSlot } from '../../engine/tag-score'
 
 /** 斗地主模式剔除的武将（当前无：文聘-竞、诸葛瑾已并入本模式） */
 export const LANDLORD_EXCLUDED_GENERAL_IDS: string[] = []
@@ -37,7 +38,7 @@ const LANDLORD_SOLO_SKILLS: Record<string, number> = {
     mizhu_ziyuan: 8,
     liubei_rende: 8, liubei_jie_rende: 8,
     caorui_mingjian: 8,
-    zhugejin_hongyuan: 6, zhugejin_jing_hongyuan: 6,
+    zhugejin_jie_hongyuan: 6, zhugejin_hongyuan: 6,
     sunjian_yinghun: 6,
     lusu_jie_haoshi: 6,
 }
@@ -48,17 +49,20 @@ export function landlordSeatBonus(def: GeneralDefinition): number {
         (sum, skill) => sum + (LANDLORD_SOLO_SKILLS[skill.id] ?? 0), 0)
 }
 
-/** AI 在某个池里挑综合评分最高的武将 */
+/** AI 在某个池里挑综合评分最高的武将；`seatSlot` 传该席位（地主 / 农民先动 / 农民后动）的标签座位 */
 export function pickBestForPool(
     pool: GeneralDefinition[],
     allyPicked: GeneralDefinition[],
     rivalPicked: GeneralDefinition[] = [],
     seatBonus?: (def: GeneralDefinition) => number,
+    seatSlot?: TagSlot,
+    faction: Faction = Faction.COOL,
 ): GeneralDefinition {
     let best = pool[0]
     let bestScore = -Infinity
     for (const def of pool) {
-        const score = draftScore(def, allyPicked, rivalPicked).total + (seatBonus?.(def) ?? 0)
+        const ctx = seatSlot ? { faction, pickStep: 0, slot: seatSlot } : undefined
+        const score = draftScore(def, allyPicked, rivalPicked, ctx).total + (seatBonus?.(def) ?? 0)
         if (score > bestScore) {
             bestScore = score
             best = def
@@ -94,11 +98,15 @@ export function aiLandlordDraft(state: GameState, onAllPicked?: () => void): boo
             ? available
             : getLandlordPointPickPool().filter((g) => !takenIds.has(g.id))
         const seatBonus = i === 0 ? landlordSeatBonus : undefined
+        // 地主 / 农民先动 / 农民后动 三个席位各用表内对应权重
+        const seatSlot = landlordSlotOfSeat(i)
+        const seatFaction = i === 0 ? Faction.WARM : Faction.COOL
+        const seatCtx = { faction: seatFaction, pickStep: 0, slot: seatSlot }
         const graded = pool.map((def) => ({
             id: def.id,
-            score: Math.round(draftScore(def, allyPicked, []).total + (seatBonus?.(def) ?? 0)),
+            score: Math.round(draftScore(def, allyPicked, [], seatCtx).total + (seatBonus?.(def) ?? 0)),
         }))
-        const def = pickBestForPool(pool, allyPicked, [], seatBonus)
+        const def = pickBestForPool(pool, allyPicked, [], seatBonus, seatSlot, seatFaction)
         takenIds.add(def.id)
         setDraftTrace({
             phase: 'pick',

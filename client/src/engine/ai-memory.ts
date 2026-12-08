@@ -5,13 +5,15 @@
 import {
     BasicCardName, Card, CardSuit, EquipmentCardName, GameState, SeatRole, TrickCardName,
 } from 'sgsoffline-shared'
-import { atLeastOneChance, DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
+import { deckMetaOf, DECK_BLACK_RATIO, KEY_CARD_COUNTS, KIND_BLACK_SHARE, keyKindOf } from './deck-meta'
 import { getAttackRange } from './game-state'
-import { handTendencyOf, type HandTendency } from './hand-tendency'
-import { declineOf, type DeclinedKind } from './public-events'
+import { dodgeAliasOf, handTendencyOf, type HandTendency } from './hand-tendency'
+import { focusMargin } from './ai-taunt'
+import { declineOf, surplusWeightOf, type DeclinedKind } from './public-events'
+import { SURPLUS_BOOST } from './hand-tendency'
 import { generalHasSkill as hasSkill } from './skill-state'
 import { slashDamageBonus } from './general-playbook'
-import { isRedCard } from './card-utils'
+import { isBlackCard, isRedCard, isSlashCard } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
 export type HandKind = 'slash' | 'dodge' | 'peach' | 'negate'
@@ -91,21 +93,12 @@ export function importMemory(state: GameState, snapshot: MemoryEntry[] | null | 
     memoryStamp++
 }
 
-const KIND_BY_NAME: Record<string, keyof typeof KEY_CARD_COUNTS | undefined> = {
-    [BasicCardName.ATTACK]: 'slash',
-    [BasicCardName.DODGE]: 'dodge',
-    [BasicCardName.PEACH]: 'peach',
-    [BasicCardName.WINE]: 'wine',
-    [TrickCardName.NEGATE]: 'negate',
-    [TrickCardName.OVERINDULGENCE]: 'overindulgence',
-    [TrickCardName.SUPPLY_SHORTAGE]: 'supply_shortage',
-    [TrickCardName.BARBARIANS]: 'barbarians',
-    [TrickCardName.ARROWS]: 'arrows',
-    [TrickCardName.HARVEST]: 'harvest',
-    [TrickCardName.PEACH_GARDEN]: 'peach_garden',
-    [TrickCardName.DUEL]: 'duel',
-    [TrickCardName.FIRE_ATTACK]: 'fire_attack',
-}
+/**
+ * 牌名 → 关键牌类的唯一来源在 deck-meta（`keyKindOf`）。
+ * 这里不另立映射：只认普通杀会让火杀/雷杀进弃牌堆时不扣 `left('slash')`，
+ * 剩余杀数被系统性高估。
+ */
+const kindOfName = keyKindOf
 
 const CORE_KINDS: HandKind[] = ['slash', 'dodge', 'peach', 'negate']
 const CORE_KIND_SET = new Set<string>(CORE_KINDS)
@@ -117,6 +110,50 @@ function actualName(card: Card): string {
 
 function coreWeight(tendency: HandTendency, kind: keyof typeof KEY_CARD_COUNTS): number {
     return CORE_KIND_SET.has(kind) ? tendency[kind as HandKind] : tendency.other
+}
+
+// ─────────────────────────────────────────────────────────────
+// 无放回概率：带权重的「至少一张」
+// ─────────────────────────────────────────────────────────────
+
+const clamp01 = (value: number): number => Math.max(0, Math.min(1, value))
+
+function logChoose(n: number, k: number): number {
+    if (k < 0 || k > n) return Number.NEGATIVE_INFINITY
+    const m = Math.min(k, n - k)
+    let sum = 0
+    for (let i = 1; i <= m; i++) sum += Math.log(n - m + i) - Math.log(i)
+    return sum
+}
+
+/**
+ * 「n 张未知牌里至少有一张目标牌」的概率（不放回，带留牌倾向权重）。
+ *
+ * 用 Fisher 非中心超几何：P(X=x) ∝ C(L,x)·C(U−L,n−x)·ω^x，
+ * ω 是「一张目标牌相对一张其它牌」的权重比。ω=1 时与普通超几何完全一致
+ * （`atLeastOneChance`），所以没有留牌倾向的武将仍走同一条口径。
+ *
+ * 旧实现把整座未知牌池折算成一个 `deckSize` 与四舍五入的 `count`，
+ * 在牌池较大时会把「手牌里至少一张」算成独立同分布，与真实无放回抽样偏离；
+ * 这里改成精确解（U ≤ 160、n ≤ 15，代价可忽略）。
+ */
+export function weightedAtLeastOne(unseen: number, left: number, draws: number, odds: number): number {
+    const U = Math.max(1, unseen)
+    const L = Math.max(0, Math.min(left, U))
+    const n = Math.max(0, Math.min(draws, U))
+    if (n === 0 || L === 0) return 0
+    if (L >= U) return 1
+    const w = odds > 0 ? odds : 1e-6
+    const logW = Math.log(w)
+    let logZ = Number.NEGATIVE_INFINITY
+    const xMax = Math.min(L, n)
+    for (let x = 0; x <= xMax; x++) {
+        if (n - x > U - L) continue
+        const term = logChoose(L, x) + logChoose(U - L, n - x) + x * logW
+        logZ = logZ === Number.NEGATIVE_INFINITY ? term : Math.max(logZ, term) + Math.log1p(Math.exp(-Math.abs(term - logZ)))
+    }
+    const logMiss = logChoose(U - L, n) - logZ
+    return clamp01(1 - Math.exp(logMiss))
 }
 
 export interface PoolView {
@@ -132,6 +169,10 @@ export interface PoolView {
     hiddenCount: number
     /** 弃牌堆里已使用/已弃置的关键牌数量 */
     played: (kind: HandKind) => number
+    /** 未知牌里还剩多少张黑牌（倾国/看破这类「黑牌当牌打」的技能要用） */
+    blackLeft: number
+    /** 未知牌里的黑牌占比（花色推断的基准） */
+    blackRatio: number
 }
 
 /**
@@ -142,6 +183,7 @@ export interface PoolView {
  * 伏兵/粮只公开张数、不公开牌名，因此只减少 unseen，不进入按牌名的计数。
  */
 export function buildPoolView(state: GameState, playerId: string): PoolView {
+    const meta = deckMetaOf(state)
     const faction = state.players[playerId]?.faction
     const known = new Map<string, Card>()
     const hidden = new Set<string>()
@@ -178,21 +220,29 @@ export function buildPoolView(state: GameState, playerId: string): PoolView {
         for (const card of g.liangCards ?? []) addHidden(card)
     })
 
-    const unseen = Math.max(1, DECK_SIZE - known.size - hidden.size)
+    const unseen = Math.max(1, meta.size - known.size - hidden.size)
     const counted = new Map<string, number>()
+    let knownBlack = 0
     for (const card of known.values()) {
-        const kind = KIND_BY_NAME[actualName(card)]
+        const kind = kindOfName(actualName(card))
         if (kind) counted.set(kind, (counted.get(kind) ?? 0) + 1)
+        if (isBlackCard(card)) knownBlack += 1
     }
     const left = (kind: keyof typeof KEY_CARD_COUNTS) =>
-        Math.max(0, KEY_CARD_COUNTS[kind] - (counted.get(kind) ?? 0))
+        Math.max(0, meta.counts[kind] - (counted.get(kind) ?? 0))
+    // 黑牌总数按牌堆构成（156/160 都是一半），扣掉已经露面的黑牌；
+    // 伏兵/粮这类扣置牌不知道花色，按基准比例折半估计。
+    const blackTotal = Math.round(meta.size * DECK_BLACK_RATIO)
+    const blackLeft = Math.max(0, Math.min(unseen,
+        Math.round(blackTotal - knownBlack - hidden.size * DECK_BLACK_RATIO)))
+    const blackRatio = blackLeft / unseen
 
     const playedCounts = new Map<HandKind, number>()
     const playedIds = new Set<string>()
     for (const card of state.discard) {
         if (playedIds.has(card.id)) continue
         playedIds.add(card.id)
-        const kind = KIND_BY_NAME[actualName(card)]
+        const kind = kindOfName(actualName(card))
         if (kind === 'slash' || kind === 'dodge' || kind === 'peach' || kind === 'negate') {
             playedCounts.set(kind, (playedCounts.get(kind) ?? 0) + 1)
         }
@@ -205,6 +255,8 @@ export function buildPoolView(state: GameState, playerId: string): PoolView {
         seenCount: known.size,
         hiddenCount: hidden.size,
         played: (kind) => playedCounts.get(kind) ?? 0,
+        blackLeft,
+        blackRatio,
     }
 }
 
@@ -261,6 +313,10 @@ export interface HandGuess {
     confidence: number
     /** 本次使用的留牌权重，便于复盘 */
     tendency: HandTendency
+    /** 该类牌“单张权重 / 其它牌单张权重”，供全队联合概率按人数加权合并 */
+    odds: (kind: keyof typeof KEY_CARD_COUNTS) => number
+    /** 公开证据（没出牌、弃牌阶段超量弃置）对该类权重的乘子 */
+    evidence: (kind: keyof typeof KEY_CARD_COUNTS) => number
 }
 
 /**
@@ -270,8 +326,11 @@ export interface HandGuess {
 const EVIDENCE_KINDS: ReadonlySet<DeclinedKind> = new Set<DeclinedKind>(['dodge', 'slash', 'peach', 'negate'])
 
 /**
- * 猜一名角色的手牌：明牌固定，未知部分按剩余牌池密度 × 武将留牌倾向折算。
- * 至少一张用无放回的超几何近似，而不是独立同分布。
+ * 猜一名角色的手牌：明牌固定，未知部分按剩余牌池密度 × 武将留牌倾向（牌型 × 花色）折算。
+ *
+ * 至少一张用 Fisher 非中心超几何（不放回 + 留牌权重），而不是独立同分布；
+ * 公开证据（没出牌 → 折减，弃牌阶段弃掉关键牌 → 抬高）直接乘在该类的权重上，
+ * 因此概率始终留在 [0,1] 内，不需要事后截断。
  */
 export function guessHand(state: GameState, playerId: string, generalIndex: number): HandGuess {
     const g = state.generals[generalIndex]
@@ -281,39 +340,112 @@ export function guessHand(state: GameState, playerId: string, generalIndex: numb
     const size = g?.hand.length ?? 0
     const unknown = Math.max(0, size - known.length)
     const pool = poolView(state, playerId)
-    const tendency = handTendencyOf(g)
+    // 队内集火余量参与留牌倾向：空城诸葛这类「留牌即自毁」的技能，要看他是被集火还是躲在后面
+    const tendency = handTendencyOf(g, { focus: focusMargin(state, generalIndex) })
 
-    const coreLeft = CORE_KINDS.reduce((sum, kind) => sum + pool.left(kind), 0)
-    const otherLeft = Math.max(0, pool.unseen - coreLeft)
-    const weightedCore = CORE_KINDS.reduce(
-        (sum, kind) => sum + pool.left(kind) * tendency[kind], 0)
-    const totalWeighted = Math.max(1, weightedCore + otherLeft * tendency.other)
+    /** 花色权重：闪/桃在牌堆里全是红牌，颜色对它不构成偏好证据 */
+    const colorOddsOf = (kind: keyof typeof KEY_CARD_COUNTS): number => {
+        if (kind === 'dodge' || kind === 'peach') return 1
+        const share = KIND_BLACK_SHARE[kind] ?? pool.blackRatio
+        return share * tendency.black + (1 - share) * tendency.red
+    }
+    const otherColorOdds = pool.blackRatio * tendency.black + (1 - pool.blackRatio) * tendency.red
+    const kindWeight = (kind: keyof typeof KEY_CARD_COUNTS): number =>
+        coreWeight(tendency, kind) * colorOddsOf(kind)
 
     const weightedLeft = (kind: keyof typeof KEY_CARD_COUNTS): number =>
-        pool.left(kind) * coreWeight(tendency, kind)
+        pool.left(kind) * kindWeight(kind)
+    const keyLeftSum = (Object.keys(KEY_CARD_COUNTS) as (keyof typeof KEY_CARD_COUNTS)[])
+        .reduce((sum, kind) => sum + pool.left(kind), 0)
+    const restLeft = Math.max(0, pool.unseen - keyLeftSum)
+    const totalWeighted = Math.max(1, (Object.keys(KEY_CARD_COUNTS) as (keyof typeof KEY_CARD_COUNTS)[])
+        .reduce((sum, kind) => sum + weightedLeft(kind), 0) + restLeft * tendency.other * otherColorOdds)
+
     const rateOf = (kind: keyof typeof KEY_CARD_COUNTS): number =>
         Math.min(0.95, weightedLeft(kind) / totalWeighted)
     const knownCountOf = (kind: keyof typeof KEY_CARD_COUNTS): number =>
-        known.filter((c) => KIND_BY_NAME[actualName(c)] === kind).length
+        known.filter((c) => kindOfName(actualName(c)) === kind).length
+
     // 公开的“没出牌”观察：只在该回合内、且此后手牌没有变多时折减。
     // 手牌变多说明又进过新牌，这类牌可能已经补回来了，证据自动作废。
     const roundNumber = state.roundState?.roundNumber ?? 0
-    const evidenceFactor = (kind: keyof typeof KEY_CARD_COUNTS): number => {
+    const declineFactor = (kind: keyof typeof KEY_CARD_COUNTS): number => {
         if (unknown <= 0) return 1
         if (!EVIDENCE_KINDS.has(kind as DeclinedKind)) return 1
         const evidence = declineOf(state, generalIndex, kind as DeclinedKind)
         if (!evidence || evidence.round !== roundNumber || size > evidence.handSize) return 1
-        return 1 - evidence.weight
+        return Math.max(0.05, 1 - evidence.weight)
     }
+    /** 弃牌阶段超量弃置：他被迫弃掉过这类牌 ⇒ 手里大概率还有 */
+    const surplusFactor = (kind: keyof typeof KEY_CARD_COUNTS): number => {
+        if (unknown <= 0) return 1
+        const bucket = (CORE_KIND_SET.has(kind) ? kind : 'other') as keyof HandTendency
+        let factor = 1
+        for (const key of ['peach', 'negate', 'dodge'] as const) {
+            const boost = SURPLUS_BOOST[key][bucket]
+            if (!boost) continue
+            factor += surplusWeightOf(state, generalIndex, key) * boost
+        }
+        return factor
+    }
+    const evidenceFactor = (kind: keyof typeof KEY_CARD_COUNTS): number =>
+        declineFactor(kind) * surplusFactor(kind)
+
+    /** 单张该类牌相对其它牌的权重比；公开证据直接乘上去 */
+    const oddsOf = (kind: keyof typeof KEY_CARD_COUNTS): number => {
+        const left = pool.left(kind)
+        if (left <= 0) return 0
+        const perCard = kindWeight(kind)
+        const rest = Math.max(1, pool.unseen - left)
+        const otherPerCard = (totalWeighted - left * perCard) / rest
+        if (otherPerCard <= 0) return 1
+        return perCard / otherPerCard
+    }
+
+    /**
+     * 多类可替代的牌并成一类后的“至少一张”概率（倾国黑牌、龙胆杀）。
+     * 等效张数相加、等效权重取张数加权平均，再走同一套无放回模型。
+     */
+    const unionChance = (
+        members: Array<{ count: number; weight: number }>,
+        factor: number,
+    ): number => {
+        const live = members.filter((m) => m.count > 0)
+        const count = live.reduce((sum, m) => sum + m.count, 0)
+        if (count <= 0 || unknown <= 0) return 0
+        const capped = Math.min(pool.unseen, count)
+        const weight = live.reduce((sum, m) => sum + m.count * m.weight, 0) / count
+        const rest = Math.max(1, pool.unseen - capped)
+        const otherPerCard = Math.max(1e-6, (totalWeighted - capped * weight) / rest)
+        return weightedAtLeastOne(pool.unseen, capped, unknown, (weight / otherPerCard) * factor)
+    }
+
+    const alias = dodgeAliasOf(g)
+    const aliasLeft = alias
+        ? (alias.source === 'black' ? pool.blackLeft : pool.left('slash'))
+        : 0
+    const aliasWeight = alias
+        ? (alias.source === 'black' ? tendency.other * tendency.black : kindWeight('slash'))
+        : 0
+    /** 明牌里有没有“可当闪”的替代牌（倾国黑牌 / 龙胆杀） */
+    const knownAlias = !!alias && known.some((c) => {
+        if (kindOfName(actualName(c)) === 'dodge') return false
+        return alias.source === 'black' ? isBlackCard(c) : kindOfName(actualName(c)) === 'slash'
+    })
+
     const chanceOf = (kind: keyof typeof KEY_CARD_COUNTS): number => {
         if (knownCountOf(kind) > 0) return 1
+        if (kind === 'dodge' && alias && knownAlias) return 1
         if (unknown <= 0) return 0
-        const deckSize = Math.max(unknown + 1, Math.round(totalWeighted))
-        const count = Math.min(
-            Math.round(weightedLeft(kind)),
-            Math.max(0, deckSize - 1),
-        )
-        return atLeastOneChance(unknown, count, deckSize) * evidenceFactor(kind)
+        const factor = evidenceFactor(kind)
+        const physical = weightedAtLeastOne(pool.unseen, pool.left(kind), unknown, oddsOf(kind) * factor)
+        if (kind !== 'dodge' || !alias || aliasLeft <= 0) return physical
+        // 替代牌只在“他愿意打掉”的那部分里兑现，其余仍是普通资源
+        const union = unionChance([
+            { count: pool.left('dodge'), weight: kindWeight('dodge') },
+            { count: aliasLeft, weight: aliasWeight },
+        ], factor)
+        return clamp01(physical + (union - physical) * alias.willingness)
     }
 
     const expected = {
@@ -342,12 +474,51 @@ export function guessHand(state: GameState, playerId: string, generalIndex: numb
         knownRatio: size > 0 ? known.length / size : 0,
         confidence: size > 0 ? known.length / size : 1,
         tendency,
+        odds: oddsOf,
+        evidence: evidenceFactor,
     }
 }
 
-/** 一名角色手里“闪得开”的概率：明牌有闪即 1，否则按未知牌密度估 */
+/** 一名角色手里“闪得开”的概率：明牌有闪即 1，否则按未知牌密度（含转化牌）估 */
 export function handDodgeChance(state: GameState, playerId: string, generalIndex: number): number {
     return guessHand(state, playerId, generalIndex).atLeastOne('dodge')
+}
+
+/**
+ * 一组角色“合起来至少有一张某类牌”的概率。
+ *
+ * 关键点：这组人的手牌是**从同一个未知牌池里一次性抽出来的一把牌**，
+ * 不是各自独立地抽同一个池子。按互补概率连乘会把「A 没有就说明 B 更可能有」
+ * 这部分信息丢掉。牌堆密度低（12 张桃 / 156 张）时两种算法差别不到 1 个百分点，
+ * 但残局牌池收缩到二三十张时连乘会明显低估，所以这里按总未知张数做一次
+ * 无放回抽样，权重取各人的加权平均。
+ *
+ * 这就是「暖二连时冷色方共 N 张牌，多大概率有桃」的口径。
+ */
+export function groupAtLeastOne(
+    state: GameState,
+    playerId: string,
+    indexes: readonly number[],
+    kind: keyof typeof KEY_CARD_COUNTS,
+    predicted?: ReadonlyMap<number, HandGuess>,
+): number {
+    const pool = poolView(state, playerId)
+    let unknownTotal = 0
+    let oddsSum = 0
+    let factorSum = 0
+    for (const index of indexes) {
+        const g = state.generals[index]
+        if (!g?.alive) continue
+        const guess = predicted?.get(index) ?? guessHand(state, playerId, index)
+        if (guess.known.some((c) => kindOfName(actualName(c)) === kind)) return 1
+        if (guess.unknown <= 0) continue
+        unknownTotal += guess.unknown
+        oddsSum += guess.unknown * guess.odds(kind)
+        factorSum += guess.unknown * guess.evidence(kind)
+    }
+    if (unknownTotal <= 0) return 0
+    const factor = factorSum / unknownTotal
+    return weightedAtLeastOne(pool.unseen, pool.left(kind), unknownTotal, oddsSum / unknownTotal * factor)
 }
 
 export type TeamSharedKind = 'peach' | 'negate'
@@ -370,7 +541,8 @@ export interface TeamResource {
  * 桃与无懈是全队共享资源：濒死救援、无懈响应都可由任一存活队友打出。
  * `guessHand` 只回答“这个人手里有多少”，团队决策必须看这里。
  *
- * 已使用/已弃置的桃与无懈由 `poolView` 扣减，会同时压低全队的 `expected`。
+ * `atLeastOne` 走 `groupAtLeastOne`（同一牌池里一次性抽 N 张的联合概率），
+ * 不是各自独立连乘；已使用/已弃置的桃与无懈由 `poolView` 扣减，会同时压低 `expected`。
  */
 export function teamResource(
     state: GameState, playerId: string, kind: TeamSharedKind,
@@ -383,15 +555,16 @@ export function teamResource(
     let known = 0
     let expected = 0
     let hands = 0
-    let miss = 1
+    const predicted = new Map<number, HandGuess>()
     for (const { index } of members) {
         const guess = guessHand(state, playerId, index)
-        known += guess.known.filter((c) => KIND_BY_NAME[actualName(c)] === kind).length
+        predicted.set(index, guess)
+        known += guess.known.filter((c) => kindOfName(actualName(c)) === kind).length
         expected += guess.expected[kind]
         hands += guess.size
-        miss *= 1 - guess.atLeastOne(kind)
     }
-    return { kind, members: members.length, known, expected, atLeastOne: 1 - miss, hands }
+    const atLeastOne = groupAtLeastOne(state, playerId, members.map((m) => m.index), kind, predicted)
+    return { kind, members: members.length, known, expected, atLeastOne, hands }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -519,7 +692,7 @@ export function predictEnemyTurn(
     const burst = extraThreatDamage(
         state, g, commander, reachesCommander, guess,
         commanderGuess
-            ? commanderGuess.known.filter((c) => c.name === BasicCardName.ATTACK).length
+            ? commanderGuess.known.filter((c) => isSlashCard(c)).length
             : 0,
         negateChance,
     )

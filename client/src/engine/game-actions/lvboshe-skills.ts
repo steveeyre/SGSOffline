@@ -20,6 +20,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillResponse } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { askShefuPlace, shefuSkillIdOf } from './shefu'
+import { registerDamageAftershock } from './damage-aftershock'
 
 let useVirtualSlashImpl: (
     state: GameState,
@@ -184,3 +185,8 @@ export function maybeLvbosheQingjunTurnEnd(state: GameState): boolean {
     }
     return queued
 }
+
+// 「扣血后」锚点 30：请君（无伤害值门槛，原实现无条件调用）
+registerDamageAftershock('afterHp', 30, ({ state, target }) => {
+    noteLvbosheQingjunDamage(state, target)
+})

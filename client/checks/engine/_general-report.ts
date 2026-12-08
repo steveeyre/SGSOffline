@@ -219,5 +219,5 @@ for (const report of reports) {
 }
 
 console.log('> 解读：双 AI 同规则下，胜率显著偏离 50% 说明该武将在当前 AI 手里偏强/偏弱；')
-console.log('> 也可能是该武将的技能 AI 尚未接好（见 `docs/selfplay-validation.md` 的失误分类）。')
+console.log('> 也可能是该武将的技能 AI 尚未接好（见 `docs/design/test-selfplay.md` 的失误分类）。')
 console.log('> 乱斗池武将多，同样局数下每将样本更少，需要更大局数才能得到稳定排名。')

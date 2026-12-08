@@ -11,6 +11,7 @@ import { getGeneralById, getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillOption, registerSkillResponse } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
+import { loseHp } from './damage'
 
 /** 秘会按六个阶段拆分（准备 / 结束也可以被裁出去） */
 type PlanPhase = 'prep' | 'judge' | 'draw' | 'action' | 'discard' | 'end'
@@ -147,6 +148,96 @@ registerSkillOption('diaochan_sp_mihui', (state, general, pending, action) => {
     addLog(state, `【${getGeneralName(general)}】【秘会】选择【${getGeneralName(partner)}】：`
         + `你先执行${phaseNames(general.mihuiPlanPending)}，其执行${phaseNames(general.mihuiComplOrder)}`)
 })
+
+// ────────────────────────────────────────────────────────────
+// 死志（SP貂蝉）
+// 准备阶段或当你受到伤害后，你可摸两张牌并拼点：除非赢的拼点牌为红色，
+// 否则须重复此流程；然后此回合结束阶段，你失去没赢次数点体力。
+// 选目标与拼点结果分支在 ./diaochan-sp-sizhi（那里要 pindian，属晚初始化模块）。
+// ────────────────────────────────────────────────────────────
+
+/** 有手牌、可作拼点对手的其他角色 */
+export function sizhiPindianFoes(state: GameState, general: GeneralInstance): number[] {
+    const selfIdx = indexOfGeneral(state, general)
+    return state.generals
+        .map((g, idx) => ({ g, idx }))
+        .filter(({ g, idx }) => g.alive && idx !== selfIdx && g.hand.length > 0)
+        .map(({ idx }) => idx)
+}
+
+/**
+ * 死志：准备阶段 / 受伤后询问是否发动。
+ * 没有可拼点的对手（其他角色全部空手牌）、且自己也摸不到牌时不询问。
+ */
+export function maybeDiaochanSpSizhi(
+    state: GameState,
+    general: GeneralInstance,
+    source: 'prepare' | 'damage',
+): boolean {
+    if (!general.alive || !hasSkill(general, 'diaochan_sp_sizhi')) return false
+    if (sizhiPindianFoes(state, general).length === 0) return false
+    if (state.deck.length === 0 && general.hand.length === 0) return false
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'diaochan_sp_sizhi',
+            skillName: '死志',
+            description: source === 'damage'
+                ? '摸两张牌并拼点（没赢或赢得不是红牌须重复）：本回合结束阶段失去没赢次数点体力'
+                : '准备阶段摸两张牌并拼点（没赢或赢得不是红牌须重复）：失去没赢次数点体力',
+            options: [
+                { action: 'confirm', label: '摸两张牌并拼点' },
+                { action: 'decline', label: '不发动' },
+            ],
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】可发动【死志】`)
+    return true
+}
+
+/** 死志：摸两张牌，然后选一名有手牌的角色拼点（重复流程时也从这里进入） */
+export function sizhiDrawAndAsk(state: GameState, general: GeneralInstance): void {
+    if (!general.alive) return
+    const drawn = drawCards(state, 2)
+    general.hand.push(...drawn)
+    if (drawn.length > 0) addLog(state, `【${getGeneralName(general)}】【死志】摸${drawn.length}张牌`)
+    if (general.hand.length === 0) {
+        addLog(state, '【死志】没有手牌可拼点，本次流程结束')
+        return
+    }
+    const foes = sizhiPindianFoes(state, general)
+    if (foes.length === 0) {
+        addLog(state, '【死志】没有可拼点的其他角色，本次流程结束')
+        return
+    }
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'diaochan_sp_sizhi_target',
+            skillName: '死志',
+            description: '选择一名有手牌的其他角色拼点（赢且拼点牌为红色则流程结束）',
+            candidateIndices: foes,
+        },
+    })
+}
+
+/**
+ * 死志：本回合结束阶段失去「没赢次数」点体力。
+ * 受伤触发可能发生在别人的回合，「此回合」以记录下来的回合序号为准；
+ * 次数在结束阶段结算后清空，跨回合残留不会叠加。
+ */
+export function maybeDiaochanSpSizhiEnd(state: GameState, general: GeneralInstance): void {
+    const fails = general.sizhiFailCount ?? 0
+    const turn = general.sizhiTurn
+    general.sizhiFailCount = 0
+    general.sizhiTurn = undefined
+    if (!general.alive || fails <= 0) return
+    if (turn !== state.turnSerial) return
+    loseHp(state, general, fails)
+    addLog(state, `【${getGeneralName(general)}】【死志】本回合拼点没赢${fails}次，失去${fails}点体力`)
+}
 
 // ────────────────────────────────────────────────────────────
 // 完杀（SP贾诩）

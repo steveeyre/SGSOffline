@@ -22,6 +22,8 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral, lowValueCard, recoverHp } from './base'
 import { drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
+import { registerDamageAftershock } from './damage-aftershock'
+import { registerDeathBeforeDiscardHook } from './dying-hooks'
 
 export interface CaomaoSpDeps {
     /** 翻面（含法恩 / 酒诗③等连带效果），由 index.ts 注入 */
@@ -421,3 +423,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_xingshang'
     addLog(state, `【${getGeneralName(general)}】【行殇】获得【${getGeneralName(dying)}】的${kept.length}张牌`
         + (kept.length > 0 ? `（${kept.map(c => cardFullName(c)).join('、')}）` : ''))
 }) as ResponseHandler)
+
+// 「扣血后」锚点：潜龙 10 → 放逐 20，与 damage.ts 原调用点顺序一致
+registerDamageAftershock('afterHp', 10, ({ state, attacker, target, amount }) => {
+    if (amount > 0) maybeQianlongDamage(state, attacker, target, amount)
+})
+registerDamageAftershock('afterHp', 20, ({ state, target, amount }) => {
+    if (amount > 0 && target.alive) maybeFangzhuAfterDamage(state, target)
+})
+// 阵亡弃牌前（行殇之后）：行殇（界曹丕）获得其所有牌或回复1点体力
+registerDeathBeforeDiscardHook(20, (state, dead) => maybeCaopiXingshangOnDeath(state, dead))

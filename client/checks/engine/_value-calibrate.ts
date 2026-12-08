@@ -13,11 +13,30 @@
  */
 import { Faction } from 'sgsoffline-shared'
 import { VALUE_FEATURES, VALUE_WEIGHTS, valueFeatures } from '../../src/engine/ai-value'
+import { loadPatchBank } from '../../src/engine/ai-variant'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
 
 const argv = process.argv.slice(2)
 const gamesArg = argv.indexOf('--games')
 const GAMES = gamesArg >= 0 ? Math.max(1, Number(argv[gamesArg + 1]) || 12) : 12
+const FAST = argv.includes('--fast')
+
+if (FAST) {
+    // 与 selfplay:bug / arena 同一套开关：完整搜索单局数十秒起，采样凑不够样本量
+    const experiments = {
+        macro_pimc: false, play_rollout: false, value_prior: false,
+        respond_rollout: false, negate_rollout: false,
+    }
+    const errors = loadPatchBank({
+        warm: { id: 'calibrate-fast', rules: [], experiments },
+        cool: { id: 'calibrate-fast', rules: [], experiments },
+    })
+    if (errors.length > 0) {
+        console.error('快速模式补丁校验失败：')
+        for (const error of errors) console.error(`  - ${error}`)
+        process.exit(2)
+    }
+}
 
 /** 每局最多采这么多检查点，均匀取；太多会让同一局主导损失 */
 const MAX_PER_GAME = 40
@@ -97,6 +116,13 @@ function fit(data: Sample[], init: number[]): number[] {
     const w = [...init]
     const lr = 0.5
     const l2 = 1e-3
+    // 领域约束：这些差分特征语义上「越大越好」，负权重只会把先验带偏
+    //（2026-12-08 未加约束时拟合出「主帅有甲更容易输」，被 `己方装备优势抬高胜率` 断言抓出来）
+    const nonNegative = new Set([
+        'alive_diff', 'hp_diff', 'commander_hp_diff', 'hand_diff', 'equip_diff', 'delayed_diff',
+        'hp_ratio_diff', 'low_hp_diff', 'commander_armor',
+    ])
+    const constrained = VALUE_FEATURES.map((name) => nonNegative.has(name))
     for (let epoch = 0; epoch < 1200; epoch++) {
         const grad = new Array(w.length).fill(0)
         for (const s of data) {
@@ -106,6 +132,7 @@ function fit(data: Sample[], init: number[]): number[] {
         for (let i = 0; i < w.length; i++) {
             grad[i] = grad[i] / Math.max(1, data.length) + l2 * w[i]
             w[i] -= lr * grad[i]
+            if (constrained[i] && w[i] < 0) w[i] = 0
         }
     }
     return w

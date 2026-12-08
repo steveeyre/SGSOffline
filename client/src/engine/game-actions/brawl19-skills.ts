@@ -16,6 +16,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { drawForGeneral } from './damage'
 import { hasSkill, indexOfGeneral } from './base'
+import { registerDyingStartHook } from './dying-hooks'
 
 export interface Brawl19SkillDeps {
     /** 竭战：对方的【杀】（由 index.ts 注入 useVirtualSlash） */
@@ -100,3 +101,6 @@ export function tickZhaoyunJieLongjin(state: GameState): void {
         addLog(state, `【${getGeneralName(general)}】【龙烬】${LONGJIN_TURNS}个回合结束，失去【龙胆】【冲阵】且距离恢复`)
     }
 }
+
+// 濒死流程最前：龙烬（界赵云）接管则直接结束本次濒死
+registerDyingStartHook(10, (state, target) => maybeZhaoyunJieLongjin(state, target))

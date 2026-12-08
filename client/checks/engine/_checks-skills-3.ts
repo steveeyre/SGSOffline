@@ -1489,6 +1489,35 @@ console.log('[界顾雍 / 界甄姬]')
 }
 
 {
+    // 界秉壹：一批弃置多张时，上限取整批结束后的手牌数（5 张发动慎行弃 2 → 至多 3 名）
+    const s = build(['guyong_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 962)
+    const gy = s.generals[3]
+    s.turnSerial = 311
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    s.turnPhase = TurnPhase.ACTION
+    s.pendingResponseQueue = []
+    gy.hand = [
+        card('bk1', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('bk2', BasicCardName.DODGE, CardSuit.HEART, 4),
+        card('bk3', BasicCardName.PEACH, CardSuit.DIAMOND, 5),
+        card('bk4', BasicCardName.ATTACK, CardSuit.HEART, 6),
+        card('bk5', BasicCardName.DODGE, CardSuit.DIAMOND, 7),
+    ]
+    // 慎行（useCaseGuyongShenxing）逐张 removeCardFromHandOrEquip，每张都通知一次弃置钩子
+    for (const _ of [0, 1]) {
+        const c = gy.hand.shift()!
+        s.discard.push(c)
+        maybeZongxuan(s, gy, [c])
+    }
+    const bkB = findPending(s, 'guyong_jie_bingyi')
+    check('界秉壹：一批弃两张后的上限按最终手牌数（3）',
+        !!bkB && pendingCtx(bkB).maxPicks === 3
+        && String(pendingCtx(bkB).description).includes('3 名'),
+        `${queue(s)} maxPicks=${pendingCtx(bkB).maxPicks} desc=${pendingCtx(bkB).description}`)
+}
+
+{
     // 界秉壹：弃牌阶段因弃置触发，放弃发动后照常结束回合
     const s = build(['guyong_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 958)
     const gy = s.generals[3]
@@ -1579,6 +1608,10 @@ console.log('[界顾雍 / 界甄姬]')
         card('lse', BasicCardName.DODGE, CardSuit.HEART, 11),
     ]
     runTurnStart(s)
+    check('界洛神：准备阶段先询问是否发动',
+        !!findPending(s, 'zhenji_luoshen') && !zj.hand.some((c: any) => c.id === 'lsa'),
+        queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('界洛神：判定黑色也获得判定牌',
         zj.hand.some((c: any) => c.id === 'lsa') && zj.luoshenGainedCount === 1 && zj.handLimitDelta === 1,
         `${zj.hand.map((c: any) => c.id)}/${zj.luoshenGainedCount}/${zj.handLimitDelta}`)
