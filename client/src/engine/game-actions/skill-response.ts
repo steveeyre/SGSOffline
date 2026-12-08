@@ -3,7 +3,7 @@
  * 依赖下层模块，不反向引用 index.ts。
  */
 
-import { GameState, GeneralInstance, Card, ResponseType, PendingResponse, TrickCardName, CardSuit, C2S_UseCard, C2S_Respond } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, ResponseType, PendingResponse, TrickCardName, CardSuit, IntentUseCard, IntentRespond } from 'sgsoffline-shared'
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import '../deck'
 import { cardFullName, suitSymbol } from '../card-utils'
@@ -98,7 +98,7 @@ export function respondLisuKuizhuTarget(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const targetIdx = data.targetIndex
@@ -150,7 +150,7 @@ export function respondLisuKuizhuDamage(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const idx = data.targetIndex
@@ -292,7 +292,7 @@ export function respondMingfangShow(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const ids = data.cardIds ?? (data.cardId ? [data.cardId] : [])
@@ -370,7 +370,7 @@ export function respondTianfengSijianTarget(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     if (data.action === 'decline') {
@@ -483,7 +483,7 @@ export const respondSunshaoYidian: ResponseHandler = (state, general, pending, d
     const extra = { ...((ctx.yidianExtra as Record<string, unknown> | undefined) ?? {}), __yidianResume: true }
     const resume = (targetIndices: number[]) => handleUseCardImpl(state, general.playerId, {
         cardId: card.id, targetIndices, extra,
-    } as C2S_UseCard)
+    } as IntentUseCard)
     if (data.action === 'decline' || chosenIdx === undefined) {
         resume(base)
         return
@@ -529,7 +529,7 @@ export const respondPangtongLianhuan: ResponseHandler = (state, general, pending
     const resume = (targetIndices: number[]) => handleUseCardImpl(state, caster.playerId, {
         cardId, targetIndices,
         extra: { ...((ctx.lianhuanExtra as Record<string, unknown> | undefined) ?? {}), __lianhuanResume: true },
-    } as C2S_UseCard)
+    } as IntentUseCard)
     const picked = [...new Set((data.targetIndices as number[] | undefined) ?? [])]
         .filter(i => candidates.includes(i))
     if (data.action === 'decline' || picked.length === 0) {
@@ -792,7 +792,7 @@ export function respondDaoshuSuit(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action

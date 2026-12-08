@@ -2,7 +2,7 @@
  * 由 card-play.ts 拆出（handleTrickCard … handleEquipCard）。
  * 只做搬运：逻辑、导出名与调用点都没改。
  */
-import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, Faction, C2S_UseSkill, C2S_Respond, CardCategory, EquipmentCardName, SkillType, SkillTrigger, isSpireVariant } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, Faction, IntentUseSkill, IntentRespond, CardCategory, EquipmentCardName, SkillType, SkillTrigger, isSpireVariant } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, isSlashCard, suitSymbol, valueName } from '../card-utils'

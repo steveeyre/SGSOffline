@@ -2,7 +2,7 @@
  * 由 card-play.ts 拆出（runZhendanSkill … 文件末尾）。
  * 只做搬运：逻辑、导出名与调用点都没改。
  */
-import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, Faction, C2S_UseSkill, C2S_Respond, CardCategory, EquipmentCardName, SkillType, SkillTrigger } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, Faction, IntentUseSkill, IntentRespond, CardCategory, EquipmentCardName, SkillType, SkillTrigger } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, isSlashCard, suitSymbol, valueName } from '../card-utils'
@@ -297,7 +297,7 @@ export function runDuwuSkill(
 export interface SkillUseCaseArgs {
     state: GameState
     general: GeneralInstance
-    data: C2S_UseSkill
+    data: IntentUseSkill
     name: string
     targets: GeneralInstance[]
     cardIds: string[]
@@ -571,7 +571,7 @@ export function resolveGanningShenPoxiPick(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
@@ -957,7 +957,7 @@ export function confirmXushuJianyanKind(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const action = data.action as string | undefined
     state.pendingResponseQueue.shift()
@@ -995,7 +995,7 @@ export function respondXushuJianyanTarget(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()

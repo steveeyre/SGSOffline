@@ -9,7 +9,7 @@ import { dealDamage, removeCardFromHandOrEquip } from '../damage'
 import { Card } from 'sgsoffline-shared'
 import { handleUseCard, handleUseCardImpl, xianzhuReuseTargets } from '../index'
 import { askPickCard, expDrawTo } from '../responses/shared'
-import { C2S_UseCard } from 'sgsoffline-shared'
+import { IntentUseCard } from 'sgsoffline-shared'
 export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|chengyu_benyu_discard': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)

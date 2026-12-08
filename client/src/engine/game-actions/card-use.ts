@@ -6,7 +6,7 @@
  * 保持 index → card-use 单向。
  */
 import {
-    BasicCardName, C2S_UseCard, Card, CardCategory, CardSuit, EquipmentCardName,
+    BasicCardName, IntentUseCard, Card, CardCategory, CardSuit, EquipmentCardName,
     GameState, GeneralInstance, ResponseType, TrickCardName, TrickType, TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getHandLimit, isSlashLikeCard } from '../game-state'
@@ -56,7 +56,7 @@ export function initCardUse(d: CardUseDeps): void {
 export function handleUseCardImpl(
     state: GameState, // x
     playerId: string,
-    data: C2S_UseCard
+    data: IntentUseCard
 ): { error: string } | void {
     const general = getActiveGeneral(state)
     if (!general || general.playerId !== playerId) {

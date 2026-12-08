@@ -3,7 +3,7 @@
  * 依赖下层模块，不反向引用 index.ts。
  */
 
-import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, C2S_UseSkill, CardCategory, SkillType, SkillTrigger } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, IntentUseSkill, CardCategory, SkillType, SkillTrigger } from 'sgsoffline-shared'
 import { addLog, addFx, getActiveGeneral, getAttackRange, getHandLimit, isSlashLikeCard } from '../game-state'
 import { drawCards } from '../deck'
 import { cardFullName, isSlashCard, SUIT_SYMBOL } from '../card-utils'
@@ -2052,7 +2052,7 @@ function useCaseLiruFencheng(a: SkillUseCaseArgs): { error: string } | void {
 export function handleUseSkillImpl(
     state: GameState,
     playerId: string,
-    data: C2S_UseSkill
+    data: IntentUseSkill
 ): { error: string } | void {
     const generalOrNull = getActiveGeneral(state)
     if (!generalOrNull || generalOrNull.playerId !== playerId) return { error: '不是你的出牌阶段' }
@@ -2594,7 +2594,7 @@ function hasSubsetSum(cards: Card[], target: number): boolean {
 export function handleUseSkill(
     state: GameState,
     playerId: string,
-    data: C2S_UseSkill
+    data: IntentUseSkill
 ): { error: string } | void {
     const activeBefore = state.activeGeneralIndex
     const actor = getActiveGeneral(state)

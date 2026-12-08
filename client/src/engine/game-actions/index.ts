@@ -3,7 +3,7 @@
 
 
 
-import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, C2S_UseCard, C2S_UseSkill, C2S_Respond, CardCategory, SkillType, SkillTrigger } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, IntentUseCard, IntentUseSkill, IntentRespond, CardCategory, SkillType, SkillTrigger } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, suitSymbol } from '../card-utils'
@@ -969,7 +969,7 @@ function expShefuNegateAvailable(
     state: GameState,
     user: GeneralInstance,
     card: Card,
-    useData: C2S_UseCard,
+    useData: IntentUseCard,
 ): boolean {
     return shefuNegateOnUse(state, user, card, useData)
 }
@@ -1370,7 +1370,7 @@ function startLieshi(state: GameState, general: GeneralInstance): { error: strin
 /** 包装：先确认角色仍拥有该技能（失去技能 / 义绝失效时统一拒绝） */
 function guardSkill(
     skillId: string,
-    impl: (state: GameState, general: GeneralInstance, data: C2S_UseSkill) => { error: string } | void,
+    impl: (state: GameState, general: GeneralInstance, data: IntentUseSkill) => { error: string } | void,
 ): SkillHandler {
     return (state, general, data) => {
         if (!hasSkill(general, skillId)) return { error: '你没有此技能' }
@@ -2145,7 +2145,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chunyuqiong_mou_ling
 export function applyLingshuResponse(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_Respond,
+    data: IntentRespond,
     need: BasicCardName,
 ): { error: string } | void {
     if (!hasSkill(general, 'chunyuqiong_mou_lingshu')) return { error: '你没有此技能' }
@@ -2172,7 +2172,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chunyuqiong_mou_wank
 export function applyDongxuDodge(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     if (!hasSkill(general, 'chentai_zu_dongxu')) return { error: '你没有此技能' }
     return applyDongxuForm(state, general, data.cardId, data.targetIndex)

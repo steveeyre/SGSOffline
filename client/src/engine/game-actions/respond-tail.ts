@@ -2,7 +2,7 @@
  * 由 respond.ts 拆出（zhenshanRequiredBasic … 文件末尾）。
  * 只做搬运：逻辑、导出名与调用点都没改。
  */
-import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, C2S_Respond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, IntentRespond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
 import { addFx, addLog, getActiveGeneral, getAttackRange, getHandLimit, maybeChunlaoPickup } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, hasBaguaArmor, suitSymbol, SUIT_SYMBOL, valueName } from '../card-utils'
@@ -663,7 +663,7 @@ export function negateWindowTimeout(state: GameState): void {
 function applyActivationInputs(
     state: GameState,
     playerId: string,
-    data: C2S_Respond,
+    data: IntentRespond,
     confirmSkillId: string,
 ): void {
     const targets = [...new Set((data.targetIndices as number[] | undefined) ?? [])]
@@ -769,7 +769,7 @@ const RESPOND_FX_CARD: Partial<Record<ResponseType, string>> = {
     [ResponseType.PEACH_SAVE_ASK]: 'peach',
 }
 
-function noteRespondCardFx(state: GameState, pending: PendingResponse | undefined, data: C2S_Respond): void {
+function noteRespondCardFx(state: GameState, pending: PendingResponse | undefined, data: IntentRespond): void {
     if (!pending || !data.cardId) return
     const mapped = RESPOND_FX_CARD[pending.type]
     if (!mapped) return
@@ -793,7 +793,7 @@ function noteRespondCardFx(state: GameState, pending: PendingResponse | undefine
 export function handleRespond(
     state: GameState,
     playerId: string,
-    data: C2S_Respond
+    data: IntentRespond
 ): { error: string } | void {
     const head = state.pendingResponseQueue[0]
     const confirmSkillId = head?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
@@ -1049,7 +1049,7 @@ export function applyYilieResponse(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     if (!hasSkill(general, 'zhouchu_yilie')) return { error: '你没有此技能' }
     const required = zhenshanRequiredBasic(pending)

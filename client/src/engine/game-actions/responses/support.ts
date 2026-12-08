@@ -7,7 +7,7 @@ import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { currentRound, detachCardFromHandOrEquip, expAliveIdx, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp, registerHealHook } from '../base'
 import { removeCardFromHandOrEquip } from '../damage'
-import { C2S_Respond, Card, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
+import { IntentRespond, Card, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { cardNameLength } from '../../card-name-length'
 import { getAttackRange } from '../../game-state'
 import { randomInt } from '../../rng'
@@ -880,7 +880,7 @@ export function handleLiuxieTianmingPick(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): void {
     const ctx = pendingCtx(pending)
     const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]

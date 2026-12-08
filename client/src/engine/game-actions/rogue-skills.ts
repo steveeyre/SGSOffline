@@ -15,7 +15,7 @@ import {
     GameState,
     GeneralInstance,
     PendingResponse,
-    C2S_Respond,
+    IntentRespond,
     ResponseType,
 } from 'sgsoffline-shared'
 import { cardFullName } from '../card-utils'
@@ -29,7 +29,7 @@ import { checkTuntian, clearEquipSlot, triggerXiaoji } from './base'
 import { dealDamage } from './damage'
 import { restoreOriginalCard } from './responses/shared'
 
-type Handler = (state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond) => { error: string } | void
+type Handler = (state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) => { error: string } | void
 
 /** 装备栏顺序：弃置 / 获得装备牌时按固定顺序遍历，保证日志与随机结果稳定 */
 const ROGUE_EQUIP_SLOTS = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const
@@ -50,7 +50,7 @@ function detachOwnCard(state: GameState, general: GeneralInstance, cardId: strin
 }
 
 /** 弃置自己的至多两张牌：手牌与装备区都可选 */
-function respondShushang(state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond) {
+function respondShushang(state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) {
     state.pendingResponseQueue.shift()
     const ids = (data.cardIds ?? []).slice(0, 2)
     const discarded: Card[] = []
@@ -78,7 +78,7 @@ function respondShushang(state: GameState, general: GeneralInstance, pending: Pe
 }
 
 /** 水淹七军：目标在「弃置装备区所有牌」与「受到 1 点伤害」之间二选一 */
-function respondShuiyan(state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond) {
+function respondShuiyan(state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const source = state.generals[(ctx.sourceGeneralIndex as number) ?? -1] ?? null
@@ -103,7 +103,7 @@ function respondShuiyan(state: GameState, general: GeneralInstance, pending: Pen
 }
 
 /** 趁火打劫：目标在「交出被展示的那张牌」与「受到 1 点伤害」之间二选一 */
-function respondChenhuo(state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond) {
+function respondChenhuo(state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const source = state.generals[(ctx.sourceGeneralIndex as number) ?? -1]
@@ -140,7 +140,7 @@ function pushTuixinGive(state: GameState, user: GeneralInstance, victim: General
 }
 
 /** 推心置腹：获得目标区域内一张牌（至多两张，逐张询问） */
-function respondTuixinPick(state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond) {
+function respondTuixinPick(state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) {
     const ctx = pendingCtx(pending)
     const victim = state.generals[(ctx.targetIndex as number) ?? -1]
     if (!victim?.alive) {
@@ -206,7 +206,7 @@ function respondTuixinPick(state: GameState, general: GeneralInstance, pending: 
 }
 
 /** 推心置腹：交给目标等量手牌 */
-function respondTuixinGive(state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond) {
+function respondTuixinGive(state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const victim = state.generals[(ctx.targetIndex as number) ?? -1]

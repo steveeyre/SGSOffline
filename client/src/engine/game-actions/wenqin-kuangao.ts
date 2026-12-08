@@ -8,7 +8,7 @@
  * 自己使用【杀】时，「额外指定一名角色」直接体现在目标数上限 +1（见 index.ts 的 slashMaxTargets），
  * 玩家在选目标时一次选完，不再多问一次。
  */
-import { Card, C2S_UseCard, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { Card, IntentUseCard, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from '../game-state'
 import { drawCards } from '../deck'
 import { isSlashCard } from '../card-utils'
@@ -133,7 +133,7 @@ function resumeKuangaoUse(state: GameState): void {
             cardId: use.cardId,
             targetIndices: targets,
             extra: { ...(use.extra ?? {}), __kuangaoResume: true, __kuangaoInvalid: use.invalid ?? [] },
-        } as C2S_UseCard)
+        } as IntentUseCard)
     } finally {
         user.kuangaoExtraAllowed = undefined
     }

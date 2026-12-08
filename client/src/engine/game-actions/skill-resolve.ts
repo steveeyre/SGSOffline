@@ -3,7 +3,7 @@
  * 依赖下层模块，不反向引用 index.ts。
  */
 
-import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, C2S_UseCard, C2S_UseSkill, C2S_Respond, CardCategory } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, IntentUseCard, IntentUseSkill, IntentRespond, CardCategory } from 'sgsoffline-shared'
 import { addLog, addFx, cardNameById, getAttackRange, getHandLimit, isSlashLikeCard } from '../game-state'
 import { drawCards } from '../deck'
 import { cardDisplayName, cardFullName, suitSymbol } from '../card-utils'
@@ -154,7 +154,7 @@ function caorenMouJushouPool(general: GeneralInstance): string[] {
 export function runCaorenMouJushou(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'caoren_mou_jushou')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION
@@ -278,7 +278,7 @@ export function useVirtualSlashMulti(
 export function handleUseCard(
     state: GameState,
     playerId: string,
-    data: C2S_UseCard
+    data: IntentUseCard
 ): { error: string } | void {
     const activeBefore = state.activeGeneralIndex
     // 锦帆（星甘宁）：用牌前先把已经不在手里（上一次被打出/弃置）的“铃”补牌
@@ -307,7 +307,7 @@ export function handleUseCard(
 /** 确认类响应（B）：按「响应类型|skillId」注册 */
 /** 竭缘（灵雎）：摸同色牌 / 弃同色牌修正伤害 / 背水修改技能；攻击半与防御半共用 */
 export function handleLingjuJieyuanConfirm(
-    state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond,
+    state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond,
 ): void {
     const action = data.action as string | undefined
     const ctx = pendingCtx(pending)
@@ -372,7 +372,7 @@ export function handleLingjuJieyuanConfirm(
 export function runLiuyanLimu(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const cardIds = data.cardIds ?? []
@@ -400,7 +400,7 @@ export function runLiuyanLimu(
 export function runChenlinSongci(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const targets = resolveTargets(state, data)
@@ -441,7 +441,7 @@ export function runChenlinSongci(
 export function runLushuJingTamo(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
 
@@ -469,7 +469,7 @@ export function runLushuJingTamo(
 export function runLushuJingDingzhou(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const targets = resolveTargets(state, data)
@@ -494,7 +494,7 @@ export function runLushuJingDingzhou(
 export function runSunchenShiNigu(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const usedThisTurn = (id: string) => general.skillsUsedThisTurn.includes(id)
@@ -514,7 +514,7 @@ export function runSunchenShiNigu(
 export function runPeixiuJuezhi(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
 
@@ -531,7 +531,7 @@ export function runPeixiuJuezhi(
 export function runBaoxinTaotao(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const targets = resolveTargets(state, data)
@@ -567,7 +567,7 @@ export function runBaoxinTaotao(
 export function runLiuxieMizhao(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const targets = resolveTargets(state, data)
@@ -603,7 +603,7 @@ export function runLiuxieMizhao(
 export function runManchongJunxing(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const targets = resolveTargets(state, data)
@@ -628,7 +628,7 @@ export function runManchongJunxing(
 export function runMazhongFuman(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const targets = resolveTargets(state, data)
@@ -675,7 +675,7 @@ export function runMazhongFuman(
 export function runZhanghuaJianhe(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const targets = resolveTargets(state, data)
@@ -728,7 +728,7 @@ export function runZhanghuaJianhe(
 export function runSunchenZigu(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const targets = resolveTargets(state, data)
@@ -764,7 +764,7 @@ export function runSunchenZigu(
 export function runZhenghunQiangzhi(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const targets = resolveTargets(state, data)
@@ -802,7 +802,7 @@ export function runZhenghunQiangzhi(
 export function runWuxianZuYirong(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'wuxian_zu_yirong')) return { error: '你没有此技能' }
     if ((general.yirongUsesPhase ?? 0) >= 2) return { error: '本阶段已发动过两次【移荣】' }
@@ -836,7 +836,7 @@ export function runWuxianZuYirong(
 export function runQianzhaoWeifu(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const cardIds = data.cardIds ?? []
@@ -917,7 +917,7 @@ export function lukaiXuanzhuUsable(state: GameState, general: GeneralInstance): 
 export function runLukaiXuanzhu(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'lukai_xuanzhu')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION) return { error: '【玄注】只能在出牌阶段发动' }
@@ -951,7 +951,7 @@ export function runLukaiXuanzhu(
 export function runXizhengWenkan(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'xizheng_wenkan')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION) return { error: '【文灿】只能在出牌阶段发动' }
@@ -1003,7 +1003,7 @@ function startWenkanChoices(
 export function runTianchouShandao(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'tianchou_shandao')) return { error: '你没有此技能' }
     if (general.shandaoUsedPhase) return { error: '本阶段已发动过【善刀】' }
@@ -1029,7 +1029,7 @@ export function runTianchouShandao(
 export function runGaolanJungong(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const jgBlocked = skillBlockedReason(general, 'gaolan_jungong', {
         turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
@@ -1069,7 +1069,7 @@ export function runGaolanJungong(
 export function runCuiyanZundi(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const name = getGeneralName(general)
     const targets = resolveTargets(state, data)
@@ -1097,7 +1097,7 @@ export function runCuiyanZundi(
 export function runZhangliaoShanZhengbing(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!skillKingdomAllowed(general, 'zhangliao_shan_zhengbing')) return { error: '【整兵】需群势力' }
     if ((general.zhengbinCount ?? 0) >= 3) return { error: '本阶段【整兵】已发动三次' }
@@ -1138,7 +1138,7 @@ export function runZhangliaoShanZhengbing(
 export function runZhangheShanXianzhu(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!skillKingdomAllowed(general, 'zhanghe_shan_xianzhu')) return { error: '【先著】需魏势力' }
     const cardId = (data.cardIds ?? [])[0]
@@ -1174,7 +1174,7 @@ export function runZhangheShanXianzhu(
 export function runChengjiTousui(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const ids = [...new Set(data.cardIds ?? [])]
     if (ids.length === 0) return { error: '请选择至少一张牌' }
@@ -1224,7 +1224,7 @@ export function runChengjiTousui(
 export function runYangyanXuanbei(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     const phaseKey = currentPhaseKey(state)
     if (general.xuanbeiPhaseKey === phaseKey) return { error: '本阶段已发动过【选备】' }
@@ -1257,7 +1257,7 @@ export function runYangyanXuanbei(
 export function runYangyanXianwan(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!general.chained) return { error: '【娴婉】需横置时发动' }
     const target = resolveTargets(state, data)[0]
@@ -1286,7 +1286,7 @@ export function runYangyanXianwan(
 export function runZhouchuYilie(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'zhouchu_yilie')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION
@@ -1331,7 +1331,7 @@ export function runZhouchuYilie(
 export function runYanghuChongxin(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'yanghu_chongxin')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION
@@ -1374,7 +1374,7 @@ export function runYanghuChongxin(
 export function runTianfengGanggeng(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'tianfeng_shi_ganggeng')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION
@@ -1405,7 +1405,7 @@ export function runTianfengGanggeng(
 export function runDuyuSanchen(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'duyu_sanchen')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION
@@ -1447,7 +1447,7 @@ export function runDuyuSanchen(
 export function runDuyuPozhou(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'duyu_pozhou')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION
@@ -1525,7 +1525,7 @@ export function resolveMingdian(state: GameState, owner: GeneralInstance, cardId
 
 // ── 奋剑（族陈泰）──
 
-export function handleFenjian(state: GameState, owner: GeneralInstance, data: C2S_UseSkill): { error: string } | void {
+export function handleFenjian(state: GameState, owner: GeneralInstance, data: IntentUseSkill): { error: string } | void {
     const phaseKey = currentPhaseKey(state)
     if (owner.fenjianPhaseKey !== phaseKey) {
         owner.fenjianPhaseKey = phaseKey
@@ -2046,7 +2046,7 @@ export function performChengqiUse(
 
 
 /** 承启：出牌阶段主动发动（选择至少两张手牌，然后选择要转化成的牌名） */
-export function handleChengqi(state: GameState, general: GeneralInstance, data: C2S_UseSkill): { error: string } | void {
+export function handleChengqi(state: GameState, general: GeneralInstance, data: IntentUseSkill): { error: string } | void {
     if (!hasSkill(general, 'zhongyao_zu_chengqi')) return { error: '你没有此技能' }
     const ids = [...new Set(data.cardIds ?? [])]
     if (ids.length < 2) return { error: '【承启】需要至少两张手牌' }
@@ -2350,7 +2350,7 @@ export const useJinjin: SkillHandler = (state, general, data) => {
 export function runLvmengMouKeji(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'lvmeng_mou_keji')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION
@@ -2388,7 +2388,7 @@ export function runLvmengMouKeji(
 export function runChunyuqiongMouLingshu(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'chunyuqiong_mou_lingshu')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION
@@ -2435,7 +2435,7 @@ export function runChunyuqiongMouLingshu(
 export function runWuguotaiGanlu(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'wuguotai_jie_ganlu')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION
@@ -2482,7 +2482,7 @@ export function runWuguotaiGanlu(
 export function runZhuranMouJielu(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ): { error: string } | void {
     if (!hasSkill(general, 'zhuran_mou_jielu')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION

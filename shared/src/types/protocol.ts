@@ -1,6 +1,6 @@
 /**
  * 客户端视图与协议：GeneralClientView / GameStateClientView、响应类型、待响应上下文、
- * 特效与日志条目、客户端上行消息。
+ * 特效与日志条目、客户端意图（`Intent*`：本地对局里玩家这一步要做什么，由 dispatch 消费）。
  */
 import { ActionUnitType, CardCategory, EquipSlot, Faction, GameMode, GamePhase, SeatRole, TurnPhase, type Card, type EquipZone } from './cards'
 import type { DeployState, GameVariant, GeneralPickState, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
@@ -334,17 +334,17 @@ export interface LogMeta {
 // 玩家动作参数
 // ─────────────────────────────────────────────────────────────
 
-export interface C2S_PickGeneral { generalId: string }
-export interface C2S_DeployGenerals { commander: string; flankA: string; flankB: string }
+export interface IntentPickGeneral { generalId: string }
+export interface IntentDeployGenerals { commander: string; flankA: string; flankB: string }
 
 /** 选择行动单元（主帅 or 边锋） */
-export interface C2S_ChooseActionUnit {
+export interface IntentChooseActionUnit {
     unit: ActionUnitType
     /** 选边锋时指定行动顺序：[先动边锋 generalIndex, 后动边锋 generalIndex] */
     flankOrder?: number[]
 }
 
-export interface C2S_UseCard {
+export interface IntentUseCard {
     cardId: string
     targetIndices: number[]
     /** 额外参数：AOE 方向 ('clockwise' | 'counterclockwise') 等 */
@@ -353,7 +353,7 @@ export interface C2S_UseCard {
     asSkill?: string
 }
 
-export interface C2S_UseSkill {
+export interface IntentUseSkill {
     skillId: string
     targetIndices?: number[]
     cardIds?: string[]
@@ -361,7 +361,7 @@ export interface C2S_UseSkill {
     extra?: Record<string, unknown>
 }
 
-export interface C2S_Respond {
+export interface IntentRespond {
     cardId?: string
     /** 一次提交多张牌（技能发动时提前选好的手牌等） */
     cardIds?: string[]
@@ -387,13 +387,13 @@ export interface C2S_Respond {
     amount?: number
 }
 
-export interface C2S_Discard { cardIds: string[] }
-export interface C2S_YieldChoice {
+export interface IntentDiscard { cardIds: string[] }
+export interface IntentYieldChoice {
     yield: boolean
     /** pick = 暖色方选将阶段的先选/让先；缺省为冷色方的先手/让先 */
     phase?: 'pick' | 'action'
 }
-export interface C2S_NegateRespond {
+export interface IntentNegateRespond {
     /** 无懈可击牌 ID（undefined = 放弃） */
     cardId?: string
     /** 出牌武将 index */
