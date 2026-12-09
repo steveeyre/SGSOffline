@@ -445,6 +445,34 @@ loader 独有的 33 个接在其后），`index.ts` 只写一行 `import './skil
 **§5 剩余未处置**：5.3 搜索层默认值（要成对 A/B，属强度决策，`check:swing` 起）与
 5.4 三张武将表的派生化（§10 已判「合并=改抓将/布阵口径」，`general-tables.ts` 作为漂移守卫保留）。
 
+## 14. 执行记录（2026-12-09，档 6 `ai-mcts.ts` → `ai-sim.ts`）
+
+分支 `refactor/tier3`，一笔提交 `275111e`。对应 §4.2 表格里最后一项命名遗留。
+
+**为什么改**：文件名只剩历史意义。内容是推演基座（`PlayAction` / `CollectedPlayOption` / `AiTraceSnapshot`
+三类、`initAiMcts` 注入、`cloneGameState`、`sampleWorld`、`rollout*`、`expectimaxRollout`、`aiChooseUnit`），
+真正的 ISMCTS 树在 `ai-ismcts.ts`（207 行）。不熟的人要找搜索，得先读 776 行才发现「搜索不在这个名字里」。
+
+**改了什么**（`git mv` 保住历史）：
+
+| 类别 | 位置 | 数量 |
+|---|---|---|
+| 文件改名 | `client/src/engine/ai-mcts.ts` → `ai-sim.ts` | 1 |
+| 导入路径 | `ai-respond-branches` / `ai-respond-targets` / `local-ai-play(-candidates/-tail)` / `local-ai-state` / `local-ai`（含 `export { cloneGameState }` 与两个 `export type`） | 10 行 |
+| 导入路径（检查侧） | `checks/modes/Roguelike/_selfplay-roguelike.ts` 的 `aiChooseUnit` | 1 行 |
+| 设计文档 | `ai-decision-chain.md`（两处）、`ai-opponent-model.md`、`arch-overview.md`（两处） | 5 处 |
+| 顺带修正 | `ai-strength-roadmap.md` 的 `value_net` 段落：开关已在档 4 删除，改成「曾就位、已删、要重启必须先给训练集与 A/B」 | 1 段 |
+
+**刻意不改**：`CHANGELOG.md` 与 `docs/log/2026-12-05-*` 里的 `ai-mcts.ts` 是当时的文件名，
+按仓库约定（结构改动同步「当前实现」，历史记录留原文）保留；`ai-sim.ts` 文件头写明了这段沿革。
+
+**验证**：`tsc -p client --noEmit` 通过；`npm run check` 仍只有那 10 项谋弈
+（`client/.batch/tier6-check.txt`）；`check:selfplay:fast` 的 `hashAgg` 仍是 `8b2ef92c5dc717ef`
+（`client/.batch/tier6-selfplay.txt`）——纯改名，行为本就不该变，哈希逐位相同即证。
+
+**至此 §4.2 的命名遗留只剩两项明确「不做」**：`local-*` 七个文件的前缀（§9 判定为「本地对局实现」的
+说明性命名，不是虚假命名）与批次编号 `brawl2..brawl46`（§4.2 已判「编号是历史事实，不建议现在批量改名」）。
+
 ## 相关文档
 
 - 当前结构与分层口径：[arch-overview.md](../design/arch-overview.md)
