@@ -96,6 +96,22 @@ npm run arena -- --games=100 --patch=p.json --label=p4-belief
 `experimentOn(faction, name)` 只给处理组生效）。后者是架构层改动的标准做法，也是
 [ai-strength-roadmap.md](ai-strength-roadmap.md) 里每一级落地的形态。
 
+### 结论口径只有三种（`checks/engine/arena-verdict.ts`）
+
+**架构层改动走的就是 `experiments` 开关**：同一份代码里，处理组真的执行了新判据、对照组没执行，
+所以对称竞技场也能测出差异；`rules` 补丁只能改常数，改不了判据。要 A/B 一条行为改动，就把它做成开关。
+
+判定分三种，混起来就会得错结论：
+
+| 判定 | 触发 | 含义 |
+|---|---|---|
+| 基线（`calibrate`） | 补丁**完全没内容**（`rules` 与 `experiments` 都空）或显式 `--calibrate` | 空补丁下胜率应贴 50%，跑偏说明种子/座位有系统偏差 |
+| 无测量面（`no-hits`） | 补丁有内容但整批**零命中** | 补丁根本没生效，不是「无差异」；不许当 Elo 零点 |
+| 候选（`candidate`） | 命中了、样本够 | 才谈显著更强/更弱；`p ≥ 0.05` 只说「样本不足」 |
+
+流水里的 `kind` 字段跟着这三档写（`calibrate` / `no-hits` / `candidate`），画 Elo 阶梯时只取 `candidate`
+和零点 `calibrate`，`no-hits` 是「测量失败」必须先修开关自报命中（见 `CHANGELOG.md` F-241 / F-256）。
+
 ## 失误分类
 
 定义在 `client/checks/engine/_mistakes.ts`：

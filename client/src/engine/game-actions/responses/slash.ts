@@ -11,7 +11,14 @@ import { expChenqingSave } from './shared'
 import { getAttackRange, getHandLimit } from '../../game-state'
 import { getGeneralById } from '../../generals'
 import { drawForGeneral, loseHp, triggerNishou } from '../damage'
-import { advanceTurnGuarded, currentPhaseKey, dispatchCardUse, handleLingjuJieyuanConfirm, handleUseCardImpl, markBasicUsed, noteExpansionCardUsed, pushJungongTarget, resolveFenjianChoice, resolveJueweiRepeat, resolveTrickBorrowSword, resolveTrickDismantle, useVirtualSlash, virtualSlashTargetIndices } from '../index'
+import { pushJungongTarget } from '../response-impls'
+import { advanceTurnGuarded } from '../skill-core'
+import { currentPhaseKey } from '../base'
+import { dispatchCardUse, resolveTrickBorrowSword, resolveTrickDismantle } from '../card-play'
+import { handleLingjuJieyuanConfirm, resolveFenjianChoice } from '../skill-resolve'
+import { handleUseCardImpl } from '../card-use'
+import { markBasicUsed, resolveJueweiRepeat, useVirtualSlash, virtualSlashTargetIndices } from '../card-play-tail'
+import { noteExpansionCardUsed } from '../expansion-cards'
 import { askPickCard, expDrawTo } from '../responses/shared'
 import { BasicCardName, C2S_UseCard, EquipSlot, TrickCardName, TrickType } from 'sgsoffline-shared'
 export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
@@ -28,7 +35,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(general)}】【陈情】弃置${suits.length}张牌`)
         const allDiff = suits.length >= 4 && new Set(suits).size === suits.length
         const dying = state.generals[ctx.chenqingDyingIndex as number]
-        const healer = state.generals[ctx.chenqingOwnerIndex as number]
+        const healer = state.generals[ctx.caiwenji_sp_chenqing_ownerIndex as number]
         if (allDiff && dying?.alive && healer?.alive) {
             expChenqingSave(state, dying, healer)
         }
@@ -45,20 +52,20 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const handIdx = general.hand.findIndex(c => c.id === cardIds[0])
         if (handIdx < 0) return
         const card = general.hand[handIdx]
-        const moshiName = String(ctx.moshiName)
-        const moshiCategory = ctx.moshiCategory as CardCategory
+        const caiwenji_sp_moshi_name = String(ctx.caiwenji_sp_moshi_name)
+        const caiwenji_sp_moshi_category = ctx.caiwenji_sp_moshi_category as CardCategory
         card.originalName = card.originalName ?? card.name
         card.originalCategory = card.originalCategory ?? card.category
         card.originalTrickType = card.originalTrickType ?? card.trickType
-        card.name = moshiName as Card['name']
-        card.category = moshiCategory
+        card.name = caiwenji_sp_moshi_name as Card['name']
+        card.category = caiwenji_sp_moshi_category
         // 牌名换成基本牌时不能留着原来的延时锦囊标记，否则会被当延时锦囊结算
-        card.trickType = moshiCategory === CardCategory.TRICK ? TrickType.INSTANT : undefined
+        card.trickType = caiwenji_sp_moshi_category === CardCategory.TRICK ? TrickType.INSTANT : undefined
         general.moshiUseIndex = (general.moshiUseIndex ?? 0) + 1
-        addLog(state, `【${getGeneralName(general)}】【默识】将${cardFullName(card)}当${cardDisplayName({ name: moshiName } as Card)}使用`)
+        addLog(state, `【${getGeneralName(general)}】【默识】将${cardFullName(card)}当${cardDisplayName({ name: caiwenji_sp_moshi_name } as Card)}使用`)
         const moshiStage = (ctx.moshiStage as number) ?? 0
         // 自指牌与群体锦囊的目标由引擎自己展开，不需要再问「目标角色」
-        if (moshiNeedsNoTarget(moshiName)) {
+        if (moshiNeedsNoTarget(caiwenji_sp_moshi_name)) {
             const moshiUse = handleUseCardImpl(state, general.playerId, {
                 cardId: card.id,
                 targetIndices: [selfIdx],
@@ -76,7 +83,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
                 skillId: 'caiwenji_sp_moshi_use', skillName: '默识',
                 description: '为该牌选择目标',
                 candidateIndices: expAliveIdx(state, g => g !== general),
-                moshiCardId: card.id,
+                caiwenji_sp_moshi_cardId: card.id,
                 moshiStage: ctx.moshiStage,
             },
         })
@@ -168,7 +175,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             `将一张手牌当${cardDisplayName({ name: list[stage].name } as Card)}使用`,
             {
                 count: 1, mode: 'moshi',
-                extra: { moshiStage: stage, moshiName: list[stage].name, moshiCategory: list[stage].category },
+                extra: { moshiStage: stage, caiwenji_sp_moshi_name: list[stage].name, caiwenji_sp_moshi_category: list[stage].category },
             })
         return
     },
@@ -180,11 +187,11 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         if (action !== 'confirm') return
         const drawn = expDrawTo(state, general, 3)
         addLog(state, `【${getGeneralName(general)}】发动【缮甲】，摸${drawn}张牌`)
-        const x = (ctx.shanjiaX as number) ?? 0
+        const x = (ctx.caochun_shanjia_discardCount as number) ?? 0
         if (x > 0 && general.hand.length > 0) {
             const cnt = Math.min(x, general.hand.length)
             askPickCard(state, general, 'caochun_shanjia', '缮甲', `弃置${cnt}张牌`, {
-                count: cnt, mode: 'discard', extra: { shanjiaX: cnt },
+                count: cnt, mode: 'discard', extra: { caochun_shanjia_discardCount: cnt },
             })
         } else {
             expApplyShanjia(state, general, [])
@@ -205,7 +212,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             context: {
                 skillId: 'caochun_shanjia_slash', skillName: '缮甲',
                 description: '选择视为使用【杀】的目标',
-                candidateIndices: cands, shanjiaSlash: true,
+                candidateIndices: cands
             },
         })
         return
@@ -385,7 +392,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
                 description: action === 'recast' ? '重铸一张装备牌' : '弃置一张装备牌',
                 count: 1, mode: action === 'recast' ? 'recast' : 'discard',
                 candidateCardIds: equips.map(c => c.id),
-                jueweiMode: action, jueweiCardId: ctx.jueweiCardId,
+                lujing_zu_juewei_mode: action, jueweiCardId: ctx.jueweiCardId,
                 jueweiTargetIndices: ctx.jueweiTargetIndices,
             },
         })
@@ -399,7 +406,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const candidates = (ctx.candidateIndices as number[]) ?? []
         if (targetIdx !== undefined && !candidates.includes(targetIdx)) return { error: '目标无效' }
         state.pendingResponseQueue.shift()
-        const cardId = ctx.jueweiRepeatCardId as string | undefined
+        const cardId = ctx.lujing_zu_juewei_repeatCardId as string | undefined
         if (targetIdx === undefined || !cardId) return
         const card = state.discard.find(c => c.id === cardId)
             ?? state.generals.flatMap(g => g.hand).find(c => c.id === cardId)
@@ -500,7 +507,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
                 description: `弃置${cnt}张牌（花色均不相同则视为对濒死角色使用【桃】）`,
                 count: cnt, mode: 'discard',
                 chenqingDyingIndex: ctx.chenqingDyingIndex,
-                chenqingOwnerIndex: selfIdx,
+                caiwenji_sp_chenqing_ownerIndex: selfIdx,
             },
         })
         return
@@ -516,7 +523,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action !== 'confirm' || !chosen) return
         handleUseCardImpl(state, general.playerId, {
-            cardId: ctx.moshiCardId as string,
+            cardId: ctx.caiwenji_sp_moshi_cardId as string,
             targetIndices: [targetIdx as number],
         } as C2S_UseCard)
         pushNextMoshiStage(state, general, (ctx.moshiStage as number) ?? 0)
@@ -629,11 +636,11 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         if (!picked) return { error: '请选择一张装备牌' }
         const removed = removeCardFromHandOrEquip(state, general, picked.id)
         if ('error' in removed) return removed
-        if (ctx.jueweiMode === 'void') {
+        if (ctx.lujing_zu_juewei_mode === 'void') {
             general.jueweiVoidCardId = String(ctx.jueweiCardId)
             addLog(state, `【${getGeneralName(general)}】【绝围】弃置${cardFullName(picked)}，令此牌无效`)
         } else {
-            general.jueweiRepeatCardId = String(ctx.jueweiCardId)
+            general.lujing_zu_juewei_repeatCardId = String(ctx.jueweiCardId)
             general.jueweiRepeatTargets = (ctx.jueweiTargetIndices as number[] | undefined) ?? []
             const drawn = drawForGeneral(state, general, 1)
             general.hand.push(...drawn)
@@ -675,7 +682,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const owner = state.generals[(ctx.bolongOwnerIndex as number) ?? -1]
+        const owner = state.generals[(ctx.wangling_zu_bolong_ownerIndex as number) ?? -1]
         if (!owner?.alive) return
         if (action === 'pay') {
             const need = owner.hand.length
@@ -695,7 +702,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             count: 1,
             mode: 'give',
             candidateCardIds: owner.hand.map(c => c.id),
-            extra: { bolongTargetIndex: state.generals.indexOf(general) },
+            extra: { wangling_zu_bolong_targetIndex: state.generals.indexOf(general) },
         })
         return
     },
@@ -718,7 +725,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
                     { action: 'give', label: '令其交给你一张牌，然后其视为对你使用雷【杀】' },
                     { action: 'pay', label: `交给他${general.hand.length}张牌，然后你视为对他使用【酒】` },
                 ],
-                bolongOwnerIndex: state.generals.indexOf(general),
+                wangling_zu_bolong_ownerIndex: state.generals.indexOf(general),
             },
         })
         return
@@ -730,7 +737,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const cardId = (data.cardId as string | undefined)
             ?? (data.cardIds as string[] | undefined)?.[0]
         if (!cardId) return
-        const targetIdx = (ctx.bolongTargetIndex as number) ?? -1
+        const targetIdx = (ctx.wangling_zu_bolong_targetIndex as number) ?? -1
         const target = state.generals[targetIdx]
         if (!target?.alive) return
         const removed = detachCardFromHandOrEquip(state, general, cardId)

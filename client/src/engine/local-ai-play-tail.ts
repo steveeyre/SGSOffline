@@ -88,7 +88,7 @@ import { generalHasSkillMaybe as knowsSkill, skillBlockedReason, skillKingdomAll
 import './pending-context'
 import { beginDecision, endDecision } from './ai-audit'
 import { activeTeachTable, isTeachComplex, teachAdjustment } from './ai-teach'
-import { applyPatchToOptions, experimentOn, forcedPlayRule, noteExperiment, noteThresholdDecision, thresholdFor } from './ai-variant'
+import { applyPatchToOptions, experimentOn, forcedPlayRule, noteExperiment, noteThresholdDecision, thresholdFor, thresholdVerdictChanged } from './ai-variant'
 import {
     EQUIP_SLOTS,
     blockedByKongcheng,
@@ -758,7 +758,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         const dsFoe = [...enemies]
             .filter(({ g }) => g.hand.length > 0)
             .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
-        if (active.daoshuPhaseKey !== dsKey && dsFoe) {
+        if (active.jianggan_daoshu_phaseKey !== dsKey && dsFoe) {
             offer('skill:daoshu', 38, ['control'], () => useSkill('jianggan_daoshu'), skillAction('jianggan_daoshu'))
         }
     }
@@ -841,6 +841,12 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         ? Math.max(0, PASS_SCORE - handOverflow * 6)
         : PASS_SCORE + slackBias - kongchengPressure
     const passScore = thresholdFor(dc, 'PASS_SCORE', basePass)
+    // 记账必须放在早退之前：抬高门槛时 viableActions 会直接空掉、走不到后面的门槛段，
+    // 「提高门槛」于是成为永远记不到命中的结构性盲区（pass-up 实验就是这么被读成「没生效」的）。
+    if (dc && passScore !== basePass) {
+        const topScore = candidates.reduce((best, option) => Math.max(best, option.score), -Infinity)
+        if (thresholdVerdictChanged(basePass, passScore, topScore)) noteThresholdDecision('PASS_SCORE')
+    }
     const viable = viableActions(candidates, passScore)
     if (viable.length === 0) {
         endDecision(dc, 'play', 'PASS', candidateRecords, { reason: 'no-viable', plan: null })
@@ -867,11 +873,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         if (at >= 0) ranked.unshift(...ranked.splice(at, 1))
         else ranked.unshift({ option: forcedOption, final: forcedOption.score })
     }
-    // 门槛真正改变结论时才算「生效」：有候选够过门槛却被拦下，或本不够而被放行。
-    if (dc && passScore !== basePass) {
-        const topScore = candidates.reduce((best, option) => Math.max(best, option.score), -Infinity)
-        if ((topScore < basePass) !== (topScore < passScore)) noteThresholdDecision('PASS_SCORE')
-    }
+    // 门槛真正改变结论时才算「生效」——已在上面与 viableActions 同点记账，这里不再重复。
     // 前瞻只在“规则分看不出高下”时介入：对并列的高影响候选采样若干未知世界，
     // 用真实 AI 推进几步后按兵力/手牌/主公血量裁决。分差明显时仍以规则分为准，
     // 避免一次有偏采样推翻整体策略。

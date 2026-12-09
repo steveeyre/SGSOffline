@@ -34,6 +34,9 @@
 | AI | [ai-strength-roadmap.md](design/ai-strength-roadmap.md) | AI 强度阶梯：Elo 尺子、P0–P6 阶段、跨领域方案取舍与验收口径 |
 | 数据 | [data-position-score.md](design/data-position-score.md) | 位置评分体系（十维标签 → 13 个座位权重） |
 | 数据 | [data-general-calibration.md](design/data-general-calibration.md) | 武将标签校准口径（自对弈观测值，不自动改表） |
+| 数据 | [data-pending-context.md](design/data-pending-context.md) | 待响应上下文的归属命名规则、存量基线与前缀断言 |
+| 数据 | [data-context-taxonomy.md](design/data-context-taxonomy.md) | 待还字段的语义分类（角色/素材/数量/进度/候选/快照/标记/开关）与命名模板 |
+| 数据 | [data-context-stages.md](design/data-context-stages.md) | 待响应字段的三个出现位置（询问/结算/续跑）与改名注意事项 |
 | 模式 | [mode-roguelike-spire.md](design/mode-roguelike-spire.md) | 爬塔模式设计稿 |
 | 模式 | [mode-roguelike-tower-defense.md](design/mode-roguelike-tower-defense.md) | 塔防模式设计稿（波次表 + 星级 + 牵制值，已接线到 TowerDefense 页面） |
 | 模式 | [mode-oddity.md](design/mode-oddity.md) | 奇技模式（斗地主 / 欢乐成双） |

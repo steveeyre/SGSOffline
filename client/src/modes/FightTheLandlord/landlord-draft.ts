@@ -1,5 +1,5 @@
 import { GeneralDefinition, Faction, GameState } from 'sgsoffline-shared'
-import { GENERALS, getGeneralPool } from '../../engine/generals'
+import { GENERALS, getGeneralPool, type GeneralPoolVersion } from '../../engine/generals'
 import { draftScore, setDraftTrace } from '../../engine/local-ai'
 import { drawOddities, pickOddity } from '../../engine/oddity'
 import { shuffleInPlace } from '../../engine/rng'
@@ -8,23 +8,32 @@ import { landlordSlotOfSeat, type TagSlot } from '../../engine/tag-score'
 /** 斗地主模式剔除的武将（当前无：文聘-竞、诸葛瑾已并入本模式） */
 export const LANDLORD_EXCLUDED_GENERAL_IDS: string[] = []
 
-/** 斗地主武将池：乱斗池 */
-export function getLandlordGeneralPool(): GeneralDefinition[] {
-    return getGeneralPool('brawl').filter((g) => !LANDLORD_EXCLUDED_GENERAL_IDS.includes(g.id))
+/** 斗地主默认武将池（不传池时沿用乱斗池，自对弈与脚本口径不变） */
+export const LANDLORD_DEFAULT_POOL: GeneralPoolVersion = 'brawl'
+
+/** 斗地主武将池：本局池（大厅可切） */
+export function getLandlordGeneralPool(
+    version: GeneralPoolVersion = LANDLORD_DEFAULT_POOL,
+): GeneralDefinition[] {
+    return getGeneralPool(version).filter((g) => !LANDLORD_EXCLUDED_GENERAL_IDS.includes(g.id))
 }
 
 /** 点将候选顺序：与 generals.ts 中 GENERALS 的定义顺序一致 */
 const GENERAL_ORDER = new Map(GENERALS.map((g, i) => [g.id, i]))
 
 /** 点将池：模式全池按 GENERALS 定义顺序排列 */
-export function getLandlordPointPickPool(): GeneralDefinition[] {
-    return getLandlordGeneralPool()
+export function getLandlordPointPickPool(
+    version: GeneralPoolVersion = LANDLORD_DEFAULT_POOL,
+): GeneralDefinition[] {
+    return getLandlordGeneralPool(version)
         .sort((a, b) => (GENERAL_ORDER.get(a.id) ?? 0) - (GENERAL_ORDER.get(b.id) ?? 0))
 }
 
 /** 洗牌后发三池：地主 6、农民一 5、农民二 5，互不重复 */
-export function buildLandlordPools(): GeneralDefinition[][] {
-    const shuffled = shuffleInPlace([...getLandlordGeneralPool()])
+export function buildLandlordPools(
+    version: GeneralPoolVersion = LANDLORD_DEFAULT_POOL,
+): GeneralDefinition[][] {
+    const shuffled = shuffleInPlace([...getLandlordGeneralPool(version)])
     return [shuffled.slice(0, 6), shuffled.slice(6, 11), shuffled.slice(11, 16)]
 }
 
@@ -79,6 +88,7 @@ export function aiLandlordDraft(state: GameState, onAllPicked?: () => void): boo
     const pick = state.landlordPick
     if (!pick) return false
     const humanSide = state.landlordHumanSide ?? 'landlord'
+    const poolVersion = state.poolVersion ?? LANDLORD_DEFAULT_POOL
     const seats = [0, 1, 2].filter((i) =>
         pick.picked[i] === null && (i === 0 ? humanSide === 'farmers' : humanSide === 'landlord'))
     if (seats.length === 0) return false
@@ -87,7 +97,7 @@ export function aiLandlordDraft(state: GameState, onAllPicked?: () => void): boo
     const allyPicked: GeneralDefinition[] = pick.picked
         .map((id, i) => (id
             ? pick.pools[i].find((g) => g.id === id)
-                ?? getLandlordPointPickPool().find((g) => g.id === id)
+                ?? getLandlordPointPickPool(poolVersion).find((g) => g.id === id)
             : undefined))
         .filter((g): g is GeneralDefinition => !!g)
     const takenIds = new Set(pick.picked.filter((id): id is string => !!id))
@@ -96,7 +106,7 @@ export function aiLandlordDraft(state: GameState, onAllPicked?: () => void): boo
         const available = pick.pools[i].filter((g) => !takenIds.has(g.id))
         const pool = available.length > 0
             ? available
-            : getLandlordPointPickPool().filter((g) => !takenIds.has(g.id))
+            : getLandlordPointPickPool(poolVersion).filter((g) => !takenIds.has(g.id))
         const seatBonus = i === 0 ? landlordSeatBonus : undefined
         // 地主 / 农民先动 / 农民后动 三个席位各用表内对应权重
         const seatSlot = landlordSlotOfSeat(i)

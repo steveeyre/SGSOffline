@@ -284,7 +284,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_fangzhu', 
         // 被放逐的角色二选一：摸X张牌并翻面 / 弃X张牌并失去1点体力
         state.pendingResponseQueue.shift()
         const lost = Math.max(0, (ctx.fangzhuLost as number) ?? 0)
-        const ownerIndex = (ctx.fangzhuOwnerIndex as number) ?? -1
+        const ownerIndex = (ctx.caopi_jie_fangzhu_ownerIndex as number) ?? -1
         const owner = state.generals[ownerIndex]
         if (action === 'discard') {
             let dropped = 0
@@ -346,7 +346,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caopi_jie_fangzhu', ((s
             ],
             fangzhuStage: 'choice',
             fangzhuLost: lost,
-            fangzhuOwnerIndex: indexOfGeneral(state, general),
+            caopi_jie_fangzhu_ownerIndex: indexOfGeneral(state, general),
         },
     })
     addLog(state, `【${getGeneralName(general)}】【放逐】选择【${getGeneralName(victim)}】`)
@@ -384,7 +384,7 @@ export function maybeCaopiXingshangOnDeath(state: GameState, dying: GeneralInsta
                 options,
                 xingshangTargetIndex: indexOfGeneral(state, dying),
                 // 阵亡流程在询问排进队列后就把牌推进弃牌堆，这里记下 id 供结算时找回来
-                xingshangCardIds: deadAreaCards(dying).map(c => c.id),
+                caopi_jie_xingshang_cardIds: deadAreaCards(dying).map(c => c.id),
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可发动【行殇】`)
@@ -403,7 +403,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_xingshang'
     if (action !== 'take') return
     const dying = state.generals[(ctx.xingshangTargetIndex as number) ?? -1]
     if (!dying) return
-    const ids = (ctx.xingshangCardIds as string[] | undefined)
+    const ids = (ctx.caopi_jie_xingshang_cardIds as string[] | undefined)
         ?? deadAreaCards(dying).map(c => c.id)
     const kept: Card[] = []
     for (const id of ids) {

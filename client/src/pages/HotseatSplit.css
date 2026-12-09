@@ -126,7 +126,7 @@
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.22);
     box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
-    transition: background 0.2s, box-shadow 0.2s;
+    transition: background var(--t2), box-shadow var(--t2);
 }
 
 .hotseat-split[data-axis='x'] .hotseat-grip::before { width: 6px; height: 56px; }

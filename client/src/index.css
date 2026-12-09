@@ -68,49 +68,49 @@ body::before {
 .h-full { height: 100%; }
 .text-center { text-align: center; }
 
-/* ── 按钮：纸签 ── */
+/* ── 按钮：深色承托（案面亮、按钮深，靠金线交代边界）── */
 .btn {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 16px;
-  border: 1px solid var(--color-border-light);
-  border-radius: 3px;
+  padding: 7px 16px;
+  border: 1px solid var(--line-900);
+  border-radius: var(--radius-1);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 46%),
-    linear-gradient(180deg, var(--paper-50) 0%, var(--paper-200) 60%, var(--paper-300) 100%);
-  color: var(--ink-700);
+    linear-gradient(180deg, rgba(255, 244, 216, 0.12) 0%, rgba(255, 244, 216, 0) 48%),
+    linear-gradient(180deg, rgba(52, 44, 34, 0.96) 0%, rgba(26, 21, 16, 0.97) 100%);
+  color: var(--paper-100);
   font-family: var(--font-ui);
   font-size: var(--text-14);
   letter-spacing: 1px;
   cursor: pointer;
-  transition: color var(--transition), border-color var(--transition), box-shadow var(--transition),
-    background var(--transition), transform 0.12s ease;
+  transition: color var(--t0) var(--ease-out), border-color var(--t1) var(--ease-out),
+    box-shadow var(--t2) var(--ease-spring), background var(--t2) var(--ease-spring),
+    transform var(--t1) var(--ease-spring);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0 rgba(120, 96, 52, 0.18),
-    0 1px 3px rgba(70, 52, 22, 0.22);
+    inset 0 1px 0 rgba(255, 236, 200, 0.18),
+    0 1px 3px rgba(20, 14, 8, 0.30);
 }
 
-/* 内描边 + 按压墨晕：按下时从中心晕开，松手淡出 */
+/* 内描边 + 按压光晕：按下时从中心晕开，松手淡出 */
 .btn::before {
   content: '';
   position: absolute;
   inset: 2px;
-  border: 1px solid var(--edge-dim);
-  border-radius: 2px;
+  border: 1px solid rgba(255, 226, 180, 0.14);
+  border-radius: var(--radius-1);
   pointer-events: none;
   background: radial-gradient(118% 118% at 50% 46%,
-    rgba(95, 79, 46, 0.22) 0%, rgba(95, 79, 46, 0.07) 54%, transparent 72%);
+    rgba(255, 226, 180, 0.22) 0%, rgba(255, 226, 180, 0.06) 54%, transparent 72%);
   opacity: 0;
   transform: scale(0.62);
-  transition: opacity 0.16s ease, transform 0.22s ease;
+  transition: opacity var(--t1) var(--ease-out), transform var(--t2) var(--ease-spring);
 }
 
-/* 纸纤维噪点：避免按钮表面是纯色渐变 */
+/* 表面颗粒：深底上用 overlay，避免纯渐变显得像塑料 */
 .btn::after {
   content: '';
   position: absolute;
@@ -118,26 +118,26 @@ body::before {
   border-radius: inherit;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 140px 140px;
-  opacity: 0.15;
-  mix-blend-mode: multiply;
+  opacity: 0.10;
+  mix-blend-mode: overlay;
   pointer-events: none;
 }
 
 .btn:hover:not(:disabled) {
-  color: var(--ink-900);
-  border-color: var(--edge-strong);
+  color: var(--paper-pure);
+  border-color: var(--gold-500);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 48%),
-    linear-gradient(180deg, var(--paper-50) 0%, var(--paper-150) 60%, var(--paper-250) 100%);
+    linear-gradient(180deg, rgba(255, 244, 216, 0.18) 0%, rgba(255, 244, 216, 0) 48%),
+    linear-gradient(180deg, rgba(68, 58, 44, 0.96) 0%, rgba(34, 28, 21, 0.97) 100%);
   transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 var(--paper-pure),
-    0 2px 8px rgba(70, 52, 22, 0.28);
+    inset 0 1px 0 rgba(255, 240, 210, 0.24),
+    0 2px 8px rgba(20, 14, 8, 0.34);
 }
 
 .btn:active:not(:disabled) {
   transform: translateY(1px) scale(0.995);
-  box-shadow: inset 0 2px 5px rgba(90, 70, 35, 0.28);
+  box-shadow: inset 0 2px 5px rgba(10, 8, 4, 0.45);
 }
 
 .btn:active:not(:disabled)::before {
@@ -159,13 +159,14 @@ body::before {
 }
 
 .btn-primary {
-  border-color: var(--vermilion-700);
+  border-color: var(--gold-500);
   background:
     linear-gradient(180deg, rgba(255, 220, 205, 0.30) 0%, rgba(255, 220, 205, 0) 50%),
-    linear-gradient(180deg, var(--vermilion-500) 0%, var(--vermilion-700) 62%, var(--vermilion-700) 100%);
+    linear-gradient(180deg, var(--vermilion-500) 0%, var(--vermilion-600) 62%, var(--vermilion-700) 100%);
   color: var(--paper-50);
   box-shadow:
     inset 0 1px 0 rgba(255, 210, 190, 0.40),
+    inset 0 0 0 1px rgba(232, 192, 90, 0.22),
     0 2px 8px rgba(120, 34, 22, 0.35);
 }
 
@@ -181,20 +182,20 @@ body::before {
 }
 
 .btn-secondary {
-  border-color: var(--indigo-500);
+  border-color: var(--indigo-600);
   background:
-    linear-gradient(180deg, rgba(200, 228, 240, 0.28) 0%, rgba(200, 228, 240, 0) 50%),
+    linear-gradient(180deg, rgba(200, 228, 240, 0.18) 0%, rgba(200, 228, 240, 0) 50%),
     linear-gradient(180deg, var(--indigo-500) 0%, var(--indigo-600) 62%, var(--indigo-700) 100%);
-  color: var(--paper-pure);
+  color: var(--paper-50);
   box-shadow:
-    inset 0 1px 0 rgba(200, 230, 244, 0.30),
-    0 2px 8px rgba(38, 64, 76, 0.30);
+    inset 0 1px 0 rgba(200, 230, 244, 0.26),
+    0 2px 8px rgba(20, 30, 38, 0.30);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  border-color: var(--indigo-700);
+  border-color: var(--gold-500);
   background:
-    linear-gradient(180deg, rgba(210, 236, 246, 0.34) 0%, rgba(210, 236, 246, 0) 52%),
+    linear-gradient(180deg, rgba(210, 236, 246, 0.26) 0%, rgba(210, 236, 246, 0) 52%),
     linear-gradient(180deg, var(--indigo-400) 0%, var(--indigo-500) 62%, var(--indigo-700) 100%);
   color: var(--paper-pure);
 }
@@ -302,7 +303,7 @@ body::before {
 .hp-bar-fill {
   height: 100%;
   border-radius: 3px;
-  transition: width 0.3s ease;
+  transition: width var(--t3) ease;
 }
 
 .hp-bar-fill.full     { background: linear-gradient(180deg, var(--hp-full), var(--jade-600)); }
@@ -328,7 +329,7 @@ body::before {
         inset 0 0 0 1px rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(10px);
     pointer-events: none;
-    animation: tooltipFadeIn 0.2s ease;
+    animation: tooltipFadeIn var(--t2) ease;
     font-family: var(--font-ui);
 }
 
@@ -376,7 +377,7 @@ body::before {
 .game-page,
 .gameover-page,
 .review-page {
-    animation: pageIn 0.28s ease-out backwards;
+    animation: pageIn var(--t3) ease-out backwards;
 }
 
 html[data-fx="0"] .lobby-page,
@@ -394,5 +395,18 @@ html[data-fx="0"] .review-page {
     .gameover-page,
     .review-page {
         animation: none;
+    }
+}
+
+/* 系统级「减少动态效果」的兜底：不需要每个组件各写一遍。
+   只压时长与循环次数，不改任何视觉状态——关闭动效后界面仍然是最终样子。 */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

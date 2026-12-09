@@ -236,7 +236,7 @@ console.log('[孟获 / 族钟琰 / 张芝]')
     zz.hp = zz.maxHp - 1
     handleRespond(s, zz.playerId, { action: 'peach' } as any)
     check('笔心：当【桃】使用后回复 1 点体力', zz.hp === zz.maxHp, zz.hp)
-    check('洗墨：第一次发动后 stage=1', zz.bixinStage === 1, zz.bixinStage)
+    check('洗墨：第一次发动后 stage=1', zz.zhangzhi_bixin_stage === 1, zz.zhangzhi_bixin_stage)
 
     // 同类别每局限一次
     s.pendingResponseQueue = []
@@ -253,7 +253,7 @@ console.log('[孟获 / 族钟琰 / 张芝]')
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 3
     const zz = s.generals[3]
-    zz.bixinStage = 2
+    zz.zhangzhi_bixin_stage = 2
     zz.acquiredSkills = [XIMUO]
     zz.hand = [card('bx-x', BasicCardName.ATTACK, CardSuit.SPADE, 8)]
     s.deck = [card('bx-y', BasicCardName.ATTACK, CardSuit.HEART, 9)]
@@ -263,7 +263,7 @@ console.log('[孟获 / 族钟琰 / 张芝]')
         ask?.targetGeneralIndex)
     handleRespond(s, zz.playerId, { action: 'basic' } as any)
     if (findPending(s, `${BIXIN}_basic`)) handleRespond(s, zz.playerId, { action: 'decline' } as any)
-    check('洗墨：第三次发动后进入 stage=3', zz.bixinStage === 3, zz.bixinStage)
+    check('洗墨：第三次发动后进入 stage=3', zz.zhangzhi_bixin_stage === 3, zz.zhangzhi_bixin_stage)
     check('洗墨：stage=3 时失去洗墨、获得飞白',
         !(zz.acquiredSkills ?? []).includes(XIMUO) && (zz.acquiredSkills ?? []).includes(FEIBAI),
         zz.acquiredSkills)

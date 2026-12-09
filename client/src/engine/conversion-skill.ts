@@ -17,8 +17,8 @@ export interface ConversionStateHolder {
     chigangYang?: boolean
     jiexuanYang?: boolean
     miaoyanYang?: boolean
-    weifengYang?: boolean
-    congfengYang?: boolean
+    zhangliao_xing_weifeng_yang?: boolean
+    luxun_sp_congfeng_yang?: boolean
     juzhanYang?: boolean
     shenshiYin?: boolean
     /// 观骨（族钟琰）/ 飞白（张芝）
@@ -37,8 +37,8 @@ const CONVERSION_READERS: Record<string, YangReader> = {
     sunquan_shen_chigang: (g) => g.chigangYang !== false,
     wangyun_zu_jiexuan: (g) => g.jiexuanYang !== false,
     wangguan_miaoyan: (g) => g.miaoyanYang !== false,
-    zhangliao_xing_weifeng: (g) => g.weifengYang !== false,
-    luxun_sp_congfeng: (g) => g.congfengYang !== false,
+    zhangliao_xing_weifeng: (g) => g.zhangliao_xing_weifeng_yang !== false,
+    luxun_sp_congfeng: (g) => g.luxun_sp_congfeng_yang !== false,
     yanyan_juzhan: (g) => g.juzhanYang !== false,
     kuailiang_shenshi: (g) => g.shenshiYin !== true,
     zhongyan_zu_guangu: (g) => g.guanguYang !== false,

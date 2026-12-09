@@ -190,8 +190,8 @@ export function maybeHanyong(
                 { action: 'damage', label: '令此牌造成的伤害+1' },
                 { action: 'beishui', label: '背水：两项都执行并获1枚“燃”' },
             ],
-            hanyongCardId: card.id,
-            hanyongTargetCount: living.length,
+            wutugu_hanyong_cardId: card.id,
+            wutugu_hanyong_targetCount: living.length,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【悍勇】（${cardFullName(card)}）`)
@@ -208,8 +208,8 @@ function finalizeHanyong(
     ctx: Record<string, unknown>,
 ): void {
     state.pendingResponseQueue.shift()
-    const cardId = String(ctx.hanyongCardId ?? '')
-    const targetCount = Math.max(1, (ctx.hanyongTargetCount as number) ?? 1)
+    const cardId = String(ctx.wutugu_hanyong_cardId ?? '')
+    const targetCount = Math.max(1, (ctx.wutugu_hanyong_targetCount as number) ?? 1)
     if (action === 'decline' || !cardId) return
     const card = findCardAnywhere(state, cardId) ?? virtualCardRegistry.get(cardId)
     const drawTwo = action === 'draw' || action === 'beishui'
@@ -274,9 +274,9 @@ export function maybeQiaoduiOnUse(
             skillId: QIAODUI,
             skillName: '巧对',
             description: '交给一名其他角色至多两张牌，令此牌额外结算一次',
-            qiaoduiCardId: card.id,
-            qiaoduiTargets: others,
-            qiaoduiKind: 'extra',
+            huangquan_mou_qiaodui_cardId: card.id,
+            huangquan_mou_qiaodui_targets: others,
+            huangquan_mou_qiaodui_kind: 'extra',
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【巧对】（${cardFullName(card)}额外结算一次）`)
@@ -301,9 +301,9 @@ export function maybeQiaoduiIncoming(
                 skillId: QIAODUI,
                 skillName: '巧对',
                 description: '交给一名其他角色至多两张牌，令此牌无效',
-                qiaoduiCardId: card.id,
-                qiaoduiTargets: [],
-                qiaoduiKind: 'void',
+                huangquan_mou_qiaodui_cardId: card.id,
+                huangquan_mou_qiaodui_targets: [],
+                huangquan_mou_qiaodui_kind: 'void',
             },
         })
         addLog(state, `【${getGeneralName(target)}】可发动【巧对】（令${cardFullName(card)}无效）`)
@@ -314,8 +314,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QIAODUI, ((state, gen
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline' || !general.alive) return
-    const cardId = String(ctx.qiaoduiCardId ?? '')
-    const kind = String(ctx.qiaoduiKind ?? 'extra')
+    const cardId = String(ctx.huangquan_mou_qiaodui_cardId ?? '')
+    const kind = String(ctx.huangquan_mou_qiaodui_kind ?? 'extra')
     const others = state.generals
         .map((g, idx) => ({ g, idx }))
         .filter(({ g }) => g.alive && g !== general)
@@ -323,7 +323,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QIAODUI, ((state, gen
     if (others.length === 0 || !cardId) return
     general.qiaoduiPendingCardId = cardId
     general.qiaoduiPendingKind = kind
-    general.qiaoduiPendingTargets = (ctx.qiaoduiTargets as number[] | undefined) ?? []
+    general.qiaoduiPendingTargets = (ctx.huangquan_mou_qiaodui_targets as number[] | undefined) ?? []
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: indexOfGeneral(state, general),
@@ -438,9 +438,9 @@ registerGiveCardsHook((state, giver, receiver, cards, _skillId) => {
                 ...(canReturn ? [{ action: 'return', label: `交回${count}张牌（不含其本回合刚给你的牌）` }] : []),
                 { action: 'draw', label: `令其摸${count}张牌` },
             ],
-            tuichengGiverIndex: indexOfGeneral(state, giver),
-            tuichengCount: count,
-            tuichengExcluded: excluded,
+            huangquan_mou_tuicheng_giverIndex: indexOfGeneral(state, giver),
+            huangquan_mou_tuicheng_count: count,
+            huangquan_mou_tuicheng_excluded: excluded,
         },
     })
     addLog(state, `【${getGeneralName(receiver)}】因【推诚】可交回${count}张牌或令【${getGeneralName(giver)}】摸${count}张牌`)
@@ -449,10 +449,10 @@ registerGiveCardsHook((state, giver, receiver, cards, _skillId) => {
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUICHENG, ((state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const giver = state.generals[(ctx.tuichengGiverIndex as number) ?? -1]
-    const count = Math.max(0, (ctx.tuichengCount as number) ?? 0)
+    const giver = state.generals[(ctx.huangquan_mou_tuicheng_giverIndex as number) ?? -1]
+    const count = Math.max(0, (ctx.huangquan_mou_tuicheng_count as number) ?? 0)
     if (!giver?.alive || count <= 0) return
-    const excluded = (ctx.tuichengExcluded as string[] | undefined) ?? []
+    const excluded = (ctx.huangquan_mou_tuicheng_excluded as string[] | undefined) ?? []
     const action = String(data.action ?? '')
     const returnable = general.hand.filter(c => !excluded.includes(c.id))
     if (action !== 'return' || returnable.length < count) {
@@ -472,15 +472,15 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUICHENG, ((state, ge
             count,
             exactCount: true,
             candidateCardIds: returnable.map(c => c.id),
-            tuichengGiverIndex: indexOfGeneral(state, giver),
+            huangquan_mou_tuicheng_giverIndex: indexOfGeneral(state, giver),
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, TUICHENG_PICK, ((state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const giver = state.generals[(ctx.tuichengGiverIndex as number) ?? -1]
-    const count = Math.max(0, (ctx.tuichengCount as number | undefined) ?? (ctx.count as number | undefined) ?? 0)
+    const giver = state.generals[(ctx.huangquan_mou_tuicheng_giverIndex as number) ?? -1]
+    const count = Math.max(0, (ctx.huangquan_mou_tuicheng_count as number | undefined) ?? (ctx.count as number | undefined) ?? 0)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? [])]
     if (ids.length !== count) return { error: `需要交回${count}张牌（当前选了${ids.length}张）` }
     if (!giver?.alive) return
@@ -554,7 +554,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, QINGJUE, ((state, general, _
             skillName: '清绝',
             description: `选择一名其他角色，把这${cards.length}张牌交给他`,
             candidateIndices: others,
-            qingjueCardIds: cards.map(c => c.id),
+            xunshi_zu_qingjue_cardIds: cards.map(c => c.id),
         },
     })
 }) as ResponseHandler)
@@ -563,7 +563,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, QINGJUE, ((state, genera
     const ctx = pendingCtx(pending)
     const targetIdx = data.targetIndex as number | undefined
     const receiver = targetIdx !== undefined ? state.generals[targetIdx] : undefined
-    const ids = (ctx.qingjueCardIds as string[] | undefined) ?? []
+    const ids = (ctx.xunshi_zu_qingjue_cardIds as string[] | undefined) ?? []
     state.pendingResponseQueue.shift()
     const cards: Card[] = []
     for (const id of ids) {

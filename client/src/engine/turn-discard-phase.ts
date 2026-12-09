@@ -487,8 +487,8 @@ function askLuyushengRunwei(state: GameState, general: GeneralInstance): boolean
                 { action: 'discard', label: '令其弃置一张牌，其本阶段手牌上限+1' },
                 { action: 'decline', label: '不发动' },
             ],
-            runweiTargetIndex: state.generals.indexOf(general),
-            runweiOwnerIndex: state.generals.indexOf(owner),
+            luyusheng_runwei_targetIndex: state.generals.indexOf(general),
+            luyusheng_runwei_ownerIndex: state.generals.indexOf(owner),
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【润微】（目标【${getGeneralName(general)}】）`)
@@ -497,9 +497,9 @@ function askLuyushengRunwei(state: GameState, general: GeneralInstance): boolean
 
 const confirmLuyushengRunwei: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const targetIdx = (ctx.runweiTargetIndex as number | undefined) ?? -1
+    const targetIdx = (ctx.luyusheng_runwei_targetIndex as number | undefined) ?? -1
     const target = state.generals[targetIdx]
-    const ownerIdx = (ctx.runweiOwnerIndex as number | undefined) ?? -1
+    const ownerIdx = (ctx.luyusheng_runwei_ownerIndex as number | undefined) ?? -1
     const owner = state.generals[ownerIdx]
     const action = String(data.action ?? 'decline')
     if (action === 'decline' || !target?.alive || !owner?.alive) {
@@ -531,8 +531,8 @@ const confirmLuyushengRunwei: ResponseHandler = (state, general, pending, data) 
             count: 1,
             minCount: 1,
             mode: 'discard',
-            runweiTargetIndex: targetIdx,
-            runweiOwnerIndex: ownerIdx,
+            luyusheng_runwei_targetIndex: targetIdx,
+            luyusheng_runwei_ownerIndex: ownerIdx,
         },
     })
 }
@@ -546,7 +546,7 @@ const pickLuyushengRunwei: ResponseHandler = (state, general, pending, data) => 
         general.hand = general.hand.filter(c => c.id !== card.id)
         discardCardsOf(state, general, [card])
     }
-    const owner = state.generals[(ctx.runweiOwnerIndex as number | undefined) ?? -1]
+    const owner = state.generals[(ctx.luyusheng_runwei_ownerIndex as number | undefined) ?? -1]
     if (owner) luyushengRunweiApply(state, general, owner, 'discard', card)
     resumeDiscardPhase(state, general)
 }

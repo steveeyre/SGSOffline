@@ -383,7 +383,7 @@
 }
 
 .td-log span {
-    animation: td-log-in 0.18s ease-out;
+    animation: td-log-in var(--t1) ease-out;
 }
 
 /* 完整日志：默认收起，展开后按时间顺序从头读 */
@@ -442,13 +442,13 @@
 
 /* 单位出现 / 按钮按压：塔防没有逐帧动画，只补这两个瞬时反馈 */
 .td-unit {
-    animation: td-pop 0.16s ease-out;
+    animation: td-pop var(--t1) ease-out;
 }
 
 .td-card-actions button,
 .td-primary,
 .td-shop-buy {
-    transition: transform 0.1s ease, filter 0.1s ease;
+    transition: transform var(--t0) ease, filter var(--t0) ease;
 }
 
 .td-card-actions button:active,

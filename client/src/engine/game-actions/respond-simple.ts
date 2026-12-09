@@ -490,8 +490,8 @@ export function respondFireAttackShow(
         if (fireUser && hasSkill(fireUser, 'huban_huiyun')
             && fireUser.huiyunPending && fireUser.huiyunTurn === state.turnSerial) {
             fireUser.huiyunPending = false
-            fireUser.huiyunShownCardId = shownCard.id
-            fireUser.huiyunTargetIndex = state.generals.indexOf(targetGeneral)
+            fireUser.huban_huiyun_shownCardId = shownCard.id
+            fireUser.huban_huiyun_targetIndex = state.generals.indexOf(targetGeneral)
             pushHuiyunOptions(state, fireUser)
         }
         return

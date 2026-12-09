@@ -265,7 +265,7 @@ console.log('[钟琰：博览]')
         check('博览：确认后进入三选一', !(r && 'error' in r), r)
         check('博览：自己发动不失去体力', zy.hp === zy.maxHp, `${zy.hp}/${zy.maxHp}`)
         const pick = findPending(s, 'zhongyan_bolan_pick')
-        const cands = pick ? ((pendingCtx(pick).bolanCandidates as string[] | undefined) ?? []) : []
+        const cands = pick ? ((pendingCtx(pick).zhongyan_bolan_candidates as string[] | undefined) ?? []) : []
         check('博览：随机抽取三个技能', !!pick && pick.targetGeneralIndex === 3 && cands.length === 3, cands)
         if (pick) {
             const chosen = cands[1]
@@ -296,7 +296,7 @@ console.log('[钟琰：博览]')
         const pick = findPending(s, 'zhongyan_bolan_pick')
         check('博览：由钟琰选择授予的技能', !!pick && pick.targetGeneralIndex === 3, queue(s))
         if (pick) {
-            const cands = (pendingCtx(pick).bolanCandidates as string[] | undefined) ?? []
+            const cands = (pendingCtx(pick).zhongyan_bolan_candidates as string[] | undefined) ?? []
             handleRespond(s, HUMAN_PLAYER_ID, { action: cands[0] } as any)
             check('博览：技能授予当前回合角色',
                 !!cc.bolanGranted && (cc.acquiredSkills ?? []).includes(cc.bolanGranted), cc.acquiredSkills)
@@ -606,8 +606,8 @@ console.log('[周不疑：十计 / 四论]')
     check('四论：准备阶段询问', slAsked && !!findPending(s, 'zhoubuyi_silun'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('四论：摸四张牌',
-        zby.hand.length === slHandBefore + 4 && zby.silunRemaining === 4,
-        { hand: zby.hand.length, remaining: zby.silunRemaining })
+        zby.hand.length === slHandBefore + 4 && zby.zhoubuyi_silun_remaining === 4,
+        { hand: zby.hand.length, remaining: zby.zhoubuyi_silun_remaining })
     const slPick = findPending(s, 'zhoubuyi_silun_pick')
     check('四论：依次选择放置的牌', !!slPick, queue(s))
     if (slPick) {
@@ -615,8 +615,8 @@ console.log('[周不疑：十计 / 四论]')
         check('四论：选择放置位置', !!findPending(s, 'zhoubuyi_silun_place'), queue(s))
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'bottom' } as any)
         check('四论：置于牌堆底并减少剩余次数',
-            s.deck.length === slDeckBefore - 4 + 1 && zby.silunRemaining === 3,
-            { deck: s.deck.length, remaining: zby.silunRemaining })
+            s.deck.length === slDeckBefore - 4 + 1 && zby.zhoubuyi_silun_remaining === 3,
+            { deck: s.deck.length, remaining: zby.zhoubuyi_silun_remaining })
     }
 }
 
@@ -977,7 +977,7 @@ console.log('[势田丰：刚鲠 / 死谏]')
     const sjOptions = sjAsk ? ((pendingCtx(sjAsk).options as { action: string }[]) ?? []) : []
     check('死谏：失去最后手牌后询问', !!sjAsk, queue(s))
     check('死谏：濒死外可选择背水',
-        sjOptions.some(o => o.action === 'beishui') && pendingCtx(sjAsk).sijianCanBeishui === true,
+        sjOptions.some(o => o.action === 'beishui') && pendingCtx(sjAsk).tianfeng_shi_sijian_canBeishui === true,
         sjOptions)
     if (sjAsk) handleRespond(s, HUMAN_PLAYER_ID, { action: 'opt1' } as any)
     const sjTarget = findPending(s, 'tianfeng_shi_sijian_target')
@@ -1202,8 +1202,8 @@ console.log('[新增武将：陆凯 / 郤正]')
     processAutoExecutePending(s)
     const danyi = findPending(s, 'xizheng_danyi')
     check('耽意：与上一张牌有相同目标时可摸牌',
-        !!danyi && pendingCtx(danyi).danyiDraw === 1,
-        danyi ? pendingCtx(danyi).danyiDraw : queue(s))
+        !!danyi && pendingCtx(danyi).xizheng_danyi_drawCount === 1,
+        danyi ? pendingCtx(danyi).xizheng_danyi_drawCount : queue(s))
     const handBefore = xz.hand.length
     const danyiRes = handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('耽意：摸相同目标数的牌', xz.hand.length === handBefore + 1,
@@ -1437,7 +1437,7 @@ console.log('[新增武将：陆凯 / 郤正]')
     s.pendingResponseQueue = [{
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: 0,
-        context: { skillId: 'xizheng_danyi', skillName: '耽意', danyiDraw: 2 },
+        context: { skillId: 'xizheng_danyi', skillName: '耽意', xizheng_danyi_drawCount: 2 },
     }]
     const before = xz.hand.length
     aiRespond(s, AI_PLAYER_ID)
@@ -2274,10 +2274,10 @@ console.log('[谋吕蒙 / 谋淳于琼 / 界荀攸奇策]')
     const zyPick = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_PICK_CARD)
     check('界荀攸：颜色不同也令伤害来源弃牌',
         !!zyPick && pendingCtx(zyPick).skillId === 'xunyou_jie_zhiyu'
-        && pendingCtx(zyPick).zhiyuAllSame === false,
+        && pendingCtx(zyPick).xunyou_jie_zhiyu_allSame === false,
         zyPick ? {
             skillId: pendingCtx(zyPick).skillId,
-            allSame: pendingCtx(zyPick).zhiyuAllSame,
+            allSame: pendingCtx(zyPick).xunyou_jie_zhiyu_allSame,
             queue: queue(s),
         } : queue(s))
     if (zyPick) {

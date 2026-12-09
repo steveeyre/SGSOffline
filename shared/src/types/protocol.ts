@@ -3,7 +3,7 @@
  * 特效与日志条目、客户端上行消息。
  */
 import { ActionUnitType, CardCategory, EquipSlot, Faction, GameMode, GamePhase, SeatRole, TurnPhase, type Card, type EquipZone } from './cards'
-import type { DeployState, GeneralPickState, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
+import type { DeployState, GeneralPickState, GeneralPoolVersion, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
 
 export interface GeneralClientView {
     generalId: string
@@ -26,6 +26,8 @@ export interface GeneralClientView {
     zhongyiCards?: Card[]
     skillsUsedThisTurn?: string[]
     usedLimitedSkills?: string[]
+    /** 强易（斗地主）：已发动过的目标座位（按目标各限一次，UI 判断可否再发动） */
+    qiangyiUsedSeats?: number[]
     /** 述志（界曹操）：被修改为限定技的技能 ID（UI 展示用） */
     shuzhiLimited?: string
     /** 本回合【杀】可指定的目标数加成（UI 选择目标用） */
@@ -136,6 +138,8 @@ export interface GameStateClientView {
     mode?: GameMode
     /** 奇技模式：选将页据此显示奇技候选与确认按钮 */
     oddityMode?: boolean
+    /** 本局武将池：斗地主 / 欢乐成双的点将池据此取范围 */
+    poolVersion?: GeneralPoolVersion
     landlordPick?: LandlordPickState
     landlordHumanSide?: 'landlord' | 'farmers'
     pairPick?: PairPickState
@@ -401,8 +405,10 @@ export interface C2S_NegateRespond {
     cardId?: string
     /** 出牌武将 index */
     generalIndex: number
-    /** 不打出实体牌、改用技能视为使用【无懈可击】（穷途 / 承启） */
+    /** 不打出实体牌、改用技能视为使用【无懈可击】（穷途 / 承启 / 盟谟） */
     skillId?: string
     /** 承启：当作【无懈可击】用的手牌（至少两张） */
     cardIds?: string[]
+    /** 盟谟：交换区域牌的对象（其手牌数必须不多于发动者） */
+    targetIndex?: number
 }

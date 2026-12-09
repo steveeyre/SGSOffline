@@ -59,7 +59,7 @@ import { handTendencyOf, type HandTendency } from './hand-tendency'
 import { lethalLine, responseOdds } from './lethal'
 import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai-determinize'
 // 旧的导出位置保持不变：checks 与批处理脚本仍从 local-ai 取这两个函数
-import { GeneralView, discardContext, discardContextDelta, enemySlashAttempts, isDodge, isPeach, isSlash, keepCtx } from './local-ai'
+import { GeneralView, discardContext, discardContextDelta, enemySlashAttempts, isDamageCardLike, isDodge, isPeach, isSlash, junkCardIds, keepCtx, surplusCardIds } from './local-ai'
 
 /**
  * 保留价值的静态底价：只由牌本身决定。
@@ -93,6 +93,13 @@ export interface KeepContext {
      * 只用于「留牌会不会自毁」的判断（空城留无懈、将来类似的空手型技能）。
      */
     teamFocus: number
+    /**
+     * 支付能不能按「本回合目标」定价（`experiments.pay_intent`，默认关）。
+     * 关着时支付路径仍是纯底价，只有爵制/制衡这类显式调用 `payCostList` 的地方走目标定价。
+     */
+    payIntent: boolean
+    /** 「废牌」判定线（xperiments.junk_line_70 时 70，否则 60） */
+    junkLine: number
 }
 
 export function buildKeepContext(state: GameState, playerId: string, selfIndex?: number): KeepContext {
@@ -151,7 +158,30 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
         allyJudgeNeedsNegate,
         qianxiPressure,
         teamFocus: selfIndex !== undefined && selfIndex >= 0 ? focusMargin(state, selfIndex) : 0,
+        payIntent: faction ? experimentOn(faction, 'pay_intent', false) : false,
+        junkLine: faction && experimentOn(faction, 'junk_line_70', false) ? 70 : 60,
     }
+}
+
+/**
+ * 牌价值的第一层：**静态底价**。只由牌本身决定，跟局面无关（桃 100 / 闪 90 / 杀 80 …）。
+ * 拆出这一层是为了让「目标修正」能被单独观测：底价相同的两张牌，修正后可以差出一个量级。
+ */
+export function keepBaseValue(card: Card): number {
+    return staticKeepValue(card)
+}
+
+/**
+ * 牌价值的第二层：**目标修正**。同一张牌在这回合值多少，取决于要达成什么：
+ * 被压着打要留闪、能斩杀要留杀与酒、满血且队里桃够时桃可以让路。
+ */
+export function keepObjectiveDelta(
+    card: Card,
+    self: GeneralView | undefined,
+    ctx: Pick<KeepContext, 'hpPressure' | 'killWindow' | 'teamPeaches'>,
+): number {
+    const base = keepBaseValue(card)
+    return applyKeepContext(base, card, self, ctx) - base
 }
 
 export function applyKeepContext(
@@ -197,7 +227,8 @@ export function keepValue(card: Card, subject?: GeneralView): number {
 }
 
 export function contextualKeepValue(card: Card, subject: GeneralView | undefined, ctx: KeepContext): number {
-    let value = applyKeepContext(staticKeepValue(card), card, subject, ctx)
+    // 两层：静态底价 + 目标修正；其后的技能/潜袭/同名衰减仍是「同目标下的细分偏好」
+    let value = keepBaseValue(card) + keepObjectiveDelta(card, subject, ctx)
     if (subject) {
         if (ctx.skillModel) {
             value += skillKeepDelta(card, subject)
@@ -238,11 +269,65 @@ export function kongchengFocusDelta(
     return sheltered ? 2 : -6
 }
 
+/**
+ * 制衡（孙权 / 界孙权）该交哪几张：废牌优先，其次「本回合目标下不值钱」的余量。
+ *
+ * 老口径只交 `keepValue < 60` 的真废牌，而底价最低就是闪电 56 / 借刀 58，等于几乎从不发动。
+ * 这里补上目标修正后的支付料（多余的桃/无懈），但**永不交当下能造成伤害的牌**：
+ * 杀、决斗、火攻、南蛮、万箭换掉就是自断这一刀。
+ */
+export function zhihengPayCards(hand: Card[], ctx: KeepContext, subject: GeneralView): string[] {
+    const keepIds = hand.filter((card) => isDamageCardLike(card)).map((card) => card.id)
+    const payIds = payCostList(hand, ctx, 3, subject, keepIds, 80).map((card) => card.id)
+    return [...new Set([...junkCardIds(hand, 3, subject), ...surplusCardIds(hand), ...payIds])].slice(0, 3)
+}
+
 export function keepValueInContext(state: GameState, playerId: string, selfIndex: number, card: Card): number {
     const ctx = buildKeepContext(state, playerId, selfIndex)
     return contextualKeepValue(card, ctx.self, ctx)
 }
 
+/**
+ * 「为某个技能支付牌」时的候选顺序：同一张牌的代价取决于这回合想干什么。
+ *
+ * 静态保留值把桃/无懈按纯价值排到最高，但只要能砍到残血敌人（`killWindow`），
+ * 多出来的防守牌就换不来这一刀的收益：留一张桃、留一张无懈就够挡关键一刀/关键锦囊，
+ * 多余的份该让位给能打出去的牌（杀、伤害锦囊）。
+ *
+ * 只有「多余的份」贬值（第 2 张起），所以不会出现「为了支付把桃交光」。
+ * 没有进攻窗口、或正被砍（`hpPressure > 0`）时不改，保留值原样返回。
+ */
+export function payCostList(
+    hand: Card[],
+    ctx: KeepContext,
+    count: number,
+    subject?: GeneralView,
+    excludeIds: string[] = [],
+    maxValue = Number.POSITIVE_INFINITY,
+): Card[] {
+    const who = subject ?? ctx.self
+    const seen = new Map<string, number>()
+    const scored = hand
+        .filter((card) => !excludeIds.includes(card.id))
+        .map((card) => {
+            const nth = (seen.get(card.name) ?? 0) + 1
+            seen.set(card.name, nth)
+            let value = contextualKeepValue(card, who, ctx)
+            if (ctx.killWindow && nth >= 2 && ctx.hpPressure === 0) {
+                if (isPeach(card)) value -= 24
+                else if (card.name === TrickCardName.NEGATE && !ctx.allyJudgeNeedsNegate) value -= 18
+            }
+            return { card, value }
+        })
+        .filter(({ value }) => value < maxValue)
+        .sort((a, b) => a.value - b.value)
+        .slice(0, Math.max(0, count))
+    return scored.map(({ card }) => card)
+}
+
 export function discardKeepDelta(state: GameState, playerId: string, selfIndex: number, card: Card): number {
     return discardContextDelta(card, discardContext(state, playerId, selfIndex))
 }
+
+
+

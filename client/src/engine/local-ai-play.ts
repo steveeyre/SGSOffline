@@ -73,7 +73,7 @@ import { killEndsGame, lethalLine, responseOdds } from './lethal'
 import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai-determinize'
 import { draftScore, predictRivalPick, scoreGeneral, scoreGeneralForRole, coreScoreOf, decidePickYield, aiDraftRaw, aiDraft } from './ai-draft'
 import type { DraftScore, RivalPickPrediction, PickYieldDecision } from './ai-draft'
-import { staticKeepValue, buildKeepContext, applyKeepContext, keepValue, contextualKeepValue, keepValueInContext, discardKeepDelta } from './ai-keep-context'
+import { staticKeepValue, buildKeepContext, applyKeepContext, keepValue, contextualKeepValue, keepValueInContext, discardKeepDelta, zhihengPayCards } from './ai-keep-context'
 import type { KeepContext } from './ai-keep-context'
 import {
     ROLLOUT_MAX_CANDIDATES, ROLLOUT_PLIES, ROLLOUT_SAMPLES, ROLLOUT_TIE_WINDOW,
@@ -131,7 +131,7 @@ import {
     respondSlashOrAoe,
 } from './ai-respond-branches'
 import { bestStealSlot, duanliangTargetLegal, isJiaozhaoSealed, jinjiuTurnsWineIntoSlash, juzhanForbiddenIndex, pickBanghuaiChoice, pickDanshouChoice, pickJiefanTarget, pickQingnangPlan, pickYijiReceiver, rendeOpportunity, selfTargetOnly, stealableEquipSlots } from './general-playbook'
-import { isSlash, isDodge, isPeach, DAMAGE_TRICK_NAMES, KILL_OFFER_KEYS, KILL_WINDOW_BOOST, isDamageCardLike, isEnemy, myGenerals, slotAlreadyMatches, isDelayedTrickInJudgeZone, equippedCards, surplusCardIds, junkCardIds, medianOf, skillAction, aiAct } from './local-ai'
+import { isSlash, isDodge, isPeach, DAMAGE_TRICK_NAMES, KILL_OFFER_KEYS, KILL_WINDOW_BOOST, isDamageCardLike, isEnemy, myGenerals, slotAlreadyMatches, isDelayedTrickInJudgeZone, equippedCards, surplusCardIds, junkCardIds, medianOf, skillAction, aiAct, enterPlayKeepContext } from './local-ai'
 import { xiangfuItemOf, xiangfuItemWanted, zhuoranQuoteScore } from './ai-quote-rules'
 
 export type PlayOption = {
@@ -153,6 +153,9 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 分支，而该分支拒绝以自己为目标，装备/无中生有这类候选必然整张作废。
     const hand = (active.hand ?? []).filter((c) => !isJiaozhaoSealed(active, c.id))
     const self = state.activeGeneralIndex
+    // 出牌阶段的 keep 上下文（`experiments.keep_ctx_play`）：让「静态底价 + 目标修正」在出牌阶段也生效，
+    // 而不是只有对牌/应答路径才看目标。开关关闭时等价于旧行为（keepCtx 保持原样）。
+    enterPlayKeepContext(state, playerId, self)
     // 惴恐 / 龙临：本回合（阶段）使用牌只能指定自己为目标。引擎只在使用牌这条
     // 通道上校验（handleUseCardImpl），技能通道不受限，所以技能不套这层拦截。
     // 判据只有「显式指定了他人」：群体锦囊的目标由引擎内部展开，targetIndices 为空时
@@ -563,10 +566,15 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             skillAction('huatuo_qingnang', [qingnangPlan.targetIndex], [qingnangPlan.cardId]))
     }
 
-    // 制衡：每换掉一张废牌都是净收益，桃/闪不参与
+    // 制衡（孙权 / 界孙权）：换掉一张牌换来一张新牌，净收益只在「付出的是真废牌」时成立。
+    // 之前只认 keepValue <= 60 的废牌，而实际底价最低就是闪电 56 / 借刀 58，等于几乎从不发动。
+    // 现在按「本回合目标」定价：能砍到残血敌人时，多余的桃（第 2 张起）与多余的无懈也可作支付料
+    // ——把防守余量换成能打出去的牌正是这类换牌技的用法；杀、闪、第一张桃仍然不碰（<80 才行）。
     const zhihengSkill = knowsSkill(active, 'sunquan_jing_zhiheng') ? 'sunquan_jing_zhiheng' : 'sunquan_zhiheng'
-    if (knowsSkill(active, zhihengSkill) && !onceUsed(zhihengSkill)) {
-        const paid = [...new Set([...junkCardIds(hand, 3, active), ...surplusCardIds(hand)])].slice(0, 3)
+    const zhPile = state.discard.filter((c) => c.discardTurn === state.turnSerial).length
+    if (knowsSkill(active, zhihengSkill) && !onceUsed(zhihengSkill) && hand.length !== zhPile) {
+        const zctx = buildKeepContext(state, playerId, self)
+        const paid = zhihengPayCards(hand, zctx, active)
         if (paid.length > 0) {
             offer('skill:zhiheng', 52 + paid.length * 8, ['value'],
                 () => useSkill(zhihengSkill, [], paid))
@@ -1300,15 +1308,15 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 () => useSkill('dianwei_jie_qiangxi', [qiangxiTarget.index], paidIds))
         }
     }
-    // 强易（斗地主地主技）：整局一次，换走敌方一张手牌再还一张废牌
-    if (knowsSkill(active, 'doudizhu_qiangyi') && state.mode === GameMode.DOUDIZHU
-        && !(active.usedLimitedSkills ?? []).includes('doudizhu_qiangyi')) {
+    // 强易（斗地主地主技）：对每名其他角色各一次，换走敌方一张手牌再还一张废牌
+    if (knowsSkill(active, 'doudizhu_qiangyi') && state.mode === GameMode.DOUDIZHU) {
+        const qyUsedSeats = active.qiangyiUsedSeats ?? []
         const qyVictim = enemies
-            .filter(({ g }) => g.hand.length > 0)
+            .filter(({ g, index }) => g.hand.length > 0 && !qyUsedSeats.includes(index))
             .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
         const qyGive = [...hand].filter(c => keepValue(c) <= 70)
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
-        // 整局限一次，早用早收益：换牌不消耗出【杀】次数，手牌越多的敌人越值得换
+        // 每个目标各限一次：换牌不消耗出【杀】次数，手牌越多的敌人越值得换
         if (qyVictim && qyGive) {
             offer('skill:doudizhu_qiangyi', 64 + (qyVictim.g.hand.length >= 4 ? 4 : 0), ['control', 'value'],
                 () => useSkill('doudizhu_qiangyi', [qyVictim.index]), skillAction('doudizhu_qiangyi', [qyVictim.index]))
@@ -1450,16 +1458,8 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             skillAction('buzhi_dingpan', [dpTarget.index], []))
         }
     }
-    // 斩钉（族吴班）：手里有废牌、够得到敌人时，把废牌转换成【杀】
-    if (knowsSkill(active, 'wuban_zu_zhanding') && hand.length > 0) {
-        const zdTarget = enemies.find(({ g }) => getAttackRange(active, g, state.generals).inRange)
-        const zdJunk = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
-        if (zdTarget && zdJunk && keepValue(zdJunk) <= 8) {
-            offer('skill:zhanding', 30, ['burst'], () =>
-                useSkill('wuban_zu_zhanding', [zdTarget.index], [zdJunk.id]),
-            skillAction('wuban_zu_zhanding', [zdTarget.index], [zdJunk.id]))
-        }
-    }
+    // 斩钉（族吴班）：报价在 `local-ai-play-candidates.ts`（外价层），这里不再重复报一遍，
+    // 否则同一个技能会在两层各出一条候选、A/B 实验时互相盖住。
     // 竭逐（朱绩）：把手牌弃到「全场唯一手牌数」后换一张多目标【杀】。
     // 只有能弃出至少 1 张、且敌人够多（X>=2）时才值；弃到 0 张等于白丢回合。
     if (knowsSkill(active, 'zhuji_jiezhu') && active.jiezhuTurn !== state.turnSerial && enemies.length > 0) {
@@ -2324,3 +2324,6 @@ export function takePlayTrace(): PlayTrace | null {
     aiState.lastPlayTrace = null
     return trace
 }
+
+
+

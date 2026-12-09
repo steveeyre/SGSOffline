@@ -362,6 +362,6 @@ export function maybeJiejian(
     if (candidates.length === 0) return
     askChooseTarget(state, general, 'zhongyu_zu_jiejian', '捷谏',
         `此牌为你本回合使用的第${x}张牌：令其中一名目标角色摸${x}张牌`,
-        candidates, { jiejianX: x })
+        candidates, { zhongyu_zu_jiejian_cardOrdinal: x })
     addLog(state, `【${getGeneralName(general)}】可发动【捷谏】（第${x}张牌）`)
 }

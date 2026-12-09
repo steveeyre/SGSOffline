@@ -755,7 +755,7 @@
     display: block;
     height: 100%;
     background: var(--color-warm);
-    transition: width 0.25s ease;
+    transition: width var(--t2) ease;
 }
 
 /* ── 战法稀��度 ── */
@@ -884,12 +884,12 @@
 }
 
 .rl-modal {
-    animation: rl-fade-in 0.16s ease-out;
+    animation: rl-fade-in var(--t1) ease-out;
 }
 
 /* 可点节点轻微呼吸，提示“现在能点” */
 .rl-node.option {
-    animation: rl-breathe 2.6s ease-in-out infinite;
+    animation: rl-breathe var(--t9) ease-in-out infinite;
 }
 
 /* 可点元素统一手型光标，chip 提到及格的可点高度 */

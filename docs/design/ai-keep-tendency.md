@@ -26,6 +26,13 @@
 
 **当前缺口（已关闭）**：批次 2 已把 `general-archetypes.ts` 补齐到全池覆盖，2013 经典版也吃上了类型基线。批次 1 落地时这里还写着「基础池有武将没有流派行」，现在不成立，保留这段是为了说明当时「类型结论只在文档层面成立、代码里只有技能规则」的原因。
 
+**档案缺口守卫**（`checks/engine/_checks-core.ts` 的「武将档案：四张表的覆盖一致性」）：有四张按 `generalId` 索引的表
+—— `GENERAL_ROLES`、`POSITION_ROLE_BY_ID`、`GENERAL_ARCHETYPE_LIST`（流派行）、`GENERAL_TAGS`（`tags:gen` 生成）。
+漏配不会 tsc 报错，只会让 AI 评分静默取兜底值，所以守卫分两层：① 每张表的键必须都是 `generals.ts` 里真实存在的武将
+（标签表放开池外标记如 `landlord`）；② 已在 `GENERAL_ROLES` 或 `BRAWL_POOL_IDS` 里的武将，流派行必须有条目 ——
+缺口基线写在代码里（`ARCHETYPE_GAP_BASELINE`），只许减少，名单以代码为准、不抄进文档。
+
+
 > 以下第二至第八节是**批次记录**：里面出现的将池规模、人数分布都是当时的快照，会随将池扩充而失效；当前规模一律以 `BRAWL_POOL_IDS` / 生成脚本输出为准，不要按本文数字核对现状。
 
 ## 二、批次 1：2013 经典版（32 名）

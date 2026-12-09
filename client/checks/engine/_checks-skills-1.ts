@@ -684,7 +684,7 @@ console.log('[第四类：界限突破效果]')
     handleUseCard(jie, HUMAN_PLAYER_ID, { cardId: 'jc1', targetIndices: [0] } as any)
     const jieAsk = findPending(jie, 'huangyueying_jizhi')
     check('界黄月英使用普通锦囊先询问集智',
-        !!jieAsk && pendingCtx(jieAsk).jizhiPrompt === true
+        !!jieAsk && pendingCtx(jieAsk).huangyueying_jizhi_prompt === true
         && hyyJie.hand.some(c => c.id === 'jc1') && !jie.discard.some(c => c.id === 'jc1'),
         `queue=${queue(jie)} hand=${hyyJie.hand.map(c => c.id).join(',')}`)
     const jieConfirm = handleRespond(jie, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
@@ -708,7 +708,7 @@ console.log('[第四类：界限突破效果]')
     handleUseCard(base, HUMAN_PLAYER_ID, { cardId: 'jc2', targetIndices: [0] } as any)
     const baseAsk = findPending(base, 'huangyueying_jizhi')
     check('基础黄月英使用普通锦囊也询问集智',
-        !!baseAsk && pendingCtx(baseAsk).jizhiPrompt === true, queue(base))
+        !!baseAsk && pendingCtx(baseAsk).huangyueying_jizhi_prompt === true, queue(base))
     handleRespond(base, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('基础黄月英集智摸1张后无②选项',
         hyy.hand.some(c => c.id === 'jcd2') && !findPending(base, 'huangyueying_jizhi'),
@@ -742,7 +742,7 @@ console.log('[第四类：界限突破效果]')
     handleNegateRespond(s, HUMAN_PLAYER_ID, { cardId: 'nz1', generalIndex: 3 } as any)
     const negAsk = findPending(s, 'huangyueying_jizhi')
     check('黄月英打出无懈可击询问集智',
-        !!negAsk && pendingCtx(negAsk).jizhiDrawAsk === true && !hyy.hand.some(c => c.id === 'nzd1'),
+        !!negAsk && pendingCtx(negAsk).huangyueying_jizhi_drawAsk === true && !hyy.hand.some(c => c.id === 'nzd1'),
         `queue=${queue(s)} hand=${hyy.hand.map(c => c.id).join(',')}`)
     // 无懈窗口未关闭前不接受其它响应；窗口结算后才轮到集智询问
     s.negateWindow = undefined
@@ -763,7 +763,7 @@ console.log('[第四类：界限突破效果]')
     handleNegateRespond(jie, HUMAN_PLAYER_ID, { cardId: 'nz2', generalIndex: 3 } as any)
     const jieNegAsk = findPending(jie, 'huangyueying_jizhi')
     check('界黄月英用无懈也先询问集智',
-        !!jieNegAsk && pendingCtx(jieNegAsk).jizhiDrawAsk === true, queue(jie))
+        !!jieNegAsk && pendingCtx(jieNegAsk).huangyueying_jizhi_drawAsk === true, queue(jie))
     jie.negateWindow = undefined
     handleRespond(jie, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     const jieNegSecond = findPending(jie, 'huangyueying_jizhi')

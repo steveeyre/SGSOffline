@@ -78,7 +78,7 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
-                    chengbian: ctx.chengbian,
+                    liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
                     chengbianOwnerIndex: ctx.chengbianOwnerIndex,
                     chengbianCaps: ctx.chengbianCaps,
                     chengbianUses: ctx.chengbianUses,
@@ -108,7 +108,7 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
-                    chengbian: ctx.chengbian,
+                    liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
                     chengbianOwnerIndex: ctx.chengbianOwnerIndex,
                     chengbianCaps: ctx.chengbianCaps,
                     chengbianUses: ctx.chengbianUses,
@@ -143,7 +143,7 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
-                    chengbian: ctx.chengbian,
+                    liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
                     chengbianOwnerIndex: ctx.chengbianOwnerIndex,
                     chengbianCaps: ctx.chengbianCaps,
                     chengbianUses: ctx.chengbianUses,
@@ -176,7 +176,7 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
-                    chengbian: ctx.chengbian,
+                    liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
                     chengbianOwnerIndex: ctx.chengbianOwnerIndex,
                     chengbianCaps: ctx.chengbianCaps,
                     chengbianUses: ctx.chengbianUses,
@@ -208,7 +208,7 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
-                    chengbian: ctx.chengbian,
+                    liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
                     chengbianOwnerIndex: ctx.chengbianOwnerIndex,
                     chengbianCaps: ctx.chengbianCaps,
                     chengbianUses: ctx.chengbianUses,
@@ -238,7 +238,7 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
-                    chengbian: ctx.chengbian,
+                    liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
                     chengbianOwnerIndex: ctx.chengbianOwnerIndex,
                     chengbianCaps: ctx.chengbianCaps,
                     chengbianUses: ctx.chengbianUses,
@@ -248,8 +248,8 @@ export function handleDuelResponse(
         return
     }
     // ── 乘变（SP刘备）：把一张手牌当【杀】打出（双方各有次数上限）
-    if (data.action === 'chengbian') {
-        if (!ctx.chengbian) return { error: '当前不是【乘变】的决斗' }
+    if (data.action === 'liubei_sp_chengbian_active') {
+        if (!ctx.liubei_sp_chengbian_active) return { error: '当前不是【乘变】的决斗' }
         const side = targetIdx === ctx.initiatorGeneralIndex ? 0 : 1
         const caps = ctx.chengbianCaps ?? [0, 0]
         const uses = ctx.chengbianUses ?? [0, 0]
@@ -273,7 +273,7 @@ export function handleDuelResponse(
                     requiredAttacks: 1,
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
-                    chengbian: true,
+                    liubei_sp_chengbian_active: true,
                     chengbianOwnerIndex: ctx.chengbianOwnerIndex,
                     chengbianCaps: ctx.chengbianCaps,
                     chengbianUses: nextUses,
@@ -319,7 +319,7 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
-                    chengbian: ctx.chengbian,
+                    liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
                     chengbianOwnerIndex: ctx.chengbianOwnerIndex,
                     chengbianCaps: ctx.chengbianCaps,
                     chengbianUses: ctx.chengbianUses,
@@ -339,7 +339,7 @@ export function handleDuelResponse(
         }
         deps.triggerWujingDuelResolved(state, ctx.initiatorGeneralIndex, duelTargetIdx)
         // 乘变（SP刘备）：决斗结束后公开延时拼点，赢家摸至体力上限
-        if (ctx.chengbian) deps.triggerChengbianDuelResolved(state, ctx.initiatorGeneralIndex, duelTargetIdx)
+        if (ctx.liubei_sp_chengbian_active) deps.triggerChengbianDuelResolved(state, ctx.initiatorGeneralIndex, duelTargetIdx)
 
         // 战绝（刘谌）：决斗结算后，使用者与受伤角色各摸一张
         if (ctx.zhanjueUserIndex !== undefined) {

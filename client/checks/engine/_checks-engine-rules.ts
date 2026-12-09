@@ -17,6 +17,7 @@ import {
     TrickType,
 } from 'sgsoffline-shared'
 import { pendingCtx } from '../../src/engine/pending-context'
+import { arenaVerdict } from './arena-verdict'
 import { getAttackRange, addLog } from '../../src/engine/game-state'
 import { GENERALS, getGeneralById } from '../../src/engine/generals'
 import {
@@ -267,6 +268,44 @@ console.log('[结算修复]')
     if (pick) handleRespond(s, AI_PLAYER_ID, { action: 'armor' } as any)
     check('失去白银狮子回复体力', zy.hp === zy.maxHp, `${zy.hp}/${zy.maxHp}`)
 }
+
+{
+    // 类别记账：本回合用过的牌的类别必须对所有武将都记，不能只有恃才在记——
+    // 定叛（步骘）的可用次数就是拿这个集合的大小算的，之前只在恃才分支记录，
+    // 导致步骘的 usedCardCategories 恒为空、【定叛】永远发不动。
+    const s = build(['buzhi', 'liubei', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 9601)
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    s.turnPhase = TurnPhase.ACTION
+    const bz = s.generals[3]
+    bz.hand = [card('dp-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    s.generals[4].hand = [card('dp-b', BasicCardName.DODGE, CardSuit.HEART, 9)]
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'dp-a', targetIndices: [4] } as any)
+    check('非恃才武将也会记账本回合用过的牌的类别', (bz.usedCardCategories ?? []).length === 1,
+        `${bz.usedCardCategories}`)
+    // 记了类别之后，【定叛】的可用次数才不再是 0
+    s.generals[4].equip = { armor: card('dp-c', EquipmentCardName.SILVER_LION, CardSuit.CLUB, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR }) } as any
+    const dpUse = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'buzhi_dingpan', targetIndices: [4], cardIds: [] } as any)
+    check('本回合用过牌后【定叛】可以发动', !('error' in (dpUse ?? {})), dpUse)
+}
+
+{
+    // 英魂弃牌：discardCount 在发询问时按「当时」的手牌+装备封顶，目标可能在响应前阵亡、
+    // 牌已进弃牌堆。此时手里一张都没有，不应再被「需要弃 N 张」拒掉（seed 3092 连拒 4 次）。
+    const s = build(['liujinliupei', 'liubei', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 9602)
+    const t = s.generals[3]
+    t.hand = []
+    t.equip = {}
+    s.pendingResponseQueue = [{
+        type: ResponseType.SKILL_YINGHUN_DISCARD,
+        targetGeneralIndex: 3,
+        context: { discardCount: 1 },
+    } as any]
+    const res = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+    check('英魂：目标手上已无牌时弃 0 张不被拒', !(res && 'error' in (res as any)), res)
+}
+
 
 {
     // 谏计：摸到【杀】要询问受牌者，再由其选目标
@@ -848,7 +887,7 @@ console.log('[斗地主飞扬]')
     } as any)
     check('界姜维挑衅可选攻击范围外的角色', !(res && 'error' in res), res)
     const tx = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_TIAOXIN_RESPONSE)
-    check('界姜维挑衅标记范围外不能出杀', pendingCtx(tx).tiaoxinCanSlash === false, tx?.context)
+    check('界姜维挑衅标记范围外不能出杀', pendingCtx(tx).jiangwei_tiaoxin_canSlash === false, tx?.context)
     const bad = handleRespond(s, AI_PLAYER_ID, { cardId: 'not-there' } as any)
     check('界姜维挑衅：范围外出杀被拒', !!bad && 'error' in bad, bad)
 }
@@ -1865,7 +1904,7 @@ console.log('[技能询问缺少响应处理]')
     handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'jz-t' } as any)
     negateWindowTimeout(s)
     check('集智①使用锦囊时先询问摸牌', !!findPending(s, 'huangyueying_jizhi')
-        && pendingCtx(findPending(s, 'huangyueying_jizhi')!).jizhiPrompt === true, queue(s))
+        && pendingCtx(findPending(s, 'huangyueying_jizhi')!).huangyueying_jizhi_prompt === true, queue(s))
     // 答①：确认摸牌并继续结算本次锦囊
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     negateWindowTimeout(s)
@@ -2621,5 +2660,31 @@ console.log('[无懈窗口独占响应提示]')
         `${JSON.stringify((f.fx ?? []).filter((e) => e.kind === 'nullify'))} ${queue(f)}`)
 }
 
+// ─── 竞技场结论口径 ───
+{
+    // 只带 experiments 的开关补丁、整批零命中：属于「没测到」，不能被当成基线零点写进 Elo 阶梯
+    const noHits = arenaVerdict({
+        decided: 60, failures: 0, hasPatchContent: true, candidateHits: 0, winRate: 0.5, pValue: 1,
+    })
+    check('开关补丁零命中时判为「无测量面」而不是基线', noHits.kind === 'no-hits',
+        `kind=${noHits.kind} text=${noHits.text}`)
+    // 完全没有补丁内容才是基线校验
+    const baseline = arenaVerdict({
+        decided: 60, failures: 0, hasPatchContent: false, candidateHits: 0, winRate: 0.5, pValue: 1,
+    })
+    check('空补丁才走基线对称性校验', baseline.kind === 'baseline', `kind=${baseline.kind}`)
+    // 命中了、样本也显著，才谈强弱
+    const stronger = arenaVerdict({
+        decided: 200, failures: 0, hasPatchContent: true, candidateHits: 6133, winRate: 0.6, pValue: 0.004,
+    })
+    check('命中且显著时判为更强', stronger.kind === 'candidate' && stronger.text.includes('更强'),
+        `kind=${stronger.kind} text=${stronger.text}`)
+    const weak = arenaVerdict({
+        decided: 200, failures: 0, hasPatchContent: true, candidateHits: 10, winRate: 0.55, pValue: 0.2,
+    })
+    check('命中但样本不足时不下结论', weak.text.includes('样本不足'), weak.text)
+}
+
 finishChecks('检查')
+
 

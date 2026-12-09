@@ -5,7 +5,7 @@
  *   此决斗中，双方各自可以把一张手牌当【杀】打出，次数上限为开打时各自手牌数的一半（向下取整）；
  *   决斗结算后公开拼点结果，赢的一方将手牌摸至体力上限。刘备自己的拼点牌点数 +min(本轮轮数, 4)。
  *
- * 决斗本身沿用 ATTACK_DUEL 的流程（见 duel-response.ts 的 chengbian 分支），
+ * 决斗本身沿用 ATTACK_DUEL 的流程（见 duel-response.ts 的 liubei_sp_chengbian_active 分支），
  * 决斗结束的收尾（公开拼点 + 赢家摸牌）由 index.ts 注入的回调触发，避免循环依赖。
  */
 import { Card, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
@@ -81,7 +81,7 @@ onDelayedPindianStashed((state, entry) => {
             duelTargetIndex: entry.opponentIndex,
             requiredAttacks: 1,
             attacksReceived: 0,
-            chengbian: true,
+            liubei_sp_chengbian_active: true,
             chengbianOwnerIndex: entry.initiatorIndex,
             chengbianCaps: caps,
             chengbianUses: [0, 0],
@@ -108,7 +108,7 @@ export function resolveChengbianDuel(state: GameState, initiatorIndex: number, t
     addLog(state, `【${getGeneralName(winner)}】【乘变】拼点赢，将手牌摸至体力上限（摸${drawn.length}张）`)
 }
 
-/** 把一张手牌当【杀】打出（供 duel-response 的 chengbian 分支调用） */
+/** 把一张手牌当【杀】打出（供 duel-response 的 liubei_sp_chengbian_active 分支调用） */
 export function convertCardAsSlash(
     state: GameState,
     general: GeneralInstance,

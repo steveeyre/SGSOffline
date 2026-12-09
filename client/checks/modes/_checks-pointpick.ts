@@ -1,5 +1,5 @@
 import { Faction, GamePhase } from 'sgsoffline-shared'
-import { GENERALS } from '../../src/engine/generals'
+import { CLASSIC_POOL_IDS, GENERALS } from '../../src/engine/generals'
 import { oddityCatalog } from '../../src/engine/oddity'
 import { aiPairDraft, getPairGeneralPool, getPairPointPickPool } from '../../src/modes/HappyPair/pair-draft'
 import { createPairMatch, pairPickGeneral, pairPointPick, setupPairPlay } from '../../src/modes/HappyPair/pair-match'
@@ -55,6 +55,22 @@ assert(dd.phase === GamePhase.PLAYING, '地主选完后 AI 补齐并开局')
 assert(dd.generals[0].generalId === dOutsider.id, '地主武将就是点将结果')
 assert(dd.generals[0].acquiredSkills.includes('doudizhu_feiyang'), '点将后仍正常授予地主专技')
 assert(new Set(dd.generals.map((g) => g.generalId)).size === dd.generals.length, '斗地主场上没有重复武将')
+
+console.log('[将池：欢乐成双 / 斗地主跟随大厅选择]')
+const classicPair = createPairMatch(Faction.COOL, 6105, false, false, undefined, undefined, false, 'classic2013')
+assert(classicPair.poolVersion === 'classic2013', '欢乐成双建局记录大厅选定的武将池')
+assert(classicPair.pairPick!.pools.flat().every((g) => CLASSIC_POOL_IDS.includes(g.id)),
+    '欢乐成双发池全部来自 2013 版')
+assert(classicPair.pairPick!.pools.every((pool) => pool.length === 5), '换池后四个座位池仍各发 5 名')
+assert(getPairPointPickPool('classic2013').every((g) => CLASSIC_POOL_IDS.includes(g.id)),
+    '欢乐成双点将池跟随武将池')
+assert('error' in pairPointPick(classicPair, 0, 'wenpin_jing'), '换池后点将拒绝池外武将（文聘-竞）')
+const classicDdz = createLandlordMatch('landlord', 6106, false, false, undefined, undefined, false, 'classic2013')
+assert(classicDdz.poolVersion === 'classic2013', '斗地主建局记录大厅选定的武将池')
+assert(classicDdz.landlordPick!.pools.flat().every((g) => CLASSIC_POOL_IDS.includes(g.id)),
+    '斗地主发池全部来自 2013 版')
+assert(classicDdz.landlordPick!.pools.map((pool) => pool.length).join(',') === '6,5,5',
+    '换池后地主 6 / 农民 5 / 农民 5 的分配不变')
 
 console.log('[点将：奇技模式]')
 const od = createPairMatch(Faction.COOL, 6103, false, true)

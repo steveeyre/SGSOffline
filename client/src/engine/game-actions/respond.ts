@@ -545,7 +545,7 @@ export function resolveMoukui(
                 trickType: 'dismantle',
                 label: '谋溃',
                 targetIndex: targetIdx,
-                moukuiSlash: {
+                fuwan_moukui_slashInfo: {
                     attackerGeneralIndex: ctx.attackerIndex,
                     attackCard: ctx.attackCard,
                     requiredDodges: ctx.requiredDodges ?? 1,
@@ -1109,7 +1109,7 @@ export function mituAskOpponent(state: GameState, owner: GeneralInstance): void 
 export function resumeMituPindian(state: GameState): void {
     const owner = mituOwnerOf(state)
     if (!owner) return
-    const oppIdx = owner.mituOpponentIndex
+    const oppIdx = owner.fuhuanghou_sp_mitu_opponentIndex
     const opp = oppIdx === undefined ? undefined : state.generals[oppIdx]
     const participants = owner.mituParticipants ?? []
     let cursor = owner.mituCursor ?? 0
@@ -1134,8 +1134,7 @@ export function resumeMituPindian(state: GameState): void {
             skillName: '密图',
             description: `与【${getGeneralName(opp)}】拼点：赢的角色视为对没赢的角色使用一张【杀】`,
             mituOwnerIndex: indexOfGeneral(state, owner),
-            mituParticipantIndex: participants[cursor],
-            mituOpponentIndex: oppIdx,
+            fuhuanghou_sp_mitu_opponentIndex: oppIdx,
         },
     })
     addLog(state, `【${getGeneralName(participant)}】可发动【密图】与【${getGeneralName(opp)}】拼点`)
@@ -1146,7 +1145,7 @@ export function finishMitu(state: GameState, owner: GeneralInstance): void {
     const skips = Math.max(0, owner.mituSkips ?? 0)
     owner.mituParticipants = undefined
     owner.mituCursor = undefined
-    owner.mituOpponentIndex = undefined
+    owner.fuhuanghou_sp_mitu_opponentIndex = undefined
     owner.mituSkips = undefined
     if (owner.alive) {
         if (skips > 0) {
@@ -1439,7 +1438,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: C2S_
                 if (cardIdsToGive.length > ctx.remaining) return { error: `最多还能分配${ctx.remaining}张牌` }
                 // 校验每张牌
                 for (const cid of cardIdsToGive) {
-                    if (!ctx.yijiAnyHand && !ctx.yijiCardIds.includes(cid)) return { error: '此牌不是遗计可分配的牌' }
+                    if (!ctx.guojia_yiji_anyHand && !ctx.yijiCardIds.includes(cid)) return { error: '此牌不是遗计可分配的牌' }
                     const cardIdx = targetGeneral.hand.findIndex(c => c.id === cid)
                     if (cardIdx === -1) return { error: '手牌中找不到此牌' }
                 }
@@ -1520,7 +1519,13 @@ export function handleRespondImpl(state: GameState, playerId: string, data: C2S_
             if (!shensuTarget?.alive) return { error: '目标不存在' }
             if (shensuTargetIdx === pending.targetGeneralIndex) return { error: '不能选自己' }
 
-            addLog(state, `【${getGeneralName(targetGeneral)}】视为对【${getGeneralName(shensuTarget)}】使用了【杀】`)
+            // 两张【杀】的来历：① 只跳过判定+摸牌（出牌阶段还在），② 已经弃装备并跳过出牌阶段。
+            // 阶段由发动处推进，这里只做幂等校正与日志标注，避免后续改动把 ② 又放回出牌阶段。
+            const shensuPhase = ctx.xiahouyuan_shensu_phase as number | undefined
+            if (shensuPhase === 2 && state.turnPhase !== TurnPhase.DISCARD) state.turnPhase = TurnPhase.DISCARD
+            const shensuLabel = shensuPhase === 1 ? '【神速一】' : shensuPhase === 2 ? '【神速二】' : ''
+
+            addLog(state, `【${getGeneralName(targetGeneral)}】${shensuLabel}视为对【${getGeneralName(shensuTarget)}】使用了【杀】`)
             state.pendingResponseQueue.shift()
             state.pendingResponseQueue.unshift({
                 type: ResponseType.DODGE,
@@ -1576,7 +1581,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: C2S_
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_SHENSU_TARGET,
                 targetGeneralIndex: pending.targetGeneralIndex,
-                context: { shensuPhase: 2 },
+                context: { xiahouyuan_shensu_phase: 2 },
             })
             return
         }
@@ -1606,8 +1611,8 @@ export function handleRespondImpl(state: GameState, playerId: string, data: C2S_
             if (fkResult) return fkResult
             // 谋弈的【直取敌营】：拿完牌再结算【杀】伤害
             if (fkCtx.mouyiGain) {
-                applyMouyiSlashDamage(state, fkCtx.mouyiAttackerIndex as number,
-                    fkCtx.mouyiVictimIndex as number, fkCtx.attackCardId as string | undefined)
+                applyMouyiSlashDamage(state, fkCtx.machao_mou_tieqi_mouyi_attackerIndex as number,
+                    fkCtx.machao_mou_tieqi_mouyi_victimIndex as number, fkCtx.attackCardId as string | undefined)
             }
             return
         }
@@ -1651,7 +1656,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: C2S_
             const tiaoxinUser = state.generals[ctx.tiaoxinUserIndex]
             // ── 嚣翻（彭羕）：观看牌堆底，取一张【杀】响应
             if (data.action === 'xiaofan') return startXiaofanResponse(state, targetGeneral, pending, 'slash')
-            if (data.cardId && ctx.tiaoxinCanSlash === false) {
+            if (data.cardId && ctx.jiangwei_tiaoxin_canSlash === false) {
                 return { error: '你不在其攻击范围内，不能对其使用【杀】' }
             }
             if (data.cardId) {
@@ -1790,7 +1795,12 @@ export function handleRespondImpl(state: GameState, playerId: string, data: C2S_
             const equipSlots = data.equipSlots ?? []
             const totalDiscard = cardIds.length + equipSlots.length
 
-            if (totalDiscard !== ctx.discardCount) {
+            // 弃牌数在发询问时按「当时的」手牌+装备封顶（见英魂结算的 min(...)），
+            // 但目标可能在响应前阵亡、牌已经进弃牌堆，此时手里一张都没有，
+            // 再按旧的 discardCount 校验就永远过不去（seed 3092 连拒 4 次）。
+            const available = targetGeneral.hand.length
+                + Object.values(targetGeneral.equip).filter((e) => e != null).length
+            if (totalDiscard !== ctx.discardCount && !(totalDiscard === 0 && available === 0)) {
                 return { error: `需要弃${ctx.discardCount}张牌（当前选了${totalDiscard}张）` }
             }
 
@@ -2545,7 +2555,10 @@ export function handleRespondImpl(state: GameState, playerId: string, data: C2S_
             }
             receiver.hand.push(...cards)
             state.pendingResponseQueue.shift()
-            addLog(state, `【${getGeneralName(targetGeneral)}】发动【${ctx.skillName}】，将${cards.map(c => cardFullName(c)).join('、')}交给【${getGeneralName(receiver)}】`)
+            // 「交给」是同一次发动的后续步骤，不是新的一次发动：
+            // 标成 skillDetail，赛后统计才不会把一次强易/仁德/弘援记成两次。
+            addLog(state, `【${getGeneralName(targetGeneral)}】发动【${ctx.skillName}】，将${cards.map(c => cardFullName(c)).join('、')}交给【${getGeneralName(receiver)}】`,
+                { skillDetail: true })
             // 推诚（谋黄权）/ 萦香（族荀莳）等挂在「交给之后」的技能
             runGiveCardsHooks(state, targetGeneral, receiver, cards, ctx.skillId as string | undefined)
             // 定州（界鲁肃）：交够牌之后「获得其场上的所有牌」——装备区和判定区的牌都进手牌。
@@ -2821,7 +2834,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: C2S_
             const zyCtx = pendingCtx(pending)
             const action = data.action as string | undefined
             // 界周仓：将此【杀】与目标使用过的【闪】一并交给一名其他角色
-            if (zyCtx.zhongyongAll) {
+            if (zyCtx.zhoucang_zhongyong_allCards) {
                 if (!action || action === 'decline') {
                     addLog(state, `【${getGeneralName(targetGeneral)}】放弃发动【忠勇】`)
                     state.pendingResponseQueue.shift()

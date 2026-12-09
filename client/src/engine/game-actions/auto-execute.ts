@@ -79,7 +79,7 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
     'wuyan_lanjiang_resume': (state, general, pending, ctx) => {
         deps.lanjiangDrawStep(state, ctx.lanjiangOwnerIndex as number,
             ((ctx.lanjiangEligible as number[] | undefined) ?? []).slice(),
-            (ctx.lanjiangYes as number) ?? 1)
+            (ctx.wuyan_lanjiang_yesCount as number) ?? 1)
     },
 
     'huanggai_kurou_draw': (state, general, pending, ctx) => {
@@ -216,15 +216,15 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
                 context: {
                     skillId: 'zhangchunhua_jianmie_duel',
                     autoExecute: true,
-                    jianmieDuelUserIndex: ctx.jianmieDuelUserIndex,
-                    jianmieDuelTargetIndex: ctx.jianmieDuelTargetIndex,
+                    zhangchunhua_jianmie_duel_userIndex: ctx.zhangchunhua_jianmie_duel_userIndex,
+                    zhangchunhua_jianmie_duel_targetIndex: ctx.zhangchunhua_jianmie_duel_targetIndex,
                 },
             })
             return
         }
-        const jmUser = state.generals[ctx.jianmieDuelUserIndex as number]
+        const jmUser = state.generals[ctx.zhangchunhua_jianmie_duel_userIndex as number]
         if (jmUser?.alive) {
-            deps.useVirtualDuel(state, jmUser, ctx.jianmieDuelTargetIndex as number, '翦灭')
+            deps.useVirtualDuel(state, jmUser, ctx.zhangchunhua_jianmie_duel_targetIndex as number, '翦灭')
         }
     },
 
@@ -238,15 +238,15 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
                     skillId: 'zhaoyun_zhaduo_duel',
                     autoExecute: true,
                     zhaduoOwnerIndex: ctx.zhaduoOwnerIndex,
-                    zhaduoDuelUserIndex: ctx.zhaduoDuelUserIndex,
-                    zhaduoInheritFrom: ctx.zhaduoInheritFrom,
+                    zhaoyun_zhaduo_duel_userIndex: ctx.zhaoyun_zhaduo_duel_userIndex,
+                    zhaoyun_zhaduo_duel_inheritFrom: ctx.zhaoyun_zhaduo_duel_inheritFrom,
                 },
             })
             return
         }
         const zdOwner = state.generals[(ctx.zhaduoOwnerIndex as number) ?? -1]
-        const zdDuelUser = state.generals[(ctx.zhaduoDuelUserIndex as number) ?? -1]
-        const zdInherit = state.generals[(ctx.zhaduoInheritFrom as number) ?? -1]
+        const zdDuelUser = state.generals[(ctx.zhaoyun_zhaduo_duel_userIndex as number) ?? -1]
+        const zdInherit = state.generals[(ctx.zhaoyun_zhaduo_duel_inheritFrom as number) ?? -1]
         if (zdOwner?.alive) {
             const zdDef = zdInherit ? getGeneralById(zdInherit.generalId) : undefined
             zdOwner.tempSkills = zdDef

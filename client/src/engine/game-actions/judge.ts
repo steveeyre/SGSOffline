@@ -485,7 +485,7 @@ export function resolveSkillJudge(
                         context: {
                             skillId: 'xizhicai_chouce_black', skillName: '筹策',
                             description: '选择一名角色，弃置其区域里的一张牌',
-                            candidateIndices: cands, chouceOwnerIndex: chouceOwner,
+                            candidateIndices: cands
                         },
                     })
                 }
@@ -563,11 +563,11 @@ export function resolveSkillJudge(
                 { attackerIndex: number; targetIndex: number; amount: number; cardId?: string; opts?: Record<string, unknown> } | undefined
             const hyAttacker = hyResume ? state.generals[hyResume.attackerIndex] : undefined
             const hyTarget = hyResume ? state.generals[hyResume.targetIndex] : undefined
-            const hyRed = judgeSuit === CardSuit.HEART || judgeSuit === CardSuit.DIAMOND
+            const gongsunyuan_huaiyi_redCount = judgeSuit === CardSuit.HEART || judgeSuit === CardSuit.DIAMOND
             checkTiandu(state, judgingGeneral, judgeCard)
             if (!hyResume || !hyTarget) break
             let hyAmount = hyResume.amount
-            if (hyRed) {
+            if (gongsunyuan_huaiyi_redCount) {
                 if (hyTarget.alive) {
                     const hyDrawn = drawForGeneral(state, hyTarget, 1)
                     hyTarget.hand.push(...hyDrawn)
@@ -607,7 +607,6 @@ export function resolveSkillJudge(
                         { action: 'give', label: '将判定牌交给一名角色' },
                     ],
                     piaolingCardId: judgeCard.id,
-                    piaolingOwnerIndex: state.generals.indexOf(judgingGeneral),
                 },
             })
             addLog(state, `【${name}】【飘零】判定${cardFullName(judgeCard)}为♥`)

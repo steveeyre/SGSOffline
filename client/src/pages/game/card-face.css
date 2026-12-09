@@ -22,7 +22,7 @@
         0 1px 0 rgba(255, 255, 255, 0.55),
         0 3px 8px rgba(10, 7, 3, 0.45),
         0 8px 18px rgba(10, 7, 3, 0.3);
-    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    transition: transform var(--t1) ease, box-shadow var(--t1) ease, filter var(--t1) ease;
 }
 
 /* 牌框贴图：整张贴满，四角随尺寸等比拉伸 */
@@ -39,18 +39,21 @@
     contain: paint;
 }
 
-/* 插画：贴在双层金线内框里，避免与牌框自身的纸张边框打架。
-   素材缺失时 display-parts 不再渲染 .cf-art，退回纯文字牌面。 */
+/* 插画：默认铺满牌面。
+   注意 public/image/card 里的素材是**整张牌面的扫描件**，自带印刷牌名与效果文案，
+   所以默认态干脆不叠自己的牌名，让扫描件本身当牌面（这才是三国杀牌的原貌）。
+   只有在手牌叠压到看不清牌名时（.show-band），才把顶部拉出一条纸带、写我们自己的横排牌名，
+   那时图片按宽度自适应后上推 20%，把扫描件自带的那条牌名裁掉，避免两个名字打架。 */
 .cf-art {
     position: absolute;
-    inset: 4.2% 5.9%;
+    inset: 0.42em 0.46em;
     z-index: 1;
-    border-radius: 2.4% / 1.8%;
+    border-radius: 1.6%;
     overflow: hidden;
     background: var(--paper-150);
     box-shadow:
         inset 0 0 0 1px rgba(150, 118, 56, 0.4),
-        inset 0 0 0.35em rgba(80, 58, 20, 0.28);
+        inset 0 0 0.35em rgba(80, 58, 20, 0.24);
     pointer-events: none;
 }
 
@@ -62,13 +65,34 @@
     user-select: none;
 }
 
+/* 叠压拥挤态：左侧让出一条**竖向**纸袋（牌名竖排在里面）。
+   竖着让比横着让更划算——叠压时每张牌只露左边一条，横向纸带正好被前一张盖掉，
+   竖向纸袋则整条都在露出的窄边里，点数、花色、牌名一次看全。 */
+.hand-cards.show-band .cf-art {
+    inset: 0.42em 0.46em 0.55em 25.5%;
+    border-radius: 1.6%;
+}
+
+/* 插画底部再压一层很浅的暗角：相片式收边，也把扫描件底部那几行印刷文案糊掉 */
+.cf-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+        linear-gradient(180deg, transparent 58%, rgba(24, 16, 9, 0.26) 86%, rgba(18, 12, 7, 0.42) 100%),
+        linear-gradient(0deg, transparent 84%, rgba(120, 92, 44, 0.12) 100%);
+}
+
 /* 只有交互中的牌才升层：20+ 张牌常驻 will-change 反而更吃显存 */
 .playing-card.cf:hover,
 .playing-card.cf.selected {
     will-change: transform;
 }
 
-/* 内描边 + 底部压暗：让贴图有实体厚度 */
+/* 内描边 + 底部压暗：让贴图有实体厚度。
+   第一圈是 OL 牌面的黑外框（2px），第二圈是框内的细金线，第三圈才是纸面压暗 */
 .playing-card.cf::after {
     content: '';
     position: absolute;
@@ -77,8 +101,8 @@
     pointer-events: none;
     z-index: 1;
     box-shadow:
-        inset 0 0 0 1px rgba(122, 92, 42, 0.32),
-        inset 0 2px 0 rgba(255, 255, 255, 0.55),
+        inset 0 0 0 2px rgba(18, 13, 9, 0.94),
+        inset 0 0 0 3px rgba(196, 156, 86, 0.55),
         inset 0 -0.9em 1.4em rgba(120, 92, 44, 0.14);
 }
 
@@ -107,7 +131,7 @@
 
 .playing-card.cf:hover .cf-gloss::after,
 .playing-card.cf.selected .cf-gloss::after {
-    animation: cfSheen 0.5s ease-out;
+    animation: cfSheen var(--t4) ease-out;
 }
 
 @keyframes cfSheen {
@@ -128,18 +152,50 @@
     pointer-events: none;
 }
 
-/* 有插画时角标垫一张半透明纸片：深色画面上仍读得清 */
+/* 有插画时角标直接压在画面上，不垫纸片：靠一圈浅色描边光晕把字从深色画面上托起来 */
 .playing-card.cf.cf-has-art .cf-corner {
-    padding: 0.06em 0.14em;
-    border-radius: 0.18em;
-    background: rgba(250, 244, 230, 0.76);
-    box-shadow: 0 1px 2px rgba(40, 28, 10, 0.25);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.playing-card.cf.cf-has-art .cf-num {
+    text-shadow:
+        0 0 0.22em rgba(255, 250, 236, 0.95),
+        0 1px 0 rgba(255, 250, 236, 0.9);
+}
+
+.playing-card.cf.cf-has-art .cf-pip {
+    filter: drop-shadow(0 0 0.18em rgba(255, 250, 236, 0.95))
+        drop-shadow(0 1px 0 rgba(255, 250, 236, 0.85));
+}
+
+/* 竖向纸袋态：角标收到纸袋里，改成「点数在上、花色在下」的竖排。
+   纸袋是 .cf-name 自己的背景、且与角标同为 z-index 3，DOM 里牌名在后会压住角标，
+   这里必须把角标抬到 4 才看得见点数。 */
+.hand-cards.show-band .playing-card.cf.cf-has-art .cf-corner {
+    flex-direction: column;
+    gap: 0.1em;
+    z-index: 4;
+}
+
+.hand-cards.show-band .playing-card.cf.cf-has-art .cf-num {
+    font-size: 1.12em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.hand-cards.show-band .playing-card.cf.cf-has-art .cf-pip {
+    width: 0.78em;
+    filter: none;
 }
 
 .cf-corner.top {
-    top: 0.62em;
-    left: 0.72em;
+    top: 0.55em;
+    left: 0.5em;
 }
+
+.playing-card.cf.cf-has-art .cf-corner.bottom { display: none; }
 
 .cf-corner.bottom {
     right: 0.72em;
@@ -148,7 +204,7 @@
 }
 
 .cf-num {
-    font-size: 1.16em;
+    font-size: 1.32em;
     font-weight: 800;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
@@ -157,7 +213,7 @@
 
 .cf-pip {
     display: block;
-    width: 0.86em;
+    width: 0.95em;
     height: auto;
     filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85));
 }
@@ -199,31 +255,40 @@ span.cf-edge-pip { width: auto; height: auto; font-size: 0.88em; line-height: 1;
     user-select: none;
 }
 
-/* 有插画时牌名默认收起：插画自带牌名，避免重复。
-   悬停或选中再压一张纸签显示完整文字，纸签保证深色画面上可读。 */
+/* 有插画时默认不叠牌名：扫描件本身已经印着牌名，再写一遍就重复了 */
 .playing-card.cf.cf-has-art .cf-name {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.92);
-    padding: 0.42em 0.18em;
-    border-radius: 0.22em;
-    background: linear-gradient(180deg, rgba(252, 247, 234, 0.94), rgba(240, 229, 203, 0.9));
-    border: 1px solid rgba(150, 118, 56, 0.55);
-    box-shadow: 0 2px 10px rgba(40, 28, 10, 0.4);
-    transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
-.playing-card.cf.cf-has-art:hover .cf-name,
-.playing-card.cf.cf-has-art.selected .cf-name {
+/* 竖向纸袋态：手牌叠到看不清扫描件上的牌名时，左边缘让出一条竖纸袋，
+   袋里从上到下是「点数 → 花色 → 竖排牌名」。位置一律用 em（这里的 em 基准是牌高/10.8，
+   牌名自身的 font-size 只能靠 line-height 之外的属性控制，不然位置会跟着字号二次膨胀）。 */
+.hand-cards.show-band .playing-card.cf.cf-has-art .cf-name {
+    writing-mode: vertical-rl;
+    left: 0;
+    top: 0;
+    bottom: 3.5%;
+    width: 25%;
+    height: auto;
+    transform: none;
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-}
-
-html[data-fx="0"] .playing-card.cf.cf-has-art .cf-name {
-    transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .playing-card.cf.cf-has-art .cf-name { transition: none; }
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* 上留出角标（点数 + 花色）的位置，纸袋本身从牌顶一路贯到底 */
+    padding: 2.05em 0 0.15em;
+    background: linear-gradient(90deg, var(--paper-50), var(--paper-150));
+    border-right: 1px solid rgba(150, 118, 56, 0.45);
+    border-radius: 4px 0 0 0;
+    box-shadow:
+        inset 0 0 0.5em rgba(150, 118, 56, 0.16),
+        1px 0 4px rgba(30, 20, 8, 0.22);
+    font-size: min(1.28em, calc(6.4em / var(--cf-name-len, 2)));
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: var(--ink-900);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 /* ── 窄条信息列：手牌叠压到只露左侧一条时，花色/点数/牌名首字仍可扫读 ──
@@ -263,28 +328,42 @@ html[data-fx="0"] .playing-card.cf.cf-has-art .cf-name {
 .cf-edge-num { font-size: 1.14em; font-weight: 800; line-height: 1; }
 .cf-edge-name { font-family: var(--font-body); font-size: 1.02em; font-weight: 700; line-height: 1; }
 
-/* ── 状态 ── */
-/* 抬升幅度控制在手牌区可容纳的范围内（.hand-cards 是滚动容器，超出的部分会被裁掉） */
+/* ── 状态：默认 / 可点(hover) / 选中 / 不可用 ──
+   手牌条 overflow-y 是 hidden，抬升幅度必须小于 .hand-cards 的顶部内边距（10px），
+   否则抬起来的那一截会被裁掉——宁可抬得少，靠描边和光晕做区分。 */
 .playing-card.cf:hover {
-    transform: translateY(-1.5em) scale(1.045);
+    transform: translateY(-3px) scale(1.02);
     box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.6),
-        0 0 0 2px rgba(232, 192, 90, 0.8),
-        0 10px 22px rgba(10, 7, 3, 0.55),
-        0 0 22px rgba(232, 192, 90, 0.35);
+        0 0 0 1px rgba(224, 184, 96, 0.9),
+        0 6px 14px rgba(10, 7, 3, 0.5),
+        0 0 16px rgba(224, 184, 96, 0.28);
 }
 
 .playing-card.cf.selected {
-    transform: translateY(-1.8em) scale(1.045);
+    transform: translateY(-7px) scale(1.02);
     box-shadow:
         0 0 0 2px var(--gold-300),
-        0 0 26px rgba(232, 192, 90, 0.6),
+        0 0 22px rgba(232, 192, 90, 0.55),
         0 12px 24px rgba(10, 7, 3, 0.55);
 }
 
+/* 选中标记：内侧金圈 + 顶部暖光晕。叠在手牌里只露一条窄边时，
+   这圈内描边也能让人一眼看出「选中的是这张」 */
+.playing-card.cf.selected::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 238, 190, 0.92),
+        inset 0 0.6em 1.1em rgba(255, 214, 120, 0.22);
+}
+
 .playing-card.cf.dimmed {
-    opacity: 0.5;
-    filter: grayscale(0.5) brightness(0.86);
+    opacity: 0.42;
+    filter: grayscale(0.7) brightness(0.8);
 }
 
 .playing-card.cf.dragging-source {

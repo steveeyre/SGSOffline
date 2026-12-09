@@ -9,6 +9,7 @@
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { arenaVerdict } from './arena-verdict'
 import { Faction, GamePhase, type GameState } from 'sgsoffline-shared'
 import { runSelfPlayGame, type SelfPlayResult } from '../../src/engine/selfplay'
 import { getGeneralById, type GeneralPoolVersion } from '../../src/engine/generals'
@@ -352,7 +353,14 @@ function runSwing(opts: SwingOptions): void {
         + Object.entries(fires.thresholds)
             .filter(([key]) => expectedKeys.has(key))
             .reduce((sum, [, value]) => sum + value, 0)
-    const isBaselineCheck = opts.calibrate ?? (patch.rules.length === 0 && candidateHits === 0)
+    const hasPatchContent = patch.rules.length > 0 || Object.keys(patch.experiments ?? {}).length > 0
+    const verdictResult = arenaVerdict({
+        decided: n, failures, hasPatchContent, calibrate: opts.calibrate,
+        candidateHits, winRate: rate, pValue,
+    })
+    // 只有「真的没写任何补丁内容」才算基线校验；开关补丁没命中属于「没测到」，不能当零点
+    const isBaselineCheck = verdictResult.kind === 'baseline'
+    const verdict = verdictResult.text
 
     console.log('')
     console.log(`补丁：${patch.id}${patch.note ? `（${patch.note}）` : ''}${opts.label ? ` ［${opts.label}］` : ''}`)
@@ -370,21 +378,6 @@ function runSwing(opts: SwingOptions): void {
     if (fires.rules && Object.keys(fires.rules).length > 0) console.log(`命中 rules：${JSON.stringify(fires.rules)}`)
     if (fires.thresholds && Object.keys(fires.thresholds).length > 0) console.log(`命中 thresholds：${JSON.stringify(fires.thresholds)}`)
 
-    let verdict: string
-    if (n === 0 || failures > 0) {
-        verdict = '无法判定（有对局未正常结束）'
-    } else if (isBaselineCheck) {
-        // 空补丁两侧完全对称，胜率应当贴着 50%：跑偏说明种子或座位本身有系统偏差
-        verdict = pValue < 0.05
-            ? '基线不对称！空补丁下胜率显著偏离 50%，说明种子或座位存在系统偏差，先查这个'
-            : '基线对称性正常（空补丁下无显著偏离，可作为对照组）'
-    } else if (candidateHits === 0) {
-        verdict = '无法判定：处理组在整批对局里一次都没命中，胜率差说明不了任何问题'
-    } else {
-        verdict = pValue < 0.05
-            ? (rate > 0.5 ? `显著更强（+${((rate - 0.5) * 100).toFixed(1)} 个百分点）` : `显著更弱（${((rate - 0.5) * 100).toFixed(1)} 个百分点）`)
-            : '无显著差异（样本不足以区分，加大 --games 再试）'
-    }
     console.log(`判定：${verdict}`)
 
     if (opts.outDir) {
@@ -406,7 +399,8 @@ function runSwing(opts: SwingOptions): void {
         mkdirSync(dirname(recordPath), { recursive: true })
         appendFileSync(recordPath, `${JSON.stringify({
             at: new Date().toISOString(),
-            kind: isBaselineCheck ? 'calibrate' : 'candidate',
+            kind: verdictResult.kind === 'baseline' ? 'calibrate'
+                : verdictResult.kind === 'no-hits' ? 'no-hits' : 'candidate',
             label: opts.label ?? patch.id,
             patch: patch.id,
             fast: !!opts.fast,
@@ -419,6 +413,8 @@ function runSwing(opts: SwingOptions): void {
         console.log(`检查点已记入 ${recordPath}`)
     }
     if (failures > 0) process.exitCode = 1
+    // 「没测到」必须显性失败：否则一次没生效的实验会被当成「无差异」悄悄过审
+    else if (verdictResult.kind === 'no-hits') process.exitCode = 2
 }
 
 // ─────────────────────────────────────────────────────────────

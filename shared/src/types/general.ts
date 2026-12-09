@@ -21,6 +21,9 @@ export interface GeneralCoreState {
     alive: boolean
     usedLimitedSkills: string[]
 
+    /** 强易（斗地主地主技）：已发动过的目标座位（对每名其他角色各限一次，不占整局限定） */
+    qiangyiUsedSeats?: number[]
+
     /** 述志（界曹操）：被修改为限定技的技能 ID */
     shuzhiLimited?: string
 
@@ -312,11 +315,11 @@ export interface GeneralBrawlMarks {
     /** 晖云（胡班）：以晖云使用【火攻】的回合序号 */
     huiyunTurn?: number
     /** 晖云（胡班）：【火攻】目标下标 */
-    huiyunTargetIndex?: number
+    huban_huiyun_targetIndex?: number
     /** 晖云（胡班）：本次【火攻】由晖云转化，等待结算后选择 */
     huiyunPending?: boolean
     /** 晖云（胡班）：目标展示的牌 id */
-    huiyunShownCardId?: string
+    huban_huiyun_shownCardId?: string
 
     /** 自书（马良）：正在由自书摸牌，避免递归 */
     zishuDrawing?: boolean
@@ -325,7 +328,7 @@ export interface GeneralBrawlMarks {
     /** 抚蛮（马忠）：本阶段已指定的角色下标 */
     fumanTargetsPhase?: number[]
     /** 抚蛮（马忠）：给出的牌 id 与所属回合序号 */
-    fumanCardId?: string
+    mazhong_fuman_cardId?: string
     fumanTurn?: number
     /** 抚蛮（马忠）：以此牌造成伤害时需发牌的马忠下标 */
     fumanDamageOwner?: number
@@ -476,7 +479,7 @@ export interface GeneralBrawlMarks {
     huanghanCount?: number
 
     /** 承启（族钟繇）：本次转化的牌名字数之和 X 与所选牌名 */
-    chengqiX?: number
+    zhongyao_zu_chengqi_nameLength?: number
 
     /** 孤城（族陆康）：本阶段拼点次数 */
     guchengCount?: number
@@ -645,7 +648,7 @@ export interface GeneralBrawlMarks {
     sanchenTotal?: number
 
     /** 贤膺（秦朗）：本轮已以此法弃置的牌数记录 */
-    xianyingDiscardCounts?: number[]
+    qinlang_xianying_discardCounts?: number[]
     /** 贤膺：上述记录所属的轮号 */
     xianyingRound?: number
     /** 贤膺：准备阶段已询问过的回合序号 */
@@ -915,7 +918,7 @@ export interface GeneralBrawlMarks {
     /** 绝围（族陆景）：本回合已发动 */
     jueweiTurn?: number
     /** 绝围：结算结束后重复使用的牌 id */
-    jueweiRepeatCardId?: string
+    lujing_zu_juewei_repeatCardId?: string
     /** 绝围：可重复使用此牌的原目标下标 */
     jueweiRepeatTargets?: number[]
     /** 绝围：被令无效的牌 id */
@@ -1013,7 +1016,7 @@ export interface GeneralBrawlMarks {
     changbiaoDamaged?: number
 
     /** 蛮王（SP孟获）：本阶段已执行的项数 */
-    manwangStep?: number
+    menghuo_sp_manwang_step?: number
     /** 叛侵（SP孟获）：是否拥有【叛侵】 */
     panqinOwned?: boolean
     /** 叛侵（SP孟获）：本阶段弃置的牌 id */
@@ -1064,7 +1067,7 @@ export interface GeneralBrawlMarks {
     mumuNoSlashPhase?: boolean
 
     /** 星卜（谯周）：下个回合按红牌数执行的效果 */
-    xingbuMode?: 'three' | 'two' | 'low'
+    qiaozhou_xingbu_mode?: 'three' | 'two' | 'low'
     /** 星卜（谯周）：摸牌阶段额外摸牌 */
     drawPhaseBonus?: number
     /** 星卜（谯周）：跳过弃牌阶段 */
@@ -1217,7 +1220,7 @@ export interface GeneralBrawlMarks {
     mituParticipants?: number[]
     mituCursor?: number
     /** 密图（SP伏皇后）：本次密图指定的拼点对象下标 */
-    mituOpponentIndex?: number
+    fuhuanghou_sp_mitu_opponentIndex?: number
 
     /** 众信（志张角）：剩余可选选项 / 本回合已选选项 / 已记录的牌名 */
     zhongxinAvailable?: number[]
@@ -1301,7 +1304,7 @@ export interface GeneralBrawlMarks {
     jibianReduction?: number
 
     /** 盗书（蒋干）：本阶段已发动盗书的阶段键（同花色时清除） */
-    daoshuPhaseKey?: string
+    jianggan_daoshu_phaseKey?: string
 
     /** 侵凌（界刘封）：本回合发动所在回合序号 */
     qinlingTurn?: number
@@ -1362,7 +1365,7 @@ export interface GeneralBrawlMarks {
     /** 四论（周不疑）：准备阶段是否已询问（防重入） */
     silunPrepTurn?: number
     /** 四论：本次发动剩余待放置的牌数 */
-    silunRemaining?: number
+    zhoubuyi_silun_remaining?: number
 
     /** 龙魂（神赵云）：两张红色牌转化的伤害/回复 +1（结算一次） */
     longhunBonus?: boolean
@@ -1612,7 +1615,7 @@ export interface GeneralBrawlMarks {
     /** 请君：尚未询问“发动设伏”的参与者（询问链在此收尾） */
     qingjunShefuQueue?: number[]
     /** 奇制（界王基）：本次奇制选定的搭档下标（两步弃置之间传值） */
-    qizhiJiePartner?: number
+    wangji_jie_qizhi_partner?: number
     /** 狭策（SP陈宫）：已选定、等其下个回合开始时装上“只能使用一张手牌” */
     xiaceAwait?: boolean
     /** 狭策：限制生效的回合序号（等于 state.turnSerial 时本回合出牌阶段只能使用一张手牌） */
@@ -1659,7 +1662,7 @@ export interface GeneralBrawlMarks {
     zhilueUsed?: ('move' | 'slash')[]
     zhilueCount?: number
     /** 威风（星张辽）：true/undefined = 阳，false = 阴 */
-    weifengYang?: boolean
+    zhangliao_xing_weifeng_yang?: boolean
     /** 威风：下次受到的伤害+1（记下施加者下标，施加者下回合开始时清除） */
     weifengBonus?: number
     /** 枪舞（张星彩）：本阶段的弃置点数与阶段键 */
@@ -1697,7 +1700,7 @@ export interface GeneralBrawlMarks {
     /** 识预：标记施加者下标（0 起算，-1 表示无） */
     shiyuOwnerIndex?: number
     /** 识预：施加者对其三项类别的猜测（yes/no） */
-    shiyuGuesses?: string[]
+    wangyuanji_shiyu_guesses?: string[]
     /** 识预：标记所属轮次 */
     shiyuMarkRound?: number
     /** 识预：本轮已发动次数与“额外上限”所属轮次 */
@@ -1787,7 +1790,7 @@ export interface GeneralBrawlMarks {
 
     // ── 族荀彧 · 定安 / 抚宁 ──
     /** 定安（族荀彧）：本回合已因此摸过牌的角色下标 */
-    dinganDrewIndices?: number[]
+    xunyu_zu_dingan_drewIndices?: number[]
     /** 定安（族荀彧）：上面那组记录对应的回合序号 */
     dinganDrewTurn?: number
     /** 抚宁（族荀彧）：本轮已发动过的轮次序号 */
@@ -1795,7 +1798,7 @@ export interface GeneralBrawlMarks {
 
     // ── SP陆逊 · 从风 ──
     /** 从风（SP陆逊）：转换技当前是否为①，缺省按①处理 */
-    congfengYang?: boolean
+    luxun_sp_congfeng_yang?: boolean
 
     // ── SP蒋干 · 对辩 ──
     /** 对辩（SP蒋干）：本回合已询问过的回合序号（每回合首次受伤） */
@@ -2043,7 +2046,7 @@ export interface GeneralCommonMarks {
     jiewuTurn?: number
     jiewuRevealedIds?: string[]
     huanghanTurn?: number
-    chengqiName?: string
+    zhongyao_zu_chengqi_name?: string
     qiuxinDeclared?: 'slash' | 'trick'
     lilunTurn?: number
     dianzhanRound?: number
@@ -2120,7 +2123,7 @@ export interface GeneralCommonMarks {
     /** 观骨：等待使用的那张牌来自哪里 / 牌 id */
     guanguCardId?: string
     /** 观骨：阴半观看的手牌属于哪名角色 */
-    guanguSourceIndex?: number
+    zhongyan_zu_guangu_sourceIndex?: number
     /** 观骨：牌是从牌堆顶取走的（使用失败要放回） */
     guanguFromDeck?: boolean
 
@@ -2128,14 +2131,14 @@ export interface GeneralCommonMarks {
     xiaoyongTurn?: number
 
     /** 笔心（张芝）：洗墨的修改进度 0→3，决定触发时机与摸牌数 */
-    bixinStage?: number
+    zhangzhi_bixin_stage?: number
     /** 笔心：本局已声明过的类别 */
     bixinDeclared?: string[]
     /** 笔心：本轮（大回合）已声明过的类别 */
     bixinRound?: number
     /** 笔心：暂存抽到的类别与等待使用的基本牌 */
-    bixinCategory?: string
-    bixinCardIds?: string[]
+    zhangzhi_bixin_category?: string
+    zhangzhi_bixin_cardIds?: string[]
 
     /** 飞白（张芝）：转换技当前形态是否阳 */
     feibaiYang?: boolean
@@ -2216,7 +2219,7 @@ export interface GeneralCommonMarks {
 
     // ── 谋马超（铁骑改版）──
     /** 铁骑：本次判色指定的目标下标 */
-    tieqiVictimIndex?: number
+    machao_mou_tieqi_victimIndex?: number
     /** 铁骑：双方各自展示的那张手牌 id（比较颜色后清空） */
     tieqiSelfCardId?: string
     tieqiFoeCardId?: string

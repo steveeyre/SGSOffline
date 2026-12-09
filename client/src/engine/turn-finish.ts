@@ -160,7 +160,7 @@ export function finishTurn(state: GameState): void {
             context: {
                 skillId: 'yangzhong_zu_kudu', skillName: '苦渡',
                 description: '重铸两张牌，令一名角色于其回合结束时摸一张牌（X为两张牌点数之差且至多为5），然后其执行一个额外的回合',
-                endPhaseSkill: true, aiConfirm: true,
+                endPhaseSkill: true,
                 targetSelectOnActivate: true,
                 maxTargets: 1,
                 cardSelectOnActivate: true,
@@ -557,5 +557,6 @@ export function finishTurnMeta(state: GameState): void {
     maybeWenqinHuiqi(state)
     advanceAfterTurn(state)
 }
+
 
 

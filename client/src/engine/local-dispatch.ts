@@ -31,7 +31,7 @@ import { addLog, checkGameOver, toClientView } from './game-state'
 import { pendingCtx } from './pending-context'
 import { exportMemory, importMemory, knownHand, poolView, type MemoryEntry } from './ai-memory'
 import { KEY_CARD_COUNTS } from './deck-meta'
-import { getGeneralById } from './generals'
+import { getGeneralById, type GeneralPoolVersion } from './generals'
 import { aiRespond, aiAct, describeOption, listPlayOptions, optionKeyOfCard, takeDraftTraces, takePlayTrace, takeSkillTrace, type AiPlayOptionView } from './local-ai'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, createLocalMatch, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
 import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice, resumeStalledTurn } from './turn-manager'
@@ -308,32 +308,32 @@ export function startLocalHotseatMatch(seed?: number, skillLimitRule?: SkillLimi
 }
 
 /** 欢乐成双本地对战：暖方 HUMAN_PLAYER_ID、冷方 HUMAN2_PLAYER_ID，双方同屏操作 */
-export function startLocalPairHotseatMatch(seed?: number, oddityMode = false, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean): void {
+export function startLocalPairHotseatMatch(seed?: number, oddityMode = false, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean, poolVersion?: GeneralPoolVersion): void {
     hotseatMode = true
     activeLandlordSide = null
     activePairSide = null
-    activeGame = createPairMatch(Faction.WARM, seed, false, oddityMode, skillLimitRule, weaponEnhance, true)
+    activeGame = createPairMatch(Faction.WARM, seed, false, oddityMode, skillLimitRule, weaponEnhance, true, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'huanle_shuang', { hotseat: true, humanFaction: Faction.WARM })
     initMatchStore({ mode: GameMode.HUANLE_SHUANG, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
 }
 
 /** 斗地主本地对战：地主 HUMAN_PLAYER_ID、农民 HUMAN2_PLAYER_ID，双方同屏操作 */
-export function startLocalLandlordHotseatMatch(seed?: number, oddityMode = false, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean): void {
+export function startLocalLandlordHotseatMatch(seed?: number, oddityMode = false, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean, poolVersion?: GeneralPoolVersion): void {
     hotseatMode = true
     activeLandlordSide = null
     activePairSide = null
-    activeGame = createLandlordMatch('landlord', seed, false, oddityMode, skillLimitRule, weaponEnhance, true)
+    activeGame = createLandlordMatch('landlord', seed, false, oddityMode, skillLimitRule, weaponEnhance, true, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'doudizhu', { hotseat: true, humanFaction: Faction.WARM })
     initMatchStore({ mode: GameMode.DOUDIZHU, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
 }
 
 /** 斗地主：本地玩家执地主或农民（两个农民同屏控制） */
-export function startLocalLandlordMatch(side: LandlordSide, seed?: number, oddityMode = false, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean): void {
+export function startLocalLandlordMatch(side: LandlordSide, seed?: number, oddityMode = false, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean, poolVersion?: GeneralPoolVersion): void {
     hotseatMode = false
     activeLandlordSide = side
     activePairSide = null
     // 玩家先选将，AI 等人类席位全部确定后再补
-    activeGame = createLandlordMatch(side, seed, false, oddityMode, skillLimitRule, weaponEnhance)
+    activeGame = createLandlordMatch(side, seed, false, oddityMode, skillLimitRule, weaponEnhance, false, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'doudizhu', {
         humanFaction: side === 'landlord' ? Faction.WARM : Faction.COOL,
     })
@@ -347,12 +347,12 @@ export function startLocalLandlordMatch(side: LandlordSide, seed?: number, oddit
 }
 
 /** 欢乐成双：本地玩家执冷色（1、4 号位）或暖色（2、3 号位） */
-export function startLocalPairMatch(side: Faction, seed?: number, oddityMode = false, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean): void {
+export function startLocalPairMatch(side: Faction, seed?: number, oddityMode = false, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean, poolVersion?: GeneralPoolVersion): void {
     hotseatMode = false
     activeLandlordSide = null
     activePairSide = side
     // 玩家先选将，AI 等人类席位全部确定后再补
-    activeGame = createPairMatch(side, seed, false, oddityMode, skillLimitRule, weaponEnhance)
+    activeGame = createPairMatch(side, seed, false, oddityMode, skillLimitRule, weaponEnhance, false, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'huanle_shuang', { humanFaction: side })
     initMatchStore({
         mode: GameMode.HUANLE_SHUANG,
@@ -621,14 +621,16 @@ export function rematchLocalMatch(opts: LocalRematchOptions = {}): void {
     const oddity = state?.oddityMode ?? false
     const skillLimitRule = state?.skillLimitRule
     const weaponEnhance = state?.weaponEnhance
+    // 重开沿用本局武将池，避免玩家换了偏好后同一局改池
+    const poolVersion = state?.poolVersion
     if (hotseatMode) {
         const mode = state?.mode
         if (mode === GameMode.HUANLE_SHUANG) {
-            startLocalPairHotseatMatch(opts.seed, oddity, skillLimitRule, weaponEnhance)
+            startLocalPairHotseatMatch(opts.seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
             return
         }
         if (mode === GameMode.DOUDIZHU) {
-            startLocalLandlordHotseatMatch(opts.seed, oddity, skillLimitRule, weaponEnhance)
+            startLocalLandlordHotseatMatch(opts.seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
             return
         }
         startLocalHotseatMatch(opts.seed, skillLimitRule, weaponEnhance)
@@ -638,14 +640,14 @@ export function rematchLocalMatch(opts: LocalRematchOptions = {}): void {
         const side: LandlordSide = opts.swapSide
             ? (activeLandlordSide === 'landlord' ? 'farmers' : 'landlord')
             : activeLandlordSide
-        startLocalLandlordMatch(side, opts.seed, oddity, skillLimitRule, weaponEnhance)
+        startLocalLandlordMatch(side, opts.seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
         return
     }
     if (activePairSide) {
         const side = opts.swapSide
             ? (activePairSide === Faction.WARM ? Faction.COOL : Faction.WARM)
             : activePairSide
-        startLocalPairMatch(side, opts.seed, oddity, skillLimitRule, weaponEnhance)
+        startLocalPairMatch(side, opts.seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
         return
     }
     const faction = state?.players[HUMAN_PLAYER_ID]?.faction
@@ -1141,7 +1143,11 @@ function pendingKey(p: GameState['pendingResponseQueue'][number] | undefined): s
  * 关页面/刷新后从大厅的「继续上次对局」接着打，序号与随机序列都和存档时一致。
  */
 export const RESUME_KEY = 'sgsoffline.resumeMatch.v1'
-const RESUME_VERSION = 1
+/**
+ * 存档契约版本：`pending.context` / state 字段改名、增删都要 bump，旧存档按版本校验直接丢弃。
+ * 导出给检查用——检查里写死版本号会在下一次 bump 时静默变成「过期契约」测试。
+ */
+export const RESUME_VERSION = 8
 
 export interface ResumeSave {
     version: number

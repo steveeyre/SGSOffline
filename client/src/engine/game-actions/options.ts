@@ -301,7 +301,6 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 description: '选择获得判定牌的角色',
                 candidateIndices: candidates,
                 piaolingCard: card,
-                piaolingOwnerIndex: state.generals.indexOf(general),
             },
         })
         addLog(state, `【${name}】【飘零】选择获得判定牌的角色`)
@@ -348,8 +347,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 context: {
                     skillId: 'zhangchunhua_jianmie_duel',
                     autoExecute: true,
-                    jianmieDuelUserIndex: state.generals.indexOf(jmDuelUser),
-                    jianmieDuelTargetIndex: state.generals.indexOf(jmDuelTarget),
+                    zhangchunhua_jianmie_duel_userIndex: state.generals.indexOf(jmDuelUser),
+                    zhangchunhua_jianmie_duel_targetIndex: state.generals.indexOf(jmDuelTarget),
                 },
             })
             return
@@ -471,7 +470,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
 
         'tianfeng_shi_sijian': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
-            if (action === 'beishui' && !ctx.sijianCanBeishui) return
+            if (action === 'beishui' && !ctx.tianfeng_shi_sijian_canBeishui) return
             state.pendingResponseQueue.shift()
             if (action === 'decline') return
             const selfIdx = state.generals.indexOf(general)
@@ -971,7 +970,6 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     candidateIndices: candidates,
                     multi: true,
                     maxPicks: Math.min(x, candidates.length),
-                    huaiyiX: Math.min(x, candidates.length),
                 },
             })
             return
@@ -1332,7 +1330,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     mode: 'discard',
                     candidateCardIds: basics,
                     quediCardId: cardId,
-                    quediBoth: action === 'both',
+                    wenyang_quedi_both: action === 'both',
                 },
             })
             return
@@ -1821,7 +1819,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const fcOrder = (ctx.fenchengOrder as number[]) ?? []
+            const fcOrder = (ctx.liru_fencheng_order as number[]) ?? []
             const fcPos = (ctx.fenchengPos as number) ?? 0
             const fcNeed = (ctx.fenchengNeed as number) ?? 1
             const fcUser = state.generals[ctx.fenchengUserIndex as number] ?? null
@@ -1831,7 +1829,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                         count: general.hand.length,
                         mode: 'discard',
                         extra: {
-                            fenchengOrder: fcOrder,
+                            liru_fencheng_order: fcOrder,
                             fenchengPos: fcPos,
                             fenchengNeed: fcNeed,
                             fenchengUserIndex: ctx.fenchengUserIndex,
@@ -2036,7 +2034,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     skillId: 'xushao_jie_pingjian_remove', skillName: '评鉴',
                     description: '选择一项：移去该“访客”并摸一张牌，或移去另一张“访客”',
                     options: pjjOptions,
-                    pingjianVisitorId: pjjVisitorId,
+                    xushao_jie_pingjian_visitorId: pjjVisitorId,
                 },
             })
             return
@@ -2048,7 +2046,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const prVisitorId = ctx.pingjianVisitorId as string
+            const prVisitorId = ctx.xushao_jie_pingjian_visitorId as string
             const prVisitors = [...(general.yingmenVisitors ?? [])]
             if (action === 'removeOther') {
                 const prOthers = prVisitors.filter(id => id !== prVisitorId)
@@ -2064,7 +2062,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                         skillId: 'xushao_jie_pingjian_remove_pick', skillName: '评鉴',
                         description: '选择要移去的“访客”',
                         options: prOptions,
-                        pingjianVisitorId: prVisitorId,
+                        xushao_jie_pingjian_visitorId: prVisitorId,
                     },
                 })
                 return
@@ -2083,7 +2081,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         'xushao_jie_pingjian_remove_pick': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
             state.pendingResponseQueue.shift()
-            const usedId = ctx.pingjianVisitorId as string
+            const usedId = ctx.xushao_jie_pingjian_visitorId as string
             const pickId = String(action ?? '').replace(/^remove:/, '')
             const visitors = [...(general.yingmenVisitors ?? [])]
             if (pickId === usedId || !visitors.includes(pickId)) return
@@ -2102,7 +2100,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             if (![1, 2, 3, 4].includes(option)) return
             if ((general.jianzhuanRemovedOptions ?? []).includes(option)) return
             if ((general.jianzhuanUsedOptions ?? []).includes(option)) return
-            const jzX = (ctx.jianzhuanX as number) ?? ((general.jianzhuanCount ?? 0) + 1)
+            const jzX = (ctx.caoshuang_mou_jianzhuan_activateCount as number) ?? ((general.jianzhuanCount ?? 0) + 1)
             general.jianzhuanUsedOptions = [...(general.jianzhuanUsedOptions ?? []), option]
             general.jianzhuanCount = jzX
             if (option === 1) {
@@ -2119,7 +2117,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                             skillName: '渐专',
                             description: `令一名角色弃置${jzX}张牌`,
                             candidateIndices: candidates,
-                            jianzhuanX: jzX,
+                            caoshuang_mou_jianzhuan_activateCount: jzX,
                         },
                     })
                     return

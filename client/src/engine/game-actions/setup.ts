@@ -68,7 +68,6 @@ export function triggerQiaojiChoose(state: GameState): void {
                     { action: 'lihun', label: '获得【离魂】' },
                 ],
                 mandatory: true,
-                qiaojiStart: true,
             },
         })
         addLog(state, `【${getGeneralName(general)}】发动【巧计】，选择获得【离间】或【离魂】`)

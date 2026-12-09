@@ -104,11 +104,11 @@ export function triggerExpansionDamageHooks(
             const byX = attacker.hand.length
             if (target.hand.length < byX) {
                 askSkill(state, target, 'chengyu_benyu_draw', '贲育',
-                    `将手牌摸至${Math.min(5, byX)}张（至多摸五张）`, { benyuX: byX }, false)
+                    `将手牌摸至${Math.min(5, byX)}张（至多摸五张）`, { chengyu_benyu_attackerHandCount: byX }, false)
             } else if (target.hand.length > byX) {
                 askSkill(state, target, 'chengyu_benyu_discard', '贲育',
                     `弃置至少${byX + 1}张手牌，对【${getGeneralName(attacker)}】造成1点伤害`,
-                    { benyuX: byX, benyuSourceIndex: state.generals.indexOf(attacker) }, false)
+                    { chengyu_benyu_attackerHandCount: byX, benyuSourceIndex: state.generals.indexOf(attacker) }, false)
             }
         }
         // 先辅（戏志才）
@@ -515,7 +515,7 @@ export function triggerDamagePassiveSkills(
                             ? `获得【${getGeneralName(attacker)}】的一张牌并修改一次“矫诏”（第${fi + 1}/${damageAmount}次）`
                             : `获取【${getGeneralName(attacker)}】的一张牌（第${fi + 1}/${damageAmount}次）`,
                         sourceGeneralIndex: state.generals.indexOf(attacker),
-                        cangqiUpgrade: cangqiOwner2,
+                        simayi_jing_cangqi_upgradeOwnerIndex: cangqiOwner2,
                     },
                 })
             }
@@ -912,7 +912,7 @@ export function maybeXieshu(
         && p.targetGeneralIndex === state.generals.indexOf(owner))) return
     askSkill(state, owner, 'zhonghui_zu_xieshu', '挟术',
         `横置并弃置${x}张牌，摸${lost}张牌（已损失${lost}点体力）`,
-        { xieshuX: x, xieshuDraw: lost },
+        { zhonghui_zu_xieshu_discardCount: x, zhonghui_zu_xieshu_drawCount: lost },
         false)
     addLog(state, `【${getGeneralName(owner)}】可发动【挟术】`)
 }
@@ -940,7 +940,7 @@ export function maybeHuanghan(
         && p.targetGeneralIndex === state.generals.indexOf(target))) return
     askSkill(state, target, 'zhongyu_zu_huanghan', '惶汗',
         `摸${x}张牌，然后弃置${lost}张牌`,
-        { huanghanX: x, huanghanDiscard: lost },
+        { zhongyu_zu_huanghan_drawCount: x, huanghanDiscard: lost },
         false)
     addLog(state, `【${getGeneralName(target)}】可发动【惶汗】`)
 }
@@ -973,7 +973,7 @@ export function maybeSilunDamage(state: GameState, target: GeneralInstance): voi
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhoubuyi_silun'
         && p.targetGeneralIndex === indexOfGeneral(state, target))) return
     askSkill(state, target, 'zhoubuyi_silun', '四论',
-        '摸四张牌，然后依次将四张牌置于场上、牌堆顶或牌堆底', { silunPrep: false }, false)
+        '摸四张牌，然后依次将四张牌置于场上、牌堆顶或牌堆底', { zhoubuyi_silun_prep: false }, false)
 }
 
 export function tongxieMarkActive(state: GameState, general: GeneralInstance): boolean {

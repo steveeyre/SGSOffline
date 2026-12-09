@@ -387,7 +387,7 @@ export function maybeZhujunShanFendi(
         `展示【${getGeneralName(target)}】至多${Math.max(1, general.maxHp)}张手牌（展示期间其只能使用或打出这些牌）`,
         {
             fendiTargetIndex: state.generals.indexOf(target),
-            fendiMax: Math.max(1, general.maxHp),
+            zhujun_shan_fendi_max: Math.max(1, general.maxHp),
         })
 }
 
@@ -397,7 +397,7 @@ const confirmZhujunShanFendi: ResponseHandler = (state, general, pending) => {
     const targetIdx = ctx.fendiTargetIndex as number | undefined
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target?.alive || target.hand.length === 0) return
-    const max = (ctx.fendiMax as number | undefined) ?? 1
+    const max = (ctx.zhujun_shan_fendi_max as number | undefined) ?? 1
     // 展示必须在目标的【闪】询问之前完成（其只能用展示过的牌响应），因此插到队首
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,

@@ -26,8 +26,6 @@ registerDamagePreventHook('zhiman', 10, (ctx: DamagePreventCtx) => {
             zhimanTargetIndex: state.generals.indexOf(target),
             zhimanAmount: amount,
             zhimanCardId: damageCardId,
-            zhimanNature: nature,
-            zhimanFromSlash: !!opts?.fromSlash,
             zhimanResumeOpts: resume({ skipZhiman: true }),
         },
     })

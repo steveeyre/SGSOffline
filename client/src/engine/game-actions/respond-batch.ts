@@ -21,6 +21,7 @@ import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
 import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason } from './base'
 import { askJizhiAfterNegate, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { maybeLiubaLiuzhuanMark } from './brawl16-skills'
+import { applyMengmoSwap } from './mengmo-swap'
 import { maybeZhujunShanJujiang } from './new-brawl-skills'
 import { maybeZhangliaoMouTuxi } from './brawl9-skills'
 import { runCardGainHooks } from './card-gain-hooks'
@@ -213,11 +214,46 @@ function noteNegateFx(state: GameState, generalIndex: number, counter: boolean):
 export function handleNegateRespondImpl(
     state: GameState,
     playerId: string,
-    data: { cardId?: string; cardIds?: string[]; generalIndex: number; skillId?: string },
+    data: { cardId?: string; cardIds?: string[]; generalIndex: number; skillId?: string; targetIndex?: number },
 ): { error: string } | void {
     const nw = state.negateWindow
     if (!nw) return { error: '当前没有无懈可击询问' }
 
+    // ── 盟谟（SP鲁肃）：弃手牌至与一名其他角色等量，视为使用【无懈可击】并与其交换区域内的牌 ──
+    if (data.skillId === 'lusu_sp_mengmo' && !data.cardId) {
+        const general = state.generals[data.generalIndex]
+        if (!general || !general.alive) return { error: '武将不存在或已阵亡' }
+        if (general.playerId !== playerId) return { error: '不能操作对方武将' }
+        if (!hasSkill(general, 'lusu_sp_mengmo')) return { error: '你没有此技能' }
+        if (nw.fuqiBlockedIndices?.includes(data.generalIndex)) {
+            return { error: '【伏骑】：你不能响应此牌' }
+        }
+        const targetIdx = data.targetIndex
+        const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
+        if (!target || !target.alive || target === general) {
+            return { error: '【盟谟】请选择一名其他存活角色' }
+        }
+        if (target.hand.length > general.hand.length) {
+            return { error: '【盟谟】只能在目标手牌数不多于你时发动' }
+        }
+        const mengmoCounter = nw.isCurrentlyNegated
+        nw.isCurrentlyNegated = !nw.isCurrentlyNegated
+        noteNegateFx(state, data.generalIndex, mengmoCounter)
+        nw.lastNegateByIdx = data.generalIndex
+        nw.lastNegateBySkill = true
+        nw.lastNegateCardId = undefined
+        const mengmoTrickName = cardDisplayName({ name: nw.trickCardName })
+        addLog(state, nw.isCurrentlyNegated
+            ? `【${getGeneralName(general)}】发动【盟谟】，视为使用【无懈可击】，抵消了【${mengmoTrickName}】对【${nw.trickTargetName}】的效果`
+            : `【${getGeneralName(general)}】发动【盟谟】，视为使用【无懈可击】，反制无懈，【${mengmoTrickName}】继续生效`)
+        applyNegateResolvedHooks(state, general)
+        // 后半段：弃至等量 + 交换手牌与装备区（同一次发动，同步做完）
+        applyMengmoSwap(state, general, target)
+        nw.passedPlayerIds = []
+        nw.startedAt = Date.now()
+        nw.anyoneHasNegate = anyoneHasNegate(state)
+        return
+    }
     // ── 穷途（闪张郃）：视为使用【无懈可击】并摸一张牌 ──
     if (data.skillId === 'zhanghe_shan_qiongtu' && !data.cardId) {
         const general = state.generals[data.generalIndex]
@@ -509,7 +545,7 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
                         ? '失去1点体力，令【万箭齐发】对你无效，然后获得其一张牌或于本回合结束阶段发动“秘计”'
                         : '失去1点体力，令【万箭齐发】对你无效，然后弃置来源一张牌',
                     attackerIndex: gIdx,
-                    zhenlieAoe: { responseType: ResponseType.AOE_DODGE, sourceIndex: gIdx, cardId: card.id, cardName: cardDisplayName(card) },
+                    wangyi_zhenlie_aoe: { responseType: ResponseType.AOE_DODGE, sourceIndex: gIdx, cardId: card.id, cardName: cardDisplayName(card) },
                 },
             })
             continue
@@ -881,9 +917,9 @@ export function askZhuzhiAnguoSlash(
             options,
             anGuoOwnerIndex: state.generals.indexOf(owner),
             anGuoTargetIndex: targetIdx,
-            anGuoStep: step,
-            anGuoGained: gained,
-            anGuoSlashCardId: slash.id,
+            zhuzhi_anguo_step: step,
+            zhuzhi_anguo_gained: gained,
+            zhuzhi_anguo_slashCardId: slash.id,
         },
     })
 }
@@ -948,13 +984,13 @@ export function resolveZhuzhiAnguoSlashChoice(
     const owner = state.generals[(ctx.anGuoOwnerIndex as number) ?? -1]
     const targetIdx = (ctx.anGuoTargetIndex as number) ?? -1
     const target = state.generals[targetIdx]
-    const step = (ctx.anGuoStep as number) ?? 1
-    const gained = (ctx.anGuoGained as number) ?? 0
+    const step = (ctx.zhuzhi_anguo_step as number) ?? 1
+    const gained = (ctx.zhuzhi_anguo_gained as number) ?? 0
     if (!owner?.alive) return
     if (action?.startsWith('slash:') && target?.alive) {
         const victimIdx = Number(action.slice(6))
         const victim = state.generals[victimIdx]
-        const slash = target.hand.find(c => c.id === ctx.anGuoSlashCardId)
+        const slash = target.hand.find(c => c.id === ctx.zhuzhi_anguo_slashCardId)
         if (victim?.alive && slash) {
             target.hand.splice(target.hand.indexOf(slash), 1)
             state.discard.push(slash)
@@ -977,8 +1013,8 @@ export function resolveZhuzhiAnguoSlashChoice(
                     autoExecute: true,
                     anGuoOwnerIndex: state.generals.indexOf(owner),
                     anGuoTargetIndex: targetIdx,
-                    anGuoStep: step,
-                    anGuoGained: gained,
+                    zhuzhi_anguo_step: step,
+                    zhuzhi_anguo_gained: gained,
                 },
             })
             return
@@ -1022,7 +1058,7 @@ AUTO_EXECUTE_HANDLERS['zhuzhi_anguo_after_slash'] = (state, general, pending, ct
     const owner = state.generals[(ctx.anGuoOwnerIndex as number) ?? -1]
     if (!owner?.alive) return
     runZhuzhiAnguoStep(state, owner, (ctx.anGuoTargetIndex as number) ?? -1,
-        (ctx.anGuoStep as number) ?? 1, (ctx.anGuoGained as number) ?? 0)
+        (ctx.zhuzhi_anguo_step as number) ?? 1, (ctx.zhuzhi_anguo_gained as number) ?? 0)
 }
 
 export function confirmDengzhiSujian(

@@ -228,8 +228,6 @@ export function pushZhongyongSlash(state: GameState, recipientIdx: number, fromI
         type: ResponseType.SKILL_ZHONGYONG_SLASH,
         targetGeneralIndex: recipientIdx,
         context: {
-            zhongyongFromIndex: fromIdx,
-            zhongyongCardId: givenCard.id,
             candidateIndices,
         },
     })
@@ -458,7 +456,7 @@ export function resumeXuanqiuUse(
 ): void {
     const user = state.generals[ctx.xuanqiuUserIndex as number]
     if (!user?.alive) return
-    const cardIdx = user.hand.findIndex(c => c.id === ctx.xuanqiuCardId)
+    const cardIdx = user.hand.findIndex(c => c.id === ctx.fuhuanghou_xuanqiu_cardId)
     if (cardIdx === -1) return
     const card = user.hand[cardIdx]
     const baseIndices = [...((ctx.xuanqiuTargetIndices as number[]) ?? [])]
@@ -503,9 +501,9 @@ export function resumeXuanqiuUse(
             context: {
                 autoExecute: true,
                 skillId: 'fuhuanghou_xuanqiu_extra',
-                xuanqiuCasterIndex: state.generals.indexOf(user),
-                xuanqiuExtraTarget: extraTargetIndex,
-                xuanqiuCardId: card.id,
+                fuhuanghou_xuanqiu_casterIndex: state.generals.indexOf(user),
+                fuhuanghou_xuanqiu_extraTarget: extraTargetIndex,
+                fuhuanghou_xuanqiu_cardId: card.id,
             },
         })
         return
@@ -640,7 +638,7 @@ export function gainRandomRedCardFromDeck(state: GameState, general: GeneralInst
 export function handleNegateRespond(
     state: GameState,
     playerId: string,
-    data: { cardId?: string; cardIds?: string[]; generalIndex: number; skillId?: string },
+    data: { cardId?: string; cardIds?: string[]; generalIndex: number; skillId?: string; targetIndex?: number },
 ): { error: string } | void {
     // 一次响应可能直接结束回合：失去牌仍属于动作开始时的回合角色
     const activeBefore = state.activeGeneralIndex
@@ -1009,8 +1007,8 @@ export function pushFieldMoveCardPick(
             candidateCardIds: cards.map(c => c.id),
             areaOwnerIndex: srcIdx,
             ...(kind === 'zundi'
-                ? { zundiMoveSource: srcIdx, zundiMoveDest: destIdx }
-                : { qiaobianMoveSource: srcIdx, qiaobianMoveDest: destIdx }),
+                ? { zundiMoveSource: srcIdx, cuiyan_zundi_moveDest: destIdx }
+                : { qiaobianMoveSource: srcIdx, zhanghe_jing_qiaobian_moveDest: destIdx }),
         },
     })
 }
@@ -1326,7 +1324,7 @@ export function startXiaofanResponse(
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     if (kind === 'dodge' && ctx.unavoidable) return { error: '此【杀】不能被【闪】响应' }
-    if (pending.type === ResponseType.SKILL_TIAOXIN_RESPONSE && ctx.tiaoxinCanSlash === false) {
+    if (pending.type === ResponseType.SKILL_TIAOXIN_RESPONSE && ctx.jiangwei_tiaoxin_canSlash === false) {
         return { error: '你不在其攻击范围内，不能对其使用【杀】' }
     }
     const dying = typeof ctx.dyingGeneralIndex === 'number' ? state.generals[ctx.dyingGeneralIndex] : undefined
@@ -1347,7 +1345,7 @@ export function startXiaofanResponse(
                 { action: 'decline', label: '不发动' },
             ],
             xiaofanCardIds: usable.map(c => c.id),
-            xiaofanX: x,
+            pengyang_xiaofan_lostCategoryCount: x,
         },
     })
 }

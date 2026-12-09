@@ -106,7 +106,7 @@ console.log('[族王沈：岸然 / 告变 / 中流]')
     dealDamage(s, s.generals[0], wc, 1)
     const ask = findPending(s, 'wangchen_zu_anran')
     check('岸然：受伤后询问带上 damage 标记',
-        !!ask && pendingCtx(ask).anranKind === 'damage', ask && pendingCtx(ask).anranKind)
+        !!ask && pendingCtx(ask).wangchen_zu_anran_kind === 'damage', ask && pendingCtx(ask).wangchen_zu_anran_kind)
     handleRespond(s, wc.playerId, { action: 'anran_self' } as any)
     check('岸然：受伤后的结算不重开出牌阶段（阶段与行动者不变）',
         s.turnPhase === TurnPhase.DRAW && s.activeGeneralIndex === 0,

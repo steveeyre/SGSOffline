@@ -103,7 +103,7 @@ const confirmTuxi: ResponseHandler = (state, general, pending, data) => {
             minCount: 1,
             mode: 'discard',
             candidateCardIds: general.hand.map(c => c.id),
-            tuxiJieSkipAction: skipAction,
+            zhangliao_jie_tuxi_skipAction: skipAction,
         },
     })
 }
@@ -111,7 +111,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUXI, confirmTuxi)
 
 const pickTuxi: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const skipAction = ctx.tuxiJieSkipAction === true
+    const skipAction = ctx.zhangliao_jie_tuxi_skipAction === true
     state.pendingResponseQueue.shift()
     const planned = Math.max(1, (ctx.count as number) ?? 1)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId] : []))]
@@ -150,7 +150,7 @@ const pickTuxi: ResponseHandler = (state, general, pending, data) => {
             multi: true,
             mandatory: true,
             maxPicks: picks,
-            tuxiJieSkipAction: skipAction,
+            zhangliao_jie_tuxi_skipAction: skipAction,
         },
     })
 }
@@ -158,7 +158,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${TUXI}_pick`, pickTuxi)
 
 const chooseTuxiTargets: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const skipAction = ctx.tuxiJieSkipAction === true
+    const skipAction = ctx.zhangliao_jie_tuxi_skipAction === true
     state.pendingResponseQueue.shift()
     const allowed = new Set((ctx.candidateIndices as number[] | undefined) ?? [])
     const maxPicks = Math.max(1, (ctx.maxPicks as number) ?? 1)
@@ -212,7 +212,7 @@ function askNextFlank(
             description: `打出一张【杀】，视为【${getGeneralName(owner)}】对【${getGeneralName(state.generals[targetIndex])}】使用一张无距离限制的普通【杀】`,
             jijiangOwnerIndex: indexOfGeneral(state, owner),
             jijiangTargetIndex: targetIndex,
-            jijiangRestFlanks: tail,
+            liubei_jie_jijiang_restFlanks: tail,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】发动【激将】，请【${getGeneralName(state.generals[nextIdx])}】打出一张【杀】`)
@@ -265,6 +265,6 @@ const respondJijiang: ResponseHandler = (state, general, pending, data) => {
     }
     addLog(state, `【${getGeneralName(general)}】未为【激将】打出【杀】`)
     askNextFlank(state, owner, indexOfGeneral(state, target),
-        ((ctx.jijiangRestFlanks as number[] | undefined) ?? []))
+        ((ctx.liubei_jie_jijiang_restFlanks as number[] | undefined) ?? []))
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIJIANG, respondJijiang)

@@ -21,7 +21,7 @@
 .gameover-banner {
     display: flex;
     justify-content: center;
-    animation: gameover-banner-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: gameover-banner-in var(--t5) var(--ease-spring) both;
 }
 
 .gameover-banner img {

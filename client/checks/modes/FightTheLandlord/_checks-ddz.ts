@@ -15,12 +15,13 @@ import {
 import { pendingCtx } from '../../../src/engine/pending-context'
 import { createDeck160 } from '../../../src/engine/cards'
 import { checkGameOver } from '../../../src/engine/game-state'
+import { ensureBattleStats } from '../../../src/engine/combat-stats'
 import { getGeneralById, getGeneralPool } from '../../../src/engine/generals'
-import { dealDamage, handleRespond } from '../../../src/engine/game-actions'
+import { dealDamage, handleRespond, handleUseSkill } from '../../../src/engine/game-actions'
 import { continueTurnFromJudge, resumeStalledTurn } from '../../../src/engine/turn-manager'
 import { aiLandlordDraft, buildLandlordPools, getLandlordGeneralPool, landlordSeatBonus } from '../../../src/modes/FightTheLandlord/landlord-draft'
 import { createLandlordMatch, landlordPickGeneral, type LandlordSide } from '../../../src/modes/FightTheLandlord/landlord-match'
-import { assert, finishChecks } from '../../harness'
+import { assert, card, finishChecks } from '../../harness'
 
 /** 依次放弃队头待响应，直到队列清空，并按真实调度补跑被开局询问挡住的回合开始 */
 function settleAll(state: ReturnType<typeof createLandlordMatch>): void {
@@ -193,6 +194,51 @@ assert(rewardState2.pendingResponseQueue[0]?.type === ResponseType.LANDLORD_REWA
     '存活农民收到第二次二选一询问')
 handleRespond(rewardState2, fB2.playerId, { action: 'recover' })
 assert(fB2.hp === Math.min(fB2.maxHp, survivorHp + 1), '选择回复1点体力')
+
+console.log('[斗地主：强易按目标各限一次]')
+{
+    // 【强易】文本是“整局游戏每个角色限一次”→ 对每名其他角色各一次，不是整局只发一次。
+    // 旧实现写进 usedLimitedSkills 并在 UI 里按限定技变灰，用一次就再也不能对另一名农民发动。
+    const qyState = createLandlordMatch('landlord', 1313)
+    finishDraft(qyState)
+    settleAll(qyState)
+    qyState.pendingResponseQueue = []
+    qyState.turnPhase = TurnPhase.ACTION
+    qyState.activeGeneralIndex = 0
+    const qy = qyState.generals[0]
+    const qyFarmerA = qyState.generals[1]
+    const qyFarmerB = qyState.generals[2]
+    qy.hand = [card('qy-pay', BasicCardName.PEACH, CardSuit.HEART, 2)]
+    qyFarmerA.hand = [card('qy-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    qyFarmerB.hand = [card('qy-b', BasicCardName.PEACH, CardSuit.CLUB, 3)]
+
+    const qyFirst = handleUseSkill(qyState, qy.playerId, {
+        skillId: 'doudizhu_qiangyi', targetIndices: [1],
+    } as any) as { error?: string } | undefined
+    assert(!qyFirst?.error, `强易第一次发动不报错（${qyFirst?.error ?? 'ok'}）`)
+    assert(qy.qiangyiUsedSeats?.includes(1) === true, '强易记录目标座位1')
+    assert(!qy.usedLimitedSkills.includes('doudizhu_qiangyi'),
+        '强易不写进限定技列表（写进去会被 UI 按整局限定技变灰）')
+    assert(qyFarmerA.hand.length === 0 && qy.hand.length === 2, '获得目标一张手牌')
+    const qyGive = qyState.pendingResponseQueue[0]
+    assert(qyGive?.type === ResponseType.SKILL_GIVE_CARDS
+        && qyGive.targetGeneralIndex === 0, '获得后进入“交给其一张牌”询问')
+    handleRespond(qyState, qy.playerId, { cardIds: ['qy-pay'] } as any)
+    assert(qyFarmerA.hand.length === 1, '交回一张牌给目标')
+
+    const qySecond = handleUseSkill(qyState, qy.playerId, {
+        skillId: 'doudizhu_qiangyi', targetIndices: [2],
+    } as any) as { error?: string } | undefined
+    assert(!qySecond?.error, `强易换另一名农民仍可发动（${qySecond?.error ?? 'ok'}）`)
+    handleRespond(qyState, qy.playerId, { cardIds: [qy.hand[0].id] } as any)
+    const qyThird = handleUseSkill(qyState, qy.playerId, {
+        skillId: 'doudizhu_qiangyi', targetIndices: [1],
+    } as any) as { error?: string } | undefined
+    assert(!!qyThird?.error && qyThird.error.includes('已使用过'),
+        `对同一目标重复发动被拒（${qyThird?.error ?? '没有报错'}）`)
+    const qyStatUses = ensureBattleStats(qyState).warm.skillUsesByName['强易'] ?? 0
+    assert(qyStatUses === 2, `强易两次发动，本局统计记 2 次（实际 ${qyStatUses}）`)
+}
 
 console.log('[斗地主：胜负]')
 const overState = createLandlordMatch('farmers', 909)

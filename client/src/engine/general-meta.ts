@@ -2,6 +2,8 @@
  * 武将定位与配合表：供 AI 抓将、布阵与后续决策使用。
  * 定位取“该武将在统率三军里的主要职责”，一名武将可以有多个定位。
  */
+import { archetypeOf, type ArchetypeCategory } from './general-archetypes'
+
 export type GeneralRole = 'core' | 'damage' | 'tank' | 'support' | 'control'
 
 /** 武将定位（按主要职责排序，首位即主定位） */
@@ -313,8 +315,29 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     wangjun: ['core'],
 }
 
+/**
+ * 流派 → 定位的默认映射：`GENERAL_ROLES` 没登记时按这条取，不再一律 `['core']`。
+ *
+ * 原来的兜底把「没登记定位」和「真的是核心」混成同一件事：`ai-strategy` 给 core 额外 +8，
+ * `ai-respond-helpers` 把 core 当 `canDamage`，于是一个辅助型武将会被当成核心去抢、去出杀。
+ * 一张武将只能有一个主分类，所以按主分类取一个主定位足够；确需第二定位的写进 `GENERAL_ROLES`。
+ */
+const ROLE_BY_ARCHETYPE: Record<ArchetypeCategory, GeneralRole[]> = {
+    辅助: ['support'],
+    回复: ['support'],
+    防御: ['tank'],
+    菜刀: ['damage'],
+    直伤: ['damage'],
+    控制: ['control'],
+    牌差: ['core'],
+    特殊: ['core'],
+}
+
 export function rolesOf(generalId: string): GeneralRole[] {
-    return GENERAL_ROLES[generalId] ?? ['core']
+    const explicit = GENERAL_ROLES[generalId]
+    if (explicit) return explicit
+    const arch = archetypeOf(generalId)
+    return arch ? ROLE_BY_ARCHETYPE[arch.category] : ['core']
 }
 
 export function hasRole(generalId: string, role: GeneralRole): boolean {

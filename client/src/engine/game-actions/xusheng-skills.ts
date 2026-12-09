@@ -112,7 +112,7 @@ export function maybeXushengPojun(
                 { action: 'decline', label: '不发动' },
             ],
             pojunTargetIndex: indexOfGeneral(state, target),
-            pojunLimit: limit,
+            xusheng_pojun_limit: limit,
         },
     })
     addLog(state, `【${getGeneralName(user)}】可发动【破军】`)
@@ -123,7 +123,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xusheng_pojun', ((st
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm') return
     const target = state.generals[(ctx.pojunTargetIndex as number) ?? -1]
-    const limit = (ctx.pojunLimit as number) ?? 0
+    const limit = (ctx.xusheng_pojun_limit as number) ?? 0
     if (!target?.alive || limit <= 0) return
     // 装备优先，其次手牌里价值最低的
     const equips = equipCardsOf(target)

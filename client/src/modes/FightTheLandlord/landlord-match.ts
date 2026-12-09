@@ -16,13 +16,13 @@ import { addLog, createGeneralInstance, hasSkillOnGeneral } from '../../engine/g
 import { triggerKingdomChoose, triggerShuzhiChoose, triggerXianfuChooseAll } from '../../engine/game-actions/setup'
 import { initCangzhuoRecords } from '../../engine/game-actions/new-brawl-skills'
 import { initXujingShangyu } from '../../engine/game-actions/brawl6-skills'
-import { getGeneralById } from '../../engine/generals'
+import { getGeneralById, type GeneralPoolVersion } from '../../engine/generals'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, isHotseatState } from '../../engine/local-match'
 import { newRandomSeed, setRandomSeed } from '../../engine/rng'
 import { runTurnStart } from '../../engine/turn-manager'
 import { resetSkillUses } from '../../engine/skill-limit'
 import { drawOddities, oddityCatalog, pickOddity } from '../../engine/oddity'
-import { aiLandlordDraft, buildLandlordPools, getLandlordPointPickPool } from './landlord-draft'
+import { aiLandlordDraft, buildLandlordPools, getLandlordPointPickPool, LANDLORD_DEFAULT_POOL } from './landlord-draft'
 
 export type LandlordSide = 'landlord' | 'farmers'
 
@@ -38,6 +38,8 @@ export function createLandlordMatch(
     skillLimitRule?: SkillLimitRule,
     weaponEnhance?: boolean,
     hotseat = false,
+    /** 本局武将池；不传时沿用乱斗池（自对弈/校测口径） */
+    poolVersion: GeneralPoolVersion = LANDLORD_DEFAULT_POOL,
 ): GameState {
     setRandomSeed(seed)
     const landlordPlayerId = hotseat ? HUMAN_PLAYER_ID : (side === 'landlord' ? HUMAN_PLAYER_ID : AI_PLAYER_ID)
@@ -54,7 +56,7 @@ export function createLandlordMatch(
             faction: Faction.COOL,
         },
     }
-    const pools = buildLandlordPools()
+    const pools = buildLandlordPools(poolVersion)
     const landlordPick: LandlordPickState = { pools, picked: [null, null, null] }
     if (oddityMode) {
         // 玩家先选、电脑后选：人类席位的候选此刻抽好，AI 席位等玩家选完后由 aiLandlordDraft 现场抽取
@@ -74,7 +76,7 @@ export function createLandlordMatch(
         roomId: 'local',
         phase: GamePhase.GENERAL_PICK,
         mode: GameMode.DOUDIZHU,
-        poolVersion: 'brawl',
+        poolVersion,
         oddityMode: oddityMode || undefined,
         skillLimitRule,
         weaponEnhance,
@@ -149,7 +151,7 @@ function commitLandlordPick(
     if (!isMine) return { error: '该席位由 AI 选择' }
     if (pick.picked[poolIndex]) return { error: '该席位已选好武将' }
     if (fromPointPick) {
-        if (!getLandlordPointPickPool().some((g) => g.id === generalId)) return { error: '武将不在点将池中' }
+        if (!getLandlordPointPickPool(state.poolVersion ?? LANDLORD_DEFAULT_POOL).some((g) => g.id === generalId)) return { error: '武将不在点将池中' }
     } else {
         const pool = pick.pools[poolIndex]
         if (!pool.some((g) => g.id === generalId)) return { error: '武将不在可选池中' }
@@ -193,7 +195,7 @@ export function setupLandlordPlay(state: GameState): void {
     state.generals = pick.picked.map((id, i) => {
         // 点将可能选出本席位池外的武将，按模式全池兜底查找
         const def = pick.pools[i].find((g) => g.id === id)
-            ?? getLandlordPointPickPool().find((g) => g.id === id)!
+            ?? getLandlordPointPickPool(state.poolVersion ?? LANDLORD_DEFAULT_POOL).find((g) => g.id === id)!
         const faction = i === 0 ? Faction.WARM : Faction.COOL
         const seatRole = i === 0 ? SeatRole.COMMANDER : i === 1 ? SeatRole.FLANK_A : SeatRole.FLANK_B
         const playerId = state.factionPlayerIds[faction]

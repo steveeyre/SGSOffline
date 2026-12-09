@@ -59,7 +59,7 @@ export function dropLuoyingAskFor(state: GameState, cardId: string): void {
 export function pushHuiyunOptions(state: GameState, owner: GeneralInstance): void {
     if (!owner.alive || !hasSkill(owner, 'huban_huiyun')) return
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'huban_huiyun')) return
-    const target = state.generals[owner.huiyunTargetIndex ?? -1]
+    const target = state.generals[owner.huban_huiyun_targetIndex ?? -1]
     if (!target?.alive) return
     const round = currentRound(state)
     const used = owner.huiyunUsedRound ?? {}
@@ -79,8 +79,8 @@ export function pushHuiyunOptions(state: GameState, owner: GeneralInstance): voi
             skillId: 'huban_huiyun', skillName: '晖云',
             description: `【火攻】结算结束，令【${getGeneralName(target)}】选择一项`,
             options,
-            huiyunTargetIndex: state.generals.indexOf(target),
-            huiyunShownCardId: owner.huiyunShownCardId,
+            huban_huiyun_targetIndex: state.generals.indexOf(target),
+            huban_huiyun_shownCardId: owner.huban_huiyun_shownCardId,
         },
     })
 }

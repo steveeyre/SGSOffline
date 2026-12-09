@@ -2079,7 +2079,7 @@ console.log('[吕范 / 孙邵 / 吾彦 AI]')
         type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 1,
         context: {
             skillId: 'wuyan_lanjiang_ask', skillName: '澜疆', lanjiangOwnerIndex: 0,
-            lanjiangAsked: [], lanjiangEligible: [0, 1, 2], lanjiangYes: 0,
+            lanjiangAsked: [], lanjiangEligible: [0, 1, 2], wuyan_lanjiang_yesCount: 0,
         },
     }]
     aiRespond(s, AI_PLAYER_ID)

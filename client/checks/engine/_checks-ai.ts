@@ -24,17 +24,20 @@ import {
 import { hasBaguaArmor } from '../../src/engine/card-utils'
 import { createLocalMatch, localDeployGenerals, pickSequenceFor, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { cardUseInfo, skillUseInfo, borrowSwordPairOk } from '../../src/engine/legal-actions'
-import { aiAct, aiDraft, aiRespond, decideNegateByValue, decidePickYield, discardKeepDelta, draftScore, keepValueInContext, listPlayOptions, optionKeyOfCard, predictRivalPick, publicViolations, runPlayOption, takeDiscardTrace, takePlayTrace, takeRespondTrace, DEFAULT_SKILL_SCORE, SKILL_SCORE, skillScoreOf } from '../../src/engine/local-ai'
-import { kongchengFocusDelta } from '../../src/engine/ai-keep-context'
+import { aiAct, aiDraft, aiRespond, decideNegateByValue, decidePickYield, discardKeepDelta, discardKeepScore, draftScore, keepValueInContext, listPlayOptions, optionKeyOfCard, predictRivalPick, publicViolations, runPlayOption, takeDiscardTrace, takePlayTrace, takeRespondTrace, DEFAULT_SKILL_SCORE, SKILL_SCORE, skillScoreOf, clearKeepContext, enterPlayKeepContext, keepCtx } from '../../src/engine/local-ai'
+import { applyKeepContext, keepBaseValue, keepObjectiveDelta, kongchengFocusDelta, payCostList, zhihengPayCards, type KeepContext } from '../../src/engine/ai-keep-context'
 import { positionScore, rankDeployments } from '../../src/engine/position-score'
 import { atLeastOneChance, expectedSlashes, KEY_CARD_COUNTS } from '../../src/engine/deck-meta'
+import { getRandomCursor } from '../../src/engine/rng'
+import { buildKeepContext } from '../../src/engine/ai-keep-context'
+import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { bestGiftTarget, bestGiftTargetByNeed, cardFit, cardNeedScore, damageBackfire } from '../../src/engine/ai-synergy'
 import { analyzeStrategy } from '../../src/engine/ai-strategy'
 import { chainSplashValue, delayedSuccessChance, dodgeHoldValue, evaluateAoe, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, teamView } from '../../src/engine/ai-forecast'
 import { damageAppetite, damageSeverity, damageTriggerValue, effectiveDamage } from '../../src/engine/ai-damage'
 import { duplicateEquipPenalty, duplicateKeepDelta, keepBaseOf, keepTieBreak, skillKeepDelta, spendCostOf, useValueOf } from '../../src/engine/ai-keep'
 import { handTendencyOf } from '../../src/engine/hand-tendency'
-import { applyChoicePatches, experimentOn, loadPatchBank, takePatchChanges } from '../../src/engine/ai-variant'
+import { applyChoicePatches, experimentOn, loadPatchBank, takePatchChanges, thresholdVerdictChanged } from '../../src/engine/ai-variant'
 import { extractFeatures } from '../../src/engine/ai-audit'
 import { TENDENCY_RULES, ROLE_TENDENCY, roleTendencyOf, cardConcentrationWeight, cardNameLenWeight, cardSuitWeight, cardTendencyWeight, NEUTRAL_HAND_TENDENCY, TENDENCY_KEYS } from '../../src/engine/hand-tendency'
 import { enemyRankScore, estimateAction, negateCounterDirection, negateScore, NEGATE_THRESHOLD, presetPriority, reachableFocus, turnValueOf, viableActions } from '../../src/engine/ai-policy'
@@ -427,6 +430,488 @@ console.log('[牌序]')
             keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
         })
         return keys.some((key) => key.includes('ganning_jie_qixi'))
+    })())
+    // 界李儒【灭计】：结算与对方应答策略都在（skill-use / ai-skill-option），唯独候选层没人报价，
+    // 2 局探针同样零触发。断言钉住「手上有黑色锦囊、对面有牌就要报价」。
+    check('界李儒的【灭计】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('mj1', TrickCardName.DUEL, CardSuit.SPADE, 7, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('liru')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('mj1', TrickCardName.DUEL, CardSuit.SPADE, 7, CardCategory.TRICK)]
+            for (const foe of s.generals.slice(3)) {
+                foe.hand = [card('mjf-' + foe.generalId, BasicCardName.PEACH, CardSuit.DIAMOND, 3)]
+            }
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('liru_mieji'))
+    })())
+    // 界关羽【义绝】：弃一牌看对方一张手牌，黑牌直接把对面锁死（非锁定技失效 + 不能用手牌）。
+    // 结算与「红牌是否令其回血」的应答都在，唯独候选层没报价，2 局探针零触发。
+    check('界关羽的【义绝】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('yj1', BasicCardName.ATTACK, CardSuit.HEART, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('guanyu_jie')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('yj1', BasicCardName.ATTACK, CardSuit.HEART, 7),
+                card('yj2', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+            ]
+            for (const foe of s.generals.slice(3)) {
+                foe.hand = [
+                    card('yjf-a-' + foe.generalId, BasicCardName.PEACH, CardSuit.DIAMOND, 3),
+                    card('yjf-b-' + foe.generalId, BasicCardName.DODGE, CardSuit.CLUB, 8),
+                ]
+            }
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('guanyu_jie_yijue'))
+    })())
+    // 界孙休【宴诛】：让对方在「弃一张牌 + 吃“诛”」和「交出全部装备」之间选，两边都是净赚。
+    // 结算与对方的选择策略都在，候选层同样没报价。
+    check('界孙休的【宴诛】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('yz1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('sunxiu_jie')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('yz1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            for (const foe of s.generals.slice(3)) {
+                foe.hand = [card('yzf-' + foe.generalId, BasicCardName.PEACH, CardSuit.DIAMOND, 3)]
+            }
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('sunxiu_yanzhu'))
+    })())
+    // SP孙权【制衡】「摸向」每阶段各限一次：发过之后弃牌堆张数没变，旧报价会一直报 → 引擎拒绝。
+    check('SP孙权制衡摸向发过之后不再报价', (() => {
+        let keys: string[] = []
+        actionState([card('spa', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('sunquan_sp')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('sp1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+                card('sp2', BasicCardName.DODGE, CardSuit.HEART, 4),
+            ]
+            ;(s.generals[2] as { spZhihengUp?: boolean }).spZhihengUp = true
+            s.discard = [1, 2, 3, 4].map((n) =>
+                card(`spd${n}`, BasicCardName.ATTACK, CardSuit.CLUB, n))
+            s.discard.forEach((c: (typeof s.discard)[number]) => { (c as { discardTurn?: number }).discardTurn = s.turnSerial })
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return !keys.some((key) => key.includes('sunquan_sp_zhiheng'))
+    })())
+    // 制衡（孙权 / 界孙权）的支付表：多余防守牌可交，能造成伤害的牌永不交。
+    check('制衡在进攻窗口下交多余的桃、但绝不交杀与决斗', (() => {
+        const zctx = {
+            hpPressure: 0, killWindow: true, teamPeaches: 0, skillModel: false,
+            duplicateModel: false, allyJudgeNeedsNegate: false, qianxiPressure: false,
+            teamFocus: 0,
+        } as KeepContext
+        const hand = [
+            card('zh1', BasicCardName.PEACH, CardSuit.HEART, 3),
+            card('zh2', BasicCardName.PEACH, CardSuit.DIAMOND, 4),
+            card('zh3', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card('zh4', TrickCardName.DUEL, CardSuit.CLUB, 9, CardCategory.TRICK),
+            card('zh5', TrickCardName.IRON_CHAIN, CardSuit.SPADE, 6, CardCategory.TRICK),
+            card('zh6', TrickCardName.BORROW_SWORD, CardSuit.CLUB, 8, CardCategory.TRICK),
+        ]
+        const paid = zhihengPayCards(hand, zctx, undefined as any)
+        return paid.includes('zh2') && !paid.includes('zh3') && !paid.includes('zh4')
+    })())
+    // 两层拆分必须是等价的：底价 + 目标修正 === 旧的混合计算，否则只是换了个名字。
+    check('牌价值 = 静态底价 + 目标修正（与旧混合计算等价）', (() => {
+        const ctxs = [
+            { hpPressure: 0, killWindow: false, teamPeaches: 0 },
+            { hpPressure: 2, killWindow: false, teamPeaches: 0 },
+            { hpPressure: 0, killWindow: true, teamPeaches: 3 },
+        ]
+        const cards = [
+            card('lb1', BasicCardName.PEACH, CardSuit.HEART, 3),
+            card('lb2', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+            card('lb3', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card('lb4', BasicCardName.WINE, CardSuit.CLUB, 9),
+            card('lb5', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5, CardCategory.EQUIPMENT,
+                { equipSlot: EquipSlot.WEAPON, attackRange: 5 }),
+        ]
+        const self = { hp: 3, maxHp: 4, hand: cards } as never
+        return ctxs.every((c) => cards.every((cd) =>
+            Math.abs(keepBaseValue(cd) + keepObjectiveDelta(cd, self, c)
+                - applyKeepContext(keepBaseValue(cd), cd, self, c)) < 1e-9))
+    })())
+    // 进攻窗口下支付的取舍跟着「本回合目标」走：能砍到残血敌人时，多余的桃先让路，能打出去的杀要留。
+    check('进攻窗口下支付会先交多余的桃而不是杀', (() => {
+        const pj = (args: Partial<KeepContext>) => (
+            {
+                hpPressure: 0, killWindow: false, teamPeaches: 0, skillModel: false,
+                duplicateModel: false, allyJudgeNeedsNegate: false, qianxiPressure: false,
+                teamFocus: 0, ...args,
+            } as KeepContext
+        )
+        const hand = [
+            card('pc1', BasicCardName.PEACH, CardSuit.HEART, 3),
+            card('pc2', BasicCardName.PEACH, CardSuit.DIAMOND, 4),
+            card('pc3', BasicCardName.PEACH, CardSuit.DIAMOND, 5),
+            card('sc1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card('sc2', BasicCardName.ATTACK, CardSuit.CLUB, 8),
+        ]
+        const window = payCostList(hand, pj({ killWindow: true }), 2).map((c) => c.name)
+        const calm = payCostList(hand, pj({}), 2).map((c) => c.name)
+        // 有窗口：交「多余的」两张桃，留一张桃保命、杀全留着打；没窗口：按静态底价交杀、桃留着
+        const windowPeaches = window.filter((n) => n === BasicCardName.PEACH).length
+        return windowPeaches === 2
+            && calm.every((n) => n === BasicCardName.ATTACK)
+    })())
+    // 裴秀【爵制】：两牌换一牌（净亏一张），只在超上限且手里有废牌时才报。
+    check('裴秀的【爵制】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('pj1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('peixiu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('pj1', TrickCardName.BORROW_SWORD, CardSuit.SPADE, 9, CardCategory.TRICK),
+                card('pj2', TrickCardName.BORROW_SWORD, CardSuit.CLUB, 8, CardCategory.TRICK),
+                card('pj3', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+                card('pj4', BasicCardName.ATTACK, CardSuit.HEART, 8),
+                card('pj5', BasicCardName.ATTACK, CardSuit.CLUB, 9),
+                card('pj6', BasicCardName.ATTACK, CardSuit.DIAMOND, 10),
+            ]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('peixiu_juezhi'))
+    })())
+    // 向宠【维律】：废除自己一个空装备栏，换受伤队友一件牌堆装备 + 1 点回复。
+    check('向宠的【维律】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('wl1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('xiangchong')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('wl1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            s.generals[0].hp = 1
+            s.deck = [card('wl-eq', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5,
+                CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('xiangchong_weilv'))
+    })())
+    // 徐母【严教】：亮 4 张等分、自己和目标各一组，所以只要有队友就报（目标由应答分支挑手牌最少的队友）。
+    check('徐母的【严教】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('yj1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('xumu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('yj1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('xumu_yanjiao'))
+    })())
+    // SP鲁肃【盟谟】：文本是「弃至等量 → 视为使用【无懈可击】 → 交换区域内的牌」，
+    // 所以它只在无懈窗口里成立。这里直接造一个无懈窗口，断言三件事：窗口被翻转、手牌被弃到等量、
+    // 双方手牌与装备区完成互换。修复前（只在出牌阶段换牌、没有无懈这一半）窗口不会被翻转。
+    check('SP鲁肃的【盟谟】能在无懈窗口里当作无懈可击', (() => {
+        const s = build(['lusu_sp', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
+        // build 把第一组放到 3..5（暖色方），第二组放到 0..2，所以 SP鲁肃在 3、曹操在 0。
+        const ls = s.generals[3]
+        const cc = s.generals[0]
+        ls.hand = [
+            card('mm1', BasicCardName.DODGE, CardSuit.HEART, 2),
+            card('mm2', BasicCardName.PEACH, CardSuit.HEART, 3),
+            card('mm3', TrickCardName.BORROW_SWORD, CardSuit.CLUB, 4, CardCategory.TRICK),
+        ]
+        cc.hand = [
+            card('mm4', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card('mm5', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        ]
+        cc.equip = { ...cc.equip, weapon: card('mm6', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 }) } as any
+        s.negateWindow = {
+            trickCardName: TrickCardName.DUEL, trickUserIndex: 0, trickTargetIndex: 3, trickTargetName: 'SP鲁肃',
+            isCurrentlyNegated: false, hasFollowUpResponse: false, passedPlayerIds: [],
+            startedAt: 0, anyoneHasNegate: true,
+        } as any
+        handleNegateRespond(s, HUMAN_PLAYER_ID, { generalIndex: 3, skillId: 'lusu_sp_mengmo', targetIndex: 0 } as any)
+        const swapped = ls.hand.length === 2 && cc.hand.length === 2
+            && ls.hand.every((c) => ['mm4', 'mm5'].includes(c.id))
+            && !!ls.equip.weapon && !cc.equip.weapon
+        return s.negateWindow?.isCurrentlyNegated === true && swapped
+            && s.log.some((l: any) => (l.text ?? '').includes('盟谟'))
+    })())
+    // SP钟繇【活墨】：一张黑色牌当同花色基本牌用、再从牌堆底摸一张，牌数不亏。只在缺牌时报价：
+    // 这里构造「残血 + 手里没有桃」，走的正是「换成桃」那条。
+    check('SP钟繇的【活墨】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('hm1', BasicCardName.ATTACK, CardSuit.HEART, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('zhongyao_sp')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hp = 1
+            s.generals[2].hand = [
+                card('hm1', TrickCardName.BORROW_SWORD, CardSuit.SPADE, 9, CardCategory.TRICK),
+                card('hm2', BasicCardName.DODGE, CardSuit.CLUB, 6),
+            ]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('zhongyao_sp_huomo'))
+    })())
+    // 周鲂【断发】：弃黑色废牌换新牌。断言钉两件事——手里有黑废牌时报价，手里只有好牌（桃/杀）时不报价。
+    check('周鲂的【断发】会用黑废牌换牌', (() => {
+        let keys: string[] = []
+        actionState([card('df1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('zhoufang')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('df1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+                card('df2', BasicCardName.ATTACK, CardSuit.CLUB, 8),
+            ]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('zhoufang_duanfa'))
+    })())
+    check('周鲂的【断发】不拿桃和杀去换', (() => {
+        let keys: string[] = []
+        actionState([card('df3', BasicCardName.PEACH, CardSuit.SPADE, 3)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('zhoufang')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('df3', BasicCardName.PEACH, CardSuit.SPADE, 3),
+                card('df4', BasicCardName.ATTACK, CardSuit.CLUB, 8),
+            ]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return !keys.some((key) => key.includes('zhoufang_duanfa'))
+    })())
+    // 闪孙坚【平讨】：让敌人二选一（交牌 / 我们视为对他出【杀】）。两条对我们都是白赚，所以要报价；
+    // 反过来我们被平讨时不能一律「给牌」或一律「接杀」，按手里有没有废牌/闪决定。
+    check('闪孙坚的【平讨】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('pt1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('sunjian_shan')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('pt1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            s.generals[5].hand = [card('pt2', BasicCardName.DODGE, CardSuit.HEART, 9)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('sunjian_shan_pingtao'))
+    })())
+    check('被【平讨】时：手里有废牌就给牌，只有闪才接杀', (() => {
+        const opts = [{ action: 'give', label: 'give' }, { action: 'slash', label: 'slash' }]
+        let junk: string | undefined
+        let onlyDodge: string | undefined
+        actionState([card('pt3', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('sunjian_shan')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            // 敌人（0 号位）发动平讨，我们是被问的一方
+            junk = pickSkillOption(s, s.generals[2] as never, AI_PLAYER_ID, 'sunjian_shan_pingtao_choice',
+                opts, { pingtaoOwnerIndex: 3 })
+        })
+        actionState([card('pt4', BasicCardName.DODGE, CardSuit.HEART, 9)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('sunjian_shan')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('pt4', BasicCardName.DODGE, CardSuit.HEART, 9)]
+            onlyDodge = pickSkillOption(s, s.generals[2] as never, AI_PLAYER_ID, 'sunjian_shan_pingtao_choice',
+                opts, { pingtaoOwnerIndex: 3 })
+        })
+        return junk === 'give' && onlyDodge === 'slash'
+    })())
+    // 步骘【定叛】：可用次数 = 本回合用过的牌的类别数，所以「用过牌」才报价；目标挑装备最肥的敌人。
+    // 被问的一方要按「丢两张 vs 收回装备挨 1 点」的真实代价选，不能一律丢牌。
+    check('步骘的【定叛】在本回合用过牌后会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('dp1', BasicCardName.DODGE, CardSuit.HEART, 9)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('buzhi')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].usedCardCategories = ['basic']
+            const foe = s.generals[5]
+            foe.equip = { armor: card('dp2', EquipmentCardName.SILVER_LION, CardSuit.CLUB, 2,
+                CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR }) } as never
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('buzhi_dingpan'))
+    })())
+    check('被【定叛】时：1 血宁可丢牌、掉不了血时宁可收回装备挨一下', (() => {
+        const opts = [
+            { action: 'dingpan_discard', label: 'discard' },
+            { action: 'dingpan_recall', label: 'recall' },
+        ]
+        let lowHp: string | undefined
+        let safeHp: string | undefined
+        actionState([card('dp3', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('buzhi')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hp = 1
+            s.generals[2].hand = [
+                card('dp3', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+                card('dp4', TrickCardName.BORROW_SWORD, CardSuit.CLUB, 6, CardCategory.TRICK),
+            ]
+            lowHp = pickSkillOption(s, s.generals[2] as never, AI_PLAYER_ID, 'buzhi_dingpan_choice', opts,
+                { dingpanOwner: 3 })
+        })
+        actionState([card('dp6', BasicCardName.PEACH, CardSuit.HEART, 3)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('buzhi')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            // 手里两张高价值牌（桃 + 无懈）：丢两张比吃 1 点伤害（还剩 3 血）更亏
+            s.generals[2].hand = [
+                card('dp6', BasicCardName.PEACH, CardSuit.HEART, 3),
+                card('dp7', TrickCardName.NEGATE, CardSuit.CLUB, 4, CardCategory.TRICK),
+            ]
+            safeHp = pickSkillOption(s, s.generals[2] as never, AI_PLAYER_ID, 'buzhi_dingpan_choice', opts,
+                { dingpanOwner: 3 })
+        })
+        return lowHp === 'dingpan_discard' && safeHp === 'dingpan_recall'
+    })())
+    // 族吴班【斩钉】：手里没有真【杀】、又砍得到人时，把一张 70 分以下的牌当【杀】用；
+    // 手里已经有【杀】就不该发动（等于拿牌换掉本来就有的一刀）。
+    check('族吴班的【斩钉】在没有【杀】时把废牌当【杀】', (() => {
+        let keys: string[] = []
+        actionState([card('zd1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('wuban_zu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('zd1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('wuban_zu_zhanding'))
+    })())
+    check('族吴班的【斩钉】在手里已有【杀】时不报价', (() => {
+        let keys: string[] = []
+        actionState([card('zd2', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('wuban_zu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('zd2', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+                card('zd3', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+            ]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return !keys.some((key) => key.includes('wuban_zu_zhanding'))
+    })())
+    // 界祝融【长标】：任意张手牌当无距离【杀】。断言钉「射程外有敌人 + 手里没有真【杀】」时会报价。
+    check('界祝融的【长标】在敌人射程外时把废牌当【杀】', (() => {
+        let keys: string[] = []
+        actionState([card('cb1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('zhurong_jie')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('cb1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)]
+            s.generals[5].hand = [card('cb2', BasicCardName.DODGE, CardSuit.HEART, 9)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('zhurong_changbiao'))
+    })())
+    // SP许攸【轻袭】：群势力时才可用（默认魏，要靠【离叛】改势力）。这里直接构造群势力，
+    // 钉住「手牌比敌人多、差额便宜」时会报价。
+    check('SP许攸的【轻袭】在群势力下会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('qx1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('xuyou_sp')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].kingdomOverride = 'qun'
+            s.generals[2].hand = [
+                card('qx1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+                card('qx2', TrickCardName.BORROW_SWORD, CardSuit.CLUB, 6, CardCategory.TRICK),
+            ]
+            s.generals[5].hand = [card('qx3', BasicCardName.DODGE, CardSuit.HEART, 9)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('xuyou_sp_qingxi'))
+    })())
+    // 丁奉【奋迅】：手里有【杀】、敌人在射程外时才把距离改成 1（否则等于白挂一个「没打中就弃牌」的赌注）。
+    check('丁奉的【奋迅】在敌人射程外时会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('fx1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('dingfeng')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('fx1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('dingfeng_fenxun'))
+    })())
+    // 马伦【辩眉】：手牌恰好比对方少 1 张 + 手里有高点牌才报价。真实对局里这个差 1 张很难撞上，
+    // 所以断言直接构造「我 1 张、对面 2 张」的局面，钉住接线本身。
+    check('马伦的【辩眉】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('bm1', BasicCardName.DODGE, CardSuit.HEART, 12)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('malun')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('bm1', BasicCardName.DODGE, CardSuit.HEART, 12)]
+            s.generals[3].hand = [
+                card('bm3a', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+                card('bm3b', BasicCardName.PEACH, CardSuit.DIAMOND, 3),
+            ]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('malun_bianmei'))
+    })())
+    // 势孙綝【逆固】：弃 1 张牌换本回合下 X 次伤害 +1，攻击范围内有敌人就报价。
+    check('势孙綝的【逆固】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('ng1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('sunchen_shi')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('ng1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('sunchen_shi_nigu'))
+    })())
+    // 鲍信【募讨】：只有在「预期最后一名接伤害的是自己人」时才报价，否则是替对面分发武器。
+    check('鲍信的【募讨】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('tt1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('baoxin')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('tt1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            for (const foe of s.generals.slice(3)) foe.hand = []
+            // 6 席里目标在 seat5、恰好 1 张【杀】→ 散牌落点是 seat0（暖方自己人）
+            s.generals[5].hand = [card('tt5', BasicCardName.ATTACK, CardSuit.CLUB, 8)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('baoxin_taotao'))
+    })())
+    // 鲍信【募讨】：【杀】按牌名族算——目标手里只有【火杀】也要报价（引擎同口径，见 isSlashName）。
+    check('鲍信的【募讨】把【火杀】也算作【杀】', (() => {
+        let keys: string[] = []
+        actionState([card('tf1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('baoxin')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('tf1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            for (const foe of s.generals.slice(3)) foe.hand = []
+            s.generals[5].hand = [card('tf5', BasicCardName.FIRE_SLASH, CardSuit.CLUB, 8)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('baoxin_taotao'))
+    })())
+    // 蔡瑁【佐练】：无代价地把敌人的随机手牌换成一张【杀】，只对敌人报。
+    check('蔡瑁的【佐练】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('zl1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('caimao')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('zl1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            for (const foe of s.generals.slice(3)) {
+                foe.hand = [card('zlf-' + foe.generalId, BasicCardName.PEACH, CardSuit.DIAMOND, 3)]
+            }
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('caimao_zuolian'))
+    })())
+    // 桓阶【谏立】：只有把【杀】塞给「射程里有敌人」的队友才发动，否则受牌者不用牌会反咬自己 1 点。
+    check('桓阶的【谏立】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('jl1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('huanjie')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('jl1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            s.generals[0].hand = [card('jl0', BasicCardName.DODGE, CardSuit.HEART, 4)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('huanjie_jianli'))
+    })())
+    // 刘协【密诏】：整手牌交给己方、让他和 1 血的仇家拼点——只在斩杀窗口报价。
+    check('刘协的【密诏】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('mz1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('liuxie')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('mz1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            s.generals[3].hp = 1
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('liuxie_mizhao'))
+    })())
+    // 界朱治【安国】：四项小补任己方挑，选项策略早就写好了，缺的只是这一步报价。
+    check('界朱治的【安国】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('ag1', BasicCardName.ATTACK, CardSuit.SPADE, 7)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('zhuzhi_jie')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('ag1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('zhuzhi_anguo'))
+    })())
+    // 阈值记账两个方向都要算命中。修复前记账写在 viableActions 之后，
+    // 抬高门槛会先走 no-viable 早退，于是「提高门槛」永远记不到命中，实验被误读成「没生效」。
+    check('阈值补丁抬高门槛也记一次命中', (() => {
+        const topOf = (top: number) => thresholdVerdictChanged(20, 30, top)
+        return topOf(25) && !topOf(40) && thresholdVerdictChanged(20, 10, 15) && !thresholdVerdictChanged(20, 10, 25)
+    })())
+    // keep_aggro：弃牌阶段把【杀】的相对保留价值 +10、【闪】−8，次序必须真的翻转
+    // （基础分 杀 80 / 闪 90，不开时闪更该留，开了就要反过来），否则实验跑的是空补丁。
+    check('keep_aggro 真的翻转了「杀 vs 闪」的留牌次序', (() => {
+        const s = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhangfei', 'zhenji'])
+        const active = s.generals[0]
+        const dctx = { enemyRun: 0, reachable: false, allyShort: 0 }
+        const slash = card('ka1', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+        const dodge = card('ka2', BasicCardName.DODGE, CardSuit.HEART, 4)
+        const off = discardKeepScore(slash, active, dctx, false) < discardKeepScore(dodge, active, dctx, false)
+        const on = discardKeepScore(slash, active, dctx, true) > discardKeepScore(dodge, active, dctx, true)
+        return off && on
     })())
 }
 
@@ -2138,4 +2623,37 @@ console.log('[信息集树]')
     check('采样失败时不返回结论', failed === null)
 }
 
+{
+    // 建 keep 上下文必须是「只读估算」：不许消耗随机数，否则同一个种子会因为测量而换轨迹。
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['sunquan', 'huatuo', 'caocao'], 421)
+    const before = getRandomCursor()
+    buildKeepContext(s, AI_PLAYER_ID, 1)
+    const after = getRandomCursor()
+    check('buildKeepContext 不消耗随机数', before === after, `before=${before} after=${after}`)
+}
+
+{
+    // 出牌入口的 keep 上下文只由开关决定：默认不建（等价旧行为），开关打开才建。
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['sunquan', 'huatuo', 'caocao'], 421)
+    clearKeepContext()
+    enterPlayKeepContext(s, AI_PLAYER_ID, 1)
+    const offKeptNull = keepCtx === null
+    loadPatchBank({ cool: { id: 'keep-ctx-play', rules: [], experiments: { keep_ctx_play: true } } })
+    enterPlayKeepContext(s, AI_PLAYER_ID, 1)
+    const onBuilt = !!keepCtx && keepCtx.self === s.generals[1]
+    loadPatchBank(null)
+    clearKeepContext()
+    check('出牌入口的 keep 上下文由 keep_ctx_play 开关控制', offKeptNull && onBuilt,
+        `off=${offKeptNull} on=${onBuilt} faction=${s.players[AI_PLAYER_ID]?.faction} selfHp=${keepCtx?.self?.hp ?? 'none'}`)
+}
+
 finishChecks('检查')
+
+
+
+
+
+
+
+
+

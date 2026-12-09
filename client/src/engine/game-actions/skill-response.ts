@@ -313,7 +313,7 @@ export const respondDanyi: ResponseHandler = (state, general, pending, data) => 
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const count = Math.max(1, Number(ctx.danyiDraw ?? 1))
+    const count = Math.max(1, Number(ctx.xizheng_danyi_drawCount ?? 1))
     const drawn = drawForGeneral(state, general, count)
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】发动【耽意】，摸${drawn.length}张牌`)
@@ -573,7 +573,7 @@ export const respondWuyanLanjiangAsk: ResponseHandler = (state, general, pending
     const owner = state.generals[ownerIdx]
     const asked = ((ctx.lanjiangAsked as number[] | undefined) ?? []).slice()
     const eligible = ((ctx.lanjiangEligible as number[] | undefined) ?? []).slice()
-    const yes = (ctx.lanjiangYes as number) ?? 0
+    const yes = (ctx.wuyan_lanjiang_yesCount as number) ?? 0
     let next = yes
     if (data.action === 'confirm' && owner?.alive) {
         const drawn = drawForGeneral(state, owner, 1)
@@ -592,7 +592,7 @@ export const respondWuyanLanjiangDamage: ResponseHandler = (state, general, pend
     const ownerIdx = ctx.lanjiangOwnerIndex as number
     const owner = state.generals[ownerIdx]
     const eligible = ((ctx.lanjiangEligible as number[] | undefined) ?? []).slice()
-    const yes = (ctx.lanjiangYes as number) ?? 1
+    const yes = (ctx.wuyan_lanjiang_yesCount as number) ?? 1
     const chosen = typeof chosenIdx === 'number' ? state.generals[chosenIdx] : undefined
     if (data.action !== 'decline' && chosen?.alive && owner?.alive) {
         dealDamage(state, owner, chosen, 1)
@@ -608,7 +608,7 @@ export const respondWuyanLanjiangDamage: ResponseHandler = (state, general, pend
                 skillId: 'wuyan_lanjiang_resume',
                 lanjiangOwnerIndex: ownerIdx,
                 lanjiangEligible: eligible,
-                lanjiangYes: yes,
+                wuyan_lanjiang_yesCount: yes,
             },
         })
         return
@@ -698,7 +698,7 @@ export function lipanBackfireNext(state: GameState, xIdx: number, seats: number[
                 description: `将一张牌当【决斗】对【${getGeneralName(xuyou)}】使用`,
                 count: 1, mode: 'discard', candidateCardIds: pool, allowEquip: true,
                 lipanXuyouIndex: xIdx,
-                lipanCandidates: seats.slice(i + 1),
+                xuyou_sp_lipan_candidates: seats.slice(i + 1),
             },
         })
         addLog(state, `【${getGeneralName(g)}】可因【离叛】将一张牌当【决斗】对【${getGeneralName(xuyou)}】使用`)
@@ -723,7 +723,7 @@ function scheduleLipanFinish(state: GameState, xIdx: number): void {
 export const respondLipanBackfire: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     const xIdx = ctx.lipanXuyouIndex as number | undefined
-    const rest = (ctx.lipanCandidates as number[] | undefined) ?? []
+    const rest = (ctx.xuyou_sp_lipan_candidates as number[] | undefined) ?? []
     if (xIdx === undefined) {
         state.pendingResponseQueue.shift()
         return
@@ -809,7 +809,7 @@ export function respondDaoshuSuit(
             description: `已选择${suitSymbol(action as CardSuit)}：获得一名其他角色的一张手牌`,
             candidateIndices: (ctx.daoshuCandidates as number[] | undefined) ?? [],
             daoshuSuit: action as CardSuit,
-            daoshuPhaseKey: ctx.daoshuPhaseKey as string | undefined,
+            jianggan_daoshu_phaseKey: ctx.jianggan_daoshu_phaseKey as string | undefined,
         },
     })
 }

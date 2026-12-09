@@ -16,7 +16,7 @@
 
 .op-card.selectable {
     cursor: pointer;
-    transition: border-color 0.12s ease, transform 0.12s ease;
+    transition: border-color var(--t1) ease, transform var(--t1) ease;
 }
 
 .op-card.selectable:hover {

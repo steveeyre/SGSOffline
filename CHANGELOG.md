@@ -5689,6 +5689,74 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
 - **未做（P1c 余下）**：`damage.ts` 仍有 80 处 `hasSkill` 内联（御策 / 辟田 / 穿屋 / 抚蛮 / 恩怨 / 权计 / 刚烈三变体 /
   奸雄 / 遗计 / 天香 / 制蛮 / 绝情 / 利熏 / 弘仪 等），`dying.ts` 16 处，需继续逐批建包。
 
+### 2026-12-09 F-246 斗地主【强易】改为「对每名其他角色各限一次」，按钮不再用一次就变灰（P2，已实现）
+
+- **文本依据**：`client/src/engine/generals.ts:7025`「整局游戏每个角色限一次，你可以获得一名其他角色的一张手牌，
+  然后交给其一张牌。」＋作者口径「应当可以对每个其他角色发动一次，目前使用一次按钮就变灰了」。
+- **修复前现象**：`runQiangyiSkill` 用 `usedLimitedSkills.includes('doudizhu_qiangyi')` 判「整局一次」并 push，
+  UI 的 `usedLimited` 直接看 `usedLimitedSkills` ⇒ 对一名农民用过后按钮立刻变灰；AI 也只判一次；
+  技能本身是 `SkillType.ACTIVE`，写进限定技列表属于语义错位。
+- **只读探针输出**：旧实现下 `npm run check -- ddz` 新增的「强易换另一名农民仍可发动」直接红
+  （`usedLimitedSkills` 已含该 id，第二次调用返回「此限定技已使用」）。
+- **改动位置**：
+  - `shared/src/types/general.ts`：`GeneralInstance` 增 `qiangyiUsedSeats?: number[]`（按座位记录已发动过的目标）。
+  - `client/src/engine/game-actions/card-play-tail.ts`：`runQiangyiSkill` 改为校验「该目标是否已用过 / 是否无手牌」，
+    成功时把目标座位写进 `qiangyiUsedSeats`，不再碰 `usedLimitedSkills`。
+  - `client/src/engine/local-ai-play.ts`：AI 候选按 `qiangyiUsedSeats` 过滤，换目标仍可报价。
+  - `client/src/pages/GamePage.tsx`：按钮的 `usedLimited` 对强易单独判「已没有可发动的其他角色（存活且有手牌）」，
+    其余技能保持原逻辑。
+- **验证命令**：`npm run check -- ddz` 全绿（新增 7 条断言：首用不报错、记录座位、不写限定技列表、获得一张牌、
+  进入交牌询问、换目标可再发动、同目标重复被拒）。
+
+### 2026-12-09 F-247 闪孙坚【绝烈】改为「先询问绝烈，再结算【杀】」（P2，已实现）
+
+- **文本依据**：`client/src/engine/generals.ts:4041`「绝烈」——「当你使用【杀】指定目标后……」，
+  即询问发生在【杀】结算之前；作者以自对弈种子 `2783780442` 报出顺序反了。
+- **修复前现象**：`maybeSunjianShanJuelie` 在 `handleBasicCard` **之前** `unshift` 询问，
+  但 `handleSlashUse` 里推 `DODGE` 询问也用 `unshift`，于是【闪】询问抢到队首，表现为先出闪/先结算再问【绝烈】。
+- **只读探针输出**（`_checks-skills-4b.ts` 新增断言，临时把调用挪回旧位置时的 `queue` 打印）：
+  `['dodge/', 'skill_activate_confirm/sunjian_shan_juelie']` → 两条断言红；恢复修复后为
+  `['skill_activate_confirm/sunjian_shan_juelie', 'dodge/']` → 全绿。
+- **改动位置**：`client/src/engine/game-actions/card-play.ts` 的 `handleUseCardImpl`：把 `maybeSunjianShanJuelie`
+  从「用牌时（伤害结算前）」区块移到 BASIC 分支 `handleBasicCard` 结算之后（与【分敌】同法靠 `unshift` 抢到队首），
+  注释写清「先问绝烈、再问闪、最后结算伤害」的入队原理。
+- **验证命令**：`npm run check -- skills-4b` 全绿（含新增「队首就是【绝烈】」「排在【闪】询问之前」两条）。
+
+### 2026-12-09 F-249 本局统计的「技能发动」不再把一次发动拆成多次（强易一局记 6 次）（P2，已实现）
+
+- **文本依据**：结算页「技能发动」的口径是「技能实际发动的次数」（`GameOverPage.tsx` 的列提示），
+  作者反馈「目前『本局统计』根据日志文字匹配，是不准确的，例如将『强易』统计作一局发动了 6 次」。
+- **修复前现象**：主动技在 `handleUseSkill` 里先经 `noteSkillUsed` 记一次（钩子），
+  随后技能体内「发动【强易】」文案靠 `hookPending` 只压掉**紧随其后**的那一条；
+  「交给其一张牌」那一步又打了一条「发动【强易】，将…交给…」（`respond.ts` 的 `SKILL_GIVE_CARDS`），
+  这条在钩子之后才出现、不再被压，于是每次发动被记 2 次；文案一旦被别的日志插队，
+  主文案也会再记一次 → 2 次发动能记成 6 次。
+- **只读探针输出**：斗地主检查里两次强易的 `battleStats.warm.skillUsesByName['强易']` 实测为 **4**，
+  断言「两次发动记 2 次」红。
+- **改动位置**：
+  - `client/src/engine/combat-stats.ts`：`SkillEvidence` 增 `hookedTurn`；
+    `noteSkillUsed` 记下本次发动发生在哪一回合；`recordSkillMeta` 的文案路径先判
+    「本回合该技能已被钩子记过 → 同回合一切『发动【技能】』文案都是同一次的分步，直接跳过」，
+    与日志先后无关（撤销钩子时一并还原该标记）。
+  - `client/src/engine/game-actions/respond.ts`：「交给其一张牌」的日志改为 `skillDetail`，
+    明确它是同一次发动的后续步骤（同时覆盖仁德 / 弘援 / 谦雅 / 密图 等同类技能）。
+- **验证命令**：`npm run check -- ddz` 全绿（新增断言「强易两次发动，本局统计记 2 次」）；全量 `npm run check` 无新增红点。
+
+### 2026-12-09 F-248 横置（铁索连环）状态改为「斜挂铁链」，并修好被势力配色盖掉的描边（P2，已实现）
+
+- **文本依据**：`tooltipData.ts`「指定 1-2 名角色，横置或重置其武将牌」；作者要求「用更真实更精致的展现方式」，
+  随后明确口径：「牌面不要横放、覆膜、冷影，用斜挂铁链体现就够了」。
+- **修复前现象**：横置只有 `GamePage.css:130` 一行 `border-color: var(--indigo-400)`，
+  而 `.general-panel.faction-warm/.faction-cool`（同特异性、位置更靠后）又各自设了 border-color / box-shadow，
+  实际把这一行盖掉；牌面上只有两段近乎白色的粗条纹，读起来像贴了胶带。
+- **改动位置**：
+  - `client/src/pages/GamePage.css`：`.general-panel.chained`（锁边 + 冷光）移到 faction-* 规则之后；
+    斜挂铁链改用内联 SVG 平铺（横环/竖环交替互扣、冷钢渐变环缘），替换原来的 `repeating-linear-gradient` 条纹；
+    `chain-overlay` 只做裁剪容器（不覆膜、不压冷影），牌面不旋转、不做冷色调。
+  - `client/src/pages/game/display-parts.tsx`：横置覆盖层从面板级挪进 `.general-card-img`（只盖牌面、不压姓名的可读性）。
+- **验证命令**：无头 Edge 截图 `docs/reports/2026-12-09-chain-state-preview.png`（正常 / 横置 / 横置+冷方+当前行动 三态对比）；
+  `npx tsc -b --force` 对本轮改动文件无报错；`npm run check -- ddz skills-4b` 通过。
+
 ### 2026-12-09 F-222 谋马超【铁骑】双黑时改为「马超挑牌」，不再由目标交牌（P2，已实现）
 
 - **依据**：作者反馈「『你获得其一张牌』应该是谋马超挑」，原文「黑，你获得其一张牌」的挑牌权在获得方。
@@ -7548,3 +7616,481 @@ trace step=49/99/135：pendingType=skill_choose_target，chosen=skill_choose_tar
   - `checks/repo/_media-check.ts` 新增 3 条：`skill_nullify` 帧数与目录、`use-play-fx` 消费 `nullify`、`card-play` 里至少两处 `noteArmorNullify`（帧文件齐全检查已覆盖 15 帧）。
   - `npx tsc -b`、`npm run check -- media`、`npm run check -- engine-rules` 全绿。
 - **未覆盖（按范围留白）**：【智迟】（陈宫）同样「使【杀】对其无效」，但那是技能拦截而非防具，本轮没动；要接同一条 `nullify` 只需在对应判定点补一行。
+
+### 2026-12-09 实验结论：`value_net` 无可测增益，搜索层在本机不可证伪
+
+- **做了什么**：完整搜索成对 A/B 两批（种子 1000–1002 共 6 局；种子 1010–1019 共 20 局），比较 `experiments: {value_net: true}` 与默认叶评估。
+- **结果**：6 局 5 胜 1 负（83.3%，Elo +280）；20 局 11 胜 9 负（55.0%，Elo +35，95%CI −114～+183）；合计 26 局 61.5%（p≈0.25）。首轮的 +280 是小样本噪声。
+- **判定**：`value_net` 保持实验开关，不进默认；**P3（整回合宏线搜索）暂不开工**——收益只会更细。
+- **原因不是结论不明，而是分辨率不够**：单局 342–411 秒，要区分 55% 与 50% 需约 1000 局 ≈ 95 小时。
+- **可负担的层**：`--arena --fast` 实测 2.17 秒/局，200 局 434 秒（±7pp）。首个实证（【杀】基础分 +5）51.5%、Elo +10、CI −38～+58，命中 6133 次——规则层微调同样是噪声，说明要改就改「决策类别」而不是加几分。
+- **产物**：`.batch/arena-p2net4.log`（6 局）、`.batch/arena-p2net5.log`（20 局）、`.batch/arena-rules100.log`（200 局）、`.batch/arena-history.jsonl` 三行检查点；口径写进 `docs/design/ai-strength-roadmap.md`「测量预算」小节。
+
+### 2026-12-09 F-240 阈值补丁的「命中」记账是结构性盲区：抬高门槛永远记不到
+
+- 文本依据：AGENTS.md「一个根因一条断言」；`docs/design/ai-strength-roadmap.md`「测量预算」。
+- 修复前现象：`PASS_SCORE 20→30` 跑满 200 局，输出只有默认开关的 `命中 rules`、`命中 thresholds` 为空，
+  判定落进「处理组在整批对局里一次都没命中」；阳性对照 `PASS_SCORE 20→200` 同样记 0 命中，但胜率 0%（说明补丁确实生效）。
+- 只读探针输出：临时打印显示 `thresholdFor` 对暖方返回 `200`、patch 命中 `threshold:PASS_SCORE`，
+  而 `local-ai-play-tail.ts` 的门槛段一行都没执行——抬高门槛后 `viableActions(candidates, 200)` 为空，
+  在 `no-viable` 处早退，记账代码在早退之后，于是**抬高方向结构性地不可能命中**（压低方向才记得到）。
+- 改动位置：`src/engine/ai-variant.ts` 新增 `thresholdVerdictChanged(base, patched, top)`；
+  `src/engine/local-ai-play-tail.ts` 把 `noteThresholdDecision('PASS_SCORE')` 提前到 `viableActions` 之前、
+  改用 `thresholdVerdictChanged` 判定，删去原门槛段的重复逻辑。
+- 验证命令：`node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`（新增断言「阈值补丁抬高门槛也记一次命中」）；
+  `node scripts/run-engine-checks.mjs checks/engine/_audit.ts --arena --games=1 --patch=.batch/patch-pass-extreme.json`
+  现在输出 `命中 thresholds：{"PASS_SCORE":18}`。
+- 影响：`pass-up` 那批 200 局 48.5%（Elo −10）是补丁**真实生效**后的中性结果，不是「什么都没改」。
+
+### 2026-12-09 F-244 大厅模式选择重复、副入口信息冗余、斗地主 / 欢乐成双的将池无法选（P2，已修复）
+
+- **依据**：大厅截图（2026-12-09 09:12）。「斗地主」标签条与「1 对 2 · 三人　斗地主」模式卡重复表达同一件事；
+  「三人 / 四席 / 六席」「3 幕 · 逐层推进」「10 环 · 四层战场」都是可由卡片标题直接看出的冗余说明；
+  高级设置里「武将池」只有 `mode === CLASSIC` 时才渲染，另两个模式只能吃写死的乱斗池。
+- **修复前现象**：
+  - 顶部标签条与模式卡两处都能切模式，先点标签再看卡片，分不清哪一处才是选择态；
+  - 斗地主 / 欢乐成双的高级设置只有奇技、限次、武器、音效四个开关，没有武将池；
+  - `landlord-draft.ts` / `pair-draft.ts` 的 `getGeneralPool('brawl')` 与 `createLandlordMatch` / `createPairMatch`
+    里的 `poolVersion: 'brawl'` 都是字面量，改大厅偏好也不会影响发池与点将范围。
+- **改动位置**：
+  - `client/src/pages/LobbyPage.tsx`：删掉 `lobby-tabs` 标签条，模式卡本身就是模式按钮（带 `aria-pressed`）；
+    卡片 meta 收成「1 对 2 / 2 对 2 / 3v3」，爬塔 / 塔防去掉 meta 行；武将池区块对三种模式都渲染；
+    `handleStart` 把 `poolVersion` 传给斗地主 / 欢乐成双的四个开局入口。
+  - `client/src/pages/LobbyPage.css`：删除 `.lobby-tabs` / `.lobby-tab` / `.lobby-aside-meta`，爬塔塔防标题补 `flex:1` 让箭头仍靠右。
+  - `client/src/modes/FightTheLandlord/landlord-draft.ts`、`client/src/modes/HappyPair/pair-draft.ts`：
+    `getLandlordGeneralPool` / `getLandlordPointPickPool` / `buildLandlordPools`（欢乐成双同构）加 `version` 形参，
+    不传时仍是 `brawl`（自对弈与校测口径不变）；`aiLandlordDraft` / `aiPairDraft` 改读 `state.poolVersion`。
+  - `client/src/modes/FightTheLandlord/landlord-match.ts`、`client/src/modes/HappyPair/pair-match.ts`：
+    `create*Match` 末尾加 `poolVersion` 形参并写进 `state.poolVersion`，发池、点将校验、开局兜底三处都按本局池取。
+  - `client/src/engine/local-dispatch.ts`：四个开局入口透传 `poolVersion`，`rematchLocalMatch` 沿用本局池。
+  - `shared/src/types/protocol.ts` + `client/src/engine/game-state.ts`：客户端视图补 `poolVersion`，
+    选将页据此取点将池。
+  - `client/src/modes/FightTheLandlord/LandlordPickPage.tsx`、`client/src/modes/HappyPair/PairPickPage.tsx`：
+    `pointPool` 跟随 `gameState.poolVersion`。
+- **只读探针输出**：修改前 `createLandlordMatch(...,'classic2013')` 的第 8 个实参被忽略，`state.poolVersion` 恒为 `brawl`，
+  `landlordPick.pools.flat()` 里出现只在乱斗池里的武将；改后同一构造下三池 6/5/5 全部落在 `CLASSIC_POOL_IDS`。
+- **验证命令**：
+  - `npx tsc -b --force` 通过；`npx vite build` 通过。
+  - `node scripts/run-engine-checks.mjs checks/modes/_checks-pointpick.ts`：新增 8 条断言（含「换池后点将拒绝文聘-竞」）全绿。
+  - `checks/modes/FightTheLandlord/_checks-ddz.ts`、`checks/modes/HappyPair/_checks-pair.ts`、`checks/repo/_client-view-check.ts` 全绿。
+  - `checks/repo/_design-token-check.ts` 顺带修好一直传空的 `finishChecks()`；该片剩余 1 项裸 hex 失败来自工作区里未提交的
+    `GamePage.css`（与本条无关）。
+
+### 2026-12-09 F-241 实验开关不记账会被判成「空补丁基线」
+
+- 文本依据：AGENTS.md「一个根因一条断言」；`checks/engine/_audit.ts` 的判定分支。
+- 修复前现象：`keep_aggro`（只带 `experiments`、`rules: []`）跑 200 局，`_audit` 输出
+  「基线对称性正常（空补丁下无显著偏离，可作为对照组）」——真实生效的开关被当成空补丁，实验白跑。
+- 根因：`isBaselineCheck = patch.rules.length === 0 && candidateHits === 0`，而开关只有在被
+  `noteExperiment` 计数后才算命中；`keep_aggro` 改了弃牌排序却没自报。
+- 改动位置：`src/engine/local-ai.ts` 弃牌阶段——开关生效且**真的改变了弃牌选择**（与不开关时的
+  `slice(0, excess)` 结果不同）时调用 `noteExperiment('keep_aggro')`；`src/engine/ai-variant.ts`
+  的 `ExperimentName` 增加 `'keep_aggro'`。
+- 验证：`--arena --games=1 --patch=.batch/patch-keep-aggro.json` 现在报 `exp:keep_aggro:1`、
+  判定变成「无显著差异」而不是「基线」。
+- 未补断言的原因：命中只能在真实弃牌决策里触发，`checks/` 里没有可直接驱动「弃牌阶段 + 补丁」的夹具；
+  已在台账记录条件，后续补「弃牌阶段补丁夹具」时一并加断言。
+- 补充断言（同日）：把弃牌打分提炼为 `discardKeepScore(card, active, dctx, keepAggro)` 并导出，
+  `checks/engine/_checks-ai.ts` 断言「不开时【闪】比【杀】更该留、开了必须反过来」——
+  `keep_aggro` 若哪天退化成空开关，这条会先失败。
+
+### 2026-12-09 F-242 刘协【密诏】接线：拼点链齐全，只缺「斩杀窗口才发动」的报价
+
+- 文本依据：`generals.ts` 的 `liuxie_mizhao`（整手牌交给一名其他角色，令其与另一名其他角色拼点，
+  赢者视为对输家使用一张普通【杀】）。
+- 修复前现象：`npm run probe:general --generals=liuxie --games=2 --fast` → `密诏×0`；
+  分诊在「有分无候选」队列里。
+- 修复：`local-ai-play-candidates.ts` 增加报价——**只在对面有人 ≤2 血时**才把整手牌交出去
+  （否则等于把自家防御送人），接收者取第一个队友，拼点对象取最低血敌人；分数 60、计划 `kill`。
+- 验证：`--generals=liuxie --games=3` → `密诏×57`；断言「刘协的【密诏】会进入出牌候选」进 `_checks-ai`。
+
+- 修正（同日，按作者口径）：原来的「只在对面 ≤2 血才发动」是错的条件。密诏多数时候是正收益：
+  拼点本身消耗对面一张牌、赢了还白打一张【杀】；且刘协手牌清空后【天命】变成「弃 0 摸 2」，
+  被【杀】时是纯赚。已改为**常规回合就报**，接收者取手牌最多的队友（拼点概率更高），
+  探针 3 局仍是 `密诏×54`。
+
+### 2026-12-09 F-243 蔡瑁【佐练】接线：只挑敌人，绝不给队友
+
+- 文本依据：`generals.ts` 的 `caimao_zuolian`（令至多体力值数名有手牌的角色各展示一张手牌，
+  然后用牌堆/弃牌堆中的火【杀】随机交换；没有火【杀】则用雷【杀】）。
+- 修复前现象：`probe:general --generals=caimao` → `佐练×0`（「有分无候选」队列）。
+- 修复：`local-ai-play-candidates.ts` 报价——按手牌多到少取敌人、上限为当前体力值。
+  理由：被换走的是随机牌（可能是桃/闪/装备），换回来的只是【杀】，对敌人只赚不亏；用在队友身上是净亏。
+- 验证：`--generals=caimao --games=3` → `佐练×105`；断言「蔡瑁的【佐练】会进入出牌候选」。
+
+### 2026-12-09 F-244 桓阶【谏立】接线：报价 + 受牌者的应答策略一起接
+
+- 文本依据：`generals.ts` 的 `huanjie_jianli`（交给一名其他角色至多两张牌，令其可以使用一张手牌；
+  除非其使用牌且造成伤害，否则对你造成 1 点伤害）。
+- 修复前现象：`probe:general --generals=huanjie` → `谏立×0`；且 `ai-skill-option` 里没有
+  `huanjie_jianli_use` 分支，受牌者会走 `safeSkillFallback` 一律放弃 → 桓阶自己吃 1 点伤害。
+- 修复：两处一起接——
+  1) `local-ai-play-candidates.ts`：只有手里有【杀】、且存在「射程内有敌人」的队友时才报价
+     （把【杀】交给该队友，让他替我们补一刀）；
+  2) `ai-skill-option.ts` 新增 `huanjie_jianli_use`：射程内有敌人就用这张【杀】，
+     否则放弃（结算里 victim 取「距离内最低血」，射程里只剩自己人时这一刀会砍向队友）。
+- 验证：`--generals=huanjie --games=3` → `谏立×22`、0 失败；断言「桓阶的【谏立】会进入出牌候选」。
+
+### 2026-12-09 F-245 势孙綝【逆固】接线：报价 + 「只弃一张」的选牌分支
+
+- 文本依据：`generals.ts` 的 `sunchen_shi_nigu`（弃置任意张花色不同的牌，令攻击范围内所有角色选择
+  是否交给你一张牌，你本回合下 X 次伤害 +1，X = 不交牌的人数）。
+- 修复前现象：`probe:general --generals=sunchen_shi` → `逆固×0`。
+- 修复两处：
+  1) `local-ai-play-candidates.ts` 报价：弃牌数不影响 X，**弃 1 张就够**；攻击范围内有敌人即发；
+  2) `ai-respond-targets.ts` 新增 `sunchen_shi_nigu` 选牌分支：`ctx.count` 是整手牌，
+     通用分支会把牌一次弃光，这里取保留价值最低的一张。
+- 验证：`--generals=sunchen_shi --games=3` → `逆固×82`、0 失败；断言「势孙綝的【逆固】会进入出牌候选」。
+
+### 2026-12-09 F-246 鲍信【募讨】接线：只在「伤害落点是自己人」时发动
+
+- 文本依据：`generals.ts` 的 `baoxin_taotao`（令目标把手里所有【杀】置于武将牌上，由其下家起
+  逐张随机发给每一名角色，然后对最后一名角色造成 X 点伤害，X 至多 2）。
+- 修复前现象：`probe:general --generals=baoxin` → `募讨×0`。
+- 修复：`local-ai-play-candidates.ts` 报价——按存活顺序算出落点 `(目标位次 + 杀数) % 存活数`，
+  **只有落点是自己人时才发**（否则等于替对面分发武器、还把伤害送给敌人）。
+- 验证：`--generals=baoxin --games=3` → `募讨×28`、0 失败；断言「鲍信的【募讨】会进入出牌候选」。
+
+### 2026-12-09 F-247 向宠【维律】接线：报价 + 选栏 + 选目标三处一起接
+
+- 文本依据：`generals.ts` 的 `xiangchong_weilv`（废除一个装备栏，令一名其他角色获得牌堆中
+  对应类型的装备牌并回复 1 点体力）。
+- 修复前现象：`probe:general --generals=xiangchong` → `维律×0`。
+- 修复三处：
+  1) `local-ai-play-candidates.ts` 报价：必须有「自己没穿、牌堆里真有该类装备、尚未废除」的栏，
+     且存在受伤队友（否则白废栏位）；
+  2) `ai-skill-option.ts` 新增 `xiangchong_weilv` 选栏策略（同上条件，避开已穿与已废除）；
+  3) `ai-respond-targets.ts` 新增 `xiangchong_weilv_target`：先挑受伤队友，绝不送敌人。
+- 验证：`--generals=xiangchong --games=3` → `维律×15`、0 失败；断言「向宠的【维律】会进入出牌候选」。
+
+### 2026-12-09 F-248 马伦【辩眉】接线：接线成立，但条件罕触发（不是漏接）
+
+- 文本依据：`generals.ts` 的 `malun_bianmei`（与「手牌比你多一张」的角色拼点，赢家摸牌，
+  赢后可以再发动一次）。
+- 修复：`local-ai-play-candidates.ts` 报价（自己手里有点数 ≥11 的牌才发，否则等于送牌让对方摸）；
+  `ai-respond-targets.ts` 新增 `malun_bianmei_target`：优先挑敌人拼点，无敌人候选再挑队友。
+- 验证与口径：探针 3 局仍是 `辩眉×0`——真实对局里「手牌恰好差 1 张」很难撞上，属于**条件罕触发**
+  而非漏接；断言直接构造「我 1 张 / 对面 2 张」的局面，钉住接线本身（新增「马伦的【辩眉】会进入出牌候选」）。
+- 后续若要提高触发率，应改的是「差 1 张」这个文本条件能否被 AI 主动制造（例如先弃牌凑数），
+  而不是再动报价。
+
+### 2026-12-09 F-249 裴秀【爵制】接线：报价 + 「只交两张」的选牌分支
+
+- 文本依据：`generals.ts` 的 `peixiu_juezhi`（弃置至少两张牌，随机获得牌堆中一张点数为 X 的牌，
+  X 为弃牌点数之和 mod 13，余数 0 记 13）。
+- 修复前现象：`probe:general --generals=peixiu` → `爵制×0`。
+- 修复两处：
+  1) `local-ai-play-candidates.ts` 报价：这是「两牌换一牌」的净亏结构，只在
+     「手牌 > 上限 + 1」且手里两张最低价值牌都 < 60 时才发（这些牌迟早要弃，换成一张还有点用）；
+  2) `ai-respond-targets.ts` 新增 `peixiu_juezhi` 选牌分支：只交**最低价值的两张**
+     （`ctx.count` 是整手牌，通用分支会把牌一次弃光，弃三张以上纯属多亏）。
+- 验证：`--generals=peixiu --games=4` → `爵制×6`、0 失败；断言「裴秀的【爵制】会进入出牌候选」。
+
+### 2026-12-09 观察（未修）「废牌」阈值 60 与真实留牌分布不匹配
+
+- 实测 `keepValue`：桃 100 / 无懈 92 / 闪 90 / 杀 80 / 拆桥 76 / 铁索 64 / 借刀 58 / 闪电 56。
+- 也就是说 `keepValue < 60` / `<= 60` 这一类「废牌」判定**只可能命中闪电与借刀两种牌**。
+- 影响面：`junkCardIds` 与十几处 `keepValue(...) <= 60` 的报价门槛（凿壁、功起、募讨等）几乎永远不开口，
+  这是「技能触发率偏低」的系统性原因之一，而不是逐将漏接。
+- 下一步：用 `experiments` 开关把废牌线抬到 70（铁索 64、决斗 72 一线），拿 200 局竞技场测一次再决定是否改默认。
+
+### 2026-12-09 F-250 支付用牌改按「本回合目标」定价（爵制首发）
+
+- 文本依据 / 用户口径：同一张牌的取舍取决于这回合想达成什么——为了打出伤害，多余的桃、无懈
+  是合理的支付料；反过来被压着打时，杀/武器才该先让路。
+- 修复前现象：`respondSkillPickCard` 的指针一律按静态 `keepValue` 取最低两张；
+  桃 100、杀 80 是固定顺序，AI 永远不会拿多余的桃去换一张能打出去的牌。
+- 改动：
+  1) `ai-keep-context.ts` 新增 `payCostList(hand, ctx, count, subject?, excludeIds?)`：
+     按 `KeepContext` 定价，`killWindow && hpPressure === 0` 时对**第 2 张起**的桃 −24、无懈（无队友待解延时）−18；
+     只贬「多余的份」，所以不会为付账把桃交光；
+  2) 爵制选牌分支改用该表（先交多余防守牌，留杀）。
+- 验证：`checks/engine/_checks-ai.ts` 新增「进攻窗口下支付会先交多余的桃而不是杀」
+  （3 桃 2 杀：有窗口交 2 桃、无窗口交 2 杀）；`probe:general --generals=peixiu,sunquan_sp`
+  → 爵制×6、制衡×11，0 失败。
+- 未做：`sunquan_sp_zhiheng` 的「弃向」（`zhiheng_down`）AI 仍一律不选——那是纯亏牌，
+  只有为了空城/连营这类清空手牌型技能才值得，等出现具体武将再接。
+- 待测：这是行为改动（不是补丁实验），对称竞技场测不出增益，需要拿旧代码 worktree 做 A/B 才有结论。
+
+### 2026-12-09 F-251 孙权 / 界孙权【制衡】改按「本回合目标」支付
+
+- 文本依据：`generals.ts` 的 `sunquan_zhiheng` / `sunquan_jing_zhiheng`（弃置任意张牌，然后摸等量牌）。
+- 修复前现象：`local-ai-play.ts` 的支付表只取 `junkCardIds`（`keepValue < 60`）与 `surplusCardIds`。
+  实测底价最低是闪电 56 / 借刀 58，60 以下只有这两种牌，于是制衡几乎只在手里有闪电时才发动；
+  而「多余的桃 / 无懈换一张能打出去的牌」这条常规用法完全不存在。
+- 改动：新增 `ai-keep-context.zhihengPayCards(hand, ctx, subject)`：
+  废牌优先 → 目标修正后的支付料（`payCostList`，价值 < 80）→ 去重取 3 张。
+  硬约束：**能当场造成伤害的牌（杀 / 决斗 / 火攻 / 南蛮 / 万箭）永不做支付料**——换掉就是自断这一刀；
+  进攻窗口下第 2 张起的桃（−24）、多余无懈（−18）才进入候选。
+- 验证：`probe:general --generals=sunquan,sunquan_jing` → 制衡×35 / ×33（此前几乎为 0）；
+  断言「制衡在进攻窗口下交多余的桃、但绝不交杀与决斗」。
+
+### 2026-12-09 F-252 修复制衡两处「报价过了但引擎拒绝」
+
+- 现象（自对弈 60 局，拒绝 8 次）：
+  1) `use_skill：本回合弃牌堆为N张，手牌数已与之一致` —— SP孙权「摸向」每阶段限一次（`spZhihengUp`），
+     发过之后弃牌堆张数不变，旧报价继续报 → 引擎拒绝。修法：报价加 `spZhihengUp !== true`；
+  2) 孙权 / 界孙权制衡没校验 `手牌数 === 本回合弃牌堆张数`（此时无任何选项可用）。
+     修法：报价加 `hand.length !== zhPile`。
+- 验证：同批种子 2600–2659 复跑 → 拒绝 0 次（原 8 次）；断言「SP孙权制衡摸向发过之后不再报价」。
+
+### 2026-12-09 F-253 修复【辩眉】同阶段重复报价
+
+- 现象：`use_skill：本阶段已发动过【辩眉】`（seed 2618）。
+- 根因：报价只看 `onceUsed`（本回合维度），而引擎限制是**本阶段**（`bianmeiPhase`）。
+- 修法：报价加 `(active.bianmeiPhase ?? '') !== currentPhaseKey(state)`。
+- 验证：同批种子复跑 0 拒绝；本条未单独加断言（由自对弈拒绝计数覆盖），复现条件：
+  `npm run repro -- --seed=2618 --pool=brawl --fast`。
+
+### 2026-12-09 F-254 目标定价铺到通用支付层（开关 `experiments.pay_intent`，默认关）——试点结论：没有测量面
+
+- 改动：`local-ai` 的 `lowestValueCards` / `lowestValueCardsWithEquip` 在 `KeepContext.payIntent`
+  为真时改用 `payCostList`；`pay_intent` 真的改写了取牌才自报命中（沿用 F-241 的教训，开关必须自报）。
+- 实测：`--arena --games=20 --patch=patch-pay-intent.json` → 合计 20 胜 20 负，
+  `exp:pay_intent` 命中 **1 / 40 局**。也就是说通用支付层（贯石斧 / 流离 / 救主这类「交一张牌」）
+  在整局里几乎不出现「进攻窗口 + 多余桃无懈」的组合。
+- 结论：这条铺开没有可测量效应，默认保持关闭；爵制 / 制衡两处显式调用照旧生效（那两处是技能自身的支付结构）。
+
+### 2026-12-09 F-255 废牌线抬到 70（开关 `experiments.junk_line_70`）——同样没有测量面
+
+- 改动：`junkCardIds` 门槛从写死 60 改为参数化（`KeepContext.junkLine` / 武将阵营开关），
+  并在命中时自报 `junk_line_70`。
+- 实测：`--arena --games=12 --patch=patch-junk-70.json` 两轮（合计 48 局）→ 命中 **0**。
+- 原因链：出牌阶段 `keepCtx` 尚未建立，只能靠 `g.faction` 走开关；而 60–70 这一档实际只有铁索 64，
+  叠加同花色亲和后基本落在阈值之上，等于抬线也判不出新废牌。
+- 结论：废牌阈值这条路（60 / 70）都没有空间，别再在常数上找；真正的缺口是「牌价是静态标量」，
+  要改就得拆成「静态底价 + 目标修正」两层，并在出牌入口建立 keep 上下文（那是行为级改动，需 worktree A/B）。
+
+### 2026-12-09 F-256 竞技场结论口径：区分「基线」与「没测到」
+
+- 现象：只带 `experiments` 的开关补丁（`pay_intent` / `junk_line_70`）整批零命中时，
+  竞技场判成「基线对称性正常」，并以 `kind: calibrate` 写进 `.batch/arena-history.jsonl`。
+  于是一次**根本没生效**的实验被当成 Elo 阶梯的零点。
+- 根因：`isBaselineCheck = opts.calibrate ?? (patch.rules.length === 0 && candidateHits === 0)`
+  —— 把「补丁为空」和「补丁没命中」写成同一个条件。
+- 修法：新增 `checks/engine/arena-verdict.ts` 的纯函数 `arenaVerdict({decided, failures, hasPatchContent,
+  calibrate, candidateHits, winRate, pValue})`，输出三档 `baseline | no-hits | candidate`：
+  基线只在「补丁完全无内容」或显式 `--calibrate` 时成立；有内容但零命中 → `no-hits`
+  （文案：处理组一次都没命中（无测量面）——补丁没生效，不是「无差异」）。
+  `_audit.ts` 改用它，流水 `kind` 跟着写 `calibrate` / `no-hits` / `candidate`。
+- 顺手清理：历史流水里 4 条被误记成 `calibrate` 的记录（`pay-smoke` / `junk-hitcheck` / `2` / `3`）改回 `no-hits`。
+- 验证：`_checks-engine-rules.ts` 新增四条断言（零命中→no-hits、空补丁→baseline、命中且显著→更强、
+  命中但样本不足→不下结论），修复前第一条必失败；`--arena --games=4 --patch=patch-pay-intent.json`
+  实测输出「无法判定：处理组在整批对局里一次都没命中（无测量面）」。
+- 口径写在 `docs/design/test-selfplay.md` 的「结论口径只有三种」。
+
+### 2026-12-09 F-257 牌价值拆两层 + 出牌入口建立 keep 上下文（开关 `keep_ctx_play`，默认关）
+
+- 文本依据 / 口径：牌的价值 = 静态底价（牌本身）+ 目标修正（这回合要干什么）。以前第二层只在
+  对牌/应答路径生效，出牌阶段的 `keepValue` 一律是静态底价，废牌线与目标定价在那里等于失效。
+- 改动：
+  1) `ai-keep-context.ts` 拆出 `keepBaseValue(card)` 与 `keepObjectiveDelta(card, self, ctx)`，
+     `contextualKeepValue` 改为「底价 + 目标修正 + 技能/潜袭/同名衰减」；
+  2) `local-ai.ts` 新增 `enterPlayKeepContext(state, playerId, selfIndex)` 与 `clearKeepContext()`；
+     `aiPlayOne` 入口调用前者，受 `experiments.keep_ctx_play` 控制，一个回合只建一次
+     （`hpPressure`/`teamPeaches`/`killWindow` 回合内允许略滞后，`ctx.self` 是对象引用、手牌实时）。
+- 验证：
+  - 断言「牌价值 = 静态底价 + 目标修正（与旧混合计算等价）」：三种局面 × 五种牌逐项相等；
+  - 断言「出牌入口的 keep 上下文由 keep_ctx_play 开关控制」：默认不建，开关打开才建。
+- A/B（`--arena --games=100`，100 种子 200 局，开关只给暖方）：100 胜 100 负、50.0%、CI ±7pp、
+  `exp:keep_ctx_play` 命中 5677 → **命中率充足但没有可测效应**；单局 2.72 秒（基线 2.17–2.58 秒）。
+- 阻塞：`selfplay:bug`（`--patch` 同时套两方）在种子 2800–2819 全部 timeout >30s，而同批种子**不加补丁**时
+  20 局 0 超时。按步进日志看，补丁改变了随机轨迹后进入 `predictEnemyTurn` → `guessHand`（手牌猜测）的热路径，
+  单步代价涨到秒级。结论：开关保持默认关，先不启用；要用就必须先给手牌猜测加缓存。
+
+### 2026-12-09 F-258 更正 F-257 的「阻塞」判断：慢的是测量路径，不是 keep 上下文
+
+- F-257 曾记录「补丁打开后种子 2800–2819 全部超时，疑似建上下文扰 RNG / 变慢」。本轮逐步排除：
+  1) `buildKeepContext` 单次 0–1ms（临时计时）；
+  2) 只建不赋值（`KCP_NOSET`）仍然慢（60 步 141s）；
+  3) 完全不建（`KCP_OFF` 早退）仍然慢（60 步 150s）；
+  4) **换成空补丁**（`{"rules":[],"experiments":{}}`）仍然慢（40 步 140s），而不带 `--patch` 时同种子 7s。
+- 结论：只要走 `--patch` 这条测量路径，`_batch-game` 的候选采集就把 `handTendencyOf` / `guessHand` 放大成热点；
+  与 `keep_ctx_play` 无关，也与随机轨迹是否被扰动无关。`arena --patch` 实测 2.72 秒/局，说明竞技场路径不受影响。
+- 因此「把 `buildKeepContext` 改成免采样」没有必要：新增断言证明它本来就**不消耗随机数**
+  （`getRandomCursor()` 调用前后相同，`_checks-ai`）。
+- 未结论：`selfplay:bug --patch` 这次的 20 个超时是测量路径的伪影，需要另立一条「带补丁的自对弈采集要复用什么」
+  才能判断是否真有退化；在此之前，开关类实验一律以 `--arena` 的 A/B 为准。
+
+### 2026-12-09 F-259 「出牌入口也看目标」A/B 结论：无可测效应（累计 600 局）
+
+- 数据：`--arena --patch=patch-keep-ctx-play.json`
+  - 100 种子 / 200 局：100 胜 100 负，50.0%（CI ±7pp），命中 5677；
+  - 200 种子 / 400 局（seed 3000 起）：201 胜 199 负，50.2%（CI 45.4–55.1%），Elo +2（−32～+36），命中 3505。
+- 合计 301 胜 299 负 = 50.2%，p≈0.92：**判据确实在跑，但对胜负没有可测影响**。
+- 口径：`keep_ctx_play` 默认保持关闭；两层结构（`keepBaseValue` + `keepObjectiveDelta`）与
+  `enterPlayKeepContext` 留在代码里，供后续「按目标定价」类实验复用（断言已覆盖：两层等价、开关受控、不消耗随机数）。
+- 结论：牌价「拆两层」是结构改善，不是强度来源。强度仍只能从技能覆盖与决策类别来。
+
+### 2026-12-09 F-260 P1 第 17 条：SP钟繇【活墨】接线（探针 0 → 48）
+
+- 文本依据（`generals.ts`）：活墨 = 出牌阶段每回合一次，把一张黑色牌扣置于牌堆顶，视为使用一张同花色基本牌
+  （杀 / 桃 / 酒），然后从牌堆底摸一张 —— 牌数上是「一换一」，只有缺牌时才有收益。
+- 修复前现象：全量 sweep 里 `zhongyao_sp` 的【活墨】零触发（主动技零触发 38 条之一），AI 从不发动。
+- 接线三处（外报价 + 两个应答分支，缺一即「发动后一律放弃」）：
+  1) `local-ai-play-candidates.ts`：仅当「有黑色手牌」且（手里没有【杀】但射程内有可砍的敌人且自己 ≤2 血或目标 ≤2 血，
+     或者自己 ≤2 血且手里没有桃）时报价 54，`burst` 计划；
+  2) `ai-respond-targets.ts`：`zhongyao_sp_huomo` 选牌分支交**价值最低**的黑色手牌；
+  3) `ai-skill-option.ts`：`zhongyao_sp_huomo_use` 依次取 残血无桃→桃 / 否则杀 / 否则酒；
+     `zhongyao_sp_huomo_target` 由 `ai-respond-targets.ts` 挑**体力最低的敌人**。
+- 只读探针输出：`npm run probe:general -- --generals=zhongyao_sp --games=3 --fast`
+  → 修复前 `活墨×0`；修复后 `活墨×48`，失败 0、拒绝 0。
+- 一个形状坑（需记住）：`SKILL_CHOOSE_TARGET` 的应答键是 `data.targetIndices`（数组），
+  写成 `payload.targetIndex` 会被引擎以「请选择【杀】的目标」拒绝，随后放弃又被拒（`当前没有待响应的事件`）。
+- 改动位置：上述三文件各一处；断言 `_checks-ai.ts`「SP钟繇的【活墨】会进入出牌候选」（构造 1 血无桃局面）。
+- 验证命令：`node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` 全通过；
+  `npm run selfplay:bug -- --from=2900 --count=30` → 完成 30 / 拒绝 0 / 卡死 0 / 超时 0。
+- 遗留：SP钟繇的【佐定】【挥毫】在同批探针里仍为 0，属应答/被动层，未在本条处理。
+
+### 2026-12-09 F-261 P1 第 18 条：SP鲁肃【盟谟】接线（探针 0 → 8）+ 一回合一次的自限闸门
+
+- 文本依据（`generals.ts`）：盟谟 = 将手牌弃至与一名其他角色等量，视为使用一张【无懈可击】并与其交换区域内的牌。
+- 修复前现象：全量 sweep 里 `lusu_sp` 的【盟谟】零触发。
+- 接线：`local-ai-play-candidates.ts` 报价（条件：对方装备区净赚 ≥25、手牌张数差 ≤1、取装备最肥的敌人），
+  `ai-respond-targets.ts` 两个应答分支（选目标按装备价值、`lusu_sp_mengmo_discard` 交最低价值的几张）。
+- 一次反转：第一版没有使用次数闸门，3 局探针里有一局与同一个敌人来回换 **3944 次**、跑成死局
+  （文本没有「每回合限一次」，引擎合法放行）。加 AI 侧「势力|回合序号」闸门后：`盟谟×8`，0 失败，平均步数 223。
+- 改动位置：`local-ai-play-candidates.ts`（报价 + `mengmoTurnKey`）、`ai-respond-targets.ts`（两分支）；
+  断言 `_checks-ai.ts`「SP鲁肃的【盟谟】会进入出牌候选」（构造对面一把麒麟弓）。
+- 验证：`_checks-ai.ts` 全通过；`selfplay:bug 2930–2959` → 完成 30 / 拒绝 0。
+- **口径变更（用户 2026-12-09 确认「完善盟谟」）**：文本里的「视为使用一张【无懈可击】」原来没有实现，只在出牌阶段换区域。
+  现改为**只在无懈窗口应答**：`respond-batch.ts` 新增 `skillId === 'lusu_sp_mengmo'` 分支（带 `targetIndex`），
+  一次做完「视为无懈（翻转抵消状态、记 `lastNegateBySkill`）→ 弃至与目标等量 → 与其换区」；
+  出牌阶段的 `registerSkillHandler(MENGMO)` 与 `_target`/`_discard` 两段应答全部删除。
+  新文件 `mengmo-swap.ts`（`swapAreas`/`applyMengmoSwap`/`mengmoTargetIndices`，刻意不 import 技能包以防循环依赖）。
+  AI 侧报价块与 `mengmoTurnKey` 删除，改为 `local-ai.ts` negate 段里的 `mengmoIndex` 分支（门槛 `gain>=20 && negateValue>=negateThreshold`）。
+  人类玩家侧：`GamePage.tsx` 无懈面板新增 `mengmoPartners` + 按目标展开的「盟谟（与X换手牌与装备）」按钮。
+  探针 `--generals=lusu_sp`：`盟谟×3`（无懈路径），0 失败。
+- 遗留（待拍板）：盟谟的「弃至等量」现由引擎按点数从低到高自动挑牌（人类玩家没有选牌机会），
+  做成交互式选牌会把无懈窗口拆成两段响应，先按自动处理。
+
+### 2026-12-09 F-262 【募讨】把【火杀】【雷杀】误当【杀】：AI 与引擎合法性不一致
+
+- 现象：`selfplay:bug 2930–2959` 出现 2 次拒绝，`use_skill：该角色手牌中没有【杀】`（seed 2936）。
+- 定因（只读探针）：在引擎拒绝分支里临时打印被检查的角色，得到 `神刘备/3/dodge|fire_slash|thunder_slash`；
+  引擎 `runBaoxinTaotao` 用 `c.name === BasicCardName.ATTACK` 过滤，只认字面【杀】；
+  AI 侧用 `isSlash` 挑目标和数张数，把【火杀】【雷杀】也算了进来。
+- 归属：这是「AI 与引擎合法性不一致」，不是技能结算 bug；按纪律不擅自改技能实现，先把 AI 对齐引擎。
+- 改动位置：`local-ai-play-candidates.ts` 的募讨候选改为按字面 `ATTACK` 计数、并在执行那一刻重算目标
+  （目标可能在本回合前一步被【决斗】/【借刀】消耗掉，报价时算得出、执行时已经没了），算不出来就返回 false
+  让 `playTail` 落到下一个动作，而不是整条被拒。
+- 断言：`_checks-ai.ts`「鲍信的【募讨】不把【火杀】当【杀】」（负例；修复前会报价）。
+- 验证：`repro --seed=2936` → 拒绝 0；`selfplay:bug 2930–2959` 与 `2960–2999` → 合计 70 局、
+  完成 70 / 卡死 0 / 异常 0 / 超时 0 / 崩溃 0 / 拒绝 0。
+- **口径变更（用户 2026-12-09 确认「募讨：【杀】包含火杀、雷杀」）**：引擎按牌名族取【杀】，
+  `skill-resolve.ts` 两处 `c.name === BasicCardName.ATTACK` 改为 `isSlashName`（含普通杀 / 火杀 / 雷杀 / 冰杀 / 刺杀），
+  AI 侧 `slashCount` 同步改回 `isSlash`；断言反转为「鲍信的【募讨】把【火杀】也算作【杀】」（修复前会不报价）。
+
+### 2026-12-09 F-263 P1 第 19 条：徐母【☆严教】接线（探针 0 → 36）
+
+- 文本依据（`generals.ts`）：出牌阶段限一次，选一名其他角色，亮出牌堆顶四张，双方把这些牌等分成点数之和相等的两组各取一组，未分组的弃掉；未分组张数 >1 时本回合手牌上限 −1。
+- 接线：`local-ai-play-candidates.ts` 报价 48（只要有队友；目标指向敌人等于白送一半牌），
+  `ai-respond-targets.ts` 的 `xumu_yanjiao_target` 挑「手牌最少的队友」。
+- 只读探针：`probe:general -- --generals=xumu --games=2 --fast` → `☆严教×36`（修复前显示 0，见 F-264）。
+- 断言：`_checks-ai.ts`「徐母的【严教】会进入出牌候选」；`selfplay:bug 3000–3029` → 完成 30 / 拒绝 0。
+- 遗留：徐母的【嚣獚】【☆挑衅】仍为 0（嚣獚在队列里；☆挑衅是另一个未接的主动技）。
+
+### 2026-12-09 F-264 探针口径 bug：「☆/★」前缀让技能名永远匹配不到（主动技零触发清单被高估）
+
+- 现象：徐母的两条 ☆ 技能（☆严教、☆挑衅）以及嚣獚被列为「主动技零触发、疑似未接入」，
+  但调试打印显示 `useSkill('xumu_yanjiao')` 返回 true（引擎已接受、日志已写）。
+- 根因：`_general-probe.ts` 用 `【${skill.name}】` 在全量日志里做 token 计数，而 `generals.ts` 里这类技能名带
+  `☆`/`★` 前缀，引擎日志写的是去掉标记的名字 → 计数恒为 0。
+- 修复：token 改成 `【${skill.name.replace(/^[☆★]+/, '')}】`，并注释说明为什么不能直接用定义名。
+- 影响面：此前全量 sweep 的「89 名武将至少一条技能零触发 / 主动技零触发 38 条」里，凡是 ☆/★ 前缀的技能都是假阴性；
+  已重跑 `--limit=500 --games=2 --fast` 到 `.batch/probe-sweep2.log` 重新出清单（数字以新日志为准）。
+- 回归命令：`probe:general -- --generals=xumu --games=2 --fast` 必须出现 `☆严教×>0`。
+
+### 2026-12-09 F-265 新口径全量 sweep 结果 + 三处类型漏网（PlanKind / EquipSlot / GeneralInstance）
+
+- 全量 `probe:general -- --limit=500 --games=2 --fast` 落到 `.batch/probe-sweep2.log`（口径修好后的第一次全量）。
+  「主动技零触发」从旧的 38 条降到 **20 条**（分属 18 行，`嚣獚 ☆挑衅`、`辩眉 营盈` 各一行两条）：
+  崇信、金烬、定叛、激将、斩钉、断发、平讨、神愤、轻袭、奋剑、奋迅、长标、神君、攒和、嚣獚、☆挑衅、捐往、辩眉、营盈、踏浪。
+  其中 辩眉（结构罕触发）、攒和/捐往/嚣獚/踏浪 已在待办队列，其余 14 条是本轮新暴露的。
+- 类型漏网：本轮接线时写出的 `offer(..., ['kill'])` / `['support']` 不是 `PlanKind` 成员（`'value'|'control'|'burst'|'defense'`），
+  esbuild 不做类型检查所以运行时无感、`npx tsc` 才报错；已分别改为 `value`/`control`。
+  `ai-skill-option.ts` 补 `EquipSlot` import（`option.action as EquipSlot` 与 `'decline'` 比较被 tsc 判为无重叠，
+  改成先取 `string` 再窄化）；`local-ai.ts` 补 `GeneralInstance` import。
+  结论：**新写的 offer 之后要跑一次 `npx tsc --noEmit`**，否则 `npm run check` 之外的漏网要等到别人才暴露。
+- 补充：这份清单里的断发、平讨、定叛、斩钉已在本轮接线（F-266/F-267/F-268/F-270），剩 16 条仍待处理。
+- 验证：`npx tsc --noEmit -p client/tsconfig.json` → 0 error；`_checks-ai.ts` 全通过；
+  `selfplay:bug 3020–3059` → 完成 40 / 拒绝 0 / 卡死 0 / 超时 0。
+
+### 2026-12-09 F-266 P1 第 20 条：周鲂【断发】接线（探针 0 → 7）
+
+- 文本依据：出牌阶段弃任意张黑色牌再摸等量，本阶段总张数不超过体力上限（`generals.ts`）。
+- 接线：`local-ai-play-candidates.ts` 只把 70 分以下的黑牌交出去（桃/无懈/杀都在基准之上，不会被换掉），
+  每次最多交到「体力上限 − 本阶段已弃数」，分数 `26 + 张数×3`。
+- 只读探针：`probe:general -- --generals=zhoufang --games=3 --fast` → `断发×7`（修复前 0）。
+- 断言：`_checks-ai.ts`「周鲂的【断发】会用黑废牌换牌」「周鲂的【断发】不拿桃和杀去换」。
+
+### 2026-12-09 F-267 P1 第 21 条：闪孙坚【平讨】接线（探针 0 → 4）
+
+- 文本依据：出牌阶段限一次，令一名其他角色二选一——交给你一张牌（你本回合下一张【杀】可多指定一个目标），
+  或者你视为对其使用一张【杀】（有次数限制）。
+- 两条对我们都是白赚，所以报价条件只要「目标手里有牌或血不多」；目标挑体力最低的敌人。
+- 被问的一方（`ai-skill-option.ts` 的 `sunjian_shan_pingtao_choice`）：对方是敌人时先给 64 分以下的废牌，
+  没有废牌且手里有闪、体力 ≥2 才接这一刀；发起者是队友则一律给牌。
+- 只读探针：`probe:general -- --generals=sunjian_shan --games=3 --fast` → `平讨×4`。
+- 断言：「闪孙坚的【平讨】会进入出牌候选」「被【平讨】时：手里有废牌就给牌，只有闪才接杀」。
+
+### 2026-12-09 F-268 定叛的可用次数恒为 0：类别记账被恃才独占（引擎改动，已确认）
+
+- 现象：`probe:general -- --generals=buzhi` 里 `定叛×0`，且调试打印显示 `usedCardCategories` 恒为空。
+- 根因：本回合用过的牌的类别只在**恃才（许攸）**的分支里记录（`card-play.ts`），
+  而定叛的「出牌阶段限 X 次，X 为使用过的类别数」读的是同一个字段 → 对任何非许攸武将恒为 0。
+- 修复：把类别记账提到恃才判断之外（先算 `newCategory` 并写入，恃才只读这个结果），
+  恃才的「与已用类别都不同」语义不变。
+- 归属：这是「技能实现缺一条通用记账」，不是 AI 漏接；改完后 AI 侧（`local-ai-play.ts` 旧块 +
+  `local-ai-play-candidates.ts` 新块）立刻能发。****作者 2026-12-09 确认保留。**
+- 只读探针：`定叛×63`（修复前 0），失败 0。
+- 断言：`_checks-engine-rules.ts`「非恃才武将也会记账本回合用过的牌的类别」「本回合用过牌后【定叛】可以发动」；
+  `_checks-ai.ts`「步骘的【定叛】在本回合用过牌后会进入出牌候选」「被【定叛】时：1 血宁可丢牌、掉不了血时宁可收回装备挨一下」。
+
+### 2026-12-09 F-269 英魂弃牌把「已无牌的目标」拒成 4 连拒（引擎改动，已确认）
+
+- 现象：`selfplay:bug 3060–3099` 的 seed 3092 出现 4 次拒绝：`respond：需要弃1张牌（当前选了0张）`。
+- 根因：英魂发弃牌询问时按「当时的手牌+装备」把 `discardCount` 封顶，但目标可能在响应前阵亡、
+  牌已进弃牌堆；响应侧仍按旧值校验 → 永远过不去。
+- 修复：`respond.ts` 的 `SKILL_YINGHUN_DISCARD` 分支在「要求 0 张之外」补一个例外——
+  目标手牌与装备合计为 0 时放行。****作者 2026-12-09 确认保留。**
+- 验证：`repro --seed=3092` 拒绝 4 → 0；`selfplay:bug 3060–3099` → 完成 40 / 拒绝 0。
+- 断言：`_checks-engine-rules.ts`「英魂：目标手上已无牌时弃 0 张不被拒」。
+
+### 2026-12-09 F-270 P1 第 22 条：族吴班【斩钉】接线修正（探针 0 → 12）
+
+- 现象：`斩钉` 已有报价块，但门槛写成 `keepValue(zdJunk) <= 8`，实测最低牌价是 56（闪电），永远不成立。
+- 修正：材料门槛改成 70 分以下；只在「手里没有真【杀】」时报价（已经有【杀】就是拿一张牌换掉本来就有的一刀）。
+- 位置从 `local-ai-play.ts` 移到 `local-ai-play-candidates.ts`（外价层），避免两层各报一条。
+- 只读探针：`--generals=wuban_zu` → `斩钉×12`。
+- 断言：「族吴班的【斩钉】在没有【杀】时把废牌当【杀】」「族吴班的【斩钉】在手里已有【杀】时不报价」。
+
+### 2026-12-09 F-271 P1 第 23 条：界祝融【长标】接线（探针 0 → 6）+ 次数额度闸门
+
+- 文本依据：出牌阶段限一次，将任意张手牌当一张无距离限制的【杀】使用；造成过伤害则本阶段结束摸等量。
+- 接线：只把 70 分以下的牌当材料；只在「手里没有真【杀】」或「敌人在射程外」时报价（否则等于拿牌换掉本来就有的一刀）。
+- 一次反转：第一版没有挡【杀】次数额度，`selfplay:bug 3140–3179` 冒出 3 次
+  `use_skill：每回合最多使用 1 张【杀】`——长标按普通杀结算、占次数。补 `state.attackUsedThisTurn < slashQuota(state, active)`
+  之后同批 0 拒绝，探针 6 次（比不加闸门时的量更少，但都是能真正打出去的）。
+- 断言：`_checks-ai.ts`「界祝融的【长标】在敌人射程外时把废牌当【杀】」。
+- 教训：任何「视为使用【杀】」的技能都要先问「占不占次数额度」，否则报价合法、结算必被拒。
+
+### 2026-12-09 F-272 P1 第 24 条：SP许攸【轻袭】接线（探针仍 0：受势力限制）
+
+- 文本依据：群势力技，出牌阶段对每名角色限一次，选择一名手牌数小于你的角色，把手牌弃至与其相同，
+  然后视为对其使用一张无次数距离限制的刺【杀】。
+- 接线：报价按「差额张数 ≤3 且这些牌合计 ≤150 分」判断（引擎自动挑最低价值的几张），
+  同阶段对同一目标只报一次（按 `qingxiPhaseKey` / `qingxiTargets` 复刻引擎的限次）。
+- 只读探针：`--generals=xuyou_sp` → `轻袭×0`。原因不是接线：SP许攸默认曹操**魏**势力，
+  而【轻袭】要求**群**，只能用【离叛】改势力。断言 `_checks-ai.ts`「SP许攸的【轻袭】在群势力下会进入出牌候选」
+  直接构造 `kingdomOverride='qun'`，钉住接线本身。
+- 待办：把「离叛选势力」纳入 AI 的目标权衡（改群可解锁轻袭 + 额外出牌阶段，代价是结算时同势力角色可以用【决斗】反打）。
+
+### 2026-12-09 F-273 P1 第 25 条：丁奉【奋迅】接线（探针 0 → 34；界丁奉 0 → 6）
+
+- 文本依据：出牌阶段限一次，令本回合与一名其他角色的距离视为 1；直到回合结束若未对其造成过伤害，你弃一张牌
+  （界丁奉无此代价，引擎用 `fenxunNoPenalty` 区分）。
+- 接线：只在「手里有【杀】且目标在射程外」时报价——否则等于白挂一个「没打中就弃牌」的赌注；目标挑射程外体力最低的。
+  两个 id（`dingfeng_fenxun` / `dingfeng_jie_fenxun`）各报一条，`onceUsed` 按 id 分别判断。
+- 只读探针：`--generals=dingfeng,dingfeng_jie` → `奋迅×34` / `奋迅×6`。
+- 断言：「丁奉的【奋迅】在敌人射程外时会进入出牌候选」；`selfplay:bug 3220–3259` → 完成 40 / 拒绝 0。

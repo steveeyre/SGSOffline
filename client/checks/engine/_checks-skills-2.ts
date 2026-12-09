@@ -952,7 +952,7 @@ console.log('[武将调整：孙权/周仓/张角/孙乾]')
         type: ResponseType.SKILL_ZHONGYONG_GIVE,
         targetGeneralIndex: 3,
         context: {
-            skillId: 'zhoucang_jie_zhongyong', skillName: '忠勇', zhongyongAll: true,
+            skillId: 'zhoucang_jie_zhongyong', skillName: '忠勇', zhoucang_zhongyong_allCards: true,
             attackCardId: 'zyj1', dodgeCardIds: ['zyj2'], zhongyongTargetIndex: 0,
         },
     }]
@@ -1231,15 +1231,15 @@ console.log('[谯周 / 刘焉 / 界吕布]')
         && pendingCtx(s.pendingResponseQueue[0]).skillId === 'qiaozhou_xingbu_target',
         queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
-    check('星卜：红色牌为2时设置下回合效果', s.generals[4].xingbuMode === 'two',
-        s.generals[4].xingbuMode)
+    check('星卜：红色牌为2时设置下回合效果', s.generals[4].qiaozhou_xingbu_mode === 'two',
+        s.generals[4].qiaozhou_xingbu_mode)
 }
 
 {
     // 星卜效果在目标下个回合开始时生效
     const s = build(['qiaozhou', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'machao'], 603)
     const target = s.generals[4]
-    target.xingbuMode = 'two'
+    target.qiaozhou_xingbu_mode = 'two'
     s.activeGeneralIndex = 4
     s.activePlayerFaction = target.faction
     s.pendingResponseQueue = []
@@ -1248,8 +1248,8 @@ console.log('[谯周 / 刘焉 / 界吕布]')
     s.turnPhase = TurnPhase.TURN_START
     runTurnStart(s)
     check('星卜：目标回合开始时杀次数-1并跳过弃牌',
-        target.xingbuMode === undefined && target.slashLimitDelta === -1 && target.skipDiscardPhase === true,
-        `mode=${target.xingbuMode} delta=${target.slashLimitDelta} skip=${target.skipDiscardPhase}`)
+        target.qiaozhou_xingbu_mode === undefined && target.slashLimitDelta === -1 && target.skipDiscardPhase === true,
+        `mode=${target.qiaozhou_xingbu_mode} delta=${target.slashLimitDelta} skip=${target.skipDiscardPhase}`)
 }
 
 {

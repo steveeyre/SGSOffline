@@ -188,7 +188,7 @@ export function confirmLiyanFuhan(
             skillId: 'liyan_fuhan_pick', skillName: '☆辅汉',
             description: '选择第一张蜀势力武将牌',
             options: pool.map(id => ({ action: id, label: fuhanGeneralLabel(id) })),
-            fuhanPool: pool, fuhanPicked: [],
+            fuhanPool: pool, liyan_fuhan_picked: [],
         },
     })
 }
@@ -201,7 +201,7 @@ export function confirmLiyanFuhanPick(
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const pool = (ctx.fuhanPool as string[] | undefined) ?? []
-    const picked = [...((ctx.fuhanPicked as string[] | undefined) ?? [])]
+    const picked = [...((ctx.liyan_fuhan_picked as string[] | undefined) ?? [])]
     const gid = String(data.action ?? '')
     if (!pool.includes(gid) || picked.includes(gid)) return
     picked.push(gid)
@@ -214,7 +214,7 @@ export function confirmLiyanFuhanPick(
                 description: '选择第二张蜀势力武将牌',
                 options: pool.filter(id => !picked.includes(id))
                     .map(id => ({ action: id, label: fuhanGeneralLabel(id) })),
-                fuhanPool: pool, fuhanPicked: picked,
+                fuhanPool: pool, liyan_fuhan_picked: picked,
             },
         })
         return
@@ -229,7 +229,7 @@ export function confirmLiyanFuhanPick(
             options: fuhanSkillIdsOf(first).map(id => ({
                 action: id, label: `获得【${getSkillDefById(id)?.name ?? id}】`,
             })),
-            fuhanPicked: picked, fuhanSkillFrom: first, fuhanSkillPicked: [],
+            liyan_fuhan_picked: picked, liyan_fuhan_gain_skillFrom: first, liyan_fuhan_gain_skillPicked: [],
         },
     })
 }
@@ -241,9 +241,9 @@ export function confirmLiyanFuhanSkill(
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const picked = (ctx.fuhanPicked as string[] | undefined) ?? []
-    const chosen = [...((ctx.fuhanSkillPicked as string[] | undefined) ?? [])]
-    const from = ctx.fuhanSkillFrom as string
+    const picked = (ctx.liyan_fuhan_picked as string[] | undefined) ?? []
+    const chosen = [...((ctx.liyan_fuhan_gain_skillPicked as string[] | undefined) ?? [])]
+    const from = ctx.liyan_fuhan_gain_skillFrom as string
     const skillId = String(data.action ?? '')
     if (!fuhanSkillIdsOf(from).includes(skillId)) return
     chosen.push(skillId)
@@ -258,7 +258,7 @@ export function confirmLiyanFuhanSkill(
                 options: fuhanSkillIdsOf(next).map(id => ({
                     action: id, label: `获得【${getSkillDefById(id)?.name ?? id}】`,
                 })),
-                fuhanPicked: picked, fuhanSkillFrom: next, fuhanSkillPicked: chosen,
+                liyan_fuhan_picked: picked, liyan_fuhan_gain_skillFrom: next, liyan_fuhan_gain_skillPicked: chosen,
             },
         })
         return
@@ -746,7 +746,7 @@ export function confirmGuanpingLongyin(
             removeCardFromHandOrEquip(state, targetGeneral, lyCost.id)
             state.attackUsedThisTurn = Math.max(0, state.attackUsedThisTurn - 1)
             addLog(state, `【${getGeneralName(targetGeneral)}】【龙吟】弃置${cardFullName(lyCost)}，此【杀】不计入次数`)
-            if (ctx.longyinRed) {
+            if (ctx.guanping_longyin_red) {
                 const lyDrawn = drawForGeneral(state, targetGeneral, 1)
                 targetGeneral.hand.push(...lyDrawn)
                 addLog(state, `【${getGeneralName(targetGeneral)}】【龙吟】红色【杀】，摸${lyDrawn.length}张牌`)
@@ -913,7 +913,7 @@ export function confirmMenghuoSpManwangItem(
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    runManwangItem(state, targetGeneral, ctx.manwangStep as number, ctx.manwangRemaining as number)
+    runManwangItem(state, targetGeneral, ctx.menghuo_sp_manwang_step as number, ctx.manwangRemaining as number)
     return
 }
 
@@ -1031,7 +1031,7 @@ export function confirmQiaozhouXingbu(
             skillId: 'qiaozhou_xingbu_target', skillName: '星卜',
             description: `亮出${red}张红色牌：选择一名其他角色令其获得对应效果`,
             candidateIndices: cands,
-            xingbuMode: mode,
+            qiaozhou_xingbu_mode: mode,
             endPhaseSkill: true,
         },
     })
@@ -1249,7 +1249,7 @@ export function pickLisuKuizhuGain(
                     skillName: '馈珠',
                     description: `【${getGeneralName(targetGeneral)}】获得了${gained.length}张牌：选择一项`,
                     options,
-                    lisuKuizhuVictimFrom: victimFrom,
+                    lisu_kuizhu_victimFrom: victimFrom,
                     lisuKuizhuVictims: victims,
                 },
             })
@@ -1277,7 +1277,7 @@ export function confirmLisuKuizhuOption(
         scheduleLisuKuizhuResume(state, targetGeneral)
         return
     }
-    const fromIdx = (ctx.lisuKuizhuVictimFrom as number) ?? -1
+    const fromIdx = (ctx.lisu_kuizhu_victimFrom as number) ?? -1
     const from = state.generals[fromIdx]
     const victims = from?.alive
         ? state.generals
@@ -1788,7 +1788,7 @@ export function applyXuanzhuPlace(
             skillId: 'lukai_xuanzhu_name', skillName: '玄注',
             description: `（${yang ? '阳' : '阴'}）选择视为使用的牌`,
             options: names.map(n => ({ action: n, label: `视为使用【${n}】` })),
-            xuanzhuYangForm: yang,
+            lukai_xuanzhu_yangForm: yang,
         },
     })
 }
@@ -1812,7 +1812,7 @@ export const chooseXuanzhuName: ResponseHandler = (state, general, pending, data
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const action = data.action as string | undefined
-    const yang = ctx.xuanzhuYangForm === true
+    const yang = ctx.lukai_xuanzhu_yangForm === true
     const pile = general.generalPile ?? []
     const source = pile[pile.length - 1]
     if (!source) return
@@ -1833,7 +1833,7 @@ export const chooseXuanzhuName: ResponseHandler = (state, general, pending, data
             }
             askChooseTarget(state, general, 'lukai_xuanzhu_slash_target', '玄注',
                 '选择视为使用【杀】的目标', candidates,
-                { xuanzhuName: name, xuanzhuSuit: source.suit, xuanzhuValue: source.value })
+                { lukai_xuanzhu_cardName: name, lukai_xuanzhu_suit: source.suit, lukai_xuanzhu_value: source.value })
             return
         }
         useXuanzhuBasic(state, general, name, source.suit, source.value, [])
@@ -1854,7 +1854,7 @@ export const chooseXuanzhuName: ResponseHandler = (state, general, pending, data
         }
         askChooseTarget(state, general, 'lukai_xuanzhu_holder', '玄注',
             '选择持有武器的角色（其须对另一名角色使用【杀】）', holders,
-            { xuanzhuSuit: source.suit, xuanzhuValue: source.value })
+            { lukai_xuanzhu_suit: source.suit, lukai_xuanzhu_value: source.value })
         return
     }
     const candidates = virtualTrickTargetCandidates(state, general, name, true)
@@ -1864,7 +1864,7 @@ export const chooseXuanzhuName: ResponseHandler = (state, general, pending, data
     }
     askChooseTarget(state, general, 'lukai_xuanzhu_trick_target', '玄注',
         `选择【${name}】的目标`, candidates,
-        { xuanzhuName: name, xuanzhuSuit: source.suit, xuanzhuValue: source.value })
+        { lukai_xuanzhu_cardName: name, lukai_xuanzhu_suit: source.suit, lukai_xuanzhu_value: source.value })
 }
 
 
@@ -1878,17 +1878,17 @@ export const chooseXuanzhuSlashTarget: ResponseHandler = (state, general, pendin
     }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }
-    const name = ctx.xuanzhuName as BasicCardName
+    const name = ctx.lukai_xuanzhu_cardName as BasicCardName
     useXuanzhuBasic(state, general, name,
-        (ctx.xuanzhuSuit as CardSuit | undefined) ?? CardSuit.SPADE,
-        Number(ctx.xuanzhuValue ?? 1), [target])
+        (ctx.lukai_xuanzhu_suit as CardSuit | undefined) ?? CardSuit.SPADE,
+        Number(ctx.lukai_xuanzhu_value ?? 1), [target])
 }
 
 
 export const chooseXuanzhuTrickTarget: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     const idx = data.targetIndex
-    const name = ctx.xuanzhuName as TrickCardName | undefined
+    const name = ctx.lukai_xuanzhu_cardName as TrickCardName | undefined
     if (data.action === 'decline' || idx === undefined || !name) {
         state.pendingResponseQueue.shift()
         settleXuanzhu(state, general)
@@ -1901,8 +1901,8 @@ export const chooseXuanzhuTrickTarget: ResponseHandler = (state, general, pendin
     }
     state.pendingResponseQueue.shift()
     executeVirtualTrick(state, general, name,
-        (ctx.xuanzhuSuit as CardSuit | undefined) ?? CardSuit.SPADE,
-        Number(ctx.xuanzhuValue ?? 1), [idx], true)
+        (ctx.lukai_xuanzhu_suit as CardSuit | undefined) ?? CardSuit.SPADE,
+        Number(ctx.lukai_xuanzhu_value ?? 1), [idx], true)
     pushXuanzhuSettle(state, general)
 }
 
@@ -1928,14 +1928,14 @@ export const chooseXuanzhuHolder: ResponseHandler = (state, general, pending, da
     }
     askChooseTarget(state, general, 'lukai_xuanzhu_victim', '玄注',
         '选择被要求使用【杀】的角色', victims,
-        { xuanzhuHolderIndex: holderIdx, xuanzhuSuit: ctx.xuanzhuSuit, xuanzhuValue: ctx.xuanzhuValue })
+        { lukai_xuanzhu_holderIndex: holderIdx, lukai_xuanzhu_suit: ctx.lukai_xuanzhu_suit, lukai_xuanzhu_value: ctx.lukai_xuanzhu_value })
 }
 
 
 export const chooseXuanzhuVictim: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const holderIdx = ctx.xuanzhuHolderIndex as number | undefined
+    const holderIdx = ctx.lukai_xuanzhu_holderIndex as number | undefined
     const victimIdx = data.targetIndex
     const holder = holderIdx === undefined ? undefined : state.generals[holderIdx]
     const victim = victimIdx === undefined ? undefined : state.generals[victimIdx]
@@ -1944,8 +1944,8 @@ export const chooseXuanzhuVictim: ResponseHandler = (state, general, pending, da
         return
     }
     executeVirtualTrick(state, general, TrickCardName.BORROW_SWORD,
-        (ctx.xuanzhuSuit as CardSuit | undefined) ?? CardSuit.SPADE,
-        Number(ctx.xuanzhuValue ?? 1), [holderIdx!, victimIdx!], true)
+        (ctx.lukai_xuanzhu_suit as CardSuit | undefined) ?? CardSuit.SPADE,
+        Number(ctx.lukai_xuanzhu_value ?? 1), [holderIdx!, victimIdx!], true)
     pushXuanzhuSettle(state, general)
 }
 
@@ -2098,7 +2098,7 @@ export const confirmBolan: ResponseHandler = (state, general, pending, data) => 
             options,
             mandatory: true,
             bolanTurnIndex: currentIdx,
-            bolanCandidates: candidates,
+            zhongyan_bolan_candidates: candidates,
         },
     })
 }
@@ -2108,7 +2108,7 @@ export const confirmBolan: ResponseHandler = (state, general, pending, data) => 
 export const pickBolanSkill: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const candidates = (ctx.bolanCandidates as string[] | undefined) ?? []
+    const candidates = (ctx.zhongyan_bolan_candidates as string[] | undefined) ?? []
     if (candidates.length === 0) return
     const action = data.action as string | undefined
     const chosen = action && candidates.includes(action) ? action : candidates[0]
@@ -2507,7 +2507,7 @@ export function bizhengNextDiscard(state: GameState, ownerIdx: number, pendingId
                 candidateCardIds: owned.map(c => c.id),
                 bizhengOwnerIndex: ownerIdx,
                 bizhengSkipAction: skipAction,
-                bizhengRemaining: rest,
+                sunshao_bizheng_remaining: rest,
             },
         })
         return
@@ -2528,7 +2528,7 @@ export const pickSunshaoBizhengDiscard: ResponseHandler = (state, general, pendi
     state.pendingResponseQueue.shift()
     const ownerIdx = ctx.bizhengOwnerIndex as number
     const skipAction = ctx.bizhengSkipAction === true
-    const remaining = (ctx.bizhengRemaining as number[] | undefined) ?? []
+    const remaining = (ctx.sunshao_bizheng_remaining as number[] | undefined) ?? []
     const owner = state.generals[ownerIdx]
     if (data.action !== 'decline') {
         for (const id of cardIds) {
@@ -2593,7 +2593,7 @@ function lanjiangAfterAsks(state: GameState, ownerIdx: number, eligible: number[
             candidateIndices: equalCands,
             lanjiangOwnerIndex: ownerIdx,
             lanjiangEligible: eligible,
-            lanjiangYes: yes,
+            wuyan_lanjiang_yesCount: yes,
         },
     })
 }
@@ -2623,7 +2623,7 @@ export function lanjiangAskNext(state: GameState, ownerIdx: number, asked: numbe
                 lanjiangOwnerIndex: ownerIdx,
                 lanjiangAsked: rest.slice(1),
                 lanjiangEligible: eligible,
-                lanjiangYes: count,
+                wuyan_lanjiang_yesCount: count,
             },
         })
         return
@@ -2717,7 +2717,7 @@ export function maybeSunquanShenDianli(state: GameState, general: GeneralInstanc
             skillId: 'sunquan_shen_dianli', skillName: '帝力',
             description: `技能数（${skills.length}）大于体力上限（${general.maxHp}）：减1点体力上限后，失去任意个其他技能并获得前等量个☆技能`,
             options,
-            dianliLoseCandidates: candidates,
+            sunquan_shen_dianli_loseCandidates: candidates,
         },
     })
     addLog(state, `【${getGeneralName(general)}】满足【帝力】觉醒条件`)
@@ -2775,7 +2775,7 @@ export const confirmSunquanShenDianli: ResponseHandler = (state, general, pendin
     if (general.hp > general.maxHp) general.hp = general.maxHp
     addLog(state, `【${getGeneralName(general)}】【帝力】觉醒！减1点体力上限`)
     // 优先失去本回合驭衡获得的临时技能，其次其他已获得技能，最后原生技能
-    const candidates = ((ctx.dianliLoseCandidates as string[] | undefined) ?? [])
+    const candidates = ((ctx.sunquan_shen_dianli_loseCandidates as string[] | undefined) ?? [])
     const yuhengSet = new Set(general.yuhengSkills ?? [])
     const native = new Set((getGeneralById(general.generalId)?.skills ?? []).map(s => s.id))
     const ordered = [
@@ -2819,7 +2819,7 @@ export const confirmYingtu: ResponseHandler = (state, general, pending, data) =>
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const gainerIdx = ctx.yingtuGainerIndex as number | undefined
-    const recipientIdx = ctx.yingtuRecipientIndex as number | undefined
+    const recipientIdx = ctx.chengui_yingtu_recipientIndex as number | undefined
     const gainer = gainerIdx === undefined ? undefined : state.generals[gainerIdx]
     if (!gainer?.alive || !yingtuHasAnyCard(gainer) || recipientIdx === undefined) return
     state.pendingResponseQueue.push({
@@ -2828,7 +2828,7 @@ export const confirmYingtu: ResponseHandler = (state, general, pending, data) =>
         context: {
             skillId: 'chengui_yingtu', label: '营图', trickType: 'steal',
             targetIndex: gainerIdx,
-            yingtuRecipientIndex: recipientIdx,
+            chengui_yingtu_recipientIndex: recipientIdx,
         },
     })
 }
@@ -2856,7 +2856,7 @@ export function startZuojun(
                 { action: 'tag', label: '直到其下个回合结束，不能使用这些牌且不计入手牌上限' },
                 { action: 'use', label: '失去1点体力，摸一张牌并使用这四张牌中的任意张牌（不计入次数限制）' },
             ],
-            zuojunDrawnIds: drawn.map(c => c.id),
+            jushou_mou_zuojun_drawnIds: drawn.map(c => c.id),
         },
     })
 }
@@ -2876,7 +2876,7 @@ export const chooseZuojunOption: ResponseHandler = (state, general, pending, dat
     const action = data.action as string | undefined
     state.pendingResponseQueue.shift()
     if (action !== 'tag' && action !== 'use') return
-    const drawnIds = ((ctx.zuojunDrawnIds as string[] | undefined) ?? [])
+    const drawnIds = ((ctx.jushou_mou_zuojun_drawnIds as string[] | undefined) ?? [])
         .filter(id => general.hand.some(c => c.id === id))
     if (action === 'tag') {
         general.zuojunSkipTurn = state.turnSerial
@@ -2898,7 +2898,7 @@ export const chooseZuojunOption: ResponseHandler = (state, general, pending, dat
         context: {
             autoExecute: true, skillId: 'jushou_mou_zuojun_use_next',
             skillName: '佐军', description: '使用此次摸到的牌',
-            zuojunUseIds: useIds,
+            jushou_mou_zuojun_useIds: useIds,
         },
     })
 }

@@ -37,7 +37,7 @@
 
 .landlord-pick-card.selectable {
     cursor: pointer;
-    transition: transform 0.12s ease, border-color 0.12s ease;
+    transition: transform var(--t1) ease, border-color var(--t1) ease;
 }
 
 .landlord-pick-hidden-mark {
@@ -227,7 +227,7 @@
     overflow: hidden;
     padding: 4px;
     border-radius: 8px;
-    animation: landlordCardIn 0.3s ease-out backwards;
+    animation: landlordCardIn var(--t3) ease-out backwards;
     border: 1px solid var(--color-border);
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.12));
 }
@@ -336,7 +336,7 @@
     flex: 0 0 auto;
     padding: 4px 6px;
     border-radius: 6px;
-    transition: border-color 0.12s ease, transform 0.12s ease;
+    transition: border-color var(--t1) ease, transform var(--t1) ease;
     border: 1px solid rgba(51, 86, 107, 0.40);
     background: linear-gradient(180deg, rgba(51, 86, 107, 0.10), rgba(255, 255, 255, 0.24));
 }

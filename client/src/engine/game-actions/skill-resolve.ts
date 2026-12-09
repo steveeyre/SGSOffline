@@ -6,7 +6,7 @@
 import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, C2S_UseCard, C2S_UseSkill, C2S_Respond, CardCategory } from 'sgsoffline-shared'
 import { addLog, addFx, cardNameById, getAttackRange, getHandLimit, isSlashLikeCard } from '../game-state'
 import { drawCards } from '../deck'
-import { cardDisplayName, cardFullName, suitSymbol } from '../card-utils'
+import { cardDisplayName, cardFullName, isSlashName, suitSymbol } from '../card-utils'
 import { cardNameLength, cardNameLengthOf } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import '../position-score'
@@ -542,10 +542,12 @@ export function runBaoxinTaotao(
     if (usedThisTurn('baoxin_taotao')) return { error: '本回合已发动过【募讨】' }
     if (targets.length !== 1) return { error: '请选择一名角色' }
     const ttTarget = targets[0]
-    const slashes = ttTarget.hand.filter(c => c.name === BasicCardName.ATTACK)
+    // 【杀】按牌名族算（普通杀 / 火杀 / 雷杀 / 冰杀 / 刺杀）。用户 2026-12-09 确认这一步：
+    // 火杀、雷杀也是【杀】，不该只认字面 attack（AI 侧已按同一口径挑目标）。
+    const slashes = ttTarget.hand.filter(c => isSlashName(String(c.name)))
     if (slashes.length === 0) return { error: '该角色手牌中没有【杀】' }
     general.skillsUsedThisTurn.push('baoxin_taotao')
-    ttTarget.hand = ttTarget.hand.filter(c => c.name !== BasicCardName.ATTACK)
+    ttTarget.hand = ttTarget.hand.filter(c => !isSlashName(String(c.name)))
     const pool = shuffleInPlace([...slashes])
     const alive = state.generals.filter(g => g.alive)
     const startPos = alive.indexOf(ttTarget)
@@ -557,7 +559,7 @@ export function runBaoxinTaotao(
     }
     addLog(state, `【${name}】发动【募讨】，将【${getGeneralName(ttTarget)}】的${pool.length}张【杀】依次随机发给其下家起的每一名角色`)
     if (last) {
-        const x = Math.min(2, last.hand.filter(c => c.name === BasicCardName.ATTACK).length)
+        const x = Math.min(2, last.hand.filter(c => isSlashName(String(c.name))).length)
         addLog(state, `【${getGeneralName(ttTarget)}】【募讨】：最后一名角色【${getGeneralName(last)}】手中有${x}张【杀】`)
         if (x > 0) dealDamage(state, ttTarget, last, x)
     }
@@ -649,7 +651,7 @@ export function runMazhongFuman(
     general.fumanTargetsPhase = [...(general.fumanTargetsPhase ?? []), targetIdx]
     general.hand.splice(general.hand.indexOf(picked), 1)
     target.hand.push(picked)
-    target.fumanCardId = picked.id
+    target.mazhong_fuman_cardId = picked.id
     target.fumanTurn = state.turnSerial
     addLog(state, `【${name}】发动【抚蛮】，将${cardFullName(picked)}交给【${getGeneralName(target)}】，此牌视为【杀】`)
     const candidates = state.generals
@@ -664,7 +666,7 @@ export function runMazhongFuman(
             skillName: '抚蛮',
             description: '将此牌视为【杀】使用，选择目标（可放弃）',
             candidateIndices: candidates,
-            fumanCardId: picked.id,
+            mazhong_fuman_cardId: picked.id,
             fumanOwnerIndex: state.generals.indexOf(general),
         },
     })
@@ -1361,7 +1363,6 @@ export function runYanghuChongxin(
             count: 1,
             mode: 'recast',
             description: '【崇信】：重铸一张牌',
-            chongxinOwnerIndex: indexOfGeneral(state, general),
         },
     })
 }
@@ -2038,7 +2039,7 @@ export function performChengqiUse(
         else addLog(state, `【${getGeneralName(owner)}】【承启】视为使用${cardDisplayName(vc)}`)
     }
     // 承启②：此牌的牌名字数等于 X 时，令一名角色摸一张牌（简化：默认自己摸）
-    if (cardNameLengthOf(name) === (owner.chengqiX ?? -1)) {
+    if (cardNameLengthOf(name) === (owner.zhongyao_zu_chengqi_nameLength ?? -1)) {
         const drawn = drawForGeneral(state, owner, 1)
         owner.hand.push(...drawn)
         addLog(state, `【${getGeneralName(owner)}】【承启】此牌牌名字数等于 X，${getGeneralName(owner)}摸一张牌`)
@@ -2075,8 +2076,8 @@ export function handleChengqi(state: GameState, general: GeneralInstance, data: 
             skillName: '承启',
             description: `选择要当作哪张牌使用（牌名字数 ≤ ${x}，且本回合未使用过）`,
             options,
-            chengqiX: x,
-            chengqiCostIds: cost.map(c => c.id),
+            zhongyao_zu_chengqi_nameLength: x,
+            zhongyao_zu_chengqi_costIds: cost.map(c => c.id),
         },
     })
 }
@@ -2152,7 +2153,6 @@ export function resolveLilunRecast(state: GameState, owner: GeneralInstance, ids
                 { action: `use:${first.id}`, label: `使用${cardFullName(first)}` },
                 { action: `use:${second.id}`, label: `使用${cardFullName(second)}` },
             ],
-            lilunCardIds: [first.id, second.id],
         },
     })
 }
@@ -2506,4 +2506,6 @@ export function runZhuranMouJielu(
     jieluDiscardBaseline.set(state, new Set(state.discard.map(c => c.id)))
     addLog(state, `【${getGeneralName(general)}】发动【截路】，重置【${getGeneralName(target)}】并弃置${cardFullName(discarded)}`)
 }
+
+
 

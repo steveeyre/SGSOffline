@@ -29,7 +29,6 @@ registerDamageAftershock('afterDamageBoth', 20, ({ state, attacker, target, amou
                     skillId: 'zhonghui_quanji',
                     skillName: '权计',
                     description: qjDesc,
-                    quanjiTimes: times,
                 },
             })
         }

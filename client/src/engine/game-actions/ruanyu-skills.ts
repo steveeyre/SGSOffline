@@ -105,7 +105,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XINGZUO, ((state, gen
             count: Math.min(3, handIds.length),
             minCount: 0,
             candidateCardIds: handIds,
-            xingzuoViewedIds: viewed.map(c => c.id),
+            ruanyu_xingzuo_viewedIds: viewed.map(c => c.id),
         },
     })
 }) as ResponseHandler)
@@ -130,7 +130,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, XINGZUO, ((state, general, p
         chosen.push(general.hand.splice(i, 1)[0])
     }
     // 观看的三张在入队后可能被动过（摸牌 / 判定），这里按入队时记录 id 取；取不到就退回当前牌堆底三张
-    const viewedIds = (ctx.xingzuoViewedIds as string[] | undefined) ?? []
+    const viewedIds = (ctx.ruanyu_xingzuo_viewedIds as string[] | undefined) ?? []
     const bottom: Card[] = []
     for (const id of viewedIds) {
         const i = state.deck.findIndex(c => c.id === id)
@@ -280,7 +280,7 @@ registerSkillResponse(ResponseType.SKILL_QICE_PICK, MIAOXIAN, ((state, general, 
             return
         }
         askChooseTarget(state, general, MIAOXIAN, '妙弦', `选择${label}的目标`, cands, {
-            miaoxianTrick: trick,
+            ruanyu_miaoxian_trick: trick,
             miaoxianSuit: suit,
             miaoxianValue: value,
         })
@@ -301,7 +301,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, MIAOXIAN, ((state, gener
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
-    const trick = String(ctx.miaoxianTrick ?? '') as TrickCardName
+    const trick = String(ctx.ruanyu_miaoxian_trick ?? '') as TrickCardName
     const suit = (ctx.miaoxianSuit as CardSuit | undefined) ?? CardSuit.SPADE
     const value = (ctx.miaoxianValue as number | undefined) ?? 1
     const target = state.generals[idx]

@@ -79,7 +79,7 @@ export function askJibianIfNeeded(state: GameState): boolean {
         askSkill(state, g, 'jianggan_mou_jibian', '急辩',
             '摸至多三张牌；每摸一张，你本次拼点的牌点数-1（最低为1）',
             {
-                jibianSide: idx === pin.initiatorIndex ? 'initiator' : 'opponent',
+                jianggan_mou_jibian_side: idx === pin.initiatorIndex ? 'initiator' : 'opponent',
                 options: [
                     { action: '1', label: '摸一张牌（点数-1）' },
                     { action: '2', label: '摸两张牌（点数-2）' },
@@ -158,7 +158,7 @@ export const respondJibian: ResponseHandler = (state, general, pending, data) =>
     general.hand.push(...drawn)
     const pin = state.pindian
     if (pin) {
-        const key = pendingCtx(pending).jibianSide === 'opponent'
+        const key = pendingCtx(pending).jianggan_mou_jibian_side === 'opponent'
             ? 'jibianReduceOpponent' : 'jibianReduceInitiator'
         pin.extra = {
             ...(pin.extra ?? {}),

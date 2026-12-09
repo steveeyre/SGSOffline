@@ -933,17 +933,24 @@ console.log('[技能权重覆盖]')
 console.log('[主帅角色先验]')
 {
     // roleFitOf 的 COMMANDER_FIT 是主帅适性的第二层（第一层是标签位置分）。
-    // 守三件事：乱斗池里定位含 support/tank 的将都有先验、表里没有拼错的 id、权重确实参与布阵。
+    // 守三件事：表里没有拼错的 id、派生出来的 support/tank 真的进了主帅适性、权重确实参与布阵。
+    // 定位改由流派派生后（data-general-calibration.md），不再要求给每名辅助/盾将手写 COMMANDER_FIT，
+    // 但派生若没落到 roleFitOf 上就等于白派生，所以改成查「拿到加成」而不是「有表项」。
     const brawl = new Set(BRAWL_POOL_IDS)
-    const fitGaps = GENERALS
-        .filter((g) => brawl.has(g.id))
+    const derivedNoFit = GENERALS
+        .filter((g) => brawl.has(g.id) && COMMANDER_FIT[g.id] === undefined)
         .filter((g) => {
             const roles = rolesOf(g.id)
-            return (roles.includes('support') || roles.includes('tank')) && COMMANDER_FIT[g.id] === undefined
+            if (!roles.includes('support') && !roles.includes('tank')) return false
+            const floor =
+                (roles.includes('support') ? 8 : 0) +
+                (roles.includes('tank') ? 6 : 0) -
+                (roles.includes('damage') ? 6 : 0)
+            return roleFitOf(g, 'commander', Faction.COOL) < floor
         })
         .map((g) => g.id)
-    check('乱斗池主帅候选都有适性先验', fitGaps.length === 0,
-        `${fitGaps.length}: ${fitGaps.slice(0, 8).join(',')}`)
+    check('流派派生的辅助/盾将拿到主帅适性加成', derivedNoFit.length === 0,
+        `${derivedNoFit.length}: ${derivedNoFit.slice(0, 8).join(',')}`)
 
     const knownIds = new Set(GENERALS.map((g) => g.id))
     const fitOrphans = Object.keys(COMMANDER_FIT).filter((id) => !knownIds.has(id))

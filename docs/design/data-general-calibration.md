@@ -120,6 +120,38 @@ node scripts/run-engine-checks.mjs checks/modes/HappyPair/_pair-calib-game.ts \
   使 66 名武将的 `现有 R` 读成空值（其余维度恰好未受影响）。两个读取器已统一到 `scripts/lib/xlsx-read.mjs`；
   修复前批次（`pair-calib-run1`–`run3`）里 `现有 R` 为空的行，其 R 维差值不可信，需要重跑或忽略该列。
 
+## 定位表（roles）与流派表（archetype）的关系
+
+四张武将表按职责分工，不要互相抄名单：
+
+| 表 | 回答什么 | 谁在消费 |
+|---|---|---|
+| `GENERAL_ARCHETYPE_LIST`（`general-archetypes.ts`） | 这名武将靠什么赢：主分类 + 子流派 + 副标签 | 台账、选将、本文件的校准口径 |
+| `GENERAL_ROLES`（`general-meta.ts`） | 在统率三军里的主职责（可多值） | `ai-draft` 抓将协同、`ai-respond-helpers` 能否输出、`ai-strategy` 核心加权 |
+| `GENERAL_TAGS` | 玩法标签（`landlord` 等），与强度无关 | 模式选池 |
+| `POSITION_ROLE_BY_ID` | 每个将池位置该放哪一类 | 布阵、审计 |
+
+`rolesOf` 的兜底口径：**先看 `GENERAL_ROLES`，没登记就按流派主分类取一个主定位**——辅助/回复 → `support`、
+防御 → `tank`、菜刀/直伤 → `damage`、控制 → `control`、牌差/特殊 → `core`；两表都没有才落到 `['core']`。
+
+之前兜底是直接 `['core']`，把「没登记」和「真的是核心」混成同一件事：`ai-strategy` 给 core 额外 +8 抓将权重、
+`ai-respond-helpers` 把 core 当 `canDamage`，于是辅助型武将会被当成核心去抢、去出杀。改口径后乱斗池 128 名
+未登记武将的分布是 core 43 / damage 35 / support 25 / control 15 / tank 10，**85 人不再带 core 标记**。
+
+改口径属于 AI 行为改动，`check:swing` 的 `--patch` 只能改候选分/否决，切不了角色表，所以这里用固定种子对比：
+
+```bash
+npm run selfplay:bug -- --from=2400 --count=40 --out=.batch/roles-ab-new   # 新兜底
+npm run selfplay:bug -- --from=2400 --count=40 --out=.batch/roles-ab-old   # 临时还原旧兜底
+```
+
+40 局两侧都是 0 卡死 / 0 拒绝，暖冷胜率 18:22 与 20:20 的差异落在 ±10pp 噪声内，**不足以下强度结论**；
+要改结论必须跑成对大批量（≥200 局同种子段）或另做带开关的对比。守卫是 `_checks-core`
+「武将不会因缺定位而被当成核心」，只查兜底路径，显式登记成 `['core']` 的（如界陆逊）按人工口径豁免。
+
+「四表收一表」的下一步：让 `POSITION_ROLE_BY_ID` 也由流派派生、只保留人工覆盖，届时定位表可以作为
+可选字段而不是必填名单。
+
 ---
 
 ## 相关文档

@@ -33,7 +33,7 @@ function maybeQinlangSpJinjin(state: GameState, owner: GeneralInstance, other: G
     const sourceName = other?.alive ? getGeneralName(other) : '伤害来源'
     askSkill(state, owner, 'qinlang_sp_jinjin', '矜谨',
         `将手牌上限调整至${owner.hp}（当前${limit}），令【${sourceName}】弃置至多${x}张牌，然后你摸剩余张数`,
-        { jinjinSourceIndex: sourceIdx, jinjinX: x })
+        { jinjinSourceIndex: sourceIdx, qinlang_sp_jinjin_handLimitGap: x })
 }
 
 registerDamageAftershock('afterDamageAliveJinjin', 10, ({ state, attacker, target }) => {

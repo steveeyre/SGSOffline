@@ -87,7 +87,7 @@ function startTiaoxin(state: GameState, general: GeneralInstance, target: Genera
         targetGeneralIndex: state.generals.indexOf(target),
         context: {
             tiaoxinUserIndex: state.generals.indexOf(general),
-            tiaoxinCanSlash: true,
+            jiangwei_tiaoxin_canSlash: true,
             tiaoxinExtraDiscard: general.xumuTiaoxinDiscard ?? 0,
             tiaoxinSkillName: '嚣獚',
         },

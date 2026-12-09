@@ -175,21 +175,21 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangji_jie_qizhi', (
     state.pendingResponseQueue.shift()
     const partnerIdx = rawIdx!
     const selfIdx = indexOfGeneral(state, general)
-    general.qizhiJiePartner = partnerIdx
+    general.wangji_jie_qizhi_partner = partnerIdx
     // 自己先弃；自己没有牌时直接轮到对方
     if (askDiscardOne(state, general, 'wangji_jie_qizhi_pick', '弃置一张牌',
-        { qizhiJiePartner: partnerIdx, qizhiJieOwner: selfIdx })) return
-    if (askDiscardOne(state, partner, 'wangji_jie_qizhi_opp', '弃置一张牌', { qizhiJieOwner: selfIdx })) return
+        { wangji_jie_qizhi_partner: partnerIdx, wangji_jie_qizhi_owner: selfIdx })) return
+    if (askDiscardOne(state, partner, 'wangji_jie_qizhi_opp', '弃置一张牌', { wangji_jie_qizhi_owner: selfIdx })) return
     finishQizhiJie(state, general, partnerIdx)
 })
 
 /** 自己弃完之后轮到对方 */
 function afterSelfDiscard(state: GameState, general: GeneralInstance, ctx: Record<string, unknown>): void {
-    const partnerIdx = ctx.qizhiJiePartner as number | undefined
+    const partnerIdx = ctx.wangji_jie_qizhi_partner as number | undefined
     const partner = partnerIdx === undefined ? undefined : state.generals[partnerIdx]
     if (!partner?.alive) return
-    const owner = (ctx.qizhiJieOwner as number | undefined) ?? indexOfGeneral(state, general)
-    if (askDiscardOne(state, partner, 'wangji_jie_qizhi_opp', '弃置一张牌', { qizhiJieOwner: owner })) return
+    const owner = (ctx.wangji_jie_qizhi_owner as number | undefined) ?? indexOfGeneral(state, general)
+    if (askDiscardOne(state, partner, 'wangji_jie_qizhi_opp', '弃置一张牌', { wangji_jie_qizhi_owner: owner })) return
     finishQizhiJie(state, general, partnerIdx!)
 }
 
@@ -208,11 +208,11 @@ function makeQizhiDiscardHandler(self: boolean) {
             return
         }
         // 对方弃完：回到王基，双方各摸一张牌
-        const ownerIdx = (ctx.qizhiJieOwner as number | undefined) ?? indexOfGeneral(state, general)
+        const ownerIdx = (ctx.wangji_jie_qizhi_owner as number | undefined) ?? indexOfGeneral(state, general)
         const owner = state.generals[ownerIdx]
         if (owner) {
             finishQizhiJie(state, owner, indexOfGeneral(state, general))
-            owner.qizhiJiePartner = undefined
+            owner.wangji_jie_qizhi_partner = undefined
         }
     }
 }
@@ -256,7 +256,7 @@ export function maybeWangjiJieJinquEnd(state: GameState, general: GeneralInstanc
             description: `本回合弃置了${dmg.length}张伤害牌：可对一名本回合弃置过非伤害牌的角色依次使用之，否则摸${dmg.length}张牌`,
             options,
             jinquCandidates: candidates,
-            jinquCount: dmg.length,
+            wangji_jie_jinqu_count: dmg.length,
             endPhaseSkill: true,
         },
     })
@@ -287,7 +287,7 @@ function useJinquDamageCards(state: GameState, general: GeneralInstance, targetI
 registerSkillOption('wangji_jie_jinqu', (state, general, pending, action) => {
     const ctx = pending.context ?? {}
     state.pendingResponseQueue.shift()
-    const count = (ctx.jinquCount as number) ?? 0
+    const count = (ctx.wangji_jie_jinqu_count as number) ?? 0
     if (action === 'use') {
         const cands = ((ctx.jinquCandidates as number[]) ?? []).filter((i) => state.generals[i]?.alive)
         if (cands.length === 0) return

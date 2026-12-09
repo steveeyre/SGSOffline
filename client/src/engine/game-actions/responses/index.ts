@@ -22,12 +22,23 @@ import { CARD_ADVANTAGE_RESPONSES } from './card-advantage'
 import { SLASH_RESPONSES } from './slash'
 import { DEFENSE_RESPONSES } from './defense'
 
-export const ARCHETYPE_RESPONSE_TABLES: Array<Record<string, ResponseHandler>> = [
-    SPECIAL_RESPONSES,
-    SUPPORT_RESPONSES,
-    DIRECT_DAMAGE_RESPONSES,
-    CONTROL_RESPONSES,
-    CARD_ADVANTAGE_RESPONSES,
-    SLASH_RESPONSES,
-    DEFENSE_RESPONSES,
-]
+/**
+
+ * 汇总各流派响应表。写成函数而不是常量：常量在本模块体求值，而 responses/* 之间存在循环引用
+
+ * （例如 control 引用 card-play，card-play 又回到响应表），此时读到对方导出的表会是 undefined，
+
+ * 并且会被永久捕获进数组。由 initGameActions 在运行时调用，见 docs/log/2026-12-09-index-wiring.md §13。
+ */
+
+export function buildArchetypeResponseTables(): Array<Record<string, ResponseHandler>> {
+    return [
+        SPECIAL_RESPONSES,
+        SUPPORT_RESPONSES,
+        DIRECT_DAMAGE_RESPONSES,
+        CONTROL_RESPONSES,
+        CARD_ADVANTAGE_RESPONSES,
+        SLASH_RESPONSES,
+        DEFENSE_RESPONSES,
+    ]
+}

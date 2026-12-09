@@ -226,8 +226,428 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chunyuqiong_mou_ling
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chunyuqiong_mou_wankang', confirmWankang)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chunyuqiong_mou_wankang_slash', respondWankangSlash)
+import { ResponseHandler, resolveTargets } from '../skill-registry'
+import { Card } from 'sgsoffline-shared'
+import { addLog } from '../game-state'
+import { getGeneralName } from '../generals'
+import { dealDamage, initDamageJudge, initDiaochanSpSizhi, drawForGeneral, registerDamageHook, registerDamageInterceptHook } from './damage'
+import { initDelayedPindianStart } from './delayed-pindian-start'
+import { pindianStart } from './pindian'
+import { initJudge, performSkillJudge } from './judge'
+import { advanceTurnGuarded, maybeShize } from './skill-core'
+import { calcKillDamage, flipGeneral, handleDodgeSucceededAfterRemoval, zhongxinOptionLabel, resolveBorrowSwordSlashUse, settleXuanzhu, resolveJiandjiangTarget, startXiaofanResponse, maybeLiyanDuliangFailure } from './respond'
+import { slashDamageOpts, useVirtualSlash, handleTrickCard, zhongxinAvailableOf, runQiangyiSkill, runZhendanSkill, runFanJianSkill, runZhanJueSkill, runDuwuSkill, handleSlashUse, isCardUsableAsAttack, maybeQianya } from './card-play'
+import { maybeDiaochanSpSizhi } from './brawl12-skills'
+import { initShefu, ShefuResume } from './shefu'
+import { handleUseCardImpl } from './card-use'
+import { continueFromPrepPhase, enterDiscardPhaseOrSkip, continueEndPhase, continueJudgePhase, continueTurnFromJudge, findJudgeIntervenor, finishDrawPhaseAfterXunxun, finishJudgePhaseAndContinue, finishTurn, judgeInterveneSkillName, proceedAfterShuomeng, resumeShuomengPhase } from '../turn-manager'
+import { initLvboshe } from './lvboshe-skills'
+import { initWangjiJie } from './wangji-jie-skills'
+import { initHuatuoSp } from './huatuo-sp-skills'
+import { hasSkill, indexOfGeneral, registerDiscardBatchHook, currentRound } from './base'
+import { registerAutoExecute } from './auto-execute'
+import { resolveLuanwuSlashUse, initRespondSimple } from './respond-simple'
+import { confirmShanduanChoice, gainArmorPoints } from './skill-asks'
+import { resolveYuzhiReveal } from './skill-resolve'
+import { dropLuoyingAskFor, pushHuiyunOptions, tuxiShownCard } from './respond-helpers'
+import { initLiufengSp } from './liufeng-sp-skills'
+import { setJudgeRunner } from './brawl26-skills'
+import { zhangyuPreventDamage } from './brawl18-skills'
+import { guanyuSpYijuePrevent } from './brawl22-skills'
+import { huanshiDamageBonus } from './brawl24-skills'
+import { maybeZhandingHit, maybeCangxinPrevent } from './brawl15-skills'
+import { maybeGuanhaiYouqueHit } from './brawl21-skills'
+import { cardDisplayName } from '../card-utils'
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chentai_zu_dongxu_damage', confirmDongxuPierce)
 registerSkillHandler('wuguotai_jie_ganlu', runWuguotaiGanlu)
 registerSkillHandler('zhuran_mou_jielu', runZhuranMouJielu)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wuguotai_jie_buyi', confirmWuguotaiBuyi)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'masu_sanyao_target', ((state, general, pending, data) => {
+    const syCtx = (pending as { context: Record<string, any> }).context
+    state.pendingResponseQueue.shift()
+    const syCands = (syCtx.candidateIndices as number[]) ?? []
+    const syMax = Math.max(1, (syCtx.maxPicks as number) ?? 1)
+    const syPicks = [...new Set((data.targetIndices ?? (data.targetIndex !== undefined ? [data.targetIndex] : []))
+        .filter((i: number) => syCands.includes(i)))].slice(0, syMax)
+    if (syPicks.length === 0) return
+    for (const idx of syPicks) {
+        const victim = state.generals[idx]
+        if (!victim?.alive) continue
+        addLog(state, `【${getGeneralName(general)}】【散谣】对【${getGeneralName(victim)}】造成1点伤害`)
+        dealDamage(state, general, victim, 1)
+    }
+}) as ResponseHandler)
+
+// 拼点流程在 ./pindian；结算依赖（伤害、虚拟杀、修备收益）在这里注入，保持 index → pindian 单向
+initDelayedPindianStart(pindianStart)
+
+// 判定流程在 ./judge；结算依赖在这里注入，保持 index → judge 单向
+initJudge({
+    advanceTurnGuarded,
+    calcKillDamage, flipGeneral, handleDodgeSucceededAfterRemoval, maybeShize, slashDamageOpts,
+})
+
+// 弘仪（羊徽瑜）在伤害时机发起判定：judge.ts 依赖 damage.ts，反过来注入以免成环
+initDamageJudge(performSkillJudge)
+
+// 死志（SP貂蝉）：受伤后的询问由 brawl12 提供，damage 只持有回调
+initDiaochanSpSizhi((state, general) => maybeDiaochanSpSizhi(state, general, 'damage'))
+
+// autoExecute 型 pending 的处理表在 ./auto-execute；结算依赖在这里注入
+// 设伏放弃时要重放被扣住的用牌，重放入口在本文件，注入给 shefu.ts（依赖方向守卫不允许反向 import）
+// 设伏的扣置链走完后要接回回合推进 / 准备阶段，入口都在本文件与 turn-manager，注入进去
+initShefu({ handleUseCardImpl, advanceTurnGuarded, continueFromPrepPhase })
+
+initLvboshe({ useVirtualSlash, advanceTurnGuarded })
+
+initWangjiJie({ useVirtualSlash, handleTrickCard, advanceTurnGuarded })
+
+initHuatuoSp({ useVirtualSlash })
+
+registerSkillOption('zhangjiao_zhi_zhongxin_remove', (state, owner, pending, action) => {
+    state.pendingResponseQueue.shift()
+    const opt = Number(action)
+    const avail = zhongxinAvailableOf(owner)
+    const at = avail.indexOf(opt)
+    if (at < 0) return
+    avail.splice(at, 1)
+    addLog(state, `【${getGeneralName(owner)}】【众信】删除选项${zhongxinOptionLabel(opt)}`)
+})
+
+// ── 天启（志张角） ─────────────────────────────────────────
+registerSkillHandler('zhangjiao_zhi_tianqi', (state, general) => {
+    if (!general.alive || !hasSkill(general, 'zhangjiao_zhi_tianqi')) return { error: '未拥有【天启】' }
+    // 出牌阶段限一次
+    if ((general.skillsUsedThisTurn ?? []).includes('zhangjiao_zhi_tianqi')) {
+        return { error: '【天启】本回合已发动过' }
+    }
+    general.skillsUsedThisTurn = [...(general.skillsUsedThisTurn ?? []), 'zhangjiao_zhi_tianqi']
+    const cands = state.generals.map((g, idx) => ({ g, idx }))
+        .filter(({ g }) => g.alive && g.hand.length > 0)
+        .map(({ idx }) => idx)
+    if (cands.length === 0) return { error: '没有可以放置手牌的角色' }
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_CHOOSE_TARGET,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'zhangjiao_zhi_tianqi', skillName: '天启',
+            description: '选择一名角色：将其手牌中本回合被使用过牌名的牌置于其武将牌上，直到其下一次受到伤害',
+            candidateIndices: cands,
+        },
+    })
+})
+
+// 设伏之后续接乱武 / 借刀：放弃则按原流程执行，无效则只推进收尾
+registerAutoExecute('shefu_resume', (state, _general, _pending, ctx) => {
+    const resume = ctx.shefuResume as ShefuResume | undefined
+    if (!resume) return
+    const negated = !!ctx.shefuNegated
+    if (resume.kind === 'luanwu_slash') {
+        if (negated) {
+            state.pendingLuanwu = {
+                luanwuUserIndex: resume.luanwuUserIndex,
+                remainingIndices: resume.remainingIndices,
+            }
+            return
+        }
+        resolveLuanwuSlashUse(state, resume.userIndex, resume.cardId,
+            resume.luanwuUserIndex, resume.remainingIndices, resume.nearestIndices)
+    } else if (resume.kind === 'borrow_slash') {
+        if (negated) return
+        resolveBorrowSwordSlashUse(state, resume.userIndex, resume.cardId,
+            resume.bladeUserIndex, resume.killTargetIndex)
+    }
+})
+
+registerSkillHandler('doudizhu_qiangyi', (state, general, data) =>
+    runQiangyiSkill(state, general, getGeneralName(general), resolveTargets(state, data)))
+
+registerSkillHandler('zhaoyun_shan_zhendan', (state, general, data) =>
+    runZhendanSkill(state, general, data.cardIds ?? [], resolveTargets(state, data)))
+
+registerSkillHandler('zhouyu_jie_fanjian', (state, general, data) =>
+    runFanJianSkill(state, general, getGeneralName(general), data.cardIds ?? [], resolveTargets(state, data)))
+
+registerSkillHandler('liuchen_zhanjue', (state, general, data) =>
+    runZhanJueSkill(state, general, getGeneralName(general), resolveTargets(state, data)))
+
+registerSkillHandler('zhugeke_duwu', (state, general, data) =>
+    runDuwuSkill(state, general, getGeneralName(general), data.cardIds ?? [], resolveTargets(state, data)))
+
+// ── 陆凯 / 郤正：响应、阶段收尾与“指定目标后”的分派 ──
+registerAutoExecute('lukai_xuanzhu_settle', (state, general) => settleXuanzhu(state, general))
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhouchu_shanduan_draw',
+    (state, general, pending, data) => confirmShanduanChoice(state, general, pending, data, 'draw'))
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhouchu_shanduan_range',
+    (state, general, pending, data) => confirmShanduanChoice(state, general, pending, data, 'action'))
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhouchu_shanduan_sha',
+    (state, general, pending, data) => confirmShanduanChoice(state, general, pending, data, 'action'))
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhouchu_shanduan_limit',
+    (state, general, pending, data) => confirmShanduanChoice(state, general, pending, data, 'discard'))
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhonghui_zu_yuzhi_reveal',
+    (state, general, pending, data) => {
+        state.pendingResponseQueue.shift()
+        const picked = (data.cardIds as string[] | undefined)?.[0] ?? (data.cardId as string | undefined)
+        resolveYuzhiReveal(state, general, picked)
+    })
+
+registerAutoExecute('lisu_kuizhu_resume', (state, general) => enterDiscardPhaseOrSkip(state, general))
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'kuailiang_jiandjiang_target',
+    (state, general, _pending, data) => {
+        state.pendingResponseQueue.shift()
+        return resolveJiandjiangTarget(state, general, data.targetIndex as number | undefined)
+    })
+
+registerAutoExecute('yangzhong_zu_juetu_resume', (state, general) => {
+    enterDiscardPhaseOrSkip(state, general)
+})
+
+initRespondSimple({
+    advanceTurnGuarded,
+    continueEndPhase,
+    continueFromPrepPhase,
+    continueJudgePhase,
+    continueTurnFromJudge,
+    dropLuoyingAskFor,
+    enterDiscardPhaseOrSkip,
+    findJudgeIntervenor,
+    finishDrawPhaseAfterXunxun,
+    finishJudgePhaseAndContinue,
+    finishTurn,
+    handleSlashUse,
+    isCardUsableAsAttack,
+    judgeInterveneSkillName,
+    maybeQianya,
+    proceedAfterShuomeng,
+    resumeShuomengPhase,
+    pushHuiyunOptions,
+    startXiaofanResponse,
+    tuxiShownCard,
+})
+
+/** 解围①（谋曹仁）：受伤后背面朝上时选择翻面或获得1点护甲 */
+registerSkillOption('caoren_mou_jiewei', (state, general, pending, action) => {
+    state.pendingResponseQueue.shift()
+    if (!general.alive || !hasSkill(general, 'caoren_mou_jiewei')) return
+    if (action === 'armor') {
+        gainArmorPoints(state, general, 1, '解围')
+        return
+    }
+    if (action === 'flip' && general.flipped) flipGeneral(state, general, '解围')
+})
+
+/** 急攻（界郭图逢纪）：选择摸牌数 */
+registerSkillOption('guotu_jie_jigong', (state, general, pending, action) => {
+    state.pendingResponseQueue.shift()
+    if (action === 'decline') return
+    const count = action === 'draw1' ? 1 : action === 'draw2' ? 2 : action === 'draw3' ? 3 : 0
+    if (count <= 0) return
+    const drawn = drawForGeneral(state, general, count)
+    general.hand.push(...drawn)
+    general.jigongActive = true
+    general.jigongDrawn = drawn.length
+    addLog(state, `【${getGeneralName(general)}】发动【急攻】，摸${drawn.length}张牌，本回合手牌上限等于本阶段造成的伤害`)
+})
+
+initLiufengSp({ continueFromPrepPhase })
+
+// 督粮（李严）：弃置类失去手牌（含弃牌阶段、技能弃置）后判定使命是否失败
+registerDiscardBatchHook((state) => maybeLiyanDuliangFailure(state))
+
+setJudgeRunner(performSkillJudge)
+
+// 斩钉（族吴班）：命中时计入次数限制并整理手牌；藏心②（陆郁生）：红桃牌防伤
+registerDamageHook(zhangyuPreventDamage)
+
+registerDamageHook(guanyuSpYijuePrevent)
+
+// 还施①（朱绩）：本回合第一张【杀】伤害 +1
+registerDamageHook(huanshiDamageBonus)
+
+registerDamageHook((state, _attacker, _target, amount, info) => {
+    maybeZhandingHit(state, info?.cardId)
+    // 诱阙（管亥）：拼点后那张【杀】造成伤害则管亥摸两张
+    maybeGuanhaiYouqueHit(state, info?.cardId)
+    return amount
+})
+
+registerDamageInterceptHook(({ state, target }) => maybeCangxinPrevent(state, target))
+import { guardSkill } from './skill-primitives'
+import { resolveMingdian, handleFenjian, useLuyushengShixi, useLujingTanfeng, useLukangGucheng, useYangxiuJiewu, useWanglingBolong } from './skill-resolve'
+
+// 经典 / 平衡池的补丁技能（界张辽突袭、界刘备激将）：注册表在 import 时生效，
+// 只把 index 私有原语与摸牌阶段收尾注进去
+/** 藏拙（界卧龙诸葛）：记录一个牌名；未满 X 个时继续询问 */
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wolong_jie_cangzhuo', ((state, general, pending, data) => {
+    const ctx = (pending as { context: Record<string, unknown> }).context
+    state.pendingResponseQueue.shift()
+    const max = (ctx.cangzhuoMax as number | undefined) ?? 1
+    const action = data.action as string | undefined
+    const names = [...(general.cangzhuoNames ?? [])]
+    if (action && action !== 'done') {
+        if (names.length >= max) return
+        names.push(action)
+        general.cangzhuoNames = names
+        general.cangzhuoRound = currentRound(state)
+        addLog(state, `【${getGeneralName(general)}】【藏拙】记录【${cardDisplayName({ name: action } as Card)}】`)
+    }
+    if (action && action !== 'done' && names.length < max) {
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: { ...ctx, cangzhuoMax: max },
+        })
+    }
+}) as ResponseHandler)
+// 族系列：每个技能一个处理器，不再分组分派
+registerSkillHandler('chenqun_zu_mingdian',
+    guardSkill('chenqun_zu_mingdian', (state, general, data) => resolveMingdian(state, general, data.cardIds ?? [])))
+
+registerSkillHandler('chentai_zu_fenjian', guardSkill('chentai_zu_fenjian', handleFenjian))
+
+registerSkillHandler('luyusheng_zu_shixi', guardSkill('luyusheng_zu_shixi', useLuyushengShixi))
+
+registerSkillHandler('lujing_zu_tanfeng', guardSkill('lujing_zu_tanfeng', useLujingTanfeng))
+
+registerSkillHandler('lukang_zu_gucheng', guardSkill('lukang_zu_gucheng', useLukangGucheng))
+
+registerSkillHandler('yangxiu_zu_jiewu', guardSkill('yangxiu_zu_jiewu', useYangxiuJiewu))
+import { initPindian } from './pindian'
+import { applyXiubeiGain, dropSlashDodgePrompts, applyLingshuResponse, applyDongxuDodge, expirePingjian, resumeXuanqiuExtra, zuojunCleanupUse, zuojunUseNextStep, expShefuNegateAvailable } from './stage-impls'
+import { handAndEquipOf, resumeMituPindian, applyXuanzhuResponse, applyZhendanRespond, blockedByQianxi, markPlayedBasic, discardRandomHandCardOf, useVirtualDuel, confirmCaseYangzhongJueTuKeep, resolveSkillOption, zhenshanRequiredBasic } from './respond'
+import { gainRandomCardFrom, maybeZhongyong, noteSlashTargetResolved, resolveMoukuiJingAfter, resumeSheyanExtra, binglinResume, dispatchCardUse, handleBasicCard, maybeXiaceExtraResolve, handleWushengAttack, maybeJuewei, markBasicUsed, maybeDoubleSwords, maybeWenyangQuedi, startBinglin, triggerJianjiang, consumeWineBonus, getDirectionalTargets } from './card-play'
+import { recordYujinRestriction } from './brawl17-skills'
+import { initDuelResponse } from './duel-response'
+import { resolveChengbianDuel } from './liubei-sp-skills'
+import { triggerChongzhen, drawTwoCount, resolveXiantuCost, cannotUseHandCards, triggerJianying, ZHENLIE_TRICK_NAMES, fuqiBlocksResponse, equippedCount, isZhichiImmune, maybeCongjian, resolveNegateWindow } from './skill-core'
+import { triggerWujingDuelResolved, maybeXuanqiu, maybeYidianDefer, maybePangtongLianhuanDefer, maybeHongyuan, maybeWeishuDraw, maybeYingtuTrigger } from './skill-hooks'
+import { initDodgeResponse } from './dodge-response'
+import { initAutoExecute } from './auto-execute'
+import { juetaoStep, lanjiangDrawStep, maybeXianyingEnd, resumeAfterBizheng, xiaofanAfter, consumeTuishiBuff } from './skill-asks'
+import { initCardUse } from './card-use'
+import { GameState, GeneralInstance } from 'sgsoffline-shared'
+import { handleUseSkillImpl, slashLimitReached } from './skill-use'
+import { maybeKuangaoDefer } from './wenqin-kuangao'
+import { initRespondConfirm } from './respond-confirm'
+import { beginActionPhase, finishDiscardPhaseTail, startJudgePhase } from '../turn-manager'
+import { continueYingtuGive } from './chengui-skills'
+import { initRespondBatch } from './respond-batch'
+import { gainedHandBaseline, ownershipBaseline, tuxiPickCap } from './respond-helpers'
+
+registerSkillHandler('wangling_zu_bolong', guardSkill('wangling_zu_bolong', useWanglingBolong))
+initPindian({
+    applyXiubeiGain, calcKillDamage, dropSlashDodgePrompts,
+    gainRandomCardFrom, handAndEquipOf, slashDamageOpts, useVirtualSlash,
+    continueMitu: resumeMituPindian,
+    recordYujinRestriction,
+})
+
+// 决斗响应在 ./duel-response；结算依赖在这里注入，保持 index → duel-response 单向
+initDuelResponse({
+    triggerChengbianDuelResolved: resolveChengbianDuel,
+    applyXuanzhuResponse, applyZhendanRespond, applyLingshuResponse, blockedByQianxi, isCardUsableAsAttack,
+    markPlayedBasic, maybeShize, startXiaofanResponse, triggerChongzhen, triggerWujingDuelResolved,
+})
+
+// 闪/杀响应在 ./dodge-response；结算依赖在这里注入，保持 index → dodge-response 单向
+initDodgeResponse({
+    applyDongxuDodge,
+    applyLingshuResponse,
+    applyXuanzhuResponse, applyZhendanRespond, blockedByQianxi, calcKillDamage, discardRandomHandCardOf,
+    handleDodgeSucceededAfterRemoval, markPlayedBasic, maybeZhongyong, noteSlashTargetResolved,
+    slashDamageOpts, startXiaofanResponse, triggerChongzhen,
+})
+
+initAutoExecute({
+    advanceTurnGuarded, drawTwoCount, expirePingjian, handleTrickCard, juetaoStep, lanjiangDrawStep,
+    maybeXianyingEnd, resolveMoukuiJingAfter, resolveXiantuCost, resumeAfterBizheng, resumeSheyanExtra,
+    resumeXuanqiuExtra, useVirtualDuel, xiaofanAfter, zuojunCleanupUse, zuojunUseNextStep,
+    binglinResume,
+    // const 声明在文件后段，这里用惰性转发，避免模块顶层求值时命中 TDZ
+    respondSunshaoBizhengTarget: (state, general, pending, data) =>
+        respondSunshaoBizhengTarget(state, general, pending, data),
+})
+
+// 用牌入口在 ./card-use；下游分发在这里注入
+initCardUse({
+    cannotUseHandCards, consumeTuishiBuff, dispatchCardUse, expShefuNegateAvailable,
+    // 狭策（SP陈宫）：武圣 / 龙怒 / 朱雀羽扇等转化牌分支直接调这个入口，不经 dispatchCardUse，
+    // 额外结算在这里补齐
+    handleBasicCard: (state: GameState, general: GeneralInstance, card: Card, cardIdx: number, targets: GeneralInstance[]) => {
+        const outcome = handleBasicCard(state, general, card, cardIdx, targets)
+        if (!(outcome && 'error' in outcome)) maybeXiaceExtraResolve(state, general, card, targets)
+        return outcome
+    },
+    handleTrickCard, handleUseSkillImpl, handleWushengAttack, isCardUsableAsAttack, maybeJuewei,
+    maybeXuanqiu, maybeYidianDefer, maybePangtongLianhuanDefer, triggerJianying,
+    maybeKuangaoDefer,
+})
+
+initRespondConfirm({
+    ZHENLIE_TRICK_NAMES,
+    advanceTurnGuarded,
+    applyXuanzhuResponse,
+    beginActionPhase,
+    blockedByQianxi,
+    calcKillDamage,
+    confirmCaseYangzhongJueTuKeep,
+    continueFromPrepPhase,
+    continueTurnFromJudge,
+    continueYingtuGive,
+    drawTwoCount,
+    enterDiscardPhaseOrSkip,
+    finishDiscardPhaseTail,
+    finishDrawPhaseAfterXunxun,
+    finishJudgePhaseAndContinue,
+    finishTurn,
+    fuqiBlocksResponse,
+    markBasicUsed,
+    maybeDoubleSwords,
+    maybeWenyangQuedi,
+    proceedAfterShuomeng,
+    resolveSkillOption,
+    resumeShuomengPhase,
+    slashDamageOpts,
+    startBinglin,
+    startJudgePhase,
+    startXiaofanResponse,
+    triggerJianjiang,
+})
+
+initRespondBatch({
+    applyDongxuDodge,
+    applyLingshuResponse,
+    applyXuanzhuResponse,
+    applyZhendanRespond,
+    blockedByQianxi,
+    cannotUseHandCards,
+    consumeWineBonus,
+    continueFromPrepPhase,
+    equippedCount,
+    finishTurn,
+    fuqiBlocksResponse,
+    gainedHandBaseline,
+    getDirectionalTargets,
+    isZhichiImmune,
+    isCardUsableAsAttack,
+    maybeCongjian,
+    maybeDoubleSwords,
+    maybeHongyuan,
+    maybeQianya,
+    maybeWeishuDraw,
+    maybeYingtuTrigger,
+    ownershipBaseline,
+    resolveNegateWindow,
+    slashLimitReached,
+    triggerJianjiang,
+    tuxiPickCap,
+    tuxiShownCard,
+    zhenshanRequiredBasic,
+})

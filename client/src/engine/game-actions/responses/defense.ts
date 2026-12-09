@@ -7,7 +7,9 @@ import { pendingCtx } from '../../pending-context'
 import { detachCardFromHandOrEquip } from '../base'
 import { dealDamage, removeCardFromHandOrEquip } from '../damage'
 import { Card } from 'sgsoffline-shared'
-import { handleUseCard, handleUseCardImpl, xianzhuReuseTargets } from '../index'
+import { xianzhuReuseTargets } from '../response-impls'
+import { handleUseCard } from '../skill-resolve'
+import { handleUseCardImpl } from '../card-use'
 import { askPickCard, expDrawTo } from '../responses/shared'
 import { C2S_UseCard } from 'sgsoffline-shared'
 export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
@@ -32,7 +34,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const need = Math.min(general.hand.length, ((ctx.benyuX as number) ?? 0) + 1)
+        const need = Math.min(general.hand.length, ((ctx.chengyu_benyu_attackerHandCount as number) ?? 0) + 1)
         if (need <= 0) return
         askPickCard(state, general, 'chengyu_benyu_discard', '贲育',
             `弃置${need}张手牌，然后对伤害来源造成1点伤害`,
@@ -45,7 +47,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const x = (ctx.benyuX as number) ?? 0
+        const x = (ctx.chengyu_benyu_attackerHandCount as number) ?? 0
         const need = Math.min(5, Math.max(0, x - general.hand.length))
         if (need > 0) {
             const n = expDrawTo(state, general, need)

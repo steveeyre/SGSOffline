@@ -54,8 +54,8 @@ console.log('[阮瑀]')
         `${pick?.type}/${(pick.context as any)?.count}`)
     check('兴作：候选是手牌，观看的是牌堆底三张',
         (pick?.context as any).candidateCardIds?.length === 3
-            && JSON.stringify((pick?.context as any).xingzuoViewedIds) === JSON.stringify([b1.id, b2.id, b3.id]),
-        JSON.stringify((pick?.context as any).xingzuoViewedIds))
+            && JSON.stringify((pick?.context as any).ruanyu_xingzuo_viewedIds) === JSON.stringify([b1.id, b2.id, b3.id]),
+        JSON.stringify((pick?.context as any).ruanyu_xingzuo_viewedIds))
 
     const swap = handleRespond(s, ry.playerId, { cardIds: [h1.id, h3.id] } as any)
     check('兴作：换两张结算成功', swap === undefined, JSON.stringify(swap))

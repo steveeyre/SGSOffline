@@ -75,18 +75,22 @@ export function recordKill(
  *
  * - activated：该技能出现过“明确发动/显式钩子”，其后的明细日志只是同一次发动的分步，不再计数；
  * - details：纯明细累计到下一次明确发动前的临时计数，遇到明确发动时回滚；
- * - hookPending：统一钩子刚记过一次发动，紧随其后的那条「发动【技能】」是重复文案。
+ * - hookPending：统一钩子刚记过一次发动，紧随其后的那条「发动【技能】」是重复文案；
+ * - hookedTurn：本回合这个技能已经由钩子记过发动——同回合后续任何「发动【技能】」文案都不再计数。
+ *   顺序无关：钩子的文案被别的日志插队时也不会重复计数（强易/仁德这类“发动后还要交牌”的技能就靠它）。
  */
-type SkillEvidence = { activated: boolean; details: number; hookPending: boolean }
+type SkillEvidence = { activated: boolean; details: number; hookPending: boolean; hookedTurn?: number }
 const skillEvidence = new WeakMap<GameState, Map<string, SkillEvidence>>()
 
-function evidenceOf(state: GameState, faction: Faction, skillName: string): SkillEvidence {
+function evidenceOf(state: GameState, faction: Faction, seat: number | undefined, skillName: string): SkillEvidence {
     let bag = skillEvidence.get(state)
     if (!bag) {
         bag = new Map()
         skillEvidence.set(state, bag)
     }
-    const key = `${faction}|${skillName}`
+    // 按「阵营 + 座位 + 技能名」分桶：同一边可能同时有同名技能的两个武将（关羽 / 界关羽），
+    // 只按技能名分桶会让一个人的发动把另一个人的文案一起压掉。
+    const key = `${faction}|${seat ?? 'na'}|${skillName}`
     let evidence = bag.get(key)
     if (!evidence) {
         evidence = { activated: false, details: 0, hookPending: false }
@@ -108,14 +112,15 @@ export function noteSkillUsed(
     skillName: string | undefined,
 ): (() => void) | undefined {
     if (!actor || !skillName) return undefined
-    const evidence = evidenceOf(state, actor.faction, skillName)
+    const evidence = evidenceOf(state, actor.faction, state.generals.indexOf(actor), skillName)
     const side = sideOf(ensureBattleStats(state), actor.faction)
-    const prev = { activated: evidence.activated, details: evidence.details, hookPending: evidence.hookPending }
+    const prev = { activated: evidence.activated, details: evidence.details, hookPending: evidence.hookPending, hookedTurn: evidence.hookedTurn }
     side.skillUses += 1
     side.skillUsesByName[skillName] = (side.skillUsesByName[skillName] ?? 0) + 1
     evidence.activated = true
     evidence.details = 0
     evidence.hookPending = true
+    evidence.hookedTurn = state.turnSerial
     // 调用方在技能真正执行前打点（好让技能内部的「发动【技能】」被识别为同一次），
     // 执行报错时用它把这一次撤掉
     return () => {
@@ -126,6 +131,7 @@ export function noteSkillUsed(
         evidence.activated = prev.activated
         evidence.details = prev.details
         evidence.hookPending = prev.hookPending
+        evidence.hookedTurn = prev.hookedTurn
     }
 }
 
@@ -134,7 +140,7 @@ export function recordSkillMeta(state: GameState, meta: LogMeta): void {
     if (!meta.skillName || meta.actorSeat === undefined) return
     const owner = state.generals[meta.actorSeat]
     if (!owner) return
-    const evidence = evidenceOf(state, owner.faction, meta.skillName)
+    const evidence = evidenceOf(state, owner.faction, meta.actorSeat, meta.skillName)
     const side = sideOf(ensureBattleStats(state), owner.faction)
 
     if (meta.skillDetail) {
@@ -147,6 +153,13 @@ export function recordSkillMeta(state: GameState, meta: LogMeta): void {
         return
     }
 
+    // 本回合这个技能已经由钩子记过一次：同回合的「发动【技能】」文案都只是那一次的分步，
+    // 顺序无关（钩子文案被别的日志插队时也不会被重复计一次）。
+    // turnSerial 在部分夹局里是 undefined，这里必须两个都已知才判，否则会把一切文案都吞掉。
+    if (evidence.hookedTurn !== undefined && evidence.hookedTurn === state.turnSerial) {
+        evidence.hookPending = false
+        return
+    }
     // 钩子刚记过这一次：紧随其后的「发动【技能】」只是同一次发动的文案
     if (evidence.hookPending) {
         evidence.hookPending = false

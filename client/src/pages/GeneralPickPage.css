@@ -40,7 +40,7 @@
     font-family: var(--font-ui);
     font-size: var(--text-14);
     color: var(--paper-pure);
-    animation: pulse 1.2s ease-in-out infinite;
+    animation: pulse var(--t7) ease-in-out infinite;
 }
 
 /* 暖色方让先时，选将阶段顶部明示当前顺序 */
@@ -433,7 +433,7 @@
 
 /* 选将动画：卡片依次浮入 */
 .general-pick-card {
-    animation: pickCardIn 0.36s ease-out backwards;
+    animation: pickCardIn var(--t3) ease-out backwards;
 }
 
 @keyframes pickCardIn {
@@ -449,7 +449,7 @@
 }
 
 .deploy-general-card {
-    animation: pickCardIn 0.32s ease-out backwards;
+    animation: pickCardIn var(--t3) ease-out backwards;
 }
 .yield-choice-bar {
     display: flex;

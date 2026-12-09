@@ -117,7 +117,7 @@ export function maybeChengongSpMangfu(state: GameState, active: GeneralInstance)
         // 同一个回合只发动一次
         if (owner.chengongMangfuTurn === state.turnSerial) continue
         if (state.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'chengong_sp_mangfu'
-            && pendingCtx(p).mangfuVictimIndex === activeIdx)) continue
+            && pendingCtx(p).chengong_sp_mangfu_victimIndex === activeIdx)) continue
         // 获得张数由发动者选择（至多两张），不能默认拿满
         const mangfuOptions = active.hand.length >= 2
             ? [
@@ -132,7 +132,7 @@ export function maybeChengongSpMangfu(state: GameState, active: GeneralInstance)
                 skillId: 'chengong_sp_mangfu', skillName: '莽伏',
                 description: `获得【${getGeneralName(active)}】至多两张手牌并发动等量次“设伏”；本回合结束时移去你的剩余“伏兵”并失去等量体力`,
                 options: mangfuOptions,
-                mangfuVictimIndex: activeIdx,
+                chengong_sp_mangfu_victimIndex: activeIdx,
                 prepSkill: true,
             },
         })
@@ -146,7 +146,7 @@ export function maybeChengongSpMangfu(state: GameState, active: GeneralInstance)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengong_sp_mangfu', (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const victim = state.generals[(ctx.mangfuVictimIndex as number) ?? -1]
+    const victim = state.generals[(ctx.chengong_sp_mangfu_victimIndex as number) ?? -1]
     const action = String(data.action ?? '')
     const want = action === 'take2' ? 2 : action === 'take1' ? 1 : 0
     if (want === 0 || !victim?.alive || victim.hand.length === 0) {

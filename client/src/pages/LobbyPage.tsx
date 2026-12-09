@@ -18,6 +18,13 @@ const ODDITY_KEY = 'sgsoffline.oddityMode'
 const SKILL_LIMIT_KEY = 'sgsoffline.skillLimitRule'
 const WEAPON_ENHANCE_KEY = 'sgsoffline.weaponEnhance'
 
+/** 三种对局模式的展示信息：卡片与一句话规则共用一份 */
+const MODE_CARDS: { mode: GameMode; name: string; meta: string; desc: string }[] = [
+    { mode: GameMode.DOUDIZHU, name: '斗地主', meta: '1 对 2', desc: '一名地主对两名农民，先出完手牌者胜' },
+    { mode: GameMode.HUANLE_SHUANG, name: '欢乐成双', meta: '2 对 2', desc: '冷方与暖方各执两席，击杀对方全员' },
+    { mode: GameMode.CLASSIC, name: '统率三军', meta: '3v3', desc: '主帅与前锋编队，逐位调度到终局' },
+]
+
 function getModePreference(): GameMode {
     try {
         const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(MODE_KEY) : null
@@ -136,6 +143,8 @@ export default function LobbyPage() {
     /** 武器牌加强：开启后七件武器按加强版规则结算 */
     const [weaponEnhance, setWeaponEnhance] = useState<boolean>(() => getWeaponEnhancePreference())
     const [muted, setMuted] = useState<boolean>(() => getSettings().muted)
+    /** 高级设置默认收起：首屏只留模式、阵营、种子与开始 */
+    const [advOpen, setAdvOpen] = useState(false)
     // 塔防：点了大厅入口先开难度对话框，确认后才建局并跳转
     const [tdDialogOpen, setTdDialogOpen] = useState(false)
     const [tdDifficulty, setTdDifficulty] = useState(0)
@@ -258,11 +267,11 @@ export default function LobbyPage() {
         if (seed === null) return
         if (side === 'hotseat') {
             if (mode === GameMode.DOUDIZHU) {
-                startLocalLandlordHotseatMatch(seed, oddity, skillLimitRule, weaponEnhance)
+                startLocalLandlordHotseatMatch(seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
                 return
             }
             if (mode === GameMode.HUANLE_SHUANG) {
-                startLocalPairHotseatMatch(seed, oddity, skillLimitRule, weaponEnhance)
+                startLocalPairHotseatMatch(seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
                 return
             }
             startLocalHotseatMatch(seed, skillLimitRule, weaponEnhance)
@@ -272,14 +281,14 @@ export default function LobbyPage() {
             const landlordSide: LandlordSide = side === 'landlord' || side === 'farmers'
                 ? side
                 : (Math.random() < 0.5 ? 'landlord' : 'farmers')
-            startLocalLandlordMatch(landlordSide, seed, oddity, skillLimitRule, weaponEnhance)
+            startLocalLandlordMatch(landlordSide, seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
             return
         }
         if (mode === GameMode.HUANLE_SHUANG) {
             const faction = side === 'cool' ? Faction.COOL
                 : side === 'warm' ? Faction.WARM
                     : (Math.random() < 0.5 ? Faction.COOL : Faction.WARM)
-            startLocalPairMatch(faction, seed, oddity, skillLimitRule, weaponEnhance)
+            startLocalPairMatch(faction, seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
             return
         }
         const faction = side === 'cool' ? Faction.COOL
@@ -296,205 +305,226 @@ export default function LobbyPage() {
         navigate('/tower-defense')
     }
 
-    const sideButton = (value: LocalSide, label: string) => (
-        <button
-            key={value}
-            className={`btn lobby-btn ${side === value ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setSide(value)}
-        >
-            {label}
-        </button>
-    )
+    const sideList: { value: LocalSide; label: string }[] = mode === GameMode.DOUDIZHU
+        ? [
+            { value: 'random', label: '随机' },
+            { value: 'landlord', label: '执地主' },
+            { value: 'farmers', label: '执农民' },
+            { value: 'hotseat', label: '本地对战' },
+        ]
+        : mode === GameMode.HUANLE_SHUANG
+            ? [
+                { value: 'random', label: '随机' },
+                { value: 'cool', label: '执冷 1·4 号位' },
+                { value: 'warm', label: '执暖 2·3 号位' },
+                { value: 'hotseat', label: '本地对战' },
+            ]
+            : [
+                { value: 'random', label: '随机' },
+                { value: 'cool', label: '执冷' },
+                { value: 'warm', label: '执暖' },
+                { value: 'hotseat', label: '本地对战' },
+            ]
 
     return (
         <div className="lobby-page">
             <div className="lobby-bg" />
             <div className="lobby-container">
-                <div className="lobby-header">
-                    <h1 className="page-title">三国杀</h1>
+                <header className="lobby-header">
+                    <div className="lobby-brand">
+                        <h1 className="page-title">三国杀</h1>
+                        <p className="lobby-subtitle">单机版 · 纸本朱墨</p>
+                    </div>
+                    {resumeInfo && (
+                        <button
+                            className="lobby-resume"
+                            title="接着打上次没打完的对局：局面、随机序列与对局日志都原样恢复"
+                            onClick={() => { resumeLocalMatch() }}
+                        >
+                            <span className="lobby-resume-label">继续上次</span>
+                            <span className="lobby-resume-value">{resumeLabel(resumeInfo)}</span>
+                            <span className="lobby-resume-arrow" aria-hidden>→</span>
+                        </button>
+                    )}
+                </header>
+
+                {error && (
+                    <div className="error-toast" onClick={() => setError(null)}>{error}</div>
+                )}
+
+                {/* 三张模式卡即模式选择：点一下切换，再按「开始」确认 */}
+                <div className="lobby-mode-grid">
+                    {MODE_CARDS.map((card) => (
+                        <button
+                            key={card.mode}
+                            className={`lobby-mode-card${mode === card.mode ? ' is-active' : ''}`}
+                            aria-pressed={mode === card.mode}
+                            onClick={() => selectMode(card.mode)}
+                        >
+                            <span className="lobby-mode-meta">{card.meta}</span>
+                            <span className="lobby-mode-name">{card.name}</span>
+                            <span className="lobby-mode-desc">{card.desc}</span>
+                        </button>
+                    ))}
                 </div>
 
-                <div className="card-panel lobby-card">
-                    {error && (
-                        <div className="error-toast" onClick={() => setError(null)}>{error}</div>
-                    )}
+                <div className="lobby-aside-grid">
+                    <button
+                        className="lobby-aside"
+                        title="单局制：选难度与主将，三幕地图逐层推进；进度自动保存"
+                        onClick={openRoguelikeSetup}
+                    >
+                        <span className="lobby-aside-name">爬塔</span>
+                        <span className="lobby-aside-arrow" aria-hidden>→</span>
+                    </button>
+                    <button
+                        className="lobby-aside"
+                        title="10 环、四层战场：部署武将牵制上行敌人，守住 10 点帅旗耐久"
+                        onClick={() => { setTdSeedText(''); setTdDifficulty(0); setTdDialogOpen(true) }}
+                    >
+                        <span className="lobby-aside-name">塔防</span>
+                        <span className="lobby-aside-arrow" aria-hidden>→</span>
+                    </button>
+                </div>
 
-                    <div className="form-group">
-                        <label className="form-label">模式</label>
-                        <div className="lobby-actions">
+                <div className="lobby-quick">
+                    <div className="lobby-sides" role="group" aria-label="阵营">
+                        {sideList.map((item) => (
                             <button
-                                className={`btn lobby-btn ${mode === GameMode.DOUDIZHU ? 'btn-primary' : 'btn-secondary'}`}
-                                onClick={() => selectMode(GameMode.DOUDIZHU)}
-                            >斗地主</button>
-                            <button
-                                className={`btn lobby-btn ${mode === GameMode.HUANLE_SHUANG ? 'btn-primary' : 'btn-secondary'}`}
-                                onClick={() => selectMode(GameMode.HUANLE_SHUANG)}
-                            >欢乐成双</button>
-                            <button
-                                className={`btn lobby-btn ${mode === GameMode.CLASSIC ? 'btn-primary' : 'btn-secondary'}`}
-                                onClick={() => selectMode(GameMode.CLASSIC)}
-                            >统率三军</button>
-                        </div>
+                                key={item.value}
+                                className={`lobby-pill${side === item.value ? ' is-active' : ''}`}
+                                aria-pressed={side === item.value}
+                                onClick={() => setSide(item.value)}
+                            >{item.label}</button>
+                        ))}
                     </div>
-
-                    <div className="form-group">
-                        <label className="form-label">爬塔 / 塔防</label>
-                        <div className="lobby-actions">
-                            <button
-                                className="btn lobby-btn btn-secondary"
-                                title="单局制：选难度与主将，三幕地图逐层推进；进度自动保存"
-                                onClick={openRoguelikeSetup}
-                            >进入爬塔模式（3 幕）</button>
-                            <button
-                                className="btn lobby-btn btn-secondary"
-                                title="10 环、四层战场：部署武将牵制上行敌人，守住 10 点帅旗耐久"
-                                onClick={() => { setTdSeedText(''); setTdDifficulty(0); setTdDialogOpen(true) }}
-                            >进入塔防模式（10 环）</button>
-                        </div>
-                    </div>
-
-                    {mode === GameMode.CLASSIC && (
-                        <>
-                            <div className="form-group">
-                                <label className="form-label">武将池</label>
-                                <div className="lobby-actions">
-                                    <button
-                                        className={`btn lobby-btn ${poolVersion === 'brawl' ? 'btn-primary' : 'btn-secondary'}`}
-                                        onClick={() => selectPool('brawl')}
-                                    >乱斗版（{getGeneralPool('brawl').length} 将）</button>
-                                    <button
-                                        className={`btn lobby-btn ${poolVersion === 'balance_ext' ? 'btn-primary' : 'btn-secondary'}`}
-                                        onClick={() => selectPool('balance_ext')}
-                                    >平衡扩展版（{getGeneralPool('balance_ext').length} 将）</button>
-                                    <button
-                                        className={`btn lobby-btn ${poolVersion === 'balance' ? 'btn-primary' : 'btn-secondary'}`}
-                                        onClick={() => selectPool('balance')}
-                                    >平衡版（{getGeneralPool('balance').length} 将）</button>
-                                    <button
-                                        className={`btn lobby-btn ${poolVersion === 'classic2013' ? 'btn-primary' : 'btn-secondary'}`}
-                                        onClick={() => selectPool('classic2013')}
-                                    >2013 版（32 将）</button>
-                                </div>
-                            </div>
-                        </>
-                    )}
-
-                    <div className="form-group">
-                        <div className="lobby-switch-grid">
-                            {/* 开关固定两列两排：斗地主 / 欢乐成双是奇技、限次、武器、音效，
-                                统率三军没有奇技模式，换成军争篇占第一排右格，武器与音效仍在第二排 */}
-                            {(mode === GameMode.DOUDIZHU || mode === GameMode.HUANLE_SHUANG) && (
-                                <div className="lobby-switch-row">
-                                    <span className="lobby-switch-title">奇技模式</span>
-                                    <ToggleSwitch on={oddity} onChange={selectOddity} label="奇技模式" />
-                                </div>
-                            )}
-
-                            <div className="lobby-switch-row">
-                                <span className="lobby-switch-title">技能 / 武器每回合限五次</span>
-                                <ToggleSwitch
-                                    on={skillLimitRule === 'limited'}
-                                    onChange={(on) => selectSkillLimitRule(on ? 'limited' : 'unlimited')}
-                                    label="技能 / 武器每回合限五次"
-                                />
-                            </div>
-
-                            {mode === GameMode.CLASSIC && (
-                                <div className="lobby-switch-row">
-                                    <span className="lobby-switch-title"
-                                        title={poolForces156
-                                            ? '当前武将池含军争牌技能，只能使用 156 张（军争）牌堆'
-                                            : '开启为 156 张军争牌堆，关闭为 108 张标准牌堆'}>
-                                        军争篇
-                                    </span>
-                                    <ToggleSwitch
-                                        on={effectiveDeck === 'tongshuai156'}
-                                        onChange={(on) => selectDeck(on ? 'tongshuai156' : 'standard108')}
-                                        label="军争篇"
-                                        disabled={poolForces156}
-                                    />
-                                </div>
-                            )}
-
-                            <div className="lobby-switch-row">
-                                <span className="lobby-switch-title">武器牌加强</span>
-                                <ToggleSwitch on={weaponEnhance} onChange={selectWeaponEnhance} label="武器牌加强" />
-                            </div>
-
-                            <div className="lobby-switch-row">
-                                <span className="lobby-switch-title">音效与语音</span>
-                                <ToggleSwitch
-                                    on={!muted}
-                                    onChange={(on) => setMuted(saveSettings({ muted: !on }).muted)}
-                                    label="音效与语音"
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="form-group">
-                        <label className="form-label">阵营</label>
-                        <div className="lobby-actions">
-                            {mode === GameMode.DOUDIZHU ? (
-                                <>
-                                    {sideButton('random', '随机')}
-                                    {sideButton('landlord', '执地主')}
-                                    {sideButton('farmers', '执农民')}
-                                    {sideButton('hotseat', '本地对战')}
-                                </>
-                            ) : mode === GameMode.HUANLE_SHUANG ? (
-                                <>
-                                    {sideButton('random', '随机')}
-                                    {sideButton('cool', '执冷（1、4 号位）')}
-                                    {sideButton('warm', '执暖（2、3 号位）')}
-                                    {sideButton('hotseat', '本地对战')}
-                                </>
-                            ) : (
-                                <>
-                                    {sideButton('random', '随机')}
-                                    {sideButton('cool', '执冷')}
-                                    {sideButton('warm', '执暖')}
-                                    {sideButton('hotseat', '本地对战')}
-                                </>
-                            )}
-                        </div>
-                    </div>
-                    <div className="form-group">
-                        <label className="form-label">随机种子</label>
+                    <label className="lobby-seed">
+                        <span className="lobby-seed-label">种子</span>
                         <input
-                            className="input"
-                            placeholder="留空则随机；填入结算页的种子可复现对局"
+                            className="input lobby-seed-input"
+                            placeholder="留空随机"
+                            title="留空则随机；填入结算页的种子可复现对局"
                             value={seedText}
                             onChange={(e) => setSeedText(e.target.value.replace(/[^0-9]/g, ''))}
                             maxLength={10}
                             inputMode="numeric"
                             onKeyDown={(e) => { if (e.key === 'Enter') handleStart() }}
                         />
+                    </label>
+                </div>
+
+                <div className="lobby-cta">
+                    <button className="lobby-start" onClick={handleStart}>
+                        <span className="lobby-start-text">开 始</span>
+                        <span className="lobby-start-sub">
+                            {MODE_CARDS.find((c) => c.mode === mode)?.name}
+                            {side === 'random' ? ' · 随机阵营' : side === 'hotseat' ? ' · 本地对战' : ''}
+                        </span>
+                    </button>
+                    <div className="lobby-links">
+                        <button className="lobby-link" onClick={() => navigate('/review')}>复盘与统计</button>
+                        <button
+                            className="lobby-link"
+                            title="导出本机保存的对局日志"
+                            onClick={() => downloadMatchLogs()}
+                        >导出对局日志（{listMatchLogs().length}）</button>
                     </div>
-                    <div className="lobby-actions lobby-start-row">
-                        <button className="btn btn-primary lobby-start-btn" onClick={handleStart}>开始</button>
-                    </div>
-                    <div className="lobby-actions lobby-start-row lobby-review-row">
-                        <button className="btn btn-secondary lobby-start-btn" onClick={() => navigate('/review')}>
-                            复盘与统计
-                        </button>
-                        <button className="btn btn-secondary lobby-log-inline" title="导出本机保存的对局日志"
-                            onClick={() => downloadMatchLogs()}>
-                            导出对局日志（{listMatchLogs().length}）
-                        </button>
-                    </div>
-                    {resumeInfo && (
-                        <div className="lobby-actions lobby-start-row">
-                            <button
-                                className="btn btn-secondary lobby-start-btn"
-                                title="接着打上次没打完的对局：局面、随机序列与对局日志都原样恢复"
-                                onClick={() => { resumeLocalMatch() }}
-                            >
-                                继续上次对局（{resumeLabel(resumeInfo)}）
-                            </button>
+                </div>
+
+                <section className={`lobby-adv${advOpen ? ' is-open' : ''}`}>
+                    <button
+                        className="lobby-adv-toggle"
+                        aria-expanded={advOpen}
+                        onClick={() => setAdvOpen((v) => !v)}
+                    >
+                        <span>高级设置</span>
+                        <span className="lobby-adv-summary">
+                            {getGeneralPool(poolVersion).length} 将 · {effectiveDeck === 'tongshuai156' ? '156 张' : '108 张'}
+                            {skillLimitRule === 'limited' ? ' · 限次' : ''}
+                            {weaponEnhance ? ' · 武器加强' : ''}
+                            {muted ? ' · 静音' : ''}
+                        </span>
+                        <span className="lobby-adv-chevron" aria-hidden>{advOpen ? '收起' : '展开'}</span>
+                    </button>
+
+                    {advOpen && (
+                        <div className="lobby-adv-panel">
+                            {/* 三种模式共用同一份武将池选择：斗地主 / 欢乐成双决定发池与点将范围 */}
+                            <div className="lobby-adv-block">
+                                <span className="lobby-adv-title">武将池</span>
+                                <div className="lobby-adv-options">
+                                    <button
+                                        className={`lobby-pill${poolVersion === 'brawl' ? ' is-active' : ''}`}
+                                        onClick={() => selectPool('brawl')}
+                                    >乱斗版（{getGeneralPool('brawl').length} 将）</button>
+                                    <button
+                                        className={`lobby-pill${poolVersion === 'balance_ext' ? ' is-active' : ''}`}
+                                        onClick={() => selectPool('balance_ext')}
+                                    >平衡扩展（{getGeneralPool('balance_ext').length} 将）</button>
+                                    <button
+                                        className={`lobby-pill${poolVersion === 'balance' ? ' is-active' : ''}`}
+                                        onClick={() => selectPool('balance')}
+                                    >平衡版（{getGeneralPool('balance').length} 将）</button>
+                                    <button
+                                        className={`lobby-pill${poolVersion === 'classic2013' ? ' is-active' : ''}`}
+                                        onClick={() => selectPool('classic2013')}
+                                    >2013 版（32 将）</button>
+                                </div>
+                            </div>
+
+                            <div className="lobby-switch-grid">
+                                {/* 开关固定两列：斗地主 / 欢乐成双是奇技、限次、武器、音效，
+                                    统率三军没有奇技模式，换成军争篇占第一排 */}
+                                {(mode === GameMode.DOUDIZHU || mode === GameMode.HUANLE_SHUANG) && (
+                                    <div className="lobby-switch-row">
+                                        <span className="lobby-switch-title">奇技模式</span>
+                                        <ToggleSwitch on={oddity} onChange={selectOddity} label="奇技模式" />
+                                    </div>
+                                )}
+
+                                <div className="lobby-switch-row">
+                                    <span className="lobby-switch-title">技能 / 武器每回合限五次</span>
+                                    <ToggleSwitch
+                                        on={skillLimitRule === 'limited'}
+                                        onChange={(on) => selectSkillLimitRule(on ? 'limited' : 'unlimited')}
+                                        label="技能 / 武器每回合限五次"
+                                    />
+                                </div>
+
+                                {mode === GameMode.CLASSIC && (
+                                    <div className="lobby-switch-row">
+                                        <span className="lobby-switch-title"
+                                            title={poolForces156
+                                                ? '当前武将池含军争牌技能，只能使用 156 张（军争）牌堆'
+                                                : '开启为 156 张军争牌堆，关闭为 108 张标准牌堆'}>
+                                            军争篇
+                                        </span>
+                                        <ToggleSwitch
+                                            on={effectiveDeck === 'tongshuai156'}
+                                            onChange={(on) => selectDeck(on ? 'tongshuai156' : 'standard108')}
+                                            label="军争篇"
+                                            disabled={poolForces156}
+                                        />
+                                    </div>
+                                )}
+
+                                <div className="lobby-switch-row">
+                                    <span className="lobby-switch-title">武器牌加强</span>
+                                    <ToggleSwitch on={weaponEnhance} onChange={selectWeaponEnhance} label="武器牌加强" />
+                                </div>
+
+                                <div className="lobby-switch-row">
+                                    <span className="lobby-switch-title">音效与语音</span>
+                                    <ToggleSwitch
+                                        on={!muted}
+                                        onChange={(on) => setMuted(saveSettings({ muted: !on }).muted)}
+                                        label="音效与语音"
+                                    />
+                                </div>
+                            </div>
                         </div>
                     )}
-                </div>
+                </section>
             </div>
 
             {rogueOpen && (

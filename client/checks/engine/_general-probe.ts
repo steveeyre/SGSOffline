@@ -112,7 +112,10 @@ function probe(id: string): ProbeRow | null {
             .map((line) => (typeof line === 'string' ? line : (line as { text?: string }).text ?? JSON.stringify(line)))
             .join('\n')
         for (const skill of def.skills ?? []) {
-            const token = `【${skill.name}】`
+            // 日志里用的是「不带标记的技能名」，而定义里可能是「☆严教」「★xxx」这类加星写法，
+            // 直接拼 `【${skill.name}】` 会永远匹配不到，把明明在跑的技能算成「主动技零触发」
+            // （徐母的 ☆严教 / ☆挑衅 / 嚣獚 就全靠这个假阴性挂在疑似未接入清单里）。
+            const token = `【${skill.name.replace(/^[☆★]+/, '')}】`
             let count = 0
             let at = text.indexOf(token)
             while (at >= 0) {

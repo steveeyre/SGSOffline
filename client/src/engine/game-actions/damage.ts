@@ -160,11 +160,11 @@ function askJizhiOnTrickUse(
             skillId: 'huangyueying_jizhi',
             skillName: '集智',
             description: `你使用${cardFullName(card)}，是否发动【集智】摸一张牌？`,
-            jizhiPrompt: true,
+            huangyueying_jizhi_prompt: true,
             jizhiCardId: card.id,
             jizhiCasterIndex: indexOfGeneral(state, general),
             jizhiTargetIndices: targets.map((t) => indexOfGeneral(state, t)),
-            jizhiExtra: extra ?? {},
+            huangyueying_jizhi_extra: extra ?? {},
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【集智】`)
@@ -182,7 +182,7 @@ function askJizhiAfterNegate(state: GameState, general: GeneralInstance): void {
             skillId: 'huangyueying_jizhi',
             skillName: '集智',
             description: '你打出了【无懈可击】，是否发动【集智】摸一张牌？',
-            jizhiDrawAsk: true,
+            huangyueying_jizhi_drawAsk: true,
         },
     })
 }

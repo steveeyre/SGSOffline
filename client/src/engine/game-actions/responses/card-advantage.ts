@@ -15,7 +15,16 @@ import { type PendingContext } from '../../pending-context'
 import { continueEndPhase } from '../../turn-manager'
 import { finishTurn } from '../../turn-manager'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, triggerDamagePassiveSkills, triggerJuejing } from '../damage'
-import { CHENGQI_AOE_NAMES, CHENGQI_NAMES, CHENGQI_SELF_NAMES, GOUDE_KINGDOM, GOUDE_SLASH, KINGDOM_NAMES, advanceTurnGuarded, continueGaoshi, continuePlayPhaseEnd, currentPhaseKey, applyJieli, chengqiTargetsOf, discardRandomHandCardOf, flipGeneral, gainRandomTrickCard, markDaili, performChengqiUse, pindianStart, resolveBaozu, resolveHuanghan, resolveGaoshi, useGaoshiCard, resolveJianji, resolveLilunRecast, resolveXieshu, useLilunCard, useShixiRecord, useVirtualSlash, weishuSelfDrawIds } from '../index'
+import { CHENGQI_SELF_NAMES, continuePlayPhaseEnd, applyJieli, chengqiTargetsOf } from '../response-impls'
+import { CHENGQI_AOE_NAMES, CHENGQI_NAMES, continueGaoshi, performChengqiUse, resolveBaozu, resolveHuanghan, resolveGaoshi, useGaoshiCard, resolveJianji, resolveLilunRecast, useLilunCard, useShixiRecord } from '../skill-resolve'
+import { GOUDE_KINGDOM, GOUDE_SLASH, advanceTurnGuarded } from '../skill-core'
+import { KINGDOM_NAMES, currentPhaseKey } from '../base'
+import { discardRandomHandCardOf } from '../respond'
+import { flipGeneral, gainRandomTrickCard, resolveXieshu } from '../respond-tail'
+import { markDaili } from '../expansion-cards'
+import { pindianStart } from '../pindian'
+import { useVirtualSlash } from '../card-play-tail'
+import { weishuSelfDrawIds } from '../skill-hooks'
 import { askPickCard, expDrawTo } from '../responses/shared'
 export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|wuxian_zu_muyin_target': (state, general, pending, data) => {
@@ -57,7 +66,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
-        const cardId = ctx.bifaCardId as string
+        const cardId = ctx.chenlin_bifa_cardId as string
         const cards = general.bifaCards ?? []
         const bifa = cards.find(c => c.id === cardId)
         const source = state.generals[general.bifaSourceIndex ?? -1]
@@ -139,7 +148,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const selfIdx = indexOfGeneral(state, general)
         state.pendingResponseQueue.shift()
-        const cardId = ctx.bifaCardId as string
+        const cardId = ctx.chenlin_bifa_cardId as string
         const cards = general.bifaCards ?? []
         const card = cards.find(c => c.id === cardId)
         if (!card) return
@@ -152,7 +161,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
                 context: {
                     skillId: 'chenlin_bifa_start_give', skillName: '笔伐',
                     description: '选择一张同类别手牌交出', count: 1, mode: 'discard',
-                    candidateCardIds: sameCat.map(c => c.id), bifaCardId: card.id,
+                    candidateCardIds: sameCat.map(c => c.id), chenlin_bifa_cardId: card.id,
                 },
             })
             return
@@ -240,7 +249,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             .map(({ idx }) => idx)
         if (candidates.length === 0) return
         askChooseTarget(state, general, 'luyusheng_zu_shixi_target', '拾昔',
-            '选择此记录牌的目标', candidates, { shixiSuit: suit })
+            '选择此记录牌的目标', candidates, { luyusheng_zu_shixi_suit: suit })
         return
     },
 
@@ -417,8 +426,8 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const xsX = (ctx.xieshuX as number) ?? 0
-        const xsDraw = (ctx.xieshuDraw as number) ?? 0
+        const xsX = (ctx.zhonghui_zu_xieshu_discardCount as number) ?? 0
+        const xsDraw = (ctx.zhonghui_zu_xieshu_drawCount as number) ?? 0
         const xsCandidates = [
             ...general.hand.map(c => c.id),
             ...Object.values(general.equip).filter((c): c is NonNullable<typeof c> => !!c).map(c => c.id),
@@ -437,7 +446,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
                 count: xsX,
                 mode: 'discard',
                 candidateCardIds: xsCandidates,
-                xieshuDraw: xsDraw,
+                zhonghui_zu_xieshu_drawCount: xsDraw,
             },
         })
         return
@@ -488,7 +497,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         if (!CHENGQI_NAMES.includes(action)) return { error: '牌名无效' }
-        const costIds = (ctx.chengqiCostIds as string[]) ?? []
+        const costIds = (ctx.zhongyao_zu_chengqi_costIds as string[]) ?? []
         const cost = costIds
             .map(id => general.hand.find(c => c.id === id))
             .filter((c): c is Card => !!c)
@@ -500,8 +509,8 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             if (idx >= 0) general.hand.splice(idx, 1)
             state.discard.push(card)
         }
-        general.chengqiX = (ctx.chengqiX as number) ?? 0
-        general.chengqiName = action
+        general.zhongyao_zu_chengqi_nameLength = (ctx.zhongyao_zu_chengqi_nameLength as number) ?? 0
+        general.zhongyao_zu_chengqi_name = action
         addLog(state, `【${getGeneralName(general)}】【承启】将${cost.length}张牌当作${cardDisplayName({ name: action })}使用`)
         if (CHENGQI_SELF_NAMES.includes(action) || CHENGQI_AOE_NAMES.includes(action)) {
             performChengqiUse(state, general, action, -1)
@@ -520,7 +529,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
                 skillName: '承启',
                 description: `选择${cardDisplayName({ name: action })}的目标`,
                 candidateIndices: candidates,
-                chengqiName: action,
+                zhongyao_zu_chengqi_name: action,
             },
         })
         return
@@ -534,7 +543,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             advanceTurnGuarded(state)
             return
         }
-        const candidates = (ctx.jieliCandidates as number[]) ?? []
+        const candidates = (ctx.zhongyao_zu_jieli_candidateIndices as number[]) ?? []
         const alive = candidates.filter(idx => state.generals[idx]?.alive)
         if (alive.length === 0) {
             advanceTurnGuarded(state)
@@ -548,7 +557,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
                 skillName: '诫厉',
                 description: '选择要观看手牌的角色',
                 candidateIndices: alive,
-                jieliY: (ctx.jieliY as number) ?? 0,
+                zhongyao_zu_jieli_maxNameLength: (ctx.zhongyao_zu_jieli_maxNameLength as number) ?? 0,
                 endPhaseSkill: true,
             },
         })
@@ -571,7 +580,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        resolveHuanghan(state, general, (ctx.huanghanX as number) ?? 0, (ctx.huanghanDiscard as number) ?? 0)
+        resolveHuanghan(state, general, (ctx.zhongyu_zu_huanghan_drawCount as number) ?? 0, (ctx.huanghanDiscard as number) ?? 0)
         return
     },
 
@@ -595,7 +604,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const targetIdx = data.targetIndex as number | undefined
         state.pendingResponseQueue.shift()
         if (targetIdx === undefined) return
-        return useShixiRecord(state, general, String(ctx.shixiSuit), targetIdx)
+        return useShixiRecord(state, general, String(ctx.luyusheng_zu_shixi_suit), targetIdx)
     },
 
     'SKILL_CHOOSE_TARGET|yanghu_huaiyuan_die': (state, general, pending, data) => {
@@ -711,7 +720,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|zhongyao_zu_chengqi_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const targetIdx = data.targetIndex as number | undefined
-        const name = String(ctx.chengqiName ?? '')
+        const name = String(ctx.zhongyao_zu_chengqi_name ?? '')
         if (targetIdx === undefined) {
             state.pendingResponseQueue.shift()
             return
@@ -746,7 +755,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         state.pendingResponseQueue.shift()
-        applyJieli(state, general, targetIdx, (ctx.jieliY as number) ?? 0)
+        applyJieli(state, general, targetIdx, (ctx.zhongyao_zu_jieli_maxNameLength as number) ?? 0)
         advanceTurnGuarded(state)
         return
     },
@@ -765,7 +774,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const target = state.generals[targetIdx]
         if (!target?.alive) return { error: '目标已阵亡' }
         state.pendingResponseQueue.shift()
-        const x = (ctx.jiejianX as number) ?? 0
+        const x = (ctx.zhongyu_zu_jiejian_cardOrdinal as number) ?? 0
         const drawn = drawForGeneral(state, target, Math.max(0, x))
         target.hand.push(...drawn)
         addLog(state, `【${getGeneralName(general)}】【捷谏】令【${getGeneralName(target)}】摸${drawn.length}张牌`)
@@ -945,7 +954,7 @@ export function triggerBifaTurnStart(state: GameState, general: GeneralInstance)
         context: {
             skillId: 'chenlin_bifa_start', skillName: '笔伐',
             description: `观看【笔伐】牌：${cardFullName(card)}（${expCategoryName(card.category)}）`,
-            bifaCardId: card.id,
+            chenlin_bifa_cardId: card.id,
             options,
         },
     })

@@ -341,7 +341,7 @@ export function maybeTianfengSijian(state: GameState, general: GeneralInstance):
             skillName: '死谏',
             description: '选择一项',
             options,
-            sijianCanBeishui: canBeishui,
+            tianfeng_shi_sijian_canBeishui: canBeishui,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【死谏】`)

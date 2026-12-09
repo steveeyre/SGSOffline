@@ -94,7 +94,7 @@ export function handleSkillActivateConfirm(
         state.pendingResponseQueue.shift()
         const mtuOwner = state.generals[(ctx.mituOwnerIndex as number) ?? -1]
         if (mtuOwner) {
-            const mtuOpp = state.generals[(ctx.mituOpponentIndex as number) ?? -1]
+            const mtuOpp = state.generals[(ctx.fuhuanghou_sp_mitu_opponentIndex as number) ?? -1]
             mtuOwner.mituSkips = (mtuOwner.mituSkips ?? 0) + 1
             mtuOwner.mituCursor = (mtuOwner.mituCursor ?? 0) + 1
             addLog(state, `【${getGeneralName(targetGeneral)}】放弃与【${mtuOpp ? getGeneralName(mtuOpp) : '对手'}】拼点`)

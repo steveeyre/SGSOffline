@@ -61,7 +61,7 @@ export function maybeDinganNameUsed(state: GameState, card: Card, targetIndices:
     // 本回合已有角色进入过濒死状态 → 本回合不再发动
     if (state.dyingTurnSerial === turn) return
     const selfIdx = indexOfGeneral(state, owner)
-    const drew = owner.dinganDrewTurn === turn ? (owner.dinganDrewIndices ?? []) : []
+    const drew = owner.dinganDrewTurn === turn ? (owner.xunyu_zu_dingan_drewIndices ?? []) : []
     if (drew.includes(selfIdx)) {
         // 自己本回合已经摸过，直接结算后续的伤害 / 弃牌
         askDinganFollowUp(state, owner)
@@ -85,8 +85,7 @@ export function maybeDinganNameUsed(state: GameState, card: Card, targetIndices:
             skillName: '定安',
             description: '选择一名非目标角色，你与其各摸一张牌',
             candidateIndices: candidates,
-            dinganCardTargets: targetIndices,
-            dinganDrewIndices: drew,
+            xunyu_zu_dingan_drewIndices: drew,
         },
     })
 }
@@ -128,7 +127,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xunyu_zu_dingan', ((sta
     if (!general.alive) return
     const turn = state.turnSerial ?? 0
     const selfIdx = indexOfGeneral(state, general)
-    const drawnIdx = general.dinganDrewTurn === turn ? [...(general.dinganDrewIndices ?? [])] : []
+    const drawnIdx = general.dinganDrewTurn === turn ? [...(general.xunyu_zu_dingan_drewIndices ?? [])] : []
     if (!drawnIdx.includes(selfIdx)) {
         drawnIdx.push(selfIdx)
         const drawn = drawForGeneral(state, general, 1)
@@ -144,7 +143,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xunyu_zu_dingan', ((sta
         partner.hand.push(...drawn)
         addLog(state, `【${getGeneralName(partner)}】【定安】摸${drawn.length}张牌`)
     }
-    general.dinganDrewIndices = drawnIdx.filter((i, k, arr) => arr.indexOf(i) === k)
+    general.xunyu_zu_dingan_drewIndices = drawnIdx.filter((i, k, arr) => arr.indexOf(i) === k)
     general.dinganDrewTurn = turn
     askDinganFollowUp(state, general)
 }) as ResponseHandler)
@@ -253,7 +252,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xunyu_zu_funing_target'
             mode: 'discard',
             candidateCardIds: general.hand.map(c => c.id),
             funingMin: min,
-            funingRecipientIndex: pickIdx,
+            xunyu_zu_funing_recipientIndex: pickIdx,
         },
     })
 }) as ResponseHandler)
@@ -262,7 +261,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xunyu_zu_funing_pick', ((st
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const min = (ctx.funingMin as number) ?? 0
-    const recipient = state.generals[(ctx.funingRecipientIndex as number) ?? -1]
+    const recipient = state.generals[(ctx.xunyu_zu_funing_recipientIndex as number) ?? -1]
     if (!recipient?.alive || !general.alive) return
     const ids = (data.cardIds ?? []).filter(id => general.hand.some(c => c.id === id))
     const uniq = ids.filter((id, k, arr) => arr.indexOf(id) === k)
@@ -410,7 +409,7 @@ export function maybeCongfeng(state: GameState, user: GeneralInstance, card: Car
     if (owners.length === 0) return
     const userIdx = indexOfGeneral(state, user)
     for (const owner of [...owners].reverse()) {
-        const yang = owner.congfengYang !== false
+        const yang = owner.luxun_sp_congfeng_yang !== false
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: indexOfGeneral(state, owner),
@@ -424,7 +423,7 @@ export function maybeCongfeng(state: GameState, user: GeneralInstance, card: Car
                     { action: 'confirm', label: yang ? '发动①：与使用者各摸一张牌' : '发动②：弃置使用者两张牌' },
                     { action: 'decline', label: '不发动' },
                 ],
-                congfengYang: yang,
+                luxun_sp_congfeng_yang: yang,
                 congfengUserId: userIdx,
             },
         })
@@ -436,9 +435,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luxun_sp_congfeng', 
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm' || !general.alive) return
-    const yang = ctx.congfengYang !== false
+    const yang = ctx.luxun_sp_congfeng_yang !== false
     const user = state.generals[(ctx.congfengUserId as number) ?? -1]
-    general.congfengYang = !yang
+    general.luxun_sp_congfeng_yang = !yang
     if (yang) {
         const selfDrawn = drawForGeneral(state, general, 1)
         general.hand.push(...selfDrawn)

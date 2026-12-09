@@ -1161,4 +1161,56 @@ console.log('[疠火：目标上限 / 转化口径 / AI 报价]')
         trace?.candidates.map((c) => c.key))
 }
 
+
+{
+    // 基神速：①跳过判定+摸牌、②弃装备跳过出牌阶段，各自推出选杀目标；两张都记 phase 供结算区分
+    const s = build(['xiahouyuan', 'huatuo', 'sunquan'], ['caocao', 'zhenji', 'machao'], 401)
+    const xy = s.generals[3]
+    runTurnStart(s)
+    const ask1 = findPending(s, 'xiahouyuan_shensu_1')
+    check('基神速①在准备阶段询问', !!ask1, queue(s))
+    if (ask1) {
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        const t1 = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_SHENSU_TARGET)
+        check('基神速①推出选杀目标并记 phase=1',
+            !!t1 && pendingCtx(t1).xiahouyuan_shensu_phase === 1,
+            t1 ? JSON.stringify(pendingCtx(t1)) : queue(s))
+        check('基神速①确认后跳过判定和摸牌、停在出牌阶段',
+            s.turnPhase === TurnPhase.ACTION, String(s.turnPhase))
+
+        const bad = handleRespond(s, HUMAN_PLAYER_ID, {} as any) as any
+        check('基神速①不选目标被拒且询问不消失',
+            bad?.error === '请选择一个目标'
+            && s.pendingResponseQueue.some(p => p.type === ResponseType.SKILL_SHENSU_TARGET),
+            bad?.error ?? queue(s))
+
+        handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+        const dodge = s.pendingResponseQueue.find(p => p.type === ResponseType.DODGE)
+        check('基神速①选目标后进入【杀】响应且攻方是夏侯渊',
+            !!dodge && pendingCtx(dodge).attackerGeneralIndex === s.generals.indexOf(xy),
+            dodge ? JSON.stringify(pendingCtx(dodge)) : queue(s))
+    }
+
+    const s2 = build(['xiahouyuan', 'huatuo', 'sunquan'], ['caocao', 'zhenji', 'machao'], 402)
+    const xy2 = s2.generals[3]
+    xy2.equip[EquipSlot.WEAPON] = card('xy2-wp', EquipmentCardName.KYLIN_BOW, CardSuit.SPADE, 5,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON })
+    beginActionPhase(s2, xy2)
+    const ask2 = findPending(s2, 'xiahouyuan_shensu_2')
+    check('基神速②在出牌阶段询问', !!ask2, queue(s2))
+    if (ask2) {
+        handleRespond(s2, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        const equipAsk = s2.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_SHENSU_EQUIP)
+        check('基神速②先要求弃一张装备', !!equipAsk, queue(s2))
+        handleRespond(s2, HUMAN_PLAYER_ID, { action: 'weapon' } as any)
+        const t2 = s2.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_SHENSU_TARGET)
+        check('基神速②选目标询问记 phase=2',
+            !!t2 && pendingCtx(t2).xiahouyuan_shensu_phase === 2,
+            t2 ? JSON.stringify(pendingCtx(t2)) : queue(s2))
+        check('基神速②弃掉装备并跳过出牌阶段',
+            xy2.equip[EquipSlot.WEAPON] == null && s2.turnPhase === TurnPhase.DISCARD,
+            `equip=${xy2.equip[EquipSlot.WEAPON]?.id} phase=${s2.turnPhase}`)
+    }
+}
+
 finishChecks('检查')

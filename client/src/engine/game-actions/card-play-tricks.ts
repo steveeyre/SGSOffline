@@ -228,7 +228,7 @@ export function handleTrickCard(
                     fenweiCardId: card.id,
                     fenweiTrickName: card.name,
                     fenweiCandidates: jieCandidates,
-                    fenweiAll: jieCandidates,
+                    ganning_jie_fenwei_allIndices: jieCandidates,
                     fenweiNegated: [],
                     fenweiSourceIndex: state.generals.indexOf(general),
                 },
@@ -538,7 +538,7 @@ export function handleTrickCard(
                                 ? '失去1点体力，令【南蛮入侵】对你无效，然后获得其一张牌或于本回合结束阶段发动“秘计”'
                                 : '失去1点体力，令【南蛮入侵】对你无效，然后弃置来源一张牌',
                             attackerIndex: gIdx,
-                            zhenlieAoe: { responseType: ResponseType.AOE_ATTACK, sourceIndex: gIdx, cardId: card.id, cardName: cardDisplayName(card) },
+                            wangyi_zhenlie_aoe: { responseType: ResponseType.AOE_ATTACK, sourceIndex: gIdx, cardId: card.id, cardName: cardDisplayName(card) },
                         },
                     })
                     continue

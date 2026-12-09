@@ -85,7 +85,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TIANDU_SKILL, ((state
     if (!yang) {
         // 阴面：判定（结算在 judge.ts 的 'tiandu_mou'）
         const judgeDeps = getJudgeRunner()
-        judgeDeps?.(state, general, 'tiandu_mou', '天妒', { tianduOwnerIndex: indexOfGeneral(state, general) })
+        judgeDeps?.(state, general, 'tiandu_mou', '天妒', {})
         deps.resumeActionPhase(state, general)
         return
     }
@@ -223,7 +223,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guojia_mou_yiji_dyin
         context: {
             yijiCardIds: drawn.map(c => c.id),
             remaining: drawn.length,
-            yijiAnyHand: true,
+            guojia_yiji_anyHand: true,
         },
     })
 }) as ResponseHandler)

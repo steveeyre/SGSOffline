@@ -9,7 +9,11 @@ const SEAT_LABELS = ['地主', '农民一', '农民二']
 
 export default function LandlordPickPage() {
     const gameState = useGameStore((s) => s.gameState)
-    const pointPool = useMemo(() => getLandlordPointPickPool(), [])
+    // 点将池跟本局武将池走：大厅切池后，点将范围与发池保持一致
+    const pointPool = useMemo(
+        () => getLandlordPointPickPool(gameState?.poolVersion),
+        [gameState?.poolVersion],
+    )
     const humanSide = gameState?.landlordHumanSide ?? 'landlord'
 
     return (

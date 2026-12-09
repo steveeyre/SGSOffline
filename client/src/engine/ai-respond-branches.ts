@@ -268,7 +268,7 @@ export function respondSkillActivateConfirm(
     }
     // 进谏（骆统）：造成伤害时+1，只在目标是敌方时值得；受伤害时的-1留给残血自救
     if (skillId === 'luotong_jinjian_atk') {
-        const ljVictim = state.generals[(ctx.luotongTargetIndex as number) ?? -1]
+        const ljVictim = state.generals[(ctx.luotong_jinjian_targetIndex as number) ?? -1]
         if (self?.alive && ljVictim?.alive && isEnemy(state, ljVictim, playerId)) payload.action = 'confirm'
         return
     }
@@ -308,7 +308,7 @@ export function respondSkillActivateConfirm(
     // 集智（黄月英）：使用普通锦囊 / 打出无懈可击时摸一张，纯收益；
     // 集智②（界黄月英）弃基本牌换本回合手牌上限+1，只有本来就超上限才值得。
     if (skillId === 'huangyueying_jizhi') {
-        if (ctx.jizhiPrompt || ctx.jizhiDrawAsk) {
+        if (ctx.huangyueying_jizhi_prompt || ctx.huangyueying_jizhi_drawAsk) {
             if (self?.alive && state.deck.length > 0) payload.action = 'confirm'
             return
         }
@@ -331,7 +331,7 @@ export function respondSkillActivateConfirm(
     }
     // 从风（SP陆逊）：①纯赚；②只在牌的使用者是对手且其有牌时拆
     if (skillId === 'luxun_sp_congfeng') {
-        if (ctx.congfengYang !== false) {
+        if (ctx.luxun_sp_congfeng_yang !== false) {
             payload.action = 'confirm'
             return
         }
@@ -348,7 +348,7 @@ export function respondSkillActivateConfirm(
     // 密图（SP伏皇后）：与指定角色拼点，赢的一方视为对另一方使用【杀】
     if (skillId === 'fuhuanghou_sp_mitu_ask') {
         const mtOwner = state.generals[(ctx.mituOwnerIndex as number) ?? -1]
-        const mtOpp = state.generals[(ctx.mituOpponentIndex as number) ?? -1]
+        const mtOpp = state.generals[(ctx.fuhuanghou_sp_mitu_opponentIndex as number) ?? -1]
         const mtBest = self?.hand.reduce((m, c) => Math.max(m, c.value ?? 0), 0) ?? 0
         if (self?.alive && mtOwner && mtOpp?.alive && !isEnemy(state, mtOwner, playerId)
             && mtBest >= 9) {
@@ -476,7 +476,7 @@ export function respondSkillActivateConfirm(
     }
     // 威风（星张辽）：阳面加伤白赚；阴面只挑有牌的敌人偷一张
     if (skillId === 'zhangliao_xing_weifeng') {
-        if (ctx.weifengYang as boolean) {
+        if (ctx.zhangliao_xing_weifeng_yang as boolean) {
             payload.action = 'confirm'
             return
         }
@@ -778,7 +778,7 @@ export function respondSkillActivateConfirm(
     // 挟术（族钟会）：已受伤、且手牌够付代价时换牌
     if (skillId === 'zhonghui_zu_xieshu') {
         if (self && (self.maxHp - self.hp) >= 1
-            && self.hand.length >= ((ctx.xieshuX as number) ?? 99)) {
+            && self.hand.length >= ((ctx.zhonghui_zu_xieshu_discardCount as number) ?? 99)) {
             payload.action = 'confirm'
         }
         return
@@ -797,7 +797,7 @@ export function respondSkillActivateConfirm(
     }
     // 诫厉（族钟繇）：看自己或队友的手牌再换牌
     if (skillId === 'zhongyao_zu_jieli') {
-        if (((ctx.jieliCandidates as number[]) ?? []).length > 0) payload.action = 'confirm'
+        if (((ctx.zhongyao_zu_jieli_candidateIndices as number[]) ?? []).length > 0) payload.action = 'confirm'
         return
     }
     // 承启（族钟繇）：按牌名字数上限挑一张最实用的牌名
@@ -1435,7 +1435,7 @@ export function respondSkillActivateConfirm(
         }
         case 'wangping_feijun': {
             // 飞军：敌方王平且自己有装备时交装备，避免其摸两张
-            const feijunUser = state.generals[ctx.feijunUserIndex ?? -1]
+            const feijunUser = state.generals[ctx.wangping_feijun_userIndex ?? -1]
             const feijunSelf = state.generals[targetIndex]
             if (feijunUser && feijunSelf && isEnemy(state, feijunUser, playerId)
                 && equippedCards(feijunSelf).length > 0) {
@@ -1915,7 +1915,7 @@ export function respondSlashOrAoe(
     const cardId = pickSlash(state, targetIndex)
     traceMeta.slashAvailable = !!cardId
     // 乘变（SP刘备）：没有【杀】时可以把一张手牌当【杀】打出（双方各有次数上限）
-    if (!isAoe && ctx.chengbian && !cardId) {
+    if (!isAoe && ctx.liubei_sp_chengbian_active && !cardId) {
         const cbSide = targetIndex === ctx.initiatorGeneralIndex ? 0 : 1
         const cbCaps = (ctx.chengbianCaps as number[] | undefined) ?? []
         const cbUses = (ctx.chengbianUses as number[] | undefined) ?? []
@@ -1923,7 +1923,7 @@ export function respondSlashOrAoe(
         if (cbMe?.alive && (cbUses[cbSide] ?? 0) < (cbCaps[cbSide] ?? 0) && cbMe.hand.length > 0) {
             const cbCard = [...cbMe.hand].sort((a, b) => keepValue(a, cbMe) - keepValue(b, cbMe))[0]
             if (cbCard) {
-                payload.action = 'chengbian'
+                payload.action = 'liubei_sp_chengbian_active'
                 payload.cardId = cbCard.id
                 return
             }
@@ -2301,7 +2301,7 @@ export function respondSkillInteractions(
         }
         case ResponseType.SKILL_ZHONGYONG_GIVE: {
             // 界周仓：整批交出，交给手牌最少的队友
-            if (ctx.zhongyongAll) {
+            if (ctx.zhoucang_zhongyong_allCards) {
                 const allSelf = state.generals[targetIndex]
                 const allRecipient = myGenerals(state, playerId)
                     .filter(({ g }) => g.alive && g !== allSelf)
@@ -2541,7 +2541,7 @@ export function respondSkillInteractions(
             }
             const cardId = pickSlash(state, targetIndex)
             if (cardId) payload.cardId = cardId
-            else if (ctx.tiaoxinCanSlash !== false
+            else if (ctx.jiangwei_tiaoxin_canSlash !== false
                 && knowsSkill(state.generals[targetIndex], 'pengyang_xiaofan')
                 && xiaofanResponseCandidates(state, state.generals[targetIndex]!, 'slash').length > 0
                 && xiaofanResponseWorth(state, state.generals[targetIndex]!)) {

@@ -49,7 +49,6 @@ function askBangbei(state: GameState, general: GeneralInstance, phase: 'prep' | 
             skillId: 'caoren_bangbei',
             skillName: '佯北',
             description: '翻面并摸三张牌',
-            bangbeiPhase: phase,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【佯北】翻面并摸三张牌`)

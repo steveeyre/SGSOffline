@@ -16,13 +16,13 @@ import { addLog, createGeneralInstance, hasSkillOnGeneral } from '../../engine/g
 import { triggerKingdomChoose, triggerShuzhiChoose, triggerXianfuChooseAll } from '../../engine/game-actions/setup'
 import { initCangzhuoRecords } from '../../engine/game-actions/new-brawl-skills'
 import { initXujingShangyu } from '../../engine/game-actions/brawl6-skills'
-import { getGeneralById } from '../../engine/generals'
+import { getGeneralById, type GeneralPoolVersion } from '../../engine/generals'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, isHotseatState } from '../../engine/local-match'
 import { newRandomSeed, setRandomSeed } from '../../engine/rng'
 import { runTurnStart } from '../../engine/turn-manager'
 import { resetSkillUses } from '../../engine/skill-limit'
 import { drawOddities, oddityCatalog, pickOddity } from '../../engine/oddity'
-import { aiPairDraft, buildPairPools, getPairPointPickPool, pairSeatsOf } from './pair-draft'
+import { aiPairDraft, buildPairPools, getPairPointPickPool, pairSeatsOf, PAIR_DEFAULT_POOL } from './pair-draft'
 
 /** 欢乐成双座次阵营：1 号位冷、2 号位暖、3 号位暖、4 号位冷 */
 export const PAIR_SEAT_FACTIONS: Faction[] = [
@@ -58,6 +58,8 @@ export function createPairMatch(
     skillLimitRule?: SkillLimitRule,
     weaponEnhance?: boolean,
     hotseat = false,
+    /** 本局武将池；不传时沿用乱斗池（自对弈/校测口径） */
+    poolVersion: GeneralPoolVersion = PAIR_DEFAULT_POOL,
 ): GameState {
     setRandomSeed(seed)
     const humanSide = hotseat ? Faction.WARM : humanFaction
@@ -68,7 +70,7 @@ export function createPairMatch(
     const opponent: Player = hotseat
         ? { id: HUMAN2_PLAYER_ID, nickname: '冷方', faction: Faction.COOL }
         : { id: AI_PLAYER_ID, nickname: 'AI', faction: aiFaction }
-    const pools = buildPairPools()
+    const pools = buildPairPools(poolVersion)
     const pairPick: PairPickState = { pools, picked: [null, null, null, null] }
     if (oddityMode) {
         // 玩家先选、电脑后选：人类席位的候选此刻抽好，AI 席位等玩家选完后由 aiPairDraft 现场抽取
@@ -88,7 +90,7 @@ export function createPairMatch(
         roomId: 'local',
         phase: GamePhase.GENERAL_PICK,
         mode: GameMode.HUANLE_SHUANG,
-        poolVersion: 'brawl',
+        poolVersion,
         oddityMode: oddityMode || undefined,
         skillLimitRule,
         weaponEnhance,
@@ -162,7 +164,7 @@ function commitPairPick(
     if (!isHotseatState(state) && !pairSeatsOf(humanSide).includes(seat)) return { error: '该席位由 AI 选择' }
     if (pick.picked[seat]) return { error: '该席位已选好武将' }
     if (fromPointPick) {
-        if (!getPairPointPickPool().some((g) => g.id === generalId)) return { error: '武将不在点将池中' }
+        if (!getPairPointPickPool(state.poolVersion ?? PAIR_DEFAULT_POOL).some((g) => g.id === generalId)) return { error: '武将不在点将池中' }
     } else {
         const pool = pick.pools[seat]
         if (!pool.some((g) => g.id === generalId)) return { error: '武将不在可选池中' }
@@ -205,7 +207,7 @@ export function setupPairPlay(state: GameState): void {
     state.generals = pick.picked.map((id, i) => {
         // 点将可能选出本席位池外的武将，按模式全池兜底查找
         const def = pick.pools[i].find((g) => g.id === id)
-            ?? getPairPointPickPool().find((g) => g.id === id)!
+            ?? getPairPointPickPool(state.poolVersion ?? PAIR_DEFAULT_POOL).find((g) => g.id === id)!
         const faction = PAIR_SEAT_FACTIONS[i]
         const playerId = state.factionPlayerIds[faction]
         const general = createGeneralInstance(def, playerId, faction, SeatRole.FLANK_A)

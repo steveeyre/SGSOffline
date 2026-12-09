@@ -241,9 +241,9 @@ console.log('[界朱治：安国连续执行]')
         if (slashAsk) {
             const slashOpt = (pendingCtx(slashAsk).options as { action: string }[] | undefined)
                 ?.find((o) => o.action.startsWith('slash:'))?.action
-            check('安国：出杀选项带上了所选杀与目标', pendingCtx(slashAsk).anGuoSlashCardId === 'ag-slash'
+            check('安国：出杀选项带上了所选杀与目标', pendingCtx(slashAsk).zhuzhi_anguo_slashCardId === 'ag-slash'
                 && !!slashOpt,
-                { id: pendingCtx(slashAsk).anGuoSlashCardId, options: pendingCtx(slashAsk).options })
+                { id: pendingCtx(slashAsk).zhuzhi_anguo_slashCardId, options: pendingCtx(slashAsk).options })
             s2.pendingResponseQueue = [slashAsk]
             const slRes = slashOpt ? handleRespond(s2, HUMAN_PLAYER_ID, { action: slashOpt } as any) : undefined
             check('安国：出杀后进入闪避结算',
@@ -666,6 +666,34 @@ console.log('[新增武将]')
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['jl-1'] } as any)
     check('绝烈：体力值最小时此【杀】伤害+1', p.juelieBonusCardId === jlSha.id, p.juelieBonusCardId)
     check('绝烈：目标共弃置等量牌', target.hand.length === 0, target.hand.length)
+}
+
+{
+    // 绝烈（闪孙坚）：询问顺序——「使用【杀】指定目标后」的询问必须排在目标的【闪】询问之前。
+    // 旧实现把询问放在 handleBasicCard 之前，被【杀】自身的 DODGE unshift 挤到后面，
+    // 表现为“先结算【杀】再问【绝烈】”（自对弈种子 2783780442 报出的问题）。
+    const s = build(['sunjian_shan', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1231)
+    const p = s.generals[3]
+    const victim = s.generals[4]
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.attackUsedThisTurn = 0
+    s.pendingResponseQueue = []
+    p.hp = 2
+    // 手里要留一张牌：绝烈的 X = min(体力值, 手牌+装备) 在【杀】离开手牌后计算，
+    // 只剩这一张【杀】时 X=0 不会询问，就测不到顺序
+    p.hand = [card('jl-ord-sha', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('jl-ord-spare', BasicCardName.PEACH, CardSuit.HEART, 5)]
+    victim.hand = [card('jl-ord-dodge', BasicCardName.DODGE, CardSuit.DIAMOND, 9)]
+    const jlRes = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'jl-ord-sha', targetIndices: [4] } as any) as
+        { error?: string } | undefined
+    check('绝烈：用【杀】本身不报错', !jlRes?.error, jlRes)
+    const jlHead = s.pendingResponseQueue[0]
+    check('绝烈：使用【杀】后队首就是【绝烈】询问',
+        jlHead?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && pendingCtx(jlHead).skillId === 'sunjian_shan_juelie', queue(s))
+    const jlDodgeIdx = s.pendingResponseQueue.findIndex((q) => q.type === ResponseType.DODGE)
+    check('绝烈：询问排在【闪】询问之前（先问绝烈再结算杀）', jlDodgeIdx > 0, queue(s))
 }
 
 {
@@ -1257,7 +1285,7 @@ console.log('[乱斗池第五批：知略 / 威风 / 甚贤 / 枪舞 / 追击 / 
     const s = build(['zhangliao_xing', 'sunquan', 'zhenji'], ['caocao', 'huatuo', 'guojia'], 1501)
     const zl = s.generals[3]
     const foe = s.generals[0]
-    zl.weifengYang = true
+    zl.zhangliao_xing_weifeng_yang = true
     const slash = card('wf-s', BasicCardName.ATTACK, CardSuit.SPADE, 7)
     maybeZhangliaoXingWeifeng(s, zl, slash, [foe])
     const ask = findPending(s, 'zhangliao_xing_weifeng')
@@ -1776,8 +1804,8 @@ console.log('[乱斗池第九批：王元姬 / SP赵云体力 / 三陈 / 戮连]
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'yes' } as any)
     check('识预：记下三项猜测（基本/锦囊/装备均押“有”）',
         wyj.shiyuUsedCount === 1
-        && JSON.stringify(foe.shiyuGuesses) === JSON.stringify(['yes', 'yes', 'yes']),
-        `${wyj.shiyuUsedCount}/${JSON.stringify(foe.shiyuGuesses)}`)
+        && JSON.stringify(foe.wangyuanji_shiyu_guesses) === JSON.stringify(['yes', 'yes', 'yes']),
+        `${wyj.shiyuUsedCount}/${JSON.stringify(foe.wangyuanji_shiyu_guesses)}`)
     foe.shiyuUsedCategories = ['basic', 'trick']
     s.activeGeneralIndex = 0
     const foeHpBefore = foe.hp
@@ -1858,7 +1886,7 @@ console.log('[乱斗池第九批：王元姬 / SP赵云体力 / 三陈 / 戮连]
         rich.hand.length === 1, rich.hand.length)
     const reward = findPending(s, 'wangyuanji_shuaijian_draw')
     check('率俭：询问令谁摸等量张牌', !!reward
-        && (pendingCtx(reward).shuaijianDiscardCount as number) === 3, queue(s))
+        && (pendingCtx(reward).wangyuanji_shuaijian_discardCount as number) === 3, queue(s))
     if (reward) {
         handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 3 } as any)
         check('率俭：受益者摸弃置数张牌', wyj.hand.length === 4, wyj.hand.length)

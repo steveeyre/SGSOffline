@@ -335,7 +335,7 @@ export function maybeXuanqiu(
             candidateIndices: candidates,
             xuanqiuOwnerIndex: indexOfGeneral(state, owner),
             xuanqiuUserIndex: indexOfGeneral(state, user),
-            xuanqiuCardId: card.id,
+            fuhuanghou_xuanqiu_cardId: card.id,
             xuanqiuCardName: card.name,
             xuanqiuCardCategory: card.category,
             xuanqiuTargetIndices: targetIndices,
@@ -422,7 +422,6 @@ export function triggerXianfuChoose(state: GameState, general: GeneralInstance):
             skillId: 'xizhicai_xianfu', skillName: '先辅',
             description: '选择一名其他角色：其受到伤害后你受到等量伤害，其回复体力后你回复等量体力',
             candidateIndices: cands,
-            xianfuChoose: true,
         },
     })
     addLog(state, `【${getGeneralName(general)}】发动【先辅】，选择一名其他角色`)
@@ -694,7 +693,7 @@ export function triggerShanjia(state: GameState, general: GeneralInstance): void
     if (!general.alive || !hasSkill(general, 'caochun_shanjia')) return
     const x = Math.max(0, 3 - (general.shanjiaLostEquip ?? 0))
     askSkill(state, general, 'caochun_shanjia', '缮甲',
-        `摸三张牌，然后弃置${x}张牌；依据弃置的牌获得对应的本阶段加成`, { shanjiaX: x })
+        `摸三张牌，然后弃置${x}张牌；依据弃置的牌获得对应的本阶段加成`, { caochun_shanjia_discardCount: x })
     addLog(state, `【${getGeneralName(general)}】可发动【缮甲】`)
 }
 
@@ -1048,7 +1047,7 @@ export function triggerYuzhiRoundEnd(state: GameState): void {
 // ── 诫厉（族钟繇）──────────────────────────────────────────────
 
 /** 本回合使用过的牌中“牌名字数的最大值”（诫厉的 Y） */
-function jieliY(general: GeneralInstance): number {
+function jieliMaxNameLengthOf(general: GeneralInstance): number {
     let y = 0
     for (const name of general.usedCardNamesThisTurn ?? []) {
         y = Math.max(y, cardNameLengthOf(name))
@@ -1060,7 +1059,7 @@ function jieliY(general: GeneralInstance): number {
 /** 诫厉：结束阶段，观看一名角色牌名字数最大的手牌，并可用其中任意张交换牌堆顶的等量牌 */
 export function triggerJieliEnd(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'zhongyao_zu_jieli')) return
-    const y = jieliY(general)
+    const y = jieliMaxNameLengthOf(general)
     if (y <= 0 || state.deck.length === 0) return
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
@@ -1074,8 +1073,8 @@ export function triggerJieliEnd(state: GameState, general: GeneralInstance): voi
             skillId: 'zhongyao_zu_jieli',
             skillName: '诫厉',
             description: `观看一名角色的手牌中牌名字数最大的牌，然后可用其中任意张交换牌堆顶的${y}张牌中的等量张（Y=${y}）`,
-            jieliY: y,
-            jieliCandidates: candidates,
+            zhongyao_zu_jieli_maxNameLength: y,
+            zhongyao_zu_jieli_candidateIndices: candidates,
             endPhaseSkill: true,
         },
     })
@@ -1318,7 +1317,7 @@ export function maybeYingtuTrigger(state: GameState, gainer: GeneralInstance): v
                 skillId: 'chengui_yingtu', skillName: '营图',
                 description: `【${getGeneralName(gainer)}】获得了牌：获得其一张牌，然后交给【${getGeneralName(recipient)}】一张牌`,
                 yingtuGainerIndex: gainerIdx,
-                yingtuRecipientIndex: recipientIdx,
+                chengui_yingtu_recipientIndex: recipientIdx,
             },
         })
         addLog(state, `【${getGeneralName(chen)}】可发动【营图】`)
@@ -1456,7 +1455,6 @@ export function maybeShijiEnd(state: GameState, ending: GeneralInstance): void {
                 skillId: 'zhoubuyi_shiji', skillName: '十计',
                 description: `令【${getGeneralName(ending)}】将一张牌当声明的普通锦囊使用（其不能指定自己为目标）`,
                 options,
-                shijiOwnerIndex: ownerIdx,
                 shijiEndingIndex: endingIdx,
             },
         })
@@ -1473,7 +1471,7 @@ export function maybeSilunPrep(state: GameState, general: GeneralInstance): bool
     if (general.silunPrepTurn === state.turnSerial) return false
     general.silunPrepTurn = state.turnSerial
     askSkill(state, general, 'zhoubuyi_silun', '四论',
-        '摸四张牌，然后依次将四张牌置于场上、牌堆顶或牌堆底', { silunPrep: true })
+        '摸四张牌，然后依次将四张牌置于场上、牌堆顶或牌堆底', { zhoubuyi_silun_prep: true })
     return true
 }
 
@@ -1489,7 +1487,7 @@ export function maybeTongxie(state: GameState, general: GeneralInstance): void {
     if (candidates.length === 0) return
     askSkill(state, general, 'zhaoyan_tongxie', '同协',
         '令你与至多两名其他角色获得“协”标记，直到你的下回合开始；然后其中手牌唯一最少的角色摸一张牌',
-        { tongxieOwnerIndex: selfIdx, candidateIndices: candidates })
+        {candidateIndices: candidates })
 }
 
 

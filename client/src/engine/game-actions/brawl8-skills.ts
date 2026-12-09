@@ -81,8 +81,8 @@ export function maybeWangyuanjiShiyuTurnStart(state: GameState, active: GeneralI
                     { action: 'decline', label: '不发动【识预】' },
                 ],
                 shiyuTargetIndex: indexOfGeneral(state, active),
-                shiyuStep: 0,
-                shiyuGuesses: [] as string[],
+                wangyuanji_shiyu_step: 0,
+                wangyuanji_shiyu_guesses: [] as string[],
                 prepSkill: true,
             },
         })
@@ -91,7 +91,7 @@ export function maybeWangyuanjiShiyuTurnStart(state: GameState, active: GeneralI
     }
 }
 
-/** 三项猜测：同一套处理按 shiyuStep 推进 */
+/** 三项猜测：同一套处理按 wangyuanji_shiyu_step 推进 */
 const shiyuGuess: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
     const action = data.action as string | undefined
@@ -101,8 +101,8 @@ const shiyuGuess: ResponseHandler = (state, general, pending, data) => {
         resumeAfterChain(state, ctx)
         return
     }
-    const step = (ctx.shiyuStep as number) ?? 0
-    const guesses: string[] = [...((ctx.shiyuGuesses as string[]) ?? [])]
+    const step = (ctx.wangyuanji_shiyu_step as number) ?? 0
+    const guesses: string[] = [...((ctx.wangyuanji_shiyu_guesses as string[]) ?? [])]
     const picked = action === 'yes' ? 'yes' : action === 'no' ? 'no' : undefined
     if (!picked) return
     guesses.push(picked)
@@ -123,8 +123,8 @@ const shiyuGuess: ResponseHandler = (state, general, pending, data) => {
                     { action: 'no', label: `不会使用${CATEGORY_LABELS[next]}` },
                 ],
                 shiyuTargetIndex: targetIdx,
-                shiyuStep: step + 1,
-                shiyuGuesses: guesses,
+                wangyuanji_shiyu_step: step + 1,
+                wangyuanji_shiyu_guesses: guesses,
                 prepSkill: true,
             },
         })
@@ -132,7 +132,7 @@ const shiyuGuess: ResponseHandler = (state, general, pending, data) => {
     }
     const round = state.roundSerial ?? 0
     target.shiyuOwnerIndex = indexOfGeneral(state, general)
-    target.shiyuGuesses = guesses
+    target.wangyuanji_shiyu_guesses = guesses
     target.shiyuMarkRound = round
     target.shiyuUsedCategories = []
     general.shiyuUsedRound = round
@@ -278,10 +278,10 @@ export function resolveWangyuanjiShiyuAtTurnEnd(state: GameState): boolean {
     if (!active) return false
     const ownerIdx = active.shiyuOwnerIndex
     if (ownerIdx === undefined) return false
-    const guesses = active.shiyuGuesses ?? []
+    const guesses = active.wangyuanji_shiyu_guesses ?? []
     const used = active.shiyuUsedCategories ?? []
     active.shiyuOwnerIndex = undefined
-    active.shiyuGuesses = undefined
+    active.wangyuanji_shiyu_guesses = undefined
     active.shiyuMarkRound = undefined
     const owner = state.generals[ownerIdx]
     if (!owner?.alive || !hasSkill(owner, 'wangyuanji_shiyu')) return false
@@ -383,7 +383,7 @@ const shuaijianChoose: ResponseHandler = (state, general, pending, data) => {
             skillName: '率俭',
             description: `选择${area === 'hand' ? '手牌' : '装备'}区牌数为全场最多的角色`,
             candidateIndices: candidates,
-            shuaijianArea: area,
+            wangyuanji_shuaijian_area: area,
             endPhaseSkill: !!ctx.endPhaseSkill,
             prepSkill: !!ctx.prepSkill,
         },
@@ -393,7 +393,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangyuanji_shuaijian
 
 const shuaijianTarget: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
-    const area = (ctx.shuaijianArea as ShuaijianArea) ?? 'hand'
+    const area = (ctx.wangyuanji_shuaijian_area as ShuaijianArea) ?? 'hand'
     const candidates = shuaijianCandidates(state, area)
     const picked = (data.targetIndex as number | undefined)
         ?? (data.targetIndices as number[] | undefined)?.[0]
@@ -457,7 +457,7 @@ function settleShuaijianChoose(
                 ? `令一名角色摸${discarded.length}张牌`
                 : `令一名角色回复${discarded.length}点体力`,
             candidateIndices: aliveAll,
-            shuaijianDiscardCount: discarded.length,
+            wangyuanji_shuaijian_discardCount: discarded.length,
             endPhaseSkill: endPhase,
             prepSkill: prepPhase,
         },
@@ -466,7 +466,7 @@ function settleShuaijianChoose(
 
 const shuaijianReward: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
-    const count = (ctx.shuaijianDiscardCount as number) ?? 0
+    const count = (ctx.wangyuanji_shuaijian_discardCount as number) ?? 0
     const isDraw = ctx.skillId === 'wangyuanji_shuaijian_draw'
     const picked = (data.targetIndex as number | undefined)
         ?? (data.targetIndices as number[] | undefined)?.[0]

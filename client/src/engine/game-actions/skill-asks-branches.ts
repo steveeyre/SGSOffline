@@ -221,7 +221,7 @@ export const pickBaoxiCard: ResponseHandler = (state, general, pending, data) =>
     if (candidates.length === 0) return
     askChooseTarget(state, general, 'dongzhuo_xing_baoxi_target', '暴袭',
         mode === 'duel' ? '选择【决斗】的目标' : '选择【杀】的目标',
-        candidates, { baoxiMode: mode, baoxiCardId: cardId })
+        candidates, { baoxiMode: mode, dongzhuo_xing_baoxi_cardId: cardId })
 }
 
 
@@ -232,7 +232,7 @@ export const chooseBaoxiTarget: ResponseHandler = (state, general, pending, data
     const targetIdx = data.targetIndex
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     const mode = ctx.baoxiMode as 'duel' | 'slash' | undefined
-    const cardId = ctx.baoxiCardId
+    const cardId = ctx.dongzhuo_xing_baoxi_cardId
     if (!target?.alive || !mode || !cardId) return
     if (!baoxiTargetCandidates(state, general, mode).includes(targetIdx!)) return { error: '目标无效' }
     if (!general.hand.some(c => c.id === cardId)) return { error: '手牌中没有此牌' }
@@ -272,7 +272,7 @@ export const confirmXinchuan: ResponseHandler = (state, general, pending, data) 
         .filter(({ g }) => g.alive).map(({ idx }) => idx)
     if (candidates.length === 0) return
     askChooseTarget(state, general, 'xizhicai_mou_xinchuan_target', '薪传',
-        `选择先摸${x}张牌的角色`, candidates, { xinchuanOwnerIndex: indexOfGeneral(state, general), xinchuanX: x })
+        `选择先摸${x}张牌的角色`, candidates, {xizhicai_mou_xinchuan_drawCount: x })
 }
 
 
@@ -281,7 +281,7 @@ export const chooseXinchuanTarget: ResponseHandler = (state, general, pending, d
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const target = data.targetIndex === undefined ? undefined : state.generals[data.targetIndex]
-    const x = ctx.xinchuanX as number | undefined
+    const x = ctx.xizhicai_mou_xinchuan_drawCount as number | undefined
     if (!target?.alive || !x || x <= 0) return
     let current = target
     let drawn = 0
@@ -304,8 +304,7 @@ export const chooseXinchuanTarget: ResponseHandler = (state, general, pending, d
         context: {
             skillId: 'xizhicai_mou_xinchuan_discard', skillName: '薪传',
             description: `依次弃置${x}张牌`, count: 1, mode: 'discard',
-            xinchuanCurrentIndex: indexOfGeneral(state, current),
-            xinchuanX: x, xinchuanDone: 0,
+            xizhicai_mou_xinchuan_drawCount: x, xizhicai_mou_xinchuan_done: 0,
         },
     })
 }
@@ -314,8 +313,8 @@ export const chooseXinchuanTarget: ResponseHandler = (state, general, pending, d
 export const pickXinchuanDiscard: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const x = (ctx.xinchuanX as number | undefined) ?? 0
-    const done = (ctx.xinchuanDone as number | undefined) ?? 0
+    const x = (ctx.xizhicai_mou_xinchuan_drawCount as number | undefined) ?? 0
+    const done = (ctx.xizhicai_mou_xinchuan_done as number | undefined) ?? 0
     const cardId = (data.cardIds?.[0]) ?? (data.cardId as string | undefined)
     if (data.action !== 'decline' && cardId) {
         const removed = removeCardFromHandOrEquip(state, general, cardId)
@@ -336,8 +335,7 @@ export const pickXinchuanDiscard: ResponseHandler = (state, general, pending, da
         context: {
             skillId: 'xizhicai_mou_xinchuan_discard', skillName: '薪传',
             description: `依次弃置${x}张牌`, count: 1, mode: 'discard',
-            xinchuanCurrentIndex: indexOfGeneral(state, current),
-            xinchuanX: x, xinchuanDone: nextDone,
+            xizhicai_mou_xinchuan_drawCount: x, xizhicai_mou_xinchuan_done: nextDone,
         },
     })
 }
@@ -359,7 +357,7 @@ function promptVirtualTrickTargets(
 ): void {
     const base = kind === 'jinjin'
         ? { jinjinName: name, jinjinSuit: suit, jinjinValue: value, ...extraCtx }
-        : { shijiName: name, shijiSuit: suit, shijiValue: value, ...extraCtx }
+        : { shijiName: name, zhoubuyi_shiji_suit: suit, zhoubuyi_shiji_value: value, ...extraCtx }
     if (name === TrickCardName.DRAW_TWO || AOE_VIRTUAL_TRICKS.includes(name)) {
         executeVirtualTrick(state, actor, name, suit, value, [], noSelf)
         return
@@ -411,8 +409,8 @@ function virtualTrickCtx(pending: PendingResponse): {
     const skillId = ctx.skillId ?? ''
     const kind = skillId.startsWith('xizhicai_mou_jinjin') ? 'jinjin' : 'shiji'
     const name = (kind === 'jinjin' ? ctx.jinjinName : ctx.shijiName) as TrickCardName | undefined
-    const suit = (kind === 'jinjin' ? ctx.jinjinSuit : ctx.shijiSuit) as CardSuit | undefined
-    const value = (kind === 'jinjin' ? ctx.jinjinValue : ctx.shijiValue) as number | undefined
+    const suit = (kind === 'jinjin' ? ctx.jinjinSuit : ctx.zhoubuyi_shiji_suit) as CardSuit | undefined
+    const value = (kind === 'jinjin' ? ctx.jinjinValue : ctx.zhoubuyi_shiji_value) as number | undefined
     if (!name || suit === undefined || value === undefined) return undefined
     return { kind, name, suit, value, noSelf: ctx.virtualTrickNoSelf === true }
 }
@@ -425,7 +423,7 @@ export const chooseVirtualTrickSingleTarget: ResponseHandler = (state, general, 
     if (!info) return
     // 借刀杀人：第二段目标（持刀者已保存在上下文里）
     const ctx = pendingCtx(pending)
-    const holderField = info.kind === 'jinjin' ? 'jinjinHolderIndex' : 'shijiHolderIndex'
+    const holderField = info.kind === 'jinjin' ? 'jinjinHolderIndex' : 'zhoubuyi_shiji_holderIndex'
     const holderIdx = ctx[holderField] as number | undefined
     if (holderIdx !== undefined) {
         if (info.name !== TrickCardName.BORROW_SWORD) return
@@ -464,7 +462,7 @@ export const chooseVirtualTrickHolder: ResponseHandler = (state, general, pendin
         .map(({ idx }) => idx)
     if (victims.length === 0) return
     const kind = info.kind
-    const holderField = kind === 'jinjin' ? 'jinjinHolderIndex' : 'shijiHolderIndex'
+    const holderField = kind === 'jinjin' ? 'jinjinHolderIndex' : 'zhoubuyi_shiji_holderIndex'
     askChooseTarget(state, general, `${kind === 'jinjin' ? 'xizhicai_mou_jinjin' : 'zhoubuyi_shiji'}_target`,
         kind === 'jinjin' ? '金烬' : '十计', '选择被要求使用【杀】的角色', victims, {
             [`${kind}Name`]: info.name,
@@ -599,7 +597,6 @@ export const confirmShiji: ResponseHandler = (state, general, pending, data) => 
             count: 1, mode: 'discard',
             extra: {
                 shijiName: name,
-                shijiOwnerIndex: indexOfGeneral(state, general),
                 shijiEndingIndex: endingIdx,
                 allowEquip: true,
             },
@@ -637,7 +634,7 @@ export const pickShijiCard: ResponseHandler = (state, general, pending, data) =>
 
 /** 四论：四张牌全部处置完（或中途无牌可处置）后继续流程 */
 function finishSilun(state: GameState, owner: GeneralInstance, prep: boolean): void {
-    owner.silunRemaining = 0
+    owner.zhoubuyi_silun_remaining = 0
     if (prep && state.turnPhase === TurnPhase.TURN_START && state.pendingResponseQueue.length === 0) {
         continueFromPrepPhase(state)
     }
@@ -646,7 +643,7 @@ function finishSilun(state: GameState, owner: GeneralInstance, prep: boolean): v
 
 function silunNextStep(state: GameState, owner: GeneralInstance, prep: boolean): void {
     if (!owner.alive) return
-    const remaining = owner.silunRemaining ?? 0
+    const remaining = owner.zhoubuyi_silun_remaining ?? 0
     if (remaining <= 0) {
         finishSilun(state, owner, prep)
         return
@@ -657,14 +654,14 @@ function silunNextStep(state: GameState, owner: GeneralInstance, prep: boolean):
     }
     askPickCard(state, owner, 'zhoubuyi_silun_pick', '四论',
         '选择一张牌置于场上、牌堆顶或牌堆底',
-        { count: 1, mode: 'discard', extra: { silunPrep: prep, allowEquip: true } })
+        { count: 1, mode: 'discard', extra: { zhoubuyi_silun_prep: prep, allowEquip: true } })
 }
 
 
 export const confirmSilun: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const prep = ctx.silunPrep === true
+    const prep = ctx.zhoubuyi_silun_prep === true
     if (data.action === 'decline') {
         if (prep && state.turnPhase === TurnPhase.TURN_START && state.pendingResponseQueue.length === 0) {
             continueFromPrepPhase(state)
@@ -674,7 +671,7 @@ export const confirmSilun: ResponseHandler = (state, general, pending, data) => 
     if (!general.alive || !hasSkill(general, 'zhoubuyi_silun')) return
     const drawn = drawForGeneral(state, general, 4)
     general.hand.push(...drawn)
-    general.silunRemaining = 4
+    general.zhoubuyi_silun_remaining = 4
     addLog(state, `【${getGeneralName(general)}】【四论】摸${drawn.length}张牌`)
     silunNextStep(state, general, prep)
 }
@@ -700,7 +697,7 @@ function silunFieldMode(state: GameState, card: Card): { equip: boolean; delay: 
 export const pickSilunCard: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const prep = ctx.silunPrep === true
+    const prep = ctx.zhoubuyi_silun_prep === true
     if (data.action === 'decline') {
         finishSilun(state, general, prep)
         return
@@ -724,10 +721,10 @@ export const pickSilunCard: ResponseHandler = (state, general, pending, data) =>
             skillId: 'zhoubuyi_silun_place', skillName: '四论',
             description: `选择${cardFullName(card)}的去处`,
             options,
-            silunCardId: card.id,
-            silunPrep: prep,
+            zhoubuyi_silun_cardId: card.id,
+            zhoubuyi_silun_prep: prep,
             silunFieldEquip: field.equip,
-            silunFieldDelay: field.delay,
+            zhoubuyi_silun_fieldDelay: field.delay,
         },
     })
 }
@@ -774,7 +771,7 @@ function placeSilunCard(
         if (g.flipped) flipGeneral(state, g, '四论')
         tryResetChain(state, g, '四论')
     }
-    owner.silunRemaining = Math.max(0, (owner.silunRemaining ?? 0) - 1)
+    owner.zhoubuyi_silun_remaining = Math.max(0, (owner.zhoubuyi_silun_remaining ?? 0) - 1)
     silunNextStep(state, owner, prep)
 }
 
@@ -782,8 +779,8 @@ function placeSilunCard(
 export const chooseSilunPlace: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const prep = ctx.silunPrep === true
-    const cardId = ctx.silunCardId as string | undefined
+    const prep = ctx.zhoubuyi_silun_prep === true
+    const cardId = ctx.zhoubuyi_silun_cardId as string | undefined
     if (!cardId) {
         finishSilun(state, general, prep)
         return
@@ -808,10 +805,10 @@ export const chooseSilunPlace: ResponseHandler = (state, general, pending, data)
             }
             askChooseTarget(state, general, 'zhoubuyi_silun_field', '四论',
                 `选择${cardFullName(card)}的装备目标`, candidates,
-                { silunCardId: cardId, silunPrep: prep, silunFieldEquip: true })
+                { zhoubuyi_silun_cardId: cardId, zhoubuyi_silun_prep: prep, silunFieldEquip: true })
             return
         }
-        if (ctx.silunFieldDelay === true) {
+        if (ctx.zhoubuyi_silun_fieldDelay === true) {
             const candidates = state.generals.map((g, idx) => ({ g, idx }))
                 .filter(({ g }) => g.alive && !g.abolishedJudgeZone
                     && !g.judgeZone.some(c => c.name === card.name))
@@ -822,7 +819,7 @@ export const chooseSilunPlace: ResponseHandler = (state, general, pending, data)
             }
             askChooseTarget(state, general, 'zhoubuyi_silun_field', '四论',
                 `选择${cardFullName(card)}的判定目标`, candidates,
-                { silunCardId: cardId, silunPrep: prep, silunFieldDelay: true })
+                { zhoubuyi_silun_cardId: cardId, zhoubuyi_silun_prep: prep, zhoubuyi_silun_fieldDelay: true })
             return
         }
         placeSilunCard(state, general, cardId, 'top', undefined, prep)
@@ -835,8 +832,8 @@ export const chooseSilunPlace: ResponseHandler = (state, general, pending, data)
 export const chooseSilunField: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const prep = ctx.silunPrep === true
-    const cardId = ctx.silunCardId as string | undefined
+    const prep = ctx.zhoubuyi_silun_prep === true
+    const cardId = ctx.zhoubuyi_silun_cardId as string | undefined
     const targetIdx = data.targetIndex
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!cardId || !target?.alive) {
@@ -898,7 +895,7 @@ export function chooseDaoshuTarget(
         dealDamage(state, general, target, 1)
         return
     }
-    general.daoshuPhaseKey = (ctx.daoshuPhaseKey as string | undefined) ?? currentPhaseKey(state)
+    general.jianggan_daoshu_phaseKey = (ctx.jianggan_daoshu_phaseKey as string | undefined) ?? currentPhaseKey(state)
     const giveable = general.hand.filter(c => String(c.suit) !== String(gained.suit))
     if (giveable.length === 0) {
         general.revealedCardIds = [...new Set([
@@ -911,7 +908,7 @@ export function chooseDaoshuTarget(
     askPickCard(state, general, 'jianggan_daoshu_give', '盗书',
         `交给【${getGeneralName(target)}】一张不为${suitSymbol(gained.suit)}花色的手牌`,
         { count: 1, mode: 'discard', candidateCardIds: giveable.map(c => c.id),
-            extra: { daoshuTargetIndex: idx, daoshuCardSuit: gained.suit } })
+            extra: { jianggan_daoshu_targetIndex: idx, jianggan_daoshu_cardSuit: gained.suit } })
 }
 
 
@@ -926,8 +923,8 @@ export function pickDaoshuGive(
     const ids = data.cardIds ?? (data.cardId ? [data.cardId] : [])
     const card = ids.length > 0 ? general.hand.find(c => c.id === ids[0]) : undefined
     if (!card) return { error: '请选择一张手牌' }
-    if (String(card.suit) === String(ctx.daoshuCardSuit)) return { error: '须为其他花色的手牌' }
-    const targetIdx = (ctx.daoshuTargetIndex as number | undefined) ?? -1
+    if (String(card.suit) === String(ctx.jianggan_daoshu_cardSuit)) return { error: '须为其他花色的手牌' }
+    const targetIdx = (ctx.jianggan_daoshu_targetIndex as number | undefined) ?? -1
     const target = state.generals[targetIdx]
     state.pendingResponseQueue.shift()
     if (!target?.alive) return
@@ -961,7 +958,6 @@ export const confirmFuning: ResponseHandler = (state, general, pending, data) =>
             count: discardCount, mode: 'discard',
             extra: {
                 allowEquip: true,
-                funingOwnerIndex: indexOfGeneral(state, general),
                 funingDiscardCount: discardCount,
             },
         })
@@ -1027,7 +1023,7 @@ export function chooseBingjiCard(
             skillName: '秉纪',
             description: action === 'peach' ? '视为使用【桃】，选择目标' : '视为使用【杀】，选择目标',
             candidateIndices: candidates,
-            bingjiAs: action,
+            zhaoyan_sp_bingji_asCard: action,
             bingjiSuit: ctx.bingjiSuit as CardSuit | undefined,
         },
     })
@@ -1050,7 +1046,7 @@ export function chooseBingjiTarget(
     if (!target?.alive) return { error: '目标已死亡' }
     state.pendingResponseQueue.shift()
     if (!general.alive) return
-    const as = ctx.bingjiAs
+    const as = ctx.zhaoyan_sp_bingji_asCard
     if (as === 'peach') {
         if (target.hp >= target.maxHp) return { error: '目标体力已满' }
         addLog(state, `【${getGeneralName(general)}】【秉纪】视为对【${getGeneralName(target)}】使用【桃】`)
@@ -1179,12 +1175,12 @@ export const confirmXianying: ResponseHandler = (state, general, pending, data) 
     const round = state.roundSerial ?? 0
     if (general.xianyingRound !== round) {
         general.xianyingRound = round
-        general.xianyingDiscardCounts = []
+        general.qinlang_xianying_discardCounts = []
     }
-    const counts = general.xianyingDiscardCounts ?? []
+    const counts = general.qinlang_xianying_discardCounts ?? []
     if (general.hand.length === 0) {
         if (!counts.includes(0)) {
-            general.xianyingDiscardCounts = [...counts, 0].sort((a, b) => a - b)
+            general.qinlang_xianying_discardCounts = [...counts, 0].sort((a, b) => a - b)
             addLog(state, `【${getGeneralName(general)}】【贤膺】弃置0张牌`)
         }
         resumeAfterXianying(state)
@@ -1200,8 +1196,7 @@ export const confirmXianying: ResponseHandler = (state, general, pending, data) 
             extra: {
                 minCount: 0,
                 allowEquip: true,
-                xianyingOwnerIndex: indexOfGeneral(state, general),
-                xianyingDiscardCounts: counts,
+                qinlang_xianying_discardCounts: counts,
             },
         })
 }
@@ -1212,7 +1207,7 @@ export const pickXianyingDiscard: ResponseHandler = (state, general, pending, da
     if (!general.alive) return
     const rawIds = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     const ids = [...new Set(rawIds)]
-    const counts = general.xianyingDiscardCounts ?? []
+    const counts = general.qinlang_xianying_discardCounts ?? []
     if (counts.includes(ids.length)) {
         return { error: `本轮已以此法弃置过 ${ids.length} 张牌` }
     }
@@ -1223,7 +1218,7 @@ export const pickXianyingDiscard: ResponseHandler = (state, general, pending, da
         if ('error' in detached) return detached
         cards.push(detached)
     }
-    general.xianyingDiscardCounts = [...counts, ids.length].sort((a, b) => a - b)
+    general.qinlang_xianying_discardCounts = [...counts, ids.length].sort((a, b) => a - b)
     if (cards.length > 0) {
         state.discard.push(...cards)
         addLog(state, `【${getGeneralName(general)}】【贤膺】弃置${cards.map(c => cardFullName(c)).join('、')}`)
@@ -1290,7 +1285,7 @@ export function maybeXianyingEnd(state: GameState): boolean {
                 skillId: 'qinlang_xianying_end',
                 skillName: '贤膺',
                 description: `视为使用${cardFullName(usable[0])}`,
-                xianyingEndCardId: usable[0].id,
+                qinlang_xianying_endCardId: usable[0].id,
             },
         })
         return true
@@ -1356,7 +1351,7 @@ function useXianyingVirtualCard(
 export const confirmXianyingEnd: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const cardId = ctx.xianyingEndCardId
+    const cardId = ctx.qinlang_xianying_endCardId
     const card = (general.xianyingEndCards ?? []).find(c => c.id === cardId)
     if (data.action === 'decline' || !card) {
         if (cardId) removeXianyingEndCard(general, cardId)
@@ -1378,7 +1373,7 @@ export const confirmXianyingEnd: ResponseHandler = (state, general, pending, dat
             return
         }
         askChooseTarget(state, general, 'qinlang_xianying_end_target', '贤膺',
-            '选择【杀】的目标', candidates, { xianyingEndCardId: card.id })
+            '选择【杀】的目标', candidates, { qinlang_xianying_endCardId: card.id })
         return
     }
     if (card.category === CardCategory.TRICK) {
@@ -1395,7 +1390,7 @@ export const confirmXianyingEnd: ResponseHandler = (state, general, pending, dat
                 return
             }
             askChooseTarget(state, general, 'qinlang_xianying_end_target', '贤膺',
-                `选择【${name}】的目标`, candidates, { xianyingEndCardId: card.id })
+                `选择【${name}】的目标`, candidates, { qinlang_xianying_endCardId: card.id })
             return
         }
         if (name === TrickCardName.DRAW_TWO || AOE_VIRTUAL_TRICKS.includes(name)) {
@@ -1413,7 +1408,7 @@ export const confirmXianyingEnd: ResponseHandler = (state, general, pending, dat
             }
             askChooseTarget(state, general, 'qinlang_xianying_end_holder', '贤膺',
                 '选择持有武器的角色（其须对另一名角色使用【杀】）', holders,
-                { xianyingEndCardId: card.id })
+                { qinlang_xianying_endCardId: card.id })
             return
         }
         const candidates = virtualTrickTargetCandidates(state, general, name, false)
@@ -1425,7 +1420,7 @@ export const confirmXianyingEnd: ResponseHandler = (state, general, pending, dat
         const multi = name === TrickCardName.IRON_CHAIN
         askChooseTarget(state, general, 'qinlang_xianying_end_target', '贤膺',
             multi ? '选择至多两名角色' : `选择【${name}】的目标`, candidates,
-            { xianyingEndCardId: card.id, ...(multi ? { multi: true, maxPicks: 2 } : {}) })
+            { qinlang_xianying_endCardId: card.id, ...(multi ? { multi: true, maxPicks: 2 } : {}) })
         return
     }
     removeXianyingEndCard(general, card.id)
@@ -1437,7 +1432,7 @@ export const confirmXianyingEnd: ResponseHandler = (state, general, pending, dat
 export const chooseXianyingEndTarget: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const cardId = ctx.xianyingEndCardId
+    const cardId = ctx.qinlang_xianying_endCardId
     const card = (general.xianyingEndCards ?? []).find(c => c.id === cardId)
     if (!card) {
         continueXianyingEnd(state, general)
@@ -1448,7 +1443,7 @@ export const chooseXianyingEndTarget: ResponseHandler = (state, general, pending
         continueXianyingEnd(state, general)
         return
     }
-    const holderIdx = ctx.xianyingHolderIndex
+    const holderIdx = ctx.qinlang_xianying_holderIndex
     if (holderIdx !== undefined) {
         const holder = state.generals[holderIdx]
         const victimIdx = data.targetIndex
@@ -1484,7 +1479,7 @@ export const chooseXianyingEndHolder: ResponseHandler = (state, general, pending
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline' || data.targetIndex === undefined) {
-        if (ctx.xianyingEndCardId) removeXianyingEndCard(general, ctx.xianyingEndCardId)
+        if (ctx.qinlang_xianying_endCardId) removeXianyingEndCard(general, ctx.qinlang_xianying_endCardId)
         continueXianyingEnd(state, general)
         return
     }
@@ -1499,7 +1494,7 @@ export const chooseXianyingEndHolder: ResponseHandler = (state, general, pending
         .map(({ idx }) => idx)
     if (victims.length === 0) return { error: '没有合法目标' }
     askChooseTarget(state, general, 'qinlang_xianying_end_target', '贤膺',
-        '选择【杀】的目标', victims, { xianyingEndCardId: ctx.xianyingEndCardId, xianyingHolderIndex: holderIdx })
+        '选择【杀】的目标', victims, { qinlang_xianying_endCardId: ctx.qinlang_xianying_endCardId, qinlang_xianying_holderIndex: holderIdx })
 }
 
 

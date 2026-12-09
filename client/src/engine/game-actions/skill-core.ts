@@ -160,7 +160,7 @@ export function pushFenchengStep(
                 ? `弃置至少${need}张牌，或受到2点火焰伤害`
                 : `手牌不足${need}张，只能受到2点火焰伤害`,
             options,
-            fenchengOrder: order,
+            liru_fencheng_order: order,
             fenchengPos: cursor + 1,
             fenchengNeed: need,
             fenchengUserIndex: userIndex,

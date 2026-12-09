@@ -11,7 +11,9 @@ import { expDrawTo } from '../responses/shared'
 import { CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { randomInt } from '../../rng'
 import { drawForGeneral } from '../damage'
-import { finishShandao, pushShandaoPick, takeShandaoCard } from '../index'
+import { takeShandaoCard } from '../response-impls'
+import { finishShandao } from '../skill-asks'
+import { pushShandaoPick } from '../skill-resolve'
 import { askPickCard } from '../responses/shared'
 import { BasicCardName, Card } from 'sgsoffline-shared'
 import { maybeZongxuan } from '../damage-triggers'
@@ -147,7 +149,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         if (targetIdx === undefined) return
         const picked = state.generals[targetIdx]
         if (!picked?.alive || picked === general) return
-        const remaining = (ctx.lieshiRemaining as string[]) ?? []
+        const remaining = (ctx.xuncai_zu_lieshi_remaining as string[]) ?? []
         const options = LIESHI_OPTIONS.filter(o => remaining.includes(o.action))
         if (options.length === 0) return
         state.pendingResponseQueue.unshift({
@@ -189,7 +191,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         const ctx = pendingCtx(pending)
         const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
-        const to = state.generals[ctx.yimouToIndex as number]
+        const to = state.generals[ctx.baoxin_yimou_toIndex as number]
         state.pendingResponseQueue.shift()
         if (action === 'decline' || ids.length === 0) return
         if (!to?.alive || to === general) return { error: '目标无效' }
@@ -255,7 +257,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
                         { action: 'give', label: `交给【${getGeneralName(general)}】一张牌` },
                         { action: 'decline', label: '不交' },
                     ],
-                    niguOwnerIndex: selfIdx,
+                    sunchen_shi_nigu_ownerIndex: selfIdx,
                 },
             })
         }
@@ -290,7 +292,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
             context: {
                 skillId: 'baoxin_yimou_give', skillName: '毅谋',
                 description: '选择获得手牌的另一名角色',
-                candidateIndices: cands, yimouFromIndex: targetIdx,
+                candidateIndices: cands, baoxin_yimou_fromIndex: targetIdx,
             },
         })
         return
@@ -322,7 +324,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const selfIdx = indexOfGeneral(state, general)
         state.pendingResponseQueue.shift()
-        const owner = state.generals[(ctx.niguOwnerIndex as number)]
+        const owner = state.generals[(ctx.sunchen_shi_nigu_ownerIndex as number)]
         if (!owner?.alive) return
         if (action === 'give') {
             state.pendingResponseQueue.unshift({
@@ -424,7 +426,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline' || !chosen) return
-        const fromIdx = ctx.yimouFromIndex as number
+        const fromIdx = ctx.baoxin_yimou_fromIndex as number
         const from = state.generals[fromIdx]
         if (!from?.alive || from.hand.length === 0) return
         state.pendingResponseQueue.unshift({
@@ -433,7 +435,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
             context: {
                 skillId: 'baoxin_yimou_give', skillName: '毅谋',
                 description: `选择一张手牌交给【${getGeneralName(chosen)}】`,
-                count: 1, mode: 'yimouGive', yimouToIndex: targetIdx,
+                count: 1, mode: 'yimouGive', baoxin_yimou_toIndex: targetIdx,
             },
         })
         return
@@ -497,7 +499,7 @@ export function continueLieshi(state: GameState, owner: GeneralInstance, chosenA
     const remaining = LIESHI_OPTIONS.filter(o => o.action !== chosenAction).map(o => o.action)
     askChooseTarget(state, owner, 'xuncai_zu_lieshi_target', '烈誓',
         '选择一名其他角色，由其选择其余两项中的一项并执行之',
-        candidates, { lieshiRemaining: remaining, lieshiOwnerIndex: indexOfGeneral(state, owner) })
+        candidates, { xuncai_zu_lieshi_remaining: remaining, lieshiOwnerIndex: indexOfGeneral(state, owner) })
 }
 
 /** 刚烈（谋夏侯惇）：双方区域里所有可弃的牌 */

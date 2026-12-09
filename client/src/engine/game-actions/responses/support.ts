@@ -16,7 +16,16 @@ import { randomInt } from '../../rng'
 import { continueEndPhase } from '../../turn-manager'
 import { askChooseTarget, drawForGeneral, mingdianCandidates } from '../damage'
 import { pindianStartWithCard } from '../pindian'
-import { applyFieldMove, applyShize, askJibianIfNeeded, canHuiyunUse, finishGezhiDiscard, markBasicUsed, performSkillJudge, pushFieldMoveCardPick, pushFieldMoveDest, pushGezhiGive, recastAllHand, resolveMingdian, startGezhi, swapSeats, useVirtualSlash } from '../index'
+import { canHuiyunUse, startGezhi } from '../response-impls'
+import { applyFieldMove } from '../base'
+import { applyShize } from '../skill-core'
+import { askJibianIfNeeded } from '../pindian'
+import { finishGezhiDiscard, pushGezhiGive } from '../skill-asks'
+import { markBasicUsed, swapSeats, useVirtualSlash } from '../card-play-tail'
+import { performSkillJudge } from '../judge'
+import { pushFieldMoveCardPick, pushFieldMoveDest } from '../respond-tail'
+import { recastAllHand } from '../respond'
+import { resolveMingdian } from '../skill-resolve'
 import { askPickCard, expEquipCount } from '../responses/shared'
 import { BasicCardName } from 'sgsoffline-shared'
 export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
@@ -192,12 +201,12 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
                     skillId: 'lusu_jing_tamo', skillName: '榻谟',
                     description: `选择与【${getGeneralName(chosen)}】换位的角色`,
                     candidateIndices: expAliveIdx(state, g => g !== chosen),
-                    tamoStage: 2, tamoPartnerIndex: state.generals.indexOf(chosen),
+                    tamoStage: 2, lusu_jing_tamo_partnerIndex: state.generals.indexOf(chosen),
                 },
             })
             return
         }
-        const partner = state.generals[ctx.tamoPartnerIndex as number]
+        const partner = state.generals[ctx.lusu_jing_tamo_partnerIndex as number]
         if (partner && partner !== chosen) {
             swapSeats(state, partner, chosen)
             addLog(state, `【榻谟】：【${getGeneralName(partner)}】与【${getGeneralName(chosen)}】交换座次`)
@@ -296,8 +305,8 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const hyTarget = state.generals[ctx.huiyunTargetIndex as number]
-        const hyShown = ctx.huiyunShownCardId as string | undefined
+        const hyTarget = state.generals[ctx.huban_huiyun_targetIndex as number]
+        const hyShown = ctx.huban_huiyun_shownCardId as string | undefined
         if (!hyTarget?.alive || !action) return
         const hyRound = currentRound(state)
         general.huiyunUsedRound = { ...(general.huiyunUsedRound ?? {}), [action]: hyRound }
@@ -319,7 +328,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
                         description: '可以使用你展示的那张牌',
                         candidateCardIds: [hyShownCard.id],
                         huiyunOwnerIndex: state.generals.indexOf(general),
-                        huiyunRecastAll: true,
+                        huban_huiyun_recastAll: true,
                     },
                 })
             } else {
@@ -340,7 +349,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
                         candidateCardIds: hyUsable.map(c => c.id),
                         huiyunOwnerIndex: state.generals.indexOf(general),
                         huiyunRecastShown: true,
-                        huiyunShownCardId: hyShown,
+                        huban_huiyun_shownCardId: hyShown,
                     },
                 })
             } else if (hyShown) {
@@ -388,7 +397,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         const owner = state.generals[ctx.fumanOwnerIndex as number]
-        const card = general.hand.find(c => c.id === ctx.fumanCardId)
+        const card = general.hand.find(c => c.id === ctx.mazhong_fuman_cardId)
         const targetIdx = data.targetIndex as number | undefined
         const wantUse = action !== 'decline' && !!card
         // 目标先校验再改状态：返回 error 时不能已经动过队列。
@@ -572,7 +581,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
         const targetUser = state.generals[(ctx.chenyaTargetIndex as number) ?? -1]
-        const x = (ctx.chenyaX as number) ?? 0
+        const x = (ctx.wanghun_zu_chenya_nameLength as number) ?? 0
         if (!targetUser?.alive || x <= 0) return
         const candidates = targetUser.hand.filter(c => cardNameLength(c) === x)
         if (candidates.length === 0) return
@@ -583,7 +592,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             count: candidates.length,
             mode: 'recast',
             candidateCardIds: candidates.map(c => c.id),
-            extra: { chenyaX: x },
+            extra: { wanghun_zu_chenya_nameLength: x },
         })
         return
     },
@@ -613,7 +622,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             '选择一张牌当作基本牌使用', {
             count: 1,
             mode: 'discard',
-            extra: { fuxunConvertName: action },
+            extra: { wanghun_zu_fuxun_convertName: action },
         })
         return
     },
@@ -697,7 +706,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         if (targetIdx === undefined) return
         const target = state.generals[targetIdx]
         if (!target?.alive) return
-        const costId = ctx.fuxunCostCardId as string | undefined
+        const costId = ctx.wanghun_zu_fuxun_costCardId as string | undefined
         state.pendingResponseQueue.shift()
         const cost = costId ? general.hand.find(c => c.id === costId) : undefined
         if (!cost) {
@@ -731,7 +740,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             `交给【${getGeneralName(target)}】一张手牌`, {
             count: 1,
             mode: 'give',
-            extra: { fuxunGiveToIndex: targetIdx, exactCount: true },
+            extra: { wanghun_zu_fuxun_giveToIndex: targetIdx, exactCount: true },
         })
         return
     },
@@ -773,7 +782,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             return { error: '请选择要移动的牌' }
         }
         const srcIdx = ctx.zundiMoveSource
-        const destIdx = ctx.zundiMoveDest
+        const destIdx = ctx.cuiyan_zundi_moveDest
         state.pendingResponseQueue.shift()
         if (srcIdx === undefined || destIdx === undefined) return
         if (!applyFieldMove(state, general, srcIdx, destIdx, cardId, '尊嫡')) {
@@ -790,7 +799,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             ?? (data.cardId ? [data.cardId as string] : []))]
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
-        const x = (ctx.chenyaX as number) ?? 0
+        const x = (ctx.wanghun_zu_chenya_nameLength as number) ?? 0
         const picked: Card[] = []
         for (const id of ids) {
             const card = general.hand.find(c => c.id === id)
@@ -822,7 +831,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         }
         const card = general.hand.find(c => c.id === ids[0])
         if (!card) return { error: '请选择一张手牌' }
-        const name = ctx.fuxunConvertName as string
+        const name = ctx.wanghun_zu_fuxun_convertName as string
         if (name === 'wine') {
             state.pendingResponseQueue.shift()
             general.hand.splice(general.hand.indexOf(card), 1)
@@ -854,7 +863,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         }
         state.pendingResponseQueue.shift()
         askChooseTarget(state, general, 'wanghun_zu_fuxun_slash_target', '抚循',
-            '选择【杀】的目标（受距离限制）', candidates, { fuxunCostCardId: card.id })
+            '选择【杀】的目标（受距离限制）', candidates, { wanghun_zu_fuxun_costCardId: card.id })
         return
     },
 
@@ -866,7 +875,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
         const card = general.hand.find(c => c.id === ids[0])
-        const to = state.generals[(ctx.fuxunGiveToIndex as number) ?? -1]
+        const to = state.generals[(ctx.wanghun_zu_fuxun_giveToIndex as number) ?? -1]
         if (!card || !to?.alive) return { error: '请选择一张手牌' }
         general.hand.splice(general.hand.indexOf(card), 1)
         to.hand.push(card)

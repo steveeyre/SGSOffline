@@ -44,7 +44,10 @@
         "report:strength": "node scripts/run-engine-checks.mjs checks/engine/_strength-report.ts",
         "budget": "node scripts/check-budget.mjs",
         "budget:perf": "node scripts/check-perf.mjs",
-        "preview": "vite preview"
+        "preview": "vite preview",
+        "map:ctx": "node scripts/audit/context-map.mjs",
+        "map:ctx:tax": "node scripts/audit/context-taxonomy.mjs",
+        "map:ctx:stage": "node scripts/audit/context-stages.mjs"
     },
     "dependencies": {
         "react": "^18.3.1",

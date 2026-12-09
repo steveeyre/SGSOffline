@@ -6,7 +6,7 @@ import { aiAct, aiOwnsPending, aiRespond } from '../../src/engine/local-ai'
 import { checkAndOpenNegateWindow, exportJianmieColors, importJianmieColors, negateWindowTimeout, processAutoExecutePending } from '../../src/engine/game-actions'
 import { resumeStalledTurn } from '../../src/engine/turn-manager'
 import { getRandomCursor, random, setRandomCursor, setRandomSeed } from '../../src/engine/rng'
-import { getLocalState, hasResumeSave, rematchLocalMatch, resumeLocalMatch, RESUME_KEY } from '../../src/engine/local-dispatch'
+import { getLocalState, hasResumeSave, rematchLocalMatch, resumeLocalMatch, RESUME_KEY, RESUME_VERSION } from '../../src/engine/local-dispatch'
 import { exportMemory, knownHand, rememberCards } from '../../src/engine/ai-memory'
 import { useGameStore } from '../../src/store/gameStore'
 import { check, finishChecks } from '../harness'
@@ -99,7 +99,7 @@ const finished = drive(restored, 60000)
 check('恢复后的局面能继续打完', finished, `${restored.phase} round=${restored.roundState?.roundNumber}`)
 
 const save = {
-    version: 1,
+    version: RESUME_VERSION,
     savedAt: Date.now(),
     seed: SEED,
     cursor: cursorAtSave,

@@ -68,7 +68,7 @@ export function maybeWangchenAnranStart(state: GameState, general: GeneralInstan
         context: {
             skillId: 'wangchen_zu_anran',
             skillName: '岸然',
-            anranKind: 'start',
+            wangchen_zu_anran_kind: 'start',
             description: `岸然（第${x}次）：①你摸${x}张牌；②令至多${x}名角色各摸一张牌（以此法摸到的牌本回合不能使用）`,
             options: [
                 { action: 'anran_self', label: `自己摸${x}张` },
@@ -94,7 +94,7 @@ export function maybeWangchenAnranDamage(state: GameState, target: GeneralInstan
         context: {
             skillId: 'wangchen_zu_anran',
             skillName: '岸然',
-            anranKind: 'damage',
+            wangchen_zu_anran_kind: 'damage',
             description: `岸然（第${x}次）：①你摸${x}张牌；②令至多${x}名角色各摸一张牌（以此法摸到的牌本回合不能使用）`,
             options: [
                 { action: 'anran_self', label: `自己摸${x}张` },
@@ -111,7 +111,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangchen_zu_anran', 
     const action = String(data.action ?? 'decline')
     // 只有「出牌阶段开始时」的询问结算完才把出牌阶段续上；
     // 「受到伤害后」的询问发生在别人的回合/结束阶段，续出牌阶段会让回合流程重跑（seed 1004 的卡死）。
-    const kind = String((pending.context as Record<string, unknown> | undefined)?.anranKind ?? 'start')
+    const kind = String((pending.context as Record<string, unknown> | undefined)?.wangchen_zu_anran_kind ?? 'start')
     if (action === 'decline') {
         if (kind === 'start') deps.resumeActionPhase(state, general)
         return

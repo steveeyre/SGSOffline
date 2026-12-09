@@ -5,7 +5,7 @@
  * （位置落在评鉴之后、遗计之前）。三个要点原样保留：
  *   - 每 1 点伤害一次（`amount` 次入队；`amount` 为 0 时只写日志不入队，原代码就是这样）；
  *   - 来源区域必须至少有一张牌，否则整段跳过；
- *   - 界司马懿持有【藏器】时，同一询问改用藏器文案并带 `cangqiUpgrade`。
+ *   - 界司马懿持有【藏器】时，同一询问改用藏器文案并带 `simayi_jing_cangqi_upgradeOwnerIndex`。
  */
 import { ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
@@ -31,7 +31,7 @@ registerDamageAftershock('afterDamageAliveAsk', 10, ({ state, attacker, target, 
                     ? `获得【${getGeneralName(attacker)}】的一张牌并修改一次“矫诏”（第${fi + 1}/${amount}次）`
                     : `获取【${getGeneralName(attacker)}】的一张牌（第${fi + 1}/${amount}次）`,
                 sourceGeneralIndex: state.generals.indexOf(attacker),
-                cangqiUpgrade: cangqiOwner,
+                simayi_jing_cangqi_upgradeOwnerIndex: cangqiOwner,
             },
         })
     }

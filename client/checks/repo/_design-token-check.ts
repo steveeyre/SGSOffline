@@ -9,7 +9,9 @@
  *  1. 除 `styles/tokens.css` 外，任何 CSS 不得出现裸 hex（data URI 与注释不算）；
  *  2. `font-size` 只能用 7 阶 token、`--text-num`（10px 牌点例外）或相对单位；
  *  3. `tokens.css` 必须定义完整的字号阶与色阶骨架，防止有人删掉 token 后
- *     组件 fallback 成透明色。
+ *     组件 fallback 成透明色；
+ *  4. `transition` / `animation` 的时长只能取 `--t0..--t9`（零时长写法除外），
+ *     防止"同样的悬停有的快有的慢"再次长回来。
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
@@ -106,4 +108,53 @@ for (const file of cssFiles) {
 }
 check('引用的 token 都在 tokens.css 里定义过', undefinedRefs.length === 0, undefinedRefs.slice(0, 10))
 
-finishChecks()
+// ── 5. 动效时长只取 --t0..--t9（零时长写法除外）──────────────────
+// 改造前 transition / animation 里散着 30 多种时长（0.12s 0.16s 0.18s 0.9s 1.35s ……），
+// 症状是"同样的悬停，有的快有的慢"，肉眼很难归因到具体那一行。
+// 允许的字面值只有 0s / 0ms / 0.01ms（后者是 prefers-reduced-motion 的惯用写法）。
+const badMotion: string[] = []
+for (const file of cssFiles) {
+    if (file === tokensPath) continue
+    stripComments(readFileSync(file, 'utf8'))
+        .split('\n')
+        .forEach((line, i) => {
+            if (!/^\s*(transition|animation)[\w-]*\s*:/.test(line)) return
+            for (const m of line.matchAll(/(?<![\w-])(\d+(?:\.\d+)?)(ms|s)\b/g)) {
+                const ms = m[2] === 'ms' ? Number(m[1]) : Number(m[1]) * 1000
+                if (ms <= 0.05) continue
+                badMotion.push(`${rel(file)}:${i + 1}  ${m[0]}`)
+            }
+        })
+}
+check('动效时长统一走 --t0..--t9', badMotion.length === 0, badMotion.slice(0, 10))
+
+// ── 6. 动效阶与缓动曲线齐备 ──────────────────────────────────────
+const REQUIRED_MOTION = [
+    't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9',
+    'ease-out', 'ease-spring', 'ease-inout',
+]
+const missingMotion = REQUIRED_MOTION.filter((n) => !tokenDefs.has(n))
+check('tokens.css 的动效阶与缓动曲线齐备', missingMotion.length === 0, missingMotion)
+
+// ── 7. JS 侧节奏表与 tokens.css 同源 ────────────────────────────
+// CSS 的 var() 进不了 JS，WAAPI 也不吃 var()，所以 fx/ease.ts 里复制了一份数值。
+// 复制就会漂移：这里逐项比对，改了一边不改另一边直接失败。
+const easeSrc = readFileSync(join(srcRoot, 'fx/ease.ts'), 'utf8')
+const tokenVal = (name: string) => tokensSrc.match(new RegExp(`--${name}\\s*:\\s*([^;]+);`))?.[1].trim()
+const drift: string[] = []
+
+for (let i = 0; i <= 9; i++) {
+    const key = `t${i}`
+    const js = easeSrc.match(new RegExp(`\\b${key}\\s*:\\s*(\\d+)`))?.[1]
+    const css = tokenVal(key)?.replace('ms', '')
+    if (!js || js !== css) drift.push(`--${key}: css=${css} js=${js}`)
+}
+
+for (const [alias, token] of [['deal', 'ease-spring'], ['move', 'ease-inout'], ['out', 'ease-out']] as const) {
+    const js = easeSrc.match(new RegExp(`${alias}\\s*:\\s*'([^']+)'`))?.[1]
+    const css = tokenVal(token)
+    if (!js || js !== css) drift.push(`EASE.${alias}: css=${css} js=${js}`)
+}
+check('fx/ease.ts 与 tokens.css 的动效节奏同源', drift.length === 0, drift)
+
+finishChecks('设计 token 检查')

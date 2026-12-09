@@ -307,7 +307,7 @@ export function runTurnStart(state: GameState): void {
     general.luechengSlashIds = []
     general.luechengTarget = undefined
     general.luechengTurn = undefined
-    general.manwangStep = 0
+    general.menghuo_sp_manwang_step = 0
     general.panqinDiscardIds = []
     general.panqinPhaseKey = undefined
     // 佐练的额度是「每个出牌阶段」，重置在 beginActionPhase（回合开始这里清会让额外出牌阶段拿不到第二次）
@@ -427,9 +427,9 @@ export function runTurnStart(state: GameState): void {
     general.onlySelfTargetPhase = false
 
     // 星卜（谯周）：上回合亮出红牌数对应的效果，在自己的下个回合开始时生效
-    if (general.xingbuMode) {
-        const mode = general.xingbuMode
-        general.xingbuMode = undefined
+    if (general.qiaozhou_xingbu_mode) {
+        const mode = general.qiaozhou_xingbu_mode
+        general.qiaozhou_xingbu_mode = undefined
         if (mode === 'three') {
             general.drawPhaseBonus = (general.drawPhaseBonus ?? 0) + 2
             general.slashLimitDelta = (general.slashLimitDelta ?? 0) + 1
@@ -618,7 +618,7 @@ export function runTurnStart(state: GameState): void {
                 candidateCardIds: yjCandidates,
                 allowEquip: true,
                 xiaoguoTargetIndex: state.generals.indexOf(general),
-                xiaoguoJie: true,
+                yuejin_xiaoguo_areaPick: true,
             },
         })
         addLog(state, `【${getGeneralName(yj)}】可发动【骁果】`)
@@ -1043,7 +1043,7 @@ export function runTurnStart(state: GameState): void {
                 skillId: 'zhangfei_tishen',
                 skillName: '替身',
                 description: `将体力回复至${general.maxHp}点，并摸${tsRecover}张牌`,
-                tishenRecover: tsRecover,
+                zhangfei_tishen_recoverCount: tsRecover,
             },
         })
         addLog(state, `【${name}】可发动【替身】`)
@@ -1235,7 +1235,6 @@ export function triggerFrontFlipSkills(state: GameState, general: GeneralInstanc
                     skillId: 'chenqun_faen', skillName: '法恩',
                     description: `令【${nm}】摸一张牌`,
                     faenTargetIndex: state.generals.indexOf(general),
-                    aiConfirm: true,
                 },
             })
         }
@@ -1247,7 +1246,6 @@ export function triggerFrontFlipSkills(state: GameState, general: GeneralInstanc
             context: {
                 skillId: 'caoren_mou_jiewei_front', skillName: '解围',
                 description: `摸${general.armorPoints ?? 0}张牌（等同护甲值），可以弃置一张牌，然后移动场上的一张牌`,
-                aiConfirm: true,
             },
         })
     }

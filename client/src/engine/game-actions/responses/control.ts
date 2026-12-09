@@ -15,7 +15,12 @@ import { cardNameLength } from '../../card-name-length'
 import { getAttackRange, getHandLimit } from '../../game-state'
 import { enterDiscardPhaseOrSkip } from '../../turn-manager'
 import { drawForGeneral, loseHp } from '../damage'
-import { applyFieldMove, applyKaigongSwap, dispatchCardUse, flipGeneral, gainRandomCardFrom, putDelayedTrickAs, runQiuxinTrick, useVirtualSlash } from '../index'
+import { applyFieldMove } from '../base'
+import { applyKaigongSwap } from '../skill-core'
+import { dispatchCardUse, gainRandomCardFrom } from '../card-play'
+import { flipGeneral, putDelayedTrickAs } from '../respond-tail'
+import { runQiuxinTrick } from '../skill-resolve'
+import { useVirtualSlash } from '../card-play-tail'
 import { expEquipCount } from '../responses/shared'
 import { Card, EquipSlot, ResponseType, TrickCardName } from 'sgsoffline-shared'
 
@@ -111,7 +116,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const count = (ctx.junxingCount as number) ?? 1
+        const count = (ctx.manchong_junxing_count as number) ?? 1
         if (action === 'flip') {
             flipGeneral(state, general, '峻刑')
             const drawn = drawForGeneral(state, general, count)
@@ -244,8 +249,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
                     { action: 'discard', label: `弃置${canDiscard}张牌，失去1点体力` },
                     { action: 'flip', label: `翻面，摸${picked.length}张牌` },
                 ],
-                junxingCount: picked.length,
-                junxingOwnerIndex: state.generals.indexOf(general),
+                manchong_junxing_count: picked.length,
             },
         })
         addLog(state, `【${getGeneralName(general)}】【峻刑】弃置${picked.length}张手牌`)
@@ -481,7 +485,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
         const targetUser = state.generals[(ctx.chenyaTargetIndex as number) ?? -1]
-        const x = (ctx.chenyaX as number) ?? 0
+        const x = (ctx.wanghun_zu_chenya_nameLength as number) ?? 0
         if (!targetUser?.alive || x <= 0) return
         const candidates = targetUser.hand.filter(c => cardNameLength(c) === x)
         if (candidates.length === 0) return
@@ -492,7 +496,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             count: candidates.length,
             mode: 'recast',
             candidateCardIds: candidates.map(c => c.id),
-            extra: { chenyaX: x },
+            extra: { wanghun_zu_chenya_nameLength: x },
         })
         return
     },
@@ -501,7 +505,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const owner = state.generals[(ctx.qiuxinOwnerIndex as number) ?? -1]
+        const owner = state.generals[(ctx.wanglun_zu_qiuxin_ownerIndex as number) ?? -1]
         if (!owner?.alive) return
         if (action !== 'qiuxin_slash' && action !== 'qiuxin_trick') return
         owner.qiuxinTargetIndex = indexOfGeneral(state, general)
@@ -546,7 +550,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
                     { action: 'qiuxin_slash', label: '【杀】' },
                     { action: 'qiuxin_trick', label: '普通锦囊牌' },
                 ],
-                qiuxinOwnerIndex: indexOfGeneral(state, general),
+                wanglun_zu_qiuxin_ownerIndex: indexOfGeneral(state, general),
             },
         })
         addLog(state, `【${getGeneralName(general)}】【求心】令【${getGeneralName(target)}】选择牌类型`)
@@ -561,7 +565,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             ?? (data.cardId ? [data.cardId as string] : []))]
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
-        const x = (ctx.chenyaX as number) ?? 0
+        const x = (ctx.wanghun_zu_chenya_nameLength as number) ?? 0
         const picked: Card[] = []
         for (const id of ids) {
             const card = general.hand.find(c => c.id === id)
@@ -593,7 +597,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             return { error: '请选择要移动的牌' }
         }
         const srcIdx = ctx.qiaobianMoveSource
-        const destIdx = ctx.qiaobianMoveDest
+        const destIdx = ctx.zhanghe_jing_qiaobian_moveDest
         state.pendingResponseQueue.shift()
         if (srcIdx !== undefined && destIdx !== undefined) {
             applyFieldMove(state, general, srcIdx, destIdx, cardId, '巧变')
@@ -662,8 +666,8 @@ export function resolveSankuang(state: GameState, owner: GeneralInstance, target
                 sankuangOwnerIndex: state.generals.indexOf(owner),
                 sankuangTargetIndex: targetIdx,
                 sankuangMin: minCount,
-                sankuangPreHand: preHand,
-                sankuangX: x,
+                xunchen_zu_sankuang_preHandCount: preHand,
+                xunchen_zu_sankuang_givenCardCount: x,
                 sankuangCardId: usedId,
             },
         })

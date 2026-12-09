@@ -55,14 +55,14 @@ const findDuel = (state: any) =>
     if (duel) {
         const dctx = pendingCtx(duel)
         check('乘变：决斗带手牌当【杀】的次数上限（各自手牌数的一半）',
-            dctx.chengbian === true && Array.isArray(dctx.chengbianCaps)
+            dctx.liubei_sp_chengbian_active === true && Array.isArray(dctx.chengbianCaps)
             && dctx.chengbianCaps.every((n: number) => Number.isInteger(n) && n >= 0),
             dctx.chengbianCaps)
         check('乘变：决斗由对方先响应', duel.targetGeneralIndex === 0, duel.targetGeneralIndex)
         // 对方用手牌当【杀】打出
         const foeHand = foe.hand.length
         const useCard = foe.hand[0]
-        handleRespond(s, AI_PLAYER_ID, { action: 'chengbian', cardId: useCard.id } as any)
+        handleRespond(s, AI_PLAYER_ID, { action: 'liubei_sp_chengbian_active', cardId: useCard.id } as any)
         check('乘变：手牌当【杀】打出后手牌减少', foe.hand.length === foeHand - 1, foe.hand.length)
         const duel2 = findDuel(s)
         check('乘变：打出后轮到刘备响应', !!duel2 && duel2.targetGeneralIndex === 3, queue(s))

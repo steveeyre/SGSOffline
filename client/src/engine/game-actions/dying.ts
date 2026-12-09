@@ -422,7 +422,6 @@ export function handleDeath(
                     type: ResponseType.LANDLORD_REWARD,
                     targetGeneralIndex: state.generals.indexOf(survivor),
                     context: {
-                        killedName: tgtName,
                         options: ['draw', 'recover'],
                     },
                 })
@@ -441,9 +440,7 @@ export function handleDeath(
                 type: ResponseType.LANDLORD_REWARD,
                 targetGeneralIndex: state.generals.indexOf(survivor),
                 context: {
-                    killedName: tgtName,
                     options: ['draw', 'recover'],
-                    pairReward: true,
                 },
             })
             addLog(state, `【${getGeneralName(survivor)}】因同阵营阵亡，可选择摸两张牌或回复1点体力`)

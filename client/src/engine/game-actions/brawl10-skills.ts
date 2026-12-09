@@ -190,14 +190,14 @@ export function maybeLiwanLiandui(
     if (hasSkill(user, 'liwan_liandui') && prevUserIndex !== userIdx) {
         askSkill(state, user, 'liwan_liandui', '联对',
             `令上一张牌的使用者【${getGeneralName(prev)}】摸两张牌`,
-            { lianduiTargetIndex: prevUserIndex })
+            { liwan_liandui_targetIndex: prevUserIndex })
         addLog(state, `【${getGeneralName(user)}】可发动【联对】`)
         return
     }
     if (prevUserIndex !== userIdx && hasSkill(prev, 'liwan_liandui')) {
         askSkill(state, user, 'liwan_liandui', '联对',
             `令【${getGeneralName(prev)}】摸两张牌`,
-            { lianduiTargetIndex: prevUserIndex })
+            { liwan_liandui_targetIndex: prevUserIndex })
         addLog(state, `【${getGeneralName(user)}】可发动【联对】`)
     }
 }
@@ -205,7 +205,7 @@ export function maybeLiwanLiandui(
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liwan_liandui', ((state, _general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const target = state.generals[ctxOf(pending).lianduiTargetIndex ?? -1]
+    const target = state.generals[ctxOf(pending).liwan_liandui_targetIndex ?? -1]
     if (!target?.alive) return
     const got = draw(state, target, 2)
     addLog(state, `【联对】：【${getGeneralName(target)}】摸${got}张牌`)
@@ -228,7 +228,6 @@ export function maybeLiwanBiejunGive(state: GameState, active: GeneralInstance):
             skillId: 'liwan_biejun', skillName: '别君',
             description: `交给【${getGeneralName(holder)}】一张手牌`,
             biejunOwnerIndex: indexOfGeneral(state, holder),
-            biejunGive: true,
         },
     })
     addLog(state, `【${getGeneralName(holder)}】【别君】：【${getGeneralName(active)}】可交给其一张手牌`)
@@ -385,7 +384,7 @@ export function maybeChenqunShiDingpinTurnEnd(state: GameState, _ending: General
     const candidates = counts.filter(c => c.n === max).map(c => c.i)
     askChooseTarget(state, holder, 'chenqun_shi_dingpin', '定品',
         `令本回合失去牌最多（${max}张）的一名角色摸两张牌`, candidates,
-        { dingpinShiPick: true })
+        {})
     addLog(state, `【${getGeneralName(holder)}】可发动【定品】`)
 }
 

@@ -136,6 +136,8 @@ export function runZhendanSkill(
 /**
  * 强易（斗地主地主技）：获得一名其他角色的一张手牌，然后交给其一张牌。
  *
+ * 文本为“整局游戏每个角色限一次”，即**对每名其他角色各一次**，不是整局只发一次：
+ * 按目标座位记 `qiangyiUsedSeats`，同一目标重复发动报错，换目标仍可发动。
  * 已迁移到技能注册表：switch 里的 case 与注册表指向同一个函数，
  * 两条路径共用一份实现，行为不可能漂移。
  */
@@ -147,10 +149,13 @@ export function runQiangyiSkill(
 ): { error: string } | void {
     if (!hasSkill(general, 'doudizhu_qiangyi')) return { error: '你没有此技能' }
     if (state.mode !== GameMode.DOUDIZHU) return { error: '【强易】仅在斗地主模式可用' }
-    if (general.usedLimitedSkills.includes('doudizhu_qiangyi')) return { error: '此限定技已使用' }
-    const qyTarget = targets.find(t => t !== general && t.hand.length > 0)
-    if (!qyTarget) return { error: '请选择一名有手牌的其他角色' }
-    general.usedLimitedSkills.push('doudizhu_qiangyi')
+    const qyTarget = targets.find(t => t !== general)
+    if (!qyTarget) return { error: '请选择一名其他角色' }
+    if (!qyTarget.alive) return { error: '目标无效' }
+    if (qyTarget.hand.length === 0) return { error: '该角色没有手牌' }
+    const qySeat = state.generals.indexOf(qyTarget)
+    if ((general.qiangyiUsedSeats ?? []).includes(qySeat)) return { error: '对这名角色已使用过【强易】' }
+    general.qiangyiUsedSeats = [...(general.qiangyiUsedSeats ?? []), qySeat]
     const qyTaken = qyTarget.hand.splice(randomInt(qyTarget.hand.length), 1)[0]
     general.hand.push(qyTaken)
     addLog(state, `【${name}】发动【强易】，获得【${getGeneralName(qyTarget)}】的${cardFullName(qyTaken)}`)
@@ -158,7 +163,7 @@ export function runQiangyiSkill(
         type: ResponseType.SKILL_GIVE_CARDS,
         targetGeneralIndex: state.generals.indexOf(general),
         context: {
-            toIndex: state.generals.indexOf(qyTarget),
+            toIndex: qySeat,
             count: 1,
             skillName: '强易',
             mandatory: true,
@@ -200,7 +205,6 @@ export function runFanJianSkill(
         context: {
             fanjianUserIndex: state.generals.indexOf(general),
             fanjianSuit: givenCard.suit,
-            fanjianCardId: givenCard.id,
         },
     })
 }
@@ -560,7 +564,7 @@ export function useCaseGanningShenPoxi(a: SkillUseCaseArgs): { error: string } |
             description: '弃置你与其手牌中至多四张不同花色的牌（不选则不弃）',
             count: 4, mode: 'discard',
             candidateCardIds: [...pxTarget.hand, ...general.hand].map(c => c.id),
-            poxiTargetIndex: state.generals.indexOf(pxTarget),
+            ganning_shen_poxi_targetIndex: state.generals.indexOf(pxTarget),
         },
     })
     return
@@ -576,7 +580,7 @@ export function resolveGanningShenPoxiPick(
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
-    const target = state.generals[ctx.poxiTargetIndex as number]
+    const target = state.generals[ctx.ganning_shen_poxi_targetIndex as number]
     if (!target?.alive) {
         state.pendingResponseQueue.shift()
         return
@@ -814,7 +818,7 @@ export function useCaseFeiyiYanru(a: SkillUseCaseArgs): { error: string } | void
     }
     askPickCard(state, general, 'feiyi_yanru_discard', '晏如',
         `弃置至少${minDiscard}张手牌（当前${total}张）`,
-        { count: total, mode: 'discard', extra: { yanruMin: minDiscard, yanruDrawAfter: !yanruOdd } })
+        { count: total, mode: 'discard', extra: { yanruMin: minDiscard, feiyi_yanru_drawAfter: !yanruOdd } })
     return
 }
 
@@ -986,7 +990,7 @@ export function confirmXushuJianyanKind(
     if (jyCandidates.length === 0) return
     askChooseTarget(state, targetGeneral, 'xushu_jianyan_target', '荐言',
         `令一名角色获得${cardFullName(jyCard)}`, jyCandidates,
-        { xushuJianyanCardId: jyCard.id, mandatory: true })
+        { xushu_jianyan_cardId: jyCard.id, mandatory: true })
     return
 }
 
@@ -1000,7 +1004,7 @@ export function respondXushuJianyanTarget(
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const jyCardId = ctx.xushuJianyanCardId as string | undefined
+    const jyCardId = ctx.xushu_jianyan_cardId as string | undefined
     const jyIndex = jyCardId ? state.deck.findIndex(c => c.id === jyCardId) : -1
     if (jyIndex < 0) return
     const jyCandidates = (ctx.candidateIndices as number[]) ?? []
@@ -1163,9 +1167,9 @@ export function useCaseHubanHuiyun(a: SkillUseCaseArgs): { error: string } | voi
     if (!hyCard) return { error: '【晖云】须使用一张手牌' }
     const hyIdx = general.hand.indexOf(hyCard)
     general.huiyunTurn = state.turnSerial
-    general.huiyunTargetIndex = state.generals.indexOf(hyTarget)
+    general.huban_huiyun_targetIndex = state.generals.indexOf(hyTarget)
     general.huiyunPending = true
-    general.huiyunShownCardId = undefined
+    general.huban_huiyun_shownCardId = undefined
     const hyConverted: Card = {
         ...hyCard, name: TrickCardName.FIRE_ATTACK, category: CardCategory.TRICK,
         trickType: TrickType.INSTANT,
@@ -1509,7 +1513,7 @@ export function triggerQianliu(state: GameState, attacker: GeneralInstance, targ
         if (state.deck.length === 0 && !ensureDeck(state)) continue
         askSkill(state, ql, 'fuhuanghou_sp_qianliu', '潜流',
             '观看牌堆底的四张牌，以任意顺序置于牌堆顶或牌堆底；若花色各不相同，可以展示并获得之',
-            { qianliuTargetIndex: indexOfGeneral(state, target) }, false)
+            {}, false)
         addLog(state, `【${getGeneralName(ql)}】可发动【潜流】`)
     }
 }
@@ -1557,7 +1561,7 @@ export function maybeZhongxin(state: GameState, general: GeneralInstance, card: 
             description: `令一名其他角色获得${cardFullName(card)}并选择一项`,
             candidateIndices: others.map(({ idx }) => idx),
             zhongxinCardId: card.id,
-            zhongxinCardName: card.name,
+            zhangjiao_zhi_zhongxin_cardName: card.name,
             zhongxinChoices: choices,
         },
     })
@@ -1591,12 +1595,11 @@ export function maybeZhongyong(
         context: {
             skillId: isJie ? 'zhoucang_jie_zhongyong' : 'zhoucang_zhongyong',
             skillName: '忠勇',
-            zhongyongAll: isJie,
+            zhoucang_zhongyong_allCards: isJie,
             attackCardId: attackCard?.id,
             attackCardLabel: attackCard ? cardFullName(attackCard) : undefined,
             dodgeCardIds: dodgeCards.map(c => c.id),
             dodgeCardLabel: dodgeCards.length > 0 ? cardFullName(dodgeCards[0]) : undefined,
-            zhongyongTargetIndex: targetIdx,
         },
     })
 }
@@ -2074,7 +2077,7 @@ export function maybeDanyi(state: GameState, general: GeneralInstance, targets: 
     const shared = now.filter(i => prev.includes(i)).length
     if (shared <= 0) return
     askSkill(state, general, 'xizheng_danyi', '耽意',
-        `与此前使用的上一张牌有${shared}个相同目标，摸${shared}张牌`, { danyiDraw: shared }, false)
+        `与此前使用的上一张牌有${shared}个相同目标，摸${shared}张牌`, { xizheng_danyi_drawCount: shared }, false)
     addLog(state, `【${getGeneralName(general)}】可发动【耽意】（${shared}个相同目标）`)
 }
 
@@ -2133,9 +2136,9 @@ export function maybeJueweiIncoming(state: GameState, user: GeneralInstance, car
 /** 绝围：重铸装备后，此牌结算结束时由玩家从原目标中选一名再次使用此牌 */
 function maybeJueweiRepeat(state: GameState, card: Card | undefined): void {
     if (!card) return
-    const owner = state.generals.find(g => g.jueweiRepeatCardId === card.id)
+    const owner = state.generals.find(g => g.lujing_zu_juewei_repeatCardId === card.id)
     if (!owner) return
-    owner.jueweiRepeatCardId = undefined
+    owner.lujing_zu_juewei_repeatCardId = undefined
     const stored = owner.jueweiRepeatTargets ?? []
     owner.jueweiRepeatTargets = undefined
     if (!owner.alive) return
@@ -2156,7 +2159,7 @@ function maybeJueweiRepeat(state: GameState, card: Card | undefined): void {
             skillId: 'lujing_zu_juewei_target', skillName: '绝围',
             description: `选择其中一个除你以外的目标，视为对其再次使用${cardFullName(card)}`,
             candidateIndices: candidates,
-            jueweiRepeatCardId: card.id,
+            lujing_zu_juewei_repeatCardId: card.id,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】【绝围】此牌结算结束，可选择一名原目标再次使用`)

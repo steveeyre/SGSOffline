@@ -35,14 +35,8 @@ const BARREL_IMPORTERS = new Set([
 ])
 
 /** 存量「响应表 → index」反向引用（拆分结算原语时逐个还掉） */
-const RESPONSE_BACK_IMPORTS = new Set([
-    'engine/game-actions/responses/card-advantage.ts',
-    'engine/game-actions/responses/control.ts',
-    'engine/game-actions/responses/defense.ts',
-    'engine/game-actions/responses/direct-damage.ts',
-    'engine/game-actions/responses/slash.ts',
-    'engine/game-actions/responses/support.ts',
-])
+// 2026-12-09：9 个本地实现搬进 response-impls.ts 后，responses/* 已无一处引用 index，白名单清空
+const RESPONSE_BACK_IMPORTS = new Set<string>([])
 
 const BARREL = 'engine/game-actions'
 const BARREL_INDEX = 'engine/game-actions/index'
@@ -415,12 +409,12 @@ check(
 // 实测 72 个名字里 63 个只是经 index 转手（原模块有定义），逐个改回原模块就能把这条回指拆掉。
 // 计数冻结，避免一边在拆一边又往里加。
 const BACK_IMPORT_NAME_CAP = new Map<string, number>([
-    ['engine/game-actions/responses/card-advantage.ts', 29],
-    ['engine/game-actions/responses/control.ts', 8],
-    ['engine/game-actions/responses/defense.ts', 3],
-    ['engine/game-actions/responses/direct-damage.ts', 3],
-    ['engine/game-actions/responses/slash.ts', 14],
-    ['engine/game-actions/responses/support.ts', 15],
+    ['engine/game-actions/responses/card-advantage.ts', 0],
+    ['engine/game-actions/responses/control.ts', 0],
+    ['engine/game-actions/responses/defense.ts', 0],
+    ['engine/game-actions/responses/direct-damage.ts', 0],
+    ['engine/game-actions/responses/slash.ts', 0],
+    ['engine/game-actions/responses/support.ts', 0],
 ])
 const backImportCounts = []
 for (const [rel, cap] of BACK_IMPORT_NAME_CAP) {
@@ -440,38 +434,37 @@ check(
 )
 for (const x of shrunk) console.log(`  提示 ${x.rel}: ${x.n} 个（上限 ${x.cap}），可以减少上限`)
 
-// ── H. 响应表不得直接 import 结算层（会翻转求值顺序，见 log §11）──
-// index 在模块体里就遍历 RESPONSE_TABLES 登记，依赖「响应表模块先于 index 求值」。
-// 一旦 responses/* 直接 import card-play / skill-core 这类结算层，环会换一条路径合拢，
-// 某些表在 index 求值时还是 undefined。这一条把「不许再改这个顺序」写成断言。
-const SETTLEMENT_MODULES = [
-    'card-play', 'card-play-tail', 'skill-core', 'skill-asks', 'respond', 'respond-tail',
-    'skill-resolve', 'pindian', 'judge', 'expansion-cards', 'card-use', 'options', 'auto-execute',
-]
-/** 存量直连（不属于本次改造路径，先冻结） */
-const RESPONSES_SETTLEMENT_ALLOWED = new Set([
-    'engine/game-actions/responses/support.ts#pindian',
-    'engine/game-actions/responses/direct-damage.ts#judge',
-    'engine/game-actions/responses/direct-damage.ts#damage-triggers',
-])
-const settlementOffenders = []
-for (const rel of [...files].sort()) {
-    if (!rel.startsWith('engine/game-actions/responses/')) continue
-    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
-    for (const m of src.matchAll(/from '\.\.\/([a-z0-9-]+)'/g)) {
-        const mod = m[1]
-        if (!SETTLEMENT_MODULES.includes(mod) && mod !== 'damage-triggers') continue
-        const key = `${rel}#${mod}`
-        if (!RESPONSES_SETTLEMENT_ALLOWED.has(key)) settlementOffenders.push(key)
-    }
+// ── H. 响应表的装配只在 initGameActions 里发生（见 log §13）──
+// 以前 index 在模块体里遍历 RESPONSE_TABLES 登记，于是「响应表模块先于 index 求值」成了隐性契约，
+// 一旦 responses/* 直连结算层，环换个方向合拢，某些表在 index 求值时还是 undefined（§11 的崩）。
+// 两段式之后装配挪到运行时，这条契约由下面两条断言守住；直接 import 结算层不再禁止。
+const wiringSrc = readFileSync(join(process.cwd(), 'src', 'engine/game-actions/index.ts'), 'utf8')
+const hookAt = wiringSrc.indexOf('onGameActionsInit(() => {')
+const hookEnd = hookAt < 0 ? -1 : wiringSrc.indexOf('\n})', hookAt)
+const insideHook = (needle: string): boolean => {
+    if (hookAt < 0 || hookEnd < 0) return false
+    const at = wiringSrc.indexOf(needle)
+    return at > hookAt && at < hookEnd
 }
+const once = (needle: string): boolean => wiringSrc.split(needle).length - 1 === 1
+const lifecycleSrc = readFileSync(join(process.cwd(), 'src', 'engine/game-actions/lifecycle.ts'), 'utf8')
 check(
-    '响应表没有新增对结算层的直连',
-    settlementOffenders.length === 0,
-    settlementOffenders.length === 0
-        ? undefined
-        : `${settlementOffenders.join('；')} → 会翻转模块求值顺序，让 RESPONSE_TABLES 在 index 里读到 undefined；`
-          + '结算函数仍从 ../index 取，或先把注册改成两段式（log §11）',
+    '响应表与技能包只在 onGameActionsInit 回调里注册',
+    insideHook('registerResponseTables(buildResponseTables())')
+    && insideHook('registerSkillPackages(SKILL_PACKAGE_DEPS)')
+    && once('registerResponseTables(buildResponseTables())')
+    && once('registerSkillPackages(SKILL_PACKAGE_DEPS)')
+    && lifecycleSrc.includes('export function initGameActions(): void {'),
+    '两处注册必须各出现一次、且只在 onGameActionsInit 回调里；回到模块体注册会重新引入求值顺序依赖（log §13）',
+)
+
+// 流派汇总表本身也必须在运行时拼：常量会在 responses 内部环里读到 undefined 并永久捕获
+const responsesIndexSrc = readFileSync(join(process.cwd(), 'src', 'engine/game-actions/responses/index.ts'), 'utf8')
+check(
+    '流派响应表只在运行时汇总',
+    responsesIndexSrc.includes('export function buildArchetypeResponseTables()')
+    && !/export const ARCHETYPE_RESPONSE_TABLES/.test(responsesIndexSrc),
+    'responses/index.ts 必须导出 buildArchetypeResponseTables() 函数，不能改回模块级常量（log §13）',
 )
 
 finishChecks('依赖方向检查')

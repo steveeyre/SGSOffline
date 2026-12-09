@@ -551,7 +551,7 @@ function useCaseJiangweiTiaoxin(a: SkillUseCaseArgs): { error: string } | void {
         targetGeneralIndex: state.generals.indexOf(target),
         context: {
             tiaoxinUserIndex: state.generals.indexOf(general),
-            tiaoxinCanSlash: rangeInfo.inRange,
+            jiangwei_tiaoxin_canSlash: rangeInfo.inRange,
         },
     })
     addLog(state, `【${name}】对【${getGeneralName(target)}】发动【挑衅】，请出一张【杀】或令其弃置你一张牌`)
@@ -1243,7 +1243,7 @@ function useCaseHuangquanJianji(a: SkillUseCaseArgs): { error: string } | void {
             skillName: '谏计',
             description: `是否使用刚摸到的${cardFullName(card)}`,
             jianjiCardId: card.id,
-            jianjiCanSlash: canSlash,
+            huangquan_jianji_canSlash: canSlash,
         },
     })
     return
@@ -1331,7 +1331,6 @@ function useCaseXunyouQice(a: SkillUseCaseArgs): { error: string } | void {
         targetGeneralIndex: state.generals.indexOf(general),
         context: {
             qiceTargetIndices: data.targetIndices ?? [],
-            qiceCostCount: cost.length,
         },
     })
     return
@@ -1359,7 +1358,6 @@ function useCaseXunyouZuQice(a: SkillUseCaseArgs): { error: string } | void {
         targetGeneralIndex: state.generals.indexOf(general),
         context: {
             qiceTargetIndices: data.targetIndices ?? [],
-            qiceCostCount: zqCost.length,
         },
     })
     return
@@ -1677,9 +1675,9 @@ function useCaseGongsunyuanHuaiyi(a: SkillUseCaseArgs): { error: string } | void
     const errHy = checkOncePerTurn('gongsunyuan_huaiyi')
     if (errHy) return errHy
     if (general.hand.length === 0) return { error: '没有手牌可展示' }
-    const hyRed = general.hand.filter(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
-    const hyBlack = general.hand.length - hyRed
-    if (hyRed === 0 || hyBlack === 0) return { error: '手牌须包含两种颜色' }
+    const gongsunyuan_huaiyi_redCount = general.hand.filter(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
+    const gongsunyuan_huaiyi_blackCount = general.hand.length - gongsunyuan_huaiyi_redCount
+    if (gongsunyuan_huaiyi_redCount === 0 || gongsunyuan_huaiyi_blackCount === 0) return { error: '手牌须包含两种颜色' }
     markUsed('gongsunyuan_huaiyi')
     addLog(state, `【${name}】发动【怀异】，展示${general.hand.length}张手牌`)
     markDaili(state, general, [...general.hand])
@@ -1689,10 +1687,10 @@ function useCaseGongsunyuanHuaiyi(a: SkillUseCaseArgs): { error: string } | void
         context: {
             skillId: 'gongsunyuan_huaiyi',
             skillName: '怀异',
-            description: `弃置一种颜色的所有手牌（红${hyRed}张 / 黑${hyBlack}张），然后获得等量其他角色的各一张牌`,
+            description: `弃置一种颜色的所有手牌（红${gongsunyuan_huaiyi_redCount}张 / 黑${gongsunyuan_huaiyi_blackCount}张），然后获得等量其他角色的各一张牌`,
             options: [
-                { action: 'red', label: `弃置所有红色手牌（${hyRed}张）` },
-                { action: 'black', label: `弃置所有黑色手牌（${hyBlack}张）` },
+                { action: 'red', label: `弃置所有红色手牌（${gongsunyuan_huaiyi_redCount}张）` },
+                { action: 'black', label: `弃置所有黑色手牌（${gongsunyuan_huaiyi_blackCount}张）` },
             ],
         },
     })
@@ -2570,7 +2568,7 @@ export function runManwangItem(state: GameState, general: GeneralInstance, step:
             targetGeneralIndex: state.generals.indexOf(general),
             context: {
                 skillId: 'menghuo_sp_manwang_item', skillName: '蛮王', autoExecute: true,
-                manwangStep: step + 1, manwangRemaining: remaining - 1,
+                menghuo_sp_manwang_step: step + 1, manwangRemaining: remaining - 1,
             },
         })
     }
@@ -2675,23 +2673,24 @@ export function triggerJianyuanChenya(state: GameState, skillUser: GeneralInstan
     if (!isActive) return
     const userIdx = indexOfGeneral(state, skillUser)
     if (userIdx < 0) return
-    const chenyaX = skillUser.hand.length
+    const wanghun_zu_chenya_nameLength = skillUser.hand.length
     const jianyuanX = skillUser.cardsUsedPhaseCount ?? 0
     for (const owner of state.generals) {
         if (!owner.alive) continue
         if (hasSkill(owner, 'wanghun_zu_chenya')
-            && chenyaX > 0
-            && skillUser.hand.some(c => cardNameLength(c) === chenyaX)) {
+            && wanghun_zu_chenya_nameLength > 0
+            && skillUser.hand.some(c => cardNameLength(c) === wanghun_zu_chenya_nameLength)) {
             askSkill(state, owner, 'wanghun_zu_chenya', '沉雅',
-                `令【${getGeneralName(skillUser)}】重铸任意张牌名字数为${chenyaX}的牌`,
-                { chenyaTargetIndex: userIdx, chenyaX }, false)
+                `令【${getGeneralName(skillUser)}】重铸任意张牌名字数为${wanghun_zu_chenya_nameLength}的牌`,
+                { chenyaTargetIndex: userIdx, wanghun_zu_chenya_nameLength }, false)
         }
         if (hasSkill(owner, 'wanglun_zu_jianyuan')
             && jianyuanX > 0
             && skillUser.hand.some(c => cardNameLength(c) === jianyuanX)) {
             askSkill(state, owner, 'wanglun_zu_jianyuan', '简远',
                 `令【${getGeneralName(skillUser)}】重铸任意张牌名字数为${jianyuanX}的牌`,
-                { chenyaTargetIndex: userIdx, chenyaX: jianyuanX }, false)
+                { chenyaTargetIndex: userIdx, wanghun_zu_chenya_nameLength: jianyuanX }, false)
         }
     }
 }
+

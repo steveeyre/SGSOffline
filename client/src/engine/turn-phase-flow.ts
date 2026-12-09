@@ -189,7 +189,6 @@ export function runDrawPhase(
                     skillName: '好施',
                     description: '多摸两张牌；若手牌大于5，将一半（向下取整）交给手牌最少的一名其他角色',
                     skipAction,
-                    aiConfirm: true,
                 },
             })
             return
@@ -375,7 +374,6 @@ export function runDrawPhaseEndSkills(
                 skillName: '双雄',
                 description: '弃置一张牌，本回合与弃置牌颜色不同的手牌可当【决斗】使用',
                 skipAction,
-                aiConfirm: true,
             },
         })
         return true

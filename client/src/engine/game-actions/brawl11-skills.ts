@@ -42,9 +42,9 @@ export function maybeMadaiXingYinfeng(
                 { action: 'noHeal', label: '令伤害来源与受伤角色本回合无法回复体力' },
                 { action: 'maxHp', label: '受伤角色获得此伤害牌，然后减少1点体力上限' },
             ],
-            yinfengAttackerIndex: atkIdx,
-            yinfengTargetIndex: tgtIdx,
-            yinfengCardId: damageCardId,
+            madai_xing_yinfeng_attackerIndex: atkIdx,
+            madai_xing_yinfeng_targetIndex: tgtIdx,
+            madai_xing_yinfeng_cardId: damageCardId,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【隐锋】`)
@@ -54,9 +54,9 @@ const confirmYinfeng: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const action = (data.action as string | undefined) ?? 'noHeal'
-    const atkIdx = (ctx.yinfengAttackerIndex as number) ?? -1
-    const tgtIdx = (ctx.yinfengTargetIndex as number) ?? -1
-    const cardId = ctx.yinfengCardId as string | undefined
+    const atkIdx = (ctx.madai_xing_yinfeng_attackerIndex as number) ?? -1
+    const tgtIdx = (ctx.madai_xing_yinfeng_targetIndex as number) ?? -1
+    const cardId = ctx.madai_xing_yinfeng_cardId as string | undefined
     if (action === 'maxHp') {
         const tgt = state.generals[tgtIdx]
         if (!tgt?.alive) return

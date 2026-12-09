@@ -8,8 +8,9 @@
  * 2026-12-09 下移：`askPickCard` 原在 `responses/shared.ts`、`expTakeAreaCard` 原在 `skill-asks.ts`、
  * `LIESHI_OPTIONS` 原在 `responses/shared.ts`。三处旧位置都改成原样再导出，调用点不动。
  */
-import { Card, EquipSlot, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
-import { clearEquipSlot, indexOfGeneral, triggerXiaoji } from './base'
+import { C2S_UseSkill, Card, EquipSlot, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { clearEquipSlot, hasSkill, indexOfGeneral, triggerXiaoji } from './base'
+import { SkillHandler } from '../skill-registry'
 import { triggerNishou } from './damage'
 
 /** 询问选择自己的牌 */
@@ -63,3 +64,14 @@ export const LIESHI_OPTIONS: Array<{ action: string; label: string }> = [
     { action: 'lieshi_dodge', label: '弃置所有【闪】' },
     { action: 'lieshi_slash', label: '弃置所有【杀】' },
 ]
+
+/** 包装：先确认角色仍拥有该技能（失去技能 / 义绝失效时统一拒绝） */
+export function guardSkill(
+    skillId: string,
+    impl: (state: GameState, general: GeneralInstance, data: C2S_UseSkill) => { error: string } | void,
+): SkillHandler {
+    return (state, general, data) => {
+        if (!hasSkill(general, skillId)) return { error: '你没有此技能' }
+        return impl(state, general, data)
+    }
+}

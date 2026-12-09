@@ -224,7 +224,7 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     s.turnSerial = 13
     s.deck = [dodge('dk1'), dodge('dk2')]
     const xz = s.generals[3]
-    xz.dinganDrewIndices = [3]
+    xz.xunyu_zu_dingan_drewIndices = [3]
     xz.dinganDrewTurn = 13
     maybeDinganNameUsed(s, slash('m1'), [1])
     maybeDinganNameUsed(s, slash('m2'), [1])
@@ -351,22 +351,22 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     maybeCongfeng(s, user, slash('used'), [lx])
     const ask = findPending(s, 'luxun_sp_congfeng')
     check('从风：成为牌的目标后询问', !!ask, queue(s))
-    check('从风：默认为①（各摸一张）', pendingCtx(ask).congfengYang === true, pendingCtx(ask).congfengYang)
+    check('从风：默认为①（各摸一张）', pendingCtx(ask).luxun_sp_congfeng_yang === true, pendingCtx(ask).luxun_sp_congfeng_yang)
     const lxHand = lx.hand.length
     const userHand = user.hand.length
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('从风①：陆逊与使用者各摸一张',
         lx.hand.length === lxHand + 1 && user.hand.length === userHand + 1,
         `${lx.hand.length}/${user.hand.length}`)
-    check('从风：发动后切换为②', lx.congfengYang === false, lx.congfengYang)
+    check('从风：发动后切换为②', lx.luxun_sp_congfeng_yang === false, lx.luxun_sp_congfeng_yang)
     // ②：弃置使用者两张牌
     maybeCongfeng(s, user, slash('used2'), [lx])
     const ask2 = findPending(s, 'luxun_sp_congfeng')
-    check('从风：第二次询问为②', !!ask2 && pendingCtx(ask2).congfengYang === false, queue(s))
+    check('从风：第二次询问为②', !!ask2 && pendingCtx(ask2).luxun_sp_congfeng_yang === false, queue(s))
     const before2 = user.hand.length
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('从风②：弃置使用者两张牌', user.hand.length === before2 - 2, `${before2} -> ${user.hand.length}`)
-    check('从风：②之后再切回①', lx.congfengYang === true, lx.congfengYang)
+    check('从风：②之后再切回①', lx.luxun_sp_congfeng_yang === true, lx.luxun_sp_congfeng_yang)
     // 不使用牌指定目标时不触发
     s.pendingResponseQueue = []
     maybeCongfeng(s, user, slash('used3'), [])
@@ -405,7 +405,7 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     // 成为别人的目标：甄姬（座位 2，与座位 3 距离 1）对陆逊使用【杀】
     s.pendingResponseQueue = []
     s.turnSerial = 23
-    lx.congfengYang = true
+    lx.luxun_sp_congfeng_yang = true
     lx.hand.push(dodge('cfd1'), dodge('cfd2'))
     s.generals[2].hand = [slash('cfs1', CardSuit.SPADE, 9)]
     s.activeGeneralIndex = 2

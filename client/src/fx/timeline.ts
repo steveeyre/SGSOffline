@@ -7,7 +7,11 @@
  * 并发封顶、高优先级优先、过期即丢。丢任务是正常行为，不是错误。
  */
 
+import { T } from './ease'
+
 export type FxPriority = 'high' | 'normal' | 'low'
+
+/** 时长取自统一的节奏表 T：normal 一个动画组 ≈ T.t7，low 只等一拍 ≈ T.t2 */
 
 /** 同时播放的动画组上限：超过就排队，让每组的可读性不被削弱 */
 const MAX_ACTIVE = 2
@@ -15,8 +19,8 @@ const MAX_ACTIVE = 2
     normal 留 1.4s ≈ 一个完整动画组，允许积压一轮，再多就说明已经追不上了。 */
 const TTL: Record<FxPriority, number> = {
     high: Number.POSITIVE_INFINITY,
-    normal: 1400,
-    low: 260,
+    normal: T.t7,
+    low: T.t2,
 }
 const MAX_QUEUE = 18
 

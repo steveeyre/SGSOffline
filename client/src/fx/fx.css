@@ -41,7 +41,7 @@
     background: linear-gradient(180deg, var(--gold-100), var(--gold-200));
     border: 1px solid var(--gold-500);
     box-shadow: 0 2px 8px rgba(70, 52, 22, 0.28);
-    animation: fxTagIn 0.18s ease-out both;
+    animation: fxTagIn var(--t1) ease-out both;
 }
 
 @keyframes fxTagIn {

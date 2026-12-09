@@ -59,7 +59,7 @@ export function maybeZhangliaoMouTuxi(
             skillId: TUXI,
             skillName: '突袭',
             description: `将本次获得的${gainIds.length}张牌置入弃牌堆，然后获得等量名其他角色各一张手牌`,
-            tuxiMouGainIds: gainIds,
+            zhangliao_mou_tuxi_gainIds: gainIds,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【突袭】`)
@@ -69,7 +69,7 @@ const confirmTuxi: ResponseHandler = (state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const ctx = pendingCtx(pending)
-    const ids = (ctx.tuxiMouGainIds ?? []).filter(id => general.hand.some(c => c.id === id))
+    const ids = (ctx.zhangliao_mou_tuxi_gainIds ?? []).filter(id => general.hand.some(c => c.id === id))
     if (ids.length === 0) return
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_PICK_CARD,
@@ -81,7 +81,7 @@ const confirmTuxi: ResponseHandler = (state, general, pending, data) => {
             count: ids.length,
             mode: 'discard',
             candidateCardIds: ids,
-            tuxiMouGainIds: ids,
+            zhangliao_mou_tuxi_gainIds: ids,
         },
     })
 }
@@ -91,7 +91,7 @@ const pickTuxi: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const allowed = new Set(ctx.tuxiMouGainIds ?? [])
+    const allowed = new Set(ctx.zhangliao_mou_tuxi_gainIds ?? [])
     const ids = [...new Set(data.cardIds ?? (data.cardId ? [data.cardId] : []))]
         .filter(id => allowed.has(id))
     const discarded: Card[] = []
@@ -130,7 +130,7 @@ const pickTuxi: ResponseHandler = (state, general, pending, data) => {
             multi: true,
             mandatory: true,
             maxPicks,
-            tuxiMouDiscardCount: x,
+            zhangliao_mou_tuxi_discardCount: x,
         },
     })
 }
@@ -140,7 +140,7 @@ const chooseTuxiTargets: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const allowed = new Set(ctx.candidateIndices ?? [])
-    const maxPicks = Math.max(0, ctx.tuxiMouDiscardCount ?? 0)
+    const maxPicks = Math.max(0, ctx.zhangliao_mou_tuxi_discardCount ?? 0)
     const raw = data.targetIndices ?? (data.targetIndex !== undefined ? [data.targetIndex] : [])
     const picks = [...new Set(raw)].filter(i => allowed.has(i)).slice(0, maxPicks)
     const taken: Card[] = []
@@ -164,7 +164,7 @@ const chooseTuxiTargets: ResponseHandler = (state, general, pending, data) => {
             count: taken.length,
             mode: 'discard',
             candidateCardIds: taken.map(c => c.id),
-            tuxiMouGainIds: taken.map(c => c.id),
+            zhangliao_mou_tuxi_gainIds: taken.map(c => c.id),
         },
     })
 }
@@ -174,7 +174,7 @@ const recastTuxi: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const allowed = new Set(ctx.tuxiMouGainIds ?? [])
+    const allowed = new Set(ctx.zhangliao_mou_tuxi_gainIds ?? [])
     const ids = [...new Set(data.cardIds ?? (data.cardId ? [data.cardId] : []))]
         .filter(id => allowed.has(id))
     const discarded: Card[] = []
@@ -263,9 +263,9 @@ function pushDengfengPick(
             count,
             mode: 'dengfeng',
             candidateCardIds: equipIds,
-            dengfengEquipIds: equipIds,
+            zhangliao_mou_dengfeng_equipIds: equipIds,
             dengfengTargetIndex: targetIdx,
-            dengfengBackshui: backshui,
+            zhangliao_mou_dengfeng_backshui: backshui,
         },
     })
 }
@@ -317,7 +317,7 @@ const pickDengfengEquip: ResponseHandler = (state, general, pending, data) => {
         deps.continueFromPrepPhase(state)
         return
     }
-    const allowed = new Set(ctx.dengfengEquipIds ?? [])
+    const allowed = new Set(ctx.zhangliao_mou_dengfeng_equipIds ?? [])
     const ids = [...new Set(data.cardIds ?? (data.cardId ? [data.cardId] : []))]
         .filter(id => allowed.has(id))
     const given: Card[] = []
@@ -328,7 +328,7 @@ const pickDengfengEquip: ResponseHandler = (state, general, pending, data) => {
         given.push(detached)
     }
     addLog(state, `【${getGeneralName(general)}】【登锋】令【${getGeneralName(target)}】获得其装备区里的${given.length}张牌`)
-    if (ctx.dengfengBackshui) {
+    if (ctx.zhangliao_mou_dengfeng_backshui) {
         gainSlashFromDeck(state, general)
         loseHp(state, general, 1)
         addLog(state, `【${getGeneralName(general)}】【登锋】背水，失去1点体力`)

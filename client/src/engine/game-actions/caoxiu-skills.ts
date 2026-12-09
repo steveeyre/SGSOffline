@@ -77,7 +77,6 @@ registerDamagePreventHook('qingxi', 10, (ctx: DamagePreventCtx) => {
             qingxiCount: qingxiRange,
             qingxiAmount: amount,
             qingxiCardId: damageCardId,
-            qingxiNature: nature,
             qingxiResumeOpts: resume({ skipQingxi: true }),
         },
     })

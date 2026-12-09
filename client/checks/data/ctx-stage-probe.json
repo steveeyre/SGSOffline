@@ -1,0 +1,605 @@
+[
+  {
+    "f": "attackCardLabel",
+    "reads": [
+      "src\\pages\\GamePage.tsx:3019 交出其牌{zy.attackCardLabel ? `（${zy.attackCardLabel}）` : ''}",
+      "src\\pages\\GamePage.tsx:3025 交【杀】{zy.attackCardLabel ? `（${zy.attackCardLabel}）` : ''}"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\card-play-tail.ts:1600 attackCardLabel: attackCard ? cardFullName(attackCard) : undefined,"
+    ]
+  },
+  {
+    "f": "beigeOwnerIndex",
+    "reads": [
+      "src\\engine\\game-actions\\judge.ts:416 const beigeOwnerIdx = extraContext.beigeOwnerIndex as number"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\caiwenji-jie-skills.ts:28 beigeOwnerIndex: state.generals.indexOf(bg),"
+    ]
+  },
+  {
+    "f": "beigeSourceIndex",
+    "reads": [
+      "src\\engine\\game-actions\\judge.ts:420 const beigeSourceIdx = extraContext.beigeSourceIndex as number"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\caiwenji-jie-skills.ts:30 beigeSourceIndex: attacker ? state.generals.indexOf(attacker) : -1,"
+    ]
+  },
+  {
+    "f": "cardSelectOnActivate",
+    "reads": [
+      "src\\engine\\game-state.ts:70 cardSelectOnActivate?: boolean  <不明>",
+      "src\\pages\\GamePage.tsx:461 if (pendingResponse.type === ResponseType.SKILL_ACTIVATE_CONFIRM && ctx?.cardSelectOnActivate) {",
+      "src\\pages\\GamePage.tsx:776 const activationCardSelect = !!activationCtx?.cardSelectOnActivate"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\skill-hooks.ts:948 cardSelectOnActivate: true,",
+      "src\\engine\\game-state.ts:111 return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: slashes }",
+      "src\\engine\\game-state.ts:120 cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id),",
+      "src\\engine\\game-state.ts:151 cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id),",
+      "src\\engine\\game-state.ts:184 cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: hearts,",
+      "src\\engine\\game-state.ts:190 cardSelectOnActivate: true, minCards: 1, maxCards: 2,",
+      "src\\engine\\game-state.ts:204 return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id) }",
+      "src\\engine\\game-state.ts:209 return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id) }",
+      "src\\engine\\game-state.ts:215 cardSelectOnActivate: true, minCards: 1, maxCards: 1,",
+      "src\\engine\\game-state.ts:221 return { cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id) }",
+      "src\\engine\\game-state.ts:226 cardSelectOnActivate: true, minCards: 1, maxCards: self.hand.length,",
+      "src\\engine\\turn-finish.ts:166 cardSelectOnActivate: true,"
+    ]
+  },
+  {
+    "f": "dinganDrewIndices",
+    "reads": [
+      "src\\engine\\game-actions\\brawl13-skills.ts:64 const drew = owner.dinganDrewTurn === turn ? (owner.dinganDrewIndices ?? []) : []",
+      "src\\engine\\game-actions\\brawl13-skills.ts:130 const drawnIdx = general.dinganDrewTurn === turn ? [...(general.dinganDrewIndices ?? [])] : []",
+      "src\\engine\\game-actions\\brawl13-skills.ts:146 general.dinganDrewIndices = drawnIdx.filter((i, k, arr) => arr.indexOf(i) === k)"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\brawl13-skills.ts:88 dinganDrewIndices: drew,"
+    ]
+  },
+  {
+    "f": "dodgeCardLabel",
+    "reads": [
+      "src\\pages\\GamePage.tsx:3031 交【闪】{zy.dodgeCardLabel ? `（${zy.dodgeCardLabel}）` : ''}"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\card-play-tail.ts:1602 dodgeCardLabel: dodgeCards.length > 0 ? cardFullName(dodgeCards[0]) : undefined,"
+    ]
+  },
+  {
+    "f": "effectLabel",
+    "reads": [
+      "src\\engine\\game-actions\\respond-confirm.ts:921 const zhenlieTrickName = effect.extra?.effectLabel ?? ZHENLIE_TRICK_NAMES[effect.type]",
+      "src\\engine\\game-actions\\respond-confirm.ts:944 const sheyanTrickName = effect.extra?.effectLabel ?? ZHENLIE_TRICK_NAMES[effect.type]"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\card-play.ts:2562 extra: { effectLabel: TrickCardName.CANDLE },",
+      "src\\engine\\game-actions\\card-play.ts:2585 extra: { effectLabel: TrickCardName.NEAR_FAR },",
+      "src\\engine\\game-actions\\card-play.ts:2616 return resolveRogueSingleTarget(a, 'binglin', { effectLabel: TrickCardName.BINGLIN })",
+      "src\\engine\\game-actions\\card-play.ts:2623 effectLabel: TrickCardName.CHUYI, trickSuit: a.card.suit,",
+      "src\\engine\\game-actions\\card-play.ts:2636 extra: { effectLabel: TrickCardName.SHUSHANG },",
+      "src\\engine\\game-actions\\card-play.ts:2646 effectLabel: TrickCardName.SHUIYAN, sourceCardId: a.card.id,",
+      "src\\engine\\game-actions\\card-play.ts:2654 effectLabel: TrickCardName.CHENHUO, sourceCardId: a.card.id,",
+      "src\\engine\\game-actions\\card-play.ts:2661 return resolveRogueSingleTarget(a, 'tuixin', { effectLabel: TrickCardName.TUIXIN })"
+    ]
+  },
+  {
+    "f": "equipSlots",
+    "reads": [
+      "src\\engine\\ai-respond-branches.ts:2528 equipSlots.push(slot)  <不明>",
+      "src\\engine\\ai-respond-branches.ts:2532 if (equipSlots.length > 0) payload.equipSlots = equipSlots",
+      "src\\engine\\game-actions\\dodge-response.ts:460 const equipSlots = (['weapon', 'armor', 'plus_horse', 'minus_horse'] as const)  <不明>",
+      "src\\engine\\game-actions\\dodge-response.ts:462 if (equipSlots.length > 0) {  <不明>",
+      "src\\engine\\game-actions\\dodge-response.ts:476 equipSlots,",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:2171 const equipSlots = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE] as const  <不明>",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:2172 const validSlots = equipSlots.filter(s => targetGeneral.equip[s] != null)  <不明>",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:2330 equipSlots: kbCtx.equipSlots,",
+      "src\\engine\\game-actions\\respond.ts:1790 const equipSlots = data.equipSlots ?? []",
+      "src\\engine\\game-actions\\respond.ts:1791 const totalDiscard = cardIds.length + equipSlots.length  <不明>",
+      "src\\engine\\game-actions\\respond.ts:1808 for (const slot of equipSlots) {  <不明>",
+      "src\\pages\\GamePage.tsx:3674 const equipSlots = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const  <不明>",
+      "src\\pages\\GamePage.tsx:3676 ? equipSlots.map(slot => ({ slot, card: picker?.equip?.[slot] })).filter(e => !!e.card)  <不明>"
+    ],
+    "writes": [
+      "src\\engine\\ai-respond-branches.ts:2524 const equipSlots: string[] = []",
+      "src\\pages\\GamePage.tsx:3917 emit.respond({ cardIds: selectedCardIds, equipSlots: selectedEquipSlots })"
+    ]
+  },
+  {
+    "f": "faenSpTargetIndex",
+    "reads": [
+      "src\\engine\\game-actions\\brawl10-skills.ts:357 const target = state.generals[ctxOf(pending).faenSpTargetIndex ?? -1]"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\brawl10-skills.ts:349 { faenSpTargetIndex: indexOfGeneral(state, target) })",
+      "src\\engine\\game-actions\\damage-triggers.ts:578 askSkill(state, g, 'chenqun_sp_faen', '法恩', `令【${getGeneralName(general)}】摸一张牌`, { faenSpTargetIndex: indexOfG"
+    ]
+  },
+  {
+    "f": "guanxingBottomLabel",
+    "reads": [
+      "src\\pages\\GamePage.tsx:4021 const bottomLabel = (ctx.guanxingBottomLabel as string | undefined) ?? '牌堆底'"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\options.ts:1192 guanxingBottomLabel: '置入弃牌堆',",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:2571 guanxingBottomLabel: '以任意顺序放回牌堆顶',",
+      "src\\engine\\game-actions\\respond.ts:1173 guanxingBottomLabel: '置于牌堆底',"
+    ]
+  },
+  {
+    "f": "guanxingTopLabel",
+    "reads": [
+      "src\\pages\\GamePage.tsx:4020 const topLabel = (ctx.guanxingTopLabel as string | undefined) ?? '牌堆顶（先摸到）'"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\options.ts:1191 guanxingTopLabel: '获得（点数之和≤13）',",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:2570 guanxingTopLabel: `获得（${zlGain}张）`,",
+      "src\\engine\\game-actions\\respond.ts:1172 guanxingTopLabel: '置于牌堆顶',"
+    ]
+  },
+  {
+    "f": "horseType",
+    "reads": [
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:2347 const horseType = kaCtx.horseType as 'plus' | 'minus'",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:2348 const slot = horseType === 'plus' ? 'plus_horse' : 'minus_horse'  <不明>"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\dodge-response.ts:515 horseType: hasPlus ? 'plus' : 'minus',"
+    ]
+  },
+  {
+    "f": "iceLabel",
+    "reads": [
+      "src\\engine\\game-actions\\respond.ts:2350 const iceLabel = (ctx as { iceLabel?: string }).iceLabel ?? '寒冰剑'",
+      "src\\engine\\game-actions\\respond.ts:2366 addLog(state, `【${getGeneralName(iceTarget)}】已无牌可弃，${iceLabel}效果结束`)",
+      "src\\engine\\game-actions\\respond.ts:2406 addLog(state, `${iceLabel}效果结束，不造成伤害`)"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\dodge-response.ts:424 iceLabel: '冰杀',"
+    ]
+  },
+  {
+    "f": "jibianSide",
+    "reads": [
+      "src\\engine\\game-actions\\pindian.ts:161 const key = pendingCtx(pending).jibianSide === 'opponent'"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\pindian.ts:82 jibianSide: idx === pin.initiatorIndex ? 'initiator' : 'opponent',"
+    ]
+  },
+  {
+    "f": "jingzhouMax",
+    "reads": [
+      "src\\engine\\game-actions\\respond.ts:1283 const jzMax = Math.max(0, (pendingCtx(pending).jingzhouMax as number) ?? 0)"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\damage-triggers.ts:558 jingzhouMax: target.hp,"
+    ]
+  },
+  {
+    "f": "jinjinHolderIndex",
+    "reads": [
+      "src\\engine\\game-actions\\skill-asks-branches.ts:426 const holderField = info.kind === 'jinjin' ? 'jinjinHolderIndex' : 'shijiHolderIndex'  <不明>",
+      "src\\engine\\game-actions\\skill-asks-branches.ts:465 const holderField = kind === 'jinjin' ? 'jinjinHolderIndex' : 'shijiHolderIndex'  <不明>"
+    ],
+    "writes": []
+  },
+  {
+    "f": "judgeName",
+    "reads": [
+      "src\\engine\\game-actions\\judge.ts:85 addLog(state, `【${name}】的【${judgeName}】判定：${cardFullName(judgeCard)}`)",
+      "src\\engine\\game-actions\\judge.ts:101 judgeName,",
+      "src\\engine\\game-actions\\respond-confirm.ts:534 const judgeName = judgeCard.name === TrickCardName.OVERINDULGENCE ? '乐不思蜀'  <不明>",
+      "src\\engine\\game-actions\\respond-confirm.ts:541 addLog(state, `【${pickerName}】【${trickLabel}】弃了【${targetName}】判定区的【${judgeName}】`)",
+      "src\\engine\\game-actions\\respond-confirm.ts:545 addLog(state, `【${pickerName}】【${trickLabel}】从【${targetName}】判定区拿了【${judgeName}】`)",
+      "src\\fx\\FxLayer.tsx:79 judgeName?: string  <不明>",
+      "src\\fx\\FxLayer.tsx:575 judgeName?: string  <不明>",
+      "src\\fx\\FxLayer.tsx:604 if (info.judgeName) {",
+      "src\\fx\\FxLayer.tsx:607 tag.textContent = `【${info.judgeName}】`",
+      "src\\pages\\game\\judge-parse.ts:14 judgeName?: string  <不明>",
+      "src\\pages\\game\\judge-parse.ts:34 const judgeName = /】的【([^】]+)】判定/.exec(text)?.[1]  <不明>",
+      "src\\pages\\game\\judge-parse.ts:38 judgeName,",
+      "src\\pages\\game\\judge-verdict.ts:56 export function judgeVerdict(judgeName: string | undefined, suit: string, value: string): JudgeVerdict | undef  <不明>",
+      "src\\pages\\game\\judge-verdict.ts:57 if (!judgeName) return undefined  <不明>",
+      "src\\pages\\game\\judge-verdict.ts:58 const rule = RULES[judgeName]  <不明>",
+      "src\\pages\\game\\judge-verdict.ts:63 export function isDelayedJudge(judgeName: string | undefined): boolean {  <不明>",
+      "src\\pages\\game\\judge-verdict.ts:64 return judgeName === '乐不思蜀' || judgeName === '兵粮寸断' || judgeName === '闪电'  <不明>",
+      "src\\pages\\game\\use-play-fx.ts:374 const verdict = judgeVerdict(judge.judgeName, judge.suit, judge.value)",
+      "src\\pages\\game\\use-play-fx.ts:379 if (center && isDelayedJudge(judge.judgeName)) {"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\brawl10-skills.ts:33 judgeName: string,",
+      "src\\engine\\game-actions\\damage.ts:73 judgeName: string,",
+      "src\\engine\\game-actions\\judge.ts:76 judgeName: string,",
+      "src\\engine\\turn-start-phase.ts:147 judgeName: '洛神',"
+    ]
+  },
+  {
+    "f": "lianduiTargetIndex",
+    "reads": [
+      "src\\engine\\game-actions\\brawl10-skills.ts:208 const target = state.generals[ctxOf(pending).lianduiTargetIndex ?? -1]"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\brawl10-skills.ts:193 { lianduiTargetIndex: prevUserIndex })",
+      "src\\engine\\game-actions\\brawl10-skills.ts:200 { lianduiTargetIndex: prevUserIndex })"
+    ]
+  },
+  {
+    "f": "machao_mou_tieqi_victimIndex",
+    "reads": [
+      "src\\engine\\ai-respond-targets.ts:1980 const tqVictim = state.generals[(tqCtx.machao_mou_tieqi_victimIndex as number) ?? -1]",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:938 machao.machao_mou_tieqi_victimIndex = state.generals.indexOf(victim)",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:943 machao.machao_mou_tieqi_victimIndex = undefined",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:973 const victim = state.generals[general.machao_mou_tieqi_victimIndex ?? -1]",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:975 general.machao_mou_tieqi_victimIndex = undefined",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1005 owner.machao_mou_tieqi_victimIndex = undefined",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1038 // 响应者是马超；被拿牌的是 machao_mou_tieqi_victimIndex 指向的目标  <不明>",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1039 const victimIdx = Number((pending.context as Record<string, unknown>).machao_mou_tieqi_victimIndex ?? -1)",
+      "src\\pages\\GamePage.tsx:3533 const victim = generals[ctx.machao_mou_tieqi_victimIndex as number]"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1027 machao_mou_tieqi_victimIndex: state.generals.indexOf(general),"
+    ]
+  },
+  {
+    "f": "maxCards",
+    "reads": [
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1792 const maxCards = Math.max(1, ctx.yinbingMax ?? 1);  <不明>",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1800 count: maxCards,",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1803 description: `选择至多 ${maxCards} 张非基本牌置于武将牌上`",
+      "src\\engine\\game-state.ts:72 maxCards?: number  <不明>",
+      "src\\pages\\GamePage.tsx:462 return Math.max(1, Number(ctx.maxCards) || 1)",
+      "src\\pages\\GamePage.tsx:778 const activationMaxCards = activationCardSelect ? Math.max(1, Number(activationCtx.maxCards) || 1) : 1"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\skill-hooks.ts:950 maxCards: jueTuSuits.size,",
+      "src\\engine\\game-state.ts:111 return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: slashes }",
+      "src\\engine\\game-state.ts:120 cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id),",
+      "src\\engine\\game-state.ts:151 cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id),",
+      "src\\engine\\game-state.ts:184 cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: hearts,",
+      "src\\engine\\game-state.ts:190 cardSelectOnActivate: true, minCards: 1, maxCards: 2,",
+      "src\\engine\\game-state.ts:204 return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id) }",
+      "src\\engine\\game-state.ts:209 return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id) }",
+      "src\\engine\\game-state.ts:215 cardSelectOnActivate: true, minCards: 1, maxCards: 1,",
+      "src\\engine\\game-state.ts:221 return { cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id) }",
+      "src\\engine\\game-state.ts:226 cardSelectOnActivate: true, minCards: 1, maxCards: self.hand.length,",
+      "src\\engine\\turn-finish.ts:168 maxCards: 2,"
+    ]
+  },
+  {
+    "f": "minCards",
+    "reads": [
+      "src\\engine\\game-state.ts:71 minCards?: number  <不明>",
+      "src\\pages\\GamePage.tsx:777 const activationMinCards = activationCardSelect ? Math.max(0, Number(activationCtx.minCards) || 0) : 0"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\skill-hooks.ts:949 minCards: jueTuSuits.size,",
+      "src\\engine\\game-state.ts:111 return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: slashes }",
+      "src\\engine\\game-state.ts:120 cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id),",
+      "src\\engine\\game-state.ts:151 cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id),",
+      "src\\engine\\game-state.ts:184 cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: hearts,",
+      "src\\engine\\game-state.ts:190 cardSelectOnActivate: true, minCards: 1, maxCards: 2,",
+      "src\\engine\\game-state.ts:204 return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id) }",
+      "src\\engine\\game-state.ts:209 return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: self.hand.map(c => c.id) }",
+      "src\\engine\\game-state.ts:215 cardSelectOnActivate: true, minCards: 1, maxCards: 1,",
+      "src\\engine\\game-state.ts:221 return { cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id) }",
+      "src\\engine\\game-state.ts:226 cardSelectOnActivate: true, minCards: 1, maxCards: self.hand.length,",
+      "src\\engine\\turn-finish.ts:167 minCards: 2,"
+    ]
+  },
+  {
+    "f": "mingceFromIndex",
+    "reads": [
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1916 const mingceOwner = state.generals[mingceCtx.mingceFromIndex as number];",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1919 ? (mingceCtx.mingceFromIndex as number) : -1;"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\skill-use.ts:1066 mingceFromIndex: state.generals.indexOf(general),"
+    ]
+  },
+  {
+    "f": "minTargets",
+    "reads": [
+      "src\\engine\\game-state.ts:67 minTargets?: number  <不明>",
+      "src\\pages\\GamePage.tsx:772 const activationMinTargets = activationTargetSelect ? Math.max(0, Number(activationCtx.minTargets) || 0) : 0"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\base.ts:109 minTargets: 1,",
+      "src\\engine\\game-actions\\lvboshe-skills.ts:106 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates,",
+      "src\\engine\\game-actions\\wangji-jie-skills.ts:127 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates,",
+      "src\\engine\\game-state.ts:119 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: pinOpponents,",
+      "src\\engine\\game-state.ts:126 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 2, targetCandidates: candidates }",
+      "src\\engine\\game-state.ts:131 targetSelectOnActivate: true, minTargets: 1,",
+      "src\\engine\\game-state.ts:137 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }",
+      "src\\engine\\game-state.ts:141 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }",
+      "src\\engine\\game-state.ts:145 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }",
+      "src\\engine\\game-state.ts:150 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices,",
+      "src\\engine\\game-state.ts:157 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 2, targetCandidates: candidates }",
+      "src\\engine\\game-state.ts:162 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }",
+      "src\\engine\\game-state.ts:168 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }",
+      "src\\engine\\game-state.ts:173 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }",
+      "src\\engine\\game-state.ts:183 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices,",
+      "src\\engine\\game-state.ts:200 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }",
+      "src\\engine\\game-state.ts:232 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }",
+      "src\\engine\\game-state.ts:238 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }",
+      "src\\engine\\turn-discard-phase.ts:766 minTargets: 1,"
+    ]
+  },
+  {
+    "f": "mouyiGain",
+    "reads": [
+      "src\\engine\\game-actions\\respond.ts:1608 if (fkCtx.mouyiGain) {"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\machao-mou-skills.ts:66 mouyiGain: true,"
+    ]
+  },
+  {
+    "f": "pickStep",
+    "reads": [
+      "src\\engine\\ai-draft.ts:103 pickStep: ctx?.pickStep ?? 0,",
+      "src\\engine\\ai-draft.ts:268 pickStep: pick.pickStep,",
+      "src\\engine\\local-dispatch.ts:1313 state.pickState?.pickStep ?? -1,",
+      "src\\engine\\local-match.ts:152 pick.pickStep = PICK_SEQUENCE.length",
+      "src\\engine\\local-match.ts:184 return pickSequenceFor(state)[pick.pickStep]",
+      "src\\engine\\local-match.ts:192 if (pickSequenceFor(state)[pick.pickStep] !== faction) return { error: '还没到该阵营选将' }",
+      "src\\engine\\local-match.ts:199 pick.pickStep++",
+      "src\\engine\\local-match.ts:200 if (pick.pickStep >= PICK_SEQUENCE.length) {",
+      "src\\engine\\position-score.ts:57 pickStep?: number  <不明>",
+      "src\\pages\\GeneralPickPage.tsx:227 const currentFaction = pickSequenceFor(view)[pickState.pickStep]",
+      "src\\pages\\GeneralPickPage.tsx:244 <span className=\"pick-step\">（{pickState.pickStep + 1} / 16）</span>"
+    ],
+    "writes": [
+      "src\\engine\\ai-draft.ts:67 pickStep: number",
+      "src\\engine\\ai-draft.ts:303 const ctx = { faction: aiFaction, pickStep: 16, team: picked, rival: rivalPicked }",
+      "src\\engine\\local-match.ts:66 pickStep: 0,",
+      "src\\modes\\FightTheLandlord\\landlord-draft.ts:73 const ctx = seatSlot ? { faction, pickStep: 0, slot: seatSlot } : undefined",
+      "src\\modes\\FightTheLandlord\\landlord-draft.ts:114 const seatCtx = { faction: seatFaction, pickStep: 0, slot: seatSlot }",
+      "src\\modes\\HappyPair\\pair-draft.ts:62 const ctx = seatSlot ? { faction, pickStep: 0, slot: seatSlot } : undefined",
+      "src\\modes\\HappyPair\\pair-draft.ts:115 const seatCtx = { faction: seatFaction, pickStep: 0, slot: seatSlot }"
+    ]
+  },
+  {
+    "f": "qizhiTarget",
+    "reads": [
+      "src\\engine\\game-actions\\respond.ts:2736 addLog(state, `【${getGeneralName(targetGeneral)}】将手牌弃置至 ${pendingCtx(pending).qizhiTarget ?? 0} 张（进趋）`)"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1145 qizhiTarget: qizhiCount"
+    ]
+  },
+  {
+    "f": "quanfengVictimIndex",
+    "reads": [
+      "src\\engine\\game-actions\\dying.ts:228 const victim = state.generals[(pendingCtx(pending).quanfengVictimIndex as number | undefined) ?? -1]"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\brawl7-skills.ts:102 quanfengVictimIndex: state.generals.indexOf(dead),"
+    ]
+  },
+  {
+    "f": "shangyiCards",
+    "reads": [
+      "src\\pages\\GamePage.tsx:3963 const cards = ctx.shangyiCards ?? []"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\skill-use.ts:1279 shangyiCards: target.hand.map(c => ({"
+    ]
+  },
+  {
+    "f": "shijiHolderIndex",
+    "reads": [
+      "src\\engine\\game-actions\\skill-asks-branches.ts:426 const holderField = info.kind === 'jinjin' ? 'jinjinHolderIndex' : 'shijiHolderIndex'  <不明>",
+      "src\\engine\\game-actions\\skill-asks-branches.ts:465 const holderField = kind === 'jinjin' ? 'jinjinHolderIndex' : 'shijiHolderIndex'  <不明>"
+    ],
+    "writes": []
+  },
+  {
+    "f": "silunRemaining",
+    "reads": [
+      "src\\engine\\game-actions\\skill-asks-branches.ts:637 owner.silunRemaining = 0",
+      "src\\engine\\game-actions\\skill-asks-branches.ts:646 const remaining = owner.silunRemaining ?? 0",
+      "src\\engine\\game-actions\\skill-asks-branches.ts:674 general.silunRemaining = 4",
+      "src\\engine\\game-actions\\skill-asks-branches.ts:774 owner.silunRemaining = Math.max(0, (owner.silunRemaining ?? 0) - 1)"
+    ],
+    "writes": []
+  },
+  {
+    "f": "sujianCardId",
+    "reads": [
+      "src\\engine\\game-actions\\respond.ts:1338 const sjCard = sjOwner.hand.find(c => c.id === (sjCtx.sujianCardId as string))"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\respond-batch.ts:1057 sujianCardId: picked[0].id,",
+      "src\\engine\\game-actions\\respond.ts:1366 sujianCardId: sjNext,"
+    ]
+  },
+  {
+    "f": "sujianRemaining",
+    "reads": [
+      "src\\engine\\game-actions\\respond.ts:1351 const sjRest = ((sjCtx.sujianRemaining as string[]) ?? [])"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\respond-batch.ts:1058 sujianRemaining: picked.slice(1).map(c => c.id),",
+      "src\\engine\\game-actions\\respond.ts:1367 sujianRemaining: sjRest.slice(1),"
+    ]
+  },
+  {
+    "f": "targetSelectOnActivate",
+    "reads": [
+      "src\\engine\\game-state.ts:66 targetSelectOnActivate?: boolean  <不明>",
+      "src\\pages\\GamePage.tsx:767 // 技能发动询问中先选目标（如突袭）：由引擎在询问上声明 targetSelectOnActivate  <不明>",
+      "src\\pages\\GamePage.tsx:770 const activationTargetSelect = !!activationCtx?.targetSelectOnActivate"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\base.ts:108 targetSelectOnActivate: true,",
+      "src\\engine\\game-actions\\lvboshe-skills.ts:106 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates,",
+      "src\\engine\\game-actions\\wangji-jie-skills.ts:127 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates,",
+      "src\\engine\\game-state.ts:119 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: pinOpponents,",
+      "src\\engine\\game-state.ts:126 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 2, targetCandidates: candidates }",
+      "src\\engine\\game-state.ts:131 targetSelectOnActivate: true, minTargets: 1,",
+      "src\\engine\\game-state.ts:137 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }",
+      "src\\engine\\game-state.ts:141 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }",
+      "src\\engine\\game-state.ts:145 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }",
+      "src\\engine\\game-state.ts:150 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices,",
+      "src\\engine\\game-state.ts:157 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 2, targetCandidates: candidates }",
+      "src\\engine\\game-state.ts:162 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }",
+      "src\\engine\\game-state.ts:168 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }",
+      "src\\engine\\game-state.ts:173 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }",
+      "src\\engine\\game-state.ts:183 targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices,",
+      "src\\engine\\game-state.ts:200 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }",
+      "src\\engine\\game-state.ts:232 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }",
+      "src\\engine\\game-state.ts:238 return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }",
+      "src\\engine\\turn-discard-phase.ts:765 targetSelectOnActivate: true,",
+      "src\\engine\\turn-end-phase.ts:309 targetSelectOnActivate: true,",
+      "src\\engine\\turn-end-phase.ts:365 targetSelectOnActivate: true,",
+      "src\\engine\\turn-end-phase.ts:380 targetSelectOnActivate: true,",
+      "src\\engine\\turn-end-phase.ts:395 targetSelectOnActivate: true,",
+      "src\\engine\\turn-finish.ts:164 targetSelectOnActivate: true,",
+      "src\\engine\\turn-phase-flow.ts:239 targetSelectOnActivate: true,",
+      "src\\engine\\turn-phase-flow.ts:266 targetSelectOnActivate: true,"
+    ]
+  },
+  {
+    "f": "tianxiangResumeOpts",
+    "reads": [
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:2061 txCtx.tianxiangResumeOpts ?? { skipArmor: true, skipTianxiang: true })",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:2086 tianxiangResumeOpts: txCtx.tianxiangResumeOpts,",
+      "src\\engine\\game-actions\\respond-confirm.ts:220 txCtx.tianxiangResumeOpts"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\xiaoqiao-skills.ts:39 tianxiangResumeOpts: resume({ skipArmor: true, skipTianxiang: true }),"
+    ]
+  },
+  {
+    "f": "trickSuit",
+    "reads": [
+      "src\\engine\\game-actions\\respond-confirm.ts:1100 const trickSuit = effect.extra?.trickSuit as CardSuit | undefined",
+      "src\\engine\\game-actions\\respond-confirm.ts:1101 if (trickSuit && chuyiShown.suit !== trickSuit) {  <不明>"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\card-play.ts:2623 effectLabel: TrickCardName.CHUYI, trickSuit: a.card.suit,"
+    ]
+  },
+  {
+    "f": "wangchen_zu_anran_kind",
+    "reads": [
+      "src\\engine\\game-actions\\brawl20-skills.ts:114 const kind = String((pending.context as Record<string, unknown> | undefined)?.wangchen_zu_anran_kind ?? 'start"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\brawl20-skills.ts:71 wangchen_zu_anran_kind: 'start',",
+      "src\\engine\\game-actions\\brawl20-skills.ts:97 wangchen_zu_anran_kind: 'damage',"
+    ]
+  },
+  {
+    "f": "wangyi_zhenlie_aoe",
+    "reads": [
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1063 } else if (zlCtx.wangyi_zhenlie_aoe) {",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1064 addLog(state, `【${name}】发动【贞烈】，令【${zlCtx.wangyi_zhenlie_aoe.cardName}】对其无效${zlTail}`);",
+      "src\\engine\\game-actions\\respond-confirm.ts:265 if (zlCtx.wangyi_zhenlie_aoe) {",
+      "src\\engine\\game-actions\\respond-confirm.ts:266 const aoe = zlCtx.wangyi_zhenlie_aoe;"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\card-play-tricks.ts:541 wangyi_zhenlie_aoe: { responseType: ResponseType.AOE_ATTACK, sourceIndex: gIdx, cardId: card.id, cardName: car",
+      "src\\engine\\game-actions\\respond-batch.ts:512 wangyi_zhenlie_aoe: { responseType: ResponseType.AOE_DODGE, sourceIndex: gIdx, cardId: card.id, cardName: card"
+    ]
+  },
+  {
+    "f": "wangyi_zhenlie_effect",
+    "reads": [
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1059 if (zlCtx.wangyi_zhenlie_effect) {",
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1060 const eff = zlCtx.wangyi_zhenlie_effect;",
+      "src\\engine\\game-actions\\respond-confirm.ts:259 if (zlCtx.wangyi_zhenlie_effect) {",
+      "src\\engine\\game-actions\\respond-confirm.ts:260 const eff = zlCtx.wangyi_zhenlie_effect;"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\respond-confirm.ts:937 wangyi_zhenlie_effect: effect,"
+    ]
+  },
+  {
+    "f": "xianyingOwnerIndex",
+    "reads": [],
+    "writes": [
+      "src\\engine\\game-actions\\skill-asks-branches.ts:1199 xianyingOwnerIndex: indexOfGeneral(state, general),"
+    ]
+  },
+  {
+    "f": "xuanhuoFromIndex",
+    "reads": [
+      "src\\pages\\GamePage.tsx:3491 const from = generals[ctx.xuanhuoFromIndex as number]"
+    ],
+    "writes": []
+  },
+  {
+    "f": "xuanqiuOwnerIndex",
+    "reads": [
+      "src\\engine\\game-actions\\respond-target-pick.ts:2323 const xqOwner = state.generals[(xqCtx?.xuanqiuOwnerIndex as number)]"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\skill-hooks.ts:336 xuanqiuOwnerIndex: indexOfGeneral(state, owner),"
+    ]
+  },
+  {
+    "f": "yingyuanCardId",
+    "reads": [
+      "src\\engine\\game-actions\\respond.ts:1308 const yyCardId = yyCtx.yingyuanCardId as string | undefined"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\card-play.ts:1205 yingyuanCardId: card.id,"
+    ]
+  },
+  {
+    "f": "zhangzhi_bixin_category",
+    "reads": [
+      "src\\engine\\game-actions\\brawl31-skills.ts:691 general.zhangzhi_bixin_category = undefined",
+      "src\\engine\\game-actions\\brawl31-skills.ts:748 general.zhangzhi_bixin_category = entry.action"
+    ],
+    "writes": []
+  },
+  {
+    "f": "zhangzhi_bixin_stage",
+    "reads": [
+      "src\\engine\\game-actions\\brawl31-skills.ts:32 *   所有手牌当一张基本牌使用。洗墨的修改进度写在 `zhangzhi_bixin_stage`：  <不明>",
+      "src\\engine\\game-actions\\brawl31-skills.ts:619 return (general.zhangzhi_bixin_stage ?? 0) >= 3 ? 1 : 3",
+      "src\\engine\\game-actions\\brawl31-skills.ts:635 const stage = general.zhangzhi_bixin_stage ?? 0",
+      "src\\engine\\game-actions\\brawl31-skills.ts:707 const stage = (general.zhangzhi_bixin_stage ?? 0) + 1",
+      "src\\engine\\game-actions\\brawl31-skills.ts:708 general.zhangzhi_bixin_stage = stage"
+    ],
+    "writes": []
+  },
+  {
+    "f": "zhenlieCancelled",
+    "reads": [
+      "src\\engine\\game-actions\\respond-confirm.ts:924 && !effect.extra?.zhenlieCancelled"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\respond-confirm-cases.ts:1061 eff.extra = { ...eff.extra ?? {}, zhenlieCancelled: true };"
+    ]
+  },
+  {
+    "f": "zhenlieDeclined",
+    "reads": [
+      "src\\engine\\game-actions\\respond-confirm.ts:925 && !effect.extra?.zhenlieDeclined) {"
+    ],
+    "writes": [
+      "src\\engine\\game-actions\\respond-confirm.ts:261 eff.extra = { ...eff.extra ?? {}, zhenlieDeclined: true };"
+    ]
+  },
+  {
+    "f": "zhongyongFromIndex",
+    "reads": [],
+    "writes": [
+      "src\\engine\\game-actions\\respond-tail.ts:231 zhongyongFromIndex: fromIdx,"
+    ]
+  },
+  {
+    "f": "zhongyongTargetIndex",
+    "reads": [],
+    "writes": [
+      "src\\engine\\game-actions\\card-play-tail.ts:1603 zhongyongTargetIndex: targetIdx,"
+    ]
+  }
+]

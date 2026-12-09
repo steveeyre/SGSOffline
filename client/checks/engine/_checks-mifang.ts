@@ -103,8 +103,8 @@ const hold = (s: any) => s.pendingResponseQueue.push({
     handleRespond(s, AI_PLAYER_ID, { cardIds: ['gj1'] } as any)
     const give: any = findPending(s, 'mifang_huoe_give')
     check('火厄：展示完进入分配', !!give, queue(s))
-    check('火厄：两张展示牌等待分配', (give?.context?.huoePool ?? []).length === 2,
-        (give?.context?.huoePool ?? []).length)
+    check('火厄：两张展示牌等待分配', (give?.context?.mifang_huoe_pool ?? []).length === 2,
+        (give?.context?.mifang_huoe_pool ?? []).length)
 }
 
 // ── ⑥：糜芳有同花色牌 → 强制弃牌、造成 1 点火焰伤害、取消剩余目标

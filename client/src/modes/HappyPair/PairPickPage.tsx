@@ -12,7 +12,11 @@ const SEAT_FACTIONS = [Faction.COOL, Faction.WARM, Faction.WARM, Faction.COOL]
 
 export default function PairPickPage() {
     const gameState = useGameStore((s) => s.gameState)
-    const pointPool = useMemo(() => getPairPointPickPool(), [])
+    // 点将池跟本局武将池走：大厅切池后，点将范围与发池保持一致
+    const pointPool = useMemo(
+        () => getPairPointPickPool(gameState?.poolVersion),
+        [gameState?.poolVersion],
+    )
     const humanSide = gameState?.pairHumanSide
 
     return (

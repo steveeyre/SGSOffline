@@ -472,7 +472,7 @@ export function triggerZhiming(
         context: {
             skillId: 'qiaozhou_zhiming_top', skillName: '知命',
             description: '你可以将一张手牌置于牌堆顶（不选则放弃）',
-            count: 1, mode: 'top', optional: true, zhimingTiming: timing,
+            count: 1, mode: 'top', zhimingTiming: timing,
         },
     })
     return true
@@ -594,7 +594,6 @@ export function handleEndTurn(
                 skillId: 'lvfan_diancai',
                 skillName: '典财',
                 description: `你本阶段失去了${lost}张牌：将手牌摸至体力上限（至多摸至五）？`,
-                diancaiLost: lost,
             },
         })
         addLog(state, `【${getGeneralName(dc)}】可发动【典财】`)
@@ -1051,3 +1050,4 @@ initTurnFinish({
     triggerLipanTurnEnd,
     triggerZhimeng,
 })
+

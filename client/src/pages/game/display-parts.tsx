@@ -6,6 +6,7 @@ import {
     CardSuit,
     CardCategory,
     EquipmentCardName,
+    EquipSlot,
     GeneralClientView,
 } from 'sgsoffline-shared'
 import { GENERAL_IMAGE } from '../../data/generalImages'
@@ -109,6 +110,121 @@ export function GeneralPanel({
             onMouseLeave={onTooltipLeave}
         >
             <div className="general-card-img">
+                <div className="general-marks">
+                {general.flipped && (
+                    <span className="chain-badge"
+                        style={{ color: '#c9b3ff', borderColor: '#7a63b8' }}
+                        title="翻面：下次回合开始时翻回正面并跳过该回合">
+                        翻面
+                    </span>
+                )}
+                {general.generalId === 'yanyan' && (
+                    <span className="chain-badge"
+                        style={{ color: '#cfd8e3', borderColor: '#8b9bb0' }}
+                        title={`拒战当前状态：${general.juzhanYang === false ? '阴（使用杀可获得目标一张牌）' : '阳（成为杀的目标可各摸一张）'}`}>
+                        {general.juzhanYang === false ? '阴' : '阳'}
+                    </span>
+                )}
+                {general.generalId === 'lisu' && (general.pearlMarks ?? 0) > 0 && (
+                    <span className="chain-badge"
+                        style={{ color: '#e8d9ff', borderColor: '#8f74c9' }}
+                        title={`利熏：持有 ${general.pearlMarks} 个“珠”（出牌阶段开始时判定，点数小于“珠”数则弃置至多“珠”数张手牌并失去差额体力；馈珠获得多于一张牌时可移去1个）`}>
+                        珠{general.pearlMarks}
+                    </span>
+                )}
+                {(general.orangeMarks ?? 0) > 0 && (
+                    <span className="chain-badge"
+                        style={{ color: '#ffcf6b', borderColor: '#c99a3c' }}
+                        title={`怀橘：持有 ${general.orangeMarks} 个“橘”，受伤时防止伤害并移去1个`}>
+                        橘{general.orangeMarks}
+                    </span>
+                )}
+                {(general.jueMarks ?? 0) > 0 && (
+                    <span className="chain-badge"
+                        style={{ color: '#ffd9a0', borderColor: '#b0822f' }}
+                        title={`袭爵：持有 ${general.jueMarks} 个“爵”，可移去1个发动【突袭】或【骁果】`}>
+                        爵{general.jueMarks}
+                    </span>
+                )}
+                {general.jiaozhaoAs && (
+                    <span className="chain-badge"
+                        style={{ color: '#ffe9a8', borderColor: '#b08a3a', fontSize: '10px' }}
+                        title={`矫诏：本回合可将展示的牌当【${cardNameOf(general.jiaozhaoAs)}】使用`}>
+                        诏
+                    </span>
+                )}
+                {general.zhichiImmune && (
+                    <span className="chain-badge" style={{ color: '#ffd27f', borderColor: '#d0a057' }}
+                        title="智迟：本回合【杀】和普通锦囊牌对此武将无效">智迟</span>
+                )}
+                {(general.generalPile?.length ?? 0) > 0 && (() => {
+                    const pileCards = general.generalPile!
+                    const pileNames = pileCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
+                    const kongsheng = !!general.kongshengActive
+                    const pileLabel = kongsheng ? '箜'
+                        : general.generalId === 'liufeng_jie' ? '逆'
+                            : (general.generalId === 'chengpu' || general.generalId === 'chengpu_jie') ? '醇'
+                                : general.generalId === 'guanqiujian' ? '荣'
+                                        : general.generalId === 'dengai' ? '田'
+                                            : general.generalId === 'zhonghui_jie' ? '权'
+                                                : general.generalId === 'lukai' ? '玄'
+                                                    : general.generalId === 'zhanghe_sp' ? '旋'
+                                                        : '牌'
+                    const pileTip = kongsheng
+                        ? `箜声：武将牌上有 ${pileCards.length} 张牌——${pileNames}（本回合结束阶段使用其中的装备牌，并获得其余的牌）`
+                        : pileLabel === '逆'
+                            ? `陷嗣：武将牌上有 ${pileCards.length} 张“逆”——${pileNames}（其他角色可移去两张视为对你使用【杀】）`
+                            : pileLabel === '醇'
+                                ? `醇醪：武将牌上有 ${pileCards.length} 张“醇”——${pileNames}（濒死时当【酒】使用）`
+                                : pileLabel === '荣'
+                                        ? `征荣：武将牌上有 ${pileCards.length} 张“荣”——${pileNames}（鸿举觉醒用）`
+                                        : pileLabel === '田'
+                                            ? `屯田：武将牌上有 ${pileCards.length} 张“田”——${pileNames}（可当【顺手牵羊】使用）`
+                                            : pileLabel === '权'
+                                                ? `权计：武将牌上有 ${pileCards.length} 个“权”——${pileNames}（手牌上限+${pileCards.length}）`
+                                                : pileLabel === '玄'
+                                                    ? `玄注：武将牌上有 ${pileCards.length} 张“玄注”——${pileNames}（再置入装备牌时移去它们并摸等量的牌）`
+                                                    : pileLabel === '旋'
+                                                        ? `周旋：武将牌上有 ${pileCards.length} 张“旋”——${pileNames}（使用牌后可摸等量的牌并移去一张“旋”，弃牌阶段开始时收回）`
+                                                        : `武将牌上有 ${pileCards.length} 张牌——${pileNames}`
+                    return (
+                        <span className="chain-badge"
+                            style={{ color: 'rgba(244, 200, 128, 1)', borderColor: '#a8802f' }}
+                            title={pileTip}>
+                            {pileLabel}{pileCards.length}
+                        </span>
+                    )
+                })()}
+                {(general.liangCards ?? 0) > 0 && (
+                    <span className="chain-badge"
+                        style={{ color: '#d8f0b0', borderColor: '#6f9a3c' }}
+                        title={`屯储：武将牌上有 ${general.liangCards} 张“粮”（可用于发动【输粮】）`}>
+                        粮{general.liangCards}
+                    </span>
+                )}
+                </div>
+                {/* 别人挂上来的标记（武烈的“烈”、关羽“忠义”交出的牌）：胶囊形、贴在右下，
+                    与左下角自己攒的方角标记分开——"这是我的" 与 "这是别人给我的" 必须一眼分得开 */}
+                <div className="general-marks general-marks-given">
+                {(general.lieMarks ?? 0) > 0 && (
+                    <span className="chain-badge"
+                        style={{ color: '#ff9c6b', borderColor: '#b85c2c' }}
+                        title={`烈：受到伤害时防止此伤害并移去1个“烈”（剩余 ${general.lieMarks}）`}>
+                        烈{general.lieMarks}
+                    </span>
+                )}
+                {(general.zhongyiCards?.length ?? 0) > 0 && (() => {
+                    const zyCards = general.zhongyiCards!
+                    const zyNames = zyCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
+                    return (
+                        <span className="chain-badge"
+                            style={{ color: '#ffd0d0', borderColor: '#a85050' }}
+                            title={`忠义：武将牌上有 ${zyCards.length} 张“忠义”牌——${zyNames}（使用【杀】无视防具且伤害+1，该【杀】结算完毕后置入弃牌堆）`}>
+                            忠义{zyCards.length}
+                        </span>
+                    )
+                })()}
+                </div>
                 <span className="general-portrait-placeholder">{name[0]}</span>
                 {imgSrc && (
                     <img src={imgSrc} alt={name} className="general-portrait" decoding="async"
@@ -120,166 +236,22 @@ export function GeneralPanel({
                 </span>
                 {showSeatRole && general.seatRole === SeatRole.COMMANDER && <span className="commander-badge">帅</span>}
                 {showSeatRole && general.seatRole !== SeatRole.COMMANDER && <span className="flank-badge">锋</span>}
-            </div>
-            {general.chained && <div className="chain-overlay" title="横置：受到火焰或雷电伤害时会传导" />}
-            {general.flipped && (
-                <span className="chain-badge"
-                    style={{ left: '-4px', right: 'auto', color: '#c9b3ff', borderColor: '#7a63b8', boxShadow: '0 0 8px rgba(150,120,220,0.45)' }}
-                    title="翻面：下次回合开始时翻回正面并跳过该回合">
-                    背
-                </span>
-            )}
-            {(general.lieMarks ?? 0) > 0 && (
-                <span className="chain-badge"
-                    style={{ left: 'auto', right: '-4px', top: '36px', color: '#ff9c6b', borderColor: '#b85c2c', boxShadow: '0 0 8px rgba(220,110,50,0.45)' }}
-                    title={`烈：受到伤害时防止此伤害并移去1个“烈”（剩余 ${general.lieMarks}）`}>
-                    烈{general.lieMarks}
-                </span>
-            )}
-            {general.generalId === 'yanyan' && (
-                <span className="chain-badge"
-                    style={{ left: 'auto', right: '-4px', color: '#cfd8e3', borderColor: '#8b9bb0', boxShadow: '0 0 8px rgba(140,170,200,0.35)' }}
-                    title={`拒战当前状态：${general.juzhanYang === false ? '阴（使用杀可获得目标一张牌）' : '阳（成为杀的目标可各摸一张）'}`}>
-                    {general.juzhanYang === false ? '阴' : '阳'}
-                </span>
-            )}
-            {general.generalId === 'lisu' && (general.pearlMarks ?? 0) > 0 && (
-                <span className="chain-badge"
-                    style={{ left: 'auto', right: '-4px', top: '18px', color: '#e8d9ff', borderColor: '#8f74c9', boxShadow: '0 0 8px rgba(150,120,220,0.4)' }}
-                    title={`利熏：持有 ${general.pearlMarks} 个“珠”（出牌阶段开始时判定，点数小于“珠”数则弃置至多“珠”数张手牌并失去差额体力；馈珠获得多于一张牌时可移去1个）`}>
-                    珠{general.pearlMarks}
-                </span>
-            )}
-            {(general.orangeMarks ?? 0) > 0 && (
-                <span className="chain-badge"
-                    style={{ left: 'auto', right: '-4px', top: '18px', color: '#ffcf6b', borderColor: '#c99a3c', boxShadow: '0 0 8px rgba(220,170,60,0.4)' }}
-                    title={`怀橘：持有 ${general.orangeMarks} 个“橘”，受伤时防止伤害并移去1个`}>
-                    橘{general.orangeMarks}
-                </span>
-            )}
-            {(general.jueMarks ?? 0) > 0 && (
-                <span className="chain-badge"
-                    style={{ left: '-4px', right: 'auto', top: '54px', color: '#ffd9a0', borderColor: '#b0822f', boxShadow: '0 0 8px rgba(200,150,60,0.45)' }}
-                    title={`袭爵：持有 ${general.jueMarks} 个“爵”，可移去1个发动【突袭】或【骁果】`}>
-                    爵{general.jueMarks}
-                </span>
-            )}
-            {general.jiaozhaoAs && (
-                <span className="chain-badge"
-                    style={{ left: '-4px', right: 'auto', top: '18px', color: '#ffe9a8', borderColor: '#b08a3a', fontSize: '10px' }}
-                    title={`矫诏：本回合可将展示的牌当【${cardNameOf(general.jiaozhaoAs)}】使用`}>
-                    诏
-                </span>
-            )}
-            {general.zhichiImmune && (
-                <span className="chain-badge" style={{ left: 'auto', right: '-4px', color: '#ffd27f', borderColor: '#d0a057', boxShadow: '0 0 8px rgba(220,170,80,0.45)' }}
-                    title="智迟：本回合【杀】和普通锦囊牌对此武将无效">免</span>
-            )}
-            {general.abolishedJudgeZone && (
-                <span className="chain-badge"
-                    style={{ left: '-4px', right: 'auto', top: '36px', color: '#d0b8ff', borderColor: '#7a63b8' }}
-                    title="雄乱：判定区已废除">
-                    废判
-                </span>
-            )}
-            {(general.zhongyiCards?.length ?? 0) > 0 && (() => {
-                const zyCards = general.zhongyiCards!
-                const zyNames = zyCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
-                return (
-                    <span className="chain-badge"
-                        style={{ left: '-4px', right: 'auto', top: '72px', color: '#ffd0d0', borderColor: '#a85050', boxShadow: '0 0 8px rgba(200,90,90,0.45)' }}
-                        title={`忠义：武将牌上有 ${zyCards.length} 张“忠义”牌——${zyNames}（使用【杀】无视防具且伤害+1，该【杀】结算完毕后置入弃牌堆）`}>
-                        忠义{zyCards.length}
-                    </span>
-                )
-            })()}
-            {(general.generalPile?.length ?? 0) > 0 && (() => {
-                const pileCards = general.generalPile!
-                const pileNames = pileCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
-                const kongsheng = !!general.kongshengActive
-                const pileLabel = kongsheng ? '箜'
-                    : general.generalId === 'liufeng_jie' ? '逆'
-                        : (general.generalId === 'chengpu' || general.generalId === 'chengpu_jie') ? '醇'
-                            : general.generalId === 'guanqiujian' ? '荣'
-                                    : general.generalId === 'dengai' ? '田'
-                                        : general.generalId === 'zhonghui_jie' ? '权'
-                                            : general.generalId === 'lukai' ? '玄'
-                                                : general.generalId === 'zhanghe_sp' ? '旋'
-                                                    : '牌'
-                const pileTip = kongsheng
-                    ? `箜声：武将牌上有 ${pileCards.length} 张牌——${pileNames}（本回合结束阶段使用其中的装备牌，并获得其余的牌）`
-                    : pileLabel === '逆'
-                        ? `陷嗣：武将牌上有 ${pileCards.length} 张“逆”——${pileNames}（其他角色可移去两张视为对你使用【杀】）`
-                        : pileLabel === '醇'
-                            ? `醇醪：武将牌上有 ${pileCards.length} 张“醇”——${pileNames}（濒死时当【酒】使用）`
-                            : pileLabel === '荣'
-                                    ? `征荣：武将牌上有 ${pileCards.length} 张“荣”——${pileNames}（鸿举觉醒用）`
-                                    : pileLabel === '田'
-                                        ? `屯田：武将牌上有 ${pileCards.length} 张“田”——${pileNames}（可当【顺手牵羊】使用）`
-                                        : pileLabel === '权'
-                                            ? `权计：武将牌上有 ${pileCards.length} 个“权”——${pileNames}（手牌上限+${pileCards.length}）`
-                                            : pileLabel === '玄'
-                                                ? `玄注：武将牌上有 ${pileCards.length} 张“玄注”——${pileNames}（再置入装备牌时移去它们并摸等量的牌）`
-                                                : pileLabel === '旋'
-                                                    ? `周旋：武将牌上有 ${pileCards.length} 张“旋”——${pileNames}（使用牌后可摸等量的牌并移去一张“旋”，弃牌阶段开始时收回）`
-                                                    : `武将牌上有 ${pileCards.length} 张牌——${pileNames}`
-                return (
-                    <span className="chain-badge"
-                        style={{ left: '-4px', right: 'auto', top: '54px', color: '#6b3f00', borderColor: '#a8802f', boxShadow: '0 0 8px rgba(210,170,80,0.45)' }}
-                        title={pileTip}>
-                        {pileLabel}{pileCards.length}
-                    </span>
-                )
-            })()}
-            {(general.liangCards ?? 0) > 0 && (
-                <span className="chain-badge"
-                    style={{ left: 'auto', right: '-4px', top: '72px', color: '#d8f0b0', borderColor: '#6f9a3c', boxShadow: '0 0 8px rgba(140,190,80,0.4)' }}
-                    title={`屯储：武将牌上有 ${general.liangCards} 张“粮”（可用于发动【输粮】）`}>
-                    粮{general.liangCards}
-                </span>
-            )}
-            <div className="general-info">
-                <div className="general-name">
-                    <span>{name}</span>
-                </div>
-                <HpGems hp={general.hp} maxHp={general.maxHp} />
-                <div className="general-hand-count">手牌 {general.handCount}</div>
-                {(general.revealedCards?.length ?? 0) > 0 && (
-                    <div className="general-known-hand" title="已公开亮出的手牌（火攻等）">
-                        {general.revealedCards!.map((c) => (
-                            <span key={c.id} className="known-hand-chip">
-                                {suitSymbol(c.suit)}{valueName(c.value)}{cardNameOf(c.name)}
-                            </span>
-                        ))}
-                    </div>
+                {/* 横置的视觉只靠斜挂铁链（由 .general-card-img 裁剪），不旋转牌面、不覆膜 */}
+                {general.chained && (
+                    <div className="chain-overlay" title="横置：受到火焰或雷电伤害时会传导给其他横置角色" />
                 )}
-                {/* 装备区：类型图标 + 双字简称，第二行补花色点数（花色决定【顺手牵羊】等判定，不能只靠悬停） */}
-                {(general.equip.weapon || general.equip.armor || general.equip.plus_horse || general.equip.minus_horse) && (
-                    <div className="general-equip-zone">
-                        {([
-                            [general.equip.weapon, '⚔', 'equip-weapon'],
-                            [general.equip.armor, '🛡', 'equip-armor'],
-                            [general.equip.minus_horse, '🐎', 'equip-horse'],
-                            [general.equip.plus_horse, '🐎', 'equip-horse'],
-                        ] as [Card | undefined, string, string][]).map(([card, icon, cls]) => card && (
-                            <div
-                                key={cls + card.id}
-                                className={`equip-item ${cls}`}
-                                title={equipTooltipContent(card).title}
-                                onMouseEnter={onEquipTooltip ? (e) => onEquipTooltip(e, card) : undefined}
-                                onMouseMove={onEquipTooltip ? onTooltipMove : undefined}
-                                onMouseLeave={onEquipTooltip ? onTooltipLeave : undefined}
-                            >
-                                <span className="equip-name">{icon}{equipShortName(card.name)}</span>
-                                <span className="equip-meta">{suitSymbol(card.suit)}{valueName(card.value)}</span>
-                            </div>
-                        ))}
-                    </div>
-                )}
-                {/* 判定区 */}
-                {general.judgeZone && general.judgeZone.length > 0 && (
-                    <div className="general-judge-zone">
-                        {general.judgeZone.map((card) => {
+                {/* 挂在立绘右下：装备栏常驻后，信息条底部已经没有空位放它 */}
+                {general.alive && general.hasActed && <div className="general-acted-badge">已行动</div>}
+                {/* 判定区压在立绘顶沿：判定牌是压在身上、下个判定阶段就会响的东西，比装备高一级。
+                    没有判定牌时整块不渲染，完全不占位、也不留任何痕迹；
+                    但判定区被废除（雄乱）时必须画出来——那不是"还没有判定牌"，是"这里已经没了"，
+                    用一块内凹的虚线空洞表示，比任何标记文字都直接。 */}
+                {general.alive && ((general.judgeZone?.length ?? 0) > 0 || general.abolishedJudgeZone) && (
+                    <div className={`general-judge-zone${(general.judgeZone?.length ?? 0) >= 3 ? ' judge-many' : ''}`}>
+                        {general.abolishedJudgeZone && (general.judgeZone?.length ?? 0) === 0 && (
+                            <div className="judge-void" title="判定区已废除（雄乱等）：延时锦囊不能再置入" />
+                        )}
+                        {general.judgeZone?.map((card) => {
                             const meta = card.name === 'overindulgence'
                                 ? { cls: 'judge-le', icon: '乐', label: '乐不思蜀' }
                                 : card.name === 'lightning'
@@ -297,8 +269,53 @@ export function GeneralPanel({
                     </div>
                 )}
             </div>
+            <div className="general-info">
+                <div className="general-name">
+                    <span>{name}</span>
+                </div>
+                <HpGems hp={general.hp} maxHp={general.maxHp} />
+                <div className="general-hand-count">手牌 {general.handCount}</div>
+                {(general.revealedCards?.length ?? 0) > 0 && (
+                    <div className="general-known-hand" title="已公开亮出的手牌（火攻等）">
+                        {general.revealedCards!.map((c) => (
+                            <span key={c.id} className="known-hand-chip">
+                                {suitSymbol(c.suit)}{valueName(c.value)}{cardNameOf(c.name)}
+                            </span>
+                        ))}
+                    </div>
+                )}
+                {/* 装备区：固定 3 行槽位（武器 / 防具 / 两马并排），空槽也占位。
+                    以前是"有几件画几行"，座位卡高度会随出装一直变，桌面会被顶得忽高忽低。 */}
+                <div className="general-equip-zone">
+                    {([
+                        { card: general.equip.weapon, label: '武器', cls: 'equip-weapon', badge: '', slot: EquipSlot.WEAPON },
+                        { card: general.equip.armor, label: '防具', cls: 'equip-armor', badge: '', slot: EquipSlot.ARMOR },
+                        // 马只报距离修正，不报马名：名字长（爪黄飞电）且对距离无信息量，悬停气泡里有全名
+                        { card: general.equip.minus_horse, label: '-1', cls: 'equip-horse', badge: '-1', slot: EquipSlot.MINUS_HORSE },
+                        { card: general.equip.plus_horse, label: '+1', cls: 'equip-horse', badge: '+1', slot: EquipSlot.PLUS_HORSE },
+                    ]).map(({ card, label, cls, badge, slot }) => {
+                        // 废除的栏与"暂时空着"是两件事：一个是被挖掉的口子（独锋 / 夺锐 / 维律 / 雄乱），
+                        // 一个是还没穿。废除必须看得见，否则玩家以为还能往这儿上装备。
+                        const abolished = (general.abolishedSlots ?? []).includes(slot)
+                        return (
+                            <div
+                                key={cls}
+                                className={`equip-item ${cls}${card ? '' : ' empty'}${abolished ? ' abolished' : ''}`}
+                                title={card ? equipTooltipContent(card).title
+                                    : abolished ? `${label}栏：已废除` : `${label}位：空`}
+                                onMouseEnter={card && onEquipTooltip ? (e) => onEquipTooltip(e, card) : undefined}
+                                onMouseMove={card ? onTooltipMove : undefined}
+                                onMouseLeave={card ? onTooltipLeave : undefined}
+                            >
+                                {badge && <span className="equip-badge">{badge}</span>}
+                                {card && !badge && <span className="equip-name">{equipShortName(card.name)}</span>}
+                                {card && <span className="equip-meta">{suitSymbol(card.suit)}{valueName(card.value)}</span>}
+                            </div>
+                        )
+                    })}
+                </div>
+            </div>
             {!general.alive && <div className="general-dead-overlay">阵亡</div>}
-            {general.alive && general.hasActed && <div className="general-acted-badge">已行动</div>}
             {/* 选中目标：四角准星 + 卡内红晕，比一道细边框显眼 */}
             {isTarget && (
                 <span className="target-lock" aria-hidden="true">

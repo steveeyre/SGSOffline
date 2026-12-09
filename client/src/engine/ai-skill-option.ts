@@ -13,6 +13,7 @@ import {
     CardCategory,
     CardSuit,
     EquipmentCardName,
+    EquipSlot,
     Faction,
     GameState,
     GeneralInstance,
@@ -278,6 +279,15 @@ function pickSkillOptionRaw(
         if (ljPick !== undefined) return String(ljPick)
         return has('decline') ? 'decline' : safeSkillFallback(options)
     }
+    // 活墨（SP钟繇）：选它当哪张基本牌——残血且手里没桃就换成桃，否则拿去当【杀】。
+    if (skillId === 'zhongyao_sp_huomo_use') {
+        const lowHp = (self?.hp ?? 99) <= 2
+        const hasPeach = self?.hand.some((c) => c.name === BasicCardName.PEACH) ?? false
+        if (lowHp && !hasPeach && has('peach')) return 'peach'
+        if (has('attack')) return 'attack'
+        if (has('wine')) return 'wine'
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
     // 制衡（SP孙权）：把手牌数抹平到「本回合弃牌堆张数」。
     // 手牌比它少 ⇒ 纯白摸（只赚）；手牌比它多 ⇒ 纯丢牌，交给外层报价判断，这里一律放弃。
     if (skillId === 'sunquan_sp_zhiheng_use') {
@@ -373,12 +383,12 @@ function pickSkillOptionRaw(
     }
     // 众信（志张角）：三项对“选择者”都是代价，挑代价最小的
     if (skillId === 'zhangjiao_zhi_zhongxin') {
-        const zxOwner = state.generals[(ctx.zhongxinOwnerIndex as number) ?? -1]
+        const zxOwner = state.generals[(ctx.zhangjiao_zhi_zhongxin_ownerIndex as number) ?? -1]
         const recorded = new Set(zxOwner?.zhongxinNames ?? [])
         const recordedCount = self ? self.hand.filter((c) => recorded.has(c.name)).length : 0
         if (recordedCount === 0 && has('2')) return '2'
         if (has('1') && self) {
-            const usedName = String(ctx.zhongxinCardName ?? '')
+            const usedName = String(ctx.zhangjiao_zhi_zhongxin_cardName ?? '')
             const junk = self.hand.filter((c) => c.name !== usedName)
                 .sort((a, b) => lowValue(a) - lowValue(b))[0]
             if (junk && lowValue(junk) <= 50) return '1'
@@ -414,9 +424,9 @@ function pickSkillOptionRaw(
         const decision = decideMouyi(
             state,
             playerId,
-            (ctx.mouyiAttackerIndex as number) ?? -1,
-            (ctx.mouyiVictimIndex as number) ?? -1,
-            ctx.mouyiSide === 'other',
+            (ctx.machao_mou_tieqi_mouyi_attackerIndex as number) ?? -1,
+            (ctx.machao_mou_tieqi_mouyi_victimIndex as number) ?? -1,
+            ctx.machao_mou_tieqi_mouyi_side === 'other',
         )
         if (decision && has(decision.action)) {
             pendingSkillCandidates = decision.candidates
@@ -435,6 +445,61 @@ function pickSkillOptionRaw(
         const gxTarget = state.generals[(ctx.gongxinTargetIndex as number) ?? -1]
         if (gxTarget?.alive && isEnemy(state, gxTarget, playerId) && has('top')) return 'top'
         return has('discard') ? 'discard' : 'top'
+    }
+    // 维律（向宠）：废除一个装备栏，令队友拿对应装备并回 1 血。
+    // 选栏原则：牌堆里真有这类装备、自己那个栏空着（不浪费已穿的）、别挑已经废除的。
+    if (skillId === 'xiangchong_weilv') {
+        const slotOk = options.find((option) => {
+            const raw = option.action as string | undefined
+            if (!raw || raw === 'decline') return false
+            const slot = raw as EquipSlot
+            const deckHas = state.deck.some((c) => c.category === CardCategory.EQUIPMENT && c.equipSlot === slot)
+            const mineEmpty = !self?.equip?.[slot]
+            return deckHas && mineEmpty
+        })
+        return slotOk ? slotOk.action : safeSkillFallback(options)
+    }
+    // 谏立（桓阶）：受牌者只在射程内有敌人时才值得出这张【杀】——结算里 victim 取
+    // 「距离内最低血」，射程里只剩自己人时这一刀会砍向队友；不用则要对发起者造成 1 点伤害，
+    // 发起者是敌人时白赚，是队友时只能两害取轻。
+    if (skillId === 'huanjie_jianli_use') {
+        const use = options.find((option) => {
+            if (!option.action.startsWith('use:')) return false
+            const chosen = self?.hand.find((card) => card.id === option.action.slice(4))
+            if (!chosen) return false
+            return state.generals.some((g) => g && g.alive && isEnemy(state, g, playerId)
+                && !!self && getAttackRange(self, g, state.generals).inRange)
+        })
+        if (use) return use.action
+        return has('give_up') ? 'give_up' : safeSkillFallback(options)
+    }
+    // 平讨（闪孙坚）的二选一：给一张牌（引擎自动交点数最小的手牌），或让对方视为对我们使用一张【杀】。
+    // 对方是敌人时先给废牌；没有废牌、有闪且体力够，就宁可接这一刀。队友发动的则给牌——
+    // 让他下一张【杀】多一个目标，比我们白挨一刀划算。
+    if (skillId === 'sunjian_shan_pingtao_choice') {
+        const ptOwner = state.generals[(ctx.pingtaoOwnerIndex as number) ?? -1]
+        const ownerIsEnemy = !!ptOwner?.alive && isEnemy(state, ptOwner, playerId)
+        const hasDodge = (self?.hand ?? []).some((c) => isDodge(c))
+        const hasJunk = (self?.hand ?? []).some((c) => keepValue(c) <= 64)
+        if (ownerIsEnemy) {
+            if (hasJunk) return 'give'
+            if (hasDodge && (self?.hp ?? 1) >= 2) return 'slash'
+            return has('give') ? 'give' : 'slash'
+        }
+        return has('give') ? 'give' : 'slash'
+    }
+    // 定叛（步骘）的二选一：被丢两张牌，或收回全部装备并吃 1 点伤害。
+    // 引擎丢牌是「手牌优先、不足才动手牌区」，且按点数从低到高挑，所以真实代价 = 手牌+装备里最低的两张。
+    if (skillId === 'buzhi_dingpan_choice') {
+        const equips = Object.values(self?.equip ?? {}).filter((c): c is Card => !!c)
+        const discardCost = [...(self?.hand ?? []), ...equips]
+            .sort((a, b) => keepValue(a) - keepValue(b))
+            .slice(0, 2)
+            .reduce((sum, c) => sum + keepValue(c), 0)
+        const equipCost = equips.reduce((sum, c) => sum + keepValue(c), 0)
+        // 1 点伤害大约折一张高价值牌；只剩 1 血时不能拿命换，宁可丢牌。
+        const hpCost = (self?.hp ?? 1) <= 1 ? 120 : 60
+        return equipCost + hpCost <= discardCost ? 'dingpan_recall' : 'dingpan_discard'
     }
     // 急攻（界郭图逢纪）：有输出空间就摸三张，否则少摸降低弃牌与不回血风险
     if (skillId === 'guotu_jie_jigong') {
@@ -643,7 +708,7 @@ function pickSkillOptionRaw(
     const slack = options.length > 0 && options[options.length - 1].action === 'draw'
     // 渐专（谋曹爽）：能拆到牌就先拆敌人，否则摸牌
     if (skillId === 'caoshuang_mou_jianzhuan') {
-        const jzX = Math.max(1, (ctx.jianzhuanX as number) ?? 1)
+        const jzX = Math.max(1, (ctx.caoshuang_mou_jianzhuan_activateCount as number) ?? 1)
         const richestFoe = state.generals
             .filter(g => g?.alive && isEnemy(state, g, playerId))
             .sort((a, b) => b.hand.length - a.hand.length)[0]
@@ -837,7 +902,7 @@ function pickSkillOptionRaw(
     }
     // 嚣翻（彭羕）：X≤1 时只有弃判定区/无惩罚，选价值最高的一张；之后代价过大直接放弃
     if (skillId === 'pengyang_xiaofan_choose') {
-        const x = (ctx.xiaofanX as number) ?? 0
+        const x = (ctx.pengyang_xiaofan_lostCategoryCount as number) ?? 0
         if (x > 1) return has('decline') ? 'decline' : safeSkillFallback(options)
         let best = 'decline'
         let bestScore = -1
@@ -1078,8 +1143,8 @@ function pickSkillOptionRaw(
             return has('miji') ? 'miji' : 'gain'
         }
         case 'gongsunyuan_huaiyi': {
-            const red = (ctx.hyRed as number) ?? 0
-            const black = (ctx.hyBlack as number) ?? 0
+            const red = (ctx.gongsunyuan_huaiyi_redCount as number) ?? 0
+            const black = (ctx.gongsunyuan_huaiyi_blackCount as number) ?? 0
             if (red === 0 && has('black')) return 'black'
             if (black === 0 && has('red')) return 'red'
             if (red === 1 && has('red')) return 'red'

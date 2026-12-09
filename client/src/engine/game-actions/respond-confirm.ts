@@ -36,7 +36,8 @@ export interface initRespondConfirmDeps {
     confirmCaseYangzhongJueTuKeep: typeof import('./respond').confirmCaseYangzhongJueTuKeep
     continueFromPrepPhase: typeof import('../turn-manager').continueFromPrepPhase
     continueTurnFromJudge: typeof import('../turn-manager').continueTurnFromJudge
-    continueYingtuGive: any
+    /** 营图交出牌后的续接：用类型位置引用，避免为一行签名引入运行期环 */
+    continueYingtuGive: typeof import('./chengui-skills').continueYingtuGive
     drawTwoCount: typeof import('./skill-core').drawTwoCount
     enterDiscardPhaseOrSkip: typeof import('../turn-discard-phase').enterDiscardPhaseOrSkip
     finishDiscardPhaseTail: typeof import('../turn-discard-phase').finishDiscardPhaseTail
@@ -256,14 +257,14 @@ export function handleConfirmDecline(
     }
     if (ctx.skillId === "wangyi_zhenlie" || ctx.skillId === "wangyi_jie_zhenlie") {
         const zlCtx = ctx;
-        if (zlCtx.zhenlieEffect) {
-            const eff = zlCtx.zhenlieEffect;
-            eff.extra = { ...eff.extra ?? {}, zhenlieDeclined: true };
+        if (zlCtx.wangyi_zhenlie_effect) {
+            const eff = zlCtx.wangyi_zhenlie_effect;
+            eff.extra = { ...eff.extra ?? {}, wangyi_zhenlie_declined: true };
             executeDeferredTrickEffect(state, eff);
             return;
         }
-        if (zlCtx.zhenlieAoe) {
-            const aoe = zlCtx.zhenlieAoe;
+        if (zlCtx.wangyi_zhenlie_aoe) {
+            const aoe = zlCtx.wangyi_zhenlie_aoe;
             state.pendingResponseQueue.unshift({
                 type: aoe.responseType,
                 targetGeneralIndex: state.generals.indexOf(targetGeneral),
@@ -552,7 +553,7 @@ export function respondTrickTargetCardPick(
 
     // 营图（陈珪）：获得牌后，交给其另一侧相邻角色一张牌
     if (ctx.skillId === 'chengui_yingtu' && pickedCard) {
-        const recipientIdx = ctx.yingtuRecipientIndex as number | undefined
+        const recipientIdx = ctx.chengui_yingtu_recipientIndex as number | undefined
         const recipient = recipientIdx === undefined ? undefined : state.generals[recipientIdx]
         if (recipient?.alive && recipient !== targetGeneral) {
             continueYingtuGive(state, targetGeneral, recipientIdx as number)
@@ -588,16 +589,16 @@ export function respondTrickTargetCardPick(
     }
 
     // 谋溃（伏完）：弃到【闪】→ 此【杀】被抵消（走闪避成功的现有结算路径）
-    const moukuiSlash = ctx.moukuiSlash as {
+    const fuwan_moukui_slashInfo = ctx.fuwan_moukui_slashInfo as {
         attackerGeneralIndex: number
         attackCard?: Card
         requiredDodges?: number
         targetIndex: number
     } | undefined
-    if (moukuiSlash && pickedCard?.name === BasicCardName.DODGE
-        && moukuiSlash.targetIndex === ctx.targetIndex) {
+    if (fuwan_moukui_slashInfo && pickedCard?.name === BasicCardName.DODGE
+        && fuwan_moukui_slashInfo.targetIndex === ctx.targetIndex) {
         addLog(state, `【${targetName}】被弃置了【闪】，【杀】被抵消（谋溃）`)
-        handleDodgeSucceeded(state, pickTarget, moukuiSlash)
+        handleDodgeSucceeded(state, pickTarget, fuwan_moukui_slashInfo)
     }
 
     // 鞬出（庞德）：弃到装备则目标不能出闪，否则目标获得此【杀】
@@ -922,7 +923,7 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
     if (target && target.alive && target !== user && zhenlieTrickName
         && (hasSkill(target, 'wangyi_zhenlie') || hasSkill(target, 'wangyi_jie_zhenlie'))
         && !effect.extra?.zhenlieCancelled
-        && !effect.extra?.zhenlieDeclined) {
+        && !effect.extra?.wangyi_zhenlie_declined) {
         const zhenlieJie = hasSkill(target, 'wangyi_jie_zhenlie')
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -934,7 +935,7 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
                     ? `失去1点体力，令【${zhenlieTrickName}】对你无效，然后获得其一张牌或于本回合结束阶段发动“秘计”`
                     : `失去1点体力，令【${zhenlieTrickName}】对你无效，然后弃置来源一张牌`,
                 attackerIndex: effect.userIndex,
-                zhenlieEffect: effect,
+                wangyi_zhenlie_effect: effect,
             },
         })
         return

@@ -51,11 +51,11 @@ export function maybeJiangganSpDuibian(
                 { action: 'confirm', label: '发动：与伤害来源延时拼点，防止此伤害' },
                 { action: 'decline', label: '不发动' },
             ],
-            duibianAttackerIndex: indexOfGeneral(state, attacker),
-            duibianTargetIndex: indexOfGeneral(state, target),
-            duibianAmount: amount,
-            duibianCardId: damageCardId,
-            duibianOpts: opts,
+            jianggan_sp_duibian_attackerIndex: indexOfGeneral(state, attacker),
+            jianggan_sp_duibian_targetIndex: indexOfGeneral(state, target),
+            jianggan_sp_duibian_amount: amount,
+            jianggan_sp_duibian_cardId: damageCardId,
+            jianggan_sp_duibian_opts: opts,
         },
     })
     addLog(state, `【${getGeneralName(target)}】可发动【对辩】`)
@@ -65,13 +65,13 @@ export function maybeJiangganSpDuibian(
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_sp_duibian', ((state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const attacker = state.generals[(ctx.duibianAttackerIndex as number) ?? -1]
+    const attacker = state.generals[(ctx.jianggan_sp_duibian_attackerIndex as number) ?? -1]
     if (data.action !== 'confirm') {
         // 放弃：把这次伤害原样结算回去
         if (attacker?.alive && general.alive) {
-            dealDamage(state, attacker, general, (ctx.duibianAmount as number) ?? 1,
-                ctx.duibianCardId as string | undefined,
-                { ...(ctx.duibianOpts as Record<string, unknown> | undefined), skipDuibian: true } as any)
+            dealDamage(state, attacker, general, (ctx.jianggan_sp_duibian_amount as number) ?? 1,
+                ctx.jianggan_sp_duibian_cardId as string | undefined,
+                { ...(ctx.jianggan_sp_duibian_opts as Record<string, unknown> | undefined), skipDuibian: true } as any)
         }
         return
     }
@@ -83,8 +83,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_sp_duibian'
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_sp_duibian_reveal', ((state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const attacker = state.generals[(ctx.duibianAttackerIndex as number) ?? -1]
-    const target = state.generals[(ctx.duibianTargetIndex as number) ?? -1]
+    const attacker = state.generals[(ctx.jianggan_sp_duibian_attackerIndex as number) ?? -1]
+    const target = state.generals[(ctx.jianggan_sp_duibian_targetIndex as number) ?? -1]
     if (data.action !== 'confirm' || !attacker?.alive) return
     // 目标（蒋干）弃置来源的一张牌
     const card = lowValueCard(attacker)
@@ -111,8 +111,8 @@ onDelayedPindianStashed((state, entry) => {
                 { action: 'confirm', label: '令其弃置你一张牌并公开结果' },
                 { action: 'decline', label: '不公开' },
             ],
-            duibianAttackerIndex: entry.opponentIndex,
-            duibianTargetIndex: entry.initiatorIndex,
+            jianggan_sp_duibian_attackerIndex: entry.opponentIndex,
+            jianggan_sp_duibian_targetIndex: entry.initiatorIndex,
         },
     })
     addLog(state, `【${getGeneralName(attacker)}】可令其弃置一张牌并公开【对辩】的拼点结果`)

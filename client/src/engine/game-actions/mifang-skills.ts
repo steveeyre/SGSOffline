@@ -117,19 +117,19 @@ function huoeShowStep(
             description: '展示一张手牌（【火厄】视为对其使用【火攻】）',
             count: 1, mode: 'discard',
             candidateCardIds: target.hand.map(c => c.id),
-            huoeOwnerIndex: indexOfGeneral(state, owner),
-            huoeTargets: targets, huoeCursor: cursor, huoePool: pool,
+            mifang_huoe_ownerIndex: indexOfGeneral(state, owner),
+            mifang_huoe_targets: targets, mifang_huoe_cursor: cursor, mifang_huoe_pool: pool,
         },
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'mifang_huoe_show', (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const ownerIdx = (ctx.huoeOwnerIndex as number) ?? -1
+    const ownerIdx = (ctx.mifang_huoe_ownerIndex as number) ?? -1
     const owner = state.generals[ownerIdx]
-    const targets = (ctx.huoeTargets as number[] | undefined) ?? []
-    const cursor = (ctx.huoeCursor as number) ?? 0
-    const pool = ((ctx.huoePool as Card[] | undefined) ?? []).slice()
+    const targets = (ctx.mifang_huoe_targets as number[] | undefined) ?? []
+    const cursor = (ctx.mifang_huoe_cursor as number) ?? 0
+    const pool = ((ctx.mifang_huoe_pool as Card[] | undefined) ?? []).slice()
     state.pendingResponseQueue.shift()
     if (!owner?.alive) {
         // 糜芳已阵亡：展示区直接进弃牌堆
@@ -182,16 +182,16 @@ function huoeDistribute(state: GameState, owner: GeneralInstance, pool: Card[], 
             description: `分配展示的${cardFullName(pool[0])}：选择一名角色收下`,
             candidateIndices: state.generals.map((g, idx) => ({ g, idx }))
                 .filter(({ g }) => g.alive).map(({ idx }) => idx),
-            huoeOwnerIndex: indexOfGeneral(state, owner),
-            huoePool: pool, huoePips: pips,
+            mifang_huoe_ownerIndex: indexOfGeneral(state, owner),
+            mifang_huoe_pool: pool, mifang_huoe_pips: pips,
         },
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'mifang_huoe_give', (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const pool = ((ctx.huoePool as Card[] | undefined) ?? []).slice()
-    const pips = (ctx.huoePips as number) ?? 0
+    const pool = ((ctx.mifang_huoe_pool as Card[] | undefined) ?? []).slice()
+    const pips = (ctx.mifang_huoe_pips as number) ?? 0
     state.pendingResponseQueue.shift()
     if (pool.length === 0) {
         resumeEndPhase(state)

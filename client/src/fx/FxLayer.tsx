@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
-import { DUR, EASE } from './ease'
+import { DUR, EASE, T } from './ease'
 import { FX_LEVEL_EVENT, fxEnabled, play, wait } from './track'
 import { createCanvasFx, type CanvasFx } from './canvas-fx'
 import { resetFxTimeline, runFx } from './timeline'
@@ -293,7 +293,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             { opacity: 0, transform: 'translate(-50%, -50%) scale(0.55) rotate(-6deg)' },
             { opacity: 1, transform: 'translate(-50%, -50%) scale(1.02) rotate(0deg)', offset: 0.22 },
             { opacity: 0, transform: 'translate(-50%, -50%) scale(1.16) rotate(3deg)' },
-        ], { ms: 460, ease: EASE.out, fill: 'forwards' }).then(() => img.remove())
+        ], { ms: T.t4, ease: EASE.out, fill: 'forwards' }).then(() => img.remove())
     }, [])
 
     /** 伤害命中不进队列：只画在 canvas 上，代价低也不遮挡文字 */
@@ -302,18 +302,18 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         if (tone === 'damage' && tex) addHitTexture(at, tex, 1.08)
         if (tone === 'heal') {
             engineRef.current?.impact(at, 'equip')
-            shakeScene(0, 150)
+            shakeScene(0, T.t1)
             return
         }
         if (flavor) {
             // 火/雷杀的落点先炸一记属性特效，再叠普通冲击波，保证「杀」的力度不丢
             engineRef.current?.element(at, flavor)
             engineRef.current?.impact(at, flavor === 'fire' ? 'fire' : 'thunder')
-            shakeScene(flavor === 'thunder' ? 3.4 : 3, 170)
+            shakeScene(flavor === 'thunder' ? 3.4 : 3, T.t1)
             return
         }
         engineRef.current?.impact(at, 'kill')
-        shakeScene(2.5, 150)
+        shakeScene(2.5, T.t1)
     }, [shakeScene, addHitTexture])
 
     /** canvas 的 clip 一次只能画一组帧、也没法各自做缩放旋转；
@@ -380,7 +380,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             raf = requestAnimationFrame(tick)
         }
 
-        return play(wrap, opts.keyframes, { ms: total + 220, delay, ease: EASE.out, fill: 'forwards' })
+        return play(wrap, opts.keyframes, { ms: total + T.t2, delay, ease: EASE.out, fill: 'forwards' })
             .then(() => {
                 done = true
                 if (raf) cancelAnimationFrame(raf)
@@ -412,8 +412,8 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             void play(freeze, [
                 { opacity: 0.92, transform: 'translate(-50%, -50%) scale(0.9)' },
                 { opacity: 0, transform: 'translate(-50%, -50%) scale(1.34)' },
-            ], { ms: 110, ease: EASE.out, fill: 'forwards' }).then(() => freeze.remove())
-            shakeScene(wushuang ? 5 : 3.5, wushuang ? 240 : 180)
+            ], { ms: T.t0, ease: EASE.out, fill: 'forwards' }).then(() => freeze.remove())
+            shakeScene(wushuang ? 5 : 3.5, wushuang ? T.t2 : T.t1)
 
             /** 书法字牌：没有连杀图层（无双、非击杀阵亡）时压一枚文字 */
             const stampLabel = (delay: number) => {
@@ -428,7 +428,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                     { transform: 'translate(-50%, -50%) scale(1.18)', opacity: 1, offset: 0.28 },
                     { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.72 },
                     { transform: 'translate(-50%, -62%) scale(1.08)', opacity: 0 },
-                ], { ms: wushuang ? 1150 : 850, delay, ease: EASE.out, fill: 'forwards' }).then(() => tag.remove())
+                ], { ms: wushuang ? T.t7 : T.t6, delay, ease: EASE.out, fill: 'forwards' }).then(() => tag.remove())
             }
 
             if (streak !== undefined) {
@@ -436,7 +436,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                 const k = wushuang ? 1.08 : 1
                 const word = firstBlood ? FIRST_BLOOD : KILL_WORD[Math.min(4, Math.max(1, streak))]
                 void clipLayer({
-                    clip: KILL_INK, at, cls: 'ink', delay: 0, ms: 760, z: 0,
+                    clip: KILL_INK, at, cls: 'ink', delay: 0, ms: T.t5, z: 0,
                     keyframes: [
                         { opacity: 0, transform: `translate(-50%, -50%) scale(${1.3 * k}) rotate(-10deg)` },
                         { opacity: 0.86, transform: `translate(-50%, -50%) scale(${1.02 * k}) rotate(0deg)`, offset: 0.34 },
@@ -444,7 +444,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                     ],
                 })
                 void clipLayer({
-                    clip: KILL_PLATE, at, cls: 'plate', delay: 60, z: 1,
+                    clip: KILL_PLATE, at, cls: 'plate', delay: T.t0, z: 1,
                     keyframes: [
                         { opacity: 0, transform: `translate(-50%, -50%) scale(${1.62 * k}) rotate(-14deg)` },
                         { opacity: 1, transform: `translate(-50%, -50%) scale(${0.94 * k}) rotate(2deg)`, offset: 0.46 },
@@ -454,7 +454,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                 })
                 if (word) {
                     void clipLayer({
-                        clip: word, at: { x: at.x, y: at.y - 8 }, cls: 'word', delay: 150, ms: 960, z: 2,
+                        clip: word, at: { x: at.x, y: at.y - 8 }, cls: 'word', delay: T.t1, ms: T.t6, z: 2,
                         keyframes: [
                             { opacity: 0, transform: `translate(-50%, -50%) scale(${2.2 * k})` },
                             { opacity: 1, transform: `translate(-50%, -50%) scale(${0.9 * k})`, offset: 0.16 },
@@ -465,7 +465,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                     })
                 }
                 void clipLayer({
-                    clip: KILL_FLASH, at, cls: 'flash', delay: 240, z: 3, blend: 'lighter',
+                    clip: KILL_FLASH, at, cls: 'flash', delay: T.t2, z: 3, blend: 'lighter',
                     keyframes: [
                         { opacity: 0, transform: 'translate(-50%, -50%) scale(0.7) rotate(-18deg)' },
                         { opacity: 0.95, transform: 'translate(-50%, -50%) scale(1.1) rotate(-4deg)', offset: 0.25 },
@@ -473,13 +473,13 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                     ],
                 })
                 // 无双叠在连杀图层之上：伤害量级仍要说清楚
-                if (wushuang && label) stampLabel(280)
+                if (wushuang && label) stampLabel(T.t2)
             } else if (label) {
                 // 没有连杀素材层的（无双、非击杀阵亡）继续用书法字牌
-                stampLabel(80)
+                stampLabel(T.t0)
             }
 
-            await wait(wushuang ? 320 : 260)
+            await wait(wushuang ? T.t3 : T.t2)
         })
     }, [shakeScene, addHitTexture, clipLayer])
 
@@ -494,7 +494,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             engineRef.current?.surge({ from, to, tone: 'negate', strong: counter })
 
             if (counter) {
-                shakeScene(3.6, 220)
+                shakeScene(3.6, T.t2)
                 addHitTexture(to, 'nullification', 1.15)
                 const flash = document.createElement('div')
                 flash.className = 'fx-screen-flash'
@@ -503,7 +503,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                     { opacity: 0 },
                     { opacity: 0.9, offset: 0.14 },
                     { opacity: 0 },
-                ], { ms: 560, ease: EASE.out, fill: 'forwards' }).then(() => flash.remove())
+                ], { ms: T.t4, ease: EASE.out, fill: 'forwards' }).then(() => flash.remove())
 
                 const tag = document.createElement('div')
                 tag.className = 'fx-combo-tag negate'
@@ -516,7 +516,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                     { transform: 'translate(-50%, -50%) scale(1.22)', opacity: 1, offset: 0.3 },
                     { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.74 },
                     { transform: 'translate(-50%, -64%) scale(1.1)', opacity: 0 },
-                ], { ms: 900, delay: 60, ease: EASE.out, fill: 'forwards' }).then(() => tag.remove())
+                ], { ms: T.t6, delay: T.t0, ease: EASE.out, fill: 'forwards' }).then(() => tag.remove())
             } else {
                 const tag = document.createElement('div')
                 tag.className = 'fx-line-tag'
@@ -539,7 +539,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         void runFx('normal', async () => {
             if (!fxEnabled()) return
             engineRef.current?.aoe(kind)
-            await wait(kind === 'petal' || kind === 'grain' ? 520 : 400)
+            await wait(kind === 'petal' || kind === 'grain' ? T.t4 : T.t3)
         })
     }, [])
 
@@ -558,7 +558,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                 { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', letterSpacing: '8px', offset: 0.34 },
                 { opacity: 1, transform: 'translate(-50%, -62%) scale(1.02)', letterSpacing: '8px', offset: 0.78 },
                 { opacity: 0, transform: 'translate(-50%, -74%) scale(1.04)', letterSpacing: '10px' },
-            ], { ms: 660, ease: EASE.out, fill: 'forwards' })
+            ], { ms: T.t5, ease: EASE.out, fill: 'forwards' })
             el.remove()
         })
     }, [])
@@ -614,7 +614,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             { transform: 'perspective(560px) rotateY(0deg) scale(1)', opacity: 1, offset: 0.32 },
             { transform: 'perspective(560px) rotateY(0deg) scale(1)', opacity: 1, offset: 0.74 },
             { transform: 'perspective(560px) translateY(-18px) scale(0.94)', opacity: 0 },
-        ], { ms: 720, ease: EASE.out, fill: 'forwards' }).then(() => wrap.remove())
+        ], { ms: T.t5, ease: EASE.out, fill: 'forwards' }).then(() => wrap.remove())
     }, [])
 
     /** 被动技能触发：面板旁一枚纸签。500ms 内只挂一枚，连续结算不会刷屏 */
@@ -623,7 +623,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         const host = nodesRef.current
         if (!host || !fxEnabled()) return
         const now = performance.now()
-        if (now - lastTagAt.current < 500) return
+        if (now - lastTagAt.current < T.t4) return
         lastTagAt.current = now
         const el = document.createElement('div')
         el.className = 'fx-skill-tag'
@@ -636,7 +636,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             { opacity: 1, transform: 'translate(-50%, -62%) scale(1)', offset: 0.26 },
             { opacity: 1, transform: 'translate(-50%, -66%) scale(1)', offset: 0.72 },
             { opacity: 0, transform: 'translate(-50%, -82%) scale(1)' },
-        ], { ms: 640, ease: EASE.out, fill: 'forwards' }).then(() => el.remove())
+        ], { ms: T.t5, ease: EASE.out, fill: 'forwards' }).then(() => el.remove())
     }, [])
 
     useImperativeHandle(ref, () => ({

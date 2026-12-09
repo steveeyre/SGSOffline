@@ -29,7 +29,7 @@
  *   这里只登记 id、把询问接到同一处理器上。
  *
  * 笔心（张芝）：一名角色的准备/结束阶段声明一种牌的类别、摸牌，然后把该类别
- *   所有手牌当一张基本牌使用。洗墨的修改进度写在 `bixinStage`：
+ *   所有手牌当一张基本牌使用。洗墨的修改进度写在 `zhangzhi_bixin_stage`：
  *   0 任意角色的准备或结束 → 1 只有自己 → 2 只有自己的准备阶段 →
  *   3 文本已删光时机，落地为“自己的出牌阶段”（文本差异，见文件末）。
  *   摸牌数 3，第三项修改后交换数字变 1；每种类别每局限声明一次（`bixinDeclared`）。
@@ -264,9 +264,9 @@ registerDamageAftershock('afterDamageSettled', 9100, ({ state, amount, damageCar
 
 /** 观骨：牌从观看区取走前的下落，用不出去时按这个复位 */
 interface GuanguRestore {
-    guanguRestoreKind: string
-    guanguRestoreSource: number
-    guanguRestoreIndex: number
+    zhongyan_zu_guangu_restoreKind: string
+    zhongyan_zu_guangu_restoreSource: number
+    zhongyan_zu_guangu_restoreIndex: number
 }
 
 /** 观骨：把牌从观看区取出、临时收进手牌；返回它在原区域的下标 */
@@ -297,14 +297,14 @@ function guanguPutBack(state: GameState, general: GeneralInstance, card: Card, r
     const hi = general.hand.findIndex(c => c.id === card.id)
     if (hi < 0) return
     general.hand.splice(hi, 1)
-    if (restore.guanguRestoreKind === 'deck') {
-        const at = Math.max(0, Math.min(restore.guanguRestoreIndex, state.deck.length))
+    if (restore.zhongyan_zu_guangu_restoreKind === 'deck') {
+        const at = Math.max(0, Math.min(restore.zhongyan_zu_guangu_restoreIndex, state.deck.length))
         state.deck.splice(at, 0, card)
         return
     }
-    const source = state.generals[restore.guanguRestoreSource]
+    const source = state.generals[restore.zhongyan_zu_guangu_restoreSource]
     if (source?.alive) {
-        const at = Math.max(0, Math.min(restore.guanguRestoreIndex, source.hand.length))
+        const at = Math.max(0, Math.min(restore.zhongyan_zu_guangu_restoreIndex, source.hand.length))
         source.hand.splice(at, 0, card)
         return
     }
@@ -353,7 +353,7 @@ function beginGuanguUse(
             const candidates = deps.slashTargetIndices(state, general)
             if (candidates.length === 0) return abort()
             deps.askChooseTarget(state, general, `${GUANGU}_use`, '观骨',
-                '选择【杀】的目标', candidates, { ...restore, guanguUseCardId: card.id })
+                '选择【杀】的目标', candidates, { ...restore, zhongyan_zu_guangu_useCardId: card.id })
             return
         }
         // 桃 / 酒无目标；闪不能主动使用（候选阶段已剔除）
@@ -374,7 +374,7 @@ function beginGuanguUse(
             .map(({ i }) => i)
         if (candidates.length === 0) return abort()
         deps.askChooseTarget(state, general, `${GUANGU}_use`, '观骨',
-            `选择【${trick}】的目标`, candidates, { ...restore, guanguUseCardId: card.id })
+            `选择【${trick}】的目标`, candidates, { ...restore, zhongyan_zu_guangu_useCardId: card.id })
         return
     }
     if (trick === TrickCardName.BORROW_SWORD) {
@@ -382,7 +382,7 @@ function beginGuanguUse(
         if (holders.length === 0) return abort()
         deps.askChooseTarget(state, general, `${GUANGU}_holder`, '观骨',
             '选择持有武器的角色（其须对另一名角色使用【杀】）', holders,
-            { ...restore, guanguUseCardId: card.id })
+            { ...restore, zhongyan_zu_guangu_useCardId: card.id })
         return
     }
     if (deps.aoeTricks.includes(trick) || trick === TrickCardName.DRAW_TWO) {
@@ -394,7 +394,7 @@ function beginGuanguUse(
     const multi = trick === TrickCardName.IRON_CHAIN
     deps.askChooseTarget(state, general, `${GUANGU}_use`, '观骨',
         multi ? '选择至多两名角色' : `选择【${trick}】的目标`, candidates,
-        { ...restore, guanguUseCardId: card.id, ...(multi ? { multi: true, maxPicks: 2 } : {}) })
+        { ...restore, zhongyan_zu_guangu_useCardId: card.id, ...(multi ? { multi: true, maxPicks: 2 } : {}) })
 }
 
 /** 观骨：选牌阶段（从牌堆顶 / 对方手牌里选一张使用） */
@@ -402,8 +402,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, GUANGU, ((state, general, pe
     const ctx = pendingCtx(pending)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     const kind = (ctx.guanguKind as string | undefined) ?? 'deck'
-    const sourceIdx = (ctx.guanguSourceIndex as number | undefined) ?? -1
-    const viewedIds = (ctx.guanguViewedIds as string[] | undefined) ?? []
+    const sourceIdx = (ctx.zhongyan_zu_guangu_sourceIndex as number | undefined) ?? -1
+    const viewedIds = (ctx.zhongyan_zu_guangu_viewedIds as string[] | undefined) ?? []
     // decline 是合法答案；给了 id 却找不到牌才报错，且报错前不弹队列（否则这次询问直接消失）
     if ((data.action as string | undefined) === 'decline' || ids.length === 0) {
         state.pendingResponseQueue.shift()
@@ -423,7 +423,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, GUANGU, ((state, general, pe
         return
     }
     beginGuanguUse(state, general, picked, {
-        guanguRestoreKind: kind, guanguRestoreSource: sourceIdx, guanguRestoreIndex: origin,
+        zhongyan_zu_guangu_restoreKind: kind, zhongyan_zu_guangu_restoreSource: sourceIdx, zhongyan_zu_guangu_restoreIndex: origin,
     })
     return
 }) as ResponseHandler)
@@ -443,7 +443,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_hand`, ((stat
         return
     }
     general.guanguViewedCount = viewCount
-    general.guanguSourceIndex = targetIdx
+    general.zhongyan_zu_guangu_sourceIndex = targetIdx
     const viewed = target.hand.slice(0, viewCount)
     pushGuanguPick(state, general, viewed, 'hand', targetIdx, viewCount)
     return
@@ -473,8 +473,8 @@ function pushGuanguPick(
             skillId: GUANGU, skillName: '观骨',
             description: `观看${where}，可使用其中一张牌`,
             count: 1, mode: 'guangu', candidateCardIds: usable.map(c => c.id),
-            guanguKind: kind, guanguSourceIndex: sourceIdx,
-            guanguViewedIds: viewed.map(c => c.id),
+            guanguKind: kind, zhongyan_zu_guangu_sourceIndex: sourceIdx,
+            zhongyan_zu_guangu_viewedIds: viewed.map(c => c.id),
         },
     })
 }
@@ -485,11 +485,11 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_holder`, ((st
     const holderIdx = ((data.targetIndices as number[] | undefined) ?? [])[0]
         ?? (data.targetIndex as number | undefined)
     const restore: GuanguRestore = {
-        guanguRestoreKind: (ctx.guanguRestoreKind as string | undefined) ?? 'deck',
-        guanguRestoreSource: (ctx.guanguRestoreSource as number | undefined) ?? -1,
-        guanguRestoreIndex: (ctx.guanguRestoreIndex as number | undefined) ?? 0,
+        zhongyan_zu_guangu_restoreKind: (ctx.zhongyan_zu_guangu_restoreKind as string | undefined) ?? 'deck',
+        zhongyan_zu_guangu_restoreSource: (ctx.zhongyan_zu_guangu_restoreSource as number | undefined) ?? -1,
+        zhongyan_zu_guangu_restoreIndex: (ctx.zhongyan_zu_guangu_restoreIndex as number | undefined) ?? 0,
     }
-    const cardId = ctx.guanguUseCardId as string | undefined
+    const cardId = ctx.zhongyan_zu_guangu_useCardId as string | undefined
     const card = cardId ? general.hand.find(c => c.id === cardId) : undefined
     if (!card) { state.pendingResponseQueue.shift(); return }
     if (data.action === 'decline') {
@@ -513,20 +513,20 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_holder`, ((st
     state.pendingResponseQueue.shift()
     deps.askChooseTarget(state, general, `${GUANGU}_use`, '观骨',
         '选择【借刀杀人】中被攻击的角色', victims,
-        { ...restore, guanguUseCardId: card.id, guanguHolderIndex: holderIdx })
+        { ...restore, zhongyan_zu_guangu_useCardId: card.id, guanguHolderIndex: holderIdx })
     return
 }) as ResponseHandler)
 
 /** 观骨：选定目标后使用这张临时手牌 */
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_use`, ((state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const cardId = ctx.guanguUseCardId as string | undefined
+    const cardId = ctx.zhongyan_zu_guangu_useCardId as string | undefined
     const card = cardId ? general.hand.find(c => c.id === cardId) : undefined
     if (!card) { state.pendingResponseQueue.shift(); return }
     const restore: GuanguRestore = {
-        guanguRestoreKind: (ctx.guanguRestoreKind as string | undefined) ?? 'deck',
-        guanguRestoreSource: (ctx.guanguRestoreSource as number | undefined) ?? -1,
-        guanguRestoreIndex: (ctx.guanguRestoreIndex as number | undefined) ?? 0,
+        zhongyan_zu_guangu_restoreKind: (ctx.zhongyan_zu_guangu_restoreKind as string | undefined) ?? 'deck',
+        zhongyan_zu_guangu_restoreSource: (ctx.zhongyan_zu_guangu_restoreSource as number | undefined) ?? -1,
+        zhongyan_zu_guangu_restoreIndex: (ctx.zhongyan_zu_guangu_restoreIndex as number | undefined) ?? 0,
     }
     if (data.action === 'decline') {
         state.pendingResponseQueue.shift()
@@ -616,7 +616,7 @@ const BIXIN_CATEGORIES: Array<{ action: string; label: string; category: CardCat
 
 /** 笔心的摸牌数：第三项修改把 3 换成 1 */
 function bixinDrawCount(general: GeneralInstance): number {
-    return (general.bixinStage ?? 0) >= 3 ? 1 : 3
+    return (general.zhangzhi_bixin_stage ?? 0) >= 3 ? 1 : 3
 }
 
 /** 笔心：本轮（大回合）该类别是否已经声明过 */
@@ -632,7 +632,7 @@ function bixinCategoryUsed(state: GameState, general: GeneralInstance, category:
 /** 笔心：当前阶段能否由该技能拥有者发动 */
 function bixinAllowedAt(general: GeneralInstance, phase: 'prep' | 'end' | 'action', isSelfTurn: boolean): boolean {
     if (!hasSkill(general, BIXIN)) return false
-    const stage = general.bixinStage ?? 0
+    const stage = general.zhangzhi_bixin_stage ?? 0
     if (stage === 0) return phase === 'prep' || phase === 'end'
     if (stage === 1) return isSelfTurn && (phase === 'prep' || phase === 'end')
     if (stage === 2) return isSelfTurn && phase === 'prep'
@@ -641,7 +641,7 @@ function bixinAllowedAt(general: GeneralInstance, phase: 'prep' | 'end' | 'actio
 
 /** 笔心：把已选好的类别与手牌转成一张基本牌使用 */
 function useBixinCards(state: GameState, general: GeneralInstance, basic: string, phase?: string): void {
-    const ids = general.bixinCardIds ?? []
+    const ids = general.zhangzhi_bixin_cardIds ?? []
     const cards: Card[] = []
     for (const id of ids) {
         const i = general.hand.findIndex(c => c.id === id)
@@ -688,14 +688,14 @@ function useBixinCards(state: GameState, general: GeneralInstance, basic: string
     }
     if (virtualCardRegistry.size > 600) virtualCardRegistry.clear()
     virtualCardRegistry.set(vc.id, vc)
-    general.bixinCategory = undefined
+    general.zhangzhi_bixin_category = undefined
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: idx,
         context: {
             skillId: `${BIXIN}_slash`, skillName: '笔心',
             description: `将${cards.length}张牌当【杀】使用，选择一名目标`,
-            candidateIndices: cands, bixinCardIds: vc.id, bixinPhase: phase,
+            candidateIndices: cands, zhangzhi_bixin_cardIds: vc.id, zhangzhi_bixin_phase: phase,
         },
     })
     addLog(state, `【${name}】【笔心】将${cards.length}张牌当【杀】使用`)
@@ -704,8 +704,8 @@ function useBixinCards(state: GameState, general: GeneralInstance, basic: string
 /** 笔心：结算完成，进入洗墨 */
 function finishBixin(state: GameState, general: GeneralInstance): void {
     if (!hasSkill(general, XIMUO)) return
-    const stage = (general.bixinStage ?? 0) + 1
-    general.bixinStage = stage
+    const stage = (general.zhangzhi_bixin_stage ?? 0) + 1
+    general.zhangzhi_bixin_stage = stage
     const name = getGeneralName(general)
     if (stage === 1) {
         addLog(state, `【${name}】【洗墨】修改“笔心”：删去“一名角色的”`)
@@ -744,8 +744,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, BIXIN, ((state, gener
         resumeBixinPhase(state, general, ctx)
         return
     }
-    general.bixinCardIds = pool.map(c => c.id)
-    general.bixinCategory = entry.action
+    general.zhangzhi_bixin_cardIds = pool.map(c => c.id)
+    general.zhangzhi_bixin_category = entry.action
     // 可用的转化目标：杀 / 桃 / 酒（闪不能主动使用）
     const options = [
         { action: 'slash', label: '当【杀】使用' },
@@ -773,14 +773,14 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${BIXIN}_basic`, ((s
         : action === 'peach' ? BasicCardName.PEACH
             : action === 'wine' ? BasicCardName.WINE : undefined
     if (!basic) {
-        const cards = general.bixinCardIds ?? []
-        general.bixinCardIds = undefined
+        const cards = general.zhangzhi_bixin_cardIds ?? []
+        general.zhangzhi_bixin_cardIds = undefined
         addLog(state, `【${getGeneralName(general)}】【笔心】放弃转化（${cards.length}张手牌保留）`)
         finishBixin(state, general)
         resumeBixinPhase(state, general, ctx)
         return
     }
-    useBixinCards(state, general, basic, ctx.bixinPhase)
+    useBixinCards(state, general, basic, ctx.zhangzhi_bixin_phase)
     finishBixin(state, general)
     if (state.pendingResponseQueue.length === 0) resumeBixinPhase(state, general, ctx)
     return
@@ -791,7 +791,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${BIXIN}_slash`, ((stat
     const ctx = pendingCtx(pending)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0]
         ?? (data.targetIndex as number | undefined)
-    const cardId = (ctx.bixinCardIds as string | undefined) ?? ''
+    const cardId = (ctx.zhangzhi_bixin_cardIds as string | undefined) ?? ''
     const card = virtualCardRegistry.get(cardId)
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     if (!card || !target?.alive) return { error: '请选择一名目标' }
@@ -803,8 +803,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${BIXIN}_slash`, ((stat
 }) as ResponseHandler)
 
 /** 笔心：询问结束后把阶段接回去（准备阶段 → 判定；结束阶段由 resumeStalledTurn 兜底推进） */
-function resumeBixinPhase(state: GameState, general: GeneralInstance, ctx: { bixinPhase?: string }): void {
-    const phase = ctx.bixinPhase
+function resumeBixinPhase(state: GameState, general: GeneralInstance, ctx: { zhangzhi_bixin_phase?: string }): void {
+    const phase = ctx.zhangzhi_bixin_phase
     if (state.pendingResponseQueue.length > 0) return
     if (phase === 'prep') {
         // 准备阶段的询问只由本回合的准备阶段挂起，答完继续判定阶段
@@ -826,7 +826,7 @@ export function maybeBixinPrep(state: GameState, activeGeneral: GeneralInstance)
                 skillId: BIXIN, skillName: '笔心',
                 description: '声明一种牌的类别并摸牌，然后把该类别手牌当一张基本牌使用',
                 options: BIXIN_CATEGORIES.map(e => ({ action: e.action, label: `声明${e.label}` })),
-                bixinPhase: 'prep',
+                zhangzhi_bixin_phase: 'prep',
             },
         })
         pushed = true
@@ -848,7 +848,7 @@ export function maybeBixinEnd(state: GameState, activeGeneral: GeneralInstance):
                 skillId: BIXIN, skillName: '笔心',
                 description: '声明一种牌的类别并摸牌，然后把该类别手牌当一张基本牌使用',
                 options: BIXIN_CATEGORIES.map(e => ({ action: e.action, label: `声明${e.label}` })),
-                bixinPhase: 'end',
+                zhangzhi_bixin_phase: 'end',
             },
         })
         pushed = true

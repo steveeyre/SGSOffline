@@ -10,6 +10,10 @@ import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit, getAttackRange, toClientView, addLog, maybeChunlaoPickup } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS, skillBaseId } from '../../src/engine/generals'
 import { POSITION_ROLE_BY_ID } from '../../src/engine/position-roles'
+import { GENERAL_ROLES, rolesOf } from '../../src/engine/general-meta'
+import { archetypeOf } from '../../src/engine/general-archetypes'
+import { GENERAL_ARCHETYPE_LIST } from '../../src/engine/general-archetypes'
+import { GENERAL_TAGS } from '../../src/engine/general-tags'
 import {
     dealDamage, handleRespond, handleUseCard, handleUseSkill, handleNegateRespond, negateWindowTimeout, processAutoExecutePending,
     triggerJiangJieDiscard, triggerQingzheng, triggerShuzhiChoose, loseHp, syncCardState, triggerGoude,
@@ -120,6 +124,50 @@ console.log('[统率三军将池]')
     check('司马朗已移出将池', !BALANCE_EXT_POOL_IDS.includes('simalang')
         && !BRAWL_POOL_IDS.includes('simalang'))
     check('蒋琬-竞已加入乱斗版', BRAWL_POOL_IDS.includes('jiangwan_jing'))
+}
+
+
+console.log('[武将档案：四张表的覆盖一致性]')
+{
+    // P2⑩ 第一步：先断言，后改表。四张表按 id 散落在 general-meta / position-roles /
+    // general-archetypes / general-tags，漏配一个武将不会 tsc 报错，只会让 AI 评分静默取兜底值。
+    const archIds = new Set(GENERAL_ARCHETYPE_LIST.map(([id]) => id))
+    const rolesIds = Object.keys(GENERAL_ROLES)
+    const tagIds = Object.keys(GENERAL_TAGS)
+    const posIds = Object.keys(POSITION_ROLE_BY_ID)
+    // 池外标记：标签表里允许出现非武将的键（斗地主地主技）
+    const NON_GENERAL_TAG_KEYS = new Set(['landlord'])
+
+    check('定位表里的键都是武将', posIds.every((id) => !!getGeneralById(id)),
+        posIds.filter((id) => !getGeneralById(id)))
+    check('档案表里的键都是武将', [...archIds].every((id) => !!getGeneralById(id)),
+        [...archIds].filter((id) => !getGeneralById(id)))
+    check('标签表里的键都是武将（地主技标记除外）',
+        tagIds.every((id) => !!getGeneralById(id) || NON_GENERAL_TAG_KEYS.has(id)),
+        tagIds.filter((id) => !getGeneralById(id) && !NON_GENERAL_TAG_KEYS.has(id)))
+
+    // 档案缺口：已配定位角色、或已在乱斗池里出场的武将，档案表必须有条目。
+    // 基线是历史欠账（这 5 个新武将只进了将池没进档案），只许减少。
+    // 基线 0：全池武将都已有流派行。此前这 5 行缩进少 4 个空格，文本探针按 `^\s{4}\[`
+    // 扫不到，才误判成「5 个缺口」；断言走运行时数组，不受排版影响。
+    const ARCHETYPE_GAP_BASELINE: string[] = []
+    const archGap = [...new Set([...rolesIds, ...BRAWL_POOL_IDS])]
+        .filter((id) => !archIds.has(id)).sort()
+    check(`档案表没有新的缺口（基线 ${ARCHETYPE_GAP_BASELINE.length} 个）`,
+        archGap.every((id) => ARCHETYPE_GAP_BASELINE.includes(id)),
+        archGap.filter((id) => !ARCHETYPE_GAP_BASELINE.includes(id)))
+
+    // 兜底方向：rolesOf 在没登记时按流派取，不许把辅助/菜刀/防御这类一律当核心。
+    // 兜底一旦回到 ['core']，AI 会把辅助当核心去抢、把 core 当 canDamage 去出杀。
+    // 只管兜底路径：显式登记成 core 的（如界陆逊）是人工口径，不在本条范围内。
+    const CORE_FORBIDDEN = new Set(['辅助', '回复', '防御', '菜刀', '直伤', '控制'])
+    const wrongCore = [...archIds].filter((id) => {
+        if (GENERAL_ROLES[id]) return false
+        const roles = rolesOf(id)
+        const arch = archetypeOf(id)
+        return !!arch && CORE_FORBIDDEN.has(arch.category) && roles.length === 1 && roles[0] === 'core'
+    })
+    check('武将不会因缺定位而被当成核心', wrongCore.length === 0, wrongCore.sort())
 }
 
 console.log('[通用状态位：护甲/手牌上限/翻面]')
@@ -1463,9 +1511,9 @@ console.log('[受伤后询问锚点：慨公 / 解围 / 矜谨]')
     check('矜谨：测试武将持有矜谨', generalHasSkill(ql, 'qinlang_sp_jinjin'), ql.generalId)
     dealDamage(jj, jj.generals[0], ql, 1)
     const jjAsk = jj.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'qinlang_sp_jinjin') as any
-    // 顺手收口：同一个 pendingCtx(...).jinjinX 连读两次，strict 下 TS 无法保留第一次的
+    // 顺手收口：同一个 pendingCtx(...).qinlang_sp_jinjin_handLimitGap 连读两次，strict 下 TS 无法保留第一次的
     // `typeof === 'number'` 收窄，第二次读报「可能为 undefined」。取值提到 check 之前。
-    const jjX = jjAsk ? (pendingCtx(jjAsk).jinjinX as number | undefined) : undefined
+    const jjX = jjAsk ? (pendingCtx(jjAsk).qinlang_sp_jinjin_handLimitGap as number | undefined) : undefined
     check('矜谨：受伤后询问（来源座位=0，X≥1）',
         !!jjAsk && pendingCtx(jjAsk).jinjinSourceIndex === 0
         && typeof jjX === 'number' && jjX >= 1, queue(jj))

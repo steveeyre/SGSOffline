@@ -19,6 +19,16 @@
 /* 手牌区贴底，中间留出桌面空间给浮层与动效 */
 .game-main > .hand-area { margin-top: auto; }
 
+/* 我方座位压到桌面下半部：上面整段空场留给中央出牌区，
+   但停在操作坞（bottom:190px）之上，两者不叠 */
+.game-main > .my-row {
+    margin-top: auto;
+    margin-bottom: 88px;
+}
+
+/* 有我方座位时，手牌条不再抢 auto 外边距，避免两段 auto 平分空场 */
+.game-main:has(.my-row) > .hand-area { margin-top: 0; }
+
 .game-page {
     width: 100%;
     height: 100%;
@@ -29,21 +39,41 @@
     flex-direction: row;
     overflow: hidden;
     position: relative;
-    background: radial-gradient(72% 46% at 50% -6%, rgba(62, 78, 90, 0.14) 0%, transparent 62%),
-        radial-gradient(80% 50% at 50% 106%, rgba(120, 96, 52, 0.14) 0%, transparent 66%),
-        linear-gradient(180deg, var(--paper-250) 0%, var(--paper-400) 56%, var(--paper-500) 100%);
+    background:
+        radial-gradient(64% 44% at 50% 0%, rgba(255, 246, 222, 0.30) 0%, transparent 72%),
+        radial-gradient(118% 96% at 50% 50%, transparent 70%, rgba(26, 20, 13, 0.30) 100%),
+        linear-gradient(178deg, var(--board-100) 0%, var(--board-150) 42%, var(--board-300) 100%);
 }
 
+/* 案面肌理：库存织锦底图压到 14% 叠加，加纤维细纹；比纯 CSS 渐变更像真桌布 */
 .game-page::before {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    background-image: repeating-linear-gradient(0deg, rgba(120, 100, 60, 0.030) 0 1px, transparent 1px 4px),
-        repeating-linear-gradient(90deg, rgba(120, 100, 60, 0.020) 0 1px, transparent 1px 6px),
-        radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(76, 58, 28, 0.18) 100%);
-    box-shadow: inset 0 0 180px rgba(90, 70, 36, 0.22);
+    background-image:
+        repeating-linear-gradient(0deg, rgba(120, 100, 60, 0.028) 0 1px, transparent 1px 4px),
+        url('/image/system/backdrop/tableBg3.jpg');
+    background-size: 100% 100%, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    opacity: 0.24;
+    mix-blend-mode: multiply;
+}
+
+/* 窄木框 + 金线：整桌只留这一圈硬边，避免大面积深色 */
+.game-page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    border: 1px solid rgba(201, 162, 83, 0.42);
+    box-shadow:
+        inset 0 0 0 8px rgba(30, 22, 16, 0.9),
+        inset 0 0 0 9px rgba(201, 162, 83, 0.30),
+        inset 0 0 70px rgba(20, 14, 8, 0.30);
 }
 
 /* ================================================================
@@ -130,7 +160,7 @@
     font-size: var(--text-16);
     font-weight: 700;
     color: var(--board-500);
-    animation: deathSeal 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    animation: deathSeal var(--t4) var(--ease-spring) both;
 }
 
 /* 阵亡印章：朱砂方印砸下 + 压暗底由浅转深，替代原来一帧变灰的硬切 */
@@ -168,6 +198,8 @@ html[data-fx="0"] .general-dead-overlay {
     position: absolute;
     bottom: 2px;
     right: 2px;
+    /* 压过标记栏：角标是"本回合已动过"，被贴纸盖住就白做了 */
+    z-index: 7;
     font-size: var(--text-12);
     font-weight: 600;
     color: var(--faction-qun);
@@ -226,10 +258,10 @@ html[data-fx="0"] .general-dead-overlay {
 }
 
 .general-panel.dead {
-    /* 抬到 0.5：阵亡印章要读得清，同时仍明显比在场武将暗 */
-    opacity: 0.5;
+    /* 抬到 0.8：阵亡印要读得清，同时仍明显比在场武将暗 */
+    opacity: 0.8;
     pointer-events: none;
-    filter: grayscale(1) brightness(0.62);
+    filter: grayscale(1) brightness(0.52);
 }
 
 .general-info {
@@ -249,7 +281,7 @@ html[data-fx="0"] .general-dead-overlay {
 
 /* 施法者：出手瞬间的蓄力高光 */
 .general-panel.fx-cast {
-    animation: fxCasterGlow 0.9s ease-out;
+    animation: fxCasterGlow var(--t6) ease-out;
     z-index: 5;
 }
 
@@ -261,7 +293,7 @@ html[data-fx="0"] .general-dead-overlay {
     border: 2px solid rgba(255, 205, 80, 0.95);
     box-shadow: 0 0 18px rgba(255, 190, 60, 0.65);
     pointer-events: none;
-    animation: fxTargetRing 0.9s ease-out;
+    animation: fxTargetRing var(--t6) ease-out;
 }
 
 .general-panel.fx-pointer::after {
@@ -279,7 +311,7 @@ html[data-fx="0"] .general-dead-overlay {
     transform: rotate(45deg);
     border: 1px solid rgba(0, 0, 0, 0.6);
     box-shadow: inset 0 0 3px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5);
-    transition: background 0.24s ease, border-color 0.24s ease, opacity 0.24s ease;
+    transition: background var(--t2) ease, border-color var(--t2) ease, opacity var(--t2) ease;
 }
 
 .hp-gem.breaking { animation: fxGemBreak 0.24s ease-out; }
@@ -293,14 +325,14 @@ html[data-fx="0"] .general-dead-overlay {
     gap: 3px;
     cursor: pointer;
     padding: 4px;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    transition: transform var(--t1) ease, box-shadow var(--t1) ease, border-color var(--t1) ease;
     width: 108px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 42%),
+    background: linear-gradient(180deg, rgba(255, 252, 240, 0.9) 0%, rgba(255, 252, 240, 0) 40%),
         linear-gradient(180deg, var(--paper-50) 0%, var(--paper-150) 62%, var(--paper-250) 100%);
-    border: 1px solid var(--color-border-light);
+    border: 1px solid rgba(52, 42, 28, 0.55);
     border-radius: 5px;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-        0 6px 16px rgba(80, 60, 28, 0.24);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62),
+        0 8px 20px rgba(24, 17, 10, 0.34);
 }
 
 .general-panel:hover {
@@ -384,7 +416,7 @@ html[data-fx="0"] .general-dead-overlay {
     mask: linear-gradient(var(--paper-pure) 0 0) content-box, linear-gradient(var(--paper-pure) 0 0);
     mask-composite: exclude;
     filter: drop-shadow(0 0 7px rgba(236, 196, 104, 0.8));
-    animation: targetLockFlow 3.4s linear infinite;
+    animation: targetLockFlow var(--t9) linear infinite;
 }
 
 /* 卡内金色斜扫：一道柔光从左掠到右，循环 */
@@ -408,7 +440,7 @@ html[data-fx="0"] .general-dead-overlay {
         rgba(255, 242, 200, 0.5) 45%,
         rgba(255, 250, 226, 0.78) 55%,
         rgba(255, 240, 190, 0) 100%);
-    animation: targetLockSheen 2.8s ease-in-out 0.4s infinite;
+    animation: targetLockSheen var(--t9) ease-in-out var(--t3) infinite;
 }
 
 /* 卡内金晕：整张牌一眼看出被锁定，而不是只描一圈边 */
@@ -431,7 +463,7 @@ html[data-fx="0"] .general-dead-overlay {
     box-shadow: 0 0 0 1px rgba(96, 68, 16, 0.65),
         0 0 11px rgba(244, 208, 118, 0.95),
         inset 0 0 4px rgba(255, 252, 230, 0.8);
-    animation: targetLockBreath 1.5s ease-in-out infinite;
+    animation: targetLockBreath var(--t7) ease-in-out infinite;
 }
 
 /* 只留两条边，拼成四角的 L 形准星 */
@@ -611,7 +643,7 @@ html[data-fx="0"] .target-lock .tl-shine {
 
 /* 目标提示：可选（呼吸描边） / 不可选（压暗） */
 .general-panel.targetable {
-    animation: fxTargetableBreath 1.6s ease-in-out infinite;
+    animation: fxTargetableBreath var(--t8) ease-in-out infinite;
     border-color: var(--color-warm);
     box-shadow: 0 0 0 2px rgba(176, 58, 46, 0.45),
         0 0 16px rgba(176, 58, 46, 0.22);
@@ -626,53 +658,112 @@ html[data-fx="0"] .target-lock .tl-shine {
    装备区与判定区
    ================================================================ */
 
-/* 顺序敏感（同特异性靠先后决定）：flex-wrap 要排在 .general-equip-zone, .general-judge-zone 之前；gap 要排在 .general-equip-zone, .general-judge-zone 之前；margin-top 要排在 .general-equip-zone, .general-judge-zone 之前 */
-.general-equip-zone {
-    flex-wrap: wrap;
-    gap: 2px;
-    margin-top: 3px;
-}
-
-/* 顺序敏感（同特异性靠先后决定）：gap 要排在 .general-equip-zone, .general-judge-zone 之前；margin-top 要排在 .general-equip-zone, .general-judge-zone 之前 */
+/* ── 判定区：压在立绘顶上 ────────────────────────────────────────
+   判定牌是"贴在武将身上、下个判定阶段会响"的东西，读的优先级高于装备：
+   位置搬到立绘顶沿、半压原画，配色走高饱和描边 + 外发光，尺寸也比装备格大一圈。
+   没有判定牌时整个容器不渲染（透明），绝不占位。 */
 .general-judge-zone {
-    gap: 3px;
-    margin-top: 2px;
+    position: absolute;
+    /* 20px 上沿避开左上"帅/锋"与右上体力：判定牌宁可压原画，也不该盖住这两枚数字 */
+    top: 21px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    z-index: 5;
+    pointer-events: none;
 }
 
-/* 顺序敏感（同特异性靠先后决定）：border-radius 要排在 .judge-le 之前；box-shadow 要排在 .judge-le 之前 */
+/* 判定区被废除（雄乱）时不是"还没有判定牌"，而是"这块已经没了"：
+   画成一块内凹的虚线空洞，宽度取一枚判定牌的两倍——壳子还在，里面空了。 */
+.judge-void {
+    box-sizing: border-box;
+    width: 58px;
+    height: 20px;
+    border-radius: 3px;
+    border: 1px dashed rgba(224, 196, 138, 0.72);
+    /* 半透深底 + 一道极淡斜切 + 四向内投影：只有"缺了一块"的观感，
+       原画能隐约透出来，才不会变成贴在脸上的一条黑胶带 */
+    background:
+        linear-gradient(45deg, rgba(255, 255, 255, 0) 47%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0) 53%),
+        rgba(5, 4, 3, 0.34);
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.62), inset 0 -3px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* 一枚"盖印"：深底 + 亮边 + 外发光。字号 12、行高 1，宽度约 38px，三张刚好铺满 140 的卡 */
 .judge-item {
-    border-radius: 5px;
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    height: 20px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 3px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    font-size: var(--text-12);
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: auto;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    background: linear-gradient(180deg, rgba(30, 14, 10, 0.94) 0%, rgba(8, 5, 4, 0.94) 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.55);
 }
 
-.judge-icon { font-size: var(--text-14); }
+.judge-icon {
+    font-size: var(--text-14);
+    font-weight: 800;
+    line-height: 1;
+}
 
 .judge-meta {
-    font-size: var(--text-12);
-    opacity: 0.85;
+    font-size: var(--text-num);
+    letter-spacing: 0;
+    opacity: 0.92;
+    font-weight: 700;
+}
+
+/* 三张判定牌（乐 + 兵 + 雷 同时压在身上）时单行放不下：字距与内边距一起收，
+   保证三枚仍在 140 的卡内一行排完，不换行、不越框 */
+
+.general-judge-zone.judge-many .judge-item {
+    padding: 0 4px;
+    gap: 1px;
     letter-spacing: 0;
 }
 
-/* 顺序敏感（同特异性靠先后决定）：border 要排在 .judge-bing 之前；color 要排在 .judge-bing 之前；box-shadow 要排在 .judge-bing 之前；animation 要排在 .judge-bing 之前 */
+.general-judge-zone.judge-many .judge-icon { font-size: var(--text-12); }
+
+.general-judge-zone.judge-many .judge-meta { font-size: var(--text-num); }
+
+/* 乐不思蜀：朱砂，最烫的一张 */
 .judge-le {
-    border: 1px solid var(--accent-amber);
-    color: var(--gold-100);
-    box-shadow: 0 0 10px rgba(255, 160, 40, 0.85);
-    animation: judgePulseLe 1.8s ease-in-out infinite;
+    border: 1px solid rgba(255, 168, 84, 0.92);
+    color: rgba(255, 238, 214, 1);
+    background: linear-gradient(180deg, rgba(96, 22, 14, 0.96) 0%, rgba(38, 8, 6, 0.96) 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 12px rgba(255, 140, 50, 0.62), inset 0 1px 0 rgba(255, 210, 160, 0.35);
+    animation: judgePulseLe var(--t7) ease-in-out infinite;
 }
 
-/* 顺序敏感（同特异性靠先后决定）：border 要排在 .judge-lei 之前；color 要排在 .judge-lei 之前；box-shadow 要排在 .judge-lei 之前；animation 要排在 .judge-lei 之前 */
+/* 兵粮寸断：花青 */
 .judge-bing {
-    border: 1px solid var(--info);
-    color: var(--paper-pure);
-    box-shadow: 0 0 10px rgba(90, 150, 230, 0.85);
-    animation: judgePulseBing 1.8s ease-in-out infinite;
+    border: 1px solid rgba(110, 168, 240, 0.92);
+    color: rgba(226, 240, 255, 1);
+    background: linear-gradient(180deg, rgba(16, 34, 66, 0.96) 0%, rgba(6, 12, 28, 0.96) 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 12px rgba(80, 140, 235, 0.58), inset 0 1px 0 rgba(180, 215, 255, 0.32);
+    animation: judgePulseBing var(--t7) ease-in-out infinite;
 }
 
-/* 顺序敏感（同特异性靠先后决定）：border 要排在 .judge-le 之前；color 要排在 .judge-item 之前 */
+/* 闪电：紫电 */
 .judge-lei {
-    border: 1px solid var(--buff-light);
-    color: var(--paper-pure);
+    border: 1px solid rgba(186, 152, 255, 0.92);
+    color: rgba(240, 232, 255, 1);
+    background: linear-gradient(180deg, rgba(40, 22, 76, 0.96) 0%, rgba(16, 8, 34, 0.96) 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 12px rgba(160, 120, 255, 0.62), inset 0 1px 0 rgba(215, 195, 255, 0.32);
+    animation: judgePulseLei var(--t7) ease-in-out infinite;
 }
 
 .equip-select-row {
@@ -698,11 +789,10 @@ html[data-fx="0"] .target-lock .tl-shine {
     gap: 6px;
 }
 
-/* ── 装备区（右） / 判定区（左）：竖排贴在卡外，不参与卡高 ── */
-.general-equip-zone, .general-judge-zone {
+/* ── 装备区：竖排贴在卡外，不参与卡高 ── */
+.general-equip-zone {
     position: absolute;
     top: 26px;
-    width: 46px;
     flex-direction: column;
     align-items: stretch;
     gap: 3px;
@@ -711,70 +801,83 @@ html[data-fx="0"] .target-lock .tl-shine {
     pointer-events: none;
 }
 
+/* 固定 4 格 = 3 行两列：武器、防具各占一整行，±1 马并排共用一行。
+   槽位常驻，出装/掉装只换格内内容，座位卡高度不跟着变。 */
 .general-equip-zone {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 18px;
+    gap: 3px;
     left: calc(100% + 6px);
+    width: 62px;
 }
-
-.general-judge-zone {
-    display: flex;
-    right: calc(100% + 6px);
-    align-items: flex-end;
-}
-
-/* 我方卡左侧还有手牌小抄，判定区要让开它 */
-.mine-unit .general-judge-zone { right: calc(100% + 68px); }
 
 /* 顺序敏感（同特异性靠先后决定）：max-width 要排在 @container game-page (max-width: 1100px) 里的 .general-equip-zone .equip-item 之前；font-size 要排在 @container game-page (max-width: 1100px) 里的 .general-equip-zone .equip-item 之前 */
 .general-equip-zone .equip-item {
-    max-width: 46px;
+    /* 容器不拦点击，但装备格子本身要能悬停出气泡 */
+    pointer-events: auto;
     font-size: var(--text-12);
 }
 
-.general-judge-zone .judge-item {
-    font-size: var(--text-12);
-    padding: 1px 5px;
-}
-
+/* 装备格：一行里塞下「徽记 + 名称 + 花色点数」，名称让位给花色 */
 .equip-item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    box-sizing: border-box;
+    height: 18px;
+    min-width: 0;
+    padding: 0 4px;
     border-radius: 3px;
     white-space: nowrap;
-    max-width: 100%;
     overflow: hidden;
-    text-overflow: ellipsis;
     font-size: var(--text-12);
-    padding: 1px 5px;
     color: var(--ink-600);
     background: linear-gradient(180deg, var(--paper-50), var(--paper-200));
     border: 1px solid rgba(95, 79, 46, 0.32);
 }
 
-.general-equip-zone .equip-item {
-    /* 容器不拦点击，但装备格子本身要能悬停出气泡 */
-    pointer-events: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 2px 4px;
-    line-height: 1.15;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    background: linear-gradient(180deg, var(--paper-50), var(--paper-200));
-    border-color: rgba(95, 79, 46, 0.32);
+.general-equip-zone .equip-item.equip-weapon,
+.general-equip-zone .equip-item.equip-armor { grid-column: 1 / -1; }
+
+/* 空槽：彻底留白。占位是本意——玩家不必等出装才知道卡有多高，但不该看见"这里有个空格" */
+.equip-item.empty {
+    background: none;
+    border: 0;
 }
 
-/* 装备名一行、花色点数一行：竖排窄条里不挤，悬停前也能看见花色 */
+/* 已废除的装备栏 ≠ 空槽。空槽是"还没穿"，废除是"这一格被挖掉了"（独锋 / 夺锐 / 维律 / 雄乱）。
+   画成一个内凹的虚线口子：比空槽暗、比空槽重，一眼能看出这格已经封死，不会再上装备。
+   必须排在 .empty 之后——同特异性靠先后决定，否则废除格会被 .empty 抹平。 */
+.equip-item.abolished {
+    /* 不做满黑：满黑像"贴了一条黑胶带"。半透 + 一道极淡的斜切 + 内投影，
+       才读得出"这格被挖掉、能透过去看"，而不是"这里盖了块东西" */
+    background:
+        linear-gradient(45deg, rgba(255, 255, 255, 0) 47%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0) 53%),
+        rgba(6, 4, 3, 0.32);
+    border: 1px dashed rgba(214, 184, 126, 0.7);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ±1 马的槽位标记：两格并排时靠它区分攻击马与防御马 */
+.equip-badge {
+    flex: none;
+    margin-right: 2px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+
 .equip-name {
-    display: block;
-    max-width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .equip-meta {
+    flex: none;
     font-weight: 700;
-    margin: 0;
     font-size: var(--text-12);
     line-height: 1.1;
     letter-spacing: 0;
@@ -788,73 +891,46 @@ html[data-fx="0"] .target-lock .tl-shine {
 
 .equip-horse { color: var(--jade-600); }
 
-.judge-item {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 2px;
-    font-weight: 800;
-    padding: 2px 7px;
-    font-family: var(--font-ui);
-    letter-spacing: 1px;
-    font-size: var(--text-12);
-    color: var(--paper-50);
-}
-
-.judge-le {
-    background: linear-gradient(180deg, var(--warn), var(--warn));
-    border-color: var(--gold-200);
-}
-
-.judge-bing {
-    background: linear-gradient(180deg, var(--indigo-400), var(--indigo-600));
-    border-color: var(--info-light);
-}
-
-.judge-lei {
-    box-shadow: 0 0 10px rgba(150, 110, 255, 0.85);
-    animation: judgePulseLei 1.8s ease-in-out infinite;
-    background: linear-gradient(180deg, var(--buff), var(--buff));
-    border-color: var(--faction-qun);
-}
-
 /* ================================================================
    连环（铁索）标记
    ================================================================ */
 
+/* 面板级：横置要把整张武将牌“锁住”，而不只是描个边。
+   这条规则写在 faction-* 之后：同类选择器同特异性，靠先后决定，写在前面会被势力配色盖掉。 */
+.general-panel.chained {
+    border-color: rgba(122, 150, 216, 0.9);
+    box-shadow: inset 0 0 0 1px rgba(214, 228, 255, 0.45),
+        0 0 0 1px rgba(96, 124, 196, 0.4),
+        0 6px 16px rgba(38, 52, 96, 0.36),
+        0 0 14px rgba(88, 116, 196, 0.32);
+}
+
+/* 横置的视觉只靠斜挂铁链表达：不旋转牌面、不覆膜、不压冷影 */
 .chain-overlay {
     position: absolute;
     inset: 0;
-    z-index: 4;
+    z-index: 2;
     pointer-events: none;
     overflow: hidden;
     border-radius: inherit;
 }
 
-.chain-overlay::before, .chain-overlay::after {
+/* 斜挂的一条铁链：用一段内联 SVG 平铺（横环 + 竖环交替互扣），
+   环缘带冷钢渐变与高光，比纯 CSS 椭圆更接近真实链条。 */
+.chain-overlay::before {
     content: '';
     position: absolute;
-    left: -24%;
-    right: -24%;
-    height: 13px;
-    border-radius: 7px;
-    background: repeating-linear-gradient(90deg,
-            var(--paper-pure) 0 9px,
-            var(--indigo-300) 9px 13px,
-            var(--paper-pure) 13px 22px,
-            var(--slate-600) 22px 24px);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75),
-        inset 0 0 5px rgba(255, 255, 255, 0.35);
-    opacity: 0.92;
-}
-
-.chain-overlay::before {
-    top: 30%;
-    transform: rotate(-15deg);
-}
-
-.chain-overlay::after {
-    top: 62%;
-    transform: rotate(13deg);
+    left: -26%;
+    right: -26%;
+    top: 42%;
+    height: 20px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cdefs%3E%3ClinearGradient id='m' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='20'%3E%3Cstop offset='0' stop-color='%23f4f8ff'/%3E%3Cstop offset='0.42' stop-color='%23b3c0d3'/%3E%3Cstop offset='0.78' stop-color='%23717e93'/%3E%3Cstop offset='1' stop-color='%2343495a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23m)' stroke-width='2'%3E%3Cellipse cx='-5' cy='10' rx='6.6' ry='4.5'/%3E%3Cellipse cx='5' cy='10' rx='6.6' ry='4.5'/%3E%3Cellipse cx='15' cy='10' rx='4.5' ry='6.6'/%3E%3Cellipse cx='25' cy='10' rx='6.6' ry='4.5'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 20px 20px;
+    background-repeat: repeat-x;
+    background-position: center;
+    transform: rotate(-8deg);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+    opacity: 0.95;
 }
 
 .chain-badge {
@@ -875,6 +951,69 @@ html[data-fx="0"] .target-lock .tl-shine {
     border: 1px solid var(--edge);
     color: var(--board-700);
     box-shadow: 0 1px 4px rgba(70, 52, 22, 0.3);
+}
+
+/* ── 武将标记 / 武将牌上的牌（背 · 烈 · 珠 · 橘 · 爵 · 诏 · 免 · 废判 · 忠义 · 田 · 粮…）──
+   以前每一枚都是 absolute，靠 left/right/top 各自手摆，枚数一多就互相盖住（"珠"和"橘"原本同坐标）。
+   现在叠在立绘左下角，由一个容器从下往上排：一行从左往右填，填满再往上一行，像贴纸一样堆着。 */
+.general-marks {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-content: flex-start;
+    gap: 2px;
+    z-index: 6;
+    pointer-events: none;
+}
+
+/* 已行动角标就压在立绘右下：这时把自标记栏的右边界让出来，别让标记爬到它身上 */
+.general-panel:has(.general-acted-badge) .general-marks:not(.general-marks-given) { right: 46px; }
+
+/* ── 别人挂上来的标记（武烈的「烈」、关羽「忠义」交出的牌）──
+   这类标记不属于这个武将：它是对手/队友放上来的，会消耗、会转移。
+   跟左下角"自己攒的"分开，靠两条同时生效：位置（竖挂在立绘右沿、竖直成列，
+   而不是沿底边横向排）＋ 形状（胶囊 vs 方角）。
+   竖直排而不是横排，是因为自标记两行时会占到立绘上半，横排的他人标记会跟它
+   混在同一行里；换一条轴之后就永远不会混。 */
+.general-marks-given {
+    left: auto;
+    right: 2px;
+    top: 50%;
+    bottom: auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    transform: translateY(-50%);
+}
+
+.general-marks-given .chain-badge {
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* 深色漆底 + 亮描边（描边颜色仍由各标记自己的 borderColor 给出）+ 浅色字，压在任意原画上都读得清 */
+.general-marks .chain-badge {
+    position: static;
+    min-width: 0;
+    /* 不许压缩：两字标记（翻面 / 智迟）比单字宽，卡窄时若允许收缩，字会被卡沿裁掉半截。
+       宁可让它换到上一行（容器本来就是 wrap-reverse），也不能变形。 */
+    flex: 0 0 auto;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 2px;
+    border: 1px solid;
+    border-color: rgba(255, 240, 210, 0.35);
+    background: linear-gradient(180deg, rgba(26, 20, 14, 0.92) 0%, rgba(8, 6, 4, 0.92) 100%);
+    font-family: var(--font-body);
+    font-size: var(--text-num);
+    font-weight: 700;
+    letter-spacing: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    pointer-events: auto;
 }
 
 /* ================================================================
@@ -961,7 +1100,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     border-color: var(--gold-300);
     box-shadow: 0 0 0 2px rgba(232, 192, 90, 0.7),
         0 0 18px rgba(232, 192, 90, 0.55);
-    animation: view-face-acting 1.6s ease-in-out infinite;
+    animation: view-face-acting var(--t8) ease-in-out infinite;
 }
 
 /* 顺序敏感（同特异性靠先后决定）：width 要排在 @container game-page (max-width: 1100px) 里的 .view-card 之前 */
@@ -1067,7 +1206,9 @@ html[data-fx="0"] .target-lock .tl-shine {
     max-height: none;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 6px 4px 0;
+    /* 顶部留出选中牌的抬升空间：overflow-y 只能是 hidden，
+       少留这几像素，抬起来的牌就会被齐刷刷切掉一条 */
+    padding: 10px 4px 0;
 }
 
 .hand-cards .playing-card + .playing-card { margin-left: calc(var(--card-overlap, 8px) * -1); }
@@ -1099,11 +1240,12 @@ html[data-fx="0"] .target-lock .tl-shine {
     padding: 0;
     max-height: none;
     overflow: visible;
-    border-top: 1px solid rgba(95, 79, 46, 0.42);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 34%),
-        linear-gradient(180deg, var(--paper-150) 0%, var(--paper-250) 56%, var(--paper-400) 100%);
-    box-shadow: inset 0 8px 20px rgba(120, 96, 52, 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    border-top: 1px solid rgba(201, 162, 83, 0.32);
+    background:
+        linear-gradient(180deg, rgba(255, 240, 210, 0.10) 0%, rgba(255, 240, 210, 0) 34%),
+        linear-gradient(180deg, rgba(30, 24, 18, 0.92) 0%, rgba(16, 13, 9, 0.96) 100%);
+    box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 236, 200, 0.12);
 }
 
 .hand-owner-label {
@@ -1114,7 +1256,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--color-text-muted);
+    color: var(--paper-300);
 }
 
 .hand-cards .playing-card {
@@ -1393,7 +1535,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     border-radius: var(--radius-lg);
     padding: 18px 24px;
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(212, 160, 48, 0.15), var(--shadow-glow-gold);
-    animation: decisionPop 0.22s ease-out;
+    animation: decisionPop var(--t2) ease-out;
 }
 
 .negate-window-panel {
@@ -1457,7 +1599,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     color: var(--vermilion-400);
     font-weight: 600;
     font-size: var(--text-14);
-    animation: pulse 0.6s ease-in-out infinite;
+    animation: pulse var(--t5) ease-in-out infinite;
 }
 
 .action-log {
@@ -1482,7 +1624,7 @@ html[data-fx="0"] .target-lock .tl-shine {
 
 .harvest-pool .playing-card {
     cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s;
+    transition: transform var(--t1), box-shadow var(--t1);
 }
 
 .harvest-pool .playing-card:hover {
@@ -1513,7 +1655,7 @@ html[data-fx="0"] .target-lock .tl-shine {
 .negate-window-panel.negate-critical {
     border-color: var(--signal-red);
     box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.45), 0 0 22px rgba(255, 77, 79, 0.4);
-    animation: negatePulse 1.1s ease-in-out infinite;
+    animation: negatePulse var(--t6) ease-in-out infinite;
 }
 
 /* 中央牌桌：牌堆与阶段已移至右上角小框 */
@@ -1538,7 +1680,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     min-height: 0;
     max-width: none;
     border-top: 1px solid transparent;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition: background var(--t2) ease, border-color var(--t2) ease;
 }
 
 .action-btns:empty {
@@ -1551,11 +1693,12 @@ html[data-fx="0"] .target-lock .tl-shine {
     background: linear-gradient(180deg, rgba(60, 46, 24, 0.55), rgba(20, 15, 9, 0.9));
 }
 
-/* 询问浮层：空置时完全透明、不挡点击 */
+/* 询问浮层：空置时完全透明、不挡点击；纵向落在上排座位与下排座位之间的空场，
+   不压任何一座座位卡，也不和贴底操作坞打架 */
 .game-center.ask-overlay {
     position: absolute;
     left: 50%;
-    top: 44%;
+    top: 36%;
     transform: translate(-50%, -50%);
     width: min(620px, 82cqw);
     max-height: 70cqh;
@@ -1623,7 +1766,7 @@ html[data-fx="0"] .target-lock .tl-shine {
 /* 入场：轻微上浮，不抢主牌桌的注意力 */
 .game-center.ask-overlay > .action-unit-choice,
 .game-center.ask-overlay > .negate-window-panel {
-    animation: askPanelIn 0.18s ease-out both;
+    animation: askPanelIn var(--t1) ease-out both;
 }
 
 /* 浮动操作坞：贴在手牌区上方，不占独立一行 */
@@ -1715,7 +1858,7 @@ html[data-fx="0"] .target-lock .tl-shine {
 
 .pending-response-banner {
     font-size: var(--text-14);
-    animation: pulse 1s ease-in-out infinite;
+    animation: pulse var(--t6) ease-in-out infinite;
     font-family: var(--font-body);
     letter-spacing: 1px;
     padding: 8px 18px;
@@ -1851,10 +1994,10 @@ html[data-fx="0"] .target-lock .tl-shine {
     border-radius: 50%;
     pointer-events: none;
     z-index: -1;
-    border: 1px solid rgba(95, 79, 46, 0.22);
-    box-shadow: inset 0 0 80px rgba(95, 79, 46, 0.10),
-        0 0 0 10px rgba(95, 79, 46, 0.05),
-        0 0 0 11px rgba(255, 255, 255, 0.20);
+    border: 1px solid rgba(201, 162, 83, 0.20);
+    background: radial-gradient(closest-side, rgba(20, 15, 10, 0.26) 0%, rgba(20, 15, 10, 0.12) 62%, transparent 88%);
+    box-shadow: inset 0 0 90px rgba(20, 15, 10, 0.30),
+        0 0 0 10px rgba(201, 162, 83, 0.05);
 }
 
 .table-chip {
@@ -1893,7 +2036,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     transform: translateX(-50%);
     z-index: 3000;
     cursor: pointer;
-    animation: errorPop 0.22s ease-out;
+    animation: errorPop var(--t2) ease-out;
     box-shadow: 0 10px 26px rgba(90, 30, 20, 0.30);
 }
 
@@ -1910,7 +2053,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85),
         0 2px 10px rgba(70, 52, 22, 0.35);
     pointer-events: none;
-    animation: playBannerIn 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: playBannerIn var(--t7) var(--ease-spring) forwards;
 }
 
 /* 阶段横幅：一条墨线横掠 + 书法字入场；不挡操作 */
@@ -1934,7 +2077,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     font-weight: 500;
     color: var(--ink-700);
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 12px rgba(70, 52, 22, 0.32);
-    animation: phaseLabelIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: phaseLabelIn var(--t5) var(--ease-spring) both;
 }
 
 .phase-banner span {
@@ -1942,7 +2085,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     font-size: var(--text-12);
     letter-spacing: 4px;
     color: var(--vermilion-700);
-    animation: phaseSubIn 0.72s 0.1s ease-out both;
+    animation: phaseSubIn var(--t5) var(--t0) ease-out both;
 }
 
 /* 墨线：从中线向两侧拉开再收回，替掉原来的纯文字弹幕 */
@@ -1956,7 +2099,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     transform: translate(-50%, -50%) scaleX(0.2);
     background: linear-gradient(90deg, rgba(47, 35, 14, 0) 0%, rgba(47, 35, 14, 0.55) 22%,
         rgba(47, 35, 14, 0.75) 50%, rgba(47, 35, 14, 0.55) 78%, rgba(47, 35, 14, 0) 100%);
-    animation: phaseInkSweep 0.9s ease-out both;
+    animation: phaseInkSweep var(--t6) ease-out both;
 }
 
 @keyframes phaseLabelIn {
@@ -1984,7 +2127,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     pointer-events: none;
     background:
         radial-gradient(ellipse at center, rgba(140, 30, 20, 0) 42%, rgba(140, 30, 20, 0.34) 88%, rgba(110, 20, 12, 0.5) 100%);
-    animation: selfHitVignette 0.34s ease-out forwards;
+    animation: selfHitVignette var(--t3) ease-out forwards;
 }
 
 @keyframes selfHitVignette {
@@ -2035,7 +2178,7 @@ html[data-fx="0"] .fx-self-hit {
     height: 7px;
     border-radius: 50%;
     background: var(--vermilion-500);
-    animation: aiPulse 1.1s ease-in-out infinite;
+    animation: aiPulse var(--t6) ease-in-out infinite;
 }
 
 /* ================================================================
@@ -2092,7 +2235,7 @@ html[data-fx="0"] .fx-self-hit {
 
 .log-entry {
     font-family: var(--font-ui);
-    animation: logSlideIn 0.3s ease-out;
+    animation: logSlideIn var(--t3) ease-out;
     font-size: var(--text-16);
     text-align: left;
     padding: 4px 4px;
@@ -2419,7 +2562,7 @@ html[data-fx="0"] .fx-self-hit {
 
 /* 「出牌」主按钮：可出牌时呼吸金光（纯 CSS；特效档位关闭或系统减动效时自停） */
 .btn-play-cta:not(:disabled) {
-    animation: ctaBreath 2.4s ease-in-out infinite;
+    animation: ctaBreath var(--t9) ease-in-out infinite;
 }
 
 @keyframes ctaBreath {
@@ -2453,7 +2596,7 @@ html[data-fx="0"] .fx-self-hit {
     opacity: 0;
     transform: skewX(-18deg);
     mix-blend-mode: normal;
-    animation: skillSheen 620ms ease-out both;
+    animation: skillSheen var(--t5) ease-out both;
     pointer-events: none;
 }
 
@@ -2497,7 +2640,7 @@ html[data-fx="0"] .view-skills .btn::after {
     border-radius: 5px;
     box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.25),
         0 2px 6px rgba(0, 0, 0, 0.5);
-    transition: filter 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    transition: filter var(--t1) ease, box-shadow var(--t1) ease, transform var(--t1) ease;
     padding: 5px 13px;
     font-size: var(--text-14);
 }
@@ -2507,12 +2650,27 @@ html[data-fx="0"] .view-skills .btn::after {
     padding: 3px 10px;
 }
 
+/* 手牌条已是深色承托：工具按钮改成透明底 + 金线，避免深按钮压深底 */
+.hand-tools .btn {
+    border-color: rgba(201, 162, 83, 0.32);
+    background: transparent;
+    color: var(--paper-200);
+    box-shadow: none;
+}
+
+.hand-tools .btn:hover {
+    color: var(--paper-50);
+    border-color: var(--gold-400);
+    background: rgba(255, 240, 210, 0.08);
+    box-shadow: none;
+}
+
 .btn-surrender {
     font-size: var(--text-12);
     padding: 2px 10px;
     border-radius: 4px;
     cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+    transition: background var(--t2), color var(--t2);
     font-family: var(--font-ui);
     background: linear-gradient(180deg, var(--paper-50), var(--paper-200));
     border: 1px solid var(--line-500);
@@ -2691,7 +2849,7 @@ html[data-fx="0"] .view-skills .btn::after {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    transition: transform var(--t1) ease, box-shadow var(--t1) ease, border-color var(--t1) ease;
 }
 
 .fendi-card:hover { transform: translateY(-3px); }
@@ -2770,7 +2928,7 @@ html[data-fx="0"] .view-skills .btn::after {
     padding: 4px 9px;
     border-radius: 5px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-    animation: pickCardIn 0.28s ease-out backwards;
+    animation: pickCardIn var(--t3) ease-out backwards;
     background: linear-gradient(180deg, var(--paper-50), var(--paper-200));
     border: 1px solid var(--paper-500);
     color: var(--ink-800);
@@ -2838,7 +2996,7 @@ html[data-fx="0"] .view-skills .btn::after {
    ================================================================ */
 
 .fx-pointer {
-    animation: fxTargetPulse 0.9s ease-out;
+    animation: fxTargetPulse var(--t6) ease-out;
     z-index: 4;
 }
 
@@ -2852,7 +3010,7 @@ html[data-fx="0"] .view-skills .btn::after {
     font-size: var(--text-16);
     text-shadow: 0 0 8px rgba(255, 200, 60, 0.9);
     pointer-events: none;
-    animation: fxArrowDrop 0.9s ease-out;
+    animation: fxArrowDrop var(--t6) ease-out;
 }
 
 .fx-hit { animation: fxHitFlash 0.9s ease-out; }
@@ -2874,7 +3032,7 @@ html[data-fx="0"] .view-skills .btn::after {
     font-weight: 700;
     box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7);
     pointer-events: none;
-    animation: fxCardFlight 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation: fxCardFlight var(--t6) var(--ease-spring);
 }
 
 /* 打出的牌：光晕 + 更明显的入场 */
@@ -2885,7 +3043,7 @@ html[data-fx="0"] .view-skills .btn::after {
     border-radius: 12px;
     background: radial-gradient(circle, rgba(255, 220, 130, 0.55), rgba(255, 190, 60, 0) 70%);
     z-index: -1;
-    animation: fxCardHalo 0.9s ease-out;
+    animation: fxCardHalo var(--t6) ease-out;
 }
 
 body.card-dragging, body.card-dragging * { cursor: grabbing !important; }
@@ -2893,7 +3051,7 @@ body.card-dragging, body.card-dragging * { cursor: grabbing !important; }
 /* 拖拽期间的合法目标：常亮呼吸，不必先 hover 才看得见 */
 body.card-dragging .general-panel.drag-allowed {
     border-color: var(--gold-500) !important;
-    animation: dragTargetBreath 1.7s ease-in-out infinite;
+    animation: dragTargetBreath var(--t8) ease-in-out infinite;
 }
 
 /* 光标压到目标上：描边锁死 + 抬起，配合磁吸 */
@@ -2957,7 +3115,7 @@ body.card-dragging .general-panel.drag-allowed:hover::after {
 
 /* 光标虚线流动，方向一眼可见 */
 .card-drag-line.cursor {
-    animation: dragFlow 0.8s linear infinite;
+    animation: dragFlow var(--t6) linear infinite;
 }
 
 @keyframes dragFlow {
@@ -2981,7 +3139,7 @@ body.card-dragging .general-panel.drag-allowed:hover::after {
     letter-spacing: 2px;
     color: var(--gold-700);
     pointer-events: none;
-    animation: dropZoneIn 0.22s ease-out both;
+    animation: dropZoneIn var(--t2) ease-out both;
 }
 
 .card-drop-zone.aoe {
@@ -2998,7 +3156,7 @@ body.card-dragging .general-panel.drag-allowed:hover::after {
 body.card-dragging.discard-drag .table-chip-discard {
     position: relative;
     border-color: var(--gold-500);
-    animation: dragTargetBreath 1.7s ease-in-out infinite;
+    animation: dragTargetBreath var(--t8) ease-in-out infinite;
 }
 
 body.card-dragging.discard-drag .table-chip-discard::after {
@@ -3111,12 +3269,9 @@ html[data-fx="0"] body.card-dragging.discard-drag .table-chip-discard {
 /* 窄屏：左右栏跟着收，避免挤压牌桌 */
 @container game-page (max-width: 1100px) {
     .generals-row { gap: 64px; }
-    .general-equip-zone, .general-judge-zone { width: 38px; }
-    .general-equip-zone .equip-item {
-        max-width: 38px;
-        font-size: var(--text-12);
-    }
-    .mine-unit .general-judge-zone { right: calc(100% + 60px); }
+    /* 卡外栏位在窄屏收窄，但两格并排的±1 马还要装得下两字 */
+    .general-equip-zone { width: 52px; }
+    .general-equip-zone .equip-item { font-size: var(--text-12); }
     .view-card { width: 140px; }
 }
 
@@ -3208,33 +3363,34 @@ html[data-fx="0"] body.card-dragging.discard-drag .table-chip-discard {
    动画关键帧
    ================================================================ */
 
+/* 脉冲只让外发光呼吸：投影与内高光在每一帧都保留，否则跳动时卡面会"塌"一下 */
 @keyframes judgePulseLei {
     0%, 100% {
-        box-shadow: 0 0 6px rgba(150, 110, 255, 0.6);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 8px rgba(160, 120, 255, 0.55), inset 0 1px 0 rgba(215, 195, 255, 0.32);
     }
 
     50% {
-        box-shadow: 0 0 16px rgba(190, 160, 255, 1);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 18px rgba(190, 160, 255, 0.95), inset 0 1px 0 rgba(215, 195, 255, 0.32);
     }
 }
 
 @keyframes judgePulseLe {
     0%, 100% {
-        box-shadow: 0 0 6px rgba(255, 160, 40, 0.6);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 8px rgba(255, 140, 50, 0.5), inset 0 1px 0 rgba(255, 210, 160, 0.35);
     }
 
     50% {
-        box-shadow: 0 0 16px rgba(255, 190, 90, 1);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 18px rgba(255, 170, 60, 0.95), inset 0 1px 0 rgba(255, 210, 160, 0.35);
     }
 }
 
 @keyframes judgePulseBing {
     0%, 100% {
-        box-shadow: 0 0 6px rgba(90, 150, 230, 0.6);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 8px rgba(90, 150, 230, 0.5), inset 0 1px 0 rgba(180, 215, 255, 0.32);
     }
 
     50% {
-        box-shadow: 0 0 16px rgba(140, 190, 255, 1);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7), 0 0 18px rgba(120, 180, 255, 0.95), inset 0 1px 0 rgba(180, 215, 255, 0.32);
     }
 }
 
@@ -3577,4 +3733,279 @@ html[data-fx="0"] body.card-dragging.discard-drag .table-chip-discard {
 .hand-chip.revealed {
     outline: 2px solid rgba(255, 214, 102, 0.85);
     outline-offset: -2px;
+}
+
+/* ================================================================
+   深色日志栏：案面亮、承载信息的栏位深
+   ================================================================ */
+
+.game-log-sidebar {
+    background:
+        linear-gradient(180deg, rgba(255, 240, 210, 0.06) 0%, rgba(255, 240, 210, 0) 26%),
+        linear-gradient(180deg, rgba(28, 23, 17, 0.92) 0%, rgba(14, 11, 8, 0.96) 100%);
+    border-left: 1px solid rgba(201, 162, 83, 0.26);
+    box-shadow: inset 1px 0 0 rgba(255, 240, 210, 0.07), inset 12px 0 24px -18px rgba(0, 0, 0, 0.6);
+}
+
+.game-log-sidebar .game-log-sidebar-header {
+    color: var(--paper-100);
+    border-bottom-color: rgba(201, 162, 83, 0.22);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent);
+}
+
+.game-log-sidebar .log-entry {
+    color: var(--paper-200);
+    border-bottom-color: rgba(255, 240, 210, 0.08);
+}
+
+.game-log-sidebar .log-entry-clickable:hover {
+    color: var(--gold-200);
+    background: rgba(255, 240, 210, 0.06);
+}
+
+.game-log-sidebar .log-skill { color: var(--gold-200); }
+
+.game-log-sidebar .log-damage { color: var(--vermilion-400); }
+
+.game-log-sidebar .log-general { color: var(--gold-300); }
+
+/* 阵亡：深罩 + 白书法字，读作一方印章压在立绘上 */
+.general-dead-overlay {
+    box-shadow: inset 0 0 0 2px rgba(176, 58, 46, 0.5);
+    font-family: var(--font-display);
+    font-size: var(--text-34);
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+    color: var(--paper-50);
+    text-shadow: 0 0 14px rgba(176, 58, 46, 0.85), 0 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+/* ================================================================
+   牌桌右上小框与询问条：承载信息的件一律深色
+   ================================================================ */
+
+.table-chip {
+    color: var(--paper-100);
+    background: linear-gradient(180deg, rgba(38, 31, 23, 0.84) 0%, rgba(16, 13, 10, 0.92) 100%);
+    border: 1px solid rgba(201, 162, 83, 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.10), 0 2px 8px rgba(20, 14, 8, 0.35);
+}
+
+.table-chip b { color: var(--gold-200); }
+
+.table-chip.click:hover {
+    filter: none;
+    color: var(--paper-50);
+    background: linear-gradient(180deg, rgba(52, 42, 30, 0.9) 0%, rgba(26, 20, 14, 0.94) 100%);
+    border-color: var(--gold-400);
+}
+
+/* 中央询问：一行白字压在深色短条上，不再是一块浮起来的浅纸 */
+.pending-response-banner {
+    padding: 7px 20px;
+    color: var(--paper-100);
+    background: linear-gradient(180deg, rgba(36, 29, 22, 0.88) 0%, rgba(14, 11, 8, 0.94) 100%);
+    border: 1px solid rgba(201, 162, 83, 0.36);
+    border-radius: 3px;
+    box-shadow: 0 8px 22px rgba(15, 10, 6, 0.42), inset 0 1px 0 rgba(255, 240, 210, 0.12);
+}
+
+.pending-response-banner::after {
+    border-color: rgba(201, 162, 83, 0.22);
+}
+
+/* ================================================================
+   座位形态：一套规则，两套摆法
+   A · 6 席（默认）竖卡：立绘在上、深色信息条在下，装备与判定收进条内横排
+   B · 4 席（欢乐成双，.layout-pair）立绘裸挂案面，深色信息条贴朝桌心的一侧
+   ================================================================ */
+
+/* 席间留白按统率三军拉开：6 席横向铺满案面，比挤在一起的 58px 透气 */
+.game-page .generals-row { gap: 88px; }
+
+/* 窄屏（笔记本 1280 之类）6 席铺不下：自动收回席间留白，别让第一/最后一席出框 */
+@container game-page (max-width: 1240px) {
+    .game-page .generals-row { gap: 40px; }
+}
+
+/* 6 席：卡底收成深框，立绘与信息条共用一条外沿 */
+.game-page:not(.layout-pair) .general-panel {
+    /* 108 → 140：装备栏并排两匹马 + 席间留白，按统率三军的座位尺度放大 */
+    width: 140px;
+    flex-direction: column;
+    gap: 0;
+    padding: 3px;
+    background: linear-gradient(180deg, rgba(26, 20, 14, 0.62) 0%, rgba(16, 12, 9, 0.72) 100%);
+    border-color: rgba(201, 162, 83, 0.34);
+    border-radius: 4px;
+}
+
+/* 信息条多了两行，立绘相应收一点，整卡仍是偏竖的长方形 */
+.game-page:not(.layout-pair) .general-panel .general-card-img { height: 112px; }
+
+.game-page:not(.layout-pair) .general-panel .general-info {
+    padding: 4px 5px 5px;
+    gap: 3px;
+    background: linear-gradient(180deg, rgba(12, 9, 6, 0.95) 0%, rgba(24, 19, 13, 0.92) 100%);
+    border-radius: 0 0 2px 2px;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.14);
+}
+
+.game-page:not(.layout-pair) .general-panel .general-name {
+    color: var(--paper-100);
+    font-size: var(--text-14);
+    border-bottom-color: rgba(255, 240, 210, 0.18);
+    text-shadow: none;
+    letter-spacing: 1px;
+}
+
+.game-page:not(.layout-pair) .general-panel .general-hand-count { color: var(--paper-300); }
+
+/* 6 席：当前行动者仍要一眼看到，朱红描边压过深框 */
+.game-page:not(.layout-pair) .general-panel.active { border-color: var(--color-warm); }
+
+/* 卡外挂的装备区会压到相邻座位：6 席收到条内，按固定 3 行排（武器 / 防具 / ±1 马并排） */
+.game-page:not(.layout-pair) .general-panel .general-equip-zone {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 15px;
+    gap: 2px;
+    /* 卡已放宽到 140，两列各自有 64px，不必再出血到卡边：槽位与名字、勾玉同一条左线 */
+    width: 100%;
+    margin: 2px 0 0;
+    pointer-events: auto;
+}
+
+/* 深条上的装备格：金色左侧类型条 + 极淡底，靠"栏"的排布读出来，不做四个描边框 */
+.game-page:not(.layout-pair) .general-panel .general-equip-zone .equip-item {
+    height: 15px;
+    padding: 0 2px 0 3px;
+    gap: 1px;
+    border: 0;
+    border-left: 2px solid rgba(201, 162, 83, 0.62);
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(201, 162, 83, 0.18) 0%, rgba(201, 162, 83, 0.05) 100%);
+    color: var(--paper-100);
+}
+
+.game-page:not(.layout-pair) .general-panel .general-equip-zone .equip-item .equip-meta { color: var(--paper-300); }
+
+/* 并排两格的可用宽度只有整行的一半：徽记与花色点数收到 10px，把 12px 留给马名 */
+.game-page:not(.layout-pair) .general-panel .general-equip-zone .equip-item .equip-badge,
+
+.game-page:not(.layout-pair) .general-panel .general-equip-zone .equip-item .equip-meta { font-size: var(--text-num); }
+
+.game-page:not(.layout-pair) .general-panel .general-equip-zone .equip-item.empty {
+    background: none;
+    border: 0;
+    color: rgba(232, 222, 200, 0.40);
+}
+
+
+/* ── B · 裸立绘 ── */
+.game-page.layout-pair .generals-row { gap: 64px; }
+
+.game-page.layout-pair .general-panel {
+    width: auto;
+    background: none;
+    border: none;
+    padding: 0;
+    gap: 0;
+    box-shadow: none;
+    flex-direction: column;
+}
+
+/* 我的席位在桌下方：信息条翻到立绘上沿，仍然朝桌心 */
+.game-page.layout-pair .my-row .general-panel { flex-direction: column-reverse; }
+
+.game-page.layout-pair .general-panel .general-card-img {
+    width: 140px;
+    height: 148px;
+    box-shadow: 0 10px 24px rgba(20, 14, 8, 0.5), inset 0 0 0 1px rgba(255, 240, 210, 0.30);
+}
+
+.game-page.layout-pair .general-panel .general-info {
+    /* 与 6 席同宽：140px 才装得下并排两匹马与马名 */
+    width: 140px;
+    flex: none;
+    padding: 4px 6px 5px;
+    gap: 2px;
+    background: linear-gradient(180deg, rgba(18, 14, 10, 0.90) 0%, rgba(18, 14, 10, 0.72) 100%);
+    border-radius: 0 0 3px 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.16);
+}
+
+.game-page.layout-pair .my-row .general-panel .general-info {
+    border-radius: 3px 3px 0 0;
+    box-shadow: inset 0 -1px 0 rgba(255, 240, 210, 0.16);
+}
+
+.game-page.layout-pair .general-panel .general-name {
+    color: var(--paper-100);
+    font-size: var(--text-14);
+    border-bottom-color: rgba(255, 240, 210, 0.20);
+    text-shadow: none;
+}
+
+.game-page.layout-pair .general-panel .general-hand-count { color: var(--paper-300); }
+
+/* 4 席：装备同样占用固定 3 行，只是行高更紧凑 */
+.game-page.layout-pair .general-panel .general-equip-zone {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 14px;
+    gap: 2px;
+    width: 100%;
+    margin: 2px 0 0;
+    pointer-events: auto;
+}
+
+.game-page.layout-pair .general-panel .general-equip-zone .equip-item {
+    height: 14px;
+    padding: 0 2px 0 3px;
+    gap: 1px;
+    border: 0;
+    border-left: 2px solid rgba(201, 162, 83, 0.62);
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(201, 162, 83, 0.18) 0%, rgba(201, 162, 83, 0.05) 100%);
+    color: var(--paper-100);
+}
+
+.game-page.layout-pair .general-panel .general-equip-zone .equip-item .equip-meta { color: var(--paper-300); }
+
+.game-page.layout-pair .general-panel .general-equip-zone .equip-item .equip-badge,
+
+.game-page.layout-pair .general-panel .general-equip-zone .equip-item .equip-meta { font-size: var(--text-num); }
+
+.game-page.layout-pair .general-panel .general-equip-zone .equip-item.empty {
+    background: none;
+    border: 0;
+    color: rgba(232, 222, 200, 0.40);
+}
+
+/* ── 两种形态共用的收尾细节 ── */
+
+/* 阵亡印按卡宽收字号：108px 的卡上 34px 连字距会顶到边框 */
+.game-page:not(.layout-pair) .general-dead-overlay {
+    font-size: var(--text-26);
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+}
+
+.game-page.layout-pair .general-dead-overlay {
+    font-size: var(--text-26);
+    letter-spacing: 0.14em;
+    text-indent: 0.14em;
+}
+
+/* 裸立绘形态：阵亡罩只盖立绘那一段，信息条照常显示体力与手牌 */
+.game-page.layout-pair .general-panel .general-dead-overlay {
+    inset: 0;
+    height: 140px;
+}
+.game-page.layout-pair .my-row .general-panel .general-dead-overlay {
+    top: auto;
+    bottom: 0;
 }

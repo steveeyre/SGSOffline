@@ -305,7 +305,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 context: {
                     skillId: 'xuezong_jiexun', skillName: '诫训',
                     description: `令一名其他角色摸${diamondCount}张牌，然后其弃置${general.jiexunUses ?? 0}张牌`,
-                    endPhaseSkill: true, aiConfirm: true,
+                    endPhaseSkill: true,
                     targetSelectOnActivate: true,
                     maxTargets: 1,
                 },
@@ -361,7 +361,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
             context: {
                 skillId: 'bulianshi_zhuiyi', skillName: '追忆',
                 description: '令一名其他角色摸三张牌并回复1点体力',
-                endPhaseSkill: true, aiConfirm: true,
+                endPhaseSkill: true,
                 targetSelectOnActivate: true,
                 maxTargets: 1,
             },
@@ -376,7 +376,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
             context: {
                 skillId: 'sunjian_wulie', skillName: '武烈',
                 description: `选择至多${Math.max(1, general.hp - 1)}名其他角色，失去等量体力，令其各获得1个“烈”标记`,
-                endPhaseSkill: true, aiConfirm: true,
+                endPhaseSkill: true,
                 targetSelectOnActivate: true,
                 maxTargets: Math.max(1, general.hp - 1),
             },
@@ -391,7 +391,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
             context: {
                 skillId: 'zhoufang_youdi', skillName: '诱敌',
                 description: '令一名其他角色弃置你的一张手牌：若不为【杀】你获得其一张牌；若为黑色你摸一张牌',
-                endPhaseSkill: true, aiConfirm: true,
+                endPhaseSkill: true,
                 targetSelectOnActivate: true,
                 maxTargets: 1,
             },
@@ -655,8 +655,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 skillId: 'wangyi_miji',
                 skillName: '秘计',
                 description: `摸${x}张牌，然后可将等量的手牌交给其他角色`,
-                mijiDraw: x,
-                mijiEndPhase: true,
+                wangyi_miji_drawCount: x,
             },
         })
     }
@@ -675,8 +674,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 skillId: 'wangyi_miji',
                 skillName: '秘计',
                 description: `【贞烈】：本回合的结束阶段发动一次【秘计】，摸${mijiX}张牌`,
-                mijiDraw: mijiX,
-                mijiEndPhase: true,
+                wangyi_miji_drawCount: mijiX,
             },
         })
         addLog(state, `【${getGeneralName(wy)}】因【贞烈】可发动【秘计】`)
@@ -693,7 +691,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 skillId: 'wangji_jinqu',
                 skillName: '进趋',
                 description: `摸两张牌，然后将手牌弃置至 ${qizhi} 张`,
-                jinjuQizhi: qizhi,
+                wangji_jinqu_qizhiLimit: qizhi,
             },
         })
     }

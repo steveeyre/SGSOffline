@@ -691,7 +691,7 @@ function maybeJianzhuan(state: GameState, general: GeneralInstance): void {
                 action: `jianzhuan_${o}`,
                 label: `${JIANZHUAN_LABELS[o]}（X=${x}）`,
             })),
-            jianzhuanX: x,
+            caoshuang_mou_jianzhuan_activateCount: x,
         },
         false)
 }
@@ -846,13 +846,12 @@ export function dispatchCardUse(
         && g.hand.some((c) => c.id === card.id))
     // 藏拙（界卧龙诸葛）：其他角色使用记录的牌名时，令此牌无效
     if (maybeCangzhuoNullify(state, general, card)) return
-    // 摧破 / 绝烈 / 分敌：使用牌时（伤害结算前）
+    // 摧破 / 分敌：使用牌时（伤害结算前）
     maybeZhujunCuipo(state, general, card)
     maybeChendengZhouxuanOnCard(state, general, card)
     maybeGuanyuMouDuoshouUse(state, general, card)
     maybeLiujinQixinUse(state, general, card)
     maybeZhongyuZhidui(state, general, card)
-    maybeSunjianShanJuelie(state, general, card, targets)
     // 铭戒（族王允）：使用牌可以额外选择被标记的角色为目标
     maybeMingjieExtraTarget(state, general, targets)
     let outcome: { error: string } | void
@@ -861,6 +860,10 @@ export function dispatchCardUse(
         // 分敌（闪朱儁）：必须排在目标的【闪】询问之前（展示后才决定能否用【闪】），
         // 因此放在用牌结算之后入队，靠 unshift 挤到最前
         if (!(outcome && 'error' in outcome)) maybeZhujunShanFendi(state, general, card, targets)
+        // 绝烈（闪孙坚）：同为「使用【杀】指定目标后」，但【杀】自身的【闪】询问是 unshift 入队的，
+        // 若在 handleBasicCard 之前询问，会被【闪】询问挤到后面（先结算【杀】再问【绝烈】）。
+        // 因此同样放在结算之后入队，靠 unshift 排在【闪】询问之前。
+        if (!(outcome && 'error' in outcome)) maybeSunjianShanJuelie(state, general, card, targets)
     } else if (card.category === CardCategory.TRICK) {
         outcome = handleTrickCard(state, general, card, cardIdx, targets, extra)
     } else if (card.category === CardCategory.EQUIPMENT) {
@@ -911,23 +914,26 @@ export function dispatchCardUse(
     if (targets.some(t => t !== general && t.alive)) {
         general.cardsUsedOnOthersThisTurn = (general.cardsUsedOnOthersThisTurn ?? 0) + 1
     }
+    // 本回合使用过的牌的类别集合：定叛（步骘）的可用次数 = 这个集合的大小，
+    // 恃才（许攸）的「与已用类别都不同」也读它。此前只在恃才分支里记录，
+    // 导致步骘的 usedCardCategories 恒为空、【定叛】可用次数恒为 0（永远发不动）。
+    const newCategory = !(general.usedCardCategories ?? []).includes(card.category)
+    if (newCategory) {
+        general.usedCardCategories = [...(general.usedCardCategories ?? []), card.category]
+    }
     // 恃才（许攸）：使用牌结算结束后，若此牌类别与本回合用过的均不同，可将其置于牌堆顶并摸一张
-    if (hasSkill(general, 'xuyou_shicai')) {
-        const usedCategories = general.usedCardCategories ?? []
-        if (!usedCategories.includes(card.category)) {
-            general.usedCardCategories = [...usedCategories, card.category]
-            state.pendingResponseQueue.push({
-                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: state.generals.indexOf(general),
-                context: {
-                    skillId: 'xuyou_shicai',
-                    skillName: '恃才',
-                    description: '将此牌置于牌堆顶，然后摸一张牌',
-                    shicaiCardId: card.id,
-                },
-            })
-            addLog(state, `【${getGeneralName(general)}】可发动【恃才】（${cardFullName(card)}）`)
-        }
+    if (hasSkill(general, 'xuyou_shicai') && newCategory) {
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.generals.indexOf(general),
+            context: {
+                skillId: 'xuyou_shicai',
+                skillName: '恃才',
+                description: '将此牌置于牌堆顶，然后摸一张牌',
+                shicaiCardId: card.id,
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】可发动【恃才】（${cardFullName(card)}）`)
     }
     // 佐定（钟繇）：其他角色于出牌阶段使用黑桃牌指定目标后，本阶段无人受伤则可令一名目标摸一张
     if (card.suit === CardSuit.SPADE && (state.damageThisActionPhase ?? 0) === 0) {
@@ -1516,7 +1522,7 @@ export function handleSlashUse(
                 skillId: 'guanping_longyin',
                 skillName: '龙吟',
                 description: `弃置一张牌，令此【杀】不计入次数${lyRed ? '，并摸一张牌' : ''}`,
-                longyinRed: lyRed,
+                guanping_longyin_red: lyRed,
             },
         })
         addLog(state, `【${getGeneralName(gp)}】可发动【龙吟】`)
@@ -1900,8 +1906,6 @@ export function handleSlashUse(
                     ],
                     zhuimingTargetIndex: targetIdx,
                     zhuimingCardId: card.id,
-                    zhuimingCard: card,
-                    zhuimingAttackerIndex: attackerIdx,
                 },
             })
             addLog(state, `【${getGeneralName(general)}】可发动【追命】`)
@@ -2404,11 +2408,11 @@ export function maybeSheyanDefer(
             candidateIndices: candidates,
             sheyanCardName: card.name,
             sheyanDefer: true,
-            sheyanOwnerIndex: ownerIdx,
+            dongyun_sheyan_ownerIndex: ownerIdx,
             sheyanCasterIndex: casterIdx,
-            sheyanCardId: card.id,
-            sheyanBaseTargets: baseIndices,
-            sheyanExtra: extra ?? {},
+            dongyun_sheyan_cardId: card.id,
+            dongyun_sheyan_baseTargets: baseIndices,
+            dongyun_sheyan_extra: extra ?? {},
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【舍宴】`)
@@ -2418,17 +2422,17 @@ export function maybeSheyanDefer(
 
 /** 舍宴结算（或放弃）后，按新的目标列表继续本次用牌 */
 export function resumeSheyanUse(state: GameState, ctx: PendingContext, chosenIndex?: number): void {
-    const owner = state.generals[(ctx.sheyanOwnerIndex as number)]
+    const owner = state.generals[(ctx.dongyun_sheyan_ownerIndex as number)]
     const caster = state.generals[(ctx.sheyanCasterIndex as number)]
     if (!caster?.alive) return
-    const cardIdx = caster.hand.findIndex(c => c.id === ctx.sheyanCardId)
+    const cardIdx = caster.hand.findIndex(c => c.id === ctx.dongyun_sheyan_cardId)
     if (cardIdx === -1) return
     const card = caster.hand[cardIdx]
-    const baseIndices = [...((ctx.sheyanBaseTargets as number[]) ?? [])]
+    const baseIndices = [...((ctx.dongyun_sheyan_baseTargets as number[]) ?? [])]
     const baseTargets = resolveTargets(state, { targetIndices: baseIndices })
     if (baseTargets.length === 0) return
     const resumeExtra = {
-        ...((ctx.sheyanExtra as Record<string, unknown>) ?? {}),
+        ...((ctx.dongyun_sheyan_extra as Record<string, unknown>) ?? {}),
         __sheyanResume: true,
     }
     const chosen = chosenIndex === undefined ? undefined : state.generals[chosenIndex]
@@ -2463,9 +2467,9 @@ export function resumeSheyanUse(state: GameState, ctx: PendingContext, chosenInd
             autoExecute: true,
             skillId: 'dongyun_sheyan_extra',
             sheyanCasterIndex: ctx.sheyanCasterIndex,
-            sheyanExtraTarget: chosenIndex,
-            sheyanCardId: card.id,
-            sheyanExtra: ctx.sheyanExtra ?? {},
+            dongyun_sheyan_extraTarget: chosenIndex,
+            dongyun_sheyan_cardId: card.id,
+            dongyun_sheyan_extra: ctx.dongyun_sheyan_extra ?? {},
         },
     })
 }
@@ -2474,13 +2478,13 @@ export function resumeSheyanUse(state: GameState, ctx: PendingContext, chosenInd
 /** 舍宴的额外目标：在本次结算完成后单独生效一次 */
 export function resumeSheyanExtra(state: GameState, ctx: PendingContext): void {
     const caster = state.generals[(ctx.sheyanCasterIndex as number)]
-    const target = state.generals[(ctx.sheyanExtraTarget as number)]
+    const target = state.generals[(ctx.dongyun_sheyan_extraTarget as number)]
     if (!caster?.alive || !target?.alive) return
-    const card = state.discard.find(c => c.id === ctx.sheyanCardId)
-        ?? caster.hand.find(c => c.id === ctx.sheyanCardId)
+    const card = state.discard.find(c => c.id === ctx.dongyun_sheyan_cardId)
+        ?? caster.hand.find(c => c.id === ctx.dongyun_sheyan_cardId)
     if (!card) return
     const outcome = handleTrickCard(state, caster, card, -1, [target], {
-        ...((ctx.sheyanExtra as Record<string, unknown>) ?? {}),
+        ...((ctx.dongyun_sheyan_extra as Record<string, unknown>) ?? {}),
         __sheyanResume: true,
         __sheyanSecond: true,
         __sheyanAdded: true,
@@ -2721,10 +2725,10 @@ export function binglinStep(
                     autoExecute: true,
                     skillId: 'rogue_binglin_next',
                     binglinCasterIndex: state.generals.indexOf(caster),
-                    binglinTargetIndex: targetIdx,
-                    binglinCards: revealed,
-                    binglinIndex: nextIndex,
-                    binglinUsedIds: usedIds,
+                    rogue_binglin_next_targetIndex: targetIdx,
+                    rogue_binglin_next_cards: revealed,
+                    rogue_binglin_next_index: nextIndex,
+                    rogue_binglin_next_usedIds: usedIds,
                 },
             })
             return
@@ -2741,10 +2745,10 @@ export function binglinStep(
 
 /** 兵临城下的自动执行续跑入口（auto-execute 表回调） */
 export function binglinResume(state: GameState, caster: GeneralInstance, ctx: PendingContext): void {
-    const targetIdx = (ctx.binglinTargetIndex as number) ?? -1
-    const revealed = (ctx.binglinCards as Card[]) ?? []
-    const from = (ctx.binglinIndex as number) ?? 0
-    const usedIds = (ctx.binglinUsedIds as string[]) ?? []
+    const targetIdx = (ctx.rogue_binglin_next_targetIndex as number) ?? -1
+    const revealed = (ctx.rogue_binglin_next_cards as Card[]) ?? []
+    const from = (ctx.rogue_binglin_next_index as number) ?? 0
+    const usedIds = (ctx.rogue_binglin_next_usedIds as string[]) ?? []
     binglinStep(state, caster, targetIdx, revealed, from, usedIds)
 }
 

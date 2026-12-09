@@ -94,7 +94,7 @@ const runZhilue: SkillHandler = (state, general, data) => {
                 skillName: '知略',
                 description: '视为使用一张普通【杀】，选择目标',
                 candidateIndices: cands,
-                zhilueSlash: true,
+                zhanghe_xing_zhilue_slash: true,
             },
         })
         return
@@ -145,8 +145,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhanghe_xing_zhilue_pick', 
             skillName: '知略',
             description: `选择【${getGeneralName(src)}】这张牌的获得方`,
             candidateIndices: dests,
-            zhilueMoveCardId: cardId,
-            zhilueMoveSource: srcIdx,
+            zhanghe_xing_zhilue_moveCardId: cardId,
+            zhanghe_xing_zhilue_moveSource: srcIdx,
         },
     })
 }) as ResponseHandler)
@@ -157,12 +157,12 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhanghe_xing_zhilue_tar
     state.pendingResponseQueue.shift()
     const targetIdx = data.targetIndex as number | undefined
     if (targetIdx === undefined || !state.generals[targetIdx]?.alive) return
-    if (ctx.zhilueSlash) {
+    if (ctx.zhanghe_xing_zhilue_slash) {
         deps.useVirtualSlash(state, general, targetIdx, { label: '（知略）', noRange: true, noLimit: true })
         return
     }
-    const cardId = ctx.zhilueMoveCardId as string | undefined
-    const srcIdx = ctx.zhilueMoveSource as number | undefined
+    const cardId = ctx.zhanghe_xing_zhilue_moveCardId as string | undefined
+    const srcIdx = ctx.zhanghe_xing_zhilue_moveSource as number | undefined
     if (cardId === undefined || srcIdx === undefined) return
     applyFieldMove(state, general, srcIdx, targetIdx, cardId, '知略')
 }) as ResponseHandler)
@@ -182,10 +182,10 @@ export function maybeZhangliaoXingWeifeng(
     if (!isDamageCard(card)) return
     const living = targets.filter(t => t.alive && t !== general).map(t => indexOfGeneral(state, t))
     if (living.length === 0) return
-    const yang = general.weifengYang !== false
+    const yang = general.zhangliao_xing_weifeng_yang !== false
     askSkill(state, general, 'zhangliao_xing_weifeng', '威风',
         yang ? '阳：令任意名目标角色下次受到的伤害+1（直到你下回合开始）' : '阴：获得一名目标角色的一张牌',
-        { weifengYang: yang, weifengTargets: living }, true)
+        { zhangliao_xing_weifeng_yang: yang, weifengTargets: living }, true)
     addLog(state, `【${getGeneralName(general)}】可发动【威风】`)
 }
 
@@ -195,8 +195,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhangliao_xing_weife
     if (data.action === 'decline') return
     const cands = (ctx.weifengTargets as number[]) ?? []
     if (cands.length === 0) return
-    if (ctx.weifengYang as boolean) {
-        general.weifengYang = false
+    if (ctx.zhangliao_xing_weifeng_yang as boolean) {
+        general.zhangliao_xing_weifeng_yang = false
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_CHOOSE_TARGET,
             targetGeneralIndex: indexOfGeneral(state, general),
@@ -211,7 +211,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhangliao_xing_weife
         })
         return
     }
-    general.weifengYang = true
+    general.zhangliao_xing_weifeng_yang = true
     const gainCands = cands.filter(i => hasCardInArea(state.generals[i]))
     if (gainCands.length === 0) return
     state.pendingResponseQueue.unshift({
@@ -480,7 +480,7 @@ const runShenshi: SkillHandler = (state, general) => {
             candidateIndices: cands,
             multi: true,
             maxPicks: cands.length,
-            shenshiYang: yang,
+            kuailiang_shenshi_yang: yang,
         },
     })
 }
@@ -492,7 +492,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'kuailiang_shenshi_choos
     const picks = [...new Set((data.targetIndices ?? (data.targetIndex !== undefined ? [data.targetIndex] : []))
         .filter((i: number) => ((ctx.candidateIndices as number[]) ?? []).includes(i)))]
     if (picks.length === 0) return
-    if (ctx.shenshiYang as boolean) {
+    if (ctx.kuailiang_shenshi_yang as boolean) {
         const goal = Math.max(0, 5 - picks.length)
         for (const idx of picks) {
             const target = state.generals[idx]

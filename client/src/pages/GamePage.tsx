@@ -427,6 +427,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             } as React.CSSProperties,
             /** 每张牌露出的宽度不足六成时，中间的竖排牌名已被盖住，改画左侧窄条信息列 */
             edge: n > 1 && visibleW < cardW * 0.62,
+            /** 叠压开始盖住牌面自带的牌名：顶部让出一条纸带，改显我们自己写的横排牌名 */
+            band: n > 1 && visibleW < cardW * 0.84,
             /** 压到极限仍放不下：窄条也会被盖住，改用紧凑清单视图 */
             listMode: n > 1 && needOverlap > maxOverlap,
         }
@@ -1561,7 +1563,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     return (
         <>
-        <div className="game-page">
+        <div className={isPair ? 'game-page layout-pair' : 'game-page'}>
           <div className={`game-main${mineOnTop ? ' pair-mine-top' : ''}`}>
             {/* 塔防单层战斗的顶部信息条：只读单局会话的战场快照，不复制一份塔防界面 */}
             {(() => {
@@ -1741,15 +1743,26 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             .sort((a, b) => b - a)
                             .slice(0, 2)
                             .reduce((sum, n) => sum + n, 0) >= 4
+                    // 盟谟（SP鲁肃）：把手牌弃至与一名其他角色等量，视为【无懈可击】并与其换区。
+                    // 目标是「手牌数不多于你」的其他存活角色，所以这里要连目标一起给出来。
+                    const mengmoPartners = (g: typeof generals[number], idx: number) => {
+                        if (!hasSkillOf(g, 'lusu_sp_mengmo')) return [] as number[]
+                        const myHand = (g.hand ?? []).length
+                        if (myHand === 0) return [] as number[]
+                        return generals
+                            .map((o, j) => (o.alive && j !== idx && (o.hand ?? []).length <= myHand ? j : -1))
+                            .filter(j => j >= 0)
+                    }
                     const myNegateGenerals = generals
                         .map((g, idx) => ({ g, idx }))
-                        .filter(({ g }) =>
+                        .filter(({ g, idx }) =>
                             g.faction === myFaction &&
                             g.alive &&
                             // 侻失（彭羕）：你不能使用【无懈可击】
                             !hasSkillOf(g, 'pengyang_tuishi') &&
                             ((g.hand ?? []).some(c => c.name === TrickCardName.NEGATE)
                                 || convertCardsOf(g).length > 0 || canQiongtu(g) || canChengqi(g)
+                                || mengmoPartners(g, idx).length > 0
                                 || (hasSkillOf(g, 'caoren_mou_jushou')
                                     && Object.values(g.equip ?? {}).some(Boolean)))
                         )
@@ -1870,10 +1883,25 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                                 {name} - 穷途（视为无懈并摸一张）
                                             </button>
                                         ) : null
+                                        const mengmoButtons = mengmoPartners(g, idx).map(partnerIdx => {
+                                            const partner = generals[partnerIdx]
+                                            const partnerName = GENERAL_NAMES[partner.generalId] ?? partner.generalId
+                                            return (
+                                                <button key={`${idx}-mengmo-${partnerIdx}`} className="btn btn-skill"
+                                                    onClick={() => emit.negateRespond({
+                                                        generalIndex: idx,
+                                                        skillId: 'lusu_sp_mengmo',
+                                                        targetIndex: partnerIdx,
+                                                    })}>
+                                                    {name} - 盟谟（与{partnerName}换手牌与装备）
+                                                </button>
+                                            )
+                                        })
                                         if (negateCards.length === 1) {
                                             return [
                                                 qiongtuButton,
                                                 chengqiButton,
+                                                ...mengmoButtons,
                                                 ...jushouButtons,
                                                 <button key={idx} className="btn btn-skill"
                                                     onClick={() => emit.negateRespond({
@@ -1888,6 +1916,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                         return [
                                             qiongtuButton,
                                             chengqiButton,
+                                            ...mengmoButtons,
                                             ...jushouButtons,
                                             ...negateCards.map(({ card, label }) => (
                                                 <button key={card.id} className="btn btn-skill"
@@ -2124,7 +2153,12 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     const usedThisTurn = skill.id === 'zhonghui_paiyi'
                                         ? (activeGeneral.paiyiUsesPhase ?? 0) >= (activeGeneral.paiyiLimitPhase ?? 1)
                                         : useCount >= maxUses
-                                    const usedLimited = activeGeneral.usedLimitedSkills?.includes(skill.id)
+                                    const usedLimited = skill.id === 'doudizhu_qiangyi'
+                                        // 强易按目标各限一次：所有其他角色都发过（或都没手牌）才变灰
+                                        ? !gameState.generals.some(g => g.alive && g !== activeGeneral
+                                            && (g.hand?.length ?? g.handCount ?? 0) > 0
+                                            && !(activeGeneral.qiangyiUsedSeats ?? []).includes(gameState.generals.indexOf(g)))
+                                        : activeGeneral.usedLimitedSkills?.includes(skill.id)
                                     const levelLocked = skill.jzLevel !== undefined
                                         && (activeGeneral.jiaozhaoUpgrade ?? 0) < skill.jzLevel
                                     const usedThisRound = skill.roundField !== undefined
@@ -2219,7 +2253,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             </span>
                         )}
                     </div>
-                <div className={`hand-cards ${handCardMetrics.edge ? 'show-edge' : ''} ${useHandListView ? 'list-mode' : ''}`}
+                <div className={`hand-cards ${handCardMetrics.edge ? 'show-edge' : ''} ${handCardMetrics.band ? 'show-band' : ''} ${useHandListView ? 'list-mode' : ''}`}
                     ref={handRef} style={handCardMetrics.style}>
                     {displayGeneral && isViewingMyGeneral ? (
                         <>
@@ -3002,23 +3036,23 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         return (
                             <>
                                 <span className="skill-confirm-label">
-                                    {zy.zhongyongAll
+                                    {zy.zhoucang_zhongyong_allCards
                                         ? '忠勇：点击一名其他角色，将【杀】与【闪】一并交给其'
                                         : '忠勇：点击一名其他角色，然后选择交给其的牌'}
                                 </span>
-                                {zy.zhongyongAll && (
+                                {zy.zhoucang_zhongyong_allCards && (
                                     <button className="btn btn-skill" disabled={!hasTarget}
                                         onClick={() => emit.respond({ action: 'confirm', targetIndex: selectedTargets[0] })}>
                                         交出其牌{zy.attackCardLabel ? `（${zy.attackCardLabel}）` : ''}
                                     </button>
                                 )}
-                                {!zy.zhongyongAll && zy.attackCardId && (
+                                {!zy.zhoucang_zhongyong_allCards && zy.attackCardId && (
                                     <button className="btn btn-skill" disabled={!hasTarget}
                                         onClick={() => emit.respond({ action: 'give_slash', targetIndex: selectedTargets[0] })}>
                                         交【杀】{zy.attackCardLabel ? `（${zy.attackCardLabel}）` : ''}
                                     </button>
                                 )}
-                                {!zy.zhongyongAll && (zy.dodgeCardIds?.length ?? 0) > 0 && (
+                                {!zy.zhoucang_zhongyong_allCards && (zy.dodgeCardIds?.length ?? 0) > 0 && (
                                     <button className="btn btn-skill" disabled={!hasTarget}
                                         onClick={() => emit.respond({ action: 'give_dodge', targetIndex: selectedTargets[0] })}>
                                         交【闪】{zy.dodgeCardLabel ? `（${zy.dodgeCardLabel}）` : ''}
@@ -3523,7 +3557,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_PICK_CARD
                         && pendingCtx(pendingResponse).skillId === 'machao_mou_tieqi_gain' && (() => {
                         const ctx = pendingCtx(pendingResponse)
-                        const victim = generals[ctx.tieqiVictimIndex as number]
+                        const victim = generals[ctx.machao_mou_tieqi_victimIndex as number]
                         const ids: string[] = ctx.candidateCardIds ?? []
                         const choices = (victim?.hand ?? []).filter((c: Card) => ids.includes(c.id))
                         return (
@@ -3724,7 +3758,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         const remaining = pendingCtx(pendingResponse).remaining ?? 0
                         const yijiCardIds = pendingCtx(pendingResponse).yijiCardIds as string[] ?? []
                         // 界郭嘉遗计是「至多两张手牌」，任意手牌都能给；经典郭嘉只能给刚观看的两张
-                        const anyHand = pendingCtx(pendingResponse).yijiAnyHand === true
+                        const anyHand = pendingCtx(pendingResponse).guojia_yiji_anyHand === true
                         const validSelected = anyHand
                             ? selectedCardIds
                             : selectedCardIds.filter(id => yijiCardIds.includes(id))
@@ -4651,7 +4685,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     return (
                                         <button className="btn btn-skill" disabled={!cbReady}
                                             title="把选中的一张手牌当【杀】打出（乘变）"
-                                            onClick={() => handleRespond(undefined, { action: 'chengbian', cardId: selectedCardIds[0] })}>
+                                            onClick={() => handleRespond(undefined, { action: 'liubei_sp_chengbian_active', cardId: selectedCardIds[0] })}>
                                             乘变{cbReady ? '' : '（先点选一张手牌）'}
                                         </button>
                                     )
@@ -5093,5 +5127,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         </>
     )
 }
+
+
 
 

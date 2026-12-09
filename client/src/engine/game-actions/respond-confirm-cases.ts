@@ -133,7 +133,6 @@ import {
     initBrawl10Skills, applyChenqunShiFaenExtra, maybeChenqunShiFaen,
     maybeLiwanLiandui, chengfanNoLimit, triggerChenqunSpFaen,
 } from './brawl10-skills'
-import { ARCHETYPE_RESPONSE_TABLES } from './responses'
 // 选项类技能的第二阶段处理器在 ./options；依赖由这个模块注入，保持 index → options 单向
 import { createOptionHandlers } from './options'
 import { triggerBifaTurnStart } from './responses/card-advantage'
@@ -808,7 +807,7 @@ export function confirmCaseCaocaoJianxiong({
 export function confirmCaseSimayiFankui({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    if (ctx.cangqiUpgrade) {
+    if (ctx.simayi_jing_cangqi_upgradeOwnerIndex) {
         targetGeneral.jiaozhaoUpgrade = Math.min(2, (targetGeneral.jiaozhaoUpgrade ?? 0) + 1)
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【藏器】，修改一次【矫诏】（${targetGeneral.jiaozhaoUpgrade}）`)
     }
@@ -819,7 +818,7 @@ export function confirmCaseSimayiFankui({
             sourceGeneralIndex: ctx.sourceGeneralIndex
         }
     });
-    addLog(state, `【${name}】发动【${ctx.cangqiUpgrade ? '藏器' : '反馈'}】，选择获取一张牌`);
+    addLog(state, `【${name}】发动【${ctx.simayi_jing_cangqi_upgradeOwnerIndex ? '藏器' : '反馈'}】，选择获取一张牌`);
     return;
 }
 
@@ -838,7 +837,7 @@ export function confirmCaseGuojiaYiji({
             context: {
                 yijiCardIds: yijiCards.map((c) => c.id),
                 remaining: yijiCards.length,
-                ...(anyHand ? { yijiAnyHand: true } : {}),
+                ...(anyHand ? { guojia_yiji_anyHand: true } : {}),
             }
         });
         addLog(state, anyHand
@@ -936,12 +935,12 @@ export function confirmCaseMachaoMouTieqi({
 
 /** 铁骑（谋马超）：双方各展示一张手牌判颜色（双红摸两张 / 双黑获得其一张） */
 function startTieqiReveal(state: GameState, machao: GeneralInstance, victim: GeneralInstance): void {
-    machao.tieqiVictimIndex = state.generals.indexOf(victim)
+    machao.machao_mou_tieqi_victimIndex = state.generals.indexOf(victim)
     machao.tieqiSelfCardId = undefined
     victim.tieqiFoeCardId = undefined
     if (machao.hand.length === 0 || victim.hand.length === 0) {
         addLog(state, `【${getGeneralName(machao)}】【铁骑】：${machao.hand.length === 0 ? '自己' : `【${getGeneralName(victim)}】`}没有手牌可展示，不比较颜色`)
-        machao.tieqiVictimIndex = undefined
+        machao.machao_mou_tieqi_victimIndex = undefined
         return
     }
     state.pendingResponseQueue.unshift({
@@ -971,9 +970,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_self', ((s
     state.pendingResponseQueue.shift()
     general.tieqiSelfCardId = card.id
     addLog(state, `【${getGeneralName(general)}】【铁骑】展示${cardFullName(card)}`)
-    const victim = state.generals[general.tieqiVictimIndex ?? -1]
+    const victim = state.generals[general.machao_mou_tieqi_victimIndex ?? -1]
     if (!victim?.alive || victim.hand.length === 0) {
-        general.tieqiVictimIndex = undefined
+        general.machao_mou_tieqi_victimIndex = undefined
         return
     }
     state.pendingResponseQueue.unshift({
@@ -1003,7 +1002,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_opp', ((st
     general.tieqiFoeCardId = card.id
     addLog(state, `【${getGeneralName(general)}】【铁骑】展示${cardFullName(card)}`)
     const selfCard = owner.hand.find((c) => c.id === owner.tieqiSelfCardId)
-    owner.tieqiVictimIndex = undefined
+    owner.machao_mou_tieqi_victimIndex = undefined
     owner.tieqiSelfCardId = undefined
     general.tieqiFoeCardId = undefined
     if (tieqiRed(selfCard) && tieqiRed(card)) {
@@ -1025,7 +1024,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_opp', ((st
                 count: 1,
                 mode: 'tieqi_gain',
                 candidateCardIds: general.hand.map((c) => c.id),
-                tieqiVictimIndex: state.generals.indexOf(general),
+                machao_mou_tieqi_victimIndex: state.generals.indexOf(general),
             },
         })
         return
@@ -1036,8 +1035,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_opp', ((st
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_gain', ((state, general, pending, data) => {
     const ids = (data.cardIds as string[]) ?? (data.cardId ? [data.cardId as string] : [])
     if (ids.length !== 1) return { error: '请选择 1 张牌' }
-    // 响应者是马超；被拿牌的是 tieqiVictimIndex 指向的目标
-    const victimIdx = Number((pending.context as Record<string, unknown>).tieqiVictimIndex ?? -1)
+    // 响应者是马超；被拿牌的是 machao_mou_tieqi_victimIndex 指向的目标
+    const victimIdx = Number((pending.context as Record<string, unknown>).machao_mou_tieqi_victimIndex ?? -1)
     const victim = state.generals[victimIdx]
     if (!victim?.alive) return { error: '目标不存在' }
     const idx = victim.hand.findIndex((c) => c.id === ids[0])
@@ -1057,12 +1056,12 @@ export function confirmCaseWangyiZhenlie({
     const source = (zlCtx.attackerIndex ?? -1) >= 0 ? state.generals[zlCtx.attackerIndex ?? -1] : undefined;
     const discarded = !zlJie && source?.alive ? discardOneCardOf(state, source) : undefined;
     const zlTail = zlJie ? "" : discarded ? `，弃置【${getGeneralName(source!)}】一张牌` : "";
-    if (zlCtx.zhenlieEffect) {
-        const eff = zlCtx.zhenlieEffect;
+    if (zlCtx.wangyi_zhenlie_effect) {
+        const eff = zlCtx.wangyi_zhenlie_effect;
         eff.extra = { ...eff.extra ?? {}, zhenlieCancelled: true };
         addLog(state, `【${name}】发动【贞烈】，令【${ZHENLIE_TRICK_NAMES[eff.type] ?? "锦囊"}】对其无效${zlTail}`);
-    } else if (zlCtx.zhenlieAoe) {
-        addLog(state, `【${name}】发动【贞烈】，令【${zlCtx.zhenlieAoe.cardName}】对其无效${zlTail}`);
+    } else if (zlCtx.wangyi_zhenlie_aoe) {
+        addLog(state, `【${name}】发动【贞烈】，令【${zlCtx.wangyi_zhenlie_aoe.cardName}】对其无效${zlTail}`);
     } else {
         const dodgeIdx = state.pendingResponseQueue.findIndex(
             (p) => p.type === ResponseType.DODGE && p.targetGeneralIndex === state.generals.indexOf(targetGeneral)
@@ -1093,7 +1092,7 @@ export function confirmCaseWangyiZhenlie({
 export function confirmCaseWangyiMiji({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const x = Math.max(0, ctx.mijiDraw ?? targetGeneral.maxHp - targetGeneral.hp);
+    const x = Math.max(0, ctx.wangyi_miji_drawCount ?? targetGeneral.maxHp - targetGeneral.hp);
     const drawn = drawCards(state, x);
     targetGeneral.hand.push(...drawn);
     addLog(state, `【${name}】发动【秘计】，摸了 ${drawn.length} 张牌`);
@@ -1132,7 +1131,7 @@ export function confirmCaseWangjiQizhi({
 export function confirmCaseWangjiJinqu({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const qizhiCount = Math.max(0, ctx.jinjuQizhi ?? 0);
+    const qizhiCount = Math.max(0, ctx.wangji_jinqu_qizhiLimit ?? 0);
     const drawn = drawCards(state, 2);
     targetGeneral.hand.push(...drawn);
     addLog(state, `【${name}】发动【进趋】摸了 ${drawn.length} 张牌`);
@@ -1176,7 +1175,7 @@ export function confirmCaseHuangquanJianji({
     const jjCardId = ctx.jianjiCardId;
     const jjCard = targetGeneral.hand.find((c) => c.id === jjCardId);
     if (!jjCard) return;
-    if (ctx.jianjiCanSlash) {
+    if (ctx.huangquan_jianji_canSlash) {
         const jjSelfIdx = state.generals.indexOf(targetGeneral);
         const candidates = state.generals.map((g, i) => ({ g, i })).filter(({ g, i }) => g.alive && i !== jjSelfIdx && getAttackRange(targetGeneral, g, state.generals).inRange).map(({ i }) => i);
         if (candidates.length > 0) {
@@ -1254,7 +1253,7 @@ export function confirmCaseTaishiciHanzhanGain({
 export function confirmCaseZhangfeiTishen({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const tsRecover = Math.max(0, ctx.tishenRecover ?? targetGeneral.maxHp - targetGeneral.hp);
+    const tsRecover = Math.max(0, ctx.zhangfei_tishen_recoverCount ?? targetGeneral.maxHp - targetGeneral.hp);
     targetGeneral.usedLimitedSkills.push("zhangfei_tishen");
     targetGeneral.hp = targetGeneral.maxHp;
     const tsDrawn = drawForGeneral(state, targetGeneral, tsRecover);
@@ -1375,7 +1374,7 @@ export function confirmCaseXunyouZhiyu({
                 mode: "discard",
                 count: 1,
                 description: "智愚：弃置一张手牌",
-                zhiyuAllSame: allSame,
+                xunyou_jie_zhiyu_allSame: allSame,
                 zhiyuOwnerIndex: state.generals.indexOf(targetGeneral)
             }
         });
@@ -1501,7 +1500,7 @@ export function finishFenweiExtraSettle(
     ctx: Record<string, unknown>,
     negated: number[],
 ): void {
-    const all = (ctx.fenweiAll as number[] | undefined) ?? (ctx.fenweiCandidates as number[] | undefined) ?? []
+    const all = (ctx.ganning_jie_fenwei_allIndices as number[] | undefined) ?? (ctx.fenweiCandidates as number[] | undefined) ?? []
     const rest = all.filter((i) => !negated.includes(i) && state.generals[i]?.alive)
     const srcIdx = (ctx.fenweiSourceIndex as number | undefined) ?? -1
     const src = state.generals[srcIdx]
@@ -1554,7 +1553,7 @@ export function confirmCaseGanningJieFenwei({
                     fenweiCardId: ctx.fenweiCardId,
                     fenweiTrickName: ctx.fenweiTrickName,
                     fenweiCandidates: left,
-                    fenweiAll: ctx.fenweiAll,
+                    ganning_jie_fenwei_allIndices: ctx.ganning_jie_fenwei_allIndices,
                     fenweiNegated: nextNegated,
                     fenweiSourceIndex: fenweiSource,
                 },
@@ -1584,7 +1583,7 @@ export function confirmCaseGanningJieFenwei({
                 fenweiCardId: ctx.fenweiCardId,
                 fenweiTrickName: ctx.fenweiTrickName,
                 fenweiCandidates: remaining,
-                fenweiAll: ctx.fenweiAll,
+                ganning_jie_fenwei_allIndices: ctx.ganning_jie_fenwei_allIndices,
                 fenweiNegated: negated,
                 fenweiSourceIndex: fenweiSource,
             },
@@ -1734,9 +1733,9 @@ export function confirmCaseYuejinXiaoguo({
             count: 1,
             candidateCardIds: ctx.candidateCardIds,
             xiaoguoTargetIndex: ctx.xiaoguoTargetIndex,
-            xiaoguoJie: ctx.xiaoguoJie,
-            allowEquip: ctx.xiaoguoJie ? true : undefined,
-            description: ctx.xiaoguoJie ? "选择一张牌弃置" : "选择一张手牌弃置"
+            yuejin_xiaoguo_areaPick: ctx.yuejin_xiaoguo_areaPick,
+            allowEquip: ctx.yuejin_xiaoguo_areaPick ? true : undefined,
+            description: ctx.yuejin_xiaoguo_areaPick ? "选择一张牌弃置" : "选择一张手牌弃置"
         }
     });
     return;
@@ -1815,7 +1814,6 @@ export function confirmCaseMadaiQianxi({
         type: ResponseType.SKILL_QIANXI_PICK,
         targetGeneralIndex: state.generals.indexOf(targetGeneral),
         context: {
-            qianxiUserIndex: state.generals.indexOf(targetGeneral),
             candidateCardIds: targetGeneral.hand.map((c) => c.id),
         }
     });
@@ -2161,7 +2159,7 @@ export function confirmCaseXiahouyuanShensu1({
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_SHENSU_TARGET,
         targetGeneralIndex: state.generals.indexOf(targetGeneral),
-        context: { shensuPhase: 1 },
+        context: { xiahouyuan_shensu_phase: 1 },
     })
     return
 }
@@ -2714,7 +2712,7 @@ export function confirmCaseQinlangSpJinjin({
     if ((owner.jinjinUses ?? 0) >= 2) return
     owner.jinjinUses = (owner.jinjinUses ?? 0) + 1
     const limit = getHandLimit(owner)
-    const x = Math.max(1, Number(ctx.jinjinX ?? Math.max(1, Math.abs(limit - owner.hp))))
+    const x = Math.max(1, Number(ctx.qinlang_sp_jinjin_handLimitGap ?? Math.max(1, Math.abs(limit - owner.hp))))
     owner.handLimitDelta = (owner.handLimitDelta ?? 0) + (owner.hp - limit)
     const srcIdx = (ctx.jinjinSourceIndex as number) ?? -1
     const src = srcIdx >= 0 ? state.generals[srcIdx] : undefined
@@ -2736,7 +2734,7 @@ export function confirmCaseQinlangSpJinjin({
             mode: 'discard',
             allowEquip: true,
             jinjinPickOwnerIndex: indexOfGeneral(state, owner),
-            jinjinX: x,
+            qinlang_sp_jinjin_handLimitGap: x,
         },
     })
     addLog(state, `【${name}】【矜谨】手牌上限调整为${owner.hp}（${limit}→${owner.hp}），请【${getGeneralName(src)}】选择弃置至多${x}张牌`)
@@ -2835,7 +2833,7 @@ export function confirmCaseFuhuanghouSpMituPindian(args: {
 }): { error: string } | void {
     const { state, targetGeneral, ctx } = args
     const owner = state.generals[(ctx.mituOwnerIndex as number) ?? -1]
-    const opp = state.generals[(ctx.mituOpponentIndex as number) ?? -1]
+    const opp = state.generals[(ctx.fuhuanghou_sp_mitu_opponentIndex as number) ?? -1]
     if (!owner) return
     owner.mituCursor = (owner.mituCursor ?? 0) + 1
     if (!opp?.alive || !targetGeneral.alive

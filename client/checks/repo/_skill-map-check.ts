@@ -203,13 +203,13 @@ check(
 // index.ts 曾经既是桶文件又是登记表（238 条 register* 写在 2,328 行里，中间夹着实现）。
 // 2026-12-09 把「处理器在别的模块」的 192 条搬到 skill-wiring.ts，剩 44 条与实现写在一起。
 // 这条断言锁住两头：桶文件里的登记只减不增；装配文件里不许长实现。
-const BARREL_REG_BASELINE = 39
+const BARREL_REG_BASELINE = 0
 const barrelRegs = sources
     .filter((s) => s.rel === 'game-actions/index.ts')
     .flatMap((s) => [...s.text.matchAll(/^register(SkillHandler|SkillResponse|SkillResponseMatched|SkillOption|AutoExecute)\(/gm)])
 const wiring = sources.find((s) => s.rel === 'game-actions/skill-wiring.ts')
 const wiringImpls = wiring
-    ? [...wiring.text.matchAll(/^function |^const \w+ = |=>\s*\{/gm)]
+    ? [...wiring.text.matchAll(/^(?:export )?(?:function|const|let|class)\s+\w+/gm)]
     : []
 check(
     `桶文件的登记没有回流（当前 ${barrelRegs.length} 条，基线 ${BARREL_REG_BASELINE}）`,

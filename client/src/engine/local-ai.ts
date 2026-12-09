@@ -1,4 +1,4 @@
-﻿import {
+import {
     ActionUnitType,
     BasicCardName,
     Card,
@@ -11,6 +11,7 @@
     GameMode,
     GameState,
     GeneralDefinition,
+    GeneralInstance,
     ResponseType,
     SeatRole,
     SkillType,
@@ -72,7 +73,7 @@ import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai
 // 旧的导出位置保持不变：checks 与批处理脚本仍从 local-ai 取这两个函数
 import { draftScore, predictRivalPick, scoreGeneral, scoreGeneralForRole, coreScoreOf, decidePickYield, aiDraftRaw, aiDraft } from './ai-draft'
 import type { DraftScore, RivalPickPrediction, PickYieldDecision } from './ai-draft'
-import { staticKeepValue, buildKeepContext, applyKeepContext, keepValue, contextualKeepValue, keepValueInContext, discardKeepDelta } from './ai-keep-context'
+import { staticKeepValue, buildKeepContext, applyKeepContext, keepValue, contextualKeepValue, keepValueInContext, discardKeepDelta, keepObjectiveDelta, payCostList } from './ai-keep-context'
 import type { KeepContext } from './ai-keep-context'
 import {
     ROLLOUT_MAX_CANDIDATES, ROLLOUT_PLIES, ROLLOUT_SAMPLES, ROLLOUT_TIE_WINDOW,
@@ -186,6 +187,27 @@ function aliveEnemies(state: GameState, playerId: string) {
         .filter(({ g }) => g.alive && isEnemy(state, g, playerId))
 }
 
+/** 盟谟（SP鲁肃）换牌对象：在「手牌数不多于自己」的角色里挑换过来最值钱的那个。 */
+export function bestMengmoPartner(
+    state: GameState,
+    selfIndex: number,
+    minGain = 20,
+): { index: number; gain: number } | undefined {
+    const self = state.generals[selfIndex]
+    if (!self) return undefined
+    const pileValue = (g: GeneralInstance) => [
+        ...g.hand,
+        ...Object.values(g.equip ?? {}).filter(Boolean),
+    ].reduce((sum, c) => sum + keepValue(c as Card), 0)
+    const mine = pileValue(self)
+    const best = state.generals
+        .map((g, index) => ({ g, index }))
+        .filter(({ g, index }) => g.alive && index !== selfIndex && g.hand.length <= self.hand.length)
+        .map(({ g, index }) => ({ index, gain: pileValue(g) - mine }))
+        .sort((a, b) => b.gain - a.gain || a.index - b.index)[0]
+    return best && best.gain >= minGain ? best : undefined
+}
+
 export function myGenerals(state: GameState, playerId: string) {
     return state.generals
         .map((g, index) => ({ g, index }))
@@ -236,6 +258,8 @@ export function trickValue(card: Card): number {
 
 /** 保留价值的静态底价：只由牌本身决定 */
 export let keepCtx: KeepContext | null = null
+/** 出牌入口最近一次建上下文用的状态签名，避免同一阶段被重入时反复重建 */
+let playCtxKey = ''
 
 /** 敌方一回合最多能出几张杀：连弩、咆哮会突破一张的限制 */
 export function enemySlashAttempts(g: GeneralView, meta: DeckMeta = DECK_META_TONGSHUAI156): number {
@@ -314,9 +338,26 @@ export function discardContextDelta(card: Card, ctx: DiscardContext): number {
     return delta
 }
 
+export function discardKeepScore(
+    card: Card, active: GeneralView, dctx: DiscardContext, keepAggro: boolean,
+): number {
+    return keepValue(card) + suitAffinity(active, card) + discardContextDelta(card, dctx)
+        + (keepAggro ? (isSlash(card) ? 10 : isDodge(card) ? -8 : 0) : 0)
+}
+
 /** 弃牌阶段的修正量（供回归检查） */
 /** 弃牌阶段：优先弃价值最低的牌 */
 function lowestValueCards(hand: Card[], count: number): string[] {
+    // 支付类（贯石斧、流离、救主……）与弃牌阶段用的是同一条路径，但两者的目标不同：
+    // 弃牌阶段是「留不住的牌」，支付是「这回合换来的收益值不值这一张」。
+    // 目标定价开着时，进攻窗口下多余的桃/无懈先作支付料；别的场合仍是纯底价。
+    const ctx = keepCtx
+    if (ctx?.payIntent && count > 0 && hand.length > 0) {
+        const picked = payCostList(hand, ctx, count)
+        const plain = [...hand].sort((a, b) => keepValue(a) - keepValue(b)).slice(0, count)
+        if (picked.some((c, i) => c.id !== plain[i]?.id)) noteExperiment('pay_intent')
+        return picked.map((c) => c.id)
+    }
     return [...hand]
         .sort((a, b) => keepValue(a) - keepValue(b))
         .slice(0, count)
@@ -327,6 +368,13 @@ function lowestValueCards(hand: Card[], count: number): string[] {
 function lowestValueCardsWithEquip(g: GeneralView | undefined, count: number, excludeIds: string[] = []): string[] {
     if (!g) return []
     const pool: Card[] = [...g.hand, ...equippedCards(g)].filter((c) => !excludeIds.includes(c.id))
+    const ctx = keepCtx
+    if (ctx?.payIntent && count > 0 && pool.length > 0) {
+        const picked = payCostList(pool, ctx, count, g, excludeIds)
+        const plain = [...pool].sort((a, b) => keepValue(a, g) - keepValue(b, g)).slice(0, count)
+        if (picked.some((c, i) => c.id !== plain[i]?.id)) noteExperiment('pay_intent')
+        return picked.map((c) => c.id)
+    }
     return pool
         .sort((a, b) => keepValue(a, g) - keepValue(b, g))
         .slice(0, count)
@@ -355,12 +403,24 @@ export function surplusCardIds(hand: Card[]): string[] {
 }
 
 /** 可安全弃置的“废牌”（价值低，不影响桃/闪/杀等核心；传入武将时按其花色偏好排序） */
-export function junkCardIds(hand: Card[], max: number, g?: GeneralView): string[] {
-    return [...hand]
-        .filter((c) => keepValue(c, g) < 60)
-        .sort((a, b) => (keepValue(a, g) + suitAffinity(g, a)) - (keepValue(b, g) + suitAffinity(g, b)))
+export function junkCardIds(hand: Card[], max: number, g?: GeneralView, line?: number): string[] {
+    // 「废牌」线默认 60，但实测底价最低就是闪电 56 / 借刀 58：60 以下几乎无牌。
+    // `experiments.junk_line_70` 把它抬到 70（把铁索 64 这类「能重铸但换不来收益」的牌算作废牌），
+    // 由 KeepContext 带下来，方便用竞技场做 A/B。
+    const score = (c: Card) => keepValue(c, g) + suitAffinity(g, c)
+    // 出牌阶段里 keepCtx 可能还没建，所以门槛优先直接问武将所属阵营的开关（g.faction）
+    const limit = line ?? (g?.faction
+        ? (experimentOn(g.faction, 'junk_line_70', false) ? 70 : 60)
+        : (keepCtx?.junkLine ?? 60))
+    const pick = (limitLine: number) => [...hand]
+        .filter((c) => keepValue(c, g) < limitLine)
+        .sort((a, b) => score(a) - score(b))
         .slice(0, max)
         .map((c) => c.id)
+    const ids = pick(limit)
+    // 抬高门槛必须自报命中，否则竞技场会把它当成「空补丁基线」（F-241 的同类坑）
+    if (ids.length > 0 && ids.some((id) => !pick(60).includes(id))) noteExperiment('junk_line_70')
+    return ids
 }
 
 /** 强技能权重表（覆盖现有 32 名武将的核心技能） */
@@ -793,6 +853,35 @@ export const COMMANDER_FIT: Record<string, number> = {
 /** 冷色偏压制型主帅，暖色偏支援型主帅 */
 export const SUPPORT_COMMANDERS = ['guojia', 'huatuo', 'liubei', 'liubei_jie']
 export const PRESSURE_COMMANDERS = ['ganning', 'daqiao', 'zhouyu', 'sunquan', 'huanggai', 'xiahoudun', 'zhangfei', 'lvbu']
+
+/**
+ * 出牌阶段入口的 keep 上下文（`experiments.keep_ctx_play`，默认关）。
+ *
+ * 以前 `keepCtx` 只在对牌/应答路径建立，出牌阶段的 `keepValue` 一律是静态底价：
+ * 于是「废牌线」「支付按目标定价」这些判据在出牌阶段等于全部失效。
+ * 开关打开后，出牌阶段也用同一套「静态底价 + 目标修正」。
+ */
+/** 清掉当前 keep 上下文（出牌入口的开关关闭时要回到旧行为；检查里也用来复位） */
+export function clearKeepContext(): void {
+    keepCtx = null
+}
+
+export function enterPlayKeepContext(state: GameState, playerId: string, selfIndex: number): void {
+    const faction = state.players[playerId]?.faction
+    if (!faction || !experimentOn(faction, 'keep_ctx_play', false)) return
+    // 一个回合只建一次：`hpPressure` / `teamPeaches` / `killWindow` 在回合内允许略滞后，
+    // `ctx.self` 是武将对象引用，手牌变化仍然实时反映。重建一次是 0–1ms 量级，但被重入时次数会很大。
+    const self = state.generals[selfIndex]
+    const key = `${faction}|${state.turnSerial ?? -1}|${selfIndex}`
+    if (key === playCtxKey && keepCtx) return
+    const ctx = buildKeepContext(state, playerId, selfIndex)
+    keepCtx = ctx
+    playCtxKey = key
+    // 目标修正真的参与了判断才自报：只看「手里的牌被修正了至少 5 分」这一条，避免空转刷命中
+    if (self && self.hand.some((c) => Math.abs(keepObjectiveDelta(c, self, ctx)) >= 5)) {
+        noteExperiment('keep_ctx_play')
+    }
+}
 
 // ─────────────────────────────────────────────────────────────
 // 抓将评分与响应期候选构造已下沉到 ai-respond-helpers.ts。
@@ -1469,7 +1558,10 @@ function aiDiscard(state: GameState, playerId: string): boolean {
     // 花色偏好（急救的红牌、倾国的黑牌等）计入保留价值；下回合视角再修正一层：
     // 行动顺序（我之后还有几个敌人）、距离（够不够得到人）、队友短板（残血无桃）
     const dctx = discardContext(state, playerId, state.activeGeneralIndex)
-    const scored = (c: Card) => keepValue(c) + suitAffinity(active, c) + discardContextDelta(c, dctx)
+    // 留牌结构实验（keep_aggro）：双将/多回合模式里进攻密度比「手里攥着闪」更值钱，
+    // 弃牌阶段把【杀】的相对保留价值抬高、【闪】压低一档。默认关闭，靠补丁开关做 A/B。
+    const keepAggro = experimentOn(state.players[playerId]?.faction, 'keep_aggro', false)
+    const scored = (c: Card) => discardKeepScore(c, active, dctx, keepAggro)
     // 弃牌阶段的补丁层：每张手牌是一个候选，分数沿用保留价值（越低越先弃）。
     // 补丁可以按牌名 veto 某类牌（例如「保留全部【闪】」），或用 priority 改写价值。
     const dc = beginDecision(state, playerId, 'discard')
@@ -1479,6 +1571,15 @@ function aiDiscard(state: GameState, playerId: string): boolean {
         ? pickDiscardWithPatch(dc, ordered, excess, scored)
         : ordered.slice(0, excess)
     const ids = picked.map((c) => c.id)
+    // 开关必须自报命中：否则 rules 为空 + 无命中会被 `_audit` 判成「空补丁基线」，
+    // 真实生效的实验反被读成「没改过」。只在这一档真的改变了弃牌选择时才计数。
+    if (keepAggro && excess > 0) {
+        const plain = [...active.hand]
+            .sort((a, b) => (keepValue(a) + suitAffinity(active, a) + discardContextDelta(a, dctx))
+                - (keepValue(b) + suitAffinity(active, b) + discardContextDelta(b, dctx)))
+            .slice(0, excess)
+        if (plain.some((c) => !ids.includes(c.id))) noteExperiment('keep_aggro')
+    }
     if (aiState.rolloutDepth === 0) {
         aiState.lastDiscardTrace = {
             excess,
@@ -1576,6 +1677,11 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
         // 承启（族钟繇）：两张手牌当【无懈可击】，是实体无懈 / 穷途之后的替代响应
         const chengqiIndex = state.generals.findIndex((g) => g.playerId === playerId && g.alive
             && knowsSkill(g, 'zhongyao_zu_chengqi') && canUseChengqiAsNegate(g))
+        // 盟谟（SP鲁肃）：无懈窗口里弃至等量、视为无懈并交换手牌与装备区。
+        // 它不白给——换来的牌可能更差，所以这里按牌价算净差，只选「换过来更值钱」的对象。
+        const mengmoIndex = state.generals.findIndex((g) => g.playerId === playerId && g.alive
+            && knowsSkill(g, 'lusu_sp_mengmo') && g.hand.length > 0)
+        const mengmoPick = mengmoIndex >= 0 ? bestMengmoPartner(state, mengmoIndex) : undefined
         const target = state.generals[nw.trickTargetIndex]
         const trickUser = state.generals[nw.trickUserIndex]
         const ownTrick = !!trickUser && trickUser.faction === aiFaction
@@ -1708,6 +1814,21 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
                 return true
             }
         }
+        // 盟谟（SP鲁肃）：不花无懈牌，代价是把手牌与装备区跟人换一遍。要求换过来的牌更值钱。
+        if (mengmoIndex >= 0 && mengmoPick && mengmoPick.gain >= 20 && negateValue >= negateThreshold) {
+            const mengmoResult = handleNegateRespond(state, playerId, {
+                generalIndex: mengmoIndex,
+                skillId: 'lusu_sp_mengmo',
+                targetIndex: mengmoPick.index,
+            })
+            if (!mengmoResult || !('error' in mengmoResult)) {
+                endDecision(dc, 'negate', 'negate:play', [], {
+                    negateValue, threshold: negateThreshold, trick: name,
+                })
+                writeNegateTrace('play')
+                return true
+            }
+        }
         // 没有实体无懈 / 穷途时，承启作为替代响应（代价是两张手牌，所以排在穷途之后）
         if (chengqiIndex >= 0 && negateValue >= negateThreshold) {
             const chengqiResult = handleNegateRespond(state, playerId, {
@@ -1750,6 +1871,11 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
     }
     return false
 }
+
+
+
+
+
 
 
 

@@ -61,10 +61,10 @@
 | 注册函数 | 首参（阶段 / 键） | order | 文件 |
 | --- | --- | --- | --- |
 | `registerArmorIgnore` | — | — | `game-actions/brawl29-skills.ts` |
-| `registerAutoExecute` | `lisu_kuizhu_resume` | — | `game-actions/index.ts` |
-| `registerAutoExecute` | `lukai_xuanzhu_settle` | — | `game-actions/index.ts` |
-| `registerAutoExecute` | `shefu_resume` | — | `game-actions/index.ts` |
-| `registerAutoExecute` | `yangzhong_zu_juetu_resume` | — | `game-actions/index.ts` |
+| `registerAutoExecute` | `lisu_kuizhu_resume` | — | `game-actions/skill-wiring.ts` |
+| `registerAutoExecute` | `lukai_xuanzhu_settle` | — | `game-actions/skill-wiring.ts` |
+| `registerAutoExecute` | `shefu_resume` | — | `game-actions/skill-wiring.ts` |
+| `registerAutoExecute` | `yangzhong_zu_juetu_resume` | — | `game-actions/skill-wiring.ts` |
 | `registerCardGainHook` | — | — | `game-actions/brawl30-skills.ts` |
 | `registerCardGainHook` | — | — | `game-actions/brawl33-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/brawl30-skills.ts` |
@@ -151,10 +151,10 @@
 | `registerDamageHook` | — | — | `game-actions/brawl34-skills.ts` |
 | `registerDamageHook` | — | — | `game-actions/brawl35-skills.ts` ×2 |
 | `registerDamageHook` | — | — | `game-actions/brawl42-skills.ts` |
-| `registerDamageHook` | — | — | `game-actions/index.ts` ×4 |
+| `registerDamageHook` | — | — | `game-actions/skill-wiring.ts` ×4 |
 | `registerDamageHook` | — | — | `game-actions/zhangyi-skills.ts` |
-| `registerDamageInterceptHook` | — | — | `game-actions/index.ts` |
 | `registerDamageInterceptHook` | — | — | `game-actions/jianggan-sp-skills.ts` |
+| `registerDamageInterceptHook` | — | — | `game-actions/skill-wiring.ts` |
 | `registerDamageModifyHook` | `amount` | 10 | `game-actions/cenhun-skills.ts` |
 | `registerDamageModifyHook` | `amount` | 20 | `game-actions/quyi-skills.ts` |
 | `registerDamageModifyHook` | `amount` | 30 | `game-actions/quyi-skills.ts` |
@@ -188,7 +188,7 @@
 | `registerDeathSelfAskHook` | — | 20 | `game-actions/bulianshi-skills.ts` |
 | `registerDelayedPindian` | `jianggan_sp_duibian` | — | `game-actions/jianggan-sp-skills.ts` |
 | `registerDiscardBatchHook` | — | — | `game-actions/brawl24-skills.ts` |
-| `registerDiscardBatchHook` | — | — | `game-actions/index.ts` |
+| `registerDiscardBatchHook` | — | — | `game-actions/skill-wiring.ts` |
 | `registerDrawAmountHook` | — | — | `game-actions/brawl34-skills.ts` |
 | `registerDrawDoneHook` | — | — | `game-actions/brawl34-skills.ts` |
 | `registerDrawExtraHook` | — | — | `game-actions/pangtong-sp-skills.ts` |

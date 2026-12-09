@@ -66,8 +66,6 @@ export function maybeShuomengPhaseEnd(
                 shuomengResume: resume,
                 shuomengSkipAction: !!extra.skipAction,
                 shuomengSkipDraw: !!extra.skipDraw,
-                shuomengPhaseKey: phaseKey,
-                shuomengLost: lost,
             },
         })
         addLog(state, `【${getGeneralName(general)}】可发动【说盟】（本阶段失去${lost}张牌）`)
