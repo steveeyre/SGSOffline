@@ -267,8 +267,10 @@ export interface PendingResponse {
  * 表现层结构化事件：引擎在关键动作点发出，界面据此播放动效，不再依赖日志文本解析。
  * `respond` 专指「响应阶段打出/使用的牌」（闪、决斗/南蛮里的杀、救人的桃）——
  * 这类牌不走 use_card，日志也不写成「使用」，靠日志反查会整片漏掉。
+ * `nullify` 专指「防具把一张牌整个挡掉」（藤甲挡普通【杀】/【万箭齐发】、仁王盾挡黑色【杀】）——
+ * 这类牌没有结算、也不产生伤害事件，界面只能在结算前挂一版「无效」演出。
  */
-export type FxEventKind = 'use' | 'skill' | 'damage' | 'death' | 'respond'
+export type FxEventKind = 'use' | 'skill' | 'damage' | 'death' | 'respond' | 'nullify'
 
 export interface FxEvent {
     /** 单调递增序号，界面按它消费 */
@@ -278,7 +280,8 @@ export interface FxEvent {
     actor?: number
     /** 目标座位下标 */
     targets?: number[]
-    /** 使用的牌名（kind === 'use'）；响应阶段实际打出的牌（kind === 'respond'，如 dodge / attack / peach） */
+    /** 使用的牌名（kind === 'use'）；响应阶段实际打出的牌（kind === 'respond'，如 dodge / attack / peach）；
+     *  挡掉这张牌的防具（kind === 'nullify'，如 nioh_shield / vine） */
     cardName?: string
     /** 技能 id（kind === 'skill'） */
     skillName?: string

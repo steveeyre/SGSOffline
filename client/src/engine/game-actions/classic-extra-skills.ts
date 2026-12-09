@@ -23,6 +23,7 @@ import { pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { cardFullName } from '../card-utils'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { discardCardsOf, hasSkill, indexOfGeneral } from './base'
 
 const TUXI = 'zhangliao_jie_tuxi'
@@ -225,7 +226,7 @@ const jijiang: SkillHandler = (state, general, data) => {
     const target = targetIndex !== undefined ? state.generals[targetIndex] : undefined
     if (!target?.alive || target === general) return { error: '请选择一名敌方角色' }
     if (target.faction === general.faction) return { error: '请选择一名敌方角色' }
-    if (hasSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0) {
+    if (kongchengBlocksTarget(target)) {
         return { error: `【${getGeneralName(target)}】发动【空城】，不能成为【杀】的目标` }
     }
     if (zhichiImmuneNow(state, targetIndex!)) {

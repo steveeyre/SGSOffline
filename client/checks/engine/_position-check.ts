@@ -162,6 +162,14 @@ console.log('[标签表]')
     check('位置分公式与表内缓存一致：闪赵云欢乐2号',
         nearly(tagSlotScore('zhaoyun_shan', 'pairSeat2')!, 40.71),
         tagSlotScore('zhaoyun_shan', 'pairSeat2')!.toFixed(3))
+    // 表内缓存列曾整列按 Σ|w| = 44 算（暖边先动实为 40），界许劭那一行表内 62.05 vs 公式 68.25；
+    // SP孙权整行缓存没跟着十维改动重算（冷主 29.55 vs 30.91）。这两条锁住「缓存列跟公式走」
+    check('位置分公式与表内缓存一致：界许劭暖B',
+        nearly(tagSlotScore('xushao_jie', 'warmFlankB')!, 68.25),
+        tagSlotScore('xushao_jie', 'warmFlankB')!.toFixed(3))
+    check('位置分公式与表内缓存一致：SP孙权冷主',
+        nearly(tagSlotScore('sunquan_sp', 'coldCommander')!, 30.91),
+        tagSlotScore('sunquan_sp', 'coldCommander')!.toFixed(3))
     check('标签武将走标签层', positionScore(d('xushao_jie'), 'commander', ctx(Faction.COOL)).source === 'tags')
     check('池外武将走回退层', positionScore(d('guojia'), 'commander', ctx(Faction.COOL)).source === 'traits')
     // 生成物带源表哈希：表被改过却没重跑 `npm run tags:gen`，这条立刻红，避免标签静默过期

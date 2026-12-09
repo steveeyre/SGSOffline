@@ -10,7 +10,7 @@ import {
 } from 'sgsoffline-shared'
 import { isCardUsableAsAttack, slashTargetsInRange } from './card-play-tail'
 import { slashIgnoresQuota, slashQuota, wineUsableThisTurn } from './base'
-import { borrowHolderCandidates, virtualTrickTargetCandidates } from './skill-asks-b'
+import { borrowHolderCandidates, virtualTrickTargetCandidates } from './skill-candidates'
 import { AOE_VIRTUAL_TRICKS } from './respond-tail'
 
 export function xiaofanCardUsable(state: GameState, general: GeneralInstance, card: Card): boolean {

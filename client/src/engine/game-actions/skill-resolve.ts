@@ -82,6 +82,7 @@ import {
 import {
     jianjiSlashTargets,
 } from './skill-hooks'
+import { kongchengBlocksTarget } from '../target-predicates'
 
 
 /** 谋溃（界伏完）在牌上留下的结算标记 */
@@ -1185,7 +1186,7 @@ export function runChengjiTousui(
     if (!target) return { error: '请选择一名目标角色' }
     if (target === general) return { error: '不能对自己使用【杀】' }
     if (!target.alive) return { error: '目标已阵亡' }
-    if (hasSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0) {
+    if (kongchengBlocksTarget(target)) {
         return { error: `【${getGeneralName(target)}】发动【空城】，不能被【杀】指定` }
     }
     if (isZhichiImmune(state, target)) return { error: '【智迟】：【杀】对其无效' }
@@ -1264,7 +1265,7 @@ export function runYangyanXianwan(
     if (!target) return { error: '请选择一名目标角色' }
     if (target === general) return { error: '不能对自己使用【杀】' }
     if (!target.alive) return { error: '目标已阵亡' }
-    if (hasSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0) {
+    if (kongchengBlocksTarget(target)) {
         return { error: `【${getGeneralName(target)}】发动【空城】，不能被【杀】指定` }
     }
     if (!getAttackRange(general, target, state.generals).inRange) {
@@ -1611,7 +1612,7 @@ export function useShixiRecord(state: GameState, general: GeneralInstance, suit:
         // 火攻是♥/♦牌，不受【帷幕】影响；其余记录牌按原花色判断黑色锦囊
         if (record.name !== 'fire_attack' && hasWeimu(target)) return { error: '目标发动【帷幕】' }
         if (record.name === 'fire_attack' && target.hand.length === 0) return { error: '目标没有手牌' }
-        if (record.name === 'duel' && hasSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0) {
+        if (record.name === 'duel' && kongchengBlocksTarget(target)) {
             return { error: '目标发动【空城】' }
         }
     }
@@ -2089,7 +2090,7 @@ export function runQiuxinTrick(state: GameState, owner: GeneralInstance, targetI
         addLog(state, `【${getGeneralName(target)}】发动【帷幕】，【求心】的锦囊对其无效`)
         return
     }
-    if (kind === 'duel' && hasSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0) {
+    if (kind === 'duel' && kongchengBlocksTarget(target)) {
         addLog(state, `【${getGeneralName(target)}】发动【空城】，不能成为【决斗】的目标`)
         return
     }

@@ -45,6 +45,7 @@ import {
     startJudgePhase,
 } from '../../src/engine/turn-manager'
 import { generalHasSkill } from '../../src/engine/skill-state'
+import { cardUseInfo } from '../../src/engine/legal-actions'
 import { aiAct, aiRespond, takePlayTrace } from '../../src/engine/local-ai'
 import { classifyMistake } from './_mistakes'
 import { ensureDeck, drawCards } from '../../src/engine/deck'
@@ -336,14 +337,18 @@ console.log('[结算修复]')
     }]
     aiAct(s, AI_PLAYER_ID)
     check('铁骑不对队友发动', !s.pendingResponseQueue.some(
-        (p) => pendingCtx(p).skillId === 'machao_mou_tieqi_mouyi'), queue(s))
+        (p) => pendingCtx(p).skillId === 'machao_mou_tieqi'), queue(s))
 }
 
 {
-    // 铁骑结算：封住【闪】、非锁定技失效、进入谋弈
+    // 铁骑（谋马超）：确认后封【闪】、非锁定技失效，然后双方各展示一张手牌比颜色
     const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
+    const mc = s.generals[0]
     const victim = s.generals[3]
-    victim.hand = [card('mq1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    mc.hand = [card('mq1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    victim.hand = [card('mv1', BasicCardName.DODGE, CardSuit.DIAMOND, 6)]
+    s.deck = [card('md1', BasicCardName.PEACH, CardSuit.HEART, 5),
+        card('md2', BasicCardName.PEACH, CardSuit.HEART, 6)]
     s.pendingResponseQueue = [
         {
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -360,136 +365,79 @@ console.log('[结算修复]')
     check('铁骑封住目标的【闪】', !s.pendingResponseQueue.some(
         (p) => p.type === ResponseType.DODGE), queue(s))
     check('铁骑令目标非锁定技失效', victim.yijueNoSkillTurn === s.turnSerial)
-    check('铁骑发动后先询问发动者的谋弈选项',
-        pendingCtx(s.pendingResponseQueue[0] ?? ({} as any)).skillId === 'machao_mou_tieqi_mouyi'
+    check('铁骑确认后先请马超展示一张手牌',
+        pendingCtx(s.pendingResponseQueue[0] ?? ({} as any)).skillId === 'machao_mou_tieqi_self', queue(s))
+    const revealHandBefore = mc.hand.length
+    handleRespond(s, mc.playerId, { cardIds: ['mq1'] } as any)
+    check('马超展示后轮到目标展示',
+        pendingCtx(s.pendingResponseQueue[0] ?? ({} as any)).skillId === 'machao_mou_tieqi_opp', queue(s))
+    handleRespond(s, victim.playerId, { cardIds: ['mv1'] } as any)
+    check('双方展示牌均为红色时马超摸两张', mc.hand.length === revealHandBefore + 2,
+        `${revealHandBefore} -> ${mc.hand.length}`)
+}
+
+{
+    // 铁骑（谋马超）：双黑 → 目标交给马超一张牌
+    const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
+    const mc = s.generals[0]
+    const victim = s.generals[3]
+    mc.hand = [card('mk1', BasicCardName.DODGE, CardSuit.SPADE, 8)]
+    victim.hand = [card('vk1', BasicCardName.DODGE, CardSuit.CLUB, 6),
+        card('vk2', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    s.pendingResponseQueue = [
+        { type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0, context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', tieqiTargetIndex: 3 } },
+        { type: ResponseType.DODGE, targetGeneralIndex: 3, context: { attackerGeneralIndex: 0, requiredDodges: 1, dodgesReceived: 0 } },
+    ]
+    handleRespond(s, mc.playerId, { action: 'confirm' } as any)
+    handleRespond(s, mc.playerId, { cardIds: ['mk1'] } as any)
+    handleRespond(s, victim.playerId, { cardIds: ['vk1'] } as any)
+    check('双方展示牌均为黑色时由马超挑牌（询问发给发动者）',
+        pendingCtx(s.pendingResponseQueue[0] ?? ({} as any)).skillId === 'machao_mou_tieqi_gain'
         && s.pendingResponseQueue[0].targetGeneralIndex === 0, queue(s))
+    const gainBefore = mc.hand.length
+    handleRespond(s, mc.playerId, { cardIds: ['vk2'] } as any)
+    check('铁骑：马超获得自己挑中的那张牌', mc.hand.length === gainBefore + 1
+        && mc.hand.some((c) => c.id === 'vk2'), mc.hand.map((c) => c.id).join(','))
+    check('铁骑：被挑走的那张牌离开目标手牌', !victim.hand.some((c) => c.id === 'vk2'),
+        victim.hand.map((c) => c.id).join(','))
 }
 
 {
-    // 谋弈：双方所选相同 → 无事发生，但【杀】伤害照常结算
-    const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
-    const victim = s.generals[3]
-    const hpBefore = victim.hp
-    s.pendingResponseQueue = [
-        { type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0, context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', tieqiTargetIndex: 3, attackCardId: 'mq_atk2' } },
-        { type: ResponseType.DODGE, targetGeneralIndex: 3, context: { attackerGeneralIndex: 0, requiredDodges: 1, dodgesReceived: 0 } },
-    ]
-    handleRespond(s, s.generals[0].playerId, { action: 'confirm' } as any)
-    handleRespond(s, s.generals[0].playerId, { action: 'mouyi_gain' } as any)
-    const victimPrompt = s.pendingResponseQueue[0]
-    handleRespond(s, victim.playerId, { action: 'mouyi_gain' } as any)
-    check('谋弈相同时无事发生', s.log.some((l: any) => l.text.includes('谋弈失败')))
-    check('谋弈相同仍结算【杀】伤害', victim.hp === hpBefore - 1, `hp ${hpBefore} -> ${victim.hp}`)
-    check('谋弈盲选：目标拿到的询问里不含发动者的选项',
-        !JSON.stringify(victimPrompt?.context ?? {}).includes('gain_pick'), String(victimPrompt?.type))
-}
-
-{
-    // 谋弈：不同则发动者执行自己选的效果（扰阵疲敌）
-    const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
-    const mc = s.generals[0]
-    s.deck = Array.from({ length: 6 }, (_, i) => card('md' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
-    s.pendingResponseQueue = [
-        { type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0, context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', tieqiTargetIndex: 3, attackCardId: 'mq_atk3' } },
-        { type: ResponseType.DODGE, targetGeneralIndex: 3, context: { attackerGeneralIndex: 0, requiredDodges: 1, dodgesReceived: 0 } },
-    ]
-    handleRespond(s, mc.playerId, { action: 'confirm' } as any)
-    handleRespond(s, mc.playerId, { action: 'mouyi_draw' } as any)
-    const handBefore = mc.hand.length
-    handleRespond(s, s.generals[3].playerId, { action: 'mouyi_gain' } as any)
-    check('谋弈不同时执行【扰阵疲敌】摸两张', mc.hand.length === handBefore + 2,
-        `${handBefore} -> ${mc.hand.length}`)
-}
-
-{
-    // 谋弈：【直取敌营】需面向目标选牌
+    // 铁骑（谋马超）：AI 能自己走完「确认 → 双方展示」
     const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
     const mc = s.generals[0]
     const victim = s.generals[3]
-    victim.hand = [card('mg1', BasicCardName.PEACH, CardSuit.CLUB, 9)]
+    mc.hand = [card('ma1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('ma2', BasicCardName.PEACH, CardSuit.CLUB, 4)]
+    victim.hand = [card('mb1', BasicCardName.DODGE, CardSuit.CLUB, 5)]
     s.pendingResponseQueue = [
-        { type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0, context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', tieqiTargetIndex: 3, attackCardId: 'mq_atk4' } },
-        { type: ResponseType.DODGE, targetGeneralIndex: 3, context: { attackerGeneralIndex: 0, requiredDodges: 1, dodgesReceived: 0 } },
-    ]
-    handleRespond(s, mc.playerId, { action: 'confirm' } as any)
-    handleRespond(s, mc.playerId, { action: 'mouyi_gain' } as any)
-    const handBefore = mc.hand.length
-    handleRespond(s, victim.playerId, { action: 'mouyi_draw' } as any)
-    check('谋弈执行【直取敌营】时询问选牌', pendingCtx(s.pendingResponseQueue[0] ?? ({} as any)).mouyiGain === true, queue(s))
-    handleRespond(s, mc.playerId, { cardId: 'mg1' } as any)
-    check('【直取敌营】拿走对方一张牌', mc.hand.length === handBefore + 1
-        && mc.hand.some((c) => c.id === 'mg1'), `${handBefore} -> ${mc.hand.length}`)
-}
-
-{
-    // 谋弈：AI 自己完成两次选择并结算
-    const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
-    const mc = s.generals[0]
-    const victim = s.generals[3]
-    victim.hand = [
-        card('mz1', BasicCardName.PEACH, CardSuit.CLUB, 9),
-        card('mz2', BasicCardName.DODGE, CardSuit.HEART, 4),
-    ]
-    s.pendingResponseQueue = [
-        { type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0, context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', tieqiTargetIndex: 3, attackCardId: 'mq_atk5' } },
+        { type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0, context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', tieqiTargetIndex: 3 } },
         { type: ResponseType.DODGE, targetGeneralIndex: 3, context: { attackerGeneralIndex: 0, requiredDodges: 1, dodgesReceived: 0 } },
     ]
     aiAct(s, mc.playerId)
     aiAct(s, mc.playerId)
     aiAct(s, victim.playerId)
-    check('AI 能自己完成谋弈', s.log.some((l: any) => l.text.includes('谋弈'))
-        && !s.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'machao_mou_tieqi_mouyi'), queue(s))
+    check('AI 能自己完成铁骑的展示比较',
+        s.log.some((l: any) => String(l.text).includes('【铁骑】展示'))
+        && !s.pendingResponseQueue.some((p) => String(pendingCtx(p).skillId ?? '').startsWith('machao_mou_tieqi')),
+        queue(s))
 }
 
 {
-    // 谋弈估值：对方亮出【桃】，偷牌会被挡，改摸两张；目标也算到这步，两边都选扰阵
-    const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
-    const mc = s.generals[0]
-    const victim = s.generals[3]
-    mc.hand = [
-        card('mv1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
-        card('mv2', BasicCardName.ATTACK, CardSuit.HEART, 8),
-        card('mv3', BasicCardName.DODGE, CardSuit.HEART, 2),
-        card('mv4', BasicCardName.DODGE, CardSuit.CLUB, 5),
-    ]
-    victim.hand = [
-        card('mv5', BasicCardName.PEACH, CardSuit.HEART, 3),
-        card('mv6', BasicCardName.DODGE, CardSuit.HEART, 9),
-    ]
-    rememberCards(s, 3, [victim.hand[0]], 'test')
-    s.pendingResponseQueue = [
-        { type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0, context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', tieqiTargetIndex: 3, attackCardId: 'mq_atk6' } },
-        { type: ResponseType.DODGE, targetGeneralIndex: 3, context: { attackerGeneralIndex: 0, requiredDodges: 1, dodgesReceived: 0 } },
-    ]
-    aiAct(s, mc.playerId)
-    aiAct(s, mc.playerId)
-    aiAct(s, victim.playerId)
-    const mouyiLine = s.log.map((l: any) => String(l.text)).filter((t) => t.includes('谋马超】选')).pop() ?? ''
-    check('对方亮出【桃】时谋马超改选【扰阵疲敌】', mouyiLine.includes('谋马超】选扰阵疲敌'), mouyiLine)
-    check('被偷的一方看出对方会退让，也选【扰阵疲敌】', mouyiLine.includes('】选扰阵疲敌')
-        && mouyiLine.indexOf('谋马超】选扰阵疲敌') !== mouyiLine.lastIndexOf('】选扰阵疲敌'), mouyiLine)
-}
-
-{
-    // 谋弈估值：谋马超空手而对方只有闪，对方必挡摸牌，改选【直取敌营】
+    // 铁骑（谋马超）：任一方没有手牌就跳过颜色比较
     const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
     const mc = s.generals[0]
     const victim = s.generals[3]
     mc.hand = []
-    victim.hand = [
-        card('mw1', BasicCardName.DODGE, CardSuit.HEART, 4),
-        card('mw2', BasicCardName.ATTACK, CardSuit.SPADE, 9),
-    ]
-    rememberCards(s, 3, [victim.hand[0]], 'test')
+    victim.hand = [card('mc1', BasicCardName.DODGE, CardSuit.CLUB, 5)]
     s.pendingResponseQueue = [
-        { type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0, context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', tieqiTargetIndex: 3, attackCardId: 'mq_atk7' } },
+        { type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 0, context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', tieqiTargetIndex: 3 } },
         { type: ResponseType.DODGE, targetGeneralIndex: 3, context: { attackerGeneralIndex: 0, requiredDodges: 1, dodgesReceived: 0 } },
     ]
-    aiAct(s, mc.playerId)
-    aiAct(s, mc.playerId)
-    aiAct(s, victim.playerId)
-    const mouyiLine = s.log.map((l: any) => String(l.text)).filter((t) => t.includes('谋马超】选')).pop() ?? ''
-    check('空手的谋马超在对方会挡摸牌时改选【直取敌营】', mouyiLine.includes('谋马超】选直取敌营'), mouyiLine)
+    handleRespond(s, mc.playerId, { action: 'confirm' } as any)
+    check('自己无手牌时不进入展示比较',
+        !s.pendingResponseQueue.some((p) => String(pendingCtx(p).skillId ?? '').startsWith('machao_mou_tieqi')),
+        queue(s))
 }
 
 {
@@ -2567,6 +2515,110 @@ console.log('[无懈窗口独占响应提示]')
     const wineFx = wineList[wineList.length - 1]
     check('自救喝的【酒】当桃用，播的是酒不是桃',
         wineFx?.kind === 'respond' && wineFx?.cardName === 'wine', JSON.stringify(wineFx))
+}
+
+{
+    // ── 火攻可以对自己使用（作者口径）──
+    // 以前 resolveTrickFireAttack 直接拒绝「对自己使用」，而拒绝发生在手牌已经移除、
+    // 牌已经进弃牌堆之后：界面上就是「提示不能使用，牌却从手里消失了」。
+    const s = build(['sunquan', 'caocao', 'zhenji'], ['guojia', 'huatuo', 'diaochan'])
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    const me = s.generals[3]
+    const fa = card('fa-self', TrickCardName.FIRE_ATTACK, CardSuit.HEART, 2, CardCategory.TRICK,
+        { trickType: TrickType.INSTANT })
+    const keep = card('fa-keep', BasicCardName.DODGE, CardSuit.HEART, 5)
+    me.hand = [fa, keep]
+    const selfInfo = cardUseInfo(s, HUMAN_PLAYER_ID, 'fa-self')
+    check('火攻的目标候选里包含自己', selfInfo.targets.includes(3), selfInfo.targets)
+    const selfUse = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'fa-self', targetIndices: [3] } as any)
+    check('火攻可以对自己使用（不再报「不能对自己使用【火攻】」）',
+        !selfUse || !('error' in selfUse), selfUse)
+    if (s.negateWindow) negateWindowTimeout(s)
+    const selfShow = s.pendingResponseQueue[0]
+    check('打自己的火攻先问自己展示一张手牌',
+        selfShow?.type === ResponseType.FIRE_ATTACK_SHOW && selfShow.targetGeneralIndex === 3
+        && pendingCtx(selfShow).stage === 'show', queue(s))
+    const selfHpBefore = me.hp
+    handleRespond(s, me.playerId, { cardId: 'fa-keep' } as any)
+    const selfDiscard = s.pendingResponseQueue[0]
+    check('展示后由使用者（也是自己）选择是否弃同花色牌',
+        selfDiscard?.type === ResponseType.FIRE_ATTACK_SHOW && selfDiscard.targetGeneralIndex === 3
+        && pendingCtx(selfDiscard).stage === 'discard', queue(s))
+    handleRespond(s, me.playerId, { cardId: 'fa-keep' } as any)
+    check('打自己的火攻照常造成 1 点火焰伤害', me.hp === selfHpBefore - 1, `${me.hp}/${selfHpBefore}`)
+}
+
+{
+    // 只剩这一张【火攻】时不能打自己（付完牌之后自己没有手牌可展示）；
+    // 关键是拒绝时牌不能丢。
+    const s = build(['sunquan', 'caocao', 'zhenji'], ['guojia', 'huatuo', 'diaochan'])
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    const me = s.generals[3]
+    me.hand = [card('fa-lone', TrickCardName.FIRE_ATTACK, CardSuit.HEART, 3, CardCategory.TRICK,
+        { trickType: TrickType.INSTANT })]
+    const loneInfo = cardUseInfo(s, HUMAN_PLAYER_ID, 'fa-lone')
+    check('只剩一张火攻时自己不在目标候选里', !loneInfo.targets.includes(3), loneInfo.targets)
+    const discardBefore = s.discard.length
+    const loneUse = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'fa-lone', targetIndices: [3] } as any)
+    check('只剩一张火攻时打自己会被拒绝', !!loneUse && 'error' in loneUse, loneUse)
+    check('被拒的【火攻】仍在手里', me.hand.some((c) => c.id === 'fa-lone'),
+        me.hand.map((c) => c.id))
+    check('被拒的【火攻】没有进弃牌堆', s.discard.length === discardBefore,
+        `${s.discard.length}/${discardBefore}`)
+}
+
+{
+    // 防具「无效」：仁王盾挡黑【杀】、藤甲挡普通【杀】——这两条路都不结算、没有伤害事件，
+    // 之前界面上整张牌「没有发生」。引擎要在被打的目标身上发一条 nullify，界面才知道放「无效」。
+    const armorCard = (id: string, name: EquipmentCardName) =>
+        card(id, name, CardSuit.CLUB, 2, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    // build 把 aiIds 坐 0..2（冷方），当前行动武将是暖方第一个（3），这里把行动权交给 0 号去打 1 号
+    const asAttacker = (s: any, idx = 0) => {
+        s.activeGeneralIndex = idx
+        s.activePlayerFaction = Faction.COOL
+    }
+
+    // 仁王盾：黑色【杀】
+    const s = build(['caocao', 'zhenji', 'guojia'], ['sunquan', 'huatuo', 'machao'], 605)
+    asAttacker(s)
+    s.generals[0].hand = [card('nv-black', BasicCardName.ATTACK, CardSuit.CLUB, 7)]
+    s.generals[1].equip.armor = armorCard('nv-nioh', EquipmentCardName.NIOH_SHIELD)
+    const hpBefore = s.generals[1].hp
+    const used = handleUseCard(s, AI_PLAYER_ID, { cardId: 'nv-black', targetIndices: [1] } as any)
+    const nvFx = (s.fx ?? []).find((e) => e.kind === 'nullify')
+    check('仁王盾挡黑【杀】时发 nullify 事件（目标身上播「无效」）',
+        !!nvFx && nvFx.cardName === 'nioh_shield' && nvFx.targets?.[0] === 1,
+        `${JSON.stringify(used)} ${JSON.stringify(nvFx)}`)
+    check('仁王盾挡掉的【杀】不结算：目标没掉血、也没进响应询问',
+        s.generals[1].hp === hpBefore
+        && !s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE),
+        `hp=${s.generals[1].hp}/${hpBefore} ${queue(s)}`)
+
+    // 藤甲：普通【杀】
+    const v = build(['caocao', 'zhenji', 'guojia'], ['sunquan', 'huatuo', 'machao'], 606)
+    asAttacker(v)
+    v.generals[0].hand = [card('nv-plain', BasicCardName.ATTACK, CardSuit.HEART, 7)]
+    v.generals[1].equip.armor = armorCard('nv-vine', EquipmentCardName.VINE)
+    handleUseCard(v, AI_PLAYER_ID, { cardId: 'nv-plain', targetIndices: [1] } as any)
+    const vineFx = (v.fx ?? []).find((e) => e.kind === 'nullify')
+    check('藤甲挡普通【杀】时发 nullify 事件',
+        !!vineFx && vineFx.cardName === 'vine' && vineFx.targets?.[0] === 1,
+        JSON.stringify(vineFx))
+
+    // 对照：火【杀】穿藤甲照常结算，不能误发「无效」
+    const f = build(['caocao', 'zhenji', 'guojia'], ['sunquan', 'huatuo', 'machao'], 607)
+    asAttacker(f)
+    f.generals[0].hand = [card('nv-fire', BasicCardName.FIRE_SLASH, CardSuit.HEART, 7)]
+    f.generals[1].equip.armor = armorCard('nv-vine2', EquipmentCardName.VINE)
+    handleUseCard(f, AI_PLAYER_ID, { cardId: 'nv-fire', targetIndices: [1] } as any)
+    check('对照：火【杀】不穿「无效」，照常进【闪】的响应询问',
+        !(f.fx ?? []).some((e) => e.kind === 'nullify')
+        && f.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE),
+        `${JSON.stringify((f.fx ?? []).filter((e) => e.kind === 'nullify'))} ${queue(f)}`)
 }
 
 finishChecks('检查')

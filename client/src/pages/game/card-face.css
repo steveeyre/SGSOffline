@@ -12,12 +12,12 @@
     border: 0;
     border-radius: 5px;
     /* 贴图四角是圆的，底色垫一层纸色，避免圆角缝隙透出桌面 */
-    background: #f3e8cf;
+    background: var(--paper-150);
     overflow: visible;
     isolation: isolate;
     font-size: calc(var(--card-h, 108px) / 10.8);
     line-height: 1;
-    color: #2b1d10;
+    color: var(--ink-700);
     box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.55),
         0 3px 8px rgba(10, 7, 3, 0.45),
@@ -47,7 +47,7 @@
     z-index: 1;
     border-radius: 2.4% / 1.8%;
     overflow: hidden;
-    background: #f3e8cf;
+    background: var(--paper-150);
     box-shadow:
         inset 0 0 0 1px rgba(150, 118, 56, 0.4),
         inset 0 0 0.35em rgba(80, 58, 20, 0.28);
@@ -167,11 +167,11 @@ span.cf-pip { width: auto; height: auto; font-size: 0.92em; line-height: 1; }
 span.cf-edge-pip { width: auto; height: auto; font-size: 0.88em; line-height: 1; }
 
 .playing-card.cf .cf-num {
-    color: #241f18;
+    color: var(--ink-800);
 }
 
 .playing-card.cf.red .cf-num {
-    color: #a8241a;
+    color: var(--vermilion-600);
 }
 
 /* ── 牌名：竖排书法字 ── */
@@ -191,7 +191,7 @@ span.cf-edge-pip { width: auto; height: auto; font-size: 0.88em; line-height: 1;
     line-height: 1.04;
     letter-spacing: 0.04em;
     text-align: center;
-    color: #2a1a0c;
+    color: var(--ink-700);
     text-shadow:
         0 1px 0 rgba(255, 255, 255, 0.92),
         0 0 0.14em rgba(120, 90, 40, 0.28);
@@ -277,7 +277,7 @@ html[data-fx="0"] .playing-card.cf.cf-has-art .cf-name {
 .playing-card.cf.selected {
     transform: translateY(-1.8em) scale(1.045);
     box-shadow:
-        0 0 0 2px #e8c05a,
+        0 0 0 2px var(--gold-300),
         0 0 26px rgba(232, 192, 90, 0.6),
         0 12px 24px rgba(10, 7, 3, 0.55);
 }
@@ -303,9 +303,9 @@ html[data-fx="0"] .playing-card.cf.cf-has-art .cf-name {
 .playing-card.cf-equip { --cf-src: url('/cards/frame-equip.svg'); }
 .playing-card.cf-delayed { --cf-src: url('/cards/frame-delayed.svg'); }
 
-.playing-card.cf.cf-trick { background: #f4e6df; }
-.playing-card.cf.cf-equip { background: #e7eff5; }
-.playing-card.cf.cf-delayed { background: #e9dff0; }
+.playing-card.cf.cf-trick { background: var(--paper-50); }
+.playing-card.cf.cf-equip { background: var(--paper-pure); }
+.playing-card.cf.cf-delayed { background: var(--paper-pure); }
 
 /* ── 明置（会盟 / 义从）：对所有角色可见的手牌 ── */
 .playing-card.cf.revealed {
@@ -317,11 +317,11 @@ html[data-fx="0"] .playing-card.cf.cf-has-art .cf-name {
     top: 2px;
     right: 2px;
     padding: 1px 3px;
-    font-size: 10px;
+    font-size: var(--text-12);
     line-height: 1.2;
     letter-spacing: 0;
-    color: #4a3200;
-    background: linear-gradient(180deg, #ffe08a, #f5b731);
+    color: var(--gold-700);
+    background: linear-gradient(180deg, var(--gold-200), var(--accent-amber));
     border-radius: 3px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     pointer-events: none;

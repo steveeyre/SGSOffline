@@ -14,6 +14,10 @@
  *      技能包注册只允许 index 与 skill-packs-load 两处加载，其余文件的重复导入不许再增。
  *      这两条不是新规则，是把既有结构债写成基线：现状 20 条直连 + 601 行重复注册，
  *      只许变短；要新增一个技能包，请走 skill-packages 清单，不要往各入口复制 import。
+ *   E. `*Deps` 注入接口的字段不许写 `any`——写成 `typeof import('./x').name` 即可恢复
+ *      被注入函数的真实签名（类型位置 import 运行时会擦除，不会制造循环依赖）。
+ *      剩下 8 个字段指向 game-actions/index.ts 里的内部辅助，属于待拆的桶文件债，
+ *      随 P2 拆 index.ts 一并还掉，同样只许变短。
  *
  * 基线只许变短：文件不在基线里就失败；基线里列了但已经不引用只提示、不失败，
  * 免得删除重构后还要专门回来清基线。
@@ -59,8 +63,23 @@ const PACK_SIDE_IMPORT_ALLOWED = new Map<string, number>([])
 /** 核心结算里还剩多少处单点 `hasSkill(...)` 判定：P1c 只许减少，不许新增 */
 const HAS_SKILL_BASELINE = new Map<string, number>([
     ['engine/game-actions/damage.ts', 0],
-    ['engine/game-actions/dying.ts', 1],
-    ['engine/legal-actions.ts', 1],
+    ['engine/game-actions/dying.ts', 0],
+    ['engine/legal-actions.ts', 0],
+])
+
+/**
+ * 守卫边界之外的同一种债。
+ *
+ * 规则 D 只把 damage / dying / legal-actions 三个文件按「0 条」受检，于是耦合就近搬到了
+ * 边界外一行——这四个文件不是核心结算，却仍在做「如果某武将有某技能」的单点判定，
+ * 而且新增技能的第一反应往往就是往这里加一行。基线只许降：新逻辑请按武将建包，
+ * 挂到 damage-aftershock / dying-hooks / damage-prevent-hooks 的锚点上（见 arch-trigger-model.md）。
+ */
+const HAS_SKILL_OUTSIDE_BASELINE = new Map<string, number>([
+    ['engine/game-actions/damage-triggers.ts', 49],
+    ['engine/game-actions/card-play.ts', 90],
+    ['engine/game-actions/skill-resolve.ts', 36],
+    ['engine/game-actions/index.ts', 7],
 ])
 
 /** 技能包注册的合法加载点（只允许统一 loader 与桶文件 index 这两处） */const PACK_LOADERS = new Set([
@@ -76,7 +95,7 @@ const HAS_SKILL_BASELINE = new Map<string, number>([
  */
 const PACK_VALUE_IMPORT_ALLOWED = new Map<string, number>([
     ['engine/game-actions/skill-asks.ts', 0],
-    ['engine/game-actions/skill-asks-b.ts', 0],
+    ['engine/game-actions/skill-asks-branches.ts', 0],
     ['engine/game-actions/skill-hooks.ts', 0],
     ['engine/game-actions/skill-response.ts', 0],
     ['engine/game-actions/skill-resolve.ts', 2],
@@ -265,6 +284,109 @@ check(
 )
 for (const tip of hasSkillStale) console.log(`  提示 ${tip} 已减少，请把基线调低到当前值`)
 
+const outsideOverflow: string[] = []
+const outsideStale: string[] = []
+for (const [rel, allowed] of HAS_SKILL_OUTSIDE_BASELINE) {
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    const hits = src.match(/\bhasSkill\(/g)?.length ?? 0
+    if (hits > allowed) outsideOverflow.push(`${rel}: ${hits} 处（基线 ${allowed}）`)
+    else if (hits < allowed) outsideStale.push(`${rel}: ${hits} 处（基线 ${allowed}）`)
+}
+check(
+    '边界外的武将单点判定只减不增',
+    outsideOverflow.length === 0,
+    outsideOverflow.length === 0
+        ? undefined
+        : `${outsideOverflow.join('；')} → 这四个文件不在规则 D 的受检范围内，但属于同一种债：`
+          + '新技能不要在核心路径上加「如果某武将有某技能」，按武将建包并挂到锚点上',
+)
+for (const tip of outsideStale) console.log(`  提示 ${tip} 已减少，请把基线调低到当前值`)
+
+// 空城判据单点化（F-235）：结算层十余处曾各自内联「空城 + 无手牌」，
+// 现在只能通过 `target-predicates.ts` 这一份实现。AI 侧用的是 knowsSkill，不在本检查内。
+const KONGCHENG_PATTERN = /hasSkill\([^\n)]*'zhugeliang_kongcheng'/
+const kongchengOffenders: string[] = []
+for (const rel of [...files].sort()) {
+    if (!rel.startsWith('engine/')) continue
+    if (rel.includes('/ai') || rel.startsWith('engine/ai')) continue
+    if (rel.endsWith('target-predicates.ts')) continue
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    if (KONGCHENG_PATTERN.test(src)) kongchengOffenders.push(rel)
+}
+check(
+    '空城的引擎判据只有 target-predicates.ts 一处',
+    kongchengOffenders.length === 0,
+    kongchengOffenders.length === 0
+        ? undefined
+        : `${kongchengOffenders.join('；')} → 结算/候选层请调 kongchengBlocksTarget()，不要再内联 hasSkill('zhugeliang_kongcheng')`,
+)
+
+// 流转判据单点化（F-236）：标记 / 拦截 / 回收三段曾各自 findIndex 刘巴，现在只走 `liuzhuan-predicates.ts`
+const LIUZHUAN_PATTERN = /hasSkill\([^\n)]*'liuba_liuzhuan'/
+const liuzhuanOffenders: string[] = []
+for (const rel of [...files].sort()) {
+    if (!rel.startsWith('engine/')) continue
+    if (rel.endsWith('liuzhuan-predicates.ts')) continue
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    if (LIUZHUAN_PATTERN.test(src)) liuzhuanOffenders.push(rel)
+}
+check(
+    '流转的引擎判据只有 liuzhuan-predicates.ts 一处',
+    liuzhuanOffenders.length === 0,
+    liuzhuanOffenders.length === 0
+        ? undefined
+        : `${liuzhuanOffenders.join('；')} → 请调 liubaOwnerIndex() / liuzhuanAllowsTarget()，不要再内联 hasSkill('liuba_liuzhuan')`,
+)
+
+// 燔心授予的【无谋】判据单点化（F-237）：可用性与结算扣标记曾分别在 legal-actions / card-use 内联
+const WUMOU_PATTERN = /hasSkill\([^\n)]*'shenlvbu_wumou'/
+const wumouOffenders: string[] = []
+for (const rel of [...files].sort()) {
+    if (!rel.startsWith('engine/')) continue
+    if (rel.endsWith('fanxin-predicates.ts')) continue
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    if (WUMOU_PATTERN.test(src)) wumouOffenders.push(rel)
+}
+check(
+    '旧版无谋的引擎判据只有 fanxin-predicates.ts 一处',
+    wumouOffenders.length === 0,
+    wumouOffenders.length === 0
+        ? undefined
+        : `${wumouOffenders.join('；')} → 请调 wumouApplies() / wumouBlocked() / wumouPay()，`
+          + "不要再内联 hasSkill('shenlvbu_wumou')；新版 lvbu_shen_wumou 的转化不在此列",
+)
+
+
+// ── E. 注入接口（*Deps）的字段不许再用 any ──
+// 注入的动机是「不 import」以免循环依赖，所以类型只能写在 `typeof import('./x').name`。
+/**
+ * 存量：仍指向 game-actions/index.ts 内部辅助的字段。
+ * 只剩 `continueYingtuGive` 一处——它依赖 `responses/shared` 的 `askPickCard`，
+ * 而 `responses/shared` 与 `respond-batch` 本就互相可达，放进独立模块会再造一条环，
+ * 所以它留在 index，其余六个已迁到 `respond-helpers.ts`。
+ */
+const DEPS_ANY_ALLOWED = new Set([
+    'engine/game-actions/respond-confirm.ts#initRespondConfirmDeps.continueYingtuGive',
+])
+
+const depsAnyFound: string[] = []
+for (const rel of files) {
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    for (const m of src.matchAll(/export interface (\w*Deps)\s*\{([\s\S]*?)\n\}/g)) {
+        for (const f of m[2].matchAll(/\n\s{4}(\w+)\??:\s*any\b/g)) depsAnyFound.push(`${rel}#${m[1]}.${f[1]}`)
+    }
+}
+const depsOverflow = depsAnyFound.filter((x) => !DEPS_ANY_ALLOWED.has(x))
+const depsStale = [...DEPS_ANY_ALLOWED].filter((x) => !depsAnyFound.includes(x))
+check(
+    '注入接口没有新增 any 字段',
+    depsOverflow.length === 0,
+    depsOverflow.length === 0
+        ? undefined
+        : `${depsOverflow.join('；')} → 注入字段请写成 typeof import('./x').name（类型位置 import 不产生运行时依赖）；`
+          + '确属 index.ts 待拆的内部辅助，先迁到具体子模块再引用，不要放回 any',
+)
+for (const tip of depsStale) console.log(`  提示 ${tip} 已不再是 any，可以从基线里删掉`)
 
 for (const stale of [...BARREL_IMPORTERS].filter((f) => !barrelFound.has(f))) {
     console.log(`  提示 ${stale} 已不再引用桶文件，可以从基线里删掉`)
@@ -272,5 +394,84 @@ for (const stale of [...BARREL_IMPORTERS].filter((f) => !barrelFound.has(f))) {
 for (const stale of [...RESPONSE_BACK_IMPORTS].filter((f) => !backFound.has(f))) {
     console.log(`  提示 ${stale} 已不再回指 index，可以从基线里删掉`)
 }
+
+// ── F. 响应链的小工具不许回流到 index ──
+// 这几个函数只被 `initRespondBatch` / `initRespondSimple` 注入使用，住在 `respond-helpers.ts`；
+// 一旦谁把它们挪回 index.ts，注入字段就只能退回 any（见 E），故用名字冻结。
+const RESPOND_HELPER_NAMES = [
+    'gainedHandBaseline', 'ownershipBaseline', 'tuxiShownCard', 'tuxiPickCap',
+    'dropLuoyingAskFor', 'pushHuiyunOptions',
+]
+const indexSrc = readFileSync(join(process.cwd(), 'src', 'engine/game-actions/index.ts'), 'utf8')
+const backflow = RESPOND_HELPER_NAMES.filter((n) => new RegExp(`(function|const)\\s+${n}\\b`).test(indexSrc))
+check(
+    '响应链小工具没有回流进 index.ts',
+    backflow.length === 0,
+    backflow.length === 0 ? undefined : `${backflow.join('、')} → 这些工具在 game-actions/respond-helpers.ts`,
+)
+
+// ── G. 响应表从 index 取的名字只减不增 ──
+// 这 6 个文件是「响应表 → index」的全部回指；也是 card-play / skill-asks / skill-core 能到达 index 的唯一路径。
+// 实测 72 个名字里 63 个只是经 index 转手（原模块有定义），逐个改回原模块就能把这条回指拆掉。
+// 计数冻结，避免一边在拆一边又往里加。
+const BACK_IMPORT_NAME_CAP = new Map<string, number>([
+    ['engine/game-actions/responses/card-advantage.ts', 29],
+    ['engine/game-actions/responses/control.ts', 8],
+    ['engine/game-actions/responses/defense.ts', 3],
+    ['engine/game-actions/responses/direct-damage.ts', 3],
+    ['engine/game-actions/responses/slash.ts', 14],
+    ['engine/game-actions/responses/support.ts', 15],
+])
+const backImportCounts = []
+for (const [rel, cap] of BACK_IMPORT_NAME_CAP) {
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    const m = src.match(/import \{([^}]+)\} from '(?:\.\.\/|\.\/)index'/)
+    const n = m ? m[1].split(',').filter((s) => s.trim().length > 0).length : 0
+    backImportCounts.push({ rel, n, cap })
+}
+const grown = backImportCounts.filter((x) => x.n > x.cap)
+const shrunk = backImportCounts.filter((x) => x.n < x.cap)
+check(
+    '响应表从 index 取的名字只减不增',
+    grown.length === 0,
+    grown.length === 0
+        ? undefined
+        : `${grown.map((x) => `${x.rel}: ${x.n} 个（上限 ${x.cap}）`).join('；')} → 新增名字请直接从原模块导入`,
+)
+for (const x of shrunk) console.log(`  提示 ${x.rel}: ${x.n} 个（上限 ${x.cap}），可以减少上限`)
+
+// ── H. 响应表不得直接 import 结算层（会翻转求值顺序，见 log §11）──
+// index 在模块体里就遍历 RESPONSE_TABLES 登记，依赖「响应表模块先于 index 求值」。
+// 一旦 responses/* 直接 import card-play / skill-core 这类结算层，环会换一条路径合拢，
+// 某些表在 index 求值时还是 undefined。这一条把「不许再改这个顺序」写成断言。
+const SETTLEMENT_MODULES = [
+    'card-play', 'card-play-tail', 'skill-core', 'skill-asks', 'respond', 'respond-tail',
+    'skill-resolve', 'pindian', 'judge', 'expansion-cards', 'card-use', 'options', 'auto-execute',
+]
+/** 存量直连（不属于本次改造路径，先冻结） */
+const RESPONSES_SETTLEMENT_ALLOWED = new Set([
+    'engine/game-actions/responses/support.ts#pindian',
+    'engine/game-actions/responses/direct-damage.ts#judge',
+    'engine/game-actions/responses/direct-damage.ts#damage-triggers',
+])
+const settlementOffenders = []
+for (const rel of [...files].sort()) {
+    if (!rel.startsWith('engine/game-actions/responses/')) continue
+    const src = readFileSync(join(process.cwd(), 'src', rel), 'utf8')
+    for (const m of src.matchAll(/from '\.\.\/([a-z0-9-]+)'/g)) {
+        const mod = m[1]
+        if (!SETTLEMENT_MODULES.includes(mod) && mod !== 'damage-triggers') continue
+        const key = `${rel}#${mod}`
+        if (!RESPONSES_SETTLEMENT_ALLOWED.has(key)) settlementOffenders.push(key)
+    }
+}
+check(
+    '响应表没有新增对结算层的直连',
+    settlementOffenders.length === 0,
+    settlementOffenders.length === 0
+        ? undefined
+        : `${settlementOffenders.join('；')} → 会翻转模块求值顺序，让 RESPONSE_TABLES 在 index 里读到 undefined；`
+          + '结算函数仍从 ../index 取，或先把注册改成两段式（log §11）',
+)
 
 finishChecks('依赖方向检查')

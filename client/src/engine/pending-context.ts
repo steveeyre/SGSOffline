@@ -717,6 +717,8 @@ export type PendingContext = {
     tiaoxinCanSlash?: boolean
     tiaoxinUserIndex?: number
     tieqiTargetIndex?: number
+    /** 谋马超铁骑：双黑时由发动者挑牌，被挑牌的目标下标（询问发给发动者本人） */
+    tieqiVictimIndex?: number
     /** 界马超铁骑：判定结果花色（目标须弃同花色牌才能出闪） */
     tieqiSuit?: CardSuit
     tanfengMissOwner?: number
@@ -727,6 +729,8 @@ export type PendingContext = {
     trickTargetName?: string
     trickType?: string
     tusheCount?: number
+    /** 屯田在弃牌阶段里触发：结算完要把弃牌阶段收尾，否则会停在「还需弃 0 张」 */
+    tuntianDiscardPhase?: boolean
     tuxiCap?: number
     tuxiSkipAll?: boolean
     unavoidable?: boolean

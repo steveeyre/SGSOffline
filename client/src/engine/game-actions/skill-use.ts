@@ -78,6 +78,7 @@ import {
     duelTargetBlockReason, findNearestTargets, isZhichiImmune, pushFenchengStep,
     syncCardState, triggerLiangyin,
 } from './skill-core'
+import { kongchengBlocksTarget } from '../target-predicates'
 
 
 // ── 评鉴（界许劭）───────────────────────────────────────────
@@ -660,7 +661,7 @@ export function jianyingSlashTargets(state: GameState, general: GeneralInstance,
     const indices = state.generals
         .map((g, idx) => ({ g, idx }))
         .filter(({ g, idx }) => g.alive && idx !== selfIdx
-            && !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0)
+            && !(kongchengBlocksTarget(g))
             && getAttackRange(general, g, state.generals).inRange)
         .map(({ idx }) => idx)
     if (gearSlot) general.equip[gearSlot] = savedGear
@@ -1035,7 +1036,7 @@ function useCaseChengongMingce(a: SkillUseCaseArgs): { error: string } | void {
     if (slashTarget) {
         if (slashTarget === receiver) return { error: '【杀】的目标不能是受牌者自己' }
         // 与 handleBasicCard 保持一致：空城角色不能被【杀】指定
-        if (hasSkill(slashTarget, 'zhugeliang_kongcheng') && slashTarget.hand.length === 0) {
+        if (kongchengBlocksTarget(slashTarget)) {
             return { error: `【${getGeneralName(slashTarget)}】发动【空城】，不能成为【杀】的目标` }
         }
         const rangeInfo = getAttackRange(receiver, slashTarget, state.generals)

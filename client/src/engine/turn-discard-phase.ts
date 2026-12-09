@@ -38,29 +38,29 @@ import { maybeWangjunChengliu } from './game-actions/brawl43-skills'
 import { registerSkillResponse, type ResponseHandler } from './skill-registry'
 
 export interface TurnDiscardPhaseDeps {
-    finishTurn: any
-    askLuoying: any
-    cardKeepValue: any
-    checkTuntian: any
-    expireBolan: any
-    expirePingjian: any
-    markCardStateBaseline: any
-    maybeShanduanPhase: any
-    maybeTianfengSijian: any
-    maybeXiongjinDiscardPhase: any
-    maybeZhuri: any
-    maybeZongxuan: any
-    startLipanBackfirePhase: any
-    triggerGuanwei: any
-    triggerJiangJieDiscard: any
-    triggerJianzhuanPhaseEnd: any
-    triggerJueTu: any
-    triggerShenduan: any
-    triggerTunchu: any
-    triggerXuanfeng: any
-    triggerYongsiDiscard: any
-    resolveNishouPendingSwap: any
-    resumeGuixiangPhase: any
+    finishTurn: typeof import('./turn-finish').finishTurn
+    askLuoying: typeof import('./game-actions/damage-triggers').askLuoying
+    cardKeepValue: typeof import('./game-actions/base').cardKeepValue
+    checkTuntian: typeof import('./game-actions/base').checkTuntian
+    expireBolan: typeof import('./game-actions/index').expireBolan
+    expirePingjian: typeof import('./game-actions/index').expirePingjian
+    markCardStateBaseline: typeof import('./game-actions/responses/shared').markCardStateBaseline
+    maybeShanduanPhase: typeof import('./game-actions/skill-hooks').maybeShanduanPhase
+    maybeTianfengSijian: typeof import('./game-actions/base').maybeTianfengSijian
+    maybeXiongjinDiscardPhase: typeof import('./game-actions/skill-hooks').maybeXiongjinDiscardPhase
+    maybeZhuri: typeof import('./game-actions/skill-core').maybeZhuri
+    maybeZongxuan: typeof import('./game-actions/damage-triggers').maybeZongxuan
+    startLipanBackfirePhase: typeof import('./game-actions/index').startLipanBackfirePhase
+    triggerGuanwei: typeof import('./game-actions/skill-hooks').triggerGuanwei
+    triggerJiangJieDiscard: typeof import('./game-actions/damage-triggers').triggerJiangJieDiscard
+    triggerJianzhuanPhaseEnd: typeof import('./game-actions/skill-hooks').triggerJianzhuanPhaseEnd
+    triggerJueTu: typeof import('./game-actions/skill-hooks').triggerJueTu
+    triggerShenduan: typeof import('./game-actions/skill-hooks').triggerShenduan
+    triggerTunchu: typeof import('./game-actions/skill-hooks').triggerTunchu
+    triggerXuanfeng: typeof import('./game-actions/skill-core').triggerXuanfeng
+    triggerYongsiDiscard: typeof import('./game-actions/skill-hooks').triggerYongsiDiscard
+    resolveNishouPendingSwap: typeof import('./game-actions/skill-core').resolveNishouPendingSwap
+    resumeGuixiangPhase: typeof import('./turn-manager').resumeGuixiangPhase
 }
 
 let finishTurn: TurnDiscardPhaseDeps['finishTurn']
@@ -798,6 +798,21 @@ export function handleDiscard(
         }
     }
     finishDiscardPhaseTail(state)
+}
+
+/**
+ * 弃牌阶段的询问（屯田、伤逝、纵玄…）结算完之后统一走这里：
+ * 只有「仍在弃牌阶段、没有待响应、已无需再弃」三条同时成立才结束回合。
+ * 少了这个守卫的调用点会让玩家停在「还需弃 0 张」且没有按钮可点的死局里。
+ */
+export function finishDiscardPhaseIfSettled(state: GameState): boolean {
+    if (state.turnPhase !== TurnPhase.DISCARD) return false
+    if (state.pendingResponseQueue.length > 0) return false
+    const general = getActiveGeneral(state)
+    if (!general || !general.alive) return false
+    if (general.hand.length > getHandLimit(general)) return false
+    finishDiscardPhaseTail(state)
+    return true
 }
 
 export function finishDiscardPhaseTail(state: GameState): void {

@@ -132,9 +132,10 @@ console.log('[界将分家]')
     check('界华佗拥有青囊（可重复发动）',
         jieHuatuo.skills.some(s => s.id === 'huatuo_jie_qingnang')
         && jieHuatuo.skills.some(s => s.description.includes('再次发动')))
-    check('界华佗不再拥有除疠', jieHuatuo.skills.length === 2
+    check('界华佗不再拥有除疠', jieHuatuo.skills.length === 3
         && !jieHuatuo.skills.some(s => s.id === 'huatuo_chuli')
         && getSkillDefById('huatuo_chuli') === undefined)
+    check('界华佗拥有普济', jieHuatuo.skills.some(s => s.id === 'huatuo_jie_puji'))
 }
 
 {
@@ -438,7 +439,8 @@ console.log('[界将分家]')
 }
 
 {
-    // 无双 / 奇袭 / 龙胆：同名同机制变体共用一份定义，避免 getSkillDefById 取首定义时文本不一致
+    // 无双 / 龙胆：同名同机制变体共用一份定义，避免 getSkillDefById 取首定义时文本不一致
+    // （奇袭已不在其中：界甘宁的奇袭是改版机制，用独立 id `ganning_jie_qixi`，见 SEPARATE_BASE_SKILL_IDS）
     const variantShapes = (id: string, generalIds: string[]) => generalIds.map(gid => {
         const skill = getGeneralById(gid)?.skills.find(s => s.id === id)
         return JSON.stringify({
@@ -448,7 +450,6 @@ console.log('[界将分家]')
     })
     for (const [id, generalIds] of [
         ['lvbu_wushuang', ['lvbu', 'lvbu_jie']],
-        ['ganning_qixi', ['ganning', 'ganning_jie']],
         ['zhaoyun_longdan', ['zhaoyun_jing', 'zhaoyun_sp']],
     ] as const) {
         const shapes = variantShapes(id, [...generalIds])

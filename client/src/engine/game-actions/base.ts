@@ -11,6 +11,7 @@ import {
     ResponseType,
     EquipSlot,
     EquipmentCardName,
+    TrickCardName,
     TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
@@ -78,6 +79,7 @@ export function checkTuntian(
             skillId: 'dengai_tuntian',
             skillName: '屯田',
             description: '进行判定，若结果不为♥，将判定牌置于武将牌上（田）',
+            ...(state.turnPhase === TurnPhase.DISCARD ? { tuntianDiscardPhase: true } : {}),
         },
     })
 }
@@ -1030,3 +1032,29 @@ export function applyFieldMove(
     addLog(state, `【${getGeneralName(mover)}】发动【${skillName}】，将【${getGeneralName(src)}】判定区的${cardFullName(card)}移动到【${getGeneralName(dest)}】的判定区`)
     return true
 }
+
+
+/** 装备区牌数（不含判定区与手牌） */
+export function equipCountOf(general: GeneralInstance): number {
+    return Object.values(general.equip).filter((c) => !!c).length
+}
+
+/** 减 1 点体力上限（暴袭代价）；体力值随之压到上限 */
+export function reduceMaxHp(state: GameState, general: GeneralInstance, reason: string): void {
+    if (!general.alive) return
+    general.maxHp = Math.max(1, general.maxHp - 1)
+    if (general.hp > general.maxHp) general.hp = general.maxHp
+    addLog(state, `【${getGeneralName(general)}】${reason}：减1点体力上限（${general.hp}/${general.maxHp}）`)
+}
+
+/** 加护甲点（护甲不是体力，单独记账；日志口径统一在这里） */
+export function gainArmorPoints(state: GameState, general: GeneralInstance, amount: number, label: string): void {
+    general.armorPoints = (general.armorPoints ?? 0) + amount
+    addLog(state, `【${getGeneralName(general)}】【${label}】获得${amount}点护甲（当前${general.armorPoints}点）`)
+}
+
+/** 虚拟锦囊里不需要指定单目标的群伤牌（视为使用时直接结算） */
+export const AOE_VIRTUAL_TRICKS: TrickCardName[] = [
+    TrickCardName.BARBARIANS, TrickCardName.ARROWS,
+    TrickCardName.PEACH_GARDEN, TrickCardName.HARVEST,
+]

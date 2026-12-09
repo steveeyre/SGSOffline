@@ -4220,6 +4220,20 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
 - **验证命令**：`npm run repro -- --seed=2612 --pool=brawl --fast --generals=yuanshao,gongsunzan,yuanshu` → `rejected=0`；`npm run selfplay:bug -- --from=2600 --count=40 --generals=yuanshao,gongsunzan,yuanshu` → 完成 40 / 卡死 0 / 崩溃 0 / 拒绝 0；`_checks-brawl28.ts` 全通过。
 - **未动**：`brawl28-skills.ts` 的「先出队再校验」保持原样——那是全局约定（被拒即作废），只改这一处会让同类询问行为不一致；本条根因在 AI 负载不合法。
 
+#### F-199 界邓艾在弃牌阶段弃【杀】触发屯田后，停在「还需弃 0 张」无法继续（P1，已修复）
+
+- **文本依据**：屯田「当你于回合外失去牌后，或于回合内弃置【杀】后，你可以进行一次判定，若结果不为♥，你将此判定牌置于你的武将牌上，称为“田”」。判定是插在弃牌阶段中间的询问，结算完要回弃牌阶段继续，不是一张牌的效果终点。
+- **修复前现象**：界邓艾（4/4，手牌 4）弃牌阶段弃 1 张【杀】→ 屯田判定并拿到“田”→ 界面停在「弃牌阶段：还需弃 0 张」，底部只剩一个永远禁用的「弃置所选」，没有任何可点按钮，对局卡死。
+- **根因**：`handleDiscard` 弃完牌后先压入屯田询问，再走到 `finishDiscardPhaseTail`；那里见到队列非空就返回。屯田的确认/放弃处理器只做判定（`resolveTuntian`），从不回填弃牌阶段，于是「队列已空 + 手牌不超上限」的状态没有任何收尾入口；界面侧的 `discardNeed === 0` 也只渲染禁用的「弃置所选」。
+- **改动位置**：
+  - `client/src/engine/turn-discard-phase.ts`：新增 `finishDiscardPhaseIfSettled`，三条守卫同时成立才收尾（仍在弃牌阶段、无待响应、手牌不超上限），避免调用方二次 `finishTurn` 跳掉下一位的回合；`turn-manager.ts` 转出。
+  - `client/src/engine/game-actions/base.ts`：`checkTuntian` 在弃牌阶段触发时给询问打 `tuntianDiscardPhase`（`pending-context.ts` 同步加字段）。
+  - `client/src/engine/game-actions/respond-confirm-cases.ts`：`confirmCaseDengaiTuntian` 判定后按标记收尾。
+  - `client/src/engine/game-actions/respond-confirm.ts`：放弃屯田的分支同样收尾（放弃也不能把玩家留在弃牌阶段）。
+  - `client/src/pages/GamePage.tsx`：`discardNeed === 0` 时把「弃置所选」换成「结束弃牌阶段」（发空 `discard`，引擎的 `mustDiscard <= 0` 分支直接收尾），引导语同步改为「已无需弃牌」。
+  - `client/checks/engine/_checks-skills-4b.ts`：屯田块新增 3 条断言（询问带收尾标记、判定前仍停在弃牌阶段、确认后回合交给下一位）。
+- **验证命令**：`npm run check -- skills-4b` 通过；把收尾调用临时注释掉后「屯田：判定结算后弃牌阶段收尾」为 `FAIL`（负向验证后已还原）；`npm run check -- engine-rules TowerDefense` 12 片通过（197.0 秒）；`npm run build` 通过（40.15 秒）。
+
 ---
 
 ## generals.ts 调整记录（原 `docs/log/generals-changelog.md`，2026-12-06 并入本文件）
@@ -5675,6 +5689,48 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
 - **未做（P1c 余下）**：`damage.ts` 仍有 80 处 `hasSkill` 内联（御策 / 辟田 / 穿屋 / 抚蛮 / 恩怨 / 权计 / 刚烈三变体 /
   奸雄 / 遗计 / 天香 / 制蛮 / 绝情 / 利熏 / 弘仪 等），`dying.ts` 16 处，需继续逐批建包。
 
+### 2026-12-09 F-222 谋马超【铁骑】双黑时改为「马超挑牌」，不再由目标交牌（P2，已实现）
+
+- **依据**：作者反馈「『你获得其一张牌』应该是谋马超挑」，原文「黑，你获得其一张牌」的挑牌权在获得方。
+- **修复前现象**：`machao_mou_tieqi_gain` 的询问发给了**目标**，界面文案是「交给【马超】一张牌」，
+  即由被指定者自己挑一张交出去。
+- **改动位置**：
+  - `client/src/engine/game-actions/respond-confirm-cases.ts`：双黑分支把询问发给发动者（`targetGeneralIndex = ownerIdx`），
+    文案改「选择【目标】的一张牌获得」，上下文 `tieqiReceiverIndex` 换成 `tieqiVictimIndex`；
+    响应处理改成从 `tieqiVictimIndex` 的手里取牌、进响应者（马超）手牌，日志记「获得【目标】的某牌」。
+  - `client/src/engine/pending-context.ts`：`PendingContext` 新增 `tieqiVictimIndex?: number`。
+  - `client/src/engine/ai-respond-targets.ts`：新增 `machao_mou_tieqi_gain` 分支——候选牌在目标手里，
+    通用池（自己的手牌 ∩ 候选）必为空，按保留价值从目标手牌里挑最高的一张。
+  - `client/src/pages/GamePage.tsx`：新增专用面板（列出目标手牌，点一张即获得），
+    并从通用「选择自己的一张牌」面板里排除该 skillId（否则会渲染成一套永远点不亮的按钮）。
+- **断言**：`_checks-engine-rules.ts` 与 `_checks-brawl44.ts` 的双黑用例改为「询问发给发动者 + 马超挑中即获得 +
+  被挑走的牌离开目标手牌」；旧的「交给马超一张牌」断言删除。
+- **验证命令**：`npx tsc -b --force` 通过；`_checks-engine-rules.ts`、`_checks-brawl44.ts` 全部通过；
+  20 局自对弈（种子 6950–6969）完成 20 / 卡死 0 / 超时 0 / 拒绝 0。
+
+### 2026-12-08 F-221 【火攻】不能对自己使用、且被拒时牌从手里消失（P2，已实现）
+
+- **依据**：作者反馈「角色对自己使用火攻时提示『不能对自己使用火攻』，且火攻从手牌中消失，实际是允许使用的」。
+- **修复前现象**：两处各错一半。
+  1. `legal-actions.ts` 的单体锦囊候选统一 `i !== 自己`，界面里根本没有「自己」这个可点目标；
+  2. 绕过候选层提交时，`handleTrickCard` 在 switch 之前就把牌从手牌移除并推进弃牌堆，
+     `resolveTrickFireAttack` 才判 `fireTarget === general` 报错——校验发生在付牌之后，于是提示与丢牌同时出现。
+- **改动位置**：
+  - `client/src/engine/legal-actions.ts`：`OTHER_TARGET_TRICKS` 里火攻允许自己进候选；打自己时手牌数按「付完这张之后」算，
+    只剩最后一张【火攻】时自己不给选（没有手牌可展示）。
+  - `client/src/engine/game-actions/card-play-tricks.ts`：火攻的目标校验（存活 / 有手牌 / 黑色撞【帷幕】）前移到
+    「即时锦囊统一移除手牌」之前，被拒不付牌。
+  - `client/src/engine/game-actions/card-play.ts`：`resolveTrickFireAttack` 删掉「不能对自己使用」，保留兜底校验。
+  - `client/src/engine/game-actions/card-play-tail.ts`：【晖云】视为【火攻】同样允许自己，手牌数按付完后算。
+- **断言**：`checks/engine/_checks-engine-rules.ts` 新增两节共 8 条：目标候选含自己、可以对自己使用、
+  先问自己展示一张、展示后自己弃同花色牌、照常造成 1 点火焰伤害；以及只剩一张时被拒、牌仍在手里、没进弃牌堆。
+  顺带把该片里过期的「谋弈」版谋马超铁骑断言换成现行的「双方各展示一张手牌比颜色」4 条（与 `generals.ts` 的技能文本一致）。
+- **顺带同步的旧断言**（都因前几批改版而失效，与本次修复一起扶正）：
+  `_checks-skills-1.ts` 的「界华佗不再拥有除疠」改为 3 个技能并新增「界华佗拥有普济」；
+  变体一致性清单里去掉 `ganning_qixi`（界甘宁奇袭已是独立改版 id `ganning_jie_qixi`，登记在 `SEPARATE_BASE_SKILL_IDS`）。
+- **验证命令**：`npx tsc -b --force` 通过；`node scripts/run-engine-checks.mjs checks/engine/_checks-engine-rules.ts` 全部通过；
+  `npm run check` 通过。
+
 ### 2026-12-08 F-220 卡死：两个用牌拦截钩子互相重触发（佐定 / 伏枭，seed 6573）
 
 - **依据**：`npm run selfplay:bug` 种子 6470–6669 里唯一的超时 `seed=6573`；`--trace-all` 落盘的决策序列是
@@ -5697,6 +5753,153 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
   种子 6670–6869 的 200 局批次完成 200 / 卡死 0 / 超时 0 / 拒绝 0。
 - **顺带**：`checks/engine/_regression.ts` 逐局打印开始与耗时——完整搜索单局 0.6–2.7 分钟、六局面合计约 11 分钟，
   之前「长时间无输出」被误判成卡死，其实是慢。
+
+### 2026-12-09 F-245 `generals-tags.xlsx` 位置分缓存列漂移：整列分母写错 + 一行没跟着重算（数据，已修复）
+
+- **依据**：跑 `gen-general-tags.mjs` 时它自己报的告警——13 个位置分缓存列里有 13 列与「维度权重 + 公式」
+  不一致；`--strict` 下直接失败。之前记的遗留项「表缺 `lvbu_shen` 行导致脚本失败」已经自然消失
+  （脚本现在能生成 362 名武将），但暴露出这个更实质的漂移。
+- **现象（修复前）**：
+  - `暖色先动边锋适配性`（`warmFlankB`）：**324 行**不一致，最大偏差 6.20，
+    例：界许劭表内 62.0455 / 公式 68.25；张裕 56.3636 / 62。
+  - `SP孙权`：**整行 13 个缓存值**都与自己的十维对不上，例：冷主 29.5455 / 30.91、冷 A 36 / 38.5。
+  - 合计 **336 个单元格**过期。
+- **根因**：
+  - `warmFlankB` 那一列整列按 `Σ|w| = 44` 算，而它自己的权重行 `Σ|w| = 40`。用界许劭反算：
+    `10 × 273 / 44 = 62.045`，`10 × 273 / 40 = 68.25` —— 分子对、分母错，说明这一列是从别的权重行
+    （Σ|w| = 44 的座位）复制来的，或权重行改成 40 之后没重算。
+  - `SP孙权` 是十维改过、整行缓存没重算。
+- **改动**：
+  - 只改 `docs/武将标签/generals-tags.xlsx` 里那 336 个缓存单元格的文本值（`xl/worksheets/sheet1.xml`
+    就地替换，其余条目、样式、冻结窗格、列宽都原样保留），按公式重算后写回。
+  - `npm run tags:gen` 重生成 `client/src/engine/general-tags.ts`——`git diff` 只有 `xlsxSha256` 一行变，
+    证明缓存列不参与引擎：位置分在运行时按公式现算，引擎行为零变化。
+  - `_position-check.ts` 补 2 条断言：界许劭暖B = 68.25、SP孙权冷主 = 30.91（对应两处根因；改表前会红）。
+  - 备份在 `client/.batch/generals-tags.backup.xlsx`，对照清单在 `client/.batch/tags-cache-fix.csv`。
+- **验证**：`node scripts/gen-general-tags.mjs --strict` 退出码 0（此前报 13 列不一致）；
+  控制台「武将 362 名 / 位置 13 个」不变；`run-checks.mjs position` 全绿（含新增 2 条）；
+  重生成后 `check:selfplay:fast` 20 局 `failures=0` `rejected=0` `hashAgg=ffc50d913210dff4`，与改表前一致
+  （`general-tags.ts` 的 `git diff` 也只有 `xlsxSha256` 一行，缓存列不进引擎）。
+  本次核验时 `tsc -b --force` 另有一处报错在 `checks/repo/_design-token-check.ts`、`responses/support.ts`
+  引了尚未导出的 `offerFuxunConvert`，均为并行作者在建的文件，与本批无关（前者是 UI 设计 token 检查）。
+
+### 2026-12-09 F-244 P1c 第三十三段：`dying.ts` 最后一处武将判定归位（劝封①的技能拥有性判断）
+
+- **依据**：F-237 之后的 P1c 余项——`HAS_SKILL_BASELINE` 里 `dying.ts` 仍记 1 处。
+  先前的批次记录把它写成「断肠」，实际读下来是 `resolveYanghuiyuQuanfengDeath`（劝封①），
+  也就是羊徽瑜获得阵亡者技能时的那句 `.filter(id => !lostOnCard.includes(id) && !hasSkill(yh, id))`。
+  本条目同时更正旧记录中的技能名。
+- **判断**：这句**不是**「核心认识某个武将」。它拿的是 `getGeneralById(target.generalId).skills` 里的
+  **动态 id**，问的是「这个技能此刻是否仍在该角色身上」。所以既不该照空城那样做纯谓词，
+  也不该照伤害那样开 stage——真正的问题是**命名**：核心文件里只要出现 `hasSkill(` 这个别名，
+  ratchet 就不区分「字面量 id 的单点判定」与「动态 id 的拥有性查询」，把后者也算进结构债。
+- **改动**：
+  - `dying.ts` 改为从 `../skill-state` 直接引 `generalHasSkill`，`:242` 的 `hasSkill(yh, id)` →
+    `generalHasSkill(yh, id)`；同时删掉从 `./base` 引的 `hasSkill`（`./base` 里它只是
+    `generalHasSkill as hasSkill` 的别名，两者同一函数）。
+  - `resolveYanghuiyuQuanfengDeath` 由模块内 `function` 改为 `export function`，让检查能直接驱动它
+    （此前只能通过一整条响应链间接到达）。
+  - `_import-guard-check.ts` 的 `HAS_SKILL_BASELINE`：`dying.ts` 1 → **0**。核心三个文件全部为 0。
+- **等价性说明**：同函数换名，行为零变化——`hasSkill` 与 `generalHasSkill` 是同一实现，
+  形态归一并由 `skillMatches` 负责；判据顺序（先 `lostOnCard` 再拥有性）也未改。
+- **回归断言**（`_checks-core.ts` 新增 2 条）：预置羊徽瑜已持有【武圣】，劝封关羽后
+  只新增【忠义】、不重复计【武圣】，且体力上限 +1、回复 1 点；结算前【弘仪】进 `lostSkills`。
+  这两条在把 `generalHasSkill` 换回 `hasSkill` 时仍然通过（同函数），
+  真正的 ratchet 是 `_import-guard-check` 的基线：退回 `hasSkill(` 会让 `dying.ts` 计数变 1 > 0 直接报红。
+- **验证命令**：`tsc -b --force --pretty false` 无输出；`_checks-core` 全绿；`import-guard` / `skill-packages` / `doc-links` 全通过
+  （`skill-packages` 本批已无遗留红项）；`check:selfplay:fast` 20 局 `failures=0` `rejected=0`
+  `hashAgg=ffc50d913210dff4`（与 F-236 / F-237 一致）；`check:regression` 六场景 `mistakes` 全 0。
+- **步数漂移归因（`ddz-landlord` 186 → 156）**：本批回归里只有这一项步数变了，其余五项（303 / 227 / 199 / 250 / 121）
+  与 F-230～F-237 逐批一致。做了三步核对：
+  ① 回归日志里 `yanghuiyu` / `劝封` 命中数为 0，说明劝封那条路径根本没跑；
+  ② 单跑 `runDdzSelfPlay('landlord', 8000)` 复现 156；把 `dying.ts` 临时改回 `hasSkill` 再跑，**仍是 156**，
+     改回 `generalHasSkill` 后一致 —— 与本批改动无关；
+  ③ 时间线：上一批回归 00:25 结束，之后到本批启动之间，并行作者改了 `respond-helpers` / `ai-respond-targets` /
+     `respond-batch` / `respond-simple` / `turn-discard-phase` / `turn-manager` / `pending-context` / `base` /
+     `respond-confirm*` 一批文件。
+  结论：漂移来自并行的响应与回合改动，不是本批；本批不改任何判据。
+
+### 2026-12-09 F-237 P1c 第三十二段：旧版无谋判据收敛，`legal-actions` 的武将判定归零
+
+- **依据**：F-236 的遗留项。燔心授予的旧版【无谋】（`shenlvbu_wumou`）判据被拆在两层：
+  `legal-actions.ts` 判「没有“暴怒”则此牌无效」，`card-use.ts` 结算时再判一次并扣标记。
+- **修复前现象**：两处各自内联「非延时锦囊 + `hasSkill('shenlvbu_wumou')`」，
+  可用性侧只判 `fanxinBaoNu <= 0`，结算侧才真正扣 1 枚；两份判据一旦不一致，
+  就会出现「候选层说能出、结算层说无效」或反之。
+- **改动**：
+  - 新建 `src/engine/fanxin-predicates.ts`（放 `engine/` 根：`legal-actions.ts` 属核心文件，
+    `card-use.ts` 不在按值导入技能包的白名单里），导出三个函数：
+    - `wumouApplies(g, card)`：非延时锦囊且持有旧版无谋；
+    - `wumouBlocked(g, card)`：适用但「暴怒」不足 → 此牌无效；
+    - `wumouPay(state, g, card)`：结算时支付，返回 null 表示放行（已扣标记并记日志）、
+      字符串表示被拦下的原因。**扣标记与日志一起搬进这里**，调用方不再各写一份。
+  - `legal-actions.ts` 改为 `if (wumouBlocked(active, card)) return '【无谋】：…'`；
+    `card-use.ts` 改为 `const wumouErr = wumouPay(state, general, card)`。
+  - `_import-guard-check.ts` 新增检查「旧版无谋的引擎判据只有 `fanxin-predicates.ts` 一处」；
+    `HAS_SKILL_BASELINE` 的 `legal-actions.ts` 1 → **0**（核心三个文件的单点判定全部归零）。
+- **不混淆新版无谋**：神吕布的 `lvbu_shen_wumou`（普通锦囊当【杀】使用）是另一个技能，
+  实现在 `brawl29-skills.ts`，本批完全没碰；新检查的参数也只匹配旧版 id。
+- **等价性说明**：牌型判据、`fanxinBaoNu <= 0` 门槛、错误文案、扣 1 枚与日志文案全部原样；
+  唯一的结构变化是「结算侧不再先判技能、再判标记」，而是由 `wumouApplies` 统一短路。
+- **回归断言**（`_checks-core.ts` 新增 2 条）：无“暴怒”时非延时锦囊被拦、基本牌不受影响、
+  `wumouPay` 返回原因；有 1 枚时 `wumouPay` 放行且标记扣到 0。
+- **验证命令**：`tsc -b --force --pretty false` 无输出；`_checks-core` 全绿；`import-guard` 通过（含三条单点检查）；
+  `check:selfplay:fast` 20 局 `failures=0` `rejected=0` `hashAgg=ffc50d913210dff4`
+  ——与上一批（F-236）相同，说明 F-236 与本批都未改行为，上一批那次 `hashAgg` 变化来自同期并行改动；
+  `check:regression` 六场景 `mistakes` 全 0。
+
+### 2026-12-08 F-236 P1c 第三十一段：流转判据收敛（标记 / 拦截 / 回收共用一份查找）
+
+- **依据**：F-235 的遗留项——流转的三段（标记、拦截、回收）各自 `findIndex` 找刘巴，
+  候选层与结算层是两份实现。
+- **改动**：新建 `src/engine/liuzhuan-predicates.ts`，导出
+  `liubaOwnerIndex(state)`（存活且持有【流转】的角色下标）与
+  `liuzhuanAllowsTarget(state, activeIdx, card, idx)`（带本回合 `liubaBlockTurn` 的牌能否指定该下标）。
+  调用方改为 `card-use.ts`（结算剔除）、`liuba-skills.ts`（候选层守卫）、
+  `brawl16-skills.ts`（标记① 与回收②）。
+  `_import-guard-check.ts` 新增「流转的引擎判据只有 `liuzhuan-predicates.ts` 一处」。
+- **等价性说明**：`liubaBlockTurn === state.turnSerial` 门槛、`target !== active` 的排除、
+  存活判定与 `hasSkill('liuba_liuzhuan')` 全部原样；只是把「谁是刘巴」收敛成一次查找。
+- **回归断言**（`_checks-core.ts` 新增 1 条）：谓词与标记一致——非刘巴目标放行、刘巴本人目标拦截，
+  且 `liubaOwnerIndex` 指向刘巴。
+- **验证命令**：`tsc -b --force` 无输出；`_checks-core` 全绿；`import-guard` 通过；
+  `check:selfplay:fast` `failures=0` `rejected=0`；`check:regression` 六场景 0 失误。
+- **备注**：本批 `hashAgg` 由 `8b2ef92c5dc717ef` 变为 `ffc50d913210dff4`。核对后判定为同期并行改动
+  （`local-ai-play-candidates.ts` 在本批写入过程中被改写）；下一批（F-237）在同一 `hashAgg` 下跑出相同值，
+  反证 F-236 本身未改行为。
+
+### 2026-12-08 F-235 P1c 第三十段：空城判据单点收敛（31 处内联 → 一个谓词）
+
+- **依据**：F-234 的遗留项。空城的守卫表与结算层当时是两份实现：守卫表在 `legal-target-hooks`，
+  结算/候选/技能包里还有二十余处各自内联「`hasSkill('zhugeliang_kongcheng')` + 无手牌」，
+  写法有三种变体（先判技能 / 先判手牌 / 外层取反），迟早会漂移。
+- **修复前现象**：`src/engine` 内（不含 `ai/`）共 31 处内联该判据，分布在 18 个文件：
+  `card-play.ts`(3)、`skill-hooks.ts`(5)、`skill-resolve.ts`(4)、`card-play-tail.ts`(2)、
+  `respond-batch.ts`(2)、`skill-core.ts`(2)、`skill-use.ts`(2)，以及 `brawl5-skills` /
+  `card-play-tricks` / `classic-extra-skills` / `huatuo-sp-skills` / `options` / `respond-confirm-cases` /
+  `skill-asks` / `skill-asks-b` / `skill-response` / `wenqin-kuangao` / `responses/support` 各 1 处。
+- **改动**：
+  - 新建 `src/engine/target-predicates.ts`，导出一个谓词 `kongchengBlocksTarget(g)`：
+    「无手牌且持有【空城】」。放在 `engine/` 根而不是技能包，是因为它要被 18 个文件按值引用，
+    而其中多数不在 `PACK_VALUE_IMPORT_ALLOWED` 名单里——谓词模块不是技能包，不受该规则约束。
+  - 31 处内联全部换成 `kongchengBlocksTarget(...)`，只换调用不改逻辑（取反仍在原处）。
+    两处手牌优先的写法（`hand.length === 0 && hasSkill(...)`）与技能优先的写法一起收敛。
+  - `zhugeliang-skills.ts` 的守卫也改为调谓词，守卫表与结算层从此只有一份判据。
+  - `_import-guard-check.ts` 新增一条检查「空城的引擎判据只有 `target-predicates.ts` 一处」：
+    扫描 `src/engine`（跳过 `ai/`）里仍出现 `hasSkill(..., 'zhugeliang_kongcheng')` 的文件并列出来。
+    这条在收敛前会列出 18 个文件，是这批的「修复前会失败」的断言。
+  - 同批把 `HAS_SKILL_OUTSIDE_BASELINE` 的 `card-play.ts` 93→90、`skill-resolve.ts` 40→36 下调。
+- **等价性说明**：`hasSkill` 与 `hand.length === 0` 都是纯读，交换顺序不改变结果，
+  因此三种变体收敛成同一谓词是等价变换。AI 侧（`local-ai*` / `ai-*`）用的是 `knowsSkill`
+  （「玩家是否知道这个技能」），与引擎的「是否真持有」不是一回事，**未动**，
+  也因此新检查显式跳过 `ai/` 目录。
+- **验证命令**：`tsc -b --force --pretty false` 无输出；`_checks-core` 全绿（F-234 那 4 条空城/流转/奇才断言照旧）；
+  `import-guard` 通过（含新增的单点检查）；`check:selfplay:fast` 20 局
+  `failures=0` `rejected=0` `hashAgg=8b2ef92c5dc717ef`（连续五批一致）；
+  `check:regression` 六场景 `mistakes` 全 0。
+- **注意（批量替换的操作坑）**：给 18 个文件插 import 时，按「最后一行以 `import ` 开头」定位会命中
+  多行 import 的 `import {` 首行，把语句插进花括号里（`respond-confirm-cases.ts` 等 5 个文件因此语法报错）。
+  正确锚点是「以 `} from '...'` 结尾的行或单行 import」，或直接按既有 import 段落收尾定位。
 
 ### 2026-12-08 F-234 P1c 第二十九段：空城 / 流转 / 奇才①的合法目标守卫（`legal-actions` 的武将判定 4 → 1）
 
@@ -7019,7 +7222,7 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
 - **未做**：长驱对邻居「重铸」这类没有目标的用法未支持（候选已排除无法对外使用的牌）。
 
 
-### F-160 响应阶段的牌没有任何演出：出【闪】、决斗里的【杀】、救人的【桃】在界面上什么都不播（P2，已修复）
+### F-239 响应阶段的牌没有任何演出：出【闪】、决斗里的【杀】、救人的【桃】在界面上什么都不播（P2，已修复）
 
 #### 依据
 
@@ -7058,7 +7261,7 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
   与本批无关（见文件末尾上一批备注）。
 - `npm run check -- media` 全过；`npx tsc -b` 通过。
 
-### F-161 阵亡与胜利台词素材在库但没接线：整局一次都不播（P3，已修复）
+### F-240 阵亡与胜利台词素材在库但没接线：整局一次都不播（P3，已修复）
 
 #### 依据
 
@@ -7200,7 +7403,7 @@ trace step=49/99/135：pendingType=skill_choose_target，chosen=skill_choose_tar
 - seed 2690 复跑：修复前 `rejected=6` → 修复后 `rejected=0`，`steps=105 rounds=2`。
 - 种子 2600–2799 重跑 200 局：完成 200 / 卡死 0 / 超时 0 / 拒绝 0（该段修复前有 1 次离线导致的假超时）。
 
-### F-162 装备牌落桌没有演出：只有正中一块冲击波，装备区毫无动静（P3，已修复）
+### F-241 装备牌落桌没有演出：只有正中一块冲击波，装备区毫无动静（P3，已修复）
 
 #### 依据
 
@@ -7229,7 +7432,7 @@ trace step=49/99/135：pendingType=skill_choose_target，chosen=skill_choose_tar
   13 帧的旧写法被帧文件检查抓到（实际 12 帧），已改正。
 - `npx tsc -b` 通过。
 
-### F-163 爬塔 7 张扩展锦囊的中文名反查缺失（P3，已修复）
+### F-242 爬塔 7 张扩展锦囊的中文名反查缺失（P3，已修复）
 
 #### 依据
 
@@ -7282,3 +7485,66 @@ trace step=49/99/135：pendingType=skill_choose_target，chosen=skill_choose_tar
 - **只读探针输出**：修复前 `奇袭×0`，修复后 `界甘宁(ganning_jie) 局数 2 失败 0 平均步数 658  奇袭×116 奋威×27`。
 - **验证命令**：`node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过（含新断言）；`npm run check -- doc-links` 通过。
 - **遗留**：同批另有 27 条「有分无候选」（羊祜崇信、刘协密诏、裴秀爵制、谋戏志才金烬、周鲂断发、界孙休宴诛、蔡瑁佐练、桓阶谏立、界朱治安国、胡班晖云、势孙綝逆固、界李儒灭计、闪孙坚平讨、界关羽义绝、鲍信募讨、吴匡联诛、向宠维律、SP钟繇活墨、SP鲁肃盟谟、费诗攒和、徐母嚣獚/☆挑衅/☆严教、SP孙权制衡、张嶷捐往、马伦辩眉/营盈、王濬踏浪），逐将按同模板接线，未在本批处理。
+
+### 2026-12-08 F-236 SP孙权【制衡】接线（外报价 + 内应答）与「只报价会卡死」的反面样例
+
+- **依据**：逐将探针 2 局里 SP孙权【制衡】×0；`SKILL_SCORE` 给了 16 分，但 `local-ai-play-candidates.ts` 没有报价分支，`ai-skill-option.ts` 也没有 `${SUNQUAN_SP_ZHIHENG}_use` 的内层选项策略。
+- **修复前现象**：`SP孙权(sunquan_sp) 局数 2 … 制衡×0`；即使外层报价接上，内层询问也会被 `safeSkillFallback` 一律判成 `decline`——日志里有「发动」、结算为零。
+- **改动位置**：
+  - `client/src/engine/local-ai-play-candidates.ts`：本回合弃牌堆张数 > 手牌时报价（58 + 差额×4，上限 24），只覆盖「摸至弃牌堆张数」这一种纯赚模式。
+  - `client/src/engine/ai-skill-option.ts`：`sunquan_sp_zhiheng_use` 只在提供 `zhiheng_up` 时选它，否则放弃。
+  - `client/checks/engine/_checks-brawl38.ts`：两条断言（候选出现 + 内层只选摸）。
+  - `docs/design/ai-strength-roadmap.md`：P1 段落补「接线是两条」与反面样例。
+- **只读探针输出**：修复前 `制衡×0`；修复后 `SP孙权(sunquan_sp) 局数 2 失败 0 平均步数 201  制衡×6`。
+- **验证命令**：`node scripts/run-engine-checks.mjs checks/engine/_checks-brawl38.ts` 全绿；`npm run check -- doc-links` 通过。
+- **反面样例（已回滚）**：徐母【嚣獚】只加外报价（对「手牌 > 体力」的敌人挑衅）时，挑衅询问链没有对应应答策略，两局都跑到 8000 步上限（`失败 2 / 平均步数 8000`）。回滚后恢复 0 失败。结论：多段询问型技能必须先把询问侧接完再报价。
+- **附带的测量环境坑**：`_audit.ts` 的成对 A/B 首次重跑直接抛 `ReferenceError: liubaBlocks is not defined`（`legal-actions.ts` 已改用 `runLegalTargetGuards`，但当时打到的是上一份 bundle），异常落到 `runSwing` 的 try/catch，输出只剩 usage。重启后同一命令正常；说明「搜到一半没有输出」时先看 `.err` 里有没有被 usage 吞掉的异常。
+
+### 2026-12-08 F-237 吴匡【联诛】接线 + 分诊口径修正（漏扫 `local-ai-play-tail.ts` 造成 4 条误判）
+
+- **依据**：逐将探针里吴匡【联诛】×0；`SKILL_SCORE` 给 10 分，但候选层没有报价、`ai-skill-option` 也没有 `wukuang_lianzhu` 的选项策略。
+- **修复前现象**：`吴匡(wukuang) 局数 2 … 联诛×0 穆荫×26`（整局不调整手牌，等于白丢一个技能）。
+- **改动位置**：
+  - `client/src/engine/local-ai-play-candidates.ts`：只有「存在比当前手牌大的档（1/3/5）」时报价（50 + 差额×4，上限 12）；手牌已 5 张时不报价，避免纯丢牌。
+  - `client/src/engine/ai-skill-option.ts`：`wukuang_lianzhu` 取「比手牌大的最小档」，没有就放弃——别一上来丢到 1 张。
+  - `client/checks/engine/_checks-brawl35.ts`：三条断言（候选出现 / 内层选 3 / 手牌 5 张时不报价）。
+  - `docs/design/ai-strength-roadmap.md`：P1 口径修正为 24 条，已修 3 条列表化。
+- **只读探针输出**：修复前 `联诛×0`；修复后 `吴匡(wukuang) 局数 2 失败 0 平均步数 260  联诛×16`。
+- **验证命令**：`node scripts/run-engine-checks.mjs checks/engine/_checks-brawl35.ts` 全绿；`npm run check -- doc-links` 通过。
+- **口径修正（同一批发现）**：初版分诊只扫 `local-ai-play-candidates.ts` + `local-ai-play.ts`，把写在 `local-ai-play-tail.ts` 里的
+  羊祜【崇信】、周鲂【断发】、闪孙坚【平讨】误判成「无候选」；补扫后 28 → 24，其中崇信/断发/平讨归入「有候选但不触发」。
+- **写断言时的坑**：直接用 `buildMatch` 造局后调 `listPlayOptions` 会得到一个空数组——夹具没设 `turnSerial`，
+  而报价条件与引擎同口径地比较了 `wukuangTurn` / `turnSerial`。造局夹具必须把回合字段补齐，否则得到的是「夹具没跑起来」而不是「AI 没报价」。
+
+### 2026-12-08 F-238 胡班【晖云】接线：引擎与应答都齐，只缺报价
+
+- **依据**：探针 2 局【晖云】×0。引擎侧 `useCaseHubanHuiyun`（一张手牌当【火攻】）、亮牌后的「摸 / 交牌 / 重铸」选项策略（`ai-respond-branches.ts` 的 `huban_huiyun`）都在，唯独候选层没有报价。
+- **修复前现象**：`胡班(huban) 局数 2 … 晖云×0`——残血敌人站在【火攻】射程里，AI 一张牌都不肯赌。
+- **改动位置**：
+  - `client/src/engine/local-ai-play-candidates.ts`：目标残血（体力 ≤2）且手上有牌、自己手牌 ≥2 时报价（44 分，目标 1 血 +8）；转火攻的牌取 `keepValue` 最低的那张；比较回合字段用 `(active.huiyunTurn ?? -1) !== (state.turnSerial ?? 0)`，避免夹具里两边都是 undefined 时误判成「本回合已用过」。
+  - `client/checks/engine/_checks-skills-2.ts`：断言「晖云（AI）目标残血时进入出牌候选」。
+  - `docs/design/ai-strength-roadmap.md`：P1 已修 4 条，队列剩 20。
+- **只读探针输出**：修复前 `晖云×0`；修复后 `胡班(huban) 局数 2 失败 0 平均步数 223  晖云×16`。
+- **验证命令**：`checks/engine/_checks-skills-2.ts`、`checks/engine/_checks-ai-legality.ts`、`npm run check -- doc-links` 全绿。
+
+### F-243 防具把牌整个挡掉时界面什么都不播：仁王盾 / 藤甲挡【杀】只有一行日志（P3，已修复）
+
+- **依据**：四个「防具令牌无效」的判定点都只写日志、不发任何动效——
+  [card-play.ts](file:///C:/Users/ASUS/MyProjects/SGSOffline/client/src/engine/game-actions/card-play.ts) 的藤甲挡普通【杀】与仁王盾挡黑色【杀】、
+  [respond-batch.ts](file:///C:/Users/ASUS/MyProjects/SGSOffline/client/src/engine/game-actions/respond-batch.ts) 的仁王盾自动挡（借刀/乱武等入口）与藤甲挡【万箭齐发】。
+  素材 `emotion/skill_nullify`（15 帧书法「无效」）在库里零引用。
+- **修复前现象**：黑【杀】撞仁王盾、普通【杀】撞藤甲：手牌飞出去 → 牌名横额 → 然后什么都没有。
+  因为这张牌根本不结算，连伤害动画也没有，整张牌在画面上等于没发生过，只能翻日志。
+- **改动位置**：
+  - `shared/src/types/protocol.ts`：`FxEventKind` 增加 `nullify`（`cardName` 存挡牌的防具 id），注释写明这类牌不走结算。
+  - `client/src/engine/game-state.ts`：新增 `noteArmorNullify(state, targetIdx, armorId)`，座位越界直接不发。
+  - 上述 4 个判定点各接一行（藤甲 / 仁王 / 仁王自动挡 / 藤甲挡万箭），都落在**被打的那名武将**身上。
+  - `client/src/fx/effect-clips.ts`：`NULLIFY_CLIP`（`skill_nullify` 15 帧、220px、520ms），并进开局预热。
+  - `client/src/pages/game/use-play-fx.ts`：消费 `nullify`，目标面板 `clipAt` + 防具名纸签（【仁王盾】/【藤甲】）+ skill 音；不占正中引导线。
+  - `client/src/engine/local-dispatch.ts`：`FX_HOLD.nullify = 800`。
+- **只读探针输出**：把 `noteArmorNullify` 首行临时改成 `return` 重跑同一组用例，`s.fx` 里 `nullify` 条数为 0；恢复后为 1 —— 证明改前这条链一条事件都没有。
+- **验证**：
+  - `checks/engine/_checks-engine-rules.ts` 新增 3 条：仁王盾发事件且不掉血/不进【闪】询问、藤甲挡普通【杀】发事件、对照火【杀】不发事件且照常进响应。
+  - `checks/repo/_media-check.ts` 新增 3 条：`skill_nullify` 帧数与目录、`use-play-fx` 消费 `nullify`、`card-play` 里至少两处 `noteArmorNullify`（帧文件齐全检查已覆盖 15 帧）。
+  - `npx tsc -b`、`npm run check -- media`、`npm run check -- engine-rules` 全绿。
+- **未覆盖（按范围留白）**：【智迟】（陈宫）同样「使【杀】对其无效」，但那是技能拦截而非防具，本轮没动；要接同一条 `nullify` 只需在对应判定点补一行。

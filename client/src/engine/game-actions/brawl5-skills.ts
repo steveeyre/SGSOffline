@@ -17,6 +17,7 @@ import {
     applyFieldMove, currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf,
     fieldMoveLegal, hasCardInArea, hasSkill, indexOfGeneral, qiangwuFreeOfLimit,
 } from './base'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { askSkill, dealDamage, drawForGeneral, loseHp } from './damage'
 
 export interface Brawl5SkillDeps {
@@ -82,7 +83,7 @@ const runZhilue: SkillHandler = (state, general, data) => {
         addLog(state, `【${getGeneralName(general)}】【知略】摸${drawn.length}张牌，视为使用一张普通【杀】`)
         noteZhilueActivation(state, general)
         const cands = otherAlive(state, general)
-            .filter(g => !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0))
+            .filter(g => !(kongchengBlocksTarget(g)))
             .map(g => indexOfGeneral(state, g))
         if (cands.length === 0) return
         state.pendingResponseQueue.unshift({

@@ -144,35 +144,8 @@ export function settleSankuang(
     }
 }
 
-/** 询问选择自己的牌 */
-export function askPickCard(
-    state: GameState,
-    general: GeneralInstance,
-    skillId: string,
-    skillName: string,
-    description: string,
-    opts: { count?: number; mode?: string; candidateCardIds?: string[]; extra?: Record<string, unknown> } = {},
-): void {
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_PICK_CARD,
-        targetGeneralIndex: indexOfGeneral(state, general),
-        context: {
-            skillId, skillName, description,
-            count: opts.count ?? 1,
-            mode: opts.mode ?? 'discard',
-            candidateCardIds: opts.candidateCardIds,
-            ...(opts.extra ?? {}),
-        },
-    })
-}
-
 // 族吴苋 / 族荀采 / 族荀谌
 
-export const LIESHI_OPTIONS: Array<{ action: string; label: string }> = [
-    { action: 'lieshi_judge', label: '废除判定区并受到1点火焰伤害' },
-    { action: 'lieshi_dodge', label: '弃置所有【闪】' },
-    { action: 'lieshi_slash', label: '弃置所有【杀】' },
-]
 
 /** 烈誓：执行选定项 */
 export function applyLieshiOption(state: GameState, general: GeneralInstance, key: string): void {
@@ -195,3 +168,7 @@ export function applyLieshiOption(state: GameState, general: GeneralInstance, ke
     }
     addLog(state, `【${name}】【烈誓】弃置所有【${wantDodge ? '闪' : '杀'}】${cards.length}张`)
 }
+
+// 下面两项原在本文件，2026-12-09 下移到 skill-primitives：技能包要 import 它们，
+// 经 responses/shared 会连成 包 → shared → index → 包 的环。
+export { askPickCard, LIESHI_OPTIONS } from '../skill-primitives'

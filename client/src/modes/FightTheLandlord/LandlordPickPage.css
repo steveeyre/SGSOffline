@@ -31,8 +31,8 @@
     height: 100%;
     object-fit: cover;
     object-position: top center;
-    -webkit-mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.12) 17%, #000 48%);
-    mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.12) 17%, #000 48%);
+    -webkit-mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.12) 17%, var(--ink-950) 48%);
+    mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.12) 17%, var(--ink-950) 48%);
 }
 
 .landlord-pick-card.selectable {
@@ -41,7 +41,7 @@
 }
 
 .landlord-pick-hidden-mark {
-    font-size: 36px;
+    font-size: var(--text-34);
     font-weight: 700;
     color: var(--color-text-muted);
     opacity: 0.5;
@@ -49,7 +49,7 @@
 
 .landlord-pick-hidden-text {
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--text-14);
     color: var(--color-text-muted);
 }
 
@@ -93,7 +93,7 @@
 
 .oddity-source {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: var(--text-12);
     color: var(--color-text-muted);
 }
 
@@ -102,7 +102,7 @@
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    font-size: 10px;
+    font-size: var(--text-12);
     line-height: 1.25;
     color: var(--color-text-muted);
 }
@@ -111,7 +111,7 @@
     flex: 0 0 auto;
     width: 100%;
     padding: 3px 0;
-    font-size: 13px;
+    font-size: var(--text-14);
     letter-spacing: 2px;
 }
 
@@ -132,7 +132,7 @@
     position: relative;
     background: radial-gradient(70% 42% at 50% -6%, rgba(62, 78, 90, 0.12) 0%, transparent 64%),
         radial-gradient(80% 50% at 50% 106%, rgba(120, 96, 52, 0.12) 0%, transparent 66%),
-        linear-gradient(180deg, #e6dabd 0%, #d9caa7 60%, #cebc93 100%);
+        linear-gradient(180deg, var(--paper-200) 0%, var(--paper-400) 60%, var(--paper-500) 100%);
 }
 
 .landlord-pick-exit {
@@ -146,8 +146,8 @@
 .landlord-pick-title {
     flex: 0 0 auto;
     font-family: var(--font-ui);
-    font-size: 15px;
-    color: #4a4133;
+    font-size: var(--text-14);
+    color: var(--board-700);
     letter-spacing: 6px;
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
@@ -161,14 +161,14 @@
     overflow: hidden;
     border-radius: 10px;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 38%),
-        linear-gradient(180deg, #f3e9d3 0%, #e6d8b9 100%);
+        linear-gradient(180deg, var(--paper-100) 0%, var(--paper-250) 100%);
     border: 1px solid var(--color-border-light);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5),
         0 6px 18px rgba(80, 60, 28, 0.20);
 }
 
 .landlord-pick-column.landlord {
-    border-color: #b08a3a;
+    border-color: var(--gold-500);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55),
         0 0 0 1px rgba(168, 128, 47, 0.30),
         0 6px 18px rgba(80, 60, 28, 0.20);
@@ -185,14 +185,14 @@
     align-items: center;
     justify-content: space-between;
     font-family: var(--font-ui);
-    font-size: 16px;
+    font-size: var(--text-16);
     font-weight: 700;
-    color: #2b2519;
+    color: var(--ink-700);
     letter-spacing: 2px;
 }
 
 .landlord-pick-owner {
-    font-size: 12px;
+    font-size: var(--text-12);
     font-weight: 400;
     color: var(--color-text-muted);
 }
@@ -203,13 +203,13 @@
     border-radius: 4px;
     border: 1px solid rgba(201, 162, 39, 0.6);
     font-family: var(--font-ui);
-    font-size: 11px;
+    font-size: var(--text-12);
     font-weight: 400;
     letter-spacing: 1px;
     cursor: pointer;
     border-color: rgba(168, 128, 47, 0.55);
     background: rgba(168, 128, 47, 0.12);
-    color: #6f5420;
+    color: var(--gold-700);
 }
 
 .gp-open:hover {
@@ -256,7 +256,7 @@
     align-items: center;
     justify-content: center;
     font-family: var(--font-body);
-    font-size: 34px;
+    font-size: var(--text-34);
     color: rgba(95, 79, 46, 0.30);
 }
 
@@ -264,10 +264,10 @@
     position: absolute;
     left: 4px;
     bottom: 3px;
-    font-size: 10px;
-    text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9);
+    font-size: var(--text-12);
+    text-shadow: 0 1px 2px var(--ink-950), 0 0 6px rgba(0, 0, 0, 0.9);
     letter-spacing: -1px;
-    color: #f4e2c0;
+    color: var(--paper-200);
 }
 
 /* 武将名压在原画左上角：该处原画渐隐，露出卡面底色，名字更醒目 */
@@ -276,16 +276,16 @@
     top: 3px;
     left: 5px;
     z-index: 3;
-    font-size: 12px;
+    font-size: var(--text-12);
     font-weight: 700;
     letter-spacing: 0.5px;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.7);
     pointer-events: none;
-    color: #fff8ea;
+    color: var(--paper-50);
 }
 
 .landlord-pick-card.picked {
-    border-color: #4f7d33;
+    border-color: var(--jade-600);
     background: rgba(79, 125, 51, 0.10);
 }
 
@@ -295,10 +295,10 @@
     right: 3px;
     padding: 0 4px;
     border-radius: 3px;
-    font-size: 10px;
+    font-size: var(--text-12);
     font-family: var(--font-ui);
     background: rgba(240, 250, 236, 0.92);
-    color: #3f7a2e;
+    color: var(--jade-600);
 }
 
 .landlord-pick-card.pending {
@@ -326,7 +326,7 @@
 /* 双点确认：没有任何按钮，提示语在列底部 */
 .landlord-pick-status {
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--text-14);
     min-height: 18px;
     color: var(--color-text-muted);
 }
@@ -348,13 +348,13 @@
 
 .oddity-name {
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: var(--text-12);
     font-weight: 700;
-    color: #24404f;
+    color: var(--indigo-700);
 }
 
 .oddity-card.taken {
-    border-color: #4f7d33;
+    border-color: var(--jade-600);
     background: rgba(79, 125, 51, 0.10);
 }
 
@@ -365,7 +365,7 @@
     gap: 8px;
     flex: 0 0 auto;
     font-family: var(--font-ui);
-    font-size: 11px;
+    font-size: var(--text-12);
     color: var(--color-text-muted);
     letter-spacing: 2px;
 }

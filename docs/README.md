@@ -25,6 +25,7 @@
 | 分组 | 文档 | 内容 |
 |---|---|---|
 | 工程 | [arch-overview.md](design/arch-overview.md) | 目录结构、模块划分、构建与检查命令 |
+| 工程 | [arch-trigger-model.md](design/arch-trigger-model.md) | 技能挂载模型：五种挂法、锚点与 order、锚点总表（生成） |
 | AI | [ai-decision-chain.md](design/ai-decision-chain.md) | AI 总入口与四条链路（选将 / 集火 / 出牌 / 技能与手牌）的模块与判据，按函数名定位，不写行号 |
 | AI | [ai-play-scoring.md](design/ai-play-scoring.md) | 出牌阶段评分体系 |
 | AI | [ai-taunt-vector.md](design/ai-taunt-vector.md) | 角色嘲讽向量（主动 / 被动 / 健康 / 身份）的计算口径 |
@@ -34,7 +35,7 @@
 | 数据 | [data-position-score.md](design/data-position-score.md) | 位置评分体系（十维标签 → 13 个座位权重） |
 | 数据 | [data-general-calibration.md](design/data-general-calibration.md) | 武将标签校准口径（自对弈观测值，不自动改表） |
 | 模式 | [mode-roguelike-spire.md](design/mode-roguelike-spire.md) | 爬塔模式设计稿 |
-| 模式 | [mode-roguelike-tower-defense.md](design/mode-roguelike-tower-defense.md) | 塔防模式设计稿（未实现） |
+| 模式 | [mode-roguelike-tower-defense.md](design/mode-roguelike-tower-defense.md) | 塔防模式设计稿（波次表 + 星级 + 牵制值，已接线到 TowerDefense 页面） |
 | 模式 | [mode-oddity.md](design/mode-oddity.md) | 奇技模式（斗地主 / 欢乐成双） |
 | 模式 | [mode-point-pick.md](design/mode-point-pick.md) | 点将（斗地主 / 欢乐成双） |
 | 验证 | [test-selfplay.md](design/test-selfplay.md) | 自对弈验证口径（三层验证、失误分类、回归节奏）；实验流水见 log |
@@ -46,12 +47,14 @@
 | 文档 | 内容 |
 |---|---|
 | [2026-12-03-ui-polish.md](log/2026-12-03-ui-polish.md) | UI 打磨方案与实施流水 |
+| [2026-12-09-ui-visual-overhaul.md](log/2026-12-09-ui-visual-overhaul.md) | UI 视觉重构方案：token 化、照三国杀OL 统率三军的做旧案面与深色承托、五个批次与验收口径 |
 | [2026-11-selfplay-experiments.md](log/2026-11-selfplay-experiments.md) | 自对弈实验流水（阶段 A/B/C、策略/模型验证、搜索调参） |
 | [2026-12-05-engine-review.md](log/2026-12-05-engine-review.md) | 引擎体检结论（必须更新项、结构性问题、处理顺序）；文档部分已被 12-06 的文档体检取代 |
 | [2026-12-05-engine-batches.md](log/2026-12-05-engine-batches.md) | 体检后的实施批次记录（16 个「已落地」批次，继续往后追加） |
 | [2026-12-06-doc-review.md](log/2026-12-06-doc-review.md) | 文档体检：过时判定、引用关系与更新方案 |
 | [2026-12-07-engine-structure-review.md](log/2026-12-07-engine-structure-review.md) | 引擎文件关系与结构债：依赖图、环、三条靶向优化建议 |
 | [2026-12-08-onboarding-review.md](log/2026-12-08-onboarding-review.md) | 接手认知成本体检：命名 / 抽象 / 职责 / 上下文档位与简化方案 |
+| [2026-12-09-index-wiring.md](log/2026-12-09-index-wiring.md) | index.ts 拆分第一步：238 处登记分 192/46，纯登记搬进 skill-wiring.ts |
 | [2026-12-05-ai-chain/](log/2026-12-05-ai-chain/) | （已归档）AI 链路四篇逐行走读，1,028 个行号按当时的单文件布局写，现整体失效 |
 
 命名约定：`log/` 新增文档用 `YYYY-MM-DD-<主题>.md`，日期在前、按文件名即按时间排序；同一天的批次记录合成一份，不再出现 `doc-engine-review` 这种"看不出是设计稿还是日志"的名字。人工体检报告统一叫 `*-review.md`；`audit` 一词只留给 `reports/audit/` 的脚本盘点，避免"四份 audit 各指一物"。

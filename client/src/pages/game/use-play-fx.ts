@@ -6,7 +6,7 @@ import type { Pt } from '../../fx/measure'
 import {
     cardIdOfDisplayName, clipOfCard, clipOfDisplayName, DELAYED_EFFECT, DAMAGE_CLIP, DEATH_CLIP,
     EQUIP_LAND, FIRE_BOOM, FIRE_BURST, isEquipmentId, isSlashCard, JUDGE_BAD, JUDGE_GOOD, JUDGE_LOSE,
-    JUDGE_WIN, REVIVE_CLIP, weaponClipOf,
+    JUDGE_WIN, NULLIFY_CLIP, REVIVE_CLIP, weaponClipOf,
 } from '../../fx/effect-clips'
 import type { ClipDef } from '../../fx/effect-clips'
 import { cardNameOf } from '../../engine/card-utils'
@@ -216,6 +216,18 @@ export function usePlayFx({
                 // 属性与武器只认作一次：一张火杀打出的连段伤害不至于每一段都是火焰/同一把刀
                 lastCardName.current = undefined
                 lastWeapon.current = undefined
+                continue
+            }
+            // 防具把整张牌挡掉（藤甲挡普通杀/万箭、仁王盾挡黑杀）：牌不结算、也没有伤害事件，
+            // 就在被打那名武将身上叠一版「无效」，旁边挂防具名的纸签说明是谁挡的
+            if (e.kind === 'nullify') {
+                const at = target >= 0 ? panelPoint(target) : null
+                if (at) {
+                    fxRef.current?.clipAt(at, NULLIFY_CLIP, 0)
+                    const armor = e.cardName ? cardNameOf(e.cardName) : undefined
+                    if (armor) fxRef.current?.skillTag({ x: at.x + 76, y: at.y - 44 }, armor)
+                }
+                sfx('skill')
                 continue
             }
             if (e.actor === undefined) continue

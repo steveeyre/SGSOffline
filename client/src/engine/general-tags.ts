@@ -431,6 +431,6 @@ export const TAG_SLOT_WEIGHTS: Readonly<Record<TagSlot, TagVector>> = {
 export const TAG_SOURCE = {
     rows: 362,
     slots: 13,
-    xlsxSha256: '81c409b1984918e5367e790a74dd4a2cc6addbd5daad0440dd1da683483a82c6',
+    xlsxSha256: 'db890d879803066915dead79166e222f537365bd94b52b0fef9bd573ae8a2b70',
 } as const
 

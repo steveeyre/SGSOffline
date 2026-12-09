@@ -10,6 +10,10 @@ import { checkAndOpenNegateWindow, negateWindowTimeout, processAutoExecutePendin
 import { aiAct, aiOwnsPending, aiRespond, takeRespondTrace, type RespondTrace } from './local-ai'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from './local-match'
 import { resumeStalledTurn } from './turn-manager'
+
+// 自对弈入口不经过 createLocalMatch，这里补一次装配（幂等）
+import { initGameActions } from './game-actions/lifecycle'
+initGameActions()
 import { valueFeatures } from './ai-value'
 
 export type SelfPlayStepOutcome = 'continue' | 'acted' | 'stuck'

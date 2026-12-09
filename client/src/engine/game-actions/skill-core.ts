@@ -63,6 +63,7 @@ import './responses/slash'
 import './responses/support'
 import './respond-simple'
 import { executeDeferredTrickEffect } from './respond-confirm'
+import { kongchengBlocksTarget } from '../target-predicates'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
 import { processAutoExecutePendingImpl, noteGainedHandCards } from './respond-batch'
 
@@ -765,7 +766,7 @@ export function duelTargetBlockReason(
     if (hasWeimu(target)) {
         return '目标发动【帷幕】，不能被黑色锦囊指定'
     }
-    if (hasSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0) {
+    if (kongchengBlocksTarget(target)) {
         return '目标发动【空城】，不能被【决斗】指定'
     }
     return undefined
@@ -1600,7 +1601,7 @@ export function baoxiTargetCandidates(state: GameState, owner: GeneralInstance, 
             if (!g.alive || g === owner) return false
             if (isZhichiImmune(state, g)) return false
             if (mode === 'duel') {
-                return !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0)
+                return !(kongchengBlocksTarget(g))
             }
             return getAttackRange(owner, g, state.generals).inRange
         })

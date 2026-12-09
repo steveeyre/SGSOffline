@@ -63,7 +63,7 @@
 |---|---|---|---|
 | P0 | 先把债表立起来：`_import-guard-check` 增两条基线——① 核心文件（`damage`/`dying`/`legal-actions`）不得 import `*-skills`，基线 20 条只许变短；② 除 `index`/`skill-packages` 外不得重复 import 技能包，基线 601 行只许变短 | 基线一旦写入即锁定现状，**新增一行就红**（不是修完才红） | 低（只读源码文本） |
 | P1 | 解 3.1：20 条直连改成注册钩子。**已全部落地**：P1a `legal-actions` 4 条（§6.1）、P1b-1 `damage` 扣血后 5 条（§6.3）、P1b-2 `damage` 余 4 条（§6.4）、P1b-3 `dying` 8 条（§6.5） | 三个核心文件按 0 条受检，新增即红；`check:selfplay:fast` 与 `check:regression` 不漂移 | 中：涉及结算顺序，一批一类地做，配 A/B |
-| P1c | 结算函数内的内联武将块。**已落地**「扣血后」整段（覆火 / 领戍 / 顽抗 / 忍戒 / 覆阵 / 竭逐 / 烬灭，§6.6 / §6.8）与不屈；余 `dying` 的濒死入队块与 `damage` 其余 `hasSkill` 判定 | 每搬一块，核心文件里对应 `hasSkill` 判定消失且行为检查不变 | 中高：要把判定与副作用一起搬走，见 §6.2 / §6.8 |
+| P1c | 结算函数内的内联武将块。**已全部落地**：`damage.ts` 与 `legal-actions.ts` 的 `hasSkill` 归零（§6.33～§6.41），`dying.ts` 最后一处（劝封①的拥有性判断）见 §6.42，三个核心文件基线均为 0 | 每搬一块，核心文件里对应 `hasSkill` 判定消失且行为检查不变 | 中高：要把判定与副作用一起搬走，见 §6.2 / §6.8 |
 | P2 | 解 3.2：新建 `skill-packs-load.ts` 把 48 个包各 import 一次，16 个文件的 601 行换成 1 行；`skill-packages.ts` 只留 `init*Skills` | 基线② 归零；`_skill-packages-check` 扩一条「只有 loader 与 index 可副作用导入技能包」 | 中：求值顺序敏感，需先跑全量检查与 20 局 `--fast` |
 | P3 | 视需要再拆 `game-actions/index.ts`（105 出边、2,190 行） | 桶引用基线不增 | 高，放到最后，非必须 |
 
@@ -371,7 +371,7 @@
 | 连破（神司马懿） | `recordKill` 之后 | `simayi-shen-skills.ts` | `deathRecorded` 10 |
 | 断肠（界蔡文姬） | 阵亡询问之前 | `caiwenji-jie-skills.ts` | `deathSelfAsk` 10 |
 | 追忆（界步练师） | 阵亡询问之前 | `bulianshi-skills.ts` | `deathSelfAsk` 20 |
-| 绝烈（闪孙坚） | 阵亡询问之后 | `shansunjian-skills.ts` | `deathKillerAfterAsk` 10 |
+| 绝烈（闪孙坚） | 阵亡询问之后 | `sunjian-shan-skills.ts` | `deathKillerAfterAsk` 10 |
 | 仇决（文鸯） | 回合击杀/死亡计数之后 | `wenyang-skills.ts` | `deathKillerReward` 10 |
 
 两个 killer 锚点分开的原因：它们之间还夹着燃己（`attacker.noRecoverUntilKill`）与戚乱/死亡计数两块内联，
@@ -503,7 +503,7 @@ respond: 当前没有待响应的事件  ← 第二次被拒
 它们是连续的三块，没有 helper 夹在中间，所以合成一个锚点 `afterDamageAliveCard`（order 10 / 20 / 30）。
 
 先著这块本身没有 `hasSkill` 判定——能不能发动由 `xianzhuSlashId` / `xianzhuDiscardCardId` 两个标记决定，
-所以搬到 `shanzhanghe-skills.ts` 后仍然只按标记入队，不做技能判定。奸雄并入 `brawl4-skills.ts`，
+所以搬到 `zhanghe-shan-skills.ts` 后仍然只按标记入队，不做技能判定。奸雄并入 `brawl4-skills.ts`，
 因为曹婴【凌人】授予的临时奸雄也在那里，同一处看得到两种来源。
 
 判等这次费了点劲，值得记一笔：`hashAgg` 从 `0f83854cb75a866b` 变成 `9b74d72328d59832`，
@@ -602,7 +602,7 @@ F-199 被「乱斗池第十三批」占用，于是上一批（§6.22）由 F-19
 | 技能 | 归位 | 接回方式 |
 |---|---|---|
 | 擅专（曹爽）：helper + `confirmCaoshuangShanzhuan` | `caoshuang-skills.ts` | `afterDamageAliveShanzhuan` order 10 |
-| 分敌（闪朱儁） | 新包 `shanzhujun-skills.ts` | 同一锚点 order 20 |
+| 分敌（闪朱儁） | 新包 `zhujun-shan-skills.ts` | 同一锚点 order 20 |
 
 位置在原地是「矜谨·来源侧之后、`afterDamageAliveCard` 之前」，而原代码里擅专在
 `if (attacker && attacker !== target && attacker.alive)` 之内、分敌在 if 之外。
@@ -939,6 +939,104 @@ ctx 的 `amount` 改成可变盒子 `{ value }`，钩子直接改、调用方读
 与流转的**结算侧**剔除（`card-use.ts` / `brawl16-skills.ts`）仍是各自内联，和守卫表是两份实现。
 收敛属于下一批「单点谓词化」：不改逻辑，只把各处改成调用同一个谓词函数，
 否则守卫表与结算层迟早会漂移。
+
+## 6.39 P1c 第三十段：空城判据单点收敛——31 处内联变一个谓词
+
+§6.38 留的尾巴：「守卫表」和「结算层」是两份实现，迟早漂移。这批把它收成一份。
+
+做法是在 `src/engine/target-predicates.ts` 里放一个纯谓词：
+
+```ts
+kongchengBlocksTarget(g) = g.hand.length === 0 && hasSkill(g, 'zhugeliang_kongcheng')
+```
+
+放 `engine/` 根而不是技能包里，因为引用它的 18 个文件多数不在 `PACK_VALUE_IMPORT_ALLOWED` 名单里；
+谓词模块不是技能包，不受「核心不得 import 技能包」约束，但仍受「核心不得认武将 id」这条的自查约束——
+所以又把这条自查写成检查项：
+
+> `空城的引擎判据只有 target-predicates.ts 一处`：扫描 `src/engine`（跳过 `ai/`），
+> 任何文件里出现 `hasSkill(..., 'zhugeliang_kongcheng')` 就报错并列出文件名。
+
+这条在收敛前会列出 18 个文件，收敛后为空。它比「记住不要内联」可靠：以后有人想加一处，
+检查会直接说出文件名。
+
+三个写法变体（先判技能 / 先判手牌 / 外层取反）都收敛到同一谓词——两者都是纯读，交换顺序等价，
+取反仍留在原处，所以是等价变换而不是重写。
+
+AI 侧不动：`local-ai*` / `ai-*` 里用的是 `knowsSkill`（玩家是否**知道**这个技能），
+和引擎的「是否真持有」是两个问题。新检查显式跳过 `ai/`，避免把这类「信息可见性」判断误当成技能判定。
+
+操作上的坑记一笔：给 18 个文件批量插 import 时，用「最后一行以 `import ` 开头」当锚点会命中多行
+import 的 `import {` 首行，语句被插进花括号里，5 个文件当场语法报错。锚点要取
+「以 `} from '...'` 结尾的行，或单行 import」。
+
+## 6.40 P1c 第三十一段：流转判据收敛——标记 / 拦截 / 回收共用一份查找
+
+流转有三段，落点各不相同，但「谁是刘巴」这件事被重复了三遍：
+
+| 段 | 位置 | 原写法 |
+|---|---|---|
+| 标记 | `brawl16-skills.ts` | `findIndex(g => g.alive && hasSkill(g,'liuba_liuzhuan'))` |
+| 拦截 | `card-use.ts` / `legal-actions.ts` | 同上（两处各一份） |
+| 回收 | `brawl16-skills.ts` | `find(...)`，再取值 |
+
+收敛成 `src/engine/liuzhuan-predicates.ts` 的两个函数：`liubaOwnerIndex` 与
+`liuzhuanAllowsTarget`。后者把「带本回合标记 + 目标就是刘巴 + 刘巴不是自己的目标」三条判据一次说清，
+候选层（守卫表）与结算层（`card-use.ts`）都调它。
+
+放 `engine/` 根的理由与空城同：`card-use.ts` 不在按值导入技能包的白名单里。
+
+## 6.41 P1c 第三十二段：旧版无谋判据收敛——`legal-actions` 的单点判定归零
+
+燔心授予的旧版【无谋】被拆在两层：`legal-actions.ts` 判「没有暴怒则此牌无效」，
+`card-use.ts` 结算时再判一次并扣标记。两份判据一旦漂移，就会一边说能出一边说无效。
+
+新文件 `src/engine/fanxin-predicates.ts` 三个函数分层：
+
+- `wumouApplies` —— 牌型 + 技能，纯判据；
+- `wumouBlocked` —— 适用但标记不足，给可用性侧；
+- `wumouPay` —— 结算侧：扣标记 + 记日志，返回 null（放行）或错误原因。
+
+把「扣标记 + 日志」也搬进来，是为了让「无谋」这件事只有一处知道怎么付费；
+否则可用性侧和结算侧会各自维护一份「扣多少、记什么日志」。
+
+**不要与新版神吕布的 `lvbu_shen_wumou` 混淆**：那是「普通锦囊当【杀】使用」，实现在 `brawl29-skills.ts`，
+本批没碰；新检查也只匹配旧版 id。两个技能 id 只差前缀，落点完全不同，这是容易改错的地方。
+
+至此 `damage.ts` / `dying.ts` 之外的第三处核心文件 `legal-actions.ts` 单点判定为 **0**；
+全仓只剩 `dying.ts` 一处（劝封①，第三十三段处理，见 §6.42）。
+
+## 6.42 P1c 第三十三段：`dying.ts` 最后一处归位——`hasSkill` 是别名，不是行为
+
+先前的批次记录把 `dying.ts` 剩下的那处写成「断肠」，读下来是记错：真正的位置是
+`resolveYanghuiyuQuanfengDeath`（劝封①）里获得阵亡者技能的那句：
+
+```ts
+.filter(id => !lostOnCard.includes(id) && !hasSkill(yh, id))
+```
+
+**归属判定**：这不是「核心认识某个武将」。`id` 来自 `getGeneralById(target.generalId).skills`，
+是动态值；问的是「这个技能此刻是否还在这名角色身上」。所以空城那种纯谓词化不适用
+（谓词化的收益是「同一判据多处共用」，这里只有一处），伤害那种开 stage 也不适用
+（它不在结算流程里，是一个集合构造）。
+
+真正的问题是**命名层面**：`game-actions/base.ts` 把 `generalHasSkill` 以 `hasSkill` 的名字再导出一次，
+ratchet 只认 `hasSkill(` 这个字面量，于是「动态 id 的拥有性查询」与「字面量 id 的单点判定」
+被算成同一类债。本批的做法是把两者在写法上分开：
+
+- `dying.ts` 直接从 `../skill-state` 引 `generalHasSkill`（与 `hasSkill` 是同一函数，
+  `skillMatches` 负责 `_jie` / `_jing` 形态归一），并从 `./base` 的导入里去掉 `hasSkill`；
+- `HAS_SKILL_BASELINE` 的 `dying.ts` 记 **0**。
+
+**别让检查变成空壳**：因为是同函数换名，行为断言（`_checks-core.ts` 新增 2 条：劝封不重复获得已有技能、
+体力上限 +1 且回复、结算前失去【弘仪】）在把名字换回去时**仍然通过**。
+真正的守卫是基线本身——退回 `hasSkill(` 会让计数变 1 > 0 直接报红。这类「只改可观测写法」的批次，
+断言只能落在 ratchet 上，这一点要写明白，否则下次会误以为新加的断言能防住回退。
+
+**顺带记一次归因**：本批回归 `ddz-landlord` 由 186 步变 156 步，其余五场逐项不变。
+先把 `dying.ts` 临时改回旧写法单跑 `runDdzSelfPlay('landlord', 8000)`，复现的仍是 156，
+说明与本批无关；再对时间线——上一批回归结束到本批启动之间，`respond-*` 与 `turn-*` 被并行改了十来处。
+以后遇到「只一场步数变」的漂移，用「临时回退 + 单跑该场」比逐文件比对快得多。
 
 ## 7. 相关文档
 

@@ -269,6 +269,15 @@ function pickSkillOptionRaw(
         if (!yzTarget?.alive || !self || self.hand.length === 0) return 'decline'
         return isEnemy(state, yzTarget, self.playerId) ? 'decline' : 'activate'
     }
+    // 联诛（吴匡）：把「手牌数」调到 1/3/5。只有比自己手牌大的那一档是纯白摸（如 2 张调 3/5）；
+    // 比手牌小的档等于白丢牌，宁可放弃。取满足条件的最小档，别一上来就丢到 1。
+    if (skillId === 'wukuang_lianzhu') {
+        const ljHand = self?.hand.length ?? 0
+        const ljSizes = ['1', '3', '5'].filter((a) => has(a)).map(Number).sort((a, b) => a - b)
+        const ljPick = ljSizes.find((n) => n > ljHand)
+        if (ljPick !== undefined) return String(ljPick)
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
     // 制衡（SP孙权）：把手牌数抹平到「本回合弃牌堆张数」。
     // 手牌比它少 ⇒ 纯白摸（只赚）；手牌比它多 ⇒ 纯丢牌，交给外层报价判断，这里一律放弃。
     if (skillId === 'sunquan_sp_zhiheng_use') {

@@ -81,6 +81,7 @@ import {
 } from './skill-core'
 import { maybeWuqianExpire } from './brawl29-skills'
 import { gainRandomCardFrom, gainCardByIdFrom, distanceTooFarText, dispatchCardUse, slashConvertSkill, handleBasicCard } from './card-play'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { handleTrickCard } from './card-play-tricks'
 
 
@@ -228,7 +229,7 @@ export function runZhanJueSkill(
     const zjTarget = targets[0]
     if (zjTarget === general) return { error: '不能指定自己' }
     if (!zjTarget.alive) return { error: '目标无效' }
-    if (zjTarget.hand.length === 0 && hasSkill(zjTarget, 'zhugeliang_kongcheng')) {
+    if (kongchengBlocksTarget(zjTarget)) {
         return { error: '【空城】目标没有手牌，不能成为【决斗】目标' }
     }
     const zjCost = [...general.hand]
@@ -1154,8 +1155,10 @@ export function useCaseHubanHuiyun(a: SkillUseCaseArgs): { error: string } | voi
     if (cardIds.length !== 1) return { error: '请选择一张牌' }
     if (targets.length !== 1) return { error: '【火攻】需要指定一名目标' }
     const hyTarget = targets[0]
-    if (!hyTarget.alive || hyTarget === general) return { error: '不能对自己使用【火攻】' }
-    if (hyTarget.hand.length === 0) return { error: '【火攻】的目标须有手牌' }
+    // 火攻可以打自己；这张牌先离手，打自己时手牌按付完这张之后算
+    if (!hyTarget.alive) return { error: '【火攻】的目标须为存活角色' }
+    const hyHandAfter = hyTarget === general ? general.hand.length - 1 : hyTarget.hand.length
+    if (hyHandAfter <= 0) return { error: '【火攻】的目标须有手牌' }
     const hyCard = general.hand.find(c => c.id === cardIds[0])
     if (!hyCard) return { error: '【晖云】须使用一张手牌' }
     const hyIdx = general.hand.indexOf(hyCard)
@@ -1653,7 +1656,7 @@ export function virtualSlashTargetIndices(state: GameState, general: GeneralInst
     return state.generals
         .map((g, i) => ({ g, i }))
         .filter(({ g, i }) => g.alive && i !== selfIdx)
-        .filter(({ g }) => !(hasSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0))
+        .filter(({ g }) => !(kongchengBlocksTarget(g)))
         .filter(({ g }) => !isZhichiImmune(state, g))
         .filter(({ g }) => g.jianEImmuneThisTurn !== true)
         .map(({ i }) => i)

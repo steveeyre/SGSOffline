@@ -143,9 +143,7 @@ if (query) {
     const hits = new Set()
     if (skillMeta.has(query)) hits.add(query)
     for (const [id, meta] of skillMeta) {
-        if (meta.skillName === query || meta.generalName.startsWith(`${query}（`)) {
-            if (meta.skillName === query || meta.generalName.includes(`（${query}）`)) hits.add(id)
-        }
+        if (meta.skillName === query) hits.add(id)
     }
     for (const g of generals) {
         if (g.id === query || g.name === query) for (const s of g.skills ?? []) hits.add(s.id)
@@ -160,21 +158,40 @@ if (query) {
         const regs = registrations.filter((r) => r.id === id)
         if (regs.length) for (const r of regs) console.log(`  登记  ${r.kind.padEnd(8)} ${r.file}`)
         else console.log('  登记  —（没有 registerSkillHandler / Option / Response，只能靠钩子或静态出口生效）')
-        const anchorMounts = readFileSync(join(engineDir, 'game-actions/damage-aftershock.ts'), 'utf8')
-        void anchorMounts
-        const stat = statics.filter((s) => refersSkill(s.file, id))
+        const stat = statics.filter((s) => staticOwnsSkill(s, id))
         if (stat.length) console.log(`  出口  ${stat.map((s) => `${s.name}@${s.file}`).join('、')}`)
         const mentions = [...texts].filter(([, t]) => t.includes(id)).map(([rel]) => rel)
-        console.log(`  提及  ${mentions.length} 个文件：`)
+        console.log(`  提及（完整 id）${mentions.length} 个文件：`)
         for (const rel of mentions.slice(0, 12)) console.log(`        ${rel}`)
         if (mentions.length > 12) console.log(`        …另有 ${mentions.length - 12} 个`)
+        // 实现里常按技能后缀命名局部变量 / 函数（ctx.qianlongMax、confirmCaomaoQianlong），
+        // 只搜完整 id 会漏掉这些文件，所以补一遍后缀检索
+        const short = id.split('_').pop()
+        if (short && short.length >= 4) {
+            const loose = [...texts]
+                .filter(([, t]) => t.includes(short))
+                .map(([rel]) => rel)
+                .filter((rel) => !mentions.includes(rel))
+            if (loose.length) {
+                console.log(`  片段提及（按「${short}」检索）${loose.length} 个文件：`)
+                for (const rel of loose.slice(0, 10)) console.log(`        ${rel}`)
+                if (loose.length > 10) console.log(`        …另有 ${loose.length - 10} 个`)
+            }
+        }
     }
     process.exit(0)
 }
 
-/** 该静态出口所在文件是否引用了这个技能 id（用于判断出口是否属于该技能） */
-function refersSkill(file, id) {
-    return texts.get(file)?.includes(id) ?? false
+/** 静态出口是否属于这个技能：只看该函数体（到下一个顶层 export / 顶格 `}` 为止）里有没有出现这个 id */
+function staticOwnsSkill({ name, file }, id) {
+    const text = texts.get(file) ?? ''
+    const start = text.indexOf(`export function ${name}`)
+    if (start < 0) return false
+    const rest = text.slice(start)
+    const nextExport = rest.indexOf('\nexport ', 1)
+    const topLevelClose = rest.indexOf('\n}\n')
+    const stop = [nextExport, topLevelClose].filter((n) => n > 0).sort((a, b) => a - b)[0] ?? rest.length
+    return rest.slice(0, stop).includes(id)
 }
 
 // ── 模式 4：概览 ──────────────────────────────────────────

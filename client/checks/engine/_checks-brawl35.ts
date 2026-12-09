@@ -15,6 +15,9 @@ import {
     maybeTongshangRoundStart, maybeYuanlvTurnEnd,
 } from '../../src/engine/game-actions/brawl35-skills'
 import { ZUODING_SP } from '../../src/engine/game-actions/brawl36-skills'
+import { AI_PLAYER_ID } from '../../src/engine/local-match'
+import { listPlayOptions } from '../../src/engine/local-ai'
+import { pickSkillOption } from '../../src/engine/ai-skill-option'
 
 console.log('[吴匡 / 势诸葛亮 / 向宠]')
 
@@ -197,6 +200,33 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
     maybeTongshangRoundStart(s)
     check('同裳：本轮指定了其他角色的伙伴', typeof xc.tongshangPartner === 'number' && xc.tongshangPartner !== 3, xc.tongshangPartner)
     check('同裳：记下轮次', xc.tongshangRound === 1, xc.tongshangRound)
+}
+
+{
+    // 联诛（吴匡）的 AI 接线：外报价只在「有比自己手牌大的档」时出现；内层只挑最小的、比自己大的档。
+    // 修复前探针里【联诛】×0：分数表 10 分，但没人报价。
+    const s = build(['zhenji', 'simayi', 'xiahoudun'], ['wukuang', 'caocao', 'guojia'], 3512)
+    const ai = s.generals[0]
+    ai.hand = [card('lj1', 'slash', CardSuit.SPADE, 6), card('lj2', 'dodge', CardSuit.HEART, 7)]
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 0
+    s.attackUsedThisTurn = 0
+    s.turnSerial = 7
+    const ljSelf = { hand: ai.hand, playerId: AI_PLAYER_ID } as any
+    const ljKeys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+    check('联诛（AI）手牌 2 张时进入出牌候选（能调到 3/5）',
+        ljKeys.some((k) => k.includes('wukuang_lianzhu')), ljKeys)
+    check('联诛（AI）内层挑「比手牌大一档」而不是一上来丢到 1',
+        pickSkillOption(s, ljSelf, AI_PLAYER_ID, 'wukuang_lianzhu', [
+            { action: '1', label: '调整至1张' },
+            { action: '3', label: '调整至3张' },
+            { action: '5', label: '调整至5张' },
+        ], {}) === '3')
+    // 手牌已 5 张：所有档都不比自己大 ⇒ 只该放弃，否则是白丢牌
+    ai.hand = Array.from({ length: 5 }, (_, i) => card(`ljx${i}`, 'slash', CardSuit.CLUB, 3 + i))
+    const ljNo = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+    check('联诛（AI）手牌 5 张时不再报价（否则是纯丢牌）',
+        !ljNo.some((k) => k.includes('wukuang_lianzhu')), ljNo)
 }
 
 finishChecks('乱斗池第十四批')

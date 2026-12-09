@@ -11,11 +11,8 @@
  * 属后续收敛批次；候选层必须先与结算层一致，否则「目标数有硬要求」的牌会被剔成单目标后整套报废。
  */
 import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
-import { hasSkill } from './base'
+import { liuzhuanAllowsTarget } from '../liuzhuan-predicates'
 import { registerLegalTargetGuard } from './legal-target-hooks'
 
-registerLegalTargetGuard('trickTarget', (state: GameState, active: GeneralInstance, card: Card, index: number) => {
-    if (card.liubaBlockTurn !== state.turnSerial) return true
-    const target = state.generals[index]
-    return !(!!target?.alive && target !== active && hasSkill(target, 'liuba_liuzhuan'))
-})
+registerLegalTargetGuard('trickTarget', (state: GameState, active: GeneralInstance, card: Card, index: number) =>
+    liuzhuanAllowsTarget(state, state.generals.indexOf(active), card, index))

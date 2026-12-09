@@ -1,0 +1,65 @@
+/**
+ * 技能结算用到的原子动作与共享数据：往队列里塞一次「选牌」询问、
+ * 从装备或判定区取走一张牌、以及跨文件共用的选项表。
+ *
+ * 位置在 `base.ts` 之上、`skill-asks.ts` 之下，只依赖 base / damage / shared 类型，
+ * 所以任意 `*-skills.ts` 技能包都能直接 import，不会连成 `包 → 询问层 → index → 包` 的环。
+ *
+ * 2026-12-09 下移：`askPickCard` 原在 `responses/shared.ts`、`expTakeAreaCard` 原在 `skill-asks.ts`、
+ * `LIESHI_OPTIONS` 原在 `responses/shared.ts`。三处旧位置都改成原样再导出，调用点不动。
+ */
+import { Card, EquipSlot, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { clearEquipSlot, indexOfGeneral, triggerXiaoji } from './base'
+import { triggerNishou } from './damage'
+
+/** 询问选择自己的牌 */
+export function askPickCard(
+    state: GameState,
+    general: GeneralInstance,
+    skillId: string,
+    skillName: string,
+    description: string,
+    opts: { count?: number; mode?: string; candidateCardIds?: string[]; extra?: Record<string, unknown> } = {},
+): void {
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId, skillName, description,
+            count: opts.count ?? 1,
+            mode: opts.mode ?? 'discard',
+            candidateCardIds: opts.candidateCardIds,
+            ...(opts.extra ?? {}),
+        },
+    })
+}
+
+/** 取走区域里的一张牌（装备 / 判定区） */
+export function expTakeAreaCard(state: GameState, owner: GeneralInstance, cardId: string, discardIt = true): Card | undefined {
+    for (const slot of Object.values(EquipSlot)) {
+        if (owner.equip[slot]?.id === cardId) {
+            const card = owner.equip[slot]!
+            clearEquipSlot(state, owner, slot)
+            triggerXiaoji(state, owner)
+            if (discardIt) {
+                state.discard.push(card)
+                triggerNishou(state, owner, card)
+            }
+            return card
+        }
+    }
+    const jIdx = owner.judgeZone.findIndex(c => c.id === cardId)
+    if (jIdx >= 0) {
+        const [card] = owner.judgeZone.splice(jIdx, 1)
+        if (discardIt) state.discard.push(card)
+        return card
+    }
+    return undefined
+}
+
+/** 烈誓（族荀采）的三个选项：发起时展示，响应时执行 */
+export const LIESHI_OPTIONS: Array<{ action: string; label: string }> = [
+    { action: 'lieshi_judge', label: '废除判定区并受到1点火焰伤害' },
+    { action: 'lieshi_dodge', label: '弃置所有【闪】' },
+    { action: 'lieshi_slash', label: '弃置所有【杀】' },
+]

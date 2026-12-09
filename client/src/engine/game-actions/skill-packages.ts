@@ -61,6 +61,7 @@ import { initZhangyiSkills } from './zhangyi-skills'
 import { initBrawl5Skills } from './brawl5-skills'
 import { initClassicExtraSkills } from './classic-extra-skills'
 
+
 /** 各包需要的引擎回调并集：每个 init 只取自己那几个键，其余键会被忽略 */
 export type SkillPackageDeps =
     & Parameters<typeof initWenqinSkills>[0]

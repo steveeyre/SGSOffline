@@ -78,6 +78,7 @@ import {
     maybeCongjian, triggerChongzhen, triggerFenji, triggerJianying,
     triggerLiangyin,
 } from './skill-core'
+import { kongchengBlocksTarget } from '../target-predicates'
 import { maybeQianxun, maybeQianya, dispatchCardUse, maybeHaoshiGuard, maybeSheyanDefer, TrickCaseArgs, resolveTrickDrawTwo, resolveTrickDismantle, resolveTrickSteal, resolveTrickCandle, resolveTrickNearFar, resolveTrickBinglin, resolveTrickChuyi, resolveTrickShushang, resolveTrickShuiyan, resolveTrickChenhuo, resolveTrickTuixin, resolveTrickHarvest, resolveTrickFireAttack, resolveTrickIronChain, resolveTrickBorrowSword, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, fenweiOptions, getDirectionalTargets, triggerJianjiang, markJianETargets, maybeDanyi, triggerCongshi } from './card-play'
 
 
@@ -313,8 +314,23 @@ export function handleTrickCard(
     }
     if (name === TrickCardName.DUEL) {
         const target = targets[0]
-        if (target && hasSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0) {
+        if (target && kongchengBlocksTarget(target)) {
             return { error: '目标发动【空城】，不能被决斗指定' }
+        }
+    }
+    // 火攻：允许打自己（自己也是「有手牌的角色」）。
+    // 校验必须放在下面「先移除手牌」之前——否则报错时这张牌已经进了弃牌堆，
+    // 界面上就是我们看到的「提示不能使用、牌却从手里消失」。
+    // 打自己时本牌会先离手，手牌数按付完这张之后算：只剩这一张时不成立。
+    if (name === TrickCardName.FIRE_ATTACK && targets.length === 1) {
+        const fireTarget = targets[0]
+        if (!fireTarget || !fireTarget.alive) return { error: '【火攻】的目标须为存活角色' }
+        const handAfterPay = fireTarget === general && cardIdx >= 0
+            ? general.hand.length - 1
+            : fireTarget.hand.length
+        if (handAfterPay <= 0) return { error: '【火攻】的目标须有手牌' }
+        if (hasWeimu(fireTarget) && isBlackCard) {
+            return { error: `【${getGeneralName(fireTarget)}】发动【帷幕】，不能被黑色锦囊指定` }
         }
     }
 

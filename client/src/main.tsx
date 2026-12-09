@@ -5,6 +5,7 @@ import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import { playSfx } from './audio/sfx'
 import { syncFxLevel } from './fx/track'
+import './styles/tokens.css'
 import './index.css'
 
 // 单文件版以 file:// 打开，BrowserRouter 无法解析本地路径，改用 hash 路由

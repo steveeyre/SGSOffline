@@ -13,7 +13,7 @@
 }
 
 .gameover-title {
-    font-size: 48px;
+    font-size: var(--text-46);
     margin: 0;
 }
 
@@ -56,13 +56,13 @@
 }
 
 .gameover-side {
-    font-size: 14px;
+    font-size: var(--text-14);
 }
 
 .battle-stats {
     width: min(520px, 92vw);
     padding: 14px 18px 16px;
-    border: 1px solid #7a5c2c;
+    border: 1px solid var(--gold-700);
     border-radius: 10px;
     background: linear-gradient(180deg, rgba(43, 34, 22, 0.92) 0%, rgba(19, 14, 9, 0.96) 100%);
     box-shadow:
@@ -72,10 +72,10 @@
 
 .battle-stats-title {
     font-family: var(--font-body, serif);
-    font-size: 16px;
+    font-size: var(--text-16);
     font-weight: 700;
     letter-spacing: 3px;
-    color: #e8c05a;
+    color: var(--gold-300);
     text-align: center;
     margin-bottom: 8px;
 }
@@ -84,7 +84,7 @@
     width: 100%;
     border-collapse: collapse;
     font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: var(--text-14);
 }
 
 .battle-stats-table th,
@@ -96,8 +96,8 @@
 
 .battle-stats-table th {
     font-weight: 600;
-    color: #cbb27c;
-    font-size: 12px;
+    color: var(--paper-500);
+    font-size: var(--text-12);
     letter-spacing: 1px;
 }
 
@@ -108,28 +108,28 @@
 .battle-stats-table .stat-label {
     width: 34%;
     text-align: left;
-    color: #a99a7d;
+    color: var(--board-300);
     cursor: help;
 }
 
 .battle-stats-table .mine {
-    color: #e8c05a;
+    color: var(--gold-300);
 }
 
 .battle-stats-table .stat-value {
-    font-size: 18px;
+    font-size: var(--text-16);
     font-weight: 800;
-    color: #efe4c8;
+    color: var(--paper-150);
     font-variant-numeric: tabular-nums;
 }
 
 .battle-stats-table .stat-value.win {
-    color: #e8c05a;
+    color: var(--gold-300);
     text-shadow: 0 0 12px rgba(232, 192, 90, 0.35);
 }
 
 .battle-stats-table .stat-value.foe {
-    color: #9aa7b3;
+    color: var(--faction-qun);
 }
 
 /* 技能明细：左右两栏各自的榜并排，高度只取较长一侧 */
@@ -154,13 +154,13 @@
 .battle-skills-head {
     margin-bottom: 4px;
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: var(--text-12);
     letter-spacing: 1px;
-    color: #cbb27c;
+    color: var(--paper-500);
 }
 
 .battle-skills-col.foe .battle-skills-head {
-    color: #9aa7b3;
+    color: var(--faction-qun);
 }
 
 .battle-skills-row {
@@ -170,7 +170,7 @@
     gap: 8px;
     padding: 1px 0;
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: var(--text-12);
     line-height: 1.6;
 }
 
@@ -179,23 +179,23 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: #a99a7d;
+    color: var(--board-300);
 }
 
 .battle-skills-count {
     font-variant-numeric: tabular-nums;
     font-weight: 700;
-    color: #9aa7b3;
+    color: var(--faction-qun);
 }
 
 .battle-skills-count.mine {
-    color: #e8c05a;
+    color: var(--gold-300);
 }
 
 .battle-skills-empty {
     font-family: var(--font-ui);
-    font-size: 12px;
-    color: #6f6455;
+    font-size: var(--text-12);
+    color: var(--ink-400);
 }
 
 .gameover-seed {

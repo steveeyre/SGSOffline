@@ -33,13 +33,13 @@
     padding: 2px 9px;
     border-radius: 3px;
     font-family: var(--font-body, serif);
-    font-size: 12px;
+    font-size: var(--text-12);
     font-weight: 700;
     letter-spacing: 1px;
     white-space: nowrap;
-    color: #4a3410;
-    background: linear-gradient(180deg, #fbf1d6, #ecd9a8);
-    border: 1px solid #b08a3a;
+    color: var(--line-900);
+    background: linear-gradient(180deg, var(--gold-100), var(--gold-200));
+    border: 1px solid var(--gold-500);
     box-shadow: 0 2px 8px rgba(70, 52, 22, 0.28);
     animation: fxTagIn 0.18s ease-out both;
 }
@@ -74,19 +74,19 @@
     box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.55),
         0 10px 22px rgba(10, 7, 3, 0.5);
-    color: #2b1d10;
+    color: var(--ink-700);
 }
 
 .fx-fly-sub {
     font-family: var(--font-ui);
-    font-size: 11px;
+    font-size: var(--text-12);
     opacity: 0.7;
 }
 
 .fx-fly-label {
     writing-mode: vertical-rl;
     font-family: var(--font-body, serif);
-    font-size: 20px;
+    font-size: var(--text-20);
     font-weight: 700;
     letter-spacing: 2px;
     text-align: center;
@@ -97,7 +97,7 @@
 .fx-float {
     position: absolute;
     font-family: var(--font-ui);
-    font-size: 22px;
+    font-size: var(--text-20);
     font-weight: 800;
     text-shadow:
         0 1px 0 rgba(255, 255, 255, 0.9),
@@ -106,10 +106,10 @@
     will-change: transform, opacity;
 }
 
-.fx-float-damage { color: #a8241a; }
-.fx-float-heal { color: #3f7a2e; }
-.fx-float-armor { color: #23556b; }
-.fx-float-buff { color: #8a5a1e; }
+.fx-float-damage { color: var(--vermilion-600); }
+.fx-float-heal { color: var(--jade-600); }
+.fx-float-armor { color: var(--indigo-600); }
+.fx-float-buff { color: var(--gold-600); }
 
 /* ── 连杀成套演出（combo 素材分层）：墨盘 → 金印 → 连杀字 → 刀光 ── */
 .fx-combo-layer {
@@ -152,13 +152,13 @@
     padding: 4px 16px;
     border-radius: 4px;
     font-family: var(--font-body, serif);
-    font-size: 26px;
+    font-size: var(--text-26);
     font-weight: 900;
     letter-spacing: 4px;
     white-space: nowrap;
-    color: #fff4cf;
+    color: var(--gold-100);
     background: linear-gradient(180deg, rgba(150, 30, 24, 0.94), rgba(90, 16, 12, 0.94));
-    border: 1px solid #d9a13f;
+    border: 1px solid var(--hp-mid);
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 170, 80, 0.45);
     box-shadow: 0 6px 22px rgba(90, 16, 12, 0.55);
     will-change: transform, opacity;
@@ -167,11 +167,11 @@
 /* 无双：一次造成 3 点以上伤害，金烈放大 */
 .fx-combo-tag.wushuang {
     padding: 6px 22px;
-    font-size: 40px;
+    font-size: var(--text-34);
     letter-spacing: 7px;
-    color: #3a2a06;
+    color: var(--ink-600);
     background: linear-gradient(180deg, rgba(255, 233, 158, 0.97), rgba(226, 168, 48, 0.97));
-    border: 2px solid #fff3c4;
+    border: 2px solid var(--gold-100);
     text-shadow: 0 2px 6px rgba(255, 255, 255, 0.7), 0 0 26px rgba(255, 200, 90, 0.85);
     box-shadow: 0 10px 34px rgba(120, 70, 10, 0.6), 0 0 30px rgba(255, 200, 90, 0.6);
 }
@@ -179,11 +179,11 @@
 /* 反制无懈：冷青大字，和击杀的朱砂/金色区分开 */
 .fx-combo-tag.negate {
     padding: 6px 24px;
-    font-size: 40px;
+    font-size: var(--text-34);
     letter-spacing: 8px;
-    color: #04222e;
+    color: var(--slate-900);
     background: linear-gradient(180deg, rgba(220, 248, 255, 0.97), rgba(96, 197, 240, 0.97));
-    border: 2px solid #eafbff;
+    border: 2px solid var(--paper-pure);
     text-shadow: 0 2px 6px rgba(255, 255, 255, 0.8), 0 0 24px rgba(140, 226, 255, 0.9);
     box-shadow: 0 10px 34px rgba(8, 52, 74, 0.6), 0 0 34px rgba(120, 214, 255, 0.75);
 }
@@ -207,11 +207,11 @@
     transform: translate(-50%, -50%);
     padding: 0 22px 6px;
     font-family: var(--font-display, var(--font-title, serif));
-    font-size: 46px;
+    font-size: var(--text-46);
     font-weight: 700;
     letter-spacing: 8px;
     white-space: nowrap;
-    color: #3a2c10;
+    color: var(--ink-600);
     text-shadow:
         0 2px 0 rgba(255, 255, 255, 0.86),
         0 8px 26px rgba(60, 40, 10, 0.42);
@@ -232,10 +232,10 @@
 }
 
 /* 类别配色：伤害朱砂 / 回复绿 / 摸牌金 / 控制紫 / 其余墨 */
-.fx-skill-call.damage { color: #a8241a; }
-.fx-skill-call.heal { color: #2f6b34; }
-.fx-skill-call.draw { color: #a86f12; }
-.fx-skill-call.control { color: #63417f; }
+.fx-skill-call.damage { color: var(--vermilion-600); }
+.fx-skill-call.heal { color: var(--jade-600); }
+.fx-skill-call.draw { color: var(--gold-500); }
+.fx-skill-call.control { color: var(--buff); }
 
 /* 被动技能触发：武将面板旁的纸签，比横额轻一档 */
 .fx-skill-tag {
@@ -247,11 +247,11 @@
     background: rgba(250, 243, 226, 0.94);
     box-shadow: 0 3px 10px rgba(40, 28, 10, 0.3);
     font-family: var(--font-body, serif);
-    font-size: 13px;
+    font-size: var(--text-14);
     font-weight: 700;
     letter-spacing: 1px;
     white-space: nowrap;
-    color: #6b4a1f;
+    color: var(--gold-700);
     pointer-events: none;
 }
 
@@ -275,25 +275,25 @@
     height: 86px;
     border-radius: 5px;
     border: 1px solid rgba(120, 90, 50, 0.5);
-    background: linear-gradient(160deg, #fbf5e7, #eee2c6);
+    background: linear-gradient(160deg, var(--paper-50), var(--paper-150));
     box-shadow: 0 8px 18px rgba(30, 20, 8, 0.35);
     font-family: var(--font-body, serif);
     transform-origin: 50% 50%;
 }
 
-.fx-judge-card.red { color: #a8291a; }
-.fx-judge-card.black { color: #26201a; }
+.fx-judge-card.red { color: var(--vermilion-600); }
+.fx-judge-card.black { color: var(--ink-800); }
 
 .fx-judge-corner {
     position: absolute;
     left: 5px;
     top: 3px;
-    font-size: 18px;
+    font-size: var(--text-16);
     line-height: 1;
 }
 
 .fx-judge-value {
-    font-size: 30px;
+    font-size: var(--text-26);
     font-weight: 800;
     letter-spacing: -1px;
 }
@@ -304,8 +304,8 @@
     right: 0;
     bottom: 5px;
     text-align: center;
-    font-size: 11px;
-    color: #5d4526;
+    font-size: var(--text-12);
+    color: var(--line-900);
 }
 
 .fx-judge-tag {
@@ -313,9 +313,9 @@
     border-radius: 2px;
     border: 1px solid rgba(122, 92, 44, 0.45);
     background: rgba(250, 243, 226, 0.9);
-    font-size: 11px;
+    font-size: var(--text-12);
     letter-spacing: 0.5px;
-    color: #6b4a1f;
+    color: var(--gold-700);
 }
 
 /* 击杀落点定格：一刀下去先闪住 110ms，再让后续动画接上 */
