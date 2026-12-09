@@ -473,6 +473,80 @@ loader 独有的 33 个接在其后），`index.ts` 只写一行 `import './skil
 **至此 §4.2 的命名遗留只剩两项明确「不做」**：`local-*` 七个文件的前缀（§9 判定为「本地对局实现」的
 说明性命名，不是虚假命名）与批次编号 `brawl2..brawl46`（§4.2 已判「编号是历史事实，不建议现在批量改名」）。
 
+## 十五、档 7：三张武将表的「半程方案」与搜索层默认值（2026-12-09）
+
+**用户裁决**：搜索层默认值**不做**（「我对耗时不敏感，更关注电脑的打牌水平」）；三张表按半程方案执行。
+所以本节只记录定位表这一项。
+
+### 15.1 三张表到底是什么关系
+
+| 表 | 位置 | 规模 | 值域 | 用途 |
+| --- | --- | ---: | --- | --- |
+| `GENERAL_ROLES` | `general-meta.ts` | 287 条 | `core/damage/tank/support/control`（多值数组） | **源**：抓将时判断「谁当核心 / 输出 / 支援」，`rolesOf` 缺省 `['core']` |
+| `POSITION_ROLE_BY_ID` | `position-roles.ts` | 原 416 条 | `support/card/blade/burst/control/tank/heal` | **布阵**：坐哪个位置 |
+| `LEGACY_ROLE_MAP` | `position-roles.ts` | 5 项 | 主定位 → 布阵职责 | 桥：`core→card`、`damage→blade`、其余同名 |
+
+`roleOfGeneral(id)` = `POSITION_ROLE_BY_ID[id] ?? LEGACY_ROLE_MAP[GENERAL_ROLES[id]?.[0]] ?? 'card'`。
+也就是说：**布阵职责早就能从主定位派生**，416 条覆盖表里绝大多数条目是把派生结果抄了一遍。
+这才是这处「历史包袱」的实质——不是表本身多余，而是**同一事实存在两个写入点**，新增武将时容易只补一处。
+
+### 15.2 分类与处理
+
+按「表值是否等于派生值」逐条分类（脚本 `.batch/classify-tables.mjs`，全量结果 `.batch/table-class.json`）：
+
+| 类别 | 条数 | 处理 |
+| --- | ---: | --- |
+| 等于派生（含界/竞别名各抄一遍） | 179 | 删 |
+| 偏离派生（有主定位，但表值更细） | 108 | 保留，行尾加机械注释 `// 主定位 X（派生 Y）→ 此处按 Z` |
+| `GENERAL_ROLES` 缺主定位、表值非 `card` | 98 | 保留（表是唯一来源） |
+| `GENERAL_ROLES` 缺主定位、表值 `card` | 31 | **保留**（见 15.3） |
+
+偏离条目的角色分布：`{burst:36, card:34, control:13, support:10, tank:8, heal:6, blade:1}`——最多的
+「主定位 `damage` 但坐位更适合 `burst`」说明两个值域本来就不是压缩关系，这也是不做合表的原因。
+
+结果：**416 → 237 条**（删 179 条，连带删 58 条只解释被删武将的单行注释，避免留下悬空说明）。
+
+### 15.3 为什么这 31 条没删（原计划的改动）
+
+原计划把这 31 条也当等价删掉。实际一算就发现不行：它们**在主定位表里也没有条目**，删掉之后这 31 名
+武将会变成「零来源」，`roleOfGeneral` 只能落 `'card'` 兜底。而 `card` 兜底 ≠ 已登记——`auditGeneralTables`
+的「布阵表缺口 === 0」会立刻红，乱斗池里 `jushou_jie`、`sunquan_jing` 这些正在用的武将也会被判成「无定位」。
+
+所以判据改成：**等价且另有来源才删**。这 31 条是缺数据的补偿记录，行尾加 `// GENERAL_ROLES 无主定位 → 显式按 card`。
+
+### 15.4 配套的代码口径（一起改，否则表与断言会分叉）
+
+- `position-roles.ts`：表头改写为「覆盖表」，写明三类条目与不再新增全量登记；新增
+  `hasPositionRoleSource(id)`（显式条目 ∪ 主定位），供检查/报表判断「有没有定位来源」。
+- `general-tables.ts`：布阵缺口从「表里有没有这个键」改为「既无显式条目、也无 `GENERAL_ROLES` 主定位」；
+  定位表缺口与错键口径不变。
+- 检查（4 处）：`_checks-core.ts` 的「池内武将均有定位来源」与三个将池的同类断言、`_position-check.ts`
+  的「量化分修正表只含有定位来源的武将」改用 `hasPositionRoleSource`；`_checks-skills-4b.ts` 的王元姬断言
+  从 `POSITION_ROLE_BY_ID['wangyuanji']` 改读 `roleOfGeneral`（该条目属被删的 179 条之一，不改就会红）。
+- 报表（2 处）：`_position-report.ts` 先按 `roleOfGeneral` 取职责，派生来的标「（派生）」，两者皆无才写
+  「未登记」；`_strength-report.ts` 的名单改为「有定位来源」者（仍是 416 名），口径行同步改写。
+- 文档：`arch-overview.md` 第 145 行的登记规则改成「新增武将只登记 `GENERAL_ROLES`；确需偏离派生或
+  缺主定位时才加覆盖条目」。
+
+### 15.5 验证
+
+- `npx tsc -p client --noEmit` 通过。
+- `npm run check`：仍只有那 10 项谋弈失败（`client/.batch/tier7-check.txt`），与基线逐条一致。
+- `check:selfplay:fast`：`games=20 warmWins=12 coolWins=8 maxSteps=534 rejected=0
+  hashAgg=8b2ef92c5dc717ef`（`client/.batch/tier7-selfplay.txt`）——与档 2/3/4/5/6 **逐位相同**，
+  证明这是纯数据裁剪，没有碰到任何决策输入。
+- 逐 id 静态等价：`.batch/verify-tables.mjs` 用裁剪前的 416 条全量对拍，**0 条不一致**。
+- 报表冒烟：`report:position` 出现「（派生）」标注、未登记 0 条；`report:strength` 名单 416 名。
+
+### 15.6 明确不做的
+
+- **合表**：`PositionRole`（7 值）到 `GeneralRole`（5 值）是有损压缩，合表要重做 `ROLE_WEIGHTS`、
+  `ROLE_SLOT_BIAS`、`GENERAL_TRAIT_ADJUST` 与全部座位权重，收益只是少一个文件——不做。
+- **搜索层默认值**：用户裁决不做（不敏感耗时，优先 AI 牌力）。现状留档：默认开 5 个
+  （`macro_pimc` / `macro_rep_topk` / `macro_focus` / `respond_rollout` / `negate_rollout`），
+  默认关 8 个（`play_rollout` / `value_prior` / `macro_pimc_deep` / `macro_sequential` /
+  `opponent_expectimax` / `ismcts_root` / `kill_expectimax` / `leaf_features`）。
+
 ## 相关文档
 
 - 当前结构与分层口径：[arch-overview.md](../design/arch-overview.md)

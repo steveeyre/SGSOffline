@@ -1,6 +1,6 @@
 import { Faction, type GeneralDefinition } from 'sgsoffline-shared'
 import { getGeneralPool, type GeneralPoolVersion } from '../../src/engine/generals'
-import { POSITION_ROLE_BY_ID, POSITION_ROLE_LABEL, roleOfGeneral } from '../../src/engine/position-roles'
+import { POSITION_ROLE_BY_ID, POSITION_ROLE_LABEL, hasPositionRoleSource, roleOfGeneral } from '../../src/engine/position-roles'
 import { positionScore, type Position } from '../../src/engine/position-score'
 import { hasTags } from '../../src/engine/tag-score'
 
@@ -56,9 +56,14 @@ for (const pool of POOLS) {
         const coldBest = bestOf(cold)
         const warmBest = bestOf(warm)
         const bestValue = Math.max(...POSITIONS.map((p) => Math.max(cold[p], warm[p])))
+        // 覆盖表只登记偏离/缺项，定位一律走 roleOfGeneral 解析；派生来的标注「派生」，
+        // 两者都没有的才叫「未登记」（此时值只能落 card 兜底）。
+        const role = roleOfGeneral(def.id)
         const roles = POSITION_ROLE_BY_ID[def.id]
-            ? POSITION_ROLE_LABEL[roleOfGeneral(def.id)]
-            : `未登记（${POSITION_ROLE_LABEL[roleOfGeneral(def.id)]}）`
+            ? POSITION_ROLE_LABEL[role]
+            : hasPositionRoleSource(def.id)
+                ? `${POSITION_ROLE_LABEL[role]}（派生）`
+                : `未登记（${POSITION_ROLE_LABEL[role]}）`
         return { def, cold, warm, coldBest, warmBest, bestValue, roles }
     }).sort((a, b) => b.bestValue - a.bestValue || a.def.name.localeCompare(b.def.name, 'zh'))
 

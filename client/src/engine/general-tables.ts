@@ -4,8 +4,10 @@
  * 抓将分两处取值：
  *   - 定位 `GENERAL_ROLES`（谁适合当核心/输出/支援）；
  *   - 布阵 `POSITION_ROLE_BY_ID`（坐哪个位置）。
- * 两张表各自维护，新增武将很容易只补一处；而缺省值会静默兜底——
- * `rolesOf` 缺省返回 `['core']`，等于把没登记的武将一律当核心，
+ * 前者是源，后者只登记「偏离主定位派生」与「缺主定位」的覆盖条目（2026-12-09 起），
+ * 所以布阵的缺口口径是「既无显式条目、也无 `GENERAL_ROLES` 主定位」——只有这种武将
+ * 才真的落进 `roleOfGeneral` 的 `'card'` 兜底。
+ * 缺省值会静默兜底：`rolesOf` 缺省返回 `['core']`，等于把没登记的武将一律当核心，
  * 直接影响抓将与“对手核心是谁”的判断。
  *
  * 这里只做审计，不改任何决策：把缺口与错键算出来，交给检查去打红。
@@ -31,13 +33,16 @@ export interface GeneralTableAudit {
 /** 各表相对武将池的缺口；`extra` 非空说明有错键 */
 export function auditGeneralTables(): GeneralTableAudit {
     const pool = new Set(GENERALS.map((g) => g.id))
-    const gapOf = (table: Record<string, unknown>): TableGap => ({
-        missing: [...pool].filter((id) => !(id in table)),
-        extra: Object.keys(table).filter((id) => !pool.has(id)),
-    })
+    const missingOf = (has: (id: string) => boolean): string[] => [...pool].filter((id) => !has(id))
     return {
         poolSize: pool.size,
-        roles: gapOf(GENERAL_ROLES),
-        position: gapOf(POSITION_ROLE_BY_ID as unknown as Record<string, unknown>),
+        roles: {
+            missing: missingOf((id) => !!GENERAL_ROLES[id]),
+            extra: Object.keys(GENERAL_ROLES).filter((id) => !pool.has(id)),
+        },
+        position: {
+            missing: missingOf((id) => !!(POSITION_ROLE_BY_ID[id] ?? GENERAL_ROLES[id]?.[0])),
+            extra: Object.keys(POSITION_ROLE_BY_ID).filter((id) => !pool.has(id)),
+        },
     }
 }
