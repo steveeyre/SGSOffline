@@ -42,7 +42,7 @@
 
 可选搜索（默认按 `ai-config.ts` 的开关）：
 
-- `aiChooseUnit`（`ai-mcts.ts`）：用 `initAiMcts` 注入引擎依赖的根搜索，含 `sampleWorld` / `expectimaxRollout` / `finishRespond` 等；
+- `aiChooseUnit`（`ai-sim.ts`）：用 `initAiMcts` 注入引擎依赖的根搜索，含 `sampleWorld` / `expectimaxRollout` / `finishRespond` 等；
 - `ai-pimc.ts`：宏动作推演（`MACRO_KINDS` / `pickMacroReps` / `macroBudget` / `macroScore`）；
 - `ai-ismcts.ts`：`ismcts` 信息集搜索入口。
 
@@ -77,7 +77,7 @@
 | 出牌顺序 | `local-ai-play-candidates.ts` + `ai-policy.ts`：`estimateAction` / `choosePlan` | [ai-play-scoring.md](ai-play-scoring.md) |
 | 留牌 / 弃牌 | `ai-keep.ts` + `ai-keep-context.ts` | [ai-keep-tendency.md](ai-keep-tendency.md) |
 | 响应 / 技能 | `ai-respond-*.ts` / `ai-skill*.ts` | 对应武将的 `_checks` 断言 |
-| 搜索强度 | `ai-mcts.ts` / `ai-pimc.ts` + `ai-config.ts` | [test-selfplay.md](test-selfplay.md) |
+| 搜索强度 | `ai-sim.ts` / `ai-pimc.ts` + `ai-config.ts` | [test-selfplay.md](test-selfplay.md) |
 
 改动后的验证顺序：`npm run check`（AI 断言在 `_checks-ai`）→ `check:selfplay:fast`（看 `hashAgg` 是否变化与失败数）→ 涉及强弱判断时再做 `check:swing` 成对 A/B。只调常数不改判据时，`hashAgg` 应当不变。
 

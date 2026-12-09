@@ -1,9 +1,14 @@
 /**
- * 前瞻推演：采样世界、对手响应节点、ISMCTS 根搜索。
+ * 前瞻推演基座：采样世界、对手响应节点、rollout 与 expectimax，以及 ISMCTS 根搜索。
  *
  * 这里只做「假装打一步再算分」，不改变真实对局；推演期间对审计、补丁、
  * 随机游标、trace 的静音与恢复由调用方（local-ai）通过注入实现，这样本模块
  * 不反向依赖 local-ai 的模块级可变状态。
+ *
+ * 名字：原文件名是 `ai-mcts.ts`，但内容早已不止 MCTS（类型基座 + 注入 +
+ * 克隆 + 采样 + rollout + expectimax 都在这里，真正的 ISMCTS 树在 `ai-ismcts.ts`）。
+ * 2026-12-09 改名 `ai-sim.ts`（审计 §4.2），导入路径全部同步；历史 `CHANGELOG`
+ * 与 `docs/log/` 里的 `ai-mcts.ts` 是当时的文件名，保留不改。
  */
 import {
     ActionUnitType,

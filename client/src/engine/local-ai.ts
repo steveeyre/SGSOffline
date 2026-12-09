@@ -81,10 +81,10 @@ import {
     aiChooseUnit, applyPlayAction, applyRespondPatches, distanceTo, expectimaxRollout, finishRespond,
     initAiMcts, ismctsSearch, pickDirection, respondKeyOf, rolloutAction, rolloutNegate, rolloutRespond,
     sampleWorld, spareDraws, stealSlotOf, withSampledWorld,
-} from './ai-mcts'
-import type { AiTraceSnapshot, CollectedPlayOption, PlayAction } from './ai-mcts'
-export { cloneGameState } from './ai-mcts'
-export type { PlayAction } from './ai-mcts'
+} from './ai-sim'
+import type { AiTraceSnapshot, CollectedPlayOption, PlayAction } from './ai-sim'
+export { cloneGameState } from './ai-sim'
+export type { PlayAction } from './ai-sim'
 export type { DraftScore, RivalPickPrediction, PickYieldDecision }
 export { draftScore, predictRivalPick, coreScoreOf, decidePickYield, aiDraft }
 export type { KeepContext }

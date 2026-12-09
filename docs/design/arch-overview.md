@@ -53,7 +53,7 @@ SGSOffline/
 | `rng.ts` | 可复现的随机数与种子 |
 | `local-match.ts` | 统率三军建局、选将/部署入口 |
 | `local-dispatch.ts` | 单机对局调度：人类操作、AI 推进节奏、日志记录 |
-| `local-ai.ts` | 规则 AI 主入口 `aiAct`（推进顺序、无懈窗口、响应与弃牌）。出牌阶段拆到 `local-ai-play.ts`（`aiPlayOne`）、`local-ai-play-candidates.ts`（候选）、`local-ai-play-tail.ts`（收尾）；选将评分在 `ai-draft.ts`，手牌保留价值在 `ai-keep-context.ts`，前瞻推演在 `ai-mcts.ts` |
+| `local-ai.ts` | 规则 AI 主入口 `aiAct`（推进顺序、无懈窗口、响应与弃牌）。出牌阶段拆到 `local-ai-play.ts`（`aiPlayOne`）、`local-ai-play-candidates.ts`（候选）、`local-ai-play-tail.ts`（收尾）；选将评分在 `ai-draft.ts`，手牌保留价值在 `ai-keep-context.ts`，前瞻推演在 `ai-sim.ts` |
 | `match-log.ts` / `review.ts` | 对局日志、决策快照与复盘 ID |
 | `position-roles.ts` / `position-score.ts` | 位置职责与部署评分（能力向量 = 定位基础值 + 体力 + 技能关键词 + `GENERAL_TRAIT_ADJUST` 武将级修正表）；出杀次数限制只对「当前回合角色自己的出牌阶段」生效 |
 | `general-archetypes.ts` | 武将流派（乱斗池全覆盖，8 大类 / 29 子流派 + 一人多值的副标签）：引擎、AI 与界面共用的分类口径 |
@@ -63,7 +63,7 @@ SGSOffline/
 规则 AI 的分层模块：
 
 - `ai-policy.ts`：出牌基础分与动态修正分
-- `ai-mcts.ts`：前瞻推演（采样世界、对手响应节点、ISMCTS 根搜索）。推演要对真实 AI 做「假装打一步」，所以 `isEnemy` / `pickDodge` / `aiAct` / `aiRespond` / `aiPlayOne` / 引擎响应入口以及 trace 快照与推演计数器，全部由 `local-ai` 用 `initAiMcts()` 注入，模块不反向持有 `local-ai` 的模块级可变状态
+- `ai-sim.ts`：前瞻推演（采样世界、对手响应节点、ISMCTS 根搜索）。推演要对真实 AI 做「假装打一步」，所以 `isEnemy` / `pickDodge` / `aiAct` / `aiRespond` / `aiPlayOne` / 引擎响应入口以及 trace 快照与推演计数器，全部由 `local-ai` 用 `initAiMcts()` 注入，模块不反向持有 `local-ai` 的模块级可变状态
 - `ai-draft.ts`：选将评分（`draftScore` / `predictRivalPick` / `coreScoreOf` / `decidePickYield` / `aiDraft`）
 - `ai-keep-context.ts`：手牌保留价值（`KeepContext` / `buildKeepContext` / `keepValue` 及其上下文修正）
 - `ai-memory.ts`：只基于公开信息的对手手牌推断（`hand-tendency.ts` 提供出牌倾向）

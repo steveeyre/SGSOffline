@@ -82,8 +82,8 @@ import {
     aiChooseUnit, applyPlayAction, applyRespondPatches, distanceTo, expectimaxRollout, finishRespond,
     initAiMcts, ismctsSearch, pickDirection, respondKeyOf, rolloutAction, rolloutNegate, rolloutRespond,
     sampleWorld, spareDraws, stealSlotOf, withSampledWorld,
-} from './ai-mcts'
-import type { PlayAction } from './ai-mcts'
+} from './ai-sim'
+import type { PlayAction } from './ai-sim'
 import './local-ai-play-tail'
 import { borrowSwordPairOk } from './legal-actions'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'

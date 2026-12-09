@@ -3,7 +3,7 @@
  * ESM 的 import 绑定只读，两个文件都要「写」的 let 不能各自持有，
  * 统一收在这个对象里：谁都能赋值，仍是同一份真值。
  */
-import type { CollectedPlayOption } from './ai-mcts'
+import type { CollectedPlayOption } from './ai-sim'
 import type {
     DiscardTrace,
     DraftTrace,

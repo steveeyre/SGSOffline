@@ -14,7 +14,7 @@ import { dealDamage } from '../../../src/engine/game-actions/damage'
 import { isSlashCard, isStabSlash } from '../../../src/engine/card-utils'
 import { checkGameOver, isSlashLikeCard } from '../../../src/engine/game-state'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../../src/engine/local-match'
-import { aiChooseUnit } from '../../../src/engine/ai-mcts'
+import { aiChooseUnit } from '../../../src/engine/ai-sim'
 import { chooseActionUnit } from '../../../src/engine/turn-manager'
 import {
     applyDrawPhaseHooks,

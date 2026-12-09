@@ -81,8 +81,8 @@ import {
     aiChooseUnit, applyPlayAction, applyRespondPatches, distanceTo, expectimaxRollout, finishRespond,
     initAiMcts, ismctsSearch, pickDirection, respondKeyOf, rolloutAction, rolloutNegate, rolloutRespond,
     sampleWorld, spareDraws, stealSlotOf, withSampledWorld,
-} from './ai-mcts'
-import type { PlayAction } from './ai-mcts'
+} from './ai-sim'
+import type { PlayAction } from './ai-sim'
 import { quoteVirtualUse } from './legal-actions'
 import { generalHasSkillMaybe as knowsSkill, skillBlockedReason, skillKingdomAllowed } from './skill-state'
 import './pending-context'

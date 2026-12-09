@@ -81,8 +81,8 @@ import {
     aiChooseUnit, applyPlayAction, applyRespondPatches, distanceTo, expectimaxRollout, finishRespond,
     initAiMcts, ismctsSearch, pickDirection, respondKeyOf, rolloutAction, rolloutNegate, rolloutRespond,
     sampleWorld, spareDraws, stealSlotOf, withSampledWorld,
-} from './ai-mcts'
-import type { AiTraceSnapshot, CollectedPlayOption, PlayAction } from './ai-mcts'
+} from './ai-sim'
+import type { AiTraceSnapshot, CollectedPlayOption, PlayAction } from './ai-sim'
 import { playTail } from './local-ai-play-tail'
 import { playCandidates } from './local-ai-play-candidates'
 import { borrowSwordPairOk, ENGINE_TARGET_TRICKS, cardUseInfo, quoteVirtualUse, skillUseInfo, slashQuota, usableCardIds, zhichiImmuneNow } from './legal-actions'

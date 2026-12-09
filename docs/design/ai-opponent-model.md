@@ -159,7 +159,7 @@ P(闪得住) = physical + (union − physical) × willingness     // 倾国 0.6�
   - 弃无懈：无懈 +0.4，并对闪 +0.2、桃 +0.15、杀 +0.1（“牌很好”的外溢）
   - 弃闪：闪 +0.35、桃 +0.1
 - 同一个乘子既进 `guessHand` 的 `odds`，也进 `ai-determinize` 的发牌权重：估计与采样始终是同一个模型。
-- 台账随 `ai-mcts` 的世界克隆一起携带（`exportSurplus / importSurplus`），断点续局不落盘（影响面只有一个窗口）。
+- 台账随 `ai-sim` 的世界克隆一起携带（`exportSurplus / importSurplus`），断点续局不落盘（影响面只有一个窗口）。
 
 ## 6. 团队共享资源
 
