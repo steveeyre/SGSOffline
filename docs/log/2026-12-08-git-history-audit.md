@@ -344,6 +344,39 @@ loader 独有的 33 个接在其后），`index.ts` 只写一行 `import './skil
 `client/.batch/check-tier3-final.txt`）；`check:selfplay:fast` 20 局的 `hashAgg` 与档 2 完全相同
 （`8b2ef92c5dc717ef`，暖 12 / 冷 8），说明求值顺序调整没有改变任何一局的走向。
 
+## 11. 执行记录（2026-12-09，档 4 实验开关毕业机制）
+
+分支 `refactor/tier3`（沿用，档 4 不再单开分支）。
+
+**清点结果**（34 个 `ExperimentName`，逐一核对读取点与 `checks/`、`scripts/` 的引用）：
+
+| 类别 | 数量 | 说明 |
+|---|---|---|
+| 默认开启（进产品行为） | 12 | `decline_determinize`、`keep_skill_model`、`keep_duplicate_decay`、`gift_need_model`、`teach_values`、`ganning_qixi_targets`、`ssx_jieyin`、`macro_pimc`、`macro_rep_topk`、`macro_focus`、`respond_rollout`、`negate_rollout` |
+| 默认关闭、但检查/批跑会打开（真在做 A/B） | 9 | `play_rollout`、`value_prior`、`peach_rollout`、`macro_pimc_deep`、`opponent_expectimax`、`ismcts_root`、`kill_expectimax`、`leaf_features`、`macro_sequential` |
+| **默认关闭、且从未被任何检查打开（空开关）** | **12** | `steal_slot_by_value`、`hand_pressure_slack`、`belief_determinize`、`known_top_determinize`、`rejection_determinize`、`opponent_worst`、`opponent_conservative`、`damage_appetite`、`aoe_team_value`、`huanggai_kurou_safety`、`huanggai_kurou_more`、`value_net` |
+| 只记计数、不是开关 | 1 | `kill_search_admit`（`noteExperiment` 命中计数；一度被我判成死名字，`tsc` 当场拦下，已还原） |
+
+**落地的机制**（这是审计说的「无毕业机制」的补丁）：
+
+- `src/engine/ai-experiment-graduation.ts`：`UNEXERCISED_EXPERIMENTS` 待删清单，12 项都带读取点位置。
+- `checks/engine/_ai-experiments-check.ts`（新增切片，已进 `checks-manifest.json`）三条断言：
+  ① 每个 `ExperimentName` 必须有读取点（开关或计数）；② 空开关集合必须**恰好等于**待删清单
+  （新开一个没人测的开关会红）；③ 待删清单里的项必须仍然成立（删完要划掉，防止表与代码脱节）。
+- `ai-strength-roadmap.md` §6 补一条纪律：开关必须登记证据，否则进待删清单。
+
+**为什么今晚不改默认值**：`--fast` 与竞技场本来就关掉 5 个搜索开关（`macro_pimc` / `play_rollout` /
+`value_prior` / `respond_rollout` / `negate_rollout`，见 `_audit.ts` 的 `FAST_OFF`）。把默认值改掉属于
+强度决策，必须成对 A/B；而 roadmap §2 的「改写率 0%」是在 fast 关闭态下测的 trace，不能直接当成
+「关掉更优」的证据。所以这一步只把「没人测」变成会红的检查，不碰强弱。
+
+**下一步（可执行）**：按待删清单逐项删——删掉 `experimentOn(...)` 守卫与它守护的分支、从
+`ExperimentName` 与清单里去掉名字；每删一项，`check:selfplay:fast` 的 `hashAgg` 必须不变
+（默认关闭的分支删掉，行为本来就不该变）。12 项一次做完比分 12 次提交更好核对。
+
+**验证**：`tsc -p client --noEmit` 通过；`_ai-experiments-check` 四条断言全绿；
+`npm run check` 仍只有那 10 项谋弈。
+
 ## 相关文档
 
 - 当前结构与分层口径：[arch-overview.md](../design/arch-overview.md)
