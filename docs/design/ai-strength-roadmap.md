@@ -123,7 +123,8 @@
 - **开关必须先登记证据**：新增一个默认关闭的 `ExperimentName`，要么在 30 天内出现在 `checks/` 或
   `scripts/` 的某次开/关里（= 真在做 A/B），要么进 `src/engine/ai-experiment-graduation.ts` 的
   `UNEXERCISED_EXPERIMENTS` 待删清单。两者都不做，`_ai-experiments-check` 会直接红——
-  这条是用来防「开关越堆越多、一半从没被打开过」的（2026-12-09 已清点出 12 个）。
+  这条是用来防「开关越堆越多、一半从没被打开过」的（2026-12-09 清点出 12 个，已全部删除，
+  清单现在是空的；再红就说明有新开关没登记证据）。
 
 ---
 

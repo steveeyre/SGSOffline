@@ -8,7 +8,7 @@
 import { BasicCardName, Card, GameState, TrickCardName } from 'sgsoffline-shared'
 import { isSlashCard } from './card-utils'
 import { experimentOn } from './ai-variant'
-import { knownDeckTop } from './ai-memory'
+import { guessHand } from './ai-memory'
 import { focusMargin } from './ai-taunt'
 import { declineOf, surplusWeightOf } from './public-events'
 import { cardTendencyKind, cardTendencyWeight, handTendencyOf, NEUTRAL_HAND_TENDENCY, SURPLUS_BOOST, type HandTendency } from './hand-tendency'
@@ -41,9 +41,7 @@ export function determinizeUnknown(
     const ownFaction = state.players[perspective]?.faction
     if (!ownFaction) return
     const evidenceEnabled = experimentOn(ownFaction, 'decline_determinize', true)
-    // 已知牌堆顶（观星/恂恂）与拒绝采样都是行为改动，默认关闭，按补丁 A/B 打开
-    const knownTop = experimentOn(ownFaction, 'known_top_determinize') ? knownDeckTop(state) : []
-    const rejection = experimentOn(ownFaction, 'rejection_determinize')
+    // 已知牌堆顶与拒绝采样两个开关从没有 A/B 证据，已删除；定牌只按“无已知顶牌”口径走
     const pool: Card[] = [...state.deck]
     const refill: Array<{ index: number; count: number; evidence: DeclineEvidence }> = []
     state.generals.forEach((g, index) => {
@@ -61,12 +59,6 @@ export function determinizeUnknown(
                 : NEUTRAL_DECLINE_EVIDENCE,
         })
     })
-    // 已知牌先从牌池里取出：它们不能出现在对手暗牌里，最后按原顺序放回堆顶
-    const hoisted: Card[] = []
-    for (const id of knownTop) {
-        const at = pool.findIndex((card) => card.id === id)
-        if (at >= 0) hoisted.push(pool.splice(at, 1)[0])
-    }
     const rand = localRandom(seed)
     for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(rand() * (i + 1))
@@ -74,14 +66,13 @@ export function determinizeUnknown(
         pool[i] = pool[j]
         pool[j] = tmp
     }
-    const belief = forceBelief || experimentOn(ownFaction, 'belief_determinize')
+    const belief = forceBelief
     if (belief) {
         // 公开历史一致性：除「没出闪/杀/桃」之外，还包括火攻展示、五谷挑选、反间、
         // 裸衣、智慧、伪溃、破竹等亮出过的明牌归属
         const knownForRefill = refill.map(({ index }) => knownIds[index] ?? new Set<string>())
         const evidenceForRefill = refill.map(({ evidence }) => evidence)
-        // 同一份洗好的牌池最多重发 REJECTION_ATTEMPTS 次，直到不再出现
-        // 「公开证据说几乎不可能有、却仍发到手里」的牌；次数固定，保证同种子确定性
+        // 按公开证据的一份洗好的牌池重发一次；重发（拒绝采样）从没有 A/B 证据，已删除
         const dealOnce = (): { hands: Card[][]; deck: Card[]; violations: PublicViolations } => {
             const working = [...pool]
             const hands: Card[][] = refill.map(() => [])
@@ -94,20 +85,9 @@ export function determinizeUnknown(
             })
             return { hands, deck: working, violations: publicViolations(hands, knownForRefill, evidenceForRefill) }
         }
-        let dealt = dealOnce()
-        let attempts = 1
-        if (rejection) {
-            while (attempts < REJECTION_ATTEMPTS && dealt.violations.total > 0) {
-                dealt = dealOnce()
-                attempts++
-            }
-            determinizeStats.worlds++
-            determinizeStats.attempts += attempts
-            determinizeStats.violations += dealt.violations.total
-            if (attempts > 1) determinizeStats.repaired++
-        }
+        const dealt = dealOnce()
         refill.forEach(({ index }, i) => state.generals[index].hand.push(...dealt.hands[i]))
-        state.deck = [...hoisted, ...dealt.deck]
+        state.deck = [...dealt.deck]
         return
     }
     if (refill.some(({ evidence }) => hasDeclineEvidence(evidence))) {
@@ -121,7 +101,7 @@ export function determinizeUnknown(
                     drawByTendency(state, index, pool, NEUTRAL_HAND_TENDENCY, evidence, rand))
             }
         }
-        state.deck = [...hoisted, ...pool]
+        state.deck = [...pool]
         return
     }
     let at = 0
@@ -130,15 +110,13 @@ export function determinizeUnknown(
         state.generals[index].hand.push(...cards)
         at += cards.length
     }
-    state.deck = [...hoisted, ...pool.slice(at)]
+    state.deck = [...pool.slice(at)]
 }
 
 type DeclineEvidence = { slash: number; dodge: number; peach: number }
 
-/** 拒绝采样：证据里出现概率 ≤ 该值视为矛盾，触发重发 */
+/** 证据里出现概率 ≤ 该值视为矛盾（留牌倾向估计用它判「几乎不会有」） */
 const REJECTION_EVIDENCE_CUTOFF = 0.3
-/** 最多重发次数（固定值，保证同种子确定性） */
-const REJECTION_ATTEMPTS = 3
 
 const NEUTRAL_DECLINE_EVIDENCE: DeclineEvidence = { slash: 1, dodge: 1, peach: 1 }
 

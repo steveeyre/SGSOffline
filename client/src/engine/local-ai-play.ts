@@ -318,21 +318,16 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 先手方拿二连，资源前置更激进；后手方四连，前期收敛保留
     const aiFaction = state.players[playerId]?.faction
     const aggressive = state.roundState?.firstMover === aiFaction
-    const useDamageAppetite = experimentOn(aiFaction, 'damage_appetite')
     // 斩杀期望：把“能杀”折成“真能杀掉”（闪/防具 → 桃救 → 无懈），默认关闭
     const useKillExpectimax = experimentOn(aiFaction, 'kill_expectimax')
     const killExpectimaxTarget = (targetIndex: number, block: number): number => {
         noteExperiment('kill_expectimax')
         return responseOdds(state, playerId, targetIndex, { block }).land
     }
-    const useTeamAoe = experimentOn(aiFaction, 'aoe_team_value')
     // 对手响应节点：根动作之后显式展开「响应 / 放弃」两支，默认关闭
     const useOpponentExpectimax = experimentOn(aiFaction, 'opponent_expectimax')
-    const opponentModel: OpponentModel = experimentOn(aiFaction, 'opponent_worst')
-        ? 'worst'
-        : experimentOn(aiFaction, 'opponent_conservative')
-            ? 'conservative'
-            : 'average'
+    // 对手模型固定用平均（原 opponent_worst / opponent_conservative 两个开关从没有 A/B 证据，已删除）
+    const opponentModel: OpponentModel = 'average'
     // ISMCTS 原型：主回合出牌用信息集树代替 PIMC，默认关闭
     const useIsmcts = experimentOn(aiFaction, 'ismcts_root')
     const useNeedGift = experimentOn(aiFaction, 'gift_need_model', true)
@@ -500,32 +495,12 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 }
             }
         } else {
-            // 主帅阵亡直接输，苦肉只在满血且手牌见底时换牌；前锋可放宽到 3 张手牌。
-            const tunedSafety = experimentOn(active.faction, 'huanggai_kurou_safety')
-            const tunedMore = experimentOn(active.faction, 'huanggai_kurou_more')
-            const legacyKurou = active.hp > 2 && hand.length <= 2 && !hand.some(isPeach)
-            let kurouOk = legacyKurou
-            if (active.seatRole === SeatRole.COMMANDER && tunedSafety) {
-                kurouOk = active.hp >= active.maxHp && hand.length <= 2 && !hand.some(isPeach)
-            } else if (active.seatRole !== SeatRole.COMMANDER && tunedMore) {
-                kurouOk = active.hp > 2 && hand.length <= 3 && !hand.some(isPeach)
-            }
-            if (kurouOk !== legacyKurou) {
-                if (active.seatRole === SeatRole.COMMANDER && tunedSafety) noteExperiment('huanggai_kurou_safety')
-                if (active.seatRole !== SeatRole.COMMANDER && tunedMore) noteExperiment('huanggai_kurou_more')
-            }
+            // 主帅阵亡直接输，苦肉只在满血且手牌见底时换牌。
+            // 两档放宽（huanggai_kurou_safety / huanggai_kurou_more）从没有 A/B 证据，已删除。
+            const kurouOk = active.hp > 2 && hand.length <= 2 && !hand.some(isPeach)
             if (kurouOk) {
                 offer('skill:kurou', 60 + (hand.length === 0 ? 8 : 0), ['value'],
-                    () => {
-                        const used = useSkill('huanggai_kurou')
-                        if (used && active.seatRole === SeatRole.COMMANDER && tunedSafety) {
-                            noteExperiment('huanggai_kurou_safety')
-                        }
-                        if (used && active.seatRole !== SeatRole.COMMANDER && tunedMore) {
-                            noteExperiment('huanggai_kurou_more')
-                        }
-                        return used
-                    })
+                    () => useSkill('huanggai_kurou'))
             }
         }
     }
@@ -2169,7 +2144,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         offer, slashesInHand, wineCard: wineCard!, wineReady,
         inRangeFoes, canAttack, xianzhenBlocked, slashFoes,
         avoidKillIndex, lethalOf, killTarget, aggressive,
-        useDamageAppetite, useKillExpectimax, killExpectimaxTarget, useTeamAoe,
+        useKillExpectimax, killExpectimaxTarget,
         tempo, peaches, dodges, danger,
         terms, dodgeRisk, focusBias, wantsChainFirst,
         chainRecastPending, cyclePending, backfire, disruptFoe,

@@ -143,7 +143,7 @@ export function enemyTargetScore(state: GameState, g: GeneralView): number {
  * 黑色【杀】对仁王盾无效，直接压到最低。
  */
 export function slashTargetValue(
-    state: GameState, g: GeneralView, slash?: Card, damage = 1, appetite = false,
+    state: GameState, g: GeneralView, slash?: Card, damage = 1,
 ): number {
     if (slash && g.equip.armor?.name === EquipmentCardName.NIOH_SHIELD && isBlackCard(slash)) return -100
     let score = enemyTargetScore(state, g)
@@ -155,17 +155,9 @@ export function slashTargetValue(
     else if (g.hp === 2) score += 10
     if (g.equip.armor?.name === EquipmentCardName.EIGHT_TRIGRAMS) score -= 5
     if (g.hp > damage) {
-        if (appetite) {
-            // 卖血将、体力高于自身最佳线的目标：这一下对他们未必是损失
-            const source = state.generals[state.activeGeneralIndex]
-            score += damageSeverity(g, {
-                state, source, card: slash,
-                amount: damage,
-                nature: slash ? slashNature(slash) : 'normal',
-            }) - 14
-        } else {
-            score -= damageBackfire(g)
-        }
+        // 卖血将的“这一下未必是损失”模型（原 appetite 分支）从没有 A/B 证据，已删除；
+        // 仍按 backfire 口径扣分
+        score -= damageBackfire(g)
     }
     // 属性【杀】命中横置目标会把同点数伤害传导给所有横置角色，按敌我净收益加权
     if (slash && g.chained && damage > 0) {

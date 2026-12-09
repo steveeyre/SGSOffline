@@ -377,6 +377,41 @@ loader 独有的 33 个接在其后），`index.ts` 只写一行 `import './skil
 **验证**：`tsc -p client --noEmit` 通过；`_ai-experiments-check` 四条断言全绿；
 `npm run check` 仍只有那 10 项谋弈。
 
+## 12. 执行记录（2026-12-09，档 4 收尾：删掉 12 个空开关）
+
+分支 `refactor/tier3`（档 4 第二笔）。按上节清单逐项删除，**不碰任何默认开启的开关**。
+
+**删了什么**（每个开关都是「默认关闭 + `checks/`/`scripts/` 0 引用」，删掉的分支本来就不执行）：
+
+| 开关 | 删除的守卫与分支 | 位置 |
+|---|---|---|
+| `steal_slot_by_value` | `stealSlotOf` 按装备价值挑槽位，回到「取第一件可偷装备」 | `ai-mcts.ts` |
+| `value_net` | 叶评估接学出来的胜率模型，回到 `ai-value.leafScore` | `ai-mcts.ts` |
+| `known_top_determinize` | 已知顶牌先从牌池取出、再放回堆顶 | `ai-determinize.ts` |
+| `belief_determinize` | 无条件走信念重发（`forceBelief` 保留） | `ai-determinize.ts` |
+| `rejection_determinize` | 同一牌池重发 ≤3 次的拒绝采样 | `ai-determinize.ts` |
+| `hand_pressure_slack` | 手牌离上限还有余量时抬高出牌门槛 | `local-ai-play-tail.ts` |
+| `huanggai_kurou_safety` / `huanggai_kurou_more` | 苦肉的两档放宽（主帅满血才算安全 / 前锋放宽到 3 张） | `local-ai-play.ts` |
+| `damage_appetite` | 伤害胃口：决斗排序权重、决斗反噬扣分、火攻严重度、酒杀否决、目标估值 | `local-ai-play.ts`、`local-ai-play-candidates.ts`、`ai-respond-helpers.ts` |
+| `aoe_team_value` | 逐目标判响应/免疫/卖血的群体锦囊估值，回到 `predictAoe` 净收益口径 | `local-ai-play-candidates.ts` |
+| `opponent_worst` / `opponent_conservative` | 对手模型只保留 `'average'` | `local-ai-play.ts` |
+
+**同时清掉的连带死物**：`ExperimentName` 从 34 项降到 22 项；`UNEXERCISED_EXPERIMENTS` 清空
+（清单的三条断言仍在跑，再出现空开关会红）；`slashTargetValue` 去掉永远为 `false` 的 `appetite` 形参；
+候选文件里失去用途的 `damageAppetite`/`damageSeverity`/`evaluateAoe` 导入。
+
+**一个必须记下来的坑**：`damage_appetite` 有一处是 `useDamageAppetite && damageAppetite(g) >= 0.5`
+——开关是**守卫**，不是分支。把它删成 `damageAppetite(g) >= 0.5` 会让「满血卖血将不打酒杀」的否决
+从「关闭」变成「永远生效」，`hashAgg` 当场从 `8b2ef92c5dc717ef` 变成 `4b76e9f522492b3e`（胜负与步数
+一模一样，只有终局牌面不同）。正确做法是**删掉整条否决**，而不是把守卫当成分支来展开。
+
+**验证**：`tsc -p client --noEmit` 通过；`npm run check` 仍只有那 10 项谋弈（`client/.batch/tier4b-check2.txt`）；
+`check:selfplay:fast` 20 局 `hashAgg = 8b2ef92c5dc717ef`（暖 12 / 冷 8 / maxSteps 534 / rejected 0，
+`client/.batch/tier4b-selfplay.txt`），与档 2 / 档 3 / 档 4 第一笔逐位相同 —— 12 个默认关闭的分支删干净了。
+
+**仍未处理（留着但已知）**：`determinizeStats` / `takeDeterminizeStats` 在拒绝采样删除后恒为零，
+`_batch-game.ts` 与 `batch-selfplay.mjs` 还在打印这份死仪表。
+
 ## 相关文档
 
 - 当前结构与分层口径：[arch-overview.md](../design/arch-overview.md)

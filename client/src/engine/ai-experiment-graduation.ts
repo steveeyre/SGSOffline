@@ -13,19 +13,10 @@
  * 从 `ExperimentName` 里去掉名字，然后跑 `npm run check` 与 `npm run check:selfplay:fast`
  * ——两次 `hashAgg` 必须完全相同（默认关闭的分支删掉，行为本来就不该变）。
  *
- * 下表是 2026-12-09 的快照，`file:line` 指当时的读取点，删除前请按名字重新定位。
+ * 现状（2026-12-09，档 4 第一批）：12 个空开关已全部删除，本表为空。
+ * 删掉的名字：steal_slot_by_value / value_net / belief_determinize / known_top_determinize /
+ * rejection_determinize / hand_pressure_slack / huanggai_kurou_safety / huanggai_kurou_more /
+ * damage_appetite / aoe_team_value / opponent_worst / opponent_conservative。
+ * 若检查再次报出空开关，说明有新加的开关没登记证据 —— 按上面的口径补进本表。
  */
-export const UNEXERCISED_EXPERIMENTS: Readonly<Record<string, string>> = {
-    steal_slot_by_value: 'ai-mcts.ts:192（守 stealSlotOf 的取牌估值）',
-    hand_pressure_slack: 'local-ai-play-tail.ts:829（守手牌压力阈值）',
-    belief_determinize: 'ai-determinize.ts:77（守信念定牌的额外分支）',
-    known_top_determinize: 'ai-determinize.ts:45（守已知顶牌定牌）',
-    rejection_determinize: 'ai-determinize.ts:46（守被拒绝响应的定牌）',
-    opponent_worst: 'local-ai-play.ts:331（对手模型 worst）',
-    opponent_conservative: 'local-ai-play.ts:333（对手模型 conservative）',
-    damage_appetite: 'local-ai-play.ts:321（守伤害胃口评分）',
-    aoe_team_value: 'local-ai-play.ts:328（守群体锦囊的队友价值）',
-    huanggai_kurou_safety: 'local-ai-play.ts:504（苦肉：主帅安全线）',
-    huanggai_kurou_more: 'local-ai-play.ts:505（苦肉：前锋放宽线）',
-    value_net: 'ai-mcts.ts:384（叶评估接神经网络）',
-}
+export const UNEXERCISED_EXPERIMENTS: Readonly<Record<string, string>> = {}
