@@ -6,7 +6,7 @@ import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { cardKeepValue, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, expAliveIdx, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
 import { dealDamage, removeCardFromHandOrEquip } from '../damage'
-import { C2S_Respond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
+import { IntentRespond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { expChenqingSave } from './shared'
 import { getAttackRange, getHandLimit } from '../../game-state'
 import { getGeneralById } from '../../generals'
@@ -20,7 +20,7 @@ import { handleUseCardImpl } from '../card-use'
 import { markBasicUsed, resolveJueweiRepeat, useVirtualSlash, virtualSlashTargetIndices } from '../card-play-tail'
 import { noteExpansionCardUsed } from '../expansion-cards'
 import { askPickCard, expDrawTo } from '../responses/shared'
-import { BasicCardName, C2S_UseCard, EquipSlot, TrickCardName, TrickType } from 'sgsoffline-shared'
+import { BasicCardName, IntentUseCard, EquipSlot, TrickCardName, TrickType } from 'sgsoffline-shared'
 export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|caiwenji_sp_chenqing_discard': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
@@ -69,7 +69,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             const moshiUse = handleUseCardImpl(state, general.playerId, {
                 cardId: card.id,
                 targetIndices: [selfIdx],
-            } as C2S_UseCard)
+            } as IntentUseCard)
             if (moshiUse && 'error' in moshiUse) {
                 addLog(state, `【${getGeneralName(general)}】【默识】${moshiUse.error}`)
             }
@@ -525,7 +525,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         handleUseCardImpl(state, general.playerId, {
             cardId: ctx.caiwenji_sp_moshi_cardId as string,
             targetIndices: [targetIdx as number],
-        } as C2S_UseCard)
+        } as IntentUseCard)
         pushNextMoshiStage(state, general, (ctx.moshiStage as number) ?? 0)
         return
     },
@@ -792,7 +792,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
 
 /** 竭缘（灵雎）：确认后选牌，攻击/防御两半共用；数值由 ctx.jieyuanDelta 给出（背水后为 2） */
 export function handleLingjuJieyuanPick(
-    state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond,
+    state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond,
 ): void {
     const action = data.action as string | undefined
     const ctx = pendingCtx(pending)

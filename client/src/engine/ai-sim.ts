@@ -1,9 +1,14 @@
 /**
- * 前瞻推演：采样世界、对手响应节点、ISMCTS 根搜索。
+ * 前瞻推演基座：采样世界、对手响应节点、rollout 与 expectimax，以及 ISMCTS 根搜索。
  *
  * 这里只做「假装打一步再算分」，不改变真实对局；推演期间对审计、补丁、
  * 随机游标、trace 的静音与恢复由调用方（local-ai）通过注入实现，这样本模块
  * 不反向依赖 local-ai 的模块级可变状态。
+ *
+ * 名字：原文件名是 `ai-mcts.ts`，但内容早已不止 MCTS（类型基座 + 注入 +
+ * 克隆 + 采样 + rollout + expectimax 都在这里，真正的 ISMCTS 树在 `ai-ismcts.ts`）。
+ * 2026-12-09 改名 `ai-sim.ts`（审计 §4.2），导入路径全部同步；历史 `CHANGELOG`
+ * 与 `docs/log/` 里的 `ai-mcts.ts` 是当时的文件名，保留不改。
  */
 import {
     ActionUnitType,
@@ -14,6 +19,7 @@ import {
     ResponseType,
     SeatRole,
     TurnPhase,
+    isSpireVariant,
 } from 'sgsoffline-shared'
 import { checkGameOver, getActiveGeneral, getAttackRange } from './game-state'
 import { chooseActionUnit } from './turn-manager'
@@ -38,11 +44,11 @@ import {
     type OpponentModel,
 } from './ai-pimc'
 import { ismcts, type IsmctsResult } from './ai-ismcts'
-import { leafScore, valueOf, winProbToScore } from './ai-value'
+import { leafScore } from './ai-value'
 import { exportDeckTop, exportMemory, guessHand, importDeckTop, importMemory } from './ai-memory'
 import { exportDeclines, exportSurplus, importDeclines, importSurplus } from './public-events'
 import { determinizeUnknown } from './ai-determinize'
-import { bestStealSlot, stealableEquipSlots } from './general-playbook'
+import { stealableEquipSlots } from './general-playbook'
 import type { ActionEstimate, PlanKind } from './ai-policy'
 
 export type GeneralView = GameState['generals'][number]
@@ -187,11 +193,8 @@ export function stealSlotOf(
     playerId: string,
     victim: GeneralView,
 ): EquipSlot | undefined {
-    const legacy = stealableEquipSlots(victim)[0]
-    if (!experimentOn(state.players[playerId]?.faction, 'steal_slot_by_value')) return legacy
-    const byValue = bestStealSlot(victim, deps.keepValue)
-    if (byValue !== legacy) noteExperiment('steal_slot_by_value')
-    return byValue
+    // 取第一件可偷的装备（按装备位顺序）；按价值挑槽位的实验从没有 A/B 证据，已删除
+    return stealableEquipSlots(victim)[0]
 }
 
 export function finishRespond(state: GameState, playerId: string, payload: Record<string, unknown>): boolean {
@@ -271,7 +274,7 @@ function aiChooseUnitRaw(state: GameState, playerId: string): boolean {
 
 export function aiChooseUnit(state: GameState, playerId: string): boolean {
     // 爬塔按存活座次逐个行动，没有统率三军的行动单元选择
-    if (state.roomId === 'roguelike') return false
+    if (isSpireVariant(state.variant)) return false
     const dc = beginDecision(state, playerId, 'unit')
     const progressed = aiChooseUnitRaw(state, playerId)
     if (progressed) {
@@ -378,14 +381,9 @@ function evaluateRollout(state: GameState, faction: Faction): number {
     const over = checkGameOver(state)
     if (over.over) return over.winnerFaction === faction ? 10000 : -10000
     // 叶节点评估统一交给 ai-value.leafScore；新增特征默认关闭，
-    // 打开后才是行为改动，用补丁 leaf_features 做成对 A/B
+    // 打开后才是行为改动，用补丁 leaf_features 做成对 A/B。
+    // 接学出来的胜率模型（原 value_net）从没有证据，已删除，叶分只走结构分。
     const features = experimentOn(faction, 'leaf_features')
-    if (experimentOn(faction, 'value_net')) {
-        // 学出来的胜率模型直接当叶评估：它回答「这个局面赢的概率」，
-        // 结构分回答「差多少血/牌」。两者量纲用 winProbToScore 统一到叶分。
-        // 打开前必须确认：训练集覆盖面与本对局一致，否则这是把偏差接进搜索
-        return winProbToScore(valueOf(state, faction))
-    }
     return leafScore(state, faction, { keepValue: deps.keepValue, equipValue: deps.equipCardValue },
         { endgame: features, tempo: features })
 }

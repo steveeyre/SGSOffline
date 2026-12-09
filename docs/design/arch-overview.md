@@ -45,7 +45,7 @@ SGSOffline/
 
 | 模块 | 职责 |
 |------|------|
-| `game-actions/` | 使用牌/技能、响应链、判定、伤害与濒死结算。`index.ts` 是入口调度与对外导出（2026-12-09 起只剩再导出、`SKILL_PACKAGE_DEPS` 注入表与 6 个逐技能收尾函数，共 527 行；拆分过程与事故见 [2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) §15、§34）——翦灭暂存色收在 `jianmie-colors.ts`（WeakMap 挂在对局对象上，既不是 `GameState` 字段也不是待响应上下文），响应表合并与重复登记检查收在 `response-assembly.ts`（`registerResponseTables` / `buildResponseTables` 必须运行时调用，模块体拼表会在 `responses/*` 环里读到 `undefined`），少数没有独立武将包的收尾函数收在 `skill-side-effects.ts`（新增技能请优先放进对应 `<武将>-skills.ts`），"处理器在别的模块"的登记集中在 `skill-wiring.ts`（2026-12-09 起，index 模块体里 45 条只引用外部实现的 `register*` / `init*` 调用也并入这里），只被注入使用的响应链小工具集中在 `respond-helpers.ts`；按主题分成八层：`skill-asks.ts`（确认/选目标/取牌询问，按体量切出的后半在 `skill-asks-branches.ts`）、`skill-hooks.ts`（回合与结算时点的 `maybe*`/`trigger*`）、`skill-response.ts`（技能自己的响应）、`skill-resolve.ts`（技能结算细则与虚拟牌使用）、`skill-use.ts`（发动入口与 `useCase`）、`respond.ts`（闪响应链、无懈窗口、选目标/选牌受理）、`card-play.ts`（使用卡牌入口与基本/锦囊/装备结算）、`skill-core.ts`（武将通用工具与通用判定）；依赖单向下行，只在同层内互相调用。技能包（`*-skills.ts`）在模块求值时往 `skill-registry` 登记；加载清单目前是**两处**——`skill-packs-load.ts`（旧包，由 15 个文件统一 import）与 `index.ts`（brawl28 之后新增的包），登记与依赖注入在 `skill-packages.ts`，三者与目录的一致性由 `checks/repo/_skill-packages-check.ts` 校验。「单一清单」尚未收敛，现状与代价见 [2026-12-08-git-history-audit.md](../log/2026-12-08-git-history-audit.md) §5.1；`damage.ts` 收 `dealDamage` 与伤害类钩子；`base.ts` 是公共底座（失去牌/回复体力等结算 + 牌查找、区域判定、势力座次等通用工具；`equipCountOf` / `reduceMaxHp` / `gainArmorPoints` / `AOE_VIRTUAL_TRICKS` 也收在这里；`skill-candidates.ts` 是它之上的小模块，只回答「虚拟锦囊 / 借刀现在能指到谁」，不算单独一层；`skill-primitives.ts` 收「塞一次选牌询问、取走区域里的一张牌」这类原子动作与共享选项表，位于 base 与 skill-asks 之间，技能包可以直接 import 而不成环；`stage-impls.ts` 收响应链各阶段被 Deps 注入的实现（修备/平鉴/旋丘/摄伏/灵枢/东虚/佐军）；`response-impls.ts` 收响应表要用、但实现上不属于表的结算小件（`CHENGQI_SELF_NAMES`、击力/先主/闪道/军功/惠民/割治的判定），从 index 搬出来是为了让 `responses/*` 不再回指 index）；`options.ts` 放**大部分**选项类技能第二阶段处理器（59 条，其余仍在 `index.ts`；依赖由 `index.ts` 注入，保持单向依赖）；`pindian.ts` 收**全部**拼点流程（发起、选牌提示、急辩/天辩/酣战前置、结算与各技能结果分支、AI 自动拼点），结算依赖由 `index.ts` 用 `initPindian` 注入，保持 index → pindian 单向；`responses/` 存放**全部**响应表，按武将流派分文件（特殊/辅助/牌差/菜刀/直伤/控制/防御），`shared.ts` 放跨流派共用的辅助。响应表的结算依赖直接指向真源模块（`skill-resolve` / `card-play` / `response-impls` 等），不再回指 `index`；装配是两段式——`index` 模块体只登记 `onGameActionsInit` 回调，`initGameActions()` 在 `createLocalMatch` / `checks/harness.ts` / 自对弈入口运行时执行，见 [2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) §13 |
+| `game-actions/` | 使用牌/技能、响应链、判定、伤害与濒死结算。`index.ts` 是入口调度与对外导出（2026-12-09 起只剩再导出、`SKILL_PACKAGE_DEPS` 注入表与 6 个逐技能收尾函数，共 527 行；拆分过程与事故见 [2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) §15、§34）——翦灭暂存色收在 `jianmie-colors.ts`（WeakMap 挂在对局对象上，既不是 `GameState` 字段也不是待响应上下文），响应表合并与重复登记检查收在 `response-assembly.ts`（`registerResponseTables` / `buildResponseTables` 必须运行时调用，模块体拼表会在 `responses/*` 环里读到 `undefined`），少数没有独立武将包的收尾函数收在 `skill-side-effects.ts`（新增技能请优先放进对应 `<武将>-skills.ts`），"处理器在别的模块"的登记集中在 `skill-wiring.ts`（2026-12-09 起，index 模块体里 45 条只引用外部实现的 `register*` / `init*` 调用也并入这里），只被注入使用的响应链小工具集中在 `respond-helpers.ts`；按主题分成八层：`skill-asks.ts`（确认/选目标/取牌询问，按体量切出的后半在 `skill-asks-branches.ts`）、`skill-hooks.ts`（回合与结算时点的 `maybe*`/`trigger*`）、`skill-response.ts`（技能自己的响应）、`skill-resolve.ts`（技能结算细则与虚拟牌使用）、`skill-use.ts`（发动入口与 `useCase`）、`respond.ts`（闪响应链、无懈窗口、选目标/选牌受理）、`card-play.ts`（使用卡牌入口与基本/锦囊/装备结算）、`skill-core.ts`（武将通用工具与通用判定）；依赖单向下行，只在同层内互相调用。技能包（`*-skills.ts`）在模块求值时往 `skill-registry` 登记；加载清单**只有一处**——`skill-packs-load.ts`（目录里每个包都在这里列一行，其他包文件只写一句 `import './skill-packs-load'`），需要回调注入的包再由 `skill-packages.ts` 统一 `init*Skills(deps)`；目录、清单、注入三者的关系由 `checks/repo/_skill-packages-check.ts` 守：目录里每个包都必须在唯一清单里、除清单外无人侧载、`init` 都被分发（收敛历史见 [2026-12-08-git-history-audit.md](../log/2026-12-08-git-history-audit.md) §9）。`damage.ts` 收 `dealDamage` 与伤害类钩子；`base.ts` 是公共底座（失去牌/回复体力等结算 + 牌查找、区域判定、势力座次等通用工具；`equipCountOf` / `reduceMaxHp` / `gainArmorPoints` / `AOE_VIRTUAL_TRICKS` 也收在这里；`skill-candidates.ts` 是它之上的小模块，只回答「虚拟锦囊 / 借刀现在能指到谁」，不算单独一层；`skill-primitives.ts` 收「塞一次选牌询问、取走区域里的一张牌」这类原子动作与共享选项表，位于 base 与 skill-asks 之间，技能包可以直接 import 而不成环；`stage-impls.ts` 收响应链各阶段被 Deps 注入的实现（修备/平鉴/旋丘/摄伏/灵枢/东虚/佐军）；`response-impls.ts` 收响应表要用、但实现上不属于表的结算小件（`CHENGQI_SELF_NAMES`、击力/先主/闪道/军功/惠民/割治的判定），从 index 搬出来是为了让 `responses/*` 不再回指 index）；`options.ts` 放**大部分**选项类技能第二阶段处理器（59 条，其余仍在 `index.ts`；依赖由 `index.ts` 注入，保持单向依赖）；`pindian.ts` 收**全部**拼点流程（发起、选牌提示、急辩/天辩/酣战前置、结算与各技能结果分支、AI 自动拼点），结算依赖由 `index.ts` 用 `initPindian` 注入，保持 index → pindian 单向；`responses/` 存放**全部**响应表，按武将流派分文件（特殊/辅助/牌差/菜刀/直伤/控制/防御），`shared.ts` 放跨流派共用的辅助。响应表的结算依赖直接指向真源模块（`skill-resolve` / `card-play` / `response-impls` 等），不再回指 `index`；装配是两段式——`index` 模块体只登记 `onGameActionsInit` 回调，`initGameActions()` 在 `createLocalMatch` / `checks/harness.ts` / 自对弈入口运行时执行，见 [2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) §13 |
 | `turn-manager.ts` | 回合阶段、弃牌、行动单元与响应队列推进 |
 | `game-state.ts` | 状态工具、距离、客户端视图（`toClientView`）与胜负判定 |
 | `generals.ts` / `general-meta.ts` / `general-playbook.ts` | 武将定义、定位与角色标签、技能专用决策手册 |
@@ -53,7 +53,7 @@ SGSOffline/
 | `rng.ts` | 可复现的随机数与种子 |
 | `local-match.ts` | 统率三军建局、选将/部署入口 |
 | `local-dispatch.ts` | 单机对局调度：人类操作、AI 推进节奏、日志记录 |
-| `local-ai.ts` | 规则 AI 主入口 `aiAct`（推进顺序、无懈窗口、响应与弃牌）。出牌阶段拆到 `local-ai-play.ts`（`aiPlayOne`）、`local-ai-play-candidates.ts`（候选）、`local-ai-play-tail.ts`（收尾）；选将评分在 `ai-draft.ts`，手牌保留价值在 `ai-keep-context.ts`，前瞻推演在 `ai-mcts.ts` |
+| `local-ai.ts` | 规则 AI 主入口 `aiAct`（推进顺序、无懈窗口、响应与弃牌）。出牌阶段拆到 `local-ai-play.ts`（`aiPlayOne`）、`local-ai-play-candidates.ts`（候选）、`local-ai-play-tail.ts`（收尾）；选将评分在 `ai-draft.ts`，手牌保留价值在 `ai-keep-context.ts`，前瞻推演在 `ai-sim.ts` |
 | `match-log.ts` / `review.ts` | 对局日志、决策快照与复盘 ID |
 | `position-roles.ts` / `position-score.ts` | 位置职责与部署评分（能力向量 = 定位基础值 + 体力 + 技能关键词 + `GENERAL_TRAIT_ADJUST` 武将级修正表）；出杀次数限制只对「当前回合角色自己的出牌阶段」生效 |
 | `general-archetypes.ts` | 武将流派（乱斗池全覆盖，8 大类 / 29 子流派 + 一人多值的副标签）：引擎、AI 与界面共用的分类口径 |
@@ -63,7 +63,7 @@ SGSOffline/
 规则 AI 的分层模块：
 
 - `ai-policy.ts`：出牌基础分与动态修正分
-- `ai-mcts.ts`：前瞻推演（采样世界、对手响应节点、ISMCTS 根搜索）。推演要对真实 AI 做「假装打一步」，所以 `isEnemy` / `pickDodge` / `aiAct` / `aiRespond` / `aiPlayOne` / 引擎响应入口以及 trace 快照与推演计数器，全部由 `local-ai` 用 `initAiMcts()` 注入，模块不反向持有 `local-ai` 的模块级可变状态
+- `ai-sim.ts`：前瞻推演（采样世界、对手响应节点、ISMCTS 根搜索）。推演要对真实 AI 做「假装打一步」，所以 `isEnemy` / `pickDodge` / `aiAct` / `aiRespond` / `aiPlayOne` / 引擎响应入口以及 trace 快照与推演计数器，全部由 `local-ai` 用 `initAiMcts()` 注入，模块不反向持有 `local-ai` 的模块级可变状态
 - `ai-draft.ts`：选将评分（`draftScore` / `predictRivalPick` / `coreScoreOf` / `decidePickYield` / `aiDraft`）
 - `ai-keep-context.ts`：手牌保留价值（`KeepContext` / `buildKeepContext` / `keepValue` 及其上下文修正）
 - `ai-memory.ts`：只基于公开信息的对手手牌推断（`hand-tendency.ts` 提供出牌倾向）
@@ -135,14 +135,14 @@ npm run check:ci
 
 检查脚本统一放在 `client/checks/`（`engine/` 与 `modes/` 分目录），断言与退出码交由 `checks/harness.ts` 的 `check` / `assert` / `finishChecks`，由 `scripts/run-engine-checks.mjs` 执行；改动规则后应先跑通再提交。
 
-对局日志保存在浏览器 localStorage（大厅可导出），包含每一步操作、决策快照、候选动作与得分，`review` / `audit` 脚本据此做离线分析。`client/scripts/audit/` 下的模型复盘脚本可选装 Ollama，只用于离线调参，不参与游戏运行。
+对局日志保存在浏览器 localStorage（大厅可导出），包含每一步操作、决策快照、候选动作与得分，`review` / `audit` 脚本据此做离线分析。`client/scripts/audit/` 只剩统计筛选（`screen`）、成对成座位 A/B（`ab`）与知识库三件套；原先「反事实重放 → 本地 Ollama 出假设 → 生成补丁」的 `review` / `apply` 已在 2026-12-09 删除（口径见 `docs/log/2026-12-08-git-history-audit.md` §5.2），假设生成改由 `selfplay:review` 的确定性失误分类承担。
 
 ## 七、约定
 
 - 新规则一律走「引擎校验 + 规则 AI 评分」两条路径，避免只改界面不改进引擎
 - 修改技能时同步更新对应的 `_checks` 用例（清单登记在 `client/checks-manifest.json`，不要再改 `package.json` 里的 check 长命令）
 - 新增武将时在 `general-archetypes.ts` 对应流派下补一行（`checks/engine/_archetypes-check.ts` 会核对人数、id、副标签合法性（含「有子流派的大类不许只写裸大类」）与主分类指纹；副标签写法见文件头注释，口径变更需同步 `EXPECTED` / `EXPECTED_EXTRA` / `PRIMARY_FINGERPRINT`。技能形态与标签口径不符的个例走 `position-score.ts` 的 `GENERAL_TRAIT_ADJUST`（武将级能力向量）与 `local-ai.ts` 的 `SKILL_SCORE`（武将评分；未登记的技能一律按 6 分算），改完重跑 `npm run report:strength`）
-- 新武将 / 分类改判时，`general-archetypes.ts` 的主分类与 `position-roles.ts` 的 `POSITION_ROLE_BY_ID` 要同步（两处口径不该分叉；刻意偏离时在定位表注释里写理由）。
+- 新武将 / 分类改判时，`general-archetypes.ts` 的主分类与 `general-meta.ts` 的 `GENERAL_ROLES` 要同步（两处口径不该分叉）。`position-roles.ts` 的 `POSITION_ROLE_BY_ID` 是**覆盖表**：布阵职责默认由 `GENERAL_ROLES` 主定位经 `LEGACY_ROLE_MAP` 派生，只有「坐位职责确实偏离派生」或「`GENERAL_ROLES` 缺主定位」时才加条目，并在行尾注明主定位 / 派生值 / 此处取值。
 - 新增「视为使用【无懈可击】」的替代响应，接入 `card-utils.ts` 的 `canRespondNegate` + `respond-batch.ts` 的 `handleNegateRespondImpl`，否则无懈窗口不会为它留着（穷途是现成范式）。
 - 不引入后端或联网依赖；单机可离线运行是 1.0 的硬性目标
 

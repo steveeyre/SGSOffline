@@ -4,7 +4,7 @@
  * 依赖方向：本文件不 import index；用到的 index 私有结算函数由 index.ts 在模块末尾
  * 通过 initDuelResponse 注入，保持 index → duel-response 单向（依赖方向守卫会检查）。
  */
-import { BasicCardName, C2S_Respond, Card, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
+import { BasicCardName, IntentRespond, Card, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
@@ -17,7 +17,7 @@ import { noteExpansionCardUsed } from './expansion-cards'
 /** 决斗响应用到的 index.ts 私有函数 */
 export interface DuelResponseDeps {
     applyZhendanRespond: (state: GameState, general: GeneralInstance, cardId: string | undefined, need: BasicCardName) => { error: string } | void
-    applyLingshuResponse: (state: GameState, general: GeneralInstance, data: C2S_Respond, need: BasicCardName) => { error: string } | void
+    applyLingshuResponse: (state: GameState, general: GeneralInstance, data: IntentRespond, need: BasicCardName) => { error: string } | void
     applyXuanzhuResponse: (state: GameState, general: GeneralInstance, cardId: string | undefined, label: string) => { error: string } | void
     startXiaofanResponse: (state: GameState, general: GeneralInstance, pending: PendingResponse, kind: 'dodge' | 'slash' | 'peach') => { error: string } | void
     triggerWujingDuelResolved: (state: GameState, userIdx: number, targetIdx: number) => void
@@ -41,7 +41,7 @@ export function handleDuelResponse(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond
+    data: IntentRespond
 ): { error: string } | void {
     const ctx = pendingCtx<Required<Pick<PendingContext, 'attacksReceived' | 'initiatorGeneralIndex' | 'requiredAttacks'>>>(pending)
     const initiator = state.generals[ctx.initiatorGeneralIndex]

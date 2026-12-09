@@ -26,8 +26,10 @@ import { maybeZhujunShanJujiang } from './new-brawl-skills'
 import { maybeZhangliaoMouTuxi } from './brawl9-skills'
 import { runCardGainHooks } from './card-gain-hooks'
 import { handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
+
+import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, IntentUseSkill, isSpireVariant } from 'sgsoffline-shared'
+
 import { kongchengBlocksTarget } from '../target-predicates'
-import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, C2S_UseSkill } from 'sgsoffline-shared'
 
 interface TrickCaseArgs {
     state: GameState
@@ -44,7 +46,7 @@ interface ConfirmCaseArgs {
     state: GameState
     targetGeneral: GeneralInstance
     pending: PendingResponse
-    data: C2S_Respond
+    data: IntentRespond
     ctx: PendingContext
     action: string | undefined
     name: string
@@ -53,7 +55,7 @@ interface ConfirmCaseArgs {
 interface SkillUseCaseArgs {
     state: GameState
     general: GeneralInstance
-    data: C2S_UseSkill
+    data: IntentUseSkill
     name: string
     targets: GeneralInstance[]
     cardIds: string[]
@@ -488,7 +490,7 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
 
     // 群体锦囊从使用者开始按逆时针结算；只有统率三军允许改选方向
     const fixedDirection = (state.mode !== undefined && state.mode !== GameMode.CLASSIC)
-        || state.roomId === 'roguelike'
+        || isSpireVariant(state.variant)
     const direction = fixedDirection
         ? 'counterclockwise'
         : ((extra?.direction as string) || 'counterclockwise')
@@ -689,7 +691,7 @@ export function tryAoeVirtualDodge(
     state: GameState,
     targetGeneral: GeneralInstance,
     action: string | undefined,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { handled?: boolean; error?: string } {
     if (!action) return {}
     if (action === 'zhendan') {
@@ -1065,7 +1067,7 @@ export function confirmDengzhiSujian(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -1333,7 +1335,7 @@ export function applyZhenshanResponse(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     if (!hasSkill(general, 'quancong_zhenshan')) return { error: '你没有【赈赡】' }
     if (pendingCtx(pending).unavoidable) return { error: '此【杀】不能被响应' }

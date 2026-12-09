@@ -10,7 +10,7 @@
  * 字段全部可选，不同 pending 各自只填自己关心的那几个。
  */
 import type {
-    C2S_UseCard,
+    IntentUseCard,
     Card,
     CardCategory,
     CardSuit,
@@ -32,7 +32,7 @@ export type PendingSkillOption = { action: string; label: string }
 
 /**
  * 设伏打断乱武 / 借刀后的续接描述。
- * 这两个入口没有可重放的 C2S_UseCard，只把结算所需编号带进 context。
+ * 这两个入口没有可重放的 IntentUseCard，只把结算所需编号带进 context。
  */
 export type ShefuResumeContext =
     | {
@@ -614,7 +614,7 @@ export type PendingContext = {
     /** 设伏：被响应那张牌的花色与类别（☆设伏按颜色 + 类别匹配，结算时原牌可能已不在原处） */
     shefuSuit?: CardSuit
     shefuCategory?: CardCategory
-    shefuUseData?: C2S_UseCard
+    shefuUseData?: IntentUseCard
     shefuUserId?: string
     shefuUserIndex?: number
     /** 设伏打断乱武 / 借刀后的续接描述（见 ShefuResumeContext） */

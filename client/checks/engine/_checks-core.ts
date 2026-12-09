@@ -9,7 +9,7 @@ import {
 import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit, getAttackRange, toClientView, addLog, maybeChunlaoPickup } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS, skillBaseId } from '../../src/engine/generals'
-import { POSITION_ROLE_BY_ID } from '../../src/engine/position-roles'
+import { POSITION_ROLE_BY_ID, hasPositionRoleSource } from '../../src/engine/position-roles'
 import { GENERAL_ROLES, rolesOf } from '../../src/engine/general-meta'
 import { archetypeOf } from '../../src/engine/general-archetypes'
 import { GENERAL_ARCHETYPE_LIST } from '../../src/engine/general-archetypes'
@@ -91,8 +91,8 @@ console.log('[乱斗池武将]')
     const missing = ids.filter((id) => !getGeneralById(id))
     check('池内武将均有定义', missing.length === 0, missing)
     check('池内无重复', new Set(ids).size === ids.length)
-    const unregistered = ids.filter((id) => !POSITION_ROLE_BY_ID[id])
-    check('池内武将均有定位', unregistered.length === 0, unregistered)
+    const unregistered = ids.filter((id) => !hasPositionRoleSource(id))
+    check('池内武将均有定位来源', unregistered.length === 0, unregistered)
     check('界版已替换乱斗池旧版',
         ids.includes('jushou_jie') && ids.includes('lusu_jie') && ids.includes('guanyu_jie'))
     check('乱斗池使用界乐进 / 界诸葛恪',
@@ -118,8 +118,8 @@ console.log('[统率三军将池]')
         check(`${label}无重复`, new Set(ids).size === ids.length)
         check(`${label}武将均有定义`, ids.every((id) => !!getGeneralById(id)),
             ids.filter((id) => !getGeneralById(id)))
-        check(`${label}武将均有定位`, ids.every((id) => !!POSITION_ROLE_BY_ID[id]),
-            ids.filter((id) => !POSITION_ROLE_BY_ID[id]))
+        check(`${label}武将均有定位来源`, ids.every((id) => hasPositionRoleSource(id)),
+            ids.filter((id) => !hasPositionRoleSource(id)))
     }
     check('司马朗已移出将池', !BALANCE_EXT_POOL_IDS.includes('simalang')
         && !BRAWL_POOL_IDS.includes('simalang'))

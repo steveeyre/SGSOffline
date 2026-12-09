@@ -11,6 +11,7 @@ import {
     TrickCardName,
     ResponseType,
     EquipSlot,
+    isSpireVariant,
 } from 'sgsoffline-shared'
 import { drawCards, ensureDeck } from './deck'
 import { addLog, getActiveGeneral, getHandLimit, getAttackRange, resetActedFlags, maybeChunlaoPickup, isSlashLikeCard } from './game-state'
@@ -168,7 +169,7 @@ export function chooseActionUnit(
     flankOrder?: number[]
 ): { error: string } | void {
     // 爬塔按存活座次逐个行动，没有统率三军的行动单元选择
-    if (state.roomId === 'roguelike') return { error: '爬塔没有行动单元选择' }
+    if (isSpireVariant(state.variant)) return { error: '爬塔没有行动单元选择' }
     const rs = state.roundState
     const player = state.players[playerId]
     if (!player?.faction) return { error: '玩家不存在' }

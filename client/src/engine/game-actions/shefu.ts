@@ -15,7 +15,7 @@
  * 依赖方向：本文件不 import index.ts 之外的结算入口，由 index.ts 侧的 triggerShefu /
  * expShefuNegateAvailable 委托进来，避免再用一份重复实现。
  */
-import { C2S_UseCard, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { IntentUseCard, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { cardDisplayName, cardFullName } from '../card-utils'
 import { drawCards } from '../deck'
 import { addLog } from '../game-state'
@@ -58,13 +58,13 @@ function drawShefu(state: GameState, general: GeneralInstance, count: number): n
  * 设伏放弃时要重放被扣住的用牌。重放入口在 index.ts，按依赖方向守卫不能反向 import，
  * 改由 index.ts 在装配阶段注入。
  */
-let resumeUseImpl: (state: GameState, playerId: string, useData: C2S_UseCard) => void = () => {}
+let resumeUseImpl: (state: GameState, playerId: string, useData: IntentUseCard) => void = () => {}
 
 let advanceTurnImpl: (state: GameState) => void = () => {}
 let continuePrepImpl: (state: GameState) => void = () => {}
 
 export function initShefu(deps: {
-    handleUseCardImpl: (state: GameState, playerId: string, useData: C2S_UseCard) => void
+    handleUseCardImpl: (state: GameState, playerId: string, useData: IntentUseCard) => void
     advanceTurnGuarded: (state: GameState) => void
     continueFromPrepPhase: (state: GameState) => void
 }): void {
@@ -184,7 +184,7 @@ function findNegateIndex(
 
 /**
  * 非统一用牌入口（乱武 / 借刀）触发的设伏：放弃或无效后由 autoExecute 续接原流程。
- * 这些入口没有可重放的 C2S_UseCard，只能把结算所需的编号带在 context 里。
+ * 这些入口没有可重放的 IntentUseCard，只能把结算所需的编号带在 context 里。
  */
 export type ShefuResume = ShefuResumeContext
 
@@ -196,7 +196,7 @@ export function shefuNegateOnUse(
     state: GameState,
     user: GeneralInstance,
     card: Card,
-    useData: C2S_UseCard,
+    useData: IntentUseCard,
 ): boolean {
     return enqueueNegatePrompt(state, user, card, useData, undefined)
 }
@@ -215,7 +215,7 @@ function enqueueNegatePrompt(
     state: GameState,
     user: GeneralInstance,
     card: Card,
-    useData: C2S_UseCard | undefined,
+    useData: IntentUseCard | undefined,
     resume: ShefuResume | undefined,
 ): boolean {
     const userIdx = indexOfGeneral(state, user)
@@ -308,7 +308,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'chengong_sp_shefu', makePla
 const makeNegateHandler = (id: ShefuSkillId): ResponseHandler => (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
-        const useData = ctx.shefuUseData as C2S_UseCard | undefined
+        const useData = ctx.shefuUseData as IntentUseCard | undefined
         const resume = ctx.shefuResume as ShefuResume | undefined
         if (String(data.action ?? '') !== 'confirm') {
             // 乱武 / 借刀：按原流程续接（牌还在手里）

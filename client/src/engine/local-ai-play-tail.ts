@@ -81,8 +81,8 @@ import {
     aiChooseUnit, applyPlayAction, applyRespondPatches, distanceTo, expectimaxRollout, finishRespond,
     initAiMcts, ismctsSearch, pickDirection, respondKeyOf, rolloutAction, rolloutNegate, rolloutRespond,
     sampleWorld, spareDraws, stealSlotOf, withSampledWorld,
-} from './ai-mcts'
-import type { PlayAction } from './ai-mcts'
+} from './ai-sim'
+import type { PlayAction } from './ai-sim'
 import { quoteVirtualUse } from './legal-actions'
 import { generalHasSkillMaybe as knowsSkill, skillBlockedReason, skillKingdomAllowed } from './skill-state'
 import './pending-context'
@@ -820,16 +820,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     // 手牌溢出：出牌阶段结束时超出手牌上限的牌会被迫弃掉，能现在用掉就别留着。
     // 溢出越多门槛越低，避免「手里一堆牌只能丢」却还主动空过。
     const handOverflow = Math.max(0, active.hand.length - getHandLimit(active))
-    // 反向：手牌离上限还有余量时抬高门槛。手里牌本来就不多，
-    // 把最后几张换成微弱收益，等于拿下一回合的【闪】/【桃】去换几点即时分。
-    // 这条改动主观上更稳但没有胜率证据，所以挂在实验开关后面、默认关闭。
-    // 已成对实测（--swing --games 200，400 局，命中 1916 次）：
-    // 胜率 49.8%，95%CI [44.9%, 54.6%]，p=0.92 —— 看不到效果，故保持默认关闭。
-    const handSlack = Math.max(0, getHandLimit(active) - active.hand.length)
-    const slackBias = handSlack > 0 && experimentOn(aiFaction, 'hand_pressure_slack')
-        ? Math.min(3, handSlack) * 1.5
-        : 0
-    if (slackBias !== 0) noteExperiment('hand_pressure_slack')
+    // 手牌余量抬门槛（原 hand_pressure_slack）已删除：成对实测 --swing --games 200（400 局，
+    // 命中 1916 次）胜率 49.8%、95%CI [44.9%, 54.6%]、p=0.92，看不到效果。
     // 空城：手里只剩一两张时，出掉最后一张就能重新获得空城保护，门槛略降。
     const kongchengPressure = experimentOn(aiFaction, 'keep_skill_model', true)
         && knowsSkill(active, 'zhugeliang_kongcheng')
@@ -839,7 +831,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     if (kongchengPressure > 0) noteExperiment('keep_skill_model')
     const basePass = handOverflow > 0
         ? Math.max(0, PASS_SCORE - handOverflow * 6)
-        : PASS_SCORE + slackBias - kongchengPressure
+        : PASS_SCORE - kongchengPressure
     const passScore = thresholdFor(dc, 'PASS_SCORE', basePass)
     // 记账必须放在早退之前：抬高门槛时 viableActions 会直接空掉、走不到后面的门槛段，
     // 「提高门槛」于是成为永远记不到命中的结构性盲区（pass-up 实验就是这么被读成「没生效」的）。

@@ -27,9 +27,9 @@ import {
     CardSuit,
     Faction,
     GamePhase,
-    C2S_UseCard,
-    C2S_UseSkill,
-    C2S_Respond,
+    IntentUseCard,
+    IntentUseSkill,
+    IntentRespond,
     CardCategory,
     EquipmentCardName,
     SeatRole,
@@ -2829,7 +2829,7 @@ export function confirmCaseLiufengXiansiUse({
 
 export function confirmCaseFuhuanghouSpMituPindian(args: {
     state: GameState; targetGeneral: GeneralInstance; pending: PendingResponse
-    data: C2S_Respond; ctx: PendingContext; action?: string; name: string
+    data: IntentRespond; ctx: PendingContext; action?: string; name: string
 }): { error: string } | void {
     const { state, targetGeneral, ctx } = args
     const owner = state.generals[(ctx.mituOwnerIndex as number) ?? -1]
@@ -2847,7 +2847,7 @@ export function confirmCaseFuhuanghouSpMituPindian(args: {
 
 export function confirmCaseFuhuanghouSpQianliu(args: {
     state: GameState; targetGeneral: GeneralInstance; pending: PendingResponse
-    data: C2S_Respond; ctx: PendingContext; action?: string; name: string
+    data: IntentRespond; ctx: PendingContext; action?: string; name: string
 }): { error: string } | void {
     const { state, targetGeneral, name } = args
     if (!ensureDeck(state) || state.deck.length === 0) {
@@ -2875,7 +2875,7 @@ export function confirmCaseFuhuanghouSpQianliu(args: {
 
 export function confirmCaseFuhuanghouSpQianliuGain(args: {
     state: GameState; targetGeneral: GeneralInstance; pending: PendingResponse
-    data: C2S_Respond; ctx: PendingContext; action?: string; name: string
+    data: IntentRespond; ctx: PendingContext; action?: string; name: string
 }): { error: string } | void {
     const { state, targetGeneral, ctx, name } = args
     const cards = (ctx.qianliuGainCards as Card[] | undefined) ?? []

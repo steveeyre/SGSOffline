@@ -14,15 +14,14 @@ export interface TdSeatMeta {
 }
 
 const SEAT_META = new WeakMap<GameState, Map<number, TdSeatMeta>>()
-/** 标记"这一局是塔防战斗"：roomId 仍沿用 roguelike 的既有特判，座次另外接管 */
-const TD_BATTLES = new WeakSet<GameState>()
 
+/** 标记"这一局是塔防战斗"：直接写 state.variant，座次另外接管（不再另开 WeakSet 侧信道） */
 export function markTdBattle(state: GameState): void {
-    TD_BATTLES.add(state)
+    state.variant = 'tower_defense'
 }
 
 export function isTdBattle(state: GameState): boolean {
-    return TD_BATTLES.has(state)
+    return state.variant === 'tower_defense'
 }
 
 /** 建局后登记每个座次的速度与星级；不登记时速度按 0 处理 */

@@ -5,7 +5,7 @@
  * 依赖方向：本文件不 import index；用到的 index 私有结算函数由 index.ts
  * 用 initDodgeResponse 注入，保持 index → dodge-response 单向。
  */
-import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, EquipmentCardName, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
+import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipmentCardName, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName, hasBaguaArmor, isStabSlash } from '../card-utils'
 import { getGeneralName } from '../generals'
@@ -23,8 +23,8 @@ import { maybeTriggerLeiji, performSkillJudge } from './judge'
 /** 闪响应用到的 index.ts 私有函数 */
 export interface DodgeResponseDeps {
     applyXuanzhuResponse: (state: GameState, general: GeneralInstance, cardId: string | undefined, label: string) => { error: string } | void
-    applyLingshuResponse: (state: GameState, general: GeneralInstance, data: C2S_Respond, need: BasicCardName) => { error: string } | void
-    applyDongxuDodge: (state: GameState, general: GeneralInstance, data: C2S_Respond) => { error: string } | void
+    applyLingshuResponse: (state: GameState, general: GeneralInstance, data: IntentRespond, need: BasicCardName) => { error: string } | void
+    applyDongxuDodge: (state: GameState, general: GeneralInstance, data: IntentRespond) => { error: string } | void
     applyZhendanRespond: (state: GameState, general: GeneralInstance, cardId: string | undefined, need: BasicCardName) => { error: string } | void
     blockedByQianxi: (general: GeneralInstance, card: Card) => boolean
     /** preview=true 只算伤害不消耗一次性加成：武器询问里用它做预览，结算时再真实计算 */
@@ -72,7 +72,7 @@ export function handleDodgeResponse(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond
+    data: IntentRespond
 ): { error: string } | void {
     const ctx = pendingCtx<Required<Pick<PendingContext, 'attackerGeneralIndex' | 'dodgesReceived' | 'requiredDodges'>>>(pending)
     const attacker = ctx.attackerGeneralIndex >= 0 ? state.generals[ctx.attackerGeneralIndex] : null

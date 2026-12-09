@@ -1,11 +1,11 @@
 import {
-    C2S_ChooseActionUnit,
-    C2S_Discard,
-    C2S_NegateRespond,
-    C2S_Respond,
-    C2S_UseCard,
-    C2S_UseSkill,
-    C2S_YieldChoice,
+    IntentChooseActionUnit,
+    IntentDiscard,
+    IntentNegateRespond,
+    IntentRespond,
+    IntentUseCard,
+    IntentUseSkill,
+    IntentYieldChoice,
     Faction,
     GameMode,
     GamePhase,
@@ -13,6 +13,7 @@ import {
     ResponseType,
     SkillLimitRule,
     TurnPhase,
+    isSpireVariant,
 } from 'sgsoffline-shared'
 import { useGameStore } from '../store/gameStore'
 import {
@@ -526,15 +527,15 @@ export function dispatchLocalDeployGenerals(commander: string, flankA: string, f
     publish()
 }
 
-export function dispatchLocalChooseActionUnit(data: C2S_ChooseActionUnit): void {
+export function dispatchLocalChooseActionUnit(data: IntentChooseActionUnit): void {
     runHuman((state) => {
         // 爬塔按存活座次逐个行动，没有统率三军的行动单元选择
-        if (state.roomId === 'roguelike') return { error: '爬塔没有行动单元选择' }
+        if (isSpireVariant(state.variant)) return { error: '爬塔没有行动单元选择' }
         return chooseActionUnit(state, actorId(state), data.unit, data.flankOrder)
     }, { kind: 'choose_unit', payload: data })
 }
 
-export function dispatchLocalUseCard(data: C2S_UseCard): void {
+export function dispatchLocalUseCard(data: IntentUseCard): void {
     const state = activeGame
     let shot: HumanPlayShot | null = null
     if (state) {
@@ -550,19 +551,19 @@ export function dispatchLocalUseCard(data: C2S_UseCard): void {
         })
 }
 
-export function dispatchLocalUseSkill(data: C2S_UseSkill): void {
+export function dispatchLocalUseSkill(data: IntentUseSkill): void {
     runHuman((state) => handleUseSkill(state, actorId(state), data), { kind: 'use_skill', payload: data })
 }
 
-export function dispatchLocalRespond(data: C2S_Respond): void {
+export function dispatchLocalRespond(data: IntentRespond): void {
     runHuman((state) => handleRespond(state, actorId(state, data), data), { kind: 'respond', payload: data })
 }
 
-export function dispatchLocalNegateRespond(data: C2S_NegateRespond): void {
+export function dispatchLocalNegateRespond(data: IntentNegateRespond): void {
     runHuman((state) => handleNegateRespond(state, actorId(state, data), data), { kind: 'negate', payload: data })
 }
 
-export function dispatchLocalYieldChoice(data: C2S_YieldChoice): void {
+export function dispatchLocalYieldChoice(data: IntentYieldChoice): void {
     if (data.phase === 'pick') {
         runHuman((state) => {
             const faction = hotseatMode ? Faction.WARM : state.players[HUMAN_PLAYER_ID]?.faction
@@ -578,7 +579,7 @@ export function dispatchLocalEndTurn(): void {
     runHuman((state) => handleEndTurn(state, actorId(state)), { kind: 'end_turn' })
 }
 
-export function dispatchLocalDiscard(data: C2S_Discard): void {
+export function dispatchLocalDiscard(data: IntentDiscard): void {
     runHuman((state) => handleDiscard(state, actorId(state), data.cardIds), { kind: 'discard', payload: data })
 }
 
@@ -715,7 +716,7 @@ interface HumanPlayShot {
     chosen: DecisionCandidate | null
 }
 
-function captureHumanPlayShot(state: GameState, data: C2S_UseCard): HumanPlayShot | null {
+function captureHumanPlayShot(state: GameState, data: IntentUseCard): HumanPlayShot | null {
     if (state.phase !== GamePhase.PLAYING || state.turnPhase !== TurnPhase.ACTION) return null
     if (state.negateWindow || state.pendingResponseQueue.length > 0) return null
     // 转化（龙胆/武圣/活墨…）走技能通道，键名与技能绑定，不算这张牌本身的使用值
@@ -1184,6 +1185,11 @@ function readResumeSave(): ResumeSave | null {
         if (!raw) return null
         const parsed = JSON.parse(raw) as ResumeSave
         if (parsed?.version !== RESUME_VERSION || !parsed.state) return null
+        // 旧存档里是联机时代的 roomId，读档时就地迁移成 variant，避免老存档接不上断点续局
+        if (!parsed.state.variant) {
+            const legacy = (parsed.state as unknown as { roomId?: string }).roomId
+            parsed.state.variant = legacy === 'roguelike' ? 'roguelike' : 'standard'
+        }
         return parsed
     } catch {
         return null

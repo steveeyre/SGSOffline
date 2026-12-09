@@ -11,7 +11,7 @@ import { xianzhuReuseTargets } from '../response-impls'
 import { handleUseCard } from '../skill-resolve'
 import { handleUseCardImpl } from '../card-use'
 import { askPickCard, expDrawTo } from '../responses/shared'
-import { C2S_UseCard } from 'sgsoffline-shared'
+import { IntentUseCard } from 'sgsoffline-shared'
 export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|chengyu_benyu_discard': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)

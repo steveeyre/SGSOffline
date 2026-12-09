@@ -886,7 +886,8 @@ console.log('[选将表一致性]')
     check('定位表没有错键', audit.roles.extra.length === 0, audit.roles.extra.slice(0, 5))
     check('布阵表没有错键', audit.position.extra.length === 0, audit.position.extra.slice(0, 5))
     // 缺口是待补技术债（这些武将还没有定位数据），守的是不要变多：
-    // 新增武将忘了登记会直接把这两条打红
+    // 新增武将忘了登记会直接把这两条打红。布阵表的缺口口径是「既无覆盖条目、
+    // 也无 GENERAL_ROLES 主定位」——覆盖表自 2026-12-09 起不再全量登记。
     check('定位表缺口不扩大', audit.roles.missing.length <= 129, audit.roles.missing.length)
     check('布阵表缺口不扩大', audit.position.missing.length === 0, audit.position.missing)
 }

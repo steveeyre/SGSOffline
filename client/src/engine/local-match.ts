@@ -50,7 +50,7 @@ export function createLocalMatch(
         ? { id: HUMAN2_PLAYER_ID, nickname: '冷方', faction: Faction.COOL }
         : { id: AI_PLAYER_ID, nickname: 'AI', faction: aiFaction }
     const state: GameState = {
-        roomId: 'local',
+        variant: 'standard',
         phase: GamePhase.GENERAL_PICK,
         mode: GameMode.CLASSIC,
         poolVersion: poolVersion ?? getPoolPreference(),
@@ -184,7 +184,7 @@ export function currentPickFaction(state: GameState): Faction | undefined {
     return pickSequenceFor(state)[pick.pickStep]
 }
 
-/** 单机选将（不校验 socket，只校验阵营轮次） */
+/** 单机选将（只校验阵营轮次） */
 export function localPickGeneral(state: GameState, faction: Faction, generalId: string): { error: string } | { done: boolean } {
     const pick = state.pickState
     if (!pick || state.phase !== GamePhase.GENERAL_PICK) return { error: '不在选将阶段' }

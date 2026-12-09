@@ -10,7 +10,7 @@
  * 新技能不要往这里加：按武将建包（`<武将 id>-skills.ts`），这里只收"按阶段分家时
  * 必须跟 skill-asks.ts 放在同一层的询问分支"。
  */
-import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, C2S_Respond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, IntentRespond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange, getHandLimit, isSlashLikeCard } from '../game-state'
 
 import { borrowHolderCandidates, virtualTrickTargetCandidates, virtualTrickUsable } from './skill-candidates'
@@ -852,7 +852,7 @@ export function confirmWeicheng(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') {
@@ -871,7 +871,7 @@ export function chooseDaoshuTarget(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -917,7 +917,7 @@ export function pickDaoshuGive(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const ids = data.cardIds ?? (data.cardId ? [data.cardId] : [])
@@ -993,7 +993,7 @@ export function chooseBingjiCard(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -1035,7 +1035,7 @@ export function chooseBingjiTarget(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const idx = data.targetIndex as number | undefined
@@ -1086,7 +1086,7 @@ export function chooseTongxieTargets(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -1538,7 +1538,7 @@ export const chooseXiaofanResponse: ResponseHandler = (state, general, pending, 
     if (deckIdx < 0) return { error: '此牌已不在牌堆' }
     const [card] = state.deck.splice(deckIdx, 1)
     general.hand.push(card)
-    const payload: C2S_Respond = { cardId: card.id }
+    const payload: IntentRespond = { cardId: card.id }
     if (respPending.type === ResponseType.PEACH_SAVE_ASK) payload.action = 'peach'
     addLog(state, `【${getGeneralName(general)}】【嚣翻】使用牌堆底的${cardFullName(card)}响应当前事件`)
     const result = handleRespond(state, general.playerId, payload)

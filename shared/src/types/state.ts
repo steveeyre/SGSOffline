@@ -141,8 +141,22 @@ export interface SpecialActionRule {
 /** 武将池版本：决定本局可选武将，也决定“从将池抽取技能/武将”类技能的取值范围 */
 export type GeneralPoolVersion = 'classic2013' | 'balance' | 'balance_ext' | 'brawl'
 
+/**
+ * 对局变体：与 `mode` 正交。
+ *
+ * `mode` 决定玩法布局（统率三军 / 斗地主 / 欢乐成双），`variant` 决定「这一局是不是
+ * 爬塔类战斗」——塔防是肉鸽战斗的一种座次接管形态，二者共用同一套爬塔特判。
+ * 代替了联机时代的 `roomId`（单机只有一种房间，该字段实际被当成模式标志使用）。
+ */
+export type GameVariant = 'standard' | 'roguelike' | 'tower_defense'
+
+/** 是否属于爬塔类战斗（肉鸽与塔防）：原来 15 处 `roomId === 'roguelike'` 的统一口径 */
+export function isSpireVariant(variant: GameVariant | undefined): boolean {
+    return variant === 'roguelike' || variant === 'tower_defense'
+}
+
 export interface GameState {
-    roomId: string
+    variant: GameVariant
     phase: GamePhase
     /** 对局模式，缺省为统率三军 */
     mode?: GameMode

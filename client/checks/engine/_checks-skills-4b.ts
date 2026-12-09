@@ -6,7 +6,7 @@ import { Faction, SeatRole, TurnPhase, CardSuit, CardCategory, BasicCardName, Tr
 import { pendingCtx } from '../../src/engine/pending-context'
 import { createGeneralInstance, getHandLimit, getAttackRange } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS } from '../../src/engine/generals'
-import { POSITION_ROLE_BY_ID } from '../../src/engine/position-roles'
+import { roleOfGeneral } from '../../src/engine/position-roles'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, processAutoExecutePending, maybeZongxuan, syncCardState, triggerZhimeng, triggerQiluan, xiaofanCardUsable } from '../../src/engine/game-actions'
 import { applyFieldMove, currentPhaseKey, discardCardsOf } from '../../src/engine/game-actions/base'
 import { resolvePindian } from '../../src/engine/game-actions/pindian'
@@ -1768,9 +1768,9 @@ console.log('[乱斗池第九批：王元姬 / SP赵云体力 / 三陈 / 戮连]
         wyjDef.skills.map((s) => s.name))
     check('王元姬：加入乱斗池 / 流派 / 定位 / 原画',
         BRAWL_POOL_IDS.includes('wangyuanji')
-        && POSITION_ROLE_BY_ID['wangyuanji'] === 'control'
+        && roleOfGeneral('wangyuanji') === 'control'
         && GENERAL_IMAGE['wangyuanji'] === '/generals/wangyuanji.webp',
-        `${POSITION_ROLE_BY_ID['wangyuanji']}/${GENERAL_IMAGE['wangyuanji']}`)
+        `${roleOfGeneral('wangyuanji')}/${GENERAL_IMAGE['wangyuanji']}`)
     check('SP赵云：体力上限 4', getGeneralById('zhaoyun_sp')!.maxHp === 4,
         getGeneralById('zhaoyun_sp')!.maxHp)
     check('三陈：类别均不同时“视为未发动”',

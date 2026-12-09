@@ -57,7 +57,7 @@ import { enemyPlans, exportDeckTop, exportMemory, guessHand, handDodgeChance, im
 import { declineOf, exportDeclines, importDeclines } from './public-events'
 import { handTendencyOf, type HandTendency } from './hand-tendency'
 import { lethalLine, responseOdds } from './lethal'
-import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai-determinize'
+import { determinizeUnknown, publicViolations } from './ai-determinize'
 // 旧的导出位置保持不变：checks 与批处理脚本仍从 local-ai 取这两个函数
 import { GeneralView, discardContext, discardContextDelta, enemySlashAttempts, isDamageCardLike, isDodge, isPeach, isSlash, junkCardIds, keepCtx, surplusCardIds } from './local-ai'
 

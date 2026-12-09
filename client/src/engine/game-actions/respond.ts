@@ -3,7 +3,7 @@
  * 依赖 card-play / skill-core 与引擎下层模块，不反向引用 index.ts。
  */
 
-import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, C2S_Respond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, IntentRespond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange, getHandLimit, maybeChunlaoPickup } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, hasBaguaArmor, suitSymbol, SUIT_SYMBOL, valueName } from '../card-utils'
@@ -639,7 +639,7 @@ export interface ConfirmCaseArgs {
     state: GameState
     targetGeneral: GeneralInstance
     pending: PendingResponse
-    data: C2S_Respond
+    data: IntentRespond
     ctx: PendingContext
     action: string | undefined
     name: string
@@ -1220,7 +1220,7 @@ export function applyTianqi(state: GameState, owner: GeneralInstance, target: Ge
 /** JUDGE_INTERVENE 的响应结算，从 handleRespondImpl 的 switch 中提取 */
 /** SKILL_SHUOMENG_CARD 的响应结算，从 handleRespondImpl 的 switch 中提取 */
 /** SKILL_MIJI_GIVE 的响应结算，从 handleRespondImpl 的 switch 中提取 */
-export function handleRespondImpl(state: GameState, playerId: string, data: C2S_Respond): { error: string } | void {
+export function handleRespondImpl(state: GameState, playerId: string, data: IntentRespond): { error: string } | void {
     const pending = state.pendingResponseQueue[0];
     if (!pending) return { error: "当前没有待响应的事件" };
     if (state.negateWindow) return { error: "等待无懈可击结算" };

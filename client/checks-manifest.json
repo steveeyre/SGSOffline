@@ -20,6 +20,10 @@
         "note": "AI 决策续片：技能决策、弃牌与推断、配置与自对弈"
     },
     {
+        "entry": "checks/engine/_ai-experiments-check.ts",
+        "note": "实验开关账本：死名字与空开关"
+    },
+    {
         "entry": "checks/engine/_checks-ai-legality.ts",
         "note": "AI 出招合法性（报价与引擎校验一致）"
     },

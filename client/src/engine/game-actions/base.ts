@@ -1054,6 +1054,14 @@ export function gainArmorPoints(state: GameState, general: GeneralInstance, amou
 }
 
 /** 虚拟锦囊里不需要指定单目标的群伤牌（视为使用时直接结算） */
+/** 可被金烬 / 十计声明的普通锦囊（不含无懈与延时锦囊） */
+export const VIRTUAL_TRICK_NAMES: TrickCardName[] = [
+    TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DUEL,
+    TrickCardName.BARBARIANS, TrickCardName.ARROWS, TrickCardName.PEACH_GARDEN,
+    TrickCardName.HARVEST, TrickCardName.BORROW_SWORD, TrickCardName.FIRE_ATTACK,
+    TrickCardName.IRON_CHAIN,
+]
+
 export const AOE_VIRTUAL_TRICKS: TrickCardName[] = [
     TrickCardName.BARBARIANS, TrickCardName.ARROWS,
     TrickCardName.PEACH_GARDEN, TrickCardName.HARVEST,

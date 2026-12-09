@@ -16,7 +16,7 @@ import { dispatchCardUse, handleTrickCard } from './card-play'
 import { removeCardFromHandOrEquip } from './damage'
 import { shefuNegateOnUse } from './shefu'
 import { applyDongxuForm, lingshuNoDamageThisTurn } from './skill-asks'
-import { BasicCardName, C2S_Respond, C2S_UseCard, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName, TrickType } from 'sgsoffline-shared'
+import { BasicCardName, IntentRespond, IntentUseCard, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName, TrickType } from 'sgsoffline-shared'
 
 /** 评荐：时机结束时失去刚获得的技能（timing 传 undefined 则无条件移除） */
 export function expirePingjian(
@@ -55,7 +55,7 @@ export function expShefuNegateAvailable(
     state: GameState,
     user: GeneralInstance,
     card: Card,
-    useData: C2S_UseCard,
+    useData: IntentUseCard,
 ): boolean {
     return shefuNegateOnUse(state, user, card, useData)
 }
@@ -201,7 +201,7 @@ export function zuojunTargetsFor(
 export function applyLingshuResponse(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_Respond,
+    data: IntentRespond,
     need: BasicCardName,
 ): { error: string } | void {
     if (!hasSkill(general, 'chunyuqiong_mou_lingshu')) return { error: '你没有此技能' }
@@ -224,7 +224,7 @@ export function applyLingshuResponse(
 export function applyDongxuDodge(
     state: GameState,
     general: GeneralInstance,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     if (!hasSkill(general, 'chentai_zu_dongxu')) return { error: '你没有此技能' }
     return applyDongxuForm(state, general, data.cardId, data.targetIndex)

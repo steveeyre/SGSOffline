@@ -1,7 +1,7 @@
 import { Faction, SkillType, type GeneralDefinition } from 'sgsoffline-shared'
 import { GENERALS } from '../../src/engine/generals'
 import { draftScore } from '../../src/engine/local-ai'
-import { POSITION_ROLE_BY_ID, POSITION_ROLE_LABEL, type PositionRole } from '../../src/engine/position-roles'
+import { POSITION_ROLE_LABEL, hasPositionRoleSource, roleOfGeneral, type PositionRole } from '../../src/engine/position-roles'
 import { traitsOf } from '../../src/engine/position-score'
 
 /**
@@ -14,7 +14,8 @@ import { traitsOf } from '../../src/engine/position-score'
  * - 强度系数 K = 0.8 + 0.5 × clamp((Base − 30) / 90, 0, 1)，Base 取引擎抓将评分的 base
  *   （体力 ×10 + 技能权重与类型）；主动/被动分别乘 K 后截断到 0–10。
  * - 综合 = 类别权重加权（沿用原文档的七类权重）。
- * 同分按名称排序；名单取 `POSITION_ROLE_BY_ID` 已登记定位的武将。
+ * 同分按名称排序；名单取有定位来源的武将（`GENERAL_ROLES` 主定位或覆盖表显式条目），
+ * 两者皆无时不列入——它们的定位只能落 `card` 兜底，评分不具可比性。
  */
 
 const ROLE_ORDER: PositionRole[] = ['support', 'card', 'blade', 'burst', 'control', 'tank', 'heal']
@@ -100,8 +101,8 @@ interface Row {
 
 const rows: Row[] = []
 for (const def of GENERALS) {
-    const role = POSITION_ROLE_BY_ID[def.id]
-    if (!role) continue
+    if (!hasPositionRoleSource(def.id)) continue
+    const role = roleOfGeneral(def.id)
     const { active, passive } = scoresOf(def)
     const weights = ROLE_WEIGHTS[role]
     rows.push({
@@ -124,7 +125,7 @@ console.log('> 被动 = (0.35×survive + 0.25×anchor + 0.25×support + 0.10×co
 console.log('> K = 0.8 + 0.5 × clamp((Base − 30) / 90, 0, 1)，Base 为引擎抓将评分的 base（体力×10 + 技能权重与类型）。')
 console.log('> 主动/限定技加成每个 +0.15 / +0.10（封顶 +0.45）；锁定/觉醒技每个 +0.15（封顶 +0.45）；分数截断到 0–10。')
 console.log('> 综合 = 主动×类别主动权重 + 被动×类别被动权重；同分按武将名称排序。')
-console.log(`> 名单取 \`POSITION_ROLE_BY_ID\` 已登记定位的 ${rows.length} 名武将；未登记定位者不列入。`)
+console.log(`> 名单取有定位来源（\`GENERAL_ROLES\` 主定位或覆盖表显式条目）的 ${rows.length} 名武将；两者皆无者不列入。`)
 console.log('')
 
 for (const role of ROLE_ORDER) {

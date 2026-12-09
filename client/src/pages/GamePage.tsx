@@ -19,6 +19,7 @@ import {
     GeneralInstance,
     EquipmentCardName,
     LogEntry,
+    isSpireVariant,
 } from 'sgsoffline-shared'
 import { emit } from '../actions'
 import { getSettings, saveSettings } from '../engine/settings'
@@ -272,7 +273,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const isPair = gameState.mode === 'huanle_shuang'
     // 模式判定以对局状态为准：刷新 / 会话丢失时 getRogueBattleStatus() 会返回 undefined，
     // 不能因此退回统率三军的行动单元面板。
-    const rogueMode = gameState.roomId === 'roguelike'
+    const rogueMode = isSpireVariant(gameState.variant)
 
     // 统率三军暖色方在 generals 数组中是 暖B→暖主→暖A，需要反转为 暖A→暖主→暖B 以形成环形座次；
     // 爬塔的 allyIds 是 主将→队友 的顺序，不适用这套环形反转。
@@ -287,7 +288,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const oppGenerals = pairRows
         ? pairRows.oppSeats.map((i) => generals[i]).filter((g): g is GeneralClientView => !!g)
         // 斗地主与爬塔：我方在下方时，首先行动的二号位应在右上（见 board-rows.ts）
-        : oppRowOrder(oppRaw, gameState.mode, gameState.roomId, myFaction)
+        : oppRowOrder(oppRaw, gameState.mode, gameState.variant, myFaction)
     const mineOnTop = !!pairRows?.mineOnTop
 
     const isMyTurn = !isSpectator && activePlayerFaction === myFaction

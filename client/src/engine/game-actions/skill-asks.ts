@@ -3,7 +3,7 @@
  * 依赖下层模块，不反向引用 index.ts。
  */
 
-import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, C2S_Respond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, IntentRespond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange, getHandLimit, isSlashLikeCard } from '../game-state'
 import { drawCards } from '../deck'
 import { cardDisplayName, cardFullName, suitSymbol } from '../card-utils'
@@ -85,7 +85,7 @@ export function confirmLusuJieHaoshiGuard(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -108,7 +108,7 @@ export function confirmLiyanDuliangChoice(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -171,7 +171,7 @@ function fuhanGeneralLabel(generalId: string): string {
 
 /** ☆辅汉：确认发动 → 选第一张武将牌 */
 export function confirmLiyanFuhan(
-    state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond,
+    state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -196,7 +196,7 @@ export function confirmLiyanFuhan(
 
 /** ☆辅汉：选两张武将牌，然后依次从这两张牌上各选一个技能 */
 export function confirmLiyanFuhanPick(
-    state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond,
+    state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -237,7 +237,7 @@ export function confirmLiyanFuhanPick(
 
 /** ☆辅汉：逐张选技能，选完结算：获得技能并回复体力至上限 */
 export function confirmLiyanFuhanSkill(
-    state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond,
+    state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -273,7 +273,7 @@ export function confirmLiyanFuhanSkill(
 
 /** ☆庸肆②：弃牌阶段开始时弃置X张牌，结算后回到弃牌阶段 */
 export function confirmLiyanYongsiDiscard(
-    state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond,
+    state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond,
 ): { error: string } | void {
     state.pendingResponseQueue.shift()
     const ctx = pendingCtx(pending)
@@ -304,7 +304,7 @@ export function confirmLiyanYongsiDiscard(
 
 /** 输粮①：令摸牌者改为获得“粮”，随后回到摸牌阶段（跳过摸牌） */
 export function confirmLifengShuliangDraw(
-    state: GameState, general: GeneralInstance, pending: PendingResponse, data: C2S_Respond,
+    state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -328,7 +328,7 @@ export function confirmFeiyiHezhongMode(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -350,7 +350,7 @@ export function confirmFeiyiHezhong(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -395,7 +395,7 @@ export function confirmCaomaoQianlong(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -431,7 +431,7 @@ export function confirmCaomaoJuetao(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -453,7 +453,7 @@ export function confirmPangtongSpGuolunSwap(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -498,7 +498,7 @@ export function confirmPangtongSpSongsang(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -529,7 +529,7 @@ export function confirmCaiwenjiJieDuanchang(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -553,7 +553,7 @@ export function confirmLvmengJieBotu(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -573,7 +573,7 @@ export function confirmLukangZhuweiBuff(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -593,7 +593,7 @@ export function confirmLukangZhuwei(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -623,7 +623,7 @@ export function confirmLukangKeshou(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -674,7 +674,7 @@ export function confirmLvbuJingZhanshen(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -695,7 +695,7 @@ export function confirmCaiwenjiJieBeige(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -715,7 +715,7 @@ export function confirmDongchengChengzhao(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -735,7 +735,7 @@ export function confirmGuanpingLongyin(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -762,7 +762,7 @@ export function confirmXushuZhuhai(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -798,7 +798,7 @@ export function confirmZhoutaiFenji(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -821,7 +821,7 @@ export function confirmLuzhiQingzhong(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -840,7 +840,7 @@ export function confirmDengzhiXiuhao(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -868,7 +868,7 @@ export function confirmMenghuoSpPanqin(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -909,7 +909,7 @@ export function confirmMenghuoSpManwangItem(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -923,7 +923,7 @@ export function confirmYujinMouXiayuan(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -936,7 +936,7 @@ export function confirmJiangqinJianyi(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -958,7 +958,7 @@ export function confirmGuojiaTiandu(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -980,7 +980,7 @@ export function confirmLvbuJieLiyu(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -1006,7 +1006,7 @@ export function confirmQiaozhouXingbu(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -1044,7 +1044,7 @@ export function confirmLiuyanTushe(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -1133,7 +1133,7 @@ export function confirmLisuKuizhu(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm') {
@@ -1165,7 +1165,7 @@ export function pickLisuKuizhuDiscard(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const owner = state.generals[(ctx.lisuKuizhuOwnerIndex as number) ?? -1]
@@ -1209,7 +1209,7 @@ export function pickLisuKuizhuGain(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const owner = state.generals[(ctx.lisuKuizhuOwnerIndex as number) ?? -1]
@@ -1266,7 +1266,7 @@ export function confirmLisuKuizhuOption(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
@@ -1314,7 +1314,7 @@ export function pickLisuLixunDiscard(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const marks = Math.max(0, (ctx.lixunMarks as number) ?? 0)
@@ -1422,7 +1422,7 @@ export function chooseMingfangRevealTarget(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -1447,7 +1447,7 @@ export function chooseMingfangTarget(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -1471,7 +1471,7 @@ export function chooseMingfangEndTarget(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -2128,7 +2128,7 @@ export function confirmShanduanChoice(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
     phase: 'draw' | 'action' | 'discard',
 ): void {
     const ctx = pendingCtx(pending)
@@ -2171,7 +2171,7 @@ export function confirmZhouchuYiliePick(
     state: GameState,
     general: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()

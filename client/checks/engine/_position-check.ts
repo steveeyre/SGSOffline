@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { generalsWithTag } from '../../src/engine/general-archetypes'
 import { draftScore } from '../../src/engine/local-ai'
-import { POSITION_ROLE_BY_ID, roleOfGeneral } from '../../src/engine/position-roles'
+import { POSITION_ROLE_BY_ID, hasPositionRoleSource, roleOfGeneral } from '../../src/engine/position-roles'
 import {
     bestDeployment, firstFlankOf, GENERAL_TRAIT_ADJUST, pickValue, positionScore, rankDeployments,
     secondFlankOf, TAG_POSITION_SCALE, teamValue, traitsOf,
@@ -78,9 +78,9 @@ console.log('[能力向量]')
     check('量化分修正表只含现有武将',
         GENERAL_TRAIT_ADJUST.every(([id]) => !!getGeneralById(id)),
         GENERAL_TRAIT_ADJUST.map(([id]) => id).filter((id) => !getGeneralById(id)).join(' '))
-    check('量化分修正表只含有定位的武将',
-        GENERAL_TRAIT_ADJUST.every(([id]) => !!POSITION_ROLE_BY_ID[id]),
-        GENERAL_TRAIT_ADJUST.map(([id]) => id).filter((id) => !POSITION_ROLE_BY_ID[id]).join(' '))
+    check('量化分修正表只含有定位来源的武将',
+        GENERAL_TRAIT_ADJUST.every(([id]) => hasPositionRoleSource(id)),
+        GENERAL_TRAIT_ADJUST.map(([id]) => id).filter((id) => !hasPositionRoleSource(id)).join(' '))
     check('量化分修正表无重复条目',
         new Set(GENERAL_TRAIT_ADJUST.map(([id]) => id)).size === GENERAL_TRAIT_ADJUST.length)
     // 台账登记「3 血无防」就该在量化分里扣防御，否则标签与强弱分两套口径

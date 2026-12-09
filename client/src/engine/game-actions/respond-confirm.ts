@@ -24,7 +24,7 @@ import { pushPindianInitiatorPick } from './pindian'
 import { maybeHuatuoJiePuji } from './brawl45-skills'
 import { respondXuanbeiPick } from './respond-simple'
 import { restoreOriginalCard } from './responses/shared'
-import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 
 export interface initRespondConfirmDeps {
     ZHENLIE_TRICK_NAMES: typeof import('./skill-core').ZHENLIE_TRICK_NAMES
@@ -122,7 +122,7 @@ export function handleConfirmDecline(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
     ctx: PendingContext,
     action: string | undefined,
 ): { error: string } | void {
@@ -151,7 +151,7 @@ export function handleConfirmDecline(
     if (ctx.skillId === "yangzhong_zu_juetu_keep") {
         // 绝途是锁定技，玩家点了放弃也照常结算：按花色各留一张，然后继续问弃牌者
         confirmCaseYangzhongJueTuKeep({
-            state, targetGeneral, pending, data: { action: 'confirm' } as C2S_Respond, ctx, action, name: getGeneralName(targetGeneral),
+            state, targetGeneral, pending, data: { action: 'confirm' } as IntentRespond, ctx, action, name: getGeneralName(targetGeneral),
         });
         return;
     }
@@ -426,7 +426,7 @@ export function respondTrickTargetCardPick(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx<Required<Pick<PendingContext, 'targetIndex'>>>(pending)
     const pickTarget = state.generals[ctx.targetIndex]
@@ -656,7 +656,7 @@ export function respondPeachSaveAsk(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx<Required<Pick<PendingContext, 'attackerGeneralIndex' | 'dyingGeneralIndex' | 'remainingAskers'>>>(pending)
     const dyingGeneral = state.generals[ctx.dyingGeneralIndex]

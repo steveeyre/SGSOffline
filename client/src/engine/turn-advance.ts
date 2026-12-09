@@ -14,6 +14,7 @@ import {
     ResponseType,
     SeatRole,
     TurnPhase,
+    isSpireVariant,
 } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange } from './game-state'
 import { cardFullName } from './card-utils'
@@ -178,7 +179,7 @@ export function restoreAfterSpecialAction(state: GameState): void {
     const rule = rules.find(r => r.actorIndex === state.activeGeneralIndex)
     if (rule) {
         state.activePlayerFaction = rule.afterFaction
-        if (state.roomId === 'roguelike' && rule.returnIndex !== undefined) {
+        if (isSpireVariant(state.variant) && rule.returnIndex !== undefined) {
             state.activeGeneralIndex = rule.returnIndex
             rule.returnIndex = undefined
         }
@@ -300,13 +301,13 @@ export function resumeAdvanceAfterTurn(state: GameState): void {
     }
 
     // 塔防：沿用 roguelike 的既有特判，但座次改由速度接管
-    if (state.roomId === 'roguelike' && isTdBattle(state)) {
+    if (isSpireVariant(state.variant) && isTdBattle(state)) {
         advanceTowerDefenseTurn(state)
         return
     }
 
     // 爬塔：没有行动单元，按存活座次逆时针逐个行动
-    if (state.roomId === 'roguelike') {
+    if (isSpireVariant(state.variant)) {
         advanceRoguelikeTurn(state)
         return
     }

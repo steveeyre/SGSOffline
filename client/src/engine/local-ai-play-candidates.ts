@@ -57,8 +57,7 @@ import './ai-skill'
 import './ai-taunt'
 import './ai-synergy'
 import { analyzeStrategy } from './ai-strategy'
-import { chainSplashValue, delayedSuccessChance, evaluateAoe, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature } from './ai-forecast'
-import { damageAppetite, damageSeverity } from './ai-damage'
+import { chainSplashValue, delayedSuccessChance, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature } from './ai-forecast'
 import { damageBackfire } from './ai-synergy'
 import './ai-guanxing'
 import {
@@ -83,8 +82,8 @@ import {
     aiChooseUnit, applyPlayAction, applyRespondPatches, distanceTo, expectimaxRollout, finishRespond,
     initAiMcts, ismctsSearch, pickDirection, respondKeyOf, rolloutAction, rolloutNegate, rolloutRespond,
     sampleWorld, spareDraws, stealSlotOf, withSampledWorld,
-} from './ai-mcts'
-import type { PlayAction } from './ai-mcts'
+} from './ai-sim'
+import type { PlayAction } from './ai-sim'
 import './local-ai-play-tail'
 import { borrowSwordPairOk } from './legal-actions'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
@@ -175,10 +174,8 @@ export interface PlayCandidateDeps {
     lethalOf: (index: number) => ReturnType<typeof lethalLine>
     killTarget: ReturnType<typeof rankEnemies>[number] | undefined
     aggressive: boolean
-    useDamageAppetite: boolean
     useKillExpectimax: boolean
     killExpectimaxTarget: (targetIndex: number, block: number) => number
-    useTeamAoe: boolean
     tempo: ReturnType<typeof matchTempo>
     peaches: number
     dodges: number
@@ -202,7 +199,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         offer, slashesInHand, wineCard, wineReady,
         inRangeFoes, canAttack, xianzhenBlocked, slashFoes,
         avoidKillIndex, lethalOf, killTarget, aggressive,
-        useDamageAppetite, useKillExpectimax, killExpectimaxTarget, useTeamAoe,
+        useKillExpectimax, killExpectimaxTarget,
         tempo, peaches, dodges, danger,
         terms, dodgeRisk, focusBias, wantsChainFirst,
         chainRecastPending, cyclePending, backfire, disruptFoe,
@@ -223,12 +220,8 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             .sort((a, b) => {
                 const oa = predictDuel(state, playerId, mySlashes, a.g)
                 const ob = predictDuel(state, playerId, mySlashes, b.g)
-                const weight = (entry: typeof a, outlook: typeof oa) => {
-                    if (!useDamageAppetite || entry.g.hp <= outlook.expectedDamage) return 1
-                    return damageSeverity(entry.g, { state, source: active, card: duel }) / 14
-                }
-                const va = (a.g.hp <= 1 ? 20 : 0) + oa.expectedDamage * weight(a, oa)
-                const vb = (b.g.hp <= 1 ? 20 : 0) + ob.expectedDamage * weight(b, ob)
+                const va = (a.g.hp <= 1 ? 20 : 0) + oa.expectedDamage
+                const vb = (b.g.hp <= 1 ? 20 : 0) + ob.expectedDamage
                 return vb - va || a.index - b.index
             })[0]
         if (duelTarget) {
@@ -239,14 +232,9 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                     ? outlook.winChance * (1 - responseOdds(state, playerId, duelTarget.index, { trick: true }).negate)
                     : outlook.winChance)
                 : 0
-            const backfire = useDamageAppetite && duelTarget.g.hp > outlook.expectedDamage
-                ? Math.max(0, 14 - damageSeverity(duelTarget.g, {
-                    state, source: active, card: duel,
-                })) * outlook.expectedDamage
-                : 0
             const value = estimateAction({
                 preset: BASE_SCORE.duel,
-                gain: Math.max(0, Math.round(outlook.expectedDamage * 6 - backfire)),
+                gain: Math.max(0, Math.round(outlook.expectedDamage * 6)),
                 risk: strategy.enemySaving ? 8 : 0,
                 strategic: tempo.output +
                     terms(duelTarget.g, { defense: (1 - outlook.winChance) * 0.5, killChance }),
@@ -260,21 +248,8 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         // 生擒目标只剩 1 血时，任何群体伤害都可能把他打死：整张 AOE 不打
         const captureTarget = avoidKillIndex !== undefined ? state.generals[avoidKillIndex] : undefined
         if (captureTarget?.alive && captureTarget.hp <= 1) return null
-        if (useTeamAoe) {
-            noteExperiment('aoe_team_value')
-            // 逐目标判响应/免疫/卖血收益；自己人主帅可能被打死时直接不开
-            const aoe = evaluateAoe(state, playerId, kind, card, self)
-            if (aoe.allImmune || aoe.expectedHits < 0.05) return null
-            if (aoe.ownCommanderLethal > 0.01) return null
-            if (aoe.score <= 0
-                && !(aoe.score === 0 && enemies.length > otherAllies.length && hand.length >= 3)) return null
-            return estimateAction({
-                preset: kind === 'barbarians' ? BASE_SCORE.barbarians : BASE_SCORE.arrows,
-                gain: Math.min(120, Math.round(aoe.score)),
-                risk: Math.round(negateRisk(state, playerId) * 6),
-                strategic: (aggressive ? 3 : 0) + Math.round(aoe.enemyCommanderLethal * 12),
-            })
-        }
+        // 逐目标判响应/免疫/卖血收益的 aoe_team_value 模型（原实验开关）从没有 A/B 证据，已删除：
+        // 统一走 predictAoe 的净收益口径
         const aoe = predictAoe(state, playerId, kind)
         // 能直接打死「阵亡即结束对局」的角色时，净收益不再是准入门槛：这一发赢下整局。
         // 只看敌方：自己的主帅被这一发打死反而是负收益，仍走下面的净收益判断。
@@ -333,13 +308,11 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 const guaranteed = [...knownSuits(state, entry.index)].some((suit) => mySuits.has(suit))
                 const chance = guaranteed ? 1 : guess.unknown === 0 ? 0 :
                     1 - Math.pow(1 - suitCover, guess.unknown)
-                // 非斩杀目标按“打他到底亏不亏”估值：实验开关关闭时走【杀】同一套 backfire 口径，
+                // 非斩杀目标按“打他到底亏不亏”估值，走【杀】同一套 backfire 口径：
                 // 否则满血郭嘉的遗计会让火攻被当成一份满值伤害。
                 const severity = entry.g.hp <= 1
                     ? 14
-                    : useDamageAppetite
-                        ? damageSeverity(entry.g, { state, source: active, card: fireAttack, nature: 'fire' })
-                        : Math.max(0, 14 - damageBackfire(entry.g))
+                    : Math.max(0, 14 - damageBackfire(entry.g))
                 const chain = entry.g.chained
                     ? chainSplashValue(state, active, entry.index, 1, 'fire')
                     : 0
@@ -490,8 +463,8 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         const wineDamage = sample ? slashDamageAgainst(state, active, g, sample, 1) : 2
         if (wineDamage <= normalDamage) return false // 白银狮子把酒杀压回 1 点
         if (g.hp <= wineDamage) return true
-        // 满血卖血将挨这一下本来就想触发技能，酒杀只会把收益送给他
-        if (useDamageAppetite && damageAppetite(g) >= 0.5) return false
+        // 满血卖血将挨这一下本来就想触发技能，酒杀只会把收益送给他 —— 这条否决
+        // 原挂在 damage_appetite 开关下、默认关闭，开关删除后按“不否决”口径走。
         const idx = state.generals.indexOf(g)
         const hit = sample
             ? predictSlash(g, sample, {
@@ -545,7 +518,6 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         }
     }
     if (canAttack) {
-        if (useDamageAppetite) noteExperiment('damage_appetite')
         const slash = slashesInHand[0]
         // 每一杀的伤害按目标单独算：酒/裸衣/古锭刀/忠义/藤甲/白银狮子都会改变点数
         const damageOf = (target: GeneralView, source: Card | undefined) => slashDamageAgainst(
@@ -566,15 +538,15 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             const vineBlocked = armor === EquipmentCardName.VINE && !armorMatch &&
                 active.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD
             return !vineBlocked && !(index === avoidKillIndex && g.hp <= damageOf(g, slash))
-                && slashTargetValue(state, g, slash, damageOf(g, slash), useDamageAppetite) > -50
+                && slashTargetValue(state, g, slash, damageOf(g, slash)) > -50
         })
         // 斩杀窗口优先，其次集火目标，最后才按目标价值排序
         const lethalFoe = slashCandidates.find(({ g }) => g.hp <= damageOf(g, slash))
         const focusFoe = slashCandidates.find(({ index }) => index === strategy.focusIndex)
         const slashTarget = lethalFoe ?? focusFoe ?? slashCandidates
             .slice()
-            .sort((a, b) => (slashTargetValue(state, b.g, slash, damageOf(b.g, slash), useDamageAppetite) + focusBias(b.index)) -
-                (slashTargetValue(state, a.g, slash, damageOf(a.g, slash), useDamageAppetite) + focusBias(a.index)) || a.index - b.index)[0]
+            .sort((a, b) => (slashTargetValue(state, b.g, slash, damageOf(b.g, slash)) + focusBias(b.index)) -
+                (slashTargetValue(state, a.g, slash, damageOf(a.g, slash)) + focusBias(a.index)) || a.index - b.index)[0]
         // 这一杀实际被闪开的概率：手牌里的闪 + 防具（青釭剑无视防具）
         const slashOdds = (target: GeneralView, source: Card | undefined) => predictSlash(
             target,
@@ -1103,7 +1075,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     // 本阶段可用次数 = 本回合使用过的类别数，所以只有已经出过牌才报价。目标挑装备最肥的敌人。
     if (knowsSkill(active, 'buzhi_dingpan')) {
         const dpLimit = (active.usedCardCategories ?? []).length
-        const dpPhase = `${state.turnSerial ?? 0}:${state.turnPhase}:${state.actionPhaseSerial ?? 0}`
+        const dpPhase = `${currentPhaseKey(state)}`
         const dpUsed = active.dingpanPhase === dpPhase ? (active.dingpanCount ?? 0) : 0
         const equipWorth = (g: (typeof state.generals)[number]) =>
             Object.values(g.equip ?? {}).reduce((sum, c) => sum + (c ? keepValue(c) : 0), 0)
@@ -1147,7 +1119,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     // 轻袭（SP许攸·群）：把手牌弃到与目标等量，然后视为对其使用一张无次数距离限制的刺杀。
     // 代价 = 多出来的那几张（引擎按牌价值从低到高挑），所以只在「多出来的张数少」或「差额都是废牌」时发。
     if (knowsSkill(active, 'xuyou_sp_qingxi') && kingdomOf(active) === 'qun') {
-        const qxPhase = `${state.turnSerial ?? 0}:${state.turnPhase}:${state.actionPhaseSerial ?? 0}`
+        const qxPhase = `${currentPhaseKey(state)}`
         const qxUsed = active.qingxiPhaseKey === qxPhase ? (active.qingxiTargets ?? []) : []
         const qxFoe = enemies
             .filter(({ g, index }) => g.alive && !qxUsed.includes(index) && g.hand.length < hand.length)

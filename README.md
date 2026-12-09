@@ -125,7 +125,7 @@ SGSOffline/
 
 ## 已知限制
 
-- 对局 AI 全部由规则引擎实现，不接入本地大模型；`client/scripts/audit/` 下的复盘脚本仍可选装 Ollama，但只用于离线调参，与游戏运行无关
+- 对局 AI 全部由规则引擎实现，不接入本地大模型；`client/scripts/audit/` 下的复盘流水线只做统计与成对 A/B，不含模型调用（原 Ollama 假设生成链已于 2026-12-09 移除）
 - `npm run check:regression` 是完整搜索，单局面 0.6–2.7 分钟、六个局面合计约 10 分钟，且整份跑完才给结论——它不是卡住，别按“无输出”就杀掉
 - `docs/design/` 下的文档描述当前结构（入口见 [docs/README.md](docs/README.md)），具体计数以 `docs/reports/` 的快照为准
 

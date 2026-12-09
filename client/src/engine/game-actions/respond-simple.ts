@@ -18,13 +18,13 @@ import { dealDamage, loseHp, maybeZongxuan, removeCardFromHandOrEquip } from './
 import { markDaili } from './expansion-cards'
 import { shefuNegateOnUseWithResume } from './shefu'
 import { resolveSkillJudge } from './judge'
-import { C2S_UseSkill } from 'sgsoffline-shared'
-import { BasicCardName, C2S_Respond, Card, CardCategory, CardSuit, EquipSlot, GameState, GeneralInstance, PendingResponse, ResponseType, TurnPhase } from 'sgsoffline-shared'
+import { IntentUseSkill } from 'sgsoffline-shared'
+import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipSlot, GameState, GeneralInstance, PendingResponse, ResponseType, TurnPhase } from 'sgsoffline-shared'
 
 interface SkillUseCaseArgs {
     state: GameState
     general: GeneralInstance
-    data: C2S_UseSkill
+    data: IntentUseSkill
     name: string
     targets: GeneralInstance[]
     cardIds: string[]
@@ -106,7 +106,7 @@ export function respondSkillFankuiPick(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const source = ctx.sourceGeneralIndex === undefined ? undefined : state.generals[ctx.sourceGeneralIndex]
@@ -327,7 +327,7 @@ export function respondSkillGuanxingArrange(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const guanxingCards = ctx.guanxingCards ?? []
@@ -445,7 +445,7 @@ export function respondFireAttackShow(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx<Required<Pick<PendingContext, 'userIndex'>>>(pending)
 
@@ -525,7 +525,7 @@ export function respondSkillTuxiChoose(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     if (!ctx.pickedIndices) ctx.pickedIndices = []
@@ -608,7 +608,7 @@ export function respondJudgeIntervene(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     // 判定类待响应一定带 judgingGeneralIndex（构造 pending 处必然写入）
@@ -787,7 +787,7 @@ export function respondSkillMijiGive(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const mctx = pendingCtx(pending)
     const giverIdx = state.generals.indexOf(targetGeneral)
@@ -908,7 +908,7 @@ export function respondSkillLuanwuResponse(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
 
@@ -959,7 +959,7 @@ export function respondSkillShuomengCard(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const sctx = pendingCtx(pending)
     const cardId = data.cardId
@@ -1060,7 +1060,7 @@ export function respondXuanbeiPick(
     state: GameState,
     yangyan: GeneralInstance,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx<Required<Pick<PendingContext, 'xuanbeiTargetIndex'>>>(pending)
     const chooser = state.generals[ctx.xuanbeiTargetIndex]

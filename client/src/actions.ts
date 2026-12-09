@@ -1,13 +1,13 @@
 import {
-    C2S_ChooseActionUnit,
-    C2S_DeployGenerals,
-    C2S_Discard,
-    C2S_NegateRespond,
-    C2S_PickGeneral,
-    C2S_Respond,
-    C2S_UseCard,
-    C2S_UseSkill,
-    C2S_YieldChoice,
+    IntentChooseActionUnit,
+    IntentDeployGenerals,
+    IntentDiscard,
+    IntentNegateRespond,
+    IntentPickGeneral,
+    IntentRespond,
+    IntentUseCard,
+    IntentUseSkill,
+    IntentYieldChoice,
 } from 'sgsoffline-shared'
 import {
     dispatchLocalChooseActionUnit,
@@ -31,7 +31,7 @@ import {
 
 /** 页面把玩家操作直接交给浏览器内的引擎；无进行中的单机对局时各 dispatch 自身是空操作 */
 export const emit = {
-    pickGeneral: (data: C2S_PickGeneral) => dispatchLocalPickGeneral(data.generalId),
+    pickGeneral: (data: IntentPickGeneral) => dispatchLocalPickGeneral(data.generalId),
 
     landlordPick: (data: { poolIndex: number; generalId: string }) =>
         dispatchLocalLandlordPick(data.poolIndex, data.generalId),
@@ -51,24 +51,24 @@ export const emit = {
     pairPointPick: (data: { seat: number; generalId: string; oddityId?: string }) =>
         dispatchLocalPairPointPick(data.seat, data.generalId, data.oddityId),
 
-    deployGenerals: (data: C2S_DeployGenerals) =>
+    deployGenerals: (data: IntentDeployGenerals) =>
         dispatchLocalDeployGenerals(data.commander, data.flankA, data.flankB),
 
-    chooseActionUnit: (data: C2S_ChooseActionUnit) => dispatchLocalChooseActionUnit(data),
+    chooseActionUnit: (data: IntentChooseActionUnit) => dispatchLocalChooseActionUnit(data),
 
-    useCard: (data: C2S_UseCard) => dispatchLocalUseCard(data),
+    useCard: (data: IntentUseCard) => dispatchLocalUseCard(data),
 
-    useSkill: (data: C2S_UseSkill) => dispatchLocalUseSkill(data),
+    useSkill: (data: IntentUseSkill) => dispatchLocalUseSkill(data),
 
-    respond: (data: C2S_Respond) => dispatchLocalRespond(data),
+    respond: (data: IntentRespond) => dispatchLocalRespond(data),
 
     endTurn: () => dispatchLocalEndTurn(),
 
-    discard: (data: C2S_Discard) => dispatchLocalDiscard(data),
+    discard: (data: IntentDiscard) => dispatchLocalDiscard(data),
 
-    yieldChoice: (data: C2S_YieldChoice) => dispatchLocalYieldChoice(data),
+    yieldChoice: (data: IntentYieldChoice) => dispatchLocalYieldChoice(data),
 
-    negateRespond: (data: C2S_NegateRespond) => dispatchLocalNegateRespond(data),
+    negateRespond: (data: IntentNegateRespond) => dispatchLocalNegateRespond(data),
 
     surrender: () => dispatchLocalSurrender(),
 }

@@ -87,7 +87,7 @@ export function createPairMatch(
         pairPick.oddityPicked = [null, null, null, null]
     }
     const state: GameState = {
-        roomId: 'local',
+        variant: 'standard',
         phase: GamePhase.GENERAL_PICK,
         mode: GameMode.HUANLE_SHUANG,
         poolVersion,

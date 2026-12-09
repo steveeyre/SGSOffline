@@ -462,7 +462,7 @@
 实现要点（`roguelike-run.ts` / `roguelike-battle.ts`）：
 
 - **`enemyFirst`**：建局时把 `roundState.firstMover` 与 `activePlayerFaction` 置为敌方，然后立即开启第一个敌方回合；先手方一经确定便不再改变。爬塔仍按存活座次逆时针轮转，1 号位是己方主将的固定席位，不代表先手。
-- **与统率三军隔离**：爬塔轮转只走 `nextRogueSeat` / `bumpRogueRound`；`chooseActionUnit`、AI 的 `aiChooseUnit`、`startNewRound` 对 `roomId === 'roguelike'` 直接返回，界面也不显示行动单元或让先面板；`checkGameOver` 对爬塔直接返回未结束，主将阵亡由 `BattleSession` 的关卡条件处理。`bumpRogueRound` 只维护 `roundNumber` / `turnsThisRound`，不清空统率三军的让先与行动单元字段。
+- **与统率三军隔离**：爬塔轮转只走 `nextRogueSeat` / `bumpRogueRound`；`chooseActionUnit`、AI 的 `aiChooseUnit`、`startNewRound` 对 `isSpireVariant(state.variant)`（肉鸽与塔防同属爬塔类战斗）直接返回，界面也不显示行动单元或让先面板；`checkGameOver` 对爬塔直接返回未结束，主将阵亡由 `BattleSession` 的关卡条件处理。`bumpRogueRound` 只维护 `roundNumber` / `turnsThisRound`，不清空统率三军的让先与行动单元字段。
 - **玩家方字段与主将位**：`BattleOptions` 的玩家方字段统一为 `allyIds` / `allyStartHp` / `allyMaxHp` / `allySkills` / `allyEquip` / `allyExtraHand` 等 `ally*` 命名，不再沿用统率三军的暖方前缀；`GameState` 的阵营玩家 id 改为 `factionPlayerIds`。1 号位角色使用 `SeatRole.LEADER`，不是统率三军的 `COMMANDER`，因此不享受主帅专属规则。
 - **`enemyChainedLabel`**：`enemyChained` 打开时用于覆盖开局横置日志的标签，缺省仍是「赤壁」；连营火舟传「火舟」。
 - **`enemyStartCards`**：`SpecialCampaignDef` 用 `{ index, key }` 按敌人下标声明开局手牌，`battleSpecFor` 从加牌池构造成牌并经 `BattleOptions` 透传到建局；`createRoguelikeBattle` 在建局时入手并写战斗日志。藤甲壁孟获的【南蛮入侵】由此稳定开局。

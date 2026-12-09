@@ -17,6 +17,7 @@ import {
     SkillType,
     TrickCardName,
     TurnPhase,
+    isSpireVariant,
 } from 'sgsoffline-shared'
 import { xiaofanCardUsable } from './game-actions/xiaofan-usable'
 import { DiscardTrace } from './local-ai-play'
@@ -69,7 +70,7 @@ import { enemyPlans, exportDeckTop, exportMemory, guessHand, handDodgeChance, im
 import { declineOf, exportDeclines, importDeclines } from './public-events'
 import { handTendencyOf, type HandTendency } from './hand-tendency'
 import { killEndsGame, lethalLine, responseOdds } from './lethal'
-import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai-determinize'
+import { determinizeUnknown, publicViolations } from './ai-determinize'
 // 旧的导出位置保持不变：checks 与批处理脚本仍从 local-ai 取这两个函数
 import { draftScore, predictRivalPick, scoreGeneral, scoreGeneralForRole, coreScoreOf, decidePickYield, aiDraftRaw, aiDraft } from './ai-draft'
 import type { DraftScore, RivalPickPrediction, PickYieldDecision } from './ai-draft'
@@ -81,15 +82,15 @@ import {
     aiChooseUnit, applyPlayAction, applyRespondPatches, distanceTo, expectimaxRollout, finishRespond,
     initAiMcts, ismctsSearch, pickDirection, respondKeyOf, rolloutAction, rolloutNegate, rolloutRespond,
     sampleWorld, spareDraws, stealSlotOf, withSampledWorld,
-} from './ai-mcts'
-import type { AiTraceSnapshot, CollectedPlayOption, PlayAction } from './ai-mcts'
-export { cloneGameState } from './ai-mcts'
-export type { PlayAction } from './ai-mcts'
+} from './ai-sim'
+import type { AiTraceSnapshot, CollectedPlayOption, PlayAction } from './ai-sim'
+export { cloneGameState } from './ai-sim'
+export type { PlayAction } from './ai-sim'
 export type { DraftScore, RivalPickPrediction, PickYieldDecision }
 export { draftScore, predictRivalPick, coreScoreOf, decidePickYield, aiDraft }
 export type { KeepContext }
 export { keepValueInContext, discardKeepDelta }
-export { publicViolations, takeDeterminizeStats }
+export { publicViolations }
 import { borrowSwordPairOk, ENGINE_TARGET_TRICKS, cardUseInfo, quoteVirtualUse, skillUseInfo, slashQuota, usableCardIds, zhichiImmuneNow } from './legal-actions'
 import { generalHasSkillMaybe as knowsSkill, skillBlockedReason, skillKingdomAllowed } from './skill-state'
 import { pendingCtx, type PendingContext } from './pending-context'
@@ -1858,7 +1859,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
     }
 
     // 斗地主/欢乐成双/爬塔没有统率三军的行动单元概念，直接由座次轮转
-    if (state.roomId !== 'roguelike'
+    if (!isSpireVariant(state.variant)
         && state.mode !== GameMode.DOUDIZHU && state.mode !== GameMode.HUANLE_SHUANG
         && aiChooseUnit(state, playerId)) return true
 

@@ -26,8 +26,9 @@ import {
 import { addLog, getActiveGeneral } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
-import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
+import { swapAreas } from './mengmo-swap'
 
 export const ZHENJI = 'lusu_sp_zhenji'
 export const MENGMO = 'lusu_sp_mengmo'
@@ -145,3 +146,50 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHENJI, ((state, gene
     })
 }) as ResponseHandler)
 
+
+// ═════════════════════════════════════
+// SP鲁肃：盟谟
+// ═════════════════════════════════════
+
+registerSkillHandler(MENGMO, (state, general) => {
+    if (state.turnPhase !== TurnPhase.ACTION || getActiveGeneral(state) !== general) {
+        return { error: '只能在你的出牌阶段发动' }
+    }
+    const cands = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, general) && g.hand.length <= general.hand.length)
+        .map(({ i }) => i)
+    if (cands.length === 0) return { error: '没有手牌数不多于你的其他角色' }
+    deps.askChooseTarget(state, general, `${MENGMO}_target`, '盟谟',
+        '选择交换手牌与装备区的角色', cands)
+})
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${MENGMO}_target`, ((state, general, pending, data) => {
+    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0]
+    state.pendingResponseQueue.shift()
+    const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
+    if (!target?.alive) return
+    const excess = general.hand.length - target.hand.length
+    if (excess > 0) {
+        deps.askPickCard(state, general, `${MENGMO}_discard`, '盟谟',
+            `弃置 ${excess} 张手牌，与【${getGeneralName(target)}】手牌等量`,
+            { count: excess, mode: 'discard', extra: { mengmoTargetIndex: targetIdx } })
+        return
+    }
+    swapAreas(state, general, target)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MENGMO}_discard`, ((state, general, pending, data) => {
+    const ids = (data.cardIds as string[] | undefined) ?? []
+    state.pendingResponseQueue.shift()
+    for (const id of ids) {
+        const i = general.hand.findIndex(c => c.id === id)
+        if (i >= 0) state.discard.push(general.hand.splice(i, 1)[0])
+    }
+    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const targetIdx = ctx.mengmoTargetIndex as number | undefined
+    if (targetIdx !== undefined) {
+        const target = state.generals[targetIdx]
+        if (target?.alive) swapAreas(state, general, target)
+    }
+}) as ResponseHandler)

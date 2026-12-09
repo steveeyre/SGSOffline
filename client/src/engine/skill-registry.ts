@@ -14,7 +14,7 @@
  *
  * 新技能可以直接只注册、不写 case —— 不必再让 game-actions.ts 变长。
  */
-import type { C2S_Respond, C2S_UseSkill, GameState, PendingResponse, ResponseType } from 'sgsoffline-shared'
+import type { IntentRespond, IntentUseSkill, GameState, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { pendingCtx } from './pending-context'
 
 export type SkillGeneral = GameState['generals'][number]
@@ -25,7 +25,7 @@ export type SkillHandlerResult = { error: string } | void
 export type SkillHandler = (
     state: GameState,
     general: SkillGeneral,
-    data: C2S_UseSkill,
+    data: IntentUseSkill,
 ) => SkillHandlerResult
 
 const handlers = new Map<string, SkillHandler>()
@@ -71,7 +71,7 @@ export type ResponseHandler = (
     state: GameState,
     general: SkillGeneral,
     pending: PendingResponse,
-    data: C2S_Respond,
+    data: IntentRespond,
 ) => ResponseHandlerResult
 
 /** 阶段条件：同一个 skillId 在同一响应类型下可能有多段结算（例如笔伐的选人与选牌） */
