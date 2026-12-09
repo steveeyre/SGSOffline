@@ -413,6 +413,38 @@ loader 独有的 33 个接在其后），`index.ts` 只写一行 `import './skil
 这份「世界数 / 重发次数 / 残留矛盾」统计永远是 0，`_batch-game.ts` 的单局字段与 `batch-selfplay.mjs`
 的聚合/打印还在维护它。一并删除，批跑报表少一行「确定化」（本来也只在 `worlds > 0` 时打印，从没出现过）。
 
+## 13. 执行记录（2026-12-09，档 5 Ollama 复盘闭环）
+
+分支 `refactor/tier3`，一笔提交 `32d2265`。对应 §5.2 的处置结论。
+
+**删了什么**（合计 −971 行）：
+
+| 文件 | 变化 | 内容 |
+|---|---|---|
+| `client/scripts/audit/llm.mjs` | −371 | 提示词拼装、`chatJson`、`pingOllama`、假设解析与校验 |
+| `client/scripts/audit/patch.mjs` | −150 | 假设 → 补丁对象、补丁片段渲染与落盘 |
+| `client/scripts/audit/pipeline.mjs` | −420 / +9 | `review` / `apply` 子命令，以及只服务它们的 `collectEvidence`（反事实批量归因）、`summarizeEvidence`、`rankedAlternatives`、`interventionIdOf`、`latestDirWithFile`；`COMMANDS`、帮助文本、命令分发同步 |
+| `client/scripts/audit/engine.mjs` | −28 / +1 | `promptsRoot`、`hypothesesRoot`（连同 `ensureDirs` 的建目录）、`fetchDescribe`（describe 模式只被 review 用） |
+| `README.md` / `arch-overview.md` | 各 −1 / +1 | 「可选装 Ollama」改为「不含模型调用」，并指向本节 |
+
+**保留了什么**：`run` / `screen` / `ab` / `adopt` / `observe` / `reject` / `report` / `status` 八个子命令、
+`kb.mjs`（知识库与预算）、`stats.mjs`（成对比较与显著性）、`screen.mjs`（高嫌疑决策点筛选）、
+`skills-inventory.mjs` / `upstream-ai-*`（清单与上游抽取，独立链路）。
+
+**为什么删而不改**：这条链的价值在「让模型帮读对局日志、提规则假设」，而 §2 的实测说明
+假设的方向性判断已经由确定性复盘（`selfplay:review` 的失误分类 + `_mistakes.ts`）覆盖；
+留着它意味着每次新增规则都要维护一份提示词与补丁模板，且在干净 clone 上永远跑不通。
+`ab` 读取的 JSON 补丁是手写的，与 `apply` 生成的 `.ts` 片段是两条路，所以 A/B 不受影响。
+
+**验证**：`node --check` 与 `tsc -p client --noEmit` 通过；`pipeline help` / `status` 正常输出，
+`pipeline review` 按预期报「未知命令 review」；`npm run check` 仍只有那 10 项谋弈
+（`client/.batch/tier5-check.txt`）；`check:selfplay:fast` 的 `hashAgg` 仍是 `8b2ef92c5dc717ef`
+（`client/.batch/tier5-selfplay.txt`，与档 2/3/4 逐位相同）；`npm run audit:inventory` 正常
+（416 武将 / 829 技能，`zeroImpl=0`）。
+
+**§5 剩余未处置**：5.3 搜索层默认值（要成对 A/B，属强度决策，`check:swing` 起）与
+5.4 三张武将表的派生化（§10 已判「合并=改抓将/布阵口径」，`general-tables.ts` 作为漂移守卫保留）。
+
 ## 相关文档
 
 - 当前结构与分层口径：[arch-overview.md](../design/arch-overview.md)
