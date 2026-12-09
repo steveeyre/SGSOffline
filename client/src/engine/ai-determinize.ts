@@ -158,34 +158,13 @@ export interface PublicViolations {
     total: number
 }
 
-/** 确定性采样世界的统计：拒绝采样是否真的在修东西 */
-export interface DeterminizeStats {
-    /** 进入拒绝采样的世界数 */
-    worlds: number
-    /** 实际发牌次数（含重发） */
-    attempts: number
-    /** 最后一次发牌仍存在的违规数 */
-    violations: number
-    /** 至少重发过一次的世界数 */
-    repaired: number
-}
-
-let determinizeStats: DeterminizeStats = { worlds: 0, attempts: 0, violations: 0, repaired: 0 }
-
-/** 取走累计的确定化统计（供批量复盘写入单局记录） */
-export function takeDeterminizeStats(): DeterminizeStats {
-    const snapshot = determinizeStats
-    determinizeStats = { worlds: 0, attempts: 0, violations: 0, repaired: 0 }
-    return snapshot
-}
-
 /**
  * 采样世界与公开历史的一致性检查。
  *
  * 公开历史包括两类：
  * 1. 「没出闪/杀/桃」的证据（decline）；
  * 2. 火攻展示、五谷挑选、反间、裸衣、智慧、伪溃、破竹等亮出过的明牌归属（known）。
- * 任何一条被违反都说明采样世界与已知事实矛盾，调用方据此重发（rejection_determinize）。
+ * 任何一条被违反都说明采样世界与已知事实矛盾，publicViolations 只做诊断，不再触发重发。
  */
 export function publicViolations(
     hands: ReadonlyArray<readonly Card[]>,

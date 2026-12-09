@@ -460,9 +460,6 @@ const PHASE_KEYS = ['decisions', 'searches', 'swaps', 'reps', 'marginSum', 'eval
 const MACRO_KEYS = ['reps', 'chosen', 'priorSum', 'medianCount', 'medianSum']
 const FUNNEL_KEYS = ['candidates', 'buckets', 'perMacroDropped', 'spreadDropped', 'limitDropped', 'gapSum', 'gapCount']
 const funnelTotals = Object.fromEntries(FUNNEL_KEYS.map((key) => [key, 0]))
-// 确定化遥测：世界数/发牌次数/残留公开矛盾/重发世界数，只有开 rejection 实验时才非零
-const DETERMINIZE_KEYS = ['worlds', 'attempts', 'violations', 'repaired']
-const determinizeTotals = Object.fromEntries(DETERMINIZE_KEYS.map((key) => [key, 0]))
 // 响应/无懈推演没有逐决策遥测，只记“改写命中”：分母仍是该阶段决策数，按上界参考
 const PHASE_FIRE = { respond: 'exp:respond_rollout', negate: 'exp:negate_rollout' }
 const fireTotals = {}
@@ -492,9 +489,6 @@ for (const entry of records) {
     }
     for (const key of FUNNEL_KEYS) {
         funnelTotals[key] += Number(entry.funnel?.[key] ?? 0)
-    }
-    for (const key of DETERMINIZE_KEYS) {
-        determinizeTotals[key] += Number(entry.determinize?.[key] ?? 0)
     }
 }
 // 胜率只算分出胜负的局：平局既不是胜也不是负，计入分母会把胜率拉向 50%
@@ -579,7 +573,6 @@ const summary = {
         slowest: slowest.map((entry) => ({ seed: entry.seed, wallMs: entry.wallMs })),
     },
     search: { ...searchTotals, byPhase: phaseTotals, byMacro: macroTotals, funnel: funnelTotals, skillsByPhase: skillTotals },
-    determinize: determinizeTotals,
     mistakes: Object.fromEntries(mistakeList.map((item) => [item.kind, item.count])),
     mistakesByPhase: mistakePhaseTotals,
     experimentFires: fireTotals,
@@ -660,12 +653,6 @@ if (profile === 'strength' || searchTotals.decisions > 0) {
     lines.push(`代表漏斗：候选 ${funnelTotals.candidates}，宏线 ${funnelTotals.buckets}，`
         + `配额丢 ${funnelTotals.perMacroDropped}，分差丢 ${funnelTotals.spreadDropped}，`
         + `上限丢 ${funnelTotals.limitDropped}，保留次选均差 ${funnelGap}`)
-    if (determinizeTotals.worlds > 0) {
-        const retryRate = Math.round(determinizeTotals.repaired / determinizeTotals.worlds * 1000) / 10
-        const attemptsPer = Math.round(determinizeTotals.attempts / determinizeTotals.worlds * 100) / 100
-        lines.push(`确定化：世界 ${determinizeTotals.worlds}，发牌 ${determinizeTotals.attempts} 次（均 ${attemptsPer}），`
-            + `残留公开矛盾 ${determinizeTotals.violations}，重发 ${determinizeTotals.repaired}（${retryRate}%）`)
-    }
 }
 if (profile === 'strength') {
     const mistakeText = mistakeList.filter((item) => item.count > 0).map((item) => `${item.kind} ${item.count}`).join('，')

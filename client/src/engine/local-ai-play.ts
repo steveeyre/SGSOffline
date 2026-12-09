@@ -70,7 +70,7 @@ import { enemyPlans, exportDeckTop, exportMemory, guessHand, handDodgeChance, im
 import { declineOf, exportDeclines, importDeclines } from './public-events'
 import { handTendencyOf, type HandTendency } from './hand-tendency'
 import { killEndsGame, lethalLine, responseOdds } from './lethal'
-import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai-determinize'
+import { determinizeUnknown, publicViolations } from './ai-determinize'
 import { draftScore, predictRivalPick, scoreGeneral, scoreGeneralForRole, coreScoreOf, decidePickYield, aiDraftRaw, aiDraft } from './ai-draft'
 import type { DraftScore, RivalPickPrediction, PickYieldDecision } from './ai-draft'
 import { staticKeepValue, buildKeepContext, applyKeepContext, keepValue, contextualKeepValue, keepValueInContext, discardKeepDelta } from './ai-keep-context'

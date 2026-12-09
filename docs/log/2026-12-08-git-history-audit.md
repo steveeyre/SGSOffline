@@ -409,8 +409,9 @@ loader 独有的 33 个接在其后），`index.ts` 只写一行 `import './skil
 `check:selfplay:fast` 20 局 `hashAgg = 8b2ef92c5dc717ef`（暖 12 / 冷 8 / maxSteps 534 / rejected 0，
 `client/.batch/tier4b-selfplay.txt`），与档 2 / 档 3 / 档 4 第一笔逐位相同 —— 12 个默认关闭的分支删干净了。
 
-**仍未处理（留着但已知）**：`determinizeStats` / `takeDeterminizeStats` 在拒绝采样删除后恒为零，
-`_batch-game.ts` 与 `batch-selfplay.mjs` 还在打印这份死仪表。
+**连带清掉的第二件死物（同一笔提交）**：`determinizeStats` / `takeDeterminizeStats` —— 拒绝采样删掉后
+这份「世界数 / 重发次数 / 残留矛盾」统计永远是 0，`_batch-game.ts` 的单局字段与 `batch-selfplay.mjs`
+的聚合/打印还在维护它。一并删除，批跑报表少一行「确定化」（本来也只在 `worlds > 0` 时打印，从没出现过）。
 
 ## 相关文档
 

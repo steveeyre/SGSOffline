@@ -69,7 +69,7 @@ import { enemyPlans, exportDeckTop, exportMemory, guessHand, handDodgeChance, im
 import { declineOf, exportDeclines, importDeclines } from './public-events'
 import { handTendencyOf, type HandTendency } from './hand-tendency'
 import { killEndsGame, lethalLine, responseOdds } from './lethal'
-import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai-determinize'
+import { determinizeUnknown, publicViolations } from './ai-determinize'
 // 旧的导出位置保持不变：checks 与批处理脚本仍从 local-ai 取这两个函数
 import { draftScore, predictRivalPick, scoreGeneral, scoreGeneralForRole, coreScoreOf, decidePickYield, aiDraftRaw, aiDraft } from './ai-draft'
 import type { DraftScore, RivalPickPrediction, PickYieldDecision } from './ai-draft'
@@ -89,7 +89,7 @@ export type { DraftScore, RivalPickPrediction, PickYieldDecision }
 export { draftScore, predictRivalPick, coreScoreOf, decidePickYield, aiDraft }
 export type { KeepContext }
 export { keepValueInContext, discardKeepDelta }
-export { publicViolations, takeDeterminizeStats }
+export { publicViolations }
 import { borrowSwordPairOk, ENGINE_TARGET_TRICKS, cardUseInfo, quoteVirtualUse, skillUseInfo, slashQuota, usableCardIds, zhichiImmuneNow } from './legal-actions'
 import { generalHasSkillMaybe as knowsSkill, skillBlockedReason, skillKingdomAllowed } from './skill-state'
 import { pendingCtx, type PendingContext } from './pending-context'

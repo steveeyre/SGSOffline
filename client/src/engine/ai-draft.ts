@@ -55,7 +55,7 @@ import { enemyPlans, exportDeckTop, exportMemory, guessHand, handDodgeChance, im
 import { declineOf, exportDeclines, importDeclines } from './public-events'
 import { handTendencyOf, type HandTendency } from './hand-tendency'
 import { lethalLine, responseOdds } from './lethal'
-import { determinizeUnknown, publicViolations, takeDeterminizeStats } from './ai-determinize'
+import { determinizeUnknown, publicViolations } from './ai-determinize'
 // 旧的导出位置保持不变：checks 与批处理脚本仍从 local-ai 取这些函数
 import { COMMANDER_FIT, FLANK_SKILL_SCORE, PRESSURE_COMMANDERS, SUPPORT_COMMANDERS, setDraftTrace, skillScoreOf } from './local-ai'
 import { CORE_FLOOR, CORE_GAP, CORE_PARTNER_BONUS, CORE_PARTNER_WEIGHT, RIVAL_STEP_WEIGHT, compositionBonus, counterBonus, denialBonus, synergyBonus } from './ai-respond-helpers'

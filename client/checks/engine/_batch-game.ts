@@ -11,7 +11,6 @@ import { dirname } from 'node:path'
 import { Faction, type GameState } from 'sgsoffline-shared'
 import { runSelfPlayGame, type SelfPlayTrace } from '../../src/engine/selfplay'
 import { stateHash } from './_state-hash'
-import { takeDeterminizeStats } from '../../src/engine/local-ai'
 import { takeRejectedActions } from '../../src/engine/game-actions'
 import { loadPatchBank, variantStats } from '../../src/engine/ai-variant'
 import {
@@ -409,8 +408,6 @@ const record = {
     search: searchStats,
     /** 搜索改写命中次数，按实验名计数（含响应/无懈推演，它们没有逐决策遥测） */
     experimentFires: variantStats().rules,
-    /** 确定化与拒绝采样的统计：世界数、重发次数、残留违规 */
-    determinize: takeDeterminizeStats(),
     elapsedMs,
     hash: state ? stateHash(state, winner, result?.steps ?? 0) : '',
     error: thrown,
