@@ -105,7 +105,7 @@ SGSOffline/
 
 ## 已知限制
 
-- 对局 AI 全部由规则引擎实现，不接入本地大模型；`client/scripts/audit/` 下的复盘脚本仍可选装 Ollama，但只用于离线调参，与游戏运行无关
+- 对局 AI 全部由规则引擎实现，不接入本地大模型；`client/scripts/audit/` 下的复盘流水线同样只做统计与成对 A/B，不含模型调用（原 Ollama 假设生成链已于 2026-12-09 移除）
 - `docs/design/arch-overview.md` 描述当前 1.0 结构；更细的 AI 设计见 `docs/` 下的专题文档
 
 ## License

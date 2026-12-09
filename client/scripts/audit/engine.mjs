@@ -15,14 +15,12 @@ export const repoRoot = resolve(clientDir, '..')
 export const auditRoot = join(repoRoot, 'ai-review')
 export const runsRoot = join(auditRoot, 'runs')
 export const patchesRoot = join(auditRoot, 'patches')
-export const promptsRoot = join(auditRoot, 'prompts')
-export const hypothesesRoot = join(auditRoot, 'hypotheses')
 export const stateRoot = join(auditRoot, 'state')
 
 const BUNDLE = join(clientDir, 'node_modules', '.cache', '_audit.cjs')
 
 export function ensureDirs() {
-    for (const dir of [auditRoot, runsRoot, patchesRoot, promptsRoot, hypothesesRoot, stateRoot]) {
+    for (const dir of [auditRoot, runsRoot, patchesRoot, stateRoot]) {
         mkdirSync(dir, { recursive: true })
     }
 }
@@ -191,31 +189,6 @@ export async function runEngineBatch({ runDir, spec, seeds, workers = 1, stage =
         }
     }
     return { ...total, variantStats, summaries }
-}
-
-export async function fetchDescribe() {
-    ensureDirs()
-    const bundle = await ensureBundle()
-    const specPath = join(stateRoot, '.describe-spec.json')
-    writeJson(specPath, { mode: 'describe' })
-    return new Promise((resolvePromise, rejectPromise) => {
-        const child = spawn(process.execPath, [bundle, specPath], { stdio: ['ignore', 'pipe', 'pipe'] })
-        let out = ''
-        let err = ''
-        child.stdout.on('data', (chunk) => { out += chunk.toString() })
-        child.stderr.on('data', (chunk) => { err += chunk.toString() })
-        child.on('error', rejectPromise)
-        child.on('close', (code) => {
-            if (code !== 0) rejectPromise(new Error(`describe 失败：${err || code}`))
-            else {
-                try {
-                    resolvePromise(JSON.parse(out))
-                } catch (error) {
-                    rejectPromise(new Error(`describe 输出无法解析：${error.message}`))
-                }
-            }
-        })
-    })
 }
 
 export function branchStamp() {

@@ -4,34 +4,29 @@
  *
  *   run      批量自对弈产局（固定种子、决策点录制）
  *   screen   统计筛选 5%-10% 高嫌疑决策点并聚簇
- *   review   对簇做反事实重放，交给本地 LLM 出规则假设
- *   apply    假设 → 可回滚补丁 + 可直接落地的代码片段
  *   ab       旧 PC vs 新 PC 成对成座位自对弈，统计胜率与显著性
  *   adopt / observe / reject   按验证结论写入知识库
  *   report   汇总报告
+ *
+ * 原 review / apply 两个子命令（反事实重放 → 本地 Ollama 出规则假设 → 生成补丁）
+ * 已于 2026-12-09 删除：那条链在干净 clone 上默认不可用，且假设生成已被
+ * `selfplay:review` + `_mistakes.ts` 的确定性复盘取代（见 docs/log/2026-12-08-git-history-audit.md §5.2）。
  */
 import { cpus } from 'node:os'
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
-    auditRoot, branchStamp, ensureDirs, fetchDescribe, hypothesesRoot, patchesRoot, promptsRoot,
+    auditRoot, branchStamp, ensureDirs, patchesRoot,
     readJson, readJsonl, repoRoot, runEngineBatch, runsRoot, writeJson,
 } from './engine.mjs'
 import { screenRun, printScreening } from './screen.mjs'
-import { binomialTwoSided, fmtPct, pairedComparison, verdictOf } from './stats.mjs'
-import {
-    buildReviewPrompt, chatJson, hypothesesMarkdown, llmConfig, parseHypotheses, pingOllama,
-    validateHypothesis,
-} from './llm.mjs'
-import {
-    describePredicate, patchFromHypothesis, renderPatchSnippet, summarizePatch, writePatchFile,
-} from './patch.mjs'
+import { fmtPct, pairedComparison, verdictOf } from './stats.mjs'
 import {
     KB_FILES, loadBudget, loadRuleSites, patchCost, readKnowledge, readNegatives, readObservations,
     pushRecord,
 } from './kb.mjs'
 
-const COMMANDS = ['run', 'screen', 'review', 'apply', 'ab', 'adopt', 'observe', 'reject', 'report', 'status']
+const COMMANDS = ['run', 'screen', 'ab', 'adopt', 'observe', 'reject', 'report', 'status']
 // 与 batch-selfplay.mjs 同源。武将池名会一路透传到 getGeneralPool()，
 // 而那里对未知值静默回落到经典池——不在这里拦住，`--pool luoshu` 这类
 // 已废弃的池名会安静地跑成 2013 池，整批产局作废。
@@ -135,404 +130,6 @@ async function commandScreen(flags) {
     console.log(`\n已写入 ${join(runDir, 'screening.json')}`)
 }
 
-/** 把一簇的备选动作按票数+胜率排好序，供批量干预使用 */
-function rankedAlternatives(cluster, ruleStats, limit = 3) {
-    const votes = new Map((cluster.alternatives ?? []).map((item) => [item.ruleId, item.count]))
-    return [...votes.keys()]
-        .filter((ruleId) => ruleId && ruleId !== 'PASS')
-        .map((ruleId) => ({ ruleId, votes: votes.get(ruleId) ?? 0, pWin: ruleStats?.get(ruleId)?.pWin ?? 0.5 }))
-        .sort((a, b) => b.votes - a.votes)
-        .slice(0, limit)
-}
-
-function interventionIdOf(clusterKey, ruleId) {
-    return `${clusterKey}#${ruleId}`
-}
-
-/**
- * 反事实批量归因：把多个簇 × 多个备选动作合并成同一批种子的一次运行。
- * 每个种子先跑一局基线，再依次跑所有干预，避免「每簇启动一批子进程」。
- */
-async function collectEvidence({ candidates, seedsFor, workers, runId, ruleStats, maxHits = 12 }) {
-    const plan = new Map()
-    const batch = []
-    for (const cluster of candidates) {
-        const ranked = rankedAlternatives(cluster, ruleStats)
-        if (cluster.kind !== 'play') {
-            plan.set(cluster.key, {
-                skip: cluster.ruleId === 'PASS'
-                    ? '该局面没有任何候选动作（规则缺失），无法用强制改选验证；只能验证既有规则的兜底提分'
-                    : '该簇没有可强制改选的备选动作（仅出牌阶段支持反事实干预）',
-                gap: cluster.ruleId === 'PASS',
-            })
-            continue
-        }
-        if (!ranked.length) {
-            plan.set(cluster.key, {
-                skip: cluster.ruleId === 'PASS'
-                    ? '该局面没有任何候选动作（规则缺失），无法用强制改选验证；只能验证既有规则的兜底提分'
-                    : '该簇没有可强制改选的备选动作（仅出牌阶段支持反事实干预）',
-                gap: cluster.ruleId === 'PASS',
-            })
-            continue
-        }
-        plan.set(cluster.key, { ranked })
-        for (const item of ranked) {
-            batch.push({
-                id: interventionIdOf(cluster.key, item.ruleId),
-                intervention: {
-                    when: cluster.predicate,
-                    forceRuleId: item.ruleId,
-                    onlyFaction: cluster.faction,
-                    maxHits,
-                },
-            })
-        }
-    }
-
-    const skipped = new Map()
-    for (const [key, entry] of plan) {
-        if (entry.ranked) continue
-        skipped.set(key, {
-            supported: false,
-            gap: entry.gap ?? false,
-            reason: entry.skip ?? '该簇不适合反事实归因',
-        })
-    }
-    if (!batch.length) return { evidence: skipped, batchSize: 0, seeds: 0 }
-    const seedSet = new Set()
-    for (const cluster of candidates) {
-        if (!plan.get(cluster.key)?.ranked) continue
-        for (const seed of seedsFor(cluster) ?? []) seedSet.add(seed)
-    }
-    const seeds = [...seedSet]
-    const dir = join(auditRoot, 'runs', runId, 'evidence')
-    console.log(`反事实批量：${batch.length} 个干预（${candidates.filter((c) => plan.get(c.key)?.ranked).length} 簇）× ${seeds.length} 个种子，单进程内一次跑完`)
-    await runEngineBatch({
-        runDir: dir,
-        spec: {
-            runId: `${runId}-ev`,
-            mode: 'counterfactual',
-            interventions: batch,
-            maxSteps: 60000,
-        },
-        seeds,
-        workers,
-        stage: 'ev',
-    })
-
-    const rows = readJsonl(join(dir, 'ev-counterfactual.jsonl'))
-    const byIntervention = new Map()
-    for (const row of rows) {
-        if (!row.interventionId || typeof row.wonPlain !== 'boolean') continue
-        if (!byIntervention.has(row.interventionId)) byIntervention.set(row.interventionId, [])
-        byIntervention.get(row.interventionId).push(row)
-    }
-
-    const evidence = new Map(skipped)
-    for (const cluster of candidates) {
-        const entry = plan.get(cluster.key)
-        if (!entry?.ranked) continue
-        const attempts = []
-        let best = null
-        for (const candidate of entry.ranked) {
-            const rowsOf = byIntervention.get(interventionIdOf(cluster.key, candidate.ruleId)) ?? []
-            const applied = rowsOf.filter((row) => (row.applied ?? 0) > 0)
-            if (!rowsOf.length) {
-                attempts.push(`${candidate.ruleId}(无产出)`)
-                continue
-            }
-            if (!applied.length) {
-                attempts.push(`${candidate.ruleId}(命中 ${rowsOf.filter((row) => (row.hits ?? 0) > 0).length} 局但未执行)`)
-                continue
-            }
-            best = summarizeEvidence(cluster, candidate.ruleId, rowsOf, applied)
-            break
-        }
-        evidence.set(cluster.key, best ?? {
-            supported: false,
-            alternative: entry.ranked[0]?.ruleId,
-            attemptedSeeds: seeds.length,
-            reason: `前 ${attempts.length} 个备选动作在该局面都执行不了，无法用强制改选归因：${attempts.join('、')}`,
-        })
-    }
-    return { evidence, batchSize: batch.length, seeds: seeds.length }
-}
-
-function summarizeEvidence(cluster, alternative, rowsOf, applied) {
-    const wonPlain = applied.filter((row) => row.wonPlain).length
-    const wonForced = applied.filter((row) => row.wonForced).length
-    const b = applied.filter((row) => row.wonForced && !row.wonPlain).length
-    const c = applied.filter((row) => !row.wonForced && row.wonPlain).length
-    const delta = (wonForced - wonPlain) / applied.length
-    return {
-        supported: true,
-        cluster: cluster.key,
-        alternative,
-        seeds: applied.length,
-        attemptedSeeds: rowsOf.length,
-        hitSeeds: rowsOf.filter((row) => (row.hits ?? 0) > 0).length,
-        appliedSeeds: applied.length,
-        wonPlain,
-        wonForced,
-        delta: Number(delta.toFixed(4)),
-        pValue: Number(binomialTwoSided(Math.min(b, c), b + c).toFixed(4)),
-        flips: applied.filter((row) => row.flipped).length,
-        note: '同一初始状态下，把该簇命中的决策统一改选为 alternative，只统计改选真正生效的对局',
-        examples: applied.filter((row) => row.flipped).slice(0, 3).map((row) => ({
-            seed: row.seed,
-            plainWinner: row.plain?.winner ?? null,
-            forcedWinner: row.forced?.winner ?? null,
-        })),
-    }
-}
-
-
-async function commandReview(flags) {
-    const runDir = resolveRunDir(flags)
-    let screening = readJson(join(runDir, 'screening.json'), null)
-    if (!screening) screening = screenRun(runDir, {})
-    const runMeta = readJson(join(runDir, 'run.json'), {})
-    const runSeeds = runMeta.seeds ?? []
-    if (!runSeeds.length) fail('run.json 里没有种子列表')
-    const evidenceBudget = num(flags['evidence-games'], 200)
-    const clusterSeeds = new Map()
-    for (const item of screening.selectedKeys ?? []) {
-        if (!item.cluster) continue
-        if (!clusterSeeds.has(item.cluster)) clusterSeeds.set(item.cluster, new Set())
-        clusterSeeds.get(item.cluster).add(item.seed)
-    }
-    const workers = Math.max(1, num(flags.workers, 4))
-    const sites = loadRuleSites()
-    const described = await fetchDescribe()
-    const features = new Map(described.features.map((spec) => [spec.name, spec.type]))
-    const thresholdSpecs = described.thresholds
-    const thresholds = thresholdSpecs.map((item) => item.name)
-    const ruleIds = [...Object.keys(sites.rules), ...Object.keys(sites.synthetic), 'PASS']
-    const budget = loadBudget(sites)
-    const negatives = readNegatives().items
-
-    const playClusters = screening.clusters.filter((cluster) => cluster.kind === 'play')
-    const actionable = playClusters.filter((cluster) =>
-        (cluster.alternatives?.length ?? 0) > 0 && cluster.size >= 3)
-    const gaps = playClusters.filter((cluster) =>
-        (cluster.alternatives?.length ?? 0) === 0 && cluster.gap && cluster.size >= 3).slice(0, 2)
-    const candidates = [...actionable, ...gaps].slice(0, num(flags.clusters, 6))
-    if (!candidates.length) fail('没有可复盘的出牌簇（要求：出牌阶段、有备选动作、簇规模 ≥3）')
-    console.log(`反事实归因 ${candidates.length} 个簇，每簇最多 ${evidenceBudget} 个种子（优先该簇出现过的对局）`)
-    const ruleStats = new Map(screening.ruleStats.map((stat) => [stat.ruleId, stat]))
-    const seedsFor = (cluster) => [
-        ...(clusterSeeds.get(cluster.key) ?? []),
-        ...runSeeds.filter((seed) => !clusterSeeds.get(cluster.key)?.has(seed)),
-    ].slice(0, evidenceBudget)
-    const evidenceRun = await collectEvidence({
-        candidates,
-        seedsFor,
-        workers,
-        runId: runMeta.runId ?? 'run',
-        ruleStats,
-        maxHits: num(flags['max-hits'], 12),
-    })
-    const clusters = candidates.map((cluster) => ({ ...cluster, evidence: evidenceRun.evidence.get(cluster.key) }))
-    for (const cluster of clusters) {
-        const item = cluster.evidence
-        const line = item?.supported
-            ? `Δ=${fmtPct(item.delta)} p=${item.pValue} 翻转=${item.flips}/${item.seeds}（改选 ${item.alternative}）`
-            : `跳过：${item?.reason ?? '无数据'}`
-        console.log(`  ${cluster.key} → ${line}`)
-    }
-    writeJson(join(runDir, 'evidence.json'), {
-        runId: runMeta.runId,
-        clusters,
-        batch: { interventions: evidenceRun.batchSize, seeds: evidenceRun.seeds },
-    })
-
-    // 批处理：只把「可疑度高且证据充分」的簇送进提示词，直接减少 token
-    const minClusters = 1
-    const llmClusters = clusters
-        .filter((cluster) => cluster.evidence?.supported || cluster.gap)
-        .slice(0, Math.max(minClusters, num(flags['llm-clusters'], 4)))
-    const dropped = clusters.length - llmClusters.length
-    if (dropped > 0) console.log(`\n跳过 ${dropped} 个无有效证据的簇，只把 ${llmClusters.length} 个簇送给模型。`)
-
-    const ctx = num(flags['num-ctx'], llmConfig.numCtx)
-    const predict = num(flags['max-tokens'], llmConfig.numPredict)
-    const promptArgs = {
-        runId: runMeta.runId ?? 'run',
-        clusters: llmClusters,
-        features: described.features,
-        thresholds,
-        thresholdSpecs,
-        ruleIds,
-        negatives,
-        ruleStats: screening.ruleStats,
-        budget,
-        minGain: 0.02,
-    }
-    const build = (list, compact) => buildReviewPrompt({ ...promptArgs, clusters: list, compact })
-    let batchClusters = llmClusters
-    let compact = !!flags.compact
-    let built = build(batchClusters, compact)
-    if (!compact && built.tokens + predict > ctx * 0.9) {
-        compact = true
-        built = build(batchClusters, compact)
-        console.log(`提示词约 ${built.tokens} token，超出上下文 ${ctx}，已自动切到精简模式。`)
-    }
-    mkdirSync(promptsRoot, { recursive: true })
-    const stamp = branchStamp()
-    const promptPath = join(promptsRoot, `${runMeta.runId ?? 'run'}-${stamp}.txt`)
-    writeFileSync(promptPath, `${built.system}\n\n${built.prompt}\n`)
-    console.log(`\n提示词已写入 ${promptPath}（约 ${built.tokens} token，${batchClusters.length} 个簇）`)
-
-    const llmMode = flags.llm === 'off' ? 'off' : 'on'
-    if (llmMode === 'off') {
-        console.log('已按要求跳过 LLM（--llm=off）。把上面的提示词喂给本地模型即可。')
-        return
-    }
-    const ping = await pingOllama()
-    if (!ping.ok) {
-        console.error(`本地 Ollama 不可用（${ping.reason}）。可先启动 ollama，或用 --llm=off 导出提示词。`)
-        process.exitCode = 1
-        return
-    }
-    const model = flags.model ?? llmConfig.model
-    if (ping.models.length && !ping.models.includes(model)) {
-        console.warn(`警告：模型 ${model} 不在已安装列表里，仍按配置尝试。`)
-    }
-    console.log(`调用本地模型 ${model} …（上下文 ${ctx}，最多 ${predict} 输出 token，首次跑会较慢）`)
-    if (built.tokens + predict > ctx) {
-        console.warn(`警告：提示词约 ${built.tokens} token，加上输出上限 ${predict} 超过上下文 ${ctx}，会被截断或返回 400。可减少 --llm-clusters，或换上下文更大的模型。`)
-    }
-    // 解析/校验失败时二分重试：只补发没拿到有效假设的簇，避免整批重跑白烧 token
-    const askBatch = async (list) => {
-        const payload = build(list, compact)
-        if (payload.tokens + predict > ctx) {
-            compact = true
-        }
-        const text = await chatJson({ system: payload.system, prompt: payload.prompt, model, numPredict: predict, numCtx: ctx })
-        if (!String(text ?? '').trim()) throw new Error('模型返回空内容')
-        return text
-    }
-    const collected = []
-    const rawChunks = []
-    const queue = [batchClusters]
-    while (queue.length) {
-        const list = queue.shift()
-        let text
-        try {
-            text = await askBatch(list)
-        } catch (error) {
-            if (list.length > 1) {
-                const mid = Math.ceil(list.length / 2)
-                console.warn(`模型调用失败（${error.message}），拆成两批重试：${list.length} → ${mid}+${list.length - mid}`)
-                queue.unshift(list.slice(0, mid), list.slice(mid))
-                continue
-            }
-            console.error(`模型调用失败：${error.message}`)
-            process.exitCode = 1
-            continue
-        }
-        rawChunks.push(text)
-        let parsed
-        try {
-            parsed = parseHypotheses(text)
-        } catch (error) {
-            if (list.length > 1) {
-                const mid = Math.ceil(list.length / 2)
-                console.warn(`输出无法解析（${error.message}），拆成两批重试：${list.length} → ${mid}+${list.length - mid}`)
-                queue.unshift(list.slice(0, mid), list.slice(mid))
-                continue
-            }
-            console.error(`输出无法解析：${error.message}`)
-            process.exitCode = 1
-            continue
-        }
-        collected.push(...parsed)
-    }
-    if (!collected.length) {
-        console.error('没有得到任何假设。用 --max-tokens 调大或减少 --llm-clusters 后重试。')
-        process.exitCode = 1
-        return
-    }
-    const text = rawChunks.join('\n')
-    writeFileSync(join(hypothesesRoot, `${runMeta.runId ?? 'run'}-${stamp}.raw.txt`), text)
-    const parsed = collected
-    const checked = parsed.map((hypothesis) => {
-        const result = validateHypothesis(hypothesis, {
-            features,
-            ruleIds,
-            patchTargets: Object.keys(sites.rules),
-            thresholds,
-        })
-        return { hypothesis, valid: result.valid, errors: result.errors }
-    })
-    const output = {
-        runId: runMeta.runId ?? 'run',
-        generatedAt: new Date().toISOString(),
-        model,
-        clusterCount: llmClusters.length,
-        hypotheses: checked,
-        rejected: checked.filter((item) => !item.valid),
-    }
-    const hypPath = join(hypothesesRoot, `${runMeta.runId ?? 'run'}-${stamp}.json`)
-    writeJson(hypPath, output)
-    const md = hypothesesMarkdown(checked, { runId: runMeta.runId, model, clusterCount: llmClusters.length, describePredicate })
-    writeFileSync(hypPath.replace(/\.json$/, '.md'), md)
-    const valid = checked.filter((item) => item.valid).length
-    console.log(`\n得到假设 ${checked.length} 条，通过校验 ${valid} 条。`)
-    for (const item of checked) {
-        console.log(`  ${item.valid ? 'ok  ' : 'DROP'} ${item.hypothesis.id} ${item.hypothesis.cluster}` +
-            (item.valid ? ` → ${item.hypothesis.patch?.type} ${item.hypothesis.patch?.target ?? item.hypothesis.patch?.name}` : ` :: ${item.errors.join('；')}`))
-    }
-    console.log(`\n假设文件：${hypPath}`)
-}
-
-async function commandApply(flags) {
-    const explicit = typeof flags.hypotheses === 'string' ? resolve(flags.hypotheses) : null
-    const file = explicit ?? latestDirWithFile(hypothesesRoot, '.json')
-    if (!file) fail('没有可用的假设文件（先跑 review）')
-    const data = readJson(file, null)
-    if (!data) fail(`无法读取 ${file}`)
-    const sites = loadRuleSites()
-    const dryRun = !!flags['dry-run']
-    const minConfidence = flags.confidence ?? 'medium'
-    const rank = { low: 0, medium: 1, high: 2 }
-    const created = []
-    for (const item of data.hypotheses ?? []) {
-        if (!item.valid) continue
-        const hypothesis = item.hypothesis
-        if (rank[hypothesis.confidence] < rank[minConfidence]) {
-            console.log(`跳过 ${hypothesis.id}：置信度 ${hypothesis.confidence} 低于 ${minConfidence}`)
-            continue
-        }
-        const patch = patchFromHypothesis(hypothesis, { runId: data.runId })
-        const info = summarizePatch(patch, sites)
-        if (!info.budget.ok) {
-            console.log(`跳过 ${hypothesis.id}：${info.budget.reason}`)
-            continue
-        }
-        const path = writePatchFile(patch, { dryRun })
-        const snippet = renderPatchSnippet(patch, sites)
-        if (!dryRun) writeFileSync(join(patchesRoot, `${patch.id}.ts`), snippet)
-        created.push({ patch, info, snippet, path })
-        console.log(`\n[${dryRun ? 'dry-run' : '写入'}] ${patch.id}　${info.type} → ${info.target}` +
-            `　锚点 ${info.site?.line ?? '?'}　预算 ${info.budget.reason}`)
-        console.log(snippet)
-    }
-    if (!created.length) {
-        console.log('没有生成任何补丁。')
-        return
-    }
-    console.log(`\n共 ${created.length} 个补丁。下一步：node scripts/audit/pipeline.mjs ab --patch <id>`)
-}
-
-function latestDirWithFile(root, suffix) {
-    const entries = readdirSync(root, { withFileTypes: true })
-        .filter((entry) => entry.isFile() && entry.name.endsWith(suffix))
-        .map((entry) => join(root, entry.name))
-    if (!entries.length) return null
-    return entries.sort((a, b) => (a < b ? -1 : 1)).at(-1)
-}
 
 async function commandAb(flags) {
     let patch
@@ -790,9 +387,6 @@ function help() {
 
   run       --games 200 --workers 4 [--seed 1000] [--stride 8] [--pool brawl|classic2013|balance|balance_ext（默认 brawl）] [--run <id>]
   screen    --run <id> [--ratio 0.07] [--max 20000] [--clusters 8]
-  review    --run <id> [--clusters 6] [--evidence-games 200] [--workers 4] [--max-hits 12]
-            [--llm-clusters 4] [--llm on|off] [--compact] [--model <name>] [--num-ctx 8192] [--max-tokens 800]
-  apply     [--hypotheses <file>] [--dry-run] [--confidence medium]
   ab        --patch <patchId> | --veto <ruleId> [--games 500] [--workers 4] [--seed 1000]
   adopt     [--report <abDir>] [--force]
   observe   [--report <abDir>]
@@ -800,15 +394,12 @@ function help() {
   report    --run <id>
   status
 
-批处理说明：反事实归因把「多个簇 × 多个备选动作」合成一次子进程运行（每种子跑一局基线 + N 个干预），
-不再按簇分批复跑；A/B 的处理组与对照组也合并到同一批座位里跑完，
-送给模型的簇会被压到 --llm-clusters（默认 4）并裁剪示例，减少 token 消耗。
+批处理说明：A/B 的处理组与对照组合并到同一批座位里跑完（每种子 4 座位），
+胜负按种子成对比较，避免分两批跑引入的时间噪声。
 
 典型流程：
   node scripts/audit/pipeline.mjs run --games 200 --workers 4
   node scripts/audit/pipeline.mjs screen --run <id> --ratio 0.07
-  node scripts/audit/pipeline.mjs review --run <id> --llm on
-  node scripts/audit/pipeline.mjs apply --hypotheses ai-review/hypotheses/<file>.json
   node scripts/audit/pipeline.mjs ab --patch <patchId> --games 500
   node scripts/audit/pipeline.mjs adopt
   node scripts/audit/pipeline.mjs report --run <id>`)
@@ -829,8 +420,6 @@ async function main() {
     if (command === 'status') return commandStatus()
     if (command === 'run') return commandRun(flags)
     if (command === 'screen') return commandScreen(flags)
-    if (command === 'review') return commandReview(flags)
-    if (command === 'apply') return commandApply(flags)
     if (command === 'ab') return commandAb(flags)
     if (command === 'adopt' || command === 'observe' || command === 'reject') return commandKb(command, flags)
     if (command === 'report') return commandReport(flags)

@@ -135,7 +135,7 @@ npm run check:ci
 
 检查脚本统一放在 `client/checks/`（`engine/` 与 `modes/` 分目录），断言与退出码交由 `checks/harness.ts` 的 `check` / `assert` / `finishChecks`，由 `scripts/run-engine-checks.mjs` 执行；改动规则后应先跑通再提交。
 
-对局日志保存在浏览器 localStorage（大厅可导出），包含每一步操作、决策快照、候选动作与得分，`review` / `audit` 脚本据此做离线分析。`client/scripts/audit/` 下的模型复盘脚本可选装 Ollama，只用于离线调参，不参与游戏运行。
+对局日志保存在浏览器 localStorage（大厅可导出），包含每一步操作、决策快照、候选动作与得分，`review` / `audit` 脚本据此做离线分析。`client/scripts/audit/` 只剩统计筛选（`screen`）、成对成座位 A/B（`ab`）与知识库三件套；原先「反事实重放 → 本地 Ollama 出假设 → 生成补丁」的 `review` / `apply` 已在 2026-12-09 删除（口径见 `docs/log/2026-12-08-git-history-audit.md` §5.2），假设生成改由 `selfplay:review` 的确定性失误分类承担。
 
 ## 七、约定
 
