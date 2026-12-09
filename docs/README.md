@@ -35,7 +35,7 @@
 | 数据 | [data-position-score.md](design/data-position-score.md) | 位置评分体系（十维标签 → 13 个座位权重） |
 | 数据 | [data-general-calibration.md](design/data-general-calibration.md) | 武将标签校准口径（自对弈观测值，不自动改表） |
 | 模式 | [mode-roguelike-spire.md](design/mode-roguelike-spire.md) | 爬塔模式设计稿 |
-| 模式 | [mode-roguelike-tower-defense.md](design/mode-roguelike-tower-defense.md) | 塔防模式设计稿（未实现） |
+| 模式 | [mode-roguelike-tower-defense.md](design/mode-roguelike-tower-defense.md) | 塔防模式设计稿（波次表 + 星级 + 牵制值，已接线到 TowerDefense 页面） |
 | 模式 | [mode-oddity.md](design/mode-oddity.md) | 奇技模式（斗地主 / 欢乐成双） |
 | 模式 | [mode-point-pick.md](design/mode-point-pick.md) | 点将（斗地主 / 欢乐成双） |
 | 验证 | [test-selfplay.md](design/test-selfplay.md) | 自对弈验证口径（三层验证、失误分类、回归节奏）；实验流水见 log |

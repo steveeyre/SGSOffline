@@ -2,7 +2,7 @@
 
 **版本 1.0.0** ｜ 纯前端单机对战 ｜ 无需注册、无需联网
 
-复刻三国杀「统率三军」3v3、欢乐成双 2v2、斗地主、肉鸽四个单机玩法。对局由基于规则算法的电脑接管对方阵营，全部逻辑在浏览器内运行；也可以在同一台电脑上分屏本地对战（统率三军 / 欢乐成双 / 斗地主均支持）。
+复刻三国杀「统率三军」3v3、欢乐成双 2v2、斗地主、肉鸽爬塔、塔防五个单机玩法。对局由基于规则算法的电脑接管对方阵营，全部逻辑在浏览器内运行；也可以在同一台电脑上分屏本地对战（统率三军 / 欢乐成双 / 斗地主均支持）。
 
 ---
 
@@ -14,10 +14,11 @@
 | **斗地主** | 地主 vs 农民 | 地主 1 将（暖方主帅）对两名农民（冷方前锋，共用一个玩家）；地主拥有飞扬、跋扈，全场拥有强易 |
 | **欢乐成双** | 冷 vs 暖 | 4 名武将，1、4 号位属冷方，2、3 号位属暖方；玩家与 AI 各控制两个座位（本地对战时双方各控一侧）；1 号位先手但初始手牌少 1 张 |
 | **肉鸽** | 玩家 vs 电脑 | 单机爬塔：逐层选战、战利品与战法构建，细节见 `docs/design/mode-roguelike-spire.md` |
+| **塔防** | 玩家 vs 电脑 | 爬塔的变体：按波次表守环、靠星级与牵制值预估防线，卡池与帅旗耐久跨环继承，细节见 `docs/design/mode-roguelike-tower-defense.md` |
 
 ### 对局配置
 
-- **武将池**：乱斗版（323 将）、平衡扩展版（60 将）、平衡版（48 将）、2013 版（32 将）
+- **武将池**：乱斗版（全池，随 `BRAWL_POOL_IDS` 变化）、平衡扩展版、平衡版、2013 版；各池规模以 `docs/reports/` 下的快照为准，不在文档里写死
 - **牌堆**：156 张军争 / 108 张标准（乱斗版、平衡版只能配 156 张）
 - **随机种子**：留空则随机；结算页会给出本局种子，填入即可复现同一局
 - **本地对战**：统率三军、斗地主、欢乐成双均可选择「本地对战」，两名玩家在同一设备上分屏操作；斗地主为地主 vs 农民，欢乐成双为暖方（2、3 号位）vs 冷方（1、4 号位）
@@ -26,9 +27,11 @@
 ## 规则实现
 
 - 规则引擎完全运行在浏览器内，没有后端依赖：选将、部署、行动单元、响应链与濒死结算都在前端完成
-- 108 / 156 张牌堆、装备、延时锦囊、判定、拼点、觉醒/限定技等
+- 108 / 156 张牌堆、装备、延时锦囊、判定、拼点、觉醒/限定技、用牌拦截钩子（会盟、佐定、伏枭等）等
 - 响应队列统一处理「使用杀 → 出闪 → 鬼才 → 天香 → 濒死求桃」等链式交互
+- 武将技能文本以 `client/src/engine/generals.ts` 为权威，`npm run check` 会校验文本、变体 id 与 `context` 键的读写是否配对
 - 规则 AI 分四层：出牌评分（ai-policy）、公开信息记忆（ai-memory）、结果预测（ai-forecast）、集火与意图分析（ai-strategy），只使用公开信息，不读取对手暗牌
+- 武将位置评分与标签见 `docs/武将标签/generals-tags.xlsx`，观测口径与校准流程见 [docs/design/data-general-calibration.md](docs/design/data-general-calibration.md)
 
 ## 快速开始
 
@@ -68,10 +71,24 @@ npm run build:standalone  # 生成根目录的离线单文件 SGSOffline.html
 ## 自检
 
 ```bash
-npm run check   # 统率三军、欢乐成双、斗地主、肉鸽四套引擎规则检查
+npm run check                # 引擎规则、技能分片、仓库文档/资源契约
+npm run check:selfplay:fast  # 20 局快速自对弈（搜索关闭）
+npm run check:regression     # 6 个固定局面回归（完整搜索，约 10 分钟，逐局面打印耗时）
 ```
 
-引擎检查覆盖技能结算、响应队列、濒死救援、胜负判定等关键路径；改动规则后应先跑通再提交。完整命令清单与模块职责见 [docs/design/arch-overview.md](docs/design/arch-overview.md)。
+引擎检查覆盖技能结算、响应队列、濒死救援、胜负判定、武将文本与变体 id 契约等关键路径；改动规则后应先跑通再提交。完整命令清单与模块职责见 [docs/design/arch-overview.md](docs/design/arch-overview.md)。
+
+### 批量自对弈（找 bug / 找错手）
+
+```bash
+npm run selfplay:bug -- --from=2000 --count=200      # 搜索关闭，重吞吐，专门找卡死/崩溃/拒绝动作
+npm run selfplay:review -- --from=3000 --count=4     # 完整搜索，重质量，出失误分类与逐决策轨迹
+npm run selfplay:pair:calib                           # 欢乐成双均衡轮转，校准武将标签（不改表）
+npm run selfplay:roguelike -- --from=1000 --count=8   # 爬塔批量：通关率与翻车层
+npm run repro -- --seed=<N> --pool=brawl --fast        # 复现单局，--dump 落一份可读快照
+```
+
+产物都在 `client/.batch/`（已忽略，不进版本库）：每个批次一个目录，先看 `summary.txt`，需要细节再看单个 `repro-*.json` 或 `traces/`。判定口令是「卡死 0 / 异常 0 / 超时 0 / 崩溃 0 / 拒绝动作 0」。
 
 ## 项目结构
 
@@ -81,22 +98,25 @@ npm run check   # 统率三军、欢乐成双、斗地主、肉鸽四套引擎�
 SGSOffline/
 ├── client/                    React 前端 + 游戏引擎
 │   ├── public/generals/       武将原画（webp，按武将 id 命名）
-│   ├── scripts/               引擎自检、离线打包、审计脚本
+│   ├── scripts/               引擎自检、批量自对弈、离线打包、审计脚本
+│   ├── checks/                检查分片（engine / modes / repo），清单见 checks-manifest.json
 │   └── src/
 │       ├── engine/            卡牌、武将、回合、AI、本地对局调度
-│       ├── modes/             斗地主（FightTheLandlord）、欢乐成双（HappyPair）、肉鸽（Roguelike）
-│       ├── pages/             大厅、选将、对战、本地对战、结算
+│       ├── modes/             斗地主（FightTheLandlord）、欢乐成双（HappyPair）、
+│       │                      肉鸽（Roguelike）、塔防（TowerDefense）
+│       ├── pages/             大厅、选将、对战、本地对战、结算、复盘
 │       ├── store/             Zustand 状态
 │       └── actions.ts         页面操作 → 本地引擎的派发层
 ├── shared/                    引擎与页面共用的类型定义
-├── docs/                      开发文档与 AI 设计说明
+├── docs/                      开发文档：design（口径）、log（实施记录）、reports（快照，不入库）
+│   └── 武将标签/               generals-tags.xlsx（手工维护的位置评分数据）
 ├── SGSOffline.html            离线单文件（构建生成，不纳入版本控制）
 └── package.json               npm workspaces 根配置
 ```
 
 ## 资源说明
 
-- **武将原画**：`client/public/generals/`，共 347 张 webp，已随仓库提供
+- **武将原画**：`client/public/generals/`，统一 `<武将 id>.webp`，随仓库提供（张数以目录为准，`npm run check` 会校验命名与映射）
 - **牌面插画与界面音效**：`client/public/image/`、`client/public/audio/`（约 470MB）不入库，
   本地保留时牌面显示插画、界面音效使用官方素材；缺失时自动退回纯文字牌面与合成音
 - **BGM**：`bgm.flac` 体积较大，未纳入仓库。可自行放置到 `client/public/` 后重新执行 `npm run build:standalone`，或直接放到离线包同目录；
@@ -106,7 +126,8 @@ SGSOffline/
 ## 已知限制
 
 - 对局 AI 全部由规则引擎实现，不接入本地大模型；`client/scripts/audit/` 下的复盘脚本仍可选装 Ollama，但只用于离线调参，与游戏运行无关
-- `docs/design/arch-overview.md` 描述当前 1.0 结构；更细的 AI 设计见 `docs/` 下的专题文档
+- `npm run check:regression` 是完整搜索，单局面 0.6–2.7 分钟、六个局面合计约 10 分钟，且整份跑完才给结论——它不是卡住，别按“无输出”就杀掉
+- `docs/design/` 下的文档描述当前结构（入口见 [docs/README.md](docs/README.md)），具体计数以 `docs/reports/` 的快照为准
 
 ## License
 
