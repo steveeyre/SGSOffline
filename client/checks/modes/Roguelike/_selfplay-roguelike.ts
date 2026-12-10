@@ -728,18 +728,18 @@ for (let i = 0; i < runs; i++) {
         slashEffects.enemySlashMinus === 1 && slashEffects.ignoreEnemyArmor === true
         && slashEffects.allySlashPlus === 1 && slashEffects.cuixueDraw === 1, slashEffects)
     const more = tacticEffects(['屯粮积草', '破釜沉舟', '空城之计', '严刑峻法', '按兵不动', '反客为主', '哀兵必胜'])
-    check('第二批战法落到建局参数',
+    check('屯粮积草等 7 个战法落到建局参数',
         more.stockpile === 1 && more.lastStandDamage === 1 && more.emptyHandGuard === 1
         && more.firstHitBonus === 1 && more.holdFireRounds === 1
         && more.onEnemyDeathDraw === 1 && more.onAllyDownDraw === 2, more)
-    const thirdBatch = tacticEffects([
+    const fortifyTactics = tacticEffects([
         '坚壁清野', '围魏救赵', '以逸待劳', '骄兵之计', '兵贵神速', '火烧连营', '背水一战', '草木皆兵',
     ])
-    check('第三批战法落到建局参数',
-        thirdBatch.fortifySlash === 1 && thirdBatch.intervene === 1 && thirdBatch.restraintDraw === 1
-        && thirdBatch.overconfidence === 1 && thirdBatch.rapidMarch === true && thirdBatch.fireLink === 1
-        && thirdBatch.lastStandSlash === 1
-        && thirdBatch.enemyDraw === 1 && thirdBatch.enemyHandPenalty === 1, thirdBatch)
+    check('坚壁清野等 8 个战法落到建局参数',
+        fortifyTactics.fortifySlash === 1 && fortifyTactics.intervene === 1 && fortifyTactics.restraintDraw === 1
+        && fortifyTactics.overconfidence === 1 && fortifyTactics.rapidMarch === true && fortifyTactics.fireLink === 1
+        && fortifyTactics.lastStandSlash === 1
+        && fortifyTactics.enemyDraw === 1 && fortifyTactics.enemyHandPenalty === 1, fortifyTactics)
     ensureTacticChoices(run)
     ensureTacticChoices(run)
     const fresh = ensureTacticChoices(run)
@@ -1369,16 +1369,16 @@ for (let i = 0; i < runs; i++) {
 }
 
 {
-    const batch4 = tacticEffects([
+    const rewardTactics = tacticEffects([
         '犒赏三军', '借东风', '甲光向日', '抚恤', '背城借一', '空营',
         '陷阵', '断粮', '疑兵之计', '趁火打劫', '先声夺人',
     ])
-    check('第四批战法落到建局参数',
-        batch4.bountyDraw === 1 && batch4.dodgeGift === 1 && batch4.armorDraw === 1
-        && batch4.restRoundsMinus === 1 && batch4.handLimitPenalty === 1
-        && batch4.firstSlashBonus === 1 && batch4.deathBlast === 1
-        && batch4.higherHpSlash === 1 && batch4.enemyDrawMinus === 1
-        && batch4.ambush === 1 && batch4.fireReward === 1 && batch4.preemptDiscard === 1, batch4)
+    check('犒赏三军等 11 个战法落到建局参数',
+        rewardTactics.bountyDraw === 1 && rewardTactics.dodgeGift === 1 && rewardTactics.armorDraw === 1
+        && rewardTactics.restRoundsMinus === 1 && rewardTactics.handLimitPenalty === 1
+        && rewardTactics.firstSlashBonus === 1 && rewardTactics.deathBlast === 1
+        && rewardTactics.higherHpSlash === 1 && rewardTactics.enemyDrawMinus === 1
+        && rewardTactics.ambush === 1 && rewardTactics.fireReward === 1 && rewardTactics.preemptDiscard === 1, rewardTactics)
 
     const plain = createRoguelikeBattle({
         seed: 51, deck: createRoguelikeDeck(), allyIds: ['sunquan'], coolIds: ['guanyu'],
@@ -1466,15 +1466,15 @@ for (let i = 0; i < runs; i++) {
 }
 
 {
-    const batch5 = tacticEffects([
+    const nightRaidTactics = tacticEffects([
         '结营', '夜袭', '军械整备', '号令三军', '烽火', '犒军',
         '水淹七军', '以杀止杀', '瓮中捉鳖', '铁索横江', '兵不厌诈',
     ])
-    check('第五批战法落到建局参数',
-        batch5.campHeal === 1 && batch5.nightRaid === 1 && batch5.armory === 1
-        && batch5.rally === true && batch5.beacon === 1 && batch5.floodSeven === 1
-        && batch5.counterDraw === 1 && batch5.emptyTrap === 1
-        && batch5.chainExtra === 1 && batch5.negateDraw === 1, batch5)
+    check('结营等 11 个战法落到建局参数',
+        nightRaidTactics.campHeal === 1 && nightRaidTactics.nightRaid === 1 && nightRaidTactics.armory === 1
+        && nightRaidTactics.rally === true && nightRaidTactics.beacon === 1 && nightRaidTactics.floodSeven === 1
+        && nightRaidTactics.counterDraw === 1 && nightRaidTactics.emptyTrap === 1
+        && nightRaidTactics.chainExtra === 1 && nightRaidTactics.negateDraw === 1, nightRaidTactics)
 
     // 结营：受伤后下个回合开始回血
     const campState = createRoguelikeBattle({
@@ -1536,17 +1536,17 @@ for (let i = 0; i < runs; i++) {
 }
 
 {
-    const batch6 = tacticEffects([
+    const stratagemTactics = tacticEffects([
         '望梅止渴', '退避三舍', '抛砖引玉', '连环计', '增兵减灶', '釜底抽薪', '李代桃僵',
         '四两拨千斤', '擒贼擒王', '调虎离山', '四面楚歌', '关门捉贼', '暗度陈仓',
     ])
-    check('第六批战法落到建局参数',
-        batch6.plumDraw === 1 && batch6.retreatRange === 1 && batch6.brickDraw === 1
-        && batch6.chainDraw === 1 && batch6.handLimitBonus === 1 && batch6.allyDrawMinus === 1
-        && batch6.enemyFirstDrawMinus === 2 && batch6.lastGaspHeal === 1
-        && batch6.deflectDiscard === 1 && batch6.kingSlayer === 1 && batch6.tigerTrick === true
-        && batch6.emptyHandBurn === 1 && batch6.lockGate === true && batch6.secretPass === true,
-        batch6)
+    check('望梅止渴等 13 个战法落到建局参数',
+        stratagemTactics.plumDraw === 1 && stratagemTactics.retreatRange === 1 && stratagemTactics.brickDraw === 1
+        && stratagemTactics.chainDraw === 1 && stratagemTactics.handLimitBonus === 1 && stratagemTactics.allyDrawMinus === 1
+        && stratagemTactics.enemyFirstDrawMinus === 2 && stratagemTactics.lastGaspHeal === 1
+        && stratagemTactics.deflectDiscard === 1 && stratagemTactics.kingSlayer === 1 && stratagemTactics.tigerTrick === true
+        && stratagemTactics.emptyHandBurn === 1 && stratagemTactics.lockGate === true && stratagemTactics.secretPass === true,
+        stratagemTactics)
 
     // 增兵减灶：手牌上限 +1（handLimitPenalty 为负即上限增加）
     const zengState = createRoguelikeBattle({
