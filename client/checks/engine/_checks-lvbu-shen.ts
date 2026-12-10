@@ -181,7 +181,8 @@ console.log('[神吕布]')
     s.deck = []
     const sf = handleUseSkill(s, lvbu.playerId, { skillId: 'lvbu_shen_shenfen' } as any)
     check('神愤可以正常结算', sf === undefined, sf)
-    check('神愤：移去 6 枚“暴怒”', lvbu.fanxinBaoNu === 0, lvbu.fanxinBaoNu)
+    // 神愤的伤害也算吕布造成，狂暴②每点各回 1 枚：移 6 之后按全场对手数回满
+    check('神愤：移去 6 枚“暴怒”', lvbu.fanxinBaoNu === s.generals.length - 1, lvbu.fanxinBaoNu)
     check('神愤：对所有其他角色造成 1 点伤害',
         victims.every((v) => v.hp === 3), victims.map((v) => v.hp))
     check('神愤：弃置装备区里的所有牌', victims.every((v) => !v.equip.armor))

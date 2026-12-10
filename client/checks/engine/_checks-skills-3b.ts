@@ -236,7 +236,7 @@ console.log('[神孙权 AI]')
         `${sq.maxHp}/${sq.acquiredSkills}/${sq.chigangYang}/${s.turnPhase}/${queue(s)}`)
 }
 
-console.log('[第二批修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇醪]')
+console.log('[修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇醪]')
 {
     // 镇卫：同阵营角色互相计算距离时不加光环
     const s = build(['sunquan', 'huatuo', 'caocao'], ['wenpin_jing', 'zhenji', 'machao'], 173)

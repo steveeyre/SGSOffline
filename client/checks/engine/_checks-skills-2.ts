@@ -12,7 +12,7 @@ import { listPlayOptions } from '../../src/engine/local-ai'
 import { handleEndTurn, finishTurn, runTurnStart, enterDiscardPhaseOrSkip } from '../../src/engine/turn-manager'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
-console.log('[乱斗版第十批]')
+console.log('[乱斗版·牌差类]')
 {
     // 峻刑：弃牌后目标选择翻面摸牌
 {
