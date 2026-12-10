@@ -60,7 +60,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         if (action === 'decline' || cardIds.length === 0) return
         const res = removeCardFromHandOrEquip(state, general, cardIds[0])
         if ('error' in res) return
-        const target = state.generals[ctx.guanweiTargetIndex as number]
+        const target = state.generals[ctx.panjun_guanwei_targetIndex as number]
         if (!target?.alive) return
         general.guanweiTurn = state.turnSerial
         const n = expDrawTo(state, target, 2)
@@ -82,7 +82,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
         askPickCard(state, general, 'panjun_guanwei', '观微', '弃置一张牌', {
-            count: 1, mode: 'discard', extra: { guanweiTargetIndex: ctx.guanweiTargetIndex },
+            count: 1, mode: 'discard', extra: { panjun_guanwei_targetIndex: ctx.panjun_guanwei_targetIndex },
         })
         return
     },
@@ -100,7 +100,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             context: {
                 skillId: 'lusu_jing_tamo', skillName: '榻谟',
                 description: '选择第一名要换位的角色（统率三军模式中，换位不影响行动顺序）',
-                candidateIndices: expAliveIdx(state), tamoStage: 1,
+                candidateIndices: expAliveIdx(state), lusu_jing_tamo_stage: 1,
             },
         })
         return
@@ -153,7 +153,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             continueEndPhase(state)
             return
         }
-        const target = state.generals[ctx.kangruiTargetIndex as number]
+        const target = state.generals[ctx.zhangyi_sp_kangrui_targetIndex as number]
         if (!target?.alive) {
             continueEndPhase(state)
             return
@@ -192,7 +192,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline' || !chosen) return
-        const stage = (ctx.tamoStage as number) ?? 1
+        const stage = (ctx.lusu_jing_tamo_stage as number) ?? 1
         if (stage === 1) {
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -201,7 +201,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
                     skillId: 'lusu_jing_tamo', skillName: '榻谟',
                     description: `选择与【${getGeneralName(chosen)}】换位的角色`,
                     candidateIndices: expAliveIdx(state, g => g !== chosen),
-                    tamoStage: 2, lusu_jing_tamo_partnerIndex: state.generals.indexOf(chosen),
+                    lusu_jing_tamo_stage: 2, lusu_jing_tamo_partnerIndex: state.generals.indexOf(chosen),
                 },
             })
             return
@@ -396,7 +396,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|mazhong_fuman_use': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
-        const owner = state.generals[ctx.fumanOwnerIndex as number]
+        const owner = state.generals[ctx.mazhong_fuman_ownerIndex as number]
         const card = general.hand.find(c => c.id === ctx.mazhong_fuman_cardId)
         const targetIdx = data.targetIndex as number | undefined
         const wantUse = action !== 'decline' && !!card
@@ -420,7 +420,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         }
         const removed = removeCardFromHandOrEquip(state, general, card!.id)
         if ('error' in removed) return removed
-        general.fumanDamageOwner = ctx.fumanOwnerIndex as number
+        general.fumanDamageOwner = ctx.mazhong_fuman_ownerIndex as number
         const result = useVirtualSlash(state, general, targetIdx as number, { noRange: true, label: '（抚蛮）' })
         if (result && 'error' in result) {
             // 杀用不出来（本回合次数用尽、目标【空城】等）：这张牌退回本人，按「放弃使用」结算。
@@ -454,7 +454,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
-        const source = state.generals[(ctx.gezhiSourceIndex as number) ?? -1]
+        const source = state.generals[(ctx.chenqun_zu_gezhi_sourceIndex as number) ?? -1]
         if (!source?.alive) return
         startGezhi(state, general, source)
         return
@@ -752,7 +752,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
                 ?? (data.cardId ? [data.cardId as string] : []))]
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
-        const source = state.generals[(ctx.gezhiSourceIndex as number) ?? -1]
+        const source = state.generals[(ctx.chenqun_zu_gezhi_sourceIndex as number) ?? -1]
         if (!source?.alive) return
         const card = ids[0] ? findCardInHandOrEquip(general, ids[0]) : undefined
         if (!card) return { error: '请选择一张牌' }

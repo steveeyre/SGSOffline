@@ -49,7 +49,7 @@ export const xiaofanHandler: SkillHandler = (state, general) => {
                 ...usable.map(c => ({ action: c.id, label: `使用${cardFullName(c)}` })),
                 { action: 'decline', label: '不发动' },
             ],
-            xiaofanCardIds: usable.map(c => c.id),
+            pengyang_xiaofan_cardIds: usable.map(c => c.id),
             pengyang_xiaofan_lostCategoryCount: x,
         },
     })

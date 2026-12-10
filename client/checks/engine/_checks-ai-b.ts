@@ -205,7 +205,7 @@ console.log('[白板技能：探锋 / 奋剑 / 颂词]')
         (sc.generals[0].songciUsedSeats ?? []).includes(4), sc.generals[0].songciUsedSeats)
 }
 
-console.log('[白板技能第二批：扫奸 / 伪溃]')
+console.log('[白板技能技能实现：扫奸 / 伪溃]')
 {
     // 这两条的报价都在「看别人的手牌再指定」上：候选牌不在自己手里，
     // 通用 respondSkillPickCard 会在自己手牌里过滤出空集、直接 decline，
@@ -287,7 +287,7 @@ console.log('[白板技能第二批：扫奸 / 伪溃]')
     ]
     check('捷思：牌堆为空时不报价', !optsOf(jsEmpty).includes('skill:jiesi'), optsOf(jsEmpty))
 }
-console.log('[白板技能第三批：清忠 / 秉正]')
+console.log('[白板技能技能实现：清忠 / 秉正]')
 {
     const prep = (aiIds: string[], humanIds: string[], seed: number) => {
         const s = build(aiIds, humanIds, seed)
@@ -379,7 +379,7 @@ console.log('[白板技能第三批：清忠 / 秉正]')
     check('秉正：没有手牌数不等于体力值的角色时不报价',
         !optsOf(bzNo).includes('skill:dongyun_bingzheng'), optsOf(bzNo))
 }
-console.log('[白板技能第四批：孤城 / 周旋]')
+console.log('[白板技能技能实现：孤城 / 周旋]')
 {
     const prep = (aiIds: string[], humanIds: string[], seed: number) => {
         const s = build(aiIds, humanIds, seed)
@@ -460,7 +460,7 @@ console.log('[白板技能第四批：孤城 / 周旋]')
     for (const i of [3, 4, 5]) zxNo.generals[i].hand = [mk('zxn' + i, 1)]
     check('周旋：手里只剩【桃】时不报价', !optsOf(zxNo).includes('skill:chendeng_zhouxuan'), optsOf(zxNo))
 }
-console.log('[白板技能第五批：国色（谋大乔）/ 荐言（界徐庶）]')
+console.log('[白板技能技能实现：国色（谋大乔）/ 荐言（界徐庶）]')
 {
     const prep = (aiIds: string[], humanIds: string[], seed: number) => {
         const s = build(aiIds, humanIds, seed)
@@ -563,7 +563,7 @@ console.log('[白板技能第五批：国色（谋大乔）/ 荐言（界徐庶�
         && !dz.generals[3].equip.weapon && !dz.generals[3].equip.armor,
         `hand=${dz.generals[0].hand.map((c: any) => c.id)} weapon=${dz.generals[3].equip.weapon?.id} armor=${dz.generals[3].equip.armor?.id}`)
 }
-console.log('[白板技能第七批：威抚 / 多目标【杀】]')
+console.log('[白板技能技能实现：威抚 / 多目标【杀】]')
 {
     const prep = (aiIds: string[], humanIds: string[], seed: number) => {
         const s = build(aiIds, humanIds, seed)
@@ -1680,7 +1680,7 @@ console.log('[嘲讽向量]')
         card('fd-shown', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
     ]
     ;(zhujun as any).fendiSlashId = 'fd-atk'
-    ;(zhujun as any).fendiTargetIndex = 0
+    ;(zhujun as any).zhujun_shan_fendi_targetIndex = 0
     ;(zhujun as any).fendiCardIds = ['fd-shown']
     s.pendingResponseQueue = [{
         type: ResponseType.DODGE,
@@ -1712,7 +1712,7 @@ console.log('[嘲讽向量]')
     } as any
     ;(zhujun as any).hand = []
     ;(zhujun as any).fendiSlashId = 'fd-atk3'
-    ;(zhujun as any).fendiTargetIndex = 0
+    ;(zhujun as any).zhujun_shan_fendi_targetIndex = 0
     ;(zhujun as any).fendiCardIds = []
     s.deck = [card('fd-d1', BasicCardName.ATTACK, CardSuit.SPADE, 9), card('fd-d2', BasicCardName.DODGE, CardSuit.HEART, 8)]
     s.pendingResponseQueue = [{
@@ -1739,7 +1739,7 @@ console.log('[嘲讽向量]')
     victim.hp = 4
     ;(s.generals[3] as any).hand = []
     ;(s.generals[3] as any).fendiSlashId = 'fd-atk-other'
-    ;(s.generals[3] as any).fendiTargetIndex = 2
+    ;(s.generals[3] as any).zhujun_shan_fendi_targetIndex = 2
     ;(s.generals[3] as any).fendiCardIds = ['fd-not-here']
     victim.hand = [
         card('fd-hidden2', BasicCardName.DODGE, CardSuit.HEART, 5),

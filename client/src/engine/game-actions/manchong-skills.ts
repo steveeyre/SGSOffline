@@ -26,8 +26,8 @@ registerDamageAftershock('afterDamageCardPost', 20, ({ state, attacker, target, 
                 { action: 'discard', label: '弃置一张不同类别的牌' },
                 { action: 'heal', label: `令【${getGeneralName(target)}】回复1点体力` },
             ],
-            yuceOwnerIndex: state.generals.indexOf(target),
-            yuceCategory: yuceShown.category,
+            manchong_yuce_ownerIndex: state.generals.indexOf(target),
+            manchong_yuce_category: yuceShown.category,
         },
     })
     addLog(state, `【${getGeneralName(target)}】发动【御策】，展示${cardFullName(yuceShown)}`)

@@ -40,29 +40,29 @@ import { maybeTriggerLeiji } from './judge'
 import './dodge-response'
 import './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
-import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeWangguanMiaoyanResolve, maybeZhujunCuipo } from './new-brawl-skills'
-import { maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu } from './brawl2-skills'
-import { maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui } from './brawl3-skills'
-import { applyPindiChain, maybeCaoyingLingrenUse, noteYanyuSlashLost } from './brawl4-skills'
-import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingEjian, maybeZhangliaoXingWeifeng, sweepXujingEjianLoss, noteShichouSlash } from './brawl5-skills'
-import { maybeXujingShangyuPass, noteXujingSpCaixiaCardUsed } from './brawl6-skills'
-import { armorDisabledByWuqian } from './brawl29-skills'
-import { maybeHanyong, maybeQiaoduiIncoming, maybeQiaoduiOnUse } from './brawl30-skills'
+import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeWangguanMiaoyanResolve, maybeZhujunCuipo } from './wangyun-zu-skills'
+import { maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu } from './huanjie-skills'
+import { maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui } from './liujinliupei-skills'
+import { applyPindiChain, maybeCaoyingLingrenUse, noteYanyuSlashLost } from './caoying-skills'
+import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingEjian, maybeZhangliaoXingWeifeng, sweepXujingEjianLoss, noteShichouSlash } from './zhanghe-xing-skills'
+import { maybeXujingShangyuPass, noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
+import { armorDisabledByWuqian } from './lvbu-shen-skills'
+import { maybeHanyong, maybeQiaoduiIncoming, maybeQiaoduiOnUse } from './wutugu-skills'
 import { runCardUsedHooks } from './card-used-hooks'
 import { maybeMiaoxianRedDraw } from './ruanyu-skills'
 import './skill-packs-load'
 import '../turn-phase-flow'
-import { maybeCongfeng, maybeDinganNameUsed } from './brawl13-skills'
+import { maybeCongfeng, maybeDinganNameUsed } from './xunyu-zu-luxun-skills'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
 import './delayed-pindian-start'
 import { maybeXushengPojun, maybeXushengYicheng } from './xusheng-skills'
-import { guanyuSpSlashFree, maybeGuanyuSpWushengResolved } from './brawl22-skills'
-import { maybeFuzhenResolved } from './brawl23-skills'
-import { huanshiWineBlocked, maybeJiezhuResolved, noteHuanshiSlash } from './brawl24-skills'
+import { guanyuSpSlashFree, maybeGuanyuSpWushengResolved } from './guanyu-sp-skills'
+import { maybeFuzhenResolved } from './wenyang-sp-skills'
+import { huanshiWineBlocked, maybeJiezhuResolved, noteHuanshiSlash } from './zhuji-skills'
 import { noteCardTargets } from './target-registry'
-import { applyChenqunShiFaenExtra, maybeChenqunShiFaen, maybeLiwanLiandui } from './brawl10-skills'
+import { applyChenqunShiFaenExtra, maybeChenqunShiFaen, maybeLiwanLiandui } from './sunquan-zhi-skills'
 import './responses'
 // 选项类技能的第二阶段处理器在 ./options；依赖由这个模块注入，保持 index → options 单向
 import './options'
@@ -191,7 +191,7 @@ function triggerQizhi(
             skillId: 'wangji_qizhi',
             skillName: '奇制',
             description: '弃置一名非目标角色的一张牌，然后其摸一张牌',
-            qizhiCandidates: candidates,
+            wangji_qizhi_candidates: candidates,
         },
     })
     addLog(state, `【${getGeneralName(user)}】可发动【奇制】`)
@@ -250,7 +250,7 @@ function triggerTushe(
     const count = targets.filter(t => t.alive).length
     if (count <= 0) return
     askSkill(state, user, 'liuyan_tushe', '图射',
-        `你没有基本牌：摸${count}张牌`, { tusheCount: count })
+        `你没有基本牌：摸${count}张牌`, { liuyan_tushe_count: count })
     addLog(state, `【${getGeneralName(user)}】可发动【图射】`)
 }
 
@@ -461,8 +461,8 @@ export function maybeWenyangQuedi(
             skillName: '却敌',
             description: `${kind === 'duel' ? '【决斗】' : '【杀】'}的目标为【${getGeneralName(target)}】`,
             options,
-            quediTargetIndex: indexOfGeneral(state, target),
-            quediCardId: cardId,
+            wenyang_quedi_targetIndex: indexOfGeneral(state, target),
+            wenyang_quedi_cardId: cardId,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【却敌】`)
@@ -726,8 +726,8 @@ function maybeFudou(
             : `【${getGeneralName(target)}】已对你造成过伤害：你与其各失去1点体力`,
         {
             options: [{ action: 'confirm', label: '发动【覆斗】' }],
-            fudouTargetIndex: indexOfGeneral(state, target),
-            fudouMode: isRed ? 'draw' : 'loseHp',
+            caoshuang_mou_fudou_targetIndex: indexOfGeneral(state, target),
+            caoshuang_mou_fudou_mode: isRed ? 'draw' : 'loseHp',
         })
 }
 
@@ -931,7 +931,7 @@ export function dispatchCardUse(
                 skillId: 'xuyou_shicai',
                 skillName: '恃才',
                 description: '将此牌置于牌堆顶，然后摸一张牌',
-                shicaiCardId: card.id,
+                xuyou_shicai_cardId: card.id,
             },
         })
         addLog(state, `【${getGeneralName(general)}】可发动【恃才】（${cardFullName(card)}）`)
@@ -1095,7 +1095,7 @@ export function maybeDuanbingSplash(
             skillId: 'dingfeng_jie_duanbing',
             skillName: '短兵',
             description: `对${overlap.map(i => `【${getGeneralName(state.generals[i])}】`).join('')}各造成1点伤害`,
-            duanbingOverlapIndices: overlap,
+            dingfeng_duanbing_overlapIndices: overlap,
         },
     })
 }
@@ -1183,7 +1183,7 @@ function triggerUseCardResolvedHooks(
         if (duanjinCandidates.length > 0) {
             askSkill(state, general, 'lidian_ji_duanjin', '断津',
                 '弃置一名本回合使用过牌的其他角色的一张牌',
-                { duanjinCandidateIndices: duanjinCandidates }, false)
+                { lidian_ji_duanjin_candidateIndices: duanjinCandidates }, false)
         }
     }
 
@@ -1206,7 +1206,7 @@ function triggerUseCardResolvedHooks(
                         skillId: 'maliang_yingyuan', skillName: '应援',
                         description: `将${cardFullName(card)}交给一名其他角色`,
                         candidateIndices: yyCandidates,
-                        yingyuanCardId: card.id,
+                        maliang_yingyuan_cardId: card.id,
                     },
                 })
                 addLog(state, `【${getGeneralName(general)}】可发动【应援】`)
@@ -1777,7 +1777,7 @@ export function handleSlashUse(
                 context: {
                     skillId: 'qinmi_zhuandui_atk', skillName: '专对',
                     description: `与【${getGeneralName(target)}】拼点：若你赢，其不能使用【闪】响应此【杀】`,
-                    zhuanDuiTargetIndex: targetIdx,
+                    qinmi_zhuandui_duiTargetIndex: targetIdx,
                     attackCardId: card.id,
                 },
             })
@@ -1791,8 +1791,8 @@ export function handleSlashUse(
                 context: {
                     skillId: 'qinmi_zhuandui_def', skillName: '专对',
                     description: `与【${getGeneralName(general)}】拼点：若你赢，此【杀】对你无效`,
-                    zhuanDuiAttackerIndex: attackerIdx,
-                    zhuanDuiTargetIndex: targetIdx,
+                    qinmi_zhuandui_duiAttackerIndex: attackerIdx,
+                    qinmi_zhuandui_duiTargetIndex: targetIdx,
                     attackCardId: card.id,
                 },
             })
@@ -1819,9 +1819,9 @@ export function handleSlashUse(
                         skillName: '烈弓',
                         description: `对【${getGeneralName(target)}】发动【烈弓】`,
                         options: lgOptions,
-                        liegongTargetIndex: targetIdx,
-                        liegongNoDodge: lgNoDodge,
-                        liegongBonus: lgBonus,
+                        huangzhong_liegong_targetIndex: targetIdx,
+                        huangzhong_liegong_noDodge: lgNoDodge,
+                        huangzhong_liegong_bonus: lgBonus,
                     },
                 })
             }
@@ -1905,8 +1905,8 @@ export function handleSlashUse(
                         { action: 'red', label: '声明红色' },
                         { action: 'black', label: '声明黑色' },
                     ],
-                    zhuimingTargetIndex: targetIdx,
-                    zhuimingCardId: card.id,
+                    machao_zhuan_zhuiming_targetIndex: targetIdx,
+                    machao_zhuan_zhuiming_cardId: card.id,
                 },
             })
             addLog(state, `【${getGeneralName(general)}】可发动【追命】`)
@@ -1962,7 +1962,7 @@ export function handleSlashUse(
                     skillName: '谋溃',
                     description: moukuiDescription(target),
                     options: moukuiOptions(target),
-                    moukuiTargetIndex: targetIdx,
+                    fuwan_moukui_targetIndex: targetIdx,
                     attackerIndex: attackerIdx,
                     attackCard: card,
                     requiredDodges,
@@ -1981,8 +1981,8 @@ export function handleSlashUse(
                     skillName: '谋溃',
                     description: moukuiJingDescription(target),
                     options: moukuiJingOptions(target),
-                    moukuiJingTargetIndex: targetIdx,
-                    moukuiJingCard: card,
+                    fuwan_moukui_jingTargetIndex: targetIdx,
+                    fuwan_moukui_jingCard: card,
                 },
             })
         }
@@ -1997,7 +1997,7 @@ export function handleSlashUse(
                     skillId: 'pangde_jianchu',
                     skillName: '鞬出',
                     description: `弃【${getGeneralName(target)}】一张牌：若此牌不为基本牌则其不能出闪，否则其获得此【杀】`,
-                    jianchuTargetIndex: targetIdx,
+                    pangde_jianchu_targetIndex: targetIdx,
                     attackCardId: card.id,
                     attackCard: card,
                 },
@@ -2288,7 +2288,7 @@ export function handleWushengAttack(
                     skillName: '谋溃',
                     description: moukuiDescription(target),
                     options: moukuiOptions(target),
-                    moukuiTargetIndex: targetIdx,
+                    fuwan_moukui_targetIndex: targetIdx,
                     attackerIndex: attackerIdx,
                     attackCard: card,
                     requiredDodges,
@@ -2306,8 +2306,8 @@ export function handleWushengAttack(
                     skillName: '谋溃',
                     description: moukuiJingDescription(target),
                     options: moukuiJingOptions(target),
-                    moukuiJingTargetIndex: targetIdx,
-                    moukuiJingCard: card,
+                    fuwan_moukui_jingTargetIndex: targetIdx,
+                    fuwan_moukui_jingCard: card,
                 },
             })
         }
@@ -2351,7 +2351,7 @@ export function maybeHaoshiGuard(state: GameState, target: GeneralInstance): voi
                 skillId: 'lusu_jie_haoshi_guard',
                 skillName: '好施',
                 description: `交给【${getGeneralName(owner)}】一张手牌`,
-                haoshiGuardOwnerIndex: state.generals.indexOf(owner),
+                lusu_jie_haoshi_guardOwnerIndex: state.generals.indexOf(owner),
             },
         })
         addLog(state, `【${getGeneralName(recv)}】可因【好施】交给【${getGeneralName(owner)}】一张手牌`)
@@ -2407,10 +2407,10 @@ export function maybeSheyanDefer(
             skillName: '舍宴',
             description: '令此牌额外指定一名目标；若选择已是目标的角色，则此牌对其无效',
             candidateIndices: candidates,
-            sheyanCardName: card.name,
-            sheyanDefer: true,
+            dongyun_sheyan_cardName: card.name,
+            dongyun_sheyan_defer: true,
             dongyun_sheyan_ownerIndex: ownerIdx,
-            sheyanCasterIndex: casterIdx,
+            dongyun_sheyan_casterIndex: casterIdx,
             dongyun_sheyan_cardId: card.id,
             dongyun_sheyan_baseTargets: baseIndices,
             dongyun_sheyan_extra: extra ?? {},
@@ -2424,7 +2424,7 @@ export function maybeSheyanDefer(
 /** 舍宴结算（或放弃）后，按新的目标列表继续本次用牌 */
 export function resumeSheyanUse(state: GameState, ctx: PendingContext, chosenIndex?: number): void {
     const owner = state.generals[(ctx.dongyun_sheyan_ownerIndex as number)]
-    const caster = state.generals[(ctx.sheyanCasterIndex as number)]
+    const caster = state.generals[(ctx.dongyun_sheyan_casterIndex as number)]
     if (!caster?.alive) return
     const cardIdx = caster.hand.findIndex(c => c.id === ctx.dongyun_sheyan_cardId)
     if (cardIdx === -1) return
@@ -2467,7 +2467,7 @@ export function resumeSheyanUse(state: GameState, ctx: PendingContext, chosenInd
         context: {
             autoExecute: true,
             skillId: 'dongyun_sheyan_extra',
-            sheyanCasterIndex: ctx.sheyanCasterIndex,
+            dongyun_sheyan_casterIndex: ctx.dongyun_sheyan_casterIndex,
             dongyun_sheyan_extraTarget: chosenIndex,
             dongyun_sheyan_cardId: card.id,
             dongyun_sheyan_extra: ctx.dongyun_sheyan_extra ?? {},
@@ -2478,7 +2478,7 @@ export function resumeSheyanUse(state: GameState, ctx: PendingContext, chosenInd
 
 /** 舍宴的额外目标：在本次结算完成后单独生效一次 */
 export function resumeSheyanExtra(state: GameState, ctx: PendingContext): void {
-    const caster = state.generals[(ctx.sheyanCasterIndex as number)]
+    const caster = state.generals[(ctx.dongyun_sheyan_casterIndex as number)]
     const target = state.generals[(ctx.dongyun_sheyan_extraTarget as number)]
     if (!caster?.alive || !target?.alive) return
     const card = state.discard.find(c => c.id === ctx.dongyun_sheyan_cardId)

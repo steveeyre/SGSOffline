@@ -5,7 +5,7 @@
  * 原先这段实现（含确认响应）写在 `damage.ts` 里，核心结算因此认识 `chunyuqiong_mou_lingshu`；
  * 现在搬到本文件，由 `damage.ts` 的 `afterDamage` 锚点（order 5 / 7，均在还施 10 之前）调用。
  *
- * 顽抗（同一武将的另一个技能）仍在 `damage.ts` / `dying.ts` 的内联块里，属下一批 P1c。
+ * 顽抗（同一武将的另一个技能）仍在 `damage.ts` / `dying.ts` 的内联块里，属后续实现。
  */
 import { ResponseType } from 'sgsoffline-shared'
 import type { GameState, GeneralInstance } from 'sgsoffline-shared'

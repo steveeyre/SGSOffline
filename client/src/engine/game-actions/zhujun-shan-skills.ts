@@ -5,7 +5,7 @@
  * 挂 `afterDamageAliveShanzhuan` order 20（同锚点擅专为 10，保留原来的相邻顺序）。
  *
  * 展示阶段本身仍在 `dodge-response.ts`（本【杀】结算期间只能使用/打出展示过的牌），
- * 那边用的是通用字段 `fendiSlashId / fendiTargetIndex / fendiCardIds`，不认识技能 id，不需要一起搬。
+ * 那边用的是通用字段 `fendiSlashId / zhujun_shan_fendi_targetIndex / fendiCardIds`，不认识技能 id，不需要一起搬。
  */
 import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
@@ -21,12 +21,12 @@ function settleZhujunShanFendi(
     damageCardId?: string,
 ): void {
     if (!attacker || !attacker.alive || !hasSkill(attacker, 'zhujun_shan_fendi')) return
-    if (attacker.fendiTargetIndex !== indexOfGeneral(state, target)) return
+    if (attacker.zhujun_shan_fendi_targetIndex !== indexOfGeneral(state, target)) return
     if (damageCardId && attacker.fendiSlashId !== damageCardId) return
     const ids = attacker.fendiCardIds ?? []
     attacker.fendiCardIds = []
     attacker.fendiSlashId = undefined
-    attacker.fendiTargetIndex = undefined
+    attacker.zhujun_shan_fendi_targetIndex = undefined
     const gained: Card[] = []
     for (const id of ids) {
         const hi = target.hand.findIndex(c => c.id === id)

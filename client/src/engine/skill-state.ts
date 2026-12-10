@@ -201,7 +201,6 @@ const USAGE_EXHAUSTED_BLOCKERS: Array<{
             && g.qingnangTurn !== undefined && g.qingnangTurn === ctx.turnSerial && !g.qingnangRepeat
             ? '本阶段已使用过【青囊】' : undefined,
     },
-    // ── 乱斗池第八批 ──
     {
         // 醉锋（谋周瑜）：出牌阶段限 X 次（X = 体力上限）
         skillId: 'zhouyu_mou_zuifeng',

@@ -25,7 +25,7 @@ export function queueQianlongPrompt(state: GameState, target: GeneralInstance): 
         context: {
             skillId: 'caomao_qianlong', skillName: '潜龙',
             description: `展示牌堆顶三张，获得其中至多${lost}张`,
-            qianlongMax: lost,
+            caomao_qianlong_max: lost,
         },
     })
     addLog(state, `【${getGeneralName(target)}】可发动【潜龙】`)

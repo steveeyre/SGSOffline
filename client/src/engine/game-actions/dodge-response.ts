@@ -13,9 +13,9 @@ import { pendingCtx, type PendingContext } from '../pending-context'
 import { noteDecline } from '../public-events'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
-import { wanshaSpConvertsCard } from './brawl12-skills'
-import { armorDisabledByWuqian } from './brawl29-skills'
-import { yujinBlocks } from './brawl17-skills'
+import { wanshaSpConvertsCard } from './jiaxu-sp-skills'
+import { armorDisabledByWuqian } from './lvbu-shen-skills'
+import { yujinBlocks } from './luxun-mou-skills'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { maybeTriggerLeiji, performSkillJudge } from './judge'
@@ -90,7 +90,7 @@ export function handleDodgeResponse(
     // 这类不带手牌的「视为使用【闪】」都不受影响（作者口径 2026-12-04）。
     const fendiOwner = state.generals.find(g => g.alive && !!g.fendiSlashId
         && g.fendiSlashId === ctx.attackCard?.id
-        && g.fendiTargetIndex === state.generals.indexOf(targetGeneral))
+        && g.zhujun_shan_fendi_targetIndex === state.generals.indexOf(targetGeneral))
     if (fendiOwner) {
         // 「真放弃」= 什么牌也不交、也不选动作；只带 cardId 的响应仍然要过展示校验
         const giveUp = !action && !data.cardId && (data.cardIds ?? []).length === 0
@@ -374,7 +374,7 @@ export function handleDodgeSucceeded(
     if (fendiOwner) {
         fendiOwner.fendiSlashId = undefined
         fendiOwner.fendiCardIds = []
-        fendiOwner.fendiTargetIndex = undefined
+        fendiOwner.zhujun_shan_fendi_targetIndex = undefined
     }
     // 謇谔②（陆凯）：抵消牌后本回合不能再成为牌的目标
     markJianENegate(state, targetGeneral)

@@ -90,7 +90,7 @@ export function maybeCaorenBangbeiTargetAsk(
             skillId: 'caoren_bangbei',
             skillName: '佯北',
             description: '弃置所有手牌，令【佯北】本回合失效',
-            bangbeiDeclineOwner: indexOfGeneral(state, general),
+            caoren_bangbei_declineOwner: indexOfGeneral(state, general),
         },
     })
     addLog(state, `【${getGeneralName(general)}】【佯北】：【${getGeneralName(target)}】可弃置所有手牌令其本回合失效（${cardDisplayName(card)}）`)
@@ -101,7 +101,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoren_bangbei', ((s
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     // 目标拆解：弃光手牌，佯北本回合失效
-    const ownerIdx = ctx.bangbeiDeclineOwner as number | undefined
+    const ownerIdx = ctx.caoren_bangbei_declineOwner as number | undefined
     if (ownerIdx !== undefined) {
         const owner = state.generals[ownerIdx]
         if (!owner || general.hand.length === 0) return

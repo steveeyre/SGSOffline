@@ -63,7 +63,7 @@ export const machaoMouyiOption: SkillOptionHandler = (state, general, pending, a
                 context: {
                     sourceGeneralIndex: victimIdx,
                     skillName: '谋弈',
-                    mouyiGain: true,
+                    machao_mou_tieqi_mouyi_gain: true,
                     machao_mou_tieqi_mouyi_attackerIndex: attackerIdx,
                     machao_mou_tieqi_mouyi_victimIndex: victimIdx,
                     attackCardId: ctx.attackCardId,

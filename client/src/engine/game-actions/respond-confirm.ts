@@ -5,6 +5,7 @@
  * 仍留在主干的私有函数与 turn-manager 入口由 initRespondConfirm(deps) 注入。
  */
 import { cardDisplayName, cardFullName } from '../card-utils'
+import { xiahuiLocksCard } from './legal-gates'
 import { noteDeckDraws } from '../combat-stats'
 import { drawCards } from '../deck'
 import { addLog, getActiveGeneral, getAttackRange, getHandLimit } from '../game-state'
@@ -21,7 +22,7 @@ import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, lo
 import { triggerQingjian } from './xiahoudun-skills'
 import { handleDodgeSucceeded } from './dodge-response'
 import { pushPindianInitiatorPick } from './pindian'
-import { maybeHuatuoJiePuji } from './brawl45-skills'
+import { maybeHuatuoJiePuji } from './huatuo-jie-skills'
 import { respondXuanbeiPick } from './respond-simple'
 import { restoreOriginalCard } from './responses/shared'
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
@@ -140,7 +141,7 @@ export function handleConfirmDecline(
     }
     if (ctx.skillId === "dengai_tuntian") {
         // 弃牌阶段里弃【杀】触发的屯田：玩家放弃判定也要把弃牌阶段收尾
-        if (ctx.tuntianDiscardPhase && state.pendingResponseQueue.length === 0) {
+        if (ctx.dengai_tuntian_discardPhase && state.pendingResponseQueue.length === 0) {
             const discarder = getActiveGeneral(state)
             if (discarder && discarder.alive && discarder.hand.length <= getHandLimit(discarder)) {
                 finishDiscardPhaseTail(state)
@@ -218,7 +219,7 @@ export function handleConfirmDecline(
         const atkIdx = txCtx.attackerIndex;
         const atk = atkIdx === undefined ? null : state.generals[atkIdx];
         dealDamage(state, atk, targetGeneral, txCtx.damageAmount ?? 1, txCtx.damageCardId,
-            txCtx.tianxiangResumeOpts
+            txCtx.xiaoqiao_tianxiang_resumeOpts
                 ?? { skipArmor: true, skipTianxiang: true })
     }
     if (ctx.skillId === "chengong_mingce") {
@@ -321,8 +322,8 @@ export function handleConfirmDecline(
     }
     if (ctx.skillId === "caifuren_xianzhou") {
         const xzCtx = ctx;
-        const x = xzCtx.xianzhouCount ?? 0;
-        const xzUser = state.generals[xzCtx.xianzhouUserIndex ?? -1];
+        const x = xzCtx.caifuren_xianzhou_count ?? 0;
+        const xzUser = state.generals[xzCtx.caifuren_xianzhou_userIndex ?? -1];
         const within = state.generals.filter((g) => g.alive && g.faction !== targetGeneral.faction && getAttackRange(targetGeneral, g, state.generals).inRange);
         const victims = within.slice(0, x);
         for (const v of victims) dealDamage(state, targetGeneral, v, 1);
@@ -345,7 +346,7 @@ export function handleConfirmDecline(
         finishDrawPhaseAfterXunxun(state, targetGeneral, !!ctx.skipAction);
         return;
     }
-    if (ctx.skillId === "lingtong_xuanfeng" && ctx.xuanfengDiscardPhase) {
+    if (ctx.skillId === "lingtong_xuanfeng" && ctx.lingtong_xuanfeng_discardPhase) {
         if (state.pendingResponseQueue.length === 0) finishTurn(state);
         return;
     }
@@ -353,24 +354,24 @@ export function handleConfirmDecline(
         advanceTurnGuarded(state);
         return;
     }
-    if (ctx.skillId === "luxun_jie_lianying" && ctx.lianyingDiscardPhase) {
+    if (ctx.skillId === "luxun_jie_lianying" && ctx.luxun_jie_lianying_discardPhase) {
         finishTurn(state);
         return;
     }
-    if (ctx.skillId === "zhangchunhua_shangshi" && ctx.shangshiDiscardPhase) {
+    if (ctx.skillId === "zhangchunhua_shangshi" && ctx.zhangchunhua_shangshi_discardPhase) {
         finishDiscardPhaseTail(state);
         return;
     }
     if (ctx.skillId === "masu_zhiman") {
-        const zhimanVictim = state.generals[ctx.zhimanTargetIndex ?? -1];
+        const zhimanVictim = state.generals[ctx.masu_zhiman_targetIndex ?? -1];
         if (zhimanVictim) {
             dealDamage(
                 state,
                 targetGeneral,
                 zhimanVictim,
-                ctx.zhimanAmount ?? 1,
-                ctx.zhimanCardId,
-                { ...ctx.zhimanResumeOpts ?? {}, skipZhiman: true }
+                ctx.masu_zhiman_amount ?? 1,
+                ctx.masu_zhiman_cardId,
+                { ...ctx.masu_zhiman_resumeOpts ?? {}, skipZhiman: true }
             );
         }
         return;
@@ -392,7 +393,7 @@ export function handleConfirmDecline(
         finishJudgePhaseAndContinue(
             state,
             targetGeneral,
-            !!ctx.fenliSkipAction,
+            !!ctx.zhuhuan_fenli_skipAction,
             false
         );
         return;
@@ -455,22 +456,32 @@ export function respondTrickTargetCardPick(
     // 直接返回 error 时队列停在原地，调用方兜底的 decline 会再撞一次「无效选择」，
     // 最终被强制跳过，整次待响应事件就此丢掉。
     const slotOrder = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const
-    const autoSlot = slotOrder.find((s) => !!pickTarget.equip[s] && !(s === 'armor' && armorCancel))
+    // 黠慧（董白）：带“黠慧”标记的牌在持有人体力值减少前不能弃置。
+    // 只有拆（dismantle）受限；顺手牵羊是“获得”，不受此限。
+    const xiahuiBlocksPick = (card: Card | undefined | null): boolean =>
+        ctx.trickType === 'dismantle' && xiahuiLocksCard(pickTarget, card)
+    const handPickable = ctx.trickType === 'dismantle'
+        ? pickTarget.hand.filter((c) => !xiahuiLocksCard(pickTarget, c))
+        : pickTarget.hand
+    const autoSlot = slotOrder.find((s) => !!pickTarget.equip[s]
+        && !(s === 'armor' && armorCancel) && !xiahuiBlocksPick(pickTarget.equip[s]))
     const rawAction = data.action as string | undefined
     // 动作名合法还不够，该区域必须真的有牌可拿。只校验名字时，
     // AI 发出 hand（目标已空手）会落到下面的「目标没有手牌」错误分支，
     // 绕过这里的兜底；队列停在原地 → 放弃也非法 → 整次拆/顺被强制跳过。
     const actionHasCards = (a: string | undefined): boolean => {
-        if (a === 'hand') return pickTarget.hand.length > 0
+        if (a === 'hand') return handPickable.length > 0
         if (a === 'judge') return pickTarget.judgeZone.length > 0
-        return slotOrder.some((s) => s === a && !!pickTarget.equip[s] && !(s === 'armor' && armorCancel))
+        return slotOrder.some((s) => s === a && !!pickTarget.equip[s]
+            && !(s === 'armor' && armorCancel) && !xiahuiBlocksPick(pickTarget.equip[s]))
     }
     const action = actionHasCards(rawAction)
         ? rawAction as string
-        : pickTarget.hand.length > 0 ? 'hand'
+        : handPickable.length > 0 ? 'hand'
             : autoSlot ?? (pickTarget.judgeZone.length > 0 ? 'judge' : '')
-    const hasAnyCard = pickTarget.hand.length > 0
-        || Object.entries(pickTarget.equip).some(([slot, card]) => !!card && !(slot === 'armor' && armorCancel))
+    const hasAnyCard = handPickable.length > 0
+        || Object.entries(pickTarget.equip).some(([slot, card]) => !!card
+            && !(slot === 'armor' && armorCancel) && !xiahuiBlocksPick(card))
         || pickTarget.judgeZone.length > 0
     if (!hasAnyCard) {
         state.pendingResponseQueue.shift()
@@ -479,16 +490,21 @@ export function respondTrickTargetCardPick(
 
     if (action === 'hand') {
         // 统率：同阵营可精确指定 cardId，敌方仍随机
-        if (pickTarget.hand.length === 0) return { error: '目标没有手牌' }
+        if (handPickable.length === 0) {
+            return { error: ctx.trickType === 'dismantle' ? '目标手牌都带“黠慧”标记' : '目标没有手牌' }
+        }
         const wantCardId = data.cardId as string | undefined
         let card: Card | undefined
         if (wantCardId && targetGeneral.faction === pickTarget.faction) {
-            const exactIdx = pickTarget.hand.findIndex((c) => c.id === wantCardId)
+            const exactIdx = handPickable.findIndex((c) => c.id === wantCardId)
             if (exactIdx === -1) return { error: '目标没有此手牌' }
-            card = pickTarget.hand.splice(exactIdx, 1)[0]
+            const targetIdxInHand = pickTarget.hand.findIndex((c) => c.id === wantCardId)
+            card = pickTarget.hand.splice(targetIdxInHand, 1)[0]
         } else {
-            const randIdx = randomInt(pickTarget.hand.length)
-            card = pickTarget.hand.splice(randIdx, 1)[0]
+            const randIdx = randomInt(handPickable.length)
+            const cardId = handPickable[randIdx].id
+            const targetIdxInHand = pickTarget.hand.findIndex((c) => c.id === cardId)
+            card = pickTarget.hand.splice(targetIdxInHand, 1)[0]
         }
         pickedCard = card
         checkTuntian(state, pickTarget)
@@ -506,6 +522,9 @@ export function respondTrickTargetCardPick(
         const slot = action as keyof typeof pickTarget.equip
         const equipCard = pickTarget.equip[slot]
         if (!equipCard) return { error: '目标该装备栏为空' }
+        if (xiahuiBlocksPick(equipCard)) {
+            return { error: '【黠慧】：体力值减少前不能弃置此牌' }
+        }
         // 奇才（界黄月英②）：取消防具的弃置
         if (slot === 'armor' && armorCancel) {
             addLog(state, `【${targetName}】【奇才】取消了防具的弃置`)
@@ -562,9 +581,9 @@ export function respondTrickTargetCardPick(
     }
 
     // 旋风（凌统）：本次弃置后若仍有额度，继续选择角色弃牌
-    const xuanfengRemaining = ctx.xuanfengRemaining as number | undefined
-    if (xuanfengRemaining !== undefined) {
-        const left = xuanfengRemaining - 1
+    const lingtong_xuanfeng_remaining = ctx.lingtong_xuanfeng_remaining as number | undefined
+    if (lingtong_xuanfeng_remaining !== undefined) {
+        const left = lingtong_xuanfeng_remaining - 1
         const xfCandidates = state.generals
             .map((g, idx) => ({ g, idx }))
             .filter(({ g }) => g.alive && g !== targetGeneral &&
@@ -580,10 +599,10 @@ export function respondTrickTargetCardPick(
                     description: '继续选择一名其他角色弃置其一张牌（或结束）',
                     candidateIndices: xfCandidates,
                     remaining: left,
-                    xuanfengDiscardPhase: ctx.xuanfengDiscardPhase,
+                    lingtong_xuanfeng_discardPhase: ctx.lingtong_xuanfeng_discardPhase,
                 },
             })
-        } else if (ctx.xuanfengDiscardPhase && state.pendingResponseQueue.length === 0) {
+        } else if (ctx.lingtong_xuanfeng_discardPhase && state.pendingResponseQueue.length === 0) {
             finishTurn(state)
         }
     }
@@ -642,10 +661,10 @@ export function respondTrickTargetCardPick(
         }
     }
     // 说盟（孙乾）：对方拆完牌后回到发起询问的那个阶段结束流程
-    if (ctx.shuomengResume !== undefined) {
-        resumeShuomengPhase(state, ctx.shuomengResume as string | undefined, {
-            skipAction: !!ctx.shuomengSkipAction,
-            skipDraw: !!ctx.shuomengSkipDraw,
+    if (ctx.sunqian_shuomeng_resume !== undefined) {
+        resumeShuomengPhase(state, ctx.sunqian_shuomeng_resume as string | undefined, {
+            skipAction: !!ctx.sunqian_shuomeng_skipAction,
+            skipDraw: !!ctx.sunqian_shuomeng_skipDraw,
         })
         return
     }

@@ -64,7 +64,7 @@ export interface OptionDeps {
     resolveMoukuiJing: (state: GameState, general: GeneralInstance, ctx: PendingContext, action: string) => void
     resolveZhuimingReveal: (
         state: GameState, owner: GeneralInstance | undefined, target: GeneralInstance,
-        resume: { zhuimingTargetIndex: number; zhuimingCardId: string; zhuimingColor: string },
+        resume: { machao_zhuan_zhuiming_targetIndex: number; machao_zhuan_zhuiming_cardId: string; machao_zhuan_zhuiming_color: string },
     ) => void
     setJianmieColor: (state: GameState, generalIndex: number, color: string) => void
     takeJianmieColor: (state: GameState, generalIndex: number) => string | undefined
@@ -89,6 +89,47 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         useVirtualDuel, useVirtualSlash, visitorWeakness, xunyouZuDaojieOption,
         runZhuzhiAnguoStep, askZhuzhiAnguoSlash, resolveZhuzhiAnguoSlashChoice,
     } = deps
+
+    /** 怀异：两种颜色分支——弃一种颜色的所有手牌，再选至多 X 名角色各取一张 */
+    const huaiyiColorOption: SkillOptionHandler = (state, general, pending, action) => {
+        const ctx = pendingCtx(pending)
+        const selfIdx = state.generals.indexOf(general)
+        const name = getGeneralName(general)
+        const skillId = (ctx.skillId as string | undefined) ?? 'gongsunyuan_huaiyi'
+        state.pendingResponseQueue.shift()
+        const isRed = action === 'red'
+        const toDiscard = general.hand.filter(c => {
+            const red = c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
+            return isRed ? red : !red
+        })
+        for (const card of [...toDiscard]) {
+            const idx = general.hand.indexOf(card)
+            if (idx >= 0) general.hand.splice(idx, 1)
+            state.discard.push(card)
+            checkMingzhe(state, general, card)
+        }
+        const x = toDiscard.length
+        addLog(state, `【${name}】【怀异】弃置了${x}张${isRed ? '红' : '黑'}色手牌`)
+        const candidates = state.generals
+            .map((g, i) => ({ g, i }))
+            .filter(({ g, i }) => g.alive && i !== selfIdx
+                && (g.hand.length > 0 || Object.values(g.equip).some(Boolean)))
+            .map(({ i }) => i)
+        if (x === 0 || candidates.length === 0) return
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_CHOOSE_TARGET,
+            targetGeneralIndex: selfIdx,
+            context: {
+                skillId,
+                skillName: '怀异',
+                description: `选择至多${Math.min(x, candidates.length)}名其他角色，各获得其一张牌`,
+                candidateIndices: candidates,
+                multi: true,
+                maxPicks: Math.min(x, candidates.length),
+            },
+        })
+    }
+
     return {
     // 坚白（族陆郁生）：锁定技，只选保留的花色（选项由引擎给出），其余手牌重铸
     'luyusheng_zu_jianbai': (state, general, pending, action) => {
@@ -106,7 +147,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             addLog(state, `【${name}】放弃发动【渐营】`)
             return
         }
-        const jyCardId = ctx.jianyingCardId as string | undefined
+        const jyCardId = ctx.jushou_jianying_cardId as string | undefined
         const jyCard = jyCardId ? findCardInHandOrEquip(general, jyCardId) : undefined
         if (!jyCard) return
         // 上一张牌有花色时，此牌花色视为与上一张相同；点数仍是这张牌自己的
@@ -173,24 +214,24 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
     'caoxiu_jie_qingxi': (state, general, pending, action) => {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
-        const jqAtk = state.generals[ctx.qingxiJieAttackerIndex as number]
-        const jqTgtIdx = ctx.qingxiJieTargetIndex as number
+        const jqAtk = state.generals[ctx.caoxiu_jie_qingxi_jieAttackerIndex as number]
+        const jqTgtIdx = ctx.caoxiu_jie_qingxi_jieTargetIndex as number
         const jqTgt = state.generals[jqTgtIdx]
-        const jqTargets = ((ctx.qingxiTargetIndices as number[]) ?? [jqTgtIdx])
-        const jqPos = (ctx.qingxiPos as number) ?? 0
-        const jqDropWeapon = !!ctx.qingxiDropWeapon
+        const jqTargets = ((ctx.caoxiu_jie_qingxi_targetIndices as number[]) ?? [jqTgtIdx])
+        const jqPos = (ctx.caoxiu_jie_qingxi_pos as number) ?? 0
+        const jqDropWeapon = !!ctx.caoxiu_jie_qingxi_dropWeapon
         if (!jqAtk || !jqTgt) {
-            pushJieQingxiChoice(state, ctx.qingxiJieAttackerIndex as number,
-                ctx.qingxiCardId as string, jqTargets, jqPos + 1, jqDropWeapon)
+            pushJieQingxiChoice(state, ctx.caoxiu_jie_qingxi_jieAttackerIndex as number,
+                ctx.caoxiu_jie_qingxi_cardId as string, jqTargets, jqPos + 1, jqDropWeapon)
             return
         }
         const withBonus = action === 'damage' || action === 'both'
         if (withBonus) {
-            grantJieQingxiBonus(jqAtk, ctx.qingxiCardId as string, jqTgtIdx)
+            grantJieQingxiBonus(jqAtk, ctx.caoxiu_jie_qingxi_cardId as string, jqTgtIdx)
             addLog(state, `【${getGeneralName(jqTgt)}】为【倾袭】选择令此【杀】伤害+1`)
         }
         const discardCount = Math.min(
-            Math.max(0, (ctx.qingxiCount as number) ?? 0),
+            Math.max(0, (ctx.caoxiu_jie_qingxi_count as number) ?? 0),
             jqTgt.alive ? jqTgt.hand.length : 0,
         )
         if ((action === 'discard' || action === 'both') && discardCount > 0 && jqTgt.alive) {
@@ -204,27 +245,27 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     description: `弃置${discardCount}张手牌`,
                     count: discardCount,
                     mode: 'discard',
-                    qingxiJieAttackerIndex: ctx.qingxiJieAttackerIndex,
-                    qingxiJieTargetIndex: jqTgtIdx,
-                    qingxiCardId: ctx.qingxiCardId,
-                    qingxiTargetIndices: jqTargets,
-                    qingxiPos: jqPos,
-                    qingxiDropWeapon: jqDropWeapon,
+                    caoxiu_jie_qingxi_jieAttackerIndex: ctx.caoxiu_jie_qingxi_jieAttackerIndex,
+                    caoxiu_jie_qingxi_jieTargetIndex: jqTgtIdx,
+                    caoxiu_jie_qingxi_cardId: ctx.caoxiu_jie_qingxi_cardId,
+                    caoxiu_jie_qingxi_targetIndices: jqTargets,
+                    caoxiu_jie_qingxi_pos: jqPos,
+                    caoxiu_jie_qingxi_dropWeapon: jqDropWeapon,
                 },
             })
             return
         }
-        pushJieQingxiChoice(state, ctx.qingxiJieAttackerIndex as number,
-            ctx.qingxiCardId as string, jqTargets, jqPos + 1, jqDropWeapon)
+        pushJieQingxiChoice(state, ctx.caoxiu_jie_qingxi_jieAttackerIndex as number,
+            ctx.caoxiu_jie_qingxi_cardId as string, jqTargets, jqPos + 1, jqDropWeapon)
         return
     },
 
     // ── 眩惑（界法正）：受牌角色选择视为使用【杀】/【决斗】，或交出所有手牌
     'fazheng_jie_xuanhuo_choice': (state, general, pending, action) => {
         const ctx = pendingCtx(pending)
-        const owner = state.generals[ctx.xuanhuoUserIndex as number]
-        const target = state.generals[ctx.xuanhuoSlashTargetIndex as number]
-        const skipAction = ctx.xuanhuoSkipAction === true
+        const owner = state.generals[ctx.fazheng_jie_xuanhuo_userIndex as number]
+        const target = state.generals[ctx.fazheng_jie_xuanhuo_slashTargetIndex as number]
+        const skipAction = ctx.fazheng_jie_xuanhuo_skipAction === true
         state.pendingResponseQueue.shift()
         const resume = () => {
             if (!owner?.alive) return
@@ -236,7 +277,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     skillId: 'fazheng_jie_xuanhuo_resume',
                     autoExecute: true,
                     xuanhuoResumeIndex: state.generals.indexOf(owner),
-                    xuanhuoSkipAction: skipAction,
+                    fazheng_jie_xuanhuo_skipAction: skipAction,
                 },
             })
         }
@@ -274,7 +315,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const ctx = pendingCtx(pending)
         const name = getGeneralName(general)
         state.pendingResponseQueue.shift()
-        const cardId = ctx.piaolingCardId as string | undefined
+        const cardId = ctx.xiaoqiao_jie_piaoling_cardId as string | undefined
         const idx = cardId ? state.discard.findIndex(c => c.id === cardId) : -1
         if (idx < 0) {
             addLog(state, `【${name}】【飘零】判定牌已不在弃牌堆`)
@@ -300,7 +341,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 skillName: '飘零',
                 description: '选择获得判定牌的角色',
                 candidateIndices: candidates,
-                piaolingCard: card,
+                xiaoqiao_jie_piaoling_card: card,
             },
         })
         addLog(state, `【${name}】【飘零】选择获得判定牌的角色`)
@@ -310,7 +351,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
     'zhangchunhua_jianmie_opp': (state, general, pending, action) => {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
-        const jmOwner = state.generals[ctx.jianmieOwnerIndex as number]
+        const jmOwner = state.generals[ctx.zhangchunhua_jianmie_ownerIndex as number]
         if (!jmOwner?.alive || !general.alive) return
         const discardByColor = (g: GeneralInstance, color: string): number => {
             const kept: Card[] = []
@@ -327,7 +368,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             }
             return removed.length
         }
-        const ownerColor = takeJianmieColor(state, ctx.jianmieOwnerIndex as number) ?? 'red'
+        const ownerColor = takeJianmieColor(state, ctx.zhangchunhua_jianmie_ownerIndex as number) ?? 'red'
         const ownerCount = discardByColor(jmOwner, ownerColor)
         const oppCount = discardByColor(general, action)
         addLog(state, `【翦灭】【${getGeneralName(jmOwner)}】弃置${ownerCount}张${ownerColor === 'red' ? '红' : '黑'}色手牌，【${getGeneralName(general)}】弃置${oppCount}张${action === 'red' ? '红' : '黑'}色手牌`)
@@ -385,7 +426,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const name = getGeneralName(general)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const target = state.generals[(ctx.shouchengTargetIndex as number) ?? -1]
+        const target = state.generals[(ctx.jiangwan_jing_shoucheng_targetIndex as number) ?? -1]
         if (!target?.alive) return
         const drawn = drawCards(state, 1)
         target.hand.push(...drawn)
@@ -398,7 +439,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const name = getGeneralName(general)
         state.pendingResponseQueue.shift()
         if (action !== 'heal') return
-        const yjHealTarget = state.generals[ctx.yijueHealIndex as number]
+        const yjHealTarget = state.generals[ctx.guanyu_jie_yijue_healIndex as number]
         if (yjHealTarget?.alive && yjHealTarget.hp < yjHealTarget.maxHp) {
             recoverHp(state, yjHealTarget, 1)
             addLog(state, `【${name}】【义绝】令【${getGeneralName(yjHealTarget)}】回复1点体力（${yjHealTarget.hp}/${yjHealTarget.maxHp}）`)
@@ -410,7 +451,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const ctx = pendingCtx(pending)
         const name = getGeneralName(general)
         state.pendingResponseQueue.shift()
-        const jzCardId = ctx.jizhiCardId as string | undefined
+        const jzCardId = ctx.huangyueying_jizhi_cardId as string | undefined
         if (!jzCardId) return
         const jzCard = findCardInHandOrEquip(general, jzCardId)
         if (!jzCard) return
@@ -428,7 +469,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const choice = action === 'qingzheng' ? 'caocao_jie_qingzheng' : 'caocao_jie_jianxiong'
         general.shuzhiLimited = choice
         addLog(state, `【${name}】【述志】将【${choice === 'caocao_jie_qingzheng' ? '清正' : '奸雄'}】修改为限定技`)
-        if (ctx.shuzhiStart && state.phase === GamePhase.PLAYING
+        if (ctx.caocao_jie_shuzhi_start && state.phase === GamePhase.PLAYING
             && state.turnPhase === TurnPhase.TURN_START
             && state.activeGeneralIndex >= 0
             && state.pendingResponseQueue.length === 0) {
@@ -457,14 +498,14 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const ctx = pendingCtx(pending)
         const name = getGeneralName(general)
         state.pendingResponseQueue.shift()
-        const lgTargetIdx = ctx.liegongTargetIndex as number
+        const lgTargetIdx = ctx.huangzhong_liegong_targetIndex as number
         const lgVictim = state.generals[lgTargetIdx]
-        if (ctx.liegongNoDodge) {
+        if (ctx.huangzhong_liegong_noDodge) {
             const lgDodge = state.pendingResponseQueue.find(p => p.type === ResponseType.DODGE)
             if (lgDodge) pendingCtx(lgDodge).unavoidable = true
         }
-        if (ctx.liegongBonus) general.liegongBonusTarget = lgTargetIdx
-        addLog(state, `【${name}】发动【烈弓】${ctx.liegongNoDodge ? '：其不能使用【闪】' : ''}${ctx.liegongBonus ? '：此【杀】伤害+1' : ''}（目标：${lgVictim ? getGeneralName(lgVictim) : '?'}）`)
+        if (ctx.huangzhong_liegong_bonus) general.liegongBonusTarget = lgTargetIdx
+        addLog(state, `【${name}】发动【烈弓】${ctx.huangzhong_liegong_noDodge ? '：其不能使用【闪】' : ''}${ctx.huangzhong_liegong_bonus ? '：此【杀】伤害+1' : ''}（目标：${lgVictim ? getGeneralName(lgVictim) : '?'}）`)
         return
     },
 
@@ -522,7 +563,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action === 'give') {
-                const candidates = ((ctx.zumaoCandidates as number[]) ?? [])
+                const candidates = ((ctx.zumao_juedi_candidates as number[]) ?? [])
                     .filter(idx => state.generals[idx]?.alive)
                 if (candidates.length > 0) {
                     state.pendingResponseQueue.unshift({
@@ -556,7 +597,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action !== 'confirm') return
-            const xyTarget = state.generals[ctx.xiayuanTargetIndex as number]
+            const xyTarget = state.generals[ctx.yujin_mou_xiayuan_targetIndex as number]
             if (!xyTarget) return
             const xyCost = [...general.hand].sort((a, b) => a.value - b.value).slice(0, 2)
             for (const c of xyCost) {
@@ -565,7 +606,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 general.hand.splice(ci, 1)
                 state.discard.push(c)
             }
-            const xyRestore = (ctx.xiayuanArmor as number) || 1
+            const xyRestore = (ctx.yujin_mou_xiayuan_armor as number) || 1
             xyTarget.armorPoints = (xyTarget.armorPoints ?? 0) + xyRestore
             general.xiayuanRound = state.roundState?.roundNumber
             addLog(state, `【${name}】发动【狭援】，弃置${xyCost.length}张手牌，令【${getGeneralName(xyTarget)}】重新获得${xyRestore}点护甲`)
@@ -604,7 +645,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         'yujin_mou_jieyue_give': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
             state.pendingResponseQueue.shift()
-            const owner = state.generals[ctx.jieyueOwnerIndex as number]
+            const owner = state.generals[ctx.yujin_mou_jieyue_ownerIndex as number]
             const cardId = action?.startsWith('give:') ? action.slice(5) : undefined
             const card = cardId ? findCardInHandOrEquip(general, cardId) : undefined
             if (card && owner?.alive) {
@@ -644,8 +685,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         'kanze_xiashu_gain': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
             state.pendingResponseQueue.shift()
-            const xsOwner = state.generals[ctx.xiashuOwnerIndex as number]
-            const xsTarget = state.generals[ctx.xiashuTargetIndex as number]
+            const xsOwner = state.generals[ctx.kanze_xiashu_ownerIndex as number]
+            const xsTarget = state.generals[ctx.kanze_xiashu_targetIndex as number]
             if (!xsOwner?.alive || !xsTarget) return
             const xsShownSet = new Set((ctx.xiashuShownIds as string[]) ?? [])
             const xsTake = xsTarget.hand.filter(c => action === 'shown' ? xsShownSet.has(c.id) : !xsShownSet.has(c.id))
@@ -678,7 +719,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     skillId: 'caocao_jie_qingzheng', skillName: '清正',
                     description: `观看一名有手牌的其他角色，弃置其中一种花色的所有牌`,
                     candidateIndices: qzCandidates,
-                    qingzhengSuit: qzSuit,
+                    caocao_jie_qingzheng_suit: qzSuit,
                 },
             })
             return
@@ -689,9 +730,9 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const gzIds = (ctx.guzhengCardIds as string[]) ?? []
+            const gzIds = (ctx.zhangzhao_guzheng_cardIds as string[]) ?? []
             const gzBackId = action.startsWith('return:') ? action.slice(7) : undefined
-            const gzGiver = state.generals[ctx.guzhengGiverIndex as number]
+            const gzGiver = state.generals[ctx.zhangzhao_guzheng_giverIndex as number]
             const gzPiles = gzIds
                 .map(id => state.discard.find(c => c.id === id))
                 .filter((c): c is Card => !!c)
@@ -714,15 +755,15 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const selfIdx = state.generals.indexOf(general)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const xzUser = state.generals[ctx.xianzhouUserIndex as number]
-            const xzCount = ctx.xianzhouCount as number
+            const xzUser = state.generals[ctx.caifuren_xianzhou_userIndex as number]
+            const xzCount = ctx.caifuren_xianzhou_count as number
             if (action === 'heal' && xzUser?.alive) {
                 recoverHp(state, xzUser, xzCount)
                 addLog(state, `【${name}】选择令【${getGeneralName(xzUser)}】回复 ${xzCount} 点体力（献州）`)
                 return
             }
             if (action === 'damage') {
-                const xzChooser = state.generals[ctx.xianzhouChooserIndex as number] ?? general
+                const xzChooser = state.generals[ctx.caifuren_xianzhou_chooserIndex as number] ?? general
                 const xzInRange = state.generals
                     .map((g, i) => ({ g, i }))
                     .filter(({ g }) => g.alive && g !== xzChooser
@@ -739,8 +780,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                             candidateIndices: xzInRange,
                             multi: true,
                             maxPicks: Math.min(xzCount, xzInRange.length),
-                            xianzhouCount: xzCount,
-                            xianzhouChooserIndex: ctx.xianzhouChooserIndex,
+                            caifuren_xianzhou_count: xzCount,
+                            caifuren_xianzhou_chooserIndex: ctx.caifuren_xianzhou_chooserIndex,
                         },
                     })
                     return
@@ -755,19 +796,19 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const selfIdx = state.generals.indexOf(general)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const atk = state.generals[ctx.qingxiAttackerIndex as number]
+            const atk = state.generals[ctx.caoxiu_jie_qingxi_attackerIndex as number]
             if (action === 'damage') {
                 if (atk) {
-                    dealDamage(state, atk, general, (ctx.qingxiAmount as number) + 1,
-                        ctx.qingxiCardId, { ...(ctx.qingxiResumeOpts ?? {}), skipQingxi: true })
+                    dealDamage(state, atk, general, (ctx.caoxiu_jie_qingxi_amount as number) + 1,
+                        ctx.caoxiu_jie_qingxi_cardId, { ...(ctx.caoxiu_jie_qingxi_resumeOpts ?? {}), skipQingxi: true })
                 }
                 return
             }
-            const count = Math.min(ctx.qingxiCount as number, general.hand.length)
+            const count = Math.min(ctx.caoxiu_jie_qingxi_count as number, general.hand.length)
             if (count <= 0) {
                 if (atk) {
-                    dealDamage(state, atk, general, ctx.qingxiAmount as number,
-                        ctx.qingxiCardId, { ...(ctx.qingxiResumeOpts ?? {}), skipQingxi: true })
+                    dealDamage(state, atk, general, ctx.caoxiu_jie_qingxi_amount as number,
+                        ctx.caoxiu_jie_qingxi_cardId, { ...(ctx.caoxiu_jie_qingxi_resumeOpts ?? {}), skipQingxi: true })
                 }
                 return
             }
@@ -781,10 +822,10 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     description: `弃置${count}张手牌，然后其弃置武器`,
                     count,
                     mode: 'discard',
-                    qingxiAttackerIndex: ctx.qingxiAttackerIndex,
-                    qingxiAmount: ctx.qingxiAmount,
-                    qingxiCardId: ctx.qingxiCardId,
-                    qingxiResumeOpts: ctx.qingxiResumeOpts,
+                    caoxiu_jie_qingxi_attackerIndex: ctx.caoxiu_jie_qingxi_attackerIndex,
+                    caoxiu_jie_qingxi_amount: ctx.caoxiu_jie_qingxi_amount,
+                    caoxiu_jie_qingxi_cardId: ctx.caoxiu_jie_qingxi_cardId,
+                    caoxiu_jie_qingxi_resumeOpts: ctx.caoxiu_jie_qingxi_resumeOpts,
                 },
             })
             return
@@ -795,8 +836,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const gxTarget = state.generals[ctx.gongxinTargetIndex as number]
-            const gxId = ctx.gongxinCardId as string | undefined
+            const gxTarget = state.generals[ctx.lvmeng_jie_gongxin_targetIndex as number]
+            const gxId = ctx.lvmeng_jie_gongxin_cardId as string | undefined
             const gxCard = gxId ? gxTarget?.hand.find(c => c.id === gxId) : undefined
             if (!gxCard) return
             gxTarget!.hand.splice(gxTarget!.hand.indexOf(gxCard), 1)
@@ -895,8 +936,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         'handang_jiefan': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
-            const jfTarget = state.generals[ctx.jiefanTargetIndex as number]
-            const remaining: number[] = [...((ctx.jiefanRemaining as number[]) ?? [])]
+            const jfTarget = state.generals[ctx.handang_jiefan_targetIndex as number]
+            const remaining: number[] = [...((ctx.handang_jiefan_remaining as number[]) ?? [])]
             state.pendingResponseQueue.shift()
             if (action === 'discard' && general.equip[EquipSlot.WEAPON]) {
                 const weapon = general.equip[EquipSlot.WEAPON]!
@@ -929,51 +970,17 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                         ? `弃置一张武器牌，或令【${getGeneralName(jfTarget)}】摸一张牌`
                         : `令【${getGeneralName(jfTarget)}】摸一张牌`,
                     options,
-                    jiefanTargetIndex: ctx.jiefanTargetIndex,
-                    jiefanRemaining: remaining,
+                    handang_jiefan_targetIndex: ctx.handang_jiefan_targetIndex,
+                    handang_jiefan_remaining: remaining,
                 },
             })
             return
         },
 
         // ── 镇骨（郝昭）：摸至或弃至
-        'gongsunyuan_huaiyi': (state, general, pending, action) => {
-            const selfIdx = state.generals.indexOf(general)
-            const name = getGeneralName(general)
-            state.pendingResponseQueue.shift()
-            const isRed = action === 'red'
-            const toDiscard = general.hand.filter(c => {
-                const red = c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
-                return isRed ? red : !red
-            })
-            for (const card of [...toDiscard]) {
-                const idx = general.hand.indexOf(card)
-                if (idx >= 0) general.hand.splice(idx, 1)
-                state.discard.push(card)
-                checkMingzhe(state, general, card)
-            }
-            const x = toDiscard.length
-            addLog(state, `【${name}】【怀异】弃置了${x}张${isRed ? '红' : '黑'}色手牌`)
-            const candidates = state.generals
-                .map((g, i) => ({ g, i }))
-                .filter(({ g, i }) => g.alive && i !== selfIdx
-                    && (g.hand.length > 0 || Object.values(g.equip).some(Boolean)))
-                .map(({ i }) => i)
-            if (x === 0 || candidates.length === 0) return
-            state.pendingResponseQueue.unshift({
-                type: ResponseType.SKILL_CHOOSE_TARGET,
-                targetGeneralIndex: selfIdx,
-                context: {
-                    skillId: 'gongsunyuan_huaiyi',
-                    skillName: '怀异',
-                    description: `选择至多${Math.min(x, candidates.length)}名其他角色，各获得其一张牌`,
-                    candidateIndices: candidates,
-                    multi: true,
-                    maxPicks: Math.min(x, candidates.length),
-                },
-            })
-            return
-        },
+        // ── 怀异（公孙渊 / 界公孙渊）：弃一种颜色的所有手牌，再各取至多 X 名角色一张牌
+        'gongsunyuan_huaiyi': huaiyiColorOption,
+        'gongsunyuan_jie_huaiyi': huaiyiColorOption,
 
         // ── 贞烈（界王异）：获得其一张牌，或于本回合结束阶段发动一次“秘计”
         'wangyi_jie_zhenlie_choice': (state, general, pending, action) => {
@@ -1006,7 +1013,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const yzOwner = state.generals[ctx.yanzhuOwnerIndex as number]
+            const yzOwner = state.generals[ctx.sunxiu_yanzhu_ownerIndex as number]
             if (action === 'equip' && yzOwner?.alive) {
                 let gained = 0
                 for (const slot of Object.values(EquipSlot)) {
@@ -1052,7 +1059,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             state.pendingResponseQueue.shift()
             const mjSelf = general
-            const miejiOwnerIndex = ctx.miejiOwnerIndex as number
+            const liru_mieji_ownerIndex = ctx.liru_mieji_ownerIndex as number
             if (action === 'give_trick') {
                 const trickIds = mjSelf.hand.filter(c => c.category === CardCategory.TRICK).map(c => c.id)
                 if (trickIds.length === 0) return
@@ -1063,7 +1070,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                         skillId: 'liru_mieji_give', skillName: '灭计',
                         description: '交给其一张锦囊牌', count: 1, mode: 'discard',
                         candidateCardIds: trickIds,
-                        miejiOwnerIndex,
+                        liru_mieji_ownerIndex,
                     },
                 })
                 return
@@ -1079,7 +1086,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 context: {
                     skillId: 'liru_mieji', skillName: '灭计', description: '弃置一张非锦囊牌',
                     count: 1, mode: 'discard', candidateCardIds: mjNonTrickIds,
-                    miejiOwnerIndex, miejiSecond: false,
+                    liru_mieji_ownerIndex, liru_mieji_second: false,
                 },
             })
             return
@@ -1090,7 +1097,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const bzT = state.generals[ctx.bingzhengTargetIndex as number]
+            const bzT = state.generals[ctx.dongyun_bingzheng_targetIndex as number]
             if (!bzT?.alive) return
             if (action === 'draw') {
                 const bzDraw = drawCards(state, 1)
@@ -1148,7 +1155,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const xtTargetIdx = ctx.xiantuTargetIndex as number
+            const xtTargetIdx = ctx.zhangsong_xiantu_targetIndex as number
             const xtTarget = state.generals[xtTargetIdx]
             const xtCount = action === 'two' ? 2 : 1
             if (!xtTarget?.alive) return
@@ -1164,8 +1171,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 count: xtDrawn.length,
                 mode: 'give',
                 extra: {
-                    xiantuGiveToIndex: xtTargetIdx,
-                    xiantuGiveCount: xtDrawn.length,
+                    zhangsong_xiantu_giveToIndex: xtTargetIdx,
+                    zhangsong_xiantu_giveCount: xtDrawn.length,
                     exactCount: true,
                 },
             })
@@ -1187,7 +1194,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 context: {
                     guanxingCards: cxCards,
                     mode: 'chengxiang',
-                    chengxiangSumLimit: 13,
+                    caochong_chengxiang_sumLimit: 13,
                     guanxingTopLabel: '获得（点数之和≤13）',
                     guanxingBottomLabel: '置入弃牌堆',
                 },
@@ -1200,7 +1207,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const pyT = state.generals[ctx.paiyiTargetIndex as number]
+            const pyT = state.generals[ctx.zhonghui_paiyi_targetIndex as number]
             if (!pyT?.alive) return
             const runPaiyiItem = (draw: boolean) => {
                 if (!pyT.alive) return
@@ -1255,9 +1262,9 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action === 'decline') return
-            const fdTarget = state.generals[(ctx.fudouTargetIndex as number) ?? -1]
+            const fdTarget = state.generals[(ctx.caoshuang_mou_fudou_targetIndex as number) ?? -1]
             if (!fdTarget?.alive) return
-            if (ctx.fudouMode === 'draw') {
+            if (ctx.caoshuang_mou_fudou_mode === 'draw') {
                 const fdSelf = drawForGeneral(state, general, 1)
                 general.hand.push(...fdSelf)
                 const fdOther = drawForGeneral(state, fdTarget, 1)
@@ -1277,9 +1284,9 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action === 'decline') return
-            const pdVictim = state.generals[(ctx.pindiTargetIndex as number) ?? -1]
+            const pdVictim = state.generals[(ctx.chenqun_pindi_targetIndex as number) ?? -1]
             if (!pdVictim?.alive) return
-            const pdTimes = Math.max(1, (ctx.pindiTimes as number) ?? 1)
+            const pdTimes = Math.max(1, (ctx.chenqun_pindi_times as number) ?? 1)
             if (action === 'discard') {
                 for (let i = 0; i < pdTimes; i++) {
                     const c = lowValueCard(pdVictim)
@@ -1301,8 +1308,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action === 'decline') return
-            const target = state.generals[(ctx.quediTargetIndex as number) ?? -1]
-            const cardId = ctx.quediCardId as string
+            const target = state.generals[(ctx.wenyang_quedi_targetIndex as number) ?? -1]
+            const cardId = ctx.wenyang_quedi_cardId as string
             if (!target?.alive) return
             general.quediCount = (general.quediCount ?? 0) + 1
             const wantGain = action === 'gain' || action === 'both'
@@ -1329,7 +1336,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     count: 1,
                     mode: 'discard',
                     candidateCardIds: basics,
-                    quediCardId: cardId,
+                    wenyang_quedi_cardId: cardId,
                     wenyang_quedi_both: action === 'both',
                 },
             })
@@ -1343,7 +1350,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const selfIdx = state.generals.indexOf(general)
             state.pendingResponseQueue.shift()
             const jmMode = action === 'mode2' ? 2 : 1
-            const jmIdx = ((ctx.jiemingCandidates as number[]) ?? [])
+            const jmIdx = ((ctx.xunyu_jieming_candidates as number[]) ?? [])
                 .filter((i) => state.generals[i]?.alive)
             if (jmIdx.length === 0) return
             if (jmIdx.length === 1) {
@@ -1360,7 +1367,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                         ? '选择一名角色：其摸两张牌，然后若其手牌数小于体力上限，你可以摸一张牌'
                         : '选择一名角色：其摸X张牌，然后将手牌弃置至X张（X为其体力上限，至多5）',
                     candidateIndices: jmIdx,
-                    jiemingMode: jmMode,
+                    xunyu_jieming_mode: jmMode,
                 },
             })
             return
@@ -1377,9 +1384,9 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 return
             }
             // 尽瘁（蒋琬-竞）：X 按本局生息发动次数扣减，先记下本次发动
-            general.shengxiCount = (general.shengxiCount ?? 0) + 1
-            const target = state.generals[(ctx.shengxiTargetIndex as number) ?? -1]
-            const count = (ctx.shengxiCount as number) ?? 0
+            general.jiangwan_jing_shengxi_count = (general.jiangwan_jing_shengxi_count ?? 0) + 1
+            const target = state.generals[(ctx.jiangwan_jing_shengxi_targetIndex as number) ?? -1]
+            const count = (ctx.jiangwan_jing_shengxi_count as number) ?? 0
             if (!target?.alive || count <= 0) {
                 advanceTurnGuarded(state)
                 return
@@ -1403,7 +1410,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     mode: 'discard',
                     allowEquip: true,
                     candidateCardIds: pool,
-                    shengxiTargetIndex: state.generals.indexOf(target),
+                    jiangwan_jing_shengxi_targetIndex: state.generals.indexOf(target),
                 },
             })
             return
@@ -1560,9 +1567,9 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const qzOther = state.generals[ctx.qingzhengTargetIndex as number]
+            const qzOther = state.generals[ctx.caocao_jie_qingzheng_targetIndex as number]
             if (!qzOther?.alive) return
-            const qzMySuit = ctx.qingzhengSuit as CardSuit
+            const qzMySuit = ctx.caocao_jie_qingzheng_suit as CardSuit
             const qzTheirSuit = action as CardSuit
             const qzMine = general.hand.filter(c => c.suit === qzMySuit)
             let qzMineCount = 0
@@ -1626,7 +1633,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_SHENSU_TARGET,
                 targetGeneralIndex: state.generals.indexOf(ssu),
-                context: { shensuRemaining: slashCount },
+                context: { xiahouyuan_shensu_remaining: slashCount },
             })
             // ③ 只翻面，弃牌阶段仍正常执行
             if (skipDiscard) flipGeneral(state, ssu, '神速')
@@ -1645,17 +1652,17 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         'caoxiu_jie_qingxi_use': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
             state.pendingResponseQueue.shift()
-            const jqAtkIdx = ctx.qingxiJieAttackerIndex as number
+            const jqAtkIdx = ctx.caoxiu_jie_qingxi_jieAttackerIndex as number
             const jqAttacker = state.generals[jqAtkIdx]
-            const jqTargets = ((ctx.qingxiTargetIndices as number[]) ?? [])
+            const jqTargets = ((ctx.caoxiu_jie_qingxi_targetIndices as number[]) ?? [])
                 .filter(i => state.generals[i]?.alive)
             if (!jqAttacker?.alive || jqTargets.length === 0) return
             if (action === 'decline') {
                 addLog(state, `【${getGeneralName(jqAttacker)}】放弃发动【倾袭】`)
                 return
             }
-            pushJieQingxiChoice(state, jqAtkIdx, ctx.qingxiCardId as string,
-                jqTargets, 0, !!ctx.qingxiHasWeapon)
+            pushJieQingxiChoice(state, jqAtkIdx, ctx.caoxiu_jie_qingxi_cardId as string,
+                jqTargets, 0, !!ctx.caoxiu_jie_qingxi_hasWeapon)
             return
         },
 
@@ -1665,7 +1672,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const qeTarget = state.generals[ctx.yaomingTargetIndex as number]
+            const qeTarget = state.generals[ctx.quancong_yaoming_targetIndex as number]
             if (!qeTarget?.alive) return
             if (action === 'discard') {
                 const qeCard = discardRandomHandCardOf(state, general, qeTarget)
@@ -1686,7 +1693,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const owner = state.generals[ctx.zhenguOwnerIndex as number]
+            const owner = state.generals[ctx.haozhao_zhengu_ownerIndex as number]
             if (!owner) { advanceTurnGuarded(state); return }
             const ref = owner.hand.length
             if (action === 'draw') {
@@ -1718,7 +1725,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const owner = state.generals[ctx.jiaozhaoOwnerIndex as number]
+            const owner = state.generals[ctx.simayi_jing_jiaozhao_ownerIndex as number]
             if (!owner) return
             owner.jiaozhaoAs = action
             const declareNames: Record<string, string> = {
@@ -1734,14 +1741,12 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 ? `【${name}】【矫诏】展示${cardFullName(shownCard)}，声明【${declareName}】`
                 : `【${name}】为【${getGeneralName(owner)}】的【矫诏】声明【${declareName}】`)
         // 修改二：由自己声明并直接视为使用该牌
-            if (ctx.jiaozhaoVirtual) {
+            if (ctx.simayi_jing_jiaozhao_virtual) {
                 owner.jiaozhaoAs = undefined
                 resolveJiaozhaoVirtual(state, owner, action)
             }
             return
         },
-
-        // ── 怀异（公孙渊）：选择弃置的颜色
 
         'caifuren_jie_qieting': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
@@ -1820,9 +1825,9 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             const fcOrder = (ctx.liru_fencheng_order as number[]) ?? []
-            const fcPos = (ctx.fenchengPos as number) ?? 0
-            const fcNeed = (ctx.fenchengNeed as number) ?? 1
-            const fcUser = state.generals[ctx.fenchengUserIndex as number] ?? null
+            const fcPos = (ctx.liru_fencheng_pos as number) ?? 0
+            const fcNeed = (ctx.liru_fencheng_need as number) ?? 1
+            const fcUser = state.generals[ctx.liru_fencheng_userIndex as number] ?? null
             if (action === 'discard' && general.hand.length >= fcNeed) {
                 askPickCard(state, general, 'liru_fencheng_discard', '焚城',
                     `弃置至少${fcNeed}张牌`, {
@@ -1830,16 +1835,16 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                         mode: 'discard',
                         extra: {
                             liru_fencheng_order: fcOrder,
-                            fenchengPos: fcPos,
-                            fenchengNeed: fcNeed,
-                            fenchengUserIndex: ctx.fenchengUserIndex,
+                            liru_fencheng_pos: fcPos,
+                            liru_fencheng_need: fcNeed,
+                            liru_fencheng_userIndex: ctx.liru_fencheng_userIndex,
                         },
                     })
                 return
             }
             addLog(state, `【${name}】【焚城】受到2点火焰伤害`)
             dealDamage(state, fcUser, general, 2, undefined, { nature: 'fire' })
-            pushFenchengStep(state, fcOrder, fcPos, fcNeed, ctx.fenchengUserIndex as number)
+            pushFenchengStep(state, fcOrder, fcPos, fcNeed, ctx.liru_fencheng_userIndex as number)
             return
         },
 
@@ -1863,7 +1868,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const dsTarget = state.generals[ctx.danshouTargetIndex as number]
+            const dsTarget = state.generals[ctx.zhuran_danshou_targetIndex as number]
             const dsItem = Number(action)
             if (!dsTarget?.alive || !dsItem) return
             general.danshouItems = [...(general.danshouItems ?? []), dsItem]
@@ -1911,13 +1916,13 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const jmOpp = state.generals[ctx.jianmieOpponentIndex as number]
+            const jmOpp = state.generals[ctx.zhangchunhua_jianmie_opponentIndex as number]
             if (!jmOpp?.alive) return
             setJianmieColor(state, state.generals.indexOf(general), action)
             addLog(state, `【${name}】发动【翦灭】，双方各选一种颜色`)
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: ctx.jianmieOpponentIndex as number,
+                targetGeneralIndex: ctx.zhangchunhua_jianmie_opponentIndex as number,
                 context: {
                     skillId: 'zhangchunhua_jianmie_opp',
                     skillName: '翦灭',
@@ -1926,7 +1931,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                         { action: 'red', label: '红色' },
                         { action: 'black', label: '黑色' },
                     ],
-                    jianmieOwnerIndex: state.generals.indexOf(general),
+                    zhangchunhua_jianmie_ownerIndex: state.generals.indexOf(general),
                 },
             })
             return
@@ -1957,14 +1962,14 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action !== 'red' && action !== 'black') return
-            const zmTargetIdx = (ctx.zhuimingTargetIndex as number) ?? -1
+            const zmTargetIdx = (ctx.machao_zhuan_zhuiming_targetIndex as number) ?? -1
             const zmTarget = state.generals[zmTargetIdx]
             if (!zmTarget?.alive) return
             const zmResume = {
-                zhuimingTargetIndex: zmTargetIdx,
-                zhuimingCardId: ctx.zhuimingCardId as string,
-                zhuimingColor: action,
-                zhuimingOwnerIndex: selfIdx,
+                machao_zhuan_zhuiming_targetIndex: zmTargetIdx,
+                machao_zhuan_zhuiming_cardId: ctx.machao_zhuan_zhuiming_cardId as string,
+                machao_zhuan_zhuiming_color: action,
+                machao_zhuan_zhuiming_ownerIndex: selfIdx,
             }
             addLog(state, `【${name}】发动【追命】，声明${action === 'red' ? '红' : '黑'}色`)
             const zmCandidates = [

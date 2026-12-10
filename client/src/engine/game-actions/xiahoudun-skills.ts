@@ -48,8 +48,8 @@ export function queueGangliePrompts(
                     ...(canDiscard ? [{ action: 'ganglie_mou_option1', label: '弃置你或伤害来源的一张牌' }] : []),
                     { action: 'ganglie_mou_option2', label: `对【${getGeneralName(attacker)}】造成1点伤害` },
                 ],
-                ganglieMouOwnerIndex: mouOwnerIdx,
-                ganglieMouSourceIndex: mouSrcIdx,
+                xiahoudun_ganglie_mouOwnerIndex: mouOwnerIdx,
+                xiahoudun_ganglie_mouSourceIndex: mouSrcIdx,
             },
         })
         addLog(state, `【${getGeneralName(target)}】可发动【刚烈】`)
@@ -114,7 +114,7 @@ export function triggerQingjian(state: GameState, general: GeneralInstance): voi
     const gift = [...general.hand].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))[0]
     askSkill(state, general, 'xiahoudun_qingjian', '清俭',
         `将${cardFullName(gift)}交给【${getGeneralName(friend)}】，当前回合角色本回合手牌上限+1`,
-        { qingjianCardId: gift.id, qingjianTargetIndex: state.generals.indexOf(friend) })
+        { xiahoudun_qingjian_cardId: gift.id, xiahoudun_qingjian_targetIndex: state.generals.indexOf(friend) })
 }
 
 registerDrawGainedHook((state, general) => triggerQingjian(state, general))

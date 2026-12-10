@@ -221,6 +221,7 @@ export const GENERAL_IMAGE: Record<string, string> = {
     xuyou: '/generals/xuyou.webp',
     guotu_jie: '/generals/guotu_jie.webp',
     gongsunyuan: '/generals/gongsunyuan.webp',
+    gongsunyuan_jie: '/generals/gongsunyuan_jie.webp',
     dongzhuo: '/generals/dongzhuo.webp',
     yanliangwenchou_jie: '/generals/yanliangwenchou_jie.webp',
     kuailiangkuaiyue: '/generals/kuailiangkuaiyue.webp',
@@ -402,22 +403,18 @@ export const GENERAL_IMAGE: Record<string, string> = {
     caomao_sp: '/generals/caomao_sp.webp',
     caopi_jie: '/generals/caopi_jie.webp',
     ruanyu: '/generals/ruanyu.webp',
-    // 第十批
     wutugu: '/generals/wutugu.webp',
     huangquan_mou: '/generals/huangquan_mou.webp',
     xunshi_zu: '/generals/xunshi_zu.webp',
-    // 第十一批
     menghuo: '/generals/menghuo.webp',
     zhongyan_zu: '/generals/zhongyan_zu.webp',
     zhangzhi: '/generals/zhangzhi.webp',
     xunguan_zu: '/generals/xunguan_zu.webp',
     xuncan: '/generals/xuncan.webp',
     liulanzhi: '/generals/liulanzhi.webp',
-    // 第十三批
     yuanshao: '/generals/yuanshao.webp',
     gongsunzan: '/generals/gongsunzan.webp',
     yuanshu: '/generals/yuanshu.webp',
-    // 第十四批（2026-12-07）：吴匡 / 势诸葛亮 / 向宠
     wukuang: '/generals/wukuang.webp',
     zhugeliang_shi: '/generals/zhugeliang_shi.webp',
     xiangchong: '/generals/xiangchong.webp',
@@ -427,13 +424,10 @@ export const GENERAL_IMAGE: Record<string, string> = {
     wangbi: '/generals/wangbi.webp',
     feishi: '/generals/feishi.webp',
     xumu: '/generals/xumu.webp',
-    // 第十五批（2026-12-07）：SP孙权 / SP吕蒙
     lvmeng_sp: '/generals/lvmeng_sp.webp',
-    // 第十六批（2026-12-08）：SP徐晃 / 李傕郭汜 / 曹彰
     xuhuang_sp: '/generals/xuhuang_sp.webp',
     lijue_guosi: '/generals/lijue_guosi.webp',
     caozhang: '/generals/caozhang.webp',
-    // 第十七批（2026-12-08）：星丁奉 / SP甘宁 / 神吕布 / 马伦 / SP孙权 / 王濬 / 族荀淑 / 张嶷 / 势赵云 / 星诸葛瑾 / 界左慈
     dingfeng_xing: '/generals/dingfeng_xing.webp',
     ganning_sp: '/generals/ganning_sp.webp',
     lvbu_shen: '/generals/lvbu_shen.webp',
@@ -445,6 +439,13 @@ export const GENERAL_IMAGE: Record<string, string> = {
     zhaoyun_shi: '/generals/zhaoyun_shi.webp',
     zhugejin_xing: '/generals/zhugejin_xing.webp',
     zuoci_jie: '/generals/zuoci_jie.webp',
+    huangfusong: '/generals/huangfusong.webp',
+    dongbai: '/generals/dongbai.webp',
+    menghuo_mou: '/generals/menghuo_mou.webp',
+    gaoding: '/generals/gaoding.webp',
+    sunziliufang: '/generals/sunziliufang.webp',
+    liyixiejing: '/generals/liyixiejing.webp',
+    liuzan: '/generals/liuzan.webp',
 }
 
 

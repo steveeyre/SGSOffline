@@ -31,11 +31,11 @@ registerDamageNatureAsk(({ state, attacker, target, amount, damageCardId, nature
             skillId: 'pangtong_fuhuo_convert',
             skillName: '覆火',
             description: `将对此伤害改为等量火焰伤害（${amount}点）`,
-            fuhuoAttackerIndex: state.generals.indexOf(attacker),
-            fuhuoTargetIndex: state.generals.indexOf(target),
-            fuhuoAmount: amount,
-            fuhuoCardId: damageCardId,
-            fuhuoOpts: resume({ skipFuhuo: true }),
+            pangtong_fuhuo_attackerIndex: state.generals.indexOf(attacker),
+            pangtong_fuhuo_targetIndex: state.generals.indexOf(target),
+            pangtong_fuhuo_amount: amount,
+            pangtong_fuhuo_cardId: damageCardId,
+            pangtong_fuhuo_opts: resume({ skipFuhuo: true }),
         },
     })
     addLog(state, `【${getGeneralName(attacker)}】可发动【覆火】`)

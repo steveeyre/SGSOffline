@@ -122,8 +122,8 @@ const setup = () => {
     dealDamage(s, s.generals[1], ally, 1)
     check('奋剑【桃】：其他角色濒死时询问持技能者', !!findPending(s, 'xiahourong_fenjian'), queue(s))
     check('奋剑【桃】：询问里带濒死者下标',
-        pendingCtx(findPending(s, 'xiahourong_fenjian')).fenjianDyingIndex === 0,
-        pendingCtx(findPending(s, 'xiahourong_fenjian')).fenjianDyingIndex)
+        pendingCtx(findPending(s, 'xiahourong_fenjian')).xiahourong_fenjian_dyingIndex === 0,
+        pendingCtx(findPending(s, 'xiahourong_fenjian')).xiahourong_fenjian_dyingIndex)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('奋剑【桃】：确认后濒死者回复至 1 点体力', ally.hp === 1, ally.hp)
     check('奋剑【桃】：救回后濒死询问一并撤回', !findPeachAsk(s), queue(s))

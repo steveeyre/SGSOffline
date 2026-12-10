@@ -32,11 +32,11 @@ registerDamagePreventHook('tianxiang', 10, (ctx: DamagePreventCtx) => {
             skillName: '天香',
             description: jieTianxiang
                 ? '弃1张♥牌（手牌或装备区），防止此伤害并选择另一角色'
-                : '弃1张♥手牌，防止此伤害并选择另一角色',
+                : '弃1张♥手牌，将此伤害转移给另一角色，然后其摸X张牌（X为其已损失体力值）',
             damageAmount: amount,
             attackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
             damageCardId,
-            tianxiangResumeOpts: resume({ skipArmor: true, skipTianxiang: true }),
+            xiaoqiao_tianxiang_resumeOpts: resume({ skipArmor: true, skipTianxiang: true }),
         },
     })
     return true // 中断伤害，等待响应

@@ -27,7 +27,7 @@ function startLieshi(state: GameState, general: GeneralInstance): { error: strin
             skillName: '烈誓',
             description: '选择一项执行，然后令一名其他角色选择其余两项中的一项',
             options: LIESHI_OPTIONS,
-            lieshiOwnerIndex: indexOfGeneral(state, general),
+            xuncai_zu_lieshi_ownerIndex: indexOfGeneral(state, general),
         },
     })
     addLog(state, `【${getGeneralName(general)}】发动【烈誓】`)

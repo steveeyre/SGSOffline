@@ -45,11 +45,11 @@ export function dropLuoyingAskFor(state: GameState, cardId: string): void {
         const p = state.pendingResponseQueue[i]
         const ctx = pendingCtx(p)
         if (ctx.skillId !== 'caozhi_jie_luoying') continue
-        const ids = ctx.luoyingCardIds ?? []
+        const ids = ctx.caozhi_jie_luoying_cardIds ?? []
         if (!ids.includes(cardId)) continue
         const rest = ids.filter((id) => id !== cardId)
         if (rest.length === 0) state.pendingResponseQueue.splice(i, 1)
-        else ctx.luoyingCardIds = rest
+        else ctx.caozhi_jie_luoying_cardIds = rest
     }
 }
 

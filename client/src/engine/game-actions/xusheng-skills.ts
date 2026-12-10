@@ -38,7 +38,7 @@ export function maybeXushengYicheng(
     if (!owner) return
     const selfIdx = indexOfGeneral(state, owner)
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'xusheng_yicheng'
-        && pendingCtx(p).yichengTargetIndex === indexOfGeneral(state, target))) return
+        && pendingCtx(p).xusheng_yicheng_targetIndex === indexOfGeneral(state, target))) return
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: selfIdx,
@@ -50,7 +50,7 @@ export function maybeXushengYicheng(
                 { action: 'confirm', label: '发动' },
                 { action: 'decline', label: '不发动' },
             ],
-            yichengTargetIndex: indexOfGeneral(state, target),
+            xusheng_yicheng_targetIndex: indexOfGeneral(state, target),
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【疑城】`)
@@ -60,7 +60,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xusheng_yicheng', ((
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm') return
-    const target = state.generals[(ctx.yichengTargetIndex as number) ?? -1]
+    const target = state.generals[(ctx.xusheng_yicheng_targetIndex as number) ?? -1]
     if (!target?.alive) return
     const drawn = drawCards(state, 1)
     target.hand.push(...drawn)
@@ -111,7 +111,7 @@ export function maybeXushengPojun(
                 { action: 'confirm', label: `置其至多${limit}张牌于武将牌上` },
                 { action: 'decline', label: '不发动' },
             ],
-            pojunTargetIndex: indexOfGeneral(state, target),
+            xusheng_pojun_targetIndex: indexOfGeneral(state, target),
             xusheng_pojun_limit: limit,
         },
     })
@@ -122,7 +122,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xusheng_pojun', ((st
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm') return
-    const target = state.generals[(ctx.pojunTargetIndex as number) ?? -1]
+    const target = state.generals[(ctx.xusheng_pojun_targetIndex as number) ?? -1]
     const limit = (ctx.xusheng_pojun_limit as number) ?? 0
     if (!target?.alive || limit <= 0) return
     // 装备优先，其次手牌里价值最低的

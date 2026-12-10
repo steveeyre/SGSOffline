@@ -10,7 +10,7 @@ import { roleOfGeneral } from '../../src/engine/position-roles'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, processAutoExecutePending, maybeZongxuan, syncCardState, triggerZhimeng, triggerQiluan, xiaofanCardUsable } from '../../src/engine/game-actions'
 import { applyFieldMove, currentPhaseKey, discardCardsOf } from '../../src/engine/game-actions/base'
 import { resolvePindian } from '../../src/engine/game-actions/pindian'
-import { maybeChendengZhouxuanOnCard } from '../../src/engine/game-actions/brawl2-skills'
+import { maybeChendengZhouxuanOnCard } from '../../src/engine/game-actions/huanjie-skills'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { createLandlordMatch, setupLandlordPlay } from '../../src/modes/FightTheLandlord/landlord-match'
 import { finishJudgePhaseAndContinue, runTurnStart, handleDiscard } from '../../src/engine/turn-manager'
@@ -19,15 +19,15 @@ import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
 import { aiRespond } from '../../src/engine/local-ai'
 import { GENERAL_IMAGE } from '../../src/data/generalImages'
 import { getSkillHandler } from '../../src/engine/skill-registry'
-import { maybeCaoshuangShanzhuanEnd, maybeKuangbiEnd, maybeKuangbiStart, maybeSunjianShanJuelie, maybeZhujunCuipo, maybeZhurongMouYalian, maybeZhujunShanJujiang } from '../../src/engine/game-actions/new-brawl-skills'
-import { maybeLiujinQixinOnDraw, maybeZhongyuZhidui, maybeZhurongSpTanluanNegated } from '../../src/engine/game-actions/brawl3-skills'
-import { initXujingShangyu, maybeXujingShangyuPass, maybeXujingSpCaixia, noteXujingSpCaixiaCardUsed } from '../../src/engine/game-actions/brawl6-skills'
-import { applyPindiChain, maybeCaoyingLingrenUse, maybeQiaoshiEndPhase, noteYanyuSlashLost } from '../../src/engine/game-actions/brawl4-skills'
+import { maybeCaoshuangShanzhuanEnd, maybeKuangbiEnd, maybeKuangbiStart, maybeSunjianShanJuelie, maybeZhujunCuipo, maybeZhurongMouYalian, maybeZhujunShanJujiang } from '../../src/engine/game-actions/wangyun-zu-skills'
+import { maybeLiujinQixinOnDraw, maybeZhongyuZhidui, maybeZhurongSpTanluanNegated } from '../../src/engine/game-actions/liujinliupei-skills'
+import { initXujingShangyu, maybeXujingShangyuPass, maybeXujingSpCaixia, noteXujingSpCaixiaCardUsed } from '../../src/engine/game-actions/xujing-sp-skills'
+import { applyPindiChain, maybeCaoyingLingrenUse, maybeQiaoshiEndPhase, noteYanyuSlashLost } from '../../src/engine/game-actions/caoying-skills'
 import { duduanAtBoundary, duduanAtTurnEnd, maybeDuduanTurnStart } from '../../src/engine/turn-duduan'
 import { enterDyingState, handleDeath } from '../../src/engine/game-actions/dying'
-import { clearHongyiMarksOf } from '../../src/engine/game-actions/brawl7-skills'
-import { maybeWangyuanjiShiyuTurnStart, maybeWangyuanjiShuaijian, resolveWangyuanjiShiyuAtTurnEnd, shiyuLimitThisRound } from '../../src/engine/game-actions/brawl8-skills'
-import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingBoming, maybeXujingEjian, maybeZhangliaoXingWeifeng, noteShichouSlash, qiangwuFreeOfLimit, sweepXujingEjianLoss, triggerBinglueDiscard, triggerZhangxingcaiShenxian } from '../../src/engine/game-actions/brawl5-skills'
+import { clearHongyiMarksOf } from '../../src/engine/game-actions/yanghuiyu-hongyi-skills'
+import { maybeWangyuanjiShiyuTurnStart, maybeWangyuanjiShuaijian, resolveWangyuanjiShiyuAtTurnEnd, shiyuLimitThisRound } from '../../src/engine/game-actions/wangyuanji-skills'
+import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingBoming, maybeXujingEjian, maybeZhangliaoXingWeifeng, noteShichouSlash, qiangwuFreeOfLimit, sweepXujingEjianLoss, triggerBinglueDiscard, triggerZhangxingcaiShenxian } from '../../src/engine/game-actions/zhanghe-xing-skills'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 import { beginActionPhase } from '../../src/engine/turn-action-phase'
 
@@ -426,7 +426,7 @@ console.log('[界曹叡：明鉴后首次造成伤害可发动恢拓]')
     dealDamage(s, ally, foe, 1)
     const ht = findPending(s, 'caorui_huituo')
     check('明鉴：其回合首次造成伤害后由界曹叡发动恢拓',
-        !!ht && ht.targetGeneralIndex === 3 && pendingCtx(ht).huituoAmount === 1, queue(s))
+        !!ht && ht.targetGeneralIndex === 3 && pendingCtx(ht).caorui_huituo_amount === 1, queue(s))
     check('明鉴：恢拓只询问一次', ally.mingjianHuituoOwner === undefined, ally.mingjianHuituoOwner)
     if (ht) {
         s.pendingResponseQueue = [ht]
@@ -542,7 +542,7 @@ console.log('[乱斗池：界小乔 / 界法正 / 羊祜]')
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     const give = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_CHOOSE_TARGET
         && pendingCtx(p).skillId === 'fazheng_jie_xuanhuo')
-    check('眩惑（界）：选择交牌对象', !!give && pendingCtx(give).xuanhuoStage === 'give', queue(s))
+    check('眩惑（界）：选择交牌对象', !!give && pendingCtx(give).fazheng_jie_xuanhuo_stage === 'give', queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 5 } as any)
     const givePick = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_PICK_CARD
         && pendingCtx(p).skillId === 'fazheng_jie_xuanhuo')
@@ -553,7 +553,7 @@ console.log('[乱斗池：界小乔 / 界法正 / 羊祜]')
         s.generals[5].hand.length === allyHandBefore + 2, s.generals[5].hand.map(c => c.id))
     const targetAsk = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_CHOOSE_TARGET
         && pendingCtx(p).skillId === 'fazheng_jie_xuanhuo')
-    check('眩惑（界）：再选另一名其他角色', !!targetAsk && pendingCtx(targetAsk).xuanhuoStage === 'target',
+    check('眩惑（界）：再选另一名其他角色', !!targetAsk && pendingCtx(targetAsk).fazheng_jie_xuanhuo_stage === 'target',
         queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
     const choice = findPending(s, 'fazheng_jie_xuanhuo_choice')
@@ -838,7 +838,7 @@ console.log('[新增武将]')
     check('牙镰：同一阶段只结算一次', s.pendingResponseQueue.length === queuedBefore)
 }
 
-console.log('[乱斗池第三批：契心 / 智对 / 探乱]')
+console.log('[技能实现：契心 / 智对 / 探乱]')
 {
     // 契心②：一次性摸两张后，由玩家挑一张基本牌真正使用（不再自动视为杀）
     const s = build(['liujinliupei', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1310)
@@ -928,7 +928,7 @@ console.log('[乱斗池第三批：契心 / 智对 / 探乱]')
     check('探乱：抵消的不是探乱那张牌则不复位', zr.manhouTurn === s.turnSerial, zr.manhouTurn)
 }
 
-console.log('[乱斗池第四批：独断 / 英略 / 盟势 / 凌人 / 界夏侯氏 / 界陈群]')
+console.log('[技能实现：独断 / 英略 / 盟势 / 凌人 / 界夏侯氏 / 界陈群]')
 {
     // 独断：回合开始询问 → 摸一张、跳过阶段并交换另外两个阶段
     const s = build(['lusu_mou', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1401)
@@ -1195,7 +1195,7 @@ console.log('[乱斗池第四批：独断 / 英略 / 盟势 / 凌人 / 界夏侯
     check('品第：目标未受伤则不处理横置', cq.chained === false, cq.chained)
 }
 
-console.log('[乱斗池第五批：知略 / 威风 / 甚贤 / 枪舞 / 追击 / 誓仇 / 飞军 / 兵略 / 博名 / 恶荐]')
+console.log('[技能实现：知略 / 威风 / 甚贤 / 枪舞 / 追击 / 誓仇 / 飞军 / 兵略 / 博名 / 恶荐]')
 
 {
     // 知略（星张郃）：移动场上一张牌；同阶段第二次发动手牌上限+1并失去1点体力
@@ -1269,7 +1269,7 @@ console.log('[乱斗池第五批：知略 / 威风 / 甚贤 / 枪舞 / 追击 / 
     handleDiscard(s, HUMAN_PLAYER_ID, ['ttt_slash'])
     const tuntianAsk = findPending(s, 'dengai_tuntian')
     check('屯田：弃牌阶段弃【杀】后询问判定，并标记需要收尾弃牌阶段',
-        !!tuntianAsk && pendingCtx(tuntianAsk).tuntianDiscardPhase === true, queue(s))
+        !!tuntianAsk && pendingCtx(tuntianAsk).dengai_tuntian_discardPhase === true, queue(s))
     check('屯田：判定前仍停在弃牌阶段等响应',
         s.turnPhase === TurnPhase.DISCARD && s.activeGeneralIndex === 3,
         `phase=${s.turnPhase} active=${s.activeGeneralIndex}`)
@@ -1486,7 +1486,7 @@ console.log('[乱斗池第五批：知略 / 威风 / 甚贤 / 枪舞 / 追击 / 
     }
 }
 
-console.log('[乱斗池第六批：SP许靖 / 摧破 / 体力与改名]')
+console.log('[技能实现：SP许靖 / 摧破 / 体力与改名]')
 {
     const xjs = getGeneralById('xujing_sp')!
     check('SP许靖：3 体力，赏誉（锁定技）+ 才瑕',
@@ -1633,7 +1633,7 @@ console.log('[乱斗池第六批：SP许靖 / 摧破 / 体力与改名]')
         st.shangyuCardId)
 }
 
-console.log('[乱斗池第七批：羊徽瑜 / 奋剑 / 董承]')
+console.log('[技能实现：羊徽瑜 / 奋剑 / 董承]')
 {
     // 定义与池
     const yhDef = getGeneralById('yanghuiyu')!
@@ -1759,7 +1759,7 @@ console.log('[乱斗池第七批：羊徽瑜 / 奋剑 / 董承]')
     }
 }
 
-console.log('[乱斗池第九批：王元姬 / SP赵云体力 / 三陈 / 戮连]')
+console.log('[技能实现：王元姬 / SP赵云体力 / 三陈 / 戮连]')
 {
     const wyjDef = getGeneralById('wangyuanji')!
     check('王元姬：3 体力女，识预 + 率俭',
@@ -1986,8 +1986,8 @@ console.log('[闪朱儁：分敌展示手牌 / 拒降改为可选]')
         const fdPick = findPending(s, 'zhujun_shan_fendi_pick')
         const fdCands = fdPick ? ((pendingCtx(fdPick).candidateCardIds as string[]) ?? []) : []
         check('分敌：选牌询问给出目标手牌的候选，并记录目标下标',
-            !!fdPick && fdCands.length === 2 && pendingCtx(fdPick).fendiTargetIndex === 0,
-            `queue=${queue(s)} cands=${fdCands.length} idx=${fdPick ? pendingCtx(fdPick).fendiTargetIndex : 'none'}`)
+            !!fdPick && fdCands.length === 2 && pendingCtx(fdPick).zhujun_shan_fendi_targetIndex === 0,
+            `queue=${queue(s)} cands=${fdCands.length} idx=${fdPick ? pendingCtx(fdPick).zhujun_shan_fendi_targetIndex : 'none'}`)
         if (fdPick) {
             const pk = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['fd-a', 'fd-b'] } as any)
             // 展示询问先于【闪】，展示完再由目标决定是否响应
@@ -2011,7 +2011,7 @@ console.log('[闪朱儁：分敌展示手牌 / 拒降改为可选]')
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
     const zbOwner = s.generals[3]
     zbOwner.fendiSlashId = 'fd-bg-atk'
-    zbOwner.fendiTargetIndex = 0
+    zbOwner.zhujun_shan_fendi_targetIndex = 0
     zbOwner.fendiCardIds = []
     s.deck = [card('fd-bg-d1', BasicCardName.ATTACK, CardSuit.SPADE, 9), card('fd-bg-d2', BasicCardName.DODGE, CardSuit.HEART, 8)]
     s.pendingResponseQueue = [{
@@ -2037,7 +2037,7 @@ console.log('[闪朱儁：分敌展示手牌 / 拒降改为可选]')
     victim.hand = [card('fd-bg-hidden', BasicCardName.DODGE, CardSuit.HEART, 5)]
     const zbOwner = s.generals[3]
     zbOwner.fendiSlashId = 'fd-bg-atk2'
-    zbOwner.fendiTargetIndex = 0
+    zbOwner.zhujun_shan_fendi_targetIndex = 0
     zbOwner.fendiCardIds = []
     s.pendingResponseQueue = [{
         type: ResponseType.DODGE,
@@ -2078,7 +2078,7 @@ console.log('[闪朱儁：分敌展示手牌 / 拒降改为可选]')
     }
 }
 
-console.log('[乱斗池第十批：关银屏体力 / 界马谡散谣]')
+console.log('[技能实现：关银屏体力 / 界马谡散谣]')
 {
     const gypDef = getGeneralById('guanyinping')!
     check('关银屏：体力上限 4、初始体力 3',
@@ -2327,7 +2327,7 @@ console.log('[扫奸 / 佐练 / 伪溃：阶段额度与结算]')
     const wkPick = findPending(s, 'caoren_weikui_pick')
     check('伪溃：失去 1 点体力，目标无【闪】时询问弃其一张手牌',
         !wkUse?.error && cr.hp === hpBefore - 1 && !!wkPick
-        && (pendingCtx(wkPick!) as any).weikuiTargetIndex === 1,
+        && (pendingCtx(wkPick!) as any).caoren_weikui_targetIndex === 1,
         `err=${wkUse?.error} hp=${cr.hp} queue=${queue(s)}`)
     handleRespond(s, AI_PLAYER_ID, { cardIds: ['wkb'] } as any)
     check('伪溃：被指定的那张进弃牌堆，目标手牌少一张',
@@ -2535,8 +2535,8 @@ console.log('[戚乱 / 罪论：本回合计数与弃牌标记]')
     triggerQiluan(q, q.generals[4])
     const qAsk = findPending(q, 'hetaihou_qiluan')
     check('戚乱：本回合 1 杀 1 死时 X=3（1×2+1）',
-        !!qAsk && (pendingCtx(qAsk!) as any).qiluanCount === 3,
-        `queue=${queue(q)} count=${qAsk ? (pendingCtx(qAsk!) as any).qiluanCount : 'none'}`)
+        !!qAsk && (pendingCtx(qAsk!) as any).hetaihou_qiluan_count === 3,
+        `queue=${queue(q)} count=${qAsk ? (pendingCtx(qAsk!) as any).hetaihou_qiluan_count : 'none'}`)
 }
 {
     // 罪论（诸葛瞻）：选项 2「本回合未弃置过牌」。discardedCardThisTurn 以前只被复位、
@@ -2552,8 +2552,8 @@ console.log('[戚乱 / 罪论：本回合计数与弃牌标记]')
     runEndPhaseSkills(z, zg)
     const zAsk = findPending(z, 'zhugezhan_zuilun')
     check('罪论：没弃过牌时「本回合未弃置过牌」成立',
-        !!zAsk && ((pendingCtx(zAsk!) as any).zuilunMet as string[]).includes('本回合未弃置过牌'),
-        JSON.stringify(zAsk ? (pendingCtx(zAsk!) as any).zuilunMet : queue(z)))
+        !!zAsk && ((pendingCtx(zAsk!) as any).zhugezhan_zuilun_met as string[]).includes('本回合未弃置过牌'),
+        JSON.stringify(zAsk ? (pendingCtx(zAsk!) as any).zhugezhan_zuilun_met : queue(z)))
 
     // 同一名角色弃置过牌之后，这个选项必须消失
     const z2 = build(['sunquan', 'guojia', 'zhenji'], ['zhugezhan', 'caocao', 'huatuo'], 9714)
@@ -2568,8 +2568,8 @@ console.log('[戚乱 / 罪论：本回合计数与弃牌标记]')
     runEndPhaseSkills(z2, zg2)
     const z2Ask = findPending(z2, 'zhugezhan_zuilun')
     check('罪论：弃置过牌后「本回合未弃置过牌」不再成立',
-        !!z2Ask && !((pendingCtx(z2Ask!) as any).zuilunMet as string[]).includes('本回合未弃置过牌'),
-        JSON.stringify(z2Ask ? (pendingCtx(z2Ask!) as any).zuilunMet : queue(z2)))
+        !!z2Ask && !((pendingCtx(z2Ask!) as any).zhugezhan_zuilun_met as string[]).includes('本回合未弃置过牌'),
+        JSON.stringify(z2Ask ? (pendingCtx(z2Ask!) as any).zhugezhan_zuilun_met : queue(z2)))
 }
 
 {

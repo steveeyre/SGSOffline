@@ -76,7 +76,7 @@ export function triggerKaigong(
             skillName: '慨公',
             description: '展示你或该角色的至多两张手牌，与牌堆底的等量张牌交换',
             options,
-            kaigongOtherIndex: otherIndex,
+            lidian_ji_kaigong_otherIndex: otherIndex,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【慨公】`)

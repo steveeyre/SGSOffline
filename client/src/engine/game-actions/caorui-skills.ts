@@ -24,7 +24,7 @@ registerDamageAftershock('afterDamageBoth', 40, ({ state, target, amount }) => {
             skillId: 'caorui_huituo',
             skillName: '恢拓',
             description: '令一名角色判定：红色其回复1点体力；黑色其摸X张牌',
-            huituoAmount: amount,
+            caorui_huituo_amount: amount,
         },
     })
     addLog(state, `【${getGeneralName(target)}】可发动【恢拓】`)
@@ -46,7 +46,7 @@ registerDamageAftershock('afterDamageBoth', 50, ({ state, attacker, target, amou
             skillId: 'caorui_huituo',
             skillName: '恢拓',
             description: `【${getGeneralName(attacker)}】首次造成伤害，令一名角色判定：红色其回复1点体力；黑色其摸X张牌`,
-            huituoAmount: amount,
+            caorui_huituo_amount: amount,
         },
     })
     addLog(state, `【${getGeneralName(mjOwner)}】【明鉴】令【${getGeneralName(attacker)}】首次造成伤害，可发动【恢拓】`)

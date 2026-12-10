@@ -19,7 +19,8 @@ import {
     SeatRole,
 } from 'sgsoffline-shared'
 import { currentRound } from './game-actions/base'
-import { wanshaSpApplies, wanshaSpConvertsCard } from './game-actions/brawl12-skills'
+import { xiahuiLocksCard } from './game-actions/legal-gates'
+import { wanshaSpApplies, wanshaSpConvertsCard } from './game-actions/jiaxu-sp-skills'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
 import { positionScore, type TagSlot } from './position-score'
 import { enemyRankScore } from './ai-policy'
@@ -223,7 +224,7 @@ export function fendiDodgeLimit(
 ): string[] | null {
     if (!attackCardId) return null
     const owner = state.generals.find((g) => g.alive && g.fendiSlashId === attackCardId
-        && g.fendiTargetIndex === targetIndex)
+        && g.zhujun_shan_fendi_targetIndex === targetIndex)
     return owner ? owner.fendiCardIds ?? [] : null
 }
 
@@ -237,6 +238,7 @@ export function pickDodge(state: GameState, index: number, allowed?: readonly st
     // 完杀（SP贾诩）：其回合内红色基本牌视为【杀】，红色【闪】不能再当【闪】打出。
     // 这条对四类来源（真【闪】/ 倾国 / 龙胆 / 龙魂）同样成立，所以共用一个判据。
     const unusable = (c: Card) => blockedByQianxiView(g, c) || wanshaSpConvertsCard(state, g, c)
+        || xiahuiLocksCard(g, c)
     const dodge = pool.find((c) => isDodge(c) && !unusable(c))
     if (dodge) return dodge.id
     // 倾国：黑色手牌当闪
@@ -289,15 +291,17 @@ export function pickYiliePair(
 export function pickSlash(state: GameState, index: number): string | undefined {
     const g = state.generals[index]
     if (!g) return undefined
-    const slash = g.hand.find((c) => isSlash(c) && !blockedByQianxiView(g, c))
+    // 黠慧（董白）：带标记的黑牌在体力值减少前不能打出（含龙胆/武圣这些转化出口）
+    const unusable = (c: Card) => blockedByQianxiView(g, c) || xiahuiLocksCard(g, c)
+    const slash = g.hand.find((c) => isSlash(c) && !unusable(c))
     if (slash) return slash.id
     if (knowsSkill(g, 'zhaoyun_longdan')) {
-        const dodge = [...g.hand].filter((c) => isDodge(c) && !blockedByQianxiView(g, c)).sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const dodge = [...g.hand].filter((c) => isDodge(c) && !unusable(c)).sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (dodge) return dodge.id
     }
     if (knowsSkill(g, 'guanyu_wusheng')) {
         const red = [...g.hand]
-            .filter((c) => isRedCard(c) && keepValue(c) <= 70 && !blockedByQianxiView(g, c))
+            .filter((c) => isRedCard(c) && keepValue(c) <= 70 && !unusable(c))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (red) return red.id
     }
@@ -418,15 +422,17 @@ export function bestSaveMethod(
             cost: 100 - Math.min(peaches.length - 1, 2) * 8,
         })
     }
-    // 酒只能自救；濒死时救命的酒比留着酒杀更值
+    // 酒只能自救；濒死时救命的酒比留着酒杀更值。
+    // 黠慧的黑酒不能打出，别拿它去凑自救（引擎会整张拒绝）。
     if (askerIndex === dyingIndex) {
-        const wine = asker.hand.find((c) => c.name === BasicCardName.WINE)
+        const wine = asker.hand.find((c) => c.name === BasicCardName.WINE && !xiahuiLocksCard(asker, c))
         if (wine) methods.push({ action: 'peach', cardId: wine.id, label: '酒', cost: 46 })
     }
     // 龙魂（神赵云）：红桃当桃，保留价值高于桃的红桃才轮得到它
     if (knowsSkill(asker, 'zhaoyun_shen_longhun')) {
         const heart = asker.hand
-            .filter((c) => c.suit === CardSuit.HEART && !isPeach(c) && c.name !== BasicCardName.WINE)
+            .filter((c) => c.suit === CardSuit.HEART && !isPeach(c) && c.name !== BasicCardName.WINE
+                && !xiahuiLocksCard(asker, c))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (heart) methods.push({ action: 'peach', cardId: heart.id, label: '龙魂', cost: keepValue(heart) + 10 })
     }
@@ -446,7 +452,7 @@ export function bestSaveMethod(
             : [BasicCardName.PEACH])
             .find((n) => !(asker.basicUsedThisTurn ?? []).includes(n))
         const black = asker.hand
-            .filter((c) => c.category !== CardCategory.BASIC && isBlackCard(c))
+            .filter((c) => c.category !== CardCategory.BASIC && isBlackCard(c) && !xiahuiLocksCard(asker, c))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (hmName && black) {
             methods.push({ action: 'huomo', cardId: black.id, label: '活墨', cost: keepValue(black) + 10 })
@@ -454,7 +460,11 @@ export function bestSaveMethod(
     }
     // 救主：失去 1 体力再弃 1 牌；体力见底时这一下可能把自己送进濒死
     if (knowsSkill(asker, 'zhaoyun_jiuzhu') && askerIndex !== dyingIndex && asker.hp > 1) {
-        const cardId = lowestValueCardsWithEquip(asker, 1)[0]
+        const cardId = lowestValueCardsWithEquip(asker, 2)
+            .find((id) => {
+                const c = asker.hand.find((h) => h.id === id)
+                return !c || !xiahuiLocksCard(asker, c)
+            })
         if (cardId) {
             const card = [...asker.hand, ...equippedCards(asker)].find((c) => c.id === cardId)
             methods.push({

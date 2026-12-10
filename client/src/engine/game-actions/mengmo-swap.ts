@@ -3,7 +3,7 @@
  *
  * 为什么单独成文件：`respond-batch.ts` 要在无懈窗口里直接调用它（视为使用【无懈可击】之后
  * 同步弃至等量并交换），而 `respond-batch.ts` 原本就与各技能包互相 import；把这段逻辑塞进
- * `brawl37-skills.ts` 会让 respond-batch → brawl37 → registry 形成新的循环，
+ * `lusu-sp-skills.ts` 会让 respond-batch → lusu-sp → registry 形成新的循环，
  * 表现为模块初始化顺序变化后 `takeJianmieColor is not defined` 这类与技能无关的报错。
  * 这个文件只依赖 game-state / generals，不 import 任何技能包，放在依赖链最底端。
  */

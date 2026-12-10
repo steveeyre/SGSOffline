@@ -31,6 +31,7 @@ import { atLeastOneChance, expectedSlashes, KEY_CARD_COUNTS } from '../../src/en
 import { getRandomCursor } from '../../src/engine/rng'
 import { buildKeepContext } from '../../src/engine/ai-keep-context'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
+import { respondChooseTarget } from '../../src/engine/ai-respond-targets'
 import { bestGiftTarget, bestGiftTargetByNeed, cardFit, cardNeedScore, damageBackfire } from '../../src/engine/ai-synergy'
 import { analyzeStrategy } from '../../src/engine/ai-strategy'
 import { chainSplashValue, delayedSuccessChance, dodgeHoldValue, evaluateAoe, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, teamView } from '../../src/engine/ai-forecast'
@@ -799,6 +800,401 @@ console.log('[牌序]')
             keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
         })
         return keys.some((key) => key.includes('dingfeng_fenxun'))
+    })())
+    // 徐母的 ☆挑衅：只对「手里没牌（只能白掉装备）」或「手牌少且我们手里有闪」的敌人报价。
+    check('徐母的【挑衅】在敌人空手时会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('tx1', BasicCardName.DODGE, CardSuit.HEART, 9)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('xumu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('tx1', BasicCardName.DODGE, CardSuit.HEART, 9)]
+            const foe = s.generals[3]
+            foe.hand = []
+            foe.equip = {
+                armor: card('tx2', EquipmentCardName.SILVER_LION, CardSuit.CLUB, 2,
+                    CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR }),
+            } as never
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key === 'tiaoxin' || key.includes('tiaoxin'))
+    })())
+    // 嚣獚：只有「手牌数 > 体力值」的目标才合法，且挑衅目标挑差额最大的敌人。
+    check('徐母的【嚣獚】在敌人手牌多于体力时会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('xh1', BasicCardName.DODGE, CardSuit.HEART, 9)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('xumu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('xh1', BasicCardName.DODGE, CardSuit.HEART, 9)]
+            s.generals[3].hp = 3
+            s.generals[3].hand = [
+                card('xh2', BasicCardName.DODGE, CardSuit.HEART, 4),
+                card('xh3', BasicCardName.ATTACK, CardSuit.SPADE, 6),
+                card('xh4', BasicCardName.PEACH, CardSuit.DIAMOND, 3),
+                card('xh5', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+            ]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('xumu_xiaohuang'))
+    })())
+    check('【嚣獚】挑「手牌 − 体力」差额最大的敌人', (() => {
+        const opts = [{ action: 'choose', label: '选目标' }]
+        let picked: unknown
+        actionState([card('xh6', BasicCardName.DODGE, CardSuit.HEART, 9)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('xumu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[3].hp = 4
+            s.generals[3].hand = [card('xh7', BasicCardName.DODGE, CardSuit.HEART, 4),
+                card('xh8', BasicCardName.DODGE, CardSuit.HEART, 5)]
+            s.generals[4].hp = 2
+            s.generals[4].hand = [
+                card('xh9', BasicCardName.DODGE, CardSuit.HEART, 6),
+                card('xh10', BasicCardName.DODGE, CardSuit.HEART, 7),
+                card('xh11', BasicCardName.DODGE, CardSuit.HEART, 8),
+                card('xh12', BasicCardName.DODGE, CardSuit.HEART, 9),
+            ]
+            const payload: any = {}
+            respondChooseTarget(s, AI_PLAYER_ID,
+                { skillId: 'xumu_xiaohuang_target', candidateIndices: [3, 4] } as never, 2, payload)
+            picked = payload.targetIndices?.[0]
+        })
+        return picked === 4
+    })())
+    // 踏浪（王浚）：摸牌阶段与「手牌多你一张」的角色交换；换队友永远值，跟敌人换只看手牌是否都是废牌。
+    check('【踏浪】有队友可换时选择发动（手牌变多）', (() => {
+        let grew = false
+        actionState([], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('wangjun')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('tl1', BasicCardName.DODGE, CardSuit.HEART, 9)]
+            s.generals[0].hand = [
+                card('tl2', BasicCardName.DODGE, CardSuit.HEART, 8),
+                card('tl3', BasicCardName.DODGE, CardSuit.HEART, 7),
+            ]
+            s.pendingResponseQueue = [{
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: 2,
+                context: {
+                    skillId: 'wangjun_talang_use',
+                    options: [{ action: 'talang_yes', label: '发动' }, { action: 'decline', label: '不发动' }],
+                },
+            } as any]
+            aiRespond(s, AI_PLAYER_ID)
+            grew = s.generals[2].hand.length > 1
+        })
+        return grew
+    })())
+    // 攒和（费诗）：三次交换必须真的凑得齐——凑不满时引擎一张基本牌都不给，只是白换一手牌。
+    // 这里的座位手牌数按「2 → 3 → 5 → 2」铺好，正好对上 1/2/3 的差值链。
+    check('费诗的【攒和】在能凑满三次交换时会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([
+            card('zh1', BasicCardName.DODGE, CardSuit.HEART, 4),
+            card('zh2', BasicCardName.DODGE, CardSuit.HEART, 5),
+        ], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('feishi')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('zh1', BasicCardName.DODGE, CardSuit.HEART, 4),
+                card('zh2', BasicCardName.DODGE, CardSuit.HEART, 5),
+            ]
+            s.generals[2].hp = 2
+            s.generals[0].hand = [card('zh3', BasicCardName.ATTACK, CardSuit.SPADE, 6),
+                card('zh4', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+                card('zh5', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+                card('zh6', BasicCardName.ATTACK, CardSuit.SPADE, 9),
+                card('zh7', BasicCardName.ATTACK, CardSuit.SPADE, 10),
+                card('zh8', BasicCardName.ATTACK, CardSuit.SPADE, 11)]
+            s.generals[1].hand = [card('zh9', BasicCardName.ATTACK, CardSuit.CLUB, 6),
+                card('zh10', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+                card('zh11', BasicCardName.ATTACK, CardSuit.CLUB, 8),
+                card('zh12', BasicCardName.ATTACK, CardSuit.CLUB, 9),
+                card('zh13', BasicCardName.ATTACK, CardSuit.CLUB, 10),
+                card('zh14', BasicCardName.ATTACK, CardSuit.CLUB, 11),
+                card('zh15', BasicCardName.ATTACK, CardSuit.CLUB, 12)]
+            s.generals[3].hand = [card('zh16', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+                card('zh17', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+                card('zh18', BasicCardName.DODGE, CardSuit.DIAMOND, 5)]
+            s.generals[4].hand = [card('zh19', BasicCardName.PEACH, CardSuit.HEART, 3),
+                card('zh20', BasicCardName.PEACH, CardSuit.HEART, 4),
+                card('zh21', BasicCardName.PEACH, CardSuit.HEART, 5),
+                card('zh22', BasicCardName.PEACH, CardSuit.HEART, 6),
+                card('zh23', BasicCardName.PEACH, CardSuit.HEART, 7)]
+            s.generals[5].hand = [card('zh24', BasicCardName.ATTACK, CardSuit.HEART, 6),
+                card('zh25', BasicCardName.ATTACK, CardSuit.HEART, 7)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('feishi_zanhe'))
+    })())
+    // 攒和凑不满三次（只差 1、差 2 两个候选）时照样报价：换完手牌数没减少（2 → 3），
+    // 这一手是净赚一张且不触发「本轮失效」，凑不满三次只是拿不到那张基本牌。
+    check('【攒和】凑不满三次但手牌不减少时照样报价', (() => {
+        let keys: string[] = []
+        actionState([
+            card('zh26', BasicCardName.DODGE, CardSuit.HEART, 4),
+            card('zh27', BasicCardName.DODGE, CardSuit.HEART, 5),
+        ], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('feishi')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('zh26', BasicCardName.DODGE, CardSuit.HEART, 4),
+                card('zh27', BasicCardName.DODGE, CardSuit.HEART, 5),
+            ]
+            s.generals[2].hp = 2
+            // 只有差 1（3 张）与差 2（4 张）的对手，差 3 的第三手不存在
+            s.generals[0].hand = []
+            s.generals[1].hand = [card('zh28', BasicCardName.ATTACK, CardSuit.CLUB, 6),
+                card('zh29', BasicCardName.ATTACK, CardSuit.CLUB, 7)]
+            s.generals[3].hand = [card('zh30', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+                card('zh31', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+                card('zh32', BasicCardName.DODGE, CardSuit.DIAMOND, 5)]
+            s.generals[4].hand = []
+            s.generals[5].hand = []
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('feishi_zanhe'))
+    })())
+
+    // 攒和换牌对象不按座位顺序定：同一差值（这里都是差 1）有两位候选时挑手牌多的那个。
+    // 座位序会先命中 0 号位那 1 张，换完只有 1 张、后两次也接不上；挑 3 张那位则能一路换到 5 张。
+    check('【攒和】同差值多个候选时挑手牌最多的角色', (() => {
+        let path = ''
+        actionState([
+            card('zh33', BasicCardName.DODGE, CardSuit.HEART, 4),
+            card('zh34', BasicCardName.DODGE, CardSuit.HEART, 5),
+        ], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('feishi')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('zh33', BasicCardName.DODGE, CardSuit.HEART, 4),
+                card('zh34', BasicCardName.DODGE, CardSuit.HEART, 5),
+            ]
+            // 0 号位 1 张（座位序在前，也是差 1）；3 号位 3 张（差 1，手牌更多）
+            s.generals[0].hand = [card('zh35', BasicCardName.ATTACK, CardSuit.SPADE, 6)]
+            s.generals[1].hand = [card('zh36', BasicCardName.ATTACK, CardSuit.CLUB, 6),
+                card('zh37', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+                card('zh38', BasicCardName.ATTACK, CardSuit.CLUB, 8),
+                card('zh39', BasicCardName.ATTACK, CardSuit.CLUB, 9),
+                card('zh40', BasicCardName.ATTACK, CardSuit.CLUB, 10)]
+            s.generals[3].hand = [card('zh41', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+                card('zh42', BasicCardName.DODGE, CardSuit.DIAMOND, 4),
+                card('zh43', BasicCardName.DODGE, CardSuit.DIAMOND, 5)]
+            s.generals[4].hand = []
+            s.generals[5].hand = []
+            const before = s.generals[2].hand.length
+            handleUseSkill(s, AI_PLAYER_ID, { skillId: 'feishi_zanhe' })
+            path = `${before}->${s.generals[2].hand.length}`
+        })
+        return path.endsWith('->5')
+    })())
+    // 营盈（马伦）：手牌低于上限时发动＝白摸到上限再白送一刀，只要场上有敌人就该报。
+    check('马伦的【营盈】在手牌不足上限时会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('yy1', BasicCardName.ATTACK, CardSuit.SPADE, 6)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('malun')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('yy1', BasicCardName.ATTACK, CardSuit.SPADE, 6)]
+            s.generals[2].hp = 3
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('malun_yingying'))
+    })())
+    // 辩眉（马伦）：和「手牌比马伦多一张」的角色拼点，赢了白摸 1~2 张，只要手里有便宜牌就报。
+    check('马伦的【辩眉】在有「手牌多一张」的对手时会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([
+            card('bm1', TrickCardName.IRON_CHAIN, CardSuit.CLUB, 6, CardCategory.TRICK),
+            card('bm2', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+        ], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('malun')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('bm1', TrickCardName.IRON_CHAIN, CardSuit.CLUB, 6, CardCategory.TRICK),
+                card('bm2', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+            ]
+            s.generals[3].hand = [card('bm3', BasicCardName.DODGE, CardSuit.HEART, 6),
+                card('bm4', BasicCardName.DODGE, CardSuit.HEART, 7),
+                card('bm5', BasicCardName.DODGE, CardSuit.HEART, 8)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('malun_bianmei'))
+    })())
+    // 辩眉拼点赢：对方那张拼点牌值钱就选「摸 1」把他扣在弃牌堆，不值钱才选「摸 2」还给他。
+    check('【辩眉】拼点赢时按对方拼点牌价值选选项', (() => {
+        const picks: string[] = []
+        actionState([], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('malun')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            const opts = [{ action: 'bianmei_draw1', label: '摸 1' }, { action: 'bianmei_draw2', label: '摸 2' }]
+            s.discard.push(card('bm6', BasicCardName.ATTACK, CardSuit.SPADE, 9))
+            picks.push(String(pickSkillOption(s, s.generals[2], AI_PLAYER_ID, 'malun_bianmei_win',
+                opts, { bianmeiOpponentCardId: 'bm6' } as never)))
+            s.discard.length = 0
+            s.discard.push(card('bm7', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK))
+            picks.push(String(pickSkillOption(s, s.generals[2], AI_PLAYER_ID, 'malun_bianmei_win',
+                opts, { bianmeiOpponentCardId: 'bm7' } as never)))
+        })
+        return picks[0] === 'bianmei_draw1' && picks[1] === 'bianmei_draw2'
+    })())
+    // 神君（族荀淑）：登记同名废牌这一步不花牌，之前没有这个应答分支，标记永远为空 → 技能整条不可用。
+    check('族荀淑的同名废牌会被记为【神君】', (() => {
+        let marked = 0
+        let name = ''
+        actionState([
+            card('sj1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+            card('sj2', TrickCardName.LIGHTNING, CardSuit.HEART, 6, CardCategory.TRICK),
+        ], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('xunshu_zu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('sj1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+                card('sj2', TrickCardName.LIGHTNING, CardSuit.HEART, 6, CardCategory.TRICK),
+            ]
+            s.pendingResponseQueue = [{
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: 2,
+                context: { skillId: 'xunshu_zu_shenjun', shenjunIds: ['sj1', 'sj2'], shenjunName: String(TrickCardName.LIGHTNING) },
+            } as any]
+            aiRespond(s, AI_PLAYER_ID)
+            marked = (s.generals[2].shenjunCards ?? []).length
+            name = (s.generals[2].shenjunNames ?? [])[0] ?? ''
+        })
+        return marked === 2 && name === String(TrickCardName.LIGHTNING)
+    })())
+    // 神君登记的是「好牌」而不是只登记废牌：登记本身不花牌，留着一个好牌名当出口，
+    // 什么时候折由出牌阶段报价与选项评分决定。旧口径「平均 ≤62 才登记」会让好牌名永远进不了记录。
+    check('族荀淑的同名好牌（【决斗】）也会被记为【神君】', (() => {
+        let marked = 0
+        let name = ''
+        actionState([
+            card('sj3', TrickCardName.DUEL, CardSuit.SPADE, 9, CardCategory.TRICK),
+            card('sj4', TrickCardName.DUEL, CardSuit.HEART, 10, CardCategory.TRICK),
+        ], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('xunshu_zu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('sj3', TrickCardName.DUEL, CardSuit.SPADE, 9, CardCategory.TRICK),
+                card('sj4', TrickCardName.DUEL, CardSuit.HEART, 10, CardCategory.TRICK),
+            ]
+            s.pendingResponseQueue = [{
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: 2,
+                context: { skillId: 'xunshu_zu_shenjun', shenjunIds: ['sj3', 'sj4'], shenjunName: String(TrickCardName.DUEL) },
+            } as any]
+            aiRespond(s, AI_PLAYER_ID)
+            marked = (s.generals[2].shenjunCards ?? []).length
+            name = (s.generals[2].shenjunNames ?? [])[0] ?? ''
+        })
+        return marked === 2 && name === String(TrickCardName.DUEL)
+    })())
+    // 羊祜【崇信】：双方各重铸一张，收益是「把废牌换掉」，所以只有手里有 60 分以下的牌才报价。
+    // 被问重铸的一方也必须用自己的废牌，不能把桃/闪重铸掉。
+    check('羊祜的【崇信】在手牌有废牌时会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([
+            card('cx1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+            card('cx2', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        ], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('yanghu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('cx1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+                card('cx2', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            ]
+            s.generals[0].hand = [card('cx3', BasicCardName.DODGE, CardSuit.HEART, 4)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('yanghu_chongxin'))
+    })())
+    // 队友手上都没牌时不能挑自己（myGenerals 把自己也算在内）——发给「自己」会被引擎判成
+    // 「请选择一名有手牌的其他角色」，候选整条作废（seed 3404 连拒）。
+    // 这里让手牌只剩一张「打不出去的借刀」（场上没人装备武器），崇信就是唯一可执行候选。
+    check('【崇信】不会把目标选成自己', (() => {
+        let log = ''
+        actionState([
+            card('cx6', TrickCardName.BORROW_SWORD, CardSuit.SPADE, 5, CardCategory.TRICK),
+        ], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('yanghu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('cx6', TrickCardName.BORROW_SWORD, CardSuit.SPADE, 5, CardCategory.TRICK)]
+            s.generals[0].hand = []
+            s.generals[1].hand = []
+            s.generals[3].hand = [card('cx7', BasicCardName.DODGE, CardSuit.HEART, 4)]
+            s.generals[4].hand = []
+            s.generals[5].hand = []
+            aiAct(s, AI_PLAYER_ID)
+            log = s.log.map((l: { text: string }) => l.text).join('|')
+        })
+        return log.includes('【崇信】')
+    })())
+    check('被【崇信】要求在重铸时交废牌（不会重铸桃/闪）', (() => {
+        let keptPeach = false
+        let recycledJunk = false
+        actionState([
+            card('cx4', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+            card('cx5', BasicCardName.PEACH, CardSuit.HEART, 3),
+        ], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('yanghu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [
+                card('cx4', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK),
+                card('cx5', BasicCardName.PEACH, CardSuit.HEART, 3),
+            ]
+            s.pendingResponseQueue = [{
+                type: ResponseType.SKILL_PICK_CARD,
+                targetGeneralIndex: 2,
+                context: { skillId: 'yanghu_chongxin_recast', count: 1 },
+            } as any]
+            aiRespond(s, AI_PLAYER_ID)
+            const hand = s.generals[2].hand
+            keptPeach = hand.some((c: { id: string }) => c.id === 'cx5')
+            recycledJunk = !hand.some((c: { id: string }) => c.id === 'cx4')
+        })
+        return keptPeach && recycledJunk
+    })())
+    // 神吕布的【暴怒】是【神愤】的专用资源：快攒够 6 枚、场上又有两个敌人时，宁可留着做神愤，
+    // 不能拿 2 枚去破一件防具（把标记花在【无前】上就等于永远攒不到 6 枚）。
+    check('暴怒标记快到 6 枚时不再拿去【无前】', (() => {
+        const keysOf = (marks: number) => {
+            let keys: string[] = []
+            actionState([], (s) => {
+                s.generals[2] = createGeneralInstance(getGeneralById('lvbu_shen')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+                s.generals[2].fanxinBaoNu = marks
+                s.generals[2].hand = [card('sf1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+                s.generals[3].hand = [card('sf2', BasicCardName.DODGE, CardSuit.HEART, 6)]
+                keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+            })
+            return keys
+        }
+        const saving = keysOf(4)
+        const rich = keysOf(9)
+        return !saving.some((k) => k.includes('wuqian')) && rich.some((k) => k.includes('wuqian'))
+    })())
+    // 神愤：敌人卡片资产明显多于队友时才发（它连队友一起拆），发完自己翻面。
+    check('神吕布的【神愤】在敌人资产明显占优时会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('lvbu_shen')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].fanxinBaoNu = 6
+            s.generals[2].hand = [card('sf3', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+            for (const idx of [3, 4, 5]) {
+                s.generals[idx].hand = Array.from({ length: 4 }, (_, i) =>
+                    card(`sf-h${idx}-${i}`, BasicCardName.DODGE, CardSuit.HEART, 5))
+                s.generals[idx].equip = {
+                    armor: card(`sf-a${idx}`, EquipmentCardName.SILVER_LION, CardSuit.CLUB, 2,
+                        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR }),
+                } as never
+            }
+            s.generals[0].hand = []
+            s.generals[1].hand = []
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('shenfen'))
+    })())
+    // 族陈泰【奋剑】：每阶段三个比较项各一次，视为一张不计次数的【杀】。首次选目标不收牌，
+    // 所以「射程内的敌人在、手里有废牌」时必须报价；被问要选哪个比较项时直接选唯一可用项。
+    check('族陈泰的【奋剑】会进入出牌候选', (() => {
+        let keys: string[] = []
+        actionState([card('fj1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('chentai_zu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('fj1', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)]
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return keys.some((key) => key.includes('chentai_zu_fenjian'))
+    })())
+    check('【奋剑】被问比较项时选可用项，不会一律不选', (() => {
+        const opts = [{ action: 'eq', label: '等于你' }]
+        let picked: string | undefined
+        actionState([card('fj2', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('chentai_zu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            picked = pickSkillOption(s, s.generals[2] as never, AI_PLAYER_ID, 'chentai_zu_fenjian_choice',
+                opts, { fenjianTargetIndex: 5 })
+        })
+        return picked === 'eq'
     })())
     // 马伦【辩眉】：手牌恰好比对方少 1 张 + 手里有高点牌才报价。真实对局里这个差 1 张很难撞上，
     // 所以断言直接构造「我 1 张、对面 2 张」的局面，钉住接线本身。
@@ -2151,7 +2547,7 @@ console.log('[留牌倾向：类型与技能]')
     check('龙胆+救主：赵云杀闪互为备份，散牌能救人',
         zhaoyunJing.slash > 1 && zhaoyunJing.dodge > 1 && zhaoyunJing.other > 1, zhaoyunJing)
 
-    // 批次 3（平衡版）：23 名新面孔 + 17 名沿用 2013 规则。先锁新结论的「方向」，
+    // 平衡版：23 名新面孔 + 17 名沿用 2013 规则。先锁新结论的「方向」，
     // 再单独验证「变体 id 归一」——同一技能在 _jie/_jing 形态下应当继续命中基规则。
     const sB3 = build(['huatuo', 'sunquan', 'caocao'], ['zhangjiao', 'chengong', 'simayi_jing'])
     const zhangjiao = tendOf(sB3, 'zhangjiao')
@@ -2196,7 +2592,7 @@ console.log('[留牌倾向：类型与技能]')
             t.slash === 1 && t.dodge === 1 && t.red === 1 && t.black === 1, t)
     }
 
-    // 批次 4（平衡拓展版）：60 名里 40 名沿用前两批，20 名新面孔中 12 名要新写规则，
+    // 平衡拓展版：60 名里 40 名沿用前两批，20 名新面孔中 12 名要新写规则，
     // 其余（丁奉/界马岱/凌操/王基/荀攸/凌统/蔡夫人/界陆逊）由既有规则按技能 id 命中。
     // 「低于同类型基线」用 roleTendencyOf 对比，而不是和 1 比——防御型的闪本来就在 1.1 上。
     const sB4a = build(['huatuo', 'sunquan', 'caocao'], ['sunqian', 'sunshangxiang_sp', 'jushou'])
@@ -2243,7 +2639,7 @@ console.log('[留牌倾向：类型与技能]')
         tendOf(sB4e, 'xunyou').negate > 1, tendOf(sB4e, 'xunyou'))
     check('献州：蔡夫人留装备', tendOf(sB4e, 'caifuren').other > 1.15, tendOf(sB4e, 'caifuren'))
 
-    // 批次 5（乱斗·牌差类 68 名）：这 68 名本来就吃「牌差」基线（散牌 1.05），
+    // 乱斗·牌差类 68 名：这 68 名本来就吃「牌差」基线（散牌 1.05），
     // 只在技能把某一类牌变成硬约束或完全废牌时才加规则——其余 53 名全部记「中性/复用」。
     const sB5a = build(['huatuo', 'sunquan', 'caocao'], ['pengyang', 'guotu_jie', 'lvmeng_jie'])
     check('侻失：彭羕不能用无懈，无懈在手里是废牌',
@@ -2647,7 +3043,99 @@ console.log('[信息集树]')
         `off=${offKeptNull} on=${onBuilt} faction=${s.players[AI_PLAYER_ID]?.faction} selfHp=${keepCtx?.self?.hp ?? 'none'}`)
 }
 
+// 我这块用的小脚手架：建一局、把自己的武将换到 2 号位、手牌交给我。
+function jwState(generalId: string, hand: any[], setup?: (s: any) => void): any {
+    const s = createLocalMatch(Faction.COOL, 31) as any
+    s.phase = GamePhase.PLAYING
+    s.turnPhase = TurnPhase.ACTION
+    const roles: any[] = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
+    s.generals = [
+        ...['caocao', 'zhaoyun_jing', 'zhenji'].map((id, i) =>
+            createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.WARM, roles[i])),
+        ...['caocao', 'guojia', 'huatuo'].map((id, i) =>
+            createGeneralInstance(getGeneralById(id)!, HUMAN_PLAYER_ID, Faction.COOL, roles[i])),
+    ]
+    s.activeGeneralIndex = 2
+    s.activePlayerFaction = Faction.WARM
+    s.roundState = { roundNumber: 1, firstMover: Faction.WARM, currentActionStep: 3 }
+    s.attackUsedThisTurn = 0
+    s.log = []
+    s.deck = Array.from({ length: 8 }, (_, i) => card('d' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
+    for (const g of s.generals) { g.hand = []; g.hp = g.maxHp }
+    s.generals[2] = createGeneralInstance(getGeneralById(generalId)!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+    s.generals[2].hand = hand
+    setup?.(s)
+    return s
+}
+
+{
+    // 捐往（张嶷）：拼点「输」才是收益——输家可以拿拼点牌里的伤害牌直接打对手，并继续拼点。
+    // 所以挑牌时反过来求输：点数值最小的伤害牌（这里 3 点【杀】），而不是点数最大的那张。
+    check('【捐往】AI 拼点挑点数值最小的伤害牌（主动求输）', (() => {
+        let chosen = ''
+        const s = jwState('zhangni', [
+            card('jw1', BasicCardName.DODGE, CardSuit.HEART, 7),
+            card('jw2', TrickCardName.DUEL, CardSuit.SPADE, 9, CardCategory.TRICK),
+            card('jw3', BasicCardName.ATTACK, CardSuit.CLUB, 3),
+            card('jw4', BasicCardName.PEACH, CardSuit.HEART, 12),
+        ], (s) => {
+            // 拼点对象要给敌人手牌；同一阵营的 0 号位是队友
+            s.generals[0].hand = []
+            s.generals[3].hand = [card('jw5', BasicCardName.DODGE, CardSuit.SPADE, 5),
+                card('jw6', BasicCardName.DODGE, CardSuit.SPADE, 6)]
+        })
+        handleUseSkill(s, AI_PLAYER_ID, { skillId: 'zhangni_juanwang' } as any)
+        handleRespond(s, AI_PLAYER_ID, { targetIndices: [3] } as any)
+        aiRespond(s, AI_PLAYER_ID)
+        chosen = `${s.pindian?.firstCard?.name ?? ''}`
+        return chosen === BasicCardName.ATTACK
+    })())
+    // 捐往：付代价时优先「用拼点牌打出去」，而不是掉 1 点体力——这一刀才是多刀的来源。
+    check('【捐往】付代价时优先用拼点牌打出去', (() => {
+        const opts = [
+            { action: 'juanwang_card', label: '使用拼点牌中的伤害牌' },
+            { action: 'juanwang_hp', label: '失去 1 点体力' },
+        ]
+        let pick = ''
+        const s = jwState('zhangni', [card('jw7', BasicCardName.DODGE, CardSuit.HEART, 7)])
+        pick = String(pickSkillOption(s, s.generals[2], AI_PLAYER_ID, 'zhangni_juanwang_pay', opts, {} as never))
+        return pick === 'juanwang_card'
+    })())
+    // 捐往：手里有伤害牌、敌人有手牌就该在出牌阶段报价（之前整条技能没有报价点）。
+    check('【捐往】手里有伤害牌时进入出牌候选', (() => {
+        const s = jwState('zhangni', [
+            card('jw8', BasicCardName.ATTACK, CardSuit.CLUB, 3),
+            card('jw9', BasicCardName.DODGE, CardSuit.HEART, 8),
+        ], (st) => {
+            st.generals[2].hp = 4
+            st.generals[3].hand = [card('jw10', BasicCardName.DODGE, CardSuit.SPADE, 5)]
+        })
+        const keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        return keys.some((key) => key.includes('zhangni_juanwang'))
+    })())
+    // 神君 + 八龙：折掉的若都是基本/装备，转成锦囊用出去能把手里锦囊抬成最大一类，评分要额外加分。
+    check('【神君】带八龙时优先选锦囊出口', (() => {
+        let pick = ''
+        const s = jwState('xunshu_zu', [card('sj5', BasicCardName.ATTACK, CardSuit.SPADE, 3)], (st) => {
+            st.generals[2].shenjunCards = ['sj5']
+            st.generals[2].shenjunNames = ['draw_two', 'peach']
+            st.generals[2].hp = 3
+        })
+        pick = String(pickSkillOption(s, s.generals[2], AI_PLAYER_ID, 'xunshu_zu_shenjun_use', [
+                { action: 'shenjun_0', label: '当【无中生有】使用' },
+                { action: 'shenjun_1', label: '当【桃】使用' },
+            ], { shenjunNames: ['draw_two', 'peach'] } as never))
+        return pick === 'shenjun_0'
+    })())
+}
+
 finishChecks('检查')
+
+
+
+
+
+
 
 
 

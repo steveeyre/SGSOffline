@@ -1,5 +1,5 @@
 /**
- * 乱斗池第十批（2026-12-07）：阮瑀（兴作 / 妙弦）。
+ * 技能实现：阮瑀（兴作 / 妙弦）。
  *
  * 口径说明（与 generals.ts 的技能文本一一对应，差异处单独标注）：
  *
@@ -270,8 +270,8 @@ registerSkillResponse(ResponseType.SKILL_QICE_PICK, MIAOXIAN, ((state, general, 
     const trick = String(data.action ?? '') as TrickCardName
     if (!MIAOXIAN_TRICKS.includes(trick)) return { error: '请选择要使用的普通锦囊' }
     state.pendingResponseQueue.shift()
-    const suit = (ctx.miaoxianSuit as CardSuit | undefined) ?? CardSuit.SPADE
-    const value = (ctx.miaoxianValue as number | undefined) ?? 1
+    const suit = (ctx.ruanyu_miaoxian_suit as CardSuit | undefined) ?? CardSuit.SPADE
+    const value = (ctx.ruanyu_miaoxian_value as number | undefined) ?? 1
     const label = TRICK_LABEL[trick] ?? '锦囊'
     if (TRICK_NEEDS_TARGET.has(trick)) {
         const cands = miaoxianCandidates(state, general, trick)
@@ -281,8 +281,8 @@ registerSkillResponse(ResponseType.SKILL_QICE_PICK, MIAOXIAN, ((state, general, 
         }
         askChooseTarget(state, general, MIAOXIAN, '妙弦', `选择${label}的目标`, cands, {
             ruanyu_miaoxian_trick: trick,
-            miaoxianSuit: suit,
-            miaoxianValue: value,
+            ruanyu_miaoxian_suit: suit,
+            ruanyu_miaoxian_value: value,
         })
         return
     }
@@ -302,8 +302,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, MIAOXIAN, ((state, gener
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
     const trick = String(ctx.ruanyu_miaoxian_trick ?? '') as TrickCardName
-    const suit = (ctx.miaoxianSuit as CardSuit | undefined) ?? CardSuit.SPADE
-    const value = (ctx.miaoxianValue as number | undefined) ?? 1
+    const suit = (ctx.ruanyu_miaoxian_suit as CardSuit | undefined) ?? CardSuit.SPADE
+    const value = (ctx.ruanyu_miaoxian_value as number | undefined) ?? 1
     const target = state.generals[idx]
     addLog(state, `【${getGeneralName(general)}】【妙弦】视为对【${getGeneralName(target)}】使用${TRICK_LABEL[trick] ?? '锦囊'}`)
     deps.executeVirtualTrick(state, general, trick, suit, value, [idx], true)

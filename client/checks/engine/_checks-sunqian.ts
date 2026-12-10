@@ -136,8 +136,8 @@ function slashSunqian(s: any): void {
     const asked = maybeShuomengPhaseEnd(s, 'action')
     check('失去两张牌 → 询问说盟', asked && !!findPending(s, 'sunqian_shuomeng'), queue(s))
     check('说盟询问带阶段续接标签',
-        pendingCtx(findPending(s, 'sunqian_shuomeng'))?.shuomengResume === 'action',
-        pendingCtx(findPending(s, 'sunqian_shuomeng'))?.shuomengResume)
+        pendingCtx(findPending(s, 'sunqian_shuomeng'))?.sunqian_shuomeng_resume === 'action',
+        pendingCtx(findPending(s, 'sunqian_shuomeng'))?.sunqian_shuomeng_resume)
 }
 {
     const { s, sq } = setup()
@@ -206,8 +206,8 @@ function slashSunqian(s: any): void {
     const ask = findPending(s, 'sunqian_shuomeng')
     check('走真实出牌阶段结束时询问说盟（本阶段失去2张）', !!ask, queue(s))
     check('真实流程里的续接标签是 action',
-        !!ask && pendingCtx(ask).shuomengResume === 'action',
-        ask ? pendingCtx(ask).shuomengResume : null)
+        !!ask && pendingCtx(ask).sunqian_shuomeng_resume === 'action',
+        ask ? pendingCtx(ask).sunqian_shuomeng_resume : null)
     if (ask) handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
     check('放弃说盟后流程继续（队列清空）', s.pendingResponseQueue.length === 0, queue(s))
 }

@@ -32,13 +32,14 @@ import { initTurnJudgePhase, maybeChigang, startJudgePhase, maybeGuixiang, runJu
 export { startJudgePhase, continueDelayedTrickJudge, judgeInterveneSkillName, findJudgeIntervenor, continueJudgePhase } from './turn-judge-phase'
 import { initTurnEndPhase, runEndPhaseSkills } from './turn-end-phase'
 import { maybeMuruiRoundStart } from './game-actions/zhangyi-skills'
-import { maybeXumouJudge } from './game-actions/brawl39-skills'
+import { yanjingPhaseSkips } from './game-actions/huangfusong-skills'
+import { maybeXumouJudge } from './game-actions/simayi-sp-skills'
 import { generalHasSkill as hasSkillById, skillBlockedReason, skillKingdomAllowed } from './skill-state'
 import { pendingCtx, type PendingContext } from './pending-context'
 import { duduanContinue, maybeDuduanTurnStart } from './turn-duduan'
 import { anyoneHasNegate, cardDisplayName, cardFullName, isBlackCard, isSlashCard, valueName } from './card-utils'
 import { resetSkillUses } from './skill-limit'
-import { applyZhenxianPhaseEnd } from './game-actions/brawl10-skills'
+import { applyZhenxianPhaseEnd } from './game-actions/sunquan-zhi-skills'
 import { maybeShuomengPhaseEnd } from './shuomeng'
 import { randomInt } from './rng'
 import { noteDeckDraws } from './combat-stats'
@@ -402,6 +403,13 @@ export function continueTurnFromJudge(
     const general = getActiveGeneral(state)
     if (!general) return
 
+    // 焰靖（皇甫嵩）：准备阶段结算后从这里消费「本回合下 X 个阶段 / 下回合第 X 个阶段」
+    // （自身与目标两笔都在这一步统一转成 skipJudge / skipDraw / skipAction 与弃牌、结束跳过）
+    const yanjing = yanjingPhaseSkips(state, general)
+    if (yanjing.judge) skipJudge = true
+    if (yanjing.draw) extraSkipDraw = true
+    if (yanjing.action) extraSkipAction = true
+
     // 独断（谋鲁肃）：回合开始时摸牌并重排本回合的阶段
     if (maybeDuduanTurnStart(state)) return
     if (general.duduanPlan) {
@@ -473,7 +481,7 @@ export function triggerZhiming(
         context: {
             skillId: 'qiaozhou_zhiming_top', skillName: '知命',
             description: '你可以将一张手牌置于牌堆顶（不选则放弃）',
-            count: 1, mode: 'top', zhimingTiming: timing,
+            count: 1, mode: 'top', qiaozhou_zhiming_timing: timing,
         },
     })
     return true
@@ -650,10 +658,10 @@ export function handleEndTurn(
     for (const xs of state.generals) {
         if (!xs.alive || !hasSkillById(xs, 'zhangsong_xiantu')) continue
         if (xs.xiantuTurn !== state.turnSerial) continue
-        if (xs.xiantuTargetIndex !== state.activeGeneralIndex) continue
+        if (xs.zhangsong_xiantu_targetIndex !== state.activeGeneralIndex) continue
         const xsGiven = xs.xiantuCount ?? 0
         const xsDamaged = (general.damageDealtThisTurn ?? 0) - (xs.xiantuDamageBaseline ?? 0)
-        xs.xiantuTargetIndex = undefined
+        xs.zhangsong_xiantu_targetIndex = undefined
         xs.xiantuCount = undefined
         xs.xiantuTurn = undefined
         xs.xiantuDamageBaseline = undefined
@@ -738,7 +746,7 @@ export function resolveXiaoguo(state: GameState, yuejin: GeneralInstance, target
             skillName: '骁果',
             autoExecute: true,
             xiaoguoSourceIndex: state.generals.indexOf(yuejin),
-            xiaoguoTargetIndex: state.generals.indexOf(target),
+            yuejin_xiaoguo_targetIndex: state.generals.indexOf(target),
         },
     })
 }
@@ -891,7 +899,7 @@ export function triggerLiangyinIn(state: GameState): void {
                 skillId: 'zhoufei_liangyin_in',
                 skillName: '良姻',
                 description: `令【${getGeneralName(victim)}】弃置一张牌`,
-                liangyinVictimIndex: state.generals.indexOf(victim),
+                zhoufei_liangyin_victimIndex: state.generals.indexOf(victim),
             },
         })
     }

@@ -35,7 +35,7 @@ registerDeathAskHook(20, (state, dead) => {
                 skillName: '托孤',
                 description: `选择获得【${deadName}】的一个技能（先失去上次以此法获得的技能）`,
                 options: options.map(s => ({ action: s.id, label: `获得【${s.name}】` })),
-                tuoguVictimIndex: state.generals.indexOf(dead),
+                caoshuang_tuogu_victimIndex: state.generals.indexOf(dead),
             },
         })
         addLog(state, `【${getGeneralName(cs)}】可发动【托孤】`)
@@ -47,7 +47,7 @@ registerDeathAskHook(20, (state, dead) => {
  *
  * 原为 `damage.ts` 的模块级 helper + 响应处理器（`confirmCaoshuangShanzhuan`），
  * 在存活段里于矜谨·来源侧之后、分敌之前被调用。搬过来后挂 `afterDamageAliveShanzhuan`
- * order 10（该锚点同批还有分敌 order 20，沿用原来的相邻顺序）。
+ * order 10（同锚点处还有分敌 order 20，沿用原来的相邻顺序）。
  */
 function maybeCaoshuangShanzhuan(state: GameState, attacker: GeneralInstance, target: GeneralInstance): void {
     if (!attacker.alive || !hasSkill(attacker, 'caoshuang_shanzhuan')) return

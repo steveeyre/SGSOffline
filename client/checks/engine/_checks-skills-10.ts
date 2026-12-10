@@ -6,12 +6,12 @@
  * 分别由 turn-start-phase 的门禁与 turn-finish 的跳过分支处理。
  */
 import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
-// 响应表（index）先完成初始化：brawl12 现在会经 pindian 反向依赖 damage 与 responses/shared，
+// 响应表（index）先完成初始化：jiaxu-sp 现在会经 pindian 反向依赖 damage 与 responses/shared，
 // 若由技能文件先入口，index 的 RESPONSE_TABLES 会在 responses/shared 未建好时被求值。
 import { handleRespond } from '../../src/engine/game-actions'
 import { continueFromPrepPhase } from '../../src/engine/turn-manager'
 import { runTurnStart } from '../../src/engine/turn-manager'
-import { maybeDiaochanSpMihuiEnd, maybeDiaochanSpSizhi, maybeDiaochanSpSizhiEnd } from '../../src/engine/game-actions/brawl12-skills'
+import { maybeDiaochanSpMihuiEnd, maybeDiaochanSpSizhi, maybeDiaochanSpSizhiEnd } from '../../src/engine/game-actions/jiaxu-sp-skills'
 import { resolvePindian } from '../../src/engine/game-actions/pindian'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { BRAWL_POOL_IDS } from '../../src/engine/generals'

@@ -265,7 +265,7 @@ console.log('[第二批修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇
     s.pendingResponseQueue = [{
         type: ResponseType.SKILL_SHUOMENG_CARD,
         targetGeneralIndex: 3,
-        context: { phase: 'first', opponentIndex: 0, shuomengResume: 'action' },
+        context: { phase: 'first', opponentIndex: 0, sunqian_shuomeng_resume: 'action' },
     }]
     handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'sm-keep' } as any)
     check('说盟目标无手牌时取消且不弃拼点牌',
@@ -443,7 +443,7 @@ console.log('[第二批修正：镇卫 / 说盟 / 鞬出 / 旋风 / 神速 / 醇
         const firstTarget = multi.pendingResponseQueue[0]
         check('界神速逐张选择杀目标',
             firstTarget?.type === ResponseType.SKILL_SHENSU_TARGET
-            && pendingCtx(firstTarget).shensuRemaining === 1, queue(multi))
+            && pendingCtx(firstTarget).xiahouyuan_shensu_remaining === 1, queue(multi))
         handleRespond(multi, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
         check('界神速杀结算后继续推进回合',
             multi.pendingResponseQueue.some(p => p.type === ResponseType.DODGE), queue(multi))

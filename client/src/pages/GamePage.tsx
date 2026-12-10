@@ -1553,7 +1553,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         if (!ctx || (ctx.skillId !== 'zhangchunhua_jianmie' && ctx.skillId !== 'zhangchunhua_jianmie_opp')) return null
         const idx = ctx.skillId === 'zhangchunhua_jianmie'
             ? pendingResponse!.targetGeneralIndex
-            : (ctx.jianmieOwnerIndex as number)
+            : (ctx.zhangchunhua_jianmie_ownerIndex as number)
         const owner = generals[idx]
         return GENERAL_NAMES[owner?.generalId ?? ''] ?? '界张春华'
     })()
@@ -2331,7 +2331,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     } else if (pendingResponse.type === ResponseType.JUDGE_INTERVENE) {
                                         // 缓释（诸葛瑾）可用任意牌（含装备区）；鬼道（张角）只能用黑色牌
                                         const responder = gameState.generals[pendingResponse.targetGeneralIndex]
-                                        if (pendingCtx(pendingResponse).huanshiOwnerIndex !== undefined) filter = () => true
+                                        if (pendingCtx(pendingResponse).zhugejin_huanshi_ownerIndex !== undefined) filter = () => true
                                         else if (responder?.generalId === 'zhangjiao') {
                                             filter = (c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB
                                         }
@@ -2785,7 +2785,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                             // 义烈：当【杀】需要在发动时已经点选攻击范围内的目标
                                             const needShaTarget = pendingCtx(pendingResponse).skillId === 'zhouchu_yilie_pick'
                                                 && opt.action === 'sha'
-                                            const ylTargetIdx = (pendingCtx(pendingResponse).yilieTargetIndices ?? [])[0]
+                                            const ylTargetIdx = (pendingCtx(pendingResponse).zhouchu_yilie_targetIndices ?? [])[0]
                                             const ylTarget = typeof ylTargetIdx === 'number' ? generals[ylTargetIdx] : undefined
                                             const ylOwner = generals[pendingResponse.targetGeneralIndex]
                                             const ylShaReady = !!ylTarget?.alive && !!ylOwner
@@ -2926,7 +2926,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 )
                             })() : pendingCtx(pendingResponse).skillId === 'chengong_mingce' ? (() => {
                                 const mingceCtx = pendingCtx(pendingResponse)
-                                const slashTargetIdx = mingceCtx.mingceSlashTargetIndex
+                                const slashTargetIdx = mingceCtx.chengong_mingce_slashTargetIndex
                                 const slashTarget = typeof slashTargetIdx === 'number' && slashTargetIdx >= 0
                                     ? generals[slashTargetIdx] : null
                                 return (
@@ -2945,7 +2945,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 )
                             })() : pendingCtx(pendingResponse).skillId === 'fuwan_moukui' ? (() => {
                                 const moukuiCtx = pendingCtx(pendingResponse)
-                                const mkTargetIdx = moukuiCtx.moukuiTargetIndex
+                                const mkTargetIdx = moukuiCtx.fuwan_moukui_targetIndex
                                 const mkTarget = typeof mkTargetIdx === 'number' ? generals[mkTargetIdx] : null
                                 const mkHasCard = !!mkTarget && (
                                     (mkTarget.handCount ?? 0) > 0
@@ -3078,13 +3078,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     )}
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.JUDGE_INTERVENE && (() => {
                         const responderView = gameState.generals[pendingResponse.targetGeneralIndex]
-                        const huanshiOwnerIndex = pendingCtx(pendingResponse).huanshiOwnerIndex as number | undefined
-                        const huanshiOwner = huanshiOwnerIndex !== undefined
-                            ? gameState.generals[huanshiOwnerIndex] : undefined
+                        const zhugejin_huanshi_ownerIndex = pendingCtx(pendingResponse).zhugejin_huanshi_ownerIndex as number | undefined
+                        const huanshiOwner = zhugejin_huanshi_ownerIndex !== undefined
+                            ? gameState.generals[zhugejin_huanshi_ownerIndex] : undefined
                         const isZhangjiao = responderView?.generalId === 'zhangjiao'
                         const isHuanshi = !!huanshiOwner
-                        const huanshiStage = pendingCtx(pendingResponse).huanshiStage as string | undefined
-                        if (isHuanshi && huanshiStage === 'ask') {
+                        const zhugejin_huanshi_stage = pendingCtx(pendingResponse).zhugejin_huanshi_stage as string | undefined
+                        if (isHuanshi && zhugejin_huanshi_stage === 'ask') {
                             // 缓释第一步：诸葛瑾决定是否发动，牌由判定者挑
                             return (
                                 <>
@@ -3185,7 +3185,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         </>
                     )}
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_FANJIAN_CHOICE && (() => {
-                        const fjSuit = pendingCtx(pendingResponse).fanjianSuit
+                        const fjSuit = pendingCtx(pendingResponse).zhouyu_fanjian_suit
                         const fjTarget = generals[pendingResponse.targetGeneralIndex]
                         const fjCount = fjTarget?.hand?.filter(c => c.suit === fjSuit).length ?? 0
                         return (
@@ -3481,7 +3481,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             <>
                                 <span className="skill-confirm-label">
                                     金烬：移出本回合弃牌堆中不同花色的牌
-                                    {jctx.jinjinName ? `（视为【${jctx.jinjinName}】）` : ''}
+                                    {jctx.xizhicai_mou_jinjin_name ? `（视为【${jctx.xizhicai_mou_jinjin_name}】）` : ''}
                                     （已选 {jinjinPicked.length}/{maxPicks} 张）
                                 </span>
                                 {choices.map((card: Card) => {
@@ -3580,7 +3580,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_PICK_CARD
                         && pendingCtx(pendingResponse).skillId === 'zhangsong_qiangshi' && (() => {
                         const ctx = pendingCtx(pendingResponse)
-                        const victim = generals[ctx.qiangshiVictimIndex as number]
+                        const victim = generals[ctx.zhangsong_qiangshi_victimIndex as number]
                         const ids: string[] = ctx.candidateCardIds ?? []
                         const shownCards = (victim?.hand ?? []).filter((c: Card) => ids.includes(c.id))
                         return (
@@ -3640,7 +3640,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_PICK_CARD
                         && pendingCtx(pendingResponse).skillId === 'zhujun_shan_fendi_pick' && (() => {
                         const fctx = pendingCtx(pendingResponse)
-                        const fIdx = fctx.fendiTargetIndex as number | undefined
+                        const fIdx = fctx.zhujun_shan_fendi_targetIndex as number | undefined
                         const fTarget = fIdx === undefined ? undefined : gameState.generals[fIdx]
                         const fIds = (fctx.candidateCardIds ?? []) as string[]
                         const fMax = Math.max(1, Math.min(Number(fctx.count ?? 1), fIds.length))
@@ -3757,12 +3757,12 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     })()}
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_YIJI_DISTRIBUTE && (() => {
                         const remaining = pendingCtx(pendingResponse).remaining ?? 0
-                        const yijiCardIds = pendingCtx(pendingResponse).yijiCardIds as string[] ?? []
+                        const guojia_yiji_cardIds = pendingCtx(pendingResponse).guojia_yiji_cardIds as string[] ?? []
                         // 界郭嘉遗计是「至多两张手牌」，任意手牌都能给；经典郭嘉只能给刚观看的两张
                         const anyHand = pendingCtx(pendingResponse).guojia_yiji_anyHand === true
                         const validSelected = anyHand
                             ? selectedCardIds
-                            : selectedCardIds.filter(id => yijiCardIds.includes(id))
+                            : selectedCardIds.filter(id => guojia_yiji_cardIds.includes(id))
                         return (
                             <>
                                 <span className="skill-confirm-label">
@@ -3954,10 +3954,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_FANKUI_PICK && (() => {
                         const ctx = pendingCtx(pendingResponse)
                         const src = gameState.generals[ctx.sourceGeneralIndex ?? -1]
-                        const liyu = !!ctx.liyu
+                        const lvbu_liyu_triggered = !!ctx.lvbu_liyu_triggered
                         return (
                             <>
-                                <span className="skill-confirm-label">{liyu ? '利驭' : '反馈'}：选择获取来源的一张牌</span>
+                                <span className="skill-confirm-label">{lvbu_liyu_triggered ? '利驭' : '反馈'}：选择获取来源的一张牌</span>
                                 {src && (src.handCount ?? 0) > 0 && (
                                     <button className="btn btn-secondary" onClick={() => {
                                         // 随机选一张手牌ID（客户端不知道具体哪张）
@@ -3976,7 +3976,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 {src?.equip?.minus_horse && (
                                     <button className="btn btn-skill" onClick={() => emit.respond({ cardId: src.equip.minus_horse!.id })}>-1马</button>
                                 )}
-                                {liyu && (src?.judgeZone ?? []).map((c: any) => (
+                                {lvbu_liyu_triggered && (src?.judgeZone ?? []).map((c: any) => (
                                     <button key={c.id} className="btn btn-skill"
                                         onClick={() => emit.respond({ cardId: c.id })}>
                                         判定区·{cardNameOf(c.name)}
@@ -3988,7 +3988,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     {/* 尚义：观看目标手牌并选一张获得 */}
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_SHANGYI_PICK && (() => {
                         const ctx = pendingCtx(pendingResponse)
-                        const cards = ctx.shangyiCards ?? []
+                        const cards = ctx.jiangqin_shangyi_cards ?? []
                         return (
                             <>
                                 <span className="skill-confirm-label">尚义：选择获得目标的一张手牌</span>
@@ -4246,7 +4246,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     })()}
                     {/* 潜龙③：选择失去的“决”数 */}
                     {myPendingResponse && isViewingResponding && pendingResponse?.type === ResponseType.SKILL_QIANLONG_JUE && (() => {
-                        const maxJue = pendingCtx(pendingResponse).qianlongJueMax as number ?? 1
+                        const maxJue = pendingCtx(pendingResponse).caomao_qianlong_jueMax as number ?? 1
                         return (
                             <div style={{ background: 'rgba(0,0,0,0.85)', padding: '12px', borderRadius: '8px', marginBottom: '8px' }}>
                                 <div style={{ fontWeight: 'bold', marginBottom: '8px', color: '#ffa07a' }}>潜龙 — 选择失去的“决”数</div>

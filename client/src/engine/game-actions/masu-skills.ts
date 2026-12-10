@@ -23,10 +23,10 @@ registerDamagePreventHook('zhiman', 10, (ctx: DamagePreventCtx) => {
             skillId: 'masu_zhiman',
             skillName: '制蛮',
             description: `防止对【${getGeneralName(target)}】的伤害，然后获得其区域里的一张牌`,
-            zhimanTargetIndex: state.generals.indexOf(target),
-            zhimanAmount: amount,
-            zhimanCardId: damageCardId,
-            zhimanResumeOpts: resume({ skipZhiman: true }),
+            masu_zhiman_targetIndex: state.generals.indexOf(target),
+            masu_zhiman_amount: amount,
+            masu_zhiman_cardId: damageCardId,
+            masu_zhiman_resumeOpts: resume({ skipZhiman: true }),
         },
     })
     addLog(state, `【${getGeneralName(attacker)}】可发动【制蛮】`)

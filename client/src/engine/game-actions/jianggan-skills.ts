@@ -32,7 +32,7 @@ export const daoshuHandler: SkillHandler = (state, general, data) => {
                 { action: String(CardSuit.CLUB), label: '♣ 梅花' },
                 { action: String(CardSuit.DIAMOND), label: '♦ 方块' },
             ],
-            daoshuCandidates: candidates,
+            jianggan_daoshu_candidates: candidates,
             jianggan_daoshu_phaseKey: phaseKey,
         },
     })

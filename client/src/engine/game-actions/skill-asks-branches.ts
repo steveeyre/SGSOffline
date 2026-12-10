@@ -183,7 +183,7 @@ export const confirmXiongjinOther: ResponseHandler = (state, general, pending, d
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const targetIdx = ctx.xiongjinDrawTargetIndex as number | undefined
+    const targetIdx = ctx.dongzhuo_xing_xiongjin_drawTargetIndex as number | undefined
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!general.alive || !hasSkill(general, 'dongzhuo_xing_xiongjin')) return
     if (!target?.alive || target === general) return
@@ -356,7 +356,7 @@ function promptVirtualTrickTargets(
     targetIndices?: number[],
 ): void {
     const base = kind === 'jinjin'
-        ? { jinjinName: name, jinjinSuit: suit, jinjinValue: value, ...extraCtx }
+        ? { xizhicai_mou_jinjin_name: name, xizhicai_mou_jinjin_suit: suit, xizhicai_mou_jinjin_value: value, ...extraCtx }
         : { shijiName: name, zhoubuyi_shiji_suit: suit, zhoubuyi_shiji_value: value, ...extraCtx }
     if (name === TrickCardName.DRAW_TWO || AOE_VIRTUAL_TRICKS.includes(name)) {
         executeVirtualTrick(state, actor, name, suit, value, [], noSelf)
@@ -408,9 +408,9 @@ function virtualTrickCtx(pending: PendingResponse): {
     const ctx = pendingCtx(pending)
     const skillId = ctx.skillId ?? ''
     const kind = skillId.startsWith('xizhicai_mou_jinjin') ? 'jinjin' : 'shiji'
-    const name = (kind === 'jinjin' ? ctx.jinjinName : ctx.shijiName) as TrickCardName | undefined
-    const suit = (kind === 'jinjin' ? ctx.jinjinSuit : ctx.zhoubuyi_shiji_suit) as CardSuit | undefined
-    const value = (kind === 'jinjin' ? ctx.jinjinValue : ctx.zhoubuyi_shiji_value) as number | undefined
+    const name = (kind === 'jinjin' ? ctx.xizhicai_mou_jinjin_name : ctx.shijiName) as TrickCardName | undefined
+    const suit = (kind === 'jinjin' ? ctx.xizhicai_mou_jinjin_suit : ctx.zhoubuyi_shiji_suit) as CardSuit | undefined
+    const value = (kind === 'jinjin' ? ctx.xizhicai_mou_jinjin_value : ctx.zhoubuyi_shiji_value) as number | undefined
     if (!name || suit === undefined || value === undefined) return undefined
     return { kind, name, suit, value, noSelf: ctx.virtualTrickNoSelf === true }
 }
@@ -527,7 +527,7 @@ export const chooseJinjinName: ResponseHandler = (state, general, pending, data)
             description: `移出本回合弃牌堆中任意张不同花色的牌（至多${maxPicks}张）`,
             count: 1, minCount: 1, maxPicks, mode: 'discard',
             candidateCardIds: pool.map(c => c.id),
-            jinjinName: name,
+            xizhicai_mou_jinjin_name: name,
         },
     })
 }
@@ -537,7 +537,7 @@ export const chooseJinjinCards: ResponseHandler = (state, general, pending, data
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const name = ctx.jinjinName as TrickCardName | undefined
+    const name = ctx.xizhicai_mou_jinjin_name as TrickCardName | undefined
     if (!name) return
     const ids = [...new Set((data.cardIds ?? []).filter((id): id is string => !!id))]
     return applyJinjinCards(state, general, name, ids, data.targetIndices)
@@ -723,7 +723,7 @@ export const pickSilunCard: ResponseHandler = (state, general, pending, data) =>
             options,
             zhoubuyi_silun_cardId: card.id,
             zhoubuyi_silun_prep: prep,
-            silunFieldEquip: field.equip,
+            zhoubuyi_silun_fieldEquip: field.equip,
             zhoubuyi_silun_fieldDelay: field.delay,
         },
     })
@@ -793,7 +793,7 @@ export const chooseSilunPlace: ResponseHandler = (state, general, pending, data)
     }
     const action = (data.action as string | undefined) ?? 'top'
     if (action === 'field') {
-        if (ctx.silunFieldEquip === true && card.equipSlot) {
+        if (ctx.zhoubuyi_silun_fieldEquip === true && card.equipSlot) {
             const candidates = state.generals.map((g, idx) => ({ g, idx }))
                 .filter(({ g }) => g.alive
                     && !(g.abolishedSlots ?? []).includes(card.equipSlot!)
@@ -805,7 +805,7 @@ export const chooseSilunPlace: ResponseHandler = (state, general, pending, data)
             }
             askChooseTarget(state, general, 'zhoubuyi_silun_field', '四论',
                 `选择${cardFullName(card)}的装备目标`, candidates,
-                { zhoubuyi_silun_cardId: cardId, zhoubuyi_silun_prep: prep, silunFieldEquip: true })
+                { zhoubuyi_silun_cardId: cardId, zhoubuyi_silun_prep: prep, zhoubuyi_silun_fieldEquip: true })
             return
         }
         if (ctx.zhoubuyi_silun_fieldDelay === true) {
@@ -840,7 +840,7 @@ export const chooseSilunField: ResponseHandler = (state, general, pending, data)
         finishSilun(state, general, prep)
         return
     }
-    const dest = ctx.silunFieldEquip === true ? 'equip' : 'delay'
+    const dest = ctx.zhoubuyi_silun_fieldEquip === true ? 'equip' : 'delay'
     placeSilunCard(state, general, cardId, dest, targetIdx, prep)
 }
 
@@ -958,7 +958,7 @@ export const confirmFuning: ResponseHandler = (state, general, pending, data) =>
             count: discardCount, mode: 'discard',
             extra: {
                 allowEquip: true,
-                funingDiscardCount: discardCount,
+                zhaoyan_sp_funing_discardCount: discardCount,
             },
         })
 }
@@ -968,7 +968,7 @@ export const pickFuningDiscard: ResponseHandler = (state, general, pending, data
     const ctx = pendingCtx(pending)
     const rawIds = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     const ids = [...new Set(rawIds)]
-    const expected = (ctx.funingDiscardCount as number | undefined) ?? ids.length
+    const expected = (ctx.zhaoyan_sp_funing_discardCount as number | undefined) ?? ids.length
     if (ids.length !== expected) return { error: `须弃置${expected}张牌` }
     for (const id of ids) {
         if (!findCardInHandOrEquip(general, id)) return { error: '找不到该牌' }
@@ -1024,7 +1024,7 @@ export function chooseBingjiCard(
             description: action === 'peach' ? '视为使用【桃】，选择目标' : '视为使用【杀】，选择目标',
             candidateIndices: candidates,
             zhaoyan_sp_bingji_asCard: action,
-            bingjiSuit: ctx.bingjiSuit as CardSuit | undefined,
+            zhaoyan_sp_bingji_suit: ctx.zhaoyan_sp_bingji_suit as CardSuit | undefined,
         },
     })
 }
@@ -1529,7 +1529,7 @@ export const chooseXiaofanResponse: ResponseHandler = (state, general, pending, 
         addLog(state, `【${getGeneralName(general)}】放弃用【嚣翻】响应`)
         return
     }
-    if (!(ctx.xiaofanCardIds ?? []).includes(data.action)) return { error: '请选择一张可用于响应的牌' }
+    if (!(ctx.pengyang_xiaofan_cardIds ?? []).includes(data.action)) return { error: '请选择一张可用于响应的牌' }
     const respPending = state.pendingResponseQueue[0]
     if (!respPending || respPending.targetGeneralIndex !== indexOfGeneral(state, general)) {
         return { error: '响应时机已过' }
@@ -1679,7 +1679,7 @@ export const chooseXiaofanCard: ResponseHandler = (state, general, pending, data
         addLog(state, `【${getGeneralName(general)}】放弃使用【嚣翻】看到的牌`)
         return
     }
-    if (!data.action || !(ctx.xiaofanCardIds ?? []).includes(data.action)) return { error: '请选择可使用的牌' }
+    if (!data.action || !(ctx.pengyang_xiaofan_cardIds ?? []).includes(data.action)) return { error: '请选择可使用的牌' }
     const card = state.deck.find(c => c.id === data.action)
     if (!card) return { error: '此牌已不在牌堆' }
     proceedXiaofanUse(state, general, card)
@@ -1782,11 +1782,11 @@ export const confirmDuojing: ResponseHandler = (state, general, pending, data) =
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     if (!general.alive || (general.armorPoints ?? 0) <= 0) return
-    const targetIdx = (ctx.duojingTargetIndex as number | undefined) ?? -1
+    const targetIdx = (ctx.lvmeng_mou_duojing_targetIndex as number | undefined) ?? -1
     const target = state.generals[targetIdx]
     general.armorPoints = (general.armorPoints ?? 0) - 1
-    const card = state.discard.find(c => c.id === ctx.duojingCardId)
-        ?? virtualCardRegistry.get(ctx.duojingCardId as string)
+    const card = state.discard.find(c => c.id === ctx.lvmeng_mou_duojing_cardId)
+        ?? virtualCardRegistry.get(ctx.lvmeng_mou_duojing_cardId as string)
     if (card) card.ignoreArmor = true
     let gainedText = ''
     if (target?.alive) {
@@ -1812,14 +1812,14 @@ export const confirmLingshuPick: ResponseHandler = (state, general, pending, dat
         state.pendingResponseQueue.shift()
         return
     }
-    const id = ctx.lingshuCardId as string | undefined
+    const id = ctx.chunyuqiong_mou_lingshu_cardId as string | undefined
     const card = id ? general.hand.find(c => c.id === id) : undefined
     if (!card || card.category === CardCategory.BASIC) {
         return { error: '所选手牌已变化，无法发动【领戍】' }
     }
     if (!lingshuNoDamageThisTurn(general)) return { error: '你本回合已造成或受到过伤害' }
     if (action === 'sha') {
-        const targetIdx = ((ctx.lingshuTargetIndices as number[] | undefined) ?? [])[0]
+        const targetIdx = ((ctx.chunyuqiong_mou_lingshu_targetIndices as number[] | undefined) ?? [])[0]
         const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
         if (!target?.alive || target === general) return { error: '请选择【杀】的目标' }
         if (!getAttackRange(general, target, state.generals).inRange) {
@@ -1838,7 +1838,7 @@ export const confirmLingshuPick: ResponseHandler = (state, general, pending, dat
     addLog(state, `【${getGeneralName(general)}】【领戍】将${cardFullName(card)}当【${
         action === 'sha' ? '杀' : action === 'peach' ? '桃' : '酒'}】使用`)
     if (action === 'sha') {
-        const targetIdx = ((ctx.lingshuTargetIndices as number[] | undefined) ?? [])[0]
+        const targetIdx = ((ctx.chunyuqiong_mou_lingshu_targetIndices as number[] | undefined) ?? [])[0]
         return useVirtualSlash(state, general, targetIdx, { label: '（领戍）' })
     }
     if (action === 'peach') {
@@ -1867,8 +1867,8 @@ export const confirmWankang: ResponseHandler = (state, general, pending, data) =
     state.pendingResponseQueue = state.pendingResponseQueue.filter(p => {
         const ctx = pendingCtx(p)
         if (p.type === ResponseType.PEACH_SAVE_ASK) return ctx.dyingGeneralIndex !== dyingIdx
-        if (ctx.renxinTargetIndex === dyingIdx || ctx.baozuTargetIndex === dyingIdx
-            || ctx.chenqingDyingIndex === dyingIdx) return false
+        if (ctx.caochong_renxin_targetIndex === dyingIdx || ctx.baozuTargetIndex === dyingIdx
+            || ctx.caiwenji_sp_chenqing_dyingIndex === dyingIdx) return false
         return true
     })
 }
@@ -1930,7 +1930,7 @@ export const confirmDongxuPierce: ResponseHandler = (state, general, pending, da
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const target = state.generals[(ctx.dongxuPierceTarget as number | undefined) ?? -1]
+    const target = state.generals[(ctx.chentai_zu_dongxu_pierceTarget as number | undefined) ?? -1]
     const card = ctx.attackCard as Card | undefined
     if (!target?.alive || !general.alive) return
     const form = applyDongxuForm(state, general)
@@ -1951,7 +1951,7 @@ export const confirmWuguotaiBuyi: ResponseHandler = (state, general, pending, da
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const dyingIdx = ctx.buyiDyingIndex as number | undefined
+    const dyingIdx = ctx.wuguotai_jie_buyi_dyingIndex as number | undefined
     if (dyingIdx === undefined) return
     const dying = state.generals[dyingIdx]
     if (!dying?.alive || dying.hp > 0 || dying.hand.length === 0) return

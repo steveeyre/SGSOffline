@@ -88,7 +88,7 @@ export function performSkillJudge(
     const intervenor = findJudgeIntervenor(state, judgingGeneral)
     if (intervenor) {
         // 缓释：先问诸葛瑾是否发动；发动后由判定者从他手牌/装备里挑一张
-        const huanshiOwnerIndex = hasSkill(intervenor, 'zhugejin_huanshi')
+        const zhugejin_huanshi_ownerIndex = hasSkill(intervenor, 'zhugejin_huanshi')
             ? state.generals.indexOf(intervenor) : undefined
         state.pendingResponseQueue.unshift({
             type: ResponseType.JUDGE_INTERVENE,
@@ -99,13 +99,13 @@ export function performSkillJudge(
                 judgeCardId: judgeCard.id,
                 judgeCard,
                 judgeName,
-                huanshiOwnerIndex,
-                huanshiStage: huanshiOwnerIndex !== undefined ? 'ask' : undefined,
+                zhugejin_huanshi_ownerIndex,
+                zhugejin_huanshi_stage: zhugejin_huanshi_ownerIndex !== undefined ? 'ask' : undefined,
                 ...extraContext,
             },
         })
         const skillName = judgeInterveneSkillName(intervenor)
-        addLog(state, huanshiOwnerIndex !== undefined
+        addLog(state, zhugejin_huanshi_ownerIndex !== undefined
             ? `【${getGeneralName(intervenor)}】可发动【${skillName}】，由判定者从其手牌或装备区选一张牌修改判定`
             : `【${getGeneralName(intervenor)}】可发动【${skillName}】修改判定`)
         return true // 被介入，等待
@@ -403,7 +403,7 @@ export function resolveSkillJudge(
                     addLog(state, `【${getGeneralName(htTarget)}】因【恢拓】判定红色，但体力已满`)
                 }
             } else {
-                const htAmount = Math.max(1, (extraContext.huituoAmount as number) ?? 1)
+                const htAmount = Math.max(1, (extraContext.caorui_huituo_amount as number) ?? 1)
                 const htDrawn = drawForGeneral(state, htTarget, htAmount)
                 htTarget.hand.push(...htDrawn)
                 addLog(state, `【${getGeneralName(htTarget)}】因【恢拓】判定黑色，摸${htDrawn.length}张牌`)
@@ -413,11 +413,11 @@ export function resolveSkillJudge(
         }
         case 'beige': {
             // 悲歌（界蔡文姬）：判定花色决定效果；蔡文姬弃一张牌（引擎代选最便宜的一张）
-            const beigeOwnerIdx = extraContext.beigeOwnerIndex as number
+            const beigeOwnerIdx = extraContext.caiwenji_jie_beige_ownerIndex as number
             const beigeOwner = state.generals[beigeOwnerIdx]
-            const beigeVictimIdx = extraContext.beigeVictimIndex as number
+            const beigeVictimIdx = extraContext.caiwenji_jie_beige_victimIndex as number
             const beigeVictim = state.generals[beigeVictimIdx]
-            const beigeSourceIdx = extraContext.beigeSourceIndex as number
+            const beigeSourceIdx = extraContext.caiwenji_jie_beige_sourceIndex as number
             const beigeSource = beigeSourceIdx >= 0 ? state.generals[beigeSourceIdx] : undefined
             let beigePaid: Card | undefined
             if (beigeOwner?.alive) {
@@ -606,7 +606,7 @@ export function resolveSkillJudge(
                         { action: 'top', label: '将判定牌置于牌堆顶' },
                         { action: 'give', label: '将判定牌交给一名角色' },
                     ],
-                    piaolingCardId: judgeCard.id,
+                    xiaoqiao_jie_piaoling_cardId: judgeCard.id,
                 },
             })
             addLog(state, `【${name}】【飘零】判定${cardFullName(judgeCard)}为♥`)

@@ -32,7 +32,7 @@ initNishouHook((state: GameState, owner: GeneralInstance, card: Card) => {
                 { action: 'lightning', label: '将此牌当【闪电】使用' },
                 ...(swapUsed ? [] : [{ action: 'swap', label: '与手牌数最少的角色交换手牌' }]),
             ],
-            nishouCardId: card.id,
+            quhuang_nishou_cardId: card.id,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【泥首】处理${cardFullName(card)}`)

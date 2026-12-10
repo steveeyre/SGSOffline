@@ -10,7 +10,7 @@ import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import { currentRound, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
-import { wanshaSpAllowsSlash } from './brawl12-skills'
+import { wanshaSpAllowsSlash } from './jiaxu-sp-skills'
 import { chainGeneral, checkMingzhe, dealDamage } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 
@@ -79,9 +79,9 @@ export function handleDuelResponse(
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
                     liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
-                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
-                    chengbianCaps: ctx.chengbianCaps,
-                    chengbianUses: ctx.chengbianUses,
+                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
+                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
+                    liubei_sp_chengbian_uses: ctx.liubei_sp_chengbian_uses,
                 },
             })
         }
@@ -109,9 +109,9 @@ export function handleDuelResponse(
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
                     liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
-                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
-                    chengbianCaps: ctx.chengbianCaps,
-                    chengbianUses: ctx.chengbianUses,
+                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
+                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
+                    liubei_sp_chengbian_uses: ctx.liubei_sp_chengbian_uses,
                 },
             })
         }
@@ -144,9 +144,9 @@ export function handleDuelResponse(
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
                     liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
-                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
-                    chengbianCaps: ctx.chengbianCaps,
-                    chengbianUses: ctx.chengbianUses,
+                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
+                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
+                    liubei_sp_chengbian_uses: ctx.liubei_sp_chengbian_uses,
                 },
             })
         }
@@ -177,9 +177,9 @@ export function handleDuelResponse(
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
                     liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
-                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
-                    chengbianCaps: ctx.chengbianCaps,
-                    chengbianUses: ctx.chengbianUses,
+                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
+                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
+                    liubei_sp_chengbian_uses: ctx.liubei_sp_chengbian_uses,
                 },
             })
         }
@@ -209,9 +209,9 @@ export function handleDuelResponse(
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
                     liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
-                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
-                    chengbianCaps: ctx.chengbianCaps,
-                    chengbianUses: ctx.chengbianUses,
+                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
+                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
+                    liubei_sp_chengbian_uses: ctx.liubei_sp_chengbian_uses,
                 },
             })
         }
@@ -239,9 +239,9 @@ export function handleDuelResponse(
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
                     liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
-                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
-                    chengbianCaps: ctx.chengbianCaps,
-                    chengbianUses: ctx.chengbianUses,
+                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
+                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
+                    liubei_sp_chengbian_uses: ctx.liubei_sp_chengbian_uses,
                 },
             })
         }
@@ -251,8 +251,8 @@ export function handleDuelResponse(
     if (data.action === 'liubei_sp_chengbian_active') {
         if (!ctx.liubei_sp_chengbian_active) return { error: '当前不是【乘变】的决斗' }
         const side = targetIdx === ctx.initiatorGeneralIndex ? 0 : 1
-        const caps = ctx.chengbianCaps ?? [0, 0]
-        const uses = ctx.chengbianUses ?? [0, 0]
+        const caps = ctx.liubei_sp_chengbian_caps ?? [0, 0]
+        const uses = ctx.liubei_sp_chengbian_uses ?? [0, 0]
         if ((uses[side] ?? 0) >= (caps[side] ?? 0)) return { error: '【乘变】本次决斗的手牌当【杀】次数已用完' }
         const card = data.cardId ? targetGeneral.hand.find((c) => c.id === data.cardId) : undefined
         if (!card) return { error: '请选择一张手牌当【杀】打出' }
@@ -274,9 +274,9 @@ export function handleDuelResponse(
                     attacksReceived: 0,
                     duelCardId: ctx.duelCardId,
                     liubei_sp_chengbian_active: true,
-                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
-                    chengbianCaps: ctx.chengbianCaps,
-                    chengbianUses: nextUses,
+                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
+                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
+                    liubei_sp_chengbian_uses: nextUses,
                 },
             })
         }
@@ -320,9 +320,9 @@ export function handleDuelResponse(
                     duelCardId: ctx.duelCardId,
                     zhanjueUserIndex: ctx.zhanjueUserIndex,
                     liubei_sp_chengbian_active: ctx.liubei_sp_chengbian_active,
-                    chengbianOwnerIndex: ctx.chengbianOwnerIndex,
-                    chengbianCaps: ctx.chengbianCaps,
-                    chengbianUses: ctx.chengbianUses,
+                    liubei_sp_chengbian_ownerIndex: ctx.liubei_sp_chengbian_ownerIndex,
+                    liubei_sp_chengbian_caps: ctx.liubei_sp_chengbian_caps,
+                    liubei_sp_chengbian_uses: ctx.liubei_sp_chengbian_uses,
                 },
             })
         }

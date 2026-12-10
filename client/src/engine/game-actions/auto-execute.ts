@@ -124,9 +124,9 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
             addLog(state, `【${getGeneralName(general)}】视为使用【无中生有】，摸了 ${drawn.length} 张牌`)
         }
         // 说盟的询问可能来自任意阶段的结束检查点，按 resume 标签回到对应流程
-        resumeShuomengPhase(state, ctx.shuomengResume as string | undefined, {
-            skipAction: !!ctx.shuomengSkipAction,
-            skipDraw: !!ctx.shuomengSkipDraw,
+        resumeShuomengPhase(state, ctx.sunqian_shuomeng_resume as string | undefined, {
+            skipAction: !!ctx.sunqian_shuomeng_skipAction,
+            skipDraw: !!ctx.sunqian_shuomeng_skipDraw,
         })
     },
 
@@ -153,7 +153,7 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
     },
 
     'sunce_jiang_jie_gain': (state, general, pending, ctx) => {
-        const jjGainId = ctx.jiangJieCardId as string
+        const jjGainId = ctx.sunce_jiang_jieCardId as string
         const jjGainIdx = state.discard.findIndex(c => c.id === jjGainId)
         if (general.alive && jjGainIdx >= 0) {
             const jjGainCard = state.discard.splice(jjGainIdx, 1)[0]
@@ -164,7 +164,7 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
 
     'yuejin_xiaoguo_apply': (state, general, pending, ctx) => {
         const src = state.generals[ctx.xiaoguoSourceIndex as number]
-        const tgt = state.generals[ctx.xiaoguoTargetIndex as number]
+        const tgt = state.generals[ctx.yuejin_xiaoguo_targetIndex as number]
         if (tgt?.alive) dealDamage(state, src ?? null, tgt, 1)
     },
 
@@ -173,7 +173,7 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
     },
 
     'fuwan_jie_moukui_settle': (state, general, pending, ctx) => {
-        const mkCard = ctx.moukuiJingSettleCard as Card | undefined
+        const mkCard = ctx.fuwan_moukui_jingSettleCard as Card | undefined
         if (mkCard) deps.resolveMoukuiJingAfter(state, mkCard)
     },
 
@@ -237,14 +237,14 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
                 context: {
                     skillId: 'zhaoyun_zhaduo_duel',
                     autoExecute: true,
-                    zhaduoOwnerIndex: ctx.zhaduoOwnerIndex,
+                    zhaoyun_zhaduo_ownerIndex: ctx.zhaoyun_zhaduo_ownerIndex,
                     zhaoyun_zhaduo_duel_userIndex: ctx.zhaoyun_zhaduo_duel_userIndex,
                     zhaoyun_zhaduo_duel_inheritFrom: ctx.zhaoyun_zhaduo_duel_inheritFrom,
                 },
             })
             return
         }
-        const zdOwner = state.generals[(ctx.zhaduoOwnerIndex as number) ?? -1]
+        const zdOwner = state.generals[(ctx.zhaoyun_zhaduo_ownerIndex as number) ?? -1]
         const zdDuelUser = state.generals[(ctx.zhaoyun_zhaduo_duel_userIndex as number) ?? -1]
         const zdInherit = state.generals[(ctx.zhaoyun_zhaduo_duel_inheritFrom as number) ?? -1]
         if (zdOwner?.alive) {
@@ -262,7 +262,7 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
             context: {
                 skillId: 'zhaoyun_zhaduo_cleanup',
                 autoExecute: true,
-                zhaduoOwnerIndex: ctx.zhaduoOwnerIndex,
+                zhaoyun_zhaduo_ownerIndex: ctx.zhaoyun_zhaduo_ownerIndex,
             },
         })
     },
@@ -276,12 +276,12 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
                 context: {
                     skillId: 'zhaoyun_zhaduo_cleanup',
                     autoExecute: true,
-                    zhaduoOwnerIndex: ctx.zhaduoOwnerIndex,
+                    zhaoyun_zhaduo_ownerIndex: ctx.zhaoyun_zhaduo_ownerIndex,
                 },
             })
             return
         }
-        const zdClean = state.generals[(ctx.zhaduoOwnerIndex as number) ?? -1]
+        const zdClean = state.generals[(ctx.zhaoyun_zhaduo_ownerIndex as number) ?? -1]
         if (zdClean) zdClean.tempSkills = undefined
         deps.advanceTurnGuarded(state)
     },
@@ -338,7 +338,7 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
     'fazheng_jie_xuanhuo_resume': (state, general, pending, ctx) => {
         const owner = state.generals[(ctx.xuanhuoResumeIndex as number) ?? -1]
         if (!owner?.alive) return
-        if (ctx.xuanhuoSkipAction) enterDiscardPhaseOrSkip(state, owner)
+        if (ctx.fazheng_jie_xuanhuo_skipAction) enterDiscardPhaseOrSkip(state, owner)
         else beginActionPhase(state, owner)
     },
 

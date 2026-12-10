@@ -8,7 +8,7 @@
  * 由核心在原位置调用一次。
  *
  * 返回 true 表示本次伤害已被接走（弹出询问并中断结算），与原内联的 `return` 等价；
- * 询问带 `xiuhaoOpts`（含 `skipXiuhao`），确认后从同一位置恢复，不会重复询问。
+ * 询问带 `dengzhi_xiuhao_opts`（含 `skipXiuhao`），确认后从同一位置恢复，不会重复询问。
  */
 import { ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
@@ -32,12 +32,12 @@ registerDamagePreventHook('xiuhao', 10, (ctx) => {
             skillId: 'dengzhi_xiuhao',
             skillName: '修好',
             description: `防止此伤害，然后【${getGeneralName(attacker)}】摸两张牌？`,
-            xiuhaoOwnerIndex: indexOfGeneral(state, owner),
-            xiuhaoAttackerIndex: indexOfGeneral(state, attacker),
-            xiuhaoTargetIndex: indexOfGeneral(state, target),
-            xiuhaoAmount: amount,
-            xiuhaoCardId: damageCardId,
-            xiuhaoOpts: resume({ skipXiuhao: true }),
+            dengzhi_xiuhao_ownerIndex: indexOfGeneral(state, owner),
+            dengzhi_xiuhao_attackerIndex: indexOfGeneral(state, attacker),
+            dengzhi_xiuhao_targetIndex: indexOfGeneral(state, target),
+            dengzhi_xiuhao_amount: amount,
+            dengzhi_xiuhao_cardId: damageCardId,
+            dengzhi_xiuhao_opts: resume({ skipXiuhao: true }),
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【修好】`)

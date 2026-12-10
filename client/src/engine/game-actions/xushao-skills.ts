@@ -36,7 +36,7 @@ initPingjianHook((state: GameState, owner: GeneralInstance, timing: 'action' | '
             skillId: 'xushao_pingjian', skillName: '评荐',
             description: '从将池技能中随机抽取三个，选择获得其中一个直到时机结束',
             options: picks.map(id => ({ action: id, label: `获得【${nameOf(id)}】` })),
-            pingjianTiming: timing,
+            xushao_pingjian_timing: timing,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【评荐】`)

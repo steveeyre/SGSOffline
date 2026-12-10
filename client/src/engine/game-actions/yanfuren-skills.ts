@@ -69,7 +69,7 @@ export function maybeYanfurenBaocheng(
             skillId: 'yanfuren_baocheng',
             skillName: '保城',
             description: `将针对【${getGeneralName(target)}】的${cardFullName(card)}改为【兵临城下】`,
-            baochengTargetIndex: indexOfGeneral(state, target),
+            yanfuren_baocheng_targetIndex: indexOfGeneral(state, target),
             yanfuren_baocheng_casterIndex: attackerIdx,
             attackCard: card,
         },
@@ -82,7 +82,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'yanfuren_baocheng', 
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
-    const targetIdx = ctx.baochengTargetIndex as number | undefined
+    const targetIdx = ctx.yanfuren_baocheng_targetIndex as number | undefined
     const casterIdx = ctx.yanfuren_baocheng_casterIndex as number | undefined
     const card = ctx.attackCard as Card | undefined
     if (targetIdx === undefined || casterIdx === undefined) return
@@ -128,7 +128,7 @@ function baochengHeartAsk(
             skillId: 'yanfuren_baocheng_gain',
             skillName: '保城',
             description: `令【${getGeneralName(state.generals[targetIdx])}】获得亮出的${hearts.length}张♥牌，然后追加亮出${hearts.length * 2}张牌`,
-            baochengTargetIndex: targetIdx,
+            yanfuren_baocheng_targetIndex: targetIdx,
             yanfuren_baocheng_casterIndex: indexOfGeneral(state, caster),
             yanfuren_baocheng_cards: revealed,
         },
@@ -138,7 +138,7 @@ function baochengHeartAsk(
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'yanfuren_baocheng_gain', (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const targetIdx = ctx.baochengTargetIndex as number | undefined
+    const targetIdx = ctx.yanfuren_baocheng_targetIndex as number | undefined
     const casterIdx = ctx.yanfuren_baocheng_casterIndex as number | undefined
     const revealed = ((ctx.yanfuren_baocheng_cards as unknown[] | undefined) ?? []) as Card[]
     if (targetIdx === undefined || casterIdx === undefined) return

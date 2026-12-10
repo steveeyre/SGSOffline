@@ -13,7 +13,7 @@
  * 从 `ExperimentName` 里去掉名字，然后跑 `npm run check` 与 `npm run check:selfplay:fast`
  * ——两次 `hashAgg` 必须完全相同（默认关闭的分支删掉，行为本来就不该变）。
  *
- * 现状（2026-12-09，档 4 第一批）：12 个空开关已全部删除，本表为空。
+ * 现状：12 个空开关已全部删除，本表为空。
  * 删掉的名字：steal_slot_by_value / value_net / belief_determinize / known_top_determinize /
  * rejection_determinize / hand_pressure_slack / huanggai_kurou_safety / huanggai_kurou_more /
  * damage_appetite / aoe_team_value / opponent_worst / opponent_conservative。

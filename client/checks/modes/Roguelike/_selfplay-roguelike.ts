@@ -1324,7 +1324,6 @@ for (let i = 0; i < runs; i++) {
     check('按兵不动让敌方不能出杀', enemy.cannotSlashTurn === true)
 }
 
-// ── 第三批战法：背水一战 / 草木皆兵 / 兵贵神速 ──
 {
     const plain = createRoguelikeBattle({
         seed: 41, deck: createRoguelikeDeck(), allyIds: ['sunquan'], coolIds: ['guanyu'],
@@ -1369,7 +1368,6 @@ for (let i = 0; i < runs; i++) {
     check('兵贵神速第一轮我方杀无距离', mine.slashNoRangeTurn === true)
 }
 
-// ── 第四批战法：摸牌钩子 / 出杀前钩子 / 建局与商店 ──
 {
     const batch4 = tacticEffects([
         '犒赏三军', '借东风', '甲光向日', '抚恤', '背城借一', '空营',
@@ -1467,7 +1465,6 @@ for (let i = 0; i < runs; i++) {
     check('屯田每场胜利多给 15 金币', farm.gold === GOLD_BY_NODE.battle + 15, farm.gold)
 }
 
-// ── 第五批战法：结营 / 夜袭 / 军械整备 / 号令三军 / 烽火 / 犒军 / 水淹七军 / 以杀止杀 / 瓮中捉鳖 / 铁索横江 / 兵不厌诈 ──
 {
     const batch5 = tacticEffects([
         '结营', '夜袭', '军械整备', '号令三军', '烽火', '犒军',
@@ -1538,7 +1535,6 @@ for (let i = 0; i < runs; i++) {
     check('犒军让胜利后全队回血', feast.teamHp.sunquan === 3, feast.teamHp)
 }
 
-// ── 第六批战法：三十六计 / 典故 ──
 {
     const batch6 = tacticEffects([
         '望梅止渴', '退避三舍', '抛砖引玉', '连环计', '增兵减灶', '釜底抽薪', '李代桃僵',

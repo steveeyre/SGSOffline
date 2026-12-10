@@ -163,7 +163,7 @@ console.log('[界将分家]')
 }
 
 {
-    // 乱斗版第十一批：文聘改版、界孙坚、界姜维、界孙乾
+    // 乱斗版技能实现：文聘改版、界孙坚、界姜维、界孙乾
     const wenpin = getGeneralById('wenpin')!
     const wenpinJing = getGeneralById('wenpin_jing')!
     check('文聘只有镇卫，文聘-竞为镇卫+守御（共用镇卫 id）',
@@ -311,7 +311,7 @@ console.log('[界将分家]')
     const ytPending = findPending(s, 'chengui_yingtu')
     check('营图：相邻角色获得牌后询问',
         !!ytPending && ytPending.targetGeneralIndex === 3
-        && pendingCtx(ytPending).yingtuGainerIndex === 2, queue(s))
+        && pendingCtx(ytPending).chengui_yingtu_gainerIndex === 2, queue(s))
     if (ytPending) {
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
         check('营图：确认后进入抢牌询问',
@@ -394,7 +394,7 @@ console.log('[界将分家]')
     const hsPrompt = s.pendingResponseQueue.find(p => p.type === ResponseType.JUDGE_INTERVENE)
     check('缓释的询问发给诸葛瑾本人',
         hsPrompt?.targetGeneralIndex === 4
-        && pendingCtx(hsPrompt).huanshiOwnerIndex === 4, queue(s))
+        && pendingCtx(hsPrompt).zhugejin_huanshi_ownerIndex === 4, queue(s))
     if (hsPrompt) {
         const hsRes = handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'hs-card' } as any)
         // 出牌阶段外失去红色牌触发基础诸葛瑾【明哲】（锁定技，摸一张）
@@ -415,7 +415,7 @@ console.log('[界将分家]')
     const crossPrompt = cross.pendingResponseQueue.find(p => p.type === ResponseType.JUDGE_INTERVENE)
     check('缓释可介入其他阵营角色的判定，询问仍发给诸葛瑾',
         !!crossPrompt && crossPrompt.targetGeneralIndex === 4
-        && pendingCtx(crossPrompt).huanshiOwnerIndex === 4, queue(cross))
+        && pendingCtx(crossPrompt).zhugejin_huanshi_ownerIndex === 4, queue(cross))
 
     const eq = build(['sunquan', 'zhugejin_jie', 'huatuo'], ['caocao', 'zhenji', 'machao'], 263)
     const eqJudge = eq.generals[3]
@@ -428,7 +428,7 @@ console.log('[界将分家]')
     })
     const eqPrompt = eq.pendingResponseQueue.find(p => p.type === ResponseType.JUDGE_INTERVENE)
     check('缓释可介入装备区有牌的诸葛瑾',
-        !!eqPrompt && pendingCtx(eqPrompt).huanshiOwnerIndex === 4, queue(eq))
+        !!eqPrompt && pendingCtx(eqPrompt).zhugejin_huanshi_ownerIndex === 4, queue(eq))
     if (eqPrompt) {
         const eqRes = handleRespond(eq, HUMAN_PLAYER_ID, { cardId: 'hs-eq' } as any)
         check('缓释可用装备区的牌替换判定',
@@ -636,7 +636,7 @@ console.log('[第四类：界限突破效果]')
     s.pendingResponseQueue = [{
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: 0,
-        context: { skillId: 'chengong_mingce', skillName: '明策', mingceSlashTargetIndex: -1, mingceFromIndex: 3 },
+        context: { skillId: 'chengong_mingce', skillName: '明策', chengong_mingce_slashTargetIndex: -1, chengong_mingce_fromIndex: 3 },
     }]
     handleRespond(s, AI_PLAYER_ID, { action: 'mingce_draw' } as any)
     check('界陈宫明策双方各摸一张', cg.hand.length === 1 && receiver.hand.length === 1,
@@ -690,7 +690,7 @@ console.log('[第四类：界限突破效果]')
     const jieConfirm = handleRespond(jie, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     const jieSecond = findPending(jie, 'huangyueying_jizhi')
     check('界黄月英集智②摸到基本牌可弃置换上限',
-        !!jieSecond && !!pendingCtx(jieSecond).jizhiCardId && jie.discard.some(c => c.id === 'jc1'),
+        !!jieSecond && !!pendingCtx(jieSecond).huangyueying_jizhi_cardId && jie.discard.some(c => c.id === 'jc1'),
         `err=${JSON.stringify(jieConfirm)} queue=${queue(jie)} hand=${hyyJie.hand.map(c => c.id).join(',')} discard=${jie.discard.map(c => c.id).join(',')} log=${jie.log.map(l => l.text).join(' | ')}`)
     // 确认②：弃掉摸到的【闪】，本回合手牌上限+1（无懈窗口关闭后才轮到这个询问）
     jie.negateWindow = undefined
@@ -768,7 +768,7 @@ console.log('[第四类：界限突破效果]')
     handleRespond(jie, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     const jieNegSecond = findPending(jie, 'huangyueying_jizhi')
     check('界黄月英用无懈摸到基本牌仍询问集智②',
-        !!jieNegSecond && !!pendingCtx(jieNegSecond).jizhiCardId, queue(jie))
+        !!jieNegSecond && !!pendingCtx(jieNegSecond).huangyueying_jizhi_cardId, queue(jie))
 }
 
 {
@@ -1038,7 +1038,7 @@ console.log('[技能发动时一并选目标/选牌]')
 }
 
 {
-    // 天香：确认时同时给出♥牌与转移目标 → 不再二次询问
+    // 天香：确认时同时给出♥牌与转移目标 → 直接把伤害整份转给目标，并按目标已损失体力摸牌
     const s = build(['xiaoqiao', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 74)
     const xq = s.generals[3]
     xq.hand = [card('txh', BasicCardName.DODGE, CardSuit.HEART, 2)]
@@ -1053,12 +1053,61 @@ console.log('[技能发动时一并选目标/选牌]')
     check('天香候选牌只列♥',
         Array.isArray(txCtx.candidateCardIds) && txCtx.candidateCardIds.length === 1
         && txCtx.candidateCardIds[0] === 'txh', txCtx.candidateCardIds)
+    const txTarget = s.generals[0]
+    const txTgtHp = txTarget.hp
+    const txTgtHand = txTarget.hand.length
+    s.deck = Array.from({ length: 4 }, (_, i) => card('txd' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['txh'], targetIndices: [0] } as any)
     check('天香弃掉所选的♥牌', s.discard.some((c: any) => c.id === 'txh'), s.discard.map((c: any) => c.id))
-    check('天香直接进入转移后续选择',
-        s.pendingResponseQueue[0]?.type === ResponseType.SKILL_TIANXIANG_OPTION, queue(s))
-    check('天香不再二次询问转移目标',
-        !s.pendingResponseQueue.some(p => p.type === ResponseType.SKILL_TIANXIANG_CHOOSE), queue(s))
+    check('天香把伤害整份转给目标', txTarget.hp === txTgtHp - 1,
+        `hp=${txTarget.hp} queue=${queue(s)}`)
+    check('天香不再走「二选一」后续',
+        !s.pendingResponseQueue.some(p => p.type === ResponseType.SKILL_TIANXIANG_OPTION), queue(s))
+    check('天香目标按已损失体力摸等量的牌', txTarget.hand.length === txTgtHand + 1,
+        `hand=${txTarget.hand.length}`)
+}
+
+{
+    // 界公孙渊：一种颜色 → 摸一张并把本阶段上限改为 2；两种颜色 → 弃色拿牌，多拿失 1 体力
+    check('乱斗池已换入界公孙渊', BRAWL_POOL_IDS.includes('gongsunyuan_jie')
+        && !BRAWL_POOL_IDS.includes('gongsunyuan'))
+    const s = build(['gongsunyuan_jie', 'huatuo', 'caocao'], ['guojia', 'zhenji', 'xiahoudun'], 76)
+    const gs = s.generals[3]
+    gs.hand = [
+        card('hy-r1', BasicCardName.DODGE, CardSuit.HEART, 3),
+        card('hy-r2', BasicCardName.PEACH, CardSuit.DIAMOND, 4),
+    ]
+    s.deck = Array.from({ length: 6 }, (_, i) => card('hyd' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'gongsunyuan_jie_huaiyi' } as any)
+    check('怀异一种颜色：摸一张牌', gs.hand.length === 3, `hand=${gs.hand.length}`)
+    check('怀异一种颜色：本阶段改为限两次',
+        gs.huaiyiLimitPhase === 2 && gs.huaiyiUsesPhase === 1,
+        { limit: gs.huaiyiLimitPhase, used: gs.huaiyiUsesPhase })
+    // 摸到的梅花让手牌变成两红一黑 → 第二次发动走两种颜色分支
+    const second = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'gongsunyuan_jie_huaiyi' } as any)
+    check('怀异限两次：第二次仍可发动', !(second && 'error' in second), second)
+    const hyCtx = pendingCtx(findPending(s, 'gongsunyuan_jie_huaiyi'))
+    check('怀异两种颜色：询问弃哪种颜色',
+        hyCtx.gongsunyuan_huaiyi_redCount === 2 && hyCtx.gongsunyuan_huaiyi_blackCount === 1,
+        { red: hyCtx.gongsunyuan_huaiyi_redCount, black: hyCtx.gongsunyuan_huaiyi_blackCount })
+    s.generals[0].hand = [card('hyv1', BasicCardName.DODGE, CardSuit.CLUB, 5)]
+    s.generals[1].hand = [card('hyv2', BasicCardName.PEACH, CardSuit.SPADE, 6)]
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'red' } as any)
+    const hyPick = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_CHOOSE_TARGET)
+    check('怀异弃红后可选至多 2 名角色', !!hyPick && (pendingCtx(hyPick).maxPicks as number) === 2,
+        hyPick ? pendingCtx(hyPick).maxPicks : queue(s))
+    const gsHp = gs.hp
+    const gsHand = gs.hand.length
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0, 1] } as any)
+    check('怀异拿到两张牌', gs.hand.length === gsHand + 2, `hand=${gs.hand.length}`)
+    check('怀异获得大于一张：失去 1 点体力', gs.hp === gsHp - 1, `hp=${gs.hp} 队列=${queue(s)}`)
+    const third = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'gongsunyuan_jie_huaiyi' } as any)
+    check('怀异本阶段最多两次', !!third && 'error' in third, third)
+}
+
+{
+    // 岑昏：体力上限改为 4
+    check('岑昏体力上限为 4', getGeneralById('cenhun')?.maxHp === 4, getGeneralById('cenhun')?.maxHp)
 }
 
 {
@@ -1096,7 +1145,7 @@ console.log('[技能发动时一并选目标/选牌]')
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: 3,
         context: {
-            skillId: 'zhangsong_xiantu', skillName: '献图', xiantuTargetIndex: 0,
+            skillId: 'zhangsong_xiantu', skillName: '献图', zhangsong_xiantu_targetIndex: 0,
             options: [{ action: 'one', label: '摸一张' }, { action: 'two', label: '摸两张' }],
         },
     }]
@@ -1157,7 +1206,7 @@ console.log('[好施与缔盟（界鲁肃）]')
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     const hsGive = s.pendingResponseQueue[0]
     check('好施（界）唯一最少目标时直接进入选牌',
-        hsGive?.type === ResponseType.SKILL_PICK_CARD && pendingCtx(hsGive).haoshiReceiverIndex === 4,
+        hsGive?.type === ResponseType.SKILL_PICK_CARD && pendingCtx(hsGive).lusu_jie_haoshi_receiverIndex === 4,
         queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: lsj.hand.slice(-3).map(c => c.id) } as any)
     check('好施（界）交出指定张数', hsBeneficiary.hand.length === 3, hsBeneficiary.hand.length)

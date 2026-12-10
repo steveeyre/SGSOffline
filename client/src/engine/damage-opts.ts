@@ -38,7 +38,7 @@ export interface DamageOpts {
     /** 恪守（陆抗）已结算过的方向 */
     keshouDone?: string[]
     /** 竭缘放弃后继续结算时沿用的选项 */
-    jieyuanResumeOpts?: DamageOpts
+    lingju_jieyuan_resumeOpts?: DamageOpts
     /**
      * 已经结算过的静态伤害修正。
      *

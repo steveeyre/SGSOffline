@@ -11,7 +11,7 @@ import { BasicCardName, Card, CardCategory, EquipSlot, GameState, GeneralInstanc
 /**
  * 响应表共用的辅助函数。
  *
- * 这些函数原先散落在按扩展批次命名的响应模块里，抽到 shared 之后，
+ * 这些函数原先散落在多个响应模块里，抽到 shared 之后，
  * 分类文件只放「某个流派某个武将的响应条目」，不再夹带工具函数。
  */
 

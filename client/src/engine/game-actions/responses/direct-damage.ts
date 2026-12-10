@@ -25,8 +25,8 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (!action || action === 'decline') return
-        const owner = state.generals[(ctx.ganglieMouOwnerIndex as number) ?? -1] ?? general
-        const source = state.generals[(ctx.ganglieMouSourceIndex as number) ?? -1]
+        const owner = state.generals[(ctx.xiahoudun_ganglie_mouOwnerIndex as number) ?? -1] ?? general
+        const source = state.generals[(ctx.xiahoudun_ganglie_mouSourceIndex as number) ?? -1]
         if (!owner?.alive || !source?.alive) return
         if (action === 'ganglie_mou_option1') askGanglieMouDiscard(state, owner, source)
         else if (action === 'ganglie_mou_option2') resolveGanglieMouDamage(state, owner, source)
@@ -37,8 +37,8 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const idx = data.targetIndex as number | undefined
         state.pendingResponseQueue.shift()
-        const owner = state.generals[(ctx.ganglieMouOwnerIndex as number) ?? -1]
-        const source = state.generals[(ctx.ganglieMouSourceIndex as number) ?? -1]
+        const owner = state.generals[(ctx.xiahoudun_ganglie_mouOwnerIndex as number) ?? -1]
+        const source = state.generals[(ctx.xiahoudun_ganglie_mouSourceIndex as number) ?? -1]
         if (!owner?.alive || !source?.alive || idx === undefined) return
         const who = state.generals[idx]
         if (!who || (who !== owner && who !== source)) return
@@ -63,8 +63,8 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const cardId = (data.cardIds as string[] | undefined)?.[0] ?? (data.cardId as string | undefined)
         state.pendingResponseQueue.shift()
-        const owner = state.generals[(ctx.ganglieMouOwnerIndex as number) ?? -1]
-        const source = state.generals[(ctx.ganglieMouSourceIndex as number) ?? -1]
+        const owner = state.generals[(ctx.xiahoudun_ganglie_mouOwnerIndex as number) ?? -1]
+        const source = state.generals[(ctx.xiahoudun_ganglie_mouSourceIndex as number) ?? -1]
         if (!owner?.alive || !source?.alive || !cardId) return
         const res = removeCardFromHandOrEquip(state, owner, cardId)
         if ('error' in res) return
@@ -75,8 +75,8 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
     'TRICK_TARGET_CARD_PICK|xiahoudun_mou_ganglie': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const who = state.generals[(ctx.targetIndex as number) ?? -1]
-        const owner = state.generals[(ctx.ganglieMouOwnerIndex as number) ?? -1]
-        const source = state.generals[(ctx.ganglieMouSourceIndex as number) ?? -1]
+        const owner = state.generals[(ctx.xiahoudun_ganglie_mouOwnerIndex as number) ?? -1]
+        const source = state.generals[(ctx.xiahoudun_ganglie_mouSourceIndex as number) ?? -1]
         state.pendingResponseQueue.shift()
         if (!who?.alive || !owner?.alive || !source?.alive) return
         const action = data.action as string | undefined
@@ -109,8 +109,8 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
-        const cardId = ctx.mouQingjianCardId as string | undefined
-        const discarderIdx = ctx.mouQingjianDiscarderIndex as number | undefined
+        const cardId = ctx.xiahoudun_mou_qingjian_cardId as string | undefined
+        const discarderIdx = ctx.xiahoudun_mou_qingjian_discarderIndex as number | undefined
         const discarder = discarderIdx !== undefined ? state.generals[discarderIdx] : undefined
         if (!cardId || discarderIdx === undefined || !discarder?.alive) return
         const idx = state.discard.findIndex(c => c.id === cardId)
@@ -160,7 +160,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
                 skillName: '烈誓',
                 description: '选择一项并执行（烈誓）',
                 options,
-                lieshiOwnerIndex: ctx.lieshiOwnerIndex,
+                xuncai_zu_lieshi_ownerIndex: ctx.xuncai_zu_lieshi_ownerIndex,
             },
         })
         addLog(state, `【${getGeneralName(general)}】【烈誓】令【${getGeneralName(picked)}】选择一项执行`)
@@ -212,7 +212,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         if (action === 'decline' || cardIds.length === 0) return
         const res = removeCardFromHandOrEquip(state, general, cardIds[0])
         if ('error' in res) return
-        const targetIdx = ctx.zhenduTargetIndex as number
+        const targetIdx = ctx.hetaihou_zhendu_targetIndex as number
         const target = state.generals[targetIdx]
         if (!target?.alive) return
         target.zhenduWine = true
@@ -269,7 +269,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
-        const targetIdx = ctx.yimouTargetIndex as number
+        const targetIdx = ctx.baoxin_yimou_targetIndex as number
         const target = state.generals[targetIdx]
         if (!target?.alive) return
         if (action === 'gainSlash') {
@@ -303,7 +303,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const n = expDrawTo(state, general, (ctx.qiluanCount as number) ?? 0)
+        const n = expDrawTo(state, general, (ctx.hetaihou_qiluan_count as number) ?? 0)
         addLog(state, `【${getGeneralName(general)}】发动【戚乱】，摸${n}张牌`)
         return
     },
@@ -314,7 +314,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
         askPickCard(state, general, 'hetaihou_zhendu', '鸩毒', '弃置一张手牌', {
-            count: 1, mode: 'discard', extra: { zhenduTargetIndex: ctx.zhenduTargetIndex },
+            count: 1, mode: 'discard', extra: { hetaihou_zhendu_targetIndex: ctx.hetaihou_zhendu_targetIndex },
         })
         return
     },
@@ -361,14 +361,14 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const owner = state.generals[ctx.jianheOwnerIndex as number]
+        const owner = state.generals[ctx.zhanghua_jianhe_ownerIndex as number]
         if (action === 'damage' || !owner?.alive) {
             if (owner?.alive) dealDamage(state, owner, general, 1, undefined, { nature: 'thunder' })
             addLog(state, `【${getGeneralName(general)}】【剑合】受到1点雷电伤害`)
             return
         }
-        const count = (ctx.jianheCount as number) ?? 0
-        const category = ctx.jianheCategory as string
+        const count = (ctx.zhanghua_jianhe_count as number) ?? 0
+        const category = ctx.zhanghua_jianhe_category as string
         let recast = 0
         while (recast < count) {
             const c = general.hand
@@ -395,7 +395,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const czOpponent = state.generals[ctx.chongzhenOpponentIndex as number]
+        const czOpponent = state.generals[ctx.zhaoyun_sp_chongzhen_opponentIndex as number]
         if (!czOpponent?.alive) return
         if (action === 'steal' && czOpponent.hand.length > 0) {
             const stolen = czOpponent.hand.splice(randomInt(czOpponent.hand.length), 1)[0]
@@ -499,7 +499,7 @@ export function continueLieshi(state: GameState, owner: GeneralInstance, chosenA
     const remaining = LIESHI_OPTIONS.filter(o => o.action !== chosenAction).map(o => o.action)
     askChooseTarget(state, owner, 'xuncai_zu_lieshi_target', '烈誓',
         '选择一名其他角色，由其选择其余两项中的一项并执行之',
-        candidates, { xuncai_zu_lieshi_remaining: remaining, lieshiOwnerIndex: indexOfGeneral(state, owner) })
+        candidates, { xuncai_zu_lieshi_remaining: remaining, xuncai_zu_lieshi_ownerIndex: indexOfGeneral(state, owner) })
 }
 
 /** 刚烈（谋夏侯惇）：双方区域里所有可弃的牌 */
@@ -517,7 +517,7 @@ export function askGanglieMouDiscard(state: GameState, owner: GeneralInstance, s
     if (own.length > 0 && other.length > 0) {
         askChooseTarget(state, owner, 'xiahoudun_mou_ganglie_role', '刚烈',
             '选择弃置谁的牌', [ownerIdx, sourceIdx],
-            { ganglieMouOwnerIndex: ownerIdx, ganglieMouSourceIndex: sourceIdx })
+            { xiahoudun_ganglie_mouOwnerIndex: ownerIdx, xiahoudun_ganglie_mouSourceIndex: sourceIdx })
         return
     }
     askGanglieMouDiscardFrom(state, owner, source, own.length > 0 ? owner : source)
@@ -529,7 +529,7 @@ export function askGanglieMouDiscardFrom(
 ): void {
     const ownerIdx = indexOfGeneral(state, owner)
     const sourceIdx = indexOfGeneral(state, source)
-    const extra = { ganglieMouOwnerIndex: ownerIdx, ganglieMouSourceIndex: sourceIdx }
+    const extra = { xiahoudun_ganglie_mouOwnerIndex: ownerIdx, xiahoudun_ganglie_mouSourceIndex: sourceIdx }
     if (who === owner) {
         askPickCard(state, owner, 'xiahoudun_mou_ganglie', '刚烈', '弃置你的一张牌',
             { count: 1, mode: 'discard', extra })

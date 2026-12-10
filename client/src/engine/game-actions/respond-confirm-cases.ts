@@ -71,35 +71,35 @@ import { handleDodgeResponse, handleDodgeSucceeded, dodgeDeclineWeight, isCardUs
 import { AUTO_EXECUTE_HANDLERS, initAutoExecute, registerAutoExecute } from './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
 import {
-    initNewBrawlSkills, maybeCangzhuoNullify, maybeCaoshuangShanzhuanEnd, maybeKuangbiUse,
+    initWangyunZuSkills, maybeCangzhuoNullify, maybeCaoshuangShanzhuanEnd, maybeKuangbiUse,
     maybeMingjieEndUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie,
     maybeZhujunShanFendi, maybeWangaiQinliEnd, maybeWangguanMiaoyanResolve, maybeZhujunCuipo,
-} from './new-brawl-skills'
+} from './wangyun-zu-skills'
 import {
-    initBrawl2Skills, maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu,
-} from './brawl2-skills'
+    initHuanjieSkills, maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu,
+} from './huanjie-skills'
 import {
-    initBrawl3Skills, maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui,
+    initLiujinliupeiSkills, maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui,
     maybeZhurongSpTanluanNegated,
-} from './brawl3-skills'
+} from './liujinliupei-skills'
 import {
     applyPindiChain, maybeCaoyingLingrenUse, maybeXingshangOnDeath, noteYanyuSlashLost,
-} from './brawl4-skills'
+} from './caoying-skills'
 import {
-    applyQiangwuOnSlash, initBrawl5Skills, maybeMachaoSpZhuiji, maybeShichouResolved,
+    applyQiangwuOnSlash, initZhangheXingSkills, maybeMachaoSpZhuiji, maybeShichouResolved,
     maybeXujingBoming, maybeXujingEjian, maybeXujingEjianLoss, maybeZhangliaoXingWeifeng, sweepXujingEjianLoss,
     noteShichouSlash, triggerBinglueDiscard, triggerZhangxingcaiShenxian,
-} from './brawl5-skills'
+} from './zhanghe-xing-skills'
 import {
     initXujingShangyu, maybeXujingShangyuPass, noteXujingSpCaixiaCardUsed,
-} from './brawl6-skills'
-import { initWangyuanjiSkills } from './brawl8-skills'
-import { initBrawl9Skills } from './brawl9-skills'
+} from './xujing-sp-skills'
+import { initWangyuanjiSkills } from './wangyuanji-skills'
+import { initZhangliaoMouSkills } from './zhangliao-mou-skills'
 import { initClassicExtraSkills } from './classic-extra-skills'
 import { finishDrawPhaseTail, runDrawPhase } from '../turn-phase-flow'
 import './skill-packs-load'
-import { wanshaSpAllowsSlash, wanshaSpConvertsCard } from './brawl12-skills'
-import { maybeCongfeng, maybeDinganNameUsed } from './brawl13-skills'
+import { wanshaSpAllowsSlash, wanshaSpConvertsCard } from './jiaxu-sp-skills'
+import { maybeCongfeng, maybeDinganNameUsed } from './xunyu-zu-luxun-skills'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
@@ -112,27 +112,27 @@ import { initXingganningSkills, syncJinfanLing } from './xingganning-skills'
 import { initXiahourongSkills } from './xiahourong-skills'
 import { initCaomaoSpSkills, syncQianlongCardGains } from './caomao-sp-skills'
 import { initShenpeiSkills } from './shenpei-skills'
-import { initBrawl15Skills, maybeBuzhiHongde, maybeCangxinPrevent, maybeZhandingHit } from './brawl15-skills'
-import { applyHuoshou, maybeLiubaZhubi, maybeLiubaLiuzhuanCapture } from './brawl16-skills'
-import { initBrawl17Skills, noteHandEmptied, recordYujinRestriction } from './brawl17-skills'
-import { zhangyuPreventDamage } from './brawl18-skills'
-import { initBrawl19Skills } from './brawl19-skills'
-import { initBrawl20Skills } from './brawl20-skills'
-import { initBrawl21Skills, maybeGuanhaiYouqueHit } from './brawl21-skills'
+import { initBuzhiSkills, maybeBuzhiHongde, maybeCangxinPrevent, maybeZhandingHit } from './buzhi-skills'
+import { applyHuoshou, maybeLiubaZhubi, maybeLiubaLiuzhuanCapture } from './weizi-skills'
+import { initLuxunMouSkills, noteHandEmptied, recordYujinRestriction } from './luxun-mou-skills'
+import { zhangyuPreventDamage } from './zhangyu-skills'
+import { initZhaoyunJieSkills } from './zhaoyun-jie-skills'
+import { initWangchenZuSkills } from './wangchen-zu-skills'
+import { initGuanhaiSkills, maybeGuanhaiYouqueHit } from './guanhai-skills'
 import {
-    guanyuSpSlashFree, guanyuSpYijuePrevent, initBrawl22Skills, maybeGuanyuSpWushengResolved,
-} from './brawl22-skills'
-import { initBrawl23Skills, maybeFuzhenResolved } from './brawl23-skills'
-import { initBrawl26Skills, setJudgeRunner, tianduTrickCandidates } from './brawl26-skills'
+    guanyuSpSlashFree, guanyuSpYijuePrevent, initGuanyuSpSkills, maybeGuanyuSpWushengResolved,
+} from './guanyu-sp-skills'
+import { initWenyangSpSkills, maybeFuzhenResolved } from './wenyang-sp-skills'
+import { initGuojiaMouSkills, setJudgeRunner, tianduTrickCandidates } from './guojia-mou-skills'
 import {
-    huanshiDamageBonus, huanshiWineBlocked, initBrawl24Skills, maybeHuanshiMission,
+    huanshiDamageBonus, huanshiWineBlocked, initZhujiSkills, maybeHuanshiMission,
     maybeJiezhuResolved, noteHuanshiSlash,
-} from './brawl24-skills'
+} from './zhuji-skills'
 import { noteCardTargets } from './target-registry'
 import {
-    initBrawl10Skills, applyChenqunShiFaenExtra, maybeChenqunShiFaen,
+    initSunquanZhiSkills, applyChenqunShiFaenExtra, maybeChenqunShiFaen,
     maybeLiwanLiandui, chengfanNoLimit, triggerChenqunSpFaen,
-} from './brawl10-skills'
+} from './sunquan-zhi-skills'
 // 选项类技能的第二阶段处理器在 ./options；依赖由这个模块注入，保持 index → options 单向
 import { createOptionHandlers } from './options'
 import { triggerBifaTurnStart } from './responses/card-advantage'
@@ -202,7 +202,7 @@ import { kongchengBlocksTarget } from '../target-predicates'
 export function confirmCaseSunceJiangJie({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const jjId = ctx.jiangJieCardId as string | undefined
+    const jjId = ctx.sunce_jiang_jieCardId as string | undefined
     const jjIdx = jjId ? state.discard.findIndex(c => c.id === jjId) : -1
     if (jjIdx < 0) {
         addLog(state, "【激昂】的牌已不在弃牌堆")
@@ -222,7 +222,7 @@ export function confirmCaseSunceJiangJie({
             context: {
                 skillId: "sunce_jiang_jie_gain",
                 autoExecute: true,
-                jiangJieCardId: jjCard.id,
+                sunce_jiang_jieCardId: jjCard.id,
             },
         })
     }
@@ -234,7 +234,7 @@ export function confirmCaseHanhaoshihuanShenduan({
 }: ConfirmCaseArgs): { error: string } | void {
     const sdSelfIdx = state.generals.indexOf(targetGeneral);
     const sdCandidates = state.generals.map((g, i) => ({ g, i })).filter(({ g, i }) => g.alive && i !== sdSelfIdx).map(({ i }) => i);
-    if (!state.discard.some((c) => c.id === ctx.shenduanCardId)) {
+    if (!state.discard.some((c) => c.id === ctx.hanhaoshihuan_shenduan_cardId)) {
         addLog(state, "【慎断】的牌已不在弃牌堆");
         return;
     }
@@ -250,7 +250,7 @@ export function confirmCaseHanhaoshihuanShenduan({
             skillName: "慎断",
             description: "选择一名角色，将【兵粮寸断】置入其判定区",
             candidateIndices: sdCandidates,
-            shenduanCardId: ctx.shenduanCardId
+            hanhaoshihuan_shenduan_cardId: ctx.hanhaoshihuan_shenduan_cardId
         }
     });
     return;
@@ -259,7 +259,7 @@ export function confirmCaseHanhaoshihuanShenduan({
 export function confirmCaseHanhaoshihuanYonglue({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    resolveYonglueAttack(state, ctx.yonglueOwnerIndex ?? -1, ctx.yonglueTargetIndex ?? -1);
+    resolveYonglueAttack(state, ctx.hanhaoshihuan_yonglue_ownerIndex ?? -1, ctx.hanhaoshihuan_yonglue_targetIndex ?? -1);
     if (!state.pendingResponseQueue.some((p) => p.context?.skillId === "hanhaoshihuan_yonglue")) {
         startJudgePhase(state);
     }
@@ -269,7 +269,7 @@ export function confirmCaseHanhaoshihuanYonglue({
 export function confirmCaseZhaoyunShanZhendanDraw({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const zdCount = ctx.zhendanDrawCount ?? 1;
+    const zdCount = ctx.zhaoyun_shan_zhendan_drawCount ?? 1;
     const zdDrawn = drawForGeneral(state, targetGeneral, zdCount);
     targetGeneral.hand.push(...zdDrawn);
     targetGeneral.zhendanDisabledRound = state.roundState?.roundNumber ?? 0;
@@ -292,7 +292,7 @@ export function confirmCaseZhaoyunShanLonglin({
                 ...targetGeneral.hand.map(c => c.id),
                 ...equipCardsOf(targetGeneral).map(c => c.id),
             ],
-            extra: { longlinUserIndex: ctx.longlinUserIndex, attackCardId: ctx.attackCardId },
+            extra: { zhaoyun_shan_longlin_userIndex: ctx.zhaoyun_shan_longlin_userIndex, attackCardId: ctx.attackCardId },
         }
     );
     return;
@@ -301,7 +301,7 @@ export function confirmCaseZhaoyunShanLonglin({
 export function confirmCaseZhaoyunShanLonglinDuel({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const llUser = state.generals[ctx.longlinUserIndex ?? -1];
+    const llUser = state.generals[ctx.zhaoyun_shan_longlin_userIndex ?? -1];
     if (llUser?.alive) {
         // 「只能指定自己为目标」在因这张【决斗】受到伤害后才施加给受伤的一方
         useVirtualDuel(state, llUser, state.generals.indexOf(targetGeneral), "龙临", false, true);
@@ -318,7 +318,7 @@ export function confirmCaseCaoangKangkai({
         ...targetGeneral.hand.map((c) => c.id),
         ...Object.values(targetGeneral.equip).filter(Boolean).map((c) => c.id)
     ];
-    const kkTarget = state.generals[ctx.kangkaiTargetIndex ?? -1];
+    const kkTarget = state.generals[ctx.caoang_kangkai_targetIndex ?? -1];
     if (!kkTarget || kkPromptIds.length === 0) return;
     askPickCard(
         state,
@@ -326,7 +326,7 @@ export function confirmCaseCaoangKangkai({
         "caoang_kangkai",
         "慷忾",
         `选择一张牌交给【${getGeneralName(kkTarget)}】并展示`,
-        { count: 1, mode: "kangkai", candidateCardIds: kkPromptIds, extra: { kangkaiTargetIndex: ctx.kangkaiTargetIndex } }
+        { count: 1, mode: "kangkai", candidateCardIds: kkPromptIds, extra: { caoang_kangkai_targetIndex: ctx.caoang_kangkai_targetIndex } }
     );
     return;
 }
@@ -334,7 +334,7 @@ export function confirmCaseCaoangKangkai({
 export function confirmCaseCaoangKangkaiUse({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const kuCard = targetGeneral.hand.find((c) => c.id === ctx.kangkaiEquipId);
+    const kuCard = targetGeneral.hand.find((c) => c.id === ctx.caoang_kangkai_equipId);
     if (!kuCard || kuCard.category !== CardCategory.EQUIPMENT || !kuCard.equipSlot) return;
     targetGeneral.hand.splice(targetGeneral.hand.indexOf(kuCard), 1);
     const kuOld = targetGeneral.equip[kuCard.equipSlot];
@@ -360,7 +360,7 @@ export function confirmCaseQinmiJianzheng({
         "谏征",
         "将一张手牌置于牌堆顶，取消此【杀】的所有目标",
         { count: 1, mode: "topdeck", extra: {
-            jianzhengAttackerIndex: ctx.jianzhengAttackerIndex,
+            qinmi_jianzheng_attackerIndex: ctx.qinmi_jianzheng_attackerIndex,
             attackCardId: ctx.attackCardId,
             attackCard: ctx.attackCard
         } }
@@ -371,11 +371,11 @@ export function confirmCaseQinmiJianzheng({
 export function confirmCaseQinmiZhuanduiAtk({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const qzAtkTarget = state.generals[ctx.zhuanDuiTargetIndex ?? -1];
+    const qzAtkTarget = state.generals[ctx.qinmi_zhuandui_duiTargetIndex ?? -1];
     if (qzAtkTarget?.alive && targetGeneral.hand.length > 0 && qzAtkTarget.hand.length > 0) {
         pindianStart(state, targetGeneral, qzAtkTarget, "qinmi_zhuandui_atk", "专对", {
             attackCardId: ctx.attackCardId,
-            targetIndex: ctx.zhuanDuiTargetIndex,
+            targetIndex: ctx.qinmi_zhuandui_duiTargetIndex,
             attackerIndex: state.generals.indexOf(targetGeneral)
         });
     }
@@ -385,12 +385,12 @@ export function confirmCaseQinmiZhuanduiAtk({
 export function confirmCaseQinmiZhuanduiDef({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const qzAtk = state.generals[ctx.zhuanDuiAttackerIndex ?? -1];
+    const qzAtk = state.generals[ctx.qinmi_zhuandui_duiAttackerIndex ?? -1];
     if (qzAtk?.alive && targetGeneral.hand.length > 0 && qzAtk.hand.length > 0) {
         pindianStart(state, targetGeneral, qzAtk, "qinmi_zhuandui_def", "专对", {
             attackCardId: ctx.attackCardId,
-            targetIndex: ctx.zhuanDuiTargetIndex,
-            attackerIndex: ctx.zhuanDuiAttackerIndex
+            targetIndex: ctx.qinmi_zhuandui_duiTargetIndex,
+            attackerIndex: ctx.qinmi_zhuandui_duiAttackerIndex
         });
     }
     return;
@@ -440,7 +440,7 @@ export function confirmCaseDoudizhuFeiyang({
 export function confirmCaseXunyuJieming({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const jmIdx = (ctx.jiemingCandidates ?? []).filter((i) => state.generals[i]?.alive);
+    const jmIdx = (ctx.xunyu_jieming_candidates ?? []).filter((i) => state.generals[i]?.alive);
     if (jmIdx.length === 0) return;
     const jmMode = action === 'mode2' ? 2 : 1;
     const jmSelfIdx = state.generals.indexOf(targetGeneral);
@@ -458,7 +458,7 @@ export function confirmCaseXunyuJieming({
                 ? "选择一名角色：其摸两张牌，然后若其手牌数小于体力上限，你可以摸一张牌"
                 : "选择一名角色：其摸X张牌，然后将手牌弃置至X张（X为其体力上限，至多5）",
             candidateIndices: jmIdx,
-            jiemingMode: jmMode,
+            xunyu_jieming_mode: jmMode,
         }
     });
     return;
@@ -476,10 +476,10 @@ export function confirmCaseXunyuJiemingDraw({
 export function confirmCaseWujingHeji({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const hjTargetIdx = ctx.hejiTargetIndex as number;
+    const hjTargetIdx = ctx.wujing_heji_targetIndex as number;
     const hjTarget = state.generals[hjTargetIdx];
     if (!hjTarget?.alive) return;
-    const hjIds = ((ctx.hejiCardIds as string[]) ?? [])
+    const hjIds = ((ctx.wujing_heji_cardIds as string[]) ?? [])
         .filter((id) => targetGeneral.hand.some((c) => c.id === id));
     if (hjIds.length === 0) return;
     state.pendingResponseQueue.unshift({
@@ -489,7 +489,7 @@ export function confirmCaseWujingHeji({
             skillId: 'wujing_heji', skillName: '合击', count: 1, mode: 'use',
             description: `选择一张【杀】或【决斗】对【${getGeneralName(hjTarget)}】使用（无距离与次数限制）`,
             candidateCardIds: hjIds,
-            hejiTargetIndex: hjTargetIdx,
+            wujing_heji_targetIndex: hjTargetIdx,
         },
     });
     return;
@@ -498,7 +498,7 @@ export function confirmCaseWujingHeji({
 export function confirmCaseChenqunFaen({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const faenTarget = state.generals[ctx.faenTargetIndex ?? -1];
+    const faenTarget = state.generals[ctx.chenqun_faen_targetIndex ?? -1];
     if (faenTarget?.alive) {
         const feDrawn = drawForGeneral(state, faenTarget, 1);
         faenTarget.hand.push(...feDrawn);
@@ -539,7 +539,7 @@ export function confirmCaseXiahouyuanShebian({
 export function confirmCaseZhurongLierend({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const lrOpponent = state.generals[ctx.lierendTargetIndex ?? -1];
+    const lrOpponent = state.generals[ctx.zhurong_lierend_targetIndex ?? -1];
     if (lrOpponent?.alive) autoPindian(state, targetGeneral, lrOpponent, "zhurong_lierend", "烈刃");
     return;
 }
@@ -740,7 +740,7 @@ export function confirmCaseLusuHaoshi({
                     description: `选择手牌最少的一名其他角色，交给其${giveCount}张手牌`,
                     candidateIndices: candidates,
                     haoshiCount: giveCount,
-                    haoshiSkipAction: ctx.skipAction,
+                    lusu_jie_haoshi_skipAction: ctx.skipAction,
                     mandatory: true,
                 },
             });
@@ -752,8 +752,8 @@ export function confirmCaseLusuHaoshi({
                 {
                     count: giveCount, mode: 'give',
                     extra: {
-                        haoshiReceiverIndex: candidates[0],
-                        haoshiSkipAction: ctx.skipAction,
+                        lusu_jie_haoshi_receiverIndex: candidates[0],
+                        lusu_jie_haoshi_skipAction: ctx.skipAction,
                         exactCount: true,
                     },
                 });
@@ -835,7 +835,7 @@ export function confirmCaseGuojiaYiji({
             type: ResponseType.SKILL_YIJI_DISTRIBUTE,
             targetGeneralIndex: state.generals.indexOf(targetGeneral),
             context: {
-                yijiCardIds: yijiCards.map((c) => c.id),
+                guojia_yiji_cardIds: yijiCards.map((c) => c.id),
                 remaining: yijiCards.length,
                 ...(anyHand ? { guojia_yiji_anyHand: true } : {}),
             }
@@ -1121,7 +1121,7 @@ export function confirmCaseWangjiQizhi({
         type: ResponseType.SKILL_QIZHI_TARGET,
         targetGeneralIndex: state.generals.indexOf(targetGeneral),
         context: {
-            candidateIndices: ctx.qizhiCandidates ?? [],
+            candidateIndices: ctx.wangji_qizhi_candidates ?? [],
             description: "选择弃置一名非目标角色的一张牌"
         }
     });
@@ -1154,7 +1154,7 @@ export function confirmCaseWangjiJinqu({
 export function confirmCaseLuxunJieLianying({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const max = Math.max(1, ctx.lianyingMax ?? 1);
+    const max = Math.max(1, ctx.luxun_jie_lianying_max ?? 1);
     const picked = (data.targetIndices ?? [])
         .map((i) => state.generals[i])
         .filter((g): g is GeneralInstance => !!g?.alive)
@@ -1165,14 +1165,14 @@ export function confirmCaseLuxunJieLianying({
         g.hand.push(...drawn);
     }
     addLog(state, `【${name}】发动【连营】，${targets.map((g) => `【${getGeneralName(g)}】`).join("")}各摸一张牌`);
-    if (ctx.lianyingDiscardPhase) finishTurn(state);
+    if (ctx.luxun_jie_lianying_discardPhase) finishTurn(state);
     return;
 }
 
 export function confirmCaseHuangquanJianji({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const jjCardId = ctx.jianjiCardId;
+    const jjCardId = ctx.huangquan_jianji_cardId;
     const jjCard = targetGeneral.hand.find((c) => c.id === jjCardId);
     if (!jjCard) return;
     if (ctx.huangquan_jianji_canSlash) {
@@ -1186,7 +1186,7 @@ export function confirmCaseHuangquanJianji({
                     skillId: "huangquan_jianji",
                     skillName: "谏计",
                     candidateIndices: candidates,
-                    jianjiCardId: jjCard.id
+                    huangquan_jianji_cardId: jjCard.id
                 }
             });
             return;
@@ -1240,7 +1240,7 @@ export function confirmCaseTaishiciHanzhan({
 export function confirmCaseTaishiciHanzhanGain({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const hzId = ctx.hanzhanCardId;
+    const hzId = ctx.taishici_hanzhan_cardId;
     const hzIdx = state.discard.findIndex((c) => c.id === hzId);
     if (hzIdx >= 0) {
         const hzCard = state.discard.splice(hzIdx, 1)[0];
@@ -1268,7 +1268,7 @@ export function confirmCaseDengaiTuntian({
 }: ConfirmCaseArgs): { error: string } | void {
     resolveTuntian(state, targetGeneral);
     // 弃牌阶段里弃【杀】触发的屯田：判定完要回到弃牌阶段收尾，否则留在「还需弃 0 张」的死局
-    if (ctx.tuntianDiscardPhase) finishDiscardPhaseIfSettled(state);
+    if (ctx.dengai_tuntian_discardPhase) finishDiscardPhaseIfSettled(state);
     return;
 }
 
@@ -1375,7 +1375,7 @@ export function confirmCaseXunyouZhiyu({
                 count: 1,
                 description: "智愚：弃置一张手牌",
                 xunyou_jie_zhiyu_allSame: allSame,
-                zhiyuOwnerIndex: state.generals.indexOf(targetGeneral)
+                xunyou_zhiyu_ownerIndex: state.generals.indexOf(targetGeneral)
             }
         });
     }
@@ -1500,9 +1500,9 @@ export function finishFenweiExtraSettle(
     ctx: Record<string, unknown>,
     negated: number[],
 ): void {
-    const all = (ctx.ganning_jie_fenwei_allIndices as number[] | undefined) ?? (ctx.fenweiCandidates as number[] | undefined) ?? []
+    const all = (ctx.ganning_jie_fenwei_allIndices as number[] | undefined) ?? (ctx.ganning_jie_fenwei_candidates as number[] | undefined) ?? []
     const rest = all.filter((i) => !negated.includes(i) && state.generals[i]?.alive)
-    const srcIdx = (ctx.fenweiSourceIndex as number | undefined) ?? -1
+    const srcIdx = (ctx.ganning_jie_fenwei_sourceIndex as number | undefined) ?? -1
     const src = state.generals[srcIdx]
     if (!src?.alive || rest.length === 0) return
     addLog(state, `【${getGeneralName(owner)}】【奋威】：${rest.map((i) => `【${getGeneralName(state.generals[i])}】`).join('')}在该牌结算后再结算一次`)
@@ -1514,7 +1514,7 @@ export function finishFenweiExtraSettle(
                 autoExecute: true,
                 skillId: 'extra_target_use',
                 skillName: '奋威',
-                extraCardId: ctx.fenweiCardId as string,
+                extraCardId: ctx.ganning_jie_fenwei_cardId as string,
                 extraSourceIndex: srcIdx,
                 extraTargetIndex: idx,
             },
@@ -1525,10 +1525,10 @@ export function finishFenweiExtraSettle(
 export function confirmCaseGanningJieFenwei({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const fenweiCandidates = (ctx.fenweiCandidates as number[] | undefined) ?? []
-    const negated = (ctx.fenweiNegated as number[] | undefined) ?? []
-    const fenweiCard = ctx.fenweiCardId as string
-    const fenweiSource = (ctx.fenweiSourceIndex as number | undefined) ?? -1
+    const ganning_jie_fenwei_candidates = (ctx.ganning_jie_fenwei_candidates as number[] | undefined) ?? []
+    const negated = (ctx.ganning_jie_fenwei_negated as number[] | undefined) ?? []
+    const fenweiCard = ctx.ganning_jie_fenwei_cardId as string
+    const fenweiSource = (ctx.ganning_jie_fenwei_sourceIndex as number | undefined) ?? -1
 
     // 放弃：第一次询问之前放弃就是不发动；已经选过目标后的「结束」才补算其余目标
     if (action === 'decline') {
@@ -1538,8 +1538,8 @@ export function confirmCaseGanningJieFenwei({
 
     if (action === 'allFriendly') {
         targetGeneral.fenweiUsed = true
-        const friends = fenweiCandidates
-        const left = applyFenweiAllFriends(state, targetGeneral, fenweiCandidates, fenweiTrickNameOf(ctx), fenweiCard)
+        const friends = ganning_jie_fenwei_candidates
+        const left = applyFenweiAllFriends(state, targetGeneral, ganning_jie_fenwei_candidates, fenweiTrickNameOf(ctx), fenweiCard)
         const nextNegated = [...negated, ...friends]
         if (left.length > 0) {
             state.pendingResponseQueue.unshift({
@@ -1550,12 +1550,12 @@ export function confirmCaseGanningJieFenwei({
                     skillName: '奋威',
                     description: '可继续令此牌对其他目标无效，或结束',
                     options: fenweiOptions(state, targetGeneral, left, true),
-                    fenweiCardId: ctx.fenweiCardId,
-                    fenweiTrickName: ctx.fenweiTrickName,
-                    fenweiCandidates: left,
+                    ganning_jie_fenwei_cardId: ctx.ganning_jie_fenwei_cardId,
+                    ganning_jie_fenwei_trickName: ctx.ganning_jie_fenwei_trickName,
+                    ganning_jie_fenwei_candidates: left,
                     ganning_jie_fenwei_allIndices: ctx.ganning_jie_fenwei_allIndices,
-                    fenweiNegated: nextNegated,
-                    fenweiSourceIndex: fenweiSource,
+                    ganning_jie_fenwei_negated: nextNegated,
+                    ganning_jie_fenwei_sourceIndex: fenweiSource,
                 },
             })
         } else {
@@ -1565,12 +1565,12 @@ export function confirmCaseGanningJieFenwei({
     }
     const chosenIdx = action ? Number(action) : undefined
     if (chosenIdx === undefined || Number.isNaN(chosenIdx)) return
-    if (!fenweiCandidates.includes(chosenIdx)) return
+    if (!ganning_jie_fenwei_candidates.includes(chosenIdx)) return
     targetGeneral.fenweiUsed = true
     applyFenweiNegate(state, chosenIdx, fenweiTrickNameOf(ctx), fenweiCard)
     addLog(state, `【${name}】发动【奋威】，令【${getGeneralName(state.generals[chosenIdx])}】不受该锦囊影响`)
     negated.push(chosenIdx)
-    const remaining = fenweiCandidates.filter(i => i !== chosenIdx)
+    const remaining = ganning_jie_fenwei_candidates.filter(i => i !== chosenIdx)
     if (remaining.length > 0) {
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -1580,12 +1580,12 @@ export function confirmCaseGanningJieFenwei({
                 skillName: '奋威',
                 description: '可继续令此牌对其他目标无效，或结束',
                 options: fenweiOptions(state, targetGeneral, remaining, true),
-                fenweiCardId: ctx.fenweiCardId,
-                fenweiTrickName: ctx.fenweiTrickName,
-                fenweiCandidates: remaining,
+                ganning_jie_fenwei_cardId: ctx.ganning_jie_fenwei_cardId,
+                ganning_jie_fenwei_trickName: ctx.ganning_jie_fenwei_trickName,
+                ganning_jie_fenwei_candidates: remaining,
                 ganning_jie_fenwei_allIndices: ctx.ganning_jie_fenwei_allIndices,
-                fenweiNegated: negated,
-                fenweiSourceIndex: fenweiSource,
+                ganning_jie_fenwei_negated: negated,
+                ganning_jie_fenwei_sourceIndex: fenweiSource,
             },
         })
     } else {
@@ -1596,13 +1596,13 @@ export function confirmCaseGanningJieFenwei({
 
 /** 奋威的锦囊牌名（上下文里读，缺省为空串） */
 function fenweiTrickNameOf(ctx: Record<string, unknown>): string {
-    return String(ctx.fenweiTrickName ?? '')
+    return String(ctx.ganning_jie_fenwei_trickName ?? '')
 }
 
 export function confirmCaseXuyouShicai({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const shicaiId = ctx.shicaiCardId;
+    const shicaiId = ctx.xuyou_shicai_cardId;
     let shicaiCard: Card | undefined;
     if (shicaiId) {
         const shicaiIdx = state.discard.findIndex((c) => c.id === shicaiId);
@@ -1649,7 +1649,7 @@ export function confirmCaseLujiZhenglun({
 export function confirmCaseXiahoushiQiaoshi({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const qsPartner = state.generals[ctx.qiaoshiPartnerIndex ?? -1];
+    const qsPartner = state.generals[ctx.xiahoushi_qiaoshi_partnerIndex ?? -1];
     const qsFirst = drawForGeneral(state, targetGeneral, 1);
     targetGeneral.hand.push(...qsFirst);
     if (qsPartner?.alive && qsPartner !== targetGeneral) {
@@ -1669,7 +1669,7 @@ export function confirmCaseXiahoushiQiaoshi({
 export function confirmCaseMasuZhiman({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const zhimanVictimIdx = ctx.zhimanTargetIndex;
+    const zhimanVictimIdx = ctx.masu_zhiman_targetIndex;
     const zhimanVictim = state.generals[zhimanVictimIdx ?? -1];
     if (zhimanVictim?.alive && hasCardInArea(zhimanVictim)) {
         addLog(state, `【${name}】发动【制蛮】，防止伤害并获得其一张牌`);
@@ -1732,7 +1732,7 @@ export function confirmCaseYuejinXiaoguo({
             mode: "discard",
             count: 1,
             candidateCardIds: ctx.candidateCardIds,
-            xiaoguoTargetIndex: ctx.xiaoguoTargetIndex,
+            yuejin_xiaoguo_targetIndex: ctx.yuejin_xiaoguo_targetIndex,
             yuejin_xiaoguo_areaPick: ctx.yuejin_xiaoguo_areaPick,
             allowEquip: ctx.yuejin_xiaoguo_areaPick ? true : undefined,
             description: ctx.yuejin_xiaoguo_areaPick ? "选择一张牌弃置" : "选择一张手牌弃置"
@@ -1764,7 +1764,7 @@ export function confirmCaseZhangheSpZhouxuan({
         continueAfterZhouxuan(state);
         return;
     }
-    const zxMax = Math.max(1, ctx.zhouxuanMax ?? 1);
+    const zxMax = Math.max(1, ctx.zhanghe_sp_zhouxuan_max ?? 1);
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: state.generals.indexOf(targetGeneral),
@@ -1789,7 +1789,7 @@ export function confirmCaseZumaoYinbing({
         enterDiscardPhaseOrSkip(state, targetGeneral);
         return;
     }
-    const maxCards = Math.max(1, ctx.yinbingMax ?? 1);
+    const maxCards = Math.max(1, ctx.zumao_yinbing_max ?? 1);
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: state.generals.indexOf(targetGeneral),
@@ -1840,9 +1840,9 @@ export function confirmCaseLidianXunxun({
 export function confirmCaseLingtongXuanfeng({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const candidates = ctx.xuanfengCandidates ?? [];
+    const candidates = ctx.lingtong_xuanfeng_candidates ?? [];
     if (candidates.length === 0) {
-        if (ctx.xuanfengDiscardPhase && state.pendingResponseQueue.length === 0) finishTurn(state);
+        if (ctx.lingtong_xuanfeng_discardPhase && state.pendingResponseQueue.length === 0) finishTurn(state);
         return;
     }
     state.pendingResponseQueue.unshift({
@@ -1854,7 +1854,7 @@ export function confirmCaseLingtongXuanfeng({
             description: "选择一名其他角色弃置其一张牌",
             candidateIndices: candidates,
             remaining: 2,
-            xuanfengDiscardPhase: ctx.xuanfengDiscardPhase
+            lingtong_xuanfeng_discardPhase: ctx.lingtong_xuanfeng_discardPhase
         }
     });
     return;
@@ -1864,7 +1864,7 @@ export function confirmCasePangdeJianchu({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
     const jcCtx = ctx;
-    const jcTargetIdx = jcCtx.jianchuTargetIndex;
+    const jcTargetIdx = jcCtx.pangde_jianchu_targetIndex;
     const jcTarget = state.generals[jcTargetIdx ?? -1];
     if (!jcTarget?.alive) return;
     state.pendingResponseQueue.unshift({
@@ -1887,8 +1887,8 @@ export function confirmCaseCaifurenXianzhou({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
     const xzCtx = ctx;
-    const xzUser = state.generals[xzCtx.xianzhouUserIndex ?? -1];
-    const x = xzCtx.xianzhouCount;
+    const xzUser = state.generals[xzCtx.caifuren_xianzhou_userIndex ?? -1];
+    const x = xzCtx.caifuren_xianzhou_count;
     if (xzUser) {
         recoverHp(state, xzUser, x ?? 0);
         addLog(state, `【${name}】选择令【${getGeneralName(xzUser)}】回复 ${x} 点体力（献州）`);
@@ -1901,7 +1901,7 @@ export function confirmCaseYuejinXiaoguoApply({
 }: ConfirmCaseArgs): { error: string } | void {
     const xgCtx = ctx;
     const src = state.generals[xgCtx.xiaoguoSourceIndex ?? -1];
-    const tgt = state.generals[xgCtx.xiaoguoTargetIndex ?? -1];
+    const tgt = state.generals[xgCtx.yuejin_xiaoguo_targetIndex ?? -1];
     if (tgt?.alive) dealDamage(state, src ?? null, tgt, 1);
     return;
 }
@@ -1910,13 +1910,13 @@ export function confirmCaseChengongMingce({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
     const mingceCtx = ctx;
-    const slashTargetIdx = mingceCtx.mingceSlashTargetIndex;
+    const slashTargetIdx = mingceCtx.chengong_mingce_slashTargetIndex;
     const slashTarget = (slashTargetIdx ?? -1) >= 0 ? state.generals[slashTargetIdx ?? -1] : undefined;
     const canSlash = action === "mingce_slash" && !!slashTarget?.alive && !isZhichiImmune(state, slashTarget);
-    const mingceOwner = state.generals[mingceCtx.mingceFromIndex as number];
+    const mingceOwner = state.generals[mingceCtx.chengong_mingce_fromIndex as number];
     // 明策②（界陈宫）：造成伤害后陈宫与受牌者各摸一张
     const mingceJieOwnerIndex = mingceOwner?.generalId === 'chengong_jie'
-        ? (mingceCtx.mingceFromIndex as number) : -1;
+        ? (mingceCtx.chengong_mingce_fromIndex as number) : -1;
     if (canSlash && slashTarget && slashTargetIdx !== undefined) {
         addLog(state, `【${name}】选择视为对【${getGeneralName(slashTarget)}】使用一张【杀】（明策）`);
         state.pendingResponseQueue.unshift({
@@ -2014,7 +2014,7 @@ export function confirmCaseZhugejinJieHongyuan({
 }: ConfirmCaseArgs): { error: string } | void {
     state.pendingResponseQueue.shift()
     if (action !== 'confirm') return
-    const hyCandidates = (ctx.hongyuanCandidates as number[]) ?? []
+    const hyCandidates = (ctx.zhugejin_hongyuan_candidates as number[]) ?? []
     if (hyCandidates.length === 0) return
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -2058,7 +2058,7 @@ export function confirmCaseXiaoqiaoTianxiang({
     const others = state.generals.filter(g => g.alive && g !== targetGeneral)
     const txCardId = ((data.cardIds as string[] | undefined)?.[0]) ?? data.cardId
     const hurtNormally = () => dealDamage(state, atk, targetGeneral, dmgAmount, txCtx.damageCardId,
-        txCtx.tianxiangResumeOpts ?? { skipArmor: true, skipTianxiang: true })
+        txCtx.xiaoqiao_tianxiang_resumeOpts ?? { skipArmor: true, skipTianxiang: true })
 
     if (isJie && !txCardId) {
         const pool = [...targetGeneral.hand,
@@ -2080,10 +2080,10 @@ export function confirmCaseXiaoqiaoTianxiang({
                 mode: 'discard',
                 allowEquip: true,
                 candidateCardIds: pool,
-                tianxiangDamageAmount: dmgAmount,
-                tianxiangAttackerIndex: atkIdx,
-                tianxiangDamageCardId: txCtx.damageCardId,
-                tianxiangResumeOpts: txCtx.tianxiangResumeOpts,
+                xiaoqiao_tianxiang_damageAmount: dmgAmount,
+                xiaoqiao_tianxiang_attackerIndex: atkIdx,
+                xiaoqiao_tianxiang_damageCardId: txCtx.damageCardId,
+                xiaoqiao_tianxiang_resumeOpts: txCtx.xiaoqiao_tianxiang_resumeOpts,
             },
         })
         return
@@ -2144,8 +2144,8 @@ export function confirmCaseFazhengJieXuanhuo({
             skillId: 'fazheng_jie_xuanhuo', skillName: '眩惑',
             description: '选择一名其他角色，将两张手牌交给其',
             candidateIndices: others,
-            xuanhuoStage: 'give',
-            xuanhuoSkipAction: skipAction,
+            fazheng_jie_xuanhuo_stage: 'give',
+            fazheng_jie_xuanhuo_skipAction: skipAction,
         },
     })
 }
@@ -2452,7 +2452,7 @@ export function confirmCaseXuezongJiexun({
 export function confirmCaseZhoufeiLiangyinOut({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const helper = state.generals[ctx.liangyinHelperIndex as number]
+    const helper = state.generals[ctx.zhoufei_liangyin_helperIndex as number]
     if (helper?.alive) {
         const drawn = drawCards(state, 1)
         helper.hand.push(...drawn)
@@ -2465,7 +2465,7 @@ export function confirmCaseZhoufeiLiangyinOut({
 export function confirmCaseZhoufeiLiangyinIn({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const victim = state.generals[ctx.liangyinVictimIndex as number]
+    const victim = state.generals[ctx.zhoufei_liangyin_victimIndex as number]
     const vCard = victim ? discardRandomHandCardOf(state, targetGeneral, victim) : undefined
     if (vCard) addLog(state, `【${name}】发动【良姻】，【${getGeneralName(victim)}】弃置${cardFullName(vCard)}`)
     targetGeneral.skillsUsedThisTurn.push('zhoufei_liangyin_in')
@@ -2475,8 +2475,8 @@ export function confirmCaseZhoufeiLiangyinIn({
 export function confirmCaseXiahoudunQingjian({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const cid = ctx.qingjianCardId as string
-    const idx = ctx.qingjianTargetIndex as number
+    const cid = ctx.xiahoudun_qingjian_cardId as string
+    const idx = ctx.xiahoudun_qingjian_targetIndex as number
     const giftIdx = targetGeneral.hand.findIndex(c => c.id === cid)
     const recipient = state.generals[idx]
     if (giftIdx >= 0 && recipient?.alive) {
@@ -2510,7 +2510,7 @@ export function confirmCaseZhuhuanFenliDraw({
     targetGeneral.fenliSkips = (targetGeneral.fenliSkips ?? 0) + 1
     addLog(state, `【${name}】发动【奋励】，跳过摸牌阶段`)
     finishJudgePhaseAndContinue(state, targetGeneral,
-        !!ctx.fenliSkipAction, true)
+        !!ctx.zhuhuan_fenli_skipAction, true)
     return
 }
 
@@ -2535,7 +2535,7 @@ export function confirmCaseZhuhuanFenliDiscard({
 export function confirmCaseZhugezhanZuilun({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const zlMetCount = ((ctx.zuilunMet as string[]) ?? []).length
+    const zlMetCount = ((ctx.zhugezhan_zuilun_met as string[]) ?? []).length
     if (zlMetCount === 0) {
         // 均不满足：你与一名其他角色各失去1点体力
         const zlOthers = state.generals
@@ -2577,7 +2577,7 @@ export function confirmCaseZhugezhanZuilun({
 export function confirmCaseZhangxiuCongjian({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const cjCandidates = ((ctx.congjianCandidates as number[]) ?? [])
+    const cjCandidates = ((ctx.zhangxiu_congjian_candidates as number[]) ?? [])
         .filter(i => state.generals[i]?.alive)
     if (cjCandidates.length === 0 || targetGeneral.hand.length === 0) return
     askChooseTarget(state, targetGeneral, 'zhangxiu_congjian', '从谏',
@@ -2606,7 +2606,7 @@ export function confirmCaseCaoruiHuituo({
                 .map((g, idx) => ({ g, idx }))
                 .filter(({ g }) => g.alive)
                 .map(({ idx }) => idx),
-            huituoAmount: ctx.huituoAmount,
+            caorui_huituo_amount: ctx.caorui_huituo_amount,
         },
     })
     return
@@ -2624,7 +2624,7 @@ export function confirmCaseZhonghuiQuanji({
             `将一张手牌置于【${name}】的武将牌上，称为“权”`, {
             count: 1,
             mode: 'discard',
-            extra: { quanjiOwnerIndex: state.generals.indexOf(targetGeneral) },
+            extra: { zhonghui_quanji_ownerIndex: state.generals.indexOf(targetGeneral) },
         })
     } else if (qjPayer) {
         addLog(state, `【权计】：【${getGeneralName(qjPayer)}】没有手牌，无法放置“权”`)
@@ -2635,10 +2635,10 @@ export function confirmCaseZhonghuiQuanji({
 export function confirmCaseZhangchunhuaShangshi({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const ssNeed = (ctx.shangshiTarget as number) ?? 0
+    const ssNeed = (ctx.zhangchunhua_shangshi_target as number) ?? 0
     const ssDrawn = drawToHandSize(state, targetGeneral, ssNeed)
     addLog(state, `【${name}】发动【伤逝】，摸了${ssDrawn}张牌`)
-    if (ctx.shangshiDiscardPhase) finishDiscardPhaseTail(state)
+    if (ctx.zhangchunhua_shangshi_discardPhase) finishDiscardPhaseTail(state)
     return
 }
 
@@ -2678,7 +2678,7 @@ export function confirmCaseFuhuanghouZhuikong({
 export function confirmCaseCaochongRenxin({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const rxTarget = state.generals[ctx.renxinTargetIndex as number]
+    const rxTarget = state.generals[ctx.caochong_renxin_targetIndex as number]
     if (!rxTarget || !rxTarget.alive) return
     const rxEquips: Card[] = [
         ...Object.values(targetGeneral.equip).filter((c): c is Card => !!c),
@@ -2693,7 +2693,7 @@ export function confirmCaseCaochongRenxin({
         count: 1,
         mode: 'discard',
         candidateCardIds: rxEquips.map(c => c.id),
-        extra: { renxinTargetIndex: ctx.renxinTargetIndex },
+        extra: { caochong_renxin_targetIndex: ctx.caochong_renxin_targetIndex },
     })
     // 先让曹冲选牌，再进入求桃询问
     const rxPick = state.pendingResponseQueue.pop()
@@ -2714,7 +2714,7 @@ export function confirmCaseQinlangSpJinjin({
     const limit = getHandLimit(owner)
     const x = Math.max(1, Number(ctx.qinlang_sp_jinjin_handLimitGap ?? Math.max(1, Math.abs(limit - owner.hp))))
     owner.handLimitDelta = (owner.handLimitDelta ?? 0) + (owner.hp - limit)
-    const srcIdx = (ctx.jinjinSourceIndex as number) ?? -1
+    const srcIdx = (ctx.qinlang_sp_jinjin_sourceIndex as number) ?? -1
     const src = srcIdx >= 0 ? state.generals[srcIdx] : undefined
     if (!src?.alive || (src.hand.length === 0 && !Object.values(src.equip).some((c) => !!c))) {
         const drawn = drawForGeneral(state, owner, x)
@@ -2813,7 +2813,7 @@ export function confirmCaseZhangheQiaobian({
 export function confirmCaseLiufengXiansiUse({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const lfOwner = state.generals[ctx.xiansiOwnerIndex as number]
+    const lfOwner = state.generals[ctx.liufeng_xiansi_ownerIndex as number]
     if (!lfOwner?.alive || pileCount(lfOwner) < 2) {
         continueFromPrepPhase(state)
         return

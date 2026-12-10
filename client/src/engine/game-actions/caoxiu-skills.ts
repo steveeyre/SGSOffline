@@ -39,10 +39,10 @@ export function maybeJieQingxiOnUse(
                 { action: 'activate', label: '发动倾袭' },
                 { action: 'decline', label: '不发动' },
             ],
-            qingxiJieAttackerIndex: state.generals.indexOf(attacker),
-            qingxiCardId: card.id,
-            qingxiTargetIndices: targetIndices,
-            qingxiHasWeapon: !!attacker.equip[EquipSlot.WEAPON],
+            caoxiu_jie_qingxi_jieAttackerIndex: state.generals.indexOf(attacker),
+            caoxiu_jie_qingxi_cardId: card.id,
+            caoxiu_jie_qingxi_targetIndices: targetIndices,
+            caoxiu_jie_qingxi_hasWeapon: !!attacker.equip[EquipSlot.WEAPON],
         },
     })
     addLog(state, `【${getGeneralName(attacker)}】可发动【倾袭】`)
@@ -73,11 +73,11 @@ registerDamagePreventHook('qingxi', 10, (ctx: DamagePreventCtx) => {
                 { action: 'discard', label: `弃置 ${qingxiRange} 张手牌` },
                 { action: 'damage', label: '令伤害 +1' },
             ],
-            qingxiAttackerIndex: state.generals.indexOf(attacker),
-            qingxiCount: qingxiRange,
-            qingxiAmount: amount,
-            qingxiCardId: damageCardId,
-            qingxiResumeOpts: resume({ skipQingxi: true }),
+            caoxiu_jie_qingxi_attackerIndex: state.generals.indexOf(attacker),
+            caoxiu_jie_qingxi_count: qingxiRange,
+            caoxiu_jie_qingxi_amount: amount,
+            caoxiu_jie_qingxi_cardId: damageCardId,
+            caoxiu_jie_qingxi_resumeOpts: resume({ skipQingxi: true }),
         },
     })
     addLog(state, `【${getGeneralName(attacker)}】可发动【倾袭】`)

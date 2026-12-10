@@ -16,7 +16,7 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
-import { chengbianBonus } from './liubei-sp-trigger'
+import { liubei_sp_chengbian_bonus } from './liubei-sp-trigger'
 import { onDelayedPindianStashed } from './delayed-pindian-hooks'
 import { revealDelayedPindian } from './delayed-pindian'
 import { startDelayedPindian } from './delayed-pindian-start'
@@ -38,7 +38,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liubei_sp_chengbian'
             skillName: '乘变',
             description: '选择一名有手牌的角色，与其延时拼点并视为对其使用【决斗】',
             candidateIndices: candidates,
-            chengbianBonus: ctx.chengbianBonus,
+            liubei_sp_chengbian_bonus: ctx.liubei_sp_chengbian_bonus,
         },
     })
 }) as ResponseHandler)
@@ -55,7 +55,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liubei_sp_chengbian_tar
     const drawn = drawCards(state, 1)
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【乘变】摸${drawn.length}张牌`)
-    const bonus = (ctx.chengbianBonus as number | undefined) ?? chengbianBonus(state)
+    const bonus = (ctx.liubei_sp_chengbian_bonus as number | undefined) ?? liubei_sp_chengbian_bonus(state)
     startDelayedPindian(state, general, target, 'liubei_sp_chengbian', '乘变', {
         initiatorValueBonus: bonus,
     })
@@ -82,9 +82,9 @@ onDelayedPindianStashed((state, entry) => {
             requiredAttacks: 1,
             attacksReceived: 0,
             liubei_sp_chengbian_active: true,
-            chengbianOwnerIndex: entry.initiatorIndex,
-            chengbianCaps: caps,
-            chengbianUses: [0, 0],
+            liubei_sp_chengbian_ownerIndex: entry.initiatorIndex,
+            liubei_sp_chengbian_caps: caps,
+            liubei_sp_chengbian_uses: [0, 0],
         },
     })
     addLog(state, `【${getGeneralName(owner)}】【乘变】视为对【${getGeneralName(target)}】使用一张【决斗】`

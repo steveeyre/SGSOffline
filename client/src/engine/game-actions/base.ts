@@ -79,7 +79,7 @@ export function checkTuntian(
             skillId: 'dengai_tuntian',
             skillName: '屯田',
             description: '进行判定，若结果不为♥，将判定牌置于武将牌上（田）',
-            ...(state.turnPhase === TurnPhase.DISCARD ? { tuntianDiscardPhase: true } : {}),
+            ...(state.turnPhase === TurnPhase.DISCARD ? { dengai_tuntian_discardPhase: true } : {}),
         },
     })
 }
@@ -104,7 +104,7 @@ export function triggerLianying(state: GameState, general: GeneralInstance, lost
             skillId: 'luxun_jie_lianying',
             skillName: '连营',
             description: `你失去了最后的手牌，可令至多${maxTargets}名角色各摸一张牌`,
-            lianyingMax: maxTargets,
+            luxun_jie_lianying_max: maxTargets,
             targetSelectOnActivate: true,
             minTargets: 1,
             maxTargets,

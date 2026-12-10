@@ -87,15 +87,28 @@ for (const src of sources.values()) {
 // 技能 id 的权威来源：generals.ts 的 id（注册调用里用的是阶段名，如 jinjian）
 for (const m of readFileSync(join(process.cwd(), 'src', 'engine', 'generals.ts'), 'utf8').matchAll(/id: '([a-z0-9_]+)'/g)) skillIds.add(m[1])
 const idList = [...skillIds].filter((id) => id.includes('_')).sort((a, b) => b.length - a.length)
+// 武将 id：变体共享族用 `<武将>_<技能名>` 做前缀（界吕布 / 谋吕布共用一份利驭实现），
+// 用武将 id 而不是某个变体的技能 id，避免把共用实现判给其中一版。
+const generalIds = [...new Set(
+    readFileSync(join(process.cwd(), 'src', 'engine', 'generals.ts'), 'utf8')
+        .matchAll(/id: '([a-z0-9_]+)',\s*name: '[^']+',\s*maxHp:/g),
+)].map((m) => m[1]).sort((a, b) => b.length - a.length)
 const baselinePath = join(process.cwd(), 'checks', 'data', 'ctx-unprefixed.txt')
 const baseline = new Set(
     readFileSync(baselinePath, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean),
 )
+/** 白名单：询问协议词与响应链公共语义。不属于任何单个技能，前缀化只会误导。 */
+const sharedPath = join(process.cwd(), 'checks', 'data', 'ctx-shared.txt')
+const shared = new Set(
+    readFileSync(sharedPath, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean),
+)
 const newUnprefixed = ctxFields
-    .filter((f) => !baseline.has(f) && !idList.some((id) => f.startsWith(`${id}_`)))
+    .filter((f) => !baseline.has(f) && !shared.has(f)
+        && !idList.some((id) => f.startsWith(`${id}_`))
+        && !generalIds.some((id) => f.startsWith(`${id}_`)))
     .sort()
 check(
-    `新增的上下文键都以技能 id 开头（基线 ${baseline.size} 个待还）`,
+    `新增的上下文键都以技能 id 开头（基线 ${baseline.size} 个待还 / 白名单 ${shared.size} 个）`,
     newUnprefixed.length === 0,
     newUnprefixed.length === 0
         ? undefined
@@ -140,6 +153,23 @@ check(
     writeOnlyFields.length === 0
         ? undefined
         : `${writeOnlyFields.join('、')} → 没人读就删声明和写点；要传下去就在下游真的读它`,
+)
+
+
+// ── 白名单：只许放「询问协议 / 响应链公共语义」，不许拿来当不改名的借口 ──
+// 判据两条：必须真的在代码里被用到（≥2 处标识符出现），且不能同时在待还基线里。
+const sharedIdent = (k: string) => identCount.get(k) ?? 0
+const sharedUnused = [...shared].filter((k) => sharedIdent(k) < 2).sort()
+check(
+    `白名单里的 ${shared.size} 个键都真被用到`,
+    sharedUnused.length === 0,
+    sharedUnused.length === 0 ? undefined : `${sharedUnused.join('、')} → 没人用就从 ctx-shared.txt 删掉`,
+)
+const sharedInBaseline = [...shared].filter((k) => baseline.has(k)).sort()
+check(
+    '白名单与待还基线不重叠',
+    sharedInBaseline.length === 0,
+    sharedInBaseline.length === 0 ? undefined : `${sharedInBaseline.join('、')} → 从 ctx-unprefixed.txt 里删掉（它已被白名单接管）`,
 )
 
 

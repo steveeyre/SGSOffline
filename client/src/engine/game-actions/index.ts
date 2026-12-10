@@ -39,17 +39,17 @@ export { performSkillJudge, resolveLuoshenJudge } from './judge'
 import { initDodgeResponse } from './dodge-response'
 import { initAutoExecute, registerAutoExecute } from './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
-import { initNewBrawlSkills } from './new-brawl-skills'
-import { initBrawl2Skills } from './brawl2-skills'
-import { initBrawl3Skills } from './brawl3-skills'
+import { initWangyunZuSkills } from './wangyun-zu-skills'
+import { initHuanjieSkills } from './huanjie-skills'
+import { initLiujinliupeiSkills } from './liujinliupei-skills'
 import './skill-packs-load'
-import { initBrawl5Skills } from './brawl5-skills'
-import { initWangyuanjiSkills } from './brawl8-skills'
-import { initBrawl9Skills } from './brawl9-skills'
+import { initZhangheXingSkills } from './zhanghe-xing-skills'
+import { initWangyuanjiSkills } from './wangyuanji-skills'
+import { initZhangliaoMouSkills } from './zhangliao-mou-skills'
 import { initClassicExtraSkills } from './classic-extra-skills'
 import { finishDrawPhaseTail } from '../turn-phase-flow'
 // 死志（SP貂蝉）受伤后的询问：本文件要用 pindian，只能按注入口径把回调交给 damage
-import { maybeDiaochanSpSizhi } from './brawl12-skills'
+import { maybeDiaochanSpSizhi } from './jiaxu-sp-skills'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
@@ -63,18 +63,18 @@ import { initXingganningSkills } from './xingganning-skills'
 import { initXiahourongSkills } from './xiahourong-skills'
 import { initCaomaoSpSkills } from './caomao-sp-skills'
 import { initShenpeiSkills } from './shenpei-skills'
-import { initBrawl15Skills, maybeCangxinPrevent, maybeZhandingHit } from './brawl15-skills'
-import { initBrawl17Skills, recordYujinRestriction } from './brawl17-skills'
-import { zhangyuPreventDamage } from './brawl18-skills'
-import { initBrawl19Skills } from './brawl19-skills'
-import { initBrawl20Skills } from './brawl20-skills'
-import { initBrawl21Skills, maybeGuanhaiYouqueHit } from './brawl21-skills'
-import { guanyuSpYijuePrevent, initBrawl22Skills } from './brawl22-skills'
-import { initBrawl23Skills } from './brawl23-skills'
-import { initBrawl26Skills, setJudgeRunner } from './brawl26-skills'
-import { huanshiDamageBonus, initBrawl24Skills } from './brawl24-skills'
+import { initBuzhiSkills, maybeCangxinPrevent, maybeZhandingHit } from './buzhi-skills'
+import { initLuxunMouSkills, recordYujinRestriction } from './luxun-mou-skills'
+import { zhangyuPreventDamage } from './zhangyu-skills'
+import { initZhaoyunJieSkills } from './zhaoyun-jie-skills'
+import { initWangchenZuSkills } from './wangchen-zu-skills'
+import { initGuanhaiSkills, maybeGuanhaiYouqueHit } from './guanhai-skills'
+import { guanyuSpYijuePrevent, initGuanyuSpSkills } from './guanyu-sp-skills'
+import { initWenyangSpSkills } from './wenyang-sp-skills'
+import { initGuojiaMouSkills, setJudgeRunner } from './guojia-mou-skills'
+import { huanshiDamageBonus, initZhujiSkills } from './zhuji-skills'
 import './target-registry'
-import { initBrawl10Skills } from './brawl10-skills'
+import { initSunquanZhiSkills } from './sunquan-zhi-skills'
 export { handleUseCardImpl } from './card-use'
 // 本回合【杀】的次数上限：怀兵（SP刘封）的「改为」也在这里生效，检查脚本要能量到
 export { slashQuotaThisTurn }
@@ -99,7 +99,7 @@ import { initChengongSpSkills } from './chengong-sp-skills'
 import { initLvboshe } from './lvboshe-skills'
 import { initHuatuoSp } from './huatuo-sp-skills'
 import { initCaorenSkills } from './caoren-skills'
-// 侧效应导入：乱斗池第八批 14 个技能的响应注册
+// 侧效应导入：14 个技能的响应注册
 // 侧效应导入：神吕布（狂暴/无谋/无前/神愤）与郝昭「整备」
 // 侧效应导入：阮瑀（兴作 / 妙弦）
 // 侧效应导入：兀突骨（燃殇/悍勇）、谋黄权（巧对/推诚）、族荀莳（清绝/萦香/蹈节）
@@ -118,7 +118,7 @@ import { triggerXianfuHeal } from './responses/support'
 import { initRespondSimple, resolveLuanwuSlashUse } from './respond-simple'
 import { initRespondConfirm } from './respond-confirm'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
-// 红毅（brawl7）与界夏侯渊（征资）的注册原由 turn-start-phase / damage 带进来，
+// 红毅（yanghuiyu-hongyi）与界夏侯渊（征资）的注册原由 turn-start-phase / damage 带进来，
 // 这里显式引一次，保证只从 game-actions 入口进来也全部注册
 // 谋庞统（覆火）与谋淳于琼（领戍）的伤害侧实现，从 damage.ts 搬出的注册原语
 // 受伤后收尾段（狭援 / 悲歌 / 酒池 / 耀武），从 damage.ts 搬出的注册原语
@@ -130,7 +130,7 @@ import { initRespondConfirm } from './respond-confirm'
 // 其他角色的救援询问与劝封前失去技能（仁心 / 补益 / 弘仪），从 dying.ts 搬出的注册原语
 // 阵亡询问（送丧 / 托孤），从 dying.ts 搬出的注册原语
 // 伤害后效（抚蛮 / 御策 / 辟田 / 穿屋），从 damage.ts 搬出的注册原语
-// 伤害后询问（先著 / 利驭），从 damage.ts 搬出的注册原语；奸雄并入 brawl4
+// 伤害后询问（先著 / 利驭），从 damage.ts 搬出的注册原语；奸雄并入 caoying
 // 受伤后的询问（潜龙 / 刚烈），从 damage.ts 搬出的注册原语
 // 矜谨（SP秦朗）：存活段两处询问，从 damage.ts 搬出
 // 矢北（沮授）在 damageTakenThisTurn 累加前；诈降（界黄盖）挂在失去体力钩子上
@@ -141,7 +141,7 @@ import { initRespondConfirm } from './respond-confirm'
 // 天香（小乔 / 界小乔）：弘仪之后、别君之前
 // 进谏（骆统）：最前段可能中断、可能改值的钩子
 // 存活段早段：亢锐（SP张翼 10）/ 失路（王瓘 20）/ 勤励（王皑 30），均在 `damageTakenThisTurn` 累加之前
-// 扣血前中段：修好（邓芝，同协之后）/ 公清（潘濬，逆固之前）/ 无双②（谋吕布，在 brawl2-skills 内）
+// 扣血前中段：修好（邓芝，同协之后）/ 公清（潘濬，逆固之前）/ 无双②（谋吕布，在 huanjie-skills 内）
 // 扣血中段的两个询问型：恪守（陆抗，绝烈之后）/ 竭缘（灵雎，恪守之后）
 // 扣血尾部记账：狞恶（界典韦，濒死之前）/ 覆斗（谋曹爽，本回合受伤累加之后）
 // 整函数下沉：明哲（诸葛瑾）/ 泥首（屈晃）/ 评荐（许劭）——核心只留出口，包自注册实现
@@ -285,6 +285,7 @@ export { maybeLvmengMouDujiang } from './lvmeng-mou-skills'
 /** 技能包的引擎回调：由 index 组装一次，交给 registerSkillPackages 分发 */
 const SKILL_PACKAGE_DEPS: SkillPackageDeps = {
     useVirtualSlash,
+    useVirtualDuel,
     flipGeneral,
     removeCardFromHandOrEquip,
     finishTurn,

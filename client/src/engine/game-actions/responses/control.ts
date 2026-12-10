@@ -82,7 +82,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
                 addLog(state, `【${getGeneralName(general)}】【知命】将${cardFullName(card)}置于牌堆顶`)
             }
         }
-        if (ctx.zhimingTiming === 'prep') continueFromPrepPhase(state)
+        if (ctx.qiaozhou_zhiming_timing === 'prep') continueFromPrepPhase(state)
         else finishTurn(state)
         return
     },
@@ -96,7 +96,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         if (action === 'decline' || cardIds.length === 0) return
         const res = removeCardFromHandOrEquip(state, general, cardIds[0])
         if ('error' in res) return
-        const targetIdx = ctx.meibuTargetIndex as number
+        const targetIdx = ctx.sunluyu_meibu_targetIndex as number
         const target = state.generals[targetIdx]
         if (!target?.alive) return
         target.meibuZhixi = true
@@ -141,8 +141,8 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const owner = state.generals[ctx.yuceOwnerIndex as number]
-        const category = ctx.yuceCategory as string
+        const owner = state.generals[ctx.manchong_yuce_ownerIndex as number]
+        const category = ctx.manchong_yuce_category as string
         const different = general.hand
             .filter(c => c.category !== category)
             .sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
@@ -164,7 +164,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
         askPickCard(state, general, 'sunluyu_meibu', '魅步', '弃置一张牌', {
-            count: 1, mode: 'discard', extra: { meibuTargetIndex: ctx.meibuTargetIndex },
+            count: 1, mode: 'discard', extra: { sunluyu_meibu_targetIndex: ctx.sunluyu_meibu_targetIndex },
         })
         return
     },
@@ -184,7 +184,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             context: {
                 skillId: 'sunluyu_mumu', skillName: '穆穆',
                 description: action === 'discard' ? '选择要弃置装备牌的角色' : '选择要获得防具牌的角色',
-                candidateIndices: cands, mumuMode: action,
+                candidateIndices: cands, sunluyu_mumu_mode: action,
             },
         })
         return
@@ -199,7 +199,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline' || !chosen) return
-        if (ctx.mumuMode === 'discard') {
+        if (ctx.sunluyu_mumu_mode === 'discard') {
             const equipIds = Object.values(chosen.equip).filter(Boolean).map(c => c!.id)
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_PICK_CARD,
@@ -208,7 +208,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
                     skillId: 'sunluyu_mumu', skillName: '穆穆',
                     description: `选择【${getGeneralName(chosen)}】装备区里的一张牌弃置`,
                     count: 1, mode: 'mumu',
-                    candidateCardIds: equipIds, areaOwnerIndex: targetIdx, mumuMode: 'discard',
+                    candidateCardIds: equipIds, areaOwnerIndex: targetIdx, sunluyu_mumu_mode: 'discard',
                 },
             })
             return
@@ -234,7 +234,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             if (!('error' in removed)) picked.push(removed)
         }
         if (picked.length === 0) return { error: '至少弃置一张手牌' }
-        const target = state.generals[ctx.junxingTargetIndex as number]
+        const target = state.generals[ctx.manchong_junxing_targetIndex as number]
         if (!target?.alive) return
         const total = target.hand.length + Object.values(target.equip).filter(Boolean).length
         const canDiscard = Math.min(picked.length, total)
@@ -262,7 +262,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const duanjinCandidates = (ctx.duanjinCandidateIndices as number[]) ?? []
+        const duanjinCandidates = (ctx.lidian_ji_duanjin_candidateIndices as number[]) ?? []
         const duanjinVictim = duanjinCandidates
             .map(i => state.generals[i])
             .find(g => g?.alive && hasCardInArea(g))
@@ -279,7 +279,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const overlap = (ctx.duanbingOverlapIndices as number[]) ?? []
+        const overlap = (ctx.dingfeng_duanbing_overlapIndices as number[]) ?? []
         for (const idx of overlap) {
             const victim = state.generals[idx]
             if (!victim?.alive || victim === general) continue
@@ -292,7 +292,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const kgOther = state.generals[ctx.kaigongOtherIndex as number]
+        const kgOther = state.generals[ctx.lidian_ji_kaigong_otherIndex as number]
         if (action === 'other') {
             if (!kgOther?.alive || kgOther.hand.length === 0) return
             const kgPicks = [...kgOther.hand]
@@ -412,14 +412,14 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const nishouCardId = ctx.nishouCardId as string
+        const quhuang_nishou_cardId = ctx.quhuang_nishou_cardId as string
         if (action === 'swap') {
             general.nishouSwapPhase = currentPhaseKey(state)
             general.nishouPendingSwap = currentPhaseKey(state)
             addLog(state, `【${getGeneralName(general)}】【泥首】本阶段结束时与手牌数最少的角色交换手牌`)
             return
         }
-        const discardIdx = state.discard.findIndex(c => c.id === nishouCardId)
+        const discardIdx = state.discard.findIndex(c => c.id === quhuang_nishou_cardId)
         if (discardIdx < 0) return
         const nishouCard = state.discard.splice(discardIdx, 1)[0]
         putDelayedTrickAs(state, general, nishouCard, TrickCardName.LIGHTNING,
@@ -432,7 +432,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const qiejianVictim = state.generals[ctx.qiejianTargetIndex as number]
+        const qiejianVictim = state.generals[ctx.quhuang_qiejian_targetIndex as number]
         for (const who of [general, qiejianVictim]) {
             if (!who?.alive) continue
             const drawn = drawForGeneral(state, who, 1)
@@ -450,7 +450,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
                     { action: 'discard', label: '弃置你或其一张牌' },
                     { action: 'forbid', label: '本轮不能对其发动【切谏】' },
                 ],
-                qiejianTargetIndex: ctx.qiejianTargetIndex,
+                quhuang_qiejian_targetIndex: ctx.quhuang_qiejian_targetIndex,
             },
         })
         return
@@ -460,7 +460,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const qiejianTargetIdx = ctx.qiejianTargetIndex as number
+        const qiejianTargetIdx = ctx.quhuang_qiejian_targetIndex as number
         if (action === 'forbid') {
             general.qiejianForbidden = [...(general.qiejianForbidden ?? []), qiejianTargetIdx]
             general.qiejianRound = currentRound(state)

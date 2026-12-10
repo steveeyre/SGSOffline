@@ -2,7 +2,7 @@
  * 主动技「报价」与技能面板「选项」共用的口径。
  *
  * 为什么单独成文件：引擎把「发动技能 → 面板放弃」当成一次成功动作，AI 若反复报价
- * 同一技能又每次都放弃，局面不变、步数照涨，整局会卡到上限（`_checks-brawl33` 的
+ * 同一技能又每次都放弃，局面不变、步数照涨，整局会卡到上限（`_checks-xunshu-zu` 的
  * 灼然/相赴断言就是从这类卡死里倒推出来的）。因此报价条件必须与选项评分一致，
  * 两边都引用这里的函数，测试也直接断言同一函数。
  */
@@ -19,7 +19,7 @@ export function zhuoranScores(
     const half = Math.ceil(active.hand.length / 2)
     const cost = [...active.hand].sort((a, b) => keepValue(a) - keepValue(b))
         .slice(0, half).reduce((sum, c) => sum + keepValue(c), 0)
-    // half > 0 是引擎（brawl33-skills 的 options）里的同名条件：手牌为空时
+    // half > 0 是引擎（xuncan-skills 的 options）里的同名条件：手牌为空时
     // 「将 0 张手牌当桃园结义」不可选，报价必须同步，否则报价成功但引擎无用法（seed 2004）。
     const peach = active.hp >= active.maxHp && woundedAllies > 0 && half > 0
         ? woundedAllies * 30 - cost * 0.55

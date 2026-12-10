@@ -125,7 +125,7 @@ export function triggerQizhiJie(
             skillId: 'wangji_jie_qizhi', skillName: '奇制',
             description: '令你与一名非目标角色依次弃置一张牌，然后各摸一张牌',
             targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates,
-            qizhiJieCandidates: candidates,
+            wangji_qizhi_jieCandidates: candidates,
         },
     })
     addLog(state, `【${getGeneralName(user)}】可发动【奇制】`)
@@ -255,7 +255,7 @@ export function maybeWangjiJieJinquEnd(state: GameState, general: GeneralInstanc
             skillId: 'wangji_jie_jinqu', skillName: '进趋',
             description: `本回合弃置了${dmg.length}张伤害牌：可对一名本回合弃置过非伤害牌的角色依次使用之，否则摸${dmg.length}张牌`,
             options,
-            jinquCandidates: candidates,
+            wangji_jinqu_candidates: candidates,
             wangji_jie_jinqu_count: dmg.length,
             endPhaseSkill: true,
         },
@@ -289,7 +289,7 @@ registerSkillOption('wangji_jie_jinqu', (state, general, pending, action) => {
     state.pendingResponseQueue.shift()
     const count = (ctx.wangji_jie_jinqu_count as number) ?? 0
     if (action === 'use') {
-        const cands = ((ctx.jinquCandidates as number[]) ?? []).filter((i) => state.generals[i]?.alive)
+        const cands = ((ctx.wangji_jinqu_candidates as number[]) ?? []).filter((i) => state.generals[i]?.alive)
         if (cands.length === 0) return
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_CHOOSE_TARGET,

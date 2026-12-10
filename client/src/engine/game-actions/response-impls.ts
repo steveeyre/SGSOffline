@@ -185,7 +185,7 @@ export function startGezhi(state: GameState, owner: GeneralInstance, source: Gen
             count: 1,
             mode: 'discard',
             candidateCardIds: ownCards.map(c => c.id),
-            gezhiSourceIndex: state.generals.indexOf(source),
+            chenqun_zu_gezhi_sourceIndex: state.generals.indexOf(source),
         },
     })
 }

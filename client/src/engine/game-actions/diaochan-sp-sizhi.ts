@@ -5,7 +5,7 @@
  * 否则须重复此流程；然后此回合结束阶段，你失去没赢次数点体力。
  *
  * 拆成两半的原因（依赖方向）：
- * - 询问 / 摸牌 / 结束阶段扣体力在 brawl12-skills（不碰 pindian），可由 damage、
+ * - 询问 / 摸牌 / 结束阶段扣体力在 jiaxu-sp-skills（不碰 pindian），可由 damage、
  *   turn-start-phase、turn-end-phase 直接 import；
  * - 本文件要用 pindianStart，而 pindian 会经 responses/shared → responses/control 回到
  *   index 的响应表，属于「晚初始化」模块。所以本文件只能在 index 的响应表建好之后被 import，
@@ -16,7 +16,7 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse } from '../skill-registry'
-import { sizhiDrawAndAsk } from './brawl12-skills'
+import { sizhiDrawAndAsk } from './jiaxu-sp-skills'
 import { pindianStart } from './pindian'
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'diaochan_sp_sizhi', (state, general, _pending, data) => {

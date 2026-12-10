@@ -24,7 +24,7 @@ registerDyingRescueAskTailHook(10, (state, dying) => {
                 skillId: 'wuguotai_jie_buyi',
                 skillName: '补益',
                 description: `展示【${getGeneralName(dying)}】的一张手牌，若不为基本牌则其弃置之并回复1点体力`,
-                buyiDyingIndex: state.generals.indexOf(dying),
+                wuguotai_jie_buyi_dyingIndex: state.generals.indexOf(dying),
             },
         })
         addLog(state, `【${getGeneralName(byOwner)}】可发动【补益】`)

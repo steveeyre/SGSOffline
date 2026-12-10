@@ -40,16 +40,16 @@ import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
 import './card-use'
 import './skill-packs-load'
 import '../turn-phase-flow'
-import { wanshaSpAllowsSlash } from './brawl12-skills'
+import { wanshaSpAllowsSlash } from './jiaxu-sp-skills'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
 import './delayed-pindian-start'
 import { syncJinfanLing } from './xingganning-skills'
-import { applyHuoshou } from './brawl16-skills'
-import { tianduTrickCandidates } from './brawl26-skills'
+import { applyHuoshou } from './weizi-skills'
+import { tianduTrickCandidates } from './guojia-mou-skills'
 import './target-registry'
-import { triggerChenqunSpFaen } from './brawl10-skills'
+import { triggerChenqunSpFaen } from './sunquan-zhi-skills'
 import './responses'
 // 选项类技能的第二阶段处理器在 ./options；依赖由这个模块注入，保持 index → options 单向
 import './options'
@@ -112,11 +112,11 @@ export function handleSkillActivateConfirm(
     if (action === "decline" || (!action && !data.cardId)) {
         // 奋威（界甘宁）：多步选择中「结束」＝停止继续判无效，其余目标仍要补一次结算
         if (ctx.skillId === "ganning_jie_fenwei"
-            && ((ctx.fenweiNegated as number[] | undefined) ?? []).length > 0) {
+            && ((ctx.ganning_jie_fenwei_negated as number[] | undefined) ?? []).length > 0) {
             state.pendingResponseQueue.shift()
             addLog(state, `【${getGeneralName(targetGeneral)}】结束【奋威】的目标选择`)
             finishFenweiExtraSettle(state, targetGeneral, ctx as Record<string, unknown>,
-                (ctx.fenweiNegated as number[]) ?? [])
+                (ctx.ganning_jie_fenwei_negated as number[]) ?? [])
             return
         }
         return handleConfirmDecline(state, targetGeneral, pending, data, ctx, action)
@@ -464,8 +464,8 @@ export function handleSkillActivateConfirm(
         }
         // ── 复难（薛综）：与响应者交换这两张牌
         case 'xuezong_funan':
-            resolveFunan(state, targetGeneral, (ctx.funanResponderIndex as number) ?? -1,
-                (ctx.funanResponseCardId as string) ?? '')
+            resolveFunan(state, targetGeneral, (ctx.xuezong_funan_responderIndex as number) ?? -1,
+                (ctx.xuezong_funan_responseCardId as string) ?? '')
             return
         // ── 陷嗣（刘封）：选择至多两名角色，各取一张牌置于武将牌上
         case 'zhaoyun_zhaduo':

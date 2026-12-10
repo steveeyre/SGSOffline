@@ -202,7 +202,7 @@ function setup() {
     check('确认后进入选目标', s.pendingResponseQueue[0]?.type === 'skill_choose_target', queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
     check('被选中的角色获得二选一询问',
-        s.pendingResponseQueue[0]?.context?.fangzhuStage === 'choice', queue(s))
+        s.pendingResponseQueue[0]?.context?.caopi_jie_fangzhu_stage === 'choice', queue(s))
     const handBefore = target.hand.length
     handleRespond(s, AI_PLAYER_ID, { action: 'draw' } as any)
     check('选“摸牌并翻面”：摸 X 张并翻面',

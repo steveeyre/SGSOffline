@@ -120,7 +120,7 @@ export function maybeXingganningSheque(state: GameState, active: GeneralInstance
         if ((owner.shequeVictims ?? []).includes(activeIdx)) continue
         if (!owner.hand.some(c => isSlashCard(c))) continue
         if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'xingganning_sheque'
-            && pendingCtx(p).shequeVictimIndex === activeIdx)) continue
+            && pendingCtx(p).xingganning_sheque_victimIndex === activeIdx)) continue
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: indexOfGeneral(state, owner),
@@ -132,7 +132,7 @@ export function maybeXingganningSheque(state: GameState, active: GeneralInstance
                     { action: 'confirm', label: '发动' },
                     { action: 'decline', label: '不发动' },
                 ],
-                shequeVictimIndex: activeIdx,
+                xingganning_sheque_victimIndex: activeIdx,
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可对【${getGeneralName(active)}】发动【射却】`)
@@ -143,7 +143,7 @@ export function maybeXingganningSheque(state: GameState, active: GeneralInstance
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xingganning_sheque', ((state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const victimIdx = (ctx.shequeVictimIndex as number) ?? -1
+    const victimIdx = (ctx.xingganning_sheque_victimIndex as number) ?? -1
     const victim = state.generals[victimIdx]
     general.shequeVictims = [...(general.shequeVictims ?? []), victimIdx]
     if (String(data.action ?? '') !== 'confirm') return

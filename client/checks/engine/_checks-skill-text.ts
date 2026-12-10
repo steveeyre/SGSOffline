@@ -360,7 +360,7 @@ console.log('[素俭：弃牌对象由邓芝选]')
                 { action: 'sujian_give', label: '分配给其他角色' },
                 { action: 'sujian_discard', label: '弃置并令一名其他角色弃等量牌' },
             ],
-            sujianEligibleIds: ['sj1'],
+            dengzhi_sujian_eligibleIds: ['sj1'],
         },
     }] as any
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'sujian_discard', cardIds: ['sj1'] } as any)

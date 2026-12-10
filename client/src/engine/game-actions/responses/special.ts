@@ -12,15 +12,15 @@ export const SPECIAL_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const pjTiming = (ctx.pingjianTiming as 'action' | 'end' | 'damage') ?? 'action'
+        const pjTiming = (ctx.xushao_pingjian_timing as 'action' | 'end' | 'damage') ?? 'action'
         if (!action || !pingjianSkillPool(state, pjTiming).includes(action)) return
         general.acquiredSkills = [...(general.acquiredSkills ?? []), action]
         general.pingjianGained = [...(general.pingjianGained ?? []), action]
         general.pingjianGranted = action
-        general.pingjianTiming = pjTiming
+        general.xushao_pingjian_timing = pjTiming
         general.pingjianTurn = state.turnSerial
         addLog(state, `【${getGeneralName(general)}】【评荐】获得技能【${getSkillDefById(action)?.name ?? action}】直到时机结束`)
-        if (general.pingjianTiming === 'damage') {
+        if (general.xushao_pingjian_timing === 'damage') {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),

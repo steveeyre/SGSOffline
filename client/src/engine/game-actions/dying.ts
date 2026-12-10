@@ -203,7 +203,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoshuang_tuogu', ((
         addLog(state, `【${getGeneralName(general)}】放弃发动【托孤】`)
         return
     }
-    const victim = state.generals[(ctx.tuoguVictimIndex as number | undefined) ?? -1]
+    const victim = state.generals[(ctx.caoshuang_tuogu_victimIndex as number | undefined) ?? -1]
     if (!victim) return
     const def = getGeneralById(victim.generalId)
     const options = (def?.skills ?? [])
@@ -318,11 +318,11 @@ export function clearDyingRescuePrompts(state: GameState, dyingIdx: number): voi
         const ctx = pendingCtx(p)
         if (p.type === ResponseType.PEACH_SAVE_ASK) return ctx.dyingGeneralIndex !== dyingIdx
         if (p.type !== ResponseType.SKILL_ACTIVATE_CONFIRM) return true
-        if (ctx.renxinTargetIndex === dyingIdx) return false
-        if (ctx.buyiDyingIndex === dyingIdx) return false
+        if (ctx.caochong_renxin_targetIndex === dyingIdx) return false
+        if (ctx.wuguotai_jie_buyi_dyingIndex === dyingIdx) return false
         if (ctx.baozuTargetIndex === dyingIdx) return false
-        if (ctx.chenqingDyingIndex === dyingIdx) return false
-        if (ctx.fenjianDyingIndex === dyingIdx) return false
+        if (ctx.caiwenji_sp_chenqing_dyingIndex === dyingIdx) return false
+        if (ctx.xiahourong_fenjian_dyingIndex === dyingIdx) return false
         if (ctx.skillId === 'caozhi_jie_jiushi_wine' && p.targetGeneralIndex === dyingIdx) return false
         return true
     })

@@ -25,16 +25,17 @@ import { generalHasSkill as hasSkillById } from './skill-state'
 import { pendingCtx } from './pending-context'
 import { getGeneralName } from './generals'
 import { discardCardsOf, recoverHp } from './game-actions/base'
+import { xiahuiLocksCard } from './game-actions/legal-gates'
 import { maybeGuixiang } from './turn-judge-phase'
-import { maybeKuangbiEnd, maybeZhurongMouYalian } from './game-actions/new-brawl-skills'
-import { noteYanyuSlashLost } from './game-actions/brawl4-skills'
-import { sweepXujingEjianLoss, triggerBinglueDiscard, triggerZhangxingcaiShenxian } from './game-actions/brawl5-skills'
+import { maybeKuangbiEnd, maybeZhurongMouYalian } from './game-actions/wangyun-zu-skills'
+import { noteYanyuSlashLost } from './game-actions/caoying-skills'
+import { sweepXujingEjianLoss, triggerBinglueDiscard, triggerZhangxingcaiShenxian } from './game-actions/zhanghe-xing-skills'
 import { duduanAtBoundary } from './turn-duduan'
 import { maybeShuomengPhaseEnd } from './shuomeng'
-import { luyushengRunweiApply } from './game-actions/brawl15-skills'
-import { maybeMenghuoJieZaiqi } from './game-actions/brawl16-skills'
-import { maybeLvmengSpKeji } from './game-actions/brawl38-skills'
-import { maybeWangjunChengliu } from './game-actions/brawl43-skills'
+import { luyushengRunweiApply } from './game-actions/buzhi-skills'
+import { maybeMenghuoJieZaiqi } from './game-actions/weizi-skills'
+import { maybeLvmengSpKeji } from './game-actions/sunquan-sp-skills'
+import { maybeWangjunChengliu } from './game-actions/zhangni-skills'
 import { registerSkillResponse, type ResponseHandler } from './skill-registry'
 
 export interface TurnDiscardPhaseDeps {
@@ -243,7 +244,7 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
                     skillId: 'zumao_yinbing',
                     skillName: '引兵',
                     description: `将任意张非基本牌置于武将牌上（现有${nonBasic.length}张可选）`,
-                    yinbingMax: nonBasic.length,
+                    zumao_yinbing_max: nonBasic.length,
                     candidateCardIds: nonBasic.map(c => c.id),
                 },
             })
@@ -264,7 +265,7 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
                 skillId: 'zhanghe_sp_zhouxuan',
                 skillName: '周旋',
                 description: `将至多${zxMax}张手牌置于武将牌上，称为“旋”`,
-                zhouxuanMax: zxMax,
+                zhanghe_sp_zhouxuan_max: zxMax,
                 candidateCardIds: general.hand.map(c => c.id),
             },
         })
@@ -287,9 +288,9 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
             context: {
                 skillId: 'menghuo_sp_panqin', skillName: '叛侵',
                 description: `将本阶段弃置的${general.panqinDiscardIds!.length}张牌当【南蛮入侵】使用？`,
-                panqinOwnerIndex: state.generals.indexOf(general),
-                panqinCount: general.panqinDiscardIds!.length,
-                panqinResume: 'action',
+                menghuo_panqin_ownerIndex: state.generals.indexOf(general),
+                menghuo_panqin_count: general.panqinDiscardIds!.length,
+                menghuo_panqin_resume: 'action',
             },
         })
         addLog(state, `【${getGeneralName(general)}】可发动【叛侵】`)
@@ -310,7 +311,7 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
                         { action: 'sujian_give', label: '分配给其他角色' },
                         { action: 'sujian_discard', label: '弃置并令一名其他角色弃等量牌' },
                     ],
-                    sujianEligibleIds: sjEligible.map(c => c.id),
+                    dengzhi_sujian_eligibleIds: sjEligible.map(c => c.id),
                 },
             })
             addLog(state, `【${getGeneralName(general)}】可发动【素俭】`)
@@ -647,6 +648,10 @@ export function handleDiscard(
     for (const id of cardIds) {
         const card = general.hand.find(c => c.id === id)
         if (!card) return { error: `手牌中没有牌 ${id}` }
+        // 黠慧（董白）：体力值减少前不能弃置带“黠慧”标记的牌
+        if (xiahuiLocksCard(general, card)) {
+            return { error: `【黠慧】：体力值减少前不能弃置${cardFullName(card)}` }
+        }
     }
 
     const discarded: Card[] = []
@@ -709,9 +714,9 @@ export function handleDiscard(
                     skillId: 'zhangzhao_guzheng',
                     skillName: '固政',
                     description: `选择一张牌交还【${getGeneralName(general)}】，然后获得其余牌`,
-                    guzhengCardIds: discarded.map(c => c.id),
-                    guzhengGiverIndex: state.generals.indexOf(general),
-                    guzhengOrderedIds: [...discarded]
+                    zhangzhao_guzheng_cardIds: discarded.map(c => c.id),
+                    zhangzhao_guzheng_giverIndex: state.generals.indexOf(general),
+                    zhangzhao_guzheng_orderedIds: [...discarded]
                         .sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
                         .map(c => c.id),
                     options: discarded.map(c => ({
@@ -761,12 +766,12 @@ export function handleDiscard(
                 skillId: 'luxun_jie_lianying',
                 skillName: '连营',
                 description: `你失去了最后的手牌，可令至多${maxTargets}名角色各摸一张牌`,
-                lianyingMax: maxTargets,
+                luxun_jie_lianying_max: maxTargets,
                 targetSelectOnActivate: true,
                 minTargets: 1,
                 maxTargets,
                 targetCandidates: candidates,
-                lianyingDiscardPhase: true,
+                luxun_jie_lianying_discardPhase: true,
             },
         })
         addLog(state, `【${getGeneralName(general)}】可发动【连营】`)
@@ -790,8 +795,8 @@ export function handleDiscard(
                     skillId: 'zhangchunhua_shangshi',
                     skillName: '伤逝',
                     description: `将手牌摸至${lost}张（X为你已损失的体力值）`,
-                    shangshiTarget: lost,
-                    shangshiDiscardPhase: true,
+                    zhangchunhua_shangshi_target: lost,
+                    zhangchunhua_shangshi_discardPhase: true,
                 },
             })
             return
@@ -832,9 +837,9 @@ export function finishDiscardPhaseTail(state: GameState): void {
             context: {
                 skillId: 'menghuo_sp_panqin', skillName: '叛侵',
                 description: `将本阶段弃置的${general.panqinDiscardIds!.length}张牌当【南蛮入侵】使用？`,
-                panqinOwnerIndex: state.generals.indexOf(general),
-                panqinCount: general.panqinDiscardIds!.length,
-                panqinResume: 'discard',
+                menghuo_panqin_ownerIndex: state.generals.indexOf(general),
+                menghuo_panqin_count: general.panqinDiscardIds!.length,
+                menghuo_panqin_resume: 'discard',
             },
         })
         addLog(state, `【${getGeneralName(general)}】可发动【叛侵】`)

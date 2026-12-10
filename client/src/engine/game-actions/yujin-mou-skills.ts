@@ -26,8 +26,8 @@ registerDamageAftershock('afterDamageSettled', 10, ({ state, target, armorBroken
                 skillId: 'yujin_mou_xiayuan',
                 skillName: '狭援',
                 description: `弃置两张手牌，令【${tgtName}】重新获得失去的${armorBroken}点护甲`,
-                xiayuanTargetIndex: state.generals.indexOf(target),
-                xiayuanArmor: armorBroken,
+                yujin_mou_xiayuan_targetIndex: state.generals.indexOf(target),
+                yujin_mou_xiayuan_armor: armorBroken,
             },
         })
         addLog(state, `【${getGeneralName(yj)}】可发动【狭援】`)

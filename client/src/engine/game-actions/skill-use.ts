@@ -38,7 +38,7 @@ import './dodge-response'
 import './auto-execute'
 import './card-use'
 import './skill-packs-load'
-import { noteYanyuSlashLost } from './brawl4-skills'
+import { noteYanyuSlashLost } from './caoying-skills'
 import '../turn-phase-flow'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
@@ -223,7 +223,7 @@ function useCaseDongyunBingzheng(a: SkillUseCaseArgs): { error: string } | void 
                 { action: 'discard', label: '令其弃置一张手牌' },
                 { action: 'draw', label: '令其摸一张牌' },
             ],
-            bingzhengTargetIndex: state.generals.indexOf(bzTarget),
+            dongyun_bingzheng_targetIndex: state.generals.indexOf(bzTarget),
         },
     })
     return
@@ -265,7 +265,7 @@ function useCaseCaorenWeikui(a: SkillUseCaseArgs): { error: string } | void {
                 description: `弃置【${getGeneralName(wkTarget)}】的一张手牌`,
                 count: 1,
                 candidateCardIds: wkPool,
-                weikuiTargetIndex: state.generals.indexOf(wkTarget),
+                caoren_weikui_targetIndex: state.generals.indexOf(wkTarget),
             },
         })
         addLog(state, `【${getGeneralName(wkTarget)}】没有【闪】，【${name}】弃置其一张手牌`)
@@ -534,8 +534,12 @@ function useCaseJiangweiTiaoxin(a: SkillUseCaseArgs): { error: string } | void {
         state, general, data, name, targets, cardIds,
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
-    if (!hasSkill(general, 'jiangwei_tiaoxin')) return { error: '你没有此技能' }
-    const err = checkOncePerTurn('jiangwei_tiaoxin')
+    // 徐母的 ☆挑衅（id `tiaoxin`）文本与姜维基础挑衅完全一致，共用一个实现：
+    // 之前只有 `jiangwei_tiaoxin` 有处理器，裸 `tiaoxin` 被当成「未知技能」，徐母的挑衅整条是死的。
+    const bareTiaoxin = hasSkill(general, 'tiaoxin') && !hasSkill(general, 'jiangwei_tiaoxin')
+    if (!hasSkill(general, 'jiangwei_tiaoxin') && !bareTiaoxin) return { error: '你没有此技能' }
+    const tiaoxinSkillId = bareTiaoxin ? 'tiaoxin' : 'jiangwei_tiaoxin'
+    const err = checkOncePerTurn(tiaoxinSkillId)
     if (err) return err
     if (targets.length !== 1) return { error: '请选择1名角色' }
     const target = targets[0]
@@ -544,13 +548,13 @@ function useCaseJiangweiTiaoxin(a: SkillUseCaseArgs): { error: string } | void {
     // 界姜维：任意其他角色均可选择，只是不在其攻击范围内时不能对你出杀
     const tiaoxinJie = general.generalId === 'jiangwei_jie'
     if (!tiaoxinJie && !rangeInfo.inRange) return { error: `目标攻击范围不够（距离${rangeInfo.distance}，范围${rangeInfo.range}）` }
-    markUsed('jiangwei_tiaoxin')
+    markUsed(tiaoxinSkillId)
     // 设置 pendingResponse，让目标选择出杀或放弃
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_TIAOXIN_RESPONSE,
         targetGeneralIndex: state.generals.indexOf(target),
         context: {
-            tiaoxinUserIndex: state.generals.indexOf(general),
+            jiangwei_tiaoxin_userIndex: state.generals.indexOf(general),
             jiangwei_tiaoxin_canSlash: rangeInfo.inRange,
         },
     })
@@ -697,7 +701,7 @@ function useCaseJushouJieJianying(a: SkillUseCaseArgs): { error: string } | void
             skillName: '渐营',
             description: `将${cardFullName(jyCard)}当任意一张基本牌使用`,
             options: jyOptions,
-            jianyingCardId: jyCard.id,
+            jushou_jianying_cardId: jyCard.id,
         },
     })
     return
@@ -803,7 +807,7 @@ function useCaseGuanyuJieYijue(a: SkillUseCaseArgs): { error: string } | void {
                     skillId: 'guanyu_jie_yijue_heal',
                     skillName: '义绝',
                     description: `令【${getGeneralName(yjTarget)}】回复1点体力？`,
-                    yijueHealIndex: state.generals.indexOf(yjTarget),
+                    guanyu_jie_yijue_healIndex: state.generals.indexOf(yjTarget),
                     options: [{ action: 'heal', label: '令其回复1点体力' }],
                 },
             })
@@ -1062,8 +1066,8 @@ function useCaseChengongMingce(a: SkillUseCaseArgs): { error: string } | void {
             description: slashTarget
                 ? `视为对【${getGeneralName(slashTarget)}】使用一张【杀】，或摸一张牌`
                 : '摸一张牌',
-            mingceSlashTargetIndex: slashTarget ? state.generals.indexOf(slashTarget) : -1,
-            mingceFromIndex: state.generals.indexOf(general),
+            chengong_mingce_slashTargetIndex: slashTarget ? state.generals.indexOf(slashTarget) : -1,
+            chengong_mingce_fromIndex: state.generals.indexOf(general),
         },
     })
     return
@@ -1242,7 +1246,7 @@ function useCaseHuangquanJianji(a: SkillUseCaseArgs): { error: string } | void {
             skillId: 'huangquan_jianji',
             skillName: '谏计',
             description: `是否使用刚摸到的${cardFullName(card)}`,
-            jianjiCardId: card.id,
+            huangquan_jianji_cardId: card.id,
             huangquan_jianji_canSlash: canSlash,
         },
     })
@@ -1275,8 +1279,8 @@ function useCaseJiangqinShangyi(a: SkillUseCaseArgs): { error: string } | void {
         targetGeneralIndex: state.generals.indexOf(general),
         context: {
             skillId: 'jiangqin_shangyi',
-            shangyiTargetIndex: state.generals.indexOf(target),
-            shangyiCards: target.hand.map(c => ({
+            jiangqin_shangyi_targetIndex: state.generals.indexOf(target),
+            jiangqin_shangyi_cards: target.hand.map(c => ({
                 id: c.id, name: c.name, suit: c.suit, value: c.value, category: c.category,
             })),
         },
@@ -1561,8 +1565,8 @@ function useCaseHandangJiefan(a: SkillUseCaseArgs): { error: string } | void {
                     ? [{ action: 'discard', label: '弃置一张武器牌' }] : []),
                 { action: 'draw', label: `令【${getGeneralName(jfTarget)}】摸一张牌` },
             ],
-            jiefanTargetIndex: jfTargetIdx,
-            jiefanRemaining: jfSeq,
+            handang_jiefan_targetIndex: jfTargetIdx,
+            handang_jiefan_remaining: jfSeq,
         },
     })
     return
@@ -1665,6 +1669,47 @@ function useCaseXiahoushiYanyu(a: SkillUseCaseArgs): { error: string } | void {
 }
 
 
+/** gongsunyuan_jie_huaiyi（界公孙渊）的主动技结算：一种颜色摸一张并本阶段限两次 */
+function useCaseGongsunyuanJieHuaiyi(a: SkillUseCaseArgs): { error: string } | void {
+    const { state, general, name } = a
+    if (!hasSkill(general, 'gongsunyuan_jie_huaiyi')) return { error: '你没有此技能' }
+    const hyLimit = general.huaiyiLimitPhase ?? 1
+    const hyUsed = general.huaiyiUsesPhase ?? 0
+    if (hyUsed >= hyLimit) return { error: '本阶段已使用过此技能' }
+    if (general.hand.length === 0) return { error: '没有手牌可展示' }
+    const hyRed = general.hand.filter(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
+    const hyBlack = general.hand.length - hyRed
+    general.huaiyiUsesPhase = hyUsed + 1
+    addLog(state, `【${name}】发动【怀异】，展示${general.hand.length}张手牌`)
+    markDaili(state, general, [...general.hand])
+    if (hyRed === 0 || hyBlack === 0) {
+        const hyDrawn = drawForGeneral(state, general, 1)
+        general.hand.push(...hyDrawn)
+        addLog(state, `【${name}】【怀异】手牌只有一种颜色，摸${hyDrawn.length}张牌`)
+        if ((general.huaiyiLimitPhase ?? 1) < 2) {
+            general.huaiyiLimitPhase = 2
+            addLog(state, `【${name}】【怀异】本阶段改为限两次`)
+        }
+        return
+    }
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(general),
+        context: {
+            skillId: 'gongsunyuan_jie_huaiyi',
+            skillName: '怀异',
+            description: `弃置一种颜色的所有手牌（红${hyRed}张 / 黑${hyBlack}张），然后获得等量其他角色的各一张牌`,
+            gongsunyuan_huaiyi_redCount: hyRed,
+            gongsunyuan_huaiyi_blackCount: hyBlack,
+            options: [
+                { action: 'red', label: `弃置所有红色手牌（${hyRed}张）` },
+                { action: 'black', label: `弃置所有黑色手牌（${hyBlack}张）` },
+            ],
+        },
+    })
+    return
+}
+
 /** gongsunyuan_huaiyi 的主动技结算（自 handleUseSkillImpl 的 switch 提取） */
 function useCaseGongsunyuanHuaiyi(a: SkillUseCaseArgs): { error: string } | void {
     const {
@@ -1688,6 +1733,8 @@ function useCaseGongsunyuanHuaiyi(a: SkillUseCaseArgs): { error: string } | void
             skillId: 'gongsunyuan_huaiyi',
             skillName: '怀异',
             description: `弃置一种颜色的所有手牌（红${gongsunyuan_huaiyi_redCount}张 / 黑${gongsunyuan_huaiyi_blackCount}张），然后获得等量其他角色的各一张牌`,
+            gongsunyuan_huaiyi_redCount,
+            gongsunyuan_huaiyi_blackCount,
             options: [
                 { action: 'red', label: `弃置所有红色手牌（${gongsunyuan_huaiyi_redCount}张）` },
                 { action: 'black', label: `弃置所有黑色手牌（${gongsunyuan_huaiyi_blackCount}张）` },
@@ -1733,9 +1780,9 @@ function useCaseCaifurenXianzhou(a: SkillUseCaseArgs): { error: string } | void 
                 { action: 'heal', label: `令蔡夫人回复 ${give.length} 点体力` },
                 { action: 'damage', label: `对其攻击范围内的至多 ${give.length} 名角色各造成1点伤害` },
             ],
-            xianzhouUserIndex: state.generals.indexOf(general),
-            xianzhouCount: give.length,
-            xianzhouChooserIndex: state.generals.indexOf(target),
+            caifuren_xianzhou_userIndex: state.generals.indexOf(general),
+            caifuren_xianzhou_count: give.length,
+            caifuren_xianzhou_chooserIndex: state.generals.indexOf(target),
         },
     })
     return
@@ -1782,7 +1829,7 @@ function useCaseSunxiuYanzhu(a: SkillUseCaseArgs): { error: string } | void {
             skillName: '宴诛',
             description: '选择一项',
             options: yzOptions,
-            yanzhuOwnerIndex: state.generals.indexOf(general),
+            sunxiu_yanzhu_ownerIndex: state.generals.indexOf(general),
         },
     })
     return
@@ -1854,7 +1901,7 @@ function useCaseZhonghuiPaiyi(a: SkillUseCaseArgs): { error: string } | void {
                 { action: 'draw', label: '令其摸两张牌' },
                 { action: 'damage', label: '对其造成1点伤害' },
             ],
-            paiyiTargetIndex: state.generals.indexOf(pyTarget),
+            zhonghui_paiyi_targetIndex: state.generals.indexOf(pyTarget),
         },
     })
     return
@@ -1884,7 +1931,7 @@ function useCaseZhangchunhuaJianmie(a: SkillUseCaseArgs): { error: string } | vo
                 { action: 'red', label: '红色' },
                 { action: 'black', label: '黑色' },
             ],
-            jianmieOpponentIndex: state.generals.indexOf(jmTarget),
+            zhangchunhua_jianmie_opponentIndex: state.generals.indexOf(jmTarget),
         },
     })
     return
@@ -1927,7 +1974,7 @@ function useCaseZhuranDanshou(a: SkillUseCaseArgs): { error: string } | void {
             skillName: '胆守',
             description: `选择一项执行（然后须弃置本次序号数张牌）`,
             options: dsOptions,
-            danshouTargetIndex: state.generals.indexOf(dsTarget),
+            zhuran_danshou_targetIndex: state.generals.indexOf(dsTarget),
         },
     })
     return
@@ -1952,7 +1999,7 @@ function useCaseMizhuZiyuan(a: SkillUseCaseArgs): { error: string } | void {
         '选择任意张点数之和为13的牌交给该角色', {
         count: general.hand.length,
         mode: 'give',
-        extra: { ziyuanTargetIndex: state.generals.indexOf(zyTarget) },
+        extra: { mizhu_ziyuan_targetIndex: state.generals.indexOf(zyTarget) },
     })
     return
 }
@@ -2019,7 +2066,7 @@ function useCaseLiruMieji(a: SkillUseCaseArgs): { error: string } | void {
             skillName: '灭计',
             description: '选择一项：交给其一张锦囊牌，或依次弃置两张非锦囊牌',
             options: mjOptions,
-            miejiOwnerIndex: state.generals.indexOf(general),
+            liru_mieji_ownerIndex: state.generals.indexOf(general),
         },
     })
     return
@@ -2081,7 +2128,7 @@ export function handleUseSkillImpl(
         }
     }
 
-    // 技能注册表：已迁移的主动技查表即接管，查不到再走下面的批次分派与 switch
+    // 技能注册表：已迁移的主动技查表即接管，查不到再走下面的旧分派与 switch
     const registeredSkill = getSkillHandler(data.skillId)
     if (registeredSkill) return registeredSkill(state, general, data)
 
@@ -2273,6 +2320,9 @@ export function handleUseSkillImpl(
         // ── 挑衅（姜维）：出牌阶段限一次，指定攻击范围内角色（目标须能杀到你），其须对你出杀否则弃其一牌
         case 'jiangwei_tiaoxin':
             return useCaseJiangweiTiaoxin(caseArgs)
+        // 徐母的 ☆挑衅与姜维基础挑衅同一份实现（文本一致）
+        case 'tiaoxin':
+            return useCaseJiangweiTiaoxin(caseArgs)
 
         // ── 离间（貂蝉 / 界貂蝉）：出牌阶段限一次，弃1牌，依次选两名男性角色，视为后者对前者使用【决斗】
         case 'diaochan_lijian':
@@ -2392,8 +2442,8 @@ export function handleUseSkillImpl(
                 context: {
                     skillId: 'ruanyu_miaoxian',
                     skillName: '妙弦',
-                    miaoxianSuit: mxCard.suit,
-                    miaoxianValue: mxCard.value,
+                    ruanyu_miaoxian_suit: mxCard.suit,
+                    ruanyu_miaoxian_value: mxCard.value,
                     miaoxianCardId: mxCard.id,
                 },
             })
@@ -2451,6 +2501,10 @@ export function handleUseSkillImpl(
         // ── 怀异（公孙渊）：展示手牌，弃一种颜色，获得等量其他角色的各一张牌
         case 'gongsunyuan_huaiyi':
             return useCaseGongsunyuanHuaiyi(caseArgs)
+
+        // ── 怀异（界公孙渊）：一种颜色 → 摸一张且本阶段改为限两次；两种颜色 → 同本体
+        case 'gongsunyuan_jie_huaiyi':
+            return useCaseGongsunyuanJieHuaiyi(caseArgs)
 
         case 'caifuren_xianzhou':
             return useCaseCaifurenXianzhou(caseArgs)
@@ -2693,4 +2747,5 @@ export function triggerJianyuanChenya(state: GameState, skillUser: GeneralInstan
         }
     }
 }
+
 

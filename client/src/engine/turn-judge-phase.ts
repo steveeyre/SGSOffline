@@ -23,7 +23,7 @@ import { getGeneralById, getGeneralName } from './generals'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { dealDamage } from './game-actions/damage'
 import { hongyanSuit } from './game-actions/base'
-import { maybeZhurongMouYalian } from './game-actions/new-brawl-skills'
+import { maybeZhurongMouYalian } from './game-actions/wangyun-zu-skills'
 
 export interface TurnJudgePhaseDeps {
     beginActionPhase: (state: GameState, general: GeneralInstance) => void
@@ -234,7 +234,7 @@ export function continueDelayedTrickJudge(
         // 检查是否有鬼才/缓释可介入
         const intervenor = findJudgeIntervenor(state, general)
         if (intervenor) {
-            const huanshiOwnerIndex = hasSkillById(intervenor, 'zhugejin_huanshi')
+            const zhugejin_huanshi_ownerIndex = hasSkillById(intervenor, 'zhugejin_huanshi')
                 ? state.generals.indexOf(intervenor) : undefined
             state.pendingResponseQueue.unshift({
                 type: ResponseType.JUDGE_INTERVENE,
@@ -249,8 +249,8 @@ export function continueDelayedTrickJudge(
                     currentJudgeIndex: ctx.currentJudgeIndex,
                     skipAction,
                     skipDraw,
-                    huanshiOwnerIndex,
-                    huanshiStage: huanshiOwnerIndex !== undefined ? 'ask' : undefined,
+                    zhugejin_huanshi_ownerIndex,
+                    zhugejin_huanshi_stage: zhugejin_huanshi_ownerIndex !== undefined ? 'ask' : undefined,
                 },
             })
             addLog(state, `【${getGeneralName(intervenor)}】可发动【${judgeInterveneSkillName(intervenor)}】修改判定`)

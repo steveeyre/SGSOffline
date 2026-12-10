@@ -28,5 +28,5 @@ const sunluyuMumuMatched: ResponseHandler = (state, general, pending, data) => {
 }
 
 registerSkillResponseMatched(ResponseType.SKILL_PICK_CARD, 'sunluyu_mumu',
-    (pending) => { const ctx = pendingCtx(pending); return ctx.mumuMode === 'discard' },
+    (pending) => { const ctx = pendingCtx(pending); return ctx.sunluyu_mumu_mode === 'discard' },
     sunluyuMumuMatched)

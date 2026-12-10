@@ -20,10 +20,10 @@ import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
 import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason } from './base'
 import { askJizhiAfterNegate, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
-import { maybeLiubaLiuzhuanMark } from './brawl16-skills'
+import { maybeLiubaLiuzhuanMark } from './weizi-skills'
 import { applyMengmoSwap } from './mengmo-swap'
-import { maybeZhujunShanJujiang } from './new-brawl-skills'
-import { maybeZhangliaoMouTuxi } from './brawl9-skills'
+import { maybeZhujunShanJujiang } from './wangyun-zu-skills'
+import { maybeZhangliaoMouTuxi } from './zhangliao-mou-skills'
 import { runCardGainHooks } from './card-gain-hooks'
 import { handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
 
@@ -582,7 +582,7 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
                 skillName: '舍宴',
                 description: '选择一名其他目标，令此牌对其无效',
                 candidateIndices: syOthers,
-                sheyanCardName: card.name,
+                dongyun_sheyan_cardName: card.name,
             },
         })
         addLog(state, `【${getGeneralName(syT)}】可发动【舍宴】`)
@@ -1074,7 +1074,7 @@ export function confirmDengzhiSujian(
     state.pendingResponseQueue.shift()
     const sjGeneral = getActiveGeneral(state)
     if (!sjGeneral) return
-    const eligible = new Set((ctx.sujianEligibleIds as string[]) ?? [])
+    const eligible = new Set((ctx.dengzhi_sujian_eligibleIds as string[]) ?? [])
     const pickedIds = (data.cardIds ?? (data.cardId ? [data.cardId] : []))
         .filter(id => eligible.has(id))
     const picked = pickedIds

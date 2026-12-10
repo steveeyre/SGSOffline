@@ -6,7 +6,7 @@ import { Faction, SeatRole, GamePhase, TurnPhase, CardSuit, CardCategory, BasicC
 import { pendingCtx } from '../../src/engine/pending-context'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS } from '../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, processAutoExecutePending, loseHp, syncCardState, triggerGoude, markDaili, triggerDaili, maybeZhuri, kingdomOf, maybePingjian, maybeZongxuan, currentPhaseKey } from '../../src/engine/game-actions'
-import { maybeDaqiaoMouLiuli } from '../../src/engine/game-actions/brawl2-skills'
+import { maybeDaqiaoMouLiuli } from '../../src/engine/game-actions/huanjie-skills'
 import { createLocalMatch, localDeployGenerals, HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { listPlayOptions } from '../../src/engine/local-ai'
 import { handleEndTurn, finishTurn, runTurnStart, enterDiscardPhaseOrSkip } from '../../src/engine/turn-manager'
@@ -1093,7 +1093,7 @@ console.log('[武将调整：孙权/周仓/张角/孙乾]')
     finishTurn(s)
     const jyPick = findPending(s, 'jiangqin_jianyi')
     check('俭衣只认本回合弃置的防具牌', !!jyPick
-        && (pendingCtx(jyPick).jianyiCardIds ?? []).length === 1, queue(s))
+        && (pendingCtx(jyPick).jiangqin_jianyi_cardIds ?? []).length === 1, queue(s))
     if (jyPick) {
         s.pendingResponseQueue = [jyPick]
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'take:jy1' } as any)

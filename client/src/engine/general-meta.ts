@@ -144,6 +144,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     guotu_jie: ['control', 'support'],
     xiahoushi: ['support', 'damage'],
     gongsunyuan: ['control', 'damage'],
+    gongsunyuan_jie: ['control', 'damage'],
     quancong: ['support', 'control'],
     // 乱斗版扩展（二）
     xiahouyuan_jie: ['damage'],
@@ -269,7 +270,6 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     chenqun_sp: ['support'],
     chenqun_shi: ['support'],
     huatuo_sp: ['damage', 'support'],
-    // 2026-12-06 新增武将
     zhugeliang_sp: ['support', 'control'],
     zhouyu_mou: ['damage', 'control'],
     zuoci_jie: ['support', 'damage'],
@@ -279,14 +279,11 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     zhaoyun_shi: ['damage', 'core'],
     lvbu_shen: ['damage'],
     ruanyu: ['support', 'control'],
-    // 2026-12-07 新增第十批
     wutugu: ['damage', 'core'],
     huangquan_mou: ['support'],
     xunshi_zu: ['support', 'core'],
-    // 2026-12-07 新增第十一批
     menghuo: ['damage', 'core'],
     zhongyan_zu: ['control', 'core'],
-    // 2026-12-07 新增第十二批
     xunshu_zu: ['support', 'core'],
     xunguan_zu: ['damage'],
     xuncan: ['support', 'control'],
@@ -307,12 +304,18 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     lijue_guosi: ['damage'],
     caozhang: ['control'],
     zhangzhi: ['support', 'damage'],
-    // 2026-12-07 新增第十五批
     sunquan_sp: ['core'],
     lvmeng_sp: ['core', 'support'],
     zhangni: ['damage'],
     malun: ['support'],
     wangjun: ['core'],
+    huangfusong: ['damage', 'control'],
+    dongbai: ['control', 'support'],
+    menghuo_mou: ['damage'],
+    gaoding: ['control', 'damage'],
+    sunziliufang: ['support', 'core'],
+    liyixiejing: ['damage'],
+    liuzan: ['damage', 'support'],
 }
 
 /**

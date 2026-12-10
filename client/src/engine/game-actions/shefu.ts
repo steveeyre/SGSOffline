@@ -75,7 +75,7 @@ export function initShefu(deps: {
 
 /**
  * 扣置链走完后接回原来的流程：结束阶段 → 回合收尾；准备阶段（莽伏）→ 继续准备阶段。
- * 与 brawl8 的 resumeAfterChain 同一套口径。
+ * 与 wangyuanji 的 resumeAfterChain 同一套口径。
  */
 function resumeAfterChain(state: GameState, ctx: Record<string, unknown>): void {
     if (state.pendingResponseQueue.length > 0) return

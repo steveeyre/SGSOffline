@@ -236,6 +236,12 @@ export interface Card {
     zuojunTagged?: boolean
     /** 暮往：本回合收回的牌，下一次失去时须弃一张牌 */
     muwangTagged?: boolean
+    /**
+     * 黠慧（董白）：其他角色获得董白的黑色牌后打上的标记。
+     * `xiahuiHp` 是打标时持有者的体力值：持有者体力值减少前不能使用、打出或弃置此牌。
+     */
+    xiahuiTagged?: boolean
+    xiahuiHp?: number
     /** 烬灭：造成伤害后弃置目标手牌至与使用者相同 */
     jinmieUserIndex?: number
     /** 薪传（谋戏志才）：已触发过薪传的回合序号 */
@@ -274,7 +280,7 @@ export interface Card {
     /** 叛侵（孟获）：这张虚拟【南蛮入侵】由几张“蛮”转化而来 */
     panqinManCount?: number
     /** 叛侵：发动者下标 */
-    panqinOwnerIndex?: number
+    menghuo_panqin_ownerIndex?: number
     /** 叛侵：伤害已攒够、最后一项已执行（每次使用只结算一次） */
     panqinDone?: boolean
     /**

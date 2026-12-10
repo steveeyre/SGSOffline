@@ -131,7 +131,8 @@ import {
     respondSlashOrAoe,
 } from './ai-respond-branches'
 import { bestStealSlot, duanliangTargetLegal, isJiaozhaoSealed, jinjiuTurnsWineIntoSlash, juzhanForbiddenIndex, pickBanghuaiChoice, pickDanshouChoice, pickJiefanTarget, pickQingnangPlan, pickYijiReceiver, rendeOpportunity, selfTargetOnly, stealableEquipSlots } from './general-playbook'
-import { isSlash, isDodge, isPeach, DAMAGE_TRICK_NAMES, KILL_OFFER_KEYS, KILL_WINDOW_BOOST, isDamageCardLike, isEnemy, myGenerals, slotAlreadyMatches, isDelayedTrickInJudgeZone, equippedCards, surplusCardIds, junkCardIds, medianOf, skillAction, aiAct, enterPlayKeepContext } from './local-ai'
+import { xiahuiLocksCard } from './game-actions/legal-gates'
+import { equipCardValue, isSlash, isDodge, isPeach, DAMAGE_TRICK_NAMES, KILL_OFFER_KEYS, KILL_WINDOW_BOOST, isDamageCardLike, isEnemy, myGenerals, slotAlreadyMatches, isDelayedTrickInJudgeZone, equippedCards, surplusCardIds, junkCardIds, medianOf, skillAction, aiAct, enterPlayKeepContext } from './local-ai'
 import { xiangfuItemOf, xiangfuItemWanted, zhuoranQuoteScore } from './ai-quote-rules'
 
 export type PlayOption = {
@@ -151,7 +152,10 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     if (state.turnPhase !== TurnPhase.ACTION) return false
     // 矫诏（界郭皇后）声明过的牌仍留在手里，但只能通过矫诏本身打出：引擎会先拦到矫诏
     // 分支，而该分支拒绝以自己为目标，装备/无中生有这类候选必然整张作废。
-    const hand = (active.hand ?? []).filter((c) => !isJiaozhaoSealed(active, c.id))
+    // 黠慧（董白）：带“黠慧”标记的黑牌在持有者体力值减少前不能使用/打出/弃置，
+    // 引擎会整张拒绝（一次拒绝就让候选作废），所以手牌闸门里一并排掉。
+    const hand = (active.hand ?? [])
+        .filter((c) => !isJiaozhaoSealed(active, c.id) && !xiahuiLocksCard(active, c))
     const self = state.activeGeneralIndex
     // 出牌阶段的 keep 上下文（`experiments.keep_ctx_play`）：让「静态底价 + 目标修正」在出牌阶段也生效，
     // 而不是只有对牌/应答路径才看目标。开关关闭时等价于旧行为（keepCtx 保持原样）。
@@ -216,8 +220,10 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 记忆层：对手手里的明牌，以及他们下一回合大概能打出什么
     const plans = enemyPlans(state, playerId)
     const planOf = (index: number) => plans.find((p) => p.index === index)
-    // 敌方按威胁排序：主帅 > 低血 > 少手牌，集火目标再额外加权
-    const enemies = rankEnemies(state, playerId, strategy.focusIndex)
+    // 敌方按威胁排序：主帅 > 低血 > 少手牌，集火目标再额外加权。
+    // 自己永远不算敌方——叛探（高定）会改自己的势力，改完 `isEnemy(self)` 会为真，
+    // 若不过滤，出招候选就会把【杀】指定给自己，引擎判「目标无效」整条作废。
+    const enemies = rankEnemies(state, playerId, strategy.focusIndex).filter(({ index }) => index !== self)
     const allies = myGenerals(state, playerId).filter(({ g }) => g.alive)
     const allyIndices = allies.map(({ index }) => index)
     const otherAllies = allyIndices.filter((i) => i !== self)
@@ -605,8 +611,10 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 报价不会因为「该项已使用」被拒。换目标要先弃一张牌，代价按引擎口径在报价里带上。
     if (knowsSkill(active, 'chentai_zu_fenjian')
         && active.fenjianPhaseKey !== currentPhaseKey(state)) {
+        // 奋剑结算的是「视为使用一张【杀】」，目标必须在攻击范围内；seeds 3496 的两次
+        // 「距离太远」就是这里挑了范围外的敌人，选项面板一确认就被用牌阶段驳回。
         const fjFoe = [...enemies]
-            .filter(({ g }) => g.alive)
+            .filter(({ g }) => g.alive && getAttackRange(active, g, state.generals).inRange)
             .sort((a, b) => a.g.hp - b.g.hp || a.index - b.index)[0]
         if (fjFoe) {
             // fenjianLastTarget 不随阶段重置：与上次不同就得先弃一张，没牌可弃时干脆不发
@@ -786,23 +794,40 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         }
     }
     // 无前（神吕布）：移去2枚“暴怒”，令一名角色的防具失效并获得【无双】。
-    // 目标是敌方时为破防；没有敌方可选时宁可留着标记给神愤。
+    // 目标有防具时是破防；但“暴怒”是【神愤】的专用资源——快攒够 6 枚且场上还有两个敌人时，
+    // 这两枚花在破一件防具上不如换一次全场拆卸，所以留标记给神愤（攒够 8 枚才两边都发得起）。
     if (knowsSkill(active, 'lvbu_shen_wuqian') && (active.fanxinBaoNu ?? 0) >= 2
         && !onceUsed('lvbu_shen_wuqian')) {
-        const wqFoe = enemies.find(({ g }) => Object.values(g.equip).some(c => !!c))
-            ?? enemies[0]
-        if (wqFoe) {
+        const wqArmored = enemies.filter(({ g }) => Object.values(g.equip).some(c => !!c))
+        const wqFoe = wqArmored[0] ?? enemies[0]
+        const marks = active.fanxinBaoNu ?? 0
+        const savingForShenfen = knowsSkill(active, 'lvbu_shen_shenfen')
+            && !onceUsed('lvbu_shen_shenfen')
+            && enemies.filter(({ g }) => g.alive).length >= 2
+            && marks < 8
+        if (wqFoe && !savingForShenfen) {
             offer('skill:wuqian', 44 + terms(wqFoe.g, { defense: 0.3 }), ['burst'],
                 () => useSkill('lvbu_shen_wuqian', [wqFoe.index]),
                 skillAction('lvbu_shen_wuqian', [wqFoe.index]))
         }
     }
-    // 神愤（神吕布）：6枚“暴怒”换全场 1 点伤害 + 拆光装备与四张手牌；至少两名敌人时再发。
+    // 神愤（神吕布）：6枚“暴怒”换全场 1 点伤害 + 拆光装备与四张手牌，然后自己翻面。
+    // 文本是「所有其他角色」，队友也一起被拆，所以要按「敌人的损失 − 队友的损失」算净收益，
+    // 再扣翻面（少一个回合，约 40 分）的代价；算下来不是正收益就不发，宁可留着标记做无前。
     if (knowsSkill(active, 'lvbu_shen_shenfen') && (active.fanxinBaoNu ?? 0) >= 6
-        && !onceUsed('lvbu_shen_shenfen') && enemies.length >= 2) {
-        const sfScore = 56 + enemies.reduce((sum, { g }) => sum
-            + terms(g, { defense: 0.6, killChance: g.hp <= 1 ? 0.5 : 0 }), 0)
-        offer('skill:shenfen', sfScore, ['burst'], () => useSkill('lvbu_shen_shenfen'))
+        && !onceUsed('lvbu_shen_shenfen') && enemies.filter(({ g }) => g.alive).length >= 2) {
+        const sfLoss = (g: typeof active) => {
+            const equips = Object.values(g.equip).filter((c): c is NonNullable<typeof c> => !!c)
+            return equips.reduce((sum, c) => sum + equipCardValue(c), 0)
+                + Math.min(4, g.hand.length) * 45
+                + (g.hp <= 1 ? 60 : 0)
+        }
+        const sfEnemyLoss = enemies.filter(({ g }) => g.alive).reduce((sum, { g }) => sum + sfLoss(g), 0)
+        const sfAllyLoss = allies.filter(({ g }) => g.alive).reduce((sum, { g }) => sum + sfLoss(g), 0)
+        const sfScore = 40 + (sfEnemyLoss - sfAllyLoss) / 8
+        if (sfEnemyLoss > sfAllyLoss) {
+            offer('skill:shenfen', sfScore, ['burst'], () => useSkill('lvbu_shen_shenfen'))
+        }
     }
     // 侵凌（界刘封）：弃一张废牌视为使用【杀】；造成伤害则摸一张，否则弃置的牌置为“逆”
     if (knowsSkill(active, 'liufeng_qinling') && active.qinlingTurn !== state.turnSerial) {
@@ -973,7 +998,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             }
         }
     }
-    // ── 乱斗池第八批：醉锋 / 奇袭（SP甘宁）/ 尊谏 / 振翼 ──
+    // ── 技能实现：醉锋 / 奇袭（SP甘宁）/ 尊谏 / 振翼 ──
     // 醉锋：弃一张「该花色在手牌中唯一」的牌，观其一张手牌；同花色即造成火焰伤害。
     // 代价是废牌时，情报+伤害+顾曲锁牌一起算，稳赚。
     if (knowsSkill(active, 'zhouyu_mou_zuifeng') && (active.zuifengUsesPhase ?? 0) < active.maxHp
@@ -1564,7 +1589,6 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 () => useSkill('wangping_feijun', [feijunTarget.index], [feijunCard.id]), skillAction('wangping_feijun', [feijunTarget.index], [feijunCard.id]))
         }
     }
-    // ── 乱斗版第十批主动技 ──
     // 峻刑（满宠）：弃废牌，令手牌最多的敌人弃等量牌并失血或翻面
     if (knowsSkill(active, 'manchong_junxing') && !onceUsed('manchong_junxing')
         && hand.length >= 2 && enemies.length > 0) {
@@ -1634,7 +1658,6 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         && hand.length !== getHandLimit(active)) {
         offer('skill:yirong', 40, ['value'], () => useSkill('wuxian_zu_yirong', []), skillAction('wuxian_zu_yirong', []))
     }
-    // ── 乱斗版第十一批主动技 ──
     // 蛮王（孟获）：无次数限制，但每次置 X 张只换回前 X 项（第 2/4 项才摸牌，净手牌只会减少）。
     // 缺【叛侵】时置 1 张就够；已有【叛侵】时只有能走到第 4 项（两张牌 + 回血）才值得发动。
     if (knowsSkill(active, 'menghuo_manwang') && (active.mangCards ?? []).length === 0
@@ -1897,6 +1920,17 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             offer('skill:huaiyi', 47, ['value'], () => useSkill('gongsunyuan_huaiyi', []), skillAction('gongsunyuan_huaiyi', []))
         }
     }
+    // 怀异（界公孙渊）：一种颜色 = 摸一张 + 本阶段再开一次，两种颜色则同本体
+    if (knowsSkill(active, 'gongsunyuan_jie_huaiyi')
+        && (active.huaiyiUsesPhase ?? 0) < (active.huaiyiLimitPhase ?? 1)
+        && hand.length >= 1) {
+        const jieRed = hand.filter((c) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
+        if (jieRed === 0 || jieRed === hand.length) {
+            offer('skill:huaiyi', 52, ['value'], () => useSkill('gongsunyuan_jie_huaiyi', []), skillAction('gongsunyuan_jie_huaiyi', []))
+        } else if (hand.length >= 2 && (active.huaiyiLimitPhase ?? 1) >= 2) {
+            offer('skill:huaiyi', 47, ['value'], () => useSkill('gongsunyuan_jie_huaiyi', []), skillAction('gongsunyuan_jie_huaiyi', []))
+        }
+    }
 
     // ── 乱斗版扩展（五）：新增武将主动技 ──
     // 排异（界钟会）：移去一张“权”，敌方受1点伤害（手牌多则再执行另一项）
@@ -2091,8 +2125,10 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     }
 
     // 神君（族荀淑）：把手里还留着的“神君”牌一次性折成一张已记录的牌。
-    // 同名牌本身就是废牌，只要记录里有强牌（可结算的范围）就该换。
-    // 只报 1~2 张的情形：再多就超出「废牌折价」，选项分支会算成负收益而放弃，
+    // 报价上限按手牌结构放宽：带的牌全是基本/装备时，折掉它们正好把锦囊抬成手牌里的最大一类，
+    // 为【八龙】（体力变化时「锦囊最多」就摸到手牌数=存活人数）铺路，此时折 3 张也值；
+    // 若带的是锦囊，折多了反而是拆自己的八龙牌型，仍只折 1~2 张。
+    // 再多就超出「废牌折价」，选项分支会算成负收益而放弃，
     // 而「发动 → 放弃」在引擎里算一次成功动作，会把出牌阶段卡进死循环。
     if (knowsSkill(active, 'xunshu_zu_shenjun')) {
         const sjMarked = hand.filter((c) => (active.shenjunCards ?? []).includes(c.id))
@@ -2102,7 +2138,9 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             || n === TrickCardName.DISMANTLE || n === TrickCardName.BARBARIANS
             || n === TrickCardName.ARROWS
             || ((n === BasicCardName.ATTACK || n === BasicCardName.WINE) && enemies.length > 0))
-        if (sjMarked.length > 0 && sjMarked.length <= 2 && sjStrong) {
+        const sjNonTrick = sjMarked.every((c) => c.category !== CardCategory.TRICK)
+        const sjMaxFold = (knowsSkill(active, 'xunshu_zu_balong') && sjNonTrick) ? 3 : 2
+        if (sjMarked.length > 0 && sjMarked.length <= sjMaxFold && sjStrong) {
             offer('skill:xunshu_zu_shenjun', 52 - (sjMarked.length - 1) * 12, ['value'],
                 () => useSkill('xunshu_zu_shenjun'), skillAction('xunshu_zu_shenjun'))
         }
@@ -2299,6 +2337,11 @@ export function takePlayTrace(): PlayTrace | null {
     aiState.lastPlayTrace = null
     return trace
 }
+
+
+
+
+
 
 
 

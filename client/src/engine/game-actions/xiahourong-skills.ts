@@ -101,7 +101,7 @@ export function askFenjianPeach(state: GameState, dying: GeneralInstance, askOrd
                     { action: 'confirm', label: '发动' },
                     { action: 'decline', label: '不发动' },
                 ],
-                fenjianDyingIndex: dyingIdx,
+                xiahourong_fenjian_dyingIndex: dyingIdx,
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可发动【奋剑】视为使用一张【桃】救援【${getGeneralName(dying)}】`)
@@ -112,7 +112,7 @@ export function askFenjianPeach(state: GameState, dying: GeneralInstance, askOrd
 const confirmFenjianPeach: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const dyingIdx = ctx.fenjianDyingIndex as number | undefined
+    const dyingIdx = ctx.xiahourong_fenjian_dyingIndex as number | undefined
     const dying = dyingIdx === undefined ? undefined : state.generals[dyingIdx]
     const turn = state.turnSerial ?? 0
     if (data.action !== 'confirm') return

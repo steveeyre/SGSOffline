@@ -68,7 +68,7 @@ export const VARIANT_TEXT_DIFFS: readonly VariantTextDiff[] = [
     { id: 'xiahoudun_jing_ganglie', base: 'xiahoudun_ganglie', verdict: 'rewrite', baseHash: '2d24b9b9f5cd', textHash: '253903fb90c6' },
     { id: 'xiahouyuan_jie_shensu', base: 'xiahouyuan_shensu', verdict: 'wording', baseHash: 'b561420aea57', textHash: 'fae579ed6b5e' },
     { id: 'xiaoqiao_jie_hongyan', base: 'xiaoqiao_hongyan', verdict: 'rewrite', baseHash: 'd3fea2b177ce', textHash: 'e46cb5aba4ce' },
-    { id: 'xiaoqiao_jie_tianxiang', base: 'xiaoqiao_tianxiang', verdict: 'wording', baseHash: 'f8ffa44c63de', textHash: '94bdcda7746c' },
+    { id: 'xiaoqiao_jie_tianxiang', base: 'xiaoqiao_tianxiang', verdict: 'rewrite', baseHash: '6fdec9ed7e1d', textHash: '94bdcda7746c' },
     { id: 'xuhuang_jie_duanliang', base: 'xuhuang_duanliang', verdict: 'wording', baseHash: '7546102fa7c7', textHash: 'f731b73074a4' },
     { id: 'xunyou_jie_zhiyu', base: 'xunyou_zhiyu', verdict: 'rewrite', baseHash: 'fe8dbffc4c13', textHash: 'f4fa63b24354' },
     { id: 'xushao_jie_pingjian', base: 'xushao_pingjian', verdict: 'rewrite', baseHash: '1abf00e7127d', textHash: '29626e24f6a1' },

@@ -49,7 +49,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const selfIdx = indexOfGeneral(state, general)
         state.pendingResponseQueue.shift()
         if (action === 'decline') return
-        const targetIdx = ctx.bifaTargetIndex as number
+        const targetIdx = ctx.chenlin_bifa_targetIndex as number
         const target = state.generals[targetIdx]
         if (!target?.alive || cardIds.length === 0) return
         const taken = detachCardFromHandOrEquip(state, general, cardIds[0])
@@ -137,7 +137,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             context: {
                 skillId: 'chenlin_bifa', skillName: '笔伐',
                 description: '选择一名没有“笔伐”牌的其他角色',
-                candidateIndices: cands, bifaStage: 'target', endPhaseSkill: true,
+                candidateIndices: cands, chenlin_bifa_stage: 'target', endPhaseSkill: true,
             },
         })
         return
@@ -187,7 +187,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const [used] = liang.splice(0, 1)
         general.liangCards = [...liang]
         state.discard.push(used)
-        const target = state.generals[ctx.shuliangTargetIndex as number]
+        const target = state.generals[ctx.lifeng_shuliang_targetIndex as number]
         if (target?.alive) {
             const n = expDrawTo(state, target, 2)
             addLog(state, `【${getGeneralName(general)}】发动【输粮】，移去一张“粮”，【${getGeneralName(target)}】摸${n}张牌`)
@@ -349,7 +349,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const n = expDrawTo(state, general, (ctx.jiliCount as number) ?? 0)
+        const n = expDrawTo(state, general, (ctx.shamoke_jili_count as number) ?? 0)
         addLog(state, `【${getGeneralName(general)}】发动【蒺藜】，摸${n}张牌`)
         return
     },
@@ -358,7 +358,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const limit = Math.max(0, (ctx.yirongLimit as number) ?? 0)
+        const limit = Math.max(0, (ctx.wuxian_zu_yirong_limit as number) ?? 0)
         if (action === 'draw') {
             if (general.hand.length < limit) {
                 const drawn = drawForGeneral(state, general, limit - general.hand.length)
@@ -580,7 +580,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        resolveHuanghan(state, general, (ctx.zhongyu_zu_huanghan_drawCount as number) ?? 0, (ctx.huanghanDiscard as number) ?? 0)
+        resolveHuanghan(state, general, (ctx.zhongyu_zu_huanghan_drawCount as number) ?? 0, (ctx.zhongyu_zu_huanghan_discard as number) ?? 0)
         return
     },
 
@@ -825,7 +825,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (data.action !== 'confirm') return
         const gained: Card[] = []
-        for (const id of ctx.luoyingCardIds ?? []) {
+        for (const id of ctx.caozhi_jie_luoying_cardIds ?? []) {
             const idx = state.discard.findIndex((c) => c.id === id)
             if (idx < 0) continue
             gained.push(state.discard.splice(idx, 1)[0])
@@ -842,7 +842,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        resolveGaoshi(state, general, (ctx.gaoshiLimit as number) ?? 0)
+        resolveGaoshi(state, general, (ctx.yangxiu_zu_gaoshi_limit as number) ?? 0)
         return
     },
 
@@ -885,7 +885,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (!action || action === 'decline') return
         resolveJianji(
-            state, general, (ctx.jianjiTurnIndex as number) ?? -1,
+            state, general, (ctx.wangguang_zu_jianji_turnIndex as number) ?? -1,
             action === 'draw' || action === 'both',
             action === 'slash' || action === 'both',
         )

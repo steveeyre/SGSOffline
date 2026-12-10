@@ -36,25 +36,25 @@ import { maybeTriggerLeiji } from './judge'
 import './dodge-response'
 import './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
-import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeWangguanMiaoyanResolve, maybeZhujunCuipo } from './new-brawl-skills'
-import { maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu } from './brawl2-skills'
-import { maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui } from './brawl3-skills'
-import { applyPindiChain, maybeCaoyingLingrenUse, noteYanyuSlashLost } from './brawl4-skills'
-import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingEjian, maybeZhangliaoXingWeifeng, sweepXujingEjianLoss, noteShichouSlash } from './brawl5-skills'
-import { maybeXujingShangyuPass, noteXujingSpCaixiaCardUsed } from './brawl6-skills'
+import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeWangguanMiaoyanResolve, maybeZhujunCuipo } from './wangyun-zu-skills'
+import { maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu } from './huanjie-skills'
+import { maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui } from './liujinliupei-skills'
+import { applyPindiChain, maybeCaoyingLingrenUse, noteYanyuSlashLost } from './caoying-skills'
+import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingEjian, maybeZhangliaoXingWeifeng, sweepXujingEjianLoss, noteShichouSlash } from './zhanghe-xing-skills'
+import { maybeXujingShangyuPass, noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
 import './skill-packs-load'
 import '../turn-phase-flow'
-import { maybeCongfeng, maybeDinganNameUsed } from './brawl13-skills'
+import { maybeCongfeng, maybeDinganNameUsed } from './xunyu-zu-luxun-skills'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
 import './delayed-pindian-start'
 import { maybeXushengPojun, maybeXushengYicheng } from './xusheng-skills'
-import { guanyuSpSlashFree, maybeGuanyuSpWushengResolved } from './brawl22-skills'
-import { maybeFuzhenResolved } from './brawl23-skills'
-import { huanshiWineBlocked, maybeJiezhuResolved, noteHuanshiSlash } from './brawl24-skills'
+import { guanyuSpSlashFree, maybeGuanyuSpWushengResolved } from './guanyu-sp-skills'
+import { maybeFuzhenResolved } from './wenyang-sp-skills'
+import { huanshiWineBlocked, maybeJiezhuResolved, noteHuanshiSlash } from './zhuji-skills'
 import { noteCardTargets } from './target-registry'
-import { applyChenqunShiFaenExtra, maybeChenqunShiFaen, maybeLiwanLiandui } from './brawl10-skills'
+import { applyChenqunShiFaenExtra, maybeChenqunShiFaen, maybeLiwanLiandui } from './sunquan-zhi-skills'
 import './responses'
 // 选项类技能的第二阶段处理器在 ./options；依赖由这个模块注入，保持 index → options 单向
 import './options'
@@ -225,12 +225,12 @@ export function handleTrickCard(
                     skillName: '奋威',
                     description: `令【${cardDisplayName(card)}】对任意名目标无效，其余目标此牌结算后再结算一次（限定技）`,
                     options: fenweiOptions(state, fenwei, jieCandidates),
-                    fenweiCardId: card.id,
-                    fenweiTrickName: card.name,
-                    fenweiCandidates: jieCandidates,
+                    ganning_jie_fenwei_cardId: card.id,
+                    ganning_jie_fenwei_trickName: card.name,
+                    ganning_jie_fenwei_candidates: jieCandidates,
                     ganning_jie_fenwei_allIndices: jieCandidates,
-                    fenweiNegated: [],
-                    fenweiSourceIndex: state.generals.indexOf(general),
+                    ganning_jie_fenwei_negated: [],
+                    ganning_jie_fenwei_sourceIndex: state.generals.indexOf(general),
                 },
             }
             addLog(state, `【${getGeneralName(fenwei)}】可发动【奋威】`)
@@ -573,7 +573,7 @@ export function handleTrickCard(
                         skillName: '舍宴',
                         description: '选择一名其他目标，令此牌对其无效',
                         candidateIndices: syOthers,
-                        sheyanCardName: card.name,
+                        dongyun_sheyan_cardName: card.name,
                     },
                 })
                 addLog(state, `【${getGeneralName(syT)}】可发动【舍宴】`)

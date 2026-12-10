@@ -6,7 +6,7 @@ import {
     BasicCardName, CardCategory, CardSuit, EquipmentCardName, EquipSlot, Faction, TurnPhase,
 } from 'sgsoffline-shared'
 import { handleRespond, handleUseCard } from '../../src/engine/game-actions'
-import { maybeHuanjieQingzheng } from '../../src/engine/game-actions/brawl2-skills'
+import { maybeHuanjieQingzheng } from '../../src/engine/game-actions/huanjie-skills'
 import { qingzhengHandFreeThisTurn, wineUsableThisTurn } from '../../src/engine/game-actions/base'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'

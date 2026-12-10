@@ -20,7 +20,7 @@ registerDamageAftershock('afterDamageAliveCard', 20, ({ state, attacker, target,
         context: {
             skillId: 'lvbu_jie_liyu', skillName: '利驭',
             description: `获得【${getGeneralName(target)}】区域里的一张牌；若此牌不为装备牌，其摸一张牌，否则视为你对其指定的另一名其他角色使用一张【决斗】`,
-            liyuTargetIndex: state.generals.indexOf(target),
+            lvbu_liyu_targetIndex: state.generals.indexOf(target),
         },
     })
     addLog(state, `【${getGeneralName(attacker)}】可发动【利驭】`)

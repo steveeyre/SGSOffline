@@ -5,8 +5,8 @@
  *
  * 原为 `legal-actions.ts` 的 `targetAllowed` 里一段内联判断。搬走后核心只调
  * `legal-target-hooks` 的 `target` stage；**结算侧**（`card-play.ts` / `respond-*.ts` /
- * `skill-resolve.ts` 等十余处）仍各自内联同一判据，属后续「空城单点收敛」批次的目标——
- * 那批不动逻辑，只把各处改为调用同一个谓词函数。
+ * `skill-resolve.ts` 等十余处）仍各自内联同一判据，属后续「空城单点收敛」的目标——
+ * 这部分不动逻辑，只把各处改为调用同一个谓词函数。
  */
 import { TrickCardName, type Card, type GameState, type GeneralInstance } from 'sgsoffline-shared'
 import { isSlashLikeCard } from '../game-state'

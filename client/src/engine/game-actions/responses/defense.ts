@@ -17,7 +17,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
         state.pendingResponseQueue.shift()
-        const src = state.generals[ctx.benyuSourceIndex as number]
+        const src = state.generals[ctx.chengyu_benyu_sourceIndex as number]
         let discarded = 0
         for (const id of cardIds) {
             const res = removeCardFromHandOrEquip(state, general, id)
@@ -38,7 +38,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         if (need <= 0) return
         askPickCard(state, general, 'chengyu_benyu_discard', '贲育',
             `弃置${need}张手牌，然后对伤害来源造成1点伤害`,
-            { count: need, mode: 'discard', extra: { benyuSourceIndex: ctx.benyuSourceIndex } })
+            { count: need, mode: 'discard', extra: { chengyu_benyu_sourceIndex: ctx.chengyu_benyu_sourceIndex } })
         return
     },
 

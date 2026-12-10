@@ -14,10 +14,10 @@ import { createDeck, getDeckPreference, shuffleDeck } from './cards'
 import { deckMetaFromDeck } from './deck-meta'
 import { addLog, createGeneralInstance } from './game-state'
 import { initGameActions } from './game-actions/lifecycle'
-import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerBrawl28GameStart } from './game-actions/setup'
-import { initCangzhuoRecords } from './game-actions/new-brawl-skills'
-import { initXujingShangyu } from './game-actions/brawl6-skills'
-import { initChengfanMarks } from './game-actions/brawl10-skills'
+import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerZhugeliangSpGameStart } from './game-actions/setup'
+import { initCangzhuoRecords } from './game-actions/wangyun-zu-skills'
+import { initXujingShangyu } from './game-actions/xujing-sp-skills'
+import { initChengfanMarks } from './game-actions/sunquan-zhi-skills'
 import { initQianlong } from './game-actions/caomao-sp-skills'
 import { getGeneralById, getGeneralPool, getPoolPreference, type GeneralPoolVersion } from './generals'
 import { drawCards } from './deck'
@@ -314,8 +314,8 @@ export function localDeployGenerals(
         triggerQiaojiChoose(state)
         // 先辅（戏志才）：游戏开始时选择一名其他角色
         triggerXianfuChooseAll(state)
-        // 乱斗池第八批：燔心（SP诸葛亮）指定对象、役魂（界左慈）选择花色
-        triggerBrawl28GameStart(state)
+        // 技能实现：燔心（SP诸葛亮）指定对象、役魂（界左慈）选择花色
+        triggerZhugeliangSpGameStart(state)
         // 势力技武将（闪张辽 / 闪张郃 / SP许攸）：开局选定势力
         triggerKingdomChoose(state)
         // 藏拙（界卧龙诸葛）：游戏开始时记录牌名

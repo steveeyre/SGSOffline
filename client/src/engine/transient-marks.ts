@@ -93,7 +93,7 @@ declare module 'sgsoffline-shared' {
         /** 放权（刘禅）：跳过出牌阶段的回合序号 */
         fangquanTurn?: number
         /** 生息（蒋琬-竞）：本局发动次数 */
-        shengxiCount?: number
+        jiangwan_jing_shengxi_count?: number
         /** 应援（马良）：本回合已交给过其他角色的牌名 */
         yingyuanNames?: string[]
     }

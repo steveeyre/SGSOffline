@@ -63,9 +63,9 @@ export function maybeShuomengPhaseEnd(
                 skillName: '说盟',
                 description: `本阶段失去了${lost}张牌：与一名角色拼点，赢→视为使用【无中生有】，没赢→其视为对你使用【过河拆桥】`,
                 candidateIndices: candidates,
-                shuomengResume: resume,
-                shuomengSkipAction: !!extra.skipAction,
-                shuomengSkipDraw: !!extra.skipDraw,
+                sunqian_shuomeng_resume: resume,
+                sunqian_shuomeng_skipAction: !!extra.skipAction,
+                sunqian_shuomeng_skipDraw: !!extra.skipDraw,
             },
         })
         addLog(state, `【${getGeneralName(general)}】可发动【说盟】（本阶段失去${lost}张牌）`)

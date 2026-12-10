@@ -13,10 +13,10 @@ import { pendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha, skillBlockedReason } from '../skill-state'
 import { baozuSkillOf, currentPhaseKey, currentRound, equipCardsOf, expAliveIdx, findCardAnywhere, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, isWithinDistanceOne, recoverHp, sameClan, seatOrderFrom } from './base'
 import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
-import { maybeZhurongSpTanluanHit } from './brawl3-skills'
-import { maybeWeiziLieJie, maybeWeiziYuanziDamage } from './brawl16-skills'
-import { maybeWangchenAnranDamage } from './brawl20-skills'
-import { gainYihunCard } from './brawl28-skills'
+import { maybeZhurongSpTanluanHit } from './liujinliupei-skills'
+import { maybeWeiziLieJie, maybeWeiziYuanziDamage } from './weizi-skills'
+import { maybeWangchenAnranDamage } from './wangchen-zu-skills'
+import { gainYihunCard } from './zhugeliang-sp-skills'
 // 潜龙 / 刚烈 已归位到各自技能包，直接引用（不再经 damage.ts 注入）
 import { queueQianlongPrompt } from './caomao-skills'
 import { queueGangliePrompts } from './xiahoudun-skills'
@@ -67,7 +67,7 @@ export function triggerExpansionDamageHooks(
         && hasSkill(attacker, 'zhurong_lierend')) {
         askSkill(state, attacker, 'zhurong_lierend', '烈刃',
             `与【${getGeneralName(target)}】拼点，赢则获得其一张牌`,
-            { lierendTargetIndex: targetIdx })
+            { zhurong_lierend_targetIndex: targetIdx })
     }
     // 慨公（骥李典）：对他人造成伤害后，或受到他人造成的伤害后
     if (attacker && attacker !== target) {
@@ -84,7 +84,7 @@ export function triggerExpansionDamageHooks(
             askSkill(state, target, 'xunyu_jieming', '节命',
                 '选择一项：1.令一名角色摸X张，然后其将手牌弃置至X张；2.令一名角色摸两张，然后若其手牌数小于体力上限，你可以摸一张（X为其体力上限，至多5）',
                 {
-                    jiemingCandidates: candidates,
+                    xunyu_jieming_candidates: candidates,
                     options: [
                         { action: 'mode1', label: '选项1：摸X张，然后弃至X张' },
                         { action: 'mode2', label: '选项2：摸两张，然后可能摸一张' },
@@ -108,7 +108,7 @@ export function triggerExpansionDamageHooks(
             } else if (target.hand.length > byX) {
                 askSkill(state, target, 'chengyu_benyu_discard', '贲育',
                     `弃置至少${byX + 1}张手牌，对【${getGeneralName(attacker)}】造成1点伤害`,
-                    { chengyu_benyu_attackerHandCount: byX, benyuSourceIndex: state.generals.indexOf(attacker) }, false)
+                    { chengyu_benyu_attackerHandCount: byX, chengyu_benyu_sourceIndex: state.generals.indexOf(attacker) }, false)
             }
         }
         // 先辅（戏志才）
@@ -134,7 +134,7 @@ export function triggerExpansionDamageHooks(
                 skillId: 'lvbu_mou_liyu',
                 skillName: '利驭',
                 description: `获得【${getGeneralName(target)}】区域里至多${amount}张牌`,
-                liyuTargetIndex: indexOfGeneral(state, target),
+                lvbu_liyu_targetIndex: indexOfGeneral(state, target),
                 liyuGainCount: amount,
                 options: [
                     { action: 'confirm', label: '发动【利驭】' },
@@ -195,7 +195,7 @@ export function maybeShangshi(state: GameState, general: GeneralInstance): boole
             skillId: 'zhangchunhua_shangshi',
             skillName: '伤逝',
             description: `将手牌摸至${lost}张（X为你已损失的体力值）`,
-            shangshiTarget: lost,
+            zhangchunhua_shangshi_target: lost,
         },
     })
     return true
@@ -209,7 +209,7 @@ export function triggerYimou(state: GameState, damaged: GeneralInstance): void {
         askSkill(state, owner, 'baoxin_yimou', '毅谋',
             `令【${getGeneralName(damaged)}】选择一项：1.从牌堆中获得一张【杀】；2.将一张手牌交给另一名角色，然后摸一张牌`,
             {
-                yimouTargetIndex: indexOfGeneral(state, damaged),
+                baoxin_yimou_targetIndex: indexOfGeneral(state, damaged),
                 options: [
                     { action: 'gainSlash', label: `其从牌堆中获得一张【杀】` },
                     { action: 'giveDraw', label: '其将一张手牌交给另一名角色，然后摸一张牌' },
@@ -248,7 +248,7 @@ export function triggerLingjuFenxin(
         context: {
             skillId: 'lingju_fenxin', skillName: '焚心',
             description: `获得【${getGeneralName(dead)}】的技能：${usable.map(s => s.name).join('、')}`,
-            fenxinDeadIndex: state.generals.indexOf(dead),
+            lingju_fenxin_deadIndex: state.generals.indexOf(dead),
         },
     })
     addLog(state, `【${getGeneralName(killer)}】可发动【焚心】`)
@@ -267,7 +267,7 @@ export function triggerJiangJieDiscard(state: GameState, cards: Card[]): void {
         owner.jiangJieTurn = state.turnSerial
         askSkill(state, owner, 'sunce_jiang_jie', '激昂',
             `失去1点体力，获得${cardFullName(target)}`,
-            { jiangJieCardId: target.id })
+            { sunce_jiang_jieCardId: target.id })
         addLog(state, `【${getGeneralName(owner)}】可发动【激昂】获得${cardFullName(target)}`)
     }
 }
@@ -275,7 +275,7 @@ export function triggerJiangJieDiscard(state: GameState, cards: Card[]): void {
 export function maybeBingyiDiscard(state: GameState, discarder: GeneralInstance): void {
     if (!hasSkill(discarder, 'guyong_jie_bingyi')) return
     const phaseKey = currentPhaseKey(state)
-    if (discarder.bingyiPhaseKey === phaseKey) return
+    if (discarder.guyong_bingyi_phaseKey === phaseKey) return
     const allRed = discarder.hand.every(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND)
     const allBlack = discarder.hand.every(c => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)
     const eligible = discarder.hand.length > 0 && (allRed || allBlack)
@@ -312,9 +312,9 @@ export function maybeBingyiDiscard(state: GameState, discarder: GeneralInstance)
             candidateIndices: candidates,
             multi: true,
             maxPicks: discarder.hand.length,
-            bingyiDiscardPhase: state.turnPhase === TurnPhase.DISCARD
+            guyong_bingyi_discardPhase: state.turnPhase === TurnPhase.DISCARD
                 && state.activeGeneralIndex === ownerIdx,
-            bingyiPhaseKey: phaseKey,
+            guyong_bingyi_phaseKey: phaseKey,
         },
     })
 }
@@ -332,7 +332,7 @@ function maybeMouQingjian(state: GameState, discarder: GeneralInstance, cards: C
         if ((owner.mouQingjianRounds ?? {})[discarderIdx] === round) continue
         // 同一张牌只发一次问：弃置链路里可能被多个入口重复通知
         if (state.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'xiahoudun_mou_qingjian'
-            && pendingCtx(p).mouQingjianCardId === card.id)) continue
+            && pendingCtx(p).xiahoudun_mou_qingjian_cardId === card.id)) continue
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: idx,
@@ -340,8 +340,8 @@ function maybeMouQingjian(state: GameState, discarder: GeneralInstance, cards: C
                 skillId: 'xiahoudun_mou_qingjian',
                 skillName: '清俭',
                 description: `令【${getGeneralName(discarder)}】获得${cardFullName(card)}，然后你摸一张牌`,
-                mouQingjianCardId: card.id,
-                mouQingjianDiscarderIndex: discarderIdx,
+                xiahoudun_mou_qingjian_cardId: card.id,
+                xiahoudun_mou_qingjian_discarderIndex: discarderIdx,
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可发动【清俭】`)
@@ -453,15 +453,8 @@ export function triggerDamagePassiveSkills(
     if (!target.alive || target.hp <= 0) return
     const tgtName = getGeneralName(target)
 
-    // 狂暴（燔心授予）：每造成或受到1点伤害后获得1枚“暴怒”标记
-    if (attacker && attacker !== target && hasSkill(attacker, 'shenlvbu_kuangbao')) {
-        attacker.fanxinBaoNu = (attacker.fanxinBaoNu ?? 0) + damageAmount
-        addLog(state, `【${getGeneralName(attacker)}】【狂暴】获得${damageAmount}枚“暴怒”`)
-    }
-    if (hasSkill(target, 'shenlvbu_kuangbao')) {
-        target.fanxinBaoNu = (target.fanxinBaoNu ?? 0) + damageAmount
-        addLog(state, `【${tgtName}】【狂暴】获得${damageAmount}枚“暴怒”`)
-    }
+    // 狂暴（神吕布）的伤害侧记账已迁到 lvbu-shen-skills.ts 的 afterDamageAny 锚点：
+    // 放在这里只有「伤害致濒死」这条管线会走到，非致命伤害永远不加标记。
     // 役魂（界左慈）：受到伤害后获得一张指定花色的牌
     if (hasSkill(target, 'zuoci_jie_yihun') && target.yihunSuit) {
         gainYihunCard(state, target, '受到伤害后')
@@ -555,7 +548,7 @@ export function triggerDamagePassiveSkills(
             context: {
                 skillId: 'caimao_jingzhou', skillName: '精舟',
                 description: `选择至多${target.hp}名角色：已横置则重置，否则横置`,
-                jingzhouMax: target.hp,
+                caimao_jingzhou_max: target.hp,
             },
         })
         addLog(state, `【${tgtName}】可发动【精舟】`)
@@ -572,10 +565,10 @@ export function chainGeneral(state: GameState, general: GeneralInstance, reason:
     for (const g of state.generals) {
         if (!g.alive) continue
         if (hasSkill(g, 'chenqun_faen')) {
-            askSkill(state, g, 'chenqun_faen', '法恩', `令【${getGeneralName(general)}】摸一张牌`, { faenTargetIndex: indexOfGeneral(state, general) })
+            askSkill(state, g, 'chenqun_faen', '法恩', `令【${getGeneralName(general)}】摸一张牌`, { chenqun_faen_targetIndex: indexOfGeneral(state, general) })
         }
         if (hasSkill(g, 'chenqun_sp_faen')) {
-            askSkill(state, g, 'chenqun_sp_faen', '法恩', `令【${getGeneralName(general)}】摸一张牌`, { faenSpTargetIndex: indexOfGeneral(state, general) })
+            askSkill(state, g, 'chenqun_sp_faen', '法恩', `令【${getGeneralName(general)}】摸一张牌`, { chenqun_faen_spTargetIndex: indexOfGeneral(state, general) })
         }
     }
 }
@@ -587,7 +580,7 @@ export function triggerZhendanDraw(state: GameState, general: GeneralInstance): 
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhaoyun_shan_zhendan_draw')) return
     const x = Math.max(1, Math.min(5, state.roundState?.turnsThisRound ?? 1))
     askSkill(state, general, 'zhaoyun_shan_zhendan_draw', '镇胆',
-        `摸${x}张牌，然后本轮此技能失效`, { zhendanDrawCount: x }, false)
+        `摸${x}张牌，然后本轮此技能失效`, { zhaoyun_shan_zhendan_drawCount: x }, false)
     addLog(state, `【${getGeneralName(general)}】可发动【镇胆】摸牌`)
 }
 
@@ -614,7 +607,7 @@ export function triggerChenqing(state: GameState, dying: GeneralInstance): void 
         if (others.length === 0) continue
         askSkill(state, owner, 'caiwenji_sp_chenqing', '陈情',
             '令另一名其他角色摸四张牌并弃置四张牌，若其弃置的牌花色均不相同，其视为对濒死角色使用一张【桃】',
-            { chenqingDyingIndex: dyingIdx })
+            { caiwenji_sp_chenqing_dyingIndex: dyingIdx })
         addLog(state, `【${getGeneralName(owner)}】可发动【陈情】`)
     }
 }
@@ -678,7 +671,7 @@ export function askLuoying(state: GameState, cards: Card[], owner: GeneralInstan
         // 同一批牌已在询问中就不重复入队
         const dup = state.pendingResponseQueue.some((p) => p.targetGeneralIndex === gIdx
             && pendingCtx(p).skillId === 'caozhi_jie_luoying'
-            && ids.every((id) => (pendingCtx(p).luoyingCardIds ?? []).includes(id)))
+            && ids.every((id) => (pendingCtx(p).caozhi_jie_luoying_cardIds ?? []).includes(id)))
         if (dup) continue
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -687,7 +680,7 @@ export function askLuoying(state: GameState, cards: Card[], owner: GeneralInstan
                 skillId: 'caozhi_jie_luoying',
                 skillName: '落英',
                 description: `获得${inPile.map((c) => cardFullName(c)).join('、')}`,
-                luoyingCardIds: ids.slice(),
+                caozhi_jie_luoying_cardIds: ids.slice(),
             },
         })
         addLog(state, `【${getGeneralName(g)}】可发动【落英】获得${ids.length}张牌`)
@@ -738,7 +731,7 @@ export function maybeGezhi(state: GameState, victim: GeneralInstance, source: Ge
         if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'chenqun_zu_gezhi')) continue
         askSkill(state, owner, 'chenqun_zu_gezhi', '革制',
             `弃置你与【${getGeneralName(source)}】各一张牌，且可分配这些牌`,
-            { gezhiSourceIndex: state.generals.indexOf(source) }, false)
+            { chenqun_zu_gezhi_sourceIndex: state.generals.indexOf(source) }, false)
     }
 }
 
@@ -940,7 +933,7 @@ export function maybeHuanghan(
         && p.targetGeneralIndex === state.generals.indexOf(target))) return
     askSkill(state, target, 'zhongyu_zu_huanghan', '惶汗',
         `摸${x}张牌，然后弃置${lost}张牌`,
-        { zhongyu_zu_huanghan_drawCount: x, huanghanDiscard: lost },
+        { zhongyu_zu_huanghan_drawCount: x, zhongyu_zu_huanghan_discard: lost },
         false)
     addLog(state, `【${getGeneralName(target)}】可发动【惶汗】`)
 }

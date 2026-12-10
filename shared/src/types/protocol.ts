@@ -48,6 +48,10 @@ export interface GeneralClientView {
     zhichiImmune?: boolean
     /** 拒战（严颜）：true/undefined=阳，false=阴（UI 标记用） */
     juzhanYang?: boolean
+    /** 奋钺（皇甫嵩）：true/undefined=阳，false=阴（UI 标记用） */
+    fenyueYang?: boolean
+    /** 斗阵（李异谢旌）：true/undefined=阳，false=阴（UI 标记用） */
+    douzhenYang?: boolean
     /** 觉醒/转化获得的技能 id（UI 技能列表用） */
     acquiredSkills?: string[]
     /** 已失去的技能 id（UI 技能列表用） */
@@ -88,6 +92,10 @@ export interface GeneralClientView {
     paiyiUsesPhase?: number
     /** 排异（界钟会）：本阶段发动次数上限（UI 按钮禁用用） */
     paiyiLimitPhase?: number
+    /** 怀异（界公孙渊）：本阶段已发动次数（UI 按钮禁用用） */
+    huaiyiUsesPhase?: number
+    /** 怀异（界公孙渊）：本阶段发动次数上限（UI 按钮禁用用） */
+    huaiyiLimitPhase?: number
     /** 称象（界曹冲）：下次亮出的牌数加成（UI 展示用） */
     chengxiangBonus?: number
     /** 镇胆（闪赵云）：本轮已使用过的基本牌（UI 展示用） */

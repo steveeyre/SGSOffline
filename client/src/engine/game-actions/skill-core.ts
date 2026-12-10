@@ -38,17 +38,17 @@ import './dodge-response'
 import './auto-execute'
 import './card-use'
 import './skill-packs-load'
-import { maybeZhurongSpTanluanNegated } from './brawl3-skills'
-import { maybeXujingShangyuPass } from './brawl6-skills'
+import { maybeZhurongSpTanluanNegated } from './liujinliupei-skills'
+import { maybeXujingShangyuPass } from './xujing-sp-skills'
 import '../turn-phase-flow'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
 import './delayed-pindian-start'
 import { syncQianlongCardGains } from './caomao-sp-skills'
-import { maybeBuzhiHongde } from './brawl15-skills'
-import { maybeLiubaZhubi, maybeLiubaLiuzhuanCapture } from './brawl16-skills'
-import { noteHandEmptied } from './brawl17-skills'
+import { maybeBuzhiHongde } from './buzhi-skills'
+import { maybeLiubaZhubi, maybeLiubaLiuzhuanCapture } from './weizi-skills'
+import { noteHandEmptied } from './luxun-mou-skills'
 import './target-registry'
 import './responses'
 // 选项类技能的第二阶段处理器在 ./options；依赖由这个模块注入，保持 index → options 单向
@@ -120,7 +120,7 @@ export function maybeCongjian(
         if (others.length === 0) continue
         askSkill(state, t, 'zhangxiu_congjian', '从谏',
             '交给一名其他目标角色一张牌：若为装备牌则你摸两张牌，否则摸一张牌',
-            { congjianCandidates: others })
+            { zhangxiu_congjian_candidates: others })
         addLog(state, `【${getGeneralName(t)}】可发动【从谏】`)
     }
 }
@@ -161,9 +161,9 @@ export function pushFenchengStep(
                 : `手牌不足${need}张，只能受到2点火焰伤害`,
             options,
             liru_fencheng_order: order,
-            fenchengPos: cursor + 1,
-            fenchengNeed: need,
-            fenchengUserIndex: userIndex,
+            liru_fencheng_pos: cursor + 1,
+            liru_fencheng_need: need,
+            liru_fencheng_userIndex: userIndex,
         },
     })
 }
@@ -205,9 +205,9 @@ export function continueXingxue(
             description: '将一张牌置于牌堆顶',
             count: 1,
             mode: 'topdeck',
-            xingxueOwnerIndex: ownerIndex,
-            xingxuePicks: picks,
-            xingxuePos: cursor + 1,
+            sunxiu_xingxue_ownerIndex: ownerIndex,
+            sunxiu_xingxue_picks: picks,
+            sunxiu_xingxue_pos: cursor + 1,
         },
     })
 }
@@ -454,7 +454,7 @@ export function checkZhuwei(state: GameState, general: GeneralInstance, judgeCar
             skillId: 'lukang_zhuwei',
             skillName: '筑围',
             description: `获得判定牌${cardFullName(judgeCard)}`,
-            zhuweiCardId: judgeCard.id,
+            lukang_zhuwei_cardId: judgeCard.id,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【筑围】获得判定牌`)
@@ -496,8 +496,8 @@ export function triggerXuanfeng(
             skillId: 'lingtong_xuanfeng',
             skillName: '旋风',
             description: '弃置任意名其他角色的共计至多两张牌',
-            xuanfengCandidates: candidates,
-            xuanfengDiscardPhase: discardPhase,
+            lingtong_xuanfeng_candidates: candidates,
+            lingtong_xuanfeng_discardPhase: discardPhase,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【旋风】`)
@@ -534,7 +534,7 @@ export function triggerChongzhen(
                     : []),
                 { action: 'damage', label: `对【${getGeneralName(opponent)}】造成1点伤害` },
             ],
-            chongzhenOpponentIndex: opponentIndex,
+            zhaoyun_sp_chongzhen_opponentIndex: opponentIndex,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【冲阵】`)
@@ -973,7 +973,7 @@ function maybeShouchengLosses(state: GameState): void {
             const jwIdx = state.generals.indexOf(jw)
             if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'jiangwan_jing_shoucheng'
                 && p.targetGeneralIndex === jwIdx
-                && pendingCtx(p).shouchengTargetIndex === idx)) continue
+                && pendingCtx(p).jiangwan_jing_shoucheng_targetIndex === idx)) continue
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: jwIdx,
@@ -985,7 +985,7 @@ function maybeShouchengLosses(state: GameState): void {
                         { action: 'confirm', label: '发动' },
                         { action: 'decline', label: '不发动' },
                     ],
-                    shouchengTargetIndex: idx,
+                    jiangwan_jing_shoucheng_targetIndex: idx,
                 },
             })
             addLog(state, `【${getGeneralName(jw)}】可发动【守成】`)
@@ -1222,7 +1222,7 @@ function maybeQiejian(state: GameState): void {
                     skillId: 'quhuang_qiejian',
                     skillName: '切谏',
                     description: `【${getGeneralName(victim)}】失去了最后的手牌：与其各摸一张牌`,
-                    qiejianTargetIndex: idx,
+                    quhuang_qiejian_targetIndex: idx,
                 },
             })
             addLog(state, `【${getGeneralName(owner)}】可发动【切谏】`)
@@ -1252,7 +1252,7 @@ export function triggerFenji(state: GameState, victim: GeneralInstance, source: 
                 skillId: 'zhoutai_fenji',
                 skillName: '奋激',
                 description: `失去1点体力，令【${getGeneralName(victim)}】摸两张牌`,
-                fenjiVictimIndex: state.generals.indexOf(victim),
+                zhoutai_fenji_victimIndex: state.generals.indexOf(victim),
             },
         })
         addLog(state, `【${getGeneralName(zt)}】可发动【奋激】`)
@@ -1315,13 +1315,13 @@ export function triggerLiangyin(state: GameState, kind: 'out' | 'in'): void {
                 .filter(o => o !== g && o.alive && o.hand.length > g.hand.length)
                 .sort((a, b) => b.hand.length - a.hand.length)[0]
             if (!helper) continue
-            askSkill(state, g, key, '良姻', `令【${getGeneralName(helper)}】摸一张牌`, { liangyinHelperIndex: state.generals.indexOf(helper) })
+            askSkill(state, g, key, '良姻', `令【${getGeneralName(helper)}】摸一张牌`, { zhoufei_liangyin_helperIndex: state.generals.indexOf(helper) })
         } else {
             const victim = state.generals
                 .filter(o => o !== g && o.alive && o.hand.length < g.hand.length)
                 .sort((a, b) => a.hand.length - b.hand.length)[0]
             if (!victim) continue
-            askSkill(state, g, key, '良姻', `令【${getGeneralName(victim)}】弃置一张牌`, { liangyinVictimIndex: state.generals.indexOf(victim) })
+            askSkill(state, g, key, '良姻', `令【${getGeneralName(victim)}】弃置一张牌`, { zhoufei_liangyin_victimIndex: state.generals.indexOf(victim) })
         }
     }
 }

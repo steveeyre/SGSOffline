@@ -51,7 +51,7 @@ export const bingjiHandler: SkillHandler = (state, general) => {
             skillName: '秉纪',
             description: `展示的手牌均为${suitSymbol(suit)}：视为使用【桃】或【杀】`,
             options,
-            bingjiSuit: suit,
+            zhaoyan_sp_bingji_suit: suit,
         },
     })
 }

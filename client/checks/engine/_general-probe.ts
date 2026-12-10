@@ -31,7 +31,7 @@ function arg(name: string, fallback?: string): string | undefined {
 
 const limitArg = arg('limit')
 const gamesArg = arg('games')
-const seat = arg('seat', 'flank') === 'commander' ? 'commander' : 'flank'
+const seatArg = arg('seat') as string | undefined
 const GAMES = Math.max(1, Number(gamesArg ?? 3) || 3)
 const idsArg = arg('generals')
 const ids = idsArg
@@ -96,6 +96,11 @@ function probe(id: string): ProbeRow | null {
     }
     const fires: Record<string, number> = {}
     for (const skill of def.skills ?? []) fires[skill.name] = 0
+    // 主帅技（激将这类 commanderOnly）在边锋位根本无法发动，默认座位会把它算成「主动技零触发」——
+    // 和 ☆/★ 前缀一样是探针口径造成的假阴性：没显式指定 --seat 时，按技能定义自动选座位。
+    const seat = seatArg === 'commander' || (seatArg === undefined && (def.skills ?? []).some((s) => s.commanderOnly))
+        ? 'commander'
+        : 'flank'
     let failures = 0
     let steps = 0
     for (let i = 0; i < GAMES; i++) {
@@ -156,9 +161,10 @@ for (const id of ids) {
 const activeRows = rows.filter((row) => row.activeSilent.length > 0)
 const passiveRows = rows.filter((row) => row.silent.length > 0)
 console.log('')
-console.log(`探针完成：${rows.length} 名武将 × ${GAMES} 局（座位 ${seat}）`)
+console.log(`探针完成：${rows.length} 名武将 × ${GAMES} 局（座位 ${seatArg ?? 'auto'}）`)
 console.log(`高置信（主动技零触发，疑似未接入）${activeRows.length} / ${rows.length}`)
 for (const row of activeRows) console.log(`  - ${row.name}(${row.id})：${row.activeSilent.join(' ')}`)
 console.log(`低置信（被动/锁定技零触发，需人工复核样本与日志口径）${passiveRows.length} / ${rows.length}`)
 for (const row of passiveRows) console.log(`  - ${row.name}(${row.id})：${row.silent.join(' ')}`)
 if (rows.some((row) => row.failures > 0)) process.exitCode = 1
+

@@ -27,23 +27,23 @@ import {
 /** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
     特殊: 5,
-    辅助: 74,
-    牌差: 96,
-    菜刀: 76,
-    直伤: 43,
-    控制: 71,
+    辅助: 75,
+    牌差: 98,
+    菜刀: 77,
+    直伤: 45,
+    控制: 73,
     防御: 39,
     回复: 12,
 }
 
 /** 已登记副标签的武将数与副标签总数，增减副标签时同步改这里 */
-const EXPECTED_TAGS = { generals: 82, tags: 126 }
+const EXPECTED_TAGS = { generals: 88, tags: 132 }
 
 /**
  * 主分类指纹：按列表顺序把 `id|大类|子流派` 拼起来做 FNV-1a。
  * 副标签不计入，所以「扩多值」不会动它；改主分类（含顺序）必须同步此常量。
  *
- * 主分类 / 顺序变动后按新表重算此常量；历次批次变动见 git log。
+ * 主分类 / 顺序变动后按新表重算此常量；历次变动见 git log。
  * 2026-12-06 因武将 id 改名（xuyou_cheng→xuyou_sp、liujin_liupei→liujinliupei）从 2c8697cf 变为 85ca50f0，
  * 377 条的顺位与分类都没动，只是指纹输入里的 id 变了。
  * 2026-12-07 新增阮瑀（辅助 / 条件补牌）插在卞玥之后，385 → 386 条，指纹变为 ac509dcb。
@@ -60,8 +60,10 @@ const EXPECTED_TAGS = { generals: 82, tags: 126 }
  * 2026-12-08 闪/神六将 id 统一成「姓名_形态」（shanzhaoyun→zhaoyun_shan、shenzhaoyun→zhaoyun_shen
  * 等 6 个），顺位与分类都没动，指纹变为 78c6253d。
  * 2026-12-08 张嶷 id 按读音改为 zhangni（原 zhangyi_ni 与张翼 zhangyi 混淆），指纹变为 1403b4e2。
+ * 2026-12-10 界公孙渊（控制/减少手牌）补登 + 第十七批 7 名（皇甫嵩 直伤/技能直伤、董白 牌差/破坏手牌、谋孟获 菜刀/多刀、高定 控制/影响手牌、
+ * 孙资刘放 辅助/条件补牌、李异谢旌 直伤/决斗、留赞 牌差/多摸牌），416 → 424 条，指纹变为 c314093e。
  */
-const PRIMARY_FINGERPRINT = '1403b4e2'
+const PRIMARY_FINGERPRINT = 'c314093e'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
@@ -189,6 +191,12 @@ const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
     jiangqin: ['牌差/偷牌'],
     jianyong: ['牌差/破坏手牌'],
     quhuang: ['牌差/破坏手牌'],
+    huangfusong: ['控制/限制出牌'],
+    dongbai: ['控制/影响手牌'],
+    gaoding: ['直伤/技能直伤'],
+    sunziliufang: ['额外摸牌'],
+    liuzan: ['直伤/技能直伤'],
+    gongsunyuan_jie: ['卖血'],
 }
 
 function fnv1a(text: string): string {
@@ -203,7 +211,7 @@ function fnv1a(text: string): string {
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 416', GENERAL_ARCHETYPE_LIST.length === 416, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 424', GENERAL_ARCHETYPE_LIST.length === 424, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))

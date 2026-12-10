@@ -26,10 +26,10 @@ export function expirePingjian(
 ): void {
     const granted = owner.pingjianGranted
     if (!granted) return
-    if (timing && owner.pingjianTiming !== timing) return
+    if (timing && owner.xushao_pingjian_timing !== timing) return
     owner.acquiredSkills = (owner.acquiredSkills ?? []).filter(id => id !== granted)
     owner.pingjianGranted = undefined
-    owner.pingjianTiming = undefined
+    owner.xushao_pingjian_timing = undefined
     owner.pingjianTurn = undefined
     addLog(state, `【${getGeneralName(owner)}】【评荐】时机结束，失去技能【${getSkillDefById(granted)?.name ?? granted}】`)
 }

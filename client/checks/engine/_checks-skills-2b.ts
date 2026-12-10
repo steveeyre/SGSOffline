@@ -118,7 +118,7 @@ console.log('[新增武将：田畴 / 高览 / 崔琰 / 张翼]')
     const costPend = findPending(s, 'gaolan_jungong')
     const costOpts = (pendingCtx(costPend).options ?? []) as { action: string }[]
     check('峻攻：X=1 时询问代价',
-        pendingCtx(costPend).jungongCost === 1
+        pendingCtx(costPend).gaolan_jungong_cost === 1
         && costOpts.some(o => o.action === 'discard') && costOpts.some(o => o.action === 'loseHp'),
         costOpts.map(o => o.action))
     handleRespond(s, AI_PLAYER_ID, { action: 'discard' } as any)
@@ -157,8 +157,8 @@ console.log('[新增武将：田畴 / 高览 / 崔琰 / 张翼]')
     check('峻攻：出闪则本回合不失效', gl.jungongDisabledTurn === undefined, gl.jungongDisabledTurn)
     handleUseSkill(s, AI_PLAYER_ID, { skillId: 'gaolan_jungong' } as any)
     const costPend2 = findPending(s, 'gaolan_jungong')
-    check('峻攻：第二次发动 X=2', pendingCtx(costPend2).jungongCost === 2,
-        pendingCtx(costPend2).jungongCost)
+    check('峻攻：第二次发动 X=2', pendingCtx(costPend2).gaolan_jungong_cost === 2,
+        pendingCtx(costPend2).gaolan_jungong_cost)
 }
 
 {

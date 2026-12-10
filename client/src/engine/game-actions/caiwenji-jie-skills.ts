@@ -25,9 +25,9 @@ registerDamageAftershock('afterDamageSettled', 20, ({ state, attacker, target, a
                 skillId: 'caiwenji_jie_beige',
                 skillName: '悲歌',
                 description: `令【${tgtName}】进行判定，然后你弃置一张牌决定悲歌效果`,
-                beigeOwnerIndex: state.generals.indexOf(bg),
-                beigeVictimIndex: state.generals.indexOf(target),
-                beigeSourceIndex: attacker ? state.generals.indexOf(attacker) : -1,
+                caiwenji_jie_beige_ownerIndex: state.generals.indexOf(bg),
+                caiwenji_jie_beige_victimIndex: state.generals.indexOf(target),
+                caiwenji_jie_beige_sourceIndex: attacker ? state.generals.indexOf(attacker) : -1,
             },
         })
         addLog(state, `【${getGeneralName(bg)}】可发动【悲歌】`)

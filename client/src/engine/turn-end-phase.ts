@@ -24,12 +24,12 @@ import { pendingCtx } from './pending-context'
 import { getGeneralName } from './generals'
 import { chainGeneral } from './game-actions/damage'
 import { clearEquipSlot, isWithinDistanceOne, pushReplacedEquip } from './game-actions/base'
-import { maybeQiaoshiEndPhase, triggerCaoyingFujian } from './game-actions/brawl4-skills'
-import { maybeWangbiYingying } from './game-actions/brawl40-skills'
-import { maybeXujingBoming, sweepXujingEjianLoss } from './game-actions/brawl5-skills'
+import { maybeQiaoshiEndPhase, triggerCaoyingFujian } from './game-actions/caoying-skills'
+import { maybeWangbiYingying } from './game-actions/wangbi-skills'
+import { maybeXujingBoming, sweepXujingEjianLoss } from './game-actions/zhanghe-xing-skills'
 import { maybeShenpeiBeizhan } from './game-actions/shenpei-skills'
-import { maybeChenqunShiDingpinTurnEnd } from './game-actions/brawl10-skills'
-import { maybeDiaochanSpMihuiEnd, maybeDiaochanSpSizhiEnd } from './game-actions/brawl12-skills'
+import { maybeChenqunShiDingpinTurnEnd } from './game-actions/sunquan-zhi-skills'
+import { maybeDiaochanSpMihuiEnd, maybeDiaochanSpSizhiEnd } from './game-actions/jiaxu-sp-skills'
 import { maybeLvbosheQingjunEnd } from './game-actions/lvboshe-skills'
 import { maybeWangjiJieJinquEnd } from './game-actions/wangji-jie-skills'
 import { maybeCaorenBangbeiEnd } from './game-actions/caoren-skills'
@@ -97,16 +97,33 @@ export function initTurnEndPhase(deps: TurnEndPhaseDeps): void {
 }
 
 import { maybeXiahouyuanJieZhengzi } from './game-actions/xiahouyuan-jie-skills'
-import { maybeFenweiEnd } from './game-actions/brawl28-skills'
-import { maybeWendPhaseTail } from './game-actions/brawl29-skills'
+import { maybeFenweiEnd } from './game-actions/zhugeliang-sp-skills'
+import { maybeWendPhaseTail } from './game-actions/lvbu-shen-skills'
 import { maybeXingzuoEnd } from './game-actions/ruanyu-skills'
-import { maybeRanshangEnd } from './game-actions/brawl30-skills'
-import { maybeBixinEnd } from './game-actions/brawl31-skills'
-import { maybeYunyingEnd } from './game-actions/brawl32-skills'
+import { maybeRanshangEnd } from './game-actions/wutugu-skills'
+import { maybeBixinEnd } from './game-actions/zhongyan-zu-skills'
+import { maybeYunyingEnd } from './game-actions/xunshu-zu-skills'
 import { maybeMuruiDeathTurnEnd } from './game-actions/zhangyi-skills'
+import { maybeFenyueTurnEnd } from './game-actions/huangfusong-skills'
+import { maybeXiahuiTurnEnd } from './game-actions/dongbai-skills'
+import { maybeManyiEnd } from './game-actions/gaoding-skills'
+import { maybeQinshenDiscardEnd, maybeWeidangEnd } from './game-actions/sunziliufang-skills'
+import { clearDouzhenTurn } from './game-actions/liyixiejing-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
+    // 伪谠（孙资刘放）：其他角色的结束阶段
+    maybeWeidangEnd(state, general)
+    // 奋钺（皇甫嵩）：每回合结束时，本回合自己受伤或有角色受过属性伤害
+    maybeFenyueTurnEnd(state)
+    // 黠慧②（董白）：本回合有角色的“黠慧”牌减少时可发动连诛
+    maybeXiahuiTurnEnd(state)
+    // 蛮异（高定）：结束阶段三选一（含背水）
+    maybeManyiEnd(state, general)
+    // 勤慎（孙资刘放）：弃牌阶段结束时按缺失花色摸牌
+    maybeQinshenDiscardEnd(state, general)
+    // 斗阵（李异谢旌）：回合结束清掉「自己的回合内」标记
+    clearDouzhenTurn(general)
     // 整备（郝昭）：本人或“镇骨”角色的结束阶段开始时二选一；
     // 无前③（神吕布）：手里没有伤害类卡牌时从牌堆/弃牌堆补一张。
     // 必须先于镇骨的结算：镇骨在下面会把 zhenguBy 清掉，之后再判就找不到“镇骨角色”了。
@@ -285,8 +302,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                     { action: 'confirm', label: '发动' },
                     { action: 'decline', label: '不发动' },
                 ],
-                shengxiTargetIndex: state.generals.indexOf(general),
-                shengxiCount: lost,
+                jiangwan_jing_shengxi_targetIndex: state.generals.indexOf(general),
+                jiangwan_jing_shengxi_count: lost,
             },
         })
         addLog(state, `【${getGeneralName(jw)}】可发动【生息】`)
@@ -538,7 +555,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                         { action: 'draw', label: '将手牌摸至与其相同（至多五张）' },
                         { action: 'discard', label: '将手牌弃置至与其相同' },
                     ],
-                    zhenguOwnerIndex: zgOwnerIdx,
+                    haozhao_zhengu_ownerIndex: zgOwnerIdx,
                 },
             })
         }
@@ -638,7 +655,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 skillId: 'jiangqin_jianyi',
                 skillName: '俭衣',
                 description: '选择一张本回合因弃置置入弃牌堆的防具牌获得之',
-                jianyiCardIds: jianyiCards.map(c => c.id),
+                jiangqin_jianyi_cardIds: jianyiCards.map(c => c.id),
                 options: jianyiCards.map(c => ({ action: `take:${c.id}`, label: `获得${cardFullName(c)}` })),
             },
         })
@@ -823,7 +840,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 skillName: '骁果',
                 description: `弃置一张${xyBasicOnly ? '基本牌' : '手牌'}，令【${name}】弃置装备牌（你摸一张）或受到1点伤害`,
                 candidateCardIds: xyCandidates,
-                xiaoguoTargetIndex: state.generals.indexOf(general),
+                yuejin_xiaoguo_targetIndex: state.generals.indexOf(general),
             },
         })
     }
@@ -845,7 +862,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 skillName: '袭爵·骁果',
                 description: `移去1个“爵”（共${zhl.jueMarks}个），弃置一张基本牌，令【${name}】弃置装备牌（你摸一张）或受到1点伤害`,
                 candidateCardIds: zhlCandidates,
-                xiaoguoTargetIndex: state.generals.indexOf(general),
+                yuejin_xiaoguo_targetIndex: state.generals.indexOf(general),
                 xijueCost: true,
             },
         })
@@ -903,20 +920,20 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
 
     // 罪论（诸葛瞻）：观看牌堆顶三张，获得其中X张，然后以任意顺序放回其余的牌
     if (hasSkillById(general, 'zhugezhan_zuilun') && general.alive && state.deck.length > 0) {
-        const zuilunMet: string[] = []
-        if ((general.damageDealtThisTurn ?? 0) > 0) zuilunMet.push('本回合造成过伤害')
-        if (!general.discardedCardThisTurn) zuilunMet.push('本回合未弃置过牌')
-        if (isHandMinOverall(state, general)) zuilunMet.push('手牌数为全场最少')
+        const zhugezhan_zuilun_met: string[] = []
+        if ((general.damageDealtThisTurn ?? 0) > 0) zhugezhan_zuilun_met.push('本回合造成过伤害')
+        if (!general.discardedCardThisTurn) zhugezhan_zuilun_met.push('本回合未弃置过牌')
+        if (isHandMinOverall(state, general)) zhugezhan_zuilun_met.push('手牌数为全场最少')
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(general),
             context: {
                 skillId: 'zhugezhan_zuilun',
                 skillName: '罪论',
-                description: zuilunMet.length > 0
-                    ? `观看牌堆顶三张牌，获得其中${zuilunMet.length}张（${zuilunMet.join('、')}）`
+                description: zhugezhan_zuilun_met.length > 0
+                    ? `观看牌堆顶三张牌，获得其中${zhugezhan_zuilun_met.length}张（${zhugezhan_zuilun_met.join('、')}）`
                     : '你未满足任何选项：你与一名其他角色各失去1点体力',
-                zuilunMet,
+                zhugezhan_zuilun_met,
                 endPhaseSkill: true,
             },
         })
@@ -1013,7 +1030,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                     skillName: '澜疆',
                     description: `令${ljOrdered.length}名手牌数不小于你的角色依次选择是否令你摸一张牌`,
                     endPhaseSkill: true,
-                    lanjiangAsked: ljOrdered,
+                    wuyan_lanjiang_asked: ljOrdered,
                 },
             })
             addLog(state, `【${name}】可发动【澜疆】`)

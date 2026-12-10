@@ -8,7 +8,7 @@ import { drawCards, ensureDeck } from '../deck'
 import { cardDisplayName, cardFullName, hasBaguaArmor, suitSymbol, SUIT_SYMBOL, valueName } from '../card-utils'
 import '../card-name-length'
 import { getGeneralById, getGeneralName, getSkillDefById, skillBaseId } from '../generals'
-import { maybeXuyingFlipUp } from './brawl39-skills'
+import { maybeXuyingFlipUp } from './simayi-sp-skills'
 import '../position-score'
 import { rememberCards } from '../ai-memory'
 import { noteDecline } from '../public-events'
@@ -39,16 +39,16 @@ import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
 import './card-use'
 import './skill-packs-load'
 import '../turn-phase-flow'
-import { wanshaSpAllowsSlash } from './brawl12-skills'
+import { wanshaSpAllowsSlash } from './jiaxu-sp-skills'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
 import './delayed-pindian-start'
 import { syncJinfanLing } from './xingganning-skills'
-import { applyHuoshou } from './brawl16-skills'
-import { tianduTrickCandidates } from './brawl26-skills'
+import { applyHuoshou } from './weizi-skills'
+import { tianduTrickCandidates } from './guojia-mou-skills'
 import './target-registry'
-import { triggerChenqunSpFaen } from './brawl10-skills'
+import { triggerChenqunSpFaen } from './sunquan-zhi-skills'
 import './responses'
 // 选项类技能的第二阶段处理器在 ./options；依赖由这个模块注入，保持 index → options 单向
 import './options'
@@ -90,7 +90,7 @@ export function zhenshanRequiredBasic(pending: PendingResponse): BasicCardName |
 /**
  * 万箭齐发（AOE_DODGE）里「视为使用一张【闪】」的技能统一入口。
  *
- * 与【杀】的 DODGE 响应是同一批技能：卫境 / 活墨 / 傲才 / 饰非 / 赈赡。
+ * 与【杀】的 DODGE 响应是同一组技能：卫境 / 活墨 / 傲才 / 饰非 / 赈赡。
  * 之前 AOE 分支只实现了八卦阵与娴婉，AI 发活墨这类报文时会带着牌落到出闪分支，
  * 被 isCardUsableAsDodge 判成「此牌不能当【闪】使用」，再靠放弃兜底才能继续，
  * 白白丢掉一次防御（自对弈 120 局 × 5 池出现 98 次）。
@@ -134,7 +134,7 @@ export function handleDodgeSucceededAfterRemoval(
     if (attacker?.alive && hasSkill(attacker, 'chentai_zu_dongxu')) {
         askSkill(state, attacker, 'chentai_zu_dongxu_damage', '动虚',
             '发动【动虚】（执行当前形态的效果），令此【杀】依然造成伤害',
-            { dongxuPierceTarget: state.generals.indexOf(targetGeneral), attackCard: ctx.attackCard })
+            { chentai_zu_dongxu_pierceTarget: state.generals.indexOf(targetGeneral), attackCard: ctx.attackCard })
     }
 
     // 模式层：【杀】被【闪】成功抵消后的追加结算（爬塔战法：以杀止杀）
@@ -323,7 +323,7 @@ export function resolveQiangshiView(state: GameState, general: GeneralInstance, 
             skillId: 'zhangsong_qiangshi',
             skillName: '强识',
             description: `观看【${getGeneralName(victim)}】的手牌，选择其中一张展示`,
-            qiangshiVictimIndex: victimIdx,
+            zhangsong_qiangshi_victimIndex: victimIdx,
             candidateCardIds: victim.hand.map(c => c.id),
         },
     })
@@ -367,7 +367,7 @@ export function flipGeneral(state: GameState, general: GeneralInstance, reason: 
     for (const g of state.generals) {
         if (!g.alive) continue
         if (hasSkill(g, 'chenqun_faen')) {
-            askSkill(state, g, 'chenqun_faen', '法恩', `令【${nm}】摸一张牌`, { faenTargetIndex: indexOfGeneral(state, general) })
+            askSkill(state, g, 'chenqun_faen', '法恩', `令【${nm}】摸一张牌`, { chenqun_faen_targetIndex: indexOfGeneral(state, general) })
         }
     }
     // 解围②（谋曹仁）：从背面翻至正面
@@ -437,13 +437,13 @@ export function pushJieQingxiChoice(
                     { action: 'discard', label: `弃置${count}张手牌` },
                     { action: 'damage', label: '令此【杀】伤害+1' },
                 ],
-            qingxiJieAttackerIndex: attackerIdx,
-            qingxiJieTargetIndex: targetIdx,
-            qingxiCount: count,
-            qingxiCardId: cardId,
-            qingxiTargetIndices: targetIndices,
-            qingxiPos: idx,
-            qingxiDropWeapon: dropWeapon,
+            caoxiu_jie_qingxi_jieAttackerIndex: attackerIdx,
+            caoxiu_jie_qingxi_jieTargetIndex: targetIdx,
+            caoxiu_jie_qingxi_count: count,
+            caoxiu_jie_qingxi_cardId: cardId,
+            caoxiu_jie_qingxi_targetIndices: targetIndices,
+            caoxiu_jie_qingxi_pos: idx,
+            caoxiu_jie_qingxi_dropWeapon: dropWeapon,
         },
     })
 }
@@ -454,12 +454,12 @@ export function resumeXuanqiuUse(
     ctx: PendingContext,
     extraTargetIndex?: number,
 ): void {
-    const user = state.generals[ctx.xuanqiuUserIndex as number]
+    const user = state.generals[ctx.fuhuanghou_xuanqiu_userIndex as number]
     if (!user?.alive) return
     const cardIdx = user.hand.findIndex(c => c.id === ctx.fuhuanghou_xuanqiu_cardId)
     if (cardIdx === -1) return
     const card = user.hand[cardIdx]
-    const baseIndices = [...((ctx.xuanqiuTargetIndices as number[]) ?? [])]
+    const baseIndices = [...((ctx.fuhuanghou_xuanqiu_targetIndices as number[]) ?? [])]
     const targetIndices = [...baseIndices]
     let added = false
     if (extraTargetIndex !== undefined && !targetIndices.includes(extraTargetIndex)) {
@@ -716,7 +716,7 @@ function maybeTriggerFunan(
     const response = state.discard[responseIndex]
     askSkill(state, xuezong, 'xuezong_funan', '复难',
         `令【${getGeneralName(responder)}】获得你使用的${cardFullName(original)}（本回合不能使用或打出），你获得其响应的${cardFullName(response)}`,
-        { funanResponderIndex: responderIndex, funanResponseCardId: responseCardId })
+        { xuezong_funan_responderIndex: responderIndex, xuezong_funan_responseCardId: responseCardId })
     addLog(state, `【${getGeneralName(xuezong)}】可发动【复难】`)
 }
 
@@ -1093,7 +1093,7 @@ export function recastYanghuCard(state: GameState, owner: GeneralInstance, cardI
     maybeWeishuDiscard(state, owner)
     const drawn = drawForGeneral(state, owner, 1)
     owner.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(owner)}】重铸${cardFullName(detached)}，摸了${drawn.length}张牌`)
+    addLog(state, `【${getGeneralName(owner)}】【崇信】重铸${cardFullName(detached)}，摸了${drawn.length}张牌`)
     return true
 }
 
@@ -1336,7 +1336,7 @@ export function startXiaofanResponse(
                 ...usable.map(c => ({ action: c.id, label: `使用${cardFullName(c)}` })),
                 { action: 'decline', label: '不发动' },
             ],
-            xiaofanCardIds: usable.map(c => c.id),
+            pengyang_xiaofan_cardIds: usable.map(c => c.id),
             pengyang_xiaofan_lostCategoryCount: x,
         },
     })

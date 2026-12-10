@@ -63,8 +63,8 @@
 | 技能 | 探针（2 局） | 断言位置 |
 | --- | ---: | --- |
 | 界甘宁【奇袭】 | 0 → 116 次 | `_checks-ai` |
-| SP孙权【制衡】 | 0 → 6 次 | `_checks-brawl38.ts`（候选 + 内层各一条） |
-| 吴匡【联诛】 | 0 → 16 次 | `_checks-brawl35.ts`（候选 + 内层 + 不报价各一条） |
+| SP孙权【制衡】 | 0 → 6 次 | `_checks-sunquan-sp.ts`（候选 + 内层各一条） |
+| 吴匡【联诛】 | 0 → 16 次 | `_checks-wukuang.ts`（候选 + 内层 + 不报价各一条） |
 | 胡班【晖云】 | 0 → 16 次 | `_checks-skills-2.ts`（候选一条） |
 
 接线是**两条**，缺一条都白接：外报价（`local-ai-play-candidates.ts` 的 `offer`）+ 内应答（`ai-skill-option.ts`
@@ -103,7 +103,7 @@
 让它在每个推演终点都能说话；否则再准的模型也只是个旁观者。
 
 接线曾就位：`evaluateRollout`（`ai-sim.ts`）里曾挂过实验开关 `value_net`，打开后推演终点用
-`winProbToScore(valueOf(state, faction))` 代替结构分。**该开关 2026-12-09 已删除**（档 4 清点的空开关之一：
+`winProbToScore(valueOf(state, faction))` 代替结构分。**该开关 2026-12-09 已删除**（已删除的空开关之一：
 默认关闭、没有任何检查或批跑打开过，等于没有证据），所以现在叶评估只走 `leafScore` 的结构分。
 要重启这条路，必须先给出覆盖面对得上的训练集与成对 A/B，再按「开关先登记证据」的纪律补回开关，
 而不是把它当常开项接进去。验收要用**完整搜索**的成对 A/B（`--swing` 不给 `--fast`），

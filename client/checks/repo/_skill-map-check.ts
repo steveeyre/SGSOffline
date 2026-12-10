@@ -181,22 +181,25 @@ check(
           + '通常是被搬空后忘了删除，或者挂载写在了别的包里',
 )
 
-// ── 断言 6：技能包文件名不许再起批次号 ─────────────────────
-// `brawlN-skills.ts` 记的是"第几批加进来的"，内容与名字无关（brawl10 里是陈群【定品】+ 孙权【制衡】，
-// brawl24 是朱儁两技能）。新包按武将命名：`<generalId>-skills.ts`。批次号只减不增。
-const BATCH_NUMBERS = new Set([
-    2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
-    26, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46,
-])
-const batchPacks = packs.filter((p) => /brawl\d+-skills\.ts$/.test(p.rel))
-const newBatch = batchPacks.filter((p) => !BATCH_NUMBERS.has(Number(p.rel.match(/brawl(\d+)-skills/)?.[1])))
+// ── 断言 6：技能包文件名不许带数字 ─────────────────────
+// 文件名只描述内容，不记录「第几次加进来」：数字一进文件名就会随入库顺序过期，
+// 而内容与顺序无关（sunquan-zhi 里是陈群【定品】+ 孙权【制衡】，zhuji 是朱儁两技能）。
+// 按武将命名：`<generalId>-skills.ts`；一个包覆盖多名武将时取列在文件头的那一名。
+const numberedPacks = packs.filter((p) => /\d/.test(p.rel.split('/').pop() ?? ''))
+const CHECK_DIR = join(process.cwd(), 'checks')
+const checksDir = existsSync(CHECK_DIR) ? readdirSync(CHECK_DIR, { withFileTypes: true }) : []
+const CHECKS_DIR2 = join(CHECK_DIR, 'engine')
+const engineChecks = existsSync(CHECKS_DIR2) ? readdirSync(CHECKS_DIR2, { withFileTypes: true }) : []
+const batchNamed = [...checksDir, ...engineChecks]
+    .filter((e) => e.isFile() && /brawl\d|批次/.test(e.name))
+    .map((e) => e.name)
 check(
-    `技能包文件名没有新增批次号（现存 ${batchPacks.length} 个）`,
-    newBatch.length === 0 && batchPacks.length === BATCH_NUMBERS.size,
-    newBatch.length === 0 && batchPacks.length === BATCH_NUMBERS.size
+    '技能包与检查片文件名不记入库顺序',
+    numberedPacks.length === 0 && batchNamed.length === 0,
+    numberedPacks.length === 0 && batchNamed.length === 0
         ? undefined
-        : `${newBatch.map((p) => p.rel).join('、') || '（数量变化）'} → 新技能包请按武将命名：<武将 id>-skills.ts，`
-          + '不要再用 brawlN 批次号；已有包合并时同步从 BATCH_NUMBERS 里删掉对应编号',
+        : `${[...numberedPacks.map((p) => p.rel), ...batchNamed].join('、')} → 文件按内容命名（<武将 id>-skills.ts / _checks-<武将 id>.ts），`
+          + '不要把入库顺序写进文件名',
 )
 
 // ── 断言 7：登记留在装配文件，不回流到桶文件 ───────────────

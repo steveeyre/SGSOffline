@@ -15,7 +15,7 @@ import type { ResponseHandler } from '../skill-registry'
 import { askPickCard } from './responses/shared'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { notifyDelayedPindianStashed } from './delayed-pindian-hooks'
-import { resolveBianmei, resolveJuanwang } from './brawl43-skills'
+import { resolveBianmei, resolveJuanwang } from './zhangni-skills'
 
 
 /** 拼点流程用到的 index.ts 结算函数（伤害、虚拟杀、修备收益等） */
@@ -23,7 +23,7 @@ export interface PindianDeps {
     applyXiubeiGain: (state: GameState, owner: GeneralInstance, ownCard: Card | undefined) => void
     /** 密图（SP伏皇后）：本次拼点结算完成后继续询问下一位被选中的角色 */
     continueMitu?: (state: GameState) => void
-    /** 诱进（谋陆逊）：按拼点牌记录本回合的点数下限（由 index.ts 注入，避免 pindian ← brawl17 的环） */
+    /** 诱进（谋陆逊）：按拼点牌记录本回合的点数下限（由 index.ts 注入，避免 pindian ← luxun-mou 的环） */
     recordYujinRestriction: (general: GeneralInstance, card: Card, turnSerial: number) => void
     calcKillDamage: (state: GameState, attacker: GeneralInstance | null, target?: GeneralInstance | null, attackCard?: Card) => number
     dropSlashDodgePrompts: (state: GameState, cardId: string, targetIdx: number) => boolean
@@ -691,7 +691,7 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         const best = slashCards.reduce((a, b) => (b.value > a.value ? b : a))
         askSkill(state, owner, 'taishici_hanzhan_gain', '酣战',
             `获得拼点牌中点数最大的【杀】（${cardFullName(best)}）`,
-            { hanzhanCardId: best.id })
+            { taishici_hanzhan_cardId: best.id })
     }
 }
 

@@ -55,9 +55,9 @@ const findDuel = (state: any) =>
     if (duel) {
         const dctx = pendingCtx(duel)
         check('乘变：决斗带手牌当【杀】的次数上限（各自手牌数的一半）',
-            dctx.liubei_sp_chengbian_active === true && Array.isArray(dctx.chengbianCaps)
-            && dctx.chengbianCaps.every((n: number) => Number.isInteger(n) && n >= 0),
-            dctx.chengbianCaps)
+            dctx.liubei_sp_chengbian_active === true && Array.isArray(dctx.liubei_sp_chengbian_caps)
+            && dctx.liubei_sp_chengbian_caps.every((n: number) => Number.isInteger(n) && n >= 0),
+            dctx.liubei_sp_chengbian_caps)
         check('乘变：决斗由对方先响应', duel.targetGeneralIndex === 0, duel.targetGeneralIndex)
         // 对方用手牌当【杀】打出
         const foeHand = foe.hand.length
@@ -68,8 +68,8 @@ const findDuel = (state: any) =>
         check('乘变：打出后轮到刘备响应', !!duel2 && duel2.targetGeneralIndex === 3, queue(s))
         if (duel2) {
             check('乘变：次数上限按已用次数累计',
-                (pendingCtx(duel2).chengbianUses as number[])[1] === 1,
-                pendingCtx(duel2).chengbianUses)
+                (pendingCtx(duel2).liubei_sp_chengbian_uses as number[])[1] === 1,
+                pendingCtx(duel2).liubei_sp_chengbian_uses)
         }
         // 刘备放弃 → 受伤、决斗结束 → 公开拼点
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)

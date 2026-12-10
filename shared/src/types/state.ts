@@ -190,6 +190,12 @@ export interface GameState {
     discard: Card[]
     /** 本回合开始时弃牌堆的牌 id 快照（远虑 / 赈济：判断「本回合进入弃牌堆的牌」） */
     turnDiscardBaseline?: string[]
+    /** 本回合开始时存活角色数（力激：小于 5 时除数改为 4） */
+    aliveCountAtTurnStart?: number
+    /** 本回合有角色受到过属性伤害的回合序号（奋钺：每回合结束时的发动条件之一） */
+    elementalDamageTurn?: number
+    /** 黠慧（董白）：本回合开始时各角色手牌里“黠慧”牌的张数（座位下标 → 张数） */
+    xiahuiHandBase?: Record<string, number>
     /**
      * 开局牌堆构成（总张数 + 按牌型统计的张数）。
      * AI 用它估计“未知牌里还剩几张杀/闪/桃/无懈”，必须按本局实际牌堆来，

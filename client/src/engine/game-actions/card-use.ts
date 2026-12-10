@@ -17,17 +17,19 @@ import { SKILL_USE_LIMIT, consumeSkillUse, skillUseBlocked } from '../skill-limi
 import { resolveTargets } from '../skill-registry'
 import { expansionCardUseBlocked, hasSkill, noteFenjiActiveLoss } from './base'
 import { askSkill, drawForGeneral } from './damage'
-import { noteXujingSpCaixiaCardUsed } from './brawl6-skills'
-import { asWumouSlash, wumouConvertsToSlash } from './brawl29-skills'
-import { yujinBlocks } from './brawl17-skills'
-import { maybeWangchenZhongliu } from './brawl20-skills'
+import { noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
+import { asWumouSlash, wumouConvertsToSlash } from './lvbu-shen-skills'
+import { yujinBlocks } from './luxun-mou-skills'
+import { maybeWangchenZhongliu } from './wangchen-zu-skills'
 import { noteXiaceHandCardUsed, xiaceHandCardBlocked } from './chengong-sp-skills'
 import {
     grantWuyiSkills, maybeDangchenExtra, maybeHongyaDefer, maybeYihunDraw, noteGuquUsed,
     noteWuyiBasic, noteZhenyiUsedName, quHandCardBlocked,
-} from './brawl28-skills'
+} from './zhugeliang-sp-skills'
 import { liubaOwnerIndex } from '../liuzhuan-predicates'
 import { wumouPay } from '../fanxin-predicates'
+import { maybeDouzhenIntercept, useDouzhenCard } from './liyixiejing-skills'
+import { xiahuiBlocksCard } from './dongbai-skills'
 
 /** 用牌入口用到的 index.ts 私有分发函数（签名由调用处约束，这里只保证可调用） */
 export interface CardUseDeps {
@@ -112,6 +114,14 @@ export function handleUseCardImpl(
         return { error: '【复难】：本回合不能使用或打出此牌' }
     }
     const targets = resolveTargets(state, data)
+    // 黠慧（董白）：其他角色拿到“黠慧”牌后，体力值减少前不能使用
+    if (xiahuiBlocksCard(general, card)) {
+        return { error: '【黠慧】：这张牌在你的体力值减少前不能使用' }
+    }
+    // 斗阵（李异谢旌）：自己的回合内，黑色基本牌只能当【决斗】、红色基本牌只能当【杀】
+    if (maybeDouzhenIntercept(state, general, card)) {
+        return useDouzhenCard(state, general, card, data)
+    }
     // 岸然（族王沈）：以「岸然」摸到的牌本回合不能使用
     if (card.anranBlockTurn !== undefined && card.anranBlockTurn === state.turnSerial) {
         return { error: '【岸然】：这张牌本回合不能使用' }
@@ -214,7 +224,7 @@ export function handleUseCardImpl(
                     { action: 'give', label: '交给牵招一张牌' },
                     { action: 'heal', label: '令牵招回复1点体力' },
                 ],
-                kuansaiOwnerIndex: state.generals.indexOf(kuansaiOwner),
+                qianzhao_kuansai_ownerIndex: state.generals.indexOf(kuansaiOwner),
             },
         })
         addLog(state, `【${getGeneralName(kuansaiOwner)}】发动【款塞】`)

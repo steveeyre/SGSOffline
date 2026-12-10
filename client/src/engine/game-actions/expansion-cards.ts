@@ -10,7 +10,7 @@ import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import { rememberCards } from '../ai-memory'
 import { discardCardsOf, expAliveIdx, expAttackRange, expEquipCount, hasSkill, indexOfGeneral } from './base'
-import { noteWanshaSpCardUsed } from './brawl12-skills'
+import { noteWanshaSpCardUsed } from './jiaxu-sp-skills'
 import { askChooseTarget, askSkill, chainGeneral, drawForGeneral, expDrawTo } from './damage'
 
 /** 带砺（罗宪）：手牌被展示时，将展示的牌标记为“带砺”牌（对所有人可见） */
@@ -131,7 +131,7 @@ export function noteExpansionCardUsed(
         if (range > 0 && general.cardsUsedTurnCount === range) {
             const cnt = range
             askSkill(state, general, 'shamoke_jili', '蒺藜',
-                `你本回合使用或打出的第${cnt}张牌：摸${cnt}张牌`, { jiliCount: cnt })
+                `你本回合使用或打出的第${cnt}张牌：摸${cnt}张牌`, { shamoke_jili_count: cnt })
             addLog(state, `【${getGeneralName(general)}】可发动【蒺藜】`)
         }
     }
@@ -282,8 +282,8 @@ export function maybeJiewu(state: GameState, owner: GeneralInstance, card: Card,
             skillId: 'yangxiu_zu_jiewu_show',
             skillName: '捷悟',
             description: `展示【${getGeneralName(target)}】的一张手牌`,
-            jiewuVictimIndex: tIdx,
-            jiewuCardSuit: String(card.suit),
+            yangxiu_zu_jiewu_victimIndex: tIdx,
+            yangxiu_zu_jiewu_cardSuit: String(card.suit),
             candidateCardIds: target.hand.map(c => c.id),
         },
     })

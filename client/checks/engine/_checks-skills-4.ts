@@ -1445,7 +1445,7 @@ console.log('[新增武将：陆凯 / 郤正]')
         xz.hand.length - before)
 }
 
-console.log('[第十五批：连营 / 品第 / 断发 / 移荣 / 审时 / 拒战 / 密诏]')
+console.log('[技能实现：连营 / 品第 / 断发 / 移荣 / 审时 / 拒战 / 密诏]')
 {
     // 连营（界陆逊）：失去最后的手牌后，令至多 X 名角色各摸一张牌（X 为此次失去的手牌数）
     const s = build(['luxun_jie', 'caocao', 'zhenji'], ['sunquan', 'zhangfei', 'lvbu'], 811)
@@ -1461,7 +1461,7 @@ console.log('[第十五批：连营 / 品第 / 断发 / 移荣 / 审时 / 拒战
     const lyOtherBefore = lyOther.hand.length
     handleDiscard(s, HUMAN_PLAYER_ID, ['ly1'])
     const lyAsk = findPending(s, 'luxun_jie_lianying')
-    check('连营询问至多 X 名角色各摸一张', !!lyAsk && pendingCtx(lyAsk).lianyingMax === 1, queue(s))
+    check('连营询问至多 X 名角色各摸一张', !!lyAsk && pendingCtx(lyAsk).luxun_jie_lianying_max === 1, queue(s))
     if (lyAsk) {
         s.pendingResponseQueue = [lyAsk]
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [0] } as any)
@@ -1613,7 +1613,7 @@ console.log('[第十五批：连营 / 品第 / 断发 / 移荣 / 审时 / 拒战
         mzText + ' || ' + queue(s))
 }
 
-console.log('[第十六批：突袭 / 独锋 / 清忠 / 推锋 / 强识 / 弘援]')
+console.log('[技能实现：突袭 / 独锋 / 清忠 / 推锋 / 强识 / 弘援]')
 {
     // 突袭（张辽）：可以获取同阵营角色的手牌
     const s = build(['zhangliao', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 820)

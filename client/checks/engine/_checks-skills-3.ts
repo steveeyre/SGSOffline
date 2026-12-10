@@ -148,7 +148,7 @@ console.log('[族陈群 / 族陈泰]')
         context: {
             skillId: 'chentai_zu_dongxu_damage', skillName: '动虚',
             description: '令此【杀】依然造成伤害',
-            dongxuPierceTarget: 0,
+            chentai_zu_dongxu_pierceTarget: 0,
             attackCard: card('dxs', BasicCardName.ATTACK, CardSuit.SPADE, 7),
         },
     } as any)
@@ -338,7 +338,7 @@ console.log('[乱斗池调整：关银屏 / 刘禅 / 蒋琬-竞 / 马良]')
     s.activeGeneralIndex = 3
     s.turnPhase = TurnPhase.ACTION
     jw.hp = 3
-    jw.shengxiCount = 1
+    jw.jiangwan_jing_shengxi_count = 1
     const jcRes = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'jiangwan_jing_jincui', targetIndices: [0] } as any)
     check('尽瘁：与目标交换位置', !(jcRes as any)?.error && s.generals[0] === jw,
         `${JSON.stringify(jcRes)}/${s.generals[0]?.generalId}`)
@@ -1695,7 +1695,7 @@ console.log('[吕范 / 孙邵 / 吾彦]')
     const ddSrcCands = (pendingCtx(ddSrc).candidateIndices ?? []) as number[]
     check('调度：来源为距离1以内且有装备的角色',
         ddSrc?.type === ResponseType.SKILL_CHOOSE_TARGET
-        && pendingCtx(ddSrc).diaoduStage === 'source'
+        && pendingCtx(ddSrc).lvfan_diaodu_stage === 'source'
         && ddSrcCands.includes(3) && ddSrcCands.includes(4) && !ddSrcCands.includes(0),
         ddSrcCands)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
@@ -1763,7 +1763,7 @@ console.log('[吕范 / 孙邵 / 吾彦]')
     const dcFollow = findPending(s, 'lvfan_diaodu')
     check('典财：摸牌后可再次发动调度',
         dcFollow?.type === ResponseType.SKILL_CHOOSE_TARGET
-        && pendingCtx(dcFollow).diaoduAfterEnd === true,
+        && pendingCtx(dcFollow).lvfan_diaodu_afterEnd === true,
         queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 3 } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['dc-w'] } as any)
@@ -1931,8 +1931,8 @@ console.log('[吕范 / 孙邵 / 吾彦]')
     const ljAsk = findPending(s, 'wuyan_lanjiang')
     check('澜疆：结束阶段询问',
         ljAsk?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
-        && (pendingCtx(ljAsk).lanjiangAsked ?? []).join(',') === '3,4,0,2',
-        `${pendingCtx(ljAsk).lanjiangAsked}/${queue(s)}`)
+        && (pendingCtx(ljAsk).wuyan_lanjiang_asked ?? []).join(',') === '3,4,0,2',
+        `${pendingCtx(ljAsk).wuyan_lanjiang_asked}/${queue(s)}`)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('澜疆：自己自动令自己摸一张并继续询问',
         wy.hand.length === 4 && !!findPending(s, 'wuyan_lanjiang_ask')
@@ -1975,7 +1975,7 @@ console.log('[吕范 / 孙邵 / 吾彦]')
     finishTurn(s)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('澜疆：仅自己与同手牌队友被询问',
-        (pendingCtx(findPending(s, 'wuyan_lanjiang_ask')).lanjiangAsked ?? []).length === 0
+        (pendingCtx(findPending(s, 'wuyan_lanjiang_ask')).wuyan_lanjiang_asked ?? []).length === 0
         && wy.hand.length === 3,
         `${wy.hand.length}/${queue(s)}`)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
@@ -2079,7 +2079,7 @@ console.log('[吕范 / 孙邵 / 吾彦 AI]')
         type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 1,
         context: {
             skillId: 'wuyan_lanjiang_ask', skillName: '澜疆', lanjiangOwnerIndex: 0,
-            lanjiangAsked: [], lanjiangEligible: [0, 1, 2], wuyan_lanjiang_yesCount: 0,
+            wuyan_lanjiang_asked: [], lanjiangEligible: [0, 1, 2], wuyan_lanjiang_yesCount: 0,
         },
     }]
     aiRespond(s, AI_PLAYER_ID)

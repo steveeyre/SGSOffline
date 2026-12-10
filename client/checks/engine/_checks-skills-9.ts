@@ -121,8 +121,8 @@ const slash = (id: string, value = 7, suit = CardSuit.SPADE) =>
     maybeZhongxin(s, owner, used)
     const ask = s.pendingResponseQueue[0]
     check('众信：只剩强攻与另一项时不再提供强攻',
-        (pendingCtx(ask).zhongxinChoices ?? []).every((o: number) => o !== 4),
-        pendingCtx(ask).zhongxinChoices)
+        (pendingCtx(ask).zhangjiao_zhi_zhongxin_choices ?? []).every((o: number) => o !== 4),
+        pendingCtx(ask).zhangjiao_zhi_zhongxin_choices)
 }
 
 console.log('[志张角：天启]')

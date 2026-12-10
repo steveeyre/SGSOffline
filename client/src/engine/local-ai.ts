@@ -140,6 +140,7 @@ import {
 export type { GeneralView } from './ai-respond-helpers'
 
 import { bestStealSlot, duanliangTargetLegal, isJiaozhaoSealed, jinjiuTurnsWineIntoSlash, juzhanForbiddenIndex, pickBanghuaiChoice, pickDanshouChoice, pickJiefanTarget, pickQingnangPlan, pickYijiReceiver, rendeOpportunity, selfTargetOnly, stealableEquipSlots } from './general-playbook'
+import { xiahuiLocksCard } from './game-actions/legal-gates'
 
 // 判定实现统一放在 card-utils；这里保留旧名字，供 ai-* 依赖注入与 ai-keep-context 使用
 export const isSlash = isSlashCard
@@ -498,10 +499,8 @@ export const SKILL_SCORE: Record<string, number> = {
     yanyan_jie_juzhan: 14, machao_zhuan_zhuiming: 16, machao_zhuan_mashu: 10,
     zhanghe_sp_zhouxuan: 18, xunyou_zu_baichu: 16, xunyou_zu_daojie: 10,
     xunyou_zu_qice: 18,
-    // 乱斗扩充 第二批
     caoshuang_mou_jianzhuan: 18, caoshuang_mou_fanshi: 12, caoshuang_mou_fudou: 16,
     liubei_shen_longnu: 16, liubei_shen_jieying: 12,
-    // 乱斗扩充 第三批
     simayi_shen_renjie: 16, simayi_shen_baiyin: 14, simayi_shen_lianpo: 20,
     simayi_shen_jilue: 22, simayi_shen_guicai: 12, simayi_shen_fangzhu: 14,
     simayi_shen_jizhi: 14, simayi_shen_zhiheng: 18, simayi_shen_wansha: 12,
@@ -636,7 +635,7 @@ export const SKILL_SCORE: Record<string, number> = {
     // 14：两牌差 / 一刀 / 真多刀（决斗、无距离杀、换装备、拼点强拆）
     lusu_mou_yinglue: 14, lusu_mou_mengshi: 14, kuailiang_shenshi: 14, chenlin_songci: 14,
     lukai_xuanzhu: 14, lvmeng_mou_keji: 14, ganning_shen_poxi: 14, wangyun_zu_jiexuan: 14,
-    gongsunyuan_huaiyi: 14, zhurong_sp_manhou: 14, guanyu_jie_yijue: 14, zhaoyan_tongxie: 14,
+    gongsunyuan_huaiyi: 14, gongsunyuan_jie_huaiyi: 14, zhurong_sp_manhou: 14, guanyu_jie_yijue: 14, zhaoyan_tongxie: 14,
     sunchen_shi_nigu: 14, zhurong_mou_renche: 14, chentai_zu_fenjian: 14, guanyinping_huxiao: 14,
     zhangfei_tishen: 14, taishici_tianyi: 14, jiangwei_mou_ranji: 14, duyu_sanchen: 14,
     wenyang_zhuifeng: 14, liuchen_zhanjue: 14, zhurong_changbiao: 14, menghuo_sp_manwang: 14,
@@ -673,7 +672,6 @@ export const SKILL_SCORE: Record<string, number> = {
     yuanshao_huimeng: 12, yuanshao_xiongwang: 10, gongsunzan_yicong: 10, yuanshu_qingding: 8,
     chengji_chuming: 12, zhangliao_shen_duorui: 12, zhoutai_buqu: 12, luyusheng_cangxin: 12,
     menghuo_jie_huoshou: 12,
-    // 第十四批第一组（2026-12-07）
     wukuang_lianzhu: 10, zhugeliang_shi_kongcheng: 14, zhugeliang_shi_yuanlv: 10,
     xiangchong_weilv: 10, xiangchong_tongshang: 8,
     zhongyao_sp_huomo: 12, zhongyao_sp_zuoding: 12, zhongyao_sp_huihao: 6,
@@ -683,6 +681,13 @@ export const SKILL_SCORE: Record<string, number> = {
     feishi_zanhe: 9, feishi_anzuo: 12,
     xumu_xiaohuang: 8, xumu_shegeng: 8, xumu_yanjiao: 10, tiaoxin: 8,
     xuhuang_sp_changqu: 8, lijue_guosi_xiongsuan: 12, caozhang_jiangchi: 10,
+    huangfusong_yanjing: 14, huangfusong_fenyue: 12,
+    dongbai_lianzhu: 12, dongbai_xiahui: 10,
+    menghuo_mou_jixu: 14, menghuo_mou_zaili: 8,
+    gaoding_pantan: 10, gaoding_manyi: 10,
+    sunziliufang_qinshen: 10, sunziliufang_weidang: 10,
+    liyixiejing_douzhen: 12,
+    liuzan_fenyin: 12, liuzan_liji: 14,
     // 14：强（每回合白赚牌、距离改写、团队补牌）
     yanghu_weishu: 14, maliang_zishu: 14, xunyu_zu_dingan: 14, sunquan_zhi_chengfan: 14,
     peixiu_xingtu: 14, pangtong_sp_zhanji: 14, sunchen_shi_lulian: 14, guanyu_mou_duoshou: 14,
@@ -749,15 +754,12 @@ export const SKILL_SCORE: Record<string, number> = {
     lingju_fenxin: 14, caoying_lingren: 14, machao_sp_shicou: 14, guanyu_sp_wusheng: 14,
     caochun_shanjia: 14, caiwenji_sp_moshi: 14, caiwenji_jie_beige: 14, sunchen_zuowei: 14,
     zhaoyun_sp_chongzhen: 14, liubei_sp_chengbian: 14, daqiao_mou_liuli: 14, caoshuang_shanzhuan: 14,
-    // 第十五批：SP孙权 / SP吕蒙
     sunquan_sp_zhiheng: 16, lvmeng_sp_keji: 14, lvmeng_sp_botu: 14, lvmeng_sp_jiejiang: 12,
-    // 第十五批 B：张嶷 / 马伦 / 王濬
     zhangni_juanwang: 14, zhangni_shizhi: 12, malun_bianmei: 14, malun_yingying: 12,
     wangjun_talang: 14, wangjun_chengliu: 14,
     zhoubuyi_silun: 14, zhaoyun_shan_zhendan: 14,
     // 16：顶档（夺光对手手牌、额外出牌阶段、龙魂多形态）
     lvboshe_qingjun: 16, ganning_shen_jieying: 16, diaochan_sp_mihui: 16, zhaoyun_shen_longhun: 16,
-    // 2026-12-06 新增武将（原画补齐后随 generals.ts 一并登记）
     zhugeliang_sp_bingqu: 14, zhugeliang_sp_fanxin: 10,
     zhouyu_mou_zuifeng: 14, zhouyu_mou_guqu: 12,
     zuoci_jie_yihun: 14, zuoci_jie_xinsheng: 12,
@@ -765,10 +767,10 @@ export const SKILL_SCORE: Record<string, number> = {
     dingfeng_xing_dangchen: 12, dingfeng_xing_jianyu: 10,
     zhugejin_xing_zunjian: 14, zhugejin_xing_hongya: 10,
     zhaoyun_shi_wuyi: 16, zhaoyun_shi_zhenyi: 12,
-    // 2026-12-06 第九批：神吕布 / 郝昭·整备
+    // 2026-12-06 技能实现：神吕布 / 郝昭·整备
     shenlvbu_kuangbao: 16, lvbu_shen_wumou: 12, lvbu_shen_wuqian: 14, lvbu_shen_shenfen: 16,
     haozhao_zhengbei: 12,
-    // 2026-12-07 第十一批：孟获 / 族钟琰 / 张芝
+    // 2026-12-07 技能实现：孟获 / 族钟琰 / 张芝
     menghuo_manwang: 16, menghuo_panqin: 14,
     zhongyan_zu_guangu: 16, zhongyan_zu_xiaoyong: 10, zhongyan_zu_baozu: 20,
     zhangzhi_bixin: 16, zhangzhi_ximuo: 12, zhangzhi_feibai: 14,
@@ -840,14 +842,13 @@ export const COMMANDER_FIT: Record<string, number> = {
     luxun_sp: 10, xujing: 6, guohuai_jie: 6, lisu: 6, chunyuqiong_mou: 6, chengpu_jie: 6,
     zumao: 4, zhoucang_jie: 4, zhuhuan: 4, wangai: 4, xiahoudun_mou: 4,
     huaxiong_jie: 2, zhaoyun_jie: 2, menghuo_jie: 2,
-    // 2026-12-06 新增武将（定位含辅助，主帅先验不能缺）
     zhugeliang_sp: 6, zuoci_jie: 2, zhugejin_xing: 8,
-    // 2026-12-07 第十一批：谋黄权 / 族荀莳都是辅助定位
+    // 2026-12-07 技能实现：谋黄权 / 族荀莳都是辅助定位
     huangquan_mou: 8, xunshi_zu: 10,
-    // 2026-12-07 第十二批：族荀淑 / 荀粲 / 刘兰芝都是辅助定位
+    // 2026-12-07 技能实现：族荀淑 / 荀粲 / 刘兰芝都是辅助定位
     xunshu_zu: 12, xuncan: 10, liulanzhi: 10,
     menghuo: 6, zhongyan_zu: 8, zhangzhi: 10,
-    // 2026-12-07 第十四批第一组：向宠是辅助定位（废栏换装备+共享装备）
+    // 向宠是辅助定位（废栏换装备+共享装备）
     xiangchong: 10, zhongyao_sp: 10, lusu_sp: 10, simayi_sp: 10, wangbi: 8, feishi: 8, xumu: 8, xuhuang_sp: 8, lijue_guosi: 8, caozhang: 8,
 }
 
@@ -996,6 +997,28 @@ export function aiRespond(state: GameState, playerId: string = AI_PLAYER_ID): bo
                 delete payload.cardIds
                 payload.action = 'decline'
             }
+        }
+    }
+    // 黠慧（董白）：带“黠慧”标记的黑牌在持有者体力值减少前不能使用/打出。
+    // 上面这些响应类型都要交一张手牌给结算层，分支自己挑错（酒自救、临时转化出口……）就会
+    // 整条被拒；与上面的分敌收口同理，在出口处按引擎同一条口径再兜一次。
+    const XIAHUI_RESPOND_TYPES = new Set<string>([
+        ResponseType.DODGE, ResponseType.AOE_DODGE, ResponseType.NEGATE, ResponseType.NEGATE_CHANCE,
+        ResponseType.ATTACK_DUEL, ResponseType.AOE_ATTACK, ResponseType.BARBARIANS_RESPONSE,
+        ResponseType.ARROWS_RESPONSE, ResponseType.PEACH_SAVE, ResponseType.PEACH_SAVE_ASK,
+        ResponseType.BORROW_SWORD_RESPONSE, ResponseType.JUDGE_INTERVENE,
+        ResponseType.SKILL_TIAOXIN_RESPONSE, ResponseType.SKILL_LUANWU_RESPONSE,
+    ])
+    if (XIAHUI_RESPOND_TYPES.has(pending.type)) {
+        const holder = state.generals[targetIndex]
+        const lockedId = [payload.cardId, ...(Array.isArray(payload.cardIds) ? payload.cardIds : [])]
+            .find((id): id is string => typeof id === 'string'
+                && !!holder?.hand.some((c) => c.id === id && xiahuiLocksCard(holder, c)))
+        if (lockedId) {
+            delete payload.cardId
+            delete payload.cardIds
+            delete payload.skillId
+            payload.action = 'decline'
         }
     }
     const respondKey = respondKeyOf(pending.type, payload)
@@ -1567,7 +1590,9 @@ function aiDiscard(state: GameState, playerId: string): boolean {
     // 补丁可以按牌名 veto 某类牌（例如「保留全部【闪】」），或用 priority 改写价值。
     const dc = beginDecision(state, playerId, 'discard')
     const usePatch = dc ? hasHookRules(dc, 'discard') : false
-    const ordered = [...active.hand].sort((a, b) => scored(a) - scored(b))
+    const ordered = [...active.hand]
+        .filter((c) => !xiahuiLocksCard(active, c))
+        .sort((a, b) => scored(a) - scored(b))
     const picked = usePatch && dc
         ? pickDiscardWithPatch(dc, ordered, excess, scored)
         : ordered.slice(0, excess)

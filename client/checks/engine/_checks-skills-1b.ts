@@ -156,7 +156,7 @@ console.log('[清正 AI]')
     const head = s.pendingResponseQueue[0]
     check('清正有敌方目标时 AI 选择敌方',
         head?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
-        && pendingCtx(head).qingzhengTargetIndex === 3, queue(s))
+        && pendingCtx(head).caocao_jie_qingzheng_targetIndex === 3, queue(s))
 }
 
 console.log('[利熏与馈珠]')
@@ -324,8 +324,8 @@ console.log('[蒺藜]')
     check('装备麒麟弓可以使用', !(equipRes && 'error' in equipRes), equipRes)
     const jili4 = findPending(s, 'shamoke_jili')
     check('第4张装备牌按朱雀羽扇的范围4触发蒺藜',
-        !!jili4 && pendingCtx(jili4).jiliCount === 4,
-        jili4 ? pendingCtx(jili4).jiliCount : queue(s))
+        !!jili4 && pendingCtx(jili4).shamoke_jili_count === 4,
+        jili4 ? pendingCtx(jili4).shamoke_jili_count : queue(s))
     if (jili4) {
         const before = smk.hand.length
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
@@ -335,8 +335,8 @@ console.log('[蒺藜]')
     check('第5张【杀】可以使用', !(slashRes && 'error' in slashRes), slashRes)
     const jili5 = findPending(s, 'shamoke_jili')
     check('第5张牌按麒麟弓的范围5触发蒺藜',
-        !!jili5 && pendingCtx(jili5).jiliCount === 5,
-        jili5 ? pendingCtx(jili5).jiliCount : queue(s))
+        !!jili5 && pendingCtx(jili5).shamoke_jili_count === 5,
+        jili5 ? pendingCtx(jili5).shamoke_jili_count : queue(s))
 }
 
 {
@@ -358,7 +358,7 @@ console.log('[蒺藜]')
     handleRespond(s, AI_PLAYER_ID, { cardId: 'jd-dodge' } as any)
     const jiliPlayed = findPending(s, 'shamoke_jili')
     check('打出【闪】也触发蒺藜（无武器时范围1）',
-        !!jiliPlayed && pendingCtx(jiliPlayed).jiliCount === 1, queue(s))
+        !!jiliPlayed && pendingCtx(jiliPlayed).shamoke_jili_count === 1, queue(s))
 }
 
 {
@@ -390,7 +390,7 @@ console.log('[胆守：弃置装备]')
         context: {
             skillId: 'zhuran_danshou', skillName: '胆守',
             options: [{ action: '1', label: '①弃置其一张牌' }],
-            danshouTargetIndex: 0,
+            zhuran_danshou_targetIndex: 0,
         },
     }]
     handleRespond(s, HUMAN_PLAYER_ID, { action: '1' } as any)
@@ -1225,7 +1225,7 @@ console.log('[曹髦]')
     jt2.pendingResponseQueue = [{
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: 3,
-        context: { skillId: 'caomao_juetao', skillName: '决讨', juetaoCandidates: [0, 1, 2] },
+        context: { skillId: 'caomao_juetao', skillName: '决讨', caomao_juetao_candidates: [0, 1, 2] },
     }]
     handleRespond(jt2, HUMAN_PLAYER_ID, { action: 'confirm', targetIndex: 0 } as any)
     check('不能使用的牌留在牌堆底并停止',

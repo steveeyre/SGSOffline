@@ -19,14 +19,14 @@ import { generalHasSkill as hasSkillById, skillKingdomAllowed } from './skill-st
 import { getGeneralName } from './generals'
 import { maybeGuixiang } from './turn-judge-phase'
 import { enterDiscardPhaseOrSkip, maybeQiaobian, resolveNishouSwaps } from './turn-discard-phase'
-import { maybeKuangbiStart, maybeZhurongMouYalian } from './game-actions/new-brawl-skills'
-import { maybeLiwanBiejunGive, resetZhenxianPhase } from './game-actions/brawl10-skills'
-import { maybeLuxunMouYujin } from './game-actions/brawl17-skills'
-import { maybeZhaoyunJieJiezhan } from './game-actions/brawl19-skills'
-import { maybeWangchenAnranStart } from './game-actions/brawl20-skills'
-import { maybeGuanyuSpWushengPhaseStart } from './game-actions/brawl22-skills'
-import { maybeGuojiaMouTiandu } from './game-actions/brawl26-skills'
-import { maybeDangchenActionStart } from './game-actions/brawl28-skills'
+import { maybeKuangbiStart, maybeZhurongMouYalian } from './game-actions/wangyun-zu-skills'
+import { maybeLiwanBiejunGive, resetZhenxianPhase } from './game-actions/sunquan-zhi-skills'
+import { maybeLuxunMouYujin } from './game-actions/luxun-mou-skills'
+import { maybeZhaoyunJieJiezhan } from './game-actions/zhaoyun-jie-skills'
+import { maybeWangchenAnranStart } from './game-actions/wangchen-zu-skills'
+import { maybeGuanyuSpWushengPhaseStart } from './game-actions/guanyu-sp-skills'
+import { maybeGuojiaMouTiandu } from './game-actions/guojia-mou-skills'
+import { maybeDangchenActionStart } from './game-actions/zhugeliang-sp-skills'
 import { maybeXingzuoStart } from './game-actions/ruanyu-skills'
 import { isWithinDistanceOne } from './game-actions/base'
 
@@ -261,7 +261,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
                 skillId: 'caomao_juetao',
                 skillName: '决讨',
                 description: '选择一名角色，依次使用牌堆底的牌直到不能使用为止（只能指定你或该角色为目标）',
-                juetaoCandidates: state.generals
+                caomao_juetao_candidates: state.generals
                     .map((g, idx) => ({ g, idx }))
                     .filter(({ g, idx }) => g.alive && idx !== state.generals.indexOf(general))
                     .map(({ idx }) => idx),
@@ -296,6 +296,9 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     // 乱斗版扩展（五）：出牌阶段级状态重置
     general.paiyiUsesPhase = 0
     general.paiyiLimitPhase = 1
+    // 怀异（界公孙渊）：一种颜色分支会把上限改为 2，新阶段回到 1
+    general.huaiyiUsesPhase = 0
+    general.huaiyiLimitPhase = 1
     general.danshouItems = []
     general.qiangshiCategory = undefined
 
@@ -419,7 +422,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
                     { action: 'one', label: '摸一张牌，交给其一张牌' },
                     { action: 'two', label: '摸两张牌，交给其两张牌' },
                 ],
-                xiantuTargetIndex: state.generals.indexOf(general),
+                zhangsong_xiantu_targetIndex: state.generals.indexOf(general),
             },
         })
         addLog(state, `【${getGeneralName(xs)}】可发动【献图】`)

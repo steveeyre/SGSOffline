@@ -10,7 +10,7 @@ import { getGeneralName } from '../generals'
 import { hasSkill, indexOfGeneral } from './base'
 
 /** 乘变拼点的点数加成：当前游戏轮数，至多 4 */
-export function chengbianBonus(state: GameState): number {
+export function liubei_sp_chengbian_bonus(state: GameState): number {
     return Math.min(4, Math.max(0, state.roundState?.roundNumber ?? 0))
 }
 
@@ -35,7 +35,7 @@ export function maybeChengbian(state: GameState, general: GeneralInstance): bool
                 { action: 'confirm', label: '发动：摸一张牌，延时拼点并视为对其使用【决斗】' },
                 { action: 'decline', label: '不发动' },
             ],
-            chengbianBonus: chengbianBonus(state),
+            liubei_sp_chengbian_bonus: liubei_sp_chengbian_bonus(state),
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【乘变】`)

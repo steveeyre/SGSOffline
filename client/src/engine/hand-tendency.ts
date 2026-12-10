@@ -326,7 +326,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
         skills: ['guyong_shenxing'],
         weight: { other: 1.1 },
     },
-    // ── 批次 4（平衡拓展版）：弃牌燃料、受伤换牌、颜色锁定 ──
+    // ── 平衡拓展版：弃牌燃料、受伤换牌、颜色锁定 ──
     {
         // 说盟（孙乾）：每个阶段结束若本阶段失去至少两张牌才能拼点，散牌更该尽早打出去换机会
         // （谦雅把牌交给队友，同样不以「留在手里」为目的）
@@ -395,7 +395,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
         skills: ['chengpu_chunlao', 'chengpu_lihuo'],
         weight: { slash: 1.3 },
     },
-    // ── 批次 5（乱斗·牌差类）：只登记「牌差手段改变留牌结构」的个案 ──
+    // ── 乱斗·牌差类：只登记「牌差手段改变留牌结构」的个案 ──
     {
         // 侻失（彭羕）：锁定技，不能使用【无懈可击】 —— 无懈在他手里是彻底的废牌
         skills: ['pengyang_tuishi'],
@@ -600,7 +600,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
         skills: ['lvmeng_mou_keji'],
         weight: { other: 1.1, dodge: 0.95 },
     },
-    // ── 批次 6（乱斗·菜刀与伤害类 94 名）：把「任意牌当杀」「弃牌当燃料」
+    // ── 乱斗·菜刀与伤害类 94 名：把「任意牌当杀」「弃牌当燃料」
     //     「伤害换资源」「花色/同名成组」四类拆开登记 ──
     {
         // 行图（裴秀）：点数成倍数链时这张牌不计次数；爵制弃至少两张换定点数牌 ——
@@ -918,8 +918,8 @@ export const TENDENCY_RULES: TendencyRule[] = [
         skills: ['zhanghe_xing_zhilue'],
         weight: { slash: 0.95 },
     },
-    // ── 批次 7（乱斗·控制/辅助/防御/回复/特殊 140 名）：
-    //    这批多是「给牌 / 换牌 / 看牌」，只有把某类牌变成成本、燃料或废牌的才登记 ──
+    // ── 乱斗·控制/辅助/防御/回复/特殊 140 名：
+    //    这些多是「给牌 / 换牌 / 看牌」，只有把某类牌变成成本、燃料或废牌的才登记 ──
     {
         // 绝途（族杨众）：弃牌阶段每种花色只留一张，其余全弃 —— 花色摊得越开，留下的越多
         skills: ['yangzhong_zu_juetu'],
@@ -1055,7 +1055,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
     {
         // 怀异（公孙渊）：展示手牌后弃掉**一种颜色的全部**，弃得越多拿得越多 ——
         // 两色都要有（单一色会被整色弃光），且牌多才换得多
-        skills: ['gongsunyuan_huaiyi'],
+        skills: ['gongsunyuan_huaiyi', 'gongsunyuan_jie_huaiyi'],
         weight: { colorPair: 0.9, other: 1.05 },
     },
     {

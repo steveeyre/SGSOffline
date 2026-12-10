@@ -175,7 +175,7 @@ const runQianlongJue: SkillHandler = (state, general) => {
         context: {
             skillId: 'caomao_sp_qianlong', skillName: '潜龙',
             description: `失去任意个“决”（至多${max}个），摸失去数量一半（向下取整）的牌`,
-            qianlongJueMax: max,
+            caomao_qianlong_jueMax: max,
         },
     })
     addLog(state, `【${getGeneralName(general)}】【潜龙】选择失去的“决”数（至多${max}个）`)
@@ -186,7 +186,7 @@ registerSkillHandler('caomao_sp_qianlong', runQianlongJue)
 
 registerSkillResponse(ResponseType.SKILL_QIANLONG_JUE, 'caomao_sp_qianlong', ((state, general, pending, data) => {
     const ctx = ctxOf(pending)
-    const max = Math.max(0, (ctx.qianlongJueMax as number) ?? 0)
+    const max = Math.max(0, (ctx.caomao_qianlong_jueMax as number) ?? 0)
     const amount = Number(data.amount)
     if (!Number.isFinite(amount) || amount < 1 || amount > max) {
         return { error: `请选择 1 到 ${max} 个“决”` }
@@ -269,8 +269,8 @@ export function maybeFangzhuAfterDamage(state: GameState, target: GeneralInstanc
             skillId: 'caopi_jie_fangzhu',
             skillName: '放逐',
             description: `令一名其他角色选择：摸${lost}张牌并翻面 / 弃置${lost}张牌并失去1点体力`,
-            fangzhuStage: 'owner',
-            fangzhuLost: lost,
+            caopi_jie_fangzhu_stage: 'owner',
+            caopi_jie_fangzhu_lost: lost,
             candidateIndices: candidates,
         },
     })
@@ -280,10 +280,10 @@ export function maybeFangzhuAfterDamage(state: GameState, target: GeneralInstanc
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_fangzhu', ((state, general, pending, data) => {
     const ctx = ctxOf(pending)
     const action = data.action as string | undefined
-    if (ctx.fangzhuStage === 'choice') {
+    if (ctx.caopi_jie_fangzhu_stage === 'choice') {
         // 被放逐的角色二选一：摸X张牌并翻面 / 弃X张牌并失去1点体力
         state.pendingResponseQueue.shift()
-        const lost = Math.max(0, (ctx.fangzhuLost as number) ?? 0)
+        const lost = Math.max(0, (ctx.caopi_jie_fangzhu_lost as number) ?? 0)
         const ownerIndex = (ctx.caopi_jie_fangzhu_ownerIndex as number) ?? -1
         const owner = state.generals[ownerIndex]
         if (action === 'discard') {
@@ -317,7 +317,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_fangzhu', 
             skillName: '放逐',
             description: '选择一名其他角色，其选择：摸X张牌并翻面 / 弃置X张牌并失去1点体力',
             candidateIndices: candidates,
-            fangzhuLost: ctx.fangzhuLost,
+            caopi_jie_fangzhu_lost: ctx.caopi_jie_fangzhu_lost,
         },
     })
 }) as ResponseHandler)
@@ -331,7 +331,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caopi_jie_fangzhu', ((s
     }
     const victim = state.generals[chosenIdx]
     if (!victim?.alive) return { error: '目标已阵亡' }
-    const lost = Math.max(0, (ctx.fangzhuLost as number) ?? 0)
+    const lost = Math.max(0, (ctx.caopi_jie_fangzhu_lost as number) ?? 0)
     state.pendingResponseQueue.shift()
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -344,8 +344,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caopi_jie_fangzhu', ((s
                 { action: 'draw', label: `摸${lost}张牌并翻面` },
                 { action: 'discard', label: `弃置${lost}张牌并失去1点体力` },
             ],
-            fangzhuStage: 'choice',
-            fangzhuLost: lost,
+            caopi_jie_fangzhu_stage: 'choice',
+            caopi_jie_fangzhu_lost: lost,
             caopi_jie_fangzhu_ownerIndex: indexOfGeneral(state, general),
         },
     })

@@ -24,31 +24,35 @@ import { findJudgeIntervenor, judgeInterveneSkillName, maybeGuixiang, maybeQinxu
 import {
     maybeChendengFengjiStart, maybeHuanjieQingzheng, maybeLiuliMarkTurnStart,
     triggerHuanjieShiGongmou, triggerZhangliaoShenCuxi,
-} from './game-actions/brawl2-skills'
-import { expireLingrenSkills } from './game-actions/brawl4-skills'
-import { clearHongyiMarksOf } from './game-actions/brawl7-skills'
-import { maybeWangyuanjiShiyuTurnStart, maybeWangyuanjiShuaijian } from './game-actions/brawl8-skills'
-import { DENGFENG_OPTIONS } from './game-actions/brawl9-skills'
+} from './game-actions/huanjie-skills'
+import { expireLingrenSkills } from './game-actions/caoying-skills'
+import { clearHongyiMarksOf } from './game-actions/yanghuiyu-hongyi-skills'
+import { maybeWangyuanjiShiyuTurnStart, maybeWangyuanjiShuaijian } from './game-actions/wangyuanji-skills'
+import { DENGFENG_OPTIONS } from './game-actions/zhangliao-mou-skills'
 import { duduanContinue, maybeDuduanTurnStart, planResumeOrJudge } from './turn-duduan'
 import { maybeChengongSpMangfu, maybeChengongSpXiace } from './game-actions/chengong-sp-skills'
 import { maybeXingganningSheque } from './game-actions/xingganning-skills'
-import { maybeWeiziYuanzi } from './game-actions/brawl16-skills'
-import { tickZhaoyunJieLongjin } from './game-actions/brawl19-skills'
-import { maybeGuanyuSpYijue } from './game-actions/brawl22-skills'
-import { maybeWenyangSpFuzhen } from './game-actions/brawl23-skills'
-import { maybeDiaochanSpSizhi } from './game-actions/brawl12-skills'
+import { maybeWeiziYuanzi } from './game-actions/weizi-skills'
+import { tickZhaoyunJieLongjin } from './game-actions/zhaoyun-jie-skills'
+import { maybeGuanyuSpYijue } from './game-actions/guanyu-sp-skills'
+import { maybeWenyangSpFuzhen } from './game-actions/wenyang-sp-skills'
+import { maybeDiaochanSpSizhi } from './game-actions/jiaxu-sp-skills'
 import { maybeJiangganSpZongheng } from './game-actions/jianggan-sp-zongheng'
 import { maybeChengbian } from './game-actions/liubei-sp-trigger'
 import { clearCaorenYinfengMarks, maybeCaorenBangbeiPrep } from './game-actions/caoren-skills'
 import { maybeHuaibingPrep } from './game-actions/liufeng-sp-skills'
-import { gainYihunCard, maybeBingquPrep, maybeFanxinTurnStart, expireGuqu } from './game-actions/brawl28-skills'
+import { gainYihunCard, maybeBingquPrep, maybeFanxinTurnStart, expireGuqu } from './game-actions/zhugeliang-sp-skills'
 import { maybeLvmengMouDujiang } from './game-actions/lvmeng-mou-skills'
 import { maybeShenpeiBeizhanTurnStart } from './game-actions/shenpei-skills'
-import { maybeBixinPrep } from './game-actions/brawl31-skills'
+import { maybeBixinPrep } from './game-actions/zhongyan-zu-skills'
 import { maybeMuruiTurnStart } from './game-actions/zhangyi-skills'
-import { maybeTongshangRoundStart } from './game-actions/brawl35-skills'
-import { maybeWangbiZhini } from './game-actions/brawl40-skills'
-import { maybeCaozhangJiangchi, maybeLijueXiongsuan } from './game-actions/brawl44-skills'
+import { maybeTongshangRoundStart } from './game-actions/wukuang-skills'
+import { maybeWangbiZhini } from './game-actions/wangbi-skills'
+import { maybeCaozhangJiangchi, maybeLijueXiongsuan } from './game-actions/xuhuang-sp-skills'
+import { maybeYanjingPrep } from './game-actions/huangfusong-skills'
+import { noteGaodingTurnStart } from './game-actions/gaoding-skills'
+import { resetFenyinTurn } from './game-actions/liuzan-skills'
+import { noteDouzhenTurnStart } from './game-actions/liyixiejing-skills'
 import { registerSkillResponse, type ResponseHandler } from './skill-registry'
 import { pendingCtx } from './pending-context'
 
@@ -134,7 +138,7 @@ export function beginLuoshen(state: GameState, general: GeneralInstance): void {
     // 检查鬼才/缓释介入
     const intervenor = findJudgeIntervenor(state, general)
     if (intervenor) {
-        const huanshiOwnerIndex = hasSkillById(intervenor, 'zhugejin_huanshi')
+        const zhugejin_huanshi_ownerIndex = hasSkillById(intervenor, 'zhugejin_huanshi')
             ? state.generals.indexOf(intervenor) : undefined
         state.pendingResponseQueue.unshift({
             type: ResponseType.JUDGE_INTERVENE,
@@ -145,12 +149,12 @@ export function beginLuoshen(state: GameState, general: GeneralInstance): void {
                 judgeCardId: judgeCard.id,
                 judgeCard,
                 judgeName: '洛神',
-                huanshiOwnerIndex,
-                huanshiStage: huanshiOwnerIndex !== undefined ? 'ask' : undefined,
+                zhugejin_huanshi_ownerIndex,
+                zhugejin_huanshi_stage: zhugejin_huanshi_ownerIndex !== undefined ? 'ask' : undefined,
             },
         })
         const skillName = judgeInterveneSkillName(intervenor)
-        addLog(state, huanshiOwnerIndex !== undefined
+        addLog(state, zhugejin_huanshi_ownerIndex !== undefined
             ? `【${getGeneralName(intervenor)}】可发动【${skillName}】，由判定者从其手牌或装备区选一张牌修改判定`
             : `【${getGeneralName(intervenor)}】可发动【${skillName}】修改判定`)
         return
@@ -235,6 +239,24 @@ export function runTurnStart(state: GameState): void {
     addLog(state, `【${name}】回合开始`)
     state.turnPhase = TurnPhase.TURN_START
     state.turnSerial = (state.turnSerial ?? 0) + 1
+    // ── 技能实现：回合开始快照 ──
+    // 力激：本回合开始时存活角色数小于 5 时除数改为 4
+    state.aliveCountAtTurnStart = state.generals.filter((g) => g.alive).length
+    // 黠慧②：记下本回合开始时各角色手牌里的“黠慧”牌张数，回合结束时比是否减少
+    state.xiahuiHandBase = {}
+    for (const [i, g] of state.generals.entries()) {
+        state.xiahuiHandBase[String(i)] = g.hand.filter((c) => c.xiahuiTagged).length
+    }
+    // 蛮异：高定本回合开始时的势力
+    noteGaodingTurnStart(general)
+    // 奋音 / 力激：留赞本回合的结算记录清零
+    resetFenyinTurn(general)
+    // 斗阵：只有自己的回合内才生效
+    noteDouzhenTurnStart(general)
+    // 连诛：本回合的“已指定目标 / 上一个选择”只在本回合有效
+    general.lianzhuTargets = []
+    general.lianzhuLastChoice = undefined
+    general.lianzhuPhaseKey = undefined
     // 燔心（SP诸葛亮）：被“燔心”指定的角色回合开始时，可移去其“暴怒”并摸等量牌
     maybeFanxinTurnStart(state, general)
     // 轮次：每名存活角色各行动一次记为一轮（“每轮限一次”以此为基准）
@@ -256,7 +278,7 @@ export function runTurnStart(state: GameState): void {
     general.wineDrunk = false
     general.wineBonusAttackNo = undefined
     general.skillsUsedThisTurn = []
-    // 乱斗池第八批：奇袭 / 荡尘 / 顾曲 的回合级记录
+    // 技能实现：奇袭 / 荡尘 / 顾曲 的回合级记录
     general.qixiUsedThisTurn = 0
     general.qixiBaseline = undefined
     general.dangchenTargetIndex = undefined
@@ -376,7 +398,7 @@ export function runTurnStart(state: GameState): void {
     general.pindiTargets = []
     general.pindiTargetPhaseKeys = []
     general.pindiCategories = []
-    // 乱斗池第四批：本回合/本阶段的技能状态
+    // 技能实现：本回合/本阶段的技能状态
     general.duduanPlan = undefined
     // 狭策（SP陈宫）：目标的下个回合开始时装上“只能使用一张手牌”的限制
     if (general.xiaceAwait) {
@@ -491,7 +513,7 @@ export function runTurnStart(state: GameState): void {
         }
         // 献图（界张松）：贡献记录只在本阶段有效
         if (g.xiantuTurn !== undefined && g.xiantuTurn !== state.turnSerial) {
-            g.xiantuTargetIndex = undefined
+            g.zhangsong_xiantu_targetIndex = undefined
             g.xiantuCount = undefined
             g.xiantuTurn = undefined
             g.xiantuDamageBaseline = undefined
@@ -617,7 +639,7 @@ export function runTurnStart(state: GameState): void {
                 description: `弃置一张牌，令【${name}】选择一项：1.弃置一张装备牌；2.受到你对其造成的1点伤害`,
                 candidateCardIds: yjCandidates,
                 allowEquip: true,
-                xiaoguoTargetIndex: state.generals.indexOf(general),
+                yuejin_xiaoguo_targetIndex: state.generals.indexOf(general),
                 yuejin_xiaoguo_areaPick: true,
             },
         })
@@ -655,7 +677,7 @@ export function runTurnStart(state: GameState): void {
                 skillId: 'liufeng_xiansi_use',
                 skillName: '陷嗣',
                 description: `移去【${getGeneralName(lf)}】的两张“逆”，视为对其使用一张【杀】`,
-                xiansiOwnerIndex: state.generals.indexOf(lf),
+                liufeng_xiansi_ownerIndex: state.generals.indexOf(lf),
             },
         })
         addLog(state, `【${name}】可移去【${getGeneralName(lf)}】的两张“逆”，视为对其使用一张【杀】`)
@@ -916,7 +938,7 @@ export function runTurnStart(state: GameState): void {
                 skillName: '绝地',
                 description: `“引兵”${general.generalPile!.length}张，选择一项`,
                 options: juediOptions,
-                zumaoCandidates: candidates,
+                zumao_juedi_candidates: candidates,
             },
         })
         addLog(state, `【${name}】发动【绝地】`)
@@ -1219,6 +1241,9 @@ export function runTurnStart(state: GameState): void {
     // 将驰（曹彰）：准备阶段令自己与一名其他角色本回合使用基本牌后翻面，含自己则摸三张
     if (maybeCaozhangJiangchi(state, general)) return
 
+    // 焰靖（皇甫嵩）：准备阶段指定一名其他角色造成 1 点火焰伤害，再跳过双方各 X 个阶段
+    if (maybeYanjingPrep(state, general)) return
+
     // 秘会（SP貂蝉）：六阶段计划接管后续阶段，否则照常进入判定阶段
     planResumeOrJudge(state)
 }
@@ -1234,7 +1259,7 @@ export function triggerFrontFlipSkills(state: GameState, general: GeneralInstanc
                 context: {
                     skillId: 'chenqun_faen', skillName: '法恩',
                     description: `令【${nm}】摸一张牌`,
-                    faenTargetIndex: state.generals.indexOf(general),
+                    chenqun_faen_targetIndex: state.generals.indexOf(general),
                 },
             })
         }

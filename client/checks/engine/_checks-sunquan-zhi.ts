@@ -11,7 +11,7 @@ import { beginActionPhase, handleEndTurn } from '../../src/engine/turn-manager'
 import {
     ZHI_CAP, applyZhenxianPhaseEnd, chengfanNoLimit, chengfanRange, initChengfanMarks,
     resetZhenxianPhase, resolveChengfanDrawPhase,
-} from '../../src/engine/game-actions/brawl10-skills'
+} from '../../src/engine/game-actions/sunquan-zhi-skills'
 import { getGeneralById } from '../../src/engine/generals'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'

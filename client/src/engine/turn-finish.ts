@@ -15,22 +15,22 @@ import { addLog, getActiveGeneral, getAttackRange } from './game-state'
 import { drawCards } from './deck'
 import { getGeneralName } from './generals'
 import { generalHasSkill as hasSkillById } from './skill-state'
-import { maybeYuanlvTurnEnd } from './game-actions/brawl35-skills'
-import { maybeFuxiaoTurnEnd } from './game-actions/brawl39-skills'
-import { maybeLvmengSpBotu } from './game-actions/brawl38-skills'
+import { maybeYuanlvTurnEnd } from './game-actions/wukuang-skills'
+import { maybeFuxiaoTurnEnd } from './game-actions/simayi-sp-skills'
+import { maybeLvmengSpBotu } from './game-actions/sunquan-sp-skills'
 import { beginExtraActionPhase } from './turn-action-phase'
 import { runEndPhaseSkills } from './turn-end-phase'
 import { maybeGuixiang, maybeQinxue } from './turn-judge-phase'
 import {
     maybeCaoshuangShanzhuanEnd, maybeMingjieEndUse, maybeWangaiQinliEnd, maybeZhurongMouYalian,
-} from './game-actions/new-brawl-skills'
-import { maybeChendengFengjiEnd, maybeClearGongmou } from './game-actions/brawl2-skills'
-import { clearWeilinMarks } from './game-actions/brawl3-skills'
-import { triggerMengshiTurnEnd } from './game-actions/brawl4-skills'
-import { maybeWangyuanjiTurnEnd } from './game-actions/brawl8-skills'
-import { maybeDiaochanSpMihuiHandoff } from './game-actions/brawl12-skills'
-import { maybeZhangyuTurnEnd } from './game-actions/brawl18-skills'
-import { maybeWangchenGaobian } from './game-actions/brawl20-skills'
+} from './game-actions/wangyun-zu-skills'
+import { maybeChendengFengjiEnd, maybeClearGongmou } from './game-actions/huanjie-skills'
+import { clearWeilinMarks } from './game-actions/liujinliupei-skills'
+import { triggerMengshiTurnEnd } from './game-actions/caoying-skills'
+import { maybeWangyuanjiTurnEnd } from './game-actions/wangyuanji-skills'
+import { maybeDiaochanSpMihuiHandoff } from './game-actions/jiaxu-sp-skills'
+import { maybeZhangyuTurnEnd } from './game-actions/zhangyu-skills'
+import { maybeWangchenGaobian } from './game-actions/wangchen-zu-skills'
 import { chengongSpMangfuTurnEnd } from './game-actions/chengong-sp-skills'
 import { expireDelayedPindians } from './game-actions/delayed-pindian'
 import { maybeWenqinHuiqi } from './game-actions/wenqin-skills'
@@ -377,7 +377,7 @@ export function finishTurnTail(state: GameState): void {
                         skillId: 'xushu_zhuhai',
                         skillName: '诛害',
                         description: `将一张手牌当【杀】或【过河拆桥】对【${getGeneralName(general)}】使用（其本回合造成过伤害）`,
-                        zhuhaiTargetIndex: state.generals.indexOf(general),
+                        xushu_zhuhai_targetIndex: state.generals.indexOf(general),
                     },
                 })
                 addLog(state, `【${getGeneralName(xs)}】可发动【诛害】`)
@@ -402,7 +402,7 @@ export function finishTurnTail(state: GameState): void {
                         skillId: 'dongcheng_chengzhao',
                         skillName: '承诏',
                         description: `与【${getGeneralName(ccTarget.g)}】拼点：若你赢，视为对其使用一张无视防具的【杀】`,
-                        chengzhaoTargetIndex: ccTarget.i,
+                        dongcheng_chengzhao_targetIndex: ccTarget.i,
                     },
                 })
                 addLog(state, `【${getGeneralName(general)}】可发动【承诏】`)

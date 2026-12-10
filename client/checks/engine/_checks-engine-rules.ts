@@ -744,9 +744,9 @@ console.log('[3v3限技]')
         && s.log.some((l) => l.text.includes('发动【缓释】')),
         `intervened=${intervened} prompted=${prompted} hand=${zj.hand.map((c) => c.id)} ${queue(s)}`)
     check('界缓释：先问诸葛瑾发动，再由判定者（刚烈受害者本人）挑牌',
-        !!pickAsk && pendingCtx(pickAsk).huanshiStage === 'pick'
-        && pickAsk.targetGeneralIndex === 0 && pendingCtx(pickAsk).huanshiOwnerIndex === 0,
-        `pick=${{ idx: pickAsk?.targetGeneralIndex, stage: pickAsk ? pendingCtx(pickAsk).huanshiStage : undefined }}`)
+        !!pickAsk && pendingCtx(pickAsk).zhugejin_huanshi_stage === 'pick'
+        && pickAsk.targetGeneralIndex === 0 && pendingCtx(pickAsk).zhugejin_huanshi_ownerIndex === 0,
+        `pick=${{ idx: pickAsk?.targetGeneralIndex, stage: pickAsk ? pendingCtx(pickAsk).zhugejin_huanshi_stage : undefined }}`)
 }
 
 console.log('[明哲：万箭齐发中打出【闪】后立刻询问，不等到整张牌结算完]')
@@ -915,6 +915,60 @@ console.log('[斗地主飞扬]')
             s.attackUsedThisTurn === 5, s.attackUsedThisTurn)
         check('挑衅目标出的【杀】进入弃牌堆', s.discard.some(c => c.id === 'tx-slash'))
     }
+}
+
+{
+    // 徐母的 ☆挑衅（id `tiaoxin`）与姜维基础挑衅文本一致，必须走同一份实现。
+    // 修复前裸 `tiaoxin` 没有 case，handleUseSkill 直接返回「未知技能：tiaoxin」，这条技能整死。
+    const s = build(['xumu', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'huangzhong_jie'], 268)
+    s.activeGeneralIndex = 3
+    const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'tiaoxin', targetIndices: [2] } as any)
+    const prompt = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_TIAOXIN_RESPONSE)
+    check('徐母☆挑衅能进引擎（不再报未知技能）', !(res && 'error' in res) && !!prompt,
+        res ?? 'no prompt')
+}
+
+{
+    // 嚣獚（徐母）的挑衅继承姜维挑衅的合法性：目标攻击范围覆盖不到徐母时只能令她弃牌。
+    // 修复前这里写死 canSlash=true，远距离目标被问出【杀】→ 用牌阶段判「距离太远」整条被拒（seed 3516）。
+    const s = build(['xumu', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'huangzhong_jie'], 3516)
+    s.activeGeneralIndex = 3
+    // xiaohuangTurn 与 turnSerial 都是 undefined 时会被判成「本回合已发动过」，这里补一个真实的回合号
+    s.turnSerial = 1
+    s.generals[0].hp = 3
+    s.generals[0].hand = [
+        card('xh-a', BasicCardName.ATTACK, CardSuit.SPADE, 6),
+        card('xh-b', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('xh-c', BasicCardName.ATTACK, CardSuit.CLUB, 8),
+        card('xh-d', BasicCardName.ATTACK, CardSuit.CLUB, 9),
+    ]
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xumu_xiaohuang' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    const xhPrompt = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_TIAOXIN_RESPONSE)
+    check('嚣獚：范围外的目标不能出【杀】（canSlash=false）',
+        (xhPrompt?.context as any)?.jiangwei_tiaoxin_canSlash === false,
+        xhPrompt?.context)
+}
+
+{
+    // 营盈（马伦）：攒到上限后视为使用的那张【杀】不能砍自己人。
+    // 目标由引擎弹面板，候选里必须只有敌方；选完才进【闪】响应。
+    const s = build(['caocao', 'zhenji', 'huatuo'], ['sunquan', 'zhouyu', 'malun'], 269)
+    s.activeGeneralIndex = 2
+    s.generals[2].hand = [card('yy-junk', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)]
+    s.generals[2].hp = 3
+    handleUseSkill(s, AI_PLAYER_ID, { skillId: 'malun_yingying' } as any)
+    handleRespond(s, AI_PLAYER_ID, { action: 'yingying_up' } as any)
+    const yyPick = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_CHOOSE_TARGET)
+    const yyCands = ((yyPick?.context as any)?.candidateIndices ?? []) as number[]
+    check('营盈视为使用的【杀】先弹选目标，候选不含队友',
+        !!yyPick && yyCands.length > 0 && yyCands.every(i => i >= 3),
+        { type: yyPick?.type, cands: yyCands })
+    handleRespond(s, AI_PLAYER_ID, { targetIndices: [yyCands[0] ?? 3] } as any)
+    const yyDodge = s.pendingResponseQueue.find(p => p.type === ResponseType.DODGE)
+    check('营盈视为使用的【杀】不会砍队友',
+        !!yyDodge && (yyDodge.targetGeneralIndex ?? -1) >= 3,
+        yyDodge?.targetGeneralIndex)
 }
 
 {
@@ -2008,7 +2062,7 @@ console.log('[伤逝：失去手牌的通用检测]')
     handleDiscard(s, HUMAN_PLAYER_ID, ['ss1', 'ss2'])
     const ssPending = findPending(s, 'zhangchunhua_shangshi')
     check('弃牌阶段弃牌后询问伤逝', !!ssPending, queue(s))
-    check('伤逝询问带弃牌阶段续接标记', (ssPending?.context as any)?.shangshiDiscardPhase === true)
+    check('伤逝询问带弃牌阶段续接标记', (ssPending?.context as any)?.zhangchunhua_shangshi_discardPhase === true)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('伤逝确认后摸至已损失体力值', zch.hand.length === 2, zch.hand.map((c: any) => c.id))
     check('伤逝结算后弃牌阶段结束', s.activeGeneralIndex !== 3 && !findPending(s, 'zhangchunhua_shangshi'),
@@ -2686,5 +2740,26 @@ console.log('[无懈窗口独占响应提示]')
 }
 
 finishChecks('检查')
+
+console.log('[神吕布·狂暴]')
+{
+    // 狂暴② 是「造成或受到 1 点伤害后」——每一处非致命伤害都要加标记。
+    // 修复前这段记在 triggerDamagePassiveSkills 里（只在伤害致濒死时被调用），
+    // 非致命伤害一条都不加，标记上限就卡在开局的 2 枚，【神愤】的 6 枚门槛不可达。
+    const s = build(['caocao', 'zhenji', 'guojia'], ['lvbu_shen', 'huatuo', 'sunquan'])
+    const lvbu = s.generals[0]
+    lvbu.fanxinBaoNu = 0
+    const victim = s.generals[3]
+    victim.hp = victim.maxHp
+    dealDamage(s, lvbu, victim, 1)
+    check('狂暴：造成 1 点非致命伤害后获得 1 枚“暴怒”', lvbu.fanxinBaoNu === 1, `marks=${lvbu.fanxinBaoNu}`)
+
+    const s2 = build(['caocao', 'zhenji', 'guojia'], ['lvbu_shen', 'huatuo', 'sunquan'])
+    const lvbu2 = s2.generals[0]
+    lvbu2.fanxinBaoNu = 0
+    dealDamage(s2, s2.generals[3], lvbu2, 2)
+    check('狂暴：受到 2 点伤害后获得 2 枚“暴怒”', lvbu2.fanxinBaoNu === 2, `marks=${lvbu2.fanxinBaoNu}`)
+}
+
 
 

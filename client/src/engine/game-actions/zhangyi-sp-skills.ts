@@ -41,7 +41,7 @@ function enqueueKangruiAsk(state: GameState, owner: GeneralInstance, target: Gen
                 { action: 'bonus', label: `【${getGeneralName(target)}】本回合下次伤害+1` },
                 { action: 'decline', label: '不发动' },
             ],
-            kangruiTargetIndex: state.generals.indexOf(target),
+            zhangyi_sp_kangrui_targetIndex: state.generals.indexOf(target),
         },
     })
 }

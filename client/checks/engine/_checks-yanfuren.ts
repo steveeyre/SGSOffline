@@ -96,8 +96,8 @@ function baochengMatch() {
     // 牌堆顶第一张是♥3，兵临城下亮牌后先问「要不要收下这张♥」——说明它确实是冲着严夫人开的
     const selfGain = findPending(s, 'yanfuren_baocheng_gain')
     check('保城：自己成为兵临城下的目标', !!selfGain, queue(s))
-    check('保城：♥牌归被指定的严夫人', selfGain?.context?.baochengTargetIndex === 3,
-        selfGain?.context?.baochengTargetIndex)
+    check('保城：♥牌归被指定的严夫人', selfGain?.context?.yanfuren_baocheng_targetIndex === 3,
+        selfGain?.context?.yanfuren_baocheng_targetIndex)
     check('保城：自己那次也记入本回合', yf.baochengTurn === 7, yf.baochengTurn)
 }
 

@@ -2,9 +2,9 @@
  * 流转（刘巴）的判据（F-236 收敛）。
  *
  * 流转有三段，落点不同，但「谁是刘巴」「这张牌能不能对刘巴用」被三处重复：
- *  - 标记（`brawl16-skills.ts` 的 maybeLiubaLiuzhuanMark：摸牌阶段外获得牌时打 `liubaBlockTurn`）
+ *  - 标记（`weizi-skills.ts` 的 maybeLiubaLiuzhuanMark：摸牌阶段外获得牌时打 `liubaBlockTurn`）
  *  - 拦截（`card-use.ts` 使用结算时把刘巴从目标里剔除；`legal-actions` 候选层同步）
- *  - 回收（`brawl16-skills.ts` 的 maybeLiubaLiuzhuanCapture：这些牌进弃牌堆后刘巴获得）
+ *  - 回收（`weizi-skills.ts` 的 maybeLiubaLiuzhuanCapture：这些牌进弃牌堆后刘巴获得）
  *
  * 收敛到一个谓词文件：只换调用，不改逻辑。与 `target-predicates.ts` 同理，放在 `engine/` 根
  * 而不是技能包里，因为 `card-use.ts`、`legal-actions.ts` 都要按值引用它。

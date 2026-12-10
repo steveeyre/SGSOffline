@@ -51,7 +51,7 @@ registerDyingRescueAskHook(10, (state, dying) => {
                 skillId: 'caochong_renxin',
                 skillName: '仁心',
                 description: `翻面并弃置一张装备牌，令【${getGeneralName(dying)}】将体力回复至1点`,
-                renxinTargetIndex: state.generals.indexOf(dying),
+                caochong_renxin_targetIndex: state.generals.indexOf(dying),
             },
         })
         addLog(state, `【${getGeneralName(rxOwner)}】可发动【仁心】`)

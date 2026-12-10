@@ -134,7 +134,7 @@ function jizhiDrawOnce(state: GameState, general: GeneralInstance): void {
                 skillId: 'huangyueying_jizhi',
                 skillName: '集智',
                 description: `弃置${cardFullName(jizhiBasic)}，令你本回合的手牌上限+1`,
-                jizhiCardId: jizhiBasic.id,
+                huangyueying_jizhi_cardId: jizhiBasic.id,
             },
         })
     }
@@ -161,9 +161,9 @@ function askJizhiOnTrickUse(
             skillName: '集智',
             description: `你使用${cardFullName(card)}，是否发动【集智】摸一张牌？`,
             huangyueying_jizhi_prompt: true,
-            jizhiCardId: card.id,
-            jizhiCasterIndex: indexOfGeneral(state, general),
-            jizhiTargetIndices: targets.map((t) => indexOfGeneral(state, t)),
+            huangyueying_jizhi_cardId: card.id,
+            huangyueying_jizhi_casterIndex: indexOfGeneral(state, general),
+            huangyueying_jizhi_targetIndices: targets.map((t) => indexOfGeneral(state, t)),
             huangyueying_jizhi_extra: extra ?? {},
         },
     })
@@ -465,7 +465,7 @@ function hookCardNameOf(state: GameState, cardId: string): string | undefined {
 
 /**
  * 失路（王瓘）已迁到 `wangguan-skills.ts`（锚点 `afterDamageAliveEarly` order 20）；
- * 勤励（王皑）已迁到 `new-brawl-skills.ts`（同一锚点 order 30）。
+ * 勤励（王皑）已迁到 `wangyun-zu-skills.ts`（同一锚点 order 30）。
  */
 
 
@@ -521,7 +521,7 @@ export function dealDamage(
     if (runDamagePreHooks('convert', convertCtx)) return
     amount = convertCtx.amount.value
     // ── 识预（王元姬）：被标记角色本轮下一次对王元姬的伤害被防止
-    //    直接内联而不从 brawl8-skills 导入：那边的结算要用 dealDamage，反向引用会成环
+    //    直接内联而不从 wangyuanji-skills 导入：那边的结算要用 dealDamage，反向引用会成环
     if (attacker && attacker !== target && attacker.shiyuGuardOwner !== undefined) {
         const guardOwner = state.generals[attacker.shiyuGuardOwner]
         if (attacker.shiyuGuardRound !== (state.roundSerial ?? 0)) {
@@ -568,6 +568,10 @@ export function dealDamage(
     // 伤害属性（归一化）：原先在中段才取，现在提前到防止钩子的上下文定义之前——
     // 修好（`xiuhao` stage）比原来那处更早，而 `preventCtx()` 一取就会读到它
     const nature = opts?.nature ?? 'normal'
+    // 奋钺（皇甫嵩）：记下「本回合有角色受到过属性伤害」，供每回合结束时判定
+    if (amount > 0 && nature !== 'normal') {
+        state.elementalDamageTurn = state.turnSerial ?? 0
+    }
     // 结算前段的防止 / 改判钩子上下文：每次调用现取，`amount` 是当时已叠完的值
     const preventCtx = (): DamagePreventCtx => ({
         state,
@@ -729,7 +733,7 @@ export function dealDamage(
         amount += 1
         addLog(state, `【${getGeneralName(attacker)}】【凌人】猜中手牌类别，此牌造成的伤害+1`)
     }
-    // ── 无双②（谋吕布）：见 `brawl2-skills.ts`。位置卡在凌人与绝烈之间，单独一个 stage
+    // ── 无双②（谋吕布）：见 `huanjie-skills.ts`。位置卡在凌人与绝烈之间，单独一个 stage
     amount = runDamageModifyHooks('wushuang', {
         state, attacker, target, damageCardId, nature, opts, staticDone,
     }, amount)
@@ -837,7 +841,7 @@ export function dealDamage(
     // ── 天香（小乔 / 界小乔）：见 `xiaoqiao-skills.ts`，按「弘仪之后、别君之前」的位置跑钩子
     if (runDamagePreventHooks('tianxiang', preventCtx())) return
 
-    // ── 别君②（李婉）：见 `brawl10-skills.ts`，按「天香之后、帷幕之前」的位置跑钩子
+    // ── 别君②（李婉）：见 `sunquan-zhi-skills.ts`，按「天香之后、帷幕之前」的位置跑钩子
     if (runDamagePreventHooks('biejun', preventCtx())) return
 
     // ── 帷幕②（界贾诩）：见 `jiaxu-skills.ts`，按「别君之后、护甲抵扣之前」的位置跑钩子
@@ -901,7 +905,7 @@ export function dealDamage(
     }
     // 死志（SP貂蝉）：受到伤害后可摸两张牌并拼点。
     // 拼点流程所在的模块会反向 import 本文件，静态引入会把 damage 的顶层初始化拖进环里
-    // （brawl17 的伤害钩子注册会在 damageHooks 还没建好时执行），因此按 initXxx 口径注入。
+    // （luxun-mou 的伤害钩子注册会在 damageHooks 还没建好时执行），因此按 initXxx 口径注入。
     // 技能判定在 `maybeDiaochanSpSizhi` 内已有一份，这里不再重复判。
     if (amount > 0 && target.alive) {
         sizhiAskHook?.(state, target)

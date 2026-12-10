@@ -76,6 +76,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     cenhun: ['cenhun_jishe'],
     xiahoushi: ['xiahoushi_yanyu'],
     gongsunyuan: ['gongsunyuan_huaiyi'],
+    gongsunyuan_jie: ['gongsunyuan_jie_huaiyi'],
     xiahouyuan_jie: [],
     caoren_mou: ['caoren_mou_jushou'],
     guanyinping: ['guanyinping_huxiao', 'guanyinping_wuji'],
@@ -197,7 +198,6 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     xujing: [],
     dengzhi: [],
     xiahourong: ['xiahourong_fenjian'],
-    // 乱斗池第八批
     zhouyu_mou: ['zhouyu_mou_zuifeng'],
     ganning_sp: ['ganning_sp_qixi'],
     zhugejin_xing: ['zhugejin_xing_zunjian'],

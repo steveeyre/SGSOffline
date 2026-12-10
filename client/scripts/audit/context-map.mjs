@@ -30,15 +30,32 @@ const generalsSrc = readFileSync(join(ROOT, 'src/engine/generals.ts'), 'utf8')
 for (const m of generalsSrc.matchAll(/id: '([a-z0-9_]+)'/g)) ids.add(m[1])
 
 const idList = [...ids].filter((id) => id.includes('_')).sort((a, b) => b.length - a.length)
-const prefixed = (f) => idList.some((id) => f.startsWith(`${id}_`))
+// 武将 id：变体共享族（界吕布 / 谋吕布共用一份利驭实现）按 `<武将>_<技能名>` 前缀，
+// 用武将 id 而非某个变体的技能 id，避免把共用实现判给其中一版。
+const generalIds = [...new Set([...generalsSrc.matchAll(/id: '([a-z0-9_]+)',\s*name: '[^']+',\s*maxHp:/g)].map((m) => m[1]))]
+    .sort((a, b) => b.length - a.length)
+const prefixed = (f) => idList.some((id) => f.startsWith(`${id}_`)) || generalIds.some((id) => f.startsWith(`${id}_`))
 const unprefixed = fields.filter((f) => !prefixed(f))
 
-console.log(`context 字段 ${fields.length} 个；以技能 id 开头 ${fields.length - unprefixed.length}；未带前缀 ${unprefixed.length}`)
+// 白名单：询问协议词与响应链公共语义（checks/data/ctx-shared.txt，人工维护）。
+// 它们不属于任何单个技能，强行前缀化只会让读者误以为归某个武将，所以基线里单独扣掉，
+// 剩下的才是「真·待还」。
+const sharedPath = join(ROOT, 'checks/data/ctx-shared.txt')
+let shared = new Set()
+try {
+    shared = new Set(readFileSync(sharedPath, 'utf8').split(/\r?\n/).map((s) => s.trim()).filter(Boolean))
+} catch {
+    shared = new Set()
+}
+const pending = unprefixed.filter((f) => !shared.has(f))
+
+console.log(`context 字段 ${fields.length} 个；以技能 id 开头 ${fields.length - unprefixed.length}；`
+    + `白名单 ${unprefixed.length - pending.length}；待还 ${pending.length}`)
 console.log(`技能 id ${ids.size} 个（含下划线的 ${idList.length} 个可用于前缀判定）`)
 
 if (WRITE) {
-    writeFileSync(join(ROOT, 'checks/data/ctx-unprefixed.txt'), unprefixed.join('\n') + '\n')
-    console.log(`已写入 checks/data/ctx-unprefixed.txt（${unprefixed.length} 行）`)
+    writeFileSync(join(ROOT, 'checks/data/ctx-unprefixed.txt'), pending.join('\n') + '\n')
+    console.log(`已写入 checks/data/ctx-unprefixed.txt（${pending.length} 行，已扣除白名单）`)
 } else {
     console.log('（只读；加 --write 才更新基线文件）')
 }

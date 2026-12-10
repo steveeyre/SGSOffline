@@ -100,7 +100,7 @@ function setup() {
     maybeDuanbingSplash(s, df, slash('df-x'), [0, 2])
     const ask = findPending(s, 'dingfeng_jie_duanbing')
     check('短兵：目标不完全相同 → 询问重合目标',
-        !!ask && ((pendingCtx(ask)?.duanbingOverlapIndices as number[]) ?? []).join() === '0', queue(s))
+        !!ask && ((pendingCtx(ask)?.dingfeng_duanbing_overlapIndices as number[]) ?? []).join() === '0', queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('短兵：重合目标受到 1 点伤害', s.generals[0].hp === hpBefore - 1,
         `${hpBefore}→${s.generals[0].hp}`)

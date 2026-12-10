@@ -21,13 +21,13 @@ import { getGeneralName } from './generals'
 import { beginActionPhase } from './turn-action-phase'
 import { enterDiscardPhase, maybeQiaobian, maybeSkipDiscardPhase, resolveNishouSwaps } from './turn-discard-phase'
 import { maybeGuixiang } from './turn-judge-phase'
-import { maybeZhurongMouYalian } from './game-actions/new-brawl-skills'
+import { maybeZhurongMouYalian } from './game-actions/wangyun-zu-skills'
 import { askZhangliaoJieTuxi } from './game-actions/classic-extra-skills'
-import { maybeZhenji } from './game-actions/brawl37-skills'
-import { maybeWangjunTalang } from './game-actions/brawl43-skills'
-import { maybeLiujinQixinOnDraw } from './game-actions/brawl3-skills'
-import { resolveChengfanDrawPhase } from './game-actions/brawl10-skills'
-import { cangxinDrawCount } from './game-actions/brawl15-skills'
+import { maybeZhenji } from './game-actions/lusu-sp-skills'
+import { maybeWangjunTalang } from './game-actions/zhangni-skills'
+import { maybeLiujinQixinOnDraw } from './game-actions/liujinliupei-skills'
+import { resolveChengfanDrawPhase } from './game-actions/sunquan-zhi-skills'
+import { cangxinDrawCount } from './game-actions/buzhi-skills'
 import { maybeShuomengPhaseEnd } from './shuomeng'
 import { duduanAtBoundary, duduanContinue } from './turn-duduan'
 import { kingdomCount } from './game-actions/base'
@@ -156,7 +156,7 @@ export function runDrawPhase(
                     skillId: 'zhuhuan_fenli_draw',
                     skillName: '奋励',
                     description: '你的手牌数为全场最多：跳过摸牌阶段？',
-                    fenliSkipAction: skipAction,
+                    zhuhuan_fenli_skipAction: skipAction,
                 },
             })
             addLog(state, `【${name}】可发动【奋励】跳过摸牌阶段`)

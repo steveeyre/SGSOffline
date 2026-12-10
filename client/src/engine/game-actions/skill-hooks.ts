@@ -89,7 +89,7 @@ export function maybeHongyuan(state: GameState, owner: GeneralInstance, gainedCo
     owner.hongyuanPhaseKey = phaseKey
     askSkill(state, owner, 'zhugejin_jie_hongyuan', '弘援',
         '你一次获得了至少两张牌：可交给至多两名其他角色各一张牌',
-        { hongyuanCandidates: candidates, hongyuanMax: 2 }, false)
+        { zhugejin_hongyuan_candidates: candidates, hongyuanMax: 2 }, false)
 }
 
 
@@ -177,7 +177,7 @@ export function maybeLiyanFuhanStart(state: GameState, general: GeneralInstance)
         context: {
             skillId: 'liyan_fuhan', skillName: '☆辅汉',
             description: '从五张蜀势力武将牌中选择两张，各获得其一个技能，并将体力回复至体力上限',
-            fuhanPool: shown,
+            liyan_fuhan_pool: shown,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【☆辅汉】`)
@@ -333,12 +333,12 @@ export function maybeXuanqiu(
                 ? '选择另一名不为目标的其他角色：除非其交给你一张与此牌类别相同且牌名不同的牌，否则其也成为此牌的目标'
                 : '选择另一名其他角色：除非其交给你一张与此牌类别相同且牌名不同的牌，否则其也成为此牌的目标',
             candidateIndices: candidates,
-            xuanqiuOwnerIndex: indexOfGeneral(state, owner),
-            xuanqiuUserIndex: indexOfGeneral(state, user),
+            fuhuanghou_xuanqiu_ownerIndex: indexOfGeneral(state, owner),
+            fuhuanghou_xuanqiu_userIndex: indexOfGeneral(state, user),
             fuhuanghou_xuanqiu_cardId: card.id,
-            xuanqiuCardName: card.name,
-            xuanqiuCardCategory: card.category,
-            xuanqiuTargetIndices: targetIndices,
+            fuhuanghou_xuanqiu_cardName: card.name,
+            fuhuanghou_xuanqiu_cardCategory: card.category,
+            fuhuanghou_xuanqiu_targetIndices: targetIndices,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【求援】`)
@@ -358,7 +358,7 @@ export function triggerWujingDuelResolved(state: GameState, userIdx: number, tar
         if (usable.length === 0) continue
         askSkill(state, owner, 'wujing_heji', '合击',
             `对【${getGeneralName(target)}】使用一张无距离与次数限制的【杀】或【决斗】`,
-            { hejiTargetIndex: targetIdx, hejiCardIds: usable.map(c => c.id) }, false)
+            { wujing_heji_targetIndex: targetIdx, wujing_heji_cardIds: usable.map(c => c.id) }, false)
     }
 }
 
@@ -390,7 +390,7 @@ export function triggerGuanwei(state: GameState, active: GeneralInstance): void 
         if (!expHasAnyCard(owner)) continue
         askSkill(state, owner, 'panjun_guanwei', '观微',
             `弃置一张牌，令【${getGeneralName(active)}】摸两张牌并于此阶段结束后执行一个额外的出牌阶段`,
-            { guanweiTargetIndex: activeIdx }, false)
+            { panjun_guanwei_targetIndex: activeIdx }, false)
         addLog(state, `【${getGeneralName(owner)}】可发动【观微】`)
     }
 }
@@ -464,7 +464,7 @@ export function triggerShuliangDraw(state: GameState, drawing: GeneralInstance, 
             context: {
                 skillId: 'lifeng_shuliang_draw', skillName: '输粮',
                 description: `令【${getGeneralName(drawing)}】改为获得${gain}张“粮”（其本阶段不再摸牌）`,
-                shuliangDrawTarget: indexOfGeneral(state, drawing),
+                lifeng_shuliang_drawTarget: indexOfGeneral(state, drawing),
                 skipAction,
             },
         })
@@ -483,7 +483,7 @@ export function triggerShuliang(state: GameState, ending: GeneralInstance): void
         if ((owner.liangCards?.length ?? 0) === 0) continue
         askSkill(state, owner, 'lifeng_shuliang', '输粮',
             `移去一张“粮”，令【${getGeneralName(ending)}】摸两张牌`,
-            { shuliangTargetIndex: indexOfGeneral(state, ending), endPhaseSkill: true }, false)
+            { lifeng_shuliang_targetIndex: indexOfGeneral(state, ending), endPhaseSkill: true }, false)
         addLog(state, `【${getGeneralName(owner)}】可发动【输粮】`)
     }
 }
@@ -498,7 +498,7 @@ export function triggerShenduan(state: GameState, general: GeneralInstance, disc
     if (!black) return
     askSkill(state, general, 'hanhaoshihuan_shenduan', '慎断',
         `将${cardFullName(black)}当【兵粮寸断】使用（无距离限制）`,
-        { shenduanCardId: black.id }, false)
+        { hanhaoshihuan_shenduan_cardId: black.id }, false)
     addLog(state, `【${getGeneralName(general)}】可发动【慎断】`)
 }
 
@@ -513,7 +513,7 @@ export function triggerYonglueQueue(state: GameState, judging: GeneralInstance):
         if (judging.judgeZone.length === 0) continue
         askSkill(state, owner, 'hanhaoshihuan_yonglue', '勇略',
             `弃置【${getGeneralName(judging)}】判定区的一张牌；若其在你攻击范围内，你摸一张牌，否则视为对其使用一张【杀】`,
-            { yonglueOwnerIndex: state.generals.indexOf(owner), yonglueTargetIndex: judgingIdx }, false)
+            { hanhaoshihuan_yonglue_ownerIndex: state.generals.indexOf(owner), hanhaoshihuan_yonglue_targetIndex: judgingIdx }, false)
         addLog(state, `【${getGeneralName(owner)}】可发动【勇略】`)
         queued = true
     }
@@ -620,7 +620,7 @@ export function triggerZhendu(state: GameState, active: GeneralInstance): void {
         if (owner.hand.length === 0) continue
         askSkill(state, owner, 'hetaihou_zhendu', '鸩毒',
             `弃置一张手牌，令【${getGeneralName(active)}】视为使用一张【酒】，然后你对其造成1点伤害`,
-            { zhenduTargetIndex: activeIdx }, false)
+            { hetaihou_zhendu_targetIndex: activeIdx }, false)
         addLog(state, `【${getGeneralName(owner)}】可发动【鸩毒】`)
     }
 }
@@ -637,7 +637,7 @@ export function triggerQiluan(state: GameState, _ending: GeneralInstance): void 
         if (x <= 0) continue
         askSkill(state, owner, 'hetaihou_qiluan', '戚乱',
             `你本回合杀死 ${kills} 名角色、死亡 ${deaths} 名角色：摸${x}张牌`,
-            { qiluanCount: x, endPhaseSkill: true }, false)
+            { hetaihou_qiluan_count: x, endPhaseSkill: true }, false)
         addLog(state, `【${getGeneralName(owner)}】可发动【戚乱】`)
     }
 }
@@ -655,7 +655,7 @@ export function triggerMeibu(state: GameState, active: GeneralInstance): void {
         if (!getAttackRange(active, owner, state.generals).inRange) continue
         askSkill(state, owner, 'sunluyu_meibu', '魅步',
             `弃置一张牌，令【${getGeneralName(active)}】本阶段视为拥有技能“止息”（若弃置的牌不为【杀】或黑色锦囊牌，其本阶段计算与你的距离视为1）`,
-            { meibuTargetIndex: activeIdx }, false)
+            { sunluyu_meibu_targetIndex: activeIdx }, false)
         addLog(state, `【${getGeneralName(owner)}】可发动【魅步】`)
     }
 }
@@ -709,7 +709,7 @@ export function triggerMoshi(state: GameState, general: GeneralInstance): void {
         context: {
             skillId: 'caiwenji_sp_moshi', skillName: '默识',
             description: `将一张手牌当本回合出牌阶段使用的第一张基本牌或普通锦囊（${list[0].name}）使用`,
-            moshiStage: 0,
+            caiwenji_sp_moshi_stage: 0,
             endPhaseSkill: true,
         },
     })
@@ -745,7 +745,7 @@ export function maybeBolanActionPhasePrompt(state: GameState, current: GeneralIn
             description: current === holder
                 ? '从技能池中随机抽取三个技能，选择令你本阶段视为拥有其中一个'
                 : `失去1点体力，令【${getGeneralName(holder)}】从技能池中随机抽取三个技能，其选择其中一个令你本阶段视为拥有`,
-            bolanTurnIndex: currentIdx,
+            zhongyan_bolan_turnIndex: currentIdx,
         },
     })
     addLog(state, `【${getGeneralName(holder)}】【博览】：【${getGeneralName(current)}】${current === holder ? '可发动' : '可选择失去1点体力发动'}`)
@@ -861,7 +861,7 @@ export function maybeShanduanPhase(
             skillName: '善断',
             description: prompt,
             options: choices.map((v, i) => ({ action: `v${i}`, label: `数值 ${v}` })),
-            shanduanChoices: choices,
+            zhouchu_shanduan_choices: choices,
             skipAction,
             mandatory: true,
         },
@@ -917,7 +917,7 @@ export function triggerGaoshi(state: GameState, general: GeneralInstance): void 
     const limit = general.jiewuCount ?? 0
     if (limit <= 0) return
     askSkill(state, general, 'yangxiu_zu_gaoshi', '高视',
-        `亮出牌堆顶的牌，直到亮出你本回合使用过的牌或${limit}张为止`, { gaoshiLimit: limit })
+        `亮出牌堆顶的牌，直到亮出你本回合使用过的牌或${limit}张为止`, { yangxiu_zu_gaoshi_limit: limit })
     addLog(state, `【${getGeneralName(general)}】可发动【高视】`)
 }
 
@@ -1140,7 +1140,7 @@ export function triggerJianjiTurnEnd(state: GameState, turnGeneral: GeneralInsta
                 skillName: '见机',
                 description: '相邻角色本回合未使用过牌，可与其各摸一张牌；未成为过【杀】或【决斗】的目标，可视为使用一张【杀】（目标任意）',
                 options,
-                jianjiTurnIndex: endingIdx,
+                wangguang_zu_jianji_turnIndex: endingIdx,
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可发动【见机】`)
@@ -1208,10 +1208,10 @@ export function maybeYidianDefer(
             skillId: 'sunshao_yidian', skillName: '佚典',
             description: '弃牌堆中没有同名牌：额外选择一个目标',
             candidateIndices: candidates,
-            yidianCardId: card.id,
-            yidianCardName: card.name,
-            yidianBaseTargets: targets.map(t => state.generals.indexOf(t)),
-            yidianExtra: { ...(extra ?? {}) },
+            sunshao_yidian_cardId: card.id,
+            sunshao_yidian_cardName: card.name,
+            sunshao_yidian_baseTargets: targets.map(t => state.generals.indexOf(t)),
+            sunshao_yidian_extra: { ...(extra ?? {}) },
         },
     })
     addLog(state, `【${getGeneralName(caster)}】可发动【佚典】`)
@@ -1281,11 +1281,11 @@ export function maybePangtongLianhuanDefer(
         context: {
             skillId: 'pangtong_lianhuan', skillName: '连环',
             description: `为${cardFullName(card)}增加任意名连环状态的角色为目标`,
-            lianhuanCardId: card.id,
-            lianhuanCasterIndex: casterIdx,
-            lianhuanBaseTargets: targets.map(t => state.generals.indexOf(t)),
+            pangtong_lianhuan_cardId: card.id,
+            pangtong_lianhuan_casterIndex: casterIdx,
+            pangtong_lianhuan_baseTargets: targets.map(t => state.generals.indexOf(t)),
             candidateIndices: candidates,
-            lianhuanExtra: { ...(extra ?? {}) },
+            pangtong_lianhuan_extra: { ...(extra ?? {}) },
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【连环】为此牌增加连环状态的目标`)
@@ -1316,7 +1316,7 @@ export function maybeYingtuTrigger(state: GameState, gainer: GeneralInstance): v
             context: {
                 skillId: 'chengui_yingtu', skillName: '营图',
                 description: `【${getGeneralName(gainer)}】获得了牌：获得其一张牌，然后交给【${getGeneralName(recipient)}】一张牌`,
-                yingtuGainerIndex: gainerIdx,
+                chengui_yingtu_gainerIndex: gainerIdx,
                 chengui_yingtu_recipientIndex: recipientIdx,
             },
         })
@@ -1381,7 +1381,7 @@ export function maybeXiongjinActionStart(state: GameState, general: GeneralInsta
     dong.xiongjinOtherRound = round
     askSkill(state, dong, 'dongzhuo_xing_xiongjin_other', '雄进',
         `令【${getGeneralName(general)}】摸${x}张牌；本回合的弃牌阶段开始时，其弃置所有基本牌`,
-        { xiongjinDrawTargetIndex: indexOfGeneral(state, general) }, false)
+        { dongzhuo_xing_xiongjin_drawTargetIndex: indexOfGeneral(state, general) }, false)
 }
 
 

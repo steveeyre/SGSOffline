@@ -237,7 +237,7 @@ import { initJudge, performSkillJudge } from './judge'
 import { advanceTurnGuarded, maybeShize } from './skill-core'
 import { calcKillDamage, flipGeneral, handleDodgeSucceededAfterRemoval, zhongxinOptionLabel, resolveBorrowSwordSlashUse, settleXuanzhu, resolveJiandjiangTarget, startXiaofanResponse, maybeLiyanDuliangFailure } from './respond'
 import { slashDamageOpts, useVirtualSlash, handleTrickCard, zhongxinAvailableOf, runQiangyiSkill, runZhendanSkill, runFanJianSkill, runZhanJueSkill, runDuwuSkill, handleSlashUse, isCardUsableAsAttack, maybeQianya } from './card-play'
-import { maybeDiaochanSpSizhi } from './brawl12-skills'
+import { maybeDiaochanSpSizhi } from './jiaxu-sp-skills'
 import { initShefu, ShefuResume } from './shefu'
 import { handleUseCardImpl } from './card-use'
 import { continueFromPrepPhase, enterDiscardPhaseOrSkip, continueEndPhase, continueJudgePhase, continueTurnFromJudge, findJudgeIntervenor, finishDrawPhaseAfterXunxun, finishJudgePhaseAndContinue, finishTurn, judgeInterveneSkillName, proceedAfterShuomeng, resumeShuomengPhase } from '../turn-manager'
@@ -251,12 +251,12 @@ import { confirmShanduanChoice, gainArmorPoints } from './skill-asks'
 import { resolveYuzhiReveal } from './skill-resolve'
 import { dropLuoyingAskFor, pushHuiyunOptions, tuxiShownCard } from './respond-helpers'
 import { initLiufengSp } from './liufeng-sp-skills'
-import { setJudgeRunner } from './brawl26-skills'
-import { zhangyuPreventDamage } from './brawl18-skills'
-import { guanyuSpYijuePrevent } from './brawl22-skills'
-import { huanshiDamageBonus } from './brawl24-skills'
-import { maybeZhandingHit, maybeCangxinPrevent } from './brawl15-skills'
-import { maybeGuanhaiYouqueHit } from './brawl21-skills'
+import { setJudgeRunner } from './guojia-mou-skills'
+import { zhangyuPreventDamage } from './zhangyu-skills'
+import { guanyuSpYijuePrevent } from './guanyu-sp-skills'
+import { huanshiDamageBonus } from './zhuji-skills'
+import { maybeZhandingHit, maybeCangxinPrevent } from './buzhi-skills'
+import { maybeGuanhaiYouqueHit } from './guanhai-skills'
 import { cardDisplayName } from '../card-utils'
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chentai_zu_dongxu_damage', confirmDongxuPierce)
@@ -291,7 +291,7 @@ initJudge({
 // 弘仪（羊徽瑜）在伤害时机发起判定：judge.ts 依赖 damage.ts，反过来注入以免成环
 initDamageJudge(performSkillJudge)
 
-// 死志（SP貂蝉）：受伤后的询问由 brawl12 提供，damage 只持有回调
+// 死志（SP貂蝉）：受伤后的询问由 jiaxu-sp 提供，damage 只持有回调
 initDiaochanSpSizhi((state, general) => maybeDiaochanSpSizhi(state, general, 'damage'))
 
 // autoExecute 型 pending 的处理表在 ./auto-execute；结算依赖在这里注入
@@ -523,7 +523,7 @@ import { initPindian } from './pindian'
 import { applyXiubeiGain, dropSlashDodgePrompts, applyLingshuResponse, applyDongxuDodge, expirePingjian, resumeXuanqiuExtra, zuojunCleanupUse, zuojunUseNextStep, expShefuNegateAvailable } from './stage-impls'
 import { handAndEquipOf, resumeMituPindian, applyXuanzhuResponse, applyZhendanRespond, blockedByQianxi, markPlayedBasic, discardRandomHandCardOf, useVirtualDuel, confirmCaseYangzhongJueTuKeep, resolveSkillOption, zhenshanRequiredBasic } from './respond'
 import { gainRandomCardFrom, maybeZhongyong, noteSlashTargetResolved, resolveMoukuiJingAfter, resumeSheyanExtra, binglinResume, dispatchCardUse, handleBasicCard, maybeXiaceExtraResolve, handleWushengAttack, maybeJuewei, markBasicUsed, maybeDoubleSwords, maybeWenyangQuedi, startBinglin, triggerJianjiang, consumeWineBonus, getDirectionalTargets } from './card-play'
-import { recordYujinRestriction } from './brawl17-skills'
+import { recordYujinRestriction } from './luxun-mou-skills'
 import { initDuelResponse } from './duel-response'
 import { resolveChengbianDuel } from './liubei-sp-skills'
 import { triggerChongzhen, drawTwoCount, resolveXiantuCost, cannotUseHandCards, triggerJianying, ZHENLIE_TRICK_NAMES, fuqiBlocksResponse, equippedCount, isZhichiImmune, maybeCongjian, resolveNegateWindow } from './skill-core'

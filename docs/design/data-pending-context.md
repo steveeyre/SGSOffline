@@ -54,6 +54,36 @@ zhangjiao_zhi_zhongxin_ownerIndex?: number  // 志张角众信：牌主
   就误删了它（已按 HEAD 恢复 6 处写点并放回基线）。
 - 基线里的字段允许出现在老代码里；**新增代码读到基线字段不算违规，写下新基线字段算违规**。
 
+### 白名单（`ctx-shared.txt`）
+
+有些键压根不属于某个技能，按技能 id 前缀化会让读者以为它归某个武将。这类键单独放
+`client/checks/data/ctx-shared.txt`，基线在写盘时先扣掉它们，剩下的才是「真·待还」。
+
+只收三种，其余一律不许进：
+
+- **询问协议词**：`candidateCardIds` / `targetIndices` / `minCount` / `maxPicks` / `mode` / `options` /
+  `skillId` / `skillName` / `description` / `label` —— 描述「一次询问的形状」，任何技能都会写。
+- **响应链公共语义**：`attackCard` / `attackerIndex` / `dodgeCardIds` / `requiredDodges` / `damageAmount` /
+  `dyingGeneralIndex` / `chainTargetIndices` —— 在出牌、响应、伤害、濒死链上传递，不属于单个技能。
+  装备技专用字段（`iceTargetIndex`、`zhuqueTargetIndex`）也在这里，因为它们没有武将技能 id 可挂。
+- **共享实现族**：`shefu*`（三个设伏共用一份实现）、`fubing*`（设伏族的伏兵子询问）、`jinjin*`（
+  `promptVirtualTrickTargets` 的公共询问形状）、`tiandu*`、`mouyiGain` 所在的谋弈子阶段 —— 一份实现服务
+  多个技能，字段用**实现名**做前缀而不是武将 id。这类如果留在待还基线里，数字永远不会掉，因为它们永远
+  不可能以「某个技能 id」开头。
+
+**变体共享族不进白名单**：同一技能的「界 / 谋 / SP」几个版本共用一份实现时（叶例：利驭只有界吕布
+`lvbu_jie_liyu` 与谋吕布 `lvbu_mou_liyu`），前缀用 `<武将>_<技能名>`，即 `lvbu_liyu_targetIndex`。
+守卫允许两种前缀：**技能 id** 或 **武将 id**（`generals.ts` 里带 `maxHp` 的条目）。这样共用实现不会
+被判给其中某一个变体，也不需要进白名单把「待还」数字做假。
+
+判据一句话：**它描述的是「一次询问 / 结算的形状」，还是「某个技能的私有参数」**。落到后者就必须前缀化，
+哪怕它被十几个文件读到——「被谁读得多」不等于「公共」。
+
+白名单不是豁免通道，两条守则跟着一起上（`_context-keys-check`）：
+
+1. 每个白名单键必须在代码里真有出现（标识符出现 ≥ 2 次），否则删掉；
+2. 白名单键不许同时留在待还基线里，否则「待还」的数字是假的。
+
 ### 待还字段挂在哪
 
 `npm run map:ctx -- --dist` 给出分布：只出现在 1 个文件的、跨文件的各有多少，以及字段最集中的文件。
@@ -70,7 +100,7 @@ zhangjiao_zhi_zhongxin_ownerIndex?: number  // 志张角众信：牌主
 ```bash
 npm run map:ctx              # 只读：打印覆盖率与待还数量
 npm run map:ctx -- --dist    # 额外打印分布：按文件聚合的待还字段
-npm run map:ctx -- --write   # 重写基线文件（只应在改名之后跑）
+npm run map:ctx -- --write   # 重写基线文件（只应在改名之后跑；写盘前已扣掉白名单）
 ```
 
 前缀判定的技能 id 集合 = 注册调用里的裸字符串（`registerSkillHandler('...')`、`skillId: '...'`、
@@ -79,17 +109,20 @@ npm run map:ctx -- --write   # 重写基线文件（只应在改名之后跑）
 
 ## 守护
 
-`client/checks/engine/_context-keys-check.ts` 四条断言：
+`client/checks/engine/_context-keys-check.ts` 六条断言：
 
 1. 每个被读取的键都有对应写入（原有，防「写得进读不出」）；
 2. 新增的上下文键都以技能 id 开头（基线内的存量豁免）；
 3. 没有声明了却没人读的键（全仓零引用，防死字段靠改名蒙混过关）；
-4. 没有只写不读的键（键位出现次数 = 总出现次数，说明只有 `foo:` 没有 `ctx.foo`）。
+4. 没有只写不读的键（键位出现次数 = 总出现次数，说明只有 `foo:` 没有 `ctx.foo`）；
+5. 白名单里的键都真被用到（标识符出现 ≥ 2 次）；
+6. 白名单与待还基线不重叠。
 
 第二条挡不住「写了没人读」——写点本身就是一次出现，所以第三条也拦不住它，第四条才拦。
 
 第二、三、四条都做过反证：加 `zzzProbeField?: number` 即红（无前缀），加 `zzzDeadOnly?: number`
 也红（没人读），加 `zzzWriteOnly?: number` + 一处 `{ zzzWriteOnly: 1 }` 只红第四条，删掉即绿。
+第五条反证：往 `ctx-shared.txt` 追加 `zzzBogusKey`，立刻红。
 
 
 ## 已还清单（按语义改名的收尾）
@@ -180,6 +213,21 @@ npm run map:ctx -- --write   # 重写基线文件（只应在改名之后跑）
 `fubingName` / `fubingCount`（同在 `shefu.ts`，属设伏族的「伏兵」子询问）、
 `virtualTrickNoSelf`、`discardedCardId`、`firstOwnerIndex`、`declinedIntervenors`（响应链公共语义）。
 
+**批量收口（335 个，128 个文件）**：基线从 613 降到 **278**，前缀化 215 → 550。
+前两批靠「字段只出现在一个文件 / 只被一处写」，这批剩下的都是跨 2–3 个文件的，改用**两条互证的机械判据**，
+不靠读名字猜归属：
+
+1. 取该字段每个写入点的前 50 行，只保留其中**唯一**出现的技能 id（从 `generals.ts` 的 1625 个真 id 里匹配，
+   `baseOf` 把 `_jie_` / `_jing_` / `_mou_` / `_sp_` 变体归到基 id）；
+2. 「字段名首词」要与该 id 的片段互证（`anxuReceiverIndex` ↔ `bulianshi_anxu`）。
+
+两条都满足才出候选，任一不满足就留空待人工判断——这条纪律来自用户明确的「不接受按名字猜归属」。
+产物 `.batch/p2-attr-map.json`（335 条旧→新），全仓替换 `src` / `checks` / `shared/src`。
+
+为什么必须用写入点而不是读取点：一个公共字段（`attackCard`）会被几十个技能读，写入点却只有出牌流程一处；
+按读取点取邻域 id 会把它错判给「最后一个读它的武将」。这也是剩下 278 个迟迟不能继续的原因——
+它们多是响应链公共语义（`attackerIndex`、`allowEquip`、`attackCardId` 这类），要先扩白名单再谈前缀化。
+
 ## 两个坑
 
 - **同名字段可能在别的类型上**：`shared/src/types/general.ts` 里的 `GeneralInstance` 有一批与
@@ -189,9 +237,9 @@ npm run map:ctx -- --write   # 重写基线文件（只应在改名之后跑）
 - **改字段会作废旧存档**：`local-dispatch.ts` 的断点续局把整局 `state`（含 `pending.context` 与
   `GeneralInstance` 上的私有字段）写进 `localStorage`。批量改名后旧存档里的键读不出来，
   `chengqiX` 这种「读不到就当 0」的字段会静默改变结算。所以每轮批量改名要同步 bump
-  `RESUME_VERSION`（当前 8），让版本校验把旧存档直接丢弃。
+  `RESUME_VERSION`（当前 9），让版本校验把旧存档直接丢弃。
 - **归属 ≠ 出现位置**：一个字段出现在某个武将包里，不代表它归该武将 ——
-  `bixinCardIds` 写在 `brawl31-skills.ts`，实际载体却是 `general`。
+  `bixinCardIds` 写在 `zhongyan-zu-skills.ts`，实际载体却是 `general`。
   改名前的判据要看读取的前缀是 `ctx.` 还是 `general.`。
 
 ## 相关文档
@@ -200,3 +248,4 @@ npm run map:ctx -- --write   # 重写基线文件（只应在改名之后跑）
 - [arch-overview.md](arch-overview.md) — `game-actions/` 各模块职责，字段读写方分布在这些模块
 - [../log/2026-12-08-onboarding-review.md](../log/2026-12-08-onboarding-review.md) — 评审里「908 个上下文字段」的来源与九项方案
 - [../log/2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) — P2-② 的实施记录（改名映射、基线与断言）
+- [../log/2026-12-10-context-shared.md](../log/2026-12-10-context-shared.md) — 白名单的边界、分组数字与剩余 200 的下一步

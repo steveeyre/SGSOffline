@@ -135,7 +135,7 @@ export interface GeneralBalanceMarks {
 
     // ── 界顾雍 / 界甄姬 ──
     /** 秉壹（界顾雍）：本阶段已发动过的阶段标识 */
-    bingyiPhaseKey?: string
+    guyong_bingyi_phaseKey?: string
 
     /** 纵玄（界虞翻）：各角色本回合第一次因弃置触发过纵玄时的回合序号（座位下标 → 回合序号） */
     zongxuanAskedTurns?: Record<number, number>
@@ -266,7 +266,7 @@ export interface GeneralBrawlMarks {
     /** 评荐（许劭）：本次获得的技能 ID（时机结束时移除） */
     pingjianGranted?: string
     /** 评荐（许劭）：本次技能的时机（出牌阶段末端 / 回合结束 / 伤害结算完成） */
-    pingjianTiming?: 'action' | 'end' | 'damage'
+    xushao_pingjian_timing?: 'action' | 'end' | 'damage'
     /** 评荐（许劭）：已获得过的技能 id、本次获得技能与失效阶段 */
     pingjianSkills?: string[]
 
@@ -278,7 +278,7 @@ export interface GeneralBrawlMarks {
     /** 强识（界张松）：本阶段展示的牌类别（使用该类别的牌后可摸一张） */
     qiangshiCategory?: string
     /** 献图（界张松）：以此法交给牌的角色下标 */
-    xiantuTargetIndex?: number
+    zhangsong_xiantu_targetIndex?: number
     /** 献图（界张松）：以此法交给的牌数 */
     xiantuCount?: number
     /** 献图（界张松）：发动时的回合序号（阶段结束时结算失血） */
@@ -1410,6 +1410,10 @@ export interface GeneralBrawlMarks {
     paiyiUsesPhase?: number
     /** 排异（界钟会）：本阶段发动次数上限（默认 1，执行“另一项”后改为 2） */
     paiyiLimitPhase?: number
+    /** 怀异（界公孙渊）：本阶段已发动次数 */
+    huaiyiUsesPhase?: number
+    /** 怀异（界公孙渊）：本阶段发动次数上限（默认 1，一种颜色分支后改为 2） */
+    huaiyiLimitPhase?: number
     /** 覆斗（谋曹爽）：已对你造成过伤害的角色下标 */
     fudouDamagedBy?: number[]
     /** 卫戍（羊祜）：防止自身效果递归触发 */
@@ -1450,7 +1454,7 @@ export interface GeneralBrawlMarks {
     /** 分敌（闪朱儁）：展示的手牌 id */
     fendiCardIds?: string[]
     /** 分敌（闪朱儁）：展示对象下标 */
-    fendiTargetIndex?: number
+    zhujun_shan_fendi_targetIndex?: number
     /** 分敌（闪朱儁）：本次【杀】id */
     fendiSlashId?: string
     /** 拒降（闪朱儁）：本回合已发动 */
@@ -1507,7 +1511,7 @@ export interface GeneralBrawlMarks {
     /** 利驭（谋吕布）：造成伤害后待结算的【杀】id */
     liyuSlashId?: string
     /** 利驭（谋吕布）：伤害来源下标与可获得的牌数 */
-    liyuTargetIndex?: number
+    lvbu_liyu_targetIndex?: number
     liyuGainCount?: number
     /** 谏立（桓阶）：本阶段已发动次数 */
     jianliUses?: number
@@ -2226,6 +2230,79 @@ export interface GeneralCommonMarks {
 
     /** 奇袭（界甘宁）：本阶段已发动过的阶段键（弃黑牌复原后清空） */
     ganningJieQixiPhase?: string
+
+    // ── 乱斗池第十七批（2026-12-09）──
+
+    /** 焰靖（皇甫嵩）：本回合还要跳过的阶段数（judge → end 顺序） */
+    yanjingSelfSkip?: number
+    /** 焰靖：上述跳过所在的回合序号（只在本回合有效） */
+    yanjingSelfSkipTurn?: number
+    /** 焰靖：目标下回合要跳过的阶段序号（1 判定 / 2 摸牌 / 3 出牌 / 4 弃牌 / 5 结束） */
+    yanjingSkipAt?: number
+    /** 焰靖：设定上述跳过时的回合序号（只在其下一次回合生效） */
+    yanjingSkipSetTurn?: number
+
+    /** 奋钺（皇甫嵩）：当前是否为阳面（转换技，缺省阳） */
+    fenyueYang?: boolean
+    /** 奋钺：已经询问过的回合序号（同一回合结束只问一次） */
+    fenyueAskedTurn?: number
+
+    /** 连诛（董白）：本阶段已发动过的阶段键（重复流程不改写） */
+    lianzhuPhaseKey?: string
+    /** 连诛：本回合已作为本技能目标过的角色下标 */
+    lianzhuTargets?: number[]
+    /** 连诛：本回合上一个目标的选择（1 你摸两张 / 2 其弃两张） */
+    lianzhuLastChoice?: number
+    /** 连诛：黠慧②允许在回合结束时发动的回合序号 */
+    lianzhuFreeTurn?: number
+    /** 连诛：重复流程的进度（已交出的牌 id / 当前目标下标 / 是否等待其选择） */
+    lianzhuCardId?: string
+    lianzhuTargetIndex?: number
+    lianzhuAwaitChoice?: boolean
+
+    /** 击虚（谋孟获）：本回合已发动的回合序号 */
+    jixuTurn?: number
+    /** 击虚：选定的伤害牌 / 目标下标 / 用于交换的自己的牌 */
+    jixuCardId?: string
+    jixuTargetIndex?: number
+    jixuSwapCardId?: string
+    /** 击虚：本次以此法使用的伤害牌 id 与是否已造成过伤害 */
+    jixuDamageCardId?: string
+    jixuDamageDone?: boolean
+    /** 击虚：待逐张结算「视为使用【决斗】」的牌 id 队列 */
+    jixuDuelCards?: string[]
+
+    /** 再砺（谋孟获）：本回合已发动的回合序号 */
+    zailiTurn?: number
+
+    /** 叛探（高定）：本阶段已发动过的阶段键 */
+    pantanPhaseKey?: string
+    /** 叛探：本次叛探的牌 id 与目标下标（结算时比对牌名） */
+    pantanCardId?: string
+    pantanTargetIndex?: number
+    /** 蛮异（高定）：背水后不能变更至的势力 */
+    gaodingNoRevert?: string
+    /** 蛮异：本回合开始时的势力（回合开始时记录） */
+    gaodingTurnStartKingdom?: string
+    /** 蛮异：本回合已发动的回合序号 */
+    manyiTurn?: number
+
+    /** 勤慎（孙资刘放）：本回合已发动的回合序号 */
+    qinshenTurn?: number
+    /** 伪谠（孙资刘放）：已经询问过的回合序号（同一角色的结束阶段只问一次） */
+    weidangAskedTurn?: number
+
+    /** 斗阵（李异谢旌）：当前是否为阳面（转换技，缺省阳） */
+    douzhenYang?: boolean
+    /** 斗阵：本回合是否为李异谢旌的回合（「你的回合内」才生效，回合结束清除） */
+    douzhenActive?: boolean
+
+    /** 奋音（留赞）：本回合已计入的花色、所属回合序号 */
+    fenyinSuits?: string[]
+    fenyinTurn?: number
+    /** 力激（留赞）：本阶段已发动次数与阶段键 */
+    lijiPhaseKey?: string
+    lijiCount?: number
 }
 
 /** 回合的六个阶段（秘会的阶段分摊以此为准） */

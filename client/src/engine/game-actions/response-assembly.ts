@@ -19,12 +19,12 @@ import { buildArchetypeResponseTables } from './responses'
 
 /** 集智询问回答后，重新进入用牌流程（skipDraw = 玩家放弃发动） */
 function resumeJizhiUse(state: GameState, ctx: PendingContext, skipDraw: boolean): void {
-    const caster = state.generals[(ctx.jizhiCasterIndex as number) ?? -1]
+    const caster = state.generals[(ctx.huangyueying_jizhi_casterIndex as number) ?? -1]
     if (!caster?.alive) return
-    const cardIdx = caster.hand.findIndex((c) => c.id === ctx.jizhiCardId)
+    const cardIdx = caster.hand.findIndex((c) => c.id === ctx.huangyueying_jizhi_cardId)
     if (cardIdx === -1) return
     const card = caster.hand[cardIdx]
-    const targets = resolveTargets(state, { targetIndices: (ctx.jizhiTargetIndices as number[]) ?? [] })
+    const targets = resolveTargets(state, { targetIndices: (ctx.huangyueying_jizhi_targetIndices as number[]) ?? [] })
     dispatchCardUse(state, caster, card, cardIdx, targets, {
         ...((ctx.huangyueying_jizhi_extra as Record<string, unknown>) ?? {}),
         __jizhiResume: true,
@@ -54,7 +54,7 @@ function buildUnclassifiedResponses(): Record<string, ResponseHandler> {
             // ②（界黄月英）：弃置摸到的基本牌，本回合手牌上限+1
             state.pendingResponseQueue.shift()
             if (action !== 'confirm') return
-            const jzCardId = ctx.jizhiCardId as string | undefined
+            const jzCardId = ctx.huangyueying_jizhi_cardId as string | undefined
             if (!jzCardId) return
             const jzCard = findCardInHandOrEquip(general, jzCardId)
             if (!jzCard) return

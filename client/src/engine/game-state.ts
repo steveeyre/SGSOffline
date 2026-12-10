@@ -158,7 +158,7 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 2, targetCandidates: candidates }
         }
         case 'lingtong_xuanfeng': {
-            const candidates = ((ctx.xuanfengCandidates as number[] | undefined) ?? []).filter(i => state.generals[i]?.alive)
+            const candidates = ((ctx.lingtong_xuanfeng_candidates as number[] | undefined) ?? []).filter(i => state.generals[i]?.alive)
             if (candidates.length === 0) return null
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
         }
@@ -195,7 +195,7 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
         case 'zhangxiu_congjian':
         case 'sunqian_qianya':
         case 'xunyu_jieming': {
-            const raw = (ctx.congjianCandidates ?? ctx.candidateIndices ?? ctx.jiemingCandidates) as number[] | undefined
+            const raw = (ctx.zhangxiu_congjian_candidates ?? ctx.candidateIndices ?? ctx.xunyu_jieming_candidates) as number[] | undefined
             const candidates = (raw ?? []).filter(i => state.generals[i]?.alive)
             if (candidates.length === 0) return null
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
@@ -233,7 +233,7 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: otherIndices }
         }
         case 'wangji_jie_qizhi': {
-            const candidates = ((ctx.qizhiJieCandidates as number[] | undefined)
+            const candidates = ((ctx.wangji_qizhi_jieCandidates as number[] | undefined)
                 ?? otherIndices).filter(i => state.generals[i]?.alive)
             if (candidates.length === 0) return null
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
@@ -304,6 +304,8 @@ export function toClientView(
             damageTakenThisTurn: g.damageTakenThisTurn ?? 0,
             lieMarks: g.lieMarks,
             juzhanYang: g.juzhanYang,
+            fenyueYang: g.fenyueYang,
+            douzhenYang: g.douzhenYang,
             acquiredSkills: g.acquiredSkills,
             tempSkills: g.tempSkills,
             lostSkills: g.lostSkills,
@@ -329,6 +331,9 @@ export function toClientView(
             // 排异（界钟会）/ 称象（界曹冲）：阶段状态与加成
             paiyiUsesPhase: g.paiyiUsesPhase,
             paiyiLimitPhase: g.paiyiLimitPhase,
+            // 怀异（界公孙渊）：本阶段已发动次数 / 上限
+            huaiyiUsesPhase: g.huaiyiUsesPhase,
+            huaiyiLimitPhase: g.huaiyiLimitPhase,
             chengxiangBonus: g.chengxiangBonus,
             // 镇胆（闪赵云）/ 宽释（阚泽）：本轮状态与施加者
             basicUsedThisRound: g.basicUsedRound === state.roundState?.roundNumber
@@ -643,6 +648,13 @@ export function getHandLimit(general: GeneralInstance): number {
     if (hasSkillOnGeneral(general, 'zhangliao_shan_zhengbing')) delta += general.zhengbinHandLimit ?? 0
     // 佐军（谋沮授）：被标记的牌不计入手牌上限
     delta += general.hand.filter(c => c.zuojunTagged).length
+    // 黠慧①（董白）：黑色牌不计入手牌上限
+    if (hasSkillOnGeneral(general, 'dongbai_xiahui')) {
+        delta += general.hand.filter(c => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB).length
+    }
+    // 黠慧②（董白）：他人拿到的“黠慧”黑牌在体力值减少前连弃置都不允许，
+    // 所以也不能计入弃牌阶段的超量要求 —— 否则会出现「必须弃、又不许弃」的死锁。
+    delta += general.hand.filter(c => c.xiahuiTagged && general.hp >= (c.xiahuiHp ?? 0)).length
     // 锦帆（星甘宁）：“铃”在引擎里仍留在 hand，但不属于手牌，不计入手牌上限
     delta += (general.lingCards ?? []).filter(c => general.hand.some(h => h.id === c.id)).length
     // 永久上限修正（流矢/魄袭等）：不随回合清零

@@ -34,7 +34,7 @@ const deckOf = (n: number, tag = 'wj') => Array.from({ length: n }, (_, i) =>
     const ask = findPending(s, 'wangji_jie_qizhi')
     check('奇制：指定目标后询问', !!ask,
         s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId))
-    const cands = pendingCtx(ask!).qizhiJieCandidates as number[]
+    const cands = pendingCtx(ask!).wangji_qizhi_jieCandidates as number[]
     check('奇制：候选排除目标与使用者', !cands.includes(1) && !cands.includes(2), cands)
 }
 
@@ -105,7 +105,7 @@ const deckOf = (n: number, tag = 'wj') => Array.from({ length: n }, (_, i) =>
     check('进趋：结束阶段询问', !!ask, s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId))
     const opts = (pendingCtx(ask!).options ?? []).map((o: any) => o.action)
     check('进趋：给出使用 / 摸牌两项', opts.includes('use') && opts.includes('draw'), opts)
-    const cands = pendingCtx(ask!).jinquCandidates as number[]
+    const cands = pendingCtx(ask!).wangji_jinqu_candidates as number[]
     check('进趋：只有弃置过非伤害牌的角色可选', cands.includes(0) && !cands.includes(1), cands)
 
     const before = wj.hand.length

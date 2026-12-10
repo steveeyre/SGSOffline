@@ -32,10 +32,10 @@ registerDamagePreventHook('jieyuan', 10, (ctx) => {
                 skillName: '竭缘',
                 description: `对【${getGeneralName(other)}】的${amount}点伤害，选择一项`,
                 options,
-                jieyuanAttackerIndex: indexOfGeneral(state, attacker),
-                jieyuanTargetIndex: indexOfGeneral(state, target),
-                jieyuanAmount: amount, jieyuanCardId: damageCardId,
-                jieyuanResumeOpts: resume() as Record<string, unknown>,
+                lingju_jieyuan_attackerIndex: indexOfGeneral(state, attacker),
+                lingju_jieyuan_targetIndex: indexOfGeneral(state, target),
+                lingju_jieyuan_amount: amount, lingju_jieyuan_cardId: damageCardId,
+                lingju_jieyuan_resumeOpts: resume() as Record<string, unknown>,
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可发动【竭缘】`)

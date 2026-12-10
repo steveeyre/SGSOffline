@@ -112,14 +112,14 @@ export function respondSkillFankuiPick(
     const source = ctx.sourceGeneralIndex === undefined ? undefined : state.generals[ctx.sourceGeneralIndex]
     const hasSourceCards = !!source && (source.hand.length > 0
         || Object.values(source.equip).some(Boolean)
-        || (!!ctx.liyu && source.judgeZone.length > 0))
+        || (!!ctx.lvbu_liyu_triggered && source.judgeZone.length > 0))
     if (!hasSourceCards || !source) {
         state.pendingResponseQueue.shift()
         return
     }
     // 利驭（界吕布）：获得牌后，不为装备牌则其摸一张；为装备牌则由其指定另一名角色，吕布视为对其使用【决斗】
     const completeLiyu = (got: Card): void => {
-        if (!ctx.liyu || !source) return
+        if (!ctx.lvbu_liyu_triggered || !source) return
         if (got.category !== CardCategory.EQUIPMENT) {
             if (source.alive) {
                 const drawn = drawCards(state, 1)
@@ -140,7 +140,7 @@ export function respondSkillFankuiPick(
                 skillId: 'lvbu_jie_liyu_duel', skillName: '利驭',
                 description: '选择另一名其他角色，视为【吕布】对其使用一张【决斗】',
                 candidateIndices: liyuCands,
-                liyuUserIndex: state.generals.indexOf(targetGeneral),
+                lvbu_liyu_userIndex: state.generals.indexOf(targetGeneral),
             },
         })
     }
@@ -153,7 +153,7 @@ export function respondSkillFankuiPick(
         const randIdx = randomInt(source.hand.length)
         const randCard = source.hand.splice(randIdx, 1)[0]
         targetGeneral.hand.push(randCard)
-        addLog(state, `【${getGeneralName(targetGeneral)}】发动【${(ctx.skillName as string | undefined) ?? (ctx.liyu ? '利驭' : '反馈')}】，获取了【${getGeneralName(source)}】的${cardFullName(randCard)}`)
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【${(ctx.skillName as string | undefined) ?? (ctx.lvbu_liyu_triggered ? '利驭' : '反馈')}】，获取了【${getGeneralName(source)}】的${cardFullName(randCard)}`)
         state.pendingResponseQueue.shift()
         completeLiyu(randCard)
         return
@@ -163,7 +163,7 @@ export function respondSkillFankuiPick(
     if (fromHandIdx >= 0) {
         const gotCard = source.hand.splice(fromHandIdx, 1)[0]
         targetGeneral.hand.push(gotCard)
-        addLog(state, `【${getGeneralName(targetGeneral)}】发动【${(ctx.skillName as string | undefined) ?? (ctx.liyu ? '利驭' : '反馈')}】，获取了【${getGeneralName(source)}】的${cardFullName(gotCard)}`)
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【${(ctx.skillName as string | undefined) ?? (ctx.lvbu_liyu_triggered ? '利驭' : '反馈')}】，获取了【${getGeneralName(source)}】的${cardFullName(gotCard)}`)
         state.pendingResponseQueue.shift()
         completeLiyu(gotCard)
         return
@@ -175,14 +175,14 @@ export function respondSkillFankuiPick(
             targetGeneral.hand.push(gotEquip)
             clearEquipSlot(state, source, slot)
             triggerXiaoji(state, source)
-            addLog(state, `【${getGeneralName(targetGeneral)}】发动【${(ctx.skillName as string | undefined) ?? (ctx.liyu ? '利驭' : '反馈')}】，获取了【${getGeneralName(source)}】的${cardFullName(gotEquip)}`)
+            addLog(state, `【${getGeneralName(targetGeneral)}】发动【${(ctx.skillName as string | undefined) ?? (ctx.lvbu_liyu_triggered ? '利驭' : '反馈')}】，获取了【${getGeneralName(source)}】的${cardFullName(gotEquip)}`)
             state.pendingResponseQueue.shift()
             completeLiyu(gotEquip)
             return
         }
     }
     // 从来源判定区获取（仅利驭）
-    if (ctx.liyu) {
+    if (ctx.lvbu_liyu_triggered) {
         const jIdx = source.judgeZone.findIndex(c => c.id === data.cardId)
         if (jIdx >= 0) {
             const gotJudge = source.judgeZone.splice(jIdx, 1)[0]
@@ -316,8 +316,8 @@ export function useCaseSimayiJieJiaozhao(a: SkillUseCaseArgs): { error: string }
                     { action: 'duel', label: '决斗' },
                 ] : []),
             ],
-            jiaozhaoOwnerIndex: state.generals.indexOf(general),
-            jiaozhaoVirtual: jzVirtual,
+            simayi_jing_jiaozhao_ownerIndex: state.generals.indexOf(general),
+            simayi_jing_jiaozhao_virtual: jzVirtual,
         },
     })
     return
@@ -398,7 +398,7 @@ export function respondSkillGuanxingArrange(
 
     // 称象（界曹冲）：左栏为获得的牌（点数之和≤13），右栏置入弃牌堆
     if (ctx.mode === 'chengxiang') {
-        const sumLimit = (ctx.chengxiangSumLimit as number) ?? 13
+        const sumLimit = (ctx.caochong_chengxiang_sumLimit as number) ?? 13
         const cxSum = topCards.reduce((acc, c) => acc + c.value, 0)
         if (cxSum > sumLimit) {
             return { error: `获得的牌点数之和须不大于 ${sumLimit}（当前${cxSum}）` }
@@ -618,14 +618,14 @@ export function respondJudgeIntervene(
     const declinedIntervenors: number[] = ctx.declinedIntervenors ?? []
 
     // 缓释两段式第一步：只问诸葛瑾是否发动；发动后才由判定者挑牌（种子 1973429898 .l60）
-    if (ctx.huanshiStage === 'ask' && typeof ctx.huanshiOwnerIndex === 'number') {
-        const owner = state.generals[ctx.huanshiOwnerIndex]
+    if (ctx.zhugejin_huanshi_stage === 'ask' && typeof ctx.zhugejin_huanshi_ownerIndex === 'number') {
+        const owner = state.generals[ctx.zhugejin_huanshi_ownerIndex]
         if (data.action === 'activate' && owner?.alive) {
             state.pendingResponseQueue.shift()
             state.pendingResponseQueue.unshift({
                 type: ResponseType.JUDGE_INTERVENE,
                 targetGeneralIndex: ctx.judgingGeneralIndex!,
-                context: { ...ctx, huanshiStage: 'pick' },
+                context: { ...ctx, zhugejin_huanshi_stage: 'pick' },
             })
             addLog(state, `【${getGeneralName(owner)}】发动【缓释】，由【${getGeneralName(judgingGeneral)}】从其手牌或装备区选择一张牌替换判定`)
             return
@@ -634,10 +634,10 @@ export function respondJudgeIntervene(
     }
 
     if (data.cardId) {
-        const huanshiOwnerIndex = typeof ctx.huanshiOwnerIndex === 'number'
-            ? ctx.huanshiOwnerIndex as number : undefined
-        const huanshiOwner = huanshiOwnerIndex !== undefined
-            ? state.generals[huanshiOwnerIndex] : undefined
+        const zhugejin_huanshi_ownerIndex = typeof ctx.zhugejin_huanshi_ownerIndex === 'number'
+            ? ctx.zhugejin_huanshi_ownerIndex as number : undefined
+        const huanshiOwner = zhugejin_huanshi_ownerIndex !== undefined
+            ? state.generals[zhugejin_huanshi_ownerIndex] : undefined
         const isHuanshi = !!huanshiOwner
         const isJieGuidao = !isHuanshi && hasSkill(targetGeneral, 'zhangjiao_jie_guidao')
         const isGuidao = !isHuanshi && !isJieGuidao && hasSkill(targetGeneral, 'zhangjiao_guidao')
@@ -696,7 +696,7 @@ export function respondJudgeIntervene(
 
         // 修改者加入已询问列表，继续询问剩余介入者
         const newDeclined = [...declinedIntervenors,
-            isHuanshi ? huanshiOwnerIndex! : state.generals.indexOf(targetGeneral)]
+            isHuanshi ? zhugejin_huanshi_ownerIndex! : state.generals.indexOf(targetGeneral)]
         const nextIntervenor = findJudgeIntervenor(state, judgingGeneral, newDeclined)
 
         if (nextIntervenor) {
@@ -710,8 +710,8 @@ export function respondJudgeIntervene(
                     judgeCardId: replacementCard.id,
                     judgeCard: replacementCard,
                     declinedIntervenors: newDeclined,
-                    huanshiOwnerIndex: nextIsHuanshi ? state.generals.indexOf(nextIntervenor) : undefined,
-                    huanshiStage: nextIsHuanshi ? 'ask' : undefined,
+                    zhugejin_huanshi_ownerIndex: nextIsHuanshi ? state.generals.indexOf(nextIntervenor) : undefined,
+                    zhugejin_huanshi_stage: nextIsHuanshi ? 'ask' : undefined,
                 },
             })
             const nextSkillName = judgeInterveneSkillName(nextIntervenor)
@@ -733,8 +733,8 @@ export function respondJudgeIntervene(
         }
     } else {
         // 跳过 → 查找下一个介入者
-        const currentHuanshiOwnerIndex = typeof ctx.huanshiOwnerIndex === 'number'
-            ? ctx.huanshiOwnerIndex as number : undefined
+        const currentHuanshiOwnerIndex = typeof ctx.zhugejin_huanshi_ownerIndex === 'number'
+            ? ctx.zhugejin_huanshi_ownerIndex as number : undefined
         addLog(state, `【${getGeneralName(targetGeneral)}】放弃修改判定`)
 
         const newDeclined = [...declinedIntervenors,
@@ -752,8 +752,8 @@ export function respondJudgeIntervene(
                 context: {
                     ...ctx,
                     declinedIntervenors: newDeclined,
-                    huanshiOwnerIndex: nextIsHuanshi ? nextIntervenorIdx : undefined,
-                    huanshiStage: nextIsHuanshi ? 'ask' : undefined,
+                    zhugejin_huanshi_ownerIndex: nextIsHuanshi ? nextIntervenorIdx : undefined,
+                    zhugejin_huanshi_stage: nextIsHuanshi ? 'ask' : undefined,
                 },
             })
             const nextSkillName = judgeInterveneSkillName(nextIntervenor)
@@ -973,9 +973,9 @@ export function respondSkillShuomengCard(
         if (!opponent || !opponent.alive || opponent.hand.length === 0) {
             state.pendingResponseQueue.shift()
             addLog(state, `【${getGeneralName(targetGeneral)}】说盟的目标已无法拼点，取消`)
-            resumeShuomengPhase(state, sctx.shuomengResume as string | undefined, {
-                skipAction: !!sctx.shuomengSkipAction,
-                skipDraw: !!sctx.shuomengSkipDraw,
+            resumeShuomengPhase(state, sctx.sunqian_shuomeng_resume as string | undefined, {
+                skipAction: !!sctx.sunqian_shuomeng_skipAction,
+                skipDraw: !!sctx.sunqian_shuomeng_skipDraw,
             })
             return
         }
@@ -990,9 +990,9 @@ export function respondSkillShuomengCard(
                 opponentIndex: state.generals.indexOf(targetGeneral),
                 firstCard: card,
                 firstOwnerIndex: state.generals.indexOf(targetGeneral),
-                shuomengResume: sctx.shuomengResume,
-                shuomengSkipAction: sctx.shuomengSkipAction,
-                shuomengSkipDraw: sctx.shuomengSkipDraw,
+                sunqian_shuomeng_resume: sctx.sunqian_shuomeng_resume,
+                sunqian_shuomeng_skipAction: sctx.sunqian_shuomeng_skipAction,
+                sunqian_shuomeng_skipDraw: sctx.sunqian_shuomeng_skipDraw,
             },
         })
         addLog(state, `【${getGeneralName(targetGeneral)}】拼点亮出${cardFullName(card)}`)
@@ -1005,8 +1005,8 @@ export function respondSkillShuomengCard(
 
     const firstCard = sctx.firstCard as Card
     const initiator = state.generals[sctx.firstOwnerIndex as number]
-    const smResume = sctx.shuomengResume as string | undefined
-    const smExtra = { skipAction: !!sctx.shuomengSkipAction, skipDraw: !!sctx.shuomengSkipDraw }
+    const smResume = sctx.sunqian_shuomeng_resume as string | undefined
+    const smExtra = { skipAction: !!sctx.sunqian_shuomeng_skipAction, skipDraw: !!sctx.sunqian_shuomeng_skipDraw }
     if (!firstCard || !initiator) {
         resumeShuomengPhase(state, smResume, smExtra)
         return
@@ -1022,9 +1022,9 @@ export function respondSkillShuomengCard(
                 skillName: '无中生有',
                 description: '说盟拼点赢，视为使用【无中生有】',
                 autoExecute: true,
-                shuomengResume: smResume,
-                shuomengSkipAction: sctx.shuomengSkipAction,
-                shuomengSkipDraw: sctx.shuomengSkipDraw,
+                sunqian_shuomeng_resume: smResume,
+                sunqian_shuomeng_skipAction: sctx.sunqian_shuomeng_skipAction,
+                sunqian_shuomeng_skipDraw: sctx.sunqian_shuomeng_skipDraw,
             },
         })
         maybeQianya(state, initiator)
@@ -1043,9 +1043,9 @@ export function respondSkillShuomengCard(
                 trickType: 'dismantle',
                 targetIndex: state.generals.indexOf(initiator),
                 label: '说盟',
-                shuomengResume: smResume,
-                shuomengSkipAction: sctx.shuomengSkipAction,
-                shuomengSkipDraw: sctx.shuomengSkipDraw,
+                sunqian_shuomeng_resume: smResume,
+                sunqian_shuomeng_skipAction: sctx.sunqian_shuomeng_skipAction,
+                sunqian_shuomeng_skipDraw: sctx.sunqian_shuomeng_skipDraw,
             },
         })
         maybeQianya(state, initiator)

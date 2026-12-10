@@ -428,7 +428,7 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
     fj.pendingResponseQueue = [{
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: 5,
-        context: { skillId: 'zhoutai_fenji', skillName: '奋激', fenjiVictimIndex: 0 },
+        context: { skillId: 'zhoutai_fenji', skillName: '奋激', zhoutai_fenji_victimIndex: 0 },
     }]
     handleRespond(fj, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('奋激失去1点体力', zhoutai.hp === ztHp - 1, `${ztHp} -> ${zhoutai.hp}`)
@@ -835,7 +835,7 @@ console.log('[献图代价]')
     s.turnSerial = 7
     sq.damageDealtThisTurn = 2
     zs.xiantuTurn = 7
-    zs.xiantuTargetIndex = 3
+    zs.zhangsong_xiantu_targetIndex = 3
     zs.xiantuCount = 2
     zs.xiantuDamageBaseline = 1
     zs.hp = 3
@@ -1323,7 +1323,7 @@ console.log('[濒死入口锚点：赍志 / 还阴 / 完杀]')
     const rxAsk = s6.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'caochong_renxin') as any
     check('仁心：其他角色濒死时询问翻面弃装备回血',
         !!rxAsk && rxAsk.targetGeneralIndex === 5
-        && pendingCtx(rxAsk).renxinTargetIndex === 4, queue(s6))
+        && pendingCtx(rxAsk).caochong_renxin_targetIndex === 4, queue(s6))
 }
 
 console.log('[伤害后段锚点：抚蛮 / 御策 / 辟田 / 穿屋]')
@@ -1337,7 +1337,7 @@ console.log('[伤害后段锚点：抚蛮 / 御策 / 辟田 / 穿屋]')
     const yuceAsk = u1.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'manchong_yuce') as any
     check('御策：受伤后询问伤害来源弃不同类别牌或令其回血',
         !!yuceAsk && yuceAsk.targetGeneralIndex === 0
-        && pendingCtx(yuceAsk).yuceOwnerIndex === 3, queue(u1))
+        && pendingCtx(yuceAsk).manchong_yuce_ownerIndex === 3, queue(u1))
 
     // 辟田（郑浑）：被评荐 / 死志 隔开，独立锚点 afterDamagePitian，手牌上限累计 +1
     const p1 = build(['zhenghun', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3632)
@@ -1404,16 +1404,16 @@ console.log('[伤害后询问锚点：先著 / 利驭 / 奸雄]')
     const l1 = build(['lvbu_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3643)
     const lb = l1.generals[3]
     check('利驭：测试武将持有利驭', generalHasSkill(lb, 'lvbu_jie_liyu'), lb.generalId)
-    l1.generals[4].hand = [card('liyu-h0', BasicCardName.DODGE, CardSuit.HEART, 1)]
+    l1.generals[4].hand = [card('lvbu_liyu_triggered-h0', BasicCardName.DODGE, CardSuit.HEART, 1)]
     dealDamage(l1, lb, l1.generals[4], 1, undefined, { fromSlash: true })
     const liyuAsk = l1.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'lvbu_jie_liyu') as any
     check('利驭：【杀】造成伤害后询问获得其一张牌',
-        !!liyuAsk && liyuAsk.targetGeneralIndex === 3 && pendingCtx(liyuAsk).liyuTargetIndex === 4,
+        !!liyuAsk && liyuAsk.targetGeneralIndex === 3 && pendingCtx(liyuAsk).lvbu_liyu_targetIndex === 4,
         queue(l1))
 
     // 利驭：非【杀】伤害不询问
     const l2 = build(['lvbu_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3644)
-    l2.generals[4].hand = [card('liyu-h0', BasicCardName.DODGE, CardSuit.HEART, 1)]
+    l2.generals[4].hand = [card('lvbu_liyu_triggered-h0', BasicCardName.DODGE, CardSuit.HEART, 1)]
     dealDamage(l2, l2.generals[3], l2.generals[4], 1)
     check('利驭：非【杀】伤害不询问',
         !findPending(l2, 'lvbu_jie_liyu'), queue(l2))
@@ -1445,7 +1445,7 @@ console.log('[受伤后询问锚点：潜龙 / 刚烈]')
     dealDamage(q1, q1.generals[0], cm, 1)
     const qlAsk = q1.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'caomao_qianlong') as any
     check('潜龙：受伤后询问展示牌堆顶三张（上限=已损失体力值）',
-        !!qlAsk && pendingCtx(qlAsk).qianlongMax === 1, queue(q1))
+        !!qlAsk && pendingCtx(qlAsk).caomao_qianlong_max === 1, queue(q1))
 
     const q2 = build(['caomao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3652)
     q2.deck = Array.from({ length: 5 }, (_, i) => card('ql' + i, BasicCardName.ATTACK, CardSuit.SPADE, 7))
@@ -1484,7 +1484,7 @@ console.log('[受伤后询问锚点：慨公 / 解围 / 矜谨]')
     dealDamage(k1, ld, k1.generals[0], 1)
     const kgAsk = k1.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'lidian_ji_kaigong') as any
     check('慨公：造成伤害后询问（对面座位=0，两项选项）',
-        !!kgAsk && pendingCtx(kgAsk).kaigongOtherIndex === 0
+        !!kgAsk && pendingCtx(kgAsk).lidian_ji_kaigong_otherIndex === 0
         && (pendingCtx(kgAsk).options as any[]).length === 2, queue(k1))
 
     // 同回合限一次：已有询问在队列里时不再追加
@@ -1515,7 +1515,7 @@ console.log('[受伤后询问锚点：慨公 / 解围 / 矜谨]')
     // `typeof === 'number'` 收窄，第二次读报「可能为 undefined」。取值提到 check 之前。
     const jjX = jjAsk ? (pendingCtx(jjAsk).qinlang_sp_jinjin_handLimitGap as number | undefined) : undefined
     check('矜谨：受伤后询问（来源座位=0，X≥1）',
-        !!jjAsk && pendingCtx(jjAsk).jinjinSourceIndex === 0
+        !!jjAsk && pendingCtx(jjAsk).qinlang_sp_jinjin_sourceIndex === 0
         && typeof jjX === 'number' && jjX >= 1, queue(jj))
 
     // 造成伤害侧：锚点 afterDamageAliveJinjinSource，来源座位是受伤者
@@ -1524,7 +1524,7 @@ console.log('[受伤后询问锚点：慨公 / 解围 / 矜谨]')
     dealDamage(jj2, ql2, jj2.generals[0], 1)
     const jjAsk2 = jj2.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'qinlang_sp_jinjin') as any
     check('矜谨：造成伤害后询问（来源座位=受伤者）',
-        !!jjAsk2 && pendingCtx(jjAsk2).jinjinSourceIndex === 0, queue(jj2))
+        !!jjAsk2 && pendingCtx(jjAsk2).qinlang_sp_jinjin_sourceIndex === 0, queue(jj2))
 }
 
 console.log('[失去体力与受伤前锚点：矢北 / 诈降]')
@@ -1603,14 +1603,14 @@ console.log('[擅专 / 分敌：存活段的中间锚点]')
     fd.generals[0].hand = [fdHand]
     fd.discard = [fdDiscard]
     zj.fendiSlashId = 'dmg-card-x'
-    zj.fendiTargetIndex = 0
+    zj.zhujun_shan_fendi_targetIndex = 0
     zj.fendiCardIds = ['fdh1', 'fdd1']
     const fdHandBefore = zj.hand.length
     dealDamage(fd, zj, fd.generals[0], 1, 'dmg-card-x')
     check('分敌：造成伤害后收回展示过的手牌与弃牌堆牌',
         zj.hand.length === fdHandBefore + 2
         && fd.generals[0].hand.length === 0 && fd.discard.length === 0
-        && zj.fendiTargetIndex === undefined,
+        && zj.zhujun_shan_fendi_targetIndex === undefined,
         `hand=${zj.hand.length} targetHand=${fd.generals[0].hand.length} discard=${fd.discard.length}`)
 
     // 非本次【杀】（伤害牌 id 不匹配）时不结算
@@ -1618,7 +1618,7 @@ console.log('[擅专 / 分敌：存活段的中间锚点]')
     const zj2 = fd2.generals[3]
     fd2.generals[0].hand = [card('fdh2', BasicCardName.ATTACK, CardSuit.SPADE, 5)]
     zj2.fendiSlashId = 'other-slash'
-    zj2.fendiTargetIndex = 0
+    zj2.zhujun_shan_fendi_targetIndex = 0
     zj2.fendiCardIds = ['fdh2']
     const fd2Before = zj2.hand.length
     dealDamage(fd2, zj2, fd2.generals[0], 1, 'dmg-card-y')
@@ -1639,7 +1639,7 @@ console.log('[获得牌后钩子与用牌询问：清俭 / 倾袭]')
     drawForGeneral(qj, xh, 1)
     const qjAsk = qj.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'xiahoudun_qingjian') as any
     check('清俭：获得牌后询问交牌（目标为同伴）',
-        !!qjAsk && (pendingCtx(qjAsk) as any).qingjianTargetIndex !== undefined, queue(qj))
+        !!qjAsk && (pendingCtx(qjAsk) as any).xiahoudun_qingjian_targetIndex !== undefined, queue(qj))
 
     // 摸牌阶段内不问（原内联条件）
     const qj2 = build(['xiahoudun_jing', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3692)
@@ -1659,8 +1659,8 @@ console.log('[获得牌后钩子与用牌询问：清俭 / 倾袭]')
     maybeJieQingxiOnUse(qx, cx, slashCard, [qx.generals[0]])
     const qxAsk = qx.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'caoxiu_jie_qingxi_use') as any
     check('倾袭：使用【杀】时询问（攻击者=3，目标=0）',
-        !!qxAsk && (pendingCtx(qxAsk) as any).qingxiJieAttackerIndex === 3
-        && ((pendingCtx(qxAsk) as any).qingxiTargetIndices as number[])[0] === 0, queue(qx))
+        !!qxAsk && (pendingCtx(qxAsk) as any).caoxiu_jie_qingxi_jieAttackerIndex === 3
+        && ((pendingCtx(qxAsk) as any).caoxiu_jie_qingxi_targetIndices as number[])[0] === 0, queue(qx))
 
     // 无存活目标时不询问
     const qx2 = build(['caoxiu_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3694)
@@ -1722,7 +1722,7 @@ console.log('[结算前段防止 / 改判：绝情 / 利熏 / 制蛮 / 倾袭（
     dealDamage(qx, qxAtk, qxTgt, 1, 'qx-dmg', { fromSlash: true })
     const qxAsk = qx.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'caoxiu_qingxi') as any
     check('倾袭（曹休）：使用【杀】造成伤害时询问，弃牌数=攻击范围（2）',
-        !!qxAsk && (pendingCtx(qxAsk) as any).qingxiCount === 2 && qxTgt.hp === qxHp, queue(qx))
+        !!qxAsk && (pendingCtx(qxAsk) as any).caoxiu_jie_qingxi_count === 2 && qxTgt.hp === qxHp, queue(qx))
 
     // 同一位置在没有武器时不询问（原内联条件）
     const qx2 = build(['caoxiu_jie', 'guojia', 'zhenji'], ['sunquan', 'huatuo', 'caocao'], 3705)

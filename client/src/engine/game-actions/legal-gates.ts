@@ -20,6 +20,28 @@ export type HandCardGate = (
     card: Card,
 ) => string | undefined
 
+/**
+ * 黠慧（董白）：带“黠慧”标记的牌，持有人体力值减少前不能使用 / 打出 / 弃置。
+ *
+ * 放在这里而不是技能包里，是因为「使用 / 打出 / 弃置」三条路的调用点分属
+ * card-use、respond、turn-discard-phase 与 respond-confirm，
+ * 而 P2 收敛后的 respond.ts 不允许再新增对具体武将包的 value 依赖（_import-guard-check 基线）。
+ * 牌面只带 `xiahuiTagged` / `xiahuiHp` 两个裸字段，判定不依赖任何技能包状态。
+ */
+export function xiahuiLocksCard(
+    holder: GeneralInstance | null | undefined,
+    card: (Pick<Card, 'xiahuiTagged' | 'xiahuiHp'>) | null | undefined,
+): boolean {
+    if (!holder || !card || !card.xiahuiTagged) return false
+    // 体力一旦低于打标值就永久解锁：清标记后不再拦任何一途
+    if (holder.hp < (card.xiahuiHp ?? 0)) {
+        card.xiahuiTagged = false
+        card.xiahuiHp = undefined
+        return false
+    }
+    return true
+}
+
 const handCardGates = new Map<HandCardGateId, HandCardGate>()
 
 /** 登记一条手牌封锁判据（同一 id 重复登记视为初始化错误） */

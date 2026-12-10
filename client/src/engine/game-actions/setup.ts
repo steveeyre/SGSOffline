@@ -10,15 +10,15 @@ import { addLog } from '../game-state'
 import { getGeneralById, getGeneralName, getMatchGeneralPool } from '../generals'
 import { randomInt } from '../rng'
 import { KINGDOM_NAMES, hasSkill } from './base'
-import { maybeFanxinGameStart, maybeYihunChoose } from './brawl28-skills'
-import { applyKuangbaoGameStart } from './brawl29-skills'
+import { maybeFanxinGameStart, maybeYihunChoose } from './zhugeliang-sp-skills'
+import { applyKuangbaoGameStart } from './lvbu-shen-skills'
 
 /**
  * 乱斗池开局询问：狂暴（神吕布）的 2 枚“暴怒”、燔心（SP诸葛亮）指定获得
  * 【狂暴】【无谋】的角色、役魂（界左慈）选择花色。
  * 狂暴先于燔心：两者都发标记，先发的是武将牌上的固有部分。
  */
-export function triggerBrawl28GameStart(state: GameState): void {
+export function triggerZhugeliangSpGameStart(state: GameState): void {
     applyKuangbaoGameStart(state)
     maybeFanxinGameStart(state)
     maybeYihunChoose(state)
@@ -41,7 +41,7 @@ export function triggerShuzhiChoose(state: GameState): void {
                     { action: 'jianxiong', label: '修改【奸雄】为限定技' },
                 ],
                 mandatory: true,
-                shuzhiStart: true,
+                caocao_jie_shuzhi_start: true,
             },
         })
         addLog(state, `【${getGeneralName(general)}】发动【述志】，选择修改为限定技的技能`)

@@ -101,9 +101,9 @@ export function resolveMoukuiJing(
     action: string,
 ): void {
     const name = getGeneralName(general)
-    const targetIdx = ctx.moukuiJingTargetIndex as number
+    const targetIdx = ctx.fuwan_moukui_jingTargetIndex as number
     const target = state.generals[targetIdx]
-    const attackCard = ctx.moukuiJingCard as Card | undefined
+    const attackCard = ctx.fuwan_moukui_jingCard as Card | undefined
     if (!attackCard || !target?.alive) return
     const hasCard = target.hand.length > 0 || Object.values(target.equip).some((e) => e != null)
     // 询问与新目标状态之间可能隔着这张牌的结算（如过河拆桥先拆光），
@@ -316,12 +316,12 @@ export function handleLingjuJieyuanConfirm(
     const atkSlot = ctx.skillId === 'lingju_jieyuan_atk'
     const name = getGeneralName(general)
     const resume = (delta: number) => {
-        const amount = ((ctx.jieyuanAmount as number) ?? 1) + delta
+        const amount = ((ctx.lingju_jieyuan_amount as number) ?? 1) + delta
         if (amount <= 0) return
-        dealDamage(state, state.generals[ctx.jieyuanAttackerIndex as number],
-            state.generals[ctx.jieyuanTargetIndex as number], amount,
-            ctx.jieyuanCardId as string | undefined,
-            { ...(ctx.jieyuanResumeOpts ?? {}), skipJieyuan: true })
+        dealDamage(state, state.generals[ctx.lingju_jieyuan_attackerIndex as number],
+            state.generals[ctx.lingju_jieyuan_targetIndex as number], amount,
+            ctx.lingju_jieyuan_cardId as string | undefined,
+            { ...(ctx.lingju_jieyuan_resumeOpts ?? {}), skipJieyuan: true })
     }
     if (action === 'beishui') {
         general.jieyuanMode = atkSlot ? 'atk' : 'def'
@@ -460,7 +460,7 @@ export function runLushuJingTamo(
             skillId: 'lusu_jing_tamo', skillName: '榻谟',
             description: '选择第一名要换位的角色（统率三军模式中，换位不影响行动顺序）',
             candidateIndices: expAliveIdx(state),
-            tamoStage: 1,
+            lusu_jing_tamo_stage: 1,
         },
     })
     return
@@ -621,7 +621,7 @@ export function runManchongJunxing(
     askPickCard(state, general, 'manchong_junxing', '峻刑', '弃置任意张手牌（至少一张）', {
         count: general.hand.length,
         mode: 'discard',
-        extra: { junxingTargetIndex: state.generals.indexOf(target) },
+        extra: { manchong_junxing_targetIndex: state.generals.indexOf(target) },
     })
     return
 }
@@ -667,7 +667,7 @@ export function runMazhongFuman(
             description: '将此牌视为【杀】使用，选择目标（可放弃）',
             candidateIndices: candidates,
             mazhong_fuman_cardId: picked.id,
-            fumanOwnerIndex: state.generals.indexOf(general),
+            mazhong_fuman_ownerIndex: state.generals.indexOf(general),
         },
     })
     return
@@ -718,9 +718,9 @@ export function runZhanghuaJianhe(
                 { action: 'recast', label: `重铸${cards.length}张牌` },
                 { action: 'damage', label: '受到1点雷电伤害' },
             ],
-            jianheOwnerIndex: state.generals.indexOf(general),
-            jianheCategory: allEquip ? CardCategory.EQUIPMENT : cards[0].category,
-            jianheCount: cards.length,
+            zhanghua_jianhe_ownerIndex: state.generals.indexOf(general),
+            zhanghua_jianhe_category: allEquip ? CardCategory.EQUIPMENT : cards[0].category,
+            zhanghua_jianhe_count: cards.length,
         },
     })
     return
@@ -828,7 +828,7 @@ export function runWuxianZuYirong(
             skillName: '移荣',
             description: '选择一项',
             options,
-            yirongLimit: limit,
+            wuxian_zu_yirong_limit: limit,
         },
     })
     return
@@ -1061,7 +1061,7 @@ export function runGaolanJungong(
             skillName: '峻攻',
             description: `支付代价：弃置${x}张牌或失去${x}点体力，视为使用一张无距离次数限制的【杀】`,
             options,
-            jungongCost: x,
+            gaolan_jungong_cost: x,
         },
     })
     return
@@ -1323,8 +1323,8 @@ export function runZhouchuYilie(
             skillName: '义烈',
             description: '选择将这两张牌当作哪张基本牌使用',
             options,
-            yilieCardIds: ids,
-            yilieTargetIndices: data.targetIndices ?? [],
+            zhouchu_yilie_cardIds: ids,
+            zhouchu_yilie_targetIndices: data.targetIndices ?? [],
         },
     })
 }
@@ -1439,7 +1439,7 @@ export function runDuyuSanchen(
             description: '弃置三张牌（手牌或装备区）',
             candidateCardIds: handAndEquipOf(target).map(c => c.id),
             allowEquip: true,
-            sanchenOwnerIndex: selfIdx,
+            duyu_sanchen_ownerIndex: selfIdx,
         },
     })
 }
@@ -2320,7 +2320,7 @@ export const useJinmie: SkillHandler = (state, general, data) => {
 export const useJinjin: SkillHandler = (state, general, data) => {
     if (!hasSkill(general, 'xizhicai_mou_jinjin')) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION) return { error: '只能在出牌阶段使用' }
-    const declared = data?.extra?.jinjinName as TrickCardName | undefined
+    const declared = data?.extra?.xizhicai_mou_jinjin_name as TrickCardName | undefined
     if (declared && (data.cardIds?.length ?? 0) > 0) {
         return applyJinjinCards(state, general, declared, data.cardIds ?? [], data.targetIndices)
     }
@@ -2420,8 +2420,8 @@ export function runChunyuqiongMouLingshu(
             skillId: 'chunyuqiong_mou_lingshu_pick', skillName: '领戍',
             description: '选择将这张非基本牌当作哪张基本牌使用',
             options,
-            lingshuCardId: id,
-            lingshuTargetIndices: data.targetIndices ?? [],
+            chunyuqiong_mou_lingshu_cardId: id,
+            chunyuqiong_mou_lingshu_targetIndices: data.targetIndices ?? [],
         },
     })
 }

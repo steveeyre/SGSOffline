@@ -32,12 +32,12 @@ registerDamagePreventHook('keshou', 10, (ctx) => {
             skillId: 'lukang_keshou',
             skillName: '恪守',
             description: `弃置两张颜色相同的手牌，令此伤害${side === 'atk' ? '+1' : '-1'}，然后判定，红色摸一张牌`,
-            keshouSide: side,
-            keshouAmount: amount,
-            keshouAttackerIndex: indexOfGeneral(state, attacker),
-            keshouTargetIndex: indexOfGeneral(state, target),
-            keshouCardId: damageCardId,
-            keshouOpts: resume({ keshouDone: [...done, side] }),
+            lukang_keshou_side: side,
+            lukang_keshou_amount: amount,
+            lukang_keshou_attackerIndex: indexOfGeneral(state, attacker),
+            lukang_keshou_targetIndex: indexOfGeneral(state, target),
+            lukang_keshou_cardId: damageCardId,
+            lukang_keshou_opts: resume({ keshouDone: [...done, side] }),
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【恪守】`)

@@ -2,6 +2,7 @@ import { BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameSta
 // 与 card-name-length 互相引用：两边都只在函数体里用对方的导出，不在模块顶层求值
 import { cardNameLength, cardNameLengthOf } from './card-name-length'
 import { generalHasSkill as hasSkillId, skillKingdomAllowed } from './skill-state'
+import { xiahuiLocksCard } from './game-actions/legal-gates'
 
 const CARD_DISPLAY: Record<string, string> = {
     attack: '杀', fire_slash: '火杀', thunder_slash: '雷杀', ice_slash: '冰杀', assassinate: '刺杀',
@@ -108,6 +109,8 @@ export function cardFullName(card: Pick<Card, 'suit' | 'value' | 'name'>): strin
 
 /** 能否将这张牌当【无懈可击】打出（看破 / 龙魂♠） */
 export function canPlayAsNegate(general: GeneralInstance, card: Card): boolean {
+    // 黠慧（董白）：带标记的黑牌在体力值减少前既不能使用也不能打出，含看破/龙魂这些转化出口
+    if (xiahuiLocksCard(general, card)) return false
     // 侻失（彭羕）：你不能使用【无懈可击】
     if (hasSkillId(general, 'pengyang_tuishi')) return false
     if (card.name === TrickCardName.NEGATE) return true

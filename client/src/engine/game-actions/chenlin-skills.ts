@@ -23,12 +23,12 @@ const chenlinBifaMatched: ResponseHandler = (state, general, pending, data) => {
         context: {
             skillId: 'chenlin_bifa', skillName: '笔伐',
             description: `选择一张手牌扣置于【${getGeneralName(chosen)}】的武将牌上`,
-            count: 1, mode: 'bifa', bifaTargetIndex: targetIdx as number,
+            count: 1, mode: 'bifa', chenlin_bifa_targetIndex: targetIdx as number,
         },
     })
     return
 }
 
 registerSkillResponseMatched(ResponseType.SKILL_CHOOSE_TARGET, 'chenlin_bifa',
-    (pending) => { const ctx = pendingCtx(pending); return ctx.bifaStage === 'target' },
+    (pending) => { const ctx = pendingCtx(pending); return ctx.chenlin_bifa_stage === 'target' },
     chenlinBifaMatched)
