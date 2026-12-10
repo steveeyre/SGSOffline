@@ -2148,7 +2148,7 @@ console.log('[乱斗·菜刀与伤害类]')
         const g = s.generals.find((x: any) => x.generalId === id)
         const t: any = handTendencyOf(g)
         const base = (roleTendencyOf(id) as any)?.[dim] ?? 1
-        check(`批次6 ${id}：${dim} ${dir > 0 ? '高于' : '低于'}流派基线`,
+        check(`${id}：${dim} ${dir > 0 ? '高于' : '低于'}流派基线`,
             !!g && (dir > 0 ? t[dim] > base : t[dim] < base),
             `${t[dim]} vs ${base}`)
     })
@@ -2157,7 +2157,7 @@ console.log('[乱斗·菜刀与伤害类]')
         const s = build(['huatuo', 'sunquan', 'caocao'], [id, 'ganning', 'xushao'], 6070)
         const t: any = handTendencyOf(s.generals.find((x: any) => x.generalId === id))
         const role: any = roleTendencyOf(id)
-        check(`批次6 ${id}：判定中性（只吃流派基线）`,
+        check(`${id}：判定中性（只吃流派基线）`,
             TENDENCY_KEYS.every((k) => Math.abs(t[k] - (role?.[k] ?? 1)) < 1e-9), t)
     }
 }
@@ -2201,7 +2201,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const g = s.generals.find((x: any) => x.generalId === id)
         const t: any = handTendencyOf(g)
         const base = (roleTendencyOf(id) as any)?.[dim] ?? 1
-        check(`批次7 ${id}：${dim} ${dir > 0 ? '高于' : '低于'}流派基线`,
+        check(`${id}：${dim} ${dir > 0 ? '高于' : '低于'}流派基线`,
             !!g && (dir > 0 ? t[dim] > base : t[dim] < base),
             `${t[dim]} vs ${base}`)
     })
@@ -2210,7 +2210,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const s = build(['huatuo', 'sunquan', 'caocao'], [id, 'ganning', 'xushao'], 7080)
         const t: any = handTendencyOf(s.generals.find((x: any) => x.generalId === id))
         const base: any = roleTendencyOf(id)
-        check(`批次7 ${id}：特殊类不吃技能规则（16 维等于纯基线）`,
+        check(`${id}：特殊类不吃技能规则（16 维等于纯基线）`,
             TENDENCY_KEYS.every((k) => Math.abs(t[k] - (base?.[k] ?? 1)) < 1e-9), t)
     }
 }

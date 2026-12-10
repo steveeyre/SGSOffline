@@ -93,7 +93,7 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
     // 奇谋（魏延）：失去全部体力进濒死后，摸牌与距离/杀次数加成排到抢救之后再结算
     'weiyan_qimou_finish': (state, general, pending, ctx) => {
         if (!general.alive) return
-        const amount = Math.max(0, (ctx.qimouAmount as number | undefined) ?? 0)
+        const amount = Math.max(0, (ctx.weiyan_qimou_finish_amount as number | undefined) ?? 0)
         const drawn = drawCards(state, amount)
         general.hand.push(...drawn)
         general.qimouDistanceReduce = amount
@@ -139,7 +139,7 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
     },
 
     'chengong_mingce_draw': (state, general, pending, ctx) => {
-        const mcOther = state.generals[ctx.mingceDrawOtherIndex as number]
+        const mcOther = state.generals[ctx.chengong_mingce_draw_otherIndex as number]
         if (general.alive) {
             const mcOwn = drawCards(state, 1)
             general.hand.push(...mcOwn)
@@ -163,7 +163,7 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
     },
 
     'yuejin_xiaoguo_apply': (state, general, pending, ctx) => {
-        const src = state.generals[ctx.xiaoguoSourceIndex as number]
+        const src = state.generals[ctx.yuejin_xiaoguo_apply_sourceIndex as number]
         const tgt = state.generals[ctx.yuejin_xiaoguo_targetIndex as number]
         if (tgt?.alive) dealDamage(state, src ?? null, tgt, 1)
     },
@@ -182,16 +182,16 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
     },
 
     'caomao_juetao_next': (state, general, pending, ctx) => {
-        const jtCaster = state.generals[(ctx.juetaoCastIndex as number) ?? -1]
+        const jtCaster = state.generals[(ctx.caomao_juetao_next_castIndex as number) ?? -1]
         if (jtCaster?.alive) {
-            deps.juetaoStep(state, jtCaster, ctx.juetaoTargetIndex as number,
-                (ctx.juetaoUsed as number) ?? 0)
+            deps.juetaoStep(state, jtCaster, ctx.caomao_juetao_next_targetIndex as number,
+                (ctx.caomao_juetao_next_used as number) ?? 0)
         }
     },
 
     // 兵临城下：一张【杀】的响应链清空后，继续结算展示区里剩下的【杀】
     'rogue_binglin_next': (state, general, pending, ctx) => {
-        const bcCaster = state.generals[(ctx.binglinCasterIndex as number) ?? -1]
+        const bcCaster = state.generals[(ctx.rogue_binglin_next_casterIndex as number) ?? -1]
         if (bcCaster?.alive) deps.binglinResume(state, bcCaster, ctx)
     },
 
@@ -352,9 +352,6 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
             deps.handleTrickCard(state, etSource, etCard, -1, [etTarget], { __sheyanSecond: true })
         }
     },
-}
-
-const AUTO_EXECUTE_HANDLERS_BATCH2 = {
     'zhoubuyi_shiji_finish': (state: GameState) => {
         deps.advanceTurnGuarded(state)
     },
@@ -362,8 +359,4 @@ const AUTO_EXECUTE_HANDLERS_BATCH2 = {
         if (deps.maybeXianyingEnd(state)) return
         deps.advanceTurnGuarded(state)
     },
-}
-
-for (const [skillId, handler] of Object.entries(AUTO_EXECUTE_HANDLERS_BATCH2)) {
-    AUTO_EXECUTE_HANDLERS[skillId] = handler
 }
