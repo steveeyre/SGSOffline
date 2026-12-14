@@ -31,6 +31,10 @@ zhangjiao_zhi_zhongxin_ownerIndex?: number  // 志张角众信：牌主
 | `mode` | 子阶段/模式分支 |
 | `candidateCardIds` | 候选牌集合 |
 | `attackCard` / `attackCardId` | 杀的目标牌与 id |
+| `wanshaOwnerIndex` | 完杀拥有者：濒死入队时记下，`skill-state` 的完杀压制据此判「这条技能还发不发」 |
+| `wanshaCardId` / `wanshaDyingIndex` / `wanshaUserIndex` | 完杀判定点的牌 id、濒死者与持有者下标：极略·完杀改成濒死时不再自动发动后，由响应询问回读这三个键 |
+| `simayiWanshaCheckedCardId` | 神司马懿·完杀：同一张牌只压制一次，记下已判定过的牌 id |
+| `watchHandCards` / `watchHandOwnerIndex` | 观看手牌类询问下发给界面的整手牌副本与归属下标（`respond-skill-pick-card-other` 读） |
 
 新增共享字段要在本表登记后再放宽，否则按新字段处理。
 
@@ -61,13 +65,32 @@ zhangjiao_zhi_zhongxin_ownerIndex?: number  // 志张角众信：牌主
 
 只收三种，其余一律不许进：
 
-- **询问协议词**：`candidateCardIds` / `targetIndices` / `minCount` / `maxPicks` / `mode` / `options` /
-  `skillId` / `skillName` / `description` / `label` —— 描述「一次询问的形状」，任何技能都会写。
-- **响应链公共语义**：`attackCard` / `attackerIndex` / `dodgeCardIds` / `requiredDodges` / `damageAmount` /
-  `dyingGeneralIndex` / `chainTargetIndices` —— 在出牌、响应、伤害、濒死链上传递，不属于单个技能。
+- **询问协议词**：`candidateCardIds` / `targetIndices` / `minCount` / `maxPicks` / `maxCards` / `minCards` /
+  `mode` / `options` / `optionCardCounts` / `optionTargetCandidates` / `skillId` / `skillName` / `description` / `label`
+  —— 描述「一次询问的形状」，任何技能都会写；
+  其中 `maxCards`/`minCards` 是 `cardSelectOnActivate` 一族的「选牌上下界」，被 `game-state.ts` 大范围读写；
+  `optionCardCounts`/`optionTargetCandidates` 是「选项即确认」一族的**选项级**输入（每个选项各自要的牌数 / 目标），
+  界面据此把“先选好的目标与手牌”挂到对应按钮上。
+- **响应链公共语义**：`attackCard` / `attackerIndex` / `dodgeCardIds` / `dodgeCards` / `requiredDodges` /
+  `damageAmount` / `dyingGeneralIndex` / `chainTargetIndices` —— 在出牌、响应、伤害、濒死链上传递，不属于单个技能。
   装备技专用字段（`iceTargetIndex`、`zhuqueTargetIndex`）也在这里，因为它们没有武将技能 id 可挂。
+- **链路协议族**（同属上一条，但按链段归堆，便于查）：
+  - 判定链：`judgingGeneralIndex` / `judgeCardId` / `currentJudgeIndex` / `toJudgeCardIds` /
+    `delayedTrickCardId` / `delayedTrickName`；
+  - 濒死链：`neededHp` / `damageFlippedAt`；
+  - 询问链：`stage` / `remainingAskers` / `declinedIntervenors` / `candidateSlots`；
+  - 决斗链：`requiredAttacks`；拼点链：`opponentIndex` / `pindianStage`；杀链：`killTargetIndex`；
+  - 选牌形状：`remainingPicks`（还能选几张）/ `discardCount`（本次弃几张）/
+    `targetSelectOnRespond`（响应阶段先选目标，与 `targetSelectOnActivate` 同族）/
+    `virtualTrickNoSelf`（虚拟锦囊不能选自己）/ `otherIndex`（「另一名角色」的通用指代）；
+  - 额外目标使用：`extraCardId` / `extraSourceIndex`（`extra_target_use` 不是真技能 id，属通用流程）；
+  - 观星协议：`guanxingCards` / `guanxingTopLabel` / `guanxingBottomLabel` / `guanxingEndPhase`
+    （观星、潜流、罪论等多个技能共用同一套「看牌堆顶 + 分堆」询问）；
+  - 装备协议：`equipSlots` / `eightTrigramsUsed` / `eightTrigramsJudgedFor`；
+  - 牌面展示：`shownCard`（火攻展示的牌，在 `FIRE_ATTACK_SHOW` 阶段链上传递）。
 - **共享实现族**：`shefu*`（三个设伏共用一份实现）、`fubing*`（设伏族的伏兵子询问）、`jinjin*`（
-  `promptVirtualTrickTargets` 的公共询问形状）、`tiandu*`、`mouyiGain` 所在的谋弈子阶段 —— 一份实现服务
+  `promptVirtualTrickTargets` 的公共询问形状）、`tiandu*`、`mouyiGain` 所在的谋弈子阶段、
+  `baozu*`（暴卒：钟会族 / 钟琰族 / 钟繇族 / 钟毓族）、`daojie*`（蹈节七族）—— 一份实现服务
   多个技能，字段用**实现名**做前缀而不是武将 id。这类如果留在待还基线里，数字永远不会掉，因为它们永远
   不可能以「某个技能 id」开头。
 
@@ -101,7 +124,47 @@ zhangjiao_zhi_zhongxin_ownerIndex?: number  // 志张角众信：牌主
 npm run map:ctx              # 只读：打印覆盖率与待还数量
 npm run map:ctx -- --dist    # 额外打印分布：按文件聚合的待还字段
 npm run map:ctx -- --write   # 重写基线文件（只应在改名之后跑；写盘前已扣掉白名单）
+npm run map:ctx:owner        # 按 context 字面量里的 skillId 推归属，产出 checks/data/ctx-owner.tsv
 ```
+
+### 归属怎么定：不要按「写点附近找技能 id」
+
+`context: { ... }` 字面量里本来就写着 `skillId`，归属直接读它就行——`scripts/audit/context-owner.mjs`
+就是这么做的（TypeScript AST 解析 `context:` 属性对象，取 `skillId`；若 `skillId` 是形参，
+再到调用点取实参字面量）。这样不受「注册调用与处理器体隔多远」影响。
+
+**三种载体都要认**（只认 `context:` 会漏掉一半）：
+
+| 载体 | 例子 | 归属来自 |
+|---|---|---|
+| `context: { ... }` | `context: { skillId: 'xunyou_qice', ... }` | 字面量里的 `skillId` |
+| 调用实参对象的 `extra` | `askPickCard(state, t, 'xunchen_zu_sankuang_give', ..., { extra: { sankuangMin } })` | 同一调用的技能 id 实参 |
+| 直接作为实参的对象 | `askChooseTarget(state, g, 'xunchen_zu_sankuang_target', ..., { sankuangCardId })` | 同上 |
+
+子阶段 id（`xunchen_zu_sankuang_give`、`zhanghe_qiaobian_resume`）不是 `generals.ts` 里的真技能 id，
+工具按 `_` 分段从左往右回退，取最长的真技能 id 前缀（`xunchen_zu_sankuang`）。
+
+`skillId` 的解析按降级顺序进行，前四级可静态求解：
+
+| 形态 | 例子 | 可解 |
+|---|---|---|
+| 1. 字符串字面量 | `skillId: 'xunyou_qice'` | 是 |
+| 2. 文件内 const | `const DENGFENG = 'zhangliao_mou_dengfeng'` → `skillId: DENGFENG` | 是 |
+| 3. 模板拼接 | ``skillId: `${DENGFENG}_target` `` | 是（每个插值都是常量时） |
+| 4. 简写属性 | `{ skillId }`（局部变量是字面量/常量） | 是（跟随声明） |
+| 5. 形参 / 局部函数返回值 | `skillId: data.skillId`、`baozuSkillOf(owner)` | 否，落进无归属 |
+
+产出 `checks/data/ctx-owner.tsv` 四列：`字段 / 归属 / 归属数 / 出现于几个 context`。判读：
+
+| 形态 | 含义 | 处理 |
+|---|---|---|
+| 归属数 1、出现于 1 个 context | 真·技能私有 | 可直接按 `<skillId>_<语义>` 改名 |
+| 归属数 1、出现于多个 context | 该技能创建，但被公共流程复用 | 先看复用方；真公共就进白名单 |
+| 归属数 >1 | 多个技能共写同一键 | 不按技能改名，属共享语义 |
+| 无归属 | 键写在 `ctx.x = v` / `ctx.x.push(v)` 这类变异式写法里，或 `skillId` 是变量/局部函数返回值 | 静态推不出，需要运行时或先收进 `ctxOf()`；后者应从 `PendingContext` 摘出去 |
+
+`ctx-owner-proposals.tsv` 是给「真·技能私有」那一档的改名建议（去掉与技能 id 重复的领词），
+可直接喂给改名脚本；参考 `.batch/p2-owner-apply.mjs`（含新名冲突检查）。
 
 前缀判定的技能 id 集合 = 注册调用里的裸字符串（`registerSkillHandler('...')`、`skillId: '...'`、
 `guardSkill('...')`）+ `generals.ts` 里全部 `id: '...'`。少任何一边都会误判：
@@ -109,20 +172,76 @@ npm run map:ctx -- --write   # 重写基线文件（只应在改名之后跑；�
 
 ## 守护
 
-`client/checks/engine/_context-keys-check.ts` 六条断言：
+`client/checks/engine/_context-keys-check.ts` 十二条断言，按执行顺序：
 
-1. 每个被读取的键都有对应写入（原有，防「写得进读不出」）；
-2. 新增的上下文键都以技能 id 开头（基线内的存量豁免）；
-3. 没有声明了却没人读的键（全仓零引用，防死字段靠改名蒙混过关）；
-4. 没有只写不读的键（键位出现次数 = 总出现次数，说明只有 `foo:` 没有 `ctx.foo`）；
-5. 白名单里的键都真被用到（标识符出现 ≥ 2 次）；
-6. 白名单与待还基线不重叠。
+| # | 断言 | 拦什么 |
+|---|---|---|
+| 1 | 读取方覆盖 `game-actions/index.ts` | 扫描器本身失效（读不到 barrel 就静默漏检） |
+| 2 | 扫描到 N 个被读取的上下文键 | 同上，数量兜底（N 骤降说明正则坏了） |
+| 3 | 每个被读取的键都有对应写入 | 写得进读不出 |
+| 4 | 新增的上下文键都以技能 id 开头 | 新字段不前缀化（存量在 `ctx-unprefixed.txt`） |
+| 5 | 没有声明了却没人读的上下文键 | 死字段靠改名蒙混过关 |
+| 6 | 没有只经 `effect.extra` 使用的上下文键 | `PendingContext` 又被当成锦囊效果的万能袋子 |
+| 7 | 没有只写不读的上下文键 | 键位出现次数 = 总出现次数，说明只有 `foo:` 没有 `ctx.foo` |
+| 8 | 白名单里的键都真被用到（标识符 ≥ 2 次） | 白名单当不改名的借口 |
+| 9 | 白名单与待还基线不重叠 | 「待还」数字造假 |
+| 10 | 白名单条目都是现存的上下文键 | 字段搬走后留下僵尸条目 |
+| 11 | 归属快照覆盖全部待还字段 | 快照过期（`npm run map:ctx:owner`） |
+| 12 | 无归属字段数不超过基线（当前 6） | 新写技能私有 `context` 却漏 `skillId` |
 
-第二条挡不住「写了没人读」——写点本身就是一次出现，所以第三条也拦不住它，第四条才拦。
+第 4 条挡不住「写了没人读」——写点本身就是一次出现，所以第 5 条也拦不住它，第 7 条才拦。
 
-第二、三、四条都做过反证：加 `zzzProbeField?: number` 即红（无前缀），加 `zzzDeadOnly?: number`
-也红（没人读），加 `zzzWriteOnly?: number` + 一处 `{ zzzWriteOnly: 1 }` 只红第四条，删掉即绿。
-第五条反证：往 `ctx-shared.txt` 追加 `zzzBogusKey`，立刻红。
+**反证记录**（每条都亲手试过会红）：
+
+- 第 4 条：加 `zzzProbeField?: number` 即红；
+- 第 5 条：加 `zzzDeadOnly?: number` 即红；
+- 第 7 条：加 `zzzWriteOnly?: number` + 一处 `{ zzzWriteOnly: 1 }`，只红第 7 条；
+- 第 8、10 条：往 `ctx-shared.txt` 追加 `zzzStaleProbe`，两条一起红；
+- 第 9 条：把基线改小，立刻红并点名无归属字段；
+- 第 6 条：把 `duelCardId` 的豁免键改成 `duelCardIdX`，立刻红并点名 `duelCardId`。
+
+### 第十条为什么存在：`PendingContext` 曾经是万能 extra 袋
+
+`negate.ts` 的 `DeferredTrickEffect.extra` 早先直接写成 `extra?: PendingContext`，于是任何上下文键
+都能塞进「延迟锦囊效果」里，反过来也把 `effectLabel` / `trickSuit` / `zhenlieCancelled` /
+`wangyi_zhenlie_declined` 这四个**根本不是上下文键**的字段养进了 `PendingContext`。
+
+现在 `extra` 有自己的窄类型 `TrickEffectExtra`（`negate.ts`），只放「跟着这一张锦囊走」的值；
+那四个字段随之迁出（`PendingContext` 828 → 824）。第十条就是这个边界的守卫：
+`PendingContext` 字段一旦被 `effect.extra?.x` 读到，说明它其实属于 `TrickEffectExtra`，直接红。
+
+允许两边都用的只有 6 个，因为它们是「上下文键，锦囊效果顺手带一程」，代码里登记在
+`EXTRA_SHARED_ALLOW`：`targetIndices`、`zhanjueUserIndex`、`killTargetIndex`、`duelCardId`、
+`sourceCardId`、`fireAttackCardId`。
+
+注意第十条只认 `effect.extra` / `eff.extra` / `deferred.extra` 三个名字：`data.extra` 是玩家意图的
+`Record<string, unknown>`，跟 `PendingContext` 没关系，混进来会误报 9 个键。
+
+
+## 归属的唯一入口
+
+归属**只认** `context: { skillId }`，不看写点位置、不看文件目录。理由是写点邻域判据在大函数里
+不可靠：`skill-use.ts` 一个函数能同时给三四个技能铺路，邻域窗口一放宽就串。
+
+因此技能私有的上下文必须自带 `skillId`：
+
+```ts
+context: { skillId: 'jiaxu_luanwu', luanwuUserIndex: generalIdx, remainingIndices: [...] }
+```
+
+`skillId` 允许三种取值形态，`map:ctx:owner` 逐级降级：
+
+| 形态 | 例子 | 可静态归属 |
+|---|---|---|
+| 字面量 | `skillId: 'xunyou_qice'` | 是 |
+| 函数内常量 | `skills.ts` 里 `const sid = 'weiyan_qimou'` | 是（跟随声明） |
+| 形参 / 局部函数调用 | `skillId: data.skillId`、`baozuSkillOf(owner)` | 否，落进无归属 |
+
+第三种落进无归属不算欠账——它由运行时决定，改不成字面量。这也是「无归属 73」里最大的一块。
+
+链阶段协议（`requiredAttacks`、`neededHp`、`judgingGeneralIndex`、`remainingPicks`、
+`fuqiNoRespond` 等）本来就跨技能，正确地**没有** `skillId`，判据上归白名单而不是靠补 `skillId` 硬凑。
+
 
 
 ## 已还清单（按语义改名的收尾）
@@ -237,7 +356,7 @@ npm run map:ctx -- --write   # 重写基线文件（只应在改名之后跑；�
 - **改字段会作废旧存档**：`local-dispatch.ts` 的断点续局把整局 `state`（含 `pending.context` 与
   `GeneralInstance` 上的私有字段）写进 `localStorage`。批量改名后旧存档里的键读不出来，
   `chengqiX` 这种「读不到就当 0」的字段会静默改变结算。所以每轮批量改名要同步 bump
-  `RESUME_VERSION`（当前 9），让版本校验把旧存档直接丢弃。
+  `RESUME_VERSION`（当前 23），让版本校验把旧存档直接丢弃。
 - **归属 ≠ 出现位置**：一个字段出现在某个武将包里，不代表它归该武将 ——
   `bixinCardIds` 写在 `zhongyan-zu-skills.ts`，实际载体却是 `general`。
   改名前的判据要看读取的前缀是 `ctx.` 还是 `general.`。

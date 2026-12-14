@@ -124,21 +124,48 @@ node scripts/run-engine-checks.mjs checks/modes/HappyPair/_pair-calib-game.ts \
 
 四张武将表按职责分工，不要互相抄名单：
 
-| 表 | 回答什么 | 谁在消费 |
-|---|---|---|
-| `GENERAL_ARCHETYPE_LIST`（`general-archetypes.ts`） | 这名武将靠什么赢：主分类 + 子流派 + 副标签 | 台账、选将、本文件的校准口径 |
-| `GENERAL_ROLES`（`general-meta.ts`） | 在统率三军里的主职责（可多值） | `ai-draft` 抓将协同、`ai-respond-helpers` 能否输出、`ai-strategy` 核心加权 |
-| `GENERAL_TAGS` | 玩法标签（`landlord` 等），与强度无关 | 模式选池 |
-| `POSITION_ROLE_BY_ID` | 每个将池位置该放哪一类 | 布阵、审计 |
+| 表 | 回答什么 | 唯一读入口 | 谁在消费 |
+|---|---|---|---|
+| `GENERAL_ARCHETYPE_LIST`（`general-archetypes.ts`） | 这名武将靠什么赢：主分类 + 子流派 + 副标签 | `archetypeOf` / `generalsWithTag` | 台账、选将、本文件的校准口径 |
+| `GENERAL_ROLES`（`general-meta.ts`） | 主职责（可多值），**只写偏离流派的例外** | `rolesOf` / `hasRole` | `ai-draft` 抓将协同、`ai-respond-helpers` 能否输出、`ai-strategy` 核心加权 |
+| `GENERAL_TAGS`（`general-tags.ts`） | 玩法标签（`landlord` 等），与强度无关 | `tagsOf` / `hasTags` | 模式选池、位置评分 |
+| `POSITION_ROLE_BY_ID`（`position-roles.ts`） | 坐哪个位置（七值单值），**只写偏离主定位的覆盖** | `positionRoleOf` | 布阵、位置评分、审计报表 |
 
-`rolesOf` 的兜底口径：**先看 `GENERAL_ROLES`，没登记就按流派主分类取一个主定位**——辅助/回复 → `support`、
-防御 → `tank`、菜刀/直伤 → `damage`、控制 → `control`、牌差/特殊 → `core`；两表都没有才落到 `['core']`。
+**派生链只有这一条**，别在别处再写一遍优先级：
 
-之前兜底是直接 `['core']`，把「没登记」和「真的是核心」混成同一件事：`ai-strategy` 给 core 额外 +8 抓将权重、
-`ai-respond-helpers` 把 core 当 `canDamage`，于是辅助型武将会被当成核心去抢、去出杀。改口径后乱斗池 128 名
-未登记武将的分布是 core 43 / damage 35 / support 25 / control 15 / tank 10，**85 人不再带 core 标记**。
+```
+rolesOf(id)        = GENERAL_ROLES[id] ?? ROLE_BY_ARCHETYPE[archetypeOf(id).category] ?? ['core']
+positionRoleOf(id) = POSITION_ROLE_BY_ID[id] ?? LEGACY_ROLE_MAP[rolesOf(id)[0]] ?? 'card'
+                     └ source: 'explicit' | 'derived' | 'fallback'
+```
 
-改口径属于 AI 行为改动，`check:swing` 的 `--patch` 只能改候选分/否决，切不了角色表，所以这里用固定种子对比：
+- `rolesOf` 的流派映射：辅助/回复 → `support`、防御 → `tank`、菜刀/直伤 → `damage`、控制 → `control`、牌差/特殊 → `core`。
+- 之前兜底是直接 `['core']`，把「没登记」和「真的是核心」混成同一件事：`ai-strategy` 给 core 额外 +8 抓将权重、
+  `ai-respond-helpers` 把 core 当 `canDamage`，于是辅助型武将会被当成核心去抢、去出杀。
+- 兜底的副作用仍在：`rolesOf` 缺省必然返回 `['core']`，所以「有没有数据」不能用它判断，要用 `hasRoleSource`；
+  布阵侧同理，用 `positionRoleOf(id).source === 'fallback'`。
+- `source === 'fallback'` 是**缺数据**，不是判定。检查与报表守这一条（`_checks-core`「武将均有定位来源」、
+  `general-tables.ts` 的缺口审计），而不是守「覆盖表里必须有这个键」。
+
+**冗余清零的两步**（改完各自的守卫会打红，见下）：
+
+1. 定位表：`GENERAL_ROLES` 里与流派派生完全一致的条目已全部删除（脚本复用
+   `.batch/p2-roles-redundancy.mjs` 复核，现冗余 0）。表里只剩两类：真例外（多定位或偏离流派）与「连流派都没有」的显式条目。
+2. 布阵表：`POSITION_ROLE_BY_ID` 里与 `LEGACY_ROLE_MAP[rolesOf[0]]` 一致的条目已全部删除
+   （`.batch/p2-position-redundancy.mjs` 复核），现表只剩「位置职责比主定位细」的覆盖（如主定位 damage 却坐 `burst`）。
+
+守卫：`_archetypes-check.ts`「定位表不写与流派派生一致的条目」。新增武将时**只补流派表**，定位与布阵缺省由派生给出；
+要偏离派生才写显式条目，并在行尾注明「主定位 X（派生 Y）→ 此处按 Z」。
+
+两个坑：
+
+- `positionRoleOf` 的派生输入是 `rolesOf`（含流派），**不是** `GENERAL_ROLES`：历史上有四处各写一份优先级
+  （`roleOfGeneral`、`hasPositionRoleSource`、`general-tables.ts` 的 `missingOf`、报表），定位表瘦身后那些副本会让
+  大批武将悄悄掉进 `'card'` 兜底。现已收成一个函数，改口径只改它。
+- 删条目属于行为改动，即便「值与派生一致」也要先跑 `.batch/p2-roles-verify.mjs` / `.batch/p2-position-verify.mjs`
+  这类逐 id A/B（它们拿 `git show HEAD:` 的旧表对比），再看检查；口径见 `log/2026-12-10-context-shared.md`。
+
+改 `rolesOf` 的口径属于 AI 行为改动，`check:swing` 的 `--patch` 只能改候选分/否决，切不了角色表，所以用固定种子对比：
 
 ```bash
 npm run selfplay:bug -- --from=2400 --count=40 --out=.batch/roles-ab-new   # 新兜底
@@ -148,9 +175,6 @@ npm run selfplay:bug -- --from=2400 --count=40 --out=.batch/roles-ab-old   # 临
 40 局两侧都是 0 卡死 / 0 拒绝，暖冷胜率 18:22 与 20:20 的差异落在 ±10pp 噪声内，**不足以下强度结论**；
 要改结论必须跑成对大批量（≥200 局同种子段）或另做带开关的对比。守卫是 `_checks-core`
 「武将不会因缺定位而被当成核心」，只查兜底路径，显式登记成 `['core']` 的（如界陆逊）按人工口径豁免。
-
-「四表收一表」的下一步：让 `POSITION_ROLE_BY_ID` 也由流派派生、只保留人工覆盖，届时定位表可以作为
-可选字段而不是必填名单。
 
 ---
 

@@ -87,7 +87,18 @@ AI 只读取公开信息与自己的手牌，不读取对手暗牌。
 - `pages/LobbyPage.tsx`：选择模式、武将池、牌堆、阵营与随机种子后开本地对局
 - `pages/GeneralPickPage.tsx`：统率三军选将与部署
 - `modes/ModePickPage.tsx`：斗地主 / 欢乐成双共用的选将页；`modes/*/LandlordPickPage.tsx`、`PairPickPage.tsx` 只保留席位配置与派发映射
-- `pages/GamePage.tsx`：主对局界面（含 AI 出牌节奏切换、日志与复盘入口）
+- `pages/GamePage.tsx`：主对局界面（含 AI 出牌节奏切换、日志与复盘入口）。**派生值一律走 `pages/game/selectors.ts`**
+  （手牌排序、手牌压缩度量、弃牌缺口、可选张数上限），别在组件体里再写一份 IIFE；
+  自成一体、带自己状态的浮层放 `pages/game/panels/`（如 `arrange-panel.tsx` 的观星/罪论排列），
+  由页面只传上下文与回调。判断标准：一段 UI 的 state 只被它自己读写 → 就该是独立组件。
+- `pages/game/`：牌桌的零件层——`display-parts.tsx`（武将面板、牌面、日志高亮）、`skill-buttons.ts`（可点技能）、
+  `selectors.ts`（纯派生值）、`panels/`（浮层）、`use-*.ts`（动效/语音等副作用）、`dock/`（操作坞）
+- `pages/game/dock/`：**操作坞的响应块注册表**。一个 `ResponseType` 对应一个块文件
+  （`respond/respond-skill-tianxiang-choose.tsx` 这类），每块自己判「当前是否适用」，不适用返回 `null`；
+  页面只写一次 `<ActionDock ctx={dockCtx} />`，顺序由 `respond/index.ts` 的 `RESPOND_BLOCKS` 决定。
+  约定：块**只读** `DockCtx`（一屏的只读快照 + 回调），写操作走 `handle*` / `set*`；
+  兜底块（出牌/放弃）不维护手写排除清单，改为查 `handled-types.ts` 的 `HANDLED_RESPONSE_TYPES`——
+  **新增块时只补一行**，漏补会被 `checks/repo/_dock-registry-check.ts` 抓住。
 - `pages/HotseatGamePage.tsx`：本地对战；`pages/HotseatSplit.tsx` 把窗口分成两块分屏（跨两块屏时按屏幕边缘压到物理接缝，可拖动中间手柄微调，偏移存在 `localStorage`），两块分屏共用一份 store，选牌归属方记在 `selectionOwner` 上
 - `store/gameStore.ts`：对局状态、选牌/选目标、错误提示等
 

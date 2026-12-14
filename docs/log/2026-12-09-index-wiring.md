@@ -948,6 +948,55 @@ node .batch/p2-single-39.mjs        # 按 MAP 全仓替换（src + checks，跳�
 按「技能归属」改会改错；应该先按 `data-context-taxonomy.md` 的 9 类模板把「锚点与角色」里跨文件的
 公共字段收进白名单，再动单点字段。
 
+## 36. P2⑨ 第二批：按「写点邻域互证」批量还 335 个（613 → 278）
+
+**判据**（不接受按名字猜归属，必须是可复核的机械判据）：取该字段每个写入点的前 50 行，找出其中**唯一**出现的
+技能 id（从 `generals.ts` 的 1625 个真 id 里匹配，`baseOf` 把 `_jie_`/`_jing_`/`_mou_`/`_sp_` 变体归到基 id），
+再要求「字段名首词」与该 id 的片段互证；两个条件都满足才出候选，否则留空待人工判断。
+
+```bash
+node .batch/p2-attr.mjs          # 写点邻域 → 唯一技能 id
+node .batch/p2-attr2.mjs         # 与字段名首词互证，得 .batch/p2-attr-map.json（335 条）
+node .batch/p2-attr-apply.mjs    # 全仓替换 src / checks / shared/src（128 个文件）
+```
+
+**结果**：335 个改名前缀化，带前缀 `215 → 550`，基线 `613 → 278` 行；`RESUME_VERSION` 8 → **9**。
+
+**踩的坑：`git` 不在 node 的 PATH 上**。`execSync('git ls-files ...')` 直接报
+`'git' is not recognized`，改成 `readdirSync` 递归 walk（`src` + `checks` + `../shared/src`）才拿到文件清单。
+
+**踩的坑：并行会话覆盖写**。`GamePage.tsx` 被并行会话持续保存，第一次全仓替换后被对方版本盖回，
+`tsc` 报 13 个字段「不存在于 `PendingContext`」。补跑一次定向替换（`.batch/p2-apply-gamepage.mjs`，22 处命中）
+才收口；同时 `checks/engine/_general-probe.ts` 出现 `Cannot find name 'seat'`——`seat` 声明在逐武将循环里、
+打印却在循环外，是并行会话这半天的回归，顺手改成 `${seatArg ?? 'auto'}`。
+
+**顺手补的数据缺口**：全量检查里 `_checks-core` 报 `gongsunyuan_jie` 无定位来源、且档案表缺行——
+并行会话把界公孙渊加进了乱斗池（`generals.ts:3337` 已有定义），但四张表没跟上。按基版补两行
+（`general-archetypes.ts` 控制/减少手牌/卖血、`general-meta.ts` `['control', 'damage']`），两片转绿。
+
+**验证**：`tsc -b --force` **0 错**（当批改完时刻）；`_context-keys-check` 四条断言全绿（基线提示已变 278）；
+`_resume-check`、`_checks-skills-4`、`_checks-brawl13`、`_checks-brawl30` 全绿。
+
+**全量 `npm run check` 剩下的红都在并行会话的半成品上，逐条定位过**：
+
+- `_checks-core`：`huangfusong` / `dongbai` / `menghuo_mou` / `gaoding` 已进乱斗池，但四张表还 grep 不到。
+  定位档位要读技能文本，留给他们的批次。
+- `_checks-skills-1`：`天香弃掉所选的♥牌` / `天香直接进入转移后续选择`。探针证实与改名无关——
+  `confirmCaseXiaoqiaoTianxiang` 正常调用、`state.discard.push` 确实发生（观察到长度 0 → 1），
+  随后 `resolveXiaoqiaoTianxiangTransfer` 的 `drawCards` 进 `ensureDeck`，牌堆为空就把弃牌堆洗回牌堆
+  （`deck.ts:9 state.discard = []`），弃牌因此消失；第二条是基版小乔改成「伤害整份转移、立即结算」后
+  不再入队 `SKILL_TIANXIANG_OPTION`。两条都是天香改行为后没同步夹具。
+- `src/engine/game-actions/brawl47-skills.ts` 在 tsc 里报 5 处（`IntentRespond` 类型、额度字段等），
+  并行会话正在写的新武将包。
+
+**改名脚本要能重跑**：并行会话在我改完之后新建的 `brawl47-skills.ts` 里用的还是旧字段名，
+再套一次 `p2-attr-apply.mjs` 把 3 处 `jixuCardId` 一类拉回新名。批量改名不是一次性动作，
+合入前要再跑一遍（脚本按旧→新映射替换，天然幂等）。
+
+**剩下 278 个的性质**：绝大多数是响应链公共语义（`attackCard` / `attackerIndex` / `allowEquip` 这类跨几十个文件），
+按技能归属改必然改错。下一步只能先扩白名单（用 §30 的「响应阶段 → 字段」表判定谁是公共语义），
+剩下的才是真·单点字段。
+
 ## 相关文档
 
 - 认知成本体检（上游，§3 P2-①）：[2026-12-08-onboarding-review.md](2026-12-08-onboarding-review.md)

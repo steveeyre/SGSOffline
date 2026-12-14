@@ -7,7 +7,7 @@
 | 用户说 | 入口 | 命令（在 `client/` 下执行） |
 |--------|------|------------------------------|
 | **“跑轻量自对弈，重点发现 bug”**（含“…尤其是引起对局崩溃或卡死的 bug”） | 轻量自对弈 | `npm run selfplay:bug -- --from=2000 --count=200` |
-| **“跑自对弈，重点复盘分析发现错手，提升规则电脑水平”** | 自对弈复盘 | `npm run selfplay:review -- --from=3000 --count=4` |
+| **“跑自对弈，重点复盘分析发现错手，提升规则电脑水平”** | 自对弈复盘 | `npm run selfplay:review -- --from=3000 --count=4`（默认写 traces） |
 | **“跑武将校准自对弈 / 用自对弈校准 generals-tags”** | 标签校准 | `npm run selfplay:pair:calib -- --cycles=8 --fast` |
 | **“跑爬塔批量自对弈 / 看通关率和翻车层”** | 爬塔批量 | `npm run selfplay:roguelike -- --from=1000 --count=8` |
 
@@ -32,6 +32,8 @@ npm run selfplay:bug -- --from=2000 --count=200
 
 - 默认关闭 PIMC/推演，单局超时 30 秒；每局独立子进程，崩溃或卡死不会中断整批。
 - 200 局约 2–3 分钟；执行工具时把超时设为 ≥300000ms，避免被默认 2 分钟截断。
+- 加 `--jobs=6` 可并发（每局仍是独立进程、独立超时，`games.jsonl` 行序与 `hash` 不变）：
+  本机 16 核实测 6 局 `--jobs=3` 10 秒 vs `--jobs=1` 31 秒；单局内存约 1 GB，别超过 `--jobs=10`。
 - 每轮用新种子段（如 2000–2199，下一轮 2200–2399）；不要反复只跑旧种子。
 - 完成后**只读**：
   - `.batch/bug-*/summary.txt`
@@ -58,10 +60,13 @@ npm run check:selfplay:fast
 ## 自对弈复盘（找错手：完整搜索，重质量）
 
 ```bash
-npm run selfplay:review -- --from=3000 --count=4 --trace
+npm run selfplay:review -- --from=3000 --count=4
 ```
 
 - 默认开启完整搜索，单局可能数十秒到数分钟，默认超时 900 秒；**不要用它跑数百局**。4 局通常需要数分钟；需要更多样本时再显式加 `--count=8`。
+  （完整搜索档**别开高并发**：`--jobs=6` 实测 6/8 局在 900 秒被杀；这一档用 `--jobs=1..2`，并把 `--timeout` 提到 1200 秒以上。）
+- strength 档**默认写逐动作轨迹**（`traces/`），`--no-trace` 才关：同一批对局可以直接喂
+  `node scripts/run-engine-checks.mjs checks/engine/_value-train.ts --traces=.batch/<批次>/traces` 训练价值先验。
 - 执行工具时把超时设为 ≥600000ms；超过 10 分钟请后台运行，不要用默认 2 分钟超时。
 - 完成后**只读** `summary.txt` 中的：
   - `失误：...` 分类计数
@@ -144,6 +149,10 @@ npm run selfplay:roguelike -- --from=1000 --count=8
   变体继承、响应链重复入队。四类各有对应检查与修法，混在一起改会引入第二种不一致。
 - **同一技能一次查完。** 改某个技能的判定时，搜出它的全部使用点一起确认，
   否则会出现改完一个使用点、另一个使用点才暴露的情况。
+- **夹具不许把同一武将放进双方。** 镜像阵容（双方同名武将）会引出互激死循环——
+  双 SP鲁肃【盟谟】互顶、双刘禅互放权——并把它伪装成「技能 bug」。真实对局由
+  `localPickGeneral` 的「武将已被选走」和 `applyPointGenerals` 的 `taken` 拦住，夹具必须守同一条：
+  点将阵容统一用 `checks/harness.ts` 的 `forcedLineup()`，不要手写 `warmPicked = coolPicked`。
 - 修复记录写进根目录 `CHANGELOG.md` 的「问题修复台账」，编号唯一递增，条目含：文本依据、
   修复前现象、只读探针输出、改动位置、验证命令。
 - 技能实现改动先等作者确认；`generals.ts` 的技能文本是权威。
