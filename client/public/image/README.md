@@ -56,6 +56,9 @@
 - 文件 id 即 QS 的 id（拼音），与音频同一套：
   - 牌面 `card/<QS牌id>.jpg`，如 `slash.jpg`、`ex_nihilo.jpg`、`axe.jpg`；
     对照表见 `../audio/README.md` §3.2（音频用的是同一批 id）。
+  - 全彩版牌面另放子目录 `card/colorful_version/<牌名拼音>.jpg`（如 `sha.jpg`、`zhugeliannu.jpg`），
+    名字与 QS id 不是一套，映射在 `src/data/cardImages.ts`；语音仍按 QS id 取（`CARD_MEDIA_ID`）。
+    目前刺杀与爬塔 7 张锦囊还没有全彩版，仍走上一层的旧素材。
   - 武将相关素材用 `<武将id>`，如 `death/caocao.png` 一类。
 - 牌面插画的变体前缀：
   - `_`：变体牌（如 `_crossbow`、`_eight_diagram`、`_god_slash`）

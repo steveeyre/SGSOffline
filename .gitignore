@@ -16,6 +16,12 @@ Thumbs.db
 # 单文件版复制出来的音频目录（约 376MB；本地保留，不入库）
 /audio/
 
+# 离线发布包：npm run build:pack 的全部产物（html + generals/ image/ audio/ fonts/，约 480MB）
+# 换目录后旧的根目录产物也一并忽略，避免误提交
+/pack/
+/generals/
+/image/
+
 # ── 大体积多媒体与离线发布包（不入库，见 README「资源说明」）──
 # 音频 397MB / 图像 74MB：只保留目录说明，素材本体留在本地
 client/public/audio/*
