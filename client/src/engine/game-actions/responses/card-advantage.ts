@@ -1,5 +1,7 @@
 /** 牌差类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
+import { registerSkillResponse } from '../../skill-registry'
+import { pushPickOwnCardAsk, takePickedCardIds } from '../pick-card-ask'
 import { expCategoryName } from './shared'
 import { cardFullName } from '../../card-utils'
 import { addLog, getAttackRange } from '../../game-state'
@@ -85,11 +87,15 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         const ctx = pendingCtx(pending)
         const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+        const cnt = Math.max(1, (ctx.count as number) ?? 2)
+        // 颂词是「须弃置两张」：少一张不放行，也不允许放弃。
+        // 以前这里只丢「选中几张就弃几张」，AI 通用分支只给 1 张，于是「须弃 2 张」实际只弃 1 张。
+        const picked = cardIds.filter(id => general.hand.some(c => c.id === id)).slice(0, cnt)
+        if (action === 'decline') return { error: `【颂词】须弃置${cnt}张手牌，不能放弃` }
+        if (picked.length < cnt) return { error: `【颂词】须弃置${cnt}张手牌（已选${picked.length}张）` }
         state.pendingResponseQueue.shift()
-        if (action === 'decline') return
-        const cnt = (ctx.count as number) ?? 2
         let discarded = 0
-        for (const id of cardIds.slice(0, cnt)) {
+        for (const id of picked) {
             const res = removeCardFromHandOrEquip(state, general, id)
             if (!('error' in res)) discarded++
         }
@@ -126,9 +132,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const selfIdx = indexOfGeneral(state, general)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const drawn = drawForGeneral(state, general, 1)
-        general.hand.push(...drawn)
-        addLog(state, `【${getGeneralName(general)}】【笔伐】摸${drawn.length}张牌`)
+        // 改版后不再先摸一张牌（generals.ts：结束阶段，你可以将一张牌扣置于…）
         const cands = expAliveIdx(state, g => g !== general && (g.bifaCards?.length ?? 0) === 0)
         if (cands.length === 0) return
         state.pendingResponseQueue.unshift({
@@ -280,7 +284,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|dengzhi_sujian_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const targetIdx = data.targetIndex as number | undefined
-        const count = Math.max(0, (ctx.sujianCount as number) ?? 0)
+        const count = Math.max(0, (ctx.dengzhi_sujian_target_count as number) ?? 0)
         state.pendingResponseQueue.shift()
         const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
         if (!target?.alive || target === general) {
@@ -368,6 +372,19 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             addLog(state, `【${getGeneralName(general)}】【移荣】摸至${limit}张，手牌上限-1`)
             return
         }
+        // 弃至 limit 张：弃哪几张由本人挑（原来按 value 代弃）
+        const yrDrop = general.hand.length - limit
+        if (pushPickOwnCardAsk(state, general, {
+            skillId: 'wuxian_zu_yirong_discard',
+            skillName: '移荣',
+            description: `【移荣】选择${yrDrop}张手牌弃置（手牌数弃至${limit}张）`,
+            count: yrDrop,
+            allowEquip: false,
+        })) {
+            general.handLimitDelta = (general.handLimitDelta ?? 0) + 1
+            addLog(state, `【${getGeneralName(general)}】【移荣】选择${yrDrop}张手牌弃置至${limit}张，手牌上限+1`)
+            return
+        }
         while (general.hand.length > limit) {
             const c = lowValueCard(general)
             if (!c) break
@@ -382,7 +399,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_ACTIVATE_CONFIRM|yanghu_huaiyuan_option': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
-        const targetIdx = ctx.huaiyuanTargetIndex
+        const targetIdx = ctx.yanghu_huaiyuan_option_targetIndex
         const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
         if (!target?.alive) return
         const action = data.action as string | undefined
@@ -649,7 +666,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
                     { action: 'range', label: '攻击范围+1' },
                     { action: 'draw', label: '摸一张牌' },
                 ],
-                huaiyuanTargetIndex: targetIdx,
+                yanghu_huaiyuan_option_targetIndex: targetIdx,
             },
         })
         return
@@ -733,7 +750,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|zhongyao_zu_chengqi_victim': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const victimIdx = data.targetIndex as number | undefined
-        const holderIdx = ctx.chengqiHolderIndex as number | undefined
+        const holderIdx = ctx.zhongyao_zu_chengqi_victim_holderIndex as number | undefined
         const candidates = (ctx.candidateIndices as number[]) ?? []
         if (victimIdx === undefined || holderIdx === undefined) {
             state.pendingResponseQueue.shift()
@@ -850,7 +867,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_ACTIVATE_CONFIRM|yangxiu_zu_gaoshi_use': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
-        const cardId = ctx.gaoshiCardId as string | undefined
+        const cardId = ctx.yangxiu_zu_gaoshi_cardId as string | undefined
         state.pendingResponseQueue.shift()
         const queue = general.gaoshiPendingIds ?? []
         if (queue[0] === cardId) queue.shift()
@@ -865,7 +882,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     /** 高视：亮出的牌需要指定目标 */
     'SKILL_CHOOSE_TARGET|yangxiu_zu_gaoshi_target': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
-        const cardId = ctx.gaoshiCardId as string | undefined
+        const cardId = ctx.yangxiu_zu_gaoshi_cardId as string | undefined
         const targetIdx = data.targetIndex as number | undefined
         state.pendingResponseQueue.shift()
         if (cardId !== undefined && targetIdx !== undefined) {
@@ -961,3 +978,18 @@ export function triggerBifaTurnStart(state: GameState, general: GeneralInstance)
     addLog(state, `【${getGeneralName(general)}】的【笔伐】牌生效：${cardFullName(card)}`)
     return true
 }
+
+// 移荣的「弃至 X 张」落地：牌由本人自选
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'wuxian_zu_yirong_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data, false)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const moved: Card[] = []
+    for (const id of picked.ids) {
+        const at = general.hand.findIndex((c) => c.id === id)
+        if (at < 0) continue
+        moved.push(...general.hand.splice(at, 1))
+    }
+    state.discard.push(...moved)
+    addLog(state, `【${getGeneralName(general)}】【移荣】弃置${moved.map(c => cardFullName(c)).join('、')}至手牌上限`)
+}) as ResponseHandler)

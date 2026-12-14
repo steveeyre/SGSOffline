@@ -25,6 +25,9 @@ jobs:
         run: node scripts/run-engine-checks.mjs checks/engine/_audit.ts --fingerprint --games 6
       - name: 自对弈性能预算
         run: npm run budget:perf
+      - name: 流畅度预算（全搜索下的单次冻结）
+        # CI 机器比开发机慢，阈值按 1.7× 放宽；本地用默认值（npm run budget:smooth）
+        run: npm run budget:smooth -- --slow=25000 --max=45000 --blocks=30
       - name: 构建离线单文件
         run: npm run build:standalone
       - name: 产物体积预算

@@ -12,6 +12,7 @@ import { focusMargin } from './ai-taunt'
 import { declineOf, surplusWeightOf, type DeclinedKind } from './public-events'
 import { SURPLUS_BOOST } from './hand-tendency'
 import { generalHasSkill as hasSkill } from './skill-state'
+import { experimentOn, noteExperiment } from './ai-variant'
 import { slashDamageBonus } from './general-playbook'
 import { isBlackCard, isRedCard, isSlashCard } from './card-utils'
 
@@ -325,6 +326,9 @@ export interface HandGuess {
  */
 const EVIDENCE_KINDS: ReadonlySet<DeclinedKind> = new Set<DeclinedKind>(['dodge', 'slash', 'peach', 'negate'])
 
+/** 跨回合的旧证据按轮减半；超过 3 轮不再使用（摸过两轮牌，旧观察已经说明不了什么） */
+const DECLINE_ROUND_DECAY = 0.5
+
 /**
  * 猜一名角色的手牌：明牌固定，未知部分按剩余牌池密度 × 武将留牌倾向（牌型 × 花色）折算。
  *
@@ -366,15 +370,26 @@ export function guessHand(state: GameState, playerId: string, generalIndex: numb
     const knownCountOf = (kind: keyof typeof KEY_CARD_COUNTS): number =>
         known.filter((c) => kindOfName(actualName(c)) === kind).length
 
-    // 公开的“没出牌”观察：只在该回合内、且此后手牌没有变多时折减。
-    // 手牌变多说明又进过新牌，这类牌可能已经补回来了，证据自动作废。
+    // 公开的“没出牌”观察：同回合内有效（此后手牌变多说明补过新牌，证据作废）；
+    // 跨回合则按轮衰减：他没摸到这类牌这件事不会隔一轮就变假，只是可信度减半。
     const roundNumber = state.roundState?.roundNumber ?? 0
     const declineFactor = (kind: keyof typeof KEY_CARD_COUNTS): number => {
         if (unknown <= 0) return 1
         if (!EVIDENCE_KINDS.has(kind as DeclinedKind)) return 1
         const evidence = declineOf(state, generalIndex, kind as DeclinedKind)
-        if (!evidence || evidence.round !== roundNumber || size > evidence.handSize) return 1
-        return Math.max(0.05, 1 - evidence.weight)
+        if (!evidence) return 1
+        const age = roundNumber - evidence.round
+        if (age < 0 || age > 3) return 1
+        if (age === 0) {
+            if (size > evidence.handSize) return 1
+            return Math.max(0.05, 1 - evidence.weight)
+        }
+        // 跨回合沿用旧证据是实验项（`evidence_decay`，默认关）：默认口径仍是「隔一轮就作废」
+        if (!experimentOn(state.players[playerId]?.faction, 'evidence_decay')) return 1
+        const retained = size > 0 ? Math.min(1, evidence.handSize / size) : 0
+        if (retained <= 0) return 1
+        noteExperiment('evidence_decay')
+        return Math.max(0.05, 1 - evidence.weight * Math.pow(DECLINE_ROUND_DECAY, age) * retained)
     }
     /** 弃牌阶段超量弃置：他被迫弃掉过这类牌 ⇒ 手里大概率还有 */
     const surplusFactor = (kind: keyof typeof KEY_CARD_COUNTS): number => {
@@ -662,8 +677,12 @@ export function predictEnemyTurn(
     const reachesCommander = !!commander &&
         getAttackRange(g, commander, state.generals).inRange
     const has = (id: string) => hasSkill(g, id)
-    // 诸葛连弩默认不限次数（按 99 估算）；开启“限五次”规则时按 5 张；咆哮同样不限；否则 1 张
-    const slashCap = crossbow ? (state.skillLimitRule === 'limited' ? 5 : 99) : paoxiao ? 99 : 1
+    // 诸葛连弩默认不限次数（按 99 估算）；开启“限五次”规则时按 5 张；咆哮同样不限；否则 1 张。
+    // 加强版连弩是「上限改为体力上限」的锁定技，遇到咆哮这类无限制技能时不生效。
+    const unlimitedCap = state.skillLimitRule === 'limited' ? 5 : 99
+    const slashCap = paoxiao ? unlimitedCap
+        : crossbow ? (state.weaponEnhance === true ? Math.max(1, g.maxHp) : unlimitedCap)
+        : 1
     let slashAttempts = reachesCommander ? Math.min(guess.expected.slash, slashCap) : 0
     // 侵陵/长标：任意手牌当杀；长标不受距离限制
     if (g.hand.length > 0 &&

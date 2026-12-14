@@ -323,7 +323,7 @@ export function settleJiewuShow(
             skillId: 'yangxiu_zu_jiewu_top',
             skillName: '捷悟',
             description: `将【${getGeneralName(rich)}】的一张手牌置于牌堆顶`,
-            jiewuRichIndex: richIdx,
+            yangxiu_zu_jiewu_top_richIndex: richIdx,
             candidateCardIds: rich.hand.map(c => c.id),
         },
     })

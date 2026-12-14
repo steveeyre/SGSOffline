@@ -239,7 +239,7 @@ registerSkillOption(DENGFENG, (state, general, pending, action) => {
             skillName: '登锋',
             description: '选择一名其他角色',
             candidateIndices: candidates,
-            dengfengMode: action,
+            zhangliao_mou_dengfeng_mode: action,
         },
     })
 })
@@ -264,7 +264,7 @@ function pushDengfengPick(
             mode: 'dengfeng',
             candidateCardIds: equipIds,
             zhangliao_mou_dengfeng_equipIds: equipIds,
-            dengfengTargetIndex: targetIdx,
+            zhangliao_mou_dengfeng_targetIndex: targetIdx,
             zhangliao_mou_dengfeng_backshui: backshui,
         },
     })
@@ -273,7 +273,7 @@ function pushDengfengPick(
 const resolveDengfengTarget: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const mode = String(ctx.dengfengMode ?? '')
+    const mode = String(ctx.zhangliao_mou_dengfeng_mode ?? '')
     const targetIdx = data.targetIndex ?? (data.targetIndices ?? [])[0]
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target?.alive) {
@@ -311,7 +311,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${DENGFENG}_target`, re
 const pickDengfengEquip: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const targetIdx = ctx.dengfengTargetIndex
+    const targetIdx = ctx.zhangliao_mou_dengfeng_targetIndex
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!target?.alive) {
         deps.continueFromPrepPhase(state)

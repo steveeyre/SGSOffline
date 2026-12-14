@@ -2,7 +2,7 @@
  * 夏侯荣 · 奋剑。
  *
  * 覆盖：定义与池成员；【决斗】分支只能指向其他角色、发动后不弃牌即视为使用一张【决斗】
- * 且令自己本回合受到的伤害+1、同回合不能再用；目标因帷幕 / 空城被拒时不算发动（代价撤回）；
+ * 且令自己本回合受到的伤害+1、同回合不能再用；帷幕拦不住无色【决斗】（目标因空城等被拒时仍不算发动）；
  * 回合推进后两条分支各自恢复；【桃】分支在其他角色濒死时询问、确认后回复 1 点体力并撤回濒死询问、
  * 同回合不能再用，自己濒死时不会问自己。
  */
@@ -98,19 +98,22 @@ const setup = () => {
     check('奋剑：回合推进后伤害不再+1', xr.hp === hpAfter - 1, `${hpAfter} -> ${xr.hp}`)
 }
 
-// ── ⑤：目标被帷幕 / 空城挡住时不算发动 ─────────────────
+// ── ⑤：帷幕拦不住无色【决斗】（原文「你视为使用之」⇒ 凭空视为使用，无色）──
 {
-    const s: any = build(['jiaxu', 'huatuo', 'sunquan'], ['xiahourong', 'zhenji', 'guojia'])
+    // 己方（humanIds）在 3..5，对手（aiIds）在 0..2：发动者必须是 3 号位的夏侯荣
+    const s: any = build(['xiahourong', 'huatuo', 'sunquan'], ['jiaxu', 'zhenji', 'guojia'])
     const xr = s.generals[3]
     s.activeGeneralIndex = 3
     s.turnSerial = 23
     s.turnPhase = TurnPhase.ACTION
     s.pendingResponseQueue = []
-    const blocked = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xiahourong_fenjian', targetIndices: [0] } as any)
-    check('奋剑【决斗】：帷幕角色不能被黑色【决斗】指定', !!(blocked && 'error' in blocked), blocked)
-    check('奋剑【决斗】：被帷幕拒绝时不挂代价',
-        xr.fenjianPenaltyTurn === undefined && xr.fenjianDuelTurn === undefined,
+    const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xiahourong_fenjian', targetIndices: [0] } as any)
+    check('奋剑【决斗】：帷幕角色也能被无色【决斗】指定', !(res && 'error' in res), res)
+    check('奋剑【决斗】：对帷幕发动照常挂代价',
+        xr.fenjianPenaltyTurn === 23 && xr.fenjianDuelTurn === 23,
         `${xr.fenjianDuelTurn}/${xr.fenjianPenaltyTurn}`)
+    negateWindowTimeout(s)
+    check('奋剑【决斗】：对帷幕也生成了【决斗】询问', !!findDuel(s), queue(s))
 }
 
 // ── ⑥：桃分支——其他角色濒死时询问 ─────────────────────

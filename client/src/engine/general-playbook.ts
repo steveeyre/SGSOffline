@@ -8,7 +8,7 @@
  * 已登记：奇才（拆牌目标过滤）、杀伤害加成来源、青囊（主动治疗）、拆牌位选择、
  * 断粮（合法目标）、解烦（目标阵营）、崩坏与将驰（选项取舍）、胆守（牌差取舍）。
  */
-import { BasicCardName, Card, EquipSlot, EquipmentCardName, Faction, GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
+import { BasicCardName, Card, CardSuit, EquipSlot, EquipmentCardName, Faction, GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
 import { hasSkillOf } from './ai-synergy'
 
 export type GeneralView = GameState['generals'][number]
@@ -35,7 +35,7 @@ export function equipSlotIsStealable(g: GeneralView, slot: EquipSlot): boolean {
 
 /** 该武将装备区里所有可被对手拆/顺的牌位（按武器→防具→坐骑顺序） */
 export function stealableEquipSlots(g: GeneralView): EquipSlot[] {
-    return [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE]
+    return [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE]
         .filter((slot) => !!g.equip[slot] && equipSlotIsStealable(g, slot))
 }
 
@@ -314,14 +314,13 @@ export function jinjiuTurnsWineIntoSlash(general: GeneralView): boolean {
 }
 
 /**
- * 矫诏（界郭皇后）：被声明的牌仍留在手里，但只能通过矫诏本身打出。
+ * 矫诏（司马懿-竞）：被声明的牌仍留在手里，但只能通过矫诏本身打出。
  *
  * 引擎在 handleUseCardImpl 里对 jiaozhaoCardId 命中的牌先做矫诏分支，
  * 且该分支拒绝以自己为目标。若 AI 的常规出牌表把这牌当装备/锦囊打，
  * 就会撞上「【矫诏】不能指定自己为目标」而整张作废（自对弈 80 局 13 次）。
  */
-export function isJiaozhaoSealed(general: GeneralView, cardId: string): boolean {
-    return !!general.jiaozhaoAs && general.jiaozhaoCardId === cardId
+export function isJiaozhaoSealed(general: GeneralView, cardId: string): boolean {    return !!general.jiaozhaoAs && general.jiaozhaoCardId === cardId
 }
 
 /**
@@ -347,5 +346,80 @@ export function juzhanForbiddenIndex(state: GameState, general: GeneralView): nu
     if (general.forbiddenTargetIndex === undefined) return undefined
     if (general.forbiddenTargetTurn !== state.activeGeneralIndex) return undefined
     return general.forbiddenTargetIndex
+}
+
+/**
+ * 刚鲠（势田丰）：交出哪两张、能不能交。
+ *
+ * 牌只是从自己手里挪到队友手里，团队总数不变，所以**不需要是废牌**——
+ * 旧口径只肯给 keepValue < 60 的牌，3 血武将常常一张都拿不出来，整局零触发。
+ * 真正要守的两条：
+ *   1. 交完以后回合结束时该队友仍要是「手牌数全场最多」，否则结算会变成弃他一张；
+ *   2. 桃 / 闪 / 无懈这类关键牌（keepValue ≥ 80）不交，避免把一个战力点白送出去。
+ */
+export function ganggengPayCards(
+    hand: readonly Card[],
+    keepOf: (card: Card) => number,
+    allyHandCount: number,
+    topHandCount: number,
+): Card[] | null {
+    if (hand.length < 2) return null
+    if (allyHandCount + 2 < topHandCount) return null
+    const pay = [...hand].sort((a, b) => keepOf(a) - keepOf(b)).slice(0, 2)
+    if (pay.length < 2) return null
+    return pay.some((card) => keepOf(card) >= 80) ? null : pay
+}
+
+/**
+ * 纠思（刘衿刘佩）：翻面换一张【杀】该打谁——**只有手里本来没有杀时才值得翻**。
+ *
+ * 翻面等于放弃下一个回合，成本极高。既然手上有杀时正常出牌就能做到同一件事，
+ * 那纠思的唯一价值就是「没有杀，却差这一刀」。旧条件只要求距离内有 1 血敌人，
+ * 于是同一次决策里真【杀】以更高分排在前面，纠思永远选不中（探针整局零触发）。
+ *
+ * 返回该打的敌人下标；没有值得翻的目标时返回 undefined。
+ */
+export function jiusiSlashTarget(
+    foes: readonly { index: number; hp: number }[],
+    slashDamage: number,
+    handHasSlash: boolean,
+): number | undefined {
+    if (handHasSlash || slashDamage <= 0) return undefined
+    const lethal = foes.filter((foe) => foe.hp > 0 && foe.hp <= slashDamage)
+        .sort((a, b) => a.hp - b.hp)
+    return lethal[0]?.index
+}
+
+/** 牌的红黑（秉壹 / 慎行 只看颜色，不看花色点数） */
+function isRedSuitOf(card: Card): boolean {
+    return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+}
+
+/**
+ * 慎行（顾雍 / 界顾雍）弃哪两张：弃两张摸一张本身是 **净亏一张**，唯一的正收益是把
+ * 「剩余手牌变成同色」交给秉壹（界秉壹：弃置后手牌同色 → 你与至多手牌数名角色各摸一张）。
+ *
+ * 所以这里只回答一个问题：**弃掉哪两张能让剩下的手牌同色**（且不为空）。
+ * 手牌本来同色 ⇒ 弃最便宜的两张（由调用方按 keepValue 排序后传入）。
+ * 混色时只有「异色牌不超过两张」才救得回来：先弃光异色，再用同色废牌补足两张。
+ *
+ * 返回 null 表示这手牌救不回同色——那就不要发动慎行（净亏一张换不来秉壹）。
+ */
+export function shenxingComboPay(hand: readonly Card[]): Card[] | null {
+    if (hand.length < 3) return null
+    const reds = hand.filter(isRedSuitOf)
+    const blacks = hand.filter((card) => !isRedSuitOf(card))
+    for (const [keepColor, dropColor] of [[reds, blacks], [blacks, reds]] as const) {
+        // 弃掉异色后必须还剩至少一张同色牌，秉壹才有手牌可展示
+        if (dropColor.length > 2) continue
+        if (keepColor.length < 1) continue
+        const paid = [...dropColor]
+        // 异色不足两张时用同色牌补足；补足后仍要留至少一张
+        const spare = keepColor.length - (2 - paid.length)
+        if (spare < 1) continue
+        paid.push(...keepColor.slice(0, 2 - paid.length))
+        return paid
+    }
+    return null
 }
 

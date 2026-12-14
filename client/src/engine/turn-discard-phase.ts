@@ -1,7 +1,7 @@
 /**
  * 弃牌阶段：进入/跳过判断、弃牌结算、弃牌后的收尾与续接。
  *
- * 从 turn-manager.ts 搬出。这一块与回合推进主干只有两个交接点
+ * 这一块与回合推进主干只有两个交接点
  * （`finishTurn` 与本文件的 `enterDiscardPhaseOrSkip`），其余是弃牌阶段内部的
  * 询问与收尾；结算原语大多定义在 game-actions/index.ts，由 initTurnDiscardPhase 注入。
  */
@@ -17,6 +17,7 @@ import {
 import { addLog, getActiveGeneral, getHandLimit, isSlashLikeCard, maybeChunlaoPickup } from './game-state'
 import { noteDiscardPhaseCards } from './general-metrics'
 import { drawCards } from './deck'
+import { maybeKuizhuPhaseEnd } from './game-actions/sunliang-jie-skills'
 import { tryMifangTanduo } from './game-actions/mifang-skills'
 import { jinfanCandidateCards, placeJinfanCards, syncJinfanLing } from './game-actions/xingganning-skills'
 import { cardFullName } from './card-utils'
@@ -32,10 +33,14 @@ import { noteYanyuSlashLost } from './game-actions/caoying-skills'
 import { sweepXujingEjianLoss, triggerBinglueDiscard, triggerZhangxingcaiShenxian } from './game-actions/zhanghe-xing-skills'
 import { duduanAtBoundary } from './turn-duduan'
 import { maybeShuomengPhaseEnd } from './shuomeng'
+import { maybePianchongPhaseEnd } from './pianchong'
 import { luyushengRunweiApply } from './game-actions/buzhi-skills'
 import { maybeMenghuoJieZaiqi } from './game-actions/weizi-skills'
 import { maybeLvmengSpKeji } from './game-actions/sunquan-sp-skills'
 import { maybeWangjunChengliu } from './game-actions/zhangni-skills'
+import { maybeXiamingEnd } from './game-actions/liubian-skills'
+import { maybeZhaoguMirrorEnd } from './game-actions/treasures'
+import { maybeZongshiDiscard } from './game-actions/liubiao-skills'
 import { registerSkillResponse, type ResponseHandler } from './skill-registry'
 
 export interface TurnDiscardPhaseDeps {
@@ -138,9 +143,13 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
         return
     }
     if (state.pendingResponseQueue.length > 0) return
+    // 辖命（刘辩）：出牌阶段结束时可交给一名其他角色一张手牌
+    if (maybeXiamingEnd(state, general)) return
     // 屯储（李丰）：出牌阶段结束时，可将任意张手牌置于武将牌上称为“粮”
     triggerTunchu(state, general)
     if (state.pendingResponseQueue.length > 0) return
+    // 照骨镜（宝物）：出牌阶段结束时，可展示一张基本牌或普通锦囊牌，然后视为使用之
+    if (maybeZhaoguMirrorEnd(state, general)) return
     // 匡弼（界孙登）：出牌阶段结束时，把剩余“匡弼”牌归还原角色
     maybeKuangbiEnd(state, general)
     // 牙镰（谋祝融）：出牌阶段结束时结算
@@ -433,6 +442,8 @@ export function proceedAfterShuomeng(state: GameState): void {
 export function enterDiscardPhase(state: GameState, general: GeneralInstance): void {
     state.turnPhase = TurnPhase.DISCARD
     general.discardedHandThisPhase = 0
+    // 宗室（刘表）：本阶段的效果改为重铸一张牌（不按手牌上限弃牌）
+    if (maybeZongshiDiscard(state, general)) return
     // ☆庸肆②（李严）：弃牌阶段开始时弃置X张牌（X为场上势力数），结算后回到本函数
     if (triggerYongsiDiscard(state, general)) return
     // 润微 / 锦帆：弃牌阶段开始时的可选技能，先询问；确认后由 resumeDiscardPhase 续接
@@ -825,8 +836,10 @@ export function finishDiscardPhaseTail(state: GameState): void {
     if (!general) return
     // 旋风等技能的询问尚未结算时，先等玩家响应
     if (state.pendingResponseQueue.length > 0) return
-    // 说盟（孙乾）：弃牌阶段结束的检查点
-    if (maybeShuomengPhaseEnd(state, 'discard')) return
+    // 说盟（孙乾）/ 偏宠（闪郭照）：弃牌阶段结束的检查点
+    if (maybePianchongPhaseEnd(state, 'discard') || maybeShuomengPhaseEnd(state, 'discard')) return
+    // 溃诛（界孙亮）：本阶段有牌不因使用进入弃牌堆时询问
+    if (maybeKuizhuPhaseEnd(state, general)) return
     // 叛侵（SP孟获）：弃牌阶段结束时，可将本阶段弃置的牌当【南蛮入侵】使用
     if (general.panqinOwned && (general.panqinDiscardIds?.length ?? 0) > 0
         && general.panqinPhaseKey === 'discard' && general.panqinAskedPhase !== 'discard') {
@@ -904,7 +917,7 @@ export function maybeQiaobian(
             skillId: 'zhanghe_qiaobian',
             skillName: '巧变',
             description: `弃置一张手牌，跳过${label}阶段${reward}`,
-            qiaobianPhase: phase,
+            zhanghe_qiaobian_phase: phase,
             ...extra,
         },
     })

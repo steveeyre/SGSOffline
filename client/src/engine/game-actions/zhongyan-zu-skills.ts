@@ -63,6 +63,7 @@ import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     currentRound,
+    drinkVirtualWine,
     findCardAnywhere,
     hasSkill,
     indexOfGeneral,
@@ -401,7 +402,7 @@ function beginGuanguUse(
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, GUANGU, ((state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
-    const kind = (ctx.guanguKind as string | undefined) ?? 'deck'
+    const kind = (ctx.zhongyan_zu_guangu_kind as string | undefined) ?? 'deck'
     const sourceIdx = (ctx.zhongyan_zu_guangu_sourceIndex as number | undefined) ?? -1
     const viewedIds = (ctx.zhongyan_zu_guangu_viewedIds as string[] | undefined) ?? []
     // decline 是合法答案；给了 id 却找不到牌才报错，且报错前不弹队列（否则这次询问直接消失）
@@ -473,7 +474,7 @@ function pushGuanguPick(
             skillId: GUANGU, skillName: '观骨',
             description: `观看${where}，可使用其中一张牌`,
             count: 1, mode: 'guangu', candidateCardIds: usable.map(c => c.id),
-            guanguKind: kind, zhongyan_zu_guangu_sourceIndex: sourceIdx,
+            zhongyan_zu_guangu_kind: kind, zhongyan_zu_guangu_sourceIndex: sourceIdx,
             zhongyan_zu_guangu_viewedIds: viewed.map(c => c.id),
         },
     })
@@ -513,7 +514,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_holder`, ((st
     state.pendingResponseQueue.shift()
     deps.askChooseTarget(state, general, `${GUANGU}_use`, '观骨',
         '选择【借刀杀人】中被攻击的角色', victims,
-        { ...restore, zhongyan_zu_guangu_useCardId: card.id, guanguHolderIndex: holderIdx })
+        { ...restore, zhongyan_zu_guangu_useCardId: card.id, zhongyan_zu_guangu_holderIndex: holderIdx })
     return
 }) as ResponseHandler)
 
@@ -545,7 +546,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_use`, ((state
         return { error: multi ? `至多选择${maxPicks}名角色` : '请选择一名目标' }
     }
     state.pendingResponseQueue.shift()
-    const holderIdx = ctx.guanguHolderIndex as number | undefined
+    const holderIdx = ctx.zhongyan_zu_guangu_holderIndex as number | undefined
     guanguDispatch(state, general, card,
         holderIdx !== undefined ? [holderIdx, picked[0]] : picked, restore)
     // 内联的用牌询问（集智等）可能挂起，此时这张牌已离开手牌，无需复位
@@ -662,7 +663,12 @@ function useBixinCards(state: GameState, general: GeneralInstance, basic: string
         return
     }
     if (basic === BasicCardName.WINE) {
-        general.wineDrunk = true
+        if (!drinkVirtualWine(state, general)) {
+            general.hand.push(...cards)
+            state.discard = state.discard.filter(c => !cards.some(x => x.id === c.id))
+            addLog(state, `【${name}】【笔心】本回合已使用过【酒】，无法再当【酒】使用`)
+            return
+        }
         addLog(state, `【${name}】【笔心】将${cards.length}张牌当【酒】使用`)
         return
     }

@@ -9,7 +9,9 @@ import { getGeneralById } from '../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, loseHp, performSkillJudge, triggerJueTu } from '../../src/engine/game-actions'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { finishTurn, handleDiscard, handleEndTurn, runTurnStart, enterDiscardPhaseOrSkip, beginActionPhase } from '../../src/engine/turn-manager'
-import { generalHasSkill } from '../../src/engine/skill-state'
+import { processNextJudge } from '../../src/engine/turn-judge-phase'
+import { currentPhaseKey } from '../../src/engine/game-actions/base'
+import { generalHasSkill, skillBlockedReason } from '../../src/engine/skill-state'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
 import { aiAct, aiRespond, keepValueInContext } from '../../src/engine/local-ai'
 import { atLeastOneChance, expectedSlashes, KEY_CARD_COUNTS } from '../../src/engine/deck-meta'
@@ -533,6 +535,137 @@ console.log('[戮连]')
     }
 }
 
+console.log('[作威与自固（孙綝）]')
+{
+    // 孙綝：4 血，装 3 张装备；「手牌数」按使用这张牌之前的张数算（使用牌时此牌已离开手牌）
+    const make = (seed: number) => {
+        const s = build(['sunchen', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], seed)
+        const sc = s.generals[3]
+        s.activeGeneralIndex = 3
+        s.activePlayerFaction = Faction.WARM
+        s.turnPhase = TurnPhase.ACTION
+        s.turnSerial = 51
+        s.deck = Array.from({ length: 8 }, (_, i) => card('zwd' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
+        sc.equip.weapon = card('zw-w', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5, CardCategory.EQUIPMENT,
+            { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
+        sc.equip.armor = card('zw-a', EquipmentCardName.NIOH_SHIELD, CardSuit.CLUB, 2, CardCategory.EQUIPMENT,
+            { equipSlot: EquipSlot.ARMOR })
+        sc.equip.plus_horse = card('zw-h', EquipmentCardName.PLUS_HORSE, CardSuit.CLUB, 5, CardCategory.EQUIPMENT,
+            { equipSlot: EquipSlot.PLUS_HORSE })
+        return { s, sc }
+    }
+    // ① 手牌数 == 装备区牌数（4 张手牌，用掉 1 张后为 3 == 3）→ 直伤
+    {
+        const { s, sc } = make(131)
+        sc.hp = sc.maxHp - 1
+        sc.hand = [
+            card('zw1', BasicCardName.WINE, CardSuit.SPADE, 3),
+            card('zw2', BasicCardName.PEACH, CardSuit.HEART, 3),
+            card('zw3', BasicCardName.PEACH, CardSuit.HEART, 4),
+            card('zw4', BasicCardName.PEACH, CardSuit.HEART, 5),
+        ]
+        handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'zw1' } as any)
+        check('作威：手牌数等于装备区牌数时询问1点直伤', !!findPending(s, 'sunchen_zuowei'), queue(s))
+    }
+    // ② 手牌数 > 装备区牌数（5 张手牌，用掉 1 张后为 4 > 3）→ 此牌不能被响应，连【无懈可击】都不该问
+    {
+        const { s, sc } = make(132)
+        sc.hand = [
+            card('zwc', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK, { trickType: 'instant' }),
+            card('zw5', BasicCardName.PEACH, CardSuit.HEART, 6),
+            card('zw6', BasicCardName.PEACH, CardSuit.HEART, 7),
+            card('zw7', BasicCardName.PEACH, CardSuit.HEART, 8),
+            card('zw8', BasicCardName.PEACH, CardSuit.HEART, 9),
+        ]
+        const res = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'zwc' } as any)
+        check('作威：手牌数大于装备区牌数时不开无懈可击窗口',
+            !(res && 'error' in res) && !s.negateWindow && s.pendingResponseQueue.length === 0,
+            `${res}/${!!s.negateWindow}/${queue(s)}`)
+        check('作威：不能被响应 —— 【无中生有】无人可无懈，当场摸两张',
+            sc.hand.length === 6 && sc.hand.some((c: any) => c.id === 'zwd0') && sc.hand.some((c: any) => c.id === 'zwd1'),
+            sc.hand.map((c: any) => c.id))
+    }
+    // ③ 手牌数 < 装备区牌数（2 张手牌，用掉 1 张后为 1 < 3）→ 摸两张，本回合不再发动此项
+    {
+        const { s, sc } = make(133)
+        sc.hp = sc.maxHp - 1
+        sc.hand = [
+            card('zw9', BasicCardName.WINE, CardSuit.SPADE, 3),
+            card('zw10', BasicCardName.PEACH, CardSuit.HEART, 3),
+        ]
+        handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'zw9' } as any)
+        check('作威：手牌数小于装备区牌数时摸两张',
+            sc.hand.length === 3 && sc.zuoweiDrawTurn === s.turnSerial,
+            `${sc.hand.map((c: any) => c.id)}/${sc.zuoweiDrawTurn}`)
+    }
+    // ④ 自固：出牌阶段限一次，发动后按钮要灰（引擎侧判定与按钮共用 skillBlockedReason）
+    {
+        const s = build(['sunchen', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 134)
+        const sc = s.generals[3]
+        const mate = s.generals[4]
+        s.activeGeneralIndex = 3
+        s.activePlayerFaction = Faction.WARM
+        s.turnPhase = TurnPhase.ACTION
+        s.turnSerial = 52
+        s.deck = [card('zgd1', BasicCardName.PEACH, CardSuit.CLUB, 5)]
+        sc.hand = [card('zg1', BasicCardName.PEACH, CardSuit.HEART, 3)]
+        mate.equip.armor = card('zg-armor', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+        check('自固：发动前没有「已发动」判定',
+            skillBlockedReason(sc, 'sunchen_zigu', { turnSerial: s.turnSerial }) === undefined,
+            skillBlockedReason(sc, 'sunchen_zigu', { turnSerial: s.turnSerial }))
+        const zgRes = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'sunchen_zigu', targetIndices: [4], cardIds: ['zg1'] } as any)
+        check('自固可以发动', !(zgRes && 'error' in zgRes), zgRes)
+        check('自固：发动后按钮应判定「本回合已发动」',
+            skillBlockedReason(sc, 'sunchen_zigu', { turnSerial: s.turnSerial }) === '本回合【自固】已发动',
+            skillBlockedReason(sc, 'sunchen_zigu', { turnSerial: s.turnSerial }))
+    }
+    // ⑤ 强峙（郑浑）：同一类缺口——只有 qiangzhiTurn 标记，按钮不灰
+    {
+        const s = build(['zhenghun', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 135)
+        const zh = s.generals[3]
+        s.turnSerial = 53
+        zh.qiangzhiTurn = s.turnSerial
+        check('强峙：发动后按钮应判定「本回合已发动」',
+            skillBlockedReason(zh, 'zhenghun_qiangzhi', { turnSerial: s.turnSerial }) === '本回合【强峙】已发动',
+            skillBlockedReason(zh, 'zhenghun_qiangzhi', { turnSerial: s.turnSerial }))
+    }
+    // ⑥ 其余「限次主动技」的同源缺口：结算只写自己的计数 / 阶段键，按钮读不到
+    {
+        const cases: Array<[string, string, (key: string) => Record<string, unknown>, string]> = [
+            ['wuxian_zu', 'wuxian_zu_yirong', () => ({ yirongUsesPhase: 2 }), '本阶段【移荣】已发动两次'],
+            ['zhangliao_shan', 'zhangliao_shan_zhengbing', () => ({ zhengbinCount: 3 }), '本阶段【整兵】已发动三次'],
+            ['yanghu', 'yanghu_chongxin', (key) => ({ chongxinPhaseKey: key }), '本阶段【崇信】已发动'],
+            ['tianfeng_shi', 'tianfeng_shi_ganggeng', (key) => ({ ganggengPhaseKey: key }), '本阶段【刚鲠】已发动'],
+            ['lvmeng_mou', 'lvmeng_mou_keji', (key) => ({ kejiDiscardPhase: key, kejiHpPhase: key }),
+                '本阶段【克己】两项均已发动'],
+        ]
+        for (const [generalId, skillId, marks, want] of cases) {
+            const s = build([generalId, 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 137)
+            s.turnSerial = 54
+            s.turnPhase = TurnPhase.ACTION
+            const phaseKey = currentPhaseKey(s)
+            const g = s.generals[3]
+            Object.assign(g, marks(phaseKey))
+            if (skillId === 'lvmeng_mou_keji') g.hand = []
+            const got = skillBlockedReason(g, skillId, { turnSerial: s.turnSerial, phaseKey })
+            check(`${skillId}：用满后应判定「${want}」`, got === want, got)
+        }
+    }
+    // ⑦ 不能被响应也管延时锦囊：判定阶段同样不该问无懈可击
+    {
+        const { s } = make(136)
+        const foe = s.generals[0]
+        const lc = card('zw-lc', TrickCardName.OVERINDULGENCE, CardSuit.CLUB, 6, CardCategory.TRICK, { trickType: 'delayed' })
+        lc.unavoidable = true
+        foe.judgeZone = [lc]
+        s.deck = [card('zw-judge', BasicCardName.ATTACK, CardSuit.SPADE, 2)]
+        processNextJudge(s, foe, [lc], 0, false, false)
+        check('作威：延时锦囊判定前不开无懈可击询问', !s.negateWindow,
+            `${!!s.negateWindow}/${queue(s)}`)
+    }
+}
+
 console.log('[纵玄]')
 {
     const s = build(['yufan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 73)
@@ -806,7 +939,7 @@ console.log('[英魂]')
     s.deck = Array.from({ length: 12 }, (_, i) => card('yh' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
     runTurnStart(s)
     const ask = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_YINGHUN_CHOOSE)
-    check('已受伤的孙坚准备阶段询问英魂', !!ask && pendingCtx(ask).lostHp === 2, queue(s))
+    check('已受伤的孙坚准备阶段询问英魂', !!ask && pendingCtx(ask).sunjian_yinghun_lostHp === 2, queue(s))
     if (ask) {
         s.pendingResponseQueue = [ask]
         const victim = s.generals[1]
@@ -883,7 +1016,7 @@ console.log('[乱武：确认前点好出杀目标]')
     const pidFor = (idx: number) => s.generals[idx].playerId
     const firstAsk = s.pendingResponseQueue[0]
     const askCtx = pendingCtx(firstAsk)
-    const nearest = (askCtx.nearestIndices as number[]) ?? []
+    const nearest = (askCtx.jiaxu_luanwu_nearestIndices as number[]) ?? []
     check('乱武：询问声明可先选目标', askCtx.targetSelectOnRespond === true && nearest.length > 1,
         { select: askCtx.targetSelectOnRespond, nearest })
     const pickedIdx = nearest[0]
@@ -1381,7 +1514,7 @@ console.log('[诱敌：目标由周鲂指定]')
     check('诱敌不能指定自己', !!ydSelfRes && 'error' in ydSelfRes, ydSelfRes)
 }
 
-console.log('[断肠：由蔡文姬指定角色]')
+console.log('[断肠：蔡文姬二选一，目标锁定击杀者]')
 {
     const s = build(['caiwenji_jie', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 331)
     const cw = s.generals[3]
@@ -1392,20 +1525,42 @@ console.log('[断肠：由蔡文姬指定角色]')
         context: { dyingGeneralIndex: 3, attackerGeneralIndex: 0, remainingAskers: [], neededHp: 1, dyingFromDamage: true },
     }]
     handleRespond(s, AI_PLAYER_ID, { action: 'decline' } as any)
-    const dcAsk = findPending(s, 'caiwenji_jie_duanchang_target')
-    check('断肠：阵亡时由蔡文姬指定角色（而不是自动选最强者）',
-        dcAsk?.type === ResponseType.SKILL_CHOOSE_TARGET, queue(s))
-    const dcCands = (pendingCtx(dcAsk).candidateIndices as number[]) ?? []
-    check('断肠候选是有技能可失去的角色且不含自己',
-        dcCands.length > 0 && !dcCands.includes(3), dcCands)
-    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
+    const dcAsk = findPending(s, 'caiwenji_jie_duanchang_option')
+    check('断肠：阵亡时由蔡文姬二选一（不再自由指定角色）',
+        dcAsk?.type === ResponseType.SKILL_ACTIVATE_CONFIRM && dcAsk?.targetGeneralIndex === 3, queue(s))
+    check('断肠：询问里锁定击杀者（郭嘉，非击杀者不在候选中）',
+        pendingCtx(dcAsk).caiwenji_jie_duanchang_killerIndex === 0,
+        pendingCtx(dcAsk).caiwenji_jie_duanchang_killerIndex)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'lose' } as any)
     const dcPick = findPending(s, 'caiwenji_jie_duanchang')
-    check('断肠：被指定者选择失去一个技能',
-        !!dcPick && ((pendingCtx(dcPick).options as any[]) ?? []).length > 0, queue(s))
+    check('断肠：击杀者选择失去一个技能',
+        !!dcPick && dcPick.targetGeneralIndex === 0
+        && ((pendingCtx(dcPick).options as any[]) ?? []).length > 0, queue(s))
     const dcOpt = ((pendingCtx(dcPick).options as any[]) ?? [])[0]?.action
-    handleRespond(s, HUMAN_PLAYER_ID, { action: dcOpt } as any)
-    check('断肠：所选技能进入 lostSkills',
-        (s.generals[4].lostSkills ?? []).includes(dcOpt), s.generals[4].lostSkills)
+    handleRespond(s, AI_PLAYER_ID, { action: dcOpt } as any)
+    check('断肠：所选技能进入击杀者的 lostSkills',
+        (s.generals[0].lostSkills ?? []).includes(dcOpt), s.generals[0].lostSkills)
+}
+{
+    // 选②：击杀者弃置所有牌（手牌 + 装备）
+    const s = build(['caiwenji_jie', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 332)
+    const cw = s.generals[3]
+    cw.hp = 0
+    const killer = s.generals[0]
+    killer.hand = [card('dc-k1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    killer.equip.weapon = card('dc-k2', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
+    s.pendingResponseQueue = [{
+        type: ResponseType.PEACH_SAVE_ASK,
+        targetGeneralIndex: 0,
+        context: { dyingGeneralIndex: 3, attackerGeneralIndex: 0, remainingAskers: [], neededHp: 1, dyingFromDamage: true },
+    }]
+    handleRespond(s, AI_PLAYER_ID, { action: 'decline' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'discard' } as any)
+    check('断肠②：击杀者弃置所有牌（手牌与装备都进弃牌堆）',
+        killer.hand.length === 0 && !killer.equip.weapon
+        && s.discard.some((c) => c.id === 'dc-k1') && s.discard.some((c) => c.id === 'dc-k2'),
+        `hand=${killer.hand.length} weapon=${killer.equip.weapon?.id}`)
 }
 
 console.log('[苦渡：可选发动并由杨众选牌与目标]')

@@ -21,8 +21,9 @@ import { addLog, getHandLimit } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { currentPhaseKey, hasSkill, indexOfGeneral, lowValueCard } from './base'
+import { currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
+import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 
 export interface BuzhiSkillDeps {
     /** 视为使用一张【杀】（由 index.ts 注入） */
@@ -127,20 +128,36 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'buzhi_hongde_target', (
     if (!target?.alive) return { error: '目标无效' }
     state.pendingResponseQueue.shift()
     if (String(ctx.hongdeAction ?? '') === 'hongde_discard') {
-        const low = lowValueCard(target)
-        if (!low) {
+        // 「令其弃置一张牌」：弃哪张由该角色自己挑，引擎只负责把询问推给他
+        if (!hasCardInArea(target)) {
             addLog(state, `【${getGeneralName(general)}】【弘德】令【${getGeneralName(target)}】弃置一张牌，但其没有牌可弃`)
             return
         }
-        const removed = removeCardFromHandOrEquip(state, target, low.id)
-        if ('error' in removed) return removed
-        state.discard.push(removed)
-        addLog(state, `【${getGeneralName(general)}】【弘德】令【${getGeneralName(target)}】弃置${cardFullName(removed)}`)
+        if (!pushPickOwnCardAsk(state, target, {
+            skillId: 'buzhi_hongde_discard',
+            skillName: '弘德',
+            description: `【${getGeneralName(general)}】【弘德】：选择一张牌弃置（手牌或装备区）`,
+        })) {
+            addLog(state, `【${getGeneralName(general)}】【弘德】令【${getGeneralName(target)}】弃置一张牌，但其没有牌可弃`)
+            return
+        }
+        addLog(state, `【${getGeneralName(general)}】【弘德】令【${getGeneralName(target)}】选择要弃置的一张牌`)
         return
     }
     const drawn = drawForGeneral(state, target, 1)
     target.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【弘德】令【${getGeneralName(target)}】摸${drawn.length}张牌`)
+}) as ResponseHandler)
+
+// 弘德②的弃牌落地：牌是目标自己点的（不再由引擎按价值代挑）
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'buzhi_hongde_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
+    if ('error' in removed) return removed
+    state.discard.push(removed)
+    addLog(state, `【${getGeneralName(general)}】【弘德】弃置${cardFullName(removed)}`)
 }) as ResponseHandler)
 
 /** 定叛：出牌阶段限 X 次（X 为你本回合使用过的类别数） */
@@ -299,19 +316,39 @@ export function maybeZhandingHit(state: GameState, damageCardId: string | undefi
             general.hand.push(...drawn)
             addLog(state, `【${getGeneralName(general)}】【斩钉】造成伤害，手牌调整至手牌上限（摸${drawn.length}张）`)
         } else if (general.hand.length > limit) {
-            let excess = general.hand.length - limit
-            let moved = 0
-            while (excess-- > 0) {
-                const card = lowValueCard(general)
-                if (!card) break
-                general.hand = general.hand.filter(c => c.id !== card.id)
-                state.discard.push(card)
-                moved++
+            // 弃到上限的是哪几张，由本人挑（原来按 lowValueCard 代弃）
+            const excess = general.hand.length - limit
+            if (!pushPickOwnCardAsk(state, general, {
+                skillId: 'wuban_zu_zhanding_discard',
+                skillName: '斩钉',
+                description: `【斩钉】手牌调整至上限：选择${excess}张手牌弃置`,
+                count: excess,
+                allowEquip: false,
+            })) {
+                addLog(state, `【${getGeneralName(general)}】【斩钉】手牌超过上限${excess}张，但无法弃置`)
+                continue
             }
-            if (moved > 0) addLog(state, `【${getGeneralName(general)}】【斩钉】造成伤害，手牌调整至手牌上限（弃${moved}张）`)
+            addLog(state, `【${getGeneralName(general)}】【斩钉】造成伤害，选择${excess}张手牌弃置至上限`)
         }
     }
 }
+
+// 斩钉的「弃到上限」落地：只动该角色自己的手牌
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'wuban_zu_zhanding_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data, false)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const handIds = new Set(general.hand.map((c) => c.id))
+    if (!picked.ids.every((id) => handIds.has(id))) return { error: '只能弃置手牌' }
+    const moved: Card[] = []
+    for (const id of picked.ids) {
+        const at = general.hand.findIndex((c) => c.id === id)
+        if (at < 0) continue
+        moved.push(...general.hand.splice(at, 1))
+    }
+    state.discard.push(...moved)
+    addLog(state, `【${getGeneralName(general)}】【斩钉】弃置${moved.map(c => cardFullName(c)).join('、')}至手牌上限`)
+}) as ResponseHandler)
 
 // ─────────────────────────────────────────────────────────────
 // 陆郁生

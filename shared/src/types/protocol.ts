@@ -72,10 +72,10 @@ export interface GeneralClientView {
     lieMarks?: number
     /** 成略（许攸）：true = 阳 */
     chenglueYang?: boolean
-    /** 矫诏（郭皇后）：展示的牌与声明的牌名（UI 展示用） */
+    /** 矫诏（司马懿-竞）：展示的牌与声明的牌名（UI 展示用） */
     jiaozhaoCardId?: string
     jiaozhaoAs?: string
-    /** 矫诏（界郭皇后）：修改等级（UI 按钮解锁用） */
+    /** 矫诏（司马懿-竞）：修改等级（UI 按钮解锁用） */
     jiaozhaoUpgrade?: number
     /** 矫诏（界司马懿）：修改一/修改二已发动的大回合号（UI 按钮禁用用） */
     jiaozhaoMod1Round?: number
@@ -84,6 +84,8 @@ export interface GeneralClientView {
     chunlaoCost?: number
     /** 珠（李肃）标记数（UI 展示用） */
     pearlMarks?: number
+    /** 忍戒（神司马懿）：“忍”标记数（UI 展示用；极略每发动 1 次移去 1 枚，拜印需 ≥4 枚） */
+    renjieMarks?: number
     /** 雄乱（张绣）：判定区已废除（UI 展示用） */
     abolishedJudgeZone?: boolean
     /** 嚣翻（彭羕）：失效的大回合号（UI 按钮禁用用） */
@@ -190,7 +192,6 @@ export enum ResponseType {
     NEGATE = 'negate',
     ATTACK_DUEL = 'attack_duel',
     PEACH_SAVE = 'peach_save',
-    HARVEST_CHOICE = 'harvest_choice',
     BARBARIANS_RESPONSE = 'barbarians_response',
     ARROWS_RESPONSE = 'arrows_response',
     // ── 技能交互 ──
@@ -205,26 +206,21 @@ export enum ResponseType {
     SKILL_QIMOU_HP = 'skill_qimou_hp',                      // 奇谋(魏延)：选择失去的体力数
     SKILL_QIANLONG_JUE = 'skill_qianlong_jue',              // 潜龙(SP曹髦)：选择失去的“决”数
     SKILL_GUANXING_ARRANGE = 'skill_guanxing_arrange',     // 观星：排列牌堆顶/底
-    SKILL_LUOSHEN_CONTINUE = 'skill_luoshen_continue',     // 洛神：是否继续判定
     SKILL_TUXI_CHOOSE = 'skill_tuxi_choose',               // 突袭(张辽)：选偷谁的牌
     SKILL_SHENSU_TARGET = 'skill_shensu_target',           // 神速：选杀的目标
     SKILL_SHENSU_EQUIP = 'skill_shensu_equip',             // 神速二：选弃哪件装备
     SKILL_LUANWU_RESPONSE = 'skill_luanwu_response',       // 乱武：出杀或失血
     SKILL_LUANWU_PICK_TARGET = 'skill_luanwu_pick_target', // 乱武：选择出杀目标（多个最近）
     SKILL_LUANWU_EXTRA_SLASH = 'skill_luanwu_extra_slash', // 乱武②(界贾诩)：结算结束后视为使用一张无距离限制的【杀】
-    SKILL_RENDE_GIVE = 'skill_rende_give',                 // 仁德(刘备)：给牌
     SKILL_YINGHUN_CHOOSE = 'skill_yinghun_choose',         // 英魂(孙坚)：选目标+模式
     SKILL_YINGHUN_DISCARD = 'skill_yinghun_discard',       // 英魂(孙坚)：目标弃牌
     SKILL_LIULI_REDIRECT = 'skill_liuli_redirect',         // 流离(大乔)：重定向杀
-    SKILL_YINGHUN_OPTION = 'skill_yinghun_option',         // 英魂(孙坚)：选模式
-    SKILL_ZHIJI_CHOICE = 'skill_zhiji_choice',             // 志继(姜维)：回血或摸牌
     HARVEST_PICK = 'harvest_pick',                         // 五谷丰登：选择一张牌
     AOE_DODGE = 'aoe_dodge',                               // 万箭齐发：出闪或受伤
     AOE_ATTACK = 'aoe_attack',                             // 南蛮入侵：出杀或受伤
     PEACH_GARDEN_HEAL = 'peach_garden_heal',               // 桃园结义：回复体力（逐目标无懈）
     EQUIP_DOUBLE_SWORDS_CHOICE = 'equip_double_swords_choice', // 雌雄双股剑：目标选弃牌或让对方摸牌
     EQUIP_KYLIN_BOW_CHOICE = 'equip_kylin_bow_choice',     // 麒麟弓：选择弃哪匹马
-    SKILL_EIGHT_TRIGRAMS = 'skill_eight_trigrams',          // 八卦阵：翻牌判定
     NEGATE_CHANCE = 'negate_chance',                       // 无懈可击：询问是否打出
     TRICK_TARGET_CARD_PICK = 'trick_target_card_pick',     // 过河拆桥/顺手牵羊：选目标的牌
     EQUIP_ICE_SWORD_PICK = 'equip_ice_sword_pick',         // 寒冰剑：选弃目标的牌
@@ -238,7 +234,6 @@ export enum ResponseType {
     SKILL_LEIJI_TARGET = 'skill_leiji_target',             // 雷击：选择令哪名角色判定（可放弃）
     // ── 技能确认 ──
     SKILL_ACTIVATE_CONFIRM = 'skill_activate_confirm',     // 通用：确认是否发动某技能
-    IRON_CHAIN_RECAST = 'iron_chain_recast',               // 铁索连环：重铸换牌确认
     // ── 自用平衡版新武将 ──
     SKILL_QICE_PICK = 'skill_qice_pick',                   // 奇策(荀攸)：选择当作哪张普通锦囊
     SKILL_FANJIAN_CHOICE = 'skill_fanjian_choice',          // 反间(界周瑜)：弃同花色或失去1点体力
@@ -257,6 +252,7 @@ export enum ResponseType {
     SKILL_GIVE_CARDS = 'skill_give_cards',                  // 通用：选择交给指定角色的手牌
     SKILL_PICK_CARD = 'skill_pick_card',                    // 通用：选择自己的一张牌（弃置/置于武将牌上）
     SKILL_SHANGYI_PICK = 'skill_shangyi_pick',              // 尚义(蒋钦)：观看目标手牌并选一张获得
+    SKILL_AREA_PICK = 'skill_area_pick',                    // 通用：从指定角色区域内（手牌/装备/判定）选一张获得
     // ── 斗地主 ──
     LANDLORD_REWARD = 'landlord_reward',                    // 农民阵亡奖励：存活农民二选一（摸2张 / 回复1点体力）
 }
@@ -400,6 +396,8 @@ export interface IntentRespond {
     equipSlots?: string[]
     /** 奇谋等：选择的数值（如失去的体力数） */
     amount?: number
+    /** 称象（SP曹冲）：玩家输入的算式，例如 `3+4` */
+    expr?: string
 }
 
 export interface IntentDiscard { cardIds: string[] }

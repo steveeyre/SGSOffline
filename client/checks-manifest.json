@@ -24,8 +24,28 @@
         "note": "实验开关账本：死名字与空开关"
     },
     {
+        "entry": "checks/engine/_skill-confirm-policy.ts",
+        "note": "技能确认策略：纯收益必发动，有代价保持放弃"
+    },
+    {
+        "entry": "checks/engine/_wiring-gate-check.ts",
+        "note": "接线门禁：主动技零触发基线（新武将不跑探针会红）"
+    },
+    {
+        "entry": "checks/engine/_loop-closure-check.ts",
+        "note": "蒸馏闭环：轨迹采样（12/18 维）、拟合器不劣于初值、竞技场记账行（权重指纹 + keep/drop）"
+    },
+    {
+        "entry": "checks/engine/_batch-parallel-check.ts",
+        "note": "批量并发不变量：--jobs 不改变行序与每局 hash（跑 4 局，约 10 秒）"
+    },
+    {
         "entry": "checks/engine/_checks-ai-legality.ts",
         "note": "AI 出招合法性（报价与引擎校验一致）"
+    },
+    {
+        "entry": "checks/engine/_decision-ab-check.ts",
+        "note": "决策 A/B（候选可重放、配对推演确定、斩杀优于过牌）"
     },
     {
         "entry": "checks/engine/_checks-lidian.ts",
@@ -64,6 +84,26 @@
         "note": "武将技能 4（后段）"
     },
     {
+        "entry": "checks/engine/_checks-preselect-options.ts",
+        "note": "前置输入与选项询问互斥（选项按钮不被目标/选牌前置锁死）"
+    },
+    {
+        "entry": "checks/engine/_checks-zhangliao-shen.ts",
+        "note": "神张辽：夺锐由本人选装备栏、猝袭二选一由被猝袭者决定、跳过摸牌阶段日志归因"
+    },
+    {
+        "entry": "checks/engine/_checks-simayi-shen.ts",
+        "note": "神司马懿·完杀：非濒死角色在其回合内使用【桃】时由本人决定是否取消"
+    },
+    {
+        "entry": "checks/engine/_checks-virtual-limits.ts",
+        "note": "虚拟牌的距离与次数口径（【杀】的次数、【酒】的每回合一张）"
+    },
+    {
+        "entry": "checks/engine/_checks-treasures.ts",
+        "note": "宝物牌（木牛流马/玉玺/定澜夜明珠/六龙骖驾/照骨镜）与界曹操【奸雄】"
+    },
+    {
         "entry": "checks/engine/_checks-skills-5.ts",
         "note": "武将技能 5"
     },
@@ -90,6 +130,14 @@
     {
         "entry": "checks/engine/_checks-skills-11.ts",
         "note": "武将技能 11（SP陈宫）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-12.ts",
+        "note": "武将技能 12（谋刘璋 / 谋杨奉）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-13.ts",
+        "note": "武将技能 13（曹纯缮甲的 X）"
     },
     {
         "entry": "checks/engine/_checks-skill-asks.ts",
@@ -122,6 +170,34 @@
     {
         "entry": "checks/engine/_checks-yanfuren.ts",
         "note": "保城/长醉（严夫人）"
+    },
+    {
+        "entry": "checks/engine/_checks-huangzhong-shan.ts",
+        "note": "摧锋/登难/献馘（闪黄忠）"
+    },
+    {
+        "entry": "checks/engine/_checks-liubei-shan.ts",
+        "note": "积善/振鞘（闪刘备）"
+    },
+    {
+        "entry": "checks/engine/_checks-simayi-shan.ts",
+        "note": "鹰视/蜕骨/背誓（闪司马懿）"
+    },
+    {
+        "entry": "checks/engine/_checks-zhangjiao-shan.ts",
+        "note": "相濡/悟道/惊雷（闪张角）"
+    },
+    {
+        "entry": "checks/engine/_checks-lukang-shan.ts",
+        "note": "筑围/匡谏（闪陆抗）"
+    },
+    {
+        "entry": "checks/engine/_checks-luji.ts",
+        "note": "怀橘/遗礼/整论（陆绩改版）"
+    },
+    {
+        "entry": "checks/engine/_checks-guanping-jie.ts",
+        "note": "龙吟/竭勇（界关平改版）"
     },
     {
         "entry": "checks/engine/_checks-huanjie.ts",
@@ -402,7 +478,7 @@
     },
     {
         "entry": "checks/engine/_checks-generals-shared.ts",
-        "note": "乱斗池第十七批：焰靖/奋钺（皇甫嵩）、连诛/黠慧（董白）、击虚/再砺（谋孟获）、叛探/蛮异（高定）、勤慎/伪谠（孙资刘放）、斗阵（李异谢旌）、奋音/力激（留赞）"
+        "note": "乱斗池第十七批：焰靖/奋钺（皇甫嵩）、连诛/黠慧（董白）、击虚/再砺（谋孟获）、叛探/蛮异（高定）、勤慎/伪谠（孙资刘放）、斗阵（李异谢旌）、奋音/力激（留赞）；第十八批：狷狭/定措（杨仪）"
     },
     {
         "entry": "checks/engine/_checks-sunquan-sp.ts",
@@ -453,8 +529,117 @@
         "note": "文档相对链接、design/log 命名与 README 索引"
     },
     {
+        "entry": "checks/repo/_dock-registry-check.ts",
+        "note": "操作坞响应块注册表（类型登记、重复认领、漏登记）"
+    },
+    {
+        "entry": "checks/repo/_response-tables-check.ts",
+        "note": "ResponseType 五张表对账（每个成员都有处理者，缺席必须写明理由）"
+    },
+    {
+        "entry": "checks/repo/_skill-access-check.ts",
+        "note": "技能归属口径（卡面层 / 状态层只从 skill-state 问，禁止手写 skills.some）"
+    },
+    {
+        "entry": "checks/repo/_naming-origin-check.ts",
+        "note": "命名口径（不写「由 X 拆出」出处、不留行号引用、-tail 文件名只减不增）"
+    },
+    {
+        "entry": "checks/repo/_skill-buttons-check.ts",
+        "note": "技能按钮表（登记项有定义、时机型主动技可点、按钮同尺寸）"
+    },
+    {
+        "entry": "checks/repo/_hand-band-check.ts",
+        "note": "底边带（询问条在流内、体力走勾玉素材、手牌贴底）"
+    },
+    {
+        "entry": "checks/repo/_selectors-check.ts",
+        "note": "牌桌派生值（引兵两条入口可选装备区、武将名与勾玉同排）"
+    },
+    {
         "entry": "checks/repo/_design-token-check.ts",
         "note": "设计 token（裸 hex、字号阶、色阶骨架、未定义引用）"
+    },
+    {
+        "entry": "checks/engine/_checks-shan18.ts",
+        "note": "第十八批闪将：辟奇/乘流/舰楼/坐瞻/摧冰/阑干/偏宠/尊位/称贤"
+    },
+    {
+        "entry": "checks/engine/_checks-colorless.ts",
+        "note": "无色花色档：虚拟牌无色、仁王盾/潜袭按颜色判定"
+    },
+    {
+        "entry": "checks/engine/_advance-check.ts",
+        "note": "推进边界：advanceOnce 独立推进 AI 座位、局面+上下文跨线程往返后终局哈希不变"
+    },
+    {
+        "entry": "checks/engine/_limited-offer-check.ts",
+        "note": "限定技报价入口齐全：出牌阶段限定技必须在 local-ai-play* 有 offer，追忆选人只挑队友"
+    },
+    {
+        "entry": "checks/engine/_variant-coverage-check.ts",
+        "note": "变体技能在结算层必须有识别点：只登记文本不实现（或只改 generals.ts）会红，等价项单独登记"
+    },
+    {
+        "entry": "checks/repo/_gameover-result-check.ts",
+        "note": "结算结果存档：刷新后胜负不丢（结算页从结果存档兜底）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-14.ts",
+        "note": "SP罗宪【果毅】按失去牌类型数依次卜算3/摸2/伤害1；刘辩【辖命】出牌阶段首尾各给一张、【虚尊】用牌摸两张并在超上限两倍时结束出牌阶段"
+    },
+    {
+        "entry": "checks/engine/_checks-b22.ts",
+        "note": "称象/仁心（SP曹冲）、义继/龙吟（SP关平）：转化、次数、取消目标与欠账结算"
+    },
+    {
+        "entry": "checks/repo/_skill-spec-check.ts",
+        "note": "技能条款表：clause 逐字对齐 description、断言标签真实存在、未断言条款只减不增"
+    },
+    {
+        "entry": "checks/repo/_skill-assert-coverage-check.ts",
+        "note": "条款级断言覆盖基线：零断言技能不许新增，四族未覆盖条款数只减不增"
+    },
+    {
+        "entry": "checks/repo/_ledger-recurrence-check.ts",
+        "note": "问题修复台账：新增条目必须归因技能并写现象/验证命令，顺带输出复发榜"
+    },
+    {
+        "entry": "checks/engine/_checks-b23.ts",
+        "note": "自守/宗室（刘表）：牌堆同花色点数整组获得、本回合自限、宗室防伤与两阶段重铸"
+    },
+    {
+        "entry": "checks/repo/_deck-dist-check.ts",
+        "note": "牌表花色点数分布：每花色 13 点数齐全、花色张数差 ≤2、同花色点数份数上限（自守的数据前置）"
+    },
+    {
+        "entry": "checks/repo/_max-uses-sync-check.ts",
+        "note": "界面技能次数与文本一致：不低于文本写明的次数、99 不掩盖文本上限、文本没写限次的不凭空限次"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-15.ts",
+        "note": "条款补断：矜谨每回合限两次与至多X张、卫境每轮限一次、款塞目标数不小于体力值且每回合一次、陈情每轮一次且摸四弃四"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-16.ts",
+        "note": "条款补断（第二批）：革制 / 慨公 每回合限一次、神速每轮限一次、赈赡每回合限一次（自有字段闸门两侧）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-17.ts",
+        "note": "条款补断（第三批）：称贤出牌阶段限两次、突袭回合内限两次、谦雅每阶段限一次"
+    },
+    {
+        "entry": "checks/repo/_skill-name-consistency-check.ts",
+        "note": "技能名写法分叉：askSkill 显示名与 generals.ts 的 name 同长差一字即录错（F-417 的复发哨）"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-18.ts",
+        "note": "条款补断（第四批）：法恩的条件与每回合两次、识预每轮一次与「本轮上限+1」"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-19.ts",
+        "note": "条款补断（第五批）：偏宠的每回合一次与每阶段结束、谦雅交出张数与体力值、慨公三种花色、乘变点数加成封顶"
     }
 ]
+
 

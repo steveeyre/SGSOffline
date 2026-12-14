@@ -3,12 +3,15 @@
  * 只依赖引擎下层模块，不反向引用 index.ts；index.ts 从这里取用并对外转出。
  */
 
-import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, BasicCardName, TrickCardName, TrickType, CardSuit, CardCategory, NegateWindow } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, BasicCardName, TrickCardName, TrickType, CardSuit, CardCategory, NegateWindow, type IntentRespond, type PendingResponse } from 'sgsoffline-shared'
+import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { addLog, getActiveGeneral, checkGameOver, getAttackRange, maybeChunlaoPickup } from '../game-state'
 import '../deck'
 import { cardDisplayName, cardFullName } from '../card-utils'
 import '../card-name-length'
 import { getGeneralName } from '../generals'
+import type { PendingSkillOption } from '../pending-context'
 import '../position-score'
 import '../ai-memory'
 import '../public-events'
@@ -48,6 +51,7 @@ import './delayed-pindian-start'
 import { syncQianlongCardGains } from './caomao-sp-skills'
 import { maybeBuzhiHongde } from './buzhi-skills'
 import { maybeLiubaZhubi, maybeLiubaLiuzhuanCapture } from './weizi-skills'
+import { syncGuoyiLostKinds } from './luoxian-sp-skills'
 import { noteHandEmptied } from './luxun-mou-skills'
 import './target-registry'
 import './responses'
@@ -145,9 +149,17 @@ export function pushFenchengStep(
     }
     if (cursor >= order.length) return
     const general = state.generals[order[cursor]]
-    const options: { action: string; label: string }[] = []
+    const options: PendingSkillOption[] = []
     if (general.hand.length >= need) {
         options.push({ action: 'discard', label: `弃置至少${need}张牌` })
+    } else {
+        // 付不出就整项藏掉会让玩家以为【焚城】只有挨伤害一条路：列出、置灰、写明差几张
+        options.push({
+            action: 'discard',
+            label: `弃置至少${need}张牌`,
+            disabled: true,
+            disabledReason: `你的手牌不够${need}张（当前${general.hand.length}张），无法支付`,
+        })
     }
     options.push({ action: 'damage', label: '受到2点火焰伤害' })
     state.pendingResponseQueue.push({
@@ -158,7 +170,7 @@ export function pushFenchengStep(
             skillName: '焚城',
             description: general.hand.length >= need
                 ? `弃置至少${need}张牌，或受到2点火焰伤害`
-                : `手牌不足${need}张，只能受到2点火焰伤害`,
+                : `弃置至少${need}张牌（手牌不足，无法支付），或受到2点火焰伤害`,
             options,
             liru_fencheng_order: order,
             liru_fencheng_pos: cursor + 1,
@@ -1061,6 +1073,8 @@ export function syncCardState(state: GameState, activeIdx: number = state.active
     syncCardLosses(state, activeIdx)
     syncXuanfengLosses(state)
     syncCardLossCounts(state)
+    // 果毅（SP罗宪）：本回合失去过的牌类型数
+    syncGuoyiLostKinds(state)
     // 弘德（步骘）：一次性获得或失去至少两张牌后可令一名角色摸一张
     maybeBuzhiHongde(state)
     // 逐北（谋陆逊）：本回合打空手牌的记账
@@ -1344,7 +1358,7 @@ export function resumeLuanwuIfIdle(state: GameState): void {
     if (!scheduled) return
     if (state.pendingResponseQueue.length > 0 || state.negateWindow) return
     state.pendingLuanwu = undefined
-    const remaining = scheduled.remainingIndices
+    const remaining = scheduled.jiaxu_luanwu_remainingIndices
     while (remaining.length > 0 && !checkGameOver(state).over) {
         const nextIdx = remaining.shift()!
         const nextGeneral = state.generals[nextIdx]
@@ -1355,9 +1369,10 @@ export function resumeLuanwuIfIdle(state: GameState): void {
             type: ResponseType.SKILL_LUANWU_RESPONSE,
             targetGeneralIndex: nextIdx,
             context: {
-                luanwuUserIndex: scheduled.luanwuUserIndex,
-                remainingIndices: remaining,
-                nearestIndices: nextNearest,
+                skillId: 'jiaxu_luanwu',
+                jiaxu_luanwu_userIndex: scheduled.jiaxu_luanwu_userIndex,
+                jiaxu_luanwu_remainingIndices: remaining,
+                jiaxu_luanwu_nearestIndices: nextNearest,
                 // 同首名角色：最近有多人时先点目标再确认出杀
                 targetSelectOnRespond: true,
                 targetCandidates: nextNearest,
@@ -1367,7 +1382,7 @@ export function resumeLuanwuIfIdle(state: GameState): void {
         addLog(state, `【${getGeneralName(nextGeneral)}】：距离最近的角色为【${nearestNames}】，请出【杀】或放弃（失去1血）`)
         return
     }
-    maybeLuanwuExtraSlash(state, scheduled.luanwuUserIndex)
+    maybeLuanwuExtraSlash(state, scheduled.jiaxu_luanwu_userIndex)
 }
 
 
@@ -1539,10 +1554,19 @@ function maybeMuwang(state: GameState): void {
                 if (c.id === lostTag) delete c.muwangTagged
             }
             if (g.muwangTurn === state.turnSerial) {
-                const drop = lowValueCard(g)
-                if (drop) {
-                    removeCardFromHandOrEquip(state, g, drop.id)
-                    addLog(state, `【${getGeneralName(g)}】【暮往】失去了收回的牌，须弃置一张牌`)
+                // 「须弃置一张牌」：弃哪张由本人挑（原来自动弃最便宜的）
+                if (pushPickOwnCardAsk(state, g, {
+                    skillId: 'jushou_mou_muwang_discard',
+                    skillName: '暮往',
+                    description: '【暮往】失去了收回的牌：选择一张牌弃置',
+                })) {
+                    addLog(state, `【${getGeneralName(g)}】【暮往】失去了收回的牌，选择一张牌弃置`)
+                } else {
+                    const drop = lowValueCard(g)
+                    if (drop) {
+                        removeCardFromHandOrEquip(state, g, drop.id)
+                        addLog(state, `【${getGeneralName(g)}】【暮往】失去了收回的牌，须弃置一张牌`)
+                    }
                 }
             }
         }
@@ -1623,14 +1647,14 @@ function maybeBaoxiDiscards(state: GameState, fresh: Card[]): void {
             if ((mode === 'duel' ? owner.baoxiDuelRound : owner.baoxiSlashRound) === round) return
             if (baoxiTargetCandidates(state, owner, mode).length === 0) return
             if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'dongzhuo_xing_baoxi'
-                && pendingCtx(p).baoxiMode === mode && p.targetGeneralIndex === ownerIdx)) return
+                && pendingCtx(p).dongzhuo_xing_baoxi_mode === mode && p.targetGeneralIndex === ownerIdx)) return
             if (mode === 'duel') owner.baoxiDuelRound = round
             else owner.baoxiSlashRound = round
             askSkill(state, owner, 'dongzhuo_xing_baoxi', '暴袭',
                 mode === 'duel'
                     ? '减1点体力上限，将一张手牌当【决斗】使用'
                     : '减1点体力上限，将一张手牌当不计入次数限制的【杀】使用',
-                { baoxiMode: mode }, false)
+                { dongzhuo_xing_baoxi_mode: mode }, false)
         }
         tryAsk('duel', basicCount)
         tryAsk('slash', nonBasicCount)
@@ -1700,3 +1724,19 @@ function maybeJieluDiscard(state: GameState): void {
         addLog(state, `【${getGeneralName(owner)}】【截路】：${cardFullName(first)}点数不大于被弃置的牌，不造成伤害`)
     }
 }
+
+// 暮往的「须弃置一张牌」落地：牌由本人自选
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'jushou_mou_muwang_discard', ((
+    state: GameState,
+    general: GeneralInstance,
+    pending: PendingResponse,
+    data: IntentRespond,
+) => {
+    const picked = takePickedCardIds(general, pending, data)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
+    if ('error' in removed) return removed
+    state.discard.push(removed)
+    addLog(state, `【${getGeneralName(general)}】【暮往】弃置${cardFullName(removed)}`)
+}) as ResponseHandler)

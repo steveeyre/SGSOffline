@@ -5,6 +5,7 @@
  * 推进单步、收集决策快照）应当只有一份，避免分模式各写一份后悄悄跑偏。
  */
 import { Faction, GamePhase, GameState } from 'sgsoffline-shared'
+import { actionFeaturesOf, actionSnapshot, type ActionSnapshot } from './ai-value'
 import { checkGameOver } from './game-state'
 import { takeDiscardTrace, takePlayTrace, takeSkillTrace, type DiscardTrace, type PlayTrace, type RespondTrace, type SkillTrace } from './local-ai'
 import { resumeStalledTurn } from './turn-manager'
@@ -32,6 +33,33 @@ export interface SelfPlayDecision {
     skill?: SkillTrace
     /** 出牌前的公开局面特征，只在 step.withPrior 开启时有值 */
     prior?: number[]
+    /**
+     * 这一次出牌动作本身的 6 维特征（消耗了什么牌、目标数、伤害与溢出），
+     * 只在 `step.withActionPrior` 开启时记录。训练动作条件价值模型要用它。
+     */
+    actionPrior?: number[]
+}
+
+/**
+ * 把「这一步到底做了什么」压成 6 维动作特征：动作前后各拍一张轻量快照，交给 ai-value 的差分函数。
+ *
+ * 只认候选里标了 `chosen` 且带 `act` 的那条——`act` 是唯一能在事后回放的结构；
+ * 用闭包 `run` 执行的候选没法复原，返回空数组表示「这一步没有动作特征」，训练侧跳过这行。
+ */
+function actionPriorOf(
+    play: PlayTrace,
+    before: ActionSnapshot,
+    after: GameState,
+    actorIndex: number,
+): number[] {
+    const chosen = play.candidates.find((entry) => entry.chosen && entry.act)
+    if (!chosen?.act) return []
+    return actionFeaturesOf(
+        before,
+        actionSnapshot(after),
+        actorIndex,
+        chosen.act.targetIndices ?? [],
+    )
 }
 
 export interface SelfPlayLoopOptions {
@@ -76,6 +104,10 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
         if (state.phase === GamePhase.GAME_OVER) return { ok: true, steps, state, seed }
         // 步开始时的回合阶段：技能发动（观星/突袭/洛神…）按它归桶
         const phaseBefore = state.turnPhase
+        // 动作条件特征要前后对比：只在训练口径下采，避免给普通对局加开销
+        const trainSample = !!opts.step?.withActionPrior
+        const beforeSnap = trainSample ? actionSnapshot(state) : undefined
+        const beforeActor = state.activeGeneralIndex
         const step = runSelfPlayStep(state, {
             ...opts.step,
             onRespond: (respond, window, turnPhase) => opts.onDecision?.({
@@ -125,6 +157,9 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
                 skill,
                 turnPhase: step.turnPhase,
                 prior: step.prior,
+                ...(beforeSnap
+                    ? { actionPrior: actionPriorOf(play, beforeSnap, state, beforeActor) }
+                    : {}),
             })
         } else if (discard && opts.onDecision) {
             opts.onDecision({

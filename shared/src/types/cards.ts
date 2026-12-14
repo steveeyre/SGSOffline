@@ -65,6 +65,12 @@ export enum CardSuit {
     HEART = 'heart',
     CLUB = 'club',
     DIAMOND = 'diamond',
+    /**
+     * 无色：凭空“视为使用”的虚拟牌（驳龙、矫诏、虚拟决斗等）没有实体来源，
+     * 既不算黑也不算红——仁王盾只挡黑【杀】、红颜只改红牌，都不能作用在它上面。
+     * 由实体牌转化出来的虚拟牌（龙魂、义烈、竭勇）沿用原牌花色，不使用这个值。
+     */
+    NONE = 'none',
 }
 
 /** 卡牌类型大类 */
@@ -129,13 +135,23 @@ export enum TrickCardName {
     TUIXIN = 'tuixin',
 }
 
-/** 装备区槽位 */
+/** 装备区槽位（5 个：武器 / 防具 / +1马 / -1马 / 宝物） */
 export enum EquipSlot {
     WEAPON = 'weapon',
     ARMOR = 'armor',
     PLUS_HORSE = 'plus_horse',
     MINUS_HORSE = 'minus_horse',
+    TREASURE = 'treasure',
 }
+
+/** 装备区槽位展示顺序（界面与「空白栏数」统计共用；宝物栏在最后） */
+export const EQUIP_SLOT_ORDER: readonly EquipSlot[] = [
+    EquipSlot.WEAPON,
+    EquipSlot.ARMOR,
+    EquipSlot.PLUS_HORSE,
+    EquipSlot.MINUS_HORSE,
+    EquipSlot.TREASURE,
+]
 
 /** 装备牌名 */
 export enum EquipmentCardName {
@@ -159,6 +175,12 @@ export enum EquipmentCardName {
     // 坐骑
     PLUS_HORSE = 'plus_horse',           // +1 马
     MINUS_HORSE = 'minus_horse',         // -1 马
+    // 宝物
+    MUNIU_LIUMA = 'muniu_liuma',         // 木牛流马
+    YUXI = 'yuxi',                       // 玉玺
+    DINGLAN_PEARL = 'dinglan_pearl',     // 定澜夜明珠
+    LIULONG_CANJIA = 'liulong_canjia',   // 六龙骖驾
+    ZHAOGU_MIRROR = 'zhaogu_mirror',     // 照骨镜
 }
 
 /** 武将技能类型 */
@@ -198,7 +220,13 @@ export interface Card {
     value: number           // 1(A) ~ 13(K)
     category: CardCategory
     name: BasicCardName | TrickCardName | EquipmentCardName
+    /** 装备区槽位（武器 / 防具 / 坐骑 / 宝物） */
     equipSlot?: EquipSlot
+    /**
+     * 扣置在装备牌下的牌（木牛流马）：随装备牌一起移动，
+     * 装备牌离开装备区时一并置入弃牌堆。
+     */
+    underCards?: Card[]
     trickType?: TrickType
     attackRange?: number    // 武器专属
     /** 杀的属性：普通 / 火 / 雷 / 冰（仅杀类基本牌） */
@@ -212,6 +240,8 @@ export interface Card {
     virtual?: boolean
     /** 进入弃牌堆的回合序号（俭衣：本回合因弃置置入的防具牌） */
     discardTurn?: number
+    /** 舰楼（闪王濬）已检视过这张进入弃牌堆的装备牌 */
+    jianlouSeen?: boolean
     /** 因装备替换进入弃牌堆的回合序号：不算作“弃置” */
     replacedEquipTurn?: number
     /** 弃置这张牌的角色下标（进趋：本回合弃置过非伤害牌的角色） */
@@ -341,4 +371,5 @@ export interface EquipZone {
     [EquipSlot.ARMOR]?: Card
     [EquipSlot.PLUS_HORSE]?: Card
     [EquipSlot.MINUS_HORSE]?: Card
+    [EquipSlot.TREASURE]?: Card
 }

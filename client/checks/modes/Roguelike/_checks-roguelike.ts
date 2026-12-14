@@ -30,7 +30,7 @@ import {
     battleSpecFor, reorderBattleSpec, resolveEvent, enterNode, nextChoices,
     pendingChoice, resolvePending, TACTICS, shopStock, buy, SHOP_REMOVE_LIMIT, cardLabel,
     refreshShop, SHOP_REFRESH_COST,
-    mainGeneralCandidates, normalRecruitPoolIds, rareRecruitPoolIds,
+    mainGeneralCandidates, normalRecruitPoolIds, rareRecruitPoolIds, specialEliteFor,
 } from '../../../src/modes/Roguelike/roguelike-run'
 import { BALANCE_EXT_POOL_IDS, BALANCE_POOL_IDS, BRAWL_POOL_IDS, CLASSIC_POOL_IDS } from '../../../src/engine/generals'
 import { migrateRun } from '../../../src/modes/Roguelike/roguelike-session'
@@ -114,6 +114,34 @@ console.log('[敌人数量]')
     check('只有主将时第一幕普通战斗也不是单挑', normal.enemies.length >= 2, normal.enemies)
     check('第一幕首领人数：虎牢关单吕布，其余不单挑',
         boss.leaderId === 'lvbu' ? boss.enemies.length === 1 : boss.enemies.length >= 2, boss.enemies)
+}
+
+console.log('[敌方阵容不与上阵重复]')
+{
+    // 场上出现同一个武将会引出互激死循环（双【盟谟】互顶、双【放权】互顶）。
+    // 3v3 选将早有「武将已被选走」，爬塔的敌人生成以前没守：随机池直接抽，玩家带的
+    // 曹操/孙权照样能当敌人刷出来。特殊战役的固定敌人另行讨论（下标对齐 enemySkills，
+    // 换人会串技能），本段跳过。
+    const roster = ['caocao', 'sunquan', 'zhangfei']
+    let checkedNodes = 0
+    let collisions: string[] = []
+    for (const seed of [6161, 7182, 8193, 9204, 10215, 11226]) {
+        const run = createRun(seed, 1, 'guanyu', true)
+        run.roster = [...roster]
+        run.maxSlots = roster.length
+        run.bench = []
+        for (const node of run.actMap.layers.flat()) {
+            if (specialEliteFor(run, node)) continue
+            const spec = battleSpecFor(run, node)
+            const ally = new Set(run.roster)
+            const clash = spec.enemies.filter((id) => ally.has(id))
+            if (clash.length > 0) collisions.push(`${node.kind}@seed${seed}:${clash.join(',')}`)
+            checkedNodes += 1
+        }
+    }
+    check('随机战斗的敌方阵容里没有我方上阵武将', collisions.length === 0,
+        `${checkedNodes} 个节点 / 冲突 ${collisions.length}：${collisions.slice(0, 5).join(' ')}`)
+    check('该检查确实覆盖到了普通战斗与首领节点', checkedNodes > 20, `nodes=${checkedNodes}`)
 }
 
 console.log('[卡牌显示]')

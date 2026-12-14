@@ -8,7 +8,9 @@ const clientDir = resolve(scriptDir, '..')
 const repoRoot = resolve(clientDir, '..')
 const distDir = join(clientDir, 'dist')
 const publicDir = join(clientDir, 'public')
-const outDir = repoRoot
+// 产物统一落在 pack/：html + 它依赖的 generals/ image/ audio/ fonts/ 全在同级，
+// 双击 html 即可运行（路径都是相对的），仓库根不再被几百兆素材铺满。
+const outDir = join(repoRoot, 'pack')
 const outFile = join(outDir, 'SGSOffline.html')
 
 const viteBin = [
@@ -64,6 +66,11 @@ let js = readFileSync(join(distDir, scriptMatch[1]), 'utf8')
 let css = readFileSync(join(distDir, styleMatch[1]), 'utf8')
 
 const imageDir = join(publicDir, 'generals')
+// `--no-inline-art`：不把原画塞进 html，而是复制成同级 generals/ 目录 + 相对路径。
+// 原画 28MB，base64 后约占 html 的 78%；不分发单文件时没必要付这份体积。
+// 字体同一次开关：单文件要内联，分包模式外置成 fonts/（0.9MB → base64 约 1.2MB）。
+const INLINE_ART = !process.argv.includes('--no-inline-art')
+const INLINE_FONT = INLINE_ART
 // 部分原画扩展名为 .jpg，实际是 PNG/WebP 数据，按文件头决定 data URI 的 MIME
 function imageMime(buf) {
     if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg'
@@ -71,7 +78,7 @@ function imageMime(buf) {
     if (buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP') return 'image/webp'
     return null
 }
-for (const file of readdirSync(imageDir)) {
+for (const file of INLINE_ART ? readdirSync(imageDir) : []) {
     const buf = readFileSync(join(imageDir, file))
     const mime = imageMime(buf)
     if (!mime) continue
@@ -115,18 +122,33 @@ if (existsSync(cardDir)) {
     }
 }
 
-// 字体也必须内联：@font-face 的 url() 会被 --base ./ 改写成 ../fonts/，
-// 而单文件 html 落在仓库根、同级没有 fonts 目录，字体请求必然 404 并回退系统字体
+// 字体：@font-face 的 url() 会被 --base ./ 改写成 ../fonts/。
+// 单文件形态必须内联（同级没有 fonts 目录，否则必然 404 并回退系统字体）；
+// 分包形态反过来——只复制 CSS 真正引用的那几个字体文件到 fonts/，改相对路径。
 const fontDir = join(publicDir, 'fonts')
 const fontMime = { '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' }
 if (existsSync(fontDir)) {
-    for (const file of readdirSync(fontDir)) {
-        const mime = fontMime[extname(file).toLowerCase()]
-        if (!mime) continue
-        const dataUri = `data:${mime};base64,${readFileSync(join(fontDir, file)).toString('base64')}`
-        const swap = () => `url('${dataUri}')`
-        js = js.replace(urlRefPattern('fonts', file), swap)
-        css = css.replace(urlRefPattern('fonts', file), swap)
+    if (INLINE_FONT) {
+        for (const file of readdirSync(fontDir)) {
+            const mime = fontMime[extname(file).toLowerCase()]
+            if (!mime) continue
+            const dataUri = `data:${mime};base64,${readFileSync(join(fontDir, file)).toString('base64')}`
+            const swap = () => `url('${dataUri}')`
+            js = js.replace(urlRefPattern('fonts', file), swap)
+            css = css.replace(urlRefPattern('fonts', file), swap)
+        }
+    } else {
+        // 只搬被引用的：public/fonts 里还留着 3MB 的旧全量字体，没有任何 @font-face 指向它
+        const used = new Set()
+        for (const m of `${css}${js}`.matchAll(/fonts\/([\w.-]+\.(?:woff2?|ttf|otf))/g)) used.add(m[1])
+        const target = join(outDir, 'fonts')
+        for (const file of used) {
+            if (!existsSync(join(fontDir, file))) continue
+            mkdirSync(target, { recursive: true })
+            copyFileSync(join(fontDir, file), join(target, file))
+        }
+        if (used.size) console.log(`字体: ${target}（${[...used].join(', ')}）`)
+        css = css.replace(/url\(\s*(['"]?)(?:\.\.?\/)?\/?fonts\//g, 'url($1fonts/')
     }
 }
 
@@ -144,6 +166,18 @@ if (existsSync(distImage)) {
 }
 js = js.replace(/(['"`])\/image\//g, '$1image/')
 css = css.replace(/url\(\s*(['"]?)(?:\.\.?\/)?\/?image\//g, 'url($1image/')
+
+// 不内联原画时按同一套办法处理：复制成 generals/ 目录，代码里的 '/generals/...' 改相对路径
+if (!INLINE_ART) {
+    const distGenerals = join(distDir, 'generals')
+    if (existsSync(distGenerals)) {
+        const target = join(outDir, 'generals')
+        copyTree(distGenerals, target)
+        console.log(`原画素材: ${target}`)
+    }
+    js = js.replace(/(['"`])\/generals\//g, '$1generals/')
+    css = css.replace(/url\(\s*(['"]?)(?:\.\.?\/)?\/?generals\//g, 'url($1generals/')
+}
 
 html = html
     .replace(styleMatch[0], () => `<style>${css}</style>`)
@@ -167,5 +201,5 @@ if (process.argv.includes('--music') && existsSync(join(publicDir, 'bgm.flac')))
     copyFileSync(join(publicDir, 'bgm.flac'), join(outDir, 'bgm.flac'))
 }
 
-console.log(`\n单文件输出: ${outFile}`)
-console.log(`大小: ${(Buffer.byteLength(html) / 1024 / 1024).toFixed(2)} MB`)
+console.log(`\n${INLINE_ART ? '单文件输出' : '分包输出'}: ${outFile}`)
+console.log(`html 大小: ${(Buffer.byteLength(html) / 1024 / 1024).toFixed(2)} MB`)

@@ -22,8 +22,8 @@
  *   由每个受害者依次自选弃置至多 4 张手牌（`SKILL_PICK_CARD` 询问，全部弃完才翻面）。
  *   出牌阶段限一次（按阶段键记账）。
  *
- * 整备（郝昭）：郝昭本人或「镇骨」角色的结束阶段开始时，二选一：
- *   失去 1 点体力摸两张 / 弃两张牌（由郝昭自选，不足两张时该选项不可选），若已受伤回复 1 点。
+ * 整备（界郝昭）：自己的结束阶段开始时，二选一：
+ *   失去 1 点体力摸两张 / 弃两张牌（自选，不足两张时该选项不可选），若已受伤回复 1 点。
  */
 import {
     BasicCardName, Card, CardCategory, GameState, GeneralInstance, ResponseType, TrickCardName, TrickType,
@@ -307,14 +307,12 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, SHENFEN, ((state, general, p
 // ═════════════════════════════════════════════════════════════
 
 /**
- * 结束阶段开始时询问【整备】。
- * 触发者：郝昭本人，或本回合结束、且其身上带「镇骨」标记的角色（此时由郝昭选择）。
+ * 结束阶段开始时询问【整备】（界郝昭本人的结束阶段）。
+ * 只问持技者自己：镇骨的被指定角色回合结束时不再连带发动整备。
  */
 export function maybeZhengbeiEnd(state: GameState, actor: GeneralInstance): void {
-    const owner = hasSkill(actor, ZHENGBEI)
-        ? actor
-        : (actor.zhenguBy !== undefined ? state.generals[actor.zhenguBy] : undefined)
-    if (!owner?.alive || !hasSkill(owner, ZHENGBEI)) return
+    if (!hasSkill(actor, ZHENGBEI)) return
+    const owner = actor
     const phaseKey = currentPhaseKey(state)
     if (owner.zhengbeiPhaseKey === phaseKey) return
 
@@ -330,9 +328,7 @@ export function maybeZhengbeiEnd(state: GameState, actor: GeneralInstance): void
         context: {
             skillId: ZHENGBEI,
             skillName: '整备',
-            description: owner === actor
-                ? '结束阶段：选择一项'
-                : `【${getGeneralName(actor)}】的结束阶段：选择一项`,
+            description: '结束阶段开始时：选择一项',
             options,
             zhengbeiOwnerIndex: indexOfGeneral(state, owner),
             zhengbeiActorIndex: indexOfGeneral(state, actor),

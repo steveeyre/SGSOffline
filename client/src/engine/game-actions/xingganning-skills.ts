@@ -160,6 +160,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xingganning_sheque',
     addLog(state, `【${getGeneralName(general)}】【射却】使用${cardFullName(slash)}（无视防具）`)
     xingganningDeps.useVirtualSlash(state, general, victimIdx, {
         ignoreArmor: true,
+        // 原文点名「对其使用」：无距离限制 + 不计入次数限制
+        noRange: true,
         noLimit: true,
         label: '（射却）',
     })

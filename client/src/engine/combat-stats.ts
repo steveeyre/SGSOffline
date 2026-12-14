@@ -35,6 +35,15 @@ function sideOf(stats: BattleStats, faction: Faction): BattleSideStats {
     return faction === Faction.WARM ? stats.warm : stats.cool
 }
 
+/**
+ * 不计入「技能发动」的技能。
+ *
+ * 跋扈是斗地主地主的锁定技，准备阶段必定摸一张牌，每回合都触发；
+ * 把它算进发动次数，结算页的「技能发动」会凭空多出十几二十次，
+ * 玩家看不出这些数字里哪些是自己的操作。它仍会写进日志，只是不进统计。
+ */
+const STATS_EXEMPT_SKILLS = new Set(['跋扈'])
+
 /** 实际扣减体力后调用：amount 为生效伤害值 */
 export function recordDamage(
     state: GameState,
@@ -112,6 +121,7 @@ export function noteSkillUsed(
     skillName: string | undefined,
 ): (() => void) | undefined {
     if (!actor || !skillName) return undefined
+    if (STATS_EXEMPT_SKILLS.has(skillName)) return undefined
     const evidence = evidenceOf(state, actor.faction, state.generals.indexOf(actor), skillName)
     const side = sideOf(ensureBattleStats(state), actor.faction)
     const prev = { activated: evidence.activated, details: evidence.details, hookPending: evidence.hookPending, hookedTurn: evidence.hookedTurn }
@@ -138,6 +148,7 @@ export function noteSkillUsed(
 /** 技能真正发动时累加；“可发动”询问不会生成 skillName */
 export function recordSkillMeta(state: GameState, meta: LogMeta): void {
     if (!meta.skillName || meta.actorSeat === undefined) return
+    if (STATS_EXEMPT_SKILLS.has(meta.skillName)) return
     const owner = state.generals[meta.actorSeat]
     if (!owner) return
     const evidence = evidenceOf(state, owner.faction, meta.actorSeat, meta.skillName)
@@ -182,13 +193,15 @@ export function recordSkillMeta(state: GameState, meta: LogMeta): void {
 /**
  * 摸牌归属：牌堆摸出的牌先记 id 与来源，落到某名角色手牌时再结算。
  * - 摸牌阶段保底 2 张：base，不计入过牌/补牌；
- * - 牌本身的效果（无中生有、五谷丰登）：cause='card'，不计入；
+ * - 牌本身的效果（无中生有、五谷丰登、铁索连环重铸、卜算）：cause='card'，不计入；
+ * - 武将能力挑出来的未知牌（观星、恂恂把某几张留在牌堆顶再摸到）：skill=true，**计入**过牌，
+ *   即使它正好落在摸牌阶段的保底两张里——那两张是诸葛亮挑的，不是系统发的；
  * - 其余牌堆摸牌落入某方手牌：
  *   - 由该方其他角色（当前回合角色）技能带来 → 补牌；
  *   - 自己技能摸到 → 过牌。
  * 获得/抢夺来的牌不会经过牌堆记录，因此不会被算成过牌。
  */
-export type DeckDrawInfo = { base?: boolean; cause?: 'card' }
+export type DeckDrawInfo = { base?: boolean; cause?: 'card'; skill?: boolean }
 const drawnCardInfo = new WeakMap<GameState, Map<string, DeckDrawInfo>>()
 
 export function noteDeckDraws(
@@ -202,7 +215,9 @@ export function noteDeckDraws(
         map = new Map<string, DeckDrawInfo>()
         drawnCardInfo.set(state, map)
     }
-    for (const card of cards) map.set(card.id, info)
+    // 合并而不是覆盖：同一张牌可能先被技能标过（观星置顶），再被摸牌阶段标成 base。
+    // 覆盖会让「技能挑出来的牌」在保底标记那一步丢掉 skill 记号。
+    for (const card of cards) map.set(card.id, { ...map.get(card.id), ...info })
 }
 
 /**
@@ -240,7 +255,8 @@ export function claimDeckDraws(
         if (!info) continue
         map.delete(id)
         result.deckIds.add(id)
-        if (info.base || info.cause === 'card') continue
+        // 技能挑出来的牌（观星 / 恂恂）优先算过牌，哪怕它同时带着摸牌阶段的 base 标记
+        if (!info.skill && (info.base || info.cause === 'card')) continue
         if (active?.alive && active.faction === owner.faction && active !== owner) result.assists += 1
         else result.selfDraws += 1
     }

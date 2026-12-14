@@ -6,11 +6,17 @@
  */
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
+import { ResponseType } from 'sgsoffline-shared'
 import { pendingCtx } from '../pending-context'
-import { hasSkill, indexOfGeneral, renjieMarksOf, spendRenjie } from './base'
+import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { hasSkill, indexOfGeneral, renjieMarksOf } from './base'
 import { askChooseTarget } from './damage'
+import {
+    applyFangzhuDiscardIds, applyFangzhuDrawFlip, fangzhuDiscardPlayable,
+    pushFangzhuDiscardPick, resolveFangzhuDiscardPick,
+} from './fangzhu'
 import { registerDamageAftershock } from './damage-aftershock'
-import { registerDeathRecordedHook, registerDyingWanshaResolver } from './dying-hooks'
+import { registerDeathRecordedHook } from './dying-hooks'
 
 registerDamageAftershock('afterDamage', 20, ({ state, target, amount }) => {
     if (amount <= 0 || !hasSkill(target, 'simayi_shen_renjie')) return
@@ -50,13 +56,41 @@ registerDamageAftershock('afterDamageAliveCard', 50, ({ state, target }) => {
 })
 
 /**
- * 极略·完杀：本回合封锁【桃】，发动一次移去 1 枚“忍”。
- * 原在 `dying.ts` enterDyingState 里与普通【完杀】共用一段 `||` 短路；这里 order 20 排在贾诩之后。
+ * 极略·完杀（神司马懿）：当一名未处于濒死状态的角色于你的回合内使用【桃】时，你可以取消之。
+ *
+ * 旧实现走 `registerDyingWanshaResolver`：进濒死就自动移去 1 枚“忍”并封锁【桃】，
+ * 既没有让本人决定是否发动，也没有明确的发动时机。新版本改为在求桃询问里插入
+ * 「是否取消这张【桃】」的确认（见 `respond-confirm.ts` 的 `maybeSimayiWanshaCancel`），
+ * 不消耗“忍”，也不再生效「濒死期间非锁定技失效」。
  */
-registerDyingWanshaResolver(20, (state, _dying, active) => {
-    if (!active || !active.alive) return null
-    if (!hasSkill(active, 'simayi_shen_wansha')) return null
-    if (renjieMarksOf(active) <= 0) return null
-    spendRenjie(state, active)
-    return active
-})
+
+/**
+ * 极略·放逐的第二段：被选中的角色自己二选一（与界曹丕【放逐】同一套结算）。
+ *
+ * 选项在入队时已按手牌数裁过（牌不够 X 不给「弃置」），这里只按 action 落地，
+ * 并且对「已经不可执行」的 action 退回到摸牌——AI 或旧存档带着 discard 进来也不会空转。
+ */
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'simayi_shen_fangzhu', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    if (ctx.simayi_shen_fangzhu_stage !== 'choice') return
+    state.pendingResponseQueue.shift()
+    const lost = Math.max(0, (ctx.simayi_shen_fangzhu_lost as number) ?? 0)
+    const ownerIdx = (ctx.simayi_shen_fangzhu_ownerIndex as number) ?? -1
+    const owner = state.generals[ownerIdx]
+    if (String(data.action) === 'discard' && fangzhuDiscardPlayable(general, lost)) {
+        // 弃哪 X 张由被放逐者自己点（原先是引擎自动代选）
+        if (lost > 0) {
+            pushFangzhuDiscardPick(state, general, lost, 'simayi_shen_fangzhu', '极略·放逐')
+            return
+        }
+        applyFangzhuDiscardIds(state, general, [])
+        return
+    }
+    applyFangzhuDrawFlip(state, general, lost, (_s, g) => { g.flipped = !g.flipped },
+        owner ? getGeneralName(owner) : undefined)
+}) as ResponseHandler)
+
+// 极略·放逐 选项②「弃X张牌」：同样交给被放逐者自选
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'simayi_shen_fangzhu_discard', ((
+    state, general, pending, data,
+) => resolveFangzhuDiscardPick(state, general, pending, data)) as ResponseHandler)

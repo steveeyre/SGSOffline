@@ -1,5 +1,6 @@
 import { getLocalPace } from '../engine/local-dispatch'
 import { getSettings } from '../engine/settings'
+import { noteFxEnd, noteFxStart } from './fx-idle'
 
 let reduced: boolean | null = null
 
@@ -52,15 +53,20 @@ export async function play(
         easing: opts.ease,
         fill: opts.fill ?? 'none',
     })
+    // 计入「动效未静默」：节拍据此判断要不要再等一拍
+    noteFxStart()
     try {
         await anim.finished
     } catch {
         // 元素被移除或动画被取消
+    } finally {
+        noteFxEnd()
     }
 }
 
 export function wait(base: number): Promise<void> {
     const d = scaled(base)
     if (d <= 0) return Promise.resolve()
-    return new Promise((resolve) => window.setTimeout(resolve, d))
+    noteFxStart()
+    return new Promise<void>((resolve) => window.setTimeout(resolve, d)).finally(noteFxEnd)
 }

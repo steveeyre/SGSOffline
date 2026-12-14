@@ -22,6 +22,11 @@ export const aiState: {
     collectedPlayOptions: CollectedPlayOption[] | null
     lastPlayTrace: PlayTrace | null
     lastSkillTrace: SkillTrace | null
+    /**
+     * 观测：最近一次出牌里所有敌方目标的基础评分。
+     * 只写不读，不参与任何决策——用于离线回答「为什么打他没打残血那个」。
+     */
+    lastTargetScores: Array<{ index: number; score: number; hp: number }> | null
     lastRespondTrace: RespondTrace | null
     lastRespondSearch: RespondSearch | null
     lastDiscardTrace: DiscardTrace | null
@@ -35,6 +40,7 @@ export const aiState: {
     collectedPlayOptions: null,
     lastPlayTrace: null,
     lastSkillTrace: null,
+    lastTargetScores: null,
     lastRespondTrace: null,
     lastRespondSearch: null,
     lastDiscardTrace: null,

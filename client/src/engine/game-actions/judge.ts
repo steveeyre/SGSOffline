@@ -5,7 +5,7 @@
  * 依赖方向：本文件不 import index；用到的 index 私有结算函数由 index.ts
  * 用 initJudge 注入，保持 index → judge 单向（依赖方向守卫会检查）。
  */
-import { Card, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { Card, CardSuit, GameState, GeneralInstance, ResponseType, type IntentRespond, type PendingResponse } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { ensureDeck } from '../deck'
 import { cardFullName, suitSymbol, valueName } from '../card-utils'
@@ -14,15 +14,21 @@ import { pendingCtx, type SkillJudgeType } from '../pending-context'
 import { findJudgeIntervenor, judgeInterveneSkillName } from '../turn-manager'
 import { checkTiandu } from '../turn-judge-phase'
 import { cardCategoryLabel, expAliveIdx, findCardAnywhere, hasSkill, hongyanSuit, lowValueCard, recoverHp, virtualCardRegistry } from './base'
-import { askLuoying, dealDamage, drawForGeneral, loseHp } from './damage'
+import { askLuoying, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { expHasAnyCard } from './responses/shared'
+import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { ownPickableIds, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 
 /** 判定流程用到的 index.ts 结算函数 */
 export interface JudgeDeps {
     advanceTurnGuarded: (state: GameState) => void
     calcKillDamage: (state: GameState, attacker: GeneralInstance | null, target?: GeneralInstance | null, attackCard?: Card) => number
     flipGeneral: (state: GameState, general: GeneralInstance, ...args: any[]) => void
-    handleDodgeSucceededAfterRemoval: (state: GameState, ...args: any[]) => void
+    /**
+     * 判定成功视为出闪之后的后续。八卦阵属于「视为使用一张【闪】」，必须和真手里打出的
+     * 那张走同一份后续（刺【杀】的弃牌、分敌清理、謇谔② 都在里面），不能只跳到武器效果。
+     */
+    afterDodgeCancelled: (state: GameState, general: GeneralInstance, ctx: any) => void
     maybeShize: (state: GameState, user: GeneralInstance | null | undefined) => void
     slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean) => any
 }
@@ -165,7 +171,7 @@ export function resolveSkillJudge(
                         count: maxDiscard,
                         minCount: 0,
                         candidateCardIds: judgingGeneral.hand.map(c => c.id),
-                        lixunMarks: pearls,
+                        lisu_lixun_discard_marks: pearls,
                     },
                 })
             }
@@ -179,7 +185,7 @@ export function resolveSkillJudge(
                     type: ResponseType.SKILL_GANGLIE_CHOICE,
                     targetGeneralIndex: attackerIdx,
                     context: {
-                        ganglieSourceIndex: extraContext.ganglieSourceIndex
+                        xiahoudun_ganglie_sourceIndex: extraContext.xiahoudun_ganglie_sourceIndex
                             ?? state.generals.indexOf(judgingGeneral),
                     },
                 })
@@ -225,7 +231,7 @@ export function resolveSkillJudge(
         }
         case 'tieqi': {
             const isRed = judgeSuit === CardSuit.HEART || judgeSuit === CardSuit.DIAMOND
-            const tieqiTargetIdx = extraContext.tieqiTargetIndex as number
+            const tieqiTargetIdx = extraContext.machao_tieqi_targetIndex as number
             const tieqiTarget = state.generals[tieqiTargetIdx]
             if (isRed) {
                 addLog(state, `【${name}】【铁骑】判定（${suitSymbol(judgeCard.suit)}${valueName(judgeCard.value)}）红色！【${getGeneralName(tieqiTarget)}】不能出闪`)
@@ -251,7 +257,7 @@ export function resolveSkillJudge(
             break
         }
         case 'tieqi_jie': {
-            const tieqiTargetIdx = extraContext.tieqiTargetIndex as number
+            const tieqiTargetIdx = extraContext.machao_tieqi_targetIndex as number
             const tieqiTarget = state.generals[tieqiTargetIdx]
             if (tieqiTarget?.alive) {
                 const sameSuit = tieqiTarget.hand.filter(c => c.suit === judgeCard.suit)
@@ -266,7 +272,7 @@ export function resolveSkillJudge(
                             skillName: '铁骑',
                             description: `弃置一张${suitText}牌以抵消【铁骑】，否则不能使用【闪】响应此【杀】`,
                             candidateCardIds: sameSuit.map(c => c.id),
-                            tieqiSuit: judgeCard.suit,
+                            machao_jie_tieqi_keep_suit: judgeCard.suit,
                             attackerGeneralIndex: state.generals.indexOf(judgingGeneral),
                             attackCardId: extraContext.attackCardId,
                         },
@@ -336,7 +342,7 @@ export function resolveSkillJudge(
                             state.pendingResponseQueue.splice(dodgePendingIdx, 1)
                             addLog(state, `【${name}】成功防御【杀】`)
                             // 处理武器效果（贯石斧/青龙偃月刀/猛进等）
-                            deps.handleDodgeSucceededAfterRemoval(state, judgingGeneral, dodgeCtx)
+                            deps.afterDodgeCancelled(state, judgingGeneral, dodgeCtx)
                         } else {
                             addLog(state, `【${name}】【八卦阵】视为出闪（${dodgeCtx.dodgesReceived}/${required}），还需继续响应`)
                         }
@@ -353,7 +359,7 @@ export function resolveSkillJudge(
             // ♠：2点雷电伤害；♣：张角回复1点体力，然后造成1点雷电伤害
             const sourceIdx = extraContext.leijiSourceIndex as number
             const source = state.generals[sourceIdx]
-            const leijiTargetIdx = (extraContext.leijiTargetIndex as number) ?? state.generals.indexOf(judgingGeneral)
+            const leijiTargetIdx = (extraContext.zhangjiao_leiji_targetIndex as number) ?? state.generals.indexOf(judgingGeneral)
             const leijiTarget = state.generals[leijiTargetIdx]
             if (source && leijiTarget) {
                 if (judgeSuit === CardSuit.SPADE) {
@@ -412,65 +418,42 @@ export function resolveSkillJudge(
             break
         }
         case 'beige': {
-            // 悲歌（界蔡文姬）：判定花色决定效果；蔡文姬弃一张牌（引擎代选最便宜的一张）
+            // 悲歌（界蔡文姬）：判定花色决定效果；蔡文姬弃一张手牌作代价（弃哪张由她本人点）
+            // 只有【曲终】那张【杀】造成的伤害触发的这次悲歌，「其」与「伤害来源」才互换
+            // （红桃/方块给来源，梅花/黑桃落到受伤角色；普通【杀】的悲歌照常）
             const beigeOwnerIdx = extraContext.caiwenji_jie_beige_ownerIndex as number
             const beigeOwner = state.generals[beigeOwnerIdx]
-            const beigeVictimIdx = extraContext.caiwenji_jie_beige_victimIndex as number
-            const beigeVictim = state.generals[beigeVictimIdx]
-            const beigeSourceIdx = extraContext.caiwenji_jie_beige_sourceIndex as number
-            const beigeSource = beigeSourceIdx >= 0 ? state.generals[beigeSourceIdx] : undefined
-            let beigePaid: Card | undefined
+            const beigeCtx: Record<string, unknown> = {
+                caiwenji_jie_beige_ownerIndex: beigeOwnerIdx,
+                caiwenji_jie_beige_victimIndex: extraContext.caiwenji_jie_beige_victimIndex as number,
+                caiwenji_jie_beige_sourceIndex: extraContext.caiwenji_jie_beige_sourceIndex as number,
+                caiwenji_jie_beige_qvzhong: extraContext.caiwenji_jie_beige_qvzhong === true,
+                caiwenji_jie_beige_suit: judgeSuit,
+            }
             if (beigeOwner?.alive) {
-                beigePaid = lowValueCard(beigeOwner)
-                if (beigePaid) {
-                    const pi = beigeOwner.hand.indexOf(beigePaid)
-                    if (pi >= 0) beigeOwner.hand.splice(pi, 1)
-                    state.discard.push(beigePaid)
-                    addLog(state, `【${getGeneralName(beigeOwner)}】【悲歌】弃置${cardFullName(beigePaid)}`)
+                // 四种花色各判过一次后获得【曲终】
+                const judged = beigeOwner.beigeSuits ?? []
+                if (judgeSuit !== CardSuit.NONE && !judged.includes(judgeSuit)) {
+                    judged.push(judgeSuit)
+                    beigeOwner.beigeSuits = judged
                 }
-            }
-            if (judgeSuit === CardSuit.HEART) {
-                if (beigeVictim?.alive && beigeVictim.hp < beigeVictim.maxHp) {
-                    recoverHp(state, beigeVictim, 1)
-                    addLog(state, `【${getGeneralName(beigeVictim)}】因【悲歌】回复1点体力（${beigeVictim.hp}/${beigeVictim.maxHp}）`)
-                }
-            } else if (judgeSuit === CardSuit.DIAMOND) {
-                if (beigeVictim?.alive) {
-                    const bd = drawForGeneral(state, beigeVictim, 2)
-                    beigeVictim.hand.push(...bd)
-                    addLog(state, `【${getGeneralName(beigeVictim)}】因【悲歌】摸${bd.length}张牌`)
-                }
-            } else if (judgeSuit === CardSuit.CLUB) {
-                if (beigeSource?.alive) {
-                    let bdCount = 0
-                    for (let k = 0; k < 2; k++) {
-                        const dc = lowValueCard(beigeSource)
-                        if (!dc) break
-                        const di = beigeSource.hand.indexOf(dc)
-                        if (di >= 0) beigeSource.hand.splice(di, 1)
-                        state.discard.push(dc)
-                        bdCount += 1
-                    }
-                    addLog(state, `【${getGeneralName(beigeSource)}】因【悲歌】弃置${bdCount}张手牌`)
-                }
-            } else {
-                if (beigeSource?.alive) deps.flipGeneral(state, beigeSource, '悲歌')
-            }
-            if (beigeOwner?.alive && beigePaid) {
-                if (beigePaid.value === judgeCard.value) {
-                    const pi2 = state.discard.indexOf(beigePaid)
-                    if (pi2 >= 0) state.discard.splice(pi2, 1)
-                    beigeOwner.hand.push(beigePaid)
-                    addLog(state, `【${getGeneralName(beigeOwner)}】【悲歌】弃置牌与判定牌点数相同，获得${cardFullName(beigePaid)}`)
-                }
-                if (beigePaid.suit === judgeCard.suit) {
-                    const ji = state.discard.indexOf(judgeCard)
-                    if (ji >= 0) state.discard.splice(ji, 1)
-                    beigeOwner.hand.push(judgeCard)
-                    addLog(state, `【${getGeneralName(beigeOwner)}】【悲歌】弃置牌与判定牌花色相同，获得判定牌`)
+                if (judged.length >= 4 && !hasSkill(beigeOwner, 'caiwenji_jie_qvzhong')) {
+                    beigeOwner.acquiredSkills = [...(beigeOwner.acquiredSkills ?? []), 'caiwenji_jie_qvzhong']
+                    addLog(state, `【${getGeneralName(beigeOwner)}】【悲歌】已判定过四种花色，获得技能【曲终】`)
                 }
             }
             checkTiandu(state, judgingGeneral, judgeCard)
+            // 「弃置一张牌」的代价：付不付得出由牌数决定，付哪一张由蔡文姬自己选
+            if (beigeOwner?.alive && pushPickOwnCardAsk(state, beigeOwner, {
+                skillId: 'caiwenji_jie_beige_pay',
+                skillName: '悲歌',
+                description: `【悲歌】：选择一张手牌弃置（判定花色${suitSymbol(judgeSuit)}）`,
+                allowEquip: false,
+                mandatory: true,
+                extraContext: beigeCtx,
+            })) break
+            // 没有手牌可弃：按旧口径不收代价，效果照常结算
+            applyBeigeSuitEffects(state, beigeCtx, judgeSuit)
             break
         }
         case 'chouce': {
@@ -580,36 +563,6 @@ export function resolveSkillJudge(
             if (hyAmount > 0 && hyTarget.alive) {
                 dealDamage(state, hyAttacker ?? null, hyTarget, hyAmount, hyResume.cardId, hyResume.opts as any)
             }
-            break
-        }
-        case 'piaoling': {
-            // 飘零（界小乔）：结束阶段判定，♥则置顶或交给一名角色
-            checkTiandu(state, judgingGeneral, judgeCard)
-            if (judgeSuit !== CardSuit.HEART) {
-                addLog(state, `【${name}】【飘零】判定${cardFullName(judgeCard)}不为♥，无效果`)
-                deps.advanceTurnGuarded(state)
-                break
-            }
-            if (!state.discard.includes(judgeCard)) {
-                addLog(state, `【${name}】【飘零】判定牌已不在弃牌堆，无法处理`)
-                deps.advanceTurnGuarded(state)
-                break
-            }
-            state.pendingResponseQueue.push({
-                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: state.generals.indexOf(judgingGeneral),
-                context: {
-                    skillId: 'xiaoqiao_jie_piaoling',
-                    skillName: '飘零',
-                    description: '判定为♥：将判定牌置于牌堆顶，或交给一名角色',
-                    options: [
-                        { action: 'top', label: '将判定牌置于牌堆顶' },
-                        { action: 'give', label: '将判定牌交给一名角色' },
-                    ],
-                    xiaoqiao_jie_piaoling_cardId: judgeCard.id,
-                },
-            })
-            addLog(state, `【${name}】【飘零】判定${cardFullName(judgeCard)}为♥`)
             break
         }
         case 'tiandu_mou': {
@@ -726,3 +679,83 @@ export function maybeJieLeijiAfterJudge(state: GameState, general: GeneralInstan
     })
     addLog(state, `【${getGeneralName(general)}】【雷击】判定${cardFullName(judgeCard)}为黑色，可选择一名角色`)
 }
+
+/**
+ * 悲歌的花色效果结算。抽成函数是为了「弃一张牌的代价」能交给玩家先选：
+ * 选完再回到这里按判定花色结算（梅花那一支还要再问伤害来源弃两张）。
+ */
+function applyBeigeSuitEffects(state: GameState, ctx: Record<string, unknown>, suit: CardSuit): void {
+    const beigeVictim = state.generals[ctx.caiwenji_jie_beige_victimIndex as number]
+    const beigeSourceIdx = (ctx.caiwenji_jie_beige_sourceIndex as number) ?? -1
+    const beigeSource = beigeSourceIdx >= 0 ? state.generals[beigeSourceIdx] : undefined
+    const beigeSwap = ctx.caiwenji_jie_beige_qvzhong === true
+    const beigeHealTarget = beigeSwap ? beigeSource : beigeVictim
+    const beigeDrawTarget = beigeSwap ? beigeSource : beigeVictim
+    const beigeDiscardSource = beigeSwap ? beigeVictim : beigeSource
+    const beigeFlipSource = beigeSwap ? beigeVictim : beigeSource
+    if (suit === CardSuit.HEART) {
+        if (beigeHealTarget?.alive && beigeHealTarget.hp < beigeHealTarget.maxHp) {
+            recoverHp(state, beigeHealTarget, 1)
+            addLog(state, `【${getGeneralName(beigeHealTarget)}】因【悲歌】回复1点体力（${beigeHealTarget.hp}/${beigeHealTarget.maxHp}）`)
+        }
+    } else if (suit === CardSuit.DIAMOND) {
+        if (beigeDrawTarget?.alive) {
+            const bd = drawForGeneral(state, beigeDrawTarget, 3)
+            beigeDrawTarget.hand.push(...bd)
+            addLog(state, `【${getGeneralName(beigeDrawTarget)}】因【悲歌】摸${bd.length}张牌`)
+        }
+    } else if (suit === CardSuit.CLUB) {
+        if (!beigeDiscardSource?.alive) return
+        // 「弃置两张牌」同样由被要求弃牌的人自己点，不够两张就有几张弃几张
+        const want = Math.min(2, ownPickableIds(beigeDiscardSource, false).length)
+        if (want > 0 && pushPickOwnCardAsk(state, beigeDiscardSource, {
+            skillId: 'caiwenji_jie_beige_discard',
+            skillName: '悲歌',
+            description: `【悲歌】：选择 ${want} 张手牌弃置`,
+            count: want,
+            allowEquip: false,
+            mandatory: true,
+        })) return
+        addLog(state, `【${getGeneralName(beigeDiscardSource)}】因【悲歌】没有手牌可弃`)
+    } else {
+        if (beigeFlipSource?.alive) deps.flipGeneral(state, beigeFlipSource, '悲歌')
+    }
+}
+
+// 悲歌代价：蔡文姬弃一张手牌，弃哪张由她本人点
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caiwenji_jie_beige_pay', ((
+    state: GameState,
+    general: GeneralInstance,
+    pending: PendingResponse,
+    data: IntentRespond,
+) => {
+    const picked = takePickedCardIds(general, pending, data, false)
+    if ('error' in picked) return picked
+    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    state.pendingResponseQueue.shift()
+    const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
+    if ('error' in removed) return removed
+    state.discard.push(removed)
+    addLog(state, `【${getGeneralName(general)}】【悲歌】弃置${cardFullName(removed)}`)
+    applyBeigeSuitEffects(state, ctx, (ctx.caiwenji_jie_beige_suit as CardSuit) ?? CardSuit.NONE)
+}) as ResponseHandler)
+
+// 悲歌梅花：被要求弃牌的来源自己挑要弃的牌
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caiwenji_jie_beige_discard', ((
+    state: GameState,
+    general: GeneralInstance,
+    pending: PendingResponse,
+    data: IntentRespond,
+) => {
+    const picked = takePickedCardIds(general, pending, data, false)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const cards: Card[] = []
+    for (const id of picked.ids) {
+        const removed = removeCardFromHandOrEquip(state, general, id)
+        if ('error' in removed) return removed
+        state.discard.push(removed)
+        cards.push(removed)
+    }
+    addLog(state, `【${getGeneralName(general)}】因【悲歌】弃置${cards.length}张手牌`)
+}) as ResponseHandler)

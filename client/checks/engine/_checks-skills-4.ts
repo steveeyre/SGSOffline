@@ -6,7 +6,7 @@ import { Faction, TurnPhase, CardSuit, CardCategory, BasicCardName, TrickCardNam
 import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit } from '../../src/engine/game-state'
 import { getGeneralById, BRAWL_POOL_IDS } from '../../src/engine/generals'
-import { POSITION_ROLE_BY_ID } from '../../src/engine/position-roles'
+import { positionRoleOf } from '../../src/engine/position-roles'
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, processAutoExecutePending, syncCardState, maybeHongyuan, triggerChumingTurnEnd, maybeBolanActionPhasePrompt, expireBolan, maybeXiongjinActionStart, maybeXiongjinDiscardPhase, maybeJinjinReturn, maybeShijiEnd, maybeSilunPrep, maybeShanduanPhase, maybeHuaiyuanLosses, maybeHuaiyuanDeathTransfer, maybeWeishuDraw, maybeWeishuDiscard, askLuoying, maybeTianfengSijian, noteExpansionCardUsed, maybeLvmengMouDujiang } from '../../src/engine/game-actions'
 import { restoreOriginalCard } from '../../src/engine/game-actions/responses/shared'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
@@ -370,8 +370,9 @@ console.log('[星董卓 / 谋戏志才 / 周不疑：定义与乱斗池]')
         && zby.skills.some(s => s.id === 'zhoubuyi_silun'))
     check('乱斗池含三名新武将',
         ['dongzhuo_xing', 'xizhicai_mou', 'zhoubuyi'].every(id => BRAWL_POOL_IDS.includes(id)))
+    // 定位可以来自覆盖表，也可以由流派派生；这里守「有定位」，不守「覆盖表里有键」
     check('三名新武将均有定位',
-        ['dongzhuo_xing', 'xizhicai_mou', 'zhoubuyi'].every(id => !!POSITION_ROLE_BY_ID[id]))
+        ['dongzhuo_xing', 'xizhicai_mou', 'zhoubuyi'].every(id => positionRoleOf(id).source !== 'fallback'))
 }
 
 console.log('[星董卓：雄进 / 镇边 / 暴袭]')
@@ -462,7 +463,7 @@ console.log('[星董卓：雄进 / 镇边 / 暴袭]')
     syncCardState(s)
     const bxPending = findPending(s, 'dongzhuo_xing_baoxi')
     check('暴袭①：两张基本牌进入弃牌堆后询问',
-        !!bxPending && pendingCtx(bxPending).baoxiMode === 'duel', queue(s))
+        !!bxPending && pendingCtx(bxPending).dongzhuo_xing_baoxi_mode === 'duel', queue(s))
     if (bxPending) {
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
         check('暴袭①：确认后选择一张手牌', !!findPending(s, 'dongzhuo_xing_baoxi_pick'), queue(s))
@@ -1224,6 +1225,7 @@ console.log('[新增武将：陆凯 / 郤正]')
         card('wk-a1', BasicCardName.DODGE, CardSuit.HEART, 2),
         card('wk-a2', BasicCardName.ATTACK, CardSuit.SPADE, 5),
     ]
+    s.generals[2].hand = [card('wk-c1', BasicCardName.DODGE, CardSuit.CLUB, 3)] // 只有一种花色
     const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xizheng_wenkan' } as any)
     check('文灿：可以发动', !(res && 'error' in res), res)
     check('文灿：先选至多两名角色', !!findPending(s, 'xizheng_wenkan_targets'), queue(s))
@@ -1242,6 +1244,11 @@ console.log('[新增武将：陆凯 / 郤正]')
         badPick ?? s.generals[0].hand.map(c => c.id))
     const choice1 = findPending(s, 'xizheng_wenkan')
     check('文灿：第二个目标继续选择', !!choice1 && choice1.targetGeneralIndex === 2, queue(s))
+    const wkOpts = ((pendingCtx(choice1 as any).options as any[]) ?? [])
+    const wkDiscard = wkOpts.find((o: any) => o.action === 'discard')
+    check('文灿：凑不出两张异花色时「弃置」仍列出但置灰',
+        !!wkDiscard?.disabled && !!wkDiscard?.disabledReason,
+        wkOpts.map((o: any) => `${o.action}${o.disabled ? '(灰)' : ''}`))
     handleRespond(s, AI_PLAYER_ID, { action: 'allow' } as any)
     check('文灿：放行的目标获得无距离与次数限制',
         (xz.wenkanTargets ?? []).includes(2) && xz.wenkanTurn === 43,
@@ -1999,7 +2006,7 @@ console.log('[诸葛恪：黩武的失效只看本次伤害]')
         { res, hp: target.hp, locked: zg.duwuLockedThisPhase })
 }
 {
-    // 绝情把伤害改写为失去体力 → 濒死不是黩武伤害造成的，不触发失效
+    // 绝情不再把伤害改写为失去体力 → 濒死就是黩武伤害造成的，照常触发本阶段失效
     const s = build(['zhugeke', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 837)
     const zg = s.generals[3]
     const target = s.generals[0]
@@ -2015,8 +2022,8 @@ console.log('[诸葛恪：黩武的失效只看本次伤害]')
     target.hp = 1
     const res = handleUseSkill(s, HUMAN_PLAYER_ID,
         { skillId: 'zhugeke_duwu', cardIds: ['dw-b'], targetIndices: [0] } as any)
-    check('黩武：绝情改写伤害后不触发本阶段失效',
-        !(res && 'error' in res) && target.hp <= 0 && !zg.duwuLockedThisPhase,
+    check('黩武：绝情不再改写伤害，伤害导致濒死时本阶段失效',
+        !(res && 'error' in res) && target.hp <= 0 && zg.duwuLockedThisPhase === true,
         { res, hp: target.hp, locked: zg.duwuLockedThisPhase })
 }
 
@@ -2130,10 +2137,12 @@ console.log('[谋吕蒙 / 谋淳于琼 / 界荀攸奇策]')
     const hpArmor = mv.armorPoints ?? 0
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'lvmeng_mou_keji' } as any)
     const secondAsk = findPending(s, 'lvmeng_mou_keji')
-    const secondActions = ((pendingCtx(secondAsk as any).options as any[]) ?? [])
-        .map((o: any) => o.action)
-    check('克己：同一阶段第二次只给未用过的「弃牌」项',
-        secondActions.includes('discard') && !secondActions.includes('hp'), secondActions)
+    const secondOpts = ((pendingCtx(secondAsk as any).options as any[]) ?? [])
+    const secondDiscard = secondOpts.find((o: any) => o.action === 'discard')
+    const secondHp = secondOpts.find((o: any) => o.action === 'hp')
+    check('克己：同一阶段第二次「失血」项仍在但置灰，「弃牌」可点',
+        !!secondDiscard && !secondDiscard.disabled && !!secondHp?.disabled && !!secondHp?.disabledReason,
+        secondOpts.map((o: any) => `${o.action}${o.disabled ? '(灰)' : ''}`))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'discard' } as any)
     const kejiPick = findPending(s, 'lvmeng_mou_keji_discard')
     check('克己：弃牌项进入选牌询问', !!kejiPick, queue(s))

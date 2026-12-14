@@ -1,6 +1,5 @@
 /**
- * 由 card-play.ts 拆出（handleTrickCard … handleEquipCard）。
- * 只做搬运：逻辑、导出名与调用点都没改。
+ * 锦囊与装备的使用结算：`handleTrickCard`（含目标合法性、延时锦囊入判定区）与 `handleEquipCard`。
  */
 import { GameState, GeneralInstance, Card, TurnPhase, GameMode, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, Faction, IntentUseSkill, IntentRespond, CardCategory, EquipmentCardName, SkillType, SkillTrigger, isSpireVariant } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange, isSlashLikeCard } from '../game-state'
@@ -38,6 +37,7 @@ import './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
 import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeWangguanMiaoyanResolve, maybeZhujunCuipo } from './wangyun-zu-skills'
 import { maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu } from './huanjie-skills'
+import { xiangzhenNamanImmune } from './huaman-skills'
 import { maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui } from './liujinliupei-skills'
 import { applyPindiChain, maybeCaoyingLingrenUse, noteYanyuSlashLost } from './caoying-skills'
 import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingEjian, maybeZhangliaoXingWeifeng, sweepXujingEjianLoss, noteShichouSlash } from './zhanghe-xing-skills'
@@ -78,7 +78,7 @@ import {
     maybeCongjian, triggerChongzhen, triggerFenji, triggerJianying,
     triggerLiangyin,
 } from './skill-core'
-import { kongchengBlocksTarget } from '../target-predicates'
+import { fuyinVoidsCard, kongchengBlocksTarget } from '../target-predicates'
 import { maybeQianxun, maybeQianya, dispatchCardUse, maybeHaoshiGuard, maybeSheyanDefer, TrickCaseArgs, resolveTrickDrawTwo, resolveTrickDismantle, resolveTrickSteal, resolveTrickCandle, resolveTrickNearFar, resolveTrickBinglin, resolveTrickChuyi, resolveTrickShushang, resolveTrickShuiyan, resolveTrickChenhuo, resolveTrickTuixin, resolveTrickHarvest, resolveTrickFireAttack, resolveTrickIronChain, resolveTrickBorrowSword, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, fenweiOptions, getDirectionalTargets, triggerJianjiang, markJianETargets, maybeDanyi, triggerCongshi } from './card-play'
 
 
@@ -122,7 +122,7 @@ export function handleTrickCard(
             TrickCardName.PEACH_GARDEN, TrickCardName.HARVEST, TrickCardName.IRON_CHAIN,
         ]
         if (aoeNames.includes(name)) {
-            return { error: '【惴恐】：本回合使用牌只能指定自己为目标' }
+            return { error: `【${general.useOnlySelfSkillName ?? '惴恐'}】：本回合使用牌只能指定自己为目标` }
         }
     }
 
@@ -437,11 +437,9 @@ export function handleTrickCard(
             const target = targets[0]
             addLog(state, `【${getGeneralName(general)}】向【${getGeneralName(target)}】发起【决斗】`)
 
-            // 父荫（诸葛瞻）：锁定技，每回合第一次成为【决斗】的目标后，
-            // 若其手牌数不大于使用者，此牌对其无效
-            if (hasSkill(target, 'zhugezhan_fuyin') && target.fuyinTurn !== state.turnSerial
-                && target.hand.length <= general.hand.length) {
-                target.fuyinTurn = state.turnSerial
+            // 父荫（诸葛瞻）：锁定技，成为【决斗】的目标后，
+            // 若其手牌数不大于使用者，此牌对其无效（判据在 target-predicates）
+            if (fuyinVoidsCard(target, general)) {
                 addLog(state, `【${getGeneralName(target)}】发动【父荫】，【决斗】对其无效`)
                 break
             }
@@ -453,7 +451,7 @@ export function handleTrickCard(
             const gIdx = state.generals.indexOf(general)
             const tIdx = state.generals.indexOf(target)
             const effect: DeferredTrickEffect = { type: 'duel', userIndex: gIdx, targetIndex: tIdx, triggerJizhi: false, extra: { duelCardId: card.id } }
-            const deferred = pushNegateCheck(state, card.name, gIdx, tIdx, getGeneralName(target), effect, undefined, card.id)
+            const deferred = pushNegateCheck(state, card.name, gIdx, tIdx, getGeneralName(target), effect, undefined, card.id, card.unavoidable === true)
             if (!deferred) {
                 executeDeferredTrickEffect(state, effect)
             }
@@ -523,6 +521,15 @@ export function handleTrickCard(
                 return true
             })
 
+            // 象阵①（花鬘）：【南蛮入侵】对其无效
+            others = others.filter(t => {
+                if (xiangzhenNamanImmune(t)) {
+                    addLog(state, `【${getGeneralName(t)}】的【象阵】使【南蛮入侵】对其无效`)
+                    return false
+                }
+                return true
+            })
+
             for (let i = others.length - 1; i >= 0; i--) {
                 const tIdx = state.generals.indexOf(others[i])
                 triggerJianjiang(state, others[i], general)
@@ -552,7 +559,7 @@ export function handleTrickCard(
                         needsNegate: true,
                         trickCardName: card.name,
                         trickTargetName: getGeneralName(others[i]),
-                        fuqiNoRespond: fuqiBlocksResponse(state, gIdx, tIdx) || undefined,
+                        quyi_fuqi_noRespond: fuqiBlocksResponse(state, gIdx, tIdx) || undefined,
                     },
                 })
             }
@@ -698,13 +705,17 @@ export function handleEquipCard(
 ): { error: string } | void {
     const slot = card.equipSlot
     if (!slot) return { error: '装备牌槽位未定义' }
+    // 废除的装备栏不能上装备（夺锐 / 雄乱 / 维律）
+    if ((general.abolishedSlots ?? []).includes(slot)) {
+        return { error: '该装备栏已被废除，不能装备' }
+    }
 
     general.hand.splice(cardIdx, 1)
 
     // 孙尚香枭姬：失去装备区牌时摸 2 张
     const oldEquip = general.equip[slot]
     if (oldEquip) {
-        clearEquipSlot(state, general, slot)
+        clearEquipSlot(state, general, slot, { byUse: true })
         pushReplacedEquip(state, oldEquip)
         triggerXiaoji(state, general)
         triggerNishou(state, general, oldEquip)

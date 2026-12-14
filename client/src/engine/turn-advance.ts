@@ -2,7 +2,7 @@
  * 行动单元推进与回合间续接：单元选择执行、特殊插入行动、回合/大回合切换、
  * 停滞回合的续接（resumeStalledTurn）与跨模式（斗地主/欢乐成双）的座位推进。
  *
- * 从 turn-manager.ts 搬出。与保留的公共入口（startNewRound / chooseActionUnit /
+ * 与保留的公共入口（startNewRound / chooseActionUnit /
  * finishTurn）只有单向调用；注入项共 6 个。
  */
 import {
@@ -28,11 +28,13 @@ import { finishJudgePhaseAndContinue } from './turn-phase-flow'
 import { runTurnStart } from './turn-start-phase'
 import { resolveNishouSwaps } from './turn-discard-phase'
 import { maybeLvbosheQingjunTurnEnd } from './game-actions/lvboshe-skills'
+import { maybeShensuTurnEnd } from './game-actions/xiahouyuan-sp-skills'
 import { bumpLandlordRound, nextLandlordSeat } from '../modes/FightTheLandlord/landlord-turn'
 import { bumpPairRound, nextPairSeat } from '../modes/HappyPair/pair-turn'
 import { bumpRogueRound, nextRogueSeat } from '../modes/Roguelike/rogue-turn'
 import { bumpTdRound, isTdBattle, nextTdSeat } from '../modes/TowerDefense/td-turn'
 import { duduanContinue } from './turn-duduan'
+import { continueYangyiQueues } from './game-actions/yangyi-skills'
 
 export interface TurnAdvanceDeps {
     startNewRound: typeof import('./turn-manager').startNewRound
@@ -263,6 +265,9 @@ export function advanceAfterTurn(state: GameState): void {
         addLog(state, `【${getGeneralName(lp)}】【连破】本回合杀死过角色，可执行一个额外的回合`)
         return
     }
+    // 神速（SP夏侯渊）：一名角色的回合结束后，可进行一个使用牌无距离限制的额外回合；
+    // 该额外回合结束时翻面，同样在这里收尾
+    if (maybeShensuTurnEnd(state)) return
     // 请君（吕伯奢）：额外回合结束时移去所有“伏兵”，未于该回合受到伤害的“设伏”角色
     // 各视为对其使用一张【杀】；有【杀】要结算时先停在这里，队列清空后会再进本函数
     if (maybeLvbosheQingjunTurnEnd(state)) return
@@ -282,6 +287,18 @@ export function resumeAdvanceAfterTurn(state: GameState): void {
         if (kuduExtra?.alive) {
             addLog(state, `【${getGeneralName(kuduExtra)}】因【苦渡】执行一个额外回合`)
             state.activeGeneralIndex = kuduIdx
+            runTurnStart(state)
+            return
+        }
+    }
+    // 蜕骨（闪司马懿）：本回合因翻面被跳过 → 执行一个额外回合
+    if (state.tuiguExtraTurnIdx !== undefined) {
+        const tuiguIdx = state.tuiguExtraTurnIdx
+        state.tuiguExtraTurnIdx = undefined
+        const tuiguExtra = state.generals[tuiguIdx]
+        if (tuiguExtra?.alive) {
+            addLog(state, `【${getGeneralName(tuiguExtra)}】因【蜕骨】执行一个额外回合`)
+            state.activeGeneralIndex = tuiguIdx
             runTurnStart(state)
             return
         }
@@ -384,6 +401,9 @@ export function resumeStalledTurn(state: GameState): boolean {
         }
     }
     if (state.turnPhase !== TurnPhase.TURN_END) return false
+    // 狷狭（杨仪）：结束阶段的「依次使用多张虚拟锦囊 / 欠账【杀】」是自定义队列，
+    // 询问清空后由这里推进一步，否则一张结算完就停在 TURN_END 不会再往下用。
+    if (continueYangyiQueues(state)) return true
     advanceAfterTurn(state)
     return true
 }

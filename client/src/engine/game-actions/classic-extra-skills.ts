@@ -210,8 +210,8 @@ function askNextFlank(
             skillId: JIJIANG,
             skillName: '激将',
             description: `打出一张【杀】，视为【${getGeneralName(owner)}】对【${getGeneralName(state.generals[targetIndex])}】使用一张无距离限制的普通【杀】`,
-            jijiangOwnerIndex: indexOfGeneral(state, owner),
-            jijiangTargetIndex: targetIndex,
+            liubei_jie_jijiang_ownerIndex: indexOfGeneral(state, owner),
+            liubei_jie_jijiang_targetIndex: targetIndex,
             liubei_jie_jijiang_restFlanks: tail,
         },
     })
@@ -247,8 +247,8 @@ registerSkillHandler(JIJIANG, jijiang)
 
 const respondJijiang: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const owner = state.generals[(ctx.jijiangOwnerIndex as number) ?? -1]
-    const target = state.generals[(ctx.jijiangTargetIndex as number) ?? -1]
+    const owner = state.generals[(ctx.liubei_jie_jijiang_ownerIndex as number) ?? -1]
+    const target = state.generals[(ctx.liubei_jie_jijiang_targetIndex as number) ?? -1]
     state.pendingResponseQueue.shift()
     if (!owner?.alive || !target?.alive) return
     const cardId = data.cardId

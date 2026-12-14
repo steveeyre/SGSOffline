@@ -11,7 +11,7 @@ import { getGeneralName } from '../generals'
 import { hasSkill, indexOfGeneral } from './base'
 import { registerDyingEntryHook } from './dying-hooks'
 import { registerSkillHandler } from '../skill-registry'
-import { LIESHI_OPTIONS } from './skill-primitives'
+import { LIESHI_OPTIONS, lieshiOptionUsable } from './skill-primitives'
 
 function startLieshi(state: GameState, general: GeneralInstance): { error: string } | void {
     if (!hasSkill(general, 'xuncai_zu_lieshi')) return { error: '你没有此技能' }
@@ -26,7 +26,12 @@ function startLieshi(state: GameState, general: GeneralInstance): { error: strin
             skillId: 'xuncai_zu_lieshi',
             skillName: '烈誓',
             description: '选择一项执行，然后令一名其他角色选择其余两项中的一项',
-            options: LIESHI_OPTIONS,
+            // 手里没有【闪】/【杀】时对应项仍列出来，只置灰并说明原因（藏起来会让人以为只有一条路）
+            options: LIESHI_OPTIONS.map(o => (lieshiOptionUsable(general, o.action) ? o : {
+                ...o,
+                disabled: true,
+                disabledReason: o.action === 'lieshi_dodge' ? '你没有【闪】，无法支付' : '你没有【杀】，无法支付',
+            })),
             xuncai_zu_lieshi_ownerIndex: indexOfGeneral(state, general),
         },
     })

@@ -43,10 +43,10 @@ import { slashMaxTargets } from './game-actions/card-play'
 import { getRandomCursor, randomInt, setRandomCursor } from './rng'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
 import { bestDeployment, pickValue, positionScore, rankDeployments } from './position-score'
-import { DECK_META_TONGSHUAI156, deckMetaOf, expectedSlashes, type DeckMeta } from './deck-meta'
+import { DECK_META_TONGSHUAI161, deckMetaOf, expectedSlashes, type DeckMeta } from './deck-meta'
 import {
     BASE_SCORE, NEGATE_THRESHOLD, PASS_SCORE, PLAN_BONUS, choosePlan, deckInfo, equipmentScore,
-    estimateAction, holdPenalty, isWeak, matchTempo, negateCounterDirection, negateScore, presetPriority, targetScore, enemyRankScore,
+    estimateAction, holdPenalty, isWeak, matchTempo, negateCounterDirection, negatePosteriorScore, negateScore, presetPriority, targetScore, enemyRankScore,
     reachableFocus, viableActions,
     turnValueOf, type ActionEstimate, type PlanKind,
 } from './ai-policy'
@@ -56,7 +56,7 @@ import { decideUnregisteredSkill } from './ai-skill'
 import { threatLevel } from './ai-taunt'
 import { bestGiftTarget, bestGiftTargetByNeed, cardFit, cardNeedScore, damageBackfire, lossBenefit, suitAffinity } from './ai-synergy'
 import { analyzeStrategy } from './ai-strategy'
-import { chainSplashValue, dodgeHoldValue, delayedSuccessChance, evaluateAoe, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView } from './ai-forecast'
+import { chainSplashValue, dodgeHoldValue, delayedSuccessChance, evaluateAoe, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView, trickImpactValue, trickLandChance } from './ai-forecast'
 import { damageAppetite, damageSeverity } from './ai-damage'
 import { planGuanxing } from './ai-guanxing'
 import {
@@ -65,6 +65,7 @@ import {
 } from './ai-keep'
 import { macroBudget, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, macroOf, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, opponentWeights, combineBranches, responseBeliefKind, ismctsBudget, DECISION_NODE_CAP, decisionClassOf, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
 import { ismcts, type IsmctsResult } from './ai-ismcts'
+import { PEACH_PLAY_MARGIN } from './ai-peach-keep'
 import { leafScore, valueOf } from './ai-value'
 import { enemyPlans, exportDeckTop, exportMemory, guessHand, handDodgeChance, importDeckTop, importMemory, knownDeckTop, knownHand, knownSuits, rememberDeckTop } from './ai-memory'
 import { declineOf, exportDeclines, importDeclines } from './public-events'
@@ -264,7 +265,7 @@ export let keepCtx: KeepContext | null = null
 let playCtxKey = ''
 
 /** 敌方一回合最多能出几张杀：连弩、咆哮会突破一张的限制 */
-export function enemySlashAttempts(g: GeneralView, meta: DeckMeta = DECK_META_TONGSHUAI156): number {
+export function enemySlashAttempts(g: GeneralView, meta: DeckMeta = DECK_META_TONGSHUAI161): number {
     const base = expectedSlashes(g.hand.length, meta)
     if (knowsSkill(g, 'zhangfei_paoxiao')) return Math.max(base, 2)
     if (g.equip.weapon?.name === EquipmentCardName.CROSSBOW) return Math.max(base, 2)
@@ -470,7 +471,7 @@ export const SKILL_SCORE: Record<string, number> = {
     xiahoudun_jing_ganglie: 16, xiahoudun_mou_ganglie: 18, xiahoudun_mou_qingjian: 14,
     // 乱斗版扩展（三）：界将升级
     sunshangxiang_jie_jieyin: 14, sunshangxiang_jie_xiaoji: 14, daqiao_jie_guose: 16,
-    chengpu_jie_lihuo: 16, chengpu_chunlao: 10, caifuren_jie_qieting: 12,
+    chengpu_jie_yinjian: 10, chengpu_chunlao: 10, caifuren_jie_qieting: 12,
     caoxiu_qianju: 10, wangyi_jie_zhenlie: 16, taishici_hanzhan: 12,
     // 乱斗版扩展（四）：新增武将
     guohuai_jingce: 16, sunxiu_yanzhu: 12, sunxiu_xingxue: 14,
@@ -496,7 +497,7 @@ export const SKILL_SCORE: Record<string, number> = {
     fuwan_jie_moukui: 14, liufeng_qinling: 14, zhanghe_jing_qiaobian: 16,
     diaochan_jie_qiaoji: 12, diaochan_jie_lihun: 16,
     // 乱斗扩充
-    yanyan_jie_juzhan: 14, machao_zhuan_zhuiming: 16, machao_zhuan_mashu: 10,
+    yanyan_jie_juzhan: 14, machao_shan_zhuiming: 16,
     zhanghe_sp_zhouxuan: 18, xunyou_zu_baichu: 16, xunyou_zu_daojie: 10,
     xunyou_zu_qice: 18,
     caoshuang_mou_jianzhuan: 18, caoshuang_mou_fanshi: 12, caoshuang_mou_fudou: 16,
@@ -656,7 +657,7 @@ export const SKILL_SCORE: Record<string, number> = {
     madai_mashu: 8, zhongyan_yifa: 8, xunyu_zu_daojie: 8, quhuang_nishou: 8,
     pengyang_tuishi: 8, chen_zu_shize: 8, gaoshun_jinjiu: 8, guanyu_sp_yijue: 8,
     caoxing_zhanwan: 8, zhanghua_chuanwu: 8, xunyu_sp_jizhi: 8, xuhuang_jiezi: 8,
-    caiwenji_jie_duanchang: 8, dongzhuo_roulin: 8,
+    caiwenji_jie_duanchang: 8,
     // 10：中等（跳弃牌、拼点辅助、看牌、循环夺牌）
     wangchen_zu_gaobian: 10, lvmeng_jie_keji: 10, lukang_zu_xiubei: 10, guanqiujian_zhengrong: 10,
     xujing_sp_shangyu: 10, caomao_fensi: 10, luotong_renzheng: 10, wujing_liubing: 10,
@@ -688,6 +689,8 @@ export const SKILL_SCORE: Record<string, number> = {
     sunziliufang_qinshen: 10, sunziliufang_weidang: 10,
     liyixiejing_douzhen: 12,
     liuzan_fenyin: 12, liuzan_liji: 14,
+    // 杨仪：狷狭结束阶段连发单目标锦囊（欠账下回合才还），定措造成/受伤后摸两张
+    yangyi_xiaan: 14, yangyi_dingcuo: 10,
     // 14：强（每回合白赚牌、距离改写、团队补牌）
     yanghu_weishu: 14, maliang_zishu: 14, xunyu_zu_dingan: 14, sunquan_zhi_chengfan: 14,
     peixiu_xingtu: 14, pangtong_sp_zhanji: 14, sunchen_shi_lulian: 14, guanyu_mou_duoshou: 14,
@@ -702,7 +705,7 @@ export const SKILL_SCORE: Record<string, number> = {
     // 6：几乎不影响战力（开局改写一次限定技、同族手牌上限+1）
     caocao_jie_shuzhi: 6, wuban_zu_muyin: 6,
     // 8：小收益且触发窄（条件摸一、防伤给补牌、换牌型）
-    lvbu_jing_xiaoxiong: 8, yanghu_huaiyuan: 8, kuailiang_jiandjiang: 8, xiaoqiao_jie_piaoling: 8,
+    lvbu_jing_xiaoxiong: 8, yanghu_huaiyuan: 8, kuailiang_jiandjiang: 8,
     sunshao_bizheng: 8, chenqun_shi_dingpin: 8, lu_zu_zelie: 8, yang_zu_quhuo: 8,
     jianggan_mou_jibian: 8, luoxian_daili: 8, lifeng_tunchu: 8, liuba_zhubi: 8,
     dengzhi_xiuhao: 8, zhujun_shan_jujiang: 8, jianyong_zongshi: 8, quhuang_qiejian: 8,
@@ -711,6 +714,7 @@ export const SKILL_SCORE: Record<string, number> = {
     jianggan_weicheng: 8, sunluyu_mumu: 8, luji_yili: 8, luji_zhenglun: 8,
     chunyuqiong_mou_wankang: 8, zhaoyun_jie_jiezhan: 8, luyusheng_runwei: 8, zhuran_mou_zhenyu: 8,
     // 10：中等（每回合一次的摸一/看牌/一牌差）
+    caiwenji_jie_qvzhong: 10,
     xiahoudun_qingjian: 10, xushu_zhuhai: 10, liwan_biejun: 10, chenqun_sp_faen: 10,
     buzhi_hongde: 10, feiyi_hezhong: 10, tianfeng_shi_sijian: 10, luyusheng_zu_shixi: 10,
     mengda_goude: 10, yangyan_xianwan: 10, qinlang_sp_haochong: 10, qinlang_sp_jinjin: 10,
@@ -735,7 +739,7 @@ export const SKILL_SCORE: Record<string, number> = {
     lifeng_shuliang: 12, luzhi_weijing: 12, lvboshe_shefu: 12, zhenghun_pitian: 12,
     zhujun_shan_fendi: 12, haozhao_zhengu: 12, kanze_xiashu: 12, zhangjiao_zhi_zhongxin: 12,
     jianggan_sp_zongheng: 12, jianggan_sp_duibian: 12, luxun_sp_congfeng: 12, zhanghuyuechen_tuxi: 12,
-    quancong_zhenshan: 12, guanping_longyin: 12, pangtong_lianhuan: 12, pangtong_fuhuo: 12,
+    quancong_zhenshan: 12, guanping_jie_longyin: 14, guanping_jie_jieyong: 12, pangtong_lianhuan: 12, pangtong_fuhuo: 12,
     caopi_jie_fangzhu: 12, chengong_sp_shefu: 12, fuhuanghou_sp_mitu: 12, fuhuanghou_sp_qianliu: 12,
     caomao_qianlong: 12, sunjian_shan_juelie: 12, caoying_xingshang: 12, luotong_jinjian: 12,
     zhurong_mou_yalian: 12, weiyan_kuanggu: 12, guanyinping_xuehen: 12, wujing_heji: 12,
@@ -744,7 +748,8 @@ export const SKILL_SCORE: Record<string, number> = {
     yanliang_shuangxiong: 12, wangguan_miaoyan: 12, menghuo_sp_panqin: 12, caoshuang_tuogu: 12,
     hanhaoshihuan_shenduan: 12, hanhaoshihuan_yonglue: 12, xuyou_shicai: 12, qinmi_zhuandui: 12,
     caoang_kangkai: 12, dongyun_sheyan: 12, chengyu_shefu: 12, wolong_jie_huoji: 12,
-    wolong_jie_cangzhuo: 12, caoren_mou_jiewei: 12, chenqun_zu_gezhi: 12, dongzhuo_jiuchi: 12,
+    wolong_jie_cangzhuo: 12, caoren_mou_jiewei: 12, chenqun_zu_gezhi: 12, dongzhuo_jiuse: 12,
+    dongzhuo_hengzheng: 12,
     zhoubuyi_shiji: 12, chunyuqiong_mou_lingshu: 12, zhaoyun_shan_longlin: 12,
     // 14：强常驻（每回合白赚牌、改写出牌阶段、额外回合/多刀）
     zhongyan_bolan: 14, zhoufei_kongsheng: 14, maliang_yingyuan: 14, yangxiu_zu_gaoshi: 14,
@@ -774,6 +779,115 @@ export const SKILL_SCORE: Record<string, number> = {
     menghuo_manwang: 16, menghuo_panqin: 14,
     zhongyan_zu_guangu: 16, zhongyan_zu_xiaoyong: 10, zhongyan_zu_baozu: 20,
     zhangzhi_bixin: 16, zhangzhi_ximuo: 12, zhangzhi_feibai: 14,
+    // 2026-12-10 乱斗池第十九批：闪将（黄忠 / 刘备 / 司马懿 / 张角 / 陆抗 / 马超 / 张辽）
+    // 摧锋：限定技换一张无距离次数限制的唯一目标伤害牌（决斗 / 杀 / 火攻），是一次硬解
+    huangzhong_shan_cuifeng: 18,
+    // 登难：限定技换一张非伤害锦囊（无中 / 拆 / 顺 / 桃园 / 五谷），收益随局势但都是真牌差
+    huangzhong_shan_dennan: 16,
+    // 献馘：锁定技，回合结束按「未造成伤害或伤害 > 1」重置摧锋，等于把限定技变成每轮一次
+    huangzhong_shan_xianguo: 16,
+    // 积善：替人扛一次伤害（失去 1 点体力）并各摸一张，每名角色回合限一次；救人时收益远高于自损
+    liubei_shan_jishan: 14,
+    // 振鞘：攻击范围 +1；武器栏空时【杀】结算两次，是真双刀
+    liubei_shan_zhenqiao: 16,
+    // 鹰视：翻面时观牌堆底 3 张并用其中 N 张蓄谋，是判定控制（与鬼才同档偏下）
+    simayi_shan_yingshi: 12,
+    // 蜕骨：翻面摸 X（存活势力数）+ 手牌上限 +X，外带「本回合未行动过就再来一个回合」，节奏顶配
+    simayi_shan_tuigu: 20,
+    // 背誓：锁定技，有角色于自己回合内失去装备后其下次受到的伤害 +1，属加伤放大器
+    simayi_shan_beishi: 12,
+    // 相濡：致命伤害前弃两张牌（或先交一张）挡住，并给被救者补手牌，是团队保命
+    zhangjiao_shan_xiangru: 16,
+    // 悟道：觉醒 +1 上限、回 1 点、白拿惊雷并强化相濡
+    zhangjiao_shan_wudao: 14,
+    // 惊雷：准备阶段 / 有人死亡后令多名角色各对目标造成 1 点雷电伤害（合计数小于目标手牌），强控制
+    zhangjiao_shan_jinglei: 18,
+    // 筑围：移动场上装备并令「攻击范围内无人」的角色失去 2 点体力，是定点穿透
+    lukang_shan_zhuwei: 14,
+    // 匡谏：装备牌当任意基本牌（无次数限制），【杀】结算后装备回到目标装备区，多刀兼回收
+    lukang_shan_kuangjian: 14,
+    // 飏驹：摸牌阶段多摸「与全场最远距离」张，本回合每用一张牌距离 -1（越打越近）
+    machao_shan_yangju: 14,
+    // 2026-12-10 闪将续批：邓艾 / 王濬 / 诸葛诞 / 甄姬 / 郭照（并行批次补登记，口径同上）
+    // 辟奇：出牌阶段限两次，视为对两人各用一次【顺手牵羊】，结算完再视为对其及协防者使用【杀】
+    dengai_shan_piqi: 16,
+    // 骤临：锁定技，若本回合开始时不在受伤者的攻击范围内，【杀】伤害 +1（位置越好越疼）
+    dengai_shan_zhoushuo: 12,
+    // 乘流：准备阶段可对「装备少于你」的角色逐个造成 1 点伤害或火【杀】，弃一张装备再重复
+    wangjun_shan_chengliu: 16,
+    // 舰楼：使用装备摸一张；装备进弃牌堆可按副类别回收（每回合每类一次），是装备循环
+    wangjun_shan_jianlou: 12,
+    // 坐瞻：攻击范围 +X（X 为三名选中角色最大体力，至多 5），其中一人死亡后与另一人各补两张基本牌
+    zhugedan_shan_zuozhan: 12,
+    // 摧冰：出牌阶段结束把手牌摸/弃到「攻击范围内角色数」，弃了就拆场上等量牌，没弃就跳弃牌阶段
+    zhugedan_shan_cuibing: 14,
+    // 阑干：其他角色死亡后回 1 血或摸两张，代价攻击范围 -1（至多 -X）
+    zhugedan_shan_langan: 12,
+    // 济乡：每种牌名限一次，替他人打出基本牌并摸一张，还给称贤加次数（团队防御）
+    zhenji_shan_jixiang: 12,
+    // 称贤：出牌阶段限两次，一张手牌当本回合未用过的普通锦囊（决斗 / 顺手 / 无中都能变）
+    zhenji_shan_chengxian: 16,
+    // 偏宠：每阶段结束时若失去过牌就判定，按颜色摸「该阶段进弃牌堆同色牌数」
+    guozhao_shan_pianchong: 12,
+    // 尊位：每回合限一次三选一（摸至同手牌 ≤5 / 移装备 / 回血至同），一次用掉一项且不可重复
+    guozhao_shan_zunwei: 16,
+    // 据土：手牌多于体力时弃红牌免伤，回合结束未受伤且手牌≤体力再摸两张（可卖可不卖）
+    liuzhang_mou_jutu: 16,
+    // 仁善：每回合按体力值给牌次数（X 为体力值），给队友递废牌顺手补牌
+    liuzhang_mou_renshan: 12,
+    // 逐波：回合外伤害时失去 1 点体力二选一（双方各摸两张 / 伤害 +1），基本每回合一次
+    yangfeng_mou_zhuobo: 16,
+    // 挟势：其他角色结束阶段，若自己手牌数变了就复用一张本回合进弃牌堆的牌
+    yangfeng_mou_xieshi: 18,
+    // 歧抉：限定技，救人回两血摸两张，并把逐波改成「受到」或自身无代价版
+    yangfeng_mou_qijue: 20,
+    // 2026-12-12 乱斗池第二十批：SP罗宪 / 刘辩
+    // 果毅：回合结束时按本回合失去过的牌类型数依次卜算3 / 摸2 / 伤害1，最多三项全给，是复合收益
+    luoxian_sp_guoyi: 16,
+    // 辖命：出牌阶段开始与结束各一次「给队友一张」，配合虚尊的用牌摸两张做手牌流转
+    liubian_xiaming: 12,
+    // 虚尊：出牌阶段每用一张牌就摸两张，超过上限两倍才结束出牌阶段，是极强的续牌引擎
+    liubian_xuzun: 20,
+    // 2026-12-13 乱斗池第二十一批：界于禁 / 界孙亮 / 司马朗 / 孙峻 / SP夏侯渊 / 花鬘 / 谋公孙瓒
+    // 镇军：准备阶段按「手牌数 - 体力值」拆牌，再选自己弃等量或让其结束阶段摸等量，净拆 1~3 张
+    yujin_jie_zhenjun: 16,
+    // 毅重：低体力角色对自己用黑【杀】直接无效，反过来自己不响应条件时对方【闪】也无效
+    yujin_jie_yizhong: 18,
+    // 溃诛：每个阶段结束都能把本阶段失去的牌换成摸牌或等量点伤害，一回合可多次
+    sunliang_jie_kuizhu: 16,
+    // 掣政：对够不到自己的角色用牌要弃一张；场上非实体牌伤害会不断拆牌
+    sunliang_jie_chezheng: 12,
+    // 兴化：回复 1 点与摸两张互相带动，等于每次回血都白送两张牌
+    simalang_xinghua: 16,
+    // 去疾：弃两张换至多体力值名角色各回 1 点，黑牌才失去体力，是团队续航
+    simalang_quji: 14,
+    // 备诛：回合结束按受伤 / 弃牌 / 摸牌三个条件各执行相邻项，一回合最多两项收益
+    sunjun_beizhu: 18,
+    // 神速：每轮一次额外回合且该回合使用牌无距离限制，回合结束翻面的代价换一次爆发
+    xiahouyuan_sp_shensu: 16,
+    // 象阵：【南蛮入侵】免疫，且该牌造成伤害时自己与来源各摸一张
+    huaman_xiangzhen: 12,
+    // 芳踪：双向限制伤害类牌的目标，结束阶段摸至存活人数
+    huaman_fangzong: 12,
+    // 嬉战：他人回合开始弃一张牌换花色效果（酒 / 无中生有 / 铁索 / 火杀）
+    huaman_xizhan: 14,
+    // 剿狄：攻击范围等于体力值，唯一目标时按双方范围比较加伤或拆牌取牌
+    gongsunzan_mou_jiaodi: 18,
+    // 保京：出牌阶段限一次，调一名其他角色攻击范围 ±1 直到自己下个出牌阶段
+    gongsunzan_mou_baojing: 8,
+    // 2026-12-14 乱斗池第二十二批：SP曹冲 / SP关平
+    // 称象：受到伤害后按伤害点数摸牌，卖血将的续航来源
+    caochong_sp_chengxiang: 14,
+    // 仁心：替其他角色挡伤害（弃一张牌），是团队保护
+    caochong_sp_renxin: 16,
+    // 义继：红牌当【杀】使用或打出，无距离限制的菜刀转化
+    guanping_sp_yiji: 12,
+    // 龙吟：弃一张牌令此【杀】不计入次数，红【杀】/同色弃牌还有回合结束的补牌
+    guanping_sp_longyin: 12,
+    // 刘表（乱斗池同批补录）：自守获得牌堆里同花色点数的全部牌，代价是本回合不能对其他角色用牌
+    liubiao_zishou: 14,
+    // 宗室：防止本回合自己造成的伤害，换判定/弃牌阶段改重铸——收益低，主要是防御姿态
+    liubiao_zongshi: 6,
 }
 
 /** 未登记技能的中性分：选将时不能让它与「有差异评分的技能」同权 */
@@ -801,7 +915,7 @@ export const FLANK_SKILL_SCORE: Record<string, number> = {
     xunyou_qice: 6, wangping_feijun: 6, dingfeng_duanbing: 8, dingfeng_jie_duanbing: 8, xuchu_jie_luoyi: 8,
     machao_jie_tieqi: 8, machao_mou_tieqi: 8,
     // 乱斗版扩展（三）：界将升级（前锋位加成）
-    zhangfei_tishen: 8, caoxiu_jie_qingxi: 8, chengpu_jie_lihuo: 8,
+    zhangfei_tishen: 8, caoxiu_jie_qingxi: 8,
     taishici_hanzhan: 6, sunshangxiang_jie_jieyin: 6,
 }
 
@@ -945,6 +1059,17 @@ export function aiRespond(state: GameState, playerId: string = AI_PLAYER_ID): bo
         }
         case ResponseType.SKILL_ACTIVATE_CONFIRM: {
             respondSkillActivateConfirm(state, playerId, ctx, targetIndex, payload)
+            // 观测：技能「能不能发」的询问点。pickSkillOption 只覆盖选项型技能，
+            // 主动技发没发要在这里记；只写 trace，不参与决策。
+            aiState.lastSkillTrace = {
+                skillId: String(ctx.skillId ?? ''),
+                options: ['confirm', 'decline'],
+                chosen: String(payload.action ?? 'decline'),
+                // 有 options 的询问在 respondSkillActivateConfirm 末尾交给 pickSkillOption 打分，
+                // 只有不带 options 的才吃默认 decline。这一位用来区分两者。
+                hasOptions: Array.isArray((ctx as { options?: unknown }).options)
+                    && ((ctx as { options?: unknown[] }).options as unknown[]).length > 0,
+            }
             break
         }
         default:
@@ -1097,7 +1222,13 @@ const RESPOND_ROLLOUT_MARGIN = 12
 const PASS_OVERRIDE_MARGIN = 20
 /** 关键响应（濒危/主帅/手牌见底、AOE 与无懈链）的固定深搜预算 */
 const RESPOND_SEARCH_PLIES = 32
-const RESPOND_SEARCH_SAMPLES = 96
+/**
+ * 采样数按 `DECISION_NODE_CAP.simple` 反推：一次响应要各跑一遍「打出 / 放弃」，
+ * 所以总步数 = plies × samples × 2。原来是写死的 96（6144 步，比 play 的复杂档
+ * 上限 3840 还高），实测单次响应决策 20 秒以上；斗地主里一回合两三次响应就冻住界面
+ * （seed 3056995277 族吴苋回合）。仍用固定节点数，不用墙钟裁剪，结论可复现。
+ */
+const RESPOND_SEARCH_SAMPLES = Math.max(8, Math.floor(DECISION_NODE_CAP.simple / (RESPOND_SEARCH_PLIES * 2)))
 
 /**
  * 响应期前瞻：只在“这张闪/杀用掉还是留着”确实影响生存或资源结构时，
@@ -1180,6 +1311,68 @@ function maybeRolloutCardResponse(
 export function decideNegateByValue(current: boolean, playValue: number, passValue: number): boolean {
     const margin = current ? RESPOND_ROLLOUT_MARGIN : PASS_OVERRIDE_MARGIN
     return current ? !(passValue > playValue + margin) : playValue > passValue + margin
+}
+
+/**
+ * 【盟谟】（SP鲁肃）不能接着上一条【盟谟】再顶一次。
+ *
+ * 两边各有一名 SP鲁肃时，一方用盟谟把牌换过来，换完的牌堆又让另一方「换过来更值钱」；
+ * 而引擎每次用完会清 `passedPlayerIds` 重开一问（这是无懈反制的正常口径），
+ * 于是两边来回换、窗口永不了结：实测自对弈 4/4 局 8000 步打满、盟谟日志 12.7 万条。
+ *
+ * 判定只看窗口自己记的「上一次无懈是谁、用什么打的」（`lastNegateByIdx` / `lastNegateBySkill`），
+ * 不看牌价——牌价在换完之后本来就会反过来。
+ */
+export function mengmoChainBlocked(state: GameState): boolean {
+    const nw = state.negateWindow
+    if (!nw || nw.lastNegateBySkill !== true || nw.lastNegateByIdx === undefined) return false
+    return knowsSkill(state.generals[nw.lastNegateByIdx], 'lusu_sp_mengmo')
+}
+
+/** 出牌阶段「留桃 / 吃桃」的推演预算：比响应期窄一档，这只是候选生成里的一次取舍 */
+const PEACH_PLAY_PLIES = 24
+const PEACH_PLAY_SAMPLES = Math.max(6, Math.floor(DECISION_NODE_CAP.simple / (PEACH_PLAY_PLIES * 2)))
+/**
+ * 出牌阶段「留桃 / 吃桃」的推演裁决：只在规则层判成两可时调用。
+ *
+ * 桃在出牌阶段只能对自己用，所以比较的是「现在吃掉」与「留着继续打」：
+ * 前者用 `rolloutAction` 真正执行一张桃，后者走 `withSampledWorld` 的空动作基线
+ * （同样推演 plies 步、同样采样世界），两边中位数差过 `PEACH_PLAY_MARGIN` 才改判。
+ *
+ * 返回 `null` 表示推演没给出结论（未开实验 / 已在推演内 / 采样失败），由调用方退回规则口径。
+ */
+export function deepEatPeach(
+    state: GameState,
+    playerId: string,
+    selfIndex: number,
+    cardId: string,
+): boolean | null {
+    if (aiState.rolloutDepth !== 0) return null
+    const faction = state.players[playerId]?.faction
+    if (!experimentOn(faction, 'peach_rollout')) return null
+    const knownIds = state.generals.map((_, index) =>
+        new Set(knownHand(state, index).map((c) => c.id)))
+    const seedBase = (getRandomCursor() ^ 0x9e3779b9) >>> 0
+    const eatAction: PlayAction = { kind: 'card', cardId, targetIndices: [selfIndex] }
+    const eatValue = sampleMedian(
+        (seed) => rolloutAction(state, playerId, eatAction, knownIds, seed,
+            { plies: PEACH_PLAY_PLIES }),
+        seedBase,
+        PEACH_PLAY_SAMPLES,
+    )
+    const holdValue = sampleMedian(
+        (seed) => withSampledWorld(state, playerId, knownIds, seed, () => true,
+            { plies: PEACH_PLAY_PLIES }),
+        seedBase,
+        PEACH_PLAY_SAMPLES,
+    )
+    if (eatValue === null || holdValue === null) return null
+    if (eatValue > holdValue + PEACH_PLAY_MARGIN) {
+        noteExperiment('peach_rollout')
+        return true
+    }
+    if (holdValue > eatValue + PEACH_PLAY_MARGIN) return false
+    return null
 }
 
 /**
@@ -1307,8 +1500,9 @@ function maybeRolloutPeachSave(
  * 没有 act 的候选会被 pickMacroReps 过滤掉——规则首选若是技能，搜索就看不见它，
  * 改写比较的分母（第二名）也随之失真（seed 3000 三处青囊被无中生有/拆/杀 盖掉）。
  */
-export function skillAction(skillId: string, targetIndices: number[] = [], cardIds: string[] = []): PlayAction {
-    return { kind: 'skill', skillId, targetIndices, cardIds }
+export function skillAction(skillId: string, targetIndices: number[] = [], cardIds: string[] = [],
+    extra?: Record<string, unknown>): PlayAction {
+    return { kind: 'skill', skillId, targetIndices, cardIds, extra }
 }
 
 import { aiPlayOne, PlayTrace, SkillTrace, RespondTrace, RespondSearch, DraftTrace } from './local-ai-play'
@@ -1660,16 +1854,34 @@ function pickDiscardWithPatch(
 
 /** 选将/部署阶段的 AI 行为 */
 /**
- * AI 推进一步。返回是否真的执行了动作，供本地驱动循环判断是否继续。
+ * 探针专用：把某一条宏线整体提前。
+ *
+ * 语义很窄，只为 `probe:turn-dp` 服务：排序完成后，如果存在属于该宏线的可行动作，
+ * 就把其中排位最高的一条提到第一位；找不到就不干预。默认 `null`，正常对局与竞技场的
+ * 决策路径完全不受影响（不设置时这一行是死代码）。
+ *
+ * 走这条钩子而不是「取候选表再自己落子」，是因为候选里的 `plans` 带宏线标注，
+ * 技能动作也有，不必再维护一张手写的牌名→宏线映射；而且回合由真实 `aiPlayOne` 推进，
+ * 不会因为在外面重放动作而与线上行为分叉。
  */
+let playPlanBias: PlanKind | null = null
 
-/** 选将/部署阶段的 AI 行为 */
+export function setPlayPlanBias(kind: PlanKind | null): void {
+    playPlanBias = kind
+}
+
+export function getPlayPlanBias(): PlanKind | null {
+    return playPlanBias
+}
+
 /** 带选项的技能提示：按收益挑选选项 action */
 export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolean {
     const aiFaction = state.players[playerId]?.faction
     if (!aiFaction) return false
     aiState.lastRespondTrace = null
     aiState.lastRespondSearch = null
+    // 观测字段：每次行动前清空，避免上一次出牌的目标评分残留到本次
+    aiState.lastTargetScores = null
 
     if (aiDraft(state, playerId)) return true
 
@@ -1705,8 +1917,9 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
             && knowsSkill(g, 'zhongyao_zu_chengqi') && canUseChengqiAsNegate(g))
         // 盟谟（SP鲁肃）：无懈窗口里弃至等量、视为无懈并交换手牌与装备区。
         // 它不白给——换来的牌可能更差，所以这里按牌价算净差，只选「换过来更值钱」的对象。
+        // 不能接着上一条【盟谟】再报一次（原因见 mengmoChainBlocked）。
         const mengmoIndex = state.generals.findIndex((g) => g.playerId === playerId && g.alive
-            && knowsSkill(g, 'lusu_sp_mengmo') && g.hand.length > 0)
+            && knowsSkill(g, 'lusu_sp_mengmo') && g.hand.length > 0 && !mengmoChainBlocked(state))
         const mengmoPick = mengmoIndex >= 0 ? bestMengmoPartner(state, mengmoIndex) : undefined
         const target = state.generals[nw.trickTargetIndex]
         const trickUser = state.generals[nw.trickUserIndex]
@@ -1733,30 +1946,57 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
         const counterDirection = negateCounterDirection(ownTrick, negatedBefore)
         // 分级响应：保护关键控制 > 挡致死一击 > 保关键牌 > 保主帅 > 抢节奏。
         // 己方使用的锦囊不主动无懈，只有被敌方无懈后才反制。
-        const negateValue = negateScore({
+        // 分级口径的输入先各自命名：P5 的后验口径要用同一组事实，两套口径不能各写一遍条件
+        const allyKeyDelayedFlag = !!allyTarget &&
+            (name === TrickCardName.OVERINDULGENCE || name === TrickCardName.SUPPLY_SHORTAGE)
+        // 拆/顺只掉一张牌，无懈是保命资源：只有可能掉到关键牌（延时、牌见底、
+        // 装备成堆、本人已经残血）才值得拦
+        const allyLosingKeyCardFlag = !!allyTarget &&
+            (name === TrickCardName.DISMANTLE || name === TrickCardName.STEAL) &&
+            (target!.judgeZone.some(isDelayedTrickInJudgeZone) || target!.hand.length <= 2 ||
+                equippedCards(target!).length >= 2 || target!.hp <= 2)
+        const mediumOnAllyFlag = !!allyTarget &&
+            (name === TrickCardName.DUEL || name === TrickCardName.FIRE_ATTACK) &&
+            (target!.hp <= 2 || target!.seatRole === SeatRole.COMMANDER)
+        const enemyLowHandDrawFlag = !ownTrick && !allyTarget && name === TrickCardName.DRAW_TWO &&
+            enemyTrick && (trickUser?.hand.length ?? 9) <= 1
+        const enemyGreedyValueFlag = !ownTrick && !allyTarget && name === TrickCardName.DRAW_TWO && enemyTrick
+        const aoeNonLethalFlag = !!allyTarget &&
+            (name === TrickCardName.BARBARIANS || name === TrickCardName.ARROWS)
+        const negateRuleValue = negateScore({
             ownTrick,
             allyTarget,
             isCurrentlyNegated: negatedBefore,
-            allyKeyDelayed: allyTarget &&
-                (name === TrickCardName.OVERINDULGENCE || name === TrickCardName.SUPPLY_SHORTAGE),
+            allyKeyDelayed: allyKeyDelayedFlag,
             lethalOnAlly: !!lethalOnAlly,
-            // 拆/顺只掉一张牌，无懈是保命资源：只有可能掉到关键牌（延时、牌见底、
-            // 装备成堆、本人已经残血）才值得拦
-            allyLosingKeyCard: allyTarget &&
-                (name === TrickCardName.DISMANTLE || name === TrickCardName.STEAL) &&
-                (target!.judgeZone.some(isDelayedTrickInJudgeZone) || target!.hand.length <= 2 ||
-                    equippedCards(target!).length >= 2 || target!.hp <= 2),
-            mediumOnAlly: allyTarget &&
-                (name === TrickCardName.DUEL || name === TrickCardName.FIRE_ATTACK) &&
-                (target!.hp <= 2 || target!.seatRole === SeatRole.COMMANDER),
-            enemyLowHandDraw: !ownTrick && !allyTarget && name === TrickCardName.DRAW_TWO &&
-                enemyTrick && (trickUser?.hand.length ?? 9) <= 1,
-            enemyGreedyValue: !ownTrick && !allyTarget && name === TrickCardName.DRAW_TWO && enemyTrick,
-            aoeNonLethal: allyTarget &&
-                (name === TrickCardName.BARBARIANS || name === TrickCardName.ARROWS),
+            allyLosingKeyCard: allyLosingKeyCardFlag,
+            mediumOnAlly: mediumOnAllyFlag,
+            enemyLowHandDraw: enemyLowHandDrawFlag,
+            enemyGreedyValue: enemyGreedyValueFlag,
+            aoeNonLethal: aoeNonLethalFlag,
             myNegates,
             savingNegate: commanderLow || myNegates <= 1,
         })
+        // P5 模型层（experiment `negate_posterior`）：把「分级常数」换成
+        // 「落地概率 × 后果价值」。反制（锦囊已被无懈掉）仍走规则口径——那里比的是方向，不是概率。
+        const negateImpact = trickImpactValue({
+            lethalOnAlly: !!lethalOnAlly,
+            allyKeyDelayed: allyKeyDelayedFlag,
+            allyLosingKeyCard: allyLosingKeyCardFlag,
+            mediumOnAlly: mediumOnAllyFlag,
+            enemyLowHandDraw: enemyLowHandDrawFlag,
+            enemyGreedyValue: enemyGreedyValueFlag,
+            aoeNonLethal: aoeNonLethalFlag,
+        })
+        const negateValue = experimentOn(aiFaction, 'negate_posterior', false)
+            && !ownTrick && negateImpact > 0
+            ? negatePosteriorScore(
+                trickLandChance(state, playerId, name, nw.trickTargetIndex),
+                negateImpact,
+                myNegates,
+                commanderLow || myNegates <= 1,
+            )
+            : negateRuleValue
         const dc = beginDecision(state, playerId, 'negate', { under_threat: commanderLow })
         const negateThreshold = thresholdFor(dc, 'NEGATE_THRESHOLD', NEGATE_THRESHOLD)
         // 与 PASS_SCORE 同一口径：门槛真的改变了「用不用无懈」才算生效。
@@ -1897,6 +2137,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
     }
     return false
 }
+
 
 
 

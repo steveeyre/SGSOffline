@@ -12,4 +12,10 @@
  * 补画之后：把 `<id>.webp` 放进 `client/public/generals/`、改 `generalImages.ts` 指向自己，
  * 再删掉这张表里的对应行。
  */
-export const GENERAL_ART_FALLBACK: Readonly<Record<string, string>> = {}
+export const GENERAL_ART_FALLBACK: Readonly<Record<string, string>> = {
+    /** 界郝昭（id 沿用 haozhao）：补图时直接落了界版原画 haozhao_jie.webp */
+    haozhao: 'haozhao_jie',
+    /** SP 曹冲 / SP 关平：暂无专属原画，先借界版（补图后改回自己的 id 并删掉这两行） */
+    caochong_sp: 'caochong_jie',
+    guanping_sp: 'guanping_jie',
+}

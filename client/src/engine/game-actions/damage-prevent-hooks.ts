@@ -12,7 +12,7 @@
 import type { GameState, GeneralInstance } from 'sgsoffline-shared'
 import type { DamageOpts } from '../damage-opts'
 
-export type DamagePreventStage = 'jueqing' | 'lixun' | 'zhiman' | 'qingxi' | 'tianxiang' | 'biejun' | 'weimu' | 'xiuhao'
+export type DamagePreventStage = 'lixun' | 'zhiman' | 'qingxi' | 'huaiyu' | 'tianxiang' | 'biejun' | 'weimu' | 'xiuhao'
     | 'keshou' | 'jieyuan'
 
 export interface DamagePreventCtx {
@@ -36,10 +36,10 @@ export interface DamagePreventCtx {
 export type DamagePreventHook = (ctx: DamagePreventCtx) => boolean | void
 
 const stages: Record<DamagePreventStage, Array<{ order: number; fn: DamagePreventHook }>> = {
-    jueqing: [],
     lixun: [],
     zhiman: [],
     qingxi: [],
+    huaiyu: [],
     tianxiang: [],
     biejun: [],
     weimu: [],

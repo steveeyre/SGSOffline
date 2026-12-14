@@ -22,11 +22,14 @@ import {
     askLuoying, maybeTianfengSijian, noteExpansionCardUsed
 } from '../../src/engine/game-actions'
 import { hasBaguaArmor } from '../../src/engine/card-utils'
+import { currentPhaseKey } from '../../src/engine/game-actions/base'
 import { createLocalMatch, localDeployGenerals, pickSequenceFor, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { cardUseInfo, skillUseInfo, borrowSwordPairOk } from '../../src/engine/legal-actions'
-import { aiAct, aiDraft, aiRespond, decideNegateByValue, decidePickYield, discardKeepDelta, discardKeepScore, draftScore, keepValueInContext, listPlayOptions, optionKeyOfCard, predictRivalPick, publicViolations, runPlayOption, takeDiscardTrace, takePlayTrace, takeRespondTrace, DEFAULT_SKILL_SCORE, SKILL_SCORE, skillScoreOf, clearKeepContext, enterPlayKeepContext, keepCtx } from '../../src/engine/local-ai'
+import { aiAct, aiDraft, aiRespond, decideNegateByValue, decidePickYield, discardKeepDelta, discardKeepScore, draftScore, deepEatPeach, keepValueInContext, listPlayOptions, optionKeyOfCard, predictRivalPick, publicViolations, runPlayOption, takeDiscardTrace, takeDraftTraces, takePlayTrace, takeRespondTrace, DEFAULT_SKILL_SCORE, SKILL_SCORE, skillScoreOf, clearKeepContext, enterPlayKeepContext, keepCtx } from '../../src/engine/local-ai'
+import { peachExposure, peachKeepByRule, survivalWorth } from '../../src/engine/ai-peach-keep'
 import { applyKeepContext, keepBaseValue, keepObjectiveDelta, kongchengFocusDelta, payCostList, zhihengPayCards, type KeepContext } from '../../src/engine/ai-keep-context'
 import { positionScore, rankDeployments } from '../../src/engine/position-score'
+import { determinizeUnknown, takeBeliefAudit } from '../../src/engine/ai-determinize'
 import { atLeastOneChance, expectedSlashes, KEY_CARD_COUNTS } from '../../src/engine/deck-meta'
 import { getRandomCursor } from '../../src/engine/rng'
 import { buildKeepContext } from '../../src/engine/ai-keep-context'
@@ -34,7 +37,7 @@ import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { respondChooseTarget } from '../../src/engine/ai-respond-targets'
 import { bestGiftTarget, bestGiftTargetByNeed, cardFit, cardNeedScore, damageBackfire } from '../../src/engine/ai-synergy'
 import { analyzeStrategy } from '../../src/engine/ai-strategy'
-import { chainSplashValue, delayedSuccessChance, dodgeHoldValue, evaluateAoe, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, teamView } from '../../src/engine/ai-forecast'
+import { chainSplashValue, delayedSuccessChance, dodgeHoldValue, evaluateAoe, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, teamView, wineSlashFace } from '../../src/engine/ai-forecast'
 import { damageAppetite, damageSeverity, damageTriggerValue, effectiveDamage } from '../../src/engine/ai-damage'
 import { duplicateEquipPenalty, duplicateKeepDelta, keepBaseOf, keepTieBreak, skillKeepDelta, spendCostOf, useValueOf } from '../../src/engine/ai-keep'
 import { handTendencyOf } from '../../src/engine/hand-tendency'
@@ -817,6 +820,43 @@ console.log('[牌序]')
         })
         return keys.some((key) => key === 'tiaoxin' || key.includes('tiaoxin'))
     })())
+    // 同一名武将同时拿到「☆挑衅」（tiaoxin）与姜维「挑衅」（jiangwei_tiaoxin）时，
+    // 引擎按 jiangwei_tiaoxin 记「本回合已发动」。AI 若仍按 tiaoxin 查，报价永远放行，
+    // 同一回合第二次就被「本回合已使用过此技能」拒（自对弈 seed 2011 两连拒）。
+    check('挑衅：本回合已用过时不再报价（两个 id 同一口径）', (() => {        let keys: string[] = []
+        actionState([card('tx9', BasicCardName.DODGE, CardSuit.HEART, 9)], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('xumu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('tx9', BasicCardName.DODGE, CardSuit.HEART, 9)]
+            s.generals[2].acquiredSkills = ['jiangwei_tiaoxin']
+            s.generals[2].skillsUsedThisTurn = ['jiangwei_tiaoxin']
+            const foe = s.generals[3]
+            foe.hand = []
+            foe.equip = {
+                armor: card('tx10', EquipmentCardName.SILVER_LION, CardSuit.CLUB, 2,
+                    CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR }),
+            } as never
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return !keys.some((key) => key.includes('tiaoxin'))
+    })())
+    // 筑围：引擎按 `turnSerial:turnPhase` 记「本阶段已发动」。AI 原来只判「场上有装备」，
+    // 同一出牌阶段会反复报价、被「本阶段已发动过【筑围】」拒（seed 2044 两连拒）。
+    check('筑围：本阶段已发动过时不再报价', (() => {
+        let keys: string[] = []
+        actionState([], (s) => {
+            s.generals[2] = createGeneralInstance(getGeneralById('lukang_shan')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
+            s.generals[2].hand = [card('zw1', BasicCardName.DODGE, CardSuit.HEART, 9)]
+            // 引擎的阶段键在出牌阶段还带 actionPhaseSerial，用例直接取引擎那份口径，
+            // 自己拼 `${turnSerial}:${turnPhase}` 在出牌阶段永远对不上。
+            s.generals[2].zhuweiPhaseKey = currentPhaseKey(s)
+            s.generals[3].equip = {
+                armor: card('zw2', EquipmentCardName.SILVER_LION, CardSuit.CLUB, 2,
+                    CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR }),
+            } as never
+            keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        })
+        return !keys.some((key) => key.includes('lukang_shan_zhuwei'))
+    })())
     // 嚣獚：只有「手牌数 > 体力值」的目标才合法，且挑衅目标挑差额最大的敌人。
     check('徐母的【嚣獚】在敌人手牌多于体力时会进入出牌候选', (() => {
         let keys: string[] = []
@@ -1192,7 +1232,7 @@ console.log('[牌序]')
         actionState([card('fj2', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK)], (s) => {
             s.generals[2] = createGeneralInstance(getGeneralById('chentai_zu')!, AI_PLAYER_ID, Faction.WARM, SeatRole.FLANK_B)
             picked = pickSkillOption(s, s.generals[2] as never, AI_PLAYER_ID, 'chentai_zu_fenjian_choice',
-                opts, { fenjianTargetIndex: 5 })
+                opts, { chentai_zu_fenjian_choice_targetIndex: 5 })
         })
         return picked === 'eq'
     })())
@@ -2326,6 +2366,16 @@ console.log('[记忆]')
     noteDecline(sEv, 3, 'slash', 0.8)
     check('“没出杀”压低该角色的杀估计',
         guessHand(sEv, AI_PLAYER_ID, 3).expected.slash < slashPrior * 0.5)
+
+    // 跨回合沿用旧证据（实验 `evidence_decay`，默认关）：隔一轮不再整体作废，而是按轮减半再乘留存比例。
+    // 默认口径下这里回到「无证据」的值，开实验后必须明显低于它，但不能低于当轮证据的作用。
+    const grownPlain = guessHand(sEv, AI_PLAYER_ID, 3).atLeastOne('dodge')
+    loadPatchBank({ cool: { id: 'evidence-decay', rules: [], experiments: { evidence_decay: true } } })
+    const grownDecayed = guessHand(sEv, AI_PLAYER_ID, 3).atLeastOne('dodge')
+    loadPatchBank(null)
+    check('隔一轮的旧证据按轮减半，仍保留部分作用',
+        grownDecayed < grownPlain * 0.95 && grownDecayed > grownPlain * 0.3,
+        [grownPlain.toFixed(4), grownDecayed.toFixed(4)])
 }
 
 console.log('[牌值与手牌概率模型]')
@@ -2928,6 +2978,108 @@ console.log('[搜索观测]')
     check('干净世界没有违规',
         publicViolations([[card('v5', BasicCardName.PEACH, CardSuit.HEART, 4)]],
             [new Set<string>()], [{ slash: 1, dodge: 1, peach: 1 }]).total === 0)
+
+    // P4 门禁（前半）：forceBelief 采样把敌方暗牌与牌堆重洗重发，牌必须不重、不丢。
+    // 重了说明牌池被重复计入（同一张牌进了两只手），丢了说明发牌循环少发了；
+    // 两者都会让 PIMC 在假世界上推演，且不会报错，只能靠这条端到端断言兜住。
+    let beliefBroken = ''
+    for (let seed = 1; seed <= 20; seed++) {
+        const w = build(['guojia', 'zhangfei', 'zhenji'], ['sunquan', 'huatuo', 'caocao'])
+        let n = 0
+        for (let g = 3; g < 6; g++) {
+            w.generals[g].hand = [0, 1].map(() => {
+                const c = card(`b${n}`, [BasicCardName.ATTACK, BasicCardName.DODGE, BasicCardName.PEACH][n % 3],
+                    CardSuit.HEART, (n % 13) + 1)
+                n++
+                return c
+            })
+        }
+        w.deck = Array.from({ length: 40 }, (_, i) => card(`bd${i}`,
+            [BasicCardName.ATTACK, BasicCardName.DODGE, BasicCardName.PEACH][i % 3],
+            CardSuit.SPADE, (i % 13) + 1))
+        const owner = Object.entries(w.players as Record<string, { faction: Faction }>)
+            .find(([, p]) => p.faction === Faction.COOL)?.[0]
+        if (!owner) { beliefBroken = '找不到冷方玩家'; break }
+        determinizeUnknown(w, owner, [{}, {}, {}, {}, {}, {}].map(() => new Set<string>()), seed, true)
+        const ids = [...w.generals.slice(3).flatMap((g) => g.hand), ...w.deck].map((c) => c.id)
+        if (ids.length !== 46) { beliefBroken = `seed=${seed} 张数 ${ids.length}/46`; break }
+        if (new Set(ids).size !== 46) { beliefBroken = `seed=${seed} 重牌 ${46 - new Set(ids).size} 张`; break }
+    }
+    check('定牌不重不丢（20 个种子 × forceBelief）', beliefBroken === '', beliefBroken)
+
+    // P4 门禁（后半）：公开证据一致性。给暖方三人各记一条「几乎没闪」的放弃证据（权重 0.9 → 折减到 0.1），
+    // 混合牌堆重发 60 局。misplaced / duplicate 是硬约束必须恒 0；
+    // decline 是软权重（留牌倾向 + 证据只调「发给谁」，不调牌池），发牌仍可能抽到矛盾牌，只能给上界。
+    // 基线（200 局探针）：decline 4.67%、misplaced 0、duplicate 0；全闪牌堆会到 47%（牌池里没有替代品）。
+    let beliefMisplaced = 0
+    let beliefDuplicate = 0
+    let beliefDecline = 0
+    let beliefCards = 0
+    for (let seed = 1; seed <= 60; seed++) {
+        const w = build(['guojia', 'zhangfei', 'zhenji'], ['sunquan', 'huatuo', 'caocao'])
+        let n = 0
+        for (let g = 3; g < 6; g++) {
+            w.generals[g].hand = Array.from({ length: 4 }, () => {
+                const c = card(`c${n}`, [BasicCardName.ATTACK, BasicCardName.DODGE, BasicCardName.PEACH][n % 3],
+                    CardSuit.HEART, (n % 13) + 1)
+                n++
+                return c
+            })
+            noteDecline(w, g, 'dodge', 0.9)
+        }
+        w.deck = Array.from({ length: 40 }, (_, i) => card(`cd${i}`,
+            [BasicCardName.ATTACK, BasicCardName.DODGE, BasicCardName.PEACH][i % 3],
+            CardSuit.SPADE, (i % 13) + 1))
+        const owner = Object.entries(w.players as Record<string, { faction: Faction }>)
+            .find(([, p]) => p.faction === Faction.COOL)?.[0]
+        if (!owner) break
+        determinizeUnknown(w, owner, [{}, {}, {}, {}, {}, {}].map(() => new Set<string>()), seed, true)
+        const audit = takeBeliefAudit()
+        beliefMisplaced += audit.misplaced
+        beliefDuplicate += audit.duplicate
+        beliefDecline += audit.decline
+        beliefCards += audit.cards
+    }
+    check('定牌不违反明牌归属（60 局 misplaced = 0）', beliefMisplaced === 0, beliefMisplaced)
+    check('定牌不重牌（60 局 duplicate = 0）', beliefDuplicate === 0, beliefDuplicate)
+    check('公开证据违规率有上界（< 10%）', beliefCards > 0 && beliefDecline / beliefCards < 0.1,
+        `${beliefDecline}/${beliefCards} = ${(beliefDecline / Math.max(1, beliefCards) * 100).toFixed(2)}%`)
+    // 分层发牌（可行集条件化）之后，这套夹具里牌是够的（40 张混合牌堆 / 需 12 张），违规必须是 0；
+    // 只有「整池都被排除」时才会退回发矛盾牌，那属于牌池物理上无解，这条夹具不该出现。
+    check('定牌不违反公开证据（60 局 decline = 0）', beliefDecline === 0, beliefDecline)
+
+    // 采样与估计同源：采样世界的手牌构成必须与 handDodgeChance 的点估计同向。
+    // 两者本该用同一套留牌倾向 + 同一份证据；一旦采样侧偷偷换了口径，AI 就会按「自己都不信的分布」推演，
+    // 而这种漂移不会报错、也不会改变手牌张数，只能靠频率对齐来抓。
+    const caseOf = () => {
+        const s = build(['guojia', 'zhangfei', 'zhenji'], ['sunquan', 'huatuo', 'caocao'])
+        let n = 0
+        for (let g = 3; g < 6; g++) {
+            s.generals[g].hand = Array.from({ length: 4 }, () => {
+                const c = card(`e${n}`, [BasicCardName.ATTACK, BasicCardName.DODGE, BasicCardName.PEACH][n % 3],
+                    CardSuit.HEART, (n % 13) + 1)
+                n++
+                return c
+            })
+        }
+        s.deck = Array.from({ length: 40 }, (_, i) => card(`ed${i}`,
+            [BasicCardName.ATTACK, BasicCardName.DODGE, BasicCardName.PEACH][i % 3],
+            CardSuit.SPADE, (i % 13) + 1))
+        return s
+    }
+    const probe = caseOf()
+    const probeOwner = Object.entries(probe.players as Record<string, { faction: Faction }>)
+        .find(([, p]) => p.faction === Faction.COOL)?.[0]
+    const estimated = probeOwner ? handDodgeChance(probe, probeOwner, 3) : 0
+    let sawDodge = 0
+    for (let r = 0; r < 60; r++) {
+        const w = caseOf()
+        if (!probeOwner) break
+        determinizeUnknown(w, probeOwner, [{}, {}, {}, {}, {}, {}].map(() => new Set<string>()), 5000 + r, true)
+        if (w.generals[3].hand.some((c) => c.name === BasicCardName.DODGE)) sawDodge++
+    }
+    check('采样频率与手牌估计同向（差 < 0.25）', Math.abs(sawDodge / 60 - estimated) < 0.25,
+        `采样 ${(sawDodge / 60).toFixed(2)} vs 估计 ${estimated.toFixed(2)}`)
 }
 
 console.log('[搜索预算]')
@@ -3087,7 +3239,7 @@ function jwState(generalId: string, hand: any[], setup?: (s: any) => void): any 
         handleUseSkill(s, AI_PLAYER_ID, { skillId: 'zhangni_juanwang' } as any)
         handleRespond(s, AI_PLAYER_ID, { targetIndices: [3] } as any)
         aiRespond(s, AI_PLAYER_ID)
-        chosen = `${s.pindian?.firstCard?.name ?? ''}`
+        chosen = `${s.pindian?.sunqian_shuomeng_firstCard?.name ?? ''}`
         return chosen === BasicCardName.ATTACK
     })())
     // 捐往：付代价时优先「用拼点牌打出去」，而不是掉 1 点体力——这一刀才是多刀的来源。
@@ -3113,6 +3265,22 @@ function jwState(generalId: string, hand: any[], setup?: (s: any) => void): any 
         const keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
         return keys.some((key) => key.includes('zhangni_juanwang'))
     })())
+    // 攒和一次都换不成时不报价：0 次交换既不给基本牌、也不触发「本轮失效」，
+    // 报价就是一个不消耗次数、反复重发的空动作（seed 3637 的 3000 步死循环）。
+    check('【攒和】一次都换不成时不报价', (() => {
+        const s = jwState('feishi', [
+            card('zh44', BasicCardName.DODGE, CardSuit.HEART, 4),
+            card('zh45', BasicCardName.DODGE, CardSuit.HEART, 5),
+        ], (st) => {
+            // 所有人都只有 2 张：差值链（1/2/3）一步也接不上
+            for (const i of [0, 1, 3, 4, 5]) {
+                st.generals[i].hand = [card(`zh4${i}`, BasicCardName.ATTACK, CardSuit.CLUB, 6),
+                    card(`zh5${i}`, BasicCardName.DODGE, CardSuit.SPADE, 7)]
+            }
+        })
+        const keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
+        return !keys.some((key) => key.includes('feishi_zanhe'))
+    })())
     // 神君 + 八龙：折掉的若都是基本/装备，转成锦囊用出去能把手里锦囊抬成最大一类，评分要额外加分。
     check('【神君】带八龙时优先选锦囊出口', (() => {
         let pick = ''
@@ -3127,10 +3295,158 @@ function jwState(generalId: string, hand: any[], setup?: (s: any) => void): any 
             ], { shenjunNames: ['draw_two', 'peach'] } as never))
         return pick === 'shenjun_0'
     })())
+}{
+    // 出牌阶段「留桃 / 吃桃」= ResponseType.PEACH_SAVE 的语义：桃只能对自己用，
+    // 所以决策不是「有没有 pending」，而是「这一张该不该现在吃掉」。
+    // 规则层按净收益比：吃 = 回体力 + 少弃一张 + 躲开被拆顺；留 = 更值得保的那个人。
+    type PeachInput = Parameters<typeof peachKeepByRule>[0]
+    const keep = (p: Partial<PeachInput> = {}): PeachInput => ({
+        hp: 3, maxHp: 4, hand: 3, handLimit: 3, teamPeaches: 1, allyLowHp: false,
+        incoming: 0, selfWorth: 72, allyWorth: 0, exposure: 0, ...p,
+    })
+    const verdictOf = (p: Partial<PeachInput>) => peachKeepByRule(keep(p))?.eat ?? null
+    check('满血不主动吃桃', verdictOf({ hp: 4, teamPeaches: 3, allyLowHp: true, incoming: 2 }) === false)
+    check('1 血且本轮有伤害先把自己抬起来', verdictOf({ hp: 1, teamPeaches: 1, incoming: 1 }) === true)
+    check('队里桃够分（含队友手上的）就吃，别攥着', verdictOf({ hp: 2, teamPeaches: 2, allyLowHp: false }) === true)
+    // 队友更值得保：自己 2/4 边锋，主帅 1/4 且手里有牌
+    check('队里只剩这一张、主帅更值得保 → 留给主帅',
+        verdictOf({ hp: 2, selfWorth: 68, allyLowHp: true, allyWorth: 98, teamPeaches: 1 }) === false)
+    // 不吃就要在弃牌阶段白扔：超上限 3 张时「吃」同时回血 + 省弃牌
+    check('手牌超上限时先吃，这张桃留着也要弃',
+        verdictOf({ hp: 2, hand: 6, handLimit: 3, teamPeaches: 1, allyLowHp: true, allyWorth: 98 }) === true)
+    // 敌方手牌多 ⇒ 桃在手里攥不住（`peachExposure` 折算），哪怕队友快倒也得先吃掉
+    check('敌方拆/顺暴露度高时先吃，别等被夺走',
+        verdictOf({ hp: 2, selfWorth: 68, allyLowHp: true, allyWorth: 98, exposure: peachExposure(30) }) === true)
+    check('peachExposure 随敌方手牌单调上升，且 0 张时为 0',
+        peachExposure(0) === 0 && peachExposure(6) < peachExposure(12) && peachExposure(12) < peachExposure(30))
+    check('survivalWorth 里主帅高于同血量的边锋', survivalWorth({ commander: true, hp: 2, maxHp: 4, hand: 2 })
+        > survivalWorth({ commander: false, hp: 2, maxHp: 4, hand: 2 }))
+    // 真正的两可：两名队友价值相当、队里只剩一张桃、没人快倒，不猜，交推演。
+    check('规则判不出两可时返回 null 交给推演',
+        verdictOf({ hp: 3, selfWorth: 76, allyLowHp: true, allyWorth: 70, teamPeaches: 1 }) === null)
+    // 团队共享的另一半：队友自己手上就有桃时，他濒死能自救，这张桃的救赎价值要折减，
+    // 否则「留桃救人」会变成替一个本来就能自救的人重复囤牌。
+    check('队友自己握两张桃时，这张桃不再按「救他一命」的全价留',
+        verdictOf({ hp: 2, selfWorth: 68, allyLowHp: true, allyWorth: 98, teamPeaches: 1 }) === false
+        && verdictOf({ hp: 2, selfWorth: 68, allyLowHp: true, allyWorth: 98, teamPeaches: 1, allySelfPeaches: 2 }) === true)
+    // 推演裁决必须有开关与深度两道闸：默认关着就该直接返回 null，不能悄悄吃采样预算。
+    check('deepEatPeach 在 peach_rollout 关闭时不做推演', (() => {
+        const s = jwState('caocao', [card('pk1', BasicCardName.PEACH, CardSuit.HEART, 3)])
+        loadPatchBank({ cool: { id: 'no-peach-rollout', rules: [], experiments: { peach_rollout: false } } })
+        const off = deepEatPeach(s, AI_PLAYER_ID, 2, 'pk1')
+        loadPatchBank(null)
+        return off === null
+    })())
+}
+
+console.log('[抓将]')
+{
+    // 抓将决策要能被审计（`npm run draft:audit`）：拆解必须与候选一一对应，
+    // 选中项一定在里面。缺了拆解就只能看到总分，归因不了「是被 base 还是抢人步决定的」。
+    const s = createLocalMatch(Faction.WARM, 4321, false, 'brawl')
+    const traces: any[] = []
+    for (let guard = 0; guard < 200; guard++) {
+        if (s.phase !== GamePhase.GENERAL_PICK && s.phase !== GamePhase.DEPLOY) break
+        let acted = false
+        for (const playerId of [HUMAN_PLAYER_ID, AI_PLAYER_ID]) {
+            if (aiAct(s, playerId)) acted = true
+            traces.push(...takeDraftTraces())
+        }
+        if (!acted) break
+    }
+    const picks = traces.filter((trace) => trace.phase === 'pick')
+    check('抓将 trace 记了评分拆解，且选中项必有拆解',
+        picks.length > 0 && picks.every((trace) => Array.isArray(trace.pickParts)
+            && trace.pickParts.length === trace.candidates.length
+            && trace.pickParts.some((entry: any) => entry.id === trace.chosenId)),
+        picks.map((trace) => [trace.candidates.length, trace.pickParts?.length]))
+}
+
+console.log('[留闪：将面口径]')
+{
+    // 用户口径：留不留闪看两头——敌方接下来有没有酒杀（界曹植【酒诗】能把手牌转成【酒】），
+    // 以及自己是不是被集火的对象（`focusMargin > 0`）。下面用同一套夹具拨这两头。
+    const holdOf = (warm: string[], tweak: (s: any) => void) => {
+        const s: any = build(warm, ['caozhi_jie', 'zhangfei', 'guojia'], 99)
+        for (const g of s.generals) g.hp = 3
+        for (const g of s.generals) g.hand = []
+        s.generals[3].hp = 2
+        s.generals[3].hand = [card('d1', BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+            card('p1', BasicCardName.PEACH, CardSuit.HEART, 3)]
+        tweak(s)
+        return { ...dodgeHoldValue(s, AI_PLAYER_ID, 3, 0), focus: focusMargin(s, 3), state: s }
+    }
+    const junk = (s: any) => {
+        s.generals[4].hand = [card('s1', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+        s.generals[5].hand = [card('s2', BasicCardName.ATTACK, CardSuit.CLUB, 8)]
+    }
+
+    loadPatchBank({ warm: { id: 'dodge-hold-face', rules: [], experiments: { dodge_hold_face: true } } })
+
+    // ① 敌方是酒杀将面、牌也够，自己又是队里最该挨打的人 ⇒ 这一刀只掉 1 点，留闪给后面。
+    const wineFace = holdOf(['sunquan', 'zhaoyun_jie', 'huatuo'], (s) => {
+        junk(s)
+        s.generals[0].hand = [card('w1', BasicCardName.WINE, CardSuit.SPADE, 9),
+            card('s3', BasicCardName.ATTACK, CardSuit.SPADE, 10),
+            card('d2', BasicCardName.DODGE, CardSuit.DIAMOND, 4)]
+        s.generals[1].hand = [card('s4', BasicCardName.ATTACK, CardSuit.HEART, 5)]
+        s.generals[2].hand = [card('s5', BasicCardName.ATTACK, CardSuit.CLUB, 6)]
+    })
+    check('酒诗将面 + 被集火 ⇒ 回合外留住这张闪',
+        wineFace.focus > 0 && wineFace.hold, [wineFace.focus, wineFace.reason])
+    check('留闪的理由写清了是哪张将面在转酒',
+        wineFace.reason.includes('caozhi_jie'), wineFace.reason)
+
+    // ② 敌方全队凑不出「酒 + 杀」⇒ 留着只有进回合按上限弃掉的份，不如现在挡掉。
+    const thinEnemy = holdOf(['sunquan', 'zhaoyun_jie', 'huatuo'], (s) => {
+        junk(s)
+        s.generals[0].hand = [card('w1', BasicCardName.WINE, CardSuit.SPADE, 9)]
+        s.generals[1].hand = []
+        s.generals[2].hand = []
+    })
+    check('敌方手牌只剩 1 张 ⇒ 不留闪', !thinEnemy.hold, thinEnemy.reason)
+    check('薄牌敌方算不出酒杀风险',
+        wineSlashFace(thinEnemy.state, AI_PLAYER_ID, 'warm', 3).risk < 0.3,
+        wineSlashFace(thinEnemy.state, AI_PLAYER_ID, 'warm', 3))
+    // 座位顺序：从 2 号位往后数，3/4/5 号位是暖方，接下来要行动的敌人是 0 号位的界曹植
+    check('「接下来要行动」按座位顺序取下一名敌人',
+        wineSlashFace(thinEnemy.state, AI_PLAYER_ID, 'warm', 2).nextToAct === 'caozhi_jie',
+        wineSlashFace(thinEnemy.state, AI_PLAYER_ID, 'warm', 2).nextToAct)
+    // 同一名酒诗敌人：轮到他之前（下一手）比隔着一个队友更该防他那口酒
+    const seatState: any = build(['sunquan', 'zhaoyun_jie', 'huatuo'], ['caozhi_jie', 'zhangfei', 'guojia'], 99)
+    for (const g of seatState.generals) g.hand = []
+    seatState.generals[0].hand = [card('w1', BasicCardName.WINE, CardSuit.SPADE, 9),
+        card('s1', BasicCardName.ATTACK, CardSuit.SPADE, 10), card('s2', BasicCardName.ATTACK, CardSuit.CLUB, 6)]
+    const soonRisk = wineSlashFace(seatState, AI_PLAYER_ID, 'warm', 2).risk
+    const laterRisk = wineSlashFace(seatState, AI_PLAYER_ID, 'warm', 0).risk
+    check('酒诗将面就在下一手时，酒杀风险高于他排在隔一个座次',
+        soonRisk > laterRisk, [soonRisk, laterRisk])
+
+    // ③ 牌够但自己不是集火对象（队友更该挨打）⇒ 不为了「也许有酒」白丢一张闪。
+    const notFocus = holdOf(['zhaoyun_jie', 'liubei', 'huatuo'], (s) => {
+        junk(s)
+        s.generals[0].hand = [card('w1', BasicCardName.WINE, CardSuit.SPADE, 9),
+            card('s3', BasicCardName.ATTACK, CardSuit.SPADE, 10),
+            card('d2', BasicCardName.DODGE, CardSuit.DIAMOND, 4)]
+        s.generals[1].hand = [card('s4', BasicCardName.ATTACK, CardSuit.HEART, 5)]
+        s.generals[2].hand = [card('s5', BasicCardName.ATTACK, CardSuit.CLUB, 6)]
+    })
+    check('酒诗将面在手、但自己不是集火对象 ⇒ 正常出闪',
+        notFocus.focus <= 0 && !notFocus.hold, [notFocus.focus, notFocus.reason])
+
+    // 实验默认关：同样局面下不得改变既有结论（避免默认口径被悄悄改掉）。
+    loadPatchBank(null)
+    check('实验默认关时留闪判定不受将面影响',
+        !experimentOn('warm', 'dodge_hold_face') && !holdOf(['sunquan', 'zhaoyun_jie', 'huatuo'], (s) => {
+            junk(s)
+            s.generals[0].hand = [card('w1', BasicCardName.WINE, CardSuit.SPADE, 9),
+                card('s3', BasicCardName.ATTACK, CardSuit.SPADE, 10)]
+            s.generals[1].hand = [card('s4', BasicCardName.ATTACK, CardSuit.HEART, 5)]
+            s.generals[2].hand = [card('s5', BasicCardName.ATTACK, CardSuit.CLUB, 6)]
+        }).hold, '')
 }
 
 finishChecks('检查')
-
 
 
 

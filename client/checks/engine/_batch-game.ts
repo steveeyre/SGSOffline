@@ -293,6 +293,10 @@ const collect = (trace: SelfPlayTrace) => {
             activeIndex: trace.activeIndex,
             turnPhase: trace.turnPhase,
             window: trace.window,
+            // 公开局面特征（12 维）：价值网训练要用它，没有这列就只能回现场自对弈重采
+            prior: trace.prior,
+            // 这一步动作本身的 6 维（消耗牌/目标数/伤害）：动作条件价值模型的输入
+            actionPrior: trace.actionPrior,
             snapshot: playLike ? latestSnapshot : null,
             play: trace.play,
             respond: trace.respond,
@@ -344,6 +348,8 @@ try {
             }
             : undefined,
         onSnapshot: tracePath ? (state) => { latestSnapshot = snapshotOf(state) } : undefined,
+        // 动作特征只有写轨迹时才有消费者（训练读的是轨迹列），其余对局不付这份快照成本
+        withActionPrior: !!tracePath,
     })
 } catch (error) {
     thrown = safeMessage(error)
@@ -416,6 +422,23 @@ const record = {
     focus,
     final,
     engineOutput: !ok && engineOutput.length > 0 ? engineOutput.slice(-60) : undefined,
+}
+
+// 轨迹尾部补一行终局标签：训练要拿「这条决策的阵营最后赢没赢」当 y，
+// 决策行里没有终局信息，所以单独写一条 result 行（读取侧按行内 kind 区分）。
+if (tracePath) {
+    try {
+        appendFileSync(tracePath, `${JSON.stringify({
+            kind: 'result',
+            seed,
+            winner: winner ?? null,
+            ok,
+            steps: record.steps,
+            rounds: record.rounds,
+        })}\n`)
+    } catch {
+        // 轨迹写不进去不该把整局判失败
+    }
 }
 
 if (dumpPath) {

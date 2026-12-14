@@ -80,7 +80,7 @@ function DeployPanel({ view, faction }: { view: GameStateClientView; faction: Fa
                                         ? <div className="deploy-assigned">
                                             <div className="gpc-avatar small">
                                                 {GENERAL_IMAGE[assigned.id]
-                                                    ? <img src={GENERAL_IMAGE[assigned.id]} alt={assigned.name} className="gpc-portrait-img" />
+                                                    ? <img src={GENERAL_IMAGE[assigned.id]} alt={assigned.name} className="gpc-portrait-img" loading="lazy" decoding="async" />
                                                     : <span className="gpc-avatar-placeholder">{assigned.name[0]}</span>
                                                 }
                                             </div>
@@ -103,7 +103,7 @@ function DeployPanel({ view, faction }: { view: GameStateClientView; faction: Fa
                         >
                             <div className="gpc-avatar small">
                                 {GENERAL_IMAGE[g.id]
-                                    ? <img src={GENERAL_IMAGE[g.id]} alt={g.name} className="gpc-portrait-img" />
+                                    ? <img src={GENERAL_IMAGE[g.id]} alt={g.name} className="gpc-portrait-img" loading="lazy" decoding="async" />
                                     : <span className="gpc-avatar-placeholder">{g.name[0]}</span>
                                 }
                             </div>
@@ -185,7 +185,7 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
                                 onMouseLeave={onLeave}>
                                 <div className="gpc-card-portrait">
                                     {GENERAL_IMAGE[g.id]
-                                        ? <img src={GENERAL_IMAGE[g.id]} alt={g.name} className="gpc-portrait-img" />
+                                        ? <img src={GENERAL_IMAGE[g.id]} alt={g.name} className="gpc-portrait-img" loading="lazy" decoding="async" />
                                         : <span className="gpc-avatar-placeholder">{g.name[0]}</span>
                                     }
                                 </div>
@@ -273,7 +273,7 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
                                 >
                                     <div className="gpc-card-portrait">
                                         {GENERAL_IMAGE[g.id]
-                                            ? <img src={GENERAL_IMAGE[g.id]} alt={g.name} className="gpc-portrait-img" />
+                                            ? <img src={GENERAL_IMAGE[g.id]} alt={g.name} className="gpc-portrait-img" loading="lazy" decoding="async" />
                                             : <span className="gpc-avatar-placeholder">{g.name[0]}</span>
                                         }
                                     </div>

@@ -1,7 +1,7 @@
 /**
  * 判定阶段：发起判定、延时锦囊逐个结算、改判介入者挑选与判定结果分支。
  *
- * 从 turn-manager.ts 搬出。这一组互相调用（startJudgePhase → runJudgePhase →
+ * 这一组互相调用（startJudgePhase → runJudgePhase →
  * processNextJudge → resolveJudge → continueJudgePhase），但与回合推进主干只有
  * 两个交接点（beginActionPhase / finishJudgePhaseAndContinue），由
  * initTurnJudgePhase(deps) 注入；结算原语（askLuoying / checkZhuwei /
@@ -172,6 +172,18 @@ export function processNextJudge(
     const gIdx = state.generals.indexOf(general)
 
     // ── 延时锦囊判定前，询问无懈可击 ──
+    // 【作威】（孙綝）等「此牌不能被响应」：判定前的无懈询问也一并跳过，直接判
+    if (card.unavoidable === true) {
+        continueDelayedTrickJudge(state, {
+            judgingGeneralIndex: gIdx,
+            delayedTrickCardId: card.id,
+            toJudgeCardIds: toJudge.map(c => c.id),
+            currentJudgeIndex: judgeIndex,
+            skipAction,
+            skipDraw,
+        }, false)
+        return { skipAction, skipDraw }
+    }
     const hasNegate = anyoneHasNegate(state)
     state.negateWindow = {
         trickCardName: card.name,

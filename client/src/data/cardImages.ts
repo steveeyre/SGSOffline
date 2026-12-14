@@ -1,67 +1,127 @@
 /**
- * 牌面插画映射：项目牌名（shared/src/types/cards.ts） → /image/card 下的 QS 牌 id。
+ * 牌面插画映射：项目牌名（shared/src/types/cards.ts） → /image/card 下的图片。
  *
  * 素材本体不入库（见仓库 .gitignore），缺失时 PlayingCard 只显示牌框与文字，
  * 因此这里保持纯映射，不做存在性判断。
  *
- * 对照关系来自 public/audio/README.md §3.2，两套 id 命名基本一致，
- * 差异集中在 attack→slash、dodge→jink、draw_two→ex_nihilo 这类历史命名。
+ * 全彩版（colorful_version/）取自贴吧「三国杀diy吧」吧友手牌卡图，文件名按牌名拼音，
+ * 与 QS 素材 id 不是一套；语音/特效仍按 QS id 命名，见 CARD_MEDIA_ID。
+ * 全彩版没覆盖的牌（刺杀、爬塔 7 张锦囊）继续用旧的 /image/card 素材。
+ *
  * ±1 马共用 plus_horse / minus_horse 两个牌名，插画按花色点数区分，见 HORSE_IMAGE。
  */
 import { CardSuit, EquipmentCardName } from 'sgsoffline-shared'
 
+const FULL = '/image/card/colorful_version'
+
 export const CARD_IMAGE: Record<string, string> = {
     // ── 基本牌 ──
-    attack: '/image/card/slash.jpg',
-    fire_slash: '/image/card/fire_slash.jpg',
-    thunder_slash: '/image/card/thunder_slash.jpg',
-    ice_slash: '/image/card/ice_slash.jpg',
+    attack: `${FULL}/sha.jpg`,
+    fire_slash: `${FULL}/huosha.jpg`,
+    thunder_slash: `${FULL}/leisha.jpg`,
+    ice_slash: `${FULL}/bingsha.jpg`,
     assassinate: '/image/card/yj_stabs_slash.jpg',
-    dodge: '/image/card/jink.jpg',
-    peach: '/image/card/peach.jpg',
-    wine: '/image/card/analeptic.jpg',
+    dodge: `${FULL}/shan.jpg`,
+    peach: `${FULL}/tao.jpg`,
+    wine: `${FULL}/jiu.jpg`,
 
     // ── 锦囊牌 ──
-    draw_two: '/image/card/ex_nihilo.jpg',
-    dismantle: '/image/card/dismantlement.jpg',
-    steal: '/image/card/snatch.jpg',
-    duel: '/image/card/duel.jpg',
-    barbarians: '/image/card/savage_assault.jpg',
-    arrows: '/image/card/archery_attack.jpg',
-    peach_garden: '/image/card/god_salvation.jpg',
-    harvest: '/image/card/amazing_grace.jpg',
-    negate: '/image/card/nullification.jpg',
-    borrow_sword: '/image/card/collateral.jpg',
-    overindulgence: '/image/card/indulgence.jpg',
-    supply_shortage: '/image/card/supply_shortage.jpg',
-    fire_attack: '/image/card/fire_attack.jpg',
-    iron_chain: '/image/card/iron_chain.jpg',
-    lightning: '/image/card/lightning.jpg',
+    draw_two: `${FULL}/wuzhongshengyou.jpg`,
+    dismantle: `${FULL}/guohechaiqiao.jpg`,
+    steal: `${FULL}/shunshouqianyang.jpg`,
+    duel: `${FULL}/juedou.jpg`,
+    barbarians: `${FULL}/nanmanruqin.jpg`,
+    arrows: `${FULL}/wanjianqifa.jpg`,
+    peach_garden: `${FULL}/taoyuanjieyi.jpg`,
+    harvest: `${FULL}/wugufengdeng.jpg`,
+    negate: `${FULL}/wuxiekeji.jpg`,
+    borrow_sword: `${FULL}/jiedaosharen.jpg`,
+    overindulgence: `${FULL}/lebusishu.jpg`,
+    supply_shortage: `${FULL}/bingliangcunduan.jpg`,
+    fire_attack: `${FULL}/huogong.jpg`,
+    iron_chain: `${FULL}/tiesuolianhuan.jpg`,
+    lightning: `${FULL}/shandian.jpg`,
     candle: '/image/card/dongzhuxianji.jpg',
     near_far: '/image/card/zhujinqiyuan.jpg',
     binglin: '/image/card/_ov_binglinchengxia.jpg',
     chuyi: '/image/card/chuqibuyi.jpg',
     shushang: '/image/card/yj_shushangkaihua.jpg',
-    shuiyan: '/image/card/drowning.jpg',
+    shuiyan: `${FULL}/shuiyanqijun.jpg`,
     chenhuo: '/image/card/yj_chenhuodajie.jpg',
     tuixin: '/image/card/yj_tuixinzhifu.jpg',
 
     // ── 装备牌 ──
-    crossbow: '/image/card/crossbow.jpg',
-    double_swords: '/image/card/double_sword.jpg',
-    qinggang_sword: '/image/card/qinggang_sword.jpg',
-    ice_sword: '/image/card/ice_sword.jpg',
-    zhangba_spear: '/image/card/spear.jpg',
-    green_dragon: '/image/card/blade.jpg',
-    stone_axe: '/image/card/axe.jpg',
-    fangtian_halberd: '/image/card/halberd.jpg',
-    kylin_bow: '/image/card/kylin_bow.jpg',
-    guding_blade: '/image/card/guding_blade.jpg',
-    zhuque_fan: '/image/card/fan.jpg',
-    eight_trigrams: '/image/card/eight_diagram.jpg',
-    nioh_shield: '/image/card/renwang_shield.jpg',
-    vine: '/image/card/vine.jpg',
-    silver_lion: '/image/card/silver_lion.jpg',
+    crossbow: `${FULL}/zhugeliannu.jpg`,
+    double_swords: `${FULL}/cixiongshuanggujian.jpg`,
+    qinggang_sword: `${FULL}/qinggangjian.jpg`,
+    ice_sword: `${FULL}/hanbingjian.jpg`,
+    zhangba_spear: `${FULL}/zhangbashemao.jpg`,
+    green_dragon: `${FULL}/qinglongyanyuedao.jpg`,
+    stone_axe: `${FULL}/guanshifu.jpg`,
+    fangtian_halberd: `${FULL}/fangtianhuaji.jpg`,
+    kylin_bow: `${FULL}/qilingong.jpg`,
+    guding_blade: `${FULL}/gudingdao.jpg`,
+    zhuque_fan: `${FULL}/zhuqueyushan.jpg`,
+    eight_trigrams: `${FULL}/baguazhen.jpg`,
+    nioh_shield: `${FULL}/renwangdun.jpg`,
+    vine: `${FULL}/tengjia.jpg`,
+    silver_lion: `${FULL}/baiyinshizi.jpg`,
+}
+
+/**
+ * 牌名 → QS 素材 id：出牌语音（audio/card/<性别>/<id>.ogg）、装备音与特效帧都按这套 id 命名。
+ * 全彩版插画改成拼音文件名后 basename 不再等于素材 id，所以这里单独留一份对照，
+ * 避免改图把语音一起改断。
+ */
+export const CARD_MEDIA_ID: Record<string, string> = {
+    attack: 'slash',
+    fire_slash: 'fire_slash',
+    thunder_slash: 'thunder_slash',
+    ice_slash: 'ice_slash',
+    assassinate: 'yj_stabs_slash',
+    dodge: 'jink',
+    peach: 'peach',
+    wine: 'analeptic',
+
+    draw_two: 'ex_nihilo',
+    dismantle: 'dismantlement',
+    steal: 'snatch',
+    duel: 'duel',
+    barbarians: 'savage_assault',
+    arrows: 'archery_attack',
+    peach_garden: 'god_salvation',
+    harvest: 'amazing_grace',
+    negate: 'nullification',
+    borrow_sword: 'collateral',
+    overindulgence: 'indulgence',
+    supply_shortage: 'supply_shortage',
+    fire_attack: 'fire_attack',
+    iron_chain: 'iron_chain',
+    lightning: 'lightning',
+    candle: 'dongzhuxianji',
+    near_far: 'zhujinqiyuan',
+    binglin: '_ov_binglinchengxia',
+    chuyi: 'chuqibuyi',
+    shushang: 'yj_shushangkaihua',
+    shuiyan: 'drowning',
+    chenhuo: 'yj_chenhuodajie',
+    tuixin: 'yj_tuixinzhifu',
+
+    crossbow: 'crossbow',
+    double_swords: 'double_sword',
+    qinggang_sword: 'qinggang_sword',
+    ice_sword: 'ice_sword',
+    zhangba_spear: 'spear',
+    green_dragon: 'blade',
+    stone_axe: 'axe',
+    fangtian_halberd: 'halberd',
+    kylin_bow: 'kylin_bow',
+    guding_blade: 'guding_blade',
+    zhuque_fan: 'fan',
+    eight_trigrams: 'eight_diagram',
+    nioh_shield: 'renwang_shield',
+    vine: 'vine',
+    silver_lion: 'silver_lion',
 }
 
 /**
@@ -70,14 +130,14 @@ export const CARD_IMAGE: Record<string, string> = {
  */
 export const HORSE_IMAGE: Record<string, string> = {
     // -1 马（进攻马）
-    [`${EquipmentCardName.MINUS_HORSE}|${CardSuit.HEART}|5`]: '/image/card/chitu.jpg',              // ♥5 赤兔
-    [`${EquipmentCardName.MINUS_HORSE}|${CardSuit.SPADE}|13`]: '/image/card/dayuan.jpg',            // ♠K 大宛
-    [`${EquipmentCardName.MINUS_HORSE}|${CardSuit.DIAMOND}|13`]: '/image/card/zixing.jpg',          // ♦K 紫骍
+    [`${EquipmentCardName.MINUS_HORSE}|${CardSuit.HEART}|5`]: `${FULL}/chitu.jpg`,              // ♥5 赤兔
+    [`${EquipmentCardName.MINUS_HORSE}|${CardSuit.SPADE}|13`]: `${FULL}/dawan.jpg`,             // ♠K 大宛
+    [`${EquipmentCardName.MINUS_HORSE}|${CardSuit.DIAMOND}|13`]: `${FULL}/zixing.jpg`,          // ♦K 紫骍
     // +1 马（防御马）
-    [`${EquipmentCardName.PLUS_HORSE}|${CardSuit.CLUB}|5`]: '/image/card/dilu.jpg',                 // ♣5 的卢
-    [`${EquipmentCardName.PLUS_HORSE}|${CardSuit.SPADE}|5`]: '/image/card/jueying.jpg',             // ♠5 绝影
-    [`${EquipmentCardName.PLUS_HORSE}|${CardSuit.DIAMOND}|13`]: '/image/card/hualiu.jpg',           // ♦K 骅骝
-    [`${EquipmentCardName.PLUS_HORSE}|${CardSuit.HEART}|13`]: '/image/card/zhuahuangfeidian.jpg',   // ♥K 爪黄飞电
+    [`${EquipmentCardName.PLUS_HORSE}|${CardSuit.CLUB}|5`]: `${FULL}/dilu.jpg`,                 // ♣5 的卢
+    [`${EquipmentCardName.PLUS_HORSE}|${CardSuit.SPADE}|5`]: `${FULL}/jueying.jpg`,             // ♠5 绝影
+    [`${EquipmentCardName.PLUS_HORSE}|${CardSuit.DIAMOND}|13`]: `${FULL}/hualiu.jpg`,           // ♦K 骅骝
+    [`${EquipmentCardName.PLUS_HORSE}|${CardSuit.HEART}|13`]: `${FULL}/zhuahuangfeidian.jpg`,   // ♥K 爪黄飞电
 }
 
 export function horseKey(name: string, suit: CardSuit, value: number): string {
@@ -91,4 +151,9 @@ export function cardImageOf(name: string, suit?: CardSuit, value?: number): stri
         return HORSE_IMAGE[horseKey(name, suit, value)]
     }
     return CARD_IMAGE[name]
+}
+
+/** QS 素材 id：语音/装备音按这套 id 取文件，与插画文件名无关 */
+export function cardMediaIdOf(name: string): string | undefined {
+    return CARD_MEDIA_ID[name]
 }

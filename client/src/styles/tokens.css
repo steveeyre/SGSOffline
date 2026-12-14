@@ -118,6 +118,15 @@
   --color-cool:        var(--indigo-600);
   --color-cool-light:  var(--indigo-400);
 
+  /* ── 结算页阵营侧色 ──
+     深底（rgba 43,34,22 → 19,14,9）上仍能读的一档，比 --color-warm-light / --color-cool-light 各提一档亮度：
+     那两档在浅色案面上刚好，落在结算卡的深棕底上只有 3:1，小字表头读不清。
+     色相与战场上的暖冷方同源——地主=暖（朱砂）、农民=冷（花青），玩家不用重新学一套配色。 */
+  --side-warm:       #E88A6E;
+  --side-cool:       #86BCD2;
+  --side-warm-tint:  rgba(232, 138, 110, 0.10);
+  --side-cool-tint:  rgba(134, 188, 210, 0.10);
+
   --color-gold:        var(--gold-500);
   --color-gold-light:  var(--gold-400);
   --color-gold-deep:   var(--gold-700);
@@ -142,6 +151,9 @@
   --font-body:    'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
   --font-ui:      var(--font-body);
   --font-display: 'Ma Shan Zheng', 'Noto Serif SC', 'Songti SC', serif;
+  /* 行动按钮（出牌 / 结束出牌 / 确认 / 取消）走书法体：字形比宋体窄、笔画细，
+     字号要往上抬一档才和原按钮的视觉重量相当，见 GamePage.css */
+  --font-action:  var(--font-display);
 
   /* ── 间距：4px 网格 ── */
   --space-1: 4px;
@@ -194,4 +206,68 @@
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
   --transition: var(--t2) var(--ease-inout);
+}
+
+/* ── 塔防模式色板 ──────────────────────────────────────────
+   这一组只服务 `modes/TowerDefense`：暖墨底 + 描金细线 + 宣纸卡面 + 朱色警戒。
+   原先写在该组件 `.td-page` 上的十个局部变量搬到这里，只是换个入口，色值一个没动；
+   组件侧从此不出现裸 hex（`checks/repo/_design-token-check.ts` 守这条）。*/
+:root {
+    --td-gold: #c9a253;
+    --td-gold-hi: #f2dcaa;
+    --td-ink: #17120c;
+    --td-paper: #f2e6cb;
+    --td-paper-2: #ddc69e;
+    --td-paper-ink: #2a2013;
+    --td-vermilion: #a83a2b;
+    --td-ok: #7ba24f;
+    --td-bad: #c25b47;
+    --td-text: #eadfc7; /* 整页正文：宣纸偏黄 */
+    --td-gold-lite: #fbeecb; /* 主按钮渐变顶 */
+    --td-text-dim: #b9a887; /* 次级说明字 */
+    --td-gold-bright: #e8c46a; /* 高亮数值 */
+    --td-text-mute: #a89673; /* 弱化说明字 */
+    --td-text-faint: #9c8a68; /* 更弱一档的说明字 */
+    --td-gold-grad-1: #d8b673; /* 金色渐变起 */
+    --td-gold-grad-2: #a9823e; /* 金色渐变止 */
+    --td-gold-orb-1: #fbe7bc; /* 环点球面高光 */
+    --td-gold-orb-2: #d5ac5f; /* 环点球面中调 */
+    --td-gold-orb-3: #a2803a; /* 环点球面暗调 */
+    --td-gold-edge: #fff1c9; /* 金色描边高光 */
+    --td-vermilion-text: #f6e6cd; /* 朱底上的字 */
+    --td-vermilion-grad-1: #b5432f; /* 朱色渐变起 */
+    --td-vermilion-grad-2: #8d2c1f; /* 朱色渐变止 */
+    --td-gold-text: #f0dcab; /* 金底上的字 */
+    --td-gold-line: #ecd7a6; /* 金色细线 */
+    --td-danger-text: #ffd9c6; /* 危险态文字 */
+    --td-danger-grad-1: #d95f45; /* 危险态渐变起 */
+    --td-danger-grad-2: #a03425; /* 危险态渐变止 */
+    --td-text-pale: #c9b791; /* 牌池小标 */
+    --td-gold-cream: #f6ead2; /* 按钮内浅字 */
+    --td-floor-mist: #56707a; /* 楼层色·雾青 */
+    --td-floor-clay: #8a6a3e; /* 楼层色·陶褐 */
+    --td-floor-moss: #4f6b52; /* 楼层色·苔绿 */
+    --td-ink-sunken: #2b2318; /* 下沉底槽 */
+    --td-card-general: #3f7a2e; /* 卡种色·武将 */
+    --td-card-spell: #34698a; /* 卡种色·术法 */
+    --td-card-tactic: #9a7327; /* 卡种色·战法 */
+    --td-card-skill: #7b4e93; /* 卡种色·技能 */
+    --td-card-equipment: #8c4632; /* 卡种色·装备 */
+    --td-card-extra: #4b5b8a; /* 卡种色·额外手牌 */
+    --td-text-ghost: #8a7550; /* 卡种小字 */
+    --td-text-ink-2: #6b5940; /* 卡面效果字 */
+    --td-gold-faint: #e3c78f; /* 图标弱金 */
+    --td-coin-1: #6b4d1c; /* 筹码内圈 */
+    --td-coin-2: #2f220e; /* 筹码外圈 */
+    --td-gold-seal-1: #e5c384; /* 金色按钮渐变起 */
+    --td-gold-seal-2: #b08a44; /* 金色按钮渐变止 */
+    --td-text-pale-2: #cbb995; /* 末尾说明字 */
+    --td-text-ink-3: #5b4a30; /* 深底色上的暗字 */
+    --td-gold-active-1: #e2bd72; /* 可点金渐变起 */
+    --td-gold-active-2: #bd9346; /* 可点金渐变中 */
+    --td-gold-active-3: #8e6a2a; /* 可点金渐变止 */
+    --td-ink-strongest: #22190b; /* 金底上的最暗字 */
+    --td-text-pale-3: #b7a684; /* 进度条说明字 */
+    --td-green-grad-1: #4c7a3a; /* 推进态渐变起 */
+    --td-green-grad-2: #33562a; /* 推进态渐变止 */
 }

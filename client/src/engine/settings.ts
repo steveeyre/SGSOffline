@@ -8,14 +8,18 @@
 import { readStorageItem, writeStorageItem } from './storage-keys'
 
 export interface Settings {
-    /** AI 每步之间的停顿（毫秒）：700 正常 / 320 快速 / 0 瞬时 */
+    /** AI 每步之间的停顿下限（毫秒）：300 正常 / 160 快速 / 0 瞬时。动画没播完会自动多等，见 `fx/fx-idle` */
     pace: number
     /** 关闭全部音效与语音 */
     muted: boolean
 }
 
-export const PAUSE_NORMAL = 850
-export const PAUSE_FAST = 320
+/**
+ * 节拍下限：从前是「固定停 850ms 给玩家看清」，现在改成「至少停这么久，动画没播完再等」。
+ * 固定停顿时长由动画本身决定（出牌 1300ms 的上限仍然兜底），所以这个下限可以压到 300ms。
+ */
+export const PAUSE_NORMAL = 300
+export const PAUSE_FAST = 160
 
 const KEY = 'sgsoffline.settings'
 

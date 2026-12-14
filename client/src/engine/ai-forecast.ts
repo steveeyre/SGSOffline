@@ -12,6 +12,8 @@ import { guessHand, teamResource } from './ai-memory'
 import { damageSeverity, damageTriggerValue, effectiveDamage, type DamageNature } from './ai-damage'
 import { slashDamageBonus } from './general-playbook'
 import { currentRound, hasWeimu } from './game-actions/base'
+import { experimentOn, noteExperiment } from './ai-variant'
+import { focusMargin } from './ai-taunt'
 import { hasBaguaArmor, isBlackCard, isSlashCard } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
@@ -53,6 +55,58 @@ export function teamView(state: GameState, playerId: string): TeamView {
 // ─────────────────────────────────────────────────────────────
 // 单张牌的后果
 // ─────────────────────────────────────────────────────────────
+
+/**
+ * 一张锦囊**落地**的概率（无懈之外的三层响应里只算「目标能不能自己挡住」）。
+ *
+ * P5 的后验口径要用它：同样是一发【万箭齐发】，队友手里有闪和没闪是两件完全不同的事，
+ * 而分级常数只能给出同一个 `aoeNonLethal = 10`。这里按 `guessHand` 的后验算，
+ * 与 `predictSlash` 用同一套手牌推断，避免两处口径打架。
+ */
+export function trickLandChance(
+    state: GameState,
+    playerId: string,
+    trickName: string,
+    targetIndex: number,
+): number {
+    const target = state.generals[targetIndex]
+    if (!target?.alive) return 0
+    const guess = guessHand(state, playerId, targetIndex)
+    const holds = (kind: 'slash' | 'dodge'): number => guess.atLeastOne(kind)
+    switch (trickName) {
+        case TrickCardName.BARBARIANS: return 1 - holds('slash')
+        case TrickCardName.ARROWS: return 1 - holds('dodge')
+        // 决斗按目标手里的杀估：连一张【杀】都没有的人，决斗必吃伤害
+        case TrickCardName.DUEL: return 1 - holds('slash')
+        // 火攻要求目标展示一张同花色牌，命中率与手牌数相关；这里只做粗估，
+        // 精确的「花色覆盖」在 lethalLine 里单独算过
+        case TrickCardName.FIRE_ATTACK: return target.hand.length === 0 ? 0 : 0.75
+        // 拆/顺/乐/兵粮/无中/五谷：无懈之外没有别的响应，落地概率为 1
+        default: return 1
+    }
+}
+
+/**
+ * 无懈的「后果价值」：这发锦囊真的落地，对某一侧意味着多少分（0–100，与 `negateScore` 同量纲）。
+ * 只表达「后果有多重」，与「落不落地」分开，两者相乘才是 P5 的取值。
+ */
+export function trickImpactValue(flags: {
+    lethalOnAlly: boolean
+    allyKeyDelayed: boolean
+    allyLosingKeyCard: boolean
+    mediumOnAlly: boolean
+    enemyLowHandDraw: boolean
+    enemyGreedyValue: boolean
+    aoeNonLethal: boolean
+}): number {
+    if (flags.allyKeyDelayed) return 85
+    if (flags.lethalOnAlly) return 95
+    if (flags.allyLosingKeyCard) return 55
+    if (flags.mediumOnAlly) return 60
+    if (flags.enemyLowHandDraw || flags.enemyGreedyValue) return 35
+    if (flags.aoeNonLethal) return 25
+    return 0
+}
 
 export interface SlashPrediction {
     dodgeChance: number
@@ -419,6 +473,73 @@ export interface DodgeHoldValue {
     reason: string
 }
 
+/**
+ * 酒杀将面：这名敌人这一刀之后还能不能再来一次「酒 + 杀」。
+ *
+ * 三条证据，从硬到软：
+ *  1. 明牌【酒】——已经看到过他手里的酒，几乎当真；
+ *  2. 转酒将面（界曹植【酒诗】、董卓【酒色】）——暗牌里的黑桃也算酒，只要手里还有一张牌就凑得出；
+ *  3. 牌池密度——酒只剩少量，手牌厚度决定摸到的概率；敌方全队只剩一两张牌时，酒杀只是想象。
+ */
+const WINE_FACE_SKILLS = ['caozhi_jie_jiushi', 'dongzhuo_jiuse']
+
+export interface WineSlashFace {
+    /** 敌方全队手牌总数（凑「酒 + 杀」要两张） */
+    spare: number
+    /** 有转酒能力的敌人 id */
+    faces: string[]
+    /** 0..1：下一次挨刀吃到酒杀的大致概率 */
+    risk: number
+    /** 轮次上接下来要行动的敌人 id（-1 表示算不出来） */
+    nextToAct: string
+}
+
+export function wineSlashFace(
+    state: GameState,
+    playerId: string,
+    defenderFaction: string | undefined,
+    defenderIndex: number,
+): WineSlashFace {
+    const enemies = state.generals.filter((g) => g.alive && g.faction !== defenderFaction)
+    const spare = enemies.reduce((sum, g) => sum + g.hand.length, 0)
+    const faces = enemies
+        .filter((g) => WINE_FACE_SKILLS.some((id) => hasSkill(g, id)))
+        .map((g) => g.generalId)
+    // 座位顺序上接下来要行动的那名敌人：他才是「下一次挨刀」的嫌疑人
+    let nextIndex = -1
+    for (let step = 1; step <= state.generals.length; step++) {
+        const index = (defenderIndex + step) % state.generals.length
+        const g = state.generals[index]
+        if (g.alive && g.faction !== defenderFaction) { nextIndex = index; break }
+    }
+    let risk = 0
+    for (const enemy of enemies) {
+        const index = state.generals.indexOf(enemy)
+        const guess = guessHand(state, playerId, index)
+        // 座位上的先后只是加权：隔一个人的酒杀也可能轮到，只是没那么「接下来」
+        const soon = index === nextIndex ? 1 : 0.6
+        // 明牌酒：他手里就有，只差一张杀
+        if (guess.known.some((c) => c.name === BasicCardName.WINE)) {
+            risk = Math.max(risk, (enemy.hand.length >= 2 ? 0.9 : 0.6) * soon)
+            continue
+        }
+        const wineChance = guess.atLeastOneKey('wine')
+        // 转酒将：暗牌里的黑桃同样是酒，概率按「手里还有牌」估，不再乘牌池密度
+        const face = WINE_FACE_SKILLS.some((id) => hasSkill(enemy, id))
+        const wine = face && enemy.hand.length >= 1 ? Math.max(wineChance, 0.8) : wineChance
+        // 酒杀要两张牌：有酒还要再有一张杀
+        const slash = guess.atLeastOne('slash')
+        risk = Math.max(risk, wine * Math.min(1, slash + 0.15) * soon)
+    }
+    if (faces.length > 0 && spare < 2) risk = Math.min(risk, 0.2)
+    return {
+        spare,
+        faces,
+        risk: Math.min(0.9, risk),
+        nextToAct: nextIndex >= 0 ? state.generals[nextIndex].generalId : '',
+    }
+}
+
 /** 一次【杀】命中时，除掉血外还会带走的牌数（含技能带来的期望牌差） */
 function slashExtraLoss(attacker: GeneralView | undefined, target: GeneralView): number {
     if (!attacker) return 0
@@ -530,6 +651,28 @@ export function dodgeHoldValue(
         hold = true
     } else {
         reason = '普通一刀，正常出闪'
+    }
+
+    /**
+     * 将面口径（实验 `dodge_hold_face`，默认关）：
+     *  - 敌方全队手牌只剩一两张，凑不出「酒 + 杀」⇒ 留闪只会让闪烂在手里（进回合还要按上限弃）；
+     *  - 敌方有转酒将（界曹植酒诗、董卓酒池）且牌够，同时自己是被集火对象 ⇒ 这一刀宁可硬吃。
+     * 只在「这一刀就 1 点、且没有附带牌差」时改动上面已经算好的结论，避免覆盖更硬的判断。
+     */
+    if (experimentOn(target.faction, 'dodge_hold_face') && !lethalNow
+        && currentDamage <= 1 && !extraLoss) {
+        const before = hold
+        const face = wineSlashFace(state, playerId, target.faction, targetIndex)
+        if (face.spare <= 1) {
+            hold = false
+            reason = `不留闪：敌方全队只剩 ${face.spare} 张手牌，凑不出「酒 + 杀」`
+        } else if (face.risk >= 0.3 && focusMargin(state, targetIndex) > 0) {
+            hold = true
+            reason = `留闪：敌方有 ${(face.risk * 100).toFixed(0)}% 可能凑出酒杀` +
+                (face.faces.length > 0 ? `（${face.faces.join('/')} 转酒）` : '') +
+                '，且自己是被集火对象，这一刀只掉 1 点'
+        }
+        if (hold !== before) noteExperiment('dodge_hold_face')
     }
 
     return { currentDamage, futureDamage, futureRisk, extraLoss, hold, reason }

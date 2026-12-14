@@ -75,7 +75,27 @@ const runZhilue: SkillHandler = (state, general, data) => {
         general.zhilueCount = 0
     }
     const mode = String(data.extra?.mode ?? (data as { action?: string }).action ?? '')
-    if (mode !== 'move' && mode !== 'slash') return { error: '请选择一项' }
+    if (mode !== 'move' && mode !== 'slash') {
+        // 玩家点技能按钮时不会自带 mode：先问「选哪一项」，选完由下面的响应回派进来。
+        // 原来这里直接 `return { error: '请选择一项' }`，询问条上就只剩一句挂空的提示、没有选项可点。
+        const used = general.zhilueUsed ?? []
+        const options = [
+            ...(used.includes('move') ? [] : [{ action: 'move', label: '移动场上的一张牌' }]),
+            ...(used.includes('slash') ? [] : [{ action: 'slash', label: '摸一张牌，视为使用普通【杀】' }]),
+        ]
+        if (options.length === 0) return { error: '本阶段已发动过两项' }
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: indexOfGeneral(state, general),
+            context: {
+                skillId: 'zhanghe_xing_zhilue',
+                skillName: '知略',
+                description: '请选择一项',
+                options,
+            },
+        })
+        return
+    }
     if ((general.zhilueUsed ?? []).includes(mode)) return { error: '本阶段已发动过该项' }
     general.zhilueUsed = [...(general.zhilueUsed ?? []), mode]
     if (mode === 'slash') {
@@ -121,6 +141,14 @@ const runZhilue: SkillHandler = (state, general, data) => {
     })
 }
 registerSkillHandler('zhanghe_xing_zhilue', runZhilue)
+
+/** 知略·选一项：把玩家选中的 mode 回派给技能的同一个 handler */
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhanghe_xing_zhilue', ((state, general, pending, data) => {
+    const action = data.action as string | undefined
+    state.pendingResponseQueue.shift()
+    if (action !== 'move' && action !== 'slash') return
+    return runZhilue(state, general, { extra: { mode: action } } as any)
+}) as ResponseHandler)
 
 /** 知略·移动：选完牌后选获得方 */
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhanghe_xing_zhilue_pick', ((state, general, pending, data) => {

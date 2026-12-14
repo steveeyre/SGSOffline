@@ -171,4 +171,4 @@ export function applyLieshiOption(state: GameState, general: GeneralInstance, ke
 
 // 下面两项原在本文件，2026-12-09 下移到 skill-primitives：技能包要 import 它们，
 // 经 responses/shared 会连成 包 → shared → index → 包 的环。
-export { askPickCard, LIESHI_OPTIONS } from '../skill-primitives'
+export { askPickCard, LIESHI_OPTIONS, lieshiOptionUsable } from '../skill-primitives'

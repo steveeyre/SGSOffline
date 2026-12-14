@@ -20,6 +20,7 @@ import { ZHI_CAP, chengfanNoLimit, chengfanRange, currentPhaseKey, hasSkill, inC
 import {
     askChooseTarget, askSkill, dealDamage, drawForGeneral, lowValueCard, removeCardFromHandOrEquip,
 } from './damage'
+import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { registerDamagePreventHook, type DamagePreventCtx } from './damage-prevent-hooks'
 
 export interface SunquanZhiSkillDeps {
@@ -278,11 +279,29 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liwan_biejun', ((sta
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const holder = state.generals[ctx.liwan_biejun_ownerIndex ?? -1]
-    const card = lowValueCard(general)
-    if (!holder?.alive || !card) return
-    const idx = general.hand.findIndex(c => c.id === card.id)
-    if (idx < 0) return
-    general.hand.splice(idx, 1)
+    if (!holder?.alive) return
+    // 「交给其一张手牌」：交哪张由出牌人自己挑（原来按价值代挑）
+    if (!pushPickOwnCardAsk(state, general, {
+        skillId: 'liwan_biejun_give',
+        skillName: '别君',
+        description: `【别君】选择一张手牌交给【${getGeneralName(holder)}】`,
+        allowEquip: false,
+        extraContext: { liwan_biejun_ownerIndex: ctx.liwan_biejun_ownerIndex },
+    })) {
+        addLog(state, `【${getGeneralName(general)}】【别君】没有手牌可交给【${getGeneralName(holder)}】`)
+    }
+}) as ResponseHandler)
+
+// 别君①：交牌落地（连「以此法获得的牌」记账一起放这里，别再让引擎替他挑牌）
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'liwan_biejun_give', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data, false)
+    if ('error' in picked) return picked
+    const holder = state.generals[(pending.context as Record<string, any>)?.liwan_biejun_ownerIndex ?? -1]
+    if (!holder?.alive) return
+    state.pendingResponseQueue.shift()
+    const idx = general.hand.findIndex((c) => c.id === picked.ids[0])
+    if (idx < 0) return { error: '手牌中没有此牌' }
+    const [card] = general.hand.splice(idx, 1)
     holder.hand.push(card)
     // 记录“以此法获得的牌”：别君②要求手牌中没有这些牌才能发动（换回合即清空）
     const turn = state.turnSerial ?? 0
@@ -442,12 +461,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chenqun_shi_faen', (
     if (mode === 'draw') {
         const got = draw(state, user, 1)
         addLog(state, `【${getGeneralName(general)}】【法恩】：【${getGeneralName(user)}】摸${got}张牌`)
-    } else {
-        const card = lowValueCard(user)
-        if (card) {
-            removeCardFromHandOrEquip(state, user, card.id)
-            addLog(state, `【${getGeneralName(general)}】【法恩】：【${getGeneralName(user)}】弃置${cardFullName(card)}`)
-        }
+    } else if (!pushPickOwnCardAsk(state, user, {
+        // 法恩是「令其弃置一张牌」：弃哪张由该角色自己挑
+        skillId: 'chenqun_shi_faen_discard',
+        skillName: '法恩',
+        description: `【${getGeneralName(general)}】【法恩】：选择一张牌弃置（手牌或装备区）`,
+    })) {
+        addLog(state, `【${getGeneralName(general)}】【法恩】：【${getGeneralName(user)}】没有牌可弃`)
     }
     general.faenShiUses = (general.faenShiUses ?? 0) + 1
     // 本回合下一张牌被使用时，使用者额外执行另一项
@@ -470,8 +490,30 @@ export function applyChenqunShiFaenExtra(state: GameState, user: GeneralInstance
         addLog(state, `【${getGeneralName(holder)}】【法恩】追加：令【${getGeneralName(user)}】摸${got}张牌`)
         return
     }
-    const card = lowValueCard(user)
-    if (!card) return
-    removeCardFromHandOrEquip(state, user, card.id)
-    addLog(state, `【${getGeneralName(holder)}】【法恩】追加：令【${getGeneralName(user)}】弃置${cardFullName(card)}`)
+    // 「令其弃置一张牌」：弃哪张由该角色自己挑（追加项与主动项同一口径）
+    pushPickOwnCardAsk(state, user, {
+        skillId: 'chenqun_shi_faen_extra_discard',
+        skillName: '法恩',
+        description: `【${getGeneralName(holder)}】【法恩】追加：选择一张牌弃置（手牌或装备区）`,
+    })
 }
+
+/** 法恩②（弃置那一项）的落地：牌由被指定的角色自己点 */
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'chenqun_shi_faen_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
+    if ('error' in removed) return removed
+    addLog(state, `【${getGeneralName(general)}】【法恩】弃置${cardFullName(removed)}`)
+}) as ResponseHandler)
+
+/** 法恩追加项的弃牌落地（同上，牌由使用者自己点） */
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'chenqun_shi_faen_extra_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
+    if ('error' in removed) return removed
+    addLog(state, `【${getGeneralName(general)}】【法恩】追加：弃置${cardFullName(removed)}`)
+}) as ResponseHandler)

@@ -143,6 +143,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guanhai_youque_target',
     }
     if (!loser.alive || !winner.alive) return
     const outcome = deps.useVirtualSlash(state, loser, indexOfGeneral(state, winner), {
+        // 原文点名了「对赢的角色使用」：无距离限制且不计入次数
+        noRange: true,
+        noLimit: true,
         label: '诱阙',
         onCreated: (card: Card) => {
             general.youqueSlashIds = [...(general.youqueSlashIds ?? []), card.id]

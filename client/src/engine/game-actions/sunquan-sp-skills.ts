@@ -64,16 +64,37 @@ const runZhiheng: SkillHandler = (state, general) => {
     }
     const pile = discardCountThisTurn(state)
     const hand = general.hand.length
-    const options: Array<{ action: string; label: string }> = []
-    if (!general.spZhihengDown && hand > pile) {
-        options.push({ action: 'zhiheng_down', label: `弃置${hand - pile}张牌，手牌数弃至${pile}` })
+    // 两项都列出来：本阶段已发动过 / 手牌数方向不对的，置灰并写明原因，不再整项消失
+    const options: Array<{ action: string; label: string; disabled?: boolean; disabledReason?: string }> = []
+    options.push(general.spZhihengDown || hand <= pile
+        ? {
+            action: 'zhiheng_down',
+            label: `弃置${Math.max(0, hand - pile)}张牌，手牌数弃至${pile}`,
+            disabled: true,
+            disabledReason: general.spZhihengDown
+                ? '本阶段这一项已发动过'
+                : `你的手牌（${hand}张）已不多于弃牌堆（${pile}张）`,
+        }
+        : { action: 'zhiheng_down', label: `弃置${hand - pile}张牌，手牌数弃至${pile}` })
+    options.push(general.spZhihengUp || hand >= pile
+        ? {
+            action: 'zhiheng_up',
+            label: `摸${Math.max(0, pile - hand)}张牌，手牌数摸至${pile}`,
+            disabled: true,
+            disabledReason: general.spZhihengUp
+                ? '本阶段这一项已发动过'
+                : `你的手牌（${hand}张）已不少于弃牌堆（${pile}张）`,
+        }
+        : { action: 'zhiheng_up', label: `摸${pile - hand}张牌，手牌数摸至${pile}` })
+    if (options.every(o => o.disabled)) {
+        return { error: `本回合弃牌堆为${pile}张，手牌数已与之一致` }
     }
-    if (!general.spZhihengUp && hand < pile) {
-        options.push({ action: 'zhiheng_up', label: `摸${pile - hand}张牌，手牌数摸至${pile}` })
-    }
-    if (options.length === 0) return { error: `本回合弃牌堆为${pile}张，手牌数已与之一致` }
     options.push({ action: 'decline', label: '不发动' })
-    askSkill(state, general, `${SUNQUAN_SP_ZHIHENG}_use`, '制衡', '选择一项发动【制衡】', { options })
+    askSkill(state, general, `${SUNQUAN_SP_ZHIHENG}_use`, '制衡', '选择一项发动【制衡】', {
+        options,
+        // 「弃至」这一项要弃几张：界面据此让玩家先把牌点好
+        sunquan_sp_zhiheng_discardCount: Math.max(0, hand - pile),
+    })
     return
 }
 registerSkillHandler(SUNQUAN_SP_ZHIHENG, runZhiheng)
@@ -118,6 +139,15 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${SUNQUAN_SP_ZHIHENG
     if (action === 'zhiheng_down') {
         general.spZhihengDown = true
         const n = Math.max(0, general.hand.length - pile)
+        // 选项上已经点好要弃的牌：直接弃，不再弹一次选牌
+        const prePicked = ((data.cardIds as string[] | undefined) ?? [])
+            .filter(id => general.hand.some(c => c.id === id)
+                || Object.values(general.equip).some(c => c?.id === id))
+        if (n > 0 && prePicked.length === n) {
+            discardZhihengCards(state, general, prePicked)
+            addLog(state, `【${name}】发动【制衡】，弃置${prePicked.length}张牌，手牌数变为${general.hand.length}（弃牌堆${pile}张）`)
+            return
+        }
         deps.askPickCard(state, general, `${SUNQUAN_SP_ZHIHENG}_pick`, '制衡',
             `选择弃置 ${n} 张牌（手牌数弃至${pile}）`,
             { count: n, mode: 'discard', extra: { zhihengCount: n } })
@@ -133,15 +163,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${SUNQUAN_SP_ZHIHENG
     }
 }) as ResponseHandler)
 
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${SUNQUAN_SP_ZHIHENG}_pick`, ((state, general, pending, data) => {
-    const ctx = pending.context as unknown as Record<string, unknown>
-    const need = (ctx.zhihengCount as number | undefined) ?? 0
-    const ids = (data.cardIds ?? []) as string[]
-    if (ids.length !== need) {
-        return { error: `【制衡】需要弃置 ${need} 张牌` }
-    }
-    state.pendingResponseQueue.shift()
-    let dumped = 0
+/** 制衡（SP孙权）：弃置指定的牌并记入本回合弃牌堆 */
+function discardZhihengCards(state: GameState, general: GeneralInstance, ids: string[]): void {
     for (const cid of ids) {
         const card = general.hand.find((c) => c.id === cid)
         const removed = removeCardFromHandOrEquip(state, general, cid)
@@ -150,9 +173,19 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${SUNQUAN_SP_ZHIHENG}_pick`
             card.discardTurn = state.turnSerial
             state.discard.push(card)
         }
-        dumped++
     }
-    addLog(state, `【${getGeneralName(general)}】【制衡】弃置${dumped}张牌，手牌数变为${general.hand.length}`)
+}
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${SUNQUAN_SP_ZHIHENG}_pick`, ((state, general, pending, data) => {
+    const ctx = pending.context as unknown as Record<string, unknown>
+    const need = (ctx.zhihengCount as number | undefined) ?? 0
+    const ids = (data.cardIds ?? []) as string[]
+    if (ids.length !== need) {
+        return { error: `【制衡】需要弃置 ${need} 张牌` }
+    }
+    state.pendingResponseQueue.shift()
+    discardZhihengCards(state, general, ids)
+    addLog(state, `【${getGeneralName(general)}】【制衡】弃置${ids.length}张牌，手牌数变为${general.hand.length}`)
 }) as ResponseHandler)
 
 /** 弃牌阶段入口：克己把弃牌阶段整个换成摸牌阶段（返回 true 表示已接管） */
@@ -244,7 +277,10 @@ const runJiejiang: SkillHandler = (state, general) => {
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
         return { error: '只能在你的出牌阶段发动' }
     }
-    if (general.jiejiangUsed) return { error: '【揭江】已发动过' }
+    // 限定技的「已发动」统一记在 usedLimitedSkills，与 AI 报价同一口径
+    if (general.jiejiangUsed || (general.usedLimitedSkills ?? []).includes(LVMENG_SP_JIEJIANG)) {
+        return { error: '【揭江】已发动过' }
+    }
     askSkill(state, general, `${LVMENG_SP_JIEJIANG}_use`, '揭江',
         '减 1 点体力上限，令“克己”“博图”中的“1”改为“2”？', {
         options: [
@@ -261,6 +297,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LVMENG_SP_JIEJIANG
     state.pendingResponseQueue.shift()
     if (action !== 'jiejiang_yes') return
     general.jiejiangUsed = true
+    if (!(general.usedLimitedSkills ?? []).includes(LVMENG_SP_JIEJIANG)) {
+        general.usedLimitedSkills = [...(general.usedLimitedSkills ?? []), LVMENG_SP_JIEJIANG]
+    }
     general.jiejiangBoost = 1
     general.maxHp = Math.max(1, general.maxHp - 1)
     if (general.hp > general.maxHp) general.hp = general.maxHp

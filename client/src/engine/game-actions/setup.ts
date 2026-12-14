@@ -5,13 +5,14 @@
  * 这些函数只往待响应队列里压询问，不参与出牌结算主流程，因此单独成文件：
  * 建局流程（local-match 与两个玩法模式）直接引用本文件，不必依赖 index.ts。
  */
-import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, ResponseType, SkillType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralById, getGeneralName, getMatchGeneralPool } from '../generals'
 import { randomInt } from '../rng'
 import { KINGDOM_NAMES, hasSkill } from './base'
 import { maybeFanxinGameStart, maybeYihunChoose } from './zhugeliang-sp-skills'
 import { applyKuangbaoGameStart } from './lvbu-shen-skills'
+import { maybeZuozhanSetup } from './zhugedan-shan-skills'
 
 /**
  * 乱斗池开局询问：狂暴（神吕布）的 2 枚“暴怒”、燔心（SP诸葛亮）指定获得
@@ -19,6 +20,7 @@ import { applyKuangbaoGameStart } from './lvbu-shen-skills'
  * 狂暴先于燔心：两者都发标记，先发的是武将牌上的固有部分。
  */
 export function triggerZhugeliangSpGameStart(state: GameState): void {
+    maybeZuozhanSetup(state)
     applyKuangbaoGameStart(state)
     maybeFanxinGameStart(state)
     maybeYihunChoose(state)
@@ -141,6 +143,61 @@ export function triggerXianfuChooseAll(state: GameState): void {
             },
         })
         addLog(state, `【${getGeneralName(general)}】【先辅】选择一名其他角色`)
+    }
+}
+
+/**
+ * 红颜（界小乔）：锁定技的前半段（♠视为♥）由 `isHongyanHeart` 等取牌逻辑统一处理；
+ * 这里的开局询问负责后半段——选择获得其他男性角色的一个「含颜色或花色」的技能。
+ *
+ * 「含颜色或花色」用描述文本判定：出现 ♥♦♣♠ 或 红桃/方块/梅花/黑桃/红色/黑色/颜色/花色 即视为涉及颜色或花色。
+ * 跳过主公技、觉醒技与限定技：前者依赖身份、后两者有各自的次数与觉醒前置，被白捡会直接破规则。
+ */
+const HONGYAN_SUIT_TEXT = /[♥♦♣♠]|红桃|方块|梅花|黑桃|红色|黑色|颜色|花色/
+
+export function triggerHongyanChoose(state: GameState): void {
+    for (let i = 0; i < state.generals.length; i++) {
+        const general = state.generals[i]
+        if (!general.alive || !hasSkill(general, 'xiaoqiao_jie_hongyan') || general.hongyanSkillPicked) continue
+        const own = new Set<string>([
+            ...(getGeneralById(general.generalId)?.skills ?? []).map((s) => s.id),
+            ...(general.acquiredSkills ?? []),
+        ])
+        const seen = new Set<string>()
+        const options: Array<{ action: string; label: string; desc: string }> = []
+        for (const other of state.generals) {
+            if (!other.alive || other === general) continue
+            const def = getGeneralById(other.generalId)
+            if (!def || def.gender !== 'male') continue
+            for (const skill of def.skills) {
+                if (own.has(skill.id) || seen.has(skill.id)) continue
+                if (skill.type === SkillType.AWAKENED || skill.type === SkillType.LIMITED) continue
+                if (skill.description.trimStart().startsWith('主公技')) continue
+                if (!HONGYAN_SUIT_TEXT.test(skill.description)) continue
+                seen.add(skill.id)
+                options.push({
+                    action: `gain:${skill.id}`,
+                    label: `获得【${skill.name}】（${def.name}）`,
+                    desc: skill.description,
+                })
+            }
+        }
+        if (options.length === 0) {
+            general.hongyanSkillPicked = true
+            continue
+        }
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: i,
+            context: {
+                skillId: 'xiaoqiao_jie_hongyan',
+                skillName: '红颜',
+                description: '游戏开始时，选择获得其他男性角色的一个含颜色或花色的技能',
+                options,
+                mandatory: true,
+            },
+        })
+        addLog(state, `【${getGeneralName(general)}】【红颜】选择获得其他男性角色的一个含颜色或花色的技能`)
     }
 }
 

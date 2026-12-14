@@ -294,7 +294,8 @@ export function triggerFensi(state: GameState, caster: GeneralInstance): void {
     addLog(state, `【${getGeneralName(caster)}】发动【忿肆】，对【${getGeneralName(target)}】造成1点伤害`)
     dealDamage(state, caster, target, 1)
     if (!victim || !victim.alive || !caster.alive) return
-    useVirtualSlash(state, victim, casterIdx, { label: '（忿肆）', noLimit: true })
+    // 原文「其视为对你使用一张【杀】」，点名目标 ⇒ 无距离、不计次数
+    useVirtualSlash(state, victim, casterIdx, { label: '（忿肆）', noRange: true, noLimit: true })
 }
 
 
@@ -597,14 +598,16 @@ export function triggerLizhan(state: GameState, general: GeneralInstance): void 
 
 // ── 陈琳 ──────────────────────────────────────────────
 
-/** 笔伐（陈琳）：结束阶段扣置一张手牌 */
+/** 笔伐（陈琳）：结束阶段扣置一张牌（手牌或装备） */
 export function triggerBifa(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'chenlin_bifa')) return
+    // 改版后不再先摸一张牌：手里与装备区都没有牌时这一问发动不了
+    if (general.hand.length === 0 && !Object.values(general.equip).some(Boolean)) return
     const selfIdx = indexOfGeneral(state, general)
     const cands = expAliveIdx(state, g => indexOfGeneral(state, g) !== selfIdx && (g.bifaCards?.length ?? 0) === 0)
     if (cands.length === 0) return
     askSkill(state, general, 'chenlin_bifa', '笔伐',
-        '将一张手牌扣置于一名没有“笔伐”牌的其他角色武将牌上', { endPhaseSkill: true })
+        '将一张牌扣置于一名没有“笔伐”牌的其他角色武将牌上', { endPhaseSkill: true })
     addLog(state, `【${getGeneralName(general)}】可发动【笔伐】`)
 }
 
@@ -807,8 +810,8 @@ export function triggerChumingTurnEnd(state: GameState): void {
                     description: `你本回合以${cardFullName(card)}对【${getGeneralName(owner)}】造成伤害，须将其当【借刀杀人】或【过河拆桥】对【${getGeneralName(owner)}】使用`,
                     options,
                     mandatory: true,
-                    chumingSourceIndex: debt.sourceIndex,
-                    chumingCardId: card.id,
+                    chengji_chuming_end_sourceIndex: debt.sourceIndex,
+                    chengji_chuming_end_cardId: card.id,
                 },
             })
         }
@@ -1455,7 +1458,7 @@ export function maybeShijiEnd(state: GameState, ending: GeneralInstance): void {
                 skillId: 'zhoubuyi_shiji', skillName: '十计',
                 description: `令【${getGeneralName(ending)}】将一张牌当声明的普通锦囊使用（其不能指定自己为目标）`,
                 options,
-                shijiEndingIndex: endingIdx,
+                zhoubuyi_shiji_endingIndex: endingIdx,
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可发动【十计】`)

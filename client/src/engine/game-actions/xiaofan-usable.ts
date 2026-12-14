@@ -1,4 +1,4 @@
-/** 嚣翻：牌堆底的某张牌能否使用（从 index.ts 拆出，桶只做转发） */
+/** 嚣翻：牌堆底的某张牌能否使用（可选项判定，与 legal-actions 同口径）。 */
 import {
     BasicCardName,
     Card,

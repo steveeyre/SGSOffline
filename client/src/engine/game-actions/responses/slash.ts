@@ -1,5 +1,7 @@
 /** 菜刀类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
+import { registerSkillResponse } from '../../skill-registry'
+import { pushPickOwnCardAsk, takePickedCardIds } from '../pick-card-ask'
 import { cardDisplayName, cardFullName } from '../../card-utils'
 import { addLog } from '../../game-state'
 import { getGeneralName } from '../../generals'
@@ -223,7 +225,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         const choice = action as 'lt' | 'eq' | 'gt' | undefined
-        const targetIdx = (ctx.fenjianTargetIndex as number) ?? -1
+        const targetIdx = (ctx.chentai_zu_fenjian_choice_targetIndex as number) ?? -1
         if (!choice || !['lt', 'eq', 'gt'].includes(choice) || targetIdx < 0) return
         return resolveFenjianChoice(state, general, choice, targetIdx)
     },
@@ -420,7 +422,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const ownerIdx = ctx.tanfengMissOwner as number | undefined
+        const ownerIdx = ctx.lujing_zu_tanfeng_missOwner as number | undefined
         const owner = ownerIdx === undefined ? undefined : state.generals[ownerIdx]
         if (ownerIdx === undefined || !owner?.alive || !general.alive) return
         addLog(state, `【${getGeneralName(general)}】【探锋】未造成伤害，视为对【${getGeneralName(owner)}】使用一张【杀】`)
@@ -449,10 +451,13 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             addLog(state, `【${getGeneralName(general)}】【追击】重铸${recast}张装备牌`)
             return
         }
-        const zdCard = lowValueCard(general)
-        if (zdCard) {
-            removeCardFromHandOrEquip(state, general, zdCard.id)
-            addLog(state, `【${getGeneralName(general)}】【追击】弃置${cardFullName(zdCard)}`)
+        // 弃一张牌作为【追击】的代价：弃哪张由自己挑（原来按价值代挑）
+        if (pushPickOwnCardAsk(state, general, {
+            skillId: 'machao_sp_zhuiji_discard',
+            skillName: '追击',
+            description: '【追击】选择一张牌弃置（手牌或装备区）',
+        })) {
+            addLog(state, `【${getGeneralName(general)}】【追击】选择要弃置的一张牌`)
             return
         }
         for (const slot of Object.values(EquipSlot)) {
@@ -474,11 +479,14 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         const kuansaiOwner = state.generals[ctx.qianzhao_kuansai_ownerIndex as number]
         if (action === 'give' && general.hand.length > 0) {
-            const gift = lowValueCard(general)!
-            general.hand.splice(general.hand.indexOf(gift), 1)
-            if (kuansaiOwner?.alive) kuansaiOwner.hand.push(gift)
-            addLog(state, `【${getGeneralName(general)}】【款塞】将${cardFullName(gift)}交给【${getGeneralName(kuansaiOwner)}】`)
-            return
+            // 「将一张手牌交给」：交哪张由出牌人自己挑
+            if (pushPickOwnCardAsk(state, general, {
+                skillId: 'qianzhao_kuansai_give',
+                skillName: '款塞',
+                description: `【款塞】选择一张手牌交给【${getGeneralName(kuansaiOwner)}】`,
+                allowEquip: false,
+                extraContext: { qianzhao_kuansai_ownerIndex: ctx.qianzhao_kuansai_ownerIndex },
+            })) return
         }
         if (kuansaiOwner?.alive && kuansaiOwner.hp < kuansaiOwner.maxHp) {
             recoverHp(state, kuansaiOwner, 1)
@@ -541,7 +549,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         addLog(state, `【${getGeneralName(general)}】【缮甲】视为对【${getGeneralName(chosen)}】使用一张【杀】`)
         const slash = {
             id: `shanjia_${state.turnSerial}_${targetIdx}`, name: BasicCardName.ATTACK,
-            suit: CardSuit.SPADE, value: 7, category: CardCategory.BASIC, virtual: true,
+            suit: CardSuit.NONE, value: 7, category: CardCategory.BASIC, virtual: true,
         } as unknown as Card
         state.pendingResponseQueue.unshift({
             type: ResponseType.DODGE,
@@ -744,7 +752,9 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         if ('error' in removed) return removed
         target.hand.push(removed)
         addLog(state, `【${getGeneralName(general)}】【驳龙】将${cardFullName(removed)}交给【${getGeneralName(target)}】，视为对其使用雷【杀】`)
-        const slash = useVirtualSlash(state, general, targetIdx, { label: '（驳龙）', nature: 'thunder' })
+        // 驳龙的雷【杀】是无色虚拟牌：无距离限制、不计入出杀次数（官方 FAQ）
+        const slash = useVirtualSlash(state, general, targetIdx,
+            { label: '（驳龙）', nature: 'thunder', noRange: true, noLimit: true })
         if (slash && 'error' in slash) addLog(state, `【驳龙】雷【杀】未能生效（${slash.error}）`)
         return
     },
@@ -755,8 +765,8 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         const action = data.action as string | undefined
         if (!action || action === 'decline') return
-        const owner = state.generals[ctx.chumingSourceIndex as number]
-        const card = state.discard.find(c => c.id === ctx.chumingCardId as string)
+        const owner = state.generals[ctx.chengji_chuming_end_sourceIndex as number]
+        const card = state.discard.find(c => c.id === ctx.chengji_chuming_end_cardId as string)
         if (!owner?.alive || !card) return
         const asTrick = (name: TrickCardName): Card => ({ ...card, name, trickType: TrickType.INSTANT })
         if (action === 'guohe') {
@@ -790,7 +800,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
 
 }
 
-/** 竭缘（灵雎）：确认后选牌，攻击/防御两半共用；数值由 ctx.jieyuanDelta 给出（背水后为 2） */
+/** 竭缘（灵雎）：确认后选牌，攻击/防御两半共用；数值由 ctx.lingju_jieyuan_delta 给出（背水后为 2） */
 export function handleLingjuJieyuanPick(
     state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond,
 ): void {
@@ -799,7 +809,7 @@ export function handleLingjuJieyuanPick(
     const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     state.pendingResponseQueue.shift()
     const atkSlot = ctx.skillId === 'lingju_jieyuan_atk'
-    const delta = (ctx.jieyuanDelta as number) ?? 1
+    const delta = (ctx.lingju_jieyuan_delta as number) ?? 1
     let ok = false
     if (action !== 'decline' && cardIds.length > 0) {
         const res = removeCardFromHandOrEquip(state, general, cardIds[0])
@@ -874,3 +884,27 @@ export function expApplyShanjia(state: GameState, general: GeneralInstance, disc
         })
     }
 }
+
+// 追击的代价弃牌落地：牌由本人自选
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_sp_zhuiji_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
+    if ('error' in removed) return removed
+    state.discard.push(removed)
+    addLog(state, `【${getGeneralName(general)}】【追击】弃置${cardFullName(removed)}`)
+}) as ResponseHandler)
+
+// 款塞的交牌落地：牌由出牌人自选，交完再进持有者的手牌
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'qianzhao_kuansai_give', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data, false)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const at = general.hand.findIndex((c) => c.id === picked.ids[0])
+    if (at < 0) return { error: '手牌中没有此牌' }
+    const [gift] = general.hand.splice(at, 1)
+    const owner = state.generals[(pending.context as Record<string, any>)?.qianzhao_kuansai_ownerIndex as number]
+    if (owner?.alive) owner.hand.push(gift)
+    addLog(state, `【${getGeneralName(general)}】【款塞】将${cardFullName(gift)}交给【${getGeneralName(owner)}】`)
+}) as ResponseHandler)

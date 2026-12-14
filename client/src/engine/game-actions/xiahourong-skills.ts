@@ -19,7 +19,7 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha } from '../skill-state'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { hasSkill, recoverHp } from './base'
+import { indexOfGeneral, hasSkill, recoverHp, renjieMarksOf, spendRenjie } from './base'
 import { registerDyingAskHook } from './dying-hooks'
 import { triggerDamagePassiveSkills, triggerJuejing } from './damage-triggers'
 
@@ -34,13 +34,14 @@ export function initXiahourongSkills(d: XiahourongSkillDeps): void {
 }
 
 /**
- * 奋剑①那张虚拟【决斗】（黑桃，黑色锦囊）。
- * AI 报价要用同一份牌面去算合法目标（帷幕不能成为黑色锦囊目标），因此单独导出。
+ * 奋剑①那张虚拟【决斗】。原文是「你视为使用之」——凭空视为使用，没有实体来源，**无色**：
+ * 既不是黑色锦囊，帷幕（黑色锦囊不能指定）也就拦不住它。
+ * AI 报价要用同一份牌面去算合法目标，因此单独导出。
  */
 export function fenjianDuelCard(turn: number, targetIdx: number): Card {
     return {
         id: `fenjian_duel_${turn}_${targetIdx}`,
-        suit: CardSuit.SPADE,
+        suit: CardSuit.NONE,
         value: 1,
         category: CardCategory.TRICK,
         name: TrickCardName.DUEL,
@@ -108,14 +109,10 @@ export function askFenjianPeach(state: GameState, dying: GeneralInstance, askOrd
     }
 }
 
-/** 奋剑②的结算：视为使用【桃】救回一名其他角色 */
-const confirmFenjianPeach: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    state.pendingResponseQueue.shift()
-    const dyingIdx = ctx.xiahourong_fenjian_dyingIndex as number | undefined
-    const dying = dyingIdx === undefined ? undefined : state.generals[dyingIdx]
+/** 奋剑②的结算：视为使用【桃】救回一名其他角色（代价与询问收尾都在这里） */
+function applyFenjianPeach(state: GameState, general: GeneralInstance, dyingIdx: number): void {
+    const dying = state.generals[dyingIdx]
     const turn = state.turnSerial ?? 0
-    if (data.action !== 'confirm') return
     if (!general.alive || !dying || dying.hp > 0) return
     if (general.fenjianPeachTurn === turn) return
     general.fenjianPeachTurn = turn
@@ -141,7 +138,67 @@ const confirmFenjianPeach: ResponseHandler = (state, general, pending, data) => 
         pendingCtx(state.pendingResponseQueue[askPos]).neededHp = 1 - dying.hp
     }
 }
+
+/** 奋剑②的确认：先让神司马懿的【完杀】决定是否取消这张“视为使用”的【桃】 */
+const confirmFenjianPeach: ResponseHandler = (state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const dyingIdx = ctx.xiahourong_fenjian_dyingIndex as number | undefined
+    const turn = state.turnSerial ?? 0
+    if (data.action !== 'confirm' || dyingIdx === undefined) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    const dying = state.generals[dyingIdx]
+    if (!general.alive || !dying || dying.hp > 0) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    if (general.fenjianPeachTurn === turn) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    const wanshaOwner = state.generals[state.activeGeneralIndex]
+    if (wanshaOwner && wanshaOwner !== general && wanshaOwner.alive
+        && hasSkill(wanshaOwner, 'simayi_shen_wansha') && renjieMarksOf(wanshaOwner) > 0) {
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: state.activeGeneralIndex,
+            context: {
+                skillId: 'simayi_shen_wansha_fenjian', skillName: '完杀',
+                description: `【${getGeneralName(general)}】【奋剑】视为使用【桃】救援【${getGeneralName(dying)}】，是否移去1枚“忍”取消之？`,
+                options: [{ action: 'cancel', label: '移去1枚“忍”，取消之' }, { action: 'decline', label: '不取消' }],
+                xiahourong_fenjian_dyingIndex: dyingIdx,
+                xiahourong_fenjian_userIndex: indexOfGeneral(state, general),
+            },
+        })
+        addLog(state, `【${getGeneralName(wanshaOwner)}】可发动【完杀】取消【${getGeneralName(general)}】【奋剑】的【桃】`)
+        return
+    }
+    state.pendingResponseQueue.shift()
+    applyFenjianPeach(state, general, dyingIdx)
+}
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xiahourong_fenjian', confirmFenjianPeach)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'simayi_shen_wansha_fenjian', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const dyingIdx = ctx.xiahourong_fenjian_dyingIndex as number | undefined
+    const userIdx = ctx.xiahourong_fenjian_userIndex as number | undefined
+    state.pendingResponseQueue.shift()
+    if (dyingIdx === undefined || userIdx === undefined) return
+    const user = state.generals[userIdx]
+    // 对应的【奋剑】确认询问：取消与不取消都要把它收掉，避免同一张“桃”被反复确认
+    const askPos = state.pendingResponseQueue.findIndex((p) => p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && pendingCtx(p).skillId === 'xiahourong_fenjian' && p.targetGeneralIndex === userIdx)
+    if (askPos >= 0) state.pendingResponseQueue.splice(askPos, 1)
+    if (!user?.alive) return
+    if (String(data.action) === 'cancel') {
+        if (renjieMarksOf(general) <= 0) return
+        spendRenjie(state, general)
+        addLog(state, `【${getGeneralName(general)}】【完杀】移去1枚“忍”，取消【${getGeneralName(user)}】【奋剑】的【桃】`)
+        return
+    }
+    applyFenjianPeach(state, user, dyingIdx)
+}) as ResponseHandler)
 
 // 濒死求桃段：奋剑②（夏侯荣）视为使用一张【桃】
 registerDyingAskHook(10, (state, target, askOrder) => askFenjianPeach(state, target, askOrder))

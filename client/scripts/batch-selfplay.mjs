@@ -8,7 +8,7 @@
  * 产物：summary.txt / summary.json / games.jsonl / failing.jsonl / repro-<seed>.json
  */
 import { build } from 'esbuild'
-import { spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,9 +19,9 @@ const entry = join(clientDir, 'checks', 'engine', '_batch-game.ts')
 const bundle = join(clientDir, 'node_modules', '.cache', '_batch-game.batch.cjs')
 const VALUE_KEYS = new Set([
     'profile', 'from', 'count', 'seeds', 'pool', 'faction', 'max-steps',
-    'timeout', 'out', 'repeat', 'allow-rejected', 'repro', 'patch',
+    'timeout', 'out', 'repeat', 'allow-rejected', 'repro', 'patch', 'jobs',
 ])
-const BOOLEAN_FLAGS = new Set(['fast', 'search', 'trace', 'help'])
+const BOOLEAN_FLAGS = new Set(['fast', 'search', 'trace', 'no-trace', 'help'])
 const POOLS = new Set(['classic2013', 'balance', 'balance_ext', 'brawl'])
 const PROFILE_TITLES = {
     bug: '轻量自对弈·重点找 bug',
@@ -50,6 +50,8 @@ function usage() {
         '  --timeout=S        单局超时秒数（bug 默认 30，strength 默认 900）',
         '  --max-steps=N      单局最大步数（默认 60000）',
         '  --repeat=N         每个种子重复 N 次，用于确定性校验（默认 1）',
+        '  --jobs=N           同时跑 N 局（默认 1；每局独立进程，本机 16 核建议 6–8，',
+        '                     完整搜索档单局内存约 1 GB，别超过 --jobs=10）',
         '  --out=DIR          产物目录（默认 .batch/<profile>-<时间>）',
         '  --allow-rejected=N 允许的拒绝动作总数（默认 0，超过则退出码 1）',
         '  --repro=N          为前 N 个问题写 repro-<seed>.json（默认 bug 5 / strength 3）',
@@ -57,7 +59,8 @@ function usage() {
         '  --generals=ID,...  点将：把这些武将钉进阵容（其余席位仍按种子随机），用来验证待测武将',
         '  --fast             强制关闭搜索（bug 档默认）',
         '  --search           强制开启搜索（strength 档默认）',
-        '  --trace            写出逐动作轨迹 traces/seed-<seed>.jsonl（复盘用）',
+        '  --trace            写出逐动作轨迹 traces/seed-<seed>.jsonl（复盘用；strength 档默认开）',
+        '  --no-trace         不写轨迹（strength 档省磁盘与 IO）',
         '  --help             显示本帮助',
         '',
         '判定：',
@@ -132,6 +135,9 @@ if (!['alternate', 'warm', 'cool'].includes(factionMode)) throw new Error('--fac
 const timeoutSec = positive('timeout', profile === 'bug' ? 30 : 900)
 const maxSteps = positive('max-steps', 60000)
 const repeat = positive('repeat', 1)
+// 并发局数：每局是独立子进程，结果仍按任务顺序落盘与汇总，所以不影响确定性校验与产物顺序
+const jobs = positive('jobs', 1)
+if (jobs > 16) throw new Error('--jobs 上限 16（每局一个进程）')
 const allowRejected = integer('allow-rejected', 0)
 const reproCount = integer('repro', profile === 'bug' ? 5 : 3)
 const patchPath = values.patch ? resolve(process.cwd(), values.patch) : undefined
@@ -156,7 +162,9 @@ const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').
 const outDir = resolve(process.cwd(), values.out ?? join('.batch', `${profile}-${stamp}`))
 mkdirSync(outDir, { recursive: true })
 const traceDir = join(outDir, 'traces')
-if (flags.has('trace')) mkdirSync(traceDir, { recursive: true })
+// strength（复盘）档默认写轨迹：P7 蒸馏直接吃它，省掉「复盘完再补跑一遍采样本」
+const wantTrace = flags.has('no-trace') ? false : (flags.has('trace') || profile === 'strength')
+if (wantTrace) mkdirSync(traceDir, { recursive: true })
 const gamesPath = join(outDir, 'games.jsonl')
 const failingPath = join(outDir, 'failing.jsonl')
 const summaryPath = join(outDir, 'summary.txt')
@@ -183,7 +191,7 @@ seeds.forEach((seed, index) => {
     for (let run = 0; run < repeat; run++) tasks.push({ seed, faction, repeat: run, index })
 })
 
-console.log(`${PROFILE_TITLES[profile]} · profile=${profile} · 种子 ${seeds[0]}..${seeds[seeds.length - 1]}（${seeds.length}）· 池 ${pool} · 搜索 ${fast ? 'off' : 'full'} · 单局超时 ${timeoutSec}s`)
+console.log(`${PROFILE_TITLES[profile]} · profile=${profile} · 种子 ${seeds[0]}..${seeds[seeds.length - 1]}（${seeds.length}）· 池 ${pool} · 搜索 ${fast ? 'off' : 'full'} · 单局超时 ${timeoutSec}s · 并发 ${jobs}`)
 console.log(`产物目录：${outDir}`)
 
 const quiet = profile === 'bug' && tasks.length > 30
@@ -263,9 +271,8 @@ const reproPaths = new Map()
 const reproTargets = []
 const reproQueued = new Set()
 
-for (let i = 0; i < tasks.length; i++) {
-    const task = tasks[i]
-    const timeoutMs = timeoutSec * 1000
+/** 一局的子进程参数（并发跑与串行跑共用一份，避免两处各写一遍导致产物不一致） */
+function gameArgsOf(task) {
     const args = [
         bundle,
         `--seed=${task.seed}`,
@@ -276,31 +283,68 @@ for (let i = 0; i < tasks.length; i++) {
     if (fast) args.push('--fast')
     if (patchPath) args.push(`--patch=${patchPath}`)
     if (pointGenerals) args.push(`--generals=${pointGenerals}`)
-    if (flags.has('trace')) {
+    if (wantTrace) {
         args.push(`--trace-all=${join(traceDir, `seed-${task.seed}-r${task.repeat}.jsonl`)}`)
     }
+    return args
+}
 
-    if (!quiet || i === 0 || i === tasks.length - 1 || (i + 1) % 10 === 0) {
-        process.stdout.write(`[${i + 1}/${tasks.length}] seed=${task.seed} faction=${task.faction}\n`)
-    }
+/**
+ * 跑一局：独立进程 + 硬超时。原来是 spawnSync（串行），改成异步后可以 --jobs 并发。
+ * stdout 与 maxBuffer 同口径限长 32 MB，stderr 只留尾部 1 MB（完整搜索档单局日志可达数 MB）。
+ */
+function runGame(args, timeoutMs) {
+    return new Promise((resolveRun) => {
+        const startedAt = Date.now()
+        let stdout = ''
+        let stderr = ''
+        let settled = false
+        let timedOut = false
+        const child = spawn(process.execPath, args, { cwd: clientDir, windowsHide: true })
+        const finish = (status, signal, error) => {
+            if (settled) return
+            settled = true
+            clearTimeout(timer)
+            resolveRun({ status, signal, stdout, stderr, error, wallMs: Date.now() - startedAt, timedOut })
+        }
+        child.stdout.on('data', (chunk) => { stdout = (stdout + chunk).slice(-(32 * 1024 * 1024)) })
+        child.stderr.on('data', (chunk) => { stderr = (stderr + chunk).slice(-(1024 * 1024)) })
+        child.on('error', (error) => finish(null, null, error))
+        child.on('close', (status, signal) => finish(status, signal, undefined))
+        const timer = setTimeout(() => {
+            timedOut = true
+            try { child.kill('SIGTERM') } catch { /* 已退出 */ }
+            // 卡死的局对 SIGTERM 不一定有反应，5 秒后再补一刀
+            setTimeout(() => { try { child.kill('SIGKILL') } catch { /* 已退出 */ } }, 5000).unref()
+        }, timeoutMs)
+    })
+}
 
-    const startedAt = Date.now()
-    let proc
-    try {
-        proc = spawnSync(process.execPath, args, {
-            cwd: clientDir,
-            encoding: 'utf8',
-            timeout: timeoutMs,
-            killSignal: 'SIGTERM',
-            maxBuffer: 32 * 1024 * 1024,
-            windowsHide: true,
-        })
-    } catch (error) {
-        proc = { status: null, signal: null, stdout: '', stderr: String(error?.stack ?? error), error }
+const timeoutMs = timeoutSec * 1000
+const rawResults = new Array(tasks.length)
+let cursor = 0
+let started = 0
+const worker = async () => {
+    for (;;) {
+        const i = cursor++
+        if (i >= tasks.length) return
+        const task = tasks[i]
+        started += 1
+        if (!quiet || started === 1 || started === tasks.length || started % 10 === 0) {
+            process.stdout.write(`[${started}/${tasks.length}] seed=${task.seed} faction=${task.faction}\n`)
+        }
+        rawResults[i] = await runGame(gameArgsOf(task), timeoutMs)
     }
-    const wallMs = Date.now() - startedAt
+}
+// 结果按下标落位、后面按任务顺序汇总，所以并发不改变 games.jsonl 的行序
+await Promise.all(Array.from({ length: Math.min(jobs, tasks.length) }, worker))
+
+for (let i = 0; i < tasks.length; i++) {
+    const task = tasks[i]
+    const proc = rawResults[i]
+    const wallMs = proc.wallMs
     const record = parseRecord(proc.stdout)
-    const timedOut = proc.error?.code === 'ETIMEDOUT' ||
+    const timedOut = proc.timedOut === true || proc.error?.code === 'ETIMEDOUT' ||
         (proc.signal === 'SIGTERM' && wallMs >= timeoutMs - 2000)
 
     let entry
@@ -545,7 +589,7 @@ const summary = {
     repeat,
     allowRejected,
     outDir,
-    traceDir: flags.has('trace') ? traceDir : null,
+    traceDir: wantTrace ? traceDir : null,
     seeds,
     totals: {
         games: records.length,
@@ -603,7 +647,7 @@ lines.push(`胜方：warm ${winnerCounts.warm} / cool ${winnerCounts.cool} / 平
 lines.push(`步数：平均 ${summary.steps.avg} / p95 ${summary.steps.p95} / 最长 ${summary.steps.max}`)
 lines.push(`耗时：总计 ${(summary.wallMs.total / 1000).toFixed(1)}s，平均 ${(summary.wallMs.avg / 1000).toFixed(1)}s，最慢 ${slowest.map((entry) => `seed=${entry.seed} ${((entry.wallMs ?? 0) / 1000).toFixed(1)}s`).join('，')}`)
 lines.push(`确定性：${determinism.checked === 0 ? '未校验（--repeat=1）' : `${determinism.checked} 组，差异 ${determinism.mismatches.length}`}`)
-if (flags.has('trace')) lines.push(`逐动作轨迹：${traceDir}（每局一个 jsonl，含候选分/目标依据/动作前局面）`)
+if (wantTrace) lines.push(`逐动作轨迹：${traceDir}（每局一个 jsonl，含候选分/目标依据/动作前局面/prior）`)
 if (profile === 'strength' || searchTotals.decisions > 0) {
     const avgSearch = searchTotals.decisions ? Math.round(searchTotals.elapsedMs / searchTotals.decisions) : 0
     const swapRate = searchTotals.decisions
@@ -657,6 +701,9 @@ if (profile === 'strength' || searchTotals.decisions > 0) {
 if (profile === 'strength') {
     const mistakeText = mistakeList.filter((item) => item.count > 0).map((item) => `${item.kind} ${item.count}`).join('，')
     lines.push(`失误：${mistakeText || '无'}`)
+    if (wantTrace) {
+        lines.push(`训练：node scripts/run-engine-checks.mjs checks/engine/_value-train.ts --traces=${traceDir}`)
+    }
 }
 
 if (failures.length > 0) {

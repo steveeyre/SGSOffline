@@ -96,7 +96,12 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhangyu_xiangchen_targe
             skillId: 'zhangyu_xiangchen_pick',
             skillName: '相谶',
             description: '选择获得一个技能（回合结束时失去）',
-            options: picks.map(id => ({ action: id, label: `获得【${getSkillDefById(id)?.name ?? id}】` })),
+            // desc 让悬停能读出技能原文：这三个候选来自目标将面，不认识的技能没法凭名字判断
+            options: picks.map(id => ({
+                action: id,
+                label: `获得【${getSkillDefById(id)?.name ?? id}】`,
+                desc: getSkillDefById(id)?.description ?? '',
+            })),
         },
     })
 }) as ResponseHandler)

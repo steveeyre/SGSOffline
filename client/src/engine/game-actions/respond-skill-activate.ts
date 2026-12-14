@@ -1,9 +1,8 @@
 /**
- * 由 respond.ts 拆出（handleSkillActivateConfirm … mituOwnerOf）。
- * 只做搬运：逻辑、导出名与调用点都没改。
+ * 技能发动确认的引擎侧结算（`handleSkillActivateConfirm`，含支付与取消）与迷途归属判断。
  */
 import { maybeShengzhiAfterSkill, resolveFunan } from './respond-tail'
-import { confirmCaseSunceJiangJie, confirmCaseFuhuanghouSpMituPindian, confirmCaseFuhuanghouSpQianliu, confirmCaseFuhuanghouSpQianliuGain, confirmCaseHanhaoshihuanShenduan, confirmCaseHanhaoshihuanYonglue, confirmCaseZhaoyunShanZhendanDraw, confirmCaseZhaoyunShanLonglin, confirmCaseZhaoyunShanLonglinDuel, confirmCaseCaoangKangkai, confirmCaseCaoangKangkaiUse, confirmCaseQinmiJianzheng, confirmCaseQinmiZhuanduiAtk, confirmCaseQinmiZhuanduiDef, confirmCaseKanzeXiashu, confirmCaseDoudizhuFeiyang, confirmCaseXunyuJieming, confirmCaseXunyuJiemingDraw, confirmCaseWujingHeji, confirmCaseChenqunFaen, confirmCaseCaorenMouJieweiFront, confirmCaseXiahouyuanShebian, confirmCaseZhurongLierend, confirmCaseSunjianWulie, confirmCaseBulianshiZhuiyi, confirmCaseBulianshiZhuiyiDie, confirmCaseZhoufangYoudi, confirmCaseYangzhongKudu, confirmCaseXuezongJiexun, confirmCaseYanliangShuangxiong, confirmCaseLusuHaoshi, confirmCaseZhoufeiKongsheng, confirmCaseCaocaoJianxiong, confirmCaseSimayiFankui, confirmCaseGuojiaYiji, confirmCaseCaoxingLiushiPenalty, confirmCaseXiahoudunGanglie, confirmCaseZhangjiaoJieLeiji, confirmCaseXiahoudunJingGanglie, confirmCaseMachaoTieqi, confirmCaseMachaoJieTieqi, confirmCaseMachaoMouTieqi, confirmCaseWangyiZhenlie, confirmCaseWangyiMiji, confirmCaseWangjiQizhi, confirmCaseWangjiJinqu, confirmCaseLuxunJieLianying, confirmCaseHuangquanJianji, confirmCaseXuchuJieLuoyi, confirmCaseSunshangxiangXiaoji, confirmCaseTaishiciHanzhan, confirmCaseTaishiciHanzhanGain, confirmCaseZhangfeiTishen, confirmCaseDengaiTuntian, confirmCaseSpSunshangxiangLiangzhu, confirmCaseLuxunJieQianxun, confirmCaseSunqianQianya, confirmCaseLidianWangxi, confirmCaseLidianJieWangxi, confirmCaseXunyouZhiyu, confirmCaseLitongTuifeng, confirmCaseYanyanJuzhan, confirmCaseYanyanJieJuzhan, confirmCaseGanningJieFenwei, finishFenweiExtraSettle, confirmCaseXuyouShicai, confirmCaseGuotuJigong, confirmCaseLujiZhenglun, confirmCaseXiahoushiQiaoshi, confirmCaseMasuZhiman, confirmCaseCaifurenQieting, confirmCaseJushouJianying, confirmCaseGuanqiujianHongju, confirmCaseYuejinXiaoguo, confirmCaseDiaochanBiyue, confirmCaseZhangheSpZhouxuan, confirmCaseZumaoYinbing, confirmCaseMadaiQianxi, confirmCaseLidianXunxun, confirmCaseLingtongXuanfeng, confirmCasePangdeJianchu, confirmCaseCaifurenXianzhou, confirmCaseYuejinXiaoguoApply, confirmCaseChengongMingce, confirmCaseFuwanMoukui, confirmCaseZhenjiLuoshenContinue, confirmCaseZhugejinMingzhe, confirmCaseZhugejinHongyuan, confirmCaseZhugejinJieHongyuan, confirmCaseJiangweiZhijiChoice, confirmCaseXiaoqiaoTianxiang, confirmCaseXiaoqiaoJiePiaoling, confirmCaseFazhengJieXuanhuo, confirmCaseXiahouyuanShensu1, confirmCaseXiahouyuanShensu2, confirmCaseEquipGreenDragon, confirmCaseEquipIceSword, confirmCaseEquipStoneAxe, confirmCaseEquipDoubleSwords, confirmCaseEquipZhuqueChain, confirmCaseEquipKylinBow, confirmCaseEquipKylinBowAuto, confirmCaseKuailiangJiandjiang, confirmCaseZhoufeiLiangyinOut, confirmCaseZhoufeiLiangyinIn, confirmCaseXiahoudunQingjian, confirmCaseGuohuaiJingce, confirmCaseZhuhuanFenliDraw, confirmCaseZhuhuanFenliAction, confirmCaseZhuhuanFenliDiscard, confirmCaseZhugezhanZuilun, confirmCaseZhangxiuCongjian, confirmCaseCaochongChengxiang, confirmCaseCaoruiHuituo, confirmCaseZhonghuiQuanji, confirmCaseZhangchunhuaShangshi, confirmCaseZhangsongQiangshi, confirmCaseFuhuanghouZhuikong, confirmCaseCaochongRenxin, confirmCaseQinlangSpJinjin, confirmCaseZhaoyunZhaduo, confirmCaseLiufengXiansi, confirmCaseZhangheQiaobian, confirmCaseLiufengXiansiUse } from './respond-confirm-cases'
+import { confirmCaseSunceJiangJie, confirmCaseFuhuanghouSpMituPindian, confirmCaseFuhuanghouSpQianliu, confirmCaseFuhuanghouSpQianliuGain, confirmCaseHanhaoshihuanShenduan, confirmCaseHanhaoshihuanYonglue, confirmCaseZhaoyunShanZhendanDraw, confirmCaseZhaoyunShanLonglin, confirmCaseZhaoyunShanLonglinDuel, confirmCaseCaoangKangkai, confirmCaseCaoangKangkaiUse, confirmCaseQinmiJianzheng, confirmCaseQinmiZhuanduiAtk, confirmCaseQinmiZhuanduiDef, confirmCaseKanzeXiashu, confirmCaseDoudizhuFeiyang, confirmCaseXunyuJieming, confirmCaseXunyuJiemingDraw, confirmCaseWujingHeji, confirmCaseChenqunFaen, confirmCaseCaorenMouJieweiFront, confirmCaseXiahouyuanShebian, confirmCaseZhurongLierend, confirmCaseSunjianWulie, confirmCaseBulianshiZhuiyi, confirmCaseBulianshiZhuiyiDie, confirmCaseZhoufangYoudi, confirmCaseYangzhongKudu, confirmCaseXuezongJiexun, confirmCaseYanliangShuangxiong, confirmCaseLusuHaoshi, confirmCaseZhoufeiKongsheng, confirmCaseCaocaoJianxiong, confirmCaseSimayiFankui, confirmCaseGuojiaYiji, confirmCaseCaoxingLiushiPenalty, confirmCaseXiahoudunGanglie, confirmCaseZhangjiaoJieLeiji, confirmCaseXiahoudunJingGanglie, confirmCaseMachaoTieqi, confirmCaseMachaoJieTieqi, confirmCaseMachaoMouTieqi, confirmCaseWangyiZhenlie, confirmCaseWangyiMiji, confirmCaseWangjiQizhi, confirmCaseWangjiJinqu, confirmCaseLuxunJieLianying, confirmCaseHuangquanJianji, confirmCaseXuchuJieLuoyi, confirmCaseSunshangxiangXiaoji, confirmCaseTaishiciHanzhan, confirmCaseTaishiciHanzhanGain, confirmCaseZhangfeiTishen, confirmCaseDengaiTuntian, confirmCaseSpSunshangxiangLiangzhu, confirmCaseLuxunJieQianxun, confirmCaseSunqianQianya, confirmCaseLidianWangxi, confirmCaseLidianJieWangxi, confirmCaseXunyouZhiyu, confirmCaseLitongTuifeng, confirmCaseYanyanJuzhan, confirmCaseYanyanJieJuzhan, confirmCaseGanningJieFenwei, finishFenweiExtraSettle, confirmCaseXuyouShicai, confirmCaseGuotuJigong, confirmCaseLujiZhenglun, confirmCaseXiahoushiQiaoshi, confirmCaseMasuZhiman, confirmCaseCaifurenQieting, confirmCaseJushouJianying, confirmCaseGuanqiujianHongju, confirmCaseYuejinXiaoguo, confirmCaseDiaochanBiyue, confirmCaseZhangheSpZhouxuan, confirmCaseZumaoYinbing, confirmCaseMadaiQianxi, confirmCaseLidianXunxun, confirmCaseLingtongXuanfeng, confirmCasePangdeJianchu, confirmCaseCaifurenXianzhou, confirmCaseYuejinXiaoguoApply, confirmCaseChengongMingce, confirmCaseFuwanMoukui, confirmCaseZhenjiLuoshenContinue, confirmCaseZhugejinMingzhe, confirmCaseZhugejinHongyuan, confirmCaseZhugejinJieHongyuan, confirmCaseJiangweiZhijiChoice, confirmCaseXiaoqiaoTianxiang, confirmCaseFazhengJieXuanhuo, confirmCaseXiahouyuanShensu1, confirmCaseXiahouyuanShensu2, confirmCaseEquipGreenDragon, confirmCaseEquipIceSword, confirmCaseEquipStoneAxe, confirmCaseEquipDoubleSwords, confirmCaseEquipZhuqueChain, confirmCaseEquipKylinBow, confirmCaseEquipKylinBowAuto, confirmCaseKuailiangJiandjiang, confirmCaseZhoufeiLiangyinOut, confirmCaseZhoufeiLiangyinIn, confirmCaseXiahoudunQingjian, confirmCaseGuohuaiJingce, confirmCaseZhuhuanFenliDraw, confirmCaseZhuhuanFenliAction, confirmCaseZhuhuanFenliDiscard, confirmCaseZhugezhanZuilun, confirmCaseZhangxiuCongjian, confirmCaseCaochongChengxiang, confirmCaseCaoruiHuituo, confirmCaseZhonghuiQuanji, confirmCaseZhangchunhuaShangshi, confirmCaseZhangsongQiangshi, confirmCaseFuhuanghouZhuikong, confirmCaseCaochongRenxin, confirmCaseQinlangSpJinjin, confirmCaseZhaoyunZhaduo, confirmCaseLiufengXiansi, confirmCaseZhangheQiaobian, confirmCaseLiufengXiansiUse } from './respond-confirm-cases'
 import { GameState, GeneralInstance, Card, TurnPhase, ResponseType, PendingResponse, BasicCardName, TrickCardName, TrickType, EquipSlot, CardSuit, IntentRespond, CardCategory, EquipmentCardName, SkillType } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getAttackRange, getHandLimit, maybeChunlaoPickup } from '../game-state'
 import { drawCards, ensureDeck } from '../deck'
@@ -83,7 +82,7 @@ export function handleSkillActivateConfirm(
     // 调用方的兜底放弃又撞上同一个错误，最后被强制跳过而丢掉整个待响应事件。
     const fenweiLike = ctx.skillId === 'ganning_jie_fenwei'
     if (ctxOptions && ctxOptions.length > 0 && !fenweiLike) {
-        return applySkillOptionChoice(state, targetGeneral, pending, ctx, action)
+        return applySkillOptionChoice(state, targetGeneral, pending, ctx, action, data)
     }
     if (ctx.autoExecute) {
         return runAutoExecuteConfirm(state, targetGeneral, pending, ctx)
@@ -92,7 +91,7 @@ export function handleSkillActivateConfirm(
     if (ctx.skillId === 'fuhuanghou_sp_mitu_ask'
         && (action === "decline" || (!action && !data.cardId))) {
         state.pendingResponseQueue.shift()
-        const mtuOwner = state.generals[(ctx.mituOwnerIndex as number) ?? -1]
+        const mtuOwner = state.generals[(ctx.fuhuanghou_sp_mitu_ask_ownerIndex as number) ?? -1]
         if (mtuOwner) {
             const mtuOpp = state.generals[(ctx.fuhuanghou_sp_mitu_opponentIndex as number) ?? -1]
             mtuOwner.mituSkips = (mtuOwner.mituSkips ?? 0) + 1
@@ -106,7 +105,7 @@ export function handleSkillActivateConfirm(
     if (ctx.skillId === 'fuhuanghou_sp_qianliu_gain'
         && (action === "decline" || (!action && !data.cardId))) {
         state.pendingResponseQueue.shift()
-        pushQianliuArrange(state, targetGeneral, (ctx.qianliuGainCards as Card[] | undefined) ?? [])
+        pushQianliuArrange(state, targetGeneral, (ctx.fuhuanghou_sp_qianliu_gain_cards as Card[] | undefined) ?? [])
         return
     }
     if (action === "decline" || (!action && !data.cardId)) {
@@ -136,7 +135,7 @@ export function handleSkillActivateConfirm(
             return confirmCaseFuhuanghouSpMituPindian({ state, targetGeneral, pending, data, ctx, action, name })
         // 天启（志张角）：令目标将手牌摸至体力上限
         case "zhangjiao_zhi_tianqi_draw": {
-            const tqIdx = ctx.tianqiTargetIndex as number | undefined
+            const tqIdx = ctx.zhangjiao_zhi_tianqi_targetIndex as number | undefined
             const tqVictim = tqIdx === undefined ? undefined : state.generals[tqIdx]
             if (!tqVictim?.alive) return
             const tqNeed = Math.max(0, tqVictim.maxHp - tqVictim.hand.length)
@@ -368,8 +367,6 @@ export function handleSkillActivateConfirm(
             return confirmCaseXiaoqiaoTianxiang({ state, targetGeneral, pending, data, ctx, action, name })
         case 'xiaoqiao_jie_tianxiang':
             return confirmCaseXiaoqiaoTianxiang({ state, targetGeneral, pending, data, ctx, action, name })
-        case 'xiaoqiao_jie_piaoling':
-            return confirmCaseXiaoqiaoJiePiaoling({ state, targetGeneral, pending, data, ctx, action, name })
         case 'fazheng_jie_xuanhuo':
             return confirmCaseFazhengJieXuanhuo({ state, targetGeneral, pending, data, ctx, action, name })
         case 'xiahouyuan_shensu_1':
@@ -444,8 +441,9 @@ export function handleSkillActivateConfirm(
         // ── 惴恐（界伏皇后）：与回合角色拼点
         case 'fuhuanghou_zhuikong':
             return confirmCaseFuhuanghouZhuikong({ state, targetGeneral, pending, data, ctx, action, name })
-        // ── 仁心（界曹冲）：翻面并弃置一张装备牌，令濒死角色回复至1点体力
+        // ── 仁心（界曹冲 / SP曹冲）：翻面并弃置一张装备牌，令濒死角色回复
         case 'caochong_renxin':
+        case 'caochong_sp_renxin':
             return confirmCaseCaochongRenxin({ state, targetGeneral, pending, data, ctx, action, name })
         // ── 矜谨（SP秦朗）：调整手牌上限后，由伤害来源选择弃置张数
         case 'qinlang_sp_jinjin':

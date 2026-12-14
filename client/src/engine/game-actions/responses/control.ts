@@ -9,6 +9,7 @@ import { type PendingContext } from '../../pending-context'
 import { continueFromPrepPhase, finishTurn } from '../../turn-manager'
 import { KINGDOM_NAMES, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, expAliveIdx, hasCardInArea, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
 import { removeCardFromHandOrEquip, dealDamage } from '../damage'
+import { pushPickOwnCardAsk, takePickedCardIds } from '../pick-card-ask'
 import { markCardStateBaseline } from '../responses/shared'
 import { BasicCardName, CardCategory, CardSuit, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { cardNameLength } from '../../card-name-length'
@@ -125,6 +126,17 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         let left = count
+        // 弃哪 X 张由被峻刑者自己挑
+        if (pushPickOwnCardAsk(state, general, {
+            skillId: 'manchong_junxing_discard',
+            skillName: '峻刑',
+            description: `【峻刑】选择${count}张牌弃置（手牌或装备区）`,
+            count,
+        })) {
+            addLog(state, `【${getGeneralName(general)}】【峻刑】选择要弃置的${count}张牌`)
+            return
+        }
+        // 付不出 X 张（旧口径允许多少弃多少），只能自动清到没有为止
         while (left > 0) {
             const c = lowValueCard(general)
             if (!c) break
@@ -133,6 +145,16 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             left--
         }
         addLog(state, `【${getGeneralName(general)}】【峻刑】弃置${count - left}张牌并失去1点体力`)
+        loseHp(state, general, 1)
+        return
+    },
+
+    'SKILL_PICK_CARD|manchong_junxing_discard': (state, general, pending, data) => {
+        const picked = takePickedCardIds(general, pending, data)
+        if ('error' in picked) return picked
+        state.pendingResponseQueue.shift()
+        for (const id of picked.ids) removeCardFromHandOrEquip(state, general, id)
+        addLog(state, `【${getGeneralName(general)}】【峻刑】弃置${picked.ids.length}张牌并失去1点体力`)
         loseHp(state, general, 1)
         return
     },
@@ -518,10 +540,13 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const tIdx = (ctx.qiuxinRewardTargetIndex as number) ?? -1
+        const tIdx = (ctx.wanglun_zu_qiuxin_reward_targetIndex as number) ?? -1
         if (action === 'decline' || !state.generals[tIdx]?.alive) return
         if (action === 'reward_slash') {
-            useVirtualSlash(state, general, tIdx, { label: '（求心）' })
+            useVirtualSlash(state, general, tIdx, {
+                // 原文「你视为对其使用一张【杀】」：无距离限制且不计入次数
+                noRange: true, noLimit: true, label: '（求心）',
+            })
             return
         }
         if (action && action.startsWith('reward_trick:')) {
@@ -596,7 +621,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         if (!cardId || !allowed.includes(cardId)) {
             return { error: '请选择要移动的牌' }
         }
-        const srcIdx = ctx.qiaobianMoveSource
+        const srcIdx = ctx.zhanghe_jing_qiaobian_moveSource
         const destIdx = ctx.zhanghe_jing_qiaobian_moveDest
         state.pendingResponseQueue.shift()
         if (srcIdx !== undefined && destIdx !== undefined) {
@@ -648,7 +673,7 @@ export function resolveSankuang(state: GameState, owner: GeneralInstance, target
     if (!target?.alive) return
     const preHand = target.hand.length
     const x = sankuangConditionCount(target)
-    const usedId = ctx.sankuangCardId as string | undefined
+    const usedId = ctx.xunchen_zu_sankuang_cardId as string | undefined
     // 至少 X 张是强制项：没有要交的牌时直接进入“获得你使用的牌”
     if (x <= 0 || preHand === 0) {
         settleSankuang(state, owner, target, [], { x, cardId: usedId, preHand })
@@ -663,12 +688,12 @@ export function resolveSankuang(state: GameState, owner: GeneralInstance, target
             candidateCardIds: target.hand.map(c => c.id),
             extra: {
                 minCount,
-                sankuangOwnerIndex: state.generals.indexOf(owner),
-                sankuangTargetIndex: targetIdx,
-                sankuangMin: minCount,
+                xunchen_zu_sankuang_ownerIndex: state.generals.indexOf(owner),
+                xunchen_zu_sankuang_targetIndex: targetIdx,
+                xunchen_zu_sankuang_min: minCount,
                 xunchen_zu_sankuang_preHandCount: preHand,
                 xunchen_zu_sankuang_givenCardCount: x,
-                sankuangCardId: usedId,
+                xunchen_zu_sankuang_cardId: usedId,
             },
         })
 }

@@ -3,7 +3,31 @@ import { addLog, getAttackRange } from './game-state'
 import { anyoneHasNegate, canRespondNegate, cardDisplayName } from './card-utils'
 import { getGeneralName } from './generals'
 import { generalHasSkill } from './skill-state'
-import type { PendingContext } from './pending-context'
+
+/**
+ * 延迟锦囊效果的自定义附加参数。
+ *
+ * 只放「跟着这一张锦囊走」的值。**技能私有状态不要挂这里**——那是 `pending.context` 的事；
+ * 这个类型之所以独立存在，是因为 `DeferredTrickEffect.extra` 早先直接复用了整张 `PendingContext`，
+ * 结果 `PendingContext` 成了万能袋子（`effectLabel` / `trickSuit` 这类压根不是上下文键）。
+ */
+export interface TrickEffectExtra {
+    /** 以牌名代替技能名时的日志标签（逐近弃远借用拆/顺结算等） */
+    effectLabel?: string
+    /** 出其不意（爬塔模式）：作为判定依据的锦囊花色 */
+    trickSuit?: string
+    /** 贞烈：这张锦囊对该角色无效 */
+    zhenlieCancelled?: boolean
+    /** 界贞烈：该角色已放弃发动 */
+    wangyi_zhenlie_declined?: boolean
+    sourceCardId?: string
+    duelCardId?: string
+    fireAttackCardId?: string
+    /** 下面三个同时也是 `pending.context` 的键：锦囊效果只是把它们带一程 */
+    zhanjueUserIndex?: number
+    killTargetIndex?: number
+    targetIndices?: number[]
+}
 
 /** 延迟锦囊效果定义 */
 export interface DeferredTrickEffect {
@@ -11,7 +35,7 @@ export interface DeferredTrickEffect {
     userIndex: number
     targetIndex: number
     triggerJizhi: boolean
-    extra?: PendingContext
+    extra?: TrickEffectExtra
 }
 
 /**
@@ -27,7 +51,10 @@ export function pushNegateCheck(
     deferredEffect?: DeferredTrickEffect,
     hasFollowUpResponse?: boolean,
     trickCardId?: string,
+    /** 此牌不能被响应（如【作威】）：无懈可击同样不能打出，直接不开窗口 */
+    unavoidable?: boolean,
 ): boolean {
+    if (unavoidable) return false
     const hasNegate = anyoneHasNegate(state)
 
     // 伏骑（麹义）：与你距离为1的其他角色不能打出【无懈可击】响应此牌

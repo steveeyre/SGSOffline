@@ -23,6 +23,7 @@ import { generalHasSkill as hasSkill, isSkillSuppressedByWansha } from '../skill
 import { pendingCtx } from '../pending-context'
 import { BasicCardName, CardCategory, CardSuit } from 'sgsoffline-shared'
 import { runCardLostHooks } from './card-loss-hooks'
+import { noteBeishiEquipLoss } from './simayi-shan-skills'
 
 // ─────────────────────────────────────────────────────────────
 // 枭姬（孙尚香）：失去装备区牌时摸2张；他人回合改为询问
@@ -119,11 +120,20 @@ export function clearEquipSlot(
     state: GameState,
     owner: GeneralInstance,
     slotName: string,
+    /** `byUse`：这次离场是「使用装备牌」把旧装备顶掉，缮甲一类计数要排除 */
+    opts?: { byUse?: boolean },
 ): Card | undefined {
     const slot = slotName as keyof GeneralInstance['equip']
     const card = owner.equip[slot]
     if (!card) return undefined
     delete owner.equip[slot]
+    // 缮甲（曹纯）：X = 3 - 失去过的装备牌数；文本明写「使用装备牌除外」，
+    // 所以用新装备顶掉旧装备这一路不计（否则反复换装就能免费把 X 刷到 0）
+    if (!opts?.byUse && hasSkill(owner, 'caochun_shanjia')) {
+        owner.shanjiaLostEquip = (owner.shanjiaLostEquip ?? 0) + 1
+        addLog(state, `【${getGeneralName(owner)}】失去装备区的${cardFullName(card)}，`
+            + `【缮甲】累计失去 ${owner.shanjiaLostEquip} 张装备牌`)
+    }
     if (card.name === EquipmentCardName.SILVER_LION && owner.alive && owner.hp < owner.maxHp) {
         recoverHp(state, owner, 1)
         addLog(state, `【${getGeneralName(owner)}】失去【白银狮子】，回复1点体力`)
@@ -135,6 +145,14 @@ export function clearEquipSlot(
         const drawn = drawCards(state, 1)
         jianyuOwner.hand.push(...drawn)
         addLog(state, `【${getGeneralName(jianyuOwner)}】【翦羽】摸${drawn.length}张牌`)
+    }
+    // 背誓（闪司马懿）：于其回合内失去装备牌的角色，下次受到的伤害 +1
+    noteBeishiEquipLoss(state, owner)
+    // 蜕骨（闪司马懿）：失去装备区里的最后一张牌后，回复1点体力
+    if (hasSkill(owner, 'simayi_shan_tuigu')
+        && !(Object.values(owner.equip).some(Boolean)) && owner.alive && owner.hp < owner.maxHp) {
+        recoverHp(state, owner, 1)
+        addLog(state, `【${getGeneralName(owner)}】【蜕骨】失去最后一张装备，回复1点体力`)
     }
     return card
 }
@@ -504,13 +522,30 @@ export function qingzhengHandFreeThisTurn(state: GameState, general: GeneralInst
 
 /**
  * 本回合还能不能再使用一张【酒】。
- * 豁免：酒池（界董卓）不限次数、承帆（志孙权）点数在区间外、清政（桓阶）的手牌免限。
+ * 豁免：承帆（志孙权）点数在区间外、清政（桓阶）的手牌免限。
+ * 酒色（界董卓）只提供转化来源，并没有「无次数限制」，所以不在此豁免。
  */
 export function wineUsableThisTurn(state: GameState, general: GeneralInstance, card?: Card): boolean {
-    if (hasSkill(general, 'dongzhuo_jiuchi')) return true
     if (card && chengfanNoLimit(general, card)) return true
     if (qingzhengHandFreeThisTurn(state, general)) return true
     return !general.wineDrunk && !(general.basicUsedThisTurn ?? []).includes(BasicCardName.WINE)
+}
+
+/**
+ * 技能“视为使用【酒】”的统一落点：先过「每回合一张」的额度，再记账。
+ *
+ * 口径：只有技能原文点名了这张牌的目标角色（或写明“无距离/不计次数”）才不吃次数，
+ * 【酒】不指定目标，所以无论虚拟还是实体，都受每回合一张的限制、并计入次数上限。
+ * 返回 false 表示本回合已经喝过酒、这次视为使用不成立。
+ */
+export function drinkVirtualWine(state: GameState, general: GeneralInstance): boolean {
+    if (!wineUsableThisTurn(state, general)) return false
+    general.wineDrunk = true
+    const used = general.basicUsedThisTurn ?? []
+    if (!used.includes(BasicCardName.WINE)) general.basicUsedThisTurn = [...used, BasicCardName.WINE]
+    const actual = general.basicUsedActualThisTurn ?? []
+    if (!actual.includes(BasicCardName.WINE)) general.basicUsedActualThisTurn = [...actual, BasicCardName.WINE]
+    return true
 }
 
 /**
@@ -785,7 +820,9 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
         && (general.xiongwangBasic ?? 0) === (general.xiongwangDrawTwo ?? 0)) quota = unlimitedCap
     else if (hasSkill(general, 'zhangfei_paoxiao')) quota = unlimitedCap
     else if (general.equip.weapon?.name === EquipmentCardName.CROSSBOW) {
-        quota = enhancedCrossbow ? 4 : unlimitedCap
+        // 加强版是锁定技：出牌阶段使用【杀】的上限改为**体力上限**（不是当前体力）。
+        // 上面几条已经给出“无次数限制”的技能先行命中，连弩这条就不再生效。
+        quota = enhancedCrossbow ? Math.max(0, general.maxHp) : unlimitedCap
     }
     return quota + (general.dufengBonus ?? 0) + (general.extraSlashCount ?? 0)
         + (general.qimouSlashBonus ?? 0)

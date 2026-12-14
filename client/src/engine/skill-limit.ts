@@ -34,4 +34,22 @@ export function consumeSkillUse(state: GameState, general: GeneralInstance, key:
 /** 回合开始时清空该角色的发动计数 */
 export function resetSkillUses(general: GeneralInstance): void {
     general.skillUseCountsThisTurn = {}
+    general.skillUsesByPhase = {}
+}
+
+/**
+ * 文本档次数：按「阶段 key」分桶。
+ * 文本写「出牌阶段限两次」指的是**每个出牌阶段**两次，而同一回合可能有第二个出牌阶段
+ * （殿军 / 贵相 / 观微），用回合计数会把它误判成超额。`currentPhaseKey` 已经带
+ * `actionPhaseSerial`，正好区分这两个出牌阶段。
+ */
+export function skillUsesInPhase(general: GeneralInstance, phaseKey: string, baseId: string): number {
+    return general.skillUsesByPhase?.[`${phaseKey}|${baseId}`] ?? 0
+}
+
+/** 记一次当前阶段的发动 */
+export function noteSkillUseInPhase(general: GeneralInstance, phaseKey: string, baseId: string): void {
+    const map = general.skillUsesByPhase ?? (general.skillUsesByPhase = {})
+    const key = `${phaseKey}|${baseId}`
+    map[key] = (map[key] ?? 0) + 1
 }

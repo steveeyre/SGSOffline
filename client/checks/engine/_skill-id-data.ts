@@ -35,9 +35,11 @@ export const MECHANIC_IDS = new Map<string, string>([
     ['jiaozhao_declare', '矫诏：声明牌名'],
     ['pindian', '拼点流程'],
     ['pindian_pick', '拼点：选牌'],
-    ['stab_discard', '刺【杀】：弃牌或仍受伤'],
+    ['stab_discard', '刺【杀】：被闪抵消后弃一张手牌（弃不出则此闪无效）'],
     ['tie_chain_transmit', '铁索连环：属性伤害的传导结算（濒死之后执行）'],
     ['shefu_resume', '设伏打断乱武/借刀后的流程续接'],
+    // 宝物牌【玉玺】：视为使用【知己知彼】时的选目标询问，属于装备效果而不是武将技能
+    ['yuxi_zhibi_target', '玉玺：视为使用【知己知彼】的选目标询问'],
     // Roguelike 模式的扩展牌（树上开花 / 水淹七军 / 趁火打劫 / 推心置腹 / 兵临城下）的
     // 结算询问，属于牌的效果而不是任何武将的技能
     ['rogue_shushang', '树上开花：结算选牌'],
@@ -46,6 +48,13 @@ export const MECHANIC_IDS = new Map<string, string>([
     ['rogue_tuixin', '推心置腹：选牌'],
     ['rogue_tuixin_give', '推心置腹：交出选中的牌'],
     ['rogue_binglin_next', '兵临城下：下一张牌的结算询问'],
+    // 技能内部的「弃一张牌」选牌询问：技能本体另有 id，这两条只是它弹出的子阶段
+    ['zhangliao_shen_cuxi_pay', '神张辽·猝袭：弃置一张牌的选牌询问'],
+    ['simayi_shen_wansha_fenjian', '神司马懿·完杀：濒死求桃时改判是否完杀的选牌询问'],
+    ['caiwenji_jie_beige_pay', '界蔡文姬·悲歌：弃一张牌的选牌询问'],
+    ['qingxi_discard', '轻袭：弃到手牌数与目标相同的选牌询问'],
+    ['chenqun_shi_faen_extra_discard', '法恩追加项：令持有者弃一张牌的选牌询问'],
+    ['xunyu_funing_discard', '抚宁：手牌调整至体力上限的选牌询问'],
 ])
 
 /**

@@ -11,13 +11,14 @@
  *
  * 依赖方向：只用状态位与询问，不 import index.ts（伤害 / 续接 / 失去体力由 index.ts 注入）。
  */
-import { Card, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { Card, GameState, GeneralInstance, ResponseType, type IntentRespond, type PendingResponse } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
-import { registerSkillResponse } from '../skill-registry'
+import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral, lowValueCard } from './base'
+import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 
 export interface MifangDeps {
     /** 火焰伤害（走完整伤害结算：铁索 / 藤甲 / 防具） */
@@ -146,6 +147,24 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'mifang_huoe_show', (state, 
         addLog(state, `【${getGeneralName(general)}】展示了${cardFullName(card)}（【火厄】）`)
     }
     // 糜芳手里有同花色的牌 → 必须弃一张，造成 1 点火焰伤害并取消剩余目标
+    if (card) {
+        // 弃哪张同花色的牌由糜芳自己挑
+        const pushed = pushPickOwnCardAsk(state, owner, {
+            skillId: 'mifang_huoe_discard',
+            skillName: '火厄',
+            description: `【火厄】：选择一张与${cardFullName(card)}同花色的手牌弃置`,
+            allowEquip: false,
+            filter: (c) => c.suit === card.suit,
+            extraContext: {
+                mifang_huoe_pool: pool,
+                mifang_huoe_targetIndex: indexOfGeneral(state, general),
+            },
+        })
+        if (pushed) {
+            addLog(state, `【${getGeneralName(owner)}】【火厄】选择一张同花色手牌弃置`)
+            return
+        }
+    }
     const sameSuit = card
         ? lowValueCard(owner, (c) => c.suit === card.suit)
         : undefined
@@ -229,3 +248,25 @@ export function tryMifangTanduo(state: GameState, general: GeneralInstance,
     addLog(state, `【${getGeneralName(general)}】【贪惰】需要弃牌的弃牌阶段改为摸牌阶段，摸${drawn.length}张牌`)
     return true
 }
+
+// 火厄的「弃一张同花色的手牌」落地：牌由糜芳自己点，随后照原流程结算伤害与分配
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'mifang_huoe_discard', ((
+    state: GameState,
+    general: GeneralInstance,
+    pending: PendingResponse,
+    data: IntentRespond,
+) => {
+    const picked = takePickedCardIds(general, pending, data, false)
+    if ('error' in picked) return picked
+    const ctx = (pending.context ?? {}) as Record<string, any>
+    state.pendingResponseQueue.shift()
+    const at = general.hand.findIndex((c) => c.id === picked.ids[0])
+    if (at < 0) return { error: '手牌中没有此牌' }
+    const [cost] = general.hand.splice(at, 1)
+    state.discard.push(cost)
+    addLog(state, `【${getGeneralName(general)}】【火厄】弃置${cardFullName(cost)}，取消剩余目标`)
+    const victim = state.generals[(ctx.mifang_huoe_targetIndex as number) ?? -1]
+    const pool = ((ctx.mifang_huoe_pool as Card[] | undefined) ?? [])
+    if (victim?.alive) deps.dealDamage(state, general, victim, 1, undefined, { nature: 'fire' })
+    huoeDistribute(state, general, pool, pool.reduce((n, c) => n + (c.value ?? 0), 0))
+}) as ResponseHandler)

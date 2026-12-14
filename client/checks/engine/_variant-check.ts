@@ -44,13 +44,18 @@ const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     // 竭战 / 龙烬只有界赵云有（幻赵云改名而来，本体赵云是诈夺）
     'zhaoyun_jie_jiezhan', 'zhaoyun_jie_longjin',
     'caoxiu_jie_qingxi',
-    'caiwenji_jie_beige', 'caiwenji_jie_duanchang',
+    // 悲歌 / 断肠 / 曲终只有界蔡文姬有（本体蔡文姬是悲歌 / 断肠，曲终是悲歌判定集齐四花色后转化获得的技能）
+    'caiwenji_jie_beige', 'caiwenji_jie_duanchang', 'caiwenji_jie_qvzhong',
     'dianwei_jie_ninge', 'dianwei_jie_qiangxi',
     'diaochan_jie_lihun', 'diaochan_jie_qiaoji',
     'ganning_jie_fenwei',
     // 普济只有界华佗有（本体华佗没有同名技能）
     'huatuo_jie_puji',
     'guanyu_jie_yijue',
+    // 殷鉴只有界程普有（本体程普是疠火，不存在可复用的基实现）
+    'chengpu_jie_yinjian',
+    // 龙吟 / 竭勇只有界关平有（本体关平整体升级为界关平，基 id 已不存在）
+    'guanping_jie_longyin', 'guanping_jie_jieyong',
     'guotu_jie_jigong', 'guotu_jie_shifei',
     'jiangwan_jing_shengxi', 'jiangwan_jing_shoucheng', 'jiangwan_jing_jincui',
     'lusu_jie_dimeng', 'lusu_jie_haoshi',
@@ -66,7 +71,6 @@ const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     'zhanghe_jing_qiaobian',
     // 殿军 / 亢锐是 SP张翼独有（本体张翼是执义），id 不再带 _jing 中缀，无需登记
     'wuguotai_jie_ganlu', 'wuguotai_jie_buyi',
-    'xiaoqiao_jie_piaoling',
     'wolong_jie_cangzhuo',
     // 卧龙诸葛本体已删除：八阵 / 火计 / 看破只剩界版定义，基 id 归一到幽灵 id
     'wolong_jie_bazhen', 'wolong_jie_huoji', 'wolong_jie_kanpo',
@@ -76,6 +80,9 @@ const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
     'fazheng_jie_enyuan',
     // 界左慈的役魂 / 新生：本体左慈没有同名技能（本体只有化身），归一到 zuoci_yihun / zuoci_xinsheng 是幽灵 id
     'zuoci_jie_yihun', 'zuoci_jie_xinsheng',
+    // 界于禁 / 界孙亮：本体（yujin / sunliang）未实装，镇军·毅重·溃诛·掣政都是界版独有
+    'yujin_jie_zhenjun', 'yujin_jie_yizhong',
+    'sunliang_jie_kuizhu', 'sunliang_jie_chezheng',
 ])
 
 const defs = new Map<string, { general: string; description: string }[]>()

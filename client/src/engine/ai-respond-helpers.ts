@@ -203,9 +203,9 @@ export function blockedByKongcheng(g: GeneralView): boolean {
     return immuneToCardsView(g) || (knowsSkill(g, 'zhugeliang_kongcheng') && g.hand.length === 0)
 }
 
-/** 潜袭：该角色本回合不能使用/打出指定颜色的手牌 */
+/** 潜袭：该角色本回合不能使用/打出指定颜色的手牌（无色虚拟牌不受限） */
 export function blockedByQianxiView(g: GeneralView, c: Card): boolean {
-    if (!g.qianxiColor) return false
+    if (!g.qianxiColor || c.suit === CardSuit.NONE) return false
     const isRed = c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
     return (g.qianxiColor === 'red') === isRed
 }
@@ -299,7 +299,7 @@ export function pickSlash(state: GameState, index: number): string | undefined {
         const dodge = [...g.hand].filter((c) => isDodge(c) && !unusable(c)).sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (dodge) return dodge.id
     }
-    if (knowsSkill(g, 'guanyu_wusheng')) {
+    if (knowsSkill(g, 'guanyu_wusheng') || knowsSkill(g, 'guanping_sp_yiji')) {
         const red = [...g.hand]
             .filter((c) => isRedCard(c) && keepValue(c) <= 70 && !unusable(c))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
@@ -357,7 +357,7 @@ export function canWeijing(g: GeneralView | undefined, state: GameState): boolea
     return g.weijingRound === undefined || g.weijingRound !== roundNo
 }
 
-export const EQUIP_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE] as const
+export const EQUIP_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE] as const
 
 export type GeneralView = GameState['generals'][number]
 
@@ -439,7 +439,7 @@ export function bestSaveMethod(
     // 醇醪：移去“醇”，不消耗手牌；界程普每轮成本递增
     if (knowsSkill(asker, 'chengpu_chunlao')) {
         const chunPile = asker.generalPile?.length ?? 0
-        const chunCost = knowsSkill(asker, 'chengpu_jie_lihuo')
+        const chunCost = knowsSkill(asker, 'chengpu_jie_chunlao')
             ? Math.max(1, asker.chunlaoWineRound === (state.roundState?.roundNumber ?? 0)
                 ? (asker.chunlaoWineCount ?? 0) : 0)
             : 1

@@ -5,6 +5,8 @@ import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import { playSfx } from './audio/sfx'
 import { syncFxLevel } from './fx/track'
+import { startPerfWatch } from './perf/longtask'
+import { PerfHud } from './perf/PerfHud'
 import './styles/tokens.css'
 import './index.css'
 
@@ -13,6 +15,9 @@ const Router = window.location.protocol === 'file:' ? HashRouter : BrowserRouter
 
 // 特效档位写到 <html data-fx>，纯 CSS 动效据此自停
 syncFxLevel()
+
+// 流畅度观测：长任务 / 帧间隔 / 引擎占用；F3 打开浮层
+startPerfWatch()
 
 // 按钮按压的纸质轻叩：卡牌选择另有视觉反馈，这里只管真正的按钮
 document.addEventListener('pointerdown', (ev) => {
@@ -29,6 +34,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Router>
                 <App />
             </Router>
+            <PerfHud />
         </ErrorBoundary>
     </React.StrictMode>
 )

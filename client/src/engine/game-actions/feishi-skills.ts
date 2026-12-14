@@ -74,6 +74,9 @@ registerSkillHandler(ZANHE, (state, general) => {
     }
     if (general.hand.length === 0) return { error: '没有手牌可交换' }
     const swaps = performSwaps(state, general)
+    // 一次都没换成（差值链在「不换更少的手牌」这条口径下断掉）：什么都不做，
+    // 也不能让它变成「发动了但没生效，于是可以无限重发」——直接报错就此打住。
+    if (swaps === 0) return { error: '没有可以交换手牌的角色' }
     if (swaps < 3) {
         addLog(state, `【${getGeneralName(general)}】【攒和】只交换了 ${swaps} 次，不视为使用基本牌`)
         return
@@ -90,7 +93,7 @@ registerSkillHandler(ZANHE, (state, general) => {
         id: `zanhe-${round}`,
         name: wantPeach ? BasicCardName.PEACH : BasicCardName.ATTACK,
         category: 'basic' as any,
-        suit: CardSuit.HEART,
+        suit: CardSuit.NONE,
         value: 1,
         virtual: true,
     } as Card
@@ -118,7 +121,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZANHE}_target`, ((sta
         id: `zanhe-slash-${currentRound(state)}`,
         name: BasicCardName.ATTACK,
         category: 'basic' as any,
-        suit: CardSuit.SPADE,
+        suit: CardSuit.NONE,
         value: 1,
         virtual: true,
     } as Card

@@ -3,6 +3,7 @@
  * 从 local-ai-play.ts 整段搬出，候选生成部分留在 aiPlayOne，逻辑一字未改。
  */
 import { xiaofanCardUsable } from './game-actions/xiaofan-usable'
+import { tuweiCandidates } from './game-actions/zhangliao-shan-skills'
 import { aiState } from './local-ai-state'
 import {
     ActionUnitType,
@@ -23,7 +24,7 @@ import {
     TrickCardName,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { getHandLimit } from './game-state'
+import { getAttackRange, getHandLimit, isSlashLikeCard } from './game-state'
 import './generals'
 import './card-utils'
 import { cardNameLength } from './card-name-length'
@@ -65,7 +66,7 @@ import {
 } from './ai-keep'
 import { macroBudget, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, ismctsBudget, DECISION_NODE_CAP, decisionClassOf, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
 import { ismcts } from './ai-ismcts'
-import { valueOf } from './ai-value'
+import { actionFeaturesOf, actionLogit, actionSnapshot, logistic, valueLogit, valueOf } from './ai-value'
 import { enemyPlans, knownHand } from './ai-memory'
 import './public-events'
 import './hand-tendency'
@@ -129,7 +130,8 @@ import {
     respondSlashOrAoe,
 } from './ai-respond-branches'
 import './general-playbook'
-import { isSlash, isDodge, isDamageCardLike, isEnemy, myGenerals, equippedCards, junkCardIds, medianOf, skillAction } from './local-ai'
+import { isSlash, isDodge, isDamageCardLike, isEnemy, myGenerals, equippedCards, junkCardIds, medianOf, skillAction, getPlayPlanBias } from './local-ai'
+import { ganggengPayCards, jiusiSlashTarget, slashDamageBonus } from './general-playbook'
 import type { PlayOption, PlayTrace } from './local-ai-play'
 import type { GeneralInstance } from 'sgsoffline-shared'
 
@@ -172,6 +174,8 @@ export interface PlayTailDeps {
     useIsmcts: boolean
     useNeedGift: boolean
     underThreat: boolean
+    /** 搜索档位用的「关键决策」信号：只看血线压力与斩杀窗口，不看人数差 */
+    searchCritical: boolean
     commanderKill: boolean
     deck: ReturnType<typeof deckInfo>
     alliesButSelf: ReturnType<typeof myGenerals>
@@ -182,11 +186,11 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         state, playerId, collectOnly, active, hand, self, useSkill, strategy, plans, enemies, allies,
         hasCard, onceUsed, objective, options, offer, inRangeFoes, canAttack, slashFoes, killWindow,
         aiFaction, aggressive, useOpponentExpectimax, opponentModel, useIsmcts, useNeedGift,
-        underThreat, commanderKill, deck, alliesButSelf,
+        underThreat, searchCritical, commanderKill, deck, alliesButSelf,
     } = deps
     // 奋剑（夏侯荣）：视为对一名敌人使用【决斗】；代价是自己本回合受到的伤害+1，残血时不发。
-    // 目标用 fenjianDuelCard 造同一张黑色虚拟【决斗】去问 quoteVirtualUse，
-    // 帷幕（黑色锦囊不能指定）/ 空城 / 智迟这些与引擎同口径；謇谔另补一刀
+    // 目标用 fenjianDuelCard 造同一张无色虚拟【决斗】去问 quoteVirtualUse，
+    // 空城 / 智迟这些与引擎同口径；謇谔另补一刀（无色不是黑色锦囊，帷幕拦不住它）
     if (knowsSkill(active, 'xiahourong_fenjian')
         && active.fenjianDuelTurn !== (state.turnSerial ?? 0) && active.hp > 1) {
         const fjTurn = state.turnSerial ?? 0
@@ -228,7 +232,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         if (mhFoe) {
             const mhCards = [...hand].sort((a, b) => keepValue(a) - keepValue(b)).slice(0, 2)
             offer('huatuo_sp_miehai', 34, ['burst'], () =>
-                useSkill('huatuo_sp_miehai', [mhFoe.index], mhCards.map(c => c.id)))
+                useSkill('huatuo_sp_miehai', [mhFoe.index], mhCards.map(c => c.id)),
+                skillAction('huatuo_sp_miehai', [mhFoe.index], mhCards.map(c => c.id)))
         }
     }
     // 拼点系列：手上有牌就值得一试
@@ -433,15 +438,9 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             offer('skill:jielu', 38, ['control'], () => useSkill('zhuran_mou_jielu', [jlFoe.index]), skillAction('zhuran_mou_jielu', [jlFoe.index]))
         }
     }
-    // 断发：黑色废牌过牌
-    if (knowsSkill(active, 'zhoufang_duanfa')) {
-        const dfBlack = hand.filter((c) => (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB) && keepValue(c) <= 3)
-            .sort((a, b) => keepValue(a) - keepValue(b))[0]
-        const dfLeft = Math.max(0, active.maxHp - (active.duanfaCount ?? 0))
-        if (dfBlack && dfLeft > 0) {
-            offer('zhoufang_duanfa', 40, ['value'], () => useSkill('zhoufang_duanfa', [], [dfBlack.id]), skillAction('zhoufang_duanfa', [], [dfBlack.id]))
-        }
-    }
+    // 断发：黑色废牌换牌由 `local-ai-play-candidates.ts` 统一出价（keepValue ≤ 70，一次把本阶段剩余额度换满）。
+    // 这里不要再放一份「只换 keepValue ≤ 3」的兜底：keepValue 是 0–100 分，≤ 3 的牌根本不存在，
+    // 那段代码永远不会命中，只会让探针误以为「接线存在」。
     // 火计：红牌当火攻
     if (knowsSkill(active, 'wolong_huoji') && inRangeFoes.length > 0) {
         const hjRed = hand.filter((c) => (c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND) && keepValue(c) <= 3)[0]
@@ -536,11 +535,13 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             .sort((a, b) => a.g.hp - b.g.hp)[0]
         if (!ylUsed.includes('hp') && ylFoe) {
             offer('skill:yinglue_hp', ylFoe.g.hp <= 1 ? 58 : 36, ['burst'],
-                () => useSkill('lusu_mou_yinglue', [ylFoe.index], [], { mode: 'hp' }))
+                () => useSkill('lusu_mou_yinglue', [ylFoe.index], [], { mode: 'hp' }),
+                skillAction('lusu_mou_yinglue', [ylFoe.index], [], { mode: 'hp' }))
         }
         if (!ylUsed.includes('draw') && hand.length <= 3) {
             offer('skill:yinglue_draw', 30, ['value'],
-                () => useSkill('lusu_mou_yinglue', [self], [], { mode: 'draw' }))
+                () => useSkill('lusu_mou_yinglue', [self], [], { mode: 'draw' }),
+                skillAction('lusu_mou_yinglue', [self], [], { mode: 'draw' }))
         }
     }
     // 探乱（SP祝融）：白用一张本回合弃置的牌
@@ -573,14 +574,18 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         offer('skill:manhou', mhCount === 4 ? 40 : 30, ['value'],
             () => useSkill('zhurong_sp_manhou', [], [], { count: mhCount }))
     }
-    // 纠思（刘衿刘佩）：翻面换一张【杀】，只在能斩杀时值得；这张【杀】占配额，额度用完就不报价
+    // 纠思（刘衿刘佩）：翻面换一张【杀】。翻面等于放弃下一个回合，只有「手里没有杀、却差这一刀」时值得；
+    // 旧口径只要求距离内有 1 血敌人，同一次决策里真【杀】分数更高，纠思永远选不中（整局零触发）。
     if (knowsSkill(active, 'liujinliupei_jiusi') && active.jiusiTurn !== (state.turnSerial ?? 0)
-        && !active.flipped && !active.skillsUsedThisTurn.includes('liujinliupei_jiusi') && canAttack) {
-        const jsFoe = [...inRangeFoes]
-            .filter(({ g }) => g.hp <= 1)
-            .sort((a, b) => a.g.hp - b.g.hp)[0]
-        if (jsFoe) {
-            offer('skill:jiusi', 55, ['burst'], () => useSkill('liujinliupei_jiusi', [jsFoe.index]), skillAction('liujinliupei_jiusi', [jsFoe.index]))
+        && !active.flipped && canAttack) {
+        const jsDamage = 1 + slashDamageBonus(state, active, undefined, 'current').amount
+        const jsTarget = jiusiSlashTarget(
+            inRangeFoes.map(({ g, index }) => ({ index, hp: g.hp })),
+            jsDamage,
+            hand.some(isSlash))
+        if (jsTarget !== undefined) {
+            offer('skill:jiusi', 55 + (jsDamage >= 2 ? 4 : 0), ['burst'],
+                () => useSkill('liujinliupei_jiusi', [jsTarget]), skillAction('liujinliupei_jiusi', [jsTarget]))
         }
     }
     // 捷思（钟毓）：按牌名字数从牌堆白拿一张，优先装备与锦囊
@@ -598,7 +603,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             // 立即被弃的牌，手牌清空后仍连发 5 次）。至少留一张牌才值得发动。
             if (jsWant !== undefined && hand.length >= jsWant) {
                 offer('skill:jiesi', 30, ['value'],
-                    () => useSkill('zhongyu_jiesi', [], [], { count: jsWant }))
+                    () => useSkill('zhongyu_jiesi', [], [], { count: jsWant }),
+                    skillAction('zhongyu_jiesi', [], [], { count: jsWant }))
             }
         }
     }
@@ -630,13 +636,41 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                 () => useSkill('zhanghe_shan_xianzhu', [xzFoe.index], [xzCard.id]), skillAction('zhanghe_shan_xianzhu', [xzFoe.index], [xzCard.id]))
         }
     }
-    // 整兵（闪张辽·群）：重铸废牌，按牌名换手牌上限 / 摸牌 / 额外出牌阶段
+    // 突围（闪张辽·魏）：从攻击范围内的角色各拿一张牌，换来下一张牌无次数限制；
+    // 拿到的牌要还，但只还本回合没受伤的人，所以打过的目标等于白拿。
+    // 候选口径直接取引擎那一份：引擎还会排除「本阶段已经拿过」的人，
+    // 自己重写一遍报价条件就会漂移成「报价了、引擎拒」（seed 2065 一局被拒 3 次）。
+    if (knowsSkill(active, 'zhangliao_shan_tuwei') && skillKingdomAllowed(active, 'zhangliao_shan_tuwei')) {
+        const twCands = tuweiCandidates(state, active)
+        const twFoe = twCands.length > 0
+            ? enemies.filter(({ index }) => twCands.includes(index))[0]
+            : undefined
+        if (twFoe) {
+            offer('skill:tuwei', 42, ['value'],
+                () => useSkill('zhangliao_shan_tuwei'), skillAction('zhangliao_shan_tuwei'))
+        }
+    }
+    // 整兵（闪张辽·群）：重铸废牌，按牌名换手牌上限 / 摸牌 / 额外摸牌；【桃】/【酒】立即结算。
+    // 三项齐发会变更为魏（才有突围），所以已经拿过【杀】【闪】之后要专门去凑【桃】/【酒】——
+    // 那一支本身就是「视为使用」，不亏牌，比再扔一张废牌换一次空重铸值。
     if (knowsSkill(active, 'zhangliao_shan_zhengbing') && skillKingdomAllowed(active, 'zhangliao_shan_zhengbing')
         && (active.zhengbinCount ?? 0) < 3 && hand.length >= 3) {
+        const zbOptions = active.zhengbinOptions ?? []
+        // 只挑「还没拿到的选项」对应的牌：三项齐发才变魏（突围的前置），否则永远差一项。
+        // 顺序是代价从小到大：【酒】（本身就是加伤，白赚）>【桃】（残血才值）>【闪】>【杀】。
+        const zbMissing = (key: string) => !zbOptions.includes(key)
+        const zbWine = zbMissing('peach_jiu') ? hand.find((c) => c.name === BasicCardName.WINE) : undefined
+        const zbPeach = zbMissing('peach_jiu') && active.hp < active.maxHp
+            ? hand.find((c) => c.name === BasicCardName.PEACH)
+            : undefined
+        const zbDodge = zbMissing('dodge') ? hand.find((c) => c.name === BasicCardName.DODGE) : undefined
+        const zbSlash = zbMissing('sha') ? hand.find(isSlashLikeCard) : undefined
         const zbJunk = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
-        if (zbJunk && keepValue(zbJunk) <= 60) {
+        const zbPick = zbWine ?? zbPeach ?? zbDodge ?? zbSlash ?? zbJunk
+        const zbProgress = zbPick !== undefined && zbPick === (zbWine ?? zbPeach ?? zbDodge ?? zbSlash)
+        if (zbPick && (zbProgress || keepValue(zbPick) <= 60)) {
             offer('skill:zhengbing', 36, ['value'],
-                () => useSkill('zhangliao_shan_zhengbing', [], [zbJunk.id]), skillAction('zhangliao_shan_zhengbing', [], [zbJunk.id]))
+                () => useSkill('zhangliao_shan_zhengbing', [], [zbPick.id]), skillAction('zhangliao_shan_zhengbing', [], [zbPick.id]))
         }
     }
     // 选备（杨艳）：令目标用区域内一张牌当【杀】杀自己，未受伤摸1张、受伤摸2张
@@ -676,14 +710,22 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                 () => useSkill('zhouchu_yilie', [ylVictim.index], ylIds))
         }
     }
-    // 刚鲠（势田丰）：把废牌交给手牌最多的队友，回合结束时其仍最多则摸一张
+    // 刚鲠（势田丰）：把两张牌交给手牌最多的队友，回合结束时其仍最多则自己摸一张。
+    // 旧口径只肯给「废牌」（keepValue < 60），而 3 血武将手里常常一张废牌都没有，等于整局不发动。
+    // 给谁：牌只是从自己手里挪到队友手里，团队总数不变；真正要保证的是「回合结束时该队友手牌最多」，
+    // 所以按「给出后仍能保住最多」挑人，牌按 keepValue 从低到高拿两张，关键牌（桃/闪/无懈 ≥80）不碰。
     if (knowsSkill(active, 'tianfeng_shi_ganggeng')
         && active.ganggengPhaseKey !== currentPhaseKey(state)) {
-        const ggJunk = junkCardIds(hand, 2, active)
-        const ggAlly = [...alliesButSelf].sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
-        if (ggJunk.length === 2 && ggAlly) {
-            offer('skill:ganggeng', 30, ['value'],
-                () => useSkill('tianfeng_shi_ganggeng', [ggAlly.index], ggJunk))
+        const ggTopHand = Math.max(0, ...state.generals.filter((g) => g.alive && g !== active)
+            .map((g) => g.hand.length))
+        const ggAlly = [...alliesButSelf]
+            .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
+        const ggPay = ggAlly
+            ? ganggengPayCards(hand, (c) => keepValue(c, active), ggAlly.g.hand.length, ggTopHand)
+            : null
+        if (ggPay && ggAlly) {
+            offer('skill:ganggeng', 36, ['value'],
+                () => useSkill('tianfeng_shi_ganggeng', [ggAlly.index], ggPay.map((c) => c.id)))
         }
     }
     // 崇信（羊祜）：各重铸一张废牌，纯换牌
@@ -856,6 +898,13 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                 (option.plans.includes(plan) ? PLAN_BONUS : 0),
         }))
         .sort((a, b) => b.final - a.final)
+    // 探针钩子（默认关闭）：把指定宏线里排位最高的一条提到第一位。
+    // 只动排序、不绕 PASS_SCORE 门槛——所以「这条线打不出来」仍然会落回规则首选。
+    const planBias = getPlayPlanBias()
+    if (planBias) {
+        const at = ranked.findIndex((entry) => entry.option.plans.includes(planBias))
+        if (at > 0) ranked.unshift(...ranked.splice(at, 1))
+    }
     // 反事实干预：命中谓词时把指定规则提到最前，并允许它绕过 PASS_SCORE 门槛
     const forced = dc ? forcedPlayRule(dc) : null
     const forcedOption = forced ? candidates.find((option) => option.key === forced) : undefined
@@ -869,6 +918,53 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     // 前瞻只在“规则分看不出高下”时介入：对并列的高影响候选采样若干未知世界，
     // 用真实 AI 推进几步后按兵力/手牌/主公血量裁决。分差明显时仍以规则分为准，
     // 避免一次有偏采样推翻整体策略。
+    // 阶段 C：从自对弈蒸馏的线性价值先验。只比较规则分接近的候选：
+    // 克隆局面执行一步，按公开特征（兵力/手牌/装备/判定区/行动方）估胜率，
+    // 胜率差达到 VALUE_SWAP_MARGIN 才改写排序，避免先验压过规则的即时判断。
+    // 参与边界可 A/B：窗口 / 边距都是具名阈值（`VALUE_TIE_WINDOW` / `VALUE_SWAP_MARGIN`）。
+    // 抽成闭包的原因：它现在有两个入口——搜索关时独占（阶段 C），搜索开时作为
+    // 「搜索没改写」之后的复核（`value_guard`）。两处逻辑必须逐字一致。
+    const applyValuePrior = () => {
+        const valueWindow = thresholdFor(dc, 'VALUE_TIE_WINDOW', VALUE_TIE_WINDOW)
+        const valueMargin = thresholdFor(dc, 'VALUE_SWAP_MARGIN', VALUE_SWAP_MARGIN)
+        const baseTop = ranked[0]
+        const near = ranked
+            .filter((entry) => !!entry.option.act && entry.final >= passScore &&
+                baseTop.final - entry.final <= valueWindow)
+            .slice(0, VALUE_MAX_CANDIDATES)
+        const baseEntry = near.find((entry) => entry === baseTop)
+        const valueFaction = aiFaction ?? state.generals[state.activeGeneralIndex]?.faction
+        if (!valueFaction || near.length < 2 || !baseEntry) return
+        if (experimentOn(aiFaction, 'value_guard', false)) noteExperiment('value_guard')
+        const before = valueOf(state, valueFaction)
+        // 动作条件特征：局面特征看不到「用掉的是一张桃还是一张杀」。权重默认全 0，
+        // 训练出来的权重才参与（`_value-train.ts --action`）。
+        const beforeSnap = actionSnapshot(state)
+        const actorIndex = state.activeGeneralIndex
+        const knownIds = state.generals.map((_, index) =>
+            new Set(knownHand(state, index).map((c) => c.id)))
+        const deltas = near.map((entry) => {
+            const targets = entry.option.act?.targetIndices ?? []
+            const after = withSampledWorld(state, playerId, knownIds, 0,
+                (clone) => applyPlayAction(clone, playerId, entry.option.act!),
+                {
+                    plies: 0,
+                    evaluate: (clone) => logistic(valueLogit(clone, valueFaction)
+                        + actionLogit(actionFeaturesOf(beforeSnap, actionSnapshot(clone), actorIndex, targets))),
+                })
+            return { entry, delta: after === null ? -Infinity : after - before }
+        })
+        const baseDelta = deltas.find((item) => item.entry === baseEntry)!.delta
+        const best = deltas.reduce((a, b) => (b.delta > a.delta ? b : a))
+        if (Number.isFinite(baseDelta) && Number.isFinite(best.delta)
+            && best.entry !== baseEntry && best.delta - baseDelta >= valueMargin) {
+            const at = ranked.indexOf(best.entry)
+            if (at > 0) {
+                ranked.unshift(...ranked.splice(at, 1))
+                noteExperiment('value_prior')
+            }
+        }
+    }
     // 阶段 B：宏动作 PIMC。先把候选压成几条主线（集火/蓄爆/防守/控制/过牌），
     // 每条线只保留先验最高的具象动作，再按信念采样推演几步比较主线收益。
     // 推演只做微调，且必须与第二名拉开 MACRO_MARGIN 才改写排序，避免有偏采样制造抖动。
@@ -903,9 +999,12 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         // 那种情况下 best 只是矮子里拔将军，second 也没有对比意义，MACRO_MARGIN 失效。
         const baseInReps = reps.some((rep) => rep.entry.item.option === baseTop.option)
         if (reps.length >= 2) {
+            // 档位只看「真受威胁」（斩杀窗口 / 残血），不看人数差：斗地主里地主天然 1v2，
+            // 用人数差判定会让地主每一次出牌都进 critical 档（plies 40 × samples 96 ≈ 3800 步），
+            // 单步 13–27 秒，一回合连续几次就把界面冻住，用户直接当成卡死。
             const tier = experimentOn(aiFaction, 'macro_pimc_deep')
                 ? 'deep'
-                : killWindow || underThreat ? 'critical' : 'normal'
+                : killWindow || searchCritical ? 'critical' : 'normal'
             const budget = macroBudget(reps.length, tier)
             const plan = macroSearchPlan(reps.length, tier, experimentOn(aiFaction, 'macro_focus', true))
             // 对手响应节点把每个采样世界的推演翻倍：在同一节点上限内先下调采样数，
@@ -1118,38 +1217,17 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                 if (ranked[0].option !== baseTop.option) noteExperiment('play_rollout')
             }
         }
-    } else if (!appliedForce && aiState.rolloutDepth === 0 && experimentOn(aiFaction, 'value_prior')) {
-        // 阶段 C：从自对弈蒸馏的线性价值先验。只比较规则分接近的候选：
-        // 克隆局面执行一步，按公开特征（兵力/手牌/装备/判定区/行动方）估胜率，
-        // 胜率差达到 VALUE_SWAP_MARGIN 才改写排序，避免先验压过规则的即时判断。
-        const baseTop = ranked[0]
-        const near = ranked
-            .filter((entry) => !!entry.option.act && entry.final >= passScore &&
-                baseTop.final - entry.final <= VALUE_TIE_WINDOW)
-            .slice(0, VALUE_MAX_CANDIDATES)
-        const baseEntry = near.find((entry) => entry === baseTop)
-        const valueFaction = aiFaction ?? state.generals[state.activeGeneralIndex]?.faction
-        if (valueFaction && near.length >= 2 && baseEntry) {
-            const before = valueOf(state, valueFaction)
-            const knownIds = state.generals.map((_, index) =>
-                new Set(knownHand(state, index).map((c) => c.id)))
-            const deltas = near.map((entry) => {
-                const after = withSampledWorld(state, playerId, knownIds, 0,
-                    (clone) => applyPlayAction(clone, playerId, entry.option.act!),
-                    { plies: 0, evaluate: (clone) => valueOf(clone, valueFaction) })
-                return { entry, delta: after === null ? -Infinity : after - before }
-            })
-            const baseDelta = deltas.find((item) => item.entry === baseEntry)!.delta
-            const best = deltas.reduce((a, b) => (b.delta > a.delta ? b : a))
-            if (Number.isFinite(baseDelta) && Number.isFinite(best.delta)
-                && best.entry !== baseEntry && best.delta - baseDelta >= VALUE_SWAP_MARGIN) {
-                const at = ranked.indexOf(best.entry)
-                if (at > 0) {
-                    ranked.unshift(...ranked.splice(at, 1))
-                    noteExperiment('value_prior')
-                }
-            }
-        }
+    } else if (!appliedForce && aiState.rolloutDepth === 0 && experimentOn(aiFaction, 'value_prior', true)) {
+        applyValuePrior()
+    }
+    // 搜索没改写时把决定权交回先验（F-375）。`macro_pimc` 与 `value_prior` 本来是互斥的
+    // `else if`，完整档只走前者，先验在真实对局里是死代码；这里让「搜索有把握就听搜索，
+    // 没把握（`swapped === false`）就退回先验复核」，两段串起来而不是二选一。
+    // 默认关：要先在完整档量出「会推翻多少次、推翻成什么」再谈强弱。
+    if (!appliedForce && aiState.rolloutDepth === 0 && experimentOn(aiFaction, 'value_guard', false)
+        && experimentOn(aiFaction, 'value_prior', true)
+        && searchMeta !== null && !searchMeta.swapped) {
+        applyValuePrior()
     }
     // 计划加权后的排序分要全部记下来：判定 focus-drift 时必须与实际选人同口径，
     // 只比原始 score 会把「计划加成后确实更高的装备」误判成走神（自对弈 seed 8002 step 55：
@@ -1185,6 +1263,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                     reason: objective.reason,
                     sequence: objective.sequence,
                 } : null,
+                targetScores: aiState.lastTargetScores ?? undefined,
                 candidates: options.map((candidate) => ({
                     key: candidate.key,
                     score: Math.round(candidate.score),
@@ -1193,6 +1272,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                     strategic: Math.round(candidate.value.strategic),
                     final: finalByCandidate.get(candidate),
                     chosen: candidate === option,
+                    plans: candidate.plans,
+                    act: candidate.act,
                 })),
                 search: searchMeta,
             }

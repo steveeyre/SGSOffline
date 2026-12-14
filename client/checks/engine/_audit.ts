@@ -10,6 +10,9 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { arenaVerdict } from './arena-verdict'
+import { buildArenaRecord } from './arena-record'
+import { eloOf, twoSidedP, wilson } from './arena-stats'
+import { forcedLineup } from '../harness'
 import { Faction, GamePhase, type GameState } from 'sgsoffline-shared'
 import { runSelfPlayGame, type SelfPlayResult } from '../../src/engine/selfplay'
 import { getGeneralById, type GeneralPoolVersion } from '../../src/engine/generals'
@@ -20,6 +23,7 @@ import {
 } from '../../src/engine/ai-audit'
 import { THRESHOLD_DEFAULTS, THRESHOLD_NAMES, loadPatchBank, resetVariantStats, variantStats, type ExperimentName, type PatchBank, type PatchSet } from '../../src/engine/ai-variant'
 import { installTeachTableFromEnv } from './_teach-env'
+import { VALUE_WEIGHTS, setCandidateValueWeights } from '../../src/engine/ai-value'
 
 // 成对 A/B 里示教表全局装载，靠 teach_values 补丁只给处理组生效
 installTeachTableFromEnv()
@@ -101,6 +105,10 @@ interface SwingOptions {
     fast?: boolean
     /** 只做基线对称性判定：不看补丁命中数，胜率必须贴着 50% */
     calibrate?: boolean
+    /** 叶评估的候选权重（P6 回灌守门的 A/B 入口）：只挂给跑补丁的那一方 */
+    candidateWeights?: readonly number[] | null
+    /** 两侧装同一份补丁（配合 candidateWeights 用）：差别只剩候选权重 */
+    samePatch?: boolean
     /** 记录标签，写进历史流水，用来区分不同检查点 */
     label?: string
     /** 追加一行检查点记录到该文件；不给则默认 .batch/arena-history.jsonl */
@@ -120,6 +128,8 @@ const SWING_USAGE = [
     '  --calibrate  基线对称性校验：空补丁下胜率应贴着 50%，跑偏说明种子/座位有系统偏差',
     '  --force-general  双方固定同一名武将（如 ganning），用于单项技能 A/B',
     '  --force-seat     该武将的位置：commander 或 flank（默认 flank）',
+    '  --value-weights  叶评估候选权重文件（12 维数组）：只挂给跑补丁的那一方，配合 --same-patch 测权重本身',
+    '  --same-patch     两侧装同一份补丁，处理组与对照组的差别只剩候选权重',
 ].join('\n')
 
 function readPatchFile(path: string): PatchSet {
@@ -131,6 +141,20 @@ function readPatchFile(path: string): PatchSet {
         throw new Error('补丁文件必须只含一侧（warm 或 cool）：两侧都带时对调后分不清谁是处理组')
     }
     return sides[0]
+}
+
+/** 候选叶评估权重：接受裸数组，或 `_value-train` 输出的 `{ weights: [...] }`；长度必须与 VALUE_WEIGHTS 一致 */
+function readWeightsFile(path: string): readonly number[] {
+    const raw = JSON.parse(readFileSync(path, 'utf8')) as number[] | { weights?: number[] }
+    const weights = Array.isArray(raw) ? raw : raw.weights
+    if (!Array.isArray(weights) || weights.length === 0) throw new Error('权重文件里没有数组')
+    if (weights.some((w) => typeof w !== 'number' || !Number.isFinite(w))) {
+        throw new Error('权重必须全是有限数字')
+    }
+    if (weights.length !== VALUE_WEIGHTS.length) {
+        throw new Error(`权重维度不符：文件 ${weights.length} 维，模型 ${VALUE_WEIGHTS.length} 维`)
+    }
+    return weights
 }
 
 function parseSwingArgs(argv: string[]): SwingOptions {
@@ -164,6 +188,8 @@ function parseSwingArgs(argv: string[]): SwingOptions {
         else if (key === '--fast') opts.fast = true
         else if (key === '--arena') { arena = true; opts.fast = true }
         else if (key === '--calibrate') opts.calibrate = true
+        else if (key === '--value-weights') opts.candidateWeights = readWeightsFile(next())
+        else if (key === '--same-patch') opts.samePatch = true
         else if (key === '--label') opts.label = next()
         else if (key === '--record') opts.recordPath = next()
         else throw new Error(`未知参数：${key}`)
@@ -186,22 +212,13 @@ function parseSwingArgs(argv: string[]): SwingOptions {
  */
 function forcedSetup(generalId: string, seat: 'commander' | 'flank'): (state: GameState) => void {
     return (state) => {
-        const target = getGeneralById(generalId)
-        const fillers = ['liubei', 'zhangfei', 'zhenji', 'sunquan']
-            .filter((id) => id !== generalId)
-            .slice(0, 2)
-            .map((id) => getGeneralById(id))
-        const picked = [target, ...fillers].filter((g): g is NonNullable<typeof g> => !!g)
-        if (!target || picked.length !== 3) throw new Error(`强制阵容缺少武将：${generalId}`)
-        const order = seat === 'commander'
-            ? [generalId, picked[1].id, picked[2].id]
-            : [picked[1].id, generalId, picked[2].id]
-        state.pickState!.warmPicked = [...picked]
-        state.pickState!.coolPicked = [...picked]
+        const lineup = forcedLineup(generalId, seat)
+        state.pickState!.warmPicked = lineup.warm.map((id) => getGeneralById(id)!)
+        state.pickState!.coolPicked = lineup.cool.map((id) => getGeneralById(id)!)
         state.phase = GamePhase.DEPLOY
         state.deployState = { warmDeployed: false, coolDeployed: false }
-        localDeployGenerals(state, Faction.WARM, order[0], order[1], order[2])
-        localDeployGenerals(state, Faction.COOL, order[0], order[1], order[2])
+        localDeployGenerals(state, Faction.WARM, lineup.warm[0], lineup.warm[1], lineup.warm[2])
+        localDeployGenerals(state, Faction.COOL, lineup.cool[0], lineup.cool[1], lineup.cool[2])
     }
 }
 
@@ -209,14 +226,6 @@ function forcedSetup(generalId: string, seat: 'commander' | 'flank'): (state: Ga
  * 标准正态下 P(|Z| > z)。用 Abramowitz-Stegun 7.1.26 近似 erf，
  * 绝对误差 1.5e-7 —— 判定 p 是否小于 0.05 完全够用。
  */
-function twoSidedP(z: number): number {
-    const x = Math.abs(z) / Math.SQRT2
-    const t = 1 / (1 + 0.3275911 * x)
-    const poly = ((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592
-    const erf = 1 - poly * t * Math.exp(-x * x)
-    return Math.max(0, Math.min(1, 1 - erf))
-}
-
 interface SwingTally {
     wins: number
     losses: number
@@ -234,23 +243,7 @@ const FAST_OFF: Partial<Record<ExperimentName, boolean>> = {
     respond_rollout: false, negate_rollout: false,
 }
 
-/** Wilson 区间（与 scripts/lib/stats.mjs 同一口径：小样本、接近 50% 时不能用正态近似） */
-function wilson(success: number, total: number, z = 1.96): { rate: number; low: number; high: number } {
-    if (total <= 0) return { rate: 0.5, low: 0, high: 1 }
-    const p = Math.max(0, Math.min(1, success / total))
-    const z2 = z * z
-    const denom = 1 + z2 / total
-    const center = (p + z2 / (2 * total)) / denom
-    const margin = (z * Math.sqrt((p * (1 - p)) / total + z2 / (4 * total * total))) / denom
-    return { rate: p, low: Math.max(0, center - margin), high: Math.min(1, center + margin) }
-}
-
-/** 胜率 → Elo 差：rate=0.5 为 0，0.64 约 +100，0.76 约 +200，0.91 约 +400 */
-function eloOf(rate: number): number {
-    const p = Math.max(0.001, Math.min(0.999, rate))
-    return 400 * Math.log10(p / (1 - p))
-}
-
+/** Wilson 区间与 Elo 换算在 `arena-stats.ts`（并行合并必须与单进程共用同一份实现） */
 function eloText(rate: number, low: number, high: number): string {
     return `Elo ${eloOf(rate) >= 0 ? '+' : ''}${eloOf(rate).toFixed(0)}` +
         `（95%CI ${eloOf(low).toFixed(0)}～${eloOf(high) >= 0 ? '+' : ''}${eloOf(high).toFixed(0)}）`
@@ -291,14 +284,26 @@ function runSwing(opts: SwingOptions): void {
 
     for (const seed of seeds) {
         for (const side of ['warm', 'cool'] as const) {
-            const bank: PatchBank = side === 'warm'
-                ? { warm: candidatePatch, cool: controlPatch }
-                : { warm: controlPatch, cool: candidatePatch }
+            // --same-patch：两侧装同一份补丁，把「处理组 vs 对照组」的差别全部交给候选权重。
+            // 叶评估权重只在 value_prior 开、窗口放大的情况下才有发言权，而这些开关本身也是按阵营装的；
+            // 若不这样做，测出来的就是「value_prior 开 vs 关」，权重好坏被开关盖住（identity 对照会分叉）。
+            const bank: PatchBank = opts.samePatch
+                ? { warm: candidatePatch, cool: candidatePatch }
+                : side === 'warm'
+                    ? { warm: candidatePatch, cool: controlPatch }
+                    : { warm: controlPatch, cool: candidatePatch }
             const errors = loadPatchBank(bank)
             if (errors.length) {
                 console.error('补丁校验失败：')
                 for (const error of errors) console.error(`  - ${error}`)
                 process.exit(2)
+            }
+            // 候选权重只挂给「跑补丁」的那一方：另一侧必须保持默认权重，否则两臂差别被抹平
+            if (opts.candidateWeights) {
+                const variantFactionName = side === 'warm' ? Faction.WARM : Faction.COOL
+                const controlFactionName = side === 'warm' ? Faction.COOL : Faction.WARM
+                setCandidateValueWeights(variantFactionName, opts.candidateWeights)
+                setCandidateValueWeights(controlFactionName, null)
             }
             startAudit({ runId: 'swing', record: false, intervention: null })
             const result = runSelfPlayGame(seed, Faction.WARM, {
@@ -333,6 +338,18 @@ function runSwing(opts: SwingOptions): void {
     }
 
     const n = total.wins + total.losses
+    // 分叉率：同一个种子在「补丁在暖方」与「补丁在冷方」两臂里结果是否不同。
+    // 胜率只回答「改了会不会更强」，分叉率回答「这次改动有没有可能被量出来」——
+    // 命中上百万次但分叉 0.9% 的改动，跑再多的局也是在测噪声（见 docs/design/ai-strength-roadmap.md）。
+    const winnersBySeed = new Map<number, Set<string>>()
+    for (const row of rows as Array<{ seed: number; winner: string | null }>) {
+        const key = row.winner ?? 'draw'
+        const seen = winnersBySeed.get(row.seed) ?? new Set<string>()
+        seen.add(key)
+        winnersBySeed.set(row.seed, seen)
+    }
+    const diverged = [...winnersBySeed.values()].filter((set) => set.size > 1).length
+    const divergence = winnersBySeed.size > 0 ? diverged / winnersBySeed.size : 0
     const rate = n > 0 ? total.wins / n : 0.5
     const z = n > 0 ? (rate - 0.5) / Math.sqrt(0.25 / n) : 0
     const pValue = twoSidedP(z)
@@ -375,6 +392,7 @@ function runSwing(opts: SwingOptions): void {
     console.log(tallyLine('  补丁在冷方', bySeat.cool))
     if (n > 0) console.log(`强弱：${eloText(rate, interval.low, interval.high)}`)
     console.log(`步数：平均 ${(stepsSum / Math.max(1, seeds.length * 2)).toFixed(0)}`)
+    console.log(`分叉率：${diverged} / ${winnersBySeed.size} 个种子两臂结果不同 = ${(divergence * 100).toFixed(1)}%（<5% 说明这次改动翻不动胜负，胜率读不出来）`)
     if (fires.rules && Object.keys(fires.rules).length > 0) console.log(`命中 rules：${JSON.stringify(fires.rules)}`)
     if (fires.thresholds && Object.keys(fires.thresholds).length > 0) console.log(`命中 thresholds：${JSON.stringify(fires.thresholds)}`)
 
@@ -387,7 +405,7 @@ function runSwing(opts: SwingOptions): void {
             patch: patch.id, note: patch.note ?? null, seeds, games: seeds.length * 2,
             fast: !!opts.fast, label: opts.label ?? null,
             total, bySeat, fires, failures, winRate: rate, z, p: pValue, verdict, rows,
-            interval, elo: eloOf(rate),
+            divergence, diverged, interval, elo: eloOf(rate),
         }, null, 2))
         console.log(`明细已写入 ${outPath}`)
     }
@@ -397,19 +415,17 @@ function runSwing(opts: SwingOptions): void {
     {
         const recordPath = opts.recordPath ?? '.batch/arena-history.jsonl'
         mkdirSync(dirname(recordPath), { recursive: true })
-        appendFileSync(recordPath, `${JSON.stringify({
+        appendFileSync(recordPath, `${JSON.stringify(buildArenaRecord({
             at: new Date().toISOString(),
-            kind: verdictResult.kind === 'baseline' ? 'calibrate'
-                : verdictResult.kind === 'no-hits' ? 'no-hits' : 'candidate',
             label: opts.label ?? patch.id,
-            patch: patch.id,
+            patchId: patch.id,
             fast: !!opts.fast,
             seeds: [seeds[0], seeds[seeds.length - 1]],
             games: seeds.length * 2,
             wins: total.wins, losses: total.losses, draws: total.draws,
             winRate: rate, ci: [interval.low, interval.high],
-            elo: eloOf(rate), p: pValue, verdict,
-        })}\n`)
+            elo: eloOf(rate), pValue, verdict: verdictResult,
+        }))}\n`)
         console.log(`检查点已记入 ${recordPath}`)
     }
     if (failures > 0) process.exitCode = 1

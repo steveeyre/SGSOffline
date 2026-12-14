@@ -200,7 +200,16 @@ console.log('[界徐庶：荐言]')
             nsQu.judgeZone.map((c: any) => c.name))
     }
 
-    // 冲阵：以【龙胆】将【闪】当【杀】使用后询问
+    // 冲阵结算完要接着问目标出【闪】（不是把这次【杀】结算丢掉）
+    const cz2 = build(['zhaoyun_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 118)
+    const cz2Zhao = cz2.generals[3]
+    cz2Zhao.hand = [card('cz2-dodge', BasicCardName.DODGE, CardSuit.HEART, 7)]
+    cz2.generals[2].hand = [card('cz2-f1', BasicCardName.PEACH, CardSuit.DIAMOND, 3)]
+    cz2.deck = Array.from({ length: 6 }, (_, i) => card('cz2d' + i, BasicCardName.ATTACK, CardSuit.CLUB, (i % 9) + 1))
+    handleUseCard(cz2, HUMAN_PLAYER_ID, { cardId: 'cz2-dodge', targetIndices: [2] } as any)
+    handleRespond(cz2, HUMAN_PLAYER_ID, { action: 'steal' } as any)
+    check('冲阵结算后接着询问目标出【闪】',
+        queue(cz2)[0] === 'dodge' || queue(cz2)[0]?.startsWith('dodge'), queue(cz2))
     const cz = build(['zhaoyun_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 116)
     const czZhao = cz.generals[3]
     const czFoe = cz.generals[2]
@@ -210,6 +219,10 @@ console.log('[界徐庶：荐言]')
     handleUseCard(cz, HUMAN_PLAYER_ID, { cardId: 'cz-dodge', targetIndices: [2] } as any)
     const czAsk = findPending(cz, 'zhaoyun_sp_chongzhen')
     check('冲阵龙胆当杀后询问', !!czAsk, queue(cz))
+    // 顺序：冲阵先结算（拿牌/伤害），再去问目标出不出【闪】
+    check('冲阵排在目标出【闪】之前',
+        queue(cz)[0] === 'skill_activate_confirm/zhaoyun_sp_chongzhen'
+        && queue(cz).some((q: string) => q.startsWith('dodge')), queue(cz))
     if (czAsk) {
         const czFoeBefore = czFoe.hand.length
         cz.pendingResponseQueue = [czAsk]
@@ -473,8 +486,15 @@ console.log('[界徐庶：荐言]')
     const pjXu = pj.generals[3]
     maybePingjian(pj, pjXu)
     const pjAsk = findPending(pj, 'xushao_pingjian')
-    const pjOptions = (pendingCtx(pjAsk).options ?? []) as { action: string }[]
+    const pjOptions = (pendingCtx(pjAsk).options ?? []) as { action: string; desc?: string }[]
     check('评荐随机抽取三个技能', !!pjAsk && pjOptions.length === 3, pjOptions.map(o => o.action))
+    // 悬停可读：候选是别的武将的技能，光给名字玩家选不明白（作者要求悬停展示技能详情）
+    check('评荐的“获得”选项带技能原文',
+        pjOptions.length === 3 && pjOptions.every((o) => {
+            const def = getSkillDefById(o.action)
+            return !!def && !!o.desc && o.desc === def.description
+        }),
+        pjOptions.map(o => ({ action: o.action, desc: (o.desc ?? '').slice(0, 12) })))
     if (pjAsk) {
         pj.pendingResponseQueue = [pjAsk]
         handleRespond(pj, HUMAN_PLAYER_ID, { action: pjOptions[0].action } as any)
@@ -768,6 +788,47 @@ console.log('[祖茂 / 蒋琬-竞]')
     check('绝地移去所有引兵并摸至体力上限',
         (zumao.generalPile?.length ?? 0) === 0 && zumao.hand.length >= zumao.maxHp,
         `${zumao.generalPile?.length}/${zumao.hand.length}/${zumao.maxHp}`)
+
+    // 绝地改版：目标从「体力值不大于你的其他角色」放宽到「一名角色」（含自己、不限体力）
+    zumao.generalPile = [card('jd2', TrickCardName.DRAW_TWO, CardSuit.HEART, 6,
+        CardCategory.TRICK, { trickType: 'instant' })]
+    s.generals[0].hp = 1
+    s.generals[3].hp = 3
+    s.turnPhase = TurnPhase.TURN_START
+    runTurnStart(s)
+    const jdAsk2 = findPending(s, 'zumao_juedi')
+    const jdCands = ((jdAsk2 ? pendingCtx(jdAsk2).zumao_juedi_candidates : []) as number[]) ?? []
+    const aliveIdx = s.generals.map((g: any, i: number) => (g.alive ? i : -1)).filter((i: number) => i >= 0)
+    check('绝地目标不限体力且可含自己',
+        !!jdAsk2 && jdCands.length === aliveIdx.length && aliveIdx.every((i: number) => jdCands.includes(i)),
+        jdCands)
+    if (jdAsk2) {
+        s.pendingResponseQueue = [jdAsk2]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'give' } as any)
+        const jdPick = findPending(s, 'zumao_juedi_give')
+        check('绝地选“令一名角色获得”后进入选人', !!jdPick, queue(s))
+        if (jdPick) {
+            s.pendingResponseQueue = [jdPick]
+            handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 3 } as any)
+        }
+        check('绝地可以指定自己获得引兵并回复体力、摸等量牌',
+            (zumao.generalPile?.length ?? 0) === 0 && zumao.hp === 4, `${zumao.generalPile?.length}/${zumao.hp}`)
+    }
+
+    // 放弃也要继续准备阶段：选项型询问不经过 handleConfirmDecline 的兜底续接
+    zumao.generalPile = [card('jd3', TrickCardName.DRAW_TWO, CardSuit.HEART, 7,
+        CardCategory.TRICK, { trickType: 'instant' })]
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.TURN_START
+    runTurnStart(s)
+    const jdAsk3 = findPending(s, 'zumao_juedi')
+    if (jdAsk3) {
+        s.pendingResponseQueue = [jdAsk3]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    }
+    check('绝地放弃后仍继续准备阶段',
+        s.turnPhase !== TurnPhase.TURN_START && (zumao.generalPile?.length ?? 0) === 1,
+        `phase=${s.turnPhase} pile=${zumao.generalPile?.length} queue=${queue(s)}`)
 
     // 主动发动引兵后，出牌阶段结束不应因剩余非基本牌再次询问
     const yb2 = build(['zumao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 435)
@@ -1269,11 +1330,17 @@ console.log('[谯周 / 刘焉 / 界吕布]')
 }
 
 {
-    // 立牧：将一张牌当乐不思蜀置于自己判定区并回复1点体力
+    // 立牧：将一张♦牌当乐不思蜀置于自己判定区并回复1点体力
     const s = build(['liuyan', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'machao'], 605)
     const ly = s.generals[3]
     ly.hp = 2
-    ly.hand = [card('lm_junk', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK)]
+    ly.hand = [card('lm_heart', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK)]
+    const wrongSuit = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'liuyan_limu', cardIds: ['lm_heart'] } as any)
+    check('立牧：非♦牌不能当【乐不思蜀】',
+        !!(wrongSuit && 'error' in wrongSuit) && ly.hand.length === 1 && ly.judgeZone.length === 0,
+        JSON.stringify(wrongSuit))
+
+    ly.hand = [card('lm_junk', TrickCardName.DRAW_TWO, CardSuit.DIAMOND, 7, CardCategory.TRICK)]
     const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'liuyan_limu', cardIds: ['lm_junk'] } as any)
     check('立牧：放置乐不思蜀并回复1点体力',
         !(res && 'error' in res)

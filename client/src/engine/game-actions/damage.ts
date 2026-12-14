@@ -662,6 +662,12 @@ export function dealDamage(
         attacker.zhuimingBonusCardId = undefined
         addLog(state, `【${getGeneralName(attacker)}】【追命】此【杀】造成的伤害+1`)
     }
+    // 背誓（闪司马懿）：于其回合内失去过装备牌的角色，下次受到的伤害+1
+    if (amount > 0 && target.beishiMark) {
+        amount += 1
+        target.beishiMark = undefined
+        addLog(state, `【${getGeneralName(target)}】因【背誓】受到的伤害+1`)
+    }
 
     // ── 造成伤害时改属性（覆火等）：条件与询问都由注册钩子处理，返回 true 表示已入队询问
     if (amount > 0 && runDamageNatureAsks({
@@ -760,8 +766,7 @@ export function dealDamage(
 
     // ── 宽释（阚泽）：改为“受到第2点伤害后回复1点体力”，在伤害结算后处理
 
-    // ── 绝情（界张春华）：见 `zhangchunhua-skills.ts`，按「武烈之后、阴锋之前」的位置跑钩子
-    if (runDamagePreventHooks('jueqing', preventCtx())) return
+    // ── 绝情（界张春华）：不再是结算前改写，改为伤害后弃牌，见 `zhangchunhua-skills.ts`
 
     // ── 阴锋（曹仁）：被标记的角色造成与受到的伤害均视为失去体力
     if (amount > 0 && (damageTreatedAsHpLoss(state, attacker) || damageTreatedAsHpLoss(state, target))) {
@@ -781,12 +786,9 @@ export function dealDamage(
     // ── 倾袭（曹休）：见 `caoxiu-skills.ts`，按「制蛮之后、怀橘之前」的位置跑钩子
     if (runDamagePreventHooks('qingxi', preventCtx())) return
 
-    // ── 怀橘（陆绩）：有“橘”的角色受到伤害时，防止此伤害并移去 1 个“橘”
-    if (amount > 0 && (target.orangeMarks ?? 0) > 0) {
-        target.orangeMarks = (target.orangeMarks ?? 1) - 1
-        addLog(state, `【${getGeneralName(target)}】的“橘”防止了这次伤害（剩余 ${target.orangeMarks} 个）`)
-        return
-    }
+    // ── 怀橘（陆绩）：有“橘”的角色受到伤害时**可以**防止此伤害并移去 1 个“橘”。
+    //    文案是「其可以」，所以询问发给“橘”的持有者，见 `luji-skills.ts`；位置仍在倾袭之后
+    if (runDamagePreventHooks('huaiyu', preventCtx())) return
 
     // ── 伤害值修正（链祸 / 骄恣 / 畜鸣）：见 `cenhun-skills` / `quyi-skills` / `chengji-skills`，
     //    三者按 10 / 20 / 30 / 40 串行，保持原「链祸 → 骄恣来源 → 骄恣受方 → 畜鸣」的顺序
@@ -999,7 +1001,6 @@ export function dealDamage(
 
         // 潜龙（曹髦）：技能包登记在 afterDamageAliveCard 的 order 40（排在奸雄之后）
 
-        // 殚心（界郭皇后）
 
         // 极略·放逐（神司马懿）：技能包登记在 afterDamageAliveCard 的 order 50（潜龙之后）
         // 评鉴（界许劭）：从“访客”获得的受伤时机技能，本次受伤后失效

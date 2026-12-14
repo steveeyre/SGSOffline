@@ -8,11 +8,13 @@ import { BasicCardName, IntentRespond, Card, GameState, GeneralInstance, Pending
 import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
+import { cardFullName } from '../card-utils'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import { currentRound, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
 import { wanshaSpAllowsSlash } from './jiaxu-sp-skills'
 import { chainGeneral, checkMingzhe, dealDamage } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
+import { maybeAskGuanpingSpLongyinOnPlay } from './guanping-sp-skills'
 
 /** 决斗响应用到的 index.ts 私有函数 */
 export interface DuelResponseDeps {
@@ -282,6 +284,8 @@ export function handleDuelResponse(
         }
         // 乘变打出的实体手牌也是“回合外打出红色牌”
         checkMingzhe(state, targetGeneral, card)
+        // 龙吟（SP关平）：决斗中打出【杀】也触发
+        maybeAskGuanpingSpLongyinOnPlay(state, targetGeneral, card)
         return
     }
     if (data.cardId) {
@@ -299,7 +303,13 @@ export function handleDuelResponse(
         state.discard.push(card)
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
         noteDuelResponded()
-        addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中出了【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        if (card.name !== BasicCardName.ATTACK && hasSkill(targetGeneral, 'zhaoyun_longdan')) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙胆】，将${cardFullName(card)}当【杀】打出（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        } else {
+            addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中出了【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
+        }
+        // 龙吟（SP关平）：决斗中打出【杀】也触发
+        maybeAskGuanpingSpLongyinOnPlay(state, targetGeneral, card)
 
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
             // 完成本轮出杀，切换到对方

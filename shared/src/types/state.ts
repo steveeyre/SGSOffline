@@ -166,7 +166,7 @@ export interface GameState {
     oddityMode?: boolean
     /** 开局技能规则：缺省按无限制处理 */
     skillLimitRule?: SkillLimitRule
-    /** 武器牌加强：开启后七件武器按加强版规则结算 */
+    /** 武器加强&新增宝物：开启后七件武器按加强版规则结算，五张宝物牌才进入牌堆 */
     weaponEnhance?: boolean
     /** 斗地主选将态 */
     landlordPick?: LandlordPickState
@@ -241,7 +241,7 @@ export interface GameState {
         skillId: string
         skillName: string
         stage: 'initiator' | 'opponent'
-        firstCard?: Card
+        sunqian_shuomeng_firstCard?: Card
         extra?: Record<string, unknown>
     }
     /**
@@ -250,11 +250,15 @@ export interface GameState {
      * 再从这里创建下一次询问，避免下一名角色的提示插在本次结算中间。
      */
     pendingLuanwu?: {
-        luanwuUserIndex: number
-        remainingIndices: number[]
+        jiaxu_luanwu_userIndex: number
+        jiaxu_luanwu_remainingIndices: number[]
     }
     /** 放权：本回合结束后由该下标角色执行额外回合 */
     fangquanFor?: number
+    /** 蜕骨（闪司马懿）：本回合结束后由该下标角色执行额外回合 */
+    tuiguExtraTurnIdx?: number
+    /** 匡谏（闪陆抗）：当前回合角色下一张牌可额外指定的目标 */
+    kuangjianExtraTargetIdx?: number
     /** 额外回合的技能来源（放权/博图等），仅用于日志 */
     fangquanLabel?: string
     /** 回合序号（每回合开始自增，用于“每回合限一次”判定） */
@@ -295,6 +299,26 @@ export interface GameState {
         extraTarget?: number
         invalid?: number[]
     }
+    /** 称象（SP曹冲）：用牌被暂时挂起、等待「弃牌取消目标」确认的那次用牌 */
+    pendingChengxiangSpUse?: {
+        playerId: string
+        /** 使用者的座位下标（同一势力有多名角色，playerId 不唯一，恢复时必须按下标取人） */
+        userIndex: number
+        cardId: string
+        baseTargets: number[]
+        extra?: Record<string, unknown>
+        ownerIndex: number
+        /** 这张牌的点数：称象的算式必须算出这个数 */
+        value?: number
+        /** 算式已通过、正逐张向玩家要牌时的进度 */
+        payPlan?: {
+            values: number[]
+            chosen: string[]
+            index: number
+        }
+    }
+    /** 龙吟（SP关平）：本回合结束阶段要结算的摸牌欠账（回合结束后清空） */
+    longyinSpEndDraws?: { index: number; count: number }[]
     /** 本回合成为过牌的目标的角色下标（彗企 / 偕举判定用） */
     targetedIndices?: number[]
     /** 上面那组记录对应的回合序号 */
@@ -390,6 +414,8 @@ export interface NegateWindow {
     lastNegateBySkill?: boolean
     /** 最后一次无懈响应打出的实体牌 id（反制无懈时作为“被响应牌”） */
     lastNegateCardId?: string
+    /** 辟奇（闪邓艾）：本次结算中可用【闪】当【无懈可击】的角色座位（目标及其相邻角色） */
+    pibiSeats?: number[]
     /** 延时锦囊判定上下文：无懈结算后继续/跳过判定 */
     delayedTrickJudgeContext?: {
         judgingGeneralIndex: number

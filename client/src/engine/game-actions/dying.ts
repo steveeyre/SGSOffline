@@ -1,7 +1,6 @@
 /**
  * 濒死救援与死亡结算：enterDyingState / 涅槃 / 死亡处理。
  *
- * 从 game-actions/damage.ts 拆出。
  * 仍留在 damage.ts 的私有辅助由 initDying(deps) 注入，保持单向依赖。
  */
 import { cardFullName } from '../card-utils'
@@ -84,8 +83,8 @@ export function enterDyingState(
     const targetPos = aliveGenerals.indexOf(target)
     const startPos = targetPos >= 0 ? targetPos : 0
 
-    // 完杀（贾诩 / 神司马懿·极略）：解析出本回合封锁【桃】的角色；
-    // 拥有普通【完杀】时不消耗“忍”，只有极略·完杀才移去 1 枚——短路顺序由 order 保证
+    // 完杀（贾诩）：解析出本回合封锁【桃】的角色。神司马懿·极略·完杀是另一套结算
+    // （不封锁求桃，而是在有人用【桃】时由本人决定是否取消，见 respond-confirm.ts）
     const wanshaOwner = resolveDyingWansha(state, target, activeGeneral ?? null)
 
     const askOrder: number[] = [] // 存储 generals 数组中的下标
@@ -121,6 +120,8 @@ export function enterDyingState(
             dyingGeneralIndex: state.generals.indexOf(target),
             attackerGeneralIndex: attacker ? state.generals.indexOf(attacker) : -1,
             remainingAskers,
+            // 完杀拥有者（含神司马懿·极略·完杀）：界版完杀还要据此压制其他人的非锁定技
+            wanshaOwnerIndex: wanshaOwner ? state.generals.indexOf(wanshaOwner) : -1,
             neededHp: 1 - target.hp, // 需要恢复的体力数
             damageCardId, // 传递伤害卡牌 ID 用于被救后触发被动技能
             damageAmount, // 传递伤害量用于遗计等技能
@@ -225,7 +226,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'yanghuiyu_quanfeng_d
         addLog(state, `【${getGeneralName(general)}】放弃发动【劝封】`)
         return
     }
-    const victim = state.generals[(pendingCtx(pending).quanfengVictimIndex as number | undefined) ?? -1]
+    const victim = state.generals[(pendingCtx(pending).yanghuiyu_quanfeng_death_victimIndex as number | undefined) ?? -1]
     if (!victim) return
     resolveYanghuiyuQuanfengDeath(state, general, victim)
 }) as ResponseHandler)
@@ -319,6 +320,7 @@ export function clearDyingRescuePrompts(state: GameState, dyingIdx: number): voi
         if (p.type === ResponseType.PEACH_SAVE_ASK) return ctx.dyingGeneralIndex !== dyingIdx
         if (p.type !== ResponseType.SKILL_ACTIVATE_CONFIRM) return true
         if (ctx.caochong_renxin_targetIndex === dyingIdx) return false
+        if (ctx.caochong_sp_renxin_targetIndex === dyingIdx) return false
         if (ctx.wuguotai_jie_buyi_dyingIndex === dyingIdx) return false
         if (ctx.baozuTargetIndex === dyingIdx) return false
         if (ctx.caiwenji_sp_chenqing_dyingIndex === dyingIdx) return false
@@ -343,6 +345,21 @@ export function handleDeath(
 ): void {
     target.alive = false
     target.hp = 0
+    // 阵亡时装备区与判定区一并消失：废除栏不应再计入止啼，也不该再显示
+    target.abolishedSlots = []
+    // 阵亡者不能再作答：把队列里「等他回答」的询问全部撤掉。
+    // 关键场景：放逐（界曹丕 / 潜龙授予）是「受到伤害后」触发，在伤害结算的 afterHp 就入队，
+    // 而濒死判定排在它之后——曹髦被这一下打死时，人已经阵亡，询问还挂在队首等人点「发动」。
+    // 这里只清「等他作答」的（targetGeneralIndex 指向他），死亡流程自己的询问由后面的钩子重新入队。
+    const deadIdx = state.generals.indexOf(target)
+    if (deadIdx >= 0) {
+        state.pendingResponseQueue = state.pendingResponseQueue.filter(p => p.targetGeneralIndex !== deadIdx)
+        // 夺锐的选栏询问挂在神张辽身上，但对象已经死了：这条询问也一并撤掉
+        state.pendingResponseQueue = state.pendingResponseQueue.filter(p => {
+            const ctx = (p.context ?? {}) as Record<string, unknown>
+            return ctx.skillId !== 'zhangliao_shen_duorui' || ctx.duoruiTargetIndex !== deadIdx
+        })
+    }
     const killer = attacker && attacker !== target ? attacker : null
     recordKill(state, killer, target)
     // 连破（神司马懿）：记录本回合杀死过角色，回合结束时据此获得额外回合
@@ -360,7 +377,7 @@ export function handleDeath(
     // 断肠(10) → 追忆(20)：阵亡者本人的结算，各技能包登记在 deathSelfAsk
     // askChooseTarget / askSkill / duanchangSkillOptions 由本文件注入，技能包不回读 dying.ts
     runDeathSelfAskHooks({
-        state, dead: target, askChooseTarget, askSkill, duanchangSkillOptions,
+        state, dead: target, killer, askChooseTarget, askSkill, duanchangSkillOptions,
     })
 
     // 阵亡询问（送丧 10 / 托孤 20 / 劝封① 30）：各技能包登记，push 到队尾，order 复原原书写顺序

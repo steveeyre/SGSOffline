@@ -233,6 +233,8 @@ export function runDeathRecordedHooks(
 export interface DeathSelfAskCtx {
     state: GameState
     dead: GeneralInstance
+    /** 杀死阵亡者的角色（阵亡者本人 / 无来源时为 null） */
+    killer: GeneralInstance | null
     askChooseTarget: (state: GameState, owner: GeneralInstance, skillId: string, skillName: string,
         description: string, candidates: number[]) => void
     askSkill: (state: GameState, owner: GeneralInstance, skillId: string, skillName: string,

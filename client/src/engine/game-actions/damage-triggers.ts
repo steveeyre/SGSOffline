@@ -1,7 +1,6 @@
 /**
  * 伤害结算之后的技能触发群（扩展伤害钩子 / 失去牌 / 濒死与死亡外挂）。
  *
- * 从 game-actions/damage.ts 拆出。
  * 仍留在 damage.ts 的私有辅助由 initDamageTriggers(deps) 注入，保持单向依赖。
  */
 import { cardNameLength } from '../card-name-length'
@@ -22,6 +21,8 @@ import { queueQianlongPrompt } from './caomao-skills'
 import { queueGangliePrompts } from './xiahoudun-skills'
 // 慨公（骥李典）：受伤管线里两个方向各问一次，直接引用
 import { triggerKaigong } from './lidian-skills'
+// 夺锐（神张辽）：废除哪个装备栏由神张辽自己选
+import { maybeZhangliaoShenDuorui } from './huanjie-skills'
 
 export interface DamageTriggersDeps {
     askChooseTarget: typeof import('./damage').askChooseTarget
@@ -62,13 +63,7 @@ export function triggerExpansionDamageHooks(
     if (target.alive && damageCardId && hasSkill(target, 'yanliang_shuangxiong')) {
         target.damagedCardIds = [...(target.damagedCardIds ?? []), damageCardId]
     }
-    // 烈刃（界祝融）：使用【杀】造成伤害后，可与其拼点
-    if (attacker && attacker.alive && attacker !== target && fromSlash && target.alive
-        && hasSkill(attacker, 'zhurong_lierend')) {
-        askSkill(state, attacker, 'zhurong_lierend', '烈刃',
-            `与【${getGeneralName(target)}】拼点，赢则获得其一张牌`,
-            { zhurong_lierend_targetIndex: targetIdx })
-    }
+    // 烈刃（界祝融）：已改为「使用【杀】指定目标后」触发，挂在 card-play.ts 的杀目标结算段
     // 慨公（骥李典）：对他人造成伤害后，或受到他人造成的伤害后
     if (attacker && attacker !== target) {
         triggerKaigong(state, attacker, targetIdx)
@@ -161,19 +156,10 @@ export function triggerExpansionDamageHooks(
     }
     // 探乱（SP祝融）：因【探乱】使用的牌造成伤害后，“蛮后”视为未发动过
     maybeZhurongSpTanluanHit(state, attacker, target)
-    // 夺锐（神张辽）：造成伤害时废除其一个装备栏直到你的下个出牌阶段开始
+    // 夺锐（神张辽）：造成伤害后由神张辽自己选一个装备栏废除（直到其下个出牌阶段开始）
     if (attacker && attacker.alive && attacker !== target && target.alive
         && hasSkill(attacker, 'zhangliao_shen_duorui')) {
-        const slots = ['weapon', 'armor', 'plus_horse', 'minus_horse']
-        const abolished = ((target.abolishedSlots ?? []) as string[])
-        const pick = slots.find(s => !abolished.includes(s))
-        if (pick) {
-            target.abolishedSlots = [...abolished, pick] as any
-            attacker.duoruiSeats = [...(attacker.duoruiSeats ?? []), {
-                seat: indexOfGeneral(state, target), slots: [pick], restoreTurn: state.turnSerial ?? 0,
-            }]
-            addLog(state, `【${getGeneralName(attacker)}】【夺锐】废除【${getGeneralName(target)}】的${pick}栏`)
-        }
+        maybeZhangliaoShenDuorui(state, attacker, target)
     }
     // 雪恨（关银屏）：先结算“以此牌造成伤害”收尾，再询问本回合首次伤害的雪恨
     maybeXuehenHit(state, damageCardId)
@@ -589,7 +575,10 @@ export function checkKuanshiPrevent(state: GameState, target: GeneralInstance, a
     if (srcIdx === undefined || amount <= 1) return false
     target.kuanshiSourceIndex = undefined
     const src = state.generals[srcIdx]
-    if (src?.alive) src.skipDrawNextTurn = true
+    if (src?.alive) {
+        src.skipDrawNextTurn = true
+        src.skipDrawReason = '宽释'
+    }
     addLog(state, `【宽释】防止了【${getGeneralName(target)}】受到的${amount}点伤害`
         + (src?.alive ? `，【${getGeneralName(src)}】将跳过下个摸牌阶段` : ''))
     return true
@@ -989,13 +978,13 @@ export function pushTongxieDamageAsk(state: GameState, q: TongxieDamageQueue): b
                 skillId: 'zhaoyan_tongxie_damage',
                 skillName: '同协',
                 description: `失去1点体力，防止【${getGeneralName(target)}】受到的${q.amount}点伤害？`,
-                tongxieCandidates: q.candidates,
-                tongxieCandidatePos: q.pos,
-                tongxieTargetIndex: q.targetIdx,
-                tongxieAttackerIndex: q.attackerIdx,
-                tongxieAmount: q.amount,
-                tongxieCardId: q.cardId,
-                tongxieOpts: q.resume,
+                zhaoyan_tongxie_candidates: q.candidates,
+                zhaoyan_tongxie_candidatePos: q.pos,
+                zhaoyan_tongxie_damage_targetIndex: q.targetIdx,
+                zhaoyan_tongxie_damage_attackerIndex: q.attackerIdx,
+                zhaoyan_tongxie_damage_amount: q.amount,
+                zhaoyan_tongxie_damage_cardId: q.cardId,
+                zhaoyan_tongxie_damage_opts: q.resume,
             },
         })
         return true

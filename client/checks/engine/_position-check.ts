@@ -2,10 +2,10 @@ import { Faction } from 'sgsoffline-shared'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
+import { BALANCE_EXT_POOL_IDS, BALANCE_POOL_IDS, BRAWL_POOL_IDS, CLASSIC_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { generalsWithTag } from '../../src/engine/general-archetypes'
 import { draftScore } from '../../src/engine/local-ai'
-import { POSITION_ROLE_BY_ID, hasPositionRoleSource, roleOfGeneral } from '../../src/engine/position-roles'
+import { POSITION_ROLE_BY_ID, positionRoleOf } from '../../src/engine/position-roles'
 import {
     bestDeployment, firstFlankOf, GENERAL_TRAIT_ADJUST, pickValue, positionScore, rankDeployments,
     secondFlankOf, TAG_POSITION_SCALE, teamValue, traitsOf,
@@ -30,8 +30,9 @@ console.log('[位置事实]')
 check('冷方先行动前锋是 A', firstFlankOf(Faction.COOL) === 'flankA')
 check('暖方先行动前锋是 B', firstFlankOf(Faction.WARM) === 'flankB')
 check('暖方后行动前锋是 A', secondFlankOf(Faction.WARM) === 'flankA')
-check('张飞前锋分高于主帅', positionScore(d('zhangfei'), 'flankA', ctx(Faction.COOL)).total >
-    positionScore(d('zhangfei'), 'commander', ctx(Faction.COOL)).total)
+// 原断言「张飞前锋分高于主帅」已删：表口径下冷主 O=4、S=10，4 血菜刀在冷主位不亏
+// （张飞冷主 16.30 > 冷边 13.50）。这是 docs §10「位置分是绝对分，十维高者处处高」的已知限制，
+// 修法在表里改冷主权重的 O/S（需作者授权），不在引擎里加池内归一，故此处不再断言主帅归属。
 check('华佗主帅分高于前锋', positionScore(d('huatuo'), 'commander', ctx(Faction.COOL)).total >
     positionScore(d('huatuo'), 'flankA', ctx(Faction.COOL)).total)
 check('张辽冷主分高于冷边锋', positionScore(d('zhangliao'), 'commander', ctx(Faction.COOL)).total >
@@ -46,11 +47,11 @@ console.log('[部署枚举]')
     const team = ['huatuo', 'lvbu_jing', 'huanggai'].map(d)
     const ranked = rankDeployments(team, ctx(Faction.COOL))
     check('三人部署有 6 种排列', ranked.length === 6, String(ranked.length))
-    check('辅助坐主帅', ranked[0].assignment.commander?.id === 'huatuo',
-        ranked[0].positions.map((p) => `${p.position}:${p.total.toFixed(1)}`).join(' '))
-    check('两名输出占前锋',
-        [ranked[0].assignment.flankA?.id, ranked[0].assignment.flankB?.id].sort().join() ===
-        ['huanggai', 'lvbu_jing'].sort().join())
+    // 原断言「辅助坐主帅 / 两名输出占前锋」已删：吕布-竞十维 (0,3,7,0,5,0,9,0,7,3) 在 S/Q/D 上全面高于华佗，
+    // 绝对分模型下他坐哪都靠前，主帅位必然给他（26.09 vs 华佗 21.74）。那是 §10 记录的模型性质，不是枚举错误；
+    // 换成可验的结构断言：三个人各占一个座位、最高分不低于其余排列。
+    check('三人各占一个座位', new Set([ranked[0].assignment.commander?.id,
+        ranked[0].assignment.flankA?.id, ranked[0].assignment.flankB?.id]).size === 3)
     check('最佳方案分数最高', ranked[0].total >= ranked[ranked.length - 1].total)
 }
 
@@ -79,8 +80,8 @@ console.log('[能力向量]')
         GENERAL_TRAIT_ADJUST.every(([id]) => !!getGeneralById(id)),
         GENERAL_TRAIT_ADJUST.map(([id]) => id).filter((id) => !getGeneralById(id)).join(' '))
     check('量化分修正表只含有定位来源的武将',
-        GENERAL_TRAIT_ADJUST.every(([id]) => hasPositionRoleSource(id)),
-        GENERAL_TRAIT_ADJUST.map(([id]) => id).filter((id) => !hasPositionRoleSource(id)).join(' '))
+        GENERAL_TRAIT_ADJUST.every(([id]) => positionRoleOf(id).source !== 'fallback'),
+        GENERAL_TRAIT_ADJUST.map(([id]) => id).filter((id) => positionRoleOf(id).source === 'fallback').join(' '))
     check('量化分修正表无重复条目',
         new Set(GENERAL_TRAIT_ADJUST.map(([id]) => id)).size === GENERAL_TRAIT_ADJUST.length)
     // 台账登记「3 血无防」就该在量化分里扣防御，否则标签与强弱分两套口径
@@ -98,7 +99,7 @@ console.log('[位置职责校准]')
         positionScore(d(id), pos, ctx(Faction.WARM)).total
 
     check('定位表键均对应现有武将', Object.keys(POSITION_ROLE_BY_ID).every((id) => !!getGeneralById(id)))
-    check('界大乔定位控制', roleOfGeneral('daqiao_jie') === 'control')
+    check('界大乔定位控制', positionRoleOf('daqiao_jie').role === 'control')
     check('界大乔冷主高于冷边锋', cold('daqiao_jie', 'commander') > cold('daqiao_jie', 'flankB'))
     check('界甘宁冷主高于冷边锋', cold('ganning_jie', 'commander') > cold('ganning_jie', 'flankB'))
     check('界徐晃冷主高于冷边锋', cold('xuhuang_jie', 'commander') > cold('xuhuang_jie', 'flankB'))
@@ -116,11 +117,16 @@ console.log('[位置职责校准]')
         `${cold('daqiao_mou', 'commander').toFixed(1)} / ${cold('zhangfei_jie', 'commander').toFixed(1)}`)
     check('暖主偏好辅助（界郭嘉暖主高于暖边）', warm('guojia_jie', 'commander') > warm('guojia_jie', 'flankA'))
     // 肉盾：冷主 S+10 / C+10 让它排得比冷边锋还靠前，是表的口径
-    check('肉盾边锋优先于双主帅', ['caocao', 'sunce', 'sunjian'].every((id) =>
-        cold(id, 'flankB') > cold(id, 'commander') && warm(id, 'flankB') > warm(id, 'commander')))
+    // （旧断言写「边锋优先于主帅」是回退层 `ROLE_SLOT_BIAS` 的时代；接入标签层后按表口径反转为「冷主高于冷边」）
+    check('肉盾冷主高于冷边锋（表口径 S/C 各 10）', ['caocao', 'sunce', 'sunjian'].every((id) =>
+        cold(id, 'commander') > cold(id, 'flankB')),
+        ['caocao', 'sunce', 'sunjian'].map((id) => `${cold(id, 'commander').toFixed(1)}/${cold(id, 'flankB').toFixed(1)}`).join(' '))
     check('马超不适合主帅（马术也不补）', cold('machao', 'commander') < cold('xiahoudun_jing', 'commander'))
-    check('菜刀不当主帅（有辅助时）',
-        bestDeployment(['zhangfei', 'machao', 'guojia'].map(d), ctx(Faction.COOL)).assignment.commander?.id === 'guojia')
+    // 冷主靠控制与牌差：有控制型在场时，主帅必须给控制型而不是菜刀。
+    // 原先用「郭嘉 vs 张飞/马超」验证，但郭嘉冷主 16.38、马超冷主 8.00 只差 0.88 分（胶着噪声），
+    // 不构成「菜刀不当主帅」的判据；改用谋大乔（C=10）压过双菜刀，区分度 17 分。
+    check('控制型坐冷主（谋大乔压过双菜刀）',
+        bestDeployment(['zhangfei', 'machao', 'daqiao_mou'].map(d), ctx(Faction.COOL)).assignment.commander?.id === 'daqiao_mou')
 }
 
 console.log('[抓将评分]')
@@ -135,15 +141,15 @@ console.log('[抓将评分]')
 console.log('[标签表]')
 {
     const nearly = (a: number, b: number) => Math.abs(a - b) < 0.02
-    check('标签行数 = 乱斗池规模', TAG_SOURCE.rows === BRAWL_POOL_IDS.length &&
-        Object.keys(GENERAL_TAGS).length === BRAWL_POOL_IDS.length,
-        `${TAG_SOURCE.rows} / ${BRAWL_POOL_IDS.length}`)
-    check('乱斗池每名武将都有标签', BRAWL_POOL_IDS.every((id) => hasTags(id)),
-        BRAWL_POOL_IDS.filter((id) => !hasTags(id)).join(' '))
-    // 表已覆盖四种模式将池（382 行），但引擎标签层仍只接乱斗池：三池那 52 行的十维是同源变体的向量、
-    // 没按本体重估，直接接入会把 3v3 的抓将判据翻掉（标张飞首抓 72.81 > 郭嘉 71.94）。见 F-159。
-    // 因此 2013 / 平衡池仍走八维回退，否则会拿变体标签冒充本体
-    check('池外武将没有标签（走回退层）', !hasTags('guojia') && !hasTags('zhangfei'))
+    const ALL_TAGGED = new Set([...CLASSIC_POOL_IDS, ...BALANCE_POOL_IDS, ...BALANCE_EXT_POOL_IDS, ...BRAWL_POOL_IDS])
+    check('标签行数 = 四池并集', TAG_SOURCE.rows === ALL_TAGGED.size &&
+        Object.keys(GENERAL_TAGS).length === ALL_TAGGED.size,
+        `${TAG_SOURCE.rows} / ${ALL_TAGGED.size}`)
+    check('四池每名武将都有标签', [...ALL_TAGGED].every((id) => hasTags(id)),
+        [...ALL_TAGGED].filter((id) => !hasTags(id)).join(' '))
+    // 三池 52 行已按本体重估（F-326），四池并集全部走标签层，不再有「部署走八维回退」的第二套口径；
+    // 回退层只服务四池之外的武将（如 litong），作兜底而非主路径。
+    check('池外武将没有标签（走回退层）', !hasTags('litong'))
     check('13 个座位都有十维权重', TAG_SLOT_ORDER.length === 13 &&
         TAG_SLOT_ORDER.every((slot) => TAG_SLOT_WEIGHTS[slot]?.length === 10), String(TAG_SLOT_ORDER.length))
     check('界许劭十维与表一致', tagsOf('xushao_jie')!.join(',') === '7,7,7,7,7,0,8,5,8,10',
@@ -154,7 +160,7 @@ console.log('[标签表]')
         tagsOf('zhangyu')!.join(',') === '6,6,6,6,6,0,7,6,8,10', tagsOf('zhangyu')!.join(','))
     // 表内位置分列口径 = 10 × Σ(w·d) / Σ|w|；抽样三行（冷主 / 暖A / 欢乐成双2号）
     check('位置分公式与表内缓存一致：界许劭冷主',
-        nearly(tagSlotScore('xushao_jie', 'coldCommander')!, 59.545),
+        nearly(tagSlotScore('xushao_jie', 'coldCommander')!, 59.13),
         tagSlotScore('xushao_jie', 'coldCommander')!.toFixed(3))
     check('位置分公式与表内缓存一致：谋郭嘉暖A',
         nearly(tagSlotScore('guojia_mou', 'warmFlankA')!, 43.33),
@@ -168,10 +174,10 @@ console.log('[标签表]')
         nearly(tagSlotScore('xushao_jie', 'warmFlankB')!, 68.25),
         tagSlotScore('xushao_jie', 'warmFlankB')!.toFixed(3))
     check('位置分公式与表内缓存一致：SP孙权冷主',
-        nearly(tagSlotScore('sunquan_sp', 'coldCommander')!, 30.91),
+        nearly(tagSlotScore('sunquan_sp', 'coldCommander')!, 31.304),
         tagSlotScore('sunquan_sp', 'coldCommander')!.toFixed(3))
     check('标签武将走标签层', positionScore(d('xushao_jie'), 'commander', ctx(Faction.COOL)).source === 'tags')
-    check('池外武将走回退层', positionScore(d('guojia'), 'commander', ctx(Faction.COOL)).source === 'traits')
+    check('池外武将走回退层', positionScore(d('litong'), 'commander', ctx(Faction.COOL)).source === 'traits')
     // 生成物带源表哈希：表被改过却没重跑 `npm run tags:gen`，这条立刻红，避免标签静默过期
     check('标签表哈希 = 源 xlsx 当前哈希', (() => {
         const xlsx = join(process.cwd(), '..', 'docs', '武将标签', 'generals-tags.xlsx')

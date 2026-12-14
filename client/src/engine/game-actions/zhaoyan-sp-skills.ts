@@ -52,6 +52,9 @@ export const bingjiHandler: SkillHandler = (state, general) => {
             description: `展示的手牌均为${suitSymbol(suit)}：视为使用【桃】或【杀】`,
             options,
             zhaoyan_sp_bingji_suit: suit,
+            // 两项各自的目标清单：界面据此判断“已点选的目标”能点哪一项
+            zhaoyan_sp_bingji_peachTargets: peachTargets,
+            zhaoyan_sp_bingji_slashTargets: slashTargets,
         },
     })
 }

@@ -1,0 +1,130 @@
+/**
+ * 手牌区：整理按钮与手牌牌面 / 紧凑清单。
+ *
+ * 从 `GamePage` 整块搬来（原 90 行工具条 + 70 行牌面 + 装备区片段）。这一块没有自己的 state
+ * （宽度测量、排序快照、压缩度量都在页面里），所以它是个**纯展示组件**：给什么画什么，
+ * 交互全部经回调抛回页面。这样「手牌为什么变窄」「为什么这张牌点不动」只在两处找：
+ * 度量与规则在 `selectors.ts`，绘制与点击在这里。
+ *
+ * 「技能或响应时可选装备区的牌」已经不在这里：那排临时牌搬到了左下角的 `EquipDock`，
+ * 同一个情境下装备栏自己亮起来，不必再从手牌区里长出一排。
+ */
+import type { PointerEvent as ReactPointerEvent, ReactNode, Ref } from 'react'
+import { CardSuit, type Card, type GeneralClientView } from 'sgsoffline-shared'
+import { cardNameOf, suitSymbol, valueName } from '../../engine/card-utils'
+import { PlayingCard } from './display-parts'
+import { cardTooltipContent, useTooltip } from '../../components/Tooltip'
+import type { HandCardMetrics } from './selectors'
+
+type TooltipHandlers = Pick<ReturnType<typeof useTooltip>, 'onEnter' | 'onMove' | 'onLeave'>
+
+export type HandAreaProps = {
+    /** 正在查看的武将（决定手牌内容与「已明置」标记）；未选定武将时不画牌 */
+    general: GeneralClientView | null | undefined
+    /** 是否在看自己的武将：别人的手牌不展示内容 */
+    visible: boolean
+    /** 已按整理快照排序好的手牌 */
+    cards: Card[]
+    metrics: HandCardMetrics
+    /** 手牌压到极限、改用紧凑清单 */
+    listMode: boolean
+    /** 玩家强制切到牌面视图（拖动出牌需要牌面） */
+    forceCardRow: boolean
+    onToggleForceCardRow: () => void
+    onArrange: () => void
+    sortMode: 'default' | 'type' | 'suit'
+    /** 手牌区 DOM，用于量宽度 */
+    handRef: Ref<HTMLDivElement>
+    /** 当前是否允许选牌 */
+    selectable: boolean
+    activeSkillId: string | null
+    /** 明策只能交装备牌或【杀】 */
+    isMingceCard: (card: Card) => boolean
+    selectedIds: string[]
+    /** 该牌是否压暗（表示这次选牌不收它） */
+    dimmed: (card: Card) => boolean
+    onClickCard: (cardId: string) => void
+    draggingCardId: string | undefined
+    onDragStart: (e: ReactPointerEvent<HTMLDivElement>, card: Card) => void
+    /** 询问 / 操作坞：由页面传进来，和「整理手牌」并排放在工具行右端。
+        以前它浮在手牌区上方（`bottom:190px`），会压住下排武将卡的装备栏；放进工具行后
+        它只占一条本就空着的横带，不再盖牌桌。 */
+    dock?: ReactNode
+    tooltip: TooltipHandlers
+}
+
+export function HandArea(props: HandAreaProps) {
+    const {
+        general, visible, cards, metrics, listMode, forceCardRow, onToggleForceCardRow,
+        onArrange, sortMode, handRef, selectable, activeSkillId, isMingceCard,
+        selectedIds, dimmed, onClickCard, draggingCardId, onDragStart, tooltip, dock,
+    } = props
+    const revealedIds = new Set((general?.revealedCards ?? []).map((rc) => rc.id))
+
+    return (
+        <div className="hand-main">
+            <div className="hand-tools">
+                <button className="btn btn-tool"
+                    title="点一次整理一次：按类别 → 按花色 → 恢复原序（之后保持这个顺序，不会自动重排）"
+                    onClick={onArrange}>
+                    整理手牌{sortMode === 'type' ? '·类别' : sortMode === 'suit' ? '·花色' : ''}
+                    {general && <span className="hand-count">（{general.handCount ?? general.hand?.length ?? 0}）</span>}
+                </button>
+                {metrics.listMode && (
+                    <button className="btn btn-tool"
+                        title="手牌太多，牌面已压到只剩一条边：在清单视图与牌面视图之间切换（清单里点牌一样能出牌/弃牌）"
+                        onClick={onToggleForceCardRow}>
+                        {forceCardRow ? '清单视图' : '牌面视图'}
+                    </button>
+                )}
+                {/* 询问 / 操作坞：和「整理手牌」同一条横带，右端对齐 */}
+                {dock && <div className="hand-tools-dock">{dock}</div>}
+            </div>
+            <div className={`hand-cards ${metrics.edge ? 'show-edge' : ''} ${metrics.band ? 'show-band' : ''} ${listMode ? 'list-mode' : ''}`}
+                ref={handRef} style={metrics.style}>
+                {general && visible ? (
+                    <>
+                        {listMode ? (
+                            /* 手牌多到窄条信息列也放不下：紧凑清单兜底（不常驻，仅此时出现） */
+                            <div className="hand-chip-grid">
+                                {cards.map((card) => {
+                                    const chipRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+                                    const chipDisabled = !selectable
+                                        || (activeSkillId === 'chengong_mingce' && !isMingceCard(card))
+                                    return (
+                                        <button key={card.id} type="button"
+                                            className={`hand-chip ${chipRed ? 'red' : 'black'} ${selectedIds.includes(card.id) ? 'selected' : ''} ${dimmed(card) ? 'dimmed' : ''} ${revealedIds.has(card.id) ? 'revealed' : ''}`}
+                                            title={revealedIds.has(card.id) ? '已明置：对所有角色可见' : undefined}
+                                            disabled={chipDisabled}
+                                            onClick={() => onClickCard(card.id)}
+                                            onMouseEnter={(e) => { const c = cardTooltipContent(card.name); if (c) tooltip.onEnter(e, c) }}
+                                            onMouseMove={tooltip.onMove}
+                                            onMouseLeave={tooltip.onLeave}>
+                                            <b>{valueName(card.value)}{suitSymbol(card.suit)}</b>
+                                            <span>{cardNameOf(card.name)}</span>
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        ) : (
+                            cards.map((card) => (
+                                <PlayingCard
+                                    key={card.id} card={card}
+                                    selected={selectedIds.includes(card.id)}
+                                    dragging={draggingCardId === card.id}
+                                    onClick={() => onClickCard(card.id)}
+                                    onPointerDown={(e) => onDragStart(e, card)}
+                                    dimmed={dimmed(card)}
+                                    revealed={revealedIds.has(card.id)}
+                                    onTooltipEnter={(e) => { const c = cardTooltipContent(card.name); if (c) tooltip.onEnter(e, c) }}
+                                    onTooltipMove={tooltip.onMove}
+                                    onTooltipLeave={tooltip.onLeave}
+                                />
+                            ))
+                        )}
+                    </>
+                ) : null}
+            </div>
+        </div>
+    )
+}

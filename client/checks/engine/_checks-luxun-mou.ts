@@ -67,7 +67,7 @@ console.log('[谋陆逊：诱进 / 待劳 / 逐北]')
         !!yjCtx.targetSelectOnActivate && !!yjCtx.cardSelectOnActivate, yjCtx)
     handleRespond(yjDirect, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [4], cardIds: ['yd_k'] } as any)
     check('诱进：带目标与拼点牌发动后直接进入拼点',
-        yjDirect.pindian?.opponentIndex === 4 && yjDirect.pindian?.firstCard?.id === 'yd_k'
+        yjDirect.pindian?.opponentIndex === 4 && yjDirect.pindian?.sunqian_shuomeng_firstCard?.id === 'yd_k'
         && !findPending(yjDirect, 'luxun_mou_yujin_target'),
         { pindian: yjDirect.pindian, pending: yjDirect.pendingResponseQueue.map((p: any) => p.type) })
 

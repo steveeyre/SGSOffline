@@ -1,62 +1,43 @@
 .gameover-page {
-    width: 100vw;
-    height: 100vh;
+    /* 100% 而不是 100vw：100vw 把竖向滚动条的宽度也算进来，会多出一条横向滚动条 */
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    /* 内容不满一屏时靠上下 auto margin 居中；超过一屏时 auto 归零、从顶部开始排。
+       原来写 justify-content: center，缩放 200% 内容超屏后标题与胜利横幅会被推到
+       可视区上方，滚动条也拉不回去（flex 居中溢出的老问题）。 */
+    justify-content: flex-start;
     gap: 18px;
     background: var(--color-bg);
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 24px 16px;
     box-sizing: border-box;
 }
+
+.gameover-page > :first-child { margin-top: auto; }
+
+.gameover-page > :last-child { margin-bottom: auto; }
 
 .gameover-title {
     font-size: var(--text-46);
     margin: 0;
 }
 
-/* 胜利：QS 结算的「傲视群雄」金字横幅，从上方压进画面 */
-.gameover-banner {
-    display: flex;
-    justify-content: center;
-    animation: gameover-banner-in var(--t5) var(--ease-spring) both;
+/* ── 阵营侧色 ────────────────────────────────────────────────
+   结算页不再用一句话声明"你执农民"：身份由颜色 + 标记 + 列底纹表达。
+   两色都取深底上仍能读的一档（--side-warm / --side-cool 定义在 tokens.css），
+   与战场上的暖冷方同源，眼睛不用重新学一套。 */
+.side-warm {
+    --side-ink: var(--side-warm);
+    --side-tint: var(--side-warm-tint);
 }
 
-.gameover-banner img {
-    display: block;
-    width: min(340px, 72vw);
-    height: auto;
-    filter: drop-shadow(0 6px 18px rgba(255, 190, 80, 0.45));
-    user-select: none;
-}
-
-@keyframes gameover-banner-in {
-    from {
-        opacity: 0;
-        transform: translateY(16px) scale(0.94);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .gameover-banner {
-        animation: none;
-    }
-}
-
-.gameover-subtitle,
-.gameover-side {
-    color: var(--color-text-muted);
-    font-family: var(--font-ui);
-}
-
-.gameover-side {
-    font-size: var(--text-14);
+.side-cool {
+    --side-ink: var(--side-cool);
+    --side-tint: var(--side-cool-tint);
 }
 
 .battle-stats {
@@ -101,6 +82,52 @@
     letter-spacing: 1px;
 }
 
+/* 表头即阵营：色名 + 标记。对方一侧保留同色系但压暗，颜色只用来分阵营、明暗用来分敌我 */
+.battle-stats-table .side-head {
+    color: var(--side-ink);
+    font-weight: 700;
+}
+
+.battle-stats-table:has(.col-mine) .side-head:not(.col-mine) {
+    opacity: 0.55;
+}
+
+.side-name {
+    vertical-align: middle;
+}
+
+/* 「你」：不写"你执X"，只在我的这一列挂一枚小签 */
+.side-tag {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 5px;
+    padding: 0 4px;
+    border-radius: var(--radius-1);
+    font-family: var(--font-ui);
+    font-size: var(--text-num);
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0;
+}
+
+.side-tag-you {
+    color: var(--gold-200);
+    border: 1px solid rgba(201, 162, 83, 0.7);
+    background: rgba(122, 92, 44, 0.35);
+}
+
+/* 热座：没有"你"，改在获胜的一列挂「胜」 */
+.side-tag-win {
+    color: var(--gold-100);
+    border: 1px solid rgba(232, 192, 90, 0.85);
+    background: rgba(138, 106, 30, 0.5);
+}
+
+/* 我这一列：一道极淡的阵营色底纹，横跨表头与所有数值行（逐格铺，靠行分隔线断开） */
+.battle-stats-table .col-mine {
+    background: var(--side-tint);
+}
+
 .battle-stats-table tr:last-child td {
     border-bottom: none;
 }
@@ -112,10 +139,6 @@
     cursor: help;
 }
 
-.battle-stats-table .mine {
-    color: var(--gold-300);
-}
-
 .battle-stats-table .stat-value {
     font-size: var(--text-16);
     font-weight: 800;
@@ -123,11 +146,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-.battle-stats-table .stat-value.win {
-    color: var(--gold-300);
-    text-shadow: 0 0 12px rgba(232, 192, 90, 0.35);
-}
-
+/* 数值保持纸色（红蓝数字连成一片会读成"报警"），阵营色只落在表头与底纹上 */
 .battle-stats-table .stat-value.foe {
     color: var(--faction-qun);
 }
@@ -151,16 +170,21 @@
     border-left: 1px solid rgba(122, 92, 44, 0.28);
 }
 
+/* 技能榜的表头与次数跟统计表同一种归属语言：本侧阵营色 + 「你」标，对方压暗。
+   这里不铺列底纹——两栏行数不等（一侧常常只有两三个技能），铺出来的色块会是个半截方块，
+   反而像没排完的版；归属由表头色与「你」签交代就够了。 */
+
 .battle-skills-head {
     margin-bottom: 4px;
     font-family: var(--font-ui);
     font-size: var(--text-12);
     letter-spacing: 1px;
-    color: var(--paper-500);
+    color: var(--side-ink);
+    font-weight: 700;
 }
 
 .battle-skills-col.foe .battle-skills-head {
-    color: var(--faction-qun);
+    opacity: 0.55;
 }
 
 .battle-skills-row {
@@ -185,11 +209,15 @@
 .battle-skills-count {
     font-variant-numeric: tabular-nums;
     font-weight: 700;
-    color: var(--faction-qun);
+    color: var(--side-ink);
+}
+
+.battle-skills-col.foe .battle-skills-count {
+    opacity: 0.55;
 }
 
 .battle-skills-count.mine {
-    color: var(--gold-300);
+    color: var(--side-ink);
 }
 
 .battle-skills-empty {
@@ -211,4 +239,26 @@
     gap: 12px;
     flex-wrap: wrap;
     justify-content: center;
+}
+
+/* 窗口矮（笔记本分屏、浏览器缩放到 150%~200%）时收紧一档：
+   标题原本把首屏占满，本局统计被推到两屏之外，缩放越大越难看清 */
+@media (max-height: 560px) {
+    .gameover-page {
+        gap: 10px;
+        padding: 14px 12px;
+    }
+
+    .gameover-title {
+        font-size: var(--text-34);
+    }
+
+    .battle-stats {
+        padding: 10px 12px 12px;
+    }
+
+    .battle-stats-table th,
+    .battle-stats-table td {
+        padding: 4px 8px;
+    }
 }

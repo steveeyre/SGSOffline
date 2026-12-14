@@ -2,11 +2,12 @@
  * 判定阶段之后的阶段衔接：摸牌（含突袭/英姿的可选张数）、出牌阶段入口、
  * 出牌阶段被跳过时的弃牌衔接。
  *
- * 从 turn-manager.ts 搬出。方向：本模块 → turn-action-phase / turn-discard-phase /
+ * 方向：本模块 → turn-action-phase / turn-discard-phase /
  * turn-judge-phase，回合收尾与 4 个结算原语由 initTurnPhaseFlow 注入。
  */
 import {
     Card,
+    EQUIP_SLOT_ORDER,
     GameState,
     GeneralInstance,
     ResponseType,
@@ -22,15 +23,20 @@ import { beginActionPhase } from './turn-action-phase'
 import { enterDiscardPhase, maybeQiaobian, maybeSkipDiscardPhase, resolveNishouSwaps } from './turn-discard-phase'
 import { maybeGuixiang } from './turn-judge-phase'
 import { maybeZhurongMouYalian } from './game-actions/wangyun-zu-skills'
+import { maybeKuizhuPhaseEnd } from './game-actions/sunliang-jie-skills'
+import { canZhenglun } from './game-actions/luji-skills'
 import { askZhangliaoJieTuxi } from './game-actions/classic-extra-skills'
+import { askDongzhuoHengzheng } from './game-actions/dongzhuo-jie-skills'
 import { maybeZhenji } from './game-actions/lusu-sp-skills'
 import { maybeWangjunTalang } from './game-actions/zhangni-skills'
 import { maybeLiujinQixinOnDraw } from './game-actions/liujinliupei-skills'
 import { resolveChengfanDrawPhase } from './game-actions/sunquan-zhi-skills'
 import { cangxinDrawCount } from './game-actions/buzhi-skills'
 import { maybeShuomengPhaseEnd } from './shuomeng'
+import { maybePianchongPhaseEnd } from './pianchong'
 import { duduanAtBoundary, duduanContinue } from './turn-duduan'
 import { kingdomCount } from './game-actions/base'
+import { yuxiDrawBonus } from './game-actions/treasures'
 
 export interface TurnPhaseFlowDeps {
     finishTurn: typeof import('./turn-finish').finishTurn
@@ -60,9 +66,12 @@ export function finishJudgePhaseAndContinue(
     skipAction: boolean,
     skipDraw: boolean,
 ): void {
-    // 说盟（孙乾）：判定阶段结束的检查点（跳过 / 摸牌标记要塞回续接里）
+    // 说盟（孙乾）/ 偏宠（闪郭照）：判定阶段结束的检查点（跳过 / 摸牌标记要塞回续接里）
     if (state.pendingResponseQueue.length === 0
-        && maybeShuomengPhaseEnd(state, 'judge', { skipAction, skipDraw })) return
+        && (maybePianchongPhaseEnd(state, 'judge', { skipAction, skipDraw })
+            || maybeShuomengPhaseEnd(state, 'judge', { skipAction, skipDraw }))) return
+    // 溃诛（界孙亮）：判定阶段结束时
+    if (state.pendingResponseQueue.length === 0 && maybeKuizhuPhaseEnd(state, general)) return
     const name = getGeneralName(general)
     // 牙镰（谋祝融）：判定阶段结束时结算
     maybeZhurongMouYalian(state, general, 'judge')
@@ -129,20 +138,27 @@ export function runDrawPhase(
         // 贵相（族吴苋）：第 X 个阶段改为出牌阶段
         if (maybeGuixiang(state, general, 'draw')) return
 
-        // 宽释（阚泽）：被保护者受到伤害后，施加者跳过其下个摸牌阶段
+        // 宽释（阚泽）/ 猝袭（神张辽）：两者共用「跳过下个摸牌阶段」的标记，日志按 reason 归因
         if (general.skipDrawNextTurn) {
             general.skipDrawNextTurn = false
-            addLog(state, `【${name}】因【宽释】跳过摸牌阶段`)
+            const skipReason = general.skipDrawReason ?? '宽释'
+            general.skipDrawReason = undefined
+            addLog(state, `【${name}】因【${skipReason}】跳过摸牌阶段`)
             notifyDrawPhaseSkipped(state, general)
+            // 同整论：跳过摸牌阶段时先把 turnPhase 推出去，避免「怀橘」的 +1 摸牌按旧 DRAW 补发
+            state.turnPhase = TurnPhase.ACTION
             beginActionPhase(state, general)
             return
         }
 
         // 巧变（张郃）：摸牌阶段入口询问是否弃一张手牌跳过摸牌阶段
-        if (maybeQiaobian(state, general, 'draw', { qiaobianSkipAction: skipAction })) return
+        if (maybeQiaobian(state, general, 'draw', { zhanghe_qiaobian_draw_skipAction: skipAction })) return
 
         // 赈济（SP鲁肃）：跳过摸牌阶段并视为使用【五谷丰登】
         if (maybeZhenji(state, general, skipAction)) return
+
+        // 横征（界董卓）：没有手牌或体力值为 1 时，可放弃摸牌，改为获得每名其他角色区域内的一张牌
+        if (askDongzhuoHengzheng(state, general, skipAction)) return
 
         // 奋励（朱桓）：手牌数为全场最多，可跳过摸牌阶段
         if (hasSkillById(general, 'zhuhuan_fenli')
@@ -163,15 +179,15 @@ export function runDrawPhase(
             return
         }
 
-        // 整论（陆绩）：没有“橘”时可跳过摸牌阶段获得1个“橘”
-        if (hasSkillById(general, 'luji_zhenglun') && (general.orangeMarks ?? 0) === 0) {
+        // 整论（陆绩）：『橘』数小于体力上限时可跳过摸牌阶段，获得 1 个『橘』，再把牌摸至 X（X=橘数）
+        if (hasSkillById(general, 'luji_zhenglun') && canZhenglun(general)) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
                 context: {
                     skillId: 'luji_zhenglun',
                     skillName: '整论',
-                    description: '跳过摸牌阶段，获得1个“橘”',
+                    description: `跳过摸牌阶段，获得1个“橘”，然后摸至${(general.orangeMarks ?? 0) + 1}张牌？`,
                 },
             })
             return
@@ -210,15 +226,16 @@ export function runDrawPhase(
             return
         }
 
-        // 裸衣（界许褚）：亮出牌堆顶三张，获得其中的基本牌/武器牌/【决斗】并放弃摸牌
+        // 裸衣（界许褚）：亮出牌堆顶 X 张（X 为空白装备栏数），获得其中的基本牌/武器牌/【决斗】并放弃摸牌
         if (hasSkillById(general, 'xuchu_jie_luoyi') && state.deck.length > 0) {
+            const luoyiX = EQUIP_SLOT_ORDER.filter((slot) => !general.equip[slot]).length
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
                 context: {
                     skillId: 'xuchu_jie_luoyi',
                     skillName: '裸衣',
-                    description: '亮出牌堆顶三张，获得其中的基本牌/武器牌/【决斗】并放弃摸牌，本回合【杀】和【决斗】伤害+1',
+                    description: `亮出牌堆顶${luoyiX}张牌（X=你的空白装备栏数），获得其中的基本牌/武器牌/【决斗】并放弃摸牌，本回合【杀】和【决斗】伤害+1`,
                 },
             })
             return
@@ -250,7 +267,7 @@ export function runDrawPhase(
             const tuxiOthers = state.generals.filter(
                 g => g.alive && g !== general && g.hand.length > 0
             )
-            const tuxiCap = general.generalId === 'zhangliao' ? 2 : (hasYingziSkill(general) ? 3 : 2)
+            const zhangliao_tuxi_cap = general.generalId === 'zhangliao' ? 2 : (hasYingziSkill(general) ? 3 : 2)
             if (tuxiOthers.length > 0) {
                 state.pendingResponseQueue.push({
                     type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -260,11 +277,11 @@ export function runDrawPhase(
                         skillName: '突袭',
                         description: general.generalId === 'zhangliao'
                             ? `放弃摸牌，获得至多${Math.min(2, tuxiOthers.length)}名角色的各一张手牌`
-                            : `少摸任意张牌（至多${Math.min(tuxiCap, tuxiOthers.length)}张），然后获得等量名其他角色的各一张手牌`,
+                            : `少摸任意张牌（至多${Math.min(zhangliao_tuxi_cap, tuxiOthers.length)}张），然后获得等量名其他角色的各一张手牌`,
                         skipAction,
-                        tuxiCap,
+                        zhangliao_tuxi_cap,
                         targetSelectOnActivate: true,
-                        maxTargets: Math.min(tuxiCap, tuxiOthers.length),
+                        maxTargets: Math.min(zhangliao_tuxi_cap, tuxiOthers.length),
                     },
                 })
                 return
@@ -391,9 +408,12 @@ export function finishDrawPhaseTail(
     general: GeneralInstance,
     skipAction: boolean,
 ): void {
-    // 说盟（孙乾）：摸牌阶段结束的检查点
+    // 说盟（孙乾）/ 偏宠（闪郭照）：摸牌阶段结束的检查点
     if (state.pendingResponseQueue.length === 0
-        && maybeShuomengPhaseEnd(state, 'draw', { skipAction })) return
+        && (maybePianchongPhaseEnd(state, 'draw', { skipAction })
+            || maybeShuomengPhaseEnd(state, 'draw', { skipAction }))) return
+    // 溃诛（界孙亮）：摸牌阶段结束时
+    if (state.pendingResponseQueue.length === 0 && maybeKuizhuPhaseEnd(state, general)) return
     // 独断（谋鲁肃）：摸牌阶段结束，按阶段计划决定下一步
     if (duduanAtBoundary(state, general, 'action')) return
     if (!skipAction) {
@@ -429,6 +449,8 @@ export function drawForTurn(state: GameState, general: GeneralInstance, count: n
     if (hasSkillById(general, 'cuiyan_yajun')) {
         count += 1
     }
+    // 玉玺（宝物，锁定）：摸牌阶段多摸一张牌
+    count += yuxiDrawBonus(general)
     // ☆庸肆①（李严）：摸牌阶段多摸势力数张牌
     if (hasSkillById(general, 'liyan_yongsi')) {
         count += kingdomCount(state)

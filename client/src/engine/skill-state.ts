@@ -32,6 +32,29 @@ export interface SkillHolder {
 }
 
 /**
+ * **定义层**的技能归属：这名武将的卡面文本里是不是写着这个 id。
+ *
+ * 与 `generalHasSkill` 的分工要说清楚，否则又会各自写一遍：
+ *   - 定义层（本函数）：开局发初始标记、发牌、判断"这张卡印了什么"，此时还没有失去技能可言，
+ *     也**不做变体归一**——`sunce_jie_hunzi` 与 `sunce_hunzi` 必须能被分开问。
+ *   - 状态层（`generalHasSkill`）：局中问"现在还有没有"，会看 `lostSkills` / `acquiredSkills`
+ *     并把界/竞形态归一。
+ *
+ * 界面上拿不到实例、只有 `generalId` 的地方用 `generalIdHasSkill`。
+ */
+export function hasDefinedSkill(
+    def: { skills: readonly { id: string }[] } | undefined | null,
+    skillId: string,
+): boolean {
+    return !!def && def.skills.some((s) => s.id === skillId)
+}
+
+/** 定义层判断的便捷版：直接给 `generalId`，内部查一次武将表 */
+export function generalIdHasSkill(generalId: string | undefined | null, skillId: string): boolean {
+    return !!generalId && hasDefinedSkill(getGeneralById(generalId), skillId)
+}
+
+/**
  * 该技能是否属于持有者的非锁定技。
  * 评鉴 / 百出等临时获得的技能不在武将定义里，查不到按非锁定处理（宁严勿松）。
  */
@@ -44,12 +67,70 @@ function isNonLockedSkill(general: SkillHolder, skillId: string): boolean {
 }
 
 /**
+ * `generalHasSkill` 的结果缓存（每名角色一份）。
+ *
+ * 为什么需要：竞技场剖面里它一个人吃掉 28% 的自耗时——一次出牌里每条候选、每个技能
+ * 都要问一遍，而每次问都要跑 3 次 `skillMatches`（各 1–2 次 `skillBaseId`）。
+ *
+ * 判定只依赖：generalId（武将定义是静态的）+ 丢失/获得/临时三个技能数组 + 义绝标记 + skillId。
+ * 所以用「数组引用 + 长度 + 标记」当变更检测：引擎里这些数组要么整体替换（引用变），
+ * 要么 push/splice（长度变），两种写法都能被抓住；一旦变了就换一份新的结果表。
+ * 换技能后仍读到旧答案的后果是 AI 按老数据打、且不报错，所以 `_checks-ai-b.ts` 有断言守。
+ */
+interface SkillCheckCache {
+    lost?: readonly string[]
+    lostLen: number
+    acquired?: readonly string[]
+    acquiredLen: number
+    temp?: readonly string[]
+    tempLen: number
+    yijue: boolean
+    results: Map<string, boolean>
+}
+
+const skillCheckCache = new WeakMap<object, SkillCheckCache>()
+
+function skillCheckEntry(general: SkillHolder): SkillCheckCache {
+    const lost = general.lostSkills
+    const acquired = general.acquiredSkills
+    const temp = general.tempSkills
+    const yijue = general.yijueNoSkillTurn !== undefined
+    const cached = skillCheckCache.get(general as object)
+    if (
+        cached
+        && cached.lost === lost && cached.lostLen === (lost?.length ?? 0)
+        && cached.acquired === acquired && cached.acquiredLen === (acquired?.length ?? 0)
+        && cached.temp === temp && cached.tempLen === (temp?.length ?? 0)
+        && cached.yijue === yijue
+    ) {
+        return cached
+    }
+    const fresh: SkillCheckCache = {
+        lost, lostLen: lost?.length ?? 0,
+        acquired, acquiredLen: acquired?.length ?? 0,
+        temp, tempLen: temp?.length ?? 0,
+        yijue, results: new Map(),
+    }
+    skillCheckCache.set(general as object, fresh)
+    return fresh
+}
+
+/**
  * 角色是否持有该技能（拥有性判断）。
  *
  * skillId 可以是基础 id 或带 _jie / _jing 的形态 id：skillMatches 负责形态归一，
  * 因此调用方写 `guanyu_wusheng` 也能匹配界关羽的 `guanyu_jie_wusheng`。
  */
 export function generalHasSkill(general: SkillHolder, skillId: string): boolean {
+    const entry = skillCheckEntry(general)
+    const hit = entry.results.get(skillId)
+    if (hit !== undefined) return hit
+    const value = computeGeneralHasSkill(general, skillId)
+    entry.results.set(skillId, value)
+    return value
+}
+
+function computeGeneralHasSkill(general: SkillHolder, skillId: string): boolean {
     const gid = general.generalId
     // 蹈节 / 觉醒 / 户晓等技能会让人永久失去技能
     if (general.lostSkills?.some((id) => skillMatches(gid, id, skillId))) return false
@@ -71,6 +152,19 @@ export function generalHasSkillMaybe(
     skillId: string,
 ): boolean {
     return general ? generalHasSkill(general, skillId) : false
+}
+
+/**
+ * 挑衅类技能的实现 id：徐母的「☆挑衅」（`tiaoxin`）与姜维的「挑衅」（`jiangwei_tiaoxin`）
+ * 共用一份实现，引擎按这个 id 记「本回合已发动过」。
+ *
+ * 两端必须用同一个函数选 id——AI 侧原来固定查 `tiaoxin`，而一名武将同时拿到两个 id 时
+ * 引擎记的是 `jiangwei_tiaoxin`，`skillBaseId` 又不把两者归一，于是报价永远放行、
+ * 第二次就被「本回合已使用过此技能」拒（seed 2011 两连拒）。
+ */
+export function tiaoxinSkillIdOf(general: SkillHolder): string {
+    const bare = generalHasSkill(general, 'tiaoxin') && !generalHasSkill(general, 'jiangwei_tiaoxin')
+    return bare ? 'tiaoxin' : 'jiangwei_tiaoxin'
 }
 
 const KINGDOM_NAMES: Record<string, string> = { wei: '魏', shu: '蜀', wu: '吴', qun: '群' }
@@ -111,7 +205,6 @@ const TURN_SCOPED_BLOCKERS: Array<{
     { skillId: 'wenyang_zhuifeng', turn: (g) => g.zhuifengDisabledTurn, reason: '本阶段【椎锋】已失效' },
     { skillId: 'gaolan_jungong', turn: (g) => g.jungongDisabledTurn, reason: '本回合【峻攻】已失效' },
     { skillId: 'zhonghui_zu_xieshu', turn: (g) => g.xieshuDisabledTurn, reason: '本回合【挟术】已失效' },
-    { skillId: 'dongzhuo_banghuai', turn: (g) => g.banghuaiDisabledTurn, reason: '本回合【崩坏】已失效' },
     { skillId: 'jianyong_qiaoshuo', turn: (g) => g.cannotUseTrickTurn, reason: '本回合【巧说】已失效' },
     // 奋剑（夏侯荣）：「每回合各限一次」的两条分支各记一次，这里只封已用过的【决斗】分支；
     // 【桃】分支由濒死询问自己按 fenjianPeachTurn 判定
@@ -136,18 +229,25 @@ const PHASE_SCOPED_BLOCKERS: Array<{
 ]
 
 /**
- * 完杀②（界贾诩）：其回合内的濒死结算期间，除濒死者和其以外的角色非锁定技失效。
+ * 完杀（界贾诩）：其回合内的濒死结算期间，除濒死者和其以外的角色非锁定技失效。
  *
  * 作用域是「本次濒死结算」，既不属于回合也不属于阶段，只能读 pendingResponseQueue。
+ * 谁是完杀拥有者以入队时记下的 `wanshaOwnerIndex` 为准——濒死过程中状态可能变化，
+ * 仅按 `hasSkill` 判会把「没发动完杀」也算成压制。
+ *
+ * 神司马懿·极略·完杀是另一个版本（取消非濒死角色使用的【桃】），不在这里压制技能。
  */
 export function isSkillSuppressedByWansha(state: GameState, general: GeneralInstance): boolean {
     const ask = state.pendingResponseQueue.find((p) => p.type === ResponseType.PEACH_SAVE_ASK)
     if (!ask) return false
-    const owner = state.generals[state.activeGeneralIndex]
-    // 按界版完杀的技能 id 判定：奇技授予的【完杀】同样能压制非锁定技
-    if (!owner?.alive || !generalHasSkill(owner, 'jiaxu_jie_wansha')) return false
+    const askCtx = pendingCtx(ask)
+    const ownerIdx = askCtx.wanshaOwnerIndex as number | undefined
+    const recorded = typeof ownerIdx === 'number' && ownerIdx >= 0
+    const owner = recorded ? state.generals[ownerIdx] : state.generals[state.activeGeneralIndex]
+    if (!owner?.alive) return false
+    if (!generalHasSkill(owner, 'jiaxu_jie_wansha')) return false
     if (general === owner) return false
-    const dyingIdx = pendingCtx(ask).dyingGeneralIndex as number | undefined
+    const dyingIdx = askCtx.dyingGeneralIndex as number | undefined
     if (dyingIdx !== undefined && state.generals[dyingIdx] === general) return false
     return true
 }
@@ -231,6 +331,46 @@ const USAGE_EXHAUSTED_BLOCKERS: Array<{
         // 振翼（势赵云）：出牌阶段限两次
         skillId: 'zhaoyun_shi_zhenyi',
         reason: (g) => (g.zhenyiUsesPhase ?? 0) >= 2 ? '本阶段【振翼】已用满两次' : undefined,
+    },
+    // 自固（孙綝）/ 强峙（郑浑）：出牌阶段限一次，但结算只在各自的 ziguTurn / qiangzhiTurn
+    // 记了回合号、没写 skillsUsedThisTurn——按钮只读 skillsUsedThisTurn 就会一直亮着，
+    // 点下去进「激活中」再确认才被结算拒掉。
+    {
+        skillId: 'sunchen_zigu',
+        reason: (g, ctx) => g.ziguTurn !== undefined && g.ziguTurn === ctx.turnSerial
+            ? '本回合【自固】已发动' : undefined,
+    },
+    {
+        skillId: 'zhenghun_qiangzhi',
+        reason: (g, ctx) => g.qiangzhiTurn !== undefined && g.qiangzhiTurn === ctx.turnSerial
+            ? '本回合【强峙】已发动' : undefined,
+    },
+    // 下面五个同源：结算只写自己的阶段计数 / 阶段键，没写 skillsUsedThisTurn。
+    // 移荣、整兵按次数，崇信、刚鲠按阶段键，克己两项各限一次。
+    { skillId: 'wuxian_zu_yirong', reason: (g) => (g.yirongUsesPhase ?? 0) >= 2 ? '本阶段【移荣】已发动两次' : undefined },
+    { skillId: 'zhangliao_shan_zhengbing', reason: (g) => (g.zhengbinCount ?? 0) >= 3 ? '本阶段【整兵】已发动三次' : undefined },
+    {
+        skillId: 'yanghu_chongxin',
+        reason: (g, ctx) => {
+            const key = phaseKeyOf(ctx)
+            return key !== undefined && g.chongxinPhaseKey === key ? '本阶段【崇信】已发动' : undefined
+        },
+    },
+    {
+        skillId: 'tianfeng_shi_ganggeng',
+        reason: (g, ctx) => {
+            const key = phaseKeyOf(ctx)
+            return key !== undefined && g.ganggengPhaseKey === key ? '本阶段【刚鲠】已发动' : undefined
+        },
+    },
+    {
+        // 弃牌换甲要手里有牌，所以「弃牌项」在空手时也算用完
+        skillId: 'lvmeng_mou_keji',
+        reason: (g, ctx) => {
+            const key = phaseKeyOf(ctx)
+            if (key === undefined || g.kejiHpPhase !== key) return undefined
+            return g.kejiDiscardPhase === key || g.hand.length === 0 ? '本阶段【克己】两项均已发动' : undefined
+        },
     },
 ]
 

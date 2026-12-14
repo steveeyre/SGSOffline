@@ -66,18 +66,71 @@ import { EVENT_CATEGORY_LABEL } from './td-map'
 import type { TdShopItem } from './td-map'
 import { TD_DEPLOY_FLOORS, TD_FLOOR_LABEL, type TdCard, type TdFloor } from './td-types'
 import { GENERAL_IMAGE } from '../../data/generalImages'
-import { TD_DIFFICULTY_LABEL, TD_DIFFICULTY_STACK } from './td-tables'
+import { GOLD_BY_BATTLE, TD_DIFFICULTY_LABEL, TD_DIFFICULTY_STACK } from './td-tables'
 import './TowerDefensePage.css'
 
 const BATTLE_KIND_LABEL = { normal: '普通', elite: '精英', boss: '首领' } as const
 
-/** 四种补给站点的素材（public/td，P6 打磨时生成的低饱和厚涂小图） */
+/** 四种补给站点的插画（public/td，低饱和厚涂小图，用于站点头部） */
 const STATION_ART: Record<string, string> = {
     event: '/td/td-event-sm.png',
     camp: '/td/td-camp-sm.png',
     chest: '/td/td-chest-sm.png',
     shop: '/td/td-shop-sm.png',
 }
+
+/** 同一批站点的线性小图标（分支预览用 24px，厚涂图缩到这么小会糊） */
+const STATION_ICON: Record<string, string> = {
+    event: '/td/icons/campfire.svg',
+    camp: '/td/icons/camp.svg',
+    chest: '/td/icons/chest.svg',
+    shop: '/td/icons/shop.svg',
+}
+
+/** 站点一句话说明：地图页每站只有标题会显得空，补一行"这里能得到什么" */
+const STATION_DESC: Record<string, string> = {
+    event: '补给辎重，直接领一笔金币',
+    camp: '整备营帐：回复帅旗耐久，或招募一名武将',
+    chest: '开箱三选一，取一张技能卡进卡池',
+    shop: '军市：买卡、删卡、升级或加费',
+}
+
+/** 卡种标签：非武将卡没有立绘，靠"类别 + 效果"把卡面填满 */
+const CARD_KIND_LABEL: Record<string, string> = {
+    general: '武将',
+    spell: '术法',
+    tactic: '战法',
+    skill: '技能',
+    equipment: '装备',
+    extraHand: '顺手',
+}
+
+/**
+ * 界面图标：game-icons.net（CC BY 3.0，作者 Lorc / Delapouite / Skoll），
+ * 下载后用脚本统一染成金色 #e6c483 存进 public/td/icons。
+ * 这里只做"计量与功能"图标；场景插画仍用 public/td 的厚涂图。
+ */
+const TD_ICON = {
+    ring: '/td/icons/keep.svg',
+    difficulty: '/td/icons/target.svg',
+    round: '/td/icons/campfire.svg',
+    phase: '/td/icons/swords.svg',
+    gold: '/td/icons/coin.svg',
+    pool: '/td/icons/scroll.svg',
+    win: '/td/icons/trophy.svg',
+    lost: '/td/icons/ruin.svg',
+} as const
+
+/** 四层战场各自的地形图标 */
+const FLOOR_ICON: Record<TdFloor, string> = {
+    upper: '/td/icons/hillfort.svg',
+    middle: '/td/icons/rampart.svg',
+    lower: '/td/icons/gate.svg',
+    flag: '/td/icons/keep.svg',
+}
+
+/** 战场从上往下的显示顺序：帅旗是最终防线，画在最上方，敌军自下往上推 */
+const FLOOR_VIEW_ORDER: readonly TdFloor[] = ['flag', 'upper', 'middle', 'lower']
 
 const FLAG_ART = '/td/td-flag-sm.png'
 
@@ -229,7 +282,7 @@ export default function TowerDefensePage() {
             <div className="td-page td-setup">
                 <img src={FLAG_ART} alt="" className="td-setup-flag" />
                 <h1>塔防模式</h1>
-                <p className="td-hint">10 环、每环两层分支；四层战场（下 / 中 / 上 / 帅旗），S ≥ C 时敌人上行。</p>
+                <p className="td-hint">10 环，每环两层分支；四层战场自上而下为帅旗 / 上 / 中 / 下。敌方星级之和压过我方牵制值时，敌军向上推开一层，推到帅旗就扣耐久。</p>
                 <label>
                     种子
                     <input value={seedText} onChange={e => setSeedText(e.target.value)} />
@@ -286,29 +339,51 @@ export default function TowerDefensePage() {
         return (
             <div className="td-page">
                 <header className="td-topbar">
-                    <span>第 {run.ring} 环 · {BATTLE_KIND_LABEL[battleKind]}</span>
-                    <span>难度 {run.difficulty}</span>
-                    <span>第 {field.round} 轮</span>
-                    <span>阶段：{phaseLabel(field.phase)}</span>
+                    <span>
+                        <img src={TD_ICON.ring} alt="" className="td-ico" />
+                        第 <b>{run.ring}</b> 环 · <b>{BATTLE_KIND_LABEL[battleKind]}</b>
+                    </span>
+                    <span>
+                        <img src={TD_ICON.difficulty} alt="" className="td-ico" />
+                        难度 <b>{run.difficulty}</b>
+                    </span>
+                    <span>
+                        <img src={TD_ICON.round} alt="" className="td-ico" />
+                        第 <b>{field.round}</b> 轮
+                    </span>
+                    <span>
+                        <img src={TD_ICON.phase} alt="" className="td-ico" />
+                        阶段 <b>{phaseLabel(field.phase)}</b>
+                    </span>
                     <span className="td-flag-hp">
                         <img src={FLAG_ART} alt="" className="td-flag-mini" />
-                        帅旗 {field.flagHp}/10
+                        帅旗 <b>{field.flagHp}/10</b>
                     </span>
-                    <span>费用 {field.fee}</span>
-                    <span>金币 {run.gold}</span>
+                    <span>费用 <b>{field.fee}</b></span>
+                    <span className="td-stat-gold">
+                        <img src={TD_ICON.gold} alt="" className="td-ico" />
+                        金币 <b>{run.gold}</b>
+                    </span>
                 </header>
 
                 <section className="td-floors">
-                    {(['upper', 'middle', 'lower', 'flag'] as TdFloor[]).map(floor => (
+                    {FLOOR_VIEW_ORDER.map(floor => (
                         <div className={`td-floor td-floor-${floor}`} key={floor}>
                             <div className="td-floor-head">
                                 <b>
-                                    {floor === 'flag' && <img src={FLAG_ART} alt="" className="td-floor-icon" />}
+                                    <img src={FLOOR_ICON[floor]} alt="" className="td-floor-icon" />
                                     {TD_FLOOR_LABEL[floor]}
                                 </b>
-                                <span>S {sOf(field, floor)} / C {cOf(field, floor)}</span>
+                                <span className="td-floor-metric" title="敌方星级之和 / 我方牵制值之和；牵制高于敌方星级即压制本层">
+                                    敌 <b>★{sOf(field, floor)}</b> · 牵制 <b>{cOf(field, floor)}</b>
+                                </span>
                             </div>
                             <div className="td-units">
+                                {unitsOf(floor, false).length + unitsOf(floor, true).length === 0 && (
+                                    <span className="td-floor-empty">
+                                        {floor === 'flag' ? '帅旗所在：敌兵突入即扣耐久' : '空层，可部署武将阻拦'}
+                                    </span>
+                                )}
                                 {unitsOf(floor, false).map(u => (
                                     <span className="td-unit ally" key={u.uid}>
                                         <Portrait id={u.generalId} name={u.name} className="td-unit-portrait" />
@@ -333,11 +408,15 @@ export default function TowerDefensePage() {
                 <section className="td-hand">
                     {field.hand.map(card => (
                         <div className={`td-card td-card-${card.kind}`} key={card.id}>
+                            <span className="td-cost" title={`费用 ${card.cost}`}>{card.cost}</span>
+                            <span className="td-card-kind">{CARD_KIND_LABEL[card.kind] ?? card.kind}</span>
                             {card.kind === 'general' && (
                                 <Portrait id={card.generalId} name={card.name} className="td-card-portrait" />
                             )}
                             <b>{card.name}</b>
-                            <span>费 {card.cost}</span>
+                            {'text' in card && card.text ? (
+                                <small className="td-card-text">{card.text}</small>
+                            ) : null}
                             {card.kind === 'general' ? (
                                 <div className="td-card-actions">
                                     {TD_DEPLOY_FLOORS.map(floor => (
@@ -397,15 +476,44 @@ export default function TowerDefensePage() {
     return (
         <div className="td-page">
             <header className="td-topbar">
-                <span>第 {run.ring} 环 · {BATTLE_KIND_LABEL[battleKind]}</span>
+                <span>
+                    <img src={TD_ICON.ring} alt="" className="td-ico" />
+                    第 <b>{run.ring}</b> 环 · <b>{BATTLE_KIND_LABEL[battleKind]}</b>
+                </span>
                 <span className="td-flag-hp">
                     <img src={FLAG_ART} alt="" className="td-flag-mini" />
-                    帅旗 {run.flagHp}/10
+                    帅旗 <b>{run.flagHp}/10</b>
                 </span>
-                <span>金币 {run.gold}</span>
-                <span>卡池 {run.pool.length} 张</span>
+                <span className="td-stat-gold">
+                    <img src={TD_ICON.gold} alt="" className="td-ico" />
+                    金币 <b>{run.gold}</b>
+                </span>
+                <span>
+                    <img src={TD_ICON.pool} alt="" className="td-ico" />
+                    卡池 <b>{run.pool.length}</b> 张
+                </span>
             </header>
 
+            {/* 10 环进度：把"走到哪一环"画出来，否则地图页只有两个分支卡片、下面是空的 */}
+            <section className="td-progress" aria-label="环进度">
+                {Array.from({ length: 10 }, (_, i) => i + 1).map(n => {
+                    const state = n < run.ring
+                        ? 'done'
+                        : n > run.ring
+                            ? 'todo'
+                            : run.over
+                                ? (run.won ? 'done' : 'lost')
+                                : 'now'
+                    return (
+                        <span key={n} className={`td-ring ${state}`} title={`第 ${n} 环`}>
+                            <b>{n}</b>
+                        </span>
+                    )
+                })}
+            </section>
+
+            <div className="td-map-body">
+            <div className="td-map-main">
             {run.branch === null ? (
                 <section className="td-branches">
                     {([0, 1] as const).map(i => (
@@ -417,7 +525,7 @@ export default function TowerDefensePage() {
                             <b>分支 {i === 0 ? 'A' : 'B'}</b>
                             {run.map[run.ring - 1].branches[i].stations.map((s, j) => (
                                 <span className="td-station-mini" key={j}>
-                                    <img src={STATION_ART[s.kind]} alt="" className="td-station-icon" />
+                                    <img src={STATION_ICON[s.kind]} alt="" className="td-station-icon" />
                                     {stationLabel(s)}
                                 </span>
                             ))}
@@ -427,10 +535,14 @@ export default function TowerDefensePage() {
             ) : (
                 <section className="td-stations">
                     {stations.map((s, j) => (
-                        <div className={`td-station ${j < run.stationIndex ? 'done' : ''}`} key={j}>
+                        <div className={`td-station ${j < run.stationIndex ? 'done' : ''} ${j === run.stationIndex ? 'now' : ''}`} key={j}>
+                            <i className="td-station-no">{j < run.stationIndex ? '✓' : j + 1}</i>
                             <b className="td-station-head">
                                 <img src={STATION_ART[s.kind]} alt="" className="td-station-art" />
-                                {stationLabel(s)}
+                                <span className="td-station-title">
+                                    <span>{stationLabel(s)}</span>
+                                    <small>{STATION_DESC[s.kind]}</small>
+                                </span>
                             </b>
                             {j === run.stationIndex ? (
                                 s.kind === 'event' ? (
@@ -486,10 +598,59 @@ export default function TowerDefensePage() {
                     )}
                 </section>
             )}
+            </div>
+
+            {/* 战况栏：地图页原本只有两张卡片，右边空着；把难度、本环收益、帅旗、卡池摊开 */}
+            <aside className="td-brief">
+                <div className="td-brief-title">
+                    <img src={TD_ICON.difficulty} alt="" className="td-ico" />
+                    本局战况
+                </div>
+
+                <div className="td-brief-row">
+                    <span>难度</span>
+                    <b>{TD_DIFFICULTY_LABEL[Math.max(0, Math.min(5, run.difficulty))]}</b>
+                </div>
+                <div className="td-brief-row">
+                    <span>本环类型</span>
+                    <b>{BATTLE_KIND_LABEL[battleKind]}</b>
+                </div>
+                <div className="td-brief-row">
+                    <span>清空奖励</span>
+                    <b className="td-stat-gold">{GOLD_BY_BATTLE[battleKind]} 金币</b>
+                </div>
+                <div className="td-brief-row">
+                    <span>环内层数</span>
+                    <b>{TD_DEPLOY_FLOORS.length} 层 + 帅旗</b>
+                </div>
+                {run.flagHp <= 3 && (
+                    <div className="td-brief-warn">帅旗耐久告急，优先选能回血的营地</div>
+                )}
+
+                <div className="td-brief-sub">帅旗耐久</div>
+                <div className="td-flagbar">
+                    {Array.from({ length: 10 }, (_, i) => (
+                        <i key={i} className={i < run.flagHp ? 'on' : 'off'} />
+                    ))}
+                </div>
+
+                <div className="td-brief-sub">卡池 {run.pool.length} 张</div>
+                <div className="td-pool-grid">
+                    {run.pool.slice(0, 15).map(card => (
+                        <div className="td-pool-item" key={card.id} title={`${card.name} · 费 ${card.cost}`}>
+                            {card.kind === 'general'
+                                ? <Portrait id={card.generalId} name={card.name} className="td-pool-mini" />
+                                : <span className={`td-pool-chip ${card.kind}`}>{card.name.slice(0, 1)}</span>}
+                            <span>{card.name}</span>
+                        </div>
+                    ))}
+                </div>
+            </aside>
+            </div>
 
             {run.over && (
                 <section className={`td-result ${run.won ? 'won' : 'lost'}`}>
-                    <img src={FLAG_ART} alt="" className="td-result-flag" />
+                    <img src={run.won ? TD_ICON.win : TD_ICON.lost} alt="" className="td-result-flag" />
                     <h2>{run.won ? '通关' : '帅旗失守'}</h2>
                     <button onClick={() => { clearTdSession(); playSfx('click'); refresh() }}>重开一局</button>
                 </section>

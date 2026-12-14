@@ -9,7 +9,7 @@ import {
 import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit, getAttackRange, toClientView, addLog, maybeChunlaoPickup } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS, skillBaseId } from '../../src/engine/generals'
-import { POSITION_ROLE_BY_ID, hasPositionRoleSource } from '../../src/engine/position-roles'
+import { POSITION_ROLE_BY_ID, positionRoleOf } from '../../src/engine/position-roles'
 import { GENERAL_ROLES, rolesOf } from '../../src/engine/general-meta'
 import { archetypeOf } from '../../src/engine/general-archetypes'
 import { GENERAL_ARCHETYPE_LIST } from '../../src/engine/general-archetypes'
@@ -28,6 +28,8 @@ import {
     askLuoying, maybeTianfengSijian, noteExpansionCardUsed, triggerLonglin, chainGeneral,
 } from '../../src/engine/game-actions'
 import { cardNameLength } from '../../src/engine/card-name-length'
+import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
+import { runDrawPhase } from '../../src/engine/turn-phase-flow'
 import { trickTargetAllowed } from '../../src/engine/legal-actions'
 import { runRangeFreeHooks } from '../../src/engine/game-actions/legal-target-hooks'
 import { liubaOwnerIndex, liuzhuanAllowsTarget } from '../../src/engine/liuzhuan-predicates'
@@ -91,7 +93,7 @@ console.log('[乱斗池武将]')
     const missing = ids.filter((id) => !getGeneralById(id))
     check('池内武将均有定义', missing.length === 0, missing)
     check('池内无重复', new Set(ids).size === ids.length)
-    const unregistered = ids.filter((id) => !hasPositionRoleSource(id))
+    const unregistered = ids.filter((id) => positionRoleOf(id).source === 'fallback')
     check('池内武将均有定位来源', unregistered.length === 0, unregistered)
     check('界版已替换乱斗池旧版',
         ids.includes('jushou_jie') && ids.includes('lusu_jie') && ids.includes('guanyu_jie'))
@@ -118,11 +120,12 @@ console.log('[统率三军将池]')
         check(`${label}无重复`, new Set(ids).size === ids.length)
         check(`${label}武将均有定义`, ids.every((id) => !!getGeneralById(id)),
             ids.filter((id) => !getGeneralById(id)))
-        check(`${label}武将均有定位来源`, ids.every((id) => hasPositionRoleSource(id)),
-            ids.filter((id) => !hasPositionRoleSource(id)))
+        check(`${label}武将均有定位来源`, ids.every((id) => positionRoleOf(id).source !== 'fallback'),
+            ids.filter((id) => positionRoleOf(id).source === 'fallback'))
     }
-    check('司马朗已移出将池', !BALANCE_EXT_POOL_IDS.includes('simalang')
-        && !BRAWL_POOL_IDS.includes('simalang'))
+    // 第二十批：司马朗实装后进乱斗池，统率三军（平衡扩展）仍不收
+    check('司马朗只进乱斗版', BRAWL_POOL_IDS.includes('simalang')
+        && !BALANCE_EXT_POOL_IDS.includes('simalang'))
     check('蒋琬-竞已加入乱斗版', BRAWL_POOL_IDS.includes('jiangwan_jing'))
 }
 
@@ -392,7 +395,7 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
             `${llAtk.hp}/${llAtk.onlySelfTargetPhase}/${llAtk.longlinDuelCardId}`)
     }
 
-    // 悲歌（界蔡文姬）：受到【杀】伤害后判定，♦令受伤者摸两张
+    // 悲歌（界蔡文姬）：受到【杀】伤害后判定，♦令受伤者摸三张
     // 受害者用曹操：郭嘉有【天妒】会把判定牌也拿走，干扰断言
     const bg = build(['caiwenji_jie', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 79)
     const beigeOwner = bg.generals[3]
@@ -402,6 +405,7 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
         card('bg-judge', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
         card('bg-d1', BasicCardName.PEACH, CardSuit.CLUB, 1),
         card('bg-d2', BasicCardName.PEACH, CardSuit.CLUB, 2),
+        card('bg-d3', BasicCardName.PEACH, CardSuit.CLUB, 3),
     ]
     dealDamage(bg, bg.generals[4], beigeVictim, 1, 'slash-x', { fromSlash: true })
     const beigeAsk = findPending(bg, 'caiwenji_jie_beige')
@@ -409,10 +413,149 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
     if (beigeAsk) {
         bg.pendingResponseQueue = [beigeAsk]
         handleRespond(bg, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-        check('悲歌令受伤者摸两张（判定♦）', beigeVictim.hand.length === 2,
+        // 弃一张牌的代价由蔡文姬自己点（她是这一侧的玩家）
+        const beigePay = findPending(bg, 'caiwenji_jie_beige_pay')
+        check('悲歌：弃哪张牌由本人自选', !!beigePay, queue(bg))
+        if (beigePay) {
+            bg.pendingResponseQueue = [beigePay]
+            handleRespond(bg, HUMAN_PLAYER_ID, { cardIds: ['bg1'] } as any)
+        }
+        check('悲歌令受伤者摸三张（判定♦）', beigeVictim.hand.length === 3,
             beigeVictim.hand.map((c: any) => c.id))
         check('悲歌发动者弃置一张牌', beigeOwner.hand.length === 0,
             beigeOwner.hand.map((c: any) => c.id))
+        check('悲歌：已判定过♦，记入花色进度', (beigeOwner.beigeSuits ?? []).includes(CardSuit.DIAMOND),
+            beigeOwner.beigeSuits)
+    }
+
+    // 悲歌：四种花色各判过一次后获得【曲终】
+    for (const [i, suit] of [CardSuit.HEART, CardSuit.DIAMOND, CardSuit.CLUB, CardSuit.SPADE].entries()) {
+        beigeVictim.hp = beigeVictim.maxHp
+        beigeOwner.hand = [card(`bgs${i}`, BasicCardName.ATTACK, CardSuit.SPADE, 5)]
+        bg.deck = [card(`bgj${i}`, BasicCardName.DODGE, suit, 6)]
+        dealDamage(bg, bg.generals[4], beigeVictim, 1, `slash-s${i}`, { fromSlash: true })
+        const ask = findPending(bg, 'caiwenji_jie_beige')
+        bg.pendingResponseQueue = ask ? [ask] : []
+        if (ask) {
+            handleRespond(bg, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+            const pay = findPending(bg, 'caiwenji_jie_beige_pay')
+            if (pay) {
+                bg.pendingResponseQueue = [pay]
+                handleRespond(bg, HUMAN_PLAYER_ID, { cardIds: [`bgs${i}`] } as any)
+            }
+            // ♣ 还要由伤害来源自己弃两张（选牌询问落在 AI 一侧）
+            const dis = findPending(bg, 'caiwenji_jie_beige_discard')
+            if (dis) {
+                bg.pendingResponseQueue = [dis]
+                handleRespond(bg, HUMAN_PLAYER_ID,
+                    { cardIds: (pendingCtx(dis).candidateCardIds as string[]).slice(0, Number(pendingCtx(dis).count ?? 2)) } as any)
+            }
+        }
+    }
+    check('悲歌：判定过四种花色后获得【曲终】',
+        generalHasSkill(beigeOwner, 'caiwenji_jie_qvzhong'), beigeOwner.beigeSuits)
+
+    // 曲终：只有「曲终」那张【杀】的伤害触发的悲歌才互换「其」与「伤害来源」
+    {
+        // 普通【杀】造成的伤害：即使持有曲终，♣ 也照常由伤害来源弃两张
+        const normalVictim = bg.generals[0]
+        normalVictim.hp = normalVictim.maxHp
+        normalVictim.hand = [
+            card('qzn1', BasicCardName.PEACH, CardSuit.CLUB, 2),
+            card('qzn2', BasicCardName.PEACH, CardSuit.CLUB, 3),
+            card('qzn3', BasicCardName.PEACH, CardSuit.CLUB, 4),
+        ]
+        bg.generals[4].hand = [card('qzs1', BasicCardName.DODGE, CardSuit.HEART, 9)]
+        beigeOwner.hand = [card('qzc1', BasicCardName.ATTACK, CardSuit.SPADE, 5)]
+        bg.deck = [card('qzj1', BasicCardName.DODGE, CardSuit.CLUB, 7)]
+        dealDamage(bg, bg.generals[4], normalVictim, 1, 'slash-normal', { fromSlash: true })
+        const nAsk = findPending(bg, 'caiwenji_jie_beige')
+        check('曲终：普通【杀】的悲歌不带互换标记',
+            !!nAsk && pendingCtx(nAsk).caiwenji_jie_beige_qvzhong !== true, pendingCtx(nAsk))
+        bg.pendingResponseQueue = nAsk ? [nAsk] : []
+        if (nAsk) {
+            handleRespond(bg, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+            const nPay = findPending(bg, 'caiwenji_jie_beige_pay')
+            if (nPay) {
+                bg.pendingResponseQueue = [nPay]
+                handleRespond(bg, HUMAN_PLAYER_ID, { cardIds: ['qzc1'] } as any)
+            }
+            const nDis = findPending(bg, 'caiwenji_jie_beige_discard')
+            if (nDis) {
+                bg.pendingResponseQueue = [nDis]
+                handleRespond(bg, HUMAN_PLAYER_ID,
+                    { cardIds: (pendingCtx(nDis).candidateCardIds as string[]).slice(0, Number(pendingCtx(nDis).count ?? 2)) } as any)
+            }
+        }
+        check('曲终：普通【杀】的♣ 仍由伤害来源弃两张（受伤者不掉牌）',
+            normalVictim.hand.length === 3 && bg.generals[4].hand.length === 0,
+            `victim=${normalVictim.hand.length} source=${bg.generals[4].hand.length}`)
+    }
+
+    // 曲终：结束阶段可以把本回合自己弃置的牌当【杀】使用；这张【杀】的伤害触发悲歌时互换
+    {
+        const qzOwnerIdx = 3
+        bg.turnSerial = 321
+        bg.turnPhase = TurnPhase.TURN_END
+        bg.activeGeneralIndex = qzOwnerIdx
+        bg.pendingResponseQueue = []
+        const qzVictim = bg.generals[4]
+        qzVictim.hp = qzVictim.maxHp
+        // 受伤者手里没有【闪】，这一刀必中
+        qzVictim.hand = [
+            card('qzv1', BasicCardName.PEACH, CardSuit.CLUB, 2),
+            card('qzv2', BasicCardName.PEACH, CardSuit.CLUB, 3),
+            card('qzv3', BasicCardName.PEACH, CardSuit.CLUB, 4),
+        ]
+        // 悲歌要弃一张牌；给三张便于区分「只付判定费」与「再被弃两张」
+        beigeOwner.hand = [
+            card('qz-own1', BasicCardName.DODGE, CardSuit.HEART, 9),
+            card('qz-own2', BasicCardName.DODGE, CardSuit.HEART, 10),
+            card('qz-own3', BasicCardName.DODGE, CardSuit.HEART, 11),
+        ]
+        bg.deck = [card('qz-judge', BasicCardName.DODGE, CardSuit.CLUB, 7)]
+        bg.discard = [{
+            ...card('qz-used', BasicCardName.PEACH, CardSuit.CLUB, 8),
+            discardTurn: bg.turnSerial, discardedByIndex: qzOwnerIdx,
+        }]
+        runEndPhaseSkills(bg, beigeOwner)
+        const qzAsk = findPending(bg, 'caiwenji_jie_qvzhong')
+        check('曲终：结束阶段询问是否把本回合弃置的牌当【杀】', !!qzAsk, queue(bg))
+        if (qzAsk) {
+            handleRespond(bg, HUMAN_PLAYER_ID, { action: 'use:qz-used' } as any)
+            const qzTarget = findPending(bg, 'caiwenji_jie_qvzhong_target')
+            check('曲终：选牌后进入【杀】目标选择', !!qzTarget, queue(bg))
+            if (qzTarget) handleRespond(bg, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
+            check('曲终：这张牌标记为本回合已使用',
+                bg.discard.find(c => c.id === 'qz-used')?.usedTurnSerial === bg.turnSerial,
+                bg.discard.find(c => c.id === 'qz-used'))
+            // 目标不出【闪】，让这一刀落实
+            if (bg.pendingResponseQueue.some(p => p.type === ResponseType.DODGE)) {
+                handleRespond(bg, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+            }
+            const qzBeige = findPending(bg, 'caiwenji_jie_beige')
+            check('曲终：这张【杀】的伤害触发悲歌，并带互换标记',
+                !!qzBeige && pendingCtx(qzBeige).caiwenji_jie_beige_qvzhong === true,
+                { pending: queue(bg), ctx: qzBeige ? pendingCtx(qzBeige) : null })
+            bg.pendingResponseQueue = qzBeige ? [qzBeige] : []
+            if (qzBeige) {
+                handleRespond(bg, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+                const qzPay = findPending(bg, 'caiwenji_jie_beige_pay')
+                if (qzPay) {
+                    bg.pendingResponseQueue = [qzPay]
+                    handleRespond(bg, HUMAN_PLAYER_ID, { cardIds: ['qz-own1'] } as any)
+                }
+                const qzDis = findPending(bg, 'caiwenji_jie_beige_discard')
+                if (qzDis) {
+                    bg.pendingResponseQueue = [qzDis]
+                    handleRespond(bg, HUMAN_PLAYER_ID,
+                        { cardIds: (pendingCtx(qzDis).candidateCardIds as string[]).slice(0, Number(pendingCtx(qzDis).count ?? 2)) } as any)
+                }
+            }
+            check('曲终：互换后♣ 由受伤角色弃两张、蔡文姬只付判定费',
+                qzVictim.hand.length === 1 && beigeOwner.hand.length === 2,
+                `victim=${qzVictim.hand.length} owner=${beigeOwner.hand.length}`)
+        }
     }
 
     // 奋激（周泰）：他人失去手牌后，失去1点体力令其摸两张
@@ -446,20 +589,27 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
     check('造成伤害的角色结束阶段询问诛害', !!findPending(zh, 'xushu_zhuhai'), queue(zh))
 
     // 龙吟（关平）：其他角色使用【杀】时弃一张牌，令此【杀】不计入次数
-    const ly = build(['sunquan', 'guanping', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 82)
+    const ly = build(['sunquan', 'guanping_jie', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 82)
     const lyUser = ly.generals[3]
     const guanping = ly.generals[4]
     lyUser.hand = [card('ly-slash', BasicCardName.ATTACK, CardSuit.HEART, 7)]
     guanping.hand = [card('ly-cost', BasicCardName.ATTACK, CardSuit.SPADE, 3)]
     ly.deck = [card('ly-draw', BasicCardName.PEACH, CardSuit.CLUB, 1)]
     handleUseCard(ly, HUMAN_PLAYER_ID, { cardId: 'ly-slash', targetIndices: [2] } as any)
-    check('使用【杀】时询问龙吟', !!findPending(ly, 'guanping_longyin'), queue(ly))
+    check('使用【杀】时询问龙吟', !!findPending(ly, 'guanping_jie_longyin'), queue(ly))
     {
-        const ask = findPending(ly, 'guanping_longyin')
+        const ask = findPending(ly, 'guanping_jie_longyin')
         if (ask) {
             ly.pendingResponseQueue = [ask]
             const usedBefore = ly.attackUsedThisTurn
             handleRespond(ly, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+            // 弃哪张由关平本人点（弃同色牌还能让使用者摸一张），引擎不再代选
+            const lyPick = findPending(ly, 'guanping_jie_longyin_discard')
+            check('龙吟的弃牌交给本人自选', !!lyPick, queue(ly))
+            if (lyPick) {
+                ly.pendingResponseQueue = [lyPick]
+                handleRespond(ly, HUMAN_PLAYER_ID, { cardIds: ['ly-cost'] } as any)
+            }
             check('龙吟让此【杀】不计入次数', ly.attackUsedThisTurn === usedBefore - 1,
                 `${usedBefore} -> ${ly.attackUsedThisTurn}`)
             check('红色【杀】令关平摸一张', guanping.hand.some((c: any) => c.id === 'ly-draw'),
@@ -631,7 +781,7 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
         jz2Xu.hand.map((c: any) => c.id))
 
     // 闪电：未命中时移交给座次上下一个「可以接收」的角色（判定区已废除、已有闪电者跳过）
-    const ld = build(['sunquan', 'huatuo', 'guanping'], ['guojia', 'zhenji', 'xiahoudun'], 96)
+    const ld = build(['sunquan', 'huatuo', 'guanping_jie'], ['guojia', 'zhenji', 'xiahoudun'], 96)
     ld.generals[0].judgeZone = [
         card('ld-lightning', TrickCardName.LIGHTNING, CardSuit.SPADE, 1, CardCategory.TRICK, { trickType: 'delayed' }),
     ]
@@ -1161,16 +1311,73 @@ console.log('[出杀次数：只约束当前回合角色自己的出牌阶段]')
     }
 }
 
-console.log('[受伤后收尾锚点：酒池 / 狂骨 / 智迟 各自仍生效]')
+console.log('[界董卓：酒色（手牌 / 女性装备区）、横征（摸牌阶段逐人取牌）]')
 {
-    // 酒池（界董卓）：用【酒】【杀】造成伤害后，本回合【崩坏】失效
-    const s1 = build(['dongzhuo', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3601)
-    const dz = s1.generals[3]
-    check('酒池：测试武将持有酒池', generalHasSkill(dz, 'dongzhuo_jiuchi'), dz.generalId)
-    dealDamage(s1, dz, s1.generals[0], 1, 'fake-wine-slash', { fromSlash: true })
-    check('酒池：酒杀造成伤害后本回合崩坏失效', dz.banghuaiDisabledTurn === s1.turnSerial,
-        `${dz.banghuaiDisabledTurn}/${s1.turnSerial}`)
+    const j = build(['dongzhuo', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3701)
+    const dz = j.generals[3]
+    check('界董卓：酒色 / 横征 / 崩坏 三技齐备',
+        generalHasSkill(dz, 'dongzhuo_jiuse') && generalHasSkill(dz, 'dongzhuo_hengzheng')
+        && generalHasSkill(dz, 'dongzhuo_banghuai'), '')
+    check('界董卓：旧「酒池」「肉林」已下掉',
+        !generalHasSkill(dz, 'dongzhuo_jiuchi') && !generalHasSkill(dz, 'dongzhuo_roulin'), '')
 
+    // 酒色①：一张手牌当【酒】——牌离手、进入醉酒状态（不再有旧酒池的「无次数限制」）
+    const wineSrc = card('dz-wine-1', BasicCardName.PEACH, CardSuit.HEART, 3)
+    dz.hand = [wineSrc]
+    const useWine = handleUseSkill(j, HUMAN_PLAYER_ID, { skillId: 'dongzhuo_jiuse', cardIds: [wineSrc.id] } as any)
+    check('酒色：手牌当【酒】结算成功', !(useWine && 'error' in useWine), useWine)
+    check('酒色：手牌离手并进入醉酒', dz.hand.length === 0 && dz.wineDrunk === true,
+        `hand=${dz.hand.length} drunk=${dz.wineDrunk}`)
+
+    // 酒色②：取一名女性角色装备区的牌当【酒】
+    const jf = build(['dongzhuo', 'sunshangxiang', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3702)
+    const dz2 = jf.generals[3]
+    const female = jf.generals[4]
+    check('酒色：陪练位是女性角色', getGeneralById(female.generalId)?.gender === 'female', female.generalId)
+    const bow = card('dz-bow', EquipmentCardName.KYLIN_BOW, CardSuit.SPADE, 5, CardCategory.EQUIPMENT,
+        { equipSlot: EquipSlot.WEAPON })
+    female.equip.weapon = bow
+    dz2.hand = []
+    const useEquipWine = handleUseSkill(jf, HUMAN_PLAYER_ID, { skillId: 'dongzhuo_jiuse', cardIds: [bow.id] } as any)
+    check('酒色：女性角色装备区的牌当【酒】', !(useEquipWine && 'error' in useEquipWine), useEquipWine)
+    check('酒色：这张装备已离开她的装备区', !female.equip.weapon && dz2.wineDrunk === true,
+        `weapon=${female.equip.weapon} drunk=${dz2.wineDrunk}`)
+
+    // 横征：没有手牌 → 摸牌阶段先询问；确认后逐人取一张（每段一张，直到把人都问完）
+    const jz = build(['dongzhuo', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3703)
+    const dz3 = jz.generals[3]
+    dz3.hand = []
+    // 其他角色的区域里得有牌才有横征的目标（夹具默认不发牌）
+    jz.generals.forEach((g: any, i: number) => {
+        if (i !== 3) g.hand = [card(`dz-victim-${i}`, BasicCardName.PEACH, CardSuit.HEART, 7)]
+    })
+    jz.turnPhase = TurnPhase.JUDGE
+    runDrawPhase(jz, dz3, false, false)
+    const hzAsk = findPending(jz, 'dongzhuo_hengzheng')
+    check('横征：没有手牌时摸牌阶段询问', !!hzAsk, queue(jz))
+    handleRespond(jz, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const areaAsk = findPending(jz, 'dongzhuo_hengzheng_pick')
+    check('横征：确认后逐人弹出取牌询问', !!areaAsk, queue(jz))
+    const areaTargetIdx = pendingCtx(areaAsk)?.dongzhuo_hengzheng_targetIndex as number
+    const areaTarget = jz.generals[areaTargetIdx]
+    // 手牌是暗信息：按界面同样的口径报「随机一张」，由引擎从该角色手牌里取
+    const beforeHand = dz3.hand.length
+    handleRespond(jz, HUMAN_PLAYER_ID, { cardId: '__random_hand__' } as any)
+    check('横征：取到该角色一张牌并进自己手牌', dz3.hand.length === beforeHand + 1, dz3.hand.length)
+
+    // 崩坏：结束阶段仍是二选一（失去体力 / 减上限），旧酒池的「本回合失效」已随之移除
+    const jb = build(['dongzhuo', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3704)
+    const dz4 = jb.generals[3]
+    dz4.hp = dz4.maxHp = 8
+    runEndPhaseSkills(jb, dz4)
+    const bhAsk = findPending(jb, 'dongzhuo_banghuai')
+    check('崩坏：不是全场最低体力时询问', !!bhAsk, queue(jb))
+    check('崩坏：测试武将没有旧酒池的失效标记', (dz4 as any).banghuaiDisabledTurn === undefined,
+        (dz4 as any).banghuaiDisabledTurn)
+}
+
+console.log('[受伤后收尾锚点：狂骨 / 智迟 各自仍生效]')
+{
     // 狂骨（魏延）：对距离 1 以内的角色造成伤害后入队选择
     const s2 = build(['weiyan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3602)
     const wy = s2.generals[3]
@@ -1299,7 +1506,7 @@ console.log('[濒死入口锚点：赍志 / 还阴 / 完杀]')
         !!ask4 && ask4.targetGeneralIndex === 4 && askers4.length === 1 && askers4[0] === 3,
         `${queue(s4)} askers=${JSON.stringify(askers4)}`)
 
-    // 极略·完杀（神司马懿）：发动一次移去 1 枚“忍”
+    // 极略·完杀（神司马懿，新版）：不再于濒死时自动发动，也不消耗“忍”
     const s5 = build(['simayi_shen', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3625)
     s5.turnSerial = 3625
     s5.activeGeneralIndex = 3
@@ -1310,7 +1517,7 @@ console.log('[濒死入口锚点：赍志 / 还阴 / 完杀]')
     const d5 = s5.generals[4]
     d5.hp = -1
     enterDyingState(s5, s5.generals[0], d5)
-    check('极略·完杀：发动移去 1 枚“忍”', sm.renjieMarks === 1, sm.renjieMarks)
+    check('极略·完杀：濒死不再自动移去“忍”', sm.renjieMarks === 2, sm.renjieMarks)
 
     // 仁心（界曹冲）：其他角色濒死且有装备牌时入队询问
     const s6 = build(['caocao', 'huatuo', 'caochong_jie'], ['liubei', 'guojia', 'zhenji'], 3626)
@@ -1672,17 +1879,24 @@ console.log('[获得牌后钩子与用牌询问：清俭 / 倾袭]')
 
 console.log('[结算前段防止 / 改判：绝情 / 利熏 / 制蛮 / 倾袭（曹休）]')
 {
-    // 绝情（界张春华）：即将造成的伤害改为失去体力——不经过护甲，也不进入受伤结算
+    // 绝情（界张春华）：伤害照常结算（护甲照扣），结算后询问弃置来源与目标各一张牌
     const jq = build(['zhangchunhua_jie', 'guojia', 'zhenji'], ['sunquan', 'huatuo', 'caocao'], 3701)
     const jqAtk = jq.generals.find((g) => g.generalId === 'zhangchunhua_jie')!
     const jqTgt = jq.generals.find((g) => g.generalId === 'sunquan')!
     check('绝情：测试武将持有绝情', generalHasSkill(jqAtk, 'zhangchunhua_jueqing'), jqAtk.generalId)
     jqTgt.armorPoints = 1
+    jqAtk.hand = [card('jq-h1', BasicCardName.DODGE, CardSuit.HEART, 3)]
+    jqTgt.hand = [card('jq-h2', BasicCardName.PEACH, CardSuit.HEART, 4)]
     const jqHp = jqTgt.hp
     dealDamage(jq, jqAtk, jqTgt, 2)
-    check('绝情：伤害视为失去体力（护甲不抵扣、体力-2）',
-        jqTgt.hp === jqHp - 2 && jqTgt.armorPoints === 1,
+    check('绝情：不再是“伤害视为失去体力”（护甲抵扣1点、体力-1）',
+        jqTgt.hp === jqHp - 1 && jqTgt.armorPoints === 0,
         `hp=${jqTgt.hp} armor=${jqTgt.armorPoints}`)
+    check('绝情：造成伤害后询问弃牌', !!findPending(jq, 'zhangchunhua_jueqing'), queue(jq))
+    handleRespond(jq, jqAtk.playerId, { action: 'confirm' } as any)
+    check('绝情：伤害来源与受伤害角色各弃置一张牌',
+        jqAtk.hand.length === 0 && jqTgt.hand.length === 0,
+        `atkHand=${jqAtk.hand.length} tgtHand=${jqTgt.hand.length}`)
 
     // 利熏①（李肃）：受到的伤害被防止，换成等量的「珠」
     const lx = build(['lisu', 'guojia', 'zhenji'], ['sunquan', 'huatuo', 'caocao'], 3702)
@@ -2256,4 +2470,5 @@ console.log('[合法目标守卫：空城 / 流转 / 奇才①]')
 }
 
 finishChecks('检查')
+
 

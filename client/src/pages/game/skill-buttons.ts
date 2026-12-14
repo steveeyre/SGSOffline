@@ -1,23 +1,30 @@
-import { SkillType, type GeneralClientView } from 'sgsoffline-shared'
-import { getSkillDefById } from '../../engine/generals'
+import { SkillTrigger, SkillType, type GeneralClientView } from 'sgsoffline-shared'
+import { getGeneralById, getSkillDefById } from '../../engine/generals'
 export interface SkillDef {
     id: string
     name: string
     desc: string
     /** 与当前技能共用“本阶段已发动”判定的其它技能 id（例如界国色的两种用法） */
     usedWith?: string[]
-    /** 需要“矫诏”修改等级达到该层级才可用（界郭皇后） */
+    /** 需要“矫诏”修改等级达到该层级才可用（司马懿-竞） */
     jzLevel?: number
-    /** 每轮限一次的记录字段（界郭皇后矫诏修改） */
+    /** 每轮限一次的记录字段（司马懿-竞矫诏修改） */
     roundField?: 'jiaozhaoMod1Round' | 'jiaozhaoMod2Round'
     /** 需要觉醒等方式获得该技能后才可用（界钟会排异） */
     requireAcquired?: boolean
     /** 主帅技：只有主帅位才显示按钮（激将） */
     commanderOnly?: boolean
+    /** 势力技：只在该势力下显示按钮（闪张辽的整兵 / 突围） */
+    kingdomOnly?: 'wei' | 'shu' | 'wu' | 'qun'
+    /** 技能类型：决定面板标签上的角标（锁定 / 觉醒 / 限定 / 被动） */
+    type?: SkillType
 }
 
 // ── 各武将出牌阶段可主动发动的技能（顺序即按钮顺序；名称与描述统一取 generals.ts）──
 export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
+    simalang: ['simalang_quji'],
+    gongsunzan_mou: ['gongsunzan_mou_baojing'],
+    guanping_sp: ['guanping_sp_yiji'],
     sunquan: ['sunquan_zhiheng'],
     sunquan_jing: ['sunquan_jing_zhiheng'],
     huanggai: ['huanggai_kurou'],
@@ -48,7 +55,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     caimao: ['caimao_zuolian'],
     chengong: ['chengong_mingce'],
     ganning: ['ganning_qixi'],
-    ganning_jie: ['ganning_qixi'],
+    ganning_jie: ['ganning_jie_qixi'],
     xuhuang: ['xuhuang_duanliang'],
     daqiao: ['daqiao_guose'],
     dianwei_jie: ['dianwei_jie_qiangxi'],
@@ -101,8 +108,9 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     jiangwan_jing: ['jiangwan_jing_jincui'],
     liushan_jie: [],
     zhangzhaozhanghong_jie: ['zhangzhao_zhijian'],
-    dongzhuo: ['dongzhuo_jiuchi'],
+    dongzhuo: ['dongzhuo_jiuse'],
     pangtong: ['pangtong_lianhuan', 'pangtong_niepan'],
+    pangtong_sp: ['pangtong_sp_guolun'],
     yanliangwenchou_jie: ['yanliang_shuangxiong'],
     zhoufei_jie: [],
     bulianshi_jie: ['bulianshi_anxu'],
@@ -123,7 +131,6 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     caifuren_jie: ['caifuren_xianzhou'],
     simayi_jing: ['simayi_jing_jiaozhao', 'simayi_jing_jiaozhao_mod1', 'simayi_jing_jiaozhao_mod2'],
     taishici_jie: ['taishici_tianyi'],
-    chengpu_jie: ['chengpu_jie_lihuo'],
     sunxiu_jie: ['sunxiu_yanzhu'],
     zhuzhi_jie: ['zhuzhi_anguo'],
     zhangxiu: ['zhangxiu_xiongluan'],
@@ -157,6 +164,8 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     lukai: ['lukai_xuanzhu'],
     xizheng: ['xizheng_wenkan'],
     simayi_shen: ['simayi_shen_zhiheng'],
+    // 评荐的三个时机里，「出牌阶段」这一个没有引擎自动询问，只能靠按钮进——少登记就等于永远点不到
+    xushao: ['xushao_pingjian'],
     xushao_jie: ['xushao_jie_pingjian'],
     xuhuang_xing: ['xuhuang_xing_zhiyan'],
     zhongyao_zu: ['zhongyao_zu_chengqi'],
@@ -202,6 +211,46 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     ganning_sp: ['ganning_sp_qixi'],
     zhugejin_xing: ['zhugejin_xing_zunjian'],
     zhaoyun_shi: ['zhaoyun_shi_zhenyi'],
+    dengai_shan: ['dengai_shan_piqi'],
+    wangjun_shan: ['wangjun_shan_chengliu'],
+    zhenji_shan: ['zhenji_shan_chengxian'],
+    guozhao_shan: ['guozhao_shan_zunwei'],
+    // 闪张辽：两个势力技，按当前势力只显示其中一个（整兵=群，突围=魏）
+    zhangliao_shan: ['zhangliao_shan_zhengbing', 'zhangliao_shan_tuwei'],
+    // ── 主动技补齐：这些技能在 skill-use.ts 里已有直接入口，但按钮表一直没登记 ──
+    lusu_jie: ['lusu_jie_dimeng'],
+    ganning_shen: ['ganning_shen_poxi'],
+    jianyong: ['jianyong_qiaoshuo'],
+    liyan: ['liyan_duliang'],
+    yangyan: ['yangyan_xuanbei'],
+    feiyi: ['feiyi_yanru'],
+    sunquan_sp: ['sunquan_sp_zhiheng'],
+    lvmeng_sp: ['lvmeng_sp_jiejiang'],
+    dongbai: ['dongbai_lianzhu'],
+    liuzhang_mou: ['liuzhang_mou_renshan'],
+    xumu: ['xumu_xiaohuang', 'tiaoxin', 'xumu_yanjiao'],
+    zhangni: ['zhangni_juanwang'],
+    chengji: ['chengji_tousui'],
+    xiangchong: ['xiangchong_weilv'],
+    huban: ['huban_huiyun'],
+    wukuang: ['wukuang_lianzhu'],
+    // ── 第二批：受限/选项型主动技，按钮补齐（选项询问不再被前置锁死） ──
+    lvbu_shen: ['lvbu_shen_wuqian', 'lvbu_shen_shenfen'],
+    zhongyan_zu: ['zhongyan_zu_guangu'],
+    liuzan: ['liuzan_liji'],
+    lukang_shan: ['lukang_shan_zhuwei', 'lukang_shan_kuangjian'],
+    feishi: ['feishi_anzuo', 'feishi_zanhe'],
+    menghuo_mou: ['menghuo_mou_zaili'],
+    menghuo: ['menghuo_manwang'],
+    huangzhong_shan: ['huangzhong_shan_cuifeng', 'huangzhong_shan_dennan'],
+    // 势力技：群势力形态下由 kingdomOnly 自动隐藏，转成魏势力后才出按钮
+    zhanghe_shan: ['zhanghe_shan_xianzhu'],
+    // ── 第三批：有过引擎入口、界面却完全没有发起处的 5 条 ──
+    xuncan: ['xuncan_zhuoran'],
+    malun: ['malun_bianmei', 'malun_yingying'],
+    gaoding: ['gaoding_pantan'],
+    caoxing: ['caoxing_liushi'],
+    ruanyu: ['ruanyu_miaoxian'],
 }
 
 // ── 未在 generals.ts 中定义、由技能授予或作为附加动作的按钮 ──
@@ -252,9 +301,37 @@ export function ACTIVE_SKILLS_FOR(generalId: string): SkillDef[] {
             id, name: def.name, desc: def.description,
             requireAcquired: requireAcquired.has(id) || undefined,
             commanderOnly: def.commanderOnly,
+            kingdomOnly: def.kingdomOnly,
+            type: def.type,
         })
     }
     return [...fromDefs, ...(EXTRA_SKILL_ACTIONS[generalId] ?? [])]
+}
+
+/**
+ * 视角卡上「不只是按钮」的那部分技能：锁定 / 觉醒 / 限定 / 被动，以及被授予但不是主动技的技能。
+ *
+ * 作者的要求是「武将只要拥有技能就显示出来，不管能不能主动触发」——
+ * 所以主动技由 `ACTIVE_SKILLS_FOR` 变成按钮（点不了就灰），其余类型走这里变成只读标签，
+ * 名字前按类型挂角标（🔒 锁定 / ✨ 觉醒 / ⭐ 限定 / ◆ 被动）。失去的技能不列。
+ */
+export function panelSkillDefsOf(general: GeneralClientView): SkillDef[] {
+    // 已经画成按钮的（武将自带 + 被授予的主动技，含地主技「强易」）不再列出，否则同一技能出现两次
+    const buttonIds = new Set([
+        ...ACTIVE_SKILLS_FOR(general.generalId).map((s) => s.id),
+        ...acquiredSkillDefs(general).map((s) => s.id),
+    ])
+    const lost = new Set(general.lostSkills ?? [])
+    const out: SkillDef[] = []
+    const push = (id: string) => {
+        if (buttonIds.has(id) || lost.has(id) || out.some((s) => s.id === id)) return
+        const def = getSkillDefById(id)
+        if (!def) return
+        out.push({ id: def.id, name: def.name, desc: def.description, type: def.type, kingdomOnly: def.kingdomOnly })
+    }
+    for (const s of getGeneralById(general.generalId)?.skills ?? []) push(s.id)
+    for (const id of general.acquiredSkills ?? []) push(id)
+    return out
 }
 
 /** 被授予但不进按钮栏的技能：飞扬、跋扈是地主的地主技，由引擎自动询问/结算 */
@@ -268,7 +345,10 @@ export function acquiredSkillDefs(general: GeneralClientView): SkillDef[] {
     for (const id of general.acquiredSkills ?? []) {
         if (own.has(id) || HIDDEN_ACQUIRED_SKILLS.has(id)) continue
         const def = getSkillDefById(id)
-        if (!def || def.type !== SkillType.ACTIVE) continue
+        // 「出牌阶段自己点」的技能有两类：type=ACTIVE，以及 type 是限定/被动但 trigger=ACTIVE 的
+        // （乱武、陷阵、绝进…）。只认 type 会让评荐授予的这类技能拿到手却没有按钮，
+        // 玩家只能看着技能名干等——它们本来正是「该时机能发动」的那一批。
+        if (!def || !(def.type === SkillType.ACTIVE || def.trigger === SkillTrigger.ACTIVE)) continue
         out.push({ id: def.id, name: def.name, desc: def.description })
     }
     return out

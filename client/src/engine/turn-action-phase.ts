@@ -1,7 +1,7 @@
 /**
  * 出牌阶段入口：进入出牌阶段时的主动技询问（跋扈/裸衣/观微/…）与体力上限判定。
  *
- * 从 turn-manager.ts 搬出。依赖方向：本模块 → turn-judge-phase / turn-discard-phase，
+ * 依赖方向：本模块 → turn-judge-phase / turn-discard-phase，
  * 结算原语由 initTurnActionPhase 注入。
  */
 import {
@@ -14,24 +14,29 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from './game-state'
+import { yangjuDrawBonus } from './game-actions/machao-shan-skills'
 import { drawCards } from './deck'
 import { generalHasSkill as hasSkillById, skillKingdomAllowed } from './skill-state'
 import { getGeneralName } from './generals'
 import { maybeGuixiang } from './turn-judge-phase'
 import { enterDiscardPhaseOrSkip, maybeQiaobian, resolveNishouSwaps } from './turn-discard-phase'
 import { maybeKuangbiStart, maybeZhurongMouYalian } from './game-actions/wangyun-zu-skills'
+import { maybeBaojingExpire } from './game-actions/gongsunzan-mou-skills'
 import { maybeLiwanBiejunGive, resetZhenxianPhase } from './game-actions/sunquan-zhi-skills'
 import { maybeLuxunMouYujin } from './game-actions/luxun-mou-skills'
 import { maybeZhaoyunJieJiezhan } from './game-actions/zhaoyun-jie-skills'
 import { maybeWangchenAnranStart } from './game-actions/wangchen-zu-skills'
+import { maybeXiamingStart } from './game-actions/liubian-skills'
 import { maybeGuanyuSpWushengPhaseStart } from './game-actions/guanyu-sp-skills'
 import { maybeGuojiaMouTiandu } from './game-actions/guojia-mou-skills'
 import { maybeDangchenActionStart } from './game-actions/zhugeliang-sp-skills'
 import { maybeXingzuoStart } from './game-actions/ruanyu-skills'
+import { maybeYuxiZhibi } from './game-actions/treasures'
 import { isWithinDistanceOne } from './game-actions/base'
+import { maybeRestoreDuorui } from './game-actions/huanjie-skills'
 
-/** 独锋废除装备栏的顺序（武器/防具/+马/-马） */
-export const DUFENG_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE] as const
+/** 独锋废除装备栏的顺序（武器/防具/+马/-马/宝物） */
+export const DUFENG_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE] as const
 
 export interface TurnActionPhaseDeps {
     loseHp: typeof import('./game-actions/damage').loseHp
@@ -108,6 +113,8 @@ export function resetActionPhaseQuota(state: GameState, general: GeneralInstance
 }
 
 export function beginActionPhase(state: GameState, general: GeneralInstance): void {
+    // 保京（谋公孙瓒）：进入施放者的新出牌阶段，「直到此时」的攻击范围调整作废
+    maybeBaojingExpire(state, general)
     // 牙镰（谋祝融）：摸牌阶段结束时结算
     maybeZhurongMouYalian(state, general, 'draw')
     // 出牌阶段实例序号：同一回合的多个出牌阶段（殿军/贵相/观微）靠它区分「每阶段限一次」
@@ -146,6 +153,9 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
         addLog(state, `【${getGeneralName(general)}】可发动【放权】跳过出牌阶段`)
         return
     }
+    // 夺锐（神张辽）：被废除的装备栏在「你的下个出牌阶段开始」恢复。
+    // 钩子必须落在放权/神速这两个跳过判定之后：跳过的回合没有出牌阶段，不该恢复。
+    if (hasSkillById(general, 'zhangliao_shen_duorui')) maybeRestoreDuorui(state, general)
     // 善断（周处）：出牌阶段开始时分配攻击范围与【杀】次数上限
     if (maybeShanduanPhase(state, general, 'action')) return
     // 诱进（谋陆逊）：出牌阶段开始时，可与一名角色拼点
@@ -154,6 +164,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     if (maybeZhaoyunJieJiezhan(state, general)) return
     // 岸然（族王沈）：出牌阶段开始时
     if (maybeWangchenAnranStart(state, general)) return
+    // 辖命（刘辩）：出牌阶段开始时可交给一名其他角色一张手牌
+    if (maybeXiamingStart(state, general)) return
     // 武圣②（SP关羽）：出牌阶段开始时指定展示手牌的角色
     if (maybeGuanyuSpWushengPhaseStart(state, general)) return
     // 天妒（谋郭嘉）：出牌阶段开始时的转换技（阳：弃两张当普通锦囊；阴：判定）
@@ -197,6 +209,16 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
         addLog(state, `【${getGeneralName(general)}】的“橘”使其摸牌阶段多摸${bonus.length}张牌`)
     }
 
+    // 飏驹（闪马超）：摸牌阶段多摸 X 张（X = 与全场角色的最远距离）
+    if (state.turnPhase === TurnPhase.DRAW) {
+        const yjBonusCount = yangjuDrawBonus(state, general)
+        if (yjBonusCount > 0) {
+            const yjDrawn = drawCards(state, yjBonusCount)
+            general.hand.push(...yjDrawn)
+            addLog(state, `【${getGeneralName(general)}】【飏驹】按与全场角色的最远距离多摸${yjDrawn.length}张牌`)
+        }
+    }
+
     // 巧变（张郃）：出牌阶段入口询问是否弃一张手牌跳过出牌阶段
     if (maybeQiaobian(state, general, 'action')) return
 
@@ -210,6 +232,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     maybeDangchenActionStart(state, general)
     // 兴作（阮瑀）：出牌阶段开始时观看牌堆底三张，可用手牌替换
     maybeXingzuoStart(state, general)
+    // 玉玺（宝物，锁定）：出牌阶段开始时视为使用一张【知己知彼】（观看一名其他角色的手牌）
+    maybeYuxiZhibi(state, general)
 
     // 龙怒（神刘备·转换技，锁定）：出牌阶段开始时切换形态
     // 阳：失去1点体力并摸“已损失体力值”张牌，本阶段红色手牌当火【杀】且无距离限制
@@ -350,25 +374,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
         }
     }
 
-    // 突围（闪张辽）：魏势力技，出牌阶段开始时，可获得攻击范围内任意角色各一张牌
-    if (hasSkillById(general, 'zhangliao_shan_tuwei')
-        && skillKingdomAllowed(general, 'zhangliao_shan_tuwei')) {
-        const twTargets = state.generals.filter(g => g.alive && g !== general
-            && getAttackRange(general, g, state.generals).inRange
-            && (g.hand.length > 0 || Object.values(g.equip).some(Boolean) || g.judgeZone.length > 0))
-        if (twTargets.length > 0) {
-            state.pendingResponseQueue.push({
-                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: state.generals.indexOf(general),
-                context: {
-                    skillId: 'zhangliao_shan_tuwei',
-                    skillName: '突围',
-                    description: '获得攻击范围内任意角色各一张牌；回合结束时，其中本回合未受到伤害的角色各获得你一张牌',
-                },
-            })
-            addLog(state, `【${getGeneralName(general)}】可发动【突围】`)
-        }
-    }
+    // 突围（闪张辽）已改为出牌阶段主动技（见 zhangliao-shan-skills.ts），这里不再在阶段开始时询问
 
     // 雅俊②（崔琰）：出牌阶段开始时，可与一名其他角色拼点
     if (hasSkillById(general, 'cuiyan_yajun') && !general.cuiyanYajunUsedPhase) {

@@ -60,7 +60,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (data.action !== 'confirm' || !general.alive) return
-        const cardId = ctx.xianzhuCardId as string | undefined
+        const cardId = ctx.zhanghe_shan_xianzhu_use_cardId as string | undefined
         if (!cardId) return
         const discardIdx = state.discard.findIndex(c => c.id === cardId)
         if (discardIdx < 0) return

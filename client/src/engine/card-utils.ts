@@ -24,6 +24,9 @@ const CARD_DISPLAY: Record<string, string> = {
     eight_trigrams: '八卦阵', nioh_shield: '仁王盾',
     vine: '藤甲', silver_lion: '白银狮子',
     plus_horse: '+1马', minus_horse: '-1马',
+    // 宝物
+    muniu_liuma: '木牛流马', yuxi: '玉玺', dinglan_pearl: '定澜夜明珠',
+    liulong_canjia: '六龙骖驾', zhaogu_mirror: '照骨镜',
 }
 
 export function cardDisplayName(card: { name: string }): string {
@@ -36,13 +39,14 @@ export function cardNameOf(name: string): string {
 }
 
 export function suitSymbol(suit: CardSuit): string {
-    return { spade: '♠', heart: '♥', club: '♣', diamond: '♦' }[suit] ?? suit
+    return { spade: '♠', heart: '♥', club: '♣', diamond: '♦', none: '' }[suit] ?? suit
 }
 
-/** 花色符号表：日志与选项文案按花色下标取符号 */
+/** 花色符号表：日志与选项文案按花色下标取符号（无色为空串，只显示点数） */
 export const SUIT_SYMBOL: Record<string, string> = {
     [CardSuit.SPADE]: '♠', [CardSuit.HEART]: '♥',
     [CardSuit.CLUB]: '♣', [CardSuit.DIAMOND]: '♦',
+    [CardSuit.NONE]: '',
 }
 
 export function valueName(value: number): string {
@@ -57,6 +61,11 @@ export function isBlackCard(card: Pick<Card, 'suit'>): boolean {
 /** 红色花色（♥/♦）：火计、红颜、忠义等判定共用 */
 export function isRedCard(card: Pick<Card, 'suit'>): boolean {
     return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+}
+
+/** 无色（凭空视为使用的虚拟牌）：既不黑也不红，任何按颜色的判定都不成立 */
+export function isColorlessCard(card: Pick<Card, 'suit'>): boolean {
+    return card.suit === CardSuit.NONE
 }
 
 /** 实体【闪】 */
@@ -158,6 +167,9 @@ export function canUseJushouAsNegate(general: GeneralInstance): boolean {
 export function canRespondNegate(state: GameState, general: GeneralInstance): boolean {
     if (!general.alive) return false
     if (general.hand.some(c => canPlayAsNegate(general, c))) return true
+    // 辟奇（闪邓艾）：被授权的目标及相邻角色可用【闪】当【无懈可击】
+    if (state.negateWindow?.pibiSeats?.includes(state.generals.indexOf(general))
+        && general.hand.some(c => c.name === BasicCardName.DODGE)) return true
     return canUseQiongtu(state, general) || canUseChengqiAsNegate(general)
         || canUseJushouAsNegate(general)
 }

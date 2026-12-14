@@ -136,7 +136,7 @@ function setup() {
     const errAgain = handleUseSkill(s, HUMAN_PLAYER_ID,
         { skillId: 'dingfeng_jie_fenxun', targetIndices: [0] } as any)
     check('奋迅（界）：出牌阶段限一次',
-        !!errAgain && String((errAgain as any).error).includes('已使用过此技能'), errAgain)
+        !!errAgain && String((errAgain as any).error).includes('次数已用完'), errAgain)
 }
 
 // ── ⑤ 陷阵（界高顺）：拼点没赢的三个标记 ────────────────────

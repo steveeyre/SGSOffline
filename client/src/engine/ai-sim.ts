@@ -55,7 +55,7 @@ export type GeneralView = GameState['generals'][number]
 
 export type PlayAction =
     | { kind: 'card'; cardId: string; targetIndices: number[]; extra?: Record<string, unknown> }
-    | { kind: 'skill'; skillId: string; targetIndices?: number[]; cardIds?: string[] }
+    | { kind: 'skill'; skillId: string; targetIndices?: number[]; cardIds?: string[]; extra?: Record<string, unknown> }
 
 /** 搜索候选：一条可以直接执行并回放评分的出牌选项 */
 export interface CollectedPlayOption {
@@ -219,7 +219,15 @@ export function finishRespond(state: GameState, playerId: string, payload: Recor
     }
     // 兜底：响应未推进任何状态（引擎侧异常分支）时强制跳过该 pending，避免单机卡死
     if (pending && state.pendingResponseQueue[0] === pending && stateDigest(state) === before) {
-        console.warn('[local-ai] 响应未推进状态，强制跳过以避免卡死', { type: pending.type })
+        const ctx = pending.context as Record<string, unknown> | undefined
+        // 带上 skillId 与阶段：只报 type 时「哪一技能、在哪个阶段卡住」无从定位，
+        // 这条警告此前在 200 局竞技场里出现 24 次都没有线索。
+        console.warn('[local-ai] 响应未推进状态，强制跳过以避免卡死', {
+            type: pending.type,
+            skillId: ctx?.skillId,
+            phase: state.turnPhase,
+            payload,
+        })
         state.pendingResponseQueue.shift()
     }
     return true
@@ -336,7 +344,11 @@ export const ROLLOUT_SAMPLES = 6
 export const ROLLOUT_TIE_WINDOW = 6
 export const ROLLOUT_MAX_CANDIDATES = 3
 /** 价值先验只在规则分接近时改排序；胜率差达到阈值才换人 */
-export const VALUE_TIE_WINDOW = 6
+// 6 → 80（F-363 / F-364）：窗口 6 只覆盖约 0.3 个出牌决策/局，先验几乎没机会说话。
+// 扫描口径：同一基线、每档 2400 局、候选只挂处理组。窗口 40 曾使 5595 局合并 51.73%（p≈0.010）；
+// 再把 80 与 40 对打，两批 4796 局合并 **52.84%**（p≈8.6e-5，Elo +19.7）；20 与 160 都回到 50% 附近。
+// 结论：80 是当前最优点，160 已经不涨（更多候选只带来更多噪声）。
+export const VALUE_TIE_WINDOW = 80
 export const VALUE_MAX_CANDIDATES = 3
 export const VALUE_SWAP_MARGIN = 0.002
 /**
@@ -426,9 +438,19 @@ function advanceRollout(state: GameState, maxPlies: number): void {
 }
 
 export function applyPlayAction(state: GameState, playerId: string, action: PlayAction): boolean {
+    // 方向类锦囊（桃园 / 五谷）的结算方向依赖「执行时」的存活顺序。
+    // 离线重放只能存静态动作，所以 extra.direction 允许写成 'auto'，
+    // 在这里按当时的局面求值——与规则层 run 闭包里的 pickDirection 同一时点、同一口径。
+    // 不带 'auto' 的动作行为不变。
+    let extra = action.extra
+    if (extra && extra.direction === 'auto') {
+        // 用 activeGeneralIndex 而不是按 playerId 找：三军模式一个玩家控制三名武将，
+        // findIndex 会拿到这一方的第一名，方向就从错的人算起。
+        extra = { ...extra, direction: pickDirection(state, state.activeGeneralIndex, true) }
+    }
     if (action.kind === 'card') {
         const info = cardUseInfo(state, playerId, action.cardId)
-        const recastingAction = (action.extra as Record<string, unknown> | undefined)?.recast === true
+        const recastingAction = (extra as Record<string, unknown> | undefined)?.recast === true
         if (!info.usable && !info.responseOnly && !recastingAction) return false
         if (!recastingAction && info.targets.length > 0 && (action.targetIndices ?? []).length === 0) return false
     }
@@ -436,12 +458,13 @@ export function applyPlayAction(state: GameState, playerId: string, action: Play
         ? deps.handleUseCard(state, playerId, {
             cardId: action.cardId,
             targetIndices: action.targetIndices,
-            extra: action.extra,
+            extra,
         })
         : deps.handleUseSkill(state, playerId, {
             skillId: action.skillId,
             targetIndices: action.targetIndices,
             cardIds: action.cardIds,
+            extra,
         })
     return !(result && 'error' in result)
 }

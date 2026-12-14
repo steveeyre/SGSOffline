@@ -343,6 +343,39 @@ console.log('[乱斗池调整：关银屏 / 刘禅 / 蒋琬-竞 / 马良]')
     check('尽瘁：与目标交换位置', !(jcRes as any)?.error && s.generals[0] === jw,
         `${JSON.stringify(jcRes)}/${s.generals[0]?.generalId}`)
     check('尽瘁：失去X点体力（3-1=2）', jw.hp === 1, jw.hp)
+    const jcAgain = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'jiangwan_jing_jincui', targetIndices: [4] } as any)
+    check('尽瘁：限定技只能发动一次', !!(jcAgain && 'error' in jcAgain), jcAgain)
+}
+
+{
+    // 尽瘁：X = 当前体力 - 本局生息次数，减到 0 以下按 0 算（不掉体力）
+    const s = build(['jiangwan_jing', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 887)
+    const jw = s.generals[3]
+    s.turnSerial = 126
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    jw.hp = 1
+    jw.jiangwan_jing_shengxi_count = 3
+    const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'jiangwan_jing_jincui', targetIndices: [0] } as any)
+    check('尽瘁：体力减生息次数为负时不掉体力', !(res && 'error' in res) && jw.hp === 1, `${JSON.stringify(res)}/${jw.hp}`)
+}
+
+{
+    // 尽瘁：统率三军模式中，换位不改变行动顺序（roundState 的行动顺序指向的人不变）
+    const s: any = build(['jiangwan_jing', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 888)
+    const jw = s.generals[3]
+    s.turnSerial = 127
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.roundState = { firstMoverFlankOrder: [0, 3, 4], secondMoverFlankOrder: [1, 2, 5] }
+    const orderBefore = [...s.roundState.firstMoverFlankOrder]
+    const seatsBefore = orderBefore.map((i: number) => s.generals[i].generalId)
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'jiangwan_jing_jincui', targetIndices: [0] } as any)
+    // 交换后按下标取出的人：swapSeats 重映射过 order，行动顺序里的人员应保持原样
+    const seatsAfter = s.roundState.firstMoverFlankOrder.map((i: number) => s.generals[i].generalId)
+    check('尽瘁：统率三军换位不改变行动顺序', seatsBefore.join(',') === seatsAfter.join(','),
+        `${seatsBefore} -> ${seatsAfter}`)
+    check('尽瘁：统率三军换位后座次确实换了', s.generals[0] === jw, s.generals[0]?.generalId)
 }
 
 {
@@ -1172,6 +1205,59 @@ console.log('[族吴苋 / 族荀采 / 族荀谌]')
     check('烈誓：本阶段不限次，可再次发动',
         !(first as any)?.error && !(second as any)?.error && !!findPending(s, 'xuncai_zu_lieshi'),
         `${JSON.stringify(first)} ${JSON.stringify(second)} ${queue(s)}`)
+}
+
+{
+    // 烈誓④：目标手里没有【闪】/【杀】时，这两项照样列出来、只置灰（不再整项藏掉）
+    const setup = (seed: number, targetHand: any[]) => {
+        const s = build(['xuncai_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], seed)
+        const xc = s.generals[3]
+        s.turnSerial = 240
+        s.activeGeneralIndex = 3
+        s.turnPhase = TurnPhase.ACTION
+        s.pendingResponseQueue = []
+        xc.hand = [card('lx0', BasicCardName.DODGE, CardSuit.HEART, 2)]
+        s.generals[0].hand = targetHand
+        handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xuncai_zu_lieshi' } as any)
+        // 使用者先废除判定区，剩余两项为「弃置所有【闪】」「弃置所有【杀】」
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'lieshi_judge' } as any)
+        return s
+    }
+    {
+        const s = setup(951, [])
+        handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+        check('烈誓：目标既无【闪】也无【杀】时不开选项询问（没有一项点得动）',
+            !findPending(s, 'xuncai_zu_lieshi_choice'), queue(s))
+    }
+    {
+        const s = setup(952, [card('lx-f', BasicCardName.DODGE, CardSuit.DIAMOND, 5)])
+        handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+        const lxChoice = findPending(s, 'xuncai_zu_lieshi_choice')
+        const lxOpts = (pendingCtx(lxChoice).options as any[] ?? [])
+        const dod = lxOpts.find(o => o.action === 'lieshi_dodge')
+        const sla = lxOpts.find(o => o.action === 'lieshi_slash')
+        check('烈誓：目标只有【闪】时「弃置所有【杀】」仍列出但置灰',
+            !!lxChoice && !!dod && !dod.disabled && !!sla?.disabled && !!sla?.disabledReason,
+            `${lxOpts.map(o => `${o.action}${o.disabled ? '(灰)' : ''}`)}`)
+    }
+    {
+        // 使用者自己那三项：手里只有【闪】，自己选「弃置所有【杀】」同样只置灰
+        const s = build(['xuncai_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 953)
+        const xc = s.generals[3]
+        s.turnSerial = 241
+        s.activeGeneralIndex = 3
+        s.turnPhase = TurnPhase.ACTION
+        s.pendingResponseQueue = []
+        xc.hand = [card('lx5', BasicCardName.DODGE, CardSuit.HEART, 4)]
+        handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xuncai_zu_lieshi' } as any)
+        const ownOpts = (pendingCtx(findPending(s, 'xuncai_zu_lieshi')).options as any[] ?? [])
+        const ownDodge = ownOpts.find(o => o.action === 'lieshi_dodge')
+        const ownSlash = ownOpts.find(o => o.action === 'lieshi_slash')
+        check('烈誓：自己手里没有【杀】时「弃置所有【杀】」仍列出但置灰',
+            ownOpts.length === 3 && !!ownDodge && !ownDodge.disabled
+            && !!ownSlash?.disabled && !!ownSlash?.disabledReason,
+            ownOpts.map(o => `${o.action}${o.disabled ? '(灰)' : ''}`))
+    }
 }
 
 {
@@ -2078,8 +2164,8 @@ console.log('[吕范 / 孙邵 / 吾彦 AI]')
     s.pendingResponseQueue = [{
         type: ResponseType.SKILL_ACTIVATE_CONFIRM, targetGeneralIndex: 1,
         context: {
-            skillId: 'wuyan_lanjiang_ask', skillName: '澜疆', lanjiangOwnerIndex: 0,
-            wuyan_lanjiang_asked: [], lanjiangEligible: [0, 1, 2], wuyan_lanjiang_yesCount: 0,
+            skillId: 'wuyan_lanjiang_ask', skillName: '澜疆', wuyan_lanjiang_ownerIndex: 0,
+            wuyan_lanjiang_asked: [], wuyan_lanjiang_eligible: [0, 1, 2], wuyan_lanjiang_yesCount: 0,
         },
     }]
     aiRespond(s, AI_PLAYER_ID)

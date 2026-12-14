@@ -27,7 +27,7 @@ registerDamageAftershock('afterDamageAliveCard', 10, ({ state, attacker, target,
             skillId: 'zhanghe_shan_xianzhu_use',
             skillName: '先著',
             description: `是否使用本次弃置的${cardFullName(xzCard)}（对${getGeneralName(target)}）`,
-            xianzhuCardId: xzCard.id,
+            zhanghe_shan_xianzhu_use_cardId: xzCard.id,
             targetIndex: state.generals.indexOf(target),
         },
     })

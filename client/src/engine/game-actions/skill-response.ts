@@ -170,43 +170,6 @@ export function respondLisuKuizhuDamage(
 }
 
 
-/** 飘零：选择获得判定牌的角色 */
-export const respondPiaolingTarget: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const chosenIdx = data.targetIndex as number | undefined
-    state.pendingResponseQueue.shift()
-    const card = ctx.xiaoqiao_jie_piaoling_card as Card | undefined
-    const chosen = chosenIdx !== undefined ? state.generals[chosenIdx] : undefined
-    if (!card || !chosen?.alive) {
-        advanceTurnGuarded(state)
-        return
-    }
-    chosen.hand.push(card)
-    addLog(state, `【${getGeneralName(general)}】【飘零】将${cardFullName(card)}交给【${getGeneralName(chosen)}】`)
-    if (chosen === general && general.hand.length + Object.values(general.equip).filter(Boolean).length > 0) {
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_PICK_CARD,
-            targetGeneralIndex: state.generals.indexOf(general),
-            context: {
-                skillId: 'xiaoqiao_jie_piaoling',
-                skillName: '飘零',
-                description: '判定牌交给了自己：弃置一张牌',
-                count: 1,
-                minCount: 1,
-                mode: 'discard',
-                allowEquip: true,
-                candidateCardIds: [
-                    ...general.hand.map(c => c.id),
-                    ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
-                ],
-            },
-        })
-        return
-    }
-    advanceTurnGuarded(state)
-}
-
-
 /** 眩惑（界法正）：受牌角色可选的选项（视为使用【杀】/【决斗】，或交出所有手牌） */
 function jieXuanhuoOptions(
     state: GameState,
@@ -303,7 +266,7 @@ export function respondMingfangShow(
     state.pendingResponseQueue.shift()
     const live = (general.mingfangCardIds ?? []).filter(id => general.hand.some(c => c.id === id))
     general.mingfangCardIds = [...new Set([...live, shown.id])]
-    general.mingfangBy = ctx.mingfangOwnerIndex as number | undefined
+    general.mingfangBy = ctx.jianggan_mou_mingfang_ownerIndex as number | undefined
     general.revealedCardIds = [...new Set([...(general.revealedCardIds ?? []), shown.id])]
     addLog(state, `【${getGeneralName(general)}】因【明访】展示${cardFullName(shown)}，此牌在其手牌中时其受到的伤害+1`)
 }
@@ -569,10 +532,10 @@ export const respondPangtongLianhuan: ResponseHandler = (state, general, pending
 export const respondWuyanLanjiangAsk: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const ownerIdx = ctx.lanjiangOwnerIndex as number
+    const ownerIdx = ctx.wuyan_lanjiang_ownerIndex as number
     const owner = state.generals[ownerIdx]
     const asked = ((ctx.wuyan_lanjiang_asked as number[] | undefined) ?? []).slice()
-    const eligible = ((ctx.lanjiangEligible as number[] | undefined) ?? []).slice()
+    const eligible = ((ctx.wuyan_lanjiang_eligible as number[] | undefined) ?? []).slice()
     const yes = (ctx.wuyan_lanjiang_yesCount as number) ?? 0
     let next = yes
     if (data.action === 'confirm' && owner?.alive) {
@@ -589,9 +552,9 @@ export const respondWuyanLanjiangDamage: ResponseHandler = (state, general, pend
     const ctx = pendingCtx(pending)
     const chosenIdx = data.targetIndex as number | undefined
     state.pendingResponseQueue.shift()
-    const ownerIdx = ctx.lanjiangOwnerIndex as number
+    const ownerIdx = ctx.wuyan_lanjiang_ownerIndex as number
     const owner = state.generals[ownerIdx]
-    const eligible = ((ctx.lanjiangEligible as number[] | undefined) ?? []).slice()
+    const eligible = ((ctx.wuyan_lanjiang_eligible as number[] | undefined) ?? []).slice()
     const yes = (ctx.wuyan_lanjiang_yesCount as number) ?? 1
     const chosen = typeof chosenIdx === 'number' ? state.generals[chosenIdx] : undefined
     if (data.action !== 'decline' && chosen?.alive && owner?.alive) {
@@ -606,8 +569,8 @@ export const respondWuyanLanjiangDamage: ResponseHandler = (state, general, pend
             context: {
                 autoExecute: true,
                 skillId: 'wuyan_lanjiang_resume',
-                lanjiangOwnerIndex: ownerIdx,
-                lanjiangEligible: eligible,
+                wuyan_lanjiang_ownerIndex: ownerIdx,
+                wuyan_lanjiang_eligible: eligible,
                 wuyan_lanjiang_yesCount: yes,
             },
         })
@@ -634,7 +597,7 @@ export const respondWuyanLanjiangDraw: ResponseHandler = (state, general, pendin
 export const respondJueTuTarget: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(ctx.juetuOwnerIndex as number | undefined)
+    const owner = state.generals[(ctx.yangzhong_zu_juetu_ownerIndex as number | undefined)
         ?? state.generals.indexOf(general)]
     if (!owner?.alive) return
     const victimIdx = data.targetIndex as number | undefined
@@ -650,7 +613,7 @@ export const respondJueTuTarget: ResponseHandler = (state, general, pending, dat
             skillId: 'yangzhong_zu_juetu_discard', skillName: '绝途',
             mode: 'discard', count: 1,
             candidateCardIds: victim.hand.map(c => c.id),
-            juetuOwnerIndex: state.generals.indexOf(owner),
+            yangzhong_zu_juetu_ownerIndex: state.generals.indexOf(owner),
             description: '绝途：请弃置一张手牌',
         },
     })
@@ -697,7 +660,7 @@ export function lipanBackfireNext(state: GameState, xIdx: number, seats: number[
                 skillId: 'xuyou_sp_lipan_backfire', skillName: '离叛',
                 description: `将一张牌当【决斗】对【${getGeneralName(xuyou)}】使用`,
                 count: 1, mode: 'discard', candidateCardIds: pool, allowEquip: true,
-                lipanXuyouIndex: xIdx,
+                xuyou_sp_lipan_backfire_index: xIdx,
                 xuyou_sp_lipan_candidates: seats.slice(i + 1),
             },
         })
@@ -722,7 +685,7 @@ function scheduleLipanFinish(state: GameState, xIdx: number): void {
 
 export const respondLipanBackfire: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const xIdx = ctx.lipanXuyouIndex as number | undefined
+    const xIdx = ctx.xuyou_sp_lipan_backfire_index as number | undefined
     const rest = (ctx.xuyou_sp_lipan_candidates as number[] | undefined) ?? []
     if (xIdx === undefined) {
         state.pendingResponseQueue.shift()
@@ -753,38 +716,50 @@ export const respondLipanBackfire: ResponseHandler = (state, general, pending, d
 
 
 // ─────────────────────────────────────────────────────────────
-// 刺【杀】：被【闪】抵消后须弃一张手牌，否则仍造成伤害
+// 刺【杀】：被【闪】抵消后须弃一张手牌；弃不出来则那张【闪】无效，仍造成伤害
 // ─────────────────────────────────────────────────────────────
+
+/**
+ * 刺【杀】没被【闪】抵消：按杀伤结算。
+ *
+ * 三个来路共用这一份：目标手里一张牌都没有（闪无效）、弃牌环节失败、以及**不能**再响应
+ * 之后的任何【闪】询问（requiredDodges 多闪需求下不回头再问）。
+ */
+export function applyStabSlashHit(
+    state: GameState,
+    targetGeneral: GeneralInstance,
+    attackerIdx: number | undefined,
+    card: Card | undefined,
+): void {
+    const attacker = attackerIdx === undefined ? undefined : state.generals[attackerIdx]
+    if (!attacker?.alive || !targetGeneral.alive) return
+    maybeShize(state, attacker)
+    const dmg = calcKillDamage(state, attacker, targetGeneral, card)
+    dealDamage(state, attacker, targetGeneral, dmg, card?.id,
+        slashDamageOpts(attacker, card, state.weaponEnhance === true))
+    noteSlashTargetResolved(state, card)
+}
 
 export const respondStabDiscard: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
-    const action = data.action as string | undefined
     const id = (data.cardIds?.[0]) ?? (data.cardId as string | undefined)
-    if (action !== 'decline' && (!id || id === 'decline')) return { error: '请选择一张手牌' }
-    if (action !== 'decline' && id && !general.hand.some(c => c.id === id)) return { error: '手牌中没有此牌' }
+    // 牌面是「其弃置一张手牌」——没有「可以」，所以不提供放弃分支：
+    // 手里有牌就必须弃，弃不出来（手里本来就没有）才轮到「此【闪】无效」
+    if (!id || id === 'decline') return { error: '刺【杀】：须弃置一张手牌' }
+    if (!general.hand.some(c => c.id === id)) return { error: '手牌中没有此牌' }
     state.pendingResponseQueue.shift()
-    if (action !== 'decline' && id) {
-        const removed = removeCardFromHandOrEquip(state, general, id)
-        if (!('error' in removed)) {
-            // 弃牌抵消刺【杀】：这张【杀】对该目标的结算到此结束。
-            // 之前这里直接 return，没有走 noteSlashTargetResolved，导致誓仇 / 谋溃 / 流兵
-            // 以及 SP华佗的【灭害】都等不到“所有目标结算完毕”的时机。
-            noteSlashTargetResolved(state, ctx.attackCard as Card | undefined)
-            return
-        }
+    const removed = removeCardFromHandOrEquip(state, general, id)
+    if (!('error' in removed)) {
+        // 弃牌抵消刺【杀】：这张【杀】对该目标的结算到此结束。
+        // 之前这里直接 return，没有走 noteSlashTargetResolved，导致誓仇 / 谋溃 / 流兵
+        // 以及 SP华佗的【灭害】都等不到“所有目标结算完毕”的时机。
+        noteSlashTargetResolved(state, ctx.attackCard as Card | undefined)
+        return
     }
-    // 未弃牌：刺【杀】依然造成伤害
-    const attackerIdx = ctx.stabAttackerIndex as number | undefined
-    const attacker = attackerIdx === undefined ? undefined : state.generals[attackerIdx]
-    const card = ctx.attackCard as Card | undefined
-    if (attacker?.alive && general.alive) {
-        addLog(state, `【${getGeneralName(general)}】未弃牌，刺【杀】依然造成伤害`)
-        maybeShize(state, attacker)
-        const dmg = calcKillDamage(state, attacker, general, card)
-        dealDamage(state, attacker, general, dmg, card?.id,
-            slashDamageOpts(attacker, card, state.weaponEnhance === true))
-        noteSlashTargetResolved(state, card)
-    }
+    // 弃牌失败（牌在询问后消失）：同样按未弃牌结算
+    addLog(state, `【${getGeneralName(general)}】未弃牌，刺【杀】依然造成伤害`)
+    applyStabSlashHit(state, general, ctx.stab_discard_attackerIndex as number | undefined,
+        ctx.attackCard as Card | undefined)
 }
 
 
@@ -797,7 +772,8 @@ export function respondDaoshuSuit(
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     const action = data.action
-    const suits = Object.values(CardSuit) as string[]
+    // 只允许四种实体花色：无色（CardSuit.NONE）只属于虚拟牌，牌堆里没有，选了必然摸空
+    const suits = [CardSuit.SPADE, CardSuit.HEART, CardSuit.CLUB, CardSuit.DIAMOND] as string[]
     if (!action || !suits.includes(action)) return { error: '请选择一种花色' }
     state.pendingResponseQueue.shift()
     state.pendingResponseQueue.push({
@@ -808,7 +784,7 @@ export function respondDaoshuSuit(
             skillName: '盗书',
             description: `已选择${suitSymbol(action as CardSuit)}：获得一名其他角色的一张手牌`,
             candidateIndices: (ctx.jianggan_daoshu_candidates as number[] | undefined) ?? [],
-            daoshuSuit: action as CardSuit,
+            jianggan_daoshu_target_suit: action as CardSuit,
             jianggan_daoshu_phaseKey: ctx.jianggan_daoshu_phaseKey as string | undefined,
         },
     })
@@ -820,8 +796,8 @@ export const respondTongxieSlash: ResponseHandler = (state, general, pending, da
     const targetIdx = ctx.killTargetIndex as number
     const target = state.generals[targetIdx]
     const queue = {
-        tongxieCandidates: ctx.tongxieCandidates as number[] | undefined,
-        tongxieCandidatePos: ctx.tongxieCandidatePos as number | undefined,
+        zhaoyan_tongxie_candidates: ctx.zhaoyan_tongxie_candidates as number[] | undefined,
+        zhaoyan_tongxie_candidatePos: ctx.zhaoyan_tongxie_candidatePos as number | undefined,
         killTargetIndex: targetIdx,
         userIndex: ctx.userIndex as number,
     }
@@ -909,7 +885,11 @@ export const respondWankangSlash: ResponseHandler = (state, general, pending, da
         if (target?.alive && (general.wankangMarks ?? 0) > 0) {
             general.wankangMarks = (general.wankangMarks ?? 0) - 1
             addLog(state, `【${getGeneralName(general)}】【顽抗】对【${getGeneralName(target)}】使用【杀】，移去一个“抗”（剩${general.wankangMarks}）`)
-            const result = useVirtualSlash(state, general, idx, { label: '（顽抗）' })
+            const result = useVirtualSlash(state, general, idx, {
+                // 原文「对本回合对你造成伤害的角色使用任意张【杀】」：点名目标即无距离、不计次数
+                // （张数由“抗”自己约束，不吃出牌阶段那一次）
+                noRange: true, noLimit: true, label: '（顽抗）',
+            })
             if (result && 'error' in result) {
                 general.wankangMarks = (general.wankangMarks ?? 0) + 1
                 addLog(state, `【${getGeneralName(general)}】【顽抗】无法对【${getGeneralName(target)}】使用【杀】`)

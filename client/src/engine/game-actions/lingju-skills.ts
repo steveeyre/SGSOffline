@@ -63,14 +63,29 @@ function jieyuanOptions(
     if (general.jieyuanMode && general.jieyuanMode !== slot) return []
     const doubled = !!general.jieyuanMode
     const color = slot === 'atk' ? '黑色' : '红色'
-    const options: { action: string; label: string }[] = []
+    const options: { action: string; label: string; disabled?: boolean; disabledReason?: string }[] = []
+    // 付不出的项（牌堆没有对应颜色的牌 / 手里没有该颜色牌）仍列出来、只置灰
     if (state.deck.some(c => isJieyuanCard(c, slot))) {
         options.push({ action: 'gain', label: `获得牌堆中${doubled ? '两' : '一'}张${color}牌` })
+    } else {
+        options.push({
+            action: 'gain',
+            label: `获得牌堆中${doubled ? '两' : '一'}张${color}牌`,
+            disabled: true,
+            disabledReason: `牌堆里没有${color}牌`,
+        })
     }
     if (general.hand.some(c => isJieyuanCard(c, slot))) {
         options.push({
             action: 'discard',
             label: `弃置一张${color}牌，令此伤害${slot === 'atk' ? '+' : '-'}${doubled ? 2 : 1}`,
+        })
+    } else {
+        options.push({
+            action: 'discard',
+            label: `弃置一张${color}牌，令此伤害${slot === 'atk' ? '+' : '-'}${doubled ? 2 : 1}`,
+            disabled: true,
+            disabledReason: `你没有${color}牌，无法支付`,
         })
     }
     if (!general.jieyuanMode) {
@@ -79,7 +94,8 @@ function jieyuanOptions(
             label: `背水：删除${slot === 'atk' ? '受到伤害' : '造成伤害'}时的效果，令竭缘改为数值翻倍`,
         })
     }
-    if (options.length === 0) return []
+    // 一项都点得动时才发询问；全置灰等于只给「不发动」，不如不问
+    if (!options.some(o => !o.disabled)) return []
     options.push({ action: 'decline', label: '不发动' })
     return options
 }

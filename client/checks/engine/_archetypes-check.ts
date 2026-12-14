@@ -23,21 +23,22 @@ import {
     generalsOfArchetype,
     generalsWithTag,
 } from '../../src/engine/general-archetypes'
+import { derivedRolesOf, GENERAL_ROLES } from '../../src/engine/general-meta'
 
 /** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
     特殊: 5,
-    辅助: 75,
-    牌差: 98,
-    菜刀: 77,
-    直伤: 45,
-    控制: 73,
-    防御: 39,
-    回复: 12,
+    辅助: 76,
+    牌差: 105,
+    菜刀: 80,
+    直伤: 48,
+    控制: 78,
+    防御: 44,
+    回复: 13,
 }
 
 /** 已登记副标签的武将数与副标签总数，增减副标签时同步改这里 */
-const EXPECTED_TAGS = { generals: 88, tags: 132 }
+const EXPECTED_TAGS = { generals: 95, tags: 139 }
 
 /**
  * 主分类指纹：按列表顺序把 `id|大类|子流派` 拼起来做 FNV-1a。
@@ -46,7 +47,7 @@ const EXPECTED_TAGS = { generals: 88, tags: 132 }
  * 主分类 / 顺序变动后按新表重算此常量：增删武将、改主分类或改武将 id 都会让它变，
  * 具体是哪一次变的不写在源码里，看 git log。
  */
-const PRIMARY_FINGERPRINT = 'c314093e'
+const PRIMARY_FINGERPRINT = '25e4833e'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
@@ -120,7 +121,7 @@ const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
     wanghun_zu: ['给牌'],
     tianfeng_shi: ['牌差/拆牌', '牌差/爆发式牌差'],
     xizhicai_mou: ['卖血', '牌差/拆牌'],
-    guanping: ['需【杀】'],
+    guanping_jie: ['需【杀】'],
     lisu: ['给牌', '防御/肉盾', '失去体力'],
     liushan_jie: ['防御/肉盾'],
     panjun: ['3血无防'],
@@ -180,6 +181,14 @@ const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
     sunziliufang: ['额外摸牌'],
     liuzan: ['直伤/技能直伤'],
     gongsunyuan_jie: ['卖血'],
+    // 闪系列 / 谋刘璋：随武将一起落地，口径与 general-archetypes.ts 的登记逐条对齐
+    huangzhong_shan: ['收割残血'],
+    liubei_shan: ['给牌'],
+    simayi_shan: ['额外摸牌'],
+    zhangjiao_shan: ['卖血'],
+    lukang_shan: ['拆装备'],
+    dengai_shan: ['拆装备'],
+    liuzhang_mou: ['给牌'],
 }
 
 function fnv1a(text: string): string {
@@ -194,7 +203,7 @@ function fnv1a(text: string): string {
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 424', GENERAL_ARCHETYPE_LIST.length === 424, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 449', GENERAL_ARCHETYPE_LIST.length === 449, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))
@@ -321,7 +330,18 @@ const uncovered = [...generalIds].filter((id) => archetypeOf(id) === undefined)
 console.log(`\n副标签覆盖 ${taggedRows.length} 名武将 / ${tagValues.length} 个标签`)
 console.log(`未纳入分类的武将：${uncovered.length} 名（如需归类，在对应流派下补一行）`)
 
+// 定位表（GENERAL_ROLES）只写例外：与流派派生值完全一致的条目属于冗余，规则见
+// docs/design/data-general-calibration.md「定位与流派」。
+const redundantRoles = Object.entries(GENERAL_ROLES)
+    .filter(([id, roles]) => {
+        const derived = derivedRolesOf(id)
+        return derived !== undefined && derived.length === roles.length && derived.every((r, i) => r === roles[i])
+    })
+    .map(([id]) => id)
+check('定位表不写与流派派生一致的条目', redundantRoles.length === 0, redundantRoles)
+
 finishChecks('武将流派检查')
+
 
 
 

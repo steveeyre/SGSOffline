@@ -1,0 +1,334 @@
+import type { DockCtx } from '../context'
+import { Card, CardSuit, BasicCardName, ResponseType } from 'sgsoffline-shared'
+import { emit } from '../../../../actions'
+import { getGeneralById } from '../../../../engine/generals'
+import { pendingCtx } from '../../../../engine/pending-context'
+import { HANDLED_RESPONSE_TYPES } from './handled-types'
+import { generalIdHasSkill } from '../../../../engine/skill-state'
+/** 从 GamePage 的 action-dock 搬出。 通用响应：出牌/放弃（排除所有专属类型） */
+export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
+    const dock = page
+    // 兜底：只接管「还没有专属块」的询问类型（清单见 handled-types.ts，原来这里是 46 行 !== 判断）
+    if (!(dock.myPendingResponse && dock.isViewingResponding
+        && !(dock.pendingResponse && HANDLED_RESPONSE_TYPES.has(dock.pendingResponse.type)))) return null
+    return (
+    <>
+    {/* 八卦阵按钮 + 倾国按钮：在 DODGE / AOE_DODGE 响应中 */}
+    {(dock.pendingResponse?.type === ResponseType.DODGE || dock.pendingResponse?.type === ResponseType.AOE_DODGE) && (() => {
+        const rGeneral = dock.gameState.generals[dock.pendingResponse.targetGeneralIndex]
+        const baguaCtx = pendingCtx(dock.pendingResponse)
+        // 一张【杀】要两张【闪】时，判红后（dodgesReceived+1）还能再判；判黑则本次需求不能再判
+        const baguaUsed = !!baguaCtx.eightTrigramsUsed
+            && (baguaCtx.eightTrigramsJudgedFor ?? -1) === (baguaCtx.dodgesReceived ?? 0)
+        const hasBazhen = !!rGeneral && !rGeneral.equip?.armor
+            && generalIdHasSkill(rGeneral.generalId, 'wolong_bazhen')
+        const hasEightTrigrams = (rGeneral?.equip?.armor?.name === 'eight_trigrams' || hasBazhen) && !baguaUsed
+        const hasQingguo = rGeneral?.generalId === 'zhenji'
+        const hasAocai = (rGeneral?.generalId === 'zhugeke'
+            || rGeneral?.generalId === 'zhugeke_jie')
+            && dock.gameState.activeGeneralIndex !== dock.pendingResponse.targetGeneralIndex
+        const hasHuomo = rGeneral?.generalId === 'zhongyao'
+        const hasXuanzhu = generalIdHasSkill(rGeneral?.generalId ?? '', 'lukai_xuanzhu')
+            && rGeneral?.xuanzhuYang !== false && !rGeneral?.xuanzhuUsed
+            && !(dock.pendingResponse?.type === ResponseType.DODGE
+                && !!pendingCtx(dock.pendingResponse).unavoidable)
+        const hasShifei = rGeneral?.generalId === 'guotu_jie'
+            && !pendingCtx(dock.pendingResponse).guotu_jie_shifei_tried
+        const hasZhenyu = generalIdHasSkill(rGeneral?.generalId ?? '', 'zhuran_mou_zhenyu')
+            && rGeneral?.zhenyuDisabled !== true
+            && dock.gameState.generals.some(g => g.alive && !g.chained)
+        const hasWeijing =generalIdHasSkill(rGeneral?.generalId ?? '', 'luzhi_weijing')
+        const hasXianwan =generalIdHasSkill(rGeneral?.generalId ?? '', 'yangyan_xianwan')
+        const hasXiaofan = generalIdHasSkill(rGeneral?.generalId ?? '', 'pengyang_xiaofan')
+            && rGeneral?.xiaofanDisabledTurn !== dock.gameState.turnSerial
+        const xiaofanBlocked = dock.pendingResponse?.type === ResponseType.DODGE
+            && !!pendingCtx(dock.pendingResponse).unavoidable
+        const hasLonghun =generalIdHasSkill(rGeneral?.generalId ?? '', 'zhaoyun_shen_longhun')
+        // 龙胆（赵云 / SP赵云 / 界赵云）：手牌里的【杀】可以当【闪】打出。
+        // 引擎早就认这张牌（isCardUsableAsDodge），但界面上没人会想到去点一张【杀】，
+        // 所以这里给一个会呼吸的按钮：点它就用已选中的、或手里最靠前的一张【杀】应答。
+        const hasLongdan =generalIdHasSkill(rGeneral?.generalId ?? '', 'zhaoyun_longdan')
+            || (rGeneral?.acquiredSkills ?? []).includes('zhaoyun_longdan')
+        const longdanSlashIds = (hasLongdan ? (rGeneral?.hand ?? []) : [])
+            .filter(c => c.name === BasicCardName.ATTACK)
+            .map(c => c.id)
+        const longdanPick = dock.selectedCardIds.find(id => longdanSlashIds.includes(id))
+            ?? longdanSlashIds[0]
+        return (
+            <>
+                {longdanPick && (
+                    <button className="btn btn-skill btn-convert-hint"
+                        title="手牌里的【杀】可以当【闪】打出（龙胆）"
+                        onClick={() => emit.respond({ cardId: longdanPick })}>
+                        龙胆（【杀】当【闪】）
+                    </button>
+                )}
+                {hasHuomo && (
+                    <button className="btn btn-skill"
+                        disabled={dock.selectedCardIds.length === 0}
+                        onClick={() => emit.respond({ action: 'huomo', cardId: dock.selectedCardIds[0] })}>
+                        活墨（黑非基本牌当闪）
+                    </button>
+                )}
+                {hasXuanzhu && (
+                    <button className="btn btn-skill"
+                        disabled={dock.selectedCardIds.length === 0}
+                        title="置一张牌于武将牌上，视为使用【闪】"
+                        onClick={() => emit.respond({ action: 'lukai_xuanzhu', cardId: dock.selectedCardIds[0] })}>
+                        玄注（置牌当闪）
+                    </button>
+                )}
+                {hasShifei && (
+                    <button className="btn btn-skill"
+                        onClick={() => emit.respond({ action: 'shifei' })}>
+                        饰非（视为使用闪）
+                    </button>
+                )}
+                {hasZhenyu && (
+                    <button className="btn btn-skill"
+                        onClick={() => emit.respond({ action: 'zhenyu_dodge' })}>
+                        镇御（横置角色视为使用闪）
+                    </button>
+                )}
+                {hasEightTrigrams && (
+                    <button className="btn btn-skill"
+                        onClick={() => emit.respond({ action: 'eight_trigrams' })}>
+                        八卦阵判定
+                    </button>
+                )}
+                {hasWeijing && (
+                    <button className="btn btn-skill"
+                        disabled={rGeneral.weijingRound !== undefined
+                            && rGeneral.weijingRound === dock.gameState.roundState?.roundNumber}
+                        onClick={() => emit.respond({ action: 'weijing_dodge' })}>
+                        卫境（视为使用闪）
+                    </button>
+                )}
+                {rGeneral?.generalId === 'chunyuqiong_mou' && (
+                    <button className="btn btn-skill"
+                        disabled={dock.selectedCardIds.length === 0}
+                        title="选择一张非基本手牌，当作【闪】打出"
+                        onClick={() => emit.respond({ action: 'lingshu_dodge', cardId: dock.selectedCardIds[0] })}>
+                        领戍（非基本牌当闪）
+                    </button>
+                )}
+                {rGeneral?.generalId === 'chentai_zu' && (() => {
+                    const dxYang = rGeneral.dongxuYang !== false
+                    const dxEquipIds = Object.values(rGeneral.equip ?? {})
+                        .filter((c): c is Card => !!c).map((c) => c.id)
+                    const dxCard = dock.selectedCardIds.find((id) => dxEquipIds.includes(id))
+                    const ready = !dxYang || (!!dxCard && dock.selectedTargets.length > 0)
+                    return (
+                        <button className="btn btn-skill"
+                            disabled={!ready}
+                            title={dxYang
+                                ? (dxEquipIds.length === 0
+                                    ? '阳：装备区里没有牌'
+                                    : '先点选装备区的一张牌与一名其他角色，再执行：移装备后视为使用【闪】')
+                                : '将手牌摸至攻击范围，然后视为使用【闪】'}
+                            onClick={() => emit.respond({
+                                action: 'dongxu_dodge',
+                                cardId: dxYang ? dxCard : undefined,
+                                targetIndex: dxYang ? dock.selectedTargets[0] : undefined,
+                            })}>
+                            动虚（视为使用闪）
+                        </button>
+                    )
+                })()}
+                {hasXianwan && !rGeneral?.chained && (
+                    <button className="btn btn-skill"
+                        onClick={() => emit.respond({ action: 'xianwan_dodge' })}>
+                        娴婉（横置武将牌视为使用闪）
+                    </button>
+                )}
+                {hasXiaofan && (
+                    <button className="btn btn-skill" disabled={xiaofanBlocked}
+                        title={xiaofanBlocked ? '此【杀】不能被响应' : '观看牌堆底，取一张可用的【闪】'}
+                        onClick={() => emit.respond({ action: 'xiaofan' })}>
+                        嚣翻（观看牌堆底取闪）
+                    </button>
+                )}
+                {hasQingguo && (
+                    <span style={{ color: '#a0d0ff', fontWeight: 'bold', fontSize: '12px' }}>
+                        倾国：黑色手牌可当闪
+                    </span>
+                )}
+                {hasLonghun && (
+                    <span style={{ color: '#e0c060', fontWeight: 'bold', fontSize: '12px' }}>
+                        龙魂：♣手牌可当闪
+                    </span>
+                )}
+                {hasAocai && (
+                    <button className="btn btn-skill"
+                        onClick={() => emit.respond({ action: 'aocai' })}>
+                        傲才（看牌堆顶两张{rGeneral?.generalId === 'zhugeke_jie' ? '，无手牌四张' : ''}）
+                    </button>
+                )}
+                {(() => {
+                    const hasYilie =generalIdHasSkill(rGeneral?.generalId ?? '', 'zhouchu_yilie')
+                    if (!hasYilie) return null
+                    const hand = rGeneral?.hand ?? []
+                    const sel = dock.selectedCardIds
+                        .map(id => hand.find(c => c.id === id))
+                        .filter((c): c is Card => !!c)
+                    const red = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
+                    const ready = sel.length === 2 && red(sel[0]) === red(sel[1])
+                    return (
+                        <button className="btn btn-skill" disabled={!ready}
+                            title="先选2张颜色相同的手牌"
+                            onClick={() => emit.respond({ action: 'yilie', cardIds: dock.selectedCardIds })}>
+                            义烈（2张同色牌当闪）
+                        </button>
+                    )
+                })()}
+            </>
+        )
+    })()}
+    {/* 赈赡（界全琮）：交换手牌视为使用所需基本牌 */}
+    {(dock.pendingResponse?.type === ResponseType.DODGE || dock.pendingResponse?.type === ResponseType.AOE_DODGE
+        || dock.pendingResponse?.type === ResponseType.ATTACK_DUEL || dock.pendingResponse?.type === ResponseType.AOE_ATTACK) && (() => {
+        const zsGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
+        const zsSkill =generalIdHasSkill(zsGen?.generalId ?? '', 'quancong_zhenshan')
+        if (!zsSkill) return null
+        return (
+            <button className="btn btn-skill" disabled={dock.selectedTargets.length === 0}
+                onClick={() => dock.handleRespond(undefined, { action: 'zhenshan', targetIndex: dock.selectedTargets[0] })}>
+                赈赡（先点选一名手牌少于你的角色）
+            </button>
+        )
+    })()}
+    {/* 乘变（SP刘备）：把一张手牌当【杀】打出（各有次数上限，超限由服务端拒绝） */}
+    {dock.pendingResponse?.type === ResponseType.ATTACK_DUEL && (() => {
+        const cbGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
+        const cbHas = (getGeneralById(cbGen?.generalId ?? '')?.skills ?? [])
+            .some(s => s.id === 'liubei_sp_chengbian')
+            || (cbGen?.acquiredSkills ?? []).includes('liubei_sp_chengbian')
+        if (!cbHas) return null
+        const cbReady = dock.selectedCardIds.length === 1
+        return (
+            <button className="btn btn-skill" disabled={!cbReady}
+                title="把选中的一张手牌当【杀】打出（乘变）"
+                onClick={() => dock.handleRespond(undefined, { action: 'liubei_sp_chengbian_active', cardId: dock.selectedCardIds[0] })}>
+                乘变{cbReady ? '' : '（先点选一张手牌）'}
+            </button>
+        )
+    })()}
+    {/* 卫境（鲁芝）/ 娴婉（杨艳）：决斗 / 南蛮万箭入口，视为使用【杀】 */}
+    {(dock.pendingResponse?.type === ResponseType.ATTACK_DUEL || dock.pendingResponse?.type === ResponseType.AOE_ATTACK) && (() => {
+        const wjGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
+        const wjSkill =generalIdHasSkill(wjGen?.generalId ?? '', 'luzhi_weijing')
+        const xwReady = generalIdHasSkill(wjGen?.generalId ?? '', 'yangyan_xianwan') && !!wjGen?.chained
+        const xfReady = generalIdHasSkill(wjGen?.generalId ?? '', 'pengyang_xiaofan')
+            && wjGen?.xiaofanDisabledTurn !== dock.gameState.turnSerial
+        const xzReady = generalIdHasSkill(wjGen?.generalId ?? '', 'lukai_xuanzhu')
+            && wjGen?.xuanzhuYang !== false && !wjGen?.xuanzhuUsed
+        const lsReady = generalIdHasSkill(wjGen?.generalId ?? '', 'chunyuqiong_mou_lingshu')
+            && (wjGen?.damageDealtThisTurn ?? 0) === 0
+            && (wjGen?.damageTakenThisTurn ?? 0) === 0
+        const zyReady = generalIdHasSkill(wjGen?.generalId ?? '', 'zhuran_mou_zhenyu')
+            && wjGen?.zhenyuDisabled !== true
+            && dock.gameState.generals.some(g => g.alive && !g.chained)
+        if (!wjSkill && !xwReady && !xfReady && !xzReady && !lsReady && !zyReady) return null
+        const wjUsed = wjGen?.weijingRound !== undefined
+            && wjGen.weijingRound === dock.gameState.roundState?.roundNumber
+        return (
+            <>
+                {wjSkill && (
+                    <button className="btn btn-skill" disabled={wjUsed}
+                        onClick={() => dock.handleRespond(undefined, { action: 'weijing_slash' })}>
+                        卫境（视为使用【杀】）
+                    </button>
+                )}
+                {xwReady && (
+                    <button className="btn btn-skill"
+                        onClick={() => dock.handleRespond(undefined, { action: 'xianwan_slash' })}>
+                        娴婉（重置武将牌视为使用【杀】）
+                    </button>
+                )}
+                {xfReady && (
+                    <button className="btn btn-skill"
+                        title="观看牌堆底，取一张可用的【杀】"
+                        onClick={() => dock.handleRespond(undefined, { action: 'xiaofan' })}>
+                        嚣翻（观看牌堆底取杀）
+                    </button>
+                )}
+                {xzReady && (
+                    <button className="btn btn-skill"
+                        disabled={dock.selectedCardIds.length === 0}
+                        title="置一张牌于武将牌上，视为使用【杀】"
+                        onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'lukai_xuanzhu' })}>
+                        玄注（置牌当杀）
+                    </button>
+                )}
+                {lsReady && (
+                    <button className="btn btn-skill"
+                        disabled={dock.selectedCardIds.length === 0}
+                        title="本回合未造成或受到伤害：将一张非基本牌当【杀】打出"
+                        onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'lingshu_slash' })}>
+                        领戍（非基本牌当杀）
+                    </button>
+                )}
+                {zyReady && (
+                    <button className="btn btn-skill"
+                        onClick={() => dock.handleRespond(undefined, { action: 'zhenyu_slash' })}>
+                        镇御（横置角色视为使用杀）
+                    </button>
+                )}
+            </>
+        )
+    })()}
+    {/* 龙胆（赵云 / SP赵云 / 界赵云）：决斗 / 南蛮里把【闪】当【杀】打出。
+        与出【闪】那一侧的按钮对称——引擎同样早就认（isCardUsableAsAttack），缺的只是入口。 */}
+    {(dock.pendingResponse?.type === ResponseType.ATTACK_DUEL || dock.pendingResponse?.type === ResponseType.AOE_ATTACK) && (() => {
+        const ldGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
+        const ldHas =generalIdHasSkill(ldGen?.generalId ?? '', 'zhaoyun_longdan')
+            || (ldGen?.acquiredSkills ?? []).includes('zhaoyun_longdan')
+        if (!ldHas) return null
+        const ldDodgeIds = (ldGen?.hand ?? [])
+            .filter(c => c.name === BasicCardName.DODGE)
+            .map(c => c.id)
+        const ldPick = dock.selectedCardIds.find(id => ldDodgeIds.includes(id)) ?? ldDodgeIds[0]
+        if (!ldPick) return null
+        return (
+            <button className="btn btn-skill btn-convert-hint"
+                title="手牌里的【闪】可以当【杀】打出（龙胆）"
+                onClick={() => dock.handleRespond(undefined, { cardId: ldPick })}>
+                龙胆（【闪】当【杀】）
+            </button>
+        )
+    })()}
+    {/* 义烈（周处）：决斗 / 南蛮万箭入口，两张同色手牌当【杀】 */}
+    {(dock.pendingResponse?.type === ResponseType.ATTACK_DUEL || dock.pendingResponse?.type === ResponseType.AOE_ATTACK) && (() => {
+        const ylGen = dock.generals[dock.pendingResponse.targetGeneralIndex]
+        const hasYilie =generalIdHasSkill(ylGen?.generalId ?? '', 'zhouchu_yilie')
+        if (!hasYilie) return null
+        const hand = ylGen?.hand ?? []
+        const sel = dock.selectedCardIds
+            .map(id => hand.find(c => c.id === id))
+            .filter((c): c is Card => !!c)
+        const red = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
+        const ready = sel.length === 2 && red(sel[0]) === red(sel[1])
+        return (
+            <button className="btn btn-skill" disabled={!ready}
+                title="先选2张颜色相同的手牌"
+                onClick={() => dock.handleRespond(undefined, { action: 'yilie', cardIds: dock.selectedCardIds })}>
+                义烈（2张同色牌当杀）
+            </button>
+        )
+    })()}
+    {dock.respondTargetSelect && (
+        <span className="skill-confirm-label">
+            乱武：先点选一名距离最近的角色（已选{dock.selectedTargets.length}名），再选一张【杀】确认
+        </span>
+    )}
+    <button className="btn btn-secondary"
+        disabled={dock.selectedCardIds.length === 0
+            || (dock.respondTargetSelect && dock.selectedTargets.length === 0)}
+        onClick={() => dock.handleRespond(dock.selectedCardIds[0],
+            dock.respondTargetSelect && dock.selectedTargets.length > 0
+                ? { targetIndex: dock.selectedTargets[0] }
+                : undefined)}>出牌响应</button>
+    <button className="btn" onClick={() => dock.handleRespond(undefined)}>放弃响应</button>
+    </>
+    )
+}

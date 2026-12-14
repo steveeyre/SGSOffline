@@ -8,7 +8,7 @@
  * 行殇：其他角色死亡时，获得其所有牌 或 回复 1 点体力。
  * 放逐：受到伤害后，令一名其他角色摸 X 张并翻面 或 弃 X 张并失去 1 点体力。
  */
-import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import {
     JUE_CAP, addJue, initQianlong, maybeCaopiXingshangOnDeath, maybeFangzhuAfterDamage,
@@ -103,7 +103,7 @@ function setup() {
     check('造成2点伤害获得6个“决”', (cm.jueMarks ?? 0) === Math.min(JUE_CAP, before2 + 6), cm.jueMarks)
 }
 
-// ── ⑤ 获得牌得“决”（按牌计）
+// ── ⑤ 获得牌得“决”（一次获得多张只计一次）
 {
     const { s, cm } = setup()
     initQianlong(s)
@@ -112,7 +112,10 @@ function setup() {
     const before = cm.jueMarks ?? 0
     cm.hand.push(dodgeOf('g1'), dodgeOf('g2'))
     syncQianlongCardGains(s)
-    check('获得2张牌获得2个“决”', (cm.jueMarks ?? 0) === before + 2, cm.jueMarks)
+    check('一次获得2张牌只获得1个“决”', (cm.jueMarks ?? 0) === before + 1, cm.jueMarks)
+    cm.hand.push(dodgeOf('g3'))
+    syncQianlongCardGains(s)
+    check('再一次获得1张再+1个“决”', (cm.jueMarks ?? 0) === before + 2, cm.jueMarks)
 }
 
 // ── ⑤b 潜龙③：出牌阶段限一次，失去任意个“决”，摸失去数量一半（向下取整）的牌
@@ -128,15 +131,15 @@ function setup() {
     const bad = handleRespond(s, HUMAN_PLAYER_ID, { amount: 8 } as any)
     check('超过持有的“决”被拒', !!bad && 'error' in bad, bad)
     handleRespond(s, HUMAN_PLAYER_ID, { amount: 5 } as any)
-    // 失去 5 个，摸 2 张；这 2 张又按①1各加 1 个“决”
-    check('失去5个“决”摸2张牌（摸到的2张又各+1个“决”）',
-        cm.jueMarks === 7 - 5 + 2 && cm.hand.length === 2,
+    // 失去 5 个，摸 2 张；这 2 张是「获得一次」，只 +1 个“决”
+    check('失去5个“决”摸2张牌（这一次获得只+1个“决”）',
+        cm.jueMarks === 7 - 5 + 1 && cm.hand.length === 2,
         `${cm.jueMarks}/${cm.hand.length}`)
     check('技能非永久：跌破5个失去酒诗，仍够2个保留清正',
         !generalHasSkill(cm, 'caozhi_jie_jiushi') && generalHasSkill(cm, 'caocao_jie_qingzheng'),
         cm.acquiredSkills)
     check('酒诗的修改标记一并复位', cm.jiushiModified !== true, cm.jiushiModified)
-    addJue(s, cm, 2, '测试') // 4 → 6，回到酒诗门槛
+    addJue(s, cm, 2, '测试') // 3 → 5，回到酒诗门槛
     check('“决”回升到门槛后重新拿回酒诗',
         generalHasSkill(cm, 'caozhi_jie_jiushi') && cm.jiushiModified === true, cm.jueMarks)
     const twice: any = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'caomao_sp_qianlong' } as any)
@@ -219,9 +222,70 @@ function setup() {
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
     const hpBefore = target.hp
     handleRespond(s, AI_PLAYER_ID, { action: 'discard' } as any)
+    const pick = s.pendingResponseQueue[0]
+    const pctx: any = pick?.context ?? {}
+    check('选“弃牌失血”后转入自选弃牌（弃哪几张由本人点）',
+        pick?.type === 'skill_pick_card'
+        && pctx.skillId === 'caopi_jie_fangzhu_discard'
+        && pctx.count === 2 && pctx.exactCount === true
+        && pctx.allowEquip === true && pctx.mandatory === true
+        && (pctx.candidateCardIds as string[]).length === 3,
+        queue(s))
+    // 故意不按「最低价值优先」挑，验证落地的就是玩家点的这两张
+    handleRespond(s, AI_PLAYER_ID, { cardIds: [target.hand[2].id, target.hand[1].id] } as any)
     check('选“弃牌失血”：弃 X 张并失去 1 点体力',
-        target.hand.length === 1 && target.hp === hpBefore - 1,
-        `${target.hand.length}/${hpBefore}→${target.hp}`)
+        target.hand.length === 1 && target.hand[0].id === 't1' && target.hp === hpBefore - 1,
+        `${target.hand.map((c: any) => c.id).join('/')} / ${hpBefore}→${target.hp}`)
+}
+
+{
+    // 放逐的选项条件：目标牌数不足 X 时，「弃置」照样列出来但置灰（不再整项藏掉）
+    const { s, cp } = setup()
+    cp.hp = 1 // X = 2
+    const target = s.generals[0]
+    target.hand = [dodgeOf('g1')]
+    target.equip = {}
+    maybeFangzhuAfterDamage(s, cp)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+    const opts = ((s.pendingResponseQueue[0]?.context?.options ?? []) as Array<{ action: string; disabled?: boolean; disabledReason?: string }>)
+    const gDiscard = opts.find((o) => o.action === 'discard')
+    check('放逐：目标只有 1 张牌时（X=2）「弃置」仍列出但置灰',
+        opts.some((o) => o.action === 'draw') && !!gDiscard?.disabled && !!gDiscard?.disabledReason,
+        gDiscard)
+}
+
+{
+    // 回归（随机种子 3280522102）：0 血入队 → 被【桃】救回 1 血 → 作答时 X 现算为 3（不再沿用入队时的 4）
+    const { s, cp } = setup()
+    cp.maxHp = 4
+    cp.hp = 0
+    const target = s.generals[0]
+    target.hand = [dodgeOf('z1'), dodgeOf('z2')]
+    target.equip = {
+        weapon: card('z-w', BasicCardName.ATTACK, CardSuit.SPADE, 6,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON }),
+    } as any
+    maybeFangzhuAfterDamage(s, cp)
+    cp.hp = 1 // 濒死被救回
+    // 确认询问上已经点好目标（大厅 → 弹窗里直接点角色），不该再追问一次「选目标」
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', targetIndices: [0] } as any)
+    const first: any = s.pendingResponseQueue[0]
+    check('确认时已点好目标 → 直接进二选一，不再多推一条选目标',
+        first?.type === 'skill_activate_confirm' && first?.context?.caopi_jie_fangzhu_stage === 'choice',
+        queue(s))
+    check('救回 1 血后作答：X 现算为 3（不是入队时按 0 血算的 4）',
+        first?.context?.caopi_jie_fangzhu_lost === 3
+        && ((first?.context?.options ?? []) as any[]).some((o) => o.action === 'draw' && o.label.includes('3')),
+        first?.context)
+    handleRespond(s, AI_PLAYER_ID, { action: 'discard' } as any)
+    const pick: any = s.pendingResponseQueue[0]
+    check('弃牌候选含装备区（手牌 2 张 + 装备 1 张）',
+        pick?.context?.skillId === 'caopi_jie_fangzhu_discard'
+        && pick?.context?.count === 3
+        && (pick?.context?.candidateCardIds as string[]).length === 3
+        && (pick?.context?.candidateCardIds as string[]).includes('z-w'),
+        pick?.context)
 }
 
 // ── ⑧ 行殇：获得所有牌 或 回复1点体力

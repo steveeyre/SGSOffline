@@ -11,14 +11,23 @@ import {
     type DecisionContext, type Predicate,
 } from './ai-audit'
 
-export type ThresholdName = 'PASS_SCORE' | 'NEGATE_THRESHOLD'
+export type ThresholdName = 'PASS_SCORE' | 'NEGATE_THRESHOLD' | 'VALUE_TIE_WINDOW' | 'VALUE_SWAP_MARGIN'
 
-export const THRESHOLD_NAMES: ThresholdName[] = ['PASS_SCORE', 'NEGATE_THRESHOLD']
+export const THRESHOLD_NAMES: ThresholdName[] = ['PASS_SCORE', 'NEGATE_THRESHOLD', 'VALUE_TIE_WINDOW', 'VALUE_SWAP_MARGIN']
 
-/** 具名阈值的当前默认值，供审计层向复盘模型说明「原值是多少」 */
+/**
+ * 具名阈值的当前默认值，供审计层向复盘模型说明「原值是多少」。
+ *
+ * `VALUE_TIE_WINDOW` / `VALUE_SWAP_MARGIN` 是价值先验（`value_prior`）的参与边界：
+ * 只有「与首名分差在该窗口内」的候选才会被先验重排，胜率差达到边距才真的改写。
+ * 默认值分别对应 `ai-sim.ts` 的 `VALUE_TIE_WINDOW` / `VALUE_SWAP_MARGIN`（那边与推演共用，
+ * 这里只做 A/B 用的可调副本；两边必须一致，否则 A/B 测的不是默认口径）。
+ */
 export const THRESHOLD_DEFAULTS: Record<ThresholdName, number> = {
     PASS_SCORE,
     NEGATE_THRESHOLD,
+    VALUE_TIE_WINDOW: 80,
+    VALUE_SWAP_MARGIN: 0.002,
 }
 
 /**
@@ -53,7 +62,7 @@ export interface Choice {
  * 而 A/B 必须让同一处改进只作用在一方，否则成对比较永远是 0。
  * 未配置 = 使用调用方的 defaultOn（默认 false），保证不带开关时逐局行为可预期。
  */
-export type ExperimentName = 'kill_search_admit' | 'play_rollout' | 'respond_rollout' | 'negate_rollout' | 'peach_rollout' | 'decline_determinize' | 'macro_pimc' | 'macro_pimc_deep' | 'macro_focus' | 'macro_rep_topk' | 'macro_sequential' | 'kill_expectimax' | 'opponent_expectimax' | 'ismcts_root' | 'value_prior' | 'leaf_features' | 'ssx_jieyin' | 'ganning_qixi_targets' | 'keep_aggro' | 'pay_intent' | 'junk_line_70' | 'keep_ctx_play' | 'gift_need_model' | 'keep_skill_model' | 'keep_duplicate_decay' | 'teach_values'
+export type ExperimentName = 'kill_search_admit' | 'play_rollout' | 'respond_rollout' | 'negate_rollout' | 'peach_rollout' | 'peach_keep_team' | 'decline_determinize' | 'macro_pimc' | 'macro_pimc_deep' | 'macro_focus' | 'macro_rep_topk' | 'macro_sequential' | 'kill_expectimax' | 'opponent_expectimax' | 'ismcts_root' | 'value_prior' | 'leaf_features' | 'ssx_jieyin' | 'ganning_qixi_targets' | 'keep_aggro' | 'pay_intent' | 'junk_line_70' | 'keep_ctx_play' | 'gift_need_model' | 'keep_skill_model' | 'keep_duplicate_decay' | 'teach_values' | 'dodge_hold_face' | 'evidence_decay' | 'value_guard' | 'shenxing_combo' | 'negate_posterior'
 
 export interface PatchSet {
     id: string

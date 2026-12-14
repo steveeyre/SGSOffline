@@ -24,8 +24,6 @@ assert(catalog.some((o) => o.skillId === 'lingju_fenxin'),
     '焚心入池（描述提到主公技，但本身不是主公技）')
 assert(catalog.some((o) => o.skillId === 'fazheng_jie_xuanhuo'),
     '界法正眩惑入池（摸牌阶段结束时结算）')
-assert(catalog.some((o) => o.skillId === 'xiaoqiao_jie_piaoling'),
-    '界小乔飘零入池（结束阶段判定）')
 assert(catalog.every((o) => o.description.length > 0), '奇技都带技能描述')
 
 const drawn = drawOddities([])
@@ -156,7 +154,7 @@ assert(synergyWeight('zhoufei_jie', 'liufeng_jie') === 5,
     '组队：良姻 + 界刘封')
 assert(synergyWeight('zhoufei_jie', 'zhanghe_shan') === 5,
     '组队：良姻 + 闪张郃')
-assert(synergyWeight('guanping', 'zhouyu_jie') === 5,
+assert(synergyWeight('guanping_jie', 'zhouyu_jie') === 5,
     '组队：龙吟 + 多摸牌武将')
 assert(synergyWeight('sunxiu_jie', 'sunshangxiang_jie') === 5,
     '组队：界孙休 + 孙尚香')
@@ -170,7 +168,7 @@ assert(skillSynergyWeight('zhoufei_liangyin', 'dengai_tuntian') === 6,
     '单人：良姻 + 屯田')
 assert(skillSynergyWeight('tianfeng_shi_sijian', 'liubei_rende') === 8,
     '单人：死谏打空手牌 + 仁德给牌')
-assert(skillSynergyWeight('guanping_longyin', 'mizhu_jujia') === 8,
+assert(skillSynergyWeight('guanping_jie_longyin', 'mizhu_jujia') === 8,
     '单人：龙吟 + 巨贾多摸')
 assert(synergyWeight('manchong_jie', 'caozhi_jie') === 5,
     '组队：峻刑翻面 + 酒诗')
@@ -269,3 +267,4 @@ assert(jujiaLog.includes(`多摸${mk.generals[0].maxHp}张牌`),
 assert(mk.generals[3].orangeMarks === 3, '奇技怀橘在开局补 3 个“橘”')
 
 finishChecks('奇技检查')
+

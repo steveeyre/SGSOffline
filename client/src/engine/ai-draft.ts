@@ -261,12 +261,16 @@ export function aiDraftRaw(state: GameState, playerId: string = AI_PLAYER_ID): b
         let best = candidates[0]
         let bestScore = -Infinity
         const graded: Array<{ id: string; score: number }> = []
+        // 拆解只给审计用：`--draft-audit` 要回答「这个选择是被 base 还是被抢人步决定的」，
+        // 只有总分时无法归因，只能靠猜。
+        const partsOf: Array<{ id: string; parts: Record<string, number> }> = []
         for (const def of candidates) {
             // 武将本身强度 + 位置价值 + 己方配合 + 拆对方配合 + 阵容缺口
-            const base = draftScore(def, myPicked, rivalPicked, {
+            const scoreParts = draftScore(def, myPicked, rivalPicked, {
                 faction: aiFaction,
                 pickStep: pick.pickStep,
-            }).total
+            })
+            const base = scoreParts.total
             const rivalAfter = predictRivalPick(
                 candidates.filter((c) => c.id !== def.id),
                 rivalPicked,
@@ -278,6 +282,18 @@ export function aiDraftRaw(state: GameState, playerId: string = AI_PLAYER_ID): b
                 : 0
             const score = base + denialStep * RIVAL_STEP_WEIGHT
             graded.push({ id: def.id, score: Math.round(score) })
+            partsOf.push({
+                id: def.id,
+                parts: {
+                    base: scoreParts.base,
+                    synergy: scoreParts.synergy,
+                    denial: scoreParts.denial,
+                    composition: scoreParts.composition,
+                    counter: scoreParts.counter,
+                    position: scoreParts.position,
+                    rivalStep: denialStep * RIVAL_STEP_WEIGHT,
+                },
+            })
             if (score > bestScore) {
                 bestScore = score
                 best = def
@@ -287,6 +303,7 @@ export function aiDraftRaw(state: GameState, playerId: string = AI_PLAYER_ID): b
             phase: 'pick',
             candidates: graded.map((g) => ({ ...g, chosen: g.id === best.id })),
             chosenId: best.id,
+            pickParts: partsOf,
         })
         return !('error' in localPickGeneral(state, aiFaction, best.id))
     }

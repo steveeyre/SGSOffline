@@ -96,23 +96,25 @@ const expectedHorses = [
 const horseMissing = expectedHorses.filter((k) => !HORSE_IMAGE[k])
 check('±1 马插画覆盖牌堆里的 7 张坐骑', horseMissing.length === 0, horseMissing)
 check('±1 马插画按花色点数区分',
-    cardImageOf(EquipmentCardName.MINUS_HORSE, CardSuit.HEART, 5) === '/image/card/chitu.jpg'
-    && cardImageOf(EquipmentCardName.PLUS_HORSE, CardSuit.HEART, 13) === '/image/card/zhuahuangfeidian.jpg'
+    cardImageOf(EquipmentCardName.MINUS_HORSE, CardSuit.HEART, 5) === '/image/card/colorful_version/chitu.jpg'
+    && cardImageOf(EquipmentCardName.PLUS_HORSE, CardSuit.HEART, 13) === '/image/card/colorful_version/zhuahuangfeidian.jpg'
     && cardImageOf(EquipmentCardName.PLUS_HORSE) === undefined)
 
 const horseEntries = Object.entries(HORSE_IMAGE)
 const allArtEntries = [...artEntries, ...horseEntries]
-const badPaths = allArtEntries.filter(([, p]) => !/^\/image\/card\/[^/]+\.jpg$/.test(p)).map(([k, p]) => `${k} -> ${p}`)
-check('牌面插画路径形如 /image/card/*.jpg', badPaths.length === 0, badPaths)
+// 全彩版放在 /image/card/colorful_version/ 子目录，其余仍是 /image/card/*.jpg
+const badPaths = allArtEntries
+    .filter(([, p]) => !/^\/image\/card\/(?:colorful_version\/)?[^/]+\.jpg$/.test(p))
+    .map(([k, p]) => `${k} -> ${p}`)
+check('牌面插画路径形如 /image/card[/colorful_version]/*.jpg', badPaths.length === 0, badPaths)
 
 const cardDir = join(process.cwd(), 'public', 'image', 'card')
 if (existsSync(cardDir)) {
-    const cardFiles = new Set(readdirSync(cardDir))
     const artFilesMissing = allArtEntries
-        .filter(([, p]) => !cardFiles.has(p.split('/').pop()!))
+        .filter(([, p]) => !existsSync(join(cardDir, p.replace('/image/card/', ''))))
         .map(([k, p]) => `${k} -> ${p}`)
     check('牌面插画映射指向的文件都存在', artFilesMissing.length === 0, artFilesMissing)
-    console.log(`\n牌面插画映射 ${allArtEntries.length} 条，目录文件 ${cardFiles.size} 个`)
+    console.log(`\n牌面插画映射 ${allArtEntries.length} 条`)
 }
 
 console.log(`\n原画映射 ${entries.length} 条，目录文件 ${files.size} 个`)

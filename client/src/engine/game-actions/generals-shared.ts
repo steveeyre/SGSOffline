@@ -11,6 +11,7 @@
 import {
     Card,
     CardCategory,
+    CardSuit,
     GameState,
     GeneralInstance,
     TrickCardName,
@@ -104,6 +105,16 @@ export interface Generals17Deps {
         targetIndex: number,
         opts?: Record<string, unknown>,
     ) => { error: string } | void
+    /** 视为使用一张普通锦囊（狷狭 / 定措之外的多张虚拟锦囊也走这里） */
+    executeVirtualTrick: (
+        state: GameState,
+        user: GeneralInstance,
+        trick: TrickCardName,
+        suit: CardSuit,
+        value: number,
+        targetIndices: number[],
+        noSelf: boolean,
+    ) => void
 }
 
 const deps: Generals17Deps = {
@@ -112,6 +123,7 @@ const deps: Generals17Deps = {
     trickTargetIndices: () => [],
     useVirtualDuel: () => ({ error: '技能依赖未初始化' }),
     useVirtualSlash: () => ({ error: '技能依赖未初始化' }),
+    executeVirtualTrick: () => undefined,
 }
 
 export function initGeneralsShared(d: Partial<Generals17Deps>): void {

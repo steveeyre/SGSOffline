@@ -225,6 +225,11 @@ const EQUIPMENT_LABEL: Record<EquipmentCardName, string> = {
     [EquipmentCardName.SILVER_LION]: '白银狮子',
     [EquipmentCardName.PLUS_HORSE]: '+1 马',
     [EquipmentCardName.MINUS_HORSE]: '-1 马',
+    [EquipmentCardName.MUNIU_LIUMA]: '木牛流马',
+    [EquipmentCardName.YUXI]: '玉玺',
+    [EquipmentCardName.DINGLAN_PEARL]: '定澜夜明珠',
+    [EquipmentCardName.LIULONG_CANJIA]: '六龙骖驾',
+    [EquipmentCardName.ZHAOGU_MIRROR]: '照骨镜',
 }
 
 const EXTRA_HAND_LABEL: Record<string, string> = {

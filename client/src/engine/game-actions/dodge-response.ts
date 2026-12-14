@@ -34,6 +34,8 @@ export interface DodgeResponseDeps {
     markPlayedBasic: (general: GeneralInstance, card: Card) => void
     maybeZhongyong: (state: GameState, attackerIdx: number, targetIdx: number, ctx: PendingContext) => void
     noteSlashTargetResolved: (state: GameState, card: Card | undefined) => void
+    /** 刺【杀】没被抵消时的结算（无手牌可弃 / 弃牌失败共用一份） */
+    applyStabSlashHit: (state: GameState, target: GeneralInstance, attackerIdx: number | undefined, card: Card | undefined) => void
     slashDamageOpts: (attacker: GeneralInstance | null, attackCard?: Card, enhanced?: boolean) => any
     startXiaofanResponse: (state: GameState, general: GeneralInstance, pending: PendingResponse, kind: 'dodge' | 'slash' | 'peach') => { error: string } | void
     triggerChongzhen: (state: GameState, owner: GeneralInstance, card: Card, opponentIndex: number) => void
@@ -215,8 +217,8 @@ export function handleDodgeResponse(
         }
         if (state.deck.length === 0) return { error: '牌堆为空' }
         const aocaiCtx = ctx
-        if (aocaiCtx.aocaiTried) return { error: '本次响应已使用过【傲才】' }
-        aocaiCtx.aocaiTried = true
+        if (aocaiCtx.zhugeke_aocai_tried) return { error: '本次响应已使用过【傲才】' }
+        aocaiCtx.zhugeke_aocai_tried = true
         // 界傲才：无手牌时改为观看四张
         const aocaiCount = hasSkill(targetGeneral, 'zhugeke_jie_aocai') && targetGeneral.hand.length === 0 ? 4 : 2
         const top = state.deck.splice(0, Math.min(aocaiCount, state.deck.length))
@@ -224,7 +226,7 @@ export function handleDodgeResponse(
         if (!usable) {
             state.deck.unshift(...top)
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【傲才】未找到可用的【闪】`)
-            // 翻不到【闪】是技能的合法结果，不是非法操作；aocaiTried 已置位，
+            // 翻不到【闪】是技能的合法结果，不是非法操作；zhugeke_aocai_tried 已置位，
             // 留在同一个 DODGE pending 上，由调用方按「没闪」继续放弃。
             return
         }
@@ -266,10 +268,10 @@ export function handleDodgeResponse(
     if (action === 'shifei') {
         if (!hasSkill(targetGeneral, 'guotu_shifei')) return { error: '你没有此技能' }
         const shifeiCtx = ctx
-        if (shifeiCtx.shifeiTried) return { error: '本次响应已使用过【饰非】' }
+        if (shifeiCtx.guotu_jie_shifei_tried) return { error: '本次响应已使用过【饰非】' }
         const turnGeneral = state.generals[state.activeGeneralIndex]
         if (!turnGeneral) return { error: '没有当前回合角色' }
-        shifeiCtx.shifeiTried = true
+        shifeiCtx.guotu_jie_shifei_tried = true
         const sfDrawn = drawForGeneral(state, turnGeneral, 1)
         turnGeneral.hand.push(...sfDrawn)
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【饰非】，【${getGeneralName(turnGeneral)}】摸${sfDrawn.length}张牌`)
@@ -335,6 +337,8 @@ export function handleDodgeResponse(
         ctx.dodgesReceived = (ctx.dodgesReceived || 0) + 1
         if (card.name !== BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_shen_longhun')) {
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙魂】，将${cardFullName(card)}当【闪】打出（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
+        } else if (card.name !== BasicCardName.DODGE && hasSkill(targetGeneral, 'zhaoyun_longdan')) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】发动【龙胆】，将${cardFullName(card)}当【闪】打出（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
         } else {
             addLog(state, `【${getGeneralName(targetGeneral)}】出了【闪】（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
         }
@@ -368,6 +372,21 @@ export function handleDodgeSucceeded(
 ): void {
     // 先移除 DODGE pending（必须在 unshift 武器效果之前，否则 shift 会移错对象）
     state.pendingResponseQueue.shift()
+    afterDodgeCancelled(state, targetGeneral, ctx)
+}
+
+/**
+ * 「【闪】抵消成立」之后的公共后续，**入参里 DODGE pending 已出队**。
+ *
+ * 真手牌闪（`handleDodgeSucceeded`）与八卦阵判定成功（judge 侧 splice 掉 pending）
+ * 必须走同一份：分敌清理、謇谔②、以及刺【杀】的「弃一张手牌，弃不出来则此【闪】无效」。
+ * 以前八卦阵那条路直接跳去 `handleDodgeSucceededAfterRemoval`，刺【杀】的弃牌整个被绕过。
+ */
+export function afterDodgeCancelled(
+    state: GameState,
+    targetGeneral: GeneralInstance,
+    ctx: { attackerGeneralIndex: number; attackCard?: Card }
+): void {
     // 分敌（闪朱儁）：本【杀】结算结束，清除展示记录
     const fendiOwner = state.generals.find(g => !!g.fendiSlashId
         && g.fendiSlashId === ctx.attackCard?.id)
@@ -378,24 +397,78 @@ export function handleDodgeSucceeded(
     }
     // 謇谔②（陆凯）：抵消牌后本回合不能再成为牌的目标
     markJianENegate(state, targetGeneral)
-    // 刺【杀】（含刺杀牌）：被【闪】抵消后，须弃一张手牌，否则此【杀】依然造成伤害
-    if (isStabSlash(ctx.attackCard) && targetGeneral.hand.length > 0) {
-        addLog(state, `【${getGeneralName(targetGeneral)}】须弃置一张手牌，否则刺【杀】依然造成伤害`)
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_PICK_CARD,
-            targetGeneralIndex: state.generals.indexOf(targetGeneral),
-            context: {
-                skillId: 'stab_discard', skillName: '刺【杀】',
-                description: '弃置一张手牌，否则此【杀】依然造成伤害',
-                count: 1, mode: 'discard',
-                candidateCardIds: targetGeneral.hand.map(c => c.id),
-                stabAttackerIndex: ctx.attackerGeneralIndex,
-                attackCard: ctx.attackCard,
-            },
-        })
+    // 刺【杀】（含刺杀牌）：被【闪】抵消后，须弃一张手牌。
+    // 手里一张牌都没有 ⇒ 这张【闪】无效（刺【杀】照常造成伤害），且其不能再响应这张刺【杀】
+    if (isStabSlash(ctx.attackCard)) {
+        if (targetGeneral.hand.length > 0) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】须弃置一张手牌，否则刺【杀】依然造成伤害`)
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_PICK_CARD,
+                targetGeneralIndex: state.generals.indexOf(targetGeneral),
+                context: {
+                    skillId: 'stab_discard', skillName: '刺【杀】',
+                    description: '弃置一张手牌（刺【杀】被【闪】抵消后的代价）',
+                    count: 1, mode: 'discard',
+                    candidateCardIds: targetGeneral.hand.map(c => c.id),
+                    stab_discard_attackerIndex: ctx.attackerGeneralIndex,
+                    attackCard: ctx.attackCard,
+                },
+            })
+            return
+        }
+        // 不能响应：标记「此牌不能被【闪】响应」，requiredDodges 之类多闪需求也不再回头询问
+        if (ctx.attackCard) ctx.attackCard.unavoidable = true
+        addLog(state, `【${getGeneralName(targetGeneral)}】没有手牌可弃，此【闪】无效，刺【杀】依然造成伤害`)
+        deps.applyStabSlashHit(state, targetGeneral, ctx.attackerGeneralIndex, ctx.attackCard)
         return
     }
     deps.handleDodgeSucceededAfterRemoval(state, targetGeneral, ctx)
+}
+
+/**
+ * 麒麟弓（加强）：你使用【杀】对其造成伤害后，可弃1张手牌，
+ * 弃置其装备区里与弃牌**花色相同**的一张牌。
+ *
+ * 与标准版的分工：标准版在命中前弃坐骑（上面那段），加强版不再有那一步，
+ * 只留这条伤害后的拆装备。弃牌与花色匹配都在 EQUIP_KYLIN_BOW_CHOICE 结算。
+ */
+function maybeKylinBowAfterDamage(
+    state: GameState,
+    attacker: GeneralInstance | null | undefined,
+    target: GeneralInstance,
+    attackCard: Card | undefined,
+    hpBefore: number,
+): void {
+    if (state.weaponEnhance !== true) return
+    if (!attacker?.alive) return
+    if (attacker.equip.weapon?.name !== EquipmentCardName.KYLIN_BOW) return
+    // 伤害被防止（藤甲 / 智迟等）时没有「造成伤害后」
+    if (target.hp >= hpBefore) return
+    if (!target.alive) return
+    if (skillUseBlocked(state, attacker, 'weapon:kylin_bow')) return
+    // 奇才（界黄月英）：其他角色不能弃置其防具牌
+    const armorLocked = target.generalId === 'huangyueying_jie' && hasSkill(target, 'huangyueying_qicai')
+    const slots = (['weapon', 'armor', 'plus_horse', 'minus_horse'] as const)
+        .filter((s) => {
+            if (s === 'armor' && armorLocked) return false
+            const equipCard = target.equip[s]
+            if (!equipCard) return false
+            return attacker.hand.some((c) => c.suit === equipCard.suit)
+        })
+    if (slots.length === 0) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.EQUIP_KYLIN_BOW_CHOICE,
+        targetGeneralIndex: state.generals.indexOf(attacker),
+        context: {
+            skillId: 'equip_kylin_bow',
+            skillName: '麒麟弓',
+            description: `弃1张手牌，弃置【${getGeneralName(target)}】装备区里同花色的一张牌`,
+            equip_kylin_bow_afterDamage: true,
+            targetIndex: state.generals.indexOf(target),
+            attackCard,
+            equipSlots: [...slots],
+        },
+    })
 }
 
 function handleDodgeFailed(
@@ -453,32 +526,11 @@ function handleDodgeFailed(
         }
     }
 
-    // 麒麟弓：标准版弃目标坐骑；加强版可弃目标装备区的任意一张牌
-    if (attacker?.equip.weapon?.name === EquipmentCardName.KYLIN_BOW
+    // 麒麟弓：标准版在命中前弃目标坐骑；加强版改为「造成伤害后弃1张手牌、拆其同花色装备」，
+    // 由 maybeKylinBowAfterDamage 在伤害结算之后询问，这里不再询问（见该函数）
+    if (state.weaponEnhance !== true
+        && attacker?.equip.weapon?.name === EquipmentCardName.KYLIN_BOW
         && !skillUseBlocked(state, attacker, 'weapon:kylin_bow')) {
-        if (state.weaponEnhance === true) {
-            const equipSlots = (['weapon', 'armor', 'plus_horse', 'minus_horse'] as const)
-                .filter(s => !!targetGeneral.equip[s])
-            if (equipSlots.length > 0) {
-                consumeSkillUse(state, attacker, 'weapon:kylin_bow')
-                state.pendingResponseQueue.shift()
-                state.pendingResponseQueue.unshift({
-                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                    targetGeneralIndex: state.generals.indexOf(attacker),
-                    context: {
-                        skillId: 'equip_kylin_bow',
-                        skillName: '麒麟弓',
-                        description: `是否弃置【${getGeneralName(targetGeneral)}】装备区的一张牌？`,
-                        targetIndex: state.generals.indexOf(targetGeneral),
-                        killDamage: deps.calcKillDamage(state, attacker, targetGeneral, ctx.attackCard, true),
-                        attackCard: ctx.attackCard,
-                        anyEquip: true,
-                        equipSlots,
-                    },
-                })
-                return
-            }
-        }
         const hasPlus = !!targetGeneral.equip.plus_horse
         const hasMinus = !!targetGeneral.equip.minus_horse
         if (hasPlus || hasMinus) {
@@ -512,7 +564,7 @@ function handleDodgeFailed(
                         targetIndex: state.generals.indexOf(targetGeneral),
                         killDamage,
                         attackCard: ctx.attackCard,
-                        horseType: hasPlus ? 'plus' : 'minus',
+                        equip_kylin_bow_auto_horseType: hasPlus ? 'plus' : 'minus',
                     },
                 })
             }
@@ -529,6 +581,8 @@ function handleDodgeFailed(
     // 忠勇：先入队，随后 dealDamage 的濒死/伤害技能会排在它前面
     deps.maybeZhongyong(state, ctx.attackerGeneralIndex, state.generals.indexOf(targetGeneral), ctx)
     dealDamage(state, attacker, targetGeneral, killDamage, ctx.attackCard?.id, deps.slashDamageOpts(attacker, ctx.attackCard, state.weaponEnhance === true))
+    // 麒麟弓（加强）：造成伤害后，可弃1张手牌拆其同花色装备
+    maybeKylinBowAfterDamage(state, attacker, targetGeneral, ctx.attackCard, mingceHpBefore)
     // 明策②（界陈宫）：此【杀】造成伤害后，陈宫与使用者各摸一张
     if (mingceJieOwnerIdx !== undefined && mingceJieOwnerIdx >= 0 && targetGeneral.hp < mingceHpBefore) {
         state.pendingResponseQueue.push({
@@ -537,7 +591,7 @@ function handleDodgeFailed(
             context: {
                 skillId: 'chengong_mingce_draw',
                 autoExecute: true,
-                mingceDrawOtherIndex: state.generals.indexOf(targetGeneral),
+                chengong_mingce_draw_otherIndex: state.generals.indexOf(targetGeneral),
             },
         })
     }

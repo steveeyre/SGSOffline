@@ -77,8 +77,8 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
     },
 
     'wuyan_lanjiang_resume': (state, general, pending, ctx) => {
-        deps.lanjiangDrawStep(state, ctx.lanjiangOwnerIndex as number,
-            ((ctx.lanjiangEligible as number[] | undefined) ?? []).slice(),
+        deps.lanjiangDrawStep(state, ctx.wuyan_lanjiang_ownerIndex as number,
+            ((ctx.wuyan_lanjiang_eligible as number[] | undefined) ?? []).slice(),
             (ctx.wuyan_lanjiang_yesCount as number) ?? 1)
     },
 
@@ -307,36 +307,8 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
         }
     },
 
-    'chengpu_jie_lihuo_cost': (state, general, pending, ctx) => {
-        if (general.alive) {
-            const damaged = !!general.lihuoDamaged
-            general.lihuoFirePhase = false
-            general.lihuoDamaged = false
-            if (damaged) {
-                if (hasCardInArea(general)) {
-                    state.pendingResponseQueue.unshift({
-                        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                        targetGeneralIndex: state.generals.indexOf(general),
-                        context: {
-                            skillId: 'chengpu_jie_lihuo_cost',
-                            skillName: '疠火',
-                            description: '此【杀】造成过伤害，选择一项',
-                            options: [
-                                { action: 'discard', label: '弃置一张牌' },
-                                { action: 'loseHp', label: '失去1点体力' },
-                            ],
-                        },
-                    })
-                } else {
-                    loseHp(state, general, 1)
-                    addLog(state, `【${getGeneralName(general)}】【疠火】没有牌可弃，失去1点体力`)
-                }
-            }
-        }
-    },
-
     'fazheng_jie_xuanhuo_resume': (state, general, pending, ctx) => {
-        const owner = state.generals[(ctx.xuanhuoResumeIndex as number) ?? -1]
+        const owner = state.generals[(ctx.fazheng_jie_xuanhuo_resumeIndex as number) ?? -1]
         if (!owner?.alive) return
         if (ctx.fazheng_jie_xuanhuo_skipAction) enterDiscardPhaseOrSkip(state, owner)
         else beginActionPhase(state, owner)

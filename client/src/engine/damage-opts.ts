@@ -21,6 +21,8 @@ export interface DamageOpts {
     skipZhiman?: boolean
     /** 倾袭（曹休）已结算，避免重复询问 */
     skipQingxi?: boolean
+    /** 怀橘（陆绩）已放弃，避免重复询问 */
+    skipHuaiyu?: boolean
     /** 竭缘（灵雎）已结算，避免重复询问 */
     skipJieyuan?: boolean
     /** 修好（邓芝）已放弃，避免重复询问 */

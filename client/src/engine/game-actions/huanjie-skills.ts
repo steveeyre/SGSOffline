@@ -5,7 +5,7 @@
  * 触发型技能由 turn-* / damage-* 调用本文件导出的 maybe* 函数。
  */
 import {
-    BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance,
+    BasicCardName, Card, CardCategory, CardSuit, EquipSlot, GameState, GeneralInstance,
     ResponseType, TrickCardName,
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from '../game-state'
@@ -13,8 +13,9 @@ import { cardFullName, cardNameOf } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { shuffleInPlace } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, recoverHp } from './base'
-import { askSkill, dealDamage, drawForGeneral, loseHp } from './damage'
+import { detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, recoverHp, clearEquipSlot, triggerXiaoji } from './base'
+import { askSkill, dealDamage, drawForGeneral, loseHp, triggerNishou } from './damage'
+import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { registerDamageModifyHook } from './damage-modify-hooks'
 
 const ctxOf = (pending: unknown): Record<string, any> =>
@@ -323,7 +324,8 @@ const chooseLvbuMouLiyuDuel: ResponseHandler = (state, general, pending, data) =
         id: `liyu_duel_${state.turnSerial}_${targetIdx}`,
         name: TrickCardName.DUEL,
         category: CardCategory.TRICK,
-        suit: CardSuit.SPADE,
+        // 凭空视为使用：无色，不按黑色锦囊吃帷幕
+        suit: CardSuit.NONE,
         value: 1,
     } as Card
     addLog(state, `【${getGeneralName(owner)}】【利驭】视为对【${getGeneralName(target)}】使用【决斗】`)
@@ -570,6 +572,10 @@ const runYangqiuSaojian: SkillHandler = (state, general, data) => {
             mode: 'reuse',
             candidateCardIds: target.hand.map(c => c.id),
             saojianTargetIndex: targetIdx,
+            // 观看手牌：对手手牌在客户端视图里是脱敏的（只有张数），
+            // 被观看的这几张必须随询问一起下发，界面才有牌可显示、可点选
+            watchHandCards: target.hand.map(c => ({ ...c })),
+            watchHandOwnerIndex: targetIdx,
         },
     })
     addLog(state, `【${getGeneralName(general)}】发动【扫奸】，观看【${getGeneralName(target)}】的手牌`)
@@ -728,6 +734,23 @@ export function triggerZhangliaoShenCuxi(state: GameState, active: GeneralInstan
     addLog(state, `【${getGeneralName(owner)}】可发动【猝袭】`)
 }
 
+const pushCuxiChoice = (state: GameState, owner: GeneralInstance, targetIdx: number): void => {
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: targetIdx,
+        context: {
+            skillId: 'zhangliao_shen_cuxi_choice',
+            skillName: '猝袭',
+            description: '选择一项：①跳过本回合的摸牌阶段（令神张辽摸两张牌）②受到1点伤害',
+            cuxiOwnerIndex: indexOfGeneral(state, owner),
+            options: [
+                { action: 'cuxi_skip', label: '①跳过摸牌阶段，令神张辽摸两张牌' },
+                { action: 'cuxi_damage', label: '②受到1点伤害' },
+            ],
+        },
+    })
+}
+
 const confirmZhangliaoShenCuxi: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
@@ -735,39 +758,122 @@ const confirmZhangliaoShenCuxi: ResponseHandler = (state, general, pending, data
     const targetIdx = ctx.cuxiTargetIndex as number
     const target = state.generals[targetIdx]
     if (!target?.alive) return
-    const pool = [...general.hand, ...equipCardsOf(general)]
-    const cheapest = [...pool].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))[0]
-    if (!cheapest) return
-    const detached = detachCardFromHandOrEquip(state, general, cheapest.id)
-    if ('error' in detached) return
-    state.discard.push(detached)
-    addLog(state, `【${getGeneralName(general)}】【猝袭】弃置${cardFullName(detached)}，令【${getGeneralName(target)}】选择`
-        + `：跳过摸牌阶段（其令你摸两张）或受到1点伤害（简化为放弃摸牌）`)
-    target.skipDrawNextTurn = true
-    draw(state, general, 2)
+    // 「弃置一张牌」由神张辽本人挑：手牌或装备区都行
+    if (!pushPickOwnCardAsk(state, general, {
+        skillId: 'zhangliao_shen_cuxi_pay',
+        skillName: '猝袭',
+        description: '弃置一张牌，令对方选择一项',
+        extraContext: { cuxiTargetIndex: targetIdx },
+    })) return
+    addLog(state, `【${getGeneralName(general)}】【猝袭】需弃置一张牌作为代价`)
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhangliao_shen_cuxi', confirmZhangliaoShenCuxi)
 
-/** 夺锐（神张辽）：造成伤害时废除目标一个装备栏直到其下个出牌阶段开始 */
+/** 猝袭的代价：神张辽自己选牌弃置，然后再把①②交给被猝袭者 */
+const payZhangliaoShenCuxi: ResponseHandler = (state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    const picked = takePickedCardIds(general, pending, data)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const detached = detachCardFromHandOrEquip(state, general, picked.ids[0])
+    if ('error' in detached) return detached
+    state.discard.push(detached)
+    const targetIdx = Number(ctx.cuxiTargetIndex)
+    addLog(state, `【${getGeneralName(general)}】【猝袭】弃置${cardFullName(detached)}，令【${getGeneralName(state.generals[targetIdx])}】选择一项`)
+    pushCuxiChoice(state, general, targetIdx)
+}
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhangliao_shen_cuxi_pay', payZhangliaoShenCuxi)
+
+/** 猝袭的二选一：由被猝袭的角色自己决定 */
+const confirmZhangliaoShenCuxiChoice: ResponseHandler = (state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    const action = String(data.action ?? '')
+    if (action !== 'cuxi_skip' && action !== 'cuxi_damage') return
+    state.pendingResponseQueue.shift()
+    const owner = state.generals[Number(ctx.cuxiOwnerIndex ?? -1)]
+    if (action === 'cuxi_skip') {
+        general.skipDrawNextTurn = true
+        general.skipDrawReason = '猝袭'
+        addLog(state, `【${getGeneralName(general)}】【猝袭】选择跳过本回合的摸牌阶段`)
+        if (owner?.alive) {
+            const got = draw(state, owner, 2)
+            addLog(state, `【${getGeneralName(owner)}】因【猝袭】摸${got}张牌`)
+        }
+        return
+    }
+    addLog(state, `【${getGeneralName(general)}】【猝袭】选择受到1点伤害`)
+    dealDamage(state, owner ?? null, general, 1)
+}
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhangliao_shen_cuxi_choice', confirmZhangliaoShenCuxiChoice)
+
+const DUORUI_SLOTS: EquipSlot[] = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE]
+const DUORUI_SLOT_NAMES: Record<string, string> = {
+    [EquipSlot.WEAPON]: '武器栏',
+    [EquipSlot.ARMOR]: '防具栏',
+    [EquipSlot.PLUS_HORSE]: '坐骑栏（+1）',
+    [EquipSlot.MINUS_HORSE]: '坐骑栏（-1）',
+}
+
+/** 夺锐（神张辽）：造成伤害时，由神张辽自己选一个装备栏废除，直到其下个出牌阶段开始 */
 export function maybeZhangliaoShenDuorui(
     state: GameState,
     attacker: GeneralInstance | null,
     target: GeneralInstance,
 ): void {
     if (!attacker || attacker === target || !attacker.alive || !target.alive) return
+    // 这一下把人打死了就不再问：濒死流程还没走完时 target.hp 已经是 ≤0
+    if (target.hp <= 0) return
     if (!hasSkill(attacker, 'zhangliao_shen_duorui')) return
-    const slots = ['weapon', 'armor', 'plus_horse', 'minus_horse']
     const abolished = (target.abolishedSlots ?? []) as string[]
-    const pick = slots.find(s => !abolished.includes(s))
-    if (!pick) return
-    target.abolishedSlots = [...abolished, pick] as any
-    attacker.duoruiSeats = [...(attacker.duoruiSeats ?? []), {
-        seat: indexOfGeneral(state, target),
-        slots: [pick],
-        restoreTurn: state.turnSerial ?? 0,
-    }]
-    addLog(state, `【${getGeneralName(attacker)}】【夺锐】废除【${getGeneralName(target)}】的${pick}栏`)
+    const slots = DUORUI_SLOTS.filter(s => !abolished.includes(s))
+    if (slots.length === 0) return
+    const ownerIdx = indexOfGeneral(state, attacker)
+    if (state.pendingResponseQueue.some(p => p.targetGeneralIndex === ownerIdx
+        && ctxOf(p).skillId === 'zhangliao_shen_duorui')) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: ownerIdx,
+        context: {
+            skillId: 'zhangliao_shen_duorui',
+            skillName: '夺锐',
+            description: `选择废除【${getGeneralName(target)}】的一个装备栏（直到你的下个出牌阶段开始）`,
+            duoruiTargetIndex: indexOfGeneral(state, target),
+            options: slots.map(s => ({ action: `duorui:${s}`, label: DUORUI_SLOT_NAMES[s] })),
+        },
+    })
+    addLog(state, `【${getGeneralName(attacker)}】可发动【夺锐】废除【${getGeneralName(target)}】的一个装备栏`)
 }
+
+const confirmZhangliaoShenDuorui: ResponseHandler = (state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    const action = String(data.action ?? '')
+    if (!action.startsWith('duorui:')) return
+    const slot = action.slice('duorui:'.length) as EquipSlot
+    if (!DUORUI_SLOTS.includes(slot)) return { error: '装备栏无效' }
+    const target = state.generals[Number(ctx.duoruiTargetIndex ?? -1)]
+    if (!target?.alive || target.hp <= 0) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    const abolished = (target.abolishedSlots ?? []) as string[]
+    if (abolished.includes(slot)) return { error: '该装备栏已被废除' }
+    state.pendingResponseQueue.shift()
+    // 栏里本来有装备：废除装备栏时该牌进入弃牌堆（与雄乱同口径）
+    const oldEquip = target.equip[slot]
+    if (oldEquip) {
+        clearEquipSlot(state, target, slot)
+        state.discard.push(oldEquip)
+        triggerXiaoji(state, target)
+        triggerNishou(state, target, oldEquip)
+        addLog(state, `【${getGeneralName(target)}】的${DUORUI_SLOT_NAMES[slot]}被废除，${cardFullName(oldEquip)}进入弃牌堆`)
+    }
+    target.abolishedSlots = [...abolished, slot] as any
+    general.duoruiSeats = [...(general.duoruiSeats ?? []), {
+        seat: indexOfGeneral(state, target), slots: [slot], restoreTurn: state.turnSerial ?? 0,
+    }]
+    addLog(state, `【${getGeneralName(general)}】【夺锐】废除【${getGeneralName(target)}】的${DUORUI_SLOT_NAMES[slot]}`)
+}
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhangliao_shen_duorui', confirmZhangliaoShenDuorui)
 
 /** 夺锐：谋／神张辽的下个出牌阶段开始时恢复被废除的装备栏 */
 export function maybeRestoreDuorui(state: GameState, general: GeneralInstance): void {
@@ -787,7 +893,8 @@ export function maybeRestoreDuorui(state: GameState, general: GeneralInstance): 
 
 /** 止啼①：摸牌阶段多摸 X 张（X为场上被废除的装备栏数，至多5） */
 export function zhangliaoShenZhitiDrawBonus(state: GameState): number {
-    const n = state.generals.reduce((sum, g) => sum + ((g.abolishedSlots ?? []) as string[]).length, 0)
+    // 阵亡角色的装备栏随之消失，不能继续给止啼供数
+    const n = state.generals.reduce((sum, g) => sum + (g.alive ? ((g.abolishedSlots ?? []) as string[]).length : 0), 0)
     return Math.min(5, n)
 }
 

@@ -34,7 +34,8 @@ const SUIT_ICON: Record<string, string> = {
 /** 贴图缺失（单文件版 / 未拷素材）时退回 Unicode 花色，避免出现破图 */
 function SuitGlyph({ suit, pip, className }: { suit: string; pip: string; className: string }) {
     const [failed, setFailed] = useState(false)
-    if (failed) return <span className={className}>{pip}</span>
+    // 无色虚拟牌没有花色贴图，直接走 Unicode 兜底（pip 为空串，等于不显示）
+    if (failed || !SUIT_ICON[suit]) return <span className={className}>{pip}</span>
     return (
         <img className={className} src={SUIT_ICON[suit]} alt=""
             draggable={false} onError={() => setFailed(true)} />
@@ -59,26 +60,99 @@ export function equipTooltipContent(card: Card) {
     }
 }
 
-export function HpGems({ hp, maxHp }: { hp: number; maxHp: number }) {
+/** 勾玉素材：编号即颜色档位（0 空 / 1 朱 / 2 橙 / 3 黄 / 4 浅绿 / 5 绿） */
+const MAGATAMA_DIR = '/image/system/magatamas'
+const magatamaSrc = (level: number) => `${MAGATAMA_DIR}/${Math.max(0, Math.min(5, level))}.png`
+
+/**
+ * 当前体力对应的勾玉颜色档位——按**比例**取，不按绝对点数：
+ * 满血绿；≥3/4 浅绿（3/4、4/5）；≥3/5 黄（2/3、3/5）；≥2/5 橙（2/4、2/5）；更少朱（1/3、1/4、1/5）。
+ * 按绝对点数会让 4 血将剩 3 点就变浅绿、5 血将剩 3 点才黄，同一个 3/5 在不同将身上读法不一致。
+ */
+export function magatamaLevelOf(hp: number, maxHp: number): number {
+    if (maxHp <= 0 || hp <= 0) return 0
+    const ratio = hp / maxHp
+    if (hp >= maxHp) return 5
+    if (ratio >= 0.75) return 4
+    if (ratio >= 0.6) return 3
+    if (ratio >= 0.4) return 2
+    return 1
+}
+
+export function HpGems({ hp, maxHp, layout = 'row' }: { hp: number; maxHp: number; layout?: 'row' | 'column' }) {
     // 首帧不播动画：只在体力变化时让变动的那颗血珠闪一下
     const mounted = useRef(false)
     useEffect(() => { mounted.current = true }, [])
+    // 剩余的勾玉按「当前体力 / 上限」的比例取色，和实体牌的勾玉读法一致
+    const litSrc = magatamaSrc(magatamaLevelOf(hp, maxHp))
     return (
-        <div className="hp-gems" title={`${hp}/${maxHp}`}>
+        <div className={`hp-gems${layout === 'column' ? ' vertical' : ''}`} title={`${hp}/${maxHp}`}>
             {Array.from({ length: Math.max(0, maxHp) }, (_, i) => {
                 const on = i < hp
                 const anim = mounted.current ? (on ? ' charging' : ' breaking') : ''
                 return (
-                    <span key={`${i}-${on ? 'on' : 'off'}`}
-                        className={`hp-gem ${on ? 'on' : 'off'}${anim}`} />
+                    <img key={`${i}-${on ? 'on' : 'off'}`}
+                        className={`hp-gem ${on ? 'on' : 'off'}${anim}`}
+                        src={on ? litSrc : magatamaSrc(0)}
+                        alt="" draggable={false} />
                 )
             })}
         </div>
     )
 }
 
+/**
+ * 手牌摞：座位卡左侧那一列小牌。
+ *
+ * 手牌数写在上面，下面一张牌背 = 一张手牌（不叠压，数得出来）；明置的那几张（会盟 / 义从 / 亮出的手牌）
+ * 翻到正面，看得出是花色点数与牌名。一列摆满 5 张就换到左边再起一列，最多摆 10 张（两列），
+ * 再多折成「+N」——斗地主的地主开局二十张，全摆出来会顶到邻卡。
+ * 位置在卡左外侧，绝对定位，不参与行内布局，座位间距不随之变化。
+ */
+export function HandPeek({ cards, revealedIds, count, absolute = true }: {
+    cards: Card[]
+    revealedIds: Set<string>
+    /** 手牌总数（对手的 `cards` 只投影明牌，数量得单独传） */
+    count: number
+    /** 绝对定位贴在卡左侧（默认；否则参与行内布局） */
+    absolute?: boolean
+}) {
+    if (count <= 0) return null
+    const nameOf = (c: Card) => cardNameOf(c.name)
+    // 一列 5 张（与 CSS 的 max-height 对齐），最多两列；再多的折成「+N」
+    const MAX_SHOWN = 10
+    const shownCount = Math.min(count, MAX_SHOWN)
+    const faceUp = cards.filter((c) => revealedIds.has(c.id)).slice(0, shownCount)
+    const backCount = Math.max(0, shownCount - faceUp.length)
+    const rest = count - shownCount
+    const tip = cards.length > 0
+        ? cards.map((c) => `${nameOf(c)}${revealedIds.has(c.id) ? '（已公开）' : ''}`).join('、')
+        : `手牌 ${count} 张`
+    return (
+        <div className={`hand-peek${absolute ? ' peek-absolute' : ''}`} title={tip}>
+            <span className="peek-count">手牌 {count}</span>
+            <div className="peek-stack">
+                {faceUp.map((c) => (
+                    <span key={c.id} className="peek-card peek-revealed" title={`${nameOf(c)}（已公开）`}>
+                        <em className="peek-pip">
+                            <SuitGlyph suit={c.suit} pip={suitSymbol(c.suit)} className="peek-suit" />
+                            <b className="peek-value">{valueName(c.value)}</b>
+                        </em>
+                        <i className="peek-name">{nameOf(c)}</i>
+                    </span>
+                ))}
+                {Array.from({ length: backCount }, (_, i) => (
+                    <span key={`back-${i}`} className="peek-card peek-back" />
+                ))}
+            </div>
+            {rest > 0 && <span className="peek-more">+{rest}</span>}
+        </div>
+    )
+}
+
 export function GeneralPanel({
-    general, index, isActive, isTarget, isDragAllowed, onSelect, isViewing, fx, showSeatRole = true,
+    general, index, isActive, isTarget, isDragAllowed, onSelect, isViewing, fx, seatBadge = 'role', showEquip = true,
+    isCandidate = false,
     onTooltipEnter, onTooltipMove, onTooltipLeave, onEquipTooltip,
 }: {
     general: GeneralClientView
@@ -89,8 +163,20 @@ export function GeneralPanel({
     onSelect?: (i: number) => void
     isViewing?: boolean
     fx?: 'hit' | 'pointer' | 'cast' | null
-    /** 是否显示主帅/前锋标记（欢乐成双没有这两种身份） */
-    showSeatRole?: boolean
+    /**
+     * 左上角那枚座位角标写什么：
+     * - 'role'：统率三军的主帅/前锋（帅 / 锋）
+     * - 'faction'：斗地主与欢乐成双只分阵营，写暖 / 冷（写帅/锋是错的——这两个模式没有主将）
+     * - 'none'：肉鸽或分屏里不显示
+     */
+    seatBadge?: 'role' | 'faction' | 'none'
+    /**
+     * 座位卡上是否画装备区。己方席位不画：装备统一挪到桌面左下角的装备栏，
+     * 点哪个己方武将，那一栏就换谁的装备（同一时刻只展示当前视角的那一副）。
+     */
+    showEquip?: boolean
+    /** 本卡是当前询问的可选目标：点亮描边、点卡即选（选目标不再在询问条里列按钮） */
+    isCandidate?: boolean
     onTooltipEnter?: (e: React.MouseEvent) => void
     onTooltipMove?: (e: React.MouseEvent) => void
     onTooltipLeave?: () => void
@@ -100,15 +186,22 @@ export function GeneralPanel({
     const factionCls = general.faction === Faction.WARM ? 'warm' : 'cool'
     const imgSrc = GENERAL_IMAGE[general.generalId]
     const name = GENERAL_NAMES[general.generalId] ?? general.generalId
+    // 卡左侧的卡牌简表：能看到的牌按名列出（己方是整手牌，对手只有公开亮出的那几张，
+    // 客户端视图里对手的 hand 本来就只投影明牌）。已公开的那几张在简表里单独描出来。
+    const peekCards = general.hand ?? []
+    const revealedIds = new Set((general.revealedCards ?? []).map((c) => c.id))
     return (
         <div
             data-general-index={index}
-            className={`general-panel faction-${factionCls} ${isActive ? 'active' : ''} ${isTarget ? 'target' : ''} ${isDragAllowed ? 'drag-allowed' : ''} ${!general.alive ? 'dead' : ''} ${isViewing ? 'viewing' : ''} ${general.chained ? 'chained' : ''} ${fx ? `fx-${fx}` : ''}`}
+            className={`general-panel faction-${factionCls} ${isActive ? 'active' : ''} ${isTarget ? 'target' : ''} ${isCandidate ? 'targetable' : ''} ${isDragAllowed ? 'drag-allowed' : ''} ${!general.alive ? 'dead' : ''} ${isViewing ? 'viewing' : ''} ${general.chained ? 'chained' : ''} ${fx ? `fx-${fx}` : ''}`}
             onClick={() => onSelect?.(index)}
             onMouseEnter={onTooltipEnter}
             onMouseMove={onTooltipMove}
             onMouseLeave={onTooltipLeave}
         >
+            {/* 手牌摞挂在卡左外侧（绝对定位，不参与行内布局，不改变座位间距） */}
+            <HandPeek cards={peekCards} revealedIds={revealedIds}
+                count={general.handCount ?? peekCards.length} />
             <div className="general-card-img">
                 <div className="general-marks">
                 {general.flipped && (
@@ -139,11 +232,26 @@ export function GeneralPanel({
                         橘{general.orangeMarks}
                     </span>
                 )}
-                {(general.jueMarks ?? 0) > 0 && (
+                {/* SP曹髦的“决”与袭爵的“爵”共用 jueMarks 这一个计数位，标记名必须按武将分开 */}
+                {(general.jueMarks ?? 0) > 0 && (general.generalId === 'caomao_sp' ? (
+                    <span className="chain-badge"
+                        style={{ color: '#ffd9a0', borderColor: '#b0822f' }}
+                        title={`潜龙：持有 ${general.jueMarks} 个“决”（获得一张牌 +1 / 受到 1 点伤害 +2 / 造成 1 点伤害 +3，至多 20 个；达 2/5/10/15 个时获得（或失去）清正 / 酒诗 / 放逐 / 决进）`}>
+                        决{general.jueMarks}
+                    </span>
+                ) : (
                     <span className="chain-badge"
                         style={{ color: '#ffd9a0', borderColor: '#b0822f' }}
                         title={`袭爵：持有 ${general.jueMarks} 个“爵”，可移去1个发动【突袭】或【骁果】`}>
                         爵{general.jueMarks}
+                    </span>
+                ))}
+                {/* 忍戒（神司马懿）：受伤与弃牌阶段攒“忍”，极略每发动一次移去一枚，拜印觉醒要四枚 */}
+                {(general.renjieMarks ?? 0) > 0 && (
+                    <span className="chain-badge"
+                        style={{ color: '#cfe0f0', borderColor: '#5f7a94' }}
+                        title={`忍戒：持有 ${general.renjieMarks} 枚“忍”（【极略】每发动 1 次移去 1 枚；【拜印】觉醒需不少于 4 枚）`}>
+                        忍{general.renjieMarks}
                     </span>
                 )}
                 {general.jiaozhaoAs && (
@@ -230,12 +338,21 @@ export function GeneralPanel({
                     <img src={imgSrc} alt={name} className="general-portrait" decoding="async"
                         onError={(e) => { e.currentTarget.style.display = 'none' }} />
                 )}
-                <span className="hp-badge" title={`体力 ${general.hp}/${general.maxHp}${(general.armorPoints ?? 0) > 0 ? `，护甲 ${general.armorPoints}` : ''}`}>
-                    {general.hp}/{general.maxHp}
-                    {(general.armorPoints ?? 0) > 0 && <em className="armor-tag">+{general.armorPoints}</em>}
-                </span>
-                {showSeatRole && general.seatRole === SeatRole.COMMANDER && <span className="commander-badge">帅</span>}
-                {showSeatRole && general.seatRole !== SeatRole.COMMANDER && <span className="flank-badge">锋</span>}
+                {/* 体力只用勾玉表达（名字旁边那一排）：右上角再写「4/4」是同一个数说两遍。
+                    护甲不是体力的一部分，仍然单独标出来 */}
+                {(general.armorPoints ?? 0) > 0 && (
+                    <span className="hp-badge armor-only"
+                        title={`体力 ${general.hp}/${general.maxHp}，护甲 ${general.armorPoints}`}>
+                        <em className="armor-tag">+{general.armorPoints}</em>
+                    </span>
+                )}
+                {seatBadge === 'role' && general.seatRole === SeatRole.COMMANDER && <span className="commander-badge">帅</span>}
+                {seatBadge === 'role' && general.seatRole !== SeatRole.COMMANDER && <span className="flank-badge">锋</span>}
+                {seatBadge === 'faction' && (
+                    <span className={general.faction === Faction.WARM ? 'commander-badge' : 'flank-badge'}>
+                        {general.faction === Faction.WARM ? '暖' : '冷'}
+                    </span>
+                )}
                 {/* 横置的视觉只靠斜挂铁链（由 .general-card-img 裁剪），不旋转牌面、不覆膜 */}
                 {general.chained && (
                     <div className="chain-overlay" title="横置：受到火焰或雷电伤害时会传导给其他横置角色" />
@@ -270,22 +387,18 @@ export function GeneralPanel({
                 )}
             </div>
             <div className="general-info">
-                <div className="general-name">
-                    <span>{name}</span>
+                {/* 武将名与勾玉同一排：名字本来只占左半条，勾玉单独一行会白吃一行高度 */}
+                <div className="general-name-row">
+                    <span className="general-name">{name}</span>
+                    <HpGems hp={general.hp} maxHp={general.maxHp} />
                 </div>
-                <HpGems hp={general.hp} maxHp={general.maxHp} />
-                <div className="general-hand-count">手牌 {general.handCount}</div>
-                {(general.revealedCards?.length ?? 0) > 0 && (
-                    <div className="general-known-hand" title="已公开亮出的手牌（火攻等）">
-                        {general.revealedCards!.map((c) => (
-                            <span key={c.id} className="known-hand-chip">
-                                {suitSymbol(c.suit)}{valueName(c.value)}{cardNameOf(c.name)}
-                            </span>
-                        ))}
-                    </div>
-                )}
+                {/* 「手牌 N」不再占这里一行：数字与牌摞一起挂在卡左侧 */}
+                {/* 已公开亮出的手牌不再挂在武将卡上：座位卡本来就窄，多一行会把装备区顶掉，
+                    展示口径统一收到卡左侧的卡牌简表（`hand-peek`）里，用金色描出那几张 */}
                 {/* 装备区：固定 3 行槽位（武器 / 防具 / 两马并排），空槽也占位。
-                    以前是"有几件画几行"，座位卡高度会随出装一直变，桌面会被顶得忽高忽低。 */}
+                    以前是"有几件画几行"，座位卡高度会随出装一直变，桌面会被顶得忽高忽低。
+                    己方席位由 showEquip 关掉：这一副装备画在底边带左侧的装备栏里。 */}
+                {showEquip && (
                 <div className="general-equip-zone">
                     {([
                         { card: general.equip.weapon, label: '武器', cls: 'equip-weapon', badge: '', slot: EquipSlot.WEAPON },
@@ -293,6 +406,7 @@ export function GeneralPanel({
                         // 马只报距离修正，不报马名：名字长（爪黄飞电）且对距离无信息量，悬停气泡里有全名
                         { card: general.equip.minus_horse, label: '-1', cls: 'equip-horse', badge: '-1', slot: EquipSlot.MINUS_HORSE },
                         { card: general.equip.plus_horse, label: '+1', cls: 'equip-horse', badge: '+1', slot: EquipSlot.PLUS_HORSE },
+                        { card: general.equip.treasure, label: '宝物', cls: 'equip-treasure', badge: '', slot: EquipSlot.TREASURE },
                     ]).map(({ card, label, cls, badge, slot }) => {
                         // 废除的栏与"暂时空着"是两件事：一个是被挖掉的口子（独锋 / 夺锐 / 维律 / 雄乱），
                         // 一个是还没穿。废除必须看得见，否则玩家以为还能往这儿上装备。
@@ -308,12 +422,14 @@ export function GeneralPanel({
                                 onMouseLeave={card ? onTooltipLeave : undefined}
                             >
                                 {badge && <span className="equip-badge">{badge}</span>}
+                                {abolished && <span className="equip-abolished-mark">废</span>}
                                 {card && !badge && <span className="equip-name">{equipShortName(card.name)}</span>}
                                 {card && <span className="equip-meta">{suitSymbol(card.suit)}{valueName(card.value)}</span>}
                             </div>
                         )
                     })}
                 </div>
+                )}
             </div>
             {!general.alive && <div className="general-dead-overlay">阵亡</div>}
             {/* 选中目标：四角准星 + 卡内红晕，比一道细边框显眼 */}

@@ -17,6 +17,7 @@ import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type
 import { hasSkill, indexOfGeneral, lowValueCard, recoverHp, registerHpChangeHook } from './base'
 import { dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { pindianStart } from './pindian'
+import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 
 const isRed = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
 
@@ -289,6 +290,18 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xunyu_zu_funing_pick', ((st
             if (drawn.length === 0) break
             general.hand.push(...drawn)
         }
+        // 超出手牌上限的弃哪几张由本人挑（原来自动弃最便宜的）
+        const fuDrop = general.hand.length - general.maxHp
+        if (fuDrop > 0 && pushPickOwnCardAsk(state, general, {
+            skillId: 'xunyu_funing_discard',
+            skillName: '抚宁',
+            description: `【抚宁】手牌调整至${general.maxHp}张：选择${fuDrop}张手牌弃置`,
+            count: fuDrop,
+            allowEquip: false,
+        })) {
+            addLog(state, `【${getGeneralName(general)}】【抚宁】交出的牌多于本回合受伤角色数（${given.length}>${damagedCount}），选择${fuDrop}张手牌弃置`)
+            return
+        }
         while (general.hand.length > general.maxHp) {
             const drop = lowValueCard(general) ?? general.hand[general.hand.length - 1]
             const i = general.hand.indexOf(drop)
@@ -297,6 +310,21 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xunyu_zu_funing_pick', ((st
         }
         addLog(state, `【${getGeneralName(general)}】【抚宁】交出的牌多于本回合受伤角色数（${given.length}>${damagedCount}），手牌调整至${general.maxHp}张`)
     }
+}) as ResponseHandler)
+
+// 抚宁的「弃至体力上限」落地：牌由本人自选
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xunyu_funing_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data, false)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const moved: Card[] = []
+    for (const id of picked.ids) {
+        const at = general.hand.findIndex((c) => c.id === id)
+        if (at < 0) continue
+        moved.push(...general.hand.splice(at, 1))
+    }
+    state.discard.push(...moved)
+    addLog(state, `【${getGeneralName(general)}】【抚宁】弃置${moved.map(c => cardFullName(c)).join('、')}，手牌调整至${general.maxHp}张`)
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════

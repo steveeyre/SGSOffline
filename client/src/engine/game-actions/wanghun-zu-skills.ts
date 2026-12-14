@@ -21,9 +21,24 @@ function startFuxun(state: GameState, general: GeneralInstance): { error: string
     const canGive = general.hand.length > 0
     if (!canGain && !canGive) return { error: '没有可交出的手牌' }
     general.skillsUsedThisTurn.push('wanghun_zu_fuxun')
-    const options: Array<{ action: string; label: string }> = []
-    if (canGain) options.push({ action: 'fuxun_gain', label: '获得一名其他角色的一张手牌' })
-    if (canGive) options.push({ action: 'fuxun_give', label: '交给一名其他角色一张手牌' })
+    const options: Array<{ action: string; label: string; disabled?: boolean; disabledReason?: string }> = []
+    // 两项都列出来：付不出的置灰并写明原因
+    options.push(canGain
+        ? { action: 'fuxun_gain', label: '获得一名其他角色的一张手牌' }
+        : {
+            action: 'fuxun_gain',
+            label: '获得一名其他角色的一张手牌',
+            disabled: true,
+            disabledReason: '其他角色都没有手牌',
+        })
+    options.push(canGive
+        ? { action: 'fuxun_give', label: '交给一名其他角色一张手牌' }
+        : {
+            action: 'fuxun_give',
+            label: '交给一名其他角色一张手牌',
+            disabled: true,
+            disabledReason: '你没有手牌',
+        })
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),

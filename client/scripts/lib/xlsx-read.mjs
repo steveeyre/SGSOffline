@@ -112,12 +112,25 @@ export function readXlsx(path) {
     if (!workbookXml) throw new Error('xlsx 缺少 workbook.xml')
     const rels = zip.read('xl/_rels/workbook.xml.rels') ?? ''
     const strings = parseSharedStrings(zip.read('xl/sharedStrings.xml'))
-    const sheets = [...workbookXml.matchAll(/<sheet[^>]*name="([^"]+)"[^>]*r:id="([^"]+)"/g)].map((m) => {
-        const name = decodeXml(m[1])
-        const relMatch = new RegExp(`<Relationship[^>]*Id="${m[2]}"[^>]*Target="([^"]+)"`).exec(rels)
-        let target = relMatch ? relMatch[1] : 'worksheets/sheet1.xml'
-        if (!target.startsWith('xl/')) target = `xl/${target.replace(/^\/?/, '')}`
-        return { name, path: target }
+    // 关系属性顺序随写入方不同而变（Excel 先 Id 后 Target，openpyxl 反过来），
+    // 按整段 <Relationship .../> 抓、再各取各的属性：早先按 `<Relationship[^>]*Id=..Target=..`
+    // 写，遇到 Target 在前的文件会静默回落到 sheet1.xml，把「维度权重」读成「武将标签」。
+    const relTargets = new Map()
+    for (const m of rels.matchAll(/<Relationship\b([^>]*)\/>/g)) {
+        const attrs = m[1]
+        const id = /\bId="([^"]+)"/.exec(attrs)?.[1]
+        const target = /\bTarget="([^"]+)"/.exec(attrs)?.[1]
+        if (id && target) relTargets.set(id, target)
+    }
+    const sheets = [...workbookXml.matchAll(/<sheet\b([^>]*)\/>/g)].map((m) => {
+        const attrs = m[1]
+        const name = decodeXml(/\bname="([^"]+)"/.exec(attrs)?.[1] ?? '')
+        const relId = /\br:id="([^"]+)"/.exec(attrs)?.[1]
+        const target = relId ? relTargets.get(relId) : undefined
+        if (!target) throw new Error(`xlsx 工作表「${name}」没有对应的关系目标（${relId}）`)
+        const rel = target.replace(/^\/?/, '')
+        const path = rel.startsWith('xl/') ? rel : `xl/${rel}`
+        return { name, path }
     })
     const cache = new Map()
     return {

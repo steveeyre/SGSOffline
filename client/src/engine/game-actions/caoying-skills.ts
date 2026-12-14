@@ -298,7 +298,7 @@ export function maybeXingshangOnDeath(state: GameState, dying: GeneralInstance):
         if (!hasCardInArea(dying)) continue
         if (state.pendingResponseQueue.some(p => ctxOf(p).skillId === 'caoying_xingshang')) continue
         askSkill(state, owner, 'caoying_xingshang', '行殇',
-            `获得【${getGeneralName(dying)}】的所有牌`, { xingshangTargetIndex: indexOfGeneral(state, dying) }, false)
+            `获得【${getGeneralName(dying)}】的所有牌`, { caopi_jie_xingshang_targetIndex: indexOfGeneral(state, dying) }, false)
         addLog(state, `【${getGeneralName(owner)}】可发动【行殇】`)
     }
 }
@@ -306,7 +306,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoying_xingshang', 
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const dying = state.generals[(ctx.xingshangTargetIndex as number) ?? -1]
+    const dying = state.generals[(ctx.caopi_jie_xingshang_targetIndex as number) ?? -1]
     if (!dying) return
     const taken: Card[] = []
     for (const slot of Object.keys(dying.equip) as (keyof typeof dying.equip)[]) {

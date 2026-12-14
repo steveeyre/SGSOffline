@@ -8,7 +8,7 @@
  * 保持 index → options 单向（依赖方向守卫会检查这一点）。
  */
 import { BasicCardName, CardCategory, CardSuit, EquipSlot, GamePhase, ResponseType, TurnPhase, type Card, type GeneralInstance, type GameState, type PendingResponse } from 'sgsoffline-shared'
-import { resolveTargets, type SkillOptionHandler } from '../skill-registry'
+import { resolveTargets, registerSkillResponse, type ResponseHandler, type SkillOptionHandler } from '../skill-registry'
 import { kongchengBlocksTarget } from '../target-predicates'
 import { pendingCtx, type PendingContext } from '../pending-context'
 import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
@@ -21,6 +21,7 @@ import { checkTuntian, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, 
 import { askPickCard } from './responses/shared'
 import { checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeShangshi, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { settleJianbaiKeep } from './expansion-cards'
+import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 /**
  * 依赖注入：本模块不反向 import index。index.ts 在末尾调用 createOptionHandlers
  * 并把自己的结算函数传进来，依赖方向保持 index → options 单向。
@@ -59,12 +60,13 @@ export interface OptionDeps {
     resolveZhuzhiAnguoSlashChoice: (
         state: GameState, pending: PendingResponse, action: string | undefined,
     ) => { error: string } | void
-    resolveJiaozhaoVirtual: (state: GameState, owner: GeneralInstance, name: string) => void
+    resolveJiaozhaoVirtual: (state: GameState, owner: GeneralInstance, name: string, targetIdx?: number) => void
+    useJiaozhaoDeclaredCard: (state: GameState, owner: GeneralInstance, targetIdx: number) => void
     resolveMoukui: (state: GameState, general: GeneralInstance, ctx: PendingContext, action: string) => void
     resolveMoukuiJing: (state: GameState, general: GeneralInstance, ctx: PendingContext, action: string) => void
     resolveZhuimingReveal: (
         state: GameState, owner: GeneralInstance | undefined, target: GeneralInstance,
-        resume: { machao_zhuan_zhuiming_targetIndex: number; machao_zhuan_zhuiming_cardId: string; machao_zhuan_zhuiming_color: string },
+        resume: { machao_shan_zhuiming_targetIndex: number; machao_shan_zhuiming_cardId: string; machao_shan_zhuiming_color: string },
     ) => void
     setJianmieColor: (state: GameState, generalIndex: number, color: string) => void
     takeJianmieColor: (state: GameState, generalIndex: number) => string | undefined
@@ -73,7 +75,10 @@ export interface OptionDeps {
     useVirtualDuel: (state: GameState, source: GeneralInstance, targetIndex: number, label: string) => void
     useVirtualSlash: (
         state: GameState, source: GeneralInstance, targetIndex: number,
-        opts?: { label?: string; nature?: 'normal' | 'fire' | 'thunder' },
+        opts?: {
+            label?: string; nature?: 'normal' | 'fire' | 'thunder'
+            noRange?: boolean; noLimit?: boolean
+        },
     ) => { error: string } | void
     visitorWeakness: (generalId: string) => number
     xunyouZuDaojieOption: SkillOptionHandler
@@ -85,6 +90,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         gainRandomCardFrom, grantJieQingxiBonus, handleBasicCard, isCardUsableAsAttack, jianyingSlashTargets,
         markBasicUsed, pindianStart, pingjianVisitorSkills, pushFenchengStep, pushJieQingxiChoice,
         resolveJiaozhaoVirtual, resolveMoukui, resolveMoukuiJing, resolveZhuimingReveal,
+        useJiaozhaoDeclaredCard,
         setJianmieColor, takeJianmieColor, triggerFenji, triggerJianying,
         useVirtualDuel, useVirtualSlash, visitorWeakness, xunyouZuDaojieOption,
         runZhuzhiAnguoStep, askZhuzhiAnguoSlash, resolveZhuzhiAnguoSlashChoice,
@@ -187,10 +193,10 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 skillName: '渐营',
                 description: '选择【杀】的目标（受距离限制）',
                 candidateIndices: jyTargets,
-                jianyingNature: action === 'fire_slash' ? 'fire'
+                jushou_jie_jianying_target_nature: action === 'fire_slash' ? 'fire'
                     : action === 'thunder_slash' ? 'thunder' : 'normal',
-                jianyingSuit: usedSuit,
-                jianyingValue: jyCard.value,
+                jushou_jie_jianying_target_suit: usedSuit,
+                jushou_jie_jianying_target_value: jyCard.value,
             },
         })
         return
@@ -276,7 +282,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 context: {
                     skillId: 'fazheng_jie_xuanhuo_resume',
                     autoExecute: true,
-                    xuanhuoResumeIndex: state.generals.indexOf(owner),
+                    fazheng_jie_xuanhuo_resumeIndex: state.generals.indexOf(owner),
                     fazheng_jie_xuanhuo_skipAction: skipAction,
                 },
             })
@@ -297,7 +303,10 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         if (action === 'attack' || action === 'fire_slash' || action === 'thunder_slash') {
             const nature = action === 'fire_slash' ? 'fire'
                 : action === 'thunder_slash' ? 'thunder' : 'normal'
-            const res = useVirtualSlash(state, general, state.generals.indexOf(target), { label: '【眩惑】', nature })
+            // 原文「视为对你选择的角色使用一张…【杀】」，点名目标 ⇒ 无距离、不计次数
+            const res = useVirtualSlash(state, general, state.generals.indexOf(target), {
+                label: '【眩惑】', nature, noRange: true, noLimit: true,
+            })
             if (res && 'error' in res) addLog(state, `【眩惑】${res.error}`)
             resume()
             return
@@ -308,44 +317,6 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             return
         }
         resume()
-    },
-
-    // ── 飘零（界小乔）：判定为♥后置顶或交给一名角色
-    'xiaoqiao_jie_piaoling': (state, general, pending, action) => {
-        const ctx = pendingCtx(pending)
-        const name = getGeneralName(general)
-        state.pendingResponseQueue.shift()
-        const cardId = ctx.xiaoqiao_jie_piaoling_cardId as string | undefined
-        const idx = cardId ? state.discard.findIndex(c => c.id === cardId) : -1
-        if (idx < 0) {
-            addLog(state, `【${name}】【飘零】判定牌已不在弃牌堆`)
-            advanceTurnGuarded(state)
-            return
-        }
-        const card = state.discard.splice(idx, 1)[0]
-        if (action === 'top') {
-            state.deck.unshift(card)
-            addLog(state, `【${name}】【飘零】将判定牌${cardFullName(card)}置于牌堆顶`)
-            advanceTurnGuarded(state)
-            return
-        }
-        const candidates = state.generals
-            .map((g, i) => ({ g, i }))
-            .filter(({ g }) => g.alive)
-            .map(({ i }) => i)
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_CHOOSE_TARGET,
-            targetGeneralIndex: state.generals.indexOf(general),
-            context: {
-                skillId: 'xiaoqiao_jie_piaoling',
-                skillName: '飘零',
-                description: '选择获得判定牌的角色',
-                candidateIndices: candidates,
-                xiaoqiao_jie_piaoling_card: card,
-            },
-        })
-        addLog(state, `【${name}】【飘零】选择获得判定牌的角色`)
-        return
     },
 
     'zhangchunhua_jianmie_opp': (state, general, pending, action) => {
@@ -478,22 +449,6 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         return
     },
 
-    'chengpu_jie_lihuo_cost': (state, general, pending, action) => {
-        const name = getGeneralName(general)
-        state.pendingResponseQueue.shift()
-        if (action === 'loseHp') {
-            loseHp(state, general, 1)
-            addLog(state, `【${name}】【疠火】反噬，失去1点体力`)
-            return
-        }
-        addLog(state, `【${name}】【疠火】反噬，弃置一张牌`)
-        askPickCard(state, general, 'chengpu_jie_lihuo_cost', '疠火', '弃置一张牌', {
-            count: 1,
-            mode: 'discard',
-        })
-        return
-    },
-
     'huangzhong_liegong': (state, general, pending, action) => {
         const ctx = pendingCtx(pending)
         const name = getGeneralName(general)
@@ -572,7 +527,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                         context: {
                             skillId: 'zumao_juedi_give',
                             skillName: '绝地',
-                            description: '选择一名体力值不大于你的其他角色，其获得所有“引兵”牌',
+                            description: '选择一名角色，其获得所有“引兵”牌',
                             candidateIndices: candidates,
                         },
                     })
@@ -666,7 +621,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const lzHealer = state.generals[ctx.healerIndex as number]
+            const lzHealer = state.generals[ctx.sp_sunshangxiang_liangzhu_healerIndex as number]
             if (action === 'target' && lzHealer?.alive) {
                 // 返乡要求「发动过良助令其摸牌」的角色：只有选项二才算
                 general.liangzhuHelped = [...general.liangzhuHelped ?? [], lzHealer.generalId]
@@ -688,7 +643,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const xsOwner = state.generals[ctx.kanze_xiashu_ownerIndex as number]
             const xsTarget = state.generals[ctx.kanze_xiashu_targetIndex as number]
             if (!xsOwner?.alive || !xsTarget) return
-            const xsShownSet = new Set((ctx.xiashuShownIds as string[]) ?? [])
+            const xsShownSet = new Set((ctx.kanze_xiashu_gain_shownIds as string[]) ?? [])
             const xsTake = xsTarget.hand.filter(c => action === 'shown' ? xsShownSet.has(c.id) : !xsShownSet.has(c.id))
             for (const c of xsTake) {
                 const ci = xsTarget.hand.indexOf(c)
@@ -856,7 +811,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const selfIdx = state.generals.indexOf(general)
             const name = getGeneralName(general)
-            const owner = state.generals[ctx.enyuanTargetIndex as number]
+            const owner = state.generals[ctx.fazheng_enyuan_targetIndex as number]
             state.pendingResponseQueue.shift()
             if (action === 'give') {
                 if (!owner?.alive) return
@@ -866,7 +821,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     context: {
                         skillId: 'fazheng_enyuan',
                         skillName: '恩怨',
-                        toIndex: ctx.enyuanTargetIndex,
+                        toIndex: ctx.fazheng_enyuan_targetIndex,
                         count: 1,
                     },
                 })
@@ -992,7 +947,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 addLog(state, `【${name}】【贞烈】将于本回合的结束阶段发动一次【秘计】`)
                 return
             }
-            const zlSrc = state.generals[ctx.zhenlieSourceIndex as number]
+            const zlSrc = state.generals[ctx.wangyi_jie_zhenlie_choice_sourceIndex as number]
             if (zlSrc?.alive && hasCardInArea(zlSrc)) {
                 addLog(state, `【${name}】【贞烈】获得【${getGeneralName(zlSrc)}】一张牌`)
                 state.pendingResponseQueue.unshift({
@@ -1037,8 +992,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         'zhuzhi_anguo': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
             state.pendingResponseQueue.shift()
-            const owner = state.generals[(ctx.anGuoOwnerIndex as number) ?? -1]
-            const target = state.generals[(ctx.anGuoTargetIndex as number) ?? -1]
+            const owner = state.generals[(ctx.zhuzhi_anguo_ownerIndex as number) ?? -1]
+            const target = state.generals[(ctx.zhuzhi_anguo_targetIndex as number) ?? -1]
             if (!owner?.alive || !target?.alive) return
             const step = Number(action)
             if (!Number.isInteger(step) || step < 1 || step > 4) return
@@ -1288,6 +1243,17 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             if (!pdVictim?.alive) return
             const pdTimes = Math.max(1, (ctx.chenqun_pindi_times as number) ?? 1)
             if (action === 'discard') {
+                // 「令其弃置 X 张牌」：弃哪 X 张由该角色自己挑
+                if (pushPickOwnCardAsk(state, pdVictim, {
+                    skillId: 'chenqun_pindi_discard',
+                    skillName: '品第',
+                    description: `【${name}】【品第】：选择${pdTimes}张牌弃置（手牌或装备区）`,
+                    count: pdTimes,
+                })) {
+                    addLog(state, `【${name}】发动【品第】，【${getGeneralName(pdVictim)}】选择要弃置的${pdTimes}张牌`)
+                    return
+                }
+                // 牌不够 X 张（旧口径：有多少弃多少）
                 for (let i = 0; i < pdTimes; i++) {
                     const c = lowValueCard(pdVictim)
                     if (!c) break
@@ -1460,7 +1426,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     skillName: '仁德',
                     description: '选择【杀】的目标（受距离限制）',
                     candidateIndices: rendeCandidates,
-                    rendeNature: action === 'fire_slash' ? 'fire'
+                    liubei_jie_rende_slash_nature: action === 'fire_slash' ? 'fire'
                         : action === 'thunder_slash' ? 'thunder' : 'normal',
                 },
             })
@@ -1526,6 +1492,10 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 addLog(state, '【闪】不能在出牌阶段主动使用')
                 return
             }
+            // 【酒】的每回合一张限制先查，避免报错时把镇胆自己的每轮额度也占掉
+            if (zdName === BasicCardName.WINE && !wineUsableThisTurn(state, general)) {
+                return { error: '本回合已饮过酒' }
+            }
             const zdRound = state.roundState?.roundNumber ?? 0
             const zdUsedBefore = general.basicUsedRound === zdRound ? (general.basicUsedThisRound ?? []) : []
             general.basicUsedThisRound = [...zdUsedBefore, zdName]
@@ -1542,6 +1512,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 const zdRemoved = removeCardFromHandOrEquip(state, general, zdCard.id)
                 if ('error' in zdRemoved) return zdRemoved
                 general.wineDrunk = true
+                markBasicUsed(general, BasicCardName.WINE)
                 addLog(state, `【${name}】发动【镇胆】，将一张非基本牌当【酒】使用`)
                 return
             }
@@ -1719,15 +1690,17 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             return
         },
 
-        // ── 矫诏（郭皇后）：被指定的角色声明牌名
+        // ── 矫诏（司马懿-竞）：被指定的角色声明牌名
 
-        'jiaozhao_declare': (state, general, pending, action) => {
+        'jiaozhao_declare': (state, general, pending, action, data) => {
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             const owner = state.generals[ctx.simayi_jing_jiaozhao_ownerIndex as number]
             if (!owner) return
             owner.jiaozhaoAs = action
+            // 声明时已经点好的目标（界面上先点角色再点牌名）；不合法时各结算函数会自行兜底
+            const preTarget = data?.targetIndices?.[0]
             const declareNames: Record<string, string> = {
                 attack: '杀', fire_slash: '火杀', thunder_slash: '雷杀',
                 dodge: '闪', peach: '桃', wine: '酒',
@@ -1743,8 +1716,11 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         // 修改二：由自己声明并直接视为使用该牌
             if (ctx.simayi_jing_jiaozhao_virtual) {
                 owner.jiaozhaoAs = undefined
-                resolveJiaozhaoVirtual(state, owner, action)
+                resolveJiaozhaoVirtual(state, owner, action, preTarget)
+                return
             }
+            // 修改零/一：目标已提前点好，就把展示的实牌当声明牌用出去
+            if (preTarget !== undefined) useJiaozhaoDeclaredCard(state, owner, preTarget)
             return
         },
 
@@ -1752,7 +1728,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const jqEnding = state.generals[ctx.endingIndex as number]
+            const jqEnding = state.generals[ctx.caifuren_qieting_endingIndex as number]
             if (!jqEnding?.alive) {
                 advanceTurnGuarded(state)
                 return
@@ -1790,7 +1766,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const ending = state.generals[ctx.endingIndex as number]
+            const ending = state.generals[ctx.caifuren_qieting_endingIndex as number]
             if (action === 'equip' && ending?.alive) {
                 const slot = (Object.values(EquipSlot) as EquipSlot[]).find(s => ending.equip[s])
                 if (slot) {
@@ -1855,7 +1831,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const ctx = pendingCtx(pending)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
-            const ckOpp = state.generals[ctx.chuikongOpponentIndex as number]
+            const ckOpp = state.generals[ctx.fuhuanghou_zhuikong_opponentIndex as number]
             if (!ckOpp?.alive) return
             if (!pindianStart(state, general, ckOpp, 'fuhuanghou_zhuikong', '惴恐')) {                addLog(state, `【${name}】【惴恐】：拼点双方须均有手牌，发动取消`)
             }
@@ -1956,20 +1932,20 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
 
         // ── 追命（转马超）：声明颜色后令目标弃一张牌，再展示其一张牌
 
-        'machao_zhuan_zhuiming': (state, general, pending, action) => {
+        'machao_shan_zhuiming': (state, general, pending, action) => {
             const ctx = pendingCtx(pending)
             const selfIdx = state.generals.indexOf(general)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action !== 'red' && action !== 'black') return
-            const zmTargetIdx = (ctx.machao_zhuan_zhuiming_targetIndex as number) ?? -1
+            const zmTargetIdx = (ctx.machao_shan_zhuiming_targetIndex as number) ?? -1
             const zmTarget = state.generals[zmTargetIdx]
             if (!zmTarget?.alive) return
             const zmResume = {
-                machao_zhuan_zhuiming_targetIndex: zmTargetIdx,
-                machao_zhuan_zhuiming_cardId: ctx.machao_zhuan_zhuiming_cardId as string,
-                machao_zhuan_zhuiming_color: action,
-                machao_zhuan_zhuiming_ownerIndex: selfIdx,
+                machao_shan_zhuiming_targetIndex: zmTargetIdx,
+                machao_shan_zhuiming_cardId: ctx.machao_shan_zhuiming_cardId as string,
+                machao_shan_zhuiming_color: action,
+                machao_shan_zhuiming_ownerIndex: selfIdx,
             }
             addLog(state, `【${name}】发动【追命】，声明${action === 'red' ? '红' : '黑'}色`)
             const zmCandidates = [
@@ -1981,7 +1957,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     type: ResponseType.SKILL_PICK_CARD,
                     targetGeneralIndex: zmTargetIdx,
                     context: {
-                        skillId: 'machao_zhuan_zhuiming_discard',
+                        skillId: 'machao_shan_zhuiming_discard',
                         skillName: '追命',
                         description: '弃置一张牌（追命）',
                         count: 1,
@@ -2135,3 +2111,12 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         // ── 覆斗（谋曹爽）：与其各摸一张牌（红牌）/ 各失去1点体力（黑牌）
 }
 }
+
+// 品第②的弃牌落地：牌由被令的角色自己点（不再由引擎按价值代挑）
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'chenqun_pindi_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    for (const id of picked.ids) removeCardFromHandOrEquip(state, general, id)
+    addLog(state, `【品第】【${getGeneralName(general)}】弃置${picked.ids.length}张牌`)
+}) as ResponseHandler)

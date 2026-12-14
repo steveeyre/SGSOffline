@@ -11,6 +11,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, getHandLimit, isSlashLikeCard } from '../game-state'
 import { drawCards } from '../deck'
+import { noteDeckDraws } from '../combat-stats'
 import { cardDisplayName, cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { SKILL_USE_LIMIT, consumeSkillUse, skillUseBlocked } from '../skill-limit'
@@ -19,6 +20,7 @@ import { expansionCardUseBlocked, hasSkill, noteFenjiActiveLoss } from './base'
 import { askSkill, drawForGeneral } from './damage'
 import { noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
 import { asWumouSlash, wumouConvertsToSlash } from './lvbu-shen-skills'
+import { jieyongLastRed } from './card-play-tail'
 import { yujinBlocks } from './luxun-mou-skills'
 import { maybeWangchenZhongliu } from './wangchen-zu-skills'
 import { noteXiaceHandCardUsed, xiaceHandCardBlocked } from './chengong-sp-skills'
@@ -46,6 +48,8 @@ export interface CardUseDeps {
     maybeXuanqiu: (...args: any[]) => any
     maybeYidianDefer: (...args: any[]) => any
     maybeKuangaoDefer: (...args: any[]) => any
+    maybeJiaodiDefer: (...args: any[]) => any
+    maybeChengxiangSpDefer: (...args: any[]) => any
     maybePangtongLianhuanDefer: (...args: any[]) => any
     triggerJianying: (...args: any[]) => any
 }
@@ -161,6 +165,25 @@ export function handleUseCardImpl(
     // 犷骜（文钦）：用【杀】前先确认是否追加目标、以及令其对哪些目标无效
     if (!data.extra?.__kuangaoResume
         && deps.maybeKuangaoDefer(state, general, card, targets, data.extra, data.targetIndices ?? [])) return
+    // 称象（SP曹冲）：成为他人用牌的目标时，挂起这次用牌，问「弃牌 + 取消哪些目标」
+    if (!data.extra?.__chengxiangSpResume
+        && deps.maybeChengxiangSpDefer(state, general, card, targets, data.extra)) return
+    // 称象：被取消的目标从本次结算中剔除（在逐目标结算之前）
+    const chengxiangInvalid = (data.extra?.__chengxiangSpInvalid as number[] | undefined) ?? []
+    if (chengxiangInvalid.length > 0) {
+        for (let i = targets.length - 1; i >= 0; i--) {
+            if (chengxiangInvalid.includes(state.generals.indexOf(targets[i]))) targets.splice(i, 1)
+        }
+        addLog(state, `【称象】${chengxiangInvalid.length}名目标被取消`)
+        // 全部目标被取消：这张牌已经使用出去，只是不产生效果。
+        // 必须在这里把牌收走，否则手牌仍在、AI 会拿同一张牌重新使用，重新触发称象 → 死循环。
+        if (targets.length === 0) {
+            general.hand.splice(cardIdx, 1)
+            if (!card.virtual) state.discard.push(card)
+            addLog(state, `【称象】目标全部被取消，${cardFullName(card)}不产生效果`)
+            return
+        }
+    }
     // 犷骜：被宣布无效的目标从本次结算中剔除（在逐目标结算之前）
     const kuangaoInvalid = (data.extra?.__kuangaoInvalid as number[] | undefined) ?? []
     if (kuangaoInvalid.length > 0) {
@@ -180,6 +203,9 @@ export function handleUseCardImpl(
     // 连环（谋庞统）：首次对连环状态的目标使用牌时，可增加任意名连环状态的目标
     if (!data.extra?.__lianhuanResume
         && deps.maybePangtongLianhuanDefer(state, general, card, targets, data.extra)) return
+    // 剿狄（谋公孙瓒）：唯一的【杀】目标攻击范围不大于自己时，额外指定一名角色为目标
+    if (!data.extra?.__jiaodiResume
+        && deps.maybeJiaodiDefer(state, general, card, targets, data.extra)) return
     // 绝围（族陆景）：使用伤害牌指定目标后
     deps.maybeJuewei(state, general, card, targets)
 
@@ -234,7 +260,9 @@ export function handleUseCardImpl(
     if (hasSkill(general, 'sunchen_zuowei')
         && state.activeGeneralIndex === state.generals.indexOf(general)) {
         const zuoweiX = Math.max(1, Object.values(general.equip).filter(Boolean).length)
-        const zuoweiHand = general.hand.length
+        // 「使用牌时」此牌已离开手牌：这里的 card 还在 general.hand 里（本函数末尾才 dispatch），
+        // 直接取 hand.length 会把自己这张算进去，导致手牌数 == X 被误判成大于 X
+        const zuoweiHand = general.hand.length - 1
         if (zuoweiHand > zuoweiX) {
             card.unavoidable = true
             addLog(state, `【${getGeneralName(general)}】【作威】手牌数大于${zuoweiX}，此牌不能被响应`)
@@ -290,8 +318,8 @@ export function handleUseCardImpl(
     const xiaceBlocked = xiaceHandCardBlocked(state, general, card)
     if (xiaceBlocked) return { error: xiaceBlocked }
 
-    // 潜袭（马岱）：不能使用指定颜色的手牌
-    if (general.qianxiColor) {
+    // 潜袭（马岱）：不能使用指定颜色的手牌（无色虚拟牌不属于任何颜色）
+    if (general.qianxiColor && card.suit !== CardSuit.NONE) {
         const isRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
         if ((general.qianxiColor === 'red') === isRed) {
             return { error: `【潜袭】：本回合不能使用${isRed ? '红' : '黑'}色手牌` }
@@ -305,10 +333,10 @@ export function handleUseCardImpl(
         return { error: '【拒战】：本回合不能对该角色使用牌' }
     }
 
-    // 惴恐（界伏皇后）/ 龙临（闪赵云）：本回合（阶段）使用牌只能指定自己为目标
+    // 惴恐（界伏皇后）/ 龙临（闪赵云）/ 自守（刘表）：本回合（阶段）使用牌只能指定自己为目标
     if (general.useOnlySelfTurn !== undefined && general.useOnlySelfTurn === state.turnSerial
         && targets.some(t => t !== general)) {
-        return { error: '【惴恐】：本回合使用牌只能指定自己为目标' }
+        return { error: `【${general.useOnlySelfSkillName ?? '惴恐'}】：本回合使用牌只能指定自己为目标` }
     }
     if (general.onlySelfTargetPhase && targets.some(t => t !== general)) {
         return { error: '【龙临】：本阶段使用牌只能指定自己为目标' }
@@ -335,6 +363,18 @@ export function handleUseCardImpl(
         return wmOutcome
     }
 
+    // 竭勇（界关平）：手牌中最后一张红色牌当【杀】使用（由客户端 / AI 用 extra.jieyong 声明，
+    // 非锁定技，不能自动把最后一张红桃【桃】抢成【杀】）
+    if (data.extra?.jieyong && jieyongLastRed(general, card)) {
+        const jyOutcome = deps.handleBasicCard(state, general,
+            { ...card, name: BasicCardName.ATTACK } as Card, cardIdx, targets)
+        if (jyOutcome && 'error' in jyOutcome) return jyOutcome
+        general.cardsUsedThisTurn = (general.cardsUsedThisTurn ?? 0) + 1
+        noteZhenyiUsedName(general, card)
+        addLog(state, `【${getGeneralName(general)}】【竭勇】将最后一张红色牌${cardFullName(card)}当【杀】使用`)
+        return jyOutcome
+    }
+
     // asSkill 转换：将牌转换为技能使用（奇袭/断粮/国色等）
     if (data.asSkill) {
         const asSkillOutcome = deps.handleUseSkillImpl(state, playerId, {
@@ -358,6 +398,16 @@ export function handleUseCardImpl(
         if (wushengOutcome && 'error' in wushengOutcome) return wushengOutcome
         deps.triggerJianying(state, general, card)
         return wushengOutcome
+    }
+
+    // 义继（SP关平）：客户端激活义继模式后，红色牌当【杀】使用（与武圣同一条杀逻辑）
+    if (data.extra?.yiji && hasSkill(general, 'guanping_sp_yiji')) {
+        const isRedYiji = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+        if (!isRedYiji) return { error: '义继须使用红色牌' }
+        const yijiOutcome = deps.handleWushengAttack(state, general, card, cardIdx, targets)
+        if (yijiOutcome && 'error' in yijiOutcome) return yijiOutcome
+        deps.triggerJianying(state, general, card)
+        return yijiOutcome
     }
 
     // 龙怒（神刘备·锁定技，不需要玩家选择发动）：阳形态红色手牌均视为火【杀】且无距离限制；
@@ -393,23 +443,21 @@ export function handleUseCardImpl(
         return zhuqueOutcome
     }
 
-    // 重铸（铁索连环）：弃置此牌并摸一张牌
+    // 重铸（铁索连环）：弃置此牌并摸一张牌。
+    // 这是牌自己的效果，不是武将能力——统计里不计入「过牌」（技能的重铸才算）。
     if (data.extra?.recast && card.name === TrickCardName.IRON_CHAIN) {
         general.hand.splice(cardIdx, 1)
         state.discard.push(card)
         const drawn = drawCards(state, 1)
+        noteDeckDraws(state, drawn, { cause: 'card' })
         general.hand.push(...drawn)
         addLog(state, `【${getGeneralName(general)}】重铸【铁索连环】，摸了 1 张牌`)
         return
     }
 
-    // 疠火②（程普/界程普）：将【杀】改为火【杀】使用
-    const lihuoJie = hasSkill(general, 'chengpu_jie_lihuo')
-    if (data.extra?.lihuo && (hasSkill(general, 'chengpu_lihuo') || lihuoJie) && deps.isCardUsableAsAttack(general, card)) {
-        if (lihuoJie) {
-            // 界程普：任何非火【杀】都可以改为火【杀】
-            if (card.nature === 'fire') return { error: '【疠火】须使用不为火【杀】的【杀】' }
-        } else if (card.name !== BasicCardName.ATTACK) {
+    // 疠火②（程普）：将【杀】改为火【杀】使用（界程普已改为【殷鉴】，不再有此支）
+    if (data.extra?.lihuo && hasSkill(general, 'chengpu_lihuo') && deps.isCardUsableAsAttack(general, card)) {
+        if (card.name !== BasicCardName.ATTACK) {
             return { error: '【疠火】只能将普通【杀】改为火【杀】' }
         }
         const lihuoCard: Card = { ...card, name: BasicCardName.FIRE_SLASH, nature: 'fire' }
@@ -426,11 +474,9 @@ export function handleUseCardImpl(
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(general),
             context: {
-                skillId: lihuoJie ? 'chengpu_jie_lihuo_cost' : 'chengpu_lihuo_cost',
+                skillId: 'chengpu_lihuo_cost',
                 skillName: '疠火',
-                description: lihuoJie
-                    ? '【杀】结算结束后若造成过伤害，选择弃置一张牌或失去1点体力'
-                    : '【杀】结算结束后若造成过伤害，失去1点体力',
+                description: '【杀】结算结束后若造成过伤害，失去1点体力',
                 autoExecute: true,
             },
         })
@@ -438,7 +484,7 @@ export function handleUseCardImpl(
         return
     }
 
-    // 矫诏（郭皇后）：将展示的牌当作本回合声明的牌使用
+    // 矫诏（司马懿-竞）：将展示的牌当作本回合声明的牌使用
     if (general.jiaozhaoCardId === card.id && general.jiaozhaoAs) {
         const jzName = general.jiaozhaoAs
         if (targets.some(t => t === general)) return { error: '【矫诏】不能指定自己为目标' }

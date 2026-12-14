@@ -155,7 +155,7 @@ export function captureSnapshot(state: GameState): DecisionSnapshot {
             maxHp: g.maxHp,
             handCount: g.hand.length,
             hand: g.hand.map(cardLabel),
-            equip: [g.equip.weapon, g.equip.armor, g.equip.plus_horse, g.equip.minus_horse]
+            equip: [g.equip.weapon, g.equip.armor, g.equip.plus_horse, g.equip.minus_horse, g.equip.treasure]
                 .filter((c): c is NonNullable<typeof c> => !!c)
                 .map(cardLabel),
             judge: g.judgeZone.map(cardLabel),

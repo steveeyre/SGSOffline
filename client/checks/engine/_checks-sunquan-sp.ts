@@ -62,9 +62,12 @@ console.log('[SP孙权 / SP吕蒙]')
     for (let i = 0; i < 5; i++) s.deck.push(card(`p${i}`, 'dodge', suits[i % 4], 3 + i))
     handleUseSkill(s, 'me', { skillId: SUNQUAN_SP_ZHIHENG })
     const ctx = s.pendingResponseQueue[0]?.context as any
-    const actions = (ctx?.options ?? []).map((o: any) => o.action)
-    check('制衡：手牌少于弃牌堆时只给「摸至」选项', actions.includes('zhiheng_up') && !actions.includes('zhiheng_down'),
-        actions)
+    const opts0 = (ctx?.options ?? []) as any[]
+    const up0 = opts0.find((o: any) => o.action === 'zhiheng_up')
+    const down0 = opts0.find((o: any) => o.action === 'zhiheng_down')
+    check('制衡：手牌少于弃牌堆时「弃至」仍列出但置灰，「摸至」可点',
+        !!up0 && !up0.disabled && !!down0?.disabled && !!down0?.disabledReason,
+        opts0.map((o: any) => `${o.action}${o.disabled ? '(灰)' : ''}`))
     const r1 = handleRespond(s, 'me', { action: 'zhiheng_up' })
     check('制衡：回应未被拒绝', !r1, r1)
     check('制衡：摸至弃牌堆张数（3 → 5）', me.hand.length === 5, me.hand.length)
@@ -151,6 +154,8 @@ console.log('[SP孙权 / SP吕蒙]')
     check('揭江：记下「1 改 2」加成', me.jiejiangBoost === 1, me.jiejiangBoost)
     check('揭江：限定技不可二次发动',
         !!handleUseSkill(s, 'me', { skillId: LVMENG_SP_JIEJIANG })?.error, '未拒绝')
+    check('揭江：发动后记入 usedLimitedSkills（与 AI 报价同口径）',
+        (me.usedLimitedSkills ?? []).includes(LVMENG_SP_JIEJIANG), (me.usedLimitedSkills ?? []).join(','))
 }
 
 {

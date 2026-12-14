@@ -1,0 +1,66 @@
+# 技能条款表：把 generals.ts 的文本拆成可对账的条款，把「文本」与「实现/断言」锁在一起。
+#
+# 列：skill_id	seq	kind	clause	expect	assert	state
+#   clause  —— 必须是该技能 description 的**逐字片段**（不改写、不省略标点）。
+#              文本一改而表没改，_skill-spec-check 就会红：这是本表存在的第一理由。
+#   kind    —— 时机 / 次数 / 数值 / 目标 / 条件 / 选牌 / 选项
+#   expect  —— 一句话写出这条条款要求实现做到什么（人读；可观测的才写）
+#   assert  —— 覆盖这条条款的 check 标签片段（须含技能名）；未覆盖时写 -
+#   state   —— asserted（有断言覆盖这条）/ partial（技能有断言，但这条没有）/ pending（技能零断言）
+#
+# 本批范围：35 个「次数上限只用技能自有字段、没写 skillsUsedThisTurn」的技能，
+# 清单由 client/checks/repo/_skill-spec-check.ts 的 SELF_FIELD_SKILLS 守着。
+# partial / pending 是待补队列，不是永久豁免：总数只减不增（SPEC_UNASSERTED_BUDGET 是棘轮）。
+skill_id	seq	kind	clause	expect	assert	state
+lusu_mou_duduan	1	时机	回合开始时	本回合开始（准备阶段前）询问	独断：回合开始时询问	asserted
+lusu_mou_duduan	2	次数	每阶段限跳过一次	同一名角色同一阶段至多跳过 1 个	-	partial
+liwan_biejun	1	次数	每回合限一次，当你受到伤害时	②每回合至多 1 次	别君②：可翻面防止（伤害尚未入账）	asserted
+liwan_biejun	2	次数	其他角色的出牌阶段限一次	每名其他角色的出牌阶段各至多 1 次	-	partial
+chenqun_shi_faen	1	次数	每回合限两次	每回合至多 2 次	法恩：本回合已发动两次时不再询问	asserted
+chenqun_shi_faen	2	条件	若上一张牌的使用者为你	上一张牌的使用者须为自己	法恩：上一张牌的使用者为自己时询问	asserted
+sunqian_jie_qianya	1	次数	每阶段限一次	每阶段至多 1 次	谦雅：同一阶段第二次确认不再摸牌	asserted
+sunqian_jie_qianya	2	条件	手牌数大于等于你的体力值	交出张数 ≥ 自己体力值才可摸	谦雅：交出的张数不小于体力值时询问摸牌	asserted
+maliang_yingyuan	1	次数	每种牌名的牌每回合限一次	同一牌名每回合 1 次	-	partial
+weizi_yuanzi	1	次数	每轮限一次	每轮至多 1 次	援资：同一轮不再询问	asserted
+qinlang_sp_jinjin	1	次数	每回合限两次	每回合至多 2 次	矜谨：本回合第三次伤害不再询问	asserted
+qinlang_sp_jinjin	2	数值	至多为X张	X 为手牌上限调整差值且至少为 1	矜谨：至多为X张且 X 至少为 1	asserted
+luzhi_weijing	1	次数	每轮限一次	每轮至多 1 次	卫境：同一轮第二次被拒	asserted
+zhangliao_mou_tuxi	1	次数	你的回合内限两次	自己回合内至多 2 次	突袭：本回合已发动两次时不再询问	asserted
+zhangliao_mou_tuxi	2	数值	X 为你此次以此法置入弃牌堆的牌数	X = 本次置入弃牌堆张数	界张辽突袭弃两张后可选两名角色	asserted
+qianzhao_kuansai	1	次数	每回合限一次	每回合至多 1 次	款塞：同一回合第二次使用牌不再询问	asserted
+qianzhao_kuansai	2	条件	此牌的目标数不小于你的体力值	目标数 ≥ 自己体力值才可发动	款塞：目标数不小于体力值时询问	asserted
+quancong_zhenshan	1	次数	每回合限一次	每回合至多 1 次	赈赡：本回合第二次被拒	asserted
+lidian_ji_kaigong	1	次数	每回合限一次	每回合至多 1 次	慨公：本回合已发动过时不再询问	asserted
+lidian_ji_kaigong	2	条件	至少包含三种花色	交换的牌须覆盖 3 种花色才能用	慨公：牌堆底三张覆盖三种花色时可使用其中一张	asserted
+jiangwei_jie_tiaoxin	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	挑衅：本回合已用过时不再报价	asserted
+jiangwei_jie_tiaoxin	2	目标	若你在其攻击范围内	界版本允许指定范围外角色	界姜维挑衅可选攻击范围外的角色	asserted
+chengong_jie_mingce	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	-	partial
+chengong_jie_mingce	2	条件	若此【杀】造成过伤害，你与其各摸一张牌	造成伤害才各摸 1 张	界陈宫明策双方各摸一张	asserted
+caoying_lingren	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	凌人：出牌阶段限一次	asserted
+zhanghe_shan_qiongtu	1	次数	每回合限一次	每回合至多 1 次	穷途：每回合限一次	asserted
+caiwenji_sp_chenqing	1	次数	每轮限一次	每轮至多 1 次	陈情：同一轮第二次濒死不再询问	asserted
+caiwenji_sp_chenqing	2	数值	摸四张牌并弃置四张牌	摸 4 弃 4	陈情：随后要求弃置四张牌	asserted
+zhangyi_aoren	1	次数	每轮限X次	X = 暮锐已删除选项数	鏖刃：没有删除选项	asserted
+wangyuanji_shiyu	1	次数	每轮限一次	每轮至多 1 次	识预：本轮已发动过一次时不再询问	asserted
+wangyuanji_shiyu	2	次数	本轮此技能发动次数上限+1	均猜对时本技能本轮上限 +1	识预：本轮上限+1 后同轮仍可再发动一次	asserted
+wangyuanji_shiyu	3	数值	你获得其X张牌	X = 猜对的类别数	识预：猜对 2 项取走其 2 张牌	asserted
+xunyu_sp_yihe	1	次数	回合内各限一次	两项各自每回合 1 次	异合：加伤每回合限一次	asserted
+liubei_sp_chengbian	1	次数	双方各限X次	X = 各自手牌数的一半向下取整	乘变：决斗带手牌当	asserted
+liubei_sp_chengbian	2	数值	你的拼点牌点数+X	X = 当前轮数且至多 4	乘变：加成封顶为 4	asserted
+chenqun_zu_gezhi	1	次数	每回合限一次	每回合至多 1 次	革制：本回合已发动过时不再询问	asserted
+xiahoudun_mou_qingjian	1	次数	每轮每名角色限一次	每轮每角色至多 1 次	清俭：每轮每名角色限一次	asserted
+huangquan_mou_qiaodui	1	次数	每回合限一次	每回合至多 1 次	巧对：每回合限一次	asserted
+xunshi_zu_yingxiang	1	次数	每轮限一次	清绝每轮至多 1 次	-	partial
+yuanshu_qingding	1	次数	每回合限一次	每回合至多 1 次	倾鼎：限一次耗尽后第三项正常执行	asserted
+zhugeliang_shi_yuanlv	1	次数	每轮每种牌名限一次	同一牌名每轮 1 次	远虑：同名牌本轮不再获得	asserted
+liubei_shan_jishan	1	次数	每名角色的回合限一次	每名角色的回合各至多 1 次	积善：每名角色的回合限一次	asserted
+yangyi_dingcuo	1	次数	每回合限一次	每回合至多 1 次	定措：同回合第二次伤害不再询问	asserted
+yangyi_dingcuo	2	条件	若这两张牌颜色不同	颜色不同才弃 1 张	定措：两张颜色不同	asserted
+wangjun_shan_jianlou	1	次数	每回合每个副类别限一次	每个装备副类别每回合 1 次	舰楼同一副类别每回合只拿一张	asserted
+zhenji_shan_jixiang	1	次数	回合内每种牌名限一次	同一牌名每回合 1 次	济乡：同回合同牌名只限一次	asserted
+zhenji_shan_jixiang	2	数值	于此阶段可发动次数+1	令称贤本阶段次数 +1	济乡：令称贤本阶段次数	asserted
+zhenji_shan_chengxian	1	次数	出牌阶段限两次	每个出牌阶段至多 2 次	称贤：出牌阶段第 3 次被拒	asserted
+guozhao_shan_pianchong	1	次数	每回合限一次	每回合至多 1 次	偏宠：本回合已发动过时不再询问	asserted
+guozhao_shan_pianchong	2	时机	每阶段结束时	每个阶段结束时询问	偏宠：出牌阶段结束时会询问	asserted
+yangfeng_mou_zhuobo	1	次数	每回合限一次	每回合至多 1 次	逐波：同一回合只问一次	asserted
+xiahouyuan_sp_shensu	1	次数	每轮限一次	每轮至多 1 次	神速：本轮已发动过时不再询问	asserted

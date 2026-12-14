@@ -1,6 +1,6 @@
 /**
  * 简单的响应/续接处理器：灾祸类与「选一张/选一个人」的询问分支，
- * 依赖面小、逻辑线性，从 game-actions/index.ts 拆出。
+ * 依赖面小、逻辑线性，
  *
  * 仍留在主文件的 8 个函数（advanceTurnGuarded / handleSlashUse 等）与
  * turn-manager 入口由 initRespondSimple 注入，避免新模块引桶或反向依赖主干。
@@ -56,6 +56,8 @@ export interface RespondSimpleDeps {
     pushHuiyunOptions: typeof import('./respond-helpers').pushHuiyunOptions
     startXiaofanResponse: typeof import('./respond-tail').startXiaofanResponse
     tuxiShownCard: typeof import('./respond-helpers').tuxiShownCard
+    /** 卜算排列完成后接着结算的技能（果毅「依次执行」的第 2/3 项） */
+    continueAfterBusuan?: (state: GameState, general: GeneralInstance, ctx: Record<string, unknown>) => void
 }
 
 let advanceTurnGuarded: RespondSimpleDeps['advanceTurnGuarded']
@@ -78,6 +80,7 @@ let resumeShuomengPhase: RespondSimpleDeps['resumeShuomengPhase']
 let pushHuiyunOptions: RespondSimpleDeps['pushHuiyunOptions']
 let startXiaofanResponse: RespondSimpleDeps['startXiaofanResponse']
 let tuxiShownCard: RespondSimpleDeps['tuxiShownCard']
+let continueAfterBusuan: RespondSimpleDeps['continueAfterBusuan']
 
 export function initRespondSimple(deps: RespondSimpleDeps): void {
     advanceTurnGuarded = deps.advanceTurnGuarded
@@ -100,6 +103,7 @@ export function initRespondSimple(deps: RespondSimpleDeps): void {
     pushHuiyunOptions = deps.pushHuiyunOptions
     startXiaofanResponse = deps.startXiaofanResponse
     tuxiShownCard = deps.tuxiShownCard
+    continueAfterBusuan = deps.continueAfterBusuan
 }
 
 export function respondSkillFankuiPick(
@@ -225,7 +229,7 @@ export function applyQiaobianSkip(
                     candidateIndices: candidates,
                     multi: true,
                     maxPicks: 2,
-                    qiaobianSkipAction: skipAction,
+                    zhanghe_qiaobian_draw_skipAction: skipAction,
                 },
             })
             return
@@ -345,15 +349,24 @@ export function respondSkillGuanxingArrange(
     const topCards = topIds.map(id => guanxingCards.find(c => c.id === id)!)
     const bottomCards = bottomIds.map(id => guanxingCards.find(c => c.id === id)!)
 
-    // 卜算（洞烛先机）：任意张置顶、其余置底，然后摸 2 张
-    if (ctx.mode === 'busuan') {
+    // 卜算（洞烛先机 / 果毅）：任意张置顶、其余置底；`busuan_nodraw` 只排列不摸牌
+    if (ctx.mode === 'busuan' || ctx.mode === 'busuan_nodraw') {
         state.deck.unshift(...topCards)
         state.deck.push(...bottomCards)
         state.pendingResponseQueue.shift()
-        const busuanDrawn = drawCards(state, 2)
-        noteDeckDraws(state, busuanDrawn, { cause: 'card' })
-        targetGeneral.hand.push(...busuanDrawn)
-        addLog(state, `【${getGeneralName(targetGeneral)}】卜算完成（${topCards.length}张置顶，${bottomCards.length}张置底），摸了 ${busuanDrawn.length} 张牌`)
+        const busuanDrawCount = ctx.mode === 'busuan_nodraw' ? 0 : 2
+        if (busuanDrawCount > 0) {
+            const busuanDrawn = drawCards(state, busuanDrawCount)
+            noteDeckDraws(state, busuanDrawn, { cause: 'card' })
+            targetGeneral.hand.push(...busuanDrawn)
+            addLog(state, `【${getGeneralName(targetGeneral)}】卜算完成（${topCards.length}张置顶，${bottomCards.length}张置底），摸了 ${busuanDrawn.length} 张牌`)
+        } else {
+            addLog(state, `【${getGeneralName(targetGeneral)}】卜算完成（${topCards.length}张置顶，${bottomCards.length}张置底）`)
+        }
+        // 果毅（SP罗宪）：卜算是「依次执行」的第一项，排列完接着第 2/3 项
+        if (ctx.luoxian_sp_guoyi_kinds !== undefined && continueAfterBusuan) {
+            continueAfterBusuan(state, targetGeneral, ctx as Record<string, unknown>)
+        }
         return
     }
 
@@ -372,6 +385,7 @@ export function respondSkillGuanxingArrange(
             return { error: '请将两张牌置于牌堆顶' }
         }
         state.deck.unshift(...topCards)
+        noteDeckDraws(state, topCards, { skill: true })
         state.deck.push(...bottomCards)
         state.pendingResponseQueue.shift()
         addLog(state, `【${getGeneralName(targetGeneral)}】完成【恂恂】排列（${topCards.length}张置顶，${bottomCards.length}张置底）`)
@@ -381,11 +395,13 @@ export function respondSkillGuanxingArrange(
 
     // 罪论（诸葛瞻）：左栏为获得的牌，右栏为以任意顺序放回牌堆顶的牌
     if (ctx.mode === 'zuilun') {
-        const gainLimit = Math.min(ctx.zuilunGainCount as number ?? 0, allIds.length)
+        const gainLimit = Math.min(ctx.zhugezhan_zuilun_gainCount as number ?? 0, allIds.length)
         if (topCards.length !== gainLimit) {
             return { error: `请选择获得 ${gainLimit} 张牌` }
         }
         if (topCards.length > 0) {
+            // 从牌堆顶挑出来获得的牌也算「过牌」（与观星同口径）
+            noteDeckDraws(state, topCards)
             targetGeneral.hand.push(...topCards)
             addLog(state, `【${getGeneralName(targetGeneral)}】【罪论】获得${topCards.length}张牌：${topCards.map(c => cardFullName(c)).join('、')}`)
         }
@@ -405,6 +421,8 @@ export function respondSkillGuanxingArrange(
         }
         state.pendingResponseQueue.shift()
         if (topCards.length > 0) {
+            // 同观星：技能从牌堆顶挑出来获得的牌计入过牌
+            noteDeckDraws(state, topCards)
             targetGeneral.hand.push(...topCards)
             addLog(state, `【${getGeneralName(targetGeneral)}】【称象】获得${topCards.length}张牌（点数之和${cxSum}）：${topCards.map(c => cardFullName(c)).join('、')}`)
         } else {
@@ -421,6 +439,8 @@ export function respondSkillGuanxingArrange(
     }
 
     state.deck.unshift(...topCards)
+    // 观星：置顶的这几张是技能从未知牌里挑出来的，摸到时算「过牌」（见 combat-stats 的口径）
+    noteDeckDraws(state, topCards, { skill: true })
     state.deck.push(...bottomCards)
 
     // 观星②（界诸葛亮/界姜维）：准备阶段将所有牌置于牌堆底，则本回合结束阶段可再次观星
@@ -528,11 +548,11 @@ export function respondSkillTuxiChoose(
     data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
-    if (!ctx.pickedIndices) ctx.pickedIndices = []
+    if (!ctx.zhangliao_tuxi_pickedIndices) ctx.zhangliao_tuxi_pickedIndices = []
     let remainingPicks = ctx.remainingPicks ?? 0
     // 基础张辽／袭爵是放弃全部摸牌，不再补摸；界张辽为少摸等量张
-    const tuxiSkipAll = ctx.tuxiSkipAll === true || targetGeneral.generalId === 'zhangliao'
-    const tuxiCap = (ctx.tuxiCap as number | undefined) ?? 2
+    const zhangliao_tuxi_skipAll = ctx.zhangliao_tuxi_skipAll === true || targetGeneral.generalId === 'zhangliao'
+    const zhangliao_tuxi_cap = (ctx.zhangliao_tuxi_cap as number | undefined) ?? 2
     // 支持单目标 targetIndex 或 多目标 targetIndices
     const singleIdx = data.targetIndex as number | undefined
     const multiIdx = data.targetIndices as number[] | undefined
@@ -548,7 +568,7 @@ export function respondSkillTuxiChoose(
         for (const tIdx of targetIndices) {
             const victim = state.generals[tIdx]
             if (!victim?.alive || victim.hand.length === 0) return { error: `【${getGeneralName(victim)}】没有手牌` }
-            if (ctx.pickedIndices.includes(tIdx)) return { error: '已经选过此角色' }
+            if (ctx.zhangliao_tuxi_pickedIndices.includes(tIdx)) return { error: '已经选过此角色' }
             if (tIdx === pending.targetGeneralIndex) return { error: '不能选自己' }
         }
 
@@ -559,17 +579,17 @@ export function respondSkillTuxiChoose(
             const tuxiTaken = victim.hand.splice(randIdx, 1)[0]
             targetGeneral.hand.push(tuxiTaken)
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【突袭】，获取了【${getGeneralName(victim)}】的${tuxiShownCard(state, targetGeneral, victim, tuxiTaken)}`)
-            ctx.pickedIndices.push(tIdx)
+            ctx.zhangliao_tuxi_pickedIndices.push(tIdx)
             remainingPicks -= 1
         }
         ctx.remainingPicks = remainingPicks
 
         if (remainingPicks <= 0) {
             if (!ctx.skipAction) {
-                const tuxiCount = tuxiSkipAll ? 0 : Math.max(0, tuxiCap - ctx.pickedIndices.length)
+                const tuxiCount = zhangliao_tuxi_skipAll ? 0 : Math.max(0, zhangliao_tuxi_cap - ctx.zhangliao_tuxi_pickedIndices.length)
                 const tuxiDraw = drawCards(state, tuxiCount)
                 targetGeneral.hand.push(...tuxiDraw)
-                if (tuxiDraw.length > 0) addLog(state, `【${getGeneralName(targetGeneral)}】【突袭】少摸${ctx.pickedIndices.length}张，补摸${tuxiDraw.length}张`)
+                if (tuxiDraw.length > 0) addLog(state, `【${getGeneralName(targetGeneral)}】【突袭】少摸${ctx.zhangliao_tuxi_pickedIndices.length}张，补摸${tuxiDraw.length}张`)
             }
             state.pendingResponseQueue.shift()
             if (ctx.skipAction) {
@@ -585,10 +605,10 @@ export function respondSkillTuxiChoose(
     } else {
         // 手动结束
         if (!ctx.skipAction) {
-            const tuxiCount2 = tuxiSkipAll ? 0 : Math.max(0, tuxiCap - ctx.pickedIndices.length)
+            const tuxiCount2 = zhangliao_tuxi_skipAll ? 0 : Math.max(0, zhangliao_tuxi_cap - ctx.zhangliao_tuxi_pickedIndices.length)
             const tuxiDraw2 = drawCards(state, tuxiCount2)
             targetGeneral.hand.push(...tuxiDraw2)
-            if (tuxiDraw2.length > 0) addLog(state, `【${getGeneralName(targetGeneral)}】【突袭】少摸${ctx.pickedIndices.length}张，补摸${tuxiDraw2.length}张`)
+            if (tuxiDraw2.length > 0) addLog(state, `【${getGeneralName(targetGeneral)}】【突袭】少摸${ctx.zhangliao_tuxi_pickedIndices.length}张，补摸${tuxiDraw2.length}张`)
         }
         state.pendingResponseQueue.shift()
         if (ctx.skipAction) {
@@ -809,9 +829,10 @@ export function respondSkillMijiGive(
             type: ResponseType.SKILL_MIJI_GIVE,
             targetGeneralIndex: giverIdx,
             context: {
+                skillId: 'wangyi_miji',
                 phase: 'cards',
                 count: mctx.count ?? 0,
-                receiverIndex: chosenIdx,
+                wangyi_miji_receiverIndex: chosenIdx,
             },
         })
         addLog(state, `【${getGeneralName(targetGeneral)}】选择将手牌交给【${getGeneralName(receiver)}】`)
@@ -819,7 +840,7 @@ export function respondSkillMijiGive(
     }
 
     const count = Math.max(0, mctx.count ?? 0)
-    const receiverIdx = mctx.receiverIndex as number | undefined
+    const receiverIdx = mctx.wangyi_miji_receiverIndex as number | undefined
     const receiver = receiverIdx !== undefined ? state.generals[receiverIdx] : undefined
     if (!receiver?.alive) {
         state.pendingResponseQueue.shift()
@@ -860,9 +881,9 @@ export function resolveLuanwuSlashUse(
     state: GameState,
     userIndex: number,
     cardId: string,
-    luanwuUserIndex: number,
-    remainingIndices: number[],
-    nearestIndices: number[],
+    jiaxu_luanwu_userIndex: number,
+    jiaxu_luanwu_remainingIndices: number[],
+    jiaxu_luanwu_nearestIndices: number[],
 ): void {
     const targetGeneral = state.generals[userIndex]
     const cardIdx = targetGeneral?.hand.findIndex(c => c.id === cardId) ?? -1
@@ -871,9 +892,9 @@ export function resolveLuanwuSlashUse(
     targetGeneral.hand.splice(cardIdx, 1)
     state.discard.push(card)
 
-    if (nearestIndices.length === 1) {
+    if (jiaxu_luanwu_nearestIndices.length === 1) {
         // 唯一最近 → 直接对该角色使用杀
-        const nearestIdx = nearestIndices[0]
+        const nearestIdx = jiaxu_luanwu_nearestIndices[0]
         const nearest = state.generals[nearestIdx]
         addLog(state, `【${getGeneralName(targetGeneral)}】在乱武中对【${getGeneralName(nearest)}】使用了【杀】`)
         state.pendingResponseQueue.unshift({
@@ -887,21 +908,21 @@ export function resolveLuanwuSlashUse(
                 dodgesReceived: 0,
             },
         })
-    } else if (nearestIndices.length > 1) {
+    } else if (jiaxu_luanwu_nearestIndices.length > 1) {
         // 多个最近 → 让玩家选目标
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_LUANWU_PICK_TARGET,
             targetGeneralIndex: userIndex,
             context: {
                 attackCard: card,
-                candidateIndices: nearestIndices,
+                candidateIndices: jiaxu_luanwu_nearestIndices,
             },
         })
-        const names = nearestIndices.map(i => getGeneralName(state.generals[i])).join('、')
+        const names = jiaxu_luanwu_nearestIndices.map(i => getGeneralName(state.generals[i])).join('、')
         addLog(state, `【${getGeneralName(targetGeneral)}】在乱武中出杀，距离最近有多人（${names}），请选择目标`)
     }
 
-    state.pendingLuanwu = { luanwuUserIndex, remainingIndices }
+    state.pendingLuanwu = { jiaxu_luanwu_userIndex, jiaxu_luanwu_remainingIndices }
 }
 
 export function respondSkillLuanwuResponse(
@@ -915,8 +936,8 @@ export function respondSkillLuanwuResponse(
     // 下一名角色等本次结算（出闪 / 伤害 / 濒死）全部结束后再询问
     const scheduleNext = () => {
         state.pendingLuanwu = {
-            luanwuUserIndex: ctx.luanwuUserIndex ?? state.generals.indexOf(targetGeneral),
-            remainingIndices: ctx.remainingIndices ?? [],
+            jiaxu_luanwu_userIndex: ctx.jiaxu_luanwu_userIndex ?? state.generals.indexOf(targetGeneral),
+            jiaxu_luanwu_remainingIndices: ctx.jiaxu_luanwu_remainingIndices ?? [],
         }
     }
 
@@ -932,20 +953,20 @@ export function respondSkillLuanwuResponse(
         state.pendingResponseQueue.shift()
 
         const userIndex = state.generals.indexOf(targetGeneral)
-        const luanwuUserIndex = ctx.luanwuUserIndex ?? userIndex
-        const remainingIndices = ctx.remainingIndices ?? []
+        const jiaxu_luanwu_userIndex = ctx.jiaxu_luanwu_userIndex ?? userIndex
+        const jiaxu_luanwu_remainingIndices = ctx.jiaxu_luanwu_remainingIndices ?? []
         // 确认前点好了目标：直接用这个目标，不再弹“多个最近选一个”
         const pickedTargetIdx = data.targetIndex as number | undefined
-        const nearestIndices = typeof pickedTargetIdx === 'number'
-            && (ctx.nearestIndices ?? []).includes(pickedTargetIdx)
+        const jiaxu_luanwu_nearestIndices = typeof pickedTargetIdx === 'number'
+            && (ctx.jiaxu_luanwu_nearestIndices ?? []).includes(pickedTargetIdx)
             ? [pickedTargetIdx]
-            : (ctx.nearestIndices ?? [])
+            : (ctx.jiaxu_luanwu_nearestIndices ?? [])
         // 设伏（程昱 / ☆设伏）：乱武的【杀】也是“使用”，出牌阶段外同样要问
         if (shefuNegateOnUseWithResume(state, targetGeneral, card, {
             kind: 'luanwu_slash', userIndex, cardId: card.id,
-            luanwuUserIndex, remainingIndices, nearestIndices,
+            jiaxu_luanwu_userIndex, jiaxu_luanwu_remainingIndices, jiaxu_luanwu_nearestIndices,
         })) return
-        resolveLuanwuSlashUse(state, userIndex, card.id, luanwuUserIndex, remainingIndices, nearestIndices)
+        resolveLuanwuSlashUse(state, userIndex, card.id, jiaxu_luanwu_userIndex, jiaxu_luanwu_remainingIndices, jiaxu_luanwu_nearestIndices)
     } else {
         // 放弃 → 失去1点体力
         state.pendingResponseQueue.shift()
@@ -986,10 +1007,11 @@ export function respondSkillShuomengCard(
             type: ResponseType.SKILL_SHUOMENG_CARD,
             targetGeneralIndex: state.generals.indexOf(opponent),
             context: {
+                skillId: 'sunqian_shuomeng',
                 phase: 'second',
                 opponentIndex: state.generals.indexOf(targetGeneral),
-                firstCard: card,
-                firstOwnerIndex: state.generals.indexOf(targetGeneral),
+                sunqian_shuomeng_firstCard: card,
+                sunqian_shuomeng_firstOwnerIndex: state.generals.indexOf(targetGeneral),
                 sunqian_shuomeng_resume: sctx.sunqian_shuomeng_resume,
                 sunqian_shuomeng_skipAction: sctx.sunqian_shuomeng_skipAction,
                 sunqian_shuomeng_skipDraw: sctx.sunqian_shuomeng_skipDraw,
@@ -1003,16 +1025,16 @@ export function respondSkillShuomengCard(
     state.discard.push(card)
     state.pendingResponseQueue.shift()
 
-    const firstCard = sctx.firstCard as Card
-    const initiator = state.generals[sctx.firstOwnerIndex as number]
+    const sunqian_shuomeng_firstCard = sctx.sunqian_shuomeng_firstCard as Card
+    const initiator = state.generals[sctx.sunqian_shuomeng_firstOwnerIndex as number]
     const smResume = sctx.sunqian_shuomeng_resume as string | undefined
     const smExtra = { skipAction: !!sctx.sunqian_shuomeng_skipAction, skipDraw: !!sctx.sunqian_shuomeng_skipDraw }
-    if (!firstCard || !initiator) {
+    if (!sunqian_shuomeng_firstCard || !initiator) {
         resumeShuomengPhase(state, smResume, smExtra)
         return
     }
-    const win = firstCard.value > card.value
-    addLog(state, `【${getGeneralName(initiator)}】发动【说盟】与【${getGeneralName(targetGeneral)}】拼点：${valueName(firstCard.value)} vs ${valueName(card.value)}，${win ? '赢' : '没赢'}`)
+    const win = sunqian_shuomeng_firstCard.value > card.value
+    addLog(state, `【${getGeneralName(initiator)}】发动【说盟】与【${getGeneralName(targetGeneral)}】拼点：${valueName(sunqian_shuomeng_firstCard.value)} vs ${valueName(card.value)}，${win ? '赢' : '没赢'}`)
     if (win) {
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -1062,8 +1084,8 @@ export function respondXuanbeiPick(
     pending: PendingResponse,
     data: IntentRespond,
 ): { error: string } | void {
-    const ctx = pendingCtx<Required<Pick<PendingContext, 'xuanbeiTargetIndex'>>>(pending)
-    const chooser = state.generals[ctx.xuanbeiTargetIndex]
+    const ctx = pendingCtx<Required<Pick<PendingContext, 'yangyan_xuanbei_targetIndex'>>>(pending)
+    const chooser = state.generals[ctx.yangyan_xuanbei_targetIndex]
     if (!chooser?.alive || !yangyan.alive) {
         state.pendingResponseQueue.shift()
         return

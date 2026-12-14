@@ -13,15 +13,15 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { pendingCtx } from '../../../src/engine/pending-context'
-import { createDeck160 } from '../../../src/engine/cards'
+import { createDeck165 } from '../../../src/engine/cards'
 import { checkGameOver } from '../../../src/engine/game-state'
 import { ensureBattleStats } from '../../../src/engine/combat-stats'
 import { getGeneralById, getGeneralPool } from '../../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseSkill } from '../../../src/engine/game-actions'
 import { continueTurnFromJudge, resumeStalledTurn } from '../../../src/engine/turn-manager'
-import { aiLandlordDraft, buildLandlordPools, getLandlordGeneralPool, landlordSeatBonus } from '../../../src/modes/FightTheLandlord/landlord-draft'
-import { createLandlordMatch, landlordPickGeneral, type LandlordSide } from '../../../src/modes/FightTheLandlord/landlord-match'
-import { assert, card, finishChecks } from '../../harness'
+import { aiLandlordDraft, buildLandlordPools, getLandlordGeneralPool, getLandlordPointPickPool, landlordSeatBonus } from '../../../src/modes/FightTheLandlord/landlord-draft'
+import { createLandlordMatch, landlordPickGeneral, landlordPointPick, type LandlordSide } from '../../../src/modes/FightTheLandlord/landlord-match'
+import { assert, card, check, finishChecks } from '../../harness'
 
 /** 依次放弃队头待响应，直到队列清空，并按真实调度补跑被开局询问挡住的回合开始 */
 function settleAll(state: ReturnType<typeof createLandlordMatch>): void {
@@ -75,8 +75,9 @@ const pools = buildLandlordPools()
 assert(pools[0].length === 6 && pools[1].length === 5 && pools[2].length === 5, '三池 6/5/5')
 const ids = pools.flat().map((g) => g.id)
 assert(new Set(ids).size === 16, '三池互不重复（16 名）')
-const deck = createDeck160('tongshuai156')
-assert(deck.length === 160, `斗地主牌堆 160 张（实际 ${deck.length}）`)
+const deck = createDeck165('tongshuai161', false)
+assert(deck.length === 160, `斗地主未开宝物 160 张（实际 ${deck.length}）`)
+assert(createDeck165('tongshuai161').length === 165, '开「武器加强&新增宝物」后 165 张（含 5 张宝物）')
 const lightnings = deck.filter((c) => c.name === TrickCardName.LIGHTNING)
 assert(lightnings.length === 2, '牌堆含 2 张闪电')
 assert(lightnings.some((c) => c.suit === CardSuit.SPADE && c.value === 1), '闪电♠A')
@@ -271,6 +272,20 @@ console.log('[斗地主：地主抓将扣掉队友向技能]')
     // 不依赖队友的技能不受影响
     const selfOnly = { id: 'zhangfei', skills: [{ id: 'zhangfei_paoxiao' }] }
     assert(landlordSeatBonus(selfOnly as any) === 0, '纯输出技能不扣分')
+}
+
+console.log('[选将：场上不重复]')
+{
+    // 场上出现同一个武将会引出互激死循环（双【盟谟】互顶、双【放权】互顶）。
+    // 斗地主的三个席位共用一条「武将已被选走」守卫，这里钉住它——爬塔那边原来就没有。
+    const st = createLandlordMatch('landlord', 909091, false, false, undefined, false, true)
+    const pool = getLandlordPointPickPool()
+    const first = pool[0].id
+    const a = landlordPointPick(st, 0, first)
+    check('斗地主：地主席点位选成功', !('error' in a), JSON.stringify(a))
+    const b = landlordPointPick(st, 1, first)
+    check('斗地主：同一武将不能被第二席再选走',
+        'error' in b && b.error.includes('已被选走'), JSON.stringify(b))
 }
 
 finishChecks('斗地主检查')

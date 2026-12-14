@@ -181,7 +181,7 @@ console.log('[谋马超 铁骑]')
         context: {
             skillId: 'machao_mou_tieqi',
             skillName: '铁骑',
-            tieqiTargetIndex: 0,
+            machao_tieqi_targetIndex: 0,
         },
     }]
     handleRespond(state, me.playerId!, { action: 'confirm' } as any)
@@ -216,7 +216,7 @@ console.log('[谋马超 铁骑]')
     state.pendingResponseQueue = [{
         type: 'skill_activate_confirm' as any,
         targetGeneralIndex: ME,
-        context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', tieqiTargetIndex: 0 },
+        context: { skillId: 'machao_mou_tieqi', skillName: '铁骑', machao_tieqi_targetIndex: 0 },
     }]
     handleRespond(state, me.playerId!, { action: 'confirm' } as any)
     handleRespond(state, me.playerId!, { cardIds: ['mc-black'] } as any)

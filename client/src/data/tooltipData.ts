@@ -43,6 +43,12 @@ export const CARD_TOOLTIP: Record<string, { name: string; desc: string }> = {
     // 坐骑
     plus_horse:  { name: '+1马（防御马）', desc: '其他角色计算与你的距离+1。' },
     minus_horse: { name: '-1马（进攻马）', desc: '你计算与其他角色的距离-1。' },
+    // 宝物
+    muniu_liuma:   { name: '木牛流马', desc: '出牌阶段限一次，你可以将一张手牌扣置于你装备区里的【木牛流马】下；若如此做，你可以将此牌移至一名装备区里没有宝物牌的其他角色的装备区里。你可以将扣置于此牌下的牌收回手牌。' },
+    yuxi:          { name: '玉玺', desc: '锁定技，摸牌阶段你多摸一张牌；出牌阶段开始时，你视为使用一张【知己知彼】。' },
+    dinglan_pearl: { name: '定澜夜明珠', desc: '锁定技，你每回合首次弃置牌后，摸一张牌。' },
+    liulong_canjia: { name: '六龙骖驾', desc: '锁定技，你计算与其他角色的距离-X，其他角色计算与你的距离+X（X为所有角色场上点数为K的牌数）。' },
+    zhaogu_mirror: { name: '照骨镜', desc: '出牌阶段结束时，你可以展示一张基本牌或普通锦囊牌，然后视为使用之。' },
 }
 
 // ── 不显示气泡的基本牌 ──

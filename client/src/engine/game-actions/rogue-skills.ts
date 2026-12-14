@@ -32,7 +32,7 @@ import { restoreOriginalCard } from './responses/shared'
 type Handler = (state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) => { error: string } | void
 
 /** 装备栏顺序：弃置 / 获得装备牌时按固定顺序遍历，保证日志与随机结果稳定 */
-const ROGUE_EQUIP_SLOTS = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const
+const ROGUE_EQUIP_SLOTS = ['weapon', 'armor', 'plus_horse', 'minus_horse', 'treasure'] as const
 
 /** 角色区域内（手牌 + 装备 + 判定区）是否有牌 */
 function rogueHasAreaCards(g: GeneralInstance): boolean {
@@ -108,7 +108,7 @@ function respondChenhuo(state: GameState, general: GeneralInstance, pending: Pen
     state.pendingResponseQueue.shift()
     const source = state.generals[(ctx.sourceGeneralIndex as number) ?? -1]
     const sourceCardId = ctx.sourceCardId as string | undefined
-    const shownId = ctx.chenhuoCardId as string | undefined
+    const shownId = ctx.rogue_chenhuo_cardId as string | undefined
     const shownIdx = shownId ? general.hand.findIndex(c => c.id === shownId) : -1
     if (data.action === 'give' && shownIdx >= 0 && source?.alive) {
         const card = general.hand.splice(shownIdx, 1)[0]
@@ -147,7 +147,7 @@ function respondTuixinPick(state: GameState, general: GeneralInstance, pending: 
         state.pendingResponseQueue.shift()
         return
     }
-    const gainedBefore = (ctx.tuixinGained as number) ?? 0
+    const gainedBefore = (ctx.rogue_tuixin_gained as number) ?? 0
     if (data.action === 'decline') {
         state.pendingResponseQueue.shift()
         pushTuixinGive(state, general, victim, gainedBefore)
@@ -196,7 +196,7 @@ function respondTuixinPick(state: GameState, general: GeneralInstance, pending: 
                 trickType: 'steal',
                 label: '推心置腹',
                 targetIndex: state.generals.indexOf(victim),
-                tuixinGained: gained,
+                rogue_tuixin_gained: gained,
                 description: '还可以再获得其一张牌（可放弃）',
             },
         })

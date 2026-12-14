@@ -26,7 +26,7 @@ registerDamageAftershock('afterDamageBoth', 10, ({ state, attacker, target, amou
                     { action: 'give', label: '交给其一张手牌' },
                     { action: 'loseHp', label: '失去1点体力' },
                 ],
-                enyuanTargetIndex: state.generals.indexOf(target),
+                fazheng_enyuan_targetIndex: state.generals.indexOf(target),
             },
         })
     }

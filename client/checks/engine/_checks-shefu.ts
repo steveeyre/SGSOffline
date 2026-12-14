@@ -172,7 +172,7 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
     const slash = card('lw1', BasicCardName.ATTACK, CardSuit.SPADE, 7)
     user.hand = [slash]
     const asked = shefuNegateOnUseWithResume(s, user, slash, {
-        kind: 'luanwu_slash', userIndex: 2, cardId: 'lw1', luanwuUserIndex: 0, remainingIndices: [], nearestIndices: [1],
+        kind: 'luanwu_slash', userIndex: 2, cardId: 'lw1', jiaxu_luanwu_userIndex: 0, jiaxu_luanwu_remainingIndices: [], jiaxu_luanwu_nearestIndices: [1],
     })
     check('设伏：乱武中出杀同样询问程昱', asked && !!findPending(s, 'chengyu_shefu_negate'), currentQueue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
@@ -180,7 +180,7 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
     check('设伏：放弃后乱武出杀照常结算',
         user.hand.length === 0 && s.discard.some((c: any) => c.id === 'lw1'), user.hand.map((c: any) => c.id))
     check('设伏：放弃后续接乱武，距离唯一直接出闪',
-        s.pendingLuanwu?.luanwuUserIndex === 0
+        s.pendingLuanwu?.jiaxu_luanwu_userIndex === 0
         && s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE), currentQueue(s))
 }
 {
@@ -193,7 +193,7 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
     const slash = card('lw2', BasicCardName.ATTACK, CardSuit.SPADE, 8)
     user.hand = [slash]
     shefuNegateOnUseWithResume(s, user, slash, {
-        kind: 'luanwu_slash', userIndex: 2, cardId: 'lw2', luanwuUserIndex: 0, remainingIndices: [1], nearestIndices: [1],
+        kind: 'luanwu_slash', userIndex: 2, cardId: 'lw2', jiaxu_luanwu_userIndex: 0, jiaxu_luanwu_remainingIndices: [1], jiaxu_luanwu_nearestIndices: [1],
     })
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     processAutoExecutePending(s)

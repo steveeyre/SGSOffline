@@ -12,6 +12,8 @@ export interface SelfPlayGameOptions {
     onDecision?: (trace: SelfPlayTrace) => void
     setup?: (state: GameState) => void
     onSnapshot?: (state: GameState) => void
+    /** 额外记录每步动作的 6 维特征（训练动作条件价值模型用；会给每步多拍两张快照） */
+    withActionPrior?: boolean
 }
 
 function describePending(state: GameState): string {
@@ -55,7 +57,11 @@ export function runSelfPlayGame(
         resumeStalledOnStuck: true,
         // 回合已进入 TURN_END 且无待响应时，收尾技能（如神速的杀）结算完不会自己推进，
         // 浏览器端由 local-dispatch 兜底，自对弈需要同样处理，否则会误判为卡死。
-        step: { withPrior: true, onBeforeAct: options.onSnapshot },
+        step: {
+            withPrior: true,
+            withActionPrior: options.withActionPrior ?? false,
+            onBeforeAct: options.onSnapshot,
+        },
         onDecision: options.onDecision,
         onStuck: (stuck, steps) => dump(stuck, steps, seed),
     })

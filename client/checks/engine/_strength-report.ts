@@ -1,7 +1,7 @@
 import { Faction, SkillType, type GeneralDefinition } from 'sgsoffline-shared'
 import { GENERALS } from '../../src/engine/generals'
 import { draftScore } from '../../src/engine/local-ai'
-import { POSITION_ROLE_LABEL, hasPositionRoleSource, roleOfGeneral, type PositionRole } from '../../src/engine/position-roles'
+import { POSITION_ROLE_LABEL, positionRoleOf, type PositionRole } from '../../src/engine/position-roles'
 import { traitsOf } from '../../src/engine/position-score'
 
 /**
@@ -101,8 +101,8 @@ interface Row {
 
 const rows: Row[] = []
 for (const def of GENERALS) {
-    if (!hasPositionRoleSource(def.id)) continue
-    const role = roleOfGeneral(def.id)
+    if (positionRoleOf(def.id).source === 'fallback') continue
+    const role = positionRoleOf(def.id).role
     const { active, passive } = scoresOf(def)
     const weights = ROLE_WEIGHTS[role]
     rows.push({

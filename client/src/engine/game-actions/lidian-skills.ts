@@ -62,12 +62,26 @@ export function triggerKaigong(
     if (!other || other === owner) return
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'lidian_ji_kaigong'
         && p.targetGeneralIndex === state.generals.indexOf(owner))) return
-    const options: { action: string; label: string }[] = []
-    if (owner.hand.length > 0) options.push({ action: 'self', label: '展示你的至多两张手牌进行交换' })
-    if (other.alive && other.hand.length > 0) {
-        options.push({ action: 'other', label: `展示【${getGeneralName(other)}】的至多两张手牌进行交换` })
-    }
-    if (options.length === 0) return
+    // 两项都列出来：没手牌可展示的一方置灰并写明原因
+    const options: { action: string; label: string; disabled?: boolean; disabledReason?: string }[] = []
+    options.push(owner.hand.length > 0
+        ? { action: 'self', label: '展示你的至多两张手牌进行交换' }
+        : {
+            action: 'self',
+            label: '展示你的至多两张手牌进行交换',
+            disabled: true,
+            disabledReason: '你没有手牌，无法支付',
+        })
+    const otherHasHand = other.alive && other.hand.length > 0
+    options.push(otherHasHand
+        ? { action: 'other', label: `展示【${getGeneralName(other)}】的至多两张手牌进行交换` }
+        : {
+            action: 'other',
+            label: `展示【${getGeneralName(other)}】的至多两张手牌进行交换`,
+            disabled: true,
+            disabledReason: '对方没有手牌，无法支付',
+        })
+    if (options.every(o => o.disabled)) return
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: state.generals.indexOf(owner),

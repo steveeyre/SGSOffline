@@ -31,6 +31,12 @@ export interface SelfPlayStepOptions {
     onBeforeAct?: (state: GameState) => void
     /** 记录局面价值特征；关闭时省去两次特征计算 */
     withPrior?: boolean
+    /**
+     * 记录本步动作的 6 维特征（价值蒸馏的动作条件口径）。
+     * 单独开关而不跟着 `withPrior`：它要多拍两张「全体手牌 + 体力」快照，
+     * 只给训练轨迹用，普通对局和竞技场不该付这份成本。
+     */
+    withActionPrior?: boolean
     /** 进入无懈窗口前先兜底续接停滞回合（欢乐成双 / 斗地主沿用的顺序） */
     resumeBeforeNegate?: boolean
     /** window 区分待响应与无懈窗口：两者同一份 RespondTrace，统计要分开；turnPhase 用于技能归桶 */

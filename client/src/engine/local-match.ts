@@ -14,7 +14,7 @@ import { createDeck, getDeckPreference, shuffleDeck } from './cards'
 import { deckMetaFromDeck } from './deck-meta'
 import { addLog, createGeneralInstance } from './game-state'
 import { initGameActions } from './game-actions/lifecycle'
-import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerZhugeliangSpGameStart } from './game-actions/setup'
+import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerZhugeliangSpGameStart, triggerHongyanChoose } from './game-actions/setup'
 import { initCangzhuoRecords } from './game-actions/wangyun-zu-skills'
 import { initXujingShangyu } from './game-actions/xujing-sp-skills'
 import { initChengfanMarks } from './game-actions/sunquan-zhi-skills'
@@ -22,6 +22,7 @@ import { initQianlong } from './game-actions/caomao-sp-skills'
 import { getGeneralById, getGeneralPool, getPoolPreference, type GeneralPoolVersion } from './generals'
 import { drawCards } from './deck'
 import { newRandomSeed, randomInt, setRandomSeed, shuffleInPlace } from './rng'
+import { hasDefinedSkill } from './skill-state'
 
 export const HUMAN_PLAYER_ID = 'human'
 export const AI_PLAYER_ID = 'ai'
@@ -246,24 +247,24 @@ export function localDeployGenerals(
                 g.hp += 1
             }
         }
-        const deck = createDeck(getDeckPreference())
+        const deck = createDeck(getDeckPreference(), state.weaponEnhance === true)
         state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }
         state.deck = shuffleDeck(deck)
         // 怀橘（陆绩）：游戏开始时获得3个“橘”
         for (const general of state.generals) {
             const def = getGeneralById(general.generalId)
             if (!def) continue
-            if (def.skills.some((s) => s.id === 'luji_huaiyu')) {
+            if (hasDefinedSkill(def, 'luji_huaiyu')) {
                 general.orangeMarks = 3
                 addLog(state, `【${def.name}】发动【怀橘】，获得3个“橘”`)
             }
             // 袭爵（张虎乐綝）：游戏开始时获得4个“爵”
-            if (def?.skills.some((s) => s.id === 'zhanghuyuechen_xijue')) {
+            if (hasDefinedSkill(def, 'zhanghuyuechen_xijue')) {
                 general.jueMarks = 4
                 addLog(state, `【${def.name}】发动【袭爵】，获得4个“爵”`)
             }
             // 结营（神刘备）：游戏开始时横置自己（手牌上限+2 的标记一并打上）
-            if (def?.skills.some((s) => s.id === 'liubei_shen_jieying')) {
+            if (hasDefinedSkill(def, 'liubei_shen_jieying')) {
                 general.chained = true
                 general.jieyingBonus = true
                 addLog(state, `【${def.name}】发动【结营】，游戏开始时横置自己`)
@@ -276,14 +277,14 @@ export function localDeployGenerals(
         // 怀远（羊祜）：“绥”为你的初始手牌
         for (const general of state.generals) {
             const def = getGeneralById(general.generalId)
-            if (!def?.skills.some((s) => s.id === 'yanghu_huaiyuan')) continue
+            if (!def || !hasDefinedSkill(def, 'yanghu_huaiyuan')) continue
             general.huaiyuanSui = general.hand.map((c) => c.id)
             addLog(state, `【${def.name}】的初始手牌成为“绥”（${general.huaiyuanSui.length}张）`)
         }
         // 巨贾（糜竺）：游戏开始时多摸 X 张牌（X 为体力上限）
         for (const general of state.generals) {
             const def = getGeneralById(general.generalId)
-            if (!def?.skills.some((s) => s.id === 'mizhu_jujia')) continue
+            if (!def || !hasDefinedSkill(def, 'mizhu_jujia')) continue
             if (general.jujiaDrawn) continue
             const jujiaCards = drawCards(state, general.maxHp)
             general.hand.push(...jujiaCards)
@@ -293,7 +294,7 @@ export function localDeployGenerals(
         // 巧变（张郃-竞）：游戏开始时额外摸两张牌
         for (const general of state.generals) {
             const def = getGeneralById(general.generalId)
-            if (!def?.skills.some((s) => s.id === 'zhanghe_jing_qiaobian')) continue
+            if (!def || !hasDefinedSkill(def, 'zhanghe_jing_qiaobian')) continue
             const qiaobianCards = drawCards(state, 2)
             general.hand.push(...qiaobianCards)
             addLog(state, `【${def.name}】发动【巧变】，游戏开始时额外摸${qiaobianCards.length}张牌`)
@@ -328,6 +329,8 @@ export function localDeployGenerals(
         initChengfanMarks(state)
         // 潜龙（SP曹髦）：游戏开始时获得2个“决”
         initQianlong(state)
+        // 红颜（界小乔）：游戏开始时选择获得其他男性角色的一个含颜色或花色的技能
+        triggerHongyanChoose(state)
     }
     return { allDeployed }
 }

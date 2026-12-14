@@ -2,7 +2,7 @@
  * 单机引擎回归检查：npm run check --workspace=client
  * 全部用例使用固定随机种子，失败时退出码非 0。
  */
-import { Faction, GamePhase, TurnPhase, CardSuit, CardCategory, ActionUnitType, BasicCardName, TrickCardName, EquipSlot, EquipmentCardName, ResponseType } from 'sgsoffline-shared'
+import { Faction, GamePhase, TurnPhase, CardSuit, CardCategory, ActionUnitType, BasicCardName, TrickCardName, EquipSlot, EquipmentCardName, ResponseType, SkillType } from 'sgsoffline-shared'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { getHandLimit, toClientView } from '../../src/engine/game-state'
 import { getGeneralById, getSkillDefById, BRAWL_POOL_IDS, BALANCE_POOL_IDS, BALANCE_EXT_POOL_IDS, CLASSIC_POOL_IDS } from '../../src/engine/generals'
@@ -12,8 +12,11 @@ import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { finishTurn, chooseActionUnit, handleYieldChoice, runTurnStart, enterDiscardPhaseOrSkip, judgeInterveneSkillName } from '../../src/engine/turn-manager'
 import { runDrawPhase } from '../../src/engine/turn-phase-flow'
 import { generalHasSkill, skillBlockedReason } from '../../src/engine/skill-state'
-import { ACTIVE_SKILLS_FOR } from '../../src/pages/game/skill-buttons'
+import { ACTIVE_SKILLS_FOR, panelSkillDefsOf } from '../../src/pages/game/skill-buttons'
+import { BUTTON_PRIORITY, foldOrderOf, tagPriorityOf } from '../../src/pages/game/skill-fold'
 import { aiAct } from '../../src/engine/local-ai'
+import { aiPlayOne } from '../../src/engine/local-ai-play'
+import { aiState } from '../../src/engine/local-ai-state'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[界黄盖]')
@@ -338,6 +341,13 @@ console.log('[界将分家]')
     mwOwner.hand.push(card('mw-2', BasicCardName.DODGE, CardSuit.DIAMOND, 3))
     s.discard.push(mwCard)
     syncCardState(s)
+    // 弃哪张由谋沮授本人点，引擎不再替他挑
+    const mwPick = findPending(s, 'jushou_mou_muwang_discard')
+    check('暮往：再次失去收回的牌后询问弃哪张', !!mwPick, queue(s))
+    if (mwPick) {
+        s.pendingResponseQueue = [mwPick]
+        handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['mw-2'] } as any)
+    }
     check('暮往：再次失去收回的牌后弃置一张',
         !mwOwner.hand.some(c => c.id === 'mw-2') && mwOwner.muwangCardId === undefined,
         mwOwner.hand.map(c => c.id))
@@ -355,7 +365,7 @@ console.log('[界将分家]')
     tm.pendingResponseQueue = [{
         type: ResponseType.SKILL_SHUOMENG_CARD,
         targetGeneralIndex: 4,
-        context: { phase: 'second', firstCard: tmSq.hand[1], firstOwnerIndex: 3, atActionEnd: false },
+        context: { phase: 'second', sunqian_shuomeng_firstCard: tmSq.hand[1], sunqian_shuomeng_firstOwnerIndex: 3, atActionEnd: false },
     }]
     handleRespond(tm, HUMAN_PLAYER_ID, { cardId: 'sm-king2' } as any)
     const smPrompt = tm.pendingResponseQueue.find(
@@ -386,7 +396,7 @@ console.log('[界将分家]')
     check('诸葛瑾缓释介入技能名为缓释',
         judgeInterveneSkillName(zjJing) === '缓释', judgeInterveneSkillName(zjJing))
     performSkillJudge(s, judge, 'ganglie', '刚烈', {
-        attackerGeneralIndex: 0, ganglieSourceIndex: 3,
+        attackerGeneralIndex: 0, xiahoudun_ganglie_sourceIndex: 3,
     })
     check('缓释判定日志写缓释',
         s.log.some(l => l.text.includes('【缓释】')),
@@ -410,7 +420,7 @@ console.log('[界将分家]')
     crossZj.hand = [card('hs-cross', BasicCardName.PEACH, CardSuit.HEART, 6)]
     cross.deck = [card('hs-cross-judge', BasicCardName.ATTACK, CardSuit.SPADE, 9)]
     performSkillJudge(cross, crossJudge, 'ganglie', '刚烈', {
-        attackerGeneralIndex: 3, ganglieSourceIndex: 0,
+        attackerGeneralIndex: 3, xiahoudun_ganglie_sourceIndex: 0,
     })
     const crossPrompt = cross.pendingResponseQueue.find(p => p.type === ResponseType.JUDGE_INTERVENE)
     check('缓释可介入其他阵营角色的判定，询问仍发给诸葛瑾',
@@ -424,7 +434,7 @@ console.log('[界将分家]')
     eqZj.equip[EquipSlot.ARMOR] = card('hs-eq', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.CLUB, 2)
     eq.deck = [card('hs-eq-judge', BasicCardName.ATTACK, CardSuit.SPADE, 4)]
     performSkillJudge(eq, eqJudge, 'ganglie', '刚烈', {
-        attackerGeneralIndex: 0, ganglieSourceIndex: 3,
+        attackerGeneralIndex: 0, xiahoudun_ganglie_sourceIndex: 3,
     })
     const eqPrompt = eq.pendingResponseQueue.find(p => p.type === ResponseType.JUDGE_INTERVENE)
     check('缓释可介入装备区有牌的诸葛瑾',
@@ -534,6 +544,49 @@ console.log('[第四类：界限突破效果]')
     s2.discard = [redSlash2]
     triggerJiangJieDiscard(s2, [redSlash2])
     check('基础孙策没有激昂②', !findPending(s2, 'sunce_jiang_jie'))
+}
+
+console.log('[界孙策 · 技能区省略顺序]')
+{
+    // 技能区不滚动：放不下时按「已触发的觉醒/已用完的限定 → 锁定技 → 被动 → 主动按钮」收进「…」。
+    // 用界孙策的觉醒后阵容当样本（魂姿已触发、跋扈/英姿锁定、激昂被动、强易/英魂是按钮）。
+    const awakenedGeneral = { awakened: true, usedLimitedSkills: [] } as any
+    const lockedGeneral = { awakened: false, usedLimitedSkills: ['doudizhu_qiangyi'] } as any
+    const tag = (id: string, type: SkillType) => ({ id, name: id, desc: '', type }) as any
+
+    const hunzi = tagPriorityOf(tag('sunce_jie_hunzi', SkillType.AWAKENED), awakenedGeneral)
+    const bahu = tagPriorityOf(tag('doudizhu_bahu', SkillType.LOCKED), awakenedGeneral)
+    const jiang = tagPriorityOf(tag('sunce_jie_jiang', SkillType.PASSIVE), awakenedGeneral)
+    check('省略优先级：已触发觉醒技 > 锁定技 > 被动技',
+        hunzi > bahu && bahu > jiang && jiang > BUTTON_PRIORITY,
+        `魂姿=${hunzi} 跋扈=${bahu} 激昂=${jiang} 按钮=${BUTTON_PRIORITY}`)
+
+    // 已用完的限定技和锁定技谁更该收：限定技不会再触发，先收它
+    check('省略优先级：已用完的限定技 > 锁定技',
+        tagPriorityOf(tag('doudizhu_qiangyi', SkillType.LIMITED), lockedGeneral) > bahu,
+        `强易=${tagPriorityOf(tag('doudizhu_qiangyi', SkillType.LIMITED), lockedGeneral)} 跋扈=${bahu}`)
+
+    // 觉醒前的魂姿只是「还没触发的觉醒技」，不该比锁定技先收
+    check('未触发的觉醒技不比锁定技先收',
+        tagPriorityOf(tag('sunce_jie_hunzi', SkillType.AWAKENED), { awakened: false } as any) < bahu)
+
+    // 实际收的顺序：界孙策觉醒后（强易/英魂按钮 + 激昂/魂姿/飞扬/跋扈/英姿标签）
+    const items = [
+        { key: 'b:doudizhu_qiangyi', priority: BUTTON_PRIORITY },
+        { key: 'b:sunjian_yinghun', priority: BUTTON_PRIORITY },
+        { key: 't:sunce_jie_jiang', priority: jiang },
+        { key: 't:sunce_jie_hunzi', priority: hunzi },
+        { key: 't:doudizhu_feiyang', priority: tagPriorityOf(tag('doudizhu_feiyang', SkillType.ACTIVE), awakenedGeneral) },
+        { key: 't:doudizhu_bahu', priority: tagPriorityOf(tag('doudizhu_bahu', SkillType.LOCKED), awakenedGeneral) },
+        { key: 't:zhouyu_jie_yingzi', priority: tagPriorityOf(tag('zhouyu_jie_yingzi', SkillType.LOCKED), awakenedGeneral) },
+    ]
+    const order = foldOrderOf(items)
+    check('界孙策觉醒后省略顺序：魂姿最先、主动按钮最后',
+        order[0] === 't:sunce_jie_hunzi'
+        && order[1] === 't:zhouyu_jie_yingzi'
+        && order[2] === 't:doudizhu_bahu'
+        && order.slice(-2).every((k) => k.startsWith('b:')),
+        order.join(' → '))
 }
 
 {
@@ -965,7 +1018,7 @@ console.log('[技能发动时一并选目标/选牌]')
     s.pendingResponseQueue = [{
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: 3,
-        context: { skillId: 'zhanghe_qiaobian', skillName: '巧变', qiaobianPhase: 'draw', qiaobianSkipAction: false },
+        context: { skillId: 'zhanghe_qiaobian', skillName: '巧变', zhanghe_qiaobian_phase: 'draw', zhanghe_qiaobian_draw_skipAction: false },
     }]
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['qb1'] } as any)
     check('巧变直接用已选牌弃置', s.discard.some((c: any) => c.id === 'qb1'), s.discard.map((c: any) => c.id))
@@ -993,7 +1046,7 @@ console.log('[技能发动时一并选目标/选牌]')
     s2.pendingResponseQueue = [{
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: 3,
-        context: { skillId: 'zhanghe_qiaobian', skillName: '巧变', qiaobianPhase: 'draw' },
+        context: { skillId: 'zhanghe_qiaobian', skillName: '巧变', zhanghe_qiaobian_phase: 'draw' },
     }]
     const ctx2 = ((toClientView(s2, HUMAN_PLAYER_ID) as any).pendingResponse?.context) ?? {}
     check('巧变询问声明可提前选牌',
@@ -1090,6 +1143,12 @@ console.log('[技能发动时一并选目标/选牌]')
     check('怀异两种颜色：询问弃哪种颜色',
         hyCtx.gongsunyuan_huaiyi_redCount === 2 && hyCtx.gongsunyuan_huaiyi_blackCount === 1,
         { red: hyCtx.gongsunyuan_huaiyi_redCount, black: hyCtx.gongsunyuan_huaiyi_blackCount })
+    // 种子 3280522102 同型：这条询问带 options（弃红/弃黑），选色前不该要求先点目标，
+    // 否则两个颜色按钮会一直置灰（=星张郃【知略】那类「选项点不动」）。
+    const hyViewCtx = pendingCtx(toClientView(s, HUMAN_PLAYER_ID).pendingResponse)
+    check('怀异：选颜色不要求先选目标/手牌（两个颜色按钮可直接点）',
+        !hyViewCtx.targetSelectOnActivate && !hyViewCtx.cardSelectOnActivate,
+        { target: hyViewCtx.targetSelectOnActivate, card: hyViewCtx.cardSelectOnActivate })
     s.generals[0].hand = [card('hyv1', BasicCardName.DODGE, CardSuit.CLUB, 5)]
     s.generals[1].hand = [card('hyv2', BasicCardName.PEACH, CardSuit.SPADE, 6)]
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'red' } as any)
@@ -1507,6 +1566,11 @@ console.log('[治严（星徐晃）]')
 
 console.log('[过论与展骥（SP庞统）]')
 {
+    // 主动技必须进按钮表，否则将面上只有一行灰标签、出牌阶段永远点不到（种子 3280522102 的实机现象）
+    const glButtons = ACTIVE_SKILLS_FOR('pangtong_sp')
+    check('SP庞统的【过论】进按钮表',
+        glButtons.some(s => s.id === 'pangtong_sp_guolun'),
+        JSON.stringify(glButtons.map(s => s.id)))
     const s = build(['pangtong_sp', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'xiahoudun'], 100)
     const pt = s.generals[3]
     pt.hand = [card('gl1', BasicCardName.ATTACK, CardSuit.SPADE, 3)]
@@ -1526,6 +1590,10 @@ console.log('[过论与展骥（SP庞统）]')
     // 展示后不直接交换：先问是否交换、用哪张牌
     check('过论展示后询问是否交换',
         !pt.hand.some(c => c.id === 'gl2') && !!findPending(s, 'pangtong_sp_guolun_swap'), queue(s))
+    // 交换这一步只需要在自己手里挑一张，不应再要求选目标，否则「确定发动」会被前置输入挡成灰的
+    const glViewCtx = (toClientView(s, HUMAN_PLAYER_ID).pendingResponse?.context ?? {}) as Record<string, unknown>
+    check('过论：交换询问只要选自己一张牌、不要目标',
+        glViewCtx.cardSelectOnActivate === true && !glViewCtx.targetSelectOnActivate, JSON.stringify(glViewCtx))
     const glAsk = findPending(s, 'pangtong_sp_guolun_swap')
     if (glAsk) {
         s.pendingResponseQueue = [glAsk]
@@ -1605,6 +1673,67 @@ console.log('[过论与展骥（SP庞统）]')
             handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['zj1'] } as any)
         }
         check('获得展骥后出牌阶段摸牌再摸一张', pt.hand.length === 3, pt.hand.length)
+    }
+}
+
+{
+    // 闪张辽的两个技能都是势力技：按钮表漏登记 → 群势力开局看不到「整兵」。
+    // 同一批断言也守住「技能面板列出全部技能」的口径：主动技进按钮，其余进带类型角标的只读标签。
+    const zl = ACTIVE_SKILLS_FOR('zhangliao_shan')
+    check('闪张辽的两个势力技都进了按钮表（整兵=群 / 突围=魏）',
+        zl.length === 2
+        && zl.some(s => s.id === 'zhangliao_shan_zhengbing' && s.kingdomOnly === 'qun')
+        && zl.some(s => s.id === 'zhangliao_shan_tuwei' && s.kingdomOnly === 'wei'),
+        JSON.stringify(zl.map(s => [s.id, s.kingdomOnly])))
+    const zlTags = panelSkillDefsOf({ generalId: 'zhangliao_shan', acquiredSkills: [], lostSkills: [] } as any)
+    check('闪张辽的主动技不在只读标签里重复出现', zlTags.length === 0, JSON.stringify(zlTags.map(s => s.id)))
+    // 锁定技本身没有按钮，只在面板上以「🔒 咆哮」这样的标签出现
+    const zfTags = panelSkillDefsOf({ generalId: 'zhangfei', acquiredSkills: [], lostSkills: [] } as any)
+    check('锁定技以带 locked 类型的标签进面板',
+        zfTags.some(s => s.id === 'zhangfei_paoxiao' && s.type === SkillType.LOCKED),
+        JSON.stringify(zfTags.map(s => [s.id, s.type])))
+    // 失去的技能不再显示（断肠 / 离间等），被授予的非主动技要补进标签（跋扈是锁定地主技，不进按钮）
+    const lostTags = panelSkillDefsOf({
+        generalId: 'zhangfei', acquiredSkills: ['doudizhu_bahu'], lostSkills: ['zhangfei_paoxiao'],
+    } as any)
+    check('失去的技能不显示、被授予的技能进标签',
+        !lostTags.some(s => s.id === 'zhangfei_paoxiao') && lostTags.some(s => s.id === 'doudizhu_bahu'),
+        JSON.stringify(lostTags.map(s => s.id)))
+    // 斗地主地主技「强易」由 acquiredSkills 授予、走按钮；标签里不能再出现一次
+    const landlordTags = panelSkillDefsOf({
+        generalId: 'guojia', acquiredSkills: ['doudizhu_qiangyi', 'doudizhu_feiyang'], lostSkills: [],
+    } as any)
+    check('地主技强易只在按钮里，不在标签里重复',
+        !landlordTags.some(s => s.id === 'doudizhu_qiangyi')
+        && landlordTags.some(s => s.id === 'doudizhu_feiyang'),
+        JSON.stringify(landlordTags.map(s => s.id)))
+
+    // 突围的报价条件必须与引擎同源。引擎的 tuweiCandidates 还排除「本阶段已经拿过」的人，
+    // 旧报价只判「敌人有牌且在攻击范围内」，于是同一回合反复报价、反复被拒：
+    // 探针 seed=2065 一局被拒 3 次，全是 use_skill @skill_choose_target/zhangliao_shan_tuwei_pick。
+    {
+        const s = build(['caocao', 'guojia', 'zhenji'], ['zhangliao_shan', 'ganning', 'xushao'], 2065)
+        const zl: any = s.generals[0]
+        s.activeGeneralIndex = 0
+        s.activePlayerFaction = Faction.COOL
+        s.generals.forEach((g: any) => { g.hand = [] })
+        zl.kingdomOverride = 'wei'                       // 突围是魏势力技，整兵变魏后才可发
+        zl.hand = [card('zl1', BasicCardName.PEACH, CardSuit.HEART, 3)]
+        const foe: any = s.generals[5]                   // 0 号位与 5 号位相邻，在攻击范围内
+        foe.hand = [card('foe1', BasicCardName.ATTACK, CardSuit.SPADE, 5)]
+        zl.tuweiPhaseKey = currentPhaseKey(s)
+        zl.tuweiUsed = [5]                               // 本阶段已经从这名敌人拿过一次
+        const direct = handleUseSkill(s, AI_PLAYER_ID, { skillId: 'zhangliao_shan_tuwei', targetIndices: [], cardIds: [] } as any)
+        check('突围：范围内唯一有牌者本阶段已拿过时引擎拒绝',
+            !!direct && 'error' in direct && String((direct as any).error).includes('攻击范围内没有可拿牌的角色'),
+            direct)
+        s.log = []
+        // 直接读候选池，别用「跑几步看有没有报错」——AI 可能整轮都没动作，那种断言永远绿。
+        aiPlayOne(s, AI_PLAYER_ID, true)
+        const tuweiKeys = (aiState.collectedPlayOptions ?? [])
+            .map((o: any) => String(o.key))
+            .filter((k: string) => k.includes('tuwei'))
+        check('突围：AI 不对「本阶段已拿过」的人再报价', tuweiKeys.length === 0, JSON.stringify(tuweiKeys))
     }
 }
 

@@ -246,7 +246,7 @@ console.log('[整备]')
 }
 
 {
-    // 镇骨角色的结束阶段：由郝昭选择整备
+    // 镇骨角色的结束阶段：整备只问界郝昭自己，不再连带发动
     const s = build(['haozhao', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'zhangfei'])
     const haozhao = s.generals[3]
     const other = s.generals[0]
@@ -257,8 +257,7 @@ console.log('[整备]')
     other.zhenguBy = 3
     runEndPhaseSkills(s, other)
     const pending = findPending(s, 'haozhao_zhengbei')
-    check('整备：镇骨角色结束阶段也会询问', !!pending, queue(s))
-    check('整备：由郝昭选择', pending?.targetGeneralIndex === 3, pending?.targetGeneralIndex)
+    check('整备：镇骨角色结束阶段不再询问', !pending, queue(s))
 }
 
-finishChecks('神吕布 / 郝昭检查')
+finishChecks('神吕布 / 界郝昭检查')

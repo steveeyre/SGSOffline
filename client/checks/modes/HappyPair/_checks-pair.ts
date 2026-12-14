@@ -14,7 +14,7 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { pendingCtx } from '../../../src/engine/pending-context'
-import { createDeck160 } from '../../../src/engine/cards'
+import { createDeck165 } from '../../../src/engine/cards'
 import { checkGameOver, toClientView } from '../../../src/engine/game-state'
 import { getGeneralPool, getGeneralById } from '../../../src/engine/generals'
 import {
@@ -23,9 +23,9 @@ import {
 import { handleDiscard, handleEndTurn } from '../../../src/engine/turn-manager'
 import { listPlayOptions } from '../../../src/engine/local-ai'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../../src/engine/local-match'
-import { buildPairPools, getPairGeneralPool, pairSeatsOf } from '../../../src/modes/HappyPair/pair-draft'
-import { createPairMatch, pairBoardSeats, pairPickGeneral, setupPairPlay } from '../../../src/modes/HappyPair/pair-match'
-import { assert, finishChecks } from '../../harness'
+import { buildPairPools, getPairGeneralPool, getPairPointPickPool, pairSeatsOf } from '../../../src/modes/HappyPair/pair-draft'
+import { createPairMatch, pairBoardSeats, pairPickGeneral, pairPointPick, setupPairPlay } from '../../../src/modes/HappyPair/pair-match'
+import { assert, check, finishChecks } from '../../harness'
 
 console.log('[欢乐成双：池与牌堆]')
 const pool = getPairGeneralPool()
@@ -36,8 +36,9 @@ assert(pool.some((g) => g.id === 'wenpin_jing') && pool.some((g) => g.id === 'zh
 const pools = buildPairPools()
 assert(pools.length === 4 && pools.every((p) => p.length === 5), '四池各 5 名')
 assert(new Set(pools.flat().map((g) => g.id)).size === 20, '四池互不重复（20 名）')
-const fullDeck = createDeck160('tongshuai156')
-assert(fullDeck.length === 160, `160 张牌堆 = 156 统率 + 军争独有 4 张（实际 ${fullDeck.length}）`)
+const fullDeck = createDeck165('tongshuai161', false)
+assert(fullDeck.length === 160, `160 张牌堆 = 156 统率 + 军争独有 4 张，未开宝物（实际 ${fullDeck.length}）`)
+assert(createDeck165('tongshuai161').length === 165, '开「武器加强&新增宝物」后 165 张（含 5 张宝物）')
 const lightnings = fullDeck.filter((c) => c.name === TrickCardName.LIGHTNING)
 assert(lightnings.length === 2, '牌堆含 2 张闪电')
 assert(lightnings.some((c) => c.suit === CardSuit.SPADE && c.value === 1), '闪电♠A')
@@ -376,6 +377,18 @@ console.log('[欢乐成双：麒麟弓两匹马]')
     handleRespond(kb, HUMAN_PLAYER_ID, { action: 'minus' })
     assert(!cp.equip.minus_horse && !!cp.equip.plus_horse, '只弃掉所选的-1马')
     assert(cp.hp === 3, `被弃坐骑后仍然造成1点伤害（实际 ${cp.hp}）`)
+}
+
+console.log('[选将：场上不重复]')
+{
+    // 与斗地主同一条规则：四个席位共用「武将已被选走」，场上不允许出现同一个武将。
+    const st = createPairMatch(Faction.WARM, 909092, false, false, undefined, false, true)
+    const id = getPairPointPickPool()[0].id
+    const a = pairPointPick(st, 0, id)
+    check('欢乐成双：一号位选成功', !('error' in a), JSON.stringify(a))
+    const b = pairPointPick(st, 1, id)
+    check('欢乐成双：同一武将不能被第二席再选走',
+        'error' in b && b.error.includes('已被选走'), JSON.stringify(b))
 }
 
 finishChecks('欢乐成双检查')

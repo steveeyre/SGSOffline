@@ -39,7 +39,10 @@ registerDamageAftershock('afterDamageBoth', 30, ({ state, target, amount }) => {
 registerDyingRescueAskHook(10, (state, dying) => {
     for (const rxOwner of state.generals) {
         if (!rxOwner.alive || rxOwner === dying) continue
-        if (!hasSkill(rxOwner, 'caochong_renxin')) continue
+        // 界曹冲 / SP曹冲：代价与回复口径一致（翻面 + 弃装备，把体力回复至 1 点）
+        const rxJie = hasSkill(rxOwner, 'caochong_renxin')
+        const rxSp = hasSkill(rxOwner, 'caochong_sp_renxin')
+        if (!rxJie && !rxSp) continue
         if (isSkillSuppressedByWansha(state, rxOwner)) continue
         const rxHasEquip = Object.values(rxOwner.equip).some((c) => !!c)
             || rxOwner.hand.some((c) => c.category === CardCategory.EQUIPMENT)
@@ -48,10 +51,12 @@ registerDyingRescueAskHook(10, (state, dying) => {
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(rxOwner),
             context: {
-                skillId: 'caochong_renxin',
+                skillId: rxJie ? 'caochong_renxin' : 'caochong_sp_renxin',
                 skillName: '仁心',
                 description: `翻面并弃置一张装备牌，令【${getGeneralName(dying)}】将体力回复至1点`,
-                caochong_renxin_targetIndex: state.generals.indexOf(dying),
+                ...(rxJie
+                    ? { caochong_renxin_targetIndex: state.generals.indexOf(dying) }
+                    : { caochong_sp_renxin_targetIndex: state.generals.indexOf(dying) }),
             },
         })
         addLog(state, `【${getGeneralName(rxOwner)}】可发动【仁心】`)

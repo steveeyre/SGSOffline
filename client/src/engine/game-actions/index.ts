@@ -32,6 +32,14 @@ import { triggerDamagePassiveSkills } from './damage'
 import { initDamageJudge, initDiaochanSpSizhi } from './damage'
 import './dying'
 export { triggerDamagePassiveSkills } from './damage'
+export { maybeGezhi } from './damage-triggers'
+export { triggerKaigong } from './lidian-skills'
+export { maybeZhangliaoMouTuxi } from './zhangliao-mou-skills'
+export { maybeChenqunShiFaen } from './sunquan-zhi-skills'
+export { maybeWangyuanjiShiyuTurnStart } from './wangyuanji-skills'
+export { maybeShensuTurnEnd } from './xiahouyuan-sp-skills'
+export { applyZhenshanResponse } from './respond-batch'
+export { liubei_sp_chengbian_bonus } from './liubei-sp-trigger'
 import { markDaili, maybeJianbaiEnd, noteExpansionCardUsed, settleJianbaiKeep, settleJiewuShow, settleJiewuTop } from './expansion-cards'
 import { initDuelResponse } from './duel-response'
 import { initJudge, performSkillJudge, resolveLuoshenJudge } from './judge'
@@ -44,6 +52,7 @@ import { initHuanjieSkills } from './huanjie-skills'
 import { initLiujinliupeiSkills } from './liujinliupei-skills'
 import './skill-packs-load'
 import { initZhangheXingSkills } from './zhanghe-xing-skills'
+import { initTreasures } from './treasures'
 import { initWangyuanjiSkills } from './wangyuanji-skills'
 import { initZhangliaoMouSkills } from './zhangliao-mou-skills'
 import { initClassicExtraSkills } from './classic-extra-skills'
@@ -152,13 +161,13 @@ import { GOUDE_KINGDOM, GOUDE_SLASH, ZHENLIE_TRICK_NAMES, advanceTurnGuarded, ap
 import { binglinResume, binglinStep, confirmXushuJianyanKind, consumeWineBonus, countTuishiFailures, dispatchCardUse, gainRandomCardFrom, getDirectionalTargets, handleBasicCard, handleEquipCard, handleSlashUse, handleTrickCard, handleWushengAttack, isCardUsableAsAttack, markBasicUsed, maybeDoubleSwords, maybeJuewei, maybeQianya, maybeWenyangQuedi, maybeXiaceExtraResolve, maybeZhongyong, noteSlashTargetResolved, resolveGanningShenPoxiPick, resolveMoukuiJingAfter, resolveTrickBorrowSword, resolveTrickDismantle, respondXushuJianyanTarget, resumeSheyanExtra, runDuwuSkill, runFanJianSkill, runQiangyiSkill, runZhanJueSkill, runZhendanSkill, slashDamageOpts, slashQuotaThisTurn, startBinglin, swapSeats, triggerJianjiang, useVirtualSlash, virtualSlashTargetIndices, zhongxinAvailableOf, slashTargetsInRange } from './card-play'
 import { AOE_VIRTUAL_TRICKS, MOUYI_OPTIONS, applyJianzhuanOption, applyJieming, applyMouyiSlashDamage, applyXuanzhuResponse, applyZhendanRespond, blockedByQianxi, calcKillDamage, confirmCaseYangzhongJueTuKeep, discardRandomHandCardOf, executeVirtualTrick, flipGeneral, gainRandomTrickCard, handAndEquipOf, handleDodgeSucceededAfterRemoval, markPlayedBasic, maybeLiyanDuliangFailure, pushFieldMoveCardPick, pushFieldMoveDest, pushJieQingxiChoice, putDelayedTrickAs, recastAllHand, resolveBorrowSwordSlashUse, resolveJiandjiangTarget, resolveMoukui, resolveSkillOption, resolveXieshu, resolveZhuimingReveal, resumeMituPindian, sameCardColor, settleXuanzhu, startXiaofanResponse, useVirtualDuel, xiaofanCategoryCount, zhenshanRequiredBasic, zhongxinOptionLabel } from './respond'
 import { handleUseSkillImpl, jianyingSlashTargets, pingjianVisitorSkills, slashLimitReached } from './skill-use'
-import { applyDongxuForm, borrowHolderCandidates, chooseBaoxiTarget, chooseBingjiCard, chooseBingjiTarget, chooseDaoshuTarget, chooseJinjinCards, chooseJinjinName, chooseJinjinReturnTarget, chooseJinmieTarget, chooseMingfangEndTarget, chooseMingfangRevealTarget, chooseMingfangTarget, chooseQingxiTarget, chooseSilunField, chooseSilunPlace, chooseTongxieTargets, chooseVirtualTrickHolder, chooseVirtualTrickSingleTarget, chooseWenkanTargets, chooseXianyingEndHolder, chooseXianyingEndTarget, chooseXiaofanCard, chooseXiaofanHolder, chooseXiaofanResponse, chooseXiaofanTarget, chooseXinchuanTarget, chooseXuanzhuDiscard, chooseXuanzhuHolder, chooseXuanzhuName, chooseXuanzhuPlace, chooseXuanzhuSlashTarget, chooseXuanzhuTrickTarget, chooseXuanzhuVictim, chooseZuojunOption, chooseZuojunTarget, confirmBaoxi, confirmBolan, confirmCaiwenjiJieBeige, confirmCaiwenjiJieDuanchang, confirmCaomaoJuetao, confirmCaomaoQianlong, confirmDengzhiXiuhao, confirmDongchengChengzhao, confirmDongxuPierce, confirmDuojing, confirmFeiyiHezhong, confirmFeiyiHezhongMode, confirmFuning, confirmGuanpingLongyin, confirmGuojiaTiandu, confirmJiangqinJianyi, confirmLifengShuliangDraw, confirmLingshuPick, confirmLisuKuizhu, confirmLisuKuizhuOption, confirmLiuyanTushe, confirmLiyanDuliangChoice, confirmLiyanFuhan, confirmLiyanFuhanPick, confirmLiyanFuhanSkill, confirmLiyanYongsiDiscard, confirmLukangKeshou, confirmLukangZhuwei, confirmLukangZhuweiBuff, confirmLusuJieHaoshiGuard, confirmLuzhiQingzhong, confirmLvbuJieLiyu, confirmLvbuJingZhanshen, confirmLvfanDiancai, confirmLvfanDiaodu, confirmLvfanDiaoduUse, confirmLvmengJieBotu, confirmLvmengMouKeji, confirmMenghuoSpManwangItem, confirmMenghuoSpPanqin, confirmPangtongSpGuolunSwap, confirmPangtongSpSongsang, confirmQiaozhouXingbu, confirmShanduanChoice, confirmShiji, confirmSilun, confirmSunquanShenDianli, confirmSunshaoBizheng, confirmTongxie, confirmTongxieDamage, confirmWankang, confirmWeicheng, confirmWuguotaiBuyi, confirmWuyanLanjiang, confirmXianying, confirmXianyingEnd, confirmXinchuan, confirmXiongjinOther, confirmXiongjinSelf, confirmXushuZhuhai, confirmYingtu, confirmYujinMouXiayuan, confirmZhouchuYiliePick, confirmZhoutaiFenji, consumeTuishiBuff, finishGezhiDiscard, finishShandao, finishXianyingEnd, gainArmorPoints, juetaoStep, lanjiangDrawStep, lingshuNoDamageThisTurn, maybeXianyingEnd, pickBaoxiCard, pickBolanSkill, pickCaorenMouJushouCard, pickDaoshuGive, pickFuningDiscard, pickJieTianxiangCard, pickJieXuanhuoGive, pickJueTuDiscard, pickLisuKuizhuDiscard, pickLisuKuizhuGain, pickLisuLixunDiscard, pickLvfanDiaodu, pickLvmengMouKejiCard, pickPiaolingDiscard, pickShijiCard, pickSilunCard, pickSunquanShenYuheng, pickSunshaoBizhengDiscard, pickWenkanDiscard, pickXianyingDiscard, pickXinchuanDiscard, pushGezhiGive, resumeAfterBizheng, virtualTrickTargetCandidates, xiaofanAfter } from './skill-asks'
+import { applyDongxuForm, borrowHolderCandidates, chooseBaoxiTarget, chooseBingjiCard, chooseBingjiTarget, chooseDaoshuTarget, chooseJinjinCards, chooseJinjinName, chooseJinjinReturnTarget, chooseJinmieTarget, chooseMingfangEndTarget, chooseMingfangRevealTarget, chooseMingfangTarget, chooseQingxiTarget, chooseSilunField, chooseSilunPlace, chooseTongxieTargets, chooseVirtualTrickHolder, chooseVirtualTrickSingleTarget, chooseWenkanTargets, chooseXianyingEndHolder, chooseXianyingEndTarget, chooseXiaofanCard, chooseXiaofanHolder, chooseXiaofanResponse, chooseXiaofanTarget, chooseXinchuanTarget, chooseXuanzhuDiscard, chooseXuanzhuHolder, chooseXuanzhuName, chooseXuanzhuPlace, chooseXuanzhuSlashTarget, chooseXuanzhuTrickTarget, chooseXuanzhuVictim, chooseZuojunOption, chooseZuojunTarget, confirmBaoxi, confirmBolan, confirmCaiwenjiJieBeige, confirmCaiwenjiJieDuanchang, confirmCaomaoJuetao, confirmCaomaoQianlong, confirmDengzhiXiuhao, confirmDongchengChengzhao, confirmDongxuPierce, confirmDuojing, confirmFeiyiHezhong, confirmFeiyiHezhongMode, confirmFuning, confirmGuanpingLongyin, confirmGuojiaTiandu, confirmJiangqinJianyi, confirmLifengShuliangDraw, confirmLingshuPick, confirmLisuKuizhu, confirmLisuKuizhuOption, confirmLiuyanTushe, confirmLiyanDuliangChoice, confirmLiyanFuhan, confirmLiyanFuhanPick, confirmLiyanFuhanSkill, confirmLiyanYongsiDiscard, confirmLukangKeshou, confirmLukangZhuwei, confirmLukangZhuweiBuff, confirmLusuJieHaoshiGuard, confirmLuzhiQingzhong, confirmLvbuJieLiyu, confirmLvbuJingZhanshen, confirmLvfanDiancai, confirmLvfanDiaodu, confirmLvfanDiaoduUse, confirmLvmengJieBotu, confirmLvmengMouKeji, confirmMenghuoSpManwangItem, confirmMenghuoSpPanqin, confirmPangtongSpGuolunSwap, confirmPangtongSpSongsang, confirmQiaozhouXingbu, confirmShanduanChoice, confirmShiji, confirmSilun, confirmSunquanShenDianli, confirmSunshaoBizheng, confirmTongxie, confirmTongxieDamage, confirmWankang, confirmWeicheng, confirmWuguotaiBuyi, confirmWuyanLanjiang, confirmXianying, confirmXianyingEnd, confirmXinchuan, confirmXiongjinOther, confirmXiongjinSelf, confirmXushuZhuhai, confirmYingtu, confirmYujinMouXiayuan, confirmZhouchuYiliePick, confirmZhoutaiFenji, consumeTuishiBuff, finishGezhiDiscard, finishShandao, finishXianyingEnd, gainArmorPoints, juetaoStep, lanjiangDrawStep, lingshuNoDamageThisTurn, maybeXianyingEnd, pickBaoxiCard, pickBolanSkill, pickCaorenMouJushouCard, pickDaoshuGive, pickFuningDiscard, pickJieTianxiangCard, pickJieXuanhuoGive, pickJueTuDiscard, pickLisuKuizhuDiscard, pickLisuKuizhuGain, pickLisuLixunDiscard, pickLvfanDiaodu, pickLvmengMouKejiCard, pickShijiCard, pickSilunCard, pickSunquanShenYuheng, pickSunshaoBizhengDiscard, pickWenkanDiscard, pickXianyingDiscard, pickXinchuanDiscard, pushGezhiGive, resumeAfterBizheng, virtualTrickTargetCandidates, xiaofanAfter } from './skill-asks'
 import { maybeHongyuan, maybePangtongLianhuanDefer, maybeWeishuDraw, maybeXuanqiu, maybeYidianDefer, maybeYingtuTrigger, triggerWujingDuelResolved, weishuSelfDrawIds } from './skill-hooks'
 import {
     lipanBackfireNext, respondDanyi, respondDaoshuSuit, respondJieXuanhuoTarget,
     respondJueTuTarget, respondLipanBackfire, respondLipanConfirm, respondLisuKuizhuDamage,
     respondLisuKuizhuTarget, respondLvfanDiaoduTarget, respondMingfangShow, respondPangtongFuhuoConvert,
-    respondPangtongLianhuan, respondPiaolingTarget, respondStabDiscard, respondSunshaoBizhengTarget,
+    respondPangtongLianhuan, respondStabDiscard, respondSunshaoBizhengTarget,
     respondSunshaoYidian, respondTianfengSijianTarget, respondTongxieSlash, respondWankangSlash,
     respondWenkanChoice, respondWuyanLanjiangAsk, respondWuyanLanjiangDamage, respondWuyanLanjiangDraw,
 } from './skill-response'
@@ -167,6 +176,7 @@ import {
     handleLingjuJieyuanConfirm, isChengqiSlash, performChengqiUse, pushShandaoPick,
     resolveBaozu, resolveFenjianChoice, resolveHuanghan, resolveJianji,
     resolveJiaozhaoVirtual, resolveLilunRecast, resolveMingdian, resolveMoukuiJing,
+    useJiaozhaoDeclaredCard,
     resolveYuzhiReveal, runBaoxinTaotao, runCaorenMouJushou, runChengjiTousui,
     runChenlinSongci, runChunyuqiongMouLingshu, runCuiyanZundi, runDuyuPozhou,
     runDuyuSanchen, runGaolanJungong, runLiuxieMizhao, runLiuyanLimu,
@@ -223,7 +233,7 @@ for (const [skillId, handler] of Object.entries(createOptionHandlers({
     advanceTurnGuarded, applyJianzhuanOption, applyJieming, discardRandomHandCardOf, flipGeneral,
     gainRandomCardFrom, grantJieQingxiBonus, handleBasicCard, isCardUsableAsAttack, jianyingSlashTargets,
     markBasicUsed, pindianStart, pingjianVisitorSkills, pushFenchengStep, pushJieQingxiChoice,
-    resolveJiaozhaoVirtual, resolveMoukui, resolveMoukuiJing, resolveZhuimingReveal,
+    resolveJiaozhaoVirtual, useJiaozhaoDeclaredCard, resolveMoukui, resolveMoukuiJing, resolveZhuimingReveal,
     setJianmieColor, takeJianmieColor, triggerFenji, triggerJianying,
     useVirtualDuel, useVirtualSlash, visitorWeakness, xunyouZuDaojieOption,
     runZhuzhiAnguoStep, askZhuzhiAnguoSlash, resolveZhuzhiAnguoSlashChoice,
@@ -317,6 +327,8 @@ const SKILL_PACKAGE_DEPS: SkillPackageDeps = {
     pindianStartWithCard,
     resumeActionPhase: (state, general) => beginActionPhase(state, general),
     endTurnAfterDailao: (state, general) => enterDiscardPhaseOrSkip(state, general),
+    // 辖命②/虚尊（刘辩）：结束出牌阶段、进入弃牌阶段
+    enterDiscardPhase: (state, general) => enterDiscardPhaseOrSkip(state, general),
     useVirtualSlashMulti,
     executeVirtualTrick: (state, user, trick, suit, value, targetIndices, isVirtual) =>
         executeVirtualTrick(state, user, trick as TrickCardName, suit, value, targetIndices, isVirtual),
@@ -350,69 +362,11 @@ const SKILL_PACKAGE_DEPS: SkillPackageDeps = {
  * 幂等，重复调用无副作用。
  */
 
-/** 穿屋（张华）：回合结束时恢复本回合失去的技能 */
-export function restoreChuanwu(state: GameState): void {
-    for (const g of state.generals) {
-        if (!g.chuanwuLost?.length) continue
-        if (g.chuanwuTurn !== state.turnSerial) continue
-        const lost = new Set(g.chuanwuLost)
-        g.lostSkills = (g.lostSkills ?? []).filter(id => !lost.has(id))
-        g.chuanwuLost = []
-    }
-}
-
-/**
- * 善刀取牌：只从手牌/装备区取。装备按“失去”结算（触发枭姬等，但不走奇才的弃置取消），
- * 手牌在双方信息不对称时由引擎随机抽一张。
- */
-export function expireBolan(state: GameState): void {
-    for (const general of state.generals) {
-        const granted = general.bolanGranted
-        if (!granted) continue
-        general.acquiredSkills = (general.acquiredSkills ?? []).filter(id => id !== granted)
-        general.bolanGranted = undefined
-        addLog(state, `【${getGeneralName(general)}】【博览】结束，失去技能【${getSkillDefById(granted)?.name ?? granted}】`)
-    }
-}
-
-/** 从手牌里找出义烈可用的两张同色牌（AI / 界面提示用） */
-export function yiliePair(general: GeneralInstance): Card[] | undefined {
-    for (let i = 0; i < general.hand.length; i++) {
-        for (let j = i + 1; j < general.hand.length; j++) {
-            if (sameCardColor(general.hand[i], general.hand[j])) {
-                return [general.hand[i], general.hand[j]]
-            }
-        }
-    }
-    return undefined
-}
-
-/** 额外出牌阶段结束：所有同势力其他角色依次可将一张牌当【决斗】对许攸使用 */
-export function startLipanBackfirePhase(state: GameState, xuyou: GeneralInstance): void {
-    const xIdx = indexOfGeneral(state, xuyou)
-    const kingdom = kingdomOf(xuyou)
-    const seats: number[] = []
-    const n = state.generals.length
-    for (let step = 1; step < n; step++) {
-        const i = (xIdx + step) % n
-        const g = state.generals[i]
-        if (g?.alive && i !== xIdx && kingdomOf(g) === kingdom) seats.push(i)
-    }
-    addLog(state, `【${getGeneralName(xuyou)}】【离叛】额外出牌阶段结束，同势力角色可将其一张牌当【决斗】对其使用`)
-    lipanBackfireNext(state, xIdx, seats, 0)
-}
-
-/** 同协：赵俨的下回合开始时，清除上一轮发放的“协”标记 */
-export function expireTongxieMarks(state: GameState, general: GeneralInstance): void {
-    const ownerIdx = indexOfGeneral(state, general)
-    for (const g of state.generals) {
-        if (g.tongxieBy !== ownerIdx) continue
-        g.tongxieBy = undefined
-        g.tongxieLostHpTurn = undefined
-    }
-}
+export { expireBolan, expireTongxieMarks, restoreChuanwu, startLipanBackfirePhase, yiliePair } from './skill-tail-effects'
 
 onGameActionsInit(() => {
     registerResponseTables(buildResponseTables())
     registerSkillPackages(SKILL_PACKAGE_DEPS)
+    // 宝物牌（照骨镜）出牌阶段结束时结算完要回到弃牌阶段
+    initTreasures({ enterDiscardPhaseOrSkip })
 })

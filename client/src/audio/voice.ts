@@ -8,7 +8,7 @@
 import { EquipmentCardName } from 'sgsoffline-shared'
 import { GRANTED_SKILL_DEFS, GENERALS, getGeneralById } from '../engine/generals'
 import { getSettings } from '../engine/settings'
-import { cardImageOf } from '../data/cardImages'
+import { cardMediaIdOf } from '../data/cardImages'
 import { probeAudio } from './sfx'
 import { audioUrl } from './audio-source'
 
@@ -101,10 +101,9 @@ export function skillVoiceCandidates(generalId: string, skillRef: string): strin
     return [...new Set(out)]
 }
 
-/** 牌名 → QS 牌 id；素材用同一套 id，直接从牌面插画映射的 basename 取 */
+/** 牌名 → QS 牌 id；语音按 QS id 命名，与全彩版插画的拼音文件名无关，取对照表 */
 export function cardVoiceId(cardName: string): string | undefined {
-    const art = cardImageOf(cardName)
-    return art?.split('/').pop()?.replace(/\.jpg$/i, '')
+    return cardMediaIdOf(cardName)
 }
 
 export function isEquipCard(cardName: string): boolean {

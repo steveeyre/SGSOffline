@@ -63,8 +63,9 @@ registerHongyiOwnerLookup((state, ownerIdx) => hongyiOwnerActive(state, ownerIdx
 registerLostSkillCleanup((state, owner) => {
     clearHongyiMarksOf(state, state.generals.indexOf(owner))
 })
-// 濒死入队 30：劝封②（限定技，救活后本次濒死直接结束）
-registerDyingQueueHook(30, (state, target) => {
+// 濒死入队 25：劝封②（限定技，救活后本次濒死直接结束）
+// 取 25（10 庞统 / 20 荀彧谋 / 30 杨奉谋 / 40 张裕）：自己的保命先于外人的救援被问，且不与杨奉谋同点。
+registerDyingQueueHook(25, (state, target) => {
     if (!target.alive || !hasSkill(target, 'yanghuiyu_quanfeng')) return
     if (target.usedLimitedSkills.includes('yanghuiyu_quanfeng')) return
     if (isSkillSuppressedByWansha(state, target)) return
@@ -99,7 +100,7 @@ registerDeathAskHook(30, (state, dead) => {
                 skillId: 'yanghuiyu_quanfeng_death',
                 skillName: '劝封',
                 description: `失去【弘仪】，获得【${deadName}】的技能，加1点体力上限并回复1点体力`,
-                quanfengVictimIndex: state.generals.indexOf(dead),
+                yanghuiyu_quanfeng_death_victimIndex: state.generals.indexOf(dead),
             },
         })
         addLog(state, `【${getGeneralName(yh)}】可发动【劝封】`)

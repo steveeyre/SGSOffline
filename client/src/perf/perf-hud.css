@@ -1,0 +1,51 @@
+/* 现场性能浮层（F3）：只在排查时出现，不参与对局布局 */
+.perf-hud {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--scrim-900);
+    color: var(--paper-50);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--text-12);
+    line-height: 1.5;
+    pointer-events: auto;
+    contain: layout paint;
+}
+
+.perf-hud-row {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+}
+
+.perf-hud-row span {
+    color: var(--paper-400);
+    min-width: 3.5em;
+}
+
+.perf-hud-row b {
+    color: var(--paper-pure);
+    font-weight: 600;
+}
+
+.perf-hud-reset {
+    margin-top: 2px;
+    padding: 2px 8px;
+    border: 1px solid var(--line-500);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--paper-200);
+    font: inherit;
+    cursor: pointer;
+}
+
+.perf-hud-reset:hover {
+    border-color: var(--vermilion-400);
+    color: var(--paper-pure);
+}

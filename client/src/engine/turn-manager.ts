@@ -32,6 +32,7 @@ import { initTurnJudgePhase, maybeChigang, startJudgePhase, maybeGuixiang, runJu
 export { startJudgePhase, continueDelayedTrickJudge, judgeInterveneSkillName, findJudgeIntervenor, continueJudgePhase } from './turn-judge-phase'
 import { initTurnEndPhase, runEndPhaseSkills } from './turn-end-phase'
 import { maybeMuruiRoundStart } from './game-actions/zhangyi-skills'
+import { maybeKuizhuPhaseEnd } from './game-actions/sunliang-jie-skills'
 import { yanjingPhaseSkips } from './game-actions/huangfusong-skills'
 import { maybeXumouJudge } from './game-actions/simayi-sp-skills'
 import { generalHasSkill as hasSkillById, skillBlockedReason, skillKingdomAllowed } from './skill-state'
@@ -41,6 +42,10 @@ import { anyoneHasNegate, cardDisplayName, cardFullName, isBlackCard, isSlashCar
 import { resetSkillUses } from './skill-limit'
 import { applyZhenxianPhaseEnd } from './game-actions/sunquan-zhi-skills'
 import { maybeShuomengPhaseEnd } from './shuomeng'
+import { maybeZongshiJudge, maybeZongshiTurnStart } from './game-actions/liubiao-skills'
+import { maybePianchongPhaseEnd } from './pianchong'
+import { maybeJianlouGain } from './game-actions/wangjun-shan-skills'
+import { maybeCuibingActionEnd } from './game-actions/zhugedan-shan-skills'
 import { randomInt } from './rng'
 import { noteDeckDraws } from './combat-stats'
 import { applyDrawPhaseHooks } from './rule-hooks'
@@ -347,7 +352,7 @@ export function finishDrawPhaseAfterXunxun(
 }
 
 const DUFENG_SLOT_NAMES: Record<string, string> = {
-    weapon: '武器', armor: '防具', plus_horse: '+1马', minus_horse: '-1马',
+    weapon: '武器', armor: '防具', plus_horse: '+1马', minus_horse: '-1马', treasure: '宝物',
 }
 
 /** 独锋（凌操）：结算失去1点体力／废除一个装备栏（可两项都执行），然后摸X张牌 */
@@ -424,12 +429,15 @@ export function continueTurnFromJudge(
     if (!skipJudge && maybeChigang(state, general)) return
 
     // 巧变（张郃）：判定阶段入口询问是否弃一张手牌跳过判定阶段
-    if (!skipJudge && maybeQiaobian(state, general, 'judge', { qiaobianSkipAction: skipAction })) {
+    if (!skipJudge && maybeQiaobian(state, general, 'judge', { zhanghe_qiaobian_draw_skipAction: skipAction })) {
         return
     }
 
     // 飞扬（斗地主地主技）：判定阶段开始时弃2张手牌弃置判定区一张牌
     if (!skipJudge && maybeFeiyang(state, general)) return
+
+    // 宗室（刘表）：判定阶段的效果改为重铸一张牌（不结算判定区的延时锦囊）
+    if (!skipJudge && maybeZongshiJudge(state, general)) return
 
     // ── 判定阶段
     if (!skipJudge) {
@@ -513,6 +521,8 @@ export function continueFromPrepPhase(state: GameState): void {
     const general = getActiveGeneral(state)
     if (!general) return
 
+    // 宗室（刘表）：回合开始时，可防止本回合造成的伤害、把判定/弃牌阶段改为重铸一张牌
+    if (maybeZongshiTurnStart(state, general)) return
     // 星卜（谯周）：准备阶段弃置一张手牌
     if (triggerXingbuPrepDiscard(state, general)) return
     // 知命（谯周）：准备阶段摸一张，然后可置顶一张
@@ -536,8 +546,10 @@ export function continueFromPrepPhase(state: GameState): void {
         return // 等待神速响应，后续由 handler 继续推进回合
     }
 
-    // 说盟（孙乾）：准备阶段结束的检查点
-    if (maybeShuomengPhaseEnd(state, 'prep')) return
+    // 说盟（孙乾）/ 偏宠（闪郭照）：准备阶段结束的检查点
+    if (maybePianchongPhaseEnd(state, 'prep') || maybeShuomengPhaseEnd(state, 'prep')) return
+    // 溃诛（界孙亮）：准备阶段结束时
+    if (maybeKuizhuPhaseEnd(state, getActiveGeneral(state))) return
 
     // 直接进入判定阶段
     continueTurnFromJudge(state, false, false, false)
@@ -637,8 +649,8 @@ export function handleEndTurn(
     for (const gc of state.generals) {
         if (!gc.alive || !hasSkillById(gc, 'guohuai_jingce')) continue
         if (gc.skillsUsedThisTurn.includes('guohuai_jingce')) continue
-        const jinceCount = (gc.jinceCategories ?? []).length
-        if (jinceCount === 0) continue
+        const guohuai_jingce_count = (gc.jinceCategories ?? []).length
+        if (guohuai_jingce_count === 0) continue
         gc.skillsUsedThisTurn.push('guohuai_jingce')
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -646,11 +658,11 @@ export function handleEndTurn(
             context: {
                 skillId: 'guohuai_jingce',
                 skillName: '精策',
-                description: `摸${jinceCount}张牌（你本回合使用过的牌的类别数）`,
-                jinceCount,
+                description: `摸${guohuai_jingce_count}张牌（你本回合使用过的牌的类别数）`,
+                guohuai_jingce_count,
             },
         })
-        addLog(state, `【${getGeneralName(gc)}】可发动【精策】摸${jinceCount}张牌`)
+        addLog(state, `【${getGeneralName(gc)}】可发动【精策】摸${guohuai_jingce_count}张牌`)
     }
     if (state.pendingResponseQueue.length > 0) return
 
@@ -684,10 +696,13 @@ export function handleEndTurn(
     if (state.pendingResponseQueue.length > 0) return
     if (state.pendingResponseQueue.length > 0) return
 
-    // 说盟（孙乾）：出牌阶段结束的检查点放在整条阶段结束链的最后，
+    // 说盟（孙乾）/ 偏宠（闪郭照）：出牌阶段结束的检查点放在整条阶段结束链的最后，
     // 免得一句“要不要拼点”把精策 / 献图这些同阶段结束的技能挤掉
-    if (maybeShuomengPhaseEnd(state, 'action')) return
+    if (maybePianchongPhaseEnd(state, 'action') || maybeShuomengPhaseEnd(state, 'action')) return
+    // 溃诛（界孙亮）：出牌阶段结束时
+    if (maybeKuizhuPhaseEnd(state, general)) return
 
+    maybeJianlouGain(state)
     enterDiscardPhaseOrSkip(state, general)
 }
 
@@ -745,7 +760,7 @@ export function resolveXiaoguo(state: GameState, yuejin: GeneralInstance, target
             skillId: 'yuejin_xiaoguo_apply',
             skillName: '骁果',
             autoExecute: true,
-            xiaoguoSourceIndex: state.generals.indexOf(yuejin),
+            yuejin_xiaoguo_apply_sourceIndex: state.generals.indexOf(yuejin),
             yuejin_xiaoguo_targetIndex: state.generals.indexOf(target),
         },
     })
@@ -813,7 +828,7 @@ export function resumeGuixiangPhase(state: GameState, general: GeneralInstance):
     const replaced = general.guixiangResumePhase
     general.guixiangResumePhase = undefined
     if (!replaced || !general.alive) {
-        enterDiscardPhaseOrSkip(state, general)
+    enterDiscardPhaseOrSkip(state, general)
         return
     }
     switch (replaced) {
@@ -840,7 +855,7 @@ export function resumeGuixiangPhase(state: GameState, general: GeneralInstance):
             finishTurnTail(state)
             return
         default:
-            enterDiscardPhaseOrSkip(state, general)
+    enterDiscardPhaseOrSkip(state, general)
     }
 }
 

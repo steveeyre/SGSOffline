@@ -12,7 +12,7 @@
  * 定位表由使用者划定；未登记的武将回退到旧定位表或按牌差处理。
  */
 
-import { GENERAL_ROLES, type GeneralRole } from './general-meta'
+import { derivedRolesOf, GENERAL_ROLES, type GeneralRole } from './general-meta'
 
 export type PositionRole = 'support' | 'card' | 'blade' | 'burst' | 'control' | 'tank' | 'heal'
 
@@ -49,16 +49,16 @@ export const ROLE_TRAITS: Record<PositionRole, RoleTraits> = {
 }
 
 /**
- * 布阵定位的**覆盖表**：只登记「不能由主定位派生」或「没有主定位可派生」的条目。
+ * 布阵定位的**覆盖表**：只登记「偏离主定位派生」的条目，派生得出的值与表里一致的条目一律不写。
  *
- * 职责的第一来源是 `GENERAL_ROLES`（主定位），`roleOfGeneral` 按
- * `POSITION_ROLE_BY_ID[id] ?? LEGACY_ROLE_MAP[主定位] ?? 'card'` 解析。所以本表只剩三类：
+ * 解析只有一处——`positionRoleOf`：
+ * `POSITION_ROLE_BY_ID[id] ?? LEGACY_ROLE_MAP[rolesOf(id)[0]] ?? 'card'`，
+ * 其中 `rolesOf` 的首项可能是 `GENERAL_ROLES` 的显式条目，也可能是流派派生。所以本表只剩两类：
  *   1. 偏离派生：位置职责比主定位细（如主定位 damage 但坐位更适合直伤 `burst`），
  *      行尾注释写「主定位 X（派生 Y）→ 此处按 Z」，可逐条核对；
- *   2. `GENERAL_ROLES` 缺主定位：派生无从下手，本表是唯一来源（行尾注明「无主定位」）；
- *   3. 两者都对不上的显式指定（历史遗留，保留但不再新增）。
- * 与派生结果完全等价的 179 条已于 2026-12-09 清掉（416 → 237）；
- * 口径与判定见 `docs/log/2026-12-08-git-history-audit.md` §15。
+ *   2. 完全没有定位数据的显式指定（历史遗留，保留但不再新增）。
+ * 冗余清理：2026-12-09 清掉 179 条（416 → 237）；2026-12-10 定位表改为流派派生后
+ * 再清 82 条（237 → 155），现全表都是真覆盖。
  *
  * 分区标题（辅助/牌差/…）是历史分组，按当时的**主分类**划分，不再与条目值严格对应；
  * 保留它们只为让 diff 能对齐，别按标题统计定位值人数。
@@ -74,63 +74,33 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     xiaoqiao: 'support', // 主定位 tank（派生 tank）→ 此处按 support
     xiaoqiao_jie: 'support', // 主定位 tank（派生 tank）→ 此处按 support
     kanze: 'support',
-    lusu_shen: 'support',
     baoxin: 'support',
-    xizhicai: 'support',
-    liuxie: 'support',
-    panjun: 'support',
-    lusu_jie: 'support',
-    xuhuang_xing: 'support',
     dengzhi: 'support',
-    maliang: 'support',
-    guanping: 'support',
-    xushu: 'support',
-    luzhi: 'support',
-    mazhong: 'support',
     xushao: 'support',
-    zhugejin: 'support',
     simayi: 'support', // 主定位 control（派生 control）→ 此处按 support
     // 主分类改判为 辅助/条件补牌，定位跟随：
     kuailiangkuaiyue: 'support', // 主定位 control（派生 control）→ 此处按 support
     // 新增武将：田畴（善刀全场发牌后压制）、崔琰（雅俊/尊嫡补牌与移装备）
     tianchou: 'support',
-    cuiyan: 'support',
     // 乱斗扩充：周旋/百出偏过牌，龙怒与追命偏进攻，盈门/渐专/忍戒偏控制与续航
-    xunyou_zu: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    chenqun_zu: 'support',
-    chentai_zu: 'blade',
     luyusheng_zu: 'support',
-    lujing_zu: 'blade',
-    lukang_zu: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     yangxiu_zu: 'control',
     yangzhong_zu: 'control',
-    wangling_zu: 'blade',
-    zhanghe_sp: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     xushao_jie: 'support',
-    machao_zhuan: 'blade',
-    liubei_shen: 'blade',
-    caoshuang_mou: 'control',
     simayi_shen: 'control',
-    yanyan_jie: 'tank',
     // 族钟氏：迂志/挟术偏控制与续航，捷谏/承启/诫厉偏过牌
     zhonghui_zu: 'control',
-    zhongyu_zu: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    zhongyao_zu: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     // 族王氏：抚循换牌辅助、求心压制、离论过牌
     // 族荀采 / 族荀谌：烈誓直伤、点盏过牌；三恇控制
     xuncai_zu: 'burst', // 主定位 damage（派生 blade）→ 此处按 burst
 
     // 牌差
     // 新增武将：郤正（耽意按相同目标补牌、文灿限制敌方用牌）
-    xizheng: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     lidian: 'card', // 主定位 support（派生 support）→ 此处按 card
     lidian_jie: 'card', // 主定位 support（派生 support）→ 此处按 card
-    sunquan_jing: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     lingtong: 'card', // 主定位 damage（派生 blade）→ 此处按 card
-    huangyueying_jie: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     huangyueying: 'card', // 主定位 damage（派生 blade）→ 此处按 card
     wangping: 'card', // 主定位 control（派生 control）→ 此处按 card
-    zhenji_jie: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     zhenji: 'card', // 主定位 damage（派生 blade）→ 此处按 card
     zhouyu_jie: 'card', // 主定位 damage（派生 blade）→ 此处按 card
     sunqian: 'card', // 主定位 support（派生 support）→ 此处按 card
@@ -146,28 +116,18 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     sunxiu_jie: 'card', // 主定位 control（派生 control）→ 此处按 card
     zhuzhi_jie: 'card', // 主定位 support（派生 support）→ 此处按 card
     zhuran_jie: 'card', // 主定位 damage（派生 blade）→ 此处按 card
-    guanqiujian: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
+    guanqiujian: 'card', // 流派派生 control → 历史兜底按 card，待定位表作者复核
     xuezong: 'card', // 主定位 control（派生 control）→ 此处按 card
     jiangqin: 'card', // 主定位 control（派生 control）→ 此处按 card
-    shamoke: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     liuyan: 'burst', // 主定位 damage（派生 blade）→ 此处按 burst
-    lifeng: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    jushou_jie: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    pangtong_sp: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    feiyi: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    liyan: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    lvmeng_jie: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
+    liubiao: 'card', // 主定位 support（派生 support）→ 此处按 card：自守按花色点数从牌堆取牌，靠牌差赢
     // 谋吕蒙：克己累积护甲叠手牌上限，主分类为牌差/少弃牌
     lvmeng_mou: 'card', // 主定位 tank（派生 tank）→ 此处按 card
     zhangni: 'card', // 主定位 damage（派生 blade）→ 此处按 card
     malun: 'card', // 主定位 support（派生 support）→ 此处按 card
-    lidian_ji: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    mengda: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    luoxian: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    wuxian_zu: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    sunchen_shi: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    zhenghun: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
-    lingtong_jie: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
+    lidian_ji: 'card', // 流派派生 control → 历史兜底按 card，待定位表作者复核
+    sunchen_shi: 'card', // 流派派生 blade → 历史兜底按 card，待定位表作者复核
+    zhenghun: 'card', // 流派派生 control → 历史兜底按 card，待定位表作者复核
     huanggai: 'card', // 主定位 damage（派生 blade）→ 此处按 card
     sunshangxiang: 'card', // 主定位 support（派生 support）→ 此处按 card
     jiangwei: 'card', // 主定位 control（派生 control）→ 此处按 card
@@ -175,21 +135,8 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
 
     // 菜刀
     jiaxu_sp: 'control', // 主定位 damage（派生 blade）→ 此处按 control
-    fuwan_jie: 'blade',
     lisu: 'blade', // 主定位 tank（派生 tank）→ 此处按 blade
-    caochun: 'blade',
-    lingju: 'blade',
-    peixiu: 'blade',
-    caiwenji_sp: 'blade',
-    guanyu_jie: 'blade',
-    caoxing: 'blade',
-    dongcheng: 'blade',
-    zhaoyun_sp: 'blade',
-    machao_sp: 'blade',
-    jiangwei_mou: 'blade',
-    wenyang: 'blade',
     // 新增武将：高览（峻攻视为使用【杀】、等力补牌）
-    gaolan: 'blade',
 
     // 直伤
     dianwei_jie: 'burst', // 主定位 damage（派生 blade）→ 此处按 burst
@@ -232,11 +179,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     wenpin_jing: 'control', // 主定位 tank（派生 tank）→ 此处按 control
     xuyou: 'control', // 主定位 core（派生 card）→ 此处按 control
     masu_jie: 'control', // 主定位 damage（派生 blade）→ 此处按 control
-    zhanghuyuechen: 'control',
-    liufeng_jie: 'control',
-    zhanghe_jie: 'control',
     caoren_mou: 'control', // 主定位 tank（派生 tank）→ 此处按 control
-    caoren_sp: 'control',
     // 曹仁：佯北翻面摸三张、阴锋压制受伤者的体力上限，偏控制
     caoren: 'control', // 主定位 tank（派生 tank）→ 此处按 control
     // 糜芳：火厄在结束阶段铺火攻，偏直伤
@@ -249,19 +192,12 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     xunyou: 'control', // 主定位 core（派生 card）→ 此处按 control
     // 界荀攸（乱斗池）：奇策 + 界智愚，定位与本体一致
     xunyou_jie: 'control', // 主定位 core（派生 card）→ 此处按 control
-    sunluyu: 'control',
     chengyu: 'control',
-    ganning_shen: 'control',
-    jianyong: 'control',
     caimao: 'control',
-    manchong_jie: 'control',
     qianzhao: 'control',
     zhanghua: 'control',
-    quhuang: 'control',
 
     // 肉盾
-    qinmi: 'tank',
-    caoang: 'tank',
     wangyi_jie: 'tank', // 主定位 control（派生 control）→ 此处按 tank
     zhugeke: 'tank', // 主定位 damage（派生 blade）→ 此处按 tank
     sunce_jie: 'tank', // 主定位 core（派生 card）→ 此处按 tank
@@ -269,8 +205,6 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     sunjian: 'tank', // 主定位 damage（派生 blade）→ 此处按 tank
     zhonghui_jie: 'tank', // 主定位 core（派生 card）→ 此处按 tank
     zhangchunhua_jie: 'tank', // 主定位 damage（派生 blade）→ 此处按 tank
-    yujin_mou: 'tank',
-    zhoutai: 'tank',
     lukang: 'tank',
     // 新增武将：张翼（暮锐 / 鏖刃，4 血：三时机主动用牌 + 按删项数回收基本牌）
     zhangyi: 'tank',
@@ -278,10 +212,7 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 吕范（调度换装备、典财补牌）辅助，孙邵（弼政补牌、佚典扩大目标）辅助，
     // 吾彦（澜疆按手牌数交换牌差）牌差
     lvfan: 'support',
-    sunshao: 'support',
-    wuyan: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     // 神孙权：驭衡临时获得技能，帝力觉醒后靠圣质/权道/持纲持续制造牌差
-    sunquan_shen: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
 
 
     // 回复
@@ -305,25 +236,20 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // SP张翼：殿军额外行动+亢锐续航，坐得住但输出有限
     zhangyi_sp: 'tank',
     // 闪张辽：整兵换牌、突围抢牌，偏控制与牌差
-    zhangliao_shan: 'control',
     // 闪张郃：穷途无懈、先著多刀，偏控制与直伤
     zhanghe_shan: 'control',
     // 成济：透髓多闪杀、畜鸣增伤，直伤定位
     chengji: 'burst',
     // 杨艳：选备送杀过牌、娴婉自带杀闪，偏牌差
-    yangyan: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     // 钟琰：博览共享技能、仪法压制手牌上限，辅助定位
     zhongyan: 'support',
     // 陈珪：营图抢牌、从势摸牌，偏牌差
-    chengui: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     // 谋沮授：佐军爆发/蓄牌、暮往回收，偏辅助
-    jushou_mou: 'support',
     // SP许攸：离叛额外回合、轻袭/烬灭强攻，爆发定位
     xuyou_sp: 'burst',
     // 星董卓：雄进过牌、镇边收花色涨上限，暴袭以体力换输出，肉盾定位
     dongzhuo_xing: 'tank',
     // 谋戏志才：薪传补牌、金烬移出弃牌堆视为锦囊，偏辅助
-    xizhicai_mou: 'support',
     // 周不疑：十计借他人之牌、四论反复调度，偏控制
     zhoubuyi: 'control',
     // 周处：善断随阶段调数值、义烈同色转化基本牌，偏菜刀
@@ -333,21 +259,14 @@ export const POSITION_ROLE_BY_ID: Record<string, PositionRole> = {
     // 界曹植：落英捡判定弃牌、酒诗翻面换酒，偏控制
     caozhi_jie: 'control',
     // 势田丰：刚鲠给牌拆牌、死谏背水，偏辅助
-    tianfeng_shi: 'support',
     // 杜预：三陈过牌、昭讨破竹直伤，牌差兼输出
-    duyu: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     // 秦朗：贤膺摸二弃牌并可复用同名牌，牌差定位
-    qinlang: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     // 谋蒋干：明访标记加伤、拼点压制，偏控制
     jianggan_mou: 'control',
     // 蒋干：伪诚补牌、盗书看花色夺牌，偏控制
-    jianggan: 'control',
     // SP赵俨：抚宁过牌、秉纪无次数杀，偏菜刀
-    zhaoyan_sp: 'blade',
     // 赵俨：同协联动队友出杀与挡伤，辅助定位
-    zhaoyan: 'support',
     // 彭羕：嚣翻从牌堆底取牌、侻失限制，牌差定位
-    pengyang: 'card', // GENERAL_ROLES 无主定位 → 显式按 card
     // 界吴国太：甘露调度装备、补益濒死救援，回复定位；谋朱然：镇御免费用基本牌、截路拆牌，控制兼肉盾
     wuguotai_jie: 'heal', // 主定位 support（派生 support）→ 此处按 heal
     zhuran_mou: 'control', // 主定位 tank（派生 tank）→ 此处按 control
@@ -453,22 +372,22 @@ const LEGACY_ROLE_MAP: Record<GeneralRole, PositionRole> = {
     control: 'control',
 }
 
-/** 未登记时回退旧定位；旧表也没有则按牌差处理。 */
-export function roleOfGeneral(id: string): PositionRole {
-    const explicit = POSITION_ROLE_BY_ID[id]
-    if (explicit) return explicit
-    const legacy = GENERAL_ROLES[id]?.[0]
-    return legacy ? LEGACY_ROLE_MAP[legacy] : 'card'
-}
+/** `positionRoleOf` 的定位从哪来：覆盖表 / 主定位派生（含流派派生）/ 两者皆无的兜底。 */
+export type PositionRoleSource = 'explicit' | 'derived' | 'fallback'
 
 /**
- * 这名武将有「明确的布阵职责来源」吗：显式覆盖，或 `GENERAL_ROLES` 有主定位。
- * 两者都没有时 `roleOfGeneral` 只能落到 `'card'` 兜底——那是缺数据，不是判定。
- * 检查与报表用它守「新增武将忘了登记定位」，而不是守「覆盖表里必须有这个键」。
+ * 布阵定位的唯一入口。解析顺序（只有这一处，别在别处再写一遍）：
+ * `POSITION_ROLE_BY_ID` → 主定位 `rolesOf` 的首项（显式或流派派生）经 `LEGACY_ROLE_MAP` 投影 → `'card'` 兜底。
+ *
+ * `source === 'fallback'` 表示这名武将既没登记覆盖、也没有主定位与流派——那是缺数据，不是判定，
+ * 检查与报表用它守「新增武将忘了登记」，而不是守「覆盖表里必须有这个键」。
  */
-export function hasPositionRoleSource(id: string): boolean {
-    if (POSITION_ROLE_BY_ID[id]) return true
-    return !!GENERAL_ROLES[id]?.[0]
+export function positionRoleOf(id: string): { role: PositionRole; source: PositionRoleSource } {
+    const explicit = POSITION_ROLE_BY_ID[id]
+    if (explicit) return { role: explicit, source: 'explicit' }
+    const base = GENERAL_ROLES[id]?.[0] ?? derivedRolesOf(id)?.[0]
+    if (base) return { role: LEGACY_ROLE_MAP[base], source: 'derived' }
+    return { role: 'card', source: 'fallback' }
 }
 
 

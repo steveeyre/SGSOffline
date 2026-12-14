@@ -1,7 +1,6 @@
 /**
  * 响应表要用、但实现上不属于「表」的结算小件：承启的牌名集合、击力/先主/闪道/军功/惠民/割治的判定与询问。
  *
- * 从 index 搬出来是为了打断 responses/* → index 的环：这些符号以前只能通过 index 转手，
  * 于是 responses 依赖 index、index 又依赖 responses 的表，求值顺序一旦变化就会读到半成品。
  * 现在两边都直接 import 本文件，index → responses 变成单向。
  * 见 docs/log/2026-12-09-index-wiring.md §13。

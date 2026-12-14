@@ -9,8 +9,11 @@ import {
     beginDecision, evalPredicate, extractFeatures, featureTable, finishAuditGame, forcedRule,
     startAudit, startAuditGame, stopAudit, validatePredicate, type DecisionRecord,
 } from '../../src/engine/ai-audit'
-import { applyPatchToOptions, loadPatchBank, thresholdFor, variantStats } from '../../src/engine/ai-variant'
+import { applyPatchToOptions, loadPatchBank, thresholdFor, THRESHOLD_DEFAULTS, THRESHOLD_NAMES, variantStats } from '../../src/engine/ai-variant'
+import { VALUE_SWAP_MARGIN, VALUE_TIE_WINDOW } from '../../src/engine/ai-sim'
 import { check, finishChecks } from '../harness'
+import { splitByGame } from './value-fit'
+import { mergeSwingRows } from './arena-stats'
 
 function fingerprint(result: ReturnType<typeof runSelfPlayGame>): string {
     return [result.ok, result.winner ?? '-', result.steps, result.state.log.length, result.state.deck.length].join('|')
@@ -77,6 +80,20 @@ console.log('补丁覆盖层')
         options,
     ).length === 3)
     check('threshold 覆盖缺省值', thresholdFor(context, 'PASS_SCORE', 20) === 35)
+    // 价值先验的参与边界也走具名阈值：A/B 只改窗口/边距，不改代码。
+    // 默认值必须与 ai-sim 的常量一致，否则补丁扫出来的「默认口径」是假的。
+    check('价值先验默认窗口与引擎常量一致',
+        THRESHOLD_DEFAULTS.VALUE_TIE_WINDOW === VALUE_TIE_WINDOW, THRESHOLD_DEFAULTS.VALUE_TIE_WINDOW)
+    check('价值先验默认边距与引擎常量一致',
+        THRESHOLD_DEFAULTS.VALUE_SWAP_MARGIN === VALUE_SWAP_MARGIN, THRESHOLD_DEFAULTS.VALUE_SWAP_MARGIN)
+    check('具名阈值清单与默认值一一对应',
+        THRESHOLD_NAMES.every((name) => typeof THRESHOLD_DEFAULTS[name] === 'number')
+        && Object.keys(THRESHOLD_DEFAULTS).length === THRESHOLD_NAMES.length)
+
+    loadPatchBank({ warm: { id: 'vw', rules: [
+        { id: 't2', type: 'threshold', name: 'VALUE_TIE_WINDOW', value: 20 },
+    ] } })
+    check('价值先验窗口可被补丁覆写', thresholdFor(context, 'VALUE_TIE_WINDOW', VALUE_TIE_WINDOW) === 20)
 
     loadPatchBank({ warm: { id: 'fb', rules: [
         { id: 'f1', type: 'fallback', target: 'peach', baseScore: 25, when: { all: [] } },
@@ -167,6 +184,64 @@ console.log('反事实干预生效')
     stopAudit()
     check('干预确实落到出牌结算上', collected.some((record) => record.meta?.forced === 'slash'),
         `records=${collected.length}`)
+}
+
+console.log('[价值样本切分]')
+{
+    // 奇偶切分踩过的坑：种子的奇偶与「暖方是否赢」相关时，train/holdout 基准率相差 30pp，
+    // 拟合会去追基准率而不是局面规律，验收变成假负。这里用一组「奇偶完全等于胜负」的合成样本守住。
+    const synthetic: Array<{ x: number[]; y: number; seed: number }> = []
+    for (let i = 0; i < 20; i++) {
+        const y = i % 2 === 0 ? 1 : 0
+        for (let k = 0; k < 3; k++) synthetic.push({ x: [1], y, seed: 2000 + i })
+    }
+    const { train, holdout } = splitByGame(synthetic)
+    const rate = (rows: typeof synthetic): number => rows.reduce((s, r) => s + r.y, 0) / Math.max(1, rows.length)
+    check('切分后两侧都有胜与负', rate(train) > 0 && rate(train) < 1 && rate(holdout) > 0 && rate(holdout) < 1,
+        `train=${rate(train).toFixed(2)} holdout=${rate(holdout).toFixed(2)}`)
+    check('切分后两侧基准率对齐（差 <0.15）', Math.abs(rate(train) - rate(holdout)) < 0.15,
+        `train=${rate(train).toFixed(2)} holdout=${rate(holdout).toFixed(2)}`)
+    const sideOf = new Map<number, Set<'train' | 'holdout'>>()
+    for (const row of train) (sideOf.get(row.seed) ?? sideOf.set(row.seed, new Set()).get(row.seed)!).add('train')
+    for (const row of holdout) (sideOf.get(row.seed) ?? sideOf.set(row.seed, new Set()).get(row.seed)!).add('holdout')
+    check('同一局的所有快照只落在一侧', [...sideOf.values()].every((set) => set.size === 1))
+}
+
+console.log('[并行合并]')
+{
+    // --jobs 的正确性只有一个判据：合并两半 == 合并整体（逐位一致）。
+    // 合并逻辑在 arena-stats.ts，被 _audit 与 _arena-parallel 共用；这里用一组
+    // 含「同种子两臂翻盘」与「命中计数」的合成行守住它。
+    const rows = [1000, 1001, 1002, 1003].flatMap((seed, index) => [
+        {
+            seed, side: 'warm' as const, winner: index % 2 === 0 ? 'warm' : 'cool',
+            outcome: index % 2 === 0 ? 'win' as const : 'loss' as const,
+            steps: 100 + index, ok: true,
+            variantStats: { rules: { 'exp:demo': 2 }, thresholds: { VALUE_TIE_WINDOW: 1 } },
+        },
+        {
+            seed, side: 'cool' as const, winner: 'warm',
+            outcome: 'loss' as const,
+            steps: 200 + index, ok: true,
+            variantStats: { rules: { 'exp:demo': 1 } },
+        },
+    ])
+    const whole = mergeSwingRows(rows)
+    const halves = mergeSwingRows(rows.slice(0, 4))
+    const other = mergeSwingRows(rows.slice(4))
+    const sum = (a: number, b: number): number => a + b
+    check('合并：胜负平可加', sum(halves.total.wins, other.total.wins) === whole.total.wins &&
+        sum(halves.total.losses, other.total.losses) === whole.total.losses &&
+        sum(halves.total.draws, other.total.draws) === whole.total.draws, JSON.stringify(whole.total))
+    check('合并：命中计数可加',
+        sum(halves.fires.rules['exp:demo'] ?? 0, other.fires.rules['exp:demo'] ?? 0) === whole.fires.rules['exp:demo'],
+        `whole=${whole.fires.rules['exp:demo']}`)
+    check('合并：分叉率按种子重算（切片不跨种子）',
+        whole.diverged === 2 && whole.seeds.length === 4 && Math.abs(whole.divergence - 0.5) < 1e-12,
+        `diverged=${whole.diverged} seeds=${whole.seeds.length}`)
+    check('合并：步数与失败数可加',
+        sum(halves.stepsSum, other.stepsSum) === whole.stepsSum &&
+        sum(halves.failures, other.failures) === whole.failures, `steps=${whole.stepsSum}`)
 }
 
 finishChecks('审计层检查')

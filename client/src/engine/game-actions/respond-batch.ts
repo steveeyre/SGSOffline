@@ -1,7 +1,6 @@
 /**
  * 一批低依赖的响应/结算辅助处理器（无懈响应、南蛮万箭、防守闪、自动执行续接等）
  *
- * 从 game-actions/index.ts 拆出（依赖面小的处理器组）。
  * 仍留在主干的私有函数与 turn-manager 入口由 initRespondBatch(deps) 注入。
  */
 import { rememberCards } from '../ai-memory'
@@ -410,17 +409,25 @@ export function handleNegateRespondImpl(
             && (card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB)
         const longhunNegate = card.name !== TrickCardName.NEGATE && !kanpoPlay
             && hasSkill(general, 'zhaoyun_shen_longhun') && card.suit === CardSuit.SPADE
-        if (card.name !== TrickCardName.NEGATE && !kanpoPlay && !longhunNegate) return { error: '此牌不是无懈可击' }
+        // 辟奇（闪邓艾）：目标及其相邻角色可令【闪】视为【无懈可击】
+        const pibiDodge = card.name === BasicCardName.DODGE && !kanpoPlay && !longhunNegate
+            && (nw.pibiSeats ?? []).includes(data.generalIndex)
+        if (card.name !== TrickCardName.NEGATE && !kanpoPlay && !longhunNegate && !pibiDodge) return { error: '此牌不是无懈可击' }
         if (blockedByQianxi(general, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
 
         general.hand.splice(cardIdx, 1)
-        const playedCard: Card = kanpoPlay || longhunNegate
+        const playedCard: Card = kanpoPlay || longhunNegate || pibiDodge
             ? { ...card, name: TrickCardName.NEGATE, category: CardCategory.TRICK }
             : card
         state.discard.push(playedCard)
         checkMingzhe(state, general, card)
         if (kanpoPlay) addLog(state, `【${getGeneralName(general)}】发动【看破】，将${cardFullName(card)}当【无懈可击】使用`)
         if (longhunNegate) addLog(state, `【${getGeneralName(general)}】发动【龙魂】，将${cardFullName(card)}当【无懈可击】打出`)
+        if (pibiDodge) {
+            const piqiOwner = state.generals.find((g) => g.alive && g.piqiPending && hasSkill(g, 'dengai_shan_piqi'))
+            if (piqiOwner) piqiOwner.piqiResponder = data.generalIndex
+            addLog(state, `【${getGeneralName(general)}】响应【辟奇】，将${cardFullName(card)}当【无懈可击】打出`)
+        }
 
         // 集智：无懈可击本身是普通锦囊，但这条响应分支不经过 handleUseCard，
         // 不在这里单独触发就会漏摸。看破/龙魂把别的牌当无懈属于“转化”，界黄月英不计。
@@ -561,7 +568,7 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
                 needsNegate: true,
                 trickCardName: card.name,
                 trickTargetName: getGeneralName(others[i]),
-                fuqiNoRespond: fuqiBlocksResponse(state, gIdx, tIdx) || undefined,
+                quyi_fuqi_noRespond: fuqiBlocksResponse(state, gIdx, tIdx) || undefined,
             },
         })
     }
@@ -657,7 +664,7 @@ export function processAutoExecutePendingImpl(state: GameState): void {
         }
 
         // 伏骑（麹义）：距离为1的目标不能响应此牌，无懈窗口结束后不必询问，直接受到 1 点伤害
-        if (ctx?.fuqiNoRespond && !ctx.needsNegate && !state.negateWindow) {
+        if (ctx?.quyi_fuqi_noRespond && !ctx.needsNegate && !state.negateWindow) {
             state.pendingResponseQueue.shift()
             const fuqiTarget = state.generals[pending.targetGeneralIndex]
             const fuqiSource = state.generals[ctx.sourceGeneralIndex as number]
@@ -819,8 +826,8 @@ export function confirmCaseZhangliaoTuxi({
         const tuxiUnique = [...new Set(tuxiDirect)]
         if (tuxiUnique.length !== tuxiDirect.length) return { error: '不能选择相同的角色' }
         const tuxiSkipAllDraw = targetGeneral.generalId === 'zhangliao' || !!ctx.xijueCost
-        const tuxiCap = tuxiPickCap(targetGeneral, tuxiSkipAllDraw)
-        if (tuxiUnique.length > tuxiCap) return { error: `最多选择${tuxiCap}名角色` }
+        const zhangliao_tuxi_cap = tuxiPickCap(targetGeneral, tuxiSkipAllDraw)
+        if (tuxiUnique.length > zhangliao_tuxi_cap) return { error: `最多选择${zhangliao_tuxi_cap}名角色` }
         const tuxiSelfIdx = state.generals.indexOf(targetGeneral)
         for (const tIdx of tuxiUnique) {
             const victim = state.generals[tIdx]
@@ -835,7 +842,7 @@ export function confirmCaseZhangliaoTuxi({
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【突袭】，获取了【${getGeneralName(victim)}】的${tuxiShownCard(state, targetGeneral, victim, tuxiTaken)}`)
         }
         if (!ctx.skipAction) {
-            const tuxiCount = tuxiSkipAllDraw ? 0 : Math.max(0, tuxiCap - tuxiUnique.length)
+            const tuxiCount = tuxiSkipAllDraw ? 0 : Math.max(0, zhangliao_tuxi_cap - tuxiUnique.length)
             const tuxiDrawn = drawCards(state, tuxiCount)
             targetGeneral.hand.push(...tuxiDrawn)
             if (tuxiDrawn.length > 0) addLog(state, `【${getGeneralName(targetGeneral)}】【突袭】少摸${tuxiUnique.length}张，补摸${tuxiDrawn.length}张`)
@@ -857,10 +864,11 @@ export function confirmCaseZhangliaoTuxi({
         type: ResponseType.SKILL_TUXI_CHOOSE,
         targetGeneralIndex: state.generals.indexOf(targetGeneral),
         context: {
+            skillId: 'zhangliao_tuxi',
             remainingPicks: tuxiManualCap,
             skipAction: ctx.skipAction,
-            tuxiCap: tuxiManualCap,
-            tuxiSkipAll: tuxiManualSkip,
+            zhangliao_tuxi_cap: tuxiManualCap,
+            zhangliao_tuxi_skipAll: tuxiManualSkip,
         },
     })
     return
@@ -917,8 +925,8 @@ export function askZhuzhiAnguoSlash(
             skillName: '安国',
             description: '你可以使用一张【杀】，然后继续结算【安国】',
             options,
-            anGuoOwnerIndex: state.generals.indexOf(owner),
-            anGuoTargetIndex: targetIdx,
+            zhuzhi_anguo_ownerIndex: state.generals.indexOf(owner),
+            zhuzhi_anguo_targetIndex: targetIdx,
             zhuzhi_anguo_step: step,
             zhuzhi_anguo_gained: gained,
             zhuzhi_anguo_slashCardId: slash.id,
@@ -983,8 +991,8 @@ export function resolveZhuzhiAnguoSlashChoice(
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(ctx.anGuoOwnerIndex as number) ?? -1]
-    const targetIdx = (ctx.anGuoTargetIndex as number) ?? -1
+    const owner = state.generals[(ctx.zhuzhi_anguo_ownerIndex as number) ?? -1]
+    const targetIdx = (ctx.zhuzhi_anguo_targetIndex as number) ?? -1
     const target = state.generals[targetIdx]
     const step = (ctx.zhuzhi_anguo_step as number) ?? 1
     const gained = (ctx.zhuzhi_anguo_gained as number) ?? 0
@@ -1013,8 +1021,8 @@ export function resolveZhuzhiAnguoSlashChoice(
                 context: {
                     skillId: 'zhuzhi_anguo_after_slash',
                     autoExecute: true,
-                    anGuoOwnerIndex: state.generals.indexOf(owner),
-                    anGuoTargetIndex: targetIdx,
+                    zhuzhi_anguo_ownerIndex: state.generals.indexOf(owner),
+                    zhuzhi_anguo_targetIndex: targetIdx,
                     zhuzhi_anguo_step: step,
                     zhuzhi_anguo_gained: gained,
                 },
@@ -1049,17 +1057,17 @@ export function useCaseZhuzhiAnguo(a: SkillUseCaseArgs): { error: string } | voi
                 { action: '3', label: '3. 其将手牌中【闪】补至1，然后你摸一张牌' },
                 { action: '4', label: '4. 令其获得1点“护甲”' },
             ],
-            anGuoOwnerIndex: state.generals.indexOf(general),
-            anGuoTargetIndex: state.generals.indexOf(agTarget),
+            zhuzhi_anguo_ownerIndex: state.generals.indexOf(general),
+            zhuzhi_anguo_targetIndex: state.generals.indexOf(agTarget),
         },
     })
     return
 }
 
 AUTO_EXECUTE_HANDLERS['zhuzhi_anguo_after_slash'] = (state, general, pending, ctx) => {
-    const owner = state.generals[(ctx.anGuoOwnerIndex as number) ?? -1]
+    const owner = state.generals[(ctx.zhuzhi_anguo_ownerIndex as number) ?? -1]
     if (!owner?.alive) return
-    runZhuzhiAnguoStep(state, owner, (ctx.anGuoTargetIndex as number) ?? -1,
+    runZhuzhiAnguoStep(state, owner, (ctx.zhuzhi_anguo_targetIndex as number) ?? -1,
         (ctx.zhuzhi_anguo_step as number) ?? 1, (ctx.zhuzhi_anguo_gained as number) ?? 0)
 }
 
@@ -1092,8 +1100,8 @@ export function confirmDengzhiSujian(
                     skillId: 'dengzhi_sujian_give', skillName: '素俭',
                     description: '选择获得这张牌的角色',
                     candidateIndices: receivers.map(({ i }) => i),
-                    sujianCardId: picked[0].id,
-                    sujianRemaining: picked.slice(1).map(c => c.id),
+                    dengzhi_sujian_cardId: picked[0].id,
+                    dengzhi_sujian_remaining: picked.slice(1).map(c => c.id),
                 },
             })
             return
@@ -1118,7 +1126,7 @@ export function confirmDengzhiSujian(
                         skillId: 'dengzhi_sujian_target', skillName: '素俭',
                         description: `选择一名其他角色，弃置其至多${picked.length}张手牌`,
                         candidateIndices: sjCandidates,
-                        sujianCount: picked.length,
+                        dengzhi_sujian_target_count: picked.length,
                     },
                 })
                 return
@@ -1313,7 +1321,7 @@ export function confirmCaseDaqiaoLiuli({
             },
         })
         // 流离转移后，检查雌雄双股剑（对新目标）
-        maybeDoubleSwords(state, attackerIdx, state.generals.indexOf(newTarget))
+        maybeDoubleSwords(state, attackerIdx, state.generals.indexOf(newTarget), atkCtx.attackCard)
     } else {
         const candidateIndices = candidates.map(g => state.generals.indexOf(g))
         state.pendingResponseQueue.unshift({
@@ -1363,16 +1371,12 @@ export function applyZhenshanResponse(
     const basicName = required === BasicCardName.DODGE ? '闪'
         : required === BasicCardName.ATTACK ? '杀' : '桃'
     addLog(state, `【${getGeneralName(general)}】发动【赈赡】，与【${getGeneralName(partner)}】交换手牌，视为使用或打出【${basicName}】`)
-    // 虚拟牌的颜色避开【潜袭】的封锁
-    const suitOrder: CardSuit[] = general.qianxiColor === 'red'
-        ? [CardSuit.SPADE, CardSuit.CLUB, CardSuit.HEART, CardSuit.DIAMOND]
-        : [CardSuit.DIAMOND, CardSuit.HEART, CardSuit.SPADE, CardSuit.CLUB]
-    const suit: CardSuit = suitOrder.find(s => !blockedByQianxi(general, { suit: s } as Card)) ?? CardSuit.DIAMOND
+    // 视为使用的基本牌无色：既不是红也不是黑，【潜袭】的颜色封锁自然不成立
     const virtualId = `zhenshan_${state.turnSerial}_${selfIdx}_${state.log.length}`
     general.hand.push({
         id: virtualId,
         name: required,
-        suit,
+        suit: CardSuit.NONE,
         value: 1,
         category: CardCategory.BASIC,
         virtual: true,
@@ -1404,10 +1408,10 @@ function maybeEnyuanGain(state: GameState, owner: GeneralInstance, donors: Map<n
         const donor = state.generals[donorIdx]
         if (!donor?.alive) continue
         if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'fazheng_enyuan_gain'
-            && pendingCtx(p).enyuanDonorIndex === donorIdx)) continue
+            && pendingCtx(p).fazheng_jie_enyuan_donorIndex === donorIdx)) continue
         askSkill(state, owner, 'fazheng_enyuan_gain', '恩怨',
             `你一次获得了【${getGeneralName(donor)}】的${count}张牌：令其摸一张牌？`,
-            { enyuanDonorIndex: donorIdx }, false)
+            { fazheng_jie_enyuan_donorIndex: donorIdx }, false)
         addLog(state, `【${getGeneralName(owner)}】可发动【恩怨】令【${getGeneralName(donor)}】摸一张牌`)
     }
 }

@@ -114,6 +114,13 @@ const hold = (s: any) => s.pendingResponseQueue.push({
     maybeMifangHuoeEnd(s, mf)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0, 1] } as any)
     handleRespond(s, AI_PLAYER_ID, { cardIds: ['cc1'] } as any)
+    // 同花色的牌由糜芳自己点（不再由引擎代选）
+    const huoePick: any = findPending(s, 'mifang_huoe_discard')
+    check('火厄：同花色弃哪张由糜芳自选', !!huoePick, queue(s))
+    if (huoePick) {
+        s.pendingResponseQueue = [huoePick]
+        handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['mf_s'] } as any)
+    }
     check('火厄：同花色时弃置糜芳的牌', mf.hand.length === 0, mf.hand.length)
     check('火厄：弃置的牌进弃牌堆', s.discard.some((c: any) => c.id === 'mf_s'),
         s.discard.map((c: any) => c.id))

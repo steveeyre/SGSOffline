@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
 import { BattleSideStats, Faction, GameMode, SeatRole, isSpireVariant } from 'sgsoffline-shared'
 import { exitLocalMatch, getLocalSeed, getLocalState, isLocalMatchActive, rematchLocalMatch } from '../engine/local-dispatch'
+import { getLastResult } from '../engine/match-result'
 import { ensureBattleStats } from '../engine/combat-stats'
 import { getTdSession, isTdBattleActive } from '../modes/TowerDefense/td-session'
 import { playResultSfx } from '../audio/sfx'
@@ -15,7 +16,7 @@ type StatRowKey = 'skillUses' | 'assists' | 'selfDraws' | 'damageDealt' | 'damag
 const STAT_ROWS: Array<{ key: StatRowKey; label: string; hint?: string }> = [
     { key: 'skillUses', label: '技能发动', hint: '技能实际发动的次数' },
     { key: 'assists', label: '补牌', hint: '交给队友的牌，或让队友从牌堆获得的牌' },
-    { key: 'selfDraws', label: '过牌', hint: '自身因技能从牌堆获得的牌（不含摸牌阶段保底2张）' },
+    { key: 'selfDraws', label: '过牌', hint: '因己方武将能力从牌堆过的未知牌（观星挑出的也算）；不含摸牌阶段保底2张，也不含无中生有、五谷、铁索连环重铸这类牌本身的效果' },
     { key: 'damageDealt', label: '总伤害', hint: '对全场造成的伤害总量' },
     { key: 'damageToEnemy', label: '对敌伤害', hint: '对敌方阵营造成的伤害' },
     { key: 'kills', label: '击杀', hint: '直接击杀的敌方角色数' },
@@ -33,13 +34,30 @@ function sideSkills(stats: BattleSideStats) {
 
 export default function GameOverPage() {
     const navigate = useNavigate()
-    const { myFaction, winnerFaction, mode, hotseat } = useGameStore()
+    const store = useGameStore()
+    // 刷新后引擎与 store 都是空的（都是内存态）：胜负、我方阵营、本局统计全部从终局存档兜底。
+    // 不兜底时 myFaction / winnerFaction 皆为 null，isWin 恒为 false——赢的一局刷新就显示「败北」。
+    const saved = getLastResult()
+    const myFaction = store.myFaction ?? saved?.myFaction ?? null
+    const winnerFaction = store.winnerFaction ?? saved?.winnerFaction ?? null
+    const mode = store.mode ?? saved?.mode
+    const hotseat = store.hotseat || saved?.hotseat === true
     const [copied, setCopied] = useState(false)
-    const seed = getLocalSeed()
+    const seed = getLocalSeed() ?? saved?.seed ?? null
     // 刷新结算页后引擎侧已无对局，再战按钮无处可依，只留返回大厅
     const matchAlive = isLocalMatchActive()
+    const statsState = getLocalState() ?? saved?.state ?? null
 
-    const isWin = winnerFaction != null && winnerFaction === myFaction
+    // 本地对战（热座）里两个座位都由同一台机器上的人轮流操作，没有「你」这一侧：
+    // 此时不谈胜负归属，标题只报"对局结束"，谁赢交给统计表里的「胜」标记
+    const isWin = !hotseat && winnerFaction != null && winnerFaction === myFaction
+    // 阵营身份不再用文字声明（"你执农民"），改用统计表里的列色 + 「你」标
+    const mySide: 'warm' | 'cool' = myFaction === Faction.COOL ? 'cool' : 'warm'
+    const foeSide: 'warm' | 'cool' = mySide === 'warm' ? 'cool' : 'warm'
+    const showYou = !hotseat && myFaction != null
+    const sideFaction = (side: 'warm' | 'cool') => (side === 'warm' ? Faction.WARM : Faction.COOL)
+    const myWon = winnerFaction != null && winnerFaction === sideFaction(mySide)
+    const foeWon = winnerFaction != null && winnerFaction === sideFaction(foeSide)
 
     // 结算音只播一次；StrictMode 下 effect 会跑两遍，用 ref 挡住第二次
     const resultSfxPlayed = useRef(false)
@@ -49,14 +67,13 @@ export default function GameOverPage() {
         playResultSfx(isWin ? 'win' : 'lose')
         if (!isWin) return
         // 胜利台词：胜方主将优先，其次第一名存活武将（一局只播一句，和 QS 结算一致）
-        const winners = (getLocalState()?.generals ?? []).filter((g) => g.faction === winnerFaction)
+        const winners = (statsState?.generals ?? []).filter((g) => g.faction === winnerFaction)
         const speaker = winners.find((g) => g.seatRole === SeatRole.COMMANDER && g.alive)
             ?? winners.find((g) => g.alive)
             ?? winners[0]
         if (speaker) playWinVoice(speaker.generalId)
     }, [isWin, winnerFaction])
 
-    const statsState = getLocalState()
     // 爬塔战斗结束后也走这张结算页；房间 id 是战斗模式最可靠的标记
     const rogueMode = isSpireVariant(statsState?.variant)
     const stats = statsState ? ensureBattleStats(statsState) : null
@@ -104,27 +121,11 @@ export default function GameOverPage() {
     return (
         <div className="gameover-page">
             <div className="page-title gameover-title" style={{
-                color: isWin ? 'var(--color-gold-light)' : 'var(--color-red)',
+                color: hotseat
+                    ? 'var(--color-gold-light)'
+                    : isWin ? 'var(--color-gold-light)' : 'var(--color-red)',
             }}>
-                {isWin ? '🎉 胜利！' : '💀 败北'}
-            </div>
-            {isWin && (
-                // 「傲视群雄」是 QS 结算素材里的金字横幅，胜利时才压上来；败北不给
-                <div className="gameover-banner" aria-hidden="true">
-                    <img src="/image/animate/mobile_effects/mvp/mvp.png" alt="" draggable={false} />
-                </div>
-            )}
-            <div className="gameover-subtitle">
-                {rogueMode
-                    ? `${winnerFaction === Faction.WARM ? '我方' : '敌方'}获得胜利`
-                    : mode === GameMode.DOUDIZHU
-                        ? `${winnerFaction === Faction.WARM ? '地主' : '农民'}获得胜利`
-                        : mode === GameMode.HUANLE_SHUANG
-                            ? `${winnerFaction === Faction.WARM ? '暖色方' : '冷色方'}获得胜利（对方全员阵亡）`
-                            : `${winnerFaction === Faction.WARM ? '暖色方' : '冷色方'}获得胜利`}
-            </div>
-            <div className="gameover-side">
-                {rogueMode ? '爬塔战斗' : hotseat ? '本地对战' : `你执${mySideLabel()}`}
+                {hotseat ? '对局结束' : isWin ? '🎉 胜利！' : '💀 败北'}
             </div>
 
             {myStats && foeStats && (
@@ -134,16 +135,25 @@ export default function GameOverPage() {
                         <thead>
                             <tr>
                                 <th className="stat-label">项目</th>
-                                <th className={isWin ? 'mine win' : 'mine'}>{mySideLabel()}</th>
-                                <th>{foeSideLabel()}</th>
+                                {/* 阵营身份就写在表头：本侧用阵营色 + 「你」标 + 整列淡色底，对方只留一个压暗的同款色标。
+                                    这样"我是哪一边""对面是哪一边"从第一眼就有答案，不需要另起一行写字说明。 */}
+                                <th className={`side-head side-${mySide}${showYou ? ' col-mine' : ''}`}>
+                                    <span className="side-name">{mySideLabel()}</span>
+                                    {showYou && <span className="side-tag side-tag-you">你</span>}
+                                    {hotseat && myWon && <span className="side-tag side-tag-win">胜</span>}
+                                </th>
+                                <th className={`side-head side-${foeSide}`}>
+                                    <span className="side-name">{foeSideLabel()}</span>
+                                    {hotseat && foeWon && <span className="side-tag side-tag-win">胜</span>}
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
                             {STAT_ROWS.map((row) => (
                                 <tr key={row.key}>
                                     <td className="stat-label" title={row.hint}>{row.label}</td>
-                                    <td className={`stat-value ${isWin ? 'win' : ''}`}>{myStats[row.key]}</td>
-                                    <td className="stat-value foe">{foeStats[row.key]}</td>
+                                    <td className={`stat-value side-${mySide}${showYou ? ' col-mine' : ''}`}>{myStats[row.key]}</td>
+                                    <td className={`stat-value foe side-${foeSide}`}>{foeStats[row.key]}</td>
                                 </tr>
                             ))}
                         </tbody>
@@ -153,8 +163,11 @@ export default function GameOverPage() {
                         // 技能明细左右分栏：两列各自的榜并排，高度只取较长的一侧，
                         // 不再是「双方技能合一张表、每行一个技能」那样把表格拉长一倍
                         <div className="battle-skills">
-                            <div className="battle-skills-col">
-                                <div className="battle-skills-head">{mySideLabel()}</div>
+                            <div className={`battle-skills-col side-${mySide}${showYou ? ' col-mine' : ''}`}>
+                                <div className="battle-skills-head">
+                                    <span className="side-name">{mySideLabel()}</span>
+                                    {showYou && <span className="side-tag side-tag-you">你</span>}
+                                </div>
                                 {mySkills.length === 0 && <div className="battle-skills-empty">未发动技能</div>}
                                 {mySkills.map((skill) => (
                                     <div className="battle-skills-row" key={`mine-${skill.name}`}
@@ -164,7 +177,7 @@ export default function GameOverPage() {
                                     </div>
                                 ))}
                             </div>
-                            <div className="battle-skills-col foe">
+                            <div className={`battle-skills-col foe side-${foeSide}`}>
                                 <div className="battle-skills-head">{foeSideLabel()}</div>
                                 {foeSkills.length === 0 && <div className="battle-skills-empty">未发动技能</div>}
                                 {foeSkills.map((skill) => (

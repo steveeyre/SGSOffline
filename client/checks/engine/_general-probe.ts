@@ -8,12 +8,19 @@
  *   node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=xiahoushi,zhoutai --games=3
  *   node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --limit=20 --games=2
  *   node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --limit=20 --seat=commander
+ *   node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --limit=500 --games=2 --json=.batch/probe-brawl.json
+ *
+ * `--json=<path>` 把逐将结果写成机器可读文件，`checks/engine/ai-wiring-baseline.ts` 就是这么生成的
+ * （手工抄 372 名武将的触发数不可复核）。
  *
  * 默认关闭推演搜索（与 selfplay:bug / arena 同一套开关）：探针要看的是技能触发，
  * 不是搜索强度，单局 1–3 秒才跑得完批量。
  */
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { Faction, GamePhase, SkillType, type GameState } from 'sgsoffline-shared'
 import { getGeneralById, getGeneralPool } from '../../src/engine/generals'
+import { forcedLineup } from '../harness'
 import { localDeployGenerals } from '../../src/engine/local-match'
 import { loadPatchBank } from '../../src/engine/ai-variant'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
@@ -42,6 +49,9 @@ if (process.argv.includes('--fast') || !process.argv.includes('--full')) {
     const experiments = {
         macro_pimc: false, play_rollout: false, value_prior: false,
         respond_rollout: false, negate_rollout: false,
+        // `--experiments=a,b` 让探针能验证「默认关的新接线」：不打开就永远测不到触发数
+        ...Object.fromEntries((arg('experiments') ?? '').split(',')
+            .map((name) => name.trim()).filter(Boolean).map((name) => [name, true])),
     }
     const errors = loadPatchBank({
         warm: { id: 'probe-fast', rules: [], experiments },
@@ -54,23 +64,16 @@ if (process.argv.includes('--fast') || !process.argv.includes('--full')) {
     }
 }
 
-/** 双方同一套阵容，目标武将固定在指定座位：随机选将会把样本稀释到 1/4 以下 */
+/** 目标武将固定在指定座位：随机选将会把样本稀释到 1/4 以下；两侧阵容不重复（场上有同一个武将会引出镜像死循环） */
 function forcedSetup(generalId: string, where: 'commander' | 'flank'): (state: GameState) => void {
     return (state: GameState) => {
-        const target = getGeneralById(generalId)
-        if (!target) throw new Error(`找不到武将：${generalId}`)
-        const fillerIds = ['liubei', 'zhangfei', 'zhenji', 'sunquan'].filter((id) => id !== generalId).slice(0, 2)
-        const fillers = fillerIds.map((id) => getGeneralById(id)).filter((g): g is NonNullable<typeof g> => !!g)
-        if (fillers.length !== 2) throw new Error(`陪练武将缺失：${fillerIds.join(',')}`)
-        const order = where === 'commander'
-            ? [target.id, fillers[0].id, fillers[1].id]
-            : [fillers[0].id, target.id, fillers[1].id]
-        state.pickState!.warmPicked = [target, fillers[0], fillers[1]]
-        state.pickState!.coolPicked = [target, fillers[0], fillers[1]]
+        const lineup = forcedLineup(generalId, where)
+        state.pickState!.warmPicked = lineup.warm.map((id) => getGeneralById(id)!)
+        state.pickState!.coolPicked = lineup.cool.map((id) => getGeneralById(id)!)
         state.phase = GamePhase.DEPLOY
         state.deployState = { warmDeployed: false, coolDeployed: false }
-        localDeployGenerals(state, Faction.WARM, order[0], order[1], order[2])
-        localDeployGenerals(state, Faction.COOL, order[0], order[1], order[2])
+        localDeployGenerals(state, Faction.WARM, lineup.warm[0], lineup.warm[1], lineup.warm[2])
+        localDeployGenerals(state, Faction.COOL, lineup.cool[0], lineup.cool[1], lineup.cool[2])
     }
 }
 
@@ -82,10 +85,18 @@ interface ProbeRow {
     steps: number
     /** 技能名 → 在日志里出现的次数 */
     fires: Record<string, number>
+    /** 技能 id → 日志里出现的次数（JSON 口径；给接线基线比对用） */
+    fireById: Record<string, number>
+    /** 该武将定义里的技能 id 与类型，基线据此判断「新增技能没重跑探针」 */
+    skills: Array<{ id: string; name: string; type: string }>
     /** 被动/锁定技零触发（低置信：可能本来就不写日志） */
     silent: string[]
     /** 主动技零触发（高置信：必须走发动询问，日志一定留痕） */
     activeSilent: string[]
+    /** 主动技零触发的技能 id（基线用 id 而不是名字，改名不会误报） */
+    activeSilentIds: string[]
+    /** 技能名 → 日志里「可发动【技能名】」的次数（引擎问过 AI 几次） */
+    asks: Record<string, number>
 }
 
 function probe(id: string): ProbeRow | null {
@@ -95,7 +106,16 @@ function probe(id: string): ProbeRow | null {
         return null
     }
     const fires: Record<string, number> = {}
-    for (const skill of def.skills ?? []) fires[skill.name] = 0
+    const fireById: Record<string, number> = {}
+    // 「可发动【X】」= 引擎问过 AI 要不要发动（只覆盖用这句措辞记日志的发动询问）。
+    // 零触发时把问过的次数打出来，用来分开「问了但 AI 拒绝」和「一次都没问」两种故障；
+    // 没有这句措辞的技能（引擎直接推进/静默结算）问数恒为 0，不能据此反推引擎没触发。
+    const asks: Record<string, number> = {}
+    for (const skill of def.skills ?? []) {
+        fires[skill.name] = 0
+        fireById[skill.id] = 0
+        asks[skill.name] = 0
+    }
     // 主帅技（激将这类 commanderOnly）在边锋位根本无法发动，默认座位会把它算成「主动技零触发」——
     // 和 ☆/★ 前缀一样是探针口径造成的假阴性：没显式指定 --seat 时，按技能定义自动选座位。
     const seat = seatArg === 'commander' || (seatArg === undefined && (def.skills ?? []).some((s) => s.commanderOnly))
@@ -128,6 +148,15 @@ function probe(id: string): ProbeRow | null {
                 at = text.indexOf(token, at + token.length)
             }
             fires[skill.name] += count
+            fireById[skill.id] += count
+            const askToken = `可发动【${skill.name.replace(/^[☆★]+/, '')}】`
+            let ask = 0
+            let askAt = text.indexOf(askToken)
+            while (askAt >= 0) {
+                ask++
+                askAt = text.indexOf(askToken, askAt + askToken.length)
+            }
+            asks[skill.name] += ask
         }
     }
     // 分层判定，别把两类东西混成一个清单：
@@ -140,13 +169,25 @@ function probe(id: string): ProbeRow | null {
     const activeSilent = silentSkills
         .filter((skill) => skill.type === SkillType.ACTIVE)
         .map((skill) => skill.name)
+    const activeSilentIds = silentSkills
+        .filter((skill) => skill.type === SkillType.ACTIVE)
+        .map((skill) => skill.id)
     const passiveSilent = silentSkills
         .filter((skill) => skill.type !== SkillType.ACTIVE)
         .map((skill) => `${skill.name}(${skill.type})`)
-    const row: ProbeRow = { id, name: def.name, games: GAMES, failures, steps, fires, silent: passiveSilent, activeSilent }
+    const skillMeta = (def.skills ?? []).map((skill) => ({ id: skill.id, name: skill.name, type: String(skill.type) }))
+    const row: ProbeRow = {
+        id, name: def.name, games: GAMES, failures, steps, fires, fireById, skills: skillMeta,
+        silent: passiveSilent, activeSilent, activeSilentIds, asks,
+    }
+    // 零触发的技能后面补「问N」：问过 N 次却一次没发动 = AI 层拒绝；问 0 次 = 引擎条件不成立或静默生效。
+    const askHint = (def.skills ?? [])
+        .filter((skill) => (fires[skill.name] ?? 0) === 0 && (asks[skill.name] ?? 0) > 0)
+        .map((skill) => `${skill.name}问${asks[skill.name]}`)
     console.log(
         `${def.name}(${id}) 局数 ${GAMES} 失败 ${failures} 平均步数 ${Math.round(steps / GAMES)}  ` +
         Object.entries(fires).map(([name, count]) => `${name}×${count}`).join(' ') +
+        (askHint.length > 0 ? `  ← 问过未发动：${askHint.join(' ')}` : '') +
         (activeSilent.length > 0 ? `  ← 主动技零触发：${activeSilent.join(' ')}` : ''),
     )
     return row
@@ -167,4 +208,21 @@ for (const row of activeRows) console.log(`  - ${row.name}(${row.id})：${row.ac
 console.log(`低置信（被动/锁定技零触发，需人工复核样本与日志口径）${passiveRows.length} / ${rows.length}`)
 for (const row of passiveRows) console.log(`  - ${row.name}(${row.id})：${row.silent.join(' ')}`)
 if (rows.some((row) => row.failures > 0)) process.exitCode = 1
+
+// 机器可读输出：接线基线（checks/engine/ai-wiring-baseline.ts）用这份数据生成，
+// 手工抄 362 名武将的触发数不可复核。`--json=<path>` 只写文件，不改控制台口径。
+const jsonPath = arg('json')
+if (jsonPath) {
+    const payload = {
+        command: `probe:general --games=${GAMES}${seatArg ? ` --seat=${seatArg}` : ''}`,
+        games: GAMES,
+        seat: seatArg ?? 'auto',
+        fast: !process.argv.includes('--full'),
+        rows,
+    }
+    const target = resolve(jsonPath)
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, `${JSON.stringify(payload, null, 2)}\n`, 'utf8')
+    console.log(`JSON 已写出：${target}`)
+}
 

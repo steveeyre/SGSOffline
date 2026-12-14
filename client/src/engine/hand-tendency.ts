@@ -824,7 +824,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
     {
         // 追命（转马超）：声明颜色猜中后，此【杀】不计次数、不可响应且伤害 +1 ——
         // 一张杀能打出的上限极高
-        skills: ['machao_zhuan_zhuiming'],
+        skills: ['machao_shan_zhuiming'],
         weight: { slash: 1.2 },
     },
     {
@@ -987,7 +987,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
     },
     {
         // 龙吟（关平）：弃一张牌令【杀】不计次数，红【杀】还摸一张 —— 杀多一个窗口
-        skills: ['guanping_longyin'],
+        skills: ['guanping_jie_longyin', 'guanping_jie_jieyong'],
         weight: { slash: 1.1 },
     },
     {
@@ -1178,9 +1178,8 @@ export const TENDENCY_RULES: TendencyRule[] = [
         weight: { other: 1.08 },
     },
     {
-        // 酒池（界董卓）：任意手牌当【酒】，且【酒】【杀】造成伤害后崩坏失效 ——
-        // 杀配酒是主力输出
-        skills: ['dongzhuo_jiuchi', 'dongzhuo_roulin'],
+        // 酒色（界董卓）：任意手牌或女性角色装备区的牌当【酒】—— 杀配酒是主力输出
+        skills: ['dongzhuo_jiuse'],
         weight: { slash: 1.15 },
     },
     {
@@ -1221,8 +1220,34 @@ export const TENDENCY_RULES: TendencyRule[] = [
     },
 ]
 
+/**
+ * 结果缓存：一次出牌决策里，同一名角色的留牌倾向会被问上百次（每条候选都要问一遍），
+ * 而它内部要为每条规则逐个技能调 `generalHasSkill`（单次约 90 次 id 归一）。
+ *
+ * 键覆盖 `generalHasSkill` 与 `roleTendencyOf` 读到的全部字段：
+ * generalId、丢失/获得/临时技能、义绝失效标记，以及 focus 的三种取值（无 / >0 / ≤0）。
+ * 武将定义是静态的，所以这组键足以判定「同一份输入」；返回副本保持
+ * 「调用方拿到一个可以随便改的独立对象」这一原有的语义。
+ */
+const TENDENCY_CACHE_LIMIT = 4096
+const tendencyCache = new Map<string, HandTendency>()
+
+function tendencyKey(g: GeneralView, focus: number | undefined): string {
+    return [
+        g.generalId,
+        (g.lostSkills ?? []).join(','),
+        (g.acquiredSkills ?? []).join(','),
+        (g.tempSkills ?? []).join(','),
+        g.yijueNoSkillTurn === undefined ? '-' : 'yijue',
+        focus === undefined ? 'none' : focus > 0 ? 'focused' : 'sheltered',
+    ].join('|')
+}
+
 export function handTendencyOf(g: GeneralView | undefined, ctx?: TendencyContext): HandTendency {
     if (!g) return { ...NEUTRAL_HAND_TENDENCY }
+    const cacheKey = tendencyKey(g, ctx?.focus)
+    const cached = tendencyCache.get(cacheKey)
+    if (cached) return { ...cached }
     const out = { ...NEUTRAL_HAND_TENDENCY }
     // 先套流派基线，再叠技能规则：基线负责大多数人，技能规则负责反直觉的个案
     const role = roleTendencyOf(g.generalId)
@@ -1243,7 +1268,9 @@ export function handTendencyOf(g: GeneralView | undefined, ctx?: TendencyContext
     for (const key of TENDENCY_KEYS) {
         out[key] = Math.max(TENDENCY_CLAMP.min, Math.min(TENDENCY_CLAMP.max, out[key]))
     }
-    return out
+    if (tendencyCache.size >= TENDENCY_CACHE_LIMIT) tendencyCache.clear()
+    tendencyCache.set(cacheKey, out)
+    return { ...out }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1398,3 +1425,4 @@ export function dodgeAliasOf(g: GeneralView | undefined): DodgeAliasRule | null 
     if (!g) return null
     return DODGE_ALIAS_RULES.find((rule) => rule.skills.some((id) => hasSkillOf(g, id))) ?? null
 }
+

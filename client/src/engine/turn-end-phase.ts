@@ -1,7 +1,6 @@
 /**
  * 结束阶段技能结算（runEndPhaseSkills）与「全场手牌最少」判定。
  *
- * 从 turn-manager.ts 搬出：这段是 870 行的 if 链，逐个询问结束阶段技能，
  * 与回合推进主干没有共享状态。结算函数大多定义在 game-actions/index.ts，
  * 新模块不能引桶，由 initTurnEndPhase(deps) 注入；能直接 import 的
  * （chainGeneral / clearEquipSlot / pushReplacedEquip）走具体子模块。
@@ -32,6 +31,7 @@ import { maybeChenqunShiDingpinTurnEnd } from './game-actions/sunquan-zhi-skills
 import { maybeDiaochanSpMihuiEnd, maybeDiaochanSpSizhiEnd } from './game-actions/jiaxu-sp-skills'
 import { maybeLvbosheQingjunEnd } from './game-actions/lvboshe-skills'
 import { maybeWangjiJieJinquEnd } from './game-actions/wangji-jie-skills'
+import { maybeCaiwenjiJieQvzhongEnd } from './game-actions/caiwenji-jie-skills'
 import { maybeCaorenBangbeiEnd } from './game-actions/caoren-skills'
 import { clearHuaibing } from './game-actions/liufeng-sp-skills'
 import { maybeMifangHuoeEnd } from './game-actions/mifang-skills'
@@ -109,9 +109,23 @@ import { maybeXiahuiTurnEnd } from './game-actions/dongbai-skills'
 import { maybeManyiEnd } from './game-actions/gaoding-skills'
 import { maybeQinshenDiscardEnd, maybeWeidangEnd } from './game-actions/sunziliufang-skills'
 import { clearDouzhenTurn } from './game-actions/liyixiejing-skills'
+import { maybeXiaanDebtEnd, maybeXiaanEnd } from './game-actions/yangyi-skills'
+import { maybeXianguoEnd } from './game-actions/huangzhong-shan-skills'
+import { noteTuiguSkippedTurnEnd } from './game-actions/simayi-shan-skills'
+import { maybeTuweiEnd } from './game-actions/zhangliao-shan-skills'
+import { maybeLiuzhangMouJutuEnd } from './game-actions/liuzhang-mou-skills'
+import { maybeYangfengMouXieshi } from './game-actions/yangfeng-mou-skills'
+import { maybeGuoyiEnd } from './game-actions/luoxian-sp-skills'
+import { maybeGuanpingSpLongyinEnd } from './game-actions/guanping-sp-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
+    // 龙吟（SP关平）：本回合的摸牌欠账在此结算（红色【杀】当事人 / 弃同色牌的使用者）
+    maybeGuanpingSpLongyinEnd(state)
+    // 据土②（谋刘璋）：每回合结束时，本回合未受伤且手牌≤体力则摸两张
+    maybeLiuzhangMouJutuEnd(state)
+    // 挟势（谋杨奉）：其他角色的结束阶段，手牌数与本回合开始时不同则视为使用一张本回合进弃牌堆的牌
+    maybeYangfengMouXieshi(state, general)
     // 伪谠（孙资刘放）：其他角色的结束阶段
     maybeWeidangEnd(state, general)
     // 奋钺（皇甫嵩）：每回合结束时，本回合自己受伤或有角色受过属性伤害
@@ -124,9 +138,20 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     maybeQinshenDiscardEnd(state, general)
     // 斗阵（李异谢旌）：回合结束清掉「自己的回合内」标记
     clearDouzhenTurn(general)
-    // 整备（郝昭）：本人或“镇骨”角色的结束阶段开始时二选一；
+    // 狷狭（杨仪）：结束阶段可视为依次使用至多三张单目标普通锦囊
+    maybeXiaanEnd(state, general)
+    // 献馘（闪黄忠）：按本回合伤害量 / 登难目标的受伤情况重置限定技
+    maybeXianguoEnd(state, general)
+    // 蜕骨（闪司马懿）：本回合因翻面被跳过 → 记下补一个额外回合（由 resumeAdvanceAfterTurn 消费）
+    noteTuiguSkippedTurnEnd(state, general)
+    // 突围（闪张辽）：本回合未受伤的目标各获得你一张牌
+    maybeTuweiEnd(state, general)
+    // 狷狭：欠账到期（本角色须视为对杨仪使用等量张【杀】）
+    maybeXiaanDebtEnd(state, general)
+    // 果毅（SP罗宪）：本回合失去过牌就按失去牌的类型数依次执行
+    maybeGuoyiEnd(state, general)
+    // 整备（界郝昭）：自己的结束阶段开始时二选一；
     // 无前③（神吕布）：手里没有伤害类卡牌时从牌堆/弃牌堆补一张。
-    // 必须先于镇骨的结算：镇骨在下面会把 zhenguBy 清掉，之后再判就找不到“镇骨角色”了。
     maybeWendPhaseTail(state, general)
     // 兴作（阮瑀）：本回合发动过兴作①时，结束阶段可令一名有手牌的角色用所有手牌替换牌堆底三张
     maybeXingzuoEnd(state, general)
@@ -233,20 +258,6 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
             },
         })
         addLog(state, `【${name}】可发动【星卜】`)
-    }
-
-    // 飘零（界小乔）：结束阶段可以进行一次判定
-    if (hasSkillById(general, 'xiaoqiao_jie_piaoling') && state.deck.length > 0) {
-        state.pendingResponseQueue.push({
-            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(general),
-            context: {
-                skillId: 'xiaoqiao_jie_piaoling', skillName: '飘零',
-                description: '你可以进行一次判定，若结果为♥则选择置顶或交给一名角色',
-                endPhaseSkill: true,
-            },
-        })
-        addLog(state, `【${name}】可发动【飘零】进行判定`)
     }
 
     // 诈夺（赵云）：获得两名其他角色各一张牌，再结算【杀】与【决斗】
@@ -784,7 +795,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                     skillName: '窃听',
                     description: `【${name}】本回合未对其他角色使用过牌`,
                     options: qietingOptions,
-                    endingIndex: state.generals.indexOf(general),
+                    caifuren_qieting_endingIndex: state.generals.indexOf(general),
                 },
             })
             addLog(state, `【${getGeneralName(caifuren)}】可发动【窃听】`)
@@ -813,7 +824,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                     skillName: '窃听',
                     description: `【${name}】本回合未对其他角色造成过伤害${noCardsOnOthers ? '，且未对其他角色使用过牌' : ''}`,
                     options: jqOptions,
-                    endingIndex: state.generals.indexOf(general),
+                    caifuren_qieting_endingIndex: state.generals.indexOf(general),
                 },
             })
             addLog(state, `【${getGeneralName(caifuren)}】可发动【窃听】`)
@@ -841,6 +852,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 description: `弃置一张${xyBasicOnly ? '基本牌' : '手牌'}，令【${name}】弃置装备牌（你摸一张）或受到1点伤害`,
                 candidateCardIds: xyCandidates,
                 yuejin_xiaoguo_targetIndex: state.generals.indexOf(general),
+                yuejin_xiaoguo_basicOnly: xyBasicOnly || undefined,
             },
         })
     }
@@ -864,6 +876,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
                 candidateCardIds: zhlCandidates,
                 yuejin_xiaoguo_targetIndex: state.generals.indexOf(general),
                 xijueCost: true,
+                yuejin_xiaoguo_basicOnly: true,
             },
         })
     }
@@ -976,6 +989,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     maybeLvbosheQingjunEnd(state, general)
     // 进趋（界王基）：本回合弃置过伤害牌时，可对弃置过非伤害牌的角色依次使用之
     maybeWangjiJieJinquEnd(state, general)
+    // 曲终（界蔡文姬）：本回合弃置的牌可以当【杀】使用
+    maybeCaiwenjiJieQvzhongEnd(state, general)
     // 无胁（卞玥）：回合结束时与一名其他角色交换手牌
     maybeBianyueWuxieEnd(state, general)
     // 乘变（SP刘备）：结束阶段同样可以摸一张、延时拼点并视为使用【决斗】

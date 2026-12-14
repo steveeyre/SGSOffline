@@ -8,12 +8,16 @@
  *   node scripts/run-engine-checks.mjs checks/engine/_checks-ai-legality.ts
  */
 import {
-    BasicCardName, CardCategory, CardSuit, GamePhase, TrickCardName, TurnPhase,
+    BasicCardName, CardCategory, CardSuit, Faction, GamePhase, TrickCardName, TurnPhase,
 } from 'sgsoffline-shared'
 import { listPlayOptions } from '../../src/engine/local-ai'
 import { currentPhaseKey } from '../../src/engine/game-actions/base'
 import { respondSkillActivateConfirm } from '../../src/engine/ai-respond-branches'
+import { pickSkillOption } from '../../src/engine/ai-skill-option'
+import { isEnemy } from '../../src/engine/local-ai'
+import { respondChooseTarget, respondSkillPickCard } from '../../src/engine/ai-respond-targets'
 import { AI_PLAYER_ID } from '../../src/engine/local-match'
+import { mengmoChainBlocked } from '../../src/engine/local-ai'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
 
 console.log('[AI 出招合法性]')
@@ -111,8 +115,9 @@ console.log('[AI 出招合法性]')
     check('奋剑：正对照（普通目标）会报价虚拟【决斗】',
         optionKeys(fenjianState('zhenji')).includes('xiahourong_fenjian'),
         optionKeys(fenjianState('zhenji')))
-    check('奋剑：不会对帷幕（贾诩）使用黑色虚拟【决斗】',
-        !optionKeys(fenjianState('jiaxu_jie')).includes('xiahourong_fenjian'),
+    // 奋剑原文是「你视为使用之」——无色虚拟【决斗】，不是黑色锦囊，帷幕拦不住（F-319 口径变更）
+    check('奋剑：对帷幕（贾诩）也能报价无色虚拟【决斗】',
+        optionKeys(fenjianState('jiaxu_jie')).includes('xiahourong_fenjian'),
         optionKeys(fenjianState('jiaxu_jie')))
 }
 
@@ -181,6 +186,13 @@ console.log('[AI 出招合法性]')
             hasSkillOption(jixuState([card('jx1', TrickCardName.DUEL, CardSuit.CLUB, 1)]), 'menghuo_mou_jixu'))
         check('击虚：手里没有伤害牌时不报价',
             !hasSkillOption(jixuState([card('jx2', BasicCardName.DODGE, CardSuit.HEART, 2)]), 'menghuo_mou_jixu'))
+        // 伤害牌含群体锦囊：南蛮 / 万箭没有射程门槛，不该被「杀要够得着」那条条件挡掉
+        check('击虚：南蛮入侵也算伤害牌，会报价',
+            hasSkillOption(jixuState([card('jx3', TrickCardName.BARBARIANS, CardSuit.SPADE, 7, CardCategory.TRICK)]),
+                'menghuo_mou_jixu'))
+        check('击虚：万箭齐发也算伤害牌，会报价',
+            hasSkillOption(jixuState([card('jx4', TrickCardName.ARROWS, CardSuit.HEART, 1, CardCategory.TRICK)]),
+                'menghuo_mou_jixu'))
 
         /** 董白在出牌阶段；black 控制手里的是黑牌还是红牌 */
         const lianzhuState = (black: boolean): any => {
@@ -245,6 +257,39 @@ console.log('[AI 出招合法性]')
         check('奋钺：阴面无牌可交时不确认',
             fenyueConfirm('yin', []).action !== 'fenyue')
 
+        // 真 pending 的 ctx 一定带 `options`（引擎把可选项一起塞进 context）。
+        // 旧实现把「有 options 就交给通用选项打分」放在技能分支表之前，于是「既给 options、
+        // 又在分支表里登记过」的技能永远走不到专属分支：焰靖 / 勤慎 因此在 4 局探针里零触发。
+        // 这两条断言专门守「带 options 时仍以专属分支为准」。
+        check('焰靖：pending 带 options 时仍走专属分支（不被选项打分吞掉）', (() => {
+            const s: any = build(['sunquan', 'huatuo', 'caocao'], ['huangfusong', 'zhenji', 'guojia'], 513)
+            s.phase = GamePhase.PLAYING
+            s.activeGeneralIndex = 0
+            s.turnPhase = TurnPhase.ACTION
+            s.generals[3].hp = 2
+            const payload: any = {}
+            respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+                skillId: 'huangfusong_yanjing',
+                yanjingCands: [3, 4, 5],
+                options: [{ action: 'yanjing', label: '发动【焰靖】' }],
+            } as any, 0, payload)
+            return payload.action === 'yanjing'
+        })())
+
+        check('勤慎：pending 带 options 时仍判定发动（白摸 X 张）', (() => {
+            const s: any = build(['sunquan', 'huatuo', 'caocao'], ['sunziliufang', 'zhenji', 'guojia'], 514)
+            s.phase = GamePhase.PLAYING
+            s.activeGeneralIndex = 0
+            s.turnPhase = TurnPhase.TURN_END
+            const payload: any = {}
+            respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+                skillId: 'sunziliufang_qinshen',
+                qinshenCount: 2,
+                options: [{ action: 'qinshen', label: '摸2张牌' }],
+            } as any, 0, payload)
+            return payload.action === 'qinshen'
+        })())
+
         // 青龙偃月刀：追杀用的那张【杀】若被黠慧锁住，报价必然被结算层拒（一次拒就让整条候选作废）
         const greenDragonConfirm = (slashCard: any): any => {
             const s: any = build(['sunquan', 'huatuo', 'caocao'], ['dongbai', 'zhenji', 'guojia'], 512)
@@ -268,4 +313,174 @@ console.log('[AI 出招合法性]')
             typeof greenDragonConfirm(card('gd-plain', BasicCardName.ATTACK, CardSuit.SPADE, 8)).cardId === 'string')
     }
 
+console.log('[杨仪：狷狭 / 定措的 AI 报价]')
+{
+    // 狷狭：候选里有敌人就发（纯白用锦囊）
+    const xiaanConfirm = (cands: number[]): any => {
+        const s: any = build(['sunquan', 'huatuo', 'caocao'], ['yangyi', 'zhenji', 'guojia'], 513)
+        const payload: any = {}
+        respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+            skillId: 'yangyi_xiaan',
+            xiaanCands: cands,
+            options: [{ action: 'xiaan', label: '选择一名其他角色并开始视为使用普通锦囊' }],
+        } as any, 0, payload)
+        return payload
+    }
+    check('狷狭：候选里有敌人时发动', xiaanConfirm([3]).action === 'xiaan')
+    check('狷狭：候选只有普通队友时不发动', xiaanConfirm([1]).action !== 'xiaan')
+    // 队友默认不碰；只有「满血的卖血将」才值得把三张锦囊和欠账的刀送给他
+    // 夹具：state.generals 顺序 = 第一参数（WARM，3..5）、第二参数（COOL，0..2），AI 在 0..2
+    const xiaanAllyConfirm = (aiIds: [string, string, string]): any => {
+        const s: any = build(['sunquan', 'huatuo', 'caocao'], aiIds, 516)
+        const payload: any = {}
+        respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+            skillId: 'yangyi_xiaan',
+            xiaanCands: [0, 1],
+            options: [{ action: 'xiaan', label: '选择一名其他角色并开始视为使用普通锦囊' }],
+        } as any, 0, payload)
+        return payload
+    }
+    check('狷狭：满血卖血队友可以作为目标（郭嘉遗计）',
+        xiaanAllyConfirm(['guojia', 'zhenji', 'yangyi']).action === 'xiaan')
+    check('狷狭：不会为了牌差去打普通队友（甄姬/孙权）',
+        xiaanAllyConfirm(['zhenji', 'sunquan', 'yangyi']).action !== 'xiaan')
+
+    // 选目标：敌人优先；没有敌人时才落到卖血队友
+    const xiaanTarget = (cands: number[]): any => {
+        const s: any = build(['sunquan', 'huatuo', 'caocao'], ['guojia', 'zhenji', 'yangyi'], 517)
+        const payload: any = {}
+        respondChooseTarget(s, AI_PLAYER_ID, { skillId: 'yangyi_xiaan_target', candidateIndices: cands } as any, 0, payload)
+        return payload
+    }
+    check('狷狭：选目标优先敌人，不挑队友', xiaanTarget([2, 4]).targetIndex === 4)
+    check('狷狭：只剩卖血队友时打他（让他卖血）', xiaanTarget([0, 1]).targetIndex === 0)
+
+    // 选牌名：有【决斗】就先挑它（掉血 > 拆牌 > 顺牌 > 火攻）
+    const pickName = (actions: string[]): any => {
+        const s: any = build(['sunquan', 'huatuo', 'caocao'], ['yangyi', 'zhenji', 'guojia'], 514)
+        const payload: any = {}
+        respondSkillActivateConfirm(s, AI_PLAYER_ID,
+            { skillId: 'yangyi_xiaan_pick', options: actions.map((a) => ({ action: a, label: a })) } as any, 0, payload)
+        return payload
+    }
+    check('狷狭：有决斗优先挑决斗', pickName(['trick:dismantle', 'trick:duel', 'finish']).action === 'trick:duel',
+        JSON.stringify(pickName(['trick:dismantle', 'trick:duel', 'finish']).action))
+    check('狷狭：只剩结束选项时收手', pickName(['finish']).action === 'finish')
+
+    // 定措：白摸两张一律确认
+    const dingcuoPayload: any = {}
+    const ds: any = build(['sunquan', 'huatuo', 'caocao'], ['yangyi', 'zhenji', 'guojia'], 515)
+    respondSkillActivateConfirm(ds, AI_PLAYER_ID, {
+        skillId: 'yangyi_dingcuo',
+        options: [{ action: 'dingcuo', label: '摸两张牌（颜色不同再弃一张手牌）' }],
+    } as any, 0, dingcuoPayload)
+    check('定措：摸两张一律确认', dingcuoPayload.action === 'dingcuo')
+    // 轻袭（SP许攸）：靠【离叛】把势力变更成「群」才开得出来，而 SP许攸初始是魏。
+    // 变更势力按「盟友多、敌人少」算账，群势力要额外加分——否则平手时会挑到别的势力，
+    // 轻袭整条线白断（自对弈里 4 局 0 次的根因）。
+    {
+        const lipanPick = (enemyHand: number, withQingxi: boolean): string => {
+            const s: any = build(['xuyou_sp', 'huatuo', 'caocao'], ['zhenji', 'guojia', 'sunquan'], 517)
+            const meIdx = s.generals.findIndex((g: any) => g.generalId === 'xuyou_sp')
+            const me = s.generals[meIdx]
+            const mates = s.generals
+                .map((g: any, i: number) => ({ g, i }))
+                .filter(({ g, i }: { g: any; i: number }) => i !== meIdx && !isEnemy(s, g, AI_PLAYER_ID))
+            const foes = s.generals
+                .map((g: any, i: number) => ({ g, i }))
+                .filter(({ g, i }: { g: any; i: number }) => i !== meIdx && isEnemy(s, g, AI_PLAYER_ID))
+            me.hand = [1, 2, 3, 4, 5].map((i) => card(`lp${i}`, BasicCardName.DODGE, CardSuit.HEART, i))
+            me.kingdomOverride = 'wei'
+            mates[0].g.kingdomOverride = 'qun'
+            mates[1].g.kingdomOverride = 'shu'
+            foes[0].g.kingdomOverride = 'wei'
+            foes[0].g.hand = Array.from({ length: enemyHand },
+                (_, i) => card(`lpe${i}`, BasicCardName.ATTACK, CardSuit.SPADE, i + 1))
+            if (!withQingxi) me.lostSkills = ['xuyou_sp_qingxi']
+            return pickSkillOption(s, me, AI_PLAYER_ID, 'xuyou_sp_lipan',
+                ['shu', 'wu', 'qun', 'decline'].map((a) => ({ action: a, label: a })), {})
+        }
+        check('离叛：轻袭能开时优先变群（同分靠加分打破）', lipanPick(2, true) === 'qun', lipanPick(2, true))
+        check('离叛：没有轻袭时不额外偏向群', lipanPick(6, false) !== 'qun', lipanPick(6, false))
+    }
+
+    // 金烬（谋戏志才）：本回合弃牌堆有牌才报价；牌名只声明「改变局面」的四张；
+    // 移出的牌在弃牌堆里而不是手牌里，选牌必须走弃牌堆（否则候选池为空 → 放弃 → 整条报价空转）。
+    {
+        const jinjinState = (discards: number): any => {
+            const s: any = build(['sunquan', 'huatuo', 'caocao'], ['xizhicai_mou', 'zhenji', 'guojia'], 516)
+            s.phase = GamePhase.PLAYING
+            s.activeGeneralIndex = 0
+            s.turnPhase = TurnPhase.ACTION
+            s.turnSerial = 516
+            s.pendingResponseQueue = []
+            s.turnDiscardBaseline = []
+            s.generals[0].hand = [card('jj_h', BasicCardName.DODGE, CardSuit.HEART, 4)]
+            s.discard = []
+            for (let i = 0; i < discards; i += 1) {
+                s.discard.push(card(`jj_d${i}`, BasicCardName.ATTACK, i % 2 ? CardSuit.SPADE : CardSuit.CLUB, 3 + i))
+            }
+            return s
+        }
+        const hasJinjin = (s: any): boolean => listPlayOptions(s, AI_PLAYER_ID)
+            .map((o) => o.key).some((k) => k === 'xizhicai_mou_jinjin' || k === 'skill:xizhicai_mou_jinjin')
+        check('金烬：本回合弃牌堆有牌会报价', hasJinjin(jinjinState(2)), JSON.stringify(listPlayOptions(jinjinState(2), AI_PLAYER_ID).map((o) => o.key)))
+        check('金烬：弃牌堆空时不报价', !hasJinjin(jinjinState(0)))
+
+        const jinjinName = (actions: string[]): any => {
+            const s: any = jinjinState(2)
+            const payload: any = {}
+            respondSkillActivateConfirm(s, AI_PLAYER_ID,
+                { skillId: 'xizhicai_mou_jinjin_name', options: actions.map((a) => ({ action: a, label: `【${a}】` })) } as any,
+                0, payload)
+            return payload
+        }
+        check('金烬：声明牌名优先【决斗】',
+            jinjinName(['draw_two', 'dismantle', 'steal', 'duel', 'decline']).action === 'duel',
+            JSON.stringify(jinjinName(['draw_two', 'dismantle', 'steal', 'duel', 'decline']).action))
+        // 群体锦囊同样会打到己方，一换一不值 → 只剩它们时收手
+        check('金烬：只剩群体锦囊时收手', jinjinName(['barbarians', 'arrows', 'decline']).action === 'decline',
+            JSON.stringify(jinjinName(['barbarians', 'arrows', 'decline']).action))
+
+        const jinjinPick = (): any => {
+            const s: any = jinjinState(2)
+            const payload: any = {}
+            respondSkillPickCard(s, AI_PLAYER_ID, {
+                skillId: 'xizhicai_mou_jinjin_pick', count: 1, maxPicks: 2,
+                candidateCardIds: s.discard.map((c: any) => c.id),
+            } as any, 0, payload)
+            return payload
+        }
+        const jjPicked: string[] = jinjinPick().cardIds ?? []
+        check('金烬：移出的牌从弃牌堆里选（手牌池里没有）', jjPicked.length > 0 && jjPicked.every((id) => id.startsWith('jj_d')),
+            JSON.stringify(jjPicked))
+        check('金烬：按花色各取一张，不超过 maxPicks',
+            jjPicked.length === 2 && new Set(jjPicked).size === 2, JSON.stringify(jjPicked))
+    }
+    // 盟谟（SP鲁肃）的连锁：两边各有一名 SP鲁肃时，一方用【盟谟】顶无懈，另一方也会想用
+    // ——换完的牌堆正好让对方「换过来更值钱」重新成立。引擎每次用完会清 `passedPlayerIds` 重开一问，
+    // 于是两边来回换牌、窗口永不了结（实测自对弈 4/4 局 8000 步打满、盟谟日志 12.7 万条）。
+    {
+        // 判定本身（不跑对局）：窗口记的上一条无懈是谁、用什么打的。
+        // 整局口径的证据在 CHANGELOG F-314：探针 4 局从「4/4 打满 8000 步、盟谟 12.7 万条」变成
+        // 「0 失败、平均 220 步、盟谟 16 条」；这里只钉判定，避免每次 check 都跑整局。
+        const chainState = (lastIdx: number | undefined, bySkill: boolean): any => {
+            const s: any = build(['lusu_sp', 'huatuo', 'caocao'], ['zhenji', 'guojia', 'sunquan'], 518)
+            s.negateWindow = lastIdx === undefined ? undefined : {
+                trickCardName: 'duel', trickUserIndex: 0, trickTargetIndex: 3, trickTargetName: 'x',
+                isCurrentlyNegated: false, hasFollowUpResponse: false, passedPlayerIds: [],
+                startedAt: 0, anyoneHasNegate: true, lastNegateByIdx: lastIdx, lastNegateBySkill: bySkill,
+            }
+            return s
+        }
+        const lusuIdx = chainState(0, true).generals.findIndex((g: any) => g.generalId === 'lusu_sp')
+        check('盟谟链：上一条无懈也是盟谟 → 不再跟',
+            mengmoChainBlocked(chainState(lusuIdx, true)) === true)
+        check('盟谟链：上一条是实体【无懈可击】→ 仍可跟',
+            mengmoChainBlocked(chainState(lusuIdx, false)) === false)
+        check('盟谟链：没有无懈窗口 → 不阻断', mengmoChainBlocked(chainState(undefined, true)) === false)
+    }
+}
+
 finishChecks('AI 出招合法性')
+

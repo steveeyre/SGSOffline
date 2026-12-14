@@ -44,6 +44,12 @@ const CARD_NAME_LENGTH: Record<string, number> = {
     silver_lion: 4,         // 白银狮子
     plus_horse: 2,          // 加一马（的卢一类，两字）
     minus_horse: 2,         // 减一马（赤兔一类，两字）
+    // ── 宝物 ──
+    muniu_liuma: 4,         // 木牛流马
+    yuxi: 2,                // 玉玺
+    dinglan_pearl: 5,       // 定澜夜明珠
+    liulong_canjia: 4,      // 六龙骖驾
+    zhaogu_mirror: 3,       // 照骨镜
 }
 
 /** 按牌名 id 取牌名字数（未登记的牌名退回按中文名文字数） */

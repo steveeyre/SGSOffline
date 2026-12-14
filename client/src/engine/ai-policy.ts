@@ -378,6 +378,30 @@ export function negateScore(e: NegateEvent): number {
     return score
 }
 
+/**
+ * 无懈的「后验版」取值（P5 模型层）：把分级常数换成「这发锦囊落地的概率 × 落地后的后果价值」。
+ *
+ * 分级口径（`negateScore`）的毛病是同一档里所有情况同分：一张被队友轻松挡下的【万箭】
+ * 和一张队友接不住的【万箭】都是 `aoeNonLethal = 10`。后验口径把「接不接得住」交给
+ * `landChance`（由 `guessHand` 的后验给出），再乘上后果价值，于是同档内部能分出高低。
+ *
+ * 返回值刻意对齐 `negateScore` 的 0–100 量纲：这样门槛（`NEGATE_THRESHOLD`）不用跟着改，
+ * 模型改动与门槛改动可以分开做 A/B。
+ */
+export function negatePosteriorScore(
+    land: number,
+    impact: number,
+    myNegates: number,
+    savingNegate: boolean,
+): number {
+    const p = Number.isFinite(land) ? Math.min(1, Math.max(0, land)) : 0
+    let score = Math.round(p * impact)
+    if (score <= 0) return 0
+    if (myNegates >= 2) score += 10
+    if (savingNegate) score -= 25
+    return score
+}
+
 // ─────────────────────────────────────────────────────────────
 // 计划评分
 // ─────────────────────────────────────────────────────────────

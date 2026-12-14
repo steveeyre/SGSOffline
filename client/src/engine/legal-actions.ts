@@ -107,7 +107,7 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
     // 「待劳」会认为手里还有能用的牌而拒绝发动——拼点赢成 J、手里全是小牌时正撞这一条。
     const yujinBlocked = handCardGateReason('yujin', state, active, card)
     if (yujinBlocked) return yujinBlocked
-    if (active.qianxiColor) {
+    if (active.qianxiColor && card.suit !== CardSuit.NONE) {
         const isRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
         if ((active.qianxiColor === 'red') === isRed) return `【潜袭】：本回合不能使用${isRed ? '红' : '黑'}色手牌`
     }
@@ -319,7 +319,13 @@ function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card):
             : { usable: false, targets: [], reason: '【龙怒】：锦囊视为雷【杀】，攻击范围内没有目标' }
     }
 
-    if (card.category === CardCategory.EQUIPMENT) return { usable: true, targets: [] }
+    if (card.category === CardCategory.EQUIPMENT) {
+        const slot = card.equipSlot
+        if (slot && (active.abolishedSlots ?? []).includes(slot)) {
+            return { usable: false, targets: [], reason: '该装备栏已被废除，不能装备' }
+        }
+        return { usable: true, targets: [] }
+    }
 
     if (isSlashLikeCard(card)) {
         const noRange = active.huxiaoNoRangeTurn !== undefined

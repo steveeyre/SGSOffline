@@ -2,7 +2,6 @@
  * 回合收尾（finishTurn）：结算结束阶段的主动技、判定“本回合是否结束”，
  * 然后交给 advanceAfterTurn 切换行动单元/大回合。
  *
- * 从 turn-manager.ts 搬出，注入项 16 个；结束阶段的大块 if 链在 turn-end-phase。
  */
 import {
     CardSuit,
@@ -17,6 +16,10 @@ import { getGeneralName } from './generals'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { maybeYuanlvTurnEnd } from './game-actions/wukuang-skills'
 import { maybeFuxiaoTurnEnd } from './game-actions/simayi-sp-skills'
+import { settleZhenjunEndDraws } from './game-actions/yujin-jie-skills'
+import { maybeKuizhuPhaseEnd } from './game-actions/sunliang-jie-skills'
+import { maybeFangzongEndPhase } from './game-actions/huaman-skills'
+import { maybeBeizhuTurnEnd } from './game-actions/sunjun-skills'
 import { maybeLvmengSpBotu } from './game-actions/sunquan-sp-skills'
 import { beginExtraActionPhase } from './turn-action-phase'
 import { runEndPhaseSkills } from './turn-end-phase'
@@ -37,6 +40,8 @@ import { maybeWenqinHuiqi } from './game-actions/wenqin-skills'
 import { returnPojunCards } from './game-actions/xusheng-skills'
 import { duduanAtTurnEnd } from './turn-duduan'
 import { maybeShuomengPhaseEnd } from './shuomeng'
+import { maybePianchongPhaseEnd } from './pianchong'
+import { maybeJianlouGain } from './game-actions/wangjun-shan-skills'
 import { currentPhaseKey } from './game-actions/base'
 import {
     advanceAfterTurn, maybeTianfengGanggengEnd, triggerDianjun, triggerTuweiReturn,
@@ -172,6 +177,12 @@ export function finishTurn(state: GameState): void {
         addLog(state, `【${getGeneralName(general)}】可发动【苦渡】`)
     }
     if (general) triggerKuduDraw(state, general)
+    // 镇军（界于禁）：结束阶段，被弃牌的角色摸与其中非装备牌等量张牌
+    if (general) settleZhenjunEndDraws(state, general)
+    // 芳踪③（花鬘）：结束阶段将手牌摸至场上存活人数
+    if (general) maybeFangzongEndPhase(state, general)
+    // 备诛（孙峻）：回合结束时按本回合满足的条件执行相邻选项
+    if (general && maybeBeizhuTurnEnd(state, general)) return
     // 贵相（族吴苋）：结束阶段同样可被改写为出牌阶段
     if (general && state.pendingResponseQueue.length === 0 && maybeGuixiang(state, general, 'end')) return
     finishTurnTail(state)
@@ -184,10 +195,14 @@ export function finishTurn(state: GameState): void {
  */
 export function finishTurnTail(state: GameState): void {
     const general = getActiveGeneral(state)
-    // 说盟（孙乾）：结束阶段结束的检查点。结束阶段没有独立的 turnPhase，
+    // 说盟（孙乾）/ 偏宠（闪郭照）：结束阶段结束的检查点。结束阶段没有独立的 turnPhase，
     // 用覆盖键与弃牌阶段的检查点区分开
     if (state.pendingResponseQueue.length === 0
-        && maybeShuomengPhaseEnd(state, 'end', { phaseKey: `${currentPhaseKey(state)}:end` })) return
+        && (maybePianchongPhaseEnd(state, 'end', { phaseKey: `${currentPhaseKey(state)}:end` })
+            || maybeShuomengPhaseEnd(state, 'end', { phaseKey: `${currentPhaseKey(state)}:end` }))) return
+    // 溃诛（界孙亮）：结束阶段结束时（六个检查点的最后一个）
+    if (state.pendingResponseQueue.length === 0 && maybeKuizhuPhaseEnd(state, general)) return
+    maybeJianlouGain(state)
     // 穿屋（张华）：回合结束时恢复本回合失去的技能
     restoreChuanwu(state)
     // 博览（钟琰）：本阶段结束，收回授予的技能
@@ -269,7 +284,7 @@ export function finishTurnTail(state: GameState): void {
         // 闭月（貂蝉）：结束阶段摸一张；界貂蝉无手牌时改为摸两张
         if (hasSkillById(general, 'diaochan_biyue')) {
             const biyueTwo = general.generalId === 'diaochan_jie' && general.hand.length === 0
-            const biyueCount = biyueTwo ? 2 : 1
+            const diaochan_biyue_count = biyueTwo ? 2 : 1
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
@@ -277,7 +292,7 @@ export function finishTurnTail(state: GameState): void {
                     skillId: 'diaochan_biyue',
                     skillName: '闭月',
                     description: biyueTwo ? '没有手牌，摸两张牌' : '摸一张牌',
-                    biyueCount,
+                    diaochan_biyue_count,
                 },
             })
         }

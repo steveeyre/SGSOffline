@@ -11,12 +11,9 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     // 魏
     guojia: ['core', 'support'],
     zhangliao: ['control'],
-    zhangliao_mou: ['control'],
-    zhangliao_jie: ['control'],
     zhenji: ['damage', 'tank'],
     wenpin: ['tank', 'control'],
     wenpin_jing: ['tank', 'control'],
-    xiahoudun: ['tank'],
     xiahoudun_jing: ['tank', 'damage'],
     xiahoudun_mou: ['tank', 'damage'],
     lidian: ['support', 'damage'],
@@ -39,64 +36,41 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     menghuo_jie: ['damage', 'tank'],
     simayi: ['control', 'core'],
     simayi_jing: ['control', 'core'],
-    xuchu_jie: ['damage'],
     dengai: ['tank', 'damage'],
     xunyou: ['core', 'control'],
     xunyou_jie: ['core', 'control'],
     wangyi: ['control', 'support'],
     wangji: ['core', 'control'],
     wangji_jie: ['core', 'control'],
-    yuejin: ['damage'],
-    yuejin_jie: ['damage'],
-    litong: ['damage'],
-    litong_jie: ['damage'],
     caocao: ['tank', 'core'],
     caocao_jie: ['tank', 'core'],
-    dianwei_jie: ['damage'],
-    xuhuang_jie: ['control'],
-    xuhuang: ['control'],
-    hanhaoshihuan: ['control'],
-    xiahouyuan: ['damage'],
     // 蜀
     liubei: ['support', 'core'],
     liubei_jie: ['support', 'core'],
-    guanyu: ['damage'],
-    zhangfei: ['damage'],
     zhugeliang: ['control', 'support'],
     zhaoyun_jing: ['damage', 'tank'],
     huangyueying: ['damage', 'core'],
-    machao: ['damage'],
-    machao_jie: ['damage'],
-    machao_mou: ['damage'],
     madai: ['damage', 'control'],
     madai_xing: ['damage', 'control'],
     zhangjiao_zhi: ['control', 'damage'],
     jiaxu_sp: ['damage', 'control'],
     diaochan_sp: ['support', 'control'],
     lvboshe: ['control', 'support'],
-    chengong_sp: ['control'],
     fuhuanghou_sp: ['control', 'damage'],
-    zhaoyun: ['damage'],
     jiangwei: ['control', 'damage'],
     jiangwei_jie: ['control', 'damage'],
     sunshangxiang_sp: ['support', 'control'],
-    zhoucang: ['damage'],
     yanyan: ['tank', 'damage'],
     wangping: ['control'],
     huangquan: ['support', 'control'],
-    sunqian: ['support'],
     sunqian_jie: ['support', 'core'],
     // 吴
-    sunquan: ['core'],
-    ganning: ['control'],
     ganning_jie: ['control'],
     huanggai: ['damage'],
     zhouyu: ['damage', 'control'],
     zhouyu_jie: ['damage', 'control'],
-    daqiao: ['control'],
     xiaoqiao: ['tank', 'control'],
     xiaoqiao_jie: ['tank', 'control'],
-    sunshangxiang: ['support'],
     sunjian: ['damage', 'control'],
     sunce: ['tank', 'damage'],
     zhugejin_jie: ['support'],
@@ -105,24 +79,15 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     lingtong: ['damage', 'control'],
     luxun_jie: ['core'],
     guyong: ['support'],
-    guyong_jie: ['support'],
-    dingfeng: ['damage'],
-    dingfeng_jie: ['damage'],
     yufan: ['support', 'control'],
     yufan_jie: ['support', 'control'],
     zumao: ['tank'],
-    lingcao: ['damage'],
     wujing: ['damage', 'control'],
     lvmeng_mou: ['tank'],
     // 群
-    huatuo: ['support'],
-    lvbu: ['damage'],
-    lvbu_jing: ['damage'],
     diaochan: ['control', 'damage'],
-    pangde: ['damage'],
     jiaxu: ['control'],
     chengong: ['support', 'control'],
-    jushou: ['core'],
     caifuren: ['support', 'control'],
     fuwan: ['damage', 'control'],
     zhangjiao: ['damage', 'control'],
@@ -130,8 +95,6 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     // 乱斗版扩展
     liuchen: ['damage', 'control'],
     huaxiong_jie: ['tank', 'damage'],
-    chunyuqiong_mou: ['tank'],
-    weiyan: ['damage'],
     luji: ['support', 'tank'],
     haozhao: ['control', 'tank'],
     xuyou: ['core', 'damage'],
@@ -147,29 +110,19 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     gongsunyuan_jie: ['control', 'damage'],
     quancong: ['support', 'control'],
     // 乱斗版扩展（二）
-    xiahouyuan_jie: ['damage'],
     caoren_mou: ['tank', 'core'],
     caoren: ['tank', 'control'],
     caomao_sp: ['control', 'damage'],
-    caopi_jie: ['control'],
     liufeng_sp: ['control', 'support'],
     yanfuren: ['support', 'tank'],
-    mifang: ['damage'],
-    xunyu_sp: ['damage'],
     xunyu_zu: ['support', 'core'],
     luxun_sp: ['control', 'support'],
-    jianggan_sp: ['control'],
-    bianyue: ['support'],
-    liubei_sp: ['damage'],
-    wenqin: ['damage'],
     xusheng: ['control', 'support'],
     xingganning: ['damage', 'control'],
-    xiahourong: ['damage'],
     guanyinping: ['damage', 'control'],
     chenqun: ['support', 'control'],
     xunyu: ['core', 'damage'],
     zhurong_jie: ['damage', 'control'],
-    liushan_jie: ['support'],
     zhangzhaozhanghong_jie: ['support', 'control'],
     dongzhuo: ['tank', 'damage'],
     pangtong: ['core', 'damage'],
@@ -183,24 +136,19 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     sunjian_jie: ['core', 'support'],
     sunce_jie: ['core', 'damage'],
     guojia_jie: ['core', 'support'],
-    huanggai_jie: ['damage'],
-    pangde_jie: ['damage'],
     jiaxu_jie: ['control', 'damage'],
     chengong_jie: ['support', 'control'],
     // 乱斗版扩展（三）：界将升级
     sunshangxiang_jie: ['support', 'core'],
-    daqiao_jie: ['control'],
     chengpu_jie: ['damage', 'support'],
     caifuren_jie: ['support', 'control'],
     caoxiu_jie: ['damage', 'control'],
     wangyi_jie: ['control', 'tank'],
-    zhangfei_jie: ['damage'],
     taishici_jie: ['damage', 'control'],
     // 乱斗版扩展（四）：新增武将
     guohuai_jie: ['core', 'support'],
     sunxiu_jie: ['control', 'support'],
     zhuhuan: ['damage', 'tank'],
-    huangzhong_jie: ['damage'],
     zhuzhi_jie: ['support', 'tank'],
     zhugezhan: ['control', 'core'],
     zhangxiu: ['damage', 'control'],
@@ -225,7 +173,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     // 乱斗版扩展（十）
     qiaozhou: ['support', 'core'],
     liuyan: ['damage', 'core'],
-    lvbu_jie: ['damage'],
+    liubiao: ['support', 'tank'],
     // 族王氏
     wanghun_zu: ['support', 'core'],
     wanglun_zu: ['control', 'damage'],
@@ -235,25 +183,14 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     xunchen_zu: ['control', 'core'],
     wuguotai_jie: ['support', 'control'],
     zhuran_mou: ['tank', 'control'],
-    wangyun_zu: ['control'],
-    sunjian_shan: ['damage'],
-    zhujun: ['damage'],
-    zhujun_shan: ['damage'],
-    caoshuang: ['control'],
-    zhurong_mou: ['damage'],
-    wangguan: ['damage'],
     wangai: ['tank', 'damage'],
     qinlang_sp: ['core', 'support'],
     wolong_jie: ['control', 'support'],
     sundeng_jie: ['support', 'core'],
-    daqiao_mou: ['control'],
-    lvbu_mou: ['damage'],
     huanjie: ['support', 'control'],
     huanjie_shi: ['support', 'control'],
-    yangqiu: ['control'],
     chendeng: ['support', 'control'],
     zhangliao_shen: ['control', 'damage'],
-    guanyu_mou: ['damage'],
     zhurong_sp: ['damage', 'control'],
     liujinliupei: ['support', 'core'],
     luotong: ['tank', 'support'],
@@ -262,13 +199,9 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     caoying: ['damage', 'core'],
     zhanghe_xing: ['damage', 'core'],
     zhangliao_xing: ['damage', 'control'],
-    zhangxingcai: ['damage'],
     yanghuiyu: ['support', 'tank'],
     wangyuanji: ['control', 'support'],
     sunquan_zhi: ['core', 'damage'],
-    liwan: ['support'],
-    chenqun_sp: ['support'],
-    chenqun_shi: ['support'],
     huatuo_sp: ['damage', 'support'],
     zhugeliang_sp: ['support', 'control'],
     zhouyu_mou: ['damage', 'control'],
@@ -277,45 +210,51 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     dingfeng_xing: ['control', 'damage'],
     zhugejin_xing: ['support', 'control'],
     zhaoyun_shi: ['damage', 'core'],
-    lvbu_shen: ['damage'],
     ruanyu: ['support', 'control'],
     wutugu: ['damage', 'core'],
-    huangquan_mou: ['support'],
     xunshi_zu: ['support', 'core'],
     menghuo: ['damage', 'core'],
     zhongyan_zu: ['control', 'core'],
     xunshu_zu: ['support', 'core'],
-    xunguan_zu: ['damage'],
     xuncan: ['support', 'control'],
-    liulanzhi: ['support'],
     yuanshao: ['damage'],
-    gongsunzan: ['damage'],
-    yuanshu: ['control'],
-    wukuang: ['control'],
-    zhugeliang_shi: ['control'],
-    xiangchong: ['support'],
-    zhongyao_sp: ['support'],
     lusu_sp: ['support', 'control'],
     simayi_sp: ['control', 'damage'],
-    wangbi: ['control'],
-    feishi: ['support'],
-    xumu: ['control'],
-    xuhuang_sp: ['control'],
-    lijue_guosi: ['damage'],
-    caozhang: ['control'],
     zhangzhi: ['support', 'damage'],
-    sunquan_sp: ['core'],
     lvmeng_sp: ['core', 'support'],
     zhangni: ['damage'],
     malun: ['support'],
-    wangjun: ['core'],
     huangfusong: ['damage', 'control'],
     dongbai: ['control', 'support'],
-    menghuo_mou: ['damage'],
     gaoding: ['control', 'damage'],
     sunziliufang: ['support', 'core'],
-    liyixiejing: ['damage'],
     liuzan: ['damage', 'support'],
+    // 杨仪：狷狭结束阶段连发单目标锦囊（输出向），定措造成/受伤后摸两张补牌
+    yangyi: ['core', 'damage'],
+    // 闪黄忠：摧锋/登难两发限定技（免费伤害牌 + 免费锦囊），献馘按伤害量回收
+    huangzhong_shan: ['damage', 'core'],
+    // 闪刘备：积善替人挡伤 + 回血（纯辅助），振鞘无武器时【杀】结算两次
+    liubei_shan: ['support', 'tank'],
+    // 闪司马懿：蜕骨翻面换牌量+额外回合（长期牌差），鹰视翻面时攒蓄谋，背誓加重失装备者的伤
+    simayi_shan: ['control', 'support'],
+    // 闪张角：相濡防致命伤（救队友/自救），悟道后拿惊雷，从辅助转成直伤
+    zhangjiao_shan: ['support', 'damage'],
+    // 闪陆抗：筑围移装备并对空攻击范围的角色造成 2 点失去体力，匡谏把装备当基本牌打
+    lukang_shan: ['damage', 'control'],
+    // 闪邓艾：辟奇两次视为顺手牵羊再补【杀】，骤临按回合初的位置加伤
+    dengai_shan: ['damage', 'control'],
+    // 闪王濬：乘流准备阶段循环伤害/火杀，舰楼靠装备牌滚牌差
+    wangjun_shan: ['damage', 'tank'],
+    // 闪诸葛诞：坐瞻撑攻击范围，摧冰阶段结束调整手牌，阑干用范围换收益
+    zhugedan_shan: ['control', 'tank'],
+    // 闪甄姬：济乡替他人响应基本牌，称贤把手牌当锦囊
+    zhenji_shan: ['support', 'control'],
+    // 闪郭照：偏宠按阶段弃牌量摸牌，尊位三项各一次
+    guozhao_shan: ['support', 'tank'],
+    // SP曹冲：称象受伤后补牌，仁心替他人挡伤害，是典型的辅助+装甲
+    caochong_sp: ['support', 'tank'],
+    // SP关平：义继把红牌当【杀】打，龙吟替别人的【杀】减次数，输出兼辅助
+    guanping_sp: ['damage', 'support'],
 }
 
 /**
@@ -336,15 +275,28 @@ const ROLE_BY_ARCHETYPE: Record<ArchetypeCategory, GeneralRole[]> = {
     特殊: ['core'],
 }
 
+/**
+ * 流派派生的定位；没有流派数据（或无此武将）时返回 undefined。
+ * 只给「定位表是否写了冗余条目」这类检查用，业务代码请用 rolesOf。
+ */
+export function derivedRolesOf(generalId: string): GeneralRole[] | undefined {
+    const arch = archetypeOf(generalId)
+    return arch ? ROLE_BY_ARCHETYPE[arch.category] : undefined
+}
+
 export function rolesOf(generalId: string): GeneralRole[] {
     const explicit = GENERAL_ROLES[generalId]
     if (explicit) return explicit
-    const arch = archetypeOf(generalId)
-    return arch ? ROLE_BY_ARCHETYPE[arch.category] : ['core']
+    return derivedRolesOf(generalId) ?? ['core']
 }
 
 export function hasRole(generalId: string, role: GeneralRole): boolean {
     return rolesOf(generalId).includes(role)
+}
+
+/** 有定位数据吗：显式条目或流派派生，至少有一条。缺数据时 `rolesOf` 只能落到 `['core']`。 */
+export function hasRoleSource(generalId: string): boolean {
+    return !!GENERAL_ROLES[generalId] || derivedRolesOf(generalId) !== undefined
 }
 
 /**
@@ -475,8 +427,8 @@ const SYNERGY: Array<[string, string, number]> = [
     ['zhoufei_jie', 'lukai', 5], ['zhoufei_jie', 'baoxin', 5], ['zhoufei_jie', 'liufeng_jie', 5],
     ['zhoufei_jie', 'zhanghe_shan', 5], ['zhoufei_jie', 'zhoutai', 5],
     // 组队：关平龙吟吃多摸牌武将（英姿/好施/巨贾）
-    ['guanping', 'zhouyu_jie', 5], ['guanping', 'lusu_jie', 5], ['guanping', 'mizhu', 5],
-    ['guanping', 'sunquan', 4],
+    ['guanping_jie', 'zhouyu_jie', 5], ['guanping_jie', 'lusu_jie', 5], ['guanping_jie', 'mizhu', 5],
+    ['guanping_jie', 'sunquan', 4],
     // 组队：孙休宴诛/兴学与孙尚香装备区、摸牌互动
     ['sunxiu_jie', 'sunshangxiang', 5], ['sunxiu_jie', 'sunshangxiang_jie', 5],
     // 组队：界朱然胆守吃补牌
@@ -665,9 +617,9 @@ const SKILL_SYNERGY: Array<[string, string, number]> = [
     ['tianfeng_shi_sijian', 'liuxie_mizhao', 8],
     ['tianfeng_shi_sijian', 'xunyou_qice', 6],
     // 龙吟：红杀不计次数并摸牌，多摸牌技能提供杀源
-    ['guanping_longyin', 'zhouyu_yingzi', 6],
-    ['guanping_longyin', 'mizhu_jujia', 8],
-    ['guanping_longyin', 'lusu_haoshi', 6],
+    ['guanping_jie_longyin', 'zhouyu_yingzi', 6],
+    ['guanping_jie_longyin', 'mizhu_jujia', 8],
+    ['guanping_jie_longyin', 'lusu_haoshi', 6],
     // 枭姬：兴学额外摸牌找装备
     ['sunshangxiang_xiaoji', 'sunxiu_xingxue', 6],
     // 克己（界/谋）+ 多摸牌技能
@@ -705,6 +657,7 @@ for (const [a, b, w] of SKILL_SYNERGY) {
 export function skillSynergyWeight(a: string, b: string): number {
     return SKILL_SYNERGY_MAP.get(`${skillKey(a)}|${skillKey(b)}`) ?? 0
 }
+
 
 
 

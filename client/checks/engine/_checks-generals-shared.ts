@@ -10,6 +10,7 @@ import {
     BasicCardName, CardCategory, CardSuit, GameState, ResponseType, TurnPhase, TrickCardName,
 } from 'sgsoffline-shared'
 import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
+import { negateWindowTimeout } from '../../src/engine/game-actions'
 import { getHandLimit } from '../../src/engine/game-state'
 import { cardNameLength } from '../../src/engine/card-name-length'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
@@ -25,6 +26,11 @@ import {
 import { maybeManyiEnd, noteGaodingTurnStart } from '../../src/engine/game-actions/gaoding-skills'
 import { maybeQinshenDiscardEnd, maybeWeidangEnd } from '../../src/engine/game-actions/sunziliufang-skills'
 import { maybeFenyinDraw } from '../../src/engine/game-actions/liuzan-skills'
+import {
+    continueYangyiQueues, maybeXiaanDebtEnd, maybeXiaanEnd, DINGCUO, XIAAN,
+} from '../../src/engine/game-actions/yangyi-skills'
+import { dealDamage } from '../../src/engine/game-actions/damage'
+import { pendingCtx } from '../../src/engine/pending-context'
 import { slashConversionFor } from '../../src/engine/game-actions/legal-gates'
 import { handleDiscard } from '../../src/engine/turn-discard-phase'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
@@ -433,4 +439,183 @@ console.log('[乱斗池：七名武将在池内且技能可查]')
         && names.includes('高定') && names.includes('孙资刘放') && names.includes('李异谢旌'), names)
 }
 
-finishChecks('皇甫嵩 / 董白 / 谋孟获 / 高定 / 孙资刘放 / 李异谢旌 / 留赞检查')
+// ── 杨仪：狷狭 / 定措 ──────────────────────────────────────
+
+console.log('[狷狭：结束阶段给出确认与合法目标]')
+{
+    const s = build(['yangyi', 'sunquan', 'huatuo'], ['lvbu', 'guojia', 'zhenji'], 1717)
+    const yy = s.generals[3]
+    s.turnSerial = 21
+    s.turnPhase = TurnPhase.TURN_END
+    s.activeGeneralIndex = 3
+    for (let i = 0; i < 3; i += 1) {
+        s.generals[i].hand = [card(`xy-a${i}`, BasicCardName.DODGE, CardSuit.HEART, 2)]
+    }
+    maybeXiaanEnd(s, yy)
+    const pend = findPending(s, XIAAN)
+    check('狷狭：结束阶段询问发动', !!pend, queue(s))
+    const cands = ((pendingCtx(pend!) as any).xiaanCands as number[] | undefined) ?? []
+    check('狷狭：候选不含自己', cands.length > 0 && !cands.includes(3), JSON.stringify(cands))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'xiaan' } as any)
+    const targetPend = findPending(s, `${XIAAN}_target`)
+    check('狷狭：确认后进入选目标', !!targetPend, queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    const pickPend = findPending(s, `${XIAAN}_pick`)
+    const labels = ((pendingCtx(pickPend!).options ?? []) as Array<{ label: string }>).map((o) => o.label)
+    check('狷狭：给出单目标锦囊选项（顺手牵羊受距离 1 限制可能不在其中）',
+        labels.length >= 2 && labels.includes('视为使用【决斗】'), labels.join('/'))
+}
+
+console.log('[狷狭：牌名池按目标合法性过滤]')
+{
+    const s = build(['yangyi', 'sunquan', 'huatuo'], ['lvbu', 'guojia', 'zhenji'], 1718)
+    const yy = s.generals[3]
+    s.turnSerial = 22
+    s.turnPhase = TurnPhase.TURN_END
+    s.activeGeneralIndex = 3
+    for (let i = 0; i < 3; i += 1) s.generals[i].hand = []
+    // 目标手牌为空、无装备、无判定牌：只有【决斗】对空手牌角色仍然合法
+    maybeXiaanEnd(s, yy)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'xiaan' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    const pickPend = findPending(s, `${XIAAN}_pick`)
+    const actions = ((pendingCtx(pickPend!).options ?? []) as Array<{ action: string }>).map((o) => o.action)
+    check('狷狭：空手牌目标只剩决斗与结束选项', actions.length === 2
+        && actions.includes(`trick:${TrickCardName.DUEL}`) && actions.includes('finish'), actions.join('/'))
+}
+
+console.log('[狷狭：依次结算两张锦囊并把欠账记在目标身上]')
+{
+    const s = build(['yangyi', 'sunquan', 'huatuo'], ['lvbu', 'guojia', 'zhenji'], 1719)
+    const yy = s.generals[3]
+    s.turnSerial = 23
+    s.turnPhase = TurnPhase.TURN_END
+    s.activeGeneralIndex = 3
+    const victim = s.generals[0]
+    victim.hp = 4
+    victim.hand = [
+        card('xy-p1', BasicCardName.PEACH, CardSuit.HEART, 5),
+        card('xy-p2', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
+    ]
+    s.deck = [card('xy-d1', BasicCardName.DODGE, CardSuit.CLUB, 8)]
+    maybeXiaanEnd(s, yy)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'xiaan' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    // 第一张：决斗（目标要表态出不出【杀】，会打断队列）；第二张：过河拆桥（要选牌，同样打断）
+    handleRespond(s, HUMAN_PLAYER_ID, { action: `trick:${TrickCardName.DUEL}` } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: `trick:${TrickCardName.DISMANTLE}` } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'finish' } as any)
+    // 虚拟锦囊先过无懈窗口（无人握无懈时直接结算）
+    if (s.negateWindow) negateWindowTimeout(s)
+    check('狷狭：决斗先结算并询问目标是否出【杀】', !!s.pendingResponseQueue[0], queue(s))
+    handleRespond(s, AI_PLAYER_ID, { cardIds: [] } as any)
+    check('狷狭：决斗放弃出杀 → 造成 1 点伤害', victim.hp === 3, victim.hp)
+    // 这一刀同时触发杨仪自己的【定措】（造成伤害后），先放弃再续推第二张
+    if (findPending(s, DINGCUO)) handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    // 队列被询问打断后停在 TURN_END，这里手动续接推进第二张
+    continueYangyiQueues(s)
+    if (s.negateWindow) negateWindowTimeout(s)
+    check('狷狭：续接后第二张过河拆桥询问选牌', !!s.pendingResponseQueue[0], queue(s))
+    const cardId = victim.hand[0].id
+    handleRespond(s, HUMAN_PLAYER_ID, { cardId } as any)
+    check('狷狭：过河拆桥弃置目标一张牌', victim.hand.length === 1, victim.hand.length)
+    continueYangyiQueues(s)
+    check('狷狭：两张结算完，欠账 = 2 张【杀】', victim.xiaanDebt === 2 && victim.xiaanDebtOwnerIndex === 3,
+        `${victim.xiaanDebt}/${victim.xiaanDebtOwnerIndex}`)
+}
+
+console.log('[狷狭：欠账到期，目标可视为对杨仪使用等量张【杀】]')
+{
+    const s = build(['yangyi', 'sunquan', 'huatuo'], ['lvbu', 'guojia', 'zhenji'], 1720)
+    const yy = s.generals[3]
+    const debtor = s.generals[0]
+    s.turnSerial = 24
+    s.turnPhase = TurnPhase.TURN_END
+    s.activeGeneralIndex = 0
+    debtor.xiaanDebt = 2
+    debtor.xiaanDebtOwnerIndex = 3
+    const hpBefore = yy.hp
+    yy.hand = [card('xy-j1', BasicCardName.DODGE, CardSuit.HEART, 4)]
+    maybeXiaanDebtEnd(s, debtor)
+    const pend = findPending(s, `${XIAAN}_slash`)
+    check('狷狭：欠账到期给出询问', !!pend, queue(s))
+    handleRespond(s, AI_PLAYER_ID, { action: 'xiaan_slash' } as any)
+    // 第一张【杀】被闪挡住 → 停住；闪完再续推第二张（中间可能插杨仪自己的【定措】）。
+    // 注意：杨仪在 index 3，属 HUMAN 侧，闪要由 HUMAN_PLAYER_ID 交。
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['xy-j1'] } as any)
+    for (let i = 0; i < 12; i += 1) {
+        if (findPending(s, DINGCUO)) {
+            handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+            continue
+        }
+        if (s.pendingResponseQueue.length > 0) {
+            handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+            continue
+        }
+        continueYangyiQueues(s)
+        if (debtor.xiaanSlashLeft === undefined && s.pendingResponseQueue.length === 0) break
+    }
+    const farMiss = s.log.some((entry) => String((entry as any).text ?? entry).includes('距离太远'))
+    check('狷狭：欠账【杀】不受距离限制（债主距杨仪 3，照样砍中、不报距离太远）',
+        yy.hp < hpBefore && !farMiss, `${yy.hp}/${hpBefore} farMiss=${farMiss} q=${queue(s)}`)
+    check('狷狭：欠账还清后清空计数', debtor.xiaanSlashLeft === undefined && debtor.xiaanSlashOwnerIndex === undefined,
+        `${debtor.xiaanSlashLeft}/${debtor.xiaanSlashOwnerIndex}`)
+}
+
+console.log('[定措：造成伤害后摸两张，颜色不同弃一张]')
+{
+    const s = build(['yangyi', 'sunquan', 'huatuo'], ['lvbu', 'guojia', 'zhenji'], 1721)
+    const yy = s.generals[3]
+    s.turnSerial = 25
+    s.turnPhase = TurnPhase.ACTION
+    const victim = s.generals[0]
+    victim.hp = 5
+    victim.maxHp = 5
+    s.deck = [card('dc-r', BasicCardName.DODGE, CardSuit.HEART, 3), card('dc-b', BasicCardName.DODGE, CardSuit.SPADE, 4)]
+    dealDamage(s, yy, victim, 1)
+    const pend = findPending(s, DINGCUO)
+    check('定措：造成伤害后询问', !!pend, queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'dingcuo' } as any)
+    check('定措：摸两张牌', yy.hand.length === 2, yy.hand.length)
+    const pick = findPending(s, `${DINGCUO}_discard`)
+    check('定措：两张颜色不同 → 弃一张手牌', !!pick, queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['dc-r'] } as any)
+    check('定措：弃牌后只剩一张', yy.hand.length === 1 && yy.hand[0].id === 'dc-b', yy.hand.map((c) => c.id).join(','))
+}
+
+console.log('[定措：每回合限一次 / 受到他人伤害也触发 / 自伤不触发]')
+{
+    const s = build(['yangyi', 'sunquan', 'huatuo'], ['lvbu', 'guojia', 'zhenji'], 1722)
+    const yy = s.generals[3]
+    s.turnSerial = 26
+    s.turnPhase = TurnPhase.ACTION
+    s.deck = [
+        card('dc2-r', BasicCardName.DODGE, CardSuit.HEART, 5),
+        card('dc2-b', BasicCardName.DODGE, CardSuit.SPADE, 6),
+        card('dc2-r2', BasicCardName.DODGE, CardSuit.HEART, 7),
+        card('dc2-b2', BasicCardName.DODGE, CardSuit.SPADE, 8),
+    ]
+    const victim = s.generals[0]
+    victim.hp = 5
+    victim.maxHp = 5
+    dealDamage(s, yy, victim, 1)
+    check('定措：第一次伤害给出询问', !!findPending(s, DINGCUO), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'dingcuo' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['dc2-r'] } as any)
+    dealDamage(s, yy, victim, 1)
+    check('定措：同回合第二次伤害不再询问', !findPending(s, DINGCUO), queue(s))
+    // 新回合：受到来源不是自己的伤害同样触发
+    s.turnSerial = 27
+    yy.hp = 3
+    dealDamage(s, victim, yy, 1)
+    check('定措：受到他人伤害后触发', !!findPending(s, DINGCUO), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'dingcuo' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [yy.hand[0].id] } as any)
+    // 自伤（来源与目标都是杨仪）不触发
+    s.turnSerial = 28
+    yy.hp = 3
+    dealDamage(s, yy, yy, 1)
+    check('定措：自己对自己的伤害不触发', !findPending(s, DINGCUO), queue(s))
+}
+
+finishChecks('皇甫嵩 / 董白 / 谋孟获 / 高定 / 孙资刘放 / 李异谢旌 / 留赞 / 杨仪检查')

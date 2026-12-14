@@ -65,9 +65,10 @@ export function isDamageCardForJinqu(card: Card): boolean {
 
 const discardOwnerBaseline = new WeakMap<GameState, Map<number, Set<string>>>()
 
-/** 界王基在场时，逐个 sync 把“谁弃置了这张牌”补到 Card 上（进趋的候选用） */
+/** 界王基在场或界蔡文姬已有【曲终】时，逐个 sync 把“谁弃置了这张牌”补到 Card 上 */
 export function syncWangjiJieDiscardOwners(state: GameState): void {
-    const needed = state.generals.some((g) => g.alive && hasSkill(g, 'wangji_jie_jinqu'))
+    const needed = state.generals.some((g) => g.alive
+        && (hasSkill(g, 'wangji_jie_jinqu') || hasSkill(g, 'caiwenji_jie_qvzhong')))
     if (!needed) {
         discardOwnerBaseline.delete(state)
         return
@@ -97,6 +98,12 @@ export function syncWangjiJieDiscardOwners(state: GameState): void {
 /** 本回合由该角色弃置的牌 */
 function discardedBy(state: GameState, idx: number, turn: number): Card[] {
     return state.discard.filter((c) => c.discardTurn === turn && c.discardedByIndex === idx)
+}
+
+/** 本回合由该角色弃置、且尚未被使用的牌（进趋 / 曲终的候选用） */
+export function cardsDiscardedByThisTurn(state: GameState, idx: number): Card[] {
+    const turn = state.turnSerial ?? 0
+    return discardedBy(state, idx, turn).filter((c) => c.usedTurnSerial !== turn)
 }
 
 // ────────────────────────────────────────────────────────────

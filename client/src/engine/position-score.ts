@@ -27,7 +27,7 @@ import {
     ROLE_SLOT_BIAS,
     ROLE_TRAITS,
     SLOT_OVERRIDE,
-    roleOfGeneral,
+    positionRoleOf,
     type PositionRole,
     type RoleTraits,
     type SlotKey,
@@ -210,7 +210,7 @@ export function traitsOf(def: GeneralDefinition): GeneralTraits {
     const cached = TRAIT_CACHE.get(def.id)
     if (cached) return cached
 
-    const traits: GeneralTraits = { ...ROLE_TRAITS[roleOfGeneral(def.id)] }
+    const traits: GeneralTraits = { ...ROLE_TRAITS[positionRoleOf(def.id).role] }
     traits.survive += Math.max(0, def.maxHp - 3) * 1.5
     if (def.maxHp <= 3) traits.fragile += 1.5
 
@@ -316,7 +316,7 @@ function positionFit(
     position: Position,
     ctx: PositionContext,
 ): PositionScore {
-    const role = roleOfGeneral(def.id)
+    const role = positionRoleOf(def.id).role
     const slot: TagSlot = ctx.slot ?? slotOf(ctx.faction, position)
     const shape: SeatShape = seatShapeOf(slot)
     const tagged = hasTags(def.id)

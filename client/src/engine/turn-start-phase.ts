@@ -1,7 +1,6 @@
 /**
  * 回合开始（准备）阶段：回合开始时的主动技询问链（观星/洛神/突袭/…）。
  *
- * 从 turn-manager.ts 搬出，结构与 turn-end-phase 相同：一长串「能否发动」判断。
  * 与回合主干的两个交接点（advanceAfterTurn / 准备阶段的收尾）留在 turn-manager，
  * 连同 16 个只能注入的结算原语由 initTurnStartPhase(deps) 注入。
  */
@@ -28,6 +27,11 @@ import {
 import { expireLingrenSkills } from './game-actions/caoying-skills'
 import { clearHongyiMarksOf } from './game-actions/yanghuiyu-hongyi-skills'
 import { maybeWangyuanjiShiyuTurnStart, maybeWangyuanjiShuaijian } from './game-actions/wangyuanji-skills'
+import { maybeZongshiTurnStart } from './game-actions/liubiao-skills'
+import { maybeZhenjunPrepare } from './game-actions/yujin-jie-skills'
+import { maybeBeizhuSwap } from './game-actions/sunjun-skills'
+import { maybeShensuExtraTurnStart } from './game-actions/xiahouyuan-sp-skills'
+import { maybeXizhanTurnStart } from './game-actions/huaman-skills'
 import { DENGFENG_OPTIONS } from './game-actions/zhangliao-mou-skills'
 import { duduanContinue, maybeDuduanTurnStart, planResumeOrJudge } from './turn-duduan'
 import { maybeChengongSpMangfu, maybeChengongSpXiace } from './game-actions/chengong-sp-skills'
@@ -53,6 +57,11 @@ import { maybeYanjingPrep } from './game-actions/huangfusong-skills'
 import { noteGaodingTurnStart } from './game-actions/gaoding-skills'
 import { resetFenyinTurn } from './game-actions/liuzan-skills'
 import { noteDouzhenTurnStart } from './game-actions/liyixiejing-skills'
+import { recordZhuolinTurnStart } from './game-actions/dengai-shan-skills'
+import { maybeChengliuTurnStartAsk } from './game-actions/wangjun-shan-skills'
+import { maybeTuiguTurnStart } from './game-actions/simayi-shan-skills'
+import { maybeJingleiAsk } from './game-actions/zhangjiao-shan-skills'
+import { maybeYangjuTurnStart } from './game-actions/machao-shan-skills'
 import { registerSkillResponse, type ResponseHandler } from './skill-registry'
 import { pendingCtx } from './pending-context'
 
@@ -229,6 +238,10 @@ export function runTurnStart(state: GameState): void {
     if (general.flipped) {
         general.flipped = false
         general.hasActed = true
+        // 蜕骨（闪司马懿）：本回合因翻面被跳过 → 记下轮次，轮结束时补一个额外回合
+        if (hasSkillById(general, 'simayi_shan_tuigu')) {
+            general.tuiguSkippedRound = state.roundState.roundNumber
+        }
         state.turnPhase = TurnPhase.TURN_END
         addLog(state, `【${name}】从背面翻回正面，跳过本回合`)
         triggerFrontFlipSkills(state, general)
@@ -253,6 +266,8 @@ export function runTurnStart(state: GameState): void {
     resetFenyinTurn(general)
     // 斗阵：只有自己的回合内才生效
     noteDouzhenTurnStart(general)
+    // 骤临（闪邓艾）：记录本回合开始时「邓艾在其攻击范围内」的角色座位
+    recordZhuolinTurnStart(state)
     // 连诛：本回合的“已指定目标 / 上一个选择”只在本回合有效
     general.lianzhuTargets = []
     general.lianzhuLastChoice = undefined
@@ -295,6 +310,10 @@ export function runTurnStart(state: GameState): void {
     general.damageTakenThisTurn = 0
     general.damageDealtThisTurn = 0
     general.lastUsedCard = undefined
+    // 蜕骨（闪司马懿）：本回合手牌上限加成随回合重置（只清自己的，避免动到别人的口径）
+    if (hasSkillById(general, 'simayi_shan_tuigu')) general.handLimitDelta = 0
+    // 飏驹（闪马超）：本回合的距离递减计数随回合重置（判据在包里）
+    maybeYangjuTurnStart(general)
     // “本回合获得的牌”统计（腹鳞、承诏）只在本回合有效
     general.gainedCardsThisTurn = 0
     // 好施（界鲁肃）：“直到你的下个回合开始”的受益者标记在自己回合开始时作废
@@ -474,6 +493,9 @@ export function runTurnStart(state: GameState): void {
     for (const g of state.generals) {
         g.damageTakenThisTurn = 0
         g.damageTimesThisTurn = 0
+        // 挟势（谋杨奉）：记下本回合开始时的手牌数，结束阶段与它比较
+        g.xieshiHandStart = g.hand.length
+        g.xieshiAskedTurn = undefined
         g.zhichiImmuneTurn = undefined
         // 謇谔（陆凯）①/②：抵消封锁与“不能成为目标”只持续到本回合结束
         g.jianEBlockNegateThisTurn = undefined
@@ -583,6 +605,10 @@ export function runTurnStart(state: GameState): void {
     // 贵相（族吴苋）：第 X 个阶段改为出牌阶段
     // 暮锐（张翼）：你的回合开始时，可使用一张牌
     maybeMuruiTurnStart(state, general)
+    // 蜕骨（闪司马懿）：回合开始时询问是否翻面（队列里已有别的询问时等下一轮再问）
+    if (state.pendingResponseQueue.length === 0 && maybeTuiguTurnStart(state, general)) return
+    // 惊雷（闪张角）：准备阶段可选择一名角色，令若干角色各对其造成 1 点雷电伤害
+    if (state.pendingResponseQueue.length === 0) maybeJingleiAsk(state, general)
 
     if (maybeGuixiang(state, general, 'prep')) return
 
@@ -621,15 +647,22 @@ export function runTurnStart(state: GameState): void {
     triggerXianfuChoose(state, general)
 
     // ── 回合开始时（其他角色的技能）
+    // 嬉战（花鬘）：其他角色的回合开始时，弃一张牌令本回合「芳踪」失效，或失去1点体力
+    maybeXizhanTurnStart(state, state.generals.indexOf(general))
     // 骁果（界乐进）：其他角色的开始阶段，可弃置一张牌，令其弃置装备牌或受到1点伤害
     for (const yj of state.generals) {
         if (!yj.alive || yj === general) continue
         if (!hasSkillById(yj, 'yuejin_jie_xiaoguo')) continue
+        // 回合开始块在每次其它技能响应后可能从头重跑：用「当前回合角色 + 轮次」记账，
+        // 二者在重入时不变，换人或进新一轮时才变，避免同一回合反复询问。
+        const xgKey = `${state.activeGeneralIndex}:${state.roundSerial ?? 0}`
+        if (yj.xiaoguoAskedKey === xgKey) continue
         const yjCandidates = [
             ...yj.hand.map(c => c.id),
             ...Object.values(yj.equip).filter(Boolean).map(c => c!.id),
         ]
         if (yjCandidates.length === 0) continue
+        yj.xiaoguoAskedKey = xgKey
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(yj),
@@ -659,7 +692,7 @@ export function runTurnStart(state: GameState): void {
                 skillId: 'fuhuanghou_zhuikong',
                 skillName: '惴恐',
                 description: `与【${name}】拼点：若你赢，其本回合使用牌只能指定自己为目标；否则你获得其拼点的牌且其视为对你使用一张【杀】`,
-                chuikongOpponentIndex: state.generals.indexOf(general),
+                fuhuanghou_zhuikong_opponentIndex: state.generals.indexOf(general),
             },
         })
         addLog(state, `【${getGeneralName(fh)}】可发动【惴恐】`)
@@ -771,12 +804,12 @@ export function runTurnStart(state: GameState): void {
 
     // 潜袭（马岱）：展示一张手牌，距离1的其他角色不能用/打出同色手牌，且此牌伤害+1
     if (hasSkillById(general, 'madai_qianxi') && general.hand.length > 0) {
-        const qianxiCandidates = state.generals
+        const madai_qianxi_candidates = state.generals
             .map((g, idx) => ({ g, idx }))
             .filter(({ g, idx }) => g.alive && idx !== state.generals.indexOf(general)
                 && getAttackRange(general, g, state.generals).distance <= 1)
             .map(({ idx }) => idx)
-        if (qianxiCandidates.length > 0) {
+        if (madai_qianxi_candidates.length > 0) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(general),
@@ -784,7 +817,7 @@ export function runTurnStart(state: GameState): void {
                     skillId: 'madai_qianxi',
                     skillName: '潜袭',
                     description: '展示一张手牌：距离1的其他角色本回合不能使用或打出同色手牌，你本回合使用此牌造成的伤害+1',
-                    qianxiCandidates,
+                    madai_qianxi_candidates,
                 },
             })
             addLog(state, `【${name}】可发动【潜袭】`)
@@ -918,21 +951,24 @@ export function runTurnStart(state: GameState): void {
         addLog(state, `【${name}】发动【返乡】觉醒！体力上限+1并回复1点体力，失去【良助】获得【枭姬】`)
     }
 
-    // 绝地（祖茂）：准备阶段，若有“引兵”牌，选择一项
+    // 绝地（祖茂）：准备阶段，若有“引兵”牌，可（非锁定）选择一项：
+    // 1.移去所有“引兵”并将手牌摸至体力上限；2.令一名角色（不限体力、可含自己）获得所有“引兵”，
+    // 然后其回复 1 点体力并摸等量的牌。
     if (hasSkillById(general, 'zumao_juedi') && (general.generalPile?.length ?? 0) > 0) {
+        const selfIdx = state.generals.indexOf(general)
         const candidates = state.generals
             .map((g, idx) => ({ g, idx }))
-            .filter(({ g, idx }) => g.alive && idx !== state.generals.indexOf(general) && g.hp <= general.hp)
+            .filter(({ g }) => g.alive)
             .map(({ idx }) => idx)
         const juediOptions: { action: string; label: string }[] = [
             { action: 'draw', label: '移去所有“引兵”牌，将手牌摸至体力上限' },
         ]
         if (candidates.length > 0) {
-            juediOptions.push({ action: 'give', label: '令一名体力值不大于你的其他角色获得所有“引兵”牌，然后其回复1点体力并摸等量的牌' })
+            juediOptions.push({ action: 'give', label: '令一名角色获得所有“引兵”牌，然后其回复1点体力并摸等量的牌' })
         }
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(general),
+            targetGeneralIndex: selfIdx,
             context: {
                 skillId: 'zumao_juedi',
                 skillName: '绝地',
@@ -941,7 +977,7 @@ export function runTurnStart(state: GameState): void {
                 zumao_juedi_candidates: candidates,
             },
         })
-        addLog(state, `【${name}】发动【绝地】`)
+        addLog(state, `【${name}】询问是否发动【绝地】`)
     }
 
     // 推锋（李通 / 界李通）：准备阶段移去所有“锋”，摸等量牌并获得等量额外【杀】次数（界版另无距离限制）
@@ -1017,12 +1053,12 @@ export function runTurnStart(state: GameState): void {
     if (hasSkillById(general, 'sunjian_yinghun') && general.hp < general.maxHp) {
         const others = state.generals.filter(g => g.alive && g !== general)
         if (others.length > 0) {
-            const lostHp = general.maxHp - general.hp
+            const sunjian_yinghun_lostHp = general.maxHp - general.hp
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_YINGHUN_CHOOSE,
                 targetGeneralIndex: state.generals.indexOf(general),
                 context: {
-                    lostHp,
+                    sunjian_yinghun_lostHp,
                 },
             })
         }
@@ -1145,6 +1181,14 @@ export function runTurnStart(state: GameState): void {
     maybeWangyuanjiShiyuTurnStart(state, general)
     // 率俭（王元姬）：自己的回合开始时，压缩牌数全场最多的角色
     maybeWangyuanjiShuaijian(state, general, 'start')
+    // 镇军（界于禁）：准备阶段弃置一名角色 X 张牌
+    maybeZhenjunPrepare(state, general)
+    // 备诛（孙峻）：回合开始时，交换两个相邻的选项并重置数字
+    maybeBeizhuSwap(state, general)
+    // 宗室（刘表）：回合开始时，可防止本回合造成的伤害、把判定/弃牌阶段改为重铸一张牌
+    if (maybeZongshiTurnStart(state, general)) return
+    // 神速（SP夏侯渊）：额外回合内使用牌无距离限制
+    maybeShensuExtraTurnStart(state, general)
     if (state.pendingResponseQueue.length > 0) {
         return
     }
@@ -1243,6 +1287,9 @@ export function runTurnStart(state: GameState): void {
 
     // 焰靖（皇甫嵩）：准备阶段指定一名其他角色造成 1 点火焰伤害，再跳过双方各 X 个阶段
     if (maybeYanjingPrep(state, general)) return
+
+    // 乘流（闪王濬）：准备阶段对装备区牌数少于你的角色造成1点伤害或视为使用火【杀】
+    if (maybeChengliuTurnStartAsk(state, general)) return
 
     // 秘会（SP貂蝉）：六阶段计划接管后续阶段，否则照常进入判定阶段
     planResumeOrJudge(state)

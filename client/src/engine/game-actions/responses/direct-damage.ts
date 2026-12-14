@@ -1,6 +1,6 @@
 /** 直伤类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
-import { LIESHI_OPTIONS, applyLieshiOption } from './shared'
+import { LIESHI_OPTIONS, applyLieshiOption, lieshiOptionUsable } from './shared'
 import { cardFullName } from '../../card-utils'
 import { addLog, getAttackRange } from '../../game-state'
 import { getGeneralName } from '../../generals'
@@ -150,8 +150,19 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const picked = state.generals[targetIdx]
         if (!picked?.alive || picked === general) return
         const remaining = (ctx.xuncai_zu_lieshi_remaining as string[]) ?? []
-        const options = LIESHI_OPTIONS.filter(o => remaining.includes(o.action))
-        if (options.length === 0) return
+        // 弃置所有【闪】/【杀】：目标手里没有这种牌时该项**仍然列出来**，只置灰并写明原因
+        // （藏起来会让目标以为自己只剩一条路，也看不出差什么牌）
+        const options: { action: string; label: string; disabled?: boolean; disabledReason?: string }[] = LIESHI_OPTIONS
+            .filter(o => remaining.includes(o.action))
+            .map(o => (lieshiOptionUsable(picked, o.action) ? o : {
+                ...o,
+                disabled: true,
+                disabledReason: o.action === 'lieshi_dodge' ? '你没有【闪】，无法支付' : '你没有【杀】，无法支付',
+            }))
+        if (!options.some(o => !o.disabled)) {
+            addLog(state, `【${getGeneralName(general)}】【烈誓】令【${getGeneralName(picked)}】选择一项，但没有可执行的选项`)
+            return
+        }
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: targetIdx,
@@ -457,9 +468,9 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         const name = getGeneralName(general)
-        const queue = ctx.shandaoQueue ?? []
-        const picks = ctx.shandaoPicks ?? queue
-        const stolen = ctx.shandaoStolen ?? []
+        const queue = ctx.tianchou_shandao_pick_queue ?? []
+        const picks = ctx.tianchou_shandao_pick_picks ?? queue
+        const stolen = ctx.tianchou_shandao_pick_stolen ?? []
         if (queue.length === 0) {
             state.pendingResponseQueue.shift()
             finishShandao(state, general, picks, stolen)

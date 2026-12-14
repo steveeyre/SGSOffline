@@ -86,6 +86,11 @@ export function determinizeUnknown(
             return { hands, deck: working, violations: publicViolations(hands, knownForRefill, evidenceForRefill) }
         }
         const dealt = dealOnce()
+        beliefAudit.calls += 1
+        beliefAudit.decline += dealt.violations.decline
+        beliefAudit.misplaced += dealt.violations.misplaced
+        beliefAudit.duplicate += dealt.violations.duplicate
+        for (const hand of dealt.hands) beliefAudit.cards += hand.length
         refill.forEach(({ index }, i) => state.generals[index].hand.push(...dealt.hands[i]))
         state.deck = [...dealt.deck]
         return
@@ -212,26 +217,37 @@ function drawByTendency(
     siblings: readonly Card[] = [],
 ): Card {
     const surplus = surplusWeightsOf(state, index)
-    const weights = pool.map((card) => {
+    const weightOf = (card: Card): number => {
         let weight = cardTendencyWeight(card, tendency, siblings)
         const kind = cardTendencyKind(card)
         const boost = surplus[kind]
         if (boost) weight *= boost
         const declineKind = declineKindOf(card)
         return declineKind ? weight * evidence[declineKind] : weight
+    }
+    // 公开证据说「几乎不可能有」的牌，只要池里还有别的选择就一张也不发：
+    // 把可行世界（与公开历史不矛盾）当成条件集，在集内按留牌倾向重新归一，
+    // 而不是给矛盾牌留一个 0.05 的尾巴（那样采出来的世界根本不可能存在，PIMC 是在假世界上推演）。
+    // 整池都被排除时才退回全池——宁可发一张矛盾牌，也不能少发一张把牌弄丢。
+    const usable = pool.filter((card) => {
+        const declineKind = declineKindOf(card)
+        return !(declineKind && evidence[declineKind] <= REJECTION_EVIDENCE_CUTOFF)
     })
+    const source = usable.length > 0 ? usable : pool
+    const weights = source.map(weightOf)
     let total = 0
     for (const weight of weights) total += weight
     let roll = rand() * total
-    let at = pool.length - 1
-    for (let i = 0; i < pool.length; i++) {
+    let at = source.length - 1
+    for (let i = 0; i < source.length; i++) {
         if (roll < weights[i]) {
             at = i
             break
         }
         roll -= weights[i]
     }
-    return pool.splice(at, 1)[0]
+    const picked = source[at]
+    return pool.splice(pool.indexOf(picked), 1)[0]
 }
 
 /**
@@ -252,4 +268,37 @@ function surplusWeightsOf(state: GameState, index: number): Partial<Record<keyof
         }
     }
     return out
+}
+
+/**
+ * 信念采样的运行期账目：只统计 `forceBelief` 分支（真正按留牌倾向重发的那一次）。
+ *
+ * `publicViolations` 以前算完就丢，采样世界是否与公开历史矛盾没有任何出口可查；
+ * P4 的门禁「定牌不违反公开信息」因此无法度量。这里把它累积起来，由检查侧读取。
+ * 计数只在采样路径上做整数加法，不进决策，也不影响采样结果。
+ */
+export interface BeliefAudit {
+    /** 采样次数 */
+    calls: number
+    /** 公开证据说几乎不可能、却仍发到手里的牌数 */
+    decline: number
+    /** 公开记录说这张牌在别人手里、却被发到这里 */
+    misplaced: number
+    /** 同一张牌被发进两只手 */
+    duplicate: number
+    /** 一共发出去的牌数（decline 的分母） */
+    cards: number
+}
+
+const beliefAudit: BeliefAudit = { calls: 0, decline: 0, misplaced: 0, duplicate: 0, cards: 0 }
+
+/** 读取并清零采样账目；返回的是清零前的快照 */
+export function takeBeliefAudit(): BeliefAudit {
+    const snapshot = { ...beliefAudit }
+    beliefAudit.calls = 0
+    beliefAudit.decline = 0
+    beliefAudit.misplaced = 0
+    beliefAudit.duplicate = 0
+    beliefAudit.cards = 0
+    return snapshot
 }

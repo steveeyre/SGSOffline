@@ -1,0 +1,31 @@
+import type { DockCtx } from '../context'
+import { emit } from '../../../../actions'
+/** 从 GamePage 的 action-dock 搬出。  */
+export function DiscardDockBlock({ ctx: page }: { ctx: DockCtx }) {
+    const dock = page
+    if (!(dock.isDiscardPhase && dock.isMyTurn && dock.isViewingActive && !dock.gameState.pendingResponse && !dock.gameState.negateWindow)) return null
+    return (
+    <>
+    <span className="action-hint">
+        需弃 {dock.discardNeed} 张 · 已选 {dock.selectedCardIds.length} 张（可分批弃置）
+    </span>
+    {dock.discardNeed === 0 ? (
+        // 已弃够（含「弃【杀】触发屯田判定」这类中途询问回来后）必须留出口，
+        // 否则只剩一个永远禁用的「弃置所选」，玩家会卡在弃牌阶段出不去
+        <button className="btn btn-primary"
+            title="手牌已不超过上限，结束弃牌阶段"
+            onClick={() => emit.discard({ cardIds: [] })}>
+            结束弃牌阶段
+        </button>
+    ) : (
+        <button className="btn btn-primary"
+            disabled={dock.selectedCardIds.length === 0 || dock.selectedCardIds.length > dock.discardNeed}
+            title={dock.selectedCardIds.length === 0 ? '先选要弃置的牌'
+                : dock.selectedCardIds.length > dock.discardNeed ? `最多只能弃 ${dock.discardNeed} 张` : '弃置所选（空格）'}
+            onClick={dock.handleDiscard}>
+            弃置所选
+        </button>
+    )}
+    </>
+    )
+}

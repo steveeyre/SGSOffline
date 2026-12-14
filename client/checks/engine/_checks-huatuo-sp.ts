@@ -6,7 +6,7 @@
  *   ②此【杀】结算完毕，流程中正面朝上失去过牌的已受伤角色各摸两张牌并回复 1 点体力。
  * 第二段依赖「谁在这张【杀】的使用流程里失去过牌」，用虚拟牌生成时的手牌/装备快照差集判定。
  */
-import { BasicCardName, CardSuit, ResponseType } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, EquipmentCardName, ResponseType } from 'sgsoffline-shared'
 import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { getGeneralById, BRAWL_POOL_IDS } from '../../src/engine/generals'
@@ -166,6 +166,67 @@ const deckOf = (n: number, tag = 'mh') => Array.from({ length: n }, (_, i) =>
     } as any)
     check('灭害：空城目标被拒绝', !!empty?.error, empty?.error)
     check('灭害：空城时不动支付的两张牌', ht.hand.length === 2, ht.hand.length)
+}
+
+// ── ⑨a：八卦阵判红视为出闪，同样是「被【闪】抵消」，须弃一张手牌
+{
+    const s: any = build(['huatuo_sp', 'sunquan', 'huatuo'], ['zhenji', 'guojia', 'liubei'])
+    const ht = s.generals[3]
+    const lb = s.generals[2]
+    s.deck = deckOf(20)
+    s.turnSerial = 1
+    ht.hand = [card('bg_a', BasicCardName.ASSASSINATE, CardSuit.SPADE, 7)]
+    lb.hp = 3
+    lb.hand = [card('bg_keep', BasicCardName.PEACH, CardSuit.DIAMOND, 4)]
+    lb.equip.armor = card('bg_armor', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'bg_a', targetIndices: [2] } as any)
+    const bgAsk = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.DODGE)
+    check('刺杀·八卦阵：进入出闪询问（可选八卦阵）', !!bgAsk, queue(s))
+    handleRespond(s, AI_PLAYER_ID, { action: 'eight_trigrams' } as any)
+    check('刺杀·八卦阵：判红视为出闪后仍须弃一张手牌', !!findPending(s, 'stab_discard'), queue(s))
+    handleRespond(s, AI_PLAYER_ID, { cardIds: ['bg_keep'] } as any)
+    check('刺杀·八卦阵：弃牌后【闪】生效，不掉体力', lb.hp === 3, lb.hp)
+    check('刺杀·八卦阵：弃牌后无残留询问', s.pendingResponseQueue.length === 0, queue(s))
+}
+
+// ── ⑨b：没有手牌可弃时，八卦阵那张【闪】无效，刺【杀】照常造成伤害
+{
+    const s: any = build(['huatuo_sp', 'sunquan', 'huatuo'], ['zhenji', 'guojia', 'liubei'])
+    const ht = s.generals[3]
+    const lb = s.generals[2]
+    s.deck = deckOf(20)
+    s.turnSerial = 1
+    ht.hand = [card('bg2_a', BasicCardName.ASSASSINATE, CardSuit.SPADE, 7)]
+    lb.hp = 3
+    lb.hand = []
+    lb.equip.armor = card('bg2_armor', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'bg2_a', targetIndices: [2] } as any)
+    handleRespond(s, AI_PLAYER_ID, { action: 'eight_trigrams' } as any)
+    check('刺杀·空手八卦阵：不弹弃牌询问', !findPending(s, 'stab_discard'), queue(s))
+    check('刺杀·空手八卦阵：此【闪】无效，照常掉体力', lb.hp === 2, lb.hp)
+}
+
+// ── ⑩：弃牌是牌面写死的代价，没有「放弃」这个选项
+{
+    const s: any = build(['huatuo_sp', 'sunquan', 'huatuo'], ['zhenji', 'guojia', 'liubei'])
+    const ht = s.generals[3]
+    const lb = s.generals[2]
+    s.deck = deckOf(20)
+    s.turnSerial = 1
+    ht.hand = [card('sd_a', BasicCardName.ASSASSINATE, CardSuit.SPADE, 7)]
+    lb.hp = 3
+    lb.hand = [
+        card('sd_dodge', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('sd_keep', BasicCardName.PEACH, CardSuit.DIAMOND, 4),
+    ]
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'sd_a', targetIndices: [2] } as any)
+    handleRespond(s, AI_PLAYER_ID, { cardId: 'sd_dodge' } as any)
+    const dec: any = handleRespond(s, AI_PLAYER_ID, { action: 'decline' } as any)
+    check('刺杀：拒绝弃牌被引擎驳回', !!dec?.error, dec?.error)
+    check('刺杀：驳回后询问仍在', !!findPending(s, 'stab_discard'), queue(s))
+    check('刺杀：驳回后体力未变', lb.hp === 3, lb.hp)
 }
 
 finishChecks('SP华佗·灭害检查')

@@ -152,6 +152,8 @@ export type SkillOptionHandler = (
     general: SkillGeneral,
     pending: PendingResponse,
     action: string,
+    /** 点击选项时一并提交的意图（提前点好的目标/手牌就放在这里） */
+    data?: IntentRespond,
 ) => { error: string } | void
 
 const optionHandlers = new Map<string, SkillOptionHandler>()

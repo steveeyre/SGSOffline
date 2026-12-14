@@ -58,7 +58,7 @@ import {
 import { addLog } from '../game-state'
 import { cardFullName, isBlackCard, isSlashCard } from '../card-utils'
 import { registerHandCardGate } from './legal-gates'
-import { getGeneralById, getGeneralName, getMatchGeneralPool } from '../generals'
+import { getGeneralById, getGeneralName, getMatchGeneralPool, getSkillDefById } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { drawCards } from '../deck'
@@ -721,7 +721,12 @@ function maybeXinshengForGained(state: GameState, general: GeneralInstance, suit
     if (!hasSkill(general, 'zuoci_jie_xinsheng') || general.yihunSuit !== suit) return
     const picks = xinshengPicks(state, general)
     if (picks.length === 0) return
-    const options = picks.map(p => ({ action: p.skillId, label: `${p.generalName}·${p.skillName}` }))
+    // desc：三选一的技能来自从未登场的武将，不写原文就只能凭名字赌
+    const options = picks.map(p => ({
+        action: p.skillId,
+        label: `${p.generalName}·${p.skillName}`,
+        desc: getSkillDefById(p.skillId)?.description ?? '',
+    }))
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
@@ -1087,7 +1092,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dingfeng_xing_dangch
     const name = ctx.dangchenCardName as string
     if (ctx.dangchenIsSlash) {
         addLog(state, `【${getGeneralName(general)}】【荡尘】此【杀】对【${getGeneralName(target)}】额外结算一次`)
-        deps.useVirtualSlash(state, general, idx, { label: '（荡尘）' })
+        // 额外结算是同一张【杀】的重结算，不该再占一次距离/次数
+        deps.useVirtualSlash(state, general, idx, { label: '（荡尘）', noRange: true, noLimit: true })
         return
     }
     addLog(state, `【${getGeneralName(general)}】【荡尘】${name}对【${getGeneralName(target)}】额外结算一次`)

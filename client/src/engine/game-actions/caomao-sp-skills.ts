@@ -24,6 +24,10 @@ import { currentPhaseKey, hasSkill, indexOfGeneral, lowValueCard, recoverHp } fr
 import { drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathBeforeDiscardHook } from './dying-hooks'
+import {
+    applyFangzhuDiscardIds, applyFangzhuDrawFlip, fangzhuChoiceOptions, fangzhuDiscardPlayable,
+    fangzhuLostOf, pushFangzhuDiscardPick, resolveFangzhuDiscardPick,
+} from './fangzhu'
 
 export interface CaomaoSpDeps {
     /** 翻面（含法恩 / 酒诗③等连带效果），由 index.ts 注入 */
@@ -106,8 +110,9 @@ function areaCardIds(general: GeneralInstance): Set<string> {
 const gainBaseline = new WeakMap<GameState, Map<number, Set<string>>>()
 
 /**
- * ①1：获得一张牌后 +1。由 syncCardState（每个动作结算后）调用，
+ * ①1：获得牌后 +1。由 syncCardState（每个动作结算后）调用，
  * 覆盖摸牌 / 获得 / 判定区回手 / 装备替换等全部入口。
+ * 一次动作里拿到多少张都只算「获得一次」，只 +1 个“决”。
  */
 export function syncQianlongCardGains(state: GameState): void {
     // 场上没有潜龙就不必每题动作都拍一遍快照（与典财 / 定品同一做法）
@@ -127,7 +132,8 @@ export function syncQianlongCardGains(state: GameState): void {
         if (!before) continue
         let gained = 0
         for (const id of ids) if (!before.has(id)) gained++
-        if (gained > 0) addJue(state, general, gained, `获得${gained}张牌`)
+        // 「获得牌后」是触发一次：一次拿到多张只 +1
+        if (gained > 0) addJue(state, general, 1, `获得${gained}张牌`)
     }
 }
 
@@ -261,14 +267,15 @@ export function maybeFangzhuAfterDamage(state: GameState, target: GeneralInstanc
         .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, target))
         .map(({ i }) => i)
     if (candidates.length === 0) return
-    const lost = Math.max(0, target.maxHp - target.hp)
+    const lost = fangzhuLostOf(target)
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
         context: {
             skillId: 'caopi_jie_fangzhu',
             skillName: '放逐',
-            description: `令一名其他角色选择：摸${lost}张牌并翻面 / 弃置${lost}张牌并失去1点体力`,
+            // 不写死张数：这条询问入队早于濒死判定，作答时 X 可能已被救援改小
+            description: '令一名其他角色选择：摸X张牌并翻面 / 弃置X张牌并失去1点体力（X为你已损失的体力值）',
             caopi_jie_fangzhu_stage: 'owner',
             caopi_jie_fangzhu_lost: lost,
             candidateIndices: candidates,
@@ -277,47 +284,79 @@ export function maybeFangzhuAfterDamage(state: GameState, target: GeneralInstanc
     addLog(state, `【${getGeneralName(target)}】可发动【放逐】`)
 }
 
+/** 第二段：把「你选哪一项」交给被放逐者本人（X 用作答时现算的值） */
+function pushFangzhuChoice(
+    state: GameState,
+    owner: GeneralInstance,
+    victimIndex: number,
+    lost: number,
+): void {
+    const victim = state.generals[victimIndex]
+    if (!victim) return
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: victimIndex,
+        context: {
+            skillId: 'caopi_jie_fangzhu',
+            skillName: '放逐',
+            description: `【${getGeneralName(owner)}】对你发动【放逐】：选择一项`,
+            // 选项按目标牌数裁剪：牌不够 X 时不给「弃置 X 张牌」（见 fangzhu.ts）
+            options: fangzhuChoiceOptions(victim, lost),
+            caopi_jie_fangzhu_stage: 'choice',
+            caopi_jie_fangzhu_lost: lost,
+            caopi_jie_fangzhu_ownerIndex: indexOfGeneral(state, owner),
+        },
+    })
+    addLog(state, `【${getGeneralName(owner)}】【放逐】选择【${getGeneralName(victim)}】`)
+}
+
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_fangzhu', ((state, general, pending, data) => {
     const ctx = ctxOf(pending)
     const action = data.action as string | undefined
+    // 兜底：伤害结算的 afterHp 入队后、回答之前已经阵亡的，不能再发动（handleDeath 也会撤掉这条询问）
+    if (!general.alive) { state.pendingResponseQueue.shift(); return }
     if (ctx.caopi_jie_fangzhu_stage === 'choice') {
         // 被放逐的角色二选一：摸X张牌并翻面 / 弃X张牌并失去1点体力
         state.pendingResponseQueue.shift()
         const lost = Math.max(0, (ctx.caopi_jie_fangzhu_lost as number) ?? 0)
         const ownerIndex = (ctx.caopi_jie_fangzhu_ownerIndex as number) ?? -1
         const owner = state.generals[ownerIndex]
-        if (action === 'discard') {
-            let dropped = 0
-            for (let i = 0; i < lost; i++) {
-                const card = lowValueCard(general)
-                if (!card) break
-                const removed = removeCardFromHandOrEquip(state, general, card.id)
-                if ('error' in removed) break
-                dropped++
+        if (action === 'discard' && fangzhuDiscardPlayable(general, lost)) {
+            // 弃哪几张由玩家自己点（原先是引擎按价值自动代选）
+            if (lost > 0) {
+                pushFangzhuDiscardPick(state, general, lost, 'caopi_jie_fangzhu', '放逐')
+                return
             }
-            addLog(state, `【${getGeneralName(general)}】【放逐】弃置${dropped}张牌并失去1点体力`)
-            loseHp(state, general, 1)
+            applyFangzhuDiscardIds(state, general, [])
             return
         }
-        const drawn = drawForGeneral(state, general, lost)
-        general.hand.push(...drawn)
-        addLog(state, `【${getGeneralName(general)}】【放逐】摸${drawn.length}张牌并翻面（来自【${owner ? getGeneralName(owner) : '放逐'}】）`)
-        deps.flipGeneral(state, general, '（放逐）')
+        applyFangzhuDrawFlip(state, general, lost, deps.flipGeneral, owner ? getGeneralName(owner) : undefined)
         return
     }
     state.pendingResponseQueue.shift()
     if (action === 'decline' || action === undefined) return
     const candidates = (ctx.candidateIndices as number[]) ?? []
     if (candidates.length === 0) return
+    // X 在作答时现算（见 fangzhu.ts）：入队时算的那份可能停在「还躺在 0 血、等桃」的瞬间
+    const lost = fangzhuLostOf(general)
+    // 确认询问上已经点好目标（activation-preselect）：直接进二选一，不再追问一次目标
+    const preset = [
+        ...((data.targetIndices as number[] | undefined) ?? []),
+        ...(typeof data.targetIndex === 'number' ? [data.targetIndex] : []),
+    ].find((i) => candidates.includes(i))
+    if (preset !== undefined) {
+        pushFangzhuChoice(state, general, preset, lost)
+        return
+    }
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
             skillId: 'caopi_jie_fangzhu',
             skillName: '放逐',
-            description: '选择一名其他角色，其选择：摸X张牌并翻面 / 弃置X张牌并失去1点体力',
+            description: `选择一名其他角色，其选择：摸${lost}张牌并翻面 / 弃置${lost}张牌并失去1点体力`,
             candidateIndices: candidates,
-            caopi_jie_fangzhu_lost: ctx.caopi_jie_fangzhu_lost,
+            caopi_jie_fangzhu_lost: lost,
         },
     })
 }) as ResponseHandler)
@@ -331,26 +370,15 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caopi_jie_fangzhu', ((s
     }
     const victim = state.generals[chosenIdx]
     if (!victim?.alive) return { error: '目标已阵亡' }
-    const lost = Math.max(0, (ctx.caopi_jie_fangzhu_lost as number) ?? 0)
+    const lost = fangzhuLostOf(general)
     state.pendingResponseQueue.shift()
-    state.pendingResponseQueue.unshift({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: chosenIdx,
-        context: {
-            skillId: 'caopi_jie_fangzhu',
-            skillName: '放逐',
-            description: `【${getGeneralName(general)}】对你发动【放逐】：选择一项`,
-            options: [
-                { action: 'draw', label: `摸${lost}张牌并翻面` },
-                { action: 'discard', label: `弃置${lost}张牌并失去1点体力` },
-            ],
-            caopi_jie_fangzhu_stage: 'choice',
-            caopi_jie_fangzhu_lost: lost,
-            caopi_jie_fangzhu_ownerIndex: indexOfGeneral(state, general),
-        },
-    })
-    addLog(state, `【${getGeneralName(general)}】【放逐】选择【${getGeneralName(victim)}】`)
+    pushFangzhuChoice(state, general, chosenIdx, lost)
 }) as ResponseHandler)
+
+// 选项②「弃X张牌」：由被放逐者自己挑弃哪几张
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caopi_jie_fangzhu_discard', ((
+    state, general, pending, data,
+) => resolveFangzhuDiscardPick(state, general, pending, data)) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
 // 界曹丕 · 行殇
@@ -382,7 +410,7 @@ export function maybeCaopiXingshangOnDeath(state: GameState, dying: GeneralInsta
                 skillName: '行殇',
                 description: `【${getGeneralName(dying)}】阵亡：选择一项`,
                 options,
-                xingshangTargetIndex: indexOfGeneral(state, dying),
+                caopi_jie_xingshang_targetIndex: indexOfGeneral(state, dying),
                 // 阵亡流程在询问排进队列后就把牌推进弃牌堆，这里记下 id 供结算时找回来
                 caopi_jie_xingshang_cardIds: deadAreaCards(dying).map(c => c.id),
             },
@@ -401,7 +429,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_xingshang'
         return
     }
     if (action !== 'take') return
-    const dying = state.generals[(ctx.xingshangTargetIndex as number) ?? -1]
+    const dying = state.generals[(ctx.caopi_jie_xingshang_targetIndex as number) ?? -1]
     if (!dying) return
     const ids = (ctx.caopi_jie_xingshang_cardIds as string[] | undefined)
         ?? deadAreaCards(dying).map(c => c.id)

@@ -123,7 +123,7 @@ function pushPindianPick(state: GameState): void {
     }
     const oppPool = pindianPoolOf(state, opponent)
     if (oppPool.length === 0) {
-        if (pin.firstCard) resolvePindian(state, pin.firstCard, undefined)
+        if (pin.sunqian_shuomeng_firstCard) resolvePindian(state, pin.sunqian_shuomeng_firstCard, undefined)
         else state.pindian = undefined
         return
     }
@@ -189,7 +189,7 @@ function continuePindianStart(state: GameState): void {
     if (hasSkill(initiator, 'qinmi_tianbian') && state.deck.length > 0) {
         const tbCard = state.deck.shift()!
         pin.stage = 'opponent'
-        pin.firstCard = tbCard
+        pin.sunqian_shuomeng_firstCard = tbCard
         addLog(state, `【${getGeneralName(initiator)}】发动【天辩】，以牌堆顶的${cardFullName(tbCard)}拼点`)
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_PICK_CARD,
@@ -255,7 +255,7 @@ export function pindianStartWithCard(
     state.pindian = {
         initiatorIndex: indexOfGeneral(state, initiator),
         opponentIndex: indexOfGeneral(state, opponent),
-        skillId, skillName, stage: 'opponent', firstCard: initiatorCard,
+        skillId, skillName, stage: 'opponent', sunqian_shuomeng_firstCard: initiatorCard,
         extra: { pindianStartTail: true },
     }
     continuePindianStart(state)
@@ -347,7 +347,10 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         const yjWinner = won ? initiator : opponent
         const yjLoser = won ? opponent : initiator
         if (yjWinner.alive && yjLoser.alive) {
-            const yjRes = deps.useVirtualSlash(state, yjWinner, state.generals.indexOf(yjLoser), { label: '诱进' })
+            const yjRes = deps.useVirtualSlash(state, yjWinner, state.generals.indexOf(yjLoser), {
+                // 原文「对没赢的角色使用」：无距离限制且不计入次数
+                noRange: true, noLimit: true, label: '诱进',
+            })
             if (yjRes && 'error' in yjRes) {
                 addLog(state, `【诱进】视为使用【杀】未成立：${yjRes.error}`)
             } else {
@@ -392,13 +395,15 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
             break
         }
         case 'diaochan_sp_sizhi': {
-            // 死志（SP貂蝉）：赢且拼点牌为红色才结束；否则摸两张再拼（重复由选目标询问接管）。
-            // 没赢次数记在本回合，结束阶段由 turn-end-phase 结算失去体力。
-            const szRedWin = won && (initiatorCard.suit === CardSuit.HEART || initiatorCard.suit === CardSuit.DIAMOND)
+            // 死志（SP貂蝉）：赢的拼点牌为红色才结束；否则摸两张再拼（重复由选目标询问接管）。
+            // 「赢的拼点牌」看的是赢家那张牌——貂蝉没赢时就是对方亮出的牌，不能只看貂蝉自己的。
+            const szWinCard = won ? initiatorCard : opponentCard
+            const szWinCardRed = !!szWinCard
+                && (szWinCard.suit === CardSuit.HEART || szWinCard.suit === CardSuit.DIAMOND)
             initiator.sizhiTurn = state.turnSerial
             if (!won) initiator.sizhiFailCount = (initiator.sizhiFailCount ?? 0) + 1
-            if (szRedWin) {
-                addLog(state, `【${getGeneralName(initiator)}】【死志】拼点赢且拼点牌为红色，本次流程结束`)
+            if (szWinCardRed) {
+                addLog(state, `【${getGeneralName(initiator)}】【死志】赢的拼点牌为红色（${getGeneralName(won ? initiator : opponent)}的${cardFullName(szWinCard)}），本次流程结束`)
                 break
             }
             const szSelfIdx = state.generals.indexOf(initiator)
@@ -473,7 +478,7 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
                 if (candidates.length > 0) {
                     askChooseTarget(state, initiator, 'xunyu_quhu_damage', '驱虎',
                         `令【${getGeneralName(opponent)}】对一名角色造成1点伤害`, candidates,
-                        { quhuOpponentIndex: pin.opponentIndex })
+                        { xunyu_quhu_opponentIndex: pin.opponentIndex })
                 } else {
                     addLog(state, `【${getGeneralName(opponent)}】攻击范围内没有可选角色，【驱虎】未造成伤害`)
                 }
@@ -559,7 +564,10 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
             const mtLoser = won ? opponent : initiator
             if (mtWinner.alive && mtLoser.alive) {
                 addLog(state, `【${getGeneralName(mtWinner)}】【密图】拼点赢，视为对【${getGeneralName(mtLoser)}】使用一张【杀】`)
-                deps.useVirtualSlash(state, mtWinner, indexOfGeneral(state, mtLoser), { label: '（密图）' })
+                deps.useVirtualSlash(state, mtWinner, indexOfGeneral(state, mtLoser), {
+                    // 原文「对没赢的角色使用」：无距离限制且不计入次数
+                    noRange: true, noLimit: true, label: '（密图）',
+                })
             }
             deps.continueMitu?.(state)
             break
@@ -568,11 +576,11 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         case 'liuxie_mizhao': {
             if (won) {
                 addLog(state, `【${getGeneralName(initiator)}】【密诏】拼点赢，视为对【${getGeneralName(opponent)}】使用一张【杀】`)
-                // 密诏是交出全部手牌换来的效果杀，按无距离限制处理，避免拼点赢了却因距离空过
-                deps.useVirtualSlash(state, initiator, pin.opponentIndex, { noRange: true, label: '（密诏）' })
+                // 密诏是交出全部手牌换来的效果杀：原文点名目标，无距离限制且不计入次数
+                deps.useVirtualSlash(state, initiator, pin.opponentIndex, { noRange: true, noLimit: true, label: '（密诏）' })
             } else {
                 addLog(state, `【${getGeneralName(opponent)}】【密诏】拼点赢，视为对【${getGeneralName(initiator)}】使用一张【杀】`)
-                deps.useVirtualSlash(state, opponent, pin.initiatorIndex, { noRange: true, label: '（密诏）' })
+                deps.useVirtualSlash(state, opponent, pin.initiatorIndex, { noRange: true, noLimit: true, label: '（密诏）' })
             }
             break
         }
@@ -580,6 +588,19 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
             if (won) {
                 const got = deps.gainRandomCardFrom(state, initiator, opponent)
                 if (got) addLog(state, `【${getGeneralName(initiator)}】【烈刃】获得【${getGeneralName(opponent)}】一张牌`)
+            } else if (opponentCard) {
+                // 没赢：与其交换拼点的牌。两张牌在比较前已进弃牌堆，这里取回后各自交到对方手里。
+                const ocIdx = state.discard.indexOf(opponentCard)
+                if (ocIdx >= 0) {
+                    state.discard.splice(ocIdx, 1)
+                    initiator.hand.push(opponentCard)
+                }
+                const icIdx = state.discard.indexOf(initiatorCard)
+                if (icIdx >= 0 && opponent.alive) {
+                    state.discard.splice(icIdx, 1)
+                    opponent.hand.push(initiatorCard)
+                }
+                addLog(state, `【${getGeneralName(initiator)}】【烈刃】拼点没赢，与其交换拼点的牌`)
             }
             break
         }
@@ -634,7 +655,10 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
                     initiator.hand.push(opponentCard)
                     addLog(state, `【${getGeneralName(initiator)}】【惴恐】拼点没赢：获得【${getGeneralName(opponent)}】拼点的牌（${cardFullName(opponentCard)}）`)
                 }
-                deps.useVirtualSlash(state, opponent, pin.initiatorIndex, { noRange: true, label: '（惴恐）' })
+                deps.useVirtualSlash(state, opponent, pin.initiatorIndex, {
+                    // 原文「其视为对你使用一张【杀】」：无距离限制且不计入次数
+                    noRange: true, noLimit: true, label: '（惴恐）',
+                })
             }
             break
         }

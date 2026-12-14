@@ -82,6 +82,27 @@ export function buildMatch(humanIds: string[], aiIds: string[], seed = 7): GameS
     return state
 }
 
+/** 强制阵容的陪练池：互相之间与目标武将都不重复，够凑 1 名目标 + 2 名队友 + 3 名对手 */
+const FORCED_BENCH = ['liubei', 'zhangfei', 'zhenji', 'sunquan', 'caocao', 'guojia', 'machao', 'huatuo', 'xiahoudun']
+
+/**
+ * 点将夹具：目标武将只在暖方出现，冷方取另一组陪练。
+ *
+ * 以前探针与 `_audit --generals` 都把同一套三名武将塞进双方（场上出现同一个武将），
+ * 于是双 SP鲁肃【盟谟】互顶、双刘禅互放权这类镜像死循环会被记成「技能 bug」。
+ * 真实对局里 `localPickGeneral` 已经拒绝重复选将，夹具必须守同一条口径。
+ */
+export function forcedLineup(generalId: string, seat: 'commander' | 'flank' = 'commander'): { warm: string[]; cool: string[] } {
+    const pool = FORCED_BENCH.filter((id) => id !== generalId)
+    const mates = pool.slice(0, 2)
+    const foes = pool.slice(2, 5)
+    if (!getGeneralById(generalId) || mates.length !== 2 || foes.length !== 3) {
+        throw new Error(`强制阵容缺少武将：${generalId}`)
+    }
+    const warm = seat === 'commander' ? [generalId, mates[0], mates[1]] : [mates[0], generalId, mates[1]]
+    return { warm, cool: [...foes] }
+}
+
 /** 找出当前挂在队列里的某个技能询问 */
 export const findPending = (state: any, skillId: string) =>
     state.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === skillId)

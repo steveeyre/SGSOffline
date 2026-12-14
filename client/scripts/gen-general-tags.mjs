@@ -24,8 +24,6 @@ const args = new Map(process.argv.slice(2).map((arg) => {
     return [key, rest.join('=')]
 }))
 const strict = args.has('strict')
-/** 三池 52 行重估完成后，用 `--all-pools` 一次性放开到四池并集（默认仍只生成乱斗池） */
-const allPools = args.has('all-pools')
 const xlsxPath = resolve(repoDir, args.get('xlsx') ?? join('docs', '武将标签', 'generals-tags.xlsx'))
 const outPath = resolve(clientDir, args.get('out') ?? join('src', 'engine', 'general-tags.ts'))
 
@@ -185,12 +183,9 @@ if (extra.length > 0) {
     fail(`有 ${extra.length} 行标签既不在乱斗池、也不在统率三军的三张将池里：${extra.map((item) => `${item.name}(${item.id})`).join(' ')}`)
 }
 
-// 表已覆盖四张将池，但引擎标签层仍只接乱斗池：
-// 统率三军三池的 52 行十维是「同源变体的已登记向量」，没有按本体重估（如标张飞的向量取自界张飞，
-// 首抓评分 72.81 会压过郭嘉 71.94），直接接入会改掉 3v3 的抓将判据。
-// 等这 52 行重估后再把下面这行删掉，`_position-check` 的覆盖断言同步改成四池并集。
-const scored = allPools ? generals : generals.filter((item) => BRAWL_POOL_IDS.includes(item.id))
-const dormant = generals.length - scored.length
+// 三池 52 行已按本体重估（F-326），冷主帅 O 权重改负（-4，主帅够不到人、纯输出是负资产），
+// 四池并集全部写进代码，只有一套口径。
+const scored = generals
 
 const stale = SLOT_KEYS
     .map(([, key, label], index) => ({ key, label, ...staleColumns[index] }))
@@ -234,7 +229,7 @@ lines.push('export const TAG_SLOT_LABELS: Readonly<Record<TagSlot, string>> = {'
 for (const [, key, label] of SLOT_KEYS) lines.push(`    ${key}: '${label}',`)
 lines.push('}')
 lines.push('')
-lines.push(`/** 乱斗池 ${scored.length} 名武将的十维向量，键为武将 id（表里另有 ${dormant} 行三池数据，暂不接入评分） */`)
+lines.push(`/** 四池并集（乱斗池 + 统率三军三池）${scored.length} 名武将的十维向量，键为武将 id */`)
 lines.push('export const GENERAL_TAGS: Readonly<Record<string, TagVector>> = {')
 for (const item of scored) {
     lines.push(`    ${item.id}: [${item.vector.map(fmt).join(', ')}], // ${item.name}`)
@@ -257,4 +252,4 @@ lines.push('')
 
 writeFileSync(outPath, `${lines.join('\n')}\n`, 'utf8')
 console.log(`已生成 ${outPath}`)
-console.log(`  武将 ${scored.length} 名 / 位置 ${SLOT_KEYS.length} 个（源表 ${xlsxPath}，表内另有 ${dormant} 行三池数据未接入）`)
+console.log(`  武将 ${scored.length} 名 / 位置 ${SLOT_KEYS.length} 个（源表 ${xlsxPath}）`)

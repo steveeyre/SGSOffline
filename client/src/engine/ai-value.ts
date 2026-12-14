@@ -7,6 +7,7 @@
  */
 import { BasicCardName, Card, EquipSlot, Faction, GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
 import { DECK_SIZE } from './deck-meta'
+import { PUBLIC_VALUE_FEATURES, publicValueFeatures } from './ai-value-public'
 
 export const VALUE_FEATURES = [
     'bias',
@@ -23,6 +24,13 @@ export const VALUE_FEATURES = [
     'low_hp_diff',
     'commander_armor',
     'deck_remaining',
+    // 2026-12-11 新增三档：都在量现在没人量的东西，权重先置 0（不改变任何决策）
+    'discard_pressure_gap',
+    'weakest_hp_gap',
+    'armor_gap',
+    // 2026-12-12 A 第 2 步：公开信息扩展包（后验关键牌 / 威胁分级 / 剩余行动数 / 技能价值），
+    // 定义在 ai-value-public.ts，权重同样先置 0
+    ...PUBLIC_VALUE_FEATURES,
 ] as const
 
 /**
@@ -37,9 +45,40 @@ export const VALUE_FEATURES = [
  * 本次改动只影响 value_prior（默认关闭）与训练记录，不改变默认对局行为。
  */
 export const VALUE_WEIGHTS: readonly number[] = [
-    0.3354, 2.2345, 0, 0.7002, 0.8138, 0.05, 0.05, 0.1219,
-    3.3427, 0, 0, -0.0043,
+    -0.1172, 2.7265, 0.5959, 0,
+    1.6404, 1.2894, 0.1491, -0.1927,
+    2.5518, 0, 0, 0.0788,
+    // 三个新维度先置 0：没经过 `value:promote` 两道门之前不许改行为
+    0, 0, 0,
+    // 19 维公开信息扩展包（ai-value-public.ts）同样先置 0：只算特征，不改行为
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0,
 ]
+
+/**
+ * 回灌守门用的「候选权重」槽位，按阵营分开（P6）。
+ *
+ * 为什么按阵营而不是一个全局变量：成对 A/B 是**同一进程里连续跑两臂**，全局覆盖会让两侧都用候选权重，
+ * 测出来的差异就只剩噪声。这里只允许给某一方挂候选权重，另一方仍读默认值。
+ * 默认（没人调用 setter）时两槽都是 null，`valueOf` 的行为与改动前逐位一致。
+ */
+const candidateByFaction = new Map<string, readonly number[] | null>()
+
+/** 给指定阵营挂/摘候选权重；长度不符直接拒绝（宁可不动，也不能让半截权重悄悄生效） */
+export function setCandidateValueWeights(faction: string | null, weights: readonly number[] | null): boolean {
+    if (weights && weights.length !== VALUE_WEIGHTS.length) return false
+    if (!faction) {
+        candidateByFaction.clear()
+        return true
+    }
+    candidateByFaction.set(faction, weights)
+    return true
+}
+
+/** 该阵营当前生效的叶评估权重：候选优先，未挂则用 `VALUE_WEIGHTS` */
+export function valueWeightsFor(faction: string | undefined): readonly number[] {
+    return (faction ? candidateByFaction.get(faction) : null) ?? VALUE_WEIGHTS
+}
 
 function clampUnit(value: number): number {
     return Math.max(-1, Math.min(1, value))
@@ -66,6 +105,15 @@ export function valueFeatures(state: GameState, faction: Faction): number[] {
     /** 主帅有甲 +1 / 无甲 -1；没有主帅（已阵亡）记 0 */
     let myCommanderArmor = 0
     let foeCommanderArmor = 0
+    /** 下一回合弃牌阶段会被迫弃掉的张数（手牌数 − 体力值，正部）；双方相加 */
+    let myPressure = 0
+    let foePressure = 0
+    /** 甲数：与武器不同，它是「挨打时能不能扛住」，不该和装备总数混在一起 */
+    let myArmor = 0
+    let foeArmor = 0
+    /** 最弱存活角色的体力：先掉人的一方往往在这里先塌 */
+    let myWeakestHp: number | null = null
+    let foeWeakestHp: number | null = null
     for (const g of state.generals) {
         if (!g.alive) continue
         const mine = g.faction === faction
@@ -74,9 +122,15 @@ export function valueFeatures(state: GameState, faction: Faction): number[] {
         if (mine) {
             myMaxHp += g.maxHp
             if (g.hp <= 1) myLowHp++
+            myWeakestHp = myWeakestHp === null ? g.hp : Math.min(myWeakestHp, g.hp)
+            myPressure += Math.max(0, g.hand.length - Math.max(0, g.hp))
+            if (g.equip.armor) myArmor++
         } else {
             foeMaxHp += g.maxHp
             if (g.hp <= 1) foeLowHp++
+            foeWeakestHp = foeWeakestHp === null ? g.hp : Math.min(foeWeakestHp, g.hp)
+            foePressure += Math.max(0, g.hand.length - Math.max(0, g.hp))
+            if (g.equip.armor) foeArmor++
         }
         if (g.seatRole === SeatRole.COMMANDER) {
             const armor = g.equip.armor ? 1 : -1
@@ -119,6 +173,14 @@ export function valueFeatures(state: GameState, faction: Faction): number[] {
         clampUnit((myCommanderArmor - foeCommanderArmor) / 2),
         // 牌堆余量：残局价值与开局价值不能用同一把尺子
         clampUnit(1 - state.deck.length / DECK_SIZE),
+        // 弃牌压力差：手牌多不等于资源多，超出体力上限的那部分下回合就要丢掉
+        clampUnit((foePressure - myPressure) / 4),
+        // 最弱角色体力差：谁先掉人，hp_diff / low_hp_diff 都看不出来
+        clampUnit(((myWeakestHp ?? 0) - (foeWeakestHp ?? 0)) / 3),
+        // 甲数差：防具是「受伤前的最后一道」
+        clampUnit((myArmor - foeArmor) / 4),
+        // 公开信息扩展包（后验关键牌 / 威胁分级 / 剩余行动数 / 技能价值），顺序见 PUBLIC_VALUE_FEATURES
+        ...publicValueFeatures(state, faction),
     ]
 }
 
@@ -126,18 +188,143 @@ export function logistic(z: number): number {
     return 1 / (1 + Math.exp(-z))
 }
 
+/**
+ * 拟合时必须保持非负的维度下标：这些是「我方 − 敌方」的差分特征，语义上越大越好。
+ * 允许它们转负只会拟合出伪相关（12-08 出现过「主帅有甲更容易输」）。
+ * 放在这里当唯一事实源，`_value-calibrate` / `_value-train` 都读它，避免两份清单漂移。
+ */
+export const NON_NEGATIVE_VALUE_DIMS: readonly number[] = VALUE_FEATURES
+    .map((name, index) => ({ name, index }))
+    .filter(({ name }) => ([
+        'alive_diff', 'hp_diff', 'commander_hp_diff', 'hand_diff', 'equip_diff', 'delayed_diff',
+        'hp_ratio_diff', 'low_hp_diff', 'commander_armor',
+        'weakest_hp_gap', 'armor_gap', 'discard_pressure_gap',
+        // 公开信息扩展包里语义明确「我方−敌方、越大越好」的那几维
+        'threat_sum_gap', 'threat_max_gap', 'actions_left_gap',
+        'our_slash_supply', 'our_dodge_supply', 'our_peach_supply', 'our_negate_supply',
+        'attack_range_gap', 'armor_on_wounded_gap', 'hand_per_hp_gap',
+        'skill_value_gap', 'foe_hand_deficit',
+    ]).includes(name))
+    .map(({ index }) => index)
+
+/**
+ * 动作条件特征：12 维局面特征看不到「这一步做了什么」。
+ *
+ * 局面特征只看结果状态，所以「用一张桃换两点伤害」与「用一张杀换两点伤害」在特征里完全一样；
+ * 决策余量的中位分差又有 39 分，先验根本插不上手（见 `docs/design/ai-strength-roadmap.md` 的 P2 第二轮）。
+ * 这 6 维补的是动作本身的代价与转化率，全部只用公开信息：
+ *   - `key_cost`：我方手牌里消失的关键牌（桃/闪/酒/无懈）× 张数；
+ *   - `junk_cost`：消失的其余手牌张数（废牌换收益是正收益）；
+ *   - `enemy_key_loss`：敌方手牌减少中属于关键牌的张数（拆/顺夺走防守牌的价值）；
+ *   - `targets`：本次指定的目标数（群体牌 vs 单体牌）；
+ *   - `raw_damage`：对敌造成体力净减（不 clamp，补 hp_diff 被截断的那截）；
+ *   - `overkill`：超出目标剩余体力的伤害（打 1 血目标却灌 3 点伤害是浪费）。
+ *
+ * 权重默认全 0 —— 不影响任何现有决策；训练见 `_value-train.ts --action`。
+ */
+export const ACTION_FEATURES = [
+    'key_cost',
+    'junk_cost',
+    'enemy_key_loss',
+    'targets',
+    'raw_damage',
+    'overkill',
+] as const
+
+export const ACTION_WEIGHTS: readonly number[] = [0, 0, 0, 0, 0, 0]
+
+/** 防御/救命牌：它们离开手牌的代价远高于同数量的普通牌 */
+const KEY_CARD_NAMES = new Set<string>([
+    BasicCardName.DODGE,
+    BasicCardName.PEACH,
+    BasicCardName.WINE,
+    TrickCardName.NEGATE,
+])
+
+export interface ActionSnapshot {
+    hands: string[][]
+    hp: number[]
+}
+
+/** 动作前的轻量快照：只存手牌牌名与体力，够算 6 维动作特征，不克隆整个局面 */
+export function actionSnapshot(state: GameState): ActionSnapshot {
+    return {
+        hands: state.generals.map((g) => g.hand.map((c) => String(c.name))),
+        hp: state.generals.map((g) => g.hp),
+    }
+}
+
+/**
+ * 由动作前后的快照算 6 维动作特征。`actorIndex` 是执行动作的武将下标；
+ * `targetIndices` 是本次指定的目标（可为空）。
+ */
+export function actionFeaturesOf(
+    before: ActionSnapshot,
+    after: ActionSnapshot,
+    actorIndex: number,
+    targetIndices: readonly number[] = [],
+): number[] {
+    let keyCost = 0
+    let junkCost = 0
+    let enemyKeyLoss = 0
+    let rawDamage = 0
+    let overkill = 0
+    const hand = (snap: ActionSnapshot, index: number) => snap.hands[index] ?? []
+    for (let i = 0; i < before.hands.length; i++) {
+        const lost = hand(before, i).filter((name) => !hand(after, i).includes(name))
+        if (i === actorIndex) {
+            for (const name of lost) {
+                if (KEY_CARD_NAMES.has(name)) keyCost += 1
+                else junkCost += 1
+            }
+        } else if (targetIndices.includes(i)) {
+            enemyKeyLoss += lost.filter((name) => KEY_CARD_NAMES.has(name)).length
+        }
+        const dealt = (before.hp[i] ?? 0) - (after.hp[i] ?? 0)
+        if (dealt > 0 && targetIndices.includes(i)) {
+            rawDamage += dealt
+            const left = Math.max(0, before.hp[i] ?? 0)
+            if (dealt > left) overkill += dealt - left
+        }
+    }
+    return [
+        clampUnit(keyCost / 3),
+        clampUnit(junkCost / 4),
+        clampUnit(enemyKeyLoss / 3),
+        clampUnit(targetIndices.length / 3),
+        clampUnit(rawDamage / 6),
+        clampUnit(overkill / 3),
+    ]
+}
+
+/** 动作特征对胜率的线性修正（logit 尺度，与 12 维局面特征同一量纲） */
+export function actionLogit(features: readonly number[], weights: readonly number[] = ACTION_WEIGHTS): number {
+    let z = 0
+    for (let i = 0; i < features.length && i < weights.length; i++) z += features[i] * weights[i]
+    return z
+}
+
 /** faction 最终获胜的概率估计（0..1） */
 export function valueOf(
     state: GameState,
     faction: Faction,
-    weights: readonly number[] = VALUE_WEIGHTS,
+    weights: readonly number[] = valueWeightsFor(faction),
+): number {
+    return logistic(valueLogit(state, faction, weights))
+}
+
+/** 与 valueOf 同一模型的对数几率；动作条件修正要加在这一层，不能直接加到概率上 */
+export function valueLogit(
+    state: GameState,
+    faction: Faction,
+    weights: readonly number[] = valueWeightsFor(faction),
 ): number {
     const features = valueFeatures(state, faction)
     let z = 0
     for (let i = 0; i < features.length && i < weights.length; i++) {
         z += features[i] * weights[i]
     }
-    return logistic(z)
+    return z
 }
 
 // ─────────────────────────────────────────────────────────────

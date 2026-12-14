@@ -263,7 +263,10 @@ const respondSunjianShanPingtao: ResponseHandler = (state, general, pending, dat
     if (!owner?.alive) return
     const action = data.action as string | undefined
     if (action === 'slash') {
-        deps.useVirtualSlash(state, owner, state.generals.indexOf(general), { label: '【平讨】' })
+        deps.useVirtualSlash(state, owner, state.generals.indexOf(general), {
+            // 原文「你视为对其使用一张【杀】」：无距离限制且不计入次数
+            noRange: true, noLimit: true, label: '【平讨】',
+        })
         return
     }
     if (action !== 'give') return
@@ -300,50 +303,59 @@ export function maybeSunjianShanJuelie(
     askSkill(state, general, 'sunjian_shan_juelie', '绝烈',
         `弃置至多${x}张牌，令目标角色共弃置等量牌；若你的体力值或手牌数最小，此【杀】伤害+1`,
         {
-            juelieCardId: card.id,
-            juelieMax: x,
-            juelieTargetIndices: alive.map(t => state.generals.indexOf(t)),
+            sunjian_shan_juelie_cardId: card.id,
+            sunjian_shan_juelie_max: x,
+            sunjian_shan_juelie_targetIndices: alive.map(t => state.generals.indexOf(t)),
         })
 }
 
 const ctxOf = (pending: unknown): Record<string, unknown> =>
     (pending as { context: Record<string, unknown> }).context
 
-const confirmSunjianShanJuelie: ResponseHandler = (state, general, pending) => {
+const confirmSunjianShanJuelie: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
-    const max = (ctx.juelieMax as number | undefined) ?? 0
+    const max = (ctx.sunjian_shan_juelie_max as number | undefined) ?? 0
     const ids = [
         ...general.hand.map(c => c.id),
         ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
     ]
     if (max <= 0 || ids.length === 0) return
+    // 「是否发动」上已经点好要弃的牌：直接结算，不再弹一次选牌
+    const prePicked = ((data?.cardIds as string[] | undefined) ?? []).filter(id => ids.includes(id))
+    if (prePicked.length > 0) {
+        applySunjianShanJuelie(state, general, ctx, prePicked.slice(0, max))
+        return
+    }
     deps.askPickCard(state, general, 'sunjian_shan_juelie_pick', '绝烈',
         `弃置至多${max}张牌`, {
             count: max,
             mode: 'discard',
             candidateCardIds: ids,
             extra: {
-                juelieCardId: ctx.juelieCardId,
-                juelieMax: max,
-                juelieTargetIndices: ctx.juelieTargetIndices,
+                sunjian_shan_juelie_cardId: ctx.sunjian_shan_juelie_cardId,
+                sunjian_shan_juelie_max: max,
+                sunjian_shan_juelie_targetIndices: ctx.sunjian_shan_juelie_targetIndices,
             },
         })
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunjian_shan_juelie', confirmSunjianShanJuelie)
 
-const pickSunjianShanJuelie: ResponseHandler = (state, general, pending, data) => {
-    const ctx = ctxOf(pending)
-    state.pendingResponseQueue.shift()
-    const max = (ctx.juelieMax as number | undefined) ?? 0
-    const ids = (data.cardIds ?? []) as string[]
+/** 绝烈：弃自己的牌、令目标共弃等量牌，并按体力/手牌是否最小决定本【杀】伤害+1 */
+function applySunjianShanJuelie(
+    state: GameState,
+    general: GeneralInstance,
+    ctx: Record<string, unknown>,
+    ids: string[],
+): void {
+    const max = (ctx.sunjian_shan_juelie_max as number | undefined) ?? 0
     let discarded = 0
     for (const id of ids.slice(0, max)) {
         const removed = removeCardFromHandOrEquip(state, general, id)
         if (!('error' in removed)) discarded++
     }
     let left = discarded
-    for (const idx of (ctx.juelieTargetIndices as number[] | undefined) ?? []) {
+    for (const idx of (ctx.sunjian_shan_juelie_targetIndices as number[] | undefined) ?? []) {
         const target = state.generals[idx]
         if (!target?.alive) continue
         while (left > 0) {
@@ -359,8 +371,14 @@ const pickSunjianShanJuelie: ResponseHandler = (state, general, pending, data) =
     const minHp = Math.min(...aliveGens.map(g => g.hp))
     const minHand = Math.min(...aliveGens.map(g => g.hand.length))
     const bonus = general.hp <= minHp || general.hand.length <= minHand
-    if (bonus && ctx.juelieCardId) general.juelieBonusCardId = ctx.juelieCardId as string
+    if (bonus && ctx.sunjian_shan_juelie_cardId) general.juelieBonusCardId = ctx.sunjian_shan_juelie_cardId as string
     addLog(state, `【${getGeneralName(general)}】【绝烈】弃置${discarded}张牌，目标共弃置等量牌${bonus ? '，此【杀】伤害+1' : ''}`)
+}
+
+const pickSunjianShanJuelie: ResponseHandler = (state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    state.pendingResponseQueue.shift()
+    applySunjianShanJuelie(state, general, ctx, (data.cardIds ?? []) as string[])
 }
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'sunjian_shan_juelie_pick', pickSunjianShanJuelie)
 
@@ -740,12 +758,29 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoshuang_shanzhuan_
 export function maybeQinlangSpHaochong(state: GameState, general: GeneralInstance): void {
     if (!hasSkill(general, 'qinlang_sp_haochong')) return
     const limit = getHandLimit(general)
-    const options: { action: string; label: string }[] = []
+    // 两项都列出来：摸不到上限 / 没有手牌可弃时置灰并写明原因
+    const options: { action: string; label: string; disabled?: boolean; disabledReason?: string }[] = []
     if (general.hand.length < limit && state.deck.length > 0) {
         options.push({ action: 'draw', label: `摸至手牌上限（摸${Math.min(5, limit - general.hand.length)}张），手牌上限-1` })
+    } else {
+        options.push({
+            action: 'draw',
+            label: '摸至手牌上限（摸0张），手牌上限-1',
+            disabled: true,
+            disabledReason: state.deck.length === 0
+                ? '牌堆已空，摸不到牌'
+                : `你的手牌（${general.hand.length}张）已不少于手牌上限（${limit}张）`,
+        })
     }
     if (general.hand.length > 0) {
         options.push({ action: 'discard', label: '弃置至手牌上限，手牌上限+1' })
+    } else {
+        options.push({
+            action: 'discard',
+            label: '弃置至手牌上限，手牌上限+1',
+            disabled: true,
+            disabledReason: '你没有手牌可弃',
+        })
     }
     options.push({ action: 'decline', label: '不发动' })
     askSkill(state, general, 'qinlang_sp_haochong', '昊宠', '将手牌摸至/弃置至手牌上限，并调整手牌上限', { options })

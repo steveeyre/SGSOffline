@@ -9,11 +9,11 @@ import {
     SkillLimitRule,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { createDeck160, shuffleDeck } from '../../engine/cards'
+import { createDeck165, shuffleDeck } from '../../engine/cards'
 import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { drawCards } from '../../engine/deck'
 import { addLog, createGeneralInstance, hasSkillOnGeneral } from '../../engine/game-state'
-import { triggerKingdomChoose, triggerShuzhiChoose, triggerXianfuChooseAll } from '../../engine/game-actions/setup'
+import { triggerKingdomChoose, triggerShuzhiChoose, triggerXianfuChooseAll, triggerHongyanChoose } from '../../engine/game-actions/setup'
 import { initCangzhuoRecords } from '../../engine/game-actions/wangyun-zu-skills'
 import { initXujingShangyu } from '../../engine/game-actions/xujing-sp-skills'
 import { getGeneralById, type GeneralPoolVersion } from '../../engine/generals'
@@ -214,7 +214,7 @@ export function setupLandlordPlay(state: GameState): void {
     landlord.hp += 1
     landlord.acquiredSkills.push('doudizhu_feiyang', 'doudizhu_bahu', 'doudizhu_qiangyi')
 
-    const deck = createDeck160('tongshuai156')
+    const deck = createDeck165('tongshuai161', state.weaponEnhance === true)
     state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }
     state.deck = shuffleDeck(deck)
 
@@ -263,6 +263,8 @@ export function setupLandlordPlay(state: GameState): void {
     initCangzhuoRecords(state)
     // 赏誉（SP许靖）：游戏开始时获得并标记一张【杀】，然后交给一名角色
     initXujingShangyu(state)
+    // 红颜（界小乔）：游戏开始时选择获得其他男性角色的一个含颜色或花色的技能
+    triggerHongyanChoose(state)
     if (state.pendingResponseQueue.length === 0) runTurnStart(state)
     // 有“游戏开始时”技能在询问：记下标记，队列清空后由 resumeStalledTurn 补跑
     else state.turnStartResume = true

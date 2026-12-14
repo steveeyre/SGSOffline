@@ -865,8 +865,43 @@ function fillFromPool(ids: string[], count: number): string[] {
     return out
 }
 
-/** 普通战斗的敌人池：第一幕用 2013 经典池，第二幕混入中原战役武将，第三幕直接用魏晋战役池 */
-const ACT_BATTLE_SCALE: Record<number, {
+/**
+ * 敌方阵容不得与我方上阵（含战役 NPC）重复。
+ *
+ * 同一个武将在双方会引出互激死循环（双【盟谟】互顶、双【放权】互顶），3v3 选将
+ * 早就有「武将已被选走」守卫，爬塔的敌人生成原来没守。随机池来源的敌人换成池内
+ * 其他武将；`protect` 里的下标不能替换——特殊战役的 `enemySkills` / `enemyEquip`
+ * 是按敌方下标对齐的。
+ */
+function dedupeEnemiesAgainst(
+    ids: string[],
+    allies: readonly string[],
+    protect: ReadonlySet<number> = new Set<number>(),
+): string[] {
+    const ally = new Set(allies)
+    const used = new Set<string>()
+    const out: string[] = []
+    for (const [i, id] of ids.entries()) {
+        const free = !protect.has(i) && !ally.has(id) && !used.has(id)
+        if (free) {
+            out.push(id)
+            used.add(id)
+            continue
+        }
+        if (protect.has(i)) {
+            out.push(id)
+            used.add(id)
+            continue
+        }
+        const spare = getGeneralPool().map(g => g.id).filter(x => !ally.has(x) && !used.has(x))
+        const pick = spare.length > 0 ? spare[randomInt(spare.length)] : id
+        out.push(pick)
+        used.add(pick)
+    }
+    return out
+}
+
+/** 普通战斗的敌人池：第一幕用 2013 经典池，第二幕混入中原战役武将，第三幕直接用魏晋战役池 */const ACT_BATTLE_SCALE: Record<number, {
     poolNames: string[]
     ids: string[]
     /** 额外体力上限 */
@@ -1781,7 +1816,7 @@ export const CAMPAIGN_FOES: Partial<Record<SpecialCampaignId, string[]>> = {
     jieqiao_quyi: ['zhaoyun_jing', 'liubei', 'guanyu', 'zhangfei', 'tianchou', 'qianzhao'],
     jieqiao_gongsun: ['quyi', 'yanliangwenchou_jie', 'gaolan', 'jushou_jie', 'tianfeng_shi', 'guotu_jie'],
     tongguan_machao: ['caocao', 'xuhuang_xing', 'xuchu_jie', 'jiaxu', 'zhanghe_jie', 'caoren_mou'],
-    tongguan_caocao: ['machao_mou', 'machao_zhuan', 'machao_sp', 'pangde', 'madai', 'madai_xing'],
+    tongguan_caocao: ['machao_mou', 'machao_shan', 'machao_sp', 'pangde', 'madai', 'madai_xing'],
     wuzhang_kongming: ['simayi_jing', 'guohuai_jie', 'caorui', 'dengai', 'wangyi', 'chenqun'],
     wuzhang_simayi: ['zhugeliang', 'jiangwei', 'weiyan', 'wangping', 'madai', 'feiyi'],
     shiting_luxun: ['caoxiu_jie', 'simayi_jing', 'guohuai_jie', 'manchong_jie', 'wangji', 'caorui'],
@@ -1816,8 +1851,8 @@ export const CAMPAIGN_FOES: Partial<Record<SpecialCampaignId, string[]>> = {
     wancheng_sunquan: ['zhangliao', 'lidian_jie', 'yuejin', 'yujin_mou', 'xiahoudun_jing', 'manchong_jie'],
     hanzhong_liubei: ['caocao', 'xiahouyuan', 'zhanghe_sp', 'xuhuang_xing', 'guohuai_jie', 'manchong_jie'],
     xiangfan_guanyu: ['caoren_mou', 'pangde', 'yujin_mou', 'xuhuang_xing', 'manchong_jie', 'zhanghe_jie'],
-    xiangfan_caoren: ['guanyu', 'guanping', 'zhoucang', 'mizhu', 'zhangfei', 'zhaoyun_jing'],
-    jingzhou_lvmeng: ['guanyu', 'guanping', 'zhoucang', 'mizhu', 'zhangfei', 'zhaoyun_jing'],
+    xiangfan_caoren: ['guanyu', 'guanping_jie', 'zhoucang', 'mizhu', 'zhangfei', 'zhaoyun_jing'],
+    jingzhou_lvmeng: ['guanyu', 'guanping_jie', 'zhoucang', 'mizhu', 'zhangfei', 'zhaoyun_jing'],
     jingzhou_guanyu: ['lvmeng_jie', 'luxun_jie', 'zhuran_jie', 'jiangqin', 'handang_jie', 'zhoutai'],
     nanzhong_kongming: ['menghuo_sp', 'zhurong_sp', 'zhurong_jie', 'shamoke', 'yanyan', 'mengda'],
     liaodong_simayi: ['gongsunyuan', 'guotu_jie', 'tianfeng_shi', 'yanliangwenchou_jie', 'chunyuqiong_mou', 'quyi'],
@@ -2063,7 +2098,8 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
 
         if (specialCampaign === 'duel') {
             // 斗将：双方各派一人 1v1，胜者留场，直到一方队列打空
-            enemies = guards.slice(0, 3)
+            // 敌方队列先剔掉我方上阵者：斗将按队列逐个配对，同名会变成自己打自己
+            enemies = dedupeEnemiesAgainst(guards.slice(0, 3), run.roster)
             run.duel ??= createDuel(run, enemies)
             const pair = nextDuelBattle(run.duel)
             if (pair) {
@@ -2091,11 +2127,16 @@ export function battleSpecFor(run: RunState, node: MapNode, opts: BattleSetupOpt
     const handCard = hand ? makeConsumableCard(hand.key) : undefined
     // 过五关斩六将只派 soloHero 上场；其余战役整队入场
     const deploy = soloHero ? [soloHero] : [...run.roster]
+    // 敌方阵容不与我方上阵 / 战役 NPC 重复（同一个武将在双方会引出互激死循环）。
+    // 特殊战役的固定敌人按下标对齐 `enemySkills` / `enemyEquip`，这里不替换：
+    // 既定口径是「战役允许同名武将」，招募池也不为此排除任何武将。
+    const allyLineup = npcId ? [...deploy, npcId] : [...deploy]
+    const enemyLineup = specialCampaign ? enemies : dedupeEnemiesAgainst(enemies, allyLineup)
 
     return {
-        enemies,
+        enemies: enemyLineup,
         boss,
-        leaderId: boss && existing(campaign.boss) ? campaign.boss : undefined,
+        leaderId: boss && existing(campaign.boss) && enemyLineup.includes(campaign.boss) ? campaign.boss : undefined,
         extraMaxHp: mods.enemyExtraMaxHp + (normal ? actScale.maxHp : 0),
         extraHand: mods.enemyExtraHand + (normal ? actScale.startHand : 0),
         extraDraw: mods.enemyExtraDraw,
@@ -3377,3 +3418,4 @@ export function continueDuel(run: RunState): BattleSpec | undefined {
 }
 
 export type { VictoryKind, VictorySpec }
+

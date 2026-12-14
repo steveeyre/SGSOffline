@@ -239,4 +239,28 @@ console.log('[技能发动统计]')
         && phaseOfDecision({ window: 'respond', turnPhase: 'draw' }) === 'respond')
 }
 
+console.log('[关键档只看血线，不看人数差]')
+{
+    // 斗地主里地主天然 1v2，「敌人比队友多」是常态；拿人数差当关键决策，
+    // 会让地主的每一次出牌都按 critical 预算（40 plies × 96 samples ≈ 3800 步）搜索，
+    // 单步十几秒，一回合连续几次就把界面冻住（seed 3056995277）。
+    loadPatchBank({ cool: { id: 'pimc-outnumbered', rules: [], experiments: { macro_pimc: true } } })
+    const state = build(705)
+    // 打死一名边锋 → 3 名敌人对 1 名队友的人数劣势；主帅与自己在满血，敌方也没有残血，
+    // 既没有受威胁信号也没有斩杀窗口
+    const dead = state.generals[2]
+    dead.alive = false
+    dead.hp = 0
+    state.generals[0].hp = Math.max(4, state.generals[0].hp)
+    state.generals[1].hp = Math.max(4, state.generals[1].hp)
+    const acted = aiAct(state, AI_PLAYER_ID)
+    const search = takePlayTrace()?.search ?? null
+    loadPatchBank(null)
+    check('人数劣势不把出牌决策抬进关键档', acted && search?.tier === 'normal', search)
+    if (search) {
+        check('非关键档的总步数不超常规节点上限',
+            search.samples * search.reps * search.plies <= DECISION_NODE_CAP.simple, search)
+    }
+}
+
 finishChecks('检查')

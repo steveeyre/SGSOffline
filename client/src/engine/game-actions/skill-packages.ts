@@ -61,6 +61,10 @@ import { initXuhuangSpSkills } from './xuhuang-sp-skills'
 import { initZhangyiSkills } from './zhangyi-skills'
 import { initZhangheXingSkills } from './zhanghe-xing-skills'
 import { initClassicExtraSkills } from './classic-extra-skills'
+import { initDongzhuoJieSkills } from './dongzhuo-jie-skills'
+import { initYangfengMouSkills } from './yangfeng-mou-skills'
+import { initLiubianSkills } from './liubian-skills'
+import { initXiahouyuanSpSkills } from './xiahouyuan-sp-skills'
 
 
 /** 各包需要的引擎回调并集：每个 init 只取自己那几个键，其余键会被忽略 */
@@ -110,6 +114,9 @@ export type SkillPackageDeps =
     & Parameters<typeof initZhangyiSkills>[0]
     & Parameters<typeof initZhangheXingSkills>[0]
     & Parameters<typeof initClassicExtraSkills>[0]
+    & Parameters<typeof initYangfengMouSkills>[0]
+    & Parameters<typeof initLiubianSkills>[0]
+    & Parameters<typeof initXiahouyuanSpSkills>[0]
 
 export function registerSkillPackages(deps: SkillPackageDeps): void {
     initWenqinSkills(deps)
@@ -160,6 +167,10 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initZhangyiSkills(deps)
     initZhangheXingSkills(deps)
     initClassicExtraSkills(deps)
+    initDongzhuoJieSkills(deps)
+    initYangfengMouSkills(deps)
+    initLiubianSkills(deps)
+    initXiahouyuanSpSkills(deps)
 }
 
 

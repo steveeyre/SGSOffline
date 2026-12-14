@@ -50,15 +50,77 @@ const NON_MOUNT = new Set([...SKILL_REGISTRARS, 'registerSkillPackages'])
 interface Registration { kind: string; id: string; file: string }
 const registrations: Registration[] = []
 
+/**
+ * 技能 id 常量：`export const PIANCHONG = 'guozhao_shan_pianchong'` 这类写法是包里的常规做法
+ * （同一 id 要在登记、AI 报价、选项文本等多处复用）。登记时传进来的是常量名而不是字面量，
+ * 只看字面量的正则会把它当成「没登记」，所以先按「文件 + 名字」建表，再顺着 import 解析。
+ *
+ * 不能只用「名字 → id」的全局表：`LIANZHU` 在 generals-shared 里是 `dongbai_lianzhu`、
+ * 在 wukuang-skills 里是 `wukuang_lianzhu`，同名的两个常量会被压成一条，反而造出假重复。
+ * 解析不出来的（形参、循环变量、外部包）直接跳过，不猜。
+ */
+const byRel = new Map<string, Source>(sources.map((s) => [s.rel, s]))
+const ownIdConsts = new Map<string, Map<string, string>>()
 for (const { rel, text } of sources) {
-    for (const m of text.matchAll(/registerSkillHandler\s*\(\s*'([a-z0-9_]+)'/g)) {
-        registrations.push({ kind: '主动技', id: m[1], file: rel })
+    const own = new Map<string, string>()
+    for (const m of text.matchAll(/export const ([A-Za-z_][A-Za-z0-9_]*)\s*=\s*'([a-z0-9_]+)'/g)) own.set(m[1], m[2])
+    ownIdConsts.set(rel, own)
+}
+/** 把 `./x`、`../x/y` 化到 `src/engine` 下的相对路径，并补 `.ts` / `/index.ts` */
+function resolveSpec(fromRel: string, spec: string): string | undefined {
+    if (!spec.startsWith('.')) return undefined
+    const parts = fromRel.split('/').slice(0, -1)
+    for (const seg of spec.split('/')) {
+        if (seg === '..') parts.pop()
+        else if (seg !== '.' && seg !== '') parts.push(seg)
     }
-    for (const m of text.matchAll(/registerSkillOption\s*\(\s*'([a-z0-9_]+)'/g)) {
-        registrations.push({ kind: '第二阶段', id: m[1], file: rel })
+    const base = parts.join('/')
+    for (const cand of [`${base}.ts`, `${base}/index.ts`]) {
+        if (byRel.has(cand)) return cand
     }
-    for (const m of text.matchAll(/registerSkillResponse(?:Matched)?\s*\(\s*([A-Za-z0-9_.]+)\s*,\s*'([a-z0-9_]+)'/g)) {
-        registrations.push({ kind: `响应·${m[1]}`, id: m[2], file: rel })
+    return undefined
+}
+/** 本文件里能解析出 id 的常量名（自己导出的 + 从其它引擎文件 import 的） */
+const fileIdConsts = new Map<string, Map<string, string>>()
+for (const { rel, text } of sources) {
+    const scope = new Map<string, string>(ownIdConsts.get(rel) ?? [])
+    for (const m of text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g)) {
+        const target = resolveSpec(rel, m[2])
+        if (!target) continue
+        const exports = ownIdConsts.get(target) ?? new Map<string, string>()
+        for (const piece of m[1].split(',')) {
+            const item = piece.trim()
+            if (!item) continue
+            const alias = item.split(/\bas\b/).map((x) => x.trim())
+            const name = alias[0]
+            const local = alias[1] ?? name
+            const id = exports.get(name)
+            if (id) scope.set(local, id)
+        }
+    }
+    fileIdConsts.set(rel, scope)
+}
+/** 首参写成 `'id'` 或常量名，统一解析成 id；解析不出来返回 undefined */
+const idArg = (rel: string, raw: string): string | undefined => {
+    const lit = raw.replace(/^'|'$/g, '')
+    if (/^[a-z0-9_]+$/.test(lit)) return lit
+    return fileIdConsts.get(rel)?.get(raw)
+}
+
+for (const { rel, text } of sources) {
+    for (const m of text.matchAll(/registerSkillHandler\s*\(\s*('[a-z0-9_]+'|[A-Za-z_][A-Za-z0-9_]*)/g)) {
+        const id = idArg(rel, m[1])
+        if (id) registrations.push({ kind: '主动技', id, file: rel })
+    }
+    for (const m of text.matchAll(/registerSkillOption\s*\(\s*('[a-z0-9_]+'|[A-Za-z_][A-Za-z0-9_]*)/g)) {
+        const id = idArg(rel, m[1])
+        if (id) registrations.push({ kind: '第二阶段', id, file: rel })
+    }
+    for (const m of text.matchAll(
+        /registerSkillResponse(?:Matched)?\s*\(\s*([A-Za-z0-9_.]+)\s*,\s*('[a-z0-9_]+'|[A-Za-z_][A-Za-z0-9_]*)/g,
+    )) {
+        const id = idArg(rel, m[2])
+        if (id) registrations.push({ kind: `响应·${m[1]}`, id, file: rel })
     }
 }
 

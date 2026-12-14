@@ -1,0 +1,377 @@
+/**
+ * 视角武将下方的「主动技能」按钮行。
+ *
+ * 从 `GamePage` 搬来（84 行内联块）。价值在于把**技能为什么是灰的**收成一处：
+ * 限定技已用 / 本回合已用 / 本大回合已用 / 次数用完 / 矫诏层数不够 / 引擎判定的失效 /
+ * 詛咒没有可置的非基本牌——七条规则原来夹在 JSX 的 `title` 里，读的人得从按钮倒推。
+ * 现在规则在 `skillButtonStateOf`（纯函数，输入状态、输出「能不能点 + 灰的原因 + 后缀」），
+ * 渲染只负责画。
+ *
+ * 空间不够时**不滚动**：按 `tagPriorityOf` 的优先级从「最不要紧的」开始省略（已用完的限定技、
+ * 已触发的觉醒技 → 锁定技 → 其它标签），省略的收进末尾的「…」，点开是一个浮层，
+ * 主动技能按钮永远最后才省略。底边带高度固定，技能再多也不会把整条带子顶高。
+ */
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { CardCategory, ResponseType, SkillType, type GameStateClientView, type GeneralClientView, type PendingResponse } from 'sgsoffline-shared'
+import { getGeneralById } from '../../engine/generals'
+import { currentPhaseKey } from '../../engine/game-actions/base'
+import { generalHasSkill, skillBlockedReason } from '../../engine/skill-state'
+import { getLocalState } from '../../engine/local-dispatch'
+import { conversionTag } from '../../engine/conversion-skill'
+import type { SkillDef } from './skill-buttons'
+import { BUTTON_PRIORITY, foldOrderOf, tagPriorityOf } from './skill-fold'
+import { skillMaxUses } from '../../engine/skill-max-uses'
+
+export interface SkillButtonState {
+    disabled: boolean
+    /** 灰色按钮的 title 追加语（为什么不能点）；能点时为空串 */
+    disabledNote: string
+    /** 按钮名字后面的后缀：`·失效` / `·已用` / `·1/2` */
+    suffix: string
+    useCount: number
+    maxUses: number
+}
+
+export interface SkillButtonStateInput {
+    skill: SkillDef
+    /** 视角上的武将（引擎侧同一名武将的镜像，用于查技能状态与次数） */
+    general: GeneralClientView
+    generalIndex: number
+    gameState: GameStateClientView
+    /** 爬塔里「本大回合」的说法换成「本回合」 */
+    rogueMode: boolean
+}
+
+export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonState {
+    const { skill, general, generalIndex, gameState, rogueMode } = input
+    const maxUses = skillMaxUses(skill.id, skill.desc)
+    const usedIds = skill.usedWith ? [skill.id, ...skill.usedWith] : [skill.id]
+    const useCount = general.skillsUsedThisTurn?.filter((id) => usedIds.includes(id)).length ?? 0
+
+    // 技能“本回合/本轮失效/次数用完”统一走引擎判定（椎锋、峻攻、挟术、崩坏、镇胆、三陈…）
+    const blockedReason = (() => {
+        const st = getLocalState()
+        if (!st) return undefined
+        const eng = st.generals[generalIndex]
+        if (!eng || !generalHasSkill(eng, skill.id)) return undefined
+        return skillBlockedReason(eng, skill.id, {
+            turnSerial: st.turnSerial,
+            roundNumber: st.roundState?.roundNumber ?? 0,
+            state: st,
+            phaseKey: currentPhaseKey(st),
+        })
+    })()
+
+    const usedThisTurn = skill.id === 'zhonghui_paiyi'
+        ? (general.paiyiUsesPhase ?? 0) >= (general.paiyiLimitPhase ?? 1)
+        : useCount >= maxUses
+    const usedLimited = skill.id === 'doudizhu_qiangyi'
+        // 强易按目标各限一次：所有其他角色都发过（或都没手牌）才变灰
+        ? !gameState.generals.some((g) => g.alive && g !== general
+            && (g.hand?.length ?? g.handCount ?? 0) > 0
+            && !(general.qiangyiUsedSeats ?? []).includes(gameState.generals.indexOf(g)))
+        : general.usedLimitedSkills?.includes(skill.id)
+    const levelLocked = skill.jzLevel !== undefined
+        && (general.jiaozhaoUpgrade ?? 0) < skill.jzLevel
+    const usedThisRound = skill.roundField !== undefined
+        && general[skill.roundField] !== undefined
+        && general[skill.roundField] === gameState.roundState?.roundNumber
+    const noYinbingCards = skill.id === 'zumao_yinbing'
+        && !(general.hand ?? []).some((c) => c.category !== CardCategory.BASIC)
+        && !Object.values(general.equip).some((c) => !!c && c.category !== CardCategory.BASIC)
+
+    const disabled = !!(usedThisTurn || usedLimited || levelLocked || usedThisRound || blockedReason || noYinbingCards)
+    const disabledNote = disabled
+        ? `（${usedLimited ? '限定技已使用'
+            : blockedReason ?? (levelLocked ? `需“矫诏”修改至第${skill.jzLevel}层`
+                : usedThisRound ? (rogueMode ? '本回合已使用' : '本大回合已使用')
+                    : usedThisTurn ? '本回合已使用'
+                        : noYinbingCards ? '没有可置于武将牌上的非基本牌'
+                            : '本回合已使用')}）`
+        : ''
+    const suffix = blockedReason ? '·失效' : (usedThisTurn || usedThisRound ? '·已用' : (useCount > 0 ? `·${useCount}/${maxUses}` : ''))
+
+    return { disabled, disabledNote, suffix, useCount, maxUses }
+}
+
+/** 类型角标：锁定技、觉醒技、限定技、被动技各一个记号，名字前一眼可辨 */
+const SKILL_TYPE_MARK: Partial<Record<SkillType, string>> = {
+    [SkillType.LOCKED]: '🔒',
+    [SkillType.AWAKENED]: '✨',
+    [SkillType.LIMITED]: '⭐',
+    [SkillType.PASSIVE]: '◆',
+}
+
+/**
+ * 折叠优先级：数值越大越先被「…」省略。已迁到 `skill-fold.ts`，那里是纯函数、检查里可断言。
+ */
+export { BUTTON_PRIORITY, tagPriorityOf } from './skill-fold'
+
+interface RowItem {
+    key: string
+    /** 折叠优先级，见 `tagPriorityOf`；按钮固定 0 */
+    priority: number
+    kind: 'button' | 'tag'
+    skill?: SkillDef
+    tag?: SkillDef
+    disabled?: boolean
+    title?: string
+    suffix?: string
+    label?: string
+    /** 装备主动入口（丈八蛇矛 / 木牛流马）：点了之后走各自的伪技能 id */
+    equipAction?: 'zhangba' | 'muniu'
+}
+
+export type ViewSkillRowProps = Omit<SkillButtonStateInput, 'skill'> & {    /** 已过滤好的可点技能（含 requireAcquired 判定） */
+    skills: SkillDef[]
+    /** 只读技能标签：锁定 / 觉醒 / 限定 / 被动，以及被授予的非主动技 */
+    tags: SkillDef[]
+    /** 现在能不能点（出牌阶段 + 轮到自己 + 看的是自己）：不能点时按钮画成灰的，但仍要看得到 */
+    interactive: boolean
+    /** 点某个技能：页面负责清空选牌，经典黄盖【苦肉】则直接结算 */
+    onSkillClick: (skill: SkillDef) => void
+    /** 装备丈八蛇矛时多出来的「两张手牌当杀」入口 */
+    onZhangbaClick: () => void
+    /** 装备木牛流马时多出来的「扣置 / 移交 / 取回」入口 */
+    onMuniuClick: () => void
+}
+
+export function ViewSkillRow(props: ViewSkillRowProps) {
+    const { skills, tags, interactive, general, generalIndex, gameState, rogueMode, onSkillClick, onZhangbaClick, onMuniuClick } = props
+    // 势力技只画当前势力的那个：群势力看「整兵」、变更到魏之后才换「突围」
+    const visibleSkills = useMemo(() => skills
+        .filter((skill) => !skill.requireAcquired
+            || (general.acquiredSkills ?? []).includes(skill.id))
+        .filter((skill) => !skill.kingdomOnly || skill.kingdomOnly === general.kingdom), [skills, general.acquiredSkills, general.kingdom])
+    const visibleTags = useMemo(() => tags
+        .filter((t) => !t.kingdomOnly || t.kingdomOnly === general.kingdom), [tags, general.kingdom])
+
+    const items = useMemo<RowItem[]>(() => {
+        const out: RowItem[] = []
+        for (const skill of visibleSkills) {
+            const st = skillButtonStateOf({ skill, general, generalIndex, gameState, rogueMode })
+            const disabled = st.disabled || !interactive
+            out.push({
+                key: `b:${skill.id}`,
+                priority: BUTTON_PRIORITY,
+                kind: 'button',
+                skill,
+                disabled,
+                title: `${skill.desc}${interactive ? st.disabledNote : '（现在不是你出牌阶段，或正在结算中）'}`,
+                suffix: interactive ? st.suffix : '',
+                label: skill.name,
+            })
+        }
+        if (general.equip.weapon?.name === 'zhangba_spear') {
+            out.push({
+                key: 'b:zhangba',
+                priority: BUTTON_PRIORITY,
+                kind: 'button',
+                disabled: !interactive,
+                title: interactive ? '选2张手牌+1个目标，弃牌当杀使用' : '选2张手牌+1个目标，弃牌当杀使用（现在不是你出牌阶段）',
+                suffix: '',
+                label: '丈八蛇矛',
+                equipAction: 'zhangba',
+            })
+        }
+        // 木牛流马：扣置一张手牌 / 连同其下的牌移交给没有宝物的人 / 不选牌则为取回
+        if (general.equip.treasure?.name === 'muniu_liuma') {
+            const under = (general.equip.treasure as { underCards?: unknown[] }).underCards?.length ?? 0
+            out.push({
+                key: 'b:muniu',
+                priority: BUTTON_PRIORITY,
+                kind: 'button',
+                disabled: !interactive,
+                title: interactive
+                    ? `选1张手牌扣置到【木牛流马】下（可选一名没有宝物的角色一并移交）；不选牌直接确定 = 取回扣置的${under}张牌`
+                    : '木牛流马（现在不是你出牌阶段）',
+                suffix: under > 0 ? `·${under}` : '',
+                label: '木牛流马',
+                equipAction: 'muniu',
+            })
+        }
+        for (const tag of visibleTags) {
+            out.push({ key: `t:${tag.id}`, priority: tagPriorityOf(tag, general), kind: 'tag', tag })
+        }
+        return out
+    }, [visibleSkills, visibleTags, general, generalIndex, gameState, rogueMode, interactive])
+
+    // 折叠：按优先级从后往前收，直到放得下；主动技能按钮 priority 0，排在最后才被收
+    const itemsKey = items.map((item) => item.key).join('|')
+    const foldOrder = useMemo(() => foldOrderOf(items), [items])
+    const [folded, setFolded] = useState(0)
+    const [openPanel, setOpenPanel] = useState(false)
+    const [anchor, setAnchor] = useState<{ left: number; top: number; above: boolean } | null>(null)
+    const rowRef = useRef<HTMLDivElement>(null)
+    const chipRef = useRef<HTMLButtonElement>(null)
+    const itemsKeyRef = useRef('')
+
+    // 每次渲染后都量一次：技能列表换了就先清零重收；按钮后缀从 `·1/2` 变 `·已用` 时宽度变了、
+    // `itemsKey` 却没变，只挂依赖的话会「悄悄裁掉半个字却不给『…』」。收窄到放得下就停，不会来回抖。
+    useLayoutEffect(() => {
+        const box = rowRef.current
+        if (!box) return
+        if (itemsKeyRef.current !== itemsKey) {
+            itemsKeyRef.current = itemsKey
+            setOpenPanel(false)
+            // 已经收过一批就归零重收（归零后自然会再渲染一次来重量），否则就地在这一次里收
+            if (folded !== 0) { setFolded(0); return }
+        }
+        if (box.scrollHeight <= box.clientHeight + 1) return
+        setFolded((prev) => (prev < items.length ? prev + 1 : prev))
+    })
+
+    // 窗口变大后给回空间：重置再重新收一遍
+    useEffect(() => {
+        const onResize = () => setFolded(0)
+        window.addEventListener('resize', onResize)
+        return () => window.removeEventListener('resize', onResize)
+    }, [])
+
+    useEffect(() => {
+        if (!openPanel) return
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpenPanel(false) }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [openPanel])
+
+    const hiddenKeys = new Set(foldOrder.slice(0, folded))
+    const shown = items.filter((item) => !hiddenKeys.has(item.key))
+    const hiddenItems = items.filter((item) => hiddenKeys.has(item.key))
+    const shownButtons = shown.filter((item) => item.kind === 'button')
+    const shownTags = shown.filter((item) => item.kind === 'tag')
+
+    const openFold = () => {
+        const rect = chipRef.current?.getBoundingClientRect()
+        if (!rect) return
+        const width = 196
+        const above = rect.top > 200
+        setAnchor({
+            left: Math.max(8, Math.min(window.innerWidth - width - 8, rect.right - width)),
+            top: above ? rect.top - 6 : rect.bottom + 6,
+            above,
+        })
+        setOpenPanel((open) => !open)
+    }
+
+    const renderButton = (item: RowItem, inPanel = false) => {
+        const skill = item.skill
+        return (
+            <button
+                key={item.key}
+                className={`btn btn-skill ${item.disabled ? 'btn-disabled' : ''}`}
+                disabled={item.disabled}
+                onClick={() => {
+                    if (inPanel) setOpenPanel(false)
+                    if (skill) onSkillClick(skill)
+                    else if (item.equipAction === 'muniu') onMuniuClick()
+                    else onZhangbaClick()
+                }}
+                title={item.title}
+            >
+                {item.label}{skill ? conversionTag(general, skill.id) : ''}
+                {item.suffix ? <span className="skill-use">{item.suffix}</span> : null}
+            </button>
+        )
+    }
+
+    const renderTag = (item: RowItem) => {
+        const tag = item.tag!
+        return (
+            <span key={item.key} className="view-skill-tag" title={tag.desc}>
+                {tag.type && SKILL_TYPE_MARK[tag.type] && (
+                    <span className="view-skill-mark">{SKILL_TYPE_MARK[tag.type]}</span>
+                )}
+                {tag.name}
+            </span>
+        )
+    }
+
+    return (
+        <div className="view-skills" ref={rowRef}>
+            {shownButtons.map((item) => renderButton(item))}
+            {(shownTags.length > 0 || hiddenItems.length > 0) && (
+                <div className="view-skill-tags">
+                    {shownTags.map((item) => renderTag(item))}
+                    {hiddenItems.length > 0 && (
+                        <button
+                            ref={chipRef}
+                            className={`view-skill-more ${openPanel ? 'open' : ''}`}
+                            onClick={openFold}
+                            title={`还有 ${hiddenItems.length} 个技能：${hiddenItems.map((item) => item.label ?? item.tag?.name ?? '').join('、')}`}
+                        >
+                            …
+                        </button>
+                    )}
+                </div>
+            )}
+            {openPanel && anchor && createPortal(
+                <>
+                    <div className="view-skill-more-overlay" onClick={() => setOpenPanel(false)} />
+                    <div
+                        className={`view-skill-more-panel ${anchor.above ? 'above' : 'below'}`}
+                        style={{ left: anchor.left, top: anchor.top }}
+                        role="dialog"
+                    >
+                        <div className="view-skill-more-title">其余技能（{hiddenItems.length}）</div>
+                        {hiddenItems.filter((item) => item.kind === 'button').map((item) => renderButton(item, true))}
+                        {hiddenItems.some((item) => item.kind === 'tag') && (
+                            <div className="view-skill-tags">
+                                {hiddenItems.filter((item) => item.kind === 'tag').map((item) => renderTag(item))}
+                            </div>
+                        )}
+                    </div>
+                </>,
+                document.body,
+            )}
+        </div>
+    )
+}
+
+/**
+ * 响应期才出现的「赈赡」按钮：只在「需要使用/打出基本牌」时可用（全谯-纵）。
+ *
+ * 它是**响应侧的技能**，和上面出牌阶段的按钮不是一类，所以单独一个组件：
+ * 适用性判断在 `zhenshanReadyOf`，页面只负责把 `pendingResponse` 与已选目标递进来。
+ */
+const ZHENSHAN_BASIC_ASKS: ResponseType[] = [
+    ResponseType.DODGE,
+    ResponseType.AOE_DODGE,
+    ResponseType.ATTACK_DUEL,
+    ResponseType.AOE_ATTACK,
+    ResponseType.PEACH_SAVE_ASK,
+]
+
+export function zhenshanReadyOf(
+    general: GeneralClientView,
+    pendingResponse: PendingResponse | null | undefined,
+): boolean {
+    if (!pendingResponse) return false
+    const hasZhenshan = (getGeneralById(general.generalId)?.skills
+        .some((s) => s.id === 'quancong_zhenshan') ?? false)
+        || (general.acquiredSkills ?? []).includes('quancong_zhenshan')
+    return hasZhenshan && ZHENSHAN_BASIC_ASKS.includes(pendingResponse.type)
+}
+
+export interface ZhenshanRowProps {
+    general: GeneralClientView
+    pendingResponse: PendingResponse | null | undefined
+    /** 已选中的角色位；未选时按钮置灰并提示先选人 */
+    targetIndex: number | undefined
+    onUse: (targetIndex: number) => void
+}
+
+export function ZhenshanRow({ general, pendingResponse, targetIndex, onUse }: ZhenshanRowProps) {
+    if (!zhenshanReadyOf(general, pendingResponse)) return null
+    const ready = typeof targetIndex === 'number'
+    return (
+        <div className="view-skills">
+            <button className="btn btn-skill" disabled={!ready}
+                title="与一名手牌数少于你的角色交换手牌，视为使用或打出所需的基本牌"
+                onClick={() => onUse(targetIndex!)}>
+                赈赡{ready ? '' : '（先点选一名手牌少于你的角色）'}
+            </button>
+        </div>
+    )
+}

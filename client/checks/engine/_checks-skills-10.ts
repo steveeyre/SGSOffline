@@ -184,7 +184,7 @@ check('SP貂蝉在乱斗池', BRAWL_POOL_IDS.includes('diaochan_sp'))
     s.pendingResponseQueue = []
     const handBeforeLose = dai.hand.length
     resolvePindian(s, card('sz-low', BasicCardName.ATTACK, CardSuit.SPADE, 3),
-        card('sz-high', BasicCardName.ATTACK, CardSuit.HEART, 13))
+        card('sz-high', BasicCardName.ATTACK, CardSuit.SPADE, 13))
     check('死志：没赢记一次', dai.sizhiFailCount === 1, dai.sizhiFailCount)
     check('死志：记录触发所在回合', dai.sizhiTurn === 7, dai.sizhiTurn)
     check('死志：没赢要重复并再摸两张', dai.hand.length === handBeforeLose + 2, dai.hand.length)
@@ -210,6 +210,19 @@ check('SP貂蝉在乱斗池', BRAWL_POOL_IDS.includes('diaochan_sp'))
     resolvePindian(s, card('sz-win-red', BasicCardName.ATTACK, CardSuit.DIAMOND, 12),
         card('sz-lose-2', BasicCardName.ATTACK, CardSuit.CLUB, 4))
     check('死志：赢且拼点牌为红色则流程结束', !findPending(s, 'diaochan_sp_sizhi_target'), queue(s))
+
+    // 貂蝉没赢、但「赢的拼点牌」是对手那张红色：同样结束流程（不再摸两张重来）
+    s.pendingResponseQueue = []
+    s.pindian = {
+        initiatorIndex: 2, opponentIndex: 0,
+        skillId: 'diaochan_sp_sizhi', skillName: '死志', stage: 'initiator', extra: {},
+    }
+    const handBeforeFoeRed = dai.hand.length
+    resolvePindian(s, card('sz-lose-black2', BasicCardName.ATTACK, CardSuit.SPADE, 4),
+        card('sz-win-red-foe', BasicCardName.ATTACK, CardSuit.HEART, 12))
+    check('死志：没赢但赢的牌是对手的红色，流程同样结束',
+        !findPending(s, 'diaochan_sp_sizhi_target') && dai.hand.length === handBeforeFoeRed,
+        `${queue(s)} hand=${handBeforeFoeRed}->${dai.hand.length}`)
 
     // 结束阶段：本回合没赢 1 次 → 失去 1 点体力，并清零
     const hpBefore = dai.hp

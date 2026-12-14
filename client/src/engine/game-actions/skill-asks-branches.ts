@@ -26,6 +26,7 @@ import '../skill-limit'
 import { noteDeckDraws } from '../combat-stats'
 import '../general-metrics'
 import { ResponseHandler } from '../skill-registry'
+import { registerSkillResponse } from '../skill-registry'
 import '../skill-state'
 import { pendingCtx } from '../pending-context'
 import '../legal-actions'
@@ -38,6 +39,7 @@ import { continueFromPrepPhase, finishTurn, beginActionPhase, finishJudgePhaseAn
 import { discardCardsOf, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, expAliveIdx, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, isHongyanHeart, isWithinDistanceOne, lowValueCard, recoverHp, seatOrderFrom, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, limuNoLimit, wenkanNoLimit, wineUsableThisTurn, equipCountOf, gainArmorPoints, reduceMaxHp } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, triggerNishou, TongxieDamageQueue } from './damage'
 import { triggerDamagePassiveSkills } from './damage'
+import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import './damage'
 import { clearDyingRescuePrompts } from './dying'
 import './expansion-cards'
@@ -106,6 +108,17 @@ export function executeQingxi(
     const used = owner.qingxiTargets ?? []
     if (used.includes(idx)) return { error: `本阶段已对【${getGeneralName(target)}】发动过【轻袭】` }
     owner.qingxiTargets = [...used, idx]
+    // 弃到手牌与目标相同：弃哪几张由发动者自己挑，挑完再结算视为出的【杀】
+    const qxDrop = owner.hand.length - target.hand.length
+    if (pushPickOwnCardAsk(state, owner, {
+        skillId: 'qingxi_discard',
+        skillName: '轻袭',
+        description: `【轻袭】选择${qxDrop}张手牌弃置（与【${getGeneralName(target)}】手牌数相同）`,
+        count: qxDrop,
+        allowEquip: false,
+        extraContext: { qingxi_targetIndex: idx },
+    })) return
+    // 兜底：付不出（理论上不会发生，手牌数已够）
     const dropped: Card[] = []
     while (owner.hand.length > target.hand.length) {
         const low = lowValueCard(owner)
@@ -124,6 +137,31 @@ export function executeQingxi(
         onCreated: (vc) => { vc.stab = true },
     })
 }
+
+// 轻袭的弃牌落地：由发动者点的牌落地，然后视为对其使用【杀】
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'qingxi_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data, false)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const dropped: Card[] = []
+    for (const id of picked.ids) {
+        const at = general.hand.findIndex((c) => c.id === id)
+        if (at < 0) continue
+        dropped.push(...general.hand.splice(at, 1))
+    }
+    const targetIdx = (pending.context as Record<string, any>)?.qingxi_targetIndex as number | undefined
+    if (dropped.length > 0) {
+        addLog(state, `【${getGeneralName(general)}】【轻袭】弃置${dropped.map(c => cardFullName(c)).join('、')}`)
+    }
+    const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
+    if (!target?.alive) return
+    return useVirtualSlash(state, general, targetIdx!, {
+        noRange: true,
+        noLimit: true,
+        label: '【轻袭】',
+        onCreated: (vc) => { vc.stab = true },
+    })
+}) as ResponseHandler)
 
 
 export const chooseJinmieTarget: ResponseHandler = (state, general, pending, data) => {
@@ -200,12 +238,12 @@ export const confirmBaoxi: ResponseHandler = (state, general, pending, data) => 
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const mode = ctx.baoxiMode as 'duel' | 'slash' | undefined
+    const mode = ctx.dongzhuo_xing_baoxi_mode as 'duel' | 'slash' | undefined
     if (!mode) return
     if (!general.alive || general.maxHp <= 1 || general.hand.length === 0) return
     if (baoxiTargetCandidates(state, general, mode).length === 0) return
     askPickCard(state, general, 'dongzhuo_xing_baoxi_pick', '暴袭',
-        '选择一张手牌作为转化牌', { count: 1, mode: 'discard', extra: { baoxiMode: mode } })
+        '选择一张手牌作为转化牌', { count: 1, mode: 'discard', extra: { dongzhuo_xing_baoxi_mode: mode } })
 }
 
 
@@ -215,13 +253,13 @@ export const pickBaoxiCard: ResponseHandler = (state, general, pending, data) =>
     if (data.action === 'decline') return
     const cardId = (data.cardIds?.[0]) ?? (data.cardId as string | undefined)
     if (!cardId || !general.hand.some(c => c.id === cardId)) return { error: '请选择一张手牌' }
-    const mode = ctx.baoxiMode as 'duel' | 'slash' | undefined
+    const mode = ctx.dongzhuo_xing_baoxi_mode as 'duel' | 'slash' | undefined
     if (!mode) return
     const candidates = baoxiTargetCandidates(state, general, mode)
     if (candidates.length === 0) return
     askChooseTarget(state, general, 'dongzhuo_xing_baoxi_target', '暴袭',
         mode === 'duel' ? '选择【决斗】的目标' : '选择【杀】的目标',
-        candidates, { baoxiMode: mode, dongzhuo_xing_baoxi_cardId: cardId })
+        candidates, { dongzhuo_xing_baoxi_mode: mode, dongzhuo_xing_baoxi_cardId: cardId })
 }
 
 
@@ -231,7 +269,7 @@ export const chooseBaoxiTarget: ResponseHandler = (state, general, pending, data
     if (data.action === 'decline') return
     const targetIdx = data.targetIndex
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
-    const mode = ctx.baoxiMode as 'duel' | 'slash' | undefined
+    const mode = ctx.dongzhuo_xing_baoxi_mode as 'duel' | 'slash' | undefined
     const cardId = ctx.dongzhuo_xing_baoxi_cardId
     if (!target?.alive || !mode || !cardId) return
     if (!baoxiTargetCandidates(state, general, mode).includes(targetIdx!)) return { error: '目标无效' }
@@ -357,7 +395,7 @@ function promptVirtualTrickTargets(
 ): void {
     const base = kind === 'jinjin'
         ? { xizhicai_mou_jinjin_name: name, xizhicai_mou_jinjin_suit: suit, xizhicai_mou_jinjin_value: value, ...extraCtx }
-        : { shijiName: name, zhoubuyi_shiji_suit: suit, zhoubuyi_shiji_value: value, ...extraCtx }
+        : { zhoubuyi_shiji_name: name, zhoubuyi_shiji_suit: suit, zhoubuyi_shiji_value: value, ...extraCtx }
     if (name === TrickCardName.DRAW_TWO || AOE_VIRTUAL_TRICKS.includes(name)) {
         executeVirtualTrick(state, actor, name, suit, value, [], noSelf)
         return
@@ -408,7 +446,7 @@ function virtualTrickCtx(pending: PendingResponse): {
     const ctx = pendingCtx(pending)
     const skillId = ctx.skillId ?? ''
     const kind = skillId.startsWith('xizhicai_mou_jinjin') ? 'jinjin' : 'shiji'
-    const name = (kind === 'jinjin' ? ctx.xizhicai_mou_jinjin_name : ctx.shijiName) as TrickCardName | undefined
+    const name = (kind === 'jinjin' ? ctx.xizhicai_mou_jinjin_name : ctx.zhoubuyi_shiji_name) as TrickCardName | undefined
     const suit = (kind === 'jinjin' ? ctx.xizhicai_mou_jinjin_suit : ctx.zhoubuyi_shiji_suit) as CardSuit | undefined
     const value = (kind === 'jinjin' ? ctx.xizhicai_mou_jinjin_value : ctx.zhoubuyi_shiji_value) as number | undefined
     if (!name || suit === undefined || value === undefined) return undefined
@@ -580,7 +618,7 @@ export const confirmShiji: ResponseHandler = (state, general, pending, data) => 
     }
     const name = action as TrickCardName
     if (!SHIJI_TRICK_NAMES.includes(name)) return
-    const endingIdx = ctx.shijiEndingIndex as number | undefined
+    const endingIdx = ctx.zhoubuyi_shiji_endingIndex as number | undefined
     const ending = endingIdx === undefined ? undefined : state.generals[endingIdx]
     if (!general.alive || !ending?.alive) {
         advanceTurnGuarded(state)
@@ -596,8 +634,8 @@ export const confirmShiji: ResponseHandler = (state, general, pending, data) => 
         {
             count: 1, mode: 'discard',
             extra: {
-                shijiName: name,
-                shijiEndingIndex: endingIdx,
+                zhoubuyi_shiji_name: name,
+                zhoubuyi_shiji_endingIndex: endingIdx,
                 allowEquip: true,
             },
         })
@@ -612,8 +650,8 @@ export const pickShijiCard: ResponseHandler = (state, general, pending, data) =>
         return
     }
     const cardId = (data.cardIds?.[0]) ?? (data.cardId as string | undefined)
-    const name = ctx.shijiName as TrickCardName | undefined
-    const endingIdx = ctx.shijiEndingIndex as number | undefined
+    const name = ctx.zhoubuyi_shiji_name as TrickCardName | undefined
+    const endingIdx = ctx.zhoubuyi_shiji_endingIndex as number | undefined
     if (!cardId || !name || endingIdx === undefined) return { error: '请选择一张牌' }
     if (state.generals[endingIdx] !== general) return { error: '只能使用自己的牌' }
     if (!general.hand.some(c => c.id === cardId) && !Object.values(general.equip).some(c => c?.id === cardId)) {
@@ -890,7 +928,7 @@ export function chooseDaoshuTarget(
     general.hand.push(gained)
     general.revealedCardIds = [...new Set([...(general.revealedCardIds ?? []), gained.id])]
     addLog(state, `【${getGeneralName(general)}】【盗书】获得了【${getGeneralName(target)}】的${cardFullName(gained)}`)
-    if (String(gained.suit) === String(ctx.daoshuSuit)) {
+    if (String(gained.suit) === String(ctx.jianggan_daoshu_target_suit)) {
         addLog(state, `【${getGeneralName(general)}】【盗书】花色相同，对【${getGeneralName(target)}】造成1点伤害`)
         dealDamage(state, general, target, 1)
         return
@@ -988,7 +1026,7 @@ export const pickFuningDiscard: ResponseHandler = (state, general, pending, data
 }
 
 
-/** 秉纪：选择视为使用的牌，然后选择目标 */
+/** 秉纪：选择视为使用的牌，然后选择目标（已提前点好目标时一步结算） */
 export function chooseBingjiCard(
     state: GameState,
     general: GeneralInstance,
@@ -1008,11 +1046,17 @@ export function chooseBingjiCard(
             .filter(({ g, i }) => g.alive && i !== selfIdx && g.hp < g.maxHp)
             .map(({ i }) => i)
     } else {
+        // 原文点名目标 ⇒ 这张【杀】无距离限制，候选不再按攻击范围过滤（空城一类仍保留）
         candidates = virtualSlashTargetIndices(state, general)
-            .filter(i => getAttackRange(general, state.generals[i], state.generals).inRange)
     }
     if (candidates.length === 0) {
         addLog(state, `【${getGeneralName(general)}】【秉纪】没有合法目标`)
+        return
+    }
+    // 发动时就点好了目标：不再弹“选择目标”
+    const prePicked = (data.targetIndices ?? []).filter(i => candidates.includes(i))
+    if (prePicked.length === 1) {
+        applyBingjiTarget(state, general, action, prePicked[0])
         return
     }
     state.pendingResponseQueue.push({
@@ -1029,6 +1073,24 @@ export function chooseBingjiCard(
     })
 }
 
+/** 秉纪：把【桃】/【杀】真正落到目标身上（选项直连与二次选目标共用） */
+function applyBingjiTarget(
+    state: GameState,
+    general: GeneralInstance,
+    as: 'peach' | 'slash',
+    idx: number,
+): { error: string } | void {
+    const target = state.generals[idx]
+    if (!target?.alive) return { error: '目标已死亡' }
+    if (as === 'peach') {
+        if (target.hp >= target.maxHp) return { error: '目标体力已满' }
+        addLog(state, `【${getGeneralName(general)}】【秉纪】视为对【${getGeneralName(target)}】使用【桃】`)
+        recoverHp(state, target, 1)
+        return
+    }
+    // 原文「视为对一名其他角色使用…不计入次数限制的【杀】」，点名目标 ⇒ 另加无距离
+    useVirtualSlash(state, general, idx, { label: '【秉纪】', noRange: true, noLimit: true })
+}
 
 /** 秉纪：对目标结算视为使用的【桃】/【杀】 */
 export function chooseBingjiTarget(
@@ -1046,14 +1108,7 @@ export function chooseBingjiTarget(
     if (!target?.alive) return { error: '目标已死亡' }
     state.pendingResponseQueue.shift()
     if (!general.alive) return
-    const as = ctx.zhaoyan_sp_bingji_asCard
-    if (as === 'peach') {
-        if (target.hp >= target.maxHp) return { error: '目标体力已满' }
-        addLog(state, `【${getGeneralName(general)}】【秉纪】视为对【${getGeneralName(target)}】使用【桃】`)
-        recoverHp(state, target, 1)
-        return
-    }
-    useVirtualSlash(state, general, idx, { label: '【秉纪】', noLimit: true })
+    return applyBingjiTarget(state, general, ctx.zhaoyan_sp_bingji_asCard === 'peach' ? 'peach' : 'slash', idx)
 }
 
 
@@ -1129,16 +1184,16 @@ export function chooseTongxieTargets(
 export const confirmTongxieDamage: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const targetIdx = (ctx.tongxieTargetIndex as number | undefined) ?? -1
+    const targetIdx = (ctx.zhaoyan_tongxie_damage_targetIndex as number | undefined) ?? -1
     const target = state.generals[targetIdx]
     const queue: TongxieDamageQueue = {
-        candidates: (ctx.tongxieCandidates as number[] | undefined) ?? [],
-        pos: (ctx.tongxieCandidatePos as number | undefined) ?? 0,
+        candidates: (ctx.zhaoyan_tongxie_candidates as number[] | undefined) ?? [],
+        pos: (ctx.zhaoyan_tongxie_candidatePos as number | undefined) ?? 0,
         targetIdx,
-        attackerIdx: ctx.tongxieAttackerIndex as number | undefined,
-        amount: (ctx.tongxieAmount as number | undefined) ?? 0,
-        cardId: ctx.tongxieCardId as string | undefined,
-        resume: (ctx.tongxieOpts as DamageOpts | undefined) ?? {},
+        attackerIdx: ctx.zhaoyan_tongxie_damage_attackerIndex as number | undefined,
+        amount: (ctx.zhaoyan_tongxie_damage_amount as number | undefined) ?? 0,
+        cardId: ctx.zhaoyan_tongxie_damage_cardId as string | undefined,
+        resume: (ctx.zhaoyan_tongxie_damage_opts as DamageOpts | undefined) ?? {},
     }
     if (data.action === 'confirm') {
         if (!general.alive || !target?.alive) return
@@ -1600,7 +1655,7 @@ function proceedXiaofanUse(state: GameState, general: GeneralInstance, card: Car
                 : all.filter(i => getAttackRange(general, state.generals[i], state.generals).inRange)
             if (candidates.length === 0) return
             askChooseTarget(state, general, 'pengyang_xiaofan_target', '嚣翻',
-                '选择【杀】的目标', candidates, { xiaofanPickedId: card.id })
+                '选择【杀】的目标', candidates, { pengyang_xiaofan_pickedId: card.id })
             return
         }
         // 桃 / 酒无目标；其余（闪）不可用
@@ -1617,7 +1672,7 @@ function proceedXiaofanUse(state: GameState, general: GeneralInstance, card: Car
             .map(({ idx }) => idx)
         if (candidates.length === 0) return
         askChooseTarget(state, general, 'pengyang_xiaofan_target', '嚣翻',
-            `选择【${name}】的目标`, candidates, { xiaofanPickedId: card.id })
+            `选择【${name}】的目标`, candidates, { pengyang_xiaofan_pickedId: card.id })
         return
     }
     if (name === TrickCardName.DRAW_TWO || AOE_VIRTUAL_TRICKS.includes(name)) {
@@ -1628,7 +1683,7 @@ function proceedXiaofanUse(state: GameState, general: GeneralInstance, card: Car
         const holders = borrowHolderCandidates(state, general, false)
         if (holders.length === 0) return
         askChooseTarget(state, general, 'pengyang_xiaofan_holder', '嚣翻',
-            '选择持有武器的角色（其须对另一名角色使用【杀】）', holders, { xiaofanPickedId: card.id })
+            '选择持有武器的角色（其须对另一名角色使用【杀】）', holders, { pengyang_xiaofan_pickedId: card.id })
         return
     }
     const candidates = virtualTrickTargetCandidates(state, general, name, false)
@@ -1636,7 +1691,7 @@ function proceedXiaofanUse(state: GameState, general: GeneralInstance, card: Car
     const multi = name === TrickCardName.IRON_CHAIN
     askChooseTarget(state, general, 'pengyang_xiaofan_target', '嚣翻',
         multi ? '选择至多两名角色' : `选择【${name}】的目标`, candidates,
-        { xiaofanPickedId: card.id, ...(multi ? { multi: true, maxPicks: 2 } : {}) })
+        { pengyang_xiaofan_pickedId: card.id, ...(multi ? { multi: true, maxPicks: 2 } : {}) })
 }
 
 
@@ -1690,13 +1745,13 @@ export const chooseXiaofanCard: ResponseHandler = (state, general, pending, data
 export const chooseXiaofanTarget: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const card = state.deck.find(c => c.id === ctx.xiaofanPickedId)
+    const card = state.deck.find(c => c.id === ctx.pengyang_xiaofan_pickedId)
     if (!card) return
     if (data.action === 'decline') {
         addLog(state, `【${getGeneralName(general)}】放弃使用【嚣翻】看到的${cardFullName(card)}`)
         return
     }
-    const holderIdx = ctx.xiaofanHolderIndex
+    const holderIdx = ctx.pengyang_xiaofan_holderIndex
     if (holderIdx !== undefined) {
         const holder = state.generals[holderIdx]
         const victimIdx = data.targetIndex
@@ -1720,7 +1775,7 @@ export const chooseXiaofanTarget: ResponseHandler = (state, general, pending, da
 export const chooseXiaofanHolder: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const card = state.deck.find(c => c.id === ctx.xiaofanPickedId)
+    const card = state.deck.find(c => c.id === ctx.pengyang_xiaofan_pickedId)
     if (!card) return
     if (data.action === 'decline' || data.targetIndex === undefined) {
         addLog(state, `【${getGeneralName(general)}】放弃使用【嚣翻】看到的${cardFullName(card)}`)
@@ -1736,7 +1791,7 @@ export const chooseXiaofanHolder: ResponseHandler = (state, general, pending, da
         .map(({ idx }) => idx)
     if (victims.length === 0) return { error: '没有合法目标' }
     askChooseTarget(state, general, 'pengyang_xiaofan_target', '嚣翻',
-        '选择【杀】的目标', victims, { xiaofanPickedId: card.id, xiaofanHolderIndex: data.targetIndex })
+        '选择【杀】的目标', victims, { pengyang_xiaofan_pickedId: card.id, pengyang_xiaofan_holderIndex: data.targetIndex })
 }
 
 
@@ -1867,7 +1922,8 @@ export const confirmWankang: ResponseHandler = (state, general, pending, data) =
     state.pendingResponseQueue = state.pendingResponseQueue.filter(p => {
         const ctx = pendingCtx(p)
         if (p.type === ResponseType.PEACH_SAVE_ASK) return ctx.dyingGeneralIndex !== dyingIdx
-        if (ctx.caochong_renxin_targetIndex === dyingIdx || ctx.baozuTargetIndex === dyingIdx
+        if (ctx.caochong_renxin_targetIndex === dyingIdx || ctx.caochong_sp_renxin_targetIndex === dyingIdx
+            || ctx.baozuTargetIndex === dyingIdx
             || ctx.caiwenji_sp_chenqing_dyingIndex === dyingIdx) return false
         return true
     })
@@ -2003,9 +2059,32 @@ registerDamageAftershock('afterDamageCard', 30, ({ state, target, amount, card }
     if (target.hand.length <= owner.hand.length) return
     let drop = target.hand.length - owner.hand.length
     addLog(state, `【${getGeneralName(owner)}】【烬灭】令【${getGeneralName(target)}】弃置${drop}张手牌`)
+    // 弃哪几张由被令的角色自己挑（原来按价值代弃）
+    if (pushPickOwnCardAsk(state, target, {
+        skillId: 'xuyou_sp_jinmie_discard',
+        skillName: '烬灭',
+        description: `【${getGeneralName(owner)}】【烬灭】：选择${drop}张手牌弃置（与许攸手牌数相同）`,
+        count: drop,
+        allowEquip: false,
+    })) return
     while (drop-- > 0) {
         const jmCard = lowValueCard(target)
         if (!jmCard) break
         removeCardFromHandOrEquip(state, target, jmCard.id)
     }
 })
+
+// 烬灭的弃牌落地：牌是被令的角色自己点的
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xuyou_sp_jinmie_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data, false)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    const moved: Card[] = []
+    for (const id of picked.ids) {
+        const at = general.hand.findIndex((c) => c.id === id)
+        if (at < 0) continue
+        moved.push(...general.hand.splice(at, 1))
+    }
+    state.discard.push(...moved)
+    addLog(state, `【${getGeneralName(general)}】【烬灭】弃置${moved.map(c => cardFullName(c)).join('、')}`)
+}) as ResponseHandler)

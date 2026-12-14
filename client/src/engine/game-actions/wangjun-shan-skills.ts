@@ -1,0 +1,265 @@
+/**
+ * 闪王濬：乘流 / 舰楼。
+ *
+ * 乘流——准备阶段：对一名装备区内牌数小于你的角色造成 1 点伤害或视为对其使用火【杀】，
+ *   然后可以弃置装备区内的一张牌，对一名本回合未以此法选择过的角色重复此流程。
+ *   循环三段询问：选目标 → 选方式（伤害 / 火杀）→ 是否弃装备，弃完再回到选目标。
+ *
+ * 舰楼——①当你使用装备牌时，你可以摸一张牌；
+ *   ②每回合每个副类别限一次，当一张装备牌进入弃牌堆时，你可以获得之；
+ *   若不为本回合第一次，你弃置一张牌；然后若此牌对应的装备栏中没有牌，你使用之。
+ *   ②用「本回合进入弃牌堆且未被舰楼看过」的懒检测结算：在出牌阶段结束与回合结束时各扫一次，
+ *   副类别按装备槽位（武器/防具/+1马/-1马）区分。
+ */
+import {
+    Card, CardCategory, GameState, GeneralInstance, ResponseType, TurnPhase,
+} from 'sgsoffline-shared'
+import { addLog } from '../game-state'
+import { cardFullName } from '../card-utils'
+import { getGeneralName } from '../generals'
+import { pendingCtx } from '../pending-context'
+import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import {
+    cardKeepValue, clearEquipSlot, currentPhaseKey, discardCardsOf, hasSkill, indexOfGeneral,
+} from './base'
+import { askChooseTarget, askSkill, dealDamage, drawForGeneral } from './damage'
+import { askPickCard } from './skill-primitives'
+import { engineDeps } from './generals-shared'
+
+export const CHENGLIU = 'wangjun_shan_chengliu'
+export const JIANLOU = 'wangjun_shan_jianlou'
+
+/** 装备区里的牌数 */
+function equipCount(general: GeneralInstance): number {
+    return Object.values(general.equip).filter((c) => !!c).length
+}
+
+/** 装备牌的副类别（按槽位） */
+function equipSlotOf(card: Card): string | undefined {
+    if (card.equipSlot) return String(card.equipSlot)
+    const name = String(card.name)
+    if (name.includes('马')) return name.includes('+') || name.includes('＋') ? 'plus_horse' : 'minus_horse'
+    if (['八卦阵', '仁王盾', '藤甲', '白银狮子', '护心镜', '明光铠'].includes(name)) return 'armor'
+    return 'weapon'
+}
+
+// ── 乘流 ────────────────────────────────────────────────────
+
+/** 本回合尚未被乘流选择过的合法目标 */
+function chengliuCandidates(state: GameState, general: GeneralInstance): number[] {
+    const chosen = general.chengliuChosen ?? []
+    const selfEquip = equipCount(general)
+    return state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && g !== general && !chosen.includes(i) && equipCount(g) < selfEquip)
+        .map(({ i }) => i)
+}
+
+registerSkillHandler(CHENGLIU, ((state: GameState, general: GeneralInstance) => {
+    if (!general.alive || !hasSkill(general, CHENGLIU)) return { error: '你没有【乘流】' }
+    if (state.turnPhase !== TurnPhase.TURN_START) return { error: '只能在准备阶段发动【乘流】' }
+    if (state.activeGeneralIndex !== indexOfGeneral(state, general)) return { error: '只能在你的回合发动【乘流】' }
+    if (state.pendingResponseQueue.length > 0) return { error: '当前有未结算的询问' }
+    if (general.chengliuTurn === state.turnSerial) return { error: '本回合已发动过【乘流】' }
+    const cands = chengliuCandidates(state, general)
+    if (cands.length === 0) return { error: '没有装备区内牌数少于你的角色' }
+    beginChengliu(state, general, cands)
+}) as any)
+
+/** 乘流第一段：记录本回合已发动，问第一名目标（准备阶段询问与主动发动共用） */
+export function beginChengliu(state: GameState, general: GeneralInstance, cands?: number[]): void {
+    const list = cands ?? chengliuCandidates(state, general)
+    if (list.length === 0) return
+    general.chengliuTurn = state.turnSerial
+    general.chengliuChosen = []
+    askChooseTarget(state, general, `${CHENGLIU}_target`, '乘流',
+        '选择一名装备区内牌数少于你的角色：造成1点伤害或视为对其使用火【杀】', list)
+}
+
+/** 准备阶段的自动询问（turn-start-phase 调用）：有合法目标就问一次是否发动 */
+export function maybeChengliuTurnStartAsk(state: GameState, general: GeneralInstance): boolean {
+    if (!general.alive || !hasSkill(general, CHENGLIU)) return false
+    if (general.chengliuTurn === state.turnSerial) return false
+    if (state.pendingResponseQueue.length > 0) return false
+    const cands = chengliuCandidates(state, general)
+    if (cands.length === 0) return false
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: `${CHENGLIU}_ask`,
+            skillName: '乘流',
+            description: '准备阶段：对一名装备区内牌数少于你的角色造成1点伤害或视为使用火【杀】',
+            options: [
+                { action: 'accept', label: '发动' },
+                { action: 'decline', label: '不发动' },
+            ],
+        },
+    })
+    return true
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${CHENGLIU}_ask`, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') !== 'accept') return
+    beginChengliu(state, general)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${CHENGLIU}_target`, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
+    if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
+    state.pendingResponseQueue.shift()
+    const target = state.generals[idx]
+    if (!target?.alive) return
+    general.chengliuTargetIndex = idx
+    general.chengliuPending = true
+    askSkill(state, general, `${CHENGLIU}_mode`, '乘流',
+        `对【${getGeneralName(target)}】造成1点伤害，或视为对其使用火【杀】`,
+        {
+            options: [
+                { action: 'damage', label: '造成1点伤害' },
+                { action: 'fire_slash', label: '视为使用火【杀】' },
+            ],
+            wangjun_shan_chengliu_target: idx,
+        }, true)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${CHENGLIU}_mode`, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    state.pendingResponseQueue.shift()
+    const idx = Number(ctx.wangjun_shan_chengliu_target ?? -1)
+    const target = state.generals[idx]
+    if (!general.alive || !target?.alive) return
+    const action = String(data.action ?? '')
+    if (action === 'damage') {
+        addLog(state, `【${getGeneralName(general)}】【乘流】对【${getGeneralName(target)}】造成1点伤害`)
+        dealDamage(state, general, target, 1)
+    } else if (action === 'fire_slash') {
+        addLog(state, `【${getGeneralName(general)}】【乘流】视为对【${getGeneralName(target)}】使用火【杀】`)
+        // 原文「视为对其使用火【杀】」，点名目标 ⇒ 无距离、不计次数
+        const res = engineDeps().useVirtualSlash(state, general, idx, {
+            nature: 'fire', label: '乘流', noRange: true, noLimit: true,
+        })
+        if (res && 'error' in res) addLog(state, `【${getGeneralName(general)}】【乘流】${res.error}`)
+    } else {
+        return
+    }
+    general.chengliuChosen = [...(general.chengliuChosen ?? []), idx]
+    general.chengliuPending = false
+    // 然后可以弃置装备区内的一张牌，再换目标重复
+    const equips = Object.values(general.equip).filter((c): c is Card => !!c)
+    if (equips.length === 0) {
+        continueChengliu(state, general)
+        return
+    }
+    askSkill(state, general, `${CHENGLIU}_discardAsk`, '乘流',
+        '可以弃置装备区内的一张牌，然后对一名本回合未以此法选择过的角色重复此流程',
+        {
+            options: [
+                { action: 'yes', label: '弃置一张装备牌并继续' },
+                { action: 'no', label: '结束' },
+            ],
+        }, true)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${CHENGLIU}_discardAsk`, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String(data.action ?? '') !== 'yes') return
+    const equips = Object.values(general.equip).filter((c): c is Card => !!c).map((c) => c.id)
+    if (equips.length === 0) return
+    askPickCard(state, general, `${CHENGLIU}_discardCard`, '乘流', '选择一张装备牌弃置', {
+        count: 1,
+        mode: 'discard',
+        candidateCardIds: equips,
+    })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${CHENGLIU}_discardCard`, ((state, general, pending, data) => {
+    const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    if (ids.length !== 1) return { error: '请选择一张装备牌' }
+    const slot = (Object.keys(general.equip) as Array<keyof typeof general.equip>)
+        .find((k) => general.equip[k]?.id === ids[0])
+    if (!slot) return { error: '装备区里没有这张牌' }
+    state.pendingResponseQueue.shift()
+    const card = general.equip[slot]
+    if (card) {
+        clearEquipSlot(state, general, slot)
+        addLog(state, `【${getGeneralName(general)}】【乘流】弃置装备牌${cardFullName(card)}`)
+    }
+    continueChengliu(state, general)
+}) as ResponseHandler)
+
+/** 弃完装备后：还有合法目标就回到选目标，否则结束 */
+function continueChengliu(state: GameState, general: GeneralInstance): void {
+    if (!general.alive) return
+    const cands = chengliuCandidates(state, general)
+    if (cands.length === 0) {
+        addLog(state, `【${getGeneralName(general)}】【乘流】没有可以继续选择的角色，流程结束`)
+        return
+    }
+    askChooseTarget(state, general, `${CHENGLIU}_target`, '乘流',
+        '选择一名装备区内牌数少于你的角色，重复此流程', cands)
+}
+
+// ── 舰楼 ────────────────────────────────────────────────────
+
+/** ①使用装备牌时摸一张牌 */
+export function maybeJianlouEquipUse(state: GameState, general: GeneralInstance): void {
+    if (!general.alive || !hasSkill(general, JIANLOU)) return
+    const drawn = drawForGeneral(state, general, 1)
+    general.hand.push(...drawn)
+    addLog(state, `【${getGeneralName(general)}】【舰楼】使用装备牌，摸${drawn.length}张牌`)
+}
+
+/**
+ * ②本回合进入弃牌堆的装备牌：每个副类别限一次，可获得之。
+ * 用懒检测（未被舰楼看过的牌）在出牌阶段结束 / 回合结束时各扫一次。
+ */
+export function maybeJianlouGain(state: GameState): void {
+    for (const general of state.generals) {
+        if (!general.alive || !hasSkill(general, JIANLOU)) continue
+        if (general.jianlouTurn !== state.turnSerial) {
+            general.jianlouTurn = state.turnSerial
+            general.jianlouSubtypes = []
+            general.jianlouCount = 0
+        }
+        const fresh = state.discard.filter((c) => !c.jianlouSeen
+            && c.category === CardCategory.EQUIPMENT
+            && (c.discardTurn === state.turnSerial || c.discardTurn === undefined))
+        for (const card of fresh) {
+            card.jianlouSeen = true
+            const slot = equipSlotOf(card)
+            if (!slot) continue
+            if ((general.jianlouSubtypes ?? []).includes(slot)) continue
+            general.jianlouSubtypes = [...(general.jianlouSubtypes ?? []), slot]
+            const first = (general.jianlouCount ?? 0) === 0
+            general.jianlouCount = (general.jianlouCount ?? 0) + 1
+            state.discard = state.discard.filter((c) => c.id !== card.id)
+            general.hand.push(card)
+            addLog(state, `【${getGeneralName(general)}】【舰楼】获得进入弃牌堆的装备牌${cardFullName(card)}（${slot}）`)
+            if (!first && general.hand.length > 1) {
+                const lowest = [...general.hand]
+                    .filter((c) => c.id !== card.id)
+                    .sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
+                if (lowest) {
+                    general.hand = general.hand.filter((c) => c.id !== lowest.id)
+                    discardCardsOf(state, general, [lowest])
+                    addLog(state, `【${getGeneralName(general)}】【舰楼】本回合不是第一次获得，弃置${cardFullName(lowest)}`)
+                }
+            }
+            // 该装备栏没有牌则直接使用之
+            const key = slot as 'weapon' | 'armor' | 'plus_horse' | 'minus_horse'
+            if (!general.equip[key]) {
+                general.hand = general.hand.filter((c) => c.id !== card.id)
+                general.equip[key] = card
+                addLog(state, `【${getGeneralName(general)}】【舰楼】该装备栏没有牌，使用之`)
+            }
+            // 使用装备牌同样触发舰楼①
+            const bonus = drawForGeneral(state, general, 1)
+            general.hand.push(...bonus)
+            addLog(state, `【${getGeneralName(general)}】【舰楼】使用装备牌，摸${bonus.length}张牌`)
+        }
+    }
+}

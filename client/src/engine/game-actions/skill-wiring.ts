@@ -9,12 +9,13 @@
  */
 import { ResponseType } from 'sgsoffline-shared'
 import { registerSkillHandler, registerSkillResponse, registerSkillResponseMatched, registerSkillOption } from '../skill-registry'
-import { respondPangtongFuhuoConvert, respondDanyi, respondWenkanChoice, respondTianfengSijianTarget, respondLisuKuizhuTarget, respondLisuKuizhuDamage, respondPangtongLianhuan, respondWuyanLanjiangAsk, respondLvfanDiaoduTarget, respondSunshaoBizhengTarget, respondSunshaoYidian, respondWuyanLanjiangDamage, respondWuyanLanjiangDraw, respondJueTuTarget, respondPiaolingTarget, respondJieXuanhuoTarget, respondLipanConfirm, respondLipanBackfire, respondStabDiscard, respondMingfangShow, respondDaoshuSuit, respondTongxieSlash, respondWankangSlash } from './skill-response'
+import { respondPangtongFuhuoConvert, respondDanyi, respondWenkanChoice, respondTianfengSijianTarget, respondLisuKuizhuTarget, respondLisuKuizhuDamage, respondPangtongLianhuan, respondWuyanLanjiangAsk, respondLvfanDiaoduTarget, respondSunshaoBizhengTarget, respondSunshaoYidian, respondWuyanLanjiangDamage, respondWuyanLanjiangDraw, respondJueTuTarget, respondJieXuanhuoTarget, respondLipanConfirm, respondLipanBackfire, respondStabDiscard, respondMingfangShow, respondDaoshuSuit, respondTongxieSlash, respondWankangSlash, applyStabSlashHit } from './skill-response'
 import { runLiuyanLimu, runChenlinSongci, runLushuJingTamo, runLushuJingDingzhou, runSunchenShiNigu, runPeixiuJuezhi, runBaoxinTaotao, runLiuxieMizhao, runManchongJunxing, runMazhongFuman, runZhanghuaJianhe, runSunchenZigu, runZhenghunQiangzhi, runWuxianZuYirong, runQianzhaoWeifu, runTianchouShandao, runGaolanJungong, runCuiyanZundi, runLukaiXuanzhu, runXizhengWenkan, runZhangliaoShanZhengbing, runZhangheShanXianzhu, runChengjiTousui, runYangyanXuanbei, runYangyanXianwan, runZhouchuYilie, runYanghuChongxin, runTianfengGanggeng, runDuyuSanchen, runDuyuPozhou, handleChengqi, useZuojun, useQingxi, useJinmie, useJinjin, runLvmengMouKeji, runCaorenMouJushou, runChunyuqiongMouLingshu, runWuguotaiGanlu, runZhuranMouJielu } from './skill-resolve'
-import { chooseXuanzhuPlace, chooseXuanzhuName, chooseXuanzhuSlashTarget, chooseXuanzhuTrickTarget, chooseXuanzhuHolder, chooseXuanzhuVictim, chooseXuanzhuDiscard, chooseWenkanTargets, pickWenkanDiscard, confirmBolan, pickBolanSkill, confirmZhouchuYiliePick, confirmLusuJieHaoshiGuard, confirmLiyanDuliangChoice, confirmLiyanFuhan, confirmLiyanFuhanPick, confirmLiyanFuhanSkill, confirmLiyanYongsiDiscard, confirmLifengShuliangDraw, confirmFeiyiHezhongMode, confirmFeiyiHezhong, confirmCaomaoQianlong, confirmCaomaoJuetao, confirmPangtongSpGuolunSwap, confirmPangtongSpSongsang, confirmCaiwenjiJieDuanchang, confirmLvmengJieBotu, confirmLukangZhuweiBuff, confirmLukangZhuwei, confirmLukangKeshou, confirmLvbuJingZhanshen, confirmCaiwenjiJieBeige, confirmDongchengChengzhao, confirmGuanpingLongyin, confirmXushuZhuhai, confirmZhoutaiFenji, confirmLuzhiQingzhong, confirmDengzhiXiuhao, confirmMenghuoSpPanqin, confirmMenghuoSpManwangItem, confirmYujinMouXiayuan, confirmJiangqinJianyi, confirmGuojiaTiandu, confirmLvbuJieLiyu, confirmQiaozhouXingbu, confirmLiuyanTushe, confirmLisuKuizhu, pickLisuKuizhuDiscard, pickLisuKuizhuGain, confirmLisuKuizhuOption, pickLisuLixunDiscard, confirmLvfanDiaodu, confirmLvfanDiaoduUse, confirmLvfanDiancai, confirmSunshaoBizheng, confirmWuyanLanjiang, pickJueTuDiscard, pickLvfanDiaodu, pickSunshaoBizhengDiscard, pickJieTianxiangCard, pickPiaolingDiscard, pickJieXuanhuoGive, pickSunquanShenYuheng, confirmSunquanShenDianli, confirmYingtu, chooseZuojunOption, chooseZuojunTarget, chooseQingxiTarget, chooseJinmieTarget, confirmXiongjinSelf, confirmXiongjinOther, confirmBaoxi, pickBaoxiCard, chooseBaoxiTarget, confirmXinchuan, chooseXinchuanTarget, pickXinchuanDiscard, chooseJinjinName, chooseJinjinCards, chooseVirtualTrickSingleTarget, chooseVirtualTrickHolder, chooseJinjinReturnTarget, confirmShiji, pickShijiCard, confirmSilun, pickSilunCard, chooseSilunPlace, chooseSilunField, confirmXianying, pickXianyingDiscard, confirmXianyingEnd, finishXianyingEnd, chooseXianyingEndTarget, chooseXianyingEndHolder, chooseMingfangRevealTarget, chooseMingfangTarget, chooseMingfangEndTarget, confirmWeicheng, chooseDaoshuTarget, pickDaoshuGive, confirmFuning, pickFuningDiscard, chooseBingjiCard, chooseBingjiTarget, confirmTongxie, chooseTongxieTargets, confirmTongxieDamage, chooseXiaofanCard, chooseXiaofanTarget, chooseXiaofanHolder, chooseXiaofanResponse, confirmLvmengMouKeji, pickLvmengMouKejiCard, pickCaorenMouJushouCard, confirmDuojing, confirmLingshuPick, confirmWankang, confirmDongxuPierce, confirmWuguotaiBuyi } from './skill-asks'
+import { chooseXuanzhuPlace, chooseXuanzhuName, chooseXuanzhuSlashTarget, chooseXuanzhuTrickTarget, chooseXuanzhuHolder, chooseXuanzhuVictim, chooseXuanzhuDiscard, chooseWenkanTargets, pickWenkanDiscard, confirmBolan, pickBolanSkill, confirmZhouchuYiliePick, confirmLusuJieHaoshiGuard, confirmLiyanDuliangChoice, confirmLiyanFuhan, confirmLiyanFuhanPick, confirmLiyanFuhanSkill, confirmLiyanYongsiDiscard, confirmLifengShuliangDraw, confirmFeiyiHezhongMode, confirmFeiyiHezhong, confirmCaomaoQianlong, confirmCaomaoJuetao, confirmPangtongSpGuolunSwap, confirmPangtongSpSongsang, confirmCaiwenjiJieDuanchang, confirmLvmengJieBotu, confirmLukangZhuweiBuff, confirmLukangZhuwei, confirmLukangKeshou, confirmLvbuJingZhanshen, confirmCaiwenjiJieBeige, confirmDongchengChengzhao, confirmGuanpingLongyin, confirmXushuZhuhai, confirmZhoutaiFenji, confirmLuzhiQingzhong, confirmDengzhiXiuhao, confirmMenghuoSpPanqin, confirmMenghuoSpManwangItem, confirmYujinMouXiayuan, confirmJiangqinJianyi, confirmGuojiaTiandu, confirmLvbuJieLiyu, confirmQiaozhouXingbu, confirmLiuyanTushe, confirmLisuKuizhu, pickLisuKuizhuDiscard, pickLisuKuizhuGain, confirmLisuKuizhuOption, pickLisuLixunDiscard, confirmLvfanDiaodu, confirmLvfanDiaoduUse, confirmLvfanDiancai, confirmSunshaoBizheng, confirmWuyanLanjiang, pickJueTuDiscard, pickLvfanDiaodu, pickSunshaoBizhengDiscard, pickJieTianxiangCard, pickJieXuanhuoGive, pickSunquanShenYuheng, confirmSunquanShenDianli, confirmYingtu, chooseZuojunOption, chooseZuojunTarget, chooseQingxiTarget, chooseJinmieTarget, confirmXiongjinSelf, confirmXiongjinOther, confirmBaoxi, pickBaoxiCard, chooseBaoxiTarget, confirmXinchuan, chooseXinchuanTarget, pickXinchuanDiscard, chooseJinjinName, chooseJinjinCards, chooseVirtualTrickSingleTarget, chooseVirtualTrickHolder, chooseJinjinReturnTarget, confirmShiji, pickShijiCard, confirmSilun, pickSilunCard, chooseSilunPlace, chooseSilunField, confirmXianying, pickXianyingDiscard, confirmXianyingEnd, finishXianyingEnd, chooseXianyingEndTarget, chooseXianyingEndHolder, chooseMingfangRevealTarget, chooseMingfangTarget, chooseMingfangEndTarget, confirmWeicheng, chooseDaoshuTarget, pickDaoshuGive, confirmFuning, pickFuningDiscard, chooseBingjiCard, chooseBingjiTarget, confirmTongxie, chooseTongxieTargets, confirmTongxieDamage, chooseXiaofanCard, chooseXiaofanTarget, chooseXiaofanHolder, chooseXiaofanResponse, confirmLvmengMouKeji, pickLvmengMouKejiCard, pickCaorenMouJushouCard, confirmDuojing, confirmLingshuPick, confirmWankang, confirmDongxuPierce, confirmWuguotaiBuyi } from './skill-asks'
 import { resolveGanningShenPoxiPick, confirmXushuJianyanKind, respondXushuJianyanTarget } from './card-play'
 import { confirmDengzhiSujian } from './respond-batch'
 import { respondJibian } from './pindian'
+import { maybeJiaodiDefer } from './gongsunzan-mou-skills'
 
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'pangtong_fuhuo_convert', respondPangtongFuhuoConvert)
@@ -93,7 +94,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lukang_keshou', conf
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'lvbu_jing_zhanshen', confirmLvbuJingZhanshen)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caiwenji_jie_beige', confirmCaiwenjiJieBeige)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongcheng_chengzhao', confirmDongchengChengzhao)
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanping_longyin', confirmGuanpingLongyin)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanping_jie_longyin', confirmGuanpingLongyin)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xushu_zhuhai', confirmXushuZhuhai)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhoutai_fenji', confirmZhoutaiFenji)
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luzhi_qingzhong', confirmLuzhiQingzhong)
@@ -138,8 +139,6 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'yangzhong_zu_juetu_discard'
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'lvfan_diaodu', pickLvfanDiaodu)
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'sunshao_bizheng_discard', pickSunshaoBizhengDiscard)
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xiaoqiao_jie_tianxiang', pickJieTianxiangCard)
-registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xiaoqiao_jie_piaoling', respondPiaolingTarget)
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xiaoqiao_jie_piaoling', pickPiaolingDiscard)
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'fazheng_jie_xuanhuo', respondJieXuanhuoTarget)
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'fazheng_jie_xuanhuo', pickJieXuanhuoGive)
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'sunquan_shen_yuheng', pickSunquanShenYuheng)
@@ -243,6 +242,7 @@ import { handleUseCardImpl } from './card-use'
 import { continueFromPrepPhase, enterDiscardPhaseOrSkip, continueEndPhase, continueJudgePhase, continueTurnFromJudge, findJudgeIntervenor, finishDrawPhaseAfterXunxun, finishJudgePhaseAndContinue, finishTurn, judgeInterveneSkillName, proceedAfterShuomeng, resumeShuomengPhase } from '../turn-manager'
 import { initLvboshe } from './lvboshe-skills'
 import { initWangjiJie } from './wangji-jie-skills'
+import { initCaiwenjiJie } from './caiwenji-jie-skills'
 import { initHuatuoSp } from './huatuo-sp-skills'
 import { hasSkill, indexOfGeneral, registerDiscardBatchHook, currentRound } from './base'
 import { registerAutoExecute } from './auto-execute'
@@ -285,7 +285,7 @@ initDelayedPindianStart(pindianStart)
 // 判定流程在 ./judge；结算依赖在这里注入，保持 index → judge 单向
 initJudge({
     advanceTurnGuarded,
-    calcKillDamage, flipGeneral, handleDodgeSucceededAfterRemoval, maybeShize, slashDamageOpts,
+    calcKillDamage, flipGeneral, afterDodgeCancelled, maybeShize, slashDamageOpts,
 })
 
 // 弘仪（羊徽瑜）在伤害时机发起判定：judge.ts 依赖 damage.ts，反过来注入以免成环
@@ -302,6 +302,8 @@ initShefu({ handleUseCardImpl, advanceTurnGuarded, continueFromPrepPhase })
 initLvboshe({ useVirtualSlash, advanceTurnGuarded })
 
 initWangjiJie({ useVirtualSlash, handleTrickCard, advanceTurnGuarded })
+
+initCaiwenjiJie({ useVirtualSlash, advanceTurnGuarded })
 
 initHuatuoSp({ useVirtualSlash })
 
@@ -346,13 +348,13 @@ registerAutoExecute('shefu_resume', (state, _general, _pending, ctx) => {
     if (resume.kind === 'luanwu_slash') {
         if (negated) {
             state.pendingLuanwu = {
-                luanwuUserIndex: resume.luanwuUserIndex,
-                remainingIndices: resume.remainingIndices,
+                jiaxu_luanwu_userIndex: resume.jiaxu_luanwu_userIndex,
+                jiaxu_luanwu_remainingIndices: resume.jiaxu_luanwu_remainingIndices,
             }
             return
         }
         resolveLuanwuSlashUse(state, resume.userIndex, resume.cardId,
-            resume.luanwuUserIndex, resume.remainingIndices, resume.nearestIndices)
+            resume.jiaxu_luanwu_userIndex, resume.jiaxu_luanwu_remainingIndices, resume.jiaxu_luanwu_nearestIndices)
     } else if (resume.kind === 'borrow_slash') {
         if (negated) return
         resolveBorrowSwordSlashUse(state, resume.userIndex, resume.cardId,
@@ -430,6 +432,8 @@ initRespondSimple({
     pushHuiyunOptions,
     startXiaofanResponse,
     tuxiShownCard,
+    continueAfterBusuan: (state, general, ctx) =>
+        continueGuoyiAfterBusuan(state, general, Number(ctx.luoxian_sp_guoyi_kinds ?? 0)),
 })
 
 /** 解围①（谋曹仁）：受伤后背面朝上时选择翻面或获得1点护甲 */
@@ -528,18 +532,20 @@ import { initDuelResponse } from './duel-response'
 import { resolveChengbianDuel } from './liubei-sp-skills'
 import { triggerChongzhen, drawTwoCount, resolveXiantuCost, cannotUseHandCards, triggerJianying, ZHENLIE_TRICK_NAMES, fuqiBlocksResponse, equippedCount, isZhichiImmune, maybeCongjian, resolveNegateWindow } from './skill-core'
 import { triggerWujingDuelResolved, maybeXuanqiu, maybeYidianDefer, maybePangtongLianhuanDefer, maybeHongyuan, maybeWeishuDraw, maybeYingtuTrigger } from './skill-hooks'
-import { initDodgeResponse } from './dodge-response'
+import { afterDodgeCancelled, initDodgeResponse } from './dodge-response'
 import { initAutoExecute } from './auto-execute'
 import { juetaoStep, lanjiangDrawStep, maybeXianyingEnd, resumeAfterBizheng, xiaofanAfter, consumeTuishiBuff } from './skill-asks'
 import { initCardUse } from './card-use'
 import { GameState, GeneralInstance } from 'sgsoffline-shared'
 import { handleUseSkillImpl, slashLimitReached } from './skill-use'
 import { maybeKuangaoDefer } from './wenqin-kuangao'
+import { maybeChengxiangSpDefer } from './caochong-sp-skills'
 import { initRespondConfirm } from './respond-confirm'
 import { beginActionPhase, finishDiscardPhaseTail, startJudgePhase } from '../turn-manager'
 import { continueYingtuGive } from './chengui-skills'
 import { initRespondBatch } from './respond-batch'
 import { gainedHandBaseline, ownershipBaseline, tuxiPickCap } from './respond-helpers'
+import { continueGuoyiAfterBusuan } from './luoxian-sp-skills'
 
 registerSkillHandler('wangling_zu_bolong', guardSkill('wangling_zu_bolong', useWanglingBolong))
 initPindian({
@@ -561,6 +567,7 @@ initDodgeResponse({
     applyDongxuDodge,
     applyLingshuResponse,
     applyXuanzhuResponse, applyZhendanRespond, blockedByQianxi, calcKillDamage, discardRandomHandCardOf,
+    applyStabSlashHit,
     handleDodgeSucceededAfterRemoval, markPlayedBasic, maybeZhongyong, noteSlashTargetResolved,
     slashDamageOpts, startXiaofanResponse, triggerChongzhen,
 })
@@ -587,7 +594,7 @@ initCardUse({
     },
     handleTrickCard, handleUseSkillImpl, handleWushengAttack, isCardUsableAsAttack, maybeJuewei,
     maybeXuanqiu, maybeYidianDefer, maybePangtongLianhuanDefer, triggerJianying,
-    maybeKuangaoDefer,
+    maybeKuangaoDefer, maybeJiaodiDefer, maybeChengxiangSpDefer,
 })
 
 initRespondConfirm({
@@ -651,3 +658,4 @@ initRespondBatch({
     tuxiShownCard,
     zhenshanRequiredBasic,
 })
+

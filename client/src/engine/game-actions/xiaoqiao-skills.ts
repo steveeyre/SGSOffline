@@ -9,8 +9,32 @@
  */
 import { ResponseType } from 'sgsoffline-shared'
 import type { Card } from 'sgsoffline-shared'
+import { addLog } from '../game-state'
+import { getGeneralName } from '../generals'
+import { registerSkillResponse } from '../skill-registry'
 import { hasSkill, isHongyanHeart } from './base'
 import { registerDamagePreventHook, type DamagePreventCtx } from './damage-prevent-hooks'
+
+/**
+ * 红颜（界小乔）：游戏开始时的「获得其他男性角色的一个含颜色或花色的技能」。
+ * 期望值由 setup.ts 的 `triggerHongyanChoose` 生成（选项 action 形如 `gain:<技能id>`）。
+ */
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xiaoqiao_jie_hongyan', (state, general, pending, data) => {
+    const ctx = pending.context ?? {}
+    state.pendingResponseQueue.shift()
+    if (!general?.alive) return
+    general.hongyanSkillPicked = true
+    const action = String(data.action ?? '')
+    if (!action.startsWith('gain:')) return
+    const skillId = action.slice(5)
+    const options = ((ctx.options as { action: string }[] | undefined) ?? [])
+    if (!options.some((o) => o.action === action)) return
+    if (hasSkill(general, skillId)) return
+    general.acquiredSkills = [...(general.acquiredSkills ?? []), skillId]
+    const pick = ((ctx.options as { action: string; label?: string; desc?: string }[] | undefined) ?? [])
+        .find((o) => o.action === action)
+    addLog(state, `【${getGeneralName(general)}】【红颜】获得技能${pick?.label ?? skillId}`)
+})
 
 registerDamagePreventHook('tianxiang', 10, (ctx: DamagePreventCtx) => {
     const { state, attacker, target, amount, damageCardId, opts, resume } = ctx

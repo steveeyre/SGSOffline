@@ -35,7 +35,12 @@ initPingjianHook((state: GameState, owner: GeneralInstance, timing: 'action' | '
         context: {
             skillId: 'xushao_pingjian', skillName: '评荐',
             description: '从将池技能中随机抽取三个，选择获得其中一个直到时机结束',
-            options: picks.map(id => ({ action: id, label: `获得【${nameOf(id)}】` })),
+            // desc 让悬停能读出技能原文——候选多是别的武将的技能，凭名字选等于闭眼选
+            options: picks.map(id => ({
+                action: id,
+                label: `获得【${nameOf(id)}】`,
+                desc: getSkillDefById(id)?.description ?? '',
+            })),
             xushao_pingjian_timing: timing,
         },
     })

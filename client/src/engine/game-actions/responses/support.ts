@@ -176,7 +176,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const donor = state.generals[ctx.enyuanDonorIndex as number]
+        const donor = state.generals[ctx.fazheng_jie_enyuan_donorIndex as number]
         if (!donor?.alive) return
         const drawn = drawForGeneral(state, donor, 1)
         donor.hand.push(...drawn)
@@ -327,7 +327,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
                         mode: 'show', count: 1,
                         description: '可以使用你展示的那张牌',
                         candidateCardIds: [hyShownCard.id],
-                        huiyunOwnerIndex: state.generals.indexOf(general),
+                        huban_huiyun_ownerIndex: state.generals.indexOf(general),
                         huban_huiyun_recastAll: true,
                     },
                 })
@@ -347,8 +347,8 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
                         mode: 'show', count: 1,
                         description: '可以使用一张手牌',
                         candidateCardIds: hyUsable.map(c => c.id),
-                        huiyunOwnerIndex: state.generals.indexOf(general),
-                        huiyunRecastShown: true,
+                        huban_huiyun_ownerIndex: state.generals.indexOf(general),
+                        huban_huiyun_use_recastShown: true,
                         huban_huiyun_shownCardId: hyShown,
                     },
                 })
@@ -421,7 +421,8 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const removed = removeCardFromHandOrEquip(state, general, card!.id)
         if ('error' in removed) return removed
         general.fumanDamageOwner = ctx.mazhong_fuman_ownerIndex as number
-        const result = useVirtualSlash(state, general, targetIdx as number, { noRange: true, label: '（抚蛮）' })
+        // 原文只写「其将此牌视为【杀】使用」，没有点名目标 ⇒ 有距离限制、计入次数上限
+        const result = useVirtualSlash(state, general, targetIdx as number, { label: '（抚蛮）' })
         if (result && 'error' in result) {
             // 杀用不出来（本回合次数用尽、目标【空城】等）：这张牌退回本人，按「放弃使用」结算。
             // 不能返回 error —— 队列已经推进过，报错只会让调用方去响应下一件事。
@@ -464,7 +465,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
-        const step = (ctx.gezhiStep as number) ?? 0
+        const step = (ctx.chenqun_zu_gezhi_give_step as number) ?? 0
         const ids = general.gezhiDistributeIds ?? []
         const cardId = ids[step]
         if (action && action !== 'give_none' && action.startsWith('give_')) {
@@ -609,7 +610,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         if (candidates.length === 0) return
         askChooseTarget(state, general, 'wanghun_zu_fuxun_target', '抚循',
             mode === 'gain' ? '选择获得其一张手牌的角色' : '选择交给其一张手牌的角色',
-            candidates, { fuxunMode: mode })
+            candidates, { wanghun_zu_fuxun_mode: mode })
         return
     },
 
@@ -667,7 +668,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const candidates = (ctx.candidateIndices as number[]) ?? []
         const destIdx = singleIdx !== undefined && candidates.includes(singleIdx)
             ? singleIdx : candidates[0]
-        const srcIdx = ctx.zundiMoveSource
+        const srcIdx = ctx.cuiyan_zundi_moveSource
         state.pendingResponseQueue.shift()
         if (srcIdx === undefined || destIdx === undefined) return
         if (!state.generals[srcIdx]?.alive || !state.generals[destIdx]?.alive) {
@@ -726,7 +727,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         if (targetIdx === undefined) return
         const target = state.generals[targetIdx]
         if (!target?.alive || target === general) return
-        if (ctx.fuxunMode === 'gain') {
+        if (ctx.wanghun_zu_fuxun_mode === 'gain') {
             if (target.hand.length === 0) return
             const pick = target.hand[randomInt(target.hand.length)]
             target.hand.splice(target.hand.indexOf(pick), 1)
@@ -781,7 +782,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         if (!cardId || !allowed.includes(cardId)) {
             return { error: '请选择要移动的牌' }
         }
-        const srcIdx = ctx.zundiMoveSource
+        const srcIdx = ctx.cuiyan_zundi_moveSource
         const destIdx = ctx.cuiyan_zundi_moveDest
         state.pendingResponseQueue.shift()
         if (srcIdx === undefined || destIdx === undefined) return

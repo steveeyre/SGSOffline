@@ -16,14 +16,16 @@ import {
     PendingResponse,
     FxEvent,
     LogMeta,
+    EquipmentCardName,
     isSpireVariant,
 } from 'sgsoffline-shared'
 import { getGeneralById, skillMatches } from './generals'
-import { generalHasSkill, type SkillHolder } from './skill-state'
+import { generalHasSkill, type SkillHolder, generalIdHasSkill } from './skill-state'
 import { pendingCtx, type PendingContext } from './pending-context'
 import { cardFullName, isSlashName } from './card-utils'
 import { recordSkillMeta } from './combat-stats'
 import { inferLogMeta } from './log-meta'
+import { PRESELECT_CARD_SKILL_IDS, PRESELECT_TARGET_SKILL_IDS } from './activation-preselect'
 
 /**
  * 从武将定义创建武将实例
@@ -72,10 +74,42 @@ export interface ActivationInputsSpec {
     minCards?: number
     maxCards?: number
     candidateCardIds?: string[]
+    /** 选项型询问：每个选项各自要求的选牌张数 */
+    optionCardCounts?: Record<string, number>
+    /** 选项型询问：每个选项各自的合法目标 */
+    optionTargetCandidates?: Record<string, number[]>
 }
 
 const hasCardsInArea = (g: GeneralInstance): boolean =>
     g.hand.length > 0 || Object.values(g.equip).some(Boolean)
+
+/**
+ * 矫诏（司马懿-竞）声明成某个牌名后可选的目标。
+ * 与结算层保持同一口径：杀按攻击范围、顺手按距离 1、过拆要目标身上有牌、决斗不设距离。
+ * 声明二（视为使用）与声明一（把展示的牌当该牌）目标一致，只在“牌从哪来”上不同。
+ */
+function jiaozhaoTargetsFor(
+    state: GameState,
+    owner: GeneralInstance,
+    name: string,
+): number[] {
+    const selfIdx = state.generals.indexOf(owner)
+    return state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => {
+            if (!g.alive || i === selfIdx) return false
+            const range = getAttackRange(owner, g, state.generals)
+            if (name === 'attack' || name === 'fire_slash' || name === 'thunder_slash') {
+                return range.inRange
+            }
+            if (name === 'dismantle') {
+                return g.hand.length > 0 || Object.values(g.equip).some(Boolean) || g.judgeZone.length > 0
+            }
+            if (name === 'steal') return range.distance <= 1 && hasCardsInArea(g)
+            return true
+        })
+        .map(({ i }) => i)
+}
 
 /** 带砺（罗宪）/ 火攻等公开亮出的牌：始终对所有角色可见 */
 function visibleHand(g: GeneralInstance, fullyVisible: boolean): Card[] | undefined {
@@ -94,8 +128,13 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
     if (pending.type !== ResponseType.SKILL_ACTIVATE_CONFIRM) return null
     const ctx = pendingCtx(pending)
     if (!ctx?.skillId) return null
-    // 选项型询问本身就是“选什么”，不叠加目标/选牌（献图例外：选项只决定交牌张数）
-    if ((ctx.options as unknown[] | undefined)?.length && ctx.skillId !== 'zhangsong_xiantu') return null
+    // 选项型询问本身就是“选什么”，不叠加目标/选牌；只有下面这几个技能把“选项”当确认键用
+    // （献图按选项定交牌张数；秉纪/制衡/矫诏按选项定结算方式，目标与牌在点选项前就选好）
+    const optionsWithInputs = new Set([
+        'zhangsong_xiantu', 'zhaoyan_sp_bingji_choose', 'sunquan_sp_zhiheng_use', 'jiaozhao_declare',
+    ])
+    if ((ctx.options as unknown[] | undefined)?.length && !optionsWithInputs.has(ctx.skillId)
+        && !PRESELECT_TARGET_SKILL_IDS.has(ctx.skillId) && !PRESELECT_CARD_SKILL_IDS.has(ctx.skillId)) return null
     const selfIdx = pending.targetGeneralIndex
     const self = state.generals[selfIdx]
     if (!self?.alive) return null
@@ -177,7 +216,7 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             // 界小乔可弃装备区的♥牌，候选无法在“手牌点选”里表达，确认后再发选牌询问
             const hasHeart = (c: Card) => c.suit === CardSuit.HEART
                 || (c.suit === CardSuit.SPADE
-                    && (getGeneralById(self.generalId)?.skills.some(s => s.id === 'xiaoqiao_hongyan') ?? false))
+                    && generalIdHasSkill(self.generalId, 'xiaoqiao_hongyan'))
             const hearts = self.hand.filter(hasHeart).map(c => c.id)
             if (hearts.length === 0 || otherIndices.length === 0) return null
             return {
@@ -190,6 +229,56 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             return {
                 cardSelectOnActivate: true, minCards: 1, maxCards: 2,
                 candidateCardIds: self.hand.map(c => c.id),
+            }
+        }
+        case 'sunjian_shan_juelie': {
+            // 绝烈：确认前就点好要弃的牌（手牌或装备），确认即结算，不再二次选牌
+            const max = Number(ctx.sunjian_shan_juelie_max) || 0
+            const ids = [
+                ...self.hand.map(c => c.id),
+                ...Object.values(self.equip).filter((c): c is Card => !!c).map(c => c.id),
+            ]
+            if (max <= 0 || ids.length === 0) return null
+            return { cardSelectOnActivate: true, minCards: 1, maxCards: Math.min(max, ids.length), candidateCardIds: ids }
+        }
+        case 'zhaoyan_sp_bingji_choose': {
+            // 秉纪：先点目标，再点「桃」或「杀」即结算；该目标走不通的那一项置灰
+            const alive = (list: unknown) => ((list as number[] | undefined) ?? []).filter(i => state.generals[i]?.alive)
+            const peach = alive(ctx.zhaoyan_sp_bingji_peachTargets)
+            const slash = alive(ctx.zhaoyan_sp_bingji_slashTargets)
+            const union = [...new Set([...peach, ...slash])]
+            if (union.length === 0) return null
+            return {
+                targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: union,
+                optionTargetCandidates: { peach, slash },
+            }
+        }
+        case 'sunquan_sp_zhiheng_use': {
+            // SP孙权制衡：选「弃至 X 张」时先把要弃的牌点好；「摸」那项不需要选牌
+            const need = Number(ctx.sunquan_sp_zhiheng_discardCount) || 0
+            const ids = [
+                ...self.hand.map(c => c.id),
+                ...Object.values(self.equip).filter((c): c is Card => !!c).map(c => c.id),
+            ]
+            if (need <= 0 || ids.length < need) return null
+            return {
+                cardSelectOnActivate: true, minCards: need, maxCards: need, candidateCardIds: ids,
+                optionCardCounts: { zhiheng_down: need },
+            }
+        }
+        case 'jiaozhao_declare': {
+            // 矫诏：先点好目标，再点牌名——需要目标的那几张牌就当场结算，不需要目标的照旧只声明
+            const owner = state.generals[Number(ctx.simayi_jing_jiaozhao_ownerIndex)] ?? self
+            const perName: Record<string, number[]> = {}
+            for (const name of ['attack', 'fire_slash', 'thunder_slash', 'dismantle', 'steal', 'duel']) {
+                const list = jiaozhaoTargetsFor(state, owner, name)
+                if (list.length > 0) perName[name] = list
+            }
+            const union = [...new Set(Object.values(perName).flat())]
+            if (union.length === 0) return null
+            return {
+                targetSelectOnActivate: true, minTargets: 0, maxTargets: 1, targetCandidates: union,
+                optionTargetCandidates: perName,
             }
         }
         case 'zhangxiu_congjian':
@@ -238,8 +327,43 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             if (candidates.length === 0) return null
             return { targetSelectOnActivate: true, minTargets: 1, maxTargets: 1, targetCandidates: candidates }
         }
-        default:
-            return null
+        default: {
+            // 通用前置输入：清单里的技能在确认后还会插一条「选目标 / 选牌」，
+            // 这里把候选一次给出，界面即可先点后发动；引擎收到提交的子集就直接结算。
+            const wantsTarget = PRESELECT_TARGET_SKILL_IDS.has(ctx.skillId)
+            const wantsCard = PRESELECT_CARD_SKILL_IDS.has(ctx.skillId)
+            if (!wantsTarget && !wantsCard) return null
+            const spec: ActivationInputsSpec = {}
+            if (wantsTarget) {
+                const alive = state.generals.map((g, i) => ({ g, i })).filter(({ g }) => g.alive).map(({ i }) => i)
+                if (alive.length === 0) return null
+                spec.targetSelectOnActivate = true
+                spec.minTargets = 1
+                spec.maxTargets = 1
+                spec.targetCandidates = alive
+            }
+            if (wantsCard) {
+                const cards = [...self.hand.map(c => c.id), ...Object.values(self.equip).filter(Boolean).map(c => c!.id)]
+                if (cards.length === 0) return null
+                spec.cardSelectOnActivate = true
+                spec.minCards = 1
+                spec.maxCards = 1
+                spec.candidateCardIds = cards
+            }
+            // 选项当确认键的询问：每个「要目标 / 要牌」的选项各自认同一份候选，
+            // 界面据此判断「已点的目标/已选的牌」能不能配这一项。
+            const optActions = ((ctx.options as { action?: string }[] | undefined) ?? [])
+                .map(o => o.action).filter((a): a is string => !!a && a !== 'decline')
+            if (optActions.length) {
+                if (wantsTarget && spec.targetCandidates) {
+                    spec.optionTargetCandidates = Object.fromEntries(optActions.map(a => [a, spec.targetCandidates!]))
+                }
+                if (wantsCard) {
+                    spec.optionCardCounts = Object.fromEntries(optActions.map(a => [a, 1]))
+                }
+            }
+            return spec.targetSelectOnActivate || spec.cardSelectOnActivate ? spec : null
+        }
     }
 }
 
@@ -312,7 +436,7 @@ export function toClientView(
             // 智迟：免疫只在“受伤所在回合”内有效
             zhichiImmune: g.zhichiImmuneTurn !== undefined
                 && g.zhichiImmuneTurn === state.activeGeneralIndex,
-            // 矫诏（郭皇后）：展示牌/声明牌名/强化等级/每轮限一次的记录
+            // 矫诏（司马懿-竞）：展示牌/声明牌名/强化等级/每轮限一次的记录
             jiaozhaoCardId: g.jiaozhaoCardId,
             jiaozhaoAs: g.jiaozhaoAs,
             jiaozhaoUpgrade: g.jiaozhaoUpgrade,
@@ -324,6 +448,8 @@ export function toClientView(
                 ? (g.chunlaoWineCount ?? 0) : 0,
             // 珠（李肃）：标记数
             pearlMarks: g.pearlMarks,
+            // 忍（神司马懿）：标记数（极略消耗 / 拜印觉醒都用它）
+            renjieMarks: g.renjieMarks,
             // 雄乱（张绣）：判定区已废除
             abolishedJudgeZone: g.abolishedJudgeZone,
             // 嚣翻（彭羕）：本回合是否失效
@@ -499,6 +625,8 @@ export type RangeSubject = SkillHolder & {
     maxHp: number
     generalPile?: Card[]
     qimouDistanceReduce?: number
+    /** 飏驹（闪马超）：本回合已对其他角色使用牌的张数，用于距离 -1 */
+    yangjuUsed?: number
     fenxunTargetIndex?: number
     weikuiTargetSeat?: number
     /** 龙烬（界赵云）：觉醒后剩余回合数，>0 时计算与其他角色的距离视为 1 */
@@ -511,6 +639,14 @@ export type RangeSubject = SkillHolder & {
     shanduanRange?: number
     /** 怀远（羊祜）：攻击范围加值 */
     huaiyuanRange?: number
+    /** 坐瞻（闪诸葛诞）：坐瞻角色的座位 */
+    zuozhanSeats?: number[]
+    /** 阑干（闪诸葛诞）：已因阑干减少的攻击范围 */
+    langanPenalty?: number
+    /** 保京（谋公孙瓒）：本角色的攻击范围增减值（-1/+1） */
+    baojingMod?: number
+    /** 神速（SP夏侯渊）：额外回合内使用牌无距离限制 */
+    shensuNoRange?: boolean
 }
 
 /**
@@ -522,6 +658,24 @@ function tongshangPartnerOf(g: RangeSubject, all: RangeSubject[]): RangeSubject 
     const seat = (g as { tongshangPartner?: number }).tongshangPartner
     if (typeof seat !== 'number') return undefined
     return all[seat]
+}
+
+/**
+ * 场上点数为 K 的牌数（六龙骖驾的 X）。
+ * 「场上」按装备区与判定区计；扣置在装备牌下的牌不算场上的牌。
+ */
+export function countLiulongKings(allGenerals: RangeSubject[]): number {
+    let n = 0
+    for (const g of allGenerals) {
+        if (!g.alive) continue
+        for (const card of Object.values(g.equip ?? {})) {
+            if (card && card.value === 13) n += 1
+        }
+        for (const card of (g as { judgeZone?: Card[] }).judgeZone ?? []) {
+            if (card.value === 13) n += 1
+        }
+    }
+    return n
 }
 
 export function getAttackRange(
@@ -548,8 +702,12 @@ export function getAttackRange(
     // 马术技能：马超/庞德/马岱/转马超 → 攻击其他角色距离-1
     if (hasSkillOnGeneral(attacker, 'machao_mashu')
         || hasSkillOnGeneral(attacker, 'pangde_mashu')
-        || hasSkillOnGeneral(attacker, 'madai_mashu')
-        || hasSkillOnGeneral(attacker, 'machao_zhuan_mashu')) apply('马术', -1)
+        || hasSkillOnGeneral(attacker, 'madai_mashu')) apply('马术', -1)
+
+    // 飏驹（闪马超）：本回合每对其他角色使用一张牌，与其他角色的距离 -1
+    if (hasSkillOnGeneral(attacker, 'machao_shan_yangju') && (attacker.yangjuUsed ?? 0) > 0) {
+        apply('飏驹', -Math.min(attacker.yangjuUsed ?? 0, effectiveDist))
+    }
 
     // 镇卫（文聘 / 文聘-竞）：对方计算与己方其他角色距离+1
     const wenpinAlly = allGenerals.find(g =>
@@ -588,6 +746,15 @@ export function getAttackRange(
         apply('千驹', -Math.min(Math.max(0, attacker.maxHp - attacker.hp), effectiveDist))
     }
 
+    // 六龙骖驾（宝物，锁定）：X = 所有角色场上点数为 K 的牌数
+    const liulongX = countLiulongKings(allGenerals)
+    if (liulongX > 0) {
+        if (attacker.equip.treasure?.name === EquipmentCardName.LIULONG_CANJIA) {
+            apply('六龙骖驾', -Math.min(liulongX, effectiveDist))
+        }
+        if (target.equip.treasure?.name === EquipmentCardName.LIULONG_CANJIA) apply('目标六龙骖驾', liulongX)
+    }
+
     // 屯田（界邓艾）：计算与其他角色的距离-X（X为“田”的数量）
     if (hasSkillOnGeneral(attacker, 'dengai_tuntian')) {
         apply('屯田', -Math.min(attacker.generalPile?.length ?? 0, effectiveDist))
@@ -604,6 +771,11 @@ export function getAttackRange(
         return { inRange: true, distance: effectiveDist, baseDistance: baseDist, range: 999, modifiers }
     }
 
+    // 神速（SP夏侯渊）：额外回合内使用牌无距离限制
+    if (attacker.shensuNoRange) {
+        return { inRange: true, distance: effectiveDist, baseDistance: baseDist, range: 999, modifiers }
+    }
+
     // 同裳（向宠）：共享武器，攻击范围取双方武器的较大者
     const ownWeaponRange = Math.max(0,
         (attacker.equip.weapon?.attackRange ?? 1) + (attacker.dufengBonus ?? 0)
@@ -617,8 +789,24 @@ export function getAttackRange(
 
     // 怀远（羊祜）：攻击范围+X（永久加值）
     const huaiyuanRange = attacker.huaiyuanRange ?? 0
+    // 振鞘①（闪刘备）：攻击范围 +1
+    const zhenqiaoRange = hasSkillOnGeneral(attacker, 'liubei_shan_zhenqiao') ? 1 : 0
+    // 坐瞻（闪诸葛诞）：攻击范围 +X（坐瞻角色当前体力值的最大者，至多5）；阑干每选一项再 -1
+    const zuozhanSeats = attacker.zuozhanSeats ?? []
+    const zuozhanRange = hasSkillOnGeneral(attacker, 'zhugedan_shan_zuozhan') && zuozhanSeats.length > 0
+        ? Math.min(5, Math.max(0, ...zuozhanSeats.map((i) => allGenerals[i]?.hp ?? 0)))
+        : 0
+    const langanPenalty = attacker.langanPenalty ?? 0
+    // 剿狄（谋公孙瓒）：攻击范围为体力值数（武器、坐骑以外的加值仍照常叠加）
+    const jiaodiRange = hasSkillOnGeneral(attacker, 'gongsunzan_mou_jiaodi')
+        ? Math.max(1, attacker.hp) : 0
+    // 保京（谋公孙瓒）：攻击范围 ±1（施加在被调整的角色身上）
+    const baojingRange = attacker.baojingMod ?? 0
 
-    const baseRange = Math.max(weaponRange, shanduanRange) + huaiyuanRange
+    const baseRange = jiaodiRange > 0
+        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange)
+        : Math.max(1, Math.max(weaponRange, shanduanRange)
+            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange)
     return {
         inRange: effectiveDist <= baseRange,
         distance: effectiveDist,
@@ -692,14 +880,10 @@ export function getHandLimit(general: GeneralInstance): number {
     if (hasSkillOnGeneral(general, 'zhoutai_buqu') && (general.generalPile?.length ?? 0) > 0) {
         return Math.max(0, (general.generalPile?.length ?? 0) + delta)
     }
-    // 红颜②（界小乔）：装备区有♥牌（含视为♥的♠）时，手牌上限等于体力上限
-    const jieHongyanLimit = hasSkillOnGeneral(general, 'xiaoqiao_jie_hongyan')
-        && Object.values(general.equip).some((c) =>
-            !!c && (c.suit === CardSuit.HEART || c.suit === CardSuit.SPADE))
     // 英姿（界周瑜）：弃牌阶段改为把手牌调整至三张（不再按体力/体力上限计）
     let limit = hasSkillOnGeneral(general, 'zhouyu_jie_yingzi')
         ? 3
-        : (hasSkillOnGeneral(general, 'dongzhuo_xing_zhenbian') || jieHongyanLimit)
+        : hasSkillOnGeneral(general, 'dongzhuo_xing_zhenbian')
             ? general.maxHp : general.hp
     // 权计（界钟会）：手牌上限增加“权”的数量
     if (hasSkillOnGeneral(general, 'zhonghui_quanji')) limit += general.generalPile?.length ?? 0

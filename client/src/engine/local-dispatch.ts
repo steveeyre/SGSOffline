@@ -10,32 +10,32 @@ import {
     GameMode,
     GamePhase,
     GameState,
-    ResponseType,
     SkillLimitRule,
     TurnPhase,
     isSpireVariant,
 } from 'sgsoffline-shared'
 import { useGameStore } from '../store/gameStore'
 import {
-    checkAndOpenNegateWindow,
     exportJianmieColors,
     handleNegateRespond,
     handleRespond,
     handleUseCard,
     handleUseSkill,
     importJianmieColors,
-    negateWindowTimeout,
-    processAutoExecutePending,
     syncCardState,
 } from './game-actions'
-import { addLog, checkGameOver, toClientView } from './game-state'
-import { pendingCtx } from './pending-context'
+import { checkGameOver, toClientView } from './game-state'
+import { advanceOnce, resetAdvanceState } from './advance'
+import { exportSessionContext, importSessionContext } from './session-context'
+import { engineWorkerReady, runStepInWorker } from './worker-client'
+import type { EngineStepResponse } from './match-worker'
 import { exportMemory, importMemory, knownHand, poolView, type MemoryEntry } from './ai-memory'
 import { KEY_CARD_COUNTS } from './deck-meta'
 import { getGeneralById, type GeneralPoolVersion } from './generals'
-import { aiRespond, aiAct, describeOption, listPlayOptions, optionKeyOfCard, takeDraftTraces, takePlayTrace, takeSkillTrace, type AiPlayOptionView } from './local-ai'
+import { describeOption, listPlayOptions, optionKeyOfCard, type AiPlayOptionView } from './local-ai'
+import { buildAiDecisionRecords } from './decision-records'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, createLocalMatch, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
-import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice, resumeStalledTurn } from './turn-manager'
+import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice } from './turn-manager'
 import { getRandomCursor, getRandomSeed, setRandomCursor, setRandomSeed } from './rng'
 import {
     beginMatchLog, captureSnapshot, exportCurrentMatchLog, finishMatchLog, recordDecision, recordMatchAction,
@@ -52,8 +52,12 @@ import {
 } from '../modes/HappyPair/pair-match'
 import { aiPairDraft } from '../modes/HappyPair/pair-draft'
 import { pairSeatsOf } from '../modes/HappyPair/pair-draft'
-import { readStorageItem, removeStorageItem, safeStorage } from './storage-keys'
+import { readStorageItem, removeStorageItem, safeStorage, writeStorageItem } from './storage-keys'
+import { clearLastResult, recordLastResult } from './match-result'
 import { getSettings, saveSettings } from './settings'
+import { noteEngineStep, noteSearch } from '../perf/engine-metrics'
+import { logPerfSummary, resetPerfWatch } from '../perf/longtask'
+import { waitFxIdle } from '../fx/fx-idle'
 
 // 自对弈入口不经过 createLocalMatch，这里补一次装配（幂等）
 import { initGameActions } from './game-actions/lifecycle'
@@ -109,6 +113,8 @@ function deployFactionFor(state: GameState, ids: string[]): Faction {
 let paceMs = getSettings().pace
 let stepTimer: ReturnType<typeof setTimeout> | null = null
 let paceToken = 0
+// 有一步正在 Worker 里算：此时不允许再起一条推进链，否则两条链会同时改同一份局面
+let workerBusy = false
 
 export function getLocalPace(): number {
     return paceMs
@@ -251,8 +257,16 @@ function initMatchStore(init: MatchStoreInit): void {
     store.setWinnerFaction(null)
     store.setError(null)
     store.clearSelection()
+    // 上一局的结算结果只属于上一局：开新局就清掉，免得结算页拿到旧胜负
+    clearLastResult()
     // 开局装载示教表：上一局结束时会重拟合，这里只负责把它挂到引擎上
     refreshTeachTable()
+    // 每局重新计数，F3 浮层与结束汇总看到的是本局而不是累计值
+    resetPerfWatch()
+    // 停滞计数属于「这一局」的状态，换局必须清掉，否则会把上一局的待响应当成同一条
+    resetAdvanceState()
+    // 上一局可能还有一步算在 Worker 里：换局时放开闸门，旧结果会因为 activeGame 不符被丢弃
+    workerBusy = false
     publish()
 }
 
@@ -605,6 +619,7 @@ export function dispatchLocalSurrender(): void {
     store.setWinnerFaction(winner)
     store.setGameState(toClientView(state, HUMAN_PLAYER_ID))
     finishMatchLog(winner)
+    recordLocalResult(state, winner)
     rebuildTeachTable()
     clearResumeSave()
 }
@@ -782,11 +797,7 @@ function publish(): void {
     stopPacing()
     const token = paceToken
     reveal(state)
-    if (paceMs <= 0) {
-        runSteps(state, token)
-        return
-    }
-    stepTimer = setTimeout(() => runSteps(state, token), 0)
+    kickSteps(state, token, 0)
 }
 
 /** 把当前引擎状态推给界面 */
@@ -837,8 +848,10 @@ function finishIfOver(state: GameState): boolean {
         useGameStore.getState().setWinnerFaction(result.outcome === 'win' ? Faction.WARM : Faction.COOL)
         useGameStore.getState().setGameState(toClientView(state, HUMAN_PLAYER_ID))
         finishMatchLog(result.outcome === 'win' ? Faction.WARM : Faction.COOL)
+        recordLocalResult(state, result.outcome === 'win' ? Faction.WARM : Faction.COOL)
         rebuildTeachTable()
         clearResumeSave()
+        logPerfSummary('roguelike')
         active.onEnd(result)
         return true
     }
@@ -849,9 +862,11 @@ function finishIfOver(state: GameState): boolean {
     state.phase = GamePhase.GAME_OVER
     useGameStore.getState().setWinnerFaction(over.winnerFaction ?? null)
     finishMatchLog(over.winnerFaction ?? null)
+    recordLocalResult(state, over.winnerFaction ?? null)
     // 结算后重拟合示教表：本局的玩家出牌下一局就能用上
     rebuildTeachTable()
     clearResumeSave()
+    logPerfSummary('match')
     return true
 }
 
@@ -882,8 +897,12 @@ function holdForFx(state: GameState, sinceSeq: number): number {
  * 反复驱动自动结算与 AI，直到需要人类操作或状态不再变化。
  * 每出现一次可见事件（新日志）就推一次界面并停顿，玩家才能看清 AI 的出牌；
  * 纯粹的内部状态变化则连续跑完，不做无意义等待。
+ *
+ * AI 搜索这一步会交给 Worker 跑（见 `worker-client.ts`）：主线程发局面、等结果，
+ * 期间界面照常渲染与播动画。循环本身仍留在主线程，因为终局判定、爬塔钩子、
+ * 出牌停顿与断点续局都依赖这里的状态。
  */
-function runSteps(state: GameState, token: number): void {
+async function runSteps(state: GameState, token: number): Promise<void> {
     stepTimer = null
     if (token !== paceToken || activeGame !== state) return
     for (let i = 0; i < 500; i++) {
@@ -901,12 +920,26 @@ function runSteps(state: GameState, token: number): void {
         const logBefore = state.log.length
         const fxSeqBefore = state.fxSeq ?? 0
         let advanced = false
-        try {
-            advanced = stepOnce(state)
-        } catch (err) {
-            // 结算过程中抛出异常时不能中断计时链，否则界面会停在半截对局
-            console.warn('[local-dispatch] 结算步骤异常，已跳过', err)
-            advanced = true
+        if (canOffloadStep()) {
+            workerBusy = true
+            const res = await runStepInWorker({
+                state,
+                context: exportSessionContext(state),
+                humanPlayerId: HUMAN_PLAYER_ID,
+                aiPlayerId: AI_PLAYER_ID,
+                hotseat: hotseatMode,
+            })
+            workerBusy = false
+            // 期间换了对局（重开/读档）就整条链作废
+            if (activeGame !== state) return
+            if (token !== paceToken) {
+                // 期间有玩家动作把节奏令牌推进了一格：这一步的结果作废，按新令牌重跑
+                kickSteps(state, paceToken, 0)
+                return
+            }
+            advanced = res ? applyWorkerStep(state, res) : stepInline(state)
+        } else {
+            advanced = stepInline(state)
         }
         // 过五关斩六将：场上敌人清空后补下一名守将
         if (rogueSession && rogueSession.session.nextWave()) advanced = true
@@ -922,9 +955,8 @@ function runSteps(state: GameState, token: number): void {
         if (visible) {
             reveal(state)
             if (paceMs > 0) {
-                // 这一步带出牌/技能/阵亡动效时，停到动画播完再走下一步
-                const hold = Math.max(paceMs, holdForFx(state, fxSeqBefore))
-                stepTimer = setTimeout(() => runSteps(state, token), hold)
+                // 至少 paceMs；动画播完（并静默一小段）就立刻走；最迟不超过原来那档固定停顿
+                scheduleNextStep(state, token, Math.max(paceMs, holdForFx(state, fxSeqBefore)))
                 return
             }
         }
@@ -932,212 +964,98 @@ function runSteps(state: GameState, token: number): void {
     reveal(state)
 }
 
+/** 动画播完之后再多等这么久才走下一步：两组动画之间的空隙不能被当成"已经播完" */
+const FX_QUIET = 180
+
+/**
+ * 可见的一步之后怎么排下一拍：先停 paceMs，再看动画有没有播完。
+ * 动画播完且静默 FX_QUIET 就立刻走；动画卡住则最迟在 cap（原来那档固定停顿）到点就走，
+ * 绝不让一个没结束的动画把对局拖住。
+ */
+function scheduleNextStep(state: GameState, token: number, cap: number): void {
+    stepTimer = setTimeout(() => {
+        stepTimer = null
+        void waitFxIdle(FX_QUIET, Math.max(0, cap - paceMs)).then(() => kickSteps(state, token, 0))
+    }, paceMs)
+}
+
+/**
+ * 起一条推进链。推进是异步的（AI 那一步在 Worker 里），异常必须就地兜住：
+ * 否则整条链静默断掉，界面会停在半截对局而没有任何提示。
+ */
+function kickSteps(state: GameState, token: number, delay: number): void {
+    const run = (): void => {
+        runSteps(state, token).catch((err) => {
+            console.warn('[local-dispatch] 推进链异常，已停止', err)
+        })
+    }
+    if (delay > 0) {
+        stepTimer = setTimeout(run, delay)
+        return
+    }
+    stepTimer = null
+    run()
+}
+
+/** 同步跑一步：异常兜底与计时口径与原实现一致 */function stepInline(state: GameState): boolean {
+    const stepStartedAt = performance.now()
+    let advanced = false
+    try {
+        advanced = stepOnce(state)
+    } catch (err) {
+        // 结算过程中抛出异常时不能中断计时链，否则界面会停在半截对局
+        console.warn('[local-dispatch] 结算步骤异常，已跳过', err)
+        advanced = true
+    }
+    // 观测：这一步同步占用了主线程多久（AI 搜索是同步的，所以它同时是"冻结时长"）
+    noteEngineStep(performance.now() - stepStartedAt)
+    return advanced
+}
+
+/** Worker 是否该接管这一步：双人对坐没有 AI，交给 Worker 只会多一次空转 */
+function canOffloadStep(): boolean {
+    return !workerBusy && !hotseatMode && engineWorkerReady()
+}
+
+/** 把 Worker 算出来的一步写回原局面：落库顺序与本地一致（先决策，再动作） */
+function applyWorkerStep(state: GameState, res: EngineStepResponse): boolean {
+    if (!res.state || !res.context) return false
+    Object.assign(state, res.state)
+    importSessionContext(state, res.context)
+    if (res.searchMs > 0) noteSearch(res.searchMs)
+    for (const input of res.decisions) recordDecision(state, input)
+    if (res.matchLogFrom !== null) {
+        recordMatchAction(state, 'ai_step', undefined, res.matchLogFrom, { side: 'ai' })
+    }
+    noteEngineStep(res.ms)
+    return res.advanced
+}
+
 /**
  * 把规则 AI 刚刚做出的决策（出牌/技能/选将）连同当时的局面写进对局日志，
  * 复盘时能看出它当时看到了哪些候选、各自多少分、最后选了哪个。
  */
 function recordAiDecision(state: GameState, decisionSnapshot: DecisionSnapshot, logFrom: number): void {
-    const play = takePlayTrace()
-    const skill = takeSkillTrace()
-    const drafts = takeDraftTraces()
-    if (!play && !skill && drafts.length === 0) return
-    const logs = state.log.slice(logFrom).map(l => l.text)
-    const seat = Math.max(0, state.activeGeneralIndex)
-    for (const draft of drafts) {
-        const winner = draft.candidates.find(c => c.chosen)
-        recordDecision(state, {
-            logFrom,
-            kind: 'pick',
-            source: 'rule',
-            side: 'ai',
-            seat,
-            plan: draft.phase,
-            snapshot: decisionSnapshot,
-            candidates: draft.candidates.map(c => ({
-                id: c.id,
-                ruleId: `draft:${draft.phase}`,
-                label: c.id,
-                score: c.score,
-                chosen: c.chosen,
-            })),
-            chosen: winner
-                ? { id: winner.id, ruleId: `draft:${draft.phase}`, label: winner.id, score: winner.score, chosen: true }
-                : null,
-            logs,
-        })
-    }
-    if (play) {
-        const winner = play.candidates.find(c => c.chosen)
-        recordDecision(state, {
-            logFrom,
-            kind: 'play',
-            source: 'rule',
-            side: 'ai',
-            seat,
-            plan: play.plan,
-            snapshot: decisionSnapshot,
-            candidates: play.candidates.map(c => ({
-                id: c.key,
-                ruleId: c.key,
-                label: describeOption(c.key),
-                score: c.score,
-                finalScore: c.final,
-                chosen: c.chosen,
-            })),
-            chosen: winner
-                ? {
-                    id: winner.key,
-                    ruleId: winner.key,
-                    label: describeOption(winner.key),
-                    score: winner.score,
-                    finalScore: winner.final,
-                    chosen: true,
-                }
-                : null,
-            logs,
-        })
-    }
-    if (skill) {
-        recordDecision(state, {
-            logFrom,
-            kind: 'skill',
-            source: 'rule',
-            side: 'ai',
-            seat,
-            plan: skill.skillId,
-            snapshot: decisionSnapshot,
-            candidates: skill.options.map(action => ({
-                id: `${skill.skillId}->${action}`,
-                ruleId: skill.skillId,
-                label: action,
-                score: 0,
-                chosen: action === skill.chosen,
-            })),
-            chosen: {
-                id: `${skill.skillId}->${skill.chosen}`,
-                ruleId: skill.skillId,
-                label: skill.chosen,
-                score: 0,
-                chosen: true,
-            },
-            logs,
-        })
-    }
+    const batch = buildAiDecisionRecords(state, decisionSnapshot, logFrom)
+    // 观测：这一决策是否真的进了宏动作搜索、花了多久（没进搜索的不计入）
+    if (batch.searchMs > 0) noteSearch(batch.searchMs)
+    for (const input of batch.inputs) recordDecision(state, input)
 }
 
 function stepOnce(state: GameState): boolean {
-    const before = snapshot(state)
-    processAutoExecutePending(state)
-    if (resumeStalledTurn(state)) return snapshot(state) !== before
-    checkAndOpenNegateWindow(state)
-    if (state.negateWindow) {
-        // 无懈窗口打开时必须让 AI 表态：否则只要有人握着无懈，窗口就永远等不到“放弃”，
-        // 人类那边又只有“等待对方决定”，整局就此停住。aiAct 内部只处理窗口本身，不会再动其它 pending。
-        // 一次表态可能引出反无懈、再引出新的表态，因此循环到窗口结算或已无可表态者为止。
-        if (!hotseatMode) {
-            for (let guard = 0; guard < 6; guard++) {
-                if (!state.negateWindow || !state.negateWindow.anyoneHasNegate) break
-                const passedBefore: number = state.negateWindow.passedPlayerIds.length
-                try {
-                    if (!aiAct(state)) break
-                } catch (err) {
-                    console.warn('[local-dispatch] AI 无懈决策抛出异常，已跳过', err)
-                    break
-                }
-                if (state.negateWindow?.passedPlayerIds.length === passedBefore
-                    && state.negateWindow?.anyoneHasNegate) break
-            }
-        }
-        // 双方都表态完（或已经没人握有无懈）后立即结算；联网端由 3 秒定时器兜底
-        if (state.negateWindow && !state.negateWindow.anyoneHasNegate) {
-            negateWindowTimeout(state)
-        }
-        return snapshot(state) !== before
-    }
-    if (!hotseatMode) {
-        const logFrom = state.log.length
-        const frontBefore = state.pendingResponseQueue[0]
-        const frontKeyBefore = pendingKey(frontBefore)
-        const decisionSnapshot = captureSnapshot(state)
-        try {
-            aiAct(state)
-        } catch (err) {
-            console.warn('[local-dispatch] AI 步骤抛出异常，已跳过', err)
-        }
-        recordAiDecision(state, decisionSnapshot, logFrom)
-        if (state.log.length > logFrom) {
-            recordMatchAction(state, 'ai_step', undefined, logFrom, { side: 'ai' })
-        }
-        // AI 卡在某个待响应上时，再由 AI 明确回一次；仍未推进则记入停滞计数
-        // （用“队首类型+响应者”判断是否推进：濒死询问/判定介入是轮转给下一个人，不是队列长度变化）
-        if (frontBefore && pendingKey(state.pendingResponseQueue[0]) === frontKeyBefore
-            && state.generals[state.pendingResponseQueue[0].targetGeneralIndex]?.playerId === AI_PLAYER_ID) {
-            try {
-                aiRespond(state, AI_PLAYER_ID)
-            } catch (err) {
-                console.warn('[local-dispatch] AI 响应抛出异常，已跳过', err)
-            }
-        }
-        // AI 明知轮到自己、却在这一步里完全无法推进这条询问：直接跳过并留痕，
-        // 否则界面会永久停在同一条提示上（人类没有任何按钮可点）。
-        if (frontBefore && pendingKey(state.pendingResponseQueue[0]) === frontKeyBefore) {
-            const head = state.pendingResponseQueue[0]
-            const stuckOwner = state.generals[head.targetGeneralIndex]
-            const ownerIsAi = !stuckOwner || !stuckOwner.alive
-                || stuckOwner.playerId === AI_PLAYER_ID
-            if (ownerIsAi) {
-                if (head.type === ResponseType.PEACH_SAVE_ASK) {
-                    // 濒死询问绝不能被丢弃：按“无人救援”结算，否则该角色会以 0 体力继续行动
-                    handleRespond(state, AI_PLAYER_ID, { action: 'skip_all' })
-                } else {
-                    state.pendingResponseQueue.shift()
-                    addLog(state, `【${head.context?.skillName ?? '待操作'}】无法完成，已自动跳过`)
-                }
-            }
-        }
-        noteStalledPending(state)
-    }
-    return snapshot(state) !== before
+    return advanceOnce(state, {
+        humanPlayerId: HUMAN_PLAYER_ID,
+        aiPlayerId: AI_PLAYER_ID,
+        hotseat: hotseatMode,
+        beforeAiAct: () => captureSnapshot(state),
+        // 对局日志的写入时序保持原样：先写决策，再写 action
+        afterAiAct: (next, token, logFrom) => {
+            if (token) recordAiDecision(next, token as DecisionSnapshot, logFrom)
+        },
+        onAiAction: (next, logFrom) => recordMatchAction(next, 'ai_step', undefined, logFrom, { side: 'ai' }),
+    })
 }
 
-/**
- * 兜底：某个待响应连续多步毫无进展（技能询问异常、响应目标已离场等）时丢弃该提示，
- * 避免界面只剩一句提示、双方都无法操作。轮到人类操作的提示不受影响。
- */
-let stalledPending: { pending: GameState['pendingResponseQueue'][number]; steps: number } | null = null
-
-function noteStalledPending(state: GameState): void {
-    const front = state.pendingResponseQueue[0]
-    if (!front) {
-        stalledPending = null
-        return
-    }
-    if (stalledPending?.pending !== front) {
-        stalledPending = { pending: front, steps: 0 }
-        return
-    }
-    stalledPending.steps++
-    const owner = state.generals[front.targetGeneralIndex]
-    const hopeless = !owner || !owner.alive
-    if (!hopeless && owner.playerId !== AI_PLAYER_ID) return
-    if (stalledPending.steps < 3) return
-    if (front.type === ResponseType.PEACH_SAVE_ASK && owner && owner.alive) {
-        // 濒死询问不能被丢弃：按“无人救援”结算，否则该角色会以 0 体力继续行动
-        stalledPending = null
-        handleRespond(state, owner.playerId, { action: 'skip_all' })
-        return
-    }
-    state.pendingResponseQueue.shift()
-    stalledPending = null
-    addLog(state, `【${front.context?.skillName ?? '待操作'}】无法完成，已自动跳过`)
-}
-
-/** 队首询问的“身份”：类型 + 响应者（用于判断这一步是否真的推进了） */
-function pendingKey(p: GameState['pendingResponseQueue'][number] | undefined): string {
-    if (!p) return ''
-    const ctx = pendingCtx(p)
-    return `${p.type}#${p.targetGeneralIndex}#${ctx.dyingGeneralIndex ?? ''}`
-}
 
 /**
  * 断点续局：每次结算后把完整局面（含随机游标与对局记录）写进 localStorage。
@@ -1148,7 +1066,7 @@ export const RESUME_KEY = 'sgsoffline.resumeMatch.v1'
  * 存档契约版本：`pending.context` / state 字段改名、增删都要 bump，旧存档按版本校验直接丢弃。
  * 导出给检查用——检查里写死版本号会在下一次 bump 时静默变成「过期契约」测试。
  */
-export const RESUME_VERSION = 12
+export const RESUME_VERSION = 23
 
 export interface ResumeSave {
     version: number
@@ -1175,6 +1093,16 @@ export interface ResumeInfo {
     phase: GamePhase
     round: number
     savedAt: number
+}
+
+/** 终局落一处结果存档：结算页刷新后靠它恢复胜负（实现见 match-result.ts） */
+export function recordLocalResult(state: GameState, winnerFaction: Faction | null): void {
+    recordLastResult(state, winnerFaction, {
+        seed: getRandomSeed(),
+        mode: state.mode ?? GameMode.CLASSIC,
+        hotseat: hotseatMode,
+        myFaction: state.players[HUMAN_PLAYER_ID]?.faction ?? (hotseatMode ? Faction.WARM : null),
+    })
 }
 
 function readResumeSave(): ResumeSave | null {
@@ -1313,27 +1241,4 @@ function nicknameForResume(save: ResumeSave): string {
     return '我'
 }
 
-function snapshot(state: GameState): string {
-    return [
-        state.phase,
-        state.turnPhase,
-        state.activeGeneralIndex,
-        state.roundState.roundNumber,
-        state.roundState.currentActionStep,
-        state.pickState?.pickStep ?? -1,
-        state.pickState?.warmPicked.length ?? 0,
-        state.pickState?.coolPicked.length ?? 0,
-        state.deployState ? `${state.deployState.warmDeployed}/${state.deployState.coolDeployed}` : '-',
-        state.pendingResponseQueue.length,
-        // 队首换了响应者也算推进（濒死询问/判定介入会在同一位置轮转给下一个人）
-        state.pendingResponseQueue[0]
-            ? `${state.pendingResponseQueue[0].type}#${state.pendingResponseQueue[0].targetGeneralIndex}`
-            : '-',
-        state.negateWindow?.startedAt ?? 0,
-        state.log.length,
-        state.deck.length,
-        state.discard.length,
-        state.generals.map((g) => `${g.hp}/${g.hand.length}/${g.alive ? 1 : 0}`).join(','),
-    ].join('|')
-}
 
