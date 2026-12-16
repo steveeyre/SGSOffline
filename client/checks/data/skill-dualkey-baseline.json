@@ -1,0 +1,12 @@
+{
+ "note": "同一技能内有两个 used 字段（两套限次）的清单。类别由名字约定 + checks/data/skill-field-class.tsv 判定。新出现的 id 会变红：先补一条「两套限次互不吞并」的断言（参考 checks/engine/_checks-skills-22.ts 的雄进），再重写基线。",
+ "dualUsed": [
+  {
+   "id": "dongzhuo_xing_xiongjin",
+   "used": [
+    "xiongjinOtherRound",
+    "xiongjinSelfRound"
+   ]
+  }
+ ]
+}

@@ -86,9 +86,36 @@ interface SkillCheckCache {
     tempLen: number
     yijue: boolean
     results: Map<string, boolean>
+    /** 内容 key：建表时算一次，之后这条缓存被换掉之前都有效（每次查询重建字符串太贵） */
+    contentKey: string
 }
 
 const skillCheckCache = new WeakMap<object, SkillCheckCache>()
+
+/**
+ * 克隆世界里的第二道缓存：按**内容**而不是对象身份。
+ *
+ * 为什么需要：推演（`withSampledWorld` / `advanceRollout`）每个实例都深拷贝一份，
+ * 拷贝出来的 `lostSkills` / `acquiredSkills` / `tempSkills` 都是新数组、角色也是新对象，
+ * 上面那份 WeakMap 永远命中不了。剖面里 `generalHasSkill` +
+ * `computeGeneralHasSkill` + `skillCheckEntry` 合计 23% 自耗时，绝大部分花在这种必然的空缓存上。
+ *
+ * 判定只依赖「武将 id + 三个技能数组的内容 + 义绝标记」，所以用内容拼 key 是安全的：
+ * 同一份内容拿到不同对象上，答案本来就该一样。表有上限，超了整表清空（宁可重算，不无界增长）。
+ */
+const contentSkillCache = new Map<string, Map<string, boolean>>()
+const CONTENT_SKILL_CACHE_MAX = 4096
+
+function contentKeyOf(general: SkillHolder): string {
+    const lost = general.lostSkills
+    const acquired = general.acquiredSkills
+    const temp = general.tempSkills
+    // 常态是三个数组都空：拼出来的 key 只有武将 id 加分隔符，比跑三次 skillMatches 便宜得多
+    const lostKey = lost && lost.length > 0 ? lost.join(',') : ''
+    const acquiredKey = acquired && acquired.length > 0 ? acquired.join(',') : ''
+    const tempKey = temp && temp.length > 0 ? temp.join(',') : ''
+    return `${general.generalId}|${general.yijueNoSkillTurn !== undefined ? 1 : 0}|${lostKey}|${acquiredKey}|${tempKey}`
+}
 
 function skillCheckEntry(general: SkillHolder): SkillCheckCache {
     const lost = general.lostSkills
@@ -110,6 +137,7 @@ function skillCheckEntry(general: SkillHolder): SkillCheckCache {
         acquired, acquiredLen: acquired?.length ?? 0,
         temp, tempLen: temp?.length ?? 0,
         yijue, results: new Map(),
+        contentKey: contentKeyOf(general),
     }
     skillCheckCache.set(general as object, fresh)
     return fresh
@@ -122,12 +150,57 @@ function skillCheckEntry(general: SkillHolder): SkillCheckCache {
  * 因此调用方写 `guanyu_wusheng` 也能匹配界关羽的 `guanyu_jie_wusheng`。
  */
 export function generalHasSkill(general: SkillHolder, skillId: string): boolean {
+    // 屯江（刘琦）：手牌里有「问计」牌时，视为拥有那张牌的来源角色的技能。
+    // 结果依赖手牌内容，而下面两层缓存只按「武将 id + 三个技能数组」建 key，所以必须走在缓存前面。
+    // 但它是全池唯一的「看手牌」技能：先用一次身份判断挡掉所有人，避免为此白查武将定义与手牌
+    // （剖面里这条前置判断每个查询都要付一次 `getGeneralById` + 手牌遍历，是 9.5% 自耗时的组成部分）。
+    if (general.generalId === 'liuqi' || (general.acquiredSkills ?? []).includes('liuqi_tunjiang')) {
+        if (tunjiangGrants(general, getGeneralById(general.generalId), skillId)) return true
+    }
     const entry = skillCheckEntry(general)
     const hit = entry.results.get(skillId)
     if (hit !== undefined) return hit
-    const value = computeGeneralHasSkill(general, skillId)
+    // 对象身份缓存已失效（推演里每个克隆都是新对象）→ 退回按内容查
+    const key = entry.contentKey
+    let table = contentSkillCache.get(key)
+    if (!table) {
+        if (contentSkillCache.size >= CONTENT_SKILL_CACHE_MAX) contentSkillCache.clear()
+        table = new Map()
+        contentSkillCache.set(key, table)
+    }
+    let value = table.get(skillId)
+    if (value === undefined) {
+        value = computeGeneralHasSkill(general, skillId)
+        table.set(skillId, value)
+    }
     entry.results.set(skillId, value)
     return value
+}
+
+/**
+ * 屯江（刘琦）：手牌里的「问计」牌各自记着来源角色，视为拥有其技能。
+ *
+ * 直接读定义、不回调 `generalHasSkill`：那条路会递归回本函数。
+ */
+function tunjiangGrants(
+    general: SkillHolder,
+    def: ReturnType<typeof getGeneralById>,
+    skillId: string,
+): boolean {
+    if (skillId === 'liuqi_tunjiang') return false
+    const hasTunjiang = general.generalId === 'liuqi'
+        || (general.acquiredSkills ?? []).includes('liuqi_tunjiang')
+    if (!hasTunjiang) return false
+    if (!def || !(def.skills ?? []).some((s) => s.id === 'liuqi_tunjiang')) return false
+    const hand = (general as { hand?: Array<{ wenjiSourceGeneralId?: string }> }).hand ?? []
+    for (const card of hand) {
+        const srcId = card.wenjiSourceGeneralId
+        if (!srcId) continue
+        const src = getGeneralById(srcId)
+        if (!src) continue
+        if (src.skills.some((s) => s.id === skillId)) return true
+    }
+    return false
 }
 
 function computeGeneralHasSkill(general: SkillHolder, skillId: string): boolean {
@@ -185,6 +258,11 @@ export function skillKingdomAllowed(general: GeneralInstance, skillId: string): 
 /** 判定「失效标记」需要的回合上下文 */
 export interface SkillTurnContext {
     turnSerial?: number
+    /**
+     * 当前轮次。语义是「每名存活角色各行动一次 +1」的 `state.roundSerial`，
+     * 不是 `state.roundState.roundNumber`（行动单元大回合编号，粒度不同、涨得更快）。
+     * 字段名保留 `roundNumber` 只为兼容既有调用点。
+     */
     roundNumber?: number
     /** 传入后会额外判定「完杀」这类依赖整局状态的失效 */
     state?: GameState
@@ -195,7 +273,7 @@ export interface SkillTurnContext {
 /**
  * 单技能级的「本轮/本阶段/本回合失效」标记 → 失效原因。
  *
- * 标记按作用域分两类：按回合（turnSerial 相等）、按轮（roundNumber 相等）。
+ * 标记按作用域分两类：按回合（turnSerial 相等）、按轮（ctx.roundNumber 相等，调用方传 roundSerial）。
  */
 const TURN_SCOPED_BLOCKERS: Array<{
     skillId: string

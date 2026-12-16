@@ -200,3 +200,21 @@ import './guanping-sp-skills'
 import './caochong-sp-skills'
 // 第二十三批（2026-12-14）：刘表
 import './liubiao-skills'
+// 第二十四批（2026-12-14）：田丰
+import './tianfeng-skills'
+import './caozhen-skills'
+import './yujin-sp-skills'
+import './liuqi-skills'
+import './weiyan-shi-skills'
+import './wuyi-skills'
+import './guanqiujian-skills'
+// 第二十五批（2026-12-15）：董昭（妙略 / 迎驾 / 衍生锦囊【瞒天过海】）
+import './dongzhao-skills'
+// 第二十六批（2026-12-15）：管辂（稽疑 / 观象）
+import './guanlu-skills'
+// 第三十二批（2026-12-16）：SP邓艾（军屯）
+import './dengai-sp-skills'
+// 第三十三批（2026-12-16）：刘繇（野破 / 狭局）
+import './liuyao-skills'
+// 第三十四批（2026-12-16）：阮籍（同醉 / 咏怀）
+import './ruanji-skills'

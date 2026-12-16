@@ -5,7 +5,7 @@
  *
  * 原为 `legal-actions.ts` 的 `liubaBlocks`，只作用于 `trickTargetAllowed`。
  * 现在登记在 `legal-target-hooks` 的 `trickTarget` stage——**不能并进 `target`**，
- * 因为 `targetAllowed` 也用于借刀杀人的双目标校验，并进去会顺带把借刀的持刀者/被杀者过滤掉。
+ * 因为 `targetAllowed` 也用于借刀的双目标校验，并进去会顺带把借刀的持刀者/被杀者过滤掉。
  *
  * 结算侧的剔除（`card-use.ts` 的 `handleUseCardImpl`、`weizi-skills.ts`）仍在原处，
  * 属后续收敛范围；候选层必须先与结算层一致，否则「目标数有硬要求」的牌会被剔成单目标后整套报废。

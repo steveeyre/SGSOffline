@@ -84,7 +84,10 @@ const findDuel = (state: any) =>
     const lb = s.generals[3]
     const foe = s.generals[0]
     s.turnSerial = 13
+    // 技能里的「轮」统一读 roundSerial（roundNumber 是行动单元大回合编号，legal-actions.ts:500 有同样口径）。
+    // 这里原先把 4 写进 roundState.roundNumber，加成只算到 +1，刘备 6 对 7 输掉，摸牌断言测的其实是对方摸牌。
     s.roundState = { roundNumber: 4, firstMover: 'warm', currentActionStep: 3 } as any
+    s.roundSerial = 3
     s.deck = Array.from({ length: 20 }, (_, i) => dodge(`cx-d${i}`, CardSuit.HEART, (i % 9) + 1))
     // 刘备 3（+4 → 7）对 对方 7 → 平手，按「发起人没赢」处理，但加成后 7 对 7 仍是没赢
     // 这里给 5（+4 → 9）对 7，刘备赢

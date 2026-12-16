@@ -94,6 +94,9 @@ export function maybeChengliuTurnStartAsk(state: GameState, general: GeneralInst
                 { action: 'accept', label: '发动' },
                 { action: 'decline', label: '不发动' },
             ],
+            // 给 AI 侧判「值不值得发」用：自己是第几个、这次能打谁
+            wangjun_shan_chengliu_self: indexOfGeneral(state, general),
+            wangjun_shan_chengliu_cands: cands,
         },
     })
     return true
@@ -161,6 +164,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${CHENGLIU}_mode`, (
                 { action: 'yes', label: '弃置一张装备牌并继续' },
                 { action: 'no', label: '结束' },
             ],
+            // 继续这一段要弃掉一张装备（永久的栏位），AI 判断代价时需要知道自己是谁、还能打谁
+            wangjun_shan_chengliu_self: indexOfGeneral(state, general),
+            wangjun_shan_chengliu_remaining: chengliuCandidates(state, general),
         }, true)
 }) as ResponseHandler)
 

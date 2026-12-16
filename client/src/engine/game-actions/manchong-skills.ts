@@ -15,20 +15,23 @@ registerDamageAftershock('afterDamageCardPost', 20, ({ state, attacker, target, 
     if (amount <= 0 || !target.alive || !attacker || attacker === target || !attacker.alive) return
     if (!hasSkill(target, 'manchong_yuce') || target.hand.length === 0) return
     const yuceShown = [...target.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
+    const ownerIdx = state.generals.indexOf(target)
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: state.generals.indexOf(attacker),
+        targetGeneralIndex: ownerIdx,
         context: {
             skillId: 'manchong_yuce',
             skillName: '御策',
-            description: `弃置一张${cardCategoryLabel(yuceShown.category)}以外的牌，或令【${getGeneralName(target)}】回复1点体力`,
+            description: `展示${cardFullName(yuceShown)}，令【${getGeneralName(attacker)}】弃置一张${cardCategoryLabel(yuceShown.category)}以外的牌，或令你回复1点体力`,
             options: [
-                { action: 'discard', label: '弃置一张不同类别的牌' },
-                { action: 'heal', label: `令【${getGeneralName(target)}】回复1点体力` },
+                { action: 'confirm', label: '发动' },
+                { action: 'decline', label: '不发动' },
             ],
-            manchong_yuce_ownerIndex: state.generals.indexOf(target),
+            manchong_yuce_ownerIndex: ownerIdx,
+            manchong_yuce_attackerIndex: state.generals.indexOf(attacker),
             manchong_yuce_category: yuceShown.category,
+            manchong_yuce_stage: 'owner',
         },
     })
-    addLog(state, `【${getGeneralName(target)}】发动【御策】，展示${cardFullName(yuceShown)}`)
+    addLog(state, `【${getGeneralName(target)}】可发动【御策】`)
 })

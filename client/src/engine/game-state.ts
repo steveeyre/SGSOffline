@@ -442,9 +442,9 @@ export function toClientView(
             jiaozhaoUpgrade: g.jiaozhaoUpgrade,
             jiaozhaoMod1Round: g.jiaozhaoMod1Round,
             jiaozhaoMod2Round: g.jiaozhaoMod2Round,
-            // 醇醪（界程普）：本轮以此法使用【酒】需移去的“醇”数
+            // 醇醪（界程普）：本轮以此法使用【酒】需移去的“醇”数（轮 = roundSerial）
             chunlaoCost: g.chunlaoWineRound !== undefined
-                && g.chunlaoWineRound === state.roundState?.roundNumber
+                && g.chunlaoWineRound === (state.roundSerial ?? 0)
                 ? (g.chunlaoWineCount ?? 0) : 0,
             // 珠（李肃）：标记数
             pearlMarks: g.pearlMarks,
@@ -461,8 +461,8 @@ export function toClientView(
             huaiyiUsesPhase: g.huaiyiUsesPhase,
             huaiyiLimitPhase: g.huaiyiLimitPhase,
             chengxiangBonus: g.chengxiangBonus,
-            // 镇胆（闪赵云）/ 宽释（阚泽）：本轮状态与施加者
-            basicUsedThisRound: g.basicUsedRound === state.roundState?.roundNumber
+            // 镇胆（闪赵云）/ 宽释（阚泽）：本轮状态与施加者（轮 = roundSerial）
+            basicUsedThisRound: g.basicUsedRound === (state.roundSerial ?? 0)
                 ? g.basicUsedThisRound : undefined,
             zhendanDisabledRound: g.zhendanDisabledRound,
             kuanshiSourceIndex: g.kuanshiSourceIndex,
@@ -485,8 +485,9 @@ export function toClientView(
             zhengbinOptions: g.zhengbinOptions,
             qiongtuUsed: g.qiongtuTurn !== undefined && g.qiongtuTurn === state.turnSerial,
             xianzhuCategories: g.xianzhuCategories,
+            // 镇御（谋朱然）「本轮」失效：写入侧用 currentRound = roundSerial，读取必须同口径
             zhenyuDisabled: g.zhenyuUsedName !== undefined
-                && g.zhenyuUsedRound === (state.roundState?.roundNumber ?? 0),
+                && g.zhenyuUsedRound === (state.roundSerial ?? 0),
         }
     })
 
@@ -513,6 +514,7 @@ export function toClientView(
         currentActionUnit: state.currentActionUnit,
         activeGeneralIndex: state.activeGeneralIndex,
         turnSerial: state.turnSerial,
+        roundSerial: state.roundSerial,
         attackUsedThisTurn: state.attackUsedThisTurn,
         slashUsedThisTurn: state.slashUsedThisTurn,
         pendingResponse: describePendingResponse(state, state.pendingResponseQueue[0]),
@@ -595,9 +597,10 @@ export function getActiveGeneral(state: GameState): GeneralInstance | undefined 
 export function getSeatDistance(
     from: { alive: boolean },
     to: { alive: boolean },
-    allGenerals: ReadonlyArray<{ alive: boolean }>
+    allGenerals: ReadonlyArray<{ alive: boolean; wenjiShadow?: boolean }>
 ): number {
-    const aliveSeats = allGenerals.filter((g) => g.alive)
+    // 问计（刘琦）的「隐身」不计入座次：既不算在距离里，也够不到别人
+    const aliveSeats = allGenerals.filter((g) => g.alive && !g.wenjiShadow)
     const fromIdx = aliveSeats.indexOf(from)
     const toIdx = aliveSeats.indexOf(to)
     if (fromIdx === -1 || toIdx === -1) return 999
@@ -647,6 +650,8 @@ export type RangeSubject = SkillHolder & {
     baojingMod?: number
     /** 神速（SP夏侯渊）：额外回合内使用牌无距离限制 */
     shensuNoRange?: boolean
+    /** 魅步（孙鲁育）：本阶段计算与这个座位的距离视为 1 */
+    meibuSeat?: number
 }
 
 /**
@@ -678,11 +683,66 @@ export function countLiulongKings(allGenerals: RangeSubject[]): number {
     return n
 }
 
+/**
+ * 与攻击范围相关的技能位。
+ *
+ * 一次 `getAttackRange` 原本要对同一个 attacker 连问十几次「有没有这个技能」，而距离又要对
+ * 每个候选目标各算一遍：剖面里 `getAttackRange` 6% 自耗时之外，还带出一大串 `generalHasSkill`。
+ * 技能来源没变过的角色（全池绝大多数）这几项的答案只取决于 generalId，所以按 generalId
+ * 判成一组位存起来，之后每条距离只查一次。
+ */
+const RB_MASHU = 1 << 0
+const RB_YANGJU = 1 << 1
+const RB_QIANJU = 1 << 2
+const RB_TUNTIAN = 1 << 3
+const RB_ZHUIJI = 1 << 4
+const RB_SHANDUAN = 1 << 5
+const RB_ZHENQIAO = 1 << 6
+const RB_ZUOZHAN = 1 << 7
+const RB_JIAODI = 1 << 8
+const RB_WENPIN = 1 << 9
+
+const RANGE_SKILL_BITS: ReadonlyArray<readonly [string, number]> = [
+    ['machao_mashu', RB_MASHU],
+    ['pangde_mashu', RB_MASHU],
+    ['madai_mashu', RB_MASHU],
+    ['machao_shan_yangju', RB_YANGJU],
+    ['caoxiu_qianju', RB_QIANJU],
+    ['dengai_tuntian', RB_TUNTIAN],
+    ['machao_sp_zhuiji', RB_ZHUIJI],
+    ['zhouchu_shanduan', RB_SHANDUAN],
+    ['liubei_shan_zhenqiao', RB_ZHENQIAO],
+    ['zhugedan_shan_zuozhan', RB_ZUOZHAN],
+    ['gongsunzan_mou_jiaodi', RB_JIAODI],
+    ['wenpin_zhenwei', RB_WENPIN],
+]
+
+const rangeBitsCache = new Map<string, number>()
+
+function rangeSkillBits(g: RangeSubject): number {
+    // 失去/获得/临时技能或义绝标记一变，答案就不再只取决于 generalId
+    const changed = g.yijueNoSkillTurn !== undefined
+        || (g.lostSkills !== undefined && g.lostSkills.length > 0)
+        || (g.acquiredSkills !== undefined && g.acquiredSkills.length > 0)
+        || (g.tempSkills !== undefined && g.tempSkills.length > 0)
+    if (!changed) {
+        const hit = rangeBitsCache.get(g.generalId)
+        if (hit !== undefined) return hit
+    }
+    let bits = 0
+    for (const [id, bit] of RANGE_SKILL_BITS) {
+        if (hasSkillOnGeneral(g, id)) bits |= bit
+    }
+    if (!changed) rangeBitsCache.set(g.generalId, bits)
+    return bits
+}
+
 export function getAttackRange(
     attacker: RangeSubject,
     target: RangeSubject,
     allGenerals: RangeSubject[]
 ): { inRange: boolean; distance: number; baseDistance: number; range: number; modifiers: DistanceModifier[] } {
+    const bits = rangeSkillBits(attacker)
     const baseDist = getSeatDistance(attacker, target, allGenerals)
     // 记录每一处距离修正，出杀被拒时可以把账算给玩家看
     const modifiers: DistanceModifier[] = []
@@ -700,21 +760,20 @@ export function getAttackRange(
     if (target.equip.plus_horse || targetPartner?.equip.plus_horse) apply('目标+1马', 1)
 
     // 马术技能：马超/庞德/马岱/转马超 → 攻击其他角色距离-1
-    if (hasSkillOnGeneral(attacker, 'machao_mashu')
-        || hasSkillOnGeneral(attacker, 'pangde_mashu')
-        || hasSkillOnGeneral(attacker, 'madai_mashu')) apply('马术', -1)
+    if ((bits & RB_MASHU) !== 0) apply('马术', -1)
 
     // 飏驹（闪马超）：本回合每对其他角色使用一张牌，与其他角色的距离 -1
-    if (hasSkillOnGeneral(attacker, 'machao_shan_yangju') && (attacker.yangjuUsed ?? 0) > 0) {
+    if ((bits & RB_YANGJU) !== 0 && (attacker.yangjuUsed ?? 0) > 0) {
         apply('飏驹', -Math.min(attacker.yangjuUsed ?? 0, effectiveDist))
     }
 
     // 镇卫（文聘 / 文聘-竞）：对方计算与己方其他角色距离+1
-    const wenpinAlly = allGenerals.find(g =>
-        g.alive && g !== target && g.faction === target.faction
-        && attacker.faction !== target.faction &&
-        hasSkillOnGeneral(g, 'wenpin_zhenwei')
-    )
+    const wenpinAlly = attacker.faction !== target.faction
+        ? allGenerals.find(g =>
+            g.alive && g !== target && g.faction === target.faction
+            && (rangeSkillBits(g) & RB_WENPIN) !== 0
+        )
+        : undefined
     if (wenpinAlly) apply('镇卫', 1)
 
     // 奇谋（魏延）：本回合与其他角色的距离-X
@@ -736,33 +795,43 @@ export function getAttackRange(
         apply('伪溃', 1 - effectiveDist)
     }
 
+    // 魅步（孙鲁育）：弃的牌不为【杀】或黑色锦囊时，目标本阶段计算与她的距离视为1
+    if (attacker.meibuSeat !== undefined
+        && allGenerals.indexOf(target) === attacker.meibuSeat
+        && effectiveDist > 1) {
+        apply('魅步', 1 - effectiveDist)
+    }
+
     // 龙烬（界赵云）：觉醒后的五个回合内，计算与其他角色的距离视为1
     if ((attacker.longjinTurnsLeft ?? 0) > 0 && effectiveDist > 1) {
         apply('龙烬', 1 - effectiveDist)
     }
 
     // 千驹（曹休）：计算与其他角色的距离-X（X为已损失的体力值）
-    if (hasSkillOnGeneral(attacker, 'caoxiu_qianju')) {
+    if ((bits & RB_QIANJU) !== 0) {
         apply('千驹', -Math.min(Math.max(0, attacker.maxHp - attacker.hp), effectiveDist))
     }
 
     // 六龙骖驾（宝物，锁定）：X = 所有角色场上点数为 K 的牌数
-    const liulongX = countLiulongKings(allGenerals)
-    if (liulongX > 0) {
-        if (attacker.equip.treasure?.name === EquipmentCardName.LIULONG_CANJIA) {
-            apply('六龙骖驾', -Math.min(liulongX, effectiveDist))
+    // 只在真的有人戴这件宝物时才数：全场的 K 点扫描是 O(人数 × 装备数)，
+    // 而绝大多数距离计算与它无关（剖面里它是 getAttackRange 里的第二大开销）
+    const attackerLiulong = attacker.equip.treasure?.name === EquipmentCardName.LIULONG_CANJIA
+    const targetLiulong = target.equip.treasure?.name === EquipmentCardName.LIULONG_CANJIA
+    if (attackerLiulong || targetLiulong) {
+        const liulongX = countLiulongKings(allGenerals)
+        if (liulongX > 0) {
+            if (attackerLiulong) apply('六龙骖驾', -Math.min(liulongX, effectiveDist))
+            if (targetLiulong) apply('目标六龙骖驾', liulongX)
         }
-        if (target.equip.treasure?.name === EquipmentCardName.LIULONG_CANJIA) apply('目标六龙骖驾', liulongX)
     }
 
     // 屯田（界邓艾）：计算与其他角色的距离-X（X为“田”的数量）
-    if (hasSkillOnGeneral(attacker, 'dengai_tuntian')) {
+    if ((bits & RB_TUNTIAN) !== 0) {
         apply('屯田', -Math.min(attacker.generalPile?.length ?? 0, effectiveDist))
     }
 
     // 追击（SP马超）：与体力值不大于你的角色计算距离视为1
-    if (hasSkillOnGeneral(attacker, 'machao_sp_zhuiji')
-        && target.hp <= attacker.hp && effectiveDist > 1) {
+    if ((bits & RB_ZHUIJI) !== 0 && target.hp <= attacker.hp && effectiveDist > 1) {
         apply('追击', 1 - effectiveDist)
     }
 
@@ -783,23 +852,22 @@ export function getAttackRange(
     const weaponRange = Math.max(ownWeaponRange, attackerPartner?.equip.weapon?.attackRange ?? 0)
 
     // 善断（周处）：本阶段攻击范围基数改为分配的数值（武器范围更大时取其大者）
-    const shanduanRange = hasSkillOnGeneral(attacker, 'zhouchu_shanduan')
+    const shanduanRange = (bits & RB_SHANDUAN) !== 0
         && typeof attacker.shanduanRange === 'number'
         ? attacker.shanduanRange : 0
 
     // 怀远（羊祜）：攻击范围+X（永久加值）
     const huaiyuanRange = attacker.huaiyuanRange ?? 0
     // 振鞘①（闪刘备）：攻击范围 +1
-    const zhenqiaoRange = hasSkillOnGeneral(attacker, 'liubei_shan_zhenqiao') ? 1 : 0
+    const zhenqiaoRange = (bits & RB_ZHENQIAO) !== 0 ? 1 : 0
     // 坐瞻（闪诸葛诞）：攻击范围 +X（坐瞻角色当前体力值的最大者，至多5）；阑干每选一项再 -1
     const zuozhanSeats = attacker.zuozhanSeats ?? []
-    const zuozhanRange = hasSkillOnGeneral(attacker, 'zhugedan_shan_zuozhan') && zuozhanSeats.length > 0
+    const zuozhanRange = (bits & RB_ZUOZHAN) !== 0 && zuozhanSeats.length > 0
         ? Math.min(5, Math.max(0, ...zuozhanSeats.map((i) => allGenerals[i]?.hp ?? 0)))
         : 0
     const langanPenalty = attacker.langanPenalty ?? 0
     // 剿狄（谋公孙瓒）：攻击范围为体力值数（武器、坐骑以外的加值仍照常叠加）
-    const jiaodiRange = hasSkillOnGeneral(attacker, 'gongsunzan_mou_jiaodi')
-        ? Math.max(1, attacker.hp) : 0
+    const jiaodiRange = (bits & RB_JIAODI) !== 0 ? Math.max(1, attacker.hp) : 0
     // 保京（谋公孙瓒）：攻击范围 ±1（施加在被调整的角色身上）
     const baojingRange = attacker.baojingMod ?? 0
 
@@ -845,8 +913,12 @@ export function getHandLimit(general: GeneralInstance): number {
     delta += general.hand.filter(c => c.xiahuiTagged && general.hp >= (c.xiahuiHp ?? 0)).length
     // 锦帆（星甘宁）：“铃”在引擎里仍留在 hand，但不属于手牌，不计入手牌上限
     delta += (general.lingCards ?? []).filter(c => general.hand.some(h => h.id === c.id)).length
+    // 瞒天过海（董昭·妙略的衍生牌）：此牌不计入你的手牌上限
+    delta += general.hand.filter(c => c.name === 'mantian_guohai').length
     // 永久上限修正（流矢/魄袭等）：不随回合清零
     delta -= general.handLimitPenalty ?? 0
+    // 永久上限加值（精策②「你的手牌上限+1」，文本没有期限）：不随回合清零
+    delta += general.permanentHandLimit ?? 0
     // 流矢②（曹性）：令当前回合角色本回合手牌上限-1（回合结束清零）
     delta -= general.liushiTurnPenalty ?? 0
     // 巨贾（糜竺）：手牌上限+X（X 为体力上限）

@@ -1,161 +1,126 @@
 /**
- * 技能实现：徐盛 · 疑城 / 破军。
+ * 技能实现：徐盛 · 破军（2026-12-14 改版，疑城已删）。
  *
- * 疑城：己方角色成为敌方角色【杀】的目标后，徐盛可令其摸一张牌，然后弃置一张手牌；
- *   若弃置的是装备牌，改为装备之。
+ * 破军：出牌阶段限一次，将一名角色的至多 X 张牌置于**你的**武将牌上，称为「军」（X 为其体力值）；
+ *   此回合结束时，你交给该角色 X 张「军」，获得剩余的「军」。
  *
- * 破军：徐盛使用【杀】指定目标后，可将该角色至多 X 张牌（X 为其体力值）置于其武将牌上，
- *   当前回合结束时其收回这些牌。
+ * 与旧版的区别：旧版挂在【杀】指定目标后、牌放**目标**武将牌上并由目标收回；
+ * 新版是出牌阶段的主动技（不依赖【杀】），牌放**徐盛自己**的武将牌上，回合结束按 X 拆分归还。
  *
- * 取牌一律由引擎代选（装备优先，其次手牌按价值从低到高），不额外弹选牌框：
- * 这两处都发生在【杀】的目标结算之前，逐张询问会让流程变得难以中断。
+ * 取牌仍由引擎代选（装备优先，其次手牌按价值从低到高）：与旧版一致，避免在目标选牌上多出一个询问层。
  */
-import { Card, CardCategory, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import {
+    Card,
+    GameState,
+    GeneralInstance,
+    ResponseType,
+    TurnPhase,
+} from 'sgsoffline-shared'
 import { addLog } from '../game-state'
-import { cardFullName, isSlashCard } from '../card-utils'
+import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
-import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { cardKeepValue, equipCardsOf, hasSkill, indexOfGeneral, pushReplacedEquip } from './base'
-import { drawCards } from '../deck'
+import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { askChooseTarget } from './damage'
+import { cardKeepValue, currentPhaseKey, equipCardsOf, hasSkill, indexOfGeneral } from './base'
+import { expTakeAreaCard } from './skill-primitives'
 
-// ═════════════════════════════════════════════════════════════
-// 疑城
-// ═════════════════════════════════════════════════════════════
+export const POJUN = 'xusheng_pojun'
 
-/** 【杀】指定目标后由 index.ts 调用：己方角色被敌方【杀】指定 → 询问徐盛 */
-export function maybeXushengYicheng(
-    state: GameState,
-    user: GeneralInstance,
-    target: GeneralInstance,
-    card: Card,
-): void {
-    if (!isSlashCard(card)) return
-    if (!target.alive || user === target) return
-    if (target.faction === user.faction) return
-    const owner = state.generals.find(g => g.alive && g !== user
-        && g.faction === target.faction && hasSkill(g, 'xusheng_yicheng'))
-    if (!owner) return
-    const selfIdx = indexOfGeneral(state, owner)
-    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'xusheng_yicheng'
-        && pendingCtx(p).xusheng_yicheng_targetIndex === indexOfGeneral(state, target))) return
-    state.pendingResponseQueue.unshift({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: selfIdx,
-        context: {
-            skillId: 'xusheng_yicheng',
-            skillName: '疑城',
-            description: `令【${getGeneralName(target)}】摸一张牌，然后弃置一张手牌（装备牌则改为装备之）`,
-            options: [
-                { action: 'confirm', label: '发动' },
-                { action: 'decline', label: '不发动' },
-            ],
-            xusheng_yicheng_targetIndex: indexOfGeneral(state, target),
-        },
-    })
-    addLog(state, `【${getGeneralName(owner)}】可发动【疑城】`)
-}
+const areaCount = (g: GeneralInstance): number => equipCardsOf(g).length + g.hand.length
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xusheng_yicheng', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    state.pendingResponseQueue.shift()
-    if (data.action !== 'confirm') return
-    const target = state.generals[(ctx.xusheng_yicheng_targetIndex as number) ?? -1]
-    if (!target?.alive) return
-    const drawn = drawCards(state, 1)
-    target.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(general)}】【疑城】令【${getGeneralName(target)}】摸${drawn.length}张牌`)
-    if (target.hand.length === 0) return
-    // 弃置一张手牌：装备牌优先（弃掉等于直接装备）
-    const equipInHand = target.hand.filter(c => c.category === CardCategory.EQUIPMENT && c.equipSlot)
-    const pick = equipInHand[0] ?? [...target.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
-    if (!pick) return
-    const i = target.hand.findIndex(c => c.id === pick.id)
-    if (i >= 0) target.hand.splice(i, 1)
-    if (pick.category === CardCategory.EQUIPMENT && pick.equipSlot) {
-        const old = target.equip[pick.equipSlot]
-        if (old) pushReplacedEquip(state, old)
-        target.equip[pick.equipSlot] = pick
-        addLog(state, `【${getGeneralName(target)}】【疑城】弃置的${cardFullName(pick)}是装备牌，改为装备之`)
-        return
+/** 出牌阶段限一次：选一名区域里有牌的其他角色 */
+const runPojun: SkillHandler = (state, general) => {
+    if (!hasSkill(general, POJUN)) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
+        return { error: '只能在你的出牌阶段发动' }
     }
-    state.discard.push(pick)
-    addLog(state, `【${getGeneralName(target)}】【疑城】弃置${cardFullName(pick)}`)
-}) as ResponseHandler)
-
-// ═════════════════════════════════════════════════════════════
-// 破军
-// ═════════════════════════════════════════════════════════════
-
-/** 徐盛使用【杀】指定目标后：可将其至多 X 张牌置于武将牌上 */
-export function maybeXushengPojun(
-    state: GameState,
-    user: GeneralInstance,
-    target: GeneralInstance,
-    card: Card,
-): void {
-    if (!isSlashCard(card) || !hasSkill(user, 'xusheng_pojun')) return
-    if (!target.alive || user === target) return
-    const limit = Math.max(0, target.hp)
-    if (limit === 0) return
-    const pool = [...equipCardsOf(target), ...target.hand]
-    if (pool.length === 0) return
-    state.pendingResponseQueue.unshift({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: indexOfGeneral(state, user),
-        context: {
-            skillId: 'xusheng_pojun',
-            skillName: '破军',
-            description: `置【${getGeneralName(target)}】至多${limit}张牌于其武将牌上，本回合结束时归还`,
-            options: [
-                { action: 'confirm', label: `置其至多${limit}张牌于武将牌上` },
-                { action: 'decline', label: '不发动' },
-            ],
-            xusheng_pojun_targetIndex: indexOfGeneral(state, target),
-            xusheng_pojun_limit: limit,
-        },
-    })
-    addLog(state, `【${getGeneralName(user)}】可发动【破军】`)
+    const key = currentPhaseKey(state)
+    if (general.pojunPhaseKey === key) return { error: '本阶段已发动过【破军】' }
+    const selfIdx = indexOfGeneral(state, general)
+    const candidates = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && i !== selfIdx && areaCount(g) > 0)
+        .map(({ i }) => i)
+    if (candidates.length === 0) return { error: '没有区域里有牌的角色' }
+    general.pojunPhaseKey = key
+    addLog(state, `【${getGeneralName(general)}】发动【破军】`)
+    askChooseTarget(state, general, 'xusheng_pojun_target', '破军',
+        '将一名角色的至多X张牌置于你的武将牌上，称为“军”（X为其体力值）；此回合结束时你交给其X张“军”，获得剩余的“军”',
+        candidates)
+    return
 }
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xusheng_pojun', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+registerSkillHandler(POJUN, runPojun)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xusheng_pojun_target', ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    const idx = data.targetIndex as number | undefined
+    const candidates = (ctx.candidateIndices as number[]) ?? []
+    if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
+    const target = state.generals[idx]
+    if (!target?.alive) return { error: '目标无效' }
+    const limit = Math.max(0, target.hp)
+    if (limit <= 0) return { error: '该角色体力值为 0，至多可置 0 张' }
+    const pool: Card[] = [
+        ...equipCardsOf(target),
+        ...[...target.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b)),
+    ]
+    const picked = pool.slice(0, Math.min(limit, pool.length))
+    if (picked.length === 0) return { error: '该角色区域里没有牌' }
     state.pendingResponseQueue.shift()
-    if (data.action !== 'confirm') return
-    const target = state.generals[(ctx.xusheng_pojun_targetIndex as number) ?? -1]
-    const limit = (ctx.xusheng_pojun_limit as number) ?? 0
-    if (!target?.alive || limit <= 0) return
-    // 装备优先，其次手牌里价值最低的
-    const equips = equipCardsOf(target)
-    const hands = [...target.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))
-    const picked: Card[] = [...equips, ...hands].slice(0, limit)
-    if (picked.length === 0) return
+    const taken: Card[] = []
     for (const c of picked) {
+        // 装备区的牌走统一原语：清空装备槽并照常触发【枭姬】这类「失去装备区里的牌」的效果。
+        // 手牌直接摘走、**不进弃牌堆**（这些牌是「置于武将牌上」，不是弃置）。
         if (c.equipSlot && target.equip[c.equipSlot]?.id === c.id) {
-            target.equip[c.equipSlot] = undefined
+            const got = expTakeAreaCard(state, target, c.id, false)
+            if (got) taken.push(got)
             continue
         }
         const i = target.hand.findIndex(x => x.id === c.id)
-        if (i >= 0) target.hand.splice(i, 1)
+        if (i >= 0) taken.push(target.hand.splice(i, 1)[0])
     }
-    target.pojunCards = [...(target.pojunCards ?? []), ...picked]
-    target.pojunTurn = state.turnSerial
-    addLog(state, `【${getGeneralName(general)}】【破军】将【${getGeneralName(target)}】的${picked.map(cardFullName).join('、')}置于其武将牌上`)
+    if (taken.length === 0) return { error: '该角色区域里没有牌' }
+    general.pojunCards = [...(general.pojunCards ?? []), ...taken]
+    general.pojunTurn = state.turnSerial
+    general.pojunGiveIndex = idx
+    general.pojunGiveCount = limit
+    addLog(state, `【${getGeneralName(general)}】【破军】将【${getGeneralName(target)}】的${taken.map(cardFullName).join('、')}置于自己的武将牌上（军）`)
 }) as ResponseHandler)
 
-/** 回合结束：把武将牌上的“破军”牌还给本人 */
+/**
+ * 回合结束：把「军」按 X 拆分 —— 交给目标 X 张，剩余的归徐盛。
+ * 由 turn-finish 在回合收尾统一调用。
+ */
 export function returnPojunCards(state: GameState): void {
     for (const g of state.generals) {
         const cards = g.pojunCards
         if (!cards || cards.length === 0) continue
         if (g.pojunTurn !== state.turnSerial) continue
+        const giveCount = Math.min(g.pojunGiveCount ?? 0, cards.length)
+        const targetIdx = g.pojunGiveIndex ?? -1
+        const giveBack = cards.slice(0, giveCount)
+        const rest = cards.slice(giveCount)
         g.pojunCards = []
         g.pojunTurn = undefined
-        if (!g.alive) {
-            state.discard.push(...cards)
-            continue
+        g.pojunGiveIndex = undefined
+        g.pojunGiveCount = undefined
+        const target = state.generals[targetIdx]
+        if (giveBack.length > 0) {
+            if (target?.alive) {
+                target.hand.push(...giveBack)
+                addLog(state, `【${getGeneralName(g)}】【破军】交给【${getGeneralName(target)}】${giveBack.map(cardFullName).join('、')}`)
+            } else {
+                state.discard.push(...giveBack)
+            }
         }
-        g.hand.push(...cards)
-        addLog(state, `【${getGeneralName(g)}】【破军】回合结束，收回武将牌上的${cards.map(cardFullName).join('、')}`)
+        if (rest.length > 0) {
+            if (g.alive) {
+                g.hand.push(...rest)
+                addLog(state, `【${getGeneralName(g)}】【破军】获得剩余的${rest.map(cardFullName).join('、')}`)
+            } else {
+                state.discard.push(...rest)
+            }
+        }
     }
 }

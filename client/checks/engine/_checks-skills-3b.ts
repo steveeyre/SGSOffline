@@ -11,7 +11,7 @@ import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { handleEndTurn, finishTurn, runTurnStart, beginActionPhase, startJudgePhase } from '../../src/engine/turn-manager'
 import { aiAct, aiRespond, takePlayTrace } from '../../src/engine/local-ai'
 import { slashMaxTargets } from '../../src/engine/game-actions/card-play'
-import { discardCardsOf } from '../../src/engine/game-actions/base'
+import { discardCardsOf, currentPhaseKey } from '../../src/engine/game-actions/base'
 import { judgeFavorable, planGuanxing } from '../../src/engine/ai-guanxing'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
@@ -589,6 +589,27 @@ console.log('[P1：奇才② / 评鉴 / 谦雅 / 洛神提示 / 咆哮② / 苦�
     handleUseCard(garden, AI_PLAYER_ID, { cardId: 'qy-ty', targetIndices: [] } as any)
     const gardenAsks = garden.pendingResponseQueue.filter(p => pendingCtx(p).skillId === 'sunqian_qianya')
     check('桃园结义按每名孙乾目标分别询问谦雅', gardenAsks.length === 2, queue(garden))
+}
+
+{
+    // 谦雅②「每阶段限一次」：管的是摸牌那一项，同一阶段只摸一次
+    const s = build(['sunqian', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 309)
+    const sq = s.generals[3]
+    const phaseKey = currentPhaseKey(s)
+    s.deck = Array.from({ length: 6 }, (_, i) => card('qy-m' + i, BasicCardName.PEACH, CardSuit.HEART, 3))
+    const confirmDraw = () => {
+        s.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+            targetGeneralIndex: 3,
+            context: { skillId: 'sunqian_qianya_draw', skillName: '谦雅', description: '你可以摸一张牌' },
+        } as any)
+        const before = sq.hand.length
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        return sq.hand.length - before
+    }
+    check('谦雅：本阶段首次确认摸一张并记下本阶段',
+        confirmDraw() === 1 && sq.qianyaDrawPhase === phaseKey, `${sq.hand.length}/${sq.qianyaDrawPhase}`)
+    check('谦雅：同一阶段第二次不再摸牌（每阶段限一次）', confirmDraw() === 0, `${sq.hand.length}`)
 }
 
 {

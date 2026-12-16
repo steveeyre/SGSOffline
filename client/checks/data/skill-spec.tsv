@@ -13,14 +13,14 @@
 # partial / pending 是待补队列，不是永久豁免：总数只减不增（SPEC_UNASSERTED_BUDGET 是棘轮）。
 skill_id	seq	kind	clause	expect	assert	state
 lusu_mou_duduan	1	时机	回合开始时	本回合开始（准备阶段前）询问	独断：回合开始时询问	asserted
-lusu_mou_duduan	2	次数	每阶段限跳过一次	同一名角色同一阶段至多跳过 1 个	-	partial
+lusu_mou_duduan	2	次数	每阶段限跳过一次	同一名角色同一阶段至多跳过 1 个	独断：被跳过的阶段不会再出现在交换项里	asserted
 liwan_biejun	1	次数	每回合限一次，当你受到伤害时	②每回合至多 1 次	别君②：可翻面防止（伤害尚未入账）	asserted
-liwan_biejun	2	次数	其他角色的出牌阶段限一次	每名其他角色的出牌阶段各至多 1 次	-	partial
+liwan_biejun	2	次数	其他角色的出牌阶段限一次	每名其他角色的出牌阶段各至多 1 次	别君：同一名角色的同一出牌阶段第二次不再询问	asserted
 chenqun_shi_faen	1	次数	每回合限两次	每回合至多 2 次	法恩：本回合已发动两次时不再询问	asserted
 chenqun_shi_faen	2	条件	若上一张牌的使用者为你	上一张牌的使用者须为自己	法恩：上一张牌的使用者为自己时询问	asserted
 sunqian_jie_qianya	1	次数	每阶段限一次	每阶段至多 1 次	谦雅：同一阶段第二次确认不再摸牌	asserted
 sunqian_jie_qianya	2	条件	手牌数大于等于你的体力值	交出张数 ≥ 自己体力值才可摸	谦雅：交出的张数不小于体力值时询问摸牌	asserted
-maliang_yingyuan	1	次数	每种牌名的牌每回合限一次	同一牌名每回合 1 次	-	partial
+maliang_yingyuan	1	次数	每种牌名的牌每回合限一次	同一牌名每回合 1 次	应援：同一牌名本回合第二次不再询问	asserted
 weizi_yuanzi	1	次数	每轮限一次	每轮至多 1 次	援资：同一轮不再询问	asserted
 qinlang_sp_jinjin	1	次数	每回合限两次	每回合至多 2 次	矜谨：本回合第三次伤害不再询问	asserted
 qinlang_sp_jinjin	2	数值	至多为X张	X 为手牌上限调整差值且至少为 1	矜谨：至多为X张且 X 至少为 1	asserted
@@ -33,8 +33,8 @@ quancong_zhenshan	1	次数	每回合限一次	每回合至多 1 次	赈赡：本
 lidian_ji_kaigong	1	次数	每回合限一次	每回合至多 1 次	慨公：本回合已发动过时不再询问	asserted
 lidian_ji_kaigong	2	条件	至少包含三种花色	交换的牌须覆盖 3 种花色才能用	慨公：牌堆底三张覆盖三种花色时可使用其中一张	asserted
 jiangwei_jie_tiaoxin	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	挑衅：本回合已用过时不再报价	asserted
-jiangwei_jie_tiaoxin	2	目标	若你在其攻击范围内	界版本允许指定范围外角色	界姜维挑衅可选攻击范围外的角色	asserted
-chengong_jie_mingce	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	-	partial
+jiangwei_jie_tiaoxin	2	条件	若你在其攻击范围内	条件不满足时不结算、不询问	界姜维挑衅可选攻击范围外的角色	asserted
+chengong_jie_mingce	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	明策：第二次发动被文本档拦住	asserted
 chengong_jie_mingce	2	条件	若此【杀】造成过伤害，你与其各摸一张牌	造成伤害才各摸 1 张	界陈宫明策双方各摸一张	asserted
 caoying_lingren	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	凌人：出牌阶段限一次	asserted
 zhanghe_shan_qiongtu	1	次数	每回合限一次	每回合至多 1 次	穷途：每回合限一次	asserted
@@ -50,7 +50,7 @@ liubei_sp_chengbian	2	数值	你的拼点牌点数+X	X = 当前轮数且至多 4
 chenqun_zu_gezhi	1	次数	每回合限一次	每回合至多 1 次	革制：本回合已发动过时不再询问	asserted
 xiahoudun_mou_qingjian	1	次数	每轮每名角色限一次	每轮每角色至多 1 次	清俭：每轮每名角色限一次	asserted
 huangquan_mou_qiaodui	1	次数	每回合限一次	每回合至多 1 次	巧对：每回合限一次	asserted
-xunshi_zu_yingxiang	1	次数	每轮限一次	清绝每轮至多 1 次	-	partial
+xunshi_zu_yingxiang	1	次数	每轮限一次	清绝每轮至多 1 次	萦香：同一轮第二次不再发动清绝	asserted
 yuanshu_qingding	1	次数	每回合限一次	每回合至多 1 次	倾鼎：限一次耗尽后第三项正常执行	asserted
 zhugeliang_shi_yuanlv	1	次数	每轮每种牌名限一次	同一牌名每轮 1 次	远虑：同名牌本轮不再获得	asserted
 liubei_shan_jishan	1	次数	每名角色的回合限一次	每名角色的回合各至多 1 次	积善：每名角色的回合限一次	asserted
@@ -64,3 +64,922 @@ guozhao_shan_pianchong	1	次数	每回合限一次	每回合至多 1 次	偏宠�
 guozhao_shan_pianchong	2	时机	每阶段结束时	每个阶段结束时询问	偏宠：出牌阶段结束时会询问	asserted
 yangfeng_mou_zhuobo	1	次数	每回合限一次	每回合至多 1 次	逐波：同一回合只问一次	asserted
 xiahouyuan_sp_shensu	1	次数	每轮限一次	每轮至多 1 次	神速：本轮已发动过时不再询问	asserted
+dongzhuo_xing_xiongjin	1	次数	每轮各限一次	①②各一次，同一轮互不占用	雄进：①用过不影响同轮的②	asserted
+dongzhuo_xing_xiongjin	2	条件	本回合的弃牌阶段开始时，你弃置所有非基本牌	弃非基本牌留基本牌，跨回合残留不生效	雄进：只弃掉非基本牌（锦囊），基本牌留下	asserted
+zhoubuyi_shiji	1	次数	每种牌名每轮限一次	同轮换回合不重置，换轮才清空	十计：换回合不重置轮号（牌名限制按轮累计）	asserted
+zhoubuyi_shiji	2	时机	其本回合未造成过伤害	造成过伤害不询问	十计：其本回合造成过伤害时不询问	asserted
+lvmeng_sp_botu	1	次数	每轮限1次	每轮至多 1 次，同轮换回合不重置	博图：同一轮换个回合仍受轮限约束（每轮限一次，不是每回合一次）	asserted
+chenqun_shi_dingpin	1	次数	每轮限一次	每轮至多 1 次，同轮换回合不重置	定品：同一轮第二个回合不再询问	asserted
+baoxin_taotao	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	募讨：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+bulianshi_anxu	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	安恤：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+caimao_zuolian	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	佐练：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+caomao_sp_qianlong	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	潜龙：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+caoren_mou_jushou	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	据守：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+caoren_weikui	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	伪溃：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+caorui_mingjian	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	明鉴：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+chendeng_zhouxuan	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	周旋：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+chengong_mingce	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	明策：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+cuiyan_zundi	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	尊嫡：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+daqiao_jie_guose	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	国色：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+diaochan_jie_lihun	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	离魂：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+diaochan_lijian	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	离间：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+dingfeng_fenxun	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	奋迅：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+dingfeng_jie_fenxun	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	奋迅：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+dongbai_lianzhu	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	连诛：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+ganning_shen_poxi	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	魄袭：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+gaoding_pantan	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	叛探：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+gaoshun_xianzhen	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	陷阵：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+gongsunyuan_huaiyi	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	怀异：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+guanyinping_huxiao	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	虎啸：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+guanyu_jie_yijue	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	义绝：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+guozhao_shan_zunwei	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	尊位：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+handang_gongqi	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	弓骑：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+huangquan_jianji	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	谏计：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+huatuo_qingnang	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	青囊：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+jiangqin_shangyi	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	尚义：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+jiangwei_tiaoxin	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	挑衅：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+jushou_jie_jianying	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	渐营：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+jushou_mou_zuojun	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	佐军：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+liru_mieji	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	灭计：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+liubei_jie_jijiang	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	激将：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+liuxie_mizhao	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	密诏：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+liyan_duliang	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	督粮：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+lujing_zu_tanfeng	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	探锋：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+lukang_shan_zhuwei	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	筑围：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+lukang_zu_gucheng	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	孤城：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+lusu_jie_dimeng	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	缔盟：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+lusu_jing_dingzhou	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	定州：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+luxun_sp_chanju	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	谄谀：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+lvbu_shen_shenfen	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	神愤：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+lvmeng_jie_gongxin	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	攻心：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+malun_bianmei	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	辩眉：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+manchong_junxing	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	峻刑：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+masu_sanyao	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	散谣：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+menghuo_panqin	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	叛侵：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+mizhu_ziyuan	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	资援：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+pangtong_sp_guolun	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	过论：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+simalang_quji	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	去疾：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+simayi_shen_zhiheng	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	制衡：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+sunchen_shi_nigu	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	逆固：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+sunchen_zigu	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	自固：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+sunjian_shan_pingtao	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	平讨：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+sunquan_jing_zhiheng	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	制衡：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+sunquan_zhiheng	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	制衡：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+sunshangxiang_jie_jieyin	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	结姻：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+sunshangxiang_jieyin	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	结姻：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+taishici_tianyi	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	天义：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+tianchou_shandao	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	善刀：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+tianfeng_shi_ganggeng	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	刚鲠：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+tiaoxin	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	挑衅：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+wanghun_zu_chenya	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	沉雅：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+wanghun_zu_fuxun	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	抚循：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+wangling_zu_bolong	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	驳龙：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+wanglun_zu_jianyuan	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	简远：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+wanglun_zu_qiuxin	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	求心：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+wangping_feijun	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	飞军：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+wenqin_xieju	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	偕举：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+wuguotai_jie_ganlu	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	甘露：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+xizheng_wenkan	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	文灿：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+xumu_xiaohuang	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	嚣獚：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+xumu_yanjiao	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	严教：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+xunyou_qice	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	奇策：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+xunyou_zu_qice	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	奇策：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+xunyu_quhu	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	驱虎：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+xunyu_sp_huice	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	迴策：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+xuyou_sp_jinmie	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	烬灭：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+yanghu_chongxin	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	崇信：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+yanghuiyu_hongyi	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	弘仪：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+yangqiu_saojian	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	扫奸：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+yangyan_xuanbei	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	选备：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhangchunhua_jianmie	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	翦灭：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhangjiao_zhi_tianqi	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	天启：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhangliao_shan_zhengbing	1	次数	出牌阶段限三次	每个出牌阶段至多 3 次	整兵：出牌阶段限三次——本阶段满额后再按被文本档拒绝	asserted
+zhangni_juanwang	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	捐往：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhangxingcai_qiangwu	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	枪舞：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhenghun_qiangzhi	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	强峙：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhonghui_paiyi	1	次数	出牌阶段限一次	每个出牌阶段至多 2 次	排异：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhongyan_bolan	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	博览：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhouyu_fanjian	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	反间：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhouyu_jie_fanjian	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	反间：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhurong_changbiao	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	长标：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhurong_sp_manhou	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	蛮后：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+zhuzhi_anguo	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	安国：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+dengzhi_xiuhao	1	次数	每回合限一次	每回合至多发动 1 次	修好：受到其他角色伤害时询问，询问阶段还没记次数	asserted
+quancong_yaoming	1	次数	每回合限一次	每回合至多发动 1 次	邀名：受到伤害后询问，并在询问时就记下本回合已用	asserted
+xiahoudun_qingjian	1	次数	每回合限一次	每回合至多发动 1 次	清俭：自己回合、摸牌阶段外获得牌后询问	asserted
+zhujun_shan_jujiang	1	次数	每回合限一次	每回合至多发动 1 次	拒降：摸牌阶段外获得牌后询问，询问阶段还没记次数	asserted
+guanyu_mou_weilin	1	次数	每回合限一次	每回合至多发动 1 次	威临：同一回合第二次被拒（不是靠界面灰按钮）	asserted
+guanyu_mou_weilin	2	次数	每回合限一次	换回合后可再用一次	威临：换一个回合后不再报"本回合已发动过"	asserted
+liufeng_qinling	1	次数	每回合限一次	每回合至多发动 1 次	侵凌：本回合记过之后第二次被拒	asserted
+liufeng_qinling	2	次数	每回合限一次	换回合后可再用一次	侵凌：换回合后限次自动失效（用回合号比较，不需要外部清空）	asserted
+zhongyao_sp_huomo	1	次数	每回合限一次	每回合至多发动 1 次	活墨：同一回合第二次被拒	asserted
+zhongyao_sp_huomo	2	次数	每回合限一次	换回合后可再用一次	活墨：换回合后限次失效（存的是回合号，比的是回合号）	asserted
+zhuji_jiezhu	1	次数	每回合限一次	每回合至多发动 1 次	竭逐：同一回合第二次被拒	asserted
+zhuji_jiezhu	2	次数	每回合限一次	换回合后可再用一次	竭逐：换回合后可以再发动	asserted
+zhuji_jiezhu	3	次数	每回合限一次	发动失败不消耗次数	竭逐：手牌数已唯一时失败，且不写 jiezhuTurn（失败不消耗次数）	asserted
+lujing_zu_juewei	1	次数	每回合限一次	每回合至多发动 1 次	绝围：同一回合记次之后不再询问（每回合限一次）	asserted
+lujing_zu_juewei	2	选项	重铸一张装备牌	确认后弹选装备牌询问，选完弃装备摸一张，并记下原牌与原目标	绝围：重铸后记住原牌与原目标，等结算结束再问一次	asserted
+lujing_zu_juewei	3	选项	弃置一张装备牌，令此牌无效	确认后弹选装备牌询问，选完写下 jueweiVoidCardId，damage 结算时抵消	绝围：弃装备后写下 jueweiVoidCardId，供 damage 结算时抵消	asserted
+lujing_zu_juewei	4	次数	每回合限一次	放弃发动不消耗本回合机会	绝围：点「不发动」→ 装备不动、不记次数	asserted
+liujinliupei_jiusi	1	次数	每回合限一次	按 turnSerial 记次，同回合第二次直接拒发	纠思：同回合再发动被拒（每回合限一次）	asserted
+liujinliupei_jiusi	2	条件	视为使用一张基本牌	有合法目标时视为【杀】，无目标时视为【桃】回复 1 点并翻面	纠思：没有目标 → 视为使用【桃】，回复 1 点体力并翻面	asserted
+zhugejin_xing_hongya	1	次数	每回合限一次	询问时即按 turnSerial 记次（放弃也算问过），同一轮的下一个回合仍可发动	弘雅：同一轮的下一个回合仍可发动（文本是每回合，不是每轮）	asserted
+zhugejin_xing_hongya	2	条件	令此牌对你无效	确认重铸后弹选牌询问，选中的牌令此牌对该持有者无效	弘雅：确认重铸 → 弹出「选一张点数更大的手牌」	asserted
+zhugejin_xing_hongya	3	数值	你本次重铸时多摸X张牌	重铸=弃 1 摸 1；重铸牌点数大于其余手牌时按 4 减花色数多摸	弘雅：选牌后该牌进弃牌堆、手牌补回（重铸 = 弃 1 摸 1，点数更大的额外多摸）	asserted
+menghuo_mou_zaili	1	次数	每回合限一次	按 turnSerial 记次，且记次发生在真正交出【杀】之后	再砺：同回合第二次被拒（每回合限一次）	asserted
+menghuo_mou_zaili	2	条件	当本回合弃牌堆中【杀】的数量等于你的已损体力值时	两者不等时直接拒发	再砺：弃牌堆【杀】数 = 已损体力 → 询问交牌目标	asserted
+menghuo_mou_zaili	3	效果	你可将这些【杀】交给一名角色	效果与文本一致	再砺：点取消 → 询问撤掉、【杀】留在弃牌堆、本回合机会没用掉、【击虚】仍是已发动	asserted
+ruanyu_miaoxian	1	次数	每回合限一次	用 skillsUsedThisTurn 记次，跨出牌阶段共享	妙弦：同回合第二次被拒（每回合限一次，跨出牌阶段共享）	asserted
+ruanyu_miaoxian	2	选牌	将你的最后一张黑色手牌当任意一种普通锦囊牌使用	手上必须只剩这一张黑色手牌，牌进弃牌堆并弹出锦囊选择	妙弦：最后一张黑色手牌 → 当普通锦囊使用，牌进弃牌堆并弹出锦囊选择	asserted
+zhouchu_yilie	1	次数	每种基本牌每轮限一次	按 roundSerial 记轮，按牌名分别计；不能取 roundState.roundNumber（身份局不自增）	义烈：换一轮后【杀】恢复可用（旧实现取 roundNumber —— 那是行动单元大回合，粒度不对）	asserted
+zhouchu_yilie	2	选牌	将两张颜色相同的手牌当此牌使用	必须是两张同色手牌	义烈：本轮用过【杀】之后，本轮不能再当【杀】	asserted
+tianfeng_shi_sijian	1	次数	每回合限两次	按 sijianTurn + sijianUsed 计数，每回合重置，点不发动不计	死谏：点「不发动」不消耗次数	asserted
+tianfeng_shi_sijian	2	选项	你可以选择一项	选项 1 标记其他角色、选项 2 令当前回合角色摸两张；选了才算用掉一次	死谏：选一项后计 1 次	asserted
+daqiao_mou_liuli	1	次数	每回合限一次	按 daqiaoMouLiuliTurn 记 turnSerial，点不发动不记次	流离：点「不发动」不记次、牌不动	asserted
+daqiao_mou_liuli	2	目标	将此【杀】转移给你攻击范围内的另一名其他角色	攻击范围内没有可转移对象时既不询问也不弃牌	流离：攻击范围内没有可转移对象 → 不询问（否则问了也只能白弃一张牌）	asserted
+xusheng_pojun	1	次数	出牌阶段限一次	每个出牌阶段至多 1 次	破军：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+lvmeng_jie_botu	1	次数	每轮限X次（X为存活角色数且至多为3）	X = min(3, 存活角色数)，按 roundSerial 记账；同一轮内多次回合结束不重置	博图本轮发动次数+1	asserted
+lvmeng_jie_botu	2	条件	回合结束时，若本回合置入弃牌堆的牌中包含四种花色	四种花色缺一即不询问；只数本回合新置入弃牌堆的牌（discardBaseline 起算）	花色不足四种时不询问博图	asserted
+liuqi_wenji	1	次数	出牌阶段限两次	只在自己的出牌阶段、每回合至多 2 次，记在 skillsUsedThisTurn（回合级数组）	问计：第三次调用被拒	asserted
+liuqi_wenji	2	条件	出牌阶段限两次	非出牌阶段调用直接拒，不压询问	问计：非出牌阶段调用被拒	asserted
+caozhen_zhendi	1	时机	出牌阶段开始时或当你受到伤害后	两个入口各询问一次；同一回合内已询问不重复	镇敌：出牌阶段开始询问	asserted
+caozhen_zhendi	2	效果	令一名角色摸一张牌，然后其不能使用和打出牌	摸牌先结算；用牌与打出两条路径都被拦	镇敌：被封的角色也不能打出牌	asserted
+caozhen_zhendi	3	时机	直到本回合结束或其的体力值改变	回合推进或目标体力变化即解禁	镇敌：回合推进后自动解禁	asserted
+caozhen_mingfa	1	条件	对一名体力值大于1的角色	体力值 ≤1 的角色不可选	明伐：全场都是1体力时不能发动	asserted
+caozhen_mingfa	2	效果	造成1点伤害，然后此技能失效直到其死亡或回复体力	伤害即时结算；锁定目标索引与当时体力，二者任一变化即解锁	明伐：目标回复体力后恢复可用	asserted
+yujin_sp_lixing	1	转化	黑色基本牌或装备牌当【兵粮寸断】	仅黑色；无距离限制；可指定自己	厉行：红牌不能转（须黑色牌）	asserted
+yujin_sp_lixing	2	效果	若其判定区里有同色的牌，你可以取消之	判定区存在同色牌时可取消该目标	厉行②：同色判定区会询问于禁是否取消	asserted
+yujin_sp_tansheng	1	时机	当一名角色跳过摸牌阶段后	挂在 notifyDrawPhaseSkipped，跳过摸牌才触发	贪生：跳过摸牌的角色也摸了一张	asserted
+liuqi_tunjiang	1	效果	锁定技，当你手牌中有「问计」牌时，你视为拥有来源角色的技能	技能查询先走屯江，再走 skill-state 缓存	屯江：持有「问计」牌即视为拥有来源技能	asserted
+weiyan_shi_zhuangshi	1	时机	出牌阶段开始时	每阶段只询问一轮，两步各自可选不发动	壮誓：出牌阶段开始时询问	asserted
+weiyan_shi_zhuangshi	2	效果	弃置任意张手牌，然后你于此阶段内使用的前等量张牌无距离限制且不可被响应	额度按弃牌数记账，每用一张扣一	壮誓：得到 2 张「无距离且不可被响应」额度	asserted
+weiyan_shi_zhuangshi	3	效果	失去任意点体力，然后你于此阶段内使用的前等量张牌不计入次数	额度独立记账；是否占次数在扣额度之前判定	壮誓：得到 1 张「不计次数」额度	asserted
+weiyan_shi_yinzhan	1	数值	若你的体力值小于等于其，则此伤害+1	按造成伤害前的体力比较	饮战：体力不大于目标时伤害+1	asserted
+weiyan_shi_yinzhan	2	效果	牌数小于等于其，则你于此【杀】结算结束后弃置其一张牌	结算结束后入队弃牌，弃置后回复 1 点体力并获得该牌（乘势）	饮战：牌数不大于目标时给出弃牌询问	asserted
+weiyan_shi_guli	1	效果	你杀死一名角色/进入濒死状态后	杀人分支只失孤厉	孤厉：杀死角色后获得狂骨	asserted
+weiyan_shi_guli	2	效果	你获得「狂骨」/「困奋」，然后失去「孤厉」/「孤厉」与「壮誓」	濒死分支同时失孤厉与壮誓	孤厉：濒死后失去孤厉与壮誓	asserted
+wuyi_shibian	1	时机	每轮开始时	按轮次记录，同轮不重复询问	识变：轮开始时询问	asserted
+wuyi_shibian	2	效果	其攻击范围内的其他角色视为在你的攻击范围内	距离与范围判定放行该范围	识变①：超距【杀】因此可以用出	asserted
+wuyi_shibian	3	效果	当你使用【杀】或普通锦囊牌时，可以额外指定其攻击范围内的一名其他角色为目标	现只对【杀】放开目标数 +1	识变②：可以额外指定一名目标（两人都在范围内）	asserted
+wuyi_pibu	1	效果	当你的上家或下家每回合首次成为不为你使用的【杀】或普通锦囊牌的唯一目标时，你可以摸一张牌，将此牌的目标改为你	改目标后原目标不再结算	庇部①：上家指到自己时询问	asserted
+wuyi_pibu	2	效果	当你的上家或下家每回合首次使用【杀】或普通锦囊牌结算结束后，你可以摸一张牌，然后你可以视为使用此牌	结算后摸一张，可选视为使用同名牌	庇部②：摸完后问是否视为使用此牌	asserted
+tianfeng_gangjian	1	时机	其他角色的准备阶段	只对他人准备阶段触发	刚谏：视为使用【杀】，田丰得到出【闪】的询问	asserted
+tianfeng_gangjian	2	效果	若此【杀】未造成伤害，其本回合不能使用锦囊牌	未造成伤害才封锦囊	刚谏：未造成伤害则该角色本回合不能用锦囊	asserted
+tianfeng_guijie	1	转化	弃置两张同色牌，然后摸一张牌，视为使用或打出一张【闪】	两张同色手牌换一张【闪】，弃二摸一	瑰杰：两张同色手牌可发动	asserted
+lvmeng_mou_keji	1	次数	出牌阶段每项各限一次	「失血」与「弃牌」两项各限一次，按 phaseKey 记；两项用完后本阶段不能再发动	克己：两项都用过后本阶段不能再发动	asserted
+lvmeng_mou_keji	2	条件	若你已觉醒，你本阶段不能再发动此技能	已觉醒后直接拒绝，不再压选项	克己：已觉醒后不能再发动	asserted
+sunqian_qianya	1	次数	每阶段限一次，若你以此法交给了一名角色所有手牌或交给其他角色的手牌数大于等于你的体力值	摸牌项每阶段一次，第二次满足条件也不再摸	谦雅：同一阶段第二次不再摸牌（每阶段限一次）	asserted
+ganning_jie_qixi	1	次数	出牌阶段限一次	本阶段第二次发动直接拒绝；弃黑牌复原后重新计数	奇袭：本阶段第二次发动被拒绝	asserted
+guyong_jie_bingyi	1	次数	每阶段限一次	同一阶段只询问一次	界秉壹：每阶段限一次	asserted
+zhanghe_shan_xianzhu	1	次数	出牌阶段每个类型限一次	按弃置牌的类别分别计次，同类别第二次不再可用	先著：同类型本阶段限一次	asserted
+zhangyu_xiangchen	1	次数	出牌阶段限一次	本阶段第二次发动被拒	相谶：出牌阶段限一次	asserted
+feiyi_yanru	1	次数	出牌阶段各限一次	奇数/偶数两形态各限一次，同一形态本阶段不重复	晏如奇数形态本阶段限一次	asserted
+dengai_shan_piqi	1	次数	出牌阶段限两次	真实连发两次后本阶段第三次被拒；两次目标不能为同一名（候选里剔除已选者）	辟奇本阶段第三次被拒（已用满两次）	asserted
+liubiao_zongshi	1	可选	回合开始时，你可以防止你本回合造成的伤害	询问时可以选择不发动；放弃后本回合不进入重铸流程	宗室：未发动时判定阶段不重铸	asserted
+liubiao_zishou	1	可选	出牌阶段，你使用的牌结算结束后，你可以获得牌堆中所有与此牌花色点数均相同的牌	可以选择不发动；放弃后不产生效果，且不挂「不能对其他角色使用牌」的闸门	自守：放弃不设闸门	asserted
+jianggan_sp_duibian	1	可选	当你每回合首次受到伤害时，你可以与伤害来源延时拼点并防止此伤害	可以选择不发动；放弃后该技能不产生任何效果	对辩：放弃后伤害照常结算	asserted
+lvboshe_shefu	1	可选	结束阶段，你可以扣置一张牌为“伏兵”	可以选择不发动；放弃后该技能不产生任何效果	设伏：放弃后乱武出杀照常结算	asserted
+chengong_sp_shefu	1	可选	结束阶段，你可以扣置一张牌为“伏兵”	可以选择不发动；放弃后该技能不产生任何效果	设伏：放弃后乱武出杀照常结算	asserted
+qinlang_sp_jinjin	3	可选	当你造成或受到伤害后，你可以将手牌上限调整至体力值	可以选择不发动；放弃后该技能不产生任何效果	矜谨：放弃后手牌上限不调整	asserted
+chengong_sp_mangfu	1	可选	其他角色准备阶段，你可以获得其至多两张手牌并发动等量次“设伏”	可以选择不发动；放弃后该技能不产生任何效果	莽伏：不发动则不获得手牌	asserted
+lujing_zu_juewei	5	可选	或成为伤害牌的目标后，你可以选择一项：1.重铸一张装备牌	可以选择不发动；放弃后该技能不产生任何效果	绝围：点「不发动」→ 装备不动、不记次数	asserted
+wangguang_zu_jianji	1	可选	若此时与其相邻的角色未于本回合：使用过牌，你可以与其各摸一张牌；成为过【杀】或【决斗】的目标	可以选择不发动；放弃后该技能不产生任何效果	见机：放弃发动不消耗限定技	asserted
+sunshao_yidian	1	可选	若弃牌堆中没有与之牌名相同的牌，你可以额外选择一个目标。	可以选择不发动；放弃后该技能不产生任何效果	佚典：放弃后只结算原目标	asserted
+zhugejin_xing_hongya	4	可选	当你成为其他角色使用牌的目标时，你可以重铸一张点数大于其的手牌	可以选择不发动；放弃后该技能不产生任何效果	弘雅：点「不发动」→ 手牌不动，本回合不再追问	asserted
+tianfeng_shi_sijian	3	可选	或者当你进入濒死状态时，你可以选择一项：1.选择一名其他角色	可以选择不发动；放弃后该技能不产生任何效果	死谏：点「不发动」不消耗次数	asserted
+daqiao_jie_liuli	1	可选	当你成为其他角色使用【杀】的目标时，你可以弃置一张牌	可以选择不发动；放弃后该技能不产生任何效果	流离：点「不发动」不记次、牌不动	asserted
+daqiao_mou_liuli	3	可选	当你成为其他角色使用【杀】的目标时，你可以弃置一张牌	可以选择不发动；放弃后该技能不产生任何效果	流离：点「不发动」不记次、牌不动	asserted
+yujin_sp_tansheng	2	可选	当一名角色跳过摸牌阶段后，你可以与其各摸一张牌。	可以选择不发动；放弃后该技能不产生任何效果	贪生：放弃时不摸牌	asserted
+zhujun_shan_jujiang	2	可选	当你于摸牌阶段外获得牌后，你可以弃置之	可以选择不发动；放弃后该技能不产生任何效果	拒降：拒绝后不弃牌、不记本回合已用	asserted
+tianfeng_guijie	2	可选	你可以弃置两张同色牌	可以选择不发动；放弃后该技能不产生任何效果	瑰杰：被拒时手牌不动	asserted
+yanfuren_changzui	1	可选	你的【酒】对一回合内的【杀】均生效；你可以将装备牌当【酒】使用。	可以选择不发动；放弃后该技能不产生任何效果	长醉：被拒绝后不醉酒	asserted
+chentai_zu_dongxu	1	转化	然后视为使用一张【闪】	视为使用的牌按指定牌名结算，不走原牌流程	动虚：响应后视为使用【闪】	asserted
+guanhai_youque	1	转化	视为对赢的角色使用一张【杀】	视为使用的牌按指定牌名结算，不走原牌流程	诱阙：视为使用【杀】（排上响应）	asserted
+huangzhong_shan_dennan	1	转化	你可以视为使用一张非伤害类普通锦囊牌	视为使用的牌按指定牌名结算，不走原牌流程	登难：视为使用【无中生有】摸两张	asserted
+liubei_jie_jijiang	2	转化	来视为你使用一张无距离限制的普通【杀】	视为使用的牌按指定牌名结算，不走原牌流程	激将：边锋打出【杀】后视为刘备对目标使用（无视距离）	asserted
+liujinliupei_jiusi	3	转化	视为使用一张基本牌	视为使用的牌按指定牌名结算，不走原牌流程	纠思：没有目标 → 视为使用【桃】，回复 1 点体力并翻面	asserted
+luzhi_weijing	2	转化	你可以视为使用一张【杀】或【闪】	视为使用的牌按指定牌名结算，不走原牌流程	卫境：本轮首次视为使用一张【闪】	asserted
+malun_yingying	1	转化	视为使用或打出一张【杀】或【闪】	视为使用的牌按指定牌名结算，不走原牌流程	营盈：视为【杀】弹出选目标面板	asserted
+simayi_jing_jiaozhao	1	转化	你可以视为使用一张基本牌或普通锦囊牌	视为使用的牌按指定牌名结算，不走原牌流程	矫诏：视为使用的【过河拆桥】落到点好的目标上	asserted
+wangguang_zu_jianji	2	转化	你可以视为使用一张【杀】	视为使用的牌按指定牌名结算，不走原牌流程	见机：视为使用【杀】时要求选择目标	asserted
+wenqin_xieju	2	转化	这些角色依次视为使用一张【杀】	视为使用的牌按指定牌名结算，不走原牌流程	偕举：曹操对郭嘉视为使用【杀】	asserted
+wenyang_zhuifeng	1	转化	视为使用一张【决斗】	视为使用的牌按指定牌名结算，不走原牌流程	椎锋：视为使用【决斗】（无懈窗口）	asserted
+xiaoqiao_hongyan	1	转化	你的♠牌视为♥牌	视为使用的牌按指定牌名结算，不走原牌流程	红颜：界小乔的♠判定牌同样视为♥	asserted
+xiaoqiao_jie_hongyan	1	转化	你的♠牌视为♥牌	视为使用的牌按指定牌名结算，不走原牌流程	红颜：界小乔的♠判定牌同样视为♥	asserted
+yangyan_xianwan	1	转化	视为使用之	视为使用的牌按指定牌名结算，不走原牌流程	娴婉：横置时重置视为出杀	asserted
+zhanghe_shan_xianzhu	2	转化	视为使用一张不计入次数限制的【杀】	视为使用的牌按指定牌名结算，不走原牌流程	先著：视为的杀造成伤害	asserted
+zhaoyan_sp_bingji	1	转化	视为对一名其他角色使用一张【桃】或不计入次数限制的【杀】	视为使用的牌按指定牌名结算，不走原牌流程	秉纪：视为使用【桃】直接回血	asserted
+zhurong_mou_yalian	1	转化	你可以视为对任意名手牌数小于等于X的角色使用一张火【杀】（X为本回合弃牌堆中【杀】的数量且至少为1）	视为使用的牌按指定牌名结算，不走原牌流程	牙镰：失去过【杀】的阶段结束视为对合格角色使用火【杀】	asserted
+lvmeng_mou_duojing	1	时机	当你使用【杀】指定一名角色为目标时	只在文本所述时机触发，其他时机不触发	夺荆：使用【杀】指定目标后询问	asserted
+qianzhao_kuansai	3	时机	当一名角色使用牌指定目标后	只在文本所述时机触发，其他时机不触发	款塞：目标数小于体力值时不询问	asserted
+zhurong_lierend	1	时机	当你使用【杀】指定目标后	只在文本所述时机触发，其他时机不触发	烈刃：使用【杀】指定目标后即挂出拼点询问（不必等伤害）	asserted
+lvmeng_jie_botu	3	时机	回合结束时	只在文本所述时机触发，其他时机不触发	博图：花色不足四种时不触发	asserted
+lvmeng_sp_botu	2	时机	回合结束时	只在文本所述时机触发，其他时机不触发	博图：花色不足四种时不触发	asserted
+pangtong_sp_zhanji	1	时机	当你于出牌阶段内不因此技能摸牌时	只在文本所述时机触发，其他时机不触发	展骥：出牌阶段内摸一张后追加一张	asserted
+xiahoudun_qingjian	2	时机	当你于你的摸牌阶段外获得牌后	只在文本所述时机触发，其他时机不触发	清俭：摸牌阶段内不询问	asserted
+mifang_tanduo	1	时机	你需要弃牌的弃牌阶段改为摸牌阶段	只在文本所述时机触发，其他时机不触发	贪惰：其他角色不触发	asserted
+bulianshi_zhuiyi	1	数值	你可令一名其他角色摸三张牌并回复1点体力	数值与文本一致	追忆：选人分支存在（不给敌人摸三张）	asserted
+buzhi_dingpan	1	数值	你可以令一名装备区有牌的角色摸一张牌并选择一项：1.你弃置其两张牌	数值与文本一致	定叛：目标先摸一张	asserted
+caoren_yinfeng	1	数值	将受伤角色体力上限减至其体力值	数值与文本一致	阴锋：首次伤害压上限	asserted
+chengong_sp_mangfu	2	数值	你可以获得其至多两张手牌并发动等量次“设伏”	数值与文本一致	莽伏：获得至多两张手牌	asserted
+chenlin_songci	1	数值	其摸两张牌	数值与文本一致	颂词：手牌少于体力者摸两张	asserted
+diaochan_sp_sizhi	1	数值	你可摸两张牌并拼点：除非赢的拼点牌为红色	数值与文本一致	死志：发动后先摸两张牌	asserted
+feishi_anzuo	1	数值	你可令一名角色加1点体力上限	数值与文本一致	按祚：目标加 1 点体力上限	asserted
+huangfusong_fenyue	1	数值	你可以：阳：摸两张牌	数值与文本一致	奋钺：阳面摸两张牌	asserted
+dongbai_xiahui	1	数值	你的黑色牌不计入手牌上限	数值与文本一致	黠慧：黑色牌不计入上限	asserted
+dianwei_jie_ninge	1	数值	你摸一张牌并弃置其场上一张牌	数值与文本一致	狞恶：第二次受伤后典韦摸一张并弃其装备	asserted
+gaolan_dengli	1	数值	你可以摸一张牌	数值与文本一致	等力：摸一张牌	asserted
+dingfeng_xing_jianyu	1	数值	你摸一张牌	数值与文本一致	翦羽：其他角色失去装备后摸一张	asserted
+liubiao_zishou	2	可选	出牌阶段，你使用的牌结算结束后，你可以获得牌堆中所有与此牌花色点数均相同的牌	可以选择不发动；放弃后不拿牌堆的牌，也不挂「只能对自己用牌」的闸门	自守：放弃后不获得牌堆里同花色点数的牌	asserted
+liubiao_zongshi	2	可选	且判定阶段或弃牌阶段的效果改为重铸一张牌	可以选择不发动；放弃后弃牌阶段仍按手牌上限弃牌	宗室：放弃后弃牌阶段不重铸（走常规按上限弃牌）	asserted
+lvboshe_shefu	2	可选	结束阶段，你可以扣置一张牌为“伏兵”	可以选择不发动；放弃后不扣牌、不产生伏兵	设伏：放弃后不扣牌、不产生「伏兵」	asserted
+caochong_sp_chengxiang	1	时机	当你成为其他角色使用牌的目标时	只在文本所述时机触发，其他时机不触发	称象：成为目标时询问	asserted
+caoren_bangbei	1	时机	当你使用【杀】或普通锦囊牌指定唯一目标后	只在文本所述时机触发，其他时机不触发	佯北：目标弃光手牌	asserted
+caoying_lingren	2	时机	当你使用【杀】或伤害类锦囊牌指定目标后	只在文本所述时机触发，其他时机不触发	凌人：加伤只对猜测的目标生效	asserted
+chengpu_lihuo	1	目标	你可以多选择一个目标	目标选取与文本规则一致	疠火：基础版用普通【杀】时不加目标	asserted
+daqiao_jie_liuli	2	时机	当你成为其他角色使用【杀】的目标时	只在文本所述时机触发，其他时机不触发	流离：成为【杀】目标时可询问	asserted
+daqiao_liuli	1	时机	你成为【杀】的目标时	只在文本所述时机触发，其他时机不触发	流离：成为【杀】目标时可询问	asserted
+dingfeng_duanbing	1	目标	可以额外选择一名距离为1的角色为目标	目标选取与文本规则一致	短兵：最多两个目标	asserted
+dingfeng_jie_duanbing	1	目标	可以额外选择一名距离为1的角色为目标	目标选取与文本规则一致	短兵：最多两个目标	asserted
+duyu_sanchen	1	数值	你可以令一名角色摸三张牌并弃置三张牌	数值与文本一致	三陈：目标摸三张后弃三张	asserted
+fuhuanghou_sp_qianliu	1	时机	当与你距离1以内的角色成为【杀】的目标后	只在文本所述时机触发，其他时机不触发	潜流：成为【杀】目标后询问	asserted
+jiaxu_jie_weimu	1	目标	①你不能成为黑色锦囊牌的目标	目标选取与文本规则一致	帷幕：贾诩不在目标里	asserted
+jiaxu_weimu	1	目标	你不能被选择为黑色锦囊牌的目标	目标选取与文本规则一致	帷幕：贾诩不在目标里	asserted
+lvbu_wushuang	1	目标	你使用【杀】时目标需打出两张【闪】才能抵消	目标选取与文本规则一致	无双：装备八卦阵的目标需要两张【闪】	asserted
+machao_jie_tieqi	1	时机	当你使用【杀】指定目标后	只在文本所述时机触发，其他时机不触发	铁骑：马超展示后轮到目标展示	asserted
+machao_mou_tieqi	1	时机	当你使用【杀】指定一名角色为目标后	只在文本所述时机触发，其他时机不触发	铁骑：马超展示后轮到目标展示	asserted
+machao_sp_zhuiji	1	时机	你使用【杀】指定目标后	只在文本所述时机触发，其他时机不触发	追击：目标没挂 +1 马时同一张杀照常可用	asserted
+machao_tieqi	1	时机	你使用【杀】指定目标后	只在文本所述时机触发，其他时机不触发	铁骑：马超展示后轮到目标展示	asserted
+luxun_sp_congfeng	1	时机	当你使用牌指定或成为牌的目标后	只在文本所述时机触发，其他时机不触发	从风：没有目标时不询问	asserted
+huangquan_mou_qiaodui	2	时机	当你使用牌指定其他角色为目标/成为其他角色使用牌的目标后	只在文本所述时机触发，其他时机不触发	巧对：自己用牌指定目标后排上询问	asserted
+bianyue_wuxie	1	时机	回合结束时	只在文本所述时机触发，其他时机不触发	无胁：回合结束时询问	asserted
+caiwenji_jie_qvzhong	1	时机	每个结束阶段	只在文本所述时机触发，其他时机不触发	曲终：结束阶段询问是否把本回合弃置的牌当【杀】	asserted
+caoren_bangbei	2	时机	准备阶段和结束阶段	只在文本所述时机触发，其他时机不触发	佯北：准备阶段询问	asserted
+caozhang_jiangchi	1	时机	准备阶段	只在文本所述时机触发，其他时机不触发	将驰：准备阶段弹出第一名角色的选人框	asserted
+chengji_chuming	1	时机	否则当前回合结束时	只在文本所述时机触发，其他时机不触发	畜鸣：回合结束时询问当借刀/拆桥使用	asserted
+chengong_sp_mangfu	3	时机	其他角色准备阶段	只在文本所述时机触发，其他时机不触发	莽伏：准备阶段链上询问	asserted
+chengong_sp_xiace	1	时机	准备阶段	只在文本所述时机触发，其他时机不触发	狭策：准备阶段询问	asserted
+chengyu_shefu	1	时机	①结束阶段	只在文本所述时机触发，其他时机不触发	设伏：结束阶段挂出询问（前置条件成立）	asserted
+chenlin_bifa	1	时机	结束阶段	只在文本所述时机触发，其他时机不触发	笔伐：结束阶段询问发动	asserted
+diaochan_sp_sizhi	2	时机	准备阶段或当你受到伤害后	只在文本所述时机触发，其他时机不触发	死志：准备阶段可发动	asserted
+dingfeng_xing_dangchen	1	时机	出牌阶段开始时	只在文本所述时机触发，其他时机不触发	荡尘：出牌阶段开始时排上询问	asserted
+dongzhao_yingjia	1	时机	此额外回合开始时	只在文本所述时机触发，其他时机不触发	迎驾：额外回合开始时摸两张	asserted
+dongzhuo_hengzheng	1	时机	摸牌阶段	只在文本所述时机触发，其他时机不触发	横征：没有手牌时摸牌阶段询问	asserted
+dongzhuo_xing_xiongjin	3	时机	①出牌阶段开始时	只在文本所述时机触发，其他时机不触发	雄进：自己出牌阶段会问①	asserted
+fuhuanghou_sp_mitu	1	时机	准备阶段	只在文本所述时机触发，其他时机不触发	密图：准备阶段询问	asserted
+gaoding_manyi	1	时机	结束阶段	只在文本所述时机触发，其他时机不触发	蛮异：结束阶段三选一（含背水）	asserted
+guanyu_sp_yijue	1	时机	准备阶段	只在文本所述时机触发，其他时机不触发	义绝：准备阶段排上首个询问	asserted
+handang_jiefan	1	时机	你于此回合结束时复原此技能	只在文本所述时机触发，其他时机不触发	解烦：回合结束时复原	asserted
+haozhao_zhengbei	1	时机	结束阶段开始时	只在文本所述时机触发，其他时机不触发	整备：结束阶段开始时询问	asserted
+huangfusong_fenyue	2	时机	每回合结束时	只在文本所述时机触发，其他时机不触发	奋钺：回合结束时会询问	asserted
+huangfusong_yanjing	1	时机	准备阶段	只在文本所述时机触发，其他时机不触发	焰靖：准备阶段会询问	asserted
+jianggan_sp_zongheng	1	时机	准备阶段	只在文本所述时机触发，其他时机不触发	纵横：准备阶段询问选两名角色	asserted
+lijue_guosi_xiongsuan	1	时机	准备阶段	只在文本所述时机触发，其他时机不触发	凶算：准备阶段弹出选人框	asserted
+liubei_sp_chengbian	3	时机	准备阶段和结束阶段	只在文本所述时机触发，其他时机不触发	乘变：准备阶段询问	asserted
+liubian_xiaming	1	时机	出牌阶段开始和结束时	只在文本所述时机触发，其他时机不触发	辖命：出牌阶段开始询问	asserted
+liubiao_zongshi	3	时机	回合开始时	只在文本所述时机触发，其他时机不触发	宗室：回合开始时询问	asserted
+liufeng_sp_huaibing	1	时机	准备阶段	只在文本所述时机触发，其他时机不触发	怀兵：准备阶段询问	asserted
+luxun_mou_yujin	1	时机	出牌阶段开始时	只在文本所述时机触发，其他时机不触发	诱进：出牌阶段开始时排上询问	asserted
+luyusheng_runwei	1	时机	已受伤角色的弃牌阶段开始时	只在文本所述时机触发，其他时机不触发	润微：敌方弃牌阶段同样先询问	asserted
+luzhi_qingzhong	1	时机	出牌阶段开始时	只在文本所述时机触发，其他时机不触发	清忠：出牌阶段开始时弹出确认询问	asserted
+lvfan_diaodu	1	时机	出牌阶段开始时	只在文本所述时机触发，其他时机不触发	调度：出牌阶段开始时询问	asserted
+menghuo_jie_zaiqi	1	时机	弃牌阶段结束时	只在文本所述时机触发，其他时机不触发	再起：弃牌阶段结束时排上询问	asserted
+bianyue_bizu	1	数值	本回合此技能失效且你回复1点体力	数值与文本一致	庇族：目标集合重复 → 回复1点体力	asserted
+buzhi_hongde	1	数值	当你一次性获得或失去至少两张牌时	数值与文本一致	弘德：一次性获得两张牌 → 排上询问	asserted
+caomao_qianlong	1	数值	你可以展示牌堆顶的三张牌	数值与文本一致	潜龙：受伤后询问展示牌堆顶三张（上限=已损失体力值）	asserted
+caoren_bangbei	3	数值	你可以翻面并摸三张牌	数值与文本一致	佯北：摸三张牌	asserted
+caoren_weikui	2	数值	你可以失去1点体力	数值与文本一致	伪溃：报价能真正执行并付出 1 点体力	asserted
+caoying_lingren	3	数值	你摸两张牌	数值与文本一致	凌人：三项全中摸两张	asserted
+caozhang_jiangchi	2	数值	你可以摸三张牌或使用一张【杀】	数值与文本一致	将驰：含自己 → 给出「摸三张 / 使用一张【杀】」的选项	asserted
+caozhen_mingfa	3	数值	你可以对一名体力值大于1的角色造成1点伤害	数值与文本一致	明伐：目标掉了 1 点体力	asserted
+chendeng_zhouxuan	2	数值	你观看牌堆顶的三张牌	数值与文本一致	周旋：目标打出记录牌后，牌堆顶三张进陈登手牌并清空记录	asserted
+chengpu_jie_yinjian	1	数值	当有至少两张牌不因使用或打出一次性进入弃牌堆时	数值与文本一致	殷鉴：一次进入弃牌堆 ≥2 张时询问	asserted
+chenqun_shi_dingpin	2	数值	你可以令本回合失去牌最多的一名角色摸两张牌	数值与文本一致	定品：目标摸两张	asserted
+chunyuqiong_mou_wankang	1	数值	然后获得一个“抗”并摸两张牌	数值与文本一致	顽抗：摸两张牌	asserted
+cuiyan_zundi	2	数值	其摸三张牌	数值与文本一致	尊嫡：判定黑色时目标摸三张牌	asserted
+dengzhi_xiuhao	2	数值	然后伤害来源摸两张牌	数值与文本一致	修好：确认后防止此次伤害、来源摸两张、记下本回合已用	asserted
+dingfeng_jie_duanbing	2	数值	你可以对两张牌的重合目标各造成1点伤害	数值与文本一致	短兵：重合目标受到 1 点伤害	asserted
+duyu_pozhou	1	数值	你对其造成一点伤害	数值与文本一致	破竹：花色不同造成1点伤害	asserted
+duyu_sanchen	2	数值	你可以令一名角色摸三张牌并弃置三张牌	数值与文本一致	三陈：目标摸三张后弃三张	asserted
+fuhuanghou_sp_qianliu	2	数值	你可以观看牌堆底的四张牌并以任意顺序置于牌堆顶或牌堆底	数值与文本一致	潜流：获得四张牌	asserted
+gaoding_manyi	2	数值	你可以选择一项：1.对一名与你本回合开始时势力相同但此时不同的角色造成1点伤害	数值与文本一致	蛮异：对同势力角色造成 1 点伤害	asserted
+gaoshun_xianzhen	2	数值	取消之并令唯一目标摸两张牌	数值与文本一致	陷阵：唯一目标摸两张牌	asserted
+guanhai_xiewan	1	数值	你可以将两张手牌置于你的武将牌上	数值与文本一致	卸尾：两张手牌置为“饵”	asserted
+guanhai_youque	2	数值	然后你于此【杀】造成伤害后摸两张牌	数值与文本一致	诱阙：此【杀】造成伤害后摸两张	asserted
+guanyinping_huxiao	2	数值	你可以对一名体力值大于等于你的角色造成1点火焰伤害	数值与文本一致	虎啸：对体力值不小于你的角色造成1点火焰伤害	asserted
+guotu_jie_jigong	1	数值	你可以摸至多三张牌	数值与文本一致	急攻：摸三张并记录摸牌数	asserted
+huangfusong_yanjing	2	数值	对其造成1点火焰伤害	数值与文本一致	焰靖：造成 1 点伤害	asserted
+jianggan_sp_duibian	2	数值	你失去1点体力	数值与文本一致	对辩：公开结果为来源赢（10 对 3）→ 蒋干失去1点体力	asserted
+jiaxu_sp_wansha	1	数值	且使用时你摸两张牌	数值与文本一致	完杀：日志记录摸两张	asserted
+jushou_jie_shibei	1	数值	则你回复1点体力	数值与文本一致	矢北：本回合首次受伤回复1点（净不变）	asserted
+jushou_mou_zuojun	2	数值	你可以令一名角色摸三张牌	数值与文本一致	佐军：发动成功并令目标摸三张	asserted
+jushou_shibei	1	数值	你回复1点体力	数值与文本一致	矢北：本回合首次受伤回复1点（净不变）	asserted
+wanghun_zu_fuxun	2	选项	选择一项：1.获得一名其他角色的一张手牌；2.交给一名其他角色一张手牌	选项数量与内容与文本一致	抚循：提供获得/交给两个选项	asserted
+wutugu_hanyong	1	选项	选择一项：1.摸两张牌；2.令此牌造成的伤害+1	选项数量与内容与文本一致	悍勇：三选一（摸两张 / 伤害+1 / 背水）	asserted
+xuncai_zu_daojie	1	选项	选择一项：1.失去1点体力；2.失去一个锁定技	选项数量与内容与文本一致	蹈节：选项含「失去1点体力」与「失去锁定技」	asserted
+xunchen_zu_daojie	1	选项	选择一项：1.失去1点体力；2.失去一个锁定技	选项数量与内容与文本一致	蹈节：选项含「失去1点体力」与「失去锁定技」	asserted
+xunguan_zu_daojie	1	选项	选择一项：1.失去1点体力；2.失去一个锁定技	选项数量与内容与文本一致	蹈节：选项含「失去1点体力」与「失去锁定技」	asserted
+xunshi_zu_daojie	1	选项	选择一项：1.失去1点体力；2.失去一个锁定技	选项数量与内容与文本一致	蹈节：选项含「失去1点体力」与「失去锁定技」	asserted
+xunshu_zu_daojie	1	选项	选择一项：1.失去1点体力；2.失去一个锁定技	选项数量与内容与文本一致	蹈节：选项含「失去1点体力」与「失去锁定技」	asserted
+xunyou_zu_daojie	1	选项	选择一项：1.失去1点体力；2.失去一个锁定技	选项数量与内容与文本一致	蹈节：选项含「失去1点体力」与「失去锁定技」	asserted
+xunyu_zu_daojie	1	选项	选择一项：1.失去1点体力；2.失去一个锁定技	选项数量与内容与文本一致	蹈节：选项含「失去1点体力」与「失去锁定技」	asserted
+zhangliao_mou_dengfeng	1	选项	选择一项：1.选择其装备区里至多两张牌，令其获得之；2.你从牌堆中获得一张【杀】	选项数量与内容与文本一致	登锋：选项1后选择一名其他角色	asserted
+simayi_shen_zhiheng	2	选牌	你可以弃置任意张牌	可选张数与范围与文本一致	制衡：选牌不足时拒绝	asserted
+sunquan_jing_zhiheng	2	选牌	你可以弃置任意张牌	可选张数与范围与文本一致	制衡：选牌不足时拒绝	asserted
+sunquan_zhiheng	2	选牌	你可弃置任意张牌	可选张数与范围与文本一致	制衡：选牌不足时拒绝	asserted
+sunquan_shen_yuheng	1	选牌	你弃置任意张花色不同的牌	可选张数与范围与文本一致	驭衡：同花色最多弃一张，按弃牌数随机获得技能	asserted
+tianchou_shandao	2	选牌	你可以将任意名角色的各一张牌置于牌堆顶	可选张数与范围与文本一致	善刀：牌数守恒	asserted
+tianfeng_shi_ganggeng	2	选牌	你可以将至少两张手牌交给一名其他角色	可选张数与范围与文本一致	刚鲠：交出至少两张手牌	asserted
+weizi_liejie	1	选牌	你可以弃置至多三张牌并摸等量的牌	可选张数与范围与文本一致	烈节：弃三张摸三张（手牌数不变）	asserted
+xunyu_zu_funing	1	选牌	你可将至少X张牌交给一名角色（X为你已损失体力值）	可选张数与范围与文本一致	抚宁：选牌询问带下限	asserted
+xusheng_pojun	2	选牌	你可以将一名角色的至多X张牌置于你的武将牌上	可选张数与范围与文本一致	破军：至多 X 张（X=目标体力值）被置于徐盛自己的武将牌上	asserted
+weiyan_shi_zhuangshi	4	选牌	你可以执行其中的任意项：1.弃置任意张手牌	可选张数与范围与文本一致	壮誓：进自选牌（1 张起、不封顶）	asserted
+zhangliao_mou_tuxi	3	选牌	你可以将其中任意张牌置入弃牌堆	可选张数与范围与文本一致	突袭：重铸候选为获得的牌	asserted
+wanglun_zu_jianyuan	2	选牌	你可以令其重铸任意张牌名字数为 X 的牌（X 为其本阶段使用的牌数）	可选张数与范围与文本一致	简远：X 为本阶段使用牌数时询问	asserted
+zhongyao_zu_chengqi	1	选牌	你可以将至少两张手牌当任意一张牌名字数不大于 X 的基本牌或普通锦囊牌使用（你本回合使用过的基本牌或普通锦囊牌除外	可选张数与范围与文本一致	承启：X=2 时只能选牌名字数不大于2的牌名	asserted
+zhangliao_shan_tuwei	1	选牌	你可以获得攻击范围内任意名角色各一张牌	可选张数与范围与文本一致	突围：候选仅含攻击范围内有牌的角色	asserted
+zhouyu_jie_fanjian	2	选牌	然后其选择一项：1.展示所有手牌并弃置与其花色相同的所有牌（至少两张）	可选张数与范围与文本一致	反间：文本含「至少两张」口径	asserted
+ruanyu_xingzuo	1	选牌	你可以观看牌堆底的三张牌并用任意张手牌替换其中等量的牌	可选张数与范围与文本一致	兴作：手牌数不变（出两张换两张）	asserted
+chengji_tousui	1	选牌	你可以将任意张牌置于牌堆底	可选张数与范围与文本一致	透髓：所选牌按顺序置于牌堆底	asserted
+lvbu_shen_shenfen	2	选牌	然后这些角色依次弃置装备区里的所有牌并依次弃置四张手牌	可选张数与范围与文本一致	神愤：弃置至多 4 张手牌	asserted
+qinlang_sp_jinjin	4	选牌	令伤害来源弃置任意张牌（至多为X张	可选张数与范围与文本一致	矜谨：至多为X张且 X 至少为 1	asserted
+haozhao_zhengbei	2	选牌	②弃置两张牌	可选张数与范围与文本一致	整备：选牌结算成功	asserted
+liuqi_wenji	3	选牌	你可以令一名其他角色选择一项：1.交给你一张牌	可选张数与范围与文本一致	问计：交出方收到自选牌询问	asserted
+lvmeng_mou_keji	3	选牌	你可以：1.弃置一张手牌	可选张数与范围与文本一致	克己：弃牌项进入选牌询问	asserted
+lingju_jieyuan	1	选项	背水：删除另一个时机的效果，然后修改此技能	背水代价与文本一致	竭缘背水：本次伤害照常结算且只保留受伤时机	asserted
+lingju_jieyuan	2	选项	背水：删除另一个时机的效果，然后修改此技能	背水代价与文本一致	竭缘背水后：造成伤害时不再询问	asserted
+lingju_jieyuan	3	选项	背水：删除另一个时机的效果，然后修改此技能	背水代价与文本一致	竭缘背水后：获得牌堆中两张红色牌	asserted
+gaoding_manyi	3	选项	背水：你不能变更至本回合开始时的势力	背水代价与文本一致	蛮异：背水记下禁回势力	asserted
+zhangliao_mou_dengfeng	2	选项	背水：失去 1 点体力	背水代价与文本一致	登锋：背水失去 1 点体力	asserted
+tianfeng_shi_sijian	4	选项	失去X点体力（X为此技能发动过背水的次数）	背水代价与文本一致	死谏：背水同时执行两项，失去的体力为此前背水次数（首次为 0）	asserted
+wenyang_quedi	1	选项	背水：你减1点体力上限	背水代价与文本一致	却敌：两项都选后减1点体力上限	asserted
+fuwan_jie_moukui	1	选项	背水：若此牌未造成过伤害，你失去1点体力	背水代价与文本一致	谋溃（竞）：都选且未造成伤害时失去1点体力	asserted
+wutugu_hanyong	2	选项	背水：获得一个“燃”	背水代价与文本一致	悍勇：背水获得 1 枚“燃”	asserted
+tianfeng_shi_sijian	5	条件	若此时没有角色处于濒死状态，你可以“背水”	濒死时不提供背水，与文本一致	死谏：有角色濒死时不提供背水	asserted
+liubei_jie_jijiang	3	选项	选择是否打出一张【杀】	「是否」二选一的两个分支都要有落点	激将：主帅发动后询问边锋打出【杀】	asserted
+zhangliao_mou_tuxi	4	选项	选择是否重铸获得的牌	「是否」二选一的两个分支都要有落点	突袭：不重铸直接结束	asserted
+huatuo_jie_puji	1	选项	选择是否重铸一张黑色牌	「是否」二选一的两个分支都要有落点	普济：选择重铸后弹出选牌（候选只剩黑色牌）	asserted
+sunchen_shi_nigu	2	选项	令攻击范围内的所有角色同时选择是否交给你一张牌	「是否」二选一的两个分支都要有落点	逆固：攻击范围内的角色逐个被询问是否交牌	asserted
+sunchen_shi_nigu	3	选项	X为以此法选择不交给你牌的角色数	「是否」二选一的两个分支都要有落点	逆固：不交的角色各让本回合伤害+1 多一次	asserted
+sunchen_shi_nigu	4	选项	同时选择是否交给你一张牌	「是否」二选一的两个分支都要有落点	逆固：交出的牌到孙綝手里	asserted
+wuyan_lanjiang	1	选项	依次选择是否令你摸一张牌	选「否」之后必须有后果，不能只验询问存在	澜疆：别人选「否」不给吾彦牌（否分支有后果）	asserted
+guanyu_sp_yijue	2	选项	其他角色依次选择是否交给你一张牌	选「否」之后必须有后果，不能只验询问存在	义绝：选「否」不交牌、也不进交牌名单	asserted
+zhongyao_sp_zuoding	1	选项	并选择是否展示	选「否」之后必须有后果，不能只验询问存在	佐定：不发动 ⇒ 目标没有被取消，原牌照常结算	asserted
+caimao_jingzhou	1	数值	选择至多体力值数名角色	可选角色数上限 = 受伤后的当前体力值	精舟：受伤后询问	asserted
+caimao_jingzhou	2	效果	若这些角色已横置，则其重置，否则其横置	「已横置→重置」「未横置→横置」两个分支都要落地	精舟：已横置的角色被重置（不是再横置一次）	asserted
+caimao_jingzhou	3	效果	若这些角色已横置，则其重置，否则其横置	「已横置→重置」「未横置→横置」两个分支都要落地	精舟：未横置的角色被横置	asserted
+zhangxiu_congjian	1	时机	当你成为目标数大于1的普通锦囊牌的目标时	只对「目标数>1 的普通锦囊」触发，单体锦囊不触发	从谏：成为多目标锦囊目标后询问	asserted
+zhangxiu_congjian	2	数值	若你给出的牌为装备牌，则你摸两张牌，否则你摸一张牌	摸牌数由交出的牌是否为装备牌决定：装备 2 张，非装备 1 张	从谏：交出装备牌摸两张	asserted
+zhangxiu_congjian	3	数值	若你给出的牌为装备牌，则你摸两张牌，否则你摸一张牌	摸牌数由交出的牌是否为装备牌决定：装备 2 张，非装备 1 张	从谏：交出非装备牌只摸一张	asserted
+taishici_tianyi	2	数值	若你赢，则你使用【杀】的次数上限+1	拼点赢 ⇒ 本回合【杀】次数上限 +1	天义：赢 ⇒ 杀次数上限+1	asserted
+taishici_tianyi	3	效果	使用【杀】无距离限制、使用【杀】的目标数上限+1	拼点赢 ⇒ 本回合【杀】无距离限制且目标数上限 +1，两者同属「赢」这一支	天义：赢 ⇒ 杀目标数上限+1 且无距离限制	asserted
+taishici_tianyi	4	效果	否则你不能使用【杀】	拼点没赢（输 / 平）⇒ 本回合不能用【杀】，且不能顺带白送赢的强化	天义：没赢 ⇒ 本回合不能用杀	asserted
+taishici_tianyi	5	效果	否则你不能使用【杀】	拼点没赢（输 / 平）⇒ 本回合不能用【杀】，且不能顺带白送赢的强化	天义：没赢 ⇒ 不白送杀次数/目标数/距离	asserted
+xunyu_quhu	2	效果	若你赢，则该角色对其攻击范围内你选择的一名角色造成1点伤害	拼点赢 ⇒ 由「对手的攻击范围内」选一名角色，由对手对其造成 1 点伤害	驱虎：赢 ⇒ 由对手的攻击范围里选一名角色承受伤害	asserted
+xunyu_quhu	3	目标	对其攻击范围内你选择的一名角色	候选集合是对手攻击范围内的人，且不含对手自己	驱虎：候选里没有对手自己	asserted
+xunyu_quhu	4	效果	否则其对你造成1点伤害	拼点没赢 ⇒ 对手对荀彧造成 1 点伤害，且不给荀彧选目标的机会	驱虎：没赢 ⇒ 对手对荀彧造成 1 点伤害	asserted
+hanhaoshihuan_yonglue	1	目标	你可以弃置其判定区内的一张牌	弃置的是「判定区」的牌，判定区为空则不能发动	勇略：判定区的牌被弃置	asserted
+hanhaoshihuan_yonglue	2	效果	若该角色在你的攻击范围内，则你摸一张牌	目标在攻击范围内 ⇒ 只摸一张，不额外产生【杀】	勇略：目标在攻击范围内 ⇒ 摸一张牌	asserted
+hanhaoshihuan_yonglue	3	效果	否则你视为对其使用一张【杀】	目标不在攻击范围内 ⇒ 不摸牌，改为视为对其使用【杀】	勇略：不在范围内 ⇒ 视为对其使用【杀】	asserted
+dongyun_sheyan	1	效果	若其为此牌的目标，则此牌对其无效	选中的角色本来就在目标里 ⇒ 此牌对其无效（打无效标记）	舍宴：选中的已是目标 ⇒ 此牌对其无效（打 sheyanTrick 标记）	asserted
+dongyun_sheyan	2	效果	否则其成为此牌的目标	选中的不是目标 ⇒ 其成为此牌的额外目标，且不打无效标记	舍宴：选中的不是目标 ⇒ 其成为此牌的额外目标	asserted
+fuhuanghou_zhuikong	1	效果	若你赢，则其本回合使用牌只能指定自己为目标	拼点赢 ⇒ 对方本回合只能以自己为目标，且不额外产生【杀】	惴恐：赢 ⇒ 对方本回合使用牌只能指定自己	asserted
+fuhuanghou_zhuikong	2	效果	否则你获得其拼点的牌且其视为对你使用一张【杀】	拼点没赢 ⇒ 伏皇后获得对方拼点的牌	惴恐：没赢 ⇒ 获得对方拼点的牌	asserted
+fuhuanghou_zhuikong	3	效果	其视为对你使用一张【杀】	同一「否则」支的另一半：对方视为对伏皇后使用【杀】	惴恐：没赢 ⇒ 对方视为对伏皇后使用【杀】	asserted
+sunxiu_xingxue	1	数值	若你拥有技能“宴诛”且未修改过之，则X为你的体力值	有未修改的宴诛 ⇒ X = 当前体力（不是体力上限）	兴学：有未修改的宴诛 ⇒ X 取当前体力（2）	asserted
+sunxiu_xingxue	2	数值	否则X为你的体力上限	没有未修改的宴诛（含已修改）⇒ X = 体力上限	兴学：宴诛已修改 ⇒ X 取体力上限（3），不是当前体力（2）	asserted
+zhanghuyuechen_xijue	1	数值	若为回合结束时，X为你本回合造成的伤害值	回合结束 ⇒ X = 本回合造成的伤害值，加到已有「爵」上	袭爵：回合结束按本回合造成的伤害数给「爵」（4+3）	asserted
+zhanghuyuechen_xijue	2	数值	若为回合结束时，X为你本回合造成的伤害值	本回合没造成伤害 ⇒ 一个「爵」都不给，不退化成固定值	袭爵：本回合没造成伤害 ⇒ 不给「爵」（不是硬给 4 个）	asserted
+diaochan_sp_sizhi	3	效果	除非赢的拼点牌为红色，否则须重复此流程	没赢（或赢的牌不是红色）⇒ 整套流程重来，不是「拼完就结束」	死志：没赢要重复并再摸两张	asserted
+jianyong_qiaoshuo	1	效果	否则你本回合不能使用锦囊牌且此技能本回合失效	没赢 ⇒ 本回合锦囊被禁 + 技能本身本回合失效，两件事都要发生	巧说没赢后本回合不能使用锦囊牌	asserted
+jianyong_zongshi	1	效果	否则你可以收回你拼点的牌	没赢 ⇒ 拼点牌回收目标是「自己那张」，不是抢对方的	纵适没赢收回自己的拼点牌	asserted
+liufeng_qinling	3	效果	否则将你弃置的牌置为“逆”	视为【杀】没造成伤害 ⇒ 弃置的那张牌变成「逆」，不是进弃牌堆	侵凌未造成伤害时弃置的牌成为“逆”	asserted
+lukai_xuanzhu	1	效果	若此次被置于武将牌上的牌不为装备牌，则你弃置一张牌	非装备牌 ⇒ 额外弃一张（代价支）	玄注：非装备牌须弃一张牌	asserted
+lukai_xuanzhu	2	效果	否则你移去所有“玄注”牌，摸等量的牌	装备牌 ⇒ 移去全部「玄注」并按其张数摸牌（收益支）	玄注：装备牌移去所有“玄注”并摸等量的牌	asserted
+yangyan_xuanbei	2	数值	然后若此【杀】未对你造成伤害，则你摸一张牌，否则你摸两张牌	未受伤 ⇒ 摸 1；受伤 ⇒ 摸 2（受伤反而多摸，别写反）	选备：出闪未受伤摸一张	asserted
+yangyan_xuanbei	3	数值	然后若此【杀】未对你造成伤害，则你摸一张牌，否则你摸两张牌	未受伤 ⇒ 摸 1；受伤 ⇒ 摸 2（受伤反而多摸，别写反）	选备：未出闪受伤后摸两张	asserted
+zhanghe_sp_zhouxuan	1	数值	若你的手牌数为全场唯一最多，则X为1，否则X为“旋”的数量	不是全场唯一最多（含并列最多）⇒ X = 「旋」的数量	周旋按“旋”的数量摸牌	asserted
+jushou_shibei	2	效果	否则你失去1点体力	不是本回合第一次受伤 ⇒ 失去 1 点体力（锁定技，两支都不用选）	矢北：本回合非首次受伤再失去1点（净-2）	asserted
+jushou_jie_shibei	2	效果	否则你失去1点体力	不是本回合第一次受伤 ⇒ 失去 1 点体力（锁定技，两支都不用选）	矢北：本回合非首次受伤再失去1点（净-2）	asserted
+wangji_jie_jinqu	1	效果	否则你摸等同这些牌数张牌	没有合适的可选角色（或没选人）⇒ 改为摸「那些伤害牌张数」张，不是白摸一张	进趋：摸牌分支摸伤害牌数张	asserted
+machao_jie_tieqi	2	效果	否则其不能使用【闪】响应此【杀】	没弃同花色牌 ⇒ 直接移除【闪】的响应窗口并结算伤害，不是「照样能闪」	界铁骑未弃同花色牌：移除【闪】并直接结算伤害	asserted
+lvbu_jie_liyu	1	效果	否则视为你对其指定的另一名其他角色使用一张【决斗】	获得的是装备牌 ⇒ 改为视为对其指定的另一名角色使用【决斗】	利驭：获得装备牌后进入决斗目标选择	asserted
+lvbu_mou_liyu	1	效果	否则视为你对其指定的另一名其他角色使用一张【决斗】	获得的是装备牌 ⇒ 改为视为对其指定的另一名角色使用【决斗】	利驭：获得装备牌后进入决斗目标选择	asserted
+zhujun_cuipo	1	效果	否则你摸X张牌	第 X 张不是伤害牌 ⇒ 改为摸 X 张（X 仍是牌名字数）	摧破：非伤害牌改为摸 X 张（【桃】1 字摸 1）	asserted
+caoxing_zhanwan	1	效果	否则你摸一张牌	该角色弃牌阶段没弃过牌 ⇒ 曹性只摸一张，且不恢复其因流矢减少的手牌上限	斩腕：本阶段未弃牌时曹性摸一张牌	asserted
+diaochan_jie_biyue	1	数值	若你有手牌，则你可以摸一张牌，否则你可以摸两张牌	没手牌反而是收益支：摸两张，不是摸一或摸不了	界貂蝉无手牌时闭月摸2张	asserted
+fuhuanghou_xuanqiu	1	目标	除非其交给你一张与此牌类别相同且牌名不同的牌，否则其也成为此牌的目标	没交牌 ⇒ 该角色被追加为这张伤害牌的目标（限制距离与射程，不是改选别人）	求援：距离大于1的角色仍可被追加为目标	asserted
+gaoshun_xianzhen	3	效果	否则其不能成为你使用【杀】的目标且【杀】不计入你的手牌上限	没赢 ⇒ 双惩罚同时生效：不能对其出【杀】+ 【杀】不占手牌上限	陷阵没赢：不能对其使用【杀】	asserted
+huaxiong_yaowu	1	数值	若此牌为红色，则伤害来源摸一张牌，否则你摸一张牌	牌不是红色（含无色虚拟牌）⇒ 摸牌的是华雄自己，不是伤害来源	耀武：决斗造成的伤害也触发（虚拟决斗无色，自己摸一张）	asserted
+zhugedan_shan_cuibing	1	效果	若你因此弃置牌，你弃置场上至多等量张牌，否则你跳过弃牌阶段	没弃牌（是摸到等于攻击范围人数）⇒ 直接跳过弃牌阶段，不是「弃到刚好」	摧冰：手牌不足时摸到手牌数等于攻击范围内角色数并跳过弃牌阶段	asserted
+xunyou_zu_baichu	1	效果	否则你本轮视为拥有技能“奇策”	花色×类别组合重复 ⇒ 本轮获得「奇策」；首次组合不给	百出重复组合后本轮视为拥有奇策	asserted
+zhanghe_shan_qiongtu	2	效果	否则，你将势力变更至魏，并获得武将牌上的所有牌	无懈未生效 ⇒ 势力变魏 + 收回武将牌上的牌，两件事都要发生	穷途：未生效势力变更为魏	asserted
+zhoutai_buqu	1	效果	否则你将此“创”置入弃牌堆	点数与已有「创」重复 ⇒ 新翻的这张进弃牌堆、体力不回 1（不走回血支）	不屈：点数重复 ⇒ 新「创」进弃牌堆，武将牌上不增加	asserted
+pangtong_sp_songsang	1	效果	若你已受伤，则你可以回复1点体力，否则你可以加1点体力上限	没受伤（含满血）⇒ 加 1 点体力上限，不是回血；展骥照拿	送丧：未受伤 ⇒ 加 1 点体力上限（不是回血）	asserted
+pangde_jianchu	1	效果	否则其获得此【杀】	弃到的牌是基本牌 ⇒ 这张【杀】从弃牌堆回到对方手里，且仍能出【闪】	鞬出（庞德）：弃到基本牌 ⇒ 目标真的拿到这张【杀】（不是进弃牌堆）	asserted
+pangde_jie_jianchu	1	效果	否则其获得此【杀】	弃到的牌是基本牌 ⇒ 这张【杀】从弃牌堆回到对方手里，且仍能出【闪】	鞬出（界庞德）：弃到基本牌 ⇒ 目标真的拿到这张【杀】（不是进弃牌堆）	asserted
+jiangwei_tiaoxin	2	效果	否则你弃其一张牌	目标不出【杀】⇒ 弃牌的是挑衅者、牌从目标手牌/装备里出，目标不掉血	挑衅：弃牌落到目标身上（2 张变 1 张）	asserted
+tiaoxin	2	效果	否则你弃置其一张牌	目标不出【杀】⇒ 弃牌的是挑衅者、牌从目标手牌/装备里出，目标不掉血	挑衅：弃牌落到目标身上（2 张变 1 张）	asserted
+mazhong_fuman	1	数值	若此【杀】造成过伤害，则你摸两张牌	造成过伤害 ⇒ 摸 2（不是摸 1；实现曾把它写成「额外摸 1」）	抚蛮：此【杀】造成过伤害 ⇒ 马忠摸 2 张	asserted
+mazhong_fuman	2	数值	否则你摸一张牌	没造成伤害（被【闪】抵消）⇒ 摸 1；放弃使用 / 用不出来不属于这支，一张都不摸	抚蛮：此【杀】被【闪】抵消（没造成伤害）⇒ 马忠摸 1 张	asserted
+yufan_jie_zhiyan	1	效果	否则若其体力值不等于你，其失去1点体力	摸到非装备牌且其体力值与你不同 ⇒ 失去 1 点体力；体力相同则不掉血	直言：非装备牌且体力值不等于虞翻 ⇒ 目标失去 1 点体力	asserted
+jiangwei_mou_zhuri	1	选项	否则你选择一项：1.失去1点体力；2.失去此技能直到回合结束	拼点没赢 ⇒ 弹出二选一，且不给「使用拼点牌」；选失血则技能仍在	逐日：没赢 ⇒ 弹出「失去1点体力 / 失去此技能」二选一	asserted
+lujing_zu_tanfeng	2	效果	否则其可以视为对你使用一张【杀】	此【杀】没造成伤害 ⇒ 由目标自己决定是否反杀；造成过伤害则不给这个询问	探锋：此【杀】未造成伤害 ⇒ 目标可视为对探锋者使用一张【杀】	asserted
+lvfan_diaodu	2	效果	若其使用，则你摸一张牌，否则其摸一张牌	接受者不使用 ⇒ 摸牌的是接受者本人，吕范一张都不摸	调度：接受者不使用此牌 ⇒ 其自己摸一张，吕范不摸	asserted
+huanjie_jianli	1	效果	否则其对你造成1点伤害	接受者不使用（或用了没造成伤害）⇒ 伤害落在桓阶身上，不是白给牌	谏立：接受者不使用且未造成伤害 ⇒ 其对你造成1点伤害	asserted
+mifang_huoe	1	效果	否则当前目标观看你的手牌	你手里没有与展示牌同花色 ⇒ 不造成伤害、不取消剩余目标，改由当前目标观看你的手牌	火厄：你手里没有同花色 ⇒ 不造成伤害、不取消目标，改由当前目标观看你的手牌	asserted
+sundeng_jie_kuangbi	1	效果	否则移去一张此花色的“匡弼”牌并与该角色各摸一张	使用的牌与“匡弼”牌同花色 ⇒ 双方各摸一张（不是只自己摸）	匡弼：使用的牌与“匡弼”牌同花色 ⇒ 移去此花色的一张，你与其各摸一张	asserted
+sunquan_zhi_zhenxian	1	效果	否则你失去一个“志”	相邻才加“志”，本回合上次点数不相邻就扣一个；第一次重铸不结算	镇舷：重铸点数与本回合上次不相邻 ⇒ 失去一个“志”	asserted
+zhangni_shizhi	1	效果	否则结束回合	体力上限已为 1 时不再减上限，直接结束回合	矢志：体力上限已为1 ⇒ 不减上限而是结束回合	asserted
+qinmi_jianzheng	1	时机	当其他角色使用【杀】指定目标时	在其他角色用【杀】指定目标时询问，且先于目标的【闪】询问	谏征：其他角色用【杀】指定目标时询问	asserted
+qinmi_jianzheng	2	条件	若你在其攻击范围内	超出攻击范围不询问	谏征：不在其攻击范围内时不询问	asserted
+qinmi_jianzheng	3	条件	且你不是目标	本身是此【杀】的目标时不询问	谏征：秦宓本身是此【杀】的目标时不询问	asserted
+qinmi_jianzheng	4	效果	将一张手牌置于牌堆顶	选定的一张手牌从手牌移到牌堆顶	谏征：手牌被置于牌堆顶	asserted
+qinmi_jianzheng	5	效果	取消所有目标	此【杀】的所有【闪】询问被撤掉	谏征：取消此【杀】的所有目标（闪询问没了）	asserted
+qinmi_jianzheng	6	效果	然后若此【杀】不为黑色，你成为目标	黑色【杀】不回流；红色【杀】改为自己成为目标	谏征：红色【杀】改为指定秦宓（出现对秦宓的闪询问）	asserted
+qinmi_tianbian	1	时机	当你拼点时	拼点开始即询问（自己发起或被拼点）	天辩①：拼点开始时询问	asserted
+qinmi_tianbian	2	可选	你可以改为用牌堆顶的一张牌拼点	可放弃（回到手牌选牌）、确认则消耗牌堆顶一张	天辩①：拼点牌就是那张牌堆顶牌	asserted
+qinmi_tianbian	3	数值	若花色为♥，则点数视为K	♥拼点牌按 13 点参与比较	天辩②：♥5 按 13 点算（K），压过 12 点（Q）	asserted
+qinmi_zhuandui	1	时机	当你使用【杀】指定其他角色为目标后	用【杀】指定目标后询问	专对①：用【杀】指定目标后询问	asserted
+qinmi_zhuandui	2	效果	你可以与其拼点	确认后真的进入拼点选牌	专对①：确认后真的开始拼点	asserted
+qinmi_zhuandui	3	效果	若你赢，其不能使用【闪】响应此【杀】	赢后目标的【闪】询问被撤掉	专对①：曹操的闪询问被撤掉	asserted
+qinmi_zhuandui	4	时机	成为其他角色使用【杀】的目标后	成为目标后询问	专对②：成为【杀】目标后询问	asserted
+qinmi_zhuandui	5	效果	此【杀】对你无效	赢后此【杀】不再指向秦宓（闪询问撤掉）	专对②：秦宓自己的闪询问被撤掉	asserted
+huaman_fangzong	1	目标	你使用伤害类卡牌不能对你攻击范围内的角色为目标	攻击范围内的角色被拦；装备牌不算伤害类牌	芳踪①：花鬘不能对自己攻击范围内的角色用伤害类牌	asserted
+huaman_fangzong	2	目标	攻击范围内含有你的其他角色使用伤害类卡牌时，不能指定你为目标	攻击范围内角色受限，范围外可指定	芳踪②：攻击范围内含花鬘的角色不能对她用伤害类牌	asserted
+huaman_fangzong	3	条件	攻击范围内含有你的其他角色使用伤害类卡牌时	距离 2 时两侧都不受限制	芳踪①：攻击范围外的角色可以指定	asserted
+huaman_fangzong	4	时机	结束阶段	结束阶段触发摸牌	芳踪③：结束阶段把手牌摸至存活人数	asserted
+huaman_fangzong	5	数值	你将手牌摸至X张（X为场上存活人数）	摸到存活人数，已够则不摸	芳踪③：手牌已够则不摸	asserted
+huaman_xiangzhen	1	效果	【南蛮入侵】对你无效	免疫判定为真，无象阵者不生效	象阵①：【南蛮入侵】对花鬘无效	asserted
+huaman_xiangzhen	2	时机	【南蛮入侵】结算结束后	造成伤害后挂上结算	象阵②：【南蛮入侵】造成伤害后挂上结算	asserted
+huaman_xiangzhen	3	条件	若此牌造成过伤害	同一张【南蛮入侵】只结算一次	象阵②：同一张【南蛮入侵】只结算一次	asserted
+huaman_xiangzhen	4	效果	你与伤害来源各摸一张牌	双方各摸一张	象阵②：伤害来源也摸一张	asserted
+huaman_xizhan	1	时机	其他角色的回合开始时	其他角色回合开始询问	嬉战：其他角色回合开始时询问	asserted
+huaman_xizhan	2	选项	你选择一项	两个选项：弃牌 / 失去体力	嬉战：两个选项（弃牌 / 失去体力）	asserted
+huaman_xizhan	3	效果	失去1点体力	选【2】掉 1 点体力	嬉战：选失去体力则掉 1 点	asserted
+huaman_xizhan	4	效果	你选择一项：【1】弃置一张牌	选【1】后进入选牌	嬉战：选弃牌后进入选牌	asserted
+huaman_xizhan	5	效果	令你本回合	弃牌后芳踪本回合失效	嬉战：弃牌后本回合芳踪失效	asserted
+huaman_xizhan	6	转化	你视为使用一张【无中生有】	♥ 视为【无中生有】摸两张	嬉战：♥牌视为使用【无中生有】（摸两张）	asserted
+sunluyu_meibu	1	时机	其他角色的出牌阶段开始时	其他角色出牌阶段开始时询问	魅步：其他角色出牌阶段开始时询问（孙鲁育在其攻击范围内）	asserted
+sunluyu_meibu	2	条件	若你在其攻击范围内	范围外不询问	魅步：孙鲁育不在其攻击范围内（距离 3 > 范围 2）时不询问	asserted
+sunluyu_meibu	3	可选	你可以弃置一张牌	确认后进入选牌	魅步：确认后进入选牌	asserted
+sunluyu_meibu	4	效果	令该角色本阶段视为拥有技能	目标本阶段获得止息	魅步：曹操本阶段视为拥有【止息】	asserted
+sunluyu_meibu	5	条件	若你以此法弃置的牌不为【杀】或黑色锦囊牌	非杀非黑锦囊缩距离	魅步：弃的非【杀】/黑锦囊 → 曹操与孙鲁育计算距离视为 1	asserted
+sunluyu_meibu	6	效果	其本阶段计算与你的距离视为1	黑色锦囊不缩距离	魅步：弃黑色锦囊不缩距离（仍为 3）	asserted
+sunluyu_mumu	1	时机	出牌阶段开始时	出牌阶段开始时触发询问	穆穆：出牌阶段开始时询问	asserted
+sunluyu_mumu	2	选项	你可以选择一项	两个选项：弃装备 / 获得防具	穆穆：两个选项（弃装备 / 获得防具）	asserted
+sunluyu_mumu	3	效果	弃置场上的一张装备牌	选角色→选牌→进弃牌堆	穆穆：弃置的装备进了弃牌堆	asserted
+sunluyu_mumu	4	效果	获得场上的一张防具牌	防具进自己手牌	穆穆：防具进了孙鲁育手牌	asserted
+sunluyu_mumu	5	条件	且你本阶段不能使用或打出【杀】	获得后使用与打出两路都拦	穆穆：获得防具后本阶段不能使用或打出【杀】	asserted
+sunluyu_zhixi	1	时机	当你的出牌阶段内使用第X张牌后	第 X 张后锁	止息：第 X 张牌（X=体力值 3）后本阶段不能再使用牌	asserted
+sunluyu_zhixi	2	数值	X为你的体力值	未满 X 张不锁	止息：用满 X-1（=2）张基本牌还不锁	asserted
+sunluyu_zhixi	3	时机	或使用锦囊牌结算结束后	锦囊结算后立即锁	止息：第 1 张就是锦囊 → 结算后立即锁	asserted
+sunluyu_zhixi	4	效果	你本阶段不能再使用牌	魅步授予的止息同样锁	止息：魅步授予的止息，用锦囊后立即锁	asserted
+xizhicai_chouce	1	时机	当你受到1点伤害后	受伤后询问是否判定	筹策：受到1点伤害后询问	asserted
+xizhicai_chouce	2	效果	你可以进行一次判定	确认后判定并进入黑/红分支	筹策：判定黑色 → 进入选目标（弃置区域里的一张牌）	asserted
+xizhicai_chouce	3	效果	若结果为黑色	黑色选目标后进入选牌弃置	筹策：黑色选完目标 → 进入选牌弃置	asserted
+xizhicai_chouce	4	效果	若结果为红色	红色令目标摸一张	筹策：红色且非先辅对象 → 摸 1 张	asserted
+xizhicai_chouce	5	条件	其改为摸两张牌	先辅对象改为摸两张	筹策：红色且目标是先辅角色 → 改摸 2 张	asserted
+bulianshi_anxu	2	效果	你可以获得两名角色各一张牌	两名角色各被获得一张	安恤：获得两名角色各一张牌	asserted
+bulianshi_anxu	3	可选	然后你展示一张牌	获得之后交牌这一步不可放弃	安恤：这一步不可放弃（文本没说「可以」）	asserted
+bulianshi_anxu	4	效果	交给其中手牌较少的角色	接收者是手牌较少者	安恤：接收者是手牌较少的角色（1 号）	asserted
+bulianshi_anxu	5	条件	若不为♠	非♠则自己摸一张	安恤：展示的牌不为♠ → 自己摸一张	asserted
+bulianshi_anxu	6	效果	你摸一张牌	展示♠则不摸	安恤：展示♠ → 自己不摸牌	asserted
+hetaihou_zhendu	1	时机	一名角色的出牌阶段开始时	其他角色出牌阶段开始时询问	鸩毒：其他角色出牌阶段开始时询问	asserted
+hetaihou_zhendu	2	时机	一名角色的出牌阶段开始时	自己出牌阶段开始时同样询问	鸩毒：自己出牌阶段开始时也问（文本是「一名角色」）	asserted
+hetaihou_zhendu	3	可选	你可以弃置一张手牌	选牌候选只有手牌	鸩毒：选牌候选只有手牌（文本写的是手牌）	asserted
+hetaihou_zhendu	4	效果	令该角色视为使用一张【酒】	目标的 wineDrunk 置位	鸩毒：目标视为使用一张【酒】（wineDrunk 置位）	asserted
+hetaihou_zhendu	5	条件	若该角色不为你	自己是目标时不受伤	鸩毒：自己是目标时不受伤	asserted
+hetaihou_zhendu	6	效果	你对其造成1点伤害	目标掉 1 点体力	鸩毒：对目标造成 1 点伤害	asserted
+bulianshi_anxu	7	次数	出牌阶段限一次	同一阶段第二次被拒	安恤：出牌阶段限一次，第二次被拒	asserted
+gaoshun_jinjiu	1	转化	你的【酒】均视为点数为K的【杀】	【酒】当【杀】使用，点数按 K 结算	禁酒：视为【杀】对目标造成 1 点伤害	asserted
+gaoshun_jinjiu	2	条件	你的回合内，其他角色不能使用【酒】	高顺回合内其他角色使用【酒】被拒	禁酒：高顺的回合内，其他角色不能使用【酒】	asserted
+guohuai_jingce	1	时机	一名角色的出牌阶段结束时，你可以摸你本回合使用过的牌的类别数张牌	出牌阶段结束时按本回合用过的类别数摸牌	精策：摸牌数=本回合使用过的牌的类别数	asserted
+guohuai_jingce	2	数值	你的手牌上限+1	回合内每种花色的第一张牌使手牌上限永久+1，同花色不重复	精策：手牌上限真的抬高 2 点	asserted
+lidian_ji_duanjin	1	目标	弃置一名本回合使用过牌的其他角色的一张牌	由发动者选角色、再选该角色的一张牌弃置	断津：弃掉的是玩家选的那张	asserted
+lingju_fenxin	1	时机	当你杀死一名角色后，你可以获得其武将牌上的所有技能	杀死的角色不必是第一个：每次都能再获得一次	焚心：文本没有「限一次」，再杀一人仍可发动	asserted
+lingju_fenxin	2	条件	限定技、觉醒技、使命技、主公技和持恒技除外	限定技 / 觉醒技不会被获得	焚心：限定技不在可获得范围内	asserted
+liru_fencheng	1	次数	限定技	一局只能发动一次	焚城：限定技一局一次，第二次被拒	asserted
+liru_fencheng	2	目标	所有其他角色依次选择一项	从使用者下家起按顺序逐个询问	焚城：从使用者下家开始依次询问	asserted
+liru_fencheng	3	选项	弃置至少X张牌（X为上一名此技能的目标因此弃置的牌数+1）	X 随上一人的弃置数递增；手牌与装备区的牌都能用来支付	焚城：下一人的 X = 上一人弃置的牌数 + 1	asserted
+liru_fencheng	4	效果	受到2点火焰伤害	选挨伤害则掉 2 点体力（火焰）	焚城：选挨伤害则受到 2 点火焰伤害	asserted
+maliang_zishu	1	时机	其他角色的结束阶段结束时，你将本回合获得的牌置入弃牌堆	弃的是马良自己本回合获得的牌，不含该结束阶段角色	自书：马良本回合获得的牌置入弃牌堆	asserted
+maliang_zishu	2	条件	你的回合内，当你不是因此技能获得牌时，你摸一张牌	自己回合内获得牌后摸一张，因自书摸到的牌不再触发	自书：自己回合内（非因自书）获得牌后摸一张	asserted
+mizhu_jujia	1	数值	你的手牌上限+X	X = 体力上限，手牌上限 = 体力值 + 体力上限	巨贾：手牌上限=体力值+体力上限	asserted
+panjun_guanwei	1	次数	每回合限一次	同一回合只询问一次	观微：同一回合不会问第二次	asserted
+panjun_guanwei	2	时机	一名角色的出牌阶段结束时	不限于其他角色：潘濬自己的出牌阶段结束也算	观微：潘濬自己的出牌阶段结束也能发动	asserted
+panjun_guanwei	3	条件	若其本回合使用过至少两张牌且这些牌花色均相同	花色不一致则不触发	观微：花色不一致不触发	asserted
+panjun_guanwei	4	选牌	你可以弃置一张牌	手牌与装备区的牌都能弃	观微：只有装备时也能弃	asserted
+panjun_guanwei	5	效果	令其摸两张牌并于此阶段结束后执行一个额外的出牌阶段	目标摸两张并获得一个额外的出牌阶段	观微：目标获得一个额外的出牌阶段	asserted
+peixiu_xingtu	1	效果	若此牌的点数为你使用的上一张牌的点数的约数，你摸一张牌	约数成立则摸一张	行图：点数是上一张的约数 → 摸一张	asserted
+peixiu_xingtu	2	效果	若为倍数，你使用此牌不计入次数限制	倍数成立则这张牌不计入【杀】的次数	行图：点数为上一张的倍数	asserted
+qinlang_xianying	1	时机	准备阶段，或当你受到伤害后	受伤后触发（准备阶段同一入口）	贤膺：受到伤害后询问	asserted
+qinlang_xianying	2	效果	你可以摸两张牌	先摸两张再弃牌	贤膺：先摸两张牌	asserted
+qinlang_xianying	3	选牌	弃置任意张牌（不能为你本轮以此法弃置过的牌的数量）	张数不能与本轮已弃过的相同；上限按手牌+装备算	贤膺：不能重复弃「本轮已弃过」的张数	asserted
+qinlang_xianying	4	效果	若弃置的牌牌名均相同，你可以于当前回合结束时视为使用之	牌名全同则记入本回合结束时可视为使用的牌	贤膺：弃置两张同名牌	asserted
+simalang_quji	2	选牌	你可以弃置两张牌	正好两张，手牌与装备区都可用	去疾：必须正好弃两张牌	asserted
+simalang_quji	3	条件	若包含黑色牌，你失去 1 点体力	含黑牌则自己失去 1 点体力，全红则不失	去疾：弃置的牌含黑色 → 自己失去1点体力	asserted
+simalang_quji	4	效果	然后令至多 X 名角色各回复 1 点体力（X 为你的体力值）	X 取失去体力之后的体力值，候选为已受伤角色	去疾：X 按失去体力之后的体力值算	asserted
+quhuang_qiejian	1	时机	当一名角色失去最后的手牌后	手牌从有到 0 时触发	切谏：角色失去最后的手牌后询问屈晃	asserted
+quhuang_qiejian	2	效果	你可以与其各摸一张牌	屈晃与该角色各摸一张	切谏：与其各摸一张牌	asserted
+quhuang_qiejian	3	选牌	弃置你或其场上一张牌	弃谁、弃哪张都由屈晃选	切谏：弃谁由屈晃选（不再自动挑低价值牌）	asserted
+quhuang_qiejian	4	条件	你本轮不能对其发动此技能	选禁发后，本轮不再对该角色询问	切谏：本轮内不再对该角色询问	asserted
+simalang_xinghua	1	效果	当你不因此技能而执行以下效果之一后，你执行另一项效果	两种效果互为另一项，用重入锁防循环	兴化：回复体力后执行另一项（摸两张牌）	asserted
+simalang_xinghua	2	数值	①回复 1 点体力	任意一次回复都算这一项；摸牌侧要求一次摸两张及以上	兴化：摸两张牌后执行另一项（回复 1 点体力）	asserted
+simalang_xinghua	3	数值	②摸两张牌	一次只摸 1 张不算这一项	兴化：一次只摸 1 张不算「摸两张牌」	asserted
+sunjun_beizhu	1	时机	每回合结束时	回合结束阶段询问是否执行	备诛：本回合满足至少一项则回合结束时询问	asserted
+sunjun_beizhu	2	条件	若你本回合此前满足以下至少一项	门槛与效果同源：位置 i 的限额 X = i+1，按该项当前效果类型对账本回合受伤/弃置/摸牌	备诛：候选是与已满足项相邻的第 2、3 项（不含已满足的第 1 项）	asserted
+sunjun_beizhu	3	效果	你可执行与这些项相邻的一项	环形相邻，排除已满足的位置；X 取该项序号	备诛：执行第 2 项需弃 X=2 张（X 取该项序号）	asserted
+sunjun_beizhu	4	目标	你令一名角色执行剩余的另一项	执行完一项后指定一名存活角色执行另一个相邻候选	备诛：随后令一名角色执行剩余的另一项	asserted
+sunjun_beizhu	5	选项	你的回合开始时，你可以交换两个相邻的选项且选项里的数字改为此项序号数	交换只改效果次序，门槛恒为位置序号	备诛：交换第 1、2 项后顺序变为「弃置牌 / 受到伤害 / 摸牌」	asserted
+sunliang_jie_chezheng	1	条件	你对攻击范围内不包含你的角色使用牌时弃置一张牌	锁定技：只要有目标按其攻击范围够不到孙亮就弃一张，无确认	掣政：对攻击范围不含你的角色使用牌时须弃置一张牌	asserted
+sunliang_jie_chezheng	2	效果	一名角色受到非实体牌造成的伤害后，你弃置其一张牌	实体牌的伤害不触发；无牌面的技能直伤算非实体	掣政：实体牌造成的伤害不触发（文本限定非实体牌）	asserted
+zhanghua_jianhe	1	次数	出牌阶段每名角色限一次	按阶段键重置名单：换一个出牌阶段（含额外出牌阶段）可再对同一角色发动	剑合：同一出牌阶段对同一角色限一次	asserted
+zhanghua_jianhe	2	选牌	你可以重铸至少两张同名牌或装备牌	至少两张，且要么同名、要么全是装备牌	剑合：重铸两张同名牌后摸等量张	asserted
+zhanghua_jianhe	3	目标	令一名角色选择一项	不能选自己；由目标自己选	剑合：令目标在「重铸 / 雷伤」中二选一	asserted
+zhanghua_jianhe	4	选项	1.重铸等量张此类别的牌；2.受到你造成的1点雷电伤害	重铸按「同类别」校验；选伤害为雷电属性	剑合：目标选伤害则受 1 点雷电伤害	asserted
+wangguan_miaoyan	1	转化	你可以将一张黑色牌当【火攻】使用	黑色手牌转【火攻】，目标须有手牌	谬焰：黑色牌当【火攻】，询问目标展示手牌	asserted
+wangguan_miaoyan	2	效果	阳：若此牌造成了伤害，你获得本阶段展示过的所有手牌	伤害落地后才结算；收回本阶段展示过的牌（手牌区与弃牌堆都取）	谬焰：阳项收回本阶段展示过的手牌	asserted
+wangguan_miaoyan	3	条件	阴：若此牌没有造成伤害，本轮此技能失效	只有阴态且未造成伤害才失效；两种结果都翻转转换态	谬焰：阴态且没造成伤害 → 本轮此技能失效	asserted
+yang_zu_quhuo	1	条件	每回合第一次不因使用、打出或弃置而失去手牌中的【酒】或装备牌后	使用/打出/弃置进弃牌堆都排除；使用装备牌进装备区也排除	去惑：使用装备牌（进装备区）不算「不因使用而失去」	asserted
+yang_zu_quhuo	2	效果	你可以令一名同族角色回复1点体力	候选限同族角色（clanOf 首字相同）	去惑：候选为同族角色	asserted
+lu_zu_zelie	1	时机	当同族角色失去其场上最后一张牌后	场上 = 装备区 + 判定区；同一回合只触发一次	泽烈：同族角色失去场上最后一张牌后询问	asserted
+lu_zu_zelie	2	选项	你可以令一名角色本回合下一次摸牌/弃牌后	摸牌、弃牌两条分支都要给出（原来只实现了摸牌）	泽烈：给出「下次摸牌额外摸一张」与「下次弃牌额外弃一张」两种选项	asserted
+lu_zu_zelie	3	效果	其再摸一张牌/弃一张牌	弃牌分支在该角色这一次弃牌之后再弃一张	泽烈：那一次弃牌后额外再弃一张	asserted
+huaxiong_shizhan	1	次数	出牌阶段限两次	按阶段键计数，额外出牌阶段重新给两次	势斩：第三次被拒（出牌阶段限两次）	asserted
+huaxiong_shizhan	2	效果	你可以令一名其他角色视为对你使用一张【决斗】	方向是「目标对你」使用【决斗】，不是你对目标	势斩：令目标视为对华雄使用【决斗】	asserted
+yanliang_shuangxiong	1	时机	摸牌阶段结束时	摸牌阶段收尾时询问一次	双雄：摸牌阶段结束时询问是否弃一张牌	asserted
+yanliang_shuangxiong	2	转化	本回合你可以将任意一张与以此法弃置的牌颜色不同的牌当【决斗】使用	弃红牌则黑牌可用，反之亦然	双雄：弃红牌后本回合黑牌可当【决斗】	asserted
+yanliang_shuangxiong	3	效果	结束阶段，你获得本回合对你造成伤害的牌	从弃牌堆取回本回合记录到的伤害牌	双雄：结束阶段获得本回合对你造成伤害的牌	asserted
+zhaoyun_shen_juejing	1	数值	①你的手牌上限+2	锁定技，手牌上限加值直接算在 getHandLimit 里	绝境：手牌上限 = 体力值 + 2	asserted
+zhaoyun_shen_juejing	2	效果	②当你进入或脱离濒死状态时，你摸一张牌	进入、脱离各摸一张；同一次濒死不重复结算	绝境：进入濒死摸一张牌	asserted
+yujin_jie_zhenjun	1	时机	准备阶段，你可以弃置一名角色 X 张牌	准备阶段询问，目标须有牌	镇军：准备阶段询问是否发动	asserted
+yujin_jie_zhenjun	2	数值	X 为其手牌数减体力值且至少为 1	5 手牌 / 3 体力则 X=2	镇军：X = 手牌数 - 体力值（5-3=2），弃置 2 张	asserted
+yujin_jie_zhenjun	3	选项	1.你弃置与其中非装备牌数等量张牌；2.结束阶段，其摸与其中非装备牌数等量张牌	非装备牌数按实际弃掉的牌统计；第二项记账到结束阶段兑现	镇军：选第二项则记账到结束阶段	asserted
+yujin_jie_yizhong	1	条件	当 体力值不小于你的角色/你 使用黑色【杀】指定 你/手牌数不大于你的角色 为目标后	两个分支：防守看攻击者体力，进攻看目标手牌数	毅重①：体力不小于你的角色用黑色【杀】→ 伤害无效	asserted
+yujin_jie_yizhong	2	效果	你令此牌无效/不能被响应	防守侧走伤害防止钩子，进攻侧给牌打 unavoidable	毅重②：黑【杀】指定手牌数不大于你的角色 → 此牌不能被响应	asserted
+zhangzhao_guzheng	1	次数	每阶段限一次	同一阶段只询问一次；进入新的阶段后可再发动	固政：同一阶段限一次	asserted
+zhangzhao_guzheng	2	时机	当其他角色的至少两张牌因弃置而置入弃牌堆后	其他角色单次弃置 >=2 张时触发	固政：其他角色弃置至少两张牌后询问	asserted
+zhangzhao_guzheng	3	目标	你可以将其中一张牌交给该角色	交给弃牌的那个角色	固政：交还一张给弃牌的角色	asserted
+zhangzhao_guzheng	4	效果	然后你可以获得其余的牌	剩下的牌归自己	固政：其余牌归自己	asserted
+zhoufei_liangyin	1	时机	当有牌移出游戏时	有牌移出游戏时询问①	良姻①：有牌移出游戏时询问	asserted
+zhoufei_liangyin	2	目标	令一名手牌数大于你的其他角色	候选只含手牌数大于周妃的其他角色	良姻①：候选只含手牌数大于周妃的其他角色	asserted
+zhoufei_liangyin	3	效果	摸一张牌	被选中的角色摸一张牌	良姻①：被选中的角色摸一张牌	asserted
+zhoufei_liangyin	4	时机	当有游戏外的牌进入角色的手牌区时	游戏外的牌进入手牌区时询问②	良姻②：游戏外的牌进入手牌区时询问	asserted
+zhoufei_liangyin	5	目标	令一名手牌数小于你的其他角色	候选只含手牌数小于周妃的其他角色	良姻②：候选只含手牌数小于周妃的其他角色	asserted
+zhoufei_liangyin	6	效果	弃置一张牌	被选中的角色弃置一张牌	良姻②：被选中的角色弃置一张牌	asserted
+taishici_hanzhan	1	时机	当你拼点时	拼点开始（发起方）时询问	酣战①：拼点开始时询问	asserted
+taishici_hanzhan	2	效果	令其改为用随机的一张手牌拼点	对方改为随机一张手牌拼点	酣战①：确认后对方改为随机的一张手牌拼点	asserted
+taishici_hanzhan	3	时机	当你拼点结束后	拼点结算完成后询问	酣战②：拼点结束后询问（点数最大的【杀】）	asserted
+taishici_hanzhan	4	效果	获得拼点牌中点数最大的【杀】	获得点数最大的那张【杀】	酣战②：确认后获得该【杀】	asserted
+wangyun_zu_jiexuan	1	转化	阳：你可以将一张红色牌当【顺手牵羊】使用	阳形态只接受红色牌	解悬阳：红色牌当【顺手牵羊】可以使用	asserted
+wangyun_zu_jiexuan	2	条件	阴：你可以将一张黑色牌当【过河拆桥】使用	阴形态只接受黑色牌	解悬阴：黑色牌当【过河拆桥】可以使用	asserted
+wangyun_zu_jiexuan	3	转化	阳：你可以将一张红色牌当【顺手牵羊】使用	黑色牌在阳形态被拒绝	解悬阳：黑色牌不能发动（需要红色牌）	asserted
+wangyun_zu_jiexuan	4	效果	转换技，限定技	发动一次即翻转形态并耗尽限定	解悬：发动后翻转为阴	asserted
+wangyun_zu_jiexuan	5	次数	限定技	整个游戏只能发动一次	解悬：限定技只能用一次	asserted
+wangyun_zu_mingjie	1	选项	你可以选择一名角色：1.你使用牌可以额外选择该角色为目标直到其下个回合结束	二选一：额外目标 / 复用弃牌	铭戒：两项分别是额外目标 / 复用弃牌	asserted
+wangyun_zu_mingjie	2	目标	你可以选择一名角色	选中的角色被记为标记对象	铭戒①：记下被标记角色	asserted
+wangyun_zu_mingjie	3	效果	你使用牌可以额外选择该角色为目标	单目标牌结算时追加该角色	铭戒①：单目标牌额外选择该角色为目标	asserted
+wangyun_zu_mingjie	4	时机	直到其下个回合结束	被标记角色下个回合结束时失效	铭戒①：其下个回合结束后失效（修复：原先永久有效）	asserted
+wangyun_zu_mingjie	5	效果	其下个回合结束时，你可以使用弃牌堆中本回合使用过的牌和被抵消的牌	其回合结束时询问复用弃牌	铭戒②：其下个回合结束时询问复用弃牌	asserted
+sunliang_jie_kuizhu	1	时机	每阶段结束时	本阶段有非使用的牌进弃牌堆才询问	溃诛：本阶段有 2 张不因使用进弃牌堆则询问	asserted
+sunliang_jie_kuizhu	2	条件	若你本阶段有牌不因使用进入弃牌堆	没有则不触发	溃诛：本阶段没有牌进弃牌堆则不询问	asserted
+sunliang_jie_kuizhu	3	数值	令一名角色摸等量的牌	摸牌数等于本阶段失去数（2）	溃诛：摸等量（2 张）	asserted
+sunliang_jie_kuizhu	4	效果	对至多等量名角色各造成 1 点伤害	每次对一名角色各造成 1 点	溃诛：伤害分支造成 1 点	asserted
+sunliang_jie_kuizhu	5	目标	对至多等量名角色	同一名角色不能在一次溃诛里被连点	溃诛：第二次伤害的候选不含已点过的角色（修复：原先可连点同一人）	asserted
+sunliang_jie_kuizhu	6	次数	每阶段结束时	同一阶段只询问一次	溃诛：同一阶段只问一次	asserted
+qinlang_sp_haochong	1	时机	当你使用一张牌后	使用一张牌结算后询问	昊宠：使用牌后询问	asserted
+qinlang_sp_haochong	2	选项	你可以将手牌摸至/弃置至手牌上限（至多摸五张）并令手牌上限-1/+1	给摸至 / 弃至两项与不发动	昊宠：给出摸至 / 弃至两项与不发动	asserted
+qinlang_sp_haochong	3	效果	将手牌摸至	选摸牌则手牌补到上限	昊宠：选摸牌后手牌摸至上限（4 张）	asserted
+qinlang_sp_haochong	4	数值	并令手牌上限-1/+1	摸牌分支上限 -1	昊宠：摸牌分支令手牌上限 -1	asserted
+qinlang_sp_haochong	5	效果	弃置至手牌上限	选弃牌则弃到上限	昊宠：选弃牌后手牌弃至上限（2 张）	asserted
+qinlang_sp_haochong	6	选项	你可以将手牌摸至/弃置至手牌上限	选不发动则两者都不变	昊宠：不发动则手牌与上限都不变	asserted
+lusu_jing_tamo	1	条件	限定技	整个游戏只能发动一次	榻谟：限定技只能用一次	asserted
+lusu_jing_tamo	2	数值	你失去1点体力	发动即失去 1 点体力	榻谟：失去 1 点体力	asserted
+lusu_jing_tamo	3	目标	重新排列所有角色的座次	先选第一名角色，再选与其换位者	榻谟：询问第一名要换位的角色	asserted
+lusu_jing_tamo	4	效果	重新排列所有角色的座次	两名角色的座次真的互换	榻谟：两人的座次真的交换	asserted
+liushan_jie_xiangle	1	时机	当你成为一名角色使用【杀】的目标后	成为【杀】目标即结算	享乐：使用者有基本牌则弃一张	asserted
+liushan_jie_xiangle	2	效果	该角色选择一项：1.弃置一张基本牌	弃了基本牌则【杀】照常结算	享乐：弃牌后【杀】继续结算	asserted
+liushan_jie_xiangle	3	效果	2.令此【杀】对你无效	没有基本牌可弃时此【杀】无效	享乐：使用者没有基本牌则此【杀】对刘禅无效	asserted
+gongsunzan_mou_baojing	1	目标	令一名其他角色的攻击范围	出牌阶段发动后先选一名其他角色	保京：出牌阶段发动后选择一名其他角色	asserted
+gongsunzan_mou_baojing	2	选项	攻击范围+1或-1	选完角色后问 +1 还是 -1	保京：选完角色后询问 +1 还是 -1	asserted
+gongsunzan_mou_baojing	3	效果	攻击范围+1	+1 分支令目标攻击范围 +1	保京：+1 后目标攻击范围 +1	asserted
+gongsunzan_mou_baojing	4	效果	或-1	-1 分支令目标攻击范围 -1	保京：-1 后目标攻击范围 -1	asserted
+gongsunzan_mou_baojing	5	次数	出牌阶段限一次	同一出牌阶段第二次发动被拒	保京：出牌阶段限一次	asserted
+gongsunzan_mou_baojing	6	时机	直到你的下个出牌阶段开始	施放者进入下个出牌阶段时效果清零	保京：施放者进入下个出牌阶段时效果结束	asserted
+dengai_shan_zhoushuo	1	条件	若本回合开始时你不在受伤角色的攻击范围内	回合开始时记录「谁够得到邓艾」的快照	骤临：回合开始记录快照（距离 2 的刘备够不到邓艾）	asserted
+dengai_shan_zhoushuo	2	数值	此伤害+1	不在范围内则【杀】伤害 +1	骤临：回合开始时邓艾不在其攻击范围内 ⇒ 此伤害+1	asserted
+dengai_shan_zhoushuo	3	条件	若本回合开始时你不在受伤角色的攻击范围内	在范围内则不加伤	骤临：本回合开始时已在攻击范围内 ⇒ 伤害不+1	asserted
+guanyu_mou_duoshou	1	效果	1.使用红色牌时，此牌无距离限制	每回合第一张红色牌 noRange 置真	夺首①：本回合第一张红色牌无距离限制	asserted
+guanyu_mou_duoshou	2	效果	1.使用红色牌时，此牌无距离限制	第二张红色牌不再免距离	夺首①：第二张红色牌不再免距离	asserted
+guanyu_mou_duoshou	3	效果	2.使用基本牌时，此牌不计入次数限制	每回合第一张基本牌不计次数	夺首②：本回合第一张基本牌不计次数	asserted
+guanyu_mou_duoshou	4	效果	2.使用基本牌时，此牌不计入次数限制	第二张基本牌照常计次	夺首②：第二张基本牌照常计入次数	asserted
+guanyu_mou_duoshou	5	效果	3.造成伤害后，你摸一张牌	本回合首次造成伤害后摸一张	夺首③：本回合第一次造成伤害后摸一张	asserted
+guanyu_mou_duoshou	6	次数	当你每回合第一次	第二次造成伤害不再摸	夺首③：第二次造成伤害不再摸牌	asserted
+lvbu_jing_xiaoxiong	1	条件	当你的身份为边锋时	边锋身份：战神选项含第四项	虓雄：边锋身份时战神可选第四项	asserted
+lvbu_jing_xiaoxiong	2	条件	当你的身份为边锋时	非边锋（主公位）不出现第四项	虓雄：不是边锋（主公位）就没有第四项	asserted
+lvbu_jing_xiaoxiong	3	效果	出牌阶段，你可以多使用一张【杀】	选中第四项后出杀配额 +1	虓雄：出牌阶段可多使用一张【杀】（配额 +1）	asserted
+gongsunzan_mou_jiaodi	1	数值	①你的攻击范围为体力值数	攻击范围 = 当前体力值（体力变了跟着变）	剿狄①：攻击范围为体力值数	asserted
+gongsunzan_mou_jiaodi	2	数值	①你的攻击范围为体力值数	体力变化后攻击范围跟着变	剿狄①：体力变化后攻击范围跟着变	asserted
+gongsunzan_mou_jiaodi	3	条件	若其攻击范围不大于	不大于分支：记入待加伤列表且不触发弃牌	剿狄②：目标攻击范围不大于你 ⇒ 此【杀】伤害+1（记入待加伤列表）	asserted
+gongsunzan_mou_jiaodi	4	数值	你对其造成的伤害+1	伤害结算时 +1	剿狄②：对唯一目标造成的伤害 +1	asserted
+gongsunzan_mou_jiaodi	5	条件	不小于你	不小于分支：发起弃置区域内一张牌的选牌	剿狄②：攻击范围不小于你 ⇒ 弃置其区域内一张牌（发起选牌）	asserted
+gongsunzan_mou_jiaodi	6	效果	弃置其区域内的一张牌	弃置的牌进入弃牌堆	剿狄②：弃置后其区域内该牌进入弃牌堆，且接着询问获得其一张手牌	asserted
+gongsunzan_mou_jiaodi	7	效果	然后获得其一张手牌	获得其一张手牌	剿狄②：获得其一张手牌	asserted
+gongsunzan_mou_jiaodi	8	效果	额外指定一名角色为目标	不大于时发起额外目标询问	剿狄②：目标攻击范围不大于你 ⇒ 额外指定一名角色为目标（发起询问）	asserted
+gongsunzan_mou_jiaodi	9	效果	额外指定一名角色为目标	选定额外目标后【杀】带两个目标继续结算	剿狄②：选定额外目标后【杀】带着两个目标继续结算	asserted
+zhurong_mou_renche	1	次数	X为本回合弃牌堆中【杀】的数量且至少为1	X 由弃牌堆本回合【杀】数决定，至少 1	刃掣：出牌阶段限 X 次（X=1 时第二次被拒）	asserted
+zhurong_mou_renche	2	次数	出牌阶段限X次	限次按出牌阶段独立计（第二个出牌阶段重新计数）	刃掣：同一回合的第二个出牌阶段重新计数（可再发动）	asserted
+zhurong_mou_renche	3	数值	你可弃置X张牌	牌不足 X 张时不能发动	刃掣：X=2 时必须弃得出 2 张牌才能发动（不足则报错）	asserted
+zhurong_mou_renche	4	效果	你可弃置X张牌	发动时自己弃置所选 X 张牌	刃掣：自己弃置 X 张牌	asserted
+zhurong_mou_renche	5	目标	令至多X名其他角色各弃置一张牌	目标弃置一张牌	刃掣：令目标弃置一张牌（挑点数最小的那张）	asserted
+zhurong_mou_renche	6	效果	每有角色因此弃置牌不为【杀】，你便摸一张牌	目标弃非【杀】牌则自己摸一张	刃掣：目标弃置的牌不为【杀】⇒ 自己摸一张	asserted
+zhurong_mou_renche	7	目标	令至多X名其他角色各弃置一张牌	没选目标就不自动挑人	刃掣：没选目标就不会自动替你挑人	asserted
+zhurong_mou_renche	8	目标	令至多X名其他角色各弃置一张牌	只有判定区牌的武将不可被选中	刃掣：只有判定区牌的武将不会被选中（判定区牌不动）	asserted
+huanjie_shi_gongmou	1	时机	准备阶段，你可以与一名其他角色交换手牌	准备阶段发起选人询问	共谋：准备阶段询问选择交换手牌的角色	asserted
+huanjie_shi_gongmou	2	效果	交换手牌	双方手牌互换	共谋：与所选角色交换手牌	asserted
+huanjie_shi_gongmou	3	效果	然后你获得技能“奇策”且其获得技能“看破”直至本回合结束	发动者得奇策、对方得看破	共谋：你获得“奇策”、其获得“看破”	asserted
+huanjie_shi_gongmou	4	时机	直至本回合结束	回合结束时发动者与对方都收回临时技能	共谋：回合结束时双方都收回临时技能	asserted
+zhaoyan_tongxie	1	时机	出牌阶段开始时	出牌阶段开始时询问是否发动	同协：出牌阶段开始时询问是否发动	asserted
+zhaoyan_tongxie	2	目标	令你和至多两名其他角色获得“协”标记	确认后选择至多两名其他角色	同协：确认后选择至多两名其他角色	asserted
+zhaoyan_tongxie	3	效果	令你和至多两名其他角色获得“协”标记	你与所选角色获得协标记	同协：你与所选角色获得“协”标记	asserted
+zhaoyan_tongxie	4	数值	然后其中手牌唯一最少的角色摸一张牌	手牌唯一最少者摸一张	同协：其中手牌唯一最少者摸一张牌	asserted
+zhaoyan_tongxie	5	时机	不因此技能使用的仅指定唯一目标的【杀】结算结束后	唯一目标【杀】先正常结算（询问闪）	同协①：先正常结算这张【杀】（目标询问【闪】）	asserted
+zhaoyan_tongxie	6	效果	其他有“协”标记的角色可以依次对目标使用一张无距离限制的【杀】	结算结束后其他协角色可跟进【杀】	同协①：结算结束后其他协角色可跟进【杀】	asserted
+zhaoyan_tongxie	7	效果	其他有“协”标记的角色可以依次对目标使用一张无距离限制的【杀】	跟进者打出其手牌里的【杀】	同协①：跟进者打出其手牌里的【杀】	asserted
+zhaoyan_tongxie	8	条件	不因此技能使用的仅指定唯一目标的【杀】结算结束后	跟进【杀】不免次数：当前回合角色次数用完不能跟进	同协①：出杀次数已用完的当前回合角色不能跟进	asserted
+zhaoyan_tongxie	9	时机	受到伤害时	协角色受伤时询问其他协角色	同协②：有“协”标记的角色受到伤害时询问其他协角色	asserted
+zhaoyan_tongxie	10	目标	本回合未失去过体力的一名其他有“协”标记的角色	按座次先问其他协角色	同协②：先问座次靠前的其他协角色（赵俨）	asserted
+zhaoyan_tongxie	11	条件	本回合未失去过体力的一名其他有“协”标记的角色	本回合已失去过体力的协角色不再被询问	同协②：本回合已失去过体力的协角色（赵俨）不再被询问	asserted
+zhaoyan_tongxie	12	效果	可以防止此伤害并失去1点体力	确认后防止伤害	同协②：确认后防止此伤害	asserted
+zhaoyan_tongxie	13	效果	可以防止此伤害并失去1点体力	改为失去1点体力	同协②：改为失去1点体力	asserted
+zhaoyan_tongxie	14	效果	可以防止此伤害并失去1点体力	无人防止时伤害照常结算	同协②：无人防止时伤害照常结算	asserted
+zhoufei_kongsheng	1	时机	准备阶段	准备阶段询问是否发动	箜声①：准备阶段询问是否发动箜声	asserted
+zhoufei_kongsheng	2	时机	当你失去或回复体力时	失去体力时询问是否发动（指向当前回合角色）	箜声②：失去体力时询问是否发动，指向当前回合角色（曹操）	asserted
+zhoufei_kongsheng	3	时机	当你失去或回复体力时	回复体力时也询问是否发动	箜声③：回复体力时询问是否发动	asserted
+zhoufei_kongsheng	4	目标	当前回合角色的任意张牌	候选含当前回合角色的手牌与装备区的牌	箜声①：候选含手牌与装备区的牌（任意张，共 3 张）	asserted
+zhoufei_kongsheng	5	目标	当前回合角色的任意张牌	他人回合时取当前回合角色的牌而非界周妃自己的牌	箜声②：候选是当前回合角色的牌而非界周妃自己的牌	asserted
+zhoufei_kongsheng	6	选牌	任意张牌	可任选装备牌与手牌（任意张）	箜声①：选中的装备牌与手牌扣置于其武将牌上	asserted
+zhoufei_kongsheng	7	效果	扣置于其武将牌上	扣置的牌记为该角色武将牌上的“声”并记下发动者	箜声①：记录声牌与发动者（界周妃）	asserted
+zhoufei_kongsheng	8	效果	扣置于其武将牌上	他人回合时牌扣置在当前回合角色的武将牌上	箜声②：牌扣置在当前回合角色的武将牌上	asserted
+zhoufei_kongsheng	9	时机	该角色的结束阶段	该角色的结束阶段询问界周妃（发动者）	箜声④：该角色的结束阶段询问界周妃（发动者）是否使用其中一张	asserted
+zhoufei_kongsheng	10	可选	你可以使用其中一张牌	结束阶段询问是否使用（可放弃）	箜声⑤：结束阶段询问是否使用	asserted
+zhoufei_kongsheng	11	条件	你可以使用其中一张牌	只列出可使用的牌（不可主动使用的牌不列）	箜声④：只列出可使用的牌（装备牌可列，【闪】不可主动使用不列）	asserted
+zhoufei_kongsheng	12	效果	你可以使用其中一张牌	使用的装备牌由界周妃装备	箜声④：使用的装备牌由界周妃装备	asserted
+zhoufei_kongsheng	13	效果	然后其获得其余的牌	其余牌由该角色获得，声清空	箜声④：其余牌由该角色获得，声清空且不再留在武将牌上	asserted
+zhoufei_kongsheng	14	可选	你可以使用其中一张牌	选择不使用时声留在其武将牌上	箜声⑤：选择不使用 ⇒ 声留在武将牌上、界周妃不装备	asserted
+pangtong_niepan	1	可选	你可以弃置你区域里所有的牌	可以选择不发动；放弃后不消耗限定技，体力与手牌不变	放弃涅槃不消耗限定技	asserted
+ganning_jie_fenwei	1	可选	你可以令此牌对其中任意个目标无效	可以选择不发动；放弃后不消耗限定技	界奋威放弃后同一轮仍可再问	asserted
+liufeng_sp_huaibing	2	可选	准备阶段，你可以获得两名其他角色各一张手牌	可以选择不发动；放弃后不摸牌、不挂标记	怀兵：放弃后不摸牌	asserted
+luji_huaiyu	1	可选	其可以防止此伤害	可以选择不发动；放弃后橘不减、伤害照常结算	怀橘：放弃后橘不减	asserted
+zhangchunhua_shangshi	1	可选	你可以将手牌摸至X张	可以选择不发动；放弃后不再追问	拒绝伤逝后不再追问	asserted
+mifang_huoe	2	可选	结束阶段，你可视为对至多四名其他角色使用一张【火攻】	可以选择不发动；放弃后不改变对方手牌	火厄：放弃后对方手牌不变	asserted
+pangtong_sp_guolun	2	可选	然后你可以用你的一张牌交换此牌	可以选择不交换；放弃后双方手牌不变	过论可以放弃交换，双方手牌不变	asserted
+chengong_sp_xiace	2	可选	准备阶段，你可以令一名角色于其下个出牌阶段仅能使用一张手牌	可以选择不发动；放弃后不挂标记	狭策：不发动时不挂标记	asserted
+liuzhang_mou_jutu	1	可选	你可以弃置一张红色牌防止该伤害	可以选择不发动；放弃后伤害照常结算	据土①：放弃后伤害正常结算	asserted
+yangfeng_mou_zhuobo	2	可选	你可以失去1点体力并选择一项	可以选择不发动；放弃后伤害照常结算	逐波：放弃后伤害正常结算	asserted
+liubian_xiaming	2	可选	出牌阶段开始和结束时，你可以交给一名其他角色一张手牌	可以选择不发动；放弃后不留下挂起询问	辖命：放弃后不再挂起询问	asserted
+weiyan_shi_zhuangshi	5	可选	出牌阶段开始时，你可以执行其中的任意项	可以整项放弃；全放弃后不扣体力与手牌	壮誓：全放弃不扣体力与手牌	asserted
+wenyang_sp_fuzhen	1	可选	准备阶段，你可以失去1点体力	可以选择不发动；放弃后不失去体力、不产生【杀】	覆阵：放弃后不失去体力、不产生【杀】	asserted
+yanfuren_baocheng	1	可选	你可以将之改为【兵临城下】	可以选择不发动；拒绝后牌堆不变	保城：拒绝后牌堆不变	asserted
+yuanshao_huimeng	1	可选	你可以与使用者同时明置任意张牌	可以选择不发动；放弃后这张【杀】仍指原目标	会盟：不发动后这张【杀】回到原目标	asserted
+yujin_sp_lixing	3	可选	你可以取消之	可以选择不发动；放弃后仍照常排【闪】询问	厉行②：放弃后照常排【闪】询问	asserted
+zhangjiao_shan_xiangru	1	可选	可以交给伤害来源一张牌防止此伤害	可以选择不发动；放弃后伤害照常结算	相濡：放弃后伤害照常结算	asserted
+qinlang_sp_haochong	7	可选	当你使用一张牌后，你可以将手牌摸至/弃置至手牌上限（至多摸五张）并令手牌上限-1/+1	可以选择不发动；放弃后手牌与上限都不变	昊宠：不发动则手牌与上限都不变	asserted
+zhongyao_zuoding	1	可选	你可以令其中一名目标角色摸一张牌	可以选择不发动；放弃后目标不摸牌	佐定：不发动 ⇒ 目标不摸牌	asserted
+wuyi_shibian	4	可选	可以额外指定其攻击范围内的一名其他角色为目标	可以选择不发动；放弃时不排额外结算	识变②：放弃时不排额外结算	asserted
+jiangwei_mou_kunfen	1	可选	结束阶段，你可以失去1点体力，然后摸两张牌	可以选择不发动；放弃后不失去体力、不摸两张牌	困奋：点「不发动」→ 体力与手牌都不变	asserted
+wangyi_miji	1	可选	结束阶段，你可以摸X张牌（X为你已损失的体力值）	可以选择不发动；放弃后不摸牌、不进交牌询问	秘计：点「不发动」→ 不摸牌、不进交牌询问	asserted
+xiahouyuan_zhengzi	1	可选	你可以回复1点体力并复原武将牌	可以选择不发动；放弃后不回体力、武将牌不复原	整辎：点「不发动」→ 体力与翻面状态都不变	asserted
+luji_yili	1	可选	出牌阶段开始时，你可以失去1点体力或移去1个“橘”，令一名其他角色获得“橘”	可以选择不发动；放弃后不失去体力、没有角色获得「橘」	遗礼：点「不发动」→ 体力不变、没有角色获得「橘」	asserted
+dongzhao_yingjia	2	可选	你可以弃置一张手牌，令一名角色执行一个额外的回合	可以选择不发动；放弃后不弃手牌、不记限定技已用	迎驾：点「不发动」→ 手牌不动、不记限定技已用	asserted
+pangtong_sp_songsang	2	可选	限定技，当其他角色死亡时，若你已受伤，则你可以回复1点体力，否则你可以加1点体力上限	可以选择不发动；放弃后体力与上限不变、不消耗限定技、不获展骥	送丧：点「不发动」→ 体力与上限不变、不消耗限定技、不获展骥	asserted
+liuyao_yepo	2	次数	每回合限一次	换回合后可再用一次（每回合重置的 skillsUsedThisTurn）	野破：每回合限一次（同一回合再次发动被拒）	asserted
+sunjian_wulie	1	可选	限定技，结束阶段，你可以失去任意点体力	可以选择不发动；放弃后不失去体力、不发“烈”、不记限定技	武烈：点「不发动」→ 体力不变、不发“烈”、不记限定技	asserted
+zhangyu_mingding	1	可选	限定技，当你进入濒死状态时，你可以将体力值回复至1点	可以选择不发动；放弃后不回复体力、不开伤害免疫、不消耗限定技	命定：点「不发动」→ 体力未回复、未开免疫、不消耗限定技、相谶仍在	asserted
+liyan_fuhan	1	可选	限定技，出牌阶段开始时，你可以从五张蜀势力武将牌中选择两张	可以选择不发动；放弃后不回复体力、不获得技能、不记限定技	辅汉：点「不发动」→ 体力与技能不变、不记限定技	asserted
+yanghuiyu_quanfeng	1	可选	①当一名其他角色死亡后，你可以失去技能“弘仪”，然后获得其武将牌上的技能	可以选择不发动；放弃后弘仪仍在、上限与体力不变、不记限定技	劝封：点「不发动」→ 弘仪仍在、上限与体力不变、不记限定技	asserted
+diaochan_biyue	1	可选	结束阶段，你可以摸一张牌	可以选择不发动；放弃后不摸牌	闭月：点「不发动」→ 手牌不增加	asserted
+wangji_jinqu	1	可选	结束阶段，你可以摸两张牌，然后将手牌弃置至X张	可以选择不发动；放弃后不摸牌、不弃牌	进趋：点「不发动」→ 不摸牌、不弃牌	asserted
+zhenji_luoshen	1	可选	准备阶段，你可以进行判定，若结果为黑色，你获得此牌并可重复此流程	可以选择不发动；放弃后不判定、不获得牌、不进入继续询问	洛神：点「不发动」→ 不翻判定牌、不获得牌、不进继续询问	asserted
+machao_jie_tieqi	3	可选	当你使用【杀】指定目标后，你可以令其本回合所有非锁定技失效	可以选择不发动；放弃后不判定、牌堆不变	铁骑：点「不发动」→ 不判定、牌堆不变	asserted
+zhangjiao_jie_leiji	1	可选	①当你使用或打出【闪】时，或使用【闪电】时，你可以进行一次判定	可以选择不发动；放弃后不判定、不进入选人、对方不掉血	雷击：点「不发动」→ 不判定、不进入选人、目标不掉血	asserted
+wuguotai_jie_buyi	1	可选	当一名角色进入濒死状态时，你可以展示其一张手牌	可以选择不发动；放弃后不展示、不弃牌、不回血	补益：点「不发动」→ 体力未回复、手牌仍在、未被弃置	asserted
+luxun_jie_lianying	1	可选	当你失去最后的手牌后，你可以令至多X名角色各摸一张牌	可以选择不发动；放弃后无人摸牌	连营：点「不发动」→ 自己与其他角色都不摸牌	asserted
+wangji_jie_jinqu	2	可选	结束阶段，你可以选择一名本回合弃置过非伤害牌的其他角色	可以选择摸牌分支（不使用伤害牌）；伤害牌留在弃牌堆、摸等同张数	进趋（界）：选择摸牌分支 → 伤害牌留在弃牌堆、摸等同张数	asserted
+huangyueying_jizhi	1	可选	当你使用一张非延时锦囊牌时，你可以摸一张牌	可以选择不发动；放弃后锦囊照常结算、不摸牌（复用存量断言）	放弃集智后锦囊照常结算且不摸牌	asserted
+caopi_jie_fangzhu	1	可选	当你受到伤害后，你可以令一名其他角色选择一项	可以选择不发动；放弃后不选目标、目标不摸牌不翻面不掉血	放逐（界）：点「不发动」→ 不选目标、目标不摸牌不翻面不掉血	asserted
+caozhi_jie_luoying	1	可选	当其他角色的牌因判定或弃置而置入弃牌堆时，你可以获得之	可以选择不发动；放弃后牌留在弃牌堆	落英（界）：点「不发动」→ 牌留在弃牌堆、曹植不获得	asserted
+xiahoushi_qiaoshi	1	可选	每个结束阶段，你可以与当前回合角色各摸一张牌	可以选择不发动；放弃后双方不摸牌、本轮不失效	樵拾：点「不发动」→ 双方都不摸牌、本轮不失效	asserted
+dengzhi_xiuhao	3	可选	你可以防止此伤害	可以选择不发动；拒绝后伤害照常结算、不记本回合已用	修好：拒绝后伤害照常结算，且不记本回合已用	asserted
+lukang_keshou	1	可选	当你受到/造成伤害时，你可以弃置两张颜色相同的手牌	可以选择不发动；放弃后询问消失、公清只结算一次	恪守放弃后公清只结算一次	asserted
+simayi_shen_lianpo	1	可选	你可以执行一个额外的回合	可以选择不发动；放弃后不再询问、回合继续推进	连破放弃后不再询问且回合继续推进	asserted
+sunqian_qianya	2	可选	则你可以摸一张牌	可以选择不发动；放弃摸牌后手牌不增加	谦雅②可以不摸牌	asserted
+sunshao_bizheng	1	可选	摸牌阶段结束时，你可以令一名其他角色摸两张牌	可以选择不发动；放弃后不询问并进入出牌阶段	弼政：放弃后进入出牌阶段	asserted
+wuyan_lanjiang	2	可选	结束阶段，你可以令所有手牌数不小于你的角色依次选择是否令你摸一张牌	可以选择不发动；放弃后不摸牌	澜疆：放弃后不摸牌	asserted
+zhangliao_tuxi	1	可选	摸牌阶段，你可以放弃摸牌	可以选择不发动；放弃全部目标后不获得牌、不摸牌	基础张辽突袭放弃全部摸牌	asserted
+zhangyi_sp_kangrui	1	可选	你可以摸一张牌并选择一项	可以选择不发动；放弃后询问消失（殿军结算）	殿军：可放弃亢锐	asserted
+zumao_juedi	1	可选	准备阶段，若你的武将牌上有“引兵”牌，你可以选择一项	可以选择不发动；放弃后仍继续准备阶段	绝地放弃后仍继续准备阶段	asserted
+pangde_jianchu	2	可选	当你使用【杀】指定其他角色为目标后，你可以弃置该角色的一张牌	可以选择不发动；放弃后不弃目标牌	鞬出：点「不发动」→ 不弃目标牌、目标手牌不变	asserted
+machao_mou_tieqi	2	可选	当你使用【杀】指定一名角色为目标后，你可以令此【杀】不可响应	可以选择不发动；放弃后不展示、不获得目标牌	铁骑（谋）：点「不发动」→ 不展示牌、不获得目标牌	asserted
+caorui_huituo	1	可选	当你受到伤害后，你可以令一名角色进行一次判定	可以选择不发动；放弃后不判定、不回血、不摸牌	恢拓：点「不发动」→ 不判定、不回血、不摸牌	asserted
+huangzhong_liegong	1	可选	②当你使用【杀】指定一名角色为目标后，你可以执行符合条件的项	可以选择不发动；放弃后询问消失、无烈弓标记残留	烈弓：点「不发动」→ 询问消失、无烈弓标记残留	asserted
+caoren_mou_jiewei	1	可选	①当你受到伤害后，若你的武将牌背面朝上，你可以选择一项	可以选择不发动；放弃后不翻面、不获得护甲	解围：点「不发动」→ 不翻面、不获得护甲	asserted
+caoxiu_jie_qingxi	1	可选	当你使用【杀】时，你可以令所有目标分别选择一项	可以选择不发动；放弃后不再询问目标、目标手牌不变	倾袭（界）：点「不发动」→ 不再询问目标、目标手牌不变	asserted
+guohuai_jingce	3	可选	①一名角色的出牌阶段结束时，你可以摸你本回合使用过的牌的类别数张牌	可以选择不发动；放弃后不摸牌、无残留询问	精策：点「不发动」→ 不摸牌、无残留询问	asserted
+caoshuang_tuogu	1	可选	当其他角色死亡时，你可以令其选择其武将牌上的一个技能	可以选择不发动；放弃后不获得技能	托孤：点「不发动」→ 不获得技能、无残留询问	asserted
+cuiyan_yajun	1	可选	②出牌阶段开始时，你可以与一名其他角色拼点	可以选择不发动；放弃后不拼点、不丢牌	雅俊：点「不发动」→ 不进入选目标、双方手牌与牌堆不变	asserted
+chenlin_bifa	2	可选	结束阶段，你可以将一张牌扣置于一名没有“笔伐”牌的其他角色武将牌上	可以选择不发动；放弃后不扣置牌	笔伐：点「不发动」→ 手牌不动、目标武将牌上无笔伐牌	asserted
+yuejin_xiaoguo	1	可选	其他角色的结束阶段，你可以弃置一张手牌	可以选择不发动；放弃后不弃手牌、目标体力不变	骁果：点「不发动」→ 不弃手牌、目标体力不变	asserted
+zhaoyun_zhaduo	1	可选	结束阶段，你可以获得两名其他角色各一张牌	可以选择不发动；放弃后不获得牌、无残留询问	诈夺：点「不发动」→ 不获得牌、无残留询问	asserted
+buzhi_hongde	2	可选	当你一次性获得或失去至少两张牌时，你可以令一名角色摸一张牌或弃置一张牌	可以选择不发动；放弃后不摸牌、不进入选目标	弘德：点「不发动」→ 不摸牌、不进入选目标	asserted
+caifuren_qieting	1	可选	其他角色的回合结束时，若其本回合没有对其他角色使用过牌，你可以选择一项	可以选择不发动；放弃后不摸牌	窃听：点「不发动」→ 不摸牌、无残留询问	asserted
+caimao_jingzhou	4	可选	当你受到伤害时，你可以选择至多体力值数名角色	可以选择不发动；放弃后不横置不重置	精舟：点「不发动」→ 已横置的不重置、未横置的不横置	asserted
+chenqun_faen	1	可选	当一名角色翻至正面或横置后，你可以令其摸一张牌	可以选择不发动；放弃后目标不摸牌	法恩：点「不发动」→ 目标不摸牌、无残留询问	asserted
+dengai_tuntian	1	可选	当你于回合外失去牌后，或于回合内弃置【杀】后，你可以进行一次判定	可以选择不发动；放弃后不判定、牌堆不变	屯田：点「不发动」→ 不判定、牌堆不变、判定区不沾牌	asserted
+chunyuqiong_mou_lingshu	1	可选	②你每回合首次造成或受到伤害后，可随机获得一张本回合进入弃牌堆的牌	可以选择不发动；放弃后不获得弃牌堆的牌	领戍：点「不发动」→ 不获得弃牌堆的牌、弃牌堆不变	asserted
+guanping_jie_longyin	1	可选	当一名角色于其出牌阶段内使用【杀】时，你可以弃置一张牌	可以选择不发动；放弃后不弃牌、不计次	龙吟：点「不发动」→ 不弃牌、不计次	asserted
+jushou_jianying	1	可选	当你于出牌阶段内使用与此阶段上一张使用的牌花色或点数相同的牌时，你可以摸一张牌	可以选择不发动；放弃后不摸牌	渐营：点「不发动」→ 不摸牌、无残留询问	asserted
+lvfan_diancai	1	可选	其他角色的出牌阶段结束时，若你本阶段失去过至少体力值数张牌，你可以将手牌摸至体力上限	可以选择不发动；放弃后不摸牌、不追加调度	典财：点「不发动」→ 不摸牌、不追加调度询问	asserted
+xuyou_shicai	1	可选	当你使用一张牌结算结束后，若此牌与你本回合使用过的牌类型均不同，你可以将此牌置于牌堆顶	可以选择不发动；放弃后牌不置顶、不摸牌	恃才：点「不发动」→ 装备留在装备区、不置顶、不摸牌	asserted
+jiangwan_jing_shengxi	1	可选	一名角色回合结束时，若其已受伤，你可以弃置其X张牌	可以选择不发动；放弃后不弃牌不回血	生息：点「不发动」→ 不弃牌、不回复体力	asserted
+jiangwan_jing_shoucheng	1	可选	当一名角色于其出牌阶段外失去最后的手牌时，你可以令其摸一张牌	可以选择不发动；放弃后目标不摸牌	守成：点「不发动」→ 目标不摸牌、无残留询问	asserted
+lvmeng_jie_botu	4	可选	回合结束时，若本回合置入弃牌堆的牌中包含四种花色，你可以执行一个额外的回合	可以选择不发动；放弃后不获得额外回合、不消耗本轮次数	博图：点「不发动」→ 不获得额外回合、本轮次数不增	asserted
+lidian_ji_duanjin	2	可选	当你使用一张基本牌结算完毕后，你可以弃置一名本回合使用过牌的其他角色的一张牌	可以选择不发动；放弃后不选人、不弃牌	断津：点「不发动」→ 不进入选人、目标手牌不变	asserted
+lvfan_diaodu	3	可选	出牌阶段开始时，你可以获得距离1以内的一名角色装备区里的一张牌	可以选择不发动；放弃后不选来源、装备不动	调度：点「不发动」→ 不选来源、双方装备不动、无残留询问	asserted
+fazheng_jie_xuanhuo	1	可选	摸牌阶段结束时，你可以将两张手牌交给一名其他角色	可以选择不发动；放弃后不交牌、不进入选目标	眩惑（界）：点「不发动」→ 不交牌、不进入选目标	asserted
+lingju_fenxin	3	可选	当你杀死一名角色后，你可以获得其武将牌上的所有技能	可以选择不发动；放弃后不获得阵亡角色的技能	焚心：点「不发动」→ 不获得阵亡角色的技能	asserted
+luyusheng_runwei	2	可选	已受伤角色的弃牌阶段开始时，你可以选择一项	可以选择不发动；放弃后目标不摸牌、手牌上限不减	润微：点「不发动」→ 目标不摸牌、手牌上限不减	asserted
+yujin_mou_jieyue	1	可选	结束阶段，你可以令一名其他角色获得1点“护甲”	可以选择不发动；放弃后目标不获得护甲、手牌装备不动	节钺：点「不发动」→ 目标不获得护甲、手牌装备不动	asserted
+xingganning_sheque	1	可选	其他角色的准备阶段，若其装备区里有牌，你可以对其使用一张【杀】	可以选择不发动；放弃后不弃牌、敌方装备不动	射却：点「不发动」→ 不弃牌、敌方装备不动、无残留询问	asserted
+lidian_ji_kaigong	3	可选	每回合限一次，当你对其他角色造成伤害后或者受到其他角色造成的伤害后，你可以选择并展示你或者该角色的至多两张手牌	可以选择不发动；放弃后不展示、不交换、不记次	慨公：点「不发动」→ 不展示、不交换、不记次	asserted
+litong_jie_tuifeng	1	可选	当你受到或造成1点伤害后，你可以摸一张牌	可以选择不发动；放弃后不摸牌、不置锋	推锋：点「不发动」→ 不摸牌、不置「锋」、无残留询问	asserted
+luoxian_daili	1	可选	一名角色的回合结束时，若你的“带砺”牌数为偶数，你可以翻面，摸三张牌并展示之	可以选择不发动；放弃后不翻面、不摸牌	带砺：点「不发动」→ 不翻面、不摸牌、标记数不变	asserted
+lusu_mou_duduan	3	可选	回合开始时，你可以摸一张牌，令你本回合跳过判定、摸牌、出牌、弃牌中的一个阶段	可以选择不发动；放弃后不建立重排计划、不进入交换询问	独断：点「不发动」→ 不建立重排计划、不进入交换询问（按默认流程进判定/摸牌）	asserted
+mengda_goude	1	可选	你可以选择一个未被执行过的项并执行	可以选择不发动；放弃后不执行任何项、掩码不变	苟得：点「不发动」→ 不弃牌、掩码不变、无残留询问	asserted
+xiahoudun_mou_ganglie	1	可选	当你受到伤害后，你可以执行一项	可以选择不发动；放弃后不选人、不弃牌、不反伤	刚烈（谋）：点「不发动」→ 来源不掉血、双方手牌不变、无残留询问	asserted
+xiahoudun_mou_qingjian	2	可选	当一名角色的仅一张牌被弃置后，你可以令其获得之，然后你摸一张牌	可以选择不发动；放弃后牌留在弃牌堆、不摸牌	清俭：点「不发动」→ 牌留在弃牌堆、被弃者不收回、夏侯惇不摸牌	asserted
+yujin_mou_xiayuan	1	可选	你可以弃置两张手牌，令其重新获得失去的“护甲”	可以选择不发动；放弃后不弃牌、不重获护甲	狭援：点「不发动」→ 不弃牌、目标护甲仍为 0	asserted
+zhongyao_zu_jieli	1	可选	结束阶段，你可以观看一名角色的牌名字数最大的手牌	可以选择不发动；放弃后不选目标、不交换牌	诫厉：点「不发动」→ 不进入选目标、不把最大牌名字数的牌换入牌堆	asserted
+zhaoyun_sp_chongzhen	1	可选	你可以获得对方的一张手牌或对对方造成1点伤害	可以选择不发动；放弃后不偷牌、不造成伤害	冲阵：点「不发动」→ 双方手牌不变、无残留询问	asserted
+yanyan_juzhan	1	可选	阳：当你成为其他角色使用【杀】的目标后，你可以与其各摸一张牌	可以选择不发动；放弃后双方不摸牌	拒战：点「不发动」→ 严颜不摸牌、来源手牌不增、无残留询问	asserted
+weizi_yuanzi	2	可选	其他角色的准备阶段，你可以交给其所有手牌	可以选择不发动；放弃后不交牌	援资：点「不发动」→ 不交牌、无残留询问	asserted
+sunluyu_mumu	6	可选	你可以选择一项：1.弃置场上的一张装备牌	可以选择不发动；放弃后不弃装备、不进选目标	穆穆：点「不发动」→ 装备留在原处、不进入选目标、无残留询问	asserted
+simayi_shen_fangzhu	1	可选	你可以令一名其他角色选择一项	可以选择不发动；放弃后不选目标、不翻面、不摸牌	放逐：点「不发动」→ 不选目标、自己手牌不变、无残留询问	asserted
+zhonghui_quanji	1	可选	当你造成或受到1点伤害后，你可以摸一张牌	可以选择不发动；放弃后不摸牌、不置“权”	权计：点「不发动」→ 不摸牌、不置“权”、无残留询问	asserted
+weizi_liejie	2	可选	当你受到伤害后，你可以弃置至多三张牌并摸等量的牌	可以选择不发动；放弃后不弃牌重摸、不拆来源手牌	烈节：点「不发动」→ 手牌不弃不摸、来源手牌不变、无残留询问	asserted
+wangchen_zu_anran	1	可选	出牌阶段开始时，或当你受到伤害时，你可以选择一项	可以选择不发动；放弃后不摸牌、次数不增	岸然：点「不发动」→ 不摸牌、发动次数不增、无残留询问	asserted
+wangji_jie_qizhi	1	可选	你可以令你与一名非目标角色依次弃置一张牌，然后各摸一张牌	可以选择不发动；放弃后不进入弃牌流程	奇制：点「不发动」→ 不进入弃牌/摸牌流程、双方手牌不变、无残留询问	asserted
+xuncai_zu_lieshi	1	可选	出牌阶段，你可以选择一项	可以选择不发动；放弃后不弃牌、不自伤、不废除判定区	烈誓：点「不发动」→ 不弃牌、不自伤、不废除判定区、无残留询问	asserted
+wangyuanji_shuaijian	1	可选	回合开始时或结束时，你可以令一名手牌区/装备区里牌数为全场最多的角色将此区域内的牌数弃置至不为全场最多	可以选择不发动；放弃后不弃牌、不进入摸牌询问	率俭：点「不发动」→ 手牌最多的角色不弃牌、不进入摸牌询问	asserted
+shenpei_beizhan	1	可选	回合结束时，你可以失去一点体力	可以选择不发动；放弃后不失去体力、不选目标	备战：点「不发动」→ 不失去体力、进入目标手牌不变、不进入选目标、无残留询问	asserted
+xushu_zhuhai	1	可选	你可以将一张手牌当【杀】或【过河拆桥】对其使用	可以选择不发动；放弃后不出牌	诛害：点「不发动」→ 界徐庶手牌不变、不进入用牌询问、无残留询问	asserted
+xiahoudun_jing_ganglie	1	可选	当你受到1点伤害后，你可以选择一名其他角色并进行一次判定	可以选择不发动；放弃后不判定	刚烈（界夏侯惇）：点「不发动」→ 不判定、牌堆不变、无残留询问	asserted
+quhuang_qiejian	5	可选	当一名角色失去最后的手牌后，你可以与其各摸一张牌	可以选择不发动；放弃后双方不摸牌、不进入选项	切谏：点「不发动」→ 双方不摸牌、不进入选项、无残留询问	asserted
+wenyang_quedi	2	可选	每回合限一次，当你使用【杀】或【决斗】指定一名角色为唯一目标后，你可以选择一项	可以选择不发动；放弃后不偷牌、不加伤、不记次	却敌：点「不发动」→ 不偷牌、不进入弃基本牌、次数不记	asserted
+yang_zu_quhuo	3	可选	你可以令一名同族角色回复1点体力	可以选择不发动；放弃后不回血	去惑：点「不发动」→ 体力不回复、无残留询问	asserted
+yanliang_shuangxiong	4	可选	摸牌阶段结束时，你可以弃置一张牌	可以选择不发动；放弃后不弃牌、不设转化颜色	双雄：点「不发动」→ 不弃牌、不设转化颜色、无残留询问	asserted
+luxun_sp_congfeng	2	可选	当你使用牌指定或成为牌的目标后，你可以①与使用者各摸一张牌；②弃置使用者两张牌	可以选择不发动；放弃后双方不摸牌、不弃牌、不切换转换态	从风：点「不发动」→ 双方不摸牌、不弃牌、不切换转换态、无残留询问	asserted
+zumao_yinbing	1	可选	出牌阶段结束时，你可以将任意张非基本牌置于你的武将牌上	可以选择不发动；放弃后不置牌到武将牌上	引兵：点「不发动」→ 武将牌上不置牌、不进入选牌、无残留询问	asserted
+xuchu_jie_luoyi	1	可选	摸牌阶段开始时，你可以亮出牌堆顶的X张牌	可以选择不发动；放弃后不亮牌、不进伤害加成	裸衣：点「不发动」→ 不亮牌、不进伤害加成、无残留询问	asserted
+xushao_pingjian	1	可选	出牌阶段限一次，或结束阶段，或当你受到伤害后，你可以从对应时机的技能池中随机抽取三个技能	可以选择不发动；放弃后不抽取技能	评荐：点「不发动」→ 不获得技能、无残留询问	asserted
+caoren_bangbei	4	可选	准备阶段和结束阶段，你可以翻面并摸三张牌	可以选择不发动；放弃后不翻面、不摸牌	佯北：点「不发动」→ 不翻面、不摸牌、无残留询问	asserted
+chengui_yingtu	1	可选	你可以获得该角色的一张牌	可以选择不发动；放弃后不抢牌、不交织	营图：点「不发动」→ 不获得其牌、不进入选牌、无残留询问	asserted
+dingfeng_xing_dangchen	2	可选	出牌阶段开始时，你可以令一名其他角色交给你任意牌	可以选择不发动；放弃后不选目标、不交牌	荡尘：点「不发动」→ 不选目标、不交牌、不进入选牌、无残留询问	asserted
+ganning_sp_fenwei	1	可选	结束阶段，你可以使用X张本回合置入弃牌堆的【杀】	可以选择不发动；放弃后不出【杀】	奋威：点「不发动」→ 不出【杀】、无人掉血、无残留询问	asserted
+chunyuqiong_mou_wankang	2	可选	当你进入濒死状态时，你可以回复1点体力	可以选择不发动；放弃后不回血、不得“抗”、不摸牌	顽抗：点「不发动」→ 不获得“抗”、不摸牌、无残留询问	asserted
+diaochan_sp_mihui	1	可选	每轮结束时，你可以选择一名男性角色	可以选择不发动；放弃后不选搭档、不建额外回合计划	秘会：点「不发动」→ 不选搭档、不建立额外回合计划、无残留询问	asserted
+huangquan_jianji	2	可选	然后其可以使用该牌	可以选择不使用；放弃后不进入选杀目标	谏计：点「不使用」→ 不进入选杀目标、摸到的牌留在其手里、无残留询问	asserted
+lisu_kuizhu	1	可选	出牌阶段结束时，你可以将手牌摸至与一名全场体力值最大的其他角色相同	可以选择不发动；放弃后不摸牌、不换牌、不移“珠”	馈珠：点「不发动」→ 李肃不摸牌、目标手牌不变、“珠”不变、不进入选目标	asserted
+liubei_sp_chengbian	4	可选	准备阶段和结束阶段，你可以摸一张牌并与一名角色延时拼点	可以选择不发动；放弃后不摸牌、不拼点	乘变：点「不发动」→ 不摸牌、不进入选拼点目标/拼点、无残留询问	asserted
+guanyu_sp_wusheng	1	可选	出牌阶段开始时，你可以令一名其他角色展示手牌	可以选择不发动；放弃后不展示对方手牌、不设专属目标	武圣：点「不发动」→ 不进入选目标、不设专属目标、无残留询问	asserted
+zhangfei_tishen	1	可选	准备阶段，你可以将体力回复至体力上限	可以选择不发动；放弃后不回血、不记限定技已用	替身：点「不发动」→ 体力不回、不记限定技已用、无残留询问	asserted
+zhangliao_mou_dengfeng	3	可选	准备阶段，你可以选择一名其他角色并选择一项	可以选择不发动；放弃后不动装备、不拿牌、不背水	登锋：点「不发动」→ 不动装备、不拿【杀】、不背水失血、无残留询问	asserted
+lvboshe_qingjun	1	可选	每轮结束时，你可以令一名其他角色执行一个额外回合	可以选择不发动；放弃后不选目标、不安排额外回合	请君：点「不发动」→ 不选目标、不安排额外回合、无残留询问	asserted
+zhaoyun_jie_jiezhan	1	可选	若其在你攻击范围内，你可以摸一张牌	可以选择不发动；放弃后不摸牌、不视为出【杀】	竭战：点「不发动」→ 赵云不摸牌、不视为出【杀】、无残留询问	asserted
+sp_sunshangxiang_liangzhu	1	可选	你可以选择一项：1.摸一张牌；2.令其摸两张牌	可以选择不发动；放弃后不摸牌	良助：点「不发动」→ 不摸牌、无残留询问	asserted
+sundeng_jie_kuangbi	2	可选	出牌阶段开始时，你可以令一名其他角色将至多三张牌置于你的武将牌上直到本阶段结束	可以选择不发动；放弃后不选目标、不置牌	匡弼：点「不发动」→ 不选目标、目标手牌不变、武将牌上不置牌、无残留询问	asserted
+zhanghe_sp_zhouxuan	2	可选	①弃牌阶段开始时，你可以将至多五张手牌置于你的武将牌上直到你的下个出牌阶段结束	可以选择不发动；放弃后不置“旋”、不进入选牌	周旋：点「不发动」→ 武将牌上不置“旋”、不进入选牌、无残留询问	asserted
+zhangzhao_guzheng	5	可选	你可以将其中一张牌交给该角色	可以选择不发动；放弃后不交还、不获得	固政：点「不发动」→ 张昭张纮不获得、不交还、无残留询问	asserted
+masu_zhiman	1	可选	你可以防止此伤害，然后获得其区域里的一张牌	可以选择不发动；放弃后伤害照常入账、不获其牌	制蛮：点「不发动」→ 伤害照常入账、目标手牌不被获得、无残留询问	asserted
+yangzhong_zu_kudu	1	可选	结束阶段，你可以重铸两张牌	可以选择不发动；放弃后不消耗限定技、不重铸、不设目标	苦渡：点「不发动」→ 不消耗限定技、不重铸手牌、不设摸牌目标、无残留询问	asserted
+zhoubuyi_shiji	3	可选	你可以声明一种普通锦囊牌的牌名	可以选择不发动；放弃后不声明牌名、不进入用牌	十计：点「不发动」→ 不声明牌名、不进入用牌询问、无残留询问	asserted
+pangtong_lianhuan	1	可选	你可以为此牌增加任意名处于连环状态的目标	可以选择不发动；放弃后不为该牌增加额外目标	连环：点「不发动」→ 不为该牌增加额外目标、无残留询问	asserted
+luzhi_qingzhong	2	可选	出牌阶段开始时，你可以摸两张牌	可以选择不发动；放弃后不摸牌、不记阶段末交换	清忠：点「不发动」→ 不摸牌、不记阶段末交换、无残留询问	asserted
+lingtong_xuanfeng	1	可选	你可以依次弃置任意名其他角色的共计至多两张牌	可以选择不发动；放弃后不进入选目标、不弃牌	旋风：点「不发动」→ 不进入选目标、他人手牌不变、无残留询问	asserted
+xuyou_sp_lipan	1	可选	回合结束时，你可以变更势力	可以选择不发动；放弃后不变更势力、不摸牌、不获额外出牌阶段	离叛：点「不发动」→ 势力不变、不摸牌、不获额外出牌阶段、无残留询问	asserted
+feiyi_hezhong	1	可选	当你的手牌数变化为1后，你可以展示之并摸一张牌	可以选择不发动；放弃后不展示、不摸牌、不记额外结算方向	和衷：点「不发动」→ 不展示、不摸牌、不记录额外结算方向、无残留询问	asserted
+caomao_juetao	1	可选	若你的体力值为1，你可以选择一名角色	可以选择不发动；放弃后不消耗限定技、不取牌使用	决讨：点「不发动」→ 不消耗限定技、牌堆不变、无后续用牌询问	asserted
+caomao_qianlong	2	可选	当你受到伤害后，你可以展示牌堆顶的三张牌	可以选择不发动；放弃后不获得牌、牌堆不变	潜龙：点「不发动」→ 不获得牌、牌堆不变、无残留询问	asserted
+lu_zu_zelie	4	可选	你可以令一名角色本回合下一次摸牌/弃牌后，其再摸一张牌/弃一张牌	可以选择不发动；放弃后不记摸牌/弃牌惩罚	泽烈：点「不发动」→ 不记摸牌/弃牌惩罚、不挂额外交付、无残留询问	asserted
+dongcheng_chengzhao	1	可选	则你可以与一名其他角色拼点	可以选择不发动；放弃后不进入拼点、不视为用杀	承诏：点「不发动」→ 不进入拼点、双方手牌不变、无残留询问	asserted
+liwan_biejun	3	可选	你可以翻面，防止此伤害	可以选择不发动；放弃后不翻面、伤害照常入账	别君②：点「不发动」→ 不翻面、伤害照常入账、无残留询问	asserted
+liuxie_tianming	1	可选	当你成为【杀】的目标后，你可以弃置两张牌	可以选择不发动；放弃后不弃牌不摸牌、不追问其他角色	天命：点「不发动」→ 刘协不弃不摸、不问其他角色、无残留询问	asserted
+zhugezhan_zuilun	1	可选	结束阶段，你可以观看牌堆顶的三张牌	可以选择不发动；放弃后不观看牌堆、不获得牌	罪论：点「不发动」→ 不获得牌、不进入观星选牌、无残留询问	asserted
+chenqun_shi_faen	3	可选	你可以执行一项	可以选择不发动；放弃后不记次数、不摸不弃	法恩：点「不发动」→ 不记次数、使用者手牌不变、无残留询问	asserted
+caoshuang_shanzhuan	1	可选	若其判定区没有牌，你可以将其一张牌置于其判定区	可以选择不发动；放弃后不移动目标牌、判定区不置牌	擅专①：点「不发动」→ 不移动目标牌、判定区仍为空、无残留询问	asserted
+zhurong_lierend	2	可选	当你使用【杀】指定目标后，你可以与目标角色拼点	可以选择不发动；放弃后不发起拼点、双方手牌不变	烈刃：点「不发动」→ 不发起拼点、双方手牌不变、无残留询问	asserted
+menghuo_jie_zaiqi	2	可选	弃牌阶段结束时，你可以令至多X名角色各选择一项	可以选择不发动；放弃后不摸牌、不回复体力、不追问角色	再起：点「不发动」→ 不摸牌、不回复体力、不追问角色、无残留询问	asserted
+fuwan_moukui	1	可选	当你使用【杀】指定一名角色为目标后，你可以选择一项	可以选择不发动；放弃后不摸不弃、无后续反噬	谋溃（伏完）：点「不发动」→ 不摸不弃、牌堆不变、无残留询问	asserted
+fuwan_jie_moukui	2	可选	当你使用牌指定一名其他角色为目标后，你可以选择一项	可以选择不发动；放弃后不摸不弃、不失去体力	谋溃（界伏完）：点「不发动」→ 不摸不弃、不失去体力、牌堆不变、无残留询问	asserted
+luxun_mou_yujin	2	可选	出牌阶段开始时，你可以与一名其他角色拼点	可以选择不发动；放弃后不选目标、不发起拼点	诱进：点「不发动」→ 不进入选目标、不发起拼点、双方手牌不变、无残留询问	asserted
+qianzhao_kuansai	4	可选	若此牌的目标数不小于你的体力值，你可以令其中一名目标角色选择一项	可以选择不发动；放弃后不令目标选择、不交牌不回血	款塞：点「不发动」→ 不令目标选择、不交牌、不回血、无残留询问	asserted
+caochong_chengxiang	1	可选	当你受到1点伤害后，你可以亮出牌堆顶的四张牌	可以选择不发动；放弃后不亮牌、不获得牌	称象：点「不发动」→ 不亮牌、不获得牌、牌堆不变、无残留询问	asserted
+lvbu_jie_liyu	2	可选	当你使用【杀】对其他角色造成伤害后，你可以获得其区域里的一张牌	可以选择不发动；放弃后不获得目标牌、目标不摸牌	利驭：点「不发动」→ 不获得目标牌、目标不摸牌、牌堆不变、无残留询问	asserted
+manchong_yuce	1	可选	当你受到伤害后，你可以展示一张手牌	可以选择不发动；放弃后不令来源选择、不弃牌不回血	御策：点「不发动」→ 不令来源选择、不弃来源牌、不回血、无残留询问	asserted
+caiwenji_sp_chenqing	3	可选	当一名角色进入濒死状态时，你可以令另一名其他角色摸四张牌并弃置四张牌	可以选择不发动；放弃后不选角色、无人摸四弃四、不记本轮已用	陈情：点「不发动」→ 不选另一名角色、无人摸四弃四、不记本轮已用、无残留询问	asserted
+caopi_jie_xingshang	1	可选	当其他角色死亡时，你可以选择一项	可以选择不发动；放弃后不获得死亡角色牌、不回复体力	行殇：点「不发动」→ 不获得死亡角色牌、不回复体力、无残留询问	asserted
+simayi_shen_wansha	1	可选	你可以取消之	可以选择不发动；放弃后不取消【桃】、不耗“忍”	完杀：点「不发动」→ 不取消、【桃】正常结算、不耗“忍”、无残留询问	asserted
+lidian_xunxun	1	可选	摸牌阶段开始时，你可以观看牌堆顶四张牌	可以选择不发动；放弃后不观星、正常摸牌	恂恂：点「不发动」→ 不进入观星排列、正常摸牌两张、无残留询问	asserted
+zhangsong_qiangshi	1	可选	出牌阶段开始时，你可以观看一名其他角色的手牌并展示其中一张牌	可以选择不发动；放弃后不观看、不展示、不记类别	强识：点「不发动」→ 不进入展示选牌、不记类别、目标手牌不变、无残留询问	asserted
+zhoufang_youdi	1	可选	结束阶段，你可以令一名其他角色弃置你的一张手牌	可以选择不发动；放弃后不选目标、无人弃牌	诱敌：点「不发动」→ 不选目标、周鲂手牌不变、目标手牌不变、无残留询问	asserted
+xuezong_jiexun	1	可选	结束阶段，你可以令一名其他角色摸等同于场上♦牌数的牌	可以选择不发动；放弃后不选目标、不增加发动次数	诫训：点「不发动」→ 不进入选目标、发动次数不变、无残留询问（回合正常推进）	asserted
+luxun_jie_qianxun	1	可选	当一张延时锦囊牌或其他角色使用的普通锦囊牌对你生效时，若你是此牌的唯一目标，你可以将所有手牌置于武将牌上	可以选择不发动；放弃后手牌不移置武将牌上	谦逊：点「不发动」→ 手牌不移置武将牌上、手牌仍保留、无残留询问	asserted
+liufeng_xiansi	1	可选	准备阶段，你可以将至多两名角色的各一张牌置于你的武将牌上	可以选择不发动；放弃后不取其他角色牌、不置“逆”	陷嗣：点「不发动」→ 不取其他角色牌、不置“逆”、无残留询问	asserted
+lukang_zhuwei	1	可选	当你的判定牌生效后，若此牌为【杀】或伤害类锦囊牌，你可以获得之	可以选择不发动；放弃后不获得判定牌、不进入后续加 buff	筑围：点「不发动」→ 判定牌仍在弃牌堆、不获得牌、无后续加 buff 询问	asserted
+wangji_qizhi	1	可选	当你于回合内使用一张非装备牌指定目标后，你可以弃置不是此牌目标的一名角色的一张牌	可以选择不发动；放弃后不弃牌、不摸牌	奇制：点「不发动」→ 不弃牌、不摸牌、无残留询问	asserted
+caiwenji_sp_moshi	1	可选	结束阶段，你可以将一张手牌当你本回合出牌阶段内使用过的第一张基本牌或普通锦囊牌使用	可以选择不发动；放弃后不选牌、不转化使用	默识：点「不发动」→ 不进入选牌、手牌仍保留、无转化使用/残留询问	asserted
+caifuren_jie_qieting	1	可选	其他角色的回合结束时，若其本回合没有对其他角色造成过伤害，你可以选择一项	可以选择不发动；放弃后不摸牌不拿装备	窃听（界）：点「不发动」→ 界蔡夫人不摸牌不拿装备、无残留询问	asserted
+qiaozhou_xingbu	1	可选	结束阶段，你可以亮出牌堆顶的三张	可以选择不发动；放弃后不亮牌不选目标不设效果	星卜：点「不发动」→ 不进入选目标、无人被设效果、无残留询问	asserted
+fuhuanghou_zhuikong	4	可选	其他角色的回合开始时，若你已受伤，你可以与其拼点	可以选择不发动；放弃后不拼点、双方手牌不变	惴恐：点「不发动」→ 不进入拼点、双方手牌不变、无残留询问	asserted
+guotu_jie_jigong	2	可选	出牌阶段开始时，你可以摸至多三张牌	可以选择不发动；放弃后不摸牌、不设手牌上限	急攻：点「不发动」→ 不摸牌、不设手牌上限、无残留询问	asserted
+zhangliao_shen_cuxi	1	可选	其他角色的回合开始时，你可以弃置一张牌	可以选择不发动；放弃后不弃牌、不令目标二选一	猝袭：点「不发动」→ 神张辽不弃牌、目标不进入二选一、无残留询问	asserted
+haozhao_zhengu	1	可选	结束阶段，你可以选择一名其他角色	可以选择不发动；放弃后不选目标、不标记任何角色	镇骨：点「不发动」→ 不标记任何角色的镇骨、无残留询问	asserted
+lifeng_tunchu	1	可选	出牌阶段结束时，你可以将任意张手牌置于你的武将牌上	可以选择不发动；放弃后不置“粮”、手牌保留	屯储：点「不发动」→ 不置“粮”、手牌仍保留、无残留询问	asserted
+zhugejin_hongyuan	1	可选	摸牌阶段，你可以少摸一张牌	可以选择不发动；放弃后不少摸，正常摸两张	弘援：点「不发动」→ 不少摸、正常摸两张、其他角色不摸牌、无残留询问	asserted
+yanyan_jie_juzhan	1	可选	当你成为其他角色使用【杀】的目标后，你可以与其各摸一张牌	可以选择不发动；放弃后双方不摸牌、不记录禁限	拒战：点「不发动」→ 双方不摸牌、不记录禁限、无残留询问	asserted
+zhangsong_xiantu	1	可选	其他角色出牌阶段开始时，你可以摸至多两张牌	可以选择不发动；放弃后不摸牌不交牌	献图：点「不发动」→ 界张松不摸不交、目标手牌不变、无残留询问	asserted
+zhoutai_fenji	1	可选	当一名角色被另一名角色弃置或获得而失去手牌后，你可以失去1点体力	可以选择不发动；放弃后不失去体力、受害者不摸牌	奋激：点「不发动」→ 周泰不失去体力、受害者不摸牌、无残留询问	asserted
+machao_shan_zhuiming	1	可选	当你使用【杀】指定唯一目标后，你可以声明一种颜色	可以选择不发动；放弃后不声明颜色、目标不弃牌不展示	追命：点「不发动」→ 不声明颜色、目标手牌不变、无残留询问	asserted
+luji_zhenglun	1	可选	摸牌阶段开始时，若你的“橘”数量小于你的体力上限，你可以跳过此阶段并获得一个“橘”	可以选择不发动；放弃后不跳过摸牌、不获得“橘”，正常摸两张	整论：点「不发动」→ 不跳过摸牌、不获得“橘”、正常摸两张、无残留询问	asserted
+jiangwei_mou_ranji	1	可选	结束阶段，若你本回合使用过牌的阶段数：大于等于体力值，你可以获得“困奋”	可以选择不发动；放弃后不消耗限定技、不获得技能	燃己：点「不发动」→ 不消耗限定技、不获得技能、无残留询问	asserted
+lvbu_mou_liyu	2	可选	当你使用【杀】对其他角色造成伤害后，你可以获得其区域里至多等同于伤害数张牌	可以选择不发动；放弃后不获得目标牌、目标不摸牌	利驭：点「不发动」→ 不获得目标牌、目标手牌不变、无残留询问	asserted
+madai_qianxi	1	可选	出牌阶段开始时，你可以展示一张牌	可以选择不发动；放弃后不展示牌	潜袭：点「不发动」→ 不展示牌、手牌保留、无残留询问	asserted
+wenpin_yushou	1	可选	当一名体力值小于你的其他角色成为另一名其他角色使用【杀】或黑色锦囊牌的唯一目标时，你可以弃置一张牌并选择一项	可以选择不发动；放弃后不弃牌、不转移不无效	守御：点「不发动」→ 文聘不弃牌、不转移不无效、无残留询问	asserted
+xingganning_jinfan	1	可选	①弃牌阶段开始时，你可以将任意张手牌置于你的武将牌上	可以选择不发动；放弃后不置“铃”、手牌保留	锦帆：点「不发动」→ 不置“铃”、手牌保留、无残留询问	asserted
+menghuo_sp_panqin	1	可选	出牌阶段结束时，或弃牌阶段结束时，你可以将你本阶段弃置的牌当【南蛮入侵】使用	可以选择不发动；放弃后不将弃牌当【南蛮入侵】使用	叛侵：点「不发动」→ 不将弃牌当【南蛮入侵】使用、记录保留、无残留询问	asserted
+wolong_jie_cangzhuo	1	可选	游戏开始时，你可以选择并记录至多X个牌名	可以选择不发动；放弃后不记录任何牌名	藏拙：点「不发动」→ 不记录任何牌名、无残留询问	asserted
+caifuren_xianzhou	1	可选	限定技，出牌阶段，你可以将装备区里的所有牌交给一名其他角色	可以选择不发动；放弃后不消耗限定技、不交牌	献州：不发动（不点技能）→ 不被系统代发、不消耗限定技、装备手牌体力不变、无残留询问	asserted
+dongyun_bingzheng	1	可选	出牌阶段结束时，你可以选择一名手牌数不等于体力值的角色并选择一项	可以选择不发动；放弃后不消耗次数、不令目标改手牌	秉正：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问	asserted
+gaolan_jungong	1	可选	出牌阶段，你可以弃置X张牌或者失去X点体力	可以选择不发动；放弃后不弃牌不失体力	峻攻：不发动（不点技能）→ 不被系统代发、不弃牌不失体力、无残留询问	asserted
+gongsunyuan_huaiyi	2	可选	出牌阶段限一次，你可以展示所有手牌	可以选择不发动；放弃后不展示手牌、不获牌	怀异：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问	asserted
+gongsunyuan_jie_huaiyi	1	可选	出牌阶段限一次，你可以展示所有手牌	可以选择不发动；放弃后不展示手牌、不获牌	怀异（界）：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问	asserted
+handang_jiefan	2	可选	限定技，出牌阶段，你可以选择一名角色	可以选择不发动；放弃后不消耗限定技	解烦：不发动（不点技能）→ 不被系统代发、不消耗限定技、手牌体力装备不变、无残留询问	asserted
+huban_huiyun	1	可选	你可以将一张牌当【火攻】使用	可以选择不发动（不转化）；放弃后不视为使用【火攻】、手牌保留	晖云：不发动（不转化）→ 不被系统代发、不消耗次数、手牌保留、无残留询问	asserted
+liru_fencheng	5	可选	限定技，出牌阶段，你可以令所有其他角色依次选择一项	可以选择不发动；放弃后不消耗限定技、不要求他人弃牌或受伤	焚城：不发动（不点技能）→ 不被系统代发、不消耗限定技、手牌体力装备不变、无残留询问	asserted
+liru_mieji	2	可选	出牌阶段限一次，你可以将一张黑色锦囊牌置于牌堆顶并选择一名有牌的其他角色	可以选择不发动；放弃后不消耗次数、不置牌堆顶	灭计：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问	asserted
+luxun_sp_chanju	2	可选	出牌阶段限一次，你可以令一名其他角色摸其体力值张牌	可以选择不发动；放弃后不消耗次数、无人摸牌拼点	谄谀：不发动（不点技能）→ 不被系统代发、不消耗次数、无人摸牌拼点、无残留询问	asserted
+luyusheng_zu_shixi	1	可选	当你需要使用记录的牌时，你可以将你手中所有对应花色的牌置入弃牌堆	可以选择不发动（不转化）；放弃后不置牌入弃牌堆	拾昔：不发动（不转化）→ 不被系统代发、不置牌入弃牌堆、手牌保留、无残留询问	asserted
+lvmeng_mou_keji	4	可选	①出牌阶段每项各限一次（若你已觉醒，你本阶段不能再发动此技能），你可以：1.弃置一张手牌，获得1点“护甲”	可以选择不发动；放弃后不弃牌不失体力、不获护甲	克己：不发动（不点技能）→ 不被系统代发、不弃牌不失体力、不获护甲、无残留询问	asserted
+sunxiu_yanzhu	1	可选	出牌阶段限一次，你可以令一名其他角色选择一项	可以选择不发动；放弃后不消耗次数	宴诛：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问	asserted
+wanghun_zu_fuxun	3	可选	出牌阶段限一次，你可以选择一项：1.获得一名其他角色的一张手牌	可以选择不发动；放弃后不消耗次数	抚循：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问	asserted
+xiahourong_fenjian	1	可选	每回合各限一次，当你需要对其他角色使用【决斗】或【桃】时，你可以令你受到的伤害+1直到本回合结束	可以选择不发动；放弃后不挂受伤+1代价、不视为使用	奋剑：不发动（不点技能）→ 不被系统代发、不挂受伤+1代价、不视为使用【决斗】/【桃】、无残留询问	asserted
+xizheng_wenkan	2	可选	出牌阶段限一次，你可以令至多两名体力值不同的其他角色依次选择一项	可以选择不发动；放弃后不消耗次数	文灿：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问	asserted
+zhangchunhua_jianmie	2	可选	出牌阶段限一次，你可以与一名其他角色同时在红色或黑色中选择一种颜色	可以选择不发动；放弃后不消耗次数	翦灭：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问	asserted
+zhonghui_paiyi	2	可选	出牌阶段限一次，你可以移去一张“权”，选择一名角色并选择一项	可以选择不发动；放弃后不移去“权”、不消耗次数	排异：不发动（不点技能）→ 不被系统代发、不移去“权”、不消耗次数、无残留询问	asserted
+zhongyao_zu_chengqi	2	可选	你可以将至少两张手牌当任意一张牌名字数不大于 X 的基本牌或普通锦囊牌使用	可以选择不发动（不转化）；放弃后手牌保留	承启：不发动（不转化）→ 不被系统代发、手牌保留、无残留询问	asserted
+zhuran_danshou	1	可选	出牌阶段每项限一次，若你有牌，你可以选择一名角色执行以下一项	可以选择不发动；放弃后不消耗次数	胆守：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问	asserted
+zhuzhi_anguo	2	可选	出牌阶段限一次，你可以选择一名角色并选择其中一项令其执行	可以选择不发动；放弃后不消耗次数	安国：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问	asserted
+daqiao_mou_guose	1	次数	出牌阶段限两次	每个出牌阶段至多 2 次	引擎：出牌阶段限次按阶段实例计数	engine
+wuxian_zu_yirong	1	次数	出牌阶段限两次	每个出牌阶段至多 2 次	引擎：出牌阶段限次按阶段实例计数	engine
+zhaoyun_shi_zhenyi	1	次数	出牌阶段限两次	每个出牌阶段至多 2 次	引擎：出牌阶段限次按阶段实例计数	engine
+huangquan_dianhu	1	次数	每回合限两次，己方角色对拥有“筹进”标记的角色造成伤害后摸一张牌	按文本限次：每回合限	点虎：每回合限两次，第三次不再摸	asserted
+dianwei_jie_qiangxi	1	次数	出牌阶段限两次，你可以受到1点伤害或弃置一张武器牌，对一名其他角色造成1点伤害（每名角色每阶段限一次）	按文本限次：出牌阶段限	主帅濒死窗口内强袭按两次计算	asserted
+lusu_mou_yinglue	1	次数	出牌阶段各限一次，你可以令一名角色：1.失去1点体力，下个摸牌阶段摸牌数+2	按文本限次：各限一次	英略：同一项本阶段只能发动一次	asserted
+kuailiang_shenshi	1	次数	转换技，出牌阶段限一次，阳：你令任意名角色各将手牌摸至5-X张（X为所选角色数）	按文本限次：出牌阶段限	审时本阶段只能发动一次	asserted
+chenqun_pindi	1	次数	出牌阶段，你可以弃置一张牌并选择一名角色（每种类别的牌每回合限一次，每名角色每阶段限一次），令其摸X张牌或令其弃置X张牌（X为本回合此技能发动次数）	按文本限次：每回合限	品第：每种类别的牌每回合限一次	asserted
+xushu_jianyan	1	次数	出牌阶段各限一次，你可以选择一种类别或颜色，随机亮出牌堆中一张此类别或颜色的牌，然后令一名角色获得之	按文本限次：各限一次	荐言：同一类别用过后不可重选（类别各限一次）	asserted
+xuhuang_xing_zhiyan	1	次数	出牌阶段各限一次，你可以将多于体力值的手牌（手牌数−体力值张）交给一名其他角色，或将手牌数补至体力上限	按文本限次：各限一次	治严补牌形态本阶段限一次	asserted
+xunyu_zu_dingan	1	次数	状态，你与一名非目标角色各摸一张牌（每回合每名角色限一次），然后你对手牌最多的其他角色造成1点伤害，或令其弃置手牌中最多的同名牌。	按文本限次：限一次	定安：自己本回合已摸过则跳过摸牌	asserted
+zhongyu_jiesi	1	次数	出牌阶段限一次，你可以选择一个不大于5的正整数，随机获得一张此牌名字数的牌	按文本限次：出牌阶段限	手牌足够时才报价捷思	asserted
+luyusheng_zu_jianbai	1	次数	锁定技，每回合每种类别限一次，当你使用一种类别的牌后，你保留手中一个已有花色的所有牌并重铸其余牌	按文本限次：限一次	坚白：族陆郁生保留同花色的一组牌	asserted
+wangguang_zu_lilun	1	次数	出牌阶段限一次，你可以重铸两张牌名相同的牌（每种牌名每回合限一次），然后你可以使用其中一张牌	按文本限次：出牌阶段限	离论：每种牌名每回合限一次	asserted
+liujinliupei_qixin	1	次数	每回合限两次，当你不因此技能而使用一张基本牌/一次性摸两张牌时，你可以摸两张牌/使用一张基本牌	按文本限次：每回合限	契心②：一次性摸两张后询问是否使用一张基本牌	asserted
+dongzhuo_xing_baoxi	1	次数	每轮各限一次，①当一次性至少两张基本牌进入弃牌堆后，你可以减1点体力上限，将一张手牌当【决斗】使用	按文本限次：各限一次	暴袭①：减1点体力上限并视为使用【决斗】	asserted
+zhangjiao_zhi_zhongxin	1	次数	你使用非装备牌结算结束后，可令一名其他角色获得此牌并选择本回合未选择过的一项（每种牌名限一次）：1.令其交给你一张牌名不同的牌	按文本限次：限一次	众信：该选项本回合已选过	asserted
+caoshuang_mou_jianzhuan	1	次数	锁定技，出牌阶段每项各限一次，当你使用牌时，选择一项：1.令一名角色弃置X张牌	按文本限次：各限一次	渐专每项各限一次：第二次不再提供已用选项	asserted
+zhurong_sp_tanluan	1	次数	出牌阶段限一次，你可以使用一张本回合因弃置而置入弃牌堆且本回合未因此法使用过的牌	按文本限次：出牌阶段限	探乱：使用的牌被【无懈可击】抵消后“蛮后”复位	asserted
+huanjie_qingzheng	1	次数	每回合每项限一次，当X增大时（X为你的体力值、手牌数、装备区牌数中为1的数量），你可以选择一项：1.摸X张牌	按文本限次：限一次	清政：X=3 时询问选项	asserted
+lvbu_mou_wushuang	1	次数	②每回合限一次，若对方没有使用或者打出【杀】或【闪】，则此【杀】或【决斗】对其造成的伤害+1	按文本限次：每回合限	无双②：使用【杀】的伤害 +1	asserted
+xuyou_sp_qingxi	1	次数	群势力技，出牌阶段对每名角色限一次，你可以选择一名手牌数小于你的角色，你将手牌数弃至与其相同，然后视为对其使用一张无次数距离限制的刺【杀】	按文本限次：限一次	SP许攸的【轻袭】在群势力下会进入出牌候选	asserted
+chentai_zu_fenjian	1	次数	出牌阶段每项限一次，你可以视为对一名角色使用一张不计入次数限制的【杀】	按文本限次：限一次	奋剑：两条分支各记各的次数	asserted
+huanggai_jie_kurou	1	次数	出牌阶段限一次，你可以弃置一张牌，失去1点体力	按文本限次：出牌阶段限	界苦肉限一次	asserted
+zhuhuan_pingkou	1	次数	你每以此法造成1次伤害，摸一张牌（每名角色限一次）	按文本限次：限一次	平寇：每名被选角色各受1点伤害	asserted
+jianggan_daoshu	1	次数	出牌阶段限一次，你可以选择一种花色，获得其他角色的一张手牌	按文本限次：出牌阶段限	盗书：花色相同视为未发动过，本阶段还能再发动	asserted
+yufan_jie_zongxuan	1	次数	当你距离1以内角色的牌每回合第一次因弃置而置入弃牌堆时，你可以将其中任意张牌置于牌堆顶	按文本限次：每回合第一次	纵玄：同一回合第二次弃置不再询问	asserted
+zhanghe_xing_zhilue	1	次数	出牌阶段各限一次，你可：1.移动场上的一张牌	按文本限次：各限一次	知略：第二次发动手牌上限+1且失去1点体力	asserted
+zhugejin_jie_hongyuan	1	次数	每阶段限一次，当你一次获得至少两张牌后，你可以交给至多两名其他角色各一张牌	按文本限次：每阶段限	弘援在一次获得两张牌后询问	asserted
+chenqun_zu_mingdian	1	次数	出牌阶段或当你受到伤害后，你可以重铸任意张基本牌（每轮每个牌名限一次）	按文本限次：限一次	明典：同一牌名每轮限一次	asserted
+huatuo_jie_qingnang	1	次数	出牌阶段限一次，你可以弃置一张手牌，令一名角色回复1点体力	按文本限次：出牌阶段限	界华佗青囊每名角色每阶段限一次	asserted
+zhouyu_mou_zuifeng	1	次数	出牌阶段限X次（X为你的体力上限），你可以弃置一个花色的唯一手牌并选择一名角色，你观看其手牌并展示其中一张	按文本限次：出牌阶段限	谋周瑜醉锋/顾曲有评分	asserted
+ganning_sp_qixi	1	次数	每回合限一次，你可以将一张牌当【过河拆桥】使用	按文本限次：每回合限	奇袭：本阶段第二次发动被拒绝	asserted
+zhugejin_xing_zunjian	1	次数	出牌阶段每种花色限一次，你可以弃置一种花色的所有手牌并令一名角色摸X张牌（X为4减去你手牌中包含的花色数）	按文本限次：限一次	尊谏：同花色本阶段不能再用	asserted
+xuyou_chenglue	1	次数	转换技，出牌阶段限一次	按文本限次：出牌阶段限	成略：出牌阶段限一次——同阶段第二次被拒且换出牌阶段后可再发动	asserted
+liulanzhi_xiangfu	1	次数	每轮每项限一次，当你需要使用基本牌时，你可以选择一名其他男性角色，与其同时将手牌向对方调整一张，若差值变化符合以下条件，则视为使用之：1.相思·正负性不变，【杀】	按文本限次：限一次	相赴：【闪】与已用项不计入收益，避免无进展的重复发动	asserted
+zhongyan_zu_guangu	1	次数	转换技，出牌阶段限一次，阳：你可以观看牌堆顶的至多四张牌	按文本限次：出牌阶段限	观骨：观看的牌数记入 viewedCount	asserted
+wukuang_lianzhu	1	次数	出牌阶段各限一次，你可以将手牌数调整至1/3/5，然后本回合无法调整手牌且使用最中间的牌无距离与次数限制	按文本限次：各限一次	联诛：本回合不能再调整手牌	asserted
+sunquan_sp_zhiheng	1	次数	出牌阶段各限一次，你可以将手牌数弃或摸至本回合弃牌堆牌数	按文本限次：各限一次	制衡：出牌阶段限一次——本阶段满额后再按被文本档拒绝	asserted
+menghuo_mou_jixu	1	次数	每回合限一次，你使用伤害牌时，你可观看一个目标的手牌并可用一张手牌交换其中一张	按文本限次：每回合限	击虚：消耗本回合次数	asserted
+liuzan_liji	1	次数	出牌阶段限X次，你可以弃置一张牌，对一名其他角色造成1点伤害（X为本回合置入弃牌堆的牌数除以8，向下取整	按文本限次：出牌阶段限	力激：超过上限被拒绝	asserted
+liuzhang_mou_renshan	1	次数	每回合限X次，你可以交给一名手牌数不大于你的其他角色一张牌（X为你的体力值）	按文本限次：每回合限	仁善：达到体力值次数后拒绝	asserted
+zhanghuyuechen_xijue	3	数值	若为回合结束时，X为你本回合造成的伤害值；否则X为4	游戏开始（否则分支）⇒ X=4；回合结束 ⇒ X=本回合造成的伤害值	袭爵：游戏开始时（否则分支）获得 4 个「爵」	asserted

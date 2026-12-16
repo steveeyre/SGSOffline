@@ -10,7 +10,7 @@ export function RespondSkillQicePickBlock({ ctx: page }: { ctx: DockCtx }) {
     const qiceOptions: [string, string][] = [
     ['draw_two', '无中生有'], ['duel', '决斗'], ['dismantle', '过河拆桥'],
     ['steal', '顺手牵羊'], ['barbarians', '南蛮入侵'], ['arrows', '万箭齐发'],
-    ['peach_garden', '桃园结义'], ['harvest', '五谷丰登'], ['borrow_sword', '借刀杀人'],
+    ['peach_garden', '桃园结义'], ['harvest', '五谷丰登'], ['borrow_sword', '借刀'],
     ['fire_attack', '火攻'], ['iron_chain', '铁索连环'],
     ]
     const shown = isMiaoxian ? qiceOptions.filter(([action]) => action !== 'borrow_sword') : qiceOptions

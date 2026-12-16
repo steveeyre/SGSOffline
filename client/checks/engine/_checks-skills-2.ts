@@ -144,11 +144,17 @@ console.log('[界徐庶：荐言]')
     ycMan.hand = [card('yc1', BasicCardName.ATTACK, CardSuit.SPADE, 5)]
     dealDamage(yc, yc.generals[0], ycMan, 1)
     const ycAsk = findPending(yc, 'manchong_yuce')
-    check('御策受伤后询问来源', !!ycAsk, queue(yc))
+    check('御策受伤后先询问满宠是否发动', !!ycAsk && ycAsk.targetGeneralIndex === 3, queue(yc))
     if (ycAsk) {
         yc.pendingResponseQueue = [ycAsk]
-        handleRespond(yc, AI_PLAYER_ID, { action: 'heal' } as any)
-        check('御策令满宠回复1点体力', ycMan.hp === ycMan.maxHp, `${ycMan.hp}/${ycMan.maxHp}`)
+        handleRespond(yc, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        const ycSourceAsk = findPending(yc, 'manchong_yuce')
+        check('御策满宠确认后询问伤害来源', !!ycSourceAsk && ycSourceAsk.targetGeneralIndex === 0, queue(yc))
+        if (ycSourceAsk) {
+            yc.pendingResponseQueue = [ycSourceAsk]
+            handleRespond(yc, AI_PLAYER_ID, { action: 'heal' } as any)
+            check('御策令满宠回复1点体力', ycMan.hp === ycMan.maxHp, `${ycMan.hp}/${ycMan.maxHp}`)
+        }
     }
 
     // 弼昏：手牌数大于上限时，指定他人的牌被取消并由唯一目标获得

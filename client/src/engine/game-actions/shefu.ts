@@ -131,7 +131,7 @@ const NAME_OPTIONS: { action: string; label: string }[] = [
     { action: 'harvest', label: '五谷丰登' },
     { action: 'iron_chain', label: '铁索连环' },
     { action: 'negate', label: '无懈可击' },
-    { action: 'borrow_sword', label: '借刀杀人' },
+    { action: 'borrow_sword', label: '借刀' },
     { action: 'fire_attack', label: '火攻' },
 ]
 

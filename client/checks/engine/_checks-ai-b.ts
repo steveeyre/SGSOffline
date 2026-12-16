@@ -426,6 +426,33 @@ console.log('[白板技能技能实现：孤城 / 周旋]')
         { skillId: 'pindian', mode: 'pindian', candidateCardIds: ['gka', 'gkb'] } as any, 0, gkPickPayload)
     check('孤城：AI 挑点数最小的牌去拼（宁可输也别浪费大点）',
         (gkPickPayload.cardIds ?? [])[0] === 'gka', JSON.stringify(gkPickPayload))
+    // 魄袭（神甘宁）：候选跨「你与其手牌」且要求花色互不相同；AI 不得连续挑同花色被引擎拒绝，
+    // 也不能全挑对方的牌导致 pxMine=0 白掉体力上限。
+    const pxState = prep(['ganning_shen', 'guojia', 'zhenji'], ['sunquan', 'caocao', 'huatuo'], 943)
+    const pxSelf = pxState.generals[0]
+    const pxVictim = pxState.generals[3]
+    pxSelf.hand = [
+        card('pxsh1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('pxsh2', BasicCardName.DODGE, CardSuit.HEART, 3),
+    ]
+    pxVictim.hand = [
+        card('pxvh', BasicCardName.ATTACK, CardSuit.HEART, 5),
+        card('pxvs', BasicCardName.ATTACK, CardSuit.SPADE, 6),
+        card('pxvc', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+        card('pxvd', BasicCardName.DODGE, CardSuit.DIAMOND, 8),
+    ]
+    const pxPickPayload: any = {}
+    respondSkillPickCard(pxState, AI_PLAYER_ID, {
+        skillId: 'ganning_shen_poxi_pick', mode: 'discard', count: 4,
+        candidateCardIds: [...pxSelf.hand, ...pxVictim.hand].map((c: any) => c.id),
+        ganning_shen_poxi_targetIndex: 3,
+    } as any, 0, pxPickPayload)
+    const pxIds: string[] = pxPickPayload.cardIds ?? []
+    const pxSuits = new Set(pxIds.map((id) => [...pxSelf.hand, ...pxVictim.hand].find((c: any) => c.id === id)?.suit))
+    check('魄袭：AI 选牌花色互不相同且有自己的一张（不被引擎拒绝/不掉上限）',
+        pxIds.length > 0 && pxSuits.size === pxIds.length
+        && pxIds.some((id) => pxSelf.hand.some((c: any) => c.id === id)),
+        JSON.stringify(pxPickPayload))
     // 收尾：让 AI 正常走完两次拼点选牌（拼点对象在 3 号位＝人类席位，要用对应 playerId 响应）
     aiRespond(gk, AI_PLAYER_ID)
     if (findPending(gk, 'pindian')) aiRespond(gk, HUMAN_PLAYER_ID)
@@ -1850,7 +1877,7 @@ console.log('[嘲讽向量]')
 
 // ── 借刀双目标与追击拆牌 ────────────────────
 {
-    // 借刀杀人要两名目标（持刀者 + 被杀者），先被流转（刘巴）静默剔掉一人就只剩一名，
+    // 借刀要两名目标（持刀者 + 被杀者），先被流转（刘巴）静默剔掉一人就只剩一名，
     // 引擎报「需要两名目标」。候选层必须先把流转目标扣掉
     const s = build(['liuba', 'huatuo', 'sunquan'], ['sunquan', 'huatuo', 'caocao'], 4341)
     const actor = s.generals[0]

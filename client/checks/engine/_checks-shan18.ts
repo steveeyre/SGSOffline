@@ -8,8 +8,7 @@
 import { BasicCardName, CardCategory, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { buildMatch, card, check, finishChecks, queue } from '../harness'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
-import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
-import { currentPhaseKey } from '../../src/engine/game-actions/base'
+import { handleRespond, handleUseSkill, negateWindowTimeout, processAutoExecutePending } from '../../src/engine/game-actions'
 import { getAttackRange } from '../../src/engine/game-state'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { maybePianchongPhaseEnd } from '../../src/engine/pianchong'
@@ -50,14 +49,35 @@ const humanIdx = (aiCount: number) => aiCount
     check('辟奇进入选目标询问',
         s.pendingResponseQueue.some((p) => (p.context as any).skillId === 'dengai_shan_piqi_target'),
         s.pendingResponseQueue.map((p) => (p.context as any).skillId))
-    // 模拟本阶段已发动两次：先清掉上面那条未结算的询问，阶段键取与当前一致的值
-    // （留 undefined 会让发动机判成新阶段并把计数重置回 0，第三次就不再被拒）
-    s.pendingResponseQueue = []
-    self.piqiCount = 2
-    self.piqiPhaseKey = currentPhaseKey(s)
-    const again = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'dengai_shan_piqi', targetIndices: [1] } as any)
-    check('辟奇本阶段第三次被拒', !!again && 'error' in again
-        && (again as any).error.includes('已发动两次'), again)
+    // 真实走完第一次：选目标 → 顺手牵羊无懈窗口 → 选牌 → 结算后的【杀】
+    s.generals[1].hand.push(card('t2', BasicCardName.ATTACK, CardSuit.CLUB, 9))
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    check('辟奇第一次发动后计数为 1', self.piqiCount === 1, self.piqiCount)
+    negateWindowTimeout(s)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['t1'] } as any)
+    processAutoExecutePending(s)
+    check('辟奇第一次结算完、队列清空（可再次发动）', s.pendingResponseQueue.length === 0, queue(s))
+    check('辟奇拿到顺手牵羊的牌', self.hand.some((c) => c.id === 't1'), self.hand.map((c) => c.id))
+
+    // 第二次：同一个人不能再选，换一名角色才发动得出去
+    const second = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'dengai_shan_piqi' } as any)
+    check('辟奇第二次仍可发动', !(second && 'error' in second), second)
+    const secondAsk = s.pendingResponseQueue.find((p) => (p.context as any).skillId === 'dengai_shan_piqi_target')
+    check('辟奇第二次的候选里不含第一次的目标',
+        !(((secondAsk?.context as any)?.candidateIndices as number[]) ?? []).includes(0),
+        (secondAsk?.context as any)?.candidateIndices)
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [1] } as any)
+    check('辟奇第二次发动后计数为 2', self.piqiCount === 2, self.piqiCount)
+    negateWindowTimeout(s)
+    const pickSecond = s.pendingResponseQueue.find((p) => p.type === ResponseType.TRICK_TARGET_CARD_PICK)
+    if (pickSecond) handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['t2'] } as any)
+    processAutoExecutePending(s)
+
+    // 第三次：计数已满。拦截来自限次闸门（文案「本阶段已发动过，次数已用完」），
+    // 技能自身的 piqiCount 只负责「两次不能选同一名」与界面进度。
+    const third = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'dengai_shan_piqi', targetIndices: [1] } as any)
+    check('辟奇本阶段第三次被拒（已用满两次）',
+        !!third && 'error' in third && /次数已用完|已发动两次/.test(String((third as any).error)), third)
 }
 
 {

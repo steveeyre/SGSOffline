@@ -174,7 +174,8 @@ export function maybeHanyong(
     if (!general.alive || !hasSkill(general, HANYONG)) return
     if (!hanyongCardApplies(card)) return
     if (card.hanyongAsked) return
-    if (general.hp >= general.maxHp) return
+    // 悍勇要求「已受伤」：hp < maxHp 才可发动
+    if (!(general.hp < general.maxHp)) return
     const living = targets.filter(t => t.alive && t !== general)
     if (living.length === 0) return
     card.hanyongAsked = true
@@ -662,7 +663,12 @@ registerCardUsedHook((state, user, card) => {
     addLog(state, `【萦香】${cardFullName(card)}被使用：【${getGeneralName(owner)}】摸${a.length}张，【${getGeneralName(user)}】摸${b.length}张`)
 })
 
-/** 萦香：「萦香」不因使用而失去，你发动一次【清绝】（每轮限一次） */
+/** 萦香：「萦香」不因使用而失去，你发动一次【清绝】（每轮限一次）
+ *
+ *  注意这里记的是 `qingjueRound`（轮序号），与清绝本体「每回合体力值首次变化」用的
+ *  `qingjueHpTurn`（回合序号）是**两套独立字段**：一个回合级、一个轮级，不能合并。
+ *  合并后「清绝本回合已发过」会把同轮里的萦香补发吞掉（反之亦然），而这种偏差
+ *  只在「一回合内既掉血又丢萦香牌」的对局里露头。隔离由 checks/engine/_checks-skills-21.ts 守着。 */
 registerCardLostHook((state, owner, cards) => {
     if (!owner.alive || !hasSkill(owner, YINGXIANG)) return
     if (!cards.some(c => c.yingxiangOwnerIndex !== undefined)) return

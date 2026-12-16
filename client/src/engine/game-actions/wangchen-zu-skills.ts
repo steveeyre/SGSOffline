@@ -165,6 +165,8 @@ export function maybeWangchenGaobian(state: GameState, endingGeneral: GeneralIns
             skillId: 'wangchen_zu_gaobian',
             skillName: '告变',
             description: '本回合仅你受到过伤害：使用本回合进入弃牌堆的一张【杀】，或失去1点体力',
+            // 锁定技 + 二选一：没有"不发动"，界面不该给「放弃」
+            mandatory: true,
             options: [
                 ...(slash ? [{ action: 'gaobian_slash', label: `使用【杀】（${slash.id}）` }] : []),
                 { action: 'gaobian_lose_hp', label: '失去1点体力' },

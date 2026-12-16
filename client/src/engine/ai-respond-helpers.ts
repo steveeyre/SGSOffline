@@ -17,6 +17,7 @@ import {
     GameState,
     GeneralDefinition,
     SeatRole,
+    TrickType,
 } from 'sgsoffline-shared'
 import { currentRound } from './game-actions/base'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
@@ -144,9 +145,10 @@ export function enemyTargetScore(state: GameState, g: GeneralView): number {
  * 黑色【杀】对仁王盾无效，直接压到最低。
  */
 export function slashTargetValue(
-    state: GameState, g: GeneralView, slash?: Card, damage = 1,
+    state: GameState, g: GeneralView, slash?: Card, damage = 1, ignoresArmor = false,
 ): number {
-    if (slash && g.equip.armor?.name === EquipmentCardName.NIOH_SHIELD && isBlackCard(slash)) return -100
+    if (slash && !ignoresArmor && g.equip.armor?.name === EquipmentCardName.NIOH_SHIELD
+        && isBlackCard(slash)) return -100
     let score = enemyTargetScore(state, g)
     if (g.hand.length === 0) score += 35
     else if (g.hand.length === 1) score += 8
@@ -195,7 +197,7 @@ export function immuneToCardsView(g: GeneralView): boolean {
 /** 帷幕：黑色锦囊不能指定贾诩 */
 export function blockedByWeimu(g: GeneralView, card: Card): boolean {
     if (immuneToCardsView(g)) return true
-    return isBlackCard(card) && (knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_sp_weimu'))
+    return isBlackCard(card) && (knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_jie_weimu') || knowsSkill(g, 'jiaxu_sp_weimu'))
 }
 
 /** 空城：诸葛亮无手牌时不能被【杀】/【决斗】指定 */
@@ -263,6 +265,19 @@ export function pickDodge(state: GameState, index: number, allowed?: readonly st
     return undefined
 }
 
+/** 瑰杰（田丰）：挑两张最便宜的同色手牌当【闪】（没有每轮限次，只看有没有两张同色） */
+export function pickGuijiePair(g: GeneralView | undefined): Card[] | undefined {
+    if (!g?.alive || !knowsSkill(g, 'tianfeng_guijie')) return undefined
+    const usable = (c: Card) => !blockedByQianxiView(g, c)
+    const reds = g.hand.filter((c) => isRedCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
+    const blacks = g.hand.filter((c) => isBlackCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
+    const pairs = [reds, blacks]
+        .filter((arr) => arr.length >= 2)
+        .map((arr) => [arr[0], arr[1]])
+        .sort((a, b) => (keepValue(a[0]) + keepValue(a[1])) - (keepValue(b[0]) + keepValue(b[1])))
+    return pairs[0]
+}
+
 /** 义烈（周处）：挑两张最便宜的同色手牌，本轮该牌名还没用过时返回 */
 export function pickYiliePair(
     state: GameState,
@@ -270,7 +285,8 @@ export function pickYiliePair(
     name: string,
 ): Card[] | undefined {
     if (!g?.alive || !knowsSkill(g, 'zhouchu_yilie')) return undefined
-    const round = state.roundState?.roundNumber ?? 0
+    // 义烈的每轮限次以 roundSerial 为基准（实现侧同口径）
+    const round = state.roundSerial ?? 0
     if (g.yilieRound === round && (g.yilieNames ?? []).includes(name)) return undefined
     const usable = (c: Card) => !blockedByQianxiView(g, c)
     const reds = g.hand.filter((c) => isRedCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
@@ -291,6 +307,8 @@ export function pickYiliePair(
 export function pickSlash(state: GameState, index: number): string | undefined {
     const g = state.generals[index]
     if (!g) return undefined
+    // 穆穆（孙鲁育）②：本阶段不能使用或打出【杀】，任何转化出口一并封死
+    if (g.mumuNoSlashPhase) return undefined
     // 黠慧（董白）：带标记的黑牌在体力值减少前不能打出（含龙胆/武圣这些转化出口）
     const unusable = (c: Card) => blockedByQianxiView(g, c) || xiahuiLocksCard(g, c)
     const slash = g.hand.find((c) => isSlash(c) && !unusable(c))
@@ -304,6 +322,40 @@ export function pickSlash(state: GameState, index: number): string | undefined {
             .filter((c) => isRedCard(c) && keepValue(c) <= 70 && !unusable(c))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (red) return red.id
+    }
+    // SP关羽【武圣】：任意一张手牌都可当【杀】打出（不限颜色）
+    if (knowsSkill(g, 'guanyu_sp_wusheng')) {
+        const anyCard = [...g.hand]
+            .filter((c) => !unusable(c))
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (anyCard) return anyCard.id
+    }
+    // 龙魂（神赵云）：♦牌当火【杀】打出
+    if (knowsSkill(g, 'zhaoyun_shen_longhun')) {
+        const diamond = [...g.hand]
+            .filter((c) => c.suit === CardSuit.DIAMOND && !unusable(c))
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (diamond) return diamond.id
+    }
+    // 无谋（神吕布）：普通锦囊牌只能当【杀】使用或打出
+    if (knowsSkill(g, 'lvbu_shen_wumou')) {
+        const trick = [...g.hand]
+            .filter((c) => c.category === CardCategory.TRICK && c.trickType !== TrickType.DELAYED && !unusable(c))
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (trick) return trick.id
+    }
+    // 威临（谋关羽）：本回合目标角色同色手牌视为【杀】
+    if (g.weilinColor) {
+        const sameColor = [...g.hand]
+            .filter((c) => c.suit !== CardSuit.NONE
+                && (g.weilinColor === 'red') === isRedCard(c) && !unusable(c))
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (sameColor) return sameColor.id
+    }
+    // 竭勇（界关平）：手里仅剩一张红色牌时可当【杀】打出
+    if (knowsSkill(g, 'guanping_jie_jieyong')) {
+        const reds = g.hand.filter((c) => isRedCard(c) && !unusable(c))
+        if (reds.length === 1) return reds[0].id
     }
     return undefined
 }
@@ -440,7 +492,7 @@ export function bestSaveMethod(
     if (knowsSkill(asker, 'chengpu_chunlao')) {
         const chunPile = asker.generalPile?.length ?? 0
         const chunCost = knowsSkill(asker, 'chengpu_jie_chunlao')
-            ? Math.max(1, asker.chunlaoWineRound === (state.roundState?.roundNumber ?? 0)
+            ? Math.max(1, asker.chunlaoWineRound === (state.roundSerial ?? 0)
                 ? (asker.chunlaoWineCount ?? 0) : 0)
             : 1
         if (chunPile >= chunCost) methods.push({ action: 'chunlao', label: '醇醪', cost: 8 + chunCost * 8 })

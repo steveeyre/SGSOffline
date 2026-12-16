@@ -129,7 +129,7 @@ interface ZhongyanZuDeps {
     isUsableAsAttack: (general: GeneralInstance, card: Card) => boolean
     /** 观骨：普通锦囊的合法目标下标 */
     trickTargetIndices: (state: GameState, general: GeneralInstance, name: TrickCardName) => number[]
-    /** 观骨：【借刀杀人】的持刀者候选 */
+    /** 观骨：【借刀】的持刀者候选 */
     borrowHolders: (state: GameState, general: GeneralInstance) => number[]
     /** 观骨：无需选择目标的群体锦囊 */
     aoeTricks: TrickCardName[]
@@ -513,7 +513,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_holder`, ((st
     }
     state.pendingResponseQueue.shift()
     deps.askChooseTarget(state, general, `${GUANGU}_use`, '观骨',
-        '选择【借刀杀人】中被攻击的角色', victims,
+        '选择【借刀】中被攻击的角色', victims,
         { ...restore, zhongyan_zu_guangu_useCardId: card.id, zhongyan_zu_guangu_holderIndex: holderIdx })
     return
 }) as ResponseHandler)

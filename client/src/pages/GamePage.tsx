@@ -72,7 +72,7 @@ function tacticTip(label: string): string {
     return TACTICS.find(t => t.label === label)?.desc ?? label
 }
 
-/** 只需要一名目标、且目标唯一时可以自动选中的牌（借刀杀人是两段目标，不在此列） */
+/** 只需要一名目标、且目标唯一时可以自动选中的牌（借刀是两段目标，不在此列） */
 const SINGLE_TARGET_CARD_NAMES: string[] = [
     BasicCardName.ATTACK, BasicCardName.FIRE_SLASH, BasicCardName.THUNDER_SLASH,
     TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DUEL,
@@ -938,7 +938,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         clearSelection()
     }
 
-    // 帷幕（SP贾诩）：黑色非锦囊牌当【借刀杀人】使用
+    // 帷幕（SP贾诩）：黑色非锦囊牌当【借刀】使用
     function handleWeimuUse() {
         if (!selectedCard) return
         const targets = selectedTargets.filter(i => i !== activeGeneralIndex && generals[i]?.alive)

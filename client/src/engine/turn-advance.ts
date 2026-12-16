@@ -29,6 +29,7 @@ import { runTurnStart } from './turn-start-phase'
 import { resolveNishouSwaps } from './turn-discard-phase'
 import { maybeLvbosheQingjunTurnEnd } from './game-actions/lvboshe-skills'
 import { maybeShensuTurnEnd } from './game-actions/xiahouyuan-sp-skills'
+import { consumeFangquanDraw, maybeDongzhaoYingjia } from './game-actions/dongzhao-skills'
 import { bumpLandlordRound, nextLandlordSeat } from '../modes/FightTheLandlord/landlord-turn'
 import { bumpPairRound, nextPairSeat } from '../modes/HappyPair/pair-turn'
 import { bumpRogueRound, nextRogueSeat } from '../modes/Roguelike/rogue-turn'
@@ -271,6 +272,8 @@ export function advanceAfterTurn(state: GameState): void {
     // 请君（吕伯奢）：额外回合结束时移去所有“伏兵”，未于该回合受到伤害的“设伏”角色
     // 各视为对其使用一张【杀】；有【杀】要结算时先停在这里，队列清空后会再进本函数
     if (maybeLvbosheQingjunTurnEnd(state)) return
+    // 迎驾（董昭）：一名角色的回合结束后，本回合用过至少两张同名锦囊牌则可令一名角色执行额外回合
+    if (maybeDongzhaoYingjia(state)) return
     resumeAdvanceAfterTurn(state)
 }
 
@@ -310,11 +313,15 @@ export function resumeAdvanceAfterTurn(state: GameState): void {
         const extra = state.generals[extraIdx]
         if (extra?.alive) {
             addLog(state, `【${getGeneralName(extra)}】因【${state.fangquanLabel ?? '放权'}】执行一个额外回合`)
+            // 迎驾：额外回合开始时其先摸两张牌
+            consumeFangquanDraw(state, extra)
             state.fangquanLabel = undefined
             state.activeGeneralIndex = extraIdx
             runTurnStart(state)
             return
         }
+        // 额外回合的角色已阵亡：迎驾的摸牌一并作废，防止漏给下一个额外回合
+        state.fangquanDraw = undefined
     }
 
     // 塔防：沿用 roguelike 的既有特判，但座次改由速度接管

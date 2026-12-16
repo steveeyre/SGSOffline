@@ -7,9 +7,10 @@ import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { type PendingContext } from '../../pending-context'
 import { continueFromPrepPhase, finishTurn } from '../../turn-manager'
-import { KINGDOM_NAMES, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, expAliveIdx, hasCardInArea, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
+import { KINGDOM_NAMES, cardCategoryLabel, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, expAliveIdx, hasCardInArea, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
 import { removeCardFromHandOrEquip, dealDamage } from '../damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from '../pick-card-ask'
+import { expTakeAreaCard } from '../skill-primitives'
 import { markCardStateBaseline } from '../responses/shared'
 import { BasicCardName, CardCategory, CardSuit, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { cardNameLength } from '../../card-name-length'
@@ -165,6 +166,32 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         const owner = state.generals[ctx.manchong_yuce_ownerIndex as number]
         const category = ctx.manchong_yuce_category as string
+        // 第一阶段：满宠本人决定是否发动
+        if (ctx.manchong_yuce_stage === 'owner') {
+            if (action !== 'confirm' || !owner) return
+            const attackerIndex = ctx.manchong_yuce_attackerIndex as number
+            const attacker = state.generals[attackerIndex]
+            if (!attacker?.alive) return
+            addLog(state, `【${getGeneralName(owner)}】发动【御策】`)
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: attackerIndex,
+                context: {
+                    skillId: 'manchong_yuce',
+                    skillName: '御策',
+                    description: `弃置一张${cardCategoryLabel(category)}以外的牌，或令【${getGeneralName(owner)}】回复1点体力`,
+                    options: [
+                        { action: 'discard', label: '弃置一张不同类别的牌' },
+                        { action: 'heal', label: `令【${getGeneralName(owner)}】回复1点体力` },
+                    ],
+                    manchong_yuce_ownerIndex: ctx.manchong_yuce_ownerIndex,
+                    manchong_yuce_category: category,
+                    manchong_yuce_stage: 'target',
+                },
+            })
+            return
+        }
+        if (action !== 'discard' && action !== 'heal') return
         const different = general.hand
             .filter(c => c.category !== category)
             .sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
@@ -282,17 +309,64 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_ACTIVATE_CONFIRM|lidian_ji_duanjin': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
+        const selfIdx = indexOfGeneral(state, general)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const duanjinCandidates = (ctx.lidian_ji_duanjin_candidateIndices as number[]) ?? []
-        const duanjinVictim = duanjinCandidates
-            .map(i => state.generals[i])
-            .find(g => g?.alive && hasCardInArea(g))
-        if (!duanjinVictim) return
-        const duanjinCard = lowValueCard(duanjinVictim)
-        if (!duanjinCard) return
-        removeCardFromHandOrEquip(state, duanjinVictim, duanjinCard.id)
-        addLog(state, `【${getGeneralName(general)}】【断津】弃置【${getGeneralName(duanjinVictim)}】的${cardFullName(duanjinCard)}`)
+        const duanjinCandidates = ((ctx.lidian_ji_duanjin_candidateIndices as number[]) ?? [])
+            .filter(i => state.generals[i]?.alive && hasCardInArea(state.generals[i]))
+        if (duanjinCandidates.length === 0) return
+        // 文本是「你可以弃置一名…其他角色的一张牌」：弃谁、弃哪张都由发动者选。
+        // 以前这里直接取第一个候选 + lowValueCard，等于替玩家做了两个决定。
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_CHOOSE_TARGET,
+            targetGeneralIndex: selfIdx,
+            context: {
+                skillId: 'lidian_ji_duanjin', skillName: '断津',
+                description: '选择一名本回合使用过牌的角色，弃置其一张牌',
+                candidateIndices: duanjinCandidates,
+            },
+        })
+        return
+    },
+
+    'SKILL_CHOOSE_TARGET|lidian_ji_duanjin': (state, general, pending, data) => {
+        const chosenIdx = data.targetIndex as number | undefined
+        const action = data.action as string | undefined
+        const chosen = typeof chosenIdx === 'number' ? state.generals[chosenIdx] : undefined
+        state.pendingResponseQueue.shift()
+        if (action === 'decline' || !chosen?.alive) return
+        const ids = [
+            ...chosen.hand.map(c => c.id),
+            ...Object.values(chosen.equip).filter((c) => !!c).map(c => c!.id),
+        ]
+        if (ids.length === 0) return
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_PICK_CARD,
+            targetGeneralIndex: indexOfGeneral(state, general),
+            context: {
+                skillId: 'lidian_ji_duanjin', skillName: '断津',
+                description: `选择弃置【${getGeneralName(chosen)}】的一张牌`,
+                count: 1, mode: 'discard',
+                candidateCardIds: ids, areaOwnerIndex: chosenIdx,
+            },
+        })
+        return
+    },
+
+    'SKILL_PICK_CARD|lidian_ji_duanjin': (state, general, pending, data) => {
+        const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+        const ctx = pendingCtx(pending)
+        const owner = state.generals[(ctx.areaOwnerIndex as number) ?? -1]
+        state.pendingResponseQueue.shift()
+        if (ids.length === 0 || !owner) return
+        const inHand = owner.hand.find(c => c.id === ids[0])
+        const taken = inHand ?? expTakeAreaCard(state, owner, ids[0])
+        if (!taken) return
+        if (inHand) {
+            owner.hand.splice(owner.hand.indexOf(inHand), 1)
+            state.discard.push(inHand)
+        }
+        addLog(state, `【${getGeneralName(general)}】【断津】弃置【${getGeneralName(owner)}】的${cardFullName(taken)}`)
         return
     },
 
@@ -490,13 +564,62 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         const qiejianVictim = state.generals[qiejianTargetIdx]
-        const victimCard = qiejianVictim?.alive ? lowValueCard(qiejianVictim) : undefined
-        const ownCard = lowValueCard(general)
-        const card = victimCard ?? ownCard
-        const holder = victimCard ? qiejianVictim : general
-        if (!card) return
-        removeCardFromHandOrEquip(state, holder, card.id)
-        addLog(state, `【${getGeneralName(general)}】【切谏】弃置【${getGeneralName(holder)}】的${cardFullName(card)}`)
+        // 文本是「弃置你或其场上一张牌」：弃谁、弃哪张都由屈晃决定，
+        // 旧实现直接 lowValueCard 替他挑了一张
+        const qiejianHolders = [indexOfGeneral(state, general), qiejianTargetIdx]
+            .filter((i, k, arr) => arr.indexOf(i) === k)
+            .filter(i => state.generals[i]?.alive && hasCardInArea(state.generals[i]))
+        if (qiejianHolders.length === 0) return
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_CHOOSE_TARGET,
+            targetGeneralIndex: indexOfGeneral(state, general),
+            context: {
+                skillId: 'quhuang_qiejian_holder', skillName: '切谏',
+                description: '选择从谁那里弃置一张牌',
+                candidateIndices: qiejianHolders,
+                quhuang_qiejian_targetIndex: qiejianTargetIdx,
+            },
+        })
+        return
+    },
+
+    'SKILL_CHOOSE_TARGET|quhuang_qiejian_holder': (state, general, pending, data) => {
+        const idx = data.targetIndex as number | undefined
+        state.pendingResponseQueue.shift()
+        const holder = typeof idx === 'number' ? state.generals[idx] : undefined
+        if (!holder?.alive) return
+        const ids = [
+            ...holder.hand.map(c => c.id),
+            ...Object.values(holder.equip).filter((c) => !!c).map(c => c!.id),
+        ]
+        if (ids.length === 0) return
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_PICK_CARD,
+            targetGeneralIndex: indexOfGeneral(state, general),
+            context: {
+                skillId: 'quhuang_qiejian_pick', skillName: '切谏',
+                description: `弃置【${getGeneralName(holder)}】的一张牌`,
+                count: 1, mode: 'discard',
+                candidateCardIds: ids, areaOwnerIndex: idx,
+            },
+        })
+        return
+    },
+
+    'SKILL_PICK_CARD|quhuang_qiejian_pick': (state, general, pending, data) => {
+        const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+        const ctx = pendingCtx(pending)
+        const holder = state.generals[(ctx.areaOwnerIndex as number) ?? -1]
+        state.pendingResponseQueue.shift()
+        if (ids.length === 0 || !holder) return
+        const inHand = holder.hand.find(c => c.id === ids[0])
+        const taken = inHand ?? expTakeAreaCard(state, holder, ids[0])
+        if (!taken) return
+        if (inHand) {
+            holder.hand.splice(holder.hand.indexOf(inHand), 1)
+            state.discard.push(inHand)
+        }
+        addLog(state, `【${getGeneralName(general)}】【切谏】弃置【${getGeneralName(holder)}】的${cardFullName(taken)}`)
         return
     },
 

@@ -37,7 +37,8 @@ import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type
 import { registerCardLostHook } from './card-loss-hooks'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerHpChangeHook, findCardAnywhere, hasSkill, indexOfGeneral } from './base'
-import { askChooseTarget, askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
+import { detachCardFromHandOrEquip } from './base'
+import { askChooseTarget, askSkill, drawForGeneral } from './damage'
 
 export const SHENJUN = 'xunshu_zu_shenjun'
 export const BALONG = 'xunshu_zu_balong'
@@ -101,7 +102,7 @@ const CARD_NAME_LABEL: Partial<Record<string, string>> = {
     [TrickCardName.HARVEST]: '五谷丰登',
     [TrickCardName.FIRE_ATTACK]: '火攻',
     [TrickCardName.IRON_CHAIN]: '铁索连环',
-    [TrickCardName.BORROW_SWORD]: '借刀杀人',
+    [TrickCardName.BORROW_SWORD]: '借刀',
 }
 
 const labelOfName = (name: string) => CARD_NAME_LABEL[name] ?? name
@@ -174,7 +175,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${SHENJUN}_use`, ((s
     if (marks.length === 0) return
     const paid: Card[] = []
     for (const id of marks) {
-        const removed = removeCardFromHandOrEquip(state, general, id)
+        const removed = detachCardFromHandOrEquip(state, general, id)
         if ('error' in removed) continue
         paid.push(removed)
     }
@@ -336,10 +337,10 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, DUNJI, ((state, general, pen
     if (di >= 0) {
         used = state.discard.splice(di, 1)[0]
     } else {
-        const removed = removeCardFromHandOrEquip(state, owner, cardId)
+        const removed = detachCardFromHandOrEquip(state, owner, cardId)
         if ('error' in removed) {
             for (const g of state.generals) {
-                const found = removeCardFromHandOrEquip(state, g, cardId)
+                const found = detachCardFromHandOrEquip(state, g, cardId)
                 if (!('error' in found)) { used = found; break }
             }
         } else {

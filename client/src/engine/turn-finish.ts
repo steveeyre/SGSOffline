@@ -37,6 +37,7 @@ import { maybeWangchenGaobian } from './game-actions/wangchen-zu-skills'
 import { chengongSpMangfuTurnEnd } from './game-actions/chengong-sp-skills'
 import { expireDelayedPindians } from './game-actions/delayed-pindian'
 import { maybeWenqinHuiqi } from './game-actions/wenqin-skills'
+import { maybeRuanjiYonghuaiEnd } from './game-actions/ruanji-skills'
 import { returnPojunCards } from './game-actions/xusheng-skills'
 import { duduanAtTurnEnd } from './turn-duduan'
 import { maybeShuomengPhaseEnd } from './shuomeng'
@@ -297,24 +298,6 @@ export function finishTurnTail(state: GameState): void {
             })
         }
 
-        // 魂姿（界孙策）：觉醒回合的结束阶段，选择摸两张牌或回复1点体力
-        if (general.hunziEndChoice) {
-            general.hunziEndChoice = false
-            state.pendingResponseQueue.push({
-                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: state.generals.indexOf(general),
-                context: {
-                    skillId: 'sunce_hunzi_end',
-                    skillName: '魂姿',
-                    description: '选择一项：摸两张牌 或 回复1点体力',
-                    options: [
-                        { action: 'draw', label: '摸两张牌' },
-                        { action: 'recover', label: '回复1点体力' },
-                    ],
-                },
-            })
-        }
-
         // 观星（界诸葛亮）：准备阶段将所有牌置于牌堆底后，结束阶段可再次观星
         if (general.guanxingEndAgain) {
             general.guanxingEndAgain = false
@@ -502,7 +485,9 @@ export function finishTurnTail(state: GameState): void {
         // 博图（界吕蒙）：本回合置入弃牌堆的牌包含四种花色时，可执行一个额外回合
         if (hasSkillById(general, 'lvmeng_jie_botu')
             && !general.skillsUsedThisTurn.includes('lvmeng_jie_botu')) {
-            const botuRound = state.roundState?.roundNumber ?? 0
+            // 「每轮限X次」的轮 = roundSerial（每名存活角色各行动一次 +1）。
+            // 不能用 roundState.roundNumber：那是行动单元大回合编号，粒度不同、涨得更快。
+            const botuRound = state.roundSerial ?? 0
             const botuUsed = general.botuRound === botuRound ? (general.botuUses ?? 0) : 0
             const botuLimit = Math.min(3, state.generals.filter((g) => g.alive).length)
             const botuBase = new Set(general.discardBaseline ?? [])
@@ -512,9 +497,8 @@ export function finishTurnTail(state: GameState): void {
                 && botuSuits.has(CardSuit.SPADE) && botuSuits.has(CardSuit.HEART)
                 && botuSuits.has(CardSuit.CLUB) && botuSuits.has(CardSuit.DIAMOND)
             if (botuReady) {
-                general.skillsUsedThisTurn.push('lvmeng_jie_botu')
-                general.botuRound = botuRound
-                general.botuUses = botuUsed + 1
+                // 次数与「本回合已用」只在确认发动时入账（见 confirmLvmengJieBotu），
+                // 点「不发动」不得消耗本轮次数（否则放弃也会吞掉一次）。
                 state.pendingResponseQueue.push({
                     type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                     targetGeneralIndex: state.generals.indexOf(general),
@@ -570,6 +554,8 @@ export function finishTurnMeta(state: GameState): void {
     returnPojunCards(state)
     // 彗企（文钦）：一名角色的回合结束时觉醒并获得额外回合
     maybeWenqinHuiqi(state)
+    // 咏怀（阮籍）：仅成为过一张牌的目标的回合结束时，可视为使用一张牌名字数和为 5 的牌
+    if (maybeRuanjiYonghuaiEnd(state)) return
     advanceAfterTurn(state)
 }
 

@@ -81,8 +81,14 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
+        // 「弃置一张牌」手牌与装备区都能支付，结算层走的是 removeCardFromHandOrEquip
+        const gwCandidates = [
+            ...general.hand.map(c => c.id),
+            ...Object.values(general.equip).filter((c) => !!c).map(c => c!.id),
+        ]
         askPickCard(state, general, 'panjun_guanwei', '观微', '弃置一张牌', {
-            count: 1, mode: 'discard', extra: { panjun_guanwei_targetIndex: ctx.panjun_guanwei_targetIndex },
+            count: 1, mode: 'discard', candidateCardIds: gwCandidates,
+            extra: { panjun_guanwei_targetIndex: ctx.panjun_guanwei_targetIndex },
         })
         return
     },
@@ -396,7 +402,6 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|mazhong_fuman_use': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const action = data.action as string | undefined
-        const owner = state.generals[ctx.mazhong_fuman_ownerIndex as number]
         const card = general.hand.find(c => c.id === ctx.mazhong_fuman_cardId)
         const targetIdx = data.targetIndex as number | undefined
         const wantUse = action !== 'decline' && !!card
@@ -407,15 +412,11 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             return { error: '目标无效' }
         }
         state.pendingResponseQueue.shift()
-        const rewardOwner = () => {
-            if (!owner?.alive) return
-            const drawn = drawForGeneral(state, owner, 1)
-            owner.hand.push(...drawn)
-            addLog(state, `【${getGeneralName(owner)}】【抚蛮】摸${drawn.length}张牌`)
-        }
+        // 收益只挂在「其使用此【杀】结算结束后」：放弃使用 / 用不出来都没有这段结算，
+        // 所以这里不摸牌；摸牌分别在「造成伤害（摸2）」与「被【闪】抵消（摸1）」两处结算。
         if (!wantUse) {
             addLog(state, `【${getGeneralName(general)}】【抚蛮】放弃使用【杀】`)
-            rewardOwner()
+            general.fumanDamageOwner = undefined
             return
         }
         const removed = removeCardFromHandOrEquip(state, general, card!.id)
@@ -433,10 +434,8 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             if (backIdx >= 0) state.discard.splice(backIdx, 1)
             general.hand.push(removed as Card)
             addLog(state, `【${getGeneralName(general)}】【抚蛮】无法使用【杀】（${result.error}）`)
-            rewardOwner()
             return
         }
-        rewardOwner()
         return
     },
 

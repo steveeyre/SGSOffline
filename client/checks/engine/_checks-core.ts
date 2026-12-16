@@ -241,8 +241,8 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
             check('狭援补回失去的护甲', xyAlly.armorPoints === 2, xyAlly.armorPoints)
             check('狭援弃置两张手牌', xiayuanOwner.hand.length === handBefore - 2,
                 `${handBefore} -> ${xiayuanOwner.hand.length}`)
-            check('狭援记录本轮已发动', xiayuanOwner.xiayuanRound === y.roundState?.roundNumber,
-                `${xiayuanOwner.xiayuanRound}/${y.roundState?.roundNumber}`)
+            check('狭援记录本轮已发动', xiayuanOwner.xiayuanRound === (y.roundSerial ?? 0),
+                `${xiayuanOwner.xiayuanRound}/${y.roundSerial ?? 0}`)
         }
     }
 
@@ -906,7 +906,8 @@ console.log('[通用状态位：护甲/手牌上限/翻面]')
     bt4.activePlayerFaction = Faction.WARM
     bt4.turnPhase = TurnPhase.TURN_END
     botumeng4.discardBaseline = []
-    botumeng4.botuRound = bt4.roundState?.roundNumber
+    // 博图的每轮限次按 roundSerial 记账（roundNumber 是行动单元大回合，粒度不同）
+    botumeng4.botuRound = bt4.roundSerial ?? 0
     botumeng4.botuUses = 3
     bt4.discard = [
         card('bt4-1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
@@ -1277,7 +1278,7 @@ console.log('[骁果]')
 
 console.log('[出杀次数：只约束当前回合角色自己的出牌阶段]')
 {
-    // 借刀杀人：被要求出杀的武将不在自己的出牌阶段，这一刀既不占额度，也不该被额度挡住
+    // 借刀：被要求出杀的武将不在自己的出牌阶段，这一刀既不占额度，也不该被额度挡住
     const state = build(['zhangfei', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3310)
     const active = state.generals[3]
     const holder = state.generals[0]
@@ -1293,16 +1294,16 @@ console.log('[出杀次数：只约束当前回合角色自己的出牌阶段]')
     ]
     state.activeGeneralIndex = 3
     const borrow = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'bd1', targetIndices: [0, 1] } as any)
-    check('借刀杀人可以使用', !(borrow && 'error' in borrow), borrow)
+    check('借刀可以使用', !(borrow && 'error' in borrow), borrow)
     // 无懈可击窗口：无人响应后进入持刀者的出杀询问
     negateWindowTimeout(state)
     const ask = state.pendingResponseQueue.find((p: any) => p.type === ResponseType.BORROW_SWORD_RESPONSE)
-    check('借刀杀人询问持刀者出杀', !!ask, queue(state))
+    check('借刀询问持刀者出杀', !!ask, queue(state))
     if (ask) {
         state.pendingResponseQueue = [ask]
         handleRespond(state, AI_PLAYER_ID, { cardId: 'sl1' } as any)
-        check('借刀杀人出的杀不占出牌阶段额度', state.attackUsedThisTurn === 0, state.attackUsedThisTurn)
-        check('借刀杀人的杀照常进入闪响应',
+        check('借刀出的杀不占出牌阶段额度', state.attackUsedThisTurn === 0, state.attackUsedThisTurn)
+        check('借刀的杀照常进入闪响应',
             state.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE), queue(state))
         state.pendingResponseQueue = []
         const used = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'sl2', targetIndices: [2] } as any)
@@ -1338,10 +1339,22 @@ console.log('[界董卓：酒色（手牌 / 女性装备区）、横征（摸牌
         { equipSlot: EquipSlot.WEAPON })
     female.equip.weapon = bow
     dz2.hand = []
+    // 枭姬要摸两张，牌堆不能是空的
+    jf.deck = [
+        card('dz-deck-1', BasicCardName.ATTACK, CardSuit.SPADE, 2),
+        card('dz-deck-2', BasicCardName.DODGE, CardSuit.HEART, 6),
+    ]
     const useEquipWine = handleUseSkill(jf, HUMAN_PLAYER_ID, { skillId: 'dongzhuo_jiuse', cardIds: [bow.id] } as any)
     check('酒色：女性角色装备区的牌当【酒】', !(useEquipWine && 'error' in useEquipWine), useEquipWine)
     check('酒色：这张装备已离开她的装备区', !female.equip.weapon && dz2.wineDrunk === true,
         `weapon=${female.equip.weapon} drunk=${dz2.wineDrunk}`)
+    // 口径：失去装备区里的牌 → 枭姬照常触发
+    check('酒色：被取牌的女性角色照常触发【枭姬】', !!findPending(jf, 'sunshangxiang_xiaoji'), queue(jf))
+    // 口径：这张牌直接当【酒】用掉，没有「装备区里的牌进入弃牌堆」这一步 → 泥首不触发，
+    // 弃牌堆里也只应该有一份（当【酒】结算留下的那份），dboule 入堆会变两份
+    check('酒色：取牌时不先入弃牌堆（不触发【泥首】）',
+        jf.discard.filter((c: any) => c.id === bow.id).length === 1,
+        jf.discard.map((c: any) => c.id).join(','))
 
     // 横征：没有手牌 → 摸牌阶段先询问；确认后逐人取一张（每段一张，直到把人都问完）
     const jz = build(['dongzhuo', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3703)
@@ -1374,6 +1387,28 @@ console.log('[界董卓：酒色（手牌 / 女性装备区）、横征（摸牌
     check('崩坏：不是全场最低体力时询问', !!bhAsk, queue(jb))
     check('崩坏：测试武将没有旧酒池的失效标记', (dz4 as any).banghuaiDisabledTurn === undefined,
         (dz4 as any).banghuaiDisabledTurn)
+
+    // 横征口径①：「区域」含判定区 —— 只有判定区有牌的角色同样算可拿目标
+    // 横征口径②：取哪一张由董卓自己选（询问落在董卓身上，不转给目标）
+    const jg = build(['dongzhuo', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3705)
+    const dz5 = jg.generals[3]
+    dz5.hand = []
+    jg.generals.forEach((g: any, i: number) => { if (i !== 3) g.hand = [] })
+    jg.generals[0].judgeZone = [card('dz-judge-1', BasicCardName.ATTACK, CardSuit.SPADE, 9)]
+    jg.turnPhase = TurnPhase.JUDGE
+    runDrawPhase(jg, dz5, false, false)
+    check('横征：对手只剩判定区有牌时照样可发动', !!findPending(jg, 'dongzhuo_hengzheng'), queue(jg))
+    handleRespond(jg, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const judgePick = findPending(jg, 'dongzhuo_hengzheng_pick')
+    check('横征：逐人询问的响应者是董卓（由董卓选）',
+        !!judgePick && judgePick.targetGeneralIndex === 3, judgePick && judgePick.targetGeneralIndex)
+    check('横征：只剩判定区有牌的人也进询问',
+        pendingCtx(judgePick)?.dongzhuo_hengzheng_targetIndex === 0,
+        pendingCtx(judgePick)?.dongzhuo_hengzheng_targetIndex)
+    handleRespond(jg, HUMAN_PLAYER_ID, { cardId: 'dz-judge-1' } as any)
+    check('横征：判定区的牌被拿走并进董卓手牌',
+        jg.generals[0].judgeZone.length === 0 && dz5.hand.some((c: any) => c.id === 'dz-judge-1'),
+        `judge=${jg.generals[0].judgeZone.length} hand=${dz5.hand.map((c: any) => c.id).join(',')}`)
 }
 
 console.log('[受伤后收尾锚点：狂骨 / 智迟 各自仍生效]')
@@ -1541,8 +1576,16 @@ console.log('[伤害后段锚点：抚蛮 / 御策 / 辟田 / 穿屋]')
     check('御策：测试武将持有御策', generalHasSkill(mc, 'manchong_yuce'), mc.generalId)
     mc.hand = [card('yuce-h0', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
     dealDamage(u1, u1.generals[0], mc, 1)
+    const yuceOwnerAsk = u1.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'manchong_yuce') as any
+    check('御策：受伤后先询问满宠本人是否发动',
+        !!yuceOwnerAsk && yuceOwnerAsk.targetGeneralIndex === 3
+        && pendingCtx(yuceOwnerAsk).manchong_yuce_ownerIndex === 3, queue(u1))
+    if (yuceOwnerAsk) {
+        u1.pendingResponseQueue = [yuceOwnerAsk]
+        handleRespond(u1, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    }
     const yuceAsk = u1.pendingResponseQueue.find((p: any) => pendingCtx(p).skillId === 'manchong_yuce') as any
-    check('御策：受伤后询问伤害来源弃不同类别牌或令其回血',
+    check('御策：满宠确认后询问伤害来源弃不同类别牌或令其回血',
         !!yuceAsk && yuceAsk.targetGeneralIndex === 0
         && pendingCtx(yuceAsk).manchong_yuce_ownerIndex === 3, queue(u1))
 
@@ -1577,8 +1620,8 @@ console.log('[伤害后段锚点：抚蛮 / 御策 / 辟田 / 穿屋]')
     const fmHandBefore = fmOwner.hand.length
     mz.fumanDamageOwner = 5
     dealDamage(f1, mz, f1.generals[4], 1, undefined, { fromSlash: true })
-    check('抚蛮：【杀】造成伤害后标记持有者额外摸 1 张并清空标记',
-        fmOwner.hand.length === fmHandBefore + 1 && mz.fumanDamageOwner === undefined,
+    check('抚蛮：【杀】造成伤害后持有者摸 2 张并清空标记',
+        fmOwner.hand.length === fmHandBefore + 2 && mz.fumanDamageOwner === undefined,
         `hand=${fmHandBefore}->${fmOwner.hand.length} owner=${mz.fumanDamageOwner}`)
 }
 

@@ -43,6 +43,7 @@
 | 模式 | [mode-point-pick.md](design/mode-point-pick.md) | 点将（斗地主 / 欢乐成双） |
 | 验证 | [test-selfplay.md](design/test-selfplay.md) | 自对弈验证口径（三层验证、失误分类、回归节奏）；实验流水见 log |
 | 验证 | [test-decision-ab.md](design/test-decision-ab.md) | 决策 A/B：单决策配对比较（同一局面只换根动作，秒级产错手清单）与它的局限 |
+| 验证 | [test-skill-rule-baseline.md](design/test-skill-rule-baseline.md) | 技能规则口径库与变更联动：权威文本→条款表→断言三层、各份棘轮基线、改文本/改代码的固定动作 |
 | 验证 | [test-draft-audit.md](design/test-draft-audit.md) | 抓将决策审计：区分度 / 单项翻转率 / 标签口径后悔值，量「选将差在哪」 |
 
 ## log/ — 变更记录与实施日志

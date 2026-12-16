@@ -349,6 +349,18 @@ export function discardKeepScore(
 }
 
 /** 弃牌阶段的修正量（供回归检查） */
+/** 把一组牌映射成 id，并保证同一个 id 只出现一次 */
+function distinctCardIds(cards: Card[]): string[] {
+    const out: string[] = []
+    const seen = new Set<string>()
+    for (const card of cards) {
+        if (seen.has(card.id)) continue
+        seen.add(card.id)
+        out.push(card.id)
+    }
+    return out
+}
+
 /** 弃牌阶段：优先弃价值最低的牌 */
 function lowestValueCards(hand: Card[], count: number): string[] {
     // 支付类（贯石斧、流离、救主……）与弃牌阶段用的是同一条路径，但两者的目标不同：
@@ -359,12 +371,13 @@ function lowestValueCards(hand: Card[], count: number): string[] {
         const picked = payCostList(hand, ctx, count)
         const plain = [...hand].sort((a, b) => keepValue(a) - keepValue(b)).slice(0, count)
         if (picked.some((c, i) => c.id !== plain[i]?.id)) noteExperiment('pay_intent')
-        return picked.map((c) => c.id)
+        // 交出去的 id 必须互不相同：引擎按「张数 + 每张可移除」校验，
+        // [x, x] 这种负载会被整条拒绝，技能白扔一次（悲歌梅花那两个张的教训）。
+        return distinctCardIds(picked)
     }
-    return [...hand]
+    return distinctCardIds([...hand]
         .sort((a, b) => keepValue(a) - keepValue(b))
-        .slice(0, count)
-        .map((c) => c.id)
+        .slice(0, count))
 }
 
 /** 手牌 + 已装备牌里价值最低的若干张（救主 / 贯石斧 / 流离等的代价） */
@@ -376,12 +389,11 @@ function lowestValueCardsWithEquip(g: GeneralView | undefined, count: number, ex
         const picked = payCostList(pool, ctx, count, g, excludeIds)
         const plain = [...pool].sort((a, b) => keepValue(a, g) - keepValue(b, g)).slice(0, count)
         if (picked.some((c, i) => c.id !== plain[i]?.id)) noteExperiment('pay_intent')
-        return picked.map((c) => c.id)
+        return distinctCardIds(picked)
     }
-    return pool
+    return distinctCardIds(pool
         .sort((a, b) => keepValue(a, g) - keepValue(b, g))
-        .slice(0, count)
-        .map((c) => c.id)
+        .slice(0, count))
 }
 
 /** 已装备的牌 */
@@ -444,7 +456,7 @@ export const SKILL_SCORE: Record<string, number> = {
     zhouyu_fanjian: 14, daqiao_guose: 14, daqiao_liuli: 16, sunshangxiang_jieyin: 10,
     sunshangxiang_xiaoji: 10, sunjian_yinghun: 12, xiaoqiao_tianxiang: 16, xiaoqiao_hongyan: 6,
     sunce_jiang: 10, sunce_jie_jiang: 10, sunce_hunzi: 6, sunce_jie_hunzi: 6, zhugejin_jie_mingzhe: 8, zhugejin_huanshi: 8, zhugejin_jie_hongyuan: 8,
-    zhugejin_mingzhe: 8, zhugejin_hongyuan: 10, simayi_jing_guicai: 14, simayi_jing_jiaozhao: 16, simayi_jing_cangqi: 20, xuhuang_duanliang: 12,
+    zhugejin_mingzhe: 8, zhugejin_hongyuan: 10, simayi_jing_guicai: 14, simayi_jing_jiaozhao: 16, simayi_jing_cangqi: 20, xuhuang_duanliang: 12, yujin_sp_lixing: 12,
     // 群
     huatuo_jijiu: 12, huatuo_qingnang: 14, lvbu_wushuang: 20, diaochan_lijian: 14,
     diaochan_biyue: 8, pangde_mashu: 10, pangde_jianchu: 14, jiaxu_wansha: 8,
@@ -570,7 +582,7 @@ export const SKILL_SCORE: Record<string, number> = {
     // 偕举（文钦）：令本回合成为过牌目标的角色依次视为使用【杀】
     wenqin_xieju: 20,
     // 疑城 / 破军（徐盛）：替己方补牌换装、把目标的牌压上武将牌
-    xusheng_yicheng: 14, xusheng_pojun: 16,
+    xusheng_pojun: 16,
     xingganning_sheque: 15,
     // 奋剑（夏侯荣）：令自己本回合受到的伤害+1，换成一张视为使用的【决斗】/【桃】
     xiahourong_fenjian: 14,
@@ -641,6 +653,21 @@ export const SKILL_SCORE: Record<string, number> = {
     zhangfei_tishen: 14, taishici_tianyi: 14, jiangwei_mou_ranji: 14, duyu_sanchen: 14,
     wenyang_zhuifeng: 14, liuchen_zhanjue: 14, zhurong_changbiao: 14, menghuo_sp_manwang: 14,
     daqiao_mou_guose: 14, zhanghe_xing_zhilue: 14, caomao_juetao: 14, caoren_mou_jushou: 14,
+    // 第三十批（乱斗池新增六将）：按本表口径给分，锁定技也要给（不报价但始终生效）
+    tianfeng_guijie: 10, yujin_sp_tansheng: 10, liuqi_tunjiang: 10,
+    tianfeng_gangjian: 12, caozhen_zhendi: 12, liuqi_wenji: 12, wuyi_pibu: 12,
+    weiyan_shi_yinzhan: 14, caozhen_mingfa: 14,
+    weiyan_shi_zhuangshi: 16, weiyan_shi_guli: 16, wuyi_shibian: 16,
+    // 董昭：妙略发【瞒天过海】并可在受伤后补牌 / 按牌名取牌，迎驾给一个额外回合
+    dongzhao_miaolue: 12, dongzhao_yingjia: 16,
+    // 管辂：稽疑每轮花一张牌换一次「目标 × 效果」的组合使用，观象让空手牌也能拼点
+    guanlu_jiyi: 14, guanlu_guanxiang: 10,
+    // SP邓艾：军屯以本回合失去的牌换取后续摸牌数成长，上限随触发增厚，6 体力耐打
+    dengai_sp_juntun: 12,
+    // 刘繇：野破把牌当【桃】/【杀】并在条件仍成立时重铸换直伤；狭局让上一名用桃/伤害牌的角色摸弃、关系不变则结束回合用弃牌堆的牌
+    liuyao_yepo: 14, liuyao_xiaju: 12,
+    // 阮籍：同醉翻面蹭他人仅指定自己的牌；咏怀把本回合唯一成为目标的牌改写成牌名字数和为5的虚拟牌
+    ruanji_tongzui: 12, ruanji_yonghuai: 14,
     // 16：三牌以上差 / 团队级或不可响应（利诱式换牌、额外回合、封锁闪桃酒）
     xushao_pingjian: 16, lusu_jie_dimeng: 16, wangyun_zu_mingjie: 16, zhangliao_shan_zhengbing: 16,
     yangzhong_zu_kudu: 16, lusu_jing_dingzhou: 16, pangtong_niepan: 16, caomao_sp_juejin: 16,
@@ -1147,6 +1174,13 @@ export function aiRespond(state: GameState, playerId: string = AI_PLAYER_ID): bo
         }
     }
     const respondKey = respondKeyOf(pending.type, payload)
+    // 轨迹候选与实际响应共用同一份 payload。补丁或保牌策略改写最终选择后，
+    // 选中项仍以出口值为准；未选中的明确 decline 也可独立重放。
+    for (const candidate of traceCandidates) {
+        if (candidate.act) continue
+        if (candidate.key === respondKey) candidate.act = { payload: { ...payload } }
+        else if (candidate.key.endsWith(':decline')) candidate.act = { payload: { action: 'decline' } }
+    }
     endDecision(dc, 'respond', respondKey, [], {
         pendingType: pending.type,
         action: payload.action ?? null,
@@ -1267,14 +1301,17 @@ function maybeRolloutCardResponse(
         new Set(knownHand(state, index).map((c) => c.id)))
     const seedBase = (getRandomCursor() ^ 0x9e3779b9) >>> 0
     const searchStarted = Date.now()
+    const useBelief = experimentOn(faction, 'belief_respond')
+    if (useBelief) noteExperiment('belief_respond')
     const cardValue = sampleMedian(
-        (seed) => rolloutRespond(state, playerId, payload, knownIds, seed, { plies: RESPOND_SEARCH_PLIES }),
+        (seed) => rolloutRespond(state, playerId, payload, knownIds, seed,
+            { plies: RESPOND_SEARCH_PLIES, belief: useBelief }),
         seedBase,
         RESPOND_SEARCH_SAMPLES,
     )
     const declineValue = sampleMedian(
         (seed) => rolloutRespond(state, playerId, { action: 'decline' }, knownIds, seed,
-            { plies: RESPOND_SEARCH_PLIES }),
+            { plies: RESPOND_SEARCH_PLIES, belief: useBelief }),
         seedBase,
         RESPOND_SEARCH_SAMPLES,
     )
@@ -1393,15 +1430,17 @@ function maybeRolloutNegate(
         new Set(knownHand(state, index).map((c) => c.id)))
     const seedBase = (getRandomCursor() ^ 0x9e3779b9) >>> 0
     const searchStarted = Date.now()
+    const useBelief = experimentOn(faction, 'belief_respond')
+    if (useBelief) noteExperiment('belief_respond')
     const playValue = sampleMedian(
         (seed) => rolloutNegate(state, playerId, payload, knownIds, seed,
-            { plies: RESPOND_SEARCH_PLIES }),
+            { plies: RESPOND_SEARCH_PLIES, belief: useBelief }),
         seedBase,
         RESPOND_SEARCH_SAMPLES,
     )
     const passValue = sampleMedian(
         (seed) => rolloutNegate(state, playerId, { generalIndex: payload.generalIndex }, knownIds, seed,
-            { plies: RESPOND_SEARCH_PLIES }),
+            { plies: RESPOND_SEARCH_PLIES, belief: useBelief }),
         seedBase,
         RESPOND_SEARCH_SAMPLES,
     )
@@ -1460,15 +1499,17 @@ function maybeRolloutPeachSave(
         new Set(knownHand(state, index).map((c) => c.id)))
     const seedBase = (getRandomCursor() ^ 0x9e3779b9) >>> 0
     const searchStarted = Date.now()
+    const useBelief = experimentOn(faction, 'belief_respond')
+    if (useBelief) noteExperiment('belief_respond')
     const saveValue = sampleMedian(
         (seed) => rolloutRespond(state, playerId, payload, knownIds, seed,
-            { plies: RESPOND_SEARCH_PLIES }),
+            { plies: RESPOND_SEARCH_PLIES, belief: useBelief }),
         seedBase,
         RESPOND_SEARCH_SAMPLES,
     )
     const passValue = sampleMedian(
         (seed) => rolloutRespond(state, playerId, { action: 'decline' }, knownIds, seed,
-            { plies: RESPOND_SEARCH_PLIES }),
+            { plies: RESPOND_SEARCH_PLIES, belief: useBelief }),
         seedBase,
         RESPOND_SEARCH_SAMPLES,
     )
@@ -1642,6 +1683,7 @@ const OPTION_LABELS: Record<string, string> = {
     equip_armor: '装备防具',
     equip_plus_horse: '装备+1马',
     equip_minus_horse: '装备-1马',
+    equip_treasure: '装备宝物',
     huomo_peach: '使用【桃】（火攻后）',
 }
 
@@ -1714,7 +1756,8 @@ export function optionKeyOfCard(
         if (card.equipSlot === EquipSlot.WEAPON) return 'equip_weapon'
         if (card.equipSlot === EquipSlot.ARMOR) return 'equip_armor'
         if (card.equipSlot === EquipSlot.PLUS_HORSE) return 'equip_plus_horse'
-        return 'equip_minus_horse'
+        if (card.equipSlot === EquipSlot.MINUS_HORSE) return 'equip_minus_horse'
+        return 'equip_treasure'
     }
     return card.name
 }

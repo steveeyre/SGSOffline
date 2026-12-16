@@ -10,6 +10,7 @@ import { checkGameOver } from './game-state'
 import { takeDiscardTrace, takePlayTrace, takeSkillTrace, type DiscardTrace, type PlayTrace, type RespondTrace, type SkillTrace } from './local-ai'
 import { resumeStalledTurn } from './turn-manager'
 import { runSelfPlayStep, type SelfPlayStepOptions } from './selfplay-step'
+import { assertStateInvariants } from './invariant-monitor'
 
 /** 双方都打不动对方（如只剩对藤甲无解的主帅）时按平局收场，避免 60000 步空转 */
 export const MAX_SELFPLAY_ROUNDS = 200
@@ -121,6 +122,8 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
                 turnPhase,
             }),
         })
+        // 开发/检查构建的运行时 invariant 监控（SGS_INVARIANT_MONITOR=1 时开启；关闭时零开销）
+        assertStateInvariants(state, { seed, step: steps })
         const skill = takeSkillTrace() ?? undefined
         if (step.outcome === 'stuck') {
             // 模式已自行判定胜负时，卡死只说明无行动可做，不算失败

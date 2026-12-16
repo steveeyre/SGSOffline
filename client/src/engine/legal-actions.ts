@@ -70,6 +70,7 @@ const OTHER_TARGET_TRICKS = new Set<string>([
     TrickCardName.SHUIYAN,
     TrickCardName.CHENHUO,
     TrickCardName.TUIXIN,
+    TrickCardName.MANTIAN_GUOHAI,
 ])
 
 /**
@@ -177,7 +178,7 @@ function targetAllowed(state: GameState, active: GeneralInstance, card: Card, in
 
 /** 供候选层复用：「这张牌能否指定该角色」的全部静态限制。
  *  流转（刘巴）这类「只作用于锦囊目标」的限制登记在 `trickTarget` stage，
- *  与 `targetAllowed` 分开，避免顺带改掉借刀杀人的双目标语义。 */
+ *  与 `targetAllowed` 分开，避免顺带改掉借刀的双目标语义。 */
 export function trickTargetAllowed(
     state: GameState,
     active: GeneralInstance,
@@ -188,7 +189,7 @@ export function trickTargetAllowed(
         && runLegalTargetGuards('trickTarget', state, active, card, index)
 }
 
-/** 借刀杀人的双目标校验：持刀者 + 被杀者。
+/** 借刀的双目标校验：持刀者 + 被杀者。
  *  结算层要求第一名有武器、第二名在其攻击范围内，且两者都要能成为这张牌的目标；
  *  帷幕把黑牌当借刀用时传原牌即可（结算层也是 spread 原牌后改牌名）。 */
 export function borrowSwordPairOk(
@@ -377,7 +378,7 @@ function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card):
     }
     if (ENGINE_TARGET_TRICKS.has(card.name)) return { usable: true, targets: [] }
 
-    // 借刀杀人是双目标锦囊：候选里只报「持刀者」（第一目标），被杀者由 AI/玩家自己再挑。
+    // 借刀是双目标锦囊：候选里只报「持刀者」（第一目标），被杀者由 AI/玩家自己再挑。
     // 没有这一支时它会落到文末的「未列入的锦囊」兜底（targets 为空），
     // 候选层就完全看不到目标合法性。
     if (card.name === TrickCardName.BORROW_SWORD) {
@@ -424,6 +425,8 @@ function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card):
                     return state.generals[i].hand.length - (paid ? 1 : 0) > 0
                 }
                 if (card.name === TrickCardName.TUIXIN) return hasArea(state.generals[i])
+                // 瞒天过海：目标须「区域内有牌」（手牌 / 装备 / 判定区都算，与结算同一口径）
+                if (card.name === TrickCardName.MANTIAN_GUOHAI) return hasArea(state.generals[i])
                 return true
             })
         if (targets.length > 0) return { usable: true, targets }
@@ -431,6 +434,7 @@ function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card):
             : card.name === TrickCardName.CHENHUO ? '没有手牌的角色'
                 : card.name === TrickCardName.FIRE_ATTACK ? '没有有手牌的角色'
                     : card.name === TrickCardName.TUIXIN ? '距离 1 以内没有区域里有牌的角色'
+                        : card.name === TrickCardName.MANTIAN_GUOHAI ? '没有区域里有牌的其他角色'
                         : near ? '距离 1 以内没有可选目标' : '没有可选目标'
         return { usable: false, targets: [], reason }
     }
@@ -444,7 +448,7 @@ function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card):
  *
  * 从弃牌堆取出、或用技能造出的虚拟牌，也要按「从手里打出」的口径算次数、距离与
  * 目标是否合法（【杀】的额度、【火攻】目标须有手牌、帷幕/空城/智迟不能指定…）。
- * 单目标技能给不全目标的牌（借刀杀人要两名目标、延时锦囊另有判定区限制）直接判不可用，
+ * 单目标技能给不全目标的牌（借刀要两名目标、延时锦囊另有判定区限制）直接判不可用，
  * 免得报出必定被引擎拒绝的候选。
  */
 export function quoteVirtualUse(
@@ -493,7 +497,8 @@ export function skillUseInfo(
     if (!knowable && !acquired) return { usable: true }
     const blocked = skillBlockedReason(active, skillId, {
         turnSerial: state.turnSerial,
-        roundNumber: state.roundState?.roundNumber ?? 0,
+        // 技能里的「每轮」统一用 roundSerial（roundNumber 是行动单元大回合编号）
+        roundNumber: state.roundSerial ?? 0,
         state,
         phaseKey: currentPhaseKey(state),
     })

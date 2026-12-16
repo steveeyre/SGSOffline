@@ -34,6 +34,8 @@ import { maybeXingzuoStart } from './game-actions/ruanyu-skills'
 import { maybeYuxiZhibi } from './game-actions/treasures'
 import { isWithinDistanceOne } from './game-actions/base'
 import { maybeRestoreDuorui } from './game-actions/huanjie-skills'
+import { maybeCaozhenZhendi } from './game-actions/caozhen-skills'
+import { maybeWeiyanZhuangshi } from './game-actions/weiyan-shi-skills'
 
 /** 独锋废除装备栏的顺序（武器/防具/+马/-马/宝物） */
 export const DUFENG_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE] as const
@@ -156,6 +158,10 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     // 夺锐（神张辽）：被废除的装备栏在「你的下个出牌阶段开始」恢复。
     // 钩子必须落在放权/神速这两个跳过判定之后：跳过的回合没有出牌阶段，不该恢复。
     if (hasSkillById(general, 'zhangliao_shen_duorui')) maybeRestoreDuorui(state, general)
+    // 镇敌（曹真）：出牌阶段开始时，可令一名角色摸一张牌并封其出牌
+    maybeCaozhenZhendi(state, general, 'phase')
+    // 壮誓（势魏延）：出牌阶段开始时，弃牌/失体力换取本阶段的额度
+    maybeWeiyanZhuangshi(state, general)
     // 善断（周处）：出牌阶段开始时分配攻击范围与【杀】次数上限
     if (maybeShanduanPhase(state, general, 'action')) return
     // 诱进（谋陆逊）：出牌阶段开始时，可与一名角色拼点

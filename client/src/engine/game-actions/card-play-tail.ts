@@ -37,7 +37,7 @@ import { maybeTriggerLeiji } from './judge'
 import './dodge-response'
 import './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
-import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeWangguanMiaoyanResolve, maybeZhujunCuipo } from './wangyun-zu-skills'
+import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeZhujunCuipo } from './wangyun-zu-skills'
 import { maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu } from './huanjie-skills'
 import { maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui } from './liujinliupei-skills'
 import { applyPindiChain, maybeCaoyingLingrenUse, noteYanyuSlashLost } from './caoying-skills'
@@ -51,7 +51,6 @@ import { maybeCongfeng, maybeDinganNameUsed } from './xunyu-zu-luxun-skills'
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
 import './delayed-pindian-start'
-import { maybeXushengPojun, maybeXushengYicheng } from './xusheng-skills'
 import { guanyuSpSlashFree, maybeGuanyuSpWushengResolved } from './guanyu-sp-skills'
 import { maybeFuzhenResolved } from './wenyang-sp-skills'
 import { huanshiWineBlocked, maybeJiezhuResolved, noteHuanshiSlash } from './zhuji-skills'
@@ -104,7 +103,8 @@ export function runZhendanSkill(
     cardIds: string[],
     targets: GeneralInstance[],
 ): { error: string } | void {
-    const zdRoundNow = state.roundState?.roundNumber ?? 0
+    // 镇胆的两条记录都是「本轮」语义：轮 = roundSerial，不能用行动单元大回合 roundNumber
+    const zdRoundNow = state.roundSerial ?? 0
     const zdBlocked = skillBlockedReason(general, 'zhaoyun_shan_zhendan', { roundNumber: zdRoundNow })
     if (zdBlocked) return { error: zdBlocked }
     if (cardIds.length !== 1) return { error: '请选择一张非基本手牌' }
@@ -227,7 +227,7 @@ export function runZhanJueSkill(
 ): { error: string } | void {
     const blocked = skillBlockedReason(general, 'liuchen_zhanjue', {
         turnSerial: state.turnSerial,
-        roundNumber: state.roundState?.roundNumber ?? 0,
+        roundNumber: state.roundSerial ?? 0,
         state,
     })
     if (blocked) return { error: blocked }
@@ -273,7 +273,7 @@ export function runDuwuSkill(
 ): { error: string } | void {
     const blocked = skillBlockedReason(general, 'zhugeke_duwu', {
         turnSerial: state.turnSerial,
-        roundNumber: state.roundState?.roundNumber ?? 0,
+        roundNumber: state.roundSerial ?? 0,
         state,
     })
     if (blocked) return { error: blocked }
@@ -1028,7 +1028,7 @@ export function useCaseJianyongQiaoshuo(a: SkillUseCaseArgs): { error: string } 
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     const qsBlocked = skillBlockedReason(general, 'jianyong_qiaoshuo', {
-        turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0, state,
+        turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0, state,
     })
     if (qsBlocked) return { error: qsBlocked }
     const qsErr = checkOncePerTurn('jianyong_qiaoshuo'); if (qsErr) return qsErr
@@ -1074,6 +1074,9 @@ export function useCaseBulianshiAnxu(a: SkillUseCaseArgs): { error: string } | v
             description: `展示一张牌交给【${getGeneralName(axTarget)}】`,
             count: 1,
             exactCount: true,
+            // 文本没有「可以」：获得牌之后「展示一张并交给手牌较少者」是强制的，
+            // 不给放弃按钮，否则玩家能把两张牌都留下
+            mandatory: true,
             candidateCardIds: gained.map((c) => c.id),
             bulianshi_anxu_receiverIndex: state.generals.indexOf(axTarget),
         },
@@ -1139,7 +1142,11 @@ export function useCaseDongzhuoJiuse(a: SkillUseCaseArgs): { error: string } | v
 }
 
 /**
- * 酒色（界董卓）：从女性角色装备区取一张牌当【酒】（取走时照常触发【小计】/【逆收】）。
+ * 酒色（界董卓）：从女性角色装备区取一张牌当【酒】。
+ *
+ * 口径（2026-12-14 定）：取走时照常触发【枭姬】（「失去装备区里的一张牌」），
+ * 但**不**触发【泥首】—— 这张牌是直接当【酒】用掉的，没有「装备区里的牌进入弃牌堆」
+ * 这一步，所以走 `expTakeAreaCard(..., discardIt=false)`。
  * 返回的牌已离开装备区、尚未进弃牌堆 —— 由当【酒】的结算把它推进去。
  */
 function takeFemaleEquipForJiuse(state: GameState, user: GeneralInstance, cardId: string | undefined, name: string): Card | undefined {
@@ -1996,6 +2003,10 @@ export function jieyongLastRed(general: GeneralInstance, card: Card): boolean {
 
 /** 八卦阵判定：装备八卦阵，或卧龙诸葛无防具时的【八阵】 */
 export function isCardUsableAsAttack(general: GeneralInstance, card: Card): boolean {
+    // 穆穆（孙鲁育）②：本阶段不能使用**或打出**【杀】。
+    // 「使用」由 legal-actions / card-use 拦，「打出」全走本函数（响应南蛮、决斗等），
+    // 所以这道闸门必须放这里，否则文本里的「打出」等于没实现。
+    if (general.mumuNoSlashPhase) return false
     if (card.name === BasicCardName.ATTACK || card.name === BasicCardName.FIRE_SLASH || card.name === BasicCardName.THUNDER_SLASH) return true
     // 技能登记过的「当【杀】使用」转化，在响应侧同样是「当【杀】打出」
     // （斗阵阴面 / 武圣 / 龙胆 / 无谋等，转化本身由技能包登记在 legal-gates）
@@ -2003,6 +2014,10 @@ export function isCardUsableAsAttack(general: GeneralInstance, card: Card): bool
     if (hasSkill(general, 'zhaoyun_longdan') && card.name === BasicCardName.DODGE) return true
     if ((hasSkill(general, 'guanyu_wusheng') || hasSkill(general, 'guanyu_jie_wusheng'))
         && (card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND)) return true
+    // 龙魂（神赵云）：♦牌可当火【杀】使用或打出
+    if (hasSkill(general, 'zhaoyun_shen_longhun') && card.suit === CardSuit.DIAMOND) return true
+    // SP关羽【武圣】：任意一张手牌都可当【杀】使用或打出
+    if (hasSkill(general, 'guanyu_sp_wusheng')) return true
     // 威临（谋关羽）：目标角色本回合同色手牌视为【杀】
     if (general.weilinColor
         && (general.weilinColor === 'red') === (card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND)) return true
@@ -2088,7 +2103,7 @@ export function triggerJianzheng(
         askSkill(state, qm, 'qinmi_jianzheng', '谏征',
             '将一张手牌置于牌堆顶，取消此【杀】的所有目标'
             + (blackSlash ? '' : '，然后你成为此【杀】的目标'),
-            { qinmi_jianzheng_attackerIndex: state.generals.indexOf(attacker), attackCardId: card.id, attackCard: card }, false)
+            { qinmi_jianzheng_attackerIndex: state.generals.indexOf(attacker), attackCardId: card.id, attackCard: card }, true)
         addLog(state, `【${getGeneralName(qm)}】可发动【谏征】`)
     }
 }
@@ -2352,6 +2367,10 @@ function maybeTongxieFollowup(state: GameState, card: Card): void {
     const candidates = seatOrderFrom(state, active, marked)
         .filter(g => virtualSlashTargetIndices(state, g).includes(targetIdx))
         .filter(g => g.hand.some(c => isCardUsableAsAttack(g, c)))
+        // 同协①只说「无距离限制」，不说「不计次数」：若该角色正是当前回合角色，出杀次数用完就不能再跟进
+        .filter(g => !(state.turnPhase === TurnPhase.ACTION
+            && state.activeGeneralIndex === indexOfGeneral(state, g))
+            || (state.attackUsedThisTurn ?? 0) < slashQuota(state, g))
         .map(g => state.generals.indexOf(g))
     if (candidates.length === 0) return
     addLog(state, `【${getGeneralName(user)}】的【杀】结算结束，其他“协”角色可依次跟进`)
@@ -2385,6 +2404,9 @@ export function queueNextTongxieSlash(state: GameState, ctx: TongxieSlashQueue):
         if (!g?.alive || !target?.alive || !tongxieMarkActive(state, g)) continue
         if (!virtualSlashTargetIndices(state, g).includes(targetIdx)) continue
         if (!g.hand.some(c => isCardUsableAsAttack(g, c))) continue
+        const tgQuotaApplies = state.turnPhase === TurnPhase.ACTION
+            && state.activeGeneralIndex === indexOfGeneral(state, g)
+        if (tgQuotaApplies && (state.attackUsedThisTurn ?? 0) >= slashQuota(state, g)) continue
         state.pendingResponseQueue.push({
             type: ResponseType.BORROW_SWORD_RESPONSE,
             targetGeneralIndex: i,

@@ -73,7 +73,11 @@ const HAS_SKILL_OUTSIDE_BASELINE = new Map<string, number>([
     ['engine/game-actions/damage-triggers.ts', 46],
     // card-play 在闪系列 / 谋系列那一批里被顶到 93（+4）：张辽神追袭、关平界龙吟、曹冲SP仁心、
     // 界关平的竭勇都还在 dispatchCardUse 里写「如果某武将有某技能」。父荫那一处已抽到
-    // `target-predicates.ts`（fuyinVoidsCard），所以这里是 93 而不是 94。
+    // `target-predicates.ts`（fuyinVoidsCard）。
+    // 后续：毌丘俭征荣改成伤害牌统一判定、董昭两段式改走 dongzhao-skills，掉到 91，基线随之收紧。
+    // 2026-12-15 又回到 93：星图（裴秀）的 `peixiu_xingtu`（按点数记录）、观微（潘濬）的
+    // `panjun_guanwei`（判定区有牌才询问）两处仍写在使用牌的 dispatchCardUse 里。
+    // 两者都是「选目标前的拦截」，收口要走 card-used-hooks 的 pre-target 锚点，待那一批改写时再降。
     ['engine/game-actions/card-play.ts', 93],
     ['engine/game-actions/skill-resolve.ts', 36],
     ['engine/game-actions/index.ts', 0],
@@ -103,15 +107,21 @@ const PACK_VALUE_IMPORT_ALLOWED = new Map<string, number>([
     // 振鞘（刘备闪）、飏驹（马超闪）、筑围（陆康闪）在 dispatchCardUse 里直接 `from './xxx-skills'`。
     // 真正的收口是给 `card-used-hooks` 的签名补上 targets、再加一个「选目标前」的拦截锚点，
     // 让这些包自己注册；那批包当时正被并行改写，先按当前值冻结，之后只许往下调。
-    ['engine/game-actions/skill-core.ts', 9],
-    ['engine/game-actions/respond.ts', 7],
+    ['engine/game-actions/skill-core.ts', 10],
+    // 乱斗池「六将 + 董昭」那一批又顶高三条：respond +1（曹真【镇敌】的禁止使用判定）、
+    // card-play +1（吴懿【识变】/ 势魏延【壮誓】的用牌拦截）、card-play-tricks +1（董昭【迎驾】
+    // 的同名锦囊记账，需要拿到「刚使用的这张锦囊」本身）。三条都是值依赖，不是副作用导入，
+    // 收口要走 card-used-hooks 补 targets + 选目标前的拦截锚点，与上面那一批同一条路。
+    // 2026-12-16：SP邓艾【军屯】再顶两条——skill-core +1（syncCardState 里跑失去牌快照累计）、
+    // respond +1（本回合封牌的打出侧判定，与镇敌同构）。
+    ['engine/game-actions/respond.ts', 9],
     ['engine/game-actions/respond-tail.ts', 8],
     ['engine/game-actions/respond-target-pick.ts', 5],
     ['engine/game-actions/respond-skill-activate.ts', 5],
-    ['engine/game-actions/respond-confirm-cases.ts', 39],
-    ['engine/game-actions/card-play.ts', 30],
-    ['engine/game-actions/card-play-tricks.ts', 18],
-    ['engine/game-actions/card-play-tail.ts', 19],
+    ['engine/game-actions/respond-confirm-cases.ts', 38],
+    ['engine/game-actions/card-play.ts', 31],
+    ['engine/game-actions/card-play-tricks.ts', 19],
+    ['engine/game-actions/card-play-tail.ts', 18],
 ])
 
 const files: string[] = []

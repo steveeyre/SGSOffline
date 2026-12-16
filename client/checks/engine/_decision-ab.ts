@@ -10,6 +10,8 @@
  *   npm run ab:decision -- --seed=2007 --step=88 --pool=brawl --worlds=8 --plies=8
  *   npm run ab:decision -- --batch=.batch/points.json --json
  *   npm run ab:decision -- --scan --from=2000 --count=10 --top=6 --json
+ *   npm run ab:decision -- --rank-audit --mode=pair --from=9100 --count=1 --worlds=16 --plies=24 --json
+ *   npm run ab:decision -- --rank-audit --mode=ddz --ddz-side=farmers --out=.batch/x.json
  *
  * 三种入口：
  * - 单点：`--seed` + `--step`，重放到该步后比较；
@@ -21,7 +23,7 @@
  * 用它筛出可疑决策点，再用真对局复核。不要把它当成比竞技场更权威的结论。
  */
 import { Faction, GamePhase, type GameState } from 'sgsoffline-shared'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 // 副作用导入：ai-sim 的依赖（aiAct / handleUseCard / keepValue…）由 local-ai 注入，
 // 少了这一行推演会在第一次落子时抛「deps 未初始化」。
 import '../../src/engine/local-ai'
@@ -37,10 +39,14 @@ import { takeRejectedActions } from '../../src/engine/game-actions'
 import { getGeneralPool, type GeneralPoolVersion } from '../../src/engine/generals'
 import { applyPointGenerals, createLocalMatch } from '../../src/engine/local-match'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
-import { runSelfPlayLoop } from '../../src/engine/selfplay-loop'
+import { runSelfPlayLoop, type SelfPlayDecision } from '../../src/engine/selfplay-loop'
+import { runPairSelfPlay } from '../../src/modes/HappyPair/selfplay-pair'
+import { runDdzSelfPlay } from '../../src/modes/FightTheLandlord/selfplay-ddz'
+import type { LandlordSide } from '../../src/modes/FightTheLandlord/landlord-match'
 import type { PlayTrace } from '../../src/engine/local-ai-play'
 
 const POOLS: GeneralPoolVersion[] = ['classic2013', 'balance', 'balance_ext', 'brawl']
+type AuditMode = 'classic' | 'pair' | 'ddz'
 /** 判定「明显更好」的门槛：世界级配对胜率，而不是分差——分差量纲随局面变，胜率不随 */
 const MIN_PAIR_WIN_RATE = 0.7
 const MIN_WORLDS = 6
@@ -87,6 +93,7 @@ interface AbReport {
     seed: number
     step: number
     pool: string
+    gameMode: AuditMode
     fast: boolean
     worlds: number
     plies: number
@@ -103,6 +110,8 @@ interface AbReport {
 
 interface Options {
     pool: GeneralPoolVersion
+    mode: AuditMode
+    ddzSide: LandlordSide
     faction: Faction
     pointGenerals: string[]
     pointSide: 'warm' | 'cool' | 'both'
@@ -117,7 +126,7 @@ interface Options {
 }
 
 const emptyReport = (seed: number, step: number, options: Options): AbReport => ({
-    schema: 1, seed, step, pool: options.pool, fast: options.fast,
+    schema: 1, seed, step, pool: options.pool, gameMode: options.mode, fast: options.fast,
     worlds: options.worlds, plies: options.plies, skipped: null,
     activeIndex: -1, activeFaction: null, chosen: null, best: null,
     verdict: 'inconclusive', gap: null, candidates: [],
@@ -428,38 +437,46 @@ function rankAuditGame(
     let before: GameState | null = null
     let points = 0
     let audited = 0
-    runSelfPlayGame(seed, options.faction, {
-        poolVersion: options.pool,
-        setup: options.pointGenerals.length > 0
-            ? (state) => {
-                const outcome = applyPointGenerals(state, options.pointGenerals, options.pointSide)
-                if (outcome && 'error' in outcome) throw new Error(outcome.error)
-            }
-            : undefined,
-        onSnapshot: (state) => { before = cloneGameState(state) },
-        onDecision: (decision) => {
-            if (!decision.play) return
-            const snapshot = before
-            before = null
-            if (!snapshot) return
-            // 规则层自相矛盾的点归 --scan，两把尺子不重叠，否则翻盘率会被同一批点重复计
-            if (ruleDisagreement(decision.play)) return
-            const chosen = decision.play.candidates.find((candidate) => candidate.chosen === true)
-            if (!chosen?.act) return
-            points += 1
-            if (points % sampleEvery !== 0) return
-            audited += 1
-            const report = measure(snapshot, decision.play, seed, decision.step, options)
-            reports.push(report)
-            // 按轮次分层：残局里双方分数都趋同于终局值（dump 里常见 median=10000），
-            // 这时「推演冠军」只反映「谁先打完」，不是牌序错误。不分开就会把残局噪声算进命中率。
-            const round = snapshot.roundState?.roundNumber ?? 0
-            const bucket = byRound.get(round) ?? { audited: 0, flips: 0 }
-            bucket.audited += 1
-            if (report.verdict === 'misplay') bucket.flips += 1
-            byRound.set(round, bucket)
-        },
-    })
+    const onSnapshot = (state: GameState) => { before = cloneGameState(state) }
+    const onDecision = (decision: SelfPlayDecision) => {
+        if (!decision.play) return
+        const snapshot = before
+        before = null
+        if (!snapshot) return
+        // 规则层自相矛盾的点归 --scan，两把尺子不重叠，否则翻盘率会被同一批点重复计
+        if (ruleDisagreement(decision.play)) return
+        const chosen = decision.play.candidates.find((candidate) => candidate.chosen === true)
+        if (!chosen?.act) return
+        points += 1
+        if (points % sampleEvery !== 0) return
+        audited += 1
+        const report = measure(snapshot, decision.play, seed, decision.step, options)
+        reports.push(report)
+        // 按轮次分层：残局里双方分数都趋同于终局值（dump 里常见 median=10000），
+        // 这时「推演冠军」只反映「谁先打完」，不是牌序错误。不分开就会把残局噪声算进命中率。
+        const round = snapshot.roundState?.roundNumber ?? 0
+        const bucket = byRound.get(round) ?? { audited: 0, flips: 0 }
+        bucket.audited += 1
+        if (report.verdict === 'misplay') bucket.flips += 1
+        byRound.set(round, bucket)
+    }
+    if (options.mode === 'pair') {
+        runPairSelfPlay(seed, options.faction, { poolVersion: options.pool, onSnapshot, onDecision })
+    } else if (options.mode === 'ddz') {
+        runDdzSelfPlay(options.ddzSide, seed, { poolVersion: options.pool, onSnapshot, onDecision })
+    } else {
+        runSelfPlayGame(seed, options.faction, {
+            poolVersion: options.pool,
+            setup: options.pointGenerals.length > 0
+                ? (state) => {
+                    const outcome = applyPointGenerals(state, options.pointGenerals, options.pointSide)
+                    if (outcome && 'error' in outcome) throw new Error(outcome.error)
+                }
+                : undefined,
+            onSnapshot,
+            onDecision,
+        })
+    }
     takeRejectedActions()
     return {
         points,
@@ -473,7 +490,7 @@ function rankAuditGame(
 function format(report: AbReport): string {
     if (report.skipped) return `seed=${report.seed} step=${report.step} 跳过：${report.skipped}`
     const lines: string[] = []
-    lines.push(`seed=${report.seed} step=${report.step} pool=${report.pool} `
+    lines.push(`seed=${report.seed} step=${report.step} mode=${report.gameMode} pool=${report.pool} `
         + `active=${report.activeIndex} faction=${report.activeFaction} `
         + `worlds=${report.worlds} plies=${report.plies} fast=${report.fast}`)
     lines.push(`chosen=${report.chosen} best=${report.best} verdict=${report.verdict}`
@@ -490,6 +507,16 @@ function format(report: AbReport): string {
 }
 
 // ── 入口 ──────────────────────────────────────────────────────
+const modeArg = readArg('mode') ?? 'classic'
+if (modeArg !== 'classic' && modeArg !== 'pair' && modeArg !== 'ddz') {
+    console.error('--mode 只能是 classic / pair / ddz')
+    process.exit(2)
+}
+const ddzSideArg = readArg('ddz-side') ?? 'landlord'
+if (ddzSideArg !== 'landlord' && ddzSideArg !== 'farmers') {
+    console.error('--ddz-side 只能是 landlord / farmers')
+    process.exit(2)
+}
 const poolArg = (readArg('pool') ?? 'brawl') as GeneralPoolVersion
 if (!POOLS.includes(poolArg)) {
     console.error(`未知武将池：${poolArg}（可选：${POOLS.join(' / ')}）`)
@@ -536,6 +563,8 @@ if (fast) {
 
 const options: Options = {
     pool: poolArg,
+    mode: modeArg as AuditMode,
+    ddzSide: ddzSideArg as LandlordSide,
     faction: (factionArg === 'warm' ? Faction.WARM : Faction.COOL),
     pointGenerals,
     pointSide: pointSideRaw as 'warm' | 'cool' | 'both',
@@ -563,6 +592,14 @@ const reports: AbReport[] = []
 const scan = hasFlag('scan')
 const legalGapMode = hasFlag('legal-gap')
 const rankAuditMode = hasFlag('rank-audit')
+if (options.mode !== 'classic' && !rankAuditMode) {
+    console.error('pair / ddz 当前只开放 --rank-audit；单点、scan 与 legal-gap 仍使用 classic')
+    process.exit(2)
+}
+if (options.mode !== 'classic' && options.pointGenerals.length > 0) {
+    console.error('pair / ddz 秩审计暂不支持 --generals 强制阵容')
+    process.exit(2)
+}
 // 秩审计的抽样统计：翻盘率要跟「测了多少点」一起看，单看个数会被抽样密度带跑
 const rankAudit = { points: 0, audited: 0, flips: 0 }
 const rankByRound = new Map<number, { audited: number; flips: number }>()
@@ -697,14 +734,24 @@ if (legalGapMode) {
     const auditRate = rankAudit.audited > 0 ? rankAudit.flips / rankAudit.audited : 0
     const rounds = Object.fromEntries([...rankByRound].sort((a, b) => a[0] - b[0]))
     if (json) {
-        process.stdout.write(`${JSON.stringify({
-            schema: 1, mode: 'rank-audit', elapsedMs, games: positiveInt('count', 10),
+        const payload = {
+            schema: 1, mode: 'rank-audit', gameMode: options.mode, pool: options.pool,
+            ddzSide: options.mode === 'ddz' ? options.ddzSide : undefined,
+            elapsedMs, games: positiveInt('count', 10),
             from: Number(readArg('from') ?? 2000), sampleEvery: positiveInt('rank-sample', 6),
             ...rankAudit, flipRate: auditRate, byRound: rounds,
             reports: ranked.concat(reports.filter((report) => report.verdict !== 'misplay')),
-        })}\n`)
+        }
+        // 报告动辄几十 KB，走 shell 重定向会被终端宽度折断；--out 让 Node 直接落盘。
+        const outPath = readArg('out')
+        if (outPath) {
+            writeFileSync(outPath, `${JSON.stringify(payload, null, 1)}\n`)
+            realLog(`已写入 ${outPath}：审计 ${rankAudit.audited} 个，翻盘 ${rankAudit.flips} 个\n`)
+        } else {
+            process.stdout.write(`${JSON.stringify(payload)}\n`)
+        }
     } else {
-        realLog(`秩审计 ${positiveInt('count', 10)} 局（${readArg('from') ?? 2000} 起）：`
+        realLog(`秩审计 ${positiveInt('count', 10)} 局（mode=${options.mode}，${readArg('from') ?? 2000} 起）：`
             + `规则层自洽的出牌决策 ${rankAudit.points} 个，`
             + `抽样审计 ${rankAudit.audited} 个（每 ${positiveInt('rank-sample', 6)} 个取 1），`
             + `其中推演翻盘 ${rankAudit.flips} 个（${(auditRate * 100).toFixed(0)}%），`

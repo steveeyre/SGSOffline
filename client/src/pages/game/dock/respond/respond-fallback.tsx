@@ -99,7 +99,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                 {hasWeijing && (
                     <button className="btn btn-skill"
                         disabled={rGeneral.weijingRound !== undefined
-                            && rGeneral.weijingRound === dock.gameState.roundState?.roundNumber}
+                            && rGeneral.weijingRound === (dock.gameState.roundSerial ?? 0)}
                         onClick={() => emit.respond({ action: 'weijing_dodge' })}>
                         卫境（视为使用闪）
                     </button>
@@ -181,6 +181,23 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                         </button>
                     )
                 })()}
+                {(() => {
+                    const hasGuijie = generalIdHasSkill(rGeneral?.generalId ?? '', 'tianfeng_guijie')
+                    if (!hasGuijie) return null
+                    const hand = rGeneral?.hand ?? []
+                    const sel = dock.selectedCardIds
+                        .map(id => hand.find(c => c.id === id))
+                        .filter((c): c is Card => !!c)
+                    const red = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
+                    const ready = sel.length === 2 && red(sel[0]) === red(sel[1])
+                    return (
+                        <button className="btn btn-skill" disabled={!ready}
+                            title="先选2张颜色相同的手牌：弃置后摸一张，视为打出【闪】"
+                            onClick={() => emit.respond({ action: 'guijie', cardIds: dock.selectedCardIds })}>
+                            瑰杰（弃2张同色牌摸1张当闪）
+                        </button>
+                    )
+                })()}
             </>
         )
     })()}
@@ -230,7 +247,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
             && dock.gameState.generals.some(g => g.alive && !g.chained)
         if (!wjSkill && !xwReady && !xfReady && !xzReady && !lsReady && !zyReady) return null
         const wjUsed = wjGen?.weijingRound !== undefined
-            && wjGen.weijingRound === dock.gameState.roundState?.roundNumber
+            && wjGen.weijingRound === (dock.gameState.roundSerial ?? 0)
         return (
             <>
                 {wjSkill && (

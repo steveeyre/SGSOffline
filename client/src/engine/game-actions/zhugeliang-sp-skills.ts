@@ -282,7 +282,7 @@ function cardNameOfTrick(trick: TrickCardName): string {
         [TrickCardName.ARROWS]: '【万箭齐发】',
         [TrickCardName.PEACH_GARDEN]: '【桃园结义】',
         [TrickCardName.HARVEST]: '【五谷丰登】',
-        [TrickCardName.BORROW_SWORD]: '【借刀杀人】',
+        [TrickCardName.BORROW_SWORD]: '【借刀】',
         [TrickCardName.FIRE_ATTACK]: '【火攻】',
         [TrickCardName.IRON_CHAIN]: '【铁索连环】',
     }
@@ -679,10 +679,12 @@ export function maybeYihunChoose(state: GameState): boolean {
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zuoci_jie_yihun_choose', ((state, general, _pending, data) => {
     state.pendingResponseQueue.shift()
     const action = String(data.action ?? '')
-    const suit = ([CardSuit.SPADE, CardSuit.HEART, CardSuit.CLUB, CardSuit.DIAMOND] as string[])
-        .includes(action) ? action as CardSuit : CardSuit.HEART
-    general.yihunSuit = suit
-    addLog(state, `【${getGeneralName(general)}】【役魂】指定花色${suitLabel(suit)}`)
+    // 文本是「你选择一种花色」：没选（decline / 其他）就不该落到默认花色上，
+    // 否则点"不发动"会被强行定成红桃并白拿一张红桃牌（_decline-probe 抓到）。
+    const suits = ([CardSuit.SPADE, CardSuit.HEART, CardSuit.CLUB, CardSuit.DIAMOND] as string[])
+    if (!suits.includes(action)) return
+    general.yihunSuit = action as CardSuit
+    addLog(state, `【${getGeneralName(general)}】【役魂】指定花色${suitLabel(action as CardSuit)}`)
     gainYihunCard(state, general, '游戏开始时')
 }) as ResponseHandler)
 
@@ -1209,9 +1211,9 @@ export function maybeHongyaDefer(
     targetIndices: number[],
 ): boolean {
     if (targets.length === 0) return false
-    const round = state.roundSerial ?? 0
+    const turn = state.turnSerial ?? 0
     const hasOwner = targets.some(t => t !== user && t.alive && hasSkill(t, HONGYA)
-        && t.hongyaRound !== round && t.hand.some(c => c.value > card.value))
+        && t.hongyaTurn !== turn && t.hand.some(c => c.value > card.value))
     if (!hasOwner) return false
     const use: HongyaUse = {
         playerId: user.playerId,
@@ -1227,15 +1229,15 @@ export function maybeHongyaDefer(
 
 /** 依次询问每一个符合条件的持有者；都问过（或没有）时返回 false */
 function askNextHongya(state: GameState, use: HongyaUse): boolean {
-    const round = state.roundSerial ?? 0
+    const turn = state.turnSerial ?? 0
     const user = state.generals.find(g => g.playerId === use.playerId)
     const owner = use.targetPositions
         .map(i => state.generals[i])
-        .find(t => !!t && t.alive && t !== user && t.hongyaRound !== round
+        .find(t => !!t && t.alive && t !== user && t.hongyaTurn !== turn
             && hasSkill(t, HONGYA) && t.hand.some(c => c.value > use.cardValue))
     if (!owner) return false
-    // 问过就记一次：放弃也算本轮已问过，同一轮不会重复打扰
-    owner.hongyaRound = round
+    // 问过就记一次：放弃也算本回合已问过，同一回合不会重复打扰
+    owner.hongyaTurn = turn
     const cands = owner.hand.filter(c => c.value > use.cardValue)
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,

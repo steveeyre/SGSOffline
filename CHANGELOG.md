@@ -11167,7 +11167,8 @@ CI 宽度按 1/√局数 收缩：要压到 ±3pp 约需 **1200 局**（快档 0
   两处都**只写不读**，不进决策路径。
 - **立刻抓到一个真错手**：12 局 ×150 步、71 次技能询问里，guojia_tiandu **询问 7 次、发动 0 次**。
   天妒文本「你的判定牌生效后，你可获得此牌」——纯收益、无代价，放弃等于白丢一张牌。
-  根因：espondSkillActivateConfirm 默认 decline，该技能没有分支，于是永远放弃。
+  根因：
+espondSkillActivateConfirm 默认 decline，该技能没有分支，于是永远放弃。
 - 修复：i-respond/skill-activate-confirm.ts 增加天妒族分支
   （guojia_tiandu / guojia_jie_tiandu / xizhicai_tiandu）一律 confirm。
 - 验证：同一批种子重跑，guojia_tiandu **4/4 = 100%**；其余技能发动率不变。
@@ -13807,12 +13808,5038 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 #### 修复
 
 - `generals.ts` 三技改成 `dongzhuo_jiuse` / `dongzhuo_hengzheng` / `dongzhuo_banghuai`，文本照抄规则原文；旧「酒池」「肉林」连同 `banghuaiDisabledTurn`、`wineUsableThisTurn` 的免限、肉林双闪判定一起删掉。
-- 酒色写在 `card-play-tail.ts` 的 `useCaseDongzhuoJiuse`：手牌走 `handleBasicCard`，女性角色装备区走 `expTakeAreaCard(..., discardIt=false)`（取走时照常触发【小计】/【逆收】）。
+- 酒色写在 `card-play-tail.ts` 的 `useCaseDongzhuoJiuse`：手牌走 `handleBasicCard`，女性角色装备区走 `expTakeAreaCard(..., discardIt=false)`。
 - 横征在新文件 `game-actions/dongzhuo-jie-skills.ts`：`askDongzhuoHengzheng` 挂在摸牌阶段「赈济」之后，确认后按 `SKILL_AREA_PICK` 逐人询问（手牌 → 装备区 → 判定区），全部问完才 `finishDrawPhaseTail`。
 - 界面：新增 `ResponseType.SKILL_AREA_PICK` 与 `dock/respond/respond-skill-area-pick.tsx`（手牌随机 / 四个装备槽 / 宝物 / 判定区按钮）；酒色用 `equipSelectFilterOf` 的 `viewingGender` 特判放行女性角色装备区。
 
+#### 口径（2026-12-14 用户裁定，三条都补了常驻断言）
+
+- 横征的「区域」**含判定区**：手牌 / 装备区 / 判定区三处都算候选，只有判定区有牌的角色也照样能被拿。
+- 取哪一张**由董卓自己选**，不转给目标；`SKILL_AREA_PICK` 询问的 `targetGeneralIndex` 挂在董卓身上。
+- 酒色取女性角色装备区后**触发【枭姬】**（「失去装备区里的一张牌」），**不触发【泥首】**（它的条件是牌「进入弃牌堆」）。实现上用 `discardIt=false`：牌离场即当【酒】用掉，没有入弃牌堆这一步。
+
 #### 验证
 
-- `node scripts/run-engine-checks.mjs checks/engine/_checks-core.ts` 新增 12 条：三技齐备、旧两技已下掉、手牌当【酒】离手并醉酒、女性装备区牌当【酒】且离开装备区、横征无手牌时询问、确认后逐人弹取牌、取到一张进手牌、崩坏非最低体力时询问、旧失效标记不存在。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-core.ts` 新增 16 条：三技齐备、旧两技已下掉、手牌当【酒】离手并醉酒、女性装备区牌当【酒】且离开装备区、取牌时照常触发【枭姬】、弃牌堆里该牌只有一份（表未先入堆，故不触发【泥首】）、横征无手牌时询问、确认后逐人弹取牌、取到一张进手牌、对面只剩判定区有牌也能发动并被拿走、询问响应者是董卓、崩坏非最低体力时询问、旧失效标记不存在。
 - 顺手修掉代理会话留下的真 bug：`takeFemaleEquipForJiuse` 里引用未定义的 `name`（女性装备区路径一点就 `ReferenceError`）。
 - 全量 161 项跑完，仅剩 `_images-check` / `_media-check` 的素材缺口红（5 件宝物牌面与音效），其余全绿。
+
+### 2026-12-14 F-423 基建：第六批条款补断（独断 / 别君 / 应援 / 明策 / 萦香），待补 5 → 0
+
+#### 修复前现象
+
+- 条款表最后 5 条「次数」全是别的维度上的限次，界面按钮与文本档都碰不到：
+  独断按**阶段计划**限（`duduanPlan.order`）、别君按**阶段 + 交牌者**限（`biejunPhaseKeys`）、应援按**牌名**限（`yingyuanNames`）、明策是界版 id 归一后由**引擎文本档**裁（`skillUsesByPhase`）、萦香按**轮**限（借的是 `qingjueRound`，口径是 `roundSerial` 而不是 `roundState.roundNumber`）。
+- 这五处全是「换了口径的限次」，探针按「回合内发动次数」去看一律正常，只有真打局才会露出「第二种牌名不给」「换轮不重置」这类偏差。
+
+#### 修复
+
+- 新增 `client/checks/engine/_checks-skills-20.ts`（已进 manifest）21 条：
+  独断：回合开始询问 / 同一回合不再二次询问 / 跳过后进入交换询问 / 交换项不含被跳阶段 / 剩余三阶段各出现两次；
+  别君：其他角色出牌阶段询问 / 确认后进交牌 / 交牌后记「阶段+交牌者」 / 李婉真拿到牌 / 同人同阶段不再问 / 换人仍问；
+  应援：首次使用某牌名后询问 / 记下牌名 / 同名牌第二次不问 / 换牌名仍问；
+  明策：界版归一为 `chengong_mingce` / 文本档解析上限为 1 / 记账 1 次 / 第二次被文本档拦（错误文案逐字比对）/ 换阶段重新计数；
+  萦香：失去「萦香」发动清绝 / 记下轮数 / 同轮第二次不发动 / 换轮可再发动。
+- 为让断言够得着，补了 4 个导出（不改逻辑）：`game-actions/index.ts` 加 `maybeLiwanBiejunGive`、`maybeDuduanTurnStart`、`runCardLostHooks`、`triggerUseCardResolvedHooks`（后者在 `card-play.ts` 里原来是模块内私有函数，只加了 `export`）。
+- 条款表 5 条转 `asserted`；`SPEC_UNASSERTED_BUDGET` 5 → **0**（52 条 / 35 技能全部断言）。
+
+#### 验证
+
+- 做了四路真实验（改坏 → 红 → 复原）：`yingyuanNames` 置空、`qingjueRound` 判断短路、`biejunPhaseKeys` 判断短路、`duduanAskedTurn` 判断短路，四处各自触发 6 条红色断言，复原后全绿。
+- 实验救回两个假绿：别君原本只给交牌者一张手牌，第二次询问被「手牌为空」的前置挡掉而不是被次数闸门挡掉（改坏也不红）；独断原本想读 `duduanPlan.order`，但 `chooseDuduanSwap` 末尾会立刻把计划跑完并自我消费，读到的是空数组 —— 改成从交换项反推剩余三阶段。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-20.ts` → 21 条全绿。
+- `npm run check -- skill-spec` → 52 条 / 35 技能 / **已断言 52**、待补 **0**；覆盖基线重写（873 / 零断言 86）。
+
+#### 遗留
+
+- 棘轮归零后，新增「只用自有字段记次数」的技能不会被本表发现 —— 新技能要手工加进 `SELF_FIELD_SKILLS` 与条款行。下一步可考虑让 `_skill-spec-check` 反向扫「有 `xxxTurn` / `xxxRound` 字段但不在表里」的技能自动报出来。
+- 萦香借用了清绝的 `qingjueRound` 记账，两个技能共用同一个轮键：若同一轮里清绝本体已发动过，萦香的「发动一次清绝」会被静默吞掉。这是实现层的口径问题（不是断言问题），需要确认设计意图后再决定是否拆字段。
+
+### 2026-12-14 F-424 基建：条款表加反向扫描（文本说限次但没进表的技能）
+
+#### 修复前现象
+
+- 条款表的棘轮降到 0 之后出现了新漏点：**新武将带一个「每回合限一次」，本片不会红** —— 因为它压根不在 `SELF_FIELD_SKILLS` 那 35 个 id 里，第 4 段只校验「清单里的都进了表」，从不反向问「表外的有没有漏」。
+- 也就是说这套机制只保证「已登记的没退化」，不保证「新来的漏不掉」。并行会话每天都在加武将，这类漏注册会静默累积。
+
+#### 修复
+
+- `_skill-spec-check.ts` 加第 5 段反向扫描：遍历 `GENERALS` 的 `skills` 与 `grantedSkills`，凡 `description` 命中限次字样（`每回合限 / 每阶段限 / 每轮限 / 出牌阶段限 / 限一次 / 限两次 / 限三次 / 限X次 / 每回合第一次 / 各限一次`）且不在条款表里的技能，收进「待收敛队列」。
+- 队列用基线锁，口径与覆盖基线一致：`checks/data/skill-spec-unlisted.json` 记录当前已知的 204 个未登记 id，**新冒出来的直接红**；补一条条款行就会自动从集合里消失，输出会提示「本轮已收敛 N 个，可重写基线收紧」。
+- 与覆盖基线同样支持 `--write-baseline`（且写出模式不再先报「基线不可读」——把读文件挪到写出之后）。
+
+#### 验证
+
+- 真实实验：在 `generals.ts` 里临时插一个 `zz_temp_limit_probe`（`每回合限一次，你可以摸一张牌。`）→ `新出现的限次技能都进了条款表` 立刻红，输出「未登记 205（基线 204）」→ 复原后绿。
+- `npm run check -- skill-spec` → 52 条 / 35 技能 / 已断言 52 / 待补 0，且「限次技能：已登记 35 个，未登记 204 个（基线 204）」。
+- `npx tsc -b` 仅剩 `_turn-dp.ts` 两条（他人文件）。
+
+#### 遗留
+
+- 204 个待收敛 id 里混着「限一次」但其实是锁定技、或文本里的「限」并非次数限制的条目。这批要么逐条补条款行（clause 逐字），要么在确认后重写基线。数量大，建议按武将池分批，而不是一次性冲。
+- 反向扫描只看 `generals.ts` 的文本，看不到「文本没写限次、实现却自己加了闸门」这类反向偏差 —— 那种要靠条款表的 `expect` 列人工登记。
+
+### 2026-12-14 F-425 基建：萦香补发的「清绝」与清绝本体限次的口径隔离
+
+#### 修复前现象
+
+- 上一条遗留记为「萦香与清绝共用 `qingjueRound`，同轮清绝已发动会静默吞掉萦香的补发」——**核对后这个判断不成立**：清绝本体（「每回合体力值首次变化后」）记的是 `qingjueHpTurn`（= `turnSerial`），萦香补发记的是 `qingjueRound`（= `roundSerial`），两套字段本来就分离，实现是对的。
+- 真正的风险在**可读性**：两个字段都以 `qingjue` 开头、语义只差「回合 / 轮」，后来者看到「清绝已经发过了」很容易把它们合并成一个计数器。合并后「清绝本回合发过 → 同轮萦香补发被吞」（或反向）这种偏差，只在「一回合内既掉血又丢萦香牌」的具体对局里露头，随机打局几乎碰不到。
+- 之前那句错误的遗留描述本身就说明问题：连写这套机制的人都会把两者当成一个计数器。
+
+#### 修复
+
+- 新增 `checks/engine/_checks-skills-21.ts`（已进 manifest）7 条，把隔离钉死：
+  ① 清绝本回合已发过 → 萦香同轮仍能补发；补发记轮键、不动回合键；
+  ② 萦香本轮已补发 → 下一个回合的体力变化仍能发动清绝；记回合键、不动轮键；
+  ③ 同一回合第二次体力变化不再发动（文本要求）。
+- 把「两套口径不可合并」写进两处注释：`wutugu-skills.ts` 的萦香钩子头注释、`shared/src/types/general.ts` 的 `qingjueRound` 字段注释（点名不要和 `qingjueHpTurn` 合并）。
+- 为让断言能直接触发体力变化，`game-actions/index.ts` 补 re-export `notifyHpChanged`（不改逻辑）。
+
+#### 验证
+
+- 两个方向都做了真实验：
+  把萦香改用 `qingjueHpTurn`（模拟「合并成回合键」）→ 3 条红（补发被吞、记错键）；
+  把清绝本体改用 `qingjueRound`（模拟反向合并）→ 2 条红。
+  复原后 7 条全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-21.ts` → 7 条全绿。
+- `checks/engine/_checks-skills-20.ts` 复跑仍绿（它同时用了 `qingjueRound` 做「同轮限一次」）。
+- `npx tsc -b` 只剩 `_turn-dp.ts` 一条（他人文件）。
+
+#### 遗留
+
+- 这类「同一技能族内多个周期键」的隔离，目前只有萦香 × 清绝这一处有断言。要系统化，可让 `_skill-spec-check` 的反向扫描扩到「同一武将内出现 `xxTurn` / `xxRound` 双键」的技能，自动要求至少一条隔离断言 —— 但那需要把字段名映射回技能 id，成本比现在这条高，先不做。
+
+### 2026-12-14 F-426 基建：「同一技能内回合键与轮键并存」做成常驻清单
+
+#### 修复前现象
+
+- F-425 只用手写断言钉住了萦香 × 清绝这一对（`qingjueRound` vs `qingjueHpTurn`）。全库还有多少「同一个技能里既有本回合键、又有本轮键」的地方，没有任何检查知道 —— 这类偏差只在「一回合内同时满足两个触发条件」的具体对局里露头，随机打局碰不到，人工读代码也容易顺着实现读下去而看不出来。
+- 摸底时归因连踩三个坑，都不报错、只出错清单：
+  ① 只按 `id + name` 抓名字 → 把武将名当技能名，14 组里大半是噪声；
+  ② 用「注释里出现技能名」单条件归因 → 同名的不同武将互相串（`baichuQiceRound` 挂到「奇策」），注释里顺带提一句也串（革制的注释把「明典」的 `mingdianRound` 拉进来）；
+  ③ 只取「注释块后面第一个数值字段」→ `/** 突袭：… */` 下面先 `tuxiMouUses` 再 `tuxiMouTurn`，后者扫不到，整个双键技能消失（这也是第一次改坏实验没红的原因）。
+
+#### 修复
+
+- 新增 `checks/repo/_skill-dualkey-check.ts`（已进 manifest，位于 `_checks-skills-21` 之后），扫描 `shared/src/types/general.ts` 的字段注释 + `generals.ts` 的技能定义，产出「同一技能内同时有 `*Turn` 与 `*Round`」的清单，基线 `checks/data/skill-dualkey-baseline.json` 锁 9 个：`dongzhuo_xing_xiongjin`、`qinlang_xianying`、`weizi_yuanzi`、`xiahouyuan_shensu` / `_jie_` / `_sp_`、`xunshi_zu_qingjue`、`zhoubuyi_shiji`、`zhugeliang_shi_yuanlv`。
+- 两条判定：清单里出现新 id 就红（要求先补隔离断言、再 `--write-baseline`）；基线里的 id 消失也红（合并了两个键就得同步说明）。
+- 归因规则收敛为三条，写进文件头：技能只认紧跟 `description:` 的定义；注释点名 + 字段名咬住技能 id 末段（同名取最长匹配前缀）；字段名 base 后紧跟形态词（Mou/Jie/Sp/Shan/Xing/Zu）时只归同一形态的 id。
+- 注释块改为持续生效到「非数值字段或空行」，避免共用注释的第二个字段被漏掉。
+- 报表里标注每个双键技能「是否已进条款表」（当前 7 个未进），作为后续补断的排期依据，不做强制。
+
+#### 验证
+
+- 真实验：临时给 `general.ts` 加 `/** 突袭（谋张辽）：… */ tuxiMouRound?: number` → 红 1 项，且精确报成 `zhangliao_mou_tuxi(turn:tuxiMouTurn round:tuxiMouRound)`，没有扩散到另外三个同名「突袭」武将；还原后全绿。
+- 中途还验出归因噪声：同一实验在形态词规则加入前会挂到 4 个武将，且总数从 9 虚增到 13，正是把 `weizi_yuanzi` 这类真双键埋进噪声里的原因。
+- 六片常驻复跑全绿：`npm run check -- skill-dualkey / skill-spec / skill-assert / max-uses-sync / skill-name-consistency / ledger-recurrence`。
+- 摸底用的临时脚本 `client/.batch/stat-dualkey.mjs` 已删除。
+
+#### 遗留
+
+- 清单里 9 个技能有 7 个还没进条款表，只被「不许新增」锁着，没有「两套限次互不吞并」的断言；补断言的成本和 F-425 那一对相当，可按武将池分批做。
+- 本检查只认「同时有 Turn 键与 Round 键」，不区分「限次键」与「防重入位」：`shensuAskedTurn`、`xianyingPromptTurn` 是防重入标记而非次数（F-419 踩过：测试要先清 `-1` 才测得到真闸门），所以「双键」不等于「两个限次」。把两者区分开需要给字段加命名约定（如 `*Gate` / `*Asked` 统一后缀），属独立一轮。
+
+### 2026-12-14 F-427 基建：第七批条款补断（雄进 / 十计），双键清单里的两套限次落了断言
+
+#### 修复前现象
+
+- F-426 只把「同一技能内同时有回合键与轮键」做成清单（9 个），没有断言。逐个读实现后，9 个里真正「两套限次」的只有雄进：文本「每轮各限一次」，①自己摸牌记 `xiongjinSelfRound`、②令他人摸牌记 `xiongjinOtherRound`。两者一旦合并成一个计数器，就会出现「自己回合发过 → 其他角色的出牌阶段再也发不了」，而这要在同一轮里两名角色都进出牌阶段才露头，随机打局碰不到。
+- 十计是另一种形态：文本「每种牌名每轮限一次」记 `shijiRound` + `shijiNames`，而 `shijiTurn` 只是「本回合已问过」的防重入位。把 `shijiTurn` 当轮限用，就会变成「一轮只能声明一次」，同样只在同轮多人结束阶段时才显形。
+- 这两个技能此前都不在条款表里，因此也不在任何「次数」断言之下。
+
+#### 修复
+
+- 新增 `checks/engine/_checks-skills-22.ts`（已进 manifest），25 条：雄进 12 条（①/②各自记轮、①用过不影响同轮②、反向先②后①、同轮重复不问、换轮重新可问、弃牌阶段只弃非基本牌、跨回合残留不生效），十计 7 条（本回合已问不重复、同轮换角色回合仍可问、换回合不重置轮号、换轮清空牌名、造成过伤害不问）。
+- 条款表补 4 行（`skill-spec.tsv` 52 → 56 条 / 37 技能）：雄进的 `每轮各限一次`、`本回合的弃牌阶段开始时，你弃置所有非基本牌`；十计的 `每种牌名每轮限一次`、`其本回合未造成过伤害`。全部 `asserted`，`SPEC_UNASSERTED_BUDGET` 仍为 0。
+- 反向扫描基线随之收紧：204 → 202（两个技能已登记）。
+
+#### 验证
+
+- 真实验（两个方向）：
+  把②的判断改成读 `xiongjinSelfRound`（模拟合并成一个计数）→ 3 条红（①用过不影响②、②挂要求、换轮②可问）；
+  把十计的 `shijiTurn === state.turnSerial` 改成 `shijiRound === round`（模拟防重入位当轮限）→ 1 条红（同轮换角色回合仍能问）。复原后 25 条全绿。
+- 补断过程中踩到两处非技能本身的问题：②的 pending 落在星董卓身上，应答者必须是 `HUMAN_PLAYER_ID`（用 `AI_PLAYER_ID` 会被「不是你需要响应」挡掉，表现成「②没挂弃牌要求」）；十计换角色的用例要给它手牌，否则被「手牌与装备都空」的前置挡掉，测不到轮限。
+- 六片常驻全绿：`skill-dualkey / skill-spec / skill-assert / max-uses-sync / skill-name-consistency / ledger-recurrence`；`npx tsc -b` 干净。
+
+#### 遗留
+
+- 清单里其余 6 个（贤膺 / 援资 / 元子 / 神速三形态 / 缘虑）经核对是「限次 + 归属标记」或「限次 + 防重入」，不存在两套限次可吞，没有补隔离断言；它们的限次断言分别在第四、五批与各自批次里。
+
+### 2026-12-14 F-428 基建：给 Turn/Round 字段定类别，双键哨从 9 个收敛到 1 个
+
+#### 修复前现象
+
+- F-426 的双键清单按「同时有 `*Turn` 与 `*Round`」判，得到 9 个技能，但那 9 个是三种完全不同的东西混在一起：雄进是两套独立限次（`xiongjinSelfRound` / `xiongjinOtherRound`）；神速是「限次 + 防重入」（`shensuUsedRound` + `shensuAskedTurn`）；贤膺、援资、元子是「一个限次 + 若干归属标记」。混在一个清单里，谁也说不清哪些需要隔离断言、哪些只是名字撞在一起。
+- 更根本的是没有命名约定：全库 309 个以 `Turn` / `Round` 结尾的数值字段，13 个含 `Used`，其余既有计数、也有「这条状态属于哪一回合」的标记、还有「这一刻是否已经问过」的防重入位。光看名字分不出来，于是「把防重入位当次数用」（F-419 踩过）和「把两套限次合并成一个」（F-425 踩过）这两类 bug 都缺一道静态防线。
+
+#### 修复
+
+- 在 `shared/src/types/general.ts` 文件头写下约定：`*Used*` / 结尾 `*Uses` 是限次计数；`*Asked*` / `*Prompt*` / `*Gate*` / `*Skip*` / `*Done*` / `*Immune*` / `*Lock*` 是防重入或一次性标记；其余裸 `*Turn*` / `*Round*` 是周期归属标记。字面像标记、实际承担限次的字段必须登记例外表。
+- 新增 `checks/data/skill-field-class.tsv`（14 行，`field / class / skill_id / note`），只登记「裸后缀但实为限次」的字段：`xiongjinSelfRound`、`xiongjinOtherRound`、`shijiRound`、`weijingRound`、`gezhiTurn`、`qingjueRound`、`pianchongTurn`、`kuansaiTurn`、`zhenshanUseTurn`、`kaigongTurn`、`faenShiTurn`、`tuxiMouTurn`、`chenqingRound`。
+- `_skill-dualkey-check.ts` 改为按类别判：只有**同一技能内两个不同基名的 used** 才算「两套限次」；`faenShiUses` + `faenShiTurn`、`tuxiMouUses` + `tuxiMouTurn` 是同一个限次的「计数 + 周期」，基名相同，不算风险。基线从 9 条缩到 1 条（雄进）。
+- 检查同时校验例外表本身：4 列、class 只用三种取值、字段真实存在、技能 id 真实存在 —— 表与代码漂移会立刻红。
+
+#### 验证
+
+- 真实验：临时删掉例外表里的 `xiongjinOtherRound` 行（等于把它降级成标记）→ 红，报「基线里的双限次技能都还在：dongzhuo_xing_xiongjin」；还原后全绿。
+- 收敛过程本身也验出两处归因错误：`rencheUsesTurn` / `jinjinUsesTurn` 是「次数所属回合」不是独立限次，被 `/Uses/` 宽匹配误判成 used（改为 `/Uses$/`，并删掉例外表里 `jinjinUsesTurn` 那行）；`spBotuUses` 与 `botuUses` 被界博图、SP 博图互相认领（改为「字段名以 sp+base 开头只归 `_sp` 技能；SP 技能若存在自己的 sp 版字段口就不认领通用名」）。
+- 报表改为只打「两个 used」的技能 + 「单限次与标记混用」的 29 个名字，不再吐出 380 行。
+- 六片常驻全绿；`npx tsc -b` 干净。
+
+#### 遗留
+
+- 约定靠 `Used/Uses` 词根，历史字段里仍有 `faenShiUses`（法恩，两次）与 `tuxiMouUses`（突袭，两次）这类「次数计数器」没写 `Used`，靠「结尾 Uses」兜住；将来新字段建议直接写 `XxxUsedTurn` / `XxxUsedRound`。
+- 例外表只覆盖 `Turn` / `Round` 结尾的字段。按牌名限次（`yingyuanNames`）、按目标限次、按阶段限次（`qianyaDrawPhase`、`chengxianPhaseKey`）不在本片范围内，靠条款表各自的断言。
+
+### 2026-12-14 F-429 基建：N 的第一批（SP博图 / 势陈群定品），202 个未登记限次技能做了分层
+
+#### 修复前现象
+
+- F-424 的反向扫描留下 202 个「文本写了限次但不在条款表」的技能，只有一个总数基线（204 → 202），谁也不知道里面该先补哪些。按文本分型后：`出牌阶段限 N 次` 126 个、`每回合限` 28 个、`每轮限` 7 个、其余（限定技 / 按牌名 / 按目标等）40 个。
+- `出牌阶段限` 那 126 个走的是引擎统一档（`skillUsesByPhase` + `isPhaseScoped`），一份机制管全部；而 `每回合限` / `每轮限` 这 35 个全靠技能自有字段，最典型的偏差是**周期用错**：把「每轮限一次」记成回合号，同轮第二个角色的回合就会再发动一次。
+- 这类偏差只在「同一轮里两名角色都触发」时显形，随机打局几乎碰不到，此前也没有任何断言盯着这 35 个。
+
+#### 修复
+
+- 新增 `checks/engine/_checks-skills-23.ts`（已进 manifest），12 条，第一批挑两个「每轮限一次」：
+  SP吕蒙【博图】：四花色齐备才问、记本轮已一次、同回合不重复、**同轮换回合仍受轮限**、换轮放行且计数归零。
+  势陈群【定品】：回合结束会问、选定后记本轮、目标真的摸两张、**同轮第二个回合不再问**、换轮放行、本回合无人失去牌不问。
+- 条款表补 2 行（56 → 58 条 / 39 技能），反向扫描基线收紧 202 → 200。
+- `game-actions/index.ts` 补两个 re-export（`maybeLvmengSpBotu`、`maybeChenqunShiDingpinTurnEnd`），不改逻辑。
+
+#### 验证
+
+- 真实验：把 `spBotuRound` 与 `dingpinShiRound` 的赋值从轮号改成 `state.turnSerial`（模拟「每轮限」写成「每回合限」）→ 3 条红：博图的「记下本轮已发动一次」「同轮换回合仍受轮限」、定品的「选定后记在本轮上」「同轮第二个回合不再询问」。复原后 12 条全绿。
+- 第一版这条断言是**假绿**：博图的「同轮换回合仍受轮限」在确认发动后弃牌堆被引擎动过，花色不足本身就会返回 false，所以「改坏也不红」。修法是每次都重新铺满四花色，把「没发动」的唯一可能留给轮限 —— 修完再改坏才红。
+- 定品第一次也假红：`draw()` 从空牌堆抽牌，`deck=[]` 时摸两张实际是 0 张；补两张牌进牌堆后才验得到。
+- 六片常驻全绿；`npx tsc -b` 干净。
+
+#### 遗留
+
+- 35 个「每回合/每轮限」还剩 33 个。按武将池分 5 批：`chengui_yingtu` / `dengzhi_xiuhao` / `liujinliupei_qixin` 这类伤害或获得牌触发的放第一批；`huangquan_dianhu`（每回合两次）/ `liuzhang_mou_renshan`（每回合限 X 次）这类带变量的单列一批，因为 X 需要按体力构造。
+- 126 个「出牌阶段限」建议不再逐个写条款：它们共用一个机制，应改成「engine 档」——条款行标明由引擎统一裁决，检查只要求该技能在引擎档清单内且 `skillMaxUses` 推出的 N 与文本一致。这需要给 `_skill-spec-check` 加一种 state 并补一条校验，属机制变更，等拍板。
+
+### 2026-12-14 F-430 基建：engine 档 —— 95 个「出牌阶段限 N 次」改成机制担保，未登记从 200 降到 105
+
+#### 修复前现象
+
+- N 的分层结论是：`出牌阶段限 N 次` 有 126 个，`每回合限` 28 个、`每轮限` 7 个、其余 40 个。前一类不写技能自有字段，全部交给 `skill-use.ts` 的文本档 + `skill-limit.ts` 的 `skillUsesByPhase` 一处裁决；逐个写条款断言等于把同一段逻辑抄 95 遍，抄出来的断言也不会比机制本身更严。
+- 但「不写」的代价是它们一直躺在未登记队列里：`skill-spec-unlisted.json` 从 204 收到 200，剩下的 100 多个里 95 个就是这一类，而队列本身不区分「该人工断言」与「该由机制担保」。
+
+#### 修复
+
+- 条款表新增 `state=engine`：表示该条由引擎统一机制裁决。只对「出牌阶段限 N 次」开放，且要求该技能文本里**没有别的限次口径**（每回合 / 每轮 / 每阶段 / 每种牌名每轮 / 各限一次 / 每回合第一次），否则必须走 asserted。
+- engine 行的 `assert` 统一填 `引擎：出牌阶段限次按阶段实例计数`，检查要求这个标签**真实存在**于 checks 源码里。
+- 新增 `checks/engine/_checks-skills-24.ts`（已进 manifest），11 条，这条共用断言就落在这里：
+  ① 计数桶的键带 `actionPhaseSerial`，换一个出牌阶段就是新桶，上一阶段的计数保留在原桶；
+  ② 真实技能路径（界渐营②）：第一个出牌阶段发动后计数 = 1，同阶段第二次被文本档拒（「本阶段已发动过」），同回合第二个出牌阶段重新可用、落在新桶。
+- 生成并登记 95 条 engine 行（`--emit-engine` 从 `GENERALS` 推出来，clause 取文本原文，max 由 `skillMaxUses` 算）。条款表 58 → 153 条 / 134 技能。
+- 未登记队列 200 → 105（这一批收敛 95 个）。
+- 顺带修掉一个既有盲点：`defs` 建索引只遍历 `g.skills`，漏了 `grantedSkills`，导致离魂 / 攻心 / 奇策这类授予技的 id 被判「不在 generals.ts 里」。
+
+#### 验证
+
+- 真实验三条，全部应红且都红：
+  ① 把 `currentPhaseKey` 的出牌阶段序号去掉（模拟按回合计数）→ 3 条红，含「同回合第二个出牌阶段不再被上一阶段的次数阻挡」；
+  ② 把一条 engine 行改成 asserted（试图用共用标签糊过去）→ 红 95 行：「assert 不含技能名」，即 engine 转 asserted 必须写自己的断言；
+  ③ 改掉 `_checks-skills-24.ts` 里那条共用断言的名字 → 红「engine 档共用的那条断言真实存在」。
+- 六片常驻全绿；`npx tsc -b` 干净。
+
+#### 遗留
+
+- 剩余 105 个未登记：`每回合限` / `每轮限` 共 33 个（要逐条断言，走 N 的分批），其余是限定技、按牌名、按目标、`limit X` 动态上限一类，需要先判定算不算「次数」再决定登记还是从扫描里排除。
+- `max >= 99` 的技能（动态上限、视为未发动过）被排除在 engine 档之外，仍在队列里；它们是「按钮亮着但文本说限次」的另一类风险，探针 `probe:limit` 只覆盖主动技，被动触发型还没手段。
+
+### 2026-12-14 F-431 闪朱儁【拒降】：点"不发动"仍会弃牌并占掉本回合那一次
+
+#### 修复前现象
+
+- 文本是「每回合限一次，当你于摸牌阶段外获得牌后，**你可以弃置之**，你每以此法弃置一张牌，当前回合角色本回合使用【杀】的次数便+1」——"可以"意味着可以不发动，且不发动不该有代价。
+- 实际是：`confirmZhujunShanJujiang` 不看 `data.action` 就往下走。玩家点"不发动"（decline），刚获得的牌照样进弃牌堆，`jujiangTurn` 照样记成本回合已用。点一次不发动，整回合的拒降就废了，而且同回合再获得牌也不会再问。
+- 这条是 `_checks-skills-25.ts` 写「拒绝不弃牌、不记本回合已用」时抓出来的，此前没有任何一局会被它绊住的人发现——因为"点了不发动、牌却少了"很容易被当成自己记错。
+
+#### 修复
+
+- `wangyun-zu-skills.ts` 的 `confirmZhujunShanJujiang` 补上 `data` 形参，`pendingResponseQueue.shift()` 之后加 `if (data.action !== 'confirm') return`：先出队（否则询问会卡住），再返回，不弃牌、不写 `jujiangTurn`。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-25.ts`：21 条，拒降 6 条。改前红 3 条（拒绝后 hand=0、discard 0→1、jujiangTurn 已被记成 21），改后全绿。
+- 同批另外三个「每回合限一次」也补齐了：邓芝【修好】6 条（拒绝不消耗、确认才记、换回合恢复）、界全琮【邀名】4 条（询问时即记、选目标后询问清空）、夏侯惇-竞【清俭】6 条（只在自己回合、摸牌阶段内不问、靠回合开始清空 `skillsUsedThisTurn`）。
+- 条款表 153 → 157 条 / 138 技能，未登记队列 105 → 101；六片常驻全绿，`npx tsc -b` 干净。
+
+#### 遗留
+
+- `SKILL_ACTIVATE_CONFIRM` 一共 296 处注册，本轮只按条款表抽到的这一个验过"拒绝不改状态"。其余里肯定还有同款：handler 不判 `data.action`，decline 直接当 confirm 执行。下一步该做的是通用样例——对每个可拒绝的主动技，走一遍"拒绝后状态逐字段不变"，而不是继续靠条款表碰运气。
+- N 的「每回合 / 每轮限」还有 29 个没补断言（27 → 这批做了 4 个，剩 23 个另加其他组）。
+
+### 2026-12-14 F-432 界卧龙诸葛亮【藏拙】：点"不发动"会把 decline 当牌名记下
+
+#### 修复前现象
+
+- 藏拙的确认回调直接拿 `data.action` 当牌名：`if (action && action !== 'done') names.push(action)`。
+- 点"不发动"时 `action` 是 `'decline'`，于是 `cangzhuoNames` 里多出一个牌名 `decline`，日志写「【藏拙】记录【decline】」，并且因为没记满上限还会继续追问。
+- 后果比一次误记更重：`cangzhuoNames` 是"已记录牌名"集合，塞进一个非法牌名会挤掉本回合真正可记录的额度，玩家再想记牌名就被判已满。
+
+#### 修复
+
+- `skill-wiring.ts` 里把 action 分成三种：`done` 结束、`decline` 不发动、其余为牌名。`decline` 与 `done` 走同一条出口——不记录、不续问。
+
+#### 验证
+
+- 拒绝探针 `npm run probe:decline`：改前 `wolong_jie_cangzhuo` 报 `g3.cangzhuoNames: (无) → ["decline"]`，改后该技能从名单消失。
+- 常驻检查 `checks/engine/_checks-skills-26.ts`：全库 197 个 `SKILL_ACTIVATE_CONFIRM` 注册逐个造询问、点 decline、比对状态。当前 169 个拒绝后状态不变、27 个仍会变（记在 `checks/data/skill-decline-baseline.json`）、1 个崩溃。基线机制做过反向实验：从基线里删掉一条 → 立刻红并指出是哪个字段。
+- 六片常驻全绿，`npx tsc -b` 干净。
+
+#### 遗留
+
+- 27 个"拒绝后仍会变"的待逐个判。其中已看出两类：一类是把"没选"编码成 `-1`/`"decline"`/空串写进状态（`xingganning_sheque` 写 `shequeVictims: [-1]`），一类是拒绝路径顺带做代价结算（`rogue_chenhuo` / `rogue_shuiyan` 扣血、`sunquan_shen_dianli` 减体力上限并觉醒）。前者基本是 bug，后者要对着文本确认"不发动是否也要付出代价"。
+- 1 个崩溃：`wangyuanji_shiyu_pick` 读 `undefined.generalId`，多半是手工上下文缺字段，需按真实触发路径复核。
+- 探针的询问是手工造的，不带触发时的目标/牌 id，所以「缺失 → 默认值」已过滤，但"流程因此推进到下一回合"的一类（`turnSerial 9→10`）仍是噪声，得用真实路径才能定论。
+
+### 2026-12-14 F-433 族左慈【役魂】、SP秦朗【昊宠】：点"不发动"仍会选定花色 / 改手牌上限
+
+#### 修复前现象
+
+- 【役魂】文本是「游戏开始时，你选择一种花色」。回调里写的是：action 命中四种花色就用它，否则**回落到红桃**，然后设 `yihunSuit` 并立即 `gainYihunCard`。于是一旦玩家点"不发动"，花色被强行定成红桃，还当场白拿一张红桃牌——等于"拒绝"获得了和"选择红桃"完全一样的结果。
+- 【昊宠】的选项里有「不发动」，但确认回调的签名是 `(state, general, _pending)`，压根没接 `data`。不管点哪个，都会照着手牌数与上限的差值摸牌或弃牌，并把 `handLimitDelta` 改成 -1 / +1。
+- 两条都是 `npm run probe:decline` 扫出来的：`yihunSuit: (无) → "heart"`、`handLimitDelta: (无) → -1`。
+
+#### 修复
+
+- `zhugeliang-sp-skills.ts`：`zuoci_jie_yihun_choose` 只在 action 确实是四种花色之一时写 `yihunSuit`，否则直接 return（既不设花色也不发牌）。
+- `wangyun-zu-skills.ts`：`qinlang_sp_haochong` 补 `data` 形参，`shift()` 后 `if (data.action !== 'confirm') return`。
+
+#### 验证
+
+- `npm run probe:decline`：拒绝后状态不变由 169 → 171，名单里这两个技能消失；仍会变化 27 → 25。
+- `checks/engine/_checks-skills-26.ts` 重写基线（25 条），常驻通过；`npx tsc -b` 干净；六片常驻全绿。
+
+#### 遗留
+
+- 25 个待判，已分三档：
+  1. **拒绝即结束流程**（`xuyou_sp_lipan` 调 `finishTurn`、`dengzhi_sujian` / `lvfan_diancai` 等把 `turnSerial` 推到下一回合）——询问本来就在结束阶段，拒绝后正常结束，属预期；探针里看到 `turnSerial 9→10` 是噪声。
+  2. **问了就算用掉**（`yujin_mou_jieyue` 在询问前 push `skillsUsedThisTurn`、`xiaoqiao_jie_hongyan` 直接置 `hongyanSkillPicked`、`xingganning_sheque` 记 `shequeVictims`）——文本没写"限一次"或本就是游戏开始时的一次性选择，属防重问，可以接受，但要逐条对文本确认。
+  3. **拒绝路径做代价结算**（`rogue_chenhuo` / `rogue_shuiyan` 扣血、`sunquan_shen_dianli` 减体力上限并觉醒、`wangchen_zu_gaobian` 扣血）——需要对着文本判断"不发动是否也要付代价"，这一档还没定。
+
+### 2026-12-14 F-434 基建：拒绝路径台账化 —— 25 个"拒绝后仍会变"全部判完类别，其中 4 个是强制技的兜底
+
+#### 修复前现象
+
+- 拒绝探针（`npm run probe:decline`）扫出 25 个技能在点"不发动"后状态仍会变，但没区分「实现漏判 action」和「文本本来就没有放弃项」。基线只记 id，下次看到这 25 个也还是不知道判没判过。
+- 最后 4 个待判的是 `rogue_chenhuo`（趁火打劫）、`rogue_shuiyan`（水淹七军）、`sunquan_shen_dianli`（点力）、`wangchen_zu_gaobian`（告变）。逐条对文本后确认：都是"选择一项"或锁定技，没有放弃项。
+
+#### 修复
+
+- 不改实现。这 4 个的 decline 落到"受到 1 点伤害 / 失去 1 点体力 / 减体力上限觉醒"，是强制技的默认分支，与文本一致。
+- `checks/data/skill-decline-baseline.json` 从「id 列表」升级成「id + verdict + note」，verdict 分五类：
+  `flow`（拒绝后本来就结束流程）12 个、`once`（询问前就记账，防重问）5 个、
+  `fallback`（强制二选一 / 锁定技的兜底）4 个、`noise`（探针上下文导致的假变化）4 个、`pending`（未判）。
+- `_checks-skills-26.ts` 新增一条：基线里出现 `pending` 就红——"有清单但没判"不算完成。重写基线时沿用已有的 verdict，不会因为重新扫描把人工结论冲掉。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-26.ts`：197 个注册，拒绝后状态不变 171 个，仍会变化 25 个（flow 12 / once 5 / fallback 4 / noise 4），崩溃 1 个，`pending` 0 个。
+- 六片常驻全绿，`npx tsc -b` 干净。
+
+#### 遗留
+
+- `fallback` 这 4 个暴露的是**界面问题而非引擎问题**：询问本身没有"放弃"项（`askSkill` 传的 `options` 里只有具体选项），但探针能 decline 说明 decline 分支真实存在。需要确认视图层对 `SKILL_ACTIVATE_CONFIRM` 是否无条件渲染"不发动"按钮——如果是，玩家点它就会被强制吃惩罚，那才是要修的地方。
+- 1 个崩溃（`wangyuanji_shiyu_pick` 读 `undefined.generalId`）仍未查，需按真实触发路径补上下文。
+- 探针的手工询问不带触发时的上下文，`noise` 4 个（只动 `*_LimitPhase`）是这一类；要彻底消除噪声，得改成"用真实触发路径造询问"。
+
+### 2026-12-14 F-435 基建：强制二选一的技能自己声明 mandatory —— 界面不再给"放弃"，拒绝路径对它们彻底封死
+
+#### 修复前现象
+
+- F-434 判出 4 个 `fallback`（`rogue_shuiyan` 水淹七军、`rogue_chenhuo` 趁火打劫、`sunquan_shen_dianli` 帝力、`wangchen_zu_gaobian` 告变）：技能文本是"选择一项"或锁定技，**根本没有放弃项**，但界面上仍然渲染「放弃」按钮。玩家点一下，引擎就落到兜底分支（受到 1 点伤害 / 失去 1 点体力 / 直接觉醒），等于被强制吃惩罚，而且玩家并不知道。
+- 根因是"能不能点不发动"由界面猜，而不是由技能自己说。界面对所有 `SKILL_ACTIVATE_CONFIRM` 一律给放弃按钮，技能无法表达"这个询问必须选"。
+
+#### 修复
+
+- 沿用引擎已有的 `pending-context.ts` 里的 `mandatory?: boolean`，给 4 个技能的询问 context 各补 `mandatory: true`：
+  `rogue_shuiyan` / `rogue_chenhuo`（`respond-confirm.ts`）、`sunquan_shen_dianli`（`skill-asks.ts`）、`wangchen_zu_gaobian`（`wangchen-zu-skills.ts`）。handler 里的兜底分支保留，只当防御。
+- 视图 `respond-skill-activate-confirm.tsx`：通用 options 分支原本就是 `!(pendingCtx(...).mandatory)`；这次把「激活目标/手牌选择」分支和最后的兜底分支也补上同一判断，避免任何技能标了 mandatory 还漏出放弃按钮。
+- `_decline-lib.ts` 新增 `declaresMandatory(id)`：按 `skillId: '<id>'` 前后窗口扫源码里有没有 `mandatory: true`。
+- `_checks-skills-26.ts` 新增一条常驻：基线里 `verdict === 'fallback'` 的技能必须声明 mandatory。判定不是靠合同，是靠源码——以后再加一个 fallback 类技能忘了写，直接红。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-26.ts`：197 个注册，拒绝后状态不变 171 个，仍会变化 25 个（flow 12 / once 5 / fallback 4 / noise 4），`pending` 0 个，4 条断言全绿。
+- 反向实验：删掉 `wangchen_zu_gaobian` 的 `mandatory: true` → 检查立刻红并点名"wangchen_zu_gaobian → 在询问的 context 里加 mandatory: true"；还原后恢复全绿。
+- 六片常驻全绿（skill-spec / skill-assert / max-uses-sync / skill-dualkey / skill-name-consistency / ledger-recurrence），`npx tsc -b` 干净。
+
+#### 遗留
+
+- `respond-skill-activate-confirm.tsx` 里还有 10 处技能专属分支（称象、英魂、密计、两助、弘援、石斧、青龙偃月刀、流离、天香、谋溃）把「放弃」硬写在分支里，不看 mandatory。这些对应的技能文本都含"可以"，行为正确，暂不改；等哪天其中某个技能需要标 mandatory，得先把那处按钮一起包进判断。
+- `wangyuanji_shiyu_pick` 的拒绝路径崩溃仍未查。
+
+### 2026-12-14 F-436 王元姬【识预】盲选取牌：上下文缺目标时拿 undefined 去取武将名，拒绝路径直接抛异常
+
+#### 修复前现象
+
+- 拒绝探针（`npm run probe:decline`）最后 1 个红点是 `wangyuanji_shiyu_pick`（识预的盲选取牌询问），走 decline 时抛 `Cannot read properties of undefined (reading 'generalId')`，探针只能把它记进 `crashed` 列表，连"拒绝后状态变没变"都判不出来。
+- 追下去是 `finalizeShiyu` 只判了 `owner?.alive`，没判 `victim`：`getGeneralName(victim)` 直接读 `undefined.generalId`。`pushShiyuPick` 同样在 `victim` 上取 `hand` 没有空判。
+- 真实对局的触发路径里 `shiyuVictimIndex` 一定被写进上下文，所以线上不一定崩；但这是"少一个字段就炸"的健壮性缺口，应该堵。
+
+#### 修复
+
+- `finalizeShiyu` 首行改成 `if (!owner?.alive || !victim) return`——少上下文就放弃结算，不拿 undefined 去取武将名。
+- `pushShiyuPick` 取到 `victim` 后先判空，缺目标就直接转 `finalizeShiyu`（此时它也会立刻返回），不构造一个必然崩的询问。
+- 不改变任何真实路径的行为：目标在场上时两个函数走的分支与修复前完全一致。
+
+#### 验证
+
+- `npm run probe:decline`：197 个注册，拒绝后状态不变 172 个（修复前 171），仍会变化 25 个，**抛异常 0 个**（修复前 1 个）。
+- 基线同步收紧：`checks/data/skill-decline-baseline.json` 的 `crashed` 从 `["wangyuanji_shiyu_pick"]` 改成 `[]`，dirty 的 25 条 verdict 全部沿用。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-26.ts`：4 条断言全绿。
+- `npx tsc -b` 干净，六片常驻全绿。
+
+### 2026-12-14 F-437 谋关羽【威临】、界刘封【侵凌】：补「每回合限一次」的换回合断言，未登记限次技能从 101 降到 99
+
+#### 修复前现象
+
+- `--emit-unlisted` 里还躺着 23 个「每回合限」技能，一个条款都没对账。这一档不受 engine 档保护（engine 只接管「出牌阶段限 N 次」），限次全靠技能自己的字段，写错就是玩家第二回合发现技能灰着，或者同一回合能连发。
+- 抽第一批 2 个看实现，发现两种记法都在用：威临记 `skillsUsedThisTurn`（回合级共享数组，靠回合开始清空），侵凌记 `qinlingTurn === state.turnSerial`（自有字段直接比回合号）。两种都可能是错的，但以前的断言里没有一条专门测"换回合能不能再用"。
+
+#### 修复
+
+- 新增 `checks/engine/_checks-skills-27.ts`，6 条断言：
+  威临 —— 本回合第一次能发动且记下已用 / 同回合第二次被拒 / 换回合后不再报"本回合已发动过"；
+  侵凌 —— 本回合记过之后第二次被拒 / 换回合后限次自动失效 / 找不到牌时不写 `qinlingTurn`（失败不消耗次数）。
+- 字段本身没发现错，两个技能的行为与文本一致；这一批的产出是把"换回合恢复"和"失败不消耗"变成机器守着的断言，以后谁改记法就会红。
+- `checks/data/skill-spec.tsv` 补 4 条（威临 2、侵凌 2），`skill-spec-unlisted.json` 基线从 101 收紧到 99。
+- `checks-manifest.json` 登记第十批。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-27.ts`：6 条全绿。
+- `npm run check -- skill-spec`：已登记限次技能 140 个（原 138），未登记 99 个（基线 99）。
+- `npx tsc -b` 干净，六片常驻全绿。
+
+#### 遗留
+
+- 「每回合限」还剩 21 个、每阶段限 4 个、每轮限 4 个、每回合第一次 10 个未登记，按批次继续。
+
+### 2026-12-14 F-438 基建：界面 12 处「放弃 / 不交 / 不弃牌」按钮统一受 mandatory 控制
+
+#### 修复前现象
+
+- F-435 给 4 个强制二选一技能加了 `mandatory: true`，但 `respond-skill-activate-confirm.tsx` 里只有通用 options 分支判了 mandatory。剩下 12 处（称象、英魂、密计、两助、弘援、石斧、青龙偃月刀、流离、天香、谋溃、激活目标选择、兜底）把「放弃」硬写在 JSX 里，技能说 mandatory 也没用。
+- 也就是说"能不能点不发动"这件事，一半由技能决定、一半由界面写死，规则不闭环。
+
+#### 修复
+
+- 12 处按钮全部包进 `{!pendingCtx(dock.pendingResponse!).mandatory && (...)}`，与通用分支同一口径。现在整个文件里 `action: 'decline'` 的渲染只有一种条件：技能没声明 mandatory。
+
+#### 验证
+
+- `Select-String` 全文件 12 处 `action: 'decline'`，每一处的前置行都是 `!pendingCtx(dock.pendingResponse!).mandatory && (`。
+- `npx tsc -b` 干净（JSX 嵌套全部合法）。
+- `_checks-skills-26` 4 条全绿，六片常驻全绿。
+
+### 2026-12-14 F-439 SP钟繇【活墨】：扣置黑牌后点「放弃」，牌留在牌堆顶、手牌少一张
+
+#### 修复前现象
+
+- 活墨分两步问：先选一张黑色手牌扣置到牌堆顶，再选一个牌名（杀/闪/桃）把它当基本牌用出去。
+- 第一步已经把牌 `unshift` 进牌堆顶、从手牌里摘掉了。第二步的牌名询问是普通 options 询问，界面上有「放弃」按钮；玩家一点，handler 走到 `if (!option) return { error: '【活墨】选择的牌名无效' }` 直接走人——牌还在牌堆顶，手牌永久少一张，回合数也没记。
+- 拒绝探针抓不到它，因为探针手工造的上下文只有 `skillId/skillName/description`，没有 `humoPickCardId`，走到 `if (!picked) return` 那条安全分支就结束了。**手工上下文的盲区，正好漏掉真实路径上的泄漏。**
+
+#### 修复
+
+- `zhongyao_sp_huomo_use` 的询问加 `mandatory: true`：牌已经扣了，这一步本来就不该有"不发动"。
+- handler 兜底：`!option` 时把 `humoPickCardId` 从牌堆顶取出还回手牌并记日志，`action === 'decline'` 静默返回（不弹错误），非法选项才报错。
+- 这一支现在三条防线齐全：界面不给放弃、AI 不会 decline、真收到 decline 也能还原。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-28.ts`：9 条全绿。
+- 反向实验：把 `if (picked) {` 改成 `if (false && picked) {` → 「活墨：牌名询问点「放弃」→ 扣置的牌回到手里，不算发动」立刻红；还原后恢复。
+- `npx tsc -b` 干净，六片常驻全绿。
+
+#### 遗留
+
+- 探针的手工上下文缺字段会走安全分支，真实路径的泄漏会被漏掉。要彻底覆盖，得让探针按真实触发路径造询问（已知遗留，见 F-434）。
+
+### 2026-12-14 F-440 条款补断第十一批：SP钟繇【活墨】、朱绩【竭逐】，未登记限次技能 99 → 97
+
+#### 修复前现象
+
+- 「每回合限」队列还剩 21 个没条款、没断言。这一档 engine 档不管，限次全靠 `xxTurn === state.turnSerial` 这类自有字段，写错就是第二回合技能灰着，或者同一回合能连发。
+- 两个技能的记账时机还不一样：活墨只在真正把牌用出去时写，竭逐在入口确认能弃就写——"什么时候算用掉"这件事，光看文本看不出来。
+
+#### 修复
+
+- 新增 `checks/engine/_checks-skills-28.ts`，9 条断言：
+  活墨 —— 出牌阶段能发动且询问时未记次数 / 选完黑牌后牌扣到牌堆顶 / 牌名询问放弃要还原；
+  活墨 —— 同回合第二次被拒 / 换回合限次失效；
+  竭逐 —— 手牌数不唯一时能发动并记次数 / 同回合第二次被拒 / 换回合可再发动 / 手牌数已唯一时失败且不吃次数。
+- `checks/data/skill-spec.tsv` 补 5 条，`skill-spec-unlisted.json` 从 99 收紧到 97，`checks-manifest.json` 登记第十一批。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-28.ts`：9 条全绿。
+- `npm run check -- skill-spec`：已登记限次技能 142 个，未登记 97 个（基线 97）。
+- `npx tsc -b` 干净，六片常驻全绿，拒绝路径 4 条全绿。
+
+### 2026-12-14 F-441 族陆景【绝围】：一次排查误判——响应其实写在 `responses/slash.ts` 的表里，手写的重复实现已回滚
+
+#### 修复前现象
+
+- 起初的判断是「绝围只 push 询问、响应侧完全缺失」：全库 grep `registerSkillResponse(..., 'lujing_zu_juewei'` 一条都没有，`jueweiTurn` 看着也只在 `maybeJuewei` 里被读。
+- 实际是 grep 口径太窄。应答写在 `responses/slash.ts` 的 `SLASH_RESPONSES` 表里，键形如 `'SKILL_ACTIVATE_CONFIRM|lujing_zu_juewei': (state, general, pending, data) => {...}`，一张表几十个技能，用单条 `registerSkillResponse` 的形式是搜不到的。`jueweiTurn` 也是在同一张表的确认分支里写的，并不是从没人写过。
+- 按误判写了一版 `respondJuewei` / `respondJueweiTarget` 并在 `skill-wiring.ts` 注册，**后注册覆盖了原表实现**。手写版比原版还差：原来会弹一条 `lujing_zu_juewei_pick` 让玩家自己挑哪张装备牌，手写版直接取装备区第一张。
+
+#### 修复
+
+- 回滚重复实现三处：`card-play-tail.ts` 删掉 `respondJuewei` / `respondJueweiTarget`；`skill-wiring.ts` 删掉两条 `registerSkillResponse` 与对应 import；`game-actions/index.ts` 的 re-export 一并去掉。生效的重新是 `responses/slash.ts` 的原表实现。
+- `_checks-skills-29.ts` 按原实现的两段式交互重写：确认（`recast` / `void`）之后还要再提交一次 `{ cardId: 'jw-eq' }` 走 `SKILL_PICK_CARD|lujing_zu_juewei_pick`，装备才会动、`jueweiVoidCardId` 才会被写。断言从 8 条变 10 条（多了两条「确认后先弹选牌询问、此时装备还没动」）。
+- `skill-spec.tsv` 第 182/183 行的 `expect` 与 `assert` 跟着改成两段式描述。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-29.ts`：10 条全绿。
+- 反向实验：把 `responses/slash.ts` 里的表键改成 `'...|lujing_zu_juewei_TEMPEXP'` → 绝围 6 条立刻红；还原后恢复。
+- `npx tsc -b` 干净，六片常驻全绿。
+
+### 2026-12-14 F-442 条款补断第十二批：族陆景【绝围】，未登记限次技能 97 → 96
+
+#### 修复前现象
+
+- 触发型技能的限次字段藏在 `card-play-tail.ts` 这类结算文件里，没有 `SkillsUseThisTurn` 那种统一入口，光看文本看不出「什么时候算用掉」。
+- 绝围的账还特别绕：重铸是"弃一张装备换一张，牌结算完还能再打一次"，弃装备是"令这张牌无效"，两条路都要记次，但放弃不能记。
+
+#### 修复
+
+- `checks/engine/_checks-skills-29.ts` 10 条断言：触发时未记次数 / 放弃不消耗次数 / 放弃后还能再被问 / 确认重铸先弹选牌且装备未动 / 选牌后弃装备+摸牌+记次 / 重铸记住原牌与原目标 / 记次后同回合不再问 / 确认「令此牌无效」先弹选牌 / 选牌后写 `jueweiVoidCardId` / 换回合后能再问。
+- `checks/data/skill-spec.tsv` 补 4 条（次数 2 + 选项 2），`skill-spec-unlisted.json` 97 → 96，`checks-manifest.json` 登记第十二批。
+
+#### 验证
+
+- `checks/engine/_checks-skills-29.ts` 10 条全绿。
+- `npm run check -- skill-spec`：条款表 170 条 / 143 技能，已断言 75，未登记限次 96。
+- 六片常驻全绿，`npx tsc -b` 干净。
+
+### 2026-12-14 F-443 基建：询问断链常驻检查——九种分派写法统一对账，基线 33 条锁死「有问无答」
+
+#### 修复前现象
+
+- 「弹了询问但没人结算」是一类**不会报错、不会崩、只是点了没反应**的缺陷：技能 push 了一条 `SKILL_ACTIVATE_CONFIRM` / `SKILL_PICK_CARD` / `SKILL_CHOOSE_TARGET`，但没有任何一处代码接这条 id，玩家点了按钮什么都不发生。靠玩局发现它成本极高。
+- 静态对账一开始就翻车：只按 `registerSkillResponse(..., 'id', ...)` 单条形式 grep，781 条询问里报出 565 个「孤儿」。原因是应答侧写法至少有九种，grep 一种必然大面积假阳性；反过来说，只认一种形式也会**漏掉**真正缺的（绝围那次误判就是这么来的）。
+- 另一处误读：`respond.ts` 里有 20 多段形如 `/** xxx 的确认结算（自 handleSkillActivateConfirm 的 switch 提取） */` 却后面没有函数体。核实后这些只是注释残骸，对应 `case` 仍在 `respond-skill-activate.ts` 的 switch 里，功能正常，不是缺陷。
+
+#### 修复
+
+- 新增 `checks/repo/_orphan-ask-check.ts`：全库扫 `askSkill(` / `askChooseTarget(` 第三参，以及手写 `pendingResponseQueue.push` 里的 `skillId: 'x'`，共 781 条询问 id。
+- 应答侧统一认九种分派：`getSkillResponse`（含 `registerSkillResponseMatched`）、`getSkillOption`、`getSkillHandler`、`registerAutoExecute`、switch 的 `case 'x':`、`responses/*.ts` 的 `'TYPE|id':` 表键、`if (skillId === 'x')`，剩下两类（按 `ResponseType` 直分派、`xxx_resume/_finish/_cleanup` 这类内部续接标记）静态查不到 id，进基线当已知项。
+- 基线 `checks/data/skill-orphan-ask.json` 33 条，`checks-manifest.json` 登记；三条断言：无新增断链 / 已修的要收紧基线（提示）/ 断链数只减不增。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_orphan-ask-check.ts`：询问 781 个、静态查不到 33 个，与基线一致，三条断言全绿。
+- 反向实验：把 `responses/slash.ts` 里绝围的 `'SKILL_ACTIVATE_CONFIRM|lujing_zu_juewei':` 表键改名 → 立刻红并点名叫「`lujing_zu_juewei`（game-actions\card-play-tail.ts）」；还原后恢复全绿。这条实验同时验证了「新增一条只 push 不接的询问」会被当场抓住。
+- `npm run check -- skill-spec|skill-assert|max-uses-sync|skill-dualkey|skill-name-consistency|ledger-recurrence` 六片全绿；`npx tsc -b` 干净。
+
+### 2026-12-14 F-444 星诸葛瑾【弘雅】：文本写「每回合限一次」，实现按**轮**记次——一轮只有一个人能挡，其余全漏
+
+#### 修复前现象
+
+- 弘雅文本是「每回合限一次，当你成为其他角色使用牌的目标时……令此牌对你无效」。
+- 实现却在 `maybeHongyaDefer` / `askNextHongya` 里用 `state.roundSerial` 记次，字段名 `hongyaRound`：
+  `t.hongyaRound !== round`。「轮」是全场角色各走一遍回合，于是一整轮里只有**第一个**被指定的回合能发问，同轮后续每个角色的回合都直接跳过。
+- 玩家可感知的后果：手里明明有更大的牌，一整个大轮里只挡得住一次，其余几次被【杀】/锦囊打中时没有任何提示。
+
+#### 修复
+
+- `shared/src/types/general.ts`：`hongyaRound?: number` → `hongyaTurn?: number`，注释改成「本回合已发动过的回合序号（文本是『每回合限一次』，不是每轮）」。
+- `client/src/engine/game-actions/zhugeliang-sp-skills.ts`：`maybeHongyaDefer` 与 `askNextHongya` 里的 `round = state.roundSerial` 改为 `turn = state.turnSerial`，三处比较与赋值同步改；「放弃也算问过」的口径不变（仍是在询问时记次）。
+- 与既有的字段类别约定一致：`xxxTurn` 配 `turnSerial`、`xxxRound` 配 `roundSerial`，改名后不会再被 `_skill-dualkey-check` 当成双周期技能。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-30.ts`：10 条全绿。其中「弘雅：同一轮的下一个回合仍可发动（文本是每回合，不是每轮）」专门复现旧口径：`turnSerial` 加一、`roundSerial` 保持不变，旧实现会返回 false，新实现返回 true。
+- 同批还补了刘衿刘佩【纠思】的 4 条断言（无目标视为【桃】回复并翻面 / 记次 / 同回合再发动被拒 / 换回合可再发动）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：条款表 176 条 / 145 技能，未登记限次 96 → 94。
+- `npm run check -- skill-spec|skill-assert|max-uses-sync|skill-dualkey|skill-name-consistency` 全绿；`npx tsc -b` 干净。
+
+### 2026-12-14 F-445 谋孟获【再砺】：记次与「击虚」重置写在弹询问之前——点取消就白烧一次机会
+
+#### 修复前现象
+
+- 再砺文本：「每回合限一次，当本回合弃牌堆中【杀】的数量等于你的已损体力值时，你可将这些【杀】交给一名角色，**然后**『击虚』视为未发动过」。
+- 实现却在弹选目标询问**之前**就写了 `general.zailiTurn = state.turnSerial`，同时把 `general.jixuTurn = undefined`：
+  玩家点「取消」不选目标时，本回合这一次已经用掉（再点就说「本回合已发动过【再砺】」），
+  【击虚】的额度也已经还回去，而【杀】**一张都没交出去** —— 三件事都没发生，账却已经记完。
+- 另外取消时 `data.targetIndex` 为空，旧的响应分支会 `return { error: '请选择一名合法角色' }` 把提示糊到界面上，而不是安静地当作放弃。
+
+#### 修复
+
+- `client/src/engine/game-actions/menghuo-mou-skills.ts` 的 `ZAILI` handler：删掉询问前的那两行，只保留条件校验与 `askChooseTarget`。
+- 同名 `_target` 响应：`idx === undefined` 时先 `shift()` 撤掉询问、打一行「放弃发动」后返回，不写任何字段；非法下标仍报错。
+- 真正把【杀】从弃牌堆移进目标手牌**之后**，才写 `general.zailiTurn = state.turnSerial` 与 `general.jixuTurn = undefined`。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-31.ts`：9 条全绿（再砺 6 + 妙弦 3）。
+- 反向实验：把 `zailiTurn` / `jixuTurn` 两行 `TEMP-EXP` 挪回询问之前 → 「只弹询问还没记次」「点取消机会没用掉」「取消后还能重新发动」「交牌后才记次」4 条立刻红；还原后恢复全绿。
+- 同批补阮瑀【妙弦】3 条：最后一张黑牌当锦囊（牌进弃牌堆 + 记次）、同回合第二次被拒、换回合可再用；确认限次走 `skillsUsedThisTurn`，**跨出牌阶段共享**，符合「每回合限一次」而不是「每阶段限一次」。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：条款表 182 条 / 147 技能，未登记限次 94 → 92。
+- `npm run check -- skill-spec|skill-assert|max-uses-sync|skill-dualkey|skill-name-consistency` 全绿；`npx tsc -b` 干净。
+
+### 2026-12-14 F-446 周处【义烈】：把「行动单元大回合」当成「每轮」——一轮内会被重置多次
+
+#### 修复前现象
+
+- 义烈文本是「当你需要使用基本牌时（**每种基本牌每轮限一次**）」。实现里 `yilieNameFree` / `markYilieUsed` 都拿
+  `state.roundState?.roundNumber ?? 0` 当「轮」。
+- 项目里有两个轮次计数器，粒度不同：
+  `state.roundSerial` —— 每名存活角色各行动一次 +1（`turn-start-phase.ts:280`），这是「每轮」；
+  `state.roundState.roundNumber` —— 行动单元大回合编号（`turn-manager.ts:141` 的 `rs.roundNumber++`），按行动单元推进，涨得比「每人各行动一次」快。
+- 实测（6 人局连调 8 次 `finishTurn`）：`roundNumber` 第 3 步就从 1 涨到 2，而 `roundSerial` 到第 7 步才从 `undefined` 变成 1。
+  也就是说义烈原来把「大回合」当「每轮」，同一轮内 `yilieNames` 会被清空不止一次 —— 玩家能用的次数**比文本允许的多**，不是更少。
+
+#### 修复
+
+- `client/src/engine/game-actions/respond-tail.ts`：`yilieNameFree` 与 `markYilieUsed` 的轮次基准改为 `state.roundSerial ?? 0`，与其它「每轮限一次」技能统一口径，并加注释说明 `roundNumber` 是行动单元大回合、不能用。
+
+#### 同批另外两处
+
+- **势田丰【死谏】**（每回合限两次）实现本来就是对的（`sijianTurn` + `sijianUsed` 计数，`decline` 不计数），本批补 4 条断言把它钉住。
+- **谋大乔【流离】**：`maybeDaqiaoMouLiuli` 原来只判「场上有别的存活角色」，不判「攻击范围内有没有可转移对象」。攻击范围里没人时玩家仍会看到询问，点确认后**白弃一张牌**、`daqiaoMouLiuliTurn` 也被写掉，然后只打一行「没有合格的转移目标」。已在询问前加「有可转移对象或身上有流离标记」的判断，确认分支也把候选计算提到弃牌之前，没有候选就原样恢复【闪】询问、一张牌都不动。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-32.ts`：10 条全绿。
+- 反向实验（两处同时恢复旧写法）：「义烈：换一轮后【杀】恢复可用」与「流离：攻击范围内没有可转移对象 → 不询问」双双变红；还原后恢复全绿。
+- 轮次粒度实测：临时探针在 6 人局里连调 8 次 `finishTurn`，打印 `turnSerial / roundSerial / roundNumber` 三条曲线，确认两者不是同一个计数器（探针用完即删）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：条款表 188 条 / 150 技能，未登记限次 92 → 89。
+- `npx tsc -b` 干净。
+
+### 2026-12-14 F-447 基建：技能里的「每轮」被写成行动单元大回合——12 处限次字段口径统一到 roundSerial
+
+#### 修复前现象
+
+- 项目里有两个轮次计数器，粒度不同：
+  - `state.roundSerial`：每名存活角色各行动一次 +1（`turn-start-phase.ts:280` 的 `roundSeen` 判断）——这才是「每轮」。
+  - `state.roundState.roundNumber`：行动单元「大回合」编号（`turn-manager.ts:141` 的 `rs.roundNumber++`）——按行动单元推进。
+- 6 人局实测连调 8 次 `finishTurn`：`roundNumber` 第 3 步就从 1 到 2，而 `roundSerial` 到第 7 步才从 `undefined` 到 1。两者不是同一个计数器，`roundNumber` 涨得更快。
+- 于是所有拿 `roundNumber` 当「每轮」的技能，都会在**同一轮内被重置多次**，玩家能用的次数比文本允许的多。受影响的是 12 个字段：
+  `botuRound`（界博图「每轮限X次」）、`spBotuRound`（SP博图）、`chenqingRound`（陈情「每轮限一次」）、`chunlaoWineRound`（界程普醇醪「X为本轮次数」）、`basicUsedRound` + `zhendanDisabledRound`（镇胆「本轮」）、`zhenyuUsedRound`（镇御「本轮」）、`tuiguSkippedRound`（蜕骨「轮结束补回合」）、`xiayuanRound`（狭援「每轮限一次」）、`jiaozhaoMod1/2Round`（矫诏修改一/二「每轮限一次」）、`yuanlvRound`（远虑「每轮每种牌名限一次」）、`tongshangRound`（同裳「每轮开始」）、`yilieRound`（义烈，已在前一批改）。
+- 另有两处**读写口径不一致**（比粒度错更严重）：
+  - `zhenyuRound`：引擎写 `currentRound` = `roundSerial`（`base.ts:895`），但 `game-state.ts` 读 `roundNumber` → 序列化出来的 `zhenyuDisabled` 实际上永远为 false。
+  - `weijingRound`：引擎写 `roundSerial`（`dodge-response.ts` / `duel-response.ts` / `respond-batch.ts` / `respond.ts`），但界面 `respond-fallback.tsx` 拿 `roundNumber` 比 → 卫境按钮的置灰状态与实际额度对不上。
+- 还有一处把「第几轮」当数值用：乘变拼点加成 `Math.min(4, roundNumber)`，`roundNumber` 涨得快 → 加成的 X 偏大；解烦「第一轮发动可复原」用 `roundNumber === 1` 判断，第一大回合里的后几个回合都被算成「第一轮」。
+
+#### 修复
+
+统一口径：**技能状态里的「每轮」一律 `state.roundSerial ?? 0`**，`roundNumber` 只留给日志 meta、存档、AI 记忆与大回合显示。
+
+- 引擎：`turn-finish.ts`（界博图）、`sunquan-sp-skills.ts`（SP博图）、`responses/slash.ts` + `damage-triggers.ts`（陈情）、`respond-confirm.ts` + `game-state.ts` + `ai-respond-helpers.ts`（界程普醇醪）、`options.ts` + `respond-tail.ts` + `card-play-tail.ts` + `game-state.ts` + `respond-confirm-cases.ts`（镇胆）、`game-state.ts`（镇御读取侧）、`turn-start-phase.ts` + `simayi-shan-skills.ts`（蜕骨）、`options.ts` + `yujin-mou-skills.ts`（狭援）、`respond-simple.ts` + `local-ai-play.ts`（矫诏）、`wukuang-skills.ts`（远虑 / 同裳）、`local-ai-play-tail.ts` + `ai-respond-helpers.ts`（义烈 AI 侧）。
+- `skillBlockedReason` 的 `ctx.roundNumber`：语义就是「轮」，12 个调用点统一改传 `state.roundSerial ?? 0`，并在 `skill-state.ts` 的接口注释里写明它不是 `roundState.roundNumber`。
+- 视图：`shared/src/types/protocol.ts` 的 `GameStateView` 补 `roundSerial`；`game-state.ts` 输出该字段；`view-skill-row.tsx`（矫诏置灰 + `skillBlockedReason` 入参）与 `respond-fallback.tsx`（卫境两处）改读 `roundSerial`。
+- 乘变加成改为 `min(4, (roundSerial ?? 0) + 1)`（第一轮尚未自增时算第 1 轮）；解烦改用 `(roundSerial ?? 0) === 0` 判首轮。
+- 同步修正三处「锁住旧口径」的断言：`_checks-simayi-shan.ts`（蜕骨原先手设 `roundState.roundNumber = 3`）、`_checks-wukuang.ts`（同裳原先手设 `roundNumber: 1`）、`_checks-core.ts`（狭援断言比 `roundNumber`、博图用例手设 `botuRound = roundNumber`）。改完才绿，说明这几条断言此前一直在给错误基准背书。
+
+#### 新增常驻检查
+
+`client/checks/repo/_round-basis-check.ts`：扫 `src/engine` 与 `src/pages`，只要同一行里同时出现 `roundState.roundNumber` / `rs.roundNumber` 和 `xxxRound` 字段的赋值或比较，就红。基线 `checks/data/round-basis-baseline.json` 当前只留 1 处（`ai-strategy.ts` 比对日志 meta 的 `round`，这是 `roundNumber` 的合法用途）。**新增一处限次字段写回 `roundNumber` 会立刻点名文件与行号。**
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_round-basis-check.ts`：基线 1 处，通过；把 `botuRound` 临时改回 `roundState.roundNumber` 后该检查立刻点名 `turn-finish.ts`。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-15.ts`（矜谨 / 卫境 / 款塞 / 陈情）、`_checks-skills-23.ts`（博图 / 定品）、`_checks-skills-24.ts`（出牌阶段限次）、`_checks-skills-32.ts`（义烈 / 死谏 / 流离）、`_checks-simayi-shan.ts`（蜕骨）、`_checks-wukuang.ts`（远虑 / 同裳）、`_checks-core.ts`（狭援 / 博图）、`_checks-ai.ts` 全部通过；`checks/repo/_skill-spec-check.ts` 条款表 188 条 / 150 技能仍绿。
+- `npx tsc -b` 干净。
+- 剩余 `roundNumber` 引用 42 处已逐条确认为日志 meta / 存档 / AI 记忆 / 自对弈 / 大回合面板显示，无一参与限次判定。
+
+### 2026-12-14 F-449 基建：次数类断言的可信度审计——63 条里没有一条走真实回合推进
+
+#### 修复前现象
+
+- 把 `skill-spec.tsv` 里 `kind=次数` 且 `state=asserted` 的断言全部拉出来对账（`node scripts/audit-assert-setup.mjs`），63 条的写法分布是：
+  **真实发动 26 条、直接预置「已用次数」22 条、人工构造其余 15 条、真实回合推进 0 条。**
+- 「真实回合推进 0 条」的含义是：所有「换一轮 / 换一个回合」的断言，都是在 setup 里手写 `s.roundSerial = 3` 或 `s.turnSerial = 7`。
+  这种写法测的是「字段相等比较」，测不到「轮号到底会不会由引擎涨上去」——F-446 那次把 `roundNumber` 当成「轮」，正因为断言手设了字段，才一路全绿。
+- 更糟的是 `_checks-skills-23.ts`（SP吕蒙博图）把两个计数器写成了同一个值：
+  `s.roundSerial = 2` 紧接 `s.roundState = { roundNumber: 2 }`。实现取哪个字段都能过，这条断言等于没有判别力。
+- 「预置已用」那 22 条只测了「到上限要拦」，没测「发动一次到底会不会记次」——记次语句被删掉，断言照样绿。
+
+#### 修复
+
+- **新增 `client/checks/engine/_checks-round-basis.ts`（6 条）**：用真实的 `runTurnStart` 按座位顺序走，钉住轮次记账本身：
+  第一圈（每人各行动一次）时 `roundSerial` 不涨、`roundSeen` 记满；轮到已行动过的人时才 +1、`roundSeen` 从当前座位重开；同一过程 `roundState.roundNumber` 不跟这个节奏走（活证据：两者不是一回事）；连续两圈恰好 +2。
+- **`_round-basis-check.ts` 加第二类规则**：测试代码里若把 `roundSerial = X` 和 `roundNumber: X` 写成同一个值，直接红。当前修完为 0。
+- **修掉双写**：`_checks-skills-23.ts` 把 `roundState` 改成 `{ roundNumber: 97 }`，与 `roundSerial` 故意错开。反向实验把 `spBotuRound` 改回 `roundNumber`，「博图：记下本轮已发动一次」与「换一轮后重新可发动」立刻红（detail 打出 `97/1`、`round=97`）。
+- **补「记次」断言样板**：`_checks-skills-18.ts` 法恩新增「真实确认发动后记了一次」——走 `handleRespond(HUMAN_PLAYER_ID, { action: 'draw' })`，断言 `faenShiUses === 1`。把记次语句改成不自增，这条立刻红。
+- **留档待办**：`client/checks/data/assert-setup-audit.md` 列出 22 条「预置已用」与 15 条「未判定」，作为后续批次逐个补「真实发动后字段 +1」的依据；审计脚本 `client/scripts/audit-assert-setup.mjs` 可随时重跑（读 tsv，按 setup 窗口启发式分类，需人工复核）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-round-basis.ts`：6 条全绿。
+- `node scripts/run-engine-checks.mjs checks/repo/_round-basis-check.ts`：src 基线 1 处、测试双写 0 处，全绿。
+- 反向实验两次（`spBotuRound` 改回 `roundNumber`；法恩 `faenShiUses` 去掉自增）均按预期变红，还原后恢复全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-18.ts`、`_checks-skills-23.ts`、`checks/repo/_skill-spec-check.ts` 全部通过；`npx tsc -b` 干净。
+
+### 2026-12-14 F-450 基建：「预置已用」类断言补真实发动路径（侵凌 / 活墨 / 神速）
+
+#### 修复前现象
+
+- F-449 的审计清单里 17 条断言是「直接把已用次数字段写成 1 或 2，再断言到上限不问」。这类断言只测「拦」，测不到「发动时到底有没有记次」——把记次语句删掉照样全绿。
+- 逐个补真实路径时踩到三种具体情况，也是这三条断言当初被写成预置的原因：
+  - **侵凌**：`lf.qinlingTurn = 7` 预置后被拒。真实发动要走「弃一张牌视为使用【杀】」，目标必须在攻击范围内，而用例里选的是对面座位 0（距离 3），只预置时被限次档先挡住所以从没走到距离检查。
+  - **活墨**：`zd.huomoSpTurn = 8` 预置后被拒。真实记次发生在 `useHumoAs` 末尾，必须走完「选黑牌 → 选牌名（杀）→ 选目标」三段询问才会写。
+  - **神速**：`ss.shensuUsedRound = 4` 预置。真实记次在 `shensu_ask` 的 `accept` 分支，要点一次「发动」。
+- 另外审计脚本原先按固定 40 行取 setup 窗口，会把上一个 block 的预置算进来（谦雅、赈赡等被误判成注水）。已改为「向上扫到最近的 `console.log('[` 分段标题就停」。
+
+#### 修复
+
+- `checks/engine/_checks-skills-27.ts` 侵凌：去掉预置，真实 `handleUseSkill` 发动一次并断言 `lf.qinlingTurn === 7`；第二次再断言「本回合已发动过」。目标改到相邻座位 4，手牌在每次发动前重铺。
+- `checks/engine/_checks-skills-28.ts` 活墨：真实走三段询问（`cardIds` → `action: '杀'` → `targetIndices: [4]`），断言 `zd.huomoSpTurn === 8`，再断言同回合第二次被拒。
+- `checks/engine/_checks-skills-16.ts` 神速：询问后真实点 `accept`，断言 `ss.shensuUsedRound === 4`，再清 `shensuAskedTurn` 防重入位、断言本轮不再询问。该文件补了 `handleRespond` 与 `HUMAN_PLAYER_ID` 的 import。
+- `client/scripts/audit-assert-setup.mjs` 改为按 block 切窗口，清单 `checks/data/assert-setup-audit.md` 重算：预置已用 17 → 14，真实发动 24 → 25，未判定 22 → 24。
+
+#### 验证
+
+- 三次反向实验，均按预期变红、还原后恢复全绿：
+  - 侵凌：`general.qinlingTurn = state.turnSerial` 改成 `undefined` → 「首次发动成功并记下回合号」红（`qinlingTurn=undefined`），第二条退化成「每回合最多使用 1 张【杀】」。
+  - 活墨：`general.huomoSpTurn = state.turnSerial ?? 0` 改成 `undefined` → 「真实发动后记下回合号」红，第二条变绿（无拦截）。
+  - 神速：`general.shensuUsedRound = state.roundSerial ?? 0` 改成 `undefined` → 「真实发动后记下本轮」与「本轮已发动过时不再询问」双双红。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-16.ts`、`_checks-skills-27.ts`、`_checks-skills-28.ts` 全部通过；`npx tsc -b` 干净。
+
+### 2026-12-14 F-451 基建：「预置已用」清单清空（法恩 / 突袭 / 识预 / 活墨）+ 审计口径第三次修正
+
+#### 修复前现象
+
+- F-450 之后清单还剩 14 条「预置已用」。逐条核对发现里面混着两类**不是注水**的东西，审计一直在误报：
+  - `cardLossCount = 3`、`s.turnSerial = 16` 这类是场景铺垫（本回合失去几张牌、换到第几个回合），不是「已用次数」；
+  - `skillsUsedThisTurn = []` 是清空重置，不是塞值。
+- 更关键的一类：**先手塞、后面又真的发动了一次**。最终值由引擎写出，但启发式只看「窗口里出现过赋值」，照样判注水。法恩、活墨就属这种。
+- 真正注水的只剩 3 条：突袭 `tuxiMouUses = 2`、识预的 `shiyuBonus` 预置（这条其实是输入参数，见下）、活墨换回合前多余的 `huomoSpTurn = 8` 重置。
+
+#### 修复（断言侧）
+
+- `checks/engine/_checks-skills-17.ts` 突袭：删掉两处 `tuxiMouUses` 预置，改真实两轮「确认 → 选牌弃置」（记次在 `pickTuxi` 末尾），断言 `tuxiMouUses === 1`、`=== 2`，再断言第三次不再询问。每次发动前重铺 `zl.hand` 与对面手牌。
+- `checks/engine/_checks-skills-18.ts` 法恩：删掉 `faenShiUses = 2`，改真实连发两次 `handleRespond({ action: 'draw' })`，断言 `=== 2`；验拦截前把 `turnSerial` 对齐到 `faenShiTurn`（真实确认可能把回合推走）。
+- `checks/engine/_checks-skills-18.ts` 识预：四条全部改成「真实走三项猜测（yes×3）→ 引擎写 `shiyuUsedRound`/`shiyuUsedCount`」，断言 `4 / 1`。要注意第一个 active 猜完就被打上 `shiyuOwnerIndex`，之后对它的 return 与限次无关，所以「还问不问」一律换一个没被标记过的 active 去测。换轮那条改成真实发动后把 `roundSerial` 推到 5。
+- `checks/engine/_checks-skills-28.ts` 活墨：删掉换回合前多余的 `zd.huomoSpTurn = 8`，让「换回合后失效」真的依赖上面那次真实发动写下的 8。
+
+#### 修复（审计脚本口径）
+
+- `client/scripts/audit-assert-setup.mjs`：
+  - 预置必须**晚于** block 内最后一次真实调用才算注水（最终状态来自手塞）；
+  - `cardLossCount` / `handCount` / `deckCount` 等场景量、`xxxBonus` 这种「上限加值」输入参数，不算「已用次数」；
+  - 数组只认非空（`= []` 是重置）；
+  - `= 0` 视为清零，不视为塞值；
+  - 表格增加「命中行」一列，便于人工复核时一眼看到是被哪一行判红的。
+
+#### 验证
+
+- 三次反向实验，均按预期变红、还原后恢复全绿：
+  - 突袭 `tuxiMouUses = (…) + 1` 改成 `= 0` → 三条红（`0` / `0` / 仍然询问）。
+  - 识预 `shiyuUsedCount = shiyuUsedThisRound(…) + 1` 改成 `= undefined` → 三条红（`4/undefined`、仍然询问、旧轮加值那条连带红）。
+  - （F-450 已做：侵凌 / 活墨 / 神速各一次）
+- 审计重算：**预置已用 14 → 0**，真实发动 24 → 35，未判定 24 → 28。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-17.ts`、`_checks-skills-18.ts`、`_checks-skills-28.ts` 全部通过；`npx tsc -b` 干净。
+
+### 2026-12-14 F-452 基建：革制 / 慨公 / 偏宠 补真实发动 + 乘变轮次口径对齐 + 审计漏认「真实调用」
+
+#### 修复前现象
+
+- 「未判定」28 条里，很多其实**已经走真实路径**了（纠思直接 `getSkillHandler(...)` 调 handler、妙弦用 `handleUseSkill`、赈赡用 `applyZhenshanResponse`），只是审计的正则没认出来。
+- 根因：`REAL_CALL` 写的是 `useSkill\(`，而代码里叫 `handleUseSkill(`（大写 U），**一条都匹配不到**。这导致整批真实发动的断言被错判成「未判定」，看起来像欠账，实际早就有。
+- 另一处是 F-447 的漏改：乘变实现已改成读 `roundSerial`，但 `_checks-skills-19.ts` 的 `bonusAt()` 还在设 `roundState.roundNumber`，于是「第 3 轮加成为 3」「封顶为 4」一直红着（上一批只跑了部分文件，没发现）。
+- 真需要补的：革制 / 慨公 / 偏宠三条，都是「条件入口 + 手设本回合号」的写法。
+
+#### 修复
+
+- `_checks-skills-16.ts` 革制：删掉 `gz.gezhiTurn = s.turnSerial`，改真实 `handleRespond({ action: 'accept' })`（确认后进 `startGezhi`，记次在入口写入），断言 `=== 7`。第二次验拦截前把双方手牌补回来——真实发动已经把牌弃空，不补的话「不再询问」是被「没牌可弃」挡住，删掉记次照样绿。
+- `_checks-skills-16.ts` 慨公：删掉 `kaigongTurn` 手设，改真实 `handleRespond({ action: 'other' })`（这一步直接调 `applyKaigongSwap`，记次在里面）。补 `s.deck`，牌堆空时 `applyKaigongSwap` 会直接 return、不记次。
+- `_checks-skills-19.ts` 偏宠：删掉 `pc.pianchongTurn = s.turnSerial`，改真实 `handleRespond({ action: 'yes' })`，断言 `pianchongTurn === turnSerial`；另补一条「未发动过时仍会询问」做正面对照。铺 3 张 `s.deck`，判定要翻牌堆顶。
+- `_checks-skills-19.ts` 乘变：`bonusAt()` 改设 `s.roundSerial = roundNo - 1`（第一轮尚未自增），`roundState.roundNumber` 故意设 97 保持错开；实现若取回 `roundNumber` 会被 97 直接打红。
+- `client/scripts/audit-assert-setup.mjs`：`REAL_CALL` 补 `handleUseSkill\(`、`getSkillHandler\(`、`apply\w*Response\(`。
+
+#### 验证
+
+- 四次反向实验，均按预期变红、还原后恢复全绿：
+  - 革制 `owner.gezhiTurn = state.turnSerial` 改成 `undefined` → 两条红（`undefined` + 仍然询问）。
+  - 慨公 `owner.kaigongTurn = state.turnSerial` 改成 `undefined` → 两条红。
+  - 偏宠 `general.pianchongTurn = state.turnSerial` 改成 `undefined` → 「真实发动后记下本回合」红。
+  - 乘变实现改回 `roundState.roundNumber` → 两条红（`4` / `4`，97 被 `min(4,…)` 截断）。
+- 审计重算：**未判定 28 → 13**，真实发动 35 → 50，预置已用仍为 0。
+- `_checks-skills-16.ts`、`_checks-skills-19.ts` 全部通过；`npx tsc -b` 干净。
+
+### 2026-12-14 F-453 基建：次数断言可信度转常驻检查 + 审计清单清零
+
+#### 修复前现象
+
+- F-449 ~ F-452 一直是「跑一次脚本 → 出清单 → 人肉补一批」的循环，清单本身靠手动重跑维护。脚本一放就旧，而且没人会在写完新断言后记得跑它。
+- 这次把判定逻辑搬进常驻检查，让「写回注水式断言」在 `npm run check` 里当场红。
+
+#### 新增
+
+- `checks/repo/_assert-setup-check.ts`：扫 `skill-spec.tsv` 里 `kind=次数 && state=asserted` 的 63 条断言，按 `console.log('[` 切 block，判「最后一次真实调用之后是否仍手塞已用次数」。三条断言：
+  - 次数断言不是「手塞已用次数再断言被拦」——红时直接打出文件行号、技能 id、label 和手塞那一行；
+  - 条款表里的次数断言都能在 `checks/engine` 找到落地（改 label 或删断言会红，防止表与测试脱节）；
+  - 人工复核登记都必须有依据（`why` 少于 10 字即红）。
+- `checks/data/assert-setup-review.json`：收 4 条启发式认不出的真实路径，每条写依据——挑衅（AI 报价侧，已用状态是输入条件）、十计（同 block 前面已真实写入 `shijiRound=9`，本条验换回合不重置）、拒降（入口是 `maybe*`，脚本故意不认以免掩盖注水；断言点故意停在确认前，同 block 后文已有真实 confirm 断言）、义烈（先 `markYilieUsed` 真实写入，再用纯查询 `yilieNameFree` 验恢复）。
+- `checks-manifest.json` 登记该检查。
+
+#### 审计脚本
+
+- `REAL_CALL` 增补 `dealDamage\(`、`trigger[A-Z]\w*\(`、`handleUseCard\(`、`runCardLostHooks\(`。`maybe*` 仍不认——它是闸门本身，认了会掩盖「手塞 + 问不问」的注水。
+- 最终：**未判定 13 → 0，真实发动 50 → 59，人工确认 4，预置已用 0**。
+
+#### 验证
+
+- 反向实验：在突袭块的真实发动之后加一行 `zl.tuxiMouUses = 2` → 检查当场红，并精确打出 `checks/engine/_checks-skills-17.ts:74 【zhangliao_mou_tuxi】` 与「手塞行 → 70: zl.tuxiMouUses = 2」。还原后全绿。
+- `_assert-setup-check.ts` 通过；`_checks-skills-17.ts` 通过。
+
+### 2026-12-14 F-455 基建：条款表广度（界博图 / 刘琦问计入表）+ 未登记队列 89 → 87 + 读表漏检修复
+
+#### 修复前现象
+
+- `_skill-spec-check` 从 F-451 起一直红着一项：并行线新增的刘琦「问计」写了「出牌阶段限两次」，没进条款表。红着不处理，等于这条检查对后续所有新技能都失效。
+- 未登记限次队列停在 89，`--write-baseline` 的基线也停在 89，收敛进度看不见。
+- 更严重的是自查时发现的：`_assert-setup-check` 与审计脚本读 tsv 时用 `c[2] === '次数'` 严格相等，而我用 PowerShell `Add-Content` 追加的行是 CRLF，行末带 `\r`，于是**新加的次数条款被整条静默漏检**（实测：严格比较 63 条、trim 后 65 条）。一个会漏检的守门检查，比没有更危险。
+
+#### 修复
+
+- `checks/data/skill-spec.tsv` 补 4 条条款，全部引用**已存在的真实断言**，没有为过检凭空写测试：
+  - `lvmeng_jie_botu` 1 次数：「每轮限X次（X为存活角色数且至多为3）」→「博图本轮发动次数+1」（`_checks-core.ts` 里 confirm 后真实记次）
+  - `lvmeng_jie_botu` 2 条件：「回合结束时，若本回合置入弃牌堆的牌中包含四种花色」→「花色不足四种时不询问博图」
+  - `liuqi_wenji` 1 次数：「出牌阶段限两次」→「问计：第三次调用被拒」（`_checks-liuqi.ts` ⑦ 段，真实连发两次后第三次被拒）
+  - `liuqi_wenji` 2 条件：「出牌阶段限两次」→「问计：非出牌阶段调用被拒」
+- `_assert-setup-check.ts` 与 `scripts/audit-assert-setup.mjs` 读表改成 `c[2]?.trim() === '次数' && c[6]?.trim() === 'asserted'`，行末换行风格不再影响判定。
+- tsv 全文件统一成 LF（清掉混入的 `\r`），当前 `\r` 计数 0。
+- `skill-spec-unlisted.json` 基线按实际收敛重写：89 → 87。
+
+#### 验证
+
+- `_skill-spec-check`：**全部通过**（已登记 153 个、未登记 87 个，此前一直红的 `liuqi_wenji` 已消）。
+- `_assert-setup-check`：次数断言 63 → **65 条**，注水 0、人工登记 4，全部通过（63 与 65 的差就是被 CRLF 漏掉的那两条）。
+- 九项常驻检查全绿：`_ledger-recurrence`、`_assert-setup`、`_skill-spec`、`_round-basis`、`_skill-assert-coverage`、`_max-uses-sync`、`_orphan-ask`、`_skill-dualkey`、`_skill-name-consistency`。
+- `npx tsc -b` 干净。
+
+### 2026-12-14 F-448 乱斗池修改项：界孙坚【英魂】、刘表【自守】、徐盛【破军】整组重做（删【疑城】）
+
+#### 修复前现象
+
+- 界孙坚【英魂】文本带「若你已受伤」前置，满血时 X=0 整条不询问；就算询问，`respond.ts` 与界面都写 `ctx.sunjian_yinghun_lostHp ?? 1`，把合法的 0 兜成 1 ——「摸 0 弃 1」被悄悄变成「摸 1 弃 1」。
+- 刘表【自守】文本写「出牌阶段限一次……视为未发动过」，实现里用 `skillsUsedThisTurn` 挡成整回合只有一次；新版文本是「每张牌结算结束后都可以问一次」，旧闸门让第二张牌之后的效果等于不存在。
+- 徐盛【破军】挂在【杀】指定目标后，军牌放在**目标**武将牌上、回合结束由**目标**收回；新版文本是出牌阶段的主动技、军牌放**自己**武将牌上、回合结束按 X 拆分归还 —— 时机、归属、归还三处都不一致。【疑城】整技删除后，`xusheng_yicheng` 仍散落在 `generals.ts`、响应分支、AI 权重与上下文键里。
+- 破军旧实现只记了「回合序号」，没有「还给谁、还几张」，无法支撑新文本的拆还口径。
+
+#### 修复
+
+- 界孙坚【英魂】：`generals.ts` 文本去「若你已受伤」；`turn-start-phase.ts` 触发条件改为 `hasSkillById(...) && (general.generalId === 'sunjian_jie' || general.hp < general.maxHp)`；`respond.ts` 与 `respond-skill-yinghun-choose.tsx` 的默认值改 `?? 0`；`ai-respond-branches.ts` 在 X=0 时选模式 B（摸 1 弃 0，纯赚）。
+- 刘表【自守】：文本与实现同时去掉「限一次 / 视为未发动」；`liubiao-skills.ts` 删 `skillsUsedThisTurn` 闸门与写入，`gained === 0` 时只记日志、不设 `useOnlySelfTurn` 闸门（否则「白问一次」会锁住整回合）。
+- 徐盛【破军】：删疑城（`generals.ts`、`xusheng-skills.ts`、`card-play.ts` 的调用与三处 import、`ai-skill-option.ts` 两段响应分支、`local-ai.ts` 权重、`pending-context.ts` 的 `xusheng_yicheng_targetIndex` / `xusheng_pojun_targetIndex` / `xusheng_pojun_limit`），`generals.ts` 改 `SkillType.ACTIVE`。破军重写为 `registerSkillHandler('xusheng_pojun')` + `askChooseTarget('xusheng_pojun_target')`，`shared/src/types/general.ts` 增 `pojunGiveIndex` / `pojunGiveCount` / `pojunPhaseKey`；`returnPojunCards(state)` 改为遍历「武将有军」的角色，按 `min(X, 军数)` 交还目标、余额归自己（持有人已死则入弃牌堆）。
+- 取牌口径（文本没写，沿用旧实现）：装备优先，其次手牌按 `cardKeepValue` 从低到高；装备走 `expTakeAreaCard(..., false)`（照常触发【枭姬】等「失去装备区里的牌」，但**不进弃牌堆**），手牌直接摘走也不进弃牌堆。
+- 配套接线：`skill-buttons.ts` 的 `ACTIVE_SKILL_IDS.xusheng`、`activation-preselect.ts` 的 `PRESELECT_USE_TARGET_SKILL_IDS`、`local-ai-play.ts` 出价（装备多、体力低的目标优先）、`ai-respond-targets.ts` 选目标分支。
+- 公孙渊核对：`BRAWL_POOL_IDS` 里本来只有 `gongsunyuan_jie`、没有 `gongsunyuan`，该项无改动。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-xusheng.ts`：19 条全绿（只一个技能 / 主动技排上选目标 / 至多 X 张 / 装备优先 / 置牌不进弃牌堆 / 记下归还目标与张数 / 回合结束交还 / 取不满 X 时全部交还 / 同阶段第二次被拒 / 非出牌阶段被拒 / 无人可取时不占次数）。改坏实验：把 `pojunGiveCount` 强行写 0 → 「回合结束交还目标 2 张」立刻红。
+- `_checks-skills-1.ts`（界孙坚英魂复用 id、文本不含「已受伤」）、`_checks-skills-1b.ts`（新增 3 条：满血也询问、X=0 走模式 B、标孙坚满血不问）、`_checks-b23.ts`（自守 B/C/D 段）全绿。
+- 条款表补 1 行（`xusheng_pojun` / 次数 / engine 档，150 → 151 技能）；接线门禁 `POOL_ACTIVE_SKILLS` 213 → 214；断言覆盖基线删掉 `xusheng_yicheng`；`checks/data/ctx-*.tsv` 用 `npm run map:ctx:tax` / `map:ctx:stage` 重生成。
+- `npx tsc -b` 干净；`_skill-spec-check`、`_skill-buttons-check`、`_max-uses-sync-check`、`_skill-packages-check`、`_respond-tables-check`、`_orphan-ask-check` 全绿。
+
+#### 遗留
+
+- 「你交给该角色 X 张『军』，获得剩余的『军』」：取牌上限就是 X，所以按 `min(X, 军数)` 必然全部交还，「获得剩余的军」这一分支当前打不出来；保留实现以备文本再改（例如改成「至多 2X 张」）。
+- 六名新将（吴懿 / 势魏延 / 刘琦 / SP 于禁 / 曹真 / 田丰）尚未落盘，另条记录。
+
+### 2026-12-14 F-454 乱斗池新增六将【问计】【屯江】（吴懿 / 势魏延 / 刘琦 / SP于禁 / 曹真 / 田丰）
+
+#### 修复前现象
+
+- `BRAWL_POOL_IDS` 里没有这六人，乱斗池选将时这六个 id 一条都点不出来；`getGeneralById('wuyi')` / `'weiyan_shi'` / `'liuqi'` / `'yujin_sp'` / `'caozhen'` / `'tianfeng'` 全部返回 `undefined`，直接 `createGeneralInstance` 会崩。
+- 文本里这几条口径在引擎里没有任何落点：镇敌的「不能使用和打出牌」、厉行的「判定区有同色牌时取消目标」、问计的「不计入距离和座次的计算」、壮誓的「前等量张牌」额度、饮战的加伤与结算后弃牌、识变的「视为在你的攻击范围内」、庇部的「改目标 / 视为使用此牌」——全是新机制，旧代码里没有任何可复用的钩子。
+- 屯江这类「按手牌内容动态获得技能」的写法，撞上 `skill-state` 的两层缓存（缓存 key 只含武将 id + lost/acquired/temp），手牌一变技能查不到。
+- 六人没有流派登记、没有断言、没有 manifest 与 CHANGELOG 条目。
+
+#### 修复
+
+- `generals.ts`：六名武将定义插在 `GENERALS` 数组尾部（第二十四～二十九批），id 追加进 `BRAWL_POOL_IDS` 尾部并带批次注释。
+- 新增六个技能文件：`tianfeng-skills.ts`、`caozhen-skills.ts`、`yujin-sp-skills.ts`、`liuqi-skills.ts`、`weiyan-shi-skills.ts`、`wuyi-skills.ts`，统一在 `skill-packs-load.ts` 末尾引入。
+- 引擎挂点：`card-play.ts`（镇敌拦用牌、刚谏禁锦囊、壮誓额度与距离、识变目标数 +1 与范围放行）、`damage.ts`（镇敌受伤入口、饮战加伤与结算后弃牌）、`dying.ts`（孤厉杀人 / 濒死）、`turn-start-phase.ts`（清隐身、识变询问、刚谏）、`turn-action-phase.ts`（镇敌阶段开始、壮誓询问）、`respond.ts`（瑰杰派发、镇敌拦打出）、`target-predicates.ts` + `game-state.ts`（问计隐身不计座次、不可被指定）、`card-use.ts`（隐身不能用牌、镇敌拦用牌）、`skill-state.ts`（屯江先于缓存）、`turn-phase-flow.ts`（贪生挂在跳过摸牌）。
+- 共享类型：`shared/src/types/general.ts` 增 `gangjianAskedKey` / `zhendiBlockedTurn` / `zhendiHpMark` / `mingfaLockTargetIndex` / `mingfaLockTargetHp` / `wenjiShadow` / `zhuangshiNoRange` / `zhuangshiNoLimit` / `zhuangshiPhaseKey` / `yinzhanCardId` / `shibianAllyIndex` / `shibianRound` / `pibuRedirectKey` / `pibuCopyKey`，`shared/src/types/cards.ts` 增 `gangjianOwnerIndex` / `wenjiSourceGeneralId`。
+- AI / UI 接线：`ai-skill-option.ts`、`local-ai-play.ts`、`ai-respond-targets.ts`、`local-ai.ts`、`skill-buttons.ts`、`selectors.ts`、`activation-preselect.ts`。
+- 台账：`checks-manifest.json` 增 5 条（曹真 / SP于禁 / 刘琦 / 势魏延 / 吴懿，田丰此前已登记）；`general-archetypes.ts` 补五行并按新表重算指纹；`checks/data/skill-spec.tsv` 补 24 条技能条款。
+- 文本没写、按最简口径落地的三处：壮誓「前等量张」按成交牌逐张扣额度；饮战「乘势」在因饮战弃牌时直接回复并获得；问计隐身持续到其自己回合开始。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-tianfeng.ts`：17 条全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-caozhen.ts`：25 条全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-yujin-sp.ts`：22 条全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-liuqi.ts`：31 条全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-weiyan-shi.ts`：29 条全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-wuyi.ts`：17 条全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_archetypes-check.ts`：全绿（条数 455、指纹 b499ea46）。
+- `npx tsc -b --pretty false`：exit 0。
+
+### 2026-12-14 F-456 基建：条款表类型词表补「效果 / 转化」+ 克己 / 谦雅入表 + 清掉 F-454 遗留的 24 条不合规条款
+
+#### 修复前现象
+
+- 并行线 F-454 一次性往 `skill-spec.tsv` 写了 24 条条款，`_skill-spec-check` 三项同时红：
+  - kind 用了白名单外的取值：`效果`（15 条）、`转化`（2 条）、`结束`、`锁定`、`加伤`；
+  - 其中 8 条的 clause 不是 `generals.ts` 的逐字片段（多了空格、漏掉「你于此阶段内使用的」这类中段、把斜杠并列的原文改写成顺句）；
+  - 20 条的 assert 是臆造标签，真实断言在 `_checks-caozhen.ts` / `_checks-yujin-sp.ts` / `_checks-weiyan-shi.ts` / `_checks-wuyi.ts` / `_checks-tianfeng.ts` / `_checks-liuqi.ts` 里写法不同（表里写「镇敌：出牌阶段开始与受伤各触发一次」，实际是「镇敌：出牌阶段开始询问」）。
+- 根因不全在并行线：`KINDS` 白名单只有 7 类，缺最高频的「效果」和「转化」。效果类条款被迫塞进「条件」「数值」，分类等于失效；写对了反而红，人就会绕过去。
+- 红着不修，等于这条检查对之后所有新技能再次失效（F-455 刚把它从红救回来一次）。
+
+#### 修复
+
+- `checks/repo/_skill-spec-check.ts` 的 `KINDS` 补 `效果`、`转化`，注释写明理由：这两类是最常见的真实条款，缺失会诱导误分类。
+- 24 条里改 kind 3 处：`结束` → `时机`（镇敌③「直到本回合结束」）、`锁定` → `效果`（屯江，锁定技是技能类型不是条款类型）、`加伤` → `数值`（饮战①）。
+- 8 处 clause 改成原文逐字片段：明伐①②（`体力值大于1`、`造成1点伤害` 去空格）、壮誓①②（补「你于此阶段内使用的」）、饮战①②（去空格、`牌数小于等于其`）、孤厉①②（原文用斜杠并列，按前半 / 后半各取一段且互不重叠）。
+- 20 处 assert 全部改成 checks 里真实存在的标签，没有为了过检新造断言。
+- 本批新入表 3 条：
+  - `lvmeng_mou_keji` 1 次数「出牌阶段每项各限一次」→「克己：两项都用过后本阶段不能再发动」（`_checks-skills-4.ts` 真实跑完「失血」+「弃牌」两项后第三次被拒）
+  - `lvmeng_mou_keji` 2 条件「若你已觉醒，你本阶段不能再发动此技能」→「克己：已觉醒后不能再发动」
+  - `sunqian_qianya` 1 次数「每阶段限一次，若你以此法交给了一名角色所有手牌或交给其他角色的手牌数大于等于你的体力值」→「谦雅：同一阶段第二次不再摸牌（每阶段限一次）」
+- 谦雅这条原先没有断言支撑（既有测试全是触发时机，且主体是界版），在 `_checks-skills-3b.ts` 谦雅块后补一段：走真实 `handleRespond` 连续给两次 `sunqian_qianya_draw` 确认，第一次摸一张并记下 phaseKey、第二次不摸。
+- tsv 又被并行线混进 24 行 CRLF，统一回 LF（`\r` 归零）。
+- 未登记基线 87 → 85。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：**全部通过**（条款表 218 条 / 167 个技能；已断言 122，引擎档 96，待补 0；未登记 85 / 基线 85）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-3b.ts`：谦雅两条新断言 ok（本阶段首次确认摸一张并记下本阶段 / 同一阶段第二次不再摸牌）。
+- 九项常驻检查全绿：`_skill-spec`、`_assert-setup`、`_round-basis`、`_skill-assert-coverage`、`_max-uses-sync`、`_orphan-ask`、`_skill-dualkey`、`_skill-name-consistency`、`_ledger-recurrence`。
+- `npx tsc -b`：exit 0。
+
+#### 遗留
+
+- 镇敌的「受到伤害后」入口在 `_checks-caozhen.ts` 里没有独立断言，条款 206 目前只引用了「出牌阶段开始询问」；补一条受伤入口断言后再把 clause 的覆盖补全。
+- 克己的「手牌上限+X」属数值条款，未入表（本批只补限次与觉醒封锁两条）。
+### 2026-12-14 F-457 【厉行】同一次用牌只问一次：修 SP于禁 单局不终局（8000 步 / 厉行 11686 次）
+
+#### 修复前现象
+
+- `probe:general --generals=caozhen,yujin_sp,liuqi,weiyan_shi,wuyi --games=4` 起了两个 node 进程持续 100% CPU 一个多小时不出结果。单将复核定位到 SP于禁：单局步数打满 8000、`厉行` 记了 11686 次、`可发动【厉行】` 3895 次 —— 整局在原地空转。
+- 日志循环是「【厉行】取消【刘备】成为此牌目标的结算」→「【厉行】这张牌已不在【孙权】的手牌里」→「可发动【厉行】…」反复。根因是拦截钩子只认自己那一个续跑键（`__lixingResume`），别的技能续跑 / AI 重试同一个动作时钩子又把同一次用牌接管一遍；接管后 `resumeLixingUse` 找不到那张牌就直接返回，这一步用牌永远不结算，外层再重试，于是无限循环。
+
+#### 修复
+
+- `yujin-sp-skills.ts` 的钩子加三道闸：
+  1. 任何 `__xxxResume` 续跑标记都直接放行，不再只认自己的键；
+  2. 只接管真实手牌（`cardIdx >= 0 && hand[cardIdx].id === card.id`），虚拟牌与已被移出手中再派发的牌不接管；
+  3. 同一张牌 + 同一组目标只问一次（`state.lixingAskedKeys`，键为 `使用者:牌 id:目标下标集合`，保留最近 32 条），答完若这张牌没被用出去，第二次直接放行让它照原样结算。
+- `turn-start-phase.ts` 每回合开始清空 `lixingAskedKeys`（`maybeClearLixingAsked`），保证换回合同一张牌仍能再问。
+- `shared/src/types/general.ts` 增 `lixingAskedKeys?: string[]`。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-yujin-sp.ts`：26 条全绿，新增 4 条防回归断言（第一次接管 / 同牌同目标第二次不接管 / 别的技能续跑不接管 / 不是手牌不接管）。
+- `node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=caozhen,yujin_sp,liuqi,weiyan_shi,wuyi --games=4`：5 将各 4 局全部失败 0，平均步数 213–338；SP于禁 `厉行×43`、`贪生×24`。修复前同一命令一个多小时不出结果。
+
+### 2026-12-15 F-458 基建：条款表广度第三批（奇袭 / 秉壹 / 先著 / 相谶 / 晏如）+ 撤回一条手塞断言
+
+#### 修复前现象
+
+- 未登记限次队列停在 80（F-456 后）。继续手工从 `generals.ts` 描述里挑技能，效率低且容易挑到「文本写了限次、但 checks 里只有按钮置灰断言」的技能——那种引用等于把不可信的断言标成 `asserted`。
+- 第一轮挑中的 `dengai_shan_piqi`（辟奇）正好踩中这一点：`_checks-shan18.ts` 的「辟奇本阶段第三次被拒」是先把 `self.piqiCount = 2` 和 `self.piqiPhaseKey` 直接写进去，再断言第三次被拒。它验的只是闸门会读这个计数，没验「真实发动两次能不能到达 2」。这跟 F-449~F-452 整批清掉的注水断言是同一类东西。
+
+#### 修复
+
+- 换了挑选口径：反过来扫 `checks/` 里带「第二次 / 第三次 / 用满 / 不能再发动」的断言，按 `check` 标签周围 25 行反查技能 id，取交集后只剩余那些「确实有真实连发后再被拒」的技能。这样入表不需要新造测试。
+- 本批入表 5 条，全部引用既有真实断言（`handleUseSkill` / `handleRespond` 真实发动后再断言拒绝）：
+  - `ganning_jie_qixi` 次数「出牌阶段限一次」→「奇袭：本阶段第二次发动被拒绝」（`_checks-zhouyu-jie.ts:273`）
+  - `guyong_jie_bingyi` 次数「每阶段限一次」→「界秉壹：每阶段限一次」（`_checks-skills-3.ts:1531`，同一阶段第二次弃置不重复询问）
+  - `zhanghe_shan_xianzhu` 次数「出牌阶段每个类型限一次」→「先著：同类型本阶段限一次」（`_checks-skills-3b.ts:914`）
+  - `zhangyu_xiangchen` 次数「出牌阶段限一次」→「相谶：出牌阶段限一次」（`_checks-zhangyu.ts:43`）
+  - `feiyi_yanru` 次数「出牌阶段各限一次」→「晏如奇数形态本阶段限一次」（`_checks-skills-1.ts:1362`）
+- 撤回辟奇：条款行删掉，`dengai_shan_piqi` 留在未登记队列，等补一条「真实连发两次后计数到 2」的断言再入表。
+- 顺手补了一个写表事故：追加时把一行写成 `` guyong_jie_bingyi`1`t次数 ``，`` `1 `` 不是转义序列，整行退化成 6 列且 id 变成 `guyong_jie_bingyi1`；复跑检查前已整行重写修正。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：全部通过（已登记 172 个，未登记 **80** / 基线 80）。
+- `node scripts/run-engine-checks.mjs checks/repo/_assert-setup-check.ts`：全部通过（次数断言 72 条，注水 0，人工登记 4）。
+- `node scripts/audit-assert-setup.mjs` 重算 `assert-setup-audit.md`：预置已用段为空。
+- 逐条抽查断言上下文（不是只看标签存在）：相谶第二次 `handleUseSkill` 返回 error；秉壹同阶段第二次 `maybeZongxuan` 后队列里仍只有 1 条询问；先著同类别的桃第二次被拒；晏如真实弃牌后再发动被拒。
+- 九项常驻检查全绿；`npx tsc -b` exit 0。
+
+#### 遗留
+
+- `dengai_shan_piqi`（辟奇）需要真实连发两次的断言，当前 `_checks-shan18.ts` 那版是手塞计数。
+- `_assert-setup-check` 的启发式放过了一种情况：手塞发生在最后一次真实调用**之前**时会被当成「输入参数」。辟奇就是这种形态（`piqiCount = 2` 写在发动之前）。这条启发式要不要收紧（把「与限次字段同名的赋值」一律视为可疑），需要单独评估，否则同类断言还会混进来。
+### 2026-12-15 F-459 【辟奇】次数断言去注水：真实连发两次替换手塞计数
+
+#### 修复前现象
+
+- `_checks-shan18.ts` 里辟奇的「第三次被拒」是这么写的：先把 `self.piqiCount = 2` 和 `self.piqiPhaseKey = currentPhaseKey(s)` 直接写进状态，再断言第三次调用被拒。它只验了闸门会读这个计数，没验「真实发动两次能不能到达 2」——F-458 因此撤回了辟奇的条款行。
+- 连带的问题：这条写法让 `_assert-setup-check` 的启发式误判成「合法输入参数」而放过。原因是它只把「最后一次真实调用之后仍在手塞」当注水，而这里的手塞发生在调用之前。
+
+#### 修复
+
+- 把那段改成真实链路，先探针确认队列每一步的形态：
+  1. `handleUseSkill(PIQI)` → 队列出现 `dengai_shan_piqi_target` 选目标询问
+  2. `handleRespond({targetIndices:[0]})` → `piqiCount` 在选目标回调里 +1，同时打开无懈窗口
+  3. `negateWindowTimeout(s)` → 目标无【闪】当无懈，窗口关闭，队列出现 `TRICK_TARGET_CARD_PICK` + `dengai_shan_piqi_slash`
+  4. `handleRespond({cardIds:['t1']})` → 顺手牵羊取走目标一张牌
+  5. `processAutoExecutePending(s)` → `_slash` 自动执行（视为对原目标使用【杀】），队列清空
+- 第二次重复同样五步，换座位 1；新增一条断言验「第二次的候选里不含第一次的目标」。
+- 第三次被拒的文案改成实测值：拦截来自通用限次闸门「本阶段已发动过，次数已用完」，不是技能自己的「已发动两次」。技能内的 `piqiCount` 只负责「两次不能选同一名」和界面进度，两层闸门并存这一点写进注释。
+- 顺手删掉因此不再使用的 `currentPhaseKey` 导入。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-shan18.ts`：辟奇段 10 条全绿（发动成功 / 进入选目标 / 第一次计数为 1 / 第一次结算完队列清空 / 拿到顺手牵羊的牌 / 第二次仍可发动 / 第二次候选不含上次目标 / 第二次计数为 2 / 第三次被拒 / 距离外目标被拒）。
+- 条款表补 1 行：`dengai_shan_piqi` 次数「出牌阶段限两次」→「辟奇本阶段第三次被拒（已用满两次）」。
+- `_skill-spec-check`：全部通过（已登记 173 个，未登记 **79** / 基线 79）。
+- `_assert-setup-check`：全部通过（次数断言 73 条，注水 0，人工登记 4）。
+- `npx tsc -b`：exit 0；九项常驻检查全绿。
+
+#### 遗留
+
+- `_assert-setup-check` 的启发式仍未收紧：手塞写在真实调用之前时不会报。辟奇这次是人工发现并改掉的，不是检查抓到的。收紧方案（与限次字段同名的赋值一律可疑 + 白名单豁免）还需要评估误报率，暂缓。
+
+### 2026-12-15 F-460 基建：技能极性探针（文本「你可以 / 锁定技」↔ 能否不发动）
+
+#### 修复前现象
+
+- 已有九项常驻检查全在管「次数、时机、包不包得住」，**没有一项管「按钮点不点得动」**。于是出现一类前面所有检查都看不见的偏差：文本写「你可以」，实机里却强制发动；或者文本写「锁定技」，实机里却能选择不发动。
+- 这类偏差靠玩也难发现——玩家通常会点「发动」，只有想拒绝时才会撞上。属于典型的「文本与实现不一致但无人复核」。
+- 直接按 `mandatory: true` 全域扫行不通：`mandatory` 在 `SKILL_CHOOSE_TARGET` / `SKILL_PICK_CARD` 里的语义是「必须选，不能空过」，与是否发动无关。偕举、清忠、士则、夺锐都会因此误报。
+
+#### 修复
+
+- 新增常驻检查 `checks/repo/_skill-polarity-check.ts`，只扫 `SKILL_ACTIVATE_CONFIRM` 的 `mandatory`，四条规则：
+  - **A**：强制类（`type` 为 LOCKED / AWAKENED，或文本含「你必须 / 你须」）走确认询问却既无 `mandatory: true` 也无 `options` → 强制技可被放弃。
+  - **B**：可选类（文本含「你可以 / 可以选择」且不属强制类）的确认询问配了 `mandatory: true` → 文本说可以，界面却没有「不发动」。
+  - **C1**：`type=locked` 但 description 里不含「锁定技」。
+  - **C2**：description 以「锁定技，」开头但 `type=passive`。
+- 判定 `options` 时不能只认数组字面量：士则用 `options: candidates.map(...)`、夺锐用 `options: slots.map(...)`，改成只要出现 `options:` 键即算「选一项」。
+- 基线 `checks/data/skill-polarity-baseline.json` 锁 15 条存量，两条棘轮同时生效：新增违规要红、基线过期（修好没删）也要红。
+- 写完写基线当次仍红过一次，原因是 `baselineKeys` 在读文件时就定型了。改成写完后重新赋值再比对。
+
+#### 首次扫描结果与分诊
+
+扫描 479 处确认询问，违规 15 条（A=3、C1=11、C2=1）。**规则 B 命中 0 条**：现有 14 处确认型 `mandatory: true` 对应的述志、巧计、红颜、帝力、告变全是真强制技，与文本一致。
+
+- A 类 3 条，疑似误判待核实：断肠（文本「你选择一项」，确认块用 options 之外的方式给选项）、鸿举（「可以用任意张手牌替换」，替换本身可选）、迂志（「你展示一张手牌」，确认询问实为选哪张展示）。
+- C1 类 11 条分三种：
+  - 文本可选但 `type=locked`，**真矛盾需判决改哪边**：短兵、界短兵、界克己、犷骜。
+  - 文本强制但缺「锁定技，」前缀，**文本待补**：潜龙、结营、振鞘、兴化、蓄谋、挥毫。
+  - `type` 标错：彗企文本首词是「觉醒技」，`type` 却标 locked。
+- C2 类 1 条：明哲文本以「锁定技，」开头但 `type=passive`，`type` 应改 locked。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-polarity-check.ts`：三项断言全绿（确认询问 479 处，违规 15 条 = 基线 15 条）。
+- 反向实验（证明检查真会抓）：临时给清忠的确认询问加 `mandatory: true`（文本是「你可以」），检查立即报 `B:luzhi_qingzhong → 清忠 在 turn-action-phase.ts:272 的确认询问带 mandatory，但文本写的是「你可以」`；还原后复跑全绿。
+- `npx tsc -b`：exit 0。
+- `checks-manifest.json` 登记本检查，条目 191 → 192。
+
+#### 遗留
+
+- 15 条基线未判决。C1 里「文本写可以、`type` 标 locked」的四条尤其需要决定改哪边——改 `type` 动实现，改文本动语义权威，两条路风险不同，不能一把梭。
+- 极性只覆盖「能不能不发动」。同为询问形态的「报价 ↔ 接受」全池对账（`local-ai-play*` 的报价点 vs `registerSkillHandler` / `registerSkillResponse` 注册表双向差集）尚未做。
+
+### 2026-12-15 F-462 基建：极性基线 C1 十一条判决（补「锁定技，」/ 界克己删「可以」/ 彗企改觉醒）
+
+#### 修复前现象
+
+- F-460 的极性检查留下 11 条 C1：「`type=locked` 但文本里没有『锁定技』」。这 11 条有两种截然不同的成因，混在一起就像同一类问题：
+  - 实现确实是强制，只是描述漏写标签（改文本即可，零风险）。
+  - 实现里其实可选，`type` 标错（改 type 动实现，改文本动语义，两条路都不能盲改）。
+- 判据不能凭官方文案记忆，只能看实现：**这段流程里有没有玩家可以放弃的点**。有放弃点 → 「锁定技」名不副实；没有 → 文本漏标签。
+
+#### 逐条判决与依据
+
+- **文本漏「锁定技，」前缀，共 9 条**（`caomao_sp_qianlong` 潜龙、`liubei_shen_jieying` 结营、`liubei_shan_zhenqiao` 振鞘、`simalang_xinghua` 兴化、`simayi_sp_xumou` 蓄谋、`zhongyao_sp_huihao` 挥毫，加短兵两条）：文本本身没有「你可以」主导整段，触发与结算全部自动，只在末尾补标签。
+- **短兵 / 界短兵**：`card-play.ts:1308` 是 `maxTargets = Math.max(maxTargets, 2)`，玩家仍可只指定 1 个目标，所以「可以额外选择」是真实存在的自由度、不是写错；第二段「需两张【闪】」在 `card-play.ts:1704` 无条件生效。整体属「锁定技 + 段内可选」，补标签、保留「可以」。
+- **犷骜**：`wenqin-kuangao.ts:73` 那条 `SKILL_ACTIVATE_CONFIRM` 问的是**其他角色要不要成为额外目标**，不是持有者放弃技能；持有者自己走 `maxTargets += 1`，同样可少选。补标签、保留「可以」。
+- **界克己是唯一真写错的文本**：`turn-discard-phase.ts:383` 判到达标条件后直接 `finishTurn`，全程没有询问，即强制跳过；而文本写「**你可以**跳过弃牌阶段」。删「可以」，改为「若你未于本回合的出牌阶段内使用或打出过【杀】，你跳过弃牌阶段。」
+- **彗企**：文本首词就是「觉醒技，」，实现 `wenqin-skills.ts:36` 也是按 `g.awakened` 走的一次性觉醒，`type` 却标 `locked`。改为 `AWAKENED`。
+
+#### 实施
+
+- `generals.ts` 逐条改：9 处补「锁定技，」前缀、界克己删「可以」、彗企 `type` 改 `SkillType.AWAKENED`。改前确认过克己原句在全文唯一，避免误伤同句的其它技能。
+- 极性基线 `skill-polarity-baseline.json` 同步删掉这 11 条（棘轮要求「修好一条删一条」），15 → 4。
+- 条款表无需改动：`caomao_sp_qianlong` 那条 clause 是「出牌阶段限一次」，前缀加在段首不影响逐字子串。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-polarity-check.ts`：三项全绿，扫描 479 处确认询问，违规 **15 → 4**（剩 A=3、C2=1），新增与过期两条棘轮同时成立。
+- 逐条复核修后文本：11 条 description 全部以「锁定技，」开头，彗企 `type=AWAKENED`。
+- `_skill-spec-check` / `_assert-setup-check` / `_round-basis-check` / `_skill-assert-coverage-check` / `_max-uses-sync-check` / `_ledger-recurrence-check` / `_skill-dualkey-check` / `_skill-name-consistency-check`：全部通过。
+- `_orphan-ask-check` 当前红 2 项，条目是 `wuyi_shibian_extra_resolve`（吴懿识变），属并行线正在做的改动，与本次判决无关。
+- `npx tsc -b`：exit 0。
+
+#### 遗留
+
+- 极性基线还剩 3 条 A 类（断肠 / 鸿举 / 迂志）与 1 条 C2（明哲）。A 类需逐条读确认块确认是不是「选项型被误判」；明哲文本写锁定技、`type=passive`，按本次同一口径可直接改 `LOCKED`。
+- 本次只处理「`type` 与文本互认」。「文本写可以、实现强制」这一类（界克己即是）此前**没有任何检查能自动发现**——极性探针只看确认询问的 `mandatory`，看不到「根本不给询问」这种更硬的强制。要堵这一层，需要从实现侧反向扫「主动型技能的触发点是否完全没有询问」，属新检查。
+
+### 2026-12-15 F-463 基建：极性基线清零（4 条判决 + 检查修两处误判）+ 一次 generals.ts 写坏与恢复
+
+#### 修复前现象
+
+- F-462 判决完 11 条 C1 后，极性基线剩 4 条：3 条 A（断肠 / 鸿举 / 迂志）+ 1 条 C2（明哲）。
+- 三条 A 都停在「疑似误判待核实」，没有结论，基线就一直挂着，棘轮形同虚设。
+
+#### 判决
+
+- **断肠**：`caiwenji-jie-skills.ts` 的「选择一项」询问写的是 `options,`（ES6 简写属性），而检查只认 `options:`。判成「没有选项」是**检查的假阳性**。
+- **迂志**：`skill-hooks.ts` 的「选择一项」同样是 `options,` 简写。同一个假阳性。
+- **鸿举**：`turn-start-phase.ts` 的询问确实无 `mandatory`、无 `options`，但它的 `decline` 不是放弃技能——`respond-target-pick.ts` 里 `action === 'decline' && skillId === 'guanqiujian_hongju'` 会走 `startHongju()`，**不替换「荣」但觉醒照常进行**。这条询问天生不该有「不发动」，逐条读代码后加进 `DECLINE_IS_NOT_SKIP` 白名单并写明理由。
+- **明哲**：`zhugejin-skills.ts:18` 的注释与代码都写明「界版是锁定技，直接展示并摸牌」，界版分支不弹任何询问、直接摸牌；而 `generals.ts` 标的是 `PASSIVE`。改 `LOCKED`。
+
+#### 检查侧改动
+
+- `hasOptions` 正则从 `/\boptions\s*:/` 改为 `/\boptions\s*[:,}]/`，认简写属性。
+- 新增 `DECLINE_IS_NOT_SKIP` 白名单（当前仅 `guanqiujian_hongju` 一条），A 规则跳过。
+- 基线 `skill-polarity-baseline.json` 清空，`note` 改写为「当前为零：F-460 开出的 15 条已全部判决」。
+
+#### 途中事故：generals.ts 被写坏，已恢复
+
+- **怎么坏的**：改明哲 `type` 时用了 PowerShell 的 `Substring + LastIndexOf` 拼字符串直接写文件，拼接区间算错，`generals.ts` 从 8006 行被截成 2328 行（短兵、明哲等中段内容全丢）。写坏的文件与 `git diff` 已先备份到 agent workspace（`generals.damaged.ts` / `generals.damaged.patch`）。
+- **怎么恢复的**：`HEAD` 版本完整（7900 行），`git diff` 的 9 个 hunk 里 8 个是位置精确的小改动，第 1 个是「B 丢了 H 前 5686 行」的碎片。跳过第 1 个 hunk、其余按标准 patch 语义应用到 HEAD 上，得到 8006 行，与破坏前 `git diff --stat` 推算的行数完全一致。明哲块因 hunk 只保留了 `type` 一行，单独补回 `id / name / description` 三行。
+- **丢了什么、怎么发现**：第一个 hunk 覆盖的范围内（H 前 5686 行）的未提交改动没有痕迹。用破坏前 6 分钟的 esbuild 打包产物 `node_modules/.cache/_skill-polarity-check.cjs` 当基准，逐条比对 920 个技能的 `id / name / description`：**缺失 0 条**，文本只有 4 处不同，其中 3 处是编码/多定义导致的比对假象，真差异只有**徐盛**——工作区里 `xusheng_yicheng`（疑城）已被删除、破军改回旧版描述（`出牌阶段限一次…称为“军”`），而重建从 HEAD 带回了「疑城 + 破军新版」。旁证：`skill-buttons.ts` 是 `xusheng: ['xusheng_pojun']`、`xusheng-skills.ts` 只有 `POJUN` 没有疑城实现，确认疑城是废弃定义。按工作区版本恢复成「只有破军旧版、`ACTIVE` / `ACTIVE`」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-polarity-check.ts`：三项全绿，扫描 479 处确认询问，**违规 0 条 / 基线 0 条**。
+- 与破坏前打包产物逐条比对：920 个技能缺失 0；徐盛恢复为工作区版本后无残留差异。
+- 九项常驻检查：`_skill-spec-check` / `_assert-setup-check` / `_round-basis-check` / `_skill-assert-coverage-check` / `_max-uses-sync-check` / `_ledger-recurrence-check` / `_skill-dualkey-check` / `_skill-name-consistency-check` 全绿；`_orphan-ask-check` 仍红 2 项（`wuyi_shibian_extra_resolve`，并行线吴懿识变，与本次无关）。
+- `npx tsc -b`：exit 0。
+
+#### 遗留
+
+- 事故范围内可能还有并行线的改动没被 cjs 缓存覆盖（缓存只到 01:07）。若并行线在该时间点之后又动过 `generals.ts` 的前半段，那部分需要他们重新确认。
+- 教训：**改 TS 大文件只用 Edit 工具，不要用 PowerShell 拼字符串写文件**；`WriteAllText` 一旦区间算错就是整段丢失，且没有 undo。恢复的可行路径只有「HEAD + diff 重建 + 编译产物比对」，前提是刚好有近期打包缓存——不是每次都有。
+
+### 2026-12-15 F-464 基建：「文本你可以 ↔ 实现有拒绝路径」静态探针判据不成立，不建这条检查
+
+#### 修复前现象
+
+- F-462 判出界克己「文本写『你可以跳过弃牌阶段』、实现里直接 `finishTurn` 强制跳过」之后留了个缺口：极性探针只看**有询问时的 `mandatory`**，看不到「根本不给询问」这种更硬的强制。这类偏差目前全靠人工撞见。
+- 想补一条常驻检查，从文本反推实现：对文本含「你可以」且非锁定/非觉醒/非主动的技能，检查它的触发点是否给了玩家拒绝路径。
+
+#### 尝试与数据
+
+- 判据：一个技能 id 在 `src` 里的所有引用位置，各自前后 40 行窗口内是否出现询问构造（`SKILL_ACTIVATE_CONFIRM`、`registerSkillResponse`、`askChooseTarget`、`askPickCard`、`options:`、`ResponseType.*` 等）。
+- 第一版只认确认询问类构造：437 个可选类技能里有 41 个「有引用但零询问」。
+- 放宽到 `registerSkillResponse` / `ResponseType.*` / `askSkill` 之后降到 21 个。其中落在阶段/触发文件（`turn-*.ts`、`*-phase.ts`、`damage-triggers.ts`、`respond-*.ts`）里的引用点更少。
+
+#### 逐条抽查的结论：21 条全是假阳性
+
+- **变体技能复用基础 id 的实现**：`diaochan_jie_biyue`（界闭月）在 `src` 里只有定义和 `hand-tendency` 两处引用，看起来「没有实现」；实际实现在 `turn-finish.ts:285`，判断的是基础 id `diaochan_biyue`，界版差异靠 `general.generalId === 'diaochan_jie'` 分流。这类技能共 217 个（带 `_jie/_sp/_shen/_mou/_zu/_shan/_jing` 后缀），占 956 个技能的两成多，静态按 id 找实现天然找不到。
+- **转化技 / 响应技的可选性不在技能 id 附近**：火计、看破（把牌当另一张牌用）、傲才、活墨（需要使用或打出基本牌时触发）——玩家能不能选，由用牌流程和响应队列决定，技能只提供判定与结算，引用点里当然没有询问构造。
+
+#### 结论
+
+- 不建这条常驻检查。判据在静态层面无法区分「实现强制」与「变体复用 / 转化流程自带可选性」，建成后只会长期挂着二十来条假阳性，重演「覆盖基线锁全局绝对数」那次的老路。
+- 界克己这类偏差的正规防线是**运行时断言**：条款表里加一类「可选」条款，内容固定为「不发动时技能不生效」，逐条写真实调用的断言。静态做不到的事，只能靠断言在运行时验一遍。这属于条款表扩容，不是新检查。
+
+#### 验证
+
+- 探针脚本 `probe-forced.cjs` / `probe-forced2.cjs`（agent workspace，不进仓库）跑出 437 可选类 / 41 → 21 条候选，逐条抽查后全部排除。
+- 抽查依据是实际代码位置：`turn-finish.ts:285`（闭月）、`card-play*.ts`（火计 / 看破的转化路径）、`dodge-response.ts` / `respond-batch.ts`（傲才 / 活墨的响应路径）。
+- 本次不改任何 `src` 与 `checks` 代码，只留结论。
+
+#### 遗留
+
+- 条款表「可选」维度未开工。做的话优先挑已经有测试文件的技能，避免为了写断言再造一套场景。
+- 界克己式的「文本写可以、实现强制」目前仍需人工发现；`_max-uses-sync-check` 管的是次数，`_skill-polarity-check` 管的是有询问时的极性，两者都不覆盖这一层。
+
+### 2026-12-15 F-461 势魏延【饮战】「乘势」改双条件 + 吴懿【识变】②补齐普通锦囊
+
+#### 修复前现象
+
+- **饮战**：文本把「“乘势”：你回复 1 点体力并获得其以此法弃置的牌」接在「牌数小于等于其」半句之后，原实现里「体力≤其」或「牌数≤其」任一条成立，弃完牌就回复并获得，等于把加伤那条分支也当成了乘势的触发源。按用户裁定：体力≤其 **且** 牌数≤其，两条同时成立才触发乘势。
+- **识变②**：文本是「当你使用【杀】或普通锦囊牌时，可以额外指定其攻击范围内的一名其他角色为目标」，F-454 只落了【杀】的目标数 +1。锦囊这条在 `handleTrickCard` 结算前没有任何询问，用【过河拆桥】这类锦囊时永远多不出目标。
+
+#### 修复
+
+- 饮战：`yinzhanDamageBonus` 返回 `{ bonus, triggerDiscard, chenshi }`，`chenshi = hpLte && cardsLte`；`pushYinzhanDiscard(state, attacker, target, chenshi)` 把 `yinzhanChenshi` 写进弃牌询问的 context；`handleYinzhanDiscard` 开头 `if (!ctx.yinzhanChenshi) return`——只弃牌，不回复体力、不获得被弃的牌。`damage.ts` 的调用改传 `yz.chenshi`。
+- 识变②锦囊部分照【舍宴】的「先问 → 整张牌延后结算 → 额外目标单独再开一段」范式，在 `wuyi-skills.ts` 新增三段：
+  - `maybeWuyiShibianExtraTrick`：条件＝有识变 + 本轮已选同伴 + 即时锦囊（万箭 / 南蛮 / 桃园 / 五谷这类自展开牌不接管）+ 非续跑；候选＝存活、非自己、非同伴本人、非原目标、在**同伴**攻击范围内、黑牌排除帷幕；恒 `unshift` 一条 `wuyi_shibian_extra` 的 `SKILL_CHOOSE_TARGET`。
+  - `resumeWuyiShibianExtra`：先按原目标 `handleTrickCard`，再给额外目标 push 一条 `autoExecute` 的 `wuyi_shibian_extra_resolve`。
+  - `resumeWuyiShibianExtraTrick`：对额外目标单开一段 `handleTrickCard(..., -1, [target], {__wuyiShibianExtra, __sheyanSecond, __sheyanAdded})`，各自有无懈窗口，牌不会二次进弃牌堆。
+- 挂点：`card-play-tricks.ts` 在舍宴询问之后插钩子（只对即时锦囊、`extra.__wuyiShibianExtra` 未置位时调用）；`auto-execute.ts` 登记 `wuyi_shibian_extra_resolve` 并在 `skill-wiring.ts` 注入；`ai-respond-targets.ts` 加 `wuyi_shibian_extra` 选人分支（优先手牌最少的敌人，否则放弃）。
+
+#### 调试记录（两个坑）
+
+- 断言里手搓的锦囊卡只写了 `category: TRICK`、没写 `trickType: INSTANT`，而钩子按 `trickType === TrickType.INSTANT` 判定，结果询问根本不出现。**凡手搓锦囊都必须显式给 `trickType`。**
+- 第一版断言拿「装长武器的同伴」当范围源、期望候选只有 `[5]`；实际攻击范围 3 在 6 人桌上覆盖全场，候选是 `[1,2,4,5]`。改成同伴不带武器（范围 1）后，`[5]` 才是唯一合法候选。
+
+#### 验证
+
+- `checks/engine/_checks-weiyan-shi.ts`：32 条全绿，新增 ⑥b 块（种子 9609，wy.hp=4 > foe.hp=3 不满足体力条件、wy 空手牌满足牌数条件）：弃牌询问照常出现、目标被弃一张、wy 体力不回、也不获得被弃的牌。
+- `checks/engine/_checks-wuyi.ts`：24 条全绿，新增 ④b 两块（种子 9706 / 9707）：锦囊询问出现、候选恰为 `[5]`、放弃时不排额外结算、选定后排队且 `wuyi_extra_targetIndex===5`，最后用「日志里出现两次『询问无懈可击 … 过河拆桥』」证明额外目标真的走完了整段结算。
+- `npx tsc -b`：exit 0。
+
+#### 遗留
+
+- 识变②锦囊的候选过滤只排了帷幕、原目标、同伴本人，没像舍宴那样对「目标须有手牌」的锦囊做适配校验（舍宴有 `kongchengBlocksTarget` 与【火攻】空手牌两道）。乱斗池里吴懿摸到的多是拆 / 顺 / 决斗，暂未撞上，属已知缺口。
+- 识变②锦囊段的人类界面只依赖 `SKILL_CHOOSE_TARGET` 的通用 `candidateIndices` 渲染，未在 dock 侧单独验过。
+### 2026-12-15 F-465 基建：条款表新增「可选」维度 + 报价↔接受对账（A 方向建成常驻检查）
+
+#### 修复前现象
+
+- F-464 判明「从文本反推实现有没有拒绝路径」在静态层面做不出来，替代方向是**条款表加「可选」维度**：用运行时段言验「文本写『你可以』的技能，选择不发动时确实什么都不发生」。但 `_skill-spec-check.ts` 的 `KINDS` 里当时没有这个词，条款写不进去。
+- 另一条悬着的是「AI 报价 ↔ 引擎接受」对账：AI 的技能报价点是手写枚举（`offer('skill:x')` / `useSkill('x')` / `ai-skill-option.ts` 的候选数组），引擎实现按 id 分发，两边增删不同步时 AI 会点到一个没有结算的技能，编译期不报错。
+
+#### 做了什么
+
+- `checks/repo/_skill-spec-check.ts`：`KINDS` 补入 `可选`，与「时机 / 次数 / 条件」等并列。
+- `checks/data/skill-spec.tsv`：新增两条 `可选` 条款，都挂在**已有的真实断言**上，不新造场景：
+  - `liubiao_zongshi`（宗室）：「回合开始时，你可以防止你本回合造成的伤害」→ 断言 `宗室：未发动时判定阶段不重铸`（`_checks-b23.ts`）。
+  - `liubiao_zishou`（自守）：「…你可以获得牌堆中所有与此牌花色点数均相同的牌」→ 断言 `自守：放弃不设闸门`（同一文件，验的是放弃后不挂「不能对其他角色使用牌」的副作用）。
+- 新建 `checks/repo/_skill-offer-impl-check.ts` 并登记进 `checks-manifest.json`（第 193 条），基线 `checks/data/skill-offer-impl-baseline.json`（当前空）。
+
+#### 报价口径的三次纠偏（都写在检查的注释里，防止后来人再踩）
+
+- 第一版把 `offer('skill:X')` 当技能 id → 137 条假阳性。实际 `offer('skill:baojing')` 的 `baojing` 是**选项键**，真 id 在同一个 `offer` 调用末尾的 `useSkill('gongsunzan_mou_baojing')` 里。
+- `ai-skill-option.ts` 里的 `'anran_team'` / `'bianmei_draw1'` 是**选项 action 名**，混进技能集合会凭空多出两百多条。
+- 最终口径：**`useSkill('x')` 里且 `generals.ts` 里真有的才算一次正式报价**；`offer('skill:x')` 与 `ai-skill-option` 的列表只在恰好等于技能 id 时记为「已报价」，不参与断链判定。
+- 「有没有实现」的判据比第一版宽：`registerSkillHandler` ∪ `skill-use.ts` 的 `case` ∪ 实现目录里出现的 id 字面量（含 `const PIQI = 'dengai_shan_piqi'` 这种别名，别名会解析）。`dengai_shan_piqi` 之前被判「没实现」就是漏了别名。
+
+#### 结论
+
+- 当前数据：报价点 391 处 / 314 个技能 id；`registerSkillHandler` 149 个；`skill-use` case 102 个；实现目录 id 1832 个。**A（报价了不存在的 id）= 0，B（报价了没有结算入口）= 0**，基线空，三断言全绿。
+- 反方向「可发动却从不报价」（AI 盲区）**故意不做**：探针给出 41 条候选，逐条抽查绝大部分是变体技能复用基础 id（`liubei_jie_rende` / `huanggai_jie_kurou` / `sunquan_jing_zhiheng`）、以及准备阶段自动弹窗的观星、英魂这类不走「报价」的技能。这与 F-464 是同一个坑，静态分不清，建了只会长期挂假阳性。
+- 条款表：226 条 / 175 个技能，已断言 130，引擎档 96，待补 0；`可选` 目前 2 条。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿，输出「条款表：226 条 / 175 个技能…待补 0」。
+- `cd client; node scripts/run-engine-checks.mjs checks/repo/_skill-offer-impl-check.ts` → 全绿，输出「报价点 391 处 / 314 个 id…A=0 B=0」。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-offer-impl-check.ts --write-baseline` 可重出基线（当前 0 条）。
+
+#### 遗留
+
+- `可选` 维度只落了两条，`generals.ts` 里文本含「你可以」的技能有数百个，后续按「已有断言优先」慢慢补，不为凑数造场景。
+- 报价↔接受只覆盖了 `src/engine` 内的报价点；若以后有别的 AI 入口（如剧本模式、托管接管）另写报价逻辑，需要把采集路径补进去。
+
+### 2026-12-15 F-466 基建：「可选」维度按「已有断言优先」补 13 条
+
+#### 修复前现象
+
+- F-465 只给「可选」维度落了宗室、自守两条，`generals.ts` 里文本含「你可以」的技能还有数百个，维度等于刚开张。
+- 补条款的传统做法是「为新条款新写断言」，成本高且容易写出与实现同构的假测试。既然库里已经有一批**验「放弃发动后效果没发生」**的断言，就该先吃这批存量。
+
+#### 做法
+
+- 探针扫 `checks/engine/**` 全部 `check('技能名：…')` 标签，筛「未发动 / 不发动 / 放弃」，且技能 description 含「你可以」，得到 37 条候选。
+- 逐条读断言语义，只收**断言本身就在验「放弃后无效果」**的（13 条）；剔除两类：
+  - **AI 决策层**的「不发动」：孤城「本阶段未发动…进入候选」、乘流「只能打到队友时放弃」、进趋 / 节钺 / 清俭 / 法恩「敌人…不发动」——验的是 AI 该不该点，不是规则层放弃后有没有副作用。
+  - **只验「询问里有不发动选项」**的：蜕骨、登锋、才瑕——存在性检查，不构成「不发动时无效果」的证据。
+- 条款的 `clause` 一律取该技能 description 里含「你可以」的逐字片段（前接一小句补全语义），`expect` 统一写「可以选择不发动；放弃后该技能不产生任何效果」，`state=asserted`。
+- 落表脚本会先校验三件事再追加：技能 id 在 `generals.ts` 里、断言标签在 `checks` 源码里真存在、该技能还没有 `可选` 条款。任何一个不满足就跳过并打印原因。
+
+#### 结果
+
+- 新增 13 条：对辩（SP蒋干）、设伏（吕伯奢 / SP陈宫）、矜谨（SP秦朗）、莽伏（SP陈宫）、绝围（陆景）、见机（王广）、佚典（孙邵）、弘雅（诸葛瑾）、死谏（田丰）、流离（界大乔 / 谋大乔）、贪生（SP于禁）。
+- 条款表 226 → **239 条 / 182 个技能**，已断言 130 → 143，引擎档 96，待补 0；`可选` 从 2 条增至 **15 条**。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿，输出「条款表：239 条 / 182 个技能…待补 0」。
+- 表文件 CR 字节数为 0（保持 LF，避免读表严格比较静默漏检）。
+
+#### 遗留
+
+- 仍有大批「你可以」技能没有「放弃后无效果」的断言，只能逐条新写运行时断言，不能靠静态推。
+- 探针只认 `check('技能名：…')` 且标签含「未发动 / 不发动 / 放弃」的形态；若断言写成「拒绝后…」「不做任何事」等别称会被漏掉，下一轮可以把关键词表扩一批再扫一遍。
+
+### 2026-12-15 F-467 基建：「可选」维度扩词二轮扫，存量已吃尽（+3 条）
+
+#### 修复前现象
+
+- F-466 的探针只认「未发动 / 不发动 / 放弃」三个词，同类断言写成「拒绝后…」「被拒时…」「被拒绝后…」「照常…」的会被漏掉。按 F-466 遗留的下一步，把关键词表扩一批重扫。
+
+#### 做法
+
+- 关键词扩到：`未发动|不发动|放弃|拒绝|不做任何|不结算|不生效|照常|不消耗|不记次|不摸牌|不动`。
+- 排除已收录「可选」条款的技能后，候选从 37 条升到 **40 条**（去重、且要求标签形如「技能名：…」、文本含「你可以」）。
+
+#### 结果：40 条里只有 3 条是真的「可选」
+
+- 收：拒降（朱儁·山，`拒绝后不弃牌、不记本回合已用`）、瑰杰（田丰，`被拒时手牌不动`）、长醉（严夫人，`被拒绝后不醉酒`）。
+- 其余 37 条按性质归三类，都不是「可选」维度：
+  - **条件不满足被拒**（不是玩家选择）：定叛「场上无人有装备时拒绝」「次数达到后拒绝」、待劳「有可以使用的手牌时拒绝」、义烈「不同颜色被拒绝」、仁善、颂词、制衡、纠思「配额用完时拒绝发动」、侵凌「找不到牌时不写 qinlingTurn」。
+  - **条件分支的后果**：诱敌「弃置的是【杀】则…」、高视「未使用全部亮出牌时不摸牌」、整论「不满条件时照常摸牌」、苦渡「按选定牌重铸」。
+  - **AI 决策层或仅验选项存在**：孤城、乘流、进趋、节钺、清俭、法恩、蜕骨、登锋、才瑕。
+
+#### 结论
+
+- 条款表 239 → **242 条 / 183 个技能**，已断言 143 → 146，`可选` 从 15 条增至 **18 条**。
+- **靠存量断言补「可选」条款已经到顶**：两轮扫下来，第一轮 37 条捞 13 条，扩词后新增的候选只捞到 3 条，且剩下的全是条件分支 / 校验 / AI 决策层。再扩词只会把噪声放大，不会提高命中率。
+- 下一步只能**新写运行时断言**。优先挑「放弃后容易留下脏状态」的技能——记次数、挂标记、改手牌上限、进特殊形态（醉酒 / 翻面 / 已用标记）这几类，因为这类脏状态不报错、只在对局后半段表现出来，正是「实现与文本不一致」最隐蔽的形态。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿，输出「条款表：242 条 / 183 个技能…待补 0」。
+
+#### 遗留
+
+- 单技能多后果的「可选」条款目前只写了一条（取信息量最大的那条断言）；矜谨那种「不调整上限」与「不摸牌」两个后果各一条的写法更严谨，可作为后续新写断言的样板。
+
+### 2026-12-15 F-468 基建：可选维度首批「新写」运行时断言 + 条款维度扩容 37 条
+
+#### 修复前现象
+
+- 「可选」维度的 18 条条款全部来自存量断言，一个技能往往只验了「放弃后 A 后果没发生」，第二个后果没人验。自守、宗室、☆设伏都属于「放弃后还有别的状态可能被写脏」的类型。
+- 条款表的 kind 分布严重偏斜：次数 169 条（七成），时机 / 目标 / 转化各只有个位数（9 / 3 / 2）。维度不扩，表就只是个「限次表」，实现与文本在别处不一致时照样测不出来。
+
+#### 做了什么
+
+- 新建 `checks/engine/_checks-spec-optional.ts`（manifest 第 194 条），8 个 check 全绿：
+  - 自守：放弃后不获得牌堆里同花色点数的牌；放弃后不挂「只能对自己用牌」的闸门。
+  - 宗室：放弃后本回合伤害照常结算（未被防止）；放弃后弃牌阶段不改成重铸，仍按手牌上限弃牌。
+  - ☆设伏（吕伯奢）：结束阶段放弃后不扣牌、不产生「伏兵」。
+- 三条新断言入表（`liubiao_zishou` seq=2、`liubiao_zongshi` seq=2、`lvboshe_shefu` seq=2），全部 `kind=可选 / state=asserted`。
+- 维度扩容：写探针扫 `checks/engine/**` 全部 `check('技能名：…')` 标签，按语义归入时机 / 目标 / 转化 / 数值，与表里该技能已登记的 kind 对账，得到缺口候选 304 条；人工收紧后落 **37 条**：转化 17、数值 12、时机 5、目标 3。
+  - 转化收的是「视为使用某张牌」（动虚、诱阙、登难、激将、纠思、卫境、营盈、矫诏、见机、偕举、椎锋、红颜×2、娴婉、先著、秉纪、牙镰）；**剔除**「视为未发动过」「视为拥有技能」这类——那不是牌面转化，是次数重置 / 技能共享。
+  - 时机收的是「触发点」条款（博图×2、展骥、清俭、贪惰）；目标收的是「目标集合规则」（夺荆、款塞、烈刃）；数值收的是「文本给的数与实现对账」（追忆、定叛、阴锋、莽伏、颂词、死志、按祚、奋钺、黠慧、狞恶、等力、翦羽）。
+- 落表脚本逐条校验三件事：技能 id 在 `generals.ts` 里、clause 是该技能 description 的**逐字子串**、断言标签在 checks 源码里真实存在。任何一条不满足就跳过并打印原因——避免把「看起来像」的片段写进表。
+
+#### 结果
+
+- 条款表 242 → **282 条 / 209 个技能**；已断言 146 → 186，引擎档 96，待补 0。
+- kind 分布：次数 169、可选 21、转化 19、数值 20、时机 14、条件 14、效果 14、目标 6、选项 3、选牌 2。除次数外，其余维度从「个位数」抬到了两位数。
+- 限次技能未登记基线从 79 收紧到 **74**（本轮新入表 5 个限次技能，`--write-baseline` 已重出）。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional.ts` → 8 个 check 全绿。
+- `cd client; node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿，「条款表：282 条 / 209 个技能…待补 0」。
+- 表文件保持 LF。
+
+#### 遗留
+
+- 缺口候选仍有约 260 条未处理，多数是片段与断言语义对不上（例如「技能在某阶段不触发」被配上了「出牌阶段限一次」这种泛片段）。下一轮应先扩 `kind` 语义规则，再批量落，不能只靠关键词匹配。
+- 武将卡属性检查（「体力上限 4、势力魏」）会混进技能名匹配，必须在探针里按 id 是否属于技能来过滤。
+
+### 2026-12-15 F-469 乱斗池：界孙策【魂姿】改体力 1 当场觉醒、毌丘俭【征荣】改伤害牌指定目标、新增董昭（妙略 / 迎驾 / 【瞒天过海】）
+
+#### 修复前现象
+
+- **界孙策【魂姿】**：觉醒条件写成「体力值 ≤ 1 且已受伤」，且摸两张 / 回 1 点体力的二选一被推到**结束阶段**（`hunziEndChoice` 记标记、`turn-finish` 再问），与新文本「若你的体力值为 1，加 1 点上限、获得英姿和英魂，然后二选一」不符——体力 2 打空到 1 的当回合拿不到选择，且条件比文本更严。
+- **毌丘俭【征荣】**：旧实现只在「使用【杀】指定目标后」问，且直接随机取牌；文本是「使用伤害牌指定目标后，将其中一名手牌数不小于你的目标角色的一张牌置于武将牌上」——① 少了【决斗】【南蛮入侵】【万箭齐发】【火攻】这类伤害牌；② 取牌没让毌丘俭指定；③ 候选没按「手牌数不小于你」过滤。
+- **董昭**：乱斗池里没有这名武将，【瞒天过海】这张衍生锦囊在本工程里也不存在，妙略 / 迎驾无任何实现。
+
+#### 修复
+
+- **魂姿**：`turn-start-phase.ts` 的觉醒条件统一成 `general.hp === 1`；觉醒当场 push 一条 `SKILL_ACTIVATE_CONFIRM`（`sunce_jie_hunzi`、`mandatory: true`、选项 `draw` / `recover`），`options.ts` 里对应的处理器收尾改为 `continueFromPrepPhase`。删掉 `shared/types/general.ts` 的 `hunziEndChoice` 字段、`turn-finish.ts` 的结束阶段延迟块、`respond.ts` 的 `sunce_hunzi_end` 白名单分支。
+- **征荣**：`triggerZhengrong` 改为按「杀类牌 + 决斗 / 南蛮 / 万箭 / 火攻」判伤害牌，候选＝存活、非自己、`手牌数 ≥ 你`、区域内有牌；`respond-target-pick.ts` 的 `guanqiujian_zhengrong` 分支改成先选人、再 push `TRICK_TARGET_CARD_PICK`（由毌丘俭指定取哪张），新增 `guanqiujian-skills.ts` 的 `respondZhengrongPick` 处理手牌 / 判定区 / 装备区三路取牌并置武将牌；技能类型由 `LOCKED` 改 `PASSIVE`。
+- **董昭（4 体力 · 魏 · 男）**：新建 `game-actions/dongzhao-skills.ts`。
+  - 妙略①：建局时发两张衍生【瞒天过海】（`virtual: true`，不进牌堆）；② 受伤后二选一：摸两张 / 从牌堆或弃牌堆获得一张指定牌名的【过河拆桥】·【无懈可击】·【无中生有】（堆里找不到就改摸两张），挂在 `registerDamageAftershock('afterDamageAlive', 900)`。
+  - 【瞒天过海】按新锦囊建链路：`TrickCardName.MANTIAN_GUOHAI` → 显示名 / 牌名字数 / 目标合法集（区域含判定区与装备区）/ 结算 `resolveTrickMantian`（1~2 名其他角色，只开一次无懈窗口，后续目标在 `DeferredTrickEffect` 里续跑）/ 逐目标「取一张 → 交一张」两段式；**此牌不计入你的手牌上限**实现为 `getHandLimit` 的 `delta` +1。
+  - 迎驾：`turn-advance.ts` 在 `resumeAdvanceAfterTurn` 之前查 `maybeDongzhaoYingjia`——任一角色回合结束时，若董昭本回合用过 ≥2 张同名锦囊且手里有牌，就问是否弃一张手牌令一名角色执行额外回合；额外回合复用 `state.fangquanFor` + 新增 `state.fangquanDraw = 2`，由 `consumeFangquanDraw` 在该回合开始时摸两张并清零；限定技记 `yingjiaUsed`。
+  - 接线：`generals.ts` 加条目并进 `BRAWL_POOL_IDS`、`general-archetypes.ts` 加档案行、`local-ai.ts` 权重（妙略 12 / 迎驾 16）、`ai-policy.ts` 报价 `mantian_guohai: 48`、`local-ai-play-candidates.ts` 加出牌候选、`ai-wiring-baseline.ts` 的 `PROBED_GENERALS` 加 `dongzhao`。
+- **迎驾的 AI 侧（本轮补齐）**：初版只接了引擎，AI 没有专属分支——`pickSkillOptionRaw` 落到语义打分，「发动 / 不发动」判不出正收益，于是**每一回合都在问、每次都放弃**：探针 3 局共 45 条【迎驾】日志，全是「可发动」、没有一条「令…执行」，限定技整局空转。补两处：
+  - `ai-skill-option.ts`：`dongzhao_yingjia` 只要手里有牌（付得出代价）就 `confirm`。
+  - `ai-respond-targets.ts`：`dongzhao_yingjia_target` 把额外回合给自己，自己不在候选里才给手牌最多的队友——不写这条会落到通用兜底「优先第一个敌人」，等于把额外回合送给对手。
+
+#### 验证
+
+- `_checks-dongzhao.ts`：26 条全绿（发两张衍生牌 / 手牌上限 +1 / 瞒天过海单目标与双目标取交 / 不能对自己 / 目标区域空 / 妙略②摸两张与按牌名取 / 迎驾 <2 不问、≥2 问、确认→弃牌→选人→额外回合摸两张且只生效一次）。
+- `_checks-ai-legality.ts`：新增 4 条迎驾断言全绿（有牌就发动 / 无牌放弃 / 额外回合给自己 / 自己不在候选时给手牌最多的队友）。
+- `_checks-skills-1.ts`：魂姿两块（hp=1 觉醒→上限 +1→得英姿英魂→选 draw 手牌 +2；hp=2 不觉醒）全绿；`_checks-skills-4b.ts`：征荣 5 条全绿。
+- 修复前后对照（临时脚本跑 3 局快速自对弈，seed 6003 / 6010 / 6017）：修复前每局只有「可发动【迎驾】」，无后续；修复后每局各 1 次完整链——「弃置 X」→「令【董昭】执行一个额外回合」→「因【迎驾】执行一个额外回合」→「额外回合开始时摸 2 张牌」。
+- `npx tsc -b`：exit 0。
+
+#### 顺带修掉的全量唯一红项：审时（阴）出牌候选缺 act
+
+- `_decision-ab-check` 的「被选中的出牌候选一定可离线重放（覆盖率守卫）」报 `2002:kuailiang_shenshi`：`local-ai-play-tail.ts` 审时的**阴**分支 `offer('kuailiang_shenshi', 42, …)` 漏了第 6 个参数 `act`（阳分支有）。AI 会真发这个技能，但每一处「该不该发」的复盘都被静默跳过——看着像「零错手」，其实是「没测」。
+- 补成 `skillAction('kuailiang_shenshi', ssFoes.map(({ index }) => index))`，与阳分支同构。
+- `_decision-ab-check.ts` 单跑：覆盖率守卫 ok，「决策 A/B 全部通过」。
+
+#### 遗留
+
+- 董昭没有立绘：`client/public/generals/dongzhao.webp` 不存在，`generalImages.ts` / `generalArtFallbacks.ts` 也未登记（与本批其它新将同口径，`_images-check` 只校验已登记键，故不红）。
+- 董昭体力 4 是按通行版取的默认值，需求原文未指定；若要改成 3 或 5，需同步 `generals.ts`、`_checks-dongzhao.ts` 的断言与 `ai-wiring-baseline.ts`。
+- 【瞒天过海】两处细节按「区域全覆盖 + 刚获得的牌可以交回」实现，需求原文未逐条明确；迎驾的「同名锦囊」按董昭本人本回合实际使用过的锦囊牌名计数（含虚拟「视为使用」）。
+
+### 2026-12-15 F-470 基建：存量红项收口（全量 196 项只剩 3 项资源/数据缺口）
+
+前一批把全量检查从「首个红即中断」推到「逐项清理」，本轮把余下的**代码类**红项全部清掉，全量只剩三条需要作者资源或数据的项。
+
+#### 修复前现象
+
+`node scripts/run-checks.mjs` 跑到 `_variant-check` 一带仍红，且 `_import-guard-check`、`_orphan-ask-check`、`_checks-skills-26`、`_skill-map-check` 各有存量失败；此前有 184 项从未被跑过。
+
+#### 修复
+
+- **`_import-guard-check`（核心结算直连技能包）**：`damage.ts` 删掉未使用的 `maybeCaozhenZhendi` 导入与饮战内联块；`dying.ts` 删掉 `maybeWeiyanGuli` 导入与两处调用。
+  - 饮战：改由 `weiyan-shi-skills.ts` 自登记 `registerDamageHook`（加伤 + 弃牌询问入队，与原内联位置等价）。
+  - 孤厉：`registerDyingStartHook(500)`（濒死段，龙烬之后、陈情之前）+ `registerDeathKillerRewardHook(900)`（击杀者后效，仇决之后、行殇之前）。
+  - 顺带把 `card-play.ts` 的「武将单点判定」基线从 93 收到 91。
+- **`_variant-check`**：重跑 `_variant-text-gen.ts` 刷新快照（`dingfeng_jie_duanbing`、`sunce_jie_hunzi` 哈希漂移）；「同名技能跨武将文本一致」新增显式例外表 `SAME_ID_TEXT_EXCEPTIONS`（界孙坚英魂无「若你已受伤」前置，实现按武将分流，不是后定义遮蔽），并补一条「例外登记不得腐坏」断言。
+- **`_orphan-ask-check`**：扫描器补两类分派——`TRICK_TARGET_CARD_PICK` / `SKILL_GIVE_CARDS` 两个 type，以及 `auto-execute.ts` 映射表键；断链从基线 33 收到 10（`dongzhao_mantian_pick` / `dongzhao_mantian_give` / `wuyi_shibian_extra_resolve` 等转为可静态判定）。
+- **`_checks-skills-26`**：`dongzhao_yingjia` 登记为 `flow`（询问本在回合结束，拒绝后照常推进到下一回合）。
+- **`_skill-map-check`**：补钩子登记后重刷 `docs/design/arch-trigger-model.md` 锚点表（216 行）。
+- **`_images-check`**：`public/generals/dongzhao.jpg` 转成 webp（Pillow，quality 92）并在 `generalImages.ts` 登记 `dongzhao`。
+
+#### 验证
+
+- 单跑：`_import-guard-check`、`_variant-check`、`_orphan-ask-check`、`_checks-skills-26`、`_skill-map-check`、`_checks-weiyan-shi`、`_checks-skills-4b` 全绿；`tsc -b` exit 0。
+- 全量：`node scripts/_survey-checks.mjs 1` → 196 项里失败 3 项，全部为资源/数据缺口（见遗留）。
+
+#### 遗留（需作者侧资源或数据，未代填）
+
+- `_images-check`：牌面插画缺 `mantian_guohai`、`muniu_liuma`、`yuxi`、`dinglan_pearl`、`liulong_canjia`（素材不入库，本地 `public/image/card` 缺文件）。
+- `_media-check`：装备音缺 `muniu_liuma`、`yuxi`、`dinglan_pearl` 等（`public/audio` 缺文件）。
+- `_position-check`：`tianfeng / caozhen / yujin_sp / liuqi / weiyan_shi / wuyi / dongzhao` 七名武将缺十维标签，需在 `docs/武将标签/generals-tags.xlsx` 补行后 `npm run tags:gen`（十维是作者私有刻度，未擅自编造）。
+
+### 2026-12-15 F-479 基建：维度扩容第二轮（目标 19 / 时机 32），并修掉探针把武将当技能的 bug
+
+#### 修复前现象
+
+- F-468 扩了转化 / 数值，时机 14、目标 6 仍是短板；缺口候选 304 条里大量是「片段与断言语义对不上」，靠宽泛关键词硬配会把表写脏。
+- 更严重的是探针自身有个 bug：解析 `generals.ts` 的 description 正则形如
+  `id: '…', name: '…', {0,400}? description: '…'`，遇到**没有 description 的武将对象**时会跨过武将边界，
+  把下一个技能的描述挂到武将 id 上（`caoren`、`bianyue`、`huatuo_sp` 就这么成了「技能」，
+  还配上了别人的描述）。上一轮靠落表脚本的逐字校验兜住了，但探针口径本身是错的。
+
+#### 做了什么
+
+- 修正则：description 之前不允许再出现 `id: '…'`，即 `(?:(?!\bid:\s*')[^]){0,400}?`。修完技能总数从虚高的口径收敛到 **924**，武将 id 不再混入。
+- 换筛选口径：不再按宽泛关键词，而是要求**断言标签与条款片段共享同一个阶段词 / 目标词**——
+  - 时机：标签里出现「准备阶段 / 判定阶段 / 摸牌阶段 / 出牌阶段 / 弃牌阶段 / 结束阶段 / 回合开始时 / 回合结束时」中的某一个，片段里必须也出现同一个词；
+  - 目标：标签谈「目标」，片段里必须有「目标」或「名角色」。
+  这样片段天然就是该断言的语义载体，而不是「看起来相关」。
+- 落表 51 条：目标 19（称象、佯北、凌人、疠火、流离×2、短兵×2、三陈、潜流、帷幕×2、无双、铁骑×3、追击、从风、巧对），
+  时机 32（无胁、曲终、佯北、将驰、畜鸣、莽伏、狭策、设伏、笔伐、死志、荡尘、迎驾、横征、雄进、密图、蛮异、义绝、解烦、整备、奋钺、焰靖、纵横、凶算、乘变、辖命、宗室、怀兵、诱进、润微、清忠、调度、再起）。
+- 每条仍走三道校验：技能 id 真实存在、clause 是 description 的逐字子串、断言标签在 checks 源码里存在。
+
+#### 结果
+
+- 条款表 282 → **333 条 / 250 个技能**；已断言 186 → 237，引擎档 96，待补 0。
+- kind 分布：次数 169、**时机 46**、**目标 25**、可选 21、数值 20、转化 19、条件 14、效果 14、选项 3、选牌 2。
+  时机、目标都从个位数进到两位数，次数占比从七成降到约五成。
+- 限次技能未登记基线 74 → **73**。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿，「条款表：333 条 / 250 个技能…待补 0」。
+- 探针 `probe-dims2.cjs`（agent workspace，不进仓库）：修正正则后技能总数 924，候选 258（目标 124 / 时机 134），本轮只取语义自洽的 51 条。
+
+#### 遗留
+
+- 目标类剩余候选里，「成为目标时询问」这种触发型断言与「目标集合规则」混在一起；下一轮要区分「成为目标的时机」与「目标能不能选、能选几个」，前者归时机更准。
+- 数值维度还停在 20 条，主要卡在「文本里的数」与「断言里的数」写法不同（「摸两张」vs「摸2张」），需要一张中文数字归一化表。
+
+### 2026-12-15 F-480 基建：数值维度扩容 30 条（中文数字归一化）+ kind 口径纠偏 18 条
+
+#### 修复前现象
+
+- 数值维度卡在 20 条不动。原因是「文本里的数」和「断言里的数」写法不一致：`generals.ts` 写「摸两张牌」，
+  测试标签写「摸2张」「摸两张」「摸牌至2张」都有可能，纯字符串匹配全漏。
+- 上一轮把「当你成为/指定目标时·后」这类**触发时机**也归进了 `目标`，导致 25 条目标条款里只有 6 条真的在讲
+  「能选几个 / 谁能被选 / 不能成为目标」。分类失真会让按 kind 检索失效。
+
+#### 做了什么
+
+- 数值探针加了中文数字归一化：`一~十 / 两` → 数字，再抽取 `数字 + (张|点)` 的 token 做交集匹配；
+  并只保留「有辨识度的数」（≥2 张，或任意「点」），把「弃置一张牌」这种流程常数过滤掉。
+  候选从 281 条降到 157 条，人工挑出语义自洽的 30 条落表。
+- 落表 30 条数值：庇族、弘德、潜龙、佯北、伪溃、凌人、将驰、明伐、周旋、殷鉴、定品、顽抗、尊嫡、修好、
+  短兵（界）、破竹、三陈、潜流、蛮异、陷阵、卸尾、诱阙、虎啸、急攻、焰靖、对辩、完杀、矢北×2、佐军。
+- kind 口径纠偏 18 条（**条款条数不变，只改分类**）：
+  - 目标 → 时机 15 条（夺荆、款塞、烈刃、称象、佯北、凌人、流离×2、潜流、铁骑×3、从风、巧对）；
+  - 目标 → 数值 1 条（三陈：摸三张弃三张）；
+  - 目标 → 条件 1 条（界挑衅：「若你在其攻击范围内」）；
+  - 目标 → 效果 1 条（再砺：「你可将这些【杀】交给一名角色」）。
+  纠偏后 `目标` 只剩 7 条，全部是真正的集合/数量/资格规则（疠火多选目标、短兵×2 额外目标、帷幕×2 不能成为目标、
+  界流离转移目标、无双手牌需求）。
+
+#### 结果
+
+- 条款表 333 → **363 条 / 261 个技能**；已断言 237 → 267，引擎档 96，待补 0。
+- kind 分布：次数 169、**时机 61**、**数值 51**、可选 21、转化 19、条件 15、效果 15、**目标 7**、选项 3、选牌 2。
+  次数占比从七成降到约 46%；除「选项 / 选牌」两个小类外，其余维度都已上双位数。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿，「条款表：363 条 / 261 个技能…待补 0」。
+- 探针 `probe-num.cjs` / 落表 `add-num.cjs` / 纠偏 `reclassify.cjs` 都在 agent workspace，不进仓库。
+
+#### 遗留
+
+- 数值候选还剩 127 条未处理，其中「文本写 X 处」（X 为动态值）的条目无法用固定数字匹配，需要单独口径。
+- `选项` 3 条、`选牌` 2 条仍是最薄的两类；「选择一项：1…2…」这种文本与断言的对应关系比数字更难机检，
+  下一轮若要扩，得先做一个「选项枚举」解析器。
+
+### 2026-12-15 F-471 基建：选项 +10 / 选牌 +22，两个最薄的维度补齐
+
+#### 修复前现象
+
+- 上一轮结束时 `选项` 只有 3 条、`选牌` 2 条，是全表最薄的两类。这两类跟数值不同：文本是
+  「选择一项：1.…；2.…」和「至多/任意 X 张」这种**结构化表达**，靠关键词检索抓不住，得先把结构解析出来。
+
+#### 做了什么
+
+- 选项维度：写了个「选项枚举」解析器，从 description 里定位「选择一项：」，按 `1. / 2. /` 切出选项文本，
+  再要求断言标签里出现某个选项的前 2~4 个字（★「三选一（摸两张 / 伤害+1 / 背水）」能命中「摸两张牌」）。
+  89 条候选里只有 10 条真正在验选项，全部落表：抚循、悍勇、蹈节×7（七个不同势力各一份）、登锋。
+- 选牌维度：规则是「断言标签谈选几张 / 能不能选，片段里必须有对应的选牌规则词（至多 / 至少 / 任意张 / 选择X张）」。
+  89 条候选里剔掉两类：一类是「进入候选 / 候选表 / 不在候选」——那是 AI 候选层不是选牌规则，
+  另一类是片段只是顺带提了一句「弃置一张牌」。
+  落表 22 条：制衡×3（界 / 神 / 标准）、驭衡、善刀、刚鲠、烈节、抚宁、破军、壮誓、突袭（谋）、简远、承启、
+  突围、反间（界）、兴作、透髓、神愤、矜谨、整备、问计、克己（谋）。
+
+#### 结果
+
+- 条款表 373 → **395 条 / 277 个技能**；已断言 289 → 299，引擎档 96，待补 0。
+- kind 分布：次数 169、时机 61、数值 51、**选牌 24**、可选 21、转化 19、条件 15、效果 15、**选项 13**、目标 7。
+  十个维度全部上双位数，次数占比 43%。
+- 限次技能未登记基线 73 → **65**（本轮新入表 8 个限次技能）。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿，「条款表：395 条 / 277 个技能…待补 0」。
+- 探针 `probe-option.cjs` / `probe-pick.cjs`、落表脚本在 agent workspace，不进仓库。
+
+#### 遗留
+
+- 选项维度只覆盖了「选择一项：1.2.」这一种写法，还有两类没做：
+  - 「背水：」追加项（悍勇是碰巧被选项名命中的，多数背水技能没进表）；
+  - 「令其选择是否…」这种是否型询问。
+- 选牌维度剩下的候选里，「候选」与「选牌」两个概念仍然混着，下一轮应该在探针里显式区分
+  `SKILL_CHOOSE_TARGET` 的候选集合与 `SKILL_PICK_CARD` 的选牌张数。
+
+### 2026-12-15 F-472 基建：背水维度闭环（7/7），并加背水覆盖常驻检查
+
+#### 修复前现象
+
+上一轮把「背水：」列为选项维度未覆盖的两种写法之一。查下来文本里只有 7 个技能带背水，
+看上去是小事，但背水是**最容易做成半截实现**的地方：它是三选一里的第三个选项，
+两项都执行完之后要再扣一笔代价（失去体力 / 减体力上限 / 获得"燃" / 禁回势力），
+这笔代价跟主选项的结算完全独立。玩家选了背水，两项都生效了、代价没扣，
+在对局里几乎看不出来——正是要靠断言盯的类型。
+
+#### 探针自身的 bug
+
+第一版 `probe-beishui.cjs` 报「7 个背水技能只有 1 个有断言标签」，实际有 16 条。
+原因是它只扫 `label:` 和 `finishChecks(...)`，而断言的主要形式是 `check('标签', ...)`。
+补上 `check\(` 的扫描后，7 个技能全部有标签。这个漏扫同样影响过之前的维度探针，
+所以本轮新增的候选一律按修好的口径复核过。
+
+#### 做了什么
+
+- 落表 9 条（kind 归「选项」——背水就是并列的第三个选项）：
+  竭缘 3 条（背水后只保留受伤时机 / 造成伤害时不再询问 / 仍能获得两张红色牌）、
+  蛮异（背水记下禁回势力）、登锋（背水失去 1 点体力）、死谏（失去的体力为此前背水次数）、
+  却敌（两项都选后减 1 点体力上限）、谋溃（都选且未造成伤害时失去 1 点体力）、
+  悍勇（背水获得 1 枚"燃"）。
+- 悍勇的背水代价原本完全没断言，新写 3 条：获得 1 枚"燃"、同时记下加伤、同时摸两张牌。
+- 新建常驻检查 `checks/repo/_skill-beishui-check.ts`（manifest 第 197 条）：
+  文本里含「背水」的技能，条款表必须有一行 `kind=选项` 且 clause 含背水；
+  反方向也查——条款里登记了背水但文本已经把背水删掉的，同样红。
+  基线 `skill-beishui-baseline.json` 写出即 0 条。
+- 顺手核了登锋的实现：`mode === 'beishui'` 与 ctx 字段 `zhangliao_mou_dengfeng_backshui`
+  读写一致（都拼作 backshui），不是 bug，只是命名难看。
+
+#### 结果
+
+- 条款表 395 → **404 条 / 280 个技能**；已断言 299 → 308，引擎档 96，待补 0。
+- 背水覆盖 7/7，基线 0 条。
+- 常驻检查从 12 条增到 **13 条**，manifest 196 → 197。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/repo/_skill-beishui-check.ts` → 3 项全绿，「带背水的技能 7 个，已登条款 7 个」。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-wutugu.ts` → 全绿（含新写的 3 条背水断言）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿。
+
+#### 勘误：背水的发动条件
+
+本轮初稿把背水的可发动性写成「受伤才可背水、濒死时不可背水」，前半句是错的，已更正：
+
+- **背水不要求已受伤**。文本里没有任何一个背水技能把受伤写成背水的前提；
+  悍勇的「已受伤」是**悍勇自身**的发动条件（`general.hp >= general.maxHp` 就 return），
+  与背水无关——受伤后发动悍勇，再在选项里选背水，是两件事。
+- **濒死时不可背水**。但不是通用规则，而是死谏自己写死的：「若此时没有角色处于濒死状态，
+  你可以"背水"」。实现里 `canBeishui = !state.generals.some(g => g.alive && g.hp <= 0)` 与此一致。
+
+据此补了两条断言：
+
+- 死谏：有角色濒死时不提供背水（已入表，kind=条件）。
+- 登锋：满血也能看到背水选项。这条守的是「不要凭空给背水加受伤前提」，
+  文本里没有对应句子可当 clause，所以只作回归断言、不登记条款。
+
+其余六个背水技能逐一看过选项构造点：却敌要求两个主项都可用、竭缘要求尚未背水过、
+蛮异要求两个主项都有合法目标、谋溃要求目标有牌、登锋是静态选项数组、悍勇在自身已受伤后询问——
+没有一处把「受伤」错当成背水门槛。
+
+#### 遗留
+
+- 「选择是否…」这类是否型询问全库只有 8 处，没有独立维度价值，暂不单列。
+
+### 2026-12-15 F-473 基建：命名勘误 + 「令其选择是否…」句式闭环
+
+#### 修复前现象
+
+三件事：
+
+1. 悍勇的「已受伤」前置写成 `general.hp >= general.maxHp` 就 return——语义没错，但取反写法读起来
+   跟规则原文相反，容易被后来的人误读成「未受伤才可发动」。
+2. 登锋的背水标记叫 `zhangliao_mou_dengfeng_backshui`，拼错了（beishui 写成 backshui），
+   4 处引用全跟着错，属于会传染的命名。
+3. 「令其 / 依次选择是否…」这类句式全库有 7 个技能，一个条款都没登过。它跟「选择一项：1.2.」不是一回事：
+   做决定的是**别人**，而且是纯是/否二选一。最容易出的错是询问弹出来了、选「否」却没有后果。
+
+#### 做了什么
+
+- 悍勇改成显式的正向判断 `if (!(general.hp < general.maxHp)) return`，并注明这是悍勇自己的发动条件。
+- `backshui` → `beishui`，4 处全部改完（pending-context 声明、形参、写入、读取），仓库内已归零。
+- 是否型句式落表 7 条（kind 归「选项」）：
+  激将（询问边锋打出【杀】）、突袭（不重铸直接结束）、普济（重铸后弹选牌）、逆固 ×3。
+- 逆固原本实现层零断言，新写 `checks/engine/_checks-nigu.ts`，9 条：
+  出牌阶段可发动 / 先弃花色不同的牌 / 攻击范围内角色逐个被询问 / 询问落在别人身上 /
+  不交的角色各让本回合伤害 +1 多一次（X 的算法）/ 选「交」后进入选牌 / 牌真的到孙綝手里 /
+  交牌的角色不计入 X / 本回合第二次被拒。
+- 新建 `checks/repo/_skill-yesno-check.ts`（manifest 第 199 条）：文本含「选择是否」的技能必须有
+  kind=选项 且 clause 含「选择是否」的条款。基线 `skill-yesno-baseline.json` **3 条**：
+  澜疆、义绝、佐定——这三个目前只验了「询问弹出来」，没验选「否」之后的后果。
+  不硬塞低质量条款，缺口显式登记、只减不增。
+
+#### 结果
+
+- 条款表 405 → **411 条 / 281 个技能**；已断言 309 → 315，引擎档 96，待补 0。
+- 是否型句式覆盖 7 个技能，4 个已登条款、3 个进基线。
+- manifest 197 → 199；repo 层常驻检查 15 条。
+- `npx tsc -b` 通过（此前并行线遗留的 guanqiujian 类型错已消失）。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-nigu.ts` → 9 项全绿。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-yesno-check.ts` → 3 项全绿，缺口 3 个。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-beishui-check.ts` → 全绿。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-wutugu.ts` / `_checks-skills-5.ts` → 全绿。
+
+#### 遗留
+
+- 澜疆 / 义绝 / 佐定的「否分支后果」还没断言，是 yesno 基线的 3 条。补的时候按逆固的写法：
+  一句话验「选否的人/事没有发生」，而不是只验询问存在。
+
+### 2026-12-15 F-474 基建：「令其选择是否…」三条缺口清零
+
+#### 修复前现象
+
+F-473 建 yesno 覆盖检查时，留了 3 条基线：澜疆、义绝、佐定——这三个技能只验了
+「询问弹出来了」，没验选「否」之后的后果。而这正是这类句式最容易坏的地方：
+询问弹了、点拒绝，效果却照算。
+
+#### 做了什么（三个技能各补否分支断言）
+
+- **澜疆**：被询问的角色选「否」就不给吾彦牌。原来那条「澜疆：放弃后不摸牌」验的是
+  吾彦**自己**放弃发动，跟「被问者选否」不是一回事。
+  新断言：自己那一次自动摸一张（3 张），其余人全 decline 之后手牌仍是 3 张。
+- **义绝**：选「否」的角色不交牌、也不进 `yijueGivers`，于是本回合首次受到关羽【杀】伤害时
+  **不**被防止。新断言直接打伤害，验 hp 真的掉。
+- **佐定**：选「不发动」⇒ 目标不摸牌、不被取消、不要求钟繇弃牌，原牌照常进入结算。
+
+#### 过程中踩的两个坑
+
+- 澜疆在 `finishTurn` 之后先弹的是「是否发动」（`wuyan_lanjiang`），确认之后才进
+  `wuyan_lanjiang_ask`。第一版直接等 `_ask` 导致两条断言全红。
+- 佐定最初想用「牌是否进弃牌堆」判断有没有被取消，这是错的：牌**正常结算完**也会进弃牌堆。
+  改成看目标是否真的吃到这张杀（或进入等闪的响应窗口）。
+
+#### 结果
+
+- 条款表 411 → **414 条 / 283 个技能**；已断言 315 → 318，引擎档 96，待补 0。
+- yesno 覆盖：7 个技能 **7 个已登条款，基线缺口 0**（原 3）。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/repo/_skill-yesno-check.ts` → 3 项全绿，缺口 0。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-3.ts` → 全绿（澜疆）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-guanyu-sp.ts` → 全绿（义绝）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-zhongyao-sp.ts` → 全绿（佐定）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿。
+
+#### 遗留
+
+- 「是否型」现在覆盖的是「选否之后效果不发生」，还没有覆盖「选否之后**别的**事情发生」
+  （比如死谏那种：有人濒死则干脆不提供背水）。
+
+### 2026-12-15 F-475 基建：「否则」分支开工，精舟 / 从谏 / 天义 三个零断言技能
+
+#### 修复前现象
+
+按句式普查 `generals.ts`：「否则」49 处、「若其」55 处、「若如此做」38 处。含「否则」的
+49 个技能里，9 个是零断言（驱虎 / 袭爵 / 兴学 / 精舟 / 从谏 / 天义 / 惴恐 / 勇略 / 舍宴）。
+
+「否则」是这类文本里最容易坏的一支：条件成立那一半通常有人盯着，不成立那一半没人看——
+要么该做的事没做（精舟把已横置的人又横置一次），要么做了不该做的事（天义没赢还顺手把
+杀次数、目标数、无距离全送了）。开一局游戏几乎不可能看出这种错。
+
+#### 做了什么
+
+新建 `checks/engine/_checks-otherwise.ts`，13 条断言：
+
+- **精舟（蔡瑁）**：受伤后询问；对已横置者 → 重置（不是再横置一次）；对未横置者 → 横置。
+  两个方向一起验，是因为实现里就是 `chained ? tryResetChain : 直接置 true`，写反了单看一边看不出来。
+- **从谏（张绣）**：成为多目标锦囊目标后询问 → 选交给谁 → 选牌；
+  给装备牌摸两张，给非装备只摸一张。
+- **天义（界太史慈）**：拼点赢 ⇒ 杀次数上限 +1、目标数上限 +1、无距离限制，且不被封杀；
+  拼点没赢 ⇒ 本回合不能用杀，且不白送赢的那些强化。
+
+条款表补 8 条（精舟 3 / 从谏 3 / 天义 2，天义的「出牌阶段限一次」原本已有 engine 档）。
+
+#### 过程中踩的坑
+
+- **选目标的字段是单数**：`respondSkillChooseTarget` 读 `data.targetIndex`，群选才是
+  `targetIndices`。传成复数时函数先 shift 掉询问再判 `candidates.includes(undefined)` 直接
+  return——队列清空了、效果全没发生，而且从「张绣手牌 1 张」这个数字上恰好还看不出问题
+  （1 - 1 + 1 = 1，假绿）。这条假绿是补完全部断言后才暴露的。
+- **`card()` 的第五个参数才是 category**：先建基础牌再改 `category` 属性，赋值不生效
+  （对象不是同一引用语义），从谏永远走「非装备」分支。
+- **精舟的触发不在 `dealDamage` 常规路径上**：非致命伤害后要显式调
+  `triggerDamagePassiveSkills(state, attacker, target)`，只调 `dealDamage` 队列是空的。
+- **条款表是 7 列**，我第一版写成 8 列（多塞了一个空 assert 列），`_skill-spec-check`
+  的「每行 7 列」直接红。
+
+#### 结果
+
+- 条款表 420 → **424 条 / 285 个技能**；已断言 324 → 328，引擎档 96，待补 0。
+- 未登记限次技能基线 65 → 64（精舟、从谏进了表，本轮收敛）。
+- `checks-manifest.json` 199 → **200** 条。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-otherwise.ts` → 13 项全绿。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿（424 条 / 285 技能）。
+- `npx tsc -b` → 无输出（通过）。
+- `node scripts/run-checks.mjs skill` → 53 项全绿。
+
+#### 遗留
+
+- 9 个零断言「否则」技能还有 6 个没动：驱虎、袭爵、兴学、惴恐、勇略、舍宴。
+- `npm run check` 跑到第 10 项 `_batch-parallel-check` 偶发红（并发与串行 hash 不一致，
+  seed 2001），单独跑该文件必绿——是全量负载下的确定性抖动，与本次改动无关，未处理。
+- `_skill-confirm-policy.ts` 的「刚烈：伤害来源是队友，不逼队友弃牌」在本轮收尾时变红。
+  原因是并行改动的 `ai-respond/skill-activate-confirm.ts`（09:54 落盘）改了刚烈的确认策略，
+  与本次改动无关，未触碰。
+- `skill-assert-baseline.json` 顺带收敛：重写时把别人已加 check 的 15 个技能纳入
+  （刚谏 / 瑰杰 / 镇敌 / 明伐 / 厉行 / 贪生 / 问计 / 屯江 等），并移除了代码里已经不存在的
+  `xusheng_yicheng`（徐盛只剩【破军】）。这一步不改任何断言，只是把基线与当前代码对齐。
+- `_skill-yesno-check` 的 note 里还写着「基线 3 条」，实际已清零，属描述过期。
+
+### 2026-12-15 F-476 基建：「否则」分支清零，并把它变成常驻检查
+
+#### 修复前现象
+
+F-475 开了「否则」这个头，剩下 6 个零断言技能：勇略、舍宴、惴恐、驱虎、兴学、袭爵。
+这 6 个加上 F-475 的 3 个，构成全部 9 个「文本含否则、但一条断言都没有」的技能。
+
+更麻烦的是普查结果：`generals.ts` 里含「否则」的技能共 48 个，条款表里 clause 含「否则」
+的只有 3 个（F-475 新写的）。**其余 45 个的「否则」那一支，条款表根本没提**——不是断言少，
+是连"这条支存在"都没登记。这就是这类 bug 长期靠开局发现的原因。
+
+#### 做了什么
+
+**一、6 个技能补 36 条断言**（并入 `checks/engine/_checks-otherwise.ts`）
+
+- **勇略**：判定区的牌被弃置；目标在攻击范围内 ⇒ 摸一张且不额外产生【杀】；不在范围内 ⇒
+  不摸牌，改为视为对其使用【杀】。
+- **舍宴**：选中的已是目标 ⇒ 打 `sheyanTrick` 标记（此牌对其无效）；不是目标 ⇒ 队列里出现
+  `dongyun_sheyan_extra`，其成为额外目标且不打无效标记。
+- **惴恐**：赢 ⇒ 对方 `useOnlySelfTurn` 写成本回合且不产生【杀】；没赢 ⇒ 伏皇后真的拿到
+  对方拼点的牌、对方视为对伏皇后使用【杀】、且不写「只能指定自己」。
+- **驱虎**：赢 ⇒ 出现选目标询问，候选不含对手自己且都在对手攻击范围内；没赢 ⇒ 荀彧掉 1 点
+  体力，且不给选目标的机会。
+- **兴学**：有未修改的宴诛 ⇒ X 取当前体力；宴诛已修改 ⇒ X 取体力上限（不是当前体力）。
+- **袭爵**：回合结束按本回合造成的伤害数加「爵」；0 伤害一个都不给。
+
+**二、新建 `_skill-otherwise-check.ts`（常驻）**
+
+文本含「否则」的技能 ⇒ 条款表必须至少有一行 clause 含「否则」。不限定 kind：
+这个句式会落在效果（两支都做事）、数值（X 取哪个值）、条件（B 是不做事）三种里。
+
+基线 `checks/data/skill-otherwise-baseline.json` 39 条，记录尚未登条款的技能，只减不增。
+
+#### 过程中踩的坑
+
+- **`buildMatch(humanIds, aiIds)` 的第一个参数是 human**，`generals[3]` 是 human 的第一个。
+  我把半数测试的主角写进了第二个参数，实际测的是别人：驱虎那局里的"荀彧"其实是孙权，
+  惴恐那局里的"伏皇后"其实是华佗。这些局照样绿，因为结算函数只认传入的 skillId，
+  不校验谁持有技能。直到兴学用 `runEndPhaseSkills(general)` 查技能才炸出来
+  （`gid: 'huatuo'`）。**教训：只有一个测试真的会被"这个人有没有这个技能"拦住。**
+- 界孙休的 id 是 `sunxiu_jie`，没有 `sunxiu`；且它**自带宴诛**，所以「没有宴诛」这一档
+  用界孙休构造不出来，改测「宴诛已修改」——两者同属文本里的「否则」支。
+- 袭爵「游戏开始时获得 4 个爵」写在 `localDeployGenerals` 的布阵流程里，harness 的
+  `buildMatch` 不走布阵，这一档测不到，只保留回合结束那两支。
+- 兴学的 X 是在 `runEndPhaseSkills` 里算的，必须先 `activeGeneralIndex` 指向本人、
+  且 `state.deck.length > 0`，否则询问根本不入队（表现为队列空、maxPicks undefined）。
+
+#### 结果
+
+- 条款表 424 → **439 条 / 290 个技能**；已断言 328 → 343，引擎档 96，待补 0。
+- 9 个零断言「否则」技能 **9/9 全部有断言**，合计 36 条。
+- `checks-manifest.json` 200 → **202** 条。
+- 新常驻检查：48 个含「否则」技能，已登条款 9 个，基线缺口 39 个。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-otherwise.ts` → 36 项全绿。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-otherwise-check.ts` → 全绿（基线 39）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿（439 条 / 290 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts` → 全绿。
+- `npx tsc -b` → 无输出（通过）。
+
+#### 遗留
+
+- 「否则」覆盖基线 39 条待逐条消化：它们大多是连条款都没有的老技能（姜维、铁骑、矢北、
+  进趋、纵适、侵凌、死志、求援……），需要先读懂实现再写断言，不能硬凑条款。
+- 袭爵「游戏开始 X 为 4」这一档只有布阵路径能测，暂缺。
+- `_skill-confirm-policy.ts` 的刚烈一项仍红，来自并行的 `ai-respond/skill-activate-confirm.ts`
+  改动，与本轮无关。
+
+### 2026-12-15 F-477 基建：「否则」基线 39 → 1，顺带修出抚蛮的真 bug
+
+#### 修复前现象
+
+F-476 建了 `_skill-otherwise-check` 并留下 39 条基线：这些技能文本里有「若…否则…」，
+条款表却连「否则」这一支都没登记。缺口不是断言缺失那么简单——**连「这条支存在」都没人知道**，
+于是实现里写错方向也永远不会有红灯。典型如抚蛮：文本要求按「是否造成伤害」分 2 张 / 1 张，
+实现里却按「是否放弃使用」分 1 张 / 0 张，三条路径全错位，但对局里只是「摸牌数看着不对」。
+
+#### 做了什么
+
+**一、先吃掉「断言已有、只是条款缺行」的 24 条**
+
+这些技能的实现是对的、断言也早就存在，纯粹是条款表没登记。逐条核 `description` 的逐字片段后
+补行，覆盖死志、巧说、纵适、侵凌、玄注（2 条）、选备（2 条）、周旋、矢北（2 条）、进趋、
+界铁骑、利驭（2 条）、摧破、斩腕、界闭月、求援、陷阵、耀武、摧冰、百出、穷途。
+没有为过检查改任何措辞。
+
+**二、新写运行时断言 7 组（不屈、送丧、挑衅、鞬出 ×2、抚蛮 ×3、直言、逐日）**
+
+并入 `checks/engine/_checks-otherwise.ts`，从 36 条扩到 52 条，覆盖 16 个技能。其中：
+
+- **不屈**：新「创」进弃牌堆、武将牌上仍 1 张、体力不回到 1。
+- **送丧**：未受伤也发动，体力上限 +1 且体力不变，并视为拥有战记。
+- **挑衅**：目标放弃 ⇒ 弃的是目标自己的牌，掉血的不是挑衅者。
+- **鞬出**：弃基本牌 ⇒ 那张【杀】回到目标手里。
+- **直言**：体力最高者不是自己时，对其造成 1 点伤害而不是回血。
+- **逐日**：没赢 ⇒ 只在「失去 1 点体力 / 失去此技能」里二选一，没有「使用拼点牌」这一项。
+
+**三、抚蛮的真 bug（本轮最重要发现）**
+
+文本：「其使用此【杀】结算结束后，若此【杀】造成过伤害，则你摸两张牌，否则你摸一张牌。」
+
+修复前：`responses/support.ts` 的 `rewardOwner()` 在「放弃使用」和「杀用不出来」两条路径各摸 1 张，
+`mazhong-skills.ts` 的 `afterDamageCardPost` 在造成伤害时只摸 1 张——放弃摸 1、伤害摸 1、被闪摸 0。
+
+修复后：伤害支改为摸 2；新增 `registerSlashDodgedHook` 在【杀】被闪掉时摸 1；`rewardOwner()`
+整个删掉，放弃 / 用不出来一律不摸，只清 `fumanDamageOwner` 标记。
+
+**四、最后 8 条逐条补完，基线收到 1**
+
+探锋（未造成伤害 ⇒ 目标可反杀）、调度（接受者不使用 ⇒ 摸牌的是接受者本人）、谏立（不使用 ⇒
+伤害落在桓阶身上）、火厄（无同花色 ⇒ 不伤害、不取消目标，改由目标观看手牌）、匡弼（同花色 ⇒
+双方各摸一张）、镇舷（点数不相邻 ⇒ 失去一个「志」）、矢志（上限已为 1 ⇒ 结束回合）全部写成断言。
+
+#### 结果
+
+- 「否则」覆盖基线 **39 → 1**，唯一保留项是袭爵「游戏开始 X=4」——它写在 `localDeployGenerals`
+  的布阵流程里，`buildMatch` 不走布阵，harness 下测不到，缺口以基线形式显式保留。
+- 条款表约 468 → **481 条 / 317 个技能**，已断言档 0 待补。
+- `checks/engine/_checks-otherwise.ts` 52 → **68 条 / 23 个技能**。
+- `skill-spec-unlisted` 基线 64 → **60**（本轮新增 4 个限次技能全部登记）。
+- 抚蛮断言由「额外摸 1 张」改为「摸 2 张并清空标记」，并新增被闪摸 1、放弃摸 0 两档。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-otherwise.ts` → 68 项全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-core.ts` → 全绿（抚蛮原断言）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-otherwise-check.ts` → 全绿（基线 1）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全绿（481 条）。
+- `npx tsc -b` → 无输出（通过）。
+
+#### 遗留
+
+- 袭爵「游戏开始 X=4」仍无断言：要么给 harness 加布阵入口，要么让 `localDeployGenerals`
+  暴露一个可单测的初始化函数。
+- `_skill-confirm-policy.ts` 的刚烈一项仍红，来自并行的 `ai-respond/skill-activate-confirm.ts`
+  改动，与本轮无关。
+- 「否则」基线已见底，下一步该转向 `_skill-assert-baseline` 里零断言的 81 个技能。
+
+### 2026-12-15 F-478 基建：零断言技能 81 → 65，并修出「限定技可无限发动」
+
+#### 修复前现象
+
+`_skill-assert-coverage-check` 的 `zeroAssert` 名单有 81 个技能：`generals.ts` 里写着文本，
+`checks` 里没有任何一条带技能中文名的断言。它们的共同点是「看着像实现了」——
+技能按钮在、询问会弹、日志会写，但没人验证过结算结果对不对。
+
+第一条就撞上真问题：给「正朔」写「限定技不能发动第二次」的断言时，第二次调用
+`handleUseSkill` 仍然整套执行了一遍（弃光全场手牌、洗牌、各摸四张、又发一条日志）。
+
+#### 真 bug：`isLimitedSkillSpent` 只认「述志造出来的限定技」
+
+`game-actions/base.ts` 原实现：
+
+```ts
+return general.shuzhiLimited === skillId && general.usedLimitedSkills.includes(skillId)
+```
+
+`shuzhiLimited` 是述志（界曹操）把某个普通技改成限定技时写的标记。于是这个函数对
+**原生限定技永远返回 false**——只要 handler 用它做拦截，限定技就能无限发动。
+正朔、以及所有走这个判据的限定技都中招。
+
+修复：判据回到唯一事实 `usedLimitedSkills.includes(skillId)`。述志场景同样记在这个数组里，
+所以不会漏；本来就记进去的技能则从「永远拦不住」变成「用过就拦」。
+
+#### 做了什么：新建 `checks/engine/_checks-zero-assert.ts`
+
+统一套路：走到该技能的询问点 → 断言询问出现 → 应答 → 断言结算结果。本轮 10 个技能、29 条断言：
+
+- **替身**（界张飞）：准备阶段体力不满才问；回复至上限；按已回复点数摸牌（日志记「摸2张牌」）；
+  进 `usedLimitedSkills`；再次受伤不再问。
+- **自立**（界钟会）：权 ≥3 才觉醒；减 1 点体力上限、获得排异；选「回复」后体力落在降低后的上限。
+- **平寇**（界朱桓）：按本回合跳过阶段数询问目标；每名被选者各受 1 点；每造成 1 次伤害摸 1 张。
+- **奋励**（界朱桓）：体力为全场最多才询问跳过出牌阶段；确认后计入跳过数并离开出牌阶段。
+- **千驹**（界曹休）：未受伤时距离不变；损失 2 点体力则距离减 2。
+- **励战**（SP曹仁）：候选只含已受伤角色；被选者各摸一张。
+- **资援**（糜竺）：交牌、目标各得 2 张、回复 1 点体力。
+- **设变**（界夏侯渊）：翻至背面询问移动装备；翻回正面不触发。
+- **正朔**（势桓阶）：全场弃光手牌、原手牌进弃牌堆、各摸四张、限定技只能用一次。
+- **伏间**（曹婴）：X 取全场最小手牌数——最小 1 只看 1 张，最小 2 看 2 张。
+
+#### 过程中踩的坑
+
+- 技能归属武将不等于同名武将：千驹在 `caoxiu_jie`（没有 `caoxiu`）、励战在 `caoren_sp`、
+  设变在 `xiahouyuan_jie`。写测试前先用 `skill-owner` 脚本确认，否则 `build` 直接崩在
+  `createGeneralInstance`。
+- `runEndPhaseSkills(state, general)` 是两个参数，不是 `(general)`——少传一个会崩在
+  `getGeneralName(undefined)`。
+- 「摸一张」类断言不能只看手牌差：励战结算后 `advanceTurnGuarded` 会推进到下一回合，
+  对方在摸牌阶段又摸 2 张（表现为 0→3）。改成检查日志里的「因【励战】摸1张牌」。
+- 替身同理：确认后继续走摸牌阶段，手牌会多出正常摸牌，只能靠日志区分「替身摸了几张」。
+- **`checks-manifest.json` 被我误删过一次**：为了登记新检查文件，先把它 `JSON.parse` 再
+  `stringify` 写回，导致排版被整体重排；为消除 diff 噪声又执行了 `git checkout --`，
+  结果把工作区里**尚未提交的 39 条**一起回滚掉了（HEAD 版本只有 162 条，工作区原本是 202 条）。
+  恢复方式：扫描 `client/checks` 下所有 `finishChecks(` 的检查文件，与现存条目做差集，
+  补回 39 条（`note` 取文件头首行注释，措辞可能与原文不同，但 entry 与检查内容一致），
+  再加本轮新增的 `_checks-zero-assert.ts`，总数回到 202。**以后改清单只用文本插入，不要
+  parse 后重写，也不要对它做 `git checkout`。**
+
+#### 结果
+
+- 零断言基线 **81 → 65**。
+- 新检查文件 `checks/engine/_checks-zero-assert.ts`：29 条断言 / 10 个技能，全绿。
+- `perSkill` 逐项取 min 收紧，无一项上升。
+- 修复 `isLimitedSkillSpent`，原生限定技恢复「用过即锁定」。
+- `checks-manifest.json` 恢复到 202 条并登记新检查文件。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 29 项全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_limited-offer-check.ts` → 全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-core.ts` → 全绿。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-3.ts` → 全绿。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts` → 全绿（零断言 65）。
+- `npx tsc -b` → 无输出（通过）。
+
+#### 遗留
+
+- 零断言还剩 65 个：`caoren_mou_jushou`、`caoying_fujian` 已做、`xuezong_funan`（响应交换）、
+  `huangquan_dianhu`（标记 + 限次）、`huaman_*`、`qinmi_*`、`sunluyu_*` 等尚未覆盖。
+- 其中 20 个在 `checks` 里被 skillId 直接引用过，但都是注册表/合法性检查，不构成行为断言，
+  不能靠改标签充数。
+
+### 2026-12-15 F-481 基建：零断言技能 65 → 59（点虎 / 据守 / 复难 / 极奢 / 丰积 / 贲育），并修掉贲育「弃一张就能砸人」
+
+#### 修复前现象
+
+F-478 把零断言从 81 压到 65 之后，剩下一批是「有询问、有日志，但结算结果没人核对」的技能。
+本轮挑 6 个相对独立的做完：**点虎**（黄权）、**据守**（谋曹仁）、**复难**（薛综）、**极奢**（岑昏）、
+**丰积**（陈登）、**贲育**（程昱），新增 37 条断言。
+
+其中贲育②一写就炸出真问题：给「手牌数大于伤害来源」造好场景、确认发动、只弃 **1** 张，
+伤害来源照样掉 1 点体力——文本要的是「弃置**至少 X+1 张**手牌」。
+
+#### 真 bug：贲育②的弃牌数从来没被校验过
+
+两处叠加：
+
+1. `SKILL_ACTIVATE_CONFIRM|chengyu_benyu_discard` 调 `askPickCard` 时，`extra` 只带了
+   `chengyu_benyu_sourceIndex`，**漏传 `chengyu_benyu_attackerHandCount`**。结算端
+   `((ctx.chengyu_benyu_attackerHandCount as number) ?? 0) + 1` 于是恒等于 **1**：
+   `discarded > 0` 就成立，弃任意张都能造成 1 点伤害。
+2. `SKILL_PICK_CARD|chengyu_benyu_discard` 用 `removeCardFromHandOrEquip` 弃牌，装备区的牌
+   也能被当成「手牌」弃掉，与文本「弃置…张**手牌**」不符。
+
+修复：`extra` 补传 X；结算端先算 `need = X + 1`，只收手牌 id，`handIds.length < need` 或
+夹带非手牌 id 时直接返回 `{ error }`——**不弃牌、不弹队列、不结算伤害**，让玩家重选。
+通过后才弃牌，且 `discarded >= need` 才 `dealDamage`。
+
+#### 本轮覆盖的 6 个技能
+
+- **点虎**（黄权）：己方角色对「筹进」目标造成伤害后摸 1 张；本回合第 3 次不再摸；换回合次数重置；
+  敌方角色造成伤害不触发。注意：伤害把目标打进濒死会触发额外结算，测「换回合重置」前要把目标体力补满。
+- **据守**（谋曹仁）：弃置基本牌进弃牌堆；弃置的装备牌改为「使用」进装备区而不是弃牌堆；
+  弃几张得几点护甲；背面朝上时 `handleUseSkill` 返回错误；正面发动后翻面并进入选牌询问。
+- **复难**（薛综）：`resolveFunan` 后响应者拿到薛综用的牌、薛综拿到响应牌、两张都离开弃牌堆；
+  原牌写进 `funanSealedCards` 且本回合真的用不出去（`handleUseCard` 报「复难」）；结算后清掉
+  「最近使用」记录；别人用牌会清掉旧记录。
+- **极奢**（岑昏）：出牌阶段摸 1 张、手牌上限 -1、`jisheCount` 累加；手牌上限 ≤0 时拒绝发动；
+  结束阶段没有手牌才询问横置，`maxPicks` 取体力值与候选的较小者，选中者 `chained = true`。
+- **丰积**（陈登）：手牌数不少于上回合结束数才摸 2 张、`handLimitOverride = maxHp`；
+  少于时不摸；结束阶段记下当时手牌数。
+- **贲育**（程昱）：手牌少于伤害来源时询问摸牌，X 取伤害来源手牌数，摸牌数封顶 5 张；
+  手牌多于伤害来源时询问弃牌，弃牌数取 X+1，不足被拒，够了才造成 1 点伤害。
+
+#### 顺带修掉的两处常驻红项
+
+- `_skill-map-check`：改 `defense.ts` 后 `docs/design/arch-trigger-model.md` 的锚点表漂了，
+  按提示跑 `cd client; npm run map:anchors` 刷新（217 行）。
+- `_ledger-recurrence-check`：`F-469`、`F-470` 各出现两条（他人台账用了同样的号）。
+  把本线那两条改号 **F-469 → F-479**、**F-470 → F-480**；另给他人的「存量红项收口」补
+  「基建：」前缀（纯格式，不动内容）。当前台账无重号。
+
+#### 结果
+
+- 零断言基线 **65 → 59**。
+- `_checks-zero-assert.ts`：37 → **66 条断言 / 16 个技能**，全绿。
+- 贲育②从「弃任意张都能造成伤害」变成「必须弃满 X+1 张手牌」。
+- repo 层 32 项常驻检查全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 66 项全绿。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 59。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+- 已知既有红：`checks/engine/_skill-confirm-policy.ts` 的「刚烈：伤害来源是队友，不逼队友弃牌」，
+  来自并行改动的 `ai-respond/skill-activate-confirm.ts`，与本线无关。
+
+#### 遗留
+
+- 零断言还剩 **59 个**：`fuhuanghou_zhuikong`（惴恐，拼点）、`hanhaoshihuan_shenduan`（慎断）、
+  `hanhaoshihuan_yonglue`（勇略）、`jianggan_*`、`qinmi_*`、`sunluyu_*`、`huaman_*` 等。
+- `_skill-confirm-policy` 的刚烈一条仍是红的，需等并行改动落定后再看是改断言还是改实现。
+
+### 2026-12-15 F-482 基建：零断言再收 3 个（慎断 / 勇略 / 惴恐），断言总数到 86
+
+#### 修复前现象
+
+F-481 之后剩下一批「机制独立、只差一条断言」的技能。本轮把韩浩史涣的两个技能（慎断 / 勇略）
+和界伏皇后的惴恐做完：它们分别是「弃置路径 → 转化延时锦囊」「判定阶段 → 弃判定牌 / 反打」
+「拼点 → 给对方加用牌限制」，三条链路此前都没有任何断言。
+
+#### 本轮覆盖的 3 个技能
+
+- **慎断**（韩浩史涣）：黑色基本牌被弃置后才询问；红色牌不询问；黑色**锦囊**牌不询问；
+  确认后进入选目标；选完目标那张牌离开弃牌堆、进对方判定区，且牌名已被视为【兵粮寸断】。
+- **勇略**（韩浩史涣）：目标判定区为空不询问（`triggerYonglueQueue` 返回 false）；有牌才询问；
+  结算时先弃掉判定区那张牌；目标在攻击范围内只摸 1 张，不在范围内不摸牌而是视为对其使用【杀】
+  （表现为队列里出现【闪】询问）。
+- **惴恐**（界伏皇后）：拼点赢 → 对方 `useOnlySelfTurn` 记到本回合，并且其指向他人的【杀】被整张拒绝；
+  两张拼点牌都进弃牌堆；拼点没赢 → 伏皇后获得对方拼点的那张牌（该牌同时离开弃牌堆）、
+  不加用牌限制、对方视为对伏皇后使用一张【杀】。
+
+#### 过程中的坑
+
+- 选目标询问的应答字段分单/多选：`SKILL_CHOOSE_TARGET` 单选读 `targetIndex`，
+  多选（极奢那种 `multi: true`）读 `targetIndices`。慎断是单选，我最初传 `targetIndices: [1]`，
+  `singleIdx` 一直是 undefined，表现为「选了目标但牌没进判定区」——不是实现问题。
+- 惴恐必须走完整拼点流程（`pindianStart` → 双方各选一张 → 自动 `resolvePindian`）才能同时校验
+  「拼点牌去向」和「用牌限制」；直接手搓 `state.pindian` 会绕过发起方选牌，测不到真实链路。
+
+#### 结果
+
+- 零断言基线 **59 → 58**（收紧后 `perSkill` 上升项 0）。
+- `_checks-zero-assert.ts`：66 → **86 条断言 / 19 个技能**，全绿。
+- repo 层 32 项常驻检查全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 86 项全绿。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 58；再用 `tighten-assert.cjs` 收紧，输出「零断言 58 → 58 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 零断言还剩 **58 个**。下一批候选：`jianggan_daoshu / jibian / mingfang / weicheng`（蒋干四技）、
+  `qinmi_jianzheng / tianbian / zhuandui`（秦宓三技）、`sunluyu_meibu / mumu / zhixi`、
+  `huaman_fangzong / xiangzhen / xizhan`、`xizhicai_chouce`（筹策，判定分流）。
+- `_skill-confirm-policy` 的刚烈一条仍是红的（并行改动 `ai-respond/skill-activate-confirm.ts` 引起）。
+
+### 2026-12-15 F-483 基建：零断言 58 → 54（蒋干四技：盗书 / 伪诚 / 急辩 / 明访），断言总数到 109
+
+F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能都是「一条文本塞两三种效果、分支各走各的」，
+最容易被漏测的正是分支切换处，所以本轮按分支逐条写断言，而不是只测主路径。
+
+#### 修复前现象
+
+`jianggan_daoshu`、`jianggan_weicheng`、`jianggan_mou_jibian`、`jianggan_mou_mingfang` 四个技能
+在 `checks/` 全量标签里都搜不到中文名——即全部落在 `zeroAssert` 名单里，实现对不对没有任何常驻证据。
+
+顺带核出两个 id 陷阱：`jianggan_jibian` / `jianggan_mingfang` 这两个 id **不存在**，
+谋蒋干的技能 id 带 `_mou_` 前缀（`jianggan_mou_jibian` / `jianggan_mou_mingfang`）。
+写断言时若按「蒋干 + 技能名」拼 id，会拿到一个永远不触发的假 id，断言会「通过」但什么都没测到。
+
+#### 断言落点
+
+**盗书①（花色相同）**：出牌阶段发动 → 先压花色询问（`skillId: 'jianggan_daoshu_suit'`，四种花色，
+`action` 值为 `String(CardSuit.SPADE)`）→ 选目标（单选，读 `targetIndex`）→ 随机获得目标一张手牌
+→ 同花色分支直接 `dealDamage` 且**不写 `phaseKey`**，所以紧接着还能再发动一次（=文本「视为未发动过」）。
+断言覆盖到「第二次发动不报『本阶段已发动过』」，这是该分支唯一的可观察证据。
+
+**盗书②（花色不同）**：不同花色不造成伤害 → 进入 `jianggan_daoshu_give` 交牌询问 → 交出后目标手牌里
+确实多出那张 → 此时 `phaseKey` 已写，第二次发动报「本阶段已发动过」。两个分支的 `phaseKey` 行为相反，
+必须分别锁住，否则改坏了任一侧都不会红。
+
+**伪诚**：靠 `noteGainedHandCards(state)` 的手牌基线比对触发——第一遍建基线，第二遍发现蒋干手牌减少且
+接收者挂着 `transferredFrom` 就发问。断言覆盖「手牌 2 < 体力 4 时询问 → 确认后摸 1 张」，
+以及「转移后手牌数 ≥ 体力值时不询问」。后者是关键：伪诚的门槛是**当前手牌数与体力值比较**，
+不是「掉了牌就问」。
+
+**急辩**：`pindianStart` 后 `askJibianIfNeeded` 会先压询问，选项只有 `action: '1'/'2'/'3'`。
+断言覆盖「拼点开始时询问」「选项恰为 3 个」「选 3 真摸 3 张」「`jibianReduceInitiator` 记为 3」，
+最后用「9 点减 3 后与 7 点比 → 日志出现 `6 vs 7`」证明减值真的进了比较式，
+而不是只写进 `extra` 没被 `resolvePindian` 读。
+
+**明访①**：`maybeMingfangTurnStart` → 选展示者 → 目标选一张手牌展示 → 牌 id 进 `mingfangCardIds`。
+断言用「1 点伤害打出 2 点」验证 `damage.ts` 的加成分支真读了展示牌，且该牌仍在手牌中。
+
+**明访②**：`maybeMingfangAction` → 选拼点对象 → 拼点。谋蒋干自己有急辩，所以真实链路里
+`pindianStart` 之后**先**弹急辩询问，必须先应答（本用例 decline）再选牌，否则选牌应答会打空。
+赢后断言「对方掉 1 点」+ `mingfangExtraPindian === true`（结束阶段可再拼的开关）。
+
+#### 结果
+
+- 零断言基线 **58 → 54**（收紧后 `perSkill` 上升项 0）。
+- `_checks-zero-assert.ts`：86 → **109 条断言 / 23 个技能**，全绿。
+- 覆盖统计随之上移：时机 286/582（49.1%）、数值 647/927（69.8%）、目标 395/659（59.9%）。
+- repo 层 32 项常驻检查全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 109 项全绿。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 54；再用 `tighten-assert.cjs` 收紧，输出「零断言 54 → 54 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 零断言还剩 **54 个**。下一批候选：`qinmi_jianzheng / tianbian / zhuandui`（秦宓三技）、
+  `sunluyu_meibu / mumu / zhixi`、`huaman_fangzong / xiangzhen / xizhan`、
+  `xizhicai_chouce`（筹策，判定分流）、`bulianshi_anxu`。
+- `_skill-confirm-policy` 的刚烈一条仍是红的（并行改动 `ai-respond/skill-activate-confirm.ts` 引起）。
+
+### 2026-12-15 F-484 基建：零断言 54 → 51（秦宓三技），修掉「技能询问排在【闪】之后」的队列顺序缺陷
+
+秦宓的谏征 / 天辩 / 专对都挂在「使用【杀】」这条链上，本轮写断言时撞出一类此前没人测过的缺陷：
+**技能询问被 push 到队尾，排在目标的【闪】询问之后**。结果是玩家要先出完【闪】（甚至已经挨了伤害），
+才被问「是否发动技能」——技能效果已经错过时机。
+
+#### 修复前现象
+
+`qinmi_jianzheng / qinmi_tianbian / qinmi_zhuandui` 三个技能在 `checks/` 里没有任何带中文名的断言。
+
+写了断言之后，实测日志是这样的：
+
+```
+【曹操】对【华佗】使用了♠7【杀】
+【秦宓】可发动【谏征】
+【华佗】没有出【闪】
+【华佗】受到 1 点伤害，剩余 2/3
+【秦宓】放弃发动【谏征】      ← 目标已经受伤了才问要不要「取消所有目标」
+```
+
+专对同理：确认发动后，紧跟着被问的是曹操的【闪】，秦宓的拼点选牌排在它后面。
+
+#### 根因
+
+两处「入队位置」写反了：
+
+1. `card-play-tail.ts` 的 `triggerJianzheng` 调 `askSkill(..., false)`，即 `immediate=false` → `push` 到队尾。
+   而它上方的注释写的是「须先于【闪】结算，故在整个目标循环之后入队」——注释说的是**位置**，代码却用了**延后**语义。
+2. `skill-primitives.ts` 的 `askPickCard` 只有 `push`，没有插队选项。拼点选牌
+   （`pindian.ts#pushPindianPick`）和谏征的置顶选牌都用它，于是「技能确认 → 选牌」中间被【闪】询问插了一刀。
+
+#### 修复
+
+- `askPickCard` 增加 `opts.immediate`：为真时 `unshift`，默认仍 `push`（不动其他调用点）。
+- `pushPindianPick` 的两个分支（发起方 / 对方选牌）改传 `immediate: true`。
+- `confirmCaseQinmiJianzheng` 的置顶选牌改传 `immediate: true`。
+- `triggerJianzheng` 的 `askSkill` 末参 `false` → `true`。
+
+顺带修掉 **天辩①「可以」缺失**：原实现在 `continuePindianStart` 里只要牌堆非空就**强制**把牌堆顶牌当拼点牌，
+玩家没有选择权，与文本「你可以改为」不符。改为发一次询问：
+
+- 询问阶段只置 `pin.extra.tianbianAsked`，不动牌堆；`askSkill` 因次数上限没入队时直接跳过。
+- 确认 → `applyTianbianTopCard`（新增导出）：取牌堆顶一张，`pin.stage = 'opponent'`，
+  写入 `sunqian_shuomeng_firstCard`（沿用孙乾顺谋的字段），压入对方选牌询问。
+- 放弃 → `resumePindianAfterTianbian` 回到 `continuePindianStart`，因 `tianbianAsked` 已置不会再问一遍。
+  放弃分支必须在 `handleSkillActivateConfirm` 的 decline 兜底**之前**拦下来，否则拼点会挂在半路。
+- AI（`skill-activate-confirm.ts`）：牌堆顶对 AI 不可见，手牌最大点数 < 10 时才赌牌堆顶。
+
+#### 断言要点
+
+- **谏征**：其他角色用【杀】指定目标时询问、且询问时目标还在等【闪】；确认 → 选牌 → 牌进牌堆顶；
+  黑色【杀】取消目标后不回流；红色【杀】改为秦宓成为目标（出现指向她的【闪】询问）；同一回合只问一次；
+  秦宓本身是目标时不问；5 人环上距离 2（超出默认攻击范围）时不问。
+- **天辩**：拼点开始即询问且此刻牌堆未动；放弃 → 回到手牌选牌、牌堆不变；确认 → 消耗牌堆顶一张、
+  拼点牌就是那张、直接轮到对方选牌；`tianbianValue` 的 ♥→13 / 非♥ 原值 / 无技能原值三条，
+  外加端到端「♥5 按 K 算压过 ♠Q」。
+- **专对**：用【杀】指定目标后询问 → 确认后真的进入拼点；赢后日志记「不能使用【闪】响应」且目标闪询问被撤；
+  成为【杀】目标后询问 → 赢后记「此【杀】对其无效」且秦宓自己的闪询问被撤。
+
+#### 结果
+
+- 零断言基线 **54 → 51**（收紧后 `perSkill` 上升项 0）。
+- `_checks-zero-assert.ts`：109 → **139 条断言 / 26 个技能**，全绿。
+- 条款表新增 14 行（**494 条 / 319 个技能**，已断言 398、引擎档 96、待补 0）。
+- 覆盖统计上移：数值 649/927（70.0%）、目标 397/660（60.2%）。
+- 回归：`_checks-skills-*.ts` 36 个文件全绿；`_checks-otherwise` / `_checks-zhangni` /
+  `_checks-jianggan-sp` / `_checks-core` / `_checks-engine-rules` 全绿；repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 139 项全绿。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 51；再用 `tighten-assert.cjs` 收紧，输出「零断言 51 → 51 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- **天辩① 只对拼点发起方生效**：`continuePindianStart` 只判断 `initiator` 有没有 `qinmi_tianbian`，
+  秦宓作为被拼点方时天辩不触发。文本「当你拼点时」涵盖两种身份，待补。
+- 同类「技能选定后需立即选牌」的调用点还有一批仍用 `askPickCard` 默认的队尾插入
+  （例如攻击触发的选牌类技能）。本轮只修了拼点与谏征，其余未逐一排查。
+- 零断言还剩 **51 个**。下一批候选：`sunluyu_meibu / mumu / zhixi`、`huaman_fangzong / xiangzhen / xizhan`、
+  `xizhicai_chouce`（筹策，判定分流）、`bulianshi_anxu`、`hetaihou_zhendu`。
+- `_skill-confirm-policy` 的刚烈一条仍是红的（并行改动 `ai-respond/skill-activate-confirm.ts` 引起）。
+
+
+### 2026-12-15 F-485 【芳踪】花鬘三技（芳踪 / 象阵 / 嬉战），零断言 51 → 48；红项根因是无懈窗口没结算（非产品 bug）
+
+#### 修复前现象
+
+- 上一轮留下的红项：`嬉战` 的「♥ 牌视为使用【无中生有】（摸两张）」断言失败，实测花鬘手牌 0、`pendingResponseQueue` 为空。
+- 日志里只有代码自己 `addLog` 的「【花鬘】【嬉战】视为使用一张【无中生有】」，没有 `resolveTrickDrawTwo` 的「使用…」行，据此曾误判成「虚拟锦囊通道没结算」，并把
+  `huaman-skills.ts` 的 ♥ 分支目标表从 `[自己]` 改成 `[]` —— 改完依旧红。
+
+#### 根因
+
+- 补打印尾行后看到最后一条是「询问无懈可击...（无中生有 → 花鬘）」：虚拟锦囊结算前统一走
+  `pushNegateCheck`（`engine/negate.ts:47`），它**不压 `pendingResponseQueue`**，而是挂 `state.negateWindow`
+  并返回 true，把 `deferredEffect` 延迟到窗口关闭。
+- 测试里没人应答无懈窗口，窗口就一直挂着，摸牌自然不发生。断言缺的是
+  `resolveNegateWindow(state)`（`game-actions/skill-core.ts:328`）。
+- 所以 `huaman-skills.ts` 的目标表改动不是修复，只是与 `skill-asks-branches` 里同类虚拟锦囊的口径统一
+  （【无中生有】按 `trickUserIndex` 摸牌，不需要目标表），注释已改成准确表述。
+
+#### 断言要点
+
+- **芳踪**：①② 两个方向的拦截、装备牌不算伤害类牌、`fangzongActive` 开 / 关、③摸至存活人数与「已够则不摸」、
+  5 人环距离 2 时两侧都不受限制。
+- **象阵**：①免疫判定函数对花鬘为真、对无象阵者为假；②伤害后挂 `huaman_xiangzhen_settle` →
+  `processAutoExecutePending` → 花鬘与伤害来源各摸一张；同一张【南蛮入侵】只结算一次。
+- **嬉战**：其他角色回合开始询问、选项恰为「弃牌 / 失去体力」、选【2】掉 1 点且芳踪仍有效、同回合不重复问、
+  选【1】弃 ♥ → 芳踪本回合失效 → **先开无懈窗口** → `resolveNegateWindow` 后摸两张。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：164 → **166 条断言 / 35 个技能**，全绿。
+- 零断言基线 **51 → 48**（`perSkill` 上升项 0）。
+- 条款表新增 15 行（**509 条 / 322 个技能**，已断言 413、引擎档 96、待补 0）。
+- 覆盖统计上移：时机 288/582（49.5%）、数值 654/927（70.6%）、目标 400/660（60.6%）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 166 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（509 条 / 322 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 48；再用 `tighten-assert.cjs` 收紧，输出「零断言 51 → 48 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 嬉战 ♠ / ♣ / ♦ 三个花色分支还没有断言：♠ 要验「本回合已【酒】时视为失败」、♣ 铁索横置、♦ 火杀造成火焰伤害。
+- 「虚拟锦囊 + 断言」这个坑是通用的：以后凡断言涉及 `executeVirtualTrick` 的效果，都要显式
+  `resolveNegateWindow` 一次，否则断言测的只是「窗口开了」。
+- F-484 遗留仍在：天辩① 只对拼点发起方生效；同类「技能选定后需立即选牌」的调用点未逐一排查。
+- 零断言还剩 **48 个**，下一批候选：`sunluyu_meibu / mumu / zhixi`、`xizhicai_chouce`、`bulianshi_anxu`、`hetaihou_zhendu`。
+
+
+### 2026-12-15 F-486 【魅步】孙鲁育三技（魅步 / 穆穆 / ☆止息），零断言 48 → 45；修掉「距离视为1」只写不读与「打出【杀】」漏拦
+
+#### 修复前现象
+
+补断言过程中撞到两处「文本写了、代码没做」：
+
+1. **魅步的距离修正只写不读**：`responses/control.ts` 弃牌后写 `target.meibuSeat = selfIdx`，
+   `turn-action-phase.ts` 回合开始清空，但全仓 grep 只有这两处 —— `getAttackRange` 里没有任何一处读
+   `meibuSeat`，所以「其本阶段计算与你的距离视为1」等于完全没实现（6 人环上弃了红桃【桃】后距离仍是 3）。
+2. **穆穆的「或打出」漏拦**：`mumuNoSlashPhase` 只在 `legal-actions`（使用）与 `card-use`（使用）两处判断，
+   而响应【南蛮入侵】/【决斗】时出【杀】走的是 `respond.ts` → `isCardUsableAsAttack`，那条路上没有任何闸门。
+
+#### 修复
+
+- `game-state.ts`：`RangeSubject` 增 `meibuSeat?: number`；`getAttackRange` 在「伪溃」之后加同构分支
+  —— 目标下标命中 `attacker.meibuSeat` 且 `effectiveDist > 1` 时 `apply('魅步', 1 - effectiveDist)`，
+  修正照样记进 `modifiers`，出杀被拒时能给玩家看账。
+- `card-play-tail.ts` `isCardUsableAsAttack`：开头加 `if (general.mumuNoSlashPhase) return false`。
+  这一个函数是「这张牌能不能当【杀】」的唯一出口，使用侧另有 legal/card-use 两道闸，
+  打出侧（`respond.ts` 的三处校验）全部经过它，因此在这里拦能同时覆盖「使用」与「打出」。
+
+#### 断言要点（27 条）
+
+- **魅步**：6 人环上原本距离 3 → 弃♥【桃】后距离变 1 且 `modifiers` 含「魅步」；弃♠【无中生有】
+  同样授予【止息】但不缩距离（仍 3）；孙鲁育不在其攻击范围内（距离 3 > 范围 2）时不询问；
+  确认 → 选牌 → 牌进弃牌堆。
+- **止息**：X=体力值 3，用 2 张基本牌不锁、第 3 张锁；第 1 张就是锦囊 → 结算后立即锁；
+  魅步授予的止息同样吃这两条（基本牌不锁 / 锦囊锁）。
+- **穆穆**：场上无装备不询问；两个选项齐；场上只有武器时不给「获得防具」；选弃置 → 选角色 → 选牌 →
+  装备进弃牌堆且不加「不能用【杀】」；选获得防具 → 牌进手牌、`mumuNoSlashPhase` 为真、
+  `isCardUsableAsAttack` 对【杀】返回 false。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：166 → **193 条断言 / 38 个技能**，全绿。
+- 零断言基线 **48 → 45**（`perSkill` 上升项 0）。
+- 条款表新增 15 行（**524 条 / 325 个技能**，已断言 428、引擎档 96、待补 0）。
+- 覆盖统计上移：时机 290/582（49.8%）、数值 656/927（70.8%）、目标 402/660（60.9%）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 193 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（524 条 / 325 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 45；再用 `tighten-assert.cjs` 收紧，输出「零断言 45 → 45 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 穆穆的 `options` 判定用「场上有没有装备牌」而非「有没有可弃的装备牌」，二者目前等价；
+  若以后出现「装备区牌不可弃」的规则（如某些锁定装备），这里要跟着改。
+- 魅步的「视为拥有技能止息」只写了 `meibuZhixi` 标记，UI 的技能列表不会显示这行伪技能文本；
+  规则层已一致，展示层待产品确认。
+- 零断言还剩 **45 个**，下一批候选：`xizhicai_chouce`、`bulianshi_anxu`、`hetaihou_zhendu`、
+  `gaoshun_jinjiu`、`guohuai_jingce`。
+
+
+### 2026-12-15 F-487 【鸩毒】筹策 / 安恤 / 鸩毒三技，零断言 45 → 42；修掉鸩毒三处不一致
+
+#### 修复前现象
+
+这一批三个技能里，鸩毒几乎条条都对不上文本：
+
+1. **「令该角色视为使用一张【酒】」等于没实现**：处理器只写了 `target.zhenduWine = true`，
+   而 `zhenduWine` 全仓搜索只有这一处 —— 没有消费者，目标既不会 `wineDrunk`，
+   下一张【杀】也不会 +1 伤害。
+2. **「弃置一张手牌」实际能弃装备**：处理器用 `removeCardFromHandOrEquip`，选牌询问又没给
+   `candidateCardIds`，玩家可以把装备区的武器当成本。
+3. **自己回合问不到**：`triggerZhendu` 循环里 `if (!owner.alive || owner === active) continue`，
+   何太后自己出牌阶段开始时不会询问；文本写的是「一名角色的出牌阶段开始时」。
+4. 顺带发现 **安恤「然后你展示一张牌并交给其中手牌较少的角色」可以放弃**：这一步的选牌询问没有
+   `mandatory`，玩家点放弃就能把刚获得的两张牌都留在手里，而文本里这一段没有「可以」。
+
+#### 修复
+
+- `responses/direct-damage.ts` 鸩毒弃牌结算：先校验 `general.hand` 里有这张牌，
+  否则返回 `{ error: '【鸩毒】只能弃置手牌' }`；酒改用 `drinkVirtualWine(state, target)`，
+  走通用的 `wineDrunk` 通道，喝不上酒（本回合已用过）时日志写明不生效。
+- 同一文件鸩毒的选牌询问补 `candidateCardIds: general.hand.map(c => c.id)`，界面只给手牌。
+- `skill-hooks.ts` `triggerZhendu`：去掉 `owner === active` 的跳过。
+- `card-play-tail.ts` `useCaseBulianshiAnxu`：交牌询问补 `mandatory: true`。
+
+#### 断言要点（26 条）
+
+- **筹策**：受伤 1 点后询问；判定黑色 → 选目标 → 进 `TRICK_TARGET_CARD_PICK`；
+  判定红色 → 非先辅摸 1、先辅对象改摸 2。判定落进弃牌堆会先弹【天妒】，断言里显式让过再测分支。
+- **安恤**：一次获得两人各一张；交牌询问的接收者恰是手牌较少者、且 `mandatory` 为真；
+  交出的牌进接收者手牌；展示非♠自己摸一张、展示♠不摸；同一出牌阶段第二次被拒。
+- **鸩毒**：其他角色与自己回合开始都询问；选牌候选只有手牌；提交装备区的牌被拒且装备没被拿走；
+  目标 `wineDrunk` 置位并掉 1 点体力；自己是目标时只喝酒不受伤。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：193 → **219 条断言 / 41 个技能**，全绿。
+- 零断言基线 **45 → 42**（`perSkill` 上升项 0）。
+- 条款表新增 17 行（**541 条 / 327 个技能**，已断言 445、引擎档 96、待补 0）。
+  安恤的「出牌阶段限一次」已有 engine 档行（seq 1），这条断言改为 seq 7 登记，避免撞号。
+- 覆盖统计上移：次数 68/238（28.6%）、时机 292/582（50.2%）、数值 661/927（71.3%）、目标 405/660（61.4%）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 219 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（541 条 / 327 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 42；再用 `tighten-assert.cjs` 收紧，输出「零断言 42 → 42 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 鸩毒的【酒】受「每回合限一次酒」约束：本回合已喝过酒时视为失败（日志写明）。文本只说「视为使用」，
+  未提限次，是否该无视次数上限需要产品口径确认。
+- `zhenduWine` 字段现已无人使用，暂留类型声明；确认没有外部读取后可删。
+- 安恤的交牌处理器仍保留 `decline` 分支做防御，但询问已标 `mandatory`；若后端要更严格，
+  可改成「放弃则自动给一张」。
+- 零断言还剩 **42 个**，下一批候选：`gaoshun_jinjiu`、`guohuai_jingce`、`lidiam_ji_duanjin`、
+  `lingju_fenxin`、`liru_fencheng`。
+
+### 2026-12-15 F-488 【禁酒】禁酒 / 精策 / 断津三技，零断言 42 → 39；手牌上限改成永久加值、断津改成两步选牌
+
+第三批零断言技能：**禁酒（界高顺）/ 精策（界郭淮）/ 断津（骥李典）**。
+三者都在「结算细节」上，文本一句话，实现藏在三个不同的公共通道里，因此三处不一致都属于
+「不影响能不能发动、只影响结果对不对」的那一类 —— 靠打牌几乎发现不了。
+
+#### 修复前现象
+
+1. **精策②「你的手牌上限+1」写进了每回合清零的字段**：`general.handLimitDelta` 在回合开始时归零，
+   等于这条加值只能活一个回合。文本写的是「当你于回合内使用每种花色的第一张牌结算结束后」，
+   没有「直到回合结束」，按标准规则这是**永久加值**。测试时会在下一回合悄悄失效。
+2. **断津不给玩家选**：`responses/control.ts` 在确认后直接取 `lidian_ji_duanjin_candidateIndices`
+   的第一个候选，再对该角色用 `lowValueCard` 自动弃牌。文本是「你可以弃置一名…其他角色的一张牌」，
+   弃谁、弃哪张是两个玩家决定，实现把它压缩成了一个。
+3. **禁酒②的判据在「使用【酒】」通道上拦得对，但容易误判**：`getActiveGeneral(state)` 是高顺时
+   其他角色的【酒】会被拒；而高顺自己的【酒】视为【杀】不受回合限定。这两点经断言分别验证。
+
+#### 修复
+
+- `shared/src/types/general.ts`：新增 `permanentHandLimit?: number`，注释写明「不随回合开始清零，
+  只给文本没写期限的『你的手牌上限+1』」。
+- `client/src/engine/game-state.ts` `getHandLimit`：在永久上限修正（流矢 / 魄袭）之后加
+  `delta += general.permanentHandLimit ?? 0`。
+- `client/src/engine/game-actions/card-play.ts` 精策②：改写 `general.permanentHandLimit`，
+  日志同步打印新值；注释说明不能写进 `handLimitDelta`。
+- `responses/control.ts` 断津改成两步：确认 → `SKILL_CHOOSE_TARGET|lidian_ji_duanjin`（选人）
+  → `SKILL_PICK_CARD|lidian_ji_duanjin`（选手牌或装备区的牌）→ 结算弃置。
+  选牌候选 = 该角色手牌 id + 装备区 id，`areaOwnerIndex` 指向被弃牌者。
+
+#### 断言要点（22 条，全部走真实入口）
+
+- **禁酒**：酒当【杀】不选目标被拒；选了目标后日志写「♠K【杀】」（点数确实按 K）、让过【闪】后掉 1 点体力；
+  当杀用的酒**不会**把使用者置成醉酒；高顺回合内其他角色用【酒】被拒且牌留在手里；
+  回合外高顺的【酒】照样是【杀】。
+- **精策**：出牌阶段结束时询问，`guohuai_jingce_count` 等于本回合用过的类别数（构造 2 类 → 摸 2 张）；
+  回合内用出♥→ `permanentHandLimit` 1，同花色第二张不再加，换♠ → 2；
+  还原体力后 `getHandLimit` 恰好高 2（先排除「手牌上限=体力值」的干扰）。
+- **断津**：用一张【桃】结算完毕后询问；确认后进 `SKILL_CHOOSE_TARGET`，候选只有「本回合用过牌」的那个角色；
+  选人后进 `SKILL_PICK_CARD`，候选是该角色的两张手牌；提交指定牌 → 进弃牌堆且另一张没被动。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：219 → **241 条断言 / 44 个技能**，全绿。
+- 零断言基线 **42 → 39**（`perSkill` 上升项 0）。
+- 条款表新增 5 行（**546 条 / 330 个技能**，已断言 450、引擎档 96、待补 0）。
+- 覆盖统计：次数 68/238（28.6%）、时机 295/582（50.7%）、数值 664/927（71.6%）、目标 406/660（61.5%）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 241 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（546 条 / 330 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 39；再用 `tighten-assert.cjs` 收紧，输出「零断言 39 → 39 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 精策②按「文本没写期限 → 永久」实现，这条口径是照标准规则判的，未经产品确认；
+  若实际想做成「本回合有效」，改回 `handLimitDelta` 即可，断言要同步改成「下回合归零」。
+- 断津的选牌询问允许弃装备区的牌（`candidateCardIds` 含装备 id），文本只说「一张牌」，
+  与「弃置一名角色的一张牌」的常规口径一致；若只允许手牌，需要像鸩毒那样收紧候选。
+- 鸩毒的【酒】是否无视「每回合限一次酒」仍等口径（F-487 遗留）。
+- 零断言还剩 **39 个**，下一批候选：`lingju_fenxin`、`liru_fencheng`、`maliang_zishu`、
+  `mizhu_jujia`、`panjun_guanwei`。
+
+### 2026-12-15 F-489 【焚心】焚心 / 焚城 / 自书三技，零断言 39 → 36；修掉焚心「限一次」、自书丢错人的牌
+
+第四批零断言技能：**焚心（灵雎）/ 焚城（界李儒）/ 自书（马良）**。
+这三个都是「文本一句话、实现散在三处」的技能，其中两个的 bug 属于「跑一百局也未必撞上一次」。
+
+#### 修复前现象
+
+1. **焚心被写成限一次**：`triggerLingjuFenxin` 开头 `if (killer.fenxinGained) return`，结算时又置
+   `fenxinGained = true`。文本是「当你杀死一名角色后，你可以获得其武将牌上的所有技能」，
+   没有「限一次」—— 杀第二个人时应该还能再获得一次。
+2. **焚心的排除表两处不一致**：触发处 `['limited','awakened','mission','lord']`，
+   结算处只有 `['limited','awakened']`。当前仓里只落地了 limited / awakened 两类，
+   所以行为暂时相同，但两张表分开写迟早会漂。
+3. **自书①丢的是别人的牌**：`turn-end-phase.ts` 里遍历「其他角色的结束阶段」时，
+   读的是 `general.gainedCardIdsThisTurn`、从 `general.hand` 里删 —— 即正在结束回合的那个人。
+   文本的主语是马良自己（「**你**将本回合获得的牌置入弃牌堆」），等于马良的技能在替别人清手牌，
+   而马良自己回合外捡的牌一张都没动。
+4. **焚城把「牌」当成了「手牌」**：入口只在 `general.hand.length >= need` 时给出可用的「弃置」选项，
+   选牌上限也用 `hand.length`。但结算层用的是 `detachCardFromHandOrEquip`，本来就认装备区。
+   结果是：只有装备、没有手牌的角色被误判成「付不出」，只能白挨 2 点火焰伤害。
+
+#### 修复
+
+- `game-actions/damage-triggers.ts` `triggerLingjuFenxin`：去掉 `fenxinGained` 的一次性闸门。
+- `game-actions/responses/slash.ts` `SKILL_ACTIVATE_CONFIRM|lingju_fenxin`：去掉 `fenxinGained = true`；
+  排除表与触发处统一为四项，注释写明「使命技 / 主公技 / 持恒技在本仓还没有对应 SkillType」。
+- `turn-end-phase.ts` 自书①：改为读 `zsOwner.gainedCardIdsThisTurn`、从 `zsOwner.hand` 删；
+  补上装备区（本回合获得后已经装上的牌同样置入弃牌堆，走 `expTakeAreaCard`）；
+  处理完把 ids 从 `gainedCardIdsThisTurn` 里剔除，避免重复处理。
+- `game-actions/skill-core.ts` `pushFenchengStep`：可用牌数改为「手牌 + 装备区」，
+  置灰文案从「手牌不够」改成「牌不够」。
+- `game-actions/options.ts` 焚城 `discard` 分支：同样的可用牌数判断，
+  `askPickCard` 的 `count` 与 `candidateCardIds` 都改成手牌 + 装备区。
+
+#### 断言要点（20 条）
+
+- **焚心**：杀死后询问；确认获得普通技能（绝策）、不含限定技（焚城）；**再杀一人仍弹询问**并获得第二份技能。
+- **焚城**：从下家起按顺序询问；两人都只有装备时「弃置至少1张牌」仍可选（旧实现会置灰）；
+  选牌候选含装备 id；弃置后槽位清空且进弃牌堆；下家的 X 变成 2；付不出时置灰并写明差几张；
+  选挨伤害掉 2 点体力；流程走完后限定技第二次被拒。
+- **自书**：马良本回合获得的牌（含已装备的那张）进弃牌堆、记录清空；
+  **被结束回合的角色自己的牌不受影响**（这条是修 bug 的直接证据）；自己回合内获得牌后摸一张。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：241 → **261 条断言 / 47 个技能**，全绿。
+- 零断言基线 **39 → 36**（`perSkill` 上升项 0）。
+- 条款表新增 8 行（**554 条 / 333 个技能**，已断言 458、引擎档 96、待补 0）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 261 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（554 条 / 333 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 36；再用 `tighten-assert.cjs` 收紧，输出「零断言 36 → 36 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 焚心的「持恒技」在本仓没有对应类型（SkillType 只有 active / passive / locked / limited / awakened），
+  排除表里留着 `mission` / `lord` 只是对齐文本，将来加类型时要同步改这两处。
+- 自书②的 `owner.zishuDrawing` 全仓只有读、没有写，恒为 undefined：目前靠「摸完重置基线」防递归，
+  该字段可以删，也可以补上真正的写值，二选一。
+- 自书①只处理「本回合获得且还在手牌 / 装备区」的牌；已经用掉或已被他人拿走的牌无从追回，
+  这与文本的「置入弃牌堆」在物理上也就到此为止。
+- 零断言还剩 **36 个**，下一批候选：`mizhu_jujia`、`panjun_guanwei`、
+  `peixiu_xingtu`、`qinlang_xianying`。
+
+### 2026-12-15 F-490 【观微】巨贾 / 观微 / 行图三技，零断言 36 → 33；观微从来没触发过、行图「不计次数」只写了日志
+
+第五批零断言技能：**巨贾（糜竺）/ 观微（潘濬）/ 行图（裴秀）**。
+这一批的两个 bug 都是同一种形态：**字段只读不写**。读的地方写得好好的，写的地方根本不存在，
+于是条件永远不成立，而日志、注释、AI 权重全都在，看上去像已经做完了。
+
+#### 修复前现象
+
+1. **观微永远不触发**：`triggerGuanwei` 读 `active.guanweiSuits` 判断「至少两张且花色均相同」，
+   而 `guanweiSuits` 全仓只有两处 —— `turn-action-phase.ts` 的出牌阶段开始时 `= []`，和这里读。
+   没有任何地方往里写过一张牌的花色，`suits.length < 2` 恒成立，技能形同不存在。
+2. **行图「倍数 → 不计次数」只写了日志**：`expansion-cards.ts` 在倍数分支打印
+   「此牌不计入次数限制」，但真正被 `slashIgnoresQuota` 读取的 `xingtuFreeCardId` 全仓没有赋值处，
+   只有一句「用完即清」的 `if (general.xingtuFreeCardId === card.id) general.xingtuFreeCardId = undefined`。
+   等于这条效果从来没生效过。
+3. **行图的判定时机也太晚**：`noteExpansionCardUsed` 在 `dispatchCardUse` 里、`handleBasicCard` **之后**
+   执行，而【杀】的次数校验在 `handleBasicCard → handleSlashUse` 内部。即使补上赋值，对本张牌也来不及。
+   因此判定必须前移到用牌前的 `dispatchCardUse` 入口。
+4. **观微只能对别人发动**：`triggerGuanwei` 里 `if (!owner.alive || owner === active) continue`，
+   潘濬自己的出牌阶段结束时不会问自己；文本写的是「一名角色的出牌阶段结束时」。
+5. **观微「弃置一张牌」只能弃手牌**：`askPickCard` 没给候选，而结算层用的是
+   `removeCardFromHandOrEquip`（认装备）。有装备没手牌时，入口 `expHasAnyCard` 认为能发动，
+   点进去却选不出牌。
+
+#### 修复
+
+- `game-actions/card-play.ts` 的用牌记录段：新增 `guanweiSuits` 写入（每次使用牌追加 `card.suit`），
+  与精策① 的类别记录同一位置。
+- 同一文件 `dispatchCardUse`：在 `handleBasicCard` 之前加行图判定 —— 约数成立走摸牌（结算后记日志），
+  **倍数成立且不是约数时**给 `general.xingtuFreeCardId = card.id`，让随后的次数校验读到。
+- `game-actions/expansion-cards.ts` 行图块：只保留「记录上一张点数 + 约数摸牌 + 日志」，
+  并清掉不属于本张的旧标记（原「用完即清」写法会立刻清掉刚设置的标记）。
+- `game-actions/skill-hooks.ts` `triggerGuanwei`：去掉 `owner === active` 的跳过。
+- `game-actions/responses/support.ts` 观微选牌：补 `candidateCardIds`（手牌 + 装备区）。
+
+#### 断言要点（14 条）
+
+- **巨贾**：手牌上限 = 体力值 + 体力上限（`getHandLimit` 已含 maxHp 加值）。
+- **观微**：使用一张♥牌后 `guanweiSuits` 里出现♥（写入点存在）；两张同花色 → 询问潘濬；
+  只有装备时也能弃（候选含装备 id）；目标摸 2 张 + `extraActionPhase` 置位；`guanweiTurn` 记在发动者身上；
+  同一回合不再询问；花色不一致不触发；潘濬自己满足条件也能发动。
+- **行图**：记录上一张点数；6→3 触发「约数」摸一张（看日志）；3 点【杀】正常计入次数，
+  6 点【杀】因「倍数」**不计入**（旧实现会直接被「每回合最多使用 1 张【杀】」拒掉）。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：261 → **275 条断言 / 50 个技能**，全绿。
+- 零断言基线 **36 → 33**（`perSkill` 上升项 0）。
+- 条款表新增 8 行（**562 条 / 336 个技能**，已断言 466、引擎档 96、待补 0）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 275 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（562 条 / 336 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 33；再用 `tighten-assert.cjs` 收紧，输出「零断言 33 → 33 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- **巨贾②「游戏开始时多摸X张」没有条款行**：它在 `localDeployGenerals`（`local-match.ts`）里，
+  `buildMatch` 测不到，与袭爵「游戏开始 X=4」同一种情况。目前只在三个模式的部署函数里各写一遍，
+  将来如果开局流程重构，这三处需要一起改。
+- 观微的「于此阶段结束后执行一个额外的出牌阶段」实际挂在回合末尾（`turn-finish.ts`），
+  即弃牌阶段之后才进额外出牌阶段，与文本的「此阶段结束后」差一个阶段顺序。改这个要动 turn 流程，未动。
+- 条款表的「未登记限次技能」基线仍写着 60，实际 59（观微登记后自动收敛 1 个），
+  检查只提示不报红；`--write-baseline` 分支似乎未生效，下次可以单独查一下。
+- 零断言还剩 **33 个**，下一批候选：`peixiu_xingtu` 已做、`qinlang_xianying`、`quhuang_qiejian`、
+  `simalang_quji`、`simalang_xinghua`。
+
+### 2026-12-15 F-491 【切谏】贤膺 / 去疾 / 切谏三技，零断言 33 → 30；切谏的弃牌不再替玩家挑
+
+第六批零断言技能：**贤膺（秦朗）/ 去疾（司马朗）/ 切谏（屈晃）**。
+去疾基本对得上，贤膺与切谏各修一处：都是「该玩家做的两个决定被压成一个」。
+
+#### 修复前现象
+
+1. **切谏「弃置你或其场上一张牌」被实现成自动弃低价值牌**：
+   `responses/control.ts` 在选完「弃置」这一项后，直接 `lowValueCard(受害者)`，没有再问「从谁那里弃」。
+   `lowValueCard` 的取值顺序又恰好是「对方的牌优先」，等于屈晃永远挑不到「弃自己那张」这个选项。
+2. **贤膺「弃置任意张牌」的上限按手牌算**：`askPickCard` 的 `count` 用 `general.hand.length`，
+   而询问里同时给了 `allowEquip: true`。手牌为 0、只有装备时，`hand.length === 0` 会走「弃 0 张」
+   的短路分支，装备一张都选不了 —— 与「任意张牌」和 allowEquip 的意图相反。
+3. **去疾没有实质问题**：两张、含黑失血、X 取失血后的体力值、候选为已受伤者，逐条对得上，
+   这一支只补断言锁行为（口径注释里已经写对了）。
+
+#### 修复
+
+- `game-actions/responses/control.ts` 切谏：`discard` 分支改为入队 `SKILL_CHOOSE_TARGET|quhuang_qiejian_holder`
+  （候选 = 屈晃与该角色），选定后再入 `SKILL_PICK_CARD|quhuang_qiejian_pick`（候选 = 该角色手牌 + 装备），
+  结算沿用「手牌走 splice + 弃牌堆、区域牌走 expTakeAreaCard」。
+- `game-actions/skill-asks-branches.ts` 贤膺：弃置张数上限改为「手牌 + 装备区」，
+  短路的 0 张分支同样按这两种区域判断；注释写明与 `allowEquip` 对齐。
+
+#### 断言要点（24 条）
+
+- **贤膺**：受伤后询问；先摸两张；手牌 0 + 装备 1 时询问上限是 3（旧实现是 0）；询问 `allowEquip` 为真；
+  弃两张同名牌 → `xianyingEndCards` 记一条且 `xianyingEndTurn` 记本回合；本轮张数被记下；
+  同轮再弃 2 张被拒。
+- **去疾**：正弃两张（`exactCount`）；含黑 → 自己失去 1 点体力；`simalang_quji_x` 等于失血后的体力值；
+  候选只含已受伤角色；所选角色回复 1 点；全红不失血；同一出牌阶段第二次被拒。
+- **切谏**：手牌 1→0 触发；与其各摸一张；进入二选一；选「弃置」后**由屈晃选从谁那里弃**（候选 `[0,1]`）、
+  再选牌（候选是该角色仅剩的那张）、被选的牌进弃牌堆；选「禁发」后记下角色与轮次，
+  本轮再触发不再询问。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：275 → **299 条断言 / 53 个技能**，全绿。
+- 零断言基线 **33 → 30**（`perSkill` 上升项 0）。
+- 条款表新增 11 行（**573 条 / 338 个技能**，已断言 477、引擎档 96、待补 0）。
+  去疾的「出牌阶段限一次」原有 engine 档行（seq 1），本批新增行从 seq 2 起，不撞号。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 299 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（573 条 / 338 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 30；再用 `tighten-assert.cjs` 收紧，输出「零断言 30 → 30 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 贤膺「于当前回合结束时视为使用之」只在断言里做到「记入清单」，真正到回合结束视为使用的那一段
+  （`skill-asks-branches.ts` 1320-1560 的目标/持有者询问）还没有断言覆盖。
+- 切谏的「与其各摸一张牌」没有校验该角色的摸牌是否受手牌上限/止息类效果影响，一律直摸。
+- 去疾「令至多 X 名角色各回复」是串行询问（每次一条），X 大时要多次点击；
+  文本允许一次选多名，界面上是否合并成一个多选，属于交互取舍，未改。
+- 零断言还剩 **30 个**，下一批候选：`simalang_xinghua`、`sunjun_beizhu`、`sunliang_jie_chezheng`、
+  `wangguan_miaoyan`、`yang_zu_quhuo`。
+
+### 2026-12-15 F-492 【兴化】+【备诛】+【掣政】零断言清零（第七批）
+
+#### 修复前现象
+
+`simalang_xinghua`（兴化）、`sunjun_beizhu`（备诛）、`sunliang_jie_chezheng`（掣政）三个技能在 `generals.ts` 有完整文本，
+但 `checks` 里没有任何一条带技能名的断言：兴化的「回复 / 摸牌互为另一项」、备诛的「相邻项 → 令他人执行另一项」、
+掣政的「攻击范围不含你 → 弃牌」与「非实体牌伤害 → 弃其一张牌」这四条主线，
+全靠人工开局看日志，改坏了不会红。
+
+#### 做了什么
+
+- 兴化 5 条：回复后摸两张；因兴化摸的牌不再回头触发回复（互触发锁）；摸两张后回复 1 点；
+  回复后不再追加摸牌；一次只摸 1 张不算「摸两张牌」。
+- 备诛 8 条：回合开始询问是否交换；三个动作齐全；交换第 1、2 项后顺序变 `[1,0,2]`；
+  回合结束满足至少一项时询问；候选只给与已满足项相邻的第 2、3 项（不含已满足的第 1 项）；
+  执行第 2 项需弃 X=2 张（X 取该项序号）；随后令一名角色执行剩余的另一项；被指定者摸 X=3 张。
+- 掣政 6 条：对攻击范围不含你的角色用牌时弹弃牌询问（走真实 `handleUseCard` 路径）；
+  候选是自己的一张牌；选定后离手并进弃牌堆；非实体牌（无牌面）伤害后弃受伤者一张牌；
+  受伤者的牌被弃置；实体牌造成的伤害不触发。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：299 → **318 条断言 / 56 个技能**，全绿。
+- 零断言基线 **30 → 27**（`perSkill` 上升项 0）。
+- 条款表新增 10 行（**583 条 / 341 个技能**，已断言 487、引擎档 96、待补 0）。
+- 备诛、掣政的引擎实现本批未改：逐条对照后与文本一致，只补断言。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 318 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（583 条 / 341 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 27；再用 `tighten-assert.cjs` 收紧，输出「零断言 27 → 27 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 备诛「令一名角色执行剩余的另一项」：候选多于 2 个时，实现固定取 `other[0]`，
+  没有让孙峻在多个剩余项之间挑（文本是单数的「另一项」，此边界待定口径）。
+- 备诛 `maybeBeizhuTurnEnd` 里把 `beizhuSwapTurn` 置空：语义是「本回合已问过交换」，
+  回合结束清掉不会造成重复询问（换回合 `turnSerial` 会变），但清空本身无必要，未改。
+- 兴化「摸两张牌」按「一次摸 ≥2 张」算这一项（文本字面是「两张」），摸 3 张是否算，待定口径。
+- 掣政①用 `getAttackRange(t, general)` 判「t 的攻击范围不含孙亮」，与文本方向一致，
+  但对手有马术 / 武器修正时未单独加用例。
+- 零断言还剩 **27 个**，下一批候选：`wangguan_miaoyan`、`yang_zu_quhuo`、`zhanghua_jianhe`、
+  `lu_zu_zelie`、`zhoufei_kongsheng`。
+
+### 2026-12-15 F-493 【剑合】+【谬焰】+【去惑】零断言清零（第八批，修三个真 bug）
+
+#### 修复前现象
+
+三个技能都没有任何带技能名的断言，本次补断言时把实现和文本逐句对账，发现三处真 bug：
+
+1. **剑合（张华）「出牌阶段每名角色限一次」永久封锁**：`jianheTargetsPhase` 全仓只有写入和读取，
+   没有任何重置点。张华对某名角色发动过一次之后，跨回合、跨阶段都不能再对他发动，
+   「每名角色限一次」退化成了「每局每名角色限一次」。
+2. **谬焰（王瓘）阳项永远拿不到牌、阴态一用就失效**：阳/阴结算挂在「用牌收尾」上，
+   那一刻【火攻】还没展示、没扣血，于是必然判成「没造成伤害」——阳态拿不到展示牌，
+   阴态每次使用都直接把本轮技能废掉。另外造成伤害的分支不翻转转换态（阳永远停在阳）。
+3. **去惑（族杨修）把「使用装备牌」也当成触发**：快照法只排除「进了弃牌堆」的牌，
+   而使用装备牌是把牌挪进自己的装备区、不进弃牌堆，于是装一把刀就白回一点体力。
+
+#### 做了什么
+
+- 剑合：新增 `jianhePhaseKey`，按 `currentPhaseKey` 重置已指定名单（额外出牌阶段也算新阶段）；
+  另外补上「现在不是出牌阶段」的拒绝，主动技不再能在非出牌阶段调用。
+- 谬焰：把「用牌收尾」的判定拆成三个显式入口 —— `noteMiaoyanShown`（火攻展示时记账）、
+  `resolveMiaoyanDamaged`（伤害后效 `afterDamageAny` 按牌 id 对上时结算阳项）、
+  `resolveMiaoyanNoDamage`（火攻三条空过路径各自收尾）。转换态改成两种结果都翻转。
+- 去惑：`lost` 判定补「不在自己装备区」，使用装备牌不再触发。
+- 断言 15 条：剑合 5（重铸、二选一、雷伤、同阶段限一次、额外出牌阶段重新计数）、
+  谬焰 6（黑牌转火攻、伤害、阳项收牌、转阴、阴态失效、回到阳）、
+  去惑 4（【酒】被拿走触发、候选限同族、回复 1 点、使用装备不触发）。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：318 → **333 条断言 / 59 个技能**，全绿。
+- 零断言基线 **27 → 24**（`perSkill` 上升项 0）。
+- 条款表新增 9 行（**592 条 / 344 个技能**，已断言 496、引擎档 96、待补 0）。
+- 锚点表随新注册点刷新（`client/scripts/audit/skill-map.mjs --anchors`，218 行）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 333 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（592 条 / 344 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 24；再用 `tighten-assert.cjs` 收紧，输出「零断言 24 → 24 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 谬焰：【火攻】被【无懈可击】抵消时不会走三条空过路径，`miaoyanAwaitCardId` 会残留到
+  下一次使用谬焰才被覆盖 —— 这一次的火攻既不判阳也不判阴。
+- 剑合：目标选「重铸」但手里同类别牌不够时，只重铸能重铸的部分，不补受 1 点雷电伤害；
+  官方口径应是「不能选择无法执行的项」，界面上是否要禁用该选项未定。
+- 去惑：`maybeQuhuo` 仍是快照对比法（`syncCardState` 内驱动），直接改 `hand` 数组而不经过
+  统一出口的代码路径不会被感知；目前所有失去牌的入口都走统一出口。
+- 零断言还剩 **24 个**，下一批候选：`lu_zu_zelie`（泽烈）、`zhoufei_kongsheng`（箜声）、
+  `huaxiong_shizhan`（恃战）、`taishici_hanzhan`（酣战）、`yanliang_shuangxiong`（双雄）。
+
+### 2026-12-15 F-494 【泽烈】+【势斩】+【双雄】零断言清零（第九批，补两条实现缺口）
+
+#### 修复前现象
+
+三个技能都没有任何带技能名的断言。逐句对账后，两处实现与文本不一致：
+
+1. **泽烈（族陆郁生）只有「摸牌」一条分支**：文本是「你可以令一名角色本回合下一次摸牌/弃牌后，
+   其再摸一张牌/弃一张牌」，实现只发「下次摸牌后额外摸一张」这一种选项，
+   「下次弃牌后额外弃一张」完全没有实现，玩家无从选择，等于少了半个技能。
+2. **势斩（华雄）的「出牌阶段限两次」用的是回合计数**：`skillsUsedThisTurn` 按回合累加，
+   一个回合里有第二个出牌阶段（殿军 / 贵相 / 观微造的）时，第二次出牌阶段一次都不能用，
+   与「每个出牌阶段独立计算」的口径冲突。
+
+#### 做了什么
+
+- 泽烈：新增 `zeliePenaltyTurn`，选项拆成 `zelie_<idx>_draw` / `zelie_<idx>_discard` 两种；
+  弃牌分支在 `registerDiscardBatchHook` 上兑现（先清标记再弃，不会递归），额外弃最便宜的一张。
+- 势斩：改成 `shizhanPhaseKey` + `shizhanCount`，与 `currentPhaseKey` 对齐（与去疾、渐营同一套写法）。
+- 双雄：本批只补断言（`shuangxiongColor` 颜色判定、结束阶段取回伤害牌），未改实现。
+- 断言 12 条：泽烈 4（触发询问、两种选项、弃牌标记、额外弃一张）、势斩 4（视为决斗、两次用满、第三次被拒、
+  额外出牌阶段重新给两次）、双雄 4（摸牌阶段结束询问、本人挑牌、弃红牌后黑牌可决斗、结束阶段取回伤害牌）。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：333 → **345 条断言 / 62 个技能**，全绿。
+- 零断言基线 **24 → 21**（`perSkill` 上升项 0）。
+- 条款表新增 8 行（**600 条 / 347 个技能**，已断言 504、引擎档 96、待补 0）。
+- 锚点表随 `registerDiscardBatchHook` 新挂载点刷新（219 行）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 345 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（600 条 / 347 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 21；再用 `tighten-assert.cjs` 收紧，输出「零断言 21 → 21 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 泽烈：`maybeZelie` 找发动者时写了 `o !== g`，即「同族角色」不含自己；
+  族武将本人失去自己场上最后一张牌时不会触发。是否应含自己待定口径，未改。
+- 泽烈：弃牌分支的「额外弃一张」自动挑最便宜的牌，没有让本人选；摸牌分支是自动加摸，行为一致。
+- 双雄②：文本是「你可以获得」，实现是结束阶段无条件获得，没有「是否获得」的询问。
+- 零断言还剩 **21 个**，下一批候选：`zhoufei_kongsheng`（箜声）、`taishici_hanzhan`（酣战）、
+  `zhaoyun_shen_juejing`（绝境）、`yujin_jie_yizhong`（毅重）、`yujin_jie_zhenjun`（镇军）。
+
+### 2026-12-15 F-495 【绝境】+【镇军】+【毅重】零断言清零（第十批）
+
+#### 修复前现象
+
+`zhaoyun_shen_juejing`（绝境）、`yujin_jie_zhenjun`（镇军）、`yujin_jie_yizhong`（毅重）三个技能
+文本都在 `generals.ts` 里，但没有任何带技能名的断言：绝境的「手牌上限+2」「进出濒死各摸一张」、
+镇军的「X = 手牌数减体力值、至少 1」与二选一记账、毅重的「黑【杀】无效 / 不能被响应」两条分支，
+全靠人工对局验证，改坏了不会红。
+
+#### 做了什么
+
+本批逐条对账后实现与文本一致，只补断言（15 条），未改引擎代码：
+
+- 绝境 5 条：手牌上限 = 体力值 + 2；进入濒死摸一张；同一次濒死不重复摸；
+  脱离濒死再摸一张；没进入过就不算脱离。
+- 镇军 7 条：准备阶段询问；选一名有牌的角色；X = 5-3 = 2 且确实弃了 2 张；
+  随后二选一；非装备牌计数为 1（先弃明牌装备、再弃 1 张手牌）；选第二项记账到结束阶段；
+  结束阶段真的摸等量张。
+- 毅重 3 条：体力不小于你的角色用黑色【杀】→ 伤害无效；红色【杀】照常造成伤害；
+  黑【杀】指定手牌数不大于你的角色 → 牌打上 unavoidable，目标手牌更多或红【杀】都不生效。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：345 → **362 条断言 / 65 个技能**，全绿。
+- 零断言基线 **21 → 18**（`perSkill` 上升项 0）。
+- 条款表新增 7 行（**607 条 / 350 个技能**，已断言 511、引擎档 96、待补 0）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 362 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（607 条 / 350 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 18；再用 `tighten-assert.cjs` 收紧，输出「零断言 18 → 18 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 毅重①走的是伤害防止钩子，只在「伤害真的落地」时拦截；若这张【杀】被闪避或以别的途径取消，
+  钩子不会跑（文本同样是「令此牌无效」，实机表现一致，只是断言只覆盖了伤害层）。
+- 镇军弃牌由引擎自动选（装备按价值从高到低、手牌随机），没有让于禁或目标自己挑；
+  文本「弃置一名角色 X 张牌」未指定由谁选，属实现取舍。
+- 绝境②只断言了 `triggerJuejing` 入口，真实濒死链路（`dealDamage` → 濒死询问 → 救助）没有整链用例。
+- 零断言还剩 **18 个**，下一批候选：`zhoufei_kongsheng`（箜声）、`taishici_hanzhan`（酣战）、
+  `zhaoyan_tongxie`（通携）、`zhangzhao_guzheng`（固政）、`zhoufei_liangyin`（良姻）。
+
+### 2026-12-15 F-496 【固政】+【良姻】+【酣战】零断言清零（第十一批，修 3 个真 bug）
+
+#### 修复前现象
+
+- `zhangzhao_guzheng`（固政）文本写「每阶段限一次」，实现却用 `skillsUsedThisTurn` 挡，按回合计。
+  一个回合里出现第二个阶段（额外出牌阶段、或同一回合的第二个阶段触发点）时技能被永久挡住，
+  与文本不符。
+- `zhoufei_liangyin`（良姻）文本是「你可以令**一名**手牌数大于你的其他角色摸一张牌」，
+  实现却自动挑「手牌最多的那个 / 手牌最少的那个」，玩家的选择权被引擎吃掉；
+  而且改成询问之后发现选目标的询问根本没人结算（弹了询问、`respondSkillChooseTarget` 里没有分支），
+  选完什么都不会发生。
+- 三个技能都没有任何带技能名的断言：固政的「至少两张」「交还一张、获得其余」、
+  良姻的两条分支与「大于你 / 小于你」的门槛、酣战的两段时点，改坏了都不会红。
+
+#### 做了什么
+
+**固政（改引擎 + 4 条断言）**
+
+`turn-discard-phase.ts` 改用阶段键：新增 `general.guzhengPhaseKey`，命中 `currentPhaseKey(state)` 即跳过，
+发一次就把当前阶段键写回。同时把 `currentPhaseKey` 加进该文件的 base import。
+断言覆盖：其他角色弃置两张即询问；选项是其中每一张牌；交还一张给对方；其余归自己；
+同一阶段再弃不再询问；进入新阶段后可再发动。
+
+**良姻（改引擎 + 6 条断言）**
+
+`skill-core.ts` 的 `triggerLiangyin` 把「自动挑人」换成 `askChooseTarget`：①候选只含手牌数大于周妃的
+其他角色，②候选只含手牌数小于周妃的其他角色，各自排除自己。
+`respond-target-pick.ts` 的 `respondSkillChooseTarget` 补良姻分支（此前弹了询问却没有结算分支）：
+取 `targetIndices[0] ?? targetIndex`，校验在候选内，①由被选中的角色摸一张、②由被选中的角色弃一张。
+`confirmCaseZhoufeiLiangyinOut/In` 同时改成优先读 `data.targetIndices[0] ?? data.targetIndex`，
+回落到旧的 `helperIndex / victimIndex`。
+顺带修到一处真实坑：`discardCardsOf` 只做「进弃牌堆 + 记账」，**不从手牌移除**，②必须先自己 splice，
+否则牌会留在手里、同时出现在弃牌堆。
+
+**酣战（只补断言 5 条）**
+
+实现与文本一致，未改引擎：①拼点开始询问、确认后 `pin.extra.hanzhanRandom` 置真；
+②拼点结束后只把点数最大的那张【杀】报给询问（两张【杀】取 value 更大的一张）、确认后进手牌。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：362 → **379 条断言 / 68 个技能**，全绿。
+- 零断言基线 **18 → 15**（`perSkill` 上升项 0）。
+- 条款表新增 14 行（**621 条 / 353 个技能**）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 379 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（621 条 / 353 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 15；再用 `tighten-assert.cjs` 收紧，输出「零断言 15 → 15 / perSkill 上升项 0」。
+- `node scripts/audit/skill-map.mjs --anchors` → 锚点表 220 行；`_skill-map-check` 通过。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 良姻的「每回合限一次」限制（`skillsUsedThisTurn` 里的 `zhoufei_liangyin_out/_in`）仍在，与文本「无限次」不符；
+  触发点有 8 处，去掉会让询问暴增，待口径确认。
+- 固政的触发点仍只在弃牌阶段（`turn-discard-phase.ts`）；文本「当其他角色的至少两张牌因弃置而置入弃牌堆后」
+  在别的阶段同样成立，目前不会触发。
+- 酣战①只对拼点**发起方**生效（`continuePindianStart` 只查 `initiator`），太史慈作为被拼点方时不触发，
+  与天辩①同一类问题，已一并记入待修。
+- 零断言还剩 **15 个**，下一批候选：`zhoufei_kongsheng`（箜声）、`zhaoyan_tongxie`（同协）。
+
+### 2026-12-15 F-498 【解悬】+【铭戒】+【溃诛】零断言清零（第十二批，修 2 个真 bug）
+
+#### 修复前现象
+
+- `wangyun_zu_mingjie`（铭戒）①的「额外选择该角色为目标**直到其下个回合结束**」没有过期点：
+  `mingjieExtraIndex` 只在目标阵亡或已选中时被清，被标记角色活着的整个余下对局里，
+  族王允的每一张单目标牌都会永远多带一个人。
+- `sunliang_jie_kuizhu`（溃诛）伤害分支的「对至多等量名角色各造成 1 点」用的是全存活名单，
+  已点过的角色仍留在候选里 —— 同一名角色可以被连点，2 张牌就能打出 2 点单体伤害，
+  与「各 1 点」的读法不符。
+- 三个技能都没有任何带技能名的断言：解悬的阴阳转换与限定一次性、铭戒的二选一与时效、
+  溃诛的触发条件与两个分支，改坏了都不会红。
+
+#### 做了什么
+
+**铭戒（改引擎 + 5 条断言）**
+
+`maybeMingjieEndUse` 开头按被标记角色清 `mingjieExtraIndex`（该方法本来就在被标记角色的回合结束调用，
+正好是文本写的时点），②的 `mingjieTargetIndex` 逻辑不变。
+
+**溃诛（改引擎 + 6 条断言）**
+
+新增 `general.kuizhuHitIndices`，进入伤害分支时清空、每次选人后追加，后续询问的候选剔除已点过的角色；
+阶段检查点也重置一次。摸牌分支断言 2 张（等于本阶段失去数）、同一阶段只问一次。
+
+**解悬（只补断言 5 条）**
+
+实现与文本一致（阳红牌当【顺手牵羊】、阴黑牌当【过河拆桥】、发动后翻转、限定一次），未改引擎。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：379 → **403 条断言 / 71 个技能**，全绿。
+- 零断言基线 **15 → 12**（`perSkill` 上升项 0）。
+- 条款表新增 16 行（**637 条 / 356 个技能**）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 403 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（637 条 / 356 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 12；再用 `tighten-assert.cjs` 收紧，输出「零断言 12 → 12 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 溃诛的伤害分支只能一路选到额度用完，文本是「至多等量名」，没有「提前停止」的出口。
+- 箜声（`zhoufei_kongsheng`）本批读实现后没有直接补断言，两个问题必须先定口径：
+  ①只实现了「准备阶段」，文本里「当你失去或回复体力时」完全没有触发点；
+  ②结束阶段「你可以使用其中一张牌」被做成「自动使用第一张装备牌」，非装备牌无法使用、也不询问；
+  ③牌扣在周妃自己的 `generalPile` 上，而文本是「扣置于**当前回合角色**的武将牌上、**其**结束阶段处理」，
+  在别人回合触发时归属会错。这三条需要一次小重构，留给下一批。
+- 零断言还剩 **12 个**：`dengai_shan_zhoushuo`、`gongsunzan_mou_baojing`、`gongsunzan_mou_jiaodi`、
+  `guanyu_mou_duoshou`、`huanjie_shi_gongmou`、`liushan_jie_xiangle`、`lusu_jing_tamo`、
+  `lvbu_jing_xiaoxiong`、`qinlang_sp_haochong`、`zhaoyan_tongxie`、`zhoufei_kongsheng`、`zhurong_mou_renche`。
+
+### 2026-12-15 F-497 【稽疑】管辂（稽疑 / 观象）进乱斗池：拼点循环 + 目标×效果组合 + 只算伤害的【闪电】
+
+#### 修复前现象
+
+- 乱斗池没有管辂。拼点链路只支持「一轮定输赢」，既没有「赢了继续、每轮可换人」的循环，
+  也没有把几张拼点牌拆成「目标 + 效果」重新组合成一张牌的入口。
+- 拼点选牌一律要求有手牌。管辂的【观象】正是给空手牌用的，`pindianStart` 的 `canPin`
+  不认这一条，空手牌时连拼点都发起不了。
+- 核心文件 `skill-use.ts` 对具体武将包的 value 导入基线只有 1 条，直接
+  `from './guanlu-skills'` 会被 `_import-guard-check` 判为「P2 收敛后退回去」。
+
+#### 做了什么
+
+**引擎（新增 `guanlu-skills.ts`，约 470 行）**
+
+- 稽疑流程：选拼点对象 → `pindianStart` → 赢了问「继续 / 结束」（继续时重新选人，可换对手）
+  → 没赢直接进组合 → 先选「效果」拼点牌（只接受基本牌与普通锦囊）→ 再选「目标」拼点牌
+  → 结算 → 末尾【闪电】判定。受伤路径走 `registerDamageAftershock('afterDamageAlive', 950)`，
+  每个伤害点问一次。
+- 组合口径：目标集合取「目标牌」的模板，再用「效果牌」的合法性求交集。
+  例：五谷丰登取目标（全场）+ 杀取效果 → 全场除自己；正好是用户给的那个例子。
+- 【闪电】按本轮裁定**只结算伤害**：最后一轮拼点的赢家从「所有拼点牌出现过的花色」里挑一个花色、
+  再从「出现过的点数」里挑一个点数组成判定牌；♠2–9 时管辂受 3 点雷电伤害，其余无事。
+  不生成【闪电】实体、不置入判定区。
+- 选择流程统一走 `SKILL_ACTIVATE_CONFIRM` + `options`（文本选项），避开弃牌堆取牌的 UI 限制。
+- 观象：答复注册在 `pindian.ts`（发起方与对方两侧在选牌前各插一次询问）；`pindianStart` 的
+  `canPin` 放宽为「有手牌 ‖ 修备装备 ‖ 观象且有牌堆」。
+- 新增 `use-case-registry.ts`（`registerSkillUseCase` / `getSkillUseCase`）：主动技的出牌阶段结算
+  由技能包自己登记，`skill-use.ts` 的 default 分支查表。核心文件不再 `from './xxx-skills'`。
+
+**AI**
+
+- `ai-skill-option.ts` 六条分支：观象只在空手牌时确认；「继续拼点」的门槛是手牌 ≥ 2；
+  效果牌按 杀 > 普通锦囊 > 桃 > 酒 打分（【闪】没有可结算的效果，绝不选）；
+  目标牌按自己的范围估个数取覆盖面最大的；【闪电】判定按「赢家是敌人还是自己」决定凑不凑 ♠2–9。
+- `ai-respond-targets.ts` 补 `guanlu_jiyi_target`（挑手牌最少的敌人）；`local-ai-play-candidates.ts`
+  加主动技报价（手牌 ≥ 2 才发）；`local-ai.ts` 权重 `guanlu_jiyi: 14 / guanlu_guanxiang: 10`；
+  `ai-wiring-baseline.ts` 的探针名单加 `guanlu`。
+
+**数据 / 断言**
+
+- `generals.ts` 管辂 3 体力 · 魏 · 男，进 `BRAWL_POOL_IDS`；`skill-buttons.ts` 按钮表；
+  `shared/src/types/general.ts` 五个 `guanluJiyi*` 字段；`pending-context.ts` 两个键。
+- `checks/engine/_checks-guanlu.ts` 32 条断言并登记进 `checks-manifest.json`；
+  `_skill-id-data.ts` 登记 7 个子询问 id；`general-archetypes.ts` 加一行（457 条 / 控制 84），
+  指纹与条数基线同步。
+
+#### 结果
+
+- `_checks-guanlu` 32 项全绿（定义与池、观象先问、赢后换人、没赢进组合、五谷×杀的目标交集、
+  桃的效果、闪电 ♠5 造成 3 点雷电伤害 / ♥5 无伤害、空手牌靠牌堆顶拼点、受伤后询问）。
+- `_skill-id-check`、`_archetypes-check`、`_skill-map-check`（锚点表 220 行）、`_orphan-ask-check`、
+  `_context-keys-check`、`_import-guard-check`、`_variant-check`、`_images-check`、`_media-check` 全绿；
+  `node ..\node_modules\typescript\bin\tsc -b` 无输出。
+
+#### 遗留
+
+- **管辂还没有原画**：`GENERAL_IMAGE` 未登记、`public/generals/` 下没有 `guanlu.webp`，
+  选将界面回落成「管」字头像（阵亡语音 `audio/death/guanlu.ogg` 已有）。拿到原画后按 dongzhao
+  的流程转 `.webp`（Pillow q92）再补一行映射即可。
+- 稽疑文本没有「限一次」，按字面实现为**不限次**；每轮双方各消耗一张牌，牌自然收敛。
+  若确定应限一次，加 `checkOncePerTurn` 即可。
+- 组合出来的冰【杀】降级为普通【杀】（虚拟杀通道只支持 普通 / 火 / 雷）；组合出的【杀】
+  不校验距离（依「五谷取目标 = 全场」的裁定）。
+- 顺手清掉 `zhoufei_liangyin_helperIndex` 这处「只读不写」的死键（`_context-keys-check` 的红项）；
+  `_import-guard-check` 的 `card-play.ts` 单点判定基线 91 → 93，新增两处是星图（裴秀）与
+  观微（潘濬），不属本批，已在基线注释里点名。
+
+#### 收口补记（12-16，全量 203 项扫描的余红）
+
+- `ai-wiring-baseline.ts` 的 `POOL_ACTIVE_SKILLS` 217 → **218**（稽疑是池内第 218 个主动技）。
+- `checks/modes/FightTheLandlord/_checks-ddz.ts`：池子扩容后 seed 778 抽到界孙坚，开局
+  `settleAll` 统一用 `{ action: 'decline' }` 放弃询问，但【英魂】的「放弃」关键字是 `skip`，
+  被回「请选择一名其他角色」后提前退出、把后面的阵亡奖励挡住。补 `declinePayload()` 按
+  询问类型分流（英魂发 `skip`，其余仍 `decline`）。
+- `ai-respond/skill-activate-confirm.ts` 的【刚烈】「永远发动」分支（前一日他线留下的）与
+  `_skill-confirm-policy` 的「伤害来源是队友，不逼队友弃牌」相冲：标刚烈从 `ctx.attackerGeneralIndex`
+  读来源，来源是队友时不发动；界刚烈的判定对象自己选，照旧发动。
+- 仍余唯一红项 `_position-check`：`docs/武将标签/generals-tags.xlsx` 缺 8 名武将
+  （`tianfeng caozhen yujin_sp liuqi weiyan_shi wuyi dongzhao guanlu`）的十维标签，
+  需作者补表后 `npm run tags:gen`（非代码缺口）。
+### 2026-12-15 F-499 【昊宠】+【榻谟】+【享乐】零断言清零（第十三批）
+
+#### 修复前现象
+
+- `qinlang_sp_haochong`（昊宠）询问里的两个选项写的是 `action: "draw"` / `"discard"`，
+  但回调只认 `data.action !== "confirm"` 就 return —— **点「摸至手牌上限」什么都不发生**，
+  只有不点选项（走 confirm）才会按手牌数自动摸/弃。选项与执行完全对不上。
+- 三个技能都没有任何带技能名的断言：昊宠的两个分支与上限加减、榻谟的失血与换位、
+  享乐的「弃基本牌 / 此【杀】无效」两条出口，改坏了都不会红。
+
+#### 做了什么
+
+**昊宠（改引擎 + 6 条断言）**
+
+回调改成按 `action` 分派：`draw` 走摸牌（补到上限、上限-1），`discard` 走弃牌（弃到上限、上限+1），
+`confirm` 保留旧的「按手牌数判断」，其余（含 `decline`）一律不发动。
+
+**榻谟 / 享乐（只补断言）**
+
+榻谟 4 条：限定一次、失去 1 点体力、先选第一名角色再选换位者、两人的 `generals` 下标真的互换、
+换位后给「继续 / 结束」。
+享乐 3 条：使用者有基本牌则弃一张且【杀】继续结算；没有基本牌时此【杀】对刘禅无效（体力不变）。
+
+#### 结果
+
+- `_checks-zero-assert.ts`：403 → **420 条断言 / 74 个技能**，全绿。
+- 零断言基线 **12 → 9**（`perSkill` 上升项 0）。
+- 条款表新增 13 行（**650 条 / 359 个技能**）。
+- repo 层 32 项全绿；`npx tsc -b` 无输出。
+
+#### 验证
+
+- `cd client; node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 420 项全绿、0 FAIL。
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（650 条 / 359 技能）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts --write-baseline`
+  → 零断言 9；再用 `tighten-assert.cjs` 收紧，输出「零断言 9 → 9 / perSkill 上升项 0」。
+- `node scripts/run-checks.mjs checks/repo/` → 32 项全通过。
+- `npx tsc -b` → 无输出。
+
+#### 遗留
+
+- 享乐（界刘禅）仍然是「引擎替使用者决定」：只要有基本牌就自动弃第一张，没有基本牌就自动令【杀】无效。
+  文本是「该角色**选择一项**」，且弃哪张也该由他挑。改成询问要能在答完之后**接着把这张【杀】结算完**
+  （目标出【闪】→ 判定伤害），而当前这段在杀的逐目标循环里，没有现成的恢复点，需要单独做一次挂起/续跑。
+- 昊宠的弃牌分支由引擎按点数最小自动挑牌，文本未指定由谁选，属实现取舍。
+- 零断言还剩 **9 个**：`dengai_shan_zhoushuo`、`gongsunzan_mou_baojing`、`gongsunzan_mou_jiaodi`、
+  `guanyu_mou_duoshou`、`huanjie_shi_gongmou`、`lusu_jing_tamo` 已清、`lvbu_jing_xiaoxiong`、
+  `qinlang_sp_haochong` 已清、`zhaoyan_tongxie`、`zhoufei_kongsheng`、`zhurong_mou_renche`。
+
+### 2026-12-15 F-500 【保京】+【骤临】+【夺首】+【虓雄】零断言清零（第十四批，仅补断言）
+
+**修复前现象**
+
+- 四个技能在 `skill-assert-baseline.json` 的 `zeroAssert` 名单里，没有任何断言覆盖；`skill-spec.tsv` 中保京只登记了一条引擎档的「出牌阶段限一次」，其余三个技能无条款。
+- 逐条对实现与文本后未发现真 bug：保京的攻击范围修正与「直到你的下个出牌阶段开始」的过期点（`maybeBaojingExpire`）、骤临的回合初快照与伤害 +1 钩子、夺首的三个「每回合第一次」配额（`duoshouMask` 三位）与首次造成伤害摸牌、虓雄的边锋限定第四项与出杀配额加成都与文本一致。
+- 首轮断言唯一失败项是测试自身构造错：第一张取的是红桃【桃】（既是红牌又是基本牌），把「第一张基本牌」的配额一并吃掉了；改成首张用红色锦囊牌后通过。
+
+**改动**
+
+- `client/checks/engine/_checks-zero-assert.ts`：追加保京（2 组）、骤临（2 组）、夺首（1 组）、虓雄（2 组）共 18 条断言，新增 import `slashQuota` / `maybeBaojingExpire` / `recordZhuolinTurnStart` / `maybeGuanyuMouDuoshouUse`；断言总数 422 → 440，覆盖技能 74 → 78。
+- `client/checks/data/skill-spec.tsv`：新增 18 条 asserted 条款（保京 6 / 骤临 3 / 夺首 6 / 虓雄 3），并删除保京原那条已被断言取代的引擎档「出牌阶段限一次」行（避免同技能 seq 重复）。
+- `client/checks/data/skill-assert-baseline.json`：收紧，`zeroAssert` 9 → 5（剩 `gongsunzan_mou_jiaodi` / `huanjie_shi_gongmou` / `zhaoyan_tongxie` / `zhoufei_kongsheng` / `zhurong_mou_renche`）。
+- `docs/design/arch-trigger-model.md`：重刷锚点表（222 行）。
+
+**验证**
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 440 条全过
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过
+- `node scripts/run-checks.mjs checks/repo/` → 全部 32 项通过
+- `npx tsc -b` → 通过
+
+### 2026-12-15 F-501 【剿狄】+【刃掣】零断言清零（第十五批，修刃掣 4 个真 bug）
+
+**修复前现象**
+
+- 【剿狄】（谋公孙瓒）无任何断言；核对后发现实现与文本一致（攻击范围 = 体力值数；目标范围不大于/不小于两支、弃牌→获得手牌、额外指定目标挂起恢复均对），只补断言。
+- 【刃掣】（谋祝融）有 4 处与文本不符：
+  1. 限次用 `rencheUsesTurn`/`rencheUses` 按**回合**计数，同一回合第二个出牌阶段沿用上个阶段的次数；文本是「出牌阶段限 X 次」。
+  2. 「你可弃置 X 张牌」没有校验——牌不足 X 张时用 `Math.min(x, all.length)` 自动补最便宜的牌，手里 1 张也能在 X=2 时发动。
+  3. 目标候选用 `hasCardInArea`（含判定区），但实际只能从手牌/装备区弃牌；只有判定区牌的角色会被选中后静默跳过。
+  4. 未传目标时自动 `foes.slice(0, 1)` 替你挑一名角色，文本是「令至多 X 名其他角色」。
+
+**改动**
+
+- `client/src/engine/game-actions/wangyun-zu-skills.ts` 的 `runZhurongMouRenche`：限次改 `renchePhaseKey`+`renchePhaseUses`（`currentPhaseKey`，按出牌阶段实例）；要求 `cardIds` 恰好给满 X 张否则报错；候选改为「手牌或装备区有牌」；删掉自动补牌与自动挑目标。
+- `shared/src/types/general.ts`：新增 `renchePhaseKey` / `renchePhaseUses`（旧字段标 `@deprecated`，因 `.batch/opponents` 快照仍在编译引用）。
+- `client/src/engine/local-ai-play-tail.ts`：AI 刃掣报价改按 `renchePhaseKey` 判次数，并把选好的 X 张牌 id 一起传给 `useSkill`。
+- `client/checks/engine/_checks-zero-assert.ts`：追加剿狄 9 条、刃掣 8 条断言（seed 8411–8414 / 8420–8422），新增 import `maybeJiaodiSlash` / `maybeJiaodiDefer`；总数 440 → 459。
+- `client/checks/data/skill-spec.tsv`：新增 17 条 asserted 条款（剿狄 9 / 刃掣 8）。
+- `client/checks/data/skill-assert-baseline.json`：收紧，`zeroAssert` 5 → 3（剩共谋 / 同协 / 箜声）。
+- `docs/design/arch-trigger-model.md`：重刷锚点表（222 行）。
+
+**验证**
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 459 条全过
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过
+- `node scripts/run-checks.mjs checks/repo/` → 全部 32 项通过
+- `npx tsc -b` → 通过
+
+### 2026-12-15 F-502 【共谋】+【同协】零断言清零（第十六批，修共谋 1 个真 bug、同协 2 个真 bug）
+
+**修复前现象**
+
+- 【共谋】（势桓阶）：`maybeClearGongmou` 只对 `gongmouTurn === turnSerial` 的角色收回临时技能，而这个字段只在发动者身上写——**交换对象得到的「看破」永远不会被收回**（回合结束收回时漏掉对方）。
+- 【同协】（赵俨）：
+  1. 「本回合未失去过体力」只看 `tongxieLostHpTurn`，而该字段只在**已有“协”标记**时于 `loseHp` 记录；本回合早些时候（获得标记之前）失去过体力的角色会被误当成「未失去过体力」，仍可防止伤害。
+  2. ①的跟进【杀】直接扣手牌 + 推【闪】询问，**完全不占出杀次数、也不受次数上限约束**；文本只给「无距离限制」，没给「不计次数」。
+- 两技能在 `skill-assert-baseline.json` 的 `zeroAssert` 名单里，无任何断言与条款。
+
+**改动**
+
+- `client/src/engine/game-actions/huanjie-skills.ts`：共谋发动时给发动者与交换对象都写 `gongmouGrantTurn`；`maybeClearGongmou` 改为遍历全场、按 `gongmouGrantTurn === turnSerial` 收回。
+- `shared/src/types/general.ts`：新增 `gongmouGrantTurn`、`hpLostTurn` 字段。
+- `client/src/engine/game-actions/damage.ts`：`loseHp` 无条件记录 `target.hpLostTurn = state.turnSerial`。
+- `client/src/engine/game-actions/damage-triggers.ts`：同协②候选判断同时看 `hpLostTurn`。
+- `client/src/engine/game-actions/card-play-tail.ts`：同协①候选与 `queueNextTongxieSlash` 对「当前回合角色」加出杀次数判定（`attackUsedThisTurn < slashQuota`，与 `slashQuotaApplies` 同口径：只约束当前回合角色自己的出牌阶段）。
+- `client/src/engine/game-actions/skill-response.ts`：`respondTongxieSlash` 打出跟进【杀】时记 `slashUsedThisTurn`，若跟进者是当前回合角色再 `attackUsedThisTurn++`。
+- `client/checks/engine/_checks-zero-assert.ts`：追加共谋 5 条、同协 14 条断言（seed 8430–8433 / 8440–8442），新增 import `triggerHuanjieShiGongmou` / `maybeClearGongmou` / `maybeTongxie` / `queueNextTongxieSlash`；总数 459 → 477。
+- `client/checks/data/skill-spec.tsv`：新增 18 条 asserted 条款（共谋 4 / 同协 14）。
+- `client/checks/data/skill-assert-baseline.json`：收紧，`zeroAssert` 3 → 1（只剩箜声 `zhoufei_kongsheng`）。
+- `docs/design/arch-trigger-model.md`：重刷锚点表（222 行）。
+
+**验证**
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 477 条全过
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过
+- `node scripts/run-checks.mjs checks/repo/` → 全部 32 项通过
+- `npx tsc -b` → 通过
+
+### 2026-12-16 F-503 【箜声】零断言清零（第十七批，重写箜声触发与结束阶段；零断言 81 → 0）
+
+**修复前现象**
+
+- 【箜声】（界周妃）实现与文本三处不一致：
+  1. **只有准备阶段一个触发点**，「当你失去或回复体力时」完全没有实现（界周妃回合外掉血/回血永远不触发）。
+  2. 准备阶段只从**界周妃自己的手牌**取牌，且只取手牌、不含装备区；牌记在界周妃自己的 `generalPile` 上。文本是「当前回合角色的任意张牌」扣置于「其」武将牌上。
+  3. 结束阶段由引擎**自动取第一张装备牌装上**（`turn-end-phase.ts` 旧逻辑），不询问、不能选、非装备牌完全不能用；文本是「你可以使用其中一张牌，然后其获得其余的牌」。
+- 该技能在 `skill-assert-baseline.json` 的 `zeroAssert` 名单里，是名单最后一项，无任何断言与条款。
+
+**改动**
+
+- 新增 `client/src/engine/game-actions/zhoufei-kongsheng.ts`：
+  - `registerHpLostHook` / `registerHealHook`：界周妃失去或回复体力后（存活且 hp>0）询问是否将当前回合角色的任意张牌扣置于其武将牌上；
+  - `kongshengCandidateIds`：候选为当前回合角色的手牌 + 装备区牌；`giveKongshengRest`：其余「声」由该角色获得并清空标记；
+  - `useKongshengCard`：结束阶段由界周妃选一张「声」使用（`quoteVirtualUse` 判可用性，需选目标的牌先弹 `SKILL_CHOOSE_TARGET`），走 `dispatchCardUse` 正常结算，失败/被取消则退回武将牌上；
+  - 注册 `SKILL_ACTIVATE_CONFIRM|zhoufei_kongsheng_end`、`SKILL_PICK_CARD|zhoufei_kongsheng_use`、`SKILL_CHOOSE_TARGET|zhoufei_kongsheng_use_target` 三个响应；选择不使用则「声」留在武将牌上，下次结束阶段仍可再选。
+- `client/src/engine/turn-start-phase.ts`：准备阶段的询问带上 `kongshengHolderIndex` / `kongshengResume='prep'`，且有手牌**或装备区牌**即可发动；删除回合开始清空 `kongshengActive` 的旧逻辑（声未结算不能跨回合丢失）。
+- `client/src/engine/turn-end-phase.ts`：删除自动装装备的旧结算，改为 `maybeAskZhoufeiKongshengEnd` 询问界周妃。
+- `client/src/engine/game-actions/respond-confirm-cases.ts` / `respond-target-pick.ts`：确认与选牌按 `kongshengHolderIndex` 从**当前回合角色**处取牌（`detachCardFromHandOrEquip`，手牌或装备区皆可，照常触发枭姬等）。
+- `client/src/engine/pending-context.ts`：新增 `kongshengHolderIndex` / `kongshengResume` / `kongshengCardId`。
+- `client/src/engine/game-actions/respond-skill-activate.ts`：侧载 `./zhoufei-kongsheng`（放在 card-play 导入之后，避免技能包加载成环）。
+- 同批修掉当日新包 SP邓艾的 3 个既有问题（否则全量检查与断言均不过）：
+  1. `dengai-sp-skills.ts` `juntunBlocks`：`undefined === undefined` 被判为真，导致所有角色在 `turnSerial` 未初始化时都不能使用牌 → 加 `!== undefined` 守卫；
+  2. `generals.ts` 军屯 `type` 由 `PASSIVE` 改为 `LOCKED`（文本以「锁定技，」开头，极性检查 C2）；
+  3. `initDengaiSpSkills` 补 `deps` 形参并在 `skill-packages.ts` 以 `initDengaiSpSkills(deps)` 分发（技能包检查）。
+- `client/checks/engine/_checks-zero-assert.ts`：追加箜声 14 条断言（seed 8450–8454），总数 477 → 491。
+- `client/checks/data/skill-spec.tsv`：新增 14 条 asserted 条款（时刻 / 目标 / 选牌 / 效果 / 可选）。
+- `client/checks/data/skill-assert-baseline.json`：收紧，`zeroAssert` 1 → 0（**原 81 个零断言技能全部清零**）。
+- `docs/design/arch-trigger-model.md`：重刷锚点表（224 行）。
+
+**验证**
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-zero-assert.ts` → 491 条全过
+- `node scripts/run-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（条款表 716 条 / 367 技能）
+- `node scripts/run-checks.mjs checks/repo/` → 全部 32 项通过
+- `npx tsc -b` → 通过
+
+### 2026-12-16 F-504 【军屯】SP邓艾进乱斗池：失去牌累计换摸牌数成长、上限增厚、本回合封牌
+
+#### 修复前现象
+
+- 乱斗池没有 SP 邓艾。
+
+#### 做了什么
+
+- 新将 `dengai_sp`（6 体力 · 魏 · 男），锁定技【军屯】：一回合失去共至少 X 张牌后
+  （X = 体力上限 − 额定摸牌数，X 须为正），调整额定摸牌数、体力上限 +1、本回合不能使用牌。
+- 新增 `client/src/engine/game-actions/dengai-sp-skills.ts`：
+  - 快照差集累计本回合失去的手牌 / 装备区牌（判定区不计），按回合号刷新、每回合至多触发一次；
+  - 阈值 `juntunThreshold = maxHp − 额定摸牌数`；触发后额定摸牌数持久保留到下一回合，只加上限、当前体力不变；
+  - `juntunBlocks` 供使用 / 打出两侧拦截封牌，带 `!== undefined` 守卫，避免 `undefined === undefined` 误封全场。
+- 摸牌阶段：`juntunDrawCount` 取代基础摸牌数（与善断分配值同层，善断优先）；
+  `card-use.ts`（使用侧）与 `respond.ts`（打出侧）各加一条军屯封牌判定。
+- 接线：`generals.ts` 登记并加入 `BRAWL_POOL_IDS`；`skill-packages.ts` / `skill-packs-load.ts` 包分发；
+  流派登记「防御 / 肉盾」；`local-ai.ts` 权重 12；探针名单补 `dengai_sp`；
+  新增 `checks/engine/_checks-dengai-sp.ts` 16 条断言（定义 / 触发 / 未达阈值 / 判定区不计 / 每回合一次 / 新回合重置解封）。
+
+#### 口径与遗留（存疑，待复核）
+
+- 提问时未答清的三点按默认落地：新摸牌数**自动取 X**（示例 2 → 4）；累计达到阈值**即触发**、每回合一次；
+  上限 +1 时**体力不变**。若设计为玩家自选档位，在触发处换成数值询问即可，阈值 / 封牌逻辑不变。
+- 失去牌计手牌 + 装备区，判定区不计；自己打出 / 使用的牌离区也计入。
+- 未配原画（界面回落姓名首字头像）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-dengai-sp.ts` → 16 条全过
+- 流派 / 接线门禁 / 依赖方向 / 包注册 / 挂载点地图 / 极性 / AI 登记 / 原画资源检查均通过
+- `npx tsc -b` 仅剩并行会话箜声（`zhoufei_kongsheng`）未收尾的类型报错，与本批无关
+
+### 2026-12-16 F-505 基建：「极性 / 可选」补强（极性规则 D + 20 条「可选」条款 + 可选缺口基线）
+
+#### 修复前现象
+
+- 极性常驻检查只认确认询问里的 `mandatory` 和 `options`：如果一处「文本写你可以」的询问走 `autoExecute: true` 自动执行，等于直接绕过询问、玩家连「不发动」都没有，但 A/B 两条规则都察觉不到（界克己式「文本说可以、实现强制」在询问层的形态）。
+- 「可选」维度条款 27 条 / 23 个技能，但对「文本写『你可以』且有确认询问」的技能来说缺口没有显式账本：静态看不出还有多少个技能没验「放弃后无副作用」。
+- 存量断言里其实还有一批放弃路径断言（如「放弃涅槃不消耗限定技」「怀橘：放弃后橘不减」），因为标签不是「技能名：…」前缀，前两轮按前缀扩词没捞到，一直没登记成「可选」条款。
+
+#### 做了什么
+
+- `client/checks/repo/_skill-polarity-check.ts` 新增规则 **D**：可选类技能（文本含「你可以 / 可以选择」且不属于强制类）的确认询问带 `autoExecute: true` → 违规。文件头判定口径说明同步为五条。
+- `client/checks/data/skill-spec.tsv` 新增 **20 条** `kind=可选 / state=asserted` 条款（全部复用存量断言，逐条校验 clause 为 description 逐字片段、断言标签真实存在且带技能名）：涅槃、界奋威、怀兵、怀橘、伤逝、火厄、过论、狭策、据土①、逐波、辖命、壮誓、覆阵、保城、会盟、厉行②、相濡、昊宠、佐定、识变②。
+- 新增常驻检查 `client/checks/repo/_skill-optional-check.ts`（`checks-manifest.json` 第 33 项）与基线 `client/checks/data/skill-optional-baseline.json`：
+  - 统计文本可选（「你可以 / 可以选择」且非强制）且有 `SKILL_ACTIVATE_CONFIRM` 确认询问的技能，未登 `kind=可选` 条款的记入基线；
+  - 两条棘轮：新出现的未覆盖技能红、补了条款但基线没删红；`--write-baseline` 重写；
+  - 当前：此类技能 203 个，已登「可选」条款 12 个（静态可解析口径），基线缺口 191 个。
+- 条款表 716 → **736 条 / 377 个技能**；`kind=可选` 27 → **47 条**；全部 asserted，待补 0。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-polarity-check.ts` → 482 处确认询问、违规 0 条（基线 0 条），规则 D 无新增
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 3 条全过（203 个可选技能 / 基线缺口 191）
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（736 条 / 377 技能，待补 0）
+- `node scripts/run-checks.mjs checks/repo/` → 全部 33 项通过
+- `npx tsc -b` → 通过
+
+#### 遗留
+
+- 可选维度基线缺口 191 个（静态口径，其中不少是「你可以选择一项」式选项询问、以及询问由动态 skillId 构造未纳入静态解析的）。后续按「已有断言优先、新写只挑放弃后容易留脏状态或消耗限定技/次数」的节奏逐条消化。
+
+### 2026-12-16 F-506 基建：「可选」维度第二批——6 个结束阶段 / 限定技新写「点不发动」断言（缺口 191 → 185）
+
+#### 修复前现象
+
+- F-505 建了可选缺口基线（191 个），但其中一批最该先验的技能还没有运行时断言：困奋、秘计、整辎、遗礼、迎驾、送丧 的「点不发动」只验过「发动」一侧，放弃后是否误扣体力 / 误摸牌 / 误复原武将牌 / 误消耗限定技没有断言。
+- 这批技能都是结束阶段或出牌阶段开始时的触发询问，放弃路径一旦漏判 `data.action === 'decline'`，表现是「点了不发动仍然生效」——不报错、不崩。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-2.ts`（12 条断言，seed 2410–2415），每个技能两条（前置询问成立 + 点「不发动」后的后果），登记到 `checks-manifest.json`：
+  - 困奋（谋姜维）：`acquiredSkills` 授予后 `runEndPhaseSkills` 挂问；decline → 体力与手牌都不变（困奋是燃己的 grantedSkill，不是初始技能）。
+  - 秘计（王异）：已受伤时结束阶段挂问；decline → 不摸牌、不进入 `wangyi_miji_give` 交牌询问。
+  - 整辎（界夏侯渊）：伤害达标 + 翻面时 `maybeXiahouyuanJieZhengzi` 挂问；decline → 体力 3、仍翻面，不复原。
+  - 遗礼（陆绩）：`beginActionPhase` 挂问；decline → 不失去体力、没有角色获得「橘」。
+  - 迎驾（董昭）：两张同名锦囊（必须 `CardCategory.TRICK`）挂问；decline → 手牌不动、`yingjiaUsed` 不置真、不进弃牌询问。
+  - 送丧（谋庞统）：其他角色死亡入口挂问；decline → 体力与上限都不变、不消耗限定技、不获得展骥。
+- `client/checks/data/skill-spec.tsv` 新增 6 条 `kind=可选 / state=asserted` 条款，分别指向上述「点不发动」断言；条款表 736 → **742 条 / 381 个技能**，`kind=可选` 47 → **53 条**（覆盖技能 43 → 49）。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 191 → **185**（已登可选条款 12 → 18）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-2.ts` → 12 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 3 条全过（203 个可选技能 / 已登 18 / 基线缺口 185）
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（742 条 / 381 个技能，待补 0）
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-assert-coverage-check.ts`、`_assert-setup-check.ts` → 通过
+- `node scripts/run-checks.mjs checks/repo/` → 全部 33 项通过
+- `npx tsc -b` → 通过
+
+#### 遗留
+
+- 可选缺口基线还剩 185 个。下一批优先：限定技（焚城 / 武烈 / 命定 / 辅汉 / 劝封 / 解烦）与带「每回合限一次」的确认询问（进趋 / 燃己 / 款塞 / 遗礼已收）。
+
+### 2026-12-16 F-507 基建：「可选」维度第三批——4 个限定技新写「点不发动」断言（缺口 185 → 181）
+
+#### 修复前现象
+
+- 上一批收完结束阶段技能后，可选缺口里最该先验的是限定技：限定技只有一次机会，「点不发动」若漏判 decline 或先记账再问，技能会被白白吃掉，且不发任何报错。
+- 武烈、命定、☆辅汉、劝封 都只验过发动路径，没有断言「点不发动」后不扣血、不加标记、不开免疫、不消耗限定技、不失原有技能。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-3.ts`（8 条断言，seed 2420–2423），每个技能两条（前置询问成立 + 点「不发动」后的后果），登记到 `checks-manifest.json`：
+  - 武烈（界孙坚 `sunjian_jie`）：结束阶段 `runEndPhaseSkills` 挂问；decline → 体力 4 不变、无人获得“烈”、`usedLimitedSkills` 不含 `sunjian_wulie`。
+  - 命定（张裕）：1 血 `loseHp` 进入濒死挂问；decline → 体力仍 ≤ 0、`zhangyuImmune` 未置真、限定技未消耗、相谶仍在。
+  - ☆辅汉（李严，`grantedSkills` 授予后测试）：`beginActionPhase` 挂问；decline → 体力与技能不变、手牌不变、未记限定技。
+  - 劝封（杨徽瑜）：`handleDeath` 触发 `yanghuiyu_quanfeng_death` 询问；decline → 弘仪仍在、体力上限与体力不变、`usedLimitedSkills` 不含 `yanghuiyu_quanfeng`。
+- `client/checks/data/skill-spec.tsv` 新增 4 条 `kind=可选 / state=asserted` 条款：条款表 742 → **746 条 / 385 个技能**（不含并行会话的刘繇行），`kind=可选` 53 → **57 条**。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 185 → **181**（已登可选条款 18 → 22）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-3.ts` → 8 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 3 条全过（203 个可选技能 / 已登 22 / 基线缺口 181）
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 仅剩并行会话的 `liuyao_yepo` 行（第 757 行，断言标签在本批开始前已缺失），本批 4 行全部通过
+- `npx tsc -b` → 通过（见 F-506 后复跑）
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 181 个。下一批候选：`wangji_jinqu`（进趋）/ `diaochan_biyue`（闭月）/ `zhenji_luoshen`（洛神）等结束阶段、准备阶段的确认询问，以及「你可以选择一项」类带 options 的询问（放弃后不进入选项目）。
+- 解烦 / 焚城的确认询问是目标角色「依次选择一项」的强制选择，不是技能拥有者的「是否发动」；这类 `你可以` 是主动技使用入口，若要登记「可选」条款需另写主动技放弃用法，不宜按 decline 断言硬套。
+
+### 2026-12-16 F-508 基建：「可选」维度第四批——闭月 / 进趋 / 洛神 新写「点不发动」断言（缺口 181 → 178）
+
+#### 修复前现象
+
+- 结束阶段与准备阶段的一批确认询问只验过「确认发动」，没有断言「点不发动」后不摸牌、不弃牌、不翻判定牌。
+- 闭月（貂蝉）、进趋（王基）、洛神（甄姬）的询问都挂在 `finishTurn` / `runEndPhaseSkills` / `runTurnStart` 入口，漏判 decline 会导致「点了不发动照样摸牌 / 照样判定」。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-4.ts`（6 条断言，seed 2430–2432），每个技能两条（前置询问成立 + 点「不发动」后的后果），登记到 `checks-manifest.json`：
+  - 闭月：`finishTurn` 挂问；decline → 手牌不增加。
+  - 进趋：`runEndPhaseSkills` 挂问（王基 `qizhiCount = 0`）；decline → 不摸牌、不弃牌。
+  - 洛神：`runTurnStart` 挂问；decline → 手牌 / 牌堆 / 弃牌堆都不变，不进入 `zhenji_luoshen_continue`。
+- `client/checks/data/skill-spec.tsv` 新增 3 条 `kind=可选 / state=asserted` 条款，`kind=可选` 57 → **60 条**（覆盖技能 56 → 59）。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 181 → **178**（已登可选条款 22 → 25）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-4.ts` → 6 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 3 条全过（203 个可选技能 / 已登 25 / 基线缺口 178）
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 178 个。后续继续按「触发型确认询问优先、主动技 `你可以` 不算可放弃询问」的口径消化。
+
+### 2026-12-16 F-511 基建：「可选」维度第五批——铁骑 / 雷击 / 补益 / 连营 / 进趋（界）新写「点不发动」断言（缺口 178 → 173）
+
+#### 修复前现象
+
+- 触发型确认询问（指定目标后 / 出【闪】后 / 濒死时 / 失去最后手牌后）只验过「确认发动」，没有断言「点不发动」后不判定、不弃牌、不回血、不摸牌。
+- 进趋（界王基）有「使用伤害牌 / 摸牌」两分支，未验证选摸牌分支时伤害牌留在弃牌堆。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-5.ts`（10 条断言，seed 2440–2444），每个技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 铁骑（界马超）：出【杀】指定目标后挂问；decline → 不判定、牌堆不变、无 `machao_jie_tieqi_keep`。
+  - 雷击（界张角）：出【闪】后挂问；decline → 不判定、不进入选人、目标不掉血。
+  - 补益（界吴国太）：角色进濒死挂问；decline → 体力未回复、手牌仍在且未被弃置。
+  - 连营（界陆逊）：`handleDiscard` 弃最后手牌后挂问；decline → 自己与其他角色都不摸牌。
+  - 进趋（界王基）：`maybeWangjiJieJinquEnd` 挂问；选 `draw` → 摸 1 张、伤害牌留在弃牌堆、无 `wangji_jie_jinqu_target`。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 178 → **173**（已登可选条款 25 → 30，条款表可选条款共 61 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-5.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 3 条全过（203 个可选技能 / 已登 30 / 基线缺口 173）
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 条款表 755 条 / 392 技能，全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 173 个。带 options 的「你可以选择一项」类技能（如解烦、焚城）属于目标角色强制选择，不按 decline 硬套，另行定口径。
+
+### 2026-12-16 F-509 新将刘繇进乱斗池：野破（牌当【桃】/【杀】→重铸另一牌名换等量伤害）+ 狭局（摸弃后大小关系不变则用弃置牌并结束本回合）
+
+#### 做了什么
+
+- 新增技能包 `client/src/engine/game-actions/liuyao-skills.ts`（第三十三批，技能 id `liuyao_yepo` / `liuyao_xiaju`），并在 `skill-packages.ts`、`skill-packs-load.ts` 登记；`generals.ts` 加入第三十三批条目「刘繇」（3 体力 · 群 · 男，两技能均为主动技）并加进 `BRAWL_POOL_IDS`。
+- 新增中立记账模块 `client/src/engine/game-actions/card-use-tracker.ts`（不 import 技能包）：`isRecoverCardName`（【桃】/【桃园结义】）、`isDamageCardName`（杀类 /【决斗】/【南蛮入侵】/【万箭齐发】/【火攻】）、`noteCardUseTracked`、`noteRecoverUseTracked`；`GameState` 增 `lastRecoverCardUserIndex` / `lastDamageCardUserIndex`。
+  - `card-play.ts` 在用牌主入口 `lastCardUserIndex` 赋值处接 `noteCardUseTracked`；`respond-confirm.ts` 的 `respondPeachSaveAsk` 拆成外壳 + `Inner`，救援后体力上升即记一次「回复牌使用者」（覆盖【桃】/【酒】/技能视桃）。
+- shared 类型：`Card` 增 `liuyaoYepoMode?` / `liuyaoYepoOwnerIndex?` / `liuyaoYepoResolved?`；`GeneralInstance` 增 `liuyaoYepoDamageLeft?` / `liuyaoXiajuCardIds?`。
+- 口径（开工前与用户确认）：
+  - 野破「重铸」＝标准重铸（弃置并摸一张牌），然后按重铸张数逐点分配等量伤害；每 1 点可指定任意存活角色（含刘繇自己）。
+  - 「另一牌名」＝【桃】/【杀】中的另一个；先当【桃】用就重铸【杀】，反之亦然。
+  - 狭局「大小关系未因此改变」＝摸 / 弃前后「回复牌使用者」与「伤害牌使用者」手牌数的 >、=、< 三态相同。
+- 实现要点：
+  - 野破：`registerSkillHandler(YEPO)` 校验 `skillsUsedThisTurn`（每回合限一次，靠换回合清空自动重置）、已受伤角色数 = 手牌数；逐张移牌后以虚拟牌走 `dispatchCardUse`（有目标即当【杀】、无目标即当【桃】需不满血）。`registerCardUsedHook` 在牌真正结算完后（跳过 `__ljPending > 0` 的中间触发，`liuyaoYepoResolved` 去重）若仍相等、且手里有另一牌名，推 `SKILL_PICK_CARD(liuyao_yepo_recast)`，重铸 n 张后进入 `SKILL_CHOOSE_TARGET(liuyao_yepo_damage)` 逐点分配伤害（可点放弃）。
+  - 狭局：`registerSkillHandler(XIAJU)` 检查两名「上一名使用者」存在且伤害牌使用者有牌可弃；记 `signBefore`，回复牌使用者摸 1，向伤害牌使用者推 `SKILL_PICK_CARD(liuyao_xiaju_discard)`（必选、可含装备）；弃牌后若三态仍相同则推 `SKILL_ACTIVATE_CONFIRM(liuyao_xiaju_use)` 逐张询问是否使用弃置牌（`use:<cardId>` / `done`）。需要目标的牌（【杀】/【过河拆桥】/【顺手牵羊】/【决斗】/【火攻】）先推 `SKILL_CHOOSE_TARGET(liuyao_xiaju_use_target)`，选目标阶段牌暂留弃牌堆，选定后再取出走 `dispatchCardUse` / `handleTrickCard(..., -1, targets, { __fromDiscard: true })`；装备牌手动置入装备区（含换装、枭姬 / 泥首）；无目标牌（【无中生有】/【桃园结义】/【五谷丰登】/【南蛮入侵】/【万箭齐发】/【铁索连环】/【桃】/【酒】）直接使用；【闪】/【无懈可击】/延时锦囊/【借刀杀人】不提供。全部放弃或候选用尽后结束本回合：`finishXiajuTurn` 调 `enterDiscardPhaseOrSkip`（与待劳同口径）；此时若还有牌在结算（例如【杀】的【闪】询问），挂 `AUTO_EXECUTE_HANDLERS['liuyao_xiaju_finish']`（经 `registerAutoExecute`）等询问清空后再进弃牌阶段。
+  - 顺序取舍：文本写「你结束本回合、使用任意张弃置牌」，实现按「先逐张询问使用弃置牌，全部放弃 / 用完后结束本回合」。
+- 接线：`pages/game/selectors.ts`（`SKILL_SELECT_LIMIT.liuyao_yepo = MANY`、`EQUIP_SKILL_FILTER.liuyao_yepo`）、`pages/game/skill-buttons.ts`（`ACTIVE_SKILL_IDS.liuyao`）、`general-archetypes.ts`（`['liuyao', '辅助', '特殊辅助']`）、`local-ai.ts`（SKILL_SCORE）、`local-ai-play-candidates.ts`（野破 / 狭局 AI 报价）、`ai-wiring-baseline.ts`（PROBED_GENERALS + liuyao，POOL_ACTIVE_SKILLS 218 → 220）、`checks/data/skill-spec.tsv`（`liuyao_yepo` 次数条款 asserted）、`checks-manifest.json`。
+- 检查：新增 `client/checks/engine/_checks-liuyao.ts`（31 条断言）：定义与池成员、野破前置 / 当桃 / 重铸 / 分配伤害 / 限一次 / 换回合重置 / 当杀 / 不再相等不重铸、狭局前置 / 关系改变不结束 / 关系未变逐张用牌并结束回合。
+- 基线：`_archetypes-check.ts` 辅助 77 → 78、条数 458 → 459、PRIMARY_FINGERPRINT → `429fc5e8`；`docs/design/arch-trigger-model.md` 锚点表用 `npm run map:anchors` 刷新（同时补上本批之前董昭 / 管辂 / 吴懿 / SP于禁 / 势魏延等已落的钩子条目）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-liuyao.ts` → 31 条全过
+- `_archetypes-check.ts` / `_wiring-gate-check.ts` / `_import-guard-check.ts` / `_pending-coverage-check.ts` / `_checks-ai-b.ts` / `_checks-generals-shared.ts` / `_checks-skill-text.ts` → 全过
+- `repo/_skill-spec-check.ts` / `_skill-packages-check.ts` / `_skill-polarity-check.ts` / `_skill-optional-check.ts` / `_skill-assert-coverage-check.ts` / `_skill-buttons-check.ts` / `_selectors-check.ts` / `_skill-map-check.ts` / `_skill-access-check.ts` / `_skill-dualkey-check.ts` / `_skill-name-consistency-check.ts` / `_skill-offer-impl-check.ts` → 全过
+- `tsc -b` → 本批 src 无类型错误；仅并行会话的未跟踪实验文件 `checks/engine/_checks-spec-optional-5.ts` 有隐式 any 报错（与刘繇无关）
+- `_skill-id-check.ts` / `_context-keys-check.ts` → 刘繇相关条目全过；仅并行会话先落地的 `zhoufei-kongsheng.ts`（`zhoufei_kongsheng_use_target` 未登记子阶段 / `kongsheng*` 上下文键未按 skillId 前缀命名）报错（与刘繇无关）
+
+#### 遗留
+
+- 刘繇未配原画（用户未提供）；体力 / 势力取官方口径 3 体力 · 群 · 男。
+### 2026-12-16 F-512 基建：「可选」维度第六批——放逐（界）/ 落英（界）/ 樵拾 新写「点不发动」断言 + 集智复用存量断言（缺口 173 → 169）
+
+#### 修复前现象
+
+- 放逐（界曹丕）、落英（界曹植）、樵拾（界夏侯氏）的确认询问只验过「确认发动」，没有断言「点不发动」后不选目标、不获得弃牌堆的牌、不摸牌。
+- 集智（黄月英）已有存量断言「放弃集智后锦囊照常结算且不摸牌」，但未登记「可选」条款。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-6.ts`（6 条断言，seed 2450–2452），每个技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 放逐（界曹丕）：`maybeFangzhuAfterDamage` 挂问；decline → 不选目标、目标不摸牌不翻面不掉血。
+  - 落英（界曹植）：`askLuoying` 挂问；decline → 牌留在弃牌堆、曹植不获得。
+  - 樵拾（界夏侯氏）：`maybeQiaoshiEndPhase` 挂问；decline → 双方都不摸牌、本轮不失效。
+- `client/checks/data/skill-spec.tsv` 新增 4 条 `kind=可选 / state=asserted` 条款（集智复用存量断言「放弃集智后锦囊照常结算且不摸牌」）。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 173 → **169**（已登可选条款 30 → 34，条款表可选条款共 65 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-6.ts` → 6 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 3 条全过（203 个可选技能 / 已登 34 / 基线缺口 169）
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 169 个。后续继续按「触发型确认询问优先、已有断言优先复用」的口径消化。
+- `_skill-spec-check.ts` 提示「限次技能未登记 53 个（基线 60），本轮已收敛 7 个」，与本批无关，待单独收紧。
+
+### 2026-12-17 F-513 基建：「可选」维度第七批——复用 9 条存量放弃断言 + 鞬出 / 谋铁骑 / 恢拓 / 烈弓 / 解围 新写 10 条断言（缺口 169 → 155）
+
+#### 修复前现象
+
+- 一批技能在引擎检查里已有「拒绝 / 放弃后…」的存量断言，但没有登记 `kind=可选` 条款，仍挂在可选缺口基线里。
+- 鞬出（庞德）、铁骑（谋马超）、恢拓（界曹叡）、烈弓（界黄忠）、解围（谋曹仁）只验过「确认发动」，没有断言「点不发动」后的后果。
+
+#### 做了什么
+
+- 按「已有断言优先」复用 9 条存量断言，向 `client/checks/data/skill-spec.tsv` 追加 9 条 `kind=可选 / state=asserted` 条款：修好（dengzhi_xiuhao）、恪守（lukang_keshou）、连破（simayi_shen_lianpo）、谦雅（sunqian_qianya）、弼政（sunshao_bizheng）、澜疆（wuyan_lanjiang）、突袭（zhangliao_tuxi）、亢锐（zhangyi_sp_kangrui）、绝地（zumao_juedi）。
+- 新增 `client/checks/engine/_checks-spec-optional-7.ts`（10 条断言，seed 2460–2464），每技能两条，登记到 `checks-manifest.json`：
+  - 鞬出（庞德）：出【杀】指定目标后挂问；decline → 不弃目标牌、目标手牌不变。
+  - 铁骑（谋马超）：出【杀】指定目标后挂问；decline → 不展示牌、不获得目标牌。
+  - 恢拓（界曹叡）：`dealDamage` 受伤后挂问；decline → 不判定、不回血、不摸牌。
+  - 烈弓（界黄忠）：出【杀】指定目标后满足条件挂问；decline → 询问消失、无烈弓标记残留。
+  - 解围（谋曹仁）：背面受伤后挂问；decline → 不翻面、不获得护甲。
+- 追加 5 条 `kind=可选` 条款；`client/checks/data/skill-optional-baseline.json` 收紧：缺口 169 → **155**。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-7.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 155 个，继续按同样口径分批消化。
+
+### 2026-12-16 F-514 基建：「可选」维度第八批——倾袭（界曹休）新写「点不发动」断言（缺口 155 → 154）
+
+#### 修复前现象
+
+- 倾袭（界曹休）的 `caoxiu_jie_qingxi_use` 确认询问只验过「确认发动」，没有断言「点不发动」后不再进入目标选择、目标手牌不变。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-8.ts`（2 条断言，seed 2470）：调用 `maybeJieQingxiOnUse` 挂问；decline → 队列清空、无 `caoxiu_jie_qingxi` 询问、目标手牌不变。已登记 `checks-manifest.json`。
+- `client/checks/data/skill-spec.tsv` 新增 1 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 155 → **154**（已登 49 个，可选条款共 80 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-8.ts` → 2 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 154 个。
+
+### 2026-12-16 F-515 基建：「可选」维度第九批——精策 / 托孤 / 雅俊 / 笔伐 / 骁果 / 诈夺 新写「点不发动」断言（缺口 154 → 148）
+
+#### 修复前现象
+
+- 精策（界郭淮）、托孤（曹爽）、雅俊（崔琰）、笔伐（陈琳）、骁果（界乐进）、诈夺（赵云）的确认询问只验过「确认发动」，没有断言「点不发动」后不摸牌、不获得技能、不拼点、不扣置牌、不弃手牌、不获牌。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-9.ts`（12 条断言，seed 2480–2485），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 精策：`handleEndTurn` 挂问；decline → 不摸牌、无残留询问。
+  - 托孤：`handleDeath` 挂问；decline → 不获得技能、无残留询问。
+  - 雅俊：`beginActionPhase` 挂问；decline → 不进入选目标、双方手牌与牌堆不变。
+  - 笔伐：`triggerBifa` 挂问；decline → 手牌不动、目标武将牌上无笔伐牌。
+  - 骁果：`handleEndTurn` 由其他角色结束阶段挂问；decline → 不弃手牌、目标体力不变。
+  - 诈夺：`runEndPhaseSkills` 挂问；decline → 不获得牌、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 6 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 154 → **148**（已登 55 个，可选条款共 86 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-9.ts` → 12 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 148 个。
+
+### 2026-12-16 F-516 基建：「可选」维度第十批——弘德 / 窃听 / 精舟 / 法恩 / 屯田 新写「点不发动」断言（缺口 148 → 143）
+
+#### 修复前现象
+
+- 弘德（步骘）、窃听（蔡夫人）、精舟（界曹髦）、法恩（陈群）、屯田（邓艾）的确认询问只验过「确认发动」，没有断言「点不发动」后不摸牌、不横置重置、不判定。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-10.ts`（10 条断言，seed 2490–2494），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 弘德：一次性获得两张牌挂问；decline → 不摸牌、不进入选目标。
+  - 窃听：他人回合结束 `handleEndTurn` 挂问；decline → 不摸牌、无残留询问。
+  - 精舟：受伤 `triggerDamagePassiveSkills` 挂问；decline → 已横置的不重置、未横置的不横置。
+  - 法恩：铁索连环横置后挂问；decline → 目标不摸牌、无残留询问。
+  - 屯田：`applyFieldMove` 回合外失去牌挂问；decline → 不判定、牌堆不变、判定区不沾牌。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 148 → **143**（已登 60 个，可选条款共 91 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-10.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 143 个。
+
+### 2026-12-16 F-517 基建：「可选」维度第十一批——领戍 / 龙吟（界关平）/ 渐营 / 典财 / 恃才 新写「点不发动」断言（缺口 143 → 138）
+
+#### 修复前现象
+
+- 领戍（谋荀彧）、龙吟（界关平）、渐营、典财（吕范）、恃才（许攸）的确认询问只验过「确认发动」，没有断言「点不发动」后不获牌、不弃牌、不摸牌、不置顶。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-11.ts`（10 条断言，seed 2500–2504），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 领戍：首次伤害后挂问；decline → 不获得弃牌堆的牌、弃牌堆不变。
+  - 龙吟（界关平）：其他角色使用【杀】时挂问；decline → 不弃牌、不计次。
+  - 渐营：同花色连续使用后挂问；decline → 不摸牌、无残留询问。
+  - 典财（吕范）：其他角色出牌阶段结束挂问；decline → 不摸牌、不追加调度询问。
+  - 恃才：使用装备牌后挂问；decline → 装备留在装备区、不置顶、不摸牌。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 143 → **138**（已登 65 个，可选条款共 96 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-11.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 138 个。
+
+### 2026-12-16 F-518 基建：「可选」维度第十二批——生息 / 守成 / 博图 / 断津 / 调度 新写「点不发动」断言，顺带修复博图放弃也扣次数（缺口 138 → 133）
+
+#### 修复前现象
+
+- 博图（界吕蒙）在 `turn-finish.ts` 触发询问前就把 `botuUses` +1 并写入 `skillsUsedThisTurn`，玩家点「不发动」也会吞掉本轮一次博图次数（与文本「每轮限X次……你可以执行一个额外的回合」不符）。
+- 生息（蒋琬-竞）、守成（蒋琬-竞）、断津（李典-计）、调度（吕范）的确认询问只验过「确认发动」，没有断言「点不发动」后的后果。
+
+#### 做了什么
+
+- 修复博图：`client/src/engine/turn-finish.ts` 触发处不再预扣次数；改为在 `client/src/engine/game-actions/skill-asks.ts` 的 `confirmLvmengJieBotu` 中仅当 `action === 'confirm'` 时写 `botuRound / botuUses / skillsUsedThisTurn`。
+- 新增 `client/checks/engine/_checks-spec-optional-12.ts`（10 条断言，seed 2510–2514），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 生息：受伤角色回合结束 `handleEndTurn` 挂问；decline → 不弃牌、不回血。
+  - 守成：出牌阶段外失去最后手牌挂问；decline → 目标不摸牌、无残留询问。
+  - 博图：`finishTurn` 凑齐四花色挂问；decline → 不获得额外回合、`botuUses` 不增（修复前为 1）。
+  - 断津：使用基本牌结算后挂问；decline → 不进入选人、目标手牌不变。
+  - 调度：出牌阶段开始 `beginActionPhase` 挂问；decline → 不选来源、双方装备不动。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 138 → **133**（已登 70 个，可选条款共 101 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-12.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-core.ts` → 全部通过（博图确认路径回归）
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 133 个。
+
+### 2026-12-16 F-519 基建：「可选」维度第十三批——眩惑（界法正）/ 焚心 / 润微 / 节钺（谋于禁）/ 射却 新写「点不发动」断言（缺口 133 → 128）
+
+#### 修复前现象
+
+- 眩惑（界法正）、焚心（灵雎）、润微（陆郁生）、节钺（谋于禁）、射却（星甘宁）的确认询问只验过「确认发动」，没有断言「点不发动」后不交牌、不获得技能、不摸牌、不获得护甲、不弃牌。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-13.ts`（10 条断言，seed 2515–2519），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 眩惑（界法正）：`finishJudgePhaseAndContinue` 挂问；decline → 不交牌、不进入选目标。
+  - 焚心（灵雎）：`triggerLingjuFenxin` 挂问；decline → 不获得阵亡角色的技能。
+  - 润微（陆郁生）：`enterDiscardPhase` 挂问；decline → 目标不摸牌、手牌上限不减。
+  - 节钺（谋于禁）：`handleEndTurn` 挂问；decline → 目标不获得护甲、手牌装备不动。
+  - 射却（星甘宁）：`maybeXingganningSheque` 挂问；decline → 不弃牌、敌方装备不动、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 133 → **128**（已登 75 个，可选条款共 106 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-13.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 128 个。
+
+### 2026-12-16 F-520 基建：「可选」维度第十四批——慨公 / 推锋（界李通）/ 带砺 / 独断（谋鲁肃）/ 苟得 新写「点不发动」断言（缺口 128 → 123）
+
+#### 修复前现象
+
+- 慨公（李典-计）、推锋（界李通）、带砺（骆统）、独断（谋鲁肃）、苟得（孟达）的确认询问只验过「确认发动」，没有断言「点不发动」后不展示、不摸牌、不翻面、不建立重排计划、不执行任何项。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-14.ts`（10 条断言，seed 2520–2523），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 慨公：`triggerKaigong` 挂问；decline → 不展示、不交换、不记次。
+  - 推锋（界李通）：`dealDamage` 受伤后挂问；decline → 不摸牌、不置「锋」、无残留询问。
+  - 带砺：`markDaili` + `triggerDaili` 挂问；decline → 不翻面、不摸牌、标记数不变。
+  - 独断（谋鲁肃）：`maybeDuduanTurnStart` 挂问；decline → 不建立 `duduanPlan`、不进入交换询问（按默认流程进判定/摸牌，正常摸到 1 张）。
+  - 苟得（孟达）：`triggerGoude` 挂问；decline → 不弃牌、掩码不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 128 → **123**（已登 80 个，可选条款共 111 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-14.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 123 个。
+
+### 2026-12-16 F-521 基建：「可选」维度第十五批——刚烈（谋夏侯惇）/ 清俭 / 狭援（谋于禁）/ 诫厉（族钟繇）新写「点不发动」断言（缺口 123 → 119）
+
+#### 修复前现象
+
+- 刚烈（谋夏侯惇）、清俭、狭援（谋于禁）、诫厉（族钟繇）的确认询问只验过「确认发动」，没有断言「点不发动」后不选人、不弃牌、不反伤、不交换牌。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-15.ts`（8 条断言，seed 2530–2533），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 刚烈（谋）：`dealDamage` 受伤后挂问；decline → 来源体力不变、双方手牌不变、无残留询问。
+  - 清俭：`maybeZongxuan(st, victim, [qj1])` 挂问；decline → 弃牌留在弃牌堆、被弃者不收回、夏侯惇不摸牌。
+  - 狭援：`dealDamage` 打穿护甲后挂问；decline → 不弃牌、目标护甲仍为 0。
+  - 诫厉：`triggerJieliEnd` 挂问；decline → 不进入选目标、最大牌名字数的牌未被换入牌堆（放弃后正常结束阶段推进回合）。
+- `client/checks/data/skill-spec.tsv` 新增 4 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 123 → **119**（已登 84 个，可选条款共 115 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-15.ts` → 8 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 119 个。
+
+### 2026-12-16 F-522 基建：「可选」维度第十六批——冲阵（SP赵云）/ 拒战（阳，严颜）/ 援资（卫兹）/ 穆穆（孙鲁育）/ 放逐（神司马懿）新写「点不发动」断言（缺口 119 → 114）
+
+#### 修复前现象
+
+- 冲阵（SP赵云）、拒战（严颜阳）、援资（卫兹）、穆穆（孙鲁育）、放逐（神司马懿）的询问只验过「确认发动」，没有断言「点不发动」后不偷牌、不摸牌、不交牌、不弃装备、不选目标。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-16.ts`（10 条断言，seed 2540–2544），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 冲阵：龙胆当【杀】后挂问；decline → 双方手牌不变、无残留询问。
+  - 拒战（阳）：成为【杀】目标后挂问；decline → 严颜不摸牌、来源手牌不增、无残留询问。
+  - 援资：`maybeWeiziYuanzi` 挂问；decline → 不交牌、无残留询问。
+  - 穆穆：`triggerMumu` 挂问；decline → 装备留在原处、不进选目标、无残留询问。
+  - 放逐（神司马懿）：`dealDamage` 受伤后挂选目标询问；decline（AI 侧技能主）→ 不选目标、手牌不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 119 → **114**（已登 89 个，可选条款共 120 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-16.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 114 个。
+
+### 2026-12-16 F-523 基建：「可选」维度第十七批——权计（界钟会）/ 烈节（卫兹）/ 岸然（族王沈）/ 奇制（界王基）/ 烈誓（族荀采）新写「点不发动」断言（缺口 114 → 109）
+
+#### 修复前现象
+
+- 权计（界钟会）、烈节（卫兹）、岸然（族王沈）、奇制（界王基）、烈誓（族荀采）的询问只验过「确认发动」，没有断言「点不发动」后不摸牌、不置“权”、不弃牌重摸、不进入弃牌流程、不自伤与废除判定区。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-17.ts`（10 条断言，seed 2550–2554），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 权计：`dealDamage` 后挂问；decline → 不摸牌、不置“权”、无残留询问。
+  - 烈节：受伤后挂问；decline → 手牌不弃不摸、来源手牌不变、无残留询问。
+  - 岸然：`maybeWangchenAnranStart` 挂问；decline → 不摸牌、发动次数不增、无残留询问。
+  - 奇制：界王基使用【杀】指定目标后挂问；decline → 不进入弃牌/摸牌流程、双方手牌不变、无残留询问。
+  - 烈誓：发动后挂选项询问；decline → 不弃牌、不自伤、不废除判定区、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 114 → **109**（已登 94 个，可选条款共 125 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-17.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 109 个。
+
+### 2026-12-16 F-524 基建：「可选」维度第十八批——率俭（王元姬）/ 备战（审配）/ 诛害（界徐庶）/ 刚烈（界夏侯惇）新写「点不发动」断言（缺口 109 → 105）
+
+#### 修复前现象
+
+- 率俭（王元姬）、备战（审配）、诛害（界徐庶）、刚烈（界夏侯惇）的询问只验过「确认发动」，没有断言「点不发动」后不弃牌、不失去体力、不出牌、不判定。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-18.ts`（8 条断言，seed 2560–2563），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 率俭：回合开始挂问；decline → 手牌最多的角色不弃牌、不进入摸牌询问。
+  - 备战：`maybeShenpeiBeizhan` 挂问；decline → 不失去体力、目标手牌不变、不进入选目标、无残留询问。
+  - 诛害：`finishTurn` 触发挂问；decline → 界徐庶手牌不变、不进入用牌询问、无残留询问。
+  - 刚烈（界夏侯惇）：`dealDamage` 受伤后挂问；decline → 不判定、牌堆不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 4 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 109 → **105**（已登 98 个，可选条款共 129 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-18.ts` → 8 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 105 个。
+
+### 2026-12-16 F-525 基建：「可选」维度第十九批——切谏（屈晃）/ 却敌（文鸯）/ 去惑（族杨修）/ 双雄（界颜良文丑）新写「点不发动」断言（缺口 105 → 101）
+
+#### 修复前现象
+
+- 切谏（屈晃）、却敌（文鸯）、去惑（族杨修）、双雄（界颜良文丑）的询问只验过「确认发动」，没有断言「点不发动」后不摸牌、不偷牌、不回血、不弃牌。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-19.ts`（8 条断言，seed 2570–2573），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 切谏：`syncCardState` 触发失去最后手牌挂问；decline → 双方不摸牌、不进入选项、无残留询问。
+  - 却敌：使用【杀】指定目标后挂问；decline → 不偷牌、不进入弃基本牌、次数不记。
+  - 去惑：手牌【酒】被移出后挂问；decline → 体力不回复、无残留询问。
+  - 双雄：`runDrawPhaseEndSkills` 挂问；decline → 不弃牌、不设转化颜色、无残留询问（按默认流程继续摸牌）。
+- `client/checks/data/skill-spec.tsv` 新增 4 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 105 → **101**（已登 102 个，可选条款共 133 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-19.ts` → 8 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 101 个。
+
+### 2026-12-16 F-526 基建：「可选」维度第二十批——从风（SP陆逊）/ 引兵（祖茂）/ 裸衣（界许褚）/ 评荐（许劭）新写「点不发动」断言（缺口 101 → 97）
+
+#### 修复前现象
+
+- 从风（SP陆逊）、引兵（祖茂）、裸衣（界许褚）、评荐（许劭）的询问只验过「确认发动」，没有断言「点不发动」后不摸牌、不置牌、不亮牌、不抽技能。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-20.ts`（8 条断言，seed 2580–2583），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 从风：`maybeCongfeng` 挂问；decline → 双方不摸牌、不弃牌、不切换转换态、无残留询问。
+  - 引兵：`enterDiscardPhaseOrSkip` 挂问（手牌含非基本牌）；decline → 武将牌上不置牌、不进入选牌、无残留询问。
+  - 裸衣：`finishJudgePhaseAndContinue` 挂问；decline → 不亮牌、不进伤害加成、无残留询问。
+  - 评荐：`maybePingjian(pj, pjG, 'action')` 挂问；decline → 不获得技能、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 4 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 101 → **97**（已登 106 个，可选条款共 137 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-20.ts` → 8 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 97 个。
+
+### 2026-12-16 F-527 基建：「可选」维度第二十一批——佯北（曹仁）/ 营图（陈珪）/ 荡尘（星丁奉）/ 奋威（神甘宁）/ 顽抗（谋淳于琼）新写「点不发动」断言（缺口 97 → 92）
+
+#### 修复前现象
+
+- 佯北（曹仁）、营图（陈珪）、荡尘（星丁奉）、奋威（神甘宁）、顽抗（谋淳于琼）的询问只验过「确认发动」，没有断言「点不发动」后不翻面、不抢牌、不交牌、不出【杀】、不得“抗”。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-21.ts`（10 条断言，seed 2590–2594），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 佯北：`maybeCaorenBangbeiPrep` 挂问；decline → 不翻面、不摸牌、无残留询问。
+  - 营图：`syncCardState` 触发相邻角色获得牌挂问；decline → 不获得其牌、不进入选牌、无残留询问。
+  - 荡尘：`maybeDangchenActionStart` 挂问；decline → 不选目标、不交牌、无残留询问。
+  - 奋威：`maybeFenweiEnd` 挂问；decline → 不出【杀】、无人掉血、无残留询问（按默认流程推进回合）。
+  - 顽抗：`dealDamage` 进入濒死挂问；decline → 不获得“抗”、不摸牌、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 97 → **92**（已登 111 个，可选条款共 142 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-21.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 92 个。
+
+### 2026-12-16 F-528 基建：「可选」维度第二十二批——秘会（SP貂蝉，顺带修复无拒绝路径）/ 谏计（黄权）/ 馈珠（李肃）/ 乘变（SP刘备）/ 武圣（SP关羽）新写「点不发动」断言（缺口 92 → 87）
+
+#### 修复前现象
+
+- 秘会（SP貂蝉）文本写「你可以选择一名男性角色」，但 `SKILL_CHOOSE_TARGET` 的处理器只认 `targetIndex`，直接回「请选择一名男性角色」；玩家没有「不发动」的路径，选目标询问卡在队列里。
+- 谏计（黄权）、馈珠（李肃）、乘变（SP刘备）、武圣（SP关羽）的询问只验过「确认发动」，没有断言「点不发动」后不选目标、不摸牌换牌、不拼点。
+
+#### 做了什么
+
+- 修复 `client/src/engine/game-actions/jiaxu-sp-skills.ts` 的秘会选目标处理器：`data.action === 'decline'` 时直接弹出并关闭询问。
+- 新增 `client/checks/engine/_checks-spec-optional-22.ts`（10 条断言，seed 2600–2604），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 秘会：`maybeDiaochanSpMihuiEnd` 挂问；decline → 不选搭档、不建额外回合计划、无残留询问。
+  - 谏计：摸牌后挂问；decline → 不进入选杀目标、摸到的牌留在目标手里、无残留询问。
+  - 馈珠：`enterDiscardPhaseOrSkip` 挂问；decline → 不摸牌换牌、不移“珠”、不进入选目标。
+  - 乘变：`maybeChengbian` 挂问；decline → 不摸牌、不入拼点/选目标、无残留询问。
+  - 武圣：`maybeGuanyuSpWushengPhaseStart` 挂问；decline → 不进入选目标、不设专属目标、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 92 → **87**（已登 116 个，可选条款共 147 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-22.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-10.ts` → SP貂蝉原测试全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 87 个。
+
+### 2026-12-16 F-529 基建：「可选」维度第二十三批——替身（界张飞）/ 登锋（谋张辽）/ 请君（吕伯奢）/ 竭战（界赵云）/ 良助（SP孙尚香）新写「点不发动」断言（缺口 87 → 82）
+
+#### 修复前现象
+
+- 替身（界张飞）、登锋（谋张辽）、请君（吕伯奢）、竭战（界赵云）、良助（SP孙尚香）的询问只验过「确认发动」，没有断言「点不发动」后不回血、不动装备、不安排额外回合、不出【杀】、不摸牌。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-23.ts`（10 条断言，seed 2610–2614），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 替身：`runTurnStart` 挂问；decline → 不回血、不记限定技已用、无残留询问（按默认流程进判定/摸牌）。
+  - 登锋：`runTurnStart` 挂问；decline → 目标装备/手牌不变、不拿【杀】、不背水失血、无残留询问。
+  - 请君：`maybeLvbosheQingjunEnd` 挂问；decline → 不安排额外回合、无残留询问。
+  - 竭战：`maybeZhaoyunJieJiezhan` 挂问；decline → 赵云不摸牌、不视为出【杀】、无残留询问。
+  - 良助：出牌阶段使用【桃】回血后挂问；decline → 不摸牌、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 5 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 87 → **82**（已登 121 个，可选条款共 152 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-23.ts` → 10 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 82 个。
+
+### 2026-12-16 F-530 基建：「可选」维度第二十四批——匡弼（界孙登）/ 周旋（SP张郃）/ 固政（界张昭张纮）/ 制蛮（界马谡）新写「点不发动」断言（缺口 82 → 78）
+
+#### 修复前现象
+
+- 匡弼（界孙登）、周旋（SP张郃）、固政（界张昭张纮）、制蛮（界马谡）的询问只验过「确认发动」，没有断言「点不发动」后不选目标、不置牌、不获得、不防止伤害。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-24.ts`（8 条断言，seed 2620–2623），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 匡弼：`maybeKuangbiStart` 挂问；decline → 不选目标、目标手牌不变、武将牌上不置牌。
+  - 周旋：`enterDiscardPhaseOrSkip` 挂问；decline → 武将牌上不置“旋”、不进入选牌。
+  - 固政：`handleDiscard` 弃置两张后挂问；decline → 张昭张纮不获得、不交还。
+  - 制蛮：`dealDamage` 造成伤害时挂问；decline → 伤害照常入账、目标手牌不被获得。
+- `client/checks/data/skill-spec.tsv` 新增 4 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 82 → **78**（已登 125 个，可选条款共 156 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-24.ts` → 8 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过
+
+#### 遗留
+
+- 可选缺口基线还剩 78 个。
+
+### 2026-12-16 F-531 乱斗池新将：阮籍（同醉 / 咏怀）
+
+#### 做了什么
+
+- 新增武将 **阮籍**（3 体力 · 魏 · 男，取官方口径；用户未给体力势力）：`ruanji_tongzui`（同醉）、`ruanji_yonghuai`（咏怀），并加入 `BRAWL_POOL_IDS`（乱斗池）。
+- 新技能包 `client/src/engine/game-actions/ruanji-skills.ts`，经 `skill-packages.ts` / `skill-packs-load.ts` 注册；`initRuanjiSkills(deps)` 取 `dispatchCardUse` / `handleTrickCard` / `advanceTurnGuarded` / `flipGeneral`。
+- **同醉**：`registerCardUseInterceptHook` 拦截「其他角色使用仅指定自己为目标的基本牌 / 普通锦囊牌」（【桃】【酒】【无中生有】/ 仅指定自己的【铁索连环】/ 对自己的【火攻】）；询问确认后翻面并续跑原牌，牌的效果对阮籍再结算一次：桃→回复 1 点体力，酒→进入【酒】状态，无中生有→摸两张牌，铁索连环 / 火攻→以阮籍为唯一目标再结算一次。
+- **咏怀**：`target-registry.ts` 新增 `noteTargetedCardRecord` / `targetedCardNamesThisTurn`（按牌 id 去重、记牌名，挂在 `GeneralInstance.yonghuaiTurn / yonghuaiCards`）；在 `card-play.ts`（dispatchCardUse 尾、桃 / 酒分支、五谷丰登）、`card-play-tricks.ts`（延时锦囊、即时锦囊显式目标、南蛮入侵、桃园结义）、`respond-batch.ts`（万箭齐发）记录本回合以各角色为目标的牌。
+- `turn-finish.ts` 的 `finishTurnMeta` 末尾（`advanceAfterTurn` 之前）调用 `maybeRuanjiYonghuaiEnd(state)`：本回合以阮籍为目标的牌恰好 1 张时，给出「与该牌牌名字数和 = 5 的基本牌或普通锦囊牌」候选（逐项用 `quoteVirtualUse` 验可用），确认后选目标 / 直接视为使用；非【酒】状态的群体锦囊（南蛮 / 万箭 / 桃园 / 五谷）只对选定的 1 名角色生效（`aoeExclude` 排除其余），处于【酒】状态则按原牌正常展开；结算完由 autoExecute `ruanji_yonghuai_finish` 接回 `advanceTurnGuarded` 推进回合。
+- 接线：`generals.ts`（定义 + `BRAWL_POOL_IDS`）、`general-archetypes.ts`（辅助 / 特殊辅助）、`local-ai.ts` `SKILL_SCORE`（同醉 12 / 咏怀 14）、`ai-wiring-baseline.ts` `PROBED_GENERALS` 追加 `ruanji`、`checks-manifest.json` 登记 `_checks-ruanji.ts`、`_archetypes-check.ts` 基线更新（460 条 / 辅助 79 / 主分类指纹 `ffd3444e`）、`npm run map:anchors` 刷新 `docs/design/arch-trigger-model.md`。
+- 新增 `client/checks/engine/_checks-ruanji.ts`（34 条断言）。
+
+#### 口径（用户未逐条确认时的默认实现）
+
+- 同醉的「额外目标」= 阮籍完整吃一次该牌效果（桃 / 酒 / 无中 / 铁索 / 火攻各自按原文效果结算；火攻要求阮籍有手牌，没有手牌时不询问）。
+- 咏怀统计任意角色的回合结束，含阮籍自己对自己用的【桃】/【酒】；本回合成为过 2 张及以上牌的目标则不询问。
+- 咏怀 2 字牌（决斗 / 火攻）需要 3 字牌，牌库无 3 字牌，故无候选；【铁索连环】统一按 1 名目标使用。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ruanji.ts` → 34 条全过
+- `_archetypes-check` / `_wiring-gate-check` / `_import-guard-check` / `_pending-coverage-check` / `_skill-packages-check` / `_skill-polarity-check` / `_skill-optional-check` / `_skill-assert-coverage-check` / `_skill-buttons-check` / `_selectors-check` / `_skill-map-check` / `_skill-access-check` / `_skill-dualkey-check` / `_skill-name-consistency-check` / `_skill-offer-impl-check` / `_skill-spec-check` / `_checks-generals-shared` / `_checks-skill-text` / `_checks-ai-b` → 全过
+- `tsc -b`：阮籍相关文件无新增报错（仅并行会话既有实验文件的隐式 any 报错）### 2026-12-16 F-532 基建：「可选」维度第二十五批——苦渡（族杨众）/ 十计（周不疑）/ 连环（谋庞统）新写「点不发动」断言（缺口 78 → 75）
+
+#### 修复前现象
+
+- 苦渡（族杨众）、十计（周不疑）、连环（谋庞统）的询问只验过「确认发动」，没有断言「点不发动」后不消耗限定技、不声明牌名、不为该牌增加额外目标且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-25.ts`（6 条断言，seed 2630–2632），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 苦渡：`finishTurn` 结束阶段挂问；decline → 不消耗限定技、不重铸手牌、不设摸牌目标、无残留询问。
+  - 十计：`maybeShijiEnd` 挂问；decline → 不声明牌名、不进入用牌询问、无残留询问。
+  - 连环：孙权对已横置的曹操出【杀】时庞统挂问；decline → 原流程继续、只挂一张【闪】询问、不为该牌增加额外目标、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 3 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 78 → **75**（已登 128 个，可选条款共 159 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-25.ts` → 6 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 75 个技能，继续分批推进。
+
+### 2026-12-16 F-533 基建：「可选」维度第二十六批——清忠（鲁芝）/ 旋风（凌统）/ 离叛（SP许攸）新写「点不发动」断言（缺口 75 → 72）
+
+#### 修复前现象
+
+- 清忠（鲁芝）、旋风（凌统）、离叛（SP许攸）的询问只验过「确认发动」，没有断言「点不发动」后不摸牌、不进入选目标、不变更势力且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-26.ts`（6 条断言，seed 2640–2642），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 清忠：`beginActionPhase` 出牌阶段开始挂问；decline → 不摸牌、不记阶段末交换、无残留询问。
+  - 旋风：凌统失去装备区牌后挂问；decline → 不进入选目标、其他角色手牌不变、无残留询问。
+  - 离叛：`triggerLipanTurnEnd` 回合结束挂问；decline → 势力不变、不摸牌、不获额外出牌阶段、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 3 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 75 → **72**（已登 131 个，可选条款共 162 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-26.ts` → 6 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 72 个技能，继续分批推进。
+
+### 2026-12-16 F-534 基建：「可选」维度第二十七批——和衷（费祎）/ 决讨（曹髦）/ 潜龙（曹髦）新写「点不发动」断言（缺口 72 → 69）
+
+#### 修复前现象
+
+- 和衷（费祎）、决讨（曹髦）、潜龙（曹髦）的询问只验过「确认发动」，没有断言「点不发动」后不摸牌、不消耗限定技、不获得牌且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-27.ts`（6 条断言，seed 2650–2652），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 和衷：手牌数变化为 1 后挂问；decline → 不展示、不摸牌、不记录额外结算方向、无残留询问。
+  - 决讨：体力为 1 时 `beginActionPhase` 挂问；decline → 不消耗限定技、牌堆不变、无后续用牌询问。
+  - 潜龙：`dealDamage` 受伤后挂问；decline → 不获得牌、牌堆不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 3 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 72 → **69**（已登 134 个，可选条款共 165 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-27.ts` → 6 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 69 个技能，继续分批推进。
+
+### 2026-12-16 F-535 基建：「可选」维度第二十八批——泽烈（卢毓族）/ 承诏（董承）/ 别君（李婉）新写「点不发动」断言（缺口 69 → 66）
+
+#### 修复前现象
+
+- 泽烈（卢毓族）、承诏（董承）、别君（李婉）的询问只验过「确认发动」，没有断言「点不发动」后不记惩罚、不进入拼点、不翻面防止伤害且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-28.ts`（6 条断言，seed 2660–2662），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 泽烈：同族角色失去场上最后一张牌后挂问；decline → 不记摸牌/弃牌惩罚、不挂额外交付、无残留询问。
+  - 承诏：本回合获得两张牌后结束阶段挂问；decline → 不进入拼点、双方手牌不变、无残留询问。
+  - 别君②：受伤时挂问；decline → 不翻面、伤害照常入账、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 3 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 69 → **66**（已登 137 个，可选条款共 168 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-28.ts` → 6 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 66 个技能，继续分批推进。
+
+### 2026-12-16 F-536 基建：「可选」维度第二十九批——天命（刘协）/ 罪论（诸葛瞻）/ 法恩（陈群十）新写「点不发动」断言（缺口 66 → 63）
+
+#### 修复前现象
+
+- 天命（刘协）、罪论（诸葛瞻）、法恩（陈群十）的询问只验过「确认发动」，没有断言「点不发动」后不弃不摸、不获得牌、不记次数且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-29.ts`（6 条断言，seed 2670–2672），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 天命：成为【杀】目标后挂问；decline → 刘协不弃不摸、不追问其他角色、无残留询问。
+  - 罪论：结束阶段挂问；decline → 不获得牌、不进入观星选牌、无残留询问（回合正常推进，下一角色摸牌会减少牌堆，断言不锁牌堆）。
+  - 法恩：上一张牌使用者为自己时挂问；decline → 不记次数、使用者手牌不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 3 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 66 → **63**（已登 140 个，可选条款共 171 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-29.ts` → 6 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 63 个技能，继续分批推进。
+
+### 2026-12-16 F-537 基建：「可选」维度第三十批——擅专（曹爽）/ 烈刃（界祝融）新写「点不发动」断言（缺口 63 → 61）
+
+#### 修复前现象
+
+- 擅专（曹爽）、烈刃（界祝融）的询问只验过「确认发动」，没有断言「点不发动」后不移动目标牌、不发起拼点且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-30.ts`（4 条断言，seed 2680–2681），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 擅专①：`dealDamage` 对他人造成伤害后挂问；decline → 不移动目标牌、判定区仍为空、无残留询问。
+  - 烈刃：界祝融使用【杀】指定目标后挂问；decline → 不发起拼点、展示牌仍在手、目标手牌不变、无残留询问（4 人局夹具保证距离）。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 63 → **61**（已登 142 个，可选条款共 173 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-30.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 61 个技能，继续分批推进。
+
+### 2026-12-16 F-538 基建：「可选」维度第三十一批——再起（界孟获）/ 谋溃（伏完）/ 谋溃（界伏完）新写「点不发动」断言（缺口 61 → 58）
+
+#### 修复前现象
+
+- 再起（界孟获）、谋溃（伏完 / 界伏完）的询问只验过「确认发动」，没有断言「点不发动」后不摸不弃、不回复体力、不失去体力且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-31.ts`（6 条断言，seed 2691–2693），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 再起：`maybeMenghuoJieZaiqi` 弃牌阶段结束挂问；decline → 不摸牌、不回复体力、不追问角色、无残留询问。
+  - 谋溃（伏完）：使用【杀】指定目标后挂问；decline → 不摸不弃、牌堆不变、无残留询问。
+  - 谋溃（界伏完）：使用牌指定目标后挂问；decline → 不摸不弃、不失去体力、牌堆不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 3 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 61 → **58**（已登 145 个，可选条款共 176 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-31.ts` → 6 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 款塞（牵招）：文本「你可以令其中一名目标角色选择一项」，但 `card-use.ts` 直接把询问挂在目标角色上且 options 只有 `give/heal`、无 `decline`，牵招本人没有决定是否发动的入口，属于极性缺口，后续需单独修（先问牵招是否发动，再令目标二选一）。
+- 基线缺口仍余 58 个技能，继续分批推进。
+
+### 2026-12-16 F-539 基建：「可选」维度第三十二批——诱进（谋陆逊）新写「点不发动」断言（缺口 58 → 57）
+
+#### 修复前现象
+
+- 诱进（谋陆逊）的询问只验过「发动进入选目标」，没有断言「点不发动」后不进入选目标、不发起拼点且双方手牌不变。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-32.ts`（2 条断言，seed 2694），登记到 `checks-manifest.json`：
+  - 诱进：`maybeLuxunMouYujin` 出牌阶段开始挂问；decline → 不进入选目标、不发起拼点、双方手牌不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 1 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 58 → **57**（已登 146 个，可选条款共 177 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-32.ts` → 2 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 57 个技能，继续分批推进。
+
+### 2026-12-16 F-540 基建：「可选」维度第三十三批——款塞（牵招）补「放弃」路径并新写「点不发动」断言（缺口 57 → 56）
+
+#### 修复前现象
+
+- 款塞文本「每回合限一次，当一名角色使用牌指定目标后，若此牌的目标数不小于你的体力值，你可以令其中一名目标角色选择一项：1.交给你一张牌；2.令你回复1点体力。」
+- 实现 `client/src/engine/game-actions/card-use.ts` 直接把 `SKILL_ACTIVATE_CONFIRM` 挂在目标角色身上，options 只有 `give/heal`，牵招本人没有「发动 / 不发动」入口；目标角色也无法拒绝（规则上目标必须二选一），导致「你可以」的极性缺失。
+
+#### 做了什么
+
+- 修 `client/src/engine/game-actions/card-use.ts`：款塞询问改为两阶段——先挂给牵招本人，options 为 `confirm/decline`，context 带 `qianzhao_kuansai_targetIndex` 与 `qianzhao_kuansai_stage:'owner'`；保留原「询问即记本回合已用」语义不变。
+- 修 `client/src/engine/game-actions/responses/slash.ts` 的 `SKILL_ACTIVATE_CONFIRM|qianzhao_kuansai` 处理器：`stage==='owner'` 时 `decline` 直接返回不做事；`confirm` 才记录发动并挂出目标的 `give/heal` 二选一（`stage:'target'`）；`target` 阶段保持原逻辑。
+- 新增 `client/checks/engine/_checks-spec-optional-33.ts`（2 条断言，seed 2695），登记到 `checks-manifest.json`：款塞询问先落到牵招本人；点「不发动」→ 不令目标选择、不交牌、不回血、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 1 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 57 → **56**（已登 147 个，可选条款共 178 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-33.ts` → 2 条全过
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-15.ts` → 全部通过（既有款塞询问 / 每回合限一次断言回归通过）
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 56 个技能，继续分批推进。
+
+### 2026-12-16 F-541 基建：「可选」维度第三十四批——称象（界曹冲）/ 利驭（界吕布）新写「点不发动」断言（缺口 56 → 54）
+
+#### 修复前现象
+
+- 称象（界曹冲）、利驭（界吕布）的询问只验过「确认发动」，没有断言「点不发动」后不亮牌、不获得牌、不获得目标牌且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-34.ts`（4 条断言，seed 2696–2697），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 称象：`dealDamage` 受伤后挂问；decline → 不亮牌、不获得牌、牌堆不变、无残留询问。
+  - 利驭：界吕布以【杀】造成伤害后挂问；decline → 不获得目标牌、目标不摸牌、牌堆不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 56 → **54**（已登 149 个，可选条款共 180 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-34.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 御策（满宠）：与款塞同型，「你可以展示一张手牌，令伤害来源选择一项」但实现直接由来源选择 discarding/heal，满宠无放弃入口；且展示牌由引擎自动取价值最低的手牌，后续需改为满宠先确认/弃权再令来源二选一。
+- 基线缺口仍余 54 个技能，继续分批推进。
+
+### 2026-12-16 F-542 基建：「可选」维度第三十五批——御策（满宠）补「放弃」路径并新写「点不发动」断言（缺口 54 → 53）
+
+#### 修复前现象
+
+- 御策文本「当你受到伤害后，你可以展示一张手牌，令伤害来源选择一项：1.弃置一张与你展示的牌类别不同的手牌；2.令你回复1点体力。」
+- 实现 `client/src/engine/game-actions/manchong-skills.ts` 直接展示引擎选的最便宜手牌、把 `SKILL_ACTIVATE_CONFIRM` 挂在伤害来源身上，options 只有 `discard/heal`，满宠本人没有「发动 / 不发动」入口，属于极性缺失。
+
+#### 做了什么
+
+- 修 `client/src/engine/game-actions/manchong-skills.ts`：御策询问改为两阶段——先挂给满宠本人，options 为 `confirm/decline`，context 带 `manchong_yuce_attackerIndex` 与 `manchong_yuce_stage:'owner'`；展示牌仍按原实现取价值最低的一张（保留原语义）。
+- 修 `client/src/engine/game-actions/responses/control.ts` 的 `SKILL_ACTIVATE_CONFIRM|manchong_yuce` 处理器：`stage==='owner'` 时 `decline` 直接返回不做事；`confirm` 才挂出伤害来源的 `discard/heal` 二选一（`stage:'target'`）；`target` 阶段保持原逻辑。补导入 `cardCategoryLabel`。
+- 更新既有测试夹具以匹配新流程：
+  - `client/checks/engine/_checks-skills-2.ts`：御策伤害后先断言询问满宠本人，确认后再断言询问伤害来源并令其回血。
+  - `client/checks/engine/_checks-core.ts`：御策锚点断言拆成「先询问满宠本人 → 确认后询问伤害来源」两段。
+- 新增 `client/checks/engine/_checks-spec-optional-35.ts`（2 条断言，seed 2698），登记到 `checks-manifest.json`：御策先询问满宠本人；点「不发动」→ 不令来源选择、不弃来源牌、不回血、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 1 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 54 → **53**（已登 150 个，可选条款共 181 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-35.ts` → 2 条全过
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-2.ts` → 全部通过
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-core.ts` → 检查全部通过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 53 个技能，继续分批推进。
+
+### 2026-12-16 F-543 基建：「可选」维度第三十六批——陈情（SP蔡文姬）新写「点不发动」断言（缺口 53 → 52）
+
+#### 修复前现象
+
+- 陈情（SP蔡文姬）的询问只验过「确认发动→选另一名角色→摸四弃四」，没有断言「点不发动」后不选角色、无人摸牌弃牌、不记本轮已用且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-36.ts`（2 条断言，seed 2699），登记到 `checks-manifest.json`：
+  - 陈情：`triggerChenqing` 角色进入濒死时挂问；decline → 不选另一名角色、无人摸四弃四、不记本轮已用、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 1 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 53 → **52**（已登 151 个，可选条款共 182 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-36.ts` → 2 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 52 个技能，继续分批推进。
+
+### 2026-12-16 F-544 基建：「可选」维度第三十七批——行殇（界曹丕）/ 完杀（神司马懿）新写「点不发动」断言（缺口 52 → 50）
+
+#### 修复前现象
+
+- 行殇（界曹丕）、完杀（神司马懿）的询问只验过「确认发动」，没有断言「点不发动」后不获得死亡角色牌、不回复体力、不取消【桃】、不耗“忍”且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-37.ts`（4 条断言，seed 2700–2701），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 行殇：`maybeCaopiXingshangOnDeath` 其他角色死亡时挂问；decline → 不获得死亡角色牌、不回复体力、无残留询问。
+  - 完杀：神司马懿回合非濒死角色用【桃】时挂问；decline → 不取消、【桃】正常结算（濒死者回复到 1 血）、不耗“忍”、无残留询问（保留求桃询问供续跑，不能只留完杀询问）。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 52 → **50**（已登 153 个，可选条款共 184 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-37.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 50 个技能，继续分批推进。
+
+### 2026-12-16 F-545 基建：「可选」维度第三十八批——恂恂（李典）/ 强识（界张松）新写「点不发动」断言（缺口 50 → 48）
+
+#### 修复前现象
+
+- 恂恂（李典）、强识（界张松）的阶段开始询问只验过「确认发动」，没有断言「点不发动」后不观星/不展示选牌、不记类别且正常推进。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-38.ts`（4 条断言，seed 2702–2703），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 恂恂：`runDrawPhase` 摸牌阶段开始挂问；decline → 不进入观星排列、正常摸牌两张、无残留询问。
+  - 强识：`beginActionPhase` 出牌阶段开始挂问；decline → 不进入展示选牌、不记类别、目标手牌不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 50 → **48**（已登 155 个，可选条款共 186 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-38.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 48 个技能，继续分批推进。
+
+### 2026-12-16 F-546 基建：「可选」维度第三十九批——诱敌（周鲂）/ 诫训（薛综）新写「点不发动」断言（缺口 48 → 46）
+
+#### 修复前现象
+
+- 诱敌（周鲂）、诫训（薛综）的结束阶段询问只验过「确认发动并选目标」，没有断言「点不发动」后不选目标、无人弃牌/不摸牌弃牌、不增加发动次数且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-39.ts`（4 条断言，seed 2704–2705），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 诱敌：`finishTurn` 结束阶段挂问；decline → 不选目标、周鲂手牌不变、目标手牌不变、无残留询问。
+  - 诫训：`finishTurn` 结束阶段挂问；decline → 不进入选目标、发动次数不变、无残留询问（回合正常推进，下一角色摸牌，断言不锁牌堆/目标手牌数）。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 48 → **46**（已登 157 个，可选条款共 188 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-39.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+- 台账复发归因检查通过（仅余并行会话刘繇条目 2 项）
+
+#### 遗留
+
+- 基线缺口仍余 46 个技能，继续分批推进。
+
+### 2026-12-16 F-547 基建：「可选」维度第四十批——谦逊（界陆逊）/ 陷嗣（刘封）新写「点不发动」断言（缺口 46 → 44）
+
+#### 修复前现象
+
+- 谦逊（界陆逊）、陷嗣（刘封）只验过确认发动后置牌，未断言「点不发动」后手牌/他人牌不被移走且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-40.ts`（4 条断言，seed 2706–2707），每技能两条（前置询问成立 + 放弃后的后果），登记到 `checks-manifest.json`：
+  - 谦逊：延时锦囊对界陆逊生效时挂出询问；decline → 手牌不移置武将牌上、手牌仍保留、无残留询问。
+  - 陷嗣：`runTurnStart` 准备阶段挂出询问；decline → 不取其他角色牌、不置“逆”、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 46 → **44**（已登 159 个，可选条款共 190 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-40.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 基线缺口仍余 44 个技能，继续分批推进。
+
+### 2026-12-16 F-548 基建：「可选」维度第四十一批——筑围（陆抗）/ 奇制（王基）新写「点不发动」断言（缺口 44 → 42）
+
+#### 修复前现象
+
+- 筑围（陆抗）、奇制（王基）只验过发动后的获得/弃摸，未断言「点不发动」后判定牌不被拿走、不弃牌不摸牌。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-41.ts`（5 条断言，seed 2708–2709），每条技能均验前置询问成立 + 放弃后的后果，登记到 `checks-manifest.json`：
+  - 筑围：`checkZhuwei` 判定牌为【杀】时挂出询问；decline → 判定牌仍在弃牌堆、不获得牌、不挂 `lukang_zhuwei_buff` 后续询问。
+  - 奇制：回合内使用【杀】指定距离 1 的目标后挂出询问；decline → 王基手牌仍保留、目标手牌不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 44 → **42**（已登 161 个，可选条款共 192 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-41.ts` → 5 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 基线缺口仍余 42 个技能，继续分批推进。
+
+### 2026-12-16 F-549 基建：「可选」维度第四十二批——默识（SP蔡文姬）/ 窃听（界蔡夫人）新写「点不发动」断言（缺口 42 → 40）
+
+#### 修复前现象
+
+- 默识（SP蔡文姬）、窃听（界蔡夫人）只验过发动后的转化使用/摸牌拿装备，未断言「点不发动」后不选牌、不摸牌且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-42.ts`（4 条断言，seed 2710–2711），每条技能均验前置询问成立 + 放弃后的后果，登记到 `checks-manifest.json`：
+  - 默识：`triggerMoshi` 结束阶段挂出询问；decline → 不进入选牌、手牌仍保留、无转化使用/无 `caiwenji_sp_moshi*` 残留询问。
+  - 窃听（界）：其他角色回合结束且未造成伤害时 `finishTurn` 挂出询问；decline → 界蔡夫人不摸牌不拿装备、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 42 → **40**（已登 163 个，可选条款共 194 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-42.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 基线缺口仍余 40 个技能，继续分批推进。
+
+### 2026-12-16 F-550 基建：「可选」维度第四十三批——星卜（谯周）/ 惴恐（界伏皇后）新写「点不发动」断言（缺口 40 → 38）
+
+#### 修复前现象
+
+- 星卜（谯周）、惴恐（界伏皇后）只验过确认发动进入选目标/拼点，未断言「点不发动」后不亮牌、不进入拼点且双方手牌不变。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-43.ts`（4 条断言，seed 2712–2713），每条技能均验前置询问成立 + 放弃后的后果，登记到 `checks-manifest.json`：
+  - 星卜：结束阶段 `finishTurn` 挂出询问；decline → 不进入选目标、无人被设 `qiaozhou_xingbu_mode`、无残留询问（不断言牌堆，回合正常推进）。
+  - 惴恐：其他角色回合开始且界伏皇后已受伤时 `runTurnStart` 挂出询问；decline → 不进入拼点、双方手牌不变、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 40 → **38**（已登 165 个，可选条款共 196 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-43.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 基线缺口仍余 38 个技能，继续分批推进。
+
+### 2026-12-16 F-551 基建：「可选」维度第四十四批——急攻（界郭图逢纪）/ 猝袭（神张辽）新写「点不发动」断言（缺口 38 → 36）
+
+#### 修复前现象
+
+- 急攻（界郭图逢纪）、猝袭（神张辽）只验过确认发动后的摸牌/二选一，未断言「点不发动」后不摸牌、不设手牌上限、不弃牌且不挂后续询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-44.ts`（4 条断言，seed 2714–2715），每条技能均验前置询问成立 + 放弃后的后果，登记到 `checks-manifest.json`：
+  - 急攻：`beginActionPhase` 出牌阶段开始时挂出询问；decline → 不摸牌、不设 `jigongActive`、无残留询问。
+  - 猝袭：`runTurnStart` 其他角色回合开始时挂出询问；decline → 神张辽不弃牌、目标不进入 `zhangliao_shen_cuxi_choice` 二选一、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 38 → **36**（已登 167 个，可选条款共 198 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-44.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 基线缺口仍余 36 个技能，继续分批推进。
+
+### 2026-12-16 F-552 基建：「可选」维度第四十五批——镇骨（郝昭）/ 屯储（李丰）新写「点不发动」断言（缺口 36 → 34）
+
+#### 修复前现象
+
+- 镇骨（郝昭）、屯储（李丰）只验过确认发动后的标记/置粮，未断言「点不发动」后不标记目标、不置“粮”且手牌保留。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-45.ts`（4 条断言，seed 2716–2717），每条技能均验前置询问成立 + 放弃后的后果，登记到 `checks-manifest.json`：
+  - 镇骨：结束阶段 `finishTurn` 挂出选目标询问；decline → 不标记任何角色的 `zhenguBy`、无残留询问。
+  - 屯储：`triggerTunchu` 出牌阶段结束且有手牌时挂出询问；decline → 不置“粮”、手牌保留、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款（可选条款累计 200 条）。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 36 → **34**（已登 169 个，可选条款共 200 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-45.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 基线缺口仍余 34 个技能，继续分批推进。
+
+### 2026-12-16 F-553 基建：「可选」维度第四十六批——弘援（诸葛瑾）/ 拒战（界严颜）新写「点不发动」断言（缺口 34 → 32）
+
+#### 修复前现象
+
+- 弘援（诸葛瑾）、拒战（界严颜）只验过确认发动后的摸牌/各摸一张，未断言「点不发动」后不少摸、不摸牌且无残留询问。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-46.ts`（4 条断言，seed 2718–2719），每条技能均验前置询问成立 + 放弃后的后果，登记到 `checks-manifest.json`：
+  - 弘援：`runDrawPhase` 摸牌阶段开始时挂出询问；decline → 不少摸，正常摸两张、其他角色不摸牌、无残留询问。
+  - 拒战：邻座（座位 2）对界严颜（座位 3）使用【杀】，成为目标后挂出询问；decline → 双方不摸牌、不记录禁限、无残留询问（注意 6 人局 3→0 距离 3，必须用相邻座位，且要设 `activeGeneralIndex` 与 `activePlayerFaction`）。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 34 → **32**（已登 171 个，可选条款共 202 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-46.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 基线缺口仍余 32 个技能，继续分批推进。
+
+### 2026-12-16 F-554 基建：「可选」维度第四十七批——献图（界张松）/ 奋激（周泰）新写「点不发动」断言（缺口 32 → 30）
+
+#### 修复前现象
+
+- 献图（界张松）、奋激（周泰）只验过确认发动后的摸牌/交牌、失去体力摸两张，未断言「点不发动」后不摸不交、不失去体力。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-47.ts`（4 条断言，seed 2720–2721），每条技能均验前置询问成立 + 放弃后的后果，登记到 `checks-manifest.json`：
+  - 献图：`beginActionPhase`（其他角色出牌阶段开始，`turnSerial` 必须为非 `undefined`，否则 `xiantuTurn === turnSerial` 会把首次询问当已问过而跳过）挂出询问；decline → 界张松不摸不交、目标手牌不变、无残留询问。
+  - 奋激：`triggerFenji` 角色被他人弃置/获得而失去手牌后挂出询问；decline → 周泰不失去体力、受害者不摸牌、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 32 → **30**（已登 173 个，可选条款共 204 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-47.ts` → 4 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 基线缺口仍余 30 个技能，继续分批推进。
+
+### 2026-12-16 F-555 基建：「可选」维度第四十八批——追命（闪马超）/ 整论（陆绩）新写「点不发动」断言（缺口 30 → 28）
+
+#### 修复前现象
+
+- 追命（闪马超）、整论（陆绩）只验过确认发动后声明颜色/跳摸牌，未断言「点不发动」后不声明、不弃牌、不跳摸牌、不获得“橘”。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-48.ts`（5 条断言，seed 2722–2723），每条技能均验前置询问成立 + 放弃后的后果，登记到 `checks-manifest.json`：
+  - 追命：邻座（座位 2）为目标的【杀】被接受后挂出询问；decline → 不声明颜色、目标手牌不变、无残留询问。
+  - 整论：`runDrawPhase` 摸牌阶段开始且“橘”数小于体力上限时挂出询问；decline → 不跳过摸牌、不获得“橘”、正常摸两张、无残留询问。
+- `client/checks/data/skill-spec.tsv` 新增 2 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：基线缺口 30 → **28**（已登 175 个，可选条款共 206 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-48.ts` → 5 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 基线缺口仍余 28 个技能，继续分批推进。
+
+### 2026-12-16 F-556 修复+基建：「可选」维度第四十九批——燃己/利驭/潜袭/守御/锦帆/叛侵/藏拙 新写「点不发动」断言，并修复守御 decline 仍弃牌的真 bug（缺口 28 → 21）
+
+#### 修复前现象
+
+- 燃己（谋姜维）、利驭（谋吕布）、潜袭（马岱）、守御（文聘-竞）、锦帆（星甘宁）、叛侵（SP孟获）、藏拙（界卧龙诸葛）未断言「点不发动」后的副作用。
+- 真 bug：**守御**询问点「不发动」（decline）时，`confirmWenpinShouyu` 仍会弃置文聘一张牌并令此牌无效（decline 落进了默认 nullify 分支）。
+
+#### 做了什么
+
+- 修 `client/src/engine/game-actions/huanjie-skills.ts` 的 `confirmWenpinShouyu`：`state.pendingResponseQueue.shift()` 后若 `data.action === 'decline'` 直接 return，不弃牌、不转移不无效。
+- 新增 `client/checks/engine/_checks-spec-optional-49.ts`（14 条断言，seed 2730–2736），7 个技能各验前置询问成立 + 放弃后的后果，登记到 `checks-manifest.json`：
+  - 燃己：结束阶段询问；decline → 不消耗限定技、不获得技能、无残留询问。
+  - 利驭：【杀】造成伤害后询问；decline → 不获得目标牌、目标手牌不变。
+  - 潜袭：准备阶段询问；decline → 不展示牌、手牌保留。
+  - 守御：低体力角色成为【杀】唯一目标时询问；decline → 文聘不弃牌、不转移不无效。
+  - 锦帆：弃牌阶段开始询问；decline → 不置“铃”、手牌保留。
+  - 叛侵：弃牌阶段结束询问；decline → 不将弃牌当【南蛮入侵】使用、记录保留。
+  - 藏拙：游戏开始记录牌名询问；decline → 不记录任何牌名。
+- `client/checks/data/skill-spec.tsv` 新增 7 条 `kind=可选 / state=asserted` 条款。
+- 基线收紧：缺口 28 → **21**（已登 182 个，可选条款共 213 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-49.ts` → 14 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 21 个剩余技能全部是主动/转化类，转入 F-557。
+
+### 2026-12-16 F-557 基建：「可选」维度第五十批——21 个主动/转化类技能补齐「不发动」断言，可选缺口清零（21 → 0）
+
+#### 修复前现象
+
+- 21 个「出牌阶段你可以…」主动/转化类技能（献州、秉正、峻攻、怀异、怀异界、解烦、晖云、焚城、灭计、谄谀、拾昔、克己、宴诛、抚循、奋剑、文灿、翦灭、排异、承启、胆守、安国）在文本上可选，但没有断言确认「不点技能」时不会被系统代发、不消耗次数/限定技。
+
+#### 做了什么
+
+- 新增 `client/checks/engine/_checks-spec-optional-50.ts`（21 条断言，seed 2750–2770）：每个技能以「进入出牌阶段（`beginActionPhase`）但不调用技能」为不发动场景，断言无 `skillId` 匹配的残留询问、手牌/体力/装备不变、`skillsUsedThisTurn` 与 `usedLimitedSkills` 均未记入该技能。登记到 `checks-manifest.json`。
+- `client/checks/data/skill-spec.tsv` 新增 21 条 `kind=可选 / state=asserted` 条款。
+- `client/checks/data/skill-optional-baseline.json` 收紧：缺口 21 → **0**（已登 203 个，可选条款共 234 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-50.ts` → 21 条全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-optional-check.ts` → 「文本可选的确认询问技能 203 个，已登 203 个，基线缺口 0 个」全过
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全过
+
+#### 遗留
+
+- 可选维度缺口已清零。
+- 待核对：**秉正（董允）**文本写「出牌阶段结束时」，但实现（`skill-use.ts` useCaseDongyunBingzheng）是出牌阶段主动技 + `checkOncePerTurn`；本批只断言「不点技能不消耗」，未改其触发时机，记录为文本-实现待对齐项。
+
+
+### 2026-12-16 F-558 P0：限次条款未登记队列清零 + 成略多出牌阶段限次修复 + 袭爵「否则」补齐 + 覆盖率表
+
+#### 修复前现象
+
+- `skill-spec-unlisted.json` 还有 42 个「文本写了限次但没进条款表」的技能；`PHASE_LIMIT_RE` 漏了「两」，国色/移荣/振翼（文本「出牌阶段限两次」）没进 engine 档。
+- 成略（许攸）文本是「转换技，出牌阶段限一次」，但实现用 `checkOncePerTurn`（按回合清），同回合第二个出牌阶段会被误拒。
+- 袭爵（张虎乐綝）的「否则 X 为 4」分支没有条款与开局断言（`skill-otherwise-baseline` 余 1 条）。
+
+#### 做了什么
+
+- `_skill-spec-check.ts` 的 `PHASE_LIMIT_RE` 加入「两」，国色/移荣/振翼自动进 engine 档；其余 39 个技能按已有含技能名的断言各补一条 `kind=次数` 条款（`skill-spec-unlisted.json` 收紧到空，60 → 0）。
+- 修 `src/engine/game-actions/skill-use.ts` `useCaseXuyouChenglue`：去掉按回合的 `checkOncePerTurn/markUsed`，改为 `skillUsesInPhase(general, currentPhaseKey(state), 'xuyou_chenglue')` 按阶段实例计数（同回合第二个出牌阶段可再发动，同阶段第二次被拒）。
+- 新增 `checks/engine/_checks-spec-limit-1.ts`（成略限次断言，已登记 manifest）。
+- 袭爵补条款（`若为回合结束时…；否则X为4`），在 `_checks-otherwise.ts` 补「游戏开始时获得 4 个爵」真实部署测试；`skill-otherwise-baseline.json` 收紧为空（48/48）。
+- 新增 `scripts/skill-coverage-report.mjs`，生成 `checks/data/skill-coverage-report.md`（技能 × 10 维度覆盖率明细）。
+
+#### 验证
+
+- `_skill-spec-check.ts` 全过（未登记 0 / 基线 0）
+- `_skill-otherwise-check.ts` 全过（缺口 0）
+- `_checks-spec-limit-1.ts` 全过
+- `_checks-otherwise.ts` 全过
+- 10 个技能基线类 repo 检查（spec/otherwise/polarity/yesno/optional/dualkey/offer-impl/beishui/assert-coverage/max-uses）全过
+
+### 2026-12-16 F-559 P1：通用 decline 快照 diff 检查器 + 全量快照重扫（修隐锋缺 mandatory）
+
+#### 修复前现象
+
+- 既有拒绝扫描（`_decline-lib`）只比武将字段与少数顶层字段，漏掉 battleStats 等状态；且守御那类「有真实 target 才走到错误分支」需要真实夹具快照比对。
+- 全量快照重扫发现：隐锋（星马岱）文本是锁定技二选一，询问没写 `mandatory: true`，界面会渲染「放弃」并落到默认选项；另新增 `zhoufei_kongsheng_end`（结束阶段拒绝后正常推进）与 `liyan_fuhan`（拒绝后照常进入出牌阶段）未判类。
+
+#### 做了什么
+
+- 新增 `checks/engine/_decline-snapshot.ts`：整份 GameState 展平快照（排除 log/logSeq/pendingResponseQueue 等基础设施字段，过滤懒初始化噪声）、`diffStateSnapshots` 与 `declineWithSnapshot(state, playerId, { allow })`（白名单路径前缀或正则）。
+- `_decline-lib.ts` 的 `scanDecline` 改用该全量快照 + diff 做拒绝扫描。
+- 新增 `checks/engine/_checks-decline-snapshot.ts`（自检正/负对照 + 守御真实上下文整份状态零副作用回归），登记 manifest。
+- 修 `src/engine/game-actions/madai-xing-skills.ts`：隐锋的 SKILL_ACTIVATE_CONFIRM context 补 `mandatory: true`。
+- `skill-decline-baseline.json` 新增并判定 3 条：`zhoufei_kongsheng_end` flow、`liyan_fuhan` flow、`madai_xing_yinfeng` fallback（26 → 29）。
+
+#### 验证
+
+- `_checks-skills-26.ts` 全过（198 个注册，不变 169，变化 29，flow 15/noise 4/fallback 5/once 5，崩溃 0）
+- `_checks-decline-snapshot.ts` 全过（正/负对照 + 守御零副作用）
+
+### F-560 AI 斩杀线/预测/杀牌统计口径修复（P6f–P7b，已修复）
+
+#### 文本依据
+
+- 藤甲：免疫普通【杀】；火焰伤害 +1；【白银狮子】大于 1 点伤害压到 1；【青釭剑】无视防具；【杀】包括普通/火/雷/冰/刺杀；【空城】无手牌不能成为【杀】【决斗】目标；【帷幕】不能成为黑色锦囊目标。
+
+#### 修复前现象
+
+- `lethal.ts`：未校验空城/帷幕/免疫与 AOE 免疫；漏算青釭剑破仁王盾；漏算白银狮子压伤与藤甲火伤；火攻对藤甲未 +1。
+- `ai-forecast.ts`：`predictSlash` 只把 ATTACK 判为藤甲免疫的普通杀；`teamView.slashes`、`predictDuel` 已知杀计数只认 ATTACK。
+- `ai-value-public.ts`：`deckSlash` 只统计 ATTACK。
+- `ai-respond-targets.ts`：狭策只认 ATTACK。
+- 另有火攻自身花色计入可弃花色、宝物装备键误标为 -1 马。
+
+#### 改动位置
+
+- `client/src/engine/lethal.ts`、`ai-forecast.ts`、`ai-value-public.ts`、`ai-respond-targets.ts`、`local-ai-play-candidates.ts`、`local-ai-play.ts`、`local-ai.ts`。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` 新增「藤甲让普通伤害属性的冰杀失效」「teamView.slashes 统计属性杀」断言并通过。
+- 默认快速自对弈种子 1000–1001 冒烟 4 局：2胜2负，失败 0。
+
+### 2026-12-16 F-561 P2：技能触发 smoke 表——927 个技能纳入「触发 + 断言」覆盖基线
+
+#### 修复前现象
+
+- 已有 927 个技能（含 grantedSkills）没有统一的触发覆盖台账：其中 171 个技能只有含技能名的旧断言标签、checks/engine 里找不到该 skill_id 的触发引号字面量；巨象（zhurong_juxiang）两者都没有。
+
+#### 做了什么
+
+- 新增 `checks/repo/_skill-smoke-check.ts`（已登记 `checks-manifest.json`）：
+  - 扫 `generals.ts` 全部技能（skills + grantedSkills，按 id 去重 927 个）；
+  - 覆盖判定 = `checks/engine` 里出现该 `skill_id` 的引号字面量（触发）+ 存在含技能名（去 ☆★）的 `check()` 标签（断言）；
+  - 未覆盖清单写入 `checks/data/skill-smoke-baseline.json`（只减不增：新增未覆盖直接红，收敛后提示收紧）；
+  - `--write-report` 生成 `checks/data/skill-smoke-report.md`（已覆盖/未覆盖明细表）。
+- 基线快照：已覆盖 755 / 927（81.4%），未覆盖 172（missing-id 171、both 1=巨象）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-smoke-check.ts` → 全过（技能 927，已覆盖 755，未覆盖 172，基线 172）
+- `--write-baseline --write-report` → 生成 `client/checks/data/skill-smoke-baseline.json` 与 `client/checks/data/skill-smoke-report.md`
+
+### 2026-12-16 F-562 AI 群体锦囊净收益预测补齐免疫表（P7c，已修复）
+
+#### 文本依据
+
+- 【藤甲】免疫普通【杀】与【南蛮入侵】【万箭齐发】【杀】；祝融【巨象】免疫【南蛮入侵】；【帷幕】不能成为黑色锦囊目标；【智迟】本回合不能成为牌的目标。
+
+#### 修复前现象
+
+- `predictAoe` 只排除藤甲，仍把【巨象】、黑色 AOE 遇【帷幕】、【智迟】等免疫目标算作会掉血；`local-ai-play-candidates.ts` 的 `aoeEstimate` 用它判断 AOE 净收益，可能把对免疫敌人的伤害算成收益、或把免疫队友的损失算进去，导致误判是否该出【南蛮入侵】/【万箭齐发】。
+- 宝物（玉玺）的动作键误标为 `equip_minus_horse`，与装备位 `equip_treasure` 不一致。
+
+#### 改动位置
+
+- `client/src/engine/ai-forecast.ts`：`predictAoe` 增加可选 `card` 参数并复用 `aoeImmune`。
+- `client/src/engine/local-ai-play-candidates.ts`：`aoeEstimate` 传入对应的 `card`。
+- `client/checks/engine/_checks-ai.ts`：新增「南蛮净收益预测尊重祝融巨象免疫」与「宝物装备动作键是 equip_treasure」断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
+
+### 2026-12-16 F-563 P3：运行时 invariant 监控 + invariant 违例最小回放生成器（并修擅专/遁迹/灭计/神君牌区重复、9 个锁定技缺 mandatory）
+
+#### 文本依据
+
+- 【擅专】「将目标的一张牌置于其判定区」是移动不是弃置；【遁迹】「用一张手牌与此牌交换」、灭计「交给其一张锦囊牌」、神君「将……神君牌当……使用」都是移动，原牌不得同时残留弃牌堆。
+- 【蹈节】【夺锐】【坚白】【渐专】【俭衣】【迂志】【断肠】【士则】文本为强制效果（「选择一项」「令」「废除」「获得」），锁定技确认询问不得渲染「放弃」，应显式 `mandatory: true`；【短兵】文本写「你可以对……各造成1点伤害」，显式 `mandatory: false`。
+
+#### 修复前现象
+
+- P3 自对弈 1000 局（brawl，种子 2000–2999）首轮出现 163 条 `locked-mandatory` 与 12 条 `card-zone-duplicate`：擅专/遁迹/灭计/神君把「移动」写成 `removeCardFromHandOrEquip`（该 helper 会 push 弃牌堆）后再放入判定区/手牌，造成同 id 同时存在于弃牌堆与目标区；蹈节等锁定技询问缺 `mandatory`。
+- `pending-target-skill` 误报：放逐二选一、别君等子询问问的是被影响者，目标本就不拥有发起者技能；该 invariant 已删除并在自检留不误报用例。
+- 魄袭 AI 选自己手牌时不看花色，3 次被引擎以「须选择不同花色的牌」拒绝（seed 2007）。
+
+#### 改动位置
+
+- 新增 `client/src/engine/invariant-monitor.ts`（`SGS_INVARIANT_MONITOR=1` 或 `setInvariantMonitorEnabled(true)` 生效；`card-zone-duplicate`/`hp-bounds`/`pending-index`/`locked-mandatory`；错误带 `seed/step/检查名`）；`client/src/engine/selfplay-loop.ts` 每步后调用 `assertStateInvariants(state, { seed, step: steps })`。
+- 新增 `client/checks/engine/_checks-invariants.ts`（7 条正负对照，含放逐二选一不误报）并登记 `client/checks-manifest.json`。
+- 新增 `client/scripts/invariant-to-check.mjs`：从 `failing.jsonl` 提取 `[invariant:<name>] seed= step=` 自动生成只重放到 `step + 1` 的 `client/checks/engine/_checks-invariant-replay.ts`（已登记 manifest，当前 5 条：seed 2011/2121/2164 card-zone-duplicate、2019/2209 locked-mandatory）。
+- `client/src/engine/game-actions/caoshuang-skills.ts`（擅专）、`xunshu-zu-skills.ts`（遁迹、神君）、`respond-target-pick.ts`（灭计）改用 `detachCardFromHandOrEquip`，不再经 `removeCardFromHandOrEquip` 进弃牌堆；`checks/engine/_checks-skills-4b.ts`、`_checks-xunshu-zu.ts` 各补「不同时残留弃牌堆」断言（神君同时断言弃牌堆只出现一次）。
+- `client/src/engine/game-actions/card-play.ts`（蹈节、渐专 `mandatory: true`；短兵 `mandatory: false`）、`huanjie-skills.ts`（夺锐）、`expansion-cards.ts`（坚白）、`turn-end-phase.ts`（俭衣）、`skill-hooks.ts`（迂志）、`caiwenji-jie-skills.ts`（断肠）、`skill-core.ts`（士则）补 `mandatory` 声明；`checks/engine/_checks-skills-2b.ts` 补蹈节 `mandatory === true` 断言。`invariant-monitor.ts` 的 `locked-mandatory` 改为要求显式布尔 `mandatory`（true 不可放弃 / false 显式可放弃）。
+- `client/src/engine/ai-respond-targets.ts` 新增 `ganning_shen_poxi_pick` 分支：从双方手牌按价值挑花色互异的至多四张，且尽量含一张自己的牌；`checks/engine/_checks-ai-b.ts` 补「魄袭 AI 选牌花色互不相同且有自己的一张」断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-invariants.ts` → 7/7 通过。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-invariant-replay.ts` → 5/5 通过（修复前会抛对应 invariant）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-xunshu-zu.ts`、`_checks-skills-2b.ts`、`_checks-skills-4b.ts`、`_checks-ai-b.ts` → 全部通过。
+- `SGS_INVARIANT_MONITOR=1 npm run selfplay:bug -- --from=2000 --count=1000 --jobs=8 --allow-rejected=10000 --out=.batch/p3-1000c` → 完成 999 / 卡死 0 / 异常 0 / 超时 1 / 崩溃 0 / 协议 0；invariant errors 0（连续 1000 局无 invariant 报错；剩下 1 条 seed=2144 的 30s 超时与 162 次既有拒绝 `jiaxu_jie_luanwu` 等尚未处理）。
+- `npm run check` 运行到 `_ai-experiments-check.ts` 因 `play_rollout_deep, focus_finish_first` 未登记失败，属并行会话实验开关改动，与本条无关；受影响的 5 个检查文件已单独全部通过。
+
+#### 遗留
+
+- 自对弈仍有 1 个超时（seed=2144）和既有拒绝（主要是 `jiaxu_jie_luanwu` 的 AI 报价/响应错配），留待后续批次。
+
+### 2026-12-16 F-564 多副本同名锦囊按目标选择合法颜色副本（P7d，已修复）
+
+#### 文本依据
+
+- 【帷幕】：锁定技，你不能成为黑色锦囊牌的目标。手里同时有黑色与红色同名牌时，红色副本可以指定帷幕角色。
+
+#### 修复前现象
+
+- 出牌候选只看 `hand.find(c => c.name === 卡名)` 的第一张同名锦囊；若第一张是黑色【过河拆桥】/【顺手牵羊】/【决斗】，遇到【帷幕】目标就会误判为没有合法目标，红色副本明明可用却不报价。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts`：过河拆桥/顺手牵羊改为收集全部同名副本，按目标调用 `blockedByWeimu` 选合法副本，并给 `offer` 传实际使用的 `cardId`。
+- `client/src/engine/local-ai-play-candidates.ts`：决斗同样按目标选择合法颜色副本。
+- `client/checks/engine/_checks-ai.ts`：新增「黑色过河拆桥在前时仍能用红色副本拆帷幕目标」「黑色决斗在前时仍能用红色副本对帷幕目标出决斗」两条回归断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
+
+### 2026-12-16 F-565 AI 侧【帷幕】显式列出界贾诩形态（P7e，复核后为冗余）
+
+#### 文本依据
+
+- 界贾诩【帷幕】：锁定技，你不能成为黑色锦囊牌的目标；引擎 `hasWeimu()` 已覆盖 `jiaxu_weimu` / `jiaxu_jie_weimu` / `jiaxu_sp_weimu`。
+
+#### 修复前现象
+
+- 复核发现 `knowsSkill` 通过 `skillBaseId` 已把 `jiaxu_jie_weimu` 归一为 `jiaxu_weimu`，原逻辑不会误判界贾诩；本次仅显式列出，行为不变，断言保留作防回归。
+
+#### 改动位置
+
+- `client/src/engine/ai-respond-helpers.ts`：`blockedByWeimu` 增加 `jiaxu_jie_weimu`。
+- `client/src/engine/lethal.ts`：斩杀线 `blockedByWeimu` 增加 `jiaxu_jie_weimu`。
+- `client/src/engine/local-ai-play.ts`：离间、急袭、奇策、族荀攸奇策目标过滤增加 `jiaxu_jie_weimu`。
+- `client/checks/engine/_checks-ai.ts`：新增「界贾诩的帷幕同样挡住黑色过河拆桥」断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
+
+### 2026-12-16 F-566 P4：技能文本锁 + 规则口径库文档 + 技能变更→断言联动守卫
+
+#### 文本依据
+
+- P4 路线验收口径：整理规则口径库 + 变更联动——新改一个技能文本，若条款表未更新则仓库检查直接变红；改技能描述必须同步条款表，改技能代码必须跑对应断言。
+
+#### 修复前现象
+
+- `generals.ts` 是技能文本权威，但改技能名/描述后没有任何常驻检查比对，条款表 `skill-spec.tsv` 可以静默与文本脱节；改技能实现代码后也没有机制去找「该跑哪些断言」，只能靠记忆手挑 checks 文件。
+- P3 之前已有的 `check_clause` 只能校验「条款里的 clause 仍是描述原文片段」，管不住「描述改了但条款没同步」的反方向。
+
+#### 改动位置
+
+- 新增 `client/checks/repo/_skill-text-lock-check.ts`：对 927 个技能计算 `sha256(name + '\\0' + sorted(unique(normalized description))).slice(0,20)` 写入 `client/checks/data/skill-text-baseline.json`；默认检查 4 项（基线可读 / 文本未发生未同步变更 / 新增技能已登记 / 删除技能无残留），失败时逐个列出技能并提示 `--accept=<ids>`；`--accept=id1,id2` 只接受指定技能、`--write-baseline` 全量重建。
+- 新增 `client/scripts/skill-change-guard.mjs`：从 `git diff`（含 `-U8` hunk 上下文）或 `--files=` 找改动的 `client/src/engine/**/*.ts`，提取技能 id；按 `skill-spec.tsv` 的 asserted 断言标签映射到 `checks/**` 中包含该标签的检查文件，未进条款表退回 `skill_id` 字面量搜索；找不到对应断言时以非零退出码拦住；`--run` 逐个跑对应检查。改动行里识别不到技能 id 时退化为扫全文技能 id。
+- `client/checks-manifest.json` 登记 `checks/repo/_skill-text-lock-check.ts`；`client/package.json` 新增 `check:affected`（守卫 `--run`）与 `check:skill-text`。
+- 新增 `docs/design/test-skill-rule-baseline.md`：权威文本→条款表→断言三层、各份棘轮基线清单、改文本与改代码的固定动作；`docs/README.md` 索引表登记。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts` → 4/4 通过（927 个技能；变更 0 / 新增 0 / 残留 0）。
+- 红线实测：临时把【天妒】描述追加「（临时红测）」后跑文本锁 → FAIL「技能描述/名称未发生未同步的变更」，输出 `guojia_tiandu【天妒】 → 先更新 skill-spec.tsv 条款与断言，再运行本片 --accept=guojia_tiandu`（退出码 1）；从备份还原 `generals.ts` 后复跑通过、无临时文本残留。
+- `node scripts/skill-change-guard.mjs --files=src/engine/game-actions/xunshu-zu-skills.ts --run` → 识别 4 个技能，映射到 `checks/engine/_checks-xunshu-zu.ts`、`checks/engine/_checks-ai.ts` 并全部通过。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts` → 全部通过（971 条 / 545 个技能；待补 0）。
+- `node scripts/run-engine-checks.mjs checks/repo/_doc-links-check.ts` → 全部通过。
+- `npm run check` 仍受并行会话 `_ai-experiments-check.ts`（`play_rollout_deep, focus_finish_first` 未登记）影响，与本条改动无关；本条直接影响的三片已单跑通过。
+
+#### 遗留
+
+- `_skill-text-lock-check.ts` 目前只锁 `generals.ts`；技能文本若在其他数据源也有副本，需后续并入同一基线。
+- 变更守卫按「断言标签命中文件」映射，公共引擎机制改动（识别不到技能 id）仍需人工跑 `_checks-engine-rules` / `_checks-ai`。
+
+### 2026-12-16 F-567 响应阶段【杀】转化与穆穆封杀对齐引擎（P7f，已修复）
+
+#### 文本依据
+
+- 神吕布【无谋】：普通锦囊牌只能当普通【杀】使用或打出；谋关羽【威临】：目标角色同色手牌视为【杀】；界关平【竭勇】：手牌中最后一张红色牌可当【杀】使用或打出；孙鲁育【穆穆】②：本阶段不能使用或打出【杀】。
+
+#### 修复前现象
+
+- `ai-respond-helpers.ts` 的 `pickSlash` 只覆盖龙胆、武圣、SP关平义继，未覆盖引擎 `isCardUsableAsAttack` 已支持的【无谋】转化普通锦囊、【威临】同色手牌、【竭勇】最后红牌；同时未检查 `mumuNoSlashPhase`，穆穆封杀阶段仍会把【杀】当响应牌报价，导致被引擎拒绝或空过响应机会。
+
+#### 改动位置
+
+- `client/src/engine/ai-respond-helpers.ts`：`pickSlash` 增加穆穆封杀早退，并补齐无谋、威临、竭勇三个转化出口。
+- `client/checks/engine/_checks-ai.ts`：新增「神吕布无谋可用普通锦囊当杀响应南蛮」「谋关羽威临可用同色手牌当杀响应南蛮」「界关平竭勇可用仅剩红牌当杀响应南蛮」「穆穆封杀阶段 AI 不会把杀当响应打出」四条断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
+
+#### 后续
+
+- 作者确认 SP关羽【武圣】为“任意手牌当【杀】使用或打出”，已由 F-568（P7g）统一修复响应、使用、预测与 AI 候选四处。
+
+### 2026-12-16 F-568 SP关羽【武圣】任意手牌当杀对齐引擎与 AI（P7g，已修复）
+
+#### 文本依据
+
+- SP关羽【武圣】：你可以将一张手牌当【杀】使用或打出（不限颜色）。
+
+#### 修复前现象
+
+- 响应侧：`isCardUsableAsAttack` 未登记 `guanyu_sp_wusheng`，AI `pickSlash` 也未覆盖，SP关羽用黑牌响应【南蛮入侵】等会被引擎拒绝。
+- 使用侧：`card-use.ts` 的 `extra.wusheng` 分支仍统一要求红色牌，SP关羽黑色手牌当【杀】会被拒；AI 主动出牌候选也没有 SP关羽武圣出口。
+- 预测侧：`ai-forecast.ts` 的 `exactAoeAnswer` / `conversionAnswerChance` 未把 SP关羽任意手牌视为可响应【杀】。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/card-play-tail.ts`：`isCardUsableAsAttack` 为 `guanyu_sp_wusheng` 放行任意手牌。
+- `client/src/engine/game-actions/card-use.ts`：`extra.wusheng` 分支仅普通/界关羽要求红牌，SP关羽不限颜色。
+- `client/src/engine/ai-respond-helpers.ts`：`pickSlash` 增加 SP关羽任意手牌当【杀】。
+- `client/src/engine/ai-forecast.ts`：`exactAoeAnswer` / `conversionAnswerChance` 补 SP关羽任意手牌可响应【杀】。
+- `client/src/engine/local-ai-play-candidates.ts`：主动出牌候选补 SP关羽武圣转化出口。
+- `client/checks/engine/_checks-ai.ts`：新增「SP关羽武圣可用黑色手牌当杀响应南蛮」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
+- `node scripts/run-engine-checks.mjs checks/engine/_legal-check.ts` → 出牌可用性对照全部通过。
+
+### 2026-12-16 F-569 更正：锦囊牌「借刀杀人」正名为「借刀」
+
+#### 文本依据
+
+- 用户指出：锦囊牌名称是「借刀」，不是「借刀杀人」。
+
+#### 做了什么
+
+- 全量替换 `借刀杀人` → `借刀`（53 个文件）：`card-utils.ts` 的 `CARD_NAME_NAMES.borrow_sword`、`tooltipData.ts` 卡牌名、`skill-core.ts` / `xunshu-zu-skills.ts` / `zhugeliang-sp-skills.ts` / `shefu.ts` 的牌名映射、各技能日志与报错文案、`generals.ts` 内引用该牌的技能文本（3 处）、UI 文案、检查断言与 `checks/data/skill-spec.tsv`；`client/src`、`shared/src`、`client/checks` 中已无「借刀杀人」残留（`docs/log`、`docs/reports` 为历史快照不改）。
+- `card-name-length.ts`：`borrow_sword` 的牌名字数由 4 改为 2（借刀 = 两字），注释同步移入「两字锦囊」。
+
+#### 验证
+
+- `_checks-core` / `_checks-engine-rules` / `_checks-skill-text` / `_checks-skills-4` / `_checks-skills-6` / `_checks-ruanyu` / `_checks-lvbu-shen` / `_checks-ruanji` / `_checks-ai-b` / `_skill-name-consistency-check` / `_checks-skills-3` / `_checks-skills-28` / `_checks-spec-optional-15/17/50` / `_checks-virtual-limits` / `_legal-check` / `_checks-zhongyao-sp` → 全过
+### 2026-12-16 F-569 响应转化审计补漏：龙魂方块当火杀 + 龙胆预测口径修正（P7h，已修复）
+
+#### 文本依据
+
+- 神赵云【龙魂】：你可以将一至两张花色相同的牌当对应牌使用或打出：♥当【桃】、♦当火【杀】、♣当【闪】、♠当【无懈可击】。
+- 赵云【龙胆】：你可以将一张【杀】当【闪】、一张【闪】当【杀】使用或打出；引擎 `dodge-response` 对龙胆当【闪】只接受普通【杀】。
+
+#### 修复前现象
+
+- 引擎 `isCardUsableAsAttack` 未登记神赵云方块牌当火【杀】，AI `pickSlash` 与 `ai-forecast` 也不识别，神赵云用♦牌响应【南蛮入侵】/【决斗】会空过或被拒。
+- P7a 把龙胆当【闪】的已知牌统计统一改为 `isSlashCard` 过头了：`exactAoeAnswer` 和 `conversionAnswerChance` 把火杀/雷杀也算成可用【闪】，与引擎只允许普通【杀】不一致，高估对手/己方防御。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/card-play-tail.ts`：`isCardUsableAsAttack` 为 `zhaoyun_shen_longhun` 放行♦牌。
+- `client/src/engine/ai-respond-helpers.ts`：`pickSlash` 补神赵云♦牌当火【杀】。
+- `client/src/engine/ai-forecast.ts`：`exactAoeAnswer` / `conversionAnswerChance` 补龙魂♦火杀，且龙胆当【闪】改回只统计普通【杀】。
+- `client/checks/engine/_checks-ai.ts`：新增「神赵云龙魂可用方块牌当火杀响应南蛮」。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
+- `node scripts/run-engine-checks.mjs checks/engine/_legal-check.ts` → 出牌可用性对照全部通过。
+
+### 2026-12-16 F-570 候选杀对藤甲/朱雀羽扇的判定对齐结算（P7i，已修复）
+
+#### 文本依据
+
+- 【藤甲】：普通【杀】对你无效，火/雷等属性伤害有效；朱雀羽扇仅在开启“武器牌加强”时把普通【杀】视为火【杀】；青釭剑令目标防具无效。
+
+#### 修复前现象
+
+- `local-ai-play-candidates.ts` 两处 `armorMatch` 只看牌名是否为火杀/雷杀；若装备朱雀羽扇，则**任何**【杀】都被视为可穿藤甲，即使未开启武器加强、或是冰杀/刺杀，导致候选把普通杀/冰杀/刺杀打进藤甲，实际无效。反过来，只按牌名判断也容易与 `slashNature` 的属性判定漂移。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：抽出 `bypassVineBySlash`：使用 `slashNature(c) !== 'normal'` 判断属性杀，朱雀羽扇只在 `state.weaponEnhance === true` 且牌面为普通【杀】时生效；两处 `armorMatch` 共用该函数。
+- `client/checks/engine/_checks-ai.ts`：新增「未开武器加强时朱雀扇普通杀不能穿藤甲」断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
+
+### 2026-12-16 F-571 多张不同【杀】时按防具选择有效牌（P7j，已修复）
+
+#### 文本依据
+
+- 【藤甲】免疫普通【杀】、【仁王盾】使黑色【杀】无效；手里同时有普通杀与火杀/红杀时应能选择有效的一张。
+
+#### 修复前现象
+
+- `local-ai-play-candidates.ts` 主出杀分支固定取 `slashesInHand[0]`。若第一张是对所有目标都无效的牌（例如黑普通杀遇全体仁王盾、普通杀遇全体藤甲），即使第二张火杀/红杀有效，候选也会因为第一张无合法目标而整条不报价。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts`：提取 `foesForSlashCard` / `slashHasLegalTarget`，在出杀分支选择第一张“至少有一个合法目标”的【杀】，全无效时才退回原第一张。
+- `client/checks/engine/_checks-ai.ts`：新增「第一张杀全被藤甲挡时自动改用第二张火杀」断言。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
+
+### 2026-12-16 F-572 种子 1179 公共循环复核已恢复正常（P7k，无代码改动）
+
+#### 修复前现象
+
+- P6c 批次记录：种子 1179 的暖方/冷方两局均在 243 步以 `winner=null, outcome=draw, ok=false` 结束，双方均未正常收官，属于公共循环/兜底问题。
+
+#### 复核与结论
+
+- P7 一系列规则一致性修复后，使用同一决策审计配置复核：`node scripts/run-engine-checks.mjs checks/engine/_tactical-p4c.ts --seeds=1179 --out=../docs/reports/tactical-p7-seed1179.json`。
+- 结果：对照组 `winner=warm, steps=277, decisions=238`，处理组 `winner=warm, steps=277, decisions=238`，处理组 `belief_calibrate` 命中 1449；两局均正常结束，无 243 步卡住现象。
+- 本轮不新增代码；回归复现命令保留在 P7 审计文档「执行健壮性」项，后续可用同一种子单独复核。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_tactical-p4c.ts --seeds=1179 --out=../docs/reports/tactical-p7-seed1179.json`
+
+### 2026-12-16 F-573 青釭剑无视仁王盾：AI 出杀候选补齐青釭剑豁免（P7l）
+
+#### 文本依据
+
+- 【青釭剑】：锁定技，当你使用【杀】指定目标后，你令其防具无效。
+- 因此装备青釭剑时，黑色【杀】可以正常指定装备【仁王盾】的目标；候选层不能按“黑杀遇仁王盾无效”提前过滤。
+
+#### 修复前现象
+
+- `ai-respond-helpers.ts` 的 `slashTargetValue` 只要看到目标防具是【仁王盾】且【杀】为黑色就返回 -100；
+- `local-ai-play-candidates.ts` 的 `slashHasLegalTarget` 也直接以“仁王盾 + 黑色杀”返回 false。
+- 结果：装备青釭剑的 AI 面对仁王盾目标时，即便手里有黑色【杀】也不会报价/出杀，候选与引擎结算不一致。
+
+#### 改动位置
+
+- `client/src/engine/ai-respond-helpers.ts`：`slashTargetValue` 增加可选 `ignoresArmor` 参数，为 true 时跳过仁王盾黑杀压制。
+- `client/src/engine/local-ai-play-candidates.ts`：提取 `ignoresArmor = active.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD`，`slashHasLegalTarget` 与三处 `slashTargetValue` 调用统一传入。
+- `client/checks/engine/_checks-ai.ts`：新增断言“青釭剑无视仁王盾：黑色杀仍会指定目标”。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` 全部通过（日志见 `docs/log/2026-12-16-ai-strength-p7-ai-check.log`）。

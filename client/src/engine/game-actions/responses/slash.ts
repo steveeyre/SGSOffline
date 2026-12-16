@@ -148,7 +148,8 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const selfIdx = indexOfGeneral(state, general)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        general.chenqingRound = state.roundState?.roundNumber ?? 0
+        // 陈情文本是「每轮限一次」，轮 = roundSerial；roundNumber 是行动单元大回合，粒度不对
+        general.chenqingRound = state.roundSerial ?? 0
         const dyingIdx = ctx.caiwenji_sp_chenqing_dyingIndex as number
         const cands = expAliveIdx(state, g => g !== general && indexOfGeneral(state, g) !== dyingIdx)
         if (cands.length === 0) return
@@ -478,6 +479,32 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         const kuansaiOwner = state.generals[ctx.qianzhao_kuansai_ownerIndex as number]
+        // 第一阶段：牵招本人决定是否发动
+        if (ctx.qianzhao_kuansai_stage === 'owner') {
+            if (action !== 'confirm' || !kuansaiOwner) return
+            const kuansaiTargetIndex = ctx.qianzhao_kuansai_targetIndex as number
+            const kuansaiTarget = state.generals[kuansaiTargetIndex]
+            if (!kuansaiTarget?.alive) return
+            kuansaiOwner.kuansaiTurn = state.turnSerial
+            addLog(state, `【${getGeneralName(kuansaiOwner)}】发动【款塞】`)
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: kuansaiTargetIndex,
+                context: {
+                    skillId: 'qianzhao_kuansai',
+                    skillName: '款塞',
+                    description: '交给牵招一张牌，或令其回复1点体力',
+                    options: [
+                        { action: 'give', label: '交给牵招一张牌' },
+                        { action: 'heal', label: '令牵招回复1点体力' },
+                    ],
+                    qianzhao_kuansai_ownerIndex: ctx.qianzhao_kuansai_ownerIndex,
+                    qianzhao_kuansai_stage: 'target',
+                },
+            })
+            return
+        }
+        if (action !== 'give' && action !== 'heal') return
         if (action === 'give' && general.hand.length > 0) {
             // 「将一张手牌交给」：交哪张由出牌人自己挑
             if (pushPickOwnCardAsk(state, general, {
@@ -667,7 +694,9 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const dead = state.generals[deadIdx]
         if (!dead) return
         const def = getGeneralById(dead.generalId)
-        const skipped = ['limited', 'awakened']
+        // 与 triggerLingjuFenxin 的过滤表保持一致：使命技 / 主公技 / 持恒技在本仓还没有
+        // 对应的 SkillType（只有 limited / awakened 等五类），先保留在名单里对齐文本
+        const skipped = ['limited', 'awakened', 'mission', 'lord']
         const gained: string[] = []
         for (const skill of def?.skills ?? []) {
             if (skipped.includes(String(skill.type))) continue
@@ -675,7 +704,6 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             general.acquiredSkills = [...(general.acquiredSkills ?? []), skill.id]
             gained.push(skill.name)
         }
-        general.fenxinGained = true
         if (gained.length > 0) {
             addLog(state, `【${getGeneralName(general)}】发动【焚心】，获得【${def?.name ?? dead.generalId}】的技能：${gained.join('、')}`)
         }
@@ -785,7 +813,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         if (action.startsWith('jiedao:')) {
             const killTarget = state.generals[Number(action.slice('jiedao:'.length))]
             if (!killTarget?.alive || killTarget === owner || !owner.equip.weapon) return
-            addLog(state, `【${getGeneralName(owner)}】【畜鸣】${getGeneralName(general)}将${cardFullName(card)}当【借刀杀人】令【${getGeneralName(owner)}】对【${getGeneralName(killTarget)}】使用【杀】`)
+            addLog(state, `【${getGeneralName(owner)}】【畜鸣】${getGeneralName(general)}将${cardFullName(card)}当【借刀】令【${getGeneralName(owner)}】对【${getGeneralName(killTarget)}】使用【杀】`)
             resolveTrickBorrowSword({
                 state, general,
                 card: asTrick(TrickCardName.BORROW_SWORD),
@@ -892,7 +920,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_sp_zhuiji_discard', 
     state.pendingResponseQueue.shift()
     const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
     if ('error' in removed) return removed
-    state.discard.push(removed)
+    // 移除函数已入弃牌堆；重复 push 会让同一张牌在牌堆里出现两份
     addLog(state, `【${getGeneralName(general)}】【追击】弃置${cardFullName(removed)}`)
 }) as ResponseHandler)
 

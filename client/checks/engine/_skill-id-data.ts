@@ -20,6 +20,8 @@ export const PHASE_SUFFIXES = new Set([
     'top', 'trick_target', 'use', 'use_next', 'victim', 'wine', 'wuzhong', 'yin',
     // SP诸葛亮【燔心】：令他人获得“狂暴”“无谋”后，移去其“暴怒”并摸牌的子阶段
     'take',
+    // 吴懿【识变】②：额外指定目标那张牌的结算（与主询问分开，避免覆盖原牌的目标结算）
+    'extra_resolve',
 ])
 
 /** 不属于任何武将技能的机制 id */
@@ -48,6 +50,18 @@ export const MECHANIC_IDS = new Map<string, string>([
     ['rogue_tuixin', '推心置腹：选牌'],
     ['rogue_tuixin_give', '推心置腹：交出选中的牌'],
     ['rogue_binglin_next', '兵临城下：下一张牌的结算询问'],
+    // 董昭【妙略】发给自己的衍生锦囊【瞒天过海】的结算询问：属于牌的效果而不是武将技能，
+    // 与上面 roguelike 扩展牌同一口径（`dongzhao_mantian` 不是技能 id，所以也不走子阶段后缀）
+    ['dongzhao_mantian_pick', '瞒天过海：取目标一张牌'],
+    ['dongzhao_mantian_give', '瞒天过海：把取到的牌交给目标'],
+    // 管辂【稽疑】的六个子询问：技能本体是 guanlu_jiyi，这些只是它弹出的步骤
+    ['guanlu_jiyi_again', '稽疑：赢了之后是否继续拼点'],
+    ['guanlu_jiyi_target', '稽疑：选择继续拼点的对象'],
+    ['guanlu_jiyi_effect', '稽疑：选择一张拼点牌作为效果'],
+    ['guanlu_jiyi_target_card', '稽疑：选择一张拼点牌取目标'],
+    ['guanlu_jiyi_judge_suit', '稽疑：由拼点赢家选【闪电】判定牌花色'],
+    ['guanlu_jiyi_judge_value', '稽疑：由拼点赢家选【闪电】判定牌点数'],
+    ['guanlu_jiyi_damage', '稽疑：受伤后是否拼点'],
     // 技能内部的「弃一张牌」选牌询问：技能本体另有 id，这两条只是它弹出的子阶段
     ['zhangliao_shen_cuxi_pay', '神张辽·猝袭：弃置一张牌的选牌询问'],
     ['simayi_shen_wansha_fenjian', '神司马懿·完杀：濒死求桃时改判是否完杀的选牌询问'],

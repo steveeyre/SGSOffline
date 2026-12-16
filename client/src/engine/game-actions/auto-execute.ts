@@ -29,6 +29,7 @@ export interface AutoExecuteDeps {
     resolveXiantuCost: (...args: any[]) => any
     resumeAfterBizheng: (...args: any[]) => any
     resumeSheyanExtra: (...args: any[]) => any
+    resumeWuyiShibianExtraTrick: (...args: any[]) => any
     resumeXuanqiuExtra: (...args: any[]) => any
     respondSunshaoBizhengTarget: (...args: any[]) => any
     useVirtualDuel: (...args: any[]) => any
@@ -170,6 +171,11 @@ export const AUTO_EXECUTE_HANDLERS: Record<string, (state: GameState, general: G
 
     'dongyun_sheyan_extra': (state, general, pending, ctx) => {
         deps.resumeSheyanExtra(state, ctx)
+    },
+
+    // 识变②（吴懿）：普通锦囊的额外目标在本次结算之后单独生效一次
+    'wuyi_shibian_extra_resolve': (state, general, pending, ctx) => {
+        deps.resumeWuyiShibianExtraTrick(state, ctx)
     },
 
     'fuwan_jie_moukui_settle': (state, general, pending, ctx) => {

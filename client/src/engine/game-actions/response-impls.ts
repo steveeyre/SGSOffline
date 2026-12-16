@@ -64,7 +64,7 @@ export function chengqiTargetsOf(state: GameState, owner: GeneralInstance, name:
             .filter(({ g }) => g.alive)
             .map(({ i }) => i)
     }
-    // 借刀杀人：第一阶段选「持有武器的角色」，第二阶段再选被要求出杀的角色
+    // 借刀：第一阶段选「持有武器的角色」，第二阶段再选被要求出杀的角色
     if (name === TrickCardName.BORROW_SWORD) return borrowHolderCandidates(state, owner, false)
     return state.generals
         .map((g, i) => ({ g, i }))
@@ -103,7 +103,7 @@ export function xianzhuReuseTargets(card: Card, targetIdx: number | undefined): 
         TrickCardName.ARROWS, TrickCardName.DRAW_TWO, TrickCardName.LIGHTNING,
     ]
     if (staged.includes(card.name as TrickCardName)) return []
-    if (card.name === TrickCardName.BORROW_SWORD) return { error: '【借刀杀人】需要手动指定目标' }
+    if (card.name === TrickCardName.BORROW_SWORD) return { error: '【借刀】需要手动指定目标' }
     if (targetIdx === undefined) return { error: '没有可指定的目标' }
     return [targetIdx]
 }

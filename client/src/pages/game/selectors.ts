@@ -131,6 +131,8 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     guyong_shenxing: TWO,
     guyong_jie_shenxing: TWO,
     zhouchu_yilie: TWO,
+    // 野破（刘繇）：「至少一张牌」当【桃】或【杀】，不限张数
+    liuyao_yepo: MANY,
 }
 
 /**
@@ -185,6 +187,7 @@ const EQUIP_SKILL_FILTER: Record<string, (card: Card) => boolean> = {
     diaochan_lijian: () => true,
     xuhuang_duanliang: (c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB,
     xuhuang_jie_duanliang: (c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB,
+    yujin_sp_lixing: (c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB,
     daqiao_guose: (c) => c.suit === CardSuit.DIAMOND,
     sunquan_zhiheng: () => true,
     sunquan_jing_zhiheng: () => true,
@@ -195,6 +198,8 @@ const EQUIP_SKILL_FILTER: Record<string, (card: Card) => boolean> = {
     equip_zhangba_spear: () => true,
     // 引兵（祖茂）：「任意张非基本牌」不含装备区限制，装备区的非基本牌同样可以置于武将牌上
     zumao_yinbing: (c) => c.category !== CardCategory.BASIC,
+    // 野破（刘繇）：「至少一张牌」含装备区的牌
+    liuyao_yepo: () => true,
 }
 
 const RED = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND

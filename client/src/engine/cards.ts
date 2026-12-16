@@ -183,7 +183,7 @@ function buildTongshuai161(): Card[] {
         trick(D, 1, TrickCardName.DUEL), trick(S, 1, TrickCardName.DUEL),
         trick(C, 1, TrickCardName.DUEL),
 
-        // 借刀杀人 (2)
+        // 借刀 (2)
         trick(C, 12, TrickCardName.BORROW_SWORD), trick(C, 13, TrickCardName.BORROW_SWORD),
 
         // 五谷丰登 (2)

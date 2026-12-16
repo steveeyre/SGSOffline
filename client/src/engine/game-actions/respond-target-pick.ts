@@ -297,6 +297,32 @@ export function respondSkillChooseTarget(
         return
     }
 
+    // 良姻（界周妃）：由周妃挑人，摸牌/弃牌发生在被挑中的角色身上
+    if (skillId === 'zhoufei_liangyin_out' || skillId === 'zhoufei_liangyin_in') {
+        const lyPick = multiIdx?.[0] ?? singleIdx
+        if (lyPick === undefined || !candidates.includes(lyPick)) {
+            return { error: '请选择一名其他角色' }
+        }
+        state.pendingResponseQueue.shift()
+        const lyOther = state.generals[lyPick]
+        if (!lyOther?.alive) return
+        if (skillId === 'zhoufei_liangyin_out') {
+            const lyDrawn = drawCards(state, 1)
+            lyOther.hand.push(...lyDrawn)
+            addLog(state, `【${getGeneralName(targetGeneral)}】【良姻】令【${getGeneralName(lyOther)}】摸${lyDrawn.length}张牌`)
+        } else {
+            const lyPool = lyOther.hand
+            const lyCard = lyPool.length > 0 ? lyPool[randomInt(lyPool.length)] : undefined
+            if (lyCard) {
+                lyOther.hand.splice(lyPool.indexOf(lyCard), 1)
+                discardCardsOf(state, lyOther, [lyCard])
+                addLog(state, `【${getGeneralName(targetGeneral)}】【良姻】令【${getGeneralName(lyOther)}】弃置${cardFullName(lyCard)}`)
+            }
+        }
+        targetGeneral.skillsUsedThisTurn.push(skillId)
+        return
+    }
+
     // 坚白②（族陆郁生）：先选交给谁，再选给哪张牌
     if (skillId === 'luyusheng_zu_jianbai_end') {
         if (singleIdx === undefined || !candidates.includes(singleIdx)) {
@@ -702,22 +728,25 @@ export function respondSkillChooseTarget(
         return
     }
 
-    // 征荣（毌丘俭）：随机取一名其他角色的一张牌置于武将牌上
+    // 征荣（毌丘俭）：先选一名「手牌数不小于你」的目标角色，再由本人指定取走其哪一张牌
     if (skillId === 'guanqiujian_zhengrong') {
         if (singleIdx === undefined || !candidates.includes(singleIdx)) return { error: '请选择一名目标角色' }
         state.pendingResponseQueue.shift()
         const zrVictim = state.generals[singleIdx]
-        const zrPool = [
-            ...zrVictim.hand.map(c => c.id),
-            ...Object.values(zrVictim.equip).filter((c): c is Card => !!c).map(c => c.id),
-        ]
-        if (zrVictim?.alive && zrPool.length > 0) {
-            const zrDetached = detachCardFromHandOrEquip(state, zrVictim, zrPool[randomInt(zrPool.length)])
-            if (!('error' in zrDetached)) {
-                targetGeneral.generalPile = [...(targetGeneral.generalPile ?? []), zrDetached]
-                addLog(state, `【${getGeneralName(targetGeneral)}】发动【征荣】，将【${getGeneralName(zrVictim)}】的一张牌置于武将牌上，称为“荣”`)
-            }
-        }
+        if (!zrVictim) return
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.TRICK_TARGET_CARD_PICK,
+            targetGeneralIndex: state.generals.indexOf(targetGeneral),
+            context: {
+                skillId: 'guanqiujian_zhengrong',
+                skillName: '征荣',
+                trickType: 'zhengrong',
+                targetIndex: singleIdx,
+                label: '征荣',
+                guanqiujian_zhengrong_owner: state.generals.indexOf(targetGeneral),
+                description: `选择【${getGeneralName(zrVictim)}】区域内的一张牌置于你的武将牌上`,
+            },
+        })
         return
     }
 
@@ -1613,7 +1642,7 @@ export function respondSkillPickCard(
                 if (jjDiscarded >= jjMax) break
                 const removed = removeCardFromHandOrEquip(state, targetGeneral, id)
                 if ('error' in removed) return removed
-                state.discard.push(removed)
+                // 移除函数已入弃牌堆，重复 push 会让同一张牌在牌堆里出现两份
                 jjDiscarded++
             }
         }
@@ -1743,27 +1772,33 @@ export function respondSkillPickCard(
         return
     }
 
-    // 箜声（周妃）：把选中的手牌置于武将牌上，结束阶段再处理
+    // 箜声（界周妃）：将「当前回合角色」（kongshengHolderIndex）的任意张牌扣置于其武将牌上
     if (ctx.skillId === 'zhoufei_kongsheng') {
         state.pendingResponseQueue.shift()
+        const pickerIdx = indexOfGeneral(state, targetGeneral)
+        const holderIdx = (ctx.kongshengHolderIndex as number | undefined) ?? pickerIdx
+        const holder = state.generals[holderIdx]
+        const resume = (ctx.kongshengResume as string | undefined) ?? 'prep'
+        const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
         const placed: Card[] = []
-        if (action !== 'decline') {
+        if (action !== 'decline' && holder) {
             for (const id of ids) {
-                const idx = targetGeneral.hand.findIndex((c) => c.id === id)
-                if (idx >= 0) placed.push(targetGeneral.hand.splice(idx, 1)[0])
+                if (cands.length > 0 && !cands.includes(id)) continue
+                const r = detachCardFromHandOrEquip(state, holder, id)
+                if (!('error' in r)) placed.push(r)
             }
         }
-        if (placed.length > 0) {
-            targetGeneral.generalPile = [...targetGeneral.generalPile ?? [], ...placed]
-            targetGeneral.kongshengCardIds = placed.map(c => c.id)
-            targetGeneral.kongshengOwnerIndex = state.generals.indexOf(targetGeneral)
-            targetGeneral.kongshengActive = true
+        if (placed.length > 0 && holder) {
+            holder.generalPile = [...(holder.generalPile ?? []), ...placed]
+            holder.kongshengCardIds = [...(holder.kongshengCardIds ?? []), ...placed.map(c => c.id)]
+            holder.kongshengOwnerIndex = pickerIdx
+            holder.kongshengActive = true
             triggerLiangyin(state, 'out')
-            addLog(state, `【${getGeneralName(targetGeneral)}】发动【箜声】，将${placed.length}张手牌置于武将牌上`)
+            addLog(state, `【${getGeneralName(targetGeneral)}】发动【箜声】，将【${getGeneralName(holder)}】的${placed.length}张牌扣置于其武将牌上`)
         } else {
             addLog(state, `【${getGeneralName(targetGeneral)}】放弃发动【箜声】`)
         }
-        continueFromPrepPhase(state)
+        if (resume === 'prep') continueFromPrepPhase(state)
         return
     }
 
@@ -2456,7 +2491,7 @@ export function respondSkillPickCard(
         if (!giveCard) return { error: '请选择一张锦囊牌' }
         if (giveCard.category !== CardCategory.TRICK) return { error: '须为锦囊牌' }
         state.pendingResponseQueue.shift()
-        const removedGive = removeCardFromHandOrEquip(state, targetGeneral, giveCard.id)
+        const removedGive = detachCardFromHandOrEquip(state, targetGeneral, giveCard.id)
         if (!('error' in removedGive) && mjOwner2?.alive) mjOwner2.hand.push(removedGive)
         addLog(state, `【${getGeneralName(targetGeneral)}】【灭计】将${cardFullName(giveCard)}交给【${getGeneralName(mjOwner2)}】`)
         return

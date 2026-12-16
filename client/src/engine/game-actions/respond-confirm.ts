@@ -23,7 +23,9 @@ import { handleDodgeSucceeded } from './dodge-response'
 import { pushPindianInitiatorPick } from './pindian'
 import { maybeHuatuoJiePuji } from './huatuo-jie-skills'
 import { respondXuanbeiPick } from './respond-simple'
+import { executeDeferredMantian } from './dongzhao-skills'
 import { restoreOriginalCard } from './responses/shared'
+import { noteRecoverUseTracked } from './card-use-tracker'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 
@@ -735,7 +737,25 @@ function maybeSimayiWanshaCancel(
     return true
 }
 
+/**
+ * 濒死救援的外壳：任何一条救回路径（【桃】/【酒】/技能视为【桃】）都经过这里，
+ * 统一把「上一名使用回复牌的角色」记到救援者头上（刘繇【狭局】）。真正的分支在 respondPeachSaveAskInner。
+ */
 export function respondPeachSaveAsk(
+    state: GameState,
+    targetGeneral: GeneralInstance,
+    pending: PendingResponse,
+    data: IntentRespond,
+): { error: string } | void {
+    const ctx = pendingCtx<{ dyingGeneralIndex?: number }>(pending)
+    const dying = ctx.dyingGeneralIndex === undefined ? undefined : state.generals[ctx.dyingGeneralIndex]
+    const hpBefore = dying?.hp ?? 0
+    const out = respondPeachSaveAskInner(state, targetGeneral, pending, data)
+    if (dying && dying.hp > hpBefore) noteRecoverUseTracked(state, targetGeneral)
+    return out
+}
+
+function respondPeachSaveAskInner(
     state: GameState,
     targetGeneral: GeneralInstance,
     pending: PendingResponse,
@@ -910,7 +930,8 @@ export function respondPeachSaveAsk(
         const chunPile = targetGeneral.generalPile ?? []
         if (chunPile.length === 0) return { error: '武将牌上没有“醇”' }
         const jieChunlao = hasSkill(targetGeneral, 'chengpu_jie_chunlao')
-        const nowRound = state.roundState?.roundNumber ?? 0
+        // X 是「本轮」的次数：轮 = roundSerial（每名存活角色各行动一次），不是行动单元大回合 roundNumber
+        const nowRound = state.roundSerial ?? 0
         const usedThisRound = jieChunlao && targetGeneral.chunlaoWineRound === nowRound
             ? (targetGeneral.chunlaoWineCount ?? 0) : 0
         const chunCost = jieChunlao ? usedThisRound : 1
@@ -1310,6 +1331,8 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
                     description: '弃置装备区所有牌，或受到 1 点伤害',
                     sourceGeneralIndex: effect.userIndex,
                     sourceCardId: effect.extra?.sourceCardId,
+                    // 文本是二选一，没有"不发动"：mandatory 让界面不渲染「放弃」
+                    mandatory: true,
                     options: [
                         { action: 'discard_equips', label: `弃置装备区的${equips.length}张牌` },
                         { action: 'take_damage', label: '受到 1 点伤害' },
@@ -1336,6 +1359,8 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
                     sourceGeneralIndex: effect.userIndex,
                     sourceCardId: effect.extra?.sourceCardId,
                     rogue_chenhuo_cardId: chenhuoShown.id,
+                    // 二选一，没有"不发动"
+                    mandatory: true,
                     options: [
                         { action: 'give', label: `交出${cardFullName(chenhuoShown)}` },
                         { action: 'take_damage', label: '受到 1 点伤害' },
@@ -1362,6 +1387,11 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
                     description: '获得其区域内一张牌（至多两张，可放弃）',
                 },
             })
+            break
+        }
+        case 'mantian': {
+            // 瞒天过海（董昭）：取一张 → 交一张，逐个目标进行
+            executeDeferredMantian(state, user, effect.targetIndex, effect.extra?.mantianRest ?? [])
             break
         }
     }

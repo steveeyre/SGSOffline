@@ -385,7 +385,8 @@ export function triggerGuanwei(state: GameState, active: GeneralInstance): void 
     if (suits.length < 2 || new Set(suits).size !== 1) return
     const activeIdx = indexOfGeneral(state, active)
     for (const owner of state.generals) {
-        if (!owner.alive || owner === active) continue
+        // 文本是「一名角色的出牌阶段结束时」：潘濬自己满足条件时同样可以对自己发动
+        if (!owner.alive) continue
         if (!hasSkill(owner, 'panjun_guanwei')) continue
         if (owner.guanweiTurn === state.turnSerial) continue
         if (!expHasAnyCard(owner)) continue
@@ -618,7 +619,8 @@ export function triggerBifa(state: GameState, general: GeneralInstance): void {
 export function triggerZhendu(state: GameState, active: GeneralInstance): void {
     const activeIdx = indexOfGeneral(state, active)
     for (const owner of state.generals) {
-        if (!owner.alive || owner === active) continue
+        // 文本是「一名角色的出牌阶段开始时」，含何太后自己（令自己视为【酒】、不造成伤害）
+        if (!owner.alive) continue
         if (!hasSkill(owner, 'hetaihou_zhendu')) continue
         if (owner.hand.length === 0) continue
         askSkill(state, owner, 'hetaihou_zhendu', '鸩毒',
@@ -757,7 +759,7 @@ export function maybeBolanActionPhasePrompt(state: GameState, current: GeneralIn
 
 /**
  * 畜鸣（成济）：回合结束时结算本回合由实体牌造成的伤害，由伤害的另一方
- * 将那张牌当【借刀杀人】或【过河拆桥】对成济使用。由回合结束流程调用。
+ * 将那张牌当【借刀】或【过河拆桥】对成济使用。由回合结束流程调用。
  */
 export function triggerChumingTurnEnd(state: GameState): void {
     for (let holderIdx = 0; holderIdx < state.generals.length; holderIdx++) {
@@ -798,7 +800,7 @@ export function triggerChumingTurnEnd(state: GameState): void {
             for (const kIdx of killTargets) {
                 options.push({
                     action: `jiedao:${kIdx}`,
-                    label: `将${cardFullName(card)}当【借刀杀人】令【${getGeneralName(owner)}】对【${getGeneralName(state.generals[kIdx])}】使用【杀】`,
+                    label: `将${cardFullName(card)}当【借刀】令【${getGeneralName(owner)}】对【${getGeneralName(state.generals[kIdx])}】使用【杀】`,
                 })
             }
             state.pendingResponseQueue.push({
@@ -807,7 +809,7 @@ export function triggerChumingTurnEnd(state: GameState): void {
                 context: {
                     skillId: 'chengji_chuming_end',
                     skillName: '畜鸣',
-                    description: `你本回合以${cardFullName(card)}对【${getGeneralName(owner)}】造成伤害，须将其当【借刀杀人】或【过河拆桥】对【${getGeneralName(owner)}】使用`,
+                    description: `你本回合以${cardFullName(card)}对【${getGeneralName(owner)}】造成伤害，须将其当【借刀】或【过河拆桥】对【${getGeneralName(owner)}】使用`,
                     options,
                     mandatory: true,
                     chengji_chuming_end_sourceIndex: debt.sourceIndex,
@@ -1038,6 +1040,7 @@ export function triggerYuzhiRoundEnd(state: GameState): void {
             context: {
                 skillId: 'zhonghui_zu_yuzhi',
                 skillName: '迂志',
+                mandatory: true,
                 description: `本轮使用${used}张牌${prev >= 0 ? `、上一轮摸${prev}张` : ''}，均小于 X=${x}：选择一项`,
                 options,
             },

@@ -105,6 +105,11 @@ export function maybeDiaochanSpMihuiEnd(state: GameState, general: GeneralInstan
 
 /** 秘会：选定搭档后，再选六个阶段怎么分（自己三个 / 对方三个） */
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'diaochan_sp_mihui', (state, general, pending, data) => {
+    if (data.action === 'decline') {
+        // 「你可以」：不发动直接关闭选搭档询问
+        state.pendingResponseQueue.shift()
+        return
+    }
     const partnerIdx = data.targetIndex as number | undefined
     const ctx = pendingCtx(pending)
     const candidates = (ctx.candidateIndices as number[]) ?? []

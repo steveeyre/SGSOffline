@@ -86,7 +86,8 @@ console.log('[族荀淑 / 族荀灌 / 荀粲 / 刘兰芝]')
         ((sjAsk?.context as any)?.options ?? []).some((o: any) => o.action === 'shenjun_0'), (sjAsk?.context as any)?.options)
     handleRespond(s, xs.playerId, { action: 'shenjun_0' } as any)
     check('神君：转化消耗手里的“神君”牌并进入弃牌堆',
-        !xs.hand.some(c => c.id === 'sj-1') && s.discard.some(c => c.id === 'sj-1'),
+        !xs.hand.some(c => c.id === 'sj-1') && s.discard.some(c => c.id === 'sj-1')
+        && s.discard.filter(c => c.id === 'sj-1').length === 1,
         `hand=${xs.hand.map(c => c.id)} discard=${s.discard.map(c => c.id)}`)
     check('神君：当【杀】使用后进入选目标', !!findPending(s, `${SHENJUN}_target`),
         s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
@@ -137,6 +138,24 @@ console.log('[族荀淑 / 族荀灌 / 荀粲 / 刘兰芝]')
     check('遁迹：记录上次目标（荀灌记目标、目标记荀灌）',
         xg.dunjiTargetIdx === FOE && target.dunjiOwnerIdx === ME,
         `target=${xg.dunjiTargetIdx} owner=${target.dunjiOwnerIdx}`)
+    // 所用牌还在荀灌手牌/装备区时被换走，属于「移动」不是「弃置」：不得同时残留弃牌堆
+    const s2 = build(['xunguan_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3304)
+    s2.pendingResponseQueue = []
+    s2.turnSerial = 5
+    s2.turnPhase = TurnPhase.ACTION
+    s2.activeGeneralIndex = ME
+    const xg2 = s2.generals[ME]
+    const target2 = s2.generals[FOE]
+    const used2 = card('dj2-used', TrickCardName.DISMANTLE, CardSuit.SPADE, 6, CardCategory.TRICK)
+    s2.discard = []
+    xg2.hand = [used2]
+    target2.hand = [card('dj2-pick', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    runCardUsedHooks(s2, xg2, used2)
+    handleRespond(s2, xg2.playerId, { targetIndex: FOE } as any)
+    handleRespond(s2, target2.playerId, { cardIds: ['dj2-pick'] } as any)
+    check('遁迹：从手牌换走的所用牌不同时留在弃牌堆',
+        target2.hand.some(c => c.id === 'dj2-used') && !s2.discard.some(c => c.id === 'dj2-used'),
+        `target=${target2.hand.map(c => c.id)} discard=${s2.discard.map(c => c.id)}`)
 }
 
 {

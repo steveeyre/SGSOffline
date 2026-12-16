@@ -480,6 +480,54 @@ console.log('[杨仪：狷狭 / 定措的 AI 报价]')
             mengmoChainBlocked(chainState(lusuIdx, false)) === false)
         check('盟谟链：没有无懈窗口 → 不阻断', mengmoChainBlocked(chainState(undefined, true)) === false)
     }
+
+    // ── 迎驾（董昭）：限定技，AI 必须真的发出去，且额外回合不能送给敌人 ──
+    // 修复前探针 3 局里【迎驾】共 45 条日志，全是「可发动」没有一条「令…执行」，限定技整局空转。
+    {
+        const yjState = (handSize: number): any => {
+            const s: any = build(['dongzhao', 'huatuo', 'caocao'], ['zhenji', 'guojia', 'sunquan'], 519)
+            s.pendingResponseQueue = []
+            s.generals[0].hand = []
+            for (let i = 0; i < handSize; i++) {
+                s.generals[0].hand.push(card(`yj${i}`, BasicCardName.DODGE, CardSuit.HEART, 2 + i))
+            }
+            return s
+        }
+        const askPayload = (handSize: number): any => {
+            const s = yjState(handSize)
+            const payload: any = {}
+            respondSkillActivateConfirm(s, AI_PLAYER_ID, {
+                skillId: 'dongzhao_yingjia',
+                options: [{ action: 'confirm', label: '发动' }, { action: 'decline', label: '不发动' }],
+                dongzhao_yingjia_candidates: [0, 1, 2, 3, 4, 5],
+            } as any, 0, payload)
+            return payload
+        }
+        check('迎驾：手上有牌可付就发动', askPayload(1).action === 'confirm', JSON.stringify(askPayload(1)))
+        check('迎驾：一张手牌都没有时放弃（付不出代价）', askPayload(0).action === 'decline', JSON.stringify(askPayload(0)))
+        // 选人：额外回合先摸两张再多打一轮，自家最划算；通用兜底的「第一个敌人」在这里是错的
+        const yjTarget = (cands: number[]): any => {
+            const s = yjState(2)
+            const payload: any = {}
+            respondChooseTarget(s, AI_PLAYER_ID,
+                { skillId: 'dongzhao_yingjia_target', candidateIndices: cands } as any, 0, payload)
+            return payload
+        }
+        check('迎驾：额外回合给自己（不按“第一个敌人”兜底）', yjTarget([0, 3, 4, 5]).targetIndex === 0,
+            JSON.stringify(yjTarget([0, 3, 4, 5])))
+        check('迎驾：自己不在候选里时给手牌最多的队友', (() => {
+            const s = yjState(2)
+            s.generals[1].hand = [card('a1', BasicCardName.DODGE, CardSuit.HEART, 2)]
+            s.generals[2].hand = [
+                card('b1', BasicCardName.DODGE, CardSuit.HEART, 2),
+                card('b2', BasicCardName.DODGE, CardSuit.HEART, 3),
+            ]
+            const payload: any = {}
+            respondChooseTarget(s, AI_PLAYER_ID,
+                { skillId: 'dongzhao_yingjia_target', candidateIndices: [1, 2, 3] } as any, 0, payload)
+            return payload.targetIndex === 2
+        })())
+    }
 }
 
 finishChecks('AI 出招合法性')

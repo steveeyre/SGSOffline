@@ -85,6 +85,12 @@ export function maybeDaqiaoMouLiuli(
     if (target.daqiaoMouLiuliTurn === state.turnSerial) return false
     if (!hasCardInArea(target)) return false
     if (otherAlive(state, target).length === 0) return false
+    // 攻击范围内没有任何可转移的对象，且身上没有“流离”标记：问了也只能白弃一张牌，直接不问
+    const hasTransferTarget = otherAlive(state, target, g => g !== attacker
+        && getAttackRange(target, g, state.generals).inRange).length > 0
+    const markSeat = target.liuliMarkSeat
+    const hasMark = markSeat !== undefined && !!state.generals[markSeat]?.alive && state.generals[markSeat] !== target
+    if (!hasTransferTarget && !hasMark) return false
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
@@ -163,6 +169,18 @@ const confirmDaqiaoMouLiuli: ResponseHandler = (state, general, pending, data) =
         restoreDodge(indexOfGeneral(state, general))
         return
     }
+    // 先确认「弃了牌能不能真的转出去」：没有合法目标就一张都不该弃，
+    // 否则玩家白掉一张牌且本回合限次也被用掉（文本要求「将此【杀】转移给……另一名其他角色」）。
+    const markedSeat = general.liuliMarkSeat
+    const markedHolder = markedSeat === undefined ? undefined : state.generals[markedSeat]
+    const canTransferToMark = !!markedHolder?.alive && markedHolder !== general
+    const candidates = otherAlive(state, general, g => g !== attacker
+        && getAttackRange(general, g, state.generals).inRange)
+    if (!canTransferToMark && candidates.length === 0) {
+        restoreDodge(selfIdx)
+        addLog(state, `【${getGeneralName(general)}】【流离】没有合格的转移目标`)
+        return
+    }
     const discarded = [...pool].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))[0]
     const detached = detachCardFromHandOrEquip(state, general, discarded.id)
     if ('error' in detached) {
@@ -172,17 +190,8 @@ const confirmDaqiaoMouLiuli: ResponseHandler = (state, general, pending, data) =
     state.discard.push(detached)
     general.daqiaoMouLiuliTurn = state.turnSerial
     // 已有“流离”标记：直接转移给标记持有者
-    const markSeat = general.liuliMarkSeat
-    const marked = markSeat === undefined ? undefined : state.generals[markSeat]
-    if (marked?.alive && marked !== general) {
-        finishDaqiaoMouLiuliTransfer(state, general, marked, detached, attackerIdx, requiredDodges, attackCard)
-        return
-    }
-    const candidates = otherAlive(state, general, g => g !== attacker
-        && getAttackRange(general, g, state.generals).inRange)
-    if (candidates.length === 0) {
-        restoreDodge(selfIdx)
-        addLog(state, `【${getGeneralName(general)}】【流离】没有合格的转移目标`)
+    if (canTransferToMark) {
+        finishDaqiaoMouLiuliTransfer(state, general, markedHolder!, detached, attackerIdx, requiredDodges, attackCard)
         return
     }
     if (candidates.length === 1) {
@@ -518,14 +527,20 @@ const chooseHuanjieShiGongmou: ResponseHandler = (state, general, pending, data)
     general.acquiredSkills = [...(general.acquiredSkills ?? []), 'xunyou_qice']
     partner.acquiredSkills = [...(partner.acquiredSkills ?? []), 'wolong_kanpo']
     general.gongmouTurn = state.turnSerial
+    general.gongmouGrantTurn = state.turnSerial
+    partner.gongmouGrantTurn = state.turnSerial
     addLog(state, `【${getGeneralName(general)}】【共谋】与【${getGeneralName(partner)}】交换手牌，双方获得“奇策”“看破”直到本回合结束`)
 }
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'huanjie_shi_gongmou', chooseHuanjieShiGongmou)
 
-/** 共谋的临时技能在回合结束时移除 */
+/** 共谋的临时技能在回合结束时移除（发动者与交换对象都要收回） */
 export function maybeClearGongmou(state: GameState, general: GeneralInstance): void {
-    if (general.gongmouTurn !== state.turnSerial) return
-    general.acquiredSkills = (general.acquiredSkills ?? []).filter(id => id !== 'xunyou_qice' && id !== 'wolong_kanpo')
+    for (const g of state.generals) {
+        if (g.gongmouGrantTurn !== state.turnSerial) continue
+        g.acquiredSkills = (g.acquiredSkills ?? []).filter(id => id !== 'xunyou_qice' && id !== 'wolong_kanpo')
+        g.gongmouGrantTurn = undefined
+    }
+    void general
 }
 
 /** 正朔（势桓阶）：限定技，所有角色弃置所有手牌并洗牌，然后各摸四张牌 */
@@ -836,6 +851,7 @@ export function maybeZhangliaoShenDuorui(
         context: {
             skillId: 'zhangliao_shen_duorui',
             skillName: '夺锐',
+            mandatory: true,
             description: `选择废除【${getGeneralName(target)}】的一个装备栏（直到你的下个出牌阶段开始）`,
             duoruiTargetIndex: indexOfGeneral(state, target),
             options: slots.map(s => ({ action: `duorui:${s}`, label: DUORUI_SLOT_NAMES[s] })),
@@ -962,6 +978,8 @@ export function maybeWenpinShouyu(
 const confirmWenpinShouyu: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
+    // 点「不发动」：不弃牌、不转移也不令此牌无效（原先 decline 会落到 nullify 分支）
+    if (data.action === 'decline') return
     const targetIdx = ctx.shouyuTargetIndex as number
     const cardId = ctx.shouyuCardId as string
     const target = state.generals[targetIdx]

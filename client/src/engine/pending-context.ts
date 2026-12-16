@@ -77,6 +77,12 @@ export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' 
 
 export type PendingContext = {
     allowEquip?: boolean
+    /** 箜声（界周妃）：当前回合角色（「声」扣置在其武将牌上）的下标；缺省为发动者自己 */
+    kongshengHolderIndex?: number
+    /** 箜声：触发来源（prep=准备阶段 / lose=失去体力 / heal=回复体力） */
+    kongshengResume?: string
+    /** 箜声：结束阶段选中的「声」牌 id */
+    kongshengCardId?: string
     bulianshi_anxu_receiverIndex?: number
     anyEquip?: boolean
     zhugeke_aocai_tried?: boolean
@@ -143,7 +149,7 @@ export type PendingContext = {
     cardSelectOnActivate?: boolean
     /** 承帆（志孙权）：准备阶段可移除的“志”上限 */
     zhongyao_zu_chengqi_costIds?: string[]
-    /** 承启（族钟繇）：借刀杀人的持武器者 */
+    /** 承启（族钟繇）：借刀的持武器者 */
     zhongyao_zu_chengqi_victim_holderIndex?: number
     zhongyao_zu_chengqi_name?: string
     zhongyao_zu_chengqi_nameLength?: number
@@ -461,7 +467,6 @@ export type PendingContext = {
     wuyan_lanjiang_ownerIndex?: number
     wuyan_lanjiang_yesCount?: number
     zhangjiao_leiji_targetIndex?: number
-    zhoufei_liangyin_helperIndex?: number
     /** 联对（李婉）：令上一张牌的使用者摸两张牌 */
     liwan_liandui_targetIndex?: number
     zhoufei_liangyin_victimIndex?: number
@@ -965,7 +970,7 @@ export type PendingContext = {
     /** 登锋（谋张辽）：选定的角色下标 */
     zhangliao_mou_dengfeng_targetIndex?: number
     /** 登锋（谋张辽）：本次选项为背水，选牌后还要执行选项2并失去1点体力 */
-    zhangliao_mou_dengfeng_backshui?: boolean
+    zhangliao_mou_dengfeng_beishui?: boolean
     /** 穷途（闪张郃）：被响应的牌 id */
     /** 先著（闪张郃）：使用的弃置牌 id */
     zhanghe_shan_xianzhu_use_cardId?: string
@@ -997,7 +1002,7 @@ export type PendingContext = {
     xizhicai_mou_jinjin_value?: number
     zhoubuyi_shiji_suit?: CardSuit
     zhoubuyi_shiji_value?: number
-    /** 借刀杀人：已选定的持刀角色下标 */
+    /** 借刀：已选定的持刀角色下标 */
     jinjinHolderIndex?: number
     zhoubuyi_shiji_holderIndex?: number
     /** 金烬 / 十计：被声明的虚拟锦囊是否禁止指定自己 */
@@ -1081,7 +1086,7 @@ export type PendingContext = {
     /** 嚣翻：借刀结算时持有武器的角色下标 */
     pengyang_xiaofan_holderIndex?: number
     /** 侻失（彭羕）：发动者下标与本次使用的牌 id */
-    /** 玄注（陆凯）：当前形态、视为使用的牌名/花色/点数与借刀杀人的持刀者 */
+    /** 玄注（陆凯）：当前形态、视为使用的牌名/花色/点数与借刀的持刀者 */
     lukai_xuanzhu_yangForm?: boolean
     lukai_xuanzhu_cardName?: string
     lukai_xuanzhu_suit?: CardSuit
@@ -1162,11 +1167,8 @@ export type PendingContext = {
     /** 从风（SP陆逊）：本次是否是①（阳）；以及此牌使用者的下标 */
     luxun_sp_congfeng_yang?: boolean
     luxun_sp_congfeng_userId?: number
-    /** 疑城（徐盛）：被敌方【杀】指定的己方角色下标 */
-    xusheng_yicheng_targetIndex?: number
-    /** 破军（徐盛）：目标下标 / 可置牌上限 */
-    xusheng_pojun_targetIndex?: number
-    xusheng_pojun_limit?: number
+    // 疑城（徐盛）已随技能删除
+    /** 破军（徐盛）：已迁到出牌阶段主动技，询问走 `skillId` + `candidateIndices` 通用字段 */
     /** 射却（星甘宁）：被【杀】的目标序号 */
     xingganning_sheque_victimIndex?: number
     /** 奋剑（夏侯荣）：本次濒死救援的濒死者下标（【桃】分支） */
@@ -1268,6 +1270,17 @@ export type PendingContext = {
     yangfeng_mou_zhuobo_opts?: DamageOpts
     /** 歧抉（谋杨奉）：进入濒死的角色下标 */
     yangfeng_mou_qijue_dyingIndex?: number
+    /** 征荣（毌丘俭）：置“荣”的毌丘俭下标（取牌与本人不是同一人） */
+    guanqiujian_zhengrong_owner?: number
+    /** 瞒天过海（董昭）：第一个目标结算完后还要依次结算的目标下标 */
+    dongzhao_mantian_pick_rest?: number[]
+    /** 迎驾（董昭）：可执行额外回合的候选下标 */
+    dongzhao_yingjia_candidates?: number[]
+
+    /** 观象（管辂）：这次拼点询问的是哪一侧（initiator / opponent） */
+    guanlu_guanxiang_side?: 'initiator' | 'opponent'
+    /** 稽疑（管辂）：闪电判定的归属者索引 */
+    guanlu_jiyi_owner?: number
 }
 
 /**

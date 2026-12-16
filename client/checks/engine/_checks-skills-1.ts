@@ -199,11 +199,12 @@ console.log('[界将分家]')
     check('界孙坚体力上限5、起始体力4，英魂不再开局失血',
         sunjianJie.maxHp === 5 && sunjianJie.startingHp === 4
         && sunjianJie.skills.some(s => s.id === 'sunjian_yinghun' && !s.description.startsWith('游戏开始时')))
-    check('界孙坚英魂复用标孙坚的定义（不另立变体 id）',
+    check('界孙坚英魂复用标孙坚的 id（不另立变体 id）',
         sunjianJie.skills.filter(s => s.name === '英魂').length === 1
-        && getSkillDefById('sunjian_jie_yinghun') === undefined
-        && getGeneralById('sunjian')!.skills.find(s => s.id === 'sunjian_yinghun')?.description
-            === sunjianJie.skills.find(s => s.id === 'sunjian_yinghun')?.description)
+        && getSkillDefById('sunjian_jie_yinghun') === undefined)
+    check('界孙坚英魂去掉「若你已受伤」（标孙坚保留）',
+        !(sunjianJie.skills.find(s => s.id === 'sunjian_yinghun')?.description ?? '').includes('已受伤')
+        && (getGeneralById('sunjian')!.skills.find(s => s.id === 'sunjian_yinghun')?.description ?? '').includes('已受伤'))
 
     const jushouJie = getGeneralById('jushou_jie')!
     check('界沮授体力上限3、起始体力2、开局3护甲，矢北不再开局失血',
@@ -590,20 +591,42 @@ console.log('[界孙策 · 技能区省略顺序]')
 }
 
 {
-    // 魂姿②（界孙策）：觉醒回合的结束阶段选择摸两张或回复1点体力
+    // 魂姿（界孙策）：体力为1时觉醒，加1上限并获得英姿/英魂，当场二选一（摸2 或 回复1）
     const s = build(['sunce_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
     s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.TURN_START
+    s.pendingResponseQueue = []
     const sc = s.generals[3]
-    sc.hp = 2
+    sc.hp = 1
     sc.hand = []
-    sc.hunziEndChoice = true
+    const maxBefore = sc.maxHp
     s.deck = Array.from({ length: 6 }, (_, i) => card('hzd' + i, BasicCardName.PEACH, CardSuit.CLUB, 3))
-    finishTurn(s)
-    const pend = findPending(s, 'sunce_hunzi_end')
-    check('魂姿②在结束阶段给出选项', !!pend, queue(s))
+    runTurnStart(s)
+    const pend = findPending(s, 'sunce_jie_hunzi')
+    check('魂姿：体力1时觉醒，加1点体力上限并获得英姿/英魂',
+        sc.awakened && sc.maxHp === maxBefore + 1
+        && sc.acquiredSkills.includes('zhouyu_jie_yingzi') && sc.acquiredSkills.includes('sunjian_yinghun'),
+        `${sc.hp}/${sc.maxHp}/${sc.acquiredSkills.join(',')}`)
+    check('魂姿：觉醒当场给出二选一（不再拖到结束阶段）',
+        !!pend && (pendingCtx(pend).options as any[]).length === 2, queue(s))
     const handBefore = sc.hand.length
-    if (pend) handleRespond(s, HUMAN_PLAYER_ID, { skillId: 'sunce_hunzi_end', action: 'draw' } as any)
-    check('魂姿②选择摸两张牌', sc.hand.length === handBefore + 2, `hand=${sc.hand.length}`)
+    if (pend) handleRespond(s, HUMAN_PLAYER_ID, { skillId: 'sunce_jie_hunzi', action: 'draw' } as any)
+    check('魂姿：选择摸两张牌', sc.hand.length === handBefore + 2, `hand=${sc.hand.length}`)
+}
+
+{
+    // 魂姿：体力为2不再觉醒（文本是「体力值为1」）
+    const s = build(['sunce_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'])
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.TURN_START
+    s.pendingResponseQueue = []
+    const sc2 = s.generals[3]
+    sc2.hp = 2
+    s.deck = Array.from({ length: 6 }, (_, i) => card('hzd2' + i, BasicCardName.PEACH, CardSuit.CLUB, 3))
+    runTurnStart(s)
+    check('魂姿：体力2不觉醒',
+        !sc2.awakened && !findPending(s, 'sunce_jie_hunzi'),
+        `${sc2.hp}/${sc2.awakened}/${queue(s)}`)
 }
 
 {

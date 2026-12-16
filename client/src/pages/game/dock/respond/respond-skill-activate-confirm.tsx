@@ -155,11 +155,13 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                         expr: cxExpr.trim(),
                         generalIndex: dock.pendingResponse!.targetGeneralIndex,
                     })}>按算式弃牌</button>
-                <button className="btn"
-                    onClick={() => dock.handleRespond(undefined, {
-                        action: 'decline',
-                        generalIndex: dock.pendingResponse!.targetGeneralIndex,
-                    })}>不弃牌</button>
+                {!pendingCtx(dock.pendingResponse!).mandatory && (
+                    <button className="btn"
+                        onClick={() => dock.handleRespond(undefined, {
+                            action: 'decline',
+                            generalIndex: dock.pendingResponse!.targetGeneralIndex,
+                        })}>不弃牌</button>
+                )}
             </>
         )
     })() : pendingCtx(dock.pendingResponse!).skillId === 'pangtong_lianhuan' ? (() => {
@@ -178,15 +180,19 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                 onClick={() => dock.handleRespond(undefined, { action: 'confirm' })}>模式A（摸X弃1）</button>
             <button className="btn btn-skill"
                 onClick={() => dock.handleRespond(undefined, { action: 'modeB' })}>模式B（摸1弃X）</button>
-            <button className="btn"
-                onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            {!pendingCtx(dock.pendingResponse!).mandatory && (
+                <button className="btn"
+                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            )}
         </>
     ) : pendingCtx(dock.pendingResponse!).skillId === 'wangyi_miji_give' ? (
         <>
             <button className="btn btn-skill"
                 onClick={() => dock.handleRespond(undefined, { action: 'confirm' })}>交给队友</button>
-            <button className="btn"
-                onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>不交</button>
+            {!pendingCtx(dock.pendingResponse!).mandatory && (
+                <button className="btn"
+                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>不交</button>
+            )}
         </>
     ) : pendingCtx(dock.pendingResponse!).skillId === 'sp_sunshangxiang_liangzhu' ? (
         <>
@@ -194,15 +200,19 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                 onClick={() => dock.handleRespond(undefined, { action: 'confirm' })}>自己摸1张</button>
             <button className="btn btn-skill"
                 onClick={() => dock.handleRespond(undefined, { action: 'target' })}>令其摸2张</button>
-            <button className="btn"
-                onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            {!pendingCtx(dock.pendingResponse!).mandatory && (
+                <button className="btn"
+                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            )}
         </>
     ) : pendingCtx(dock.pendingResponse!).skillId === 'zhugejin_jie_hongyuan' ? (
         <>
             <button className="btn btn-skill"
                 onClick={() => dock.handleRespond(undefined, { action: 'confirm' })}>发动</button>
-            <button className="btn"
-                onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            {!pendingCtx(dock.pendingResponse!).mandatory && (
+                <button className="btn"
+                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            )}
         </>
     ) : pendingCtx(dock.pendingResponse!).skillId === 'equip_stone_axe' ? (
         <>
@@ -210,8 +220,10 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                 onClick={() => emit.respond({ action: 'confirm', cardIds: dock.selectedCardIds.slice(0, 2) })}>
                 弃{dock.selectedCardIds.length}/2张牌发动
             </button>
-            <button className="btn"
-                onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            {!pendingCtx(dock.pendingResponse!).mandatory && (
+                <button className="btn"
+                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            )}
         </>
     ) : pendingCtx(dock.pendingResponse!).skillId === 'equip_green_dragon' ? (
         <>
@@ -219,8 +231,10 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                 onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'confirm' })}>
                 选杀牌追杀
             </button>
-            <button className="btn"
-                onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            {!pendingCtx(dock.pendingResponse!).mandatory && (
+                <button className="btn"
+                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            )}
         </>
     ) : pendingCtx(dock.pendingResponse!).skillId === 'daqiao_liuli' ? (
         <>
@@ -228,8 +242,10 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                 onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'confirm' })}>
                 弃牌发动流离
             </button>
-            <button className="btn"
-                onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            {!pendingCtx(dock.pendingResponse!).mandatory && (
+                <button className="btn"
+                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            )}
         </>
     ) : pendingCtx(dock.pendingResponse!).skillId === 'xiaoqiao_tianxiang' ? (() => {
         // 天香：点选♥手牌，并可同时点选伤害转移目标
@@ -247,8 +263,10 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                     })}>
                     选♥牌发动天香
                 </button>
-                <button className="btn"
-                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+                {!pendingCtx(dock.pendingResponse!).mandatory && (
+                    <button className="btn"
+                        onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+                )}
             </>
         )
     })() : pendingCtx(dock.pendingResponse!).skillId === 'chengong_mingce' ? (() => {
@@ -289,8 +307,10 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                     onClick={() => dock.handleRespond(undefined, { action: 'moukui_discard' })}>
                     弃目标一张牌{mkTarget ? `（${GENERAL_NAMES[mkTarget.generalId] ?? mkTarget.generalId}）` : ''}
                 </button>
-                <button className="btn"
-                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+                {!pendingCtx(dock.pendingResponse!).mandatory && (
+                    <button className="btn"
+                        onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+                )}
             </>
         )
     })() : dock.activationTargetSelect || dock.activationCardSelect ? (() => {
@@ -315,16 +335,20 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                         ...(dock.activationTargetSelect ? { targetIndices: pickedTargets } : {}),
                         ...(dock.activationCardSelect && dock.selectedCardIds.length > 0 ? { cardIds: dock.selectedCardIds } : {}),
                     })}>发动{skillLabel}</button>
-                <button className="btn"
-                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+                {!pendingCtx(dock.pendingResponse!).mandatory && (
+                    <button className="btn"
+                        onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+                )}
             </>
         )
     })() : (
         <>
             <button className="btn btn-skill"
                 onClick={() => dock.handleRespond(undefined, { action: 'confirm' })}>发动</button>
-            <button className="btn"
-                onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            {!pendingCtx(dock.pendingResponse!).mandatory && (
+                <button className="btn"
+                    onClick={() => dock.handleRespond(undefined, { action: 'decline' })}>放弃</button>
+            )}
         </>
     )}
     </>

@@ -10,8 +10,9 @@ import {
 } from 'sgsoffline-shared'
 import { getActiveGeneral, getAttackRange } from './game-state'
 import { groupAtLeastOne, guessHand, knownSuits } from './ai-memory'
-import { predictDuel, evaluateAoe } from './ai-forecast'
+import { predictDuel, evaluateAoe, aoeImmune } from './ai-forecast'
 import { isBlackCard, isSlashCard } from './card-utils'
+import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 
 export interface LethalLine {
     /** 本回合手牌能兑现的最大单点伤害（含【酒】加成） */
@@ -46,6 +47,13 @@ export function lethalLine(
     const hand = active.hand ?? []
     const slashes = hand.filter(isSlashCard)
     const sources: string[] = []
+    // 目标限制必须与候选侧 blockedByKongcheng / blockedByWeimu / immuneToCardsView 一致，
+    // 否则斩杀线会把“根本不能指定该目标”的牌算成可兑现路径。
+    const immuneToCards = target.jianEImmuneThisTurn === true
+    const blockedByKongcheng = immuneToCards
+        || (knowsSkill(target, 'zhugeliang_kongcheng') && target.hand.length === 0)
+    const blockedByWeimu = (card: Card): boolean => immuneToCards
+        || (isBlackCard(card) && (knowsSkill(target, 'jiaxu_weimu') || knowsSkill(target, 'jiaxu_jie_weimu') || knowsSkill(target, 'jiaxu_sp_weimu')))
     let maxDamage = 0
     const lethalIf = (label: string, damage: number): void => {
         maxDamage = Math.max(maxDamage, damage)
@@ -64,15 +72,27 @@ export function lethalLine(
                 || weapon === EquipmentCardName.ZHUQUE_FAN
             if (!matches && weapon !== EquipmentCardName.QINGGANG_SWORD) return false
         }
-        if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(card)) return false
+        // 青釭剑无视防具，黑【杀】仍可命中仁王盾目标；否则斩杀线会漏报这条合法路径
+        if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(card)
+            && weapon !== EquipmentCardName.QINGGANG_SWORD) return false
         return true
     }
-    if ((opts.canSlash ?? true) && slashes.some(slashLands)
+    const slashCard = slashes.find(slashLands)
+    if ((opts.canSlash ?? true) && !blockedByKongcheng && slashCard
         && getAttackRange(active, target, state.generals).inRange) {
-        lethalIf('杀', (opts.slashDamage ?? 1) + (opts.wineReady ? 1 : 0))
+        let slashDamage = (opts.slashDamage ?? 1) + (opts.wineReady ? 1 : 0)
+        // 白银狮子把大于 1 点的伤害压到 1；青釭剑无视防具时不压
+        if (target.equip.armor?.name === EquipmentCardName.SILVER_LION && slashDamage > 1
+            && active.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD) slashDamage = 1
+        // 藤甲被火【杀】命中时火焰伤害 +1；青釭剑无视防具时不加
+        if (target.equip.armor?.name === EquipmentCardName.VINE
+            && slashCard.name === BasicCardName.FIRE_SLASH
+            && active.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD) slashDamage += 1
+        lethalIf('杀', slashDamage)
     }
     // 决斗比的是双方手里的杀：赢面够大才算一条能兑现的路径
-    if (hand.some((c) => c.name === TrickCardName.DUEL)
+    const duel = hand.find((c) => c.name === TrickCardName.DUEL)
+    if (duel && !blockedByKongcheng && !blockedByWeimu(duel)
         && predictDuel(state, playerId, slashes.length, target).winChance >= 0.6) {
         lethalIf('决斗', 1)
     }
@@ -83,14 +103,17 @@ export function lethalLine(
             [TrickCardName.ARROWS, '万箭齐发', 'dodge'],
         ]
         for (const [name, label, answer] of aoe) {
-            if (!hand.some((c) => c.name === name)) continue
+            const card = hand.find((c) => c.name === name)
+            if (!card) continue
+            const aoeKind = answer === 'slash' ? 'barbarians' : 'arrows'
+            // 与 evaluateAoe/aoeImmune 同口径：藤甲、祝融巨象、黑色 AOE 遇帷幕、智迟免疫等
+            if (aoeImmune(state, target, aoeKind, card)) continue
             if (1 - guessHand(state, playerId, targetIndex).atLeastOne(answer) < 0.5) continue
             // 群体牌会连自己人一起打：己方主帅也接不住时，这一发先把自家主帅送掉，
             // 主帅阵亡直接判负，不是能走的斩杀路径。接不接得住交给 evaluateAoe 判
             // （含卫境/龙胆/武圣/帷幕/八卦/藤甲），自己数手牌会把带转化技能的队友误判成接不住
             // （自对弈 seed 59 step 129：吕布的南蛮打得到庞德，但自家 1 血刘备同样接不住）。
-            if (evaluateAoe(state, playerId, answer === 'slash' ? 'barbarians' : 'arrows',
-                hand.find((c) => c.name === name)).ownCommanderLethal >= 0.5) continue
+            if (evaluateAoe(state, playerId, aoeKind, card).ownCommanderLethal >= 0.5) continue
             lethalIf(label, 1)
         }
     }
@@ -98,13 +121,13 @@ export function lethalLine(
     // 的火攻分支一致（手牌 ≥3 且命中 ≥0.5），否则斩杀线会算出一条报不出来的路径
     // （自对弈 seed 14 step 485：姜维只剩 2 张手牌，火攻整条不报价）。
     const fireAttack = hand.find((c) => c.name === TrickCardName.FIRE_ATTACK)
-    if (fireAttack && target.hand.length > 0 && hand.length >= 3) {
-        const mySuits = new Set(hand.map((c) => c.suit))
+    if (fireAttack && target.hand.length > 0 && hand.length >= 3 && !blockedByWeimu(fireAttack)) {
+        const mySuits = new Set(hand.filter((c) => c.id !== fireAttack.id).map((c) => c.suit))
         const suitCover = mySuits.size / 4
         const guess = guessHand(state, playerId, targetIndex)
         const guaranteed = [...knownSuits(state, targetIndex)].some((suit) => mySuits.has(suit))
         const chance = guaranteed ? 1 : guess.unknown === 0 ? 0 : 1 - Math.pow(1 - suitCover, guess.unknown)
-        if (chance >= 0.5) lethalIf('火攻', 1)
+        if (chance >= 0.5) lethalIf('火攻', target.equip.armor?.name === EquipmentCardName.VINE ? 2 : 1)
     }
     return { maxDamage, lethal: sources.length > 0, sources }
 }

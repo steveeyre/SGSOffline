@@ -87,6 +87,25 @@ console.log('[兀突骨 / 谋黄权 / 族荀莳]')
 }
 
 {
+    // ── 悍勇：背水 = 两项都执行（摸两张 + 加伤），且额外获得 1 枚“燃” ──
+    const s = build(['wutugu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3104)
+    s.pendingResponseQueue = []
+    const wg = s.generals[3]
+    wg.hp = wg.maxHp - 1
+    wg.ranshangMarks = 0
+    wg.hand = []
+    s.deck = Array.from({ length: 10 }, (_, i) =>
+        card('hy-d' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
+    const slash = card('hy-bs-slash', BasicCardName.ATTACK, CardSuit.HEART, 9)
+    s.discard = [slash]
+    maybeHanyong(s, wg, slash, [s.generals[0]])
+    handleRespond(s, wg.playerId, { action: 'beishui' } as any)
+    check('悍勇：背水获得 1 枚“燃”', wg.ranshangMarks === 1, wg.ranshangMarks)
+    check('悍勇：背水同时记下加伤', (slash.hanyongBonus ?? 0) === 1, slash.hanyongBonus)
+    check('悍勇：背水同时摸两张牌', wg.hand.length === 2, wg.hand.map(c => c.id))
+}
+
+{
     // ── 巧对：自己用牌指定其他角色为目标后排上询问（每回合一次） ──
     const s = build(['huangquan_mou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3103)
     s.pendingResponseQueue = []

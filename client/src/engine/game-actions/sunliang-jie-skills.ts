@@ -70,6 +70,7 @@ export function maybeKuizhuPhaseEnd(state: GameState, general: GeneralInstance |
     const count = lost - checked
     if (count <= 0) return false
     general.kuizhuCheckedCount = lost
+    general.kuizhuHitIndices = []
     // 每阶段都可能触发（一回合最多六次），不走「同回合同技能五次」的额度
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -118,6 +119,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KUIZHU}_mode`, ((s
     }
     if (action !== 'damage') return
     general.kuizhuRemaining = Math.min(count, cands.length)
+    general.kuizhuHitIndices = []
     if ((general.kuizhuRemaining ?? 0) <= 0) return
     askChooseTarget(state, general, `${KUIZHU}_damage`, '溃诛',
         `对一名角色造成1点伤害（还可以选择 ${general.kuizhuRemaining} 名）`, cands,
@@ -147,10 +149,14 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${KUIZHU}_damage`, ((st
     const target = state.generals[idx]
     if (!target?.alive) return
     general.kuizhuRemaining = Math.max(0, (general.kuizhuRemaining ?? 0) - 1)
+    general.kuizhuHitIndices = [...(general.kuizhuHitIndices ?? []), idx]
     addLog(state, `【${getGeneralName(general)}】【溃诛】对【${getGeneralName(target)}】造成1点伤害`)
     dealDamage(state, general, target, 1)
     if (!general.alive || (general.kuizhuRemaining ?? 0) <= 0) return
-    const rest = state.generals.map((g, i) => ({ g, i })).filter(({ g }) => g.alive).map(({ i }) => i)
+    // 「至多等量名角色各造成 1 点」：已经点过的角色不再进候选，避免同一人被连点
+    const hit = general.kuizhuHitIndices ?? []
+    const rest = state.generals.map((g, i) => ({ g, i }))
+        .filter(({ g, i }) => g.alive && !hit.includes(i)).map(({ i }) => i)
     if (rest.length === 0) return
     askChooseTarget(state, general, `${KUIZHU}_damage`, '溃诛',
         `对一名角色造成1点伤害（还可以选择 ${general.kuizhuRemaining} 名）`, rest,

@@ -98,7 +98,8 @@ console.log('[蜕骨：被跳过回合 → 补一个额外回合；失去最后�
 {
     const s = build(['simayi_shan', 'sunquan', 'huatuo'], ['lvbu', 'guojia', 'zhenji'], 6204)
     const sm = s.generals[3]
-    s.roundState.roundNumber = 3
+    // 蜕骨按「轮」记账，轮 = roundSerial（不是行动单元大回合 roundNumber）
+    s.roundSerial = 3
     sm.tuiguSkippedRound = 3
     noteTuiguSkippedTurnEnd(s, sm)
     check('蜕骨：被跳过回合的人被登记为额外回合', s.tuiguExtraTurnIdx === 3, s.tuiguExtraTurnIdx)

@@ -13,6 +13,8 @@ import { hasSkill } from './game-actions/base'
 
 /** 空城（诸葛亮）：没有手牌时不是【杀】/【决斗】的合法目标 */
 export function kongchengBlocksTarget(g: GeneralInstance): boolean {
+    // 问计（刘琦）②的隐身：不能成为任何牌的目标（与空城共用「不是合法目标」这条通道）
+    if (g.wenjiShadow) return true
     return g.hand.length === 0 && hasSkill(g, 'zhugeliang_kongcheng')
 }
 

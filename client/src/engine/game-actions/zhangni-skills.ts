@@ -108,7 +108,6 @@ function discardDownToLimit(state: GameState, general: GeneralInstance): void {
         const removed = removeCardFromHandOrEquip(state, general, card.id)
         if ('error' in removed) break
         card.discardTurn = state.turnSerial
-        state.discard.push(card)
         n++
     }
     if (n > 0) addLog(state, `【${getGeneralName(general)}】弃牌阶段弃置${n}张牌`)
@@ -354,7 +353,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${MALUN_YINGYING}_us
             const removed = removeCardFromHandOrEquip(state, general, card.id)
             if ('error' in removed) break
             card.discardTurn = state.turnSerial
-            state.discard.push(card)
             n++
         }
         general.yingyingDiscard = (general.yingyingDiscard ?? 0) + n

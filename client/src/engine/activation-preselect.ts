@@ -160,4 +160,5 @@ export const PRESELECT_USE_TARGET_SKILL_IDS: ReadonlySet<string> = new Set([
     'zhangyu_xiangchen',
     'zhuji_jiezhu',
     'caoxing_liushi',
+    'xusheng_pojun',
 ])

@@ -43,7 +43,19 @@ console.log('[偏宠：每回合限一次 / 每阶段结束时]')
     check('偏宠：换到下一个阶段仍会询问', nextPhase === true, nextPhase)
 
     armPianchong(s, pc)
-    pc.pianchongTurn = s.turnSerial
+    s.deck = [
+        card('pc-d1', BasicCardName.PEACH, CardSuit.HEART, 4),
+        card('pc-d2', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+        card('pc-d3', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
+    ]
+    check('偏宠：本回合未发动过时仍会询问',
+        maybePianchongPhaseEnd(s, 'end', { phaseKey: 'P:end' }) === true, s.pendingResponseQueue.length)
+    // 真实点「发动」：记次在确认 handler 里，手设 pianchongTurn 测不到这条
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'yes' } as any)
+    check('偏宠：真实发动后记下本回合', pc.pianchongTurn === s.turnSerial, pc.pianchongTurn)
+
+    s.pendingResponseQueue = []
+    armPianchong(s, pc)
     const capped = maybePianchongPhaseEnd(s, 'end', { phaseKey: 'P:end' })
     check('偏宠：本回合已发动过时不再询问', capped === false, capped)
 }
@@ -105,9 +117,12 @@ console.log('[慨公：交换的牌至少包含三种花色]')
 
 console.log('[乘变：拼点牌点数 +X，X = 当前轮数且至多 4]')
 {
-    const bonusAt = (roundNumber: number) => {
+    const bonusAt = (roundNo: number) => {
         const s = build(['liubei_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'])
-        ;(s as any).roundState = { roundNumber }
+        // 大回合号故意与轮号错开：实现若取回 roundNumber，这里的 97 会直接把它打红
+        ;(s as any).roundState = { roundNumber: 97 }
+        // 轮号从 0 起算（第一轮尚未自增），所以「第 N 轮」= roundSerial N-1
+        s.roundSerial = roundNo - 1
         return liubei_sp_chengbian_bonus(s)
     }
 

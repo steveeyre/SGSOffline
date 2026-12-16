@@ -1,0 +1,152 @@
+/**
+ * 刘琦 · 问计 / 屯江（第二十七批，2026-12-14）。
+ *
+ * 覆盖：定义与池成员；问计限出牌阶段、限两次；选「交牌」→ 目标自选一张交过来并打上「问计」来源标记；
+ * 选「隐身」→ 不计座次（距离被拉平成 999 或跳过其座位）、不能用牌、不能被指定为目标；
+ * 隐身在其自己回合开始时清除；屯江在持有「问计」牌期间视为拥有来源角色的技能。
+ */
+import { BasicCardName, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
+import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
+import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
+import { getSeatDistance } from '../../src/engine/game-state'
+import { kongchengBlocksTarget } from '../../src/engine/target-predicates'
+import { generalHasSkill } from '../../src/engine/skill-state'
+import { maybeClearWenjiShadow, wenjiAvailable } from '../../src/engine/game-actions/liuqi-skills'
+import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
+
+const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 7) =>
+    card(id, BasicCardName.ATTACK, suit, value)
+
+/** 刘琦在 generals[3]；generals[0..2] 是敌方 */
+const setup = (seed: number) => {
+    const s = build(['liuqi', 'huatuo', 'sunquan'], ['caocao', 'zhenji', 'guojia'], seed)
+    s.pendingResponseQueue = []
+    s.turnSerial = 9
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    return { s, lq: s.generals[3], foe: s.generals[0] }
+}
+
+// ── ①：定义与池成员 ────────────────────────────────────────
+{
+    const def = getGeneralById('liuqi')!
+    check('刘琦：体力上限3、势力群', def?.maxHp === 3 && def?.kingdom === 'qun', `${def?.maxHp}/${def?.kingdom}`)
+    check('刘琦：两个技能', def?.skills.map(s => s.id).join(',') === 'liuqi_wenji,liuqi_tunjiang',
+        def?.skills.map(s => s.id))
+    check('刘琦在乱斗池', BRAWL_POOL_IDS.includes('liuqi'))
+}
+
+// ── ②：问计只能在出牌阶段发起 ──────────────────────────────
+{
+    const { s, lq } = setup(9501)
+    s.turnPhase = TurnPhase.DRAW
+    check('问计：非出牌阶段不可用', !wenjiAvailable(s, lq))
+    const r = handleUseSkill(s, lq.playerId, { skillId: 'liuqi_wenji', cardIds: [], targetIndices: [] } as any)
+    check('问计：非出牌阶段调用被拒', !!r && /出牌阶段/.test(String(r.error)), r)
+    s.turnPhase = TurnPhase.ACTION
+    check('问计：出牌阶段可用', wenjiAvailable(s, lq))
+}
+
+// ── ③：发起 → 选目标 → 目标进入二选一 ──────────────────────
+{
+    const { s, lq, foe } = setup(9502)
+    const r = handleUseSkill(s, lq.playerId, { skillId: 'liuqi_wenji', cardIds: [], targetIndices: [] } as any)
+    check('问计：可以发动', !r || !(r as any).error, r)
+    const pick = s.pendingResponseQueue[0]
+    check('问计：进入选目标询问', pick?.type === ResponseType.SKILL_CHOOSE_TARGET
+        && (pick.context as any)?.skillId === 'liuqi_wenji_target', queue(s))
+    handleRespond(s, lq.playerId, { targetIndex: 0 } as any)
+    const choice = s.pendingResponseQueue[0]
+    check('问计：目标收到二选一', choice?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && (choice.context as any)?.skillId === 'liuqi_wenji_choice', queue(s))
+    check('问计：选项含交牌与隐身',
+        ((choice.context as any)?.options ?? []).map((o: any) => o.action).join(',') === 'give,hide',
+        (choice.context as any)?.options)
+    check('问计：已记一次发动', (lq.skillsUsedThisTurn ?? []).includes('liuqi_wenji'))
+    void foe
+}
+
+// ── ④：交牌 → 目标自选一张、牌带「问计」来源标记 ───────────
+{
+    const { s, lq, foe } = setup(9503)
+    foe.hand = [slash('wj-a'), slash('wj-b', CardSuit.HEART, 3)]
+    handleUseSkill(s, lq.playerId, { skillId: 'liuqi_wenji', cardIds: [], targetIndices: [] } as any)
+    handleRespond(s, lq.playerId, { targetIndex: 0 } as any)
+    handleRespond(s, foe.playerId, { action: 'give' } as any)
+    const pickOwn = s.pendingResponseQueue[0]
+    check('问计：交出方收到自选牌询问', pickOwn?.type === ResponseType.SKILL_PICK_CARD
+        && (pickOwn.context as any)?.skillId === 'liuqi_wenji_give', queue(s))
+    check('问计：自选池就是其手牌', ((pickOwn.context as any)?.candidateCardIds ?? []).length === 2,
+        (pickOwn.context as any)?.candidateCardIds)
+    const before = lq.hand.length
+    handleRespond(s, foe.playerId, { cardIds: ['wj-b'] } as any)
+    check('问计：刘琦手牌 +1', lq.hand.length === before + 1, `${before}→${lq.hand.length}`)
+    const got = lq.hand.find(c => c.id === 'wj-b')
+    check('问计：拿到的牌被标记来源角色', got?.wenjiSourceGeneralId === 'caocao', got?.wenjiSourceGeneralId)
+    check('问计：交出方手牌 -1', foe.hand.length === 1, foe.hand.length)
+}
+
+// ── ⑤：隐身 → 不计座次、不能用牌、不能被指定 ───────────────
+{
+    const { s, lq, foe } = setup(9504)
+    foe.hand = [slash('wj-c')]
+    handleUseSkill(s, lq.playerId, { skillId: 'liuqi_wenji', cardIds: [], targetIndices: [] } as any)
+    handleRespond(s, lq.playerId, { targetIndex: 0 } as any)
+    handleRespond(s, foe.playerId, { action: 'hide' } as any)
+    check('问计：隐身标记已写', foe.wenjiShadow === true, foe.wenjiShadow)
+    check('问计：隐身期间不能被指定为目标', kongchengBlocksTarget(foe))
+    // 隐身的 4 号不计座次：3 与 5 之间隔着它，但两人直接相邻（距离 1）
+    s.generals[4].wenjiShadow = true
+    const d = getSeatDistance(s.generals[3], s.generals[5], s.generals)
+    check('问计：隐身角色不计入座次', d === 1, d)
+    s.generals[4].wenjiShadow = false
+    check('问计：不隐身时座次恢复',
+        getSeatDistance(s.generals[3], s.generals[5], s.generals) === 2,
+        getSeatDistance(s.generals[3], s.generals[5], s.generals))
+    // 隐身的自己：够不到别人
+    check('问计：隐身角色也算不出与别人的距离', getSeatDistance(foe, s.generals[3], s.generals) === 999,
+        getSeatDistance(foe, s.generals[3], s.generals))
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 0
+    const denied = handleUseCard(s, foe.playerId, { cardId: 'wj-c' } as any)
+    check('问计：隐身期间不能用牌', !!denied && /问计/.test(String(denied.error)), denied)
+}
+
+// ── ⑥：隐身在其自己回合开始时清除 ──────────────────────────
+{
+    const { s, foe } = setup(9505)
+    foe.wenjiShadow = true
+    maybeClearWenjiShadow(s, foe)
+    check('问计：自己回合开始后隐身结束', !foe.wenjiShadow)
+    check('问计：清除后可以重新被指定', !kongchengBlocksTarget(foe))
+}
+
+// ── ⑦：两次上限 ────────────────────────────────────────────
+{
+    const { s, lq } = setup(9506)
+    handleUseSkill(s, lq.playerId, { skillId: 'liuqi_wenji', cardIds: [], targetIndices: [] } as any)
+    s.pendingResponseQueue = []
+    check('问计：一次后仍可再发', wenjiAvailable(s, lq))
+    handleUseSkill(s, lq.playerId, { skillId: 'liuqi_wenji', cardIds: [], targetIndices: [] } as any)
+    s.pendingResponseQueue = []
+    check('问计：两次后不可再发', !wenjiAvailable(s, lq))
+    const r = handleUseSkill(s, lq.playerId, { skillId: 'liuqi_wenji', cardIds: [], targetIndices: [] } as any)
+    check('问计：第三次调用被拒', !!r && /次数已用完|两次/.test(String(r.error)), r)
+}
+
+// ── ⑧：屯江 —— 持有「问计」牌时视为拥有来源角色的技能 ───────
+{
+    const { s, lq } = setup(9507)
+    lq.hand = []
+    check('屯江：手牌为空时不继承技能', !generalHasSkill(lq, 'caocao_jianxiong'))
+    lq.hand = [slash('tj-1')]
+    check('屯江：普通手牌不继承技能', !generalHasSkill(lq, 'caocao_jianxiong'))
+    lq.hand = [{ ...slash('tj-2'), wenjiSourceGeneralId: 'caocao' } as any]
+    check('屯江：持有「问计」牌即视为拥有来源技能', generalHasSkill(lq, 'caocao_jianxiong'))
+    check('屯江：不继承来源角色没有的技能', !generalHasSkill(lq, 'caocao_bianliang'))
+    lq.hand = []
+    check('屯江：牌交出去后技能消失', !generalHasSkill(lq, 'caocao_jianxiong'))
+    void s
+}
+
+finishChecks('刘琦·问计/屯江')

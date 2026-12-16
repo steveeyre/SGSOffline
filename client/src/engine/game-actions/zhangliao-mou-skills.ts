@@ -249,7 +249,7 @@ function pushDengfengPick(
     general: GeneralInstance,
     targetIdx: number,
     equipIds: string[],
-    backshui: boolean,
+    beishui: boolean,
 ): void {
     const target = state.generals[targetIdx]
     const count = Math.min(2, equipIds.length)
@@ -265,7 +265,7 @@ function pushDengfengPick(
             candidateCardIds: equipIds,
             zhangliao_mou_dengfeng_equipIds: equipIds,
             zhangliao_mou_dengfeng_targetIndex: targetIdx,
-            zhangliao_mou_dengfeng_backshui: backshui,
+            zhangliao_mou_dengfeng_beishui: beishui,
         },
     })
 }
@@ -328,7 +328,7 @@ const pickDengfengEquip: ResponseHandler = (state, general, pending, data) => {
         given.push(detached)
     }
     addLog(state, `【${getGeneralName(general)}】【登锋】令【${getGeneralName(target)}】获得其装备区里的${given.length}张牌`)
-    if (ctx.zhangliao_mou_dengfeng_backshui) {
+    if (ctx.zhangliao_mou_dengfeng_beishui) {
         gainSlashFromDeck(state, general)
         loseHp(state, general, 1)
         addLog(state, `【${getGeneralName(general)}】【登锋】背水，失去1点体力`)

@@ -458,10 +458,14 @@ const SYNERGY: Array<[string, string, number]> = [
     ['quyi', 'liubei', 5], ['quyi', 'lusu_jie', 4],
 ]
 
-const SYNERGY_MAP = new Map<string, number>()
+// 两层表而不是拼字符串：`synergyWeight` 在嘲讽向量的每个世界里被调用（武将不足 6 人时是
+// 人数平方量级），拼 `${a}|${b}` 会让每次查询多一次字符串分配。剖面里它是 2.2% 自耗时。
+const SYNERGY_MAP = new Map<string, Map<string, number>>()
 for (const [a, b, w] of SYNERGY) {
-    SYNERGY_MAP.set(`${a}|${b}`, w)
-    SYNERGY_MAP.set(`${b}|${a}`, w)
+    if (!SYNERGY_MAP.has(a)) SYNERGY_MAP.set(a, new Map())
+    if (!SYNERGY_MAP.has(b)) SYNERGY_MAP.set(b, new Map())
+    SYNERGY_MAP.get(a)!.set(b, w)
+    SYNERGY_MAP.get(b)!.set(a, w)
 }
 
 /** 界刘备与刘备共用同一套技能与配合；查询配合时归一到刘备。 */
@@ -471,7 +475,7 @@ function synergyId(generalId: string): string {
 
 /** 两名武将之间的配合权重（无配合返回 0） */
 export function synergyWeight(a: string, b: string): number {
-    return SYNERGY_MAP.get(`${synergyId(a)}|${synergyId(b)}`) ?? 0
+    return SYNERGY_MAP.get(synergyId(a))?.get(synergyId(b)) ?? 0
 }
 
 /**

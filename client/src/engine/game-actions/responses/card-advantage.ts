@@ -214,11 +214,19 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     },
 
     'SKILL_ACTIVATE_CONFIRM|lu_zu_zelie': (state, general, pending, data) => {
-        const action = data.action as string | undefined
+        const action = String(data.action ?? '')
         state.pendingResponseQueue.shift()
-        const idx = Number(String(action ?? '').replace('zelie_', ''))
+        const m = action.match(/^zelie_(\d+)_(draw|discard)$/)
+        if (!m) return
+        const idx = Number(m[1])
+        const mode = m[2]
         const target = state.generals[idx]
         if (!target?.alive) return
+        if (mode === 'discard') {
+            target.zeliePenaltyTurn = state.turnSerial
+            addLog(state, `【${getGeneralName(general)}】【泽烈】令【${getGeneralName(target)}】下次弃牌后额外弃一张`)
+            return
+        }
         target.zelieBonusTurn = state.turnSerial
         addLog(state, `【${getGeneralName(general)}】【泽烈】令【${getGeneralName(target)}】下次摸牌后额外摸一张`)
         return

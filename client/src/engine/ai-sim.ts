@@ -44,7 +44,7 @@ import {
     type OpponentModel,
 } from './ai-pimc'
 import { ismcts, type IsmctsResult } from './ai-ismcts'
-import { leafScore } from './ai-value'
+import { leafScore, logistic, valueLogit, winProbToScore } from './ai-value'
 import { exportDeckTop, exportMemory, guessHand, importDeckTop, importMemory } from './ai-memory'
 import { exportDeclines, exportSurplus, importDeclines, importSurplus } from './public-events'
 import { determinizeUnknown } from './ai-determinize'
@@ -111,6 +111,28 @@ let deps: AiMctsDeps
 
 export function initAiMcts(d: AiMctsDeps): void {
     deps = d
+}
+
+/**
+ * 应答负载出口（陪练桥用）。
+ *
+ * 装一个函数后，`finishRespond` 在把负载交给 `handleRespond` 之前会先问它：
+ * 返回一个对象就替换掉原负载，返回 `undefined` 就照原样发。默认不装。
+ *
+ * 为什么放在这里：冻结旧版本当陪练需要让**一侧**的应答由另一个进程（旧代码）给出，
+ * 而决策负载的构造散落在 `aiRespond` 的各个分支里，没有一个统一的出口。
+ * `finishRespond` 是唯一必经之路，且对局外/推演内的调用都走它，改一处就够。
+ */
+export type RespondOverride = (
+    state: GameState,
+    playerId: string,
+    payload: Record<string, unknown>,
+) => Record<string, unknown> | undefined
+
+let respondOverride: RespondOverride | null = null
+
+export function setRespondOverride(fn: RespondOverride | null): void {
+    respondOverride = fn
 }
 
 export function respondKeyOf(pendingType: string, payload: Record<string, unknown>): string {
@@ -200,6 +222,8 @@ export function stealSlotOf(
 export function finishRespond(state: GameState, playerId: string, payload: Record<string, unknown>): boolean {
     const pending = state.pendingResponseQueue[0]
     const before = stateDigest(state)
+    const swapped = respondOverride?.(state, playerId, payload)
+    if (swapped) payload = swapped
     let result = deps.handleRespond(state, playerId, payload)
     if (result && 'error' in result) {
         const ctx = pending?.context as Record<string, unknown> | undefined
@@ -396,6 +420,11 @@ function evaluateRollout(state: GameState, faction: Faction): number {
     // 打开后才是行为改动，用补丁 leaf_features 做成对 A/B。
     // 接学出来的胜率模型（原 value_net）从没有证据，已删除，叶分只走结构分。
     const features = experimentOn(faction, 'leaf_features')
+    if (experimentOn(faction, 'leaf_value_model')) {
+        // P5c 离线校准：valueLogit 在真实快照上的 Brier/log-loss/AUC 明显优于旧结构叶分；
+        // 先用实验开关隔离，未过决策/对局验证前不改变默认路径。
+        return winProbToScore(logistic(valueLogit(state, faction)))
+    }
     return leafScore(state, faction, { keepValue: deps.keepValue, equipValue: deps.equipCardValue },
         { endgame: features, tempo: features })
 }
@@ -587,7 +616,7 @@ export function rolloutRespond(
     payload: Record<string, unknown>,
     knownIds: Set<string>[],
     seed: number,
-    options: { plies?: number } = {},
+    options: { plies?: number; belief?: boolean } = {},
 ): number | null {
     return withSampledWorld(state, playerId, knownIds, seed, (clone) => {
         const result = deps.handleRespond(clone, playerId, payload)
@@ -601,7 +630,7 @@ export function rolloutNegate(
     payload: { cardId?: string; generalIndex: number },
     knownIds: Set<string>[],
     seed: number,
-    options: { plies?: number } = {},
+    options: { plies?: number; belief?: boolean } = {},
 ): number | null {
     return withSampledWorld(state, playerId, knownIds, seed, (clone) => {
         const result = deps.handleNegateRespond(clone, playerId, payload)

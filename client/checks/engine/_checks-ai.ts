@@ -400,6 +400,58 @@ console.log('[牌序]')
         })
         return log.includes('【杀】') && !log.includes('乐不思蜀')
     })())
+    check('未开武器加强时朱雀扇普通杀不能穿藤甲', (() => {
+        let used = false
+        const log = actionState([
+            card('s-vine', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        ], (s) => {
+            s.weaponEnhance = false
+            s.generals[2].equip.weapon = card('w-fan', EquipmentCardName.ZHUQUE_FAN, CardSuit.DIAMOND, 4,
+                CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
+            for (const i of [3, 4, 5]) {
+                s.generals[i].equip.armor = card('a-vine' + i, EquipmentCardName.VINE, CardSuit.SPADE, 2,
+                    CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+            }
+        }, (s) => {
+            used = !s.generals[2].hand.some((c: any) => c.id === 's-vine')
+        })
+        return !used && !log.includes('使用【杀】')
+    })())
+    const multiSlashTest = (() => {
+        let remaining: string[] = []
+        const log = actionState([
+            card('s-plain-first', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+            card('s-fire-second', BasicCardName.FIRE_SLASH, CardSuit.HEART, 8),
+        ], (s) => {
+            for (const i of [3, 4, 5]) {
+                s.generals[i].equip.armor = card('a-vine2-' + i, EquipmentCardName.VINE, CardSuit.SPADE, 2,
+                    CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+            }
+        }, (s) => {
+            remaining = s.generals[2].hand.map((c: any) => c.id)
+        })
+        return { ok: log.includes('火杀') && remaining.includes('s-plain-first')
+            && !remaining.includes('s-fire-second'), detail: `log=${log} remaining=${remaining.join(',')}` }
+    })()
+    check('第一张杀全被藤甲挡时自动改用第二张火杀', multiSlashTest.ok, multiSlashTest.detail)
+    const qinggangNiohTest = (() => {
+        let remaining: string[] = []
+        const log = actionState([
+            card('s-black-qg', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+        ], (s) => {
+            s.generals[2].equip.weapon = card('w-qg', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 2,
+                CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
+            for (const i of [3, 4, 5]) {
+                s.generals[i].equip.armor = card('a-nioh-qg-' + i, EquipmentCardName.NIOH_SHIELD,
+                    CardSuit.SPADE, 2, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+            }
+        }, (s) => {
+            remaining = s.generals[2].hand.map((c: any) => c.id)
+        })
+        return { ok: log.includes('【杀】') && !remaining.includes('s-black-qg'),
+            detail: `log=${log} remaining=${remaining.join(',')}` }
+    })()
+    check('青釭剑无视仁王盾：黑色杀仍会指定目标', qinggangNiohTest.ok, qinggangNiohTest.detail)
     check('延时后到先判：已有兵粮时贴乐，乐先判', (() => {
         let first = ''
         actionState([
@@ -448,6 +500,46 @@ console.log('[牌序]')
             keys = listPlayOptions(s, AI_PLAYER_ID).map((o) => o.key)
         })
         return keys.some((key) => key.includes('liru_mieji'))
+    })())
+    // 多副本同名锦囊：黑色副本排在前时不能遮蔽红色副本对【帷幕】目标的合法性
+    check('黑色过河拆桥在前时仍能用红色副本拆帷幕目标', (() => {
+        const text = actionState([
+            card('dm-black', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' }),
+            card('dm-red', TrickCardName.DISMANTLE, CardSuit.HEART, 3, CardCategory.TRICK, { trickType: 'instant' }),
+        ], (s) => {
+            const foeRoles = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
+            for (let i = 0; i < 3; i++) {
+                s.generals[3 + i] = createGeneralInstance(getGeneralById('jiaxu')!, HUMAN_PLAYER_ID, Faction.COOL, foeRoles[i])
+                s.generals[3 + i].hand = [card('jx-hand-' + i, BasicCardName.PEACH, CardSuit.DIAMOND, 3)]
+            }
+        })
+        return text.includes('过河拆桥')
+    })())
+    check('黑色决斗在前时仍能用红色副本对帷幕目标出决斗', (() => {
+        const text = actionState([
+            card('duel-black', TrickCardName.DUEL, CardSuit.SPADE, 1, CardCategory.TRICK, { trickType: 'instant' }),
+            card('duel-red', TrickCardName.DUEL, CardSuit.DIAMOND, 1, CardCategory.TRICK, { trickType: 'instant' }),
+        ], (s) => {
+            const foeRoles = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
+            for (let i = 0; i < 3; i++) {
+                s.generals[3 + i] = createGeneralInstance(getGeneralById('jiaxu')!, HUMAN_PLAYER_ID, Faction.COOL, foeRoles[i])
+                s.generals[3 + i].hand = [card('jx-duel-hand-' + i, BasicCardName.PEACH, CardSuit.DIAMOND, 3)]
+            }
+        })
+        return text.includes('决斗')
+    })())
+    // 界贾诩【帷幕】同样不能被 AI 当作黑色锦囊的合法目标
+    check('界贾诩的帷幕同样挡住黑色过河拆桥', (() => {
+        const text = actionState([
+            card('dm-black-jie', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' }),
+        ], (s) => {
+            const foeRoles = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B]
+            for (let i = 0; i < 3; i++) {
+                s.generals[3 + i] = createGeneralInstance(getGeneralById('jiaxu_jie')!, HUMAN_PLAYER_ID, Faction.COOL, foeRoles[i])
+                s.generals[3 + i].hand = [card('jxj-hand-' + i, BasicCardName.PEACH, CardSuit.DIAMOND, 3)]
+            }
+        })
+        return !text.includes('过河拆桥')
     })())
     // 界关羽【义绝】：弃一牌看对方一张手牌，黑牌直接把对面锁死（非锁定技失效 + 不能用手牌）。
     // 结算与「红牌是否令其回血」的应答都在，唯独候选层没报价，2 局探针零触发。
@@ -1726,6 +1818,13 @@ console.log('[预测]')
     s.generals[3].equip.armor = card('a2', EquipmentCardName.VINE, CardSuit.SPADE, 2,
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
     check('藤甲让普通杀失效', predictSlash(s.generals[3], slash).hitChance === 0)
+    // 藤甲同样免疫普通伤害属性的冰杀/刺杀（不能只认牌名 ATTACK）
+    const iceSlash = card('x2', BasicCardName.ICE_SLASH, CardSuit.SPADE, 8)
+    check('藤甲让普通伤害属性的冰杀失效', predictSlash(s.generals[3], iceSlash).hitChance === 0)
+    // 属性杀也必须计入 teamView.slashes（统计的是全部杀牌，不是只有普通杀）
+    s.generals[0].hand = [card('fs1', BasicCardName.FIRE_SLASH, CardSuit.HEART, 4)]
+    check('teamView.slashes 统计属性杀', teamView(s, AI_PLAYER_ID).slashes === 1)
+    s.generals[0].hand = []
     s.generals[3].equip.armor = undefined
     // 八卦阵判据只有一份（card-utils.hasBaguaArmor）：装备优先，无防具才看卧龙八阵（界卧龙同样走基础 id 归一）
     const bazhen = createGeneralInstance(getGeneralById('wolong_jie')!, HUMAN_PLAYER_ID, Faction.WARM, SeatRole.FLANK_A)
@@ -1751,6 +1850,15 @@ console.log('[预测]')
     s.generals[4].hand = [card('g1', BasicCardName.DODGE, CardSuit.HEART, 2)]
     check('同阵营有鬼才时延时更难生效', delayedSuccessChance(s, s.generals[3]) < before,
         `${before} -> ${delayedSuccessChance(s, s.generals[3])}`)
+
+    // 群体锦囊净收益预测必须与 evaluateAoe 共用免疫表（祝融巨象免疫南蛮）
+    for (const g of s.generals) g.hand = []
+    const barbCard = card('barb', TrickCardName.BARBARIANS, CardSuit.SPADE, 7)
+    const plainBarbLoss = predictAoe(s, AI_PLAYER_ID, 'barbarians', barbCard).enemyLoss
+    s.generals[3] = createGeneralInstance(getGeneralById('zhurong_jie')!, HUMAN_PLAYER_ID, Faction.COOL, roles[0])
+    const zhurongBarbLoss = predictAoe(s, AI_PLAYER_ID, 'barbarians', barbCard).enemyLoss
+    check('南蛮净收益预测尊重祝融巨象免疫', zhurongBarbLoss < plainBarbLoss,
+        `${plainBarbLoss} -> ${zhurongBarbLoss}`)
 }
 
 console.log('[群体锦囊的执行路径]')
@@ -2033,6 +2141,115 @@ console.log('[五谷与AOE]')
         lisu.hp === 3 && lisu.hand.some(c => c.id === 'lx-slash')
         && s.pendingResponseQueue.length === 0,
         `hp=${lisu.hp} hand=${lisu.hand.map(c => c.id).join(',')} queue=${s.pendingResponseQueue.length}`)
+}
+
+{
+    // 响应阶段的引擎支持转化（无谋 / 威临 / 竭勇）：AI 必须与 isCardUsableAsAttack 同步
+    loadPatchBank({ cool: { id: 'no-respond-rollout', rules: [], experiments: { respond_rollout: false } } })
+    const makeResponder = (id: string, seed: number) => {
+        const s = build(['sunquan', 'huatuo', 'caocao'], ['lisu', 'zhenji', 'xiahoudun'], seed)
+        const g = createGeneralInstance(getGeneralById(id)!, AI_PLAYER_ID, Faction.COOL, s.generals[0].seatRole)
+        s.generals[0] = g
+        g.hand = []
+        return { s, g }
+    }
+    {
+        const { s, g } = makeResponder('lvbu_shen', 417)
+        g.maxHp = 5
+        g.hp = 2
+        const trick = card('wumou-trick', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK, { trickType: 'instant' })
+        g.hand = [trick, card('wumou-extra', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: 'instant' })]
+        s.pendingResponseQueue = [{
+            type: ResponseType.AOE_ATTACK,
+            targetGeneralIndex: 0,
+            context: { sourceGeneralIndex: 3, trickCardName: TrickCardName.BARBARIANS },
+        } as any]
+        aiRespond(s, AI_PLAYER_ID)
+        check('神吕布无谋可用普通锦囊当杀响应南蛮', g.hp === 2 && g.hand.length === 1
+            && s.pendingResponseQueue.length === 0,
+            `hp=${g.hp} hand=${g.hand.map((c) => c.id).join(',')} queue=${s.pendingResponseQueue.length} log=${s.log.map((l: any) => l.text).join('|')}`)
+    }
+    {
+        const { s, g } = makeResponder('guanyu_mou', 418)
+        g.hp = 2
+        g.maxHp = 4
+        g.weilinColor = 'red'
+        const peach = card('weilin-peach', BasicCardName.PEACH, CardSuit.HEART, 3)
+        g.hand = [peach, card('weilin-extra', BasicCardName.DODGE, CardSuit.SPADE, 4)]
+        s.pendingResponseQueue = [{
+            type: ResponseType.AOE_ATTACK,
+            targetGeneralIndex: 0,
+            context: { sourceGeneralIndex: 3, trickCardName: TrickCardName.BARBARIANS },
+        } as any]
+        aiRespond(s, AI_PLAYER_ID)
+        check('谋关羽威临可用同色手牌当杀响应南蛮', g.hp === 2 && g.hand.length === 1
+            && s.pendingResponseQueue.length === 0,
+            `hp=${g.hp} hand=${g.hand.map((c) => c.id).join(',')} queue=${s.pendingResponseQueue.length} log=${s.log.map((l: any) => l.text).join('|')}`)
+    }
+    {
+        const { s, g } = makeResponder('guanping_jie', 419)
+        g.hp = 2
+        g.maxHp = 4
+        const red = card('jieyong-red', BasicCardName.PEACH, CardSuit.DIAMOND, 3)
+        g.hand = [red, card('jieyong-black', BasicCardName.DODGE, CardSuit.SPADE, 4)]
+        s.pendingResponseQueue = [{
+            type: ResponseType.AOE_ATTACK,
+            targetGeneralIndex: 0,
+            context: { sourceGeneralIndex: 3, trickCardName: TrickCardName.BARBARIANS },
+        } as any]
+        aiRespond(s, AI_PLAYER_ID)
+        check('界关平竭勇可用仅剩红牌当杀响应南蛮', g.hp === 2 && g.hand.length === 1
+            && s.pendingResponseQueue.length === 0,
+            `hp=${g.hp} hand=${g.hand.map((c) => c.id).join(',')} queue=${s.pendingResponseQueue.length} log=${s.log.map((l: any) => l.text).join('|')}`)
+    }
+    {
+        const { s, g } = makeResponder('guanyu_sp', 421)
+        g.hp = 2
+        g.maxHp = 4
+        const black = card('sp-wusheng-black', BasicCardName.PEACH, CardSuit.SPADE, 3)
+        g.hand = [black, card('sp-wusheng-extra', BasicCardName.DODGE, CardSuit.HEART, 4)]
+        s.pendingResponseQueue = [{
+            type: ResponseType.AOE_ATTACK,
+            targetGeneralIndex: 0,
+            context: { sourceGeneralIndex: 3, trickCardName: TrickCardName.BARBARIANS },
+        } as any]
+        aiRespond(s, AI_PLAYER_ID)
+        check('SP关羽武圣可用黑色手牌当杀响应南蛮', g.hp === 2 && g.hand.length === 1
+            && s.pendingResponseQueue.length === 0,
+            `hp=${g.hp} hand=${g.hand.map((c) => c.id).join(',')} queue=${s.pendingResponseQueue.length} log=${s.log.map((l: any) => l.text).join('|')}`)
+    }
+    {
+        const { s, g } = makeResponder('zhaoyun_shen', 422)
+        g.hp = 2
+        g.maxHp = 2
+        const diamond = card('longhun-diamond', BasicCardName.PEACH, CardSuit.DIAMOND, 3)
+        g.hand = [diamond, card('longhun-extra', BasicCardName.DODGE, CardSuit.HEART, 4)]
+        s.pendingResponseQueue = [{
+            type: ResponseType.AOE_ATTACK,
+            targetGeneralIndex: 0,
+            context: { sourceGeneralIndex: 3, trickCardName: TrickCardName.BARBARIANS },
+        } as any]
+        aiRespond(s, AI_PLAYER_ID)
+        check('神赵云龙魂可用方块牌当火杀响应南蛮', g.hp === 2 && g.hand.length === 1
+            && s.pendingResponseQueue.length === 0,
+            `hp=${g.hp} hand=${g.hand.map((c) => c.id).join(',')} queue=${s.pendingResponseQueue.length} log=${s.log.map((l: any) => l.text).join('|')}`)
+    }
+    {
+        const { s, g } = makeResponder('sunluyu', 420)
+        g.hp = 3
+        g.maxHp = 3
+        g.mumuNoSlashPhase = true
+        const slashCard = card('mumu-slash', BasicCardName.ATTACK, CardSuit.HEART, 7)
+        g.hand = [slashCard]
+        s.pendingResponseQueue = [{
+            type: ResponseType.AOE_ATTACK,
+            targetGeneralIndex: 0,
+            context: { sourceGeneralIndex: 3, trickCardName: TrickCardName.BARBARIANS },
+        } as any]
+        aiRespond(s, AI_PLAYER_ID)
+        check('穆穆封杀阶段 AI 不会把杀当响应打出', g.hand.some((c) => c.id === slashCard.id),
+            `hand=${g.hand.map((c) => c.id).join(',')} queue=${s.pendingResponseQueue.length}`)
+    }
 }
 
 {
@@ -3444,9 +3661,18 @@ console.log('[留闪：将面口径]')
             s.generals[1].hand = [card('s4', BasicCardName.ATTACK, CardSuit.HEART, 5)]
             s.generals[2].hand = [card('s5', BasicCardName.ATTACK, CardSuit.CLUB, 6)]
         }).hold, '')
+const treasureKeyState = { generals: [{ faction: Faction.WARM }] } as any
+    const treasureCard = card('tr1', EquipmentCardName.YUXI, CardSuit.HEART, 1,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.TREASURE })
+    check('宝物装备动作键是 equip_treasure，不能误标为 equip_minus_horse',
+        optionKeyOfCard(treasureKeyState, 0, treasureCard, []) === 'equip_treasure')
 }
 
 finishChecks('检查')
+
+
+
+
 
 
 

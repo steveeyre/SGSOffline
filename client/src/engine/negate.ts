@@ -16,6 +16,8 @@ export interface TrickEffectExtra {
     effectLabel?: string
     /** 出其不意（爬塔模式）：作为判定依据的锦囊花色 */
     trickSuit?: string
+    /** 瞒天过海（董昭）：第一个目标结算完后还要依次结算的目标下标 */
+    mantianRest?: number[]
     /** 贞烈：这张锦囊对该角色无效 */
     zhenlieCancelled?: boolean
     /** 界贞烈：该角色已放弃发动 */

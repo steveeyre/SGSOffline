@@ -6,9 +6,9 @@
  * 实际跑的还是基础技能的结算——文本里多出来的那条效果等于不存在。
  *
  * 三种等价情形是允许的，登记在 EQUIVALENT 里：
- * - `lvbu_jing_wushuang`：靠 `hasSkill` 归一，界无双的「两张闪」在基础实现里已经支持；
  * - `daqiao_jie_liuli`：`card-play.ts` 里流离的询问硬编码 `skillId: 'daqiao_liuli'`；
  * - `zhugejin_jie_huanshi`：替换判定牌，与基础只差措辞。
+ * （`lvbu_jing_wushuang` 已有独立识别点，已从清单移除。）
  *
  * 新增变体时如果只改 `generals.ts` 的文本、没动结算层，这条检查会红——
  * 那时要么补实现，要么在上面写清为什么等价，不要直接加进白名单蒙过去。
@@ -30,7 +30,6 @@ const META_FILES = new Set([
 
 /** 已知等价（见文件头注释），不是缺实现 */
 const EQUIVALENT = new Set([
-    'lvbu_jing_wushuang',
     'daqiao_jie_liuli',
     'zhugejin_jie_huanshi',
 ])

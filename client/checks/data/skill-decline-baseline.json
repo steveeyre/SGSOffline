@@ -1,0 +1,151 @@
+{
+ "note": "拒绝（decline）后状态仍然变化的技能，附人工判定：flow=拒绝后本来就要结束流程、once=问了就算用掉（防重问）、fallback=强制二选一的兜底、noise=探针上下文造成的假变化、pending=还没判。新出现的 id 会让 _checks-skills-26 变红。",
+ "dirty": [
+  {
+   "id": "dengzhi_sujian",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "dongzhao_yingjia",
+   "verdict": "flow",
+   "note": "询问本在回合结束时（迎驾）；拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "ganning_sp_fenwei",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "guanyu_sp_wusheng",
+   "verdict": "noise",
+   "note": "只改了 *_LimitPhase 的懒初始化默认值，属探针上下文造成"
+  },
+  {
+   "id": "lusu_mou_duduan",
+   "verdict": "noise",
+   "note": "只改了 *_LimitPhase 的懒初始化默认值，属探针上下文造成"
+  },
+  {
+   "id": "luxun_mou_yujin",
+   "verdict": "noise",
+   "note": "只改了 *_LimitPhase 的懒初始化默认值，属探针上下文造成"
+  },
+  {
+   "id": "lvfan_diancai",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "lvmeng_jie_botu",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "menghuo_sp_panqin",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "qiaozhou_xingbu",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "qinlang_xianying_end",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "qinlang_xianying_end_finish",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "rogue_chenhuo",
+   "verdict": "fallback",
+   "note": "文本是二选一或锁定技，没有放弃项，落到默认选项"
+  },
+  {
+   "id": "rogue_shuiyan",
+   "verdict": "fallback",
+   "note": "文本是二选一或锁定技，没有放弃项，落到默认选项"
+  },
+  {
+   "id": "shenpei_beizhan",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "sunquan_shen_dianli",
+   "verdict": "fallback",
+   "note": "文本是二选一或锁定技，没有放弃项，落到默认选项"
+  },
+  {
+   "id": "sunshao_bizheng",
+   "verdict": "noise",
+   "note": "只改了 *_LimitPhase 的懒初始化默认值，属探针上下文造成"
+  },
+  {
+   "id": "wangchen_zu_anran",
+   "verdict": "once",
+   "note": "询问前就记账，防同一回合反复问"
+  },
+  {
+   "id": "wangchen_zu_gaobian",
+   "verdict": "fallback",
+   "note": "文本是二选一或锁定技，没有放弃项，落到默认选项"
+  },
+  {
+   "id": "wuyan_lanjiang",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "wuyan_lanjiang_ask",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "xiaoqiao_jie_hongyan",
+   "verdict": "once",
+   "note": "询问前就记账，防同一回合反复问"
+  },
+  {
+   "id": "xingganning_sheque",
+   "verdict": "once",
+   "note": "询问前就记账，防同一回合反复问"
+  },
+  {
+   "id": "xuyou_sp_lipan",
+   "verdict": "once",
+   "note": "询问前就记账，防同一回合反复问"
+  },
+  {
+   "id": "yujin_mou_jieyue",
+   "verdict": "once",
+   "note": "询问前就记账，防同一回合反复问"
+  },
+  {
+   "id": "zhoubuyi_shiji",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "zhoufei_kongsheng_end",
+   "verdict": "flow",
+   "note": "询问本在结束阶段/回合末，拒绝后照常推进到下一回合"
+  },
+  {
+   "id": "liyan_fuhan",
+   "verdict": "flow",
+   "note": "出牌阶段开始时询问；拒绝后照常 beginActionPhase 进入出牌阶段"
+  },
+  {
+   "id": "madai_xing_yinfeng",
+   "verdict": "fallback",
+   "note": "锁定技二选一，没有放弃项，落到默认选项（询问已声明 mandatory）"
+  }
+ ],
+ "crashed": []
+}

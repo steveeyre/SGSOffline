@@ -89,6 +89,28 @@ console.log('[SP关羽：武圣 / 义绝]')
     dealDamage(s3, gy3, victim, 1)
     check('义绝：首次【杀】伤害被防止', victim.hp === 4, victim.hp)
     check('义绝：防止只结算一次', guanyuSpYijuePrevent(s3, gy3, victim, 1) === 1, true)
+
+    // 义绝：选「否」的角色不交牌，也就不享有「首次【杀】伤害被防止」——否分支必须有后果
+    const s4 = build(['guanyu_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 2204)
+    s4.pendingResponseQueue = []
+    s4.turnSerial = 6
+    s4.turnPhase = TurnPhase.TURN_START
+    s4.activeGeneralIndex = 3
+    const gy4 = s4.generals[3]
+    s4.generals.forEach((g, i) => {
+        if (i !== 3) g.hand = [card(`yjn-${i}`, BasicCardName.ATTACK, CardSuit.CLUB, 9)]
+    })
+    maybeGuanyuSpYijue(s4, gy4)
+    const refuser = s4.generals[0]
+    const refuserHand = refuser.hand.length
+    handleRespond(s4, 'ai', { action: 'decline' } as any)
+    check('义绝：选「否」不交牌、也不进交牌名单',
+        refuser.hand.length === refuserHand && !(gy4.yijueGivers ?? []).includes(0),
+        { hand: refuser.hand.length, givers: gy4.yijueGivers })
+    s4.pendingResponseQueue = []
+    const refuserHp = refuser.hp
+    dealDamage(s4, gy4, refuser, 1)
+    check('义绝：没交牌的角色不受防止', refuser.hp === refuserHp - 1, `${refuserHp}->${refuser.hp}`)
 }
 
 finishChecks('SP关羽')

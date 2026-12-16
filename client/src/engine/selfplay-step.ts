@@ -29,6 +29,8 @@ export interface SelfPlayStepResult {
 export interface SelfPlayStepOptions {
     /** 出牌前做一次局面快照（价值蒸馏用） */
     onBeforeAct?: (state: GameState) => void
+    /** 响应/无懈推演前做一次局面快照（离线决策审计用，不传时零开销） */
+    onBeforeRespond?: (state: GameState) => void
     /** 记录局面价值特征；关闭时省去两次特征计算 */
     withPrior?: boolean
     /**
@@ -50,6 +52,7 @@ export function runSelfPlayStep(state: GameState, opts: SelfPlayStepOptions = {}
     if (opts.resumeBeforeNegate && resumeStalledTurn(state)) return { outcome: 'continue' }
     checkAndOpenNegateWindow(state)
     if (state.negateWindow) {
+        opts.onBeforeRespond?.(state)
         const a = aiAct(state, HUMAN_PLAYER_ID)
         const traceA = takeRespondTrace()
         const b = aiAct(state, AI_PLAYER_ID)
@@ -63,6 +66,7 @@ export function runSelfPlayStep(state: GameState, opts: SelfPlayStepOptions = {}
     let progressed = false
     let prior: number[] | undefined
     if (state.phase === GamePhase.PLAYING && state.pendingResponseQueue.length > 0) {
+        opts.onBeforeRespond?.(state)
         if (aiOwnsPending(state, HUMAN_PLAYER_ID)) progressed = aiRespond(state, HUMAN_PLAYER_ID)
         else if (aiOwnsPending(state, AI_PLAYER_ID)) progressed = aiRespond(state, AI_PLAYER_ID)
         const respond = takeRespondTrace()

@@ -243,8 +243,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIZHAN}_pick`, ((state, g
         }
         case CardSuit.HEART: {
             addLog(state, `【${getGeneralName(general)}】【嬉战】视为使用一张【无中生有】`)
-            engineDeps().executeVirtualTrick(state, general, TrickCardName.DRAW_TWO, CardSuit.HEART, 1,
-                [state.generals.indexOf(general)], false)
+            // 【无中生有】按 trickUserIndex 结算（摸牌给使用者），不需要目标表；
+            // 与 skill-asks-branches 里同类虚拟锦囊的惯例保持一致，传空表。
+            engineDeps().executeVirtualTrick(state, general, TrickCardName.DRAW_TWO, CardSuit.HEART, 1, [], false)
             break
         }
         case CardSuit.CLUB: {

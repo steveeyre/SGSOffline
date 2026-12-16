@@ -136,7 +136,7 @@ export function maybeTuiguTurnStart(state: GameState, general: GeneralInstance):
 /** 回合结束：本回合因翻面被跳过 → 记下由 `resumeAdvanceAfterTurn` 补一个额外回合 */
 export function noteTuiguSkippedTurnEnd(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, TUIGU)) return
-    if (general.tuiguSkippedRound !== state.roundState.roundNumber) return
+    if (general.tuiguSkippedRound !== (state.roundSerial ?? 0)) return
     general.tuiguSkippedRound = undefined
     state.tuiguExtraTurnIdx = indexOfGeneral(state, general)
     addLog(state, `【${getGeneralName(general)}】【蜕骨】本回合未行动，将执行一个额外回合`)

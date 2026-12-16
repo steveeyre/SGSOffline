@@ -20,7 +20,7 @@ import { resolveTargets, resolveSkillResponse, registerSkillResponse, getSkillOp
 import { skillBlockedReason } from '../skill-state'
 import { pendingCtx, PendingContext } from '../pending-context'
 import '../legal-actions'
-import { autoPindian, pindianPoolOf, resolvePindian } from './pindian'
+import { applyTianbianTopCard, autoPindian, pindianPoolOf, resolvePindian, resumePindianAfterTianbian } from './pindian'
 import '../transient-marks'
 import '../damage-opts'
 import '../negate'
@@ -58,6 +58,8 @@ import { askPickCard, settleSankuang } from './responses/shared'
 import { shefuNegateOnUseWithResume } from './shefu'
 import './responses/slash'
 import './responses/support'
+// 箜声（界周妃）：准备阶段 / 失去或回复体力 / 结束阶段的询问处理器（依赖 card-play，放在此处避免与技能包加载成环）
+import './zhoufei-kongsheng'
 import { respondSkillFankuiPick, applyQiaobianSkip, respondSkillGuanxingArrange, respondFireAttackShow, respondSkillTuxiChoose, respondJudgeIntervene, respondSkillMijiGive, respondSkillLuanwuResponse, respondSkillShuomengCard } from './respond-simple'
 import { handleConfirmDecline, respondTrickTargetCardPick, respondPeachSaveAsk } from './respond-confirm'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
@@ -118,6 +120,13 @@ export function handleSkillActivateConfirm(
                 (ctx.ganning_jie_fenwei_negated as number[]) ?? [])
             return
         }
+        // 天辩（秦宓）：放弃用牌堆顶拼点 → 回到正常选牌流程，不能就这么把拼点挂在半路
+        if (ctx.skillId === "qinmi_tianbian") {
+            state.pendingResponseQueue.shift()
+            addLog(state, `【${getGeneralName(targetGeneral)}】放弃发动【天辩】，改为用一张手牌拼点`)
+            resumePindianAfterTianbian(state)
+            return
+        }
         return handleConfirmDecline(state, targetGeneral, pending, data, ctx, action)
     }
     state.pendingResponseQueue.shift();
@@ -173,6 +182,13 @@ export function handleSkillActivateConfirm(
         // 慷忾：获得的装备牌可以使用
         case "caoang_kangkai_use":
             return confirmCaseCaoangKangkaiUse({ state, targetGeneral, pending, data, ctx, action, name })
+        // 天辩（秦宓）：改用牌堆顶的一张牌拼点
+        case "qinmi_tianbian": {
+            if (applyTianbianTopCard(state)) return
+            addLog(state, `【${name}】【天辩】牌堆为空，改为用一张手牌拼点`)
+            resumePindianAfterTianbian(state)
+            return
+        }
         // 谏征（秦宓）：将一张手牌置于牌堆顶
         case "qinmi_jianzheng":
             return confirmCaseQinmiJianzheng({ state, targetGeneral, pending, data, ctx, action, name })

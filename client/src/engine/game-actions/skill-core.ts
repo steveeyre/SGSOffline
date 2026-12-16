@@ -29,7 +29,7 @@ import '../damage-opts'
 import { pushNegateCheck } from '../negate'
 import '../rule-hooks'
 import { continueDelayedTrickJudge, advanceAfterTurn, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, fenjiActiveLoss, hasSkill, hasWeimu, indexOfGeneral, lowValueCard, noteCardLoss, sameClan, triggerXiaoji, pushReplacedEquip } from './base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, fenjiActiveLoss, hasSkill, hasWeimu, indexOfGeneral, lowValueCard, noteCardLoss, registerDiscardBatchHook, sameClan, triggerXiaoji, pushReplacedEquip } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp, maybeShangshi, maybeZongxuan, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -50,6 +50,7 @@ import '../turn-phase-flow'
 import './delayed-pindian-start'
 import { syncQianlongCardGains } from './caomao-sp-skills'
 import { maybeBuzhiHongde } from './buzhi-skills'
+import { maybeJuntun } from './dengai-sp-skills'
 import { maybeLiubaZhubi, maybeLiubaLiuzhuanCapture } from './weizi-skills'
 import { syncGuoyiLostKinds } from './luoxian-sp-skills'
 import { noteHandEmptied } from './luxun-mou-skills'
@@ -149,8 +150,10 @@ export function pushFenchengStep(
     }
     if (cursor >= order.length) return
     const general = state.generals[order[cursor]]
+    // 「弃置至少X张牌」弃的是牌，手牌与装备区都算；只看手牌会把「有装备没手牌」的角色误判成付不出
+    const fcAvail = general.hand.length + Object.values(general.equip).filter((c) => !!c).length
     const options: PendingSkillOption[] = []
-    if (general.hand.length >= need) {
+    if (fcAvail >= need) {
         options.push({ action: 'discard', label: `弃置至少${need}张牌` })
     } else {
         // 付不出就整项藏掉会让玩家以为【焚城】只有挨伤害一条路：列出、置灰、写明差几张
@@ -158,7 +161,7 @@ export function pushFenchengStep(
             action: 'discard',
             label: `弃置至少${need}张牌`,
             disabled: true,
-            disabledReason: `你的手牌不够${need}张（当前${general.hand.length}张），无法支付`,
+            disabledReason: `你的牌不够${need}张（当前${fcAvail}张），无法支付`,
         })
     }
     options.push({ action: 'damage', label: '受到2点火焰伤害' })
@@ -168,9 +171,9 @@ export function pushFenchengStep(
         context: {
             skillId: 'liru_fencheng',
             skillName: '焚城',
-            description: general.hand.length >= need
+            description: fcAvail >= need
                 ? `弃置至少${need}张牌，或受到2点火焰伤害`
-                : `弃置至少${need}张牌（手牌不足，无法支付），或受到2点火焰伤害`,
+                : `弃置至少${need}张牌（牌不足，无法支付），或受到2点火焰伤害`,
             options,
             liru_fencheng_order: order,
             liru_fencheng_pos: cursor + 1,
@@ -231,7 +234,7 @@ export const ZHENLIE_TRICK_NAMES: Record<string, string> = {
     steal: '顺手牵羊',
     duel: '决斗',
     fire_attack: '火攻',
-    borrow_sword: '借刀杀人',
+    borrow_sword: '借刀',
 }
 
 
@@ -1077,6 +1080,8 @@ export function syncCardState(state: GameState, activeIdx: number = state.active
     syncGuoyiLostKinds(state)
     // 弘德（步骘）：一次性获得或失去至少两张牌后可令一名角色摸一张
     maybeBuzhiHongde(state)
+    // 军屯（SP邓艾）：累计失去手牌 / 装备达到阈值后调整摸牌数、加上限并封本回合
+    maybeJuntun(state)
     // 逐北（谋陆逊）：本回合打空手牌的记账
     noteHandEmptied(state)
     maybeShouchengLosses(state)
@@ -1325,17 +1330,21 @@ export function triggerLiangyin(state: GameState, kind: 'out' | 'in'): void {
         if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === key
             && p.targetGeneralIndex === state.generals.indexOf(g))) continue
         if (kind === 'out') {
-            const helper = state.generals
-                .filter(o => o !== g && o.alive && o.hand.length > g.hand.length)
-                .sort((a, b) => b.hand.length - a.hand.length)[0]
-            if (!helper) continue
-            askSkill(state, g, key, '良姻', `令【${getGeneralName(helper)}】摸一张牌`, { zhoufei_liangyin_helperIndex: state.generals.indexOf(helper) })
+            const selfIdx = state.generals.indexOf(g)
+            const cands = state.generals
+                .map((o, i) => ({ o, i }))
+                .filter(({ o, i }) => o.alive && i !== selfIdx && o.hand.length > g.hand.length)
+                .map(({ i }) => i)
+            if (cands.length === 0) continue
+            askChooseTarget(state, g, key, '良姻', '令一名手牌数大于你的其他角色摸一张牌', cands)
         } else {
-            const victim = state.generals
-                .filter(o => o !== g && o.alive && o.hand.length < g.hand.length)
-                .sort((a, b) => a.hand.length - b.hand.length)[0]
-            if (!victim) continue
-            askSkill(state, g, key, '良姻', `令【${getGeneralName(victim)}】弃置一张牌`, { zhoufei_liangyin_victimIndex: state.generals.indexOf(victim) })
+            const selfIdx = state.generals.indexOf(g)
+            const cands = state.generals
+                .map((o, i) => ({ o, i }))
+                .filter(({ o, i }) => o.alive && i !== selfIdx && o.hand.length < g.hand.length)
+                .map(({ i }) => i)
+            if (cands.length === 0) continue
+            askChooseTarget(state, g, key, '良姻', '令一名手牌数小于你的其他角色弃置一张牌', cands)
         }
     }
 }
@@ -1445,6 +1454,7 @@ export function maybeShize(state: GameState, user: GeneralInstance | null | unde
         context: {
             skillId: 'chen_zu_shize',
             skillName: '士则',
+            mandatory: true,
             description: '令一名同族角色攻击范围+1，直到其下次受到伤害',
             options: candidates.map(idx => ({
                 action: `shize_${idx}`,
@@ -1468,10 +1478,16 @@ function maybeZelie(state: GameState): void {
                 const options = state.generals
                     .map((t, idx) => ({ t, idx }))
                     .filter(({ t }) => t.alive)
-                    .map(({ idx }) => ({
-                        action: `zelie_${idx}`,
-                        label: `令【${getGeneralName(state.generals[idx])}】下次摸牌后额外摸一张`,
-                    }))
+                    .flatMap(({ t, idx }) => ([
+                        {
+                            action: `zelie_${idx}_draw`,
+                            label: `令【${getGeneralName(t)}】下次摸牌后额外摸一张`,
+                        },
+                        {
+                            action: `zelie_${idx}_discard`,
+                            label: `令【${getGeneralName(t)}】下次弃牌后额外弃一张`,
+                        },
+                    ]))
                 state.pendingResponseQueue.push({
                     type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                     targetGeneralIndex: state.generals.indexOf(owner),
@@ -1483,6 +1499,25 @@ function maybeZelie(state: GameState): void {
         g.fieldCardCount = field
     }
 }
+
+
+/**
+ * 泽烈：本回合「下一次弃牌后额外弃一张」的兑现。
+ * 标记由响应里挂（`zeliePenaltyTurn`），这里在弃置批次钩子上补弃一张；
+ * 先清标记再弃，第二次进钩子不会递归。
+ */
+registerDiscardBatchHook((state, general) => {
+    if (!general.alive) return
+    if (general.zeliePenaltyTurn === undefined || general.zeliePenaltyTurn !== state.turnSerial) return
+    general.zeliePenaltyTurn = undefined
+    const drop = lowValueCard(general)
+    if (!drop) return
+    const hi = general.hand.findIndex(c => c.id === drop.id)
+    if (hi < 0) return
+    const [c] = general.hand.splice(hi, 1)
+    discardCardsOf(state, general, [c])
+    addLog(state, `【${getGeneralName(general)}】【泽烈】弃牌后额外弃置一张牌`)
+})
 
 
 /** 去惑：每回合第一次非使用/打出/弃置地失去【酒】或装备牌后，令同族角色回复1点体力 */
@@ -1505,6 +1540,8 @@ function maybeQuhuo(state: GameState): void {
         const curIds = new Set(cards.map(c => c.id))
         const lost = before.find(c => !curIds.has(c.id)
             && !state.discard.some(d => d.id === c.id)
+            // 「使用装备牌」也是使用：牌只是从手牌挪进了自己的装备区，不算去惑的触发条件
+            && !Object.values(g.equip).some(e => e?.id === c.id)
             && (c.name === BasicCardName.WINE || c.category === CardCategory.EQUIPMENT))
         if (!lost) continue
         g.quhuoTurn = state.turnSerial
@@ -1737,6 +1774,6 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'jushou_mou_muwang_discard',
     state.pendingResponseQueue.shift()
     const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
     if ('error' in removed) return removed
-    state.discard.push(removed)
+    // 移除函数已入弃牌堆；重复 push 会让同一张牌在牌堆里出现两份
     addLog(state, `【${getGeneralName(general)}】【暮往】弃置${cardFullName(removed)}`)
 }) as ResponseHandler)

@@ -133,6 +133,8 @@ export enum TrickCardName {
     CHENHUO = 'chenhuo',
     /** 推心置腹（爬塔模式）：获得距离 1 目标区域内至多两张牌，然后交给其等量手牌 */
     TUIXIN = 'tuixin',
+    /** 瞒天过海（董昭·妙略的衍生牌）：对一至两名区域内有牌的其他角色，依次获得其一张牌再交给其一张牌 */
+    MANTIAN_GUOHAI = 'mantian_guohai',
 }
 
 /** 装备区槽位（5 个：武器 / 防具 / +1马 / -1马 / 宝物） */
@@ -284,6 +286,12 @@ export interface Card {
     zhongyiPending?: number
     /** 斩钉（族吴班）：以此法转化出的【杀】，命中时计入次数限制并整理手牌 */
     zhanding?: boolean
+    /** 野破（刘繇）：以此法转化出的牌是【桃】还是【杀】 */
+    liuyaoYepoMode?: 'peach' | 'slash'
+    /** 野破：转化牌的使用者下标（结算完毕后由 card-used 钩子继续「重铸另一牌名」） */
+    liuyaoYepoOwnerIndex?: number
+    /** 野破：这张牌的重铸询问已经发出过（dispatch 与杀结算完毕都会通知，只处理一次） */
+    liuyaoYepoResolved?: boolean
     /** 覆阵（SP文鸯）：这张【杀】的使用者下标 */
     fuzhenOwnerIndex?: number
     /** 覆阵：此【杀】指定的全部目标下标 */
@@ -307,6 +315,10 @@ export interface Card {
     yingxiangOwnerIndex?: number
     /** 巧对（谋黄权）：此牌已被“令此牌无效”（伤害侧按 0 结算） */
     qiaoduiVoid?: boolean
+    /** 刚谏（田丰）：此【杀】由刚谏生成，造成伤害时要撤掉使用者的「不能用锦囊」 */
+    gangjianOwnerIndex?: number
+    /** 问计（刘琦）：这张牌是经「问计」从哪名角色手里交过来的——屯江按它继承来源角色的技能 */
+    wenjiSourceGeneralId?: string
     /** 叛侵（孟获）：这张虚拟【南蛮入侵】由几张“蛮”转化而来 */
     panqinManCount?: number
     /** 叛侵：发动者下标 */

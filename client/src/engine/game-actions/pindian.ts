@@ -12,10 +12,12 @@ import { pendingCtx } from '../pending-context'
 import type { DamageOpts } from '../damage-opts'
 import { cardKeepValue, equipCardsOf, hasSkill, indexOfGeneral } from './base'
 import type { ResponseHandler } from '../skill-registry'
+import { registerSkillResponse } from '../skill-registry'
 import { askPickCard } from './responses/shared'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { notifyDelayedPindianStashed } from './delayed-pindian-hooks'
 import { resolveBianmei, resolveJuanwang } from './zhangni-skills'
+import { resolveGuanluJiyiPindian } from './guanlu-skills'
 
 
 /** 拼点流程用到的 index.ts 结算函数（伤害、虚拟杀、修备收益等） */
@@ -94,10 +96,28 @@ export function askJibianIfNeeded(state: GameState): boolean {
     return false
 }
 
+/** 观象（管辂）：拼点选牌前可改为用牌堆顶的一张牌拼点；发起方与对方两侧都问 */
+function askGuanxiangIfNeeded(state: GameState): boolean {
+    const pin = state.pindian
+    if (!pin) return false
+    const side = pin.stage
+    const g = state.generals[side === 'initiator' ? pin.initiatorIndex : pin.opponentIndex]
+    if (!g?.alive || !hasSkill(g, 'guanlu_guanxiang')) return false
+    if (state.deck.length === 0) return false
+    const asked = (pin.extra?.guanxiangAsked as string[] | undefined) ?? []
+    if (asked.includes(side)) return false
+    pin.extra = { ...(pin.extra ?? {}), guanxiangAsked: [...asked, side] }
+    askSkill(state, g, 'guanlu_guanxiang', '观象', '改为用牌堆顶的一张牌拼点',
+        { guanlu_guanxiang_side: side })
+    return true
+}
+
 /** 按当前阶段压入拼点选牌提示 */
 function pushPindianPick(state: GameState): void {
     const pin = state.pindian
     if (!pin) return
+    // 观象（管辂）先问：确认后这一步改由牌堆顶的牌接手
+    if (askGuanxiangIfNeeded(state)) return
     const initiator = state.generals[pin.initiatorIndex]
     const opponent = state.generals[pin.opponentIndex]
     if (!initiator?.alive || !opponent?.alive) {
@@ -118,7 +138,7 @@ function pushPindianPick(state: GameState): void {
         askPickCard(state, initiator, 'pindian', pin.skillName,
             pickDesc(initiator, opponent),
             { count: 1, mode: 'pindian', candidateCardIds: pool.map(c => c.id),
-                extra: { pindianStage: 'initiator' } })
+                extra: { pindianStage: 'initiator' }, immediate: true })
         return
     }
     const oppPool = pindianPoolOf(state, opponent)
@@ -130,7 +150,7 @@ function pushPindianPick(state: GameState): void {
     askPickCard(state, opponent, 'pindian', pin.skillName,
         pickDesc(opponent, initiator),
         { count: 1, mode: 'pindian', candidateCardIds: oppPool.map(c => c.id),
-            extra: { pindianStage: 'opponent' } })
+            extra: { pindianStage: 'opponent' }, immediate: true })
 }
 
 /** 急辩响应结束后继续：走拼点开始流程，或直接进入选牌 */
@@ -173,6 +193,35 @@ export const respondJibian: ResponseHandler = (state, general, pending, data) =>
     resumePindianAfterJibian(state)
 }
 
+/** 天辩①（秦宓）：把牌堆顶一张牌当自己的拼点牌，直接进入对方选牌 */
+export function applyTianbianTopCard(state: GameState): boolean {
+    const pin = state.pindian
+    if (!pin) return false
+    const initiator = state.generals[pin.initiatorIndex]
+    const opponent = state.generals[pin.opponentIndex]
+    if (!initiator?.alive || !opponent?.alive) return false
+    const tbCard = state.deck.shift()
+    if (!tbCard) return false
+    pin.stage = 'opponent'
+    pin.sunqian_shuomeng_firstCard = tbCard
+    addLog(state, `【${getGeneralName(initiator)}】发动【天辩】，以牌堆顶的${cardFullName(tbCard)}拼点`)
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: pin.opponentIndex,
+        context: {
+            skillId: 'pindian', skillName: pin.skillName, count: 1, mode: 'pindian',
+            description: `与【${getGeneralName(initiator)}】拼点：选择一张手牌`,
+            pindianStage: 'opponent',
+        },
+    })
+    return true
+}
+
+/** 天辩询问结束后继续原流程（已问过的分支不会再问一遍） */
+export function resumePindianAfterTianbian(state: GameState): void {
+    continuePindianStart(state)
+}
+
 /** pindianStart 的后半段：急辩询问结束后按天辩 / 酣战 / 正常选牌依次处理 */
 function continuePindianStart(state: GameState): void {
     const pin = state.pindian
@@ -184,23 +233,15 @@ function continuePindianStart(state: GameState): void {
         state.pindian = undefined
         return
     }
-    const skillName = pin.skillName
     // 天辩①（秦宓）：可以改为用牌堆顶的一张牌拼点
-    if (hasSkill(initiator, 'qinmi_tianbian') && state.deck.length > 0) {
-        const tbCard = state.deck.shift()!
-        pin.stage = 'opponent'
-        pin.sunqian_shuomeng_firstCard = tbCard
-        addLog(state, `【${getGeneralName(initiator)}】发动【天辩】，以牌堆顶的${cardFullName(tbCard)}拼点`)
-        state.pendingResponseQueue.unshift({
-            type: ResponseType.SKILL_PICK_CARD,
-            targetGeneralIndex: pin.opponentIndex,
-            context: {
-                skillId: 'pindian', skillName, count: 1, mode: 'pindian',
-                description: `与【${getGeneralName(initiator)}】拼点：选择一张手牌`,
-                pindianStage: 'opponent',
-            },
-        })
-        return
+    if (hasSkill(initiator, 'qinmi_tianbian') && state.deck.length > 0 && !pin.extra?.tianbianAsked) {
+        pin.extra = { ...(pin.extra ?? {}), tianbianAsked: true }
+        askSkill(state, initiator, 'qinmi_tianbian', '天辩',
+            '改为用牌堆顶的一张牌拼点（不看你的手牌）',
+            { qinmi_tianbian_stage: 'initiator' })
+        const tbQueued = state.pendingResponseQueue.some(p =>
+            pendingCtx(p).skillId === 'qinmi_tianbian' && p.targetGeneralIndex === pin.initiatorIndex)
+        if (tbQueued) return
     }
     // 酣战①（界太史慈）：拼点开始时，可令对方改为用随机的一张手牌拼点
     if (hasSkill(initiator, 'taishici_hanzhan') && !pin.extra?.hanzhanAsked) {
@@ -224,7 +265,10 @@ export function pindianStart(
     if (initiator === opponent) return false
     // 修备（族陆康）：只要参与者中有陆康，双方有装备牌时都必须用装备区的牌拼点
     const xiubei = hasSkill(initiator, 'lukang_zu_xiubei') || hasSkill(opponent, 'lukang_zu_xiubei')
-    const canPin = (g: GeneralInstance) => g.hand.length > 0 || (xiubei && equipCardsOf(g).length > 0)
+    // 观象（管辂）：手牌可以是空的，牌堆顶的牌同样算「有牌可拼」
+    const guanxiang = (g: GeneralInstance) => hasSkill(g, 'guanlu_guanxiang') && state.deck.length > 0
+    const canPin = (g: GeneralInstance) =>
+        g.hand.length > 0 || (xiubei && equipCardsOf(g).length > 0) || guanxiang(g)
     if (!canPin(initiator) || !canPin(opponent)) return false
     state.pindian = {
         initiatorIndex: indexOfGeneral(state, initiator),
@@ -361,6 +405,11 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
     }
 
     switch (pin.skillId) {
+        // 稽疑（管辂）：赢则继续拼点（可换人），没赢则进入组合
+        case 'guanlu_jiyi': {
+            resolveGuanluJiyiPindian(state, initiator, opponent, initiatorCard, opponentCard, won)
+            break
+        }
         // 捐往（张嶷）/ 辩眉（马伦）
         case 'zhangni_juanwang': {
             resolveJuanwang(state, initiator, opponent, initiatorCard, opponentCard, won)
@@ -749,3 +798,26 @@ export function autoPindian(state: GameState, initiator: GeneralInstance, oppone
     })
     addLog(state, `【${getGeneralName(initiator)}】与【${getGeneralName(opponent)}】拼点（${skillName}）`)
 }
+
+// ── 观象（管辂）────────────────────────────────────────────
+// 询问在本文件里发出（选牌流程的前置），应答也放在这里：确认后由牌堆顶的牌接手这一步。
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanlu_guanxiang', ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const pin = state.pindian
+    if (!pin) return
+    const side = pendingCtx(pending).guanlu_guanxiang_side
+    if (data.action === 'confirm') {
+        const top = state.deck.shift()
+        if (top) {
+            addLog(state, `【${getGeneralName(general)}】发动【观象】，以牌堆顶的${cardFullName(top)}拼点`)
+            if (side === 'initiator') {
+                pin.stage = 'opponent'
+                pin.sunqian_shuomeng_firstCard = top
+            } else if (pin.sunqian_shuomeng_firstCard) {
+                resolvePindian(state, pin.sunqian_shuomeng_firstCard, top)
+                return
+            }
+        }
+    }
+    pushPindianPick(state)
+}) as ResponseHandler)

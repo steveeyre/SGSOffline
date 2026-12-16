@@ -168,6 +168,11 @@ export interface GameStateClientView {
     activeGeneralIndex: number
     /** 当前回合序号；界面用于判断“同一回合内的连续击杀” */
     turnSerial?: number
+    /**
+     * 当前轮次（每名存活角色各行动一次 +1）。
+     * 「每轮限一次」类技能的状态判断必须用它；`roundState.roundNumber` 是行动单元大回合编号，粒度不同。
+     */
+    roundSerial?: number
     attackUsedThisTurn: number
     /** 本回合使用过的【杀】张数（含「不计入次数限制」的【杀】）；酒的加伤绑定到这个序号 */
     slashUsedThisTurn?: number
@@ -224,7 +229,7 @@ export enum ResponseType {
     NEGATE_CHANCE = 'negate_chance',                       // 无懈可击：询问是否打出
     TRICK_TARGET_CARD_PICK = 'trick_target_card_pick',     // 过河拆桥/顺手牵羊：选目标的牌
     EQUIP_ICE_SWORD_PICK = 'equip_ice_sword_pick',         // 寒冰剑：选弃目标的牌
-    BORROW_SWORD_RESPONSE = 'borrow_sword_response',       // 借刀杀人：出杀或交武器
+    BORROW_SWORD_RESPONSE = 'borrow_sword_response',       // 借刀：出杀或交武器
     FIRE_ATTACK_SHOW = 'fire_attack_show',                 // 火攻：展示手牌/弃同花色牌
     // ── 濒死询问 ──
     PEACH_SAVE_ASK = 'peach_save_ask',                     // 逐人询问是否出桃/救主/急救

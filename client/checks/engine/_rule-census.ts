@@ -20,6 +20,7 @@
 import { Faction, type GameState } from 'sgsoffline-shared'
 import { loadPatchBank } from '../../src/engine/ai-variant'
 import { runSelfPlayGame } from '../../src/engine/selfplay'
+import { getAttackRange } from '../../src/engine/game-state'
 
 function arg(name: string, fallback: string): string {
     const hit = process.argv.find((x) => x.startsWith(`--${name}=`))
@@ -49,6 +50,9 @@ if (!process.argv.includes('--full')) {
     }
 }
 
+// 只有【杀】类受攻击范围限制；决斗/火攻/南蛮/万箭/水淹无距离要求，
+// 把它们也按"够不着"算会高估距离问题、低估目标选择问题
+const RANGE_LIMITED = new Set(['attack', 'fire_slash', 'thunder_slash', '杀', '火杀', '雷杀'])
 const DAMAGE_CARDS = new Set(['杀', '火杀', '雷杀', '决斗', '南蛮入侵', '万箭齐发', '火攻', '水淹七军'])
 const DAMAGE_KEY = /slash|duel|fire_attack|barbarian|arrows|flood|juedou|nanman|wanjian/
 // DiscardTrace / PlayTrace 里的牌名走的是 data 层英文 key（dodge / peach / negate），中文名只在部分数据源出现
@@ -62,6 +66,13 @@ interface Row {
     alive: boolean[]
     actor: number
     cardName: Map<string, string>
+    /** 各座位手牌 id，用来判"够不着的时候手里有没有武器/减马" */
+    handIds: string[][]
+    /** 各座位已装备的武器名 */
+    weapon: string[]
+    /** 各座位防具名与身份（判"低血目标打不进去/是主帅"） */
+    armor: string[]
+    role: string[]
 }
 
 function snapshotOf(state: GameState): Row {
@@ -70,11 +81,19 @@ function snapshotOf(state: GameState): Row {
     const faction: string[] = []
     const hand: number[] = []
     const alive: boolean[] = []
+    const handIds: string[][] = []
+    const weapon: string[] = []
+    const armor: string[] = []
+    const role: string[] = []
     for (const g of state.generals) {
         hp.push(g.hp)
         faction.push(String(g.faction))
         hand.push(g.hand.length)
         alive.push(g.hp > 0)
+        handIds.push(g.hand.map((c) => c.id))
+        weapon.push(String(g.equip.weapon?.name ?? ''))
+        armor.push(String(g.equip.armor?.name ?? ''))
+        role.push(String(g.seatRole ?? ''))
         for (const card of g.hand) cardName.set(card.id, card.name)
         for (const slot of [g.equip.weapon, g.equip.armor, g.equip.plus_horse, g.equip.minus_horse, g.equip.treasure]) {
             const anySlot = slot as unknown as { id?: string; name?: string } | null
@@ -83,7 +102,16 @@ function snapshotOf(state: GameState): Row {
     }
     for (const card of state.deck) cardName.set(card.id, card.name)
     for (const card of state.discard) cardName.set(card.id, card.name)
-    return { hp, faction, hand, alive, actor: state.activeGeneralIndex, cardName }
+    return { hp, faction, hand, alive, handIds, weapon, armor, role, actor: state.activeGeneralIndex, cardName }
+}
+
+/** 武器牌名（data 层 key） */
+const WEAPON_NAMES = new Set([
+    'crossbow', 'double_swords', 'qinggang_sword', 'ice_sword', 'zhangba_spear',
+    'green_dragon', 'stone_axe', 'fangtian_halberd', 'kylin_bow', 'guding_blade', 'zhuque_fan',
+])
+function isWeaponName(name: string | undefined): boolean {
+    return !!name && WEAPON_NAMES.has(name)
 }
 
 const stats = {
@@ -94,6 +122,13 @@ const stats = {
     damageFriendly: 0,
     damageUnknownCard: 0,
     missedGapSum: 0,
+    missReachable: 0,
+    missUnreachable: 0,
+    missNoWeapon: 0,
+    missHoldingWeapon: 0,
+    missLethal: 0,
+    missArmor: 0,
+    missPlain: 0,
     discardDecisions: 0,
     discardHighValue: 0,
     discardOffOrder: 0,
@@ -109,6 +144,8 @@ let discardDumps = 0
 const panel: string[] = []
 
 const missedSamples: string[] = []
+const weaponSamples: string[] = []
+const lethalSamples: string[] = []
 const friendlySamples: string[] = []
 const skillTally = new Map<string, { asks: number; declined: number }>()
 const chosenPanic = new Map<string, number>()
@@ -116,10 +153,12 @@ const chosenPanic = new Map<string, number>()
 for (let i = 0; i < games; i++) {
     const seed = startSeed + i
     let snap: Row | null = null
+    // 决策前的完整状态：判"低血目标到底在不在攻击范围内"必须用真实距离，不能靠候选反推
+    let snapState: GameState | null = null
     try {
         runSelfPlayGame(seed, i % 2 === 0 ? Faction.WARM : Faction.COOL, {
             maxSteps,
-            onSnapshot: (state) => { snap = snapshotOf(state) },
+            onSnapshot: (state) => { snap = snapshotOf(state); snapState = state },
             onDecision: (trace) => {
                 const row = snap
                 if (trace.play) {
@@ -163,6 +202,52 @@ for (let i = 0; i < games; i++) {
                                 stats.damageHitMinHp++
                             } else {
                                 stats.damageMissedLower++
+                                // 低血目标在不在攻击范围内：真距离口径。
+                                // 不在 → 评分层改不动，得先解决"到达"（装武器/拆 +1 马）。
+                                const st = snapState
+                                const actorG = st?.generals[row.actor]
+                                const lowG = st?.generals[minIndex]
+                                const lowInRange = !RANGE_LIMITED.has(String(name ?? '')) || !!(st && actorG && lowG
+                                    && getAttackRange(actorG, lowG, st.generals).inRange)
+                                if (lowInRange) {
+                                    stats.missReachable++
+                                    // 分类：能打却没打，是哪种情况
+                                    if (row.hp[minIndex] <= 1) {
+                                        stats.missLethal++
+                                        if (lethalSamples.length < dumpLimit && dumpLimit > 0) {
+                                            const top = [...trace.play.candidates]
+                                                .sort((a, b) => (b.final ?? b.score) - (a.final ?? a.score))
+                                                .slice(0, 4)
+                                            lethalSamples.push(
+                                                `seed ${seed} ${label} → 座位 ${target}(hp${row.hp[target]})，` +
+                                                `1 血目标 座位 ${minIndex} 没打；候选 ${top.map((c) => `${c.key}[${(c.final ?? c.score).toFixed(0)}]${c.chosen ? '*' : ''}`).join(' | ')}`)
+                                        }
+                                    }
+                                    else if (row.armor[minIndex]) stats.missArmor++
+                                    else stats.missPlain++
+                                }
+                                else {
+                                    stats.missUnreachable++
+                                    // 够不着的时候手里有没有武器牌（有装备却没装 → 距离问题自己就能解）
+                                    const actor = row.actor
+                                    const heldWeapon = (row.handIds[actor] ?? [])
+                                        .some((id) => isWeaponName(row.cardName.get(id)))
+                                    if (!isWeaponName(row.weapon[actor])) {
+                                        stats.missNoWeapon++
+                                        if (heldWeapon) {
+                                            stats.missHoldingWeapon++
+                                            if (weaponSamples.length < dumpLimit && dumpLimit > 0) {
+                                                const top = [...trace.play.candidates]
+                                                    .sort((a, b) => (b.final ?? b.score) - (a.final ?? a.score))
+                                                    .slice(0, 5)
+                                                weaponSamples.push(
+                                                    `seed ${seed} ${label} → 座位 ${target}(hp${row.hp[target]})，` +
+                                                    `最低 hp${row.hp[minIndex]}(座位 ${minIndex}) 够不着；` +
+                                                    `武器在手 ${top.map((c) => `${c.key}[${(c.final ?? c.score).toFixed(0)}]${c.chosen ? '*' : ''}`).join(' | ')}`)
+                                            }
+                                        }
+                                    }
+                                }
                                 const gap = row.hp[target] - minHp
                                 stats.missedGapSum += gap
                                 stats.gapHist.set(gap, (stats.gapHist.get(gap) ?? 0) + 1)
@@ -226,6 +311,21 @@ console.log(`  打了血量最低的敌人    ${stats.damageHitMinHp}（${pct(st
 console.log(`  放过了更低血的敌人    ${stats.damageMissedLower}（${pct(stats.damageMissedLower, stats.damageSingle)}）` +
     `，平均多打 ${stats.damageMissedLower ? (stats.missedGapSum / stats.damageMissedLower).toFixed(2) : '—'} 点血`)
 console.log(`  打到同阵营            ${stats.damageFriendly}（${pct(stats.damageFriendly, stats.damageSingle)}）`)
+// 口径自检：两桶之和必须等于"放过更低血"总数，否则下面的分类就是错的
+if (stats.missReachable + stats.missUnreachable !== stats.damageMissedLower) {
+    console.error(`口径自检失败：${stats.missReachable} + ${stats.missUnreachable} != ${stats.damageMissedLower}`)
+    process.exit(3)
+}
+if (stats.missLethal + stats.missArmor + stats.missPlain !== stats.missReachable) {
+    console.error(`口径自检失败：可改桶三分类之和 != ${stats.missReachable}`)
+    process.exit(3)
+}
+console.log(`    其中低血目标在候选里  ${stats.missReachable}（范围内却没打）`)
+console.log(`      其中 1 血斩杀没打  ${stats.missLethal}（强错误信号）`)
+console.log(`      其中目标有防具      ${stats.missArmor}`)
+console.log(`      其中无防具、非斩杀  ${stats.missPlain}`)
+console.log(`    低血目标候选里没有    ${stats.missUnreachable}（距离/装备限制，评分改不动）`)
+console.log(`      其中自己没武器      ${stats.missNoWeapon}，手牌里握着武器牌 ${stats.missHoldingWeapon}`)
 if (stats.gapHist.size > 0) {
     const buckets = [...stats.gapHist.entries()].sort((a, b) => a[0] - b[0])
     console.log(`  血差分布              ${buckets.map(([gap, n]) => `差${gap}:${n}`).join(' / ')}`)
@@ -250,7 +350,11 @@ if (dumpLimit > 0) {
     console.log('')
     console.log('【出牌候选样本】')
     for (const line of panel) console.log(line)
-    console.log('【样本：放过更低血目标】')
+    console.log('【样本：1 血目标没打】')
+for (const line of lethalSamples) console.log('  ' + line)
+console.log('【样本：握着武器牌却够不着】')
+for (const line of weaponSamples) console.log('  ' + line)
+if (missedSamples.length > 0) console.log('【样本：放过更低血目标】')
     for (const line of missedSamples) console.log('  ' + line)
     console.log('【样本：打到同阵营】')
     for (const line of friendlySamples) console.log('  ' + line)
@@ -259,3 +363,7 @@ if (dumpLimit > 0) {
         console.log(`  ${String(count).padStart(5)}  ${key}`)
     }
 }
+
+
+
+

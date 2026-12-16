@@ -168,6 +168,10 @@ function pushShiyuPick(
     blindIds: string[],
 ): void {
     const victim = state.generals[victimIdx]
+    if (!victim) {
+        finalizeShiyu(state, ownerIdx, victimIdx, correct, wrong, gained)
+        return
+    }
     const open = blindIds.filter(id => victim.hand.some(c => c.id === id))
     if (open.length === 0) {
         finalizeShiyu(state, ownerIdx, victimIdx, correct, wrong, gained)
@@ -204,7 +208,8 @@ function finalizeShiyu(
 ): void {
     const owner = state.generals[ownerIdx]
     const victim = state.generals[victimIdx]
-    if (!owner?.alive) return
+    // 上下文缺字段（或目标已不在场上）时直接放弃结算，不拿 undefined 去取武将名
+    if (!owner?.alive || !victim) return
     const round = state.roundSerial ?? 0
     if (correct === CATEGORIES.length) {
         const prev = owner.shiyuBonusRound === round ? (owner.shiyuBonus ?? 0) : 0

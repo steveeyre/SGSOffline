@@ -1,0 +1,9 @@
+{
+ "note": "允许把 roundState.roundNumber 用于「技能状态字段」之外的地方（日志 meta / 存档 / 界面显示 / 大回合自增）。技能限次字段一律用 state.roundSerial；新增到这里的条目必须人明确认它不是限次判定。",
+ "allowed": [
+  {
+   "key": "src/engine/ai-strategy.ts|const currentRound = state.roundState?.roundNumber",
+   "note": ""
+  }
+ ]
+}

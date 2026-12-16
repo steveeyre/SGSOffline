@@ -482,6 +482,15 @@ function handleDodgeFailed(
 ): void {
     const attacker = ctx.attackerGeneralIndex >= 0 ? state.generals[ctx.attackerGeneralIndex] : null
 
+    // 刚谏（田丰）：这张【杀】真的打中了 —— 撤掉使用者「本回合不能使用锦囊牌」的标记
+    if (ctx.attackCard?.gangjianOwnerIndex !== undefined) {
+        const gjOwner = state.generals[ctx.attackCard.gangjianOwnerIndex]
+        if (gjOwner) {
+            gjOwner.gangjianNoTrickTurn = undefined
+            addLog(state, `【${getGeneralName(gjOwner)}】的【刚谏】造成了伤害，本回合仍可使用锦囊牌`)
+        }
+    }
+
     // 冰杀：造成的伤害改为弃置目标两张牌（目标无牌时按普通【杀】结算）
     if (attacker && ctx.attackCard?.name === BasicCardName.ICE_SLASH) {
         const iceTotal = targetGeneral.hand.length +

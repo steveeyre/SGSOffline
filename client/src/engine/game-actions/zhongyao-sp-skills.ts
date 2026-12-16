@@ -164,6 +164,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUMO_SP, ((state, general, p
             skillId: `${HUMO_SP}_use`, skillName: '活墨',
             description: '视为使用一张同花色基本牌',
             options: HUMO_SP_BASICS.map(b => ({ action: String(b.name), label: b.label })),
+            // 牌已经扣到牌堆顶了，这一步没有"不发动"：要么选牌名用出去，要么由 handler 还原
+            mandatory: true,
             humoPickCardId: card.id,
         },
     })
@@ -175,7 +177,17 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUMO_SP}_use`, ((s
     const picked = ctx.humoPickCardId as string | undefined
     state.pendingResponseQueue.shift()
     const option = HUMO_SP_BASICS.find(b => String(b.name) === action)
-    if (!option) return { error: '【活墨】选择的牌名无效' }
+    if (!option) {
+        // 扣置已经发生（牌在牌堆顶、手牌少了一张）：点「放弃」或传了非法牌名时把它还回手里，
+        // 否则玩家点一下不发动就白丢一张牌，而且这张牌永远躺在牌堆顶。
+        if (picked) {
+            const back = state.deck.findIndex(c => c.id === picked)
+            if (back >= 0) general.hand.push(state.deck.splice(back, 1)[0])
+            addLog(state, `【${getGeneralName(general)}】【活墨】取消发动，扣置的牌已收回`)
+        }
+        if (action !== 'decline') return { error: '【活墨】选择的牌名无效' }
+        return
+    }
     if (!picked || !state.deck.some(c => c.id === picked)) {
         addLog(state, '【活墨】扣置的牌已不在牌堆顶')
         return

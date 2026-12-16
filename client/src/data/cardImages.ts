@@ -49,6 +49,8 @@ export const CARD_IMAGE: Record<string, string> = {
     shuiyan: `${FULL}/shuiyanqijun.jpg`,
     chenhuo: '/image/card/yj_chenhuodajie.jpg',
     tuixin: '/image/card/yj_tuixinzhifu.jpg',
+    // 瞒天过海（董昭）：扩展牌按 QS 素材 id 命名，与 binglin 同一条口径
+    mantian_guohai: '/image/card/_ov_mantianguohai.jpg',
 
     // ── 装备牌 ──
     crossbow: `${FULL}/zhugeliannu.jpg`,
@@ -66,6 +68,14 @@ export const CARD_IMAGE: Record<string, string> = {
     nioh_shield: `${FULL}/renwangdun.jpg`,
     vine: `${FULL}/tengjia.jpg`,
     silver_lion: `${FULL}/baiyinshizi.jpg`,
+
+    // ── 宝物牌 ──
+    // 全彩版没有宝物，用作者提供的手牌卡图（文件名是拼音，木牛流马是 png）
+    muniu_liuma: '/image/card/muniuliuma.png',
+    yuxi: '/image/card/yuxi.jpg',
+    dinglan_pearl: '/image/card/dinglanyemingzhu.jpg',
+    liulong_canjia: '/image/card/liulongcanjia.jpg',
+    zhaogu_mirror: '/image/card/zhaogujing.jpg',
 }
 
 /**
@@ -101,6 +111,7 @@ export const CARD_MEDIA_ID: Record<string, string> = {
     candle: 'dongzhuxianji',
     near_far: 'zhujinqiyuan',
     binglin: '_ov_binglinchengxia',
+    mantian_guohai: '_ov_mantianguohai',
     chuyi: 'chuqibuyi',
     shushang: 'yj_shushangkaihua',
     shuiyan: 'drowning',

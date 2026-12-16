@@ -23,14 +23,19 @@ import { aiLandlordDraft, buildLandlordPools, getLandlordGeneralPool, getLandlor
 import { createLandlordMatch, landlordPickGeneral, landlordPointPick, type LandlordSide } from '../../../src/modes/FightTheLandlord/landlord-match'
 import { assert, card, check, finishChecks } from '../../harness'
 
-/** 依次放弃队头待响应，直到队列清空，并按真实调度补跑被开局询问挡住的回合开始 */
+/**
+ * 依次放弃队头待响应，直到队列清空，并按真实调度补跑被开局询问挡住的回合开始。
+ *
+ * 英魂（界孙坚）的「放弃」关键字是 `skip` 而不是 `decline`：乱斗池扩容后 seed 778 抽到了
+ * 界孙坚，`{ action: 'decline' }` 会被回「请选择一名其他角色」，把后面的阵亡奖励挡住。
+ */
 function settleAll(state: ReturnType<typeof createLandlordMatch>): void {
     for (let round = 0; round < 20; round++) {
         for (let i = 0; i < 200; i++) {
             const head = state.pendingResponseQueue[0]
             if (!head) break
             const responder = state.generals[head.targetGeneralIndex]
-            const res = handleRespond(state, responder.playerId, { action: 'decline' }) as
+            const res = handleRespond(state, responder.playerId, declinePayload(head)) as
                 { error?: string } | undefined
             if (res?.error) return
         }
@@ -40,13 +45,20 @@ function settleAll(state: ReturnType<typeof createLandlordMatch>): void {
     }
 }
 
+/** 「放弃」这一步的应答体：英魂是 skip，其余统一 decline */
+function declinePayload(head: { type: ResponseType }): { action: string } {
+    return head.type === ResponseType.SKILL_YINGHUN_CHOOSE
+        ? { action: 'skip' }
+        : { action: 'decline' }
+}
+
 /** 依次放弃队头待响应，直到指定类型排到队首 */
 function settleUntilHead(state: ReturnType<typeof createLandlordMatch>, type: ResponseType): void {
     for (let i = 0; i < 200; i++) {
         const head = state.pendingResponseQueue[0]
         if (!head || head.type === type) return
         const responder = state.generals[head.targetGeneralIndex]
-        const res = handleRespond(state, responder.playerId, { action: 'decline' }) as
+        const res = handleRespond(state, responder.playerId, declinePayload(head)) as
             { error?: string } | undefined
         if (res?.error) return
     }

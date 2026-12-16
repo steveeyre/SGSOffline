@@ -70,6 +70,8 @@ import { advanceTurnGuarded, applyKaigongSwap, cannotUseHandCards, continueXingx
 import { countTuishiFailures, dispatchCardUse, gainRandomCardFrom, handleBasicCard, handleEquipCard, handleSlashUse, handleTrickCard, isCardUsableAsAttack, markBasicUsed, maybeDoubleSwords, maybeZhongyong, noteSlashTargetResolved, pushToGeneralPile, resumeSheyanUse, slashConvertSkill, slashDamageOpts, useVirtualSlash } from './card-play'
 import { respondSkillChooseTarget, respondSkillPickCard } from './respond-target-pick'
 import { grantWuyiSkills, maybeYihunDraw, noteWuyiBasic, noteZhenyiUsedName } from './zhugeliang-sp-skills'
+import { zhendiBlocks } from './caozhen-skills'
+import { juntunBlocks } from './dengai-sp-skills'
 export { respondSkillChooseTarget, respondSkillPickCard } from './respond-target-pick'
 import {
     confirmCaseSunceJiangJie,
@@ -594,8 +596,7 @@ export function applySkillOptionChoice(
     const skipSkill = (note?: string) => {
         addLog(state, `【${getGeneralName(targetGeneral)}】${note ?? `放弃发动【${ctx.skillName}】`}`);
         state.pendingResponseQueue.shift();
-        if (ctx.skillId === "caifuren_qieting" || ctx.skillId === "caifuren_jie_qieting" || ctx.skillId === "haozhao_zhengu"
-            || ctx.skillId === "sunce_hunzi_end") {
+        if (ctx.skillId === "caifuren_qieting" || ctx.skillId === "caifuren_jie_qieting" || ctx.skillId === "haozhao_zhengu") {
             advanceTurnGuarded(state);
         }
         // 准备阶段的选项型询问（如【绝地】）放弃后必须续接：这条路不经过
@@ -1287,6 +1288,12 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
     // 整次待响应只能强制跳过（自对弈里看到的 fire_attack_show 卡死即此）。
     const revealOnly = pending.type === ResponseType.FIRE_ATTACK_SHOW
         && pendingCtx(pending).stage === 'show'
+    if (data.cardId && !revealOnly && zhendiBlocks(state, targetGeneral)) {
+        return { error: '【镇敌】：本回合不能使用和打出牌' }
+    }
+    if (data.cardId && !revealOnly && juntunBlocks(state, targetGeneral)) {
+        return { error: '【军屯】：本回合不能使用牌' }
+    }
     if (data.cardId && !revealOnly && targetGeneral.funanSealedTurn === state.turnSerial
         && targetGeneral.funanSealedCards?.includes(data.cardId)) {
         return { error: "【复难】：本回合不能使用或打出此牌" };
@@ -1335,6 +1342,11 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
     if (data.action === 'yilie') {
         const ylResult = applyYilieResponse(state, targetGeneral, pending, data)
         if (ylResult) return ylResult
+    }
+    // 瑰杰（田丰）：弃两张同色手牌、摸一张，视为打出【闪】
+    if (data.action === 'guijie') {
+        const gjResult = applyGuijieResponse(state, targetGeneral, pending, data)
+        if (gjResult) return gjResult
     }
     // 精舟（蔡瑁）：确认后横置/重置选定角色（未指定时优先重置已横置者）
     if (pendingCtx(pending).skillId === 'caimao_jingzhou') {
@@ -1812,7 +1824,8 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             const yTarget = state.generals[yTargetIdx]
             if (!yTarget?.alive || yTarget === targetGeneral) return { error: '目标无效' }
 
-            const sunjian_yinghun_lostHp = ctx.sunjian_yinghun_lostHp || 1
+            // X 可以是 0（界孙坚满血）：不能用 `|| 1` 兜底，否则「摸0弃1」被悄悄改成「摸1弃1」
+            const sunjian_yinghun_lostHp = ctx.sunjian_yinghun_lostHp ?? 0
 
             if (yAction === 'modeB') {
                 // 模式B：摸1弃X
@@ -2070,7 +2083,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             return
         }
 
-        // ── 借刀杀人：出杀或交武器
+        // ── 借刀：出杀或交武器
         // ── 火攻：目标展示手牌 → 使用者弃同花色牌造成火焰伤害
         case ResponseType.FIRE_ATTACK_SHOW: {
             return respondFireAttackShow(state, targetGeneral, pending, data)
@@ -2092,7 +2105,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
 
                 state.pendingResponseQueue.shift()
                 const forcedKillerIdx = state.generals.indexOf(targetGeneral)
-                // 设伏（程昱 / ☆设伏）：借刀杀人的【杀】也是“使用”，出牌阶段外同样要问
+                // 设伏（程昱 / ☆设伏）：借刀的【杀】也是“使用”，出牌阶段外同样要问
                 if (shefuNegateOnUseWithResume(state, targetGeneral, card, {
                     kind: 'borrow_slash',
                     userIndex: forcedKillerIdx,
@@ -3055,7 +3068,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
     }
 }
 
-import { applyZhendanRespond, pushZhongyongSlash, calcKillDamage, blockedByQianxi, askGiveCards, jieyingOwnerAlive, markPlayedBasic, resolveFunan, resolveBorrowSwordSlashUse, applyXuanzhuResponse, applyYilieResponse, askJueTuTarget, maybeShengzhiAfterSkill, VIRTUAL_TRICK_NAMES, AOE_VIRTUAL_TRICKS, executeVirtualTrick, startXiaofanResponse } from './respond-tail'
-export { zhenshanRequiredBasic, applyZhendanRespond, handleDodgeSucceededAfterRemoval, pushZhongyongSlash, calcKillDamage, blockedByQianxi, resolveQiangshiView, askGiveCards, flipGeneral, jieyingOwnerAlive, drawToHandSize, pushJieQingxiChoice, resumeXuanqiuUse, pileCount, useVirtualDuel, qiaobianPhaseLabel, autoMoveEquip, markPlayedBasic, applyJieming, gainRandomRedCardFromDeck, handleNegateRespond, negateWindowTimeout, resolveFunan, handleRespond, resolveBorrowSwordSlashUse, putDelayedTrickAs, resolveYonglueAttack, settleXuanzhu, applyXuanzhuResponse, pushFieldMoveDest, pushFieldMoveCardPick, sameCardColor, yilieNameFree, markYilieUsed, applyYilieResponse, recastYanghuCard, gainRandomTrickCard, resetSanchenPhase, handAndEquipOf, askJueTuTarget, triggerKudu, resolveXieshu, maybeShengzhiAfterSkill, VIRTUAL_TRICK_NAMES, AOE_VIRTUAL_TRICKS, executeVirtualTrick, xiaofanCategoryCount, xiaofanResponseCandidates, startXiaofanResponse } from './respond-tail'
+import { applyZhendanRespond, pushZhongyongSlash, calcKillDamage, blockedByQianxi, askGiveCards, jieyingOwnerAlive, markPlayedBasic, resolveFunan, resolveBorrowSwordSlashUse, applyXuanzhuResponse, applyYilieResponse, applyGuijieResponse, askJueTuTarget, maybeShengzhiAfterSkill, VIRTUAL_TRICK_NAMES, AOE_VIRTUAL_TRICKS, executeVirtualTrick, startXiaofanResponse } from './respond-tail'
+export { zhenshanRequiredBasic, applyZhendanRespond, handleDodgeSucceededAfterRemoval, pushZhongyongSlash, calcKillDamage, blockedByQianxi, resolveQiangshiView, askGiveCards, flipGeneral, jieyingOwnerAlive, drawToHandSize, pushJieQingxiChoice, resumeXuanqiuUse, pileCount, useVirtualDuel, qiaobianPhaseLabel, autoMoveEquip, markPlayedBasic, applyJieming, gainRandomRedCardFromDeck, handleNegateRespond, negateWindowTimeout, resolveFunan, handleRespond, resolveBorrowSwordSlashUse, putDelayedTrickAs, resolveYonglueAttack, settleXuanzhu, applyXuanzhuResponse, pushFieldMoveDest, pushFieldMoveCardPick, sameCardColor, yilieNameFree, markYilieUsed, applyYilieResponse, applyGuijieResponse, recastYanghuCard, gainRandomTrickCard, resetSanchenPhase, handAndEquipOf, askJueTuTarget, triggerKudu, resolveXieshu, maybeShengzhiAfterSkill, VIRTUAL_TRICK_NAMES, AOE_VIRTUAL_TRICKS, executeVirtualTrick, xiaofanCategoryCount, xiaofanResponseCandidates, startXiaofanResponse } from './respond-tail'
 export type { XiaofanResponseKind } from './respond-tail'
 

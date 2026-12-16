@@ -493,16 +493,20 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wolong_jie_cangzhuo'
     const ctx = (pending as { context: Record<string, unknown> }).context
     state.pendingResponseQueue.shift()
     const max = (ctx.cangzhuoMax as number | undefined) ?? 1
+    // action 是"这次记录的牌名"，`done` 表示到此为止，`decline` 表示不发动。
+    // 原来只排除了 done，于是点"不发动"会把字符串 decline 当牌名记进 cangzhuoNames，
+    // 还写一条「记录【decline】」的日志，并继续追问（checks/engine/_decline-probe.ts 抓到）。
     const action = data.action as string | undefined
+    const name = action && action !== 'done' && action !== 'decline' ? action : undefined
     const names = [...(general.cangzhuoNames ?? [])]
-    if (action && action !== 'done') {
+    if (name) {
         if (names.length >= max) return
-        names.push(action)
+        names.push(name)
         general.cangzhuoNames = names
         general.cangzhuoRound = currentRound(state)
-        addLog(state, `【${getGeneralName(general)}】【藏拙】记录【${cardDisplayName({ name: action } as Card)}】`)
+        addLog(state, `【${getGeneralName(general)}】【藏拙】记录【${cardDisplayName({ name } as Card)}】`)
     }
-    if (action && action !== 'done' && names.length < max) {
+    if (name && names.length < max) {
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(general),
@@ -528,6 +532,7 @@ import { applyXiubeiGain, dropSlashDodgePrompts, applyLingshuResponse, applyDong
 import { handAndEquipOf, resumeMituPindian, applyXuanzhuResponse, applyZhendanRespond, blockedByQianxi, markPlayedBasic, discardRandomHandCardOf, useVirtualDuel, confirmCaseYangzhongJueTuKeep, resolveSkillOption, zhenshanRequiredBasic } from './respond'
 import { gainRandomCardFrom, maybeZhongyong, noteSlashTargetResolved, resolveMoukuiJingAfter, resumeSheyanExtra, binglinResume, dispatchCardUse, handleBasicCard, maybeXiaceExtraResolve, handleWushengAttack, maybeJuewei, markBasicUsed, maybeDoubleSwords, maybeWenyangQuedi, startBinglin, triggerJianjiang, consumeWineBonus, getDirectionalTargets } from './card-play'
 import { recordYujinRestriction } from './luxun-mou-skills'
+import { resumeWuyiShibianExtraTrick as resumeWuyiShibianExtraTrickFn } from './wuyi-skills'
 import { initDuelResponse } from './duel-response'
 import { resolveChengbianDuel } from './liubei-sp-skills'
 import { triggerChongzhen, drawTwoCount, resolveXiantuCost, cannotUseHandCards, triggerJianying, ZHENLIE_TRICK_NAMES, fuqiBlocksResponse, equippedCount, isZhichiImmune, maybeCongjian, resolveNegateWindow } from './skill-core'
@@ -576,6 +581,7 @@ initAutoExecute({
     advanceTurnGuarded, drawTwoCount, expirePingjian, handleTrickCard, juetaoStep, lanjiangDrawStep,
     maybeXianyingEnd, resolveMoukuiJingAfter, resolveXiantuCost, resumeAfterBizheng, resumeSheyanExtra,
     resumeXuanqiuExtra, useVirtualDuel, xiaofanAfter, zuojunCleanupUse, zuojunUseNextStep,
+    resumeWuyiShibianExtraTrick: resumeWuyiShibianExtraTrickFn,
     binglinResume,
     // const 声明在文件后段，这里用惰性转发，避免模块顶层求值时命中 TDZ
     respondSunshaoBizhengTarget: (state, general, pending, data) =>

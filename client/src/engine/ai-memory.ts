@@ -269,20 +269,26 @@ export function buildPoolView(state: GameState, playerId: string): PoolView {
  * 因此不会拿到过期结果。
  */
 function poolKey(state: GameState, playerId: string): string {
-    const parts: string[] = [playerId, String(memoryStamp), String(state.discard.length)]
+    // 拼串而不是「先 push 进数组再 join」：这里每次要串四十来个 id，中间那几次
+    // `map().join(',')` 每局要建几十万个临时数组（剖面里 GC 2% 的一部分）。
+    // 覆盖面与原实现完全一致（全量 card id 一起串，局面一变键就变），只是少了中间对象。
+    let key = `${playerId}|${memoryStamp}|${state.discard.length}`
     const last = state.discard[state.discard.length - 1]
-    if (last) parts.push(last.id)
-    for (const card of state.harvestPool ?? []) parts.push(card.id)
+    if (last) key += `|${last.id}`
+    for (const card of state.harvestPool ?? []) key += `|${card.id}`
     for (const g of state.generals) {
-        for (const slot of Object.keys(g.equip) as (keyof typeof g.equip)[]) {
-            parts.push(g.equip[slot]?.id ?? '-')
-        }
-        parts.push(g.judgeZone.map((c) => c.id).join(','))
-        parts.push(g.hand.map((c) => c.id).join(','))
-        parts.push(`${(g.generalPile ?? []).length}/${(g.fubing ?? []).length}/${(g.liangCards ?? []).length}`)
-        parts.push((g.zhongyiCards ?? []).map((c) => c.id).join(','))
+        const equip = g.equip
+        key += `|${equip.weapon?.id ?? '-'}|${equip.armor?.id ?? '-'}`
+            + `|${equip.plus_horse?.id ?? '-'}|${equip.minus_horse?.id ?? '-'}`
+            + `|${equip.treasure?.id ?? '-'}`
+        key += '|'
+        for (const c of g.judgeZone) key += `${c.id},`
+        key += '|'
+        for (const c of g.hand) key += `${c.id},`
+        key += `|${(g.generalPile ?? []).length}/${(g.fubing ?? []).length}/${(g.liangCards ?? []).length}|`
+        for (const c of g.zhongyiCards ?? []) key += `${c.id},`
     }
-    return parts.join('|')
+    return key
 }
 
 const viewCache = new Map<string, { key: string; view: PoolView }>()
@@ -478,20 +484,45 @@ export function guessHand(state: GameState, playerId: string, generalIndex: numb
         keyCardOdds[kind] = knownCountOf(kind) + unknown * rateOf(kind) * evidenceFactor(kind)
     }
 
+    /**
+     * P4b 离线 Platt 校准参数：seeds 1000-1019 拟合，1020-1039 留出集通过 Brier /
+     * 对数损失 / ECE 三项门禁。只把单目标猜牌概率向 0.5 收缩，不把 0/1 的明牌确定值拉走。
+     * 默认关（experiment `belief_calibrate`），未做对局 A/B 前不改默认决策。
+     */
+    const BELIEF_CALIBRATION_A = 0.6074
+    const BELIEF_CALIBRATION_B = 0.0506
+    const calibrateBelief = (p: number): number => {
+        if (!(p > 0 && p < 1)) return p
+        if (!experimentOn(state.players[playerId]?.faction, 'belief_calibrate')) return p
+        const clamped = Math.max(1e-6, Math.min(1 - 1e-6, p))
+        const z = BELIEF_CALIBRATION_A * Math.log(clamped / (1 - clamped)) + BELIEF_CALIBRATION_B
+        const out = 1 / (1 + Math.exp(-z))
+        noteExperiment('belief_calibrate')
+        return out
+    }
+
     return {
         size,
         known,
         unknown,
         expected,
-        atLeastOne: (kind) => chanceOf(kind),
+        atLeastOne: (kind) => calibrateBelief(chanceOf(kind)),
         keyCardOdds,
-        atLeastOneKey: chanceOf,
+        atLeastOneKey: (kind) => calibrateBelief(chanceOf(kind)),
         knownRatio: size > 0 ? known.length / size : 0,
         confidence: size > 0 ? known.length / size : 1,
         tendency,
         odds: oddsOf,
         evidence: evidenceFactor,
     }
+}
+
+/** 供离线探针复用同一校准公式，避免检查脚本和实现漂移 */
+export function calibrateBeliefProbability(p: number): number {
+    if (!(p > 0 && p < 1)) return p
+    const clamped = Math.max(1e-6, Math.min(1 - 1e-6, p))
+    const z = 0.6074 * Math.log(clamped / (1 - clamped)) + 0.0506
+    return 1 / (1 + Math.exp(-z))
 }
 
 /** 一名角色手里“闪得开”的概率：明牌有闪即 1，否则按未知牌密度（含转化牌）估 */

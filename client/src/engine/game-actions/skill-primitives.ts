@@ -8,7 +8,7 @@
  * 2026-12-09 下移：`askPickCard` 原在 `responses/shared.ts`、`expTakeAreaCard` 原在 `skill-asks.ts`、
  * `LIESHI_OPTIONS` 原在 `responses/shared.ts`。三处旧位置都改成原样再导出，调用点不动。
  */
-import { BasicCardName, IntentUseSkill, Card, EquipSlot, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
+import { BasicCardName, IntentUseSkill, Card, EquipSlot, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { isSlashLikeCard } from '../game-state'
 import { clearEquipSlot, hasSkill, indexOfGeneral, triggerXiaoji } from './base'
 import { SkillHandler } from '../skill-registry'
@@ -21,9 +21,9 @@ export function askPickCard(
     skillId: string,
     skillName: string,
     description: string,
-    opts: { count?: number; mode?: string; candidateCardIds?: string[]; extra?: Record<string, unknown> } = {},
+    opts: { count?: number; mode?: string; candidateCardIds?: string[]; extra?: Record<string, unknown>; immediate?: boolean } = {},
 ): void {
-    state.pendingResponseQueue.push({
+    const pickPending: PendingResponse = {
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
@@ -33,7 +33,10 @@ export function askPickCard(
             candidateCardIds: opts.candidateCardIds,
             ...(opts.extra ?? {}),
         },
-    })
+    }
+    // immediate：技能确认后紧接着要选牌，必须排到已在队里的响应（例如目标的【闪】询问）之前
+    if (opts.immediate) state.pendingResponseQueue.unshift(pickPending)
+    else state.pendingResponseQueue.push(pickPending)
 }
 
 /** 取走区域里的一张牌（装备 / 判定区） */

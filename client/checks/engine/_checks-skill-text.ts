@@ -2,7 +2,7 @@
  * 文本与实现一致性检查。
  *
  * 覆盖：殿军 / 贵相 的额外出牌阶段（多刀）、恩怨①、骁果基本牌限制、
- * 拾昔的火攻与铁索连环、承启的借刀杀人与铁索连环、送丧授予展骥、素俭弃牌对象自选。
+ * 拾昔的火攻与铁索连环、承启的借刀与铁索连环、送丧授予展骥、素俭弃牌对象自选。
  * 全部使用固定随机种子，失败时退出码非 0。
  */
 import {
@@ -273,7 +273,7 @@ console.log('[拾昔：火攻 / 铁索连环 可再次视为使用]')
         s2.generals.map((g: any) => g.chained))
 }
 
-console.log('[承启：借刀杀人 / 铁索连环 可选]')
+console.log('[承启：借刀 / 铁索连环 可选]')
 {
     const s = build(['zhongyao_zu', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3108)
     const zy = s.generals[3]
@@ -290,10 +290,10 @@ console.log('[承启：借刀杀人 / 铁索连环 可选]')
     const ask = findPending(s, 'zhongyao_zu_chengqi')
     const actions = (((ask && pendingCtx(ask).options) ?? []) as { action: string }[]).map(o => o.action)
     check('承启：可选铁索连环', actions.includes(TrickCardName.IRON_CHAIN), actions)
-    check('承启：可选借刀杀人', actions.includes(TrickCardName.BORROW_SWORD), actions)
+    check('承启：可选借刀', actions.includes(TrickCardName.BORROW_SWORD), actions)
 
     if (ask) {
-        // 借刀杀人：先选持武器者，再选被要求出杀者
+        // 借刀：先选持武器者，再选被要求出杀者
         s.generals[0].equip = {
             weapon: card('cqw', 'qinggang_sword' as any, CardSuit.SPADE, 6,
                 CardCategory.EQUIPMENT, { equipSlot: 'weapon', attackRange: 2 }),
@@ -302,7 +302,7 @@ console.log('[承启：借刀杀人 / 铁索连环 可选]')
         s.pendingResponseQueue = [ask]
         handleRespond(s, HUMAN_PLAYER_ID, { action: TrickCardName.BORROW_SWORD } as any)
         const holderAsk = findPending(s, 'zhongyao_zu_chengqi_target')
-        check('承启：借刀杀人先选持武器者',
+        check('承启：借刀先选持武器者',
             !!holderAsk && ((pendingCtx(holderAsk).candidateIndices as number[]) ?? []).includes(0),
             queue(s))
         if (holderAsk) {
@@ -315,7 +315,7 @@ console.log('[承启：借刀杀人 / 铁索连环 可选]')
                 s.pendingResponseQueue = [victimAsk]
                 handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: victims[0] } as any)
                 negateWindowTimeout(s)
-                check('承启：借刀杀人进入响应',
+                check('承启：借刀进入响应',
                     s.pendingResponseQueue.some((p: any) =>
                         p.type === ResponseType.BORROW_SWORD_RESPONSE),
                     `${queue(s)}/${s.log.slice(-2).map((l: any) => l.text).join('|')}`)

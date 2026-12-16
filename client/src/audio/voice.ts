@@ -120,10 +120,20 @@ export function recastVoicePaths(gender: 'male' | 'female'): string[] {
     return [`${CARD_DIR}/${gender}/@recast.ogg`]
 }
 
+/** 宝物牌没有专属装备音，统一回退到通用的装备音（与 ±1 马回退 horse 同一条口径） */
+const TREASURE_NAMES: ReadonlySet<string> = new Set<string>([
+    EquipmentCardName.MUNIU_LIUMA,
+    EquipmentCardName.YUXI,
+    EquipmentCardName.DINGLAN_PEARL,
+    EquipmentCardName.LIULONG_CANJIA,
+    EquipmentCardName.ZHAOGU_MIRROR,
+])
+
 export function equipVoicePaths(cardName: string): string[] {
     if (cardName === EquipmentCardName.PLUS_HORSE || cardName === EquipmentCardName.MINUS_HORSE) {
         return [`${CARD_DIR}/common/horse.ogg`]
     }
+    if (TREASURE_NAMES.has(cardName)) return [`${CARD_DIR}/common/weapon.ogg`]
     const id = cardVoiceId(cardName)
     return id ? [`${EQUIP_DIR}/${id}.ogg`] : []
 }

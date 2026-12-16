@@ -12,12 +12,39 @@ import { indexOfGeneral } from './base'
 
 /** 该角色能自己挑的牌：手牌 + （可选）装备区 */
 export function ownPickableIds(general: GeneralInstance, allowEquip = true): string[] {
-    return [
+    const ids = [
         ...(general.hand ?? []).map((c) => c.id),
         ...(allowEquip
             ? Object.values(general.equip ?? {}).filter((c) => !!c).map((c) => c!.id)
             : []),
     ]
+    // 同一个 id 只能算一张。这里去重不是为了省事，而是因为**询问的张数就是用这个长度算的**：
+    // 手牌里真出现同一张牌两份（换牌/正朔/回归重放等路径都曾漏过 remove），
+    // 长度 2 会让「弃两张」的询问被当成可付，而可选牌其实只有 1 张 ——
+    // 这种询问谁也答不对：AI 交 [x, x] 或 [x] 都撞「需要选择2张牌」，技能白扔再强制跳过。
+    const unique: string[] = []
+    const seen = new Set<string>()
+    for (const id of ids) {
+        if (seen.has(id)) {
+            noteDuplicateOwnCard(id)
+            continue
+        }
+        seen.add(id)
+        unique.push(id)
+    }
+    return unique
+}
+
+/**
+ * 牌 id 重复是引擎侧的数据问题（一张牌同时存在于两个位置），但症状会落在选牌询问上。
+ * 只在第一次出现时打一条警告：修询问只能止血，真正的重复要在数据里查，
+ * 有了这条带 id 的记录才追得下去。
+ */
+let dupOwnCardReported = false
+function noteDuplicateOwnCard(id: string): void {
+    if (dupOwnCardReported) return
+    dupOwnCardReported = true
+    console.warn('[engine] 同一张牌的 id 在自己的区域里出现两次，选牌张数已按去重计算', { id })
 }
 
 /** 在自己手牌 / 装备区里按 id 找牌 */

@@ -140,6 +140,11 @@ export function maybeMingjieExtraTarget(
 
 /** 铭戒②：被标记角色下个回合结束时，族王允可使用本回合进入弃牌堆的一张牌 */
 export function maybeMingjieEndUse(state: GameState, turnOwner: GeneralInstance): void {
+    // 铭戒①：额外目标的时效是「其下个回合结束」，到点清掉，否则永久生效
+    const turnIdx = state.generals.indexOf(turnOwner)
+    for (const g of state.generals) {
+        if (g.mingjieExtraIndex !== undefined && g.mingjieExtraIndex === turnIdx) g.mingjieExtraIndex = undefined
+    }
     const owner = state.generals.find(g => g.alive && hasSkill(g, 'wangyun_zu_mingjie')
         && g.mingjieTargetIndex === state.generals.indexOf(turnOwner))
     if (!owner) return
@@ -469,10 +474,14 @@ export function maybeZhujunShanJujiang(
         { zhujun_shan_jujiang_cardIds: ids })
 }
 
-const confirmZhujunShanJujiang: ResponseHandler = (state, general, pending) => {
+const confirmZhujunShanJujiang: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
     const ids = (ctx.zhujun_shan_jujiang_cardIds as string[] | undefined) ?? []
+    // 文本是「你可以弃置之」：拒绝就什么都不做，既不弃牌也不占掉本回合那一次。
+    // 原来这里不看 action，点"不发动"反而会照弃牌、并把 jujiangTurn 记上，
+    // 等于选一次不发动就废掉整回合的拒降（checks/engine/_checks-skills-25.ts 抓到的）。
+    if (data.action !== 'confirm') return
     general.jujiangTurn = state.turnSerial
     let count = 0
     for (const id of ids) {
@@ -524,37 +533,36 @@ function runZhurongMouRenche(
     data: { cardIds?: string[]; targetIndices?: number[] },
 ): { error: string } | void {
     if (!hasSkill(general, 'zhurong_mou_renche')) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION) return { error: '现在不是出牌阶段' }
     const x = slashInDiscardThisTurn(state)
-    if (general.rencheUsesTurn !== state.turnSerial) {
-        general.rencheUsesTurn = state.turnSerial
-        general.rencheUses = 0
+    const phaseKey = currentPhaseKey(state)
+    if (general.renchePhaseKey !== phaseKey) {
+        general.renchePhaseKey = phaseKey
+        general.renchePhaseUses = 0
     }
-    if ((general.rencheUses ?? 0) >= x) return { error: `本阶段【刃掣】已发动${general.rencheUses}次` }
+    if ((general.renchePhaseUses ?? 0) >= x) return { error: `本阶段【刃掣】已发动${general.renchePhaseUses}次` }
     const all = [...general.hand, ...Object.values(general.equip).filter((c): c is Card => !!c)]
     const picked: Card[] = []
     for (const id of data.cardIds ?? []) {
-        const c = all.find(x => x.id === id)
+        const c = all.find(y => y.id === id)
         if (c && !picked.includes(c)) picked.push(c)
     }
-    const need = Math.min(x, all.length)
-    for (const c of [...all].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))) {
-        if (picked.length >= need) break
-        if (!picked.includes(c)) picked.push(c)
-    }
-    if (picked.length === 0) return { error: '需要弃置至少一张牌' }
+    if (picked.length !== x) return { error: `请选择 ${x} 张牌弃置` }
     let discardedOwn = 0
-    for (const c of picked.slice(0, x)) {
+    for (const c of picked) {
         const removed = removeCardFromHandOrEquip(state, general, c.id)
         if (!('error' in removed)) discardedOwn++
     }
-    general.rencheUses = (general.rencheUses ?? 0) + 1
+    general.renchePhaseUses = (general.renchePhaseUses ?? 0) + 1
+    // 候选：手牌或装备区有牌的其他存活角色（判定区的牌不能被弃置，不算「有牌」）
     const foes = state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g }) => g.alive && g !== general && hasCardInArea(g))
-    const chosen = (data.targetIndices ?? [])
+        .filter(({ g }) => g.alive && g !== general
+            && (g.hand.length > 0 || Object.values(g.equip).some(Boolean)))
+    const targets = (data.targetIndices ?? [])
         .map(i => foes.find(f => f.i === i))
         .filter((f): f is { g: GeneralInstance; i: number } => !!f)
-    const targets = chosen.length > 0 ? chosen.slice(0, x) : foes.slice(0, Math.min(x, 1))
+        .slice(0, x)
     let drewFirst = 0
     for (const { g } of targets) {
         const pick = [...g.hand, ...Object.values(g.equip).filter((c): c is Card => !!c)]
@@ -625,6 +633,9 @@ function runWangguanMiaoyan(
     const hpBefore = target.hp
     general.miaoyanPendingIndex = targetIdx
     general.miaoyanHpBefore = hpBefore
+    // 本张火攻的结算账：等它真的造成/没造成伤害时再判阳阴（见 resolveMiaoyanDamaged / NoDamage）
+    general.miaoyanAwaitCardId = card.id
+    general.miaoyanShownIds = []
     addLog(state, `【${getGeneralName(general)}】【谬焰】将${cardFullName(card)}当【火攻】使用`)
     return deps.handleTrickCard(state, general, converted, idx, [target], undefined)
 }
@@ -634,43 +645,79 @@ function lowBlackHand(general: GeneralInstance): Card | undefined {
     return [...general.hand].filter(isBlack).sort((a, b) => (a.value ?? 0) - (b.value ?? 0))[0]
 }
 
-/** 谬焰的阳/阴结算：造成伤害则获得本阶段展示过的手牌，否则本轮失效 */
-export function maybeWangguanMiaoyanResolve(state: GameState, general: GeneralInstance, card: Card): void {
+/**
+ * 谬焰（王瓘）：这张【火攻】造成了伤害 → 阳项「获得本阶段展示过的所有手牌」，然后转为阴。
+ *
+ * 时机必须是伤害真的落地之后：原来的写法挂在「用牌收尾」上，那时火攻还没展示、没扣血，
+ * 于是阳项永远拿不到牌，而阴态每次使用都会被判成「没造成伤害」→ 一用就本轮失效。
+ */
+export function resolveMiaoyanDamaged(state: GameState, general: GeneralInstance): void {
     if (!hasSkill(general, 'wangguan_miaoyan')) return
-    if (card.name !== TrickCardName.FIRE_ATTACK) return
-    if (general.miaoyanPendingIndex === undefined) return
-    const targetIdx = general.miaoyanPendingIndex
-    const target = state.generals[targetIdx]
-    const before = general.miaoyanHpBefore ?? target?.hp ?? 0
+    if (general.miaoyanAwaitCardId === undefined) return
     const yang = general.miaoyanYang !== false
+    general.miaoyanAwaitCardId = undefined
     general.miaoyanPendingIndex = undefined
     general.miaoyanHpBefore = undefined
-    if (target && target.hp < before) {
-        if (yang) {
-            const shown = (general.miaoyanShownIds ?? [])
-                .map(id => target.hand.find(c => c.id === id) ?? state.discard.find(c => c.id === id))
-                .filter((c): c is Card => !!c)
-            if (shown.length > 0) {
-                for (const c of shown) {
-                    const hi = target.hand.findIndex(x => x.id === c.id)
-                    if (hi >= 0) {
-                        target.hand.splice(hi, 1)
-                        general.hand.push(c)
-                    }
+    if (yang) {
+        let gained = 0
+        for (const id of general.miaoyanShownIds ?? []) {
+            const holder = state.generals.find(g => g.hand.some(c => c.id === id))
+            if (holder) {
+                const ci = holder.hand.findIndex(c => c.id === id)
+                if (ci >= 0) {
+                    const [c] = holder.hand.splice(ci, 1)
+                    general.hand.push(c)
+                    gained++
                 }
-                addLog(state, `【${getGeneralName(general)}】【谬焰】获得本阶段展示过的${shown.length}张手牌`)
+                continue
+            }
+            const di = state.discard.findIndex(c => c.id === id)
+            if (di >= 0) {
+                const [c] = state.discard.splice(di, 1)
+                general.hand.push(c)
+                gained++
             }
         }
-        general.miaoyanShownIds = []
-        return
+        if (gained > 0) {
+            addLog(state, `【${getGeneralName(general)}】【谬焰】造成伤害，获得本阶段展示过的${gained}张手牌`)
+        }
     }
+    general.miaoyanYang = !yang
+    general.miaoyanShownIds = []
+    addLog(state, `【${getGeneralName(general)}】【谬焰】转为${general.miaoyanYang ? '阳' : '阴'}`)
+}
+
+/** 谬焰（王瓘）：这张【火攻】没有造成伤害 → 阴态则本轮失效，然后转为阳 */
+export function resolveMiaoyanNoDamage(state: GameState, general: GeneralInstance): void {
+    if (!hasSkill(general, 'wangguan_miaoyan')) return
+    if (general.miaoyanAwaitCardId === undefined) return
+    const yang = general.miaoyanYang !== false
+    general.miaoyanAwaitCardId = undefined
+    general.miaoyanPendingIndex = undefined
+    general.miaoyanHpBefore = undefined
     if (!yang) {
         general.miaoyanDisabledRound = currentRound(state)
         addLog(state, `【${getGeneralName(general)}】【谬焰】没有造成伤害，本轮此技能失效`)
     }
     general.miaoyanYang = !yang
     general.miaoyanShownIds = []
+    if (yang) addLog(state, `【${getGeneralName(general)}】【谬焰】没有造成伤害，转为阴`)
 }
+
+/** 谬焰：火攻展示手牌时记账（由火攻的展示响应调用） */
+export function noteMiaoyanShown(general: GeneralInstance, cardId: string): void {
+    if (!hasSkill(general, 'wangguan_miaoyan')) return
+    if (general.miaoyanAwaitCardId === undefined) return
+    general.miaoyanShownIds = [...new Set([...(general.miaoyanShownIds ?? []), cardId])]
+}
+
+/** 谬焰：这张火攻造成了伤害（伤害后效里按牌 id 对上） */
+registerDamageAftershock('afterDamageAny', 65, ({ state, attacker, amount, damageCardId }) => {
+    if (!attacker?.alive || amount <= 0 || !damageCardId) return
+    if (!hasSkill(attacker, 'wangguan_miaoyan')) return
+    if (attacker.miaoyanAwaitCardId !== damageCardId) return
+    resolveMiaoyanDamaged(state, attacker)
+})
 
 // ──────────────────────────────────────────────────────────────
 // 王皑
@@ -785,10 +832,19 @@ export function maybeQinlangSpHaochong(state: GameState, general: GeneralInstanc
     options.push({ action: 'decline', label: '不发动' })
     askSkill(state, general, 'qinlang_sp_haochong', '昊宠', '将手牌摸至/弃置至手牌上限，并调整手牌上限', { options })
 }
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'qinlang_sp_haochong', ((state, general, _pending) => {
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'qinlang_sp_haochong', ((state, general, _pending, data) => {
     state.pendingResponseQueue.shift()
+    // 选项里给了「不发动」，原来这个回调没接 data，点不发动也会照样摸牌/弃牌并改手牌上限
+    // （_decline-probe 抓到 handLimitDelta: (无) → -1）。
+    // 选项本身是 draw / discard：「点「摸至上限」时 action 是 draw，不是 confirm，
+    // 原来只认 confirm，导致选了摸牌反而什么都不发生。这里按 action 分派，confirm 保留旧行为。
+    const action = String(data.action ?? '')
+    if (action !== 'draw' && action !== 'discard' && action !== 'confirm') return
     const limit = getHandLimit(general)
-    if (general.hand.length < limit) {
+    const wantDiscard = action === 'discard'
+        || (action === 'confirm' && general.hand.length >= limit)
+    if (!wantDiscard) {
+        if (general.hand.length >= limit) return
         const drawn = drawForGeneral(state, general, Math.min(5, limit - general.hand.length))
         general.hand.push(...drawn)
         general.handLimitDelta = (general.handLimitDelta ?? 0) - 1

@@ -80,7 +80,7 @@ export const PROBED_GENERALS: readonly string[] = [
     'sunliang_jie', 'sunluyu', 'sunqian_jie', 'sunquan_jing',
     'sunquan_shen', 'sunquan_sp', 'sunquan_zhi', 'sunshangxiang_jie',
     'sunshangxiang_sp', 'sunshao', 'sunxiu_jie', 'sunziliufang',
-    'taishici_jie', 'tianchou', 'tianfeng_shi', 'wangai',
+    'taishici_jie', 'tianchou', 'tianfeng', 'tianfeng_shi', 'wangai',
     'wangbi', 'wangchen_zu', 'wangguan', 'wangguang_zu',
     'wanghun_zu', 'wangji_jie', 'wangjun', 'wangjun_shan',
     'wangling_zu', 'wanglun_zu', 'wangping', 'wangyi_jie',
@@ -120,17 +120,25 @@ export const PROBED_GENERALS: readonly string[] = [
     'zhuji', 'zhujun', 'zhujun_shan', 'zhuran_jie',
     'zhuran_mou', 'zhurong_jie', 'zhurong_mou', 'zhurong_sp',
     'zhuzhi_jie', 'zumao', 'zuoci_jie',
+    'caozhen', 'yujin_sp', 'liuqi', 'weiyan_shi', 'wuyi', 'dongzhao', 'guanlu', 'dengai_sp', 'liuyao', 'ruanji',
 ]
 
 /** 池内主动技（type === active）总数：给老武将加一个主动技就会变，逼着重跑探针 */
-export const POOL_ACTIVE_SKILLS = 213
+export const POOL_ACTIVE_SKILLS = 220
 
-/** 探针实测报出的「主动技零触发」技能 id（原样记录，分诊表不得多也不得少） */
-export const ZERO_TRIGGER: readonly string[] = [
-    'duyu_sanchen', 'guanping_sp_yiji', 'guyong_jie_shenxing', 'liujinliupei_jiusi', 'sunjian_shan_pingtao',
-    'tianfeng_shi_ganggeng', 'wangjun_shan_chengliu', 'xuyou_sp_qingxi', 'zhanghe_shan_xianzhu',
-    'zhoufang_duanfa', 'zhugejin_xing_zunjian',
-]
+/**
+ * 探针实测报出的「主动技零触发」技能 id（原样记录，分诊表不得多也不得少）。
+ *
+ * 2026-12-15 清零：S3 收尾时把这 11 条各跑 **12 局**复核，全部有触发 ——
+ * 三陈 ×11、义继 ×4、慎行 ×54、纠思 ×3、平讨 ×9、刚鲠 ×32、
+ * 乘流 ×55、轻袭 ×52、先著 ×36、断发 ×8、尊谏 ×108（其中乘流 / 尊谏在 S3 第二批补了分支，
+ * 其余 9 条本来就是「2 局撞不上」的低频或通用报价路径）。
+ * 复核命令：`node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts
+ *   --generals=duyu,guanping_sp,guyong_jie,liujinliupei,sunjian_shan,tianfeng_shi,
+ *     wangjun_shan,xuyou_sp,zhanghe_shan,zhoufang,zhugejin_xing --games=12`
+ * 新增零触发直接写进这个数组，门禁会要求补分诊。
+ */
+export const ZERO_TRIGGER: readonly string[] = []
 
 /**
  * 主动技零触发的分诊：键是技能 id，值是「为什么它零触发」。四类答案，都不许写 TODO：
@@ -138,17 +146,7 @@ export const ZERO_TRIGGER: readonly string[] = [
  *   - `阶段询问型`：不进候选层，走 askSkill；探针几局没到那个阶段；
  *   - `已接线（通用报价）`：候选层没有显式技能 id，但通用报价路径能发；单将复核过计数为正；
  *   - `低频`：条件收敛，两局撞不上；必须写明复核局数与次数。
+ *
+ * 2026-12-15：上一版 11 条已全部复核有触发，随 `ZERO_TRIGGER` 一起清空（原因见上）。
  */
-export const ZERO_TRIGGER_TRIAGE: Readonly<Record<string, string>> = {
-    duyu_sanchen: '低频（2 局 0 次，4 局复核 13 次：条件收敛，非未接线）', // 杜预【三陈】
-    guanping_sp_yiji: '低频（4 局 0 次，12 局复核 2 次：要有红色非【杀】可当杀、且本回合没有真【杀】）', // SP关平【义继】
-    guyong_jie_shenxing: '未接入（未复核）', // 界顾雍【慎行】
-    liujinliupei_jiusi: '未接入（未复核）', // 刘衿刘佩【纠思】
-    sunjian_shan_pingtao: '未接入（未复核）', // 闪孙坚【平讨】
-    tianfeng_shi_ganggeng: '低频（2 局 0 次，4 局复核 2 次）', // 势田丰【刚鲠】
-    wangjun_shan_chengliu: '未接入（未复核）', // 闪王濬【乘流】
-    xuyou_sp_qingxi: '未接入（未复核）', // SP许攸【轻袭】
-    zhanghe_shan_xianzhu: '未接入（未复核）', // 闪张郃【先著】
-    zhoufang_duanfa: '未接入（未复核）', // 周鲂【断发】
-    zhugejin_xing_zunjian: '未接入（未复核）', // 星诸葛瑾【尊谏】
-}
+export const ZERO_TRIGGER_TRIAGE: Readonly<Record<string, string>> = {}

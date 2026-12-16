@@ -24,6 +24,7 @@
  *   npm run probe:turn-dp -- --games=16 --turns=6 --worlds=5 --no-pass
  */
 import { Faction, GamePhase, TurnPhase, type GameState } from 'sgsoffline-shared'
+import type { PlanKind } from '../../src/engine/ai-policy'
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 // 副作用导入：ai-sim 的 deps（aiAct / handleUseCard / keepValue…）由 local-ai 注入
@@ -109,6 +110,8 @@ loadPatchBank({
 
 /** 每条臂实际落了几手：臂若退化成「什么都不做」，ΔP 测的是空气，必须能看见 */
 const armActionTotals: Record<string, number> = {}
+/** 每条臂真正跑过的「点 × 世界」数。臂只在宏线可用的点才跑，用全局点数当分母会把均值稀释掉 */
+const armSamples: Record<string, number> = {}
 
 /**
  * 结算挂起与无懈窗口，直到回到「我方主动出牌」或局面不可推进。
@@ -218,7 +221,9 @@ function collectPoints(seed: number, faction: Faction, out: Point[]): void {
             for (const entry of candidates) for (const plan of entry.plans) kinds.add(plan)
             if (kinds.size < 2) return
             // 用 chosenKey 定位规则真正挑的那条：`chosen` 标记在搜索翻盘/多候选时不一定唯一
-            const ruleEntry = candidates.find((entry) => entry.key === play.chosenKey)
+            // （chosenKey 只挂在搜索轨迹上，纯规则轨迹没有这一栏，故按可选读）
+            const chosenKey = (play as { chosenKey?: string }).chosenKey
+            const ruleEntry = (chosenKey ? candidates.find((entry) => entry.key === chosenKey) : undefined)
                 ?? candidates.find((entry) => entry.chosen)
                 ?? candidates.slice().sort((a, b) => b.score - a.score)[0]
             seenTurns.add(turnKey)
@@ -268,6 +273,7 @@ function evaluatePoint(point: Point, worldSeeds: number[]): Map<ArmKey, ArmResul
             } else {
                 const applied = playTurn(world, point.playerId, arm === 'base' ? null : arm)
                 armActionTotals[arm] = (armActionTotals[arm] ?? 0) + applied
+                armSamples[arm] = (armSamples[arm] ?? 0) + 1
             }
             const loop = runSelfPlayLoop(worldSeed, world, {
                 maxSteps,
@@ -303,21 +309,42 @@ function sd(values: number[]): number {
     return Math.sqrt(values.reduce((acc, v) => acc + (v - m) ** 2, 0) / (values.length - 1))
 }
 
-/** 配对差（arm − base），按世界配对；返回均值与 95% CI 半宽（正态近似） */
-function pairedDelta(arm: ArmResult, base: ArmResult): { mean: number; halfWidth: number; pairs: number } {
+/**
+ * 配对差（arm − base）**逐回合点**算，再把所有点的差池化。
+ *
+ * 早期版本把各臂的 `perWorld` 直接拼成一个长数组、按下标配对——那是错的：
+ * base 在每个点都有世界，而某条宏线只在该线可用的点才有，下标一错位，
+ * 「A 点第 3 个世界」就配上「B 点第 3 个世界」，ΔP 变成两个不同局面的胜率相减。
+ * 所以配对必须在点内完成（同种子、同世界），只池化差值。
+ */
+function pooledDiffs(
+    armKey: ArmKey,
+    baseKey: ArmKey,
+    points: Array<{ results: Map<ArmKey, ArmResult> }>,
+): number[] {
     const diffs: number[] = []
-    for (let i = 0; i < Math.max(arm.perWorld.length, base.perWorld.length); i += 1) {
-        const a = arm.perWorld[i]
-        const b = base.perWorld[i]
-        if (a === null || a === undefined || b === null || b === undefined) continue
-        diffs.push(a - b)
+    for (const { results } of points) {
+        const arm = results.get(armKey)
+        const base = results.get(baseKey)
+        if (!arm || !base) continue
+        const length = Math.max(arm.perWorld.length, base.perWorld.length)
+        for (let i = 0; i < length; i += 1) {
+            const a = arm.perWorld[i]
+            const b = base.perWorld[i]
+            if (a === null || a === undefined || b === null || b === undefined) continue
+            diffs.push(a - b)
+        }
     }
+    return diffs
+}
+
+/** 差值数组 → 均值（pp）与 95% CI 半宽（pp） */
+function summarizeDiffs(diffs: number[]): { mean: number; halfWidth: number; pairs: number } {
     if (diffs.length === 0) return { mean: 0, halfWidth: NaN, pairs: 0 }
     const m = mean(diffs)
-    const s = sd(diffs)
-    const se = s / Math.sqrt(diffs.length)
     // 配对样本 <3 时正态近似没有意义，宁可报「无 CI」也不报一个假宽度
     if (diffs.length < 3) return { mean: m * 100, halfWidth: NaN, pairs: diffs.length }
+    const se = sd(diffs) / Math.sqrt(diffs.length)
     return { mean: m * 100, halfWidth: 1.96 * se * 100, pairs: diffs.length }
 }
 
@@ -366,14 +393,13 @@ for (const entry of evaluated) {
     }
 }
 
-const baseAgg = aggregate.get('base')!
 const summary: Array<{ arm: ArmKey; games: number; rate: number; delta: string; ci: string; pairs: number }> = []
 for (const arm of ['base', ...ARMS, 'pass'] as ArmKey[]) {
     const result = aggregate.get(arm)!
     const decided = result.wins + result.losses
     // 关掉 --no-pass 时「过牌」臂没跑过，不要留一行 0 局占位误导
     if (arm === 'pass' && !withPass) continue
-    const delta = arm === 'base' ? null : pairedDelta(result, baseAgg)
+    const delta = arm === 'base' ? null : summarizeDiffs(pooledDiffs(arm, 'base', evaluated))
     summary.push({
         arm,
         games: decided,
@@ -387,11 +413,11 @@ for (const arm of ['base', ...ARMS, 'pass'] as ArmKey[]) {
 }
 
 // 门禁 B：把「实测 ΔP 最好的宏线」当成新首选，看它会推翻规则多少比例的回合
-const deltas = new Map<ArmKind, { mean: number; halfWidth: number }>()
+const deltas = new Map<ArmKind, { mean: number; halfWidth: number; pairs: number }>()
 for (const arm of ARMS) {
     const result = aggregate.get(arm)
     if (!result || result.wins + result.losses === 0) continue
-    deltas.set(arm, pairedDelta(result, baseAgg))
+    deltas.set(arm, summarizeDiffs(pooledDiffs(arm, 'base', evaluated)))
 }
 const bestArm = Array.from(deltas.entries())
     .filter(([arm, delta]) => delta.mean > 0 && pointHasArm(arm))
@@ -422,7 +448,8 @@ for (let i = 0; i < ARMS.length; i += 1) {
         const a = aggregate.get(ARMS[i])
         const b = aggregate.get(ARMS[j])
         if (!a || !b || a.wins + a.losses === 0 || b.wins + b.losses === 0) continue
-        const delta = pairedDelta(a, b)
+        const delta = summarizeDiffs(pooledDiffs(ARMS[i], ARMS[j], evaluated))
+        if (delta.pairs === 0) continue
         pairRows.push(delta.mean >= 0
             ? { high: ARMS[i], low: ARMS[j], ...delta }
             : { high: ARMS[j], low: ARMS[i], mean: -delta.mean, halfWidth: delta.halfWidth, pairs: delta.pairs })
@@ -439,9 +466,9 @@ for (const row of summary) {
 }
 console.log('')
 console.log(`每点成本：${secondsPerPoint.toFixed(2)} 秒（${worlds} 世界 × 至多 ${1 + ARMS.length + 1} 臂 + 续跑到局终）`)
-const actionText = ['base', ...ARMS, 'pass']
-    .filter((arm) => armActionTotals[arm] !== undefined && armActionTotals[arm] > 0)
-    .map((arm) => `${arm}=${(armActionTotals[arm] / Math.max(1, evaluated.length * worlds)).toFixed(1)}手/世界`)
+const actionText = ['base', ...ARMS]
+    .filter((arm) => armSamples[arm] !== undefined && armSamples[arm] > 0)
+    .map((arm) => `${arm}=${((armActionTotals[arm] ?? 0) / armSamples[arm]).toFixed(1)}手/世界（${armSamples[arm]} 样本）`)
     .join(' ')
 console.log(`每臂落子：${actionText || '（无）'}`)
 console.log(`宏线首选 vs 规则首选的分歧率：${forkTotal > 0 ? ((forkCount / forkTotal) * 100).toFixed(1) : '0.0'}%（${forkCount}/${forkTotal}，基准臂=${bestArm ?? '无'}）`)

@@ -12,6 +12,8 @@ export interface SelfPlayGameOptions {
     onDecision?: (trace: SelfPlayTrace) => void
     setup?: (state: GameState) => void
     onSnapshot?: (state: GameState) => void
+    /** 响应/无懈决策前的局面快照（只给离线审计探针用） */
+    onBeforeRespond?: (state: GameState) => void
     /** 额外记录每步动作的 6 维特征（训练动作条件价值模型用；会给每步多拍两张快照） */
     withActionPrior?: boolean
 }
@@ -61,6 +63,7 @@ export function runSelfPlayGame(
             withPrior: true,
             withActionPrior: options.withActionPrior ?? false,
             onBeforeAct: options.onSnapshot,
+            onBeforeRespond: options.onBeforeRespond,
         },
         onDecision: options.onDecision,
         onStuck: (stuck, steps) => dump(stuck, steps, seed),

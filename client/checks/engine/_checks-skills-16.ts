@@ -9,8 +9,9 @@
  * 会早于聚合入口求值，踩到未初始化的 `AUTO_EXECUTE_HANDLERS`。
  */
 import { BasicCardName, CardSuit, ResponseType } from 'sgsoffline-shared'
+import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import {
-    applyZhenshanResponse, maybeGezhi, maybeShensuTurnEnd, triggerKaigong,
+    applyZhenshanResponse, handleRespond, maybeGezhi, maybeShensuTurnEnd, triggerKaigong,
 } from '../../src/engine/game-actions'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
@@ -29,8 +30,14 @@ console.log('[革制：每回合限一次]')
     maybeGezhi(s, victim, source)
     check('革制：本回合未发动过时询问', !!findPending(s, 'chenqun_zu_gezhi'), queue(s))
 
+    // 真实点一次「发动」：确认后进 startGezhi，记次在入口写入（只有一张牌会直接弃完）
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'accept' } as any)
+    check('革制：真实发动后记下本回合', gz.gezhiTurn === 7, gz.gezhiTurn)
+
     s.pendingResponseQueue = []
-    gz.gezhiTurn = s.turnSerial
+    // 真实发动已经把手牌弃空，不补牌的话「不再询问」是被「没牌可弃」挡住而不是被限次挡住
+    gz.hand = [card('gz3', BasicCardName.PEACH, CardSuit.HEART, 5)]
+    source.hand = [card('gz4', BasicCardName.PEACH, CardSuit.HEART, 6)]
     maybeGezhi(s, victim, source)
     check('革制：本回合已发动过时不再询问', !findPending(s, 'chenqun_zu_gezhi'), queue(s))
 }
@@ -46,11 +53,16 @@ console.log('[慨公：每回合限一次]')
     other.hand = [card('kg1', BasicCardName.PEACH, CardSuit.HEART, 5)]
 
     kg.kaigongTurn = -1
+    // 交换要拿牌堆底的等量张牌，牌堆空时 applyKaigongSwap 直接 return、不记次
+    s.deck = [card('kgd1', BasicCardName.PEACH, CardSuit.HEART, 6), card('kgd2', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
     triggerKaigong(s, kg, 4)
     check('慨公：本回合未发动过时询问', !!findPending(s, 'lidian_ji_kaigong'), queue(s))
 
+    // 真实选「展示对方手牌」：这一步直接调 applyKaigongSwap，记次在里面
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'other' } as any)
+    check('慨公：真实发动后记下本回合', kg.kaigongTurn === 9, kg.kaigongTurn)
+
     s.pendingResponseQueue = []
-    kg.kaigongTurn = s.turnSerial
     triggerKaigong(s, kg, 4)
     check('慨公：本回合已发动过时不再询问', !findPending(s, 'lidian_ji_kaigong'), queue(s))
 }
@@ -67,8 +79,11 @@ console.log('[神速：每轮限一次]')
     maybeShensuTurnEnd(s)
     check('神速：本轮未发动过时询问', !!findPending(s, 'xiahouyuan_sp_shensu_ask'), queue(s))
 
+    // 真实点一次「发动」，让引擎自己写 shensuUsedRound；以前这里是手设 4，实现不记次也照样绿
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'accept' } as any)
+    check('神速：真实发动后记下本轮', ss.shensuUsedRound === 4, ss.shensuUsedRound)
+
     s.pendingResponseQueue = []
-    ss.shensuUsedRound = 4
     // 清掉「本回合已问过」的防重入位，否则第二次是被它挡住而不是被「每轮限一次」挡住
     ss.shensuAskedTurn = -1
     maybeShensuTurnEnd(s)

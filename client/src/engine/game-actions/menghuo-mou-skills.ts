@@ -249,8 +249,8 @@ registerSkillHandler(ZAILI, ((state, general) => {
     if (slashes.length !== lost) {
         return { error: `本回合弃牌堆里有${slashes.length}张【杀】，不等于已损体力值${lost}` }
     }
-    general.zailiTurn = state.turnSerial
-    general.jixuTurn = undefined
+    // 记次与重置【击虚】都推到真正交出【杀】之后（见下面的 _target 响应）：
+    // 点取消不该消耗本回合机会，也不该把【击虚】的额度白白还回去。
     askChooseTarget(state, general, `${ZAILI}_target`, '再砺',
         `把本回合弃牌堆里的${slashes.length}张【杀】交给一名角色，然后【击虚】视为未发动过`,
         state.generals.filter((g) => g.alive).map((g) => indexOfGeneral(state, g)))
@@ -260,7 +260,13 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZAILI}_target`, ((sta
     const ctx = pendingCtx(pending)
     const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
-    if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法角色' }
+    // 点「取消」= 不发动：询问直接撤掉，不记次、不动【击虚】
+    if (idx === undefined) {
+        state.pendingResponseQueue.shift()
+        addLog(state, `【${getGeneralName(general)}】【再砺】放弃发动`)
+        return
+    }
+    if (!cands.includes(idx)) return { error: '请选择一名合法角色' }
     state.pendingResponseQueue.shift()
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }
@@ -272,5 +278,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZAILI}_target`, ((sta
             target.hand.push(card)
         }
     }
+    // 真正交出【杀】之后才算用掉本回合这一次，并把【击虚】恢复成未发动
+    general.zailiTurn = state.turnSerial
+    general.jixuTurn = undefined
     addLog(state, `【${getGeneralName(general)}】【再砺】把${slashes.length}张【杀】交给【${getGeneralName(target)}】，【击虚】视为未发动过`)
 }) as ResponseHandler)

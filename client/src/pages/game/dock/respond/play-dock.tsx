@@ -64,7 +64,7 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
             </>
         )
     })()}
-    {/* 帷幕（SP贾诩）：黑色非锦囊牌当【借刀杀人】使用 */}
+    {/* 帷幕（SP贾诩）：黑色非锦囊牌当【借刀】使用 */}
     {dock.selectedCard && dock.activeGeneral && !isNonToggleSkillActive && (() => {
         if (!generalIdHasSkill(dock.activeGeneral.generalId, 'jiaxu_sp_weimu')) return null
         const isBlack = dock.selectedCard.suit === CardSuit.SPADE || dock.selectedCard.suit === CardSuit.CLUB
@@ -73,7 +73,7 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
         return (
             <button className="btn btn-skill" disabled={wmTargets.length !== 2}
                 title="先点持武器者，再点其攻击范围内的另一名角色"
-                onClick={() => dock.handleWeimuUse()}>帷幕·借刀杀人</button>
+                onClick={() => dock.handleWeimuUse()}>帷幕·借刀</button>
         )
     })()}
     {/* 竭勇（界关平）：手牌中最后一张红色牌当【杀】使用 */}

@@ -1,0 +1,865 @@
+{
+ "note": "技能触发 smoke 覆盖的未覆盖基线（只减不增）：每条 = checks/engine 里缺少该 skill_id 字面量触发（missing-id）、缺少含技能名的断言标签（missing-assert）或两者都缺（both）。新出现会让 _skill-smoke-check 变红；补上后可用 --write-baseline 收紧。",
+ "uncovered": [
+  {
+   "id": "caomao_fensi",
+   "name": "忿肆",
+   "reason": "missing-id"
+  },
+  {
+   "id": "caoshuang_mou_fanshi",
+   "name": "返势",
+   "reason": "missing-id"
+  },
+  {
+   "id": "caoxing_zhanwan",
+   "name": "斩腕",
+   "reason": "missing-id"
+  },
+  {
+   "id": "caoxiu_qianju",
+   "name": "千驹",
+   "reason": "missing-id"
+  },
+  {
+   "id": "caoying_fujian",
+   "name": "伏间",
+   "reason": "missing-id"
+  },
+  {
+   "id": "caoying_lingren",
+   "name": "凌人",
+   "reason": "missing-id"
+  },
+  {
+   "id": "caozhang_jiangchi",
+   "name": "将驰",
+   "reason": "missing-id"
+  },
+  {
+   "id": "cenhun_lianhuo",
+   "name": "链祸",
+   "reason": "missing-id"
+  },
+  {
+   "id": "chendeng_fengji",
+   "name": "丰积",
+   "reason": "missing-id"
+  },
+  {
+   "id": "chengji_chuming",
+   "name": "畜鸣",
+   "reason": "missing-id"
+  },
+  {
+   "id": "chengpu_lihuo",
+   "name": "疠火",
+   "reason": "missing-id"
+  },
+  {
+   "id": "chengyu_benyu",
+   "name": "贲育",
+   "reason": "missing-id"
+  },
+  {
+   "id": "chenqun_sp_dingpin",
+   "name": "定品",
+   "reason": "missing-id"
+  },
+  {
+   "id": "dengai_shan_zhoushuo",
+   "name": "骤临",
+   "reason": "missing-id"
+  },
+  {
+   "id": "dengai_zaoxian",
+   "name": "凿险",
+   "reason": "missing-id"
+  },
+  {
+   "id": "dingfeng_xing_jianyu",
+   "name": "翦羽",
+   "reason": "missing-id"
+  },
+  {
+   "id": "dongbai_xiahui",
+   "name": "黠慧",
+   "reason": "missing-id"
+  },
+  {
+   "id": "duyu_zhaotao",
+   "name": "昭讨",
+   "reason": "missing-id"
+  },
+  {
+   "id": "ganning_shen_jieying",
+   "name": "劫营",
+   "reason": "missing-id"
+  },
+  {
+   "id": "gaoshun_jinjiu",
+   "name": "禁酒",
+   "reason": "missing-id"
+  },
+  {
+   "id": "gongsunzan_mou_jiaodi",
+   "name": "剿狄",
+   "reason": "missing-id"
+  },
+  {
+   "id": "gongsunzan_yicong",
+   "name": "义从",
+   "reason": "missing-id"
+  },
+  {
+   "id": "guanping_sp_yiji",
+   "name": "义继",
+   "reason": "missing-id"
+  },
+  {
+   "id": "guanyu_mou_duoshou",
+   "name": "夺首",
+   "reason": "missing-id"
+  },
+  {
+   "id": "guanyu_sp_yijue",
+   "name": "义绝",
+   "reason": "missing-id"
+  },
+  {
+   "id": "guojia_mou_yiji",
+   "name": "遗计",
+   "reason": "missing-id"
+  },
+  {
+   "id": "huaman_fangzong",
+   "name": "芳踪",
+   "reason": "missing-id"
+  },
+  {
+   "id": "huaman_xiangzhen",
+   "name": "象阵",
+   "reason": "missing-id"
+  },
+  {
+   "id": "huaman_xizhan",
+   "name": "嬉战",
+   "reason": "missing-id"
+  },
+  {
+   "id": "huangquan_dianhu",
+   "name": "点虎",
+   "reason": "missing-id"
+  },
+  {
+   "id": "huangzhong_shan_xianguo",
+   "name": "献馘",
+   "reason": "missing-id"
+  },
+  {
+   "id": "huatuo_jijiu",
+   "name": "急救",
+   "reason": "missing-id"
+  },
+  {
+   "id": "huaxiong_yaowu",
+   "name": "耀武",
+   "reason": "missing-id"
+  },
+  {
+   "id": "jianggan_mou_mingfang",
+   "name": "明访",
+   "reason": "missing-id"
+  },
+  {
+   "id": "jianyong_zongshi",
+   "name": "纵适",
+   "reason": "missing-id"
+  },
+  {
+   "id": "kanze_kuanshi",
+   "name": "宽释",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lifeng_shuliang",
+   "name": "输粮",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lingcao_dufeng",
+   "name": "独锋",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lisu_lixun",
+   "name": "利熏",
+   "reason": "missing-id"
+  },
+  {
+   "id": "liuba_zhubi",
+   "name": "铸币",
+   "reason": "missing-id"
+  },
+  {
+   "id": "liubei_shan_jishan",
+   "name": "积善",
+   "reason": "missing-id"
+  },
+  {
+   "id": "liubei_shan_zhenqiao",
+   "name": "振鞘",
+   "reason": "missing-id"
+  },
+  {
+   "id": "liubei_shen_jieying",
+   "name": "结营",
+   "reason": "missing-id"
+  },
+  {
+   "id": "liubei_shen_longnu",
+   "name": "龙怒",
+   "reason": "missing-id"
+  },
+  {
+   "id": "liubian_xuzun",
+   "name": "虚尊",
+   "reason": "missing-id"
+  },
+  {
+   "id": "liuqi_tunjiang",
+   "name": "屯江",
+   "reason": "missing-id"
+  },
+  {
+   "id": "liuyan_tushe",
+   "name": "图射",
+   "reason": "missing-id"
+  },
+  {
+   "id": "liuzan_fenyin",
+   "name": "奋音",
+   "reason": "missing-id"
+  },
+  {
+   "id": "liyixiejing_douzhen",
+   "name": "斗阵",
+   "reason": "missing-id"
+  },
+  {
+   "id": "luji_huaiyu",
+   "name": "怀橘",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lukai_jiane",
+   "name": "謇谔",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lukang_shan_kuangjian",
+   "name": "匡谏",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lukang_zu_xiubei",
+   "name": "修备",
+   "reason": "missing-id"
+  },
+  {
+   "id": "luotong_jinjian",
+   "name": "进谏",
+   "reason": "missing-id"
+  },
+  {
+   "id": "luotong_renzheng",
+   "name": "仁政",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lusu_sp_zhenji",
+   "name": "赈济",
+   "reason": "missing-id"
+  },
+  {
+   "id": "luxun_mou_zhubei",
+   "name": "逐北",
+   "reason": "missing-id"
+  },
+  {
+   "id": "luyusheng_cangxin",
+   "name": "藏心",
+   "reason": "missing-id"
+  },
+  {
+   "id": "luzhi_weijing",
+   "name": "卫境",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lvbu_mou_wushuang",
+   "name": "无双",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lvmeng_mou_dujiang",
+   "name": "渡江",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lvmeng_sp_botu",
+   "name": "博图",
+   "reason": "missing-id"
+  },
+  {
+   "id": "lvmeng_sp_keji",
+   "name": "克己",
+   "reason": "missing-id"
+  },
+  {
+   "id": "machao_shan_yangju",
+   "name": "飏驹",
+   "reason": "missing-id"
+  },
+  {
+   "id": "machao_sp_shicou",
+   "name": "誓仇",
+   "reason": "missing-id"
+  },
+  {
+   "id": "machao_sp_zhuiji",
+   "name": "追击",
+   "reason": "missing-id"
+  },
+  {
+   "id": "maliang_zishu",
+   "name": "自书",
+   "reason": "missing-id"
+  },
+  {
+   "id": "menghuo_manwang",
+   "name": "蛮王",
+   "reason": "missing-id"
+  },
+  {
+   "id": "mizhu_jujia",
+   "name": "巨贾",
+   "reason": "missing-id"
+  },
+  {
+   "id": "pangde_mashu",
+   "name": "马术",
+   "reason": "missing-id"
+  },
+  {
+   "id": "pengyang_cunmu",
+   "name": "寸目",
+   "reason": "missing-id"
+  },
+  {
+   "id": "pengyang_tuishi",
+   "name": "侻失",
+   "reason": "missing-id"
+  },
+  {
+   "id": "pengyang_xiaofan",
+   "name": "嚣翻",
+   "reason": "missing-id"
+  },
+  {
+   "id": "qiaozhou_zhiming",
+   "name": "知命",
+   "reason": "missing-id"
+  },
+  {
+   "id": "qinmi_zhuandui",
+   "name": "专对",
+   "reason": "missing-id"
+  },
+  {
+   "id": "quancong_zhenshan",
+   "name": "赈赡",
+   "reason": "missing-id"
+  },
+  {
+   "id": "quyi_fuqi",
+   "name": "伏骑",
+   "reason": "missing-id"
+  },
+  {
+   "id": "shenpei_gangzhi",
+   "name": "刚直",
+   "reason": "missing-id"
+  },
+  {
+   "id": "simalang_xinghua",
+   "name": "兴化",
+   "reason": "missing-id"
+  },
+  {
+   "id": "simayi_shan_beishi",
+   "name": "背誓",
+   "reason": "missing-id"
+  },
+  {
+   "id": "simayi_shan_tuigu",
+   "name": "蜕骨",
+   "reason": "missing-id"
+  },
+  {
+   "id": "simayi_shan_yingshi",
+   "name": "鹰视",
+   "reason": "missing-id"
+  },
+  {
+   "id": "simayi_shen_baiyin",
+   "name": "拜印",
+   "reason": "missing-id"
+  },
+  {
+   "id": "simayi_shen_renjie",
+   "name": "忍戒",
+   "reason": "missing-id"
+  },
+  {
+   "id": "simayi_sp_fuxiao",
+   "name": "伏枭",
+   "reason": "missing-id"
+  },
+  {
+   "id": "simayi_sp_xumou",
+   "name": "蓄谋",
+   "reason": "missing-id"
+  },
+  {
+   "id": "simayi_sp_xuying",
+   "name": "蓄逆",
+   "reason": "missing-id"
+  },
+  {
+   "id": "sp_sunshangxiang_fanxiang",
+   "name": "返乡",
+   "reason": "missing-id"
+  },
+  {
+   "id": "sunjun_beizhu",
+   "name": "备诛",
+   "reason": "missing-id"
+  },
+  {
+   "id": "sunluyu_zhixi",
+   "name": "止息",
+   "reason": "missing-id"
+  },
+  {
+   "id": "tianfeng_guijie",
+   "name": "瑰杰",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangai_qinli",
+   "name": "勤励",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangbi_yingying",
+   "name": "炴营",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangbi_zhini",
+   "name": "指逆",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangchen_zu_zhongliu",
+   "name": "中流",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangguan_shilu",
+   "name": "失路",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangjun_chengliu",
+   "name": "乘流",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangjun_shan_jianlou",
+   "name": "舰楼",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangjun_talang",
+   "name": "踏浪",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangling_zu_zhongliu",
+   "name": "中流",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangyuanji_shiyu",
+   "name": "识预",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wangyun_zu_zhongliu",
+   "name": "中流",
+   "reason": "missing-id"
+  },
+  {
+   "id": "weiyan_kuanggu",
+   "name": "狂骨",
+   "reason": "missing-id"
+  },
+  {
+   "id": "weiyan_shi_yinzhan",
+   "name": "饮战",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wenqin_kuangao",
+   "name": "犷骜",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wenyang_qiujue",
+   "name": "仇决",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wuban_zu_muyin",
+   "name": "穆荫",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wujing_liubing",
+   "name": "流兵",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wuxian_zu_guixiang",
+   "name": "贵相",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wuxian_zu_muyin",
+   "name": "穆荫",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wuyi_pibu",
+   "name": "庇部",
+   "reason": "missing-id"
+  },
+  {
+   "id": "wuyi_shibian",
+   "name": "识变",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xiahoushi_yanyu",
+   "name": "燕语",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xiahouyuan_sp_shensu",
+   "name": "神速",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xiangchong_tongshang",
+   "name": "同裳",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xuezong_funan",
+   "name": "复难",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xuhuang_jiezi",
+   "name": "截輜",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xuhuang_sp_changqu",
+   "name": "长驱",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xuncai_zu_dianzhan",
+   "name": "点盏",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xuncai_zu_huanyin",
+   "name": "还阴",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xunchen_zu_beishi",
+   "name": "卑势",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xunchen_zu_sankuang",
+   "name": "三恇",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xunyu_sp_jizhi",
+   "name": "赍志",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xunyu_sp_yihe",
+   "name": "异合",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xushu_qianxin",
+   "name": "潜心",
+   "reason": "missing-id"
+  },
+  {
+   "id": "xuyou_cunmu",
+   "name": "寸目",
+   "reason": "missing-id"
+  },
+  {
+   "id": "yanghu_dezhang",
+   "name": "德彰",
+   "reason": "missing-id"
+  },
+  {
+   "id": "yanghu_huaiyuan",
+   "name": "怀远",
+   "reason": "missing-id"
+  },
+  {
+   "id": "yangzhong_zu_juetu",
+   "name": "绝途",
+   "reason": "missing-id"
+  },
+  {
+   "id": "yuanshao_huimeng",
+   "name": "会盟",
+   "reason": "missing-id"
+  },
+  {
+   "id": "yuanshao_xiongwang",
+   "name": "雄望",
+   "reason": "missing-id"
+  },
+  {
+   "id": "yuanshu_qingding",
+   "name": "倾鼎",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhanghua_bihun",
+   "name": "弼昏",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhanghuyuechen_tuxi",
+   "name": "突袭",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhanghuyuechen_xiaoguo",
+   "name": "骁果",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhanghuyuechen_xijue",
+   "name": "袭爵",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhangjiao_shan_jinglei",
+   "name": "惊雷",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhangjiao_shan_wudao",
+   "name": "悟道",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhangjiao_shan_xiangru",
+   "name": "相濡",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhangliao_shen_zhiti",
+   "name": "止啼",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhangni_shizhi",
+   "name": "矢志",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhangxingcai_shenxian",
+   "name": "甚贤",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhangyi_sp_dianjun",
+   "name": "殿军",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhangzhi_feibai",
+   "name": "飞白",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhaoyun_jiuzhu",
+   "name": "救主",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhaoyun_shen_juejing",
+   "name": "绝境",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhaoyun_shi_wuyi",
+   "name": "武翊",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhenji_qingguo",
+   "name": "倾国",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhenji_shan_jixiang",
+   "name": "济乡",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhonghui_zu_baozu",
+   "name": "保族",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhongyan_yifa",
+   "name": "仪法",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhongyao_huomo",
+   "name": "活墨",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhongyao_sp_huihao",
+   "name": "挥毫",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhongyao_sp_zuoding",
+   "name": "佐定",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhongyao_zu_baozu",
+   "name": "保族",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhongyao_zuoding",
+   "name": "佐定",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhongyu_jiesi",
+   "name": "捷思",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhongyu_zhidui",
+   "name": "智对",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhouchu_shanduan",
+   "name": "善断",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhoufei_liangyin",
+   "name": "良姻",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhoutai_buqu",
+   "name": "不屈",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhugedan_shan_cuibing",
+   "name": "摧冰",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhugedan_shan_langan",
+   "name": "阑干",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhugedan_shan_zuozhan",
+   "name": "坐瞻",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhugeliang_shi_kongcheng",
+   "name": "空城",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhugeliang_shi_yuanlv",
+   "name": "远虑",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhugezhan_fuyin",
+   "name": "父荫",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhuhuan_fenli",
+   "name": "奋励",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhuran_mou_zhenyu",
+   "name": "镇御",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhurong_juxiang",
+   "name": "巨象",
+   "reason": "both"
+  },
+  {
+   "id": "zhurong_mou_yalian",
+   "name": "牙镰",
+   "reason": "missing-id"
+  },
+  {
+   "id": "zhurong_sp_tanluan",
+   "name": "探乱",
+   "reason": "missing-id"
+  }
+ ]
+}

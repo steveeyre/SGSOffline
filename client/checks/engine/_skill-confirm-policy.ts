@@ -97,7 +97,7 @@ check('反馈：伤害来源是队友，不拿队友的牌', askFankui(FRIENDLY_
 check('刚烈：伤害来源是敌方，发动', askGanglie(ENEMY_ATTACKER) === 'confirm', '敌方伤害来源')
 check('刚烈：伤害来源是队友，不逼队友弃牌', askGanglie(FRIENDLY_ATTACKER) === 'decline', '队友伤害来源')
 
-// 鞬出（庞德）：弃杀的目标一张牌。目标可能是被【借刀杀人】逼着砍的队友，
+// 鞬出（庞德）：弃杀的目标一张牌。目标可能是被【借刀】逼着砍的队友，
 // 那等于替对方拆队友的牌，同样要按敌我分流。
 function askJianchu(targetIndex: number): string {
     state.generals[targetIndex].hand = [card(`jc_${targetIndex}`, 'attack', 'club', 5)]

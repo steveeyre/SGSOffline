@@ -23,6 +23,7 @@ import { pendingCtx } from './pending-context'
 import { getGeneralName } from './generals'
 import { chainGeneral } from './game-actions/damage'
 import { clearEquipSlot, isWithinDistanceOne, pushReplacedEquip } from './game-actions/base'
+import { expTakeAreaCard } from './game-actions/skill-primitives'
 import { maybeQiaoshiEndPhase, triggerCaoyingFujian } from './game-actions/caoying-skills'
 import { maybeWangbiYingying } from './game-actions/wangbi-skills'
 import { maybeXujingBoming, sweepXujingEjianLoss } from './game-actions/zhanghe-xing-skills'
@@ -37,6 +38,7 @@ import { clearHuaibing } from './game-actions/liufeng-sp-skills'
 import { maybeMifangHuoeEnd } from './game-actions/mifang-skills'
 import { maybeBianyueWuxieEnd } from './game-actions/bianyue-skills'
 import { maybeChengbian } from './game-actions/liubei-sp-trigger'
+import { maybeAskZhoufeiKongshengEnd } from './game-actions/zhoufei-kongsheng'
 
 export interface TurnEndPhaseDeps {
     maybePingjian: (state: GameState, ...args: any[]) => any
@@ -345,7 +347,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     // ══ 乱斗版扩展（二）结束阶段技能 ══
     // 崩坏（界董卓）：锁定技，结束阶段选择失去1点体力或减1点体力上限（酒池③可使本回合失效）
     if (general.alive && !skillBlockedReason(general, 'dongzhuo_banghuai', {
-        turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
+        turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     })) {
         const lowestHp = Math.min(...state.generals.filter(g => g.alive).map(g => g.hp))
         if (general.hp > lowestHp) {
@@ -491,41 +493,9 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         general.hand.push(...drawn)
         addLog(state, `【${name}】【长标】摸${drawn.length}张牌`)
     }
-    // 箜声（界周妃）：使用其中一张牌，然后该角色获得其余的牌
-    if (hasSkillById(general, 'zhoufei_kongsheng') && general.kongshengActive) {
-        const pileAll = general.generalPile ?? []
-        const ksIds = general.kongshengCardIds ?? []
-        const pile = ksIds.length > 0 ? pileAll.filter(c => ksIds.includes(c.id)) : [...pileAll]
-        general.generalPile = pileAll.filter(c => !pile.includes(c))
-        general.kongshengCardIds = []
-        general.kongshengActive = false
-        const ksOwnerIdx = general.kongshengOwnerIndex
-        const ksReceiver = ksOwnerIdx !== undefined && state.generals[ksOwnerIdx]?.alive
-            ? state.generals[ksOwnerIdx] : general
-        let ksUsedOne = false
-        const rest: Card[] = []
-        for (const c of pile) {
-            if (!ksUsedOne && c.category === CardCategory.EQUIPMENT && c.equipSlot) {
-                const old = ksReceiver.equip[c.equipSlot]
-                if (old) {
-                    clearEquipSlot(state, ksReceiver, c.equipSlot)
-                    pushReplacedEquip(state, old)
-                    triggerXiaoji(state, ksReceiver)
-                    triggerNishou(state, ksReceiver, old)
-                }
-                ksReceiver.equip[c.equipSlot] = c
-                ksUsedOne = true
-                addLog(state, `【${name}】【箜声】使用了${cardFullName(c)}`)
-            } else {
-                rest.push(c)
-            }
-        }
-        if (rest.length > 0) {
-            ksReceiver.hand.push(...rest)
-            addLog(state, `【${name}】【箜声】【${getGeneralName(ksReceiver)}】获得 ${rest.length} 张牌`)
-            triggerLiangyinIn(state)
-        }
-        general.kongshengOwnerIndex = undefined
+    // 箜声（界周妃）：该角色（当前回合角色）的结束阶段，界周妃可以使用其武将牌上的一张牌
+    if (general.kongshengActive) {
+        maybeAskZhoufeiKongshengEnd(state, general)
     }
 
     // 镇骨（郝昭）：结束阶段选择一名其他角色
@@ -665,6 +635,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
             context: {
                 skillId: 'jiangqin_jianyi',
                 skillName: '俭衣',
+                mandatory: true,
                 description: '选择一张本回合因弃置置入弃牌堆的防具牌获得之',
                 jiangqin_jianyi_cardIds: jianyiCards.map(c => c.id),
                 options: jianyiCards.map(c => ({ action: `take:${c.id}`, label: `获得${cardFullName(c)}` })),
@@ -1003,19 +974,29 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     triggerGoude(state, general)
     triggerDaili(state, general)
 
-    // 自书（马良）①：其他角色的结束阶段结束时，将其本回合获得的牌置入弃牌堆
+    // 自书（马良）①：其他角色的结束阶段结束时，将「你」（马良）本回合获得的牌置入弃牌堆
+    // 主语是马良自己：以前这里读的是正在结束阶段的 general，等于替别人把他这回合摸的牌丢了
     for (const zsOwner of state.generals) {
         if (!zsOwner.alive || zsOwner === general || !hasSkillById(zsOwner, 'maliang_zishu')) continue
-        const zsGained = new Set(general.gainedCardIdsThisTurn ?? [])
-        let zsMoved = 0
-        for (const c of [...general.hand]) {
+        const zsGained = new Set(zsOwner.gainedCardIdsThisTurn ?? [])
+        if (zsGained.size === 0) continue
+        const zsMoved: string[] = []
+        for (const c of [...zsOwner.hand]) {
             if (!zsGained.has(c.id)) continue
-            general.hand.splice(general.hand.indexOf(c), 1)
+            zsOwner.hand.splice(zsOwner.hand.indexOf(c), 1)
             state.discard.push(c)
-            zsMoved++
+            zsMoved.push(c.id)
         }
-        if (zsMoved > 0) {
-            addLog(state, `【${getGeneralName(zsOwner)}】发动【自书】，将【${getGeneralName(general)}】本回合获得的${zsMoved}张牌置入弃牌堆`)
+        // 本回合获得后已经装上的牌同样是「本回合获得的牌」
+        for (const slot of Object.values(EquipSlot)) {
+            const zsEquip = zsOwner.equip[slot]
+            if (!zsEquip || !zsGained.has(zsEquip.id)) continue
+            if (expTakeAreaCard(state, zsOwner, zsEquip.id)) zsMoved.push(zsEquip.id)
+        }
+        if (zsMoved.length > 0) {
+            zsOwner.gainedCardIdsThisTurn = (zsOwner.gainedCardIdsThisTurn ?? [])
+                .filter(id => !zsMoved.includes(id))
+            addLog(state, `【${getGeneralName(zsOwner)}】发动【自书】，将本回合获得的${zsMoved.length}张牌置入弃牌堆`)
         }
     }
     // 诫厉（族钟繇）：结束阶段，观看一名角色牌名字数最大的手牌并与牌堆顶交换

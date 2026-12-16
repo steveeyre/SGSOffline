@@ -18,7 +18,7 @@ registerDamageAftershock('afterDamageSettled', 10, ({ state, target, armorBroken
         if (!yj.alive || yj === target) continue
         if (!hasSkill(yj, 'yujin_mou_xiayuan')) continue
         if (yj.hand.length < 2) continue
-        if (yj.xiayuanRound === state.roundState?.roundNumber) continue
+        if (yj.xiayuanRound === (state.roundSerial ?? 0)) continue
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(yj),

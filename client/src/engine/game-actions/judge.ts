@@ -735,7 +735,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caiwenji_jie_beige_pay', ((
     state.pendingResponseQueue.shift()
     const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
     if ('error' in removed) return removed
-    state.discard.push(removed)
+    // 移除函数自己已经把牌放进弃牌堆。这里再 push 一次会让「悲歌」每次弃牌都把
+    // 同一张牌塞进弃牌堆两份，洗牌后牌堆里出现重牌，进而变成「弃两张」询问付不出
+    // 的连锁故障（可复现：悲歌梅花 → 负载 [x, x] → 引擎拒 → 强制跳过）。
     addLog(state, `【${getGeneralName(general)}】【悲歌】弃置${cardFullName(removed)}`)
     applyBeigeSuitEffects(state, ctx, (ctx.caiwenji_jie_beige_suit as CardSuit) ?? CardSuit.NONE)
 }) as ResponseHandler)
@@ -754,7 +756,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'caiwenji_jie_beige_discard'
     for (const id of picked.ids) {
         const removed = removeCardFromHandOrEquip(state, general, id)
         if ('error' in removed) return removed
-        state.discard.push(removed)
+        // 同上：移除函数已入弃牌堆，这里只收集日志用的牌
         cards.push(removed)
     }
     addLog(state, `【${getGeneralName(general)}】因【悲歌】弃置${cards.length}张手牌`)

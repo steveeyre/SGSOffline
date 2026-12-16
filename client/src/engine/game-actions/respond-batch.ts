@@ -28,6 +28,7 @@ import { handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianE
 
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, IntentUseSkill, isSpireVariant } from 'sgsoffline-shared'
 
+import { noteTargetedCardRecord } from './target-registry'
 import { kongchengBlocksTarget } from '../target-predicates'
 
 interface TrickCaseArgs {
@@ -519,6 +520,8 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
     }
     // 谦雅要按“成为目标”的名义名单触发；藤甲/智迟只是令牌无效，不影响已成目标
     const qianyaTargets = others.slice()
+    // 咏怀（阮籍）：【万箭齐发】按名义目标记账
+    noteTargetedCardRecord(state, qianyaTargets, card)
 
     // 藤甲：万箭齐发（普通伤害）无效
     others = others.filter(t => {

@@ -955,6 +955,33 @@ console.log('[英魂]')
         check('模式B再要求目标弃X张', !!discardAsk && pendingCtx(discardAsk).discardCount === 2,
             discardAsk ? pendingCtx(discardAsk).discardCount : queue(s))
     }
+
+    // 界孙坚满血（X=0）也要问：「摸0弃1」与「摸1弃0」都得走通
+    const full = build(['sunjian_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 81)
+    const sjFull = full.generals[3]
+    sjFull.hp = sjFull.maxHp
+    full.deck = Array.from({ length: 12 }, (_, i) => card('yf' + i, BasicCardName.PEACH, CardSuit.CLUB, (i % 9) + 1))
+    runTurnStart(full)
+    const ask0 = full.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_YINGHUN_CHOOSE)
+    check('界孙坚满血也询问英魂（X=0）',
+        !!ask0 && pendingCtx(ask0).sunjian_yinghun_lostHp === 0, queue(full))
+    if (ask0) {
+        full.pendingResponseQueue = [ask0]
+        const mate = full.generals[1]
+        mate.hand = [card('yf-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+        handleRespond(full, HUMAN_PLAYER_ID, { action: 'modeB', targetIndex: 1 } as any)
+        check('X=0 走模式B：摸1张且不要求弃牌',
+            mate.hand.length === 2
+            && !full.pendingResponseQueue.some((p: any) => p.type === ResponseType.SKILL_YINGHUN_DISCARD),
+            `${mate.hand.length} / ${queue(full)}`)
+    }
+    // 标孙坚满血仍不询问（文本写着「若你已受伤」）
+    const normal = build(['sunjian', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 82)
+    const sjNormal = normal.generals[3]
+    sjNormal.hp = sjNormal.maxHp
+    runTurnStart(normal)
+    check('标孙坚满血不询问英魂',
+        !normal.pendingResponseQueue.some((p: any) => p.type === ResponseType.SKILL_YINGHUN_CHOOSE), queue(normal))
 }
 
 console.log('[武烈的“烈”]')

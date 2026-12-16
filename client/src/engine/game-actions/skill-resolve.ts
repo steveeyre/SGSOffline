@@ -737,6 +737,14 @@ export function runZhanghuaJianhe(
     const cardIds = data.cardIds ?? []
 
     if (!hasSkill(general, 'zhanghua_jianhe')) return { error: '你没有此技能' }
+    if (state.turnPhase !== TurnPhase.ACTION) return { error: '现在不是出牌阶段' }
+    // 文本是「出牌阶段每名角色限一次」：名单按阶段键重置，否则一次发动会永久封锁该角色
+    // （殿军/贵相/观微造出的额外出牌阶段也算新的一个阶段）
+    const jianhePhase = currentPhaseKey(state)
+    if (general.jianhePhaseKey !== jianhePhase) {
+        general.jianhePhaseKey = jianhePhase
+        general.jianheTargetsPhase = []
+    }
     const cards = cardIds
         .map(id => general.hand.find(c => c.id === id))
         .filter((c): c is Card => !!c)
@@ -1087,7 +1095,7 @@ export function runGaolanJungong(
     data: IntentUseSkill,
 ): { error: string } | void {
     const jgBlocked = skillBlockedReason(general, 'gaolan_jungong', {
-        turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
+        turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     })
     if (jgBlocked) return { error: jgBlocked }
     // 没有合法的【杀】目标时不发动，避免先付代价、再选不到目标
@@ -1161,7 +1169,7 @@ export function runZhangliaoShanZhengbing(
     if (!id) return { error: '需要重铸一张手牌' }
     const removed = removeCardFromHandOrEquip(state, general, id)
     if ('error' in removed) return removed
-    state.discard.push(removed)
+    // 重铸：移除函数已把这张牌放进弃牌堆，重复 push 会让牌堆里出现重牌
     general.zhengbinCount = (general.zhengbinCount ?? 0) + 1
     const drawn = drawForGeneral(state, general, 1)
     general.hand.push(...drawn)
@@ -2003,7 +2011,7 @@ export function resolveBaozu(
 /**
  * 承启可转化出的牌名：基本牌（除【闪】）与普通锦囊。
  * 【无懈可击】没有主动使用时机（只能在无懈窗口响应），保留在名单外；
- * 【借刀杀人】需要「持武器者 + 被要求出杀者」两名目标，走两步选目标；
+ * 【借刀】需要「持武器者 + 被要求出杀者」两名目标，走两步选目标；
  * 【铁索连环】按 1 名目标横置/重置，与普通单目标结算一致。
  */
 export const CHENGQI_NAMES: string[] = [
@@ -2055,7 +2063,7 @@ export function performChengqiUse(
         }
         addLog(state, `【${getGeneralName(owner)}】【承启】视为使用【酒】，本回合下一张【杀】伤害+1`)
     } else {
-        // 借刀杀人：先持有武器者、后被杀目标，两个都选定才能结算
+        // 借刀：先持有武器者、后被杀目标，两个都选定才能结算
         if (name === TrickCardName.BORROW_SWORD && victimIdx === undefined) {
             const holder = state.generals[targetIdx]
             if (!holder?.alive || !holder.equip.weapon) {

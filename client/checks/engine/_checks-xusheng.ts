@@ -1,14 +1,14 @@
 /**
- * 徐盛 · 疑城 / 破军。
+ * 徐盛 · 破军（2026-12-14 改版：疑城已删，破军改为「出牌阶段限一次」主动技）。
  *
- * 覆盖：定义与池成员；疑城对「己方角色被敌方【杀】指定」的判定、摸一张 + 弃一张、
- * 弃到装备牌时改为装备之；破军把目标至多体力值张牌置于其武将牌上、回合结束归还。
+ * 覆盖：定义与池成员；主动技在出牌阶段排上选目标；至多 X 张（X 为目标体力值）置于**徐盛自己**的武将牌上；
+ * 被置的牌**不进弃牌堆**（不是弃置）；回合结束按 X 交给目标、剩余归徐盛；出牌阶段限一次；非出牌阶段被拒。
  */
-import { BasicCardName, CardCategory, CardSuit, EquipSlot, ResponseType } from 'sgsoffline-shared'
-import { handleRespond } from '../../src/engine/game-actions'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, TurnPhase } from 'sgsoffline-shared'
+import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
-import { maybeXushengPojun, maybeXushengYicheng, returnPojunCards } from '../../src/engine/game-actions/xusheng-skills'
-import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
+import { returnPojunCards } from '../../src/engine/game-actions/xusheng-skills'
+import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
 
 const dodge = (id: string, suit: CardSuit = CardSuit.CLUB, value = 2) =>
     card(id, BasicCardName.DODGE, suit, value)
@@ -17,82 +17,104 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 9) =>
 const weapon = (id: string) => card(id, 'qinggang_sword', CardSuit.SPADE, 6,
     CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON })
 
-/** 以当前队首询问的响应者身份作答 */
-function respondHead(s: any, data: any): void {
-    const head = s.pendingResponseQueue[0]
-    if (!head) return
-    handleRespond(s, s.generals[head.targetGeneralIndex].playerId, data)
-}
-
-// build(humanIds, aiIds)：generals[0..2] 是第二个参数（敌方），[3..5] 是第一个参数（己方）
+/** 徐盛在 generals[3]（human 侧第一个），出牌阶段由他行动 */
 const setup = (seed: number) => {
-    const s = build(['sunquan', 'huatuo', 'guojia'], ['caocao', 'zhenji', 'xusheng'], seed)
-    return { s, xs: s.generals[2], friend: s.generals[0], enemy: s.generals[3] }
+    const s = build(['xusheng', 'huatuo', 'sunquan'], ['caocao', 'zhenji', 'guojia'], seed)
+    s.pendingResponseQueue = []
+    s.turnSerial = 7
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    const xs = s.generals[3]
+    return { s, xs, foe: s.generals[0] }
 }
 
 // ── ①：定义与池成员 ────────────────────────────────────────
 {
     const def = getGeneralById('xusheng')!
     check('徐盛：体力上限4、势力吴', def?.maxHp === 4 && def?.kingdom === 'wu', `${def?.maxHp}/${def?.kingdom}`)
-    check('徐盛：两个技能', def?.skills.map(s => s.id).join(',') === 'xusheng_yicheng,xusheng_pojun',
-        def?.skills.map(s => s.id))
+    check('徐盛：只剩一个技能【破军】（疑城已删）',
+        def?.skills.map(s => s.id).join(',') === 'xusheng_pojun', def?.skills.map(s => s.id))
+    const text = def?.skills[0]?.description ?? ''
+    check('徐盛：破军文本为「出牌阶段限一次……你的武将牌上……交给该角色X张」',
+        text.includes('出牌阶段限一次') && text.includes('你的武将牌上')
+        && text.includes('你交给该角色X张') && text.includes('获得剩余的'), text)
     check('徐盛在乱斗池', BRAWL_POOL_IDS.includes('xusheng'))
 }
 
-// ── ②：疑城（己方角色被敌方【杀】指定）────────────────────
+// ── ②：破军是出牌阶段的主动技 ─────────────────────────────
 {
-    const { s, friend, enemy } = setup(9101)
-    s.turnSerial = 3
-    s.deck = Array.from({ length: 6 }, (_, i) => dodge(`yc-d${i}`, CardSuit.HEART, (i % 9) + 1))
-    friend.hand = [dodge('yc-a'), dodge('yc-b')]
+    const { s, xs, foe } = setup(9201)
+    foe.hp = 2
+    foe.hand = [dodge('pj-1'), slash('pj-2'), dodge('pj-3')]
+    foe.equip[EquipSlot.WEAPON] = weapon('pj-w')
+    const use = handleUseSkill(s, xs.playerId, { skillId: 'xusheng_pojun', cardIds: [], targetIndices: [] } as any)
+    check('破军：出牌阶段发动后排上选目标', !use && !!findPending(s, 'xusheng_pojun_target'), use)
+
     const discardBefore = s.discard.length
-    maybeXushengYicheng(s, enemy, friend, slash('yc-slash'))
-    check('疑城：己方角色被敌方【杀】指定时询问', !!findPending(s, 'xusheng_yicheng'), queue(s))
-    respondHead(s, { action: 'confirm' })
-    check('疑城：摸一张再弃一张，手牌数不变', friend.hand.length === 2, friend.hand.length)
-    check('疑城：确实弃置了一张手牌', s.discard.length === discardBefore + 1, s.discard.length)
-}
-{
-    // 弃到装备牌 → 改为装备之
-    const { s, friend, enemy } = setup(9102)
-    s.turnSerial = 4
-    s.deck = [dodge('yc2-d', CardSuit.HEART, 3)]
-    friend.hand = [weapon('yc2-w')]
-    maybeXushengYicheng(s, enemy, friend, slash('yc2-slash'))
-    respondHead(s, { action: 'confirm' })
-    check('疑城：弃置到装备牌时改为装备之', friend.equip[EquipSlot.WEAPON]?.id === 'yc2-w',
-        friend.equip[EquipSlot.WEAPON]?.id)
-}
-{
-    // 同阵营角色互相用【杀】时不触发（必须「敌方角色使用」）
-    const { s } = setup(9103)
-    const user = s.generals[1]
-    const target = s.generals[0]
-    target.hand = [dodge('yc3-a')]
-    maybeXushengYicheng(s, user, target, slash('yc3-slash'))
-    check('疑城：同阵营的【杀】不询问', !findPending(s, 'xusheng_yicheng'), queue(s))
-}
+    const handBefore = foe.hand.length
+    handleRespond(s, xs.playerId, { targetIndex: 0 } as any)
+    const jun = xs.pojunCards ?? []
+    check('破军：至多 X 张（X=目标体力值）被置于徐盛自己的武将牌上', jun.length === 2, jun.map(c => c.id))
+    check('破军：优先拿走目标的装备', jun.some(c => c.id === 'pj-w') && foe.equip[EquipSlot.WEAPON] === undefined,
+        jun.map(c => c.id))
+    check('破军：目标区域里少了两张牌', foe.hand.length === handBefore - 1 && foe.equip[EquipSlot.WEAPON] === undefined,
+        foe.hand.length)
+    check('破军：置上武将牌的牌不进弃牌堆（不是弃置）', s.discard.length === discardBefore, s.discard.length)
+    check('破军：记下了归还目标与归还张数', xs.pojunGiveIndex === 0 && xs.pojunGiveCount === 2,
+        `${xs.pojunGiveIndex}/${xs.pojunGiveCount}`)
 
-// ── ③：破军（置牌上武将牌，回合结束归还）──────────────────
-{
-    const { s, xs } = setup(9104)
-    const target = s.generals[3]
-    s.turnSerial = 5
-    target.hp = 2
-    target.hand = [dodge('pj-1'), dodge('pj-2'), slash('pj-3')]
-    target.equip[EquipSlot.WEAPON] = weapon('pj-w')
-    maybeXushengPojun(s, xs, target, slash('pj-slash'))
-    check('破军：使用【杀】指定目标后询问', !!findPending(s, 'xusheng_pojun'), queue(s))
-    respondHead(s, { action: 'confirm' })
-    check('破军：至多体力值张牌被置于武将牌上', (target.pojunCards ?? []).length === 2,
-        (target.pojunCards ?? []).length)
-    check('破军：被置的牌离开原区域',
-        (target.pojunCards ?? []).some(c => c.id === 'pj-w') && target.equip[EquipSlot.WEAPON] === undefined,
-        target.pojunCards?.map(c => c.id))
+    // 回合结束：交给目标 X 张（取不满 X 时交还全部，「军」清空）
+    xs.hand = []
     returnPojunCards(s)
-    check('破军：回合结束归还武将牌上的牌',
-        (target.pojunCards ?? []).length === 0 && target.hand.some(c => c.id === 'pj-w'),
-        target.hand.map(c => c.id))
+    check('破军：回合结束交还目标 2 张「军」', foe.hand.length === handBefore + 1, foe.hand.length)
+    check('破军：交还后徐盛的武将牌上没有「军」', (xs.pojunCards ?? []).length === 0,
+        (xs.pojunCards ?? []).length)
+    check('破军：交还的正是被置走的装备', foe.hand.some(c => c.id === 'pj-w'), foe.hand.map(c => c.id))
+}
+{
+    // 目标区域里的牌少于 X 时：取多少交还多少（X 按目标体力值，交还数取 min(X, 军数)）
+    const { s, xs, foe } = setup(9204)
+    foe.hp = 4
+    foe.hand = [dodge('pq-1')]
+    handleUseSkill(s, xs.playerId, { skillId: 'xusheng_pojun', cardIds: [], targetIndices: [] } as any)
+    handleRespond(s, xs.playerId, { targetIndex: 0 } as any)
+    check('破军：目标牌不足 X 时只取走现有的牌', (xs.pojunCards ?? []).length === 1, (xs.pojunCards ?? []).length
+        + '/' + xs.pojunGiveCount)
+    xs.hand = []
+    returnPojunCards(s)
+    check('破军：取不满 X 时把「军」全部交还（徐盛不留牌）',
+        foe.hand.length === 1 && xs.hand.length === 0 && (xs.pojunCards ?? []).length === 0,
+        `${foe.hand.length}/${xs.hand.length}`)
 }
 
-finishChecks('徐盛·疑城/破军')
+// ── ③：出牌阶段限一次 / 非出牌阶段不可用 ───────────────────
+{
+    const { s, xs, foe } = setup(9202)
+    foe.hp = 3
+    foe.hand = [dodge('pv-1'), dodge('pv-2'), dodge('pv-3')]
+    handleUseSkill(s, xs.playerId, { skillId: 'xusheng_pojun', cardIds: [], targetIndices: [] } as any)
+    handleRespond(s, xs.playerId, { targetIndex: 0 } as any)
+    const again = handleUseSkill(s, xs.playerId, { skillId: 'xusheng_pojun', cardIds: [], targetIndices: [] } as any)
+    check('破军：同一出牌阶段第二次发动被拒', !!again && !!again.error, again)
+
+    s.turnPhase = TurnPhase.DRAW
+    s.generals[3].pojunPhaseKey = undefined
+    const wrongPhase = handleUseSkill(s, xs.playerId, { skillId: 'xusheng_pojun', cardIds: [], targetIndices: [] } as any)
+    check('破军：非出牌阶段发动被拒', !!wrongPhase && !!wrongPhase.error, wrongPhase)
+}
+
+// ── ④：场上无人有牌时不可发动 ─────────────────────────────
+{
+    const { s, xs } = setup(9203)
+    for (const g of s.generals) {
+        if (g === xs) continue
+        g.hand = []
+        for (const slot of Object.values(EquipSlot)) g.equip[slot] = undefined
+        g.judgeZone = []
+    }
+    const none = handleUseSkill(s, xs.playerId, { skillId: 'xusheng_pojun', cardIds: [], targetIndices: [] } as any)
+    check('破军：没有可置牌的角色时拒绝且不占用次数',
+        !!none && !!none.error && !xs.pojunPhaseKey, `${none} / ${xs.pojunPhaseKey}`)
+}
+
+finishChecks('徐盛·破军（改版）')

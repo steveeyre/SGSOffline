@@ -13,10 +13,9 @@ import { getGeneralById, getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { hasSkill, indexOfGeneral } from './base'
+import { detachCardFromHandOrEquip, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathAskHook } from './dying-hooks'
-import { removeCardFromHandOrEquip } from './damage'
 
 registerDeathAskHook(20, (state, dead) => {
     const deadName = getGeneralName(dead)
@@ -88,7 +87,8 @@ const confirmCaoshuangShanzhuan: ResponseHandler = (state, general, pending, dat
     ]
     if (pool.length === 0) return
     const card = pool[randomInt(pool.length)]
-    const removed = removeCardFromHandOrEquip(state, target, card.id)
+    // 置入判定区是「移动」不是「弃置」：用 detach 避免同 id 同时留在弃牌堆（card-zone-duplicate）
+    const removed = detachCardFromHandOrEquip(state, target, card.id)
     if ('error' in removed) return
     const red = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
     target.judgeZone.push({

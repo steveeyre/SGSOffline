@@ -436,7 +436,8 @@
     {
         "entry": "checks/engine/_checks-wutugu.ts",
         "note": "乱斗池第十一批：燃殇/悍勇（兀突骨）、巧对/推诚（谋黄权）、清绝/萦香/蹈节（族荀莳）"
-    },    {
+    },
+    {
         "entry": "checks/engine/_checks-zhongyan-zu.ts",
         "note": "乱斗池第十二批：蛮王/叛侵（孟获）、观骨/啸咏/保族（族钟琰）、笔心/洗墨/飞白（张芝）"
     },
@@ -639,7 +640,413 @@
     {
         "entry": "checks/engine/_checks-skills-19.ts",
         "note": "条款补断（第五批）：偏宠的每回合一次与每阶段结束、谦雅交出张数与体力值、慨公三种花色、乘变点数加成封顶"
+    },
+    {
+        "entry": "checks/engine/_checks-zero-assert.ts",
+        "note": "零断言技能清零：逐技能走到询问点，再断言结算结果（替身/自立/平寇/奋励/千驹/励战/资援/设变/正朔/伏间）"
+    },
+    {
+        "entry": "checks/engine/_checks-phase-limit-95.ts",
+        "note": "出牌阶段限次·逐技能细化：原 95 条 engine 档条款各自的文本档闸门断言（上限口径一致 / 满额被拒 / 换出牌阶段重新计数）"
+    },
+    {
+        "entry": "checks/engine/_checks-attack-range.ts",
+        "note": "六龙骖驾惰性化后的距离正确性（S5 第二批的守卫）。"
+    },
+    {
+        "entry": "checks/engine/_checks-caozhen.ts",
+        "note": "曹真 · 镇敌 / 明伐（第二十五批，2026-12-14）。"
+    },
+    {
+        "entry": "checks/engine/_checks-chengliu-zunjian.ts",
+        "note": "S3 第二批：闪王濬【乘流】与星诸葛瑾【尊谏】。"
+    },
+    {
+        "entry": "checks/engine/_checks-dongzhao.ts",
+        "note": "董昭 · 妙略 / 迎驾 + 衍生牌【瞒天过海】（第三十批，2026-12-15）。"
+    },
+    {
+        "entry": "checks/engine/_checks-guanlu.ts",
+        "note": "管辂 · 稽疑 / 观象（第三十一批，2026-12-15）。"
+    },
+    {
+        "entry": "checks/engine/_checks-dengai-sp.ts",
+        "note": "SP邓艾 · 军屯（第三十二批，2026-12-16）。"
+    },
+    {
+        "entry": "checks/engine/_checks-liuyao.ts",
+        "note": "刘繇 · 野破 / 狭局（第三十三批，2026-12-16）。"
+    },
+    {
+        "entry": "checks/engine/_checks-ruanji.ts",
+        "note": "阮籍 · 同醉 / 咏怀（第三十四批，2026-12-16）。"
+    },
+    {
+        "entry": "checks/engine/_checks-liuqi.ts",
+        "note": "刘琦 · 问计 / 屯江（第二十七批，2026-12-14）。"
+    },
+    {
+        "entry": "checks/engine/_checks-nigu.ts",
+        "note": "逆固（势孙綝）：「令攻击范围内的所有角色同时选择是否交给你一张牌」——"
+    },
+    {
+        "entry": "checks/engine/_checks-otherwise.ts",
+        "note": "「否则」分支：文本里「若…则 A，否则 B」的技能，真正容易漏的是 B 这条路——"
+    },
+    {
+        "entry": "checks/engine/_checks-peixiu-juezhi.ts",
+        "note": "裴秀【爵制】的报价与交牌口径（S3 覆盖率收口第一条）。"
+    },
+    {
+        "entry": "checks/engine/_checks-pick-duplicate.ts",
+        "note": "选牌询问的「张数必须付得出」守卫（负载被拒的一类）。"
+    },
+    {
+        "entry": "checks/engine/_checks-round-basis.ts",
+        "note": "轮次记账常驻：`state.roundSerial` 必须由引擎自己在「每名存活角色各行动一次」后 +1。"
+    },
+    {
+        "entry": "checks/engine/_checks-selfplay-repro.ts",
+        "note": "自对弈可复现性门禁（S5 的踏脚石）。"
+    },
+    {
+        "entry": "checks/engine/_checks-skill-cache.ts",
+        "note": "技能判定缓存的正确性（S5 性能批的守卫）。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-20.ts",
+        "note": "条款补断（第六批 · 收尾）：独断 / 别君 / 应援 / 明策 / 萦香 的「次数」条款。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-21.ts",
+        "note": "口径隔离：萦香补发的「清绝」与清绝本体的限次是**两套独立字段**。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-22.ts",
+        "note": "条款补断（第七批）：雄进 / 十计 —— 「同一技能里两套周期键」的隔离。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-23.ts",
+        "note": "条款补断（第八批 · N 的第一批）：SP吕蒙【博图】、势陈群【定品】。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-24.ts",
+        "note": "引擎档的总闸门：「出牌阶段限 N 次」按**出牌阶段实例**计数，不按回合计数。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-25.ts",
+        "note": "条款补断（第九批 · N 的第二批）：邓芝【修好】、界全琮【邀名】、夏侯惇-竞【清俭】、闪朱儁【拒降】。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-26.ts",
+        "note": "常驻检查第十批：拒绝路径不能改状态。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-27.ts",
+        "note": "条款补断（第十批 · N 的第三批）：谋关羽【威临】、界刘封【侵凌】。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-28.ts",
+        "note": "条款补断（第十一批 · N 的第四批）：SP钟繇【活墨】、朱绩【竭逐】。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-29.ts",
+        "note": "条款补断（第十二批 · 触发型）：族陆景【绝围】。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-30.ts",
+        "note": "条款补断（第十三批 · 触发型）：刘衿刘佩【纠思】、星诸葛瑾【弘雅】。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-31.ts",
+        "note": "条款补断（第十四批 · 触发/主动型）：谋孟获【再砺】、阮瑀【妙弦】。"
+    },
+    {
+        "entry": "checks/engine/_checks-skills-32.ts",
+        "note": "条款补断（第十五批）：周处【义烈】、势田丰【死谏】、谋大乔【流离】。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional.ts",
+        "note": "「可选」维度的运行时断言（F-468）。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-2.ts",
+        "note": "「可选」维度补强第二批（F-506）：困奋 / 秘计 / 整辎 / 遗礼 / 迎驾 / 送丧 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-3.ts",
+        "note": "「可选」维度补强第三批（F-507）：限定技 武烈 / 命定 / ☆辅汉 / 劝封 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-4.ts",
+        "note": "「可选」维度补强第四批（F-508）：闭月 / 进趋 / 洛神 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-5.ts",
+        "note": "「可选」维度补强第五批（F-509）：铁骑 / 雷击 / 补益 / 连营 / 进趋（界） 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-6.ts",
+        "note": "「可选」维度补强第六批（F-512）：放逐（界） / 落英（界） / 樵拾 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-7.ts",
+        "note": "「可选」维度补强第七批（F-513）：鞬出 / 谋铁骑 / 恢拓 / 烈弓 / 解围 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-8.ts",
+        "note": "「可选」维度补强第八批（F-514）：倾袭（界曹休）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-9.ts",
+        "note": "「可选」维度补强第九批（F-515）：精策 / 托孤 / 雅俊 / 笔伐 / 骁果 / 诈夺 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-10.ts",
+        "note": "「可选」维度补强第十批（F-516）：弘德 / 窃听 / 精舟 / 法恩 / 屯田 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-11.ts",
+        "note": "「可选」维度补强第十一批（F-517）：领戍 / 龙吟（界关平）/ 渐营 / 典财（吕范）/ 恃才 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-12.ts",
+        "note": "「可选」维度补强第十二批（F-518）：生息 / 守成 / 博图 / 断津 / 调度 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-13.ts",
+        "note": "「可选」维度补强第十三批（F-519）：眩惑（界法正）/ 焚心 / 润微 / 节钺（谋于禁）/ 射却 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-14.ts",
+        "note": "「可选」维度补强第十四批（F-520）：慨公 / 推锋（界李通）/ 带砺 / 独断（谋鲁肃）/ 苟得 点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-15.ts",
+        "note": "「可选」维度补强第十五批（F-521）：刚烈（谋夏侯惇）/ 清俭 / 狭援（谋于禁）/ 诫厉（族钟繇）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-16.ts",
+        "note": "「可选」维度补强第十六批（F-522）：冲阵（SP赵云）/ 拒战（阳，严颜）/ 援资（卫兹）/ 穆穆（孙鲁育）/ 放逐（神司马懿）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-17.ts",
+        "note": "「可选」维度补强第十七批（F-523）：权计（界钟会）/ 烈节（卫兹）/ 岸然（族王沈）/ 奇制（界王基）/ 烈誓（族荀采）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-18.ts",
+        "note": "「可选」维度补强第十八批（F-524）：率俭（王元姬）/ 备战（审配）/ 诛害（界徐庶）/ 刚烈（界夏侯惇）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-19.ts",
+        "note": "「可选」维度补强第十九批（F-525）：切谏（屈晃）/ 却敌（文鸯）/ 去惑（族杨修）/ 双雄（界颜良文丑）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-20.ts",
+        "note": "「可选」维度补强第二十批（F-526）：从风（SP陆逊）/ 引兵（祖茂）/ 裸衣（界许褚）/ 评荐（许劭）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-21.ts",
+        "note": "「可选」维度补强第二十一批（F-527）：佯北（曹仁）/ 营图（陈珪）/ 荡尘（星丁奉）/ 奋威（神甘宁）/ 顽抗（谋淳于琼）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-22.ts",
+        "note": "「可选」维度补强第二十二批（F-528）：秘会（SP貂蝉，含修复其无拒绝路径）/ 谏计（黄权）/ 馈珠（李肃）/ 乘变（SP刘备）/ 武圣（SP关羽）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-23.ts",
+        "note": "「可选」维度补强第二十三批（F-529）：替身（界张飞）/ 登锋（谋张辽）/ 请君（吕伯奢）/ 竭战（界赵云）/ 良助（SP孙尚香）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-24.ts",
+        "note": "「可选」维度补强第二十四批（F-530）：匡弼（界孙登）/ 周旋（SP张郃）/ 固政（界张昭张纮）/ 制蛮（界马谡）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-25.ts",
+        "note": "「可选」维度补强第二十五批（F-532）：苦渡（族杨众）/ 十计（周不疑）/ 连环（谋庞统）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-26.ts",
+        "note": "「可选」维度补强第二十六批（F-533）：清忠（鲁芝）/ 旋风（凌统）/ 离叛（SP许攸）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-27.ts",
+        "note": "「可选」维度补强第二十七批（F-534）：和衷（费祎）/ 决讨（曹髦）/ 潜龙（曹髦）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-28.ts",
+        "note": "「可选」维度补强第二十八批（F-535）：泽烈（卢毓族）/ 承诏（董承）/ 别君（李婉）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-29.ts",
+        "note": "「可选」维度补强第二十九批（F-536）：天命（刘协）/ 罪论（诸葛瞻）/ 法恩（陈群十）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-30.ts",
+        "note": "「可选」维度补强第三十批（F-537）：擅专（曹爽）/ 烈刃（界祝融）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-31.ts",
+        "note": "「可选」维度补强第三十一批（F-538）：再起（界孟获）/ 谋溃（伏完）/ 谋溃（界伏完）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-32.ts",
+        "note": "「可选」维度补强第三十二批（F-539）：诱进（谋陆逊）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-33.ts",
+        "note": "「可选」维度补强第三十三批（F-540）：款塞（牵招）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-34.ts",
+        "note": "「可选」维度补强第三十四批（F-541）：称象（界曹冲）/ 利驭（界吕布）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-35.ts",
+        "note": "「可选」维度补强第三十五批（F-542）：御策（满宠）补放弃路径并验点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-36.ts",
+        "note": "「可选」维度补强第三十六批（F-543）：陈情（SP蔡文姬）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-37.ts",
+        "note": "「可选」维度补强第三十七批（F-544）：行殇（界曹丕）/ 完杀（神司马懿）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-38.ts",
+        "note": "「可选」维度补强第三十八批（F-545）：恂恂（李典）/ 强识（界张松）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-39.ts",
+        "note": "「可选」维度补强第三十九批（F-546）：诱敌（周鲂）/ 诫训（薛综）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-40.ts",
+        "note": "「可选」维度补强第四十批（F-547）：谦逊（界陆逊）/ 陷嗣（刘封）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-41.ts",
+        "note": "「可选」维度补强第四十一批（F-548）：筑围（陆抗）/ 奇制（王基）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-42.ts",
+        "note": "「可选」维度补强第四十二批（F-549）：默识（SP蔡文姬）/ 窃听（界蔡夫人）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-43.ts",
+        "note": "「可选」维度补强第四十三批（F-550）：星卜（谯周）/ 惴恐（界伏皇后）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-44.ts",
+        "note": "「可选」维度补强第四十四批（F-551）：急攻（界郭图逢纪）/ 猝袭（神张辽）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-45.ts",
+        "note": "「可选」维度补强第四十五批（F-552）：镇骨（郝昭）/ 屯储（李丰）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-46.ts",
+        "note": "「可选」维度补强第四十六批（F-553）：弘援（诸葛瑾）/ 拒战（界严颜）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-47.ts",
+        "note": "「可选」维度补强第四十七批（F-554）：献图（界张松）/ 奋激（周泰）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-48.ts",
+        "note": "「可选」维度补强第四十八批（F-555）：追命（闪马超）/ 整论（陆绩）点不发动后的副作用。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-49.ts",
+        "note": "「可选」维度补强第四十九批（F-556）：燃己 / 利驭 / 潜袭 / 守御 / 锦帆 / 叛侵 / 藏拙 点不发动后的副作用（含修复守御 decline 仍弃牌并令牌无效的真 bug）。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-optional-50.ts",
+        "note": "「可选」维度补强第五十批（F-557）：21 个主动/转化类技能不发动时不被系统代发、不消耗次数/限定技、状态不变、无残留询问。"
+    },
+    {
+        "entry": "checks/engine/_checks-taunt-profile.ts",
+        "note": "嘲讽向量的静态档案（S5 第三批的守卫）。"
+    },
+    {
+        "entry": "checks/engine/_checks-tianfeng.ts",
+        "note": "田丰 · 刚谏 / 瑰杰（第二十四批，2026-12-14）。"
+    },
+    {
+        "entry": "checks/engine/_checks-weiyan-shi.ts",
+        "note": "势魏延 · 壮誓 / 饮战 / 孤厉（第二十八批，2026-12-14）。"
+    },
+    {
+        "entry": "checks/engine/_checks-wuyi.ts",
+        "note": "吴懿 · 识变 / 庇部（第二十九批，2026-12-14）。"
+    },
+    {
+        "entry": "checks/engine/_checks-yujin-sp.ts",
+        "note": "SP 于禁 · 厉行 / 贪生（第二十六批，2026-12-14）。"
+    },
+    {
+        "entry": "checks/repo/_assert-setup-check.ts",
+        "note": "次数类断言「可信度」常驻检查。"
+    },
+    {
+        "entry": "checks/repo/_orphan-ask-check.ts",
+        "note": "断链常驻：每个弹出的询问都必须有结算。"
+    },
+    {
+        "entry": "checks/repo/_round-basis-check.ts",
+        "note": "轮次口径常驻：技能状态里的「每轮」只能用 `state.roundSerial`，不能用 `roundState.rou"
+    },
+    {
+        "entry": "checks/repo/_skill-beishui-check.ts",
+        "note": "背水覆盖常驻检查：文本里写了「背水：」的技能，条款表里必须有对应的「选项」条款。"
+    },
+    {
+        "entry": "checks/repo/_skill-dualkey-check.ts",
+        "note": "「同一技能内同时存在回合键与轮键」的常驻清单。"
+    },
+    {
+        "entry": "checks/repo/_skill-offer-impl-check.ts",
+        "note": "报价 ↔ 接受 对账常驻检查：AI 会点的每一个技能，都必须真的存在、真的能结算。"
+    },
+    {
+        "entry": "checks/repo/_skill-otherwise-check.ts",
+        "note": "「否则分支」覆盖常驻检查：文本里写了「否则」的技能，条款表里必须有对应条款。"
+    },
+    {
+        "entry": "checks/repo/_skill-polarity-check.ts",
+        "note": "极性常驻检查：文本写的「可以 / 锁定」，和实现给的询问选项，必须是同一个极性。"
+    },
+    {
+        "entry": "checks/repo/_skill-optional-check.ts",
+        "note": "「可选」维度缺口常驻检查：文本写「你可以」且有确认询问的技能，要有 kind=可选 条款或登记在基线。"
+    },
+    {
+        "entry": "checks/repo/_skill-yesno-check.ts",
+        "note": "「是否型询问」覆盖常驻检查：文本里写了「选择是否…」的技能，条款表里必须有对应条款。"
+    },
+    {
+        "entry": "checks/engine/_checks-spec-limit-1.ts",
+        "note": "限次条款断言·第一批：成略（出牌阶段限一次，多个出牌阶段独立计数）。"
+    },
+    {
+        "entry": "checks/engine/_checks-decline-snapshot.ts",
+        "note": "通用 decline 零副作用快照 diff 检查器自检 + 守御真实上下文回归。"
+    },
+    {
+        "entry": "checks/repo/_skill-smoke-check.ts",
+        "note": "「技能触发 smoke 表」常驻检查：每个技能需有 skill_id 字面量触发 + 含技能名的 check 断言，未覆盖进只减不增基线。"
+    },
+    {
+        "entry": "checks/engine/_checks-invariants.ts",
+        "note": "运行时 invariant 监控自检：牌区重复/体力越界/询问越界/锁定技缺 mandatory/子询问不误报/开关与错误信息。"
+    },
+    {
+        "entry": "checks/engine/_checks-invariant-replay.ts",
+        "note": "由 scripts/invariant-to-check.mjs 从 failing.jsonl 生成的最小 invariant 回放（5 条：擅专/遁迹/灭计牌区重复、蹈节/夺锐缺 mandatory）。"
+    },
+    {
+        "entry": "checks/repo/_skill-text-lock-check.ts",
+        "note": "P4 技能文本锁：generals.ts 技能名/描述哈希必须与 skill-text-baseline.json 一致；改文本先同步条款表再 --accept=<ids>。"
     }
 ]
-
-

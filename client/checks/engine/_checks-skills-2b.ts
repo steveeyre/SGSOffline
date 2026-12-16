@@ -1066,6 +1066,8 @@ console.log('[乱斗扩充：SP张郃 / 族荀攸]')
     negateWindowTimeout(s)
     const djAsk = findPending(s, 'xunyou_zu_daojie')
     check('蹈节在使用非伤害普通锦囊后询问', !!djAsk, queue(s))
+    check('蹈节：锁定技询问带 mandatory: true（界面不渲染「放弃」）',
+        pendingCtx(djAsk).mandatory === true, JSON.stringify(pendingCtx(djAsk).mandatory))
     if (djAsk) {
         s.pendingResponseQueue = [djAsk]
         const djHp = xy.hp

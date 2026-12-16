@@ -25,7 +25,7 @@ import { noteSurplusDiscard, surplusKindOf } from './public-events'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { pendingCtx } from './pending-context'
 import { getGeneralName } from './generals'
-import { discardCardsOf, recoverHp } from './game-actions/base'
+import { discardCardsOf, recoverHp, currentPhaseKey } from './game-actions/base'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
 import { maybeGuixiang } from './turn-judge-phase'
 import { maybeKuangbiEnd, maybeZhurongMouYalian } from './game-actions/wangyun-zu-skills'
@@ -716,8 +716,10 @@ export function handleDiscard(
         for (const gz of state.generals) {
             if (!gz.alive || gz === general) continue
             if (!hasSkillById(gz, 'zhangzhao_guzheng')) continue
-            if (gz.skillsUsedThisTurn.includes('zhangzhao_guzheng')) continue
-            gz.skillsUsedThisTurn.push('zhangzhao_guzheng')
+            // 文本是「每阶段限一次」：用阶段键记，额外出牌阶段 / 下一个弃牌阶段都能再来一次
+            const gzPhase = currentPhaseKey(state)
+            if (gz.guzhengPhaseKey === gzPhase) continue
+            gz.guzhengPhaseKey = gzPhase
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(gz),

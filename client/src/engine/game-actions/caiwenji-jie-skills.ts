@@ -162,6 +162,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DUANCHANG_OPTION, (st
         targetGeneralIndex: killerIdx,
         context: {
             skillId: DUANCHANG, skillName: '断肠',
+            mandatory: true,
             description: `【${getGeneralName(general)}】的【断肠】：选择失去一个武将技能`,
             options: skillOptions,
         },

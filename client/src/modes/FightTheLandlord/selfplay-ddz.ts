@@ -2,6 +2,7 @@ import { GamePhase, GameState } from 'sgsoffline-shared'
 import { runSelfPlayLoop, type SelfPlayDecision, type SelfPlayLoopResult } from '../../engine/selfplay-loop'
 import { aiLandlordDraft } from './landlord-draft'
 import { createLandlordMatch, landlordPickGeneral, type LandlordSide } from './landlord-match'
+import type { GeneralPoolVersion } from '../../engine/generals'
 
 export interface DdzSelfPlayResult extends SelfPlayLoopResult {
     side: LandlordSide
@@ -12,7 +13,10 @@ export type DdzSelfPlayTrace = SelfPlayDecision
 export interface DdzSelfPlayOptions {
     maxSteps?: number
     oddityMode?: boolean
+    poolVersion?: GeneralPoolVersion
     onDecision?: (trace: DdzSelfPlayTrace) => void
+    /** 决策前快照：离线秩审计使用，不影响对局推进。 */
+    onSnapshot?: (state: GameState) => void
 }
 
 /** 让人类席位也按 AI 的思路选将，使自对弈能完整跑完 */
@@ -36,11 +40,12 @@ export function runDdzSelfPlay(
     seed: number,
     options: DdzSelfPlayOptions = {},
 ): DdzSelfPlayResult {
-    const state = createLandlordMatch(side, seed, true, options.oddityMode ?? false)
+    const state = createLandlordMatch(side, seed, true, options.oddityMode ?? false,
+        undefined, undefined, false, options.poolVersion)
     finishDraft(state)
     const result = runSelfPlayLoop(seed, state, {
         maxSteps: options.maxSteps,
-        step: { resumeBeforeNegate: true },
+        step: { resumeBeforeNegate: true, withPrior: true, onBeforeAct: options.onSnapshot },
         onDecision: options.onDecision,
     })
     return { ...result, side }

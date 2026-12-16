@@ -43,7 +43,7 @@ export function teamView(state: GameState, playerId: string): TeamView {
     const count = (pred: (c: Card) => boolean) =>
         ours.reduce((sum, g) => sum + g.hand.filter(pred).length, 0)
     return {
-        slashes: count((c) => c.category === CardCategory.BASIC && c.name === BasicCardName.ATTACK),
+        slashes: count((c) => isSlashCard(c)),
         dodges: count((c) => c.category === CardCategory.BASIC && c.name === BasicCardName.DODGE),
         peaches: count((c) => c.category === CardCategory.BASIC && c.name === BasicCardName.PEACH),
         negates: count((c) => c.name === TrickCardName.NEGATE),
@@ -130,7 +130,7 @@ export function predictSlash(
     const armor = target.equip.armor?.name
     if (!opts.ignoresArmor && !opts.cannotDodge) {
         if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(slash)) dodge = 1
-        else if (armor === EquipmentCardName.VINE && slash.name === BasicCardName.ATTACK) dodge = 1
+        else if (armor === EquipmentCardName.VINE && slashNature(slash) === 'normal') dodge = 1
         else if (armor === EquipmentCardName.EIGHT_TRIGRAMS) dodge = dodge + (1 - dodge) * 0.5
     }
     const hitChance = Math.max(0, Math.min(1, 1 - dodge))
@@ -191,7 +191,7 @@ export function predictDuel(
     state: GameState, playerId: string, ourSlashes: number, target: GeneralView,
 ): { winChance: number; expectedDamage: number } {
     const guess = guessHand(state, playerId, state.generals.indexOf(target))
-    const known = guess.known.filter((c) => c.name === BasicCardName.ATTACK).length
+    const known = guess.known.filter((c) => isSlashCard(c)).length
     const unknownRate = guess.unknown > 0
         ? Math.max(0, guess.expected.slash - known) / guess.unknown
         : 0
@@ -207,14 +207,15 @@ export interface AoePrediction {
 }
 
 /** 南蛮入侵 / 万箭齐发：双方各自的期望掉血（藤甲免疫，按手牌估计能否响应） */
-export function predictAoe(state: GameState, playerId: string, kind: 'barbarians' | 'arrows'): AoePrediction {
+export function predictAoe(state: GameState, playerId: string, kind: 'barbarians' | 'arrows', card?: Card): AoePrediction {
     const faction = state.players[playerId]?.faction
     const answerKind = kind === 'barbarians' ? 'slash' : 'dodge'
     let enemyLoss = 0
     let allyLoss = 0
     state.generals.forEach((g, index) => {
         if (!g.alive) return
-        if (g.equip.armor?.name === EquipmentCardName.VINE) return
+        // 与 evaluateAoe 共用同一免疫表：藤甲、祝融巨象、黑色 AOE 遇帷幕、智迟、不能被牌指定等
+        if (aoeImmune(state, g, kind, card)) return
         // 己方手牌本就是明的，敌方用记忆层折算：明牌有杀/闪就一定挡得住
         const answer = guessHand(state, playerId, index).atLeastOne(answerKind)
         const loss = 1 - answer
@@ -269,7 +270,7 @@ function exactAoeAnswer(g: GeneralView, kind: 'barbarians' | 'arrows', state: Ga
     if (weijingReady(g, state)) return true
     if (kind === 'arrows') {
         if (g.hand.some((c) => c.name === BasicCardName.DODGE)) return true
-        if (hasSkill(g, 'zhaoyun_longdan') && g.hand.some(isSlashCard)) return true
+        if (hasSkill(g, 'zhaoyun_longdan') && g.hand.some((c) => c.name === BasicCardName.ATTACK)) return true
         if (hasSkill(g, 'zhenji_qingguo') && g.hand.some(isBlackCard)) return true
         if (hasSkill(g, 'zhaoyun_shen_longhun') && g.hand.some((c) => c.suit === CardSuit.CLUB)) return true
         return false
@@ -278,6 +279,8 @@ function exactAoeAnswer(g: GeneralView, kind: 'barbarians' | 'arrows', state: Ga
     if (hasSkill(g, 'zhaoyun_longdan') && g.hand.some((c) => c.name === BasicCardName.DODGE)) return true
     if ((hasSkill(g, 'guanyu_wusheng') || hasSkill(g, 'guanyu_jie_wusheng'))
         && g.hand.some((c) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND)) return true
+    if (hasSkill(g, 'guanyu_sp_wusheng') && g.hand.length > 0) return true
+    if (hasSkill(g, 'zhaoyun_shen_longhun') && g.hand.some((c) => c.suit === CardSuit.DIAMOND)) return true
     return false
 }
 
@@ -301,7 +304,7 @@ function conversionAnswerChance(
     }
     if (kind === 'arrows') {
         if (hasSkill(g, 'zhaoyun_longdan')) {
-            add(knownRate(isSlashCard, guess.expected.slash))
+            add(knownRate((c) => c.name === BasicCardName.ATTACK, guess.expected.slash))
         }
         if (hasSkill(g, 'zhenji_qingguo')) {
             add(knownRate(isBlackCard, known.length * 0.5 + unknown * 0.5))
@@ -316,6 +319,10 @@ function conversionAnswerChance(
         if (hasSkill(g, 'guanyu_wusheng') || hasSkill(g, 'guanyu_jie_wusheng')) {
             add(knownRate((c) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND,
                 known.length * 0.5 + unknown * 0.5))
+        }
+        if (hasSkill(g, 'guanyu_sp_wusheng') && known.length + unknown > 0) add(1)
+        if (hasSkill(g, 'zhaoyun_shen_longhun')) {
+            add(knownRate((c) => c.suit === CardSuit.DIAMOND, known.length * 0.25 + unknown * 0.25))
         }
     }
     return chance

@@ -103,10 +103,11 @@ check('±1 马插画按花色点数区分',
 const horseEntries = Object.entries(HORSE_IMAGE)
 const allArtEntries = [...artEntries, ...horseEntries]
 // 全彩版放在 /image/card/colorful_version/ 子目录，其余仍是 /image/card/*.jpg
+// 宝物牌用作者提供的手牌卡图，其中木牛流马是 png（其余仍是 jpg）
 const badPaths = allArtEntries
-    .filter(([, p]) => !/^\/image\/card\/(?:colorful_version\/)?[^/]+\.jpg$/.test(p))
+    .filter(([, p]) => !/^\/image\/card\/(?:colorful_version\/)?[^/]+\.(?:jpg|png)$/.test(p))
     .map(([k, p]) => `${k} -> ${p}`)
-check('牌面插画路径形如 /image/card[/colorful_version]/*.jpg', badPaths.length === 0, badPaths)
+check('牌面插画路径形如 /image/card[/colorful_version]/*.jpg|png', badPaths.length === 0, badPaths)
 
 const cardDir = join(process.cwd(), 'public', 'image', 'card')
 if (existsSync(cardDir)) {

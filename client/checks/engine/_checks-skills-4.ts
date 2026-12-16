@@ -103,7 +103,7 @@ console.log('[成济：畜鸣]')
 }
 
 {
-    // 持武器时可当【借刀杀人】令成济对其指定的角色出杀
+    // 持武器时可当【借刀】令成济对其指定的角色出杀
     const s = build(['chengji', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 654)
     s.turnSerial = 1
     const cj = s.generals[3]
@@ -121,7 +121,7 @@ console.log('[成济：畜鸣]')
     if (pend) {
         const jiedao = options.find((o) => o.action.startsWith('jiedao:'))?.action
         const r = handleRespond(s, AI_PLAYER_ID, { action: jiedao } as any)
-        check('畜鸣：可当【借刀杀人】使用', !(r && 'error' in r), r)
+        check('畜鸣：可当【借刀】使用', !(r && 'error' in r), r)
         negateWindowTimeout(s)
         const borrow = s.pendingResponseQueue.find((p) => p.type === ResponseType.BORROW_SWORD_RESPONSE)
         check('畜鸣：借刀询问成济出杀', !!borrow && borrow.targetGeneralIndex === 3, queue(s))
@@ -1005,6 +1005,23 @@ console.log('[势田丰：刚鲠 / 死谏]')
     }
     maybeTianfengSijian(s, tf)
     check('死谏：每回合限两次', !findPending(s, 'tianfeng_shi_sijian'), queue(s))
+}
+
+{
+    // 死谏：已有角色处于濒死状态时不提供背水——濒死结算中不是发动技能的时机
+    const s = build(['tianfeng_shi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 819)
+    s.turnSerial = 9
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    const tf = s.generals[3]
+    tf.hand = []
+    s.generals[0].hp = 0 // 仍存活、但 hp 已归零：正是「有角色濒死」的窗口
+    maybeTianfengSijian(s, tf)
+    const bsAsk = findPending(s, 'tianfeng_shi_sijian')
+    check('死谏：有角色濒死时不提供背水',
+        !!bsAsk && !((pendingCtx(bsAsk!).options ?? []) as { action: string }[])
+            .some((o) => o.action === 'beishui'),
+        { targetHp: s.generals[0].hp, alive: s.generals[0].alive, queue: queue(s) })
 }
 
 console.log('[杜预：三陈 / 昭讨 / 破竹]')

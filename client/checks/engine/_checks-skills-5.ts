@@ -208,6 +208,12 @@ console.log('[登锋：背水同时执行两项并失去 1 点体力]')
     zl.hand = []
     const hpBefore = zl.hp
     runTurnStart(s)
+    const bsAsk = findPending(s, 'zhangliao_mou_dengfeng')
+    // 背水不要求已受伤：受伤是「悍勇」这类技能自己的发动条件，不是背水的前置
+    check('登锋：满血也能看到背水选项（背水不要求已受伤）',
+        zl.hp === zl.maxHp && !!bsAsk
+        && ((pendingCtx(bsAsk!).options ?? []) as { action: string }[]).some((o) => o.action === 'beishui'),
+        { hp: zl.hp, maxHp: zl.maxHp, queue: queue(s) })
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'beishui' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
     const pick = findPending(s, 'zhangliao_mou_dengfeng_pick')

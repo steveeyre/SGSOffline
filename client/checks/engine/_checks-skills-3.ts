@@ -2077,6 +2077,41 @@ console.log('[吕范 / 孙邵 / 吾彦]')
 }
 
 {
+    // 澜疆：被询问的角色选「否」就不给吾彦牌——否分支必须有后果，不能点了拒绝照摸
+    const s = build(['wuyan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1223)
+    const wy = s.generals[3]
+    s.turnSerial = 423
+    s.activeGeneralIndex = 3
+    s.activePlayerFaction = Faction.WARM
+    s.turnPhase = TurnPhase.TURN_END
+    s.pendingResponseQueue = []
+    wy.hand = [card('ln1', BasicCardName.PEACH, CardSuit.HEART, 3), card('ln2', BasicCardName.PEACH, CardSuit.HEART, 4)]
+    for (const [i, g] of s.generals.entries()) {
+        if (i === 3) continue
+        g.hand = Array.from({ length: 2 }, (_, k) =>
+            card(`ln${i}-${k}`, BasicCardName.DODGE, CardSuit.DIAMOND, (k % 9) + 1))
+    }
+    s.deck = Array.from({ length: 10 }, (_, i) => card('ln-d' + i, BasicCardName.DODGE, CardSuit.HEART, (i % 9) + 1))
+    finishTurn(s)
+    const ljStart = findPending(s, 'wuyan_lanjiang')
+    check('澜疆：结束阶段先问是否发动', !!ljStart, queue(s))
+    if (ljStart) handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    // 吾彦自己也在「手牌数不小于自己」的列表里，这一次由引擎自动令自己摸一张
+    const afterSelf = wy.hand.length
+    check('澜疆：自己那一次自动摸牌', afterSelf === 3 && !!findPending(s, 'wuyan_lanjiang_ask'),
+        `${afterSelf}/${queue(s)}`)
+    let declined = 0
+    for (let i = 0; i < 8; i++) {
+        const ask = findPending(s, 'wuyan_lanjiang_ask')
+        if (!ask) break
+        handleRespond(s, s.generals[ask.targetGeneralIndex].playerId, { action: 'decline' } as any)
+        declined++
+    }
+    check('澜疆：别人选「否」不给吾彦牌（否分支有后果）',
+        declined > 0 && wy.hand.length === afterSelf, { declined, hand: wy.hand.length })
+}
+
+{
     // 澜疆：放弃发动不改变任何牌
     const s = build(['wuyan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1222)
     const wy = s.generals[3]

@@ -32,6 +32,8 @@ import { liubaOwnerIndex } from '../liuzhuan-predicates'
 import { wumouPay } from '../fanxin-predicates'
 import { maybeDouzhenIntercept, useDouzhenCard } from './liyixiejing-skills'
 import { xiahuiBlocksCard } from './dongbai-skills'
+import { zhendiBlocks } from './caozhen-skills'
+import { juntunBlocks } from './dengai-sp-skills'
 
 /** 用牌入口用到的 index.ts 私有分发函数（签名由调用处约束，这里只保证可调用） */
 export interface CardUseDeps {
@@ -238,22 +240,25 @@ export function handleUseCardImpl(
         if (targets.length === 0 || targets.length < kuansaiOwner.hp) continue
         const kuansaiTarget = targets.find(t => t !== kuansaiOwner && t !== general) ?? targets[0]
         if (!kuansaiTarget) continue
+        // 文本「你可以令其中一名目标角色选择一项」：先由牵招决定是否发动，再令目标二选一
         kuansaiOwner.kuansaiTurn = state.turnSerial
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-            targetGeneralIndex: state.generals.indexOf(kuansaiTarget),
+            targetGeneralIndex: state.generals.indexOf(kuansaiOwner),
             context: {
                 skillId: 'qianzhao_kuansai',
                 skillName: '款塞',
-                description: '交给牵招一张牌，或令其回复1点体力',
+                description: '令一名目标角色选择：交给你一张牌，或令你回复1点体力',
                 options: [
-                    { action: 'give', label: '交给牵招一张牌' },
-                    { action: 'heal', label: '令牵招回复1点体力' },
+                    { action: 'confirm', label: '发动' },
+                    { action: 'decline', label: '不发动' },
                 ],
                 qianzhao_kuansai_ownerIndex: state.generals.indexOf(kuansaiOwner),
+                qianzhao_kuansai_targetIndex: state.generals.indexOf(kuansaiTarget),
+                qianzhao_kuansai_stage: 'owner',
             },
         })
-        addLog(state, `【${getGeneralName(kuansaiOwner)}】发动【款塞】`)
+        addLog(state, `【${getGeneralName(kuansaiOwner)}】可发动【款塞】`)
     }
 
     // 作威（势孙綝）：回合内使用牌时按手牌数与装备数 X 结算
@@ -288,6 +293,21 @@ export function handleUseCardImpl(
     const expBlocked = expansionCardUseBlocked(general, card)
     if (expBlocked) return { error: expBlocked }
 
+    // 镇敌（曹真）：被令摸牌的角色本回合不能使用牌（体力改变或回合结束解除）
+    if (zhendiBlocks(state, general)) {
+        return { error: '【镇敌】：本回合不能使用和打出牌' }
+    }
+
+    // 军屯（SP邓艾）：触发后本回合不能使用牌
+    if (juntunBlocks(state, general)) {
+        return { error: '【军屯】：本回合不能使用牌' }
+    }
+
+    // 问计（刘琦）②的隐身：不能使用牌
+    if (general.wenjiShadow) {
+        return { error: '【问计】：隐身上榜期间不能使用牌' }
+    }
+
     // 穆穆（孙鲁育）：本阶段不能使用【杀】
     if (general.mumuNoSlashPhase && card.name === BasicCardName.ATTACK) {
         return { error: '【穆穆】：本阶段不能使用或打出【杀】' }
@@ -298,6 +318,13 @@ export function handleUseCardImpl(
         && general.cannotUseTrickTurn === state.turnSerial
         && card.category === CardCategory.TRICK) {
         return { error: '【巧说】：本回合不能使用锦囊牌' }
+    }
+
+    // 刚谏（田丰）：被令视为使用【杀】且未造成伤害，本回合不能使用锦囊牌
+    if (general.gangjianNoTrickTurn !== undefined
+        && general.gangjianNoTrickTurn === state.turnSerial
+        && card.category === CardCategory.TRICK) {
+        return { error: '【刚谏】：本回合不能使用锦囊牌' }
     }
 
     // 劝谏（黄权）：本回合不能使用手牌
@@ -392,8 +419,9 @@ export function handleUseCardImpl(
     // 武圣（关羽）：客户端激活武圣模式后，红色牌当杀使用
     if (data.extra?.wusheng && (hasSkill(general, 'guanyu_wusheng')
         || hasSkill(general, 'guanyu_jie_wusheng') || hasSkill(general, 'guanyu_sp_wusheng'))) {
+        const isSpWusheng = hasSkill(general, 'guanyu_sp_wusheng')
         const isRedCard = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-        if (!isRedCard) return { error: '武圣须使用红色牌' }
+        if (!isSpWusheng && !isRedCard) return { error: '武圣须使用红色牌' }
         const wushengOutcome = deps.handleWushengAttack(state, general, card, cardIdx, targets)
         if (wushengOutcome && 'error' in wushengOutcome) return wushengOutcome
         deps.triggerJianying(state, general, card)
@@ -531,12 +559,12 @@ export function handleUseCardImpl(
         return { error: '【矫诏】声明的牌当前无法使用' }
     }
 
-    // 帷幕（SP贾诩）：将一张黑色非锦囊牌当【借刀杀人】使用
+    // 帷幕（SP贾诩）：将一张黑色非锦囊牌当【借刀】使用
     if (data.extra?.weimu) {
         if (!hasSkill(general, 'jiaxu_sp_weimu')) return { error: '你没有【帷幕】' }
         const wmBlack = card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
         if (!wmBlack || card.category === CardCategory.TRICK) {
-            return { error: '【帷幕】须将一张黑色非锦囊牌当【借刀杀人】使用' }
+            return { error: '【帷幕】须将一张黑色非锦囊牌当【借刀】使用' }
         }
         const wmConverted: Card = {
             ...card,
@@ -547,7 +575,7 @@ export function handleUseCardImpl(
         }
         const wmOutcome = deps.handleTrickCard(state, general, wmConverted, cardIdx, targets, data.extra)
         if (wmOutcome && 'error' in wmOutcome) return wmOutcome
-        addLog(state, `【${getGeneralName(general)}】发动【帷幕】，将${cardFullName(card)}当【借刀杀人】使用`)
+        addLog(state, `【${getGeneralName(general)}】发动【帷幕】，将${cardFullName(card)}当【借刀】使用`)
         general.cardsUsedThisTurn = (general.cardsUsedThisTurn ?? 0) + 1
         noteXujingSpCaixiaCardUsed(general)
         return wmOutcome

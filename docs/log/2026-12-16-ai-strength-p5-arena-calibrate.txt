@@ -1,0 +1,212 @@
+
+> client@1.0.0 arena:calibrate
+> node scripts/run-engine-checks.mjs checks/engine/_audit.ts --arena --calibrate --games 30
+
+seed 1000 补丁在暖方 → win（winner=warm）
+seed 1000 补丁在冷方 → loss（winner=warm）
+seed 1001 补丁在暖方 → loss（winner=cool）
+seed 1001 补丁在冷方 → win（winner=cool）
+seed 1002 补丁在暖方 → loss（winner=cool）
+seed 1002 补丁在冷方 → win（winner=cool）
+seed 1003 补丁在暖方 → win（winner=warm）
+seed 1003 补丁在冷方 → loss（winner=warm）
+seed 1004 补丁在暖方 → win（winner=warm）
+seed 1004 补丁在冷方 → loss（winner=warm）
+seed 1005 补丁在暖方 → loss（winner=cool）
+seed 1005 补丁在冷方 → win（winner=cool）
+seed 1006 补丁在暖方 → loss（winner=cool）
+seed 1006 补丁在冷方 → win（winner=cool）
+seed 1007 补丁在暖方 → win（winner=warm）
+seed 1007 补丁在冷方 → loss（winner=warm）
+seed 1008 补丁在暖方 → loss（winner=cool）
+seed 1008 补丁在冷方 → win（winner=cool）
+seed 1009 补丁在暖方 → loss（winner=cool）
+seed 1009 补丁在冷方 → win（winner=cool）
+seed 1010 补丁在暖方 → loss（winner=cool）
+seed 1010 补丁在冷方 → win（winner=cool）
+--- STUCK ---
+seed 1011 steps 60000 phase playing turnPhase action
+round {"roundNumber":1,"firstMover":"cool","waitingForYield":false,"currentActionStep":4,"yieldedFirst":false,"turnsThisRound":1,"firstMoverChoice":"commander","secondMoverChoice":"flanks","firstMoverFlankOrder":[0,2],"secondMoverFlankOrder":[3,5]} active 2 faction cool
+pending skill_activate_confirm@0 {"skillId":"lvboshe_shefu_negate","skillName":"设伏","description":"移去一张颜色与类别均与♠5【雷杀】相同的“伏兵”，令其无效","shefuSuit":"spade","shefuCategory":"basic","shefuUserIndex":2,"shefuCardId":"card_37","shefuName":"thunder_slash","shefuUserId":"ai","shefuUseData":{"cardId":"card_37","targetIndices":[3]}}
+negate none
+generals 0:zhangyu/cool/flank_a/hp1/0手/skills:zhangyu_xiangchen,xunyu_sp_huice,zhangyu_xiangchen | 1:lvboshe/cool/commander/hp3/2手/skills: | 2:dengai_sp/cool/flank_b/hp5/4手/skills: | 3:zhangxiu/warm/flank_b/hp4/5手/skills:zhangxiu_xiongluan | 4:guojia_mou/warm/commander/hp4/6手/skills: | 5:chenlin/warm/flank_a/hp2/0手/skills:chenlin_songci,chenlin_songci
+hand 0: | 1:peach,peach | 2:peach,peach,peach,thunder_slash | 3:dodge,peach_garden,dodge,peach,iron_chain | 4:attack,thunder_slash,dodge,dodge,attack,barbarians | 5:
+equip 0:{"armor":{"id":"card_145","suit":"spade","value":2,"category":"equipment","name":"eight_trigrams","equipSlot":"armor"}} | 1:{} | 2:{} | 3:{} | 4:{} | 5:{}
+deck 102 discard 35
+log tail:
+   {
+  timestamp: 1797405533915,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30052,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405533926,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30053,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405533935,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30054,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405533946,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30055,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405533959,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30056,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405533966,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30057,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405533981,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30058,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405533994,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30059,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534008,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30060,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534020,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30061,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534027,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30062,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534034,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30063,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534042,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30064,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534050,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30065,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534059,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30066,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534067,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30067,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534076,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30068,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534083,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30069,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534091,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30070,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534098,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30071,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534105,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30072,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534112,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30073,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534121,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30074,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534132,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30075,
+  matchId: undefined,
+  meta: undefined
+}
+   {
+  timestamp: 1797405534143,
+  text: '【张裕】可发动【设伏】令此牌无效',
+  seq: 30076,
+  matchId: undefined,
+  meta: undefined
+}
+seed 1011 补丁在暖方 → draw（winner=-）

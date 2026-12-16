@@ -103,7 +103,7 @@ console.log('[神吕布]')
 }
 
 {
-    // 无谋：借刀杀人当【杀】用，目标数应等于原锦囊的 2 个。
+    // 无谋：借刀当【杀】用，目标数应等于原锦囊的 2 个。
     // 修复前 handleSlashUse 按【杀】默认上限（1 个）判定，必然返回「需要指定一个目标」，
     // 自对弈里表现为 AI 报价被拒（seed 3005）。
     const s = build(['lvbu_shen', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'zhangfei'])
@@ -122,7 +122,7 @@ console.log('[神吕布]')
         CardCategory.TRICK, { trickType: 'instant' })
     lvbu.hand = [borrow]
     const used = handleUseCard(s, lvbu.playerId, { cardId: 'wm-borrow', targetIndices: [0, 1] } as any)
-    check('无谋：借刀杀人当【杀】用可指定两个目标', used === undefined, used)
+    check('无谋：借刀当【杀】用可指定两个目标', used === undefined, used)
     check('无谋：两个目标各自进入【闪】响应',
         s.pendingResponseQueue.filter((p) => p.type === ResponseType.DODGE).length === 2, queue(s))
 

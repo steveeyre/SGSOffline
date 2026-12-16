@@ -9,9 +9,9 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { hasSkill, indexOfGeneral } from './base'
 
-/** 乘变拼点的点数加成：当前游戏轮数，至多 4 */
+/** 乘变拼点的点数加成：当前游戏轮数，至多 4（轮 = roundSerial，第一轮尚未自增时算第 1 轮） */
 export function liubei_sp_chengbian_bonus(state: GameState): number {
-    return Math.min(4, Math.max(0, state.roundState?.roundNumber ?? 0))
+    return Math.min(4, Math.max(0, (state.roundSerial ?? 0) + 1))
 }
 
 /** 准备阶段 / 结束阶段：询问是否发动乘变 */

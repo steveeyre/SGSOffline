@@ -119,6 +119,11 @@ SP许攸【轻袭】26 次——全部都有触发，前三条在 2 局样本里
 `lusu_sp_mengmo`、`feishi_zanhe`、`xumu_xiaohuang`（卡死风险，先对询问侧）、`tiaoxin`、`xumu_yanjiao`、
 `zhangni_juanwang`（拼点链）、`malun_bianmei`、`malun_yingying`、`wangjun_talang`（阶段询问型，不属出牌候选）。
 
+**2026-12-14 S3 复核（`docs/log/2026-12-14-ai-strength-s3.md`）：这条队列已过时。** 用 `_general-probe.ts`
+对这 18 名武将各跑 4 局实证，17 条都有触发（密诏×26、兴学×107、严教×62、辩眉×33、盟谟×9…），
+只有 `peixiu_juezhi` 是真零触发，原因也不是「没接线」而是报价条件过窄 + 应答侧点数落空，已修（复跑 10 次/4 局）。
+清单口径是「分数表有分」，与「实机发不出来」不是一回事：**判覆盖率以探针计数为准，不以静态扫描为准。**
+
 【乱武】不在这 24 条里（`SKILL_SCORE` 未给限定技单列分值），是决策 A/B 的 `--include-legal` 从报价表外捞出来的，
 说明这份清单只是起点：清单口径是「分数表有分」，而「该发却从未进候选」未必有分表条目。
 

@@ -45,6 +45,22 @@ export function respondSkillActivateConfirm(
         return
     }
 
+    // 刚烈（夏侯惇 标/界）：受到伤害后的判定反击——不耗牌、不耗血，判定不为红桃就让来源
+    // 「弃两张牌或受 1 点伤害」。发动永远不亏，落进默认 decline 就是白放一次伤害：
+    // 100 局探针里 178 次询问放弃 38 次（21.3%），没有一条能给出代价解释。
+    // 例外：标刚烈逼的是「伤害来源」，来源可能是被【万箭齐发】波及的队友——逼队友弃牌
+    // 等于自损，按来源阵营分流（`_skill-confirm-policy` 的「伤害来源是队友，不逼队友弃牌」）。
+    // 界刚烈的判定对象是自己选的（ctx 里没有来源），照旧永远发动。
+    if (skillId === 'xiahoudun_ganglie' || skillId === 'xiahoudun_jing_ganglie') {
+        if (!self?.alive) return
+        if (skillId === 'xiahoudun_ganglie') {
+            const glAttacker = state.generals[Number(ctx.attackerGeneralIndex ?? -1)]
+            if (glAttacker?.alive && !isEnemy(state, glAttacker, playerId)) return
+        }
+        payload.action = 'confirm'
+        return
+    }
+
     // 殷鉴（界程普）：有 ≥2 张牌不因使用或打出一次进弃牌堆，摸一张是纯收益，永远发动
     if (skillId === 'chengpu_jie_yinjian') {
         if (self?.alive) payload.action = 'accept'
@@ -767,6 +783,12 @@ export function respondSkillActivateConfirm(
         if (jzAtk && isEnemy(state, jzAtk, playerId)) payload.action = 'confirm'
         return
     }
+    if (skillId === 'qinmi_tianbian') {
+        // 天辩：牌堆顶对 AI 不可见，手里没有大牌时才赌牌堆顶
+        const tbBest = Math.max(0, ...(self?.hand ?? []).map(c => c.value ?? 0))
+        if (tbBest < 10) payload.action = 'confirm'
+        return
+    }
     if (skillId === 'qinmi_zhuandui_atk' || skillId === 'qinmi_zhuandui_def') {
         if ((self?.hand.length ?? 0) >= 2) payload.action = 'confirm'
         return
@@ -839,6 +861,15 @@ export function respondSkillActivateConfirm(
             if (typeof ctx.damageCardId === 'string') payload.action = 'confirm'
             break
         }
+        case 'sunchen_zuowei': {
+            // 作威：手牌数 >X 那档引擎直接令此牌不可响应、<X 那档直接摸两张，都不询问；
+            // 只有「手牌数 == X」这一档会问「对一名其他角色造成1点伤害」——无代价，
+            // 结算层（direct-damage.ts 的 SKILL_ACTIVATE_CONFIRM|sunchen_zuowei）自己挑最低血的敌方。
+            if (self && state.generals.some((g) => g.alive && g !== self && g.faction !== self.faction)) {
+                payload.action = 'confirm'
+            }
+            break
+        }
         case 'simayi_fankui': {
             // 反馈：获取伤害来源一张牌。伤害来源不一定是敌人——【万箭齐发】会波及队友，
             // 此时拿队友的牌等于自损，所以只在来源是敌方时才发动。
@@ -866,7 +897,7 @@ export function respondSkillActivateConfirm(
         }
         case 'machao_tieqi':
         case 'machao_jie_tieqi': {
-            // 铁骑：判定成功则目标不能出闪，只对敌方有利；被借刀杀人逼着砍队友时不应发动
+            // 铁骑：判定成功则目标不能出闪，只对敌方有利；被借刀逼着砍队友时不应发动
             const tieqiTarget = state.generals[ctx.machao_tieqi_targetIndex ?? -1]
             if (state.deck.length > 0 && tieqiTarget?.alive && isEnemy(state, tieqiTarget, playerId)) {
                 payload.action = 'confirm'
@@ -1359,23 +1390,32 @@ export function respondSkillActivateConfirm(
             break
         }
         case 'daqiao_liuli': {
-            // 流离：手里有闪就直接闪，没必要弃牌
+            // 流离：弃1牌，把这张杀转给攻击范围内的另一角色。
+            // 旧口径两处问题：①「范围内有活人」不区分敌友——转给队友等于替他挨这一刀；
+            // ②「手里有闪就一律不发动」——弃一张垃圾牌让敌人吃这一刀，往往比花掉闪更划算。
             const attacker = state.generals[ctx.attackerIndex ?? -1]
-            if (!self || self.hand.some(isDodge)) break
+            if (!self) break
+            const needed = Number(ctx.requiredDodges ?? 1)
             // 弃掉武器后攻击范围会变为 1，需按弃牌后的范围判断能否转移
-            const canTransfer = (card: Card) => {
+            const transfersToEnemy = (card: Card) => {
                 const range = self.equip.weapon?.id === card.id ? 1 : (self.equip.weapon?.attackRange ?? 1)
                 return state.generals.some(
-                    (g) => g.alive && g !== self && g !== attacker &&
+                    (g) => g.alive && g !== self && g !== attacker && isEnemy(state, g, playerId) &&
                         getAttackRange(self, g, state.generals).distance <= range
                 )
             }
-            const liuliCard = [...self.hand, ...equippedCards(self)]
+            const payCard = [...self.hand, ...equippedCards(self)]
                 .sort((a, b) => keepValue(a) - keepValue(b))
-                .find(canTransfer)
-            if (liuliCard) {
+                .find(transfersToEnemy)
+            if (!payCard) break
+            const dodge = [...self.hand].filter(isDodge).sort((a, b) => keepValue(a) - keepValue(b))[0]
+            // 不用闪就得全额吃伤害；用闪则每张按 needed 张计（方天画戟等多段杀）。
+            const dodgeCost = dodge ? keepValue(dodge) * Math.max(1, needed) : Number.POSITIVE_INFINITY
+            // 转移还能给敌人挂一次伤害，代价打平也算赚
+            const worthPaying = keepValue(payCard) <= dodgeCost
+            if (worthPaying) {
                 payload.action = 'confirm'
-                payload.cardId = liuliCard.id
+                payload.cardId = payCard.id
             }
             break
         }
@@ -1634,7 +1674,7 @@ export function respondSkillActivateConfirm(
         }
         case 'pangde_jianchu': {
             // 鞬出：弃杀的目标一张牌，非基本牌则其不能闪；基本牌则其获得此【杀】。
-            // 目标可能是被【借刀杀人】逼着砍的队友，那等于替对方拆牌，所以按敌我分流。
+            // 目标可能是被【借刀】逼着砍的队友，那等于替对方拆牌，所以按敌我分流。
             const jcTarget = state.generals[ctx.pangde_jianchu_targetIndex as number]
             if (jcTarget && isEnemy(state, jcTarget, playerId)
                 && (jcTarget.hand.length > 0 || equippedCards(jcTarget).length > 0)) {

@@ -22,6 +22,7 @@ import { guessHand } from './ai-memory'
 import { teamView } from './ai-forecast'
 import { threatLevel } from './ai-taunt'
 import { getGeneralById } from './generals'
+import { isSlashCard } from './card-utils'
 
 /** 与 `ai-value.ts` 的 VALUE_FEATURES 尾部对应，顺序即下标 */
 export const PUBLIC_VALUE_FEATURES = [
@@ -158,7 +159,7 @@ export function publicValueFeatures(state: GameState, faction: Faction): number[
     let deckSlash = 0
     let deckDefense = 0
     for (const card of state.deck) {
-        if (card.category === CardCategory.BASIC && card.name === BasicCardName.ATTACK) deckSlash += 1
+        if (isSlashCard(card)) deckSlash += 1
         else if (card.category === CardCategory.BASIC
             && (card.name === BasicCardName.DODGE || card.name === BasicCardName.PEACH)) deckDefense += 1
     }

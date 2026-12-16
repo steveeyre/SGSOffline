@@ -9,6 +9,7 @@ import { rolesOf } from './general-meta'
 import { damageBackfire } from './ai-synergy'
 import { threatLevel } from './ai-taunt'
 import { enemyRankScore } from './ai-policy'
+import { experimentOn, noteExperiment } from './ai-variant'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -119,11 +120,13 @@ export function analyzeStrategy(state: GameState, playerId: string): StrategyVie
     }
 
     // 集火：与出牌层共用 enemyRankScore（主帅 > 威胁 > 已受伤 > 手牌少 > 卖血将打折）
+    const finishFirst = experimentOn(faction, 'focus_finish_first', false)
     const focusScore = (e: { g: GeneralView; index: number }): number =>
         enemyRankScore(e.g, {
             threat: threatLevel(state, e.g),
             backfire: e.g.hp <= 1 ? 0 : damageBackfire(e.g),
             hits: ourHits.get(e.index) ?? 0,
+            finishFirst,
         })
     let focusIndex = -1
     let focusBest = -Infinity
@@ -133,6 +136,10 @@ export function analyzeStrategy(state: GameState, playerId: string): StrategyVie
             focusBest = score
             focusIndex = enemy.index
         }
+    }
+    if (finishFirst && focusIndex >= 0 && state.generals[focusIndex]?.hp <= 1
+        && state.generals[focusIndex]?.seatRole !== SeatRole.COMMANDER) {
+        noteExperiment('focus_finish_first')
     }
 
     // 对手的核心：体力和手牌撑起来的那个，通常也是他们所有资源倾斜的对象

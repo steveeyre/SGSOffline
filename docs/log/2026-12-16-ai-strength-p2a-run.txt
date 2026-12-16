@@ -1,0 +1,161 @@
+扫描对局：24 局（classic/pair/ddz-landlord/ddz-farmers 轮流取样）
+回放 p1a-classic:9000：计划 2 个，捕获 2 个
+  p1a-classic:9000:45 实选=skill:qiangxi(52) 替代=harvest(41) 实选胜率=0/6 替代胜率=0/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.161 -> tie_or_unknown
+  p1a-classic:9000:102 实选=slash(94) 替代=peach(40) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.262 -> tie_or_unknown
+回放 p1b-pair:9400：计划 2 个，捕获 2 个
+  p1b-pair:9400:12 实选=equip_plus_horse(83) 替代=slash(66) 实选胜率=4/6 替代胜率=2/6 ΔP(替代-实选)=-0.333 ΔV(替代-实选)=-0.161 -> chosen_better
+  p1b-pair:9400:90 实选=barbarians(67) 替代=equip_weapon(50) 实选胜率=1/6 替代胜率=2/6 ΔP(替代-实选)=0.167 ΔV(替代-实选)=0.161 -> alt_better
+回放 p1b-ddz-landlord:9500：计划 2 个，捕获 2 个
+  p1b-ddz-landlord:9500:86 实选=equip_armor(135) 替代=slash(117) 实选胜率=2/6 替代胜率=1/6 ΔP(替代-实选)=-0.167 ΔV(替代-实选)=-0.161 -> chosen_better
+  p1b-ddz-landlord:9500:306 实选=slash(120) 替代=skill:jiaozhao_jie(65) 实选胜率=5/6 替代胜率=2/6 ΔP(替代-实选)=-0.500 ΔV(替代-实选)=0.164 -> chosen_better
+回放 p1b-ddz-farmers:9500：计划 2 个，捕获 2 个
+  p1b-ddz-farmers:9500:12 实选=draw_two(246) 替代=slash(87) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+  p1b-ddz-farmers:9500:54 实选=skill:jiaozhao_jie(64) 替代=equip_minus_horse(56) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.003 -> tie_or_unknown
+回放 p1b-classic:9300：计划 2 个，捕获 2 个
+  p1b-classic:9300:103 实选=fire_attack(297) 替代=slash(216) 实选胜率=1/6 替代胜率=2/6 ΔP(替代-实选)=0.167 ΔV(替代-实选)=0.000 -> alt_better
+  p1b-classic:9300:390 实选=slash(92) 替代=skill:wenji(74) 实选胜率=4/6 替代胜率=3/6 ΔP(替代-实选)=-0.167 ΔV(替代-实选)=0.164 -> chosen_better
+回放 p1b-pair:9401：计划 2 个，捕获 2 个
+  p1b-pair:9401:30 实选=draw_two(250) 替代=slash(85) 实选胜率=2/5 替代胜率=2/5 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+  p1b-pair:9401:116 实选=overindulgence(118) 替代=equip_weapon(54) 实选胜率=4/6 替代胜率=4/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.124 -> tie_or_unknown
+回放 p1b-ddz-landlord:9501：计划 2 个，捕获 2 个
+  p1b-ddz-landlord:9501:12 实选=skill:doudizhu_qiangyi(73) 替代=equip_weapon(41) 实选胜率=2/6 替代胜率=3/6 ΔP(替代-实选)=0.167 ΔV(替代-实选)=-0.331 -> alt_better
+  p1b-ddz-landlord:9501:51 实选=equip_armor(112) 替代=slash(103) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.161 -> tie_or_unknown
+回放 p1b-ddz-farmers:9501：计划 2 个，捕获 2 个
+  p1b-ddz-farmers:9501:17 实选=draw_two(244) 替代=slash(93) 实选胜率=2/6 替代胜率=2/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.164 -> tie_or_unknown
+  p1b-ddz-farmers:9501:89 实选=harvest(43) 替代=equip_weapon(36) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.160 -> tie_or_unknown
+回放 p1b-classic:9301：计划 2 个，捕获 2 个
+  p1b-classic:9301:39 实选=equip_weapon(51) 替代=skill:yirong(47) 实选胜率=0/6 替代胜率=0/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.003 -> tie_or_unknown
+  p1b-classic:9301:81 实选=equip_armor(111) 替代=iron_chain_recast(94) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.003 -> tie_or_unknown
+回放 p1b-pair:9402：计划 2 个，捕获 2 个
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_100' }
+}
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_36' }
+}
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_50' }
+}
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_21' }
+}
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_36' }
+}
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_72' }
+}
+  p1b-pair:9402:14 实选=iron_chain_recast(101) 替代=harvest(55) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.163 -> tie_or_unknown
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_16' }
+}
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_32' }
+}
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_14' }
+}
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_71' }
+}
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_77' }
+}
+[local-ai] 首个负载被拒绝，改发放弃 {
+  type: 'harvest_pick',
+  skillId: undefined,
+  count: undefined,
+  error: '【军屯】：本回合不能使用牌',
+  payload: { cardId: 'card_72' }
+}
+  p1b-pair:9402:43 实选=slash(88) 替代=harvest(43) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.002 -> tie_or_unknown
+回放 p1b-ddz-landlord:9502：计划 2 个，捕获 2 个
+  p1b-ddz-landlord:9502:13 实选=dismantle(165) 替代=wine(130) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+  p1b-ddz-landlord:9502:36 实选=slash(118) 替代=harvest(46) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.001 -> tie_or_unknown
+回放 p1b-ddz-farmers:9502：计划 2 个，捕获 2 个
+  p1b-ddz-farmers:9502:8 实选=slash(149) 替代=steal(139) 实选胜率=1/6 替代胜率=1/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+  p1b-ddz-farmers:9502:30 实选=peach(66) 替代=equip_minus_horse(49) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.207 -> tie_or_unknown
+回放 p1b-classic:9302：计划 2 个，捕获 2 个
+  p1b-classic:9302:64 实选=dismantle(125) 替代=slash(82) 实选胜率=4/6 替代胜率=4/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+  p1b-classic:9302:191 实选=draw_two(230) 替代=equip_weapon(77) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.161 -> tie_or_unknown
+回放 p1b-pair:9403：计划 2 个，捕获 2 个
+  p1b-pair:9403:20 实选=equip_weapon(49) 替代=slash(68) 实选胜率=4/6 替代胜率=0/0 ΔP(替代-实选)=0.000 ΔV(替代-实选)=n/a -> unknown_skipped
+  p1b-pair:9403:92 实选=iron_chain_recast(96) 替代=skill:xushao_jie_pingjian(50) 实选胜率=2/6 替代胜率=2/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.000 -> tie_or_unknown
+回放 p1b-ddz-landlord:9503：计划 2 个，捕获 2 个
+  p1b-ddz-landlord:9503:8 实选=skill:doudizhu_qiangyi(77) 替代=equip_weapon(42) 实选胜率=1/6 替代胜率=0/6 ΔP(替代-实选)=-0.167 ΔV(替代-实选)=-0.331 -> chosen_better
+  p1b-ddz-landlord:9503:45 实选=iron_chain_recast(93) 替代=equip_armor(75) 实选胜率=5/6 替代胜率=5/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.003 -> tie_or_unknown
+回放 p1b-ddz-farmers:9503：计划 2 个，捕获 2 个
+  p1b-ddz-farmers:9503:70 实选=equip_weapon(49) 替代=peach(37) 实选胜率=4/6 替代胜率=2/6 ΔP(替代-实选)=-0.333 ΔV(替代-实选)=0.253 -> chosen_better
+  p1b-ddz-farmers:9503:228 实选=skill:weifu(72) 替代=harvest(45) 实选胜率=0/6 替代胜率=0/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+回放 p1b-classic:9303：计划 2 个，捕获 2 个
+  p1b-classic:9303:73 实选=overindulgence(134) 替代=arrows(101) 实选胜率=4/6 替代胜率=4/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.164 -> tie_or_unknown
+  p1b-classic:9303:157 实选=slash(107) 替代=duel(76) 实选胜率=4/6 替代胜率=4/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+回放 p1b-pair:9404：计划 2 个，捕获 2 个
+  p1b-pair:9404:52 实选=slash(105) 替代=equip_weapon(61) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.161 -> tie_or_unknown
+  p1b-pair:9404:147 实选=slash(246) 替代=equip_weapon(-10) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+回放 p1b-ddz-landlord:9504：计划 2 个，捕获 2 个
+  p1b-ddz-landlord:9504:10 实选=equip_plus_horse(132) 替代=equip_armor(49) 实选胜率=0/6 替代胜率=0/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+  p1b-ddz-landlord:9504:49 实选=slash(86) 替代=skill:caoren_weikui(51) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.205 -> tie_or_unknown
+回放 p1b-ddz-farmers:9504：计划 2 个，捕获 2 个
+  p1b-ddz-farmers:9504:47 实选=dismantle(103) 替代=barbarians(63) 实选胜率=5/6 替代胜率=5/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+  p1b-ddz-farmers:9504:165 实选=equip_armor(105) 替代=peach(38) 实选胜率=0/6 替代胜率=0/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.739 -> tie_or_unknown
+回放 p1b-classic:9304：计划 2 个，捕获 2 个
+  p1b-classic:9304:32 实选=equip_weapon(55) 替代=skill:jiejiang(46) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.003 -> tie_or_unknown
+  p1b-classic:9304:173 实选=iron_chain(145) 替代=slash(114) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.000 -> tie_or_unknown
+回放 p1d-pair:9700：计划 2 个，捕获 2 个
+  p1d-pair:9700:19 实选=guanyinping_huxiao(78) 替代=slash(70) 实选胜率=5/6 替代胜率=3/6 ΔP(替代-实选)=-0.333 ΔV(替代-实选)=-0.497 -> chosen_better
+  p1d-pair:9700:69 实选=slash(296) 替代=guanyinping_huxiao(182) 实选胜率=4/6 替代胜率=4/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.497 -> tie_or_unknown
+回放 p1d-ddz-landlord:9800：计划 2 个，捕获 2 个
+  p1d-ddz-landlord:9800:6 实选=equip_plus_horse(144) 替代=steal(115) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=-0.161 -> tie_or_unknown
+  p1d-ddz-landlord:9800:68 实选=slash(104) 替代=equip_weapon(53) 实选胜率=6/6 替代胜率=6/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.161 -> tie_or_unknown
+回放 p1d-ddz-farmers:9800：计划 2 个，捕获 2 个
+  p1d-ddz-farmers:9800:7 实选=slash(126) 替代=equip_armor(102) 实选胜率=4/6 替代胜率=4/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.161 -> tie_or_unknown
+  p1d-ddz-farmers:9800:193 实选=iron_chain_recast(86) 替代=peach(39) 实选胜率=0/6 替代胜率=0/6 ΔP(替代-实选)=0.000 ΔV(替代-实选)=0.688 -> tie_or_unknown
+汇总：MIXED/NON_CONSISTENT altBetter=3 chosenBetter=7 ties=37 skipped=1 elapsed=127s
+价值层：VALUE_NO_CONSISTENT_DECISION_SIGNAL 非平局=10 同向=5/10 相关=-0.056 局面打平但价值分叉=27
+类别：{"skill>draw":{"total":2,"altBetter":0,"chosenBetter":0,"ties":2,"sumDelta":0},"damage>heal":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"equip>damage":{"total":3,"altBetter":0,"chosenBetter":2,"ties":1,"sumDelta":-0.5},"damage>equip":{"total":5,"altBetter":1,"chosenBetter":0,"ties":4,"sumDelta":0.16666666666666666},"damage>skill":{"total":3,"altBetter":0,"chosenBetter":2,"ties":1,"sumDelta":-0.6666666666666666},"draw>damage":{"total":3,"altBetter":0,"chosenBetter":0,"ties":3,"sumDelta":0},"skill>equip":{"total":3,"altBetter":1,"chosenBetter":1,"ties":1,"sumDelta":0},"damage>damage":{"total":2,"altBetter":1,"chosenBetter":0,"ties":1,"sumDelta":0.16666666666666666},"delayed>equip":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"draw>equip":{"total":3,"altBetter":0,"chosenBetter":0,"ties":3,"sumDelta":0},"equip>skill":{"total":2,"altBetter":0,"chosenBetter":0,"ties":2,"sumDelta":0},"equip>draw":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"draw>draw":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"damage>draw":{"total":2,"altBetter":0,"chosenBetter":0,"ties":2,"sumDelta":0},"disrupt>other":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"damage>disrupt":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"heal>equip":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"disrupt>damage":{"total":2,"altBetter":0,"chosenBetter":0,"ties":2,"sumDelta":0},"draw>skill":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"equip>heal":{"total":2,"altBetter":0,"chosenBetter":1,"ties":1,"sumDelta":-0.3333333333333333},"delayed>damage":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"equip>equip":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"other>damage":{"total":2,"altBetter":0,"chosenBetter":1,"ties":1,"sumDelta":-0.3333333333333333},"damage>other":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"equip>disrupt":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0},"draw>heal":{"total":1,"altBetter":0,"chosenBetter":0,"ties":1,"sumDelta":0}}
+写入 ../docs/reports/tactical-p2a-value-probe.json

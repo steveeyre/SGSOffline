@@ -563,7 +563,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             }
             const xyRestore = (ctx.yujin_mou_xiayuan_armor as number) || 1
             xyTarget.armorPoints = (xyTarget.armorPoints ?? 0) + xyRestore
-            general.xiayuanRound = state.roundState?.roundNumber
+            // 狭援「每轮限一次」：轮 = roundSerial
+            general.xiayuanRound = state.roundSerial ?? 0
             addLog(state, `【${name}】发动【狭援】，弃置${xyCost.length}张手牌，令【${getGeneralName(xyTarget)}】重新获得${xyRestore}点护甲`)
             return
         },
@@ -1454,7 +1455,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             return
         },
 
-        'sunce_hunzi_end': (state, general, pending, action) => {
+        // 魂姿（界孙策）：觉醒当场二选一，答完继续准备阶段
+        'sunce_jie_hunzi': (state, general, pending, action) => {
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action === 'recover') {
@@ -1465,7 +1467,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 general.hand.push(...hzDrawn)
                 addLog(state, `【${name}】【魂姿】摸了${hzDrawn.length}张牌`)
             }
-            advanceTurnGuarded(state)
+            continueFromPrepPhase(state)
             return
         },
 
@@ -1496,7 +1498,8 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             if (zdName === BasicCardName.WINE && !wineUsableThisTurn(state, general)) {
                 return { error: '本回合已饮过酒' }
             }
-            const zdRound = state.roundState?.roundNumber ?? 0
+            // 镇胆「本轮使用过的基本牌」：轮 = roundSerial
+            const zdRound = state.roundSerial ?? 0
             const zdUsedBefore = general.basicUsedRound === zdRound ? (general.basicUsedThisRound ?? []) : []
             general.basicUsedThisRound = [...zdUsedBefore, zdName]
             general.basicUsedRound = zdRound
@@ -1804,11 +1807,17 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const fcPos = (ctx.liru_fencheng_pos as number) ?? 0
             const fcNeed = (ctx.liru_fencheng_need as number) ?? 1
             const fcUser = state.generals[ctx.liru_fencheng_userIndex as number] ?? null
-            if (action === 'discard' && general.hand.length >= fcNeed) {
+            // 弃牌成本可由手牌或装备区的牌支付（结算层 detachCardFromHandOrEquip 本来就两处都认）
+            const fcAreaIds = [
+                ...general.hand.map(c => c.id),
+                ...Object.values(general.equip).filter((c) => !!c).map(c => c!.id),
+            ]
+            if (action === 'discard' && fcAreaIds.length >= fcNeed) {
                 askPickCard(state, general, 'liru_fencheng_discard', '焚城',
                     `弃置至少${fcNeed}张牌`, {
-                        count: general.hand.length,
+                        count: fcAreaIds.length,
                         mode: 'discard',
+                        candidateCardIds: fcAreaIds,
                         extra: {
                             liru_fencheng_order: fcOrder,
                             liru_fencheng_pos: fcPos,

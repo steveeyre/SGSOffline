@@ -45,6 +45,7 @@ import { initRuanyuSkills } from './ruanyu-skills'
 import { initXunshuZuSkills } from './xunshu-zu-skills'
 import { initXuncanSkills } from './xuncan-skills'
 import { initYuanshaoSkills } from './yuanshao-skills'
+import { initYujinSpSkills } from './yujin-sp-skills'
 import { initWukuangSkills } from './wukuang-skills'
 import { initZhongyaoSpSkills } from './zhongyao-sp-skills'
 import { initLusuSpSkills } from './lusu-sp-skills'
@@ -65,6 +66,11 @@ import { initDongzhuoJieSkills } from './dongzhuo-jie-skills'
 import { initYangfengMouSkills } from './yangfeng-mou-skills'
 import { initLiubianSkills } from './liubian-skills'
 import { initXiahouyuanSpSkills } from './xiahouyuan-sp-skills'
+import { initDongzhaoSkills } from './dongzhao-skills'
+import { initGuanluSkills } from './guanlu-skills'
+import { initDengaiSpSkills } from './dengai-sp-skills'
+import { initLiuyaoSkills } from './liuyao-skills'
+import { initRuanjiSkills } from './ruanji-skills'
 
 
 /** 各包需要的引擎回调并集：每个 init 只取自己那几个键，其余键会被忽略 */
@@ -101,6 +107,7 @@ export type SkillPackageDeps =
     & Parameters<typeof initXunshuZuSkills>[0]
     & Parameters<typeof initXuncanSkills>[0]
     & Parameters<typeof initYuanshaoSkills>[0]
+    & Parameters<typeof initYujinSpSkills>[0]
     & Parameters<typeof initWukuangSkills>[0]
     & Parameters<typeof initZhongyaoSpSkills>[0]
     & Parameters<typeof initLusuSpSkills>[0]
@@ -117,6 +124,9 @@ export type SkillPackageDeps =
     & Parameters<typeof initYangfengMouSkills>[0]
     & Parameters<typeof initLiubianSkills>[0]
     & Parameters<typeof initXiahouyuanSpSkills>[0]
+    & Parameters<typeof initGuanluSkills>[0]
+    & Parameters<typeof initLiuyaoSkills>[0]
+    & Parameters<typeof initRuanjiSkills>[0]
 
 export function registerSkillPackages(deps: SkillPackageDeps): void {
     initWenqinSkills(deps)
@@ -151,6 +161,7 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initXunshuZuSkills(deps)
     initXuncanSkills(deps)
     initYuanshaoSkills(deps)
+    initYujinSpSkills(deps)
     initWukuangSkills(deps)
     initZhongyaoSpSkills(deps)
     initLusuSpSkills(deps)
@@ -171,6 +182,11 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initYangfengMouSkills(deps)
     initLiubianSkills(deps)
     initXiahouyuanSpSkills(deps)
+    initDongzhaoSkills(deps)
+    initGuanluSkills(deps)
+    initDengaiSpSkills(deps)
+    initLiuyaoSkills(deps)
+    initRuanjiSkills(deps)
 }
 
 

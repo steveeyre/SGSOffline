@@ -15,6 +15,7 @@ import { deckMetaFromDeck } from './deck-meta'
 import { addLog, createGeneralInstance } from './game-state'
 import { initGameActions } from './game-actions/lifecycle'
 import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerZhugeliangSpGameStart, triggerHongyanChoose } from './game-actions/setup'
+import { initDongzhaoMiaolue } from './game-actions/dongzhao-skills'
 import { initCangzhuoRecords } from './game-actions/wangyun-zu-skills'
 import { initXujingShangyu } from './game-actions/xujing-sp-skills'
 import { initChengfanMarks } from './game-actions/sunquan-zhi-skills'
@@ -331,6 +332,8 @@ export function localDeployGenerals(
         initQianlong(state)
         // 红颜（界小乔）：游戏开始时选择获得其他男性角色的一个含颜色或花色的技能
         triggerHongyanChoose(state)
+        // 妙略①（董昭）：游戏开始时获得两张【瞒天过海】
+        initDongzhaoMiaolue(state)
     }
     return { allDeployed }
 }

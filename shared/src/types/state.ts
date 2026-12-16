@@ -261,6 +261,8 @@ export interface GameState {
     kuangjianExtraTargetIdx?: number
     /** 额外回合的技能来源（放权/博图等），仅用于日志 */
     fangquanLabel?: string
+    /** 迎驾（董昭）：额外回合开始前先由该角色摸的张数，消费后清零 */
+    fangquanDraw?: number
     /** 回合序号（每回合开始自增，用于“每回合限一次”判定） */
     turnSerial?: number
     /**
@@ -274,6 +276,13 @@ export interface GameState {
      * 与 lastUsedCardLen 一样记在场上：文本说的是“上一张牌的使用者”，别的角色用牌也算。
      */
     lastCardUserIndex?: number
+    /**
+     * 上一名使用回复牌（【桃】/【桃园结义】，以及濒死时当【桃】用的【酒】）的角色下标（刘繇【狭局】）。
+     * 记在场上：别的角色使用回复牌也算“上一名”。
+     */
+    lastRecoverCardUserIndex?: number
+    /** 上一名使用伤害牌（杀类 / 【决斗】/【南蛮入侵】/【万箭齐发】/【火攻】）的角色下标（刘繇【狭局】） */
+    lastDamageCardUserIndex?: number
     /**
      * 赏誉（SP许靖）：“赏誉”标记的【杀】牌 id。牌会在角色间流动，所以记在场上而不是武将身上。
      */
@@ -362,6 +371,8 @@ export interface GameState {
      * 每个拦截钩子最多接管一次；否则佐定与伏枭会互相把对方再触发一次，直到步数耗尽。
      */
     cardUseInterceptAsked?: { cardId: string; hooks: number[] }
+    /** 厉行②：已问过「取消目标」的（使用者:牌 id:目标集合）键，避免同一动作被反复询问 */
+    lixingAskedKeys?: string[]
 }
 
 /** 单方（暖/冷）的本局累计战绩 */

@@ -59,6 +59,7 @@ import './responses/support'
 import { useCaseSimayiJieJiaozhao } from './respond-simple'
 import { executeDeferredTrickEffect } from './respond-confirm'
 import { applySkillUseInputs } from './respond-tail'
+import { getSkillUseCase } from './use-case-registry'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
 import { useCaseZhuzhiAnguo, useCaseEquipZhangbaSpear, useCaseLiubeiRende } from './respond-batch'
 import {
@@ -872,7 +873,7 @@ function useCaseWenyangZhuifeng(a: SkillUseCaseArgs): { error: string } | void {
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     const zfBlocked = skillBlockedReason(general, 'wenyang_zhuifeng', {
-        turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
+        turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     })
     if (zfBlocked) return { error: zfBlocked }
     if (general.skillsUsedThisTurn.filter((id) => id === 'wenyang_zhuifeng').length >= 2) {
@@ -897,13 +898,18 @@ function useCaseHuaxiongShizhan(a: SkillUseCaseArgs): { error: string } | void {
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'huaxiong_shizhan')) return { error: '你没有此技能' }
-    const usedSz = general.skillsUsedThisTurn.filter((id) => id === 'huaxiong_shizhan').length
-    if (usedSz >= 2) return { error: '本阶段【势斩】已使用两次' }
+    // 文本是「出牌阶段限两次」：按阶段键计数，额外出牌阶段重新给两次（不能拿回合计数顶替）
+    const szPhase = currentPhaseKey(state)
+    if (general.shizhanPhaseKey !== szPhase) {
+        general.shizhanPhaseKey = szPhase
+        general.shizhanCount = 0
+    }
+    if ((general.shizhanCount ?? 0) >= 2) return { error: '本阶段【势斩】已使用两次' }
     if (targets.length !== 1) return { error: '请选择1名其他角色' }
     const szTarget = targets[0]
     if (szTarget === general) return { error: '不能指定自己' }
     if (!szTarget.alive) return { error: '目标无效' }
-    general.skillsUsedThisTurn.push('huaxiong_shizhan')
+    general.shizhanCount = (general.shizhanCount ?? 0) + 1
     addLog(state, `【${name}】发动【势斩】，令【${getGeneralName(szTarget)}】视为对其使用【决斗】`)
     const szUserIdx = state.generals.indexOf(szTarget)
     const szTargetIdx = state.generals.indexOf(general)
@@ -1118,6 +1124,37 @@ function useCaseXuhuangJieDuanliang(a: SkillUseCaseArgs): { error: string } | vo
     return
 }
 
+
+/** 厉行①（SP于禁）：黑色基本/装备牌当【兵粮寸断】，可对自己用、无距离限制 */
+function useCaseYujinSpLixing(a: SkillUseCaseArgs): { error: string } | void {
+    const { state, general, name, targets, cardIds } = a
+    if (!hasSkill(general, 'yujin_sp_lixing')) return { error: '你没有此技能' }
+    if (cardIds.length !== 1) return { error: '请选择1张黑色基本牌或装备牌' }
+    if (targets.length !== 1) return { error: '请选择1名目标' }
+    const card = findCardInHandOrEquip(general, cardIds[0])
+    if (!card) return { error: '找不到该牌' }
+    if (card.suit !== CardSuit.SPADE && card.suit !== CardSuit.CLUB) return { error: '须为黑色牌' }
+    if (card.category !== CardCategory.BASIC && card.category !== CardCategory.EQUIPMENT) {
+        return { error: '须为黑色基本牌或装备牌' }
+    }
+    const target = targets[0]
+    if (!target?.alive) return { error: '目标已死亡' }
+    // 文本没有距离限制，也不限制目标：对自己或其他角色都可以
+    if (target.abolishedJudgeZone) return { error: '目标的判定区已废除（雄乱）' }
+    if (target.judgeZone.some(c => c.name === TrickCardName.SUPPLY_SHORTAGE)) return { error: '目标已有兵粮寸断' }
+    const removedCard = detachCardFromHandOrEquip(state, general, cardIds[0])
+    if ('error' in removedCard) return removedCard
+    target.judgeZone.push({
+        ...removedCard,
+        originalName: removedCard.name,
+        originalCategory: removedCard.category,
+        originalTrickType: removedCard.trickType,
+        name: TrickCardName.SUPPLY_SHORTAGE,
+        category: CardCategory.TRICK,
+        trickType: TrickType.DELAYED,
+    })
+    addLog(state, `【${name}】发动【厉行】（黑色牌当兵粮寸断），对【${getGeneralName(target)}】放置`)
+}
 
 /** daqiao_guose 的主动技结算（自 handleUseSkillImpl 的 switch 提取） */
 function useCaseDaqiaoGuose(a: SkillUseCaseArgs): { error: string } | void {
@@ -1460,11 +1497,14 @@ function useCaseZumaoYinbing(a: SkillUseCaseArgs): { error: string } | void {
 function useCaseXuyouChenglue(a: SkillUseCaseArgs): { error: string } | void {
     const {
         state, general, data, name, targets, cardIds,
-        checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
+        checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'xuyou_chenglue')) return { error: '你没有此技能' }
-    const errCl = checkOncePerTurn('xuyou_chenglue')
-    if (errCl) return errCl
+    // 成略文本是「转换技，出牌阶段限一次」：转换技会被 skillMaxUses 判为动态上限，
+    // 中央的阶段护栏不接管，这里必须自己按阶段实例计数（同回合第二个出牌阶段要能再发）
+    if (skillUsesInPhase(general, currentPhaseKey(state), 'xuyou_chenglue') >= 1) {
+        return { error: '本阶段已发动过，次数已用完' }
+    }
     const isYang = general.chenglueYang !== false
     const drawCount = isYang ? 1 : 2
     const discardCount = isYang ? 2 : 1
@@ -1472,7 +1512,6 @@ function useCaseXuyouChenglue(a: SkillUseCaseArgs): { error: string } | void {
     general.chenglueYang = !isYang
     const drawn = drawForGeneral(state, general, drawCount)
     general.hand.push(...drawn)
-    markUsed('xuyou_chenglue')
     addLog(state, `【${name}】发动【成略】（${isYang ? '阳' : '阴'}），摸${drawn.length}张牌，须弃置${discardCount}张手牌`)
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
@@ -1551,8 +1590,8 @@ function useCaseHandangJiefan(a: SkillUseCaseArgs): { error: string } | void {
     // 没有攻击范围内含其的角色时发动毫无意义，不能白白消耗限定技
     if (jfSeq.length === 0) return { error: '没有攻击范围内含该角色的其他角色' }
     markLimited('handang_jiefan')
-    // 第一轮发动：此回合结束时复原，可再用一次
-    if ((state.roundState?.roundNumber ?? 0) === 1) general.jiefanRestoreTurn = state.turnSerial
+    // 第一轮发动：此回合结束时复原，可再用一次（轮 = roundSerial，第 0 轮即首轮）
+    if ((state.roundSerial ?? 0) === 0) general.jiefanRestoreTurn = state.turnSerial
     addLog(state, `【${name}】发动【解烦】，攻击范围内含【${getGeneralName(jfTarget)}】的角色依次选择`)
     const jfFirst = jfSeq.shift()!
     const jfFirstGeneral = state.generals[jfFirst]
@@ -2392,6 +2431,10 @@ export function handleUseSkillImpl(
         case 'xuhuang_duanliang':
             return useCaseXuhuangJieDuanliang(caseArgs)
 
+        // ── 厉行（SP于禁）：黑色基本/装备牌当兵粮寸断，无距离限制、可对自己用
+        case 'yujin_sp_lixing':
+            return useCaseYujinSpLixing(caseArgs)
+
         // ── 国色（大乔）：方块牌当乐不思蜀
         case 'daqiao_guose':
             return useCaseDaqiaoGuose(caseArgs)
@@ -2561,8 +2604,12 @@ export function handleUseSkillImpl(
         case 'liru_fencheng':
             return useCaseLiruFencheng(caseArgs)
 
-        default:
+        default: {
+            // 技能包自己登记的主动技（registerSkillUseCase）：核心文件不认具体武将
+            const registered = getSkillUseCase(data.skillId)
+            if (registered) return registered(caseArgs)
             return { error: `未知技能：${data.skillId}` }
+        }
     }
 }
 

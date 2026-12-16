@@ -162,6 +162,7 @@ export interface PlayTailDeps {
         run: () => unknown,
         value?: ActionEstimate | PlayAction,
         act?: PlayAction,
+        actSearchEligible?: boolean,
     ) => void
     inRangeFoes: ReturnType<typeof rankEnemies>
     canAttack: boolean
@@ -202,7 +203,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             // 手牌越少越答不上【杀】，决斗越容易落地
             const fjScore = 30 + (fjFoe.g.hand.length <= 1 ? 8 : 0)
             offer('xiahourong_fenjian', fjScore, ['burst'], () =>
-                useSkill('xiahourong_fenjian', [fjFoe.index]))
+                useSkill('xiahourong_fenjian', [fjFoe.index]),
+                undefined, skillAction('xiahourong_fenjian', [fjFoe.index]), false)
         }
     }
     // 定品（SP陈群）：弃一类本回合没用过的牌，令已受伤的敌人判定（黑色按其已损失体力补牌）
@@ -217,7 +219,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             .sort((a, b) => (b.g.maxHp - b.g.hp) - (a.g.maxHp - a.g.hp))[0]
         if (dpCard && dpFoe) {
             offer('chenqun_sp_dingpin', 40, ['control'], () =>
-                useSkill('chenqun_sp_dingpin', [dpFoe.index], [dpCard.id]))
+                useSkill('chenqun_sp_dingpin', [dpFoe.index], [dpCard.id]),
+                undefined, skillAction('chenqun_sp_dingpin', [dpFoe.index], [dpCard.id]), false)
         }
     }
     // 灭害（SP华佗）：两张牌当无距离与次数限制的刺【杀】。
@@ -288,7 +291,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     }
     // 巧说（界简雍）：与敌人拼点，赢则下一张基本牌多指定一个目标
     if (!skillBlockedReason(active, 'jianyong_qiaoshuo', {
-        turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
+        turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     }) && !onceUsed('jianyong_qiaoshuo') && hand.length > 0) {
         const qsFoe = enemies.filter(({ g }) => g.hand.length > 0)
             .sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
@@ -382,14 +385,16 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         && active.shenshiYin === true) {
         const ssFoes = enemies.filter(({ g }) => g.alive && g.hand.length > 0)
         if (ssFoes.length > 0) {
-            offer('kuailiang_shenshi', 42, ['control'], () => useSkill('kuailiang_shenshi', ssFoes.map(({ index }) => index)))
+            offer('kuailiang_shenshi', 42, ['control'], () => useSkill('kuailiang_shenshi', ssFoes.map(({ index }) => index)),
+                skillAction('kuailiang_shenshi', ssFoes.map(({ index }) => index)))
         }
     }
     // 知略（星张郃）：视为使用普通【杀】（不计次数与距离）
     if (knowsSkill(active, 'zhanghe_xing_zhilue')
         && !(active.zhilueUsed ?? []).includes('slash') && enemies.length > 0) {
         offer('zhanghe_xing_zhilue', 52, ['burst'],
-            () => useSkill('zhanghe_xing_zhilue', [], [], { mode: 'slash' }))
+            () => useSkill('zhanghe_xing_zhilue', [], [], { mode: 'slash' }),
+            undefined, skillAction('zhanghe_xing_zhilue', [], [], { mode: 'slash' }), false)
     }
     // 知略·移动：把敌人的装备/判定牌搬给自己（有合法目标时才发）
     if (knowsSkill(active, 'zhanghe_xing_zhilue')
@@ -397,7 +402,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         const zlField = enemies.filter(({ g }) => g.alive && equippedCards(g).length > 0)[0]
         if (zlField) {
             offer('zhanghe_xing_zhilue', 34, ['value'],
-                () => useSkill('zhanghe_xing_zhilue', [], [], { mode: 'move' }))
+                () => useSkill('zhanghe_xing_zhilue', [], [], { mode: 'move' }),
+                undefined, skillAction('zhanghe_xing_zhilue', [], [], { mode: 'move' }), false)
         }
     }
     // 枪舞（张星彩）：弃一张废牌，本阶段的【杀】获得无距离/无次数与乘势加伤。
@@ -497,12 +503,14 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     }
     // 刃掣（谋祝融）：弃牌逼敌人弃牌，非【杀】还能补牌
     if (knowsSkill(active, 'zhurong_mou_renche') && hand.length >= 2) {
-        const rcUsed = active.rencheUsesTurn === (state.turnSerial ?? 0) ? (active.rencheUses ?? 0) : 0
         const rcSlash = state.discard.filter((c) => isSlash(c) && c.discardTurn === state.turnSerial).length
         const rcLimit = Math.max(1, rcSlash)
+        const rcUsed = active.renchePhaseKey === currentPhaseKey(state) ? (active.renchePhaseUses ?? 0) : 0
         const rcFoe = [...enemies].filter(({ g }) => g.alive && (g.hand.length > 0 || equippedCards(g).length > 0))[0]
-        if (rcUsed < rcLimit && rcFoe) {
-            offer('zhurong_mou_renche', 32, ['control'], () => useSkill('zhurong_mou_renche', [rcFoe.index]), skillAction('zhurong_mou_renche', [rcFoe.index]))
+        const rcPool = [...hand, ...equippedCards(active)].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
+        if (rcUsed < rcLimit && rcFoe && rcPool.length >= rcLimit) {
+            const rcIds = rcPool.slice(0, rcLimit).map((c) => c.id)
+            offer('zhurong_mou_renche', 32, ['control'], () => useSkill('zhurong_mou_renche', [rcFoe.index], rcIds), skillAction('zhurong_mou_renche', [rcFoe.index], rcIds))
         }
     }
 
@@ -552,7 +560,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             .filter((c) => c.discardTurn === state.turnSerial && !tlUsed.includes(c.id)
                 && c.name !== TrickCardName.NEGATE)
         // 探乱拿出来的牌走 handleBasicCard / handleTrickCard 结算，合法性必须与「从手里打出」同口径：
-        // quoteVirtualUse 统一算次数、距离与目标是否合法；借刀杀人（要两名目标）与延时锦囊
+        // quoteVirtualUse 统一算次数、距离与目标是否合法；借刀（要两名目标）与延时锦囊
         // （判定区还有额外限制）单目标技能给不全，那里直接判不可用
         const tlInfo = (c: Card) => quoteVirtualUse(state, active, c)
         const tlCard = tlCands.find((c) => tlInfo(c).usable)
@@ -572,7 +580,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             .sort((a, b) => enemyTargetScore(state, b.g) - enemyTargetScore(state, a.g))[0]
         const mhCount = active.hp >= 3 && mhVictim ? 4 : mhVictim ? 3 : 2
         offer('skill:manhou', mhCount === 4 ? 40 : 30, ['value'],
-            () => useSkill('zhurong_sp_manhou', [], [], { count: mhCount }))
+            () => useSkill('zhurong_sp_manhou', [], [], { count: mhCount }),
+            undefined, skillAction('zhurong_sp_manhou', [], [], { count: mhCount }), false)
     }
     // 纠思（刘衿刘佩）：翻面换一张【杀】。翻面等于放弃下一个回合，只有「手里没有杀、却差这一刀」时值得；
     // 旧口径只要求距离内有 1 血敌人，同一次决策里真【杀】分数更高，纠思永远选不中（整局零触发）。
@@ -619,7 +628,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             .slice(0, Math.min(tsWant, hand.length - 1))
         if (tsPay.length > 0) {
             offer('skill:tousui', tsPay.length >= 2 ? 54 : 44, ['burst'],
-                () => useSkill('chengji_tousui', [tsFoe.index], tsPay.map((c) => c.id)))
+                () => useSkill('chengji_tousui', [tsFoe.index], tsPay.map((c) => c.id)),
+                undefined, skillAction('chengji_tousui', [tsFoe.index], tsPay.map((c) => c.id)), false)
         }
     }
     // 先著（闪张郃·魏）：弃非伤害牌视为不计入次数限制的【杀】，每个类型限一次
@@ -687,7 +697,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     }
     // 义烈（周处）：两张同色手牌当基本牌，优先当【桃】补血，其次当【杀】
     if (knowsSkill(active, 'zhouchu_yilie') && hand.length >= 2) {
-        const ylRound = state.roundState?.roundNumber ?? 0
+        // 义烈的每轮限次在引擎侧已改用 roundSerial，AI 侧必须同口径
+        const ylRound = state.roundSerial ?? 0
         const ylUsed = active.yilieRound === ylRound ? (active.yilieNames ?? []) : []
         const ylIsRed = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
         const ylPairs: Card[][] = []
@@ -999,6 +1010,8 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         // 那种情况下 best 只是矮子里拔将军，second 也没有对比意义，MACRO_MARGIN 失效。
         const baseInReps = reps.some((rep) => rep.entry.item.option === baseTop.option)
         if (reps.length >= 2) {
+            // 命中统计：macro_pimc 也走 evaluateRollout，补丁统计必须能看见开关已生效
+            if (experimentOn(aiFaction, 'leaf_value_model')) noteExperiment('leaf_value_model')
             // 档位只看「真受威胁」（斩杀窗口 / 残血），不看人数差：斗地主里地主天然 1v2，
             // 用人数差判定会让地主每一次出牌都进 critical 档（plies 40 × samples 96 ≈ 3800 步），
             // 单步 13–27 秒，一回合连续几次就把界面冻住，用户直接当成卡死。
@@ -1182,21 +1195,27 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             }
         }
     } else if (!appliedForce && aiState.rolloutDepth === 0 && experimentOn(aiFaction, 'play_rollout')) {
+        const deep = experimentOn(aiFaction, 'play_rollout_deep')
+        const tieWindow = deep ? 10 : ROLLOUT_TIE_WINDOW
+        const rolloutPlies = deep ? 6 : ROLLOUT_PLIES
+        const rolloutSamples = deep ? 12 : ROLLOUT_SAMPLES
         const baseTop = ranked[0]
         const near = ranked
             .filter((entry) => !!entry.option.act && entry.final >= passScore &&
-                baseTop.final - entry.final <= ROLLOUT_TIE_WINDOW)
+                baseTop.final - entry.final <= tieWindow)
             .slice(0, ROLLOUT_MAX_CANDIDATES)
         if (near.length >= 2) {
+            if (experimentOn(aiFaction, 'leaf_value_model')) noteExperiment('leaf_value_model')
+            if (deep) noteExperiment('play_rollout_deep')
             const knownIds = state.generals.map((_, index) =>
                 new Set(knownHand(state, index).map((c) => c.id)))
             const seedBase = (getRandomCursor() ^ 0x9e3779b9) >>> 0
             const values = new Map<PlayOption, number>()
             for (const entry of near) {
                 const samples: number[] = []
-                for (let sample = 0; sample < ROLLOUT_SAMPLES; sample++) {
+                for (let sample = 0; sample < rolloutSamples; sample++) {
                     const value = rolloutAction(state, playerId, entry.option.act!,
-                        knownIds, (seedBase + sample * 0x85ebca6b) >>> 0)
+                        knownIds, (seedBase + sample * 0x85ebca6b) >>> 0, { plies: rolloutPlies })
                     if (value !== null) samples.push(value)
                 }
                 if (samples.length > 0) {
@@ -1273,7 +1292,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
                     final: finalByCandidate.get(candidate),
                     chosen: candidate === option,
                     plans: candidate.plans,
-                    act: candidate.act,
+                    act: candidate.act ?? candidate.replayAct,
                 })),
                 search: searchMeta,
             }

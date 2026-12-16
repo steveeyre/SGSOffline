@@ -1,0 +1,18 @@
+# Turn/Round 结尾字段的类别例外表：只登记「字面看着像周期标记、实际是限次计数」的字段。
+# 约定见 shared/src/types/general.ts 头注释：*Used* 是限次、*Asked*/*Prompt*/*Gate* 是防重入、裸 *Turn*/*Round* 是归属标记。
+#
+# 列：field	class	skill_id	note
+field	class	skill_id	note
+xiongjinSelfRound	used	dongzhuo_xing_xiongjin	雄进①：每轮各限一次，记本轮已发动
+xiongjinOtherRound	used	dongzhuo_xing_xiongjin	雄进②：每轮各限一次，与①在同轮互不占用
+shijiRound	used	zhoubuyi_shiji	十计：每种牌名每轮限一次（配合 shijiNames）
+weijingRound	used	luzhi_weijing	卫境：每轮限一次
+gezhiTurn	used	chenqun_zu_gezhi	革制：每回合限一次
+qingjueRound	used	xunshi_zu_qingjue	清绝补发：每轮限一次（不要与 qingjueHpTurn 的回合口径合并）
+pianchongTurn	used	guozhao_shan_pianchong	偏宠：每回合一次
+kuansaiTurn	used	qianzhao_kuansai	款塞：每回合限一次
+zhenshanUseTurn	used	quancong_zhenshan	赈赡：每回合限一次
+kaigongTurn	used	lidian_ji_kaigong	慨公：每回合限一次
+faenShiTurn	used	chenqun_shi_faen	法恩：每回合两次
+tuxiMouTurn	used	zhangliao_mou_tuxi	突袭：你的回合内限两次
+chenqingRound	used	caiwenji_sp_chenqing	陈情：每轮限一次

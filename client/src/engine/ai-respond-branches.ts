@@ -475,6 +475,10 @@ export function respondSkillInteractions(
             if (ally && sunjian_yinghun_lostHp >= 1) {
                 payload.action = 'modeA'
                 payload.targetIndex = ally.index
+            } else if (ally) {
+                // X=0（界孙坚满血）：模式B 是「摸1弃0」，纯赚
+                payload.action = 'modeB'
+                payload.targetIndex = ally.index
             } else {
                 payload.action = 'skip'
             }
@@ -505,7 +509,7 @@ export function respondSkillInteractions(
                 const txVictim = state.generals[(ctx.killTargetIndex as number) ?? -1]
                 if (txVictim && !isEnemy(state, txVictim, playerId)) break
             }
-            // 借刀杀人：被借刀的人要砍「被砍者」，砍不到（距离不够）时只能放弃——
+            // 借刀：被借刀的人要砍「被砍者」，砍不到（距离不够）时只能放弃——
             // 硬交【杀】会被引擎判「距离太远」整条拒掉（seed 3496 的 2 次拒绝）。
             const bkVictimIndex = ctx.killTargetIndex as number | undefined
             if (ctx.skillId !== 'zhaoyan_tongxie_slash' && typeof bkVictimIndex === 'number') {

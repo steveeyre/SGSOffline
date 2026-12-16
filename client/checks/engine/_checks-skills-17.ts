@@ -50,13 +50,26 @@ console.log('[突袭：你的回合内限两次]')
     s.generals[0].hand = [card('tx2', BasicCardName.PEACH, CardSuit.HEART, 6)]
 
     zl.tuxiMouTurn = 13
-    zl.tuxiMouUses = 1
+    zl.tuxiMouUses = 0
     maybeZhangliaoMouTuxi(s, zl, ['tx1'])
-    check('突袭：本回合只发动过一次时询问', !!findPending(s, 'zhangliao_mou_tuxi'), queue(s))
+    check('突袭：本回合未发动过时询问', !!findPending(s, 'zhangliao_mou_tuxi'), queue(s))
+    // 真实走一遍：确认 → 选牌弃置，记次在 pickTuxi 末尾
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'ok' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['tx1'] } as any)
+    check('突袭：真实发动一次后记一次', zl.tuxiMouUses === 1, zl.tuxiMouUses)
 
     s.pendingResponseQueue = []
-    zl.tuxiMouUses = 2
-    maybeZhangliaoMouTuxi(s, zl, ['tx1'])
+    zl.hand.push(card('tx3', BasicCardName.PEACH, CardSuit.HEART, 8))
+    s.generals[0].hand = [card('tx4', BasicCardName.PEACH, CardSuit.HEART, 9)]
+    maybeZhangliaoMouTuxi(s, zl, ['tx3'])
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'ok' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['tx3'] } as any)
+    check('突袭：真实发动两次后记满两次', zl.tuxiMouUses === 2, zl.tuxiMouUses)
+
+    s.pendingResponseQueue = []
+    zl.hand.push(card('tx5', BasicCardName.PEACH, CardSuit.HEART, 10))
+    s.generals[0].hand = [card('tx6', BasicCardName.PEACH, CardSuit.HEART, 11)]
+    maybeZhangliaoMouTuxi(s, zl, ['tx5'])
     check('突袭：本回合已发动两次时不再询问', !findPending(s, 'zhangliao_mou_tuxi'), queue(s))
 }
 

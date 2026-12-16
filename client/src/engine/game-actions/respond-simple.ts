@@ -16,6 +16,7 @@ import { randomInt } from '../rng'
 import { checkTuntian, clearEquipSlot, findCardInHandOrEquip, hasSkill, indexOfGeneral, spendRenjie, triggerLianying, triggerXiaoji } from './base'
 import { dealDamage, loseHp, maybeZongxuan, removeCardFromHandOrEquip } from './damage'
 import { markDaili } from './expansion-cards'
+import { noteMiaoyanShown, resolveMiaoyanNoDamage } from './wangyun-zu-skills'
 import { shefuNegateOnUseWithResume } from './shefu'
 import { resolveSkillJudge } from './judge'
 import { IntentUseSkill } from 'sgsoffline-shared'
@@ -272,14 +273,15 @@ export function useCaseSimayiJieJiaozhao(a: SkillUseCaseArgs): { error: string }
     if (!hasSkill(general, jzSkillId)) return { error: '你没有此技能' }
     const jzMode = data.skillId.endsWith('_mod2') ? 2
         : data.skillId.endsWith('_mod1') ? 1 : 0
-    const jzRound = state.roundState?.roundNumber ?? 0
+    // 矫诏修改一/二文本是「每轮限一次」：轮 = roundSerial
+    const jzRound = state.roundSerial ?? 0
     if (jzMode === 0) {
         const jzErr = checkOncePerTurn(jzSkillId)
         if (jzErr) return jzErr
     } else {
         if ((general.jiaozhaoUpgrade ?? 0) < jzMode) return { error: '【矫诏】的修改等级不足' }
         const usedRound = jzMode === 1 ? general.jiaozhaoMod1Round : general.jiaozhaoMod2Round
-        if (usedRound === jzRound) return { error: '本大回合已发动过此修改' }
+        if (usedRound === jzRound) return { error: '本轮已发动过此修改' }
     }
     const jzVirtual = jzMode === 2
     if (jzVirtual) {
@@ -476,6 +478,8 @@ export function respondFireAttackShow(
         if (targetGeneral.hand.length === 0) {
             addLog(state, `【${getGeneralName(targetGeneral)}】没有手牌，【火攻】未造成伤害`)
             state.pendingResponseQueue.shift()
+            const fireUserNone = state.generals[ctx.userIndex]
+            if (fireUserNone) resolveMiaoyanNoDamage(state, fireUserNone)
             return
         }
         // 展示是强制行为，手上必须亮一张。指定的牌不在手里（被前面的结算换走、
@@ -491,6 +495,8 @@ export function respondFireAttackShow(
         markDaili(state, targetGeneral, [shownCard])
         state.pendingResponseQueue.shift()
         const fireUser = state.generals[ctx.userIndex]
+        // 谬焰（王瓘）：记下这张火攻展示过的手牌，阳项结算时一次性收回
+        if (fireUser) noteMiaoyanShown(fireUser, shownCard.id)
         if (fireUser?.alive && fireUser.hand.some(c => c.suit === shownCard.suit)) {
             state.pendingResponseQueue.unshift({
                 type: ResponseType.FIRE_ATTACK_SHOW,
@@ -505,6 +511,7 @@ export function respondFireAttackShow(
             })
         } else {
             addLog(state, `【${getGeneralName(fireUser ?? targetGeneral)}】没有同花色的手牌，【火攻】未造成伤害`)
+            if (fireUser) resolveMiaoyanNoDamage(state, fireUser)
         }
         // 晖云（胡班）：记录展示牌，结算结束后选择一项
         if (fireUser && hasSkill(fireUser, 'huban_huiyun')
@@ -537,6 +544,7 @@ export function respondFireAttackShow(
     } else {
         addLog(state, `【${getGeneralName(targetGeneral)}】放弃弃牌，【火攻】未造成伤害`)
         state.pendingResponseQueue.shift()
+        resolveMiaoyanNoDamage(state, targetGeneral)
     }
     return
 }

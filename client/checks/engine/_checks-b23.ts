@@ -41,7 +41,7 @@ function setup(seed: number, turnSerial = 1) {
     lb.hand = [card('zs-use', TrickCardName.DRAW_TWO, CardSuit.HEART, 7)]
     const outcome = handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'zs-use' } as any) as any
     const pending = findPending(st, 'liubiao_zishou')
-    check('自守：用牌结算结束后挂起询问',
+    check('自守：出牌阶段用牌结算结束后挂起询问',
         !(outcome && outcome.error) && !!pending,
         `${JSON.stringify(outcome)} | ${queue(st)}`)
     if (pending) {
@@ -63,7 +63,7 @@ function setup(seed: number, turnSerial = 1) {
         JSON.stringify(denied))
 }
 
-// ── B. 自守：牌堆里没有同花色点数的牌 → 不问，也不消耗次数 ──
+// ── B. 自守：牌堆里没有同花色点数的牌 → 不问 ──
 {
     const { st, lb } = setup(2302)
     st.turnPhase = 'action' as any
@@ -71,18 +71,17 @@ function setup(seed: number, turnSerial = 1) {
     lb.hand = [card('zs-use2', TrickCardName.DRAW_TWO, CardSuit.HEART, 7)]
     handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'zs-use2' } as any)
     check('自守：牌堆没有同花色点数的牌时不询问',
-        !findPending(st, 'liubiao_zishou') && !lb.skillsUsedThisTurn.includes('liubiao_zishou'),
-        `used=${lb.skillsUsedThisTurn.join(',')} | ${queue(st)}`)
+        !findPending(st, 'liubiao_zishou'), queue(st))
     // 随后牌堆里有了同点数的牌，再出一张同花色点数的牌仍能发动
     st.deck.push(card('zs-deck-3', BasicCardName.DODGE, CardSuit.HEART, 7))
     lb.hand.push(card('zs-use3', TrickCardName.DRAW_TWO, CardSuit.HEART, 7))
     handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'zs-use3' } as any)
-    check('自守：上一张没拿到牌时视为未发动，后面仍可发动',
+    check('自守：牌堆里有牌时仍可发动',
         !!findPending(st, 'liubiao_zishou'),
         queue(st))
 }
 
-// ── C. 自守：本回合发动过之后，再出牌不再询问 ──
+// ── C. 自守：文本不再限一次，之后每张牌结算结束都能再问 ──
 {
     const { st, lb } = setup(2303)
     st.turnPhase = 'action' as any
@@ -93,16 +92,16 @@ function setup(seed: number, turnSerial = 1) {
     ]
     handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'zs-a' } as any)
     handleRespond(st, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-    // 再次用同花色点数的牌：牌堆已空，也不该问
+    // 再次用同花色点数的牌：牌堆里补一张，应该照常再问
     st.deck.push(card('zs-deck-5', BasicCardName.DODGE, CardSuit.HEART, 7))
     lb.useOnlySelfTurn = undefined // 只为放行这张自我目标的牌，闸门本身在 A 段已断言
     handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'zs-b' } as any)
-    check('自守：出牌阶段限一次',
-        !findPending(st, 'liubiao_zishou') && lb.skillsUsedThisTurn.includes('liubiao_zishou'),
+    check('自守：不再限一次，第二张牌结算后照样询问',
+        !!findPending(st, 'liubiao_zishou'),
         `${lb.skillsUsedThisTurn.join(',')} | ${queue(st)}`)
 }
 
-// ── D. 自守：放弃发动不消耗次数 ──
+// ── D. 自守：放弃发动不设「不能对其他角色用牌」的闸门 ──
 {
     const { st, lb } = setup(2304)
     st.turnPhase = 'action' as any
@@ -110,9 +109,9 @@ function setup(seed: number, turnSerial = 1) {
     lb.hand = [card('zs-c', TrickCardName.DRAW_TWO, CardSuit.HEART, 7)]
     handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'zs-c' } as any)
     handleRespond(st, HUMAN_PLAYER_ID, { action: 'decline' } as any)
-    check('自守：放弃不消耗次数',
-        !lb.skillsUsedThisTurn.includes('liubiao_zishou') && lb.useOnlySelfTurn !== st.turnSerial,
-        `used=${lb.skillsUsedThisTurn.join(',')} | gate=${lb.useOnlySelfTurn}`)
+    check('自守：放弃不设闸门',
+        lb.useOnlySelfTurn !== st.turnSerial,
+        `gate=${lb.useOnlySelfTurn}`)
 }
 
 // ── E. 宗室：回合开始时挂起；确认后记本回合 ──

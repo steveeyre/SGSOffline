@@ -18,7 +18,7 @@ function hasCardInAnyArea(general: GeneralInstance): boolean {
         || general.judgeZone.length > 0
 }
 
-/** 借刀杀人的持刀者候选：有武器，且存在可被要求出杀的合法目标 */
+/** 借刀的持刀者候选：有武器，且存在可被要求出杀的合法目标 */
 export function borrowHolderCandidates(state: GameState, user: GeneralInstance, noSelf: boolean): number[] {
     const out: number[] = []
     for (const g of state.generals) {

@@ -1,0 +1,55 @@
+{
+ "note": "静态对账查不到应答的询问 id。多数是「按 ResponseType 直接分派」或「内部续接标记」（_resume/_finish/_cleanup/_settle/_next，由 resumeAfter... 驱动），不是玩家响应询问。真正的响应询问断链应为 0；新增即红，确认属于第 8/9 类后再进这里。",
+ "orphan": [
+  {
+   "id": "chengpu_chunlao",
+   "file": "turn-end-phase.ts",
+   "note": ""
+  },
+  {
+   "id": "dingfeng_fenxun_penalty",
+   "file": "turn-finish.ts",
+   "note": ""
+  },
+  {
+   "id": "pengyang_xiaofan_after",
+   "file": "game-actions\\skill-asks-branches.ts",
+   "note": ""
+  },
+  {
+   "id": "pindian",
+   "file": "game-actions\\pindian.ts",
+   "note": ""
+  },
+  {
+   "id": "tie_chain_transmit",
+   "file": "game-actions\\damage.ts",
+   "note": ""
+  },
+  {
+   "id": "xuyou_sp_lipan_finish",
+   "file": "game-actions\\skill-response.ts",
+   "note": ""
+  },
+  {
+   "id": "zhangjiao_leiji",
+   "file": "game-actions\\judge.ts",
+   "note": ""
+  },
+  {
+   "id": "zhoubuyi_shiji_finish",
+   "file": "game-actions\\skill-asks-branches.ts",
+   "note": ""
+  },
+  {
+   "id": "zhugeliang_sp_bingqu_declare",
+   "file": "game-actions\\zhugeliang-sp-skills.ts",
+   "note": ""
+  },
+  {
+   "id": "zhuzhi_anguo_after_slash",
+   "file": "game-actions\\respond-batch.ts",
+   "note": ""
+  }
+ ]
+}

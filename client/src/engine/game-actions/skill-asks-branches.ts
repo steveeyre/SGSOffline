@@ -459,7 +459,7 @@ export const chooseVirtualTrickSingleTarget: ResponseHandler = (state, general, 
     if (data.action === 'decline') return
     const info = virtualTrickCtx(pending)
     if (!info) return
-    // 借刀杀人：第二段目标（持刀者已保存在上下文里）
+    // 借刀：第二段目标（持刀者已保存在上下文里）
     const ctx = pendingCtx(pending)
     const holderField = info.kind === 'jinjin' ? 'jinjinHolderIndex' : 'zhoubuyi_shiji_holderIndex'
     const holderIdx = ctx[holderField] as number | undefined
@@ -1233,7 +1233,11 @@ export const confirmXianying: ResponseHandler = (state, general, pending, data) 
         general.qinlang_xianying_discardCounts = []
     }
     const counts = general.qinlang_xianying_discardCounts ?? []
-    if (general.hand.length === 0) {
+    // 「弃置任意张牌」的候选是手牌 + 装备区：只用 hand.length 会让「有装备没手牌」的人
+    // 直接被判成「只能弃 0 张」，与 allowEquip 的意图相反
+    const xianyingAreaCount = general.hand.length
+        + Object.values(general.equip).filter((c) => !!c).length
+    if (xianyingAreaCount === 0) {
         if (!counts.includes(0)) {
             general.qinlang_xianying_discardCounts = [...counts, 0].sort((a, b) => a - b)
             addLog(state, `【${getGeneralName(general)}】【贤膺】弃置0张牌`)
@@ -1241,13 +1245,13 @@ export const confirmXianying: ResponseHandler = (state, general, pending, data) 
         resumeAfterXianying(state)
         return
     }
-    if (Array.from({ length: general.hand.length + 1 }, (_, i) => i).every(n => counts.includes(n))) {
+    if (Array.from({ length: xianyingAreaCount + 1 }, (_, i) => i).every(n => counts.includes(n))) {
         resumeAfterXianying(state)
         return
     }
     askPickCard(state, general, 'qinlang_xianying_discard', '贤膺',
         '弃置任意张牌（不能选择本轮已弃置过的张数）', {
-            count: general.hand.length, mode: 'discard',
+            count: xianyingAreaCount, mode: 'discard',
             extra: {
                 minCount: 0,
                 allowEquip: true,

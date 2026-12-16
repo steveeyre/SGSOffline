@@ -441,7 +441,7 @@ console.log('[结算修复]')
 }
 
 {
-    // 铁骑：借刀杀人逼着砍队友时不发动
+    // 铁骑：借刀逼着砍队友时不发动
     const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 0
@@ -1413,7 +1413,7 @@ console.log('[濒死询问：种子 2989436278 的黄盖局，顺序从濒死者
 
 console.log('[藤甲：普通【杀】无效，不询问【闪】]')
 {
-    // 种子 1568478628 的实战：借刀杀人令郭嘉对穿【藤甲】的诸葛亮出普通【杀】，
+    // 种子 1568478628 的实战：借刀令郭嘉对穿【藤甲】的诸葛亮出普通【杀】，
     // 引擎却先要诸葛亮出【闪】再走伤害，等于让藤甲只挡伤害不挡结算。
     const s = build(['caocao', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'machao'], 1568)
     s.activeGeneralIndex = 3

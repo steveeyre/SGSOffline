@@ -260,10 +260,36 @@ function pickSkillOptionRaw(
         if (has('slash') && basics >= 2) return 'slash'
         return has('draw') ? 'draw' : safeSkillFallback(options)
     }
-    // 疑城（徐盛）：己方摸一张再弃一张，可能直接把装备穿上，有牌就发
-    if (skillId === 'xusheng_yicheng') {
-        const ycTarget = state.generals[(ctx.xusheng_yicheng_targetIndex as number) ?? -1]
-        if (has('confirm') && ycTarget?.alive && ycTarget.hand.length > 0) return 'confirm'
+    // 疑城（徐盛）已随技能删除
+    // 刚谏（田丰）：逼对方打自己一刀，换「其本回合不能用锦囊」——血够、自己躲得掉、对方手牌多（很可能是锦囊流）时才发
+    if (skillId === 'tianfeng_gangjian') {
+        const gjActive = state.generals[(ctx.gangjianActiveIndex as number) ?? -1]
+        const selfCanDodge = !!self
+            && (self.hand.some(c => c.name === BasicCardName.DODGE) || knowsSkill(self, 'tianfeng_guijie'))
+        if (has('confirm') && self && self.hp >= 2 && selfCanDodge
+            && gjActive?.alive && gjActive.hand.length >= 2) return 'confirm'
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
+    // 镇敌（曹真）：封一名角色的出牌——敌方还有人能动作（手牌够）时才发，否则白送一张牌
+    if (skillId === 'caozhen_zhendi') {
+        const zhendiFoe = state.generals.some(g => g.alive
+            && isEnemy(state, g, self?.playerId ?? '') && g.hand.length > 0)
+        if (has('confirm') && self && zhendiFoe) return 'confirm'
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
+    // 厉行②（SP于禁）：取消此牌对「判定区有同色牌」的角色的效果——只有挨打的己方能救，敌方的牌不拦
+    if (skillId === 'yujin_sp_lixing') {
+        const voidIdx = (ctx.lixingVoidIndices as number[]) ?? []
+        const friendly = voidIdx.some(i => {
+            const g = state.generals[i]
+            return !!g?.alive && !isEnemy(state, g, self?.playerId ?? '')
+        })
+        if (has('confirm') && friendly) return 'confirm'
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
+    // 贪生（SP于禁）：有人跳摸牌阶段，自己白摸一张、对方也补一张——牌堆还有牌就发
+    if (skillId === 'yujin_sp_tansheng') {
+        if (has('confirm') && self && state.deck.length > 0) return 'confirm'
         return has('decline') ? 'decline' : safeSkillFallback(options)
     }
     // 射却（星甘宁）：敌方有装备时白嫖一刀（无视防具），直接发
@@ -278,12 +304,113 @@ function pickSkillOptionRaw(
         if (has('confirm') && fjDying?.alive && !isEnemy(state, fjDying, self?.playerId ?? '')) return 'confirm'
         return has('decline') ? 'decline' : safeSkillFallback(options)
     }
-    // 破军（徐盛）：把目标的牌压上武将牌，拆装备最赚
-    if (skillId === 'xusheng_pojun') {
-        const pjTarget = state.generals[(ctx.xusheng_pojun_targetIndex as number) ?? -1]
-        if (has('confirm') && pjTarget?.alive) return 'confirm'
+    // 谋刚烈（谋夏侯惇）的询问自带两个选项、没有放弃项，走的是 pickSkillOption 这条路。
+    // 「对来源造成 1 点伤害」严格优于「弃置一张牌」，所以直接选后者（option2）。
+    // 标/界刚烈的询问不带选项表，判在 ai-respond/skill-activate-confirm.ts 里。
+    if (skillId === 'xiahoudun_mou_ganglie') {
+        if (has('ganglie_mou_option2')) return 'ganglie_mou_option2'
+        return has('ganglie_mou_option1') ? 'ganglie_mou_option1' : safeSkillFallback(options)
+    }
+    // 迎驾（董昭）：弃一张手牌换「一名角色执行额外回合 + 该回合开始摸两张」，只要付得出牌就是净赚。
+    // 没有这个分支时会落到语义打分，「发动 / 不发动」判不出正收益 ⇒ 整局只问不发
+    // （探针对局里 45 条【迎驾】日志全是「可发动」没有一条「令…执行」，限定技等于没接上）。
+    if (skillId === 'dongzhao_yingjia') {
+        if (has('confirm') && self && self.hand.length >= 1) return 'confirm'
         return has('decline') ? 'decline' : safeSkillFallback(options)
     }
+    // ── 管辂（稽疑 / 观象）─────────────────────────────────────
+    // 观象：只有手牌空到「不借牌堆顶就拼不了点」时才用；有手牌时不赌未知点数。
+    if (skillId === 'guanlu_guanxiang') {
+        if ((self?.hand.length ?? 0) === 0 && has('confirm')) return 'confirm'
+        return safeSkillFallback(options)
+    }
+    // 稽疑·继续：每继续一轮要再花自己一张牌。手里还有两张以上余量就继续
+    // （赢下来的拼点牌都是组合阶段的素材），只剩一张就别再赌。
+    if (skillId === 'guanlu_jiyi_again') {
+        if ((self?.hand.length ?? 0) >= 2 && has('continue')) return 'continue'
+        return has('stop') ? 'stop' : safeSkillFallback(options, 'stop')
+    }
+    // 稽疑·效果：优先【杀】打人，其次普通锦囊，再桃、酒；【闪】没有可结算的效果，不选。
+    if (skillId === 'guanlu_jiyi_effect') {
+        const pool = self?.guanluJiyiCards ?? []
+        const effectWorth = (c: Card): number => {
+            if (isSlash(c)) return 100
+            if (c.category === CardCategory.TRICK && c.name !== TrickCardName.NEGATE) return 90
+            if (isPeach(c)) return 80
+            if (c.name === BasicCardName.WINE) return 50
+            return 0
+        }
+        let bestEffect: string | undefined
+        let bestEffectWorth = 0
+        for (const opt of options) {
+            const c = pool.find((x) => x.id === opt.action)
+            if (!c) continue
+            const worth = effectWorth(c)
+            if (worth > bestEffectWorth) {
+                bestEffectWorth = worth
+                bestEffect = opt.action
+            }
+        }
+        return bestEffect ?? safeSkillFallback(options)
+    }
+    // 稽疑·目标：按目标牌自己的范围估个数，取覆盖面最大的那张
+    // （配合【杀】取效果时，五谷这类全场牌能把「全场除自己」撑满）。
+    if (skillId === 'guanlu_jiyi_target_card') {
+        const pool = self?.guanluJiyiCards ?? []
+        const aliveCount = state.generals.filter((g) => g.alive).length
+        const reachWorth = (c: Card): number => {
+            if (isSlash(c)) return aliveCount - 1
+            if (c.category === CardCategory.TRICK) {
+                if (c.name === TrickCardName.HARVEST || c.name === TrickCardName.PEACH_GARDEN
+                    || c.name === TrickCardName.ARROWS || c.name === TrickCardName.BARBARIANS) return aliveCount
+                if (c.name === TrickCardName.DRAW_TWO || c.name === TrickCardName.NEGATE) return 1
+                return 2
+            }
+            if (isPeach(c) || c.name === BasicCardName.WINE) return 1
+            return 0
+        }
+        let bestTarget: string | undefined
+        let bestReach = -1
+        for (const opt of options) {
+            const c = pool.find((x) => x.id === opt.action)
+            if (!c) continue
+            const reach = reachWorth(c)
+            if (reach > bestReach) {
+                bestReach = reach
+                bestTarget = opt.action
+            }
+        }
+        return bestTarget ?? safeSkillFallback(options)
+    }
+    // 稽疑·闪电判定：判定给管辂。组判定牌的是最后一轮拼点的赢家——
+    // 赢家是敌人就凑 ♠2–9 打他，赢家是自己（或队友）就避开 ♠2–9。
+    if (skillId === 'guanlu_jiyi_judge_suit' || skillId === 'guanlu_jiyi_judge_value') {
+        const ownerIdx = (ctx.guanlu_jiyi_owner as number | undefined) ?? -1
+        const owner = state.generals[ownerIdx]
+        const wantHit = !!owner && owner.alive && !!self && isEnemy(state, owner, playerId)
+        if (skillId === 'guanlu_jiyi_judge_suit') {
+            if (wantHit && has(CardSuit.SPADE)) return CardSuit.SPADE
+            const nonSpade = options.find((o) => o.action !== CardSuit.SPADE && o.action !== CardSuit.NONE)
+            if (!wantHit && nonSpade) return nonSpade.action
+            return has(CardSuit.SPADE) ? CardSuit.SPADE : safeSkillFallback(options)
+        }
+        const values = options
+            .map((o) => ({ action: o.action, value: Number(o.action) }))
+            .filter((o) => Number.isFinite(o.value))
+        const hitValue = values.find((o) => o.value >= 2 && o.value <= 9)
+        const safeValue = values.find((o) => o.value < 2 || o.value > 9)
+        if (wantHit) return hitValue?.action ?? values[0]?.action ?? safeSkillFallback(options)
+        return safeValue?.action ?? values[0]?.action ?? safeSkillFallback(options)
+    }
+    // 稽疑·受伤后：手里还有牌、场上还有人能拼点就发（拼点牌最后都会进组合素材）
+    if (skillId === 'guanlu_jiyi_damage') {
+        if (has('confirm') && self && self.hand.length >= 1
+            && state.generals.some((g, i) => g.alive && i !== state.generals.indexOf(self) && g.hand.length > 0)) {
+            return 'confirm'
+        }
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
+    // 破军（徐盛）：已改为出牌阶段主动技，发动与否由 local-ai 的权重表决定
     // 援资（卫兹）：只把全部手牌交给己方——交给敌方等于送牌
     if (skillId === 'weizi_yuanzi') {
         const yzTarget = state.generals[(ctx.yuanziTargetIndex as number) ?? -1]
@@ -298,6 +425,45 @@ function pickSkillOptionRaw(
         const ljPick = ljSizes.find((n) => n > ljHand)
         if (ljPick !== undefined) return String(ljPick)
         return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
+    // 乘流（闪王濬）三段链：只答第一段、剩下两段走通用兜底的话，流程会停在中途
+    // ——徐母【嚣獚】那次卡到 8000 步的老坑就是「报了价、询问侧没对上」。这里三段全接。
+    //
+    // ① 是否发动：只能打「装备区牌数比自己少」的角色，候选由引擎给出；里面只要还有敌人就发。
+    if (skillId === 'wangjun_shan_chengliu_ask') {
+        const clCands = (ctx.wangjun_shan_chengliu_cands as number[] | undefined) ?? []
+        const clEnemy = clCands.some((i) => {
+            const g = state.generals[i]
+            return !!g?.alive && isEnemy(state, g, playerId)
+        })
+        if (has('accept') && clEnemy) return 'accept'
+        return has('decline') ? 'decline' : safeSkillFallback(options)
+    }
+    // ② 造成 1 点伤害还是视为使用火【杀】：伤害不可闪避，默认选伤害；
+    //    只有对方穿藤甲（火焰伤害 +1）时才改用火杀，那一刀比 1 点伤害值。
+    if (skillId === 'wangjun_shan_chengliu_mode') {
+        const clTarget = state.generals[Number(ctx.wangjun_shan_chengliu_target ?? -1)]
+        if (has('fire_slash') && clTarget?.equip?.armor?.name === EquipmentCardName.VINE) return 'fire_slash'
+        return has('damage') ? 'damage' : safeSkillFallback(options)
+    }
+    // ③ 要不要再弃一张装备、打第二轮：代价是永久的装备栏。还剩敌人可打、装备不止一件、
+    //    且最便宜的那件不是八卦/仁王这类核心防具时才继续（用保留值判，不用使用值）。
+    if (skillId === 'wangjun_shan_chengliu_discardAsk') {
+        const clSelf = state.generals[Number(ctx.wangjun_shan_chengliu_self ?? -1)]
+        const clRemain = ((ctx.wangjun_shan_chengliu_remaining as number[] | undefined) ?? [])
+            .filter((i) => {
+                const g = state.generals[i]
+                return !!g?.alive && isEnemy(state, g, playerId)
+            })
+        const clEquips = clSelf ? Object.values(clSelf.equip).filter((c): c is Card => !!c) : []
+        const clCheapest = [...clEquips].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        // 八卦/仁王/藤甲这类核心防具不拿去换伤害；普通武器与马匹（保留值 ≤80）可以
+        const clCore = !!clCheapest && (clCheapest.name === EquipmentCardName.EIGHT_TRIGRAMS
+            || clCheapest.name === EquipmentCardName.NIOH_SHIELD
+            || clCheapest.name === EquipmentCardName.VINE)
+        const clWorth = !!clCheapest && clEquips.length >= 2 && !clCore && keepValue(clCheapest) <= 80
+        if (has('yes') && clRemain.length > 0 && clWorth) return 'yes'
+        return has('no') ? 'no' : safeSkillFallback(options)
     }
     // 活墨（SP钟繇）：选它当哪张基本牌——残血且手里没桃就换成桃，否则拿去当【杀】。
     if (skillId === 'zhongyao_sp_huomo_use') {
@@ -1895,6 +2061,28 @@ function pickSkillOptionRaw(
             if (has('accept') && (ssHp >= 2 || ssEnemies <= 2)) return 'accept'
             return has('decline') ? 'decline' : safeSkillFallback(options)
         }
+        case 'weiyan_shi_zhuangshi_discard': {
+            // 壮誓①（势魏延）：牌多、且本阶段还想连出【杀】时才付出弃牌——手牌 ≤2 时留着打输出
+            const zsHand = self?.hand?.length ?? 0
+            if (has('execute') && zsHand >= 3) return 'execute'
+            return has('decline') ? 'decline' : safeSkillFallback(options)
+        }
+        case 'weiyan_shi_zhuangshi_hp': {
+            // 壮誓②：只在血够（≥3）时拿 1 点体力换「不计次数」，够斩杀也不必多掉
+            const zsHp = self?.hp ?? 0
+            if (zsHp >= 3 && has('lose1')) return 'lose1'
+            return has('lose0') ? 'lose0' : safeSkillFallback(options)
+        }
+        case 'liuqi_wenji_choice': {
+            // 问计（刘琦）：牌少的角色（尤其被集火的一血）宁可隐身——不交牌、还不能被打；
+            // 手牌充裕就交一张最便宜的，隐身并不妨碍对手继续打别人。
+            const wjHp = self?.hp ?? 0
+            const wjHand = self?.hand?.length ?? 0
+            const wjThreatened = state.generals.filter((g) => g.alive && self && isEnemy(state, g, playerId)).length >= 2
+            if (wjHand === 0) return has('hide') ? 'hide' : safeSkillFallback(options)
+            if (has('hide') && (wjHp <= 1 || (wjHand <= 1 && wjThreatened))) return 'hide'
+            return has('give') ? 'give' : safeSkillFallback(options)
+        }
         case 'gongsunzan_mou_baojing_mode': {
             // 保京：目标由选目标层给（通常是最需要压制的敌人），这里只决定方向——
             // 对敌人减攻击范围、对队友加攻击范围。
@@ -1915,4 +2103,7 @@ function pickSkillOptionRaw(
         }
     }
 }
+
+
+
 

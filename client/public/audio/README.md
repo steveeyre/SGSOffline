@@ -109,7 +109,7 @@ QS 的技能 id 不带武将前缀，且变体用前缀区分。
 | `peach_garden` | 桃园结义 | `god_salvation` |
 | `harvest` | 五谷丰登 | `amazing_grace` |
 | `negate` | 无懈可击 | `nullification` |
-| `borrow_sword` | 借刀杀人 | `collateral` |
+| `borrow_sword` | 借刀 | `collateral` |
 | `overindulgence` | 乐不思蜀 | `indulgence` |
 | `supply_shortage` | 兵粮寸断 | `supply_shortage` |
 | `fire_attack` | 火攻 | `fire_attack` |

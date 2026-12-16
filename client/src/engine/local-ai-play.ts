@@ -131,6 +131,7 @@ import {
 } from './ai-respond-branches'
 import { bestStealSlot, duanliangTargetLegal, isJiaozhaoSealed, jinjiuTurnsWineIntoSlash, juzhanForbiddenIndex, pickBanghuaiChoice, pickDanshouChoice, pickJiefanTarget, pickQingnangPlan, pickYijiReceiver, rendeOpportunity, selfTargetOnly, shenxingComboPay, stealableEquipSlots } from './general-playbook'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
+import { mingfaAvailable } from './game-actions/caozhen-skills'
 import { equipCardValue, isSlash, isDodge, isPeach, DAMAGE_TRICK_NAMES, KILL_OFFER_KEYS, KILL_WINDOW_BOOST, isDamageCardLike, isEnemy, myGenerals, slotAlreadyMatches, isDelayedTrickInJudgeZone, equippedCards, surplusCardIds, junkCardIds, medianOf, skillAction, aiAct, enterPlayKeepContext, deepEatPeach } from './local-ai'
 import { peachExposure, peachKeepByRule, survivalWorth } from './ai-peach-keep'
 import { xiangfuItemOf, xiangfuItemWanted, zhuoranQuoteScore } from './ai-quote-rules'
@@ -143,6 +144,8 @@ export type PlayOption = {
     run: () => unknown
     /** 可供前瞻推演重放的结构化动作；没有标注的候选不参与 rollout */
     act?: PlayAction
+    /** 仅用于离线轨迹重放；搜索仍只读取 act，避免补数据扩大搜索候选。 */
+    replayAct?: PlayAction
 }
 
 /** 出牌阶段执行一个动作；返回 false 表示无牌可出 */
@@ -190,7 +193,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         if (active.hand.some((c) => c.id === card.id)) {
             const info = cardUseInfo(state, playerId, card.id)
             if (!info.usable && !info.responseOnly) return false
-            // 借刀杀人（含帷幕把黑牌当借刀）：两个目标都要能成为这张牌的目标、且被杀者在
+            // 借刀（含帷幕把黑牌当借刀）：两个目标都要能成为这张牌的目标、且被杀者在
             // 持刀者攻击范围内。流转（刘巴）会让结算层静默剔除目标，剔完只剩一名时引擎
             // 报「需要两名目标」——必须先在这里挡住。
             const borrowLike = card.name === TrickCardName.BORROW_SWORD || extra?.weimu === true
@@ -255,6 +258,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         key: string, score: number, plans: PlanKind[], run: () => unknown,
         value?: ActionEstimate | PlayAction,
         act?: PlayAction,
+        actSearchEligible = true,
     ): void => {
         const preset = presetPriority(key)
         const at = objective ? objective.sequence.indexOf(key) : -1
@@ -281,7 +285,12 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 immediate: (value as ActionEstimate).immediate + totalBoost,
             }
             : estimateAction({ preset, gain: 0, risk: 0, strategic: score - preset + totalBoost })
-        options.push({ key, score: estimate.immediate, plans, value: estimate, run, act: act ?? actionValue })
+        const replayAct = act ?? actionValue
+        options.push({
+            key, score: estimate.immediate, plans, value: estimate, run,
+            act: actSearchEligible ? replayAct : undefined,
+            replayAct,
+        })
     }
 
     const slashesInHand = hand.filter(isSlash)
@@ -467,8 +476,30 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         }
     }
     const drawTwo = hand.find((c) => c.name === TrickCardName.DRAW_TWO)
-    if (drawTwo && spareDraws(state) > 0) {
-        offer('draw_two', BASE_SCORE.draw_two, ['value'], () => use(drawTwo, [self]), undefined,
+    const drawTwoReady = !!drawTwo && spareDraws(state) > 0
+    // 免费过牌通常先结算，让后续装备、酒和拆顺都基于真实手牌重新排序；但不能盖过
+    // 已经存在的即时斩杀，也不能抢在「拆/顺掉防具或 +1 马后即可斩杀」的必要前置之前。
+    // 这里模拟移除公开装备，不读取牌堆顶或敌方暗手牌。
+    const removalOpensKill = !killWindow
+        && hand.some((c) => c.name === TrickCardName.DISMANTLE || c.name === TrickCardName.STEAL)
+        && enemies.some(({ index, g }) => {
+            if (index === avoidKillIndex) return false
+            return ([EquipSlot.ARMOR, EquipSlot.PLUS_HORSE] as const).some((slot) => {
+                if (!g.equip[slot]) return false
+                const stripped = { ...g, equip: { ...g.equip, [slot]: undefined } } as typeof g
+                const simulated: GameState = {
+                    ...state,
+                    generals: state.generals.map((general) => general === g ? stripped : general),
+                }
+                return lethalLine(simulated, playerId, index, { wineReady, canSlash: canAttack }).lethal
+            })
+        })
+    const cycleFirst = drawTwoReady && !killWindow && !removalOpensKill
+    // 无谋会把普通锦囊强制当【杀】；此处若仍按【无中生有】报价，闭包会指定自己并被引擎拒绝。
+    // 该牌已由杀转化分支按敌方目标报价，不重复保留一条必然非法的 draw_two。
+    if (drawTwo && drawTwoReady && !knowsSkill(active, 'lvbu_shen_wumou')) {
+        offer('draw_two', BASE_SCORE.draw_two + (cycleFirst ? KILL_WINDOW_BOOST : 0),
+            ['value'], () => use(drawTwo, [self]), undefined,
             { kind: 'card', cardId: drawTwo.id, targetIndices: [self] })
     }
 
@@ -494,7 +525,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 「还得先过一手牌」：重铸与无中生有都是零成本的换牌，不占出杀次数、不需要目标。
     // 在这之前喝酒/青囊等于拿未知牌赌——酒喝完摸到的可能是另一张杀或闪，青囊弃掉的
     // 可能是刚从牌堆里换来的关键牌。所以这两个动作都要等过牌结算完再报价。
-    const cyclePending = chainRecastPending || (!!drawTwo && spareDraws(state) > 0)
+    const cyclePending = chainRecastPending || drawTwoReady
     if (ironChain) {
         if (wantsChainFirst) {
             // 铁索在属性伤害前：两人传导的溢出才是主要的 +40
@@ -856,7 +887,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         const males = enemies.filter(({ g }) => getGeneralById(g.generalId)?.gender === 'male')
         // 虚拟【决斗】恒为♠（黑色），帷幕必定生效
         const duelableMales = males.filter(({ g }) => !blockedByKongcheng(g)
-            && !(knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_sp_weimu'))
+            && !(knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_jie_weimu') || knowsSkill(g, 'jiaxu_sp_weimu'))
             && !zhichiImmuneNow(state, state.generals.indexOf(g)))
         // 代价按“能换来一张【决斗】”估值，不再拿手牌保留值当门槛：
         // 旧口径 keepValue<=70 让拆桥(76)/杀(80)/闪(90) 全部出局，有合适目标也永远不发动。
@@ -985,7 +1016,8 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             )
             const targetIndices = slashTarget ? [receiver.index, slashTarget.index] : [receiver.index]
             offer('skill:mingce', 54 + cardFit(receiver.g, gift) * 4 + (slashTarget ? 6 : 0), ['value'],
-                () => useSkill('chengong_mingce', targetIndices, [gift.id]))
+                () => useSkill('chengong_mingce', targetIndices, [gift.id]),
+                undefined, skillAction('chengong_mingce', targetIndices, [gift.id]), false)
         }
     }
     // 激将（界刘备）：主帅请边锋出一张【杀】，视为自己使用一张无距离限制的普通【杀】。
@@ -1167,27 +1199,39 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             }
         }
     }
-    // 尊谏：弃一整个花色，令一名角色摸 X 张（X = 4 − 余下手牌的花色数）。
-    // 只有 X ≥ 2 且该花色张数不多时才划算。
+    // 尊谏（星诸葛瑾）：弃掉一整门花色的手牌，令一名角色摸 X 张（X = 4 − 弃后手牌的花色数）。
+    // 旧口径按「34 + 9X − 弃牌价值×0.4 ≥ 45」打分：一张牌底价就有 55~65，扣完永远上不了 45，
+    // 12 局一次都报不出来。改按「队伍净赚几张」算：net = X − 弃掉的张数，净赚才动。
     if (knowsSkill(active, 'zhugejin_xing_zunjian')
         && active.zunjianDisabledTurn !== state.turnSerial
         && (active.zunjianSuitsPhase ?? []).length < 4) {
-        let bestZj: { suit: CardSuit; cost: Card[]; x: number; score: number } | undefined
+        let bestZj: { suit: CardSuit; cost: Card[]; x: number; target: number; score: number } | undefined
+        // 目标挑手牌最少的己方（含自己）：给牌最多的人会撞上「全场唯一最多 → 本回合失效」，
+        // 而给手牌最少的那个，摸到的牌立刻变成防御。
+        const zjTarget = [...allies].sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
         for (const suit of [CardSuit.SPADE, CardSuit.HEART, CardSuit.CLUB, CardSuit.DIAMOND]) {
             if ((active.zunjianSuitsPhase ?? []).includes(suit)) continue
             const cost = hand.filter((c) => c.suit === suit)
             if (cost.length === 0) continue
             const remainingSuits = new Set(hand.filter((c) => c.suit !== suit).map((c) => c.suit)).size
             const x = Math.max(0, 4 - remainingSuits)
-            if (x < 2) continue
-            const score = 34 + x * 9 - cost.reduce((sum, c) => sum + keepValue(c), 0) * 0.4
-            if (score >= 45 && (!bestZj || score > bestZj.score)) bestZj = { suit, cost, x, score }
+            const net = x - cost.length
+            if (net <= 0) continue
+            // 弃完不能把自己打成空手：这套牌的收益是「队伍多几张」，不是「自己一张不留」
+            const after = hand.length - cost.length
+            if (after < 1 || (after <= 1 && net < 2)) continue
+            // 弃掉的牌越值钱扣得越多（交掉一张桃换三张摸牌仍然是亏的）
+            const costSum = cost.reduce((sum, c) => sum + keepValue(c), 0)
+            const score = 30 + net * 12 - Math.max(0, costSum - cost.length * 65) * 0.25
+            if (!bestZj || score > bestZj.score) {
+                bestZj = { suit, cost, x, target: zjTarget?.index ?? self, score }
+            }
         }
         if (bestZj) {
             offer('skill:zunjian', Math.round(bestZj.score), ['value'],
-                () => useSkill('zhugejin_xing_zunjian', [self], [bestZj.cost[0].id],
+                () => useSkill('zhugejin_xing_zunjian', [bestZj.target], [bestZj.cost[0].id],
                     { suit: bestZj.suit }),
-                skillAction('zhugejin_xing_zunjian', [self], [bestZj.cost[0].id]))
+                skillAction('zhugejin_xing_zunjian', [bestZj.target], [bestZj.cost[0].id]))
         }
     }
     // 振翼：弃一张废牌，从牌堆/弃牌堆换一张“牌名没用过”的非装备牌，等于定向检索。
@@ -1395,20 +1439,24 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     const jzJing = knowsSkill(active, 'simayi_jing_jiaozhao')
     if (jzJing) {
         const jzSkill = 'simayi_jing_jiaozhao'
-        const jzRound = state.roundState?.roundNumber ?? 0
+        // 修改一/二是「每轮限一次」：轮 = roundSerial
+        const jzRound = state.roundSerial ?? 0
         const jzJunk = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
         const jzUpgrade = active.jiaozhaoUpgrade ?? 0
         if (!onceUsed(jzSkill) && jzJunk) {
             offer('skill:jiaozhao_jie', 42, ['value'],
-                () => useSkill(jzSkill, [], [jzJunk.id]))
+                () => useSkill(jzSkill, [], [jzJunk.id]),
+                undefined, skillAction(jzSkill, [], [jzJunk.id]), false)
         }
         if (jzUpgrade >= 1 && active.jiaozhaoMod1Round !== jzRound && jzJunk) {
             offer('skill:jiaozhao_jie_mod1', 38, ['value'],
-                () => useSkill(`${jzSkill}_mod1`, [], [jzJunk.id]))
+                () => useSkill(`${jzSkill}_mod1`, [], [jzJunk.id]),
+                undefined, skillAction(`${jzSkill}_mod1`, [], [jzJunk.id]), false)
         }
         if (jzUpgrade >= 2 && active.jiaozhaoMod2Round !== jzRound && inRangeFoes.length > 0) {
             offer('skill:jiaozhao_jie_mod2', 52 + tempo.output, ['burst'],
-                () => useSkill(`${jzSkill}_mod2`))
+                () => useSkill(`${jzSkill}_mod2`),
+                undefined, skillAction(`${jzSkill}_mod2`), false)
         }
     }
     // 断粮（徐晃 / 界徐晃）：两者同名不同规则，报价时必须带上各自真实的技能 id
@@ -1425,6 +1473,34 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             offer('skill:duanliang', 56 + (target.g.hand.length <= 2 ? 8 : 0), ['control'],
                 () => useSkill(duanliangId, [target.index], [blackBasic.id]),
                 skillAction(duanliangId, [target.index], [blackBasic.id]))
+        }
+    }
+    // 厉行（SP于禁）：黑色基本/装备当兵粮寸断，文本没有距离限制、也能对自己用
+    if (knowsSkill(active, 'yujin_sp_lixing')) {
+        const lxBlack = [...hand]
+            .filter((c) => isBlackCard(c) && keepValue(c) <= 70 &&
+                (c.category === CardCategory.BASIC || c.category === CardCategory.EQUIPMENT))
+            .sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const lxTarget = enemies
+            .filter(({ g }) => g.alive && !g.abolishedJudgeZone
+                && !g.judgeZone.some(c => c.name === TrickCardName.SUPPLY_SHORTAGE))
+            .sort((a, b) => (b.g.hand.length - a.g.hand.length) || (a.index - b.index))[0]
+        if (lxBlack && lxTarget) {
+            offer('skill:lixing', 54 + (lxTarget.g.hand.length >= 3 ? 10 : 0), ['control'],
+                () => useSkill('yujin_sp_lixing', [lxTarget.index], [lxBlack.id]),
+                skillAction('yujin_sp_lixing', [lxTarget.index], [lxBlack.id]))
+        }
+    }
+    // 问计（刘琦）：抢敌人一张牌（或逼其隐身），本回合两次机会，敌人手牌越多越值得
+    if (knowsSkill(active, 'liuqi_wenji')) {
+        const wjUsed = (active.skillsUsedThisTurn ?? []).filter(id => id === 'liuqi_wenji').length
+        const wjTarget = enemies
+            .filter(({ g }) => g.alive && g.hand.length > 0)
+            .sort((a, b) => (b.g.hand.length - a.g.hand.length) || (a.index - b.index))[0]
+        if (wjUsed < 2 && wjTarget) {
+            offer('skill:wenji', 48 + Math.min(12, wjTarget.g.hand.length * 3), ['control'],
+                () => useSkill('liuqi_wenji', [wjTarget.index], []),
+                skillAction('liuqi_wenji', [wjTarget.index], []))
         }
     }
     // 强袭（界典韦）：弃武器几乎无代价，掉血只在能斩杀时做
@@ -1494,7 +1570,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     }
     // 战绝（刘谌）：手牌不多时把全部手牌当【决斗】，本阶段最多换两次摸牌
     if (!skillBlockedReason(active, 'liuchen_zhanjue', {
-        turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
+        turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     })
         && (active.zhanjueDrawnThisPhase ?? 0) < 2
         && hand.length >= 1 && hand.length <= 2 && enemies.length > 0) {
@@ -1520,7 +1596,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     }
     // 椎锋（文鸯）：失去1点体力视为使用【决斗】，每阶段至多两次
     if (!skillBlockedReason(active, 'wenyang_zhuifeng', {
-        turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
+        turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     })
         && active.skillsUsedThisTurn.filter(id => id === 'wenyang_zhuifeng').length < 2
         && active.hp >= 2 && enemies.length > 0) {
@@ -1559,7 +1635,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         .filter(i => isEnemy(state, state.generals[i], playerId))
     if (jungongFoes.length > 0
         && !skillBlockedReason(active, 'gaolan_jungong', {
-            turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
+            turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
         })
         && (active.jungongCount ?? 0) === 0) {
         const jungongJunk = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
@@ -1606,6 +1682,35 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             offer('skill:dingpan', 34 + (dpTarget.g.hp <= 1 ? 8 : 0), ['value'], () =>
                 useSkill('buzhi_dingpan', [dpTarget.index], []),
             skillAction('buzhi_dingpan', [dpTarget.index], []))
+        }
+    }
+    // 明伐（曹真）：出牌阶段，对体力>1 的角色造成 1 点伤害；之后失效到其死亡或回复体力，
+    // 所以优先挑「残血＋短血量上限」的敌人，一次就能压到濒死。
+    if (knowsSkill(active, 'caozhen_mingfa') && mingfaAvailable(state, active)) {
+        const mfTarget = enemies
+            .filter(({ g }) => g.alive && g.hp > 1)
+            .sort((a, b) => (a.g.hp - b.g.hp) || (a.index - b.index))[0]
+        if (mfTarget) {
+            offer('skill:mingfa', 40 + (mfTarget.g.hp === 2 ? 12 : 0), ['value'], () =>
+                useSkill('caozhen_mingfa', [mfTarget.index], []),
+            skillAction('caozhen_mingfa', [mfTarget.index], []))
+        }
+    }
+    // 破军（徐盛）：出牌阶段限一次，把敌人区域里的牌压到自己武将牌上当「军」，
+    // 回合结束还 X 张（X = 其体力值）：只赚「装备多、牌多、体力低」的目标——拆掉装备后还他几张废手牌。
+    const pjKey = currentPhaseKey(state)
+    if (knowsSkill(active, 'xusheng_pojun') && active.pojunPhaseKey !== pjKey) {
+        const equipNum = (g: { equip?: Record<string, unknown> }) =>
+            Object.values(g.equip ?? {}).filter((c) => !!c).length
+        const pjTarget = enemies
+            .filter(({ g }) => equipNum(g as never) + g.hand.length > g.hp)
+            .sort((a, b) => (equipNum(b.g as never) - equipNum(a.g as never))
+                || (a.g.hp - b.g.hp)
+                || (a.index - b.index))[0]
+        if (pjTarget) {
+            offer('skill:pojun', 30 + equipNum(pjTarget.g as never) * 8, ['value'], () =>
+                useSkill('xusheng_pojun', [pjTarget.index], []),
+            skillAction('xusheng_pojun', [pjTarget.index], []))
         }
     }
     // 斩钉（族吴班）：报价在 `local-ai-play-candidates.ts`（外价层），这里不再重复报一遍，
@@ -1696,7 +1801,8 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 active.lingshuAiTurn = state.turnSerial
                 return useSkill('chunyuqiong_mou_lingshu',
                     lingshuFoe ? [lingshuFoe.index] : [], [lingshuCard.id])
-            })
+            }, undefined, skillAction('chunyuqiong_mou_lingshu',
+                lingshuFoe ? [lingshuFoe.index] : [], [lingshuCard.id]), false)
         }
     }
     // 文灿（郤正）：令敌人弃牌，或换掉对其的距离与次数限制
@@ -1852,7 +1958,8 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             const mwIds = mwJunk.slice(0, mwCount)
             const mwScore = 42 + (mwWounded ? 8 : 0) + (active.panqinOwned ? 0 : 6)
             offer('skill:manwang', mwScore, ['value', 'defense'],
-                () => useSkill('menghuo_sp_manwang', [], mwIds))
+                () => useSkill('menghuo_sp_manwang', [], mwIds),
+                skillAction('menghuo_sp_manwang', [], mwIds))
         }
     }
     // 谏计（黄权）：让最缺牌的队友摸一张并尝试使用
@@ -1899,7 +2006,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     }
     // 黩武（诸葛恪）：按目标体力付牌换 1 点伤害，只在能斩杀或目标极残时划算
     if (!skillBlockedReason(active, 'zhugeke_duwu', {
-        turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
+        turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     }) && hand.length >= 2) {
         const duwuTarget = enemies
             .filter(({ g }) => g.alive && g.hp >= 1 && g.hp <= hand.length &&
@@ -1910,7 +2017,8 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 .slice(0, duwuTarget.g.hp).map(c => c.id)
             const lethal = duwuTarget.g.hp <= 1
             offer('skill:duwu', lethal ? 62 : 34 - duwuTarget.g.hp * 3, ['burst'],
-                () => useSkill('zhugeke_duwu', [duwuTarget.index], duwuCards))
+                () => useSkill('zhugeke_duwu', [duwuTarget.index], duwuCards),
+                undefined, skillAction('zhugeke_duwu', [duwuTarget.index], duwuCards), false)
         }
     }
     // 献州（蔡夫人限定技）：把装备区交给最需要牌的队友，收益只有 N 点回血或 N 点伤害（N=装备数）。
@@ -1934,7 +2042,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             .filter(({ g }) => g.alive && distanceTo(state, active, g) <= 1 &&
                 (g.hand.length > 0 || equippedCards(g).length > 0)
                 // 急袭视为【顺手牵羊】：贾诩的帷幕会让引擎直接拒绝整个技能
-                && !(knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_sp_weimu')))
+                && !(knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_jie_weimu') || knowsSkill(g, 'jiaxu_sp_weimu')))
             .sort((a, b) => cardRiches(b.g) - cardRiches(a.g))[0]
         if (jixiTarget) {
             offer('skill:jixi', 56, ['control'], () => useSkill('dengai_jixi', [jixiTarget.index]), skillAction('dengai_jixi', [jixiTarget.index]))
@@ -1953,7 +2061,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     if (knowsSkill(active, 'xunyou_qice') && !onceUsed('xunyou_qice')
         && hand.length >= 2 && enemies.length > 0) {
         const qiceTarget = enemies
-            .find(({ g }) => g.alive && !blockedByKongcheng(g) && !(knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_sp_weimu')) &&
+            .find(({ g }) => g.alive && !blockedByKongcheng(g) && !(knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_jie_weimu') || knowsSkill(g, 'jiaxu_sp_weimu')) &&
                 hand.filter(isSlash).length >= Math.ceil(expectedSlashes(g.hand.length, deckMetaOf(state)) + 1))
         if (qiceTarget) {
             offer('skill:qice', 60, ['burst'], () => useSkill('xunyou_qice', [qiceTarget.index]), skillAction('xunyou_qice', [qiceTarget.index]))
@@ -2017,7 +2125,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     if (knowsSkill(active, 'xunyou_zu_qice') && !onceUsed('xunyou_zu_qice')
         && hand.length >= 2 && enemies.length > 0) {
         const zqTarget = enemies
-            .find(({ g }) => g.alive && !blockedByKongcheng(g) && !(knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_sp_weimu')) &&
+            .find(({ g }) => g.alive && !blockedByKongcheng(g) && !(knowsSkill(g, 'jiaxu_weimu') || knowsSkill(g, 'jiaxu_jie_weimu') || knowsSkill(g, 'jiaxu_sp_weimu')) &&
                 hand.filter(isSlash).length >= Math.ceil(expectedSlashes(g.hand.length, deckMetaOf(state)) + 1))
         if (zqTarget) {
             offer('skill:qice_zu', 58, ['burst'], () => useSkill('xunyou_zu_qice', [zqTarget.index]), skillAction('xunyou_zu_qice', [zqTarget.index]))
@@ -2192,15 +2300,38 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         targetOppositeGender: enemies.some(({ g }) =>
             getGeneralById(g.generalId)?.gender !== getGeneralById(active.generalId)?.gender),
     })
+    // 当前 lethalLine 只看已装备的武器，看不见「先装武器、再出杀」的两步斩杀。
+    // 仅在已有即时斩杀时不介入；否则逐目标验证装备后确实新增一条杀斩杀路径，
+    // 给这条武器候选与即时斩杀相同的优先级，而不是整体抬高武器分。
+    const weaponUnlocksLethal = (card: Card): boolean => {
+        if (card.equipSlot !== EquipSlot.WEAPON || killWindow || !canAttack || slashesInHand.length === 0) return false
+        const equipped = {
+            ...active,
+            equip: { ...active.equip, weapon: card },
+        } as typeof active
+        const simulated: GameState = {
+            ...state,
+            generals: state.generals.map((general) => general === active ? equipped : general),
+        }
+        return enemies.some(({ index, g }) => {
+            if (index === avoidKillIndex) return false
+            if (getAttackRange(active, g, state.generals).inRange) return false
+            // 距离函数按对象在阵容中的位置取座位，必须使用模拟后的数组。
+            if (!getAttackRange(equipped, g, simulated.generals).inRange) return false
+            return lethalLine(simulated, playerId, index, { wineReady, canSlash: true }).sources.includes('杀')
+        })
+    }
     for (const card of equipCards) {
         const slot = card.equipSlot!
         const score = equipmentScore(card, equipCtx(card))
+            + (weaponUnlocksLethal(card) ? KILL_WINDOW_BOOST : 0)
         const current = active.equip[slot]
         if (current && score - equipmentScore(current, equipCtx(current)) <= 20) continue
         const plans: PlanKind[] = slot === EquipSlot.WEAPON ? ['burst'] : ['defense']
         const key = slot === EquipSlot.WEAPON ? 'equip_weapon'
             : slot === EquipSlot.ARMOR ? 'equip_armor'
-                : slot === EquipSlot.PLUS_HORSE ? 'equip_plus_horse' : 'equip_minus_horse'
+                : slot === EquipSlot.PLUS_HORSE ? 'equip_plus_horse'
+                    : slot === EquipSlot.MINUS_HORSE ? 'equip_minus_horse' : 'equip_treasure'
         // act 是给离线重放用的可执行形态：run 是闭包，出局即失，决策 A/B 只能靠它
         offer(key, score, plans, () => use(card, []), undefined,
             { kind: 'card', cardId: card.id, targetIndices: [] })
@@ -2223,25 +2354,29 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         gain += Math.min(4, Math.max(0, 3 - target.hand.length))
         return gain
     }
-    const dismantle = hand.find((c) => c.name === TrickCardName.DISMANTLE)
-    if (dismantle) {
+    const dismantles = hand.filter((c) => c.name === TrickCardName.DISMANTLE)
+    if (dismantles.length > 0) {
+        const legalDismantleFor = (g: GeneralView): Card | undefined =>
+            dismantles.find((c) => !blockedByWeimu(g, c))
         const allyTrouble = otherAllies
             .map((index) => ({ index, g: state.generals[index] }))
-            .find(({ g }) => g.judgeZone.some(isDelayedTrickInJudgeZone) && !blockedByWeimu(g, dismantle))
+            .find(({ g }) => g.judgeZone.some(isDelayedTrickInJudgeZone) && !!legalDismantleFor(g))
         if (allyTrouble) {
+            const allyCard = legalDismantleFor(allyTrouble.g)!
             offer('dismantle_ally', BASE_SCORE.dismantle + 30, ['control'],
-                () => use(dismantle, [allyTrouble.index]),
-                { kind: 'card', cardId: dismantle.id, targetIndices: [allyTrouble.index] })
+                () => use(allyCard, [allyTrouble.index]),
+                { kind: 'card', cardId: allyCard.id, targetIndices: [allyTrouble.index] })
         }
         // 不选只剩判定区牌的敌人：拆掉敌方判定区的乐/兵粮等于帮了对手
         const dismantleTargets = enemies
-            .filter(({ g }) => hasCard(g) && !blockedByWeimu(g, dismantle))
+            .filter(({ g }) => hasCard(g) && !!legalDismantleFor(g))
             .sort((a, b) => (cardRiches(b.g) + knownRich(b.index)) - (cardRiches(a.g) + knownRich(a.index)) ||
                 a.index - b.index)
         const dismantlePick = (disruptFoe
             ? dismantleTargets.find(({ index }) => index === disruptFoe.index)
             : undefined) ?? dismantleTargets[0]
         if (dismantlePick) {
+            const dismantle = legalDismantleFor(dismantlePick.g)!
             const value = estimateAction({
                 preset: BASE_SCORE.dismantle,
                 gain: dismantleGain(dismantlePick.g, dismantlePick.index),
@@ -2255,10 +2390,12 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 { kind: 'card', cardId: dismantle.id, targetIndices: [dismantlePick.index] })
         }
     }
-    const steal = hand.find((c) => c.name === TrickCardName.STEAL)
-    if (steal) {
+    const steals = hand.filter((c) => c.name === TrickCardName.STEAL)
+    if (steals.length > 0) {
+        const legalStealFor = (g: GeneralView): Card | undefined =>
+            steals.find((c) => !blockedByWeimu(g, c))
         const stealTargets = enemies
-            .filter(({ g }) => hasCard(g) && !blockedByWeimu(g, steal) &&
+            .filter(({ g }) => hasCard(g) && !!legalStealFor(g) &&
                 (knowsSkill(active, 'huangyueying_qicai') || distanceTo(state, active, g) <= 1))
             .sort((a, b) => (cardRiches(b.g) + knownRich(b.index)) - (cardRiches(a.g) + knownRich(a.index)) ||
                 a.index - b.index)
@@ -2266,6 +2403,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             ? stealTargets.find(({ index }) => index === disruptFoe.index)
             : undefined) ?? stealTargets[0]
         if (stealPick) {
+            const steal = legalStealFor(stealPick.g)!
             // 收益：偷到一张的平均价值；明牌多、手牌少的目标更容易偷到关键牌
             const averageValue = cardRiches(stealPick.g) / Math.max(1, stealPick.g.hand.length)
             const value = estimateAction({
@@ -2282,11 +2420,12 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         const allyTrouble = otherAllies
             .map((index) => ({ index, g: state.generals[index] }))
             .filter(({ g }) => knowsSkill(active, 'huangyueying_qicai') || distanceTo(state, active, g) <= 1)
-            .find(({ g }) => !blockedByWeimu(g, steal) &&
+            .find(({ g }) => !!legalStealFor(g) &&
                 g.judgeZone.some(isDelayedTrickInJudgeZone))
         if (allyTrouble) {
-            offer('steal_ally', BASE_SCORE.steal + 30, ['control'], () => use(steal, [allyTrouble.index]),
-                undefined, { kind: 'card', cardId: steal.id, targetIndices: [allyTrouble.index] })
+            const allyCard = legalStealFor(allyTrouble.g)!
+            offer('steal_ally', BASE_SCORE.steal + 30, ['control'], () => use(allyCard, [allyTrouble.index]),
+                undefined, { kind: 'card', cardId: allyCard.id, targetIndices: [allyTrouble.index] })
         }
     }
 
@@ -2428,7 +2567,7 @@ export interface PlayTrace {
         /**
          * 候选对应的可执行动作。`run` 是闭包、出局后无法复制，重放只能靠这个结构；
          * 缺它时离线工具只能看到「选了哪条」，没法在同一局面上把其它候选真的跑一遍。
-         * 只由 offer 的 act / 第 5 参 PlayAction 填充；用闭包执行的候选为 undefined。
+         * 由 offer 的 act / 第 5 参 PlayAction / replayAct 填充；replayAct 只补轨迹，不扩大搜索候选。
          */
         act?: PlayAction
         /**

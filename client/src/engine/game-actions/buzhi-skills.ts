@@ -156,7 +156,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'buzhi_hongde_discard', ((st
     state.pendingResponseQueue.shift()
     const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
     if ('error' in removed) return removed
-    state.discard.push(removed)
+    // `removeCardFromHandOrEquip` 自己已经把这张牌放进弃牌堆，这里不能再 push 一次：
+    // 同一张牌在弃牌堆里出现两份，洗牌后牌堆/手牌里就会有两条相同 id 的牌，
+    // 之后「弃两张」这类按张数校验的询问会整条被拒（见 _checks-pick-duplicate）。
     addLog(state, `【${getGeneralName(general)}】【弘德】弃置${cardFullName(removed)}`)
 }) as ResponseHandler)
 

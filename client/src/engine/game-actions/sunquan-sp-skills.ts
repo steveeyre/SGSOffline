@@ -169,10 +169,8 @@ function discardZhihengCards(state: GameState, general: GeneralInstance, ids: st
         const card = general.hand.find((c) => c.id === cid)
         const removed = removeCardFromHandOrEquip(state, general, cid)
         if ('error' in removed) continue
-        if (card) {
-            card.discardTurn = state.turnSerial
-            state.discard.push(card)
-        }
+        // 移除函数已把牌放进弃牌堆，只补 discardTurn 标记；再 push 会让同一张牌出现两份
+        if (card) card.discardTurn = state.turnSerial
     }
 }
 
@@ -223,7 +221,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LVMENG_SP_KEJI}_us
             const removed = removeCardFromHandOrEquip(state, general, card.id)
             if ('error' in removed) break
             card.discardTurn = state.turnSerial
-            state.discard.push(card)
             n++
         }
         if (n > 0) addLog(state, `【${getGeneralName(general)}】弃牌阶段弃置${n}张牌`)
@@ -236,7 +233,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LVMENG_SP_KEJI}_us
         const removed = removeCardFromHandOrEquip(state, general, card.id)
         if ('error' in removed) continue
         card.discardTurn = state.turnSerial
-        state.discard.push(card)
         dumped++
     }
     addLog(state, `【${getGeneralName(general)}】发动【克己】，弃置${dumped}张牌，将弃牌阶段改为摸牌阶段`)
@@ -248,7 +244,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LVMENG_SP_KEJI}_us
 export function maybeLvmengSpBotu(state: GameState, general: GeneralInstance): boolean {
     if (!hasSkill(general, LVMENG_SP_BOTU)) return false
     if (general.skillsUsedThisTurn.includes(LVMENG_SP_BOTU)) return false
-    const round = state.roundState?.roundNumber ?? 0
+    // 博图的每轮限次用 roundSerial（不能用行动单元大回合 roundNumber）
+    const round = state.roundSerial ?? 0
     const used = general.spBotuRound === round ? (general.spBotuUses ?? 0) : 0
     const limit = 1 + (general.jiejiangBoost ?? 0)
     if (used >= limit) return false

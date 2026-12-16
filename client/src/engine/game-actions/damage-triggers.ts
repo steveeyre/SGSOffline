@@ -23,6 +23,7 @@ import { queueGangliePrompts } from './xiahoudun-skills'
 import { triggerKaigong } from './lidian-skills'
 // 夺锐（神张辽）：废除哪个装备栏由神张辽自己选
 import { maybeZhangliaoShenDuorui } from './huanjie-skills'
+import { maybeCaozhenZhendi } from './caozhen-skills'
 
 export interface DamageTriggersDeps {
     askChooseTarget: typeof import('./damage').askChooseTarget
@@ -222,7 +223,7 @@ export function triggerLingjuFenxin(
 ): void {
     if (!killer || killer === dead || !killer.alive) return
     if (!hasSkill(killer, 'lingju_fenxin')) return
-    if (killer.fenxinGained) return
+    // 文本没有「限一次」：杀死第二个角色时同样可以再获得一次
     const skip = ['limited', 'awakened', 'mission', 'lord']
     const usable = (getGeneralById(dead.generalId)?.skills ?? [])
         .filter(s => !skip.includes(String(s.type)))
@@ -452,6 +453,8 @@ export function triggerDamagePassiveSkills(
         addLog(state, `【宽释】【${tgtName}】本回合受到第2点伤害，回复1点体力`)
     }
 
+    // 镇敌（曹真）：受到伤害后可令一名角色摸一张牌并封其出牌
+    maybeCaozhenZhendi(state, target, 'damage')
     // 酒诗（界曹植）：濒死被救回后，若受伤时与现在均背面朝上，可翻面
     askJiushiAfterDamage(state, target, flippedAtDamage === true)
 
@@ -560,7 +563,8 @@ export function chainGeneral(state: GameState, general: GeneralInstance, reason:
 }
 
 export function triggerZhendanDraw(state: GameState, general: GeneralInstance): void {
-    const round = state.roundState?.roundNumber ?? 0
+    // 镇胆的「本轮」判定与写入侧统一用 roundSerial
+    const round = state.roundSerial ?? 0
     if (!general.alive) return
     if (skillBlockedReason(general, 'zhaoyun_shan_zhendan', { roundNumber: round })) return
     if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'zhaoyun_shan_zhendan_draw')) return
@@ -585,7 +589,8 @@ export function checkKuanshiPrevent(state: GameState, target: GeneralInstance, a
 }
 
 export function triggerChenqing(state: GameState, dying: GeneralInstance): void {
-    const round = state.roundState?.roundNumber ?? 0
+    // 陈情「每轮限一次」：轮 = roundSerial（与写入侧一致，不能用行动单元大回合 roundNumber）
+    const round = state.roundSerial ?? 0
     const dyingIdx = indexOfGeneral(state, dying)
     for (const owner of state.generals) {
         // 「当一名角色进入濒死状态时」包含自己：只要还存在另一名其他角色即可发动
@@ -882,7 +887,7 @@ export function maybeXieshu(
 ): void {
     if (amount <= 0 || !owner.alive) return
     if (skillBlockedReason(owner, 'zhonghui_zu_xieshu', {
-        turnSerial: state.turnSerial, roundNumber: state.roundState?.roundNumber ?? 0,
+        turnSerial: state.turnSerial, roundNumber: state.roundSerial ?? 0,
     })) return
     // 已损失体力为 0 时仍可发动（摸 0 张），横置本身依然生效
     const lost = Math.max(0, owner.maxHp - owner.hp)
@@ -969,7 +974,7 @@ export function pushTongxieDamageAsk(state: GameState, q: TongxieDamageQueue): b
         const g = state.generals[i]
         const target = state.generals[q.targetIdx]
         if (!g?.alive || !target?.alive) continue
-        if (g.tongxieLostHpTurn === state.turnSerial) continue
+        if (g.hpLostTurn === state.turnSerial || g.tongxieLostHpTurn === state.turnSerial) continue
         if (!tongxieMarkActive(state, g)) continue
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -1004,7 +1009,8 @@ export function maybeTongxieDamage(
     if (ownerIdx === undefined || !state.generals[ownerIdx]?.alive) return false
     const marked = state.generals
         .filter(g => g.alive && g !== target && g.tongxieBy === ownerIdx
-            && tongxieMarkActive(state, g) && g.tongxieLostHpTurn !== state.turnSerial)
+            && tongxieMarkActive(state, g)
+        && g.hpLostTurn !== state.turnSerial && g.tongxieLostHpTurn !== state.turnSerial)
     if (marked.length === 0) return false
     const active = getActiveGeneral(state) ?? target
     const candidates = seatOrderFrom(state, active, marked).map(g => state.generals.indexOf(g))

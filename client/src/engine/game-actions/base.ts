@@ -367,9 +367,9 @@ export function maybeTianfengSijian(state: GameState, general: GeneralInstance):
 
 // ── 通用工具：牌查找、区域判定、势力/座次、牌的保留价值 ──
 
-/** 述志（界曹操）：被修改为限定技的技能是否已经用掉 */
+/** 限定技是否已经用掉：唯一的判据是 usedLimitedSkills（述志改成的限定技也记在这里） */
 export function isLimitedSkillSpent(general: GeneralInstance, skillId: string): boolean {
-    return general.shuzhiLimited === skillId && general.usedLimitedSkills.includes(skillId)
+    return general.usedLimitedSkills.includes(skillId)
 }
 
 /**
@@ -475,7 +475,7 @@ export function wenkanNoLimit(state: GameState, general: GeneralInstance, target
 /**
  * 陷阵（界高顺）：拼点赢后，本回合对该角色使用牌无距离与次数限制。
  * 三个标记在拼点结算里写入、回合开始时清空，这里再用 xianzhenTurn 卡住生效回合 ——
- * 否则标记会漏到其他角色的回合里（借刀杀人的响应等）继续生效。
+ * 否则标记会漏到其他角色的回合里（借刀的响应等）继续生效。
  */
 export function xianzhenNoLimit(
     state: GameState,

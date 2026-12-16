@@ -319,7 +319,8 @@ registerDamageHook((_state, _attacker, target, amount) => {
 // ═════════════════════════════════════
 
 export function maybeYuanlvTurnEnd(state: GameState): void {
-    const round = state.roundState?.roundNumber ?? 0
+    // 「每轮」= roundSerial（远虑：每轮每种牌名限一次；同裳：每轮开始指定）
+    const round = state.roundSerial ?? 0
     for (const general of state.generals) {
         if (!general.alive || !hasSkill(general, YUANLV)) continue
         if (general.yuanlvDamagedTurn !== undefined
@@ -412,7 +413,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WEILV}_target`, ((sta
 // ═════════════════════════════════════
 
 export function maybeTongshangRoundStart(state: GameState): void {
-    const round = state.roundState?.roundNumber ?? 0
+    // 「每轮」= roundSerial（远虑：每轮每种牌名限一次；同裳：每轮开始指定）
+    const round = state.roundSerial ?? 0
     for (const general of state.generals) {
         if (!general.alive || !hasSkill(general, TONGSHANG)) continue
         if (general.tongshangRound === round) continue

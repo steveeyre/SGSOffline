@@ -274,7 +274,7 @@ console.log('[妙弦]')
     ry2.hand = [kb]
     handleUseSkill(s2, ry2.playerId, { skillId: 'ruanyu_miaoxian', cardIds: [kb.id] } as any)
     const borrow = handleRespond(s2, ry2.playerId, { action: 'borrow_sword' } as any)
-    check('妙弦②：借刀杀人暂不开放', !!borrow && (borrow as any).error, JSON.stringify(borrow))
+    check('妙弦②：借刀暂不开放', !!borrow && (borrow as any).error, JSON.stringify(borrow))
 }
 
 {

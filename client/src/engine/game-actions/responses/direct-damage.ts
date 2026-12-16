@@ -5,7 +5,7 @@ import { cardFullName } from '../../card-utils'
 import { addLog, getAttackRange } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
-import { cardKeepValue, detachCardFromHandOrEquip, expAliveIdx, indexOfGeneral, triggerLianying } from '../base'
+import { cardKeepValue, detachCardFromHandOrEquip, drinkVirtualWine, expAliveIdx, indexOfGeneral, triggerLianying } from '../base'
 import { askChooseTarget, dealDamage, removeCardFromHandOrEquip } from '../damage'
 import { expDrawTo } from '../responses/shared'
 import { CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
@@ -221,13 +221,17 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
         state.pendingResponseQueue.shift()
         if (action === 'decline' || cardIds.length === 0) return
+        // 文本写的是「弃置一张手牌」：装备区的牌不能当成本，选牌询问也只给手牌
+        if (!general.hand.some(c => c.id === cardIds[0])) return { error: '【鸩毒】只能弃置手牌' }
         const res = removeCardFromHandOrEquip(state, general, cardIds[0])
         if ('error' in res) return
         const targetIdx = ctx.hetaihou_zhendu_targetIndex as number
         const target = state.generals[targetIdx]
         if (!target?.alive) return
-        target.zhenduWine = true
-        addLog(state, `【${getGeneralName(general)}】发动【鸩毒】，弃置${cardFullName(res)}，令【${getGeneralName(target)}】视为使用一张【酒】`)
+        // 「令该角色视为使用一张【酒】」走通用的酒通道（wineDrunk），
+        // 否则只是记一个没人读的标记，等于这条效果没实现
+        const wineOk = drinkVirtualWine(state, target)
+        addLog(state, `【${getGeneralName(general)}】发动【鸩毒】，弃置${cardFullName(res)}，令【${getGeneralName(target)}】视为使用一张【酒】${wineOk ? '' : '（本回合已使用过【酒】，不生效）'}`)
         if (target !== general) dealDamage(state, general, target, 1)
         return
     },
@@ -325,7 +329,9 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
         askPickCard(state, general, 'hetaihou_zhendu', '鸩毒', '弃置一张手牌', {
-            count: 1, mode: 'discard', extra: { hetaihou_zhendu_targetIndex: ctx.hetaihou_zhendu_targetIndex },
+            count: 1, mode: 'discard',
+            candidateCardIds: general.hand.map(c => c.id),
+            extra: { hetaihou_zhendu_targetIndex: ctx.hetaihou_zhendu_targetIndex },
         })
         return
     },

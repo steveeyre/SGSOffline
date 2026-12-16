@@ -195,7 +195,8 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
     // ── 同裳：每轮开始自动指定伙伴，共享武器攻击范围 ──
     const s = build(['xiangchong', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3506)
     s.pendingResponseQueue = []
-    s.roundState = { ...(s.roundState ?? {} as any), roundNumber: 1 } as any
+    // 同裳「每轮开始」按 roundSerial 记账（roundNumber 是行动单元大回合，粒度不同）
+    s.roundSerial = 1
     const xc = s.generals[3]
     maybeTongshangRoundStart(s)
     check('同裳：本轮指定了其他角色的伙伴', typeof xc.tongshangPartner === 'number' && xc.tongshangPartner !== 3, xc.tongshangPartner)

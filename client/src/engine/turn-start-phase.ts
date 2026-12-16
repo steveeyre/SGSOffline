@@ -52,6 +52,10 @@ import { maybeBixinPrep } from './game-actions/zhongyan-zu-skills'
 import { maybeMuruiTurnStart } from './game-actions/zhangyi-skills'
 import { maybeTongshangRoundStart } from './game-actions/wukuang-skills'
 import { maybeWangbiZhini } from './game-actions/wangbi-skills'
+import { maybeTianfengGangjian } from './game-actions/tianfeng-skills'
+import { maybeClearWenjiShadow } from './game-actions/liuqi-skills'
+import { maybeClearLixingAsked } from './game-actions/yujin-sp-skills'
+import { maybeWuyiShibian } from './game-actions/wuyi-skills'
 import { maybeCaozhangJiangchi, maybeLijueXiongsuan } from './game-actions/xuhuang-sp-skills'
 import { maybeYanjingPrep } from './game-actions/huangfusong-skills'
 import { noteGaodingTurnStart } from './game-actions/gaoding-skills'
@@ -239,8 +243,9 @@ export function runTurnStart(state: GameState): void {
         general.flipped = false
         general.hasActed = true
         // 蜕骨（闪司马懿）：本回合因翻面被跳过 → 记下轮次，轮结束时补一个额外回合
+        // 「轮」= roundSerial（每名存活角色各行动一次），不是行动单元大回合 roundNumber
         if (hasSkillById(general, 'simayi_shan_tuigu')) {
-            general.tuiguSkippedRound = state.roundState.roundNumber
+            general.tuiguSkippedRound = state.roundSerial ?? 0
         }
         state.turnPhase = TurnPhase.TURN_END
         addLog(state, `【${name}】从背面翻回正面，跳过本回合`)
@@ -446,7 +451,7 @@ export function runTurnStart(state: GameState): void {
     general.damagedCardIds = []
     general.phaseEndDraw = 0
     general.changbiaoDamaged = 0
-    general.kongshengActive = false
+    // 箜声（界周妃）：kongshengActive 表示「其武将牌上仍有未结算的声」，不能跨回合清（不使用则留到下次结束阶段）
     // 乱斗版扩展（四）：回合级状态
     general.jinceCategories = []
     general.jinceSuits = []
@@ -1029,10 +1034,10 @@ export function runTurnStart(state: GameState): void {
         })
     }
 
-    // 魂姿（孙策觉醒技）：标版体力1→减1上限；界版体力≤2→加1上限获得界英姿+英魂
+    // 魂姿（孙策觉醒技）：标版体力1→减1上限；界版体力1→加1上限、获得界英姿+英魂，随即二选一
     const hunziJie = hasSkillById(general, 'sunce_jie_hunzi')
     if ((hasSkillById(general, 'sunce_hunzi') || hunziJie) && !general.awakened
-        && (hunziJie ? general.hp <= 2 : general.hp === 1)) {
+        && general.hp === 1) {
         general.awakened = true
         if (hunziJie) {
             general.maxHp += 1
@@ -1041,16 +1046,38 @@ export function runTurnStart(state: GameState): void {
             if (general.hp > general.maxHp) general.hp = general.maxHp
         }
         general.acquiredSkills.push(hunziJie ? 'zhouyu_jie_yingzi' : 'zhouyu_yingzi', 'sunjian_yinghun')
-        // 界孙策：觉醒回合的结束阶段可再选择摸两张或回复1点体力
-        if (hunziJie) general.hunziEndChoice = true
         addLog(state, `【${name}】发动【魂姿】觉醒！${hunziJie ? '加1' : '减1'}体力上限，获得【英姿】和【英魂】`)
+        // 界版文本是「然后你选择一项」，觉醒当场就问，不再拖到结束阶段
+        if (hunziJie) {
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: state.generals.indexOf(general),
+                context: {
+                    skillId: 'sunce_jie_hunzi',
+                    skillName: '魂姿',
+                    description: '觉醒：选择一项——摸两张牌，或回复1点体力',
+                    mandatory: true,
+                    options: [
+                        { action: 'draw', label: '摸两张牌' },
+                        { action: 'recover', label: '回复1点体力' },
+                    ],
+                },
+            })
+        }
     }
 
     // 勤学（界吕蒙·觉醒技）：准备阶段同样可以觉醒
     maybeQinxue(state, general)
 
-    // 英魂（孙坚）：准备阶段已受伤时→选一名其他角色+选模式（摸X弃1 / 摸1弃X，X=损失体力）
-    if (hasSkillById(general, 'sunjian_yinghun') && general.hp < general.maxHp) {
+    // 英魂（孙坚）：准备阶段→选一名其他角色+选模式（摸X弃1 / 摸1弃X，X=损失体力）
+    // 刚到自己的回合：问计（刘琦）②的隐身结束
+    maybeClearWenjiShadow(state, general)
+    maybeClearLixingAsked(state)
+    // 识变（吴懿）：每轮开始时选一名其他角色（按轮去重）
+    maybeWuyiShibian(state, general)
+    // 界孙坚的文本没有「若你已受伤」：满血时 X=0 也能发动（摸0弃1 / 摸1弃0）
+    if (hasSkillById(general, 'sunjian_yinghun')
+        && (general.generalId === 'sunjian_jie' || general.hp < general.maxHp)) {
         const others = state.generals.filter(g => g.alive && g !== general)
         if (others.length > 0) {
             const sunjian_yinghun_lostHp = general.maxHp - general.hp
@@ -1063,6 +1090,9 @@ export function runTurnStart(state: GameState): void {
             })
         }
     }
+
+    // 刚谏（田丰）：其他角色的准备阶段，可令其视为对田丰使用一张【杀】
+    maybeTianfengGangjian(state, general)
 
     // ── 观星（诸葛亮）：准备阶段，观看牌堆顶X张（X=存活角色数，最多5），分配至牌堆顶/底
     if (hasSkillById(general, 'zhugeliang_guanxing') || general.acquiredSkills.includes('zhugeliang_guanxing')) {
@@ -1193,15 +1223,18 @@ export function runTurnStart(state: GameState): void {
         return
     }
 
-    // ── 箜声（界周妃）：准备阶段可将任意张牌置于武将牌上，结束阶段再处理
-    if (hasSkillById(general, 'zhoufei_kongsheng') && general.hand.length > 0) {
+    // ── 箜声（界周妃）：准备阶段可将当前回合角色的任意张牌扣置于其武将牌上
+    if (hasSkillById(general, 'zhoufei_kongsheng')
+        && (general.hand.length > 0 || Object.values(general.equip).some(Boolean))) {
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(general),
             context: {
                 skillId: 'zhoufei_kongsheng',
                 skillName: '箜声',
-                description: '将任意张手牌置于武将牌上，本回合结束阶段使用其中一张，其余由你收回',
+                description: '将当前回合角色的任意张牌扣置于其武将牌上，本回合结束阶段你可以使用其中一张，然后其获得其余的牌',
+                kongshengHolderIndex: state.activeGeneralIndex,
+                kongshengResume: 'prep',
             },
         })
         return

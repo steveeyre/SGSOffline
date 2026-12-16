@@ -1,0 +1,72 @@
+seed 2000 cool 采样 24（步数 444）
+seed 2001 cool 采样 12（步数 246）
+seed 2002 cool 采样 14（步数 232）
+seed 2003 warm 采样 6（步数 136）
+seed 2004 cool 采样 13（步数 242）
+seed 2005 warm 采样 26（步数 440）
+seed 2006 warm 采样 40（步数 895）
+seed 2007 cool 采样 11（步数 201）
+seed 2008 cool 采样 20（步数 316）
+seed 2009 warm 采样 7（步数 157）
+seed 2010 warm 采样 40（步数 673）
+seed 2011 warm 采样 20（步数 361）
+seed 2012 cool 采样 23（步数 382）
+seed 2013 warm 采样 30（步数 484）
+seed 2014 warm 采样 14（步数 261）
+seed 2015 warm 采样 14（步数 245）
+seed 2016 warm 采样 17（步数 299）
+seed 2017 warm 采样 40（步数 947）
+seed 2018 warm 采样 9（步数 154）
+seed 2019 warm 采样 13（步数 216）
+seed 2020 cool 采样 12（步数 223）
+seed 2021 warm 采样 11（步数 183）
+seed 2022 cool 采样 32（步数 428）
+seed 2023 warm 采样 29（步数 469）
+seed 2024 cool 采样 11（步数 204）
+seed 2025 cool 采样 36（步数 536）
+seed 2026 warm 采样 18（步数 301）
+seed 2027 warm 采样 39（步数 639）
+seed 2028 warm 采样 10（步数 205）
+seed 2029 cool 采样 17（步数 319）
+seed 2030 warm 采样 20（步数 316）
+seed 2031 cool 采样 8（步数 155）
+seed 2032 warm 采样 20（步数 370）
+seed 2033 cool 采样 11（步数 226）
+seed 2034 warm 采样 10（步数 200）
+seed 2035 warm 采样 13（步数 233）
+seed 2036 cool 采样 20（步数 331）
+seed 2037 cool 采样 40（步数 580）
+seed 2038 warm 采样 24（步数 332）
+seed 2039 warm 采样 14（步数 245）
+seed 2040 warm 采样 40（步数 991）
+seed 2041 warm 采样 12（步数 209）
+seed 2042 cool 采样 30（步数 494）
+seed 2043 cool 采样 40（步数 545）
+seed 2044 warm 采样 4（步数 119）
+seed 2045 warm 采样 17（步数 296）
+seed 2046 cool 采样 10（步数 163）
+seed 2047 warm 采样 14（步数 264）
+seed 2048 warm 采样 21（步数 354）
+seed 2049 warm 采样 20（步数 330）
+seed 2050 cool 采样 40（步数 854）
+seed 2051 warm 采样 29（步数 402）
+seed 2052 cool 采样 34（步数 527）
+seed 2053 warm 采样 8（步数 140）
+seed 2054 cool 采样 40（步数 773）
+seed 2055 cool 采样 23（步数 358）
+seed 2056 cool 采样 18（步数 269）
+seed 2057 cool 采样 26（步数 401）
+seed 2058 warm 采样 10（步数 187）
+seed 2059 cool 采样 24（步数 405）
+
+样本：train 682 / holdout 566（共 1248，60 局）
+暖方胜率：train 57.3% / holdout 47.3%（游戏数 train 30 / holdout 30）
+特征        bias              alive_diff        hp_diff           commander_hp_diff hand_diff         equip_diff        delayed_diff      tempo             hp_ratio_diff     low_hp_diff       commander_armor   deck_remaining    discard_pressure_gapweakest_hp_gap    armor_gap         threat_sum_gap    threat_max_gap    actions_left_gap  our_slash_supply  our_dodge_supply  our_peach_supply  our_negate_supply foe_slash_risk    foe_dodge_risk    foe_peach_risk    foe_negate_risk   known_foe_ratio   deck_slash_densitydeck_defense_densityattack_range_gap  armor_on_wounded_gaphand_per_hp_gap   skill_value_gap   foe_hand_deficit  
+现值        -0.1172           2.7265            0.5959            0.0000            1.6404            1.2894            0.1491            -0.1927           2.5518            0.0000            0.0000            0.0788            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            0.0000            
+拟合        -0.0962           1.9291            0.0000            2.0460            1.4262            1.0097            0.0000            -0.9096           1.8956            0.0000            0.0000            0.2650            0.0000            0.0000            0.0000            0.0000            3.1411            1.8280            0.0000            0.0000            1.2789            0.6081            -1.0592           -0.1545           1.2551            -0.2391           1.4583            -0.0926           1.4336            0.2945            0.0000            0.5278            0.0000            0.0000            
+
+常数基线    holdout log-loss 0.7118
+现权重      holdout log-loss 0.4701  准确率 0.7350
+拟合权重    holdout log-loss 0.5474  准确率 0.6996
+相对变化    16.4588%（95%CI -31.5182%～20.7933%）
+结论：留出集改善 -3.3604% 未达 2.0000% 或区间跨 0，保持现值。

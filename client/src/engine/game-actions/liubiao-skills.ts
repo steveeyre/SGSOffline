@@ -57,13 +57,15 @@ function gainFromDeck(state: GameState, general: GeneralInstance, cards: Card[])
 }
 
 /**
- * 自守：一张牌结算结束后。只在自己出牌阶段、自己是当前回合角色、且本回合还没发动过时问。
+ * 自守：一张牌结算结束后。只在自己出牌阶段、自己是当前回合角色时问。
+ *
+ * 文本没有「限一次」也没有「视为未发动过」（2026-12-14 改版）：只要牌堆里还有同花色点数的牌，
+ * 每张自己使用的牌结算结束都能再问一次；发动过的代价落成 `useOnlySelfTurn` 闸门。
  */
 export function maybeZishou(state: GameState, general: GeneralInstance, card: Card): void {
     if (!hasSkill(general, ZISHOU)) return
     if (state.turnPhase !== TurnPhase.ACTION) return
     if (state.activeGeneralIndex !== indexOfGeneral(state, general)) return
-    if (general.skillsUsedThisTurn.includes(ZISHOU)) return
     const matches = deckMatches(state, card)
     if (matches.length === 0) return
     state.pendingResponseQueue.push({
@@ -101,11 +103,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZISHOU, ((
     const matches = state.deck.filter((c) => c.suit === suit && c.value === value)
     const gained = gainFromDeck(state, general, matches)
     if (gained === 0) {
-        // 牌堆里已经一张都不剩：按「若你没有因此获得牌，此技能视为未发动过」不记次数
-        addLog(state, `【${getGeneralName(general)}】【自守】发动时牌堆里已无同花色点数的牌，视为未发动`)
+        // 询问到确认之间牌堆变了：一无所获就不设闸门
+        addLog(state, `【${getGeneralName(general)}】【自守】发动时牌堆里已无同花色点数的牌`)
         return
     }
-    general.skillsUsedThisTurn.push(ZISHOU)
     general.useOnlySelfTurn = state.turnSerial
     general.useOnlySelfSkillName = '自守'
     addLog(state, `【${getGeneralName(general)}】【自守】获得牌堆中${gained}张同花色点数的牌，本回合不能对其他角色使用牌`)

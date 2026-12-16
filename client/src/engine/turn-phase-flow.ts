@@ -37,6 +37,7 @@ import { maybePianchongPhaseEnd } from './pianchong'
 import { duduanAtBoundary, duduanContinue } from './turn-duduan'
 import { kingdomCount } from './game-actions/base'
 import { yuxiDrawBonus } from './game-actions/treasures'
+import { maybeTansheng } from './game-actions/yujin-sp-skills'
 
 export interface TurnPhaseFlowDeps {
     finishTurn: typeof import('./turn-finish').finishTurn
@@ -307,6 +308,8 @@ export function runDrawPhase(
             if (hasYingziSkill(general)) {
                 drawCount = 3
             }
+            // 军屯（SP邓艾）：额定摸牌数被技能调整后取代基础值
+            if (general.juntunDrawCount !== undefined) drawCount = general.juntunDrawCount
             // 善断（周处）：本阶段分配的摸牌数取代基础值
             if (general.shanduanDraw !== undefined) drawCount = general.shanduanDraw
             // 劫营（神甘宁）：持有“营”时摸牌阶段多摸一张
@@ -495,6 +498,8 @@ export function notifyDrawPhaseSkipped(state: GameState, general: GeneralInstanc
         owner.hand.push(...drawn)
         addLog(state, `【${getGeneralName(owner)}】【截輜】摸 ${drawn.length} 张牌`)
     }
+    // 贪生（SP于禁）：一名角色跳过摸牌阶段后，于禁与其各摸一张
+    maybeTansheng(state, general)
 }
 
 export function hasYingziSkill(general: GeneralInstance): boolean {

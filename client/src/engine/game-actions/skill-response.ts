@@ -3,7 +3,7 @@
  * 依赖下层模块，不反向引用 index.ts。
  */
 
-import { GameState, GeneralInstance, Card, ResponseType, PendingResponse, TrickCardName, CardSuit, IntentUseCard, IntentRespond } from 'sgsoffline-shared'
+import { GameState, GeneralInstance, Card, ResponseType, PendingResponse, TrickCardName, CardSuit, IntentUseCard, IntentRespond, TurnPhase } from 'sgsoffline-shared'
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import '../deck'
 import { cardFullName, suitSymbol } from '../card-utils'
@@ -817,6 +817,11 @@ export const respondTongxieSlash: ResponseHandler = (state, general, pending, da
     }
     general.hand.splice(cardIdx, 1)
     state.discard.push(card)
+    // 同协①的跟进【杀】只免距离、不免次数：计入“使用过【杀】”，是当前回合角色时还占出杀次数
+    state.slashUsedThisTurn = (state.slashUsedThisTurn ?? 0) + 1
+    if (state.turnPhase === TurnPhase.ACTION && state.activeGeneralIndex === indexOfGeneral(state, general)) {
+        state.attackUsedThisTurn = (state.attackUsedThisTurn ?? 0) + 1
+    }
     addLog(state, `【${getGeneralName(general)}】因【同协】对【${getGeneralName(target)}】使用一张无距离限制的【杀】`)
     state.pendingResponseQueue.shift()
     state.pendingResponseQueue.unshift({

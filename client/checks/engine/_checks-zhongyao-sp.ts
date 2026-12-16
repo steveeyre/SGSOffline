@@ -111,6 +111,34 @@ console.log('[SP钟繇]')
 }
 
 {
+    // ── 佐定：选「不发动」⇒ 目标不摸牌、目标不被取消，原牌照常结算（否分支的后果） ──
+    const s = build(['zhongyao_sp', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 3604)
+    s.pendingResponseQueue = []
+    s.turnPhase = TurnPhase.ACTION
+    const zy = s.generals[3]
+    const user = s.generals[4]
+    const victim = s.generals[5]
+    const slash = card('zd-n-slash', BasicCardName.ATTACK, CardSuit.SPADE, 10)
+    user.hand = [slash]
+    victim.hand = []
+    s.deck = [card('zd-n-black', BasicCardName.DODGE, CardSuit.CLUB, 3)]
+    dispatchCardUse(s, user, slash, 0, [victim])
+    check('佐定：黑桃杀指定目标后仍先询问',
+        (s.pendingResponseQueue[0]?.context as any)?.skillId === ZUODING_SP,
+        (s.pendingResponseQueue[0]?.context as any)?.skillId)
+    const handBefore = victim.hand.length
+    const hpBefore = victim.hp
+    handleRespond(s, zy.playerId, { action: 'decline' } as any)
+    check('佐定：不发动 ⇒ 目标不摸牌', victim.hand.length === handBefore, victim.hand.map(c => c.id))
+    check('佐定：不发动 ⇒ 目标没有被取消，原牌照常结算',
+        victim.hp === hpBefore - 1 || s.pendingResponseQueue.some((p) => p.targetGeneralIndex === 5),
+        { hp: `${hpBefore}->${victim.hp}`, queue: s.pendingResponseQueue.map((p) => (p.context as any)?.skillId ?? p.type) })
+    check('佐定：不发动 ⇒ 不会要求 SP钟繇 弃牌',
+        !s.pendingResponseQueue.some((p) => (p.context as any)?.skillId === `${ZUODING_SP}_discard`),
+        s.pendingResponseQueue.map((p) => (p.context as any)?.skillId))
+}
+
+{
     // ── 挥毫：本局用遍所需牌名 ⇒ 重置活墨 ──
     const s = build(['zhongyao_sp', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 3604)
     s.pendingResponseQueue = []

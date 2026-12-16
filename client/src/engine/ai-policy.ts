@@ -52,6 +52,7 @@ export const BASE_SCORE = {
     shuiyan: 52,
     chenhuo: 48,
     tuixin: 50,
+    mantian_guohai: 48,
     skill: 60,
 } as const
 
@@ -207,6 +208,8 @@ export interface EnemyRankTerms {
     hits?: number
     /** 本回合的集火目标 */
     focus?: boolean
+    /** 策略层实验：1 血敌将优先于主帅身份加权，先收人头再谈主帅 */
+    finishFirst?: boolean
 }
 
 /**
@@ -218,7 +221,7 @@ export function enemyRankScore(g: GeneralView, t: EnemyRankTerms = {}): number {
     score += 12 * (t.threat ?? 0)
     score += 6 * Math.max(0, g.maxHp - g.hp)
     // 一击必杀的窗口比“威胁”更值钱：先减员，威胁自然消失
-    if (g.hp <= 1) score += 35
+    if (g.hp <= 1) score += 35 + (t.finishFirst ? 25 : 0)
     score += 4 * Math.max(0, 3 - g.hand.length)
     score += 4 * (t.hits ?? 0)
     score -= t.backfire ?? 0

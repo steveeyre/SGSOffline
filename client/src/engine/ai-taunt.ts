@@ -362,6 +362,59 @@ function skillsOf(g: GeneralView) {
     return getGeneralById(g.generalId)?.skills ?? []
 }
 
+/** 觉醒条件的种类：按武将静态技能表决定一次，之后每次只比动态数值 */
+type AwakenKind =
+    | 'none' | 'jiangwei' | 'sunce_jie' | 'sunce' | 'dengai' | 'sp_sunshangxiang'
+    | 'lvbu_jing' | 'zhonghui' | 'guanqiujian' | 'hp_line'
+
+/**
+ * 一名武将「不会变」的那部分：嘲讽基础值、技能表、限定技 id、觉醒种类。
+ *
+ * 嘲讽向量每次调用都在重扫技能数组（`filter` 找限定技、`find` 找觉醒技、`some` 判觉醒），
+ * 而推演里一局几万个世界、每个决策几十条候选，这些数组扫描纯属重复劳动——
+ * 它们只跟武将 id 有关，跟局面无关。剖面里主动维度这一条链占 11.9%。
+ * 按 generalId 建档，一次算完，之后只查表。
+ *
+ * 注意：这里刻意沿用原来「只看静态武将表」的口径，不读角色实例上的 acquired/temp 技能。
+ * 换句话说这是一次纯性能改动，嘲讽口径一个字节都不动。
+ */
+interface GeneralProfile {
+    preset: TauntPreset
+    skills: ReturnType<typeof skillsOf>
+    limitedIds: string[]
+    awaken?: ReturnType<typeof skillsOf>[number]
+    awakenKind: AwakenKind
+}
+
+const PROFILE_CACHE = new Map<string, GeneralProfile>()
+
+const AWAKEN_KIND_BY_SKILL: Record<string, AwakenKind> = {
+    jiangwei_zhiji: 'jiangwei',
+    sunce_jie_hunzi: 'sunce_jie',
+    sunce_hunzi: 'sunce',
+    dengai_zaoxian: 'dengai',
+    sp_sunshangxiang_fanxiang: 'sp_sunshangxiang',
+    lvbu_jing_zhanshen: 'lvbu_jing',
+    zhonghui_zili: 'zhonghui',
+    guanqiujian_hongju: 'guanqiujian',
+}
+
+function profileOf(generalId: string): GeneralProfile {
+    const hit = PROFILE_CACHE.get(generalId)
+    if (hit) return hit
+    const skills = skillsOf({ generalId } as GeneralView)
+    const awaken = skills.find((s) => s.type === SkillType.AWAKENED)
+    const profile: GeneralProfile = {
+        preset: tauntPresetOf(generalId),
+        skills,
+        limitedIds: skills.filter((s) => s.type === SkillType.LIMITED).map((s) => s.id),
+        awaken,
+        awakenKind: !awaken ? 'none' : (AWAKEN_KIND_BY_SKILL[awaken.id] ?? 'hp_line'),
+    }
+    PROFILE_CACHE.set(generalId, profile)
+    return profile
+}
+
 /** 存活队友带来的技能连携增幅，封顶 `synergyCap` */
 function allySynergy(state: GameState, g: GeneralView): number {
     let sum = 0
@@ -374,23 +427,23 @@ function allySynergy(state: GameState, g: GeneralView): number {
 
 /** 觉醒条件是否已经接近完成；不同武将的触发条件不同，不能用统一的血线代替 */
 function awakeningReady(state: GameState, g: GeneralView): boolean {
-    const skills = skillsOf(g)
-    if (!skills.some((s) => s.type === SkillType.AWAKENED)) return false
-    const has = (id: string) => skills.some((s) => s.id === id)
-    if (has('jiangwei_zhiji')) return g.hand.length === 0
-    if (has('sunce_jie_hunzi')) return g.hp <= 2
-    if (has('sunce_hunzi')) return g.hp === 1
-    if (has('dengai_zaoxian')) return (g.generalPile?.length ?? 0) >= 3
-    if (has('sp_sunshangxiang_fanxiang')) {
-        return state.generals.some((a) => a.alive && a.hp < a.maxHp &&
-            (g.liangzhuHelped ?? []).includes(a.generalId))
+    switch (profileOf(g.generalId).awakenKind) {
+        case 'none': return false
+        case 'jiangwei': return g.hand.length === 0
+        case 'sunce_jie': return g.hp <= 2
+        case 'sunce': return g.hp === 1
+        case 'dengai': return (g.generalPile?.length ?? 0) >= 3
+        case 'sp_sunshangxiang': {
+            return state.generals.some((a) => a.alive && a.hp < a.maxHp &&
+                (g.liangzhuHelped ?? []).includes(a.generalId))
+        }
+        case 'lvbu_jing': {
+            return g.hp < g.maxHp && state.generals.some((a) => !a.alive && a.faction === g.faction)
+        }
+        case 'zhonghui': return (g.generalPile?.length ?? 0) >= 3
+        case 'guanqiujian': return (g.generalPile?.length ?? 0) >= 2
+        default: return g.hp <= 2
     }
-    if (has('lvbu_jing_zhanshen')) {
-        return g.hp < g.maxHp && state.generals.some((a) => !a.alive && a.faction === g.faction)
-    }
-    if (has('zhonghui_zili')) return (g.generalPile?.length ?? 0) >= 3
-    if (has('guanqiujian_hongju')) return (g.generalPile?.length ?? 0) >= 2
-    return g.hp <= 2
 }
 
 /** 嘲讽向量的一个加分项：标签 + 数值，单位与所在维度一致 */
@@ -407,7 +460,8 @@ export interface TauntDimension {
 
 /** 主动能力：放任不管时能持续制造的收益（伤害 / 牌差 / 控制 / 回复的综合强度） */
 function activeDetail(state: GameState, g: GeneralView): TauntDimension {
-    const preset = tauntPresetOf(g.generalId)
+    const profile = profileOf(g.generalId)
+    const preset = profile.preset
     const terms: TauntTerm[] = []
 
     // 用牌能力强的武将，手牌越多越能发挥；TAUNT_MODEL.handFree 张以内是基准，不奖励空手
@@ -427,16 +481,16 @@ function activeDetail(state: GameState, g: GeneralView): TauntDimension {
     if (g.flipped) terms.push({ label: '翻面', value: -TAUNT_MODEL.flipped })
 
     // 限定技用掉后，持续收益下降；按剩余限定技比例折算
-    const limited = skillsOf(g).filter((s) => s.type === SkillType.LIMITED)
-    if (limited.length > 0) {
-        const used = limited.filter((s) => g.usedLimitedSkills.includes(s.id)).length
-        const penalty = -TAUNT_MODEL.limitedCap * (used / limited.length)
+    const limitedIds = profile.limitedIds
+    if (limitedIds.length > 0) {
+        let used = 0
+        for (const id of limitedIds) if (g.usedLimitedSkills.includes(id)) used += 1
+        const penalty = -TAUNT_MODEL.limitedCap * (used / limitedIds.length)
         if (penalty !== 0) terms.push({ label: '限定技已用', value: penalty })
     }
 
     // 觉醒后能力提升；尚未觉醒但条件已经接近时，对手会更急着处理
-    const awakening = skillsOf(g).find((s) => s.type === SkillType.AWAKENED)
-    if (awakening) {
+    if (profile.awaken) {
         if (g.awakened) {
             terms.push({ label: '已觉醒', value: preset.awaken ?? TAUNT_MODEL.awakenGain })
         } else if (awakeningReady(state, g)) {
@@ -453,7 +507,7 @@ function activeDetail(state: GameState, g: GeneralView): TauntDimension {
 
 /** 被动能力：攻击他时，他会反过来带来的收益；越负越不该先碰 */
 function passiveDetail(state: GameState, g: GeneralView): TauntDimension {
-    const preset = tauntPresetOf(g.generalId)
+    const preset = profileOf(g.generalId).preset
     const terms: TauntTerm[] = []
     // 连携让小乔+郭嘉这类组合更难啃，因此继续向负方向叠加
     const synergy = allySynergy(state, g) * TAUNT_MODEL.passiveSynergyScale
@@ -475,7 +529,9 @@ function healthDetail(state: GameState, g: GeneralView): TauntDimension {
         * (g.hp / Math.max(1, g.maxHp))
     terms.push({ label: commander ? '体力（主帅）' : '体力', value: hpPart })
 
-    const cards = g.hand.length + Object.values(g.equip).filter(Boolean).length
+    let equipped = 0
+    for (const key in g.equip) if (g.equip[key as keyof typeof g.equip]) equipped += 1
+    const cards = g.hand.length + equipped
     const cardPart = Math.min(TAUNT_MODEL.cardCap, cards * TAUNT_MODEL.cardPer)
     terms.push({ label: '手牌与装备', value: cardPart })
 
@@ -601,6 +657,7 @@ export function focusMargin(state: GameState, index: number): number {
     // 没有队友 = 所有火力都只能落在他身上
     return bestAlly === -Infinity ? 1000 : selfScore - bestAlly
 }
+
 
 /**
  * 完整拆解：四个维度的基础值与逐项加减分，外加权重与总分。

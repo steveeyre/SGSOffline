@@ -311,7 +311,9 @@ export function loseHp(state: GameState, target: GeneralInstance, amount: number
     if (!target.alive) return
     const hpBeforeLose = target.hp
     target.hp -= amount
-    // 同协（赵俨）：记录“本回合失去过体力”，此类角色不能再为同协角色防止伤害
+    // 同协（赵俨）：记录「本回合失去过体力」——不管失去体力时是否已有“协”标记都要记，
+    // 否则在本回合早些时候（获得标记之前）失去过体力的角色会被误当成「未失去过体力」
+    target.hpLostTurn = state.turnSerial
     if (target.tongxieBy !== undefined) target.tongxieLostHpTurn = state.turnSerial
     addLog(state, `【${getGeneralName(target)}】失去${amount}点体力，剩余 ${Math.max(0, target.hp)}/${target.maxHp}`)
     notifyHpChanged(state, target, hpBeforeLose)
@@ -662,6 +664,7 @@ export function dealDamage(
         attacker.zhuimingBonusCardId = undefined
         addLog(state, `【${getGeneralName(attacker)}】【追命】此【杀】造成的伤害+1`)
     }
+    // 饮战（势魏延）：加伤与「结算结束后弃牌」由技能包登记的伤害钩子接管（damage-hooks 之外的单向边）
     // 背誓（闪司马懿）：于其回合内失去过装备牌的角色，下次受到的伤害+1
     if (amount > 0 && target.beishiMark) {
         amount += 1

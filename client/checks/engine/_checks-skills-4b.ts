@@ -133,30 +133,62 @@ console.log('[酒的加成只对一张【杀】生效：不计入次数限制的
 
 console.log('[毌丘俭：征荣 / 鸿举 / 清侧]')
 {
+    // 征荣：使用伤害牌指定目标后，可挑一名「手牌数不小于你」的目标，取走其一张牌（由毌丘俭选）
     const s = build(['guanqiujian', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 923)
     s.turnSerial = 1
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 3
     const gq = s.generals[3]
     const ally = s.generals[4]
-    ally.hand = [card('zr-a', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    ally.hand = [
+        card('zr-a1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('zr-a2', BasicCardName.DODGE, CardSuit.CLUB, 5),
+    ]
     gq.hand = [
         card('zr-s1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
-        card('zr-s2', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        card('zr-d1', BasicCardName.DODGE, CardSuit.HEART, 9),
     ]
     gq.slashLimitDelta = 3
     handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'zr-s1', targetIndices: [4] } as any)
-    s.pendingResponseQueue = []
-    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'zr-s2', targetIndices: [4] } as any)
     const zrAsk = findPending(s, 'guanqiujian_zhengrong')
-    check('征荣：本阶段第二张指定其他角色的牌后询问', !!zrAsk, queue(s))
+    check('征荣：第一张伤害牌指定目标后就询问（不再等偶数张）', !!zrAsk, queue(s))
     if (zrAsk) {
+        check('征荣：候选只含手牌数不小于自己的目标',
+            JSON.stringify((zrAsk.context as any)?.candidateIndices ?? []) === JSON.stringify([4]),
+            (zrAsk.context as any)?.candidateIndices)
         s.pendingResponseQueue = [zrAsk]
         handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
-        check('征荣：随机取一张牌置于武将牌上',
-            (gq.generalPile?.length ?? 0) === 1 && ally.hand.length === 0,
-            { pile: gq.generalPile?.length, hand: ally.hand.length })
+        const zrPick = findPending(s, 'guanqiujian_zhengrong')
+        check('征荣：选完角色再问取哪一张牌',
+            !!zrPick && (zrPick.context as any)?.trickType === 'zhengrong', queue(s))
+        if (zrPick) {
+            s.pendingResponseQueue = [zrPick]
+            handleRespond(s, HUMAN_PLAYER_ID, { action: 'hand', cardId: 'zr-a1' } as any)
+            check('征荣：指定的那张牌被置于武将牌上（不是随机、也不进弃牌堆）',
+                (gq.generalPile?.length ?? 0) === 1
+                && gq.generalPile?.[0]?.id === 'zr-a1'
+                && ally.hand.length === 1,
+                { pile: gq.generalPile?.map(c => c.id), hand: ally.hand.map(c => c.id) })
+        }
     }
+
+    // 反例：目标手牌数小于自己 → 不给询问
+    const sNeg = build(['guanqiujian', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 925)
+    sNeg.turnSerial = 1
+    sNeg.turnPhase = TurnPhase.ACTION
+    sNeg.activeGeneralIndex = 3
+    const gqNeg = sNeg.generals[3]
+    const allyNeg = sNeg.generals[4]
+    allyNeg.hand = []
+    gqNeg.hand = [
+        card('zn-s1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('zn-d1', BasicCardName.DODGE, CardSuit.HEART, 9),
+        card('zn-d2', BasicCardName.DODGE, CardSuit.CLUB, 10),
+    ]
+    gqNeg.slashLimitDelta = 3
+    handleUseCard(sNeg, HUMAN_PLAYER_ID, { cardId: 'zn-s1', targetIndices: [4] } as any)
+    check('征荣：目标手牌数小于自己时不询问',
+        !findPending(sNeg, 'guanqiujian_zhengrong'), queue(sNeg))
 
     const s2 = build(['guanqiujian', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 924)
     s2.turnSerial = 1
@@ -745,6 +777,9 @@ console.log('[新增武将]')
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     check('擅专①：确认后目标一张牌进入判定区',
         tgt.hand.length === 0 && tgt.judgeZone.length === 1, `${tgt.hand.length}/${tgt.judgeZone.length}`)
+    check('擅专①：置入判定区的牌不同时留在弃牌堆（移动不是弃置）',
+        tgt.judgeZone[0]?.id === 'sz-1' && !s.discard.some((c: any) => c.id === 'sz-1'),
+        `judge=${tgt.judgeZone.map((c: any) => c.id)} discard=${s.discard.map((c: any) => c.id)}`)
 }
 
 {

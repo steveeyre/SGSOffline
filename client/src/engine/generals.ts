@@ -540,7 +540,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'sunqian_shuomeng', name: '说盟',
-                description: '每个阶段结束时，如果你本阶段失去至少2张牌，你可以与一名角色拼点。若你赢，视为你使用【无中生有】；若你没赢，视为其对你使用【过河拆桥】。',
+                description: '每个阶段结束时，如果你本阶段失去至少2张牌，你可以与一名其他角色拼点。若你赢，视为你使用【无中生有】；若你没赢，视为其对你使用【过河拆桥】。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_END,
             },
         ],
@@ -915,7 +915,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'sunce_jie_hunzi', name: '魂姿',
-                description: '觉醒技，准备阶段，若你的体力值不大于2，你加1点体力上限，获得“英姿”和“英魂”，然后本回合结束阶段，你选择一项：1.摸两张牌；2.回复1点体力。',
+                description: '觉醒技，若你的体力值为1，你加1点体力上限，获得“英姿”和“英魂”，然后你选择一项：1.摸两张牌；2.回复1点体力。',
                 type: SkillType.AWAKENED, trigger: SkillTrigger.ON_TURN_START,
             },
         ],
@@ -939,7 +939,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'sunjian_yinghun', name: '英魂',
-                description: '准备阶段，若你已受伤，可令一名其他角色：摸X张牌然后弃一张牌；或摸一张牌然后弃X张牌（X为你已损失的体力值）。',
+                description: '准备阶段，你可令一名其他角色：摸X张牌然后弃一张牌；或摸一张牌然后弃X张牌（X为你已损失的体力值）。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ON_TURN_START,
             },
             {
@@ -1101,7 +1101,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'dingfeng_duanbing', name: '短兵',
-                description: '当你使用【杀】时，可以额外选择一名距离为1的角色为目标；当你使用【杀】指定距离为1的角色为目标后，其需使用两张【闪】才能抵消。',
+                description: '锁定技，当你使用【杀】时，可以额外选择一名距离为1的角色为目标；当你使用【杀】指定距离为1的角色为目标后，其需使用两张【闪】才能抵消。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
@@ -1788,7 +1788,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'sunqian_jie_shuomeng', name: '说盟',
-                description: '每个阶段结束时，如果你本阶段失去至少2张牌，你可以与一名角色拼点。若你赢，视为你使用【无中生有】；若你没赢，视为其对你使用【过河拆桥】。',
+                description: '每个阶段结束时，如果你本阶段失去至少2张牌，你可以与一名其他角色拼点。若你赢，视为你使用【无中生有】；若你没赢，视为其对你使用【过河拆桥】。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_END,
             },
         ],
@@ -2846,7 +2846,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'lvmeng_jie_keji', name: '克己',
-                description: '若你未于本回合的出牌阶段内使用或打出过【杀】，你可以跳过弃牌阶段。',
+                description: '锁定技，若你未于本回合的出牌阶段内使用或打出过【杀】，你跳过弃牌阶段。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_DISCARD,
             },
             {
@@ -3501,8 +3501,8 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'guanqiujian_zhengrong', name: '征荣',
-                description: '锁定技，当你于出牌阶段内对其他角色累计使用偶数张牌后，你选择一名其他角色，随机将其一张牌置于你的武将牌上，称为“荣”。',
-                type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
+                description: '当你使用伤害牌指定目标后，你可以将其中一名手牌数不小于你的目标角色的一张牌置于你的武将牌上，称为“荣”。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
                 id: 'guanqiujian_hongju', name: '鸿举',
@@ -3836,7 +3836,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'caomao_sp_qianlong', name: '潜龙',
-                description: '①当你：1.获得牌后，你获得1个“决”（一次获得多张牌也只计一次）；2.受到1点伤害后，你获得2个“决”；3.造成1点伤害后，你获得3个“决”（你至多拥有20个“决”）。②若你拥有的“决”不少于：2个，你获得技能“清正”；5个，你获得技能“酒诗”；10个，你获得技能“放逐”；15个，你获得技能“决进”。③出牌阶段限一次，你可以失去任意个“决”，摸失去“决”数量一半（向下取整）的牌。',
+                description: '锁定技，①当你：1.获得牌后，你获得1个“决”（一次获得多张牌也只计一次）；2.受到1点伤害后，你获得2个“决”；3.造成1点伤害后，你获得3个“决”（你至多拥有20个“决”）。②若你拥有的“决”不少于：2个，你获得技能“清正”；5个，你获得技能“酒诗”；10个，你获得技能“放逐”；15个，你获得技能“决进”。③出牌阶段限一次，你可以失去任意个“决”，摸失去“决”数量一半（向下取整）的牌。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_DAMAGE_RECEIVED,
             },
         ],
@@ -4292,13 +4292,13 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'wenqin_kuangao', name: '犷骜',
-                description: '你使用【杀】可以额外指定一名角色为目标，其他角色使用【杀】可以额外指定你为目标（须合法），然后若你的手牌数为偶数，你摸一张牌并可以令此【杀】对任意名目标角色无效。',
+                description: '锁定技，你使用【杀】可以额外指定一名角色为目标，其他角色使用【杀】可以额外指定你为目标（须合法），然后若你的手牌数为偶数，你摸一张牌并可以令此【杀】对任意名目标角色无效。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
                 id: 'wenqin_huiqi', name: '彗企',
                 description: '觉醒技，一名角色的回合结束时，若本回合成为过牌的目标的角色数为3且其中一名为你，你获得技能“偕举”，然后你执行一个额外的回合。',
-                type: SkillType.LOCKED, trigger: SkillTrigger.ON_TURN_END,
+                type: SkillType.AWAKENED, trigger: SkillTrigger.ON_TURN_END,
             },
         ],
         grantedSkills: [
@@ -4480,7 +4480,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'gaoshun_xianzhen', name: '陷阵',
-                description: '出牌阶段限一次，你可以与一名角色拼点，然后你本回合根据拼点结果获得对应效果：若你赢，则你无视该角色的防具、对其使用牌无距离和次数限制、使用【杀】或普通锦囊牌时可以额外选择该角色为目标；否则其不能成为你使用【杀】的目标且【杀】不计入你的手牌上限，你本回合使用下一张牌时，取消之并令唯一目标摸两张牌。',
+                description: '出牌阶段限一次，你可以与一名其他角色拼点，然后你本回合根据拼点结果获得对应效果：若你赢，则你无视该角色的防具、对其使用牌无距离和次数限制、使用【杀】或普通锦囊牌时可以额外选择该角色为目标；否则其不能成为你使用【杀】的目标且【杀】不计入你的手牌上限，你本回合使用下一张牌时，取消之并令唯一目标摸两张牌。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
             },
             {
@@ -4501,7 +4501,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'liubei_shen_jieying', name: '结营',
-                description: '①游戏开始时，你横置自己；②当你即将重置武将牌时，取消之；③已横置的角色手牌上限+2；④结束阶段，你横置一名其他角色并令任意名已横置的角色各摸一张牌。',
+                description: '锁定技，①游戏开始时，你横置自己；②当你即将重置武将牌时，取消之；③已横置的角色手牌上限+2；④结束阶段，你横置一名其他角色并令任意名已横置的角色各摸一张牌。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_TURN_END,
             },
         ],
@@ -4614,7 +4614,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'dingfeng_jie_duanbing', name: '短兵',
-                description: '当你使用【杀】时，可以额外选择一名距离为1的角色为目标。当你使用【杀】指定距离为1的角色为目标后，其需使用两张【闪】才能抵消。当你使用牌结算后，若此牌目标与你本回合使用的上一张牌目标不完全相同，你可以对两张牌的重合目标各造成1点伤害。',
+                description: '锁定技，当你使用【杀】时，可以额外选择一名距离为1的角色为目标。当你使用【杀】指定距离为1的角色为目标后，其需使用两张【闪】才能抵消。当你使用牌结算后，若此牌目标与你本回合使用的上一张牌目标不完全相同，你可以对两张牌的重合目标各造成1点伤害。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
@@ -4657,7 +4657,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'taishici_tianyi', name: '天义',
-                description: '出牌阶段限一次，你可以与一名角色拼点，然后你本回合根据拼点结果获得对应效果：若你赢，则你使用【杀】的次数上限+1、使用【杀】无距离限制、使用【杀】的目标数上限+1，否则你不能使用【杀】。',
+                description: '出牌阶段限一次，你可以与一名其他角色拼点，然后你本回合根据拼点结果获得对应效果：若你赢，则你使用【杀】的次数上限+1、使用【杀】无距离限制、使用【杀】的目标数上限+1，否则你不能使用【杀】。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
             },
             {
@@ -4792,7 +4792,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'dongcheng_chengzhao', name: '承诏',
-                description: '一名角色的结束阶段，若你本回合获得过至少两张手牌，则你可以与一名角色拼点：若你赢，则视为你对其使用一张无视防具的普通【杀】。',
+                description: '一名角色的结束阶段，若你本回合获得过至少两张手牌，则你可以与一名其他角色拼点：若你赢，则视为你对其使用一张无视防具的普通【杀】。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_END,
             },
         ],
@@ -4840,7 +4840,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'guanhai_youque', name: '诱阙',
-                description: '出牌阶段，你可以用点数最小的一张“饵”与一名角色拼点，没赢的角色弃置点数大于其拼点牌的所有手牌，视为对赢的角色使用一张【杀】，然后你于此【杀】造成伤害后摸两张牌。若你没有♠“饵”，此技能本阶段失效。',
+                description: '出牌阶段，你可以用点数最小的一张“饵”与一名其他角色拼点，没赢的角色弃置点数大于其拼点牌的所有手牌，视为对赢的角色使用一张【杀】，然后你于此【杀】造成伤害后摸两张牌。若你没有♠“饵”，此技能本阶段失效。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
             },
         ],
@@ -4926,7 +4926,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'chengji_chuming', name: '畜鸣',
-                description: '锁定技，当你对其他角色造成伤害时，或受到其他角色造成的伤害时，若此伤害不为使用实体牌造成的伤害，则此伤害+1，否则当前回合结束时，其将造成伤害的牌当【借刀杀人】或【过河拆桥】对你使用。',
+                description: '锁定技，当你对其他角色造成伤害时，或受到其他角色造成的伤害时，若此伤害不为使用实体牌造成的伤害，则此伤害+1，否则当前回合结束时，其将造成伤害的牌当【借刀】或【过河拆桥】对你使用。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_DAMAGE_DEALT,
             },
         ],
@@ -4952,14 +4952,9 @@ export const GENERALS: GeneralDefinition[] = [
         id: 'xusheng', name: '徐盛', maxHp: 4, gender: 'male', kingdom: 'wu',
         skills: [
             {
-                id: 'xusheng_yicheng', name: '疑城',
-                description: '当己方角色成为敌方角色【杀】的目标后，你可以令其摸一张牌，然后弃置一张手牌，若弃置的为装备牌，改为使用之。',
-                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
-            },
-            {
                 id: 'xusheng_pojun', name: '破军',
-                description: '出牌阶段，当你使用【杀】指定一名角色为目标后，你可以将该角色的至多X张牌（X为该角色的体力值）置于其武将牌上，然后当前回合结束时，其获得武将牌上的牌。',
-                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+                description: '出牌阶段限一次，你可以将一名角色的至多X张牌置于你的武将牌上，称为“军”。此回合结束时，你交给该角色X张“军”，获得剩余的“军”（X为该角色的体力值）。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
             },
         ],
     },
@@ -5231,7 +5226,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'jiaxu_sp_weimu', name: '帷幕',
-                description: '你可以将一张黑色非锦囊牌当【借刀杀人】使用。黑色锦囊牌对你无效。',
+                description: '你可以将一张黑色非锦囊牌当【借刀】使用。黑色锦囊牌对你无效。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
@@ -5690,7 +5685,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'luxun_mou_yujin', name: '诱进',
-                description: '出牌阶段开始时，你可以与一名角色拼点，双方本回合不能使用或打出点数小于各自拼点牌的手牌，赢的角色视为对没赢的角色使用一张【杀】。',
+                description: '出牌阶段开始时，你可以与一名其他角色拼点，双方本回合不能使用或打出点数小于各自拼点牌的手牌，赢的角色视为对没赢的角色使用一张【杀】。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ON_TURN_START,
             },
             {
@@ -5730,7 +5725,7 @@ export const GENERALS: GeneralDefinition[] = [
             {
                 id: 'zhugejin_jie_mingzhe', name: '明哲',
                 description: '锁定技，当你于出牌阶段外失去红色牌后，你展示之并摸一张牌。',
-                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
                 id: 'zhugejin_jie_huanshi', name: '缓释',
@@ -6651,7 +6646,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'xuncan_zhuoran', name: '灼然',
-                description: '若本阶段没有角色使用/获得牌，你可以将你场上一张牌当【无懈可击】／【洞烛先机】使用。若你的体力值/手牌数等于上限，你可以将至少半数手牌当【桃园结义】/【出其不意】使用。若场上没有武器牌/与你势力不同的角色，你可以视为使用【借刀杀人】/【远交近攻】。结算后，若上文的所有前半句皆不满足，你交换之。',
+                description: '若本阶段没有角色使用/获得牌，你可以将你场上一张牌当【无懈可击】／【洞烛先机】使用。若你的体力值/手牌数等于上限，你可以将至少半数手牌当【桃园结义】/【出其不意】使用。若场上没有武器牌/与你势力不同的角色，你可以视为使用【借刀】/【远交近攻】。结算后，若上文的所有前半句皆不满足，你交换之。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
             },
         ],
@@ -6822,7 +6817,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'zhongyao_sp_huihao', name: '挥毫',
-                description: '发动“佐定”后，若你本局使用过所有基本牌和仅存在黑色实体的普通锦囊牌，重置“活墨”。',
+                description: '锁定技，发动“佐定”后，若你本局使用过所有基本牌和仅存在黑色实体的普通锦囊牌，重置“活墨”。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
             },
         ],
@@ -6862,7 +6857,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'simayi_sp_xumou', name: '蓄谋',
-                description: '你将一张牌扣置于你的判定区内，称为蓄谋牌；判定阶段开始时，若你的判定区内有蓄谋牌，你按置入顺序（后置入的先处理）依次处理：1.使用这张蓄谋牌；2.将你判定区内所有蓄谋牌置入弃牌堆。同一阶段内使用过蓄谋牌后，本阶段不能再使用牌名与之相同的蓄谋牌。',
+                description: '锁定技，你将一张牌扣置于你的判定区内，称为蓄谋牌；判定阶段开始时，若你的判定区内有蓄谋牌，你按置入顺序（后置入的先处理）依次处理：1.使用这张蓄谋牌；2.将你判定区内所有蓄谋牌置入弃牌堆。同一阶段内使用过蓄谋牌后，本阶段不能再使用牌名与之相同的蓄谋牌。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_TURN_START,
             },
             {
@@ -6982,7 +6977,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'zhangni_juanwang', name: '捐往',
-                description: '出牌阶段限一次，你可以拼点，然后输家使用拼点牌中的伤害牌或失去1点体力，此流程重复至你赢。',
+                description: '出牌阶段限一次，你可以与一名其他角色拼点，然后没赢的角色使用拼点牌中的伤害牌或失去 1 点体力，此流程重复至你赢。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
             },
             {
@@ -7155,7 +7150,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'liubei_shan_zhenqiao', name: '振鞘',
-                description: '①你的攻击范围+1。②当你使用【杀】指定目标后，若你的武器栏中没有牌，你令此【杀】的结算执行两次。',
+                description: '锁定技，①你的攻击范围+1。②当你使用【杀】指定目标后，若你的武器栏中没有牌，你令此【杀】的结算执行两次。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
             },
         ],
@@ -7408,7 +7403,7 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'simalang_xinghua', name: '兴化',
-                description: '当你不因此技能而执行以下效果之一后，你执行另一项效果：①回复 1 点体力；②摸两张牌。',
+                description: '锁定技，当你不因此技能而执行以下效果之一后，你执行另一项效果：①回复 1 点体力；②摸两张牌。',
                 type: SkillType.LOCKED, trigger: SkillTrigger.ON_HP_CHANGED,
             },
             {
@@ -7510,13 +7505,187 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'liubiao_zishou', name: '自守',
-                description: '出牌阶段限一次，你使用的牌结算结束后，你可以获得牌堆中所有与此牌花色点数均相同的牌。若如此做，本回合你不能对其他角色使用牌。若你没有因此获得牌，此技能视为未发动过。',
+                description: '出牌阶段，你使用的牌结算结束后，你可以获得牌堆中所有与此牌花色点数均相同的牌。若如此做，本回合你不能对其他角色使用牌。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
             },
             {
                 id: 'liubiao_zongshi', name: '宗室',
                 description: '回合开始时，你可以防止你本回合造成的伤害，且判定阶段或弃牌阶段的效果改为重铸一张牌。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+        ],
+    },
+    // ── 第二十四批（2026-12-14）：田丰 ──
+    {
+        id: 'tianfeng', name: '田丰', maxHp: 3, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'tianfeng_gangjian', name: '刚谏',
+                description: '其他角色的准备阶段，你可以令其视为对你使用一张【杀】，若此【杀】未造成伤害，其本回合不能使用锦囊牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+            {
+                id: 'tianfeng_guijie', name: '瑰杰',
+                description: '你可以弃置两张同色牌，然后摸一张牌，视为使用或打出一张【闪】。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
+            },
+        ],
+    },
+    {
+        id: 'caozhen', name: '曹真', maxHp: 4, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'caozhen_zhendi', name: '镇敌',
+                description: '出牌阶段开始时或当你受到伤害后，你可以令一名角色摸一张牌，然后其不能使用和打出牌直到本回合结束或其的体力值改变。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+            {
+                id: 'caozhen_mingfa', name: '明伐',
+                description: '出牌阶段，你可以对一名体力值大于1的角色造成1点伤害，然后此技能失效直到其死亡或回复体力。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+        ],
+    },
+    {
+        id: 'yujin_sp', name: 'SP于禁', maxHp: 4, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'yujin_sp_lixing', name: '厉行',
+                description: '你可以将一张黑色基本牌或装备牌当【兵粮寸断】对自己或其他角色使用；当一名角色成为其他角色使用牌的目标时，若其判定区里有同色的牌，你可以取消之。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ON_USE_CARD,
+            },
+            {
+                id: 'yujin_sp_tansheng', name: '贪生',
+                description: '当一名角色跳过摸牌阶段后，你可以与其各摸一张牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_DRAW_CARDS,
+            },
+        ],
+    },
+// 第二十七批：刘琦
+    {
+        id: 'liuqi', name: '刘琦', maxHp: 3, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'liuqi_wenji', name: '问计',
+                description: '出牌阶段限两次，你可以令一名其他角色选择一项：1.交给你一张牌；2.其不计入距离和座次的计算，不能使用牌且不能成为任何牌的目标，直到其回合开始。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'liuqi_tunjiang', name: '屯江',
+                description: '锁定技，当你手牌中有「问计」牌时，你视为拥有来源角色的技能。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_TURN_START,
+            },
+        ],
+    },
+    // 第二十八批：势魏延
+    {
+        id: 'weiyan_shi', name: '势魏延', maxHp: 4, gender: 'male', kingdom: 'shu',
+        skills: [
+            {
+                id: 'weiyan_shi_zhuangshi', name: '壮誓',
+                description: '出牌阶段开始时，你可以执行其中的任意项：1.弃置任意张手牌，然后你于此阶段内使用的前等量张牌无距离限制且不可被响应；2.失去任意点体力，然后你于此阶段内使用的前等量张牌不计入次数。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+            {
+                id: 'weiyan_shi_yinzhan', name: '饮战',
+                description: '锁定技，当你使用【杀】对一名角色造成伤害时，若你的体力值小于等于其，则此伤害+1；牌数小于等于其，则你于此【杀】结算结束后弃置其一张牌。「乘势」：你回复1点体力并获得其以此法弃置的牌。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_DAMAGE_DEALT,
+            },
+            {
+                id: 'weiyan_shi_guli', name: '孤厉',
+                description: '锁定技，你杀死一名角色/进入濒死状态后，你获得「狂骨」/「困奋」，然后失去「孤厉」/「孤厉」与「壮誓」。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_KILLED,
+            },
+        ],
+    },
+    // 第二十九批：吴懿
+    {
+        id: 'wuyi', name: '吴懿', maxHp: 4, gender: 'male', kingdom: 'shu',
+        skills: [
+            {
+                id: 'wuyi_shibian', name: '识变',
+                description: '每轮开始时，你可以选择一名其他角色，本轮内：1.其攻击范围内的其他角色视为在你的攻击范围内；2.当你使用【杀】或普通锦囊牌时，可以额外指定其攻击范围内的一名其他角色为目标。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+            {
+                id: 'wuyi_pibu', name: '庇部',
+                description: '①当你的上家或下家每回合首次成为不为你使用的【杀】或普通锦囊牌的唯一目标时，你可以摸一张牌，将此牌的目标改为你；②当你的上家或下家每回合首次使用【杀】或普通锦囊牌结算结束后，你可以摸一张牌，然后你可以视为使用此牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
+            },
+        ],
+    },
+    // 第三十批：董昭
+    {
+        id: 'dongzhao', name: '董昭', maxHp: 4, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'dongzhao_miaolue', name: '妙略',
+                description: '游戏开始时，你获得两张【瞒天过海】。当你受到伤害后，你可以选择一项：1.摸两张牌；2.从牌堆或者弃牌堆中获得一张你指定牌名的【过河拆桥】/【无懈可击】/【无中生有】。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_DAMAGE_RECEIVED,
+            },
+            {
+                id: 'dongzhao_yingjia', name: '迎驾',
+                description: '限定技，一名角色的回合结束后，若你本回合使用了大于等于两张同名锦囊牌，你可以弃置一张手牌，令一名角色执行一个额外的回合。此额外回合开始时，其摸两张牌。',
+                type: SkillType.LIMITED, trigger: SkillTrigger.ON_TURN_END,
+            },
+        ],
+    },
+    // 第三十一批：管辂
+    {
+        id: 'guanlu', name: '管辂', maxHp: 3, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'guanlu_jiyi', name: '稽疑',
+                description: '出牌阶段或当你受到1点伤害后，你可以与一名其他角色拼点，重复直至你没赢，视为你使用一张目标和效果从所有拼点牌中组合的基本牌或普通锦囊牌。然后你判定【闪电】，结果由最后一轮拼点的赢家从所有拼点牌的花色和点数中组合。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'guanlu_guanxiang', name: '观象',
+                description: '你拼点时可选择用牌堆顶的牌拼点。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+            },
+        ],
+    },
+    // 第三十二批：SP邓艾
+    {
+        id: 'dengai_sp', name: 'SP邓艾', maxHp: 6, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'dengai_sp_juntun', name: '军屯',
+                description: '锁定技，当你一回合失去共至少 X 张牌后（X 为你体力上限与额定摸牌数之差，X 须为正），你将额定摸牌数调整为 X，体力上限 +1，本回合不能使用牌。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_DISCARD,
+            },
+        ],
+    },
+    // 第三十三批：刘繇
+    {
+        id: 'liuyao', name: '刘繇', maxHp: 3, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'liuyao_yepo', name: '野破',
+                description: '每回合限一次，若已受伤角色数等于你的手牌数，你可以将至少一张牌当【桃】或【杀】使用。然后若仍等于，你可以再重铸另一牌名的任意张牌，以分配等量点伤害。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'liuyao_xiaju', name: '狭局',
+                description: '出牌阶段，你可以令上一名使用回复牌的角色摸一张牌、上一名使用伤害牌的角色弃置至少一张牌。然后若二者手牌数大小关系未因此改变，你结束本回合、使用任意张弃置牌。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+        ],
+    },
+    // 第三十四批：阮籍
+    {
+        id: 'ruanji', name: '阮籍', maxHp: 3, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'ruanji_tongzui', name: '同醉',
+                description: '其他角色使用仅指定自己为目标的基本牌或普通锦囊牌时，你可以翻面并成为此牌的额外目标。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+            },
+            {
+                id: 'ruanji_yonghuai', name: '咏怀',
+                description: '你仅成为过一张牌的目标的回合结束时，你可以视为使用一张与该牌牌名字数和为 5 的基本牌或普通锦囊牌；若你不处于【酒】状态，以此法使用的牌仅对一个目标生效。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_END,
             },
         ],
     },
@@ -7858,6 +8027,28 @@ export const BRAWL_POOL_IDS: string[] = [
     'caochong_sp', 'guanping_sp',
     // 第二十三批：刘表
     'liubiao',
+    // 第二十四批：田丰
+    'tianfeng',
+    // 第二十五批：曹真
+    'caozhen',
+    // 第二十六批：SP于禁
+    'yujin_sp',
+    // 第二十七批：刘琦
+    'liuqi',
+    // 第二十八批：势魏延
+    'weiyan_shi',
+    // 第二十九批：吴懿
+    'wuyi',
+    // 第三十批：董昭
+    'dongzhao',
+    // 第三十一批：管辂
+    'guanlu',
+    // 第三十二批：SP邓艾
+    'dengai_sp',
+    // 第三十三批：刘繇
+    'liuyao',
+    // 第三十四批：阮籍
+    'ruanji',
 ]
 
 function poolFromIds(ids: string[]): GeneralDefinition[] {
@@ -7886,9 +8077,22 @@ export function getMatchGeneralPool(state: { poolVersion?: GeneralPoolVersion })
     return getGeneralPool(state.poolVersion ?? getPoolPreference())
 }
 
+/**
+ * `getGeneralById` 的 id → 定义 索引。
+ *
+ * 原来是 `GENERALS.find(...)`：446 条线性扫，而推演里每个克隆世界、每条候选、每个技能判定
+ * 都要问一次（`generalHasSkill` 的前置判断曾经每次也走它）。剖面里这是最热的单点。
+ * `GENERALS` 是模块加载时固定的常量表，长度不变就沿用同一张索引；
+ * 长度变了（例如测试临时补定义）就重建，语义与线性查找完全一致。
+ */
+let generalByIdIndex: Map<string, GeneralDefinition> | null = null
+
 /** 按 ID 获取武将定义 */
 export function getGeneralById(id: string): GeneralDefinition | undefined {
-    return GENERALS.find((g) => g.id === id)
+    if (!generalByIdIndex || generalByIdIndex.size !== GENERALS.length) {
+        generalByIdIndex = new Map(GENERALS.map((g) => [g.id, g]))
+    }
+    return generalByIdIndex.get(id)
 }
 
 export function getGeneralName(general: { generalId: string }): string {

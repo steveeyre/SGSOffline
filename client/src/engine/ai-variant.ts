@@ -62,7 +62,7 @@ export interface Choice {
  * 而 A/B 必须让同一处改进只作用在一方，否则成对比较永远是 0。
  * 未配置 = 使用调用方的 defaultOn（默认 false），保证不带开关时逐局行为可预期。
  */
-export type ExperimentName = 'kill_search_admit' | 'play_rollout' | 'respond_rollout' | 'negate_rollout' | 'peach_rollout' | 'peach_keep_team' | 'decline_determinize' | 'macro_pimc' | 'macro_pimc_deep' | 'macro_focus' | 'macro_rep_topk' | 'macro_sequential' | 'kill_expectimax' | 'opponent_expectimax' | 'ismcts_root' | 'value_prior' | 'leaf_features' | 'ssx_jieyin' | 'ganning_qixi_targets' | 'keep_aggro' | 'pay_intent' | 'junk_line_70' | 'keep_ctx_play' | 'gift_need_model' | 'keep_skill_model' | 'keep_duplicate_decay' | 'teach_values' | 'dodge_hold_face' | 'evidence_decay' | 'value_guard' | 'shenxing_combo' | 'negate_posterior'
+export type ExperimentName = 'kill_search_admit' | 'play_rollout' | 'respond_rollout' | 'negate_rollout' | 'peach_rollout' | 'peach_keep_team' | 'decline_determinize' | 'macro_pimc' | 'macro_pimc_deep' | 'macro_focus' | 'macro_rep_topk' | 'macro_sequential' | 'kill_expectimax' | 'opponent_expectimax' | 'ismcts_root' | 'value_prior' | 'leaf_features' | 'ssx_jieyin' | 'ganning_qixi_targets' | 'keep_aggro' | 'pay_intent' | 'junk_line_70' | 'keep_ctx_play' | 'gift_need_model' | 'keep_skill_model' | 'keep_duplicate_decay' | 'teach_values' | 'dodge_hold_face' | 'evidence_decay' | 'value_guard' | 'shenxing_combo' | 'negate_posterior' | 'belief_calibrate' | 'belief_respond' | 'leaf_value_model' | 'play_rollout_deep' | 'focus_finish_first'
 
 export interface PatchSet {
     id: string

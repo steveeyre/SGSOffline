@@ -104,9 +104,19 @@ for (const id of grantedIds) {
 }
 
 // B. 同名技能被多武将定义时文本必须一致，否则后定义被静默遮蔽
-const shadowed = [...defs.entries()].filter(([, v]) => new Set(v.map(x => x.description)).size > 1)
+// 例外：同一技能的界版口径不同、但实现按武将分流（不是"后定义覆盖前定义"），显式登记。
+const SAME_ID_TEXT_EXCEPTIONS: Record<string, string> = {
+    // 界孙坚英魂没有「若你已受伤」前置：满血也发动，X=0 时即摸0弃1 / 摸1弃0（turn-start-phase 按武将分流）
+    sunjian_yinghun: 'sunjian_jie 的英魂无「若你已受伤」前置',
+}
+const shadowedAll = [...defs.entries()].filter(([, v]) => new Set(v.map(x => x.description)).size > 1)
+const shadowed = shadowedAll.filter(([id]) => !(id in SAME_ID_TEXT_EXCEPTIONS))
 check('同名技能跨武将定义文本一致（无静默遮蔽）', shadowed.length === 0,
     shadowed.map(([id, v]) => `${id}: ${v.map(x => x.general).join('/')}`))
+// B2. 例外登记不得腐坏：登记的技能必须仍然存在文本差异
+const staleTextException = Object.keys(SAME_ID_TEXT_EXCEPTIONS)
+    .filter(id => !shadowedAll.some(([sid]) => sid === id))
+check('SAME_ID_TEXT_EXCEPTIONS 每条都对应真实差异', staleTextException.length === 0, staleTextException)
 
 // C1. 登记表自身不得腐坏
 const staleRegistry = [...VARIANT_ONLY_SKILL_IDS].filter(id => !hasDefinition(id))

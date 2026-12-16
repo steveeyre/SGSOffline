@@ -57,7 +57,8 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
         if (!eng || !generalHasSkill(eng, skill.id)) return undefined
         return skillBlockedReason(eng, skill.id, {
             turnSerial: st.turnSerial,
-            roundNumber: st.roundState?.roundNumber ?? 0,
+            // 技能里的「每轮限一次」都以 roundSerial 为基准，别传行动单元大回合 roundNumber
+            roundNumber: st.roundSerial ?? 0,
             state: st,
             phaseKey: currentPhaseKey(st),
         })
@@ -76,7 +77,7 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
         && (general.jiaozhaoUpgrade ?? 0) < skill.jzLevel
     const usedThisRound = skill.roundField !== undefined
         && general[skill.roundField] !== undefined
-        && general[skill.roundField] === gameState.roundState?.roundNumber
+        && general[skill.roundField] === (gameState.roundSerial ?? 0)
     const noYinbingCards = skill.id === 'zumao_yinbing'
         && !(general.hand ?? []).some((c) => c.category !== CardCategory.BASIC)
         && !Object.values(general.equip).some((c) => !!c && c.category !== CardCategory.BASIC)

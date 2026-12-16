@@ -2,6 +2,7 @@ import { type Faction, GamePhase, GameState } from 'sgsoffline-shared'
 import { runSelfPlayLoop, type SelfPlayDecision, type SelfPlayLoopResult } from '../../engine/selfplay-loop'
 import { pickBestForPool } from './pair-draft'
 import { createPairMatch, pairPickGeneral, setupPairPlay } from './pair-match'
+import type { GeneralPoolVersion } from '../../engine/generals'
 
 export type PairSelfPlayResult = SelfPlayLoopResult
 export type PairSelfPlayTrace = SelfPlayDecision
@@ -9,7 +10,10 @@ export type PairSelfPlayTrace = SelfPlayDecision
 export interface PairSelfPlayOptions {
     maxSteps?: number
     oddityMode?: boolean
+    poolVersion?: GeneralPoolVersion
     onDecision?: (trace: PairSelfPlayTrace) => void
+    /** 决策前快照：离线秩审计使用，不影响对局推进。 */
+    onSnapshot?: (state: GameState) => void
 }
 
 /** 让人类席位也按 AI 的思路选将，使自对弈能完整跑完 */
@@ -50,11 +54,12 @@ export function runPairSelfPlay(
     humanFaction: Faction,
     options: PairSelfPlayOptions = {},
 ): PairSelfPlayResult {
-    const state = createPairMatch(humanFaction, seed, true, options.oddityMode ?? false)
+    const state = createPairMatch(humanFaction, seed, true, options.oddityMode ?? false,
+        undefined, undefined, false, options.poolVersion)
     finishDraft(state)
     return runSelfPlayLoop(seed, state, {
         maxSteps: options.maxSteps,
-        step: { resumeBeforeNegate: true },
+        step: { resumeBeforeNegate: true, withPrior: true, onBeforeAct: options.onSnapshot },
         onDecision: options.onDecision,
         onStuck: (stuck, steps) => dump(stuck, steps, seed),
     })

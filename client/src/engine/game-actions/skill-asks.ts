@@ -560,6 +560,14 @@ export function confirmLvmengJieBotu(
     const action = data.action
     state.pendingResponseQueue.shift()
     if (action === 'confirm') {
+        // 确认发动才记次数与本回合已用；点「不发动」不消耗本轮次数
+        const round = state.roundSerial ?? 0
+        const used = targetGeneral.botuRound === round ? (targetGeneral.botuUses ?? 0) : 0
+        targetGeneral.botuRound = round
+        targetGeneral.botuUses = used + 1
+        if (!targetGeneral.skillsUsedThisTurn.includes('lvmeng_jie_botu')) {
+            targetGeneral.skillsUsedThisTurn.push('lvmeng_jie_botu')
+        }
         state.fangquanFor = state.generals.indexOf(targetGeneral)
         state.fangquanLabel = '博图'
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【博图】，本回合结束后执行一个额外回合`)
@@ -2748,6 +2756,8 @@ export function maybeSunquanShenDianli(state: GameState, general: GeneralInstanc
             skillId: 'sunquan_shen_dianli', skillName: '帝力',
             description: `技能数（${skills.length}）大于体力上限（${general.maxHp}）：减1点体力上限后，失去任意个其他技能并获得前等量个☆技能`,
             options,
+            // 觉醒技强制：只有"失去几个技能"的选择，没有"不发动"
+            mandatory: true,
             sunquan_shen_dianli_loseCandidates: candidates,
         },
     })

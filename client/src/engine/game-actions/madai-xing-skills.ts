@@ -38,6 +38,7 @@ export function maybeMadaiXingYinfeng(
             skillId: 'madai_xing_yinfeng',
             skillName: '隐锋',
             description: '选择一项',
+            mandatory: true,
             options: [
                 { action: 'noHeal', label: '令伤害来源与受伤角色本回合无法回复体力' },
                 { action: 'maxHp', label: '受伤角色获得此伤害牌，然后减少1点体力上限' },

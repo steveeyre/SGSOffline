@@ -110,7 +110,10 @@ export function noteExpansionCardUsed(
     }
 
     // 行图（裴秀）
+    // 「倍数 → 不计次数」必须在用牌前的 dispatchCardUse 里判定（次数校验更早），这里只记录
+    // 上一张点数、结算约数摸牌，以及清掉不是本张的旧标记
     if (hasSkill(general, 'peixiu_xingtu') && card.value > 0) {
+        if (general.xingtuFreeCardId && general.xingtuFreeCardId !== card.id) general.xingtuFreeCardId = undefined
         const prev = general.xingtuLastPoint
         if (prev !== undefined && prev > 0) {
             if (prev % card.value === 0) {
@@ -121,7 +124,6 @@ export function noteExpansionCardUsed(
             }
         }
         general.xingtuLastPoint = card.value
-        if (general.xingtuFreeCardId === card.id) general.xingtuFreeCardId = undefined
     }
 
     // 蒺藜（沙摩柯）：一回合内使用或打出的第X张牌（X为攻击范围）
@@ -228,6 +230,7 @@ export function maybeJianbai(state: GameState, general: GeneralInstance, card: C
         context: {
             skillId: 'luyusheng_zu_jianbai',
             skillName: '坚白',
+            mandatory: true,
             description: '选择要保留的花色，其余手牌重铸',
             options: suits.map((suit) => ({
                 action: `keep:${suit}`,

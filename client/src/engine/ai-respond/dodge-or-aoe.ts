@@ -7,7 +7,7 @@ import { zhenyuReady } from './shared'
 import { lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWorth } from './deps'
 import { dodgeHoldValue } from '../ai-forecast'
 import { keepValue } from '../ai-keep-context'
-import { canWeijing, fendiDodgeLimit, holdsLastHandForAoe, pickDodge, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
+import { canWeijing, fendiDodgeLimit, holdsLastHandForAoe, pickDodge, pickGuijiePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
 import { xianzhenIgnoresArmor } from '../game-actions/base'
 import { armorIgnoredByHook } from '../game-actions/damage-hooks'
 import type { PendingContext } from '../pending-context'
@@ -23,7 +23,12 @@ export function respondDodgeOrAoe(
     ctx: PendingContext,
     targetIndex: number,
     payload: any,
-    traceCandidates: Array<{ key: string; score: number; note?: string }>,
+    traceCandidates: Array<{
+        key: string
+        score: number
+        note?: string
+        act?: { payload: Record<string, unknown> }
+    }>,
     traceMeta: Record<string, unknown>,
 ): void {
     const declineKey = `${pending.type}:decline`
@@ -105,6 +110,7 @@ export function respondDodgeOrAoe(
             key: `${pending.type}:card`,
             score: hold?.hold ? 35 : 88,
             note: hold?.hold ? `留闪：${hold.reason}` : '出闪',
+            act: { payload: { cardId } },
         })
         traceCandidates.push({
             key: declineKey,
@@ -143,6 +149,19 @@ export function respondDodgeOrAoe(
         traceCandidates.push({ key: declineKey, score: 45 })
         payload.action = 'xiaofan'
         return
+    }
+    // 瑰杰（田丰）：弃两张同色手牌 + 摸一张，视为打出【闪】—— 摸牌补回半张成本，优先于义烈
+    const gjDodgeSelf = state.generals[targetIndex]
+    const gjDodgePair = pickGuijiePair(gjDodgeSelf)
+    if (gjDodgePair) {
+        const gjCost = keepValue(gjDodgePair[0]) + keepValue(gjDodgePair[1])
+        if ((gjDodgeSelf?.hp ?? 0) <= 2 || gjCost <= 60) {
+            traceCandidates.push({ key: `${pending.type}:guijie`, score: 68 })
+            traceCandidates.push({ key: declineKey, score: 45 })
+            payload.action = 'guijie'
+            payload.cardIds = gjDodgePair.map((c) => c.id)
+            return
+        }
     }
     // 义烈（周处）：没有【闪】时两张同色手牌当【闪】，只在危险或代价不高时用
     const ylDodgeSelf = state.generals[targetIndex]

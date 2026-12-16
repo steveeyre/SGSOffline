@@ -35,7 +35,7 @@ import { maybeTriggerLeiji } from './judge'
 import './dodge-response'
 import './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
-import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeWangguanMiaoyanResolve, maybeZhujunCuipo } from './wangyun-zu-skills'
+import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeZhujunCuipo } from './wangyun-zu-skills'
 import { maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu } from './huanjie-skills'
 import { xiangzhenNamanImmune } from './huaman-skills'
 import { maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui } from './liujinliupei-skills'
@@ -49,11 +49,10 @@ import { maybeCongfeng, maybeDinganNameUsed } from './xunyu-zu-luxun-skills'
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
 import './delayed-pindian-start'
-import { maybeXushengPojun, maybeXushengYicheng } from './xusheng-skills'
 import { guanyuSpSlashFree, maybeGuanyuSpWushengResolved } from './guanyu-sp-skills'
 import { maybeFuzhenResolved } from './wenyang-sp-skills'
 import { huanshiWineBlocked, maybeJiezhuResolved, noteHuanshiSlash } from './zhuji-skills'
-import { noteCardTargets } from './target-registry'
+import { noteCardTargets, noteTargetedCardRecord } from './target-registry'
 import { applyChenqunShiFaenExtra, maybeChenqunShiFaen, maybeLiwanLiandui } from './sunquan-zhi-skills'
 import './responses'
 // 选项类技能的第二阶段处理器在 ./options；依赖由这个模块注入，保持 index → options 单向
@@ -79,7 +78,9 @@ import {
     triggerLiangyin,
 } from './skill-core'
 import { fuyinVoidsCard, kongchengBlocksTarget } from '../target-predicates'
-import { maybeQianxun, maybeQianya, dispatchCardUse, maybeHaoshiGuard, maybeSheyanDefer, TrickCaseArgs, resolveTrickDrawTwo, resolveTrickDismantle, resolveTrickSteal, resolveTrickCandle, resolveTrickNearFar, resolveTrickBinglin, resolveTrickChuyi, resolveTrickShushang, resolveTrickShuiyan, resolveTrickChenhuo, resolveTrickTuixin, resolveTrickHarvest, resolveTrickFireAttack, resolveTrickIronChain, resolveTrickBorrowSword, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, fenweiOptions, getDirectionalTargets, triggerJianjiang, markJianETargets, maybeDanyi, triggerCongshi } from './card-play'
+import { maybeWuyiShibianExtraTrick } from './wuyi-skills'
+import { noteDongzhaoYingjiaTrick } from './dongzhao-skills'
+import { maybeQianxun, maybeQianya, dispatchCardUse, maybeHaoshiGuard, maybeSheyanDefer, TrickCaseArgs, resolveTrickDrawTwo, resolveTrickDismantle, resolveTrickSteal, resolveTrickCandle, resolveTrickNearFar, resolveTrickBinglin, resolveTrickChuyi, resolveTrickShushang, resolveTrickShuiyan, resolveTrickChenhuo, resolveTrickTuixin, resolveTrickMantian, resolveTrickHarvest, resolveTrickFireAttack, resolveTrickIronChain, resolveTrickBorrowSword, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, fenweiOptions, getDirectionalTargets, triggerJianjiang, markJianETargets, maybeDanyi, triggerCongshi } from './card-play'
 
 
 export function handleTrickCard(
@@ -172,6 +173,8 @@ export function handleTrickCard(
         maybeQianxun(state, target)
         general.hand.splice(cardIdx, 1)
         target.judgeZone.push(card)
+        // 咏怀（阮籍）：延时锦囊以放置目标为「成为目标的牌」
+        noteTargetedCardRecord(state, [target], card)
         addLog(state, `【${getGeneralName(general)}】对【${getGeneralName(target)}】放置${cardFullName(card)}`)
         if (card.name === TrickCardName.LIGHTNING && hasSkill(general, 'zhangjiao_jie_leiji')) {
             maybeTriggerLeiji(state, general)
@@ -289,9 +292,9 @@ export function handleTrickCard(
             }
         }
     }
-    // 借刀杀人是双目标锦囊：持武器者 + 被要求出杀者，两者都受帷幕约束
+    // 借刀是双目标锦囊：持武器者 + 被要求出杀者，两者都受帷幕约束
     if (name === TrickCardName.BORROW_SWORD) {
-        if (targets.length !== 2) return { error: '借刀杀人需要指定两名目标' }
+        if (targets.length !== 2) return { error: '借刀需要指定两名目标' }
         if (targets.some((t) => hasWeimu(t) && isBlackCard)) {
             return { error: '目标发动【帷幕】，不能被黑色锦囊指定' }
         }
@@ -339,12 +342,20 @@ export function handleTrickCard(
     if (card.trickType === TrickType.INSTANT && !extra?.__sheyanResume
         && maybeSheyanDefer(state, general, card, targets, extra)) return
 
+    // 识变②（吴懿）：使用普通锦囊时，可额外指定「同伴攻击范围内」的一名角色
+    if (card.trickType === TrickType.INSTANT && !extra?.__wuyiShibianExtra
+        && maybeWuyiShibianExtraTrick(state, general, card, targets, extra)) return
+
     // 好施（界鲁肃）：受益者成为普通锦囊牌的目标后，可交给鲁肃一张手牌
     if (card.trickType === TrickType.INSTANT) {
         for (const t of targets) maybeHaoshiGuard(state, t)
     }
 
     // 即时锦囊：统一先移除手牌（虚拟牌 cardIdx = -1，不移除任何手牌）
+    // 迎驾（董昭）：先记账本回合使用过的锦囊牌名，再动牌（虚拟牌的「视为使用」同样算）
+    noteDongzhaoYingjiaTrick(state, general, card)
+    // 咏怀（阮籍）：即时锦囊登记本牌的显式目标（虚拟牌直接走这里的路径也覆盖；群体锦囊在各自分支补记）
+    noteTargetedCardRecord(state, targets, card)
     if (cardIdx >= 0) general.hand.splice(cardIdx, 1)
     if (!extra?.__sheyanSecond && !extra?.__hezhongSecond) {
         card.usedTurnSerial = state.turnSerial
@@ -432,6 +443,11 @@ export function handleTrickCard(
             if (err) return err
             break
         }
+        case TrickCardName.MANTIAN_GUOHAI: {
+            const err = resolveTrickMantian(trickArgs)
+            if (err) return err
+            break
+        }
         case TrickCardName.DUEL: {
             if (targets.length !== 1) return { error: '需要指定目标' }
             const target = targets[0]
@@ -484,6 +500,8 @@ export function handleTrickCard(
             }
             // 谦雅按名义目标触发；巨象/藤甲/智迟只是令牌无效
             const qianyaTargets = others.slice()
+            // 咏怀（阮籍）：【南蛮入侵】按名义目标记账
+            noteTargetedCardRecord(state, qianyaTargets, card)
 
             // 巨象（界祝融）：【南蛮入侵】对其无效
             others = others.filter(t => {
@@ -622,6 +640,8 @@ export function handleTrickCard(
             const gIdx = state.generals.indexOf(general)
             // 谦雅按名义目标触发（满血/智迟也已成为目标）
             const qianyaTargets = allWithSelf.filter(t => t.alive)
+            // 咏怀（阮籍）：【桃园结义】按名义目标记账
+            noteTargetedCardRecord(state, qianyaTargets, card)
 
             // 满血角色无需结算，也不必为其询问无懈可击
             // 智迟（陈宫）：普通锦囊牌对其无效，不参与回复

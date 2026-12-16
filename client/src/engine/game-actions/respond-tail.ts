@@ -104,7 +104,8 @@ export function applyZhendanRespond(
     need: BasicCardName,
 ): { error: string } | void {
     if (!hasSkill(general, 'zhaoyun_shan_zhendan')) return { error: '你没有【镇胆】' }
-    const roundNo = state.roundState?.roundNumber ?? 0
+    // 镇胆的「本轮」一律用 roundSerial（与 runZhendanSkill / 失效标记同口径）
+    const roundNo = state.roundSerial ?? 0
     const blocked = skillBlockedReason(general, 'zhaoyun_shan_zhendan', { roundNumber: roundNo })
     if (blocked) return { error: blocked }
     const usedNames = general.basicUsedRound === roundNo ? (general.basicUsedThisRound ?? []) : []
@@ -866,7 +867,7 @@ export function handleRespond(
 }
 
 /**
- * 借刀杀人的“出【杀】”结算。
+ * 借刀的“出【杀】”结算。
  * 设伏询问插在上面时牌还留在手里；放弃后由 shefu_resume 的 autoExecute 调用这里续接。
  */
 export function resolveBorrowSwordSlashUse(
@@ -884,7 +885,7 @@ export function resolveBorrowSwordSlashUse(
     const killTarget = state.generals[killTargetIdx]
     targetGeneral.hand.splice(cardIdx, 1)
     state.discard.push(card)
-    addLog(state, `【${getGeneralName(targetGeneral)}】借刀杀人中对【${getGeneralName(killTarget)}】出了【杀】`)
+    addLog(state, `【${getGeneralName(targetGeneral)}】借刀中对【${getGeneralName(killTarget)}】出了【杀】`)
     // 士则（族陈群 / 族陈泰）：使用牌被响应
     maybeShize(state, user)
     // 目标需要出闪
@@ -899,7 +900,7 @@ export function resolveBorrowSwordSlashUse(
                 dodgesReceived: 0,
             },
         })
-        // 借刀杀人属于回合外出的杀，同样应触发雌雄双股剑
+        // 借刀属于回合外出的杀，同样应触发雌雄双股剑
         maybeDoubleSwords(state, userIdx, killTargetIdx, card)
     }
 }
@@ -1078,13 +1079,16 @@ export function sameCardColor(a: Card, b: Card): boolean {
 
 /** 义烈：某牌名本轮是否还可使用 */
 export function yilieNameFree(state: GameState, general: GeneralInstance, name: string): boolean {
-    const round = state.roundState?.roundNumber ?? 0
+    // 「每轮限一次」的“轮”= 每名存活角色各行动一次，基准是 roundSerial。
+    // 不能取 roundState.roundNumber：那是行动单元大回合编号（turn-manager.ts 里自增），
+    // 涨得比「每人各行动一次」快，会让同一轮内的额度被提前重置。
+    const round = state.roundSerial ?? 0
     if (general.yilieRound !== round) return true
     return !(general.yilieNames ?? []).includes(name)
 }
 
 export function markYilieUsed(state: GameState, general: GeneralInstance, name: string): void {
-    const round = state.roundState?.roundNumber ?? 0
+    const round = state.roundSerial ?? 0
     if (general.yilieRound !== round) {
         general.yilieRound = round
         general.yilieNames = []
@@ -1136,6 +1140,48 @@ export function applyYilieResponse(
     data.action = pending.type === ResponseType.PEACH_SAVE_ASK ? 'peach' : undefined
     addLog(state, `【${getGeneralName(general)}】发动【义烈】，将两张同色手牌当【${
         required === BasicCardName.DODGE ? '闪' : required === BasicCardName.ATTACK ? '杀' : '桃'}】${pending.type === ResponseType.PEACH_SAVE_ASK ? '使用' : '打出'}`)
+}
+
+/**
+ * 瑰杰（田丰）：弃置两张同色手牌，然后摸一张牌，视为使用或打出一张【闪】。
+ * 与【义烈】同一条通道（`applyYilieResponse` 的简化版）：只服务【闪】，且额外摸一张。
+ */
+export function applyGuijieResponse(
+    state: GameState,
+    general: GeneralInstance,
+    pending: PendingResponse,
+    data: IntentRespond,
+): { error: string } | void {
+    if (!hasSkill(general, 'tianfeng_guijie')) return { error: '你没有此技能' }
+    const required = zhenshanRequiredBasic(pending)
+    if (required !== BasicCardName.DODGE) return { error: '【瑰杰】只能视为使用或打出【闪】' }
+    if (pendingCtx(pending).unavoidable) return { error: '此【杀】不能被响应' }
+    const ids = data.cardIds ?? []
+    if (ids.length !== 2) return { error: '请选择两张颜色相同的手牌' }
+    const cards = ids.map(id => general.hand.find(c => c.id === id))
+    if (cards.some(c => !c) || !sameCardColor(cards[0]!, cards[1]!)) {
+        return { error: '须选择颜色相同的两张手牌' }
+    }
+    if (cards.some(c => blockedByQianxi(general, c!))) {
+        return { error: '【潜袭】：不能打出该颜色的手牌' }
+    }
+    for (const id of ids) {
+        const removed = removeCardFromHandOrEquip(state, general, id)
+        if ('error' in removed) return removed
+    }
+    const virtualId = `guijie_${state.turnSerial}_${indexOfGeneral(state, general)}_${state.log.length}`
+    general.hand.push({
+        id: virtualId,
+        name: BasicCardName.DODGE,
+        suit: cards[0]!.suit,
+        value: cards[0]!.value,
+        category: CardCategory.BASIC,
+        virtual: true,
+    } as Card)
+    ;data.cardId = virtualId
+    const drawn = drawForGeneral(state, general, 1)
+    general.hand.push(...drawn)
+    addLog(state, `【${getGeneralName(general)}】发动【瑰杰】，弃两张同色牌摸${drawn.length}张，视为${pending.type === ResponseType.PEACH_SAVE_ASK ? '使用' : '打出'}一张【闪】`)
 }
 
 /** 重铸一张牌：置入弃牌堆后摸一张 */

@@ -15,7 +15,7 @@
  *   （与叛探同一条落地）。
  * - 木牛流马「将此装备牌下的牌如手牌般使用或打出」：用牌入口按手牌下标取牌，
  *   手牌区不能凭空多出牌，落成「随时把扣置的牌收回手牌」。
- * - 照骨镜「视为使用之」：【闪】、【无懈可击】在当前时机没有意义，【借刀杀人】要两名目标，
+ * - 照骨镜「视为使用之」：【闪】、【无懈可击】在当前时机没有意义，【借刀】要两名目标，
  *   这三张不作为候选；其余基本牌与普通锦囊按原牌名正常结算。
  */
 import {
@@ -191,7 +191,7 @@ export function useCaseEquipMuniuLiuma(
 
 const ZHAOGU_ID = 'zhaogu_mirror'
 
-/** 照骨镜可展示的牌：【闪】/【无懈可击】/【借刀杀人】在当前时机没有意义 */
+/** 照骨镜可展示的牌：【闪】/【无懈可击】/【借刀】在当前时机没有意义 */
 function zhaoguCandidates(general: GeneralInstance): Card[] {
     return general.hand.filter((c) => {
         if (c.category === CardCategory.BASIC) return c.name !== BasicCardName.DODGE

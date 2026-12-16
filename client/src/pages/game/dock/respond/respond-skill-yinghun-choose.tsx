@@ -8,7 +8,8 @@ export function RespondSkillYinghunChooseBlock({ ctx: page }: { ctx: DockCtx }) 
     const dock = page
     if (!(dock.myPendingResponse && dock.isViewingResponding && dock.pendingResponse?.type === ResponseType.SKILL_YINGHUN_CHOOSE)) return null
     const ctx = pendingCtx(dock.pendingResponse!)
-    const lostHp = ctx.sunjian_yinghun_lostHp || 1
+    // X 可以是 0（界孙坚满血）：`|| 1` 会把「摸0弃1」显示成「摸1弃1」
+    const lostHp = ctx.sunjian_yinghun_lostHp ?? 0
     const others = dock.generals.filter((g, idx) => g.alive && idx !== dock.pendingResponse!.targetGeneralIndex)
     const picked = dock.yinghunTarget !== null ? dock.generals[dock.yinghunTarget] : undefined
     const pickedName = picked ? (GENERAL_NAMES[picked.generalId] ?? picked.generalId) : ''
