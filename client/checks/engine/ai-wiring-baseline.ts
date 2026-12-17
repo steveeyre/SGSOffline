@@ -93,7 +93,7 @@ export const PROBED_GENERALS: readonly string[] = [
     'xingganning', 'xizheng', 'xizhicai', 'xizhicai_mou',
     'xuchu_jie', 'xuezong', 'xuhuang_jie', 'xuhuang_sp',
     'xuhuang_xing', 'xujing', 'xujing_sp', 'xumu',
-    'xuncai_zu', 'xuncan', 'xunchen_zu', 'xunguan_zu',
+    'xuncai_zu', 'changxi', 'xunchen_zu', 'xunguan_zu',
     'xunshi_zu', 'xunshu_zu', 'xunyou_jie', 'xunyou_zu',
     'xunyu', 'xunyu_sp', 'xunyu_zu', 'xushao',
     'xushao_jie', 'xusheng', 'xushu', 'xuyou',
@@ -121,10 +121,13 @@ export const PROBED_GENERALS: readonly string[] = [
     'zhuran_mou', 'zhurong_jie', 'zhurong_mou', 'zhurong_sp',
     'zhuzhi_jie', 'zumao', 'zuoci_jie',
     'caozhen', 'yujin_sp', 'liuqi', 'weiyan_shi', 'wuyi', 'dongzhao', 'guanlu', 'dengai_sp', 'liuyao', 'ruanji',
+    'wangmingshan_zu', 'wangchang_zu', 'yangci_zu', 'yangbiao_zu', 'xunshuang_zu', 'xuncan_zu', 'lutan_zu',
+    'zhugedan_zu', 'zhugezhan_zu', 'zhugeguo_zu', 'weiguan', 'zhugejin_mou', 'huangzu', 'lvdai', 'gongsunzan_sp', 'zhugeshan',
+    'zaozhi', 'xufuren', 'majun', 'huoyi', 'huojun',
 ]
 
 /** 池内主动技（type === active）总数：给老武将加一个主动技就会变，逼着重跑探针 */
-export const POOL_ACTIVE_SKILLS = 220
+export const POOL_ACTIVE_SKILLS = 228
 
 /**
  * 探针实测报出的「主动技零触发」技能 id（原样记录，分诊表不得多也不得少）。

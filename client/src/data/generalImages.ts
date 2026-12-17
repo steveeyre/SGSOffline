@@ -412,7 +412,7 @@ export const GENERAL_IMAGE: Record<string, string> = {
     zhongyan_zu: '/generals/zhongyan_zu.webp',
     zhangzhi: '/generals/zhangzhi.webp',
     xunguan_zu: '/generals/xunguan_zu.webp',
-    xuncan: '/generals/xuncan.webp',
+    changxi: '/generals/changxi.webp',
     liulanzhi: '/generals/liulanzhi.webp',
     yuanshao: '/generals/yuanshao.webp',
     gongsunzan: '/generals/gongsunzan.webp',

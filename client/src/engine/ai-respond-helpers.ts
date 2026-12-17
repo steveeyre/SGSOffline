@@ -20,7 +20,7 @@ import {
     TrickType,
 } from 'sgsoffline-shared'
 import { currentRound } from './game-actions/base'
-import { xiahuiLocksCard } from './game-actions/legal-gates'
+import { chizhangBlocksCard, xiahuiLocksCard } from './game-actions/legal-gates'
 import { wanshaSpApplies, wanshaSpConvertsCard } from './game-actions/jiaxu-sp-skills'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
 import { positionScore, type TagSlot } from './position-score'
@@ -231,16 +231,21 @@ export function fendiDodgeLimit(
 }
 
 /** 找一张可当【闪】用的牌（含倾国 / 龙胆转换） */
-export function pickDodge(state: GameState, index: number, allowed?: readonly string[] | null): string | undefined {
+export function pickDodge(
+    state: GameState,
+    index: number,
+    allowed?: readonly string[] | null,
+    attackCardId?: string,
+): string | undefined {
     const g = state.generals[index]
     if (!g) return undefined
     // 分敌展示期间只能从展示过的牌里挑，别把没展示的牌交出去（引擎会直接拒）
     const pool = allowed ? g.hand.filter((c) => allowed.includes(c.id)) : g.hand
     if (pool.length === 0) return undefined
     // 完杀（SP贾诩）：其回合内红色基本牌视为【杀】，红色【闪】不能再当【闪】打出。
-    // 这条对四类来源（真【闪】/ 倾国 / 龙胆 / 龙魂）同样成立，所以共用一个判据。
+    // 鸱张（黄祖）：与弃置牌颜色相同的牌不能响应此牌——候选层必须与结算层同口径。
     const unusable = (c: Card) => blockedByQianxiView(g, c) || wanshaSpConvertsCard(state, g, c)
-        || xiahuiLocksCard(g, c)
+        || xiahuiLocksCard(g, c) || chizhangBlocksCard(state, attackCardId, g, c)
     const dodge = pool.find((c) => isDodge(c) && !unusable(c))
     if (dodge) return dodge.id
     // 倾国：黑色手牌当闪

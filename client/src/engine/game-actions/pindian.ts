@@ -18,6 +18,7 @@ import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, re
 import { notifyDelayedPindianStashed } from './delayed-pindian-hooks'
 import { resolveBianmei, resolveJuanwang } from './zhangni-skills'
 import { resolveGuanluJiyiPindian } from './guanlu-skills'
+import { applyYangbiaoYichiWin } from './wang-yang-zu-skills'
 
 
 /** 拼点流程用到的 index.ts 结算函数（伤害、虚拟杀、修备收益等） */
@@ -408,6 +409,14 @@ export function resolvePindian(state: GameState, initiatorCard: Card, opponentCa
         // 稽疑（管辂）：赢则继续拼点（可换人），没赢则进入组合
         case 'guanlu_jiyi': {
             resolveGuanluJiyiPindian(state, initiator, opponent, initiatorCard, opponentCard, won)
+            break
+        }
+        // 义叱（族杨彪）：赢则没赢的角色依次执行「间难」前 X 个选项
+        case 'yangbiao_zu_yichi': {
+            if (won) {
+                const yx = Number(pin.extra?.yangbiaoYichiX ?? 0)
+                applyYangbiaoYichiWin(state, initiator, opponent, yx)
+            }
             break
         }
         // 捐往（张嶷）/ 辩眉（马伦）

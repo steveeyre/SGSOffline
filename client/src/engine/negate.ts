@@ -86,6 +86,7 @@ export function pushNegateCheck(
         anyoneHasNegate: hasNegate,
         fuqiBlockedIndices: fuqiBlocked.length > 0 ? fuqiBlocked : undefined,
         trickCardId,
+        negateCount: 0,
     }
 
     addLog(state, `询问无懈可击...（${cardDisplayName({ name: trickCardName })} → ${trickTargetName}）`)

@@ -3,6 +3,7 @@
  * 然后交给 advanceAfterTurn 切换行动单元/大回合。
  *
  */
+import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
 import {
     CardSuit,
     GameState,
@@ -201,6 +202,7 @@ export function finishTurnTail(state: GameState): void {
     if (state.pendingResponseQueue.length === 0
         && (maybePianchongPhaseEnd(state, 'end', { phaseKey: `${currentPhaseKey(state)}:end` })
             || maybeShuomengPhaseEnd(state, 'end', { phaseKey: `${currentPhaseKey(state)}:end` }))) return
+    runPhaseEndHooks(state)
     // 溃诛（界孙亮）：结束阶段结束时（六个检查点的最后一个）
     if (state.pendingResponseQueue.length === 0 && maybeKuizhuPhaseEnd(state, general)) return
     maybeJianlouGain(state)

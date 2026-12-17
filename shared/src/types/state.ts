@@ -234,6 +234,9 @@ export interface GameState {
     /** 本出牌阶段内已造成的伤害总量（佐定判定用） */
     damageThisActionPhase?: number
 
+    /** 鸱张（黄祖）：此牌指定目标后被弃置手牌的颜色封锁（其他角色不能以同色牌响应此牌） */
+    chizhangBan?: { cardId: string; userIndex: number; colors: string[]; turn?: number }
+
     /** 拼点进行中 */
     pindian?: {
         initiatorIndex: number
@@ -425,6 +428,8 @@ export interface NegateWindow {
     lastNegateBySkill?: boolean
     /** 最后一次无懈响应打出的实体牌 id（反制无懈时作为“被响应牌”） */
     lastNegateCardId?: string
+    /** 本窗口内已经打出的【无懈可击】次数（反制链编号；每打出一张无懈 +1，缺省视为 0） */
+    negateCount?: number
     /** 辟奇（闪邓艾）：本次结算中可用【闪】当【无懈可击】的角色座位（目标及其相邻角色） */
     pibiSeats?: number[]
     /** 延时锦囊判定上下文：无懈结算后继续/跳过判定 */
@@ -447,6 +452,8 @@ export interface NegateWindowClientView {
     startedAt: number
     /** 最后一名打出【无懈可击】的座位（用于面板区分“己方/对方”） */
     lastNegateByIdx?: number
+    /** 本窗口内已经打出的【无懈可击】次数（反制链编号：0 = 首次询问，1 = 第一次反制……） */
+    negateCount?: number
 }
 
 // ─────────────────────────────────────────────────────────────

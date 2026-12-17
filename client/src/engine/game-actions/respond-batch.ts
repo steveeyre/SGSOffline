@@ -1,3 +1,4 @@
+import { chizhangBlocksCard } from './legal-gates'
 /**
  * 一批低依赖的响应/结算辅助处理器（无懈响应、南蛮万箭、防守闪、自动执行续接等）
  *
@@ -242,6 +243,7 @@ export function handleNegateRespondImpl(
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
         noteNegateFx(state, data.generalIndex, mengmoCounter)
         nw.lastNegateByIdx = data.generalIndex
+        nw.negateCount = (nw.negateCount ?? 0) + 1
         nw.lastNegateBySkill = true
         nw.lastNegateCardId = undefined
         const mengmoTrickName = cardDisplayName({ name: nw.trickCardName })
@@ -275,6 +277,7 @@ export function handleNegateRespondImpl(
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
         noteNegateFx(state, data.generalIndex, qiongtuCounter)
         nw.lastNegateByIdx = data.generalIndex
+        nw.negateCount = (nw.negateCount ?? 0) + 1
         nw.lastNegateBySkill = true
         nw.lastNegateCardId = undefined
         const trickName = cardDisplayName({ name: nw.trickCardName })
@@ -325,6 +328,7 @@ export function handleNegateRespondImpl(
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
         noteNegateFx(state, data.generalIndex, chengqiCounter)
         nw.lastNegateByIdx = data.generalIndex
+        nw.negateCount = (nw.negateCount ?? 0) + 1
         nw.lastNegateBySkill = true
         nw.lastNegateCardId = picked.cards[0].id
         const trickName = cardDisplayName({ name: nw.trickCardName })
@@ -368,6 +372,7 @@ export function handleNegateRespondImpl(
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
         noteNegateFx(state, data.generalIndex, jushouCounter)
         nw.lastNegateByIdx = data.generalIndex
+        nw.negateCount = (nw.negateCount ?? 0) + 1
         nw.lastNegateBySkill = true
         nw.lastNegateCardId = playedCard.id
         markJianENegate(state, general)
@@ -415,6 +420,10 @@ export function handleNegateRespondImpl(
             && (nw.pibiSeats ?? []).includes(data.generalIndex)
         if (card.name !== TrickCardName.NEGATE && !kanpoPlay && !longhunNegate && !pibiDodge) return { error: '此牌不是无懈可击' }
         if (blockedByQianxi(general, card)) return { error: '【潜袭】：不能打出该颜色的手牌' }
+        // 鸱张（黄祖）：其他角色不能使用或打出与弃置牌颜色相同的牌响应此牌
+        if (!nw.isCurrentlyNegated && chizhangBlocksCard(state, nw.trickCardId, general, card)) {
+            return { error: '【鸱张】：不能使用或打出该颜色的牌响应此牌' }
+        }
 
         general.hand.splice(cardIdx, 1)
         const playedCard: Card = kanpoPlay || longhunNegate || pibiDodge
@@ -449,6 +458,7 @@ export function handleNegateRespondImpl(
         nw.isCurrentlyNegated = !nw.isCurrentlyNegated
         noteNegateFx(state, data.generalIndex, cardCounter)
         nw.lastNegateByIdx = data.generalIndex
+        nw.negateCount = (nw.negateCount ?? 0) + 1
         nw.lastNegateBySkill = false
         nw.lastNegateCardId = playedCard.id
         // 謇谔②（陆凯）：抵消牌后本回合不能再成为牌的目标

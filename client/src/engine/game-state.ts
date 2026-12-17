@@ -525,9 +525,15 @@ export function toClientView(
             anyoneHasNegate: state.negateWindow.anyoneHasNegate,
             startedAt: state.negateWindow.startedAt,
             lastNegateByIdx: state.negateWindow.lastNegateByIdx,
+            negateCount: state.negateWindow.negateCount ?? 0,
         } : undefined,
         roundState: state.roundState,
         harvestPool: state.harvestPool,
+        delayedPindianPairs: (state.delayedPindians ?? []).map(p => ({
+            initiatorIndex: p.initiatorIndex,
+            opponentIndex: p.opponentIndex,
+            skillName: p.skillName,
+        })),
         // 单机/热座的对局日志就是本机内存里的完整记录，不截断；
         // 界面只负责按需渲染最近若干条，早先的日志仍可展开查看
         matchId: state.matchId,
@@ -652,6 +658,10 @@ export type RangeSubject = SkillHolder & {
     shensuNoRange?: boolean
     /** 魅步（孙鲁育）：本阶段计算与这个座位的距离视为 1 */
     meibuSeat?: number
+    /** 勤国（吕岱）：本回合攻击范围加值 */
+    qinguoRangeBonus?: number
+    /** 伺攻（霍峻）：攻击范围累计加值 */
+    huojunBonus?: number
 }
 
 /**
@@ -871,10 +881,12 @@ export function getAttackRange(
     // 保京（谋公孙瓒）：攻击范围 ±1（施加在被调整的角色身上）
     const baojingRange = attacker.baojingMod ?? 0
 
+    const qinguoRange = attacker.qinguoRangeBonus ?? 0
+    const huojunRange = attacker.huojunBonus ?? 0
     const baseRange = jiaodiRange > 0
-        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange)
+        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange)
         : Math.max(1, Math.max(weaponRange, shanduanRange)
-            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange)
+            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange)
     return {
         inRange: effectiveDist <= baseRange,
         distance: effectiveDist,

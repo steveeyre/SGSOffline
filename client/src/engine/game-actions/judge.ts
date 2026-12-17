@@ -5,6 +5,8 @@
  * 依赖方向：本文件不 import index；用到的 index 私有结算函数由 index.ts
  * 用 initJudge 注入，保持 index → judge 单向（依赖方向守卫会检查）。
  */
+import { extraJudgeSuit, noteJudgeFinishedHooks } from './judge-extra-hooks'
+
 import { Card, CardSuit, GameState, GeneralInstance, ResponseType, type IntentRespond, type PendingResponse } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { ensureDeck } from '../deck'
@@ -134,7 +136,8 @@ export function resolveSkillJudge(
 ): void {
     const name = getGeneralName(judgingGeneral)
     // 红颜：判定牌在判定过程中算判定者的牌，所有“判定结果”都按转换后的花色判读（牌面本身不变）
-    const judgeSuit = hongyanSuit(judgingGeneral, judgeCard.suit)
+    const judgeSuit = extraJudgeSuit(state, judgingGeneral, judgeCard) ?? hongyanSuit(judgingGeneral, judgeCard.suit)
+    noteJudgeFinishedHooks(state, judgingGeneral)
 
     switch (judgeType) {
         case 'weifu': {

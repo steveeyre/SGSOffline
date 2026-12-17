@@ -576,7 +576,7 @@
 | ☆严教 | xumu_yanjiao | ✓ | ✓ |
 | 蹈节 | xuncai_zu_daojie | ✓ | ✓ |
 | 烈誓 | xuncai_zu_lieshi | ✓ | ✓ |
-| 灼然 | xuncan_zhuoran | ✓ | ✓ |
+| 反侧 | changxi_fance | ✓ | ✓ |
 | 蹈节 | xunchen_zu_daojie | ✓ | ✓ |
 | 蹈节 | xunguan_zu_daojie | ✓ | ✓ |
 | 遁迹 | xunguan_zu_dunji | ✓ | ✓ |

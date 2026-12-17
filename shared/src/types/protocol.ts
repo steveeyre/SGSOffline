@@ -180,6 +180,8 @@ export interface GameStateClientView {
     negateWindow?: NegateWindowClientView
     roundState: RoundState
     harvestPool?: Card[]
+    /** 延时拼点：已扣置、尚未公开的拼点对（只暴露参与者与技能名，不暴露牌面） */
+    delayedPindianPairs?: Array<{ initiatorIndex: number; opponentIndex: number; skillName: string }>
     /** 本局复盘 ID，界面据此拼出可复制的日志 ID */
     matchId?: string
     log: LogEntry[]

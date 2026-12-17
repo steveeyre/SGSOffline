@@ -682,6 +682,18 @@
         "note": "阮籍 · 同醉 / 咏怀（第三十四批，2026-12-16）。"
     },
     {
+        "entry": "checks/engine/_checks-zu35.ts",
+        "note": "第三十五批 13 将（宗族与新将）定义 / 池成员 / 分钗·耽道·忠允钩子。"
+    },
+    {
+        "entry": "checks/engine/_checks-zu36.ts",
+        "note": "第三十六批 3 将（吕岱 / SP公孙瓒 / 诸葛尚）：定义、池成员与勤国·趫猛·驰阵·死地·捐生断言。"
+    },
+    {
+        "entry": "checks/engine/_checks-zu37.ts",
+        "note": "第三十七批 5 将（枣祗 / 徐夫人 / 马钧 / 霍弋 / 霍峻）：定义、池成员与积粟·至柔·动刚·巧思·继锋·竭御·伺攻断言。"
+    },
+    {
         "entry": "checks/engine/_checks-liuqi.ts",
         "note": "刘琦 · 问计 / 屯江（第二十七批，2026-12-14）。"
     },

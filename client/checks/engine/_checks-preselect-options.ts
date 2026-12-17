@@ -79,7 +79,7 @@ const MUST_SHOW_OPTIONS = [
     'huangzhong_shan_cuifeng', 'huangzhong_shan_dennan', 'xiangchong_weilv',
     'lvmeng_mou_keji', 'wukuang_lianzhu',
     // 第三批接线：只有按钮能发起、首步就是选项的两条
-    'xuncan_zhuoran', 'malun_yingying',
+    'changxi_fance', 'malun_yingying',
 ]
 const bad: string[] = []
 for (const id of MUST_SHOW_OPTIONS) {

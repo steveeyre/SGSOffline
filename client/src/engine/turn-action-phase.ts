@@ -36,6 +36,8 @@ import { isWithinDistanceOne } from './game-actions/base'
 import { maybeRestoreDuorui } from './game-actions/huanjie-skills'
 import { maybeCaozhenZhendi } from './game-actions/caozhen-skills'
 import { maybeWeiyanZhuangshi } from './game-actions/weiyan-shi-skills'
+import { maybeYangciQieyiStart, maybeYangbiaoJiannanStart } from './game-actions/wang-yang-zu-skills'
+import { maybeLutanKuquStart } from './game-actions/zu-xun-lu-skills'
 
 /** 独锋废除装备栏的顺序（武器/防具/+马/-马/宝物） */
 export const DUFENG_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE] as const
@@ -234,6 +236,11 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     general.gongqiSuit = undefined
     // 雄进（星董卓）：出牌阶段开始时（自己① / 他人②，各自每轮限一次）
     maybeXiongjinActionStart(state, general)
+    // 切议（族杨赐）/ 间难（族杨彪）：出牌阶段开始时
+    maybeYangciQieyiStart(state, general)
+    maybeYangbiaoJiannanStart(state, general)
+    // 款曲（族陆昙）：出牌阶段开始时
+    maybeLutanKuquStart(state, general)
     // 荡尘（星丁奉）：出牌阶段开始时的询问（每个阶段一次，用阶段键去重）
     maybeDangchenActionStart(state, general)
     // 兴作（阮瑀）：出牌阶段开始时观看牌堆底三张，可用手牌替换

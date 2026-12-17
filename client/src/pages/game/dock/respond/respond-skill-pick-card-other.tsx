@@ -1,12 +1,15 @@
 import type { DockCtx } from '../context'
 import { Card, ResponseType } from 'sgsoffline-shared'
 import { GENERAL_NAMES } from '../../display-parts'
-import { cardNameOf, suitSymbol, valueName } from '../../../../engine/card-utils'
 import { pendingCtx } from '../../../../engine/pending-context'
-/** 从 GamePage 的 action-dock 搬出。  */
+import { CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
+const EQUIP_SLOT_LABEL: Record<'weapon' | 'armor' | 'plus_horse' | 'minus_horse', string> = {
+    weapon: '武器', armor: '防具', plus_horse: '+1马', minus_horse: '-1马',
+}
+/** 观看手牌 / 从别人手牌或装备里挑牌：候选牌铺在中央牌面面板里，底栏只留确认与放弃 */
 export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
-    if (!(dock.myPendingResponse && dock.isViewingResponding && dock.pendingResponse?.type === ResponseType.SKILL_PICK_CARD && pendingCtx(dock.pendingResponse).skillId !== 'fazheng_xuanhuo_gain' && pendingCtx(dock.pendingResponse).skillId !== 'xizhicai_mou_jinjin_pick' && pendingCtx(dock.pendingResponse).skillId !== 'zhangsong_qiangshi' && pendingCtx(dock.pendingResponse).skillId !== 'zhangliao_mou_dengfeng_pick' && pendingCtx(dock.pendingResponse).skillId !== 'machao_mou_tieqi_gain' && pendingCtx(dock.pendingResponse).skillId !== 'zhujun_shan_fendi_pick' && !['yufan_zongxuan', 'yufan_jie_zongxuan'].includes(pendingCtx(dock.pendingResponse).skillId ?? ''))) return null
+    if (!(dock.myPendingResponse && dock.isViewingResponding && dock.pendingResponse?.type === ResponseType.SKILL_PICK_CARD && pendingCtx(dock.pendingResponse).skillId !== 'pindian' && pendingCtx(dock.pendingResponse).skillId !== 'fazheng_xuanhuo_gain' && pendingCtx(dock.pendingResponse).skillId !== 'xizhicai_mou_jinjin_pick' && pendingCtx(dock.pendingResponse).skillId !== 'zhangsong_qiangshi' && pendingCtx(dock.pendingResponse).skillId !== 'zhangliao_mou_dengfeng_pick' && pendingCtx(dock.pendingResponse).skillId !== 'machao_mou_tieqi_gain' && pendingCtx(dock.pendingResponse).skillId !== 'zhujun_shan_fendi_pick' && !['yufan_zongxuan', 'yufan_jie_zongxuan'].includes(pendingCtx(dock.pendingResponse).skillId ?? ''))) return null
     const pctx = pendingCtx(dock.pendingResponse)
     const need = Math.max(1, pctx?.count ?? 1)
     const minNeed = Math.max(1, Math.min(need, Number(pctx?.minCount ?? 1)))
@@ -81,34 +84,32 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
                     ? `（至多 ${need} 张，已选 ${picked.length}）`
                     : (candidates.length > 0 && !pctx?.allowEquip ? '（点击手牌后确认）' : '（点击手牌或装备后确认）'))}
         </span>
+        {(foreignGroups.size > 0 || equipChoices.length > 0) && (
+        <CardPickPanel
+            title={`${pctx?.skillName ?? '选牌'}：选择${need > 1 ? ` ${need} 张` : '一张'}牌`}
+            hint={`已选 ${picked.length}${need > 1 ? ` / ${need}` : ''}`}
+        >
         {[...foreignGroups.entries()].map(([ownerIdx, ownerCards]) => {
             const owner = dock.gameState.generals[ownerIdx]
             const ownerName = owner
                 ? (GENERAL_NAMES[owner.generalId] ?? owner.generalId)
                 : (watchOwnerIdx !== undefined ? '对方' : '该角色')
-            const onlyHand = ownerCards.every((e) => e.area === 'hand')
-            return (
-                <div key={`foreign-${ownerIdx}`} className="skill-watch-hand-row">
-                    <span className="skill-confirm-label">【{ownerName}】的{onlyHand ? '手牌' : '牌'}：</span>
-                    {ownerCards.map(({ card }) => (
-                        <button key={card.id}
-                            className={`btn ${dock.selectedCardIds.includes(card.id) ? 'btn-skill' : 'btn-secondary'}`}
-                            style={{ margin: '2px', fontSize: '12px' }}
-                            onClick={() => toggleForeign(card.id)}>
-                            {suitSymbol(card.suit)}{valueName(card.value)}{cardNameOf(card.name)}
-                        </button>
-                    ))}
-                </div>
-            )
+            return ownerCards.map(({ card, area }) => (
+                <CardPickFace key={card.id} card={card}
+                    tag={`${ownerName}·${area === 'hand' ? '手牌' : '装备'}`}
+                    selected={dock.selectedCardIds.includes(card.id)}
+                    onClick={() => toggleForeign(card.id)} />
+            ))
         })}
         {equipChoices.map(({ slot, card }) => (
-            <button key={slot}
-                className={`btn ${dock.selectedEquipSlots.includes(slot) ? 'btn-skill' : 'btn-secondary'}`}
+            <CardPickFace key={slot} card={card!}
+                tag={`你的${EQUIP_SLOT_LABEL[slot]}`}
+                selected={dock.selectedEquipSlots.includes(slot)}
                 onClick={() => dock.setSelectedEquipSlots(prev =>
-                    prev.includes(slot) ? prev.filter(s => s !== slot) : [...prev, slot])}>
-                装备：{cardNameOf(card!.name)}
-            </button>
+                    prev.includes(slot) ? prev.filter(s => s !== slot) : [...prev, slot])} />
         ))}
+        </CardPickPanel>
+        )}
         <button className="btn btn-skill" disabled={!countOk}
             onClick={() => {
                 dock.handleRespond(undefined, { cardIds: picked.slice(0, need) })

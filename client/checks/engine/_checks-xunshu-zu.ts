@@ -1,5 +1,5 @@
 /**
- * 技能实现：族荀淑 / 族荀灌 / 荀粲 / 刘兰芝，以及张翼改版、步骘改版。
+ * 技能实现：族荀淑 / 族荀灌 / 昌豨 / 刘兰芝，以及张翼改版、步骘改版。
  *
  * 断言目标：每条技能至少一条「修复前会失败」的行为断言，而不是只查文本。
  * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-xunshu-zu.ts
@@ -17,12 +17,12 @@ import {
     DUNJI, SHENJUN, maybeYunyingEnd,
 } from '../../src/engine/game-actions/xunshu-zu-skills'
 import {
-    XIANGFU, YIXIN, ZHUORAN,
-} from '../../src/engine/game-actions/xuncan-skills'
+    XIANGFU, YIXIN, FANCE,
+} from '../../src/engine/game-actions/changxi-skills'
 import {
     AOREN, MURUI, maybeMuruiTurnStart,
 } from '../../src/engine/game-actions/zhangyi-skills'
-import { xiangfuItemOf, xiangfuItemWanted, zhuoranQuoteScore } from '../../src/engine/ai-quote-rules'
+import { xiangfuItemOf, xiangfuItemWanted, fanceQuoteScore } from '../../src/engine/ai-quote-rules'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { respondChooseTarget } from '../../src/engine/ai-respond-branches'
 
@@ -30,7 +30,7 @@ const ME = 3
 const FOE = 0
 const MALE_ALLY = 4
 
-console.log('[族荀淑 / 族荀灌 / 荀粲 / 刘兰芝]')
+console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
 
 {
     const xs = getGeneralById('xunshu_zu')
@@ -45,10 +45,10 @@ console.log('[族荀淑 / 族荀灌 / 荀粲 / 刘兰芝]')
     check('族荀灌原生技能为遁迹/云影/蹈节',
         !!xg && ['xunguan_zu_dunji', 'xunguan_zu_yunying', 'xunguan_zu_daojie'].every(id => xg.skills.some(s => s.id === id)),
         xg?.skills.map(s => s.id))
-    const xc = getGeneralById('xuncan')
-    check('荀粲登记为 3 血魏势力男性', !!xc && xc.maxHp === 3 && xc.kingdom === 'wei' && xc.gender === 'male',
+    const xc = getGeneralById('changxi')
+    check('昌豨登记为 3 血魏势力男性', !!xc && xc.maxHp === 3 && xc.kingdom === 'wei' && xc.gender === 'male',
         xc && `${xc.maxHp}/${xc.kingdom}/${xc.gender}`)
-    check('荀粲原生技能只有灼然', !!xc && xc.skills.length === 1 && xc.skills[0].id === ZHUORAN,
+    check('昌豨原生技能只有反侧', !!xc && xc.skills.length === 1 && xc.skills[0].id === FANCE,
         xc?.skills.map(s => s.id))
     const ll = getGeneralById('liulanzhi')
     check('刘兰芝登记为 3 血群势力女性', !!ll && ll.maxHp === 3 && ll.kingdom === 'qun' && ll.gender === 'female',
@@ -57,7 +57,7 @@ console.log('[族荀淑 / 族荀灌 / 荀粲 / 刘兰芝]')
         !!ll && ['liulanzhi_xiangfu', 'liulanzhi_yixin'].every(id => ll.skills.some(s => s.id === id)),
         ll?.skills.map(s => s.id))
     check('四名新武将都在乱斗池',
-        ['xunshu_zu', 'xunguan_zu', 'xuncan', 'liulanzhi'].every(id => BRAWL_POOL_IDS.includes(id)))
+        ['xunshu_zu', 'xunguan_zu', 'changxi', 'liulanzhi'].every(id => BRAWL_POOL_IDS.includes(id)))
 }
 
 {
@@ -236,8 +236,8 @@ console.log('[族荀淑 / 族荀灌 / 荀粲 / 刘兰芝]')
 }
 
 {
-    // ── 灼然：体力等于上限时把一半手牌当【桃园结义】 ──
-    const s = build(['xuncan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3305)
+    // ── 反侧：体力等于上限时把一半手牌当【桃园结义】 ──
+    const s = build(['changxi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3305)
     s.pendingResponseQueue = []
     s.turnSerial = 8
     s.turnPhase = TurnPhase.ACTION
@@ -250,12 +250,12 @@ console.log('[族荀淑 / 族荀灌 / 荀粲 / 刘兰芝]')
         card('zr-3', BasicCardName.DODGE, CardSuit.CLUB, 4),
         card('zr-4', BasicCardName.DODGE, CardSuit.SPADE, 5),
     ]
-    const zr = handleUseSkill(s, xc.playerId, { skillId: ZHUORAN, cardIds: [], targetIndices: [], useCard: false } as any)
-    check('灼然：体力满时提供【桃园结义】选项', !(zr && 'error' in zr)
-        && ((findPending(s, `${ZHUORAN}_use`)?.context as any)?.options ?? []).some((o: any) => o.action === 'zhuoran_peach'),
+    const zr = handleUseSkill(s, xc.playerId, { skillId: FANCE, cardIds: [], targetIndices: [], useCard: false } as any)
+    check('反侧：体力满时提供【桃园结义】选项', !(zr && 'error' in zr)
+        && ((findPending(s, `${FANCE}_use`)?.context as any)?.options ?? []).some((o: any) => o.action === 'fance_peach'),
         zr)
-    handleRespond(s, xc.playerId, { action: 'zhuoran_peach' } as any)
-    check('灼然：支付半数手牌并当【桃园结义】结算',
+    handleRespond(s, xc.playerId, { action: 'fance_peach' } as any)
+    check('反侧：支付半数手牌并当【桃园结义】结算',
         xc.hand.length === 2 && s.log.some(l => (l as any).text.includes('桃园结义')),
         `hand=${xc.hand.length}`)
 }
@@ -407,12 +407,12 @@ console.log('[族荀淑 / 族荀灌 / 荀粲 / 刘兰芝]')
     check('定叛：类别数 1 时可用一次并进入选目标', !(dp1 && 'error' in dp1) && !!findPending(s, 'buzhi_dingpan_target'), dp1)
 }
 
-console.log('[AI 报价与面板口径：灼然 / 相赴 不再空转]')
+console.log('[AI 报价与面板口径：反侧 / 相赴 不再空转]')
 
 {
-    // 根因：报价「灼然」后选项分支放弃，引擎仍算一次成功动作 → 出牌阶段不结束、步数刷到上限。
+    // 根因：报价「反侧」后选项分支放弃，引擎仍算一次成功动作 → 出牌阶段不结束、步数刷到上限。
     // 断言：报价分与选项分支必须同步——无人带伤时报价分 ≤ 0，且选项分支确实放弃。
-    const s = build(['xuncan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3401)
+    const s = build(['changxi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3401)
     const zr = s.generals[ME]
     zr.playerId = 'zr-me'
     s.generals[4].playerId = 'zr-ally-1'
@@ -421,32 +421,32 @@ console.log('[AI 报价与面板口径：灼然 / 相赴 不再空转]')
     zr.hand = [card('zr-a', 'dodge', CardSuit.DIAMOND, 6), card('zr-b', 'wine', CardSuit.SPADE, 4)]
     s.generals[4].hp = s.generals[4].maxHp
     s.generals[5].hp = s.generals[5].maxHp
-    const quietScore = zhuoranQuoteScore(zr, 0, [], 3)
-    const quietPick = pickSkillOption(s, zr as any, zr.playerId, 'xuncan_zhuoran_use',
+    const quietScore = fanceQuoteScore(zr, 0, [], 3)
+    const quietPick = pickSkillOption(s, zr as any, zr.playerId, 'changxi_fance_use',
         [
-            { action: 'zhuoran_peach', label: '将2张手牌当【桃园结义】使用' },
-            { action: 'zhuoran_chuyi', label: '将2张手牌当【出其不意】使用' },
+            { action: 'fance_peach', label: '将2张手牌当【桃园结义】使用' },
+            { action: 'fance_chuyi', label: '将2张手牌当【出其不意】使用' },
             { action: 'decline', label: '不发动' },
         ], {})
-    check('灼然：无人带伤时不报价（报价分 ≤ 0）', quietScore <= 0, quietScore)
-    check('灼然：同一局面选项分支也放弃（不会「报价→放弃」空转）', quietPick === 'decline', quietPick)
+    check('反侧：无人带伤时不报价（报价分 ≤ 0）', quietScore <= 0, quietScore)
+    check('反侧：同一局面选项分支也放弃（不会「报价→放弃」空转）', quietPick === 'decline', quietPick)
     // 反面：有队友带伤、要付的牌不多时，报价与选项都为真
     s.generals[4].hp = 1
     s.generals[5].hp = 1
-    const loudScore = zhuoranQuoteScore(zr, 2, [], 3)
-    const loudPick = pickSkillOption(s, zr as any, zr.playerId, 'xuncan_zhuoran_use',
+    const loudScore = fanceQuoteScore(zr, 2, [], 3)
+    const loudPick = pickSkillOption(s, zr as any, zr.playerId, 'changxi_fance_use',
         [
-            { action: 'zhuoran_peach', label: '将2张手牌当【桃园结义】使用' },
+            { action: 'fance_peach', label: '将2张手牌当【桃园结义】使用' },
             { action: 'decline', label: '不发动' },
         ], {})
-    check('灼然：有带伤队友时报价分 > 0', loudScore > 0, loudScore)
-    check('灼然：报价成立时选项分支不会放弃', loudPick !== 'decline', loudPick)
+    check('反侧：有带伤队友时报价分 > 0', loudScore > 0, loudScore)
+    check('反侧：报价成立时选项分支不会放弃', loudPick !== 'decline', loudPick)
 }
 
 {
     // 根因：相赴选目标时不看「这次会落到哪一项」，总是挑手牌最多的人，
     // 手牌相等 →【桃】已用过 → 两人之间来回换同一张牌，局面不推进。
-    const s = build(['liulanzhi', 'xuncan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 3402)
+    const s = build(['liulanzhi', 'changxi', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 3402)
     const lz = s.generals[ME]
     lz.playerId = 'lz-me'
     s.generals[4].playerId = 'lz-ally'
@@ -504,9 +504,9 @@ console.log('[AI 报价与面板口径：灼然 / 相赴 不再空转]')
 }
 
 {
-    // 同一根因的另一处：灼然的面板选项若按 playerId 找「自己」，会拿到同队第一名武将的体力，
+    // 同一根因的另一处：反侧的面板选项若按 playerId 找「自己」，会拿到同队第一名武将的体力，
     // 报价（按真正的行动者算）说「能开桃园」，面板却因为「已经满血」放弃 → 出牌阶段空转（seed 6180）。
-    const s = build(['liulanzhi', 'xusheng', 'xuncan'], ['caocao', 'guojia', 'dianwei_jie'], 3406)
+    const s = build(['liulanzhi', 'xusheng', 'changxi'], ['caocao', 'guojia', 'dianwei_jie'], 3406)
     const zrUser = s.generals[5]
     for (const i of [3, 4, 5]) s.generals[i].playerId = 'zr-same-player'
     s.generals[3].hp = s.generals[3].maxHp - 1 // 同队第一名武将带伤：按它算会得到「不能开桃园」
@@ -516,20 +516,20 @@ console.log('[AI 报价与面板口径：灼然 / 相赴 不再空转]')
         card('zr-o-1', 'qinggang_sword', CardSuit.SPADE, 6, CardCategory.EQUIPMENT),
         card('zr-o-2', 'plus_horse', CardSuit.CLUB, 5, CardCategory.EQUIPMENT),
     ]
-    const zrQuote = zhuoranQuoteScore(zrUser, 2, [], 3)
-    const zrPick = pickSkillOption(s, zrUser as any, zrUser.playerId, 'xuncan_zhuoran_use',
+    const zrQuote = fanceQuoteScore(zrUser, 2, [], 3)
+    const zrPick = pickSkillOption(s, zrUser as any, zrUser.playerId, 'changxi_fance_use',
         [
-            { action: 'zhuoran_peach', label: '将2张手牌当【桃园结义】使用' },
+            { action: 'fance_peach', label: '将2张手牌当【桃园结义】使用' },
             { action: 'decline', label: '不发动' },
         ], {})
-    check('灼然：响应者不是同队第一名武将时，面板仍按自己的体力算', zrQuote > 0, zrQuote)
-    check('灼然：报价成立时面板不会放弃（不按同队第一名武将的体力放弃）', zrPick === 'zhuoran_peach', zrPick)
+    check('反侧：响应者不是同队第一名武将时，面板仍按自己的体力算', zrQuote > 0, zrQuote)
+    check('反侧：报价成立时面板不会放弃（不按同队第一名武将的体力放弃）', zrPick === 'fance_peach', zrPick)
 }
 
 {
     // 根因：0 张手牌时引擎的【桃园结义】选项不成立（half = 0），报价却只看体力与伤兵，
-    // 于是 AI 报价 → 引擎报「当前没有满足条件的【灼然】用法」→ 拒绝动作（seed 2004）。
-    const s = build(['xuncan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3407)
+    // 于是 AI 报价 → 引擎报「当前没有满足条件的【反侧】用法」→ 拒绝动作（seed 2004）。
+    const s = build(['changxi', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3407)
     s.pendingResponseQueue = []
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = ME
@@ -539,11 +539,11 @@ console.log('[AI 报价与面板口径：灼然 / 相赴 不再空转]')
     zr.judgeZone = []
     zr.equip = {}
     s.generals[4].hp = 1
-    const emptyScore = zhuoranQuoteScore(zr, 1, [], 3)
-    check('灼然：0 张手牌时报价分 ≤ 0', emptyScore <= 0, emptyScore)
+    const emptyScore = fanceQuoteScore(zr, 1, [], 3)
+    check('反侧：0 张手牌时报价分 ≤ 0', emptyScore <= 0, emptyScore)
     const emptyUse = handleUseSkill(s, zr.playerId,
-        { skillId: ZHUORAN, cardIds: [], targetIndices: [], useCard: false } as any) as any
-    check('灼然：0 张手牌时引擎确实没有可用选项', !!emptyUse?.error, emptyUse)
+        { skillId: FANCE, cardIds: [], targetIndices: [], useCard: false } as any) as any
+    check('反侧：0 张手牌时引擎确实没有可用选项', !!emptyUse?.error, emptyUse)
 }
 
 console.log('[AI 报价：神君 / 暮锐 会主动发动]')

@@ -1,3 +1,4 @@
+import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
 import {
     GameState,
     Faction,
@@ -549,6 +550,7 @@ export function continueFromPrepPhase(state: GameState): void {
     // 说盟（孙乾）/ 偏宠（闪郭照）：准备阶段结束的检查点
     if (maybePianchongPhaseEnd(state, 'prep') || maybeShuomengPhaseEnd(state, 'prep')) return
     // 溃诛（界孙亮）：准备阶段结束时
+    runPhaseEndHooks(state)
     if (maybeKuizhuPhaseEnd(state, getActiveGeneral(state))) return
 
     // 直接进入判定阶段
@@ -700,6 +702,7 @@ export function handleEndTurn(
     // 免得一句“要不要拼点”把精策 / 献图这些同阶段结束的技能挤掉
     if (maybePianchongPhaseEnd(state, 'action') || maybeShuomengPhaseEnd(state, 'action')) return
     // 溃诛（界孙亮）：出牌阶段结束时
+    runPhaseEndHooks(state)
     if (maybeKuizhuPhaseEnd(state, general)) return
 
     maybeJianlouGain(state)

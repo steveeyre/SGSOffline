@@ -668,6 +668,22 @@ export const SKILL_SCORE: Record<string, number> = {
     liuyao_yepo: 14, liuyao_xiaju: 12,
     // 阮籍：同醉翻面蹭他人仅指定自己的牌；咏怀把本回合唯一成为目标的牌改写成牌名字数和为5的虚拟牌
     ruanji_tongzui: 12, ruanji_yonghuai: 14,
+    // 第三十五批：宗族与新将
+    wangmingshan_zu_dianque: 12, wangmingshan_zu_shengmo: 12, wangmingshan_zu_zhongliu: 12,
+    wangchang_zu_kaiji: 12, wangchang_zu_zhongliu: 12,
+    yangci_zu_qieyi: 12, yangci_zu_jiandzhi: 12, yangci_zu_quhuo: 12,
+    yangbiao_zu_jiannan: 12, yangbiao_zu_yichi: 12, yangbiao_zu_quhuo: 12,
+    xunshuang_zu_banji: 12, xunshuang_zu_dandao: 12, xunshuang_zu_qingli: 12, xunshuang_zu_daojie: 12,
+    xuncan_zu_fushen: 14, xuncan_zu_shangshen: 12, xuncan_zu_fenchai: 12, xuncan_zu_daojie: 12,
+    lutan_zu_kuqu: 14, lutan_zu_anliu: 12, lutan_zu_zelie: 12,
+    zhugedan_zu_jiaojie: 12, zhugedan_zu_fuyu: 12, zhuge_zu_fenshi: 12,
+    zhugezhan_zu_chengwang: 14,
+    zhugeguo_zu_fuyao: 14,
+    weiguan_zhongyun: 12, weiguan_shenpin: 12,
+    zhugejin_mou_houde: 12, zhugejin_mou_taozhou: 12, zhugejin_mou_ziqing: 12,
+    huangzu_chizhang: 12, huangzu_duanyang: 12,
+    lvdai_qinguo: 12, gongsunzan_sp_qiaomeng: 12, zhugeshan_chizhen: 12, zhugeshan_sidi: 10, zhugeshan_junsheng: 10,
+    zaozhi_jisu: 12, xufuren_zhiro: 12, xufuren_donggang: 12, majun_qiaosi: 12, huoyi_jifeng: 12, huojun_jieyu: 12, huojun_sigong: 12,
     // 16：三牌以上差 / 团队级或不可响应（利诱式换牌、额外回合、封锁闪桃酒）
     xushao_pingjian: 16, lusu_jie_dimeng: 16, wangyun_zu_mingjie: 16, zhangliao_shan_zhengbing: 16,
     yangzhong_zu_kudu: 16, lusu_jing_dingzhou: 16, pangtong_niepan: 16, caomao_sp_juejin: 16,
@@ -696,7 +712,7 @@ export const SKILL_SCORE: Record<string, number> = {
     wenqin_huiqi: 12, zhangxingcai_shenxian: 12, madai_xing_longxiao: 12, zhangyi_murui: 14, zhangyi_aoren: 10,
     xunshu_zu_shenjun: 12, xunshu_zu_balong: 10, xunshu_zu_daojie: 7,
     xunguan_zu_dunji: 9, xunguan_zu_yunying: 13, xunguan_zu_daojie: 7,
-    xuncan_zhuoran: 12, liulanzhi_xiangfu: 12, liulanzhi_yixin: 8,
+    changxi_fance: 12, liulanzhi_xiangfu: 12, liulanzhi_yixin: 8,
     yuanshao_huimeng: 12, yuanshao_xiongwang: 10, gongsunzan_yicong: 10, yuanshu_qingding: 8,
     chengji_chuming: 12, zhangliao_shen_duorui: 12, zhoutai_buqu: 12, luyusheng_cangxin: 12,
     menghuo_jie_huoshou: 12,
@@ -986,8 +1002,8 @@ export const COMMANDER_FIT: Record<string, number> = {
     zhugeliang_sp: 6, zuoci_jie: 2, zhugejin_xing: 8,
     // 2026-12-07 技能实现：谋黄权 / 族荀莳都是辅助定位
     huangquan_mou: 8, xunshi_zu: 10,
-    // 2026-12-07 技能实现：族荀淑 / 荀粲 / 刘兰芝都是辅助定位
-    xunshu_zu: 12, xuncan: 10, liulanzhi: 10,
+    // 2026-12-07 技能实现：族荀淑 / 昌豨 / 刘兰芝都是辅助定位
+    xunshu_zu: 12, changxi: 10, liulanzhi: 10,
     menghuo: 6, zhongyan_zu: 8, zhangzhi: 10,
     // 向宠是辅助定位（废栏换装备+共享装备）
     xiangchong: 10, zhongyao_sp: 10, lusu_sp: 10, simayi_sp: 10, wangbi: 8, feishi: 8, xumu: 8, xuhuang_sp: 8, lijue_guosi: 8, caozhang: 8,

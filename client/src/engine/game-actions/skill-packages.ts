@@ -43,7 +43,7 @@ import { initWutuguSkills } from './wutugu-skills'
 import { initZhongyanZuSkills } from './zhongyan-zu-skills'
 import { initRuanyuSkills } from './ruanyu-skills'
 import { initXunshuZuSkills } from './xunshu-zu-skills'
-import { initXuncanSkills } from './xuncan-skills'
+import { initChangxiSkills } from './changxi-skills'
 import { initYuanshaoSkills } from './yuanshao-skills'
 import { initYujinSpSkills } from './yujin-sp-skills'
 import { initWukuangSkills } from './wukuang-skills'
@@ -71,6 +71,11 @@ import { initGuanluSkills } from './guanlu-skills'
 import { initDengaiSpSkills } from './dengai-sp-skills'
 import { initLiuyaoSkills } from './liuyao-skills'
 import { initRuanjiSkills } from './ruanji-skills'
+import { initWangYangZuSkills } from './wang-yang-zu-skills'
+import { initXunLuZuSkills } from './zu-xun-lu-skills'
+import { initZhugeMiscSkills } from './zu-zhuge-misc-skills'
+import { initLvdaiZhugeshanSkills } from './lvdai-zhugeshan-skills'
+import { initBatch37Skills } from './zaozhi-skills'
 
 
 /** 各包需要的引擎回调并集：每个 init 只取自己那几个键，其余键会被忽略 */
@@ -105,7 +110,7 @@ export type SkillPackageDeps =
     & Parameters<typeof initZhongyanZuSkills>[0]
     & Parameters<typeof initRuanyuSkills>[0]
     & Parameters<typeof initXunshuZuSkills>[0]
-    & Parameters<typeof initXuncanSkills>[0]
+    & Parameters<typeof initChangxiSkills>[0]
     & Parameters<typeof initYuanshaoSkills>[0]
     & Parameters<typeof initYujinSpSkills>[0]
     & Parameters<typeof initWukuangSkills>[0]
@@ -127,6 +132,11 @@ export type SkillPackageDeps =
     & Parameters<typeof initGuanluSkills>[0]
     & Parameters<typeof initLiuyaoSkills>[0]
     & Parameters<typeof initRuanjiSkills>[0]
+    & Parameters<typeof initWangYangZuSkills>[0]
+    & Parameters<typeof initXunLuZuSkills>[0]
+    & Parameters<typeof initZhugeMiscSkills>[0]
+    & Parameters<typeof initLvdaiZhugeshanSkills>[0]
+    & Parameters<typeof initBatch37Skills>[0]
 
 export function registerSkillPackages(deps: SkillPackageDeps): void {
     initWenqinSkills(deps)
@@ -159,7 +169,7 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initZhongyanZuSkills(deps)
     initRuanyuSkills(deps)
     initXunshuZuSkills(deps)
-    initXuncanSkills(deps)
+    initChangxiSkills(deps)
     initYuanshaoSkills(deps)
     initYujinSpSkills(deps)
     initWukuangSkills(deps)
@@ -187,6 +197,11 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initDengaiSpSkills(deps)
     initLiuyaoSkills(deps)
     initRuanjiSkills(deps)
+    initWangYangZuSkills(deps)
+    initXunLuZuSkills(deps)
+    initZhugeMiscSkills(deps)
+    initLvdaiZhugeshanSkills(deps)
+    initBatch37Skills(deps)
 }
 
 

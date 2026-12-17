@@ -28,6 +28,18 @@ import { recastAllHand } from '../respond'
 import { resolveMingdian } from '../skill-resolve'
 import { askPickCard, expEquipCount } from '../responses/shared'
 import { BasicCardName } from 'sgsoffline-shared'
+/** 去惑确认（族杨修/族杨众/族杨赐/族杨彪 共用） */
+const handleQuhuoConfirm: ResponseHandler = (state, general, pending, data) => {
+    const action = data.action as string | undefined
+    state.pendingResponseQueue.shift()
+    const idx = Number(String(action ?? '').replace('quhuo_', ''))
+    const target = state.generals[idx]
+    if (!target?.alive) return
+    if (target.hp < target.maxHp) recoverHp(state, target, 1)
+    addLog(state, `【${getGeneralName(general)}】【去惑】令【${getGeneralName(target)}】回复1点体力`)
+    return
+}
+
 export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_GIVE_CARDS|lusu_jing_dingzhou': (state, general, pending, data) => {
         const action = data.action as string | undefined
@@ -138,16 +150,9 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    'SKILL_ACTIVATE_CONFIRM|yang_zu_quhuo': (state, general, pending, data) => {
-        const action = data.action as string | undefined
-        state.pendingResponseQueue.shift()
-        const idx = Number(String(action ?? '').replace('quhuo_', ''))
-        const target = state.generals[idx]
-        if (!target?.alive) return
-        if (target.hp < target.maxHp) recoverHp(state, target, 1)
-        addLog(state, `【${getGeneralName(general)}】【去惑】令【${getGeneralName(target)}】回复1点体力`)
-        return
-    },
+    'SKILL_ACTIVATE_CONFIRM|yang_zu_quhuo': handleQuhuoConfirm,
+    'SKILL_ACTIVATE_CONFIRM|yangci_zu_quhuo': handleQuhuoConfirm,
+    'SKILL_ACTIVATE_CONFIRM|yangbiao_zu_quhuo': handleQuhuoConfirm,
 
     'SKILL_ACTIVATE_CONFIRM|zhangyi_sp_kangrui': (state, general, pending, data) => {
         const ctx = pendingCtx(pending)

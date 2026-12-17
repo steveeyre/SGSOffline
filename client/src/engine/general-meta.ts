@@ -216,7 +216,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     menghuo: ['damage', 'core'],
     zhongyan_zu: ['control', 'core'],
     xunshu_zu: ['support', 'core'],
-    xuncan: ['support', 'control'],
+    changxi: ['support', 'control'],
     yuanshao: ['damage'],
     lusu_sp: ['support', 'control'],
     simayi_sp: ['control', 'damage'],

@@ -1993,6 +1993,9 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         'xunshu_zu_daojie': xunyouZuDaojieOption,
         'xunguan_zu_daojie': xunyouZuDaojieOption,
 
+        'xunshuang_zu_daojie': xunyouZuDaojieOption,
+        'xuncan_zu_daojie': xunyouZuDaojieOption,
+
         // ── 评鉴（界许劭）：获得一名“访客”的技能，然后二选一移去“访客”
 
         'xushao_jie_pingjian': (state, general, pending, action) => {

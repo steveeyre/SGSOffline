@@ -46,6 +46,32 @@ export function respondPeachSave(
         payload.cardId = lsPeachCard.id
         return `${pending.type}:lingshu`
     }
+    // 剩墨（族王明山）：需要使用基本牌时从本回合弃牌堆取一张牌，视为使用【桃】救援
+    {
+        const smSelf = state.generals[targetIndex]
+        const smDying = typeof ctx.dyingGeneralIndex === 'number' ? state.generals[ctx.dyingGeneralIndex] : undefined
+        if (knowsSkill(smSelf, 'wangmingshan_zu_shengmo') && smSelf
+            && (smSelf === smDying || (smDying && !isEnemy(state, smDying, playerId)))
+            && smSelf.shengmoRound !== (state.roundSerial ?? 0)
+            && !(smSelf.shengmoUsedBasics ?? []).includes('peach')) {
+            const usedPts = smSelf.shengmoUsedPoints ?? []
+            const turnDiscard = state.discard.filter(c => c.discardTurn === state.turnSerial)
+            const vals = turnDiscard.map(c => c.value)
+            const maxV = Math.max(...vals)
+            const minV = Math.min(...vals)
+            const pick = turnDiscard.find(c => !usedPts.includes(c.value) && c.value > minV && c.value < maxV)
+            if (pick) {
+                traceCandidates.push({
+                    key: `${pending.type}:shengmo`, score: 105,
+                    act: { payload: { action: 'shengmo', cardId: pick.id } },
+                })
+                traceCandidates.push({ key: declineKey, score: 12, act: { payload: { action: 'decline' } } })
+                payload.action = 'shengmo'
+                payload.cardId = pick.id
+                return `${pending.type}:shengmo`
+            }
+        }
+    }
     // 镇御（谋朱然）：可免费视为【桃】时优先用
     if (zhenyuReady(state, state.generals[targetIndex])
         && !!lsDying && (lsDying === state.generals[targetIndex] || !isEnemy(state, lsDying, playerId))) {

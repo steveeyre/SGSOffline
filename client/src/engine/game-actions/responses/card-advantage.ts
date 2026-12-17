@@ -28,6 +28,26 @@ import { pindianStart } from '../pindian'
 import { useVirtualSlash } from '../card-play-tail'
 import { weishuSelfDrawIds } from '../skill-hooks'
 import { askPickCard, expDrawTo } from '../responses/shared'
+/** 泽烈确认（族陆郁生/族陆景/族陆康/族陆昙 共用） */
+const handleZelieConfirm: ResponseHandler = (state, general, pending, data) => {
+    const action = String(data.action ?? '')
+    state.pendingResponseQueue.shift()
+    const m = action.match(/^zelie_(\d+)_(draw|discard)$/)
+    if (!m) return
+    const idx = Number(m[1])
+    const mode = m[2]
+    const target = state.generals[idx]
+    if (!target?.alive) return
+    if (mode === 'discard') {
+        target.zeliePenaltyTurn = state.turnSerial
+        addLog(state, `【${getGeneralName(general)}】【泽烈】令【${getGeneralName(target)}】下次弃牌后额外弃一张`)
+        return
+    }
+    target.zelieBonusTurn = state.turnSerial
+    addLog(state, `【${getGeneralName(general)}】【泽烈】令【${getGeneralName(target)}】下次摸牌后额外摸一张`)
+    return
+}
+
 export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_CHOOSE_TARGET|wuxian_zu_muyin_target': (state, general, pending, data) => {
         const targetIdx = data.targetIndex as number | undefined
@@ -213,24 +233,8 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         return
     },
 
-    'SKILL_ACTIVATE_CONFIRM|lu_zu_zelie': (state, general, pending, data) => {
-        const action = String(data.action ?? '')
-        state.pendingResponseQueue.shift()
-        const m = action.match(/^zelie_(\d+)_(draw|discard)$/)
-        if (!m) return
-        const idx = Number(m[1])
-        const mode = m[2]
-        const target = state.generals[idx]
-        if (!target?.alive) return
-        if (mode === 'discard') {
-            target.zeliePenaltyTurn = state.turnSerial
-            addLog(state, `【${getGeneralName(general)}】【泽烈】令【${getGeneralName(target)}】下次弃牌后额外弃一张`)
-            return
-        }
-        target.zelieBonusTurn = state.turnSerial
-        addLog(state, `【${getGeneralName(general)}】【泽烈】令【${getGeneralName(target)}】下次摸牌后额外摸一张`)
-        return
-    },
+    'SKILL_ACTIVATE_CONFIRM|lu_zu_zelie': handleZelieConfirm,
+    'SKILL_ACTIVATE_CONFIRM|lutan_zu_zelie': handleZelieConfirm,
 
     'SKILL_ACTIVATE_CONFIRM|luoxian_daili': (state, general, pending, data) => {
         const action = data.action as string | undefined

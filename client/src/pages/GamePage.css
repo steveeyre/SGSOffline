@@ -209,6 +209,25 @@ html[data-fx="0"] .general-dead-overlay {
     pointer-events: none;
 }
 
+/* 当前行动者：和「已行动」同一个位置，朱红底写「行动中」——所有模式都标 */
+.general-active-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    z-index: 7;
+    font-size: var(--text-12);
+    font-weight: 600;
+    color: var(--paper-50);
+    background: var(--color-warm);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: var(--font-ui);
+    pointer-events: none;
+}
+
+/* 手里选着距离受限的牌（杀 / 顺手牵羊 / 兵粮寸断）却够不到这张卡：整张半透明，不报数值 */
+.general-panel.unreachable { opacity: 0.38; }
+
 .hp-bar-fill[data-level="full"] { background: var(--hp-vivid); }
 
 .hp-bar-fill[data-level="high"] { background: var(--hp-high); }
@@ -1118,7 +1137,8 @@ html[data-fx="0"] .target-lock .tl-shine {
 }
 
 /* 已行动角标就压在立绘右下：这时把自标记栏的右边界让出来，别让标记爬到它身上 */
-.general-panel:has(.general-acted-badge) .general-marks:not(.general-marks-given) { right: 46px; }
+.general-panel:has(.general-acted-badge) .general-marks:not(.general-marks-given),
+.general-panel:has(.general-active-badge) .general-marks:not(.general-marks-given) { right: 46px; }
 
 /* ── 别人挂上来的标记（武烈的「烈」、关羽「忠义」交出的牌）──
    这类标记不属于这个武将：它是对手/队友放上来的，会消耗、会转移。
@@ -1962,6 +1982,133 @@ html[data-fx="0"] .target-lock .tl-shine {
     box-shadow: 0 0 12px rgba(255, 200, 80, 0.6);
 }
 
+/* 统一牌面选择面板：过河拆桥/顺手牵羊、五谷丰登、观看/挑选他人牌与装备共用。
+   浮在牌局上方、不加全屏遮罩（下方手牌区与底栏的确认/放弃仍可见可点） */
+.cardpick-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 9vh;
+    background: transparent;
+    pointer-events: none;
+}
+
+.cardpick-panel {
+    pointer-events: auto;
+    max-width: min(860px, 94vw);
+    max-height: 68vh;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--gold-700);
+    background: linear-gradient(180deg, rgba(40, 30, 18, 0.97), rgba(16, 12, 8, 0.98));
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(232, 192, 90, 0.16);
+    font-family: var(--font-ui);
+}
+
+.cardpick-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    text-align: center;
+}
+
+.cardpick-title {
+    font-size: var(--text-16);
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--color-warm);
+}
+
+.cardpick-hint {
+    font-size: var(--text-12);
+    color: var(--paper-300);
+}
+
+.cardpick-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 14px 16px;
+}
+
+.cardpick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.cardpick-item .playing-card {
+    cursor: pointer;
+    transition: transform var(--t1), box-shadow var(--t1);
+}
+
+.cardpick-item:hover .playing-card,
+.cardpick-item:focus-visible .playing-card {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 0 12px rgba(255, 200, 80, 0.6);
+}
+
+.cardpick-item.selected .playing-card {
+    transform: translateY(-6px);
+    box-shadow: 0 0 0 2px var(--color-warm), 0 0 14px rgba(255, 200, 80, 0.7);
+}
+
+.cardpick-tag {
+    font-size: var(--text-12);
+    color: var(--paper-300);
+    white-space: nowrap;
+}
+
+.cardpick-item.selected .cardpick-tag {
+    color: var(--color-warm);
+}
+
+/* 暗置的牌（敌方手牌）：牌背叠成一摞，点这摞即“随机拿一张” */
+.cardpick-back-stack {
+    display: flex;
+    align-items: center;
+    height: 108px;
+}
+
+.cardpick-back {
+    flex: none;
+    width: 76px;
+    height: 108px;
+    margin-left: -46px;
+    border-radius: 4px;
+    background-image: url('/image/system/card-back.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    border: 1px solid rgba(92, 70, 38, 0.5);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.cardpick-back:first-child {
+    margin-left: 0;
+}
+
+.cardpick-back-count {
+    font-size: var(--text-12);
+    color: var(--paper-300);
+    white-space: nowrap;
+}
+
 .skill-confirm-label {
     color: var(--buff-light);
     font-family: var(--font-ui);
@@ -1995,6 +2142,50 @@ html[data-fx="0"] .target-lock .tl-shine {
     align-items: center;
     gap: 2px 4px;
     width: 100%;
+}
+
+/* 拼点操作条：一枚「拼点」角标 + 发动技能与对方名 + 已选牌面 + 确认拼点 / 重选 */
+.pindian-dock {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.pindian-tag {
+    font-family: var(--font-display);
+    font-size: var(--text-14);
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 2px 8px;
+    color: var(--paper-50);
+    background: var(--color-warm);
+    border-radius: 4px;
+}
+
+.pindian-desc {
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    color: var(--buff-light);
+}
+
+.pindian-picked {
+    font-family: var(--font-ui);
+    font-size: var(--text-14);
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--paper-50);
+    border: 1px solid var(--color-border-light);
+}
+
+.pindian-picked.red { color: var(--faction-shu); }
+.pindian-picked.black { color: var(--slate-900); }
+
+.pindian-empty {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--paper-300);
 }
 
 .trick-pick-grid {
@@ -2227,6 +2418,48 @@ html[data-fx="0"] .target-lock .tl-shine {
     color: var(--color-warm);
 }
 
+/* 无懈链编号：第 N 次询问 + 圆点（已打出的无懈为空心，当前这一次高亮） */
+.negate-chain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    letter-spacing: 0.5px;
+}
+
+.negate-chain-deep .negate-chain-text {
+    color: var(--vermilion-700);
+    font-weight: 700;
+}
+
+.negate-chain-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.negate-chain-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--vermilion-700);
+}
+
+.negate-chain-dot.passed {
+    background: transparent;
+    border: 1px solid var(--vermilion-700);
+    opacity: 0.65;
+}
+
+.negate-chain-dot.current {
+    background: var(--color-warm);
+    box-shadow: 0 0 6px var(--color-warm);
+}
+
 .negate-sub, .negate-countdown { color: var(--color-text-muted); }
 
 .negate-alert {
@@ -2314,6 +2547,31 @@ html[data-fx="0"] .target-lock .tl-shine {
     z-index: 40;
 }
 
+/* 第 N 轮 · 当前阶段：常驻左上角（原来只有阶段切换时掠一次的 phase-banner，常驻位看不到阶段） */
+.table-round-chip {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    color: var(--board-700);
+    background: linear-gradient(180deg, var(--paper-100) 0%, var(--paper-200) 100%);
+    border: 1px solid var(--color-border-light);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 6px rgba(70, 52, 22, 0.22);
+}
+
+.table-round-num { font-size: var(--text-14); font-weight: 700; }
+
+.table-round-phase { color: var(--color-warm); font-weight: 600; }
+
 /* 顺序敏感（同特异性靠先后决定）：font-size 要排在 .view-stats b 之前 */
 .table-chip b { font-size: var(--text-14); }
 
@@ -2377,6 +2635,16 @@ html[data-fx="0"] .target-lock .tl-shine {
 .table-chip.click {
     cursor: pointer;
     border-color: var(--edge);
+}
+
+/* 延时拼点：有拼点牌扣置待公开时亮一枚朱砂边提示 */
+.table-chip-pindian {
+    border-color: var(--vermilion-700);
+    color: var(--vermilion-700);
+}
+
+.table-chip-pindian b {
+    color: var(--vermilion-700);
 }
 
 .table-chip.click:hover {
@@ -3311,6 +3579,25 @@ html[data-fx="0"] .view-skills .btn::after {
     color: var(--color-text-muted);
 }
 
+/* 页面内确认弹窗（替代 window.confirm）：纸签面板，居中一句问话 + 取消 / 确定 */
+.confirm-dialog { width: min(420px, 86cqw); }
+
+.confirm-message {
+    padding: 18px 18px 6px;
+    font-family: var(--font-ui);
+    font-size: var(--text-16);
+    line-height: 1.6;
+    color: var(--ink-600);
+    text-align: center;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px 18px 18px;
+}
+
 .discard-modal-card {
     display: flex;
     flex-direction: row;
@@ -3348,18 +3635,37 @@ html[data-fx="0"] .view-skills .btn::after {
     background: rgba(255, 255, 255, 0.28);
 }
 
+.arrange-card-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+/* 观星 / 罪论：每张候选是一张牌面卡（不再是一行「♠7 杀」文字） */
 .arrange-card {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 10px;
-    padding: 7px 10px;
-    margin-bottom: 6px;
+    gap: 6px;
+    padding: 6px 6px 8px;
     border-radius: 6px;
     font-size: var(--text-14);
     cursor: grab;
     border: 1px solid rgba(95, 79, 46, 0.34);
     background: linear-gradient(180deg, var(--paper-50), var(--paper-200));
     color: var(--ink-700);
+}
+
+.arrange-card.dragging { opacity: 0.45; }
+
+.arrange-card-face { cursor: pointer; }
+
+.arrange-card-face .playing-card { transition: transform var(--t1), box-shadow var(--t1); }
+
+.arrange-card-face:hover .playing-card {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
 }
 
 .arrange-col-head {
@@ -3380,6 +3686,7 @@ html[data-fx="0"] .view-skills .btn::after {
 .arrange-card-index {
     min-width: 18px;
     font-size: var(--text-14);
+    line-height: 1;
     color: var(--color-text-muted);
 }
 

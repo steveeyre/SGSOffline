@@ -37,6 +37,8 @@ type ChengqiPick = { idx: number; ids: string[] }
 export function NegatePanel({ window: nw, generals, myFaction, onRespond }: NegatePanelProps) {
     const [chengqiPick, setChengqiPick] = useState<ChengqiPick | null>(null)
     const trickName = cardNameOf(nw.trickCardName)
+    // 反制链编号：窗口里已经打出的无懈次数（0 = 首次询问，1 = 第一次反制……）
+    const negateChain = nw.negateCount ?? 0
 
     const hasSkillOf = (g: GeneralClientView, id: string): boolean => generalHasSkill(g, id)
 
@@ -98,10 +100,17 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
     return (
         <div className={`negate-window-panel ${nw.isCurrentlyNegated ? 'negate-critical' : ''}`}>
             <div className="negate-header">
-                {nw.isCurrentlyNegated
-                    ? `🛡 【${trickName}】→ ${nw.trickTargetName}（已被无懈）`
-                    : `⚡ 【${trickName}】→ ${nw.trickTargetName}`
-                }
+                {`【${trickName}】→ ${nw.trickTargetName}${nw.isCurrentlyNegated ? '（已被无懈）' : ''}`}
+            </div>
+            <div className={`negate-chain ${negateChain > 0 ? 'negate-chain-deep' : ''}`}>
+                <span className="negate-chain-text">
+                    {negateChain === 0 ? '无懈询问' : `无懈链 · 第 ${negateChain + 1} 次询问`}
+                </span>
+                <span className="negate-chain-dots" aria-hidden="true">
+                    {Array.from({ length: negateChain + 1 }).map((_, i) => (
+                        <span key={i} className={`negate-chain-dot ${i === negateChain ? 'current' : 'passed'}`} />
+                    ))}
+                </span>
             </div>
             {nw.isCurrentlyNegated && myNegateGenerals.length > 0 && (
                 <div className="negate-alert">
@@ -120,7 +129,7 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                 {nw.isCurrentlyNegated ? '是否反制无懈？' : '是否使用无懈可击？'}
             </div>
             {!nw.anyoneHasNegate && (
-                <div className="negate-countdown">无人持有无懈可击，3秒后自动结算...</div>
+                <div className="negate-countdown">无人持有无懈可击，自动结算…</div>
             )}
             {myNegateGenerals.length > 0 && (
                 <div className="negate-actions">

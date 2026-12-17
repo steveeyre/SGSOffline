@@ -932,7 +932,7 @@
 | 追忆（bulianshi_zhuiyi） | bulianshi_jie | · | · | 1 | · | · | · | · | · | · | · | 1 |
 | 椎锋（wenyang_zhuifeng） | wenyang | · | · | · | · | · | · | · | · | 1 | · | 1 |
 | 惴恐（fuhuanghou_zhuikong） | fuhuanghou_jie | · | · | · | · | · | · | · | 3 | · | 1 | 4 |
-| 灼然（xuncan_zhuoran） | xuncan | · | · | · | · | · | · | · | · | · | · | 0 |
+| 反侧（changxi_fance） | changxi | · | · | · | · | · | · | · | · | · | · | 0 |
 | 资援（mizhu_ziyuan） | mizhu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 自固（sunchen_zigu） | sunchen | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 自立（zhonghui_zili） | zhonghui_jie | · | · | · | · | · | · | · | · | · | · | 0 |

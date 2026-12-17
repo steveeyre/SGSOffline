@@ -152,7 +152,7 @@ export function HandPeek({ cards, revealedIds, count, absolute = true }: {
 
 export function GeneralPanel({
     general, index, isActive, isTarget, isDragAllowed, onSelect, isViewing, fx, seatBadge = 'role', showEquip = true,
-    isCandidate = false,
+    isCandidate = false, isUnreachable = false,
     onTooltipEnter, onTooltipMove, onTooltipLeave, onEquipTooltip,
 }: {
     general: GeneralClientView
@@ -177,6 +177,8 @@ export function GeneralPanel({
     showEquip?: boolean
     /** 本卡是当前询问的可选目标：点亮描边、点卡即选（选目标不再在询问条里列按钮） */
     isCandidate?: boolean
+    /** 手里正选着距离受限的牌（杀 / 顺手牵羊 / 兵粮寸断）却够不到这张卡：整张半透明 */
+    isUnreachable?: boolean
     onTooltipEnter?: (e: React.MouseEvent) => void
     onTooltipMove?: (e: React.MouseEvent) => void
     onTooltipLeave?: () => void
@@ -193,7 +195,7 @@ export function GeneralPanel({
     return (
         <div
             data-general-index={index}
-            className={`general-panel faction-${factionCls} ${isActive ? 'active' : ''} ${isTarget ? 'target' : ''} ${isCandidate ? 'targetable' : ''} ${isDragAllowed ? 'drag-allowed' : ''} ${!general.alive ? 'dead' : ''} ${isViewing ? 'viewing' : ''} ${general.chained ? 'chained' : ''} ${fx ? `fx-${fx}` : ''}`}
+            className={`general-panel faction-${factionCls} ${isActive ? 'active' : ''} ${isTarget ? 'target' : ''} ${isCandidate ? 'targetable' : ''} ${isDragAllowed ? 'drag-allowed' : ''} ${!general.alive ? 'dead' : ''} ${isViewing ? 'viewing' : ''} ${general.chained ? 'chained' : ''} ${isUnreachable ? 'unreachable' : ''} ${fx ? `fx-${fx}` : ''}`}
             onClick={() => onSelect?.(index)}
             onMouseEnter={onTooltipEnter}
             onMouseMove={onTooltipMove}
@@ -357,8 +359,10 @@ export function GeneralPanel({
                 {general.chained && (
                     <div className="chain-overlay" title="横置：受到火焰或雷电伤害时会传导给其他横置角色" />
                 )}
-                {/* 挂在立绘右下：装备栏常驻后，信息条底部已经没有空位放它 */}
-                {general.alive && general.hasActed && <div className="general-acted-badge">已行动</div>}
+                {/* 挂在立绘右下：装备栏常驻后，信息条底部已经没有空位放它。
+                    当前行动者写「行动中」（所有模式都标）；「已行动」只有统率三军有行动单元概念，别的模式不挂 */}
+                {general.alive && isActive && <div className="general-active-badge" title="当前行动者">行动中</div>}
+                {general.alive && !isActive && seatBadge === 'role' && general.hasActed && <div className="general-acted-badge">已行动</div>}
                 {/* 判定区压在立绘顶沿：判定牌是压在身上、下个判定阶段就会响的东西，比装备高一级。
                     没有判定牌时整块不渲染，完全不占位、也不留任何痕迹；
                     但判定区被废除（雄乱）时必须画出来——那不是"还没有判定牌"，是"这里已经没了"，

@@ -24,6 +24,7 @@ import {
 import { emit } from '../actions'
 import { PAUSE_FAST, PAUSE_NORMAL, getSettings, saveSettings } from '../engine/settings'
 import { useTooltip, generalTooltipById, cardTooltipContent, TooltipBubble } from '../components/Tooltip'
+import { ConfirmDialog, type ConfirmRequest } from '../components/ConfirmDialog'
 import { getAttackRange, getHandLimit } from '../engine/game-state'
 import { logReviewId } from '../engine/match-log'
 import { clearReviewQueue, copyText, getReviewQueue, pruneReviewQueue, pushReviewId } from '../engine/review'
@@ -224,6 +225,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     // 复盘：点日志复制 ID，并攒成本机清单，之后一次性粘给分析脚本
     const [reviewNotice, setReviewNotice] = useState('')
     const [reviewCount, setReviewCount] = useState(() => getReviewQueue().length)
+    const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
     const reviewNoticeTimer = useRef<number | null>(null)
     useEffect(() => () => {
         if (reviewNoticeTimer.current !== null) window.clearTimeout(reviewNoticeTimer.current)
@@ -267,10 +269,16 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     function handleClearReviewQueue() {
         if (getReviewQueue().length === 0) return
-        if (!window.confirm('清空复盘清单？（不影响已导出的对局日志）')) return
-        clearReviewQueue()
-        setReviewCount(0)
-        notifyReview('复盘清单已清空')
+        setConfirmRequest({
+            title: '清空复盘清单',
+            message: '清空复盘清单？（不影响已导出的对局日志）',
+            confirmLabel: '清空',
+            onConfirm: () => {
+                clearReviewQueue()
+                setReviewCount(0)
+                notifyReview('复盘清单已清空')
+            },
+        })
     }
 
     // 非法操作提示：对局中直接显示，几秒后自动消失
@@ -697,6 +705,25 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         return candidates.length === 1 ? candidates[0] : null
     }
 
+    /**
+     * 距离受限的牌（【杀】/【顺手牵羊】/【兵粮寸断】）选在手里时，打不到 / 够不着的角色半透明化。
+     * 只做「能不能指定」的视觉反馈，不显示距离或攻击范围的数值。
+     */
+    const distanceDimOf = (idx: number): boolean => {
+        if (!isActionPhase || !isMyTurn || activeSkillId || myPendingResponse || gameState.negateWindow) return false
+        if (!selectedCard || !activeGeneral) return false
+        const target = generals[idx]
+        if (!target || !target.alive || idx === activeGeneralIndex) return false
+        const isSlash = selectedCard.name === BasicCardName.ATTACK
+            || selectedCard.name === BasicCardName.FIRE_SLASH
+            || selectedCard.name === BasicCardName.THUNDER_SLASH
+        if (isSlash) return !getAttackRange(activeGeneral, target, generals).inRange
+        if (selectedCard.name === TrickCardName.STEAL || selectedCard.name === TrickCardName.SUPPLY_SHORTAGE) {
+            return !canTargetWithSelectedCard(idx)
+        }
+        return false
+    }
+
     /** 引擎口径的「唯一合法目标」：只对单目标牌生效，选中牌即锁上目标，但仍需点「出牌」 */
     const soleLegalTargetFor = (card: Card | undefined): number | null => {
         if (!card || !activeGeneral || displayGeneral !== activeGeneral) return null
@@ -780,10 +807,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             return
         }
         if (!canTargetWithSelectedCard(i)) {
-            const dist = activeGeneral
-                ? getAttackRange(activeGeneral, generals[i], generals).distance
-                : 0
-            setError(`【${cardNameOf(selectedCard?.name ?? '')}】只能指定距离 1 以内的角色，到这里距离是 ${dist}`)
+            // 距离 / 攻击范围只在卡面上以半透明表达，不在报错里报数值
+            setError(`【${cardNameOf(selectedCard?.name ?? '')}】够不到该角色`)
             return
         }
         // 自动选中的唯一合法目标不能单击取消（仍需点「确认」出牌）
@@ -1516,8 +1541,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     }
 
     function handleEndTurn() {
-        if (hasUsableCardInAction()
-            && !window.confirm('手上还有可以使用的牌，确定结束出牌吗？')) return
+        if (hasUsableCardInAction()) {
+            setConfirmRequest({
+                title: '结束出牌',
+                message: '手上还有可以使用的牌，确定结束出牌吗？',
+                confirmLabel: '结束出牌',
+                onConfirm: () => emit.endTurn(),
+            })
+            return
+        }
         emit.endTurn()
     }
 
@@ -1604,7 +1636,14 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     </div>
                 )
             })()}
-            {/* 牌堆 / 弃牌堆 / 记牌：牌桌右上角小框（不再显示身份与阶段，它会压住上方武将的装备区） */}
+            {/* 牌堆 / 弃牌堆 / 记牌：牌桌右上角小框 */}
+            {/* 第 N 轮与当前阶段常驻左上角（塔防有自己顶部信息条，不重复挂） */}
+            {!isTdBattleActive() && (
+                <div className="table-round-chip" title="当前轮次与阶段">
+                    <span className="table-round-num">第 {Math.max(1, roundState?.roundNumber ?? 1)} 轮</span>
+                    <span className="table-round-phase">{PHASE_BANNER_LABEL[turnPhase] ?? ''}</span>
+                </div>
+            )}
             <div className="table-chips">
                 <div className="table-chip table-chip-deck">牌堆<b>{gameState.deckCount}</b></div>
                 <div className="table-chip click" role="button" tabIndex={0}
@@ -1619,6 +1658,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setShowDiscard(true) }}>
                     弃牌<b>{discardPile.length}</b>
                 </div>
+                {(gameState.delayedPindianPairs?.length ?? 0) > 0 && (
+                    <div className="table-chip table-chip-pindian" title={`延时拼点：${(gameState.delayedPindianPairs ?? []).map((p) => {
+                        const a = GENERAL_NAMES[generals[p.initiatorIndex]?.generalId ?? ''] ?? '该角色'
+                        const b = GENERAL_NAMES[generals[p.opponentIndex]?.generalId ?? ''] ?? '该角色'
+                        return `【${p.skillName}】${a} 对 ${b}`
+                    }).join('、')}（拼点牌已扣置，待【技能】公开）`}>
+                        扣置拼点<b>{gameState.delayedPindianPairs?.length ?? 0}</b>
+                    </div>
+                )}
             </div>
             {/* 对手武将区 */}
             <div className="generals-row opp-row">
@@ -1637,6 +1685,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             seatBadge={seatBadge}
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
                             isCandidate={isBoardCandidate(idx)}
+                            isUnreachable={distanceDimOf(idx)}
                             onSelect={isSingleSelectSkill
                                 ? (i) => { if (boardPick(i)) return; if (handlePendingTargetPick(i)) return; if (canTargetWithSelectedCard(i)) setSelection({ selectedTargets: [i] }) }
                                 : (i) => { if (boardPick(i)) return; if (handlePendingTargetPick(i)) return; toggleTarget(i) }
@@ -1727,6 +1776,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                这类团队模式要一眼看全友方三名武将的装备，座位卡上不能省 */
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
                             isCandidate={isBoardCandidate(idx)}
+                            isUnreachable={distanceDimOf(idx)}
                             onSelect={(needTargetPick)
                                 ? (i) => {
                                     if (boardPick(i)) return
@@ -1851,10 +1901,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     </button>
                     {!isSpectator && (
                         <button className="btn-surrender" onClick={() => {
-                            if (window.confirm('返回模式选择？（本局进度不会保留）')) {
-                                exitLocalMatch()
-                                navigate('/')
-                            }
+                            setConfirmRequest({
+                                title: '新开一局',
+                                message: '返回模式选择？（本局进度不会保留）',
+                                confirmLabel: '返回',
+                                onConfirm: () => {
+                                    exitLocalMatch()
+                                    navigate('/')
+                                },
+                            })
                         }}>新开一局</button>
                     )}
                 </div>
@@ -2195,6 +2250,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         {error && (
             <div className="error-toast game-error-toast" onClick={() => setError(null)}>{error}</div>
         )}
+        <ConfirmDialog request={confirmRequest} onCancel={() => setConfirmRequest(null)} />
         <TooltipBubble tooltip={tooltip} />
         </>
     )

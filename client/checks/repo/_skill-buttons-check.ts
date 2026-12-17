@@ -68,7 +68,7 @@ const MUST_HAVE_BUTTON: Array<[string, string]> = [
     ['huangzhong_shan', 'huangzhong_shan_dennan'],  // 登难（黄忠-山）
     ['zhanghe_shan', 'zhanghe_shan_xianzhu'],       // 先著（闪张郃，魏势力形态）
     // 第三批：有过引擎入口、界面上完全没有发起处（只能靠这个按钮）
-    ['xuncan', 'xuncan_zhuoran'],                   // 灼然（荀粲）
+    ['changxi', 'changxi_fance'],                   // 反侧（昌豨）
     ['malun', 'malun_yingying'],                    // 营盈（马伦）
     ['gaoding', 'gaoding_pantan'],                  // 叛探（高定）
     ['caoxing', 'caoxing_liushi'],                  // 流矢（曹性）

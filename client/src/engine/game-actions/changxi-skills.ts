@@ -1,9 +1,9 @@
 /**
- * 技能实现：荀粲（灼然）、刘兰芝（相赴 / 一心）。
+ * 技能实现：昌豨（反侧）、刘兰芝（相赴 / 一心）。
  *
  * 口径说明（原文见 generals.ts，差异处在此标注）：
  *
- * 灼然（荀粲）
+ * 反侧（昌豨）
  *   原文是六组「条件 / 牌名」对。本实现只落地当前牌池能结算的三项，其余两项如实标注不支持：
  *   - ① 若本阶段没有角色使用/获得牌：将你装备区或判定区的一张牌当【洞烛先机】使用；
  *     【无懈可击】需要一个正在结算的锦囊窗口，无法主动使用，暂不提供。
@@ -12,7 +12,7 @@
  *   - ③ 若场上没有武器牌 / 没有与你势力不同的角色：可视为使用【借刀】/【远交近攻】。
  *     没有武器牌时【借刀】没有合法目标，而【远交近攻】不在本作牌表里，这两项暂不提供。
  *   - 「结算后，若上文的所有前半句皆不满足，你交换之」：本实现未落地（交换的双方是哪两组，原文未定义）。
- *   每阶段限一次（zhuoranPhase 记录阶段键）。
+ *   每阶段限一次（fancePhase 记录阶段键）。
  *
  * 相赴（刘兰芝）
  *   - 「与其同时将手牌向对方调整一张」按「手牌多的一方给少的一方一张、相等时互换一张」结算，
@@ -42,11 +42,11 @@ import {
     askChooseTarget, askSkill, indexOfGeneral,
 } from './damage'
 
-export const ZHUORAN = 'xuncan_zhuoran'
+export const FANCE = 'changxi_fance'
 export const XIANGFU = 'liulanzhi_xiangfu'
 export const YIXIN = 'liulanzhi_yixin'
 
-interface XuncanDeps {
+interface ChangxiDeps {
     executeVirtualTrick: (
         state: GameState,
         user: GeneralInstance,
@@ -66,14 +66,14 @@ interface XuncanDeps {
     slashTargetIndices: (state: GameState, general: GeneralInstance) => number[]
 }
 
-let deps: XuncanDeps = {
+let deps: ChangxiDeps = {
     executeVirtualTrick: () => undefined,
     useVirtualSlash: () => ({ error: '技能依赖未初始化' }),
     trickTargetIndices: () => [],
     slashTargetIndices: () => [],
 }
 
-export function initXuncanSkills(d: XuncanDeps): void {
+export function initChangxiSkills(d: ChangxiDeps): void {
     deps = d
 }
 
@@ -83,7 +83,7 @@ const isSlashName = (name: string) => name === BasicCardName.ATTACK
     || name === BasicCardName.ICE_SLASH
 
 // ═════════════════════════════════════════════════════════════
-// 荀粲 · 灼然
+// 昌豨 · 反侧
 // ═════════════════════════════════════════════════════════════
 
 /** 本阶段是否发生过「使用牌 / 获得牌」（WeakMap：随对局对象回收） */
@@ -97,49 +97,49 @@ registerCardGainHook((state: GameState): void => {
     phaseActivity.set(state, { ...(phaseActivity.get(state) ?? {}), gained: currentPhaseKey(state) })
 })
 
-/** 装备区 / 判定区里的一张牌（灼然①的成本） */
+/** 装备区 / 判定区里的一张牌（反侧①的成本） */
 function fieldCardOf(general: GeneralInstance): Card | undefined {
     for (const slot of Object.values(general.equip ?? {})) if (slot) return slot as Card
     return general.judgeZone[0]
 }
 
-const runZhuoran: SkillHandler = (state, general, data) => {
-    if (!hasSkill(general, ZHUORAN)) return { error: '你没有此技能' }
+const runFance: SkillHandler = (state, general, data) => {
+    if (!hasSkill(general, FANCE)) return { error: '你没有此技能' }
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
         return { error: '只能在你的出牌阶段发动' }
     }
     const phaseKey = currentPhaseKey(state)
-    if (general.zhuoranPhase === phaseKey) return { error: '本阶段已发动过【灼然】' }
+    if (general.fancePhase === phaseKey) return { error: '本阶段已发动过【反侧】' }
     const track = phaseActivity.get(state) ?? {}
     const quietPhase = track.used !== phaseKey && track.gained !== phaseKey
     const half = Math.ceil(general.hand.length / 2)
     const options: Array<{ action: string; label: string }> = []
     if (quietPhase && fieldCardOf(general)) {
-        options.push({ action: 'zhuoran_candle', label: '将场上一张牌当【洞烛先机】使用' })
+        options.push({ action: 'fance_candle', label: '将场上一张牌当【洞烛先机】使用' })
     }
     if (general.hp >= general.maxHp && half > 0) {
-        options.push({ action: 'zhuoran_peach', label: `将${half}张手牌当【桃园结义】使用` })
+        options.push({ action: 'fance_peach', label: `将${half}张手牌当【桃园结义】使用` })
     }
     if (general.hand.length === getHandLimit(general) && half > 0) {
-        options.push({ action: 'zhuoran_chuyi', label: `将${half}张手牌当【出其不意】使用` })
+        options.push({ action: 'fance_chuyi', label: `将${half}张手牌当【出其不意】使用` })
     }
-    if (options.length === 0) return { error: '当前没有满足条件的【灼然】用法' }
+    if (options.length === 0) return { error: '当前没有满足条件的【反侧】用法' }
     options.push({ action: 'decline', label: '不发动' })
-    askSkill(state, general, `${ZHUORAN}_use`, '灼然', '选择一项发动【灼然】', { options })
+    askSkill(state, general, `${FANCE}_use`, '反侧', '选择一项发动【反侧】', { options })
     return
 }
 
-registerSkillHandler(ZHUORAN, runZhuoran)
+registerSkillHandler(FANCE, runFance)
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHUORAN}_use`, ((state, general, pending, data) => {
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${FANCE}_use`, ((state, general, pending, data) => {
     const action = String(data.action ?? '')
     state.pendingResponseQueue.shift()
-    if (action === 'decline' || !action.startsWith('zhuoran_')) return
+    if (action === 'decline' || !action.startsWith('fance_')) return
     const phaseKey = currentPhaseKey(state)
-    general.zhuoranPhase = phaseKey
+    general.fancePhase = phaseKey
     const suit = CardSuit.HEART
     const value = 1
-    if (action === 'zhuoran_candle') {
+    if (action === 'fance_candle') {
         const field = fieldCardOf(general)
         if (!field) return
         // 先从装备区 / 判定区移除
@@ -153,7 +153,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHUORAN}_use`, ((s
         const ji = general.judgeZone.findIndex(c => c.id === field.id)
         if (ji >= 0) general.judgeZone.splice(ji, 1)
         state.discard.push(field)
-        addLog(state, `【${getGeneralName(general)}】【灼然】将${cardFullName(field)}当【洞烛先机】使用`)
+        addLog(state, `【${getGeneralName(general)}】【反侧】将${cardFullName(field)}当【洞烛先机】使用`)
         deps.executeVirtualTrick(state, general, TrickCardName.CANDLE, suit, value, [], true)
         return
     }
@@ -163,29 +163,29 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHUORAN}_use`, ((s
         .slice(0, need)
     general.hand = general.hand.filter(c => !paid.includes(c))
     state.discard.push(...paid)
-    if (action === 'zhuoran_peach') {
-        addLog(state, `【${getGeneralName(general)}】【灼然】将${paid.length}张手牌当【桃园结义】使用`)
+    if (action === 'fance_peach') {
+        addLog(state, `【${getGeneralName(general)}】【反侧】将${paid.length}张手牌当【桃园结义】使用`)
         deps.executeVirtualTrick(state, general, TrickCardName.PEACH_GARDEN, suit, value, [], true)
         return
     }
     const cands = deps.trickTargetIndices(state, general, TrickCardName.CHUYI)
     if (cands.length === 0) {
-        addLog(state, `【${getGeneralName(general)}】【灼然】没有【出其不意】的合法目标`)
+        addLog(state, `【${getGeneralName(general)}】【反侧】没有【出其不意】的合法目标`)
         return
     }
-    addLog(state, `【${getGeneralName(general)}】【灼然】将${paid.length}张手牌当【出其不意】使用`)
-    askChooseTarget(state, general, `${ZHUORAN}_target`, '灼然', '选择【出其不意】的目标', cands,
-        { zhuoranSuit: suit, zhuoranValue: value })
+    addLog(state, `【${getGeneralName(general)}】【反侧】将${paid.length}张手牌当【出其不意】使用`)
+    askChooseTarget(state, general, `${FANCE}_target`, '反侧', '选择【出其不意】的目标', cands,
+        { fanceSuit: suit, fanceValue: value })
 }) as ResponseHandler)
 
-registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHUORAN}_target`, ((state, general, pending, data) => {
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${FANCE}_target`, ((state, general, pending, data) => {
     const ctx = pending.context as Record<string, any>
     const cands = (ctx.candidateIndices as number[] | undefined) ?? []
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
-    const suit = (ctx.zhuoranSuit as CardSuit | undefined) ?? CardSuit.HEART
-    const value = (ctx.zhuoranValue as number | undefined) ?? 1
+    const suit = (ctx.fanceSuit as CardSuit | undefined) ?? CardSuit.HEART
+    const value = (ctx.fanceValue as number | undefined) ?? 1
     deps.executeVirtualTrick(state, general, TrickCardName.CHUYI, suit, value, [idx], true)
 }) as ResponseHandler)
 

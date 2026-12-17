@@ -9,7 +9,7 @@ import { cardDisplayName, cardFullName, SUIT_SYMBOL, suitSymbol } from '../card-
 import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import { rememberCards } from '../ai-memory'
-import { discardCardsOf, expAliveIdx, expAttackRange, expEquipCount, hasSkill, indexOfGeneral } from './base'
+import { clanSkillIdOf, discardCardsOf, expAliveIdx, expAttackRange, expEquipCount, hasSkill, indexOfGeneral } from './base'
 import { noteWanshaSpCardUsed } from './jiaxu-sp-skills'
 import { askChooseTarget, askSkill, chainGeneral, drawForGeneral, expDrawTo } from './damage'
 
@@ -91,9 +91,13 @@ export function noteExpansionCardUsed(
     if (!playedByResponse) {
         maybeJiewu(state, general, card, targetIndices)
         // 中流（族王凌 / 族王允）：这次用牌没有消耗同族角色的手牌 → 武将牌上的技能视为未发动过
-        if ((hasSkill(general, 'wangling_zu_zhongliu') || hasSkill(general, 'wangyun_zu_zhongliu'))
+        if (clanSkillIdOf(general, '_zhongliu')
             && !usedFromClanHand) {
             general.skillsUsedThisTurn = []
+            // 中流：本批新宗族技能的自有次数/轮次字段一并视为未发动过
+            general.dianqueTurn = undefined
+            general.shengmoRound = undefined
+            general.kaijiTargetsRound = undefined
             addLog(state, `【${getGeneralName(general)}】【中流】此牌不来自同族角色的手牌，本回合技能视为未发动过`)
         }
     }

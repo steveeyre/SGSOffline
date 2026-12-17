@@ -68,9 +68,9 @@
 | `registerAutoExecute` | `lukai_xuanzhu_settle` | — | `game-actions/skill-wiring.ts` |
 | `registerAutoExecute` | `shefu_resume` | — | `game-actions/skill-wiring.ts` |
 | `registerAutoExecute` | `yangzhong_zu_juetu_resume` | — | `game-actions/skill-wiring.ts` |
+| `registerCardGainHook` | — | — | `game-actions/changxi-skills.ts` |
 | `registerCardGainHook` | — | — | `game-actions/dongbai-skills.ts` |
 | `registerCardGainHook` | — | — | `game-actions/wutugu-skills.ts` |
-| `registerCardGainHook` | — | — | `game-actions/xuncan-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/chengpu-jie-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/feishi-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/sunjun-skills.ts` |
@@ -78,25 +78,32 @@
 | `registerCardLostHook` | — | — | `game-actions/wutugu-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/xunshu-zu-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/zhangni-skills.ts` |
+| `registerCardLostHook` | — | — | `game-actions/zu-zhuge-misc-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/changxi-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/liubian-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/liubiao-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/liuyao-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/liuzan-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/lvdai-zhugeshan-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/wang-yang-zu-skills.ts` ×2 |
 | `registerCardUsedHook` | — | — | `game-actions/wutugu-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/xuhuang-sp-skills.ts` ×2 |
-| `registerCardUsedHook` | — | — | `game-actions/xuncan-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/xunshu-zu-skills.ts` ×2 |
 | `registerCardUsedHook` | — | — | `game-actions/yuanshao-skills.ts` ×3 |
+| `registerCardUsedHook` | — | — | `game-actions/zaozhi-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/zhangyi-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/zhongyan-zu-skills.ts` ×2 |
 | `registerCardUsedHook` | — | — | `game-actions/zhongyao-sp-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/zu-zhuge-misc-skills.ts` ×3 |
 | `registerCardUseInterceptHook` | — | — | `game-actions/ruanji-skills.ts` |
 | `registerCardUseInterceptHook` | — | — | `game-actions/simayi-sp-skills.ts` |
 | `registerCardUseInterceptHook` | — | — | `game-actions/wukuang-skills.ts` |
 | `registerCardUseInterceptHook` | — | — | `game-actions/wuyi-skills.ts` |
 | `registerCardUseInterceptHook` | — | — | `game-actions/yuanshao-skills.ts` ×2 |
 | `registerCardUseInterceptHook` | — | — | `game-actions/yujin-sp-skills.ts` |
+| `registerCardUseInterceptHook` | — | — | `game-actions/zaozhi-skills.ts` ×5 |
 | `registerCardUseInterceptHook` | — | — | `game-actions/zhongyao-sp-skills.ts` |
+| `registerCardUseInterceptHook` | — | — | `game-actions/zu-zhuge-misc-skills.ts` ×2 |
 | `registerDamageAftershock` | `afterDamage` | 5 | `game-actions/chunyuqiong-mou-skills.ts` |
 | `registerDamageAftershock` | `afterDamage` | 7 | `game-actions/chunyuqiong-mou-skills.ts` |
 | `registerDamageAftershock` | `afterDamage` | 10 | `game-actions/zhuji-skills.ts` |
@@ -110,12 +117,15 @@
 | `registerDamageAftershock` | `afterDamageAliveAsk` | 10 | `game-actions/simayi-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveAsk` | 20 | `game-actions/guojia-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveAsk` | 30 | `game-actions/caoxing-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveAsk` | 31 | `game-actions/zu-xun-lu-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveAsk` | 40 | `game-actions/xiahoudun-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveAsk` | 45 | `game-actions/yangyi-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveAsk` | 46 | `game-actions/huangzhong-shan-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveAsk` | 47 | `game-actions/liubei-shan-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveAsk` | 48 | `game-actions/zu-zhuge-misc-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveAsk` | 50 | `game-actions/caoren-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveAsk` | 53 | `game-actions/zhangliao-shan-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAliveAsk` | 61 | `game-actions/zu-xun-lu-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveCard` | 10 | `game-actions/zhanghe-shan-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveCard` | 20 | `game-actions/lvbu-jie-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveCard` | 30 | `game-actions/caoying-skills.ts` |
@@ -137,6 +147,7 @@
 | `registerDamageAftershock` | `afterDamageAliveTail` | 45 | `game-actions/sunjun-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAliveTail` | 50 | `game-actions/zumao-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAny` | 10 | `game-actions/caoren-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAny` | 25 | `game-actions/zu-xun-lu-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAny` | 60 | `game-actions/lvbu-shen-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAny` | 65 | `game-actions/wangyun-zu-skills.ts` |
 | `registerDamageAftershock` | `afterDamageBoth` | 10 | `game-actions/fazheng-skills.ts` |
@@ -159,6 +170,7 @@
 | `registerDamageAftershock` | `afterDamageSettled` | 50 | `game-actions/litong-skills.ts` |
 | `registerDamageAftershock` | `afterDamageSettled` | 60 | `game-actions/weiyan-skills.ts` |
 | `registerDamageAftershock` | `afterDamageSettled` | 70 | `game-actions/chengong-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 880 | `game-actions/zaozhi-skills.ts` |
 | `registerDamageAftershock` | `afterDamageSettled` | 9000 | `game-actions/wutugu-skills.ts` |
 | `registerDamageAftershock` | `afterDamageSettled` | 9100 | `game-actions/zhongyan-zu-skills.ts` |
 | `registerDamageAftershock` | `afterHp` | 10 | `game-actions/caomao-sp-skills.ts` |
@@ -180,6 +192,7 @@
 | `registerDamageHook` | — | — | `game-actions/yuanshao-skills.ts` |
 | `registerDamageHook` | — | — | `game-actions/zhangyi-skills.ts` |
 | `registerDamageHook` | — | — | `game-actions/zhongyan-zu-skills.ts` |
+| `registerDamageHook` | — | — | `game-actions/zu-zhuge-misc-skills.ts` |
 | `registerDamageInterceptHook` | — | — | `game-actions/jianggan-sp-skills.ts` |
 | `registerDamageInterceptHook` | — | — | `game-actions/liubei-shan-skills.ts` |
 | `registerDamageInterceptHook` | — | — | `game-actions/liuzhang-mou-skills.ts` |
@@ -198,6 +211,7 @@
 | `registerDamagePreHook` | `convert` | 10 | `game-actions/shenpei-skills.ts` |
 | `registerDamagePreHook` | `jinjian` | 10 | `game-actions/luotong-skills.ts` |
 | `registerDamagePreHook` | `yihe` | 10 | `game-actions/xunyu-sp-skills.ts` |
+| `registerDamagePreHook` | `yihe` | 20 | `game-actions/lvdai-zhugeshan-skills.ts` |
 | `registerDamagePreventHook` | — | — | `game-actions/luji-skills.ts` |
 | `registerDamagePreventHook` | `biejun` | 10 | `game-actions/sunquan-zhi-skills.ts` |
 | `registerDamagePreventHook` | `huaiyu` | 10 | `game-actions/luji-skills.ts` |
@@ -242,6 +256,7 @@
 | `registerDyingAskHook` | — | 10 | `game-actions/xiahourong-skills.ts` |
 | `registerDyingEntryHook` | — | 10 | `game-actions/xunyu-sp-skills.ts` |
 | `registerDyingEntryHook` | — | 20 | `game-actions/xuncai-zu-skills.ts` |
+| `registerDyingEntryHook` | — | 26 | `game-actions/lvdai-zhugeshan-skills.ts` |
 | `registerDyingQueueHook` | — | 10 | `game-actions/pangtong-skills.ts` |
 | `registerDyingQueueHook` | — | 20 | `game-actions/chunyuqiong-mou-skills.ts` |
 | `registerDyingQueueHook` | — | 25 | `game-actions/yanghuiyu-hongyi-skills.ts` |
@@ -257,6 +272,9 @@
 | `registerDyingTailHook` | — | 10 | `game-actions/guojia-mou-skills.ts` |
 | `registerDyingWanshaResolver` | — | 10 | `game-actions/jiaxu-skills.ts` |
 | `registerEquipLossVetoHook` | — | — | `game-actions/huangyueying-skills.ts` |
+| `registerGeneralTriggerHook` | — | — | `game-actions/lvdai-zhugeshan-skills.ts` |
+| `registerGeneralTriggerHook` | — | — | `game-actions/wang-yang-zu-skills.ts` |
+| `registerGeneralTriggerHook` | — | — | `game-actions/zu-zhuge-misc-skills.ts` |
 | `registerGiveCardsHook` | — | — | `game-actions/wutugu-skills.ts` ×2 |
 | `registerHandCardGate` | `guqu` | — | `game-actions/zhugeliang-sp-skills.ts` |
 | `registerHandCardGate` | `xiace` | — | `game-actions/chengong-sp-skills.ts` |
@@ -265,6 +283,7 @@
 | `registerHealHook` | — | — | `game-actions/simalang-skills.ts` |
 | `registerHealHook` | — | — | `game-actions/zhongyan-zu-skills.ts` |
 | `registerHealHook` | — | — | `game-actions/zhoufei-kongsheng.ts` |
+| `registerHealHook` | — | — | `game-actions/zu-xun-lu-skills.ts` |
 | `registerHealPreHook` | — | — | `game-actions/yuanshao-skills.ts` |
 | `registerHongyiOwnerLookup` | — | — | `game-actions/yanghuiyu-hongyi-skills.ts` |
 | `registerHpChangeHook` | — | — | `game-actions/feishi-skills.ts` |
@@ -278,6 +297,8 @@
 | `registerLegalTargetGuard` | `trickTarget` | — | `game-actions/liuba-skills.ts` |
 | `registerLostSkillCleanup` | — | — | `game-actions/yanghuiyu-hongyi-skills.ts` |
 | `registerMingdingResolver` | — | — | `game-actions/zhangyu-skills.ts` |
+| `registerPhaseEndHook` | — | — | `game-actions/zu-xun-lu-skills.ts` |
+| `registerPhaseEndHook` | — | — | `game-actions/zu-zhuge-misc-skills.ts` |
 | `registerQuanfengLossHook` | — | 10 | `game-actions/yanghuiyu-skills.ts` |
 | `registerRangeFreeHook` | — | — | `game-actions/huangyueying-skills.ts` |
 | `registerResponseTables` | — | — | `game-actions/index.ts` |

@@ -1,3 +1,4 @@
+import { extraJudgeSuit, noteJudgeFinishedHooks } from './game-actions/judge-extra-hooks'
 /**
  * 判定阶段：发起判定、延时锦囊逐个结算、改判介入者挑选与判定结果分支。
  *
@@ -195,6 +196,7 @@ export function processNextJudge(
         passedPlayerIds: [],
         startedAt: Date.now(),
         anyoneHasNegate: hasNegate,
+        negateCount: 0,
         delayedTrickJudgeContext: {
             judgingGeneralIndex: gIdx,
             delayedTrickCardId: card.id,
@@ -334,7 +336,8 @@ export function resolveJudge(
     skipDraw: boolean,
 ): { skipAction: boolean; skipDraw: boolean } {
     // 红颜（小乔/界小乔）：判定牌在判定过程中算判定者的牌，♠ 视为 ♥ 后再判读结果
-    const judgeSuit = hongyanSuit(general, judgeCard.suit)
+    const judgeSuit = extraJudgeSuit(state, general, judgeCard) ?? hongyanSuit(general, judgeCard.suit)
+    noteJudgeFinishedHooks(state, general)
     const isHeart = judgeSuit === CardSuit.HEART
     const isClub = judgeSuit === CardSuit.CLUB
     const name = getGeneralName(general)
@@ -393,11 +396,12 @@ export function hasBlackCard(g: GeneralInstance): boolean {
     return g.hand.some(isBlackCard) || Object.values(g.equip).some((c) => !!c && isBlackCard(c))
 }
 
-export function judgeInterveneSkillName(g: GeneralInstance): '鬼才' | '缓释' | '鬼道' {
+export function judgeInterveneSkillName(g: GeneralInstance): '鬼才' | '缓释' | '鬼道' | '神品' {
     if (hasSkillById(g, 'simayi_guicai') || hasSkillById(g, 'simayi_jing_guicai')
         || hasSkillById(g, 'simayi_shen_guicai')) return '鬼才'
     if (hasSkillById(g, 'zhangjiao_guidao') || hasSkillById(g, 'zhangjiao_jie_guidao')) return '鬼道'
     if (hasSkillById(g, 'zhugejin_huanshi')) return '缓释'
+    if (hasSkillById(g, 'weiguan_shenpin')) return '神品'
     return '鬼道'
 }
 
@@ -424,6 +428,8 @@ export function findJudgeIntervenor(state: GameState, judgingGeneral: GeneralIns
         if ((hasSkillById(g, 'zhangjiao_guidao') || hasSkillById(g, 'zhangjiao_jie_guidao')) && hasBlackCard(g)) return g
         // 缓释：可以改任何角色的判定，手牌或装备区均可
         if (hasSkillById(g, 'zhugejin_huanshi')) return g
+        // 神品（卫瓘）：打出一张与判定牌颜色不同的手牌代替之
+        if (hasSkillById(g, 'weiguan_shenpin') && g.hand.length > 0) return g
     }
     return null
 }

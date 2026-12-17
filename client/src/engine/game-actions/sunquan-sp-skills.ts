@@ -7,7 +7,7 @@
  *   「出牌阶段各限一次，你可以将手牌数弃或摸至本回合弃牌堆牌数」：
  *   - 目标数 N = 本回合进入弃牌堆的牌数（`discardTurn === state.turnSerial`）。
  *   - 「弃」与「摸」各限一次：spZhihengPhase 记阶段键，spZhihengDown / spZhihengUp 各记一次。
- *   - 弃牌由引擎代选价值最低的若干张（与灼然等主动技同一口径），摸牌走 drawForGeneral。
+ *   - 弃牌由引擎代选价值最低的若干张（与反侧等主动技同一口径），摸牌走 drawForGeneral。
  *
  * 克己（SP吕蒙）
  *   「弃牌阶段，若本回合未使用过【杀】，你可以弃置 1 张牌，将此阶段改为摸牌阶段」：

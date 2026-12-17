@@ -670,6 +670,7 @@ export function respondJudgeIntervene(
         const isJieGuidao = !isHuanshi && hasSkill(targetGeneral, 'zhangjiao_jie_guidao')
         const isGuidao = !isHuanshi && !isJieGuidao && hasSkill(targetGeneral, 'zhangjiao_guidao')
         const isJieGuicai = !isHuanshi && !isGuidao && !isJieGuidao && hasSkill(targetGeneral, 'simayi_jing_guicai')
+        const isShenpin = !isHuanshi && !isGuidao && !isJieGuidao && !isJieGuicai && hasSkill(targetGeneral, 'weiguan_shenpin')
         let replacementCard: Card
         if (isHuanshi) {
             if (!huanshiOwner.alive) return
@@ -688,6 +689,20 @@ export function respondJudgeIntervene(
             const result = removeCardFromHandOrEquip(state, targetGeneral, data.cardId)
             if ('error' in result) return result
             replacementCard = result
+        } else if (isShenpin) {
+            const ci = targetGeneral.hand.findIndex(c => c.id === data.cardId)
+            if (ci === -1) return { error: '神品只能打出手牌' }
+            const picked = targetGeneral.hand[ci]
+            const curJudge = (ctx.judgeCard as Card | undefined)
+                ?? state.discard.find(c => c.id === ctx.judgeCardId)
+            if (curJudge && curJudge.suit !== CardSuit.NONE && picked.suit !== CardSuit.NONE) {
+                const aRed = curJudge.suit === CardSuit.HEART || curJudge.suit === CardSuit.DIAMOND
+                const bRed = picked.suit === CardSuit.HEART || picked.suit === CardSuit.DIAMOND
+                if (aRed === bRed) return { error: '神品须打出一张与判定牌颜色不同的牌' }
+            }
+            targetGeneral.hand.splice(ci, 1)
+            state.discard.push(picked)
+            replacementCard = picked
         } else {
             // 鬼才：只能用手牌
             const cardIdx = targetGeneral.hand.findIndex(c => c.id === data.cardId)

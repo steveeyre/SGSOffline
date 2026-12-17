@@ -313,6 +313,14 @@ export function usePlayFx({
             fxHandled.current = false
             return
         }
+        // 拼点亮牌对比：日志形如「【A】与【B】拼点：7 vs 9，赢」「【技能】公开拼点：A（7）对【B】（9），A赢」，
+        // 没有结构化动效，直接在正中宣一句，双方点数与胜负不必翻日志
+        const pinAt = latest.text.indexOf('拼点：')
+        if (pinAt >= 0 && latest.text.startsWith('【')) {
+            setPlayBanner({ name: `拼点 ${latest.text.slice(pinAt + 3)}`, key: Date.now() })
+            sfx('play')
+            return
+        }
         // 日志只负责补充结构化动效；语义信息由写入边界生成的 meta 提供
         const meta = latest.meta
         if (!meta) return

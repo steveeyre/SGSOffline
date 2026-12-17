@@ -15,6 +15,7 @@ import {
     TrickCardName, TrickType, TurnPhase,
 } from 'sgsoffline-shared'
 import { getActiveGeneral, getAttackRange, isSlashLikeCard } from './game-state'
+import { qiaomengBlocksCard } from './game-actions/qiaomeng-predicates'
 import { isBlackCard } from './card-utils'
 import { currentPhaseKey, expansionCardUseBlocked, hasSkill, hasWeimu, slashIgnoresQuota, slashQuota, wineUsableThisTurn, xianzhenNoLimit } from './game-actions/base'
 import { handCardGateReason, slashConversionFor } from './game-actions/legal-gates'
@@ -118,6 +119,8 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
     // 狭策（SP陈宫）：本阶段只能使用一张手牌（与 handleUseCardImpl 共用同一份判据）
     const xiaceBlocked = handCardGateReason('xiace', state, active, card)
     if (xiaceBlocked) return xiaceBlocked
+    const qiaomengBlocked = qiaomengBlocksCard(state, active, card)
+    if (qiaomengBlocked) return qiaomengBlocked
     if (active.mumuNoSlashPhase && isSlashLikeCard(card)) return '【穆穆】：本阶段不能使用【杀】'
     // 惴恐（界伏皇后）/ 龙临（闪赵云）：本回合（阶段）只能指定自己，群体锦囊引擎也会整张拒绝
     const onlySelf = (active.useOnlySelfTurn !== undefined && active.useOnlySelfTurn === state.turnSerial)

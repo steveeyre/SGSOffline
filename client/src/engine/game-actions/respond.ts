@@ -1,3 +1,4 @@
+import { chizhangBlocks } from './legal-gates'
 /**
  * 响应链：对杀的闪响应、无懈可击窗口、技能选目标与选牌询问的受理。
  * 依赖 card-play / skill-core 与引擎下层模块，不反向引用 index.ts。
@@ -1308,6 +1309,10 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
         const playedXiahui = targetGeneral.hand.find((c) => c.id === data.cardId);
         if (playedXiahui && xiahuiLocksCard(targetGeneral, playedXiahui)) {
             return { error: "【黠慧】：体力值减少前不能使用或打出此牌" };
+        }
+        // 鸱张（黄祖）：其他角色不能使用或打出与弃置牌颜色相同的牌响应此牌
+        if (playedXiahui && chizhangBlocks(state, pending, targetGeneral, playedXiahui)) {
+            return { error: '【鸱张】：不能使用或打出该颜色的牌响应此牌' };
         }
     }
     // 技能响应：按（响应类型 + skillId）精确路由，未注册的技能交给下面的通用分支

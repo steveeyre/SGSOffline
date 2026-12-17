@@ -825,6 +825,7 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
         quota = enhancedCrossbow ? Math.max(0, general.maxHp) : unlimitedCap
     }
     return quota + (general.dufengBonus ?? 0) + (general.extraSlashCount ?? 0)
+        + (general.huojunBonus ?? 0)
         + (general.qimouSlashBonus ?? 0)
         + (zhanshenEffect(general, 4) ? 1 : 0)
         + (general.slashLimitDelta ?? 0)
@@ -971,6 +972,19 @@ export function clanOf(general: GeneralInstance): string {
 export function sameClan(a: GeneralInstance, b: GeneralInstance): boolean {
     const clan = clanOf(a)
     return clan.length > 0 && clan === clanOf(b)
+}
+
+/** 按后缀找角色拥有的技能 id（宗族技在不同武将上共用同一后缀，如 _daojie/_quhuo/_zelie/_zhongliu） */
+export function clanSkillIdOf(general: GeneralInstance, suffix: string): string | undefined {
+    const def = getGeneralById(general.generalId)
+    const ids = new Set<string>([
+        ...(def?.skills.map(s => s.id) ?? []),
+        ...((general.acquiredSkills ?? []) as string[]),
+    ])
+    for (const id of ids) {
+        if (id.endsWith(suffix) && hasSkill(general, id)) return id
+    }
+    return undefined
 }
 
 // 族陆郁生 / 族陆景 / 族陆康

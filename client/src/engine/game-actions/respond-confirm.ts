@@ -811,6 +811,45 @@ function respondPeachSaveAskInner(
         return
     }
 
+    // ── 剩墨（族王明山）：需要使用基本牌时，从本回合弃牌堆获得一张牌，视为使用一张未以此法使用过的基本牌（此处取【桃】）
+    if (action === 'shengmo' && data.cardId) {
+        if (!hasSkill(targetGeneral, 'wangmingshan_zu_shengmo')) return { error: '你没有【剩墨】' }
+        const smRound = state.roundSerial ?? 0
+        if (targetGeneral.shengmoRound === smRound) return { error: '本轮已发动过【剩墨】' }
+        const di = state.discard.findIndex(c => c.id === data.cardId && c.discardTurn === state.turnSerial)
+        if (di < 0) return { error: '【剩墨】：只能选择本回合弃牌堆中的牌' }
+        const smCard = state.discard[di]
+        if ((targetGeneral.shengmoUsedPoints ?? []).includes(smCard.value)) return { error: '【剩墨】：不能选择此前以此法选择过的点数' }
+        if ((targetGeneral.shengmoUsedBasics ?? []).includes(String(BasicCardName.PEACH))) return { error: '【剩墨】：以此法未使用过的基本牌中没有【桃】' }
+        const smVals = state.discard.filter(c => c.discardTurn === state.turnSerial).map(c => c.value)
+        const smMax = Math.max(...smVals)
+        const smMin = Math.min(...smVals)
+        targetGeneral.shengmoRound = smRound
+        state.discard.splice(di, 1)
+        targetGeneral.hand.push(smCard)
+        targetGeneral.shengmoUsedPoints = [...(targetGeneral.shengmoUsedPoints ?? []), smCard.value]
+        addLog(state, `【${getGeneralName(targetGeneral)}】【剩墨】获得${cardFullName(smCard)}`)
+        if (smCard.value <= smMin || smCard.value >= smMax) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】【剩墨】此牌点数在弃牌堆中为最大或最小，不视为使用基本牌`)
+            return
+        }
+        if (maybeSimayiWanshaCancel(state, targetGeneral, dyingGeneral, pending, {
+            key: 'shengmo:' + smCard.id, resumeAction: 'shengmo', resumeCardId: smCard.id,
+            realCard: false, skillLabel: '剩墨',
+        })) return
+        targetGeneral.shengmoUsedBasics = [...(targetGeneral.shengmoUsedBasics ?? []), String(BasicCardName.PEACH)]
+        markBasicUsed(targetGeneral, BasicCardName.PEACH)
+        recoverHp(state, dyingGeneral, 1); if (dyingGeneral.hp > 0) triggerJuejing(state, dyingGeneral, 'leave')
+        addLog(state, `【${getGeneralName(targetGeneral)}】【剩墨】视为使用【桃】，【${getGeneralName(dyingGeneral)}】回复至 ${dyingGeneral.hp}/${dyingGeneral.maxHp}`)
+        if (dyingGeneral.hp > 0) {
+            state.pendingResponseQueue.shift()
+            if (ctx.dyingFromDamage !== false) triggerDamagePassiveSkills(state, attacker, dyingGeneral, ctx.damageCardId, ctx.damageAmount ?? 1, ctx.damageFlippedAt)
+        } else {
+            ctx.neededHp = 1 - dyingGeneral.hp
+        }
+        return
+    }
+
     if (action === 'peach' && data.cardId) {
         // 使用桃
         const cardIdx = targetGeneral.hand.findIndex(c => c.id === data.cardId)

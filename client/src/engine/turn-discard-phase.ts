@@ -1,3 +1,4 @@
+import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
 /**
  * 弃牌阶段：进入/跳过判断、弃牌结算、弃牌后的收尾与续接。
  *
@@ -840,6 +841,7 @@ export function finishDiscardPhaseTail(state: GameState): void {
     if (state.pendingResponseQueue.length > 0) return
     // 说盟（孙乾）/ 偏宠（闪郭照）：弃牌阶段结束的检查点
     if (maybePianchongPhaseEnd(state, 'discard') || maybeShuomengPhaseEnd(state, 'discard')) return
+    runPhaseEndHooks(state)
     // 溃诛（界孙亮）：本阶段有牌不因使用进入弃牌堆时询问
     if (maybeKuizhuPhaseEnd(state, general)) return
     // 叛侵（SP孟获）：弃牌阶段结束时，可将本阶段弃置的牌当【南蛮入侵】使用

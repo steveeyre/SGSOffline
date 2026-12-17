@@ -5,6 +5,7 @@
  * 方向：本模块 → turn-action-phase / turn-discard-phase /
  * turn-judge-phase，回合收尾与 4 个结算原语由 initTurnPhaseFlow 注入。
  */
+import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
 import {
     Card,
     EQUIP_SLOT_ORDER,
@@ -71,6 +72,7 @@ export function finishJudgePhaseAndContinue(
     if (state.pendingResponseQueue.length === 0
         && (maybePianchongPhaseEnd(state, 'judge', { skipAction, skipDraw })
             || maybeShuomengPhaseEnd(state, 'judge', { skipAction, skipDraw }))) return
+    runPhaseEndHooks(state)
     // 溃诛（界孙亮）：判定阶段结束时
     if (state.pendingResponseQueue.length === 0 && maybeKuizhuPhaseEnd(state, general)) return
     const name = getGeneralName(general)
@@ -415,6 +417,7 @@ export function finishDrawPhaseTail(
     if (state.pendingResponseQueue.length === 0
         && (maybePianchongPhaseEnd(state, 'draw', { skipAction })
             || maybeShuomengPhaseEnd(state, 'draw', { skipAction }))) return
+    runPhaseEndHooks(state)
     // 溃诛（界孙亮）：摸牌阶段结束时
     if (state.pendingResponseQueue.length === 0 && maybeKuizhuPhaseEnd(state, general)) return
     // 独断（谋鲁肃）：摸牌阶段结束，按阶段计划决定下一步

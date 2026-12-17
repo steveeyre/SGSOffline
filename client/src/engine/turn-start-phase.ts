@@ -28,6 +28,7 @@ import { expireLingrenSkills } from './game-actions/caoying-skills'
 import { clearHongyiMarksOf } from './game-actions/yanghuiyu-hongyi-skills'
 import { maybeWangyuanjiShiyuTurnStart, maybeWangyuanjiShuaijian } from './game-actions/wangyuanji-skills'
 import { maybeZongshiTurnStart } from './game-actions/liubiao-skills'
+import { maybeXunshuangBanjiPrep } from './game-actions/zu-xun-lu-skills'
 import { maybeZhenjunPrepare } from './game-actions/yujin-jie-skills'
 import { maybeBeizhuSwap } from './game-actions/sunjun-skills'
 import { maybeShensuExtraTurnStart } from './game-actions/xiahouyuan-sp-skills'
@@ -758,6 +759,8 @@ export function runTurnStart(state: GameState): void {
     }
 
     // ── 准备阶段被动
+    // 佯疾（族荀爽）：准备阶段可使用一张牌
+    maybeXunshuangBanjiPrep(state, general)
 
     // 纵横（SP蒋干）：准备阶段观看两名其他角色的手牌并拆牌
     maybeJiangganSpZongheng(state, general)

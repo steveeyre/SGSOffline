@@ -29,7 +29,7 @@ import { guessHand } from './ai-memory'
 import { kingdomOf } from './game-actions/base'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 import { pickBanghuaiChoice, pickDanshouChoice } from './general-playbook'
-import { zhuoranScores } from './ai-quote-rules'
+import { fanceScores } from './ai-quote-rules'
 import { damageBackfire } from './ai-synergy'
 import { beginDecision, endDecision } from './ai-audit'
 import type { CandidateRecord } from './ai-audit'
@@ -922,7 +922,8 @@ function pickSkillOptionRaw(
     }
     // 蹈节（族荀攸 / 族荀采 / 族荀谌）：高血线先崩血保住【蹈节】；1-2 血时优先失去【蹈节】，避免丢掉主技能
     if (skillId === 'xunyou_zu_daojie' || skillId === 'xuncai_zu_daojie' || skillId === 'xunchen_zu_daojie'
-        || skillId === 'xunshi_zu_daojie' || skillId === 'xunshu_zu_daojie' || skillId === 'xunguan_zu_daojie') {
+        || skillId === 'xunshi_zu_daojie' || skillId === 'xunshu_zu_daojie' || skillId === 'xunguan_zu_daojie'
+        || skillId === 'xunshuang_zu_daojie' || skillId === 'xuncan_zu_daojie') {
         if (self && self.hp <= 2 && has('loseSkill')) return 'loseSkill'
         if (has('loseHp')) return 'loseHp'
         return safeSkillFallback(options)
@@ -1795,8 +1796,8 @@ function pickSkillOptionRaw(
             if (sjBestAction && sjBestScore > 0) return sjBestAction
             return safeSkillFallback(options)
         }
-        case 'xuncan_zhuoran_use': {
-            // 灼然：三项里挑一项，评分与报价共用 ai-quote-rules 的同一套公式，
+        case 'changxi_fance_use': {
+            // 反侧：三项里挑一项，评分与报价共用 ai-quote-rules 的同一套公式，
             // 两边一旦不同就会出现「报价 → 放弃」的空转（引擎仍算一次成功动作）。
             // 用响应者本人（self），不能按 playerId 找：一名玩家操控三名武将，playerId 相同，
             // find 会拿到同队第一名武将的体力/手牌 → 报价说能用、面板却放弃，出牌阶段空转（seed 6180）。
@@ -1805,11 +1806,11 @@ function pickSkillOptionRaw(
             const zrWounded = state.generals
                 .filter((g) => g.alive && !isEnemy(state, g, playerId) && g.hp < g.maxHp).length
             const zrFoes = state.generals.filter((g) => g.alive && isEnemy(state, g, playerId))
-            const { peach, chuyi } = zhuoranScores(zrSelf, zrWounded, zrFoes, getHandLimit(zrSelf))
-            if (has('zhuoran_peach') && peach > 0) return 'zhuoran_peach'
-            if (has('zhuoran_chuyi') && chuyi > 0) return 'zhuoran_chuyi'
+            const { peach, chuyi } = fanceScores(zrSelf, zrWounded, zrFoes, getHandLimit(zrSelf))
+            if (has('fance_peach') && peach > 0) return 'fance_peach'
+            if (has('fance_chuyi') && chuyi > 0) return 'fance_chuyi'
             // 洞烛先机只吃场上一张牌（判定区废牌优先），报价没算它，面板给了就发
-            if (has('zhuoran_candle')) return 'zhuoran_candle'
+            if (has('fance_candle')) return 'fance_candle'
             return safeSkillFallback(options)
         }
         case 'zhangyi_murui': {

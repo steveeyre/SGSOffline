@@ -119,9 +119,17 @@ import { maybeLiuzhangMouJutuEnd } from './game-actions/liuzhang-mou-skills'
 import { maybeYangfengMouXieshi } from './game-actions/yangfeng-mou-skills'
 import { maybeGuoyiEnd } from './game-actions/luoxian-sp-skills'
 import { maybeGuanpingSpLongyinEnd } from './game-actions/guanping-sp-skills'
+import { maybeYangciJiandzhiEnd, maybeYangbiaoYichiEnd } from './game-actions/wang-yang-zu-skills'
+import { maybeXunshuangQingliAll } from './game-actions/zu-xun-lu-skills'
+import { maybePhaseEndBatchSkills } from './game-actions/zu-zhuge-misc-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
+    // 谏直（族杨赐）/ 义叱（族杨彪）：结束阶段
+    maybeYangciJiandzhiEnd(state, general)
+    maybeYangbiaoYichiEnd(state, general)
+    // 清励（族荀爽）：每回合结束时将手牌摸至已损失体力值（至多 5）
+    maybeXunshuangQingliAll(state)
     // 龙吟（SP关平）：本回合的摸牌欠账在此结算（红色【杀】当事人 / 弃同色牌的使用者）
     maybeGuanpingSpLongyinEnd(state)
     // 据土②（谋刘璋）：每回合结束时，本回合未受伤且手牌≤体力则摸两张

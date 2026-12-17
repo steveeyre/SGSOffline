@@ -86,7 +86,10 @@ export function respondDodgeOrAoe(
         payload.action = 'eight_trigrams'
         return
     }
-    const cardId = pickDodge(state, targetIndex, fendiLimited)
+    const chizhangSourceCardId = pending.type === ResponseType.DODGE
+        ? (ctx.attackCard as Card | undefined)?.id
+        : (ctx.sourceCardId as string | undefined)
+    const cardId = pickDodge(state, targetIndex, fendiLimited, chizhangSourceCardId)
     // 留闪：之后大概率吃到酒杀等更痛的一刀时，宁可硬吃这一下
     const hold = cardId && pending.type === ResponseType.DODGE
         ? dodgeHoldValue(state, playerId, targetIndex, ctx.attackerGeneralIndex ?? -1)

@@ -134,7 +134,7 @@ import { xiahuiLocksCard } from './game-actions/legal-gates'
 import { mingfaAvailable } from './game-actions/caozhen-skills'
 import { equipCardValue, isSlash, isDodge, isPeach, DAMAGE_TRICK_NAMES, KILL_OFFER_KEYS, KILL_WINDOW_BOOST, isDamageCardLike, isEnemy, myGenerals, slotAlreadyMatches, isDelayedTrickInJudgeZone, equippedCards, surplusCardIds, junkCardIds, medianOf, skillAction, aiAct, enterPlayKeepContext, deepEatPeach } from './local-ai'
 import { peachExposure, peachKeepByRule, survivalWorth } from './ai-peach-keep'
-import { xiangfuItemOf, xiangfuItemWanted, zhuoranQuoteScore } from './ai-quote-rules'
+import { xiangfuItemOf, xiangfuItemWanted, fanceQuoteScore } from './ai-quote-rules'
 
 export type PlayOption = {
     key: string
@@ -2450,15 +2450,15 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 () => useSkill('xunshu_zu_shenjun'), skillAction('xunshu_zu_shenjun'))
         }
     }
-    // 灼然（荀粲）：本阶段限一次。只报算下来确定为正收益的两种用法——
+    // 反侧（昌豨）：本阶段限一次。只报算下来确定为正收益的两种用法——
     // 体力满且队友带伤时换【桃园结义】；手牌堆到上限时换【出其不意】打 1 点伤害。
     // 报价与 ai-skill-option 的评分必须同一口径，否则「报价 → 选项放弃」会把回合卡死。
-    if (knowsSkill(active, 'xuncan_zhuoran') && active.zhuoranPhase !== currentPhaseKey(state)) {
+    if (knowsSkill(active, 'changxi_fance') && active.fancePhase !== currentPhaseKey(state)) {
         const zrWounded = alliesButSelf.filter(({ g }) => g.hp < g.maxHp).length
             + (active.hp < active.maxHp ? 1 : 0)
-        if (zhuoranQuoteScore(active, zrWounded, enemies.map(({ g }) => g), getHandLimit(active)) > 0) {
-            offer('skill:xuncan_zhuoran', 50, ['value'],
-                () => useSkill('xuncan_zhuoran'), skillAction('xuncan_zhuoran'))
+        if (fanceQuoteScore(active, zrWounded, enemies.map(({ g }) => g), getHandLimit(active)) > 0) {
+            offer('skill:changxi_fance', 50, ['value'],
+                () => useSkill('changxi_fance'), skillAction('changxi_fance'))
         }
     }
     // 相赴（刘兰芝）：每轮四项各限一次，和一名男性角色调整一张手牌换一张基本牌。

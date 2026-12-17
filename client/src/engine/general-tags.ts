@@ -439,7 +439,7 @@ export const GENERAL_TAGS: Readonly<Record<string, TagVector>> = {
     zhangzhi: [6, 4, 2, 2, 3, 1, 7, 4, 6, 4], // 张芝
     xunshu_zu: [2, 4, 1, 2, 3, 0, 7, 4, 6, 3], // 族荀淑
     xunguan_zu: [2, 3, 5, 1, 4, 1, 7, 3, 6, 3], // 族荀灌
-    xuncan: [0, 5, 1, 4, 2, 0, 7, 6, 5, 4], // 荀粲
+    changxi: [0, 5, 1, 4, 2, 0, 7, 6, 5, 4], // 昌豨
     liulanzhi: [2, 6, 2, 3, 2, 0, 6, 7, 5, 4], // 刘兰芝
     yuanshao: [4, 2, 3, 1, 3, 0, 7, 4, 7, 3], // 袁绍
     gongsunzan: [2, 1, 5, 0, 2, 0, 7, 0, 5, 3], // 公孙瓒

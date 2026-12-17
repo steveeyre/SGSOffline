@@ -8,7 +8,8 @@
  *
  * 判据按 id 注册、按 id 取用：调用点位置保持原样，多条件同时成立时的报错优先级不变。
  */
-import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
+import { CardSuit, type Card, type GameState, type GeneralInstance } from 'sgsoffline-shared'
+import { pendingCtx } from '../pending-context'
 
 /** 手牌封锁判据的稳定 id（裸字符串契约，新增一处要同时补 legal-actions 的调用点） */
 export type HandCardGateId = 'yujin' | 'xiace' | 'guqu'
@@ -80,4 +81,24 @@ export function slashConversionFor(general: GeneralInstance, card: Card): Card |
         if (conversion.matches(general, card)) return conversion.convert(card)
     }
     return undefined
+}
+
+
+/** 鸱张（黄祖）：responder 能否以 played 响应牌（源牌 id 为 cardKey） */
+export function chizhangBlocksCard(state: GameState, cardKey: string | undefined, responder: GeneralInstance, played: Card): boolean {
+    const ban = state.chizhangBan
+    if (!ban || !cardKey || ban.cardId !== cardKey) return false
+    if (ban.turn !== state.turnSerial) return false
+    if (state.generals[ban.userIndex] === responder) return false
+    const color = played.suit === CardSuit.HEART || played.suit === CardSuit.DIAMOND ? 'red' : 'black'
+    return ban.colors.includes(color)
+}
+
+/** 鸱张（黄祖）：按待响应上下文推断源牌并判断颜色封锁 */
+export function chizhangBlocks(state: GameState, pending: unknown, responder: GeneralInstance, played: Card): boolean {
+    const ctx = pendingCtx(pending as never) as unknown as Record<string, unknown>
+    const attackCard = ctx.attackCard as { id?: string } | undefined
+    const keys = [ctx.sourceCardId, ctx.attackCardId, ctx.duelCardId, ctx.cardId, attackCard?.id]
+        .filter((x): x is string => typeof x === 'string')
+    return keys.some(k => chizhangBlocksCard(state, k, responder, played))
 }

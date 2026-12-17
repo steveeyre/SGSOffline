@@ -1852,6 +1852,22 @@ console.log('[嘲讽向量]')
     check('对照：对不上标记时不显示别人的展示牌',
         pickDodge(s, 0, fendiDodgeLimit(s, 0, 'fd-atk2')) === 'fd-hidden2')
 }
+{
+    // 鸱张（黄祖）：候选层必须与结算层同口径，不能把被同色封锁的【闪】报成可出
+    const s = build(['caocao', 'sunquan', 'huatuo'], ['huangzu', 'zhenji', 'guojia'], 4325)
+    const victim = s.generals[0]
+    s.turnSerial = 9
+    victim.hand = [
+        card('cz-red-dodge', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('cz-black-dodge', BasicCardName.DODGE, CardSuit.SPADE, 8),
+    ]
+    s.chizhangBan = { cardId: 'cz-ai-atk', userIndex: 3, colors: ['red'], turn: 9 }
+    check('鸱张：pickDodge 跳过同色【闪】，改出黑【闪】',
+        pickDodge(s, 0, undefined, 'cz-ai-atk') === 'cz-black-dodge',
+        pickDodge(s, 0, undefined, 'cz-ai-atk'))
+    check('鸱张：攻击牌与禁响应牌不一致时不误伤',
+        pickDodge(s, 0, undefined, 'cz-other-atk') === 'cz-red-dodge')
+}
 
 {
     // 逐北（谋陆逊）：次数用尽后，只有「本回合受过伤/被清空手牌」的目标还能吃这一刀。

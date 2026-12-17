@@ -252,11 +252,14 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     // 势力技：群势力形态下由 kingdomOnly 自动隐藏，转成魏势力后才出按钮
     zhanghe_shan: ['zhanghe_shan_xianzhu'],
     // ── 第三批：有过引擎入口、界面却完全没有发起处的 5 条 ──
-    xuncan: ['xuncan_zhuoran'],
+    changxi: ['changxi_fance'],
     malun: ['malun_bianmei', 'malun_yingying'],
     gaoding: ['gaoding_pantan'],
     caoxing: ['caoxing_liushi'],
     ruanyu: ['ruanyu_miaoxian'],
+    zhugeshan: ['zhugeshan_chizhen', 'zhugeshan_junsheng'],
+    xufuren: ['xufuren_zhiro'],
+    majun: ['majun_qiaosi'],
 }
 
 // ── 未在 generals.ts 中定义、由技能授予或作为附加动作的按钮 ──

@@ -1,3 +1,4 @@
+import { runGeneralTriggerHooks } from './general-trigger-hooks'
 /**
  * 武将通用工具、自动执行询问与通用判定。
  * 只依赖引擎下层模块，不反向引用 index.ts；index.ts 从这里取用并对外转出。
@@ -29,7 +30,7 @@ import '../damage-opts'
 import { pushNegateCheck } from '../negate'
 import '../rule-hooks'
 import { continueDelayedTrickJudge, advanceAfterTurn, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, fenjiActiveLoss, hasSkill, hasWeimu, indexOfGeneral, lowValueCard, noteCardLoss, registerDiscardBatchHook, sameClan, triggerXiaoji, pushReplacedEquip } from './base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, checkTuntian, clanSkillIdOf, clearEquipSlot, currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, fenjiActiveLoss, hasSkill, hasWeimu, indexOfGeneral, lowValueCard, noteCardLoss, registerDiscardBatchHook, sameClan, triggerXiaoji, pushReplacedEquip } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp, maybeShangshi, maybeZongxuan, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -1100,8 +1101,10 @@ export function syncCardState(state: GameState, activeIdx: number = state.active
     maybeMuwang(state)
     // 泽烈（族陆郁生 / 族陆景 / 族陆康）：同族角色失去场上最后一张牌
     maybeZelie(state)
-    // 去惑（族杨修 / 族杨众）
+    // 去惑（族杨修 / 族杨众 / 族杨赐 / 族杨彪）
     maybeQuhuo(state)
+    // 间难（族杨彪）：失去所有间难牌或最后手牌
+    runGeneralTriggerHooks(state)
     // 卑势（族荀谌）：首次三恇点名的角色失去最后的手牌
     maybeBeishi(state)
     // 伤逝（界张春华）：任何手牌减少都补一次询问
@@ -1471,9 +1474,10 @@ function maybeZelie(state: GameState): void {
         const field = equipCardsOf(g).length + g.judgeZone.length
         const prev = g.fieldCardCount ?? field
         if (prev > 0 && field === 0) {
-            const owner = state.generals.find(o => o.alive && o !== g && hasSkill(o, 'lu_zu_zelie')
+            const owner = state.generals.find(o => o.alive && o !== g && !!clanSkillIdOf(o, '_zelie')
                 && sameClan(o, g) && o.zelieTurn !== state.turnSerial)
             if (owner) {
+                const zelieId = clanSkillIdOf(owner, '_zelie') ?? 'lu_zu_zelie'
                 owner.zelieTurn = state.turnSerial
                 const options = state.generals
                     .map((t, idx) => ({ t, idx }))
@@ -1491,7 +1495,7 @@ function maybeZelie(state: GameState): void {
                 state.pendingResponseQueue.push({
                     type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                     targetGeneralIndex: state.generals.indexOf(owner),
-                    context: { skillId: 'lu_zu_zelie', skillName: '泽烈',
+                    context: { skillId: zelieId, skillName: '泽烈',
                         description: `【${getGeneralName(g)}】失去场上最后一张牌`, options },
                 })
             }
@@ -1522,15 +1526,20 @@ registerDiscardBatchHook((state, general) => {
 
 /** 去惑：每回合第一次非使用/打出/弃置地失去【酒】或装备牌后，令同族角色回复1点体力 */
 const quhuoBaseline = new WeakMap<GameState, Map<number, Card[]>>()
+/** 每名角色当前拥有的去惑技能 id（新武将用不同 skill id 时按后缀取） */
+const quhuoSkillIds = new WeakMap<GameState, Map<number, string>>()
 
 
 function maybeQuhuo(state: GameState): void {
     const prev = quhuoBaseline.get(state)
     const cur = new Map<number, Card[]>()
+    const ids = new Map<number, string>()
     state.generals.forEach((g, i) => {
-        if (hasSkill(g, 'yang_zu_quhuo')) cur.set(i, g.hand.map(c => c))
+        const sid = clanSkillIdOf(g, '_quhuo')
+        if (sid) { cur.set(i, g.hand.map(c => c)); ids.set(i, sid) }
     })
     quhuoBaseline.set(state, cur)
+    quhuoSkillIds.set(state, ids)
     if (!prev) return
     for (const [idx, cards] of cur) {
         const before = prev.get(idx)
@@ -1553,7 +1562,7 @@ function maybeQuhuo(state: GameState): void {
         state.pendingResponseQueue.push({
             type: ResponseType.SKILL_ACTIVATE_CONFIRM,
             targetGeneralIndex: state.generals.indexOf(g),
-            context: { skillId: 'yang_zu_quhuo', skillName: '去惑', description: '令一名同族角色回复1点体力', options },
+            context: { skillId: quhuoSkillIds.get(state)?.get(idx) ?? 'yang_zu_quhuo', skillName: '去惑', description: '令一名同族角色回复1点体力', options },
         })
     }
 }

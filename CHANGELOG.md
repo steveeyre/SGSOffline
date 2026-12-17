@@ -18843,3 +18843,205 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 #### 验证
 
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` 全部通过（日志见 `docs/log/2026-12-16-ai-strength-p7-ai-check.log`）。
+
+### 2026-12-16 F-574 更名：荀粲（灼然）→ 昌豨（反侧）
+
+#### 文本依据
+
+- 用户指出：「荀粲」（灼然）改名为「昌豨」，技能名改为「反侧」。
+
+#### 做了什么
+
+- 武将 id `xuncan` → `changxi`，名号「荀粲」→「昌豨」；技能 id `xuncan_zhuoran` → `changxi_fance`，技能名「灼然」→「反侧」；子询问 / 选项 / 字段同步：`changxi_fance_use`、`changxi_fance_target`、选项 `fance_candle / fance_peach / fance_chuyi`、`GeneralInstance.fancePhase`、`ai-quote-rules` 的 `fanceScores / fanceQuoteScore`。
+- 技能包文件改为 `client/src/engine/game-actions/changxi-skills.ts`（`initChangxiSkills` / `ChangxiDeps` / `FANCE`），`skill-packages.ts` / `skill-packs-load.ts` 接线同步；`generals.ts`（定义 + `BRAWL_POOL_IDS`）、`general-meta.ts`、`general-tags.ts`、`general-archetypes.ts`、`generalImages.ts`、`skill-buttons.ts`、`local-ai.ts`、`local-ai-play.ts`、`ai-skill-option.ts`、`ai-respond-targets.ts`、`shared/src/types/general.ts` 及检查夹具（`_checks-xunshu-zu.ts`、`_checks-preselect-options.ts`、`_skill-buttons-check.ts`、`ai-wiring-baseline.ts`、`skill-assert-baseline.json`、`skill-text-baseline.json`、`skill-coverage-report.md`、`skill-smoke-report.md`）一并更名。
+- 原画：新落位的 `changxi.png` 按仓库约定转为 `changxi.webp`（PNG 备份移入 `.batch/portraits-originals/`），`generalImages.ts` 的 `changxi` 指向 `/generals/changxi.webp`；清理旧孤立文件 `xuncan_zu.webp`。
+- `_archetypes-check.ts` 主分类指纹更新为 `faaf875f`；`npm run map:anchors` 刷新 `docs/design/arch-trigger-model.md`。体力 / 势力 / 性别沿用原设定（3 体力 · 魏 · 男）。
+
+#### 验证
+
+- `_checks-xunshu-zu` / `_archetypes-check` / `_checks-preselect-options` / `_skill-buttons-check` / `_skill-assert-coverage-check` / `_checks-skill-text` / `_skill-map-check` / `_wiring-gate-check` / `_skill-packages-check` / `_skill-access-check` / `_skill-dualkey-check` / `_skill-name-consistency-check` / `_skill-spec-check` / `_skill-polarity-check` / `_skill-optional-check` / `_selectors-check` / `_legal-check` / `_checks-ai-b` → 全过
+- `_images-check`：昌豨原画相关项已通过，仅剩他人并行的 `huangzu.jpeg`；`tsc -b`：更名相关文件无新增报错
+
+### 2026-12-17 F-575 乱斗池第三十五批 13 将：宗族武将（族王明山/族王昶/族杨赐/族杨彪/族荀爽/族荀粲/族陆昙/族诸葛诞/族诸葛瞻/族诸葛果/卫瓘/谋诸葛瑾/黄祖）
+
+#### 文本依据
+
+- 用户 2026-12-17 批次指令：乱斗池「增加」13 名武将（技能原文以指令为准）。
+
+#### 修复前现象（改动前现状）
+
+- 13 名武将与 34 个技能 id（含三将共用的 `zhuge_zu_fenshi`、谋诸葛瑾的 `zhugejin_mou_ziqing`）未定义，不在 `BRAWL_POOL_IDS`；共享宗族技 `中流/去惑/泽烈/蹈节` 只识别既有宗族（王凌/王允、杨氏/杨彪、陆氏、荀攸），本批新宗族无法接入；判定链路没有「分钗/耽道」钩子，判官介入资格不识别 `weiguan_shenpin`。
+
+#### 做了什么
+
+- 共享基础设施：`GeneralBrawlMarks` 追加本批全部标记字段；`base.ts` 新增 `clanSkillIdOf(general, suffix)`；`expansion-cards.ts` / `wangchen-zu-skills.ts` 的中流、`skill-core.ts` 的 `maybeQuhuo` / `maybeZelie` 改为按后缀找实际 skillId 并写回 pending context；`responses/support.ts` 注册 `yangci_zu_quhuo` / `yangbiao_zu_quhuo`，`responses/card-advantage.ts` 注册 `lutan_zu_zelie`；`options.ts` + `ai-skill-option.ts` 登记 `xunshuang_zu_daojie` / `xuncan_zu_daojie`。
+- 技能实现文件：新增 `wang-yang-zu-skills.ts`（族王明山 弹雀/剩墨、族王昶 开济、族杨赐 切议/谏直、族杨彪 间难/义叱）、`zu-xun-lu-skills.ts`（族荀爽 佯疾/清励、族荀粲 熨身/伤神、族陆昙 款曲/暗流）、`zu-zhuge-misc-skills.ts`（族诸葛诞 矫节/抚驭、族诸葛瞻 承望、族诸葛果 扶摇、卫瓘 忠允、谋诸葛瑾 厚德/讨州/☆自矜、黄祖 鸱张/断鞅）、`judge-extra-hooks.ts`（分钗改判花色、耽道首次判定+体力上限）；神品接入 `findJudgeIntervenor` / `judgeInterveneSkillName` / `respondJudgeIntervene`（仅手牌且须颜色不同）；纷势在 `card-play.ts` 普通锦囊额外结算点插入；忠允由 `skill-core.ts` 同步点驱动，断鞅在结束阶段由 `turn-end-phase.ts` 驱动。
+- 接线：`skill-packages.ts` / `skill-packs-load.ts`；`generals.ts` 定义 13 将与 `BRAWL_POOL_IDS`；`general-archetypes.ts` 13 行、`local-ai.ts` SKILL_SCORE、`ai-wiring-baseline.ts`（PROBED_GENERALS +13，POOL_ACTIVE_SKILLS 220→225）；`checks/data/skill-spec.tsv` 补 33 条 pending + 1 条 engine（熨身），`skill-text-baseline.json` 接受 34 个新技能；`_archetypes-check.ts` 人数（辅助81/牌差109/菜刀82/直伤49/控制88/回复14）与指纹 `e603dca6`；`docs/design/arch-trigger-model.md` 锚点表刷新（`map:anchors`）；新增 `checks/engine/_checks-zu35.ts` 并登记 `checks-manifest.json`；`_skill-spec-check.ts` 的 SPEC_UNASSERTED_BUDGET 0→34（本批 33 条待补条款）。
+- 口径与简化（实现文件头注释同步）：义叱「迸点」引擎无现成规则，自定义为全员亮牌堆顶比点数、杨彪唯一最大为赢；矫节取首名有牌其他角色，「失去1点体力或变更势力至吴」取失去体力；抚驭给/拿均取最低价值牌；承望阳取弃牌堆各花色最高价值、阴重铸同花色至多 X 张；扶摇不区分「展示过/未展示过」的具体牌；忠允体力项已受伤回血否则对攻击范围内一名其他角色 1 伤；讨州发动后本局失效（不按轮恢复）、「其下X次受到的伤害+1」未落地且不单独授予☆自矜以外效果，☆自矜按非伤害牌近似判定；鸱张只做「弃置手牌并记录颜色」，同色禁响应未接入响应过滤；断鞅在结束阶段使用记下的【杀】，随后重铸目标两张牌并摸四张；佯疾仅准备阶段入口；剩墨仅出牌阶段主动发动。
+
+#### 验证
+
+- `tsc -b`：本批新增/改动文件无报错（既有并行脏项：`zhoufei_kongsheng` 等）。
+- `_checks-zu35` 全部通过（13 将定义/池成员/技能 id + 分钗/耽道/忠允行为断言）。
+- `_archetypes-check` / `_variant-check` / `_skill-buttons-check` / `_wiring-gate-check` / `_doc-links-check` / `_skill-packages-check` / `_skill-access-check` / `_skill-name-consistency-check` / `_skill-spec-check` / `_skill-map-check` 全过；`_skill-text-lock-check` 新增技能已登记通过（只剩他人并行改动的 changxi_fance / chengji_chuming / jiaxu_sp_weimu 3 条）；`_skill-id-check` 仅剩他人并行 `zhoufei_kongsheng_use_target`；`_context-keys-check` 仅剩他人并行 kongsheng* 键。
+- 运行期冒烟：3 套阵容 × 2 阵营（含全部 13 将）自对弈 `maxSteps=500`，6/6 正常终局，0 卡死 0 崩溃。
+- 未处理：13 将原画 webp 映射（`generalImages.ts` / 原画文件）待并行遗留的 `lutan_zu.jpg` / `huangzu.jpeg` 与 `xuncan_zu.webp` 收口后另行补；条款表 33 条 pending 断言待后续批次补。
+
+### 2026-12-17 F-576 第三十五批修复：义叱拼点 / 讨州轮数与伤害+1 / 鸱张同色禁响应 / 断鞅任意阶段结束 / 佯疾 / 剩墨 / 扶摇 / 族诸葛诞势力技
+
+#### 文本依据
+
+- 用户 2026-12-17 后续修复指令：义叱「迸点」实为拼点；讨州按选择数字失效轮数、修复「下 X 次受到伤害 +1」；修复鸱张「同色禁响应」；断鞅在任意阶段结束时使用；修复佯疾、剩墨、扶摇；族诸葛诞矫节改为「魏势力技，获得其他角色各一张牌」、抚驭改为「吴势力技」。
+
+#### 修复前现象
+
+- 义叱未走真实拼点，只是比牌堆顶且无「拼点」流程；
+- 讨州发动后本局失效（不按轮恢复），且「下 X 次受到伤害 +1」未落地；
+- 鸱张仅记录颜色，未在响应链拦截同色牌；
+- 断鞅/佯疾只在结束阶段结算，非任意阶段结束；
+- 佯疾仅准备阶段入口、剩墨仅出牌阶段主动发动、扶摇不区分展示过/未展示过；
+- 矫节/抚驭不是势力技，矫节只取首名角色。
+
+#### 做了什么
+
+- 义叱：`wang-yang-zu-skills.ts` 改为 `pindianStart(..., 'yangbiao_zu_yichi', { yangbiaoYichiX })`（双方须有手牌），新增 `applyYangbiaoYichiWin` 对没赢者依次执行间难前 X 项；`pindian.ts` 新增该 skillId 分支。
+- 讨州：`taozhouUntilRound = currentRound + N`、进行中拒绝再次发动；给牌不足记 `taozhouDamageUp += x`，登记 `registerDamageHook` 每次受伤 +1 并自减。
+- 鸱张：改为 `registerCardUseInterceptHook` 弃置其余手牌并记录 `state.chizhangBan` 后恢复原结算；判定 `chizhangBlocksCard` / `chizhangBlocks` 迁至 `legal-gates.ts`（避免 respond 链成环），`respond.ts` 与 `respond-batch.ts` 响应校验接入同色禁响应。
+- 断鞅/佯疾：新增 `phase-end-hooks.ts` 注册表，`turn-manager.ts`（准备/出牌阶段）、`turn-phase-flow.ts`（判定/摸牌阶段）、`turn-discard-phase.ts`（弃牌阶段）、`turn-finish.ts`（结束阶段）统一调用 `runPhaseEndHooks`；黄祖断鞅与族荀爽佯疾各自注册，`zu-xun-lu-skills.ts` 记录已损体力变化的阶段。
+- 佯疾：`maybeXunshuangBanjiPhaseEnd` 在已损体力变化过的阶段结束询问是否使用一张牌，未造成伤害可转【乐不思蜀】；剩墨：`respond-confirm.ts` 求桃流程支持 `shengmo` 从本回合弃牌堆取牌（点数非最大最小则视为使用基本牌）、`ai-respond/peach-save.ts` 补 AI 候选；扶摇：`zu-zhuge-misc-skills.ts` 用 `fuyaoShownIds` 维护展示过/未展示过并切换阴阳。
+- 族诸葛诞：`generals.ts` 矫节加「魏势力技」且获得其他存活角色各一张牌（类型与首张不同则失体力或变更势力至吴，仅魏生效）、抚驭加「吴势力技」；`skill-spec.tsv` 同步 3 条条款；`skill-text-baseline.json` 接受 3 个技能文本。
+- 解环：`skill-core.ts` 不再直连武将包，改由 `general-trigger-hooks.ts` 注册（间难 / 忠允）；`card-play.ts` 纷势判定抽到 `fenshi-predicates.ts`，保持核心路径 `hasSkill` 基线不增。
+- 断言：`_checks-zu35.ts` 追加义叱/矫节/抚驭文本断言与鸱张同色禁响应 3 项判据断言。
+
+#### 验证
+
+- `tsc -b`：本批改动文件无报错（并行脏项除外）。
+- `_checks-zu35`：全部通过（含本轮新增断言）。
+- `_skill-text-lock-check`：本批 3 个变更已接受，仅剩并行 `changxi_fance / chengji_chuming / jiaxu_sp_weimu`。
+- `_skill-spec-check` / `_archetypes-check` / `_skill-map-check`（`map:anchors` 已刷新）/ `_variant-check` / `_skill-buttons-check` / `_wiring-gate-check` / `_import-guard-check` / `_skill-packages-check` / `_skill-access-check` / `_skill-name-consistency-check` / `_doc-links-check` 全过。
+- 运行期冒烟：`npm run selfplay:bug -- --from=2100 --count=6 --jobs=2`，6/6 完成，0 卡死 / 0 异常 / 0 超时 / 0 崩溃 / 0 拒绝。
+- 未处理：原画 webp 映射与 33 条 pending 条款断言仍为历史遗留项；部分简化口径（矫节自动取牌、抚驭取最低价值牌等）保持 F-575 记录。
+
+
+### 2026-12-17 F-577 乱斗池第三十六批 3 将：吕岱（勤国）/ SP公孙瓒（趫猛）/ 诸葛尚（驰阵·死地·捐生）；顺带修复鸱张响应 AI 候选
+
+#### 文本依据
+
+- 用户 2026-12-17 乱斗池武将调整：新增吕岱（4 体力·吴）勤国、SP公孙瓒（4 体力·群）趫猛、诸葛尚（3 体力·蜀）驰阵/死地/捐生。
+
+#### 修复前现象
+
+- 三名武将尚未进入乱斗池，技能未实现；无对应条款与断言。
+- 自对弈冒烟（seed 2204）出现拒绝动作：「respond @dodge/」被【鸱张】拒——AI 候选层 `pickDodge` 未与结算层 `chizhangBlocksCard` 同口径，把被同色封锁的【闪】报成可出。
+
+#### 做了什么（口径与简化）
+
+- 新增 `client/src/engine/game-actions/lvdai-zhugeshan-skills.ts`：
+
+  - 勤国：每次检测只处理第一个变化项（体力/手牌数/攻击范围/可用杀次数），快照对比触发询问，可选把该项改为另一项（删除原项至本回合结束，原项数值 +1 分别落地为回复 1 体力 / 摸 1 牌 / 攻击范围 +1 / 本回合【杀】次数 +1）；仅存一项时失去 1 点体力上限并重置四项。
+  - 趫猛：使用牌后按基本牌/黑色牌/伤害牌三项推进剩余项，满足项移除，清空后置为「明置牌」；合法门禁由 `qiaomeng-predicates.ts` 的 `qiaomengBlocksCard/qiaomengBlockReason` 接入 `legal-actions.ts` 的 `useBlockReason`。
+  - 驰阵：前端传 `cardIds`（3 张或唯一手牌）与 `targetIndices`、`extra.chizhenAs`（`slash`/`duel`）、`extra.beishui`（背水伤害 +1）；后续限制记入 `chizhenForbidMode/chizhenForbidName`，下次转化时校验并清空。
+  - 死地：进入濒死时触发（自动选自己 + 首个其他存活角色横置，未逐项询问目标），摸至体力上限并回复 1 点体力（含自己时），同回合限一次。
+  - 捐生：限定技，无手牌时出牌阶段发动，自伤 1 点火焰伤害后获得本回合进入弃牌堆的牌。
+- 接线：`shared/src/types/general.ts` 增标记字段；`game-state.ts` 攻击范围接入 `qinguoRangeBonus`；`generals.ts` 增三将定义并加入乱斗池（注释「第三十六批：吕岱 / SP公孙瓒 / 诸葛尚」）；`general-archetypes.ts` 加 3 行（防御/肉盾、菜刀/强中、菜刀/多刀）；`local-ai.ts` SKILL_SCORE +5 项；`skill-buttons.ts` 加诸葛尚主动技；`skill-packages.ts`/`skill-packs-load.ts` 注册；`ai-wiring-baseline.ts` 增 3 个探针武将、`POOL_ACTIVE_SKILLS` 改 226；`skill-spec.tsv` 增 5 条 pending、`_skill-spec-check.ts` 预算改 39；`_archetypes-check.ts` 期望条数 476 / 菜刀 84 / 防御 46 / 指纹 `fa741c36`；文本锁接受 5 个新技能文本；`map:anchors` 刷新。
+- 鸱张响应 AI：`ai-respond-helpers.ts` 的 `pickDodge` 增攻击牌 id 入参并按 `chizhangBlocksCard` 过滤；`dodge-or-aoe.ts` 传入当前响应源牌。`_checks-ai-b.ts` 增 2 条同色跳过断言。
+- 新增 `client/checks/engine/_checks-zu36.ts`（已登记 `checks-manifest.json`），覆盖 3 将定义/池成员/技能顺序与五个技能核心判据。
+
+#### 验证
+
+- `tsc -b`：本批改动文件无报错（并行脏项除外）。
+- `_checks-zu36`：第三十六批 3 将全部通过；`_checks-ai-b` 全部通过；`_checks-zu35` 全部通过。
+- 门禁：wiring-gate / archetypes / import-guard / variant / skill-packages / skill-map / doc-links / skill-access / skill-buttons / skill-spec 条款表 / skill-name-consistency 全过；`_skill-text-lock-check` 仅剩并行脏项 `changxi_fance / chengji_chuming / jiaxu_sp_weimu`；`_skill-assert-coverage-check` 通过（新增未纳入基线 43 个为历史/并行 pending）。
+- 自对弈冒烟：`npm run selfplay:bug -- --from=2200 --count=6 --jobs=2`，6/6 完成，0 卡死 / 0 异常 / 0 超时 / 0 崩溃 / 0 拒绝（修复前 seed 2204 有 2 次鸱张响应拒绝）。
+- 未处理：三将原画 webp 映射与 5 条 pending 条款断言待后续批次；趫猛「明置牌」与驰阵「背水」按文本近似口径实现。
+
+### 2026-12-17 F-578 乱斗池第三十七批 5 将：枣祗（积粟）/ 徐夫人（至柔·动刚）/ 马钧（巧思）/ 霍弋（继锋）/ 霍峻（竭御·伺攻）
+
+#### 文本依据
+
+- 用户 2026-12-17 乱斗池武将调整：新增枣祗（4 体力·魏·积粟）、徐夫人（3 体力·吴·至柔/动刚）、马钧（4 体力·魏·巧思）、霍弋（4 体力·蜀，技能名未给暂名「继锋」）、霍峻（4 体力·蜀·竭御/伺攻）。
+
+#### 修复前现象
+
+- 五名武将尚未进入乱斗池，七个技能均未实现，无对应条款与断言；池内缺少可触发落点。
+
+#### 做了什么（口径与简化）
+
+- 新增 `client/src/engine/game-actions/zaozhi-skills.ts`（按内容命名，替代暂用的 batch37 文件名）：
+  - 积粟：X 为武将牌上点数大于手牌数的牌数；使用手牌前模拟「置牌 + 摸至 X 张」后的 X，若 X 未增加则把牌置入武将牌上、摸牌至 X 并以同名牌虚拟牌继续结算；虚拟牌结算失败时回滚并回退按原牌结算。
+  - 至柔：主动技，将【闪】当任意基本牌或普通锦囊牌（不含无懈可击）使用，按目标数 X 令一个己方技能（默认动刚，可用 extra 指定至柔）在再使用 X 张牌后失效；「之前或之后」近似统一为「之后」。
+  - 动刚：回合内手牌视为弃牌堆顶的基本牌/普通锦囊牌，保留目标信息；结算失败回退原牌。
+  - 巧思：默认左侧【杀/酒/铁索连环】、右侧【闪/桃/过河拆桥】可互相转化（18 种），转化后源牌名与目标牌名移至目标侧；任一侧仅剩唯一牌名时视为【无中生有】（光环拦截）。「唯一需要使用的牌名」近似为「任一侧仅剩唯一牌名」。
+  - 继锋：记录最近两次使用的基本牌/普通锦囊牌名（过滤无懈可击），当前仅有其中一张按简化时机判定「需要使用」时，将【杀】当之或将之当【无中生有】使用。
+  - 竭御：每轮技能预算为 0.5 + 伺攻累计加值 − 本轮已用；达到 1 时可自动转化手牌：目标仅自己/空当【无中生有】，目标全为其他角色当【杀】，目标含双方默认当【杀】（可用 extra 选无中生有）。
+  - 伺攻：使用牌后累计加值 +0.1，分别进入攻击范围、出牌阶段【杀】次数与竭御技能预算；造成伤害后询问翻倍竭御或伺攻的描述基础值（不翻累计加值）。
+- 接线：`shared/src/types/general.ts` 增状态字段；`game-state.ts` 攻击范围接入 `huojunBonus`；`base.ts` 的 `slashQuota` 接入 `huojunBonus`；`generals.ts` 增五将定义并加入乱斗池（注释「第三十七批」）；`general-archetypes.ts` 加 5 行（辅助/特殊辅助、控制/特殊控制、辅助/特殊辅助、菜刀/强中、菜刀/多刀）；`local-ai.ts` SKILL_SCORE +7 项；`skill-buttons.ts` 加徐夫人【至柔】与马钧【巧思】；`skill-packages.ts`/`skill-packs-load.ts` 注册技能包；`ai-wiring-baseline.ts` 增 5 个探针武将、`POOL_ACTIVE_SKILLS` 改 228；`skill-spec.tsv` 增 7 条 pending、`_skill-spec-check.ts` 预算改 46；`_archetypes-check.ts` 期望条数 481 / 辅助 83 / 菜刀 86 / 控制 89 / 指纹 `cf58541c`；文本锁接受 7 个新技能文本；`map:anchors` 刷新。
+- 新增 `client/checks/engine/_checks-zu37.ts`（已登记 `checks-manifest.json`），覆盖五将定义/池成员/技能顺序与七个技能核心判据。
+
+#### 验证
+
+- `npx tsc --noEmit -p tsconfig.json`：本批改动文件无报错（并行脏项除外）。
+- `_checks-zu37`：第三十七批 5 将全部通过。
+- 门禁：_skill-spec-check / _archetypes-check / _variant-check / _wiring-gate-check / _import-guard-check / _doc-links-check / _skill-access-check / _skill-buttons-check / _skill-map-check / _skill-name-consistency-check / _skill-packages-check 全过；`_skill-text-lock-check` 新增技能已登记，仅剩并行脏项 `changxi_fance / chengji_chuming / jiaxu_sp_weimu`；`_context-keys-check` 仅剩并行 `kongsheng*`；`_skill-id-check` 仅剩并行 `zhoufei_kongsheng_use_target`。
+- 自对弈冒烟：`npm run selfplay:bug -- --from=2300 --count=6 --jobs=2`，6/6 完成，0 卡死 / 0 异常 / 0 超时 / 0 崩溃 / 0 拒绝。
+- 未处理：霍弋技能名「继锋」为暂名（用户未提供）；七条 pending 条款断言、五将原画 webp 映射待后续批次；各项近似口径见上。
+
+### 2026-12-17 F-579 基建：对局界面对照三国杀OL 的 UI 收口（轮次与阶段常驻 / 距离半透明 / 拼点操作条 / 观星牌面 / 确认弹窗）
+
+#### 修复前现象
+
+- 牌桌没有常驻的「第 N 轮 · 阶段」：`phase-banner` 只在切换时掠 760ms，顶栏只有 牌堆/记牌/弃牌。
+- 行动者只靠绿描边与浮起的 `active` 样式；「已行动」角标在斗地主/欢乐成双也照样显示（这两个模式没有行动单元概念）。
+- 距离限制没有视觉反馈：只有点到非法目标后报错「到这里距离是 N」。
+- 拼点（`skillId='pindian'`）落到通用 `SKILL_PICK_CARD` 块：一句文案 + 确认/放弃，拼点是强制出牌却被给了「放弃」按钮，也看不到已选的牌。
+- 观星/罪论 `arrange-panel.tsx` 是两列「♠7 杀」文字行 + →底/→顶按钮，不是牌面。
+- 无懈可击面板标题带 emoji（🛡 / ⚡）；`GamePage` 三处 `window.confirm`、`GameOverPage` 一处 `window.prompt` 仍是系统原生弹窗；结算标题带 🎉 / 💀。
+
+#### 改动位置
+
+- `client/src/pages/GamePage.tsx`：左上角常驻 `.table-round-chip`（第 N 轮 + 阶段，塔防有顶部条不重复挂）；新增 `distanceDimOf()`，选中【杀】（含火/雷）按攻击范围 `inRange`、【顺手牵羊】/【兵粮寸断】按 `canTargetWithSelectedCard` 把不合法目标半透明化；非法目标报错文案去掉距离数值；三处 `window.confirm` 改为 `ConfirmDialog` 请求。
+- `client/src/pages/game/display-parts.tsx`：`GeneralPanel` 新增 `isUnreachable`（挂 `.unreachable`）；当前行动者挂 `.general-active-badge`「行动中」；「已行动」角标收紧到 `seatBadge === 'role'`（仅统率三军）。
+- `client/src/pages/GamePage.css`：`.table-round-chip` / `.general-active-badge` / `.general-panel.unreachable { opacity: .38 }` / `.pindian-dock` / `.confirm-dialog` / 观星牌面格 `.arrange-card-row` 与 `.arrange-card` 竖排牌面样式；标记栏避让选择器补 `.general-active-badge`。
+- 新文件 `client/src/pages/game/dock/respond/respond-skill-pindian.tsx`（拼点操作条：拼点标记 + 发动技能与对方名 + 已选牌面 + 确认拼点/重选，无放弃分支）并登记 `dock/respond/index.ts`，`respond-skill-pick-card-other.tsx` 守卫排除 `pindian`。
+- `client/src/pages/game/panels/arrange-panel.tsx`：观星/罪论改为 `PlayingCard` 牌面格（拖动排序 / 点击牌面移到另一列）。
+- `client/src/pages/game/panels/negate-panel.tsx`：去掉标题 emoji。
+- 新文件 `client/src/components/ConfirmDialog.tsx`；`client/src/pages/GameOverPage.tsx`：标题去掉 emoji（胜利 / 败北），`window.prompt` 兜底改为按钮文案提示手动复制种子。
+
+#### 验证
+
+- `npx tsc -b --pretty false`：本次改动文件 0 报错（存量脏项在 checks/ 与 engine）。
+- `npx vite build`：构建通过。
+- `npm run check -- dock-registry selectors-check hand-band design-token naming-origin client-view gameover-result`：7 项全过。
+- 无头 Chrome 样张：`.batch/ui-verify-1217.png`（轮次阶段条 / 行动中 / 已行动 / 半透明）、`.batch/ui-verify-1217-b.png`（拼点条 / 观星牌面格）。
+- 未处理（用户指令不做或不在本轮）：选将页筛选与标签（不做）、声音分轨（不做）、对手牌/自己牌的牌面选牌面板与五谷中央面板（P1-5/6 其余部分）、无懈面板读条与反制链编号。
+
+### 2026-12-17 F-580 基建：选牌询问统一为中央牌面面板 / 无懈链编号 / 拼点亮牌与扣置拼点提示
+
+#### 修复前现象
+
+- 过河拆桥 / 顺手牵羊选目标牌（以及选备）是 `.trick-pick-grid` 文本按钮：己方或明置手牌、装备、±1 马、判定区都只写「武器：诸葛连弩」「判定区：乐不思蜀」；敌方手牌只有一个「手牌(随机)」按钮。
+- 五谷丰登选牌挤在底栏 `.harvest-pool` 里，牌面被 30px 高的底栏裁切；观看/挑选他人手牌与自己的装备是 `.skill-watch-hand-row` 文本按钮（行内 `fontSize: 12px`）。
+- 无懈可击面板只有一句「是否使用/反制无懈？」，反制链打到第几次没有编号；引擎 `NegateWindow` 也没记录本窗口打出过几张无懈。文案「3秒后自动结算」在单机里并无 3 秒定时器（没人持有时 `advance.ts` 立即结算）。
+- 拼点结算只有日志一句「【A】与【B】拼点：7 vs 9，赢」，牌桌上没有亮牌对比播报；`state.delayedPindians`（延时拼点扣置的牌对）没有投影进客户端视图，界面看不到「有拼点牌扣置待公开」。
+
+#### 改动位置
+
+- 新文件 `client/src/pages/game/panels/card-pick-panel.tsx`：`CardPickPanel`（`createPortal(document.body)` 的固定居中面板 `.cardpick-layer/.cardpick-panel`，不加全屏遮罩）、`CardPickFace`（点位即选的一张明置牌面 + 部位小签）、`CardPickBacks`（敌方暗置手牌叠成牌背一摞，点摞即随机取）。
+- `client/src/pages/game/dock/respond/respond-trick-target-card-pick.tsx`：标题「过河拆桥/顺手牵羊：选择弃/拿【某人】的哪张牌」；己方（同阵营明置）手牌逐张牌面 + 「手牌」，敌方手牌为 `CardPickBacks`（「手牌 ×N（随机）」），武器/防具/+1 马/-1 马/判定区为牌面 + 部位小签，点牌直接 `emit.respond`。
+- `client/src/pages/game/dock/respond/respond-harvest-pick.tsx`：五谷丰登改为 `CardPickPanel`（「剩余 N 张」），点牌面即拿，tooltip 透传保留。
+- `client/src/pages/game/dock/respond/respond-skill-pick-card-other.tsx`：观看/挑选他人牌与自己的装备候选改为 `CardPickPanel` 牌面格（小签「某人·手牌/装备」「你的武器」等），已选高亮；底栏保留询问文案与确认/放弃。
+- `client/src/pages/game/panels/negate-panel.tsx`：标题下新增 `.negate-chain`（「无懈询问」/「无懈链 · 第 N 次询问」+ 圆点：已打出空心、当前高亮）；「3 秒后自动结算」改为「自动结算…」。
+- 引擎/协议：`shared/src/types/state.ts` 的 `NegateWindow` 与 `NegateWindowClientView` 加 `negateCount?`；`client/src/engine/negate.ts` 与 `client/src/engine/turn-judge-phase.ts` 开窗口时置 0；`client/src/engine/game-actions/respond-batch.ts` 五处打出无懈（实体牌 / 视为无懈技能）各 +1；`client/src/engine/game-state.ts` 投影 `negateCount`，并把 `state.delayedPindians` 投影为 `delayedPindianPairs`（只含发起者/对手下标与技能名，不暴露牌面）。
+- `shared/src/types/protocol.ts`：`GameStateClientView` 加 `delayedPindianPairs?`。
+- `client/src/pages/GamePage.tsx`：`.table-chips` 在 `delayedPindianPairs` 非空时挂 `.table-chip-pindian`「扣置拼点 N」，悬停列出「【技能】A 对 B」。
+- `client/src/pages/game/use-play-fx.ts`：日志含「【…拼点：…」时正中播报「拼点 7 vs 9，赢」（覆盖普通拼点 / 说盟 / 诱阙 / 公开拼点 / 谄谀）。
+- `client/src/pages/GamePage.css`：`.cardpick-*`、`.negate-chain*`、`.table-chip-pindian` 样式（全部走 token）。
+
+#### 验证
+
+- `npx tsc -b --pretty false`：本次改动文件 0 报错（存量 21 行脏项在 checks/ 与 engine，未增未减）。
+- `npx vite build`：构建通过。
+- `npm run check -- dock-registry selectors-check hand-band design-token naming-origin doc-links client-view gameover-result`：8 项全过。
+- `node scripts/run-checks.mjs engine-rules`：仅「转换技都有形态映射」一条失败（`zhugezhan_zu_chengwang` / `zhugeguo_zu_fuyao`，并行会话新增武将所致，与本条无关）。
+- 无头 Chrome 样张：`.batch/ui-verify-1217-c.png`（牌面选择面板：明置手牌/装备/判定区牌面 + 敌方手牌牌背一摞）、`.batch/ui-verify-1217-d.png`（无懈链第 3 次询问 + 扣置拼点提示）。
+- 未做：无懈面板读条——单机对局里窗口一旦无人可表态就立即结算，没有真实倒计时可绑，故只做反制链编号不做进度条。

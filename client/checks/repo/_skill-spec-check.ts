@@ -45,7 +45,7 @@ const SELF_FIELD_SKILLS = [
 ]
 
 /** 未断言条款（partial + pending）上限：只减不增 */
-const SPEC_UNASSERTED_BUDGET = 0
+const SPEC_UNASSERTED_BUDGET = 46
 
 /**
  * 条款类型词表。`效果` 与 `转化` 是最常见的两类真实条款

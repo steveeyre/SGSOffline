@@ -16,6 +16,7 @@ import { createPortal } from 'react-dom'
 import type { Card } from 'sgsoffline-shared'
 import type { PendingContext } from '../../../engine/pending-context'
 import { cardNameOf, suitSymbol, valueName } from '../../../engine/card-utils'
+import { PlayingCard } from '../display-parts'
 
 type Column = 'top' | 'bottom'
 
@@ -79,35 +80,43 @@ export function ArrangePanel({ ctx, onConfirm }: ArrangePanelProps) {
 
     const column = (target: Column, label: string) => {
         const list = target === 'top' ? top : bottom
+        const other: Column = target === 'top' ? 'bottom' : 'top'
+        const otherLabel = target === 'top' ? '牌堆底' : '牌堆顶'
         return (
             <div className={`arrange-col ${target}`} {...dropOn(target)}>
                 <div className="arrange-col-head">{label}</div>
-                {list.map((id, idx) => (
-                    <div key={id} draggable
-                        className={`arrange-card ${dragId === id ? 'dragging' : ''}`}
-                        onDragStart={() => setDragId(id)}
-                        onDragEnd={() => setDragId(null)}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={(e) => {
-                            e.preventDefault()
-                            e.stopPropagation()
-                            if (dragId) moveCard(dragId, target, idx)
-                            setDragId(null)
-                        }}>
-                        <span className="arrange-card-index">{idx + 1}</span>
-                        <span className="arrange-card-text">{cardText(id)}</span>
-                        <button className="btn btn-secondary" style={{ fontSize: '12px', padding: '3px 9px' }}
-                            onClick={() => moveCard(id, target === 'top' ? 'bottom' : 'top',
-                                target === 'top' ? bottom.length : top.length)}>
-                            {target === 'top' ? '→底' : '→顶'}
-                        </button>
-                    </div>
-                ))}
-                {list.length === 0 && (
-                    <div className="arrange-drop-hint">
-                        {target === 'top' ? '拖到这里即置于牌堆顶' : '拖到这里即置于牌堆底'}
-                    </div>
-                )}
+                <div className="arrange-card-row">
+                    {list.map((id, idx) => {
+                        const c = allCards.find((x) => x.id === id)
+                        return (
+                            <div key={id} draggable
+                                className={`arrange-card ${dragId === id ? 'dragging' : ''}`}
+                                title={`${cardText(id)}（拖动排序，点击牌面移到${otherLabel}）`}
+                                onDragStart={() => setDragId(id)}
+                                onDragEnd={() => setDragId(null)}
+                                onDragOver={(e) => e.preventDefault()}
+                                onDrop={(e) => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    if (dragId) moveCard(dragId, target, idx)
+                                    setDragId(null)
+                                }}>
+                                <span className="arrange-card-index">{idx + 1}</span>
+                                {c && (
+                                    <div className="arrange-card-face"
+                                        onClick={() => moveCard(id, other, other === 'bottom' ? bottom.length : top.length)}>
+                                        <PlayingCard card={c} selected={false} />
+                                    </div>
+                                )}
+                            </div>
+                        )
+                    })}
+                    {list.length === 0 && (
+                        <div className="arrange-drop-hint">
+                            {target === 'top' ? '拖到这里即置于牌堆顶' : '拖到这里即置于牌堆底'}
+                        </div>
+                    )}
+                </div>
             </div>
         )
     }

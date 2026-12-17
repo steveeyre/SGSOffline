@@ -268,9 +268,9 @@ if (skillId === 'malun_bianmei_target') {
     else payload.action = 'decline'
     return
 }
-// 神君 / 灼然 / 暮锐 / 相赴的杀：目标全都指向敌人，按「血量最低、其次座次」挑。
+// 神君 / 反侧 / 暮锐 / 相赴的杀：目标全都指向敌人，按「血量最低、其次座次」挑。
     // 这几个面板不写分支时会落到通用兜底，碰到「相赴」这种可以选队友的面板就会乱挑。
-    if (skillId === 'xunshu_zu_shenjun_target' || skillId === 'xuncan_zhuoran_target'
+    if (skillId === 'xunshu_zu_shenjun_target' || skillId === 'changxi_fance_target'
         || skillId === 'zhangyi_murui' || skillId === 'liulanzhi_xiangfu_slash') {
         const skSelf = state.generals[targetIndex]
         const skPool = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)

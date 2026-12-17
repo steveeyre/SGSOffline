@@ -43,6 +43,7 @@ export default function GameOverPage() {
     const mode = store.mode ?? saved?.mode
     const hotseat = store.hotseat || saved?.hotseat === true
     const [copied, setCopied] = useState(false)
+    const [copyFailed, setCopyFailed] = useState(false)
     const seed = getLocalSeed() ?? saved?.seed ?? null
     // 刷新结算页后引擎侧已无对局，再战按钮无处可依，只留返回大厅
     const matchAlive = isLocalMatchActive()
@@ -87,9 +88,12 @@ export default function GameOverPage() {
         try {
             await navigator.clipboard.writeText(String(seed))
             setCopied(true)
+            setCopyFailed(false)
             setTimeout(() => setCopied(false), 1500)
         } catch {
-            window.prompt('复制本局种子', String(seed))
+            // 剪贴板不可用时不再弹 window.prompt：种子本来就印在按钮左侧，提示手动选中即可
+            setCopyFailed(true)
+            setTimeout(() => setCopyFailed(false), 3000)
         }
     }
 
@@ -125,7 +129,7 @@ export default function GameOverPage() {
                     ? 'var(--color-gold-light)'
                     : isWin ? 'var(--color-gold-light)' : 'var(--color-red)',
             }}>
-                {hotseat ? '对局结束' : isWin ? '🎉 胜利！' : '💀 败北'}
+                {hotseat ? '对局结束' : isWin ? '胜利' : '败北'}
             </div>
 
             {myStats && foeStats && (
@@ -196,7 +200,7 @@ export default function GameOverPage() {
             {!rogueMode && seed !== null && (
                 <div className="gameover-seed">
                     <span>本局种子：{seed}</span>
-                    <button className="btn btn-secondary" onClick={copySeed}>{copied ? '已复制' : '复制种子'}</button>
+                    <button className="btn btn-secondary" onClick={copySeed}>{copied ? '已复制' : copyFailed ? '请手动复制左侧种子' : '复制种子'}</button>
                 </div>
             )}
             <div className="gameover-actions">

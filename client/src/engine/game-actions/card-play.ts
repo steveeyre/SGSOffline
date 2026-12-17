@@ -29,6 +29,7 @@ import { pushNegateCheck, type DeferredTrickEffect, type TrickEffectExtra } from
 import { applySlashPreHooks } from '../rule-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
 import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, expAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
+import { fenshiExtraAllowed } from './fenshi-predicates'
 import { askChooseTarget, askSkill, chainGeneral, compensateGreenDragon, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { maybeJieQingxiOnUse } from './caoxiu-skills'
 import { askJizhiOnTrickUse, jizhiDrawOnce } from './damage'
@@ -1046,7 +1047,14 @@ export function dispatchCardUse(
             handleTrickCard(state, general, card, -1, targets, { ...(extra ?? {}), __hezhongSecond: true })
         }
     }
-    // 狭策（SP陈宫）：本阶段唯一的一张手牌额外结算两次
+    // 纷势（族诸葛诞 / 族诸葛瞻 / 族诸葛果）：每回合限一次，若有同族角色手牌数等于势力数，锦囊牌额外结算一次
+    if (card.category === CardCategory.TRICK && card.trickType === TrickType.INSTANT
+        && !extra?.__fenshiSecond && fenshiExtraAllowed(state, general)) {
+        general.fenshiTurn = state.turnSerial
+        addLog(state, `【${getGeneralName(general)}】【纷势】：${cardDisplayName(card)}额外结算一次`)
+        handleTrickCard(state, general, card, -1, targets, { ...(extra ?? {}), __fenshiSecond: true })
+    }
+    // 狭策（SP陈宫）：本阶段唯一的那张手牌额外结算两次
     maybeXiaceExtraResolve(state, general, card, targets, extra)
     // 巧说（界简雍）：增加目标的效果只作用于“下一张”牌
     if (general.qiaoshuoWin && (card.category === CardCategory.BASIC || card.category === CardCategory.TRICK)) {
