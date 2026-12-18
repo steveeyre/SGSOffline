@@ -20725,4 +20725,4 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `checks/engine/_checks-ai-b.ts`：修正 `local-ai.ts` 中误写键 `yuejiu_cuijin` 为 `lejiu_cuijin` 后，本批“乱斗池技能全部登记”“权重表无死键”两项通过；仅余并行在写考题22失败。
 - `npx tsc -p tsconfig.json --noEmit`：本批新增/改动文件无报错（全局仍有并行/历史存量）。
 - `npm run check:regression`：因并行会话占用 CPU，本轮首例 `3v3-warm` 耗时 21.5 分钟完成（胜方 warm，607 步），后续用例未等待到结束；本轮改动只将直连改成等价中立钩子并把权重死键修正，未改对局行为。
-- 未提交 commit。
+- 已提交并推送 GitHub origin/main（f02ff76）。
