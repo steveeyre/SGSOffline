@@ -1490,7 +1490,7 @@ export const GENERALS: GeneralDefinition[] = [
             },
             {
                 id: 'chenqun_faen', name: '法恩',
-                description: '当一名角色翻至正面或横置后，你可以令其摸一张牌。',
+                description: '当一名角色翻面或横置后，你可以令其摸一张牌',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_HP_CHANGED,
             },
         ],
@@ -7603,14 +7603,14 @@ export const GENERALS: GeneralDefinition[] = [
         id: 'wuyi', name: '吴懿', maxHp: 4, gender: 'male', kingdom: 'shu',
         skills: [
             {
-                id: 'wuyi_shibian', name: '识变',
+                id: 'wuyi_benxi', name: '奔袭',
                 description: '每轮开始时，你可以选择一名其他角色，本轮内：1.其攻击范围内的其他角色视为在你的攻击范围内；2.当你使用【杀】或普通锦囊牌时，可以额外指定其攻击范围内的一名其他角色为目标。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
             },
             {
-                id: 'wuyi_pibu', name: '庇部',
-                description: '①当你的上家或下家每回合首次成为不为你使用的【杀】或普通锦囊牌的唯一目标时，你可以摸一张牌，将此牌的目标改为你；②当你的上家或下家每回合首次使用【杀】或普通锦囊牌结算结束后，你可以摸一张牌，然后你可以视为使用此牌。',
-                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
+                id: 'wuyi_shibian', name: '识变',
+                description: '当你距离1以内的角色每回合首次使用【杀】或普通锦囊牌结算结束后，你可以摸一张牌，然后你可以视为使用此牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
             },
         ],
     },
@@ -8110,6 +8110,122 @@ export const GENERALS: GeneralDefinition[] = [
             },
         ],
     },
+    // 第四十二批：丁夫人
+    {
+        id: 'dingfuren', name: '丁夫人', maxHp: 3, gender: 'female', kingdom: 'wei',
+        skills: [
+            {
+                id: 'dingfuren_fengyan', name: '讽言',
+                description: '出牌阶段各限一次，你可以选择一名体力值/手牌数不大于你的其他角色，令其交给你一张手牌/视为对其使用一张无次数限制的【杀】。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'dingfuren_fudao', name: '抚悼',
+                description: '游戏开始时，你选择一名其他角色：1.当你或其每回合第一次使用牌指定另一方为目标后，各摸两张牌；2.当你或该角色死亡后，杀死你或其的角色获得“决裂”标记（“决裂”角色：1.受到你或“抚悼”角色造成的伤害+1；2.使用黑色牌指定你为目标后本回合不能再使用牌）。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+        ],
+    },
+    // 第四十二批：SP陈登
+    {
+        id: 'chendeng_sp', name: 'SP陈登', maxHp: 4, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'chendeng_sp_wangzu', name: '望族',
+                description: '每回合限一次，当你受到其他角色造成的伤害时，你可以弃置一张手牌，令此伤害-1。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_HP_CHANGED,
+            },
+            {
+                id: 'chendeng_sp_yingshuo', name: '营说',
+                description: '出牌阶段限一次，你可以交给你攻击范围内的一名其他角色一张牌，令其选择一项：1.受到你对其造成的1点伤害；2.交给你至少两张牌。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'chendeng_sp_fuyuan', name: '扶援',
+                description: '当一名角色成为【杀】的目标后，若其本回合此前没有成为过红色牌的目标，你可以令其摸一张牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
+            },
+        ],
+    },
+    // 第四十二批：胡烈
+    {
+        id: 'hulie', name: '胡烈', maxHp: 4, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'hulie_chuanyu', name: '传舆',
+                description: '每轮开始时，你可交给一名角色1张牌，称为“舆”。每当“舆”因使用进入弃牌堆时，你可将其交给本轮未获得过“舆”的一名角色。每轮结束时，弃置所有“舆”，你可令本轮所有获得过“舆”的角色依次视为对你指定的一名角色使用【杀】（不限距离）。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+            {
+                id: 'hulie_yitou', name: '倚投',
+                description: '其他角色的出牌阶段开始时，若其手牌数为全场最多，你可将所有手牌交给该角色，直到本回合结束，该角色造成伤害后，你摸1张牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+        ],
+    },
+    // 第四十二批：徐妏
+    {
+        id: 'xuwen', name: '徐妏', maxHp: 3, gender: 'female', kingdom: 'wu',
+        skills: [
+            {
+                id: 'xuwen_fuhui', name: '赋绘',
+                description: '每种牌名每回合限一次，你可将两张手牌当作任意一张基本牌或普通锦囊牌使用，若两张手牌的花色组合为本回合首次，你可摸一张牌。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'xuwen_mohua', name: '摹画',
+                description: '每轮限一次，其他角色回合结束时，你可依序使用其出牌阶段使用的相同牌名的基本牌或普通锦囊牌（视为该角色使用），若此牌目标与其使用该牌时存在相同目标，你摸此牌相同目标数的牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+        ],
+    },
+    // 第四十二批：SP文聘
+    {
+        id: 'wenpin_sp', name: 'SP文聘', maxHp: 4, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'wenpin_sp_bibu', name: '庇部',
+                description: '当你距离1以内的角色每回合首次成为不为你使用的【杀】或普通锦囊牌的唯一目标时，你可以弃置一张牌，将此牌的目标改为你',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
+            },
+            {
+                id: 'wenpin_sp_jintang', name: '金汤',
+                description: '一名角色的回合结束时，每达成一项，你便摸一张牌：1.本回合没有其他角色受到过伤害；2.你的手牌数不小于体力值。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+        ],
+    },
+    // ── 乱斗池第四十三批：神庞统 / 乐就 ──
+    {
+        id: 'pangtong_shen', name: '神庞统', maxHp: 1, gender: 'male', kingdom: 'shu',
+        skills: [
+            {
+                id: 'pangtong_shen_luansuo', name: '鸾锁',
+                description: '锁定技，回合开始时，本回合所有角色：1.不能弃置手牌；2.手牌视为【铁索连环】直到与之花色相同的牌进入弃牌堆。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_TURN_START,
+            },
+            {
+                id: 'pangtong_shen_fengliao', name: '凤燎',
+                description: '锁定技，转换技，当你使用牌指定一名角色为唯一目标后，阳：你令其摸一张牌；阴：你对其造成1点火焰伤害。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
+            },
+            {
+                id: 'pangtong_shen_kunyu', name: '鹍浴',
+                description: '锁定技，①你的体力上限始终为1；②当你濒死求桃结束后，若你未脱离濒死状态，你随机将牌堆或弃牌堆中一张火属性伤害牌永久移出游戏，将体力值调整至1点。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_DYING,
+            },
+        ],
+    },
+    {
+        id: 'yuejiu', name: '乐就', maxHp: 4, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'lejiu_cuijin', name: '催进',
+                description: '当你或你攻击范围内的其他角色使用【杀】或【决斗】时，你可以弃置一张牌，令此牌对目标角色造成的伤害 + 1。每名目标限一次，当此牌被无效或抵消后、或造成的伤害被防止时，你摸两张牌，对使用者造成 1 点伤害',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+            },
+        ],
+    },
 ]
 
 /** 没有对应武将的衍生技：斗地主的地主技，开局由模式直接授予 */
@@ -8484,6 +8600,8 @@ export const BRAWL_POOL_IDS: string[] = [
     'ganfuren',
     // 第四十一批：SP太史慈
     'taishici_sp',
+    // 第四十二批：丁夫人 / SP陈登 / 胡烈 / 徐妏 / SP文聘
+    'dingfuren', 'chendeng_sp', 'hulie', 'xuwen', 'wenpin_sp', 'pangtong_shen', 'yuejiu',
 ]
 
 function poolFromIds(ids: string[]): GeneralDefinition[] {
@@ -8533,6 +8651,7 @@ export function getGeneralById(id: string): GeneralDefinition | undefined {
 export function getGeneralName(general: { generalId: string }): string {
     return getGeneralById(general.generalId)?.name ?? general.generalId
 }
+
 
 
 

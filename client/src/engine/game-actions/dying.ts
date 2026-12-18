@@ -17,7 +17,7 @@ import {
     runDeathBeforeDiscardHooks, runDeathKillerAfterAskHooks, runDeathKillerRewardHooks, runDeathRecordedHooks,
     runDeathSelfAskHooks, runDyingAskHooks, runDyingEntryHooks, runDyingQueueHooks,
     runDyingRescueAskHooks, runDyingRescueAskTailHooks, runDyingSoloRescueHooks,
-    runDyingStartHooks, runDyingTailHooks, runLostSkillCleanups, runQuanfengLossHooks,
+    runDyingStartHooks, runDyingDeathInterceptHooks, runDyingTailHooks, runLostSkillCleanups, runQuanfengLossHooks,
 } from './dying-hooks'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { Card, EquipSlot, Faction, GameMode, GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
@@ -104,8 +104,8 @@ export function enterDyingState(
     }
 
     if (askOrder.length === 0) {
-        // 无人可询问，直接死亡
-        handleDeath(state, attacker, target)
+        // 无人可询问，直接死亡；鹍浴（神庞统）在此时将体力调整至1并移出一张火属性伤害牌
+        if (!runDyingDeathInterceptHooks(state, target)) handleDeath(state, attacker, target)
         return
     }
 

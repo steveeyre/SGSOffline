@@ -227,3 +227,6 @@ import './liaohua-skills'
 import './lechen-zhanghu-skills'
 import './ganfuren-skills'
 import './taishici-sp-skills'
+import './brawl-batch42-skills'
+import './brawl-batch43-skills'
+

@@ -28,7 +28,7 @@ import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
 import { xiahuiLocksCard } from './legal-gates'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
-import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
+import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
 import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, compensateGreenDragon, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import { runGiveCardsHooks } from './give-hooks'
 import './damage'
@@ -319,6 +319,8 @@ export function tryFreeUse(state: GameState, general: GeneralInstance, card: Car
 
 /** 弃置目标手牌里的一张（随机），用于弓骑等 */
 export function discardRandomHandCardOf(state: GameState, picker: GeneralInstance, victim: GeneralInstance): Card | undefined {
+    // 鸾锁（神庞统）：本回合所有角色不能弃置手牌
+    if (luansuoBlocksHandDiscard(state)) return undefined
     if (victim.hand.length === 0) return undefined
     const card = victim.hand.splice(randomInt(victim.hand.length), 1)[0]
     state.discard.push(card)

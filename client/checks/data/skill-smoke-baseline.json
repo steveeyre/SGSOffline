@@ -552,11 +552,6 @@
    "reason": "missing-id"
   },
   {
-   "id": "wuyi_pibu",
-   "name": "庇部",
-   "reason": "missing-id"
-  },
-  {
    "id": "wuyi_shibian",
    "name": "识变",
    "reason": "missing-id"
@@ -863,3 +858,4 @@
   }
  ]
 }
+

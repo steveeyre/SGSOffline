@@ -34,6 +34,37 @@ export function respondSkillActivateConfirm(
     // 默认放弃；下列分支只在确有收益时改为 confirm
     payload.action = 'decline'
 
+    // 催进（乐就）：弃一张牌令【杀】/【决斗】伤害+1，被抵消/防止时还能摸二反伤；有牌就发动
+    if (skillId === 'lejiu_cuijin' && self?.alive) {
+        const hasCost = self.hand.length + Object.values(self.equip ?? {}).filter(Boolean).length > 0
+        if (hasCost) payload.action = 'confirm'
+        return
+    }
+
+    // 赋绘（徐妏）：先定牌类别再定牌名；两个选项都只看引擎 ctx.options（已按剩余牌名过滤）。
+    if (skillId === 'xuwen_fuhui_category') {
+        const catOpts = ((ctx.options as { action: string }[] | undefined) ?? [])
+        const catPick = catOpts.find(o => o.action === 'trick') ?? catOpts[0]
+        if (catPick) payload.action = catPick.action
+        return
+    }
+    if (skillId === 'xuwen_fuhui_name' && self?.alive) {
+        const nameOpts = ((ctx.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+        const hasFoeInRange = state.generals.some(g => g.alive && g !== self
+            && isEnemy(state, g, playerId) && getAttackRange(self, g, state.generals).inRange)
+        const namePick = (self.hp < self.maxHp ? nameOpts.find(a => a === 'peach') : undefined)
+            ?? (hasFoeInRange ? nameOpts.find(a => a === 'attack') : undefined)
+            ?? nameOpts.find(a => a === 'dismantle' || a === 'duel' || a === 'steal' || a === 'fire_attack')
+            ?? nameOpts.find(a => a === 'draw_two' || a === 'peach_garden' || a === 'barbarians' || a === 'arrows' || a === 'iron_chain')
+            ?? nameOpts[0]
+        if (namePick) payload.action = namePick
+        return
+    }
+    if (skillId === 'xuwen_fuhui_draw') {
+        payload.action = 'confirm'
+        return
+    }
+
     // 称象（SP曹冲）：摸一张已经到手（不可拒绝），要不要再弃牌换「取消目标」。
     // 只在能凑出算式、且代价不超过两张小牌时才弃；算式与具体牌一起提交。
     if (skillId === 'caochong_sp_chengxiang') {
@@ -2002,3 +2033,4 @@ export function respondSkillActivateConfirm(
     }
     return
 }
+

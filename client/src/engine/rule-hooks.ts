@@ -32,6 +32,12 @@ export type SlashDodgedHook = (
 /** 【无懈可击】成功抵消或反制之后触发 */
 export type NegateResolvedHook = (state: GameState, user: GeneralInstance) => void
 
+/** 无懈窗口最终判定某张锦囊被无懈（结算生效前）时触发 */
+export type NegateCanceledHook = (
+    state: GameState,
+    nw: { trickCardId?: string; trickUserIndex: number; trickTargetIndex: number; trickCardName: string },
+) => void
+
 /** 【铁索连环】结算完成（横置 / 重置）后触发，用于追加横置目标 */
 export type IronChainHook = (
     state: GameState,
@@ -43,6 +49,7 @@ const drawPhaseHooks: DrawPhaseHook[] = []
 const slashPreHooks: SlashPreHook[] = []
 const slashDodgedHooks: SlashDodgedHook[] = []
 const negateResolvedHooks: NegateResolvedHook[] = []
+const negateCanceledHooks: NegateCanceledHook[] = []
 const ironChainHooks: IronChainHook[] = []
 
 export function registerSlashDodgedHook(hook: SlashDodgedHook): () => void {
@@ -80,6 +87,21 @@ export function clearNegateResolvedHooks(): void {
 
 export function applyNegateResolvedHooks(state: GameState, user: GeneralInstance): void {
     for (const hook of negateResolvedHooks) hook(state, user)
+}
+
+export function registerNegateCanceledHook(hook: NegateCanceledHook): () => void {
+    negateCanceledHooks.push(hook)
+    return () => {
+        const i = negateCanceledHooks.indexOf(hook)
+        if (i >= 0) negateCanceledHooks.splice(i, 1)
+    }
+}
+
+export function applyNegateCanceledHooks(
+    state: GameState,
+    nw: { trickCardId?: string; trickUserIndex: number; trickTargetIndex: number; trickCardName: string },
+): void {
+    for (const hook of negateCanceledHooks) hook(state, nw)
 }
 
 export function registerIronChainHook(hook: IronChainHook): () => void {
@@ -146,4 +168,45 @@ export function applySlashPreHooks(
         if (!hook(state, attacker, targets, card)) return false
     }
     return true
+}
+export type CardTargetedHook = (
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+) => void
+
+/** 牌被无效 / 抵消（防具、藤甲、无懈等）后通知；cardId 与目标下标用于按牌补偿 */
+export type CardNullifiedHook = (state: GameState, cardId: string, targetIndex: number) => void
+
+const cardTargetedHooks: CardTargetedHook[] = []
+const cardNullifiedHooks: CardNullifiedHook[] = []
+
+export function registerCardTargetedHook(hook: CardTargetedHook): () => void {
+    cardTargetedHooks.push(hook)
+    return () => {
+        const i = cardTargetedHooks.indexOf(hook)
+        if (i >= 0) cardTargetedHooks.splice(i, 1)
+    }
+}
+
+export function applyCardTargetedHooks(
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+): void {
+    for (const hook of cardTargetedHooks) hook(state, user, card, targets)
+}
+
+export function registerCardNullifiedHook(hook: CardNullifiedHook): () => void {
+    cardNullifiedHooks.push(hook)
+    return () => {
+        const i = cardNullifiedHooks.indexOf(hook)
+        if (i >= 0) cardNullifiedHooks.splice(i, 1)
+    }
+}
+
+export function applyCardNullifiedHooks(state: GameState, cardId: string, targetIndex: number): void {
+    for (const hook of cardNullifiedHooks) hook(state, cardId, targetIndex)
 }

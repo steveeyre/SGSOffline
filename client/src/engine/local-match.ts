@@ -14,6 +14,7 @@ import { createDeck, getDeckPreference, shuffleDeck } from './cards'
 import { deckMetaFromDeck } from './deck-meta'
 import { addLog, createGeneralInstance } from './game-state'
 import { initGameActions } from './game-actions/lifecycle'
+import { triggerDingfurenFudaoStart } from './game-actions/brawl-batch42-skills'
 import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerZhugeliangSpGameStart, triggerHongyanChoose } from './game-actions/setup'
 import { initDongzhaoMiaolue } from './game-actions/dongzhao-skills'
 import { initCangzhuoRecords } from './game-actions/wangyun-zu-skills'
@@ -300,6 +301,8 @@ export function localDeployGenerals(
             general.hand.push(...qiaobianCards)
             addLog(state, `【${def.name}】发动【巧变】，游戏开始时额外摸${qiaobianCards.length}张牌`)
         }
+        // 抚悼（丁夫人）：游戏开始时选择同伴
+        triggerDingfurenFudaoStart(state)
         state.phase = GamePhase.PLAYING
         state.turnPhase = TurnPhase.TURN_START
         state.activePlayerFaction = Faction.COOL
@@ -351,3 +354,4 @@ function sortGeneralsBySeat(generals: GameState['generals']) {
         .map(({ faction, role }) => generals.find((g) => g.faction === faction && g.seatRole === role))
         .filter((g): g is NonNullable<typeof g> => g !== undefined)
 }
+

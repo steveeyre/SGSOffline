@@ -1,3 +1,4 @@
+import { triggerHulieChuanyuRoundEnd, triggerHulieChuanyuRoundStart } from './game-actions/brawl-batch42-skills'
 import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
 import {
     GameState,
@@ -138,6 +139,8 @@ export function startNewRound(state: GameState): void {
     }
     // 迂志（族钟会）②：每轮结束时弃置标记牌，并按条件选择一项
     triggerYuzhiRoundEnd(state)
+    // 传舆（胡烈）：每轮结束
+    triggerHulieChuanyuRoundEnd(state)
     rs.turnsThisRound = 0
     rs.roundNumber++
     rs.currentActionStep = 0
@@ -153,6 +156,8 @@ export function startNewRound(state: GameState): void {
     triggerYuzhiRoundStart(state)
     // 暮锐（张翼）①：每轮开始时可使用一张牌
     maybeMuruiRoundStart(state)
+    // 传舆（胡烈）：每轮开始
+    triggerHulieChuanyuRoundStart(state)
 
     addLog(state, `═══ 第 ${rs.roundNumber} 大回合开始 ═══ 先手方：${factionName(rs.firstMover)}`)
 
@@ -1077,4 +1082,6 @@ initTurnFinish({
     triggerLipanTurnEnd,
     triggerZhimeng,
 })
+
+
 

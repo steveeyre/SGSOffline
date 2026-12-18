@@ -23,6 +23,9 @@ export interface SkillDef {
 // ── 各武将出牌阶段可主动发动的技能（顺序即按钮顺序；名称与描述统一取 generals.ts）──
 export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     taishici_sp: ['taishici_sp_yinzhan'],
+    dingfuren: ['dingfuren_fengyan'],
+    chendeng_sp: ['chendeng_sp_yingshuo'],
+    xuwen: ['xuwen_fuhui'],
     simalang: ['simalang_quji'],
     gongsunzan_mou: ['gongsunzan_mou_baojing'],
     guanping_sp: ['guanping_sp_yiji'],
@@ -364,3 +367,4 @@ export function acquiredSkillDefs(general: GeneralClientView): SkillDef[] {
     }
     return out
 }
+

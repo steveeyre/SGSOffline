@@ -2276,6 +2276,57 @@ export interface GeneralBrawlMarks {
     /** 饮战（SP太史慈）：技能生效的阶段键与已使用的【杀】数（0=下一张-1，1=下下张+1） */
     taishiciSpYinzhanPhase?: string
     taishiciSpYinzhanSlashes?: number
+
+    // ── 乱斗池第四十二批（2026-12-18）──
+    /** 讽言（丁夫人）：本回合已发动交牌 / 视为杀 */
+    dingfurenFengyanHandTurn?: number
+    dingfurenFengyanSlashTurn?: number
+    /** 抚悼（丁夫人）：同伴下标 / 每回合首次互指的回合 / 决裂标记来源与生效点 */
+    fudaoPartnerIndex?: number
+    fudaoPairTurn?: number
+    fudaoBrokenSources?: number[]
+    fudaoBrokenOwners?: number[]
+    fudaoNoCardsTurn?: number
+    /** 望族（SP陈登）：本回合已发动弃牌减伤 */
+    chendengSpWangzuTurn?: number
+    /** 营说（SP陈登）：本回合已发动 */
+    chendengSpYingshuoTurn?: number
+    /** 扶援（SP陈登）：成为红色牌目标的回合 / 扶援已触发 */
+    redTargetTurn?: number
+    fuyuanDoneTurn?: number
+    /** 传舆（胡烈）：本回合获得过舆的回合与下标 / 本轮获得者 */
+    hulieYuReceivedRound?: number
+    hulieYuRecipientsRound?: number[]
+    hulieYuRecipientsRoundNo?: number
+    /** 倚投（胡烈）：获得你手牌的角色的本回合标记 */
+    hulieYitouOwner?: number
+    hulieYitouTurn?: number
+    /** 赋绘（徐妏）：本回合已用的各牌名 / 花色组合 / 本回合首次组合 */
+    xuwenFuhuiTurn?: number
+    xuwenFuhuiNames?: string[]
+    xuwenFuhuiPairs?: string[]
+    /** 摹画（徐妏）：其他角色出牌阶段使用的牌记录 */
+    xuwenMohuaRound?: number
+    xuwenMohuaTurn?: number
+    xuwenMohuaCards?: Array<{ name: string; suit: string; value: number; targets: number[]; category: string }>
+    /** 庇部（SP文聘）：本回合已触发过的目标 / 本回合标记 */
+    wenpinSpBibuTurn?: number
+    wenpinSpBibuTargets?: number[]
+    /** 金汤（SP文聘）：本回合已结算 */
+    wenpinSpJintangTurn?: number
+    /** 吴懿（新识变）：每回合首次触发过的角色与回合 */
+    wuyiShibianCopyTurn?: number
+    wuyiShibianCopyUsers?: number[]
+    /** 最近一次受到伤害的回合（SP文聘金汤判定） */
+    lastDamagedTurn?: number
+    /** 鸾锁（神庞统）：本回合生效的回合序号 / 已进入弃牌堆的牌 id 基线 / 已失效的花色 */
+    luanSuoActiveTurn?: number
+    luanSuoDiscardSeen?: string[]
+    luanSuoReleasedSuits?: string[]
+    /** 凤燎（神庞统）：当前形态为阳（true / undefined）或阴（false） */
+    pangtongShenFengliaoYang?: boolean
+    /** 催进（乐就）：已加伤/已结算过的牌记录 */
+    lejiuCuijinMarks?: Array<{ cardId: string; userIndex: number; targetIndices: number[]; penalized: number[] }>
 }
 
 /**
@@ -2848,3 +2899,5 @@ export type TurnPlanPhase = 'prep' | 'judge' | 'draw' | 'action' | 'discard' | '
  * 拆分与排序只为可读性，字段集合与原单接口完全一致。
  */
 export interface GeneralInstance extends GeneralCoreState, GeneralClassicMarks, GeneralBalanceMarks, GeneralBalanceExtMarks, GeneralBrawlMarks, GeneralCommonMarks {}
+
+

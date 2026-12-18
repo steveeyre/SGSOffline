@@ -372,18 +372,18 @@ export function flipGeneral(state: GameState, general: GeneralInstance, reason: 
     triggerChenqunSpFaen(state, general)
     // 鹰视（闪司马懿）：翻面时观看牌堆底三张并蓄谋
     maybeYingshiFlip(state, general)
-    if (general.flipped) {
-        if (hasSkill(general, 'xiahouyuan_shebian')) {
-            askSkill(state, general, 'xiahouyuan_shebian', '设变', '移动场上一张装备牌')
-        }
-        return
-    }
-    // 法恩（陈群）：任意角色翻至正面（含陈群自己）
+    // 法恩（陈群）：任意角色翻面或横置后（正反方向都算），可令其摸一张
     for (const g of state.generals) {
         if (!g.alive) continue
         if (hasSkill(g, 'chenqun_faen')) {
             askSkill(state, g, 'chenqun_faen', '法恩', `令【${nm}】摸一张牌`, { chenqun_faen_targetIndex: indexOfGeneral(state, general) })
         }
+    }
+    if (general.flipped) {
+        if (hasSkill(general, 'xiahouyuan_shebian')) {
+            askSkill(state, general, 'xiahouyuan_shebian', '设变', '移动场上一张装备牌')
+        }
+        return
     }
     // 解围②（谋曹仁）：从背面翻至正面
     if (hasSkill(general, 'caoren_mou_jiewei')) {

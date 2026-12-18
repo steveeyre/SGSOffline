@@ -28,12 +28,12 @@ import { derivedRolesOf, GENERAL_ROLES } from '../../src/engine/general-meta'
 /** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
     特殊: 5,
-    辅助: 85,
-    牌差: 109,
+    辅助: 89,
+    牌差: 110,
     菜刀: 88,
-    直伤: 49,
+    直伤: 50,
     控制: 90,
-    防御: 46,
+    防御: 47,
     回复: 14,
 }
 
@@ -47,7 +47,7 @@ const EXPECTED_TAGS = { generals: 96, tags: 140 }
  * 主分类 / 顺序变动后按新表重算此常量：增删武将、改主分类或改武将 id 都会让它变，
  * 具体是哪一次变的不写在源码里，看 git log。
  */
-const PRIMARY_FINGERPRINT = '611f2e67'
+const PRIMARY_FINGERPRINT = '4d1cb504'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
@@ -204,7 +204,7 @@ function fnv1a(text: string): string {
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 486', GENERAL_ARCHETYPE_LIST.length === 486, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 493', GENERAL_ARCHETYPE_LIST.length === 493, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))
@@ -342,6 +342,8 @@ const redundantRoles = Object.entries(GENERAL_ROLES)
 check('定位表不写与流派派生一致的条目', redundantRoles.length === 0, redundantRoles)
 
 finishChecks('武将流派检查')
+
+
 
 
 

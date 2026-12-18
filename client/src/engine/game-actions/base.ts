@@ -380,6 +380,12 @@ export function isLimitedSkillSpent(general: GeneralInstance, skillId: string): 
  */
 export function changeMaxHp(state: GameState, general: GeneralInstance, delta: number): void {
     if (!general || !delta) return
+    // 鹍浴（神庞统）：体力上限始终为 1，任何增减都压回 1
+    if (hasSkill(general, 'pangtong_shen_kunyu')) {
+        general.maxHp = 1
+        if (general.hp > 1) general.hp = 1
+        return
+    }
     const before = general.maxHp
     general.maxHp = Math.max(1, general.maxHp + delta)
     if (general.maxHp === before) return
@@ -628,6 +634,11 @@ export function registerDiscardBatchHook(hook: DiscardBatchHook): void {
 /** 弃牌原语：把一批牌置入弃牌堆，并通知「一次性弃置」钩子 */
 export function discardCardsOf(state: GameState, general: GeneralInstance | null, cards: Card[]): void {
     if (!cards.length) return
+    // 鸾锁（神庞统）：本回合所有角色不能弃置手牌（仍留在手里的直接保留）
+    if (general && luansuoActive(state)) {
+        cards = cards.filter(c => !general.hand.some(h => h.id === c.id))
+        if (!cards.length) return
+    }
     state.discard.push(...cards)
     if (!general) return
     // 罪论（诸葛瞻）的选项「本回合未弃置过牌」：只判弃置者本人，别人的牌被别人弃置不算
@@ -635,6 +646,59 @@ export function discardCardsOf(state: GameState, general: GeneralInstance | null
     for (const hook of discardBatchHooks) hook(state, general, cards.length)
     // 带牌面的「不因使用而失去」通知（萦香等）：钩子只在这里拿到具体牌
     runCardLostHooks(state, general, cards)
+}
+
+/** 鸾锁（神庞统）当前回合是否生效：找到本回合已发动鸾锁的拥有者 */
+export function luansuoActiveOwner(state: GameState): GeneralInstance | undefined {
+    return state.generals.find(g => hasSkill(g, 'pangtong_shen_luansuo')
+        && g.luanSuoActiveTurn !== undefined && g.luanSuoActiveTurn === (state.turnSerial ?? 0))
+}
+
+export function luansuoActive(state: GameState): boolean {
+    return !!luansuoActiveOwner(state)
+}
+
+/** 同步「花色相同的牌进入弃牌堆」：懒扫描弃牌堆相对回合开始基线的增量 */
+export function syncLuansuoReleasedSuits(state: GameState): void {
+    const owner = luansuoActiveOwner(state)
+    if (!owner) return
+    const seen = owner.luanSuoDiscardSeen ?? []
+    const released = owner.luanSuoReleasedSuits ?? []
+    let changed = false
+    let releasedNow = false
+    for (const c of state.discard) {
+        if (seen.includes(c.id)) continue
+        seen.push(c.id)
+        changed = true
+        if (c.suit !== CardSuit.NONE && !released.includes(c.suit)) {
+            released.push(c.suit)
+            releasedNow = true
+        }
+    }
+    if (changed) {
+        owner.luanSuoDiscardSeen = seen
+        owner.luanSuoReleasedSuits = released
+    }
+    if (releasedNow) {
+        addLog(state, `【鸾锁】${released.map(s => ({ spade: '♠', heart: '♥', club: '♣', diamond: '♦' } as Record<string, string>)[s] ?? s).join('、')}花色的手牌不再视为【铁索连环】`)
+    }
+}
+
+/** 手牌（指定花色）此刻是否仍视为【铁索连环】 */
+export function luansuoSuitActive(state: GameState, suit: CardSuit): boolean {
+    if (suit === CardSuit.NONE) return false
+    if (!luansuoActive(state)) return false
+    syncLuansuoReleasedSuits(state)
+    const owner = luansuoActiveOwner(state)
+    return !(owner?.luanSuoReleasedSuits ?? []).includes(suit)
+}
+
+export function luansuoCardAsIronChain(state: GameState, card: Card): boolean {
+    return luansuoSuitActive(state, card.suit)
+}
+
+export function luansuoBlocksHandDiscard(state: GameState): boolean {
+    return luansuoActive(state)
 }
 
 export function noteCardLoss(state: GameState, general: GeneralInstance, count = 1): void {

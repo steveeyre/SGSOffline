@@ -15,7 +15,7 @@ import { pendingCtx } from '../pending-context'
 import type { PendingContext } from '../pending-context'
 import { noteDecline } from '../public-events'
 import { randomInt } from '../rng'
-import { applyNegateResolvedHooks } from '../rule-hooks'
+import { applyCardNullifiedHooks, applyNegateResolvedHooks } from '../rule-hooks'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
 import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason } from './base'
@@ -642,6 +642,7 @@ export function processAutoExecutePendingImpl(state: GameState): void {
                 && (dodgeCtx.attackCard.suit === CardSuit.SPADE || dodgeCtx.attackCard.suit === CardSuit.CLUB)) {
                 addLog(state, `【${getGeneralName(target)}】的仁王盾抵消了黑色【杀】`)
                 noteArmorNullify(state, state.generals.indexOf(target), EquipmentCardName.NIOH_SHIELD)
+                applyCardNullifiedHooks(state, dodgeCtx.attackCard.id, state.generals.indexOf(target))
                 handleDodgeSucceeded(state, target, dodgeCtx)
                 continue
             }

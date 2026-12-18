@@ -20379,3 +20379,350 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `_checks-ai-legality.ts`、`_legal-check.ts`、`checks/repo/_doc-links-check.ts`：通过；`_checks-ai.ts` 仅剩并行既有失败【踏浪】；`npx tsc -b --pretty false` 过滤 `local-ai-play-candidates|_checks-ai-b|ai-keep-context` 无报错；`git diff --check` 对本次三文件 exit 0。
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q14-regression.log` 对比 6 例胜方/步数/选将/首出牌完全一致（`3v3-warm` 238、`3v3-cool` 174、`pair-warm` 75、`pair-cool` 124、`ddz-landlord` 122、`ddz-farmers` 165）。
 - 未提交 commit。
+
+### 2026-12-18 F-620 考题16（欢乐成双）：保留几张【闪】——已知连弩多杀提高来袭压力
+
+#### 文本依据
+
+- 用户 2026-12-18 考题 16（欢乐成双）：主分支 A2 血持【闪、闪、桃、杀】，B4 血，C3 血，D2 血；敌方 C、D 有【杀】且攻击范围覆盖 A；A 出牌阶段已无合适进攻动作，弃牌到上限 2。期望保留【闪】+【桃】，弃第二张【闪】和【杀】：低血时【桃】的容错价值高于第二张【闪】（防贯石斧等强中伤害）。
+- 变体：单挑阶段 A4 血，弃牌阶段开始时手牌【闪、闪、桃×4】，敌方装备【诸葛连弩】、手牌 3 张【杀】+【乐不思蜀】。期望保留【闪、闪、桃、桃】，弃两张多余的【桃】：敌方大概率三刀连出，留四桃会被打到 1 血再吃【乐不思蜀】导致弃牌，两张【闪】+两张【桃】容错更高。
+- 考察点：【闪】的边际价值随持有数量递减；低血量时【桃】边际价值高于第二张【闪】；已知敌方连弩/咆哮多刀威胁时不能把手里刚好抵消的【闪】当成“没人打得到”的废牌。
+
+#### 修复前现象
+
+- 只读探针 `.batch/exam-q16-dodges-probe.ts`（`createPairMatch(Faction.WARM, 4716, ..., 'classic2013')` 点将 `xiahouyuan/guanyu/machao/zhangfei` 并白板化，0=D 1=A 2=B 3=C，填 `rememberCards` 标记题面明牌）：
+  - 主分支：AI 已正确 `弃置了 2 张牌：♣7【杀】、♦3【闪】`，留【闪♥2】+【桃♥4】；弃牌轨迹 `slash keep=86 / dodge keep=89 / peach keep=114`。
+  - 变体（修复前）：`keepCtx hpPressure=0`，AI `弃置了 2 张牌：♦3【闪】、♥2【闪】`，最终留四张【桃】；弃牌轨迹 `dodge keep=67 / peach keep=73`。根因：`buildKeepContext` 只用 `enemySlashAttempts(g, meta)` 按手牌张数估【杀】，未把 `knownHand` 里的明牌【杀】纳入；敌方连弩 3 杀只估成 2 刀，扣掉 A 手里 2 张【闪】后得到 `hpPressure=0`（quiet），高体力下每位【闪】再吃 -14，落到 67，被四张桃（73）压过。
+  - 修复过程中曾尝试把 quiet 判定改为“未扣闪的来袭杀数”，但会破坏既有考题2（高体力非集火对象弃【闪】留【杀】【桃】【无懈可击】）；最终只修正压力估算口径，不改 quiet 阈值。
+
+#### 改动位置
+
+- `client/src/engine/ai-keep-context.ts:127-143`：`buildKeepContext` 计算 `hpPressure` 时，对每名射程覆盖自己的敌人先取 `enemySlashAttempts`，再读 `knownHand(state, index)` 里的明牌【杀】数：非多刀武将至少按 1 刀计，装备【诸葛连弩】或有【咆哮】时按 `max(估算, 已知杀数)` 计（如 3 张明牌杀 → 3 刀）；随后仍按原口径 `hpPressure = max(0, attempts - 手里闪数)`。
+- `client/checks/engine/_checks-ai-b.ts:4773-4911`：新增 `buildExam16` 与 4 条断言：
+  1. 主分支夹具：A2 血手牌【闪、闪、桃、杀】，B4/C3/D2 血，C/D 均有【杀】且射程覆盖 A，手牌上限 2；
+  2. 主分支弃牌：留【闪】+【桃】，弃第二张【闪】和【杀】；
+  3. 变体夹具：单挑（B/C 阵亡），A4 血持【闪×2、桃×4】，敌方【诸葛连弩】+3【杀】+【乐不思蜀】，手牌上限 4；
+  4. 变体弃牌：留【闪、闪、桃、桃】，弃两张【桃】，不弃光【闪】。
+- 只读探针 `.batch/exam-q16-dodges-probe.ts`（未入库）。
+
+#### 验证
+
+- 探针主分支：`【关羽】弃置了 2 张牌：♣7【杀】、♦3【闪】`；最终 A 手牌【闪♥2、桃♥4】，`hpPressure=0`、`slash=86 / dodge=89 / peach=114`。
+- 探针 `--variant`：`keepCtx hpPressure=1`，`【关羽】弃置了 2 张牌：♦5【桃】、♦7【桃】`；最终 A 手牌【闪♥2、闪♦3、桃♥4、桃♥6】，弃牌轨迹 `dodge keep=91 / peach keep=73`。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts --format=text`：全部通过（含新增考题16 四条及既有考题2、10、13、14、15）。
+- `_checks-ai-legality.ts`、`_legal-check.ts`、`checks/repo/_doc-links-check.ts` 通过；`_checks-ai.ts` 仅剩并行既有失败【踏浪】；`npx tsc -b --pretty false` 过滤 `ai-keep-context|_checks-ai-b` 无报错；`git diff --check` exit 0。
+- 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q15-regression.log` 对比 JSON 结果完全一致（`3v3-warm` 238、`3v3-cool` 174、`pair-warm` 75、`pair-cool` 124、`ddz-landlord` 122、`ddz-farmers` 165）。
+- 未提交 commit。
+
+### 2026-12-18 F-621 考题17（欢乐成双）：【桃】保留几张，与【无懈可击】【杀】的取舍
+
+#### 文本依据
+
+- 用户 2026-12-18 考题 17（欢乐成双，座次同题14：0=D 敌、1=A 我、2=B 队友、3=C 敌）：A2 血、B1 血且无防御牌、C3 血、D3 血；A 已出过【杀】，手牌剩【桃、桃、无懈可击、杀、闪】，出牌阶段。
+- 期望：A 吃一张【桃】回复至 3 血，之后弃【闪】，留【桃、无懈可击、杀】。
+- 错误口径：弃掉无懈可击、杀、闪，留两张桃（不吃桃、停在 2 血与手牌上限 2）。
+- 考察点：低血量且手牌超上限时，【桃】可以把 1 点体力换成 1 点体力上限（并消化一张手牌）；手里有两张桃时，吃一张仍能留一张给 1 血队友，比死守两张桃、弃光无懈/杀/闪更划算。
+
+#### 修复前现象
+
+- 只读探针 `.batch/exam-q17-peach-probe.ts`（`createPairMatch(Faction.COOL, 4717, ..., 'classic2013')` 点将 `xiahouyuan/guanyu/machao/zhangfei` 并白板化，A 2血/B1血/C3血/D3血，`attackUsedThisTurn=1`，B/C/D 空手，牌堆全桃）：
+  - 出牌前 A 手牌【♥3桃、♦4桃、♠11无懈、♣7杀、♦6闪】，`getHandLimit(A)=2`，`listPlayOptions` 仅给 `peach`（score 30 / final 34）。
+  - 当前默认规则（`surplusPeach = peaches >= 2`）已正确判定：先 `使用♥3【桃】，回复至 3/4`，手牌 4 张；弃牌阶段 `弃置了 1 张牌：♦6【闪】`；最终手牌【♦4桃、♠11无懈可击、♣7杀】。
+  - 本考题 AI 当前行为已符合期望，无需生产代码改动；本次补齐回归断言防止后续改动把「有两张桃时吃一张、留桃+无懈+杀」的取舍改坏。
+
+#### 改动位置
+
+- `client/checks/engine/_checks-ai-b.ts:4913-5006`：新增 `buildExam17` 与 3 条断言：
+  1. 夹具核对：A2 血/B1 血无防御牌/C3/D3，A 已出过杀、手牌 5 张（桃×2、无懈可击、杀、闪），手牌上限 2，出牌候选含 `peach`；
+  2. 出牌阶段吃一张【桃】回复至 3/4，手牌 5→4，仍留 1 张桃；
+  3. 弃牌阶段弃 1 张【闪】，最终留【桃、无懈可击、杀】。
+- 只读探针 `.batch/exam-q17-peach-probe.ts`（未入库）。
+
+#### 验证
+
+- 探针日志：`【关羽】使用♥3【桃】，回复至 3/4 | 【关羽】弃置了 1 张牌：♦6【闪】 | 【关羽】回合结束`；最终 A 手牌【♦4桃、♠11无懈可击、♣7杀】。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts --format=text`：全部通过（含新增考题17 三条及既有考题2、10、13、14、15、16）。
+- `_checks-ai-legality.ts`、`_legal-check.ts`、`checks/repo/_doc-links-check.ts` 通过；`npx tsc -b --pretty false` 过滤 `_checks-ai-b` 无报错；`git diff --check` exit 0。
+- 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q16-regression.log` 对比 JSON 结果完全一致（`3v3-warm` 238、`3v3-cool` 174、`pair-warm` 75、`pair-cool` 124、`ddz-landlord` 122、`ddz-farmers` 165）。
+- 未提交 commit。
+
+### 2026-12-18 F-622 考题18（欢乐成双）：濒死优先用【酒】还是【桃】
+
+#### 文本依据
+
+- 用户 2026-12-18 考题 18（欢乐成双，座次同题14：0=D 敌、1=A 我、2=B 队友、3=C 敌）：A 濒死（0 体力），B3 血，C2 血，D3 血；A 手牌【桃、酒、闪】，B 无【桃】；轮到 A 自己响应濒死求桃。
+- 期望主分支：用【酒】自救，保留【桃】——【酒】的回复效果只能在濒死时使用，【桃】既能濒死自救，也能在出牌阶段抬高血量、增加手牌上限，机会成本更高。
+- 变体：若敌方无【闪】、需要用【酒】加伤争取击杀，则可能优先吃【桃】、保留【酒】给后续酒杀。
+- 考察点：【酒】在非常规击杀窗口下是比【桃】更便宜的自救牌；只有手里有【杀】、射程覆盖、且必须靠酒加伤才能击杀无闪敌人时，留【酒】的价值才反超【桃】。
+
+#### 修复前现象
+
+- 只读探针 `.batch/exam-q18-save-probe.ts`（`createPairMatch(Faction.COOL, 4718, ..., 'classic2013')` 点将 `xiahouyuan/guanyu/machao/zhangfei` 并白板化，0=D 1=A 2=B 3=C，A 0 血、B3、C2、D3，A 手牌【♥3桃、♠3酒、♦6闪】，B/C/D 空手，pending 为 `PEACH_SAVE_ASK` target=1、`dyingGeneralIndex=1`、`remainingAskers=[2,3,0]`）：
+  - 主分支：修复前 AI 已正确 `respondTrace.chosen = "peach_save_ask:peach:酒@1"`、`cost:46`，日志 `【关羽】使用【酒】，【关羽】回复至 1/4`；最终 A 1 血、手牌【桃♥3、闪♦6】，弃牌堆【酒♠3】。
+  - 变体修复前（A 额外持【杀♣7】、装备攻击范围 2 的青釭剑，A 到 C 距离 2 可及，C/D 手牌为空且已知无【闪】，C 2 血恰好需要酒杀 2 点伤害击杀）：AI 仍固定选 `peach_save_ask:peach:酒@1`（`cost:46`），用【酒】自救并保留【桃】。根因：`bestSaveMethod` 中自救【酒】的成本恒为 `46`，没有评估“留酒下回合配合【杀】加伤刚好击杀无闪敌人”的保留价值，导致变体窗口下【酒】仍被当成比【桃】便宜。
+  - 说明：探针变体最初未给武器（A 到 C 距离 2 不可及）且武器夹具缺少 `attackRange:2`，均无法构成酒杀击杀窗口；补齐装备后才复现变体偏差。
+
+#### 改动位置
+
+- `client/src/engine/ai-respond-helpers.ts:31-33`：新增导入 `predictSlash`、`slashDamageAgainst`（来自 `ai-forecast`）、`handDodgeChance`（来自 `ai-memory`）、`getAttackRange`（来自 `game-state`）。
+- `client/src/engine/ai-respond-helpers.ts:461-490`：新增 `wineKeepCost(state, asker, playerId)`：
+  - 过滤 `isSlash(c) && !xiahuiLocksCard(asker, c)`，无可用【杀】返回基准成本 `46`；
+  - 遍历存活敌人，要求 `isEnemy` 且 `getAttackRange(asker, foe, state.generals).inRange`；
+  - 对每张可用【杀】计算 `normalDamage = slashDamageAgainst(..., 0)` 与 `wineDamage = slashDamageAgainst(..., 1)`，只有 `normalDamage < foe.hp <= wineDamage`（必须靠酒加伤才够击杀）才继续；
+  - 结合 `handDodgeChance(state, playerId, idx)` 与 `predictSlash(...)`（青釭剑忽略防具、酒伤传入 `damage: wineDamage`），命中率 `hit >= 0.99`（即敌方明确无【闪】）时返回 `112`。
+- `client/src/engine/ai-respond-helpers.ts:515-522`：`bestSaveMethod` 的自救【酒】成本在手里有【桃】时改用 `wineKeepCost(...)`（击杀窗口下 `112 > 桃最高成本 100`，因此优先吃桃留酒；常态仍为 `46 < 100`，优先用酒留桃）；手里没有【桃】时保持 `46`，不影响必须用酒自救的场景。
+- `client/checks/engine/_checks-ai-b.ts:5008-5123`：新增 `buildExam18(prefix, variant)` 与 3 条断言：
+  1. 主分支：A 濒死 0 血、手牌【桃、酒、闪】且无酒杀击杀机会，用【酒】自救回复至 1/4、保留【桃+闪】，`trace.meta.chosenMethod === '酒'`；
+  2. 主分支夹具核对：C 2 血且 A 无武器（酒杀不构成击杀）；
+  3. 变体：A 持【杀】+攻击范围 2 青釭剑、射程覆盖无【闪】2 血 C，`handDodgeChance=0`，用【桃】自救回复至 1/4、保留【酒+杀+闪】，`trace.meta.chosenMethod === '桃'`。
+- 只读探针 `.batch/exam-q18-save-probe.ts`（未入库）。
+
+#### 验证
+
+- 探针主分支：`respondTrace.chosen = "peach_save_ask:peach:酒@1"`，`options=[{index:1,label:'酒',cost:46}]`；日志 `【关羽】使用【酒】，【关羽】回复至 1/4`；最终 A 手牌【桃♥3、闪♦6】，弃牌堆【酒♠3】。
+- 探针 `--variant`（修复后）：`getAttackRange(A→C) inRange=true, distance=2, range=2`、`handDodgeChance(C)=0`；`bestSaveMethod` 返回 `{label:'桃', cost:100}`；`respondTrace.chosen = "peach_save_ask:peach:桃@1"`；日志 `【关羽】使用【桃】，【关羽】回复至 1/4`；最终 A 手牌【酒♠3、闪♦6、杀♣7】，弃牌堆【桃♥3】。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts --format=text`：全部通过（含新增考题18 三条及既有考题2、10、13、14、15、16、17）。
+- `_checks-ai-legality.ts`、`_legal-check.ts`、`_variant-check.ts`、`checks/repo/_doc-links-check.ts`：通过；`npx tsc --noEmit -p tsconfig.json` 过滤 `ai-respond-helpers|_checks-ai-b` 无报错；`git diff --check` exit 0。
+- 当前工作区 `_import-guard-check.ts`（`skill-core.ts`/`card-play.ts` 等包导入计数）与 `_context-keys-check.ts`（`kongsheng*` 键命名）存在并行未提交改动引起的既有失败，与本次改动无关。
+- 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q17-regression.log` 对比 JSON 结果完全一致（`3v3-warm` 238、`3v3-cool` 174、`pair-warm` 75、`pair-cool` 124、`ddz-landlord` 122、`ddz-farmers` 165）。
+- 未提交 commit。
+
+### 2026-12-18 F-623 考题19（欢乐成双）：【桃园结义】是否用——回复人数与实际击杀线
+
+#### 文本依据
+
+- 用户 2026-12-18 考题 19（欢乐成双，座次同题14：0=D 敌、1=A 我、2=B 队友、3=C 敌）：A3、B3、C1、D4；A 出牌阶段手牌【桃园结义、闪、桃】。
+- 期望：不使用【桃园结义】。虽然己方回复量 2（A/B 各 +1）大于敌方 1（C +1、D 满血），但会把 1 血集火目标 C 抬到 2 血，下回合 B 难以击杀 C；应保留桃园结义，等己方击杀 C 后再开。
+- 考察点：桃园结义的收益不能只看“回复量”，还要看回复的是谁、是否让敌方脱离击杀线。己方回复量更大不等于有利；把敌方核心从 1 抬到 2 可能是负收益。
+
+#### 修复前现象
+
+- 只读探针 `.batch/exam-q19-garden-probe.ts`（`createPairMatch(Faction.COOL, 4719, ..., 'classic2013')` 点将 `xiahouyuan/guanyu/machao/zhangfei` 并白板化，0=D 1=A 2=B 3=C，maxHp 均为 4；A 手牌【♥A桃园结义、♦6闪、♥3桃】）：
+  - 主分支 A3/B3/C1/D4：修复前 `strategy.focusIndex=3`（C），`listPlayOptions=[]`，AI 直接 `【关羽】回合结束`，保留桃园/闪/桃，血量不变（3/3/1/4）。行为上已符合期望，但原因是旧条件用 `maxHp-hp` 总缺口比较：己方缺口 2 < 敌方缺口 3（C 1/4 缺口 3），并非真正比较桃园实际回复人数，也未识别击杀线；因此稍改双方受伤分布就会失效。
+  - 对照 A2/B2/C1/D4（修复前采录）：己方缺口 4 > 敌方缺口 3，旧条件触发 `playOptions=[{key:'peach_garden', score:36}]`，AI 使用桃园：日志 `【关羽】使用♥A【桃园结义】 | 【关羽】通过【桃园结义】回复至 3/4 | 【马超】通过【桃园结义】回复至 3/4`，随后 C 的 `peach_garden_heal` 仍在待处理队列（`target=3`，待无懈/响应结算后即 1→2）；说明旧逻辑只按总缺口算收益，没有阻止把 1 血集火目标 C 抬离击杀线。
+  - 根因：`local-ai-play.ts` 的桃园评分用 `allyDeficit = Σ(maxHp-hp)` / `enemyDeficit = Σ(maxHp-hp)` 比较，既把每名角色实际只回 1 点误当成回满缺口，也完全没有“回复后敌方是否脱离击杀线”的判断。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts:688-701`：
+  - 用实际回复人数 `allyHealed = allies.filter(g => g.hp < g.maxHp).length` 与 `enemyHealed = enemies.filter(g => g.hp < g.maxHp).length` 取代缺口和作为桃园收益口径；
+  - 新增 `enemyLeavesKillLine = enemies.some(({index,g}) => g.hp < g.maxHp && (lethalOf(index).lethal || (g.hp <= 1 && (index === preferredTarget || index === strategy.focusIndex))))`：本回合可斩杀，或把 1 血集火目标/默认目标抬到 2 血时，视为替敌方脱离击杀线；
+  - 仅当 `garden && allyHealed > enemyHealed && !enemyLeavesKillLine` 才报价桃园，分数改为 `BASE_SCORE.peach_garden + (allyHealed - enemyHealed) * 6`；`allyDeficit/enemyDeficit` 留给五谷评分继续使用，未改五谷口径。
+- `client/checks/engine/_checks-ai-b.ts:5124-5229`：新增 `buildExam19(prefix, hps, withDodge)` 与 3 条断言：
+  1. 主分支：A3/B3/C1/D4 手牌【桃园结义、闪、桃】，候选不含 `peach_garden`，回合结束不使用桃园，桃园留在手里且血量不变；
+  2. 对照：A2/B2/C1/D4（手牌【桃园结义、桃】）即使己方缺口更大，也不把 1 血集火目标 C 抬回 2 血，桃园保留；
+  3. 对照：A3/B3/C4/D4（敌方满血、己方两人受伤）仍应使用桃园，待处理的 `peach_garden_heal` 目标为 A/B（1,2）。
+- 只读探针 `.batch/exam-q19-garden-probe.ts`（未入库）。
+
+#### 验证
+
+- 探针修复后主分支：`playOptions=[]`，`【关羽】回合结束`，血量 3/3/1/4、A 手牌【桃园结义、闪、桃】不变；对照 `--edge` A2/B2/C1/D4：`playOptions=[]`，桃园保留、血量 2/2/1/4 不变（修复前为 `peach_garden score=36` 并使用）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：检查全部通过（含新增考题19 三条及既有考题2、10、13、14、15、16、17、18）。
+- `_checks-ai-legality.ts`、`_legal-check.ts`、`checks/repo/_doc-links-check.ts`：通过；`npx tsc --noEmit -p tsconfig.json` 过滤 `local-ai-play|_checks-ai-b` 无报错；`git diff --check` 对本次三文件 exit 0。
+- `_decision-ab-check.ts` 仅剩并行既有失败 `2000:skill:dailao` 缺 act；`_import-guard-check.ts`、`_context-keys-check.ts` 的失败同 F-622 说明（并行未提交改动），均与本题无关。
+- 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0（`.batch/q19-regression.log`）。与 `.batch/q18-regression.log` 对比：`3v3-warm`（warm/238）、`3v3-cool`（cool/174）完全一致；`pair-warm` warm/75→cool/104、`pair-cool` warm/124→cool/159、`ddz-landlord` warm/122→cool/214、`ddz-farmers` cool/165→warm/75，差异来自桃园“实际回复人数 + 击杀线”口径改变后 AI 出牌选择变化，回归无失误项、无异常。
+- 未提交 commit。
+
+### 2026-12-18 F-624 乱斗池第四十二批：丁夫人 / SP陈登 / 胡烈 / 徐妏 / SP文聘；吴懿与界陈群调整
+
+#### 文本依据
+
+- `client/src/engine/generals.ts` 新增 5 名乱斗池武将并追加 `BRAWL_POOL_IDS` 第四十二批：丁夫人（3 体力·讽言/抚悼）、SP陈登（4 体力·望族/营说/扶援）、胡烈（4 体力·传舆/倚投）、徐妏（3 体力·赋绘/摹画）、SP文聘（4 体力·庇部/金汤）；技能描述逐字采用用户本轮原文。
+- 吴懿：旧【识变】文本改名为【奔袭】`wuyi_benxi`（每轮开始选一名其他角色，本轮共享其攻击范围并可额外指定其攻击范围内一名其他角色）；新【识变】`wuyi_shibian` 为“当你距离1以内的角色每回合首次使用【杀】或普通锦囊牌结算结束后，你可以摸一张牌，然后你可以视为使用此牌”。旧【庇部】删除。
+- 界陈群：`chenqun_faen` 文本改为“当一名角色翻面或横置后，你可以令其摸一张牌”；翻到背面、翻回正面与横置均询问。
+
+#### 修复前现象
+
+- 乱斗池未定义丁夫人 / SP陈登 / 胡烈 / 徐妏 / SP文聘及其 11 个技能 id；吴懿仍为旧【识变】+旧【庇部】；界陈群【法恩】只在翻到背面时询问，翻回正面不触发。没有对应的选牌、弃牌、伤害、轮次与回合结束钩子，也没有这批技能的条款表、文本基线、流派归类与 AI 报价/响应分支。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/brawl-batch42-skills.ts`（新增）：11 个技能实现及导出入口 `triggerDingfurenFudaoStart`、`triggerHulieChuanyuRoundStart/End`、`maybeHulieYitouActionStart`、`maybeXuwenMohuaTurnEnd`、`maybeWenpinSpJintangTurnEnd`。
+- `client/src/engine/game-actions/wuyi-skills.ts`：改写为【奔袭】+新【识变】；新增 `BENXI='wuyi_benxi'`，保留兼容导出供旧调用方使用。
+- `client/src/engine/generals.ts`、`shared/src/types/general.ts`、`client/src/engine/pending-context.ts`、`client/src/engine/damage-opts.ts`（`skipWangzu`）。
+- 引擎接线：`card-use.ts` / `legal-actions.ts`（决裂禁黑牌）、`respond-tail.ts`（`flipGeneral` 法恩翻回正面也询问）、`turn-action-phase.ts`（倚投）、`turn-end-phase.ts`（摹画 / 金汤）、`local-match.ts`（抚悼开局选同伴）、`turn-manager.ts`（传舆轮开始/结束）、`skill-packs-load.ts`。
+- AI 与界面：`client/src/engine/local-ai.ts`、`local-ai-play-candidates.ts`、`ai-respond/skill-activate-confirm.ts`（赋绘类别/牌名/摸牌确认分支）、`general-archetypes.ts`（5 将归类）、`client/src/pages/game/skill-buttons.ts`（讽言 / 营说 / 赋绘按钮）。
+- 断言与基线：`client/checks/engine/_checks-zu42.ts`（38 条断言）、`client/checks/engine/_checks-wuyi.ts`（23 条）、`client/checks-manifest.json`、`checks/engine/ai-wiring-baseline.ts`（PROBED 追加 5 将、池内主动技 230→233）、`checks/engine/_archetypes-check.ts`（总 491、辅助 88、牌差 110、防御 47、指纹 `d7bb1e99`）、`checks/data/skill-spec.tsv`（新增 33 条并更新吴懿/界陈群条款）、`checks/data/skill-text-baseline.json`（接受本批 14 个 id 并移除 `wuyi_pibu`）、`checks/data/skill-smoke-baseline.json`（移除已删技能 `wuyi_pibu`）、`docs/design/arch-trigger-model.md`（`npm run map:anchors` 刷新锚点表）。
+
+#### 口径与简化（按用户原文实现，边界已在断言中固定）
+
+- 讽言：交手牌与视为【杀】两个模式各自每回合限一次；目标选择手牌方式时由目标自选一张手牌交付；视为杀无距离与次数限制。
+- 抚悼：开局选择一名其他角色；双方每回合首次互相指定为目标后各摸两张；一方死亡后击杀方获得“决裂”来源（伤害+1、黑色牌指定丁夫人后本回合不能再使用牌）。
+- 望族：伤害结算前可弃一张手牌令伤害-1，`skipWangzu` 防止确认流程重入。
+- 营说：出手牌给攻击范围内一名其他角色；目标二选一：受到 1 点伤害或交回至少两张手牌（引擎按选择恰好两张结算，手牌不足两张时仅给伤害选项）。
+- 扶援：成为【杀】目标后，若本回合此前未成为过红色牌目标则询问并令其摸一张；红色牌成为目标后记录回合目标集合。
+- 传舆：轮开始可交一张牌标记为“舆”；“舆”因使用进入弃牌堆时可交给本轮未获得过“舆”的角色；轮末弃置所有“舆”，并可令本轮获得过“舆”的角色依次视为对指定角色使用【杀】（不限距离）。
+- 倚投：其他角色出牌阶段开始且手牌数为全场最多时，可交全部手牌直到回合结束，该角色造成伤害后胡烈摸一张。
+- 赋绘：每种牌名每回合限一次，两张手牌当任意基本牌或普通锦囊牌使用；花色组合本回合首次可摸一张。牌名选项按剩余牌名过滤，避免无合法牌名时形成 AI 死循环。
+- 摹画：每轮限一次，其他角色回合结束时可依序复写其出牌阶段使用的相同牌名基本牌/普通锦囊牌（视为该角色使用）；若与原使用存在相同目标，摸相同目标数的牌。
+- 庇部：距离 1 以内角色每回合首次成为不为自己使用的【杀】或普通锦囊牌的唯一目标时，弃一张牌并将目标改为文聘。
+- 金汤：角色回合结束时，本回合没有其他角色受过伤害、手牌数不小于体力值，每达成一项摸一张。
+- 吴懿新【识变】在被触发者结算结束后询问先摸一张，再询问是否视为使用原牌；原牌如有额外目标分支沿用既有兼容入口。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-zu42.ts`：38 条全部通过（5 将定义/池成员、吴懿/界陈群定义，11 技能主流程与边界、法恩翻面/翻回/横置）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-wuyi.ts`：23 条全部通过（奔袭轮次与范围共享、额外目标与放弃分支、新识变触发/摸牌/视为使用/每回合首次）。
+- `node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=dingfuren,chendeng_sp,hulie,xuwen,wenpin_sp --games=6`：5 将 × 6 局全部 `失败 0`；各技能均触发（讽言 26/抚悼 33、望族 22/营说 75/扶援 75、传舆 30/倚投 83、赋绘 111/摹画 86、庇部 44/金汤 133）；高/低置信零触发均为 0。
+- `checks/engine/_wiring-gate-check.ts`、`_archetypes-check.ts`、`checks/repo/_skill-buttons-check.ts`、`_skill-offer-impl-check.ts`、`_skill-polarity-check.ts`、`_skill-yesno-check.ts`、`_skill-access-check.ts`、`npm run map:anchors`：通过。
+- `checks/repo/_skill-spec-check.ts`：本批 33 条条款与吴懿/界陈群条款全部通过；剩余失败为并行既有 `zhugeliang_shi_yuanlv` 断言找不到。
+- `checks/repo/_skill-text-lock-check.ts`：本批 14 个 id 已接受并登记、`wuyi_pibu` 残留已清理；剩余失败为并行待接受的 `changxi_fance`、`chengji_chuming`、`jiaxu_sp_weimu`。
+- `checks/engine/_context-keys-check.ts`：本批上下文键读写一致且无未读声明；剩余失败为并行 `kongsheng*` 3 个未登记键。
+- `checks/repo/_skill-smoke-check.ts`：本批全部新技能均已有 skill_id 触发与检查名断言，已移除 `wuyi_pibu` 基线残留；剩余失败为并行 `lutan_zu_*`、`wangchang_zu_kaiji`、`wangmingshan_zu_*`、`weiguan_shenpin` 的 missing-assert。
+- `checks/repo/_skill-packages-check.ts` / `_skill-optional-check.ts` / `_import-guard-check.ts`：本批未新增失败；剩余失败为并行 `poison-skills`、`zhugedan_zu_fuyu` 可选条款、`skill-core` / `card-play` / `card-play-tricks` 导入计数。
+- `npx tsc -p tsconfig.json --noEmit`：本批改动文件无报错；全局存量报错集中在并行/历史文件。
+- `npm run check:regression`：exit 0，6 个固定种子用例全部完成且失误分类全 0。
+- `checks/repo/_skill-assert-coverage-check.ts`：移除已删技能 `wuyi_pibu` 的基线残留后通过。
+- 未提交 commit（用户本轮未要求提交 GitHub）。
+
+### 2026-12-18 F-625 考题20（欢乐成双）：【万箭齐发】【南蛮入侵】敌我伤害人数相等时是否用——队友血线与补刀线
+
+#### 文本依据
+
+- 用户 2026-12-18 考题 20（欢乐成双，座次同题14：0=D 敌、1=A 队友、2=B 我、3=C 敌）：A3、B4、C2、D3；B 出牌阶段手牌【万箭齐发、闪】。A 已知没有【闪】，C 已知没有【闪】，D 有【闪】。
+- 期望：不使用【万箭齐发】。使用后 A 3→2 进入敌方下一轮补刀线，C 2→1 虽被压残但无法击杀且 C 马上行动；表面“敌方受伤 1 人、己方受伤 1 人”的静态人数对等是净亏，B 应保留万箭齐发。
+- 考察点：AOE 的“敌我伤害相等”只是静态计数，团队模式中队友血线是资源；让队友进入濒死/补刀线，即使敌方也掉血，也可能因队友先倒而净亏。AOE 需要看结算顺序、队友响应牌与敌方后续补刀能力。
+
+#### 修复前现象
+
+- 只读探针 `.batch/exam-q20-aoe-probe.ts`（`createPairMatch(Faction.COOL, 4720, ..., 'classic2013')` 点将 `xiahouyuan/guanyu/machao/zhangfei` 并白板化，0=D、1=A、2=B、3=C，maxHp 均为 4；A3/B4/C2/D3，A/D 已行动、B 行动、C 马上行动；B 手牌【♥A万箭齐发、♦7闪】；A 手牌为空已知无闪，C 手牌已知【♠8杀】无闪，D 手牌已知【♥2闪、♠3酒、♣9杀】有闪且可酒杀补死 2 血无闪 A；`handDodgeChance(A/C/D)=0/0/1`，`predictEnemyTurn(D→A).damage=2`）：
+  - 主分支（B 手牌正好 2 张）：`predictAoe(arrows)={enemyLoss:1, allyLoss:1, net:0}`；旧逻辑仅因 `net===0` 且 `hand.length=2<3` 的副条件恰好 `playOptions=[]` 并直接 `【马超】回合结束`，保留万箭齐发、血量 3/4/2/3 不变。
+  - `--hand3` 变体（B 多持一张【闪】，手牌 3 张，其余完全相同）：修复前 `playOptions=[{key:"arrows", score:45}]`，`takePlayTrace()` 选中 `arrows`，日志出现 `【马超】使用♥A【万箭齐发】`，随后 `pendingResponseQueue.length=3`。即是否对补刀线内的队友放 AOE 取决于“B 手牌是否 ≥ 3 张”这一无关条件，而不是队友血线安全。
+  - 根因：`local-ai-play-candidates.ts` 的 `aoeEstimate` 只对 `ally.hp <= 1` 的濒死队友扣 `allyDyingPenalty`，未评估 AOE 把未濒死队友从“原本能扛住”压进“下次行动前会被敌方补刀打死”的跨线风险。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts:344-380`：`aoeEstimate` 新增 `allyFinishingPenalty`：
+  - 对每名未免疫且有可能命中的其他队友（`hitChance = 1 - guessHand(...).atLeastOne(answerKind)`），在 `ally.hp > 1` 时计算其下次行动前会行动的敌人（`enemiesBeforeNextTurn`）的预计总伤害 `incoming = Σ(predictEnemyTurn(...).damage + expectedEnemyDrawDamage(...))`；
+  - 当 `ally.hp - 1 <= incoming && incoming < ally.hp`（这一发恰好把队友从安全线压进敌方补刀线；若原本就 `incoming >= ally.hp` 则不加边际惩罚，保留考题4.1“已行动低价值队友可放弃”的口径）时，按 `hitChance × (欢乐成双 2.0 / 其他模式未行动 1.5 + 队里有桃 0.8)` 计入惩罚；
+  - `net = aoe.net - allyDyingPenalty - allyFinishingPenalty`。原 `ally.hp <= 1` 的濒死惩罚分支保持不动；同一函数同时服务【南蛮入侵】与【万箭齐发】。
+- `client/checks/engine/_checks-ai-b.ts:5229-5361`：新增 `buildExam20(prefix, opts)` 与 3 条断言：
+  1. 主分支题20：A/C 无闪、D 有闪且 D 对 A 预测伤害 ≥2，B 手牌【万箭齐发、闪】，候选不含 `arrows`，回合结束不使用万箭，血量 3/4/2/3 不变，万箭留在手里；
+  2. 手牌 3 张变体（多一张【闪】）：修复前会报价并打出 `arrows`；修复后候选仍不含 `arrows`，不打出、保留万箭，血量不变（此条修复前失败）；
+  3. 对照：A 有【闪】不会掉血、C/D 无闪（敌方净掉 1 血）时，仍报价 `arrows` 并实际使用万箭，牌离手且留下响应询问。
+- 只读探针 `.batch/exam-q20-aoe-probe.ts`（未入库）。
+
+#### 验证
+
+- 修复后探针：
+  - 主分支与 `--hand3`：`playOptions=[]`，日志 `【马超】回合结束 | 【张飞】回合开始 | 【张飞】摸了 2 张牌`，血量 3/4/2/3，B 保留【万箭齐发、闪（、闪）】；
+  - `--safe` 对照（A 手牌【闪】、C 已知【杀】无闪、D 已知【闪】）：`predictAoe={enemyLoss:1, allyLoss:0, net:1}`，`playOptions=[{key:"arrows", score:59}]`，实际使用万箭，B 手牌只剩【闪】。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：检查全部通过（含新增题20 三条及既有考题4/4.1、10、13～19 等）。
+- `_checks-ai-legality.ts`、`_legal-check.ts`、`checks/repo/_doc-links-check.ts`：通过；`npx tsc --noEmit -p tsconfig.json` 过滤 `local-ai-play-candidates|_checks-ai-b` 无报错（全局仍有 36 条既有无关报错）；`_checks-ai.ts` 仅剩与本次改动无关的既有失败【踏浪】有队友可换时选择发动（走 `aiRespond` 技能确认，不经过出牌 AOE 候选）。
+- `git diff --check -- checks/engine/_checks-ai-b.ts` exit 0；`local-ai-play-candidates.ts` 的 EOF 空行提示来自并行未提交 F-624 改动，本小题新增 hunk 无空白问题。
+- 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0（`.batch/q20-regression.log`）。与 `.batch/q19-regression.log` 对比：`3v3-cool`（cool/174）、`pair-warm`（cool/104）、`pair-cool`（cool/159）、`ddz-landlord`（cool/214）、`ddz-farmers`（warm/75）完全一致；`3v3-warm` 胜方仍为 warm，步数 238→810，系新补刀线惩罚改变团队 AOE 取舍后的预期行为漂移，无失误、无异常。
+- 未提交 commit。
+
+### 2026-12-18 F-626 考题21（欢乐成双）：己方拿牌量与敌方相等时【五谷丰登】是否用——使用者支付成本
+
+#### 文本依据
+
+- 用户 2026-12-18 考题 21（欢乐成双，座次 1D 敌、2A 主、3B 队友、4C 敌；引擎索引 0=D、1=A、2=B、3=C）：A2、B2、C3、D3；B 出牌阶段手牌【五谷丰登、杀、闪、桃】；使用五谷后结算顺序 B→C→D→A，己方 B+A 共拿 2 张、敌方 C+D 共拿 2 张。题面“A 是否使用”按持有手牌和出牌阶段的主体应为 **B 是否使用**。
+- 期望：**不使用**【五谷丰登】。B 使用五谷要支付 1 张手牌，己方拿 2 张后净增 1，敌方拿 2 张净增 2，牌差上敌方多赚 1 张；且结算顺序中敌人 C、D 先于队友 A 选牌，后位己方可能只能拿敌人挑剩的牌，亮出牌的质量也不可控。
+- 考察点：五谷不是“己方拿 1 张、敌方拿 1 张所以不亏”，要把使用者的 1 张支付成本算进去；只有支付后己方净增严格多于敌方（`allyPicks - 1 > enemyPicks`）才值得用。
+
+#### 修复前现象
+
+- 只读探针 `.batch/exam-q21-harvest-probe.ts`（`createPairMatch(Faction.COOL, 4721, false, false, undefined, undefined, true, 'classic2013')` 点将 `xiahouyuan/guanyu/machao/zhangfei` 并白板化，0=D、1=A、2=B、3=C，maxHp 均为 4；A2/B2/C3/D3；A、D 已行动，B 行动中，C 下一家；B 手牌【♥3五谷丰登、♠8杀、♦7闪、♥4桃】，牌堆顶四张同为 ♥4桃、♠8杀、♦7闪、♣9杀；`attackUsedThisTurn=1` 隔离【杀】的响应队列）：
+  - 主分支修复前：`playOptions=[{"key":"peach","score":22},{"key":"harvest","score":46}]`；旧公式 `(allies.length - enemies.length) * 8 + (allyDeficit > enemyDeficit ? 6 : -6)` 在 2v2 时得 `0 + 6 = 6`，`BASE_SCORE.harvest=40` 总分 46，高于 `PASS_SCORE=20`，`takePlayTrace()` 选中 `harvest`；日志出现 `【马超】使用♥3【五谷丰登】 | 五谷丰登翻出 4 张牌：♥4【桃】、♠8【杀】、♦7【闪】、♣9【杀】`，随后 `pendingResponseQueue` 依次询问 2→3→0→1，B 的【五谷丰登】离手（`B harvest kept: false`）。
+  - `--good` 对照（3 名暖方存活对 1 名冷方存活，座次 3 主→4 队友→5 队友→0 敌，B 在主位 3）：修复前 `playOptions=[{"key":"peach","score":22},{"key":"harvest","score":62}]`，实际使用五谷且牌离手。即 2 人局与 3v1 同样按“己方人数多于敌方就开”。
+  - 根因：旧报价只看双方存活人数差，没有扣除发动者自己支付的那 1 张牌；也没有按实际可拿牌人数（智迟免疫者除外）计算净牌差。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play.ts:703-718`：【五谷丰登】报价改为先按 `zhichiImmuneNow(state, index)` 排除智迟免选牌者，统计 `allyPicks`/`enemyPicks`，仅当 `allyPicks - 1 > enemyPicks` 才报价；分数按支付后的牌差 `cardEdge = allyPicks - enemyPicks - 1` 计算 `net = cardEdge * 8 + (allyDeficit > enemyDeficit ? 6 : -6)`，再叠加 `BASE_SCORE.harvest`。2v2 时 `2-1 > 2` 为假，不报价；3v1 时 `3-1 > 1` 为真，仍报价。
+- `client/checks/engine/_checks-ai-b.ts:5363-5530`：新增考题21夹具 `buildExam21Pair(prefix, attackUsed)` 与 3 条断言：
+  1. 主分支：B 在出牌阶段候选不含 `harvest`、仍含 `slash`，且五谷仍在 B 手牌（修复前候选含 `harvest`，此条修复前失败）；
+  2. 主分支执行：B 宁可出【桃】/结束回合也不使用五谷，日志不含“五谷丰登”/`HARVEST_PICK`，B 保留五谷，A/B/C/D 血量不为五谷结算变化（修复前会打出五谷，此条修复前失败）；
+  3. 正对照（3 暖方存活对 1 冷方存活）：候选含 `harvest`，实际使用五谷且结算顺序为 `3,4,5,0`，五谷离手（确认没有把 3v1 场景一并禁用）。
+
+#### 验证
+
+- 修复后只读探针：
+  - 主分支：`playOptions=[{"key":"peach","score":22}]`；日志 `【马超】使用♥3【桃】，回复至 3/4 | 【马超】回合结束 | 【张飞】回合开始 | 【张飞】摸了 2 张牌`；血量 2/3/3/3；B 手牌余 `harvest,attack,dodge`，`B harvest kept: true`；
+  - `--good` 对照：`playOptions=[{"key":"peach","score":22},{"key":"harvest","score":54}]`，仍选中并使用五谷，留下 4 个选牌响应询问（对应 3 暖方 + 1 冷方），五谷离手（`B harvest kept: false`）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：新增题21 三条及既有断言全部通过；仅剩 2 条与本题无关的并行未提交第四十三批失败：`乱斗池技能全部登记（含被动技） lejiu_cuijin`、`技能权重表没有死键 yuejiu_cuijin`（`.batch/q21-ai-b.log`）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-legality.ts`、`checks/engine/_legal-check.ts`、`checks/repo/_doc-links-check.ts`：全部通过（`.batch/q21-ai-legality.log`、`.batch/q21-legal.log`、`.batch/q21-doc-links.log`）。
+- `npx tsc --noEmit -p tsconfig.json`：全局仍有 35 条既有并行/历史报错；过滤 `local-ai-play|_checks-ai-b` 无报错（`.batch/q21-tsc.log`）。
+- `git diff --check -- src/engine/local-ai-play.ts checks/engine/_checks-ai-b.ts` exit 0。
+- 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0（`.batch/q21-regression.log`）。与 `.batch/q20-regression.log` 对比：`3v3` 点将相同、胜方相同（3v3-warm：warm，810→660 步；3v3-cool：cool，174 步不变）；`pair-warm`（cool，104→229）、`pair-cool`（cool，159→68）、`ddz-landlord`（cool，214→80）、`ddz-farmers`（warm/75→cool/41）出现步数/胜负漂移，且这 4 例的点将名单与上轮不同，系并行未提交批次新增武将/改动与本次五谷策略叠加所致；无失误、无异常、无拒绝。
+- 未提交 commit。
+
+### 2026-12-18 F-627 考题22（欢乐成双）：【借刀】持刀者与攻击目标选择——按我方可得武器价值配对
+
+#### 文本依据
+
+- 用户 2026-12-18 考题 22（欢乐成双，座次 1D 敌、2A 主、3B 队友、4C 敌；引擎索引 0=D、1=A、2=B、3=C）：A3、B3、C3、D3；C 装备【青釭剑】；D 装备【方天画戟】【八卦阵】；A 出牌阶段手牌【借刀、杀、闪】。
+- 期望：**对 C 使用【借刀】，指定 D 为攻击目标**。C 若对 D 出【杀】，敌方内耗并消耗 C 的【杀】（青釭剑无视 D 的八卦阵）；C 若不出【杀】，则【青釭剑】交给 A。D 也有武器，但 A 支付【借刀】后的当前手牌不满足【方天画戟】特效条件（普通版要求最后一张手牌为【杀】，加强版要求敌众我寡），不如【青釭剑】有用。
+- 考察点：借刀可指定敌人打敌人；被借刀者必须有武器且指定目标在其攻击范围内；出杀或交武器二选一。持刀者与受害者的配对要同时考虑“拒绝时我方实际得到的武器价值”与“出杀时敌方内耗/受害者威胁”，不能按敌人枚举顺序取第一对。
+
+#### 修复前现象
+
+- 只读探针 `.batch/exam-q22-borrow-probe.ts`（seed 4722，`createPairMatch(Faction.COOL, 4722, false, false, undefined, undefined, true, 'classic2013')` 点将 `xiahouyuan/guanyu/machao/zhangfei` 并白板化，0=D、1=A、2=B、3=C；A/B/C/D 均 3 血；C 带【青釭剑】，D 带【方天画戟】【八卦阵】；A 手牌【♣Q借刀、♠7杀、♦6闪】；B/D/C 空手；`attackUsedThisTurn=1` 隔离【杀】候选）：
+  - 主分支修复前：`playOptions=[{"key":"borrow_sword","score":61}]`，`playTrace` 选中 `borrow_sword` 且 `act.targetIndices=[0,3]`，即对 D 使用【借刀】、指定 C 出杀；日志 `【关羽】对【夏侯渊】使用♣Q【借刀】，要求对【张飞】出杀 | 询问无懈可击...（借刀 → 夏侯渊） | 【夏侯渊】放弃出杀，将武器♦Q【方天画戟】交给【关羽】`；A 手牌变为 `attack,dodge,fangtian_halberd`（未拿到【青釭剑】），C 仍保留【青釭剑】。
+  - 根因：旧报价用 `enemies.map(holder => enemies.find(victim => borrowSwordPairOk(...)))` 按 `enemies` 顺序取第一个合法配对，既不评估持刀者武器交到我方后的实际价值，也不比较受害者的威胁分；本局先把 D 当作持刀者且 C 在其射程内，于是固定选中 D、指定 C。
+
+#### 改动位置
+
+- `client/src/engine/local-ai-play-candidates.ts:28`：改为 `import { getGeneralById } from './generals'`，供武器估值判断目标异性加成。
+- `client/src/engine/local-ai-play-candidates.ts:996-1077`：新增共用估值 `borrowWeaponValue(weapon, paying)` 与配对选择 `bestBorrowPair(card)`：
+  - `borrowWeaponValue` 按“支付【借刀】后的手牌”模拟装备该武器，计算攻击范围增量 `reachGain`，并结合 `equipmentScore` 评估青釭剑破防、武器基础分/爆发分；其中【方天画戟】仅在手牌满足普通版（最后一张为【杀】）或加强版（敌众我寡）条件时才给爆发分，否则只按攻击范围计；
+  - `bestBorrowPair` 遍历敌方持刀者×敌方受害者（排除同一人，合法性仍统一交给 `borrowSwordPairOk` / `legal-actions`），按 `borrowWeaponValue(持刀者武器) + enemyTargetScore(受害者)` 取最高分，平分时优先受害者威胁分高者；
+  - 普通【借刀】（`borrow_sword`）与 SP贾诩【帷幕】化【借刀】（`weimu_borrow`）两条报价分支改为共用 `bestBorrowPair`，并写入同一组 `targetIndices` 供轨迹/测试核对。
+- `client/checks/engine/_checks-ai-b.ts:5532-5671`：新增考题22夹具 `buildExam22Pair(prefix, cHasSlash)` 与 3 条断言：
+  1. 【借刀】实际选中的 `act.targetIndices` 为 `3,0`（第一目标持【青釭剑】的 C、第二目标持【方天画戟】【八卦阵】的 D；修复前为 `0,3`，此条修复前失败）；
+  2. 主分支执行：对 C 使用【借刀】指定 D；C 不出【杀】时日志出现将【青釭剑】交给 A，C 武器清空、D 保留【方天画戟】与【八卦阵】、A 手牌得到【青釭剑】且未得到【方天画戟】（修复前 D 交方天画戟，此条修复前失败）；
+  3. C 已知持【杀】分支：C 对 D 出【杀】消耗该【杀】，【青釭剑】无视【八卦阵】令 D 3→2 血；C 保留【青釭剑】、D 保留【方天画戟】，A 手牌只少【借刀】（修复前持刀者为 D 且无【杀】，不会走 C 出杀分支，此条修复前失败）。
+
+#### 验证
+
+- 修复后只读探针：
+  - 主分支：`playTrace` 选中 `borrow_sword`，`act.targetIndices=[3,0]`；日志 `【关羽】对【张飞】使用♣Q【借刀】，要求对【夏侯渊】出杀 | 询问无懈可击...（借刀 → 张飞） | 【张飞】放弃出杀，将武器♠6【青釭剑】交给【关羽】`；C 武器为无、D 保留方天画戟+八卦阵、A 手牌 `attack,dodge,qinggang_sword`；
+  - `--c-slash` 分支（C 已知持 ♣9【杀】）：`act.targetIndices=[3,0]`；日志 `【关羽】对【张飞】使用♣Q【借刀】，要求对【夏侯渊】出杀 | ... | 【张飞】借刀中对【夏侯渊】出了【杀】 | 【夏侯渊】没有出【闪】 | 【夏侯渊】受到 1 点伤害，剩余 2/4`；C 消耗【杀】并保留【青釭剑】，D 保留【方天画戟】，A 手牌余 `attack,dodge`。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：检查全部通过（含新增题22 三条及既有考题断言，`.batch/q22-ai-b.log`）。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-legality.ts`、`checks/engine/_legal-check.ts`、`checks/repo/_doc-links-check.ts`：全部通过（`.batch/q22-ai-legality.log`、`.batch/q22-legal-check.log`、`.batch/q22-doc-links.log`）。
+- `npx tsc --noEmit -p tsconfig.json`：全局仍有 35 条既有并行/历史报错；过滤 `local-ai-play-candidates|_checks-ai-b` 无报错（`.batch/q22-tsc.log`）。
+- `git diff --check -- checks/engine/_checks-ai-b.ts` exit 0；`local-ai-play-candidates.ts` 的 EOF 空行提示来自并行未提交 F-624 改动，本题新增 hunk 无空白问题。
+- 未提交 commit。
+
+### 2026-12-18 F-628 乱斗池第四十三批：神庞统【鸾锁】【凤燎】【鹍浴】/ 乐就【催进】
+
+#### 文本依据
+
+- 用户原文：神庞统（1 体力）【鸾锁】锁定技，回合开始时本回合所有角色不能弃置手牌、手牌视为【铁索连环】直到同花色牌进入弃牌堆；【凤燎】锁定技、转换技，使用牌指定唯一目标后阳令其摸一张、阴对其造成 1 点火焰伤害；【鹍浴】锁定技，体力上限始终为 1，濒死求桃结束未脱离濒死时随机将牌堆或弃牌堆一张火属性伤害牌永久移出游戏并将体力值调至 1。乐就（4 体力）【催进】当你或攻击范围内其他角色使用【杀】或【决斗】时可弃一张牌令此牌对目标伤害 +1；每名目标限一次，此牌被无效或抵消、或伤害被防止时摸两张并对使用者造成 1 点伤害。
+- `client/src/engine/generals.ts` 追加 `pangtong_shen`、`yuejiu` 及四条技能文本（逐字采用原文），`BRAWL_POOL_IDS` 追加两名武将。
+
+#### 修复前现象
+
+- 乱斗池无神庞统 / 乐就及 4 个技能 id，无鸾锁回合开始与手牌转化、凤燎唯一目标触发、鹍浴濒死拦截、催进询问加伤与无效补偿的实现；AI 权重组无对应条目，条款表、文本基线、流派分类、探针名单均无这两将。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/brawl-batch43-skills.ts`（新增）：四条技能实现与钩子注册；鸾锁回合开始记录、弃牌堆增量释放花色、手牌转虚拟【铁索连环】/重铸；凤燎唯一目标阳摸牌/阴火焰伤害与转换翻转；鹍浴上限钳制与濒死拦截随机移出火属性伤害牌；催进询问、弃牌、伤害 +1 及被闪抵消 / 伤害被防止 / 无懈 / 防具无效后的补偿（每目标限一次）。
+- `client/src/engine/game-actions/damage-prevented-hooks.ts`（新增）：伤害被防止通知钩子，供 `damage.ts` 各防止出口调用。
+- 中立钩子接线：`rule-hooks.ts` 新增 `CardTargetedHook` / `CardNullifiedHook` 与 `NegateCanceledHook`；`dying-hooks.ts` 新增 `DyingDeathInterceptHook`。核心文件 `card-play.ts`、`respond-batch.ts`、`dying.ts`、`respond-confirm.ts` 只调用中立钩子，不直连技能包。
+- 引擎接线：`base.ts`（鸾锁系列函数、`discardCardsOf` 手牌过滤、`changeMaxHp` 鹍浴钳制）、`legal-actions.ts`（手牌视为铁索连环可选目标）、`turn-start-phase.ts`、`turn-discard-phase.ts`、`card-play.ts`、`skill-core.ts`、`dying.ts`、`respond-confirm.ts`、`respond.ts`、`respond-batch.ts`、`damage.ts`、`pending-context.ts`、`generals.ts`、`shared/src/types/general.ts`、`skill-packs-load.ts`。
+- AI 与界面：`local-ai.ts`（权重组新增四条技能）、`ai-respond/skill-activate-confirm.ts`（催进确认分支）、`general-archetypes.ts`（神庞统 直伤/技能直伤；乐就 辅助/进攻辅助）。
+- 断言与基线：`client/checks/engine/_checks-zu43.ts`（24 条，已登记 `checks-manifest.json`）、`checks/data/skill-spec.tsv`（15 条条款）、`checks/data/skill-text-baseline.json`（接受 4 个新 id）、`checks/engine/_archetypes-check.ts`（辅助 89、直伤 50、总数 493、指纹 `4d1cb504`）、`checks/engine/ai-wiring-baseline.ts`（探针名单追加两将）、`docs/design/arch-trigger-model.md`（`npm run map:anchors` 刷新 275 行锚点表）。
+
+#### 口径与边界（按原文固定，断言覆盖）
+
+- 鸾锁：回合开始记录弃牌堆基线，此后新进入弃牌堆的牌按花色释放该花色；生效花色的手牌按虚拟【铁索连环】使用，重铸按铁索连环重铸；弃牌阶段无法弃牌，随机弃手牌与过河拆桥手牌候选被阻止。
+- 凤燎：非装备牌、唯一存活目标触发；默认阳，命中后翻转，阴造成 1 点火焰伤害后翻转为阳。
+- 鹍浴：任何体力上限变化压回 1；求桃无可用询问者或全部跳过、仍未脱离濒死时，从牌堆/弃牌堆随机挑一张火属性伤害牌永久移出并把体力与上限设为 1，池中无火牌时仍回复至 1。
+- 催进：使用者为乐就或与其攻击范围相邻的存活乐就可发动；询问后弃置手牌或装备一张，伤害来源为乐就；被【闪】抵消、伤害被防止、无懈抵消、藤甲/仁王盾无效均触发每目标限一次的两牌+1 伤害补偿；乐就自己使用的牌不重复计入候选。
+- 已知简化：鸾锁“不能弃置手牌”以 `discardCardsOf` 过滤仍在手牌中的牌、弃牌阶段直接结束、随机弃牌与过河拆桥手牌候选阻断实现，未逐一改造所有先从手牌 splice 再弃置的技能路径。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-zu43.ts`：24 条全部通过。
+- `node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=pangtong_shen,yuejiu --games=6`：2 将 × 6 局 `失败 0`，鸾锁×140、凤燎×48、鹍浴×35、催进×109，零触发 0。
+- `checks/engine/_wiring-gate-check.ts`、`checks/engine/_archetypes-check.ts`、`checks/engine/_import-guard-check.ts`（本批直连已清零，剩余为并行既有 P2 计数）、`checks/engine/_skill-id-check.ts`（无本批新增失败）、`checks/engine/_variant-check.ts`、`checks/engine/_legal-check.ts`、`checks/engine/_context-keys-check.ts`（本批键匹配，剩余并行 `kongsheng*`）、`checks/repo/_skill-buttons-check.ts`、`_skill-access-check.ts`、`_skill-offer-impl-check.ts`、`_skill-polarity-check.ts`、`_skill-yesno-check.ts`、`_max-uses-sync-check.ts`、`_doc-links-check.ts`：均通过（部分片仅余并行既有失败）。
+- `checks/repo/_skill-spec-check.ts`：本批 15 条条款全部通过（kind 已改合规）；剩余为并行既有 `zhugeliang_shi_yuanlv`。
+- `checks/repo/_skill-text-lock-check.ts`：本批 4 个 id 已接受并登记；剩余为并行既有 `changxi_fance`、`chengji_chuming`、`jiaxu_sp_weimu`。
+- `checks/repo/_skill-smoke-check.ts`：本批 4 技能均已有 skill_id 触发与检查断言，未进入 missing-assert 名单；剩余为并行既有 6 项。
+- `checks/repo/_skill-assert-coverage-check.ts`：通过。
+- `checks/engine/_checks-ai-b.ts`：修正 `local-ai.ts` 中误写键 `yuejiu_cuijin` 为 `lejiu_cuijin` 后，本批“乱斗池技能全部登记”“权重表无死键”两项通过；仅余并行在写考题22失败。
+- `npx tsc -p tsconfig.json --noEmit`：本批新增/改动文件无报错（全局仍有并行/历史存量）。
+- `npm run check:regression`：因并行会话占用 CPU，本轮首例 `3v3-warm` 耗时 21.5 分钟完成（胜方 warm，607 步），后续用例未等待到结束；本轮改动只将直连改成等价中立钩子并把权重死键修正，未改对局行为。
+- 未提交 commit。

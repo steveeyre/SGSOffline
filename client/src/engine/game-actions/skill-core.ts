@@ -28,7 +28,7 @@ import './pindian'
 import '../transient-marks'
 import '../damage-opts'
 import { pushNegateCheck } from '../negate'
-import '../rule-hooks'
+import { applyNegateCanceledHooks } from '../rule-hooks'
 import { continueDelayedTrickJudge, advanceAfterTurn, enterDiscardPhaseOrSkip } from '../turn-manager'
 import { GOUDE_DISCARD_HAND, GOUDE_DRAW, checkTuntian, clanSkillIdOf, clearEquipSlot, currentPhaseKey, currentRound, discardCardsOf, equipCardsOf, fenjiActiveLoss, hasSkill, hasWeimu, indexOfGeneral, lowValueCard, noteCardLoss, registerDiscardBatchHook, sameClan, triggerXiaoji, pushReplacedEquip } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp, maybeShangshi, maybeZongxuan, removeCardFromHandOrEquip, triggerNishou } from './damage'
@@ -347,6 +347,7 @@ export function resolveNegateWindow(state: GameState): void {
         // 锦囊被无懈
         const trickName = cardDisplayName({ name: nw.trickCardName })
         addLog(state, `【${trickName}】对【${nw.trickTargetName}】的效果被无懈可击抵消`)
+        applyNegateCanceledHooks(state, nw)
         // 士则（族陈群 / 族陈泰）：使用牌首次被响应
         maybeShize(state, state.generals[nw.trickUserIndex])
         // 探乱（SP祝融）：被无懈抵消时“蛮后”同样视为未发动过

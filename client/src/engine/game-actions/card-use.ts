@@ -313,6 +313,11 @@ export function handleUseCardImpl(
         return { error: '【穆穆】：本阶段不能使用或打出【杀】' }
     }
 
+    // 决裂（丁夫人·抚悼）：使用黑色牌指定丁夫人为目标后本回合不能再使用牌
+    if (general.fudaoNoCardsTurn !== undefined && general.fudaoNoCardsTurn === state.turnSerial) {
+        return { error: '【决裂】：本回合不能再使用牌' }
+    }
+
     // 巧说（界简雍）：拼点没赢后本回合不能使用锦囊牌
     if (general.cannotUseTrickTurn !== undefined
         && general.cannotUseTrickTurn === state.turnSerial
@@ -656,3 +661,4 @@ export function handleUseCardImpl(
     }
     return dispatched
 }
+

@@ -15,8 +15,9 @@ import { noteDecline } from '../public-events'
 import { randomInt } from '../rng'
 import { applyIronChainHooks } from '../rule-hooks'
 import { isSkillSuppressedByWansha } from '../skill-state'
-import { checkTuntian, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason } from './base'
+import { checkTuntian, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason } from './base'
 import { shushangCandidates } from './rogue-skills'
+import { runDyingDeathInterceptHooks } from './dying-hooks'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, loseHp, maybeZongxuan, removeCardFromHandOrEquip, triggerDamagePassiveSkills, triggerJuejing, triggerNishou } from './damage'
 import { triggerQingjian } from './xiahoudun-skills'
 import { handleDodgeSucceeded } from './dodge-response'
@@ -479,7 +480,7 @@ export function respondTrickTargetCardPick(
     const xiahuiBlocksPick = (card: Card | undefined | null): boolean =>
         ctx.trickType === 'dismantle' && xiahuiLocksCard(pickTarget, card)
     const handPickable = ctx.trickType === 'dismantle'
-        ? pickTarget.hand.filter((c) => !xiahuiLocksCard(pickTarget, c))
+        ? (luansuoBlocksHandDiscard(state) ? [] : pickTarget.hand.filter((c) => !xiahuiLocksCard(pickTarget, c)))
         : pickTarget.hand
     const autoSlot = slotOrder.find((s) => !!pickTarget.equip[s]
         && !(s === 'armor' && armorCancel) && !xiahuiBlocksPick(pickTarget.equip[s]))
@@ -1072,7 +1073,7 @@ function respondPeachSaveAskInner(
         ctx.remainingAskers.length = 0
         state.pendingResponseQueue.shift()
         addLog(state, `【${getGeneralName(dyingGeneral)}】无人救援`)
-        handleDeath(state, attacker, dyingGeneral)
+        if (!runDyingDeathInterceptHooks(state, dyingGeneral)) handleDeath(state, attacker, dyingGeneral)
         return
     }
 
@@ -1096,7 +1097,7 @@ function respondPeachSaveAskInner(
     } else {
         // 全部跳过 → 死亡
         state.pendingResponseQueue.shift()
-        handleDeath(state, attacker, dyingGeneral)
+        if (!runDyingDeathInterceptHooks(state, dyingGeneral)) handleDeath(state, attacker, dyingGeneral)
     }
     return
 }

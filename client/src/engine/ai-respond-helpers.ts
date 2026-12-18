@@ -28,7 +28,9 @@ import { enemyRankScore } from './ai-policy'
 import { threatLevel } from './ai-taunt'
 import { isBlackCard, canPlayAsNegate } from './card-utils'
 import { damageSeverity } from './ai-damage'
-import { chainSplashValue, slashNature } from './ai-forecast'
+import { chainSplashValue, predictSlash, slashDamageAgainst, slashNature } from './ai-forecast'
+import { handDodgeChance } from './ai-memory'
+import { getAttackRange } from './game-state'
 import { damageBackfire, cardNeedScore } from './ai-synergy'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 import { keepValue } from './ai-keep-context'
@@ -456,6 +458,37 @@ export interface SaveOption {
     method: SaveMethod
 }
 
+/**
+ * 保留【酒】自救的机会成本：若手里有【杀】、射程内有敌人要靠酒加伤才够击杀
+ * 且对方无【闪】，留酒下回合能换来一条命，此时应优先用更通用的【桃】自救。
+ */
+function wineKeepCost(
+    state: GameState,
+    asker: GeneralView,
+    playerId: string,
+): number {
+    const slashes = asker.hand.filter((c) => isSlash(c) && !xiahuiLocksCard(asker, c))
+    if (slashes.length === 0) return 46
+    for (let idx = 0; idx < state.generals.length; idx++) {
+        const foe = state.generals[idx]
+        if (!foe?.alive || !isEnemy(state, foe, playerId)) continue
+        if (!getAttackRange(asker, foe, state.generals).inRange) continue
+        const dodgeChance = handDodgeChance(state, playerId, idx)
+        for (const slash of slashes) {
+            const normalDamage = slashDamageAgainst(state, asker, foe, slash)
+            const wineDamage = slashDamageAgainst(state, asker, foe, slash, 1)
+            if (foe.hp <= normalDamage || foe.hp > wineDamage) continue
+            const hit = predictSlash(foe, slash, {
+                damage: wineDamage,
+                ignoresArmor: asker.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD,
+                dodgeChance,
+            }).hitChance
+            if (hit >= 0.99) return 112
+        }
+    }
+    return 46
+}
+
 /** 该角色救活濒死者所有可行方式中最便宜的一种 */
 export function bestSaveMethod(
     state: GameState,
@@ -479,11 +512,14 @@ export function bestSaveMethod(
             cost: 100 - Math.min(peaches.length - 1, 2) * 8,
         })
     }
-    // 酒只能自救；濒死时救命的酒比留着酒杀更值。
+    // 酒只能自救，常规比桃便宜；只有手里有明确酒杀击杀窗口时保留价值才反超桃。
     // 黠慧的黑酒不能打出，别拿它去凑自救（引擎会整张拒绝）。
     if (askerIndex === dyingIndex) {
         const wine = asker.hand.find((c) => c.name === BasicCardName.WINE && !xiahuiLocksCard(asker, c))
-        if (wine) methods.push({ action: 'peach', cardId: wine.id, label: '酒', cost: 46 })
+        if (wine) {
+            const cost = peaches.length > 0 ? wineKeepCost(state, asker, playerId) : 46
+            methods.push({ action: 'peach', cardId: wine.id, label: '酒', cost })
+        }
     }
     // 龙魂（神赵云）：红桃当桃，保留价值高于桃的红桃才轮得到它
     if (knowsSkill(asker, 'zhaoyun_shen_longhun')) {

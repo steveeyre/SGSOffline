@@ -26,7 +26,7 @@ import { runCardUseInterceptHooks } from './card-use-intercept'
 import type { MoukuiJingMark } from '../transient-marks'
 import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect, type TrickEffectExtra } from '../negate'
-import { applySlashPreHooks } from '../rule-hooks'
+import { applyCardNullifiedHooks, applyCardTargetedHooks, applySlashPreHooks } from '../rule-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
 import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, expAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
 import { fenshiExtraAllowed } from './fenshi-predicates'
@@ -1023,6 +1023,7 @@ export function dispatchCardUse(
     triggerQizhiJie(state, general, card, targets)
     // 从风（SP陆逊）：使用牌指定目标 / 成为牌的目标后，转换技①各摸一张 / ②弃置使用者两张
     maybeCongfeng(state, general, card, targets)
+    applyCardTargetedHooks(state, general, card, targets)
     // 彗企 / 偕举（文钦）：登记本回合成为过牌的目标的角色
     noteCardTargets(state, targets)
     // 咏怀（阮籍）：登记本回合以各角色为目标的牌名（群体锦囊在各自分支里补记）
@@ -1731,6 +1732,7 @@ export function handleSlashUse(
             && !xianzhenIgnoresArmor(state, general, target)) {
             addLog(state, `【${getGeneralName(target)}】的【藤甲】使普通【杀】无效`)
             noteArmorNullify(state, targetIdx, EquipmentCardName.VINE)
+            applyCardNullifiedHooks(state, card.id, targetIdx)
             noteSlashTargetResolved(state, card)
             continue
         }
@@ -1744,6 +1746,7 @@ export function handleSlashUse(
                 if (attackSuit === CardSuit.SPADE || attackSuit === CardSuit.CLUB) {
                     addLog(state, `【${getGeneralName(target)}】的仁王盾抵消了黑色【杀】`)
                     noteArmorNullify(state, targetIdx, EquipmentCardName.NIOH_SHIELD)
+                    applyCardNullifiedHooks(state, card.id, targetIdx)
                     compensateGreenDragon(state, general)
                     noteSlashTargetResolved(state, card)
                     continue

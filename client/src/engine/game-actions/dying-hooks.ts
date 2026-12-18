@@ -330,3 +330,19 @@ export function registerMingdingResolver(fn: MingdingResolver): void {
 export function resolveMingdingActivation(state: GameState, general: GeneralInstance): boolean {
     return mingdingResolver ? mingdingResolver(state, general) : false
 }
+
+/** 濒死求桃结束、即将执行阵亡前的拦截锚点：返回 true 表示已救回（跳过 handleDeath） */
+type DyingDeathInterceptHook = (state: GameState, dying: GeneralInstance) => boolean
+const dyingDeathInterceptHooks: Array<{ order: number; fn: DyingDeathInterceptHook }> = []
+
+export function registerDyingDeathInterceptHook(order: number, fn: DyingDeathInterceptHook): void {
+    dyingDeathInterceptHooks.push({ order, fn })
+    dyingDeathInterceptHooks.sort((a, b) => a.order - b.order)
+}
+
+export function runDyingDeathInterceptHooks(state: GameState, dying: GeneralInstance): boolean {
+    for (const { fn } of dyingDeathInterceptHooks) {
+        if (fn(state, dying)) return true
+    }
+    return false
+}

@@ -655,7 +655,7 @@ export const SKILL_SCORE: Record<string, number> = {
     daqiao_mou_guose: 14, zhanghe_xing_zhilue: 14, caomao_juetao: 14, caoren_mou_jushou: 14,
     // 第三十批（乱斗池新增六将）：按本表口径给分，锁定技也要给（不报价但始终生效）
     tianfeng_guijie: 10, yujin_sp_tansheng: 10, liuqi_tunjiang: 10,
-    tianfeng_gangjian: 12, caozhen_zhendi: 12, liuqi_wenji: 12, wuyi_pibu: 12,
+    tianfeng_gangjian: 12, caozhen_zhendi: 12, liuqi_wenji: 12, wuyi_benxi: 12,
     weiyan_shi_yinzhan: 14, caozhen_mingfa: 14,
     weiyan_shi_zhuangshi: 16, weiyan_shi_guli: 16, wuyi_shibian: 16,
     // 董昭：妙略发【瞒天过海】并可在受伤后补牌 / 按牌名取牌，迎驾给一个额外回合
@@ -688,6 +688,9 @@ export const SKILL_SCORE: Record<string, number> = {
     lechen_porui: 12, lechen_gonghu: 12, zhanghu_cuijian: 12, zhanghu_tongyuan: 12,
     ganfuren_zhijie: 12, ganfuren_shushen: 12,
     taishici_sp_zhenfeng: 12, taishici_sp_yinzhan: 12,
+    dingfuren_fengyan: 12, dingfuren_fudao: 12, chendeng_sp_wangzu: 12, chendeng_sp_yingshuo: 12, chendeng_sp_fuyuan: 12,
+    hulie_chuanyu: 12, hulie_yitou: 12, xuwen_fuhui: 12, xuwen_mohua: 12, wenpin_sp_bibu: 12, wenpin_sp_jintang: 12,
+    pangtong_shen_luansuo: 12, pangtong_shen_fengliao: 14, pangtong_shen_kunyu: 10, lejiu_cuijin: 12,
     // 16：三牌以上差 / 团队级或不可响应（利诱式换牌、额外回合、封锁闪桃酒）
     xushao_pingjian: 16, lusu_jie_dimeng: 16, wangyun_zu_mingjie: 16, zhangliao_shan_zhengbing: 16,
     yangzhong_zu_kudu: 16, lusu_jing_dingzhou: 16, pangtong_niepan: 16, caomao_sp_juejin: 16,
@@ -2241,6 +2244,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
     }
     return false
 }
+
 
 
 

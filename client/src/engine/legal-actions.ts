@@ -17,7 +17,7 @@ import {
 import { getActiveGeneral, getAttackRange, isSlashLikeCard } from './game-state'
 import { qiaomengBlocksCard } from './game-actions/qiaomeng-predicates'
 import { isBlackCard } from './card-utils'
-import { currentPhaseKey, expansionCardUseBlocked, hasSkill, hasWeimu, slashIgnoresQuota, slashQuota, wineUsableThisTurn, xianzhenNoLimit } from './game-actions/base'
+import { currentPhaseKey, expansionCardUseBlocked, hasSkill, hasWeimu, luansuoCardAsIronChain, slashIgnoresQuota, slashQuota, wineUsableThisTurn, xianzhenNoLimit } from './game-actions/base'
 import { handCardGateReason, slashConversionFor } from './game-actions/legal-gates'
 import { runLegalTargetGuards, runRangeFreeHooks } from './game-actions/legal-target-hooks'
 import { wumouBlocked } from './fanxin-predicates'
@@ -127,6 +127,9 @@ function useBlockReason(state: GameState, active: GeneralInstance, card: Card): 
         || !!active.onlySelfTargetPhase
     if (onlySelf && SELF_ONLY_FORBIDDEN_TRICKS.has(card.name)) {
         return '【惴恐】：本回合使用牌只能指定自己为目标'
+    }
+    if (active.fudaoNoCardsTurn !== undefined && active.fudaoNoCardsTurn === state.turnSerial) {
+        return '【决裂】：本回合不能再使用牌'
     }
     if (active.cannotUseTrickTurn !== undefined && active.cannotUseTrickTurn === state.turnSerial
         && card.category === CardCategory.TRICK) {
@@ -273,6 +276,22 @@ export function cardUseInfoOutsideAction(state: GameState, active: GeneralInstan
 }
 
 function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card): CardUseInfo {
+    // 鸾锁（神庞统）：本回合该角色的手牌视为【铁索连环】（同花色牌进入弃牌堆后恢复原牌）
+    if (active.hand.some(c => c.id === card.id) && luansuoCardAsIronChain(state, card)) {
+        const iron: Card = {
+            ...card,
+            name: TrickCardName.IRON_CHAIN,
+            category: CardCategory.TRICK,
+            trickType: TrickType.INSTANT,
+            virtual: true,
+        }
+        const targets = state.generals
+            .map((_, i) => i)
+            .filter((i) => targetAllowed(state, active, iron, i))
+        return targets.length > 0
+            ? { usable: true, targets }
+            : { usable: false, targets: [], reason: '没有可选角色' }
+    }
     const blocked = useBlockReason(state, active, card)
     if (blocked) return { usable: false, targets: [], reason: blocked }
 
@@ -518,3 +537,4 @@ export function usableCardIds(state: GameState, playerId: string): string[] {
         .filter((card) => cardUseInfo(state, playerId, card.id).usable)
         .map((card) => card.id)
 }
+

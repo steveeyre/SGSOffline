@@ -64,6 +64,7 @@ import { noteGaodingTurnStart } from './game-actions/gaoding-skills'
 import { resetFenyinTurn } from './game-actions/liuzan-skills'
 import { noteDouzhenTurnStart } from './game-actions/liyixiejing-skills'
 import { recordZhuolinTurnStart } from './game-actions/dengai-shan-skills'
+import { maybePangtongShenLuansuoTurnStart } from './game-actions/brawl-batch43-skills'
 import { maybeChengliuTurnStartAsk } from './game-actions/wangjun-shan-skills'
 import { maybeTuiguTurnStart } from './game-actions/simayi-shan-skills'
 import { maybeJingleiAsk } from './game-actions/zhangjiao-shan-skills'
@@ -275,6 +276,8 @@ export function runTurnStart(state: GameState): void {
     noteDouzhenTurnStart(general)
     // 骤临（闪邓艾）：记录本回合开始时「邓艾在其攻击范围内」的角色座位
     recordZhuolinTurnStart(state)
+    // 鸾锁（神庞统）：回合开始时本回合所有角色不能弃置手牌、手牌视为【铁索连环】
+    maybePangtongShenLuansuoTurnStart(state, general)
     // 连诛：本回合的“已指定目标 / 上一个选择”只在本回合有效
     general.lianzhuTargets = []
     general.lianzhuLastChoice = undefined

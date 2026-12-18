@@ -123,6 +123,7 @@ import { maybeYangciJiandzhiEnd, maybeYangbiaoYichiEnd } from './game-actions/wa
 import { maybeXunshuangQingliAll } from './game-actions/zu-xun-lu-skills'
 import { maybePhaseEndBatchSkills } from './game-actions/zu-zhuge-misc-skills'
 import { maybeLechenPoruiEnd } from './game-actions/lechen-zhanghu-skills'
+import { maybeXuwenMohuaTurnEnd, maybeWenpinSpJintangTurnEnd } from './game-actions/brawl-batch42-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
@@ -141,6 +142,9 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     maybeWeidangEnd(state, general)
     // 破锐（乐綝）：其他角色的结束阶段
     maybeLechenPoruiEnd(state, general)
+    // 摹画（徐妏）/ 金汤（SP文聘）
+    maybeXuwenMohuaTurnEnd(state, general)
+    maybeWenpinSpJintangTurnEnd(state, general)
     // 奋钺（皇甫嵩）：每回合结束时，本回合自己受伤或有角色受过属性伤害
     maybeFenyueTurnEnd(state)
     // 黠慧②（董白）：本回合有角色的“黠慧”牌减少时可发动连诛
@@ -1082,4 +1086,5 @@ function isHandMinOverall(state: GameState, general: GeneralInstance): boolean {
         (g) => !g.alive || g === general || g.hand.length >= general.hand.length,
     )
 }
+
 

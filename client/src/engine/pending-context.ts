@@ -1312,6 +1312,47 @@ export type PendingContext = {
     taishici_sp_zhenfeng_canDiscard?: boolean
     /** 振锋：手牌差 0 时「对一名其他角色造成伤害」的发起者下标 */
     taishici_sp_zhenfeng_owner?: number
+
+    // ── 乱斗池第四十二批（2026-12-18）──
+    /** 讽言（丁夫人）：选择的模式与目标 */
+    dingfuren_fengyan_mode?: string
+    dingfuren_fengyan_target?: number
+    /** 望族（SP陈登）：被减伤的伤害参数与恢复选项 */
+    chendeng_sp_wangzu_attacker?: number
+    chendeng_sp_wangzu_target?: number
+    chendeng_sp_wangzu_amount?: number
+    chendeng_sp_wangzu_cardId?: string
+    chendeng_sp_wangzu_opts?: DamageOpts
+    /** 营说（SP陈登）：目标、交出牌与选择的选项 */
+    chendeng_sp_yingshuo_target?: number
+    chendeng_sp_yingshuo_owner?: number
+    /** 扶援（SP陈登）：令谁摸一张牌 */
+    chendeng_sp_fuyuan_target?: number
+    /** 传舆（胡烈）：阶段、牌与获得者下标 */
+    hulie_chuanyu_stage?: string
+    hulie_chuanyu_cardId?: string
+    hulie_chuanyu_target?: number
+    hulie_chuanyu_recipients?: number[]
+    /** 赋绘（徐妏）：选出的两张手牌、类别、牌名与花色组合 */
+    xuwen_fuhui_cardIds?: string[]
+    xuwen_fuhui_category?: string
+    xuwen_fuhui_name?: string
+    xuwen_fuhui_pairNew?: boolean
+    /** 摹画（徐妏）：目标角色的出牌阶段用牌记录 */
+    xuwen_mohua_actor?: number
+    xuwen_mohua_cards?: Array<{ name: string; suit: string; value: number; targets: number[]; category: string }>
+    /** 庇部（SP文聘）：被改目标的牌、原目标与阶段 */
+    wenpin_sp_bibu_cardId?: string
+    wenpin_sp_bibu_cardIdx?: number
+    wenpin_sp_bibu_user?: number
+    wenpin_sp_bibu_target?: number
+    /** 催进（乐就）：待结算的牌、使用者、目标与发动者 */
+    lejiu_cuijin_ownerIndex?: number
+    lejiu_cuijin_userIndex?: number
+    lejiu_cuijin_cardId?: string
+    lejiu_cuijin_targetIndices?: number[]
+    lejiu_cuijin_card?: Card
+    lejiu_cuijin_extra?: Record<string, unknown>
 }
 
 /**
@@ -1326,4 +1367,7 @@ export function pendingCtx<T extends PendingContext = PendingContext>(
     if (!pending.context) pending.context = {}
     return pending.context as PendingContext & T
 }
+
+
+
 

@@ -124,10 +124,21 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
         if (self) {
             // 己方手牌是明牌：手里有几张闪就抵消几刀，剩下的才是真压力
             let attempts = 0
-            for (const g of state.generals) {
+            for (let index = 0; index < state.generals.length; index++) {
+                const g = state.generals[index]
                 if (!g.alive || g.faction === faction) continue
                 // 够不到的敌人出不了杀
-                if (getAttackRange(g, self, state.generals).inRange) attempts += enemySlashAttempts(g, deckMetaOf(state))
+                if (!getAttackRange(g, self, state.generals).inRange) continue
+                let slashes = enemySlashAttempts(g, deckMetaOf(state))
+                // 已知手牌里的【杀】不是猜测：连弩/咆哮能突破每回合一张的限制，
+                // 手里攥着多张杀时不能只按手牌张数的期望值算威胁。
+                const knownSlashes = knownHand(state, index).filter(isSlash).length
+                if (knownSlashes > 0) {
+                    const multiSlash = g.equip.weapon?.name === EquipmentCardName.CROSSBOW
+                        || knowsSkill(g, 'zhangfei_paoxiao')
+                    slashes = multiSlash ? Math.max(slashes, knownSlashes) : Math.max(slashes, 1)
+                }
+                attempts += slashes
             }
             hpPressure = Math.max(0, attempts - self.hand.filter(isDodge).length)
             if (skillModel) {

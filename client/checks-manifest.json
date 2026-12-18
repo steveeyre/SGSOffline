@@ -718,6 +718,14 @@
         "note": "第四十一批 1 将（SP太史慈）：定义、池成员与振锋·饮战断言。"
     },
     {
+        "entry": "checks/engine/_checks-zu42.ts",
+        "note": "第四十二批（丁夫人/SP陈登/胡烈/徐妏/SP文聘）与吴懿、界陈群改动断言。"
+    },
+    {
+        "entry": "checks/engine/_checks-zu43.ts",
+        "note": "第四十三批（神庞统/乐就）：鸾锁、凤燎、鹍浴、催进断言。"
+    },
+    {
         "entry": "checks/engine/_checks-liuqi.ts",
         "note": "刘琦 · 问计 / 屯江（第二十七批，2026-12-14）。"
     },
@@ -1094,3 +1102,4 @@
         "note": "引擎代选审计：规则要求玩家自选的牌/目标不得用 lowValueCard 等 helper 代选；剩余调用按文件计数建只减不增基线。"
     }
 ]
+

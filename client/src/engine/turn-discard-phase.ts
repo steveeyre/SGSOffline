@@ -26,7 +26,7 @@ import { noteSurplusDiscard, surplusKindOf } from './public-events'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { pendingCtx } from './pending-context'
 import { getGeneralName } from './generals'
-import { discardCardsOf, recoverHp, currentPhaseKey } from './game-actions/base'
+import { discardCardsOf, recoverHp, currentPhaseKey, luansuoBlocksHandDiscard } from './game-actions/base'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
 import { maybeGuixiang } from './turn-judge-phase'
 import { maybeKuangbiEnd, maybeZhurongMouYalian } from './game-actions/wangyun-zu-skills'
@@ -651,6 +651,13 @@ export function handleDiscard(
     const mustDiscard = general.hand.length - handLimit
 
     if (mustDiscard <= 0) {
+        finishTurn(state)
+        return
+    }
+
+    // 鸾锁（神庞统）：本回合所有角色不能弃置手牌 → 弃牌阶段直接结束
+    if (luansuoBlocksHandDiscard(state)) {
+        addLog(state, `【${getGeneralName(general)}】受【鸾锁】影响，不能弃置手牌，弃牌阶段结束`)
         finishTurn(state)
         return
     }

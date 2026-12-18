@@ -685,20 +685,36 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         (sum, i) => sum + Math.max(0, state.generals[i].maxHp - state.generals[i].hp), 0
     )
     const enemyDeficit = enemies.reduce((sum, { g }) => sum + Math.max(0, g.maxHp - g.hp), 0)
+    const allyHealed = allies.filter(({ g }) => g.hp < g.maxHp).length
+    const enemyHealed = enemies.filter(({ g }) => g.hp < g.maxHp).length
+    // 桃园只回 1 点；把集火/本回合可斩杀的 1 血敌人抬到 2 血等于替对面脱离击杀线，
+    // 哪怕己方回复人数更多（考题19：留牌等击杀 C 后再开）。
+    const enemyLeavesKillLine = enemies.some(({ index, g }) => g.hp < g.maxHp
+        && (lethalOf(index).lethal
+            || (g.hp <= 1 && (index === preferredTarget || index === strategy.focusIndex))))
     const garden = hand.find((c) => c.name === TrickCardName.PEACH_GARDEN)
-    if (garden && allyDeficit > enemyDeficit) {
+    if (garden && allyHealed > enemyHealed && !enemyLeavesKillLine) {
         // run 里的方向在执行时算；act 用 'auto' 让 applyPlayAction 在同一时点求值，
         // 两者口径一致，否则离线重放会把桃园按错的方向结算。
-        offer('peach_garden', BASE_SCORE.peach_garden + (allyDeficit - enemyDeficit) * 6, ['value'],
+        offer('peach_garden', BASE_SCORE.peach_garden + (allyHealed - enemyHealed) * 6, ['value'],
             () => use(garden, [], { direction: pickDirection(state, self, true) }), undefined,
             { kind: 'card', cardId: garden.id, targetIndices: [], extra: { direction: 'auto' } })
     }
     const harvest = hand.find((c) => c.name === TrickCardName.HARVEST)
-    if (harvest && allies.length >= enemies.length) {
-        const net = (allies.length - enemies.length) * 8 + (allyDeficit > enemyDeficit ? 6 : -6)
-        offer('harvest', BASE_SCORE.harvest + net, ['value'],
-            () => use(harvest, [], { direction: pickDirection(state, self, true) }), undefined,
-            { kind: 'card', cardId: harvest.id, targetIndices: [], extra: { direction: 'auto' } })
+    if (harvest) {
+        // 五谷要由己方支付 1 张牌：己方净增 allyPicks - 1，敌方净增 enemyPicks。
+        // 支付后己方净增必须严格多于敌方才值得用；相等时敌方净多 1 张，且后位己方
+        // 可能只能捡敌人挑剩的牌（题21：2v2 各拿 2 张，己方净 +1、敌方净 +2）。
+        // 智迟免五谷的角色不参与选牌，按实际能拿牌的人数计。
+        const allyPicks = allies.filter(({ index }) => !zhichiImmuneNow(state, index)).length
+        const enemyPicks = enemies.filter(({ index }) => !zhichiImmuneNow(state, index)).length
+        if (allyPicks - 1 > enemyPicks) {
+            const cardEdge = allyPicks - enemyPicks - 1
+            const net = cardEdge * 8 + (allyDeficit > enemyDeficit ? 6 : -6)
+            offer('harvest', BASE_SCORE.harvest + net, ['value'],
+                () => use(harvest, [], { direction: pickDirection(state, self, true) }), undefined,
+                { kind: 'card', cardId: harvest.id, targetIndices: [], extra: { direction: 'auto' } })
+        }
     }
 
     // ── 技能：每个技能单独进候选池，按“收益 − 代价 − 目标质量”评分 ──

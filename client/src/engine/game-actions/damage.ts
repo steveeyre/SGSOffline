@@ -53,6 +53,7 @@ import { BAOZU_SKILL_IDS, CLAN_PREFIXES, clanOf, sameColorPairAvailable } from '
 import { GOUDE_DISCARD_HAND, GOUDE_DRAW, baozuSkillOf, cardCategoryLabel, currentPhaseKey, currentRound, equipCardsOf, expAliveIdx, expAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, noteFenjiActiveLoss, notifyHpChanged, renjieMarksOf, sameClan, seatOrderFrom, spendRenjie, tryResetChain, virtualCardRegistry, zhanshenEffect } from './base'
 import { runDamageAftershocks, type DamageAftershockCtx } from './damage-aftershock'
 import { runDamagePreventHooks, type DamagePreventCtx } from './damage-prevent-hooks'
+import { notifyDamagePrevented } from './damage-prevented-hooks'
 import { runDamageModifyHooks } from './damage-modify-hooks'
 import { runHpLostHooks } from './hp-lost-hooks'
 import { runDamagePreHooks, type DamagePreCtx } from './damage-pre-hooks'
@@ -504,7 +505,10 @@ export function dealDamage(
             nature: opts?.nature,
         })
     }
-    if (amount <= 0) return
+    if (amount <= 0) {
+        if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId)
+        return
+    }
     // 伤害被询问打断后，恢复时会从函数开头重跑；静态修正只结算一次。
     const staticDone = new Set(opts?.staticApplied ?? [])
     const resumeOpts = (extra: DamageOpts = {}): DamageOpts => ({
@@ -533,6 +537,7 @@ export function dealDamage(
             attacker.shiyuGuardOwner = undefined
             attacker.shiyuGuardRound = undefined
             addLog(state, `【${getGeneralName(target)}】【识预】防止了【${getGeneralName(attacker)}】的这次伤害`)
+            if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId)
             return
         }
     }
@@ -544,6 +549,7 @@ export function dealDamage(
         if (voidOwner) {
             voidOwner.jueweiVoidCardId = undefined
             addLog(state, `【${getGeneralName(voidOwner)}】【绝围】令此牌无效，伤害被抵消`)
+            notifyDamagePrevented(state, attacker, target, damageCardId)
             return
         }
     }
@@ -552,6 +558,7 @@ export function dealDamage(
         target.zhuifengDuelCardId = undefined
         target.zhuifengDisabledTurn = state.turnSerial
         addLog(state, `【${getGeneralName(target)}】【椎锋】防止了此伤害，本阶段【椎锋】失效`)
+        notifyDamagePrevented(state, attacker, target, damageCardId)
         return
     }
     // 伤害被询问打断后，恢复时会从函数开头重跑；静态修正只结算一次。
@@ -590,7 +597,10 @@ export function dealDamage(
     // ── 进谏（骆统）：见 `luotong-skills.ts`。文案是「你可以」：先询问，确认后才加/减；
     //    上一次发动留下的反向修正仍自动生效
     const jinjianCtx = preCtx()
-    if (runDamagePreHooks('jinjian', jinjianCtx)) return
+    if (runDamagePreHooks('jinjian', jinjianCtx)) {
+        if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId)
+        return
+    }
     amount = jinjianCtx.amount.value
     // ── 伤害拦截钩子（对辩等需要先询问再决定是否防止伤害的技能）
     for (const hook of damageInterceptHooks) {
@@ -603,7 +613,7 @@ export function dealDamage(
         return
     }
     // ── 修好（邓芝）：见 `dengzhi-skills.ts`。位置同协之后、潜袭之前，可防止此伤害
-    if (runDamagePreventHooks('xiuhao', preventCtx())) return
+    if (runDamagePreventHooks('xiuhao', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
     // 潜袭（界马岱）：使用其展示的牌造成的伤害+1
     if (attacker && damageCardId && attacker.qianxiCardId === damageCardId
         && attacker.qianxiTurn === state.turnSerial && !staticDone.has('qianxi')) {
@@ -754,16 +764,17 @@ export function dealDamage(
     }
 
     // ── 恪守（陆抗）：见 `lukang-skills.ts`。位置在绝烈之后、竭缘之前
-    if (runDamagePreventHooks('keshou', preventCtx())) return
+    if (runDamagePreventHooks('keshou', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
 
     // ── 竭缘（灵雎）：见 `lingju-skills.ts`。位置在恪守之后
-    if (runDamagePreventHooks('jieyuan', preventCtx())) return
+    if (runDamagePreventHooks('jieyuan', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
 
     // ── 武烈（界孙坚）：有“烈”标记的角色受到伤害时，防止此伤害并移去1个“烈”
     if (amount > 0 && (target.lieMarks ?? 0) > 0) {
         target.lieMarks = (target.lieMarks ?? 1) - 1
         addLog(state, `【${getGeneralName(target)}】的“烈”防止了${amount}点伤害，移去1个“烈”`
             + `（剩余${target.lieMarks}）`)
+        if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId)
         return
     }
 
@@ -779,19 +790,19 @@ export function dealDamage(
     }
 
     // ── 利熏①（李肃）：见 `lisu-skills.ts`，按「阴锋之后、制蛮之前」的位置跑钩子
-    if (runDamagePreventHooks('lixun', preventCtx())) return
+    if (runDamagePreventHooks('lixun', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
 
     // ── 制蛮（马谡）：见 `masu-skills.ts`，按「利熏之后、倾袭之前」的位置跑钩子
-    if (runDamagePreventHooks('zhiman', preventCtx())) return
+    if (runDamagePreventHooks('zhiman', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
 
     // 倾袭（界曹休）：使用【杀】时由目标选择弃牌或伤害+1，见 `caoxiu-skills.ts` 的 maybeJieQingxiOnUse
 
     // ── 倾袭（曹休）：见 `caoxiu-skills.ts`，按「制蛮之后、怀橘之前」的位置跑钩子
-    if (runDamagePreventHooks('qingxi', preventCtx())) return
+    if (runDamagePreventHooks('qingxi', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
 
     // ── 怀橘（陆绩）：有“橘”的角色受到伤害时**可以**防止此伤害并移去 1 个“橘”。
     //    文案是「其可以」，所以询问发给“橘”的持有者，见 `luji-skills.ts`；位置仍在倾袭之后
-    if (runDamagePreventHooks('huaiyu', preventCtx())) return
+    if (runDamagePreventHooks('huaiyu', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
 
     // ── 伤害值修正（链祸 / 骄恣 / 畜鸣）：见 `cenhun-skills` / `quyi-skills` / `chengji-skills`，
     //    三者按 10 / 20 / 30 / 40 串行，保持原「链祸 → 骄恣来源 → 骄恣受方 → 畜鸣」的顺序
@@ -807,6 +818,7 @@ export function dealDamage(
         if (target.equip.armor.name === EquipmentCardName.VINE) {
             if (opts?.fromSlash && nature === 'normal') {
                 addLog(state, `【${getGeneralName(target)}】的【藤甲】使普通【杀】无效`)
+                if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId)
                 if (opts?.fromSlash) compensateGreenDragon(state, attacker)
                 return
             }
@@ -844,13 +856,13 @@ export function dealDamage(
     }
 
     // ── 天香（小乔 / 界小乔）：见 `xiaoqiao-skills.ts`，按「弘仪之后、别君之前」的位置跑钩子
-    if (runDamagePreventHooks('tianxiang', preventCtx())) return
+    if (runDamagePreventHooks('tianxiang', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
 
     // ── 别君②（李婉）：见 `sunquan-zhi-skills.ts`，按「天香之后、帷幕之前」的位置跑钩子
-    if (runDamagePreventHooks('biejun', preventCtx())) return
+    if (runDamagePreventHooks('biejun', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
 
     // ── 帷幕②（界贾诩）：见 `jiaxu-skills.ts`，按「别君之后、护甲抵扣之前」的位置跑钩子
-    if (runDamagePreventHooks('weimu', preventCtx())) return
+    if (runDamagePreventHooks('weimu', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
 
     // ── 护甲：先以护甲抵扣伤害，被完全抵扣时不视为受到伤害
     // 放在所有“防止伤害”技能之后，护甲等价于一段只在受伤时消耗的额外体力
@@ -862,7 +874,10 @@ export function dealDamage(
         if (target.armorPoints === 0) armorBroken = absorbed
         addLog(state, `【${getGeneralName(target)}】的护甲抵消${absorbed}点伤害（剩余护甲 ${target.armorPoints}）`)
         if (absorbed > 0) notifyRenzhengOnce(state, staticDone)
-        if (amount <= 0) return
+        if (amount <= 0) {
+            if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId)
+            return
+        }
     }
 
     // ── 峻攻（高览）：此【杀】造成伤害后，此技能失效直至本回合结束
