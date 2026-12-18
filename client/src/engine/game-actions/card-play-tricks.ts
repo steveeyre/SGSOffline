@@ -79,6 +79,7 @@ import {
 } from './skill-core'
 import { fuyinVoidsCard, kongchengBlocksTarget } from '../target-predicates'
 import { maybeWuyiShibianExtraTrick } from './wuyi-skills'
+import { maybeLechenEmpowerExtraTrick } from './lechen-zhanghu-skills'
 import { noteDongzhaoYingjiaTrick } from './dongzhao-skills'
 import { maybeQianxun, maybeQianya, dispatchCardUse, maybeHaoshiGuard, maybeSheyanDefer, TrickCaseArgs, resolveTrickDrawTwo, resolveTrickDismantle, resolveTrickSteal, resolveTrickCandle, resolveTrickNearFar, resolveTrickBinglin, resolveTrickChuyi, resolveTrickShushang, resolveTrickShuiyan, resolveTrickChenhuo, resolveTrickTuixin, resolveTrickMantian, resolveTrickHarvest, resolveTrickFireAttack, resolveTrickIronChain, resolveTrickBorrowSword, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, fenweiOptions, getDirectionalTargets, triggerJianjiang, markJianETargets, maybeDanyi, triggerCongshi } from './card-play'
 
@@ -345,6 +346,8 @@ export function handleTrickCard(
     // 识变②（吴懿）：使用普通锦囊时，可额外指定「同伴攻击范围内」的一名角色
     if (card.trickType === TrickType.INSTANT && !extra?.__wuyiShibianExtra
         && maybeWuyiShibianExtraTrick(state, general, card, targets, extra)) return
+    // 共护（乐綝）最终增益：红色普通锦囊可额外指定一个目标
+    if (maybeLechenEmpowerExtraTrick(state, general, card, targets, extra)) return
 
     // 好施（界鲁肃）：受益者成为普通锦囊牌的目标后，可交给鲁肃一张手牌
     if (card.trickType === TrickType.INSTANT) {

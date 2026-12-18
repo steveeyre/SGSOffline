@@ -29,18 +29,23 @@ export type ArrangePanelProps = {
 export function ArrangePanel({ ctx, onConfirm }: ArrangePanelProps) {
     const allCards = (ctx.guanxingCards ?? []) as Card[]
     const allCardIds = allCards.map((c) => c.id)
-    const [top, setTop] = useState<string[]>(allCardIds)
-    const [bottom, setBottom] = useState<string[]>([])
+    const isQianlong = ctx.mode === 'qianlong'
+    const qianlongMax = isQianlong ? Math.max(0, Number(ctx.caomao_qianlong_max ?? 0)) : 0
+    // 潜龙默认全部留在牌堆底，由玩家主动把要获得的牌点到左栏；其余排列仍可拖动调整顺序
+    const initialTop = () => (isQianlong ? [] : allCardIds)
+    const initialBottom = () => (isQianlong ? [...allCardIds] : [])
+    const [top, setTop] = useState<string[]>(initialTop)
+    const [bottom, setBottom] = useState<string[]>(initialBottom)
     const [dragId, setDragId] = useState<string | null>(null)
     const [offset, setOffset] = useState({ x: 0, y: 0 })
 
-    // 换了一轮询问（或者手上还留着上一轮的旧 ID）时重置：全放「顶」，由玩家自己往下分
+    // 换了一轮询问（或者手上还留着上一轮的旧 ID）时重置，由玩家自己分牌
     const assigned = [...top, ...bottom]
     const hasStaleIds = assigned.length > 0 && !assigned.every((id) => allCardIds.includes(id))
     if (hasStaleIds || (assigned.length === 0 && allCards.length > 0)) {
         setTimeout(() => {
-            setTop(allCardIds)
-            setBottom([])
+            setTop(initialTop())
+            setBottom(initialBottom())
         }, 0)
     }
 
@@ -74,9 +79,17 @@ export function ArrangePanel({ ctx, onConfirm }: ArrangePanelProps) {
 
     const total = top.length + bottom.length
     const allPlaced = total === allCards.length && allCards.length > 0
-    const topLabel = (ctx.guanxingTopLabel as string | undefined) ?? '牌堆顶（先摸到）'
-    const bottomLabel = (ctx.guanxingBottomLabel as string | undefined) ?? '牌堆底'
-    const title = ctx.mode === 'zuilun' ? '罪论 — 排列观看的牌' : '观星 — 排列牌堆顶/底'
+    const limitOk = !isQianlong || top.length <= qianlongMax
+    const canConfirm = allPlaced && limitOk
+    const topLabel = (ctx.guanxingTopLabel as string | undefined)
+        ?? (isQianlong ? `获得（至多${qianlongMax}张）` : '牌堆顶（先摸到）')
+    const bottomLabel = (ctx.guanxingBottomLabel as string | undefined)
+        ?? (isQianlong ? '置于牌堆底（可拖动排序）' : '牌堆底')
+    const title = ctx.mode === 'zuilun'
+        ? '罪论 — 排列观看的牌'
+        : isQianlong
+            ? '潜龙 — 选择获得的牌并排列牌堆底'
+            : '观星 — 排列牌堆顶/底'
 
     const column = (target: Column, label: string) => {
         const list = target === 'top' ? top : bottom
@@ -113,7 +126,9 @@ export function ArrangePanel({ ctx, onConfirm }: ArrangePanelProps) {
                     })}
                     {list.length === 0 && (
                         <div className="arrange-drop-hint">
-                            {target === 'top' ? '拖到这里即置于牌堆顶' : '拖到这里即置于牌堆底'}
+                            {target === 'top'
+                                ? (isQianlong ? '点击或拖到此处即获得' : '拖到这里即置于牌堆顶')
+                                : (isQianlong ? '拖动调整顺序，靠左先摸到' : '拖到这里即置于牌堆底')}
                         </div>
                     )}
                 </div>
@@ -148,8 +163,15 @@ export function ArrangePanel({ ctx, onConfirm }: ArrangePanelProps) {
                     {column('top', topLabel)}
                     {column('bottom', bottomLabel)}
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '14px' }}>
-                    <button className="btn btn-skill" disabled={!allPlaced}
+                <div className="arrange-foot">
+                    {isQianlong && (
+                        <span className="arrange-hint">
+                            {top.length > qianlongMax
+                                ? `至多获得 ${qianlongMax} 张，请把多余的牌移回牌堆底`
+                                : `已选择获得 ${top.length} / 至多 ${qianlongMax} 张`}
+                        </span>
+                    )}
+                    <button className="btn btn-skill" disabled={!canConfirm}
                         onClick={() => {
                             onConfirm(top, bottom)
                             setTop([])

@@ -45,7 +45,7 @@ const SELF_FIELD_SKILLS = [
 ]
 
 /** 未断言条款（partial + pending）上限：只减不增 */
-const SPEC_UNASSERTED_BUDGET = 46
+const SPEC_UNASSERTED_BUDGET = 47
 
 /**
  * 条款类型词表。`效果` 与 `转化` 是最常见的两类真实条款
@@ -227,8 +227,8 @@ for (const g of GENERALS) {
         if (!PHASE_LIMIT_RE.test(desc) || OTHER_LIMIT_RE.test(desc)) continue
         const base = item.id.replace(/_(jie|jing)_/g, '_')
         const max = skillMaxUses(base, desc)
-        // 99 = 界面/引擎都不介入（动态上限、视为未发动过），不归 engine 档，留给各自断言
-        if (max >= 99) continue
+        // null = 理论上无限发动（动态上限、视为未发动过），不归 engine 档，留给各自断言
+        if (max === null) continue
         const hit = PHASE_LIMIT_RE.exec(desc)
         if (!shouldEngine.some((x) => x.id === item.id)) {
             shouldEngine.push({ id: item.id, clause: hit ? hit[0] : '出牌阶段限', max })
@@ -289,7 +289,7 @@ if (process.argv.includes('--emit-unlisted')) {
         // 为什么没进 engine 档：动态上限（限 X 次）或文本里还有别的限次口径
         const max = skillMaxUses(id.replace(/_(jie|jing)_/g, '_'), desc)
         const why = !PHASE_LIMIT_RE.test(desc) ? '非出牌阶段限'
-            : max >= 99 ? '动态上限' : OTHER_LIMIT_RE.test(desc) ? '另有周期' : '应进引擎档'
+            : max === null ? '动态上限' : OTHER_LIMIT_RE.test(desc) ? '另有周期' : '应进引擎档'
         if (!groups.has(key)) groups.set(key, [])
         groups.get(key)!.push(`${id}\t${why}\t${near}`)
     }

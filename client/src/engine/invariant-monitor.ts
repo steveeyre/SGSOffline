@@ -22,7 +22,11 @@ export interface InvariantViolation {
     message: string
 }
 
-let monitorEnabled = process.env.SGS_INVARIANT_MONITOR === '1'
+// 浏览器里没有 Node 的 process 全局，直接读 process.env 会在模块求值时抛 ReferenceError，
+// 让整条 import 链（selfplay-loop → 爬塔等）白屏；这里做一次可用性判断。
+const envMonitorEnabled =
+    typeof process !== 'undefined' && process.env ? process.env.SGS_INVARIANT_MONITOR === '1' : false
+let monitorEnabled = envMonitorEnabled
 
 export function setInvariantMonitorEnabled(enabled: boolean): void {
     monitorEnabled = enabled

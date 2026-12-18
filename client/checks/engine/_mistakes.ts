@@ -50,7 +50,7 @@ export interface Mistake {
 // 注意：不是所有 skill: 都是伤害——skill:rende（卖血）、skill:qingnang（青囊）是回血解围，
 // iron_chain 是改人数解围，它们不该算 missed-kill，所以这里只列显式伤害技能键，不用前缀宽进。
 const BASE_KILL_KEYS = [
-    'slash', 'lihuo', 'longdan', 'wusheng', 'duel', 'fire_attack',
+    'slash', 'slash_conduit', 'lihuo', 'longdan', 'wusheng', 'duel', 'fire_attack',
     'barbarians', 'arrows', 'wine', 'dismantle', 'steal',
 ]
 const KILL_KEYS = new Set([

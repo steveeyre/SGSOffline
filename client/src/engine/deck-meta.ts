@@ -2,16 +2,16 @@
  * 牌堆比例基准：AI 用它估计“未知牌里有什么”。只做概率估计，不读取牌堆内容。
  *
  * 不同模式的牌堆构成不同，基准必须按本局牌堆取：
- * - 统率三军 161（`tongshuai161`，含 5 张宝物）
- * - 欢乐成双 / 斗地主 165（统率 161 + 闪电♠A/♥Q + 无懈♦Q + 藤甲♠2）
+ * - 统率三军 163（`tongshuai161`，含 5 张宝物 + 2 张毒；关掉加强版开关是 156）
+ * - 欢乐成双 / 斗地主 167（统率 163 + 闪电♠A/♥Q + 无懈♦Q + 藤甲♠2；关掉加强版开关是 160）
  * - 标准 108、肉鸽自定义牌堆
  * 对局建局时把实际牌堆交给 `deckMetaFromDeck` 算出 `state.deckMeta`；
  * 没算出来的旧存档/中间局面按模式回退（见 `deckMetaOf`）。
  */
 import { BasicCardName, Card, EquipmentCardName, GameMode, GameState, TrickCardName } from 'sgsoffline-shared'
 
-/** 统率三军 161 张牌堆的常见比例（社区统计），也是缺省回退值 */
-export const DECK_SIZE = 161
+/** 统率三军 163 张牌堆（含 5 宝物 + 2 毒）的常见比例（社区统计），也是缺省回退值 */
+export const DECK_SIZE = 163
 
 export const KEY_CARD_COUNTS = {
     slash: 44,
@@ -33,16 +33,16 @@ export const KEY_CARD_COUNTS = {
 export type KeyCardKind = keyof typeof KEY_CARD_COUNTS
 
 /**
- * 全牌堆的黑牌占比：统率 161 是 80/161（78 黑 78 红 + ♣A/♠2 黑、♦5/♦A/♥K 红）。
+ * 全牌堆的黑牌占比：统率 163 是 82/163（161 的 80/161 + 两张黑桃毒）。
  *
  * 「黑牌当闪」（倾国）、「黑牌当无懈」（看破）这类技能的推断要看花色，
  * 而未知牌池里还剩多少黑牌只能由「牌堆黑牌总数 − 已公开黑牌」反推，
  * 所以这个基准必须和牌堆构成一致（`checks/repo/_deck-check.ts` 校验）。
  */
-export const DECK_BLACK_RATIO = 80 / 161
+export const DECK_BLACK_RATIO = 82 / 163
 
-/** 军争 165 张牌堆的黑牌占比：80 黑 81 红 + 藤甲♠2 黑、闪电♠A 黑、闪电♥Q/无懈♦Q 红 = 82/165 */
-export const JUNZHENG_BLACK_RATIO = 82 / 165
+/** 军争 167 张牌堆的黑牌占比：82 黑 81 红 + 藤甲♠2 黑、闪电♠A 黑、闪电♥Q/无懈♦Q 红 = 84/167 */
+export const JUNZHENG_BLACK_RATIO = 84 / 167
 
 /**
  * 每类关键牌里的黑牌占比（按统率 156 实体牌堆统计，由 `_deck-check.ts` 对着
@@ -111,15 +111,15 @@ function zeroCounts(): Record<KeyCardKind, number> {
     return counts
 }
 
-/** 统率三军 161 张（= KEY_CARD_COUNTS） */
+/** 统率三军 163 张（= KEY_CARD_COUNTS；毒不计入关键牌类） */
 export const DECK_META_TONGSHUAI161: DeckMeta = {
     size: DECK_SIZE,
     counts: { ...KEY_CARD_COUNTS },
 }
 
-/** 军争 165 张：161 张之上多一张无懈可击♦Q（另有闪电×2、藤甲♠2 不计入关键牌类） */
+/** 军争 167 张：163 张之上多一张无懈可击♦Q（另有闪电×2、藤甲♠2 不计入关键牌类） */
 export const DECK_META_JUNZHENG165: DeckMeta = {
-    size: 165,
+    size: 167,
     counts: { ...KEY_CARD_COUNTS, negate: 7 },
 }
 

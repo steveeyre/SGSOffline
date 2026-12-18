@@ -937,12 +937,16 @@ console.log('[武将调整：孙权/周仓/张角/孙乾]')
     check('流离：成为【杀】目标时可询问',
         prompted && s.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'daqiao_mou_liuli'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const discardPrompt = s.pendingResponseQueue.find(p => pendingCtx(p).skillId === 'daqiao_mou_liuli_pick')
+    check('流离：确认后由大乔自己选弃哪张牌（不是引擎代选）',
+        !!discardPrompt && dq.hand.length === 2, queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['ll-a'] } as any)
     const pickPrompt = s.pendingResponseQueue.find(p => pendingCtx(p).skillId === 'daqiao_mou_liuli_target')
     const llCands = pickPrompt ? (pendingCtx(pickPrompt).candidateIndices as number[]) : undefined
     check('流离：确认后由大乔选择转移目标',
         !!pickPrompt && pickPrompt.type === ResponseType.SKILL_CHOOSE_TARGET
         && (llCands?.length ?? 0) >= 2, queue(s))
-    check('流离：确认时已自动弃一张牌', dq.hand.length === 1, dq.hand.map(c => c.id))
+    check('流离：按大乔点选的牌弃置（ll-a）', dq.hand.length === 1 && dq.hand[0].id === 'll-b', dq.hand.map(c => c.id))
     if (pickPrompt && llCands && llCands.length > 0) {
         const chosen = llCands[llCands.length - 1]
         handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: chosen } as any)

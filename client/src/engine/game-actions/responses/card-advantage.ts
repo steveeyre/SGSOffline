@@ -397,12 +397,6 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             addLog(state, `【${getGeneralName(general)}】【移荣】选择${yrDrop}张手牌弃置至${limit}张，手牌上限+1`)
             return
         }
-        while (general.hand.length > limit) {
-            const c = lowValueCard(general)
-            if (!c) break
-            const removed = removeCardFromHandOrEquip(state, general, c.id)
-            if ('error' in removed) break
-        }
         general.handLimitDelta = (general.handLimitDelta ?? 0) + 1
         addLog(state, `【${getGeneralName(general)}】【移荣】弃至${limit}张，手牌上限+1`)
         return

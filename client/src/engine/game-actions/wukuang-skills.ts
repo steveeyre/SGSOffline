@@ -23,17 +23,16 @@
  *
  * 远虑（势诸葛亮）：回合结束时（turn-finish 调 maybeYuanlvTurnEnd），若本回合
  *   没受过伤害（damage 钩子记 `yuanlvDamagedTurn`），从「本回合新进弃牌堆的牌」里
- *   取一张，牌名本轮没拿过（`yuanlvNames`）就自动获得，每轮每种牌名限一次。
- *   【差异】「你可以获得」落地为自动取最靠前的一张（不弹询问，避免回合收尾时插队）。
+ *   询问玩家选择一张获得（牌名本轮没拿过 `yuanlvNames`，每轮每种牌名限一次）。
  *
  * 维律（向宠）：出牌阶段主动技。先弹装备栏四选一（已废除的不再列出），再选一名
  *   其他角色；从牌堆里找第一张对应槽位的装备牌交给该角色，然后回复 1 点体力。
  *   牌堆里没有对应装备时只废除栏位、不获得牌（与文本「获得一张牌堆中…装备牌」的
  *   边界一致）。
  *
- * 同裳（向宠）：每轮开始自动指定一名其他角色（不弹询问，避免在回合开始时插队），
- *   记 `tongshangPartner` / `tongshangRound`。共享的装备效果落在 getAttackRange：
- *   双方武器攻击范围取大者、坐骑距离修正取并集（详见 game-state.ts 的补丁）。
+ * 同裳（向宠）：每轮开始时询问玩家指定一名其他角色，记 `tongshangPartner` /
+ *   `tongshangRound`。共享的装备效果落在 getAttackRange：双方武器攻击范围取大者、
+ *   坐骑距离修正取并集（详见 game-state.ts 的补丁）。
  *   【差异】防具效果（八卦阵/藤甲等）没有共享——那需要改所有防具判定点，
  *   本次实现先共享距离与范围；「发动对方装备的效果时可以摸一张牌」暂未落地。
  */
@@ -331,16 +330,40 @@ export function maybeYuanlvTurnEnd(state: GameState): void {
         }
         const base = new Set(state.turnDiscardBaseline ?? [])
         const fresh = state.discard.filter(c => !base.has(c.id))
-        const picked = fresh.find(c => !(general.yuanlvNames ?? []).includes(String(c.name)))
-        if (!picked) continue
-        const i = state.discard.findIndex(c => c.id === picked.id)
-        if (i < 0) continue
-        state.discard.splice(i, 1)
-        general.hand.push(picked)
-        general.yuanlvNames = [...(general.yuanlvNames ?? []), String(picked.name)]
-        addLog(state, `【${getGeneralName(general)}】【远虑】获得本回合进入弃牌堆的【${picked.name}】`)
+        const candidates = fresh.filter(c => !(general.yuanlvNames ?? []).includes(String(c.name)))
+        if (candidates.length === 0) continue
+        // 获得哪一张由势诸葛亮自己决定（可放弃），不再由引擎取第一张
+        deps.askPickCard(state, general, `${YUANLV}_pick`, '远虑',
+            '选择获得一张本回合进入弃牌堆的牌（可放弃）', {
+                count: 1,
+                mode: 'yuanlv',
+                candidateCardIds: candidates.map(c => c.id),
+                extra: { yuanlvRound: round },
+            })
     }
 }
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${YUANLV}_pick`, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (data.action === 'decline' || ids.length === 0) {
+        state.pendingResponseQueue.shift()
+        addLog(state, `【${getGeneralName(general)}】【远虑】放弃获得牌`)
+        return
+    }
+    state.pendingResponseQueue.shift()
+    const id = ids[0]
+    const idx = state.discard.findIndex(c => c.id === id)
+    if (idx < 0) return
+    const card = state.discard[idx]
+    if ((general.yuanlvNames ?? []).includes(String(card.name))) return
+    state.discard.splice(idx, 1)
+    general.hand.push(card)
+    general.yuanlvNames = [...(general.yuanlvNames ?? []), String(card.name)]
+    addLog(state, `【${getGeneralName(general)}】【远虑】获得本回合进入弃牌堆的【${card.name}】`)
+    // 保留 ctx 读取，提醒这里与询问时的轮次一致
+    void ctx
+}) as ResponseHandler)
 
 // ═════════════════════════════════════
 // 向宠：维律
@@ -418,13 +441,30 @@ export function maybeTongshangRoundStart(state: GameState): void {
     for (const general of state.generals) {
         if (!general.alive || !hasSkill(general, TONGSHANG)) continue
         if (general.tongshangRound === round) continue
-        const partnerIdx = state.generals.findIndex(g => g.alive && g !== general)
+        const candidates = state.generals
+            .map((g, i) => ({ g, i }))
+            .filter(({ g }) => g.alive && g !== general)
+            .map(({ i }) => i)
         general.tongshangRound = round
-        general.tongshangPartner = partnerIdx >= 0 ? partnerIdx : undefined
-        const partner = partnerIdx >= 0 ? state.generals[partnerIdx] : undefined
-        if (partner) addLog(state, `【${getGeneralName(general)}】【同裳】本轮与【${getGeneralName(partner)}】共享装备效果`)
+        general.tongshangPartner = undefined
+        if (candidates.length === 0) continue
+        // 指定谁共享装备由向宠自己选，不再由引擎取第一个其他角色
+        deps.askChooseTarget(state, general, `${TONGSHANG}_target`, '同裳',
+            '选择一名其他角色，本轮与你共享装备效果', candidates, { tongshangRound: round })
     }
 }
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${TONGSHANG}_target`, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? (data.targetIndex as number | undefined)
+    if (targetIdx === undefined || !candidates.includes(targetIdx)) return { error: '请选择一名其他角色' }
+    const partner = state.generals[targetIdx]
+    if (!partner?.alive || partner === general) return { error: '目标无效' }
+    state.pendingResponseQueue.shift()
+    general.tongshangPartner = targetIdx
+    addLog(state, `【${getGeneralName(general)}】【同裳】本轮与【${getGeneralName(partner)}】共享装备效果`)
+}) as ResponseHandler)
 
 
 

@@ -156,7 +156,7 @@ export const DAMAGE_TRICK_NAMES: string[] = [
  *  口径与 _mistakes.ts 的 KILL_KEYS 对齐：除基础伤害键外，含转化杀、技能杀、锦囊伤害，
  *  以及拆/顺这类压制控制——斩杀窗口里铺牌/拆顺都该让位于补刀。 */
 export const KILL_OFFER_KEYS = new Set([
-    'slash', 'longdan', 'huomo_slash', 'wusheng', 'longnu', 'lihuo', 'wine',
+    'slash', 'slash_conduit', 'longdan', 'huomo_slash', 'wusheng', 'longnu', 'lihuo', 'wine',
     'duel', 'barbarians', 'arrows', 'fire_attack', 'wolong_huoji',
     'dismantle', 'steal',
     'jiaozhao:attack', 'guanyinping_huxiao',
@@ -684,6 +684,10 @@ export const SKILL_SCORE: Record<string, number> = {
     huangzu_chizhang: 12, huangzu_duanyang: 12,
     lvdai_qinguo: 12, gongsunzan_sp_qiaomeng: 12, zhugeshan_chizhen: 12, zhugeshan_sidi: 10, zhugeshan_junsheng: 10,
     zaozhi_jisu: 12, xufuren_zhiro: 12, xufuren_donggang: 12, majun_qiaosi: 12, huoyi_jifeng: 12, huojun_jieyu: 12, huojun_sigong: 12,
+    liaohua_dangxian: 12, liaohua_fuxi: 12,
+    lechen_porui: 12, lechen_gonghu: 12, zhanghu_cuijian: 12, zhanghu_tongyuan: 12,
+    ganfuren_zhijie: 12, ganfuren_shushen: 12,
+    taishici_sp_zhenfeng: 12, taishici_sp_yinzhan: 12,
     // 16：三牌以上差 / 团队级或不可响应（利诱式换牌、额外回合、封锁闪桃酒）
     xushao_pingjian: 16, lusu_jie_dimeng: 16, wangyun_zu_mingjie: 16, zhangliao_shan_zhengbing: 16,
     yangzhong_zu_kudu: 16, lusu_jing_dingzhou: 16, pangtong_niepan: 16, caomao_sp_juejin: 16,
@@ -2047,7 +2051,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
             enemyGreedyValue: enemyGreedyValueFlag,
             aoeNonLethal: aoeNonLethalFlag,
         })
-        const negateValue = experimentOn(aiFaction, 'negate_posterior', false)
+        const negateRawValue = experimentOn(aiFaction, 'negate_posterior', false)
             && !ownTrick && negateImpact > 0
             ? negatePosteriorScore(
                 trickLandChance(state, playerId, name, nw.trickTargetIndex),
@@ -2056,6 +2060,43 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
                 commanderLow || myNegates <= 1,
             )
             : negateRuleValue
+        // 敌方手里明有【乐不思蜀】且己方有【桃】时，无懈留给大概率会乐前置位队友的乐：
+        // 当前致死单点锦囊让目标濒死可以用桃救（目标即使就是前置位队友也一样），而被乐跳过出牌会损失整回合与超出手牌上限的牌。
+        const reserveNegateForOverindulgence = (() => {
+            if (ownTrick || negatedBefore || !enemyTrick || !lethalOnAlly || myNegates > 1) return false
+            if (name !== TrickCardName.DUEL && name !== TrickCardName.FIRE_ATTACK) return false
+            if (teamView(state, playerId).peaches <= 0) return false
+            const actorKnown = guessHand(state, playerId, nw.trickUserIndex).known
+            if (!actorKnown.some((c) => c.name === TrickCardName.OVERINDULGENCE)) return false
+            const n = state.generals.length
+            let frontIndex = -1
+            for (let step = 1; step < n; step++) {
+                const idx = (nw.trickUserIndex + step) % n
+                const g = state.generals[idx]
+                if (!g?.alive || g.faction !== aiFaction) continue
+                frontIndex = idx
+                break
+            }
+            if (frontIndex < 0) return false
+            const front = state.generals[frontIndex]
+            const excess = Math.max(0, front.hand.length - getHandLimit(front))
+            return excess >= 2 || (excess >= 1 && (!!front.equip.weapon || !!front.equip.armor)) || front.hand.length >= 5
+        })()
+        // 目标自己手里是【无懈+桃】时，用他自己的无懈挡拆/顺会把他的手牌压到只剩【桃】；
+        // 敌方若反无懈（明牌无懈 p=1），拆/顺必然命中桃。放行时敌方随机选 n 张中的 1 张，
+        // 桃被拿走的概率只有 1/n，而打出后是 p/(n-1)——p > (n-1)/n 时才值得放行。
+        const counterNegatePeachChance = (() => {
+            if (ownTrick || negatedBefore || !enemyTrick || !allyTarget || !trickUser || !target?.alive) return null
+            if (name !== TrickCardName.STEAL && name !== TrickCardName.DISMANTLE) return null
+            if (negateOwner?.index !== nw.trickTargetIndex) return null
+            const n = target.hand.length
+            if (n < 2 || !target.hand.some(isPeachCard)) return null
+            if (stealSlotOf(state, trickUser.playerId, target)) return null
+            const chance = guessHand(state, playerId, nw.trickUserIndex).atLeastOneKey('negate')
+            return chance > (n - 1) / n ? chance : null
+        })()
+        const avoidCounterNegateOnPeach = counterNegatePeachChance !== null
+        const negateValue = reserveNegateForOverindulgence || avoidCounterNegateOnPeach ? 0 : negateRawValue
         const dc = beginDecision(state, playerId, 'negate', { under_threat: commanderLow })
         const negateThreshold = thresholdFor(dc, 'NEGATE_THRESHOLD', NEGATE_THRESHOLD)
         // 与 PASS_SCORE 同一口径：门槛真的改变了「用不用无懈」才算生效。
@@ -2102,6 +2143,10 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
                     negatedBefore,
                     counterDirection,
                     negateValue,
+                    negateRawValue,
+                    reservedForOverindulgence: reserveNegateForOverindulgence,
+                    avoidCounterNegateOnPeach,
+                    counterNegatePeachChance,
                     threshold: negateThreshold,
                     /** 与门槛的距离；≤12 才会进入前瞻 */
                     thresholdGap: Math.abs(negateValue - negateThreshold),

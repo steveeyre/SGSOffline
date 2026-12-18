@@ -41,7 +41,7 @@ export function ActionUnitPanel({ roundState, generals, myFaction, onChoose }: A
             <div className="action-choice-label">
                 第 {roundState?.roundNumber} 大回合 · {isFlankOrderOnly ? '选择边锋行动顺序' : '选择行动单元'}
                 {isRound1 && isFirstMover && !isFlankOrderOnly
-                    && <span style={{ color: '#ff6b6b', fontSize: '12px', marginLeft: '8px' }}>（先手方第1回合只能选主帅）</span>}
+                    && <span className="action-choice-warn">（先手方第1回合只能选主帅）</span>}
             </div>
             {canPickCommander && (
                 <button className="btn btn-primary" onClick={() => onChoose({ unit: ActionUnitType.COMMANDER })}>主帅先动</button>

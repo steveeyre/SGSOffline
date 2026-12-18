@@ -98,10 +98,12 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                                 : !cardsReady
                                     ? `先点选 ${needCards} 张牌（已选 ${dock.selectedCardIds.length} 张）`
                                     : optionSkillDescOf(opt) || undefined
-                    return (
-                        <button key={opt.action} className="btn btn-skill"
+                    // 选项说明改走页面统一的自绘 TooltipBubble（原先挂在原生 title 上，要等系统气泡）。
+                    // 置灰按钮收不到鼠标事件，所以挂在外层 span 上，置灰原因也能悬停看到。
+                    const optTip = optTitle ? { title: opt.label, items: [{ name: '', desc: optTitle }] } : null
+                    const optBtn = (
+                        <button className="btn btn-skill"
                             disabled={optDisabled}
-                            title={optTitle}
                             onClick={() => dock.handleRespond(undefined, {
                                 action: opt.action,
                                 generalIndex: dock.pendingResponse!.targetGeneralIndex,
@@ -114,6 +116,16 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
                             })}>
                             {opt.label}
                         </button>
+                    )
+                    return optTip ? (
+                        <span key={opt.action} className="skill-option-tip"
+                            onMouseEnter={(e) => dock.tooltipEnter(e, optTip)}
+                            onMouseMove={dock.tooltipMove}
+                            onMouseLeave={dock.tooltipLeave}>
+                            {optBtn}
+                        </span>
+                    ) : (
+                        <span key={opt.action} className="skill-option-tip">{optBtn}</span>
                     )
                 })}
             {!(pendingCtx(dock.pendingResponse!).mandatory) && (

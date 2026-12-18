@@ -13,8 +13,9 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { lowValueCard, hasSkill, indexOfGeneral } from './base'
+import { hasSkill, indexOfGeneral } from './base'
 import { dealDamage, loseHp, registerDamageInterceptHook, removeCardFromHandOrEquip } from './damage'
+import { askPickCard } from './skill-primitives'
 import { registerDelayedPindian, revealDelayedPindian } from './delayed-pindian'
 import { startDelayedPindian } from './delayed-pindian-start'
 import { onDelayedPindianStashed } from './delayed-pindian-hooks'
@@ -85,13 +86,45 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_sp_duibian_
     state.pendingResponseQueue.shift()
     const attacker = state.generals[(ctx.jianggan_sp_duibian_attackerIndex as number) ?? -1]
     const target = state.generals[(ctx.jianggan_sp_duibian_targetIndex as number) ?? -1]
-    if (data.action !== 'confirm' || !attacker?.alive) return
-    // 目标（蒋干）弃置来源的一张牌
-    const card = lowValueCard(attacker)
-    if (card) {
-        removeCardFromHandOrEquip(state, attacker, card.id)
-        addLog(state, `【${getGeneralName(target)}】【对辩】弃置【${getGeneralName(attacker)}】的${cardFullName(card)}`)
+    if (data.action !== 'confirm' || !attacker?.alive || !target?.alive) return
+    const pool = [
+        ...attacker.hand.map(c => c.id),
+        ...Object.values(attacker.equip).filter((c): c is NonNullable<typeof c> => !!c).map(c => c.id),
+    ]
+    if (pool.length === 0) {
+        revealDelayedPindian(state, 'jianggan_sp_duibian', indexOfGeneral(state, attacker))
+        return
     }
+    // 弃置来源哪张牌由蒋干自己选，不再按价值代选
+    askPickCard(state, target, 'jianggan_sp_duibian_pick', '对辩',
+        `选择弃置【${getGeneralName(attacker)}】的一张牌并公开拼点结果`, {
+            count: 1, mode: 'discard',
+            candidateCardIds: pool,
+            extra: {
+                allowEquip: true, mandatory: true,
+                jianggan_sp_duibian_attackerIndex: indexOfGeneral(state, attacker),
+            },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'jianggan_sp_duibian_pick', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const attacker = state.generals[(ctx.jianggan_sp_duibian_attackerIndex as number) ?? -1]
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (ids.length === 0) return { error: '请选择一张牌' }
+    if (!attacker?.alive) { state.pendingResponseQueue.shift(); return }
+    const pool = new Set([
+        ...attacker.hand.map(c => c.id),
+        ...Object.values(attacker.equip).filter((c): c is NonNullable<typeof c> => !!c).map(c => c.id),
+    ])
+    if (!ids.every(id => pool.has(id))) return { error: '只能选择伤害来源区域里的牌' }
+    state.pendingResponseQueue.shift()
+    const picked = [...attacker.hand, ...Object.values(attacker.equip).filter((c): c is NonNullable<typeof c> => !!c)]
+        .find(c => c.id === ids[0])
+    const removed = removeCardFromHandOrEquip(state, attacker, ids[0])
+    if (removed && typeof removed === 'object' && 'error' in removed) return
+    addLog(state, `【${getGeneralName(general)}】【对辩】弃置【${getGeneralName(attacker)}】的${cardFullName(removed as any)}`)
+    void picked
     revealDelayedPindian(state, 'jianggan_sp_duibian', indexOfGeneral(state, attacker))
 }) as ResponseHandler)
 

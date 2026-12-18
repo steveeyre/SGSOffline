@@ -1,14 +1,14 @@
 import type { DockCtx } from '../context'
-import { ResponseType } from 'sgsoffline-shared'
-import { cardNameOf } from '../../../../engine/card-utils'
+import { type Card, ResponseType } from 'sgsoffline-shared'
 import { emit } from '../../../../actions'
+import { cardNameOf } from '../../../../engine/card-utils'
 import { pendingCtx } from '../../../../engine/pending-context'
+import { GENERAL_NAMES } from '../../display-parts'
+import { CardPickBacks, CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
 
 /**
- * 横征（界董卓）：从指定角色「区域」拿一张。
- *
- * 与「反馈」同一套按钮：手牌只报数量（随机取），装备与判定区逐张可点。
- * 手牌是暗信息，界面给不出牌面，所以手牌走 `__random_hand__` 由引擎随机取。
+ * 横征（界董卓）：从指定角色「区域」获得一张牌——候选铺在中央牌面面板里。
+ * 同阵营手牌逐张可点；敌方手牌暗置，只给一摞牌背（点它随机取一张）。
  */
 export function RespondSkillAreaPickBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
@@ -18,35 +18,33 @@ export function RespondSkillAreaPickBlock({ ctx: page }: { ctx: DockCtx }) {
     const src = dock.gameState.generals[ctx.dongzhuo_hengzheng_targetIndex ?? -1]
     if (!src) return null
     const skillName = String(ctx.skillName ?? '横征')
+    const targetName = GENERAL_NAMES[src.generalId] ?? src.generalId ?? '对方'
+    const equip = src.equip
+    const faces: { key: string; card: Card; tag: string }[] = []
+    if (equip?.weapon) faces.push({ key: 'weapon', card: equip.weapon, tag: '武器' })
+    if (equip?.armor) faces.push({ key: 'armor', card: equip.armor, tag: '防具' })
+    if (equip?.plus_horse) faces.push({ key: 'plus_horse', card: equip.plus_horse, tag: '+1马' })
+    if (equip?.minus_horse) faces.push({ key: 'minus_horse', card: equip.minus_horse, tag: '-1马' })
+    if (equip?.treasure) faces.push({ key: 'treasure', card: equip.treasure, tag: '宝物' })
+    for (const jc of src.judgeZone ?? []) {
+        faces.push({ key: `judge-${jc.id}`, card: jc, tag: `判定区·${cardNameOf(jc.name)}` })
+    }
+    const handLen = Math.max(src.hand?.length ?? 0, src.handCount ?? 0)
+    const visibleHand = src.faction === dock.myFaction ? (src.hand ?? []) : []
     return (
-        <>
-            <span className="skill-confirm-label">{skillName}：获得【{ctx.description ?? '对方'}】中的一张牌</span>
-            {(src.handCount ?? 0) > 0 && (
-                <button className="btn btn-secondary" onClick={() => {
-                    emit.respond({ cardId: '__random_hand__' })
-                }}>手牌(随机{src.handCount ?? '?'}张)</button>
-            )}
-            {src.equip?.weapon && (
-                <button className="btn btn-skill" onClick={() => emit.respond({ cardId: src.equip.weapon!.id })}>武器</button>
-            )}
-            {src.equip?.armor && (
-                <button className="btn btn-skill" onClick={() => emit.respond({ cardId: src.equip.armor!.id })}>防具</button>
-            )}
-            {src.equip?.plus_horse && (
-                <button className="btn btn-skill" onClick={() => emit.respond({ cardId: src.equip.plus_horse!.id })}>+1马</button>
-            )}
-            {src.equip?.minus_horse && (
-                <button className="btn btn-skill" onClick={() => emit.respond({ cardId: src.equip.minus_horse!.id })}>-1马</button>
-            )}
-            {src.equip?.treasure && (
-                <button className="btn btn-skill" onClick={() => emit.respond({ cardId: src.equip.treasure!.id })}>宝物</button>
-            )}
-            {(src.judgeZone ?? []).map((c: any) => (
-                <button key={c.id} className="btn btn-skill"
-                    onClick={() => emit.respond({ cardId: c.id })}>
-                    判定区·{cardNameOf(c.name)}
-                </button>
+        <CardPickPanel title={`${skillName}：获得【${targetName}】的一张牌`}>
+            {visibleHand.map((card) => (
+                <CardPickFace key={card.id} card={card} tag="手牌"
+                    onClick={() => emit.respond({ cardId: card.id })} />
             ))}
-        </>
+            {visibleHand.length === 0 && handLen > 0 && (
+                <CardPickBacks count={handLen} tag={`手牌 ×${handLen}（随机）`}
+                    onClick={() => emit.respond({ cardId: '__random_hand__' })} />
+            )}
+            {faces.map(({ key, card, tag }) => (
+                <CardPickFace key={key} card={card} tag={tag}
+                    onClick={() => emit.respond({ cardId: card.id })} />
+            ))}
+        </CardPickPanel>
     )
 }

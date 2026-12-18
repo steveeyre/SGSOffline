@@ -48,7 +48,7 @@
     height: 100%;
     /* 底边带高度（手牌条 / 左下装备栏 / 右下主视角三者共用同一个值）：
        定义在容器上，右栏虽然不在 .game-main 里也能读到它，三块的下沿才对得齐 */
-    --hand-band-h: clamp(184px, 22cqh, 204px);
+    --hand-band-h: clamp(184px, 25cqh, 234px);
     /* 尺寸容器：对局内的 cq 单位、固定定位都以本界面为基准，
        左右手对弈时每个分屏按自己的半屏尺寸排版 */
     container: game-page / size;
@@ -209,7 +209,7 @@ html[data-fx="0"] .general-dead-overlay {
     pointer-events: none;
 }
 
-/* 当前行动者：和「已行动」同一个位置，朱红底写「行动中」——所有模式都标 */
+/* 当前行动者：和「已行动」同一个位置，朱砂小印写「行动中」——印泥渐层 + 内金线，不再是纯红块 */
 .general-active-badge {
     position: absolute;
     bottom: 2px;
@@ -218,9 +218,17 @@ html[data-fx="0"] .general-dead-overlay {
     font-size: var(--text-12);
     font-weight: 600;
     color: var(--paper-50);
-    background: var(--color-warm);
+    text-shadow: 0 1px 1px rgba(74, 18, 10, 0.55);
+    background:
+        linear-gradient(180deg, rgba(255, 214, 186, 0.42) 0%, rgba(255, 214, 186, 0) 54%),
+        linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 42%, var(--vermilion-700) 100%);
+    border: 1px solid var(--vermilion-700);
     padding: 1px 5px;
     border-radius: 4px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 206, 0.5),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.42),
+        0 1px 3px rgba(40, 12, 6, 0.4);
     font-family: var(--font-ui);
     pointer-events: none;
 }
@@ -850,19 +858,19 @@ html[data-fx="0"] .target-lock .tl-shine {
 .equip-slot {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     /* 均分栏高，不再定死 27px：定高会在栏底留出一截空白；五槽后收到 22px 才放得下 */
     flex: 1 1 0;
     min-height: 22px;
-    padding: 0 6px 0 5px;
+    padding: 0 5px 0 4px;
     box-sizing: border-box;
     border: 1px solid rgba(201, 162, 83, 0.26);
     border-left: 3px solid rgba(201, 162, 83, 0.62);
     border-radius: 3px;
     background: linear-gradient(90deg, rgba(201, 162, 83, 0.16) 0%, rgba(201, 162, 83, 0.04) 100%);
     font-family: var(--font-ui);
-    /* 槽高跟着栏高走（约 40px），字号也从 12 抬到 14：不然四行看起来像被拉开的一段空条 */
-    font-size: var(--text-14);
+    /* 槽高跟着栏高走，但名字要能完整显示：字号用 12，「白银狮子」等四字防具不会再被省略号截断 */
+    font-size: var(--text-12);
     color: var(--paper-100);
     white-space: nowrap;
     overflow: hidden;
@@ -1120,6 +1128,21 @@ html[data-fx="0"] .target-lock .tl-shine {
     box-shadow: 0 1px 4px rgba(70, 52, 22, 0.3);
 }
 
+/* 标记徽章的色相档（原先写在各标记的行内 style 里）：每枚一个类，字色 + 描边 */
+.chain-badge.mark-flip     { color: var(--mark-flip);     border-color: var(--mark-flip-edge); }
+.chain-badge.mark-juzhan   { color: var(--mark-juzhan);   border-color: var(--mark-juzhan-edge); }
+.chain-badge.mark-pearl    { color: var(--mark-pearl);    border-color: var(--mark-pearl-edge); }
+.chain-badge.mark-orange   { color: var(--mark-orange);   border-color: var(--mark-orange-edge); }
+.chain-badge.mark-jue      { color: var(--mark-jue);      border-color: var(--mark-jue-edge); }
+.chain-badge.mark-renjie   { color: var(--mark-renjie);   border-color: var(--mark-renjie-edge); }
+.chain-badge.mark-poison   { color: var(--mark-poison);   border-color: var(--mark-poison-edge); }
+.chain-badge.mark-jiaozhao { color: var(--mark-jiaozhao); border-color: var(--mark-jiaozhao-edge); font-size: var(--text-num); }
+.chain-badge.mark-zhichi   { color: var(--mark-zhichi);   border-color: var(--mark-zhichi-edge); }
+.chain-badge.mark-pile     { color: var(--mark-pile);     border-color: var(--mark-pile-edge); }
+.chain-badge.mark-liang    { color: var(--mark-liang);    border-color: var(--mark-liang-edge); }
+.chain-badge.mark-lie      { color: var(--mark-lie);      border-color: var(--mark-lie-edge); }
+.chain-badge.mark-zhongyi  { color: var(--mark-zhongyi);  border-color: var(--mark-zhongyi-edge); }
+
 /* ── 武将标记 / 武将牌上的牌（背 · 烈 · 珠 · 橘 · 爵 · 诏 · 免 · 废判 · 忠义 · 田 · 粮…）──
    以前每一枚都是 absolute，靠 left/right/top 各自手摆，枚数一多就互相盖住（"珠"和"橘"原本同坐标）。
    现在叠在立绘左下角，由一个容器从下往上排：一行从左往右填，填满再往上一行，像贴纸一样堆着。 */
@@ -1200,14 +1223,14 @@ html[data-fx="0"] .target-lock .tl-shine {
     margin: 0;
 }
 
-.view-face img {
+.view-face img:not(.kingdom-seal) {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
 }
 
-.view-face span {
+.view-face span:not(.kingdom-seal-fallback) {
     font-family: var(--font-body);
     font-size: var(--text-20);
     color: var(--gold-400);
@@ -1352,6 +1375,7 @@ html[data-fx="0"] .target-lock .tl-shine {
 }
 
 .view-face {
+    position: relative;
     flex: none;
     border-radius: 4px;
     overflow: hidden;
@@ -1363,6 +1387,7 @@ html[data-fx="0"] .target-lock .tl-shine {
     border: 1px solid rgba(201, 162, 83, 0.42);
     background: var(--board-300);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.45);
+    --ks-w: 28px;
 }
 
 /* 卡落在深色底边带上，身份行与勾玉行都用纸色而不是墨色 */
@@ -1930,13 +1955,6 @@ html[data-fx="0"] .target-lock .tl-shine {
     background: rgba(0, 0, 0, 0.2);
 }
 
-.negate-chengqi-cards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    justify-content: center;
-}
-
 .negate-chengqi-hint {
     font-family: var(--font-ui);
     font-size: var(--text-12);
@@ -2079,6 +2097,51 @@ html[data-fx="0"] .target-lock .tl-shine {
     color: var(--color-warm);
 }
 
+/* 奇策 / 天妒 / 妙弦 / 并驱：选一张视为使用的普通锦囊（真实牌面 + 名称，两排 6+5） */
+.qice-option {
+    font-family: inherit;
+    color: inherit;
+}
+.qice-option-face {
+    width: 108px;
+    height: 152px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(165deg, rgba(255, 244, 220, 0.96), rgba(214, 186, 132, 0.96));
+    border: 1px solid var(--gold-700);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    transition: transform var(--t1), box-shadow var(--t1);
+}
+.qice-option-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.qice-option-fallback {
+    padding: 6px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: var(--text-16);
+    color: var(--ink-700);
+    line-height: 1.3;
+}
+.qice-option:hover .qice-option-face,
+.qice-option:focus-visible .qice-option-face {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 0 12px rgba(255, 200, 80, 0.6), 0 5px 14px rgba(0, 0, 0, 0.5);
+}
+.qice-option:focus-visible {
+    outline: none;
+}
+.qice-option .cardpick-tag {
+    font-size: var(--text-14);
+    color: var(--paper-100);
+}
+
 /* 暗置的牌（敌方手牌）：牌背叠成一摞，点这摞即“随机拿一张” */
 .cardpick-back-stack {
     display: flex;
@@ -2107,6 +2170,46 @@ html[data-fx="0"] .target-lock .tl-shine {
     font-size: var(--text-12);
     color: var(--paper-300);
     white-space: nowrap;
+}
+
+/* 不可选的牌（金烬同花色已占 / 已达上限）：压暗、不浮起 */
+.cardpick-item.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.cardpick-item.disabled:hover .playing-card,
+.cardpick-item.disabled:focus-visible .playing-card {
+    transform: none;
+    box-shadow: none;
+}
+
+/* 单张背面牌（分敌）：与牌背摞同一张牌背图，悬停/选中规则沿用明置牌那一套 */
+.cardpick-back-single {
+    display: block;
+    margin-left: 0;
+    transition: transform var(--t1), box-shadow var(--t1);
+}
+
+.cardpick-item:hover .cardpick-back-single,
+.cardpick-item:focus-visible .cardpick-back-single {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 0 12px rgba(255, 200, 80, 0.6);
+}
+
+.cardpick-item.selected .cardpick-back-single {
+    transform: translateY(-6px);
+    box-shadow: 0 0 0 2px var(--color-warm), 0 0 14px rgba(255, 200, 80, 0.7);
+}
+
+.cardpick-item.disabled:hover .cardpick-back-single {
+    transform: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* 技能激活确认的选项按钮：包一层只为挂自绘悬停说明（置灰按钮收不到鼠标事件） */
+.skill-option-tip {
+    display: inline-flex;
 }
 
 .skill-confirm-label {
@@ -2159,8 +2262,16 @@ html[data-fx="0"] .target-lock .tl-shine {
     letter-spacing: 2px;
     padding: 2px 8px;
     color: var(--paper-50);
-    background: var(--color-warm);
+    text-shadow: 0 1px 1px rgba(74, 18, 10, 0.55);
+    background:
+        linear-gradient(180deg, rgba(255, 214, 186, 0.42) 0%, rgba(255, 214, 186, 0) 54%),
+        linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 42%, var(--vermilion-700) 100%);
+    border: 1px solid var(--vermilion-700);
     border-radius: 4px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 206, 0.5),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.42),
+        0 1px 3px rgba(40, 12, 6, 0.4);
 }
 
 .pindian-desc {
@@ -2397,6 +2508,16 @@ html[data-fx="0"] .target-lock .tl-shine {
     font-family: var(--font-ui);
     font-size: var(--text-12);
     color: var(--color-text-muted);
+}
+
+/* 行动单元标题里的补充提示（先手方第1回合只能选主帅 / 让先选择）：原先行内写色与字号 */
+.action-choice-label .action-choice-warn {
+    color: var(--vermilion-700);
+    font-size: var(--text-12);
+    margin-left: 8px;
+}
+.action-choice-label.action-choice-warn {
+    color: var(--gold-700);
 }
 
 .pending-response-banner {
@@ -3155,14 +3276,24 @@ html[data-fx="0"] .fx-self-hit {
     box-shadow: none;
 }
 
-/* ── AOE 方向选择：选中项更醒目 ── */
+/* ── AOE 方向选择：选中项做成描金朱边的金纸签（渐层 + 内金线 + 暖光），不再是一块纯金 ── */
 .aoe-dir-active {
-    background: linear-gradient(180deg, var(--gold-300), var(--hp-mid)) !important;
+    background:
+        url('/image/ui/paper-gold.jpg') center / 130px repeat,
+        radial-gradient(120% 100% at 50% 0%, rgba(255, 253, 240, 0.85) 0%, rgba(255, 253, 240, 0) 56%),
+        linear-gradient(180deg, var(--gold-200) 0%, var(--gold-300) 46%, var(--gold-400) 100%) !important;
+    background-blend-mode: soft-light, normal, normal !important;
     color: var(--ink-900) !important;
-    border: 1px solid var(--gold-200) !important;
+    border: 1px solid var(--vermilion-600) !important;
     font-weight: 800;
     transform: scale(1.06);
-    box-shadow: 0 0 16px rgba(255, 200, 80, 0.85);
+    text-shadow: 0 1px 0 rgba(255, 252, 240, 0.7) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 245, 0.85),
+        inset 0 0 0 1px rgba(168, 128, 47, 0.6),
+        inset 0 -2px 5px rgba(138, 106, 30, 0.3),
+        0 0 16px rgba(255, 200, 80, 0.6),
+        0 2px 6px rgba(60, 40, 10, 0.4) !important;
 }
 
 .aoe-dir-idle {
@@ -3176,10 +3307,11 @@ html[data-fx="0"] .fx-self-hit {
 }
 
 .action-btns .btn:hover:not(:disabled) {
-    filter: brightness(1.22);
+    filter: brightness(1.06);
     box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.35),
-        0 0 14px rgba(232, 192, 90, 0.4),
-        0 2px 6px rgba(0, 0, 0, 0.5);
+        inset 0 0 0 1px rgba(232, 192, 90, 0.42),
+        0 0 14px rgba(232, 192, 90, 0.34),
+        0 2px 6px rgba(0, 0, 0, 0.42);
 }
 
 .action-btns .btn:disabled {
@@ -3194,13 +3326,18 @@ html[data-fx="0"] .fx-self-hit {
 
 @keyframes ctaBreath {
     0%, 100% {
-        box-shadow: inset 0 1px 0 rgba(255, 210, 190, 0.4),
-            0 2px 8px rgba(120, 34, 22, 0.35);
+        box-shadow: inset 0 1px 0 rgba(255, 226, 206, 0.5),
+            inset 0 0 0 1px rgba(240, 215, 156, 0.55),
+            inset 0 -3px 7px rgba(58, 12, 8, 0.4),
+            0 2px 6px rgba(80, 22, 14, 0.42),
+            0 1px 2px rgba(20, 8, 4, 0.35);
     }
     50% {
-        box-shadow: inset 0 1px 0 rgba(255, 210, 190, 0.4),
-            0 2px 8px rgba(120, 34, 22, 0.35),
-            0 0 16px rgba(232, 160, 60, 0.55);
+        box-shadow: inset 0 1px 0 rgba(255, 226, 206, 0.5),
+            inset 0 0 0 1px rgba(240, 215, 156, 0.62),
+            inset 0 -3px 7px rgba(58, 12, 8, 0.4),
+            0 2px 6px rgba(80, 22, 14, 0.42),
+            0 0 18px rgba(232, 160, 60, 0.6);
     }
 }
 
@@ -3282,7 +3419,11 @@ html[data-fx="0"] .view-skills .btn::after {
     font-family: var(--font-body);
     letter-spacing: 1.5px;
     color: var(--gold-200);
-    background: linear-gradient(180deg, var(--line-900) 0%, var(--ink-700) 55%, var(--ink-800) 100%);
+    background:
+        url('/image/ui/seal-mottle.jpg') center / 160px repeat,
+        radial-gradient(120% 90% at 50% 0%, rgba(255, 226, 170, 0.14) 0%, transparent 58%),
+        linear-gradient(180deg, rgba(84, 68, 46, 0.96) 0%, rgba(44, 36, 26, 0.97) 46%, var(--ink-900) 100%);
+    background-blend-mode: soft-light, normal, normal;
     border: 1px solid var(--gold-500);
     border-radius: 5px;
     box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.25),
@@ -3325,42 +3466,119 @@ html[data-fx="0"] .view-skills .btn::after {
     box-shadow: none;
 }
 
-.btn-surrender {
+/* 日志栏表头上的小按钮（教练 / 节奏 / 音效 / 复盘 / 新开一局）：原先共用 .btn-surrender 这口黑锅 */
+.log-sidebar-btn {
+    position: relative;
     font-size: var(--text-12);
     padding: 2px 10px;
     border-radius: 4px;
     cursor: pointer;
-    transition: background var(--t2), color var(--t2);
+    transition: background var(--t2), color var(--t2), border-color var(--t2), box-shadow var(--t2);
     font-family: var(--font-ui);
-    background: linear-gradient(180deg, var(--paper-50), var(--paper-200));
-    border: 1px solid var(--line-500);
+    text-shadow: 0 1px 0 rgba(255, 252, 240, 0.65);
+    background:
+        url('/image/ui/paper-fiber.jpg') center / 150px repeat,
+        linear-gradient(180deg, rgba(255, 253, 244, 0.72) 0%, rgba(255, 250, 236, 0) 46%),
+        linear-gradient(180deg, var(--paper-50) 0%, var(--paper-150) 58%, var(--paper-250) 100%);
+    background-blend-mode: multiply, normal, normal;
+    border: 1px solid var(--line-700);
     color: var(--vermilion-700);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 253, 244, 0.85),
+        inset 0 0 0 1px rgba(168, 128, 47, 0.32),
+        0 1px 2px rgba(40, 28, 14, 0.34);
     letter-spacing: 1px;
+    white-space: nowrap;
 }
 
-.btn-surrender:hover {
-    background: rgba(220, 50, 50, 0.5);
-    filter: brightness(1.05);
+/* 纸面纤维颗粒（与 .btn-secondary 同一张噪点图） */
+.log-sidebar-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 140px 140px;
+    opacity: 0.16;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+
+.log-sidebar-btn:hover {
+    background:
+        url('/image/ui/paper-fiber.jpg') center / 150px repeat,
+        linear-gradient(180deg, rgba(255, 255, 250, 0.85) 0%, rgba(255, 250, 236, 0) 48%),
+        linear-gradient(180deg, var(--paper-pure) 0%, var(--paper-100) 58%, var(--paper-200) 100%);
+    background-blend-mode: multiply, normal, normal;
     color: var(--vermilion-700);
-    border-color: var(--vermilion-700);
+    border-color: var(--vermilion-600);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 250, 0.9),
+        inset 0 0 0 1px rgba(168, 128, 47, 0.5),
+        0 2px 8px rgba(0, 0, 0, 0.3),
+        0 0 8px rgba(232, 192, 90, 0.24);
 }
 
+.log-sidebar-tools {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+/* 观战时的标题用描金小签，与纸本标题区分开（原先挂了个 👁） */
+.log-sidebar-title-spectator {
+    padding: 0 8px;
+    border: 1px solid var(--gold-600);
+    border-radius: 4px;
+    color: var(--gold-700);
+    font-size: var(--text-12);
+    letter-spacing: 2px;
+}
+
+/* ── 操作坞按钮材质（与 index.css 的 .btn 家族同源）──
+   .action-btns .btn 的墨漆底特异性高于全局 .btn-primary / .btn-secondary，
+   若不在这里按材质各写一条，主按钮与「取消」会被一起压回墨漆。
+   四种材质：墨漆描金（默认 / 结束出牌 / 放弃）、朱砂印（出牌 / 使用牌 / 弃牌确定）、
+   素纸（取消 / 关闭）、金纸（技能 / 转化）。全部走渐层 + 内描线 + 颗粒，不出现平涂色块。 */
 .btn-skill, .btn.btn-skill {
     border-color: var(--gold-500);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 46%),
-        linear-gradient(180deg, var(--gold-100) 0%, var(--paper-250) 58%, var(--paper-300) 100%);
+    background:
+        url('/image/ui/paper-gold.jpg') center / 150px repeat,
+        url('/image/ui/paper-fiber.jpg') center / 150px repeat,
+        radial-gradient(120% 96% at 50% 0%, rgba(255, 253, 240, 0.75) 0%, rgba(255, 253, 240, 0) 56%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 44%),
+        linear-gradient(180deg, var(--gold-100) 0%, var(--paper-150) 52%, var(--paper-250) 100%);
+    background-blend-mode: soft-light, multiply, normal, normal, normal;
     color: var(--gold-700);
-    box-shadow: inset 0 0 0 1px rgba(168, 128, 47, 0.22),
-        0 1px 3px rgba(70, 52, 22, 0.22);
+    text-shadow: 0 1px 0 rgba(255, 252, 240, 0.7);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 253, 244, 0.9),
+        inset 0 0 0 1px rgba(168, 128, 47, 0.55),
+        inset 0 -2px 5px rgba(138, 106, 30, 0.22),
+        0 1px 2px rgba(70, 52, 22, 0.26),
+        0 3px 8px rgba(70, 52, 22, 0.14);
 }
+
+/* 金纸签的纤维颗粒：用 multiply 压出纸面（.view-skills 的扫光在她自己的 ::after 里，优先级更高） */
+.btn-skill::after { opacity: 0.18; mix-blend-mode: multiply; }
 
 .btn-skill:hover:not(:disabled), .btn.btn-skill:hover:not(:disabled) {
     border-color: var(--gold-600);
-    color: var(--line-900);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 48%),
-        linear-gradient(180deg, var(--paper-50) 0%, var(--paper-200) 58%, var(--paper-300) 100%);
-    box-shadow: inset 0 0 0 1px rgba(168, 128, 47, 0.34),
-        0 3px 10px rgba(120, 90, 40, 0.24);
+    color: var(--ink-900);
+    background:
+        url('/image/ui/paper-gold.jpg') center / 150px repeat,
+        url('/image/ui/paper-fiber.jpg') center / 150px repeat,
+        radial-gradient(120% 96% at 50% 0%, rgba(255, 255, 252, 0.86) 0%, rgba(255, 255, 252, 0) 58%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 46%),
+        linear-gradient(180deg, var(--paper-pure) 0%, var(--paper-100) 52%, var(--paper-250) 100%);
+    background-blend-mode: soft-light, multiply, normal, normal, normal;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 250, 0.9),
+        inset 0 0 0 1px rgba(168, 128, 47, 0.62),
+        inset 0 -2px 5px rgba(138, 106, 30, 0.18),
+        0 3px 10px rgba(120, 90, 40, 0.26),
+        0 0 12px rgba(232, 192, 90, 0.22);
 }
 
 .btn-skill.btn-disabled, .btn-skill:disabled {
@@ -3368,11 +3586,112 @@ html[data-fx="0"] .view-skills .btn::after {
     opacity: 0.45;
 }
 
-.btn-danger, .btn.btn-danger {
+.btn.btn-skill:disabled, .btn.btn-skill.btn-disabled {
+    box-shadow: none;
+    filter: grayscale(0.6);
+    transform: none;
+}
+
+/* 主按钮（朱砂印）进操作坞后仍保持印泥材质 */
+.action-btns .btn.btn-primary {
     border-color: var(--vermilion-700);
-    background: linear-gradient(180deg, rgba(255, 220, 205, 0.28) 0%, transparent 50%),
-        linear-gradient(180deg, var(--vermilion-500) 0%, var(--vermilion-700) 100%);
     color: var(--paper-50);
+    text-shadow: 0 1px 1px rgba(74, 18, 10, 0.6);
+    background:
+        url('/image/ui/seal-mottle.jpg') center / 140px repeat,
+        radial-gradient(130% 110% at 30% 6%, rgba(255, 214, 186, 0.36) 0%, rgba(255, 214, 186, 0) 52%),
+        radial-gradient(90% 80% at 78% 102%, rgba(52, 12, 8, 0.55) 0%, transparent 62%),
+        linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 34%, var(--vermilion-600) 70%, var(--vermilion-700) 100%);
+    background-blend-mode: overlay, normal, normal, normal;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 206, 0.5),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.55),
+        inset 0 -3px 7px rgba(58, 12, 8, 0.4),
+        0 2px 6px rgba(80, 22, 14, 0.42),
+        0 1px 2px rgba(20, 8, 4, 0.35);
+}
+
+.action-btns .btn.btn-primary:hover:not(:disabled) {
+    border-color: var(--gold-500);
+    color: var(--paper-pure);
+    background:
+        url('/image/ui/seal-mottle.jpg') center / 140px repeat,
+        radial-gradient(130% 110% at 30% 4%, rgba(255, 228, 204, 0.44) 0%, rgba(255, 228, 204, 0) 54%),
+        radial-gradient(90% 80% at 78% 104%, rgba(64, 16, 10, 0.5) 0%, transparent 62%),
+        linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 40%, var(--vermilion-600) 76%, var(--vermilion-700) 100%);
+    background-blend-mode: overlay, normal, normal, normal;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 232, 214, 0.56),
+        inset 0 0 0 1px rgba(232, 192, 90, 0.7),
+        inset 0 -3px 7px rgba(58, 12, 8, 0.38),
+        0 4px 14px rgba(140, 40, 26, 0.38),
+        0 0 14px rgba(232, 160, 60, 0.3);
+}
+
+/* 「取消 / 关闭」素纸签：宣纸底 + 墨线 + 内金线，在墨色底边带里比墨漆按钮轻一档 */
+.action-btns .btn.btn-secondary {
+    border-color: var(--line-700);
+    color: var(--ink-800);
+    text-shadow: 0 1px 0 rgba(255, 252, 240, 0.65);
+    background:
+        url('/image/ui/paper-fiber.jpg') center / 170px repeat,
+        linear-gradient(180deg, rgba(255, 253, 244, 0.7) 0%, rgba(255, 250, 236, 0) 46%),
+        linear-gradient(180deg, var(--paper-50) 0%, var(--paper-150) 58%, var(--paper-250) 100%);
+    background-blend-mode: multiply, normal, normal;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 253, 244, 0.85),
+        inset 0 0 0 1px rgba(168, 128, 47, 0.34),
+        inset 0 -2px 5px rgba(138, 116, 72, 0.22),
+        0 1px 2px rgba(70, 52, 22, 0.26),
+        0 2px 6px rgba(70, 52, 22, 0.12);
+}
+
+.action-btns .btn.btn-secondary::after { opacity: 0.18; mix-blend-mode: multiply; }
+
+.action-btns .btn.btn-secondary:hover:not(:disabled) {
+    border-color: var(--gold-600);
+    color: var(--ink-900);
+    background:
+        url('/image/ui/paper-fiber.jpg') center / 170px repeat,
+        linear-gradient(180deg, rgba(255, 255, 250, 0.82) 0%, rgba(255, 250, 236, 0) 48%),
+        linear-gradient(180deg, var(--paper-pure) 0%, var(--paper-100) 58%, var(--paper-200) 100%);
+    background-blend-mode: multiply, normal, normal;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 250, 0.9),
+        inset 0 0 0 1px rgba(168, 128, 47, 0.5),
+        inset 0 -2px 5px rgba(138, 116, 72, 0.18),
+        0 3px 10px rgba(120, 90, 40, 0.24);
+}
+
+/* 紧急主按钮（使用【桃】/【酒】自救）：绛朱砂印，比朱砂印更深一档 */
+.btn-danger, .btn.btn-danger,
+.action-btns .btn.btn-danger {
+    border-color: var(--vermilion-700);
+    color: var(--paper-50);
+    text-shadow: 0 1px 1px rgba(50, 12, 8, 0.65);
+    background:
+        url('/image/ui/seal-mottle.jpg') center / 140px repeat,
+        radial-gradient(130% 110% at 30% 6%, rgba(255, 200, 170, 0.24) 0%, rgba(255, 200, 170, 0) 50%),
+        radial-gradient(90% 85% at 75% 104%, rgba(26, 8, 6, 0.62) 0%, transparent 64%),
+        linear-gradient(180deg, var(--vermilion-600) 0%, var(--vermilion-700) 62%, rgba(38, 12, 8, 0.98) 100%);
+    background-blend-mode: overlay, normal, normal, normal;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 210, 188, 0.4),
+        inset 0 0 0 1px rgba(232, 192, 90, 0.42),
+        inset 0 -4px 8px rgba(30, 8, 6, 0.5),
+        0 2px 6px rgba(70, 18, 12, 0.42);
+}
+
+.action-btns .btn.btn-danger:hover:not(:disabled),
+.btn-danger:hover:not(:disabled),
+.btn.btn-danger:hover:not(:disabled) {
+    border-color: var(--gold-500);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 220, 198, 0.48),
+        inset 0 0 0 1px rgba(232, 192, 90, 0.62),
+        inset 0 -4px 8px rgba(30, 8, 6, 0.46),
+        0 3px 12px rgba(120, 30, 18, 0.36),
+        0 0 12px rgba(232, 160, 60, 0.24);
 }
 
 /* ================================================================
@@ -3481,65 +3800,29 @@ html[data-fx="0"] .view-skills .btn::after {
     align-items: flex-start;
 }
 
-/* 分敌（闪朱儁）：目标手牌以背面朝上呈现，点选后再确认 */
-.fendi-board {
-    width: min(560px, 92vw);
-    max-width: min(560px, 92vw);
-}
-
-.fendi-cards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    padding: 6px 2px 2px;
-}
-
-.fendi-card {
-    position: relative;
-    width: 64px;
-    height: 92px;
-    padding: 0;
-    border-radius: 8px;
-    border: 1px solid var(--gold-600);
-    background: repeating-linear-gradient(135deg, var(--ink-600) 0 6px, var(--ink-700) 6px 12px),
-        linear-gradient(180deg, var(--ink-600), var(--ink-800));
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform var(--t1) ease, box-shadow var(--t1) ease, border-color var(--t1) ease;
-}
-
-.fendi-card:hover { transform: translateY(-3px); }
-
-.fendi-card.picked {
-    border-color: var(--gold-300);
-    box-shadow: 0 0 0 2px rgba(232, 192, 90, 0.85), 0 8px 18px rgba(0, 0, 0, 0.5);
-    transform: translateY(-6px);
-}
-
-.fendi-card-mark {
-    font-family: var(--font-ui);
-    font-size: var(--text-26);
-    letter-spacing: 2px;
-    color: rgba(232, 192, 90, 0.55);
-}
-
-.fendi-card-no {
-    position: absolute;
-    right: 5px;
-    bottom: 3px;
-    font-size: var(--text-12);
-    color: rgba(232, 192, 90, 0.8);
-}
-
-.fendi-foot {
+/* 观星 / 罪论面板底栏：原先靠行内 style 写右对齐与上间距 */
+.arrange-foot {
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
-    margin-top: 16px;
+    margin-top: 14px;
+}
+
+/* 按钮里的键帽提示（与 GamePage 键盘监听对应：Esc 取消、空格出牌/弃牌/结束） */
+.key-hint {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 5px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-family: var(--font-ui);
+    font-size: var(--text-num);
+    line-height: 1.45;
+    letter-spacing: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+    opacity: 0.72;
+    vertical-align: middle;
+    pointer-events: none;
 }
 
 .arrange-card:active { cursor: grabbing; }
@@ -3611,6 +3894,16 @@ html[data-fx="0"] .view-skills .btn::after {
     background: linear-gradient(180deg, var(--paper-50), var(--paper-200));
     border: 1px solid var(--paper-500);
     color: var(--ink-800);
+}
+
+/* 教练建议 / 记牌器弹窗里的条目：原先靠行内 style 写左对齐与分数拆解的灰字 */
+.discard-modal-card.discard-modal-card-tip {
+    text-align: left;
+    justify-content: flex-start;
+}
+
+.discard-modal-card .dmc-sub {
+    color: var(--color-text-dim);
 }
 
 .arrange-title {
@@ -4468,6 +4761,16 @@ html[data-fx="0"] body.card-dragging.discard-drag .table-chip-discard {
     color: var(--paper-100);
     border-bottom-color: rgba(201, 162, 83, 0.22);
     background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent);
+}
+
+/* 深底上的观战小签：亮金描边（浅底那套 --gold-700 在深底读不出来） */
+.game-log-sidebar .log-sidebar-title-spectator {
+    color: var(--gold-200);
+    border-color: var(--gold-500);
+}
+
+.game-log-sidebar .log-sidebar-tools {
+    letter-spacing: 0;
 }
 
 .game-log-sidebar .log-entry {

@@ -92,6 +92,11 @@ export enum BasicCardName {
     DODGE = 'dodge',
     PEACH = 'peach',
     WINE = 'wine',
+    /**
+     * 毒（加强版牌堆专属，♠5/♠10）：出牌阶段，对你使用，你获得一枚“毒”；
+     * 当你正面失去【毒】时，你获得一枚“毒”；每个回合结束时，所有角色各弃置其所有“毒”并失去等量的体力
+     */
+    POISON = 'poison',
 }
 
 /** 锦囊牌子类型 */
@@ -331,6 +336,15 @@ export interface Card {
      * 不能被方天画戟那套「默认 1 个目标」的上限卡住。
      */
     slashMaxTargetsOverride?: number
+    /** 振锋（SP太史慈）：本【杀】的使用者下标与触发的目标下标 */
+    taishiciSpZhenfengOwnerIndex?: number
+    taishiciSpZhenfengTargets?: number[]
+    /** 振锋：在指定目标时因「目标手牌数≤你」而伤害+1的目标下标 */
+    taishiciSpZhenfengBonusTargets?: number[]
+    /** 本【杀】使用后是否计入了出牌阶段次数限制（用于「此杀不计入次数」退回） */
+    attackCountedThisTurn?: boolean
+    /** 饮战（SP太史慈）：本【杀】的伤害修正（下一张-1 / 下下张+1） */
+    taishiciSpYinzhanDelta?: number
 }
 
 // ─────────────────────────────────────────────────────────────

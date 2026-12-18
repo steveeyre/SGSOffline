@@ -70,7 +70,69 @@ export function respondChooseTarget(
         payload.targetIndices = cxPick.map(({ i }) => i)
         return
     }
-    // 定叛（步骘）：挑「装备价值最高、血最低」的敌人——他会二选一，要么丢两张、要么收回装备吃 1 点伤害。
+    // 摧坚（张虎）：有【闪】/防具的敌人优先（拿走【闪】与防具后等量回给），同援①后也可挑无【闪】敌人摸两张；没有合适目标就放弃
+    if (skillId === 'zhanghu_cuijian_target') {
+        const zhPool = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive && isEnemy(state, g!, playerId))
+        const zhVal = (g: { hand: Array<{ name?: unknown; equipSlot?: unknown }>; equip?: Record<string, unknown> }) =>
+            g.hand.filter((c) => String(c.name) === String(BasicCardName.DODGE)
+                || String(c.equipSlot ?? '') === String(EquipSlot.ARMOR)).length
+                + (g.equip?.[EquipSlot.ARMOR] ? 1 : 0)
+        const zhBest = zhPool
+            .sort((a, b) => zhVal(b.g! as never) - zhVal(a.g! as never) || a.i - b.i)[0]
+        const self = state.generals[targetIndex]
+        if (zhBest && (zhVal(zhBest.g! as never) > 0 || self?.zhanghuTongyuanTrickDone === true)) {
+            payload.targetIndex = zhBest.i
+            payload.targetIndices = [zhBest.i]
+        } else {
+            payload.action = 'decline'
+        }
+        return
+    }
+    // 淑慎（甘夫人）：摸两张给手牌最少的队友，回复体力给最残的队友
+    if (skillId === 'ganfuren_shushen_target') {
+        const ssKind = String(ctx.ganfuren_shushen_kind ?? 'heal') === 'gain' ? 'gain' : 'heal'
+        let bestIdx = -1
+        let bestScore = -Infinity
+        for (const idx of candidates) {
+            const g = state.generals[idx]
+            if (!g?.alive) continue
+            let score = isEnemy(state, g, playerId) ? 0 : 100
+            if (ssKind === 'gain') score += (g.maxHp - g.hp) * 30
+            else score += Math.max(0, 6 - g.hand.length) * 2
+            if (score > bestScore) {
+                bestScore = score
+                bestIdx = idx
+            }
+        }
+        if (bestIdx >= 0) {
+            payload.targetIndex = bestIdx
+            payload.targetIndices = [bestIdx]
+        } else {
+            payload.action = 'decline'
+        }
+        return
+    }
+    if (skillId === 'taishici_sp_zhenfeng_damage_target') {
+        let bestIdx = -1
+        let bestHp = Infinity
+        for (const idx of candidates) {
+            const g = state.generals[idx]
+            if (!g?.alive || !isEnemy(state, g, playerId)) continue
+            if (g.hp < bestHp) {
+                bestHp = g.hp
+                bestIdx = idx
+            }
+        }
+        if (bestIdx >= 0) {
+            payload.targetIndex = bestIdx
+            payload.targetIndices = [bestIdx]
+        } else {
+            payload.action = 'decline'
+        }
+        return
+    }    // 定叛（步骘）：挑「装备价值最高、血最低」的敌人——他会二选一，要么丢两张、要么收回装备吃 1 点伤害。
     // 三个口径必须对齐：① 引擎读 `targetIndex`（单数），只写 `targetIndices` 会判「请选择一名角色」；
     // ② 没有敌人时也不能 decline（引擎这条面板没有放弃项，seed 3549 连拒 16 次），退而挑候选里第一个；
     // ③ 候选可能随装备变动缩水，最终仍以 candidates 里的值为准。
@@ -2653,7 +2715,27 @@ if (skillId_pick === 'machao_mou_tieqi_gain') {
 }
 // 醉锋（谋周瑜）：候选牌在“目标”手里，不在自己手里——通用池（self.hand ∩ candidates）会是空的。
 // 优先挑与弃牌花色相同的牌（展示后能造成火焰伤害），没有同花色的就随便挑一张保证询问能结算。
-if (skillId_pick === 'zhouyu_mou_zuifeng_pick') {
+if (skillId_pick === 'taishici_sp_zhenfeng_gain') {
+    const zfgTarget = state.generals[ctx.taishici_sp_zhenfeng_target ?? -1]
+    const zfgPool = (zfgTarget?.hand ?? []).filter((c) => candidates.includes(c.id))
+    const zfgPick = [...zfgPool].sort((a, b) => keepValue(b) - keepValue(a))[0]
+    if (zfgPick) payload.cardIds = [zfgPick.id]
+    return
+}
+if (skillId_pick === 'taishici_sp_zhenfeng_discard') {
+    const zfdTarget = state.generals[ctx.taishici_sp_zhenfeng_target ?? -1]
+    const zfdArea = zfdTarget
+        ? [
+            ...zfdTarget.hand,
+            ...Object.values(zfdTarget.equip ?? {}).filter((c): c is NonNullable<typeof c> => !!c),
+            ...(zfdTarget.judgeZone ?? []),
+        ]
+        : []
+    const zfdPool = zfdArea.filter((c) => candidates.includes(c.id))
+    const zfdPick = [...zfdPool].sort((a, b) => keepValue(b) - keepValue(a))[0]
+    if (zfdPick) payload.cardIds = [zfdPick.id]
+    return
+}if (skillId_pick === 'zhouyu_mou_zuifeng_pick') {
     const zfCtx = ctx as unknown as Record<string, unknown>
     const zfTarget = state.generals[(zfCtx.zuifengTargetIndex as number) ?? -1]
     const zfHand = zfTarget?.hand ?? []

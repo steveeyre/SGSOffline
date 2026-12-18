@@ -17,7 +17,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { hasSkill, indexOfGeneral, lowValueCard } from './base'
+import { hasSkill, indexOfGeneral } from './base'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 
 export interface MifangDeps {
@@ -164,18 +164,6 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'mifang_huoe_show', (state, 
             addLog(state, `【${getGeneralName(owner)}】【火厄】选择一张同花色手牌弃置`)
             return
         }
-    }
-    const sameSuit = card
-        ? lowValueCard(owner, (c) => c.suit === card.suit)
-        : undefined
-    if (card && sameSuit) {
-        const idx = owner.hand.indexOf(sameSuit)
-        owner.hand.splice(idx, 1)
-        state.discard.push(sameSuit)
-        addLog(state, `【${getGeneralName(owner)}】【火厄】弃置${cardFullName(sameSuit)}，取消剩余目标`)
-        deps.dealDamage(state, owner, general, 1, undefined, { nature: 'fire' })
-        huoeDistribute(state, owner, pool, pool.reduce((n, c) => n + (c.value ?? 0), 0))
-        return
     }
     // 没有同花色牌：当前目标观看糜芳的手牌，继续下一个目标
     addLog(state, `【${getGeneralName(owner)}】没有${card ? `与${cardFullName(card)}同花色` : '同花色'}的手牌，`

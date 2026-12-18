@@ -41,6 +41,7 @@ import { currentPhaseKey, hasSkill, recoverHp } from './base'
 import {
     askChooseTarget, askSkill, indexOfGeneral,
 } from './damage'
+import { askPickCard } from './skill-primitives'
 
 export const FANCE = 'changxi_fance'
 export const XIANGFU = 'liulanzhi_xiangfu'
@@ -137,32 +138,76 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${FANCE}_use`, ((sta
     if (action === 'decline' || !action.startsWith('fance_')) return
     const phaseKey = currentPhaseKey(state)
     general.fancePhase = phaseKey
-    const suit = CardSuit.HEART
-    const value = 1
     if (action === 'fance_candle') {
-        const field = fieldCardOf(general)
-        if (!field) return
-        // 先从装备区 / 判定区移除
-        for (const slot of Object.keys(general.equip ?? {})) {
-            const c = (general.equip as Record<string, Card | undefined>)[slot]
-            if (c?.id === field.id) {
-                (general.equip as Record<string, Card | undefined>)[slot] = undefined
-                break
-            }
-        }
-        const ji = general.judgeZone.findIndex(c => c.id === field.id)
-        if (ji >= 0) general.judgeZone.splice(ji, 1)
-        state.discard.push(field)
-        addLog(state, `【${getGeneralName(general)}】【反侧】将${cardFullName(field)}当【洞烛先机】使用`)
-        deps.executeVirtualTrick(state, general, TrickCardName.CANDLE, suit, value, [], true)
+        const fieldIds = [
+            ...Object.values(general.equip ?? {}).filter((c): c is Card => !!c).map(c => c.id),
+            ...general.judgeZone.map(c => c.id),
+        ]
+        if (fieldIds.length === 0) return
+        askPickCard(state, general, `${FANCE}_field`, '反侧',
+            '选择你场上一张牌当【洞烛先机】使用', {
+                count: 1,
+                mode: 'discard',
+                candidateCardIds: fieldIds,
+                extra: { allowEquip: true, mandatory: true },
+            })
         return
     }
     const need = Math.ceil(general.hand.length / 2)
-    const paid = [...general.hand]
-        .sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
-        .slice(0, need)
-    general.hand = general.hand.filter(c => !paid.includes(c))
+    if (general.hand.length < need || need <= 0) return
+    askPickCard(state, general, `${FANCE}_pay`, '反侧',
+        action === 'fance_peach'
+            ? `选择至少${need}张手牌当【桃园结义】使用`
+            : `选择至少${need}张手牌当【出其不意】使用`, {
+        count: general.hand.length,
+        mode: 'discard',
+        candidateCardIds: general.hand.map(c => c.id),
+        extra: { minCount: need, mandatory: true, fanceAction: action },
+    })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${FANCE}_field`, ((state, general, pending, data) => {
+    const ids = ((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])).filter(Boolean)
+    const fieldId = ids[0]
+    if (!fieldId) return { error: '请选择一张牌' }
+    let field: Card | undefined
+    for (const slot of Object.values(general.equip ?? {})) {
+        if (slot?.id === fieldId) {
+            field = slot
+            ;(general.equip as Record<string, Card | undefined>)[
+                Object.keys(general.equip).find(k => (general.equip as Record<string, Card | undefined>)[k]?.id === fieldId)!
+            ] = undefined
+            break
+        }
+    }
+    if (!field) {
+        const ji = general.judgeZone.findIndex(c => c.id === fieldId)
+        if (ji >= 0) field = general.judgeZone.splice(ji, 1)[0]
+    }
+    if (!field) return { error: '找不到该牌' }
+    state.pendingResponseQueue.shift()
+    state.discard.push(field)
+    addLog(state, `【${getGeneralName(general)}】【反侧】将${cardFullName(field)}当【洞烛先机】使用`)
+    deps.executeVirtualTrick(state, general, TrickCardName.CANDLE, CardSuit.HEART, 1, [], true)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${FANCE}_pay`, ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    const action = String(ctx.fanceAction ?? '')
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (ids.length === 0) return { error: '请选择手牌' }
+    if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择自己的手牌' }
+    const need = Math.ceil(general.hand.length / 2)
+    if (ids.length < need) return { error: `至少选择${need}张手牌` }
+    state.pendingResponseQueue.shift()
+    const paid: Card[] = []
+    for (const id of ids) {
+        const at = general.hand.findIndex(c => c.id === id)
+        if (at >= 0) paid.push(general.hand.splice(at, 1)[0])
+    }
     state.discard.push(...paid)
+    const suit = CardSuit.HEART
+    const value = 1
     if (action === 'fance_peach') {
         addLog(state, `【${getGeneralName(general)}】【反侧】将${paid.length}张手牌当【桃园结义】使用`)
         deps.executeVirtualTrick(state, general, TrickCardName.PEACH_GARDEN, suit, value, [], true)
@@ -226,34 +271,42 @@ const runXiangfu: SkillHandler = (state, general, data) => {
 
 registerSkillHandler(XIANGFU, runXiangfu)
 
-registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIANGFU, ((state, general, pending, data) => {
-    const cands = ((pending.context as Record<string, any>).candidateIndices as number[] | undefined) ?? []
-    const idx = data.targetIndex as number | undefined
-    if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名其他男性角色' }
-    const target = state.generals[idx]
-    if (!target?.alive) return { error: '目标无效' }
-    state.pendingResponseQueue.shift()
-    const d0 = general.hand.length - target.hand.length
-    const lowOf = (g: GeneralInstance) => {
-        const sorted = [...g.hand].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
-        return sorted[0]
+function startXiangfuGive(
+    state: GameState,
+    ownerIdx: number,
+    targetIdx: number,
+    d0: number,
+    givers: number[],
+): void {
+    const giverIdx = givers[0]
+    const giver = state.generals[giverIdx]
+    const receiverIdx = giverIdx === ownerIdx ? targetIdx : ownerIdx
+    const receiver = state.generals[receiverIdx]
+    if (!giver?.alive || !receiver?.alive || giver.hand.length === 0) {
+        finishXiangfu(state, ownerIdx, targetIdx, d0)
+        return
     }
-    const give = (from: GeneralInstance, to: GeneralInstance) => {
-        const card = lowOf(from)
-        if (!card) return false
-        from.hand.splice(from.hand.indexOf(card), 1)
-        to.hand.push(card)
-        addLog(state, `【${getGeneralName(from)}】将${cardFullName(card)}交给【${getGeneralName(to)}】`)
-        return true
-    }
-    if (d0 > 0) {
-        if (!give(general, target)) return
-    } else if (d0 < 0) {
-        if (!give(target, general)) return
-    } else {
-        if (!give(general, target)) return
-        if (!give(target, general)) return
-    }
+    askPickCard(state, giver, `${XIANGFU}_give`, '相赴',
+        `选择一张手牌交给【${getGeneralName(receiver)}】`, {
+            count: 1,
+            mode: 'give',
+            candidateCardIds: giver.hand.map(c => c.id),
+            immediate: true,
+            extra: {
+                xiangfuGeneralIndex: ownerIdx,
+                xiangfuTargetIndex: targetIdx,
+                xiangfuD0: d0,
+                xiangfuRemain: givers.slice(1),
+                xiangfuReceiverIndex: receiverIdx,
+                mandatory: true,
+            },
+        })
+}
+
+function finishXiangfu(state: GameState, ownerIdx: number, targetIdx: number, d0: number): void {
+    const general = state.generals[ownerIdx]
+    const target = state.generals[targetIdx]
+    if (!general?.alive || !target?.alive) return
     const d1 = general.hand.length - target.hand.length
     const item = xiangfuItemOf(d0, d1)
     if (item === undefined) {
@@ -269,13 +322,13 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIANGFU, ((state, genera
     // 一心：记录/迁移“相赴”目标
     if (hasSkill(general, YIXIN)) {
         const prev = general.yixinTargetIdx
-        if (prev !== undefined && prev !== idx) {
+        if (prev !== undefined && prev !== targetIdx) {
             const old = state.generals[prev]
             if (old?.alive) {
                 old.acquiredSkills = (old.acquiredSkills ?? []).filter(id => id !== XIANGFU)
             }
         }
-        general.yixinTargetIdx = idx
+        general.yixinTargetIdx = targetIdx
         target.acquiredSkills = [...new Set([...(target.acquiredSkills ?? []), XIANGFU])]
     }
     addLog(state, `【${getGeneralName(general)}】【相赴】手牌差${d0}→${d1}，视为使用【${XIANG_ITEMS[item]}】`)
@@ -303,6 +356,44 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIANGFU, ((state, genera
         return
     }
     addLog(state, `【${getGeneralName(general)}】【相赴】视为使用【闪】（没有响应窗口，仅记录）`)
+}
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIANGFU, ((state, general, pending, data) => {
+    const cands = ((pending.context as Record<string, any>).candidateIndices as number[] | undefined) ?? []
+    const idx = data.targetIndex as number | undefined
+    if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名其他男性角色' }
+    const target = state.generals[idx]
+    if (!target?.alive) return { error: '目标无效' }
+    state.pendingResponseQueue.shift()
+    const ownerIdx = indexOfGeneral(state, general)
+    const d0 = general.hand.length - target.hand.length
+    // 手牌多的一方交出一张；相等时双方各交出一张。交哪张由交出者自己挑。
+    const givers = d0 >= 0
+        ? (d0 === 0 ? [ownerIdx, idx] : [ownerIdx])
+        : [idx]
+    startXiangfuGive(state, ownerIdx, idx, d0, givers)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIANGFU}_give`, ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    if (ids.length !== 1) return { error: '请选择一张手牌' }
+    const card = general.hand.find(c => c.id === ids[0])
+    if (!card) return { error: '只能选择自己的手牌' }
+    const receiver = state.generals[ctx.xiangfuReceiverIndex as number]
+    if (!receiver?.alive) return { error: '对方已阵亡' }
+    state.pendingResponseQueue.shift()
+    general.hand.splice(general.hand.indexOf(card), 1)
+    receiver.hand.push(card)
+    addLog(state, `【${getGeneralName(general)}】将${cardFullName(card)}交给【${getGeneralName(receiver)}】`)
+    const ownerIdx = Number(ctx.xiangfuGeneralIndex)
+    const targetIdx = Number(ctx.xiangfuTargetIndex)
+    const remain = (ctx.xiangfuRemain as number[] | undefined) ?? []
+    if (remain.length > 0) {
+        startXiangfuGive(state, ownerIdx, targetIdx, Number(ctx.xiangfuD0 ?? 0), remain)
+        return
+    }
+    finishXiangfu(state, ownerIdx, targetIdx, Number(ctx.xiangfuD0 ?? 0))
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XIANGFU}_slash`, ((state, general, pending, data) => {

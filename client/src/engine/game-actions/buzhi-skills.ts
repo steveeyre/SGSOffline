@@ -24,6 +24,7 @@ import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type
 import { currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
+import { askPickCard } from './skill-primitives'
 
 export interface BuzhiSkillDeps {
     /** 视为使用一张【杀】（由 index.ts 注入） */
@@ -41,15 +42,9 @@ export function initBuzhiSkills(d: Partial<BuzhiSkillDeps>): void {
     deps = { ...deps, ...d }
 }
 
-/** 装备区里价值最低的一张，用于「弃置其一张装备牌」的引擎代选 */
-function worstEquip(general: GeneralInstance): { slot: EquipSlot; card: Card } | undefined {
-    let best: { slot: EquipSlot; card: Card } | undefined
-    for (const slot of Object.values(EquipSlot)) {
-        const card = general.equip[slot]
-        if (!card) continue
-        if (!best || (card.value ?? 0) < (best.card.value ?? 0)) best = { slot, card }
-    }
-    return best
+/** 装备区是否有牌（用于定叛目标筛选） */
+function hasAnyEquip(general: GeneralInstance): boolean {
+    return Object.values(general.equip).some((c) => !!c)
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -180,7 +175,7 @@ const runDingpan: SkillHandler = (state, general, data) => {
     if ((general.dingpanCount ?? 0) >= limit) return { error: `本阶段已发动${limit}次【定叛】` }
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g }) => g.alive && !!worstEquip(g))
+        .filter(({ g }) => g.alive && hasAnyEquip(g))
         .map(({ i }) => i)
     if (candidates.length === 0) return { error: '场上没有装备区有牌的角色' }
     general.dingpanCount = (general.dingpanCount ?? 0) + 1
@@ -199,7 +194,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'buzhi_dingpan_target', 
     const candidates = (ctx.candidateIndices as number[]) ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
-    if (!target?.alive || !worstEquip(target)) return { error: '目标装备区没有牌' }
+    if (!target?.alive || !hasAnyEquip(target)) return { error: '目标装备区没有牌' }
     state.pendingResponseQueue.shift()
     const drawn = drawForGeneral(state, target, 1)
     target.hand.push(...drawn)
@@ -240,22 +235,50 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'buzhi_dingpan_choice
         }
         return
     }
-    // 选项1：步骘弃置其两张牌（手牌优先，其次装备区）
-    const taken: Card[] = []
-    for (let k = 0; k < 2; k += 1) {
-        if (general.hand.length > 0) {
-            const cheapest = [...general.hand].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))[0]
-            general.hand = general.hand.filter((c) => c.id !== cheapest.id)
-            taken.push(cheapest)
-            continue
-        }
-        const eq = worstEquip(general)
-        if (!eq) break
-        general.equip[eq.slot] = undefined
-        taken.push(eq.card)
+    // 选项1：步骘自己选择弃置其两张牌（手牌或装备区），不再由引擎按价值代选
+    const pool = [...general.hand, ...Object.values(general.equip).filter((c): c is Card => !!c)]
+    if (pool.length === 0) {
+        addLog(state, `【${getGeneralName(general)}】【定叛】没有牌可弃置`)
+        return
     }
-    state.discard.push(...taken)
-    addLog(state, `${owner ? `【${getGeneralName(owner)}】` : ''}【定叛】弃置【${getGeneralName(general)}】的${taken.map(c => cardFullName(c)).join('、') || '0张牌'}`)
+    const count = Math.min(2, pool.length)
+    askPickCard(state, owner ?? general, 'buzhi_dingpan_discard', '定叛',
+        `选择弃置【${getGeneralName(general)}】的${count}张牌`, {
+            count,
+            mode: 'discard',
+            candidateCardIds: pool.map(c => c.id),
+            immediate: true,
+            extra: {
+                allowEquip: true,
+                exactCount: true,
+                mandatory: true,
+                dingpanTargetIndex: indexOfGeneral(state, general),
+            },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'buzhi_dingpan_discard', ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    const target = state.generals[ctx.dingpanTargetIndex as number]
+    const count = Math.max(1, Number(ctx.count ?? 1))
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (!target?.alive) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    if (ids.length !== count) return { error: `请选择${count}张牌` }
+    if (!ids.every(id => target.hand.some(c => c.id === id)
+        || Object.values(target.equip).some(c => c?.id === id))) {
+        return { error: '选择的牌不在目标区域内' }
+    }
+    state.pendingResponseQueue.shift()
+    const taken: Card[] = []
+    for (const id of ids) {
+        const removed = removeCardFromHandOrEquip(state, target, id)
+        if ('error' in removed) continue
+        taken.push(removed)
+    }
+    addLog(state, `【${getGeneralName(general)}】【定叛】弃置【${getGeneralName(target)}】的${taken.map(c => cardFullName(c)).join('、') || '0张牌'}`)
 }) as ResponseHandler)
 
 // ─────────────────────────────────────────────────────────────

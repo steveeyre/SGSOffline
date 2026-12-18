@@ -36,11 +36,13 @@ import { maybeDiaochanSpMihuiHandoff } from './game-actions/jiaxu-sp-skills'
 import { maybeZhangyuTurnEnd } from './game-actions/zhangyu-skills'
 import { maybeWangchenGaobian } from './game-actions/wangchen-zu-skills'
 import { chengongSpMangfuTurnEnd } from './game-actions/chengong-sp-skills'
+import { resolvePoisonTurnEnd } from './game-actions/poison-skills'
 import { expireDelayedPindians } from './game-actions/delayed-pindian'
 import { maybeWenqinHuiqi } from './game-actions/wenqin-skills'
 import { maybeRuanjiYonghuaiEnd } from './game-actions/ruanji-skills'
 import { returnPojunCards } from './game-actions/xusheng-skills'
 import { duduanAtTurnEnd } from './turn-duduan'
+import { maybeLiaohuaFuxiEnd } from './game-actions/liaohua-skills'
 import { maybeShuomengPhaseEnd } from './shuomeng'
 import { maybePianchongPhaseEnd } from './pianchong'
 import { maybeJianlouGain } from './game-actions/wangjun-shan-skills'
@@ -120,6 +122,8 @@ export function finishTurn(state: GameState): void {
         finishTurnMeta(state)
         return
     }
+    // 伏枥（廖化）：结束阶段交换手牌中的【杀】
+    if (general && maybeLiaohuaFuxiEnd(state, general)) return
     // 牙镰（谋祝融）：弃牌阶段结束（进入结束阶段）时结算
     if (general) maybeZhurongMouYalian(state, general, 'discard')
     // 殿军（SP张翼）：回合结束时受伤并额外出牌，需在最前结算，避免被其他结束阶段询问挤掉
@@ -558,6 +562,9 @@ export function finishTurnMeta(state: GameState): void {
     maybeWenqinHuiqi(state)
     // 咏怀（阮籍）：仅成为过一张牌的目标的回合结束时，可视为使用一张牌名字数和为 5 的牌
     if (maybeRuanjiYonghuaiEnd(state)) return
+    // 毒（加强版牌堆）：每个回合结束时，所有角色各弃置其所有“毒”并失去等量的体力；
+    // 失去体力触发濒死等询问时先挂起，队列清空后由 resumeStalledTurn 续接推进
+    if (resolvePoisonTurnEnd(state)) return
     advanceAfterTurn(state)
 }
 

@@ -44,6 +44,7 @@ export { maybeLiwanBiejunGive } from './sunquan-zhi-skills'
 export { maybeChenqunShiDingpinTurnEnd } from './sunquan-zhi-skills'
 export { maybeLvmengSpBotu } from './sunquan-sp-skills'
 export { maybeDuduanTurnStart } from '../turn-duduan'
+import { duduanContinue } from '../turn-duduan'
 export { runCardLostHooks } from './card-loss-hooks'
 export { triggerUseCardResolvedHooks } from './card-play'
 import { markDaili, maybeJianbaiEnd, noteExpansionCardUsed, settleJianbaiKeep, settleJiewuShow, settleJiewuTop } from './expansion-cards'
@@ -313,6 +314,7 @@ const SKILL_PACKAGE_DEPS: SkillPackageDeps = {
     advanceTurnGuarded,
     continueFromPrepPhase,
     loseHp,
+    duduanContinue,
 // 长醉②：装备牌当【酒】——与酒池同一入口，次数与「本回合已饮过酒」都由 handleBasicCard 卡
         useCardAsWine: (state, general, card) => {
         const idx = general.hand.indexOf(card)

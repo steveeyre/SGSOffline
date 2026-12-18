@@ -13,3 +13,21 @@
     border-bottom: none;
     border-top: 1px solid var(--color-border);
 }
+
+/* ── 窄窗 / 矮屏：成双的两排座位压缩行距与内边距，把高度留给装备栏与手牌 ── */
+@media (max-width: 820px) {
+    .game-main.pair-mine-top .generals-row.my-row,
+    .game-main.pair-mine-top .generals-row.opp-row {
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+}
+
+@media (max-height: 640px) {
+    .game-main.pair-mine-top .generals-row.my-row,
+    .game-main.pair-mine-top .generals-row.opp-row {
+        gap: 6px;
+        padding-top: 2px;
+        padding-bottom: 2px;
+    }
+}

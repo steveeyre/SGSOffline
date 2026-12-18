@@ -270,12 +270,22 @@
     color: var(--paper-200);
 }
 
-/* 武将名压在原画左上角：该处原画渐隐，露出卡面底色，名字更醒目 */
+/* 势力角标压在立绘左上角，名字让到它右边 */
+.lpc-kingdom {
+    --ks-w: 34px;
+    z-index: 3;
+}
+
+/* 武将名压在原画左上角（角标右侧）：该处原画渐隐，露出卡面底色，名字更醒目 */
 .lpc-name {
     position: absolute;
     top: 3px;
-    left: 5px;
+    left: 38px;
     z-index: 3;
+    max-width: calc(100% - 100px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--text-12);
     font-weight: 700;
     letter-spacing: 0.5px;

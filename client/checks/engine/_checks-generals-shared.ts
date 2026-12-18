@@ -356,6 +356,13 @@ console.log('[斗阵：阳面黑牌当决斗并拿目标一张牌]')
     const use = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'dz-black', targetIndices: [0] } as any)
     check('斗阵：黑牌用牌被接管（不报「不能使用」）', !use || !('error' in use), use)
     check('斗阵：转成决斗后切到阴', ly.douzhenYang === false, ly.douzhenYang)
+    const dzPick = s.pendingResponseQueue[0]
+    check('斗阵：获得目标哪张牌由玩家自己选（不是引擎代选）',
+        dzPick?.type === ResponseType.TRICK_TARGET_CARD_PICK
+        && (dzPick.context as any).skillId === 'liyixiejing_douzhen'
+        && (dzPick.context as any).trickType === 'snatch',
+        s.pendingResponseQueue.map((p: any) => (p.context as any).skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'hand' } as any)
     check('斗阵：使用时获得目标一张牌', ly.hand.some((c) => c.id === 'dz-foe'), ly.hand.map((c) => c.id).join(','))
 }
 

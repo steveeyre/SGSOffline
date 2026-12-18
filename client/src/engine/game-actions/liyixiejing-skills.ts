@@ -8,11 +8,11 @@
  *       `registerSlashConversion` 登记，响应【决斗】/【南蛮】/【借刀】时同样认作【杀】。
  *   每次接管用牌后切换形态。
  */
-import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance } from 'sgsoffline-shared'
+import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName, isBlackCard, isRedCard } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { clearEquipSlot, hasSkill, indexOfGeneral } from './base'
+import { hasSkill, indexOfGeneral } from './base'
 import { DOUZHEN, engineDeps } from './generals-shared'
 import { registerSlashConversion } from './legal-gates'
 
@@ -71,22 +71,33 @@ export function useDouzhenCard(
     general.douzhenYang = !yang
     addLog(state, `【${getGeneralName(general)}】【斗阵】（${yang ? '阳' : '阴'}）将${cardFullName(used)}当${yang ? '【决斗】' : '【杀】'}使用，转为${yang ? '阴' : '阳'}`)
     if (yang) {
-        const handCard = target.hand.shift()
-        const equipPairs = Object.entries(target.equip).filter(([, c]) => !!c)
-        const gained = handCard ?? (equipPairs[0]?.[1] as Card | undefined)
-        if (gained) {
-            if (handCard) {
-                general.hand.push(handCard)
-            } else {
-                const slot = equipPairs[0][0] as keyof typeof target.equip
-                clearEquipSlot(state, target, slot)
-                general.hand.push(gained)
-            }
-            addLog(state, `【${getGeneralName(general)}】【斗阵】获得【${getGeneralName(target)}】的${cardFullName(gained)}`)
+        const hasAreaCard = target.hand.length > 0
+            || Object.values(target.equip).some((c) => !!c)
+            || target.judgeZone.length > 0
+        if (hasAreaCard) {
+            // 获得其区域内哪张牌由李异谢旌自己选（沿用顺手牵羊的区域选择协议）
+            state.pendingResponseQueue.unshift({
+                type: ResponseType.TRICK_TARGET_CARD_PICK,
+                targetGeneralIndex: indexOfGeneral(state, general),
+                context: {
+                    skillId: 'liyixiejing_douzhen',
+                    skillName: '斗阵',
+                    trickType: 'snatch',
+                    label: '斗阵',
+                    description: `选择获得【${getGeneralName(target)}】区域内的一张牌`,
+                    targetIndex: targetIdx,
+                },
+            })
+            return
         }
-        return engineDeps().useVirtualDuel(state, general, targetIdx!, '斗阵')
+        return startDouzhenDuel(state, general, targetIdx!)
     }
     return engineDeps().useVirtualSlash(state, general, targetIdx!, { noLimit: true, label: '斗阵' })
+}
+
+/** 斗阵阳面选完牌后继续结算【决斗】（由 respondTrickTargetCardPick 调用） */
+export function startDouzhenDuel(state: GameState, general: GeneralInstance, targetIdx: number): { error: string } | void {
+    return engineDeps().useVirtualDuel(state, general, targetIdx, '斗阵')
 }
 
 /** 界面用：当前形态 */

@@ -7,10 +7,10 @@
  * 四处口径说明：
  * 1. 援资「每轮限一次」按 roundSerial（每名存活角色各行动一次记一轮）记账；
  *    「其本回合造成伤害后」按 turnSerial 判定，两者不能混用。
- * 2. 烈节「弃置至多三张牌」由引擎代选（手牌里价值最低的至多三张），X 取其中红色牌数，
- *    再弃置伤害来源的等量张牌（手牌优先、装备其次，同样取价值最低）。
- * 3. 祸首的「代替其成为伤害来源」与「弃一张牌令伤害+1」都在南蛮入侵的结算处
- *    （applyHuoshou）一次性处理，避免在 dealDamage 里改攻击者。
+ * 2. 烈节「弃置至多三张牌」与随后对伤害来源的弃牌都由玩家逐张点选（SKILL_PICK_CARD），
+ *    不再由引擎按价值代选。
+ * 3. 祸首的「代替其成为伤害来源」在 applyHuoshou 里锁定处理；「弃一张牌令伤害+1」
+ *    由 resolveHuoshouDamage 推 SKILL_PICK_CARD 让界孟获本人选牌，避免在 dealDamage 里改攻击者。
  * 4. 流转只在「其他角色的回合、摸牌阶段之外获得牌」时给牌打上 liubaBlockTurn 标记；
  *    打标记、剔除目标、进弃牌堆后回收三处都以此标记为唯一依据。
  */
@@ -21,8 +21,9 @@ import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { cardKeepValue, currentRound, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp } from './base'
-import { drawForGeneral } from './damage'
+import { currentRound, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp } from './base'
+import { dealDamage, drawForGeneral } from './damage'
+import { askPickCard } from './skill-primitives'
 import { liubaOwnerIndex } from '../liuzhuan-predicates'
 
 // ═════════════════════════════════════════════════════════════
@@ -81,15 +82,25 @@ export function maybeWeiziYuanziDamage(state: GameState, attacker: GeneralInstan
     addLog(state, `【${getGeneralName(owner)}】【援资】因【${getGeneralName(attacker)}】造成伤害，摸${drawn.length}张牌`)
 }
 
-/** 最差的 n 张牌（手牌优先，装备补足）：烈节 / 祸首的代选口径 */
-function worstCardsOf(general: GeneralInstance, n: number): Card[] {
-    const hand = [...general.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))
-    const picked = hand.slice(0, n)
-    if (picked.length >= n) return picked
-    const equips = Object.values(general.equip)
-        .filter((c): c is Card => !!c)
-        .sort((a, b) => cardKeepValue(a) - cardKeepValue(b))
-    return [...picked, ...equips.slice(0, n - picked.length)]
+/** 弃置手牌或装备区里指定的一组牌，返回实际弃置的牌 */
+function discardOwnCards(state: GameState, general: GeneralInstance, ids: string[]): Card[] {
+    const dropped: Card[] = []
+    for (const id of ids) {
+        const handPos = general.hand.findIndex(c => c.id === id)
+        if (handPos >= 0) {
+            dropped.push(general.hand.splice(handPos, 1)[0])
+            continue
+        }
+        for (const slot of Object.keys(general.equip) as Array<keyof typeof general.equip>) {
+            if (general.equip[slot]?.id === id) {
+                dropped.push(general.equip[slot] as Card)
+                general.equip[slot] = undefined as any
+                break
+            }
+        }
+    }
+    state.discard.push(...dropped)
+    return dropped
 }
 
 /** 烈节：受到伤害后，弃置至多三张牌并摸等量牌，然后弃置伤害来源至多 X 张牌 */
@@ -99,7 +110,7 @@ export function maybeWeiziLieJie(
     attacker: GeneralInstance | null,
 ): void {
     if (!target.alive || !hasSkill(target, 'weizi_liejie')) return
-    if (target.hand.length === 0) return
+    if (target.hand.length === 0 && !Object.values(target.equip).some((c) => !!c)) return
     if (state.pendingResponseQueue.some(p => (p.context as Record<string, any>).skillId === 'weizi_liejie')) return
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -118,37 +129,80 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'weizi_liejie', ((sta
     const ctx = pending.context as Record<string, any>
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const picked = worstCardsOf(general, 3)
-    if (picked.length === 0) return
-    for (const card of picked) {
-        const handPos = general.hand.findIndex(c => c.id === card.id)
-        if (handPos >= 0) {
-            general.hand.splice(handPos, 1)
-        } else {
-            for (const slot of Object.keys(general.equip) as Array<keyof typeof general.equip>) {
-                if (general.equip[slot]?.id === card.id) general.equip[slot] = undefined as any
-            }
-        }
-        state.discard.push(card)
-    }
+    const pool = [
+        ...general.hand.map(c => c.id),
+        ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
+    ]
+    if (pool.length === 0) return
+    askPickCard(state, general, 'weizi_liejie_pick', '烈节',
+        `选择至多${Math.min(3, pool.length)}张牌弃置并摸等量的牌`, {
+            count: Math.min(3, pool.length),
+            mode: 'discard',
+            candidateCardIds: pool,
+            immediate: true,
+            extra: {
+                allowEquip: true,
+                minCount: 1,
+                mandatory: true,
+                liejieAttackerIndex: ctx.liejieAttackerIndex,
+            },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'weizi_liejie_pick', ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (ids.length === 0) return { error: '至少选择一张牌' }
+    if (ids.length > 3) return { error: '至多选择三张牌' }
+    const owned = new Set([
+        ...general.hand.map(c => c.id),
+        ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
+    ])
+    if (!ids.every(id => owned.has(id))) return { error: '只能选择自己的牌' }
+    state.pendingResponseQueue.shift()
+    const picked = discardOwnCards(state, general, ids)
     const red = picked.filter(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
     const drawn = drawForGeneral(state, general, picked.length)
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【烈节】弃置${picked.length}张牌（其中红色${red}张）并摸${drawn.length}张牌`)
-    const attacker = state.generals[ctx.liejieAttackerIndex as number]
-    if (red <= 0 || !attacker || !attacker.alive) return
-    const dropped = worstCardsOf(attacker, red)
-    for (const card of dropped) {
-        const handPos = attacker.hand.findIndex(c => c.id === card.id)
-        if (handPos >= 0) {
-            attacker.hand.splice(handPos, 1)
-        } else {
-            for (const slot of Object.keys(attacker.equip) as Array<keyof typeof attacker.equip>) {
-                if (attacker.equip[slot]?.id === card.id) attacker.equip[slot] = undefined as any
-            }
-        }
-        state.discard.push(card)
-    }
+    const attacker = state.generals[Number(ctx.liejieAttackerIndex)]
+    if (red <= 0 || !attacker?.alive) return
+    const pool = [
+        ...attacker.hand.map(c => c.id),
+        ...Object.values(attacker.equip).filter((c): c is Card => !!c).map(c => c.id),
+    ]
+    if (pool.length === 0) return
+    askPickCard(state, general, 'weizi_liejie_attacker', '烈节',
+        `选择弃置【${getGeneralName(attacker)}】至多${Math.min(red, pool.length)}张牌`, {
+            count: Math.min(red, pool.length),
+            mode: 'discard',
+            candidateCardIds: pool,
+            immediate: true,
+            extra: {
+                allowEquip: true,
+                minCount: 1,
+                liejieAttackerIndex: ctx.liejieAttackerIndex,
+                liejieRed: red,
+            },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'weizi_liejie_attacker', ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    state.pendingResponseQueue.shift()
+    if (data.action === 'decline') return
+    const attacker = state.generals[Number(ctx.liejieAttackerIndex)]
+    if (!attacker?.alive) return
+    const red = Number(ctx.liejieRed ?? 0)
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (ids.length === 0) return { error: '至少选择一张牌' }
+    if (ids.length > red) return { error: `至多选择${red}张牌` }
+    const owned = new Set([
+        ...attacker.hand.map(c => c.id),
+        ...Object.values(attacker.equip).filter((c): c is Card => !!c).map(c => c.id),
+    ])
+    if (!ids.every(id => owned.has(id))) return { error: '只能选择伤害来源区域里的牌' }
+    const dropped = discardOwnCards(state, attacker, ids)
     if (dropped.length > 0) {
         addLog(state, `【${getGeneralName(general)}】【烈节】弃置【${getGeneralName(attacker)}】的${dropped.length}张牌`)
     }
@@ -159,8 +213,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'weizi_liejie', ((sta
 // ═════════════════════════════════════════════════════════════
 
 /**
- * 祸首：南蛮入侵的伤害来源与 +1。
- * 返回本次伤害实际使用的来源与伤害值；界孟获自己使用南蛮入侵时不改来源，只享受 +1。
+ * 祸首：锁定部分——南蛮入侵的伤害来源改为界孟获。
+ * 可选的「弃一张牌令伤害+1」需要界孟获本人选牌，见 resolveHuoshouDamage。
  */
 export function applyHuoshou(
     state: GameState,
@@ -169,26 +223,82 @@ export function applyHuoshou(
 ): { source: GeneralInstance | null; amount: number } {
     const owner = state.generals.find(g => g.alive && hasSkill(g, 'menghuo_jie_huoshou'))
     if (!owner || owner === target) return { source, amount: 1 }
-    let amount = 1
-    const card = owner.hand.length > 0 ? worstCardsOf(owner, 1)[0] : undefined
-    if (card) {
-        const handPos = owner.hand.findIndex(c => c.id === card.id)
-        if (handPos >= 0) owner.hand.splice(handPos, 1)
-        else {
-            for (const slot of Object.keys(owner.equip) as Array<keyof typeof owner.equip>) {
-                if (owner.equip[slot]?.id === card.id) owner.equip[slot] = undefined as any
-            }
-        }
-        state.discard.push(card)
-        amount = 2
-        addLog(state, `【${getGeneralName(owner)}】【祸首】弃置${cardFullName(card)}，令此【南蛮入侵】伤害+1`)
-    }
     if (source && source !== owner && owner !== source) {
         addLog(state, `【${getGeneralName(owner)}】【祸首】代替【${getGeneralName(source)}】成为此【南蛮入侵】的伤害来源`)
-        return { source: owner, amount }
+        return { source: owner, amount: 1 }
     }
-    return { source, amount }
+    return { source, amount: 1 }
 }
+
+/** 祸首伤害结算：把可选加伤交给界孟获本人选一张牌弃置（询问前先替换来源） */
+export function resolveHuoshouDamage(
+    state: GameState,
+    source: GeneralInstance | null,
+    target: GeneralInstance,
+    cardId?: string,
+): void {
+    const h = applyHuoshou(state, source, target)
+    const owner = state.generals.find(g => g.alive && hasSkill(g, 'menghuo_jie_huoshou'))
+    if (!owner || owner === target) {
+        dealDamage(state, h.source, target, 1, cardId)
+        return
+    }
+    const pool = [
+        ...owner.hand.map(c => c.id),
+        ...Object.values(owner.equip).filter((c): c is Card => !!c).map(c => c.id),
+    ]
+    if (pool.length === 0) {
+        dealDamage(state, h.source, target, 1, cardId)
+        return
+    }
+    askPickCard(state, owner, 'menghuo_jie_huoshou_pick', '祸首',
+        '你可以弃置一张牌，令此【南蛮入侵】造成的伤害+1（取消则不弃牌）', {
+            count: 1,
+            mode: 'huoshou',
+            candidateCardIds: pool,
+            immediate: true,
+            extra: {
+                allowEquip: true,
+                minCount: 1,
+                menghuo_jie_huoshou_sourceIndex: h.source ? indexOfGeneral(state, h.source) : -1,
+                menghuo_jie_huoshou_targetIndex: indexOfGeneral(state, target),
+                menghuo_jie_huoshou_cardId: cardId ?? '',
+            },
+        })
+}
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'menghuo_jie_huoshou_pick', ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    const srcIdx = Number(ctx.menghuo_jie_huoshou_sourceIndex ?? -1)
+    const tgtIdx = Number(ctx.menghuo_jie_huoshou_targetIndex ?? -1)
+    const source = srcIdx >= 0 ? state.generals[srcIdx] ?? null : null
+    const target = state.generals[tgtIdx]
+    const sourceCardId = typeof ctx.menghuo_jie_huoshou_cardId === 'string' && ctx.menghuo_jie_huoshou_cardId
+        ? ctx.menghuo_jie_huoshou_cardId : undefined
+    if (!target?.alive) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    if (data.action === 'decline') {
+        state.pendingResponseQueue.shift()
+        dealDamage(state, source, target, 1, sourceCardId)
+        return
+    }
+    const raw = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    const ids = [...new Set(raw)]
+    if (ids.length !== 1) return { error: '请选择一张牌弃置（或取消）' }
+    const owned = new Set([
+        ...general.hand.map(c => c.id),
+        ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
+    ])
+    if (!owned.has(ids[0])) return { error: '只能弃置自己区域里的一张牌' }
+    state.pendingResponseQueue.shift()
+    const dropped = discardOwnCards(state, general, ids)
+    if (dropped.length > 0) {
+        addLog(state, `【${getGeneralName(general)}】【祸首】弃置${cardFullName(dropped[0])}，令此【南蛮入侵】伤害+1`)
+    }
+    dealDamage(state, source, target, dropped.length > 0 ? 2 : 1, sourceCardId)
+}) as ResponseHandler)
 
 /** 再起：弃牌阶段结束时，令至多 X 名角色各选择摸一张或令界孟获回复 1 点体力 */
 export function maybeMenghuoJieZaiqi(state: GameState, active: GeneralInstance): boolean {

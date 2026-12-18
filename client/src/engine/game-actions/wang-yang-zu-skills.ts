@@ -29,7 +29,7 @@
  * - 弹雀②的「已记录点数」取本次使用之前已记录的点数，差值取绝对值；多个已记录点数任一满足即可。
  * - 剩墨的「本回合弃牌堆」按弃牌堆中 `discardTurn === turnSerial` 的牌计；仅实现了出牌阶段主动发动
  *   （“需要使用基本牌时”这一应答时点未做额外入口）。
- * - 开济的「令其弃置你的一张手牌」：弃哪张由你选（简化，不询问目标代选）。
+ * - 开济的「令其弃置你的一张手牌」：由被选角色走弃牌区域协议选一张手牌（手牌背面随机、不展示牌面）。
  * - 切议观看的牌按牌堆实际顺序记录颜色/类别（不下移、不公开）；「将一张牌置于牌堆顶」按展示的牌留在牌堆顶。
  * - 谏直的判定逐张直接执行（不走鬼才/缓释介入）；「分配」按分给你自己结算。
  * - 间难的「失去所有间难牌或最后手牌」简化为：该阶段的间难进入待触发态后，
@@ -325,24 +325,30 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_KAIJI_TARGET, ((stat
     const round = currentRound(state)
     general.kaijiTargetsRound = { ...(general.kaijiTargetsRound ?? {}), [String(tIdx)]: round }
     general.kaijiTargetIndex = tIdx
-    askPickCard(state, general, ASK_KAIJI_PICK, '开济',
-        `【开济】：弃置你的一张手牌（目标：【${getGeneralName(target)}】）`,
-        { count: 1, mode: 'kaiji', candidateCardIds: general.hand.map(c => c.id), immediate: true })
+    // 由被选角色弃置王昶的一张手牌：手牌不公开，走「拆」协议随机抽一张
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.TRICK_TARGET_CARD_PICK,
+        targetGeneralIndex: tIdx!,
+        context: {
+            skillId: KAIJI,
+            skillName: '开济',
+            trickType: 'dismantle',
+            onlyHand: true,
+            label: '开济',
+            targetIndex: indexOfGeneral(state, general),
+            description: `选择弃置【${getGeneralName(general)}】的一张手牌`,
+        },
+    })
 }) as ResponseHandler)
 
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_KAIJI_PICK, ((state, general, pending, data) => {
-    state.pendingResponseQueue.shift()
-    const ids = (data.cardIds ?? []).filter((x): x is string => typeof x === 'string')
-    const cid = ids[0]
-    const removed = cid ? removeCardFromHandOrEquip(state, general, cid) : undefined
-    if (!removed || 'error' in removed) return
-    const card = removed as Card
-    addLog(state, `【${getGeneralName(general)}】【开济】弃置${cardFullName(card)}`)
+/** 开济：被选角色弃置手牌后，询问王昶是否使用之并摸一张牌（由 respondTrickTargetCardPick 调用） */
+export function continueKaijiAfterDiscard(state: GameState, owner: GeneralInstance, card: Card): void {
+    if (!owner.alive) return
     if (!kaijiCardUsable(card)) return
-    general.kaijiPendingCardId = card.id
+    owner.kaijiPendingCardId = card.id
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: indexOfGeneral(state, general),
+        targetGeneralIndex: indexOfGeneral(state, owner),
         context: {
             skillId: ASK_KAIJI_USE, skillName: '开济',
             description: `此牌${cardFullName(card)}可以使用，是否使用之并摸一张牌？`,
@@ -352,7 +358,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_KAIJI_PICK, ((state, gen
             ],
         },
     })
-}) as ResponseHandler)
+}
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_KAIJI_USE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()

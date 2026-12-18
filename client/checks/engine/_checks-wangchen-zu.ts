@@ -59,7 +59,11 @@ console.log('[族王沈：岸然 / 告变 / 中流]')
     check('岸然：受到伤害后排上询问', !!findPending(s2, 'wangchen_zu_anran'))
     const before2 = s2.generals[4].hand.length
     handleRespond(s2, HUMAN_PLAYER_ID, { action: 'anran_team' } as any)
-    check('岸然：第二次 X=2，令友方各摸一张',
+    const anranPick = findPending(s2, 'wangchen_zu_anran_target')
+    check('岸然②：至多 X 名角色由发动者自己选（不是引擎代选）',
+        !!anranPick && ((anranPick.context as any).maxPicks === 2), queue(s2))
+    handleRespond(s2, HUMAN_PLAYER_ID, { targetIndices: [4] } as any)
+    check('岸然：第二次 X=2，令所选角色各摸一张',
         s2.generals[4].hand.length === before2 + 1, [before2, s2.generals[4].hand.length])
     check('岸然：次数上限 4', wc2.anranCount === 2, wc2.anranCount)
     s2.pendingResponseQueue = []

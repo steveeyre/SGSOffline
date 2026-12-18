@@ -8,8 +8,8 @@
  * 本片守四条：
  *  1. 覆盖表里每个 id 都必须是真实存在的主动技（防止登记后技能改名/删除留下的死条目）；
  *  2. **界面给的次数不能小于文本解析出的次数** —— 这是「按钮太灭」的唯一兜底；
- *  3. 覆盖值 99（等于不限次）不得用在文本能读出固定上限的技能上 ——
- *     防止为了消红而滥塞 99，把「文本限一次」悄悄放开；
+ *  3. 「无限」（null）不得用在文本能读出固定上限的技能上 ——
+ *     防止为了消红而滥塞 null，把「文本限一次」悄悄放开；
  *  4. 文本能解析出上限的主动技必须占多数，否则说明解析器退化成了摆设。
  */
 import { GENERALS } from '../../src/engine/generals'
@@ -40,21 +40,25 @@ const actives = [...seen.values()].filter((r) => r.type === 'active')
 const deadIds = Object.keys(MAX_USES_OVERRIDE).filter((id) => !seen.has(id))
 check('覆盖表里没有已不存在的技能', deadIds.length === 0, deadIds.join(', '))
 
-// 2. 界面次数不小于文本次数
+// 2. 界面次数不小于文本次数（null = 无限，天然不低于；有限次数才比较）
 const tooStingy = actives
     .map((r) => ({ r, declared: declaredSkillUses(r.desc), ui: skillMaxUses(r.id, r.desc) }))
-    .filter((x) => x.declared !== undefined && x.ui < (x.declared as number))
+    .filter((x) => x.declared !== undefined && x.ui !== null && x.ui < (x.declared as number))
 check(
     '界面次数不低于文本写明的次数',
     tooStingy.length === 0,
     tooStingy.map((x) => `${x.r.id}(${x.r.name}) 文本 ${x.declared} / 界面 ${x.ui}`).join('\n        ')
 )
 
-// 3. 99 不得掩盖可解析的文本上限
-const maskedBy99 = actives
-    .filter((r) => MAX_USES_OVERRIDE[r.id] === 99 && declaredSkillUses(r.desc) !== undefined)
-    .map((r) => `${r.id}(${r.name}) 文本可读出 ${declaredSkillUses(r.desc)}，却登记为不限次`)
-check('「不限次」没有掩盖文本写明的上限', maskedBy99.length === 0, maskedBy99.join('\n        '))
+// 3. 「无限」不得掩盖可解析的文本上限；覆盖表也不得再用 99 做「无限」哨兵
+const maskedByUnlimited = actives
+    .filter((r) => MAX_USES_OVERRIDE[r.id] === null && declaredSkillUses(r.desc) !== undefined)
+    .map((r) => `${r.id}(${r.name}) 文本可读出 ${declaredSkillUses(r.desc)}，却登记为无限`)
+check('「无限」没有掩盖文本写明的上限', maskedByUnlimited.length === 0, maskedByUnlimited.join('\n        '))
+const legacy99 = Object.entries(MAX_USES_OVERRIDE)
+    .filter(([, v]) => v === 99)
+    .map(([id]) => id)
+check('覆盖表不再用 99 哨兵表示无限（应为 null）', legacy99.length === 0, legacy99.join(', '))
 
 // 4. 解析覆盖率下限（解析器退化的哨兵）
 const parsed = actives.filter((r) => declaredSkillUses(r.desc) !== undefined).length
@@ -64,16 +68,19 @@ check(
     `可解析 ${parsed}，覆盖表 ${Object.keys(MAX_USES_OVERRIDE).length} 个`
 )
 
-// 5. 文本没写限次的技能，界面必须是「不介入」（99），不能凭空灰掉
+// 5. 文本没写限次的技能，界面必须返回 null（无限），不能凭空灰掉
 //    界刘备【仁德】只写「出牌阶段，你可以…」，按 1 灰掉就挡住「连续给两轮牌」
 const wronglyCapped = actives
     .filter((r) => declaredSkillUses(r.desc) === undefined && MAX_USES_OVERRIDE[r.id] === undefined)
-    .filter((r) => skillMaxUses(r.id, r.desc) < 99)
+    .filter((r) => skillMaxUses(r.id, r.desc) !== null)
     .map((r) => `${r.id}(${r.name}) 文本没有次数上限，界面却给了 ${skillMaxUses(r.id, r.desc)}`)
-check('文本没写限次的技能不凭空限次', wronglyCapped.length === 0, wronglyCapped.join('\n        '))
+check('文本没写限次的技能按无限处理', wronglyCapped.length === 0, wronglyCapped.join('\n        '))
+
+// 6. 明确该无限的技能（如黄盖【苦肉】）返回 null，而不是某个大数
+check('苦肉（huanggai_kurou）返回无限（null）', skillMaxUses('huanggai_kurou', '出牌阶段，你可以失去1点体力，然后摸两张牌。') === null)
 
 console.log(
     `\n主动技 ${actives.length} 个：文本解析 ${parsed} 个，覆盖表 ${Object.keys(MAX_USES_OVERRIDE).length} 个，` +
-        `其余按默认 1 次`
+        `其余按无限（null）处理`
 )
 finishChecks('界面次数与文本一致性')

@@ -173,6 +173,7 @@ export type PendingContext = {
     xiaoqiao_tianxiang_attackerIndex?: number
     xiaoqiao_tianxiang_damageCardId?: string
     zhuran_danshou_targetIndex?: number
+    zhuran_danshou_item?: number
     daojieCardId?: string
     daojieLockedSkillId?: string
     declinedIntervenors?: number[]
@@ -817,6 +818,8 @@ export type PendingContext = {
     trickCardName?: CardName
     trickTargetName?: string
     trickType?: string
+    /** 拆/顺选牌时只允许选目标手牌（手牌不公开，随机抽一张） */
+    onlyHand?: boolean
     liuyan_tushe_count?: number
     /** 屯田在弃牌阶段里触发：结算完要把弃牌阶段收尾，否则会停在「还需弃 0 张」 */
     dengai_tuntian_discardPhase?: boolean
@@ -1212,6 +1215,22 @@ export type PendingContext = {
     xiangru_amount?: number
     xiangru_self?: boolean
     xiangru_opts?: unknown
+    zhangjiao_shan_xiangru_giftReceiverIndex?: number
+    zhangjiao_shan_xiangru_giftContributors?: number[]
+    zhangjiao_shan_xiangru_giftPos?: number
+    zhangjiao_shan_xiangru_giftGiven?: number
+    zhangjiao_shan_xiangru_payKind?: string
+    zhangjiao_shan_xiangru_ownerIndex?: number
+    zhangjiao_shan_xiangru_receiverIndex?: number
+    // ── 强峙（郑浑）/ 祸首（界孟获）/ 抚驭（族诸葛诞）/ 断鞅（黄祖） ──
+    zhenghun_qiangzhi_targetIndex?: number
+    menghuo_jie_huoshou_sourceIndex?: number
+    menghuo_jie_huoshou_targetIndex?: number
+    menghuo_jie_huoshou_cardId?: string
+    zhugedan_zu_fuyu_candidates?: number[]
+    zhugedan_zu_fuyu_targetIndex?: number
+    zhugedan_zu_fuyu_givenId?: string
+    huangzu_duanyang_victimIndex?: number
     jinglei_cands?: number[]
     jinglei_targetIndex?: number
 
@@ -1281,6 +1300,18 @@ export type PendingContext = {
     guanlu_guanxiang_side?: 'initiator' | 'opponent'
     /** 稽疑（管辂）：闪电判定的归属者索引 */
     guanlu_jiyi_owner?: number
+
+    /** 智诫（甘夫人）：本阶段被展示手牌的出牌角色下标 */
+    ganfuren_zhijie_target?: number
+    /** 淑慎（甘夫人）：触发分支（heal / gain）与可选的其他角色下标 */
+    ganfuren_shushen_kind?: 'heal' | 'gain'
+    ganfuren_shushen_candidates?: number[]
+    /** 振锋（SP太史慈）：本次触发的【杀】目标与可选分支 */
+    taishici_sp_zhenfeng_target?: number
+    taishici_sp_zhenfeng_canGain?: boolean
+    taishici_sp_zhenfeng_canDiscard?: boolean
+    /** 振锋：手牌差 0 时「对一名其他角色造成伤害」的发起者下标 */
+    taishici_sp_zhenfeng_owner?: number
 }
 
 /**

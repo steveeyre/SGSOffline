@@ -123,11 +123,11 @@ export const PROBED_GENERALS: readonly string[] = [
     'caozhen', 'yujin_sp', 'liuqi', 'weiyan_shi', 'wuyi', 'dongzhao', 'guanlu', 'dengai_sp', 'liuyao', 'ruanji',
     'wangmingshan_zu', 'wangchang_zu', 'yangci_zu', 'yangbiao_zu', 'xunshuang_zu', 'xuncan_zu', 'lutan_zu',
     'zhugedan_zu', 'zhugezhan_zu', 'zhugeguo_zu', 'weiguan', 'zhugejin_mou', 'huangzu', 'lvdai', 'gongsunzan_sp', 'zhugeshan',
-    'zaozhi', 'xufuren', 'majun', 'huoyi', 'huojun',
+    'zaozhi', 'xufuren', 'majun', 'huoyi', 'huojun', 'liaohua', 'lechen', 'zhanghu', 'ganfuren', 'taishici_sp',
 ]
 
 /** 池内主动技（type === active）总数：给老武将加一个主动技就会变，逼着重跑探针 */
-export const POOL_ACTIVE_SKILLS = 228
+export const POOL_ACTIVE_SKILLS = 230
 
 /**
  * 探针实测报出的「主动技零触发」技能 id（原样记录，分诊表不得多也不得少）。

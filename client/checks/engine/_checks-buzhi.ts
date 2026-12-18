@@ -81,7 +81,13 @@ console.log('[步骘：弘德 / 定叛]')
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'buzhi_dingpan' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
     handleRespond(s, AI_PLAYER_ID, { action: 'dingpan_discard' } as any)
-    check('定叛：弃置两张牌（手牌优先，手牌不足时吃装备）',
+    const dpPick = findPending(s, 'buzhi_dingpan_discard')
+    check('定叛：弃置哪两张由步骘自己选（不是引擎代选）',
+        !!dpPick && ((dpPick.context as any).candidateCardIds ?? []).includes('eq2'),
+        s.pendingResponseQueue.map((p: any) => pendingCtx(p).skillId))
+    const ccPicked = [...cc.hand.map(c => c.id), 'eq2'].slice(0, Math.min(2, cc.hand.length + 1))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ccPicked } as any)
+    check('定叛：按步骘点选的牌弃置两张（手牌或装备）',
         cc.hand.length === ccHandBefore2 - 1
         && s.log.some(l => (l as any).text.includes('弃置【曹操】的')),
         `hand ${ccHandBefore2}→${cc.hand.length} armor=${!!cc.equip[EquipSlot.ARMOR]} log=${s.log.map(l => (l as any).text).filter(t => t.includes('定叛')).join('|')}`)
@@ -93,7 +99,13 @@ console.log('[步骘：弘德 / 定叛]')
         last = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'buzhi_dingpan' } as any)
         handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
         handleRespond(s, AI_PLAYER_ID, { action: 'dingpan_discard' } as any)
-        s.pendingResponseQueue = s.pendingResponseQueue.filter(p => pendingCtx(p).skillId !== 'buzhi_dingpan')
+        const pick2 = findPending(s, 'buzhi_dingpan_discard')
+        const cand2 = ((pick2?.context as any)?.candidateCardIds as string[] | undefined) ?? []
+        if (cand2.length > 0) {
+            handleRespond(s, HUMAN_PLAYER_ID, { cardIds: cand2.slice(0, Math.min(2, cand2.length)) } as any)
+        }
+        s.pendingResponseQueue = s.pendingResponseQueue.filter(
+            p => !String(pendingCtx(p).skillId ?? '').startsWith('buzhi_dingpan'))
         if (cc.equip[EquipSlot.WEAPON] === undefined) {
             cc.equip[EquipSlot.WEAPON] = card('eqw' + i, EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
                 CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })

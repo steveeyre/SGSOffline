@@ -395,6 +395,22 @@ export function respondSkillGuanxingArrange(
         return
     }
 
+    // 潜龙（曹髦）：左栏为获得其中任意张（至多X），右栏为以任意顺序置于牌堆底的其余牌
+    if (ctx.mode === 'qianlong') {
+        const gainLimit = Math.min(Math.max(0, Number(ctx.caomao_qianlong_max ?? 0)), allIds.length)
+        if (topCards.length > gainLimit) {
+            return { error: `【潜龙】至多获得 ${gainLimit} 张牌` }
+        }
+        state.pendingResponseQueue.shift()
+        if (topCards.length > 0) {
+            noteDeckDraws(state, topCards)
+            targetGeneral.hand.push(...topCards)
+        }
+        state.deck.push(...bottomCards)
+        addLog(state, `【${getGeneralName(targetGeneral)}】【潜龙】展示${guanxingCards.map(c => cardFullName(c)).join('、')}，获得${topCards.length}张${topCards.length > 0 ? `（${topCards.map(c => cardFullName(c)).join('、')}）` : ''}，其余${bottomCards.length}张按所选顺序置于牌堆底`)
+        return
+    }
+
     // 罪论（诸葛瞻）：左栏为获得的牌，右栏为以任意顺序放回牌堆顶的牌
     if (ctx.mode === 'zuilun') {
         const gainLimit = Math.min(ctx.zhugezhan_zuilun_gainCount as number ?? 0, allIds.length)

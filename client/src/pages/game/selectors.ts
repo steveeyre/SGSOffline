@@ -9,7 +9,7 @@
  * 需要浏览器测量的（手牌区宽度 `handWidth`）由调用方量好后传进来。
  */
 import type { CSSProperties } from 'react'
-import { ResponseType, type Card, type GeneralInstance, type PendingResponse } from 'sgsoffline-shared'
+import { ResponseType, type Card, type EquipZone, type GeneralInstance, type PendingResponse } from 'sgsoffline-shared'
 import { CardCategory, CardSuit } from 'sgsoffline-shared'
 import { getGeneralById } from '../../engine/generals'
 import { getHandLimit } from '../../engine/game-state'
@@ -45,14 +45,18 @@ export interface HandCardMetrics {
 /**
  * 手牌一多就压缩间距而不是缩牌面：牌面尺寸固定，逐步叠压直到放得下；
  * 压到牌面读不全时打开左侧窄条信息列，压到窄条也放不下时改显紧凑清单。
- * `width` 是手牌区实测宽度，未测量时传 0（按 900 的默认宽度算）。
+ * `width` / `height` 是手牌区实测宽高，未测量时传 0（按 900 宽、无高度约束算）。
+ * 牌高优先吃满底边带剩下的高度（工具行下方不留空档），宽度按 76:108 同比推出来；
+ * 还没量到高度时退回按宽度估的比例。
  */
-export function handCardMetricsOf(count: number, width: number): HandCardMetrics {
+export function handCardMetricsOf(count: number, width: number, height = 0): HandCardMetrics {
     const n = count
-    // 牌面随手牌区宽度放大：76×108 是 1080~1440 宽下的基准，宽屏最多放大到 1.45 倍
-    const scale = Math.max(1, Math.min(1.45, (width || 900) / 1150))
-    const cardW = Math.round(76 * scale)
-    const cardH = Math.round(108 * scale)
+    // 兜底：未测量高度时按手牌区宽度估，76×108 为基准，最多 1.6 倍
+    const fallbackScale = Math.max(1, Math.min(1.6, (width || 900) / 1000))
+    // 手牌区实测高度减去 padding-top(6) 与选中牌抬升留白(8)：牌面尽量撑满但不顶出底边带
+    const fitH = height > 96 ? height - 14 : 0
+    const cardH = Math.round(fitH > 0 ? Math.min(fitH, 200) : 108 * fallbackScale)
+    const cardW = Math.round(cardH * 76 / 108)
     const step = cardW + 6
     const available = Math.max(cardW, (width || 900) - 24)
     // 窄条列宽 ≈ 牌面 1.4em（牌高 / 10.8）：叠压最多压到刚好露全窄条，再压就只能看清单
@@ -131,6 +135,8 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     guyong_shenxing: TWO,
     guyong_jie_shenxing: TWO,
     zhouchu_yilie: TWO,
+    // 颂词：目标手牌多于体力且目标是自己的时候要一次弃两张手牌，得能多选
+    chenlin_songci: TWO,
     // 野破（刘繇）：「至少一张牌」当【桃】或【杀】，不限张数
     liuyao_yepo: MANY,
 }
@@ -210,8 +216,8 @@ export interface EquipSelectInput {
     /** 此刻是否在为自己响应（页面上的 `myPendingResponse && isViewingResponding`） */
     isResponding: boolean
     pendingResponse: PendingResponse | null | undefined
-    /** 只读：用于查响应者是谁（救主/急救、缓释/鬼道、动虚） */
-    responders: Array<{ generalId: string; dongxuYang?: boolean }>
+    /** 只读：用于查响应者是谁（救主/急救、缓释/鬼道、动虚），以及候选是否含装备区的牌 */
+    responders: Array<{ generalId: string; dongxuYang?: boolean; equip?: EquipZone }>
     /** 当前查看武将的性别：酒色只认女性角色装备区的牌 */
     viewingGender?: string
 }
@@ -245,8 +251,14 @@ export function equipSelectFilterOf(input: EquipSelectInput): ((card: Card) => b
             if (ctx.zhugejin_huanshi_ownerIndex !== undefined) return () => true
             if (responder?.generalId === 'zhangjiao') return BLACK
             return null
-        case ResponseType.SKILL_ACTIVATE_CONFIRM:
-            return ctx.skillId === 'equip_stone_axe' ? () => true : null
+        case ResponseType.SKILL_ACTIVATE_CONFIRM: {
+            if (ctx.skillId === 'equip_stone_axe') return () => true
+            // 通用前置输入：候选清单里带了装备区的牌才放行装备栏（猝袭「弃置一张牌」、绝烈「弃置 X 张牌」）
+            const ids = ctx.cardSelectOnActivate ? (ctx.candidateCardIds as string[] | undefined) : undefined
+            if (!ids || !responder?.equip) return null
+            const hasEquip = Object.values(responder.equip).some((c) => !!c && ids.includes(c.id))
+            return hasEquip ? (card) => ids.includes(card.id) : null
+        }
         case ResponseType.SKILL_GIVE_CARDS:
             // 谦雅（孙乾）：任意张牌，装备区也可交出去
             return ctx.allowEquip ? () => true : null

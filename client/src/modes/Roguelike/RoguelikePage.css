@@ -85,6 +85,7 @@
 }
 
 .rl-portrait {
+    position: relative;
     height: 168px;
     display: flex;
     align-items: center;
@@ -94,9 +95,10 @@
     background: var(--edge-dim);
     font-size: var(--text-34);
     color: var(--color-text-dim);
+    --ks-w: 46px;
 }
 
-.rl-portrait img {
+.rl-portrait img:not(.kingdom-seal) {
     width: 100%;
     height: 100%;
     object-fit: cover;

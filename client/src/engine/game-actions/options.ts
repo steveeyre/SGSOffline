@@ -17,7 +17,7 @@ import { drawCards } from '../deck'
 import { addLog, getActiveGeneral, getAttackRange, maybeChunlaoPickup } from '../game-state'
 import { cardFullName, SUIT_SYMBOL } from '../card-utils'
 import { continueFromPrepPhase, enterDiscardPhaseOrSkip, finishJudgePhaseAndContinue, finishTurn, runTurnStart } from '../turn-manager'
-import { checkTuntian, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasSkill, lowValueCard, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji, wineUsableThisTurn } from './base'
+import { checkTuntian, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji, wineUsableThisTurn } from './base'
 import { askPickCard } from './responses/shared'
 import { checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeShangshi, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { settleJianbaiKeep } from './expansion-cards'
@@ -83,6 +83,40 @@ export interface OptionDeps {
     visitorWeakness: (generalId: string) => number
     xunyouZuDaojieOption: SkillOptionHandler
 }
+
+// 胆守①弃置目标哪张牌：由发动者从目标区域里自己选，再进入本次执行的弃牌代价
+function askZhuranDanshouCost(state: GameState, general: GeneralInstance, item: number): void {
+    const dsPool = [
+        ...general.hand.map(c => c.id),
+        ...Object.values(EquipSlot).map(slot => general.equip[slot]?.id),
+    ].filter((id): id is string => !!id)
+    const dsCost = Math.min(item, dsPool.length)
+    if (dsCost > 0) {
+        askPickCard(state, general, 'zhuran_danshou_cost', '胆守',
+            `弃置${dsCost}张牌（本次执行的是第${item}项）`, {
+                count: dsCost,
+                mode: 'discard',
+                candidateCardIds: dsPool,
+                extra: { allowEquip: true, exactCount: true },
+            })
+    }
+}
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhuran_danshou_discard', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const target = state.generals[(ctx.zhuran_danshou_targetIndex as number) ?? -1]
+    const item = Number(ctx.zhuran_danshou_item ?? 1)
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (ids.length === 0) return { error: '请选择一张牌' }
+    if (!target?.alive) { state.pendingResponseQueue.shift(); return }
+    const pool = new Set([...target.hand, ...equipCardsOf(target)].map(c => c.id))
+    if (!ids.every(id => pool.has(id))) return { error: '只能选择目标区域里的牌' }
+    state.pendingResponseQueue.shift()
+    const removed = removeCardFromHandOrEquip(state, target, ids[0])
+    if (removed && typeof removed === 'object' && 'error' in removed) return
+    addLog(state, `【${getGeneralName(general)}】发动【胆守①】，弃置【${getGeneralName(target)}】的${cardFullName(removed as Card)}`)
+    askZhuranDanshouCost(state, general, item)
+}) as ResponseHandler)
 
 export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOptionHandler> {
     const {
@@ -1244,23 +1278,19 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             if (!pdVictim?.alive) return
             const pdTimes = Math.max(1, (ctx.chenqun_pindi_times as number) ?? 1)
             if (action === 'discard') {
-                // 「令其弃置 X 张牌」：弃哪 X 张由该角色自己挑
-                if (pushPickOwnCardAsk(state, pdVictim, {
+                // 「令其弃置 X 张牌」：弃哪些由该角色自己挑；牌不足 X 张时按实际有的张数让其选
+                const pdPool = [...pdVictim.hand, ...equipCardsOf(pdVictim)]
+                const pdTake = Math.min(pdTimes, pdPool.length)
+                if (pdTake > 0 && pushPickOwnCardAsk(state, pdVictim, {
                     skillId: 'chenqun_pindi_discard',
                     skillName: '品第',
-                    description: `【${name}】【品第】：选择${pdTimes}张牌弃置（手牌或装备区）`,
-                    count: pdTimes,
+                    description: `【${name}】【品第】：选择${pdTake}张牌弃置（手牌或装备区）`,
+                    count: pdTake,
                 })) {
-                    addLog(state, `【${name}】发动【品第】，【${getGeneralName(pdVictim)}】选择要弃置的${pdTimes}张牌`)
+                    addLog(state, `【${name}】发动【品第】，【${getGeneralName(pdVictim)}】选择要弃置的${pdTake}张牌`)
                     return
                 }
-                // 牌不够 X 张（旧口径：有多少弃多少）
-                for (let i = 0; i < pdTimes; i++) {
-                    const c = lowValueCard(pdVictim)
-                    if (!c) break
-                    removeCardFromHandOrEquip(state, pdVictim, c.id)
-                }
-                addLog(state, `【${name}】发动【品第】，【${getGeneralName(pdVictim)}】弃置${pdTimes}张牌`)
+                addLog(state, `【${name}】发动【品第】，【${getGeneralName(pdVictim)}】没有可弃置的牌`)
                 return
             }
             const pdDrawn = drawForGeneral(state, pdVictim, pdTimes)
@@ -1859,10 +1889,21 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             general.danshouItems = [...(general.danshouItems ?? []), dsItem]
             const dsName = getGeneralName(dsTarget)
             if (dsItem === 1) {
-                const dsCard = lowValueCard(dsTarget)
-                if (dsCard) {
-                    removeCardFromHandOrEquip(state, dsTarget, dsCard.id)
-                    addLog(state, `【${name}】发动【胆守①】，弃置【${dsName}】的${cardFullName(dsCard)}`)
+                const dsPool = [...dsTarget.hand, ...equipCardsOf(dsTarget)]
+                if (dsPool.length > 0) {
+                    // 弃置目标哪张牌由朱然自己选
+                    askPickCard(state, general, 'zhuran_danshou_discard', '胆守',
+                        `选择弃置【${dsName}】的一张牌`, {
+                            count: 1,
+                            mode: 'discard',
+                            candidateCardIds: dsPool.map(c => c.id),
+                            extra: {
+                                allowEquip: true, mandatory: true,
+                                zhuran_danshou_targetIndex: indexOfGeneral(state, dsTarget),
+                                zhuran_danshou_item: 1,
+                            },
+                        })
+                    return
                 }
             } else if (dsItem === 2) {
                 const dsGot = gainRandomCardFrom(state, general, dsTarget)
@@ -1878,20 +1919,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 addLog(state, `【${name}】发动【胆守④】，你与【${dsName}】各摸${Math.min(dsSelfDraw.length, dsOtherDraw.length)}张牌`)
             }
         // 然后弃置本次执行序号数张牌（技能中的“牌”含手牌与装备牌，不足则全弃）
-            const dsPool = [
-                ...general.hand.map(c => c.id),
-                ...Object.values(EquipSlot).map(slot => general.equip[slot]?.id),
-            ].filter((id): id is string => !!id)
-            const dsCost = Math.min(dsItem, dsPool.length)
-            if (dsCost > 0) {
-                askPickCard(state, general, 'zhuran_danshou_cost', '胆守',
-                    `弃置${dsCost}张牌（本次执行的是第${dsItem}项）`, {
-                    count: dsCost,
-                    mode: 'discard',
-                    candidateCardIds: dsPool,
-                    extra: { allowEquip: true, exactCount: true },
-                })
-            }
+            askZhuranDanshouCost(state, general, dsItem)
             return
         },
 

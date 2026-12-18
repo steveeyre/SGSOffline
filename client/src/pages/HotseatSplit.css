@@ -69,11 +69,40 @@
     white-space: nowrap;
 }
 
-.hotseat-pane-label.warm { background: rgba(200, 60, 60, 0.85); }
-.hotseat-pane-label.cool { background: rgba(60, 110, 200, 0.85); }
+/* 暖 / 冷两方的分屏角标：朱砂印 / 靛青印（印泥渐层 + 内金线 + 字影），替换原来的平涂红蓝块 */
+.hotseat-pane-label.warm {
+    background:
+        url('/image/ui/seal-mottle.jpg') center / 90px repeat,
+        linear-gradient(180deg, rgba(255, 214, 186, 0.4) 0%, rgba(255, 214, 186, 0) 54%),
+        linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 42%, var(--vermilion-700) 100%);
+    background-blend-mode: overlay, normal, normal;
+    border: 1px solid var(--vermilion-700);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 206, 0.46),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.4),
+        0 1px 4px rgba(40, 12, 6, 0.36);
+}
+
+.hotseat-pane-label.cool {
+    background:
+        url('/image/ui/seal-mottle.jpg') center / 90px repeat,
+        linear-gradient(180deg, rgba(210, 232, 244, 0.34) 0%, rgba(210, 232, 244, 0) 54%),
+        linear-gradient(180deg, var(--indigo-400) 0%, var(--indigo-500) 42%, var(--indigo-700) 100%);
+    background-blend-mode: overlay, normal, normal;
+    border: 1px solid var(--indigo-700);
+    box-shadow:
+        inset 0 1px 0 rgba(214, 236, 246, 0.42),
+        inset 0 0 0 1px rgba(232, 192, 90, 0.3),
+        0 1px 4px rgba(16, 28, 36, 0.4);
+}
+
+.hotseat-pane-label.warm,
+.hotseat-pane-label.cool {
+    text-shadow: 0 1px 1px rgba(20, 10, 6, 0.5);
+}
 
 .hotseat-pane-label.acting {
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 14px rgba(232, 192, 90, 0.85);
+    box-shadow: 0 0 0 1px rgba(232, 192, 90, 0.7), 0 0 14px rgba(232, 192, 90, 0.85);
 }
 
 .hotseat-pane-state {
@@ -180,4 +209,87 @@
 
 .hotseat-pane .deploy-opponent {
     padding: 6px 10px;
+}
+
+/* ── 小窗口 / 窄屏：分屏标签、抓手与分屏内的选将面板缩一圈，避免两块屏各只剩半张牌 ── */
+@media (max-width: 900px) {
+    .hotseat-pane-label {
+        top: 3px;
+        left: 4px;
+        padding: 1px 6px;
+        font-size: var(--text-num);
+    }
+
+    .hotseat-split[data-axis='x'] .hotseat-grip {
+        width: 20px;
+        height: 60px;
+    }
+
+    .hotseat-split[data-axis='y'] .hotseat-grip {
+        width: 60px;
+        height: 20px;
+    }
+
+    .hotseat-split[data-axis='x'] .hotseat-grip::before {
+        width: 5px;
+        height: 40px;
+    }
+
+    .hotseat-split[data-axis='y'] .hotseat-grip::before {
+        width: 40px;
+        height: 5px;
+    }
+
+    .hotseat-pane .pick-header {
+        padding-left: 64px;
+    }
+
+    .hotseat-pane .pick-title {
+        font-size: var(--text-14);
+        letter-spacing: 1px;
+    }
+
+    .hotseat-pane .deploy-main {
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .hotseat-pane .deploy-slots {
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .hotseat-pane .deploy-slot {
+        min-width: 96px;
+        min-height: 52px;
+        padding: 6px;
+    }
+
+    .hotseat-pane .deploy-pool {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .hotseat-pane .deploy-confirm-btn {
+        padding: 8px 18px;
+        font-size: var(--text-12);
+        letter-spacing: 2px;
+    }
+}
+
+@media (max-height: 520px) {
+    .hotseat-pane .pick-header {
+        padding-top: 2px;
+        padding-bottom: 2px;
+    }
+
+    .hotseat-pane .deploy-main {
+        gap: 4px;
+        padding: 4px 6px;
+    }
+
+    .hotseat-pane .deploy-slot {
+        min-height: 44px;
+        padding: 4px 6px;
+    }
 }

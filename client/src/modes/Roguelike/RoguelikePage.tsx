@@ -10,7 +10,9 @@ import { getGeneralById, getSkillDefById } from '../../engine/generals'
 import { cardFullName } from '../../engine/card-utils'
 import { exitLocalMatch, startLocalRoguelikeBattle } from '../../engine/local-dispatch'
 import { GENERAL_IMAGE } from '../../data/generalImages'
+import { KingdomSeal } from '../../components/KingdomSeal'
 import { useTooltip, TooltipBubble, cardTooltipContent } from '../../components/Tooltip'
+import { ConfirmDialog, type ConfirmRequest } from '../../components/ConfirmDialog'
 import { equipTooltipContent } from '../../pages/game/display-parts'
 import { ADD_POOL } from './roguelike-cards'
 import {
@@ -215,6 +217,7 @@ export default function RoguelikePage() {
     const [seed, setSeed] = useState(() => seedFromQuery(searchParams.get('seed')))
     const [notice, setNotice] = useState('')
     const [tick, setTick] = useState(0)
+    const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
     // 升级弹窗的二级选择：先选牌，再选升级形态
     const [upgradeCard, setUpgradeCard] = useState<string | null>(null)
     // 开战前的敌方简报：战法 / 装备 / 胜利条件都对玩家明示
@@ -262,8 +265,12 @@ export default function RoguelikePage() {
 
     const confirmRestart = () => {
         if (!run) return
-        const ok = window.confirm('重开本局？当前爬塔进度和队伍会被清空。')
-        if (ok) restart()
+        setConfirmRequest({
+            title: '重开本局',
+            message: '重开本局？当前爬塔进度和队伍会被清空。',
+            confirmLabel: '重开',
+            onConfirm: restart,
+        })
     }
 
     const copyDebugSeed = async () => {
@@ -457,6 +464,7 @@ export default function RoguelikePage() {
                                 return (
                                     <div key={id} className="rl-candidate" onClick={() => startRun(id)}>
                                         <div className="rl-portrait">
+                                            <KingdomSeal kingdom={def?.kingdom} />
                                             {GENERAL_IMAGE[id]
                                                 ? <img src={GENERAL_IMAGE[id]} alt={nameOf(id)} loading="lazy" decoding="async" />
                                                 : <span>{nameOf(id)[0]}</span>}
@@ -1251,6 +1259,7 @@ export default function RoguelikePage() {
                 </div>
             )}
             <TooltipBubble tooltip={tooltip} />
+            <ConfirmDialog request={confirmRequest} onCancel={() => setConfirmRequest(null)} />
         </div>
     )
 }

@@ -147,6 +147,12 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     check('对辩：来源可选择令其弃牌并公开结果', !!revealAsk && revealAsk.targetGeneralIndex === 3, queue(s))
     const atkHandBefore = atk.hand.length
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const duibianPick = findPending(s, 'jianggan_sp_duibian_pick')
+    check('对辩：弃来源哪张牌由蒋干自己选（不是引擎代选）',
+        !!duibianPick && ((pendingCtx(duibianPick).candidateCardIds as string[]) ?? []).length === atkHandBefore,
+        queue(s))
+    const discardId = atk.hand[0]?.id
+    handleRespond(s, AI_PLAYER_ID, { cardId: discardId } as any)
     check('对辩：公开前来源被弃置一张牌', atk.hand.length === atkHandBefore - 1, atk.hand.length)
     check('对辩：公开结果为来源赢（10 对 3）→ 蒋干失去1点体力',
         jg.hp === hpBefore - 1, `${hpBefore} -> ${jg.hp}`)

@@ -14,6 +14,7 @@ import { dealDamage, handleRespond, handleUseCard } from '../../src/engine/game-
 import {
     applyHuoshou, maybeLiubaZhubi, maybeLiubaLiuzhuanCapture, maybeLiubaLiuzhuanMark,
     maybeMenghuoJieZaiqi, maybeWeiziLieJie, maybeWeiziYuanzi, maybeWeiziYuanziDamage,
+    resolveHuoshouDamage,
 } from '../../src/engine/game-actions/weizi-skills'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
@@ -83,8 +84,16 @@ console.log('[卫兹：援资 / 烈节]')
     dealDamage(s2, atk, wz2, 1)
     check('烈节：受到伤害后排上询问', !!findPending(s2, 'weizi_liejie'))
     handleRespond(s2, HUMAN_PLAYER_ID, { action: 'activate' } as any)
+    const ljPick = findPending(s2, 'weizi_liejie_pick')
+    check('烈节：弃哪些牌由卫兹自己选（不是引擎代选）',
+        !!ljPick && ((ljPick.context as any).candidateCardIds ?? []).length === 3, s2.pendingResponseQueue.map((p: any) => (p.context as any)?.skillId))
+    handleRespond(s2, HUMAN_PLAYER_ID, { cardIds: ['lj1', 'lj2', 'lj3'] } as any)
+    const ljAtkPick = findPending(s2, 'weizi_liejie_attacker')
+    check('烈节：弃伤害来源哪些牌也由玩家自己选（不是引擎代选）',
+        !!ljAtkPick && ((ljAtkPick.context as any).candidateCardIds ?? []).length === 4, s2.pendingResponseQueue.map((p: any) => (p.context as any)?.skillId))
+    handleRespond(s2, HUMAN_PLAYER_ID, { cardIds: ['atk1', 'atk2', 'atk3'] } as any)
     check('烈节：弃三张摸三张（手牌数不变）', wz2.hand.length === 3, wz2.hand.length)
-    check('烈节：红色牌数 = 3 → 拆伤害来源三张', atk.hand.length === 1, atk.hand.length)
+    check('烈节：红色牌数 = 3 → 拆伤害来源三张', atk.hand.length === 1 && atk.hand[0].id === 'atk4', atk.hand.map(c => c.id))
 
     // 没有手牌时不询问
     wz2.hand = []
@@ -104,9 +113,17 @@ console.log('[界孟获：祸首 / 再起]')
     mh.hand = [card('mh1', BasicCardName.ATTACK, CardSuit.CLUB, 5)]
     const r1 = applyHuoshou(s, user, target)
     check('祸首：伤害来源改为界孟获', r1.source === mh)
-    check('祸首：弃一张牌令伤害+1', r1.amount === 2 && mh.hand.length === 0, [r1.amount, mh.hand.length])
-    const r2 = applyHuoshou(s, user, target)
-    check('祸首：没有牌可弃时不加伤但仍接管来源', r2.amount === 1 && r2.source === mh)
+    const hp0 = target.hp
+    resolveHuoshouDamage(s, user, target, 'na1')
+    const hsPick = findPending(s, 'menghuo_jie_huoshou_pick') as any
+    check('祸首：加伤与否由界孟获本人选一张牌弃置（不是引擎代选）',
+        !!hsPick && (hsPick.context?.candidateCardIds ?? []).includes('mh1') && mh.hand.length === 1,
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, mh.playerId, { cardIds: ['mh1'] } as any)
+    check('祸首：弃一张牌令伤害+1', target.hp === hp0 - 2 && mh.hand.length === 0, [target.hp, hp0, mh.hand.length])
+    const hp1 = target.hp
+    resolveHuoshouDamage(s, user, target, 'na2')
+    check('祸首：没有牌可弃时不加伤但仍接管来源', !findPending(s, 'menghuo_jie_huoshou_pick') && target.hp === hp1 - 1, target.hp)
 
     // 再起：X = 本回合进入弃牌堆的红色牌数
     const s2 = build(['menghuo_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 1604)

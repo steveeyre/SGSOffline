@@ -107,6 +107,11 @@ console.log('[张嶷 / 马伦 / 王濬]')
     const handled = maybeWangjunTalang(s, me, false)
     check('踏浪：存在手牌多 1 张的角色时挂起询问', handled && s.pendingResponseQueue.length === 1, String(handled))
     handleRespond(s, 'me', { action: 'talang_yes' })
+    const talangAsk = s.pendingResponseQueue[0]?.context as any
+    check('踏浪：交换对象由玩家自己选（不是引擎代选）',
+        talangAsk?.skillId === `${WANGJUN_TALANG}_target` && (talangAsk?.candidateIndices ?? []).includes(0),
+        talangAsk?.skillId)
+    handleRespond(s, 'me', { targetIndex: 0 })
     check('踏浪：与目标交换手牌（1 → 2）', me.hand.length === 2, me.hand.length)
     check('踏浪：对方拿到原来那 1 张', s.generals[0].hand.length === 1, s.generals[0].hand.length)
 }
@@ -127,6 +132,11 @@ console.log('[张嶷 / 马伦 / 王濬]')
     const handled = maybeWangjunChengliu(s, me)
     check('乘流：手牌超上限且有人手牌更少时挂起询问', handled && s.pendingResponseQueue.length === 1, String(handled))
     handleRespond(s, 'me', { action: 'chengliu_yes' })
+    const chengliuAsk = s.pendingResponseQueue[0]?.context as any
+    check('乘流：交换对象由玩家自己选（不是引擎代选）',
+        chengliuAsk?.skillId === `${WANGJUN_CHENGLIU}_target` && (chengliuAsk?.candidateIndices ?? []).includes(0),
+        chengliuAsk?.skillId)
+    handleRespond(s, 'me', { targetIndex: 0 })
     check('乘流：交换后手牌不多于上限', me.hand.length <= 4, me.hand.length)
     check('乘流：对方拿到较多手牌', s.generals.some((g) => g !== me && g.hand.length === 5),
         s.generals.map((g) => g.hand.length))

@@ -8,7 +8,7 @@ import { BasicCardName, CardCategory, CardSuit, EquipSlot, TurnPhase } from 'sgs
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { returnPojunCards } from '../../src/engine/game-actions/xusheng-skills'
-import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 const dodge = (id: string, suit: CardSuit = CardSuit.CLUB, value = 2) =>
     card(id, BasicCardName.DODGE, suit, value)
@@ -53,9 +53,17 @@ const setup = (seed: number) => {
     const discardBefore = s.discard.length
     const handBefore = foe.hand.length
     handleRespond(s, xs.playerId, { targetIndex: 0 } as any)
+    const pick = findPending(s, 'xusheng_pojun_pick')
+    check('破军：选定目标后由徐盛自己挑牌（不是引擎代选）',
+        !!pick && pick.type === 'skill_pick_card'
+        && ((pick.context as any).candidateCardIds ?? []).length === 4,
+        queue(s))
+    handleRespond(s, xs.playerId, { cardIds: ['pj-w', 'pj-2'] } as any)
     const jun = xs.pojunCards ?? []
     check('破军：至多 X 张（X=目标体力值）被置于徐盛自己的武将牌上', jun.length === 2, jun.map(c => c.id))
-    check('破军：优先拿走目标的装备', jun.some(c => c.id === 'pj-w') && foe.equip[EquipSlot.WEAPON] === undefined,
+    check('破军：按玩家点选的牌置上（装备可被选中）',
+        jun.some(c => c.id === 'pj-w') && jun.some(c => c.id === 'pj-2')
+        && foe.equip[EquipSlot.WEAPON] === undefined,
         jun.map(c => c.id))
     check('破军：目标区域里少了两张牌', foe.hand.length === handBefore - 1 && foe.equip[EquipSlot.WEAPON] === undefined,
         foe.hand.length)
@@ -78,6 +86,7 @@ const setup = (seed: number) => {
     foe.hand = [dodge('pq-1')]
     handleUseSkill(s, xs.playerId, { skillId: 'xusheng_pojun', cardIds: [], targetIndices: [] } as any)
     handleRespond(s, xs.playerId, { targetIndex: 0 } as any)
+    handleRespond(s, xs.playerId, { cardIds: ['pq-1'] } as any)
     check('破军：目标牌不足 X 时只取走现有的牌', (xs.pojunCards ?? []).length === 1, (xs.pojunCards ?? []).length
         + '/' + xs.pojunGiveCount)
     xs.hand = []
@@ -94,6 +103,7 @@ const setup = (seed: number) => {
     foe.hand = [dodge('pv-1'), dodge('pv-2'), dodge('pv-3')]
     handleUseSkill(s, xs.playerId, { skillId: 'xusheng_pojun', cardIds: [], targetIndices: [] } as any)
     handleRespond(s, xs.playerId, { targetIndex: 0 } as any)
+    handleRespond(s, xs.playerId, { cardIds: ['pv-1'] } as any)
     const again = handleUseSkill(s, xs.playerId, { skillId: 'xusheng_pojun', cardIds: [], targetIndices: [] } as any)
     check('破军：同一出牌阶段第二次发动被拒', !!again && !!again.error, again)
 

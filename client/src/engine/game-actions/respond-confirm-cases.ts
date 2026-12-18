@@ -1368,6 +1368,8 @@ export function confirmCaseDengaiTuntian({
     resolveTuntian(state, targetGeneral);
     // 弃牌阶段里弃【杀】触发的屯田：判定完要回到弃牌阶段收尾，否则留在「还需弃 0 张」的死局
     if (ctx.dengai_tuntian_discardPhase) finishDiscardPhaseIfSettled(state);
+    // 准备阶段（如英魂弃牌）触发的屯田：判定完要接着走准备阶段，进入判定阶段
+    else if (state.turnPhase === TurnPhase.TURN_START) continueFromPrepPhase(state);
     return;
 }
 

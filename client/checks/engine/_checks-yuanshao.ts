@@ -94,7 +94,7 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
 }
 
 {
-    // ── 会盟：花色相同 → 转移唯一目标（使用者是电脑时引擎代选明置） ──
+    // ── 会盟：使用者是电脑也走同一询问，不再由引擎代选 ──
     const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao', 'huatuo', 'sunquan'], 3404)
     s.pendingResponseQueue = []
     s.turnPhase = TurnPhase.ACTION
@@ -113,11 +113,16 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
         (selfPick?.context as any)?.candidateCardIds)
     handleRespond(s, ys.playerId, { cardId: 'hm2-s1' } as any)
     check('会盟：袁绍的牌进入明置', (ys.revealedCardIds ?? []).includes('hm2-s1'), ys.revealedCardIds)
-    // 电脑使用者手里有♣，选它明置（与袁绍♠不同花色）→ 不匹配，直接续跑
+    const userPick = s.pendingResponseQueue[0]
+    check('会盟：电脑使用者也必须自己选明置牌（不是引擎代选）',
+        (userPick?.context as any)?.skillId === `${HUIMENG}_user`
+        && userPick?.targetGeneralIndex === 1,
+        s.pendingResponseQueue.map(q => `${q.type}:${(q.context as any)?.skillId}`))
+    handleRespond(s, user.playerId, { cardId: 'hm2-u2' } as any)
     const dodge0 = s.pendingResponseQueue.find(q => q.type === ResponseType.DODGE)
     check('会盟：电脑使用者明置不同花色时不匹配，【杀】仍打原目标',
         dodge0?.targetGeneralIndex === 0, s.pendingResponseQueue.map(q => `${q.type}:${q.targetGeneralIndex}`))
-    check('会盟：电脑使用者由引擎代选明置牌', (user.revealedCardIds ?? []).length === 1, user.revealedCardIds)
+    check('会盟：电脑使用者明置的是它自己选的牌', (user.revealedCardIds ?? []).includes('hm2-u2'), user.revealedCardIds)
 }
 
 {

@@ -50,7 +50,7 @@ import { maybeAskGuanpingSpLongyinOnPlay } from './guanping-sp-skills'
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
 import './delayed-pindian-start'
 import { syncJinfanLing } from './xingganning-skills'
-import { applyHuoshou } from './weizi-skills'
+import { resolveHuoshouDamage } from './weizi-skills'
 import { tianduTrickCandidates } from './guojia-mou-skills'
 import './target-registry'
 import { triggerChenqunSpFaen } from './sunquan-zhi-skills'
@@ -1909,6 +1909,9 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
 
             addLog(state, `【${getGeneralName(targetGeneral)}】英魂弃牌：${discardedNames.join('、')}`)
             state.pendingResponseQueue.shift()
+            // 目标回合外失去牌会触发屯田等响应（如界邓艾）：必须先把它们排进队列，
+            // 否则 continueFromPrepPhase 看到队列为空会直接进入判定阶段，兵粮寸断先弹无懈询问
+            if (discardedNames.length > 0) checkTuntian(state, targetGeneral)
             continueFromPrepPhase(state)
             return
         }
@@ -2275,8 +2278,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             if (ctx.quyi_fuqi_noRespond) {
                 state.pendingResponseQueue.shift()
                 addLog(state, `【${getGeneralName(source)}】发动【伏骑】，【${getGeneralName(targetGeneral)}】不能响应【南蛮入侵】`)
-                const huoshouA = applyHuoshou(state, source, targetGeneral)
-                dealDamage(state, huoshouA.source, targetGeneral, huoshouA.amount, ctx.sourceCardId)
+                resolveHuoshouDamage(state, source, targetGeneral, ctx.sourceCardId)
                 return
             }
             // ── 玄注（陆凯·阳）：置一张牌，视为使用【杀】
@@ -2357,8 +2359,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                     targetGeneral.qianxiColor ? 0.4 : 0.8)
                 addLog(state, `【${getGeneralName(targetGeneral)}】未出【杀】`)
                 state.pendingResponseQueue.shift()
-                const huoshouB = applyHuoshou(state, source, targetGeneral)
-                dealDamage(state, huoshouB.source, targetGeneral, huoshouB.amount, ctx.sourceCardId)
+                resolveHuoshouDamage(state, source, targetGeneral, ctx.sourceCardId)
                 return
             }
             state.pendingResponseQueue.shift()

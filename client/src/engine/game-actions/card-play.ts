@@ -51,12 +51,13 @@ import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXu
 import { maybeXujingShangyuPass, noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
 import { armorDisabledByWuqian } from './lvbu-shen-skills'
 import { maybeHanyong, maybeQiaoduiIncoming, maybeQiaoduiOnUse } from './wutugu-skills'
-import { runCardUsedHooks } from './card-used-hooks'
+import { runCardUsedHooks, runSlashTargetsHooks } from './card-used-hooks'
 import { noteCardUseTracked } from './card-use-tracker'
 import { maybeMiaoxianRedDraw } from './ruanyu-skills'
 import './skill-packs-load'
 import '../turn-phase-flow'
 import { maybeCongfeng, maybeDinganNameUsed } from './xunyu-zu-luxun-skills'
+import { addPoisonMark } from './poison-skills'
 // 侧效应导入：SP蒋干的「对辩」把拦截钩子挂到 dealDamage 上
 // 侧效应导入：卞玥的「庇族」主动技与「无胁」回合结束询问
 // 侧效应导入：SP刘备「乘变」的响应处理与延时拼点扣置监听
@@ -70,6 +71,7 @@ import { maybeCezhengUse } from './sunliang-jie-skills'
 import { maybeYizhongUnavoidable } from './yujin-jie-skills'
 import { consumeZhuangshiForCard, zhuangshiNoLimitActive, zhuangshiNoRangeActive } from './weiyan-shi-skills'
 import { wuyiShibianActive, wuyiShibianCovers } from './wuyi-skills'
+import { isRedCard, lechenGonghuEmpowered, zhanghuTongyuanEmpowered } from './lechen-zhanghu-state'
 import { maybeJiaodiSlash } from './gongsunzan-mou-skills'
 import { applyChenqunShiFaenExtra, maybeChenqunShiFaen, maybeLiwanLiandui } from './sunquan-zhi-skills'
 import './responses'
@@ -881,6 +883,17 @@ export function dispatchCardUse(
     if (fangzongBlock) return { error: fangzongBlock }
     // 毅重②（界于禁）：手牌数不大于你的目标，此牌不能被响应
     maybeYizhongUnavoidable(state, general, card, targets)
+    // 共护（乐綝）/ 同援（张虎）最终增益：红色基本牌 / 红色普通锦囊不能被响应
+    if (isRedCard(card)) {
+        if (card.category === CardCategory.BASIC && lechenGonghuEmpowered(general)) {
+            card.unavoidable = true
+            addLog(state, `【${getGeneralName(general)}】【共护】此红色基本牌不能被响应`)
+        } else if (card.category === CardCategory.TRICK && card.trickType === TrickType.INSTANT
+            && zhanghuTongyuanEmpowered(general)) {
+            card.unavoidable = true
+            addLog(state, `【${getGeneralName(general)}】【同援】此红色普通锦囊不能被响应`)
+        }
+    }
     // 剿狄②（谋公孙瓒）：【杀】唯一目标时按双方攻击范围比较
     maybeJiaodiSlash(state, general, card, targets, extra)
     // 掣政①（界孙亮）：对攻击范围不含自己的角色使用牌时弃一张
@@ -1344,6 +1357,10 @@ export function slashMaxTargets(state: GameState, general: GeneralInstance, card
     if (zhanshenEffect(general, 3)) maxTargets += 1
     // 识变②（吴懿）：本轮内可以把「同伴攻击范围内」的一名角色当作额外目标
     if (wuyiShibianActive(state, general)) maxTargets += 1
+    // 同援（张虎）最终增益：使用的红色基本牌可以额外指定一个目标
+    if (zhanghuTongyuanEmpowered(general) && card.category === CardCategory.BASIC && isRedCard(card)) {
+        maxTargets += 1
+    }
     if (hasSkill(general, 'wenqin_kuangao') || general.kuangaoExtraAllowed) maxTargets += 1
     // 剿狄（谋公孙瓒）：挂起恢复时带回的追加目标要临时放行（原目标仍是唯一目标）
     if (general.jiaodiExtraAllowed) maxTargets += 1
@@ -1565,8 +1582,10 @@ export function handleSlashUse(
     // 回合外响应出的【杀】（挑衅等）不计入出牌阶段的【杀】次数
     // 「不计入次数限制」的【杀】同样不占次数：先出这种杀不会再吃掉常规的那一次
     state.slashUsedThisTurn = (state.slashUsedThisTurn ?? 0) + 1
-    if (!opts.skipAttackLimit && slashQuotaApplies(state, general) && !ignoresQuota && !zsNoLimit
-        && general.wukuangMiddleId !== card.id) state.attackUsedThisTurn++
+    const slashCountedForLimit = !opts.skipAttackLimit && slashQuotaApplies(state, general)
+        && !ignoresQuota && !zsNoLimit && general.wukuangMiddleId !== card.id
+    if (slashCountedForLimit) state.attackUsedThisTurn++
+    card.attackCountedThisTurn = slashCountedForLimit
     markBasicUsed(general, String(card.name))
     if (!card.virtual) clearZhenyuOnHandBasic(general, String(card.name))
     // 流兵①（吴景）：出牌阶段使用的第一张非虚拟【杀】花色视为♦
@@ -2134,6 +2153,8 @@ export function handleSlashUse(
     // 谏征（秦宓）/ 龙临（闪赵云）：须先于【闪】结算，故在整个目标循环之后入队
     triggerJianzheng(state, general, card, targets)
     triggerLonglin(state, general, card)
+    // 指定目标时的常驻通知（如 SP太史慈【振锋】）：最后入队，保证先于【闪】询问结算
+    runSlashTargetsHooks(state, general, card, targets)
     return
 }
 
@@ -2150,8 +2171,23 @@ export function handleBasicCard(
     // 桃与酒自带主动用途（回复 / 醉酒）：武圣这类“当杀使用”的转换只应作用于没有主动用途的牌，
     // 否则红色桃会进到杀分支并被“不能对自己使用【杀】”拒掉。显式当杀使用走 handleUseCardImpl 的 wusheng 分支。
     const nativePlayable = name === BasicCardName.PEACH || name === BasicCardName.WINE
+        || name === BasicCardName.POISON
     if (name === BasicCardName.ATTACK || isSlashCard(card) || (!nativePlayable && isCardUsableAsAttack(general, card))) {
         return handleSlashUse(state, general, card, cardIdx, targets, nativePlayable)
+    }
+
+    // 毒（加强版牌堆）：出牌阶段，对你使用，你获得一枚“毒”
+    if (name === BasicCardName.POISON) {
+        if (cardIdx >= 0) general.hand.splice(cardIdx, 1)
+        if (!card.virtual) {
+            card.usedTurnSerial = state.turnSerial
+            card.usedByIndex = indexOfGeneral(state, general)
+            state.discard.push(card)
+        }
+        addLog(state, `【${getGeneralName(general)}】使用${cardFullName(card)}，获得一枚“毒”`)
+        addPoisonMark(state, general, 1, '毒')
+        noteTargetedCardRecord(state, [general], card)
+        return
     }
 
     if (name === BasicCardName.WINE) {
@@ -2242,6 +2278,10 @@ export function handleWushengAttack(
     let maxTargets = (isLastCard && hasFangtian) ? 3 : 1
     // 巧说（界简雍）：拼点赢后本回合下一张基本牌可以增加一个目标
     if (general.qiaoshuoWin) maxTargets += 1
+    // 同援（张虎）最终增益：红色基本牌可以额外指定一个目标
+    if (zhanghuTongyuanEmpowered(general) && card.category === CardCategory.BASIC && isRedCard(card)) {
+        maxTargets += 1
+    }
     if (zhanshenEffect(general, 3)) maxTargets += 1
     if (targets.length < 1 || targets.length > maxTargets) {
         return { error: maxTargets > 1 ? `方天画戟最多指定${maxTargets}个目标` : '【杀】需要指定一个目标' }
@@ -2273,7 +2313,9 @@ export function handleWushengAttack(
         ;(card as { __guanyuSpOwner?: number }).__guanyuSpOwner = state.generals.indexOf(general)
     }
     state.slashUsedThisTurn = (state.slashUsedThisTurn ?? 0) + 1
-    if (slashQuotaApplies(state, general) && !ignoresQuota) state.attackUsedThisTurn++
+    const wushengCountedForLimit = slashQuotaApplies(state, general) && !ignoresQuota
+    if (wushengCountedForLimit) state.attackUsedThisTurn++
+    card.attackCountedThisTurn = wushengCountedForLimit
     markBasicUsed(general, BasicCardName.ATTACK)
     consumeWineBonus(state, general)
 
@@ -2448,6 +2490,8 @@ export function handleWushengAttack(
     maybeDengliTriggers(state, general, targets)
     // 绝围（族陆景）：成为伤害牌的目标后
     maybeJueweiIncoming(state, general, card, targets)
+    // 指定目标时的常驻通知（如 SP太史慈【振锋】）：在整个目标循环后入队，保证先于【闪】询问结算
+    runSlashTargetsHooks(state, general, card, targets)
     return
 }
 

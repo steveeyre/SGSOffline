@@ -140,7 +140,7 @@ export default function LobbyPage() {
     const [oddity, setOddity] = useState<boolean>(() => getOddityPreference())
     /** 开局技能规则：同一武将技能/武器效果每回合至多发动五次，或不受限制 */
     const [skillLimitRule, setSkillLimitRule] = useState<SkillLimitRule>(() => getSkillLimitPreference())
-    /** 武器加强&新增宝物：开启后七件武器按加强版规则结算，五张宝物牌才会进入牌堆 */
+    /** 加强版武器、宝物、毒：开启后七件武器按加强版规则结算，五张宝物与两张【毒】才会进入牌堆（统率 163 张） */
     const [weaponEnhance, setWeaponEnhance] = useState<boolean>(() => getWeaponEnhancePreference())
     const [muted, setMuted] = useState<boolean>(() => getSettings().muted)
     /** 高级设置默认收起：首屏只留模式、阵营、种子与开始 */
@@ -439,9 +439,9 @@ export default function LobbyPage() {
                     >
                         <span>高级设置</span>
                         <span className="lobby-adv-summary">
-                            {getGeneralPool(poolVersion).length} 将 · {effectiveDeck === 'tongshuai161' ? (weaponEnhance ? '161 张' : '156 张') : '108 张'}
+                            {getGeneralPool(poolVersion).length} 将 · {effectiveDeck === 'tongshuai161' ? (weaponEnhance ? '163 张' : '156 张') : '108 张'}
                             {skillLimitRule === 'limited' ? ' · 限次' : ''}
-                            {weaponEnhance ? ' · 武器加强+宝物' : ''}
+                            {weaponEnhance ? ' · 加强版武器+宝物+毒' : ''}
                             {muted ? ' · 静音' : ''}
                         </span>
                         <span className="lobby-adv-chevron" aria-hidden>{advOpen ? '收起' : '展开'}</span>
@@ -495,8 +495,8 @@ export default function LobbyPage() {
                                     <div className="lobby-switch-row">
                                         <span className="lobby-switch-title"
                                             title={poolForces156
-                                                ? '当前武将池含军争牌技能，只能使用 161 张（军争）牌堆'
-                                                : '开启为 161 张军争牌堆，关闭为 108 张标准牌堆'}>
+                                                ? '当前武将池含军争牌技能，只能使用 163 张（军争）牌堆'
+                                                : '开启为 163 张军争牌堆，关闭为 108 张标准牌堆'}>
                                             军争篇
                                         </span>
                                         <ToggleSwitch
@@ -509,8 +509,8 @@ export default function LobbyPage() {
                                 )}
 
                                 <div className="lobby-switch-row">
-                                    <span className="lobby-switch-title">武器加强&新增宝物</span>
-                                    <ToggleSwitch on={weaponEnhance} onChange={selectWeaponEnhance} label="武器加强&新增宝物" />
+                                    <span className="lobby-switch-title">加强版武器、宝物、毒</span>
+                                    <ToggleSwitch on={weaponEnhance} onChange={selectWeaponEnhance} label="加强版武器、宝物、毒" />
                                 </div>
 
                                 <div className="lobby-switch-row">

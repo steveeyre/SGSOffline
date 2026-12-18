@@ -26,11 +26,12 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
-    cardKeepValue, discardCardsOf, hasSkill, indexOfGeneral, recoverHp,
+    discardCardsOf, hasSkill, indexOfGeneral, recoverHp,
 } from './base'
 import {
     askChooseTarget, dealDamage, registerDamageInterceptHook,
 } from './damage'
+import { askPickCard } from './skill-primitives'
 import { registerDyingRescueAskHook, registerDeathBeforeDiscardHook } from './dying-hooks'
 
 export const XIANGRU = 'zhangjiao_shan_xiangru'
@@ -39,24 +40,65 @@ export const JINGLEI = 'zhangjiao_shan_jinglei'
 
 // ── 相濡 ────────────────────────────────────────────────────
 
-function lowestCards(general: GeneralInstance, count: number): GeneralInstance['hand'] {
-    return [...general.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b)).slice(0, count)
-}
-
-/** 把「因相濡失去所有手牌」的补偿发下去：其他每个有手牌的角色各交一张 */
+/** 把「因相濡失去所有手牌」的补偿发下去：其他有手牌的角色依次自己决定是否交一张 */
 function giftAfterHandEmptied(state: GameState, receiver: GeneralInstance): void {
     if (receiver.hand.length > 0) return
-    let given = 0
-    for (const g of state.generals) {
-        if (!g.alive || g === receiver || g.hand.length === 0) continue
-        const [c] = lowestCards(g, 1)
-        if (!c) continue
-        g.hand = g.hand.filter((x) => x.id !== c.id)
-        receiver.hand.push(c)
-        given += 1
+    const contributors = state.generals
+        .map((g, i) => ({ g, i }))
+        .filter(({ g }) => g.alive && g !== receiver && g.hand.length > 0)
+        .map(({ i }) => i)
+    if (contributors.length === 0) return
+    askXiangruGiftNext(state, receiver, contributors, 0, 0)
+}
+
+function askXiangruGiftNext(
+    state: GameState,
+    receiver: GeneralInstance,
+    contributors: number[],
+    pos: number,
+    given: number,
+): void {
+    while (pos < contributors.length) {
+        const giver = state.generals[contributors[pos]]
+        if (!giver?.alive || giver.hand.length === 0) { pos += 1; continue }
+        if (!receiver.alive) return
+        askPickCard(state, giver, `${XIANGRU}_gift`, '相濡',
+            `选择交给【${getGeneralName(receiver)}】一张手牌（可放弃）`, {
+                count: 1, mode: 'give',
+                candidateCardIds: giver.hand.map(c => c.id),
+                extra: {
+                    zhangjiao_shan_xiangru_giftReceiverIndex: indexOfGeneral(state, receiver),
+                    zhangjiao_shan_xiangru_giftContributors: contributors,
+                    zhangjiao_shan_xiangru_giftPos: pos,
+                    zhangjiao_shan_xiangru_giftGiven: given,
+                },
+            })
+        return
     }
     if (given > 0) addLog(state, `【${getGeneralName(receiver)}】因【相濡】失去所有手牌，其他角色共交给其${given}张牌`)
 }
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIANGRU}_gift`, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const receiver = state.generals[(ctx.zhangjiao_shan_xiangru_giftReceiverIndex as number) ?? -1]
+    const contributors = (ctx.zhangjiao_shan_xiangru_giftContributors as number[] | undefined) ?? []
+    const pos = (ctx.zhangjiao_shan_xiangru_giftPos as number | undefined) ?? 0
+    const given = (ctx.zhangjiao_shan_xiangru_giftGiven as number | undefined) ?? 0
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    state.pendingResponseQueue.shift()
+    if (!receiver?.alive) return
+    if (data.action !== 'decline' && ids.length > 0) {
+        const id = ids[0]
+        if (!general.hand.some(c => c.id === id)) return { error: '只能选择自己的手牌' }
+        const i = general.hand.findIndex(c => c.id === id)
+        const [card] = general.hand.splice(i, 1)
+        receiver.hand.push(card)
+        addLog(state, `【${getGeneralName(general)}】【相濡】交给【${getGeneralName(receiver)}】${card.name}`)
+        askXiangruGiftNext(state, receiver, contributors, pos + 1, given + 1)
+    } else {
+        askXiangruGiftNext(state, receiver, contributors, pos + 1, given)
+    }
+}) as ResponseHandler)
 
 /** 相濡：致命伤害的拦截（`registerDamageInterceptHook`） */
 export function maybeXiangruIntercept(
@@ -134,40 +176,92 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XIANGRU, ((state, gen
     const payer = state.generals[(ctx.xiangru_payerIndex as number) ?? -1]
     if (!target?.alive || !payer?.alive) return
 
+    const resumeBase = {
+        xiangru_targetIndex: ctx.xiangru_targetIndex,
+        xiangru_payerIndex: ctx.xiangru_payerIndex,
+        xiangru_attackerIndex: ctx.xiangru_attackerIndex,
+        xiangru_amount: ctx.xiangru_amount,
+        xiangru_opts: ctx.xiangru_opts,
+    }
     if (general.xiangruAwakened) {
-        const cost = lowestCards(payer, 2)
-        if (cost.length < 2) return
-        payer.hand = payer.hand.filter((c) => !cost.some((x) => x.id === c.id))
-        discardCardsOf(state, payer, cost)
-        if (ctx.xiangru_self) general.xiangruSelfTurn = state.turnSerial
-        else general.xiangruTurn = state.turnSerial
-        addLog(state, `【${getGeneralName(general)}】【相濡】令【${getGeneralName(payer)}】弃置两张牌，`
-            + `防止了【${getGeneralName(target)}】受到的致命伤害`)
-        giftAfterHandEmptied(state, payer)
+        // 觉醒后：弃哪两张由付款方自己选
+        if (payer.hand.length < 2) return
+        askPickCard(state, payer, `${XIANGRU}_pay`, '相濡',
+            `弃置两张手牌，防止【${getGeneralName(target)}】受到的致命伤害`, {
+                count: 2, mode: 'discard',
+                candidateCardIds: payer.hand.map(c => c.id),
+                extra: {
+                    ...resumeBase, mandatory: true, minCount: 2,
+                    zhangjiao_shan_xiangru_payKind: 'awakened', zhangjiao_shan_xiangru_ownerIndex: indexOfGeneral(state, general),
+                },
+            })
         return
     }
 
     // 未觉醒：本回合首次为交一张牌给伤害来源，此后改为弃两张
     const first = general.xiangruCountTurn !== state.turnSerial
-    general.xiangruCountTurn = state.turnSerial
+    const need = first ? 1 : 2
+    if (payer.hand.length < need) return
     const source = state.generals[(ctx.xiangru_attackerIndex as number) ?? -1] ?? null
-    if (first) {
-        const [c] = lowestCards(payer, 1)
-        if (c) {
-            payer.hand = payer.hand.filter((x) => x.id !== c.id)
-            const receiver = source ?? state.generals.find((g) => g.alive && g !== payer && g !== target)
-            receiver?.hand.push(c)
-            addLog(state, `【${getGeneralName(general)}】【相濡】令【${getGeneralName(payer)}】`
-                + `交给【${getGeneralName(receiver ?? payer)}】一张牌，防止了致命伤害`)
-        }
-    } else {
-        const cost = lowestCards(payer, 2)
-        if (cost.length < 2) return
-        payer.hand = payer.hand.filter((c) => !cost.some((x) => x.id === c.id))
-        discardCardsOf(state, payer, cost)
-        addLog(state, `【${getGeneralName(general)}】【相濡】令【${getGeneralName(payer)}】弃置两张牌，防止了致命伤害`)
-        giftAfterHandEmptied(state, payer)
+    const fallback = state.generals.find((g) => g.alive && g !== payer && g !== target) ?? payer
+    const receiverIdx = indexOfGeneral(state, source?.alive ? source : fallback)
+    askPickCard(state, payer, `${XIANGRU}_pay`, '相濡',
+        first
+            ? `选择交给【${getGeneralName(state.generals[receiverIdx] ?? payer)}】一张手牌，防止【${getGeneralName(target)}】受到的致命伤害`
+            : `弃置两张手牌，防止【${getGeneralName(target)}】受到的致命伤害`, {
+            count: need, mode: 'discard',
+            candidateCardIds: payer.hand.map(c => c.id),
+            extra: {
+                ...resumeBase, mandatory: true, minCount: need,
+                zhangjiao_shan_xiangru_payKind: first ? 'give' : 'discard',
+                zhangjiao_shan_xiangru_ownerIndex: indexOfGeneral(state, general),
+                zhangjiao_shan_xiangru_receiverIndex: receiverIdx,
+            },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIANGRU}_pay`, ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const kind = String(ctx.zhangjiao_shan_xiangru_payKind ?? '')
+    const need = kind === 'awakened' || kind === 'discard' ? 2 : 1
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (ids.length !== need) return { error: `请选择${need}张手牌` }
+    if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择自己的手牌' }
+    const target = state.generals[(ctx.xiangru_targetIndex as number) ?? -1]
+    const owner = state.generals[(ctx.zhangjiao_shan_xiangru_ownerIndex as number) ?? -1]
+    if (!target?.alive || !owner?.alive) { state.pendingResponseQueue.shift(); return }
+    state.pendingResponseQueue.shift()
+    const cards: any[] = []
+    for (const id of ids) {
+        const i = general.hand.findIndex(c => c.id === id)
+        if (i >= 0) cards.push(general.hand.splice(i, 1)[0])
     }
+    if (cards.length < need) return
+    if (kind === 'awakened') {
+        discardCardsOf(state, general, cards)
+        if (ctx.xiangru_targetIndex === ctx.xiangru_payerIndex) owner.xiangruSelfTurn = state.turnSerial
+        else owner.xiangruTurn = state.turnSerial
+        addLog(state, `【${getGeneralName(owner)}】【相濡】令【${getGeneralName(general)}】弃置两张牌，`
+            + `防止了【${getGeneralName(target)}】受到的致命伤害`)
+        giftAfterHandEmptied(state, general)
+        return
+    }
+    if (kind === 'give') {
+        owner.xiangruCountTurn = state.turnSerial
+        const receiver = state.generals[(ctx.zhangjiao_shan_xiangru_receiverIndex as number) ?? -1]
+        if (receiver?.alive && receiver !== general) {
+            receiver.hand.push(cards[0])
+            addLog(state, `【${getGeneralName(owner)}】【相濡】令【${getGeneralName(general)}】`
+                + `交给【${getGeneralName(receiver)}】一张牌，防止了致命伤害`)
+        } else {
+            discardCardsOf(state, general, cards)
+            addLog(state, `【${getGeneralName(owner)}】【相濡】令【${getGeneralName(general)}】弃置一张牌，防止了致命伤害`)
+        }
+        return
+    }
+    discardCardsOf(state, general, cards)
+    addLog(state, `【${getGeneralName(owner)}】【相濡】令【${getGeneralName(general)}】弃置两张牌，防止了致命伤害`)
+    giftAfterHandEmptied(state, general)
 }) as ResponseHandler)
 
 // ── 悟道 ────────────────────────────────────────────────────

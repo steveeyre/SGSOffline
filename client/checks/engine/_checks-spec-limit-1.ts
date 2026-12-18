@@ -1,7 +1,7 @@
 /**
  * 限次条款断言·第一批：动态上限/特殊写法里没有现成断言可引用的技能。
  *
- * 成略：文本「转换技，出牌阶段限一次」——转换技走 skillMaxUses 的动态上限（99），
+ * 成略：文本「转换技，出牌阶段限一次」——转换技走 skillMaxUses 的动态上限（null，无限），
  * 中央阶段护栏不接管，技能自己必须按阶段实例计数；同回合第二个出牌阶段要能再发。
  */
 import { BasicCardName, CardSuit, CardType, CardCategory, TurnPhase } from 'sgsoffline-shared'

@@ -114,4 +114,33 @@ for (const { table, handled, why } of EXEMPT) {
         `${table} 缺：${missing.join(', ')}；理由过短：${vague.join(', ')}`)
 }
 
+// SKILL_QICE_PICK（奇策 / 天妒 / 妙弦 / 并驱）的 UI 口径：
+// 11 种普通锦囊必须走悬浮牌面面板，不能再横排塞进工具行；中央横幅用「视为使用一张普通锦囊牌」。
+const qiceBlock = readFileSync(join(SRC, 'pages', 'game', 'dock', 'respond', 'respond-skill-qice-pick.tsx'), 'utf8')
+const qicePanel = readFileSync(join(SRC, 'pages', 'game', 'panels', 'qice-pick-panel.tsx'), 'utf8')
+const respondDesc = readFileSync(join(SRC, 'pages', 'game', 'respond-desc.ts'), 'utf8')
+const gameCss = readFileSync(join(SRC, 'pages', 'GamePage.css'), 'utf8')
+
+check('奇策/天妒选锦囊走悬浮牌面面板，不再把按钮塞进工具行',
+    qiceBlock.includes('QicePickPanel')
+    && !qiceBlock.includes('btn-skill')
+    && qiceBlock.includes("['iron_chain', '铁索连环']")
+    && qiceBlock.includes('isMiaoxian')
+    && qicePanel.includes('CardPickPanel')
+    && qicePanel.includes('cardImageOf'),
+    'respond-skill-qice-pick.tsx 必须返回 QicePickPanel，qice-pick-panel.tsx 必须复用 CardPickPanel')
+
+check('奇策/天妒中央文案为“视为使用一张普通锦囊牌”，不再叫“选择奇策锦囊”',
+    respondDesc.includes('：视为使用一张普通锦囊牌')
+    && respondDesc.includes('：声明一种普通锦囊牌')
+    && !respondDesc.includes('选择奇策锦囊'),
+    'respond-desc.ts 的 SKILL_QICE_PICK 仍含旧文案')
+
+check('奇策悬浮面板有牌面瓦片样式（108×152 + 悬停描金）',
+    gameCss.includes('.qice-option-face')
+    && gameCss.includes('width: 108px')
+    && gameCss.includes('height: 152px')
+    && gameCss.includes('.qice-option:hover .qice-option-face'),
+    'GamePage.css 缺少 .qice-option-face 样式段')
+
 finishChecks('响应类型账目检查')

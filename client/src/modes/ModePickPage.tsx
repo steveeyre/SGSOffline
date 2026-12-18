@@ -12,6 +12,7 @@ import { useGameStore } from '../store/gameStore'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from '../components/Tooltip'
 import { GeneralPicker } from '../components/GeneralPicker'
+import { KingdomSeal } from '../components/KingdomSeal'
 import { OddityPicker } from '../components/OddityPicker'
 import ExitHomeButton from '../components/ExitHomeButton'
 import { oddityCatalog } from '../engine/oddity'
@@ -214,6 +215,7 @@ export default function ModePickPage({
                                                     onMouseLeave={onLeave}
                                                 >
                                                     <div className="lpc-portrait">
+                                                        <KingdomSeal kingdom={g.kingdom} className="lpc-kingdom" />
                                                         {GENERAL_IMAGE[g.id]
                                                             ? <img src={GENERAL_IMAGE[g.id]} alt={g.name} className="lpc-portrait-img" loading="lazy" decoding="async"
                                                                 onError={(e) => { e.currentTarget.style.display = 'none' }} />

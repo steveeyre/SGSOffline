@@ -466,6 +466,7 @@ export function presetPriority(key: string): number {
         wusheng: 'slash',
         huomo_slash: 'slash',
         lihuo: 'slash',
+        slash_conduit: 'slash',
     }
     const name = alias[key] ?? key
     if (name.startsWith('skill:')) return BASE_SCORE.skill

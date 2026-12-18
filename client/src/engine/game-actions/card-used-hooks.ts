@@ -18,3 +18,52 @@ export function registerCardUsedHook(fn: CardUsedHook): void {
 export function runCardUsedHooks(state: GameState, user: GeneralInstance, card: Card): void {
     for (const fn of hooks) fn(state, user, card)
 }
+
+/** 「一张基本牌被打出」的通知（打出入口只有 general/card，没有 state） */
+export type CardPlayedHook = (general: GeneralInstance, card: Card) => void
+
+const playedHooks: CardPlayedHook[] = []
+
+export function registerCardPlayedHook(fn: CardPlayedHook): void {
+    if (!playedHooks.includes(fn)) playedHooks.push(fn)
+}
+
+export function runCardPlayedHooks(general: GeneralInstance, card: Card): void {
+    for (const fn of playedHooks) fn(general, card)
+}
+
+/** 「【杀】全部目标结算完毕」通知：不依赖 card.usedByIndex（虚拟【杀】可能没有） */
+export type SlashSettledHook = (state: GameState, card: Card) => void
+
+const slashSettledHooks: SlashSettledHook[] = []
+
+export function registerSlashSettledHook(fn: SlashSettledHook): void {
+    if (!slashSettledHooks.includes(fn)) slashSettledHooks.push(fn)
+}
+
+export function runSlashSettledHooks(state: GameState, card: Card): void {
+    for (const fn of slashSettledHooks) fn(state, card)
+}
+
+/** 「【杀】指定目标时」通知（整张【杀】的目标列表已确定、尚未进入逐目标结算） */
+export type SlashTargetsHook = (
+    state: GameState,
+    general: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+) => void
+
+const slashTargetsHooks: SlashTargetsHook[] = []
+
+export function registerSlashTargetsHook(fn: SlashTargetsHook): void {
+    if (!slashTargetsHooks.includes(fn)) slashTargetsHooks.push(fn)
+}
+
+export function runSlashTargetsHooks(
+    state: GameState,
+    general: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+): void {
+    for (const fn of slashTargetsHooks) fn(state, general, card, targets)
+}

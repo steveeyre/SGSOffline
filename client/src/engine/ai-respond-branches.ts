@@ -12,6 +12,8 @@
 import { aliveEnemies, equippedCards, getRolloutDepth, guanxingDrawValue, isDelayedTrickInJudgeZone, isEnemy, isPeach, isRedCard, isSlash, lowestValueCards, myGenerals, xiaofanResponseCandidates, xiaofanResponseWorth } from './ai-respond/deps'
 import { planGuanxing } from './ai-guanxing'
 import { keepValue } from './ai-keep-context'
+import { chainSplashValue } from './ai-forecast'
+import { damageSeverity, effectiveDamage } from './ai-damage'
 import { rememberDeckTop } from './ai-memory'
 import { EQUIP_SLOTS, firstFilledSlot, firstHandEquipCard, otherAliveIndex, pickHarvestCard, pickSlash, pickYijiReceiverByNeed, rankEnemies } from './ai-respond-helpers'
 import { respondChooseTarget, respondSkillPickCard } from './ai-respond-targets'
@@ -344,6 +346,16 @@ export function respondSkillInteractions(
                 const gainLimit = Math.min((ctx.zhugezhan_zuilun_gainCount as number) ?? 0, cards.length)
                 const ranked = [...cards].sort((a, b) => keepValue(b) - keepValue(a))
                 const gained = ranked.slice(0, gainLimit).map((c) => c.id)
+                payload.topCardIds = gained
+                payload.bottomCardIds = cards.filter((c) => !gained.includes(c.id)).map((c) => c.id)
+                break
+            }
+            if (ctx.mode === 'qianlong') {
+                // 潜龙：左栏为获得的牌（至多已损失体力值张），右栏为按顺序置于牌堆底
+                const qianlongLimit = Math.min(
+                    Math.max(0, (ctx.caomao_qianlong_max as number) ?? 0), cards.length)
+                const ranked = [...cards].sort((a, b) => keepValue(b) - keepValue(a))
+                const gained = ranked.slice(0, qianlongLimit).map((c) => c.id)
                 payload.topCardIds = gained
                 payload.bottomCardIds = cards.filter((c) => !gained.includes(c.id)).map((c) => c.id)
                 break
@@ -693,8 +705,18 @@ export function respondSkillInteractions(
                 .filter((c) => c.suit === shownSuit && !(holder && xiahuiLocksCard(holder, c)))
                 .sort((a, b) => keepValue(a) - keepValue(b))[0]
             if (!sameSuit) break
-            // 弃桃/闪去换1点伤害并不划算，除非能直接斩杀
-            if (keepValue(sameSuit) <= 70 || victim.hp <= 1) payload.cardId = sameSuit.id
+            // 对自己火攻且已横置：弃同花色牌点燃自己，火焰伤害会经铁索传给横置敌人
+            let selfChainWorth = false
+            if (ctx.victimIndex === targetIndex && holder && victim.chained) {
+                const fireDamage = effectiveDamage(victim, { amount: 1, nature: 'fire' })
+                if (victim.hp > fireDamage) {
+                    const splash = chainSplashValue(state, holder, targetIndex, fireDamage, 'fire')
+                    const selfCost = damageSeverity(victim, { state, source: holder, amount: 1, nature: 'fire' })
+                    selfChainWorth = splash > selfCost
+                }
+            }
+            // 弃桃/闪去换1点伤害并不划算，除非能直接斩杀或自绑传导划算
+            if (keepValue(sameSuit) <= 70 || victim.hp <= 1 || selfChainWorth) payload.cardId = sameSuit.id
             break
         }
         case ResponseType.EQUIP_DOUBLE_SWORDS_CHOICE: {

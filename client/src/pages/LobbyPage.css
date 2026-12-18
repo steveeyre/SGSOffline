@@ -28,6 +28,24 @@
         linear-gradient(180deg, var(--paper-150) 0%, var(--paper-200) 48%, var(--paper-300) 100%);
 }
 
+/* 卷底山水：Noname 的兰亭集序背景（public/image/noname/background/lanting_bg.jpg），
+   只铺在页脚一带、向上渐隐进纸面，给下半屏留一点远景；单文件版缺图时这层自然为空 */
+.lobby-bg::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46vh;
+    min-height: 280px;
+    background: url('/image/noname/background/lanting_bg.jpg') center 72% / cover no-repeat;
+    opacity: 0.36;
+    filter: saturate(0.7) contrast(0.92);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 45%, var(--ink-950) 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 45%, var(--ink-950) 100%);
+    pointer-events: none;
+}
+
 .lobby-bg::after {
     content: '';
     position: absolute;
@@ -71,6 +89,18 @@
     font-size: var(--text-46);
     letter-spacing: 0.16em;
     margin: 0;
+}
+
+/* 标题下的一道干笔横扫（assets: public/image/ui/ink-brush.png，单文件版缺图时整条不显示） */
+.lobby-page .page-title::after {
+    content: '';
+    display: block;
+    width: 172px;
+    height: 14px;
+    margin-top: 2px;
+    background: url('/image/ui/ink-brush.png') left center / 100% 100% no-repeat;
+    opacity: 0.55;
+    pointer-events: none;
 }
 
 .lobby-subtitle {
@@ -173,7 +203,7 @@
     color: var(--ink-500);
 }
 
-/* ── 次级入口：深色承托，与主 CTA 区分 ── */
+/* ── 次级入口：墨漆描金签（径向暖光 + 三段墨色 + 内金线），与全站 .btn 默认材质同源 ── */
 .lobby-aside-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -188,18 +218,29 @@
     border: 1px solid var(--line-900);
     border-radius: var(--radius-2);
     background:
-        linear-gradient(180deg, rgba(255, 240, 210, 0.10) 0%, rgba(255, 240, 210, 0) 46%),
-        linear-gradient(180deg, rgba(48, 41, 32, 0.94) 0%, rgba(24, 20, 15, 0.96) 100%);
+        url('/image/ui/seal-mottle.jpg') center / 160px repeat,
+        radial-gradient(120% 90% at 50% 0%, rgba(255, 226, 170, 0.14) 0%, transparent 58%),
+        linear-gradient(180deg, rgba(84, 68, 46, 0.94) 0%, rgba(48, 41, 32, 0.96) 46%, rgba(22, 18, 13, 0.98) 100%);
+    background-blend-mode: soft-light, normal, normal;
     color: var(--paper-100);
     text-align: left;
     cursor: pointer;
-    box-shadow: var(--e1);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 236, 200, 0.24),
+        inset 0 0 0 1px rgba(201, 162, 83, 0.3),
+        0 1px 3px rgba(20, 14, 8, 0.32),
+        var(--e1);
     transition: transform var(--t1) var(--ease-spring), box-shadow var(--t2) var(--ease-spring);
 }
 
 .lobby-aside:hover {
     transform: translateY(-1px);
-    box-shadow: var(--e2);
+    border-color: var(--gold-600);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 240, 210, 0.32),
+        inset 0 0 0 1px rgba(232, 192, 90, 0.44),
+        0 2px 8px rgba(20, 14, 8, 0.34),
+        var(--e2);
 }
 
 .lobby-aside-name {
@@ -248,9 +289,18 @@
 }
 
 .lobby-pill.is-active {
-    background: var(--scrim-800);
+    background:
+        url('/image/ui/seal-mottle.jpg') center / 110px repeat,
+        radial-gradient(120% 90% at 50% 0%, rgba(255, 226, 170, 0.2) 0%, transparent 60%),
+        linear-gradient(180deg, var(--ink-700) 0%, var(--ink-800) 55%, var(--ink-900) 100%);
+    background-blend-mode: soft-light, normal, normal;
     border-color: var(--gold-400);
     color: var(--paper-50);
+    text-shadow: 0 1px 1px rgba(8, 5, 2, 0.55);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 236, 200, 0.26),
+        inset 0 0 0 1px rgba(201, 162, 83, 0.36),
+        0 1px 3px rgba(40, 28, 14, 0.3);
 }
 
 .lobby-seed {
@@ -291,13 +341,18 @@
     border: 1px solid var(--vermilion-700);
     border-radius: var(--radius-1);
     background:
-        linear-gradient(180deg, rgba(255, 210, 190, 0.30) 0%, rgba(255, 210, 190, 0) 52%),
-        linear-gradient(180deg, var(--vermilion-500) 0%, var(--vermilion-600) 62%, var(--vermilion-700) 100%);
+        url('/image/ui/seal-mottle.jpg') center / 180px repeat,
+        radial-gradient(130% 110% at 30% 6%, rgba(255, 214, 186, 0.36) 0%, rgba(255, 214, 186, 0) 52%),
+        radial-gradient(90% 80% at 78% 102%, rgba(52, 12, 8, 0.55) 0%, transparent 62%),
+        linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 34%, var(--vermilion-600) 70%, var(--vermilion-700) 100%);
+    background-blend-mode: overlay, normal, normal, normal;
     color: var(--paper-50);
     cursor: pointer;
     box-shadow:
-        inset 0 1px 0 rgba(255, 216, 196, 0.42),
-        0 6px 18px rgba(125, 35, 24, 0.30);
+        inset 0 1px 0 rgba(255, 226, 206, 0.5),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.5),
+        inset 0 -4px 10px rgba(58, 12, 8, 0.4),
+        0 6px 18px rgba(125, 35, 24, 0.32);
     transition: transform var(--t1) var(--ease-spring), box-shadow var(--t2) var(--ease-spring);
 }
 
@@ -319,8 +374,11 @@
 .lobby-start:hover {
     transform: translateY(-1px);
     box-shadow:
-        inset 0 1px 0 rgba(255, 220, 200, 0.5),
-        0 10px 26px rgba(125, 35, 24, 0.34);
+        inset 0 1px 0 rgba(255, 232, 214, 0.56),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.64),
+        inset 0 -4px 10px rgba(58, 12, 8, 0.38),
+        0 10px 26px rgba(125, 35, 24, 0.36),
+        0 0 18px rgba(232, 160, 60, 0.3);
 }
 
 .lobby-start:active { transform: translateY(1px); }
@@ -504,10 +562,18 @@
     transition: transform var(--t2) var(--ease-spring);
 }
 
+/* 开：朱砂印泥渐层（上缘受光 + 下缘沉积），与朱砂主按钮同一块料 */
 .toggle-switch.on {
-    background: var(--vermilion-600);
+    background:
+        url('/image/ui/seal-mottle.jpg') center / 60px repeat,
+        linear-gradient(180deg, rgba(255, 214, 186, 0.4) 0%, rgba(255, 214, 186, 0) 52%),
+        linear-gradient(180deg, var(--vermilion-500) 0%, var(--vermilion-600) 55%, var(--vermilion-700) 100%);
+    background-blend-mode: overlay, normal, normal;
     border-color: var(--vermilion-700);
-    box-shadow: inset 0 2px 4px rgba(60, 10, 4, 0.35), 0 0 10px rgba(168, 40, 28, 0.30);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 206, 0.42),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.35),
+        0 0 10px rgba(168, 40, 28, 0.3);
 }
 
 .toggle-switch.on .toggle-thumb { transform: translateX(22px); }

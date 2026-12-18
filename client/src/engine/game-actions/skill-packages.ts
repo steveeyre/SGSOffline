@@ -76,6 +76,9 @@ import { initXunLuZuSkills } from './zu-xun-lu-skills'
 import { initZhugeMiscSkills } from './zu-zhuge-misc-skills'
 import { initLvdaiZhugeshanSkills } from './lvdai-zhugeshan-skills'
 import { initBatch37Skills } from './zaozhi-skills'
+import { initLiaohuaSkills } from './liaohua-skills'
+import { initLechenZhanghuSkills } from './lechen-zhanghu-skills'
+import { initTaishiciSpSkills } from './taishici-sp-skills'
 
 
 /** 各包需要的引擎回调并集：每个 init 只取自己那几个键，其余键会被忽略 */
@@ -137,6 +140,9 @@ export type SkillPackageDeps =
     & Parameters<typeof initZhugeMiscSkills>[0]
     & Parameters<typeof initLvdaiZhugeshanSkills>[0]
     & Parameters<typeof initBatch37Skills>[0]
+    & Parameters<typeof initLiaohuaSkills>[0]
+    & Parameters<typeof initLechenZhanghuSkills>[0]
+    & Parameters<typeof initTaishiciSpSkills>[0]
 
 export function registerSkillPackages(deps: SkillPackageDeps): void {
     initWenqinSkills(deps)
@@ -202,6 +208,9 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initZhugeMiscSkills(deps)
     initLvdaiZhugeshanSkills(deps)
     initBatch37Skills(deps)
+    initLiaohuaSkills(deps)
+    initLechenZhanghuSkills(deps)
+    initTaishiciSpSkills(deps)
 }
 
 

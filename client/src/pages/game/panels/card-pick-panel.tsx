@@ -32,24 +32,30 @@ export function CardPickPanel({ title, hint, children }: {
     )
 }
 
-/** 面板里的一张明置牌：点牌面即选中，下方小字标明部位（手牌 / 武器 / 判定区……） */
-export function CardPickFace({ card, tag, selected = false, onClick, onTooltipEnter, onTooltipMove, onTooltipLeave }: {
+/** 面板里的一张明置牌：点牌面即选中，下方小字标明部位（手牌 / 武器 / 判定区……）；disabled 时压暗且不响应点击 */
+export function CardPickFace({ card, tag, selected = false, disabled = false, onClick, onTooltipEnter, onTooltipMove, onTooltipLeave }: {
     card: Card
     tag?: string
     selected?: boolean
+    /** 不可选（同花色已被占 / 已达选取上限）：压暗、不响应点击与回车 */
+    disabled?: boolean
     onClick: () => void
     onTooltipEnter?: (e: React.MouseEvent) => void
     onTooltipMove?: (e: React.MouseEvent) => void
     onTooltipLeave?: () => void
 }) {
+    const activate = () => { if (!disabled) onClick() }
     return (
-        <div className={`cardpick-item ${selected ? 'selected' : ''}`} role="button" tabIndex={0}
+        <div className={`cardpick-item ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}`} role="button"
+            tabIndex={disabled ? -1 : 0}
             aria-pressed={selected}
-            onClick={onClick}
+            aria-disabled={disabled || undefined}
+            onClick={activate}
             onKeyDown={(e) => {
+                if (disabled) return
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
-                    onClick()
+                    activate()
                 }
             }}>
             <PlayingCard card={card} selected={selected}
@@ -57,6 +63,36 @@ export function CardPickFace({ card, tag, selected = false, onClick, onTooltipEn
                 onTooltipMove={onTooltipMove}
                 onTooltipLeave={onTooltipLeave}
             />
+            {tag && <span className="cardpick-tag">{tag}</span>}
+        </div>
+    )
+}
+
+/** 面板里一张背面朝上的暗牌（分敌：展示手牌但看不到牌面）：牌背可点，可多选 */
+export function CardPickHiddenFace({ no, tag, selected = false, disabled = false, onClick }: {
+    /** 序号（第几张，从 1 起） */
+    no: number
+    tag?: string
+    selected?: boolean
+    disabled?: boolean
+    onClick: () => void
+}) {
+    const activate = () => { if (!disabled) onClick() }
+    return (
+        <div className={`cardpick-item ${selected ? 'selected' : ''} ${disabled ? 'disabled' : ''}`} role="button"
+            tabIndex={disabled ? -1 : 0}
+            aria-pressed={selected}
+            aria-label={`第 ${no} 张${selected ? '（已选）' : ''}`}
+            aria-disabled={disabled || undefined}
+            onClick={activate}
+            onKeyDown={(e) => {
+                if (disabled) return
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    activate()
+                }
+            }}>
+            <span className="cardpick-back cardpick-back-single" aria-hidden="true" />
             {tag && <span className="cardpick-tag">{tag}</span>}
         </div>
     )

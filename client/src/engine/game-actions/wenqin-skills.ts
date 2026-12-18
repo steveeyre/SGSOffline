@@ -5,7 +5,7 @@
  *   你获得【偕举】，然后执行一个额外的回合（借放权的额外回合机制）。
  *
  * 偕举：出牌阶段限一次，选择任意名本回合成为过牌的目标的角色，这些角色依次视为使用一张【杀】。
- *   视为使用【杀】需要目标，这里由引擎代选：各自攻击范围内体力最低的其他角色。
+ *   每张【杀】的目标由该角色自己选择（攻击范围内的其他存活角色，询问走 SKILL_CHOOSE_TARGET）。
  *
  * 依赖方向：useVirtualSlash 由 index.ts 注入；本文件只 import base / game-state，不拉 pindian / responses。
  */
@@ -15,6 +15,7 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
+import { askChooseTarget } from './damage'
 import { targetedThisTurn } from './target-registry'
 
 export interface WenqinDeps {
@@ -77,16 +78,54 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wenqin_xieju', ((state,
     const picks = ((data.targetIndices as number[] | undefined) ?? [])
         .filter((i, k, arr) => arr.indexOf(i) === k && allowed.includes(i))
     if (picks.length === 0 || !deps) return
-    for (const idx of picks) {
-        const user = state.generals[idx]
-        if (!user?.alive) continue
-        const foe = state.generals
+    askXiejuSlashTarget(state, indexOfGeneral(state, general), picks, 0)
+}) as ResponseHandler)
+
+function askXiejuSlashTarget(
+    state: GameState,
+    ownerIdx: number,
+    users: number[],
+    pos: number,
+): void {
+    let at = pos
+    while (at < users.length) {
+        const user = state.generals[users[at]]
+        if (!user?.alive) {
+            at++
+            continue
+        }
+        const candidates = state.generals
             .map((g, i) => ({ g, i }))
-            .filter(({ g, i }) => g.alive && i !== idx
+            .filter(({ g, i }) => g.alive && i !== users[at]
                 && getAttackRange(user, g, state.generals).inRange)
-            .sort((a, b) => a.g.hp - b.g.hp)[0]
-        if (!foe) continue
-        addLog(state, `【${getGeneralName(general)}】【偕举】令【${getGeneralName(user)}】视为对【${getGeneralName(foe.g)}】使用一张【杀】`)
-        deps.useVirtualSlash(state, user, foe.i, { label: '【偕举】' })
+            .map(({ i }) => i)
+        if (candidates.length === 0) {
+            at++
+            continue
+        }
+        askChooseTarget(state, user, 'wenqin_xieju_slash', '偕举',
+            `选择【${getGeneralName(user)}】视为使用的【杀】的目标`, candidates, {
+                xiejuUsers: users,
+                xiejuPos: at,
+                xiejuOwnerIndex: ownerIdx,
+            })
+        return
     }
+}
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wenqin_xieju_slash', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const idx = data.targetIndex as number | undefined
+    if (idx === undefined || !allowed.includes(idx)) return { error: '请选择一名合法目标' }
+    state.pendingResponseQueue.shift()
+    const users = (ctx.xiejuUsers as number[] | undefined) ?? []
+    const pos = Number(ctx.xiejuPos ?? 0)
+    const owner = state.generals[Number(ctx.xiejuOwnerIndex)]
+    const target = state.generals[idx]
+    if (deps && general.alive && target?.alive) {
+        addLog(state, `【${getGeneralName(owner ?? general)}】【偕举】令【${getGeneralName(general)}】视为对【${getGeneralName(target)}】使用一张【杀】`)
+        deps.useVirtualSlash(state, general, idx, { label: '【偕举】' })
+    }
+    askXiejuSlashTarget(state, Number(ctx.xiejuOwnerIndex), users, pos + 1)
 }) as ResponseHandler)

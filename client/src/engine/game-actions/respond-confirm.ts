@@ -26,6 +26,8 @@ import { respondXuanbeiPick } from './respond-simple'
 import { executeDeferredMantian } from './dongzhao-skills'
 import { restoreOriginalCard } from './responses/shared'
 import { noteRecoverUseTracked } from './card-use-tracker'
+import { startDouzhenDuel } from './liyixiejing-skills'
+import { continueKaijiAfterDiscard } from './wang-yang-zu-skills'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 
@@ -148,6 +150,9 @@ export function handleConfirmDecline(
             if (discarder && discarder.alive && discarder.hand.length <= getHandLimit(discarder)) {
                 finishDiscardPhaseTail(state)
             }
+        } else if (state.turnPhase === TurnPhase.TURN_START) {
+            // 准备阶段（如英魂弃牌）触发的屯田：放弃判定也要继续准备阶段
+            continueFromPrepPhase(state)
         }
         return
     }
@@ -488,14 +493,18 @@ export function respondTrickTargetCardPick(
         return slotOrder.some((s) => s === a && !!pickTarget.equip[s]
             && !(s === 'armor' && armorCancel) && !xiahuiBlocksPick(pickTarget.equip[s]))
     }
-    const action = actionHasCards(rawAction)
-        ? rawAction as string
-        : handPickable.length > 0 ? 'hand'
-            : autoSlot ?? (pickTarget.judgeZone.length > 0 ? 'judge' : '')
-    const hasAnyCard = handPickable.length > 0
-        || Object.entries(pickTarget.equip).some(([slot, card]) => !!card
-            && !(slot === 'armor' && armorCancel) && !xiahuiBlocksPick(card))
-        || pickTarget.judgeZone.length > 0
+    const action = ctx.onlyHand === true
+        ? (handPickable.length > 0 ? 'hand' : '')
+        : actionHasCards(rawAction)
+            ? rawAction as string
+            : handPickable.length > 0 ? 'hand'
+                : autoSlot ?? (pickTarget.judgeZone.length > 0 ? 'judge' : '')
+    const hasAnyCard = ctx.onlyHand === true
+        ? handPickable.length > 0
+        : handPickable.length > 0
+            || Object.entries(pickTarget.equip).some(([slot, card]) => !!card
+                && !(slot === 'armor' && armorCancel) && !xiahuiBlocksPick(card))
+            || pickTarget.judgeZone.length > 0
     if (!hasAnyCard) {
         state.pendingResponseQueue.shift()
         return
@@ -582,6 +591,19 @@ export function respondTrickTargetCardPick(
     }
 
     state.pendingResponseQueue.shift()
+
+    // 斗阵（李异谢旌）：阳面获得区域牌后继续结算【决斗】
+    if (ctx.skillId === 'liyixiejing_douzhen') {
+        const targetIdx = ctx.targetIndex
+        if (targetIdx !== undefined) startDouzhenDuel(state, targetGeneral, targetIdx)
+        return
+    }
+
+    // 开济（族王昶）：被选角色弃置王昶的手牌后，询问王昶是否使用之
+    if (ctx.skillId === 'wangchang_zu_kaiji') {
+        if (pickedCard && pickTarget?.alive) continueKaijiAfterDiscard(state, pickTarget, pickedCard)
+        return
+    }
 
     // 营图（陈珪）：获得牌后，交给其另一侧相邻角色一张牌
     if (ctx.skillId === 'chengui_yingtu' && pickedCard) {

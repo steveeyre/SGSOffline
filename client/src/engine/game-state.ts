@@ -310,6 +310,12 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
             if (self.hand.length < 2) return null
             return { cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id) }
         }
+        case 'guojia_mou_tiandu': {
+            // 天妒：阳面确认前先点好要弃的两张手牌（确认即弃牌进锦囊面板）；
+            // 阴面确认即判定，不需要预选。清单里的通用「1 张牌」口径对阳面是错的
+            if (self.tianduYang === false || self.hand.length < 2) return null
+            return { cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id) }
+        }
         case 'zhoufei_kongsheng': {
             if (self.hand.length === 0) return null
             return {
@@ -448,6 +454,8 @@ export function toClientView(
                 ? (g.chunlaoWineCount ?? 0) : 0,
             // 珠（李肃）：标记数
             pearlMarks: g.pearlMarks,
+            // 毒（加强版牌堆）：标记数
+            poisonMarks: g.poisonMarks,
             // 忍（神司马懿）：标记数（极略消耗 / 拜印觉醒都用它）
             renjieMarks: g.renjieMarks,
             // 雄乱（张绣）：判定区已废除

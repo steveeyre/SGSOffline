@@ -9,8 +9,8 @@ import { BasicCardName, CardCategory, CardSuit, EquipmentCardName, EquipSlot, Tu
 import { BRAWL_POOL_IDS } from '../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { maybeGuanhaiYouqueHit, youqueAvailable } from '../../src/engine/game-actions/guanhai-skills'
-import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
-import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
+import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 
 console.log('[管亥：卸尾 / 诱阙]')
 {
@@ -72,6 +72,10 @@ console.log('[管亥：卸尾 / 诱阙]')
     const yq = handleUseSkill(s2, HUMAN_PLAYER_ID, { skillId: 'guanhai_youque' } as any)
     check('诱阙：进入选目标', !yq && !!findPending(s2, 'guanhai_youque_target'), yq)
     handleRespond(s2, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+    const yqPick = findPending(s2, 'guanhai_youque_pick')
+    check('诱阙：对方拼点的牌由对方自己选（不是引擎代选）',
+        !!yqPick && ((yqPick.context as any).candidateCardIds ?? []).includes('fh2'), queue(s2))
+    handleRespond(s2, AI_PLAYER_ID, { cardIds: ['fh2'] } as any)
     check('诱阙：用掉点数最小的“饵”', (gh2.erCards ?? []).length === 1, (gh2.erCards ?? []).length)
     check('诱阙：对方被弃掉点数更大的手牌',
         foe.hand.every(c => (c.value ?? 0) <= 3) || foe.hand.length === 0,

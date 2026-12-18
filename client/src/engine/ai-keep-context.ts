@@ -49,7 +49,7 @@ import { analyzeStrategy } from './ai-strategy'
 import { chainSplashValue, dodgeHoldValue, delayedSuccessChance, evaluateAoe, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView } from './ai-forecast'
 import { damageAppetite, damageSeverity } from './ai-damage'
 import { planGuanxing } from './ai-guanxing'
-import { duplicateEquipPenalty, duplicateKeepDelta, keepBaseOf, keepTieBreak, skillKeepDelta, situationalKeepDelta } from './ai-keep'
+import { duplicateEquipPenalty, duplicateKeepDelta, isAttributeSlash, keepBaseOf, keepTieBreak, skillKeepDelta, situationalKeepDelta } from './ai-keep'
 import { macroBudget, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, macroOf, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, opponentWeights, combineBranches, responseBeliefKind, ismctsBudget, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
 import { ismcts, type IsmctsResult } from './ai-ismcts'
 import { leafScore, valueOf } from './ai-value'
@@ -206,7 +206,15 @@ export function applyKeepContext(
         if (pressured) v += 10
         else if (quiet && self.hp >= 3) v -= 14
     } else if (isSlash(card)) {
-        if (ctx.killWindow) v += 23
+        if (ctx.killWindow) {
+            // 一回合只能出一张杀（除非连弩）：斩杀窗口的加成按手里杀数摊薄，
+            // 否则第二张普通杀也会压过残血时的闪，弃牌阶段反而把闪丢掉。
+            const slashCount = self.hand.filter(isSlash).length
+            v += Math.round(23 / Math.max(1, slashCount))
+        }
+        // 自己穿【藤甲】时，属性杀留在手里可能被【顺手牵羊】顺走反破自己的藤甲：
+        // 弃牌阶段优先弃属性杀、留普通杀，避免给对手递刀。
+        if (self.equip?.armor?.name === EquipmentCardName.VINE && isAttributeSlash(card)) v -= 14
     } else if (card.name === BasicCardName.WINE) {
         // 酒既能配合斩杀，也能在自己濒死时当桃
         if (ctx.killWindow) v += 18

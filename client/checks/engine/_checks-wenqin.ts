@@ -91,9 +91,15 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 9) =>
     check('偕举：选择本回合成为过牌目标的角色', !!ask, queue(s))
     if (ask) {
         handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0, 1] } as any)
-        // 两次【杀】各自询问闪
-        for (let i = 0; i < 6 && s.pendingResponseQueue.length > 0; i++) {
-            handleRespond(s, AI_PLAYER_ID, { action: 'decline' } as any)
+        // 每名角色先自己选这张【杀】的目标，再各自询问闪
+        for (let i = 0; i < 10 && s.pendingResponseQueue.length > 0; i++) {
+            const head = s.pendingResponseQueue[0] as any
+            if (head?.context?.skillId === 'wenqin_xieju_slash') {
+                const userIdx = head.targetGeneralIndex
+                handleRespond(s, AI_PLAYER_ID, { targetIndex: userIdx === 0 ? 1 : 2 } as any)
+            } else {
+                handleRespond(s, AI_PLAYER_ID, { action: 'decline' } as any)
+            }
         }
         check('偕举：曹操对郭嘉视为使用【杀】', s.generals[1].hp === 1, s.generals[1].hp)
         check('偕举：郭嘉对甄姬视为使用【杀】', s.generals[2].hp === 2, s.generals[2].hp)

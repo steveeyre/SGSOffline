@@ -252,23 +252,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUIMENG, ((state, general, p
     addLog(state, `【${getGeneralName(general)}】【会盟】明置${cardFullName(picked)}`)
     const user = state.generals[(ctx.huimengUserIndex as number | undefined) ?? -1]
     if (!user) return
-    // 使用者是电脑（local-match 的 AI_PLAYER_ID = 'ai'）：引擎代选一张花色与袁绍
-    // 明置牌都不同的牌，做不到就不明置
-    if (user.playerId === 'ai') {
-        const selfSuit = picked.suit
-        const safe = user.hand.find(c => c.suit !== selfSuit)
-        if (!safe) {
-            addLog(state, `【${getGeneralName(user)}】没有不同花色的牌可明置`)
-            general.huimengUserReveal = []
-            resumeHuimengUse(state, general, ctx)
-            return
-        }
-        general.huimengUserReveal = [safe.id]
-        revealCards(user, [safe])
-        addLog(state, `【${getGeneralName(user)}】同时明置${cardFullName(safe)}`)
-        finishHuimengReveal(state, general, ctx)
-        return
-    }
+    // 无论玩家还是电脑，都走同一套选牌询问，由使用者自己决定明置哪张（或不明置）
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: indexOfGeneral(state, user),

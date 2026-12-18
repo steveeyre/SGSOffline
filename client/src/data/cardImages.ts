@@ -24,6 +24,8 @@ export const CARD_IMAGE: Record<string, string> = {
     dodge: `${FULL}/shan.jpg`,
     peach: `${FULL}/tao.jpg`,
     wine: `${FULL}/jiu.jpg`,
+    // 毒（用间篇）：全彩版没有，沿用仓库里已有的用间篇素材
+    poison: '/image/card/yj_poison.jpg',
 
     // ── 锦囊牌 ──
     draw_two: `${FULL}/wuzhongshengyou.jpg`,
@@ -92,6 +94,7 @@ export const CARD_MEDIA_ID: Record<string, string> = {
     dodge: 'jink',
     peach: 'peach',
     wine: 'analeptic',
+    poison: 'yj_poison',
 
     draw_two: 'ex_nihilo',
     dismantle: 'dismantlement',

@@ -4,18 +4,18 @@
  * 岸然：出牌阶段开始时、或受到伤害后可以发动。第 n 次发动 X = n（至多 4）：
  *   ①自己摸 X 张；②令至多 X 名角色各摸一张。以「岸然」摸到的牌打上 anranBlockTurn，
  *   本回合内不能使用（「使用的下一张牌不能为岸然牌」按「本回合不能用这几张」落地）。
- *   选项②的「至多 X 名角色」由引擎代选（友方优先、手牌少优先），不再逐人询问。
+ *   选项②的「至多 X 名角色」由发动者自己选（`SKILL_CHOOSE_TARGET` 多选，至多 X 名）。
  * 告变：锁定技，其他角色的回合结束时，若本回合仅有一名角色受到过伤害，
- *   该角色选择：使用本回合进入弃牌堆的一张【杀】（引擎代选攻击范围内的敌人），
+ *   该角色选择：使用本回合进入弃牌堆的一张【杀】（目标由该角色自己选），
  *   或失去 1 点体力。
  * 中流：宗族技，锁定技。使用手牌后，若这张牌不是同族角色给你的（按「自己手牌」简化判定），
  *   你武将牌上的技能视为未发动过——清空本回合的技能发动记录与岸然的阶段键。
  */
 import { BasicCardName, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
-import { addLog } from '../game-state'
+import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { drawForGeneral, loseHp } from './damage'
+import { askChooseTarget, drawForGeneral, loseHp } from './damage'
 import { clanSkillIdOf, hasSkill, indexOfGeneral, sameClan } from './base'
 
 export interface WangchenZuSkillDeps {
@@ -125,27 +125,45 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangchen_zu_anran', 
             markAnran(state, general, drawn)
             addLog(state, `【${getGeneralName(general)}】【岸然】摸${drawn.length}张牌`)
         } else {
-            // 引擎代选：友方优先、手牌少优先，至多 X 名
-            const picks = state.generals
+            // 由发动者自己选至多 X 名角色（多选面板）
+            const candidates = state.generals
                 .map((g, i) => ({ g, i }))
                 .filter(({ g }) => g.alive)
-                .sort((a, b) => {
-                    const fa = a.g.faction === general.faction ? 0 : 1
-                    const fb = b.g.faction === general.faction ? 0 : 1
-                    return fa - fb || a.g.hand.length - b.g.hand.length || a.i - b.i
+                .map(({ i }) => i)
+            askChooseTarget(state, general, 'wangchen_zu_anran_target', '岸然',
+                `选择至多${x}名角色各摸一张牌`, candidates, {
+                    multi: true,
+                    maxPicks: Math.min(x, candidates.length),
+                    mandatory: true,
+                    wangchen_zu_anran_kind: kind,
                 })
-                .slice(0, x)
-            let total = 0
-            for (const { g } of picks) {
-                const drawn = drawForGeneral(state, g, 1)
-                g.hand.push(...drawn)
-                markAnran(state, g, drawn)
-                total += drawn.length
-            }
-            addLog(state, `【${getGeneralName(general)}】【岸然】令${picks.length}名角色各摸一张（共${total}张）`)
+            return
         }
     }
     if (kind === 'start') deps.resumeActionPhase(state, general)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangchen_zu_anran_target', ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const maxPicks = Math.max(1, Number(ctx.maxPicks ?? 1))
+    const picks = [...new Set(((data.targetIndices as number[] | undefined)
+        ?? (data.targetIndex !== undefined ? [data.targetIndex as number] : [])))]
+        .filter(i => allowed.includes(i))
+    if (picks.length === 0) return { error: '请至少选择一名角色' }
+    if (picks.length > maxPicks) return { error: `至多选择${maxPicks}名角色` }
+    state.pendingResponseQueue.shift()
+    let total = 0
+    for (const idx of picks) {
+        const g = state.generals[idx]
+        if (!g?.alive) continue
+        const drawn = drawForGeneral(state, g, 1)
+        g.hand.push(...drawn)
+        markAnran(state, g, drawn)
+        total += drawn.length
+    }
+    addLog(state, `【${getGeneralName(general)}】【岸然】令${picks.length}名角色各摸一张（共${total}张）`)
+    if (String(ctx.wangchen_zu_anran_kind ?? 'start') === 'start') deps.resumeActionPhase(state, general)
 }) as ResponseHandler)
 
 /** 告变：其他角色的回合结束时（由 turn-finish 调用） */
@@ -185,29 +203,57 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangchen_zu_gaobian'
     if (action === 'gaobian_slash') {
         const slashId = ctx.gaobianSlashId as string | undefined
         const slash = state.discard.find(c => c.id === slashId)
-        // 目标：攻击范围内的一名敌人，没有则任意其他存活角色
-        const enemies = state.generals
-            .map((g, i) => ({ g, i }))
-            .filter(({ g }) => g.alive && g !== general)
-        const pick = enemies.sort((a, b) => {
-            const fa = a.g.faction === general.faction ? 1 : 0
-            const fb = b.g.faction === general.faction ? 1 : 0
-            return fa - fb || a.g.hp - b.g.hp
-        })[0]
-        if (!slash || !pick) {
+        if (!slash) {
             loseHp(state, general, 1)
             return
         }
-        const outcome = deps.useVirtualSlash(state, general, pick.i, { label: '告变' })
-        if (outcome && 'error' in outcome) {
-            addLog(state, `【告变】使用【杀】未成立：${outcome.error}`)
-        } else {
-            addLog(state, `【告变】${getGeneralName(general)}使用本回合进入弃牌堆的【杀】`)
+        // 目标由该角色自己选（攻击范围内的其他存活角色；没有合法目标时改为失去体力）
+        const candidates = state.generals
+            .map((g, i) => ({ g, i }))
+            .filter(({ g, i }) => g.alive && i !== indexOfGeneral(state, general)
+                && getAttackRange(general, g, state.generals).inRange)
+            .map(({ i }) => i)
+        if (candidates.length === 0) {
+            loseHp(state, general, 1)
+            return
         }
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_CHOOSE_TARGET,
+            targetGeneralIndex: indexOfGeneral(state, general),
+            context: {
+                skillId: 'wangchen_zu_gaobian_target',
+                skillName: '告变',
+                description: '选择本回合进入弃牌堆的【杀】的目标',
+                candidateIndices: candidates,
+                mandatory: true,
+                gaobianSlashId: slashId,
+            },
+        })
         return
     }
     loseHp(state, general, 1)
     addLog(state, `【告变】${getGeneralName(general)}失去1点体力`)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangchen_zu_gaobian_target', ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const idx = data.targetIndex as number | undefined
+    if (idx === undefined || !allowed.includes(idx)) return { error: '请选择一名合法目标' }
+    const slashId = ctx.gaobianSlashId as string | undefined
+    const slash = state.discard.find(c => c.id === slashId)
+    if (!slash) {
+        state.pendingResponseQueue.shift()
+        loseHp(state, general, 1)
+        return
+    }
+    state.pendingResponseQueue.shift()
+    const outcome = deps.useVirtualSlash(state, general, idx, { label: '告变', cardName: BasicCardName.ATTACK })
+    if (outcome && 'error' in outcome) {
+        addLog(state, `【告变】使用【杀】未成立：${outcome.error}`)
+    } else {
+        addLog(state, `【告变】${getGeneralName(general)}使用本回合进入弃牌堆的【杀】`)
+    }
 }) as ResponseHandler)
 
 /** 中流：使用一张手牌后，武将牌上的技能视为未发动过 */

@@ -21,7 +21,7 @@ import { dealDamage, handleRespond, handleUseSkill } from '../../../src/engine/g
 import { continueTurnFromJudge, resumeStalledTurn } from '../../../src/engine/turn-manager'
 import { aiLandlordDraft, buildLandlordPools, getLandlordGeneralPool, getLandlordPointPickPool, landlordSeatBonus } from '../../../src/modes/FightTheLandlord/landlord-draft'
 import { createLandlordMatch, landlordPickGeneral, landlordPointPick, type LandlordSide } from '../../../src/modes/FightTheLandlord/landlord-match'
-import { assert, card, check, finishChecks } from '../../harness'
+import { assert, card, check, finishChecks, queue } from '../../harness'
 
 /**
  * 依次放弃队头待响应，直到队列清空，并按真实调度补跑被开局询问挡住的回合开始。
@@ -251,6 +251,41 @@ console.log('[斗地主：强易按目标各限一次]')
         `对同一目标重复发动被拒（${qyThird?.error ?? '没有报错'}）`)
     const qyStatUses = ensureBattleStats(qyState).warm.skillUsesByName['强易'] ?? 0
     assert(qyStatUses === 2, `强易两次发动，本局统计记 2 次（实际 ${qyStatUses}）`)
+}
+
+console.log('[斗地主：强易拿牌时先触发屯田，再交给其一张牌]')
+{
+    const qyDeng = createLandlordMatch('landlord', 1314)
+    finishDraft(qyDeng)
+    settleAll(qyDeng)
+    qyDeng.pendingResponseQueue = []
+    qyDeng.turnPhase = TurnPhase.ACTION
+    qyDeng.activeGeneralIndex = 0
+    const lord = qyDeng.generals[0]
+    const deng = qyDeng.generals[1]
+    deng.generalId = 'dengai'
+    deng.hp = deng.maxHp
+    lord.hand = [card('qy-deng-pay', BasicCardName.PEACH, CardSuit.HEART, 2)]
+    deng.hand = [card('qy-deng-take', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
+    qyDeng.deck = Array.from({ length: 4 }, (_, i) =>
+        card('qy-deng-deck' + i, BasicCardName.ATTACK, CardSuit.HEART, (i % 9) + 1))
+    const qyDengUse = handleUseSkill(qyDeng, lord.playerId, {
+        skillId: 'doudizhu_qiangyi', targetIndices: [1],
+    } as any) as { error?: string } | undefined
+    assert(!qyDengUse?.error, `强易对界邓艾发动不报错（${qyDengUse?.error ?? 'ok'}）`)
+    assert(deng.hand.length === 0 && lord.hand.length === 2, '强易拿牌瞬间目标已失去手牌')
+    const qyDengHead = qyDeng.pendingResponseQueue[0]
+    const qyDengNext = qyDeng.pendingResponseQueue[1]
+    assert(qyDengHead?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && pendingCtx(qyDengHead).skillId === 'dengai_tuntian',
+        `拿牌后队头先问屯田（实际 ${queue(qyDeng).join('|')}）`)
+    assert(qyDengNext?.type === ResponseType.SKILL_GIVE_CARDS,
+        `“交给其一张牌”排在屯田之后（实际 ${queue(qyDeng).join('|')}）`)
+    handleRespond(qyDeng, deng.playerId, { action: 'confirm' } as any)
+    const qyDengGive = qyDeng.pendingResponseQueue[0]
+    assert(qyDengGive?.type === ResponseType.SKILL_GIVE_CARDS
+        && qyDengGive.targetGeneralIndex === 0,
+        `屯田结算后才问交回牌（实际 ${queue(qyDeng).join('|')}）`)
 }
 
 console.log('[斗地主：胜负]')

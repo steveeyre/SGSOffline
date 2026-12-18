@@ -2232,6 +2232,50 @@ export interface GeneralBrawlMarks {
     huojunRoundKey?: number
     /** 竭御：本轮已用技能次数 */
     huojunUsedThisRound?: number
+    /** 当先（廖化）：本回合已触发 */
+    liaohuaDangxianTurn?: number
+    /** 伏枥（廖化）：准备/结束阶段本回合已触发 */
+    liaohuaFuxiPrepTurn?: number
+    liaohuaFuxiEndTurn?: number
+    /** 破锐（乐綝）：本轮已发动次数 / 已询问轮次 */
+    lechenPoruiRound?: number
+    lechenPoruiCount?: number
+    lechenPoruiAskedTurn?: number
+    /** 共护（乐綝）：回合外本回合失去基本牌计数 / 已触发 */
+    lechenGonghuBasicTurn?: number
+    lechenGonghuBasicCount?: number
+    lechenGonghuBasicDone?: boolean
+    /** 共护（乐綝）：回合外本回合造成或受到伤害点数 / 已触发 */
+    lechenGonghuDamageTurn?: number
+    lechenGonghuDamageCount?: number
+    lechenGonghuDamageDone?: boolean
+    /** 共护：双效果触发后的最终增益已记录 */
+    lechenGonghuEmpoweredLogged?: boolean
+    /** 乐綝：暂存本次结算新失去的基本牌数，由常驻钩子消费 */
+    lechenBasicLossPending?: number
+    /** 摧坚（张虎）：出牌阶段已发动 key */
+    zhanghuCuijianPhaseKey?: string
+    /** 同援（张虎）：① / ② 已触发 */
+    zhanghuTongyuanTrickDone?: boolean
+    zhanghuTongyuanBasicDone?: boolean
+    zhanghuTongyuanEmpoweredLogged?: boolean
+    /** 智诫（甘夫人）：本轮已发动轮次 */
+    ganfurenZhijieRound?: number
+    /** 智诫：本阶段展示牌所属角色 / 类别 / 阶段键 / 本阶段获得与弃置张数 */
+    ganfurenZhijieTargetIndex?: number
+    ganfurenZhijieCategory?: string
+    ganfurenZhijiePhaseKey?: string
+    ganfurenZhijieGainCount?: number
+    ganfurenZhijieDiscardCount?: number
+    /** 本回合各类别使用牌计数（智诫计算 X 用） */
+    ganfurenUseTurn?: number
+    ganfurenUseCounts?: Record<string, number>
+    /** 淑慎（甘夫人）：本回合已询问「回复后」/「一次获得至少两张」 */
+    ganfurenShushenHealTurn?: number
+    ganfurenShushenGainTurn?: number
+    /** 饮战（SP太史慈）：技能生效的阶段键与已使用的【杀】数（0=下一张-1，1=下下张+1） */
+    taishiciSpYinzhanPhase?: string
+    taishiciSpYinzhanSlashes?: number
 }
 
 /**
@@ -2267,6 +2311,8 @@ export interface GeneralCommonMarks {
     chunlaoWineCount?: number
     /** 珠（李肃）标记数 */
     pearlMarks?: number
+    /** “毒”标记数（加强版牌堆·毒）：每个回合结束时弃置全部并失去等量体力 */
+    poisonMarks?: number
     /** 止息：本阶段不能再使用牌 */
     zhixiPhase?: boolean
     /** 本阶段使用或打出的牌数（止息） */

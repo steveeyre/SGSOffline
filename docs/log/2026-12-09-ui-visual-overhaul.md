@@ -779,3 +779,32 @@ JS 侧（`src/fx/ease.ts`）复制了同一份数值，由 `_design-token-check`
 
 验证：`_selectors-check` 14 条（新增三条）、`_design-token-check` 8 条、`tsc`（`src/pages`、`checks/repo`）0 错、
 `vite build` 54.34s；样张 `.batch/view-v23.png`（细节 `view-v23-card.png`、`view-v23-band.png`）。
+
+### 第十六轮（2026-12-17）：从上游仓库补美术素材——武将卡势力角标 + 大厅兰亭卷底
+
+素材改从 GitHub 上游取（`Mogara/QSanguosha` 与 `libccy/noname`，经 `gcore.jsdelivr.net` 优先、`gh-proxy.com` 兜底），
+来源与下载地址记在 `client/public/image/README.md` §7。`public/image/*` 是本地素材（已忽略），单文件版不内联
+`/image/*`，所以两处都按「缺图也能看」来做。
+
+- **① 武将卡势力角标。** QS 的 `image/kingdom/corner/{wei,shu,wu,qun}.png`（49×44 左上圆角方印，书法字）
+  做成共用组件 `src/components/KingdomSeal.tsx`：绝对定位贴宿主立绘容器左上角，尺寸由宿主的 `--ks-w` 给
+  （选将 42、点将 30、斗地主 34、爬塔 46、主视角卡 28）；`onError` 退回首字方印（`.kingdom-seal-fallback`，
+  用 `--faction-*` 上色），单文件版或素材缺失时仍能看出势力。挂到五处：`GeneralPickPage`（选将卡，含让先预览）、
+  `GeneralPicker`（点将弹窗，名字右移让位）、`ModePickPage`（斗地主 / 欢乐成双选将，`.lpc-name` 左移到 38px 并截断）、
+  `RoguelikePage`（主将三选一）、`view-card`（主视角卡 `.view-face`）。`GeneralPanel` 座位卡没挂：那里左上角
+  留给帅 / 锋 / 暖 / 冷角标（`GamePage.css` 约定「势力角标已去掉」）。宿主里宽泛的 `img { width: 100% }` 改成
+  `img:not(.kingdom-seal)`，否则会把角标拉满整张卡。
+- **② 大厅卷底山水。** Noname 的 `image/background/lanting_bg.jpg`（兰亭集序）铺在 `.lobby-bg::before`：
+  页脚一带 46vh 高、opacity 0.36、降饱和，上缘用 mask 渐隐进纸面；`.lobby-bg::after` 的暗角与纤维叠在它上面。
+  缺图时这层自然为空。
+
+验证：
+
+- `npx vite build` 通过（`tsc -b` 仍被既有的 `checks/engine/_checks-zu38.ts`、`_tactical-p4e.ts` 等无关报错拦住，
+  本轮改到的文件 0 错）。
+- `_selectors-check` 新增 3 条（五处入口都用 `KingdomSeal`、四种势力贴图映射 + `onError` 兜底、三个宿主容器
+  `position: relative`），`_design-token-check`、`_doc-links-check` 通过；`_images-check` 仍因 `public/generals`
+  里的既有非 webp 文件失败，与本轮无关。
+- 实拍（`.batch/ui-shot-seals.mjs`、`ui-shot-fallback.mjs`，1440×900）：`.batch/ui-shots/seal-pick.png`、
+  `seal-deploy.png`、`seal-game.png`、`seal-landlord-pick.png`、`seal-picker.png`、`seal-roguelike.png`、
+  `seal-fallback.png`（把 16 张角标贴图改写为缺失路径，16 张全部退回首字方印）、`lobby-1440.png`（卷底）。

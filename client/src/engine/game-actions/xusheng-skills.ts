@@ -7,7 +7,8 @@
  * 与旧版的区别：旧版挂在【杀】指定目标后、牌放**目标**武将牌上并由目标收回；
  * 新版是出牌阶段的主动技（不依赖【杀】），牌放**徐盛自己**的武将牌上，回合结束按 X 拆分归还。
  *
- * 取牌仍由引擎代选（装备优先，其次手牌按价值从低到高）：与旧版一致，避免在目标选牌上多出一个询问层。
+ * 取哪几张由徐盛自己挑（`SKILL_PICK_CARD`，候选为该角色的手牌与装备牌，至多 X 张）：
+ * 装备与手牌都在候选里，选几张也由玩家决定，不再由引擎按价值代选。
  */
 import {
     Card,
@@ -21,8 +22,8 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { askChooseTarget } from './damage'
-import { cardKeepValue, currentPhaseKey, equipCardsOf, hasSkill, indexOfGeneral } from './base'
-import { expTakeAreaCard } from './skill-primitives'
+import { currentPhaseKey, equipCardsOf, hasSkill, indexOfGeneral } from './base'
+import { askPickCard, expTakeAreaCard } from './skill-primitives'
 
 export const POJUN = 'xusheng_pojun'
 
@@ -61,31 +62,51 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xusheng_pojun_target', 
     if (!target?.alive) return { error: '目标无效' }
     const limit = Math.max(0, target.hp)
     if (limit <= 0) return { error: '该角色体力值为 0，至多可置 0 张' }
-    const pool: Card[] = [
-        ...equipCardsOf(target),
-        ...[...target.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b)),
-    ]
-    const picked = pool.slice(0, Math.min(limit, pool.length))
-    if (picked.length === 0) return { error: '该角色区域里没有牌' }
+    const pool: Card[] = [...equipCardsOf(target), ...target.hand]
+    if (pool.length === 0) return { error: '该角色区域里没有牌' }
     state.pendingResponseQueue.shift()
-    const taken: Card[] = []
-    for (const c of picked) {
-        // 装备区的牌走统一原语：清空装备槽并照常触发【枭姬】这类「失去装备区里的牌」的效果。
-        // 手牌直接摘走、**不进弃牌堆**（这些牌是「置于武将牌上」，不是弃置）。
-        if (c.equipSlot && target.equip[c.equipSlot]?.id === c.id) {
-            const got = expTakeAreaCard(state, target, c.id, false)
-            if (got) taken.push(got)
-            continue
-        }
-        const i = target.hand.findIndex(x => x.id === c.id)
-        if (i >= 0) taken.push(target.hand.splice(i, 1)[0])
-    }
-    if (taken.length === 0) return { error: '该角色区域里没有牌' }
-    general.pojunCards = [...(general.pojunCards ?? []), ...taken]
     general.pojunTurn = state.turnSerial
     general.pojunGiveIndex = idx
     general.pojunGiveCount = limit
-    addLog(state, `【${getGeneralName(general)}】【破军】将【${getGeneralName(target)}】的${taken.map(cardFullName).join('、')}置于自己的武将牌上（军）`)
+    askPickCard(state, general, 'xusheng_pojun_pick', '破军',
+        `选择至多${Math.min(limit, pool.length)}张【${getGeneralName(target)}】的牌置于你的武将牌上（称为“军”）`,
+        {
+            count: Math.min(limit, pool.length),
+            mode: 'pojun',
+            candidateCardIds: pool.map(c => c.id),
+            extra: { allowEquip: true, minCount: 1, mandatory: true, pojunTargetIndex: idx, pojunLimit: limit },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xusheng_pojun_pick', ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    const idx = Number(ctx.pojunTargetIndex)
+    const target = state.generals[idx]
+    const limit = Math.max(0, Number(ctx.pojunLimit ?? 0))
+    if (!target?.alive) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    const raw = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    const ids = [...new Set(raw)]
+    if (ids.length === 0) return { error: '至少选择一张牌' }
+    if (ids.length > limit) return { error: `最多选择 ${limit} 张牌` }
+    const picked: Card[] = []
+    for (const id of ids) {
+        const inEquip = equipCardsOf(target).find(c => c.id === id)
+        if (inEquip) {
+            const got = expTakeAreaCard(state, target, id, false)
+            if (got) picked.push(got)
+            continue
+        }
+        const at = target.hand.findIndex(c => c.id === id)
+        if (at < 0) return { error: '选择的牌不在目标区域内' }
+        picked.push(target.hand.splice(at, 1)[0])
+    }
+    if (picked.length === 0) return { error: '选择的牌不在目标区域内' }
+    state.pendingResponseQueue.shift()
+    general.pojunCards = [...(general.pojunCards ?? []), ...picked]
+    addLog(state, `【${getGeneralName(general)}】【破军】将【${getGeneralName(target)}】的${picked.map(cardFullName).join('、')}置于自己的武将牌上（军）`)
 }) as ResponseHandler)
 
 /**

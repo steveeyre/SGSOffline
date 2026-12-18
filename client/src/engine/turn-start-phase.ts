@@ -54,6 +54,7 @@ import { maybeMuruiTurnStart } from './game-actions/zhangyi-skills'
 import { maybeTongshangRoundStart } from './game-actions/wukuang-skills'
 import { maybeWangbiZhini } from './game-actions/wangbi-skills'
 import { maybeTianfengGangjian } from './game-actions/tianfeng-skills'
+import { maybeLiaohuaDangxian, maybeLiaohuaFuxiPrep } from './game-actions/liaohua-skills'
 import { maybeClearWenjiShadow } from './game-actions/liuqi-skills'
 import { maybeClearLixingAsked } from './game-actions/yujin-sp-skills'
 import { maybeWuyiShibian } from './game-actions/wuyi-skills'
@@ -1326,6 +1327,12 @@ export function runTurnStart(state: GameState): void {
 
     // 乘流（闪王濬）：准备阶段对装备区牌数少于你的角色造成1点伤害或视为使用火【杀】
     if (maybeChengliuTurnStartAsk(state, general)) return
+
+    // 伏枥（廖化）：准备阶段交换手牌中的【闪】
+    if (maybeLiaohuaFuxiPrep(state, general)) return
+
+    // 当先（廖化）：回合开始选择并执行两个阶段
+    if (maybeLiaohuaDangxian(state, general)) return
 
     // 秘会（SP貂蝉）：六阶段计划接管后续阶段，否则照常进入判定阶段
     planResumeOrJudge(state)

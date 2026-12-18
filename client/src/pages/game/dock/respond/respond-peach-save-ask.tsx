@@ -3,6 +3,8 @@ import { Card, CardSuit, ResponseType } from 'sgsoffline-shared'
 import { getGeneralById } from '../../../../engine/generals'
 import { pendingCtx } from '../../../../engine/pending-context'
 import { generalIdHasSkill } from '../../../../engine/skill-state'
+import { GENERAL_NAMES } from '../../display-parts'
+import { hintProps } from '../hint-props'
 /** 从 GamePage 的 action-dock 搬出。  */
 export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
@@ -32,11 +34,17 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
     const canChunlao = !!responder
     && (responder.generalId === 'chengpu' || responder.generalId === 'chengpu_jie')
     && chunCount > 0 && chunCount >= chunCost
+    // 求桃的底栏文案：谁濒死、是自己自救还是别人救（原先只有「使用桃/酒」一颗按钮，看不出在救谁）
+    const selfDying = !!responder && responder === dying
+    const dyingName = dying ? (GENERAL_NAMES[dying.generalId] ?? dying.generalId) : '濒死角色'
     return (
     <>
+        <span className="skill-confirm-label">
+            {selfDying ? '濒死求桃：你已濒死，使用【桃】或【酒】自救' : `濒死求桃：【${dyingName}】等待救援`}
+        </span>
         <button className="btn btn-danger" disabled={dock.selectedCardIds.length === 0}
             onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'peach' })}>
-            {responder === dying ? '使用桃/酒' : '使用桃'}
+            {selfDying ? '使用【桃】/【酒】' : '使用【桃】'}
         </button>
         {canJiuzhu && (
             <button className="btn btn-skill"
@@ -56,14 +64,14 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
             ))}
         {canXuanzhu && (
             <button className="btn btn-skill" disabled={dock.selectedCardIds.length === 0}
-                title="置一张牌于武将牌上，视为使用【桃】"
+                {...hintProps(dock, '置一张牌于武将牌上，视为使用【桃】')}
                 onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'lukai_xuanzhu' })}>
                 玄注（置牌当桃）
             </button>
         )}
         {canLingshu && (
             <button className="btn btn-skill" disabled={dock.selectedCardIds.length === 0}
-                title="本回合未造成或受到伤害：将一张非基本牌当【桃】使用"
+                {...hintProps(dock, '本回合未造成或受到伤害：将一张非基本牌当【桃】使用')}
                 onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'lingshu' })}>
                 领戍（非基本牌当桃）
             </button>
@@ -77,7 +85,7 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
         {!!responder && generalIdHasSkill(responder.generalId, 'pengyang_xiaofan')
             && responder.xiaofanDisabledTurn !== dock.gameState.turnSerial && (
                 <button className="btn btn-skill"
-                    title="观看牌堆底，取一张可用的【桃】/【酒】"
+                    {...hintProps(dock, '观看牌堆底，取一张可用的【桃】/【酒】')}
                     onClick={() => dock.handleRespond(undefined, { action: 'xiaofan' })}>
                     嚣翻（观看牌堆底取桃）
                 </button>
@@ -99,7 +107,7 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
                 const ready = sel.length === 2 && red(sel[0]) === red(sel[1])
                 return (
                     <button className="btn btn-skill" disabled={!ready}
-                        title="先选2张颜色相同的手牌"
+                        {...hintProps(dock, '先选2张颜色相同的手牌')}
                         onClick={() => dock.handleRespond(undefined, { action: 'yilie', cardIds: dock.selectedCardIds })}>
                         义烈（2张同色牌当桃）
                     </button>
@@ -109,13 +117,13 @@ export function RespondPeachSaveAskBlock({ ctx: page }: { ctx: DockCtx }) {
             && responder.zhenyuDisabled !== true
             && dock.gameState.generals.some(g => g.alive && !g.chained) && (
                 <button className="btn btn-skill"
-                    title="横置一名未被横置的角色，视为使用一张【桃】"
+                    {...hintProps(dock, '横置一名未被横置的角色，视为使用一张【桃】')}
                     onClick={() => dock.handleRespond(undefined, { action: 'zhenyu_peach' })}>
                     镇御（横置角色视为使用桃）
                 </button>
             )}
-        <button className="btn" onClick={() => dock.handleRespond(undefined)}>跳过</button>
-        <button className="btn" onClick={() => dock.handleRespond(undefined, { action: 'skip_all' })}>全部跳过</button>
+        <button className="btn" {...hintProps(dock, '这次不出【桃】，轮到下一名角色决定是否救援')} onClick={() => dock.handleRespond(undefined)}>跳过</button>
+        <button className="btn" {...hintProps(dock, '后续角色都不再出【桃】/其他救援牌，直接结算濒死')} onClick={() => dock.handleRespond(undefined, { action: 'skip_all' })}>全部跳过</button>
     </>
     )
 }

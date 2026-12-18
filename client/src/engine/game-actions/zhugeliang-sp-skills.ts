@@ -127,19 +127,6 @@ function takeCardOfSuit(state: GameState, suit: CardSuit): Card | undefined {
     return undefined
 }
 
-/** 手牌里价值最低的 n 张（用于「半数手牌」这类由引擎代选的代价） */
-function lowestCards(general: GeneralInstance, n: number): Card[] {
-    const value = (c: Card): number => {
-        if (c.name === BasicCardName.PEACH) return 100
-        if (c.name === BasicCardName.DODGE) return 90
-        if (c.name === BasicCardName.WINE) return 60
-        if (isSlashCard(c)) return 70
-        if (c.category === CardCategory.EQUIPMENT) return 50
-        if (c.category === CardCategory.TRICK) return 40
-        return 30
-    }
-    return [...general.hand].sort((a, b) => value(a) - value(b)).slice(0, Math.max(0, n))
-}
 
 /** 手牌中出现的花色数 */
 function handSuitCount(general: GeneralInstance): number {
@@ -320,16 +307,11 @@ function beginBingquUse(state: GameState, owner: GeneralInstance, stage: 'self' 
         })
         return
     }
-    useBingquTrick(state, owner, stage, trick, [])
+    beginBingquCostPick(state, owner, stage, trick, [])
 }
 
-/** self 用完轮到 other，other 用完收尾 */
-function advanceBingquStage(state: GameState, owner: GeneralInstance, stage: 'self' | 'other'): void {
-    if (stage === 'self') beginBingquUse(state, owner, 'other')
-    else finishBingqu(state, owner)
-}
-
-function useBingquTrick(
+/** 并驱：用哪「半数」手牌由使用者自己挑（不是引擎按价值代选） */
+function beginBingquCostPick(
     state: GameState,
     owner: GeneralInstance,
     stage: 'self' | 'other',
@@ -341,20 +323,63 @@ function useBingquTrick(
         finishBingqu(state, owner)
         return
     }
-    const costCount = Math.ceil(user.hand.length / 2)
-    const cost = lowestCards(user, costCount)
-    if (cost.length === 0) {
+    if (user.hand.length === 0) {
+        addLog(state, `【${getGeneralName(user)}】【并驱】没有手牌可作为“半数手牌”`)
         advanceBingquStage(state, owner, stage)
         return
     }
-    for (const c of cost) {
-        const i = user.hand.findIndex(h => h.id === c.id)
-        if (i >= 0) user.hand.splice(i, 1)
+    const costCount = Math.ceil(user.hand.length / 2)
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: indexOfGeneral(state, user),
+        context: {
+            skillId: 'zhugeliang_sp_bingqu_pick',
+            skillName: '并驱',
+            description: `选择${costCount}张手牌当${cardNameOfTrick(trick)}使用`,
+            count: costCount,
+            minCount: costCount,
+            mandatory: true,
+            exactCount: true,
+            mode: 'discard',
+            candidateCardIds: user.hand.map(c => c.id),
+            bingquStage: stage,
+            bingquTrick: trick,
+            bingquOwnerIndex: indexOfGeneral(state, owner),
+            bingquTargetIndices: targetIndices,
+        },
+    })
+}
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhugeliang_sp_bingqu_pick', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending) as Record<string, any>
+    const owner = state.generals[Number(ctx.bingquOwnerIndex ?? -1)]
+    const trick = ctx.bingquTrick as TrickCardName
+    const stage = (ctx.bingquStage as 'self' | 'other') ?? 'self'
+    const targetIndices = (ctx.bingquTargetIndices as number[] | undefined) ?? []
+    const costCount = Math.ceil(general.hand.length / 2)
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (!owner?.alive) {
+        state.pendingResponseQueue.shift()
+        return
     }
-    discardCardsOf(state, user, cost)
-    addLog(state, `【${getGeneralName(user)}】【并驱】将${cost.length}张手牌当${cardNameOfTrick(trick)}使用`)
-    deps.executeVirtualTrick(state, user, trick, CardSuit.SPADE, 1, targetIndices, true)
+    if (ids.length !== costCount) return { error: `请选择${costCount}张手牌` }
+    if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择自己的手牌' }
+    state.pendingResponseQueue.shift()
+    const cost: Card[] = []
+    for (const id of ids) {
+        const i = general.hand.findIndex(h => h.id === id)
+        if (i >= 0) cost.push(general.hand.splice(i, 1)[0])
+    }
+    discardCardsOf(state, general, cost)
+    addLog(state, `【${getGeneralName(general)}】【并驱】将${cost.length}张手牌当${cardNameOfTrick(trick)}使用`)
+    deps.executeVirtualTrick(state, general, trick, CardSuit.SPADE, 1, targetIndices, true)
     advanceBingquStage(state, owner, stage)
+}) as ResponseHandler)
+
+/** self 用完轮到 other，other 用完收尾 */
+function advanceBingquStage(state: GameState, owner: GeneralInstance, stage: 'self' | 'other'): void {
+    if (stage === 'self') beginBingquUse(state, owner, 'other')
+    else finishBingqu(state, owner)
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhugeliang_sp_bingqu_use', ((state, general, pending, data) => {
@@ -366,7 +391,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhugeliang_sp_bingqu_us
     state.pendingResponseQueue.shift()
     const owner = state.generals[(ctx.bingquOwnerIndex as number | undefined) ?? -1]
     if (!owner) return
-    useBingquTrick(state, owner, (ctx.bingquStage as 'self' | 'other') ?? 'self',
+    beginBingquCostPick(state, owner, (ctx.bingquStage as 'self' | 'other') ?? 'self',
         ctx.bingquTrick as TrickCardName, [idx])
 }) as ResponseHandler)
 

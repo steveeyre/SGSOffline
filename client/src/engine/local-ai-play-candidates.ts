@@ -49,7 +49,7 @@ import { slashMaxTargets } from './game-actions/card-play'
 import './rng'
 import './general-meta'
 import './position-score'
-import './deck-meta'
+import { deckMetaOf } from './deck-meta'
 import {
     BASE_SCORE, NEGATE_THRESHOLD, PASS_SCORE, PLAN_BONUS, choosePlan, deckInfo, equipmentScore,
     estimateAction, holdPenalty, isWeak, matchTempo, negateCounterDirection, negateScore, presetPriority, targetScore, enemyRankScore,
@@ -62,8 +62,9 @@ import './ai-skill'
 import './ai-taunt'
 import './ai-synergy'
 import { analyzeStrategy } from './ai-strategy'
-import { chainSplashValue, delayedSuccessChance, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature } from './ai-forecast'
+import { chainSplashValue, delayedSuccessChance, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView } from './ai-forecast'
 import { damageBackfire } from './ai-synergy'
+import { damageSeverity } from './ai-damage'
 import './ai-guanxing'
 import {
     duplicateEquipPenalty, duplicateKeepDelta, equipKeepValue, keepBaseOf, keepTieBreak,
@@ -72,7 +73,7 @@ import {
 import './ai-pimc'
 import './ai-ismcts'
 import './ai-value'
-import { enemyPlans, guessHand, handDodgeChance, knownSuits } from './ai-memory'
+import { enemyPlans, guessHand, handDodgeChance, knownSuits, predictEnemyTurn } from './ai-memory'
 import './public-events'
 import './hand-tendency'
 import { killEndsGame, lethalLine, responseOdds } from './lethal'
@@ -195,6 +196,71 @@ export interface PlayCandidateDeps {
     cyclePending: boolean
     backfire: (g: GeneralView) => number
     disruptFoe: ReturnType<typeof rankEnemies>[number] | undefined
+    /** 藤甲队友作为铁索传导点火点的方案：先连再火杀/雷杀 */
+    vineConduit?: VineConduitPlan
+    /** 铁索自绑 + 火攻自己的传导方案：先横置自己与敌人，再火攻自己触发连环伤害 */
+    selfFireConduit?: SelfFireConduitPlan
+}
+
+/** 铁索自绑 + 火攻自己的传导方案：先横置自己与敌人，再火攻自己触发连环伤害 */
+export interface SelfFireConduitPlan {
+    /** 需要先用【铁索连环】横置的目标（自己 + 敌人）；已就绪时为空数组 */
+    chainTargets: number[]
+    /** 传导到横置敌人的净收益（已扣除自身火焰伤害） */
+    netSplash: number
+    /** 是否能把横置敌人直接打进濒死 */
+    lethal: boolean
+}
+
+/** 藤甲队友作为铁索传导点火点的方案：先连再火杀/雷杀 */
+export interface VineConduitPlan {
+    allyIndex: number
+    slash: Card
+    damage: number
+    nature: 'fire' | 'thunder'
+    needChain: boolean
+    chainTargets: number[]
+}
+
+function enemiesBeforeNextTurn(state: GameState, self: number, allyIndex: number): number[] {
+    const n = state.generals.length
+    const ally = state.generals[allyIndex]
+    if (!ally || n <= 0) return []
+    const out: number[] = []
+    for (let step = 1; step < n; step++) {
+        const idx = (self + step) % n
+        if (idx === allyIndex) break
+        const g = state.generals[idx]
+        if (g?.alive && g.faction !== ally.faction) out.push(idx)
+    }
+    return out
+}
+
+/** 敌人下回合开始先摸两张：补上这两张里伤害牌的期望输出，连同已有的【乐】/【兵】压制一起折算 */
+function expectedEnemyDrawDamage(
+    state: GameState, playerId: string, enemyIndex: number, targetIndex: number, reaches: boolean,
+): number {
+    const enemy = state.generals[enemyIndex]
+    const target = state.generals[targetIndex]
+    if (!enemy?.alive || !target?.alive) return 0
+    const meta = deckMetaOf(state)
+    const size = Math.max(1, meta.size)
+    const targetGuess = guessHand(state, playerId, targetIndex)
+    const knownDodges = targetGuess.known.filter((c) => c.name === BasicCardName.DODGE).length
+    const armor = target.equip.armor?.name
+    const hitFactor = armor === EquipmentCardName.VINE ? 0
+        : armor === EquipmentCardName.EIGHT_TRIGRAMS ? 0.5 : 1
+    let extra = 0
+    if (reaches) {
+        const drawSlashes = 2 * (meta.counts.slash / size)
+        extra += Math.max(0, drawSlashes - knownDodges * 0.5) * hitFactor
+    }
+    const trickRate = (meta.counts.duel + meta.counts.fire_attack + meta.counts.barbarians + meta.counts.arrows) / size
+    // 伤害锦囊多数不看距离，但命中还要过无懈/响应，按半额估
+    extra += 2 * trickRate * 0.5
+    if (enemy.judgeZone.some((c) => c.name === TrickCardName.OVERINDULGENCE)) extra *= 0.25
+    if (enemy.judgeZone.some((c) => c.name === TrickCardName.SUPPLY_SHORTAGE)) extra *= 0.5
+    return extra
 }
 
 export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
@@ -209,7 +275,8 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         useKillExpectimax, killExpectimaxTarget,
         tempo, peaches, dodges, danger,
         terms, dodgeRisk, focusBias, wantsChainFirst,
-        chainRecastPending, cyclePending, backfire, disruptFoe,
+        chainRecastPending, cyclePending, backfire, disruptFoe, vineConduit,
+        selfFireConduit,
     } = deps
     // 层 3：不消耗杀次数的输出先打，杀留到最后
     const mySlashes = slashesInHand.length
@@ -263,17 +330,43 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         // 只看敌方：自己的主帅被这一发打死反而是负收益，仍走下面的净收益判断。
         // 必须同时满足“确实只剩 1 血”“不被藤甲/帷幕等免疫”“可能没有响应”，
         // 否则任何满血敌方主帅都会被当成可斩杀，AOE 直接拿到 +120 的保底分。
+        const answerKind = kind === 'barbarians' ? 'slash' : 'dodge'
         const wins = state.generals.some((g, index) => g.alive && g.faction !== state.players[playerId]?.faction
             && g.hp <= 1
             && !aoeImmune(state, g, kind, card)
             && killEndsGame(state, index)
-            && 1 - guessHand(state, playerId, index).atLeastOne(
-                kind === 'barbarians' ? 'slash' : 'dodge') > 0)
-        if (aoe.net < 0 && !wins) return null
-        if (aoe.net === 0 && !wins && !(enemies.length > otherAllies.length && hand.length >= 3)) return null
+            && 1 - guessHand(state, playerId, index).atLeastOne(answerKind) > 0)
+        // 队友被这一发打进濒死的团队成本：只按期望掉血算账会漏掉「还要不要救、救了亏不亏、会不会少一个回合」。
+        // 队友马上行动和还要过 1~2 个敌人再动价值不同：欢乐成双按座位顺序数出下次行动前还会行动的敌人，
+        // 用他们当前手牌 + 下回合摸两张的期望输出，估算队友从 1 血活到自己回合的概率。
+        // 队里留着桃时还得额外算耗桃救人的成本，否则 1 血无响应的队友会变成刷敌方血量的代价（考题 4）；
+        // 已经行动过、要从多个敌人手里求生且队里没桃的低血队友只剩很低的未来价值，残血敌人可收时仍可放（考题 4.1）。
+        const teamPeaches = teamView(state, playerId).peaches
+        let allyDyingPenalty = 0
+        for (const index of otherAllies) {
+            const ally = state.generals[index]
+            if (!ally?.alive || ally.hp > 1 || aoeImmune(state, ally, kind, card)) continue
+            const dyingChance = 1 - guessHand(state, playerId, index).atLeastOne(answerKind)
+            if (dyingChance <= 0) continue
+            let futureLoss = ally.hasActed ? 0 : 1.5
+            if (state.mode === GameMode.HUANLE_SHUANG) {
+                let incoming = 0
+                for (const enemyIndex of enemiesBeforeNextTurn(state, self, index)) {
+                    const plan = predictEnemyTurn(state, playerId, enemyIndex, index)
+                    incoming += plan.damage + expectedEnemyDrawDamage(state, playerId, enemyIndex, index, plan.reachesCommander)
+                }
+                const survival = Math.max(0, 1 - incoming)
+                futureLoss = 2.0 * survival
+            }
+            const cost = futureLoss + (teamPeaches > 0 ? 0.8 : 0)
+            allyDyingPenalty += dyingChance * cost
+        }
+        const net = aoe.net - allyDyingPenalty
+        if (net < 0 && !wins) return null
+        if (net === 0 && !wins && !(enemies.length > otherAllies.length && hand.length >= 3)) return null
         return estimateAction({
             preset: kind === 'barbarians' ? BASE_SCORE.barbarians : BASE_SCORE.arrows,
-            gain: wins ? 120 : Math.round(aoe.net * 14),
+            gain: wins ? 120 : Math.round(net * 14),
             risk: Math.round(negateRisk(state, playerId) * 6),
             strategic: wins ? 60 : aggressive ? 3 : 0,
         })
@@ -347,6 +440,21 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             offer('fire_attack', value.immediate, ['burst', 'value'],
                 () => use(fireAttack, [fireTarget.index]), value,
                 { kind: 'card', cardId: fireAttack.id, targetIndices: [fireTarget.index] })
+        }
+        // 铁索自绑 + 火攻自己：自己既是使用者又是目标，展示牌与弃置同花色牌都由自己完成，
+        // 伤害确定命中后经铁索把 1 点火焰伤害传给所有横置敌人。
+        if (selfFireConduit && active.chained && selfFireConduit.chainTargets.length === 0
+            && hand.length >= 2) {
+            const lethalBonus = selfFireConduit.lethal ? 60 : 0
+            const selfValue = estimateAction({
+                preset: BASE_SCORE.fire_attack,
+                gain: Math.max(0, Math.round(selfFireConduit.netSplash)) + lethalBonus,
+                risk: 0,
+                strategic: tempo.output + (selfFireConduit.lethal ? 30 : 0),
+            })
+            offer('fire_attack_self', selfValue.immediate, ['burst', 'value'],
+                () => use(fireAttack, [self]), selfValue,
+                { kind: 'card', cardId: fireAttack.id, targetIndices: [self] })
         }
     }
 
@@ -535,6 +643,24 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         }
     }
 
+    // 饮战（SP太史慈）：出牌阶段限一次，将一张手牌当【酒】；优先用最不值钱的手牌
+    if (canAttack && slashesInHand.length > 0
+        && knowsSkill(active, 'taishici_sp_yinzhan')
+        && wineUsableThisTurn(state, active)
+        && active.taishiciSpYinzhanPhase !== currentPhaseKey(state)) {
+        const nonSlash = hand
+            .filter((c) => c.name !== BasicCardName.ATTACK)
+            .sort((a, b) => keepValue(a) - keepValue(b))
+        const slashChoices = [...slashesInHand].sort((a, b) => keepValue(a) - keepValue(b))
+        const yinzhanCard = nonSlash[0] ?? (slashChoices.length >= 2 ? slashChoices[0] : undefined)
+        const worthYinzhan = !!yinzhanCard && inRangeFoes.some(({ g }) => wineWorthTarget(g))
+        if (worthYinzhan && yinzhanCard) {
+            const yc = yinzhanCard
+            offer('taishici_sp_yinzhan', BASE_SCORE.wine + 40 + tempo.burst, ['burst'],
+                () => useSkill('taishici_sp_yinzhan', [], [yc.id]),
+                undefined, skillAction('taishici_sp_yinzhan', [], [yc.id]), false)
+        }
+    }
     // 杀通常最后出：此时对手的防御结构已被前面的牌改变。
     // 例外是“破坏手牌窗口”（disruptFoe）：先杀逼出闪，再让拆/顺收掉剩下的牌。
     // 疠火②（程普）：把普通【杀】改成火【杀】，对藤甲/连环目标收益明显。
@@ -570,12 +696,45 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 && active.equip.weapon?.name !== EquipmentCardName.QINGGANG_SWORD) return false
             return true
         })
-        // 手里有多张不同【杀】时，若第一张对所有目标都无效（黑杀遇仁王盾/普通杀遇藤甲），换一张有效牌
-        const slash = slashesInHand.find(slashHasLegalTarget) ?? slashesInHand[0]
         // 每一杀的伤害按目标单独算：酒/裸衣/古锭刀/忠义/藤甲/白银狮子都会改变点数
         const damageOf = (target: GeneralView, source: Card | undefined) => slashDamageAgainst(
             state, active, target, source ?? ({ name: BasicCardName.ATTACK } as Card),
         )
+        // 1 点额外伤害（如火杀打藤甲）要能压过集火加权（12）与属性杀保留差价（6），
+        // 否则 2 点伤害的藤甲目标会输给集火对象身上 1 点的普通杀。
+        const SLASH_DAMAGE_WEIGHT = 20
+        const slashScoreAgainst = (c: Card | undefined, g: GeneralView, index: number): number => {
+            const armor = g.equip.armor?.name
+            if (armor === EquipmentCardName.VINE && !bypassVineBySlash(c) && !ignoresArmor) return -Infinity
+            if (armor === EquipmentCardName.NIOH_SHIELD && c && isBlackCard(c) && !ignoresArmor) return -Infinity
+            const dmg = damageOf(g, c)
+            if (index === avoidKillIndex && g.hp <= dmg) return -Infinity
+            const targetValue = slashTargetValue(state, g, c, dmg, ignoresArmor)
+            if (targetValue <= -50) return -Infinity
+            // 集火加权沿用战略层的 focusIndex（旧 `focusFoe` 口径），不跟目标层
+            // 的「限制下回合威胁」走：白银狮子把伤害压成 1 时，别为多 1 点伤害改打满血敌人。
+            // 伤害按封顶 2 点计分：3 点以上多为溢伤，避免酒+古锭刀把目标从残血集火位拉走。
+            const focus = index === strategy.focusIndex ? 12 : 0
+            return targetValue + Math.min(dmg, 2) * SLASH_DAMAGE_WEIGHT + focus
+        }
+        // 手里有多张不同【杀】时：默认打出去换牌代价最低的那张（普通杀 < 火杀/雷杀），
+        // 只有属性杀对当前目标多出的伤害/连环传导收益压过保留差价时，才改用属性杀；
+        // 对所有目标都无效的牌（黑杀遇仁王盾、普通杀遇藤甲）不参与。
+        const slashOptionValue = (c: Card): number => {
+            let best = -Infinity
+            for (const { g, index } of foesForSlashCard(c)) {
+                best = Math.max(best, slashScoreAgainst(c, g, index))
+            }
+            return Number.isFinite(best) ? best - keepBaseOf(c) : -Infinity
+        }
+        const legalSlashes = slashesInHand.filter(slashHasLegalTarget)
+        const slash = (legalSlashes.length > 0
+            ? legalSlashes.slice().sort((a, b) => {
+                const va = slashOptionValue(a)
+                const vb = slashOptionValue(b)
+                return va === vb ? keepBaseOf(a) - keepBaseOf(b) : vb - va
+            })[0]
+            : slashesInHand[0])
         // 无效目标直接排除：仁王盾黑杀、藤甲普通杀（青釭剑/属性杀除外）
         // 威抚（牵招）：与判定牌同类别的那张【杀】无距离限制，所以要把攻击范围外的敌人也纳入候选，
         // 否则 AI 拿到「无距离」也不会用，只会打身边的人。
@@ -588,13 +747,12 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             return !vineBlocked && !(index === avoidKillIndex && g.hp <= damageOf(g, slash))
                 && slashTargetValue(state, g, slash, damageOf(g, slash), ignoresArmor) > -50
         })
-        // 斩杀窗口优先，其次集火目标，最后才按目标价值排序
-        const lethalFoe = slashCandidates.find(({ g }) => g.hp <= damageOf(g, slash))
-        const focusFoe = slashCandidates.find(({ index }) => index === strategy.focusIndex)
-        const slashTarget = lethalFoe ?? focusFoe ?? slashCandidates
+        // 目标与选牌同一口径评分：斩杀/目标价值/额外伤害都参与，集火加权只作加成，
+        // 不再无条件把已选中的【杀】改打到集火目标身上（会浪费火杀打藤甲的 2 点伤害）。
+        const slashTarget = slashCandidates
             .slice()
-            .sort((a, b) => (slashTargetValue(state, b.g, slash, damageOf(b.g, slash), ignoresArmor) + focusBias(b.index)) -
-                (slashTargetValue(state, a.g, slash, damageOf(a.g, slash), ignoresArmor) + focusBias(a.index)) || a.index - b.index)[0]
+            .sort((a, b) => slashScoreAgainst(slash, b.g, b.index) - slashScoreAgainst(slash, a.g, a.index)
+                || a.index - b.index)[0]
         // 这一杀实际被闪开的概率：手牌里的闪 + 防具（青釭剑无视防具）
         const slashOdds = (target: GeneralView, source: Card | undefined) => predictSlash(
             target,
@@ -686,6 +844,39 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 : [slashTarget.index]
             offer('slash', value.immediate, ['burst', 'value'], () => use(slash, slashTargets), value,
                 { kind: 'card', cardId: slash.id, targetIndices: slashTargets })
+        }
+        // 藤甲队友已横置：火杀/雷杀打在队友身上，靠藤甲（火伤+1）触发铁索，
+        // 把同点数属性伤害传给所有已横置的敌人；对手手里的【闪】挡不住传导伤害。
+        if (vineConduit && !vineConduit.needChain) {
+            const conduitAlly = state.generals[vineConduit.allyIndex]
+            const conduitSlash = vineConduit.slash
+            const handHasSlash = hand.some((c) => c.id === conduitSlash.id)
+            if (conduitAlly?.alive && conduitAlly.chained && handHasSlash) {
+                // 队友自己会放弃出【闪】（见 dodge-or-aoe 的铁索传导分支），命中不看队友手牌里的闪
+                const odds = predictSlash(conduitAlly, conduitSlash, {
+                    damage: vineConduit.damage,
+                    ignoresArmor,
+                    dodgeChance: 0,
+                })
+                const splash = chainSplashValue(
+                    state, active, vineConduit.allyIndex, vineConduit.damage, vineConduit.nature,
+                )
+                if (splash > 0) {
+                    const allyCost = damageSeverity(conduitAlly, {
+                        state, source: active, amount: vineConduit.damage, nature: vineConduit.nature,
+                    })
+                    const value = estimateAction({
+                        preset: BASE_SCORE.slash,
+                        gain: Math.round((splash - allyCost) * odds.hitChance),
+                        risk: 0,
+                        strategic: tempo.output +
+                            terms(conduitAlly, { ally: true, allyRisk: 0.4, defense: odds.dodgeChance }),
+                    })
+                    offer('slash_conduit', value.immediate, ['burst'],
+                        () => use(conduitSlash, [vineConduit.allyIndex]), value,
+                        { kind: 'card', cardId: conduitSlash.id, targetIndices: [vineConduit.allyIndex] })
+                }
+            }
         }
         // 龙胆（闪当杀）/ 武圣（红牌当杀）补刀
         if (!slash && slashTarget && knowsSkill(active, 'zhaoyun_longdan')) {
@@ -871,12 +1062,16 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         }
     }
 
-    // 闪电：只能贴给自己，判定区干净时直接放上去博概率
+    // 闪电：只能贴给自己，判定区干净时放上去博概率。
+    // 它把胜负交给判定，只有己方明确劣势（人均体力低于敌方）才值得赌一把；
+    // 均势/小优时它是废牌，留在手里被顺走反而可能成为对面的翻盘点（考题 2.2）。
     const lightning = hand.find((c) => c.name === TrickCardName.LIGHTNING)
     if (lightning) {
         const selfIdx = state.generals.indexOf(active)
         const selfHasLightning = active.judgeZone.some((c) => c.name === TrickCardName.LIGHTNING)
-        if (selfIdx >= 0 && !selfHasLightning) {
+        const allyHpRate = allies.length > 0 ? allies.reduce((sum, { g }) => sum + g.hp, 0) / allies.length : 0
+        const enemyHpRate = enemies.length > 0 ? enemies.reduce((sum, { g }) => sum + g.hp, 0) / enemies.length : 0
+        if (selfIdx >= 0 && !selfHasLightning && enemyHpRate > allyHpRate) {
             offer('lightning', 54, ['control'], () => use(lightning, [selfIdx]))
         }
     }

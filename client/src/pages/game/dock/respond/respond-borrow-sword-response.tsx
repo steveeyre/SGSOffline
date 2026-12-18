@@ -1,6 +1,7 @@
 import type { DockCtx } from '../context'
 import { ResponseType } from 'sgsoffline-shared'
 import { getGeneralById } from '../../../../engine/generals'
+import { hintProps } from '../hint-props'
 /** 从 GamePage 的 action-dock 搬出。 无懈可击已迁移到独立面板   借刀：出杀或交武器 */
 export function RespondBorrowSwordResponseBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
@@ -20,7 +21,7 @@ export function RespondBorrowSwordResponseBlock({ ctx: page }: { ctx: DockCtx })
         if (!hasXf) return null
         return (
             <button className="btn btn-skill"
-                title="观看牌堆底，取一张可用的【杀】"
+                {...hintProps(dock, '观看牌堆底，取一张可用的【杀】')}
                 onClick={() => dock.handleRespond(undefined, { action: 'xiaofan' })}>
                 嚣翻（观看牌堆底取杀）
             </button>

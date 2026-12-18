@@ -37,6 +37,8 @@ console.log('[相濡：致命伤害拦截]')
         card('zj-b', BasicCardName.DODGE, CardSuit.HEART, 2),
         card('zj-c', BasicCardName.PEACH, CardSuit.HEART, 3),
     ]
+    for (const g of s.generals) if (g !== zj && g !== ally) g.hand = []
+    ally.hand = [card('ally-gift', BasicCardName.ATTACK, CardSuit.SPADE, 9)]
     ally.hp = 1
     s.turnSerial = 301
 
@@ -49,6 +51,11 @@ console.log('[相濡：致命伤害拦截]')
     check('相濡：致命伤害时给出询问', !!pend, s.pendingResponseQueue.map((p) => pendingCtx(p).skillId))
 
     handleRespond(s, zj.playerId, { action: 'confirm' } as any)
+    const pay1 = findPending(s, `${XIANGRU}_pay`)
+    check('相濡：交给伤害来源哪张牌由付款方自己选（不是引擎代选）',
+        !!pay1 && ((pendingCtx(pay1).candidateCardIds as string[]) ?? []).length === 3,
+        s.pendingResponseQueue.map((p) => pendingCtx(p).skillId))
+    handleRespond(s, zj.playerId, { cardId: 'zj-a' } as any)
     check('相濡：确认后伤害被防止（队友没掉血）', ally.hp === 1, ally.hp)
     check('相濡：本回合已发动过一次', zj.xiangruCountTurn === 301, zj.xiangruCountTurn)
 
@@ -57,8 +64,17 @@ console.log('[相濡：致命伤害拦截]')
     dealDamage(s, foe, ally, 2)
     check('相濡：同回合再次致命仍可询问', !!findPending(s, XIANGRU))
     handleRespond(s, zj.playerId, { action: 'confirm' } as any)
+    const pay2 = findPending(s, `${XIANGRU}_pay`)
+    check('相濡：第二次改为自选两张手牌弃置（不是引擎代选）',
+        !!pay2 && ((pendingCtx(pay2).candidateCardIds as string[]) ?? []).length === 2,
+        s.pendingResponseQueue.map((p) => pendingCtx(p).skillId))
+    handleRespond(s, zj.playerId, { cardIds: ['zj-b', 'zj-c'] } as any)
     check('相濡：第二次改为弃置两张', s.discard.length - discardBefore === 2,
         `${discardBefore} -> ${s.discard.length}`)
+    const giftAsk = findPending(s, `${XIANGRU}_gift`)
+    check('相濡：失去所有手牌后询问其他角色是否补一张', !!giftAsk, s.pendingResponseQueue.map((p) => pendingCtx(p).skillId))
+    const giver = s.generals[(giftAsk as any)?.targetGeneralIndex ?? 4]
+    handleRespond(s, giver.playerId, { cardId: giver.hand[0].id } as any)
     check('相濡：失去所有手牌后由其他角色补一张', zj.hand.length === 1, zj.hand.length)
     check('相濡：第二次伤害同样被防止', ally.hp === 1, ally.hp)
 

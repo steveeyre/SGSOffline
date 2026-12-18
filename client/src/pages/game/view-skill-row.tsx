@@ -30,7 +30,8 @@ export interface SkillButtonState {
     /** 按钮名字后面的后缀：`·失效` / `·已用` / `·1/2` */
     suffix: string
     useCount: number
-    maxUses: number
+    /** null = 理论无限发动（不显示次数后缀，也不按次数灰按钮） */
+    maxUses: number | null
 }
 
 export interface SkillButtonStateInput {
@@ -66,7 +67,7 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
 
     const usedThisTurn = skill.id === 'zhonghui_paiyi'
         ? (general.paiyiUsesPhase ?? 0) >= (general.paiyiLimitPhase ?? 1)
-        : useCount >= maxUses
+        : maxUses !== null && useCount >= maxUses
     const usedLimited = skill.id === 'doudizhu_qiangyi'
         // 强易按目标各限一次：所有其他角色都发过（或都没手牌）才变灰
         ? !gameState.generals.some((g) => g.alive && g !== general
@@ -91,7 +92,8 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
                         : noYinbingCards ? '没有可置于武将牌上的非基本牌'
                             : '本回合已使用')}）`
         : ''
-    const suffix = blockedReason ? '·失效' : (usedThisTurn || usedThisRound ? '·已用' : (useCount > 0 ? `·${useCount}/${maxUses}` : ''))
+    // 无限发动的技能没有次数上限：用过后不显示 `·N/99` 这类伪计数
+    const suffix = blockedReason ? '·失效' : (usedThisTurn || usedThisRound ? '·已用' : (maxUses !== null && useCount > 0 ? `·${useCount}/${maxUses}` : ''))
 
     return { disabled, disabledNote, suffix, useCount, maxUses }
 }

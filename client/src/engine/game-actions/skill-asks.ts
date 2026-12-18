@@ -404,24 +404,22 @@ export function confirmCaomaoQianlong(
     if (action === 'confirm') {
         const caomao_qianlong_max = Math.max(0, (ctx.caomao_qianlong_max as number) ?? 0)
         const qianlongPeeked = state.deck.splice(0, Math.min(3, state.deck.length))
-        const qianlongRanked = [...qianlongPeeked]
-            .sort((a, b) => qianlongKeepScore(b, targetGeneral) - qianlongKeepScore(a, targetGeneral))
-        // 规则是“获得其中的任意张”：玩家传 cardIds 按自选，未传时按价值从高到低取
-        const qianlongPick = (data.cardIds as string[] | undefined) ?? []
-        const qianlongGained = qianlongPick.length > 0
-            ? qianlongPeeked.filter(c => qianlongPick.includes(c.id)).slice(0, caomao_qianlong_max)
-            : qianlongRanked.slice(0, caomao_qianlong_max)
-        for (const c of qianlongGained) targetGeneral.hand.push(c)
-        const qianlongRest = qianlongPeeked.filter(c => !qianlongGained.includes(c))
-        // 决讨从牌堆底取牌：能合法使用的牌压在最下面，闪/无懈/借刀等留在上面
-        const qianlongJuetao = hasSkill(targetGeneral, 'caomao_juetao')
-            && !targetGeneral.usedLimitedSkills.includes('caomao_juetao')
-        const qianlongBottom = qianlongJuetao
-            ? [...qianlongRest].sort((a, b) =>
-                Number(juetaoUsableCard(a)) - Number(juetaoUsableCard(b)))
-            : qianlongRest
-        state.deck.push(...qianlongBottom)
-        addLog(state, `【${getGeneralName(targetGeneral)}】【潜龙】展示${qianlongPeeked.map(c => cardFullName(c)).join('、')}，获得${qianlongGained.length}张，其余置于牌堆底`)
+        if (qianlongPeeked.length === 0) return
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【潜龙】，展示牌堆顶${qianlongPeeked.length}张牌`)
+        // 文本要求玩家自己选择“获得其中任意张（至多X）”并以任意顺序置底：
+        // 不能由引擎按价值代选，复用观星/罪论的两栏排列面板，左栏=获得、右栏=牌堆底顺序。
+        state.pendingResponseQueue.push({
+            type: ResponseType.SKILL_GUANXING_ARRANGE,
+            targetGeneralIndex: state.generals.indexOf(targetGeneral),
+            context: {
+                skillId: 'caomao_qianlong',
+                guanxingCards: qianlongPeeked,
+                mode: 'qianlong',
+                caomao_qianlong_max,
+                guanxingTopLabel: `获得（至多${caomao_qianlong_max}张）`,
+                guanxingBottomLabel: '置于牌堆底（可拖动排序）',
+            },
+        })
     }
     return
 }

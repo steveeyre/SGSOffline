@@ -4,8 +4,8 @@
  * 卸尾：把两张手牌置于武将牌上称为“饵”，视为使用一张【杀】（目标走 askChooseTarget）。
  *   「视为使用一张【闪】」要挂在响应流程上，本次实现未接，只实装了【杀】的一半。
  * 诱阙：出牌阶段，用点数最小的一张“饵”与一名角色拼点（没有♠“饵”时本阶段失效）。
- *   拼点由引擎代选双方牌（管亥给对方看“饵”、对方取手牌里点数最小的一张），
- *   没赢的角色弃置点数大于自己拼点牌的手牌，并视为对赢家使用一张【杀】；
+ *   对方拼点的牌由对方自己选（SKILL_PICK_CARD，修备生效时只能选装备区的牌），
+ *   没赢的角色弃置点数大于自己拼点牌的所有手牌，并视为对赢家使用一张【杀】；
  *   这张【杀】造成伤害后管亥摸两张牌（按牌 id 记账，由 index.ts 的伤害钩子回调）。
  */
 import { BasicCardName, Card, CardSuit, GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-shared'
@@ -14,7 +14,7 @@ import { cardFullName, valueName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { askChooseTarget, drawForGeneral } from './damage'
-import { cardKeepValue, hasSkill, indexOfGeneral } from './base'
+import { detachCardFromHandOrEquip, equipCardsOf, hasSkill, indexOfGeneral } from './base'
 
 export interface GuanhaiSkillDeps {
     useVirtualSlash: (
@@ -113,15 +113,44 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guanhai_youque_target',
     if (!opponent?.alive || opponent.hand.length === 0) return { error: '目标没有手牌' }
     state.pendingResponseQueue.shift()
 
-    // 管亥出点数最小的“饵”，对方出手牌里点数最小的一张（引擎代选）
+    // 管亥出点数最小的一张“饵”（文本指定），对方拼点牌由对方自己选
     const erPool = [...(general.erCards ?? [])].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
     const er = erPool[0]
     if (!er) return { error: '【诱阙】：没有“饵”' }
-    general.erCards = (general.erCards ?? []).filter(c => c.id !== er.id)
-    const foeCard = [...opponent.hand].sort((a, b) => (a.value ?? 0) - (b.value ?? 0))[0]
-    const foeAt = opponent.hand.findIndex(c => c.id === foeCard.id)
-    opponent.hand.splice(foeAt, 1)
+    const xiubei = hasSkill(general, 'lukang_zu_xiubei') || hasSkill(opponent, 'lukang_zu_xiubei')
+    const oppUseEquip = xiubei && equipCardsOf(opponent).length > 0
+    const pool = oppUseEquip ? equipCardsOf(opponent) : opponent.hand
+    if (pool.length === 0) {
+        state.discard.push(er)
+        general.erCards = (general.erCards ?? []).filter(c => c.id !== er.id)
+        return { error: '【诱阙】：目标没有可拼点的牌' }
+    }
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: idx,
+        context: {
+            skillId: 'guanhai_youque_pick',
+            skillName: '诱阙',
+            mode: 'show',
+            count: 1,
+            mandatory: true,
+            description: `选择一张${oppUseEquip ? '装备区的牌' : '手牌'}与【${getGeneralName(general)}】拼点`,
+            candidateCardIds: pool.map(c => c.id),
+            guanhaiOwnerIndex: indexOfGeneral(state, general),
+            guanhaiTargetIndex: idx,
+            guanhaiErId: er.id,
+        },
+    })
+}) as ResponseHandler)
 
+function finishYouque(
+    state: GameState,
+    general: GeneralInstance,
+    opponent: GeneralInstance,
+    opponentIdx: number,
+    er: Card,
+    foeCard: Card,
+): void {
     const erVal = er.value ?? 0
     const foeVal = foeCard.value ?? 0
     const won = erVal > foeVal
@@ -130,10 +159,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guanhai_youque_target',
 
     const winner = won ? general : opponent
     const loser = won ? opponent : general
-    // 没赢的角色弃置点数大于自己拼点牌的手牌
+    // 没赢的角色弃置点数大于其拼点牌的所有手牌（不是引擎代选，规则要求全弃）
     const loserVal = winner === general ? foeVal : erVal
     const dropped = loser.hand.filter(c => (c.value ?? 0) > loserVal)
-        .sort((a, b) => cardKeepValue(b) - cardKeepValue(a)).slice(0, 6)
     for (const card of dropped) {
         loser.hand = loser.hand.filter(c => c.id !== card.id)
         state.discard.push(card)
@@ -156,7 +184,33 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guanhai_youque_target',
         return
     }
     addLog(state, `【诱阙】${getGeneralName(loser)}视为对${getGeneralName(winner)}使用一张【杀】`)
+}
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'guanhai_youque_pick', ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, any>
+    const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    if (ids.length !== 1) return { error: '请选择一张牌拼点' }
+    const picked = opponentCardOf(state, Number(ctx.guanhaiTargetIndex), ids[0])
+    if (!picked) return { error: '只能选择自己的牌拼点' }
+    const owner = state.generals[Number(ctx.guanhaiOwnerIndex)]
+    const er = (owner?.erCards ?? []).find(c => c.id === ctx.guanhaiErId)
+        ?? general.erCards?.find(c => c.id === ctx.guanhaiErId)
+    if (!owner?.alive || !er) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    state.pendingResponseQueue.shift()
+    owner.erCards = (owner.erCards ?? []).filter(c => c.id !== er.id)
+    const detached = detachCardFromHandOrEquip(state, general, picked.id)
+    if ('error' in detached) return { error: detached.error }
+    finishYouque(state, owner, general, Number(ctx.guanhaiTargetIndex), er, detached)
 }) as ResponseHandler)
+
+function opponentCardOf(state: GameState, idx: number, id: string): Card | undefined {
+    const g = state.generals[idx]
+    if (!g) return undefined
+    return g.hand.find(c => c.id === id) ?? equipCardsOf(g).find(c => c.id === id)
+}
 
 /** 诱阙的后续：这张【杀】造成伤害后，管亥摸两张牌（由 index.ts 的伤害钩子调用） */
 export function maybeGuanhaiYouqueHit(state: GameState, damageCardId: string | undefined): void {

@@ -70,7 +70,12 @@ body::before {
 .h-full { height: 100%; }
 .text-center { text-align: center; }
 
-/* ── 按钮：深色承托（案面亮、按钮深，靠金线交代边界）── */
+/* ── 按钮：一套「墨 · 纸 · 金 · 朱砂」材质 ──
+   默认 .btn = 墨漆描金签（深墨底 + 内描金线 + 顶面高光 + 颗粒）；
+   .btn-primary = 朱砂印签（印泥渐层 + 边缘沉积 + 内金线）；
+   .btn-secondary = 素纸签（宣纸底 + 墨线，专给「取消 / 关闭」）；
+   .btn-danger = 绛朱砂印（更深一档的印泥）。
+   四者都靠渐层、内描边与颗粒表现出材质，不再是一块纯色。 */
 .btn {
   position: relative;
   display: inline-flex;
@@ -79,10 +84,14 @@ body::before {
   padding: 7px 16px;
   border: 1px solid var(--line-900);
   border-radius: var(--radius-1);
+  /* 贴图素材在 client/public/image/ui/：墨漆用印泥斑驳做软光，纸签用纸纤维做正片叠底 */
   background:
-    linear-gradient(180deg, rgba(255, 244, 216, 0.12) 0%, rgba(255, 244, 216, 0) 48%),
-    linear-gradient(180deg, rgba(52, 44, 34, 0.96) 0%, rgba(26, 21, 16, 0.97) 100%);
+    url('/image/ui/seal-mottle.jpg') center / 160px repeat,
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 226, 170, 0.14) 0%, transparent 58%),
+    linear-gradient(180deg, rgba(84, 68, 46, 0.96) 0%, rgba(52, 43, 31, 0.97) 46%, rgba(24, 19, 13, 0.98) 100%);
+  background-blend-mode: soft-light, normal, normal;
   color: var(--paper-100);
+  text-shadow: 0 1px 1px rgba(8, 5, 2, 0.55);
   font-family: var(--font-ui);
   font-size: var(--text-14);
   letter-spacing: 1px;
@@ -93,8 +102,11 @@ body::before {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   box-shadow:
-    inset 0 1px 0 rgba(255, 236, 200, 0.18),
-    0 1px 3px rgba(20, 14, 8, 0.30);
+    inset 0 1px 0 rgba(255, 236, 200, 0.28),
+    inset 0 0 0 1px rgba(201, 162, 83, 0.34),
+    inset 0 -3px 6px rgba(8, 5, 2, 0.34),
+    0 1px 3px rgba(20, 14, 8, 0.34),
+    0 2px 8px rgba(20, 14, 8, 0.16);
 }
 
 /* 内描边 + 按压光晕：按下时从中心晕开，松手淡出 */
@@ -112,7 +124,7 @@ body::before {
   transition: opacity var(--t1) var(--ease-out), transform var(--t2) var(--ease-spring);
 }
 
-/* 表面颗粒：深底上用 overlay，避免纯渐变显得像塑料 */
+/* 表面颗粒：深底用 overlay、纸底用 multiply——同一张噪点图，按材质换混合方式 */
 .btn::after {
   content: '';
   position: absolute;
@@ -120,21 +132,29 @@ body::before {
   border-radius: inherit;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 140px 140px;
-  opacity: 0.10;
+  opacity: 0.12;
   mix-blend-mode: overlay;
   pointer-events: none;
+  z-index: 0;
 }
+
+.btn > * { position: relative; z-index: 1; }
 
 .btn:hover:not(:disabled) {
   color: var(--paper-pure);
   border-color: var(--gold-500);
   background:
-    linear-gradient(180deg, rgba(255, 244, 216, 0.18) 0%, rgba(255, 244, 216, 0) 48%),
-    linear-gradient(180deg, rgba(68, 58, 44, 0.96) 0%, rgba(34, 28, 21, 0.97) 100%);
+    url('/image/ui/seal-mottle.jpg') center / 160px repeat,
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 230, 176, 0.22) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(96, 78, 52, 0.96) 0%, rgba(60, 50, 36, 0.97) 46%, rgba(30, 24, 17, 0.98) 100%);
+  background-blend-mode: soft-light, normal, normal;
   transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 240, 210, 0.24),
-    0 2px 8px rgba(20, 14, 8, 0.34);
+    inset 0 1px 0 rgba(255, 240, 210, 0.34),
+    inset 0 0 0 1px rgba(232, 192, 90, 0.46),
+    inset 0 -3px 6px rgba(8, 5, 2, 0.34),
+    0 2px 8px rgba(20, 14, 8, 0.34),
+    0 0 12px rgba(232, 192, 90, 0.16);
 }
 
 .btn:active:not(:disabled) {
@@ -160,59 +180,108 @@ body::before {
   transform: none;
 }
 
+/* 朱砂印签：印泥不是平涂——上缘受光、下缘沉积、四周压一道内金线，颗粒压成印泥的沙面 */
 .btn-primary {
-  border-color: var(--gold-500);
-  background:
-    linear-gradient(180deg, rgba(255, 220, 205, 0.30) 0%, rgba(255, 220, 205, 0) 50%),
-    linear-gradient(180deg, var(--vermilion-500) 0%, var(--vermilion-600) 62%, var(--vermilion-700) 100%);
-  color: var(--paper-50);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 210, 190, 0.40),
-    inset 0 0 0 1px rgba(232, 192, 90, 0.22),
-    0 2px 8px rgba(120, 34, 22, 0.35);
-}
-
-.btn-primary:hover:not(:disabled) {
   border-color: var(--vermilion-700);
   background:
-    linear-gradient(180deg, rgba(255, 226, 210, 0.36) 0%, rgba(255, 226, 210, 0) 52%),
-    linear-gradient(180deg, var(--hp-low) 0%, var(--vermilion-500) 62%, var(--vermilion-700) 100%);
-  color: var(--paper-pure);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 216, 196, 0.46),
-    0 4px 14px rgba(140, 40, 26, 0.35);
-}
-
-.btn-secondary {
-  border-color: var(--indigo-600);
-  background:
-    linear-gradient(180deg, rgba(200, 228, 240, 0.18) 0%, rgba(200, 228, 240, 0) 50%),
-    linear-gradient(180deg, var(--indigo-500) 0%, var(--indigo-600) 62%, var(--indigo-700) 100%);
+    url('/image/ui/seal-mottle.jpg') center / 140px repeat,
+    radial-gradient(130% 110% at 30% 6%, rgba(255, 214, 186, 0.36) 0%, rgba(255, 214, 186, 0) 52%),
+    radial-gradient(90% 80% at 78% 102%, rgba(52, 12, 8, 0.55) 0%, transparent 62%),
+    linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 34%, var(--vermilion-600) 70%, var(--vermilion-700) 100%);
+  background-blend-mode: overlay, normal, normal, normal;
   color: var(--paper-50);
+  text-shadow: 0 1px 1px rgba(74, 18, 10, 0.6);
   box-shadow:
-    inset 0 1px 0 rgba(200, 230, 244, 0.26),
-    0 2px 8px rgba(20, 30, 38, 0.30);
+    inset 0 1px 0 rgba(255, 226, 206, 0.5),
+    inset 0 0 0 1px rgba(240, 215, 156, 0.55),
+    inset 0 -3px 7px rgba(58, 12, 8, 0.4),
+    0 2px 6px rgba(80, 22, 14, 0.42),
+    0 1px 2px rgba(20, 8, 4, 0.35);
 }
 
-.btn-secondary:hover:not(:disabled) {
+.btn-primary::after { opacity: 0.26; }
+
+.btn-primary:hover:not(:disabled) {
   border-color: var(--gold-500);
   background:
-    linear-gradient(180deg, rgba(210, 236, 246, 0.26) 0%, rgba(210, 236, 246, 0) 52%),
-    linear-gradient(180deg, var(--indigo-400) 0%, var(--indigo-500) 62%, var(--indigo-700) 100%);
+    url('/image/ui/seal-mottle.jpg') center / 140px repeat,
+    radial-gradient(130% 110% at 30% 4%, rgba(255, 228, 204, 0.44) 0%, rgba(255, 228, 204, 0) 54%),
+    radial-gradient(90% 80% at 78% 104%, rgba(64, 16, 10, 0.5) 0%, transparent 62%),
+    linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 40%, var(--vermilion-600) 76%, var(--vermilion-700) 100%);
+  background-blend-mode: overlay, normal, normal, normal;
   color: var(--paper-pure);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 214, 0.56),
+    inset 0 0 0 1px rgba(232, 192, 90, 0.7),
+    inset 0 -3px 7px rgba(58, 12, 8, 0.38),
+    0 4px 14px rgba(140, 40, 26, 0.38),
+    0 0 14px rgba(232, 160, 60, 0.3);
 }
 
+/* 素纸签：宣纸底 + 墨线 + 顶面受光，给「取消 / 关闭 / 放弃」这类不抢戏的按钮；
+   原先的纯靛青块与整体暖墨纸本主题冲突，这里改为纸本材质 */
+.btn-secondary {
+  border-color: var(--line-700);
+  background:
+    url('/image/ui/paper-fiber.jpg') center / 170px repeat,
+    linear-gradient(180deg, rgba(255, 253, 244, 0.7) 0%, rgba(255, 250, 236, 0) 46%),
+    linear-gradient(180deg, var(--paper-50) 0%, var(--paper-150) 58%, var(--paper-250) 100%);
+  background-blend-mode: multiply, normal, normal;
+  color: var(--ink-800);
+  text-shadow: 0 1px 0 rgba(255, 252, 240, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 244, 0.85),
+    inset 0 0 0 1px rgba(168, 128, 47, 0.34),
+    inset 0 -2px 5px rgba(138, 116, 72, 0.22),
+    0 1px 2px rgba(70, 52, 22, 0.26),
+    0 2px 6px rgba(70, 52, 22, 0.12);
+}
+
+.btn-secondary::after { opacity: 0.18; mix-blend-mode: multiply; }
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--gold-600);
+  background:
+    url('/image/ui/paper-fiber.jpg') center / 170px repeat,
+    linear-gradient(180deg, rgba(255, 255, 250, 0.82) 0%, rgba(255, 250, 236, 0) 48%),
+    linear-gradient(180deg, var(--paper-pure) 0%, var(--paper-100) 58%, var(--paper-200) 100%);
+  background-blend-mode: multiply, normal, normal;
+  color: var(--ink-900);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 250, 0.9),
+    inset 0 0 0 1px rgba(168, 128, 47, 0.5),
+    inset 0 -2px 5px rgba(138, 116, 72, 0.18),
+    0 3px 10px rgba(120, 90, 40, 0.24);
+}
+
+/* 绛朱砂印：比主按钮深一档，用于「跳过救援 / 确认弃牌」这类要让人停一秒的动作 */
 .btn-danger {
   border-color: var(--vermilion-700);
   background:
-    linear-gradient(180deg, rgba(255, 200, 180, 0.22) 0%, transparent 50%),
-    linear-gradient(180deg, var(--vermilion-600) 0%, var(--vermilion-700) 100%);
+    url('/image/ui/seal-mottle.jpg') center / 140px repeat,
+    radial-gradient(130% 110% at 30% 6%, rgba(255, 200, 170, 0.24) 0%, rgba(255, 200, 170, 0) 50%),
+    radial-gradient(90% 85% at 75% 104%, rgba(26, 8, 6, 0.62) 0%, transparent 64%),
+    linear-gradient(180deg, var(--vermilion-600) 0%, var(--vermilion-700) 62%, rgba(38, 12, 8, 0.98) 100%);
+  background-blend-mode: overlay, normal, normal, normal;
   color: var(--paper-50);
+  text-shadow: 0 1px 1px rgba(50, 12, 8, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 210, 188, 0.4),
+    inset 0 0 0 1px rgba(232, 192, 90, 0.42),
+    inset 0 -4px 8px rgba(30, 8, 6, 0.5),
+    0 2px 6px rgba(70, 18, 12, 0.42);
 }
 
+.btn-danger::after { opacity: 0.24; }
+
 .btn-danger:hover:not(:disabled) {
-  border-color: var(--vermilion-700);
-  box-shadow: 0 3px 12px rgba(120, 30, 18, 0.32);
+  border-color: var(--gold-500);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 198, 0.48),
+    inset 0 0 0 1px rgba(232, 192, 90, 0.62),
+    inset 0 -4px 8px rgba(30, 8, 6, 0.46),
+    0 3px 12px rgba(120, 30, 18, 0.36),
+    0 0 12px rgba(232, 160, 60, 0.24);
 }
 
 /* ── 输入框：纸面内凹 ── */

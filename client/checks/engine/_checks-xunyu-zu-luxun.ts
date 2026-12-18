@@ -365,6 +365,12 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     check('从风：第二次询问为②', !!ask2 && pendingCtx(ask2).luxun_sp_congfeng_yang === false, queue(s))
     const before2 = user.hand.length
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const pick2 = findPending(s, 'luxun_sp_congfeng_pick')
+    check('从风②：弃哪两张由从风拥有者自己选（不是引擎代选）',
+        !!pick2 && ((pendingCtx(pick2).candidateCardIds as string[]) ?? []).length === before2,
+        queue(s))
+    const drop2 = user.hand.slice(0, 2).map(c => c.id)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: drop2 } as any)
     check('从风②：弃置使用者两张牌', user.hand.length === before2 - 2, `${before2} -> ${user.hand.length}`)
     check('从风：②之后再切回①', lx.luxun_sp_congfeng_yang === true, lx.luxun_sp_congfeng_yang)
     // 不使用牌指定目标时不触发

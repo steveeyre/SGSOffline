@@ -148,3 +148,4 @@ wanshaResumeAction
 wanshaResumeCardId
 wanshaUseKey
 wanshaSkillSeq
+onlyHand

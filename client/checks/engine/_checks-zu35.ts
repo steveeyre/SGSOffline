@@ -3,12 +3,14 @@
  * 覆盖：全部 13 将定义与乱斗池成员；判定时分钗/耽道钩子（judge-extra-hooks）；
  * 忠允（卫瓘）同步点；纷势字段；新技能在注册表中可达。
  */
-import { CardSuit, TurnPhase } from 'sgsoffline-shared'
+import { CardSuit, TurnPhase, BasicCardName, ResponseType } from 'sgsoffline-shared'
 import { BRAWL_POOL_IDS, getGeneralById, getGeneralName } from '../../src/engine/generals'
 import { extraJudgeSuit, noteJudgeFinishedHooks } from '../../src/engine/game-actions/judge-extra-hooks'
 import { maybeWeiguanZhongyun } from '../../src/engine/game-actions/zu-zhuge-misc-skills'
 import { chizhangBlocksCard } from '../../src/engine/game-actions/legal-gates'
-import { buildMatch as build, card, check, finishChecks } from '../harness'
+import { dealDamage, handleRespond, handleUseCard } from '../../src/engine/game-actions'
+import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
 
 const NEW_GENERALS: Array<[string, string, number, string, string, string[]]> = [
     ['wangmingshan_zu', '族王明山', 3, 'wei', 'male', ['wangmingshan_zu_dianque', 'wangmingshan_zu_shengmo', 'wangmingshan_zu_zhongliu']],
@@ -113,6 +115,108 @@ for (const [id, name, hp, kingdom, gender, skills] of NEW_GENERALS) {
         const d = getGeneralById('zhugedan_zu')!.skills.find(k => /抚驭/.test(k.name))!
         return d.description.startsWith('吴势力技')
     })())
+}
+
+// 抚驭（族诸葛诞）：造成伤害后的交牌、选目标、获得牌都由本人手选，不再由引擎代选
+{
+    const s = build(['zhugedan_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 47)
+    const zd = s.generals[3]
+    const victim = s.generals[4]
+    zd.kingdomOverride = 'wu'
+    zd.hp = zd.maxHp - 1
+    zd.hand = [
+        card('fy1', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+        card('fy2', BasicCardName.DODGE, CardSuit.HEART, 6),
+    ]
+    victim.hand = [card('fy-t', BasicCardName.PEACH, CardSuit.CLUB, 7)]
+    s.turnSerial = 70
+    s.pendingResponseQueue = []
+    dealDamage(s, zd, victim, 1)
+    check('抚驭：伤害后询问是否发动（不是引擎直接代选交牌）',
+        !!findPending(s, 'zhugedan_zu_fuyu'), s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'fuyu' } as any)
+    check('抚驭：交给哪名角色由族诸葛诞自己选',
+        !!findPending(s, 'zhugedan_zu_fuyu_target'), s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
+    const givePick = findPending(s, 'zhugedan_zu_fuyu_give') as any
+    check('抚驭：交出哪张牌由族诸葛诞自己选（不是 lowValueCard）',
+        !!givePick && (givePick.context?.candidateCardIds ?? []).includes('fy1')
+        && (givePick.context?.candidateCardIds ?? []).includes('fy2'),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['fy1'] } as any)
+    const gainPick = findPending(s, 'zhugedan_zu_fuyu_gain') as any
+    check('抚驭：获得其哪X张牌由族诸葛诞自己选（不是引擎代选）',
+        !!gainPick && (gainPick.context?.candidateCardIds ?? []).length === 2,
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['fy-t'] } as any)
+    check('抚驭：类型均相同时由本人选择回复体力或令其摸牌',
+        !!findPending(s, 'zhugedan_zu_fuyu_choice')
+        && zd.hand.some(c => c.id === 'fy-t') && victim.hand.some(c => c.id === 'fy1'),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+}
+
+// 自矜（谋诸葛瑾）：使用非伤害牌后，弃哪张牌由本人选，不是引擎按价值代弃
+{
+    const s = build(['zhugejin_mou', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 48)
+    const zj = s.generals[3]
+    zj.acquiredSkills = ['zhugejin_mou_ziqing']
+    zj.hp = zj.maxHp - 1
+    zj.hand = [
+        card('zj1', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('zj2', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+        card('zj3', BasicCardName.DODGE, CardSuit.DIAMOND, 6),
+    ]
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 71
+    s.pendingResponseQueue = []
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'zj1' } as any)
+    check('自矜：使用未造成伤害的牌后询问弃牌或失去体力',
+        !!findPending(s, 'zhugejin_mou_ziqing_choice'), s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'discard' } as any)
+    const zjPick = findPending(s, 'zhugejin_mou_ziqing_pick') as any
+    check('自矜：弃哪张牌由本人选（不是 lowValueCard）',
+        !!zjPick && (zjPick.context?.candidateCardIds ?? []).includes('zj2')
+        && (zjPick.context?.candidateCardIds ?? []).includes('zj3'),
+        s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['zj3'] } as any)
+    check('自矜：按所选弃置一张牌（保留另一张）',
+        zj.hand.length === 1 && zj.hand[0].id === 'zj2' && s.discard.some(c => c.id === 'zj3'),
+        { hand: zj.hand.map(c => c.id), discard: s.discard.map(c => c.id) })
+}
+
+// 断鞅（黄祖）：造成伤害后重铸哪至多两张牌由黄祖自己选，不再由 lowValueCard 代挑
+{
+    const s = build(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 49)
+    const hz = s.generals[3]
+    const victim = s.generals[4]
+    hz.hand = []
+    victim.hand = [
+        card('dy-1', BasicCardName.PEACH, CardSuit.HEART, 9),
+        card('dy-2', BasicCardName.ATTACK, CardSuit.SPADE, 2),
+    ]
+    s.deck = [
+        card('dy-d1', BasicCardName.DODGE, CardSuit.HEART, 4),
+        card('dy-d2', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
+        card('dy-d3', BasicCardName.PEACH, CardSuit.CLUB, 6),
+        card('dy-d4', BasicCardName.PEACH, CardSuit.CLUB, 7),
+        card('dy-d5', BasicCardName.PEACH, CardSuit.CLUB, 8),
+    ]
+    s.pendingResponseQueue = [{
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: 3,
+        context: {
+            skillId: 'huangzu_duanyang_pick',
+            skillName: '断鞅',
+            candidateCardIds: ['dy-1', 'dy-2'],
+            huangzu_duanyang_victimIndex: 4,
+        },
+    } as any]
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['dy-2'] } as any)
+    check('断鞅：重铸哪张牌由黄祖本人选（不是 lowValueCard），选完摸四张',
+        victim.hand.some(c => c.id === 'dy-1') && !victim.hand.some(c => c.id === 'dy-2')
+        && s.discard.some(c => c.id === 'dy-2') && hz.hand.length === 4,
+        { victim: victim.hand.map(c => c.id), hz: hz.hand.length, discard: s.discard.map(c => c.id) })
 }
 
 // 鸱张：同色禁响应判据（红牌弃置 ⇒ 不能以红牌响应，黑牌放行）

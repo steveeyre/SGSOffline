@@ -14,10 +14,11 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { hasSkill, indexOfGeneral, lowValueCard, recoverHp, registerHpChangeHook } from './base'
+import { equipCardsOf, hasSkill, indexOfGeneral, recoverHp, registerHpChangeHook } from './base'
 import { dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { pindianStart } from './pindian'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
+import { askPickCard } from './skill-primitives'
 
 const isRed = (c: Card) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
 
@@ -302,12 +303,6 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xunyu_zu_funing_pick', ((st
             addLog(state, `【${getGeneralName(general)}】【抚宁】交出的牌多于本回合受伤角色数（${given.length}>${damagedCount}），选择${fuDrop}张手牌弃置`)
             return
         }
-        while (general.hand.length > general.maxHp) {
-            const drop = lowValueCard(general) ?? general.hand[general.hand.length - 1]
-            const i = general.hand.indexOf(drop)
-            if (i < 0) break
-            state.discard.push(general.hand.splice(i, 1)[0])
-        }
         addLog(state, `【${getGeneralName(general)}】【抚宁】交出的牌多于本回合受伤角色数（${given.length}>${damagedCount}），手牌调整至${general.maxHp}张`)
     }
 }) as ResponseHandler)
@@ -481,11 +476,38 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luxun_sp_congfeng', 
         return
     }
     if (!user?.alive) return
-    for (let i = 0; i < 2; i++) {
-        const card = lowValueCard(user)
-        if (!card) break
-        const removed = removeCardFromHandOrEquip(state, user, card.id)
-        if (removed && typeof removed === 'object' && 'error' in removed) break
+    const pool = [...user.hand, ...equipCardsOf(user)]
+    if (pool.length === 0) return
+    const need = Math.min(2, pool.length)
+    // 弃置使用者哪两张牌由从风拥有者自己选，不再按价值代选
+    askPickCard(state, general, 'luxun_sp_congfeng_pick', '从风',
+        `选择弃置【${getGeneralName(user)}】${need}张牌`, {
+            count: need,
+            mode: 'congfeng',
+            candidateCardIds: pool.map(c => c.id),
+            extra: { allowEquip: true, minCount: need, mandatory: true, luxun_sp_congfeng_userId: ctx.luxun_sp_congfeng_userId },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'luxun_sp_congfeng_pick', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const user = state.generals[(ctx.luxun_sp_congfeng_userId as number) ?? -1]
+    if (!user?.alive) {
+        state.pendingResponseQueue.shift()
+        return
     }
-    addLog(state, `【${getGeneralName(general)}】【从风】弃置【${getGeneralName(user)}】两张牌`)
+    const pool = new Set([...user.hand, ...equipCardsOf(user)].map(c => c.id))
+    const raw = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    const ids = [...new Set(raw)]
+    const need = Math.min(2, pool.size)
+    if (ids.length !== need) return { error: `请选择弃置${need}张牌` }
+    if (!ids.every(id => pool.has(id))) return { error: '只能选择使用者区域里的牌' }
+    state.pendingResponseQueue.shift()
+    let dropped = 0
+    for (const id of ids) {
+        const removed = removeCardFromHandOrEquip(state, user, id)
+        if (removed && typeof removed === 'object' && 'error' in removed) continue
+        dropped += 1
+    }
+    addLog(state, `【${getGeneralName(general)}】【从风】弃置【${getGeneralName(user)}】${dropped}张牌`)
 }) as ResponseHandler)

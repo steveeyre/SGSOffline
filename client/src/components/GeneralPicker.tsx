@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { GeneralDefinition } from 'sgsoffline-shared'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from './Tooltip'
+import { KingdomSeal } from './KingdomSeal'
 import './GeneralPicker.css'
 
 interface GeneralPickerProps {
@@ -67,6 +68,7 @@ export function GeneralPicker({ open, title, pool, usedIds, onPick, onClose }: G
                                 onMouseMove={onMove}
                                 onMouseLeave={onLeave}
                             >
+                                <KingdomSeal kingdom={g.kingdom} className="gp-kingdom" />
                                 {GENERAL_IMAGE[g.id]
                                     ? <img
                                         src={GENERAL_IMAGE[g.id]}

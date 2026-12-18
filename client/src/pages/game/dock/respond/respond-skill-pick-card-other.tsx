@@ -16,8 +16,10 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
     const candidates: string[] = pctx?.candidateCardIds ?? []
     const picker = dock.gameState.generals[dock.pendingResponse.targetGeneralIndex]
     const equipSlots = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const
+    const rawCandidates: string[] = pctx?.candidateCardIds ?? []
     const equipChoices = pctx?.allowEquip
-    ? equipSlots.map(slot => ({ slot, card: picker?.equip?.[slot] })).filter(e => !!e.card)
+    ? equipSlots.map(slot => ({ slot, card: picker?.equip?.[slot] }))
+        .filter(e => !!e.card && (rawCandidates.length === 0 || rawCandidates.includes(e.card!.id)))
     : []
     const equipPickedIds = equipChoices
     .filter(e => dock.selectedEquipSlots.includes(e.slot))
@@ -33,18 +35,21 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
         ...(me?.hand ?? []).map((c: Card) => c.id),
         ...Object.values(me?.equip ?? {}).filter((c): c is Card => !!c).map((c) => c.id),
     ])
-    const ownerOf = new Map<string, { card: Card; ownerIdx: number; area: 'hand' | 'equip' }>()
+    const ownerOf = new Map<string, { card: Card; ownerIdx: number; area: 'hand' | 'equip' | 'judge' }>()
     dock.gameState.generals.forEach((g, i) => {
         for (const c of g.hand ?? []) if (!ownerOf.has(c.id)) ownerOf.set(c.id, { card: c, ownerIdx: i, area: 'hand' })
         for (const c of Object.values(g.equip ?? {})) {
             if (c && !ownerOf.has(c.id)) ownerOf.set(c.id, { card: c, ownerIdx: i, area: 'equip' })
+        }
+        for (const c of g.judgeZone ?? []) {
+            if (c && !ownerOf.has(c.id)) ownerOf.set(c.id, { card: c, ownerIdx: i, area: 'judge' })
         }
     })
     const watchOwnerIdx = pctx?.watchHandOwnerIndex
     for (const c of pctx?.watchHandCards ?? []) {
         if (!ownerOf.has(c.id)) ownerOf.set(c.id, { card: c, ownerIdx: watchOwnerIdx ?? responderIdx, area: 'hand' })
     }
-    const foreignGroups = new Map<number, { card: Card; area: 'hand' | 'equip' }[]>()
+    const foreignGroups = new Map<number, { card: Card; area: 'hand' | 'equip' | 'judge' }[]>()
     for (const id of candidates) {
         if (ownIds.has(id)) continue
         const hit = ownerOf.get(id)
@@ -96,7 +101,7 @@ export function RespondSkillPickCardOtherBlock({ ctx: page }: { ctx: DockCtx }) 
                 : (watchOwnerIdx !== undefined ? '对方' : '该角色')
             return ownerCards.map(({ card, area }) => (
                 <CardPickFace key={card.id} card={card}
-                    tag={`${ownerName}·${area === 'hand' ? '手牌' : '装备'}`}
+                    tag={`${ownerName}·${area === 'hand' ? '手牌' : area === 'equip' ? '装备' : '判定区'}`}
                     selected={dock.selectedCardIds.includes(card.id)}
                     onClick={() => toggleForeign(card.id)} />
             ))

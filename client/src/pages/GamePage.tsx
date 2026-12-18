@@ -163,6 +163,12 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const [selectedEquipSlots, setSelectedEquipSlots] = useState<string[]>([])
     // 气泡提示
     const { tooltip, onEnter: tooltipEnter, onMove: tooltipMove, onLeave: tooltipLeave } = useTooltip(1500)
+    /** 给按钮 / 小标签挂自绘悬停说明：与牌面、武将卡共用同一个 TooltipBubble，不再写原生 title */
+    const hintTip = (text: string) => ({
+        onMouseEnter: (e: React.MouseEvent) => tooltipEnter(e, { title: '', items: [{ name: '', desc: text }] }),
+        onMouseMove: tooltipMove,
+        onMouseLeave: tooltipLeave,
+    })
     // AI 演算节奏：正常 / 快速 / 瞬时
     const [pace, setPace] = useState(getLocalPace())
     // 静音开关（含背景音乐），持久化在设置里
@@ -171,10 +177,14 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     // 手牌区宽度：按张数算负间距，牌面尺寸保持不变
     const handRef = useRef<HTMLDivElement | null>(null)
     const [handWidth, setHandWidth] = useState(0)
+    const [handHeight, setHandHeight] = useState(0)
     useLayoutEffect(() => {
         const el = handRef.current
         if (!el) return
-        const update = () => setHandWidth(el.clientWidth)
+        const update = () => {
+            setHandWidth(el.clientWidth)
+            setHandHeight(el.clientHeight)
+        }
         update()
         const ro = new ResizeObserver(update)
         ro.observe(el)
@@ -433,7 +443,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 手牌一多就压缩间距而不是缩牌面：牌面尺寸固定，逐步叠压直到放得下；
     // 压到牌面读不全时打开左侧窄条信息列，压到窄条也放不下时改显紧凑清单
-    const handCardMetrics = handCardMetricsOf(sortedHandCards.length, handWidth)
+    const handCardMetrics = handCardMetricsOf(sortedHandCards.length, handWidth, handHeight)
     const useHandListView = handCardMetrics.listMode && !handForceCardRow
 
     // 弃牌阶段还需弃置的张数：手牌数 - 当前手牌上限。
@@ -1623,23 +1633,23 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 return (
                     <div className="td-battle-bar">
                         <b className="td-battle-tag">塔防</b>
-                        <span title="难度 0–5，累积生效">难度 {info.difficulty}</span>
-                        <span title="帅旗耐久归零则整场失败">帅旗 {info.flagHp}/{info.flagMax}</span>
-                        <span title={`共 ${info.ringTotal} 环`}>第 {info.ring}/{info.ringTotal} 环</span>
-                        <span title="本环第几轮">第 {info.round} 轮</span>
+                        <span {...hintTip('难度 0–5，累积生效')}>难度 {info.difficulty}</span>
+                        <span {...hintTip('帅旗耐久归零则整场失败')}>帅旗 {info.flagHp}/{info.flagMax}</span>
+                        <span {...hintTip(`共 ${info.ringTotal} 环`)}>第 {info.ring}/{info.ringTotal} 环</span>
+                        <span {...hintTip('本环第几轮')}>第 {info.round} 轮</span>
                         {info.floor && info.floorLabel && (
-                            <span title="S：本层敌方上行值之和；C：本层我方牵制值之和（只按武将推导）；S < C 表示已成牵制">
+                            <span {...hintTip('S：本层敌方上行值之和；C：本层我方牵制值之和（只按武将推导）；S < C 表示已成牵制')}>
                                 {info.floorLabel} S {info.s} / C {info.c}{info.contained ? ' · 牵制' : ''}
                             </span>
                         )}
-                        <span title="本轮部署剩余费用（含结转）">费用 {info.fee}</span>
+                        <span {...hintTip('本轮部署剩余费用（含结转）')}>费用 {info.fee}</span>
                     </div>
                 )
             })()}
             {/* 牌堆 / 弃牌堆 / 记牌：牌桌右上角小框 */}
             {/* 第 N 轮与当前阶段常驻左上角（塔防有自己顶部信息条，不重复挂） */}
             {!isTdBattleActive() && (
-                <div className="table-round-chip" title="当前轮次与阶段">
+                <div className="table-round-chip" {...hintTip('当前轮次与阶段')}>
                     <span className="table-round-num">第 {Math.max(1, roundState?.roundNumber ?? 1)} 轮</span>
                     <span className="table-round-phase">{PHASE_BANNER_LABEL[turnPhase] ?? ''}</span>
                 </div>
@@ -1647,23 +1657,23 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             <div className="table-chips">
                 <div className="table-chip table-chip-deck">牌堆<b>{gameState.deckCount}</b></div>
                 <div className="table-chip click" role="button" tabIndex={0}
-                    title="查看公开信息下的剩余关键牌"
+                    {...hintTip('查看公开信息下的剩余关键牌')}
                     onClick={openPoolStats}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openPoolStats() }}>
                     记牌
                 </div>
                 <div className="table-chip click table-chip-discard" role="button" tabIndex={0}
-                    title="点击查看弃牌堆"
+                    {...hintTip('点击查看弃牌堆')}
                     onClick={() => setShowDiscard(true)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setShowDiscard(true) }}>
                     弃牌<b>{discardPile.length}</b>
                 </div>
                 {(gameState.delayedPindianPairs?.length ?? 0) > 0 && (
-                    <div className="table-chip table-chip-pindian" title={`延时拼点：${(gameState.delayedPindianPairs ?? []).map((p) => {
+                    <div className="table-chip table-chip-pindian" {...hintTip(`延时拼点：${(gameState.delayedPindianPairs ?? []).map((p) => {
                         const a = GENERAL_NAMES[generals[p.initiatorIndex]?.generalId ?? ''] ?? '该角色'
                         const b = GENERAL_NAMES[generals[p.opponentIndex]?.generalId ?? ''] ?? '该角色'
                         return `【${p.skillName}】${a} 对 ${b}`
-                    }).join('、')}（拼点牌已扣置，待【技能】公开）`}>
+                    }).join('、')}（拼点牌已扣置，待【技能】公开）`)}>
                         扣置拼点<b>{gameState.delayedPindianPairs?.length ?? 0}</b>
                     </div>
                 )}
@@ -1692,6 +1702,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             }
                             onTooltipEnter={(e) => { const c = generalTooltipById(g.generalId, g.acquiredSkills, g); if (c) tooltipEnter(e, c) }}
                             onEquipTooltip={(e, card) => tooltipEnter(e, equipTooltipContent(card))}
+                            onTextTooltip={(e, text) => tooltipEnter(e, { title: '', items: [{ name: '', desc: text }] })}
                             onTooltipMove={tooltipMove}
                             onTooltipLeave={tooltipLeave}
                         />
@@ -1705,7 +1716,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 {/* 让先选择（仅冷色方、仅第1大回合前） */}
                 {!isPair && !rogueMode && roundState?.waitingForYield && myFaction === Faction.COOL && (
                     <div className="action-unit-choice">
-                        <div className="action-choice-label" style={{ color: '#ffd700' }}>
+                        <div className="action-choice-label action-choice-warn">
                             请选择：先手 或 让先
                         </div>
                         <button className="btn btn-secondary" onClick={() => emit.yieldChoice({ yield: false })}>
@@ -1810,6 +1821,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             isViewing={isViewing}
                             onTooltipEnter={(e) => { const c = generalTooltipById(g.generalId, g.acquiredSkills, g); if (c) tooltipEnter(e, c) }}
                             onEquipTooltip={(e, card) => tooltipEnter(e, equipTooltipContent(card))}
+                            onTextTooltip={(e, text) => tooltipEnter(e, { title: '', items: [{ name: '', desc: text }] })}
                             onTooltipMove={tooltipMove}
                             onTooltipLeave={tooltipLeave}
                             />
@@ -1870,14 +1882,16 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
           {/* 右侧日志面板 */}
           <div className="game-log-sidebar">
             <div className="game-log-sidebar-header">
-                <span>{isSpectator ? '👁 观战中' : '游戏日志'}</span>
-                <div style={{ display: 'flex', gap: 6 }}>
-                    <button className="btn-surrender" title="让规则 AI 评一下这一手"
+                <span className={isSpectator ? 'log-sidebar-title log-sidebar-title-spectator' : 'log-sidebar-title'}>
+                    {isSpectator ? '观战中' : '游戏日志'}
+                </span>
+                <div className="log-sidebar-tools">
+                    <button className="log-sidebar-btn" {...hintTip('让规则 AI 评一下这一手')}
                         onClick={openCoach}>
                         教练
                     </button>
                     {!isSpectator && (
-                        <button className="btn-surrender" title="正常：动画播完就走（下限 300ms）；快速：下限 160ms"
+                        <button className="log-sidebar-btn" {...hintTip('正常：动画播完就走（下限 300ms）；快速：下限 160ms')}
                             onClick={() => {
                                 const next = pace >= PAUSE_NORMAL ? PAUSE_FAST : PAUSE_NORMAL
                                 setLocalPace(next)
@@ -1887,7 +1901,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         </button>
                     )}
                     {!isSpectator && (
-                        <button className="btn-surrender" title="开关全部音效"
+                        <button className="log-sidebar-btn" {...hintTip('开关全部音效')}
                             onClick={() => {
                                 const next = saveSettings({ muted: !muted })
                                 setMuted(next.muted)
@@ -1895,12 +1909,12 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             音效：{muted ? '关' : '开'}
                         </button>
                     )}
-                    <button className="btn-surrender" title="点击日志复制复盘 ID；Shift+点击清空清单"
+                    <button className="log-sidebar-btn" {...hintTip('点击日志复制复盘 ID；Shift+点击清空清单')}
                         onClick={(ev) => { if (ev.shiftKey) handleClearReviewQueue(); else void handleCopyReviewQueue() }}>
                         复盘 {reviewCount}
                     </button>
                     {!isSpectator && (
-                        <button className="btn-surrender" onClick={() => {
+                        <button className="log-sidebar-btn" {...hintTip('返回模式选择')} onClick={() => {
                             setConfirmRequest({
                                 title: '新开一局',
                                 message: '返回模式选择？（本局进度不会保留）',
@@ -1925,7 +1939,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                     <span
                                         key={label}
                                         className="rb-tac-name"
-                                        title={`${label}：${tacticTip(label)}`}
+                                        {...hintTip(`${label}：${tacticTip(label)}`)}
                                     >
                                         {label}{i < rogue.brief.enemyTactics.length - 1 ? '、' : ''}
                                     </span>
@@ -1958,7 +1972,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                         <span
                                             key={label}
                                             className="rb-tac-name"
-                                            title={`${label}：${tacticTip(label)}`}
+                                            {...hintTip(`${label}：${tacticTip(label)}`)}
                                         >
                                             {label}{i < rogue.brief.allyTactics.length - 1 ? '、' : ''}
                                         </span>
@@ -2146,7 +2160,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 </div>
           </div>
             {aiThinking && (
-                <div className="ai-thinking" title="对方正在决策">
+                <div className="ai-thinking" {...hintTip('对方正在决策')}>
                     <span className="dot" />对方思考中
                 </div>
             )}
@@ -2174,10 +2188,10 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             <div className="discard-empty">当前不是你的出牌阶段，或没有可用的动作</div>
                         )}
                         {coachTips.map((tip, i) => (
-                            <div key={tip.key} className="discard-modal-card" style={{ textAlign: 'left' }}>
+                            <div key={tip.key} className="discard-modal-card discard-modal-card-tip">
                                 <span className="dmc-name">
                                     {i + 1}. {tip.label} · {tip.turnValue} 分
-                                    <span style={{ color: 'var(--color-text-dim)' }}>
+                                    <span className="dmc-sub">
                                         （收益 {tip.gain} / 风险 {tip.risk} / 战略 {tip.strategic}）
                                     </span>
                                 </span>
@@ -2197,7 +2211,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     <div className="discard-modal-list">
                         {poolStats.cards.map((c) => (
                             <div key={c.key} className="discard-modal-card"
-                                title={`${c.label}：尚未露面 ${c.left} 张${c.played > 0 ? `，已使用/弃置 ${c.played} 张` : ''}`}>
+                                {...hintTip(`${c.label}：尚未露面 ${c.left} 张${c.played > 0 ? `，已使用/弃置 ${c.played} 张` : ''}`)}>
                                 <span className="dmc-name">【{c.label}】剩 {c.left}{c.played > 0 ? ` · 出 ${c.played}` : ''}</span>
                             </div>
                         ))}
@@ -2238,7 +2252,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             }
                             ordered.sort((a, b) => b.count - a.count)
                             return ordered.map((g) => (
-                                <div key={g.name} className="discard-modal-card" title={`【${cardNameOf(g.name)}】${g.count} 张`}>
+                                <div key={g.name} className="discard-modal-card" {...hintTip(`【${cardNameOf(g.name)}】${g.count} 张`)}>
                                     <span className="dmc-name">【{cardNameOf(g.name)}】×{g.count}</span>
                                 </div>
                             ))

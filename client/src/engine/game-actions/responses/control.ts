@@ -126,24 +126,18 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
             addLog(state, `【${getGeneralName(general)}】【峻刑】翻面并摸${drawn.length}张牌`)
             return
         }
+        const jxPool = [...general.hand, ...Object.values(general.equip).filter((c) => !!c)]
+        const jxTake = Math.min(count, jxPool.length)
         let left = count
-        // 弃哪 X 张由被峻刑者自己挑
-        if (pushPickOwnCardAsk(state, general, {
+        // 弃哪 X 张由被峻刑者自己挑；牌不足时让其挑实际有的张数，不再自动按价值代弃
+        if (jxTake > 0 && pushPickOwnCardAsk(state, general, {
             skillId: 'manchong_junxing_discard',
             skillName: '峻刑',
-            description: `【峻刑】选择${count}张牌弃置（手牌或装备区）`,
-            count,
+            description: `【峻刑】选择${jxTake}张牌弃置（手牌或装备区）`,
+            count: jxTake,
         })) {
-            addLog(state, `【${getGeneralName(general)}】【峻刑】选择要弃置的${count}张牌`)
+            addLog(state, `【${getGeneralName(general)}】【峻刑】选择要弃置的${jxTake}张牌`)
             return
-        }
-        // 付不出 X 张（旧口径允许多少弃多少），只能自动清到没有为止
-        while (left > 0) {
-            const c = lowValueCard(general)
-            if (!c) break
-            const removed = removeCardFromHandOrEquip(state, general, c.id)
-            if ('error' in removed) break
-            left--
         }
         addLog(state, `【${getGeneralName(general)}】【峻刑】弃置${count - left}张牌并失去1点体力`)
         loseHp(state, general, 1)

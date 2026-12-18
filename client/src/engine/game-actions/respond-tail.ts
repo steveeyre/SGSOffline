@@ -36,6 +36,7 @@ import { handleDuelResponse } from './duel-response'
 import { performSkillJudge, maybeTriggerLeiji } from './judge'
 import { handleDodgeResponse, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
+import { runCardPlayedHooks } from './card-used-hooks'
 import './card-use'
 import './skill-packs-load'
 import '../turn-phase-flow'
@@ -294,8 +295,18 @@ export function calcKillDamage(state: GameState, attacker: GeneralInstance | nul
             if (!preview) attacker.liegongBonusTarget = undefined
             bonusLog(`【烈弓】加成！杀伤害+1`)
         }
+        // 振锋（SP太史慈）：指定目标时其手牌数≤你，此【杀】对其伤害+1
+        if (target && attackCard?.taishiciSpZhenfengBonusTargets?.includes(state.generals.indexOf(target))) {
+            dmg += 1
+            bonusLog(`【振锋】加成！对【${getGeneralName(target)}】的杀伤害+1`)
+        }
+        // 饮战（SP太史慈）：此阶段下一张杀伤害-1、下下张杀伤害+1
+        if (attackCard?.taishiciSpYinzhanDelta) {
+            dmg += attackCard.taishiciSpYinzhanDelta
+            bonusLog(`【饮战】修正！杀伤害${attackCard.taishiciSpYinzhanDelta > 0 ? '+1' : '-1'}`)
+        }
     }
-    return dmg
+    return Math.max(0, dmg)
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -591,6 +602,7 @@ export function markPlayedBasic(general: GeneralInstance, card: Card): void {
     if (card.category !== CardCategory.BASIC) return
     markBasicUsed(general, String(card.name))
     clearZhenyuOnHandBasic(general, String(card.name))
+    runCardPlayedHooks(general, card)
 }
 
 /** 节命（界荀彧）：令其摸X张（X为其体力上限，至多5），然后手牌弃置至X张 */

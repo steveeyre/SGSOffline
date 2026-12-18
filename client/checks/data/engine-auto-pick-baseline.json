@@ -1,0 +1,4 @@
+{
+  "note": "引擎代选 helper 的剩余调用数（按文件）。只许下降；修掉一处后用 --write-baseline 收紧。",
+  "files": {}
+}

@@ -2,7 +2,7 @@
  * 单机引擎回归检查：npm run check --workspace=client
  * 全部用例使用固定随机种子，失败时退出码非 0。
  */
-import { Faction, SeatRole, TurnPhase, CardSuit, CardCategory, BasicCardName, TrickCardName, EquipSlot, EquipmentCardName, ResponseType } from 'sgsoffline-shared'
+import { Faction, SeatRole, TurnPhase, CardSuit, CardCategory, BasicCardName, TrickCardName, TrickType, EquipSlot, EquipmentCardName, ResponseType } from 'sgsoffline-shared'
 import { pendingCtx } from '../../src/engine/pending-context'
 import { toClientView } from '../../src/engine/game-state'
 import { getGeneralById } from '../../src/engine/generals'
@@ -396,6 +396,10 @@ console.log('[胆守：弃置装备]')
         },
     }]
     handleRespond(s, HUMAN_PLAYER_ID, { action: '1' } as any)
+    const discardPick = findPending(s, 'zhuran_danshou_discard')
+    check('胆守①：弃目标哪张牌由朱然自己选（不是引擎代选）',
+        !!discardPick && (pendingCtx(discardPick).candidateCardIds ?? []).includes('ds-t'), queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'ds-t' } as any)
     const pick = findPending(s, 'zhuran_danshou_cost')
     check('胆守的弃牌代价可选装备',
         !!pick && (pendingCtx(pick).candidateCardIds ?? []).includes('ds-eq'), queue(s))
@@ -629,6 +633,28 @@ console.log('[作威与自固（孙綝）]')
         check('强峙：发动后按钮应判定「本回合已发动」',
             skillBlockedReason(zh, 'zhenghun_qiangzhi', { turnSerial: s.turnSerial }) === '本回合【强峙】已发动',
             skillBlockedReason(zh, 'zhenghun_qiangzhi', { turnSerial: s.turnSerial }))
+        zh.qiangzhiTurn = undefined
+        s.turnSerial = 54
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 3
+        s.activePlayerFaction = Faction.WARM
+        zh.hand = [
+            card('qz1', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+            card('qz2', BasicCardName.DODGE, CardSuit.HEART, 5),
+            card('qz4', BasicCardName.PEACH, CardSuit.DIAMOND, 5),
+        ]
+        const qzTarget = s.generals[4]
+        qzTarget.hand = [card('qz3', BasicCardName.PEACH, CardSuit.CLUB, 5)]
+        const qzHp = qzTarget.hp
+        const qzRes = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'zhenghun_qiangzhi', targetIndices: [4] } as any)
+        const qzPick = findPending(s, 'zhenghun_qiangzhi_pick') as any
+        check('强峙：由郑浑自己选三张弃置（不是引擎代选）',
+            !(qzRes && 'error' in qzRes) && !!qzPick && (qzPick.context?.candidateCardIds ?? []).length === 4,
+            qzRes ?? s.pendingResponseQueue.map((p: any) => p.context?.skillId))
+        handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['qz1', 'qz2', 'qz4'] } as any)
+        check('强峙：弃置自己三张牌后自己对其造成1点伤害',
+            zh.hand.length === 0 && qzTarget.hand.length === 1 && qzTarget.hp === qzHp - 1,
+            { zh: zh.hand.length, target: qzTarget.hand.length, hp: qzTarget.hp, was: qzHp })
     }
     // ⑥ 其余「限次主动技」的同源缺口：结算只写自己的计数 / 阶段键，按钮读不到
     {
@@ -982,6 +1008,48 @@ console.log('[英魂]')
     runTurnStart(normal)
     check('标孙坚满血不询问英魂',
         !normal.pendingResponseQueue.some((p: any) => p.type === ResponseType.SKILL_YINGHUN_CHOOSE), queue(normal))
+
+    // 英魂弃牌触发屯田：必须先问完屯田，再进入界孙坚的判定阶段（不能先弹兵粮寸断的无懈询问）
+    const order = build(['sunjian_jie', 'dengai', 'sunquan'], ['caocao', 'huatuo', 'guojia'], 831)
+    const sjOrder = order.generals[3]
+    const dengaiOrder = order.generals[4]
+    sjOrder.hp = sjOrder.maxHp - 1
+    sjOrder.judgeZone = [card('yh_bl', TrickCardName.SUPPLY_SHORTAGE, CardSuit.SPADE, 10,
+        CardCategory.TRICK, { trickType: TrickType.DELAYED })]
+    dengaiOrder.hand = [
+        card('yh_d1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('yh_d2', BasicCardName.DODGE, CardSuit.HEART, 2),
+    ]
+    order.deck = Array.from({ length: 8 }, (_, i) =>
+        card('yh_od' + i, BasicCardName.ATTACK, CardSuit.SPADE, (i % 9) + 1))
+    order.pendingResponseQueue = []
+    order.negateWindow = undefined
+    runTurnStart(order)
+    const orderAsk = order.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_YINGHUN_CHOOSE)
+    check('英魂先于判定：准备阶段发出英魂询问', !!orderAsk, queue(order))
+    if (orderAsk) {
+        order.pendingResponseQueue = [orderAsk]
+        handleRespond(order, HUMAN_PLAYER_ID, { action: 'modeA', targetIndex: 4 } as any)
+        const discardAsk = order.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_YINGHUN_DISCARD)
+        check('英魂先于判定：进入弃牌询问', !!discardAsk && pendingCtx(discardAsk).discardCount === 1, queue(order))
+        if (discardAsk) {
+            handleRespond(order, HUMAN_PLAYER_ID, { cardIds: ['yh_d1'] } as any)
+            check('英魂弃牌后先问屯田、不进判定阶段',
+                order.turnPhase === TurnPhase.TURN_START
+                && !!findPending(order, 'dengai_tuntian')
+                && !!order.pendingResponseQueue[0]
+                && pendingCtx(order.pendingResponseQueue[0]).skillId === 'dengai_tuntian'
+                && !order.negateWindow,
+                `phase=${order.turnPhase} negate=${!!order.negateWindow} queue=${queue(order)}`)
+            // 确认屯田后应正常续接到判定阶段（否则会停在准备阶段）
+            handleRespond(order, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+            check('英魂先于判定：屯田结算后才进入判定阶段',
+                order.turnPhase !== TurnPhase.TURN_START
+                && order.activeGeneralIndex === 3
+                && (order.negateWindow !== undefined || !!findPending(order, 'dengai_tuntian') === false),
+                `phase=${order.turnPhase} negate=${!!order.negateWindow} queue=${queue(order)}`)
+        }
+    }
 }
 
 console.log('[武烈的“烈”]')
@@ -1342,12 +1410,30 @@ console.log('[曹髦]')
     const qlAsk = findPending(ql, 'caomao_qianlong')
     check('潜龙：普通受伤后询问', !!qlAsk, queue(ql))
     if (qlAsk) {
-        const qlDeckBefore = ql.deck.length
         ql.pendingResponseQueue = [qlAsk]
-        handleRespond(ql, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['qld2'] } as any)
-        check('潜龙：按选择获得一张，其余置于牌堆底',
-            qlCao.hand.some((c: any) => c.id === 'qld2') && ql.deck.length === qlDeckBefore - 1,
-            `${qlCao.hand.map((c: any) => c.id)}/${ql.deck.map((c: any) => c.id)}`)
+        handleRespond(ql, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        const qlArrange = ql.pendingResponseQueue.find((p: any) => p.type === ResponseType.SKILL_GUANXING_ARRANGE)
+        check('潜龙：确认发动后进入自选牌排列，不由引擎代选',
+            !!qlArrange && pendingCtx(qlArrange).mode === 'qianlong'
+            && pendingCtx(qlArrange).caomao_qianlong_max === 1,
+            queue(ql))
+        if (qlArrange) {
+            ql.pendingResponseQueue = [qlArrange]
+            const qlTooMany = handleRespond(ql, HUMAN_PLAYER_ID, {
+                action: 'guanxing', topCardIds: ['qld0', 'qld1'], bottomCardIds: ['qld2'],
+            } as any) as { error?: string } | undefined
+            check('潜龙：超过已损失体力值的选择被拒',
+                !!qlTooMany?.error && qlTooMany.error.includes('至多获得 1 张'), qlTooMany?.error ?? 'no error')
+            handleRespond(ql, HUMAN_PLAYER_ID, {
+                action: 'guanxing', topCardIds: ['qld1'], bottomCardIds: ['qld2', 'qld0'],
+            } as any)
+            check('潜龙：按玩家选择获牌并以选择顺序置于牌堆底',
+                qlCao.hand.filter((c: any) => c.id === 'qld1').length === 1
+                && qlCao.hand.every((c: any) => !['qld0', 'qld2'].includes(c.id))
+                && ql.deck.map((c: any) => c.id).join(',') === 'qld3,qld4,qld5,qld2,qld0'
+                && !findPending(ql, 'caomao_qianlong'),
+                `hand=${qlCao.hand.map((c: any) => c.id)} deck=${ql.deck.map((c: any) => c.id)}`)
+        }
     }
 
     const jt = build(['caomao', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 91)

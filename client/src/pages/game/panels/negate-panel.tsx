@@ -14,6 +14,7 @@ import { cardNameOf, suitSymbol, valueName } from '../../../engine/card-utils'
 import { negateAlertText } from '../../../engine/negate-alert'
 import { GENERAL_NAMES } from '../display-parts'
 import { generalHasSkill, generalIdHasSkill } from '../../../engine/skill-state'
+import { CardPickFace, CardPickPanel } from './card-pick-panel'
 
 /** 一次无懈响应：只出牌、或带技能 id（含可选目标/代价牌） */
 export type NegateRespondPayload = {
@@ -153,27 +154,24 @@ export function NegatePanel({ window: nw, generals, myFaction, onRespond }: Nega
                                     <div className="negate-chengqi-hint">
                                         选至少两张手牌当【无懈可击】（字数和需 ≥ 4）
                                     </div>
-                                    <div className="negate-chengqi-cards">
+                                    <CardPickPanel
+                                        title={`${name}·承启：选择至少两张手牌当【无懈可击】`}
+                                        hint={`已选 ${chengqiPickedIds.length} 张，字数和 ${chengqiSum}${chengqiSum === 4 ? '（等于 4，可触发承启摸牌）' : '（需 ≥ 4）'}`}>
                                         {(g.hand ?? []).map((c) => {
                                             const picked = chengqiPickedIds.includes(c.id)
                                             return (
-                                                <button key={c.id}
-                                                    className={`btn btn-skill ${picked ? 'selected' : ''}`}
+                                                <CardPickFace key={c.id} card={c}
+                                                    tag={`${cardNameLength(c)} 字`}
+                                                    selected={picked}
                                                     onClick={() => setChengqiPick({
                                                         idx,
                                                         ids: picked
                                                             ? chengqiPick.ids.filter((id) => id !== c.id)
                                                             : [...chengqiPick.ids, c.id],
-                                                    })}>
-                                                    {suitSymbol(c.suit)}{valueName(c.value)}{cardNameOf(c.name)}
-                                                </button>
+                                                    })} />
                                             )
                                         })}
-                                    </div>
-                                    <div className="negate-chengqi-hint">
-                                        已选 {chengqiPickedIds.length} 张，字数和 {chengqiSum}
-                                        {chengqiSum === 4 ? '（等于 4，可触发承启摸牌）' : '（需 ≥ 4）'}
-                                    </div>
+                                    </CardPickPanel>
                                     <button className="btn btn-primary"
                                         disabled={chengqiPickedIds.length < 2 || chengqiSum < 4}
                                         onClick={() => {

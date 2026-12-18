@@ -11,7 +11,7 @@ import '../position-score'
 import { rememberCards } from '../ai-memory'
 import '../public-events'
 import { randomInt } from '../rng'
-import { runCardUsedHooks } from './card-used-hooks'
+import { runCardUsedHooks, runSlashSettledHooks } from './card-used-hooks'
 import { slashConversionFor } from './legal-gates'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { noteDeckDraws } from '../combat-stats'
@@ -161,7 +161,10 @@ export function runQiangyiSkill(
     const qyTaken = qyTarget.hand.splice(randomInt(qyTarget.hand.length), 1)[0]
     general.hand.push(qyTaken)
     addLog(state, `【${name}】发动【强易】，获得【${getGeneralName(qyTarget)}】的${cardFullName(qyTaken)}`)
-    state.pendingResponseQueue.unshift({
+    // 目标在“获得”这一刻就已失去手牌：先排入屯田等失去牌触发，再排“交给其一张牌”的后续步骤。
+    // 否则「交给」先入队头、屯田被动作收尾的差集检测塞到队尾，会变成先交回牌才问屯田。
+    checkTuntian(state, qyTarget)
+    state.pendingResponseQueue.push({
         type: ResponseType.SKILL_GIVE_CARDS,
         targetGeneralIndex: state.generals.indexOf(general),
         context: {
@@ -417,8 +420,8 @@ export function useCaseChenqunPindi(a: SkillUseCaseArgs): { error: string } | vo
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'chenqun_pindi')) return { error: '你没有此技能' }
-    const pdCard = cardIds.length > 0 ? findCardInHandOrEquip(general, cardIds[0]) : lowValueCard(general)
-    if (!pdCard) return { error: '需要弃置一张牌' }
+    const pdCard = cardIds.length > 0 ? findCardInHandOrEquip(general, cardIds[0]) : undefined
+    if (!pdCard) return { error: '请选择一张牌弃置' }
     const pdCategory = pdCard.category
     // 每名角色每阶段限一次：阶段内已选过的角色不能再选（含自己）
     const pdPhase = currentPhaseKey(state)
@@ -524,7 +527,7 @@ export function useCaseZhurongChangbiao(a: SkillUseCaseArgs): { error: string } 
     if (!cbTarget) return { error: '请选择一名角色' }
     const cbCards = cardIds.length > 0
         ? cardIds.map(id => general.hand.find(c => c.id === id)).filter((c): c is Card => !!c)
-        : (lowValueCard(general) ? [lowValueCard(general)!] : [])
+        : []
     if (cbCards.length === 0) return { error: '请选择用于转化的手牌' }
     markUsed('zhurong_changbiao')
     for (const c of cbCards) {
@@ -684,7 +687,7 @@ export function useCaseCaoxingLiushi(a: SkillUseCaseArgs): { error: string } | v
     const isHeartForLiushi = (c: Card): boolean => isHongyanHeart(general, c)
     const lsCard = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
-        : lowValueCard(general, isHeartForLiushi)
+        : undefined
     if (!lsCard || !isHeartForLiushi(lsCard)) return { error: '请选择一张♥手牌（红颜：♠视为♥）' }
     const lsIdx = general.hand.indexOf(lsCard)
     if (lsIdx >= 0) general.hand.splice(lsIdx, 1)
@@ -715,7 +718,7 @@ export function useCaseZhangzhaoZhijian(a: SkillUseCaseArgs): { error: string } 
     if (!zjTarget || zjTarget === general) return { error: '请选择一名其他角色' }
     const zjCard = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
-        : lowValueCard(general, c => c.category === CardCategory.EQUIPMENT)
+        : undefined
     if (!zjCard || zjCard.category !== CardCategory.EQUIPMENT) return { error: '请选择一张装备牌' }
     const zjSlot = zjCard.equipSlot!
     const zjOld = zjTarget.equip[zjSlot]
@@ -746,11 +749,11 @@ export function useCaseLusuDimeng(a: SkillUseCaseArgs): { error: string } | void
     const [dmA, dmB] = targets
     const dmX = Math.abs(dmA.hand.length - dmB.hand.length)
     if (general.hand.length < dmX) return { error: `需要弃置 ${dmX} 张牌` }
+    const dmCostIds = [...new Set(cardIds)].filter(id => general.hand.some(c => c.id === id))
+    if (dmCostIds.length < dmX) return { error: `请选择弃置${dmX}张手牌` }
     markUsed('lusu_dimeng')
-    for (let k = 0; k < dmX; k++) {
-        const c = lowValueCard(general)
-        if (!c) break
-        removeCardFromHandOrEquip(state, general, c.id)
+    for (const id of dmCostIds.slice(0, dmX)) {
+        removeCardFromHandOrEquip(state, general, id)
     }
     const dmHandA = dmA.hand.splice(0)
     const dmHandB = dmB.hand.splice(0)
@@ -1127,13 +1130,7 @@ export function useCaseDongzhuoJiuse(a: SkillUseCaseArgs): { error: string } | v
         jcCard = takeFemaleEquipForJiuse(state, general, chosenId, name)
     }
     if (!jcCard) {
-        // 没指定（或指定的牌不在可选来源）：取一张价值最低的手牌
-        const low = lowValueCard(general, () => true)
-        if (!low) return { error: '需要一张手牌，或女性角色装备区里的一张牌' }
-        jcCard = low
-        return handleBasicCard(state, general,
-            { ...low, name: BasicCardName.WINE, category: CardCategory.BASIC, nature: undefined },
-            general.hand.indexOf(low), [general])
+        return { error: '请选择一张手牌，或女性角色装备区里的一张牌当【酒】使用' }
     }
     addLog(state, `【${name}】将${cardFullName(jcCard)}当【酒】使用`)
     return handleBasicCard(state, general,
@@ -1177,7 +1174,7 @@ export function useCaseWolongHuoji(a: SkillUseCaseArgs): { error: string } | voi
     if (!hasSkill(general, 'wolong_huoji')) return { error: '你没有此技能' }
     const hjCard = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
-        : lowValueCard(general, c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND)
+        : undefined
     if (!hjCard || (hjCard.suit !== CardSuit.HEART && hjCard.suit !== CardSuit.DIAMOND)) {
         return { error: '需要一张红色手牌' }
     }
@@ -1275,7 +1272,7 @@ export function useCasePangtongLianhuan(a: SkillUseCaseArgs): { error: string } 
     if (!hasSkill(general, 'pangtong_lianhuan')) return { error: '你没有此技能' }
     const lhCard = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
-        : lowValueCard(general)
+        : undefined
     if (!lhCard) return { error: '请选择一张手牌' }
     if (data.extra?.recast) {
         const lhRecastIdx = general.hand.indexOf(lhCard)
@@ -1320,10 +1317,7 @@ export function useCaseYanliangShuangxiong(a: SkillUseCaseArgs): { error: string
     if (!general.shuangxiongColor) return { error: '本回合尚未发动【双雄】' }
     const sxCard = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
-        : lowValueCard(general, c => {
-            const red = c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND
-            return (general.shuangxiongColor === 'red') === red
-        })
+        : undefined
     if (!sxCard) return { error: '请选择一张手牌' }
     const sxRed = sxCard.suit === CardSuit.HEART || sxCard.suit === CardSuit.DIAMOND
     if ((general.shuangxiongColor === 'red') !== sxRed) return { error: '此牌颜色与【双雄】弃置的牌相同' }
@@ -1928,6 +1922,7 @@ export function noteSlashTargetResolved(state: GameState, card: Card | undefined
  * 使用者按结算时记下的座位回查：`__hejiUser` 在 handleSlashUse 里写过，武圣等转化路径同样会写。
  */
 function notifySlashSettled(state: GameState, card: Card): void {
+    runSlashSettledHooks(state, card)
     const userIdx = (card.__hejiUser as number | undefined) ?? card.usedByIndex
     const user = userIdx === undefined ? undefined : state.generals[userIdx]
     if (user?.alive) runCardUsedHooks(state, user, card)

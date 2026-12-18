@@ -88,6 +88,10 @@
         "note": "前置输入与选项询问互斥（选项按钮不被目标/选牌前置锁死）"
     },
     {
+        "entry": "checks/engine/_checks-preselect-three.ts",
+        "note": "可直接发起第三批：颂词 / 猝袭 / 天妒（提前选目标与手牌，确认一次即结算）"
+    },
+    {
         "entry": "checks/engine/_checks-zhangliao-shen.ts",
         "note": "神张辽：夺锐由本人选装备栏、猝袭二选一由被猝袭者决定、跳过摸牌阶段日志归因"
     },
@@ -614,6 +618,10 @@
         "note": "牌表花色点数分布：每花色 13 点数齐全、花色张数差 ≤2、同花色点数份数上限（自守的数据前置）"
     },
     {
+        "entry": "checks/engine/_checks-b24.ts",
+        "note": "加强版牌堆·毒（♠5/♠10）：出牌阶段自用得标记、正面失去得标记（被获得不触发）、回合结束全体弃毒失去等量体力"
+    },
+    {
         "entry": "checks/repo/_max-uses-sync-check.ts",
         "note": "界面技能次数与文本一致：不低于文本写明的次数、99 不掩盖文本上限、文本没写限次的不凭空限次"
     },
@@ -692,6 +700,22 @@
     {
         "entry": "checks/engine/_checks-zu37.ts",
         "note": "第三十七批 5 将（枣祗 / 徐夫人 / 马钧 / 霍弋 / 霍峻）：定义、池成员与积粟·至柔·动刚·巧思·继锋·竭御·伺攻断言。"
+    },
+    {
+        "entry": "checks/engine/_checks-zu38.ts",
+        "note": "第三十八批 1 将（廖化）：定义、池成员与当先·伏枥断言。"
+    },
+    {
+        "entry": "checks/engine/_checks-zu39.ts",
+        "note": "第三十九批 2 将（乐綝 / 张虎）：定义、池成员与破锐·共护·摧坚·同援断言。"
+    },
+    {
+        "entry": "checks/engine/_checks-zu40.ts",
+        "note": "第四十批 1 将（甘夫人）：定义、池成员与智诫·淑慎断言。"
+    },
+    {
+        "entry": "checks/engine/_checks-zu41.ts",
+        "note": "第四十一批 1 将（SP太史慈）：定义、池成员与振锋·饮战断言。"
     },
     {
         "entry": "checks/engine/_checks-liuqi.ts",
@@ -1060,5 +1084,13 @@
     {
         "entry": "checks/repo/_skill-text-lock-check.ts",
         "note": "P4 技能文本锁：generals.ts 技能名/描述哈希必须与 skill-text-baseline.json 一致；改文本先同步条款表再 --accept=<ids>。"
+    },
+    {
+        "entry": "checks/repo/_browser-globals-check.ts",
+        "note": "浏览器全局：客户端 src/ 不许顶层裸用 process / Buffer / require / node: 导入（白屏根因）。"
+    },
+    {
+        "entry": "checks/repo/_engine-auto-pick-check.ts",
+        "note": "引擎代选审计：规则要求玩家自选的牌/目标不得用 lowValueCard 等 helper 代选；剩余调用按文件计数建只减不增基线。"
     }
 ]

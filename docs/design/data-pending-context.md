@@ -35,6 +35,7 @@ zhangjiao_zhi_zhongxin_ownerIndex?: number  // 志张角众信：牌主
 | `wanshaCardId` / `wanshaDyingIndex` / `wanshaUserIndex` | 完杀判定点的牌 id、濒死者与持有者下标：极略·完杀改成濒死时不再自动发动后，由响应询问回读这三个键 |
 | `simayiWanshaCheckedCardId` | 神司马懿·完杀：同一张牌只压制一次，记下已判定过的牌 id |
 | `watchHandCards` / `watchHandOwnerIndex` | 观看手牌类询问下发给界面的整手牌副本与归属下标（`respond-skill-pick-card-other` 读） |
+| `onlyHand` | 拆/顺类选牌协议（`TRICK_TARGET_CARD_PICK`）只允许选目标手牌，手牌不公开时随机抽一张（族王昶【开济】等） |
 
 新增共享字段要在本表登记后再放宽，否则按新字段处理。
 

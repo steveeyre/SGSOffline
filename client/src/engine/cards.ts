@@ -96,8 +96,8 @@ export function setDeckPreference(t: DeckType): void {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 161 张（军争 161 原来的构成 + 5 张宝物：统率三军牌堆）
-// 基本:锦囊:装备 = 85:47:29
+// 163 张（军争 161 原来的构成 + 5 张宝物 + 2 张毒：统率三军牌堆·加强版）
+// 基本:锦囊:装备 = 87:47:29（外加宝物 5 + 毒 2 = 163）
 // ─────────────────────────────────────────────────────────────
 
 function buildTongshuai161(): Card[] {
@@ -110,7 +110,7 @@ function buildTongshuai161(): Card[] {
     const T = 'thunder' as const
 
     return [
-        // ══════════════════ 基本牌 (85) ══════════════════
+        // ══════════════════ 基本牌 (87) ══════════════════
 
         // 普通杀 (30)：黑 21 红 9
         // ♠A 这一张原为 ♣2：军争 165 的 ♣2 已由 杀 / 八卦 / 仁王 / 藤甲 占满（4 张），
@@ -152,6 +152,9 @@ function buildTongshuai161(): Card[] {
         // 酒 (5)
         basic(D, 9, WINE), basic(C, 3, WINE), basic(C, 9, WINE),
         basic(S, 3, WINE), basic(S, 9, WINE),
+
+        // 毒 (2)：黑桃 5 / 黑桃 10（「加强版武器、宝物、毒」开启时进牌堆）
+        basic(S, 5, BasicCardName.POISON), basic(S, 10, BasicCardName.POISON),
 
         // ══════════════════ 锦囊牌 (47) ══════════════════
 
@@ -322,19 +325,21 @@ function buildStandard108(): Card[] {
 }
 
 /**
- * 建堆。`withTreasures = false` 时剔除五张宝物（木牛流马 / 玉玺 / 定澜夜明珠 /
- * 六龙骖驾 / 照骨镜）——「武器加强&新增宝物」开关关闭时，宝物根本不进牌堆。
- * 缺省仍按含宝物的满编牌堆建（引擎检查与基准统计对着满编口径）。
+ * 建堆。`withTreasures = false`（「加强版武器、宝物、毒」开关关闭）时剔除五张宝物
+ * （木牛流马 / 玉玺 / 定澜夜明珠 / 六龙骖驾 / 照骨镜）与两张毒（♠5 / ♠10）——
+ * 关闭时宝物和毒都不进牌堆（统率 156 张 = 52 花色点数 × 3）。
+ * 缺省仍按含宝物与毒的满编牌堆建（引擎检查与基准统计对着满编口径：统率 163）。
  */
 export function createDeck(deckType: DeckType = 'tongshuai161', withTreasures = true): Card[] {
     const deck = deckType === 'standard108' ? buildStandard108() : buildTongshuai161()
-    return withTreasures ? deck : deck.filter((c) => c.equipSlot !== EquipSlot.TREASURE)
+    return withTreasures ? deck : deck.filter((c) =>
+        c.equipSlot !== EquipSlot.TREASURE && c.name !== BasicCardName.POISON)
 }
 
 /**
- * 斗地主/欢乐成双牌堆：统率三军 161 张 + 军争独有的四张（闪电♠A、闪电♥Q、无懈可击♦Q、藤甲♠2），共 165 张。
+ * 斗地主/欢乐成双牌堆：统率三军 163 张 + 军争独有的四张（闪电♠A、闪电♥Q、无懈可击♦Q、藤甲♠2），共 167 张。
  * 独立 id，避免与常规牌堆的牌的 id 冲突影响复现。
- * `withTreasures` 同 createDeck：关闭时五张宝物不入堆，满编 165 → 160。
+ * `withTreasures` 同 createDeck：关闭时宝物与毒不入堆，满编 167 → 160。
  */
 export function createDeck165(deckType: DeckType = 'tongshuai161', withTreasures = true): Card[] {
     const base = createDeck(deckType, withTreasures)

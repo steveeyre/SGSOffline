@@ -6,7 +6,7 @@ import { xiahuiLocksCard } from './game-actions/legal-gates'
 
 const CARD_DISPLAY: Record<string, string> = {
     attack: '杀', fire_slash: '火杀', thunder_slash: '雷杀', ice_slash: '冰杀', assassinate: '刺杀',
-    dodge: '闪', peach: '桃', wine: '酒',
+    dodge: '闪', peach: '桃', wine: '酒', poison: '毒',
     draw_two: '无中生有', dismantle: '过河拆桥', steal: '顺手牵羊',
     duel: '决斗', barbarians: '南蛮入侵', arrows: '万箭齐发',
     peach_garden: '桃园结义', harvest: '五谷丰登', negate: '无懈可击',

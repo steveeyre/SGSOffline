@@ -35,6 +35,7 @@ import { maybeYuxiZhibi } from './game-actions/treasures'
 import { isWithinDistanceOne } from './game-actions/base'
 import { maybeRestoreDuorui } from './game-actions/huanjie-skills'
 import { maybeCaozhenZhendi } from './game-actions/caozhen-skills'
+import { maybeGanfurenZhijieActionStart } from './game-actions/ganfuren-skills'
 import { maybeWeiyanZhuangshi } from './game-actions/weiyan-shi-skills'
 import { maybeYangciQieyiStart, maybeYangbiaoJiannanStart } from './game-actions/wang-yang-zu-skills'
 import { maybeLutanKuquStart } from './game-actions/zu-xun-lu-skills'
@@ -322,6 +323,8 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     general.shanjiaNoRangePhase = false
     general.guanweiSuits = []
     general.cardsUsedPhaseCount = 0
+    // 智诫（甘夫人）：一名角色的出牌阶段开始时，可展示其一张手牌
+    maybeGanfurenZhijieActionStart(state, general)
     // 抚循（族王浑）：记录本阶段开始时各角色的手牌数，用于“仅以此法变化过”的判定
     for (const g of state.generals) g.phaseStartHandCount = g.hand.length
     triggerZhendu(state, general)

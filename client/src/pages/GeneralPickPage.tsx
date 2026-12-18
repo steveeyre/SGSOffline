@@ -4,6 +4,7 @@ import { useGameStore } from '../store/gameStore'
 import { emit } from '../actions'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from '../components/Tooltip'
+import { KingdomSeal } from '../components/KingdomSeal'
 import {
     GamePhase,
     Faction,
@@ -184,6 +185,7 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
                                 onMouseMove={onMove}
                                 onMouseLeave={onLeave}>
                                 <div className="gpc-card-portrait">
+                                    <KingdomSeal kingdom={g.kingdom} />
                                     {GENERAL_IMAGE[g.id]
                                         ? <img src={GENERAL_IMAGE[g.id]} alt={g.name} className="gpc-portrait-img" loading="lazy" decoding="async" />
                                         : <span className="gpc-avatar-placeholder">{g.name[0]}</span>
@@ -244,7 +246,7 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
                         <span className="pick-step">（{pickState.pickStep + 1} / 16）</span>
                     </div>
                     {isMyTurn && <div className="pick-my-turn-badge">轮到你选了！</div>}
-                    {isSpectator && <div className="pick-my-turn-badge" style={{ background: 'rgba(255,180,0,0.15)', color: '#ffb400' }}>👁 观战中</div>}
+                    {isSpectator && <div className="pick-my-turn-badge pick-my-turn-badge-spectator">观战中</div>}
                 </div>
 
                 {pickState.yieldedPick && (
@@ -272,6 +274,7 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
                                     onMouseLeave={onLeave}
                                 >
                                     <div className="gpc-card-portrait">
+                                        <KingdomSeal kingdom={g.kingdom} />
                                         {GENERAL_IMAGE[g.id]
                                             ? <img src={GENERAL_IMAGE[g.id]} alt={g.name} className="gpc-portrait-img" loading="lazy" decoding="async" />
                                             : <span className="gpc-avatar-placeholder">{g.name[0]}</span>
@@ -338,9 +341,9 @@ export default function GeneralPickPage() {
                 <div className="pick-header">
                     <div className="pick-title page-title">武将部署</div>
                     <ExitHomeButton />
-                    <div className="pick-my-turn-badge" style={{ background: 'rgba(255,180,0,0.15)', color: '#ffb400' }}>👁 观战中</div>
+                    <div className="pick-my-turn-badge pick-my-turn-badge-spectator">观战中</div>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, fontSize: 20, color: '#aaa' }}>
+                <div className="pick-waiting">
                     正在部署中，请稍后...
                 </div>
             </div>

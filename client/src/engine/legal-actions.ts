@@ -376,6 +376,8 @@ function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card):
     if (card.name === BasicCardName.DODGE) {
         return { usable: false, targets: [], reason: '【闪】只能在响应时使用', responseOnly: true }
     }
+    // 毒：出牌阶段，对你使用（无目标，使用后获得一枚“毒”）
+    if (card.name === BasicCardName.POISON) return { usable: true, targets: [] }
     if (card.name === TrickCardName.NEGATE) {
         return { usable: false, targets: [], reason: '【无懈可击】只能在响应时使用', responseOnly: true }
     }

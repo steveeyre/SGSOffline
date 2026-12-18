@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { exitLocalMatch, isLocalMatchActive } from '../engine/local-dispatch'
+import { ConfirmDialog, type ConfirmRequest } from './ConfirmDialog'
 import './ExitHomeButton.css'
 
 /**
@@ -10,14 +12,22 @@ import './ExitHomeButton.css'
  */
 export default function ExitHomeButton({ className = '' }: { className?: string }) {
     const navigate = useNavigate()
+    const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
     return (
-        <button
-            className={`btn btn-secondary exit-home-btn ${className}`.trim()}
-            onClick={() => {
-                if (!window.confirm('回到首页？（本局选将进度不会保留）')) return
-                if (isLocalMatchActive()) exitLocalMatch()
-                navigate('/')
-            }}
-        >回到首页</button>
+        <>
+            <button
+                className={`btn btn-secondary exit-home-btn ${className}`.trim()}
+                onClick={() => setConfirmRequest({
+                    title: '回到首页',
+                    message: '回到首页？（本局选将进度不会保留）',
+                    confirmLabel: '回到首页',
+                    onConfirm: () => {
+                        if (isLocalMatchActive()) exitLocalMatch()
+                        navigate('/')
+                    },
+                })}
+            >回到首页</button>
+            <ConfirmDialog request={confirmRequest} onCancel={() => setConfirmRequest(null)} />
+        </>
     )
 }

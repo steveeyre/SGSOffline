@@ -1,42 +1,51 @@
 import type { DockCtx } from '../context'
-import { ResponseType } from 'sgsoffline-shared'
-import { cardNameOf } from '../../../../engine/card-utils'
+import { type Card, ResponseType } from 'sgsoffline-shared'
 import { emit } from '../../../../actions'
+import { cardNameOf } from '../../../../engine/card-utils'
 import { pendingCtx } from '../../../../engine/pending-context'
-/** 从 GamePage 的 action-dock 搬出。 反馈 / 利驭：选来源的牌 */
+import { GENERAL_NAMES } from '../../display-parts'
+import { CardPickBacks, CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
+
+/**
+ * 反馈 / 利驭：选来源区域里的一张牌——候选铺在中央牌面面板里。
+ * 手牌（同阵营明置逐张可点 / 敌方暗置一摞随机取）、装备区、利驭时连同判定区。
+ */
 export function RespondSkillFankuiPickBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
     if (!(dock.myPendingResponse && dock.isViewingResponding && dock.pendingResponse?.type === ResponseType.SKILL_FANKUI_PICK)) return null
     const ctx = pendingCtx(dock.pendingResponse)
     const src = dock.gameState.generals[ctx.sourceGeneralIndex ?? -1]
     const lvbu_liyu_triggered = !!ctx.lvbu_liyu_triggered
+    const skillName = lvbu_liyu_triggered ? '利驭' : '反馈'
+    const srcName = src ? (GENERAL_NAMES[src.generalId] ?? src.generalId) : '目标'
+    const equip = src?.equip
+    const faces: { key: string; card: Card; tag: string }[] = []
+    if (equip?.weapon) faces.push({ key: 'weapon', card: equip.weapon, tag: '武器' })
+    if (equip?.armor) faces.push({ key: 'armor', card: equip.armor, tag: '防具' })
+    if (equip?.plus_horse) faces.push({ key: 'plus_horse', card: equip.plus_horse, tag: '+1马' })
+    if (equip?.minus_horse) faces.push({ key: 'minus_horse', card: equip.minus_horse, tag: '-1马' })
+    if (equip?.treasure) faces.push({ key: 'treasure', card: equip.treasure, tag: '宝物' })
+    if (lvbu_liyu_triggered) {
+        for (const jc of src?.judgeZone ?? []) {
+            faces.push({ key: `judge-${jc.id}`, card: jc, tag: `判定区·${cardNameOf(jc.name)}` })
+        }
+    }
+    const handLen = Math.max(src?.hand?.length ?? 0, src?.handCount ?? 0)
+    const visibleHand = src && src.faction === dock.myFaction ? (src.hand ?? []) : []
     return (
-    <>
-        <span className="skill-confirm-label">{lvbu_liyu_triggered ? '利驭' : '反馈'}：选择获取来源的一张牌</span>
-        {src && (src.handCount ?? 0) > 0 && (
-            <button className="btn btn-secondary" onClick={() => {
-                // 随机选一张手牌ID（客户端不知道具体哪张）
-                emit.respond({ cardId: '__random_hand__' })
-            }}>手牌(随机{src.handCount ?? '?'}张)</button>
-        )}
-        {src?.equip?.weapon && (
-            <button className="btn btn-skill" onClick={() => emit.respond({ cardId: src.equip.weapon!.id })}>武器</button>
-        )}
-        {src?.equip?.armor && (
-            <button className="btn btn-skill" onClick={() => emit.respond({ cardId: src.equip.armor!.id })}>防具</button>
-        )}
-        {src?.equip?.plus_horse && (
-            <button className="btn btn-skill" onClick={() => emit.respond({ cardId: src.equip.plus_horse!.id })}>+1马</button>
-        )}
-        {src?.equip?.minus_horse && (
-            <button className="btn btn-skill" onClick={() => emit.respond({ cardId: src.equip.minus_horse!.id })}>-1马</button>
-        )}
-        {lvbu_liyu_triggered && (src?.judgeZone ?? []).map((c: any) => (
-            <button key={c.id} className="btn btn-skill"
-                onClick={() => emit.respond({ cardId: c.id })}>
-                判定区·{cardNameOf(c.name)}
-            </button>
-        ))}
-    </>
+        <CardPickPanel title={`${skillName}：获得【${srcName}】的一张牌`}>
+            {visibleHand.map((card) => (
+                <CardPickFace key={card.id} card={card} tag="手牌"
+                    onClick={() => emit.respond({ cardId: card.id })} />
+            ))}
+            {visibleHand.length === 0 && handLen > 0 && (
+                <CardPickBacks count={handLen} tag={`手牌 ×${handLen}（随机）`}
+                    onClick={() => emit.respond({ cardId: '__random_hand__' })} />
+            )}
+            {faces.map(({ key, card, tag }) => (
+                <CardPickFace key={key} card={card} tag={tag}
+                    onClick={() => emit.respond({ cardId: card.id })} />
+            ))}
+        </CardPickPanel>
     )
 }

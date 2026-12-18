@@ -1937,6 +1937,16 @@ console.log('[结算前段防止 / 改判：绝情 / 利熏 / 制蛮 / 倾袭（
         `hp=${jqTgt.hp} armor=${jqTgt.armorPoints}`)
     check('绝情：造成伤害后询问弃牌', !!findPending(jq, 'zhangchunhua_jueqing'), queue(jq))
     handleRespond(jq, jqAtk.playerId, { action: 'confirm' } as any)
+    const jqPick1 = jq.pendingResponseQueue[0]
+    check('绝情：确认后由张春华选择伤害来源的一张牌（不是引擎代弃）',
+        jqPick1?.type === 'trick_target_card_pick' && (pendingCtx(jqPick1).label === '绝情'),
+        queue(jq))
+    handleRespond(jq, jqAtk.playerId, { action: 'hand' } as any)
+    const jqPick2 = jq.pendingResponseQueue[0]
+    check('绝情：选择完伤害来源后继续选择受伤害角色的一张牌',
+        jqPick2?.type === 'trick_target_card_pick' && (pendingCtx(jqPick2).label === '绝情'),
+        queue(jq))
+    handleRespond(jq, jqAtk.playerId, { action: 'hand' } as any)
     check('绝情：伤害来源与受伤害角色各弃置一张牌',
         jqAtk.hand.length === 0 && jqTgt.hand.length === 0,
         `atkHand=${jqAtk.hand.length} tgtHand=${jqTgt.hand.length}`)

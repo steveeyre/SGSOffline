@@ -40,6 +40,7 @@ import { maybeMenghuoJieZaiqi } from './game-actions/weizi-skills'
 import { maybeLvmengSpKeji } from './game-actions/sunquan-sp-skills'
 import { maybeWangjunChengliu } from './game-actions/zhangni-skills'
 import { maybeXiamingEnd } from './game-actions/liubian-skills'
+import { maybeGanfurenZhijiePhaseEnd } from './game-actions/ganfuren-skills'
 import { maybeZhaoguMirrorEnd } from './game-actions/treasures'
 import { maybeZongshiDiscard } from './game-actions/liubiao-skills'
 import { registerSkillResponse, type ResponseHandler } from './skill-registry'
@@ -144,6 +145,8 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
         return
     }
     if (state.pendingResponseQueue.length > 0) return
+    // 智诫（甘夫人）：出牌阶段结束时结算本阶段获得与弃置张数
+    maybeGanfurenZhijiePhaseEnd(state, general)
     // 辖命（刘辩）：出牌阶段结束时可交给一名其他角色一张手牌
     if (maybeXiamingEnd(state, general)) return
     // 屯储（李丰）：出牌阶段结束时，可将任意张手牌置于武将牌上称为“粮”

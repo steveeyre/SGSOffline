@@ -65,14 +65,18 @@ export function HandArea(props: HandAreaProps) {
         <div className="hand-main">
             <div className="hand-tools">
                 <button className="btn btn-tool"
-                    title="点一次整理一次：按类别 → 按花色 → 恢复原序（之后保持这个顺序，不会自动重排）"
+                    onMouseEnter={(e) => tooltip.onEnter(e, { title: '', items: [{ name: '', desc: '点一次整理一次：按类别 → 按花色 → 恢复原序（之后保持这个顺序，不会自动重排）；数字键 1–0 可直接点选对应手牌，Esc 取消当前选牌' }] })}
+                    onMouseMove={tooltip.onMove}
+                    onMouseLeave={tooltip.onLeave}
                     onClick={onArrange}>
                     整理手牌{sortMode === 'type' ? '·类别' : sortMode === 'suit' ? '·花色' : ''}
                     {general && <span className="hand-count">（{general.handCount ?? general.hand?.length ?? 0}）</span>}
                 </button>
                 {metrics.listMode && (
                     <button className="btn btn-tool"
-                        title="手牌太多，牌面已压到只剩一条边：在清单视图与牌面视图之间切换（清单里点牌一样能出牌/弃牌）"
+                        onMouseEnter={(e) => tooltip.onEnter(e, { title: '', items: [{ name: '', desc: '手牌太多，牌面已压到只剩一条边：在清单视图与牌面视图之间切换（清单里点牌一样能出牌/弃牌）' }] })}
+                        onMouseMove={tooltip.onMove}
+                        onMouseLeave={tooltip.onLeave}
                         onClick={onToggleForceCardRow}>
                         {forceCardRow ? '清单视图' : '牌面视图'}
                     </button>
@@ -94,10 +98,14 @@ export function HandArea(props: HandAreaProps) {
                                     return (
                                         <button key={card.id} type="button"
                                             className={`hand-chip ${chipRed ? 'red' : 'black'} ${selectedIds.includes(card.id) ? 'selected' : ''} ${dimmed(card) ? 'dimmed' : ''} ${revealedIds.has(card.id) ? 'revealed' : ''}`}
-                                            title={revealedIds.has(card.id) ? '已明置：对所有角色可见' : undefined}
                                             disabled={chipDisabled}
                                             onClick={() => onClickCard(card.id)}
-                                            onMouseEnter={(e) => { const c = cardTooltipContent(card.name); if (c) tooltip.onEnter(e, c) }}
+                                            onMouseEnter={(e) => {
+                                                const c = cardTooltipContent(card.name)
+                                                const extra = revealedIds.has(card.id) ? '已明置：对所有角色可见' : ''
+                                                if (c) tooltip.onEnter(e, { title: c.title, items: extra ? [...c.items, { name: '', desc: extra }] : c.items })
+                                                else if (extra) tooltip.onEnter(e, { title: '', items: [{ name: '', desc: extra }] })
+                                            }}
                                             onMouseMove={tooltip.onMove}
                                             onMouseLeave={tooltip.onLeave}>
                                             <b>{valueName(card.value)}{suitSymbol(card.suit)}</b>

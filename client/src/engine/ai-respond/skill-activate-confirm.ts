@@ -7,6 +7,8 @@ import { zhimengTarget } from './shared'
 import { aliveEnemies, equippedCards, isDodge, isEnemy, isPeach, isSlash, lowestValueCardsWithEquip, myGenerals } from './deps'
 import { keepValue } from '../ai-keep-context'
 import { knownHand } from '../ai-memory'
+import { effectiveDamage } from '../ai-damage'
+import { slashNature } from '../ai-forecast'
 import { isWeak } from '../ai-policy'
 import { hongyuanDrawWorth, hongyuanPicks } from '../ai-respond-helpers'
 import { pickSkillOption } from '../ai-skill-option'
@@ -1468,11 +1470,17 @@ export function respondSkillActivateConfirm(
             break
         }
         case 'equip_ice_sword': {
-            // 寒冰剑：弃目标2张牌代替伤害
+            // 寒冰剑：弃目标2张牌代替伤害；这一刀足以击杀时改为造成伤害收掉目标
             const iceTarget = state.generals[ctx.targetIndex ?? -1]
-            if (iceTarget?.alive && (iceTarget.hand.length > 0 || equippedCards(iceTarget).length > 0)) {
-                payload.action = 'confirm'
-            }
+            if (!self || !iceTarget?.alive
+                || (iceTarget.hand.length === 0 && equippedCards(iceTarget).length === 0)) break
+            const iceAttack = ctx.attackCard as Card | undefined
+            const iceDamage = effectiveDamage(iceTarget, {
+                amount: (ctx.killDamage as number) ?? 1,
+                nature: iceAttack ? slashNature(iceAttack) : 'normal',
+                ignoresArmor: iceAttack?.ignoreArmor === true || (self.zhongyiCards?.length ?? 0) > 0,
+            })
+            if (iceTarget.hp > iceDamage) payload.action = 'confirm'
             break
         }
         case 'equip_kylin_bow': {
@@ -1945,7 +1953,45 @@ export function respondSkillActivateConfirm(
             if (xsOffense) payload.action = xsOffense
             break
         }
-        default: {
+        case 'ganfuren_zhijie': {
+            // 智诫：展示当前出牌阶段角色一张手牌，之后其使用同类别牌会摸一弃X；只对己方发动
+            if (!self?.alive) break
+            const zjTarget = state.generals[(ctx.ganfuren_zhijie_target as number) ?? -1]
+            if (zjTarget?.alive && zjTarget.hand.length > 0 && !isEnemy(state, zjTarget, playerId)) {
+                payload.action = 'confirm'
+            }
+            break
+        }
+        case 'ganfuren_shushen': {
+            // 淑慎：回复后让队友摸两张 / 一次获得至少两张后让受伤队友回血
+            if (!self?.alive) break
+            const ssKind = String(ctx.ganfuren_shushen_kind ?? 'heal')
+            const ssCands = (ctx.ganfuren_shushen_candidates as number[] | undefined) ?? []
+            if (ssKind === 'gain') {
+                if (ssCands.some((i) => {
+                    const g = state.generals[i]
+                    return !!g?.alive && !isEnemy(state, g, playerId) && g.hp < g.maxHp
+                })) payload.action = 'confirm'
+            } else if (ssCands.some((i) => {
+                const g = state.generals[i]
+                return !!g?.alive && !isEnemy(state, g, playerId)
+            })) {
+                payload.action = 'confirm'
+            }
+            break
+        }
+        case 'taishici_sp_zhenfeng': {
+            // 振锋：对敌人优先获得其一张手牌，其次弃置其区域一张牌；对自己人放弃
+            if (!self?.alive) break
+            const zfTarget = state.generals[(ctx.taishici_sp_zhenfeng_target as number) ?? -1]
+            if (!zfTarget?.alive || !isEnemy(state, zfTarget, playerId)) break
+            if (ctx.taishici_sp_zhenfeng_canGain && zfTarget.hand.length > 0) {
+                payload.action = 'gain'
+            } else if (ctx.taishici_sp_zhenfeng_canDiscard) {
+                payload.action = 'discard'
+            }
+            break
+        }        default: {
             // 没有专属分支的选项型技能：交给选项打分（能判出正收益才发动）
             const aiOptions = ctx.options as { action: string; label: string }[] | undefined
             if (aiOptions && aiOptions.length > 0) {

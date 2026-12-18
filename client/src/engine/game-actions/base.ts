@@ -916,6 +916,9 @@ export function cardKeepValue(c: Card): number {
     if (c.name === BasicCardName.ATTACK || c.name === BasicCardName.FIRE_SLASH
         || c.name === BasicCardName.THUNDER_SLASH) return 70
     if (c.name === BasicCardName.WINE) return 55
+    // 毒（加强版牌堆）：留在手里不触发任何效果；失去（除自己使用外）会给 1 枚“毒”标记
+    // → 比普通废牌（30）略高一点，AI 宁可先弃弃牌堆里的普通牌，也不轻易让它离手
+    if (c.name === BasicCardName.POISON) return 45
     if (c.category === CardCategory.EQUIPMENT) return 50
     return 30
 }

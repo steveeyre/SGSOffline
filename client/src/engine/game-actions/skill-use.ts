@@ -2722,8 +2722,8 @@ export function handleUseSkill(
         // `xxTurn` / `xxRound` 字段裁决，这里再拦一层会把「同回合第二个出牌阶段」算成新阶段，
         // 反而放行超发；「每回合」也没有现成的回合级键可记。
         const isPhaseScoped = !!desc && desc.includes('出牌阶段限')
-        // 99 = 界面不介入（动态上限/不限次），这里也不拦，交给技能自己的字段裁决
-        if (isPhaseScoped && max < 99 && skillUsesInPhase(actor, phaseKeyAtStart, base) >= max) {
+        // null = 理论上无限发动（动态上限/文本没写次数），这里不拦，交给技能自己的字段裁决
+        if (isPhaseScoped && max !== null && skillUsesInPhase(actor, phaseKeyAtStart, base) >= max) {
             return { error: '本阶段已发动过，次数已用完' }
         }
     }

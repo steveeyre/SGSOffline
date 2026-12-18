@@ -118,6 +118,8 @@ export const PRESELECT_CARD_SKILL_IDS: ReadonlySet<string> = new Set([
     'zhanghe_sp_zhouxuan',
     'zhangliao_jie_tuxi',
     'zhangliao_mou_tuxi',
+    // 猝袭：确认发动后还要弃一张牌（手牌或装备区），确认时一并提交就不再弹第二次选牌
+    'zhangliao_shen_cuxi',
     'zhangyi_murui',
     'zhaoyan_sp_funing',
     'zhaoyun_shan_longlin',
@@ -161,4 +163,7 @@ export const PRESELECT_USE_TARGET_SKILL_IDS: ReadonlySet<string> = new Set([
     'zhuji_jiezhu',
     'caoxing_liushi',
     'xusheng_pojun',
+    // 颂词：点技能后直接选目标（手牌，目标手牌多于体力且目标是自己时并选要弃的两张），
+    // 与驳龙同属「没有是否发动这一问」——结算层读目标/手牌由 applySkillUseInputs 一并作答
+    'chenlin_songci',
 ])

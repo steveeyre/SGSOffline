@@ -22,6 +22,7 @@ export interface SkillDef {
 
 // ── 各武将出牌阶段可主动发动的技能（顺序即按钮顺序；名称与描述统一取 generals.ts）──
 export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
+    taishici_sp: ['taishici_sp_yinzhan'],
     simalang: ['simalang_quji'],
     gongsunzan_mou: ['gongsunzan_mou_baojing'],
     guanping_sp: ['guanping_sp_yiji'],
@@ -221,6 +222,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     wangjun_shan: ['wangjun_shan_chengliu'],
     zhenji_shan: ['zhenji_shan_chengxian'],
     guozhao_shan: ['guozhao_shan_zunwei'],
+    zhanghu: ['zhanghu_cuijian'],
     // 闪张辽：两个势力技，按当前势力只显示其中一个（整兵=群，突围=魏）
     zhangliao_shan: ['zhangliao_shan_zhengbing', 'zhangliao_shan_tuwei'],
     // ── 主动技补齐：这些技能在 skill-use.ts 里已有直接入口，但按钮表一直没登记 ──

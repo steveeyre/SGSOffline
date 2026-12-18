@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { CardCategory, CardSuit, ResponseType } from 'sgsoffline-shared'
 import { card, check, finishChecks } from '../harness'
-import { equipSelectFilterOf } from '../../src/pages/game/selectors'
+import { equipSelectFilterOf, handCardMetricsOf } from '../../src/pages/game/selectors'
 
 const root = process.cwd()
 const read = (...parts: string[]) => readFileSync(join(root, 'src', ...parts), 'utf8')
@@ -68,6 +68,24 @@ check(
         responders: [{ generalId: 'xuyou' }] as any,
     }) === null,
     'SKILL_PICK_CARD 分支被写成了「一律放行」，会让所有弃牌类询问都能点装备'
+)
+
+// 确认前选牌（cardSelectOnActivate）：候选清单里带了装备区的牌才放行装备栏（猝袭「弃置一张牌」、绝烈）
+const cuxiConfirm = {
+    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+    targetGeneralIndex: 0,
+    context: { skillId: 'zhangliao_shen_cuxi', cardSelectOnActivate: true, candidateCardIds: ['yb-w', 'yb-s'] },
+} as any
+const cuxiFilter = equipSelectFilterOf({
+    activeSkillId: null,
+    isResponding: true,
+    pendingResponse: cuxiConfirm,
+    responders: [{ generalId: 'zhangliao_shen', equip: { weapon } }] as any,
+})
+check(
+    '确认前选牌的候选含装备区牌时（猝袭），装备栏只放行候选里的装备牌',
+    !!cuxiFilter && cuxiFilter(weapon) && !cuxiFilter(armor),
+    'SKILL_ACTIVATE_CONFIRM 分支没按 cardSelectOnActivate 的候选放行装备区：弃置装备只能等二次询问'
 )
 
 // ── 勾玉与武将名同一排（布局契约）────────────────────────────────
@@ -169,6 +187,54 @@ check(
         && /className="view-title"/.test(viewSrc)
         && /\.view-card \.view-gauge\s*\{[\s\S]*?align-self:\s*flex-start/.test(pageCss),
     '名字又回到立绘右侧把勾玉往下推，或者名字没落到立绘下方那块空白里'
+)
+
+// ── 势力角标（KingdomSeal）：各武将卡入口共用一份，贴图缺失有兜底 ──
+const sealSrc = read('components', 'KingdomSeal.tsx')
+const pickPageSrc = read('pages', 'GeneralPickPage.tsx')
+const pickerSrc = read('components', 'GeneralPicker.tsx')
+const modePickSrc = read('modes', 'ModePickPage.tsx')
+const rlPageSrc = read('modes', 'Roguelike', 'RoguelikePage.tsx')
+const pickCss = read('pages', 'GeneralPickPage.css')
+const rlCss = read('modes', 'Roguelike', 'RoguelikePage.css')
+check(
+    '武将卡势力角标：选将 / 点将 / 斗地主选将 / 爬塔 / 主视角卡都用同一个 KingdomSeal',
+    /<KingdomSeal\b/.test(pickPageSrc) && /<KingdomSeal\b/.test(pickerSrc)
+        && /<KingdomSeal\b/.test(modePickSrc) && /<KingdomSeal\b/.test(rlPageSrc)
+        && /<KingdomSeal\b/.test(viewSrc),
+    '有武将卡入口漏挂势力角标，或各自手写贴图路径没有复用 components/KingdomSeal'
+)
+check(
+    '势力角标四种势力都有贴图映射，贴图缺失退回首字方印',
+    ['wei', 'shu', 'wu', 'qun'].every((k) => sealSrc.includes(`/image/kingdom/corner/${k}.png`))
+        && /onError=\{\(\) => setFailed\(true\)\}/.test(sealSrc)
+        && /kingdom-seal-fallback/.test(sealSrc),
+    'KingdomSeal 少了某个势力的贴图路径，或去掉了 onError 兜底（单文件版不内联 /image/*，会露出破图）'
+)
+check(
+    '势力角标的宿主立绘容器都是定位上下文（角标 absolute 贴在左上角）',
+    /\.gpc-card-portrait\s*\{[\s\S]*?position:\s*relative/.test(pickCss)
+        && /\.view-face\s*\{[\s\S]*?position:\s*relative/.test(pageCss)
+        && /\.rl-portrait\s*\{[\s\S]*?position:\s*relative/.test(rlCss),
+    '角标是 absolute 定位，宿主立绘容器没有 position: relative 时会跑到卡片外面'
+)
+// ── 手牌尺寸：优先吃满底边带（工具行下方不留空档），但绝不顶出带子 ──
+{
+    const roomy = handCardMetricsOf(7, 1361, 194)
+    const roomyStyle = roomy.style as Record<string, string>
+    const h = Number(String(roomyStyle['--card-h']).replace('px', ''))
+    const w = Number(String(roomyStyle['--card-w']).replace('px', ''))
+    const small = handCardMetricsOf(7, 1361, 138)
+    const smallH = Number(String((small.style as Record<string, string>)['--card-h']).replace('px', ''))
+    check('手牌高度按手牌区实测高度撑满（不再固定按宽度估小一截）', h === 180, `height=194 → cardH=${h}（应 180）`)
+    check('手牌宽高保持 76:108 比例', Math.abs(w - Math.round(h * 76 / 108)) <= 1, `w=${w} h=${h}`)
+    check('手牌不会顶出手牌区高度', smallH <= 138 - 8, `height=138 → cardH=${smallH}`)
+}
+// ── 装备栏名字完整显示：字号 12 档（防具「白银狮子」不再被省略号截断） ──
+check(
+    '装备栏槽位字号用 12 档，四字装备名能显示全',
+    /\.equip-slot\s*\{[^}]*font-size:\s*var\(--text-12\)/.test(pageCss),
+    '改回了 --text-14 或更大，138px 装备栏里「白银狮子」会再次截成「白…」'
 )
 finishChecks('selectors')
 

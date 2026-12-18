@@ -38,6 +38,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget, askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
+import { askPickCard } from './skill-primitives'
 import { registerCardLostHook } from './card-loss-hooks'
 
 export const ZHANGNI_JUANWANG = 'zhangni_juanwang'
@@ -99,20 +100,40 @@ function drawCards(state: GameState, general: GeneralInstance, n: number): numbe
     return got.length
 }
 
-/** 放弃技能时回到正常弃牌阶段：把超出上限的牌弃掉（按手牌末位） */
+/** 放弃技能时回到正常弃牌阶段：弃哪几张由玩家自己选 */
 function discardDownToLimit(state: GameState, general: GeneralInstance): void {
     const limit = getHandLimit(general)
-    let n = 0
-    while (general.hand.length > limit) {
-        const card = general.hand[general.hand.length - 1]
-        const removed = removeCardFromHandOrEquip(state, general, card.id)
-        if ('error' in removed) break
-        card.discardTurn = state.turnSerial
-        n++
+    const excess = general.hand.length - limit
+    if (excess <= 0) {
+        deps.finishTurn(state)
+        return
     }
-    if (n > 0) addLog(state, `【${getGeneralName(general)}】弃牌阶段弃置${n}张牌`)
-    deps.finishTurn(state)
+    askPickCard(state, general, 'wangjun_chengliu_discard', '乘流',
+        `弃牌阶段：选择${excess}张手牌弃置至手牌上限`, {
+            count: excess,
+            mode: 'discard',
+            candidateCardIds: general.hand.map(c => c.id),
+            immediate: true,
+            extra: { allowEquip: false, mandatory: true, exactCount: true },
+        })
 }
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'wangjun_chengliu_discard', ((state, general, pending, data) => {
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    const limit = getHandLimit(general)
+    const excess = Math.max(0, general.hand.length - limit)
+    if (ids.length !== excess) return { error: `请选择${excess}张手牌` }
+    if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择手牌' }
+    const picked: Card[] = []
+    for (const id of ids) {
+        const removed = removeCardFromHandOrEquip(state, general, id)
+        if ('error' in removed) return removed
+        removed.discardTurn = state.turnSerial
+        picked.push(removed)
+    }
+    if (picked.length > 0) addLog(state, `【${getGeneralName(general)}】弃牌阶段弃置${picked.length}张牌`)
+    deps.finishTurn(state)
+}) as ResponseHandler)
 
 /** 使用一张拼点牌当作伤害牌（对指定目标） */
 function usePindianDamageCard(
@@ -347,25 +368,25 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${MALUN_YINGYING}_us
     if (!action.startsWith('yingying_')) return
     const limit = getHandLimit(general)
     if (action === 'yingying_down') {
-        let n = 0
-        while (general.hand.length > limit) {
-            const card = general.hand[general.hand.length - 1]
-            const removed = removeCardFromHandOrEquip(state, general, card.id)
-            if ('error' in removed) break
-            card.discardTurn = state.turnSerial
-            n++
-        }
-        general.yingyingDiscard = (general.yingyingDiscard ?? 0) + n
-        addLog(state, `【${getGeneralName(general)}】【营盈】弃置${n}张牌至上限${limit}，视为使用【杀】`)
-    } else {
-        const n = limit - general.hand.length
-        const got = drawCards(state, general, n)
-        general.yingyingDraw = (general.yingyingDraw ?? 0) + got
-        addLog(state, `【${getGeneralName(general)}】【营盈】摸${got}张牌至上限${limit}，视为使用【杀】`)
+        const excess = general.hand.length - limit
+        askPickCard(state, general, `${MALUN_YINGYING}_down`, '营盈',
+            `选择${excess}张手牌弃置至上限${limit}`, {
+                count: excess,
+                mode: 'discard',
+                candidateCardIds: general.hand.map(c => c.id),
+                immediate: true,
+                extra: { allowEquip: false, mandatory: true, exactCount: true },
+            })
+        return
     }
-    // 视为使用【杀】：目标由玩家自己选。引擎原先固定取「第一个其他存活角色」（AI 坐 2 号位时那必然是队友，
-    // 这一刀就砍自己人），中间版本改成「第一个不是队友的」，但那样也没法挑集火目标。这里弹选目标面板。
-    // 敌我按势力判（引擎里阵营口径统一用 faction），不能按 playerId——同一个阵营的武将 playerId 未必相同。
+    const n = limit - general.hand.length
+    const got = drawCards(state, general, n)
+    general.yingyingDraw = (general.yingyingDraw ?? 0) + got
+    addLog(state, `【${getGeneralName(general)}】【营盈】摸${got}张牌至上限${limit}，视为使用【杀】`)
+    askYingyingSlashTarget(state, general)
+}) as ResponseHandler)
+
+function askYingyingSlashTarget(state: GameState, general: GeneralInstance): void {
     const myIdx = indexOfGeneral(state, general)
     const others = state.generals
         .map((g, i) => ({ g, i }))
@@ -374,6 +395,24 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${MALUN_YINGYING}_us
         askChooseTarget(state, general, `${MALUN_YINGYING}_target`, '营盈',
             '选择这张【杀】的目标', others.map(({ i }) => i), {})
     }
+}
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MALUN_YINGYING}_down`, ((state, general, pending, data) => {
+    const limit = getHandLimit(general)
+    const excess = Math.max(0, general.hand.length - limit)
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (ids.length !== excess) return { error: `请选择${excess}张手牌` }
+    if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择手牌' }
+    const picked: Card[] = []
+    for (const id of ids) {
+        const removed = removeCardFromHandOrEquip(state, general, id)
+        if ('error' in removed) return removed
+        removed.discardTurn = state.turnSerial
+        picked.push(removed)
+    }
+    general.yingyingDiscard = (general.yingyingDiscard ?? 0) + picked.length
+    addLog(state, `【${getGeneralName(general)}】【营盈】弃置${picked.length}张牌至上限${limit}，视为使用【杀】`)
+    askYingyingSlashTarget(state, general)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${MALUN_YINGYING}_target`, ((state, general, _pending, data) => {
@@ -426,17 +465,36 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${WANGJUN_TALANG}_us
         deps.finishDrawPhaseTail(state, general, skipAction)
         return
     }
-    let rounds = 0
-    while (rounds < 4) {
-        const candidates = talangCandidates(state, general)
-        if (candidates.length === 0) break
-        const target = state.generals[candidates[0]]
-        const before = general.hand.length
-        swapHands(general, target)
-        addLog(state, `【${getGeneralName(general)}】【踏浪】与【${getGeneralName(target)}】交换手牌（${before} ↔ ${general.hand.length}）`)
-        rounds++
+    askTalangNext(state, general, skipAction, 0)
+}) as ResponseHandler)
+
+function askTalangNext(state: GameState, general: GeneralInstance, skipAction: boolean, rounds: number): void {
+    if (rounds >= 20 || !general.alive) {
+        deps.finishDrawPhaseTail(state, general, skipAction)
+        return
     }
-    deps.finishDrawPhaseTail(state, general, skipAction)
+    const candidates = talangCandidates(state, general)
+    if (candidates.length === 0) {
+        deps.finishDrawPhaseTail(state, general, skipAction)
+        return
+    }
+    askChooseTarget(state, general, `${WANGJUN_TALANG}_target`, '踏浪',
+        '选择一名手牌比你多 1 张的角色交换手牌（交换后继续此流程）',
+        candidates, { talangSkipAction: skipAction, talangRounds: rounds })
+}
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WANGJUN_TALANG}_target`, ((state, general, pending, data) => {
+    const ctx = pending.context as unknown as Record<string, any>
+    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const idx = data.targetIndex as number | undefined
+    if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名合法角色' }
+    const target = state.generals[idx]
+    if (!target?.alive) return { error: '目标无效' }
+    state.pendingResponseQueue.shift()
+    const before = general.hand.length
+    swapHands(general, target)
+    addLog(state, `【${getGeneralName(general)}】【踏浪】与【${getGeneralName(target)}】交换手牌（${before} ↔ ${general.hand.length}）`)
+    askTalangNext(state, general, !!ctx.talangSkipAction, Number(ctx.talangRounds ?? 0) + 1)
 }) as ResponseHandler)
 
 // ─── 乘流 ─────────────────────────────────────────────
@@ -466,27 +524,51 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${WANGJUN_CHENGLIU}_
         discardDownToLimit(state, general)
         return
     }
+    askChengliuNext(state, general, [], 0)
+}) as ResponseHandler)
+
+function askChengliuNext(
+    state: GameState,
+    general: GeneralInstance,
+    lostIndices: number[],
+    rounds: number,
+): void {
     const limit = getHandLimit(general)
-    const lost: GeneralInstance[] = []
-    let rounds = 0
-    while (general.hand.length > limit && rounds < 5) {
-        const candidates = state.generals
-            .filter((g) => g.alive && g !== general && g.hand.length < general.hand.length)
-            .sort((a, b) => a.hand.length - b.hand.length)
-        if (candidates.length === 0) break
-        const target = candidates[0]
-        const before = target.hand.length
-        swapHands(general, target)
-        if (target.hand.length < before) lost.push(target)
-        addLog(state, `【${getGeneralName(general)}】【乘流】与【${getGeneralName(target)}】交换手牌至${general.hand.length}张`)
-        rounds++
+    const candidates = state.generals
+        .filter((g) => g.alive && g !== general && g.hand.length < general.hand.length)
+        .sort((a, b) => a.hand.length - b.hand.length)
+        .map((g) => indexOfGeneral(state, g))
+    if (general.alive && general.hand.length > limit && candidates.length > 0 && rounds < 20) {
+        askChooseTarget(state, general, `${WANGJUN_CHENGLIU}_target`, '乘流',
+            '选择一名手牌比你少的角色交换手牌', candidates, {
+                chengliuLostIndices: lostIndices,
+                chengliuRounds: rounds,
+            })
+        return
     }
-    for (const g of lost) {
-        if (!g.alive) continue
+    for (const idx of lostIndices) {
+        const g = state.generals[idx]
+        if (!g?.alive) continue
         deps.dealDamage(state, general, g, 1)
         addLog(state, `【${getGeneralName(general)}】【乘流】对【${getGeneralName(g)}】造成 1 点伤害`)
     }
     deps.finishTurn(state)
+}
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WANGJUN_CHENGLIU}_target`, ((state, general, pending, data) => {
+    const ctx = pending.context as unknown as Record<string, any>
+    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const idx = data.targetIndex as number | undefined
+    if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名合法角色' }
+    const target = state.generals[idx]
+    if (!target?.alive) return { error: '目标无效' }
+    state.pendingResponseQueue.shift()
+    const before = target.hand.length
+    swapHands(general, target)
+    const lost = [...((ctx.chengliuLostIndices as number[] | undefined) ?? [])]
+    if (target.hand.length < before && !lost.includes(idx)) lost.push(idx)
+    addLog(state, `【${getGeneralName(general)}】【乘流】与【${getGeneralName(target)}】交换手牌至${general.hand.length}张`)
+    askChengliuNext(state, general, lost, Number(ctx.chengliuRounds ?? 0) + 1)
 }) as ResponseHandler)
 
 export const ZHANGNI_SKILL_TYPES: Record<string, SkillType> = {

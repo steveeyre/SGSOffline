@@ -1,0 +1,30 @@
+/* 势力角标：贴在宿主卡片（需 position:relative）的左上角。
+   默认 40px 宽，宿主用 --ks-w 调；49:44 是素材原比例（单文件版退回的方印也守同一比例）。 */
+.kingdom-seal {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    width: var(--ks-w, 40px);
+    height: auto;
+    aspect-ratio: 49 / 44;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* 贴图缺失时的首字方印：势力色底 + 纸白书法字，与素材的圆角角落保持同形 */
+.kingdom-seal-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: var(--text-16);
+    line-height: 1;
+    color: var(--paper-50);
+    background: var(--faction-qun);
+    border-bottom-right-radius: var(--radius-3);
+}
+
+.kingdom-seal-fallback.ks-wei { background: var(--faction-wei); }
+.kingdom-seal-fallback.ks-shu { background: var(--faction-shu); }
+.kingdom-seal-fallback.ks-wu { background: var(--faction-wu); }

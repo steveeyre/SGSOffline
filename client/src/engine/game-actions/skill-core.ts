@@ -54,6 +54,7 @@ import { maybeBuzhiHongde } from './buzhi-skills'
 import { maybeJuntun } from './dengai-sp-skills'
 import { maybeLiubaZhubi, maybeLiubaLiuzhuanCapture } from './weizi-skills'
 import { syncGuoyiLostKinds } from './luoxian-sp-skills'
+import { syncPoisonCardLoss } from './poison-skills'
 import { noteHandEmptied } from './luxun-mou-skills'
 import './target-registry'
 import './responses'
@@ -1075,6 +1076,8 @@ export function syncCardState(state: GameState, activeIdx: number = state.active
     // 逐武将计量放在最前：要在 noteGainedHandCards 消费摸牌归属之前读牌堆来源
     syncGeneralMetrics(state, activeIdx)
     syncCardLosses(state, activeIdx)
+    // 毒（加强版牌堆）：正面失去【毒】→ 获得一枚“毒”标记
+    syncPoisonCardLoss(state)
     syncXuanfengLosses(state)
     syncCardLossCounts(state)
     // 果毅（SP罗宪）：本回合失去过的牌类型数
@@ -1117,33 +1120,56 @@ export function syncCardState(state: GameState, activeIdx: number = state.active
 
 
 const cardLossBaseline = new WeakMap<GameState, Map<number, Set<string>>>()
+const basicLossBaseline = new WeakMap<GameState, Map<number, Set<string>>>()
 
 
 /**
  * 定品（势陈群）：“本回合失去牌最多”的统计。
  * 用动作前后的手牌 + 装备差集判定，覆盖使用、弃置、被获得、被拿走等全部入口；
  * 装备牌从手牌置入自己的装备区时仍在集合内，不算失去牌。
+ * 同一份差集也记录“本回合新失去的基本牌张数”，供共护（乐綝）消费。
  */
 function syncCardLossCounts(state: GameState): void {
-    const needed = state.generals.some(g => g.alive && hasSkill(g, 'chenqun_shi_dingpin'))
+    const needed = state.generals.some(g => g.alive
+        && (hasSkill(g, 'chenqun_shi_dingpin') || hasSkill(g, 'lechen_gonghu')))
     if (!needed) {
         cardLossBaseline.delete(state)
+        basicLossBaseline.delete(state)
         return
     }
     const cur = new Map<number, Set<string>>()
+    const curBasic = new Map<number, Set<string>>()
     state.generals.forEach((g, i) => {
         const ids = new Set<string>(g.hand.map(c => c.id))
-        for (const c of Object.values(g.equip)) if (c) ids.add(c.id)
+        const basics = new Set<string>()
+        for (const c of g.hand) if (c.category === CardCategory.BASIC) basics.add(c.id)
+        for (const c of Object.values(g.equip)) {
+            if (!c) continue
+            ids.add(c.id)
+            if (c.category === CardCategory.BASIC) basics.add(c.id)
+        }
         cur.set(i, ids)
+        curBasic.set(i, basics)
     })
     const prev = cardLossBaseline.get(state)
+    const prevBasic = basicLossBaseline.get(state)
     cardLossBaseline.set(state, cur)
+    basicLossBaseline.set(state, curBasic)
     if (!prev) return
     for (const [idx, ids] of cur) {
         const before = prev.get(idx)
         if (!before) continue
         const lost = [...before].filter(id => !ids.has(id)).length
-        if (lost > 0) noteCardLoss(state, state.generals[idx], lost)
+        if (lost > 0) {
+            const g = state.generals[idx]
+            noteCardLoss(state, g, lost)
+            const beforeBasic = prevBasic?.get(idx)
+            const lostBasic = beforeBasic
+                ? [...beforeBasic].filter(id => !ids.has(id)).length : 0
+            if (lostBasic > 0 && g.alive && hasSkill(g, 'lechen_gonghu')) {
+                g.lechenBasicLossPending = (g.lechenBasicLossPending ?? 0) + lostBasic
+            }
+        }
     }
 }
 
@@ -1514,14 +1540,22 @@ registerDiscardBatchHook((state, general) => {
     if (!general.alive) return
     if (general.zeliePenaltyTurn === undefined || general.zeliePenaltyTurn !== state.turnSerial) return
     general.zeliePenaltyTurn = undefined
-    const drop = lowValueCard(general)
-    if (!drop) return
-    const hi = general.hand.findIndex(c => c.id === drop.id)
-    if (hi < 0) return
-    const [c] = general.hand.splice(hi, 1)
-    discardCardsOf(state, general, [c])
-    addLog(state, `【${getGeneralName(general)}】【泽烈】弃牌后额外弃置一张牌`)
+    // 额外弃哪一张由本人自己挑（原来自动弃最便宜的）
+    if (!pushPickOwnCardAsk(state, general, {
+        skillId: 'zelie_extra_discard',
+        skillName: '泽烈',
+        description: '【泽烈】弃牌后额外弃置一张牌',
+        count: 1,
+    })) return
 })
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zelie_extra_discard', ((state, general, pending, data) => {
+    const picked = takePickedCardIds(general, pending, data)
+    if ('error' in picked) return picked
+    state.pendingResponseQueue.shift()
+    for (const id of picked.ids) removeCardFromHandOrEquip(state, general, id)
+    addLog(state, `【${getGeneralName(general)}】【泽烈】弃牌后额外弃置${picked.ids.length}张牌`)
+}) as ResponseHandler)
 
 
 /** 去惑：每回合第一次非使用/打出/弃置地失去【酒】或装备牌后，令同族角色回复1点体力 */
@@ -1607,12 +1641,6 @@ function maybeMuwang(state: GameState): void {
                     description: '【暮往】失去了收回的牌：选择一张牌弃置',
                 })) {
                     addLog(state, `【${getGeneralName(g)}】【暮往】失去了收回的牌，选择一张牌弃置`)
-                } else {
-                    const drop = lowValueCard(g)
-                    if (drop) {
-                        removeCardFromHandOrEquip(state, g, drop.id)
-                        addLog(state, `【${getGeneralName(g)}】【暮往】失去了收回的牌，须弃置一张牌`)
-                    }
                 }
             }
         }

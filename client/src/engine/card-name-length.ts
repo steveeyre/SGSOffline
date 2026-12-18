@@ -19,7 +19,7 @@ import { cardNameOf } from './card-utils'
 const CARD_NAME_LENGTH: Record<string, number> = {
     // ── 基本牌（火杀/雷杀 按 1 计）──
     attack: 1, fire_slash: 1, thunder_slash: 1,
-    dodge: 1, peach: 1, wine: 1,
+    dodge: 1, peach: 1, wine: 1, poison: 1,
     // ── 两字锦囊 ──
     duel: 2, fire_attack: 2, lightning: 2, borrow_sword: 2,
     // ── 四字锦囊 ──

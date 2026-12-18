@@ -16,7 +16,7 @@ import { randomInt, shuffleInPlace } from '../rng'
 import '../skill-limit'
 import '../combat-stats'
 import '../general-metrics'
-import { resolveTargets, SkillHandler } from '../skill-registry'
+import { registerSkillResponse, resolveTargets, SkillHandler, type ResponseHandler } from '../skill-registry'
 import { skillBlockedReason, skillKingdomAllowed } from '../skill-state'
 import { pendingCtx, PendingContext } from '../pending-context'
 import type { PendingSkillOption } from '../pending-context'
@@ -27,7 +27,7 @@ import '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import '../turn-manager'
-import { baozuSkillOf, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, drinkVirtualWine, equipCardsOf, expAliveIdx, expansionCardUseBlocked, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomOf, lowValueCard, markGoude, recoverHp, seatOrderFrom, triggerXiaoji, tryResetChain, virtualCardRegistry, wineUsableThisTurn } from './base'
+import { baozuSkillOf, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, drinkVirtualWine, equipCardsOf, expAliveIdx, expansionCardUseBlocked, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomOf, markGoude, recoverHp, seatOrderFrom, triggerXiaoji, tryResetChain, virtualCardRegistry, wineUsableThisTurn } from './base'
 import { askChooseTarget, chainGeneral, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { triggerQingjian } from './xiahoudun-skills'
 import './damage'
@@ -698,7 +698,7 @@ export function runMazhongFuman(
     }
     const picked = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
-        : lowValueCard(general)
+        : undefined
     if (!picked) return { error: '请选择一张手牌' }
     general.fumanTargetsPhase = [...(general.fumanTargetsPhase ?? []), targetIdx]
     general.hand.splice(general.hand.indexOf(picked), 1)
@@ -801,7 +801,7 @@ export function runSunchenZigu(
     if (general.ziguTurn === state.turnSerial) return { error: '本回合已发动过【自固】' }
     const cost = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
-        : lowValueCard(general)
+        : undefined
     if (!cost) return { error: '请选择一张手牌弃置' }
     const target = targets[0] ?? general
     if (target !== general && !target.alive) return { error: '目标无效' }
@@ -836,29 +836,59 @@ export function runZhenghunQiangzhi(
     if (general.qiangzhiTurn === state.turnSerial) return { error: '本回合已发动过【强峙】' }
     const target = targets.find(t => t !== general)
     if (!target) return { error: '请选择一名其他角色' }
+    const pool = [
+        ...general.hand.map(c => c.id),
+        ...equipCardsOf(general).map(c => c.id),
+        ...target.hand.map(c => c.id),
+        ...equipCardsOf(target).map(c => c.id),
+    ]
+    if (pool.length < 3) return { error: '你与该角色区域里的牌不足三张' }
     general.qiangzhiTurn = state.turnSerial
+    askPickCard(state, general, 'zhenghun_qiangzhi_pick', '强峙',
+        `选择弃置你与【${getGeneralName(target)}】的共计三张牌`, {
+            count: 3,
+            mode: 'qiangzhi',
+            candidateCardIds: pool,
+            extra: {
+                allowEquip: true,
+                minCount: 3,
+                mandatory: true,
+                zhenghun_qiangzhi_targetIndex: indexOfGeneral(state, target),
+            },
+        })
+    return
+}
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhenghun_qiangzhi_pick', ((state, general, pending, data) => {
+    const ctx = pendingCtx(pending)
+    const target = state.generals[Number(ctx.zhenghun_qiangzhi_targetIndex ?? -1)]
+    if (!target?.alive) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    const ownIds = new Set([...general.hand, ...equipCardsOf(general)].map(c => c.id))
+    const otherIds = new Set([...target.hand, ...equipCardsOf(target)].map(c => c.id))
+    const raw = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
+    const ids = [...new Set(raw)]
+    if (ids.length !== 3) return { error: '请选择三张牌' }
+    if (!ids.every(id => ownIds.has(id) || otherIds.has(id))) return { error: '只能选择你与该角色区域里的牌' }
+    state.pendingResponseQueue.shift()
     let lostSelf = 0
     let lostOther = 0
-    for (let i = 0; i < 3; i++) {
-        const c = lowValueCard(target)
-        if (!c) break
-        if ('error' in removeCardFromHandOrEquip(state, target, c.id)) break
-        lostOther++
+    for (const id of ids) {
+        const owner = ownIds.has(id) ? general : target
+        const removed = removeCardFromHandOrEquip(state, owner, id)
+        if (removed && typeof removed === 'object' && 'error' in removed) continue
+        if (owner === general) lostSelf += 1
+        else lostOther += 1
     }
-    while (lostSelf + lostOther < 3) {
-        const c = lowValueCard(general)
-        if (!c) break
-        if ('error' in removeCardFromHandOrEquip(state, general, c.id)) break
-        lostSelf++
-    }
-    addLog(state, `【${name}】发动【强峙】，弃置自己${lostSelf}张、弃置【${getGeneralName(target)}】${lostOther}张牌`)
+    addLog(state, `【${getGeneralName(general)}】发动【强峙】，弃置自己${lostSelf}张、弃置【${getGeneralName(target)}】${lostOther}张牌`)
     if (lostSelf >= 3) {
         dealDamage(state, general, target, 1)
     } else if (lostOther >= 3) {
         dealDamage(state, target, general, 1)
     }
-    return
-}
+}) as ResponseHandler)
 
 
 // ── 移荣（族吴苋）：摸至/弃至手牌上限，然后手牌上限-1/+1
@@ -908,7 +938,7 @@ export function runQianzhaoWeifu(
     if (general.hand.length === 0) return { error: '需要弃置一张牌' }
     const weifuCost = cardIds.length > 0
         ? general.hand.find(c => c.id === cardIds[0])
-        : lowValueCard(general)
+        : undefined
     if (!weifuCost) return { error: '请选择一张手牌' }
     const weifuCostCategory = weifuCost.category
     const weifuRemoved = removeCardFromHandOrEquip(state, general, weifuCost.id)
@@ -1142,7 +1172,6 @@ export function runCuiyanZundi(
     if (general.hand.length === 0) return { error: '需要弃置一张手牌' }
     const target = targets[0] ?? general
     const costId = (data.cardIds ?? []).find(id => general.hand.some(c => c.id === id))
-        ?? lowValueCard(general)?.id
     if (!costId) return { error: '需要弃置一张手牌' }
     const removed = removeCardFromHandOrEquip(state, general, costId)
     if ('error' in removed) return removed
@@ -1165,7 +1194,6 @@ export function runZhangliaoShanZhengbing(
     if (!skillKingdomAllowed(general, 'zhangliao_shan_zhengbing')) return { error: '【整兵】需群势力' }
     if ((general.zhengbinCount ?? 0) >= 3) return { error: '本阶段【整兵】已发动三次' }
     const id = (data.cardIds ?? []).find(cid => general.hand.some(c => c.id === cid))
-        ?? lowValueCard(general)?.id
     if (!id) return { error: '需要重铸一张手牌' }
     const removed = removeCardFromHandOrEquip(state, general, id)
     if ('error' in removed) return removed

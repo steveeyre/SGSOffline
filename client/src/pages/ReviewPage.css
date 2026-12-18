@@ -154,8 +154,11 @@
 .review-item:hover { background: var(--color-surface-2); }
 
 .review-item.active {
-    background: var(--color-surface-3);
+    background:
+        linear-gradient(180deg, rgba(255, 253, 244, 0.5) 0%, rgba(255, 253, 244, 0) 46%),
+        var(--color-surface-3);
     color: var(--color-gold-deep);
+    box-shadow: inset 3px 0 0 var(--gold-500);
 }
 
 .review-item-kind {
@@ -229,8 +232,14 @@
     font-size: var(--text-12);
     padding: 1px 8px;
     border-radius: 10px;
-    border: 1px solid var(--color-gold-light);
+    border: 1px solid var(--gold-500);
     color: var(--color-gold-deep);
+    background:
+        url('/image/ui/paper-fiber.jpg') center / 110px repeat,
+        linear-gradient(180deg, rgba(255, 253, 244, 0.75) 0%, rgba(255, 250, 236, 0) 48%),
+        linear-gradient(180deg, var(--gold-100) 0%, var(--paper-150) 100%);
+    background-blend-mode: multiply, normal, normal;
+    box-shadow: inset 0 1px 0 rgba(255, 253, 244, 0.85), 0 1px 2px rgba(70, 52, 22, 0.14);
 }
 
 .review-cands {
@@ -270,10 +279,18 @@
 .review-bar {
     display: block;
     height: 100%;
-    background: var(--color-gold-light);
+    background:
+        linear-gradient(180deg, rgba(255, 253, 244, 0.55) 0%, rgba(255, 253, 244, 0) 50%),
+        linear-gradient(180deg, var(--gold-300) 0%, var(--gold-500) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 253, 244, 0.6);
 }
 
-.review-cand.chosen .review-bar { background: var(--color-gold); }
+.review-cand.chosen .review-bar {
+    background:
+        linear-gradient(180deg, rgba(255, 226, 180, 0.5) 0%, rgba(255, 226, 180, 0) 50%),
+        linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-600) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 226, 206, 0.55);
+}
 
 .review-cand-score {
     text-align: right;

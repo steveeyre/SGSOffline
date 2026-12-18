@@ -11,6 +11,20 @@ export default defineConfig({
     },
     server: {
         port: 5174,
+        watch: {
+            // 只盯源码。.batch / dist / public / checks 动辄数万文件（批量产物、原画、检查缓存），
+            // 全部交给 chokidar 监听会把 dev server 拖到 HTTP 请求几十秒不返回（白屏）。
+            ignored: [
+                '**/.batch/**',
+                '**/.cache/**',
+                '**/.tmp/**',
+                '**/checks/**',
+                '**/dist/**',
+                '**/public/**',
+                '**/node_modules/**',
+                '**/.git/**',
+            ],
+        },
     },
     build: {
         // 单文件产物：build:standalone 把唯一的 chunk 整个内联进 SGSOffline.html，

@@ -118,18 +118,6 @@ export function executeQingxi(
         allowEquip: false,
         extraContext: { qingxi_targetIndex: idx },
     })) return
-    // 兜底：付不出（理论上不会发生，手牌数已够）
-    const dropped: Card[] = []
-    while (owner.hand.length > target.hand.length) {
-        const low = lowValueCard(owner)
-        if (!low) break
-        const removed = removeCardFromHandOrEquip(state, owner, low.id)
-        if ('error' in removed) break
-        dropped.push(removed)
-    }
-    if (dropped.length > 0) {
-        addLog(state, `【${getGeneralName(owner)}】【轻袭】弃置${dropped.map(c => cardFullName(c)).join('、')}`)
-    }
     return useVirtualSlash(state, owner, idx, {
         noRange: true,
         noLimit: true,
@@ -2071,11 +2059,6 @@ registerDamageAftershock('afterDamageCard', 30, ({ state, target, amount, card }
         count: drop,
         allowEquip: false,
     })) return
-    while (drop-- > 0) {
-        const jmCard = lowValueCard(target)
-        if (!jmCard) break
-        removeCardFromHandOrEquip(state, target, jmCard.id)
-    }
 })
 
 // 烬灭的弃牌落地：牌是被令的角色自己点的

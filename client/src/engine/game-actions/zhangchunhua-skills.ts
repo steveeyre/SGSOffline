@@ -5,43 +5,19 @@
  * 由 `damage-prevent-hooks.ts` 的 `jueqing` stage 接回；改为伤害后触发后整段搬到这里，
  * 挂在 `afterDamageSettled`，与悲歌同段、排在悲歌之后。
  *
- * 选牌沿用引擎既有的代选口径（`lowValueCard` 同档），不额外给玩家开选牌子窗口：
- * 这名角色的牌由技能持有者决定弃哪张，代价与收益都很小，代选不会改变强度。
+ * 弃哪张牌由技能持有者自己选：沿用「过河拆桥」的区域选择协议（敌方手牌显示为背面、随机抽一张，
+ * 装备/判定区可见），不再由引擎按价值代弃。
  */
-import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
+import type { GameState, GeneralInstance } from 'sgsoffline-shared'
 import { ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse } from '../skill-registry'
-import { detachCardFromHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, lowValueCard } from './base'
+import { hasCardInArea, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
 
 const JUEQING = 'zhangchunhua_jueqing'
-
-/** 手牌或装备区里最便宜的一张（同价优先手牌；装备按点数比） */
-function pickCheapest(general: GeneralInstance): Card | undefined {
-    const handCard = lowValueCard(general)
-    let equipCard: Card | undefined
-    for (const card of Object.values(general.equip)) {
-        if (!card) continue
-        if (!equipCard || card.value < equipCard.value) equipCard = card
-    }
-    if (!handCard) return equipCard
-    if (!equipCard) return handCard
-    return handCard.value <= equipCard.value ? handCard : equipCard
-}
-
-/** 弃置该角色一张牌（手牌或装备区）；没有牌可弃时返回 false */
-function discardOne(state: GameState, general: GeneralInstance | undefined): boolean {
-    if (!general?.alive || !hasCardInArea(general)) return false
-    const card = pickCheapest(general)
-    if (!card) return false
-    const detached = detachCardFromHandOrEquip(state, general, card.id)
-    if ('error' in detached) return false
-    state.discard.push(detached)
-    return true
-}
 
 // order 只用来错开同一点的先后（10 于禁谋 / 20 界蔡文姬 / 30 界董卓 / 40 界华雄 / 50 李通 / 60 魏延），
 // 取 35：绝情只弃牌、不读「伤害结算后」的其它结果，夹在界董卓与界华雄之间不改变谁的收益。
@@ -78,14 +54,29 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JUEQING, (state, gene
     if (!general?.alive) return
     if (String(data.action ?? '') === 'decline') return
     const ctx = pendingCtx(pending)
-    const idxList = (ctx.zhangchunhua_jueqing_targetIndices as number[] | undefined) ?? []
-    let discarded = 0
-    for (const idx of idxList) {
-        if (discardOne(state, state.generals[idx])) discarded += 1
-    }
-    if (discarded === 0) {
+    const idxList = ((ctx.zhangchunhua_jueqing_targetIndices as number[] | undefined) ?? [])
+        .filter((idx) => {
+            const target = state.generals[idx]
+            return !!target?.alive && hasCardInArea(target)
+        })
+    if (idxList.length === 0) {
         addLog(state, `【${getGeneralName(general)}】【绝情】无可弃置的牌`)
         return
     }
-    addLog(state, `【${getGeneralName(general)}】【绝情】弃置${discarded}张牌`)
+    const ownerIdx = indexOfGeneral(state, general)
+    for (const idx of idxList) {
+        state.pendingResponseQueue.push({
+            type: ResponseType.TRICK_TARGET_CARD_PICK,
+            targetGeneralIndex: ownerIdx,
+            context: {
+                skillId: JUEQING,
+                skillName: '绝情',
+                trickType: 'dismantle',
+                targetIndex: idx,
+                label: '绝情',
+                description: `选择弃置【${getGeneralName(state.generals[idx])}】的一张牌`,
+            },
+        })
+    }
+    addLog(state, `【${getGeneralName(general)}】【绝情】选择要弃置的牌（${idxList.length}名角色各一张）`)
 })

@@ -4,8 +4,9 @@
  * 依赖从 `./deps` 取（见该文件里的活绑定），本文件不自己 import 结算层。
  */
 import { zhenyuReady } from './shared'
-import { lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWorth } from './deps'
-import { dodgeHoldValue } from '../ai-forecast'
+import { isEnemy, lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWorth } from './deps'
+import { chainSplashValue, dodgeHoldValue, slashDamageAgainst, slashNature } from '../ai-forecast'
+import { damageSeverity } from '../ai-damage'
 import { keepValue } from '../ai-keep-context'
 import { canWeijing, fendiDodgeLimit, holdsLastHandForAoe, pickDodge, pickGuijiePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
 import { xianzhenIgnoresArmor } from '../game-actions/base'
@@ -94,6 +95,36 @@ export function respondDodgeOrAoe(
     const hold = cardId && pending.type === ResponseType.DODGE
         ? dodgeHoldValue(state, playerId, targetIndex, ctx.attackerGeneralIndex ?? -1)
         : null
+    // 队友主动用属性杀点火藤甲连环：不闪，吃下伤害让铁索把同点数伤害传给敌人。
+    if (pending.type === ResponseType.DODGE && cardId && !ctx.unavoidable) {
+        const attackCard = ctx.attackCard
+        const attackerIndex = ctx.attackerGeneralIndex ?? -1
+        const allyAttacker = attackerIndex >= 0 ? state.generals[attackerIndex] : undefined
+        const self = state.generals[targetIndex]
+        const attackNature = attackCard ? slashNature(attackCard) : 'normal'
+        if (attackCard && allyAttacker && self?.alive && self.chained
+            && self.equip.armor?.name === EquipmentCardName.VINE
+            && attackerIndex !== targetIndex
+            && !isEnemy(state, allyAttacker, playerId)
+            && attackNature !== 'normal') {
+            const incoming = slashDamageAgainst(state, allyAttacker, self, attackCard)
+            const chainGain = chainSplashValue(state, allyAttacker, targetIndex, incoming, attackNature)
+            const allyCost = damageSeverity(self, {
+                state, source: allyAttacker, amount: incoming, nature: attackNature,
+            })
+            if (incoming > 0 && self.hp > incoming && chainGain > allyCost) {
+                traceCandidates.push({
+                    key: `${pending.type}:card`, score: 35,
+                    note: '队友用属性杀触发铁索传导，硬吃伤害',
+                })
+                traceCandidates.push({
+                    key: declineKey, score: 92,
+                    note: '铁索传导：不闪队友的属性杀',
+                })
+                return
+            }
+        }
+    }
     traceMeta.dodgeAvailable = !!cardId
     traceMeta.hp = state.generals[targetIndex]?.hp ?? 0
     if (hold) {

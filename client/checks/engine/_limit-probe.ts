@@ -156,10 +156,10 @@ function hasDynamicLimit(text: string): boolean {
 }
 
 /** 界面口径：这个技能按钮此刻亮不亮（复制 view-skill-row.tsx 的 skillButtonStateOf 前半段） */
-function uiClickable(state: any, me: any, skillId: string, desc = ''): { can: boolean; why: string; used: number; maxUses: number } {
+function uiClickable(state: any, me: any, skillId: string, desc = ''): { can: boolean; why: string; used: number; maxUses: number | null } {
     const maxUses = skillMaxUses(skillId, desc)
     const used = (me.skillsUsedThisTurn ?? []).filter((id: string) => id === skillId).length
-    if (used >= maxUses) return { can: false, why: `已用 ${used}/${maxUses}`, used, maxUses }
+    if (maxUses !== null && used >= maxUses) return { can: false, why: `已用 ${used}/${maxUses}`, used, maxUses }
     if ((me.usedLimitedSkills ?? []).some((id: string) => id === skillId)) {
         return { can: false, why: '限定技已使用', used, maxUses }
     }
@@ -179,7 +179,8 @@ interface Row {
     skillId: string
     skillName: string
     declared: { scope: string; count: number; raw: string } | null
-    uiMaxUses: number
+    /** null = 无限发动 */
+    uiMaxUses: number | null
     /** 界面允许点亮的次数 */
     usableCount: number
     /** 日志里「发动【技能】」出现次数 */
@@ -198,7 +199,7 @@ interface Row {
 
 const generals = GENERALS.filter((g) => !onlyGenerals || onlyGenerals.includes(g.id))
 const rows: Row[] = []
-/** 界面不介入（maxUses=99）的技能：按钮亮是正确的，引擎自判拒绝不算 bug，只计数 */
+/** 无限发动（maxUses=null）的技能：按钮不按次数截断，引擎自判拒绝不算 bug，只计数 */
 let uiUninvolved = 0
 
 for (const g of generals) {
@@ -288,16 +289,16 @@ for (const g of generals) {
                 ? `超额：界面允许点 ${usableCount} 次 > 文本「${declared.raw}」（状态确已变化）`
                 : `超额（疑似空发动）：界面允许点 ${usableCount} 次 > 文本「${declared.raw}」，但手牌/弃牌堆/日志都没变`)
         }
-        if (declared && uiMaxUses < declared.count) {
+        if (declared && uiMaxUses !== null && uiMaxUses < declared.count) {
             findings.push(`按钮太灭：界面 MAX_USES=${uiMaxUses} < 文本「${declared.raw}」`)
         }
         if (clickAfterGrey) {
             findings.push(`界面判灰后引擎仍能发动（停因：${uiStoppedBy}）`)
         }
         const realReject = rejected.find((r) => r.error && !isParamError(r.error) && !isTargetScoped(r.error))
-        // uiMaxUses≥99 表示「界面不介入」（动态上限/文本没写次数），按钮本来就该亮，
+        // uiMaxUses=null 表示无限发动（动态上限/文本没写次数），按钮本来就该一直亮，
         // 引擎自判拒绝不算 bug —— 这类只计数，不进 findings
-        if (uiMaxUses >= 99) uiUninvolved += 1
+        if (uiMaxUses === null) uiUninvolved += 1
         else if (ran && wroteUiCounter && realReject) {
             findings.push(`第 ${realReject.at + 1} 次按钮亮着但结算被拒：${realReject.error}`)
         }
@@ -333,7 +334,7 @@ mkdirSync(outDir, { recursive: true })
 const outPath = join(outDir, 'limit-probe.json')
 writeFileSync(outPath, `${JSON.stringify({
     generatedAt: new Date().toISOString(),
-    note: '次数上限探针（只读）。按钮口径 = view-skill-row.tsx 的 skillButtonStateOf（MAX_USES 默认 1 + skillsUsedThisTurn + skillBlockedReason）。',
+    note: '次数上限探针（只读）。按钮口径 = view-skill-row.tsx 的 skillButtonStateOf（skillMaxUses + skillsUsedThisTurn + skillBlockedReason；null=无限）。',
     stats: {
         activeSkills: rows.length,
         ran: ranRows.length,
@@ -348,12 +349,12 @@ writeFileSync(outPath, `${JSON.stringify({
 }, null, 2)}\n`, 'utf8')
 
 console.log(`\nACTIVE 技能 ${rows.length} 个：跑通 ${ranRows.length}，文本带次数上限 ${rows.filter((r) => r.declared).length}`)
-console.log(`异常 ${findings.length} 条（确认 ${solid.length}，疑似空发动 ${hollow.length}）；界面不介入（maxUses=99）${uiUninvolved} 个，不计入异常；产出 .batch/limit-probe.json`)
+console.log(`异常 ${findings.length} 条（确认 ${solid.length}，疑似空发动 ${hollow.length}）；无限发动（maxUses=null）${uiUninvolved} 个，不计入异常；产出 .batch/limit-probe.json`)
 
 if (solid.length > 0) {
     console.log('\n── 需要人工确认 ──')
     for (const r of solid) {
-        console.log(`  ${r.generalName}【${r.skillName}】(${r.skillId})  界面点 ${r.usableCount} 次 / MAX_USES=${r.uiMaxUses} / 日志 ${r.logHits} 次`)
+        console.log(`  ${r.generalName}【${r.skillName}】(${r.skillId})  界面点 ${r.usableCount} 次 / MAX_USES=${r.uiMaxUses === null ? '∞' : r.uiMaxUses} / 日志 ${r.logHits} 次`)
         for (const f of r.findings.filter((x) => !x.includes('疑似空发动'))) console.log(`    - ${f}`)
     }
 }

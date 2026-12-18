@@ -30,6 +30,7 @@ import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
+import { askPickCard } from './skill-primitives'
 
 /** 由 turn-discard-phase 注入：克己把弃牌阶段换成摸牌阶段后要结束本回合 */
 
@@ -213,30 +214,80 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LVMENG_SP_KEJI}_us
     const action = String(data.action ?? '')
     state.pendingResponseQueue.shift()
     if (action !== 'keji_yes') {
-        // 放弃：回到正常弃牌阶段，弃到上限后结束回合
+        // 放弃：回到正常弃牌阶段，弃哪几张由玩家自己选
         const limit = getHandLimit(general)
-        let n = 0
-        while (general.hand.length > limit) {
-            const card = general.hand[general.hand.length - 1]
-            const removed = removeCardFromHandOrEquip(state, general, card.id)
-            if ('error' in removed) break
-            card.discardTurn = state.turnSerial
-            n++
+        const excess = general.hand.length - limit
+        if (excess > 0) {
+            askPickCard(state, general, `${LVMENG_SP_KEJI}_discard`, '克己',
+                `弃牌阶段：选择${excess}张手牌弃置至手牌上限`, {
+                    count: excess,
+                    mode: 'discard',
+                    candidateCardIds: general.hand.map(c => c.id),
+                    immediate: true,
+                    extra: { allowEquip: false, mandatory: true, exactCount: true },
+                })
+            return
         }
-        if (n > 0) addLog(state, `【${getGeneralName(general)}】弃牌阶段弃置${n}张牌`)
         finishAfterKeji(state)
         return
     }
     const n = 1 + (general.jiejiangBoost ?? 0)
+    const pool = [
+        ...general.hand.map(c => c.id),
+        ...Object.values(general.equip).filter((c): c is NonNullable<typeof c> => !!c).map(c => c.id),
+    ]
+    const count = Math.min(n, pool.length)
+    if (count <= 0) {
+        finishAfterKeji(state)
+        return
+    }
+    askPickCard(state, general, `${LVMENG_SP_KEJI}_pick`, '克己',
+        `选择${count}张牌弃置，将弃牌阶段改为摸牌阶段`, {
+            count,
+            mode: 'discard',
+            candidateCardIds: pool,
+            immediate: true,
+            extra: { allowEquip: true, mandatory: true, exactCount: true, kejiCount: count },
+        })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LVMENG_SP_KEJI}_pick`, ((state, general, pending, data) => {
+    const ctx = pending.context as Record<string, unknown>
+    const need = Number(ctx.kejiCount ?? 1)
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (ids.length !== need) return { error: `【克己】需要弃置 ${need} 张牌` }
+    const owned = new Set([
+        ...general.hand.map(c => c.id),
+        ...Object.values(general.equip).filter((c): c is NonNullable<typeof c> => !!c).map(c => c.id),
+    ])
+    if (!ids.every(id => owned.has(id))) return { error: '只能选择自己的牌' }
+    state.pendingResponseQueue.shift()
     let dumped = 0
-    for (const card of lowestHandCards(general, n)) {
-        const removed = removeCardFromHandOrEquip(state, general, card.id)
+    for (const id of ids) {
+        const removed = removeCardFromHandOrEquip(state, general, id)
         if ('error' in removed) continue
-        card.discardTurn = state.turnSerial
+        removed.discardTurn = state.turnSerial
         dumped++
     }
     addLog(state, `【${getGeneralName(general)}】发动【克己】，弃置${dumped}张牌，将弃牌阶段改为摸牌阶段`)
     general.hand.push(...drawForGeneral(state, general, 2))
+    finishAfterKeji(state)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LVMENG_SP_KEJI}_discard`, ((state, general, _pending, data) => {
+    const limit = getHandLimit(general)
+    const excess = Math.max(0, general.hand.length - limit)
+    const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
+    if (ids.length !== excess) return { error: `请选择${excess}张手牌` }
+    if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择手牌' }
+    let n = 0
+    for (const id of ids) {
+        const removed = removeCardFromHandOrEquip(state, general, id)
+        if ('error' in removed) continue
+        removed.discardTurn = state.turnSerial
+        n++
+    }
+    if (n > 0) addLog(state, `【${getGeneralName(general)}】弃牌阶段弃置${n}张牌`)
     finishAfterKeji(state)
 }) as ResponseHandler)
 

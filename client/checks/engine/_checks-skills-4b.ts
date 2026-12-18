@@ -983,6 +983,47 @@ console.log('[技能实现：契心 / 智对 / 探乱]')
     check('探乱：抵消的不是探乱那张牌则不复位', zr.manhouTurn === s.turnSerial, zr.manhouTurn)
 }
 
+{
+    // 蛮后：摸几张、弃自己的哪张、弃谁的哪张都由玩家自己选，不是引擎代选
+    const s = build(['zhurong_sp', 'huatuo', 'guojia'], ['caocao', 'sunquan', 'zhenji'], 1313)
+    s.turnSerial = 1313
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 3
+    s.pendingResponseQueue = []
+    const zr = s.generals[3]
+    zr.playerId = HUMAN_PLAYER_ID
+    zr.hand = [card('mh-own1', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('mh-own2', BasicCardName.DODGE, CardSuit.HEART, 8)]
+    s.deck = [
+        card('mh-d1', BasicCardName.PEACH, CardSuit.HEART, 2),
+        card('mh-d2', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+        card('mh-d3', BasicCardName.DODGE, CardSuit.CLUB, 4),
+    ]
+    s.generals[0].hand = [card('mh-enemy', BasicCardName.PEACH, CardSuit.DIAMOND, 5)]
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'zhurong_sp_manhou' } as any)
+    const mhAsk = findPending(s, 'zhurong_sp_manhou')
+    check('蛮后：摸几张由玩家自己选（不是引擎按体力代选）',
+        !!mhAsk && ((pendingCtx(mhAsk).options as any[]) ?? []).length === 4,
+        pendingCtx(mhAsk)?.options)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: '3' } as any)
+    const mhDiscard = findPending(s, 'zhurong_sp_manhou_discard')
+    check('蛮后：②弃置自己的哪张手牌由玩家自己选',
+        !!mhDiscard && ((pendingCtx(mhDiscard).candidateCardIds as string[]) ?? []).includes('mh-own1'),
+        queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'mh-own1' } as any)
+    const mhTarget = findPending(s, 'zhurong_sp_manhou_target')
+    check('蛮后：③弃置谁的牌由玩家自己选', !!mhTarget, queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+    const mhField = findPending(s, 'zhurong_sp_manhou_field')
+    check('蛮后：③弃置目标的哪张牌由玩家自己选',
+        !!mhField && ((pendingCtx(mhField).candidateCardIds as string[]) ?? []).includes('mh-enemy'),
+        queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardId: 'mh-enemy' } as any)
+    check('蛮后：所选牌确实被弃置',
+        s.discard.some(c => c.id === 'mh-own1') && s.discard.some(c => c.id === 'mh-enemy'),
+        s.discard.map(c => c.id))
+}
+
 console.log('[技能实现：独断 / 英略 / 盟势 / 凌人 / 界夏侯氏 / 界陈群]')
 {
     // 独断：回合开始询问 → 摸一张、跳过阶段并交换另外两个阶段

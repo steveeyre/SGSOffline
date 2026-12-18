@@ -96,6 +96,9 @@ export function keepBaseOf(card: Card): number {
     if (isDodgeCard(card)) return KEEP_BASE.dodge
     if (isSlashCard(card)) return KEEP_BASE.slash + (isAttributeSlash(card) ? ATTRIBUTE_SLASH_BONUS : 0)
     if (card.name === BasicCardName.WINE) return KEEP_BASE.wine
+    // 毒（加强版牌堆）：留在手里不触发任何效果；离手（自己使用除外）会给 1 枚“毒”标记
+    // → 与 base.cardKeepValue 同口径取 45（比普通废牌 30 略高），主动使用值 0（纯自伤）
+    if (card.name === BasicCardName.POISON) return 45
     if (card.category === CardCategory.EQUIPMENT) return equipKeepValue(card)
     if (card.category === CardCategory.TRICK) return trickKeepValue(card)
     return 70
@@ -124,6 +127,8 @@ export const USE_VALUE: Record<string, number> = {
     [BasicCardName.DODGE]: 0,
     [BasicCardName.PEACH]: 10,
     [BasicCardName.WINE]: 15,
+    // 毒：主动使用是纯自伤（获得 1 枚“毒”标记），AI 不出
+    [BasicCardName.POISON]: 0,
     [TrickCardName.DRAW_TWO]: 90,
     [TrickCardName.DISMANTLE]: 60,
     [TrickCardName.STEAL]: 65,

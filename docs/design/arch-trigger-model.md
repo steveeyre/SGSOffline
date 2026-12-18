@@ -61,6 +61,8 @@
 | 注册函数 | 首参（阶段 / 键） | order | 文件 |
 | --- | --- | --- | --- |
 | `registerArmorIgnore` | — | — | `game-actions/lvbu-shen-skills.ts` |
+| `registerAutoExecute` | — | — | `game-actions/lechen-zhanghu-skills.ts` |
+| `registerAutoExecute` | — | — | `game-actions/liaohua-skills.ts` ×2 |
 | `registerAutoExecute` | — | — | `game-actions/liuyao-skills.ts` |
 | `registerAutoExecute` | — | — | `game-actions/ruanji-skills.ts` ×2 |
 | `registerAutoExecute` | `huaman_xiangzhen_settle` | — | `game-actions/huaman-skills.ts` |
@@ -70,6 +72,7 @@
 | `registerAutoExecute` | `yangzhong_zu_juetu_resume` | — | `game-actions/skill-wiring.ts` |
 | `registerCardGainHook` | — | — | `game-actions/changxi-skills.ts` |
 | `registerCardGainHook` | — | — | `game-actions/dongbai-skills.ts` |
+| `registerCardGainHook` | — | — | `game-actions/ganfuren-skills.ts` |
 | `registerCardGainHook` | — | — | `game-actions/wutugu-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/chengpu-jie-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/feishi-skills.ts` |
@@ -79,7 +82,10 @@
 | `registerCardLostHook` | — | — | `game-actions/xunshu-zu-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/zhangni-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/zu-zhuge-misc-skills.ts` |
+| `registerCardPlayedHook` | — | — | `game-actions/lechen-zhanghu-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/changxi-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/ganfuren-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/lechen-zhanghu-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/liubian-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/liubiao-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/liuyao-skills.ts` |
@@ -170,6 +176,7 @@
 | `registerDamageAftershock` | `afterDamageSettled` | 50 | `game-actions/litong-skills.ts` |
 | `registerDamageAftershock` | `afterDamageSettled` | 60 | `game-actions/weiyan-skills.ts` |
 | `registerDamageAftershock` | `afterDamageSettled` | 70 | `game-actions/chengong-skills.ts` |
+| `registerDamageAftershock` | `afterDamageSettled` | 95 | `game-actions/lechen-zhanghu-skills.ts` |
 | `registerDamageAftershock` | `afterDamageSettled` | 880 | `game-actions/zaozhi-skills.ts` |
 | `registerDamageAftershock` | `afterDamageSettled` | 9000 | `game-actions/wutugu-skills.ts` |
 | `registerDamageAftershock` | `afterDamageSettled` | 9100 | `game-actions/zhongyan-zu-skills.ts` |
@@ -272,6 +279,7 @@
 | `registerDyingTailHook` | — | 10 | `game-actions/guojia-mou-skills.ts` |
 | `registerDyingWanshaResolver` | — | 10 | `game-actions/jiaxu-skills.ts` |
 | `registerEquipLossVetoHook` | — | — | `game-actions/huangyueying-skills.ts` |
+| `registerGeneralTriggerHook` | — | — | `game-actions/lechen-zhanghu-skills.ts` |
 | `registerGeneralTriggerHook` | — | — | `game-actions/lvdai-zhugeshan-skills.ts` |
 | `registerGeneralTriggerHook` | — | — | `game-actions/wang-yang-zu-skills.ts` |
 | `registerGeneralTriggerHook` | — | — | `game-actions/zu-zhuge-misc-skills.ts` |
@@ -279,6 +287,7 @@
 | `registerHandCardGate` | `guqu` | — | `game-actions/zhugeliang-sp-skills.ts` |
 | `registerHandCardGate` | `xiace` | — | `game-actions/chengong-sp-skills.ts` |
 | `registerHandCardGate` | `yujin` | — | `game-actions/luxun-mou-skills.ts` |
+| `registerHealHook` | — | — | `game-actions/ganfuren-skills.ts` |
 | `registerHealHook` | — | — | `game-actions/responses/support.ts` |
 | `registerHealHook` | — | — | `game-actions/simalang-skills.ts` |
 | `registerHealHook` | — | — | `game-actions/zhongyan-zu-skills.ts` |
@@ -309,6 +318,9 @@
 | `registerSlashConversion` | — | — | `game-actions/lvbu-shen-skills.ts` |
 | `registerSlashDodgedHook` | — | — | `game-actions/mazhong-skills.ts` |
 | `registerSlashDodgedHook` | — | — | `game-actions/wukuang-skills.ts` |
+| `registerSlashSettledHook` | — | — | `game-actions/lechen-zhanghu-skills.ts` |
+| `registerSlashSettledHook` | — | — | `game-actions/taishici-sp-skills.ts` |
+| `registerSlashTargetsHook` | — | — | `game-actions/taishici-sp-skills.ts` |
 <!-- END:anchors -->
 
 ## 四、找东西

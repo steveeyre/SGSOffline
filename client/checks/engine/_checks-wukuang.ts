@@ -156,11 +156,18 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
     s.turnDiscardBaseline = []
     s.discard = [card('yl-1', BasicCardName.PEACH, CardSuit.HEART, 3)]
     maybeYuanlvTurnEnd(s)
+    const ylAsk = s.pendingResponseQueue[0]?.context as any
+    check('远虑：获得哪张牌由势诸葛亮自己选（不是引擎代选）',
+        ylAsk?.skillId === 'zhugeliang_shi_yuanlv_pick'
+        && (ylAsk?.candidateCardIds ?? []).includes('yl-1'), ylAsk?.skillId)
+    handleRespond(s, zgl.playerId, { cardId: 'yl-1' } as any)
     check('远虑：拿到本回合进弃牌堆的牌', zgl.hand.some(c => c.id === 'yl-1'), zgl.hand.map(c => c.id))
     check('远虑：记录牌名', (zgl.yuanlvNames ?? []).includes(BasicCardName.PEACH), zgl.yuanlvNames)
     s.discard = [card('yl-2', BasicCardName.PEACH, CardSuit.DIAMOND, 4)]
     maybeYuanlvTurnEnd(s)
-    check('远虑：同名牌本轮不再获得', !zgl.hand.some(c => c.id === 'yl-2'), zgl.hand.map(c => c.id))
+    check('远虑：同名牌本轮不再询问也不再获得',
+        !s.pendingResponseQueue.some(q => (q.context as any)?.skillId === 'zhugeliang_shi_yuanlv_pick')
+        && !zgl.hand.some(c => c.id === 'yl-2'), zgl.hand.map(c => c.id))
 }
 
 {
@@ -192,14 +199,19 @@ console.log('[吴匡 / 势诸葛亮 / 向宠]')
 }
 
 {
-    // ── 同裳：每轮开始自动指定伙伴，共享武器攻击范围 ──
+    // ── 同裳：每轮开始由向宠指定伙伴，共享武器攻击范围 ──
     const s = build(['xiangchong', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3506)
     s.pendingResponseQueue = []
     // 同裳「每轮开始」按 roundSerial 记账（roundNumber 是行动单元大回合，粒度不同）
     s.roundSerial = 1
     const xc = s.generals[3]
     maybeTongshangRoundStart(s)
-    check('同裳：本轮指定了其他角色的伙伴', typeof xc.tongshangPartner === 'number' && xc.tongshangPartner !== 3, xc.tongshangPartner)
+    const tsAsk = s.pendingResponseQueue[0]?.context as any
+    check('同裳：指定谁共享装备由向宠自己选（不是引擎代选）',
+        tsAsk?.skillId === 'xiangchong_tongshang_target'
+        && (tsAsk?.candidateIndices ?? []).includes(4), tsAsk?.skillId)
+    handleRespond(s, xc.playerId, { targetIndex: 4 } as any)
+    check('同裳：本轮指定了所选的其他角色为伙伴', xc.tongshangPartner === 4, xc.tongshangPartner)
     check('同裳：记下轮次', xc.tongshangRound === 1, xc.tongshangRound)
 }
 

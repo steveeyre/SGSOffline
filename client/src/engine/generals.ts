@@ -8035,6 +8035,81 @@ export const GENERALS: GeneralDefinition[] = [
             },
         ],
     },
+    {
+        id: 'liaohua', name: '廖化', maxHp: 4, gender: 'male', kingdom: 'shu',
+        skills: [
+            {
+                id: 'liaohua_dangxian', name: '当先',
+                description: '锁定技，回合开始时，你选择并执行除结束阶段和准备阶段外两个不同的阶段，若你选择的阶段相邻，你失去1点体力。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_TURN_START,
+            },
+            {
+                id: 'liaohua_fuxi', name: '伏枥',
+                description: '准备/结束阶段，你可以与一名其他角色交换手中的【闪】/【杀】，交换完后，牌少的角色可以视为对多的角色使用一张【决斗】。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+        ],
+    },
+    {
+        id: 'lechen', name: '乐綝', maxHp: 4, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'lechen_porui', name: '破锐',
+                description: '每轮限一次，其他角色的结束阶段，你可以弃置一张牌并选择本回合失去过牌的另一名其他角色，视为对其使用X+1张【杀】，然后你交给其X张手牌（X为其本回合失去的牌数且至多为5，不足则全给）。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_END,
+            },
+            {
+                id: 'lechen_gonghu', name: '共护',
+                description: '锁定技，①你的回合外，当你于一回合内失去第二张基本牌后，“破锐”改为“每轮限两次”；②你的回合外，当你于一回合内造成或受到第2点伤害后，你删去“破锐”中“然后你交给其X张手牌”的描述。当以上两个效果均被触发后，你接下来使用红色基本牌不能被响应、使用红色普通锦囊牌可以额外指定一个目标。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_DAMAGE_RECEIVED,
+            },
+        ],
+    },
+    {
+        id: 'zhanghu', name: '张虎', maxHp: 4, gender: 'male', kingdom: 'wei',
+        skills: [
+            {
+                id: 'zhanghu_cuijian', name: '摧坚',
+                description: '出牌阶段限一次，你可以选择一名有手牌的角色，若其手牌中有【闪】，其将所有【闪】和防具牌交给你，然后你交给其等量的牌。',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+            {
+                id: 'zhanghu_tongyuan', name: '同援',
+                description: '锁定技，①当你使用红色锦囊牌后，“摧坚”增加描述“若其没有【闪】，你摸两张牌”；②当你使用或打出红色基本牌后，你删去“摧坚”中“然后你交给其等量的牌”的描述。当以上两个效果均被触发后，你接下来使用红色普通锦囊牌不能被响应、使用红色基本牌可以额外指定一个目标。',
+                type: SkillType.LOCKED, trigger: SkillTrigger.ON_USE_CARD,
+            },
+        ],
+    },
+    {
+        id: 'ganfuren', name: '甘夫人', maxHp: 3, gender: 'female', kingdom: 'shu',
+        skills: [
+            {
+                id: 'ganfuren_zhijie', name: '智诫',
+                description: '每轮限一次，一名角色的出牌阶段开始时，你可以展示其一张手牌。每当其于此阶段内使用与此牌类别相同的牌后，其摸一张牌并弃置X张牌（X为本回合其使用此类别牌的次数-1）；此阶段结束时，若其此阶段内以此法获得的牌数大于弃置的牌数，你与其各摸一张牌。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_START,
+            },
+            {
+                id: 'ganfuren_shushen', name: '淑慎',
+                description: '每名角色的回合各限一次，当你回复体力后，你可以令一名其他角色摸两张牌；当你一次获得至少两张牌后，你可以令一名其他角色回复1点体力。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_HP_CHANGED,
+            },
+        ],
+    },
+    {
+        id: 'taishici_sp', name: 'SP太史慈', maxHp: 4, gender: 'male', kingdom: 'wu',
+        skills: [
+            {
+                id: 'taishici_sp_zhenfeng', name: '振锋',
+                description: '你使用杀指定目标时，若其手牌数≥你，你可以获得其一张手牌或弃置其区域内的一张牌；若其手牌数≤你，此杀伤害+1。此杀结算完成后，若你们的手牌数之差为：0，你对一名其他角色造成1点伤害；1，你失去1点体力并摸1张牌，此杀不计入次数；2，你摸两张牌；3及以上，你回复1点体力。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+            },
+            {
+                id: 'taishici_sp_yinzhan', name: '饮战',
+                description: '出牌阶段限一次，你可以将一张手牌当酒使用。若如此做，此阶段你使用的下一张杀伤害-1，下下张杀伤害+1',
+                type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+        ],
+    },
 ]
 
 /** 没有对应武将的衍生技：斗地主的地主技，开局由模式直接授予 */
@@ -8401,6 +8476,14 @@ export const BRAWL_POOL_IDS: string[] = [
     'lvdai', 'gongsunzan_sp', 'zhugeshan',
     // 第三十七批：枣祗 / 徐夫人 / 马钧 / 霍弋 / 霍峻
     'zaozhi', 'xufuren', 'majun', 'huoyi', 'huojun',
+    // 第三十八批：廖化
+    'liaohua',
+    // 第三十九批：乐綝、张虎
+    'lechen', 'zhanghu',
+    // 第四十批：甘夫人
+    'ganfuren',
+    // 第四十一批：SP太史慈
+    'taishici_sp',
 ]
 
 function poolFromIds(ids: string[]): GeneralDefinition[] {

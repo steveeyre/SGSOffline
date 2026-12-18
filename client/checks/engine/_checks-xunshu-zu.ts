@@ -255,9 +255,16 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
         && ((findPending(s, `${FANCE}_use`)?.context as any)?.options ?? []).some((o: any) => o.action === 'fance_peach'),
         zr)
     handleRespond(s, xc.playerId, { action: 'fance_peach' } as any)
-    check('反侧：支付半数手牌并当【桃园结义】结算',
-        xc.hand.length === 2 && s.log.some(l => (l as any).text.includes('桃园结义')),
+    check('反侧：选【桃园结义】后询问支付哪些手牌（不是引擎代选）',
+        !!findPending(s, `${FANCE}_pay`) && xc.hand.length === 4,
         `hand=${xc.hand.length}`)
+    const tooFew = handleRespond(s, xc.playerId, { cardIds: ['zr-1'] } as any)
+    check('反侧：不足半数手牌被拒', !!tooFew && !!tooFew.error, tooFew)
+    handleRespond(s, xc.playerId, { cardIds: ['zr-1', 'zr-3'] } as any)
+    check('反侧：按玩家点选的牌支付半数手牌并当【桃园结义】结算',
+        xc.hand.length === 2 && xc.hand.every(c => c.id === 'zr-2' || c.id === 'zr-4')
+        && s.log.some(l => (l as any).text.includes('桃园结义')),
+        `hand=${xc.hand.map(c => c.id).join(',')}`)
 }
 
 {
@@ -282,6 +289,10 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
     const xf = handleUseSkill(s, ll.playerId, { skillId: XIANGFU, cardIds: [], targetIndices: [], useCard: false } as any)
     check('相赴：出牌阶段可选其他男性角色', !(xf && 'error' in xf) && !!findPending(s, XIANGFU), xf)
     handleRespond(s, ll.playerId, { targetIndex: MALE_ALLY } as any)
+    check('相赴：选定目标后由交牌者自己挑一张手牌（不是引擎代选）',
+        !!findPending(s, `${XIANGFU}_give`) && ll.hand.length === 3 && male.hand.length === 2,
+        `hand=${ll.hand.length}/${male.hand.length}`)
+    handleRespond(s, ll.playerId, { cardIds: ['xf-a'] } as any)
     check('相赴：差 1 变 -1 对应【闪】，本轮项记为 3',
         (ll.xiangfuUsed ?? []).includes(3) && ll.hand.length === 2 && male.hand.length === 3,
         `used=${ll.xiangfuUsed} hand=${ll.hand.length}/${male.hand.length}`)
@@ -296,6 +307,7 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
     male2.hand = [card('xf2-t1', BasicCardName.PEACH, CardSuit.HEART, 5)]
     handleUseSkill(s, ll.playerId, { skillId: XIANGFU, cardIds: [], targetIndices: [], useCard: false } as any)
     handleRespond(s, ll.playerId, { targetIndex: 5 } as any)
+    handleRespond(s, ll.playerId, { cardIds: ['xf2-a'] } as any)
     check('一心：换目标后旧目标不再拥有【相赴】、新目标获得',
         !(male.acquiredSkills ?? []).includes(XIANGFU) && (male2.acquiredSkills ?? []).includes(XIANGFU),
         `old=${male.acquiredSkills} new=${male2.acquiredSkills}`)

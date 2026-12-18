@@ -20,25 +20,25 @@
  * 新增技能漏登记会被 `_max-uses-sync-check.ts` 抓到：只要文本能解析出 N 而这里给的值小于 N，就红。
  */
 
-/** 显式覆盖：文本解析不出来的，在这里登记并写明理由 */
-export const MAX_USES_OVERRIDE: Record<string, number> = {
+/** 显式覆盖：文本解析不出来的，在这里登记并写明理由；null = 无限发动（没有次数上限） */
+export const MAX_USES_OVERRIDE: Record<string, number | null> = {
     // 文本「出牌阶段限两次（每名角色每阶段限一次）」：总两次，按目标再各限一次
     dianwei_jie_qiangxi: 2,
     wenyang_zhuifeng: 2,
     zhuran_danshou: 4,
     zhonghui_paiyi: 2,
-    // 弃牌换收益，只要牌够就一直能发，文本不给次数
-    cenhun_jishe: 99,
-    xiahoushi_yanyu: 99,
-    huanggai_kurou: 99,
+    // 弃牌换收益，只要牌够就一直能发，文本不给次数：理论上无限
+    cenhun_jishe: null,
+    xiahoushi_yanyu: null,
+    huanggai_kurou: null,
     // 按目标计数：每种类别的牌每回合一次 / 每名角色每阶段一次（品第），
-    // 每阶段每名角色限一次（颂词）——总次数取决于类别数与场上人数
-    chenqun_pindi: 99,
-    chenlin_songci: 99,
+    // 每阶段每名角色限一次（颂词）——总次数取决于类别数与场上人数，不由界面/引擎硬性截断
+    chenqun_pindi: null,
+    chenlin_songci: null,
     // 上限可增长 / 可重置 / 体力变化后重开，不是固定上限
-    zhongyu_jiesi: 99,
-    jianggan_daoshu: 99,
-    zhangyu_xiangchen: 99,
+    zhongyu_jiesi: null,
+    jianggan_daoshu: null,
+    zhangyu_xiangchen: null,
 }
 
 const CN_NUM: Record<string, number> = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6 }
@@ -46,7 +46,8 @@ const CN_NUM: Record<string, number> = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4,
 /**
  * 文本里的次数是不是**动态**的：能涨、能重置、能改档。
  * 这类技能的固定上限在文本里根本没有，按第一个数字取值等于把「界怀异的第二次」误拒。
- * 判为动态之后的处理是「宽松」：界面按钮不灰（99），引擎不拿文本档硬拦，交给技能自己的字段。
+ * 判为动态之后的处理是「不设固定上限（null）」，界面不按次数灰按钮，引擎也不拿文本档硬拦，
+ * 交给技能自己的字段。
  */
 export function hasDynamicSkillLimit(desc: string): boolean {
     if (!desc) return false
@@ -78,17 +79,18 @@ export function declaredSkillUses(desc: string): number | undefined {
 }
 
 /**
- * 界面按钮的 maxUses。
+ * 界面按钮的 maxUses：有限次数返回正整数，理论上无限发动返回 null。
  *
  * 只有两种情况给出具体次数：覆盖表登记过的、文本能明确读出 N 的。
- * **其余一律 99 = 界面不介入** —— 因为文本没写次数上限就代表不限次，
+ * **其余一律 null = 不限次** —— 因为文本没写次数上限就代表不限次，
  * 此时把按钮灰掉才是错的（界刘备【仁德】文本只写「出牌阶段，你可以…」，
  * 按默认 1 灰掉会让「连续给两轮牌」这种正常操作点不动）。
  *
- * 99 不是「真的无限」：技能自己的字段与引擎仍会拒。界面在这里只负责别撒谎。
+ * null 不是「界面不介入」的托词：它就是「没有次数上限」这条规则本身。
+ * 按目标 / 按牌名计数的真实限额由技能自己的字段与引擎裁决。
  */
-export function skillMaxUses(skillId: string, desc?: string): number {
+export function skillMaxUses(skillId: string, desc?: string): number | null {
     const override = MAX_USES_OVERRIDE[skillId]
     if (override !== undefined) return override
-    return declaredSkillUses(desc ?? '') ?? 99
+    return declaredSkillUses(desc ?? '') ?? null
 }

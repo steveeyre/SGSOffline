@@ -1,7 +1,7 @@
-# 图像素材说明（来源：QSanguosha2026-11）
+# 图像素材说明（来源：QSanguosha2026-11、无名杀）
 
-本目录为 QSanguosha 图像素材的**按需摘录**，不是全量拷贝。
-源路径：`C:\softwares\games\QSanguosha2026-11\image`。
+本目录为 QSanguosha / 无名杀 图像素材的**按需摘录**，不是全量拷贝。
+QS 源路径：`C:\softwares\games\QSanguosha2026-11\image`（`noname/` 除外，见 §7）。
 运行时 URL：`/image/<子目录>/<文件名>`（Vite public 根目录）。
 
 与现有素材的分工：
@@ -50,6 +50,8 @@
 | `icon/` | 26 | 杂项图标（`Judgelose`、`YanxiaoCard`、`__kehexumou*` 等） |
 | `compact/` | 6 | 紧凑界面：`photo-back`、`frame/*` 选中/出牌/响应框（`generals/` 为空） |
 | `fullskin/` | 13 | 全皮肤模板：`generals/` 的 `blank/bluemask/broadcast/circle-photo/dashboard-blank/faceturned/photo-blank`，`system/` 的头像/手牌/装备栏，`compact/` 两张 |
+| `kingdom/corner/` | 4 | 势力角标（49×44 左上圆角方印，书法字）：`wei/shu/wu/qun.png`，由 `src/components/KingdomSeal.tsx` 贴在选将 / 点将 / 斗地主选将 / 爬塔 / 主视角卡左上角，贴图缺失退回首字方印 |
+| `noname/background/` | 1 | 无名杀的大厅卷底 `lanting_bg.jpg`（1366×768，兰亭集序书法 + 山水），`LobbyPage.css` 的 `.lobby-bg::before` 铺在页脚一带（opacity 0.36，向上渐隐进纸面） |
 
 ## 3. 命名规则
 
@@ -107,7 +109,8 @@
   `wl_luanwu`、`wl_pofuchenzhou`、`wl_yananzhendu`、`wl_zhizaibide`、`wl_zhongshang`
   （源路径 `C:\softwares\games\QSanguosha2026-11\image\animate\`）。
 - `image/generals/`、`image/fullskin/generals/full/`（武将原画，本项目已有 `public/generals`）。
-- `image/kingdom/`、`image/mark/`、`image/gender/`、`image/logo/`（按需再取）。
+- `image/kingdom/` 只摘录了 `corner/{wei,shu,wu,qun}.png`；`image/kingdom/icon/`（28×28 小图标）、
+  `image/mark/`、`image/gender/`、`image/logo/` 按需再取。
 - `system/skill-dock.png`、`system/button/uniform.png`：`qss` 里引用，但源仓库同样没有，
   属于失效引用，不要按 qss 去找。
 
@@ -117,3 +120,22 @@
 - `card/` 是纯插画，没有牌框、花色、点数，需要与 `public/cards/frame-*.svg` 组合渲染。
 - `system/backdrop/` 是 Qt 客户端尺寸的背景图，Web 端通常要裁切或缩放。
 - 素材版权归原游戏与画师；代码遵循项目 GPL-3.0-or-later 结论，引用时保留来源说明。
+
+## 7. 上游仓库与镜像地址
+
+本机没有 QS 源目录时，从上游 GitHub 仓库按单文件下载（两条镜像任选，前者优先）：
+
+| 仓库 | 路径 | 落到本目录 |
+|------|------|-----------|
+| `Mogara/QSanguosha`（`master`） | `image/kingdom/corner/wei.png`（`shu` / `wu` / `qun` 同路径） | `kingdom/corner/` |
+| `libccy/noname`（`master`） | `image/background/lanting_bg.jpg` | `noname/background/lanting_bg.jpg` |
+
+```text
+https://gcore.jsdelivr.net/gh/Mogara/QSanguosha@master/image/kingdom/corner/wei.png
+https://gcore.jsdelivr.net/gh/libccy/noname@master/image/background/lanting_bg.jpg
+https://gh-proxy.com/https://raw.githubusercontent.com/Mogara/QSanguosha/master/image/kingdom/corner/wei.png
+https://gh-proxy.com/https://raw.githubusercontent.com/libccy/noname/master/image/background/lanting_bg.jpg
+```
+
+单文件版不内联 `/image/*`（见 §1）：`KingdomSeal` 的 `onError` 会退回首字方印，
+`lanting_bg.jpg` 缺图时只是少一层卷底，页面不受影响。

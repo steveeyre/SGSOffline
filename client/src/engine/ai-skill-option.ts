@@ -2093,6 +2093,47 @@ function pickSkillOptionRaw(
             if (has('plus')) return 'plus'
             return safeSkillFallback(options)
         }
+        // 当先（廖化）：锁定技，选两个阶段本回合执行；血量够就选摸牌+出牌，残血选不相邻的判定+出牌
+        case 'liaohua_dangxian': {
+            const dxHp = self?.hp ?? 4
+            const first = dxHp > 1 ? 'pair:draw:action' : 'pair:judge:action'
+            if (has(first)) return first
+            return safeSkillFallback(options)
+        }
+        // 伏枥（廖化）：准备阶段换【闪】、结束阶段换【杀】；只在换完后自己牌更少（可决斗对方）时发动
+        case 'liaohua_fuxi_prep':
+        case 'liaohua_fuxi_end': {
+            const fxName = skillId === 'liaohua_fuxi_prep' ? String(BasicCardName.DODGE) : String(BasicCardName.ATTACK)
+            const fxHand = self?.hand ?? []
+            const fxMine = fxHand.filter(c => String(c.name) === fxName).length
+            if (fxMine <= 0) return has('decline') ? 'decline' : safeSkillFallback(options)
+            let fxBest = ''
+            let fxBestScore = 0
+            for (const opt of options) {
+                if (!opt.action.startsWith('t:')) continue
+                const fxTarget = state.generals[Number(opt.action.slice(2))]
+                if (!fxTarget?.alive) continue
+                const fxTheirs = fxTarget.hand.filter(c => String(c.name) === fxName).length
+                const myAfter = fxHand.length - fxMine + fxTheirs
+                const tgtAfter = fxTarget.hand.length - fxTheirs + fxMine
+                const score = (myAfter < tgtAfter ? 100 : myAfter === tgtAfter ? 0 : -100) + (fxMine - fxTheirs)
+                if (score > fxBestScore) {
+                    fxBestScore = score
+                    fxBest = opt.action
+                }
+            }
+            if (fxBest) return fxBest
+            return has('decline') ? 'decline' : safeSkillFallback(options)
+        }
+        // 伏枥决斗：手里有【杀】才接，否则容易反伤自己
+        case 'liaohua_fuxi_duel': {
+            if (!has('confirm')) return safeSkillFallback(options)
+            const fxDuelHand = self?.hand ?? []
+            const fxHasSlash = fxDuelHand.some(c =>
+                String(c.name) === BasicCardName.ATTACK || String(c.name).includes('slash'))
+            if (fxHasSlash) return 'confirm'
+            return has('decline') ? 'decline' : 'confirm'
+        }
         default: {
             // 未登记选项：按语义打分。能判出正收益就发动，判不出才放弃；
             // 旧实现一律放弃，等于让没写分支的技能整局打不出去。

@@ -122,6 +122,7 @@ import { maybeGuanpingSpLongyinEnd } from './game-actions/guanping-sp-skills'
 import { maybeYangciJiandzhiEnd, maybeYangbiaoYichiEnd } from './game-actions/wang-yang-zu-skills'
 import { maybeXunshuangQingliAll } from './game-actions/zu-xun-lu-skills'
 import { maybePhaseEndBatchSkills } from './game-actions/zu-zhuge-misc-skills'
+import { maybeLechenPoruiEnd } from './game-actions/lechen-zhanghu-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
@@ -138,6 +139,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     maybeYangfengMouXieshi(state, general)
     // 伪谠（孙资刘放）：其他角色的结束阶段
     maybeWeidangEnd(state, general)
+    // 破锐（乐綝）：其他角色的结束阶段
+    maybeLechenPoruiEnd(state, general)
     // 奋钺（皇甫嵩）：每回合结束时，本回合自己受伤或有角色受过属性伤害
     maybeFenyueTurnEnd(state)
     // 黠慧②（董白）：本回合有角色的“黠慧”牌减少时可发动连诛

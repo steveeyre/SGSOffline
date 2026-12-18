@@ -28,7 +28,7 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
     const whoName = isMe ? '你' : (GENERAL_NAMES[who?.generalId ?? ''] ?? '对方')
     const ctx = pendingCtx(pendingResponse)
     const descMap: Record<string, string> = {
-        [ResponseType.PEACH_SAVE_ASK]: `⚠️ 濒死！等待${whoName}救援`,
+        [ResponseType.PEACH_SAVE_ASK]: `濒死！等待${whoName}出【桃】救援`,
         [ResponseType.DODGE]: `等待${whoName}出【闪】`,
         [ResponseType.ATTACK_DUEL]: `等待${whoName}出【杀】（决斗）`,
         [ResponseType.JUDGE_INTERVENE]: `等待${whoName}修改判定牌（鬼才/缓释/鬼道）`,
@@ -45,7 +45,11 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
         [ResponseType.SKILL_FANJIAN_CHOICE]: `等待${whoName}选择（反间）`,
         [ResponseType.SKILL_QIANXI_PICK]: `等待${whoName}弃牌并选择目标（潜袭）`,
         [ResponseType.SKILL_DIANHU_TARGET]: `等待${whoName}选择点虎目标`,
-        [ResponseType.SKILL_QICE_PICK]: `等待${whoName}选择奇策锦囊`,
+        // 奇策 / 天妒 / 妙弦 是「视为使用一张普通锦囊牌」；并驱是「声明一种普通锦囊牌」
+        [ResponseType.SKILL_QICE_PICK]: ctx?.skillId === 'zhugeliang_sp_bingqu_declare'
+            || /声明/.test(String(ctx?.description ?? ''))
+            ? `${whoName}：声明一种普通锦囊牌`
+            : `${whoName}：视为使用一张普通锦囊牌`,
         [ResponseType.SKILL_YIJI_DISTRIBUTE]: `等待${whoName}分配遗计牌`,
         [ResponseType.SKILL_TIAOXIN_RESPONSE]: `等待${whoName}出杀（挑衅）`,
         [ResponseType.SKILL_LUANWU_RESPONSE]: `等待${whoName}出杀或放弃（乱武）`,
@@ -67,7 +71,7 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
         [ResponseType.SKILL_SHENSU_TARGET]: `${whoName}：选择神速杀的目标`,
         [ResponseType.SKILL_SHENSU_EQUIP]: `${whoName}：选择弃哪件装备（神速二）`,
         [ResponseType.SKILL_FANKUI_PICK]: `${whoName}：选择获取伤害来源的一张牌（反馈）`,
-        [ResponseType.SKILL_GUANXING_ARRANGE]: `${whoName}：观星 — 排列牌堆顶/底`,
+        [ResponseType.SKILL_GUANXING_ARRANGE]: `${whoName}：${ctx?.mode === 'qianlong' ? '潜龙 — 选择获得的牌并排列牌堆底' : '观星 — 排列牌堆顶/底'}`,
         [ResponseType.SKILL_YINGHUN_CHOOSE]: `${whoName}：英魂 — 选一名角色和模式`,
         [ResponseType.SKILL_TIANXIANG_CHOOSE]: `${whoName}：天香 — 选择转移伤害的目标`,
         [ResponseType.SKILL_TIANXIANG_OPTION]: `${whoName}：天香 — 选择后续效果`,

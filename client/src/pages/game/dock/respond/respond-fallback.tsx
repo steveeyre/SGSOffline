@@ -5,6 +5,8 @@ import { getGeneralById } from '../../../../engine/generals'
 import { pendingCtx } from '../../../../engine/pending-context'
 import { HANDLED_RESPONSE_TYPES } from './handled-types'
 import { generalIdHasSkill } from '../../../../engine/skill-state'
+import { hintProps } from '../hint-props'
+import { KeyHint } from '../../key-hint'
 /** 从 GamePage 的 action-dock 搬出。 通用响应：出牌/放弃（排除所有专属类型） */
 export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
     const dock = page
@@ -23,7 +25,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
         const hasBazhen = !!rGeneral && !rGeneral.equip?.armor
             && generalIdHasSkill(rGeneral.generalId, 'wolong_bazhen')
         const hasEightTrigrams = (rGeneral?.equip?.armor?.name === 'eight_trigrams' || hasBazhen) && !baguaUsed
-        const hasQingguo = rGeneral?.generalId === 'zhenji'
+        const hasQingguo = generalIdHasSkill(rGeneral?.generalId ?? '', 'zhenji_qingguo')
         const hasAocai = (rGeneral?.generalId === 'zhugeke'
             || rGeneral?.generalId === 'zhugeke_jie')
             && dock.gameState.activeGeneralIndex !== dock.pendingResponse.targetGeneralIndex
@@ -54,13 +56,37 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
             .map(c => c.id)
         const longdanPick = dock.selectedCardIds.find(id => longdanSlashIds.includes(id))
             ?? longdanSlashIds[0]
+        // 倾国（甄姬 / 界甄姬）：黑桃、梅花手牌可当【闪】；龙魂（神赵云）：梅花手牌可当【闪】。
+        // 与龙胆同一条路：选中了可转化的牌就用它，否则用手牌里第一张可转化的。
+        const qingguoIds = (hasQingguo ? (rGeneral?.hand ?? []) : [])
+            .filter(c => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)
+            .map(c => c.id)
+        const qingguoPick = dock.selectedCardIds.find(id => qingguoIds.includes(id)) ?? qingguoIds[0]
+        const longhunIds = (hasLonghun ? (rGeneral?.hand ?? []) : [])
+            .filter(c => c.suit === CardSuit.CLUB)
+            .map(c => c.id)
+        const longhunPick = dock.selectedCardIds.find(id => longhunIds.includes(id)) ?? longhunIds[0]
         return (
             <>
                 {longdanPick && (
                     <button className="btn btn-skill btn-convert-hint"
-                        title="手牌里的【杀】可以当【闪】打出（龙胆）"
+                        {...hintProps(dock, '手牌里的【杀】可以当【闪】打出（龙胆）')}
                         onClick={() => emit.respond({ cardId: longdanPick })}>
                         龙胆（【杀】当【闪】）
+                    </button>
+                )}
+                {qingguoPick && (
+                    <button className="btn btn-skill btn-convert-hint"
+                        {...hintProps(dock, '手牌里的黑色牌可以当【闪】打出（倾国）')}
+                        onClick={() => emit.respond({ cardId: qingguoPick })}>
+                        倾国（黑牌当【闪】）
+                    </button>
+                )}
+                {longhunPick && (
+                    <button className="btn btn-skill btn-convert-hint"
+                        {...hintProps(dock, '手牌里的♣牌可以当【闪】打出（龙魂）')}
+                        onClick={() => emit.respond({ cardId: longhunPick })}>
+                        龙魂（♣当【闪】）
                     </button>
                 )}
                 {hasHuomo && (
@@ -73,7 +99,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                 {hasXuanzhu && (
                     <button className="btn btn-skill"
                         disabled={dock.selectedCardIds.length === 0}
-                        title="置一张牌于武将牌上，视为使用【闪】"
+                        {...hintProps(dock, '置一张牌于武将牌上，视为使用【闪】')}
                         onClick={() => emit.respond({ action: 'lukai_xuanzhu', cardId: dock.selectedCardIds[0] })}>
                         玄注（置牌当闪）
                     </button>
@@ -107,7 +133,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                 {rGeneral?.generalId === 'chunyuqiong_mou' && (
                     <button className="btn btn-skill"
                         disabled={dock.selectedCardIds.length === 0}
-                        title="选择一张非基本手牌，当作【闪】打出"
+                        {...hintProps(dock, '选择一张非基本手牌，当作【闪】打出')}
                         onClick={() => emit.respond({ action: 'lingshu_dodge', cardId: dock.selectedCardIds[0] })}>
                         领戍（非基本牌当闪）
                     </button>
@@ -121,11 +147,11 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                     return (
                         <button className="btn btn-skill"
                             disabled={!ready}
-                            title={dxYang
+                            {...hintProps(dock, dxYang
                                 ? (dxEquipIds.length === 0
                                     ? '阳：装备区里没有牌'
                                     : '先点选装备区的一张牌与一名其他角色，再执行：移装备后视为使用【闪】')
-                                : '将手牌摸至攻击范围，然后视为使用【闪】'}
+                                : '将手牌摸至攻击范围，然后视为使用【闪】')}
                             onClick={() => emit.respond({
                                 action: 'dongxu_dodge',
                                 cardId: dxYang ? dxCard : undefined,
@@ -143,20 +169,10 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                 )}
                 {hasXiaofan && (
                     <button className="btn btn-skill" disabled={xiaofanBlocked}
-                        title={xiaofanBlocked ? '此【杀】不能被响应' : '观看牌堆底，取一张可用的【闪】'}
+                        {...hintProps(dock, xiaofanBlocked ? '此【杀】不能被响应' : '观看牌堆底，取一张可用的【闪】')}
                         onClick={() => emit.respond({ action: 'xiaofan' })}>
                         嚣翻（观看牌堆底取闪）
                     </button>
-                )}
-                {hasQingguo && (
-                    <span style={{ color: '#a0d0ff', fontWeight: 'bold', fontSize: '12px' }}>
-                        倾国：黑色手牌可当闪
-                    </span>
-                )}
-                {hasLonghun && (
-                    <span style={{ color: '#e0c060', fontWeight: 'bold', fontSize: '12px' }}>
-                        龙魂：♣手牌可当闪
-                    </span>
                 )}
                 {hasAocai && (
                     <button className="btn btn-skill"
@@ -175,7 +191,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                     const ready = sel.length === 2 && red(sel[0]) === red(sel[1])
                     return (
                         <button className="btn btn-skill" disabled={!ready}
-                            title="先选2张颜色相同的手牌"
+                            {...hintProps(dock, '先选2张颜色相同的手牌')}
                             onClick={() => emit.respond({ action: 'yilie', cardIds: dock.selectedCardIds })}>
                             义烈（2张同色牌当闪）
                         </button>
@@ -192,7 +208,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                     const ready = sel.length === 2 && red(sel[0]) === red(sel[1])
                     return (
                         <button className="btn btn-skill" disabled={!ready}
-                            title="先选2张颜色相同的手牌：弃置后摸一张，视为打出【闪】"
+                            {...hintProps(dock, '先选2张颜色相同的手牌：弃置后摸一张，视为打出【闪】')}
                             onClick={() => emit.respond({ action: 'guijie', cardIds: dock.selectedCardIds })}>
                             瑰杰（弃2张同色牌摸1张当闪）
                         </button>
@@ -224,7 +240,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
         const cbReady = dock.selectedCardIds.length === 1
         return (
             <button className="btn btn-skill" disabled={!cbReady}
-                title="把选中的一张手牌当【杀】打出（乘变）"
+                {...hintProps(dock, '把选中的一张手牌当【杀】打出（乘变）')}
                 onClick={() => dock.handleRespond(undefined, { action: 'liubei_sp_chengbian_active', cardId: dock.selectedCardIds[0] })}>
                 乘变{cbReady ? '' : '（先点选一张手牌）'}
             </button>
@@ -264,7 +280,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                 )}
                 {xfReady && (
                     <button className="btn btn-skill"
-                        title="观看牌堆底，取一张可用的【杀】"
+                        {...hintProps(dock, '观看牌堆底，取一张可用的【杀】')}
                         onClick={() => dock.handleRespond(undefined, { action: 'xiaofan' })}>
                         嚣翻（观看牌堆底取杀）
                     </button>
@@ -272,7 +288,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                 {xzReady && (
                     <button className="btn btn-skill"
                         disabled={dock.selectedCardIds.length === 0}
-                        title="置一张牌于武将牌上，视为使用【杀】"
+                        {...hintProps(dock, '置一张牌于武将牌上，视为使用【杀】')}
                         onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'lukai_xuanzhu' })}>
                         玄注（置牌当杀）
                     </button>
@@ -280,7 +296,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
                 {lsReady && (
                     <button className="btn btn-skill"
                         disabled={dock.selectedCardIds.length === 0}
-                        title="本回合未造成或受到伤害：将一张非基本牌当【杀】打出"
+                        {...hintProps(dock, '本回合未造成或受到伤害：将一张非基本牌当【杀】打出')}
                         onClick={() => dock.handleRespond(dock.selectedCardIds[0], { action: 'lingshu_slash' })}>
                         领戍（非基本牌当杀）
                     </button>
@@ -308,7 +324,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
         if (!ldPick) return null
         return (
             <button className="btn btn-skill btn-convert-hint"
-                title="手牌里的【闪】可以当【杀】打出（龙胆）"
+                {...hintProps(dock, '手牌里的【闪】可以当【杀】打出（龙胆）')}
                 onClick={() => dock.handleRespond(undefined, { cardId: ldPick })}>
                 龙胆（【闪】当【杀】）
             </button>
@@ -327,7 +343,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
         const ready = sel.length === 2 && red(sel[0]) === red(sel[1])
         return (
             <button className="btn btn-skill" disabled={!ready}
-                title="先选2张颜色相同的手牌"
+                {...hintProps(dock, '先选2张颜色相同的手牌')}
                 onClick={() => dock.handleRespond(undefined, { action: 'yilie', cardIds: dock.selectedCardIds })}>
                 义烈（2张同色牌当杀）
             </button>
@@ -345,7 +361,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
             dock.respondTargetSelect && dock.selectedTargets.length > 0
                 ? { targetIndex: dock.selectedTargets[0] }
                 : undefined)}>出牌响应</button>
-    <button className="btn" onClick={() => dock.handleRespond(undefined)}>放弃响应</button>
+    <button className="btn" onClick={() => dock.handleRespond(undefined)}>放弃响应<KeyHint keys="Esc" /></button>
     </>
     )
 }

@@ -129,7 +129,11 @@ console.log('[SP孙权 / SP吕蒙]')
     check('克己：未出【杀】且有牌时在弃牌阶段入口挂起询问', handled && s.pendingResponseQueue.length === 1,
         `${handled}/${s.pendingResponseQueue.length}`)
     handleRespond(s, 'me', { action: 'keji_yes' })
-    check('克己：弃 1 张并摸 2 张（3 → 4）', me.hand.length === 4, me.hand.length)
+    check('克己：选择弃哪张牌由玩家自己点（不是引擎代选）',
+        (s.pendingResponseQueue[0]?.context as any)?.skillId === `${LVMENG_SP_KEJI}_pick`,
+        s.pendingResponseQueue.map((p: any) => (p.context as any)?.skillId))
+    handleRespond(s, 'me', { cardIds: ['k1'] } as any)
+    check('克己：弃 1 张并摸 2 张（3 → 4）', me.hand.length === 4 && !me.hand.some(c => c.id === 'k1'), me.hand.map(c => c.id))
     check('克己：把弃牌阶段换成摸牌阶段后结束回合', finished === 1, finished)
 
     // 出过【杀】时不触发

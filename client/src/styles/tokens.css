@@ -133,6 +133,22 @@
   --color-red:         var(--vermilion-600);
   --color-black:       var(--ink-800);
 
+  /* ── 武将卡标记徽章（字色 + 描边两档，浅纸底上保持各自色相）──
+     原先直接写在 display-parts.tsx 各枚标记的行内 style 里，收敛进 tokens 统一取。 */
+  --mark-flip:        #C9B3FF;  --mark-flip-edge:      #7A63B8;  /* 翻面 */
+  --mark-juzhan:      #CFD8E3;  --mark-juzhan-edge:    #8B9BB0;  /* 拒战 阴/阳 */
+  --mark-pearl:       #E8D9FF;  --mark-pearl-edge:     #8F74C9;  /* 利熏 珠 */
+  --mark-orange:      #FFCF6B;  --mark-orange-edge:    #C99A3C;  /* 怀橘 橘 */
+  --mark-jue:         #FFD9A0;  --mark-jue-edge:       #B0822F;  /* 潜龙 决 / 袭爵 爵 */
+  --mark-renjie:      #CFE0F0;  --mark-renjie-edge:    #5F7A94;  /* 忍戒 忍 */
+  --mark-poison:      #B9E06B;  --mark-poison-edge:    #5E8A2A;  /* 毒（加强版牌堆） */
+  --mark-jiaozhao:    #FFE9A8;  --mark-jiaozhao-edge:  #B08A3A;  /* 矫诏 诏 */
+  --mark-zhichi:      #FFD27F;  --mark-zhichi-edge:    #D0A057;  /* 智迟 */
+  --mark-pile:        #F4C880;  --mark-pile-edge:      #A8802F;  /* 武将牌上的牌 */
+  --mark-liang:       #D8F0B0;  --mark-liang-edge:     #6F9A3C;  /* 屯储 粮 */
+  --mark-lie:         #FF9C6B;  --mark-lie-edge:       #B85C2C;  /* 武烈 烈 */
+  --mark-zhongyi:     #FFD0D0;  --mark-zhongyi-edge:   #A85050;  /* 忠义 */
+
   --color-text:        var(--ink-700);
   --color-text-muted:  var(--ink-400);
   --color-text-dim:    var(--ink-300);

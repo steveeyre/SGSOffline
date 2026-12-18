@@ -520,6 +520,8 @@ function handleDodgeFailed(
         if (targetTotalCards > 0) {
             consumeSkillUse(state, attacker, 'weapon:ice_sword')
             state.pendingResponseQueue.shift()
+            // 只做预览：放弃寒冰剑时的真实伤害在结算时重算，避免消耗一次性加成
+            const killDamage = deps.calcKillDamage(state, attacker, targetGeneral, ctx.attackCard, true)
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(attacker),
@@ -529,6 +531,7 @@ function handleDodgeFailed(
                     description: `弃【${getGeneralName(targetGeneral)}】2张牌，不造成伤害`,
                     targetIndex: state.generals.indexOf(targetGeneral),
                     attackCard: ctx.attackCard,
+                    killDamage,
                 },
             })
             return

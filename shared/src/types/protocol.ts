@@ -84,6 +84,8 @@ export interface GeneralClientView {
     chunlaoCost?: number
     /** 珠（李肃）标记数（UI 展示用） */
     pearlMarks?: number
+    /** “毒”标记数（UI 展示用）：每个回合结束时弃置全部并失去等量体力 */
+    poisonMarks?: number
     /** 忍戒（神司马懿）：“忍”标记数（UI 展示用；极略每发动 1 次移去 1 枚，拜印需 ≥4 枚） */
     renjieMarks?: number
     /** 雄乱（张绣）：判定区已废除（UI 展示用） */

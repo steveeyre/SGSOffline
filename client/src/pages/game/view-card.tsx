@@ -12,6 +12,7 @@
 import type { ReactNode } from 'react'
 import { Faction, SeatRole, type GeneralClientView } from 'sgsoffline-shared'
 import { GENERAL_IMAGE } from '../../data/generalImages'
+import { KingdomSeal } from '../../components/KingdomSeal'
 import { HpGems, GENERAL_NAMES } from './display-parts'
 
 export interface ViewCardProps {
@@ -49,6 +50,7 @@ export function ViewCard({ general, activeGeneral, isDdz, isPair, rogueMode, han
                     搬到立绘底下正好填掉那块空白，右列从第一行就能排技能 */}
                 <div className="view-left">
                     <div className={`view-face ${isActing ? 'acting' : ''}`}>
+                        <KingdomSeal kingdom={general.kingdom} />
                         {image
                             ? <img src={image} alt={name} onError={(e) => { e.currentTarget.style.display = 'none' }} />
                             : <span>{name[0]}</span>}

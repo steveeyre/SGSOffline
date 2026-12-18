@@ -144,6 +144,20 @@ export function boardTargetPromptOf(ctx: DockCtx): BoardTargetPrompt | null {
                     generalIndex: pendingResponse.targetGeneralIndex,
                 }),
             }
+        case ResponseType.SKILL_YINGHUN_CHOOSE: {
+            // 英魂：第一步点武将卡选一名其他角色，第二步在操作坞里选摸X弃1 / 摸1弃X
+            const lostHp = Number(pctx?.sunjian_yinghun_lostHp ?? 0)
+            return {
+                ...single(`英魂（已损失体力 X=${lostHp}）：点击一名其他角色`, {
+                    exclude: [pendingResponse.targetGeneralIndex],
+                    commit: (index) => { ctx.setYinghunTarget(index) },
+                }),
+                decline: () => {
+                    ctx.setYinghunTarget(null)
+                    ctx.handleRespond(undefined, { action: 'skip' })
+                },
+            }
+        }
         default:
             return null
     }
