@@ -1,148 +1,138 @@
 /**
- * 技能实现：刘琦（第二十七批，2026-12-14）。
+ * 技能实现：刘琦（乱斗池，2026-12-19）。
  *
- * 问计：出牌阶段限两次，令一名其他角色选择一项：①交给你一张牌；②其不计入距离和座次的计算、
- *       不能使用牌且不能成为任何牌的目标，直到其回合开始。
- *   —— ②的「隐身」用 `wenjiShadow` 一个标记贯穿三处：
- *      `getSeatDistance` 不计其座次；`card-use` 拦其用牌；`kongchengBlocksTarget`（目标谓词）拦其被指定。
- *      标记在其自己的回合开始时清掉。
- * 屯江：锁定技，当你手牌中有「问计」牌时，你视为拥有来源角色的技能。
- *   —— 判据写在 `skill-state.ts` 的 `computeGeneralHasSkill`（按手牌上的
- *      `wenjiSourceGeneralId` 查来源武将的定义），这样「视为拥有」接进既有技能查询，
- *      不需要另开一层技能表。
+ * 问计：出牌阶段开始时，你可以令一名其他角色交给你一张牌，然后你本回合使用与此牌类别相同的牌
+ *       不能被其他角色响应。
+ *   —— 交出方从手牌或装备区自选一张；本回合按 `liuqiWenjiCategories` 记录类别，
+ *      `dispatchCardUse` 给同类别牌打 `unavoidable`（无懈、闪、南蛮/万箭/决斗的响应都拦）。
+ * 屯江：结束阶段，若你本回合未造成过伤害，你可以摸X张牌（X为全场势力数）。
  */
-import {
-    Card,
-    CardCategory,
-    GameState,
-    GeneralInstance,
-    ResponseType,
-    TurnPhase,
-} from 'sgsoffline-shared'
+import { Card, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { hasSkill, indexOfGeneral } from './base'
-import { askChooseTarget } from './damage'
-import { findOwnCard, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
+import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { detachCardFromHandOrEquip, hasSkill, indexOfGeneral, kingdomCount } from './base'
+import { askChooseTarget, askSkill, cardCategoryLabel, drawForGeneral } from './damage'
+import { ownPickableIds, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
+import { registerCardUseUnavoidableHook } from './card-use-unavoidable'
 
 export const WENJI = 'liuqi_wenji'
-export const WENJI_CHOICE = 'liuqi_wenji_choice'
+export const WENJI_TARGET = 'liuqi_wenji_target'
 export const WENJI_GIVE = 'liuqi_wenji_give'
 export const TUNJIANG = 'liuqi_tunjiang'
 
-/** 问计本回合已发动次数 */
-function wenjiUsed(general: GeneralInstance): number {
-    return (general.skillsUsedThisTurn ?? []).filter(id => id === WENJI).length
-}
-
-/** 问计是否可发：出牌阶段、本回合未满两次、有其他存活角色 */
-export function wenjiAvailable(state: GameState, general: GeneralInstance): boolean {
-    if (!hasSkill(general, WENJI)) return false
-    if (state.turnPhase !== TurnPhase.ACTION) return false
-    if (state.activeGeneralIndex !== indexOfGeneral(state, general)) return false
-    if (wenjiUsed(general) >= 2) return false
-    return state.generals.some(g => g.alive && g !== general)
-}
-
-const runWenji: SkillHandler = (state, general) => {
-    if (!hasSkill(general, WENJI)) return { error: '你没有此技能' }
-    if (!wenjiAvailable(state, general)) {
-        return { error: wenjiUsed(general) >= 2 ? '【问计】本回合已发动两次' : '只能在你的出牌阶段发动' }
-    }
-    const candidates = state.generals
+/** 可作为「交给你一张牌」目标的其他角色：存活且至少有一张手牌/装备牌 */
+function wenjiTargets(state: GameState, general: GeneralInstance): number[] {
+    return state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g }) => g.alive && g !== general)
+        .filter(({ g }) => g.alive && g !== general && ownPickableIds(g, true).length > 0)
         .map(({ i }) => i)
-    if (candidates.length === 0) return { error: '没有其他角色' }
-    general.skillsUsedThisTurn.push(WENJI)
-    addLog(state, `【${getGeneralName(general)}】发动【问计】`)
-    askChooseTarget(state, general, 'liuqi_wenji_target', '问计',
-        '令一名其他角色选择：交给你一张牌；或不计入距离与座次、不能使用牌且不能成为任何牌的目标直到其回合开始',
-        candidates, { wenjiOwner: indexOfGeneral(state, general) })
-    return
 }
 
-registerSkillHandler(WENJI, runWenji)
+/** 出牌阶段开始时询问【问计】 */
+export function maybeLiuqiWenjiStart(state: GameState, general: GeneralInstance): void {
+    if (!general?.alive || !hasSkill(general, WENJI)) return
+    const serial = state.actionPhaseSerial ?? 0
+    if (general.liuqiWenjiStartSerial === serial) return
+    if (wenjiTargets(state, general).length === 0) return
+    if (state.pendingResponseQueue.some((p) => (p.context as Record<string, any> | undefined)?.skillId === WENJI)) return
+    general.liuqiWenjiStartSerial = serial
+    askSkill(state, general, 'liuqi_wenji', '问计',
+        '出牌阶段开始时：你可以令一名其他角色交给你一张牌，然后你本回合使用与此牌类别相同的牌不能被其他角色响应。',
+        {}, false)
+}
 
-registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liuqi_wenji_target', ((state, general, pending, data) => {
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, WENJI, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String((data as any)?.action ?? 'confirm') === 'decline') return
+    if (!general?.alive || !hasSkill(general, WENJI)) return
+    const candidates = wenjiTargets(state, general)
+    if (candidates.length === 0) return
+    askChooseTarget(state, general, 'liuqi_wenji_target', '问计',
+        '选择一名其他角色，令其交给你一张牌',
+        candidates, { liuqi_wenji_owner: indexOfGeneral(state, general) })
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, WENJI_TARGET, ((state, general, pending, data) => {
     const ctx = pending.context as Record<string, any>
     const idx = data.targetIndex as number | undefined
     const candidates = (ctx.candidateIndices as number[]) ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名其他角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标已死亡' }
+    const ownerIdx = Number(ctx.liuqi_wenji_owner ?? indexOfGeneral(state, general))
+    const owner = state.generals[ownerIdx]
+    if (!owner?.alive) return { error: '刘琦已死亡' }
     state.pendingResponseQueue.shift()
-    state.pendingResponseQueue.unshift({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: idx,
-        context: {
-            skillId: WENJI_CHOICE, skillName: '问计',
-            description: '【问计】：交给刘琦一张牌，或直到你的回合开始时隐身（不计座次、不能用牌、不能被指定为目标）',
-            options: [
-                { action: 'give', label: '交给其一张牌' },
-                { action: 'hide', label: '隐身上榜（不能用牌、不能被指定）' },
-            ],
-            wenjiOwner: ctx.wenjiOwner,
-            wenjiTarget: idx,
-        },
-    })
-    return
-}) as ResponseHandler)
-
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, WENJI_CHOICE, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    state.pendingResponseQueue.shift()
-    const action = String(data.action ?? '')
-    if (action === 'hide') {
-        general.wenjiShadow = true
-        addLog(state, `【${getGeneralName(general)}】【问计】选择隐身：不计入距离和座次，不能使用牌且不能成为目标，直到其回合开始`)
-        return
-    }
-    // 默认走「交牌」这一项；身上一张牌都没有时只能隐身
-    const own = [...general.hand, ...Object.values(general.equip ?? {}).filter((c): c is Card => !!c)]
-    if (own.length === 0) {
-        general.wenjiShadow = true
-        addLog(state, `【${getGeneralName(general)}】【问计】没有牌可交，改为隐身`)
-        return
-    }
-    pushPickOwnCardAsk(state, general, {
+    const asked = pushPickOwnCardAsk(state, target, {
         skillId: WENJI_GIVE,
         skillName: '问计',
-        description: '交给刘琦一张牌',
+        description: `交给【${getGeneralName(owner)}】一张牌`,
         count: 1,
-        extraContext: { wenjiOwner: ctx.wenjiOwner },
+        allowEquip: true,
+        extraContext: { liuqi_wenji_owner: ownerIdx },
     })
+    if (!asked) addLog(state, `【${getGeneralName(target)}】没有牌可以交给【${getGeneralName(owner)}】`)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, WENJI_GIVE, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const picked = takePickedCardIds(general, pending, data)
+    const picked = takePickedCardIds(general, pending, data, true)
     if ('error' in picked) return { error: picked.error }
-    const owner = state.generals[Number(ctx.wenjiOwner ?? -1)]
+    const ctx = pending.context as Record<string, any>
+    const ownerIdx = Number(ctx.liuqi_wenji_owner ?? -1)
+    const owner = state.generals[ownerIdx]
     if (!owner?.alive) return { error: '刘琦已死亡' }
-    const id = picked.ids[0]
-    const card = findOwnCard(general, id)
-    if (!card) return { error: '找不到该牌' }
+    const detached = detachCardFromHandOrEquip(state, general, picked.ids[0])
+    if ('error' in detached) return { error: detached.error }
+    const card: Card = detached
     state.pendingResponseQueue.shift()
-    // 从手牌或装备区摘下
-    const handIdx = general.hand.findIndex(c => c.id === id)
-    if (handIdx >= 0) {
-        general.hand.splice(handIdx, 1)
-    } else {
-        for (const slot of Object.keys(general.equip ?? {}) as (keyof typeof general.equip)[]) {
-            if (general.equip[slot]?.id === id) general.equip[slot] = undefined as any
-        }
+    owner.hand.push(card)
+    const turn = state.turnSerial ?? 0
+    if (owner.liuqiWenjiTurn !== turn) {
+        owner.liuqiWenjiTurn = turn
+        owner.liuqiWenjiCategories = []
     }
-    // 「问计」牌：屯江按这张牌记来源角色的技能
-    const marked: Card = { ...card, wenjiSourceGeneralId: general.generalId }
-    owner.hand.push(marked)
-    addLog(state, `【${getGeneralName(general)}】【问计】交给【${getGeneralName(owner)}】一张${card.name === 'attack' ? '【杀】' : card.name}`)
+    const categories = owner.liuqiWenjiCategories ?? (owner.liuqiWenjiCategories = [])
+    if (!categories.includes(String(card.category))) categories.push(String(card.category))
+    addLog(state, `【${getGeneralName(owner)}】发动【问计】，【${getGeneralName(general)}】交给其一张${cardCategoryLabel(card.category)}；【${getGeneralName(owner)}】本回合使用${cardCategoryLabel(card.category)}不能被其他角色响应`)
+    return
 }) as ResponseHandler)
 
-/** 隐身标记：回合开始时清（在其自己的准备阶段调用） */
-export function maybeClearWenjiShadow(state: GameState, general: GeneralInstance): void {
-    if (!general.wenjiShadow) return
-    general.wenjiShadow = false
-    addLog(state, `【${getGeneralName(general)}】回合开始，【问计】的隐身结束`)
+/** 出牌使用入口：问计获得牌的类别在本回合不能被其他角色响应 */
+export function maybeLiuqiWenjiUnavoidable(state: GameState, general: GeneralInstance, card: Card): void {
+    if (!general?.alive || !hasSkill(general, WENJI)) return
+    if (general.liuqiWenjiTurn !== (state.turnSerial ?? 0)) return
+    const categories = general.liuqiWenjiCategories ?? []
+    if (!categories.includes(String(card.category))) return
+    if (card.unavoidable === true) return
+    card.unavoidable = true
+    addLog(state, `【${getGeneralName(general)}】【问计】本回合使用此${cardCategoryLabel(card.category)}不能被其他角色响应`)
 }
+
+registerCardUseUnavoidableHook((state, general, card) => {
+    maybeLiuqiWenjiUnavoidable(state, general, card)
+})
+
+/** 结束阶段：本回合未造成过伤害则询问【屯江】摸全场势力数张牌 */
+export function maybeLiuqiTunjiangEnd(state: GameState, general: GeneralInstance): void {
+    if (!general?.alive || !hasSkill(general, TUNJIANG)) return
+    if ((general.damageDealtThisTurn ?? 0) > 0) return
+    const x = kingdomCount(state)
+    if (x <= 0) return
+    if (state.pendingResponseQueue.some((p) => (p.context as Record<string, any> | undefined)?.skillId === TUNJIANG)) return
+    askSkill(state, general, 'liuqi_tunjiang', '屯江',
+        `结束阶段：若你本回合未造成过伤害，你可以摸${x}张牌（X为全场势力数）`,
+        { liuqi_tunjiang_x: x }, false)
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUNJIANG, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    if (String((data as any)?.action ?? 'confirm') === 'decline') return
+    if (!general?.alive || !hasSkill(general, TUNJIANG)) return
+    if ((general.damageDealtThisTurn ?? 0) > 0) return
+    const x = kingdomCount(state)
+    if (x <= 0) return
+    const drawn = drawForGeneral(state, general, x)
+    general.hand.push(...drawn)
+    addLog(state, `【${getGeneralName(general)}】【屯江】摸${drawn.length}张牌（全场势力数 ${x}）`)
+}) as ResponseHandler)

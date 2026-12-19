@@ -67,10 +67,8 @@ export function discardAreaCardOf(state: GameState, owner: GeneralInstance, card
 
 // ── 象阵 ────────────────────────────────────────────────────
 
-/** ①【南蛮入侵】对花鬘无效（由 card-play-tricks 的目标过滤调用） */
-export function xiangzhenNamanImmune(general: GeneralInstance): boolean {
-    return general.alive && hasSkill(general, XIANGZHEN)
-}
+// 象阵①（花鬘）的判据统一放在 target-predicates，供用牌流程与测试共用
+export { xiangzhenNamanImmune } from '../target-predicates'
 
 /** ②【南蛮入侵】造成伤害后：把结算挂到队列末尾，等全部目标响应完（=结算结束后）再摸 */
 registerDamageAftershock('afterDamageAliveTail', 5, (ctx) => {

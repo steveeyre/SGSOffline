@@ -3,11 +3,12 @@
  * 全部基于公开信息（手牌数、装备、体力、日志）与牌堆比例做估计。
  */
 import {
-    BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameState, SeatRole, TrickCardName,
+    BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, SeatRole, TrickCardName,
 } from 'sgsoffline-shared'
 import { getGeneralById, skillMatches } from './generals'
+import { getAttackRange } from './game-state'
 import { generalHasSkill as hasSkill } from './skill-state'
-import { atMostChance, DECK_SIZE, KEY_CARD_COUNTS } from './deck-meta'
+import { atMostChance, DECK_SIZE, deckMetaOf, KEY_CARD_COUNTS } from './deck-meta'
 import { guessHand, teamResource } from './ai-memory'
 import { damageSeverity, damageTriggerValue, effectiveDamage, type DamageNature } from './ai-damage'
 import { slashDamageBonus } from './general-playbook'
@@ -49,6 +50,121 @@ export function teamView(state: GameState, playerId: string): TeamView {
         negates: count((c) => c.name === TrickCardName.NEGATE),
         ourRemainingTurns: ours.filter((g) => !g.hasActed).length,
         enemyRemainingTurns: theirs.filter((g) => !g.hasActed).length,
+    }
+}
+
+export interface DoomedFlankInfo {
+    targetIndex: number
+    doomed: boolean
+    /** 目标下次行动前会行动的敌方下标 */
+    upcomingEnemies: number[]
+    /** 预计伤害：已知/期望【杀】扣掉目标一张【闪】后的命中 + 下回合摸牌与伤害锦囊期望 */
+    incomingDamage: number
+    /** 目标体力 + 己方已知【桃】 + 目标手中【酒】（目标能撑住的伤害上限） */
+    capacity: number
+    slashAttempts: number
+    dodgeCards: number
+    rescuePeaches: number
+}
+
+/**
+ * 统率三军（3v3）里己方边锋是否在下次行动前必死。
+ *
+ * 口径：把所有会在目标下次行动前出手的敌人**合起来**算——已知/期望【杀】次数
+ * （受连弩/咆哮次数上限与【乐】影响）减去目标手里的【闪】只扣一次，再加上
+ * 这些敌人下回合摸牌的【杀】期望与伤害锦囊期望。体力 + 己方已知【桃】 +
+ * 目标自己的【酒】撑不住这份伤害时，目标就属于「必死且无行动价值」，
+ * 可以主动收掉，拿击杀奖励（摸 2 张）并避免敌方收掉后摸牌。
+ * 非统率三军模式、非己方边锋、主帅或没有后续敌人时返回 null。
+ */
+export function doomedFlankInfo(
+    state: GameState,
+    playerId: string,
+    targetIndex: number,
+): DoomedFlankInfo | null {
+    if (state.mode !== GameMode.CLASSIC) return null
+    const target = state.generals[targetIndex]
+    const playerFaction = state.players[playerId]?.faction
+    if (!target?.alive || target.seatRole === SeatRole.COMMANDER) return null
+    if (!playerFaction || target.faction !== playerFaction) return null
+    const hasCommander = (faction: string) => state.generals.some(
+        (g) => g.alive && g.faction === faction && g.seatRole === SeatRole.COMMANDER,
+    )
+    if (!hasCommander(target.faction)
+        || !state.generals.some((g) => g.alive && g.faction !== target.faction && g.seatRole === SeatRole.COMMANDER)) {
+        return null
+    }
+    const upcomingEnemies = state.generals
+        .map((g, index) => ({ g, index }))
+        .filter(({ g }) => g.alive && g.faction !== target.faction && (target.hasActed || !g.hasActed))
+        .map(({ index }) => index)
+    if (upcomingEnemies.length === 0) return null
+    const meta = deckMetaOf(state)
+    const size = Math.max(1, meta.size)
+    const targetGuess = guessHand(state, playerId, targetIndex)
+    const dodgeCards = targetGuess.known.filter(
+        (c) => c.category === CardCategory.BASIC && c.name === BasicCardName.DODGE,
+    ).length
+    const armor = target.equip.armor?.name
+    const hitFactor = armor === EquipmentCardName.VINE ? 0
+        : armor === EquipmentCardName.EIGHT_TRIGRAMS ? 0.5 : 1
+    const trickRate = (meta.counts.duel + meta.counts.fire_attack
+        + meta.counts.barbarians + meta.counts.arrows) / size
+    let slashAttempts = 0
+    let slashDamage = 0
+    let trickDamage = 0
+    let wineDamage = 0
+    for (const enemyIndex of upcomingEnemies) {
+        const enemy = state.generals[enemyIndex]
+        if (!enemy?.alive) continue
+        const reaches = getAttackRange(enemy, target, state.generals).inRange
+        if (!reaches) continue
+        const guess = guessHand(state, playerId, enemyIndex)
+        const crossbow = enemy.equip.weapon?.name === EquipmentCardName.CROSSBOW
+        const paoxiao = hasSkill(enemy, 'zhangfei_paoxiao')
+        const unlimitedCap = state.skillLimitRule === 'limited' ? 5 : 99
+        const slashCap = paoxiao ? unlimitedCap
+            : crossbow ? (state.weaponEnhance === true ? Math.max(1, enemy.maxHp) : unlimitedCap)
+            : 1
+        const overindulged = enemy.judgeZone.some((c) => c.name === TrickCardName.OVERINDULGENCE)
+        const shortSupplied = enemy.judgeZone.some((c) => c.name === TrickCardName.SUPPLY_SHORTAGE)
+        const playScale = overindulged ? 0.25 : 1
+        const drawScale = playScale * (shortSupplied ? 0 : 1)
+        let handAttempts = Math.min(guess.expected.slash, slashCap)
+        if (enemy.hand.length > 0 && (hasSkill(enemy, 'zhurong_changbiao')
+            || hasSkill(enemy, 'liufeng_qinling'))) {
+            handAttempts = Math.min(slashCap, Math.max(handAttempts, 1))
+        }
+        if (hasSkill(enemy, 'taishici_tianyi') && enemy.hand.length > 0 && target.hand.length > 0) {
+            handAttempts = Math.min(slashCap, handAttempts + 0.5)
+        }
+        const drawAttempts = 2 * (meta.counts.slash / size)
+        const attempts = handAttempts * playScale + drawAttempts * drawScale
+        const perHit = 1 + slashDamageBonus(state, enemy, target, 'future').amount
+            + (hasSkill(enemy, 'xuchu_jie_luoyi') && !enemy.luoyiActive ? 1 : 0)
+        slashAttempts += attempts
+        slashDamage += attempts * perHit
+        trickDamage += 2 * trickRate * 0.5 * drawScale
+        // 【酒】只加成第一张杀；手里未知牌才可能有
+        wineDamage += Math.min(1, attempts) * guess.atLeastOneKey('wine')
+    }
+    const hits = Math.max(0, slashAttempts - dodgeCards)
+    const avgHit = slashAttempts > 0 ? slashDamage / slashAttempts : 1
+    const incomingDamage = hits * avgHit * hitFactor + trickDamage + wineDamage
+    const rescuePeaches = teamView(state, playerId).peaches
+    const ownWines = target.hand.filter(
+        (c) => c.category === CardCategory.BASIC && c.name === BasicCardName.WINE,
+    ).length
+    const capacity = Math.max(0, target.hp) + rescuePeaches + ownWines
+    return {
+        targetIndex,
+        doomed: incomingDamage >= capacity - 1e-9,
+        upcomingEnemies,
+        incomingDamage,
+        capacity,
+        slashAttempts,
+        dodgeCards,
+        rescuePeaches,
     }
 }
 
@@ -589,6 +705,7 @@ export function dodgeHoldValue(
     const future = slashDamageBonus(state, attacker, target, 'future')
     let futureDamage = 1 + future.amount
     let futureRisk = 0
+    let crossbowSignal = false
     if (attacker) {
         const guess = guessHand(state, playerId, attackerIndex)
         const crossbow = attacker.equip.weapon?.name === EquipmentCardName.CROSSBOW
@@ -606,6 +723,14 @@ export function dodgeHoldValue(
             futureRisk += Math.max(0, guess.atLeastOne('slash') - 0.5) * 0.4
         }
         futureRisk = Math.min(1, futureRisk)
+
+        // 本回合刚亮出的【诸葛连弩】是“后面还有连杀/酒杀”的信号：只要对方手牌还没被看穿
+        // （或明牌里确实还有【杀】/【酒】），就按可能留有一刀来处理；知道只剩当前这一张杀时照常出闪。
+        const justEquippedCrossbow = crossbow && attacker.weaponEquipTurn !== undefined
+            && attacker.weaponEquipTurn === (state.turnSerial ?? 0)
+        const knowsNoFollowUp = guess.unknown === 0
+            && !guess.known.some((c) => isSlashCard(c) || c.name === BasicCardName.WINE)
+        crossbowSignal = justEquippedCrossbow && spare && !knowsNoFollowUp
     }
 
     // 濒死时能确定救回来的资源：己方手上的桃、自己的酒，以及急救/救主这类不耗桃的救援。
@@ -655,6 +780,9 @@ export function dodgeHoldValue(
     } else if (canTradeForFuture) {
         reason = `留闪：之后有 ${(futureRisk * 100).toFixed(0)}% 概率吃到 ${futureDamage} 点的一刀，` +
             `现在只掉 ${currentDamage} 点还能扛`
+        hold = true
+    } else if (crossbowSignal) {
+        reason = '对手本回合刚装备【诸葛连弩】，手牌还没被看穿，可能还有【杀】或酒杀；这一刀只掉 1 点，先留住【闪】'
         hold = true
     } else {
         reason = '普通一刀，正常出闪'

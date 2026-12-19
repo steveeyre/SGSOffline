@@ -25,7 +25,6 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { getAttackRange, getHandLimit } from './game-state'
-import { getGeneralById } from './generals'
 import { isBlackCard, isRedCard } from './card-utils'
 // 必须起别名：wangbi / card-play-tail 也各导出一份同名 isDamageCard，
 // 打包时同名导出会被改名，裸名引用在批量子进程里会变成 `isDamageCard is not defined`。
@@ -62,7 +61,7 @@ import './ai-skill'
 import './ai-taunt'
 import './ai-synergy'
 import { analyzeStrategy } from './ai-strategy'
-import { chainSplashValue, delayedSuccessChance, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView } from './ai-forecast'
+import { chainSplashValue, delayedSuccessChance, doomedFlankInfo, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView } from './ai-forecast'
 import { damageBackfire } from './ai-synergy'
 import { damageSeverity } from './ai-damage'
 import './ai-guanxing'
@@ -104,6 +103,7 @@ import {
     canWeijing,
     cardRiches,
     enemyTargetScore,
+    evaluateBorrowAlly,
     firstFilledSlot,
     firstHandEquipCard,
     holdsLastHandForAoe,
@@ -122,6 +122,7 @@ import {
     rankEnemies,
     slashTargetValue,
     takeAoeDamageByChoice,
+    weaponValueForGeneral,
     initAiRespondHelpers,
 } from './ai-respond-helpers'
 import type { GeneralView } from './ai-respond-helpers'
@@ -196,8 +197,8 @@ export interface PlayCandidateDeps {
     cyclePending: boolean
     backfire: (g: GeneralView) => number
     disruptFoe: ReturnType<typeof rankEnemies>[number] | undefined
-    /** 藤甲队友作为铁索传导点火点的方案：先连再火杀/雷杀 */
-    vineConduit?: VineConduitPlan
+    /** 队友作为铁索传导点火点的方案：先连再火杀/雷杀 */
+    allyConduit?: AllyConduitPlan
     /** 铁索自绑 + 火攻自己的传导方案：先横置自己与敌人，再火攻自己触发连环伤害 */
     selfFireConduit?: SelfFireConduitPlan
 }
@@ -212,14 +213,16 @@ export interface SelfFireConduitPlan {
     lethal: boolean
 }
 
-/** 藤甲队友作为铁索传导点火点的方案：先连再火杀/雷杀 */
-export interface VineConduitPlan {
+/** 队友作为铁索传导点火点的方案：先连再火杀/雷杀 */
+export interface AllyConduitPlan {
     allyIndex: number
     slash: Card
     damage: number
     nature: 'fire' | 'thunder'
     needChain: boolean
     chainTargets: number[]
+    /** 击杀范围外残血敌人的白板队友传导，先于“连两个敌人” */
+    preferBeforeFoeChain?: boolean
 }
 
 function enemiesBeforeNextTurn(state: GameState, self: number, allyIndex: number): number[] {
@@ -275,7 +278,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         useKillExpectimax, killExpectimaxTarget,
         tempo, peaches, dodges, danger,
         terms, dodgeRisk, focusBias, wantsChainFirst,
-        chainRecastPending, cyclePending, backfire, disruptFoe, vineConduit,
+        chainRecastPending, cyclePending, backfire, disruptFoe, allyConduit,
         selfFireConduit,
     } = deps
     // 层 3：不消耗杀次数的输出先打，杀留到最后
@@ -286,21 +289,32 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         // 门槛只留 predictDuel 的胜面：斩杀线的决斗路径用的是同一个判据，
         // 这里再额外加条件（例如“自己手里得有杀”）会让斩杀线声称能杀、候选却整条不报价
         // （自对弈 seed 3 step 160：对方只剩一张【无懈】，我方无杀，决斗必胜却不报价）。
+        // 先【决斗】再【南蛮】：决斗胜出会耗光目标的【杀】，让手里的【南蛮】从被响应变成必中；
+        // 这部分后续收益要计入决斗的目标排序与得分，否则会先打直接伤害或决斗无杀目标。
+        const barbariansCard = hand.find((c) => c.name === TrickCardName.BARBARIANS)
+        const duelAoeSynergy = (index: number, winChance: number) => {
+            if (!barbariansCard) return 0
+            const target = state.generals[index]
+            if (!target || aoeImmune(state, target, 'barbarians', barbariansCard)) return 0
+            const guess = guessByIndex.get(index) ?? guessHand(state, playerId, index)
+            return winChance * guess.atLeastOne('slash')
+        }
         const duelTarget = enemies
             .filter(({ g, index }) => !blockedByKongcheng(g) && duels.some((c) => !blockedByWeimu(g, c)) &&
                 !(index === avoidKillIndex && g.hp <= 1) &&
                 predictDuel(state, playerId, mySlashes, g).winChance >= 0.6)
-            // 能靠决斗直接收人时优先收人，其次看期望伤害
+            // 能靠决斗直接收人时优先收人，其次看期望伤害与【南蛮】联动
             .sort((a, b) => {
                 const oa = predictDuel(state, playerId, mySlashes, a.g)
                 const ob = predictDuel(state, playerId, mySlashes, b.g)
-                const va = (a.g.hp <= 1 ? 20 : 0) + oa.expectedDamage
-                const vb = (b.g.hp <= 1 ? 20 : 0) + ob.expectedDamage
+                const va = (a.g.hp <= 1 ? 20 : 0) + oa.expectedDamage + duelAoeSynergy(a.index, oa.winChance)
+                const vb = (b.g.hp <= 1 ? 20 : 0) + ob.expectedDamage + duelAoeSynergy(b.index, ob.winChance)
                 return vb - va || a.index - b.index
             })[0]
         if (duelTarget) {
             const duel = duels.find((c) => !blockedByWeimu(duelTarget.g, c))!
             const outlook = predictDuel(state, playerId, mySlashes, duelTarget.g)
+            const aoeSynergy = duelAoeSynergy(duelTarget.index, outlook.winChance)
             // 斩杀期望：锦囊伤害还要过敌方无懈这一层，默认关闭时只看决斗本身的胜面
             const killChance = duelTarget.g.hp <= 1
                 ? (useKillExpectimax
@@ -309,7 +323,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 : 0
             const value = estimateAction({
                 preset: BASE_SCORE.duel,
-                gain: Math.max(0, Math.round(outlook.expectedDamage * 6)),
+                gain: Math.max(0, Math.round(outlook.expectedDamage * 6 + aoeSynergy * 14)),
                 risk: strategy.enemySaving ? 8 : 0,
                 strategic: tempo.output +
                     terms(duelTarget.g, { defense: (1 - outlook.winChance) * 0.5, killChance }),
@@ -631,6 +645,16 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         if (hand.length > handLimit) return true
         return g.hp <= 3 && g.hand.length === 0 && !g.equip.armor && hit >= 0.99
     }
+    // 藏连弩诱闪（考题31）：连弩还在手里未装备、手里有【酒】和至少两张【杀】、
+    // 首张杀未出且目标手里有牌时，先打普通杀（不装连弩、不喝酒）诱出【闪】；
+    // 被闪后再装连弩、喝酒、用第二张杀命中，避免酒加成被第一张【闪】白吃。
+    const baitBeforeCrossbow = (g: GeneralView): boolean =>
+        hand.some((c) => c.name === EquipmentCardName.CROSSBOW)
+        && active.equip.weapon?.name !== EquipmentCardName.CROSSBOW
+        && slashesInHand.length >= 2
+        && state.attackUsedThisTurn < slashQuota(state, active)
+        && getAttackRange(active, g, state.generals).inRange
+        && g.hand.length > 0
     // 还施（朱绩）：非濒死时引擎不接受【酒】，干脆不报价（重铸那条单独报）
     const hsWineBlocked = knowsSkill(active, 'zhuji_huanshi') && active.hp > 0
     // 斗阵（李异谢旌）阳面：黑色基本牌只能当【决斗】使用，这口酒喝不下去——
@@ -639,7 +663,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         && active.douzhenActive === true && active.douzhenYang !== false && isBlackCard(wineCard)
     if (wineReady && canAttack && slashesInHand.length > 0 && !cyclePending && !hsWineBlocked
         && !douzhenWineBlocked) {
-        const worthWine = inRangeFoes.some(({ g }) => wineWorthTarget(g))
+        const worthWine = inRangeFoes.some(({ g }) => wineWorthTarget(g) && !baitBeforeCrossbow(g))
         if (worthWine) {
             offer('wine', BASE_SCORE.wine + 60 + tempo.burst, ['burst'], () => use(wineCard, [self]), undefined,
                 { kind: 'card', cardId: wineCard.id, targetIndices: [self] })
@@ -689,7 +713,32 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     if (knowsSkill(active, 'xuwen_fuhui') && hand.length >= 2 && (active.xuwenFuhuiTurn !== (state.turnSerial ?? 0) || (active.xuwenFuhuiNames?.length ?? 0) < 16)) {
         offer('xuwen_fuhui', 34, ['value'], () => useSkill('xuwen_fuhui', [], []),
             undefined, skillAction('xuwen_fuhui', [], []), false)
-    }    // 杀通常最后出：此时对手的防御结构已被前面的牌改变。
+    }
+    // 安国（SP朱治）：把目标装备区的牌收回其手牌；收走武器/±1马使其攻击范围内角色数减少时，SP朱治摸一张。
+    if (knowsSkill(active, 'zhuzhi_sp_anguo') && !onceUsed('zhuzhi_sp_anguo')) {
+        const agTarget = state.generals
+            .map((g, index) => ({ g, index }))
+            .filter(({ g }) => g.alive && !!((g.equip.weapon || g.equip.plus_horse || g.equip.minus_horse)))
+            .sort((a, b) => {
+                const aFriendly = a.g === active || otherAllies.includes(a.index) ? 1 : 0
+                const bFriendly = b.g === active || otherAllies.includes(b.index) ? 1 : 0
+                return bFriendly - aFriendly
+            })[0]
+        if (agTarget) {
+            offer('zhuzhi_sp_anguo', 36, ['value'], () => useSkill('zhuzhi_sp_anguo', [agTarget.index]),
+                undefined, skillAction('zhuzhi_sp_anguo', [agTarget.index]), false)
+        }
+    }
+    // 闪袭（势贺齐）：将一张“应机”牌当【决斗】对敌人使用，出牌阶段限一次
+    if (knowsSkill(active, 'heqi_shi_shanxi') && !onceUsed('heqi_shi_shanxi')) {
+        const yingjiCard = hand.find((c) => c.yingji)
+        const sxTarget = enemies[0]
+        if (yingjiCard && sxTarget) {
+            offer('heqi_shi_shanxi', 34, ['value'], () => useSkill('heqi_shi_shanxi', [sxTarget.index], [yingjiCard.id]),
+                undefined, skillAction('heqi_shi_shanxi', [sxTarget.index], [yingjiCard.id]), false)
+        }
+    }
+    // 杀通常最后出：此时对手的防御结构已被前面的牌改变。
     // 例外是“破坏手牌窗口”（disruptFoe）：先杀逼出闪，再让拆/顺收掉剩下的牌。
     // 疠火②（程普）：把普通【杀】改成火【杀】，对藤甲/连环目标收益明显。
     // 结算后必定失去1点体力（hp=1 时会自杀，所以只在自己能扛时报价）。
@@ -843,8 +892,9 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 : 0
             const killBonus = lethalChance *
                 (slashTarget.g.seatRole === SeatRole.COMMANDER ? 40 : 12) + urgency * lethalChance
-            // 酒与铁索是杀的前置动作，未完成时压后出杀
-            const needsWineFirst = wineReady && wineWorthTarget(slashTarget.g)
+            // 酒与铁索是杀的前置动作，未完成时压后出杀；藏弩诱闪时这一张先用普通杀
+            const needsWineFirst = wineReady && !baitBeforeCrossbow(slashTarget.g)
+                && wineWorthTarget(slashTarget.g)
             const armorMatch = slashTarget.g.equip.armor?.name === EquipmentCardName.VINE &&
                 bypassVineBySlash(slash)
             // 藤甲免疫普通杀：没有火杀/雷杀/朱雀扇、也没青釭剑时这一杀完全浪费
@@ -873,25 +923,52 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             offer('slash', value.immediate, ['burst', 'value'], () => use(slash, slashTargets), value,
                 { kind: 'card', cardId: slash.id, targetIndices: slashTargets })
         }
-        // 藤甲队友已横置：火杀/雷杀打在队友身上，靠藤甲（火伤+1）触发铁索，
-        // 把同点数属性伤害传给所有已横置的敌人；对手手里的【闪】挡不住传导伤害。
-        if (vineConduit && !vineConduit.needChain) {
-            const conduitAlly = state.generals[vineConduit.allyIndex]
-            const conduitSlash = vineConduit.slash
+        // 统率三军：己方边锋在下次行动前必死（敌方联动可击杀）时，主动用【杀】收掉：
+        // 击杀奖励 2 张留在己方、敌方少摸 2 张，里外里 4 张牌差；边锋自己不出【闪】、
+        // 濒死时也不救（见 dodge-or-aoe / peach-save）。不选八卦阵目标，避免判定不确定。
+        for (const allyIndex of [...otherAllies].sort((a, b) => state.generals[a].hp - state.generals[b].hp || a - b)) {
+            const ally = state.generals[allyIndex]
+            if (!ally?.alive || allyIndex === xianzhenBlocked || allyIndex === avoidKillIndex) continue
+            if (!getAttackRange(active, ally, state.generals).inRange) continue
+            if (!doomedFlankInfo(state, playerId, allyIndex)?.doomed) continue
+            const armor = ally.equip.armor?.name
+            if (armor === EquipmentCardName.EIGHT_TRIGRAMS) continue
+            const sacrificeSlash = slashesInHand.find((c) => {
+                if (armor === EquipmentCardName.NIOH_SHIELD && isBlackCard(c) && !ignoresArmor) return false
+                if (armor === EquipmentCardName.VINE && !bypassVineBySlash(c) && !ignoresArmor) return false
+                return slashDamageAgainst(state, active, ally, c) >= ally.hp
+            })
+            if (!sacrificeSlash) continue
+            const value = estimateAction({
+                preset: BASE_SCORE.slash,
+                gain: 40,
+                risk: 0,
+                strategic: Math.max(0, tempo.output) + 24,
+            })
+            offer('slash_ally', value.immediate, ['value', 'burst'],
+                () => use(sacrificeSlash, [allyIndex]), value,
+                { kind: 'card', cardId: sacrificeSlash.id, targetIndices: [allyIndex] })
+            break
+        }
+        // 队友已横置：火杀/雷杀打在队友身上触发铁索，把同点数属性伤害传给所有已横置的敌人；
+        // 对手手里的【闪】挡不住传导伤害。藤甲只是让火伤 +1，白板队友也能作为传导点。
+        if (allyConduit && !allyConduit.needChain) {
+            const conduitAlly = state.generals[allyConduit.allyIndex]
+            const conduitSlash = allyConduit.slash
             const handHasSlash = hand.some((c) => c.id === conduitSlash.id)
             if (conduitAlly?.alive && conduitAlly.chained && handHasSlash) {
                 // 队友自己会放弃出【闪】（见 dodge-or-aoe 的铁索传导分支），命中不看队友手牌里的闪
                 const odds = predictSlash(conduitAlly, conduitSlash, {
-                    damage: vineConduit.damage,
+                    damage: allyConduit.damage,
                     ignoresArmor,
                     dodgeChance: 0,
                 })
                 const splash = chainSplashValue(
-                    state, active, vineConduit.allyIndex, vineConduit.damage, vineConduit.nature,
+                    state, active, allyConduit.allyIndex, allyConduit.damage, allyConduit.nature,
                 )
                 if (splash > 0) {
                     const allyCost = damageSeverity(conduitAlly, {
-                        state, source: active, amount: vineConduit.damage, nature: vineConduit.nature,
+                        state, source: active, amount: allyConduit.damage, nature: allyConduit.nature,
                     })
                     const value = estimateAction({
                         preset: BASE_SCORE.slash,
@@ -901,8 +978,8 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                             terms(conduitAlly, { ally: true, allyRisk: 0.4, defense: odds.dodgeChance }),
                     })
                     offer('slash_conduit', value.immediate, ['burst'],
-                        () => use(conduitSlash, [vineConduit.allyIndex]), value,
-                        { kind: 'card', cardId: conduitSlash.id, targetIndices: [vineConduit.allyIndex] })
+                        () => use(conduitSlash, [allyConduit.allyIndex]), value,
+                        { kind: 'card', cardId: conduitSlash.id, targetIndices: [allyConduit.allyIndex] })
                 }
             }
         }
@@ -993,59 +1070,60 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         }
     }
 
-    // 借刀：在敌方的持刀者→被杀者配对里挑收益最高的一对。
+    // 借刀：在持刀者→被杀者配对里挑收益最高的一对。
     // 被拒绝时我方得到持刀者的武器；要让武器由我方拿到，所以按我方装备后的实际用途估价，
     // 而不是只看敌人武器攻击范围。方天画戟的特效要求最后一张手牌为【杀】（加强版敌众我寡），
     // 借刀支付后当前手牌不满足时只剩攻击范围，不能按爆发武器计价（题22）。
-    const borrowWeaponValue = (weapon: Card | undefined, paying: Card): number => {
-        if (!weapon) return 0
-        const afterHand = hand.filter((c) => c.id !== paying.id)
-        const slashesAfter = afterHand.filter(isSlash).length
-        const equipped = { ...active, equip: { ...active.equip, weapon } } as typeof active
-        const simGenerals = state.generals.map((g) => (g === active ? equipped : g))
-        const reachGain = enemies.some(({ g }) => {
-            const before = getAttackRange(active, g, state.generals).inRange
-            const after = getAttackRange(equipped, g, simGenerals).inRange
-            return !before && after
-        })
-        const fangtianReady = weapon.name !== EquipmentCardName.FANGTIAN_HALBERD || (
-            slashesAfter > 0 && (
-                state.weaponEnhance === true
-                    ? state.generals.filter((g) => g.alive && g.faction === active.faction).length
-                        < state.generals.filter((g) => g.alive && g.faction !== active.faction).length
-                    : afterHand.length === 1 && afterHand.some(isSlash)
-            )
-        )
-        return equipmentScore(weapon, {
-            active,
+    // 持刀者也可以是队友：队友的武器交给我方能发挥更大价值、且队友不该为这点伤害出杀时，
+    // 同样用【借刀】把武器传过来（题23：B 的诸葛连弩交给有三张杀的 A）。
+    const borrowWeaponValue = (weapon: Card | undefined, paying: Card): number =>
+        weaponValueForGeneral(state, self, weapon, {
+            hand: hand.filter((c) => c.id !== paying.id),
             tempo,
-            slashes: slashesAfter,
-            reachGain,
-            burst: (wantsChainFirst || tempo.burst > 0) && fangtianReady,
-            enemyFire: false,
-            aoeHeavy: false,
-            needFire: false,
-            targetArmor: enemies.some(({ g }) => !!g.equip.armor),
-            targetHorse: enemies.some(({ g }) => !!(g.equip.plus_horse || g.equip.minus_horse)),
-            targetBare: enemies.some(({ g }) => g.hand.length === 0),
-            targetOppositeGender: enemies.some(({ g }) =>
-                getGeneralById(g.generalId)?.gender !== getGeneralById(active.generalId)?.gender),
+            burst: wantsChainFirst || tempo.burst > 0,
         })
-    }
-    const bestBorrowPair = (card: Card): { holder: typeof enemies[number]; killTarget: typeof enemies[number] } | undefined => {
-        let best: { holder: typeof enemies[number]; killTarget: typeof enemies[number]; score: number; victimScore: number } | undefined
+    const bestBorrowPair = (card: Card): { holderIndex: number; killTargetIndex: number; offerScore: number } | undefined => {
+        const afterHand = hand.filter((c) => c.id !== card.id)
+        let best: {
+            holderIndex: number; killTargetIndex: number; rank: number; victimScore: number; offerScore: number
+        } | undefined
+        const consider = (
+            holderIndex: number, killTargetIndex: number, rank: number, victimScore: number, offerScore: number,
+        ) => {
+            if (!best || rank > best.rank || (rank === best.rank && victimScore > best.victimScore)) {
+                best = { holderIndex, killTargetIndex, rank, victimScore, offerScore }
+            }
+        }
         for (const holder of enemies) {
             for (const killTarget of enemies) {
                 if (holder.index === killTarget.index) continue
                 if (!borrowSwordPairOk(state, active, card, holder.index, killTarget.index)) continue
                 const victimScore = enemyTargetScore(state, killTarget.g)
                 const score = borrowWeaponValue(holder.g.equip.weapon, card) + victimScore
-                if (!best || score > best.score || (score === best.score && victimScore > best.victimScore)) {
-                    best = { holder, killTarget, score, victimScore }
-                }
+                consider(holder.index, killTarget.index, score, victimScore, BASE_SCORE.borrow_sword + 8)
             }
         }
-        return best ? { holder: best.holder, killTarget: best.killTarget } : undefined
+        for (const holder of allies) {
+            if (holder.index === self || !holder.g.alive || !holder.g.equip.weapon) continue
+            for (const killTarget of enemies) {
+                if (holder.index === killTarget.index) continue
+                if (!borrowSwordPairOk(state, active, card, holder.index, killTarget.index)) continue
+                const verdict = evaluateBorrowAlly(state, holder.index, self, killTarget.index, {
+                    userHand: afterHand,
+                    tempo,
+                    burst: wantsChainFirst || tempo.burst > 0,
+                })
+                if (!verdict.refuse || verdict.transferGain <= 0) continue
+                consider(
+                    holder.index, killTarget.index, verdict.transferGain,
+                    enemyTargetScore(state, killTarget.g),
+                    BASE_SCORE.borrow_sword + 8 + Math.round(verdict.transferGain * 0.5),
+                )
+            }
+        }
+        return best
+            ? { holderIndex: best.holderIndex, killTargetIndex: best.killTargetIndex, offerScore: best.offerScore }
+            : undefined
     }
     const borrowSword = hand.find((c) => c.name === TrickCardName.BORROW_SWORD)
     if (borrowSword) {
@@ -1054,9 +1132,9 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         // 手写四个条件会漏掉流转，报出必被拒的候选；合法性一律交给 legal-actions。
         const pair = bestBorrowPair(borrowSword)
         if (pair) {
-            offer('borrow_sword', BASE_SCORE.borrow_sword + 8, ['control'],
-                () => use(borrowSword, [pair.holder.index, pair.killTarget.index]), undefined,
-                { kind: 'card', cardId: borrowSword.id, targetIndices: [pair.holder.index, pair.killTarget.index] })
+            offer('borrow_sword', pair.offerScore, ['control'],
+                () => use(borrowSword, [pair.holderIndex, pair.killTargetIndex]), undefined,
+                { kind: 'card', cardId: borrowSword.id, targetIndices: [pair.holderIndex, pair.killTargetIndex] })
         }
     }
 
@@ -1069,9 +1147,9 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         if (wmCard) {
             const wmPair = bestBorrowPair(wmCard)
             if (wmPair) {
-                offer('weimu_borrow', BASE_SCORE.borrow_sword + 2, ['control'],
-                    () => use(wmCard, [wmPair.holder.index, wmPair.killTarget.index], { weimu: true }), undefined,
-                    { kind: 'card', cardId: wmCard.id, targetIndices: [wmPair.holder.index, wmPair.killTarget.index] })
+                offer('weimu_borrow', wmPair.offerScore - 6, ['control'],
+                    () => use(wmCard, [wmPair.holderIndex, wmPair.killTargetIndex], { weimu: true }), undefined,
+                    { kind: 'card', cardId: wmCard.id, targetIndices: [wmPair.holderIndex, wmPair.killTargetIndex] })
             }
         }
     }
@@ -1088,35 +1166,59 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             && getAttackRange(active, g, state.generals).inRange
     }
     const delayedFoes = enemies.filter(({ index }) => !likelyDeadThisTurn(index))
+    const byThreat = (
+        a: (typeof delayedFoes)[number],
+        b: (typeof delayedFoes)[number],
+    ) => (planOf(b.index)?.threat ?? 0) - (planOf(a.index)?.threat ?? 0) || a.index - b.index
     const over = hand.find((c) => c.name === TrickCardName.OVERINDULGENCE)
+    let overTarget: (typeof delayedFoes)[number] | undefined
     if (over) {
         // 贴给下一回合最危险的那个人：手里的杀、连弩、能否够到主帅都算在内
-        const overTarget = delayedFoes
+        overTarget = delayedFoes
             .filter(({ g }) => !hasJudge(g, TrickCardName.OVERINDULGENCE) && !blockedByWeimu(g, over))
-            .sort((a, b) => (planOf(b.index)?.threat ?? 0) - (planOf(a.index)?.threat ?? 0) ||
-                a.index - b.index)[0]
+            .sort(byThreat)[0]
         if (overTarget) {
-            const starved = overTarget.g.hand.length <= 2
-            const plan = planOf(overTarget.index)
+            const target = overTarget
+            const starved = target.g.hand.length <= 2
+            const plan = planOf(target.index)
             // 判红心即解除；对方有改判将时收益打折，敌方还留着无懈也要扣
-            const success = delayedSuccessChance(state, overTarget.g)
+            const success = delayedSuccessChance(state, target.g)
             offer('overindulgence', BASE_SCORE.overindulgence + tempo.control -
                 (starved ? 6 : 0) - (strategy.enemySaving ? 6 : 0) +
                 Math.round((success - 0.75) * 24) - Math.round(negateRisk(state, playerId) * 8) +
                 Math.min(12, Math.round((plan?.threat ?? 0) * (plan?.actsThisRound ? 1 : 0.5))) +
-                terms(overTarget.g, { defense: 0.3 }),
-                ['control'], () => use(over, [overTarget.index]), undefined,
-                { kind: 'card', cardId: over.id, targetIndices: [overTarget.index] })
+                terms(target.g, { defense: 0.3 }),
+                ['control'], () => use(over, [target.index]), undefined,
+                { kind: 'card', cardId: over.id, targetIndices: [target.index] })
         }
     }
     const supply = hand.find((c) => c.name === TrickCardName.SUPPLY_SHORTAGE)
     if (supply) {
         // 兵粮寸断断的是摸牌：手牌见底、又马上要行动的目标最疼
-        const supplyTarget = delayedFoes
+        const reachableSupply = delayedFoes
             .filter(({ g }) => !hasJudge(g, TrickCardName.SUPPLY_SHORTAGE)
                 && distanceTo(state, active, g) <= 1 && !blockedByWeimu(g, supply))
-            .sort((a, b) => (planOf(b.index)?.threat ?? 0) - (planOf(a.index)?.threat ?? 0) ||
-                a.index - b.index)[0]
+        // 乐不思蜀已经落在/即将落在某名敌人头上时，先把兵粮贴给在他之前行动的敌人：
+        // 断掉该敌人摸牌，降低其摸到拆/顺/无懈破坏乐的概率（考题30）。
+        const overGuarded = overTarget ?? enemies
+            .filter(({ g }) => g.judgeZone.some((c) => c.name === TrickCardName.OVERINDULGENCE))
+            .sort(byThreat)[0]
+        const selfIdx = state.generals.indexOf(active)
+        const turnOrder: number[] = []
+        for (let step = 1; step < state.generals.length; step++) {
+            const idx = (selfIdx + step) % state.generals.length
+            if (idx !== selfIdx) turnOrder.push(idx)
+        }
+        const guardedPos = overGuarded ? turnOrder.indexOf(overGuarded.index) : -1
+        const guards = guardedPos > 0
+            ? reachableSupply
+                .filter(({ index }) => {
+                    const pos = turnOrder.indexOf(index)
+                    return pos >= 0 && pos < guardedPos
+                })
+                .sort(byThreat)
+            : []
+        const supplyTarget = guards[0] ?? [...reachableSupply].sort(byThreat)[0]
         if (supplyTarget) {
             const starved = supplyTarget.g.hand.length <= 2
             const plan = planOf(supplyTarget.index)

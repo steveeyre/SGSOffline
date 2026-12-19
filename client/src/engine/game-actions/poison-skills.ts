@@ -18,6 +18,7 @@ import { BasicCardName, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { loseHp } from './damage'
+import { registerCardStateSyncHook } from './card-state-sync-hooks'
 
 /** 获得 n 枚“毒”标记 */
 export function addPoisonMark(
@@ -95,3 +96,5 @@ export function syncPoisonCardLoss(state: GameState): void {
         if (faceUpLost > 0) addPoisonMark(state, g, faceUpLost, '毒·正面失去')
     })
 }
+
+registerCardStateSyncHook(syncPoisonCardLoss)

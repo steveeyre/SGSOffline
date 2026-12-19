@@ -162,7 +162,6 @@
 | 等力 | gaolan_dengli | ✓ | ✓ |
 | 峻攻 | gaolan_jungong | ✓ | ✓ |
 | 陷阵 | gaoshun_xianzhen | ✓ | ✓ |
-| 怀异 | gongsunyuan_huaiyi | ✓ | ✓ |
 | 怀异 | gongsunyuan_jie_huaiyi | ✓ | ✓ |
 | 保京 | gongsunzan_mou_baojing | ✓ | ✓ |
 | 卸尾 | guanhai_xiewan | ✓ | ✓ |
@@ -299,7 +298,7 @@
 | 契心 | liujinliupei_qixin | ✓ | ✓ |
 | 相赴 | liulanzhi_xiangfu | ✓ | ✓ |
 | 一心 | liulanzhi_yixin | ✓ | ✓ |
-| 问计 | liuqi_wenji | ✓ | ✓ |
+| 问计 | liuqi_sp_wenji | ✓ | ✓ |
 | 放权 | liushan_jie_fangquan | ✓ | ✓ |
 | 享乐 | liushan_jie_xiangle | ✓ | ✓ |
 | 密诏 | liuxie_mizhao | ✓ | ✓ |
@@ -818,7 +817,7 @@
 | 结营 | liubei_shen_jieying | missing-id |
 | 龙怒 | liubei_shen_longnu | missing-id |
 | 虚尊 | liubian_xuzun | missing-id |
-| 屯江 | liuqi_tunjiang | missing-id |
+| 屯江 | liuqi_sp_tunjiang | missing-id |
 | 图射 | liuyan_tushe | missing-id |
 | 奋音 | liuzan_fenyin | missing-id |
 | 斗阵 | liyixiejing_douzhen | missing-id |

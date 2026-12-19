@@ -220,6 +220,12 @@ export function setupPairPlay(state: GameState): void {
         return general
     })
 
+    // 4 号位获得限定技【飞扬】（准备阶段弃两张手牌弃置判定区一张牌）
+    if (state.generals[3]) {
+        state.generals[3].acquiredSkills.push('huanle_feiyang')
+        addLog(state, `【${getGeneralById(state.generals[3].generalId)?.name ?? state.generals[3].generalId}】获得限定技【飞扬】`)
+    }
+
     const deck = createDeck165('tongshuai161', state.weaponEnhance === true)
     state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }
     state.deck = shuffleDeck(deck)
@@ -239,11 +245,12 @@ export function setupPairPlay(state: GameState): void {
         }
     }
 
-    // 1 号位先手，初始手牌比其他人少 1 张
+    // 1 号位先手，初始手牌比基准少 1 张；4 号位初始手牌比基准多 1 张（基准 4 张）
     state.generals.forEach((general, i) => {
-        general.hand = drawCards(state, i === 0 ? 3 : 4)
+        general.hand = drawCards(state, i === 0 ? 3 : i === 3 ? 5 : 4)
     })
     if (state.generals[0]) addLog(state, '【1 号位】初始手牌 -1')
+    if (state.generals[3]) addLog(state, '【4 号位】初始手牌 +1')
 
     // 巨贾（糜竺）：游戏开始时多摸 X 张牌（X 为体力上限）
     for (const general of state.generals) {

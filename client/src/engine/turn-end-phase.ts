@@ -39,6 +39,8 @@ import { maybeMifangHuoeEnd } from './game-actions/mifang-skills'
 import { maybeBianyueWuxieEnd } from './game-actions/bianyue-skills'
 import { maybeChengbian } from './game-actions/liubei-sp-trigger'
 import { maybeAskZhoufeiKongshengEnd } from './game-actions/zhoufei-kongsheng'
+import { maybeLiuqiTunjiangEnd } from './game-actions/liuqi-skills'
+import { maybeXushiFuzhuEnd } from './game-actions/brawl-phase-skills'
 
 export interface TurnEndPhaseDeps {
     maybePingjian: (state: GameState, ...args: any[]) => any
@@ -123,7 +125,8 @@ import { maybeYangciJiandzhiEnd, maybeYangbiaoYichiEnd } from './game-actions/wa
 import { maybeXunshuangQingliAll } from './game-actions/zu-xun-lu-skills'
 import { maybePhaseEndBatchSkills } from './game-actions/zu-zhuge-misc-skills'
 import { maybeLechenPoruiEnd } from './game-actions/lechen-zhanghu-skills'
-import { maybeXuwenMohuaTurnEnd, maybeWenpinSpJintangTurnEnd } from './game-actions/brawl-batch42-skills'
+import { maybeXuwenMohuaTurnEnd, maybeWenpinSpJintangTurnEnd } from './game-actions/brawl-phase-skills'
+import { maybeDongheFuxuTurnEnd } from './game-actions/brawl-hand-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
@@ -981,6 +984,10 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     maybeBianyueWuxieEnd(state, general)
     // 乘变（SP刘备）：结束阶段同样可以摸一张、延时拼点并视为使用【决斗】
     maybeChengbian(state, general)
+    // 屯江（刘琦）：结束阶段，若本回合未造成过伤害，可摸X张牌（全场势力数）
+    maybeLiuqiTunjiangEnd(state, general)
+    // 伏诛（徐氏）：一名男性角色的结束阶段，牌堆数不大于体力十倍时依次使用牌堆中的【杀】
+    maybeXushiFuzhuEnd(state, general)
     // 佯北（曹仁）：结束阶段可翻面并摸三张牌
     maybeCaorenBangbeiEnd(state, general)
     // 火厄（糜芳）：结束阶段视为对至多四名角色使用【火攻】
@@ -1079,6 +1086,9 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
 
     // 奋威（SP甘宁）：结束阶段，使用 X 张本回合置入弃牌堆的【杀】（X 为奇袭可发动次数）
     if (general.alive) maybeFenweiEnd(state, general)
+
+    // 抚恤（董和）：一名角色的回合结束时，若其未于摸牌阶段外获得牌
+    if (general.alive) maybeDongheFuxuTurnEnd(state, general)
 }
 
 function isHandMinOverall(state: GameState, general: GeneralInstance): boolean {

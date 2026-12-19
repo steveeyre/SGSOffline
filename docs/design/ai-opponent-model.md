@@ -330,6 +330,8 @@ threat = round((damage × 10 + 手牌数 × 1.5
 
 `incomingDamage` 是所有敌人 `damage` 之和；`local-ai` 用它决定是否提前穿防具、留桃、放弃进攻。
 
+`predictEnemyTurn` 以己方主帅为目标；判断己方边锋是否在下次行动前必死时另用 `doomedFlankInfo`（`ai-forecast.ts`）：按目标下次行动前的出手敌人聚合【杀】与下回合摸牌期望，目标明牌里的【闪】只统一扣一次，体力加己方已知【桃】/目标【酒】不足以承受时判为必死，供统率三军收边锋决策使用（见 [ai-play-scoring.md](ai-play-scoring.md) §5.1）。
+
 ## 10. 已知限制
 
 - 权重是启发式，不是统计拟合；它改善方向，不保证每局都更准。

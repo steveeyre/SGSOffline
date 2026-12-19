@@ -648,14 +648,14 @@ export const SKILL_SCORE: Record<string, number> = {
     // 14：两牌差 / 一刀 / 真多刀（决斗、无距离杀、换装备、拼点强拆）
     lusu_mou_yinglue: 14, lusu_mou_mengshi: 14, kuailiang_shenshi: 14, chenlin_songci: 14,
     lukai_xuanzhu: 14, lvmeng_mou_keji: 14, ganning_shen_poxi: 14, wangyun_zu_jiexuan: 14,
-    gongsunyuan_huaiyi: 14, gongsunyuan_jie_huaiyi: 14, zhurong_sp_manhou: 14, guanyu_jie_yijue: 14, zhaoyan_tongxie: 14,
+    gongsunyuan_jie_huaiyi: 14, zhurong_sp_manhou: 14, guanyu_jie_yijue: 14, zhaoyan_tongxie: 14,
     sunchen_shi_nigu: 14, zhurong_mou_renche: 14, chentai_zu_fenjian: 14, guanyinping_huxiao: 14,
     zhangfei_tishen: 14, taishici_tianyi: 14, jiangwei_mou_ranji: 14, duyu_sanchen: 14,
     wenyang_zhuifeng: 14, liuchen_zhanjue: 14, zhurong_changbiao: 14, menghuo_sp_manwang: 14,
     daqiao_mou_guose: 14, zhanghe_xing_zhilue: 14, caomao_juetao: 14, caoren_mou_jushou: 14,
     // 第三十批（乱斗池新增六将）：按本表口径给分，锁定技也要给（不报价但始终生效）
-    tianfeng_guijie: 10, yujin_sp_tansheng: 10, liuqi_tunjiang: 10,
-    tianfeng_gangjian: 12, caozhen_zhendi: 12, liuqi_wenji: 12, wuyi_benxi: 12,
+    tianfeng_guijie: 10, yujin_sp_tansheng: 10, liuqi_sp_tunjiang: 10,
+    tianfeng_gangjian: 12, caozhen_zhendi: 12, liuqi_sp_wenji: 12, wuyi_benxi: 12,
     weiyan_shi_yinzhan: 14, caozhen_mingfa: 14,
     weiyan_shi_zhuangshi: 16, weiyan_shi_guli: 16, wuyi_shibian: 16,
     // 董昭：妙略发【瞒天过海】并可在受伤后补牌 / 按牌名取牌，迎驾给一个额外回合
@@ -938,6 +938,14 @@ export const SKILL_SCORE: Record<string, number> = {
     liubiao_zishou: 14,
     // 宗室：防止本回合自己造成的伤害，换判定/弃牌阶段改重铸——收益低，主要是防御姿态
     liubiao_zongshi: 6,
+    // 抑挫（仓慈）：令手牌超过自己的角色弃两张或夺其一张，每回合一次的手牌控制
+    cangci_yicuo: 14,
+    // 清约（仓慈）：受伤时摸一弃二防止伤害，条件防御
+    cangci_qingyue: 12,
+    // 抑盈（董和）：锁定的高额获牌惩罚（用牌税或手牌调到上限）
+    donghe_yiying: 16,
+    // 抚恤（董和）：回合结束未额外获牌则双方各摸二，并可再交一张
+    donghe_fuxu: 12,
 }
 
 /** 未登记技能的中性分：选将时不能让它与「有差异评分的技能」同权 */

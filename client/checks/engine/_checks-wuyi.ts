@@ -26,7 +26,7 @@ const setup = (seed: number) => {
 {
     const def = getGeneralById('wuyi')!
     check('吴懿：体力上限4、势力蜀', def?.maxHp === 4 && def?.kingdom === 'shu', `${def?.maxHp}/${def?.kingdom}`)
-    check('吴懿：两个技能为奔袭/识变', def?.skills.map(s => s.id).join(',') === 'wuyi_benxi,wuyi_shibian',
+    check('吴懿：两个技能为奔袭/识变', def?.skills.map(s => s.id).join(',') === ['wuyi_benxi', 'wuyi_shibian'].join(','),
         def?.skills.map(s => s.id))
     check('吴懿在乱斗池', BRAWL_POOL_IDS.includes('wuyi'))
 }

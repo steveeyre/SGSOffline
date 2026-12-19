@@ -150,11 +150,11 @@ function skillCheckEntry(general: SkillHolder): SkillCheckCache {
  * 因此调用方写 `guanyu_wusheng` 也能匹配界关羽的 `guanyu_jie_wusheng`。
  */
 export function generalHasSkill(general: SkillHolder, skillId: string): boolean {
-    // 屯江（刘琦）：手牌里有「问计」牌时，视为拥有那张牌的来源角色的技能。
+    // 屯江（SP刘琦）：手牌里有「问计」牌时，视为拥有那张牌的来源角色的技能。
     // 结果依赖手牌内容，而下面两层缓存只按「武将 id + 三个技能数组」建 key，所以必须走在缓存前面。
     // 但它是全池唯一的「看手牌」技能：先用一次身份判断挡掉所有人，避免为此白查武将定义与手牌
     // （剖面里这条前置判断每个查询都要付一次 `getGeneralById` + 手牌遍历，是 9.5% 自耗时的组成部分）。
-    if (general.generalId === 'liuqi' || (general.acquiredSkills ?? []).includes('liuqi_tunjiang')) {
+    if (general.generalId === 'liuqi_sp' || (general.acquiredSkills ?? []).includes('liuqi_sp_tunjiang')) {
         if (tunjiangGrants(general, getGeneralById(general.generalId), skillId)) return true
     }
     const entry = skillCheckEntry(general)
@@ -178,7 +178,7 @@ export function generalHasSkill(general: SkillHolder, skillId: string): boolean 
 }
 
 /**
- * 屯江（刘琦）：手牌里的「问计」牌各自记着来源角色，视为拥有其技能。
+ * 屯江（SP刘琦）：手牌里的「问计」牌各自记着来源角色，视为拥有其技能。
  *
  * 直接读定义、不回调 `generalHasSkill`：那条路会递归回本函数。
  */
@@ -187,11 +187,11 @@ function tunjiangGrants(
     def: ReturnType<typeof getGeneralById>,
     skillId: string,
 ): boolean {
-    if (skillId === 'liuqi_tunjiang') return false
-    const hasTunjiang = general.generalId === 'liuqi'
-        || (general.acquiredSkills ?? []).includes('liuqi_tunjiang')
+    if (skillId === 'liuqi_sp_tunjiang') return false
+    const hasTunjiang = general.generalId === 'liuqi_sp'
+        || (general.acquiredSkills ?? []).includes('liuqi_sp_tunjiang')
     if (!hasTunjiang) return false
-    if (!def || !(def.skills ?? []).some((s) => s.id === 'liuqi_tunjiang')) return false
+    if (!def || !(def.skills ?? []).some((s) => s.id === 'liuqi_sp_tunjiang')) return false
     const hand = (general as { hand?: Array<{ wenjiSourceGeneralId?: string }> }).hand ?? []
     for (const card of hand) {
         const srcId = card.wenjiSourceGeneralId

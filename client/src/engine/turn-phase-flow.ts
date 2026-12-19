@@ -471,12 +471,19 @@ export function drawForTurn(state: GameState, general: GeneralInstance, count: n
         const abolished = state.generals.reduce((n, g) => n + ((g.abolishedSlots ?? []) as unknown[]).length, 0)
         count += Math.min(5, abolished)
     }
+    // 绮胄②（势贺齐）：摸牌阶段额外摸两张牌且标记为“应机”牌
+    const heqiQizhouExtra = hasSkillById(general, 'heqi_shi_qizhou') ? 2 : 0
+    if (heqiQizhouExtra > 0) count += heqiQizhouExtra
     // 怀兵（SP刘封）：「改为」红色牌数量，所以在所有加值结算完之后覆盖
     if (general.huaibingCount !== undefined) count = Math.max(0, general.huaibingCount)
     // 藏心①（陆郁生）：摸牌阶段改为摸牌堆底三张中的红桃数
     if (hasSkillById(general, 'luyusheng_cangxin')) count = cangxinDrawCount(state, general)
     if (!hasSkillById(general, 'xuyou_cunmu') || state.deck.length === 0) {
         const drawn = drawCards(state, count)
+        if (heqiQizhouExtra > 0) {
+            for (const c of drawn.slice(Math.max(0, drawn.length - heqiQizhouExtra))) c.yingji = true
+            addLog(state, `【${getGeneralName(general)}】【绮胄】额外摸${heqiQizhouExtra}张牌并标记为“应机”牌`)
+        }
         noteDeckDraws(state, drawn.slice(0, 2), { base: true })
         // 契心②（刘衿刘佩）：一次性摸两张牌后可使用一张基本牌
         maybeLiujinQixinOnDraw(state, general, drawn.length)
@@ -485,6 +492,10 @@ export function drawForTurn(state: GameState, general: GeneralInstance, count: n
     const drawn: Card[] = []
     for (let i = 0; i < count && state.deck.length > 0; i++) {
         drawn.push(state.deck.pop()!)
+    }
+    if (heqiQizhouExtra > 0) {
+        for (const c of drawn.slice(Math.max(0, drawn.length - heqiQizhouExtra))) c.yingji = true
+        addLog(state, `【${getGeneralName(general)}】【绮胄】额外摸${heqiQizhouExtra}张牌并标记为“应机”牌`)
     }
     noteDeckDraws(state, drawn)
     noteDeckDraws(state, drawn.slice(0, 2), { base: true })

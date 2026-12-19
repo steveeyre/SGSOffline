@@ -29,6 +29,8 @@ export interface TrickEffectExtra {
     zhanjueUserIndex?: number
     killTargetIndex?: number
     targetIndices?: number[]
+    /** 此牌不能被响应（随延迟锦囊效果带到决斗等后续结算） */
+    unavoidable?: boolean
 }
 
 /** 延迟锦囊效果定义 */
@@ -56,7 +58,10 @@ export function pushNegateCheck(
     /** 此牌不能被响应（如【作威】）：无懈可击同样不能打出，直接不开窗口 */
     unavoidable?: boolean,
 ): boolean {
-    if (unavoidable) return false
+    if (unavoidable) {
+        if (deferredEffect) deferredEffect.extra = { ...(deferredEffect.extra ?? {}), unavoidable: true }
+        return false
+    }
     const hasNegate = anyoneHasNegate(state)
 
     // 伏骑（麹义）：与你距离为1的其他角色不能打出【无懈可击】响应此牌

@@ -15,7 +15,7 @@ import { keepValue } from './ai-keep-context'
 import { chainSplashValue } from './ai-forecast'
 import { damageSeverity, effectiveDamage } from './ai-damage'
 import { rememberDeckTop } from './ai-memory'
-import { EQUIP_SLOTS, firstFilledSlot, firstHandEquipCard, otherAliveIndex, pickHarvestCard, pickSlash, pickYijiReceiverByNeed, rankEnemies } from './ai-respond-helpers'
+import { EQUIP_SLOTS, evaluateBorrowAlly, firstFilledSlot, firstHandEquipCard, otherAliveIndex, pickAllyStealCard, pickHarvestCard, pickSlash, pickYijiReceiverByNeed, rankEnemies } from './ai-respond-helpers'
 import { respondChooseTarget, respondSkillPickCard } from './ai-respond-targets'
 import { stealSlotOf } from './ai-sim'
 import { lossBenefit } from './ai-synergy'
@@ -528,6 +528,14 @@ export function respondSkillInteractions(
                 const bkVictim = state.generals[bkVictimIndex]
                 const bkSelf = state.generals[targetIndex]
                 if (bkVictim && bkSelf && !getAttackRange(bkSelf, bkVictim, state.generals).inRange) break
+                // 借刀找的是队友：武器交给使用者更有价值时，队友应放弃出杀交出武器，
+                // 而不是手里有杀就无条件砍敌方（题23：B 的诸葛连弩交给有三张杀的 A）。
+                if (pending.type === ResponseType.BORROW_SWORD_RESPONSE
+                    && typeof ctx.userIndex === 'number' && bkVictim && bkSelf) {
+                    const bkUser = state.generals[ctx.userIndex]
+                    if (bkUser && !isEnemy(state, bkUser, playerId)
+                        && evaluateBorrowAlly(state, targetIndex, ctx.userIndex, bkVictimIndex).refuse) break
+                }
             }
             // 挑衅类询问：canSlash 为 false 时（目标够不到挑衅者）手里有【杀】也不能交，
             // 引擎会判「你不在其攻击范围内」（seed 3516 连拒 2 次）。这种情况只能令对方弃牌。
@@ -647,6 +655,16 @@ export function respondSkillInteractions(
                         const slot = stealableEquipSlots(victim)[0]
                         if (slot) {
                             payload.action = slot
+                            break
+                        }
+                    }
+                    // 顺手牵羊拿队友关键群体锦囊：同阵营手牌可见，精确指定那张牌，
+                    // 避免引擎随机拿成队友的桃/闪
+                    if (ctx.trickType === 'steal' && victim.hand.length > 0) {
+                        const transfer = pickAllyStealCard(state, playerId, targetIndex, ctx.targetIndex ?? -1)
+                        if (transfer) {
+                            payload.action = 'hand'
+                            payload.cardId = transfer.card.id
                             break
                         }
                     }

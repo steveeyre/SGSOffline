@@ -23,19 +23,19 @@ export const PROBE_SEAT = 'auto'
 /** 探针覆盖到的乱斗池武将（顺序无关，检查按集合比对） */
 export const PROBED_GENERALS: readonly string[] = [
     'baoxin', 'bianyue', 'bulianshi_jie', 'buzhi',
-    'caifuren_jie', 'caimao', 'caiwenji_jie', 'caiwenji_sp',
+    'caifuren_jie', 'caimao', 'caiwenji_jie', 'caiwenji_sp', 'cangci',
     'caoang', 'caocao_jie', 'caochong_jie', 'caochong_sp', 'caochun',
     'caomao', 'caomao_sp', 'caopi_jie', 'caoren',
     'caoren_mou', 'caoren_sp', 'caorui', 'caoshuang',
     'caoshuang_mou', 'caoxing', 'caoxiu_jie', 'caoying',
     'caozhang', 'caozhi_jie', 'cenhun', 'chendeng',
-    'chengji', 'chengong_jie', 'chengong_sp', 'chengpu_jie',
+    'chengji', 'chengong_jie', 'chengong_sp', 'chengpu_jie', 'chengpu_shi',
     'chengui', 'chengyu', 'chenlin', 'chenqun',
     'chenqun_shi', 'chenqun_sp', 'chenqun_zu', 'chentai_zu',
     'chunyuqiong_mou', 'cuiyan', 'daqiao_mou', 'dengai',
     'dengai_shan', 'dengzhi', 'dianwei_jie', 'diaochan_jie',
     'diaochan_sp', 'dingfeng_jie', 'dingfeng_xing', 'dongbai',
-    'dongcheng', 'dongyun', 'dongzhuo', 'dongzhuo_xing',
+    'dongcheng', 'donghe', 'dongyun', 'dongzhuo', 'dongzhuo_xing',
     'duyu', 'fazheng_jie', 'feishi', 'feiyi',
     'fuhuanghou_jie', 'fuhuanghou_sp', 'fuwan_jie', 'ganning_jie',
     'ganning_shen', 'ganning_sp', 'gaoding', 'gaolan',
@@ -43,7 +43,7 @@ export const PROBED_GENERALS: readonly string[] = [
     'guanhai', 'guanping_jie', 'guanping_sp', 'guanqiujian', 'guanyinping',
     'guanyu_jie', 'guanyu_mou', 'guanyu_sp', 'guohuai_jie',
     'guojia_jie', 'guojia_mou', 'guotu_jie', 'guozhao_shan',
-    'guyong_jie', 'handang_jie', 'hanhaoshihuan', 'haozhao',
+    'guyong_jie', 'handang_jie', 'hanhaoshihuan', 'haozhao', 'heqi_shi',
     'hetaihou', 'huaman', 'huangfusong', 'huanggai_jie',
     'huangquan', 'huangquan_mou', 'huangyueying_jie', 'huangzhong_jie',
     'huangzhong_shan', 'huanjie', 'huanjie_shi', 'huatuo_jie',
@@ -120,15 +120,15 @@ export const PROBED_GENERALS: readonly string[] = [
     'zhuji', 'zhujun', 'zhujun_shan', 'zhuran_jie',
     'zhuran_mou', 'zhurong_jie', 'zhurong_mou', 'zhurong_sp',
     'zhuzhi_jie', 'zumao', 'zuoci_jie',
-    'caozhen', 'yujin_sp', 'liuqi', 'weiyan_shi', 'wuyi', 'dongzhao', 'guanlu', 'dengai_sp', 'liuyao', 'ruanji',
+    'caozhen', 'yujin_sp', 'liuqi_sp', 'weiyan_shi', 'wuyi', 'dongzhao', 'guanlu', 'dengai_sp', 'liuyao', 'ruanji',
     'wangmingshan_zu', 'wangchang_zu', 'yangci_zu', 'yangbiao_zu', 'xunshuang_zu', 'xuncan_zu', 'lutan_zu',
     'zhugedan_zu', 'zhugezhan_zu', 'zhugeguo_zu', 'weiguan', 'zhugejin_mou', 'huangzu', 'lvdai', 'gongsunzan_sp', 'zhugeshan',
     'zaozhi', 'xufuren', 'majun', 'huoyi', 'huojun', 'liaohua', 'lechen', 'zhanghu', 'ganfuren', 'taishici_sp', 'dingfuren', 'chendeng_sp', 'hulie', 'xuwen', 'wenpin_sp',
-    'pangtong_shen', 'yuejiu',
+    'pangtong_shen', 'yuejiu', 'liuqi', 'xushi', 'zhangbu', 'zhuzhi_sp',
 ]
 
 /** 池内主动技（type === active）总数：给老武将加一个主动技就会变，逼着重跑探针 */
-export const POOL_ACTIVE_SKILLS = 233
+export const POOL_ACTIVE_SKILLS = 235
 
 /**
  * 探针实测报出的「主动技零触发」技能 id（原样记录，分诊表不得多也不得少）。

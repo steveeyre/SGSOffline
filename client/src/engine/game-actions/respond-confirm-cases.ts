@@ -440,6 +440,28 @@ export function confirmCaseDoudizhuFeiyang({
     return;
 }
 
+export function confirmCaseHuanleFeiyang({
+    state, targetGeneral, pending, data, ctx, action, name,
+}: ConfirmCaseArgs): { error: string } | void {
+    if (targetGeneral.hand.length < 2) {
+        addLog(state, `【${name}】【飞扬】：手牌不足，无法发动`);
+        continueFromPrepPhase(state);
+        return;
+    }
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: state.generals.indexOf(targetGeneral),
+        context: {
+            skillId: "huanle_feiyang",
+            skillName: "飞扬",
+            description: "弃置两张手牌，然后弃置自己判定区内的一张牌",
+            count: 2,
+            mode: "discard"
+        }
+    });
+    return;
+}
+
 export function confirmCaseXunyuJieming({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
@@ -801,9 +823,9 @@ export function confirmCaseZhoufeiKongsheng({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
     // 箜声（界周妃）：将「当前回合角色」的任意张牌（手牌 + 装备区）扣置于其武将牌上
-    const holderIdx = (ctx.kongshengHolderIndex as number | undefined) ?? indexOfGeneral(state, targetGeneral)
+    const holderIdx = (ctx.zhoufei_kongsheng_holderIndex as number | undefined) ?? indexOfGeneral(state, targetGeneral)
     const holder = state.generals[holderIdx]
-    const resume = (ctx.kongshengResume as string | undefined) ?? 'prep'
+    const resume = (ctx.zhoufei_kongsheng_resume as string | undefined) ?? 'prep'
     const candIds = holder ? kongshengCandidateIds(holder) : []
     if (!holder || candIds.length === 0) {
         addLog(state, `【${name}】【箜声】${holder ? `【${getGeneralName(holder)}】没有可扣置的牌` : '没有当前回合角色'}`)
@@ -813,7 +835,7 @@ export function confirmCaseZhoufeiKongsheng({
     askPickCard(state, targetGeneral, 'zhoufei_kongsheng', '箜声',
         `将【${getGeneralName(holder)}】的任意张牌扣置于其武将牌上，本回合结束阶段你可以使用其中一张，然后其获得其余的牌`,
         { count: candIds.length, mode: 'kongsheng', candidateCardIds: candIds,
-            extra: { kongshengPrep: resume === 'prep', kongshengResume: resume, kongshengHolderIndex: holderIdx, allowEquip: true } })
+            extra: { zhoufei_kongsheng_prep: resume === 'prep', zhoufei_kongsheng_resume: resume, zhoufei_kongsheng_holderIndex: holderIdx, allowEquip: true } })
     return;
 }
 

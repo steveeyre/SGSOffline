@@ -135,7 +135,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         const ctx = pendingCtx(pending)
         const selfIdx = state.generals.indexOf(general)
         const name = getGeneralName(general)
-        const skillId = (ctx.skillId as string | undefined) ?? 'gongsunyuan_huaiyi'
+        const skillId = (ctx.skillId as string | undefined) ?? 'gongsunyuan_jie_huaiyi'
         state.pendingResponseQueue.shift()
         const isRed = action === 'red'
         const toDiscard = general.hand.filter(c => {
@@ -968,8 +968,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         },
 
         // ── 镇骨（郝昭）：摸至或弃至
-        // ── 怀异（公孙渊 / 界公孙渊）：弃一种颜色的所有手牌，再各取至多 X 名角色一张牌
-        'gongsunyuan_huaiyi': huaiyiColorOption,
+        // ── 怀异（界公孙渊）：弃一种颜色的所有手牌，再各取至多 X 名角色一张牌
         'gongsunyuan_jie_huaiyi': huaiyiColorOption,
 
         // ── 贞烈（界王异）：获得其一张牌，或于本回合结束阶段发动一次“秘计”

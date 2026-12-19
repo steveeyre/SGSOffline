@@ -5,7 +5,7 @@
  */
 import { zhenyuReady } from './shared'
 import { isEnemy, lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWorth } from './deps'
-import { chainSplashValue, dodgeHoldValue, slashDamageAgainst, slashNature } from '../ai-forecast'
+import { chainSplashValue, dodgeHoldValue, doomedFlankInfo, slashDamageAgainst, slashNature } from '../ai-forecast'
 import { damageSeverity } from '../ai-damage'
 import { keepValue } from '../ai-keep-context'
 import { canWeijing, fendiDodgeLimit, holdsLastHandForAoe, pickDodge, pickGuijiePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
@@ -95,7 +95,7 @@ export function respondDodgeOrAoe(
     const hold = cardId && pending.type === ResponseType.DODGE
         ? dodgeHoldValue(state, playerId, targetIndex, ctx.attackerGeneralIndex ?? -1)
         : null
-    // 队友主动用属性杀点火藤甲连环：不闪，吃下伤害让铁索把同点数伤害传给敌人。
+    // 队友主动用属性杀触发铁索传导：不闪，吃下伤害让铁索把同点数伤害传给敌人（藤甲或健康队友均可）。
     if (pending.type === ResponseType.DODGE && cardId && !ctx.unavoidable) {
         const attackCard = ctx.attackCard
         const attackerIndex = ctx.attackerGeneralIndex ?? -1
@@ -103,7 +103,6 @@ export function respondDodgeOrAoe(
         const self = state.generals[targetIndex]
         const attackNature = attackCard ? slashNature(attackCard) : 'normal'
         if (attackCard && allyAttacker && self?.alive && self.chained
-            && self.equip.armor?.name === EquipmentCardName.VINE
             && attackerIndex !== targetIndex
             && !isEnemy(state, allyAttacker, playerId)
             && attackNature !== 'normal') {
@@ -123,6 +122,27 @@ export function respondDodgeOrAoe(
                 })
                 return
             }
+        }
+    }
+    // 统率三军：队友收掉必死己方边锋——不闪，吃下这一刀让队友拿击杀奖励（摸 2 张），
+    // 避免敌方收掉后摸牌。边锋必须已判定为下次行动前必死且这一刀足以打进濒死。
+    if (pending.type === ResponseType.DODGE && !ctx.unavoidable && ctx.attackCard) {
+        const attackerIndex = ctx.attackerGeneralIndex ?? -1
+        const self = state.generals[targetIndex]
+        const flank = doomedFlankInfo(state, playerId, targetIndex)
+        if (attacker && attacker.alive && attackerIndex >= 0 && attackerIndex !== targetIndex
+            && self?.alive && !isEnemy(state, attacker, playerId) && flank?.doomed
+            && slashDamageAgainst(state, attacker, self, ctx.attackCard) >= self.hp) {
+            traceMeta.flankSacrifice = true
+            traceCandidates.push({
+                key: `${pending.type}:card`, score: 35,
+                note: '队友收掉必死边锋，不闪',
+            })
+            traceCandidates.push({
+                key: declineKey, score: 92,
+                note: '让队友收掉必死边锋',
+            })
+            return
         }
     }
     traceMeta.dodgeAvailable = !!cardId

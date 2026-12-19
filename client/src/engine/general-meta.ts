@@ -106,7 +106,6 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     cenhun: ['core', 'damage'],
     guotu_jie: ['control', 'support'],
     xiahoushi: ['support', 'damage'],
-    gongsunyuan: ['control', 'damage'],
     gongsunyuan_jie: ['control', 'damage'],
     quancong: ['support', 'control'],
     // 乱斗版扩展（二）
@@ -359,7 +358,7 @@ const SYNERGY: Array<[string, string, number]> = [
     ['zhangliao', 'ganning', 4], ['zhangliao', 'zhanghe_jie', 4], ['ganning', 'zhanghe_jie', 4],
     ['zhangliao_jie', 'ganning_jie', 4], ['zhangliao_jie', 'zhanghe_jie', 4], ['ganning_jie', 'zhanghe_jie', 4],
     ['zhangliao_mou', 'ganning_jie', 4], ['zhangliao_mou', 'zhanghe_jie', 4],
-    ['ganning', 'wangping', 4], ['zhangliao', 'gongsunyuan', 4], ['ganning_jie', 'haozhao', 4],
+    ['ganning', 'wangping', 4], ['zhangliao', 'gongsunyuan_jie', 4], ['ganning_jie', 'haozhao', 4],
     // 组队：曹操奸雄回收伤害牌/AOE → 祝融巨象再拿、荀攸奇策转化
     ['caocao', 'zhurong_jie', 4], ['caocao_jie', 'zhurong_jie', 4],
     ['caocao', 'xunyou', 5], ['caocao_jie', 'xunyou', 5],

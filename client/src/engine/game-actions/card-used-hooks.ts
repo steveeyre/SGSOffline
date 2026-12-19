@@ -19,6 +19,29 @@ export function runCardUsedHooks(state: GameState, user: GeneralInstance, card: 
     for (const fn of hooks) fn(state, user, card)
 }
 
+/** 「一张牌被使用、目标已确定」的通知（在牌的结算开始之前触发） */
+export type CardDeclaredHook = (
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+) => void
+
+const declaredHooks: CardDeclaredHook[] = []
+
+export function registerCardDeclaredHook(fn: CardDeclaredHook): void {
+    if (!declaredHooks.includes(fn)) declaredHooks.push(fn)
+}
+
+export function runCardDeclaredHooks(
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targets: GeneralInstance[],
+): void {
+    for (const fn of declaredHooks) fn(state, user, card, targets)
+}
+
 /** 「一张基本牌被打出」的通知（打出入口只有 general/card，没有 state） */
 export type CardPlayedHook = (general: GeneralInstance, card: Card) => void
 

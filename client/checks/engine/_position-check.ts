@@ -12,8 +12,9 @@ import {
 } from '../../src/engine/position-score'
 import { GENERAL_TAGS, TAG_SLOT_WEIGHTS, TAG_SLOT_ORDER, TAG_SOURCE } from '../../src/engine/general-tags'
 import {
-    hasTags, landlordSlotOfSeat, pairSlotOfSeat, slotWeightSum, tagSlotScore, tagsOf, type TagSlot,
+    hasTags, landlordSlotOfSeat, pairSlotOfSeat, slotWeightSum, tagGeneralScore, tagSlotScore, tagsOf, type TagSlot,
 } from '../../src/engine/tag-score'
+import { LEGACY_GENERAL_SCORE_SCALE, legacyScoreGeneral, scoreGeneral } from '../../src/engine/ai-draft'
 import { check, finishChecks } from '../harness'
 
 function d(id: string) {
@@ -136,6 +137,21 @@ console.log('[抓将评分]')
     check('克制：对郭嘉时张辽分更高', score('zhangliao', [], ['guojia']) > score('zhangliao'))
     check('阵容完整：郭嘉在队时优先补边锋', score('zhangfei', ['guojia']) > score('liubei', ['guojia']))
     check('联动：郭嘉在队时张飞分更高', score('zhangfei', ['guojia']) > score('zhangfei'))
+    // 武将评分必须以 generals-tags.xlsx（统率六位置最高位置分）为准，不再用技能加权表拼分：
+    // 界许劭表口径 69.44（暖边先）、旧启发式 67；郭嘉表口径 46.76（暖主）、旧启发式 62。
+    check('武将评分 = 标签表统率六位置最高分',
+        scoreGeneral(d('xushao_jie')) === tagGeneralScore('xushao_jie')
+        && Math.abs(scoreGeneral(d('guojia')) - 46.76470588235294) < 0.01,
+        `${scoreGeneral(d('xushao_jie'))} / ${scoreGeneral(d('guojia'))}`)
+    // 旧启发式按技能条数累加，神司马懿 212 压过界许劭 67；表口径神司马懿 47.17 < 界许劭 69.44。
+    check('表口径压过旧技能堆分（神司马懿低于界许劭）',
+        scoreGeneral(d('simayi_shen')) < scoreGeneral(d('xushao_jie')),
+        `${scoreGeneral(d('simayi_shen')).toFixed(2)} vs ${scoreGeneral(d('xushao_jie')).toFixed(2)}`)
+    // 尚未补进 xlsx 的批次 / 池外武将仍可评分，但必须换算到同一口径，不能借旧口径数值压过表中强将。
+    check('未补表武将回退旧公式并对齐口径',
+        Math.abs(scoreGeneral(d('litong')) - legacyScoreGeneral(d('litong')) * LEGACY_GENERAL_SCORE_SCALE) < 1e-9
+        && scoreGeneral(d('litong')) < scoreGeneral(d('xushao_jie')),
+        `${scoreGeneral(d('litong')).toFixed(1)} (legacy ${legacyScoreGeneral(d('litong'))})`)
 }
 
 console.log('[标签表]')

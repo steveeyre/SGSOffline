@@ -438,6 +438,11 @@ export function handleConfirmDecline(
         continueTurnFromJudge(state, false, false, false);
         return;
     }
+    if (ctx.skillId === "huanle_feiyang") {
+        addLog(state, `【${getGeneralName(targetGeneral)}】放弃发动【飞扬】`);
+        continueFromPrepPhase(state);
+        return;
+    }
     continueFromPrepPhase(state);
     return;
 }
@@ -1259,6 +1264,12 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
         }
         case 'duel': {
             if (target && target.alive) {
+                // 不能被响应（如问计）：目标不能打出【杀】响应【决斗】，直接结算伤害
+                if (effect.extra?.unavoidable) {
+                    addLog(state, `【${getGeneralName(user)}】的【决斗】不能被响应，【${getGeneralName(target)}】直接受到1点伤害`)
+                    dealDamage(state, user, target, 1, effect.extra?.duelCardId)
+                    break
+                }
                 // 伏骑（麹义）：距离为1的目标不能打出【杀】响应，直接结算伤害
                 if (fuqiBlocksResponse(state, effect.userIndex, effect.targetIndex)) {
                     addLog(state, `【${getGeneralName(user)}】发动【伏骑】，【${getGeneralName(target)}】不能响应【决斗】`)

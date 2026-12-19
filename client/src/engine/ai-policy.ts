@@ -372,7 +372,8 @@ export function negateScore(e: NegateEvent): number {
     else if (e.allyLosingKeyCard) score = 75
     else if (e.mediumOnAlly) score = 70
     else if (e.enemyLowHandDraw) score = 40
-    else if (e.enemyGreedyValue) score = 30
+    // 无中生有摸两张：单无懈折扣后仍应越过门槛并避开阈值附近的推演改判（90-25=65；考题26）。
+    else if (e.enemyGreedyValue) score = 90
     else if (e.aoeNonLethal) score = 10
     if (score === 0) return 0
     if (e.myNegates >= 2) score += 10
@@ -467,6 +468,7 @@ export function presetPriority(key: string): number {
         huomo_slash: 'slash',
         lihuo: 'slash',
         slash_conduit: 'slash',
+        slash_ally: 'slash',
     }
     const name = alias[key] ?? key
     if (name.startsWith('skill:')) return BASE_SCORE.skill

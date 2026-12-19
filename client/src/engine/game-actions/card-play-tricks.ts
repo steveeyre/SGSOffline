@@ -37,7 +37,6 @@ import './auto-execute'
 import { handleUseCardImpl, initCardUse } from './card-use'
 import { maybeCangzhuoNullify, maybeKuangbiUse, maybeMingjieExtraTarget, maybeQinlangSpHaochong, maybeSunjianShanJuelie, maybeZhujunShanFendi, maybeZhujunCuipo } from './wangyun-zu-skills'
 import { maybeChendengZhouxuanOnCard, maybeDaqiaoMouLiuli, maybeWenpinShouyu } from './huanjie-skills'
-import { xiangzhenNamanImmune } from './huaman-skills'
 import { maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui } from './liujinliupei-skills'
 import { applyPindiChain, maybeCaoyingLingrenUse, noteYanyuSlashLost } from './caoying-skills'
 import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingEjian, maybeZhangliaoXingWeifeng, sweepXujingEjianLoss, noteShichouSlash } from './zhanghe-xing-skills'
@@ -77,7 +76,7 @@ import {
     maybeCongjian, triggerChongzhen, triggerFenji, triggerJianying,
     triggerLiangyin,
 } from './skill-core'
-import { fuyinVoidsCard, kongchengBlocksTarget } from '../target-predicates'
+import { fuyinVoidsCard, kongchengBlocksTarget, xiangzhenNamanImmune } from '../target-predicates'
 import { maybeWuyiShibianExtraTrick } from './wuyi-skills'
 import { maybeLechenEmpowerExtraTrick } from './lechen-zhanghu-skills'
 import { noteDongzhaoYingjiaTrick } from './dongzhao-skills'
@@ -581,6 +580,7 @@ export function handleTrickCard(
                         trickCardName: card.name,
                         trickTargetName: getGeneralName(others[i]),
                         quyi_fuqi_noRespond: fuqiBlocksResponse(state, gIdx, tIdx) || undefined,
+                        unavoidable: card.unavoidable === true || undefined,
                     },
                 })
             }
@@ -745,6 +745,7 @@ export function handleEquipCard(
     }
 
     general.equip[slot] = card
+    if (slot === EquipSlot.WEAPON) general.weaponEquipTurn = state.turnSerial ?? 0
     addLog(state, `【${getGeneralName(general)}】装备了${cardFullName(card)}`)
     triggerCongshi(state, general)
 }

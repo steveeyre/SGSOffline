@@ -83,7 +83,7 @@ import {
 } from './ai-sim'
 import type { AiTraceSnapshot, CollectedPlayOption, PlayAction } from './ai-sim'
 import { playTail } from './local-ai-play-tail'
-import { playCandidates, type SelfFireConduitPlan, type VineConduitPlan } from './local-ai-play-candidates'
+import { playCandidates, type AllyConduitPlan, type SelfFireConduitPlan } from './local-ai-play-candidates'
 import { borrowSwordPairOk, ENGINE_TARGET_TRICKS, cardUseInfo, quoteVirtualUse, skillUseInfo, slashQuota, usableCardIds, zhichiImmuneNow } from './legal-actions'
 import { generalHasSkillMaybe as knowsSkill, skillBlockedReason, skillKingdomAllowed } from './skill-state'
 import { pendingCtx, type PendingContext } from './pending-context'
@@ -110,6 +110,7 @@ import {
     fendiDodgeLimit,
     pickSlash,
     pickYijiReceiverByNeed,    pickYiliePair,
+    pickAllyStealCard,
     pickZhenshanPartner,
     planPeachSave,
     rankEnemies,
@@ -511,11 +512,26 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 return lethalLine(simulated, playerId, index, { wineReady, canSlash: canAttack }).lethal
             })
         })
-    const cycleFirst = drawTwoReady && !killWindow && !removalOpensKill
+    // 敌方明牌握着【无懈可击】且手里有能先打出的拆/顺时，先用低价值锦囊逼无懈，
+    // 别让【无中生有】抢在前面被直接抵消（考题26）。
+    const foeKnownNegate = enemies.some(({ index }) =>
+        (guessByIndex.get(index)?.known ?? []).some((c) => c.name === TrickCardName.NEGATE))
+    const hasBaitTrick = foeKnownNegate && hand.some((c) => {
+        if (c.name !== TrickCardName.STEAL && c.name !== TrickCardName.DISMANTLE) return false
+        const info = cardUseInfo(state, playerId, c.id)
+        if (!info.usable) return false
+        return enemies.some(({ index, g }) => hasCard(g) && !blockedByWeimu(g, c)
+            && info.targets.includes(index)
+            && (c.name === TrickCardName.DISMANTLE || knowsSkill(active, 'huangyueying_qicai')
+                || distanceTo(state, active, g) <= 1))
+    })
+    const cycleFirst = drawTwoReady && !killWindow && !removalOpensKill && !hasBaitTrick
+    // 已知敌方有无懈且手里有诱饵锦囊时，过牌让位给诱饵：先拿诱饵换掉无懈，再打无中生有。
+    const drawTwoBaitDefer = hasBaitTrick ? 25 : 0
     // 无谋会把普通锦囊强制当【杀】；此处若仍按【无中生有】报价，闭包会指定自己并被引擎拒绝。
     // 该牌已由杀转化分支按敌方目标报价，不重复保留一条必然非法的 draw_two。
     if (drawTwo && drawTwoReady && !knowsSkill(active, 'lvbu_shen_wumou')) {
-        offer('draw_two', BASE_SCORE.draw_two + (cycleFirst ? KILL_WINDOW_BOOST : 0),
+        offer('draw_two', BASE_SCORE.draw_two + (cycleFirst ? KILL_WINDOW_BOOST : 0) - drawTwoBaitDefer,
             ['value'], () => use(drawTwo, [self]), undefined,
             { kind: 'card', cardId: drawTwo.id, targetIndices: [self] })
     }
@@ -582,7 +598,21 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 && !(avoidKillIndex !== undefined
                     && enemies.some(({ index, g }) => index === avoidKillIndex && g.alive
                         && g.hp <= selfFireDamage && (g.chained || chainFoes.some((f) => f.index === index))))
-            if (selfChainedAfter && chainTargets.length > 0
+            // 目标展示牌已知且手里有同花色牌时，直接火攻本身就是必中；若连环计划只多杀这一个
+            // 残血目标，自绑+火攻自己要额外付铁索和自己 1 点体力，不如直接火攻目标（考题25）。
+            // 直接火攻无法必中（如考题12）时仍走铁索传导兜底。
+            const myFireSuits = new Set(hand.filter((c) => c.id !== fireAttackCard.id).map((c) => c.suit))
+            const directGuaranteedLethal = (entry: { index: number; g: GeneralView }) =>
+                hand.length >= 3 && entry.g.hand.length > 0 && !blockedByWeimu(entry.g, fireAttackCard)
+                && fireTargets.includes(entry.index)
+                && [...knownSuits(state, entry.index)].some((suit) => myFireSuits.has(suit))
+            const lethalTargets = new Map<number, { index: number; g: GeneralView }>()
+            for (const entry of [...chainedFoesNow, ...chainFoes]) {
+                if (entry.g.alive && entry.g.hp <= selfFireDamage) lethalTargets.set(entry.index, entry)
+            }
+            const directFireCoversLethal = lethalTargets.size === 1
+                && [...lethalTargets.values()].every(directGuaranteedLethal)
+            if (!directFireCoversLethal && selfChainedAfter && chainTargets.length > 0
                 && netSplash > 0 && (chainedFoesNow.length > 0 || chainFoes.length > 0)) {
                 selfFireConduit = { chainTargets, netSplash, lethal }
             }
@@ -591,57 +621,77 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 手里有属性伤害且能连两人时，杀要等铁索结算完再出
     const wantsChainFirst = !!ironChain && hasElemental && unchainedFoes.length >= 2
     const selfFireChainReady = !!selfFireConduit && selfFireConduit.chainTargets.length > 0
-    // 藤甲队友作为铁索点火点：先把队友和已横置敌人连成同一连环，再火杀/雷杀队友。
-    // 火杀打藤甲 +1 伤害，传导给所有横置角色；对手的【闪】挡不住传导伤害。
+    // 队友作为铁索传导点火点：先把队友和残血敌人连成同一连环，再火杀/雷杀队友。
+    // 藤甲队友吃火伤 +1；白板队友也能作为传导点，因为对手的【闪】挡不住传导伤害。
+    // 白板队友只在该传导能直接击杀敌人时使用，避免无谓消耗队友体力。
     const conduitSlash = canAttack
         ? (hand.find((c) => c.name === BasicCardName.FIRE_SLASH)
             ?? hand.find((c) => c.name === BasicCardName.THUNDER_SLASH))
         : undefined
-    let vineConduit: VineConduitPlan | undefined
-    if (!wantsChainFirst && conduitSlash) {
+    let allyConduit: AllyConduitPlan | undefined
+    if (conduitSlash) {
         const nature = slashNature(conduitSlash)
         if (nature !== 'normal') {
-            const conduitSecondFoe = unchainedFoes.find(({ index }) => index !== avoidKillIndex)
             const conduitCandidates = otherAllies
                 .map((index) => ({ index, g: state.generals[index] }))
                 .filter(({ index, g }) => !!g?.alive
-                    && g.equip.armor?.name === EquipmentCardName.VINE
                     && index !== xianzhenBlocked
                     && !blockedByKongcheng(g)
                     && getAttackRange(active, g, state.generals).inRange)
                 .map(({ index, g }) => {
+                    const isVine = g.equip.armor?.name === EquipmentCardName.VINE
                     const damage = slashDamageAgainst(state, active, g, conduitSlash)
                     // 必须能伤到队友且队友吃得下这一下（不能把队友打进濒死）
                     if (damage <= 0 || g.hp <= damage) return undefined
                     const needChain = !g.chained
                     if (needChain && (!ironChain || blockedByWeimu(g, ironChain))) return undefined
                     const chainedFoes = enemies.filter(({ g: eg }) => eg.alive && eg.chained)
+                    const secondFoe = needChain
+                        ? unchainedFoes
+                            .filter(({ index: foeIndex }) => foeIndex !== index && foeIndex !== avoidKillIndex)
+                            .slice()
+                            .sort((a, b) =>
+                                damageSeverity(b.g, { state, source: active, amount: damage, nature })
+                                - damageSeverity(a.g, { state, source: active, amount: damage, nature })
+                                || a.index - b.index)[0]
+                        : undefined
                     const chainTargets = needChain
-                        ? [index, ...(conduitSecondFoe ? [conduitSecondFoe.index] : [])]
+                        ? [index, ...(secondFoe ? [secondFoe.index] : [])]
                         : []
                     if (chainedFoes.length === 0 && chainTargets.length < 2) return undefined
                     let splash = chainSplashValue(state, active, index, damage, nature)
-                    if (needChain && chainTargets.length === 2) {
-                        const extraFoe = state.generals[chainTargets[1]]
-                        if (extraFoe) {
-                            splash += damageSeverity(extraFoe, { state, source: active, amount: damage, nature })
-                        }
+                    if (needChain && secondFoe) {
+                        splash += damageSeverity(secondFoe.g, { state, source: active, amount: damage, nature })
                     }
+                    const lethalTargets = [
+                        ...chainedFoes,
+                        ...(needChain && secondFoe ? [secondFoe] : []),
+                    ].filter(({ index: foeIndex, g: foe }) => foe.alive && foe.hp <= damage
+                        && foeIndex !== avoidKillIndex)
+                    const lethal = lethalTargets.length > 0
+                    if (!isVine && !lethal) return undefined
                     const allyCost = damageSeverity(g, { state, source: active, amount: damage, nature })
                     if (splash <= allyCost) return undefined
+                    // 残血敌人在攻击范围外，只能靠传导击杀：优先绑健康队友，
+                    // 队友不会出【闪】而敌人回合外可能留【闪】（考题29）。
+                    const outOfRangeLethal = lethalTargets.some(({ g: foe }) =>
+                        !getAttackRange(active, foe, state.generals).inRange)
                     return {
                         allyIndex: index, slash: conduitSlash, damage,
                         nature: nature as 'fire' | 'thunder',
                         needChain, chainTargets, net: splash - allyCost,
+                        preferBeforeFoeChain: !isVine && lethal && outOfRangeLethal,
                     }
                 })
                 .filter((entry): entry is NonNullable<typeof entry> => !!entry)
-                .sort((a, b) => b.net - a.net || a.allyIndex - b.allyIndex)
+                .sort((a, b) => Number(b.preferBeforeFoeChain) - Number(a.preferBeforeFoeChain)
+                    || b.net - a.net || a.allyIndex - b.allyIndex)
             const pick = conduitCandidates[0]
             if (pick) {
-                vineConduit = {
+                allyConduit = {
                     allyIndex: pick.allyIndex, slash: pick.slash, damage: pick.damage,
                     nature: pick.nature, needChain: pick.needChain, chainTargets: pick.chainTargets,
+                    preferBeforeFoeChain: pick.preferBeforeFoeChain,
                 }
             }
         }
@@ -659,17 +709,17 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             offer('iron_chain', BASE_SCORE.iron_chain_ready + 40 + tempo.burst + chainGain, ['burst'],
                 () => use(ironChain, selfFireConduit.chainTargets), undefined,
                 { kind: 'card', cardId: ironChain.id, targetIndices: selfFireConduit.chainTargets })
+        } else if (allyConduit?.needChain && (allyConduit.preferBeforeFoeChain || !wantsChainFirst)) {
+            // 队友横置是属性传导的前置：即使能重铸，也先把队友连进连环
+            offer('iron_chain', BASE_SCORE.iron_chain_ready + 40 + tempo.burst + 18, ['burst'],
+                () => use(ironChain, allyConduit.chainTargets), undefined,
+                { kind: 'card', cardId: ironChain.id, targetIndices: allyConduit.chainTargets })
         } else if (wantsChainFirst) {
             // 铁索在属性伤害前：两人传导的溢出才是主要的 +40
             const chainTargets = unchainedFoes.slice(0, 2).map(({ index }) => index)
             offer('iron_chain', BASE_SCORE.iron_chain_ready + 40 + tempo.burst, ['burst'],
                 () => use(ironChain, chainTargets), undefined,
                 { kind: 'card', cardId: ironChain.id, targetIndices: chainTargets })
-        } else if (vineConduit?.needChain) {
-            // 队友横置是属性传导的前置：即使能重铸，也先把队友连进连环
-            offer('iron_chain', BASE_SCORE.iron_chain_ready + 40 + tempo.burst + 18, ['burst'],
-                () => use(ironChain, vineConduit.chainTargets), undefined,
-                { kind: 'card', cardId: ironChain.id, targetIndices: vineConduit.chainTargets })
         } else if (spareDraws(state) > 0) {
             // 铁索不用于横置（手里没属性伤害，或连不到两人）时，它的价值就是重铸过一张
             // 未知牌。这张牌不需要任何前置条件，所以整条出牌序列里应当最先出：
@@ -1656,16 +1706,16 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 skillAction('yujin_sp_lixing', [lxTarget.index], [lxBlack.id]))
         }
     }
-    // 问计（刘琦）：抢敌人一张牌（或逼其隐身），本回合两次机会，敌人手牌越多越值得
-    if (knowsSkill(active, 'liuqi_wenji')) {
-        const wjUsed = (active.skillsUsedThisTurn ?? []).filter(id => id === 'liuqi_wenji').length
+    // 问计（SP刘琦）：抢敌人一张牌（或逼其隐身），本回合两次机会，敌人手牌越多越值得
+    if (knowsSkill(active, 'liuqi_sp_wenji')) {
+        const wjUsed = (active.skillsUsedThisTurn ?? []).filter(id => id === 'liuqi_sp_wenji').length
         const wjTarget = enemies
             .filter(({ g }) => g.alive && g.hand.length > 0)
             .sort((a, b) => (b.g.hand.length - a.g.hand.length) || (a.index - b.index))[0]
         if (wjUsed < 2 && wjTarget) {
             offer('skill:wenji', 48 + Math.min(12, wjTarget.g.hand.length * 3), ['control'],
-                () => useSkill('liuqi_wenji', [wjTarget.index], []),
-                skillAction('liuqi_wenji', [wjTarget.index], []))
+                () => useSkill('liuqi_sp_wenji', [wjTarget.index], []),
+                skillAction('liuqi_sp_wenji', [wjTarget.index], []))
         }
     }
     // 强袭（界典韦）：弃武器几乎无代价，掉血只在能斩杀时做
@@ -2350,13 +2400,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             offer('skill:yanyu', 44, ['value'], () => useSkill('xiahoushi_yanyu', [], [spareSlash.id]), skillAction('xiahoushi_yanyu', [], [spareSlash.id]))
         }
     }
-    if (knowsSkill(active, 'gongsunyuan_huaiyi') && !onceUsed('gongsunyuan_huaiyi') && hand.length >= 2) {
-        const huaiyiRed = hand.filter((c) => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
-        if (huaiyiRed > 0 && huaiyiRed < hand.length) {
-            offer('skill:huaiyi', 47, ['value'], () => useSkill('gongsunyuan_huaiyi', []), skillAction('gongsunyuan_huaiyi', []))
-        }
-    }
-    // 怀异（界公孙渊）：一种颜色 = 摸一张 + 本阶段再开一次，两种颜色则同本体
+    // 怀异（界公孙渊）：一种颜色 = 摸一张 + 本阶段再开一次；两种颜色则弃色拿牌（多拿失 1 体力）
     if (knowsSkill(active, 'gongsunyuan_jie_huaiyi')
         && (active.huaiyiUsesPhase ?? 0) < (active.huaiyiLimitPhase ?? 1)
         && hand.length >= 1) {
@@ -2490,10 +2534,22 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             return lethalLine(simulated, playerId, index, { wineReady, canSlash: true }).sources.includes('杀')
         })
     }
+    // 考题32：手里只剩一张【杀】时，先装备【诸葛连弩】作为“后面还有酒杀/连杀”的信号，
+    // 诱使可能握着【闪】的目标留住闪硬吃这一刀。至少还要留两张其它手牌，信号才可信。
+    const CROSSBOW_SIGNAL_BOOST = 50
+    const crossbowSignal = (card: Card): boolean =>
+        card.name === EquipmentCardName.CROSSBOW
+        && !active.equip.weapon
+        && slashesInHand.length === 1
+        && canAttack
+        && hand.length >= 4
+        && slashFoes.some(({ index, g }) => g.hand.length > 0
+            && handDodgeChance(state, playerId, index) >= 0.1)
     for (const card of equipCards) {
         const slot = card.equipSlot!
         const score = equipmentScore(card, equipCtx(card))
             + (weaponUnlocksLethal(card) ? KILL_WINDOW_BOOST : 0)
+            + (crossbowSignal(card) ? CROSSBOW_SIGNAL_BOOST : 0)
         const current = active.equip[slot]
         if (current && score - equipmentScore(current, equipCtx(current)) <= 20) continue
         const plans: PlanKind[] = slot === EquipSlot.WEAPON ? ['burst'] : ['defense']
@@ -2607,7 +2663,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             offer('steal', value.immediate, ['control'], () => use(steal, [stealPick.index]), value,
                 { kind: 'card', cardId: steal.id, targetIndices: [stealPick.index] })
         }
-        // 顺队友只用来替他拆判定区的乐/兵粮：拿队友手牌是零和交换，还会暴露他的牌
+        // 顺队友通常只用来替他拆判定区的乐/兵粮；关键群体锦囊的例外见下
         const allyTrouble = otherAllies
             .map((index) => ({ index, g: state.generals[index] }))
             .filter(({ g }) => knowsSkill(active, 'huangyueying_qicai') || distanceTo(state, active, g) <= 1)
@@ -2617,6 +2673,30 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             const allyCard = legalStealFor(allyTrouble.g)!
             offer('steal_ally', BASE_SCORE.steal + 30, ['control'], () => use(allyCard, [allyTrouble.index]),
                 undefined, { kind: 'card', cardId: allyCard.id, targetIndices: [allyTrouble.index] })
+        } else {
+            // 例外：队友手里的群体锦囊由更健康的己方角色来放，可以少让残血队友再挨一下
+            const transfer = otherAllies
+                .map((index) => ({ index, g: state.generals[index] }))
+                .filter(({ g }) => knowsSkill(active, 'huangyueying_qicai') || distanceTo(state, active, g) <= 1)
+                .map(({ index, g }) => {
+                    const steal = legalStealFor(g)
+                    if (!steal) return undefined
+                    const pick = pickAllyStealCard(state, playerId, self, index)
+                    return pick ? { index, steal, ...pick } : undefined
+                })
+                .filter((x): x is NonNullable<typeof x> => !!x)
+                .sort((a, b) => b.gain - a.gain || a.index - b.index)[0]
+            if (transfer) {
+                const value = estimateAction({
+                    preset: BASE_SCORE.steal,
+                    gain: Math.min(14, Math.max(4, Math.round(transfer.gain / 2))),
+                    risk: 0,
+                    strategic: 0,
+                })
+                offer('steal_ally', value.immediate, ['control'],
+                    () => use(transfer.steal, [transfer.index]), value,
+                    { kind: 'card', cardId: transfer.steal.id, targetIndices: [transfer.index] })
+            }
         }
     }
 
@@ -2724,7 +2804,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         tempo, peaches, dodges, danger,
         terms, dodgeRisk, focusBias, wantsChainFirst,
         chainRecastPending, cyclePending, backfire, disruptFoe,
-        vineConduit, selfFireConduit,
+        allyConduit, selfFireConduit,
     })
     if (candResult !== undefined) return candResult
 

@@ -183,6 +183,7 @@ const EXTRA_SHARED_ALLOW = new Map<string, string>([
     ['duelCardId', '决斗牌 id：锦囊效果带进 context 给后续结算'],
     ['sourceCardId', '来源牌 id：锦囊效果带进 context 给后续结算'],
     ['fireAttackCardId', '火攻展示牌 id：锦囊效果带进 context 给后续结算'],
+    ['unavoidable', '不能被响应：既用于闪/无懈/AOE 的 pending 上下文，也随决斗效果带一程'],
 ])
 // 只认 `effect.extra` / `eff.extra` / `deferred.extra` 这三个名字：
 // `data.extra` 是玩家意图的 `Record<string, unknown>`，与 PendingContext 无关。

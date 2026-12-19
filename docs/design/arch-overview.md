@@ -152,7 +152,7 @@ npm run check:ci
 
 - 新规则一律走「引擎校验 + 规则 AI 评分」两条路径，避免只改界面不改进引擎
 - 修改技能时同步更新对应的 `_checks` 用例（清单登记在 `client/checks-manifest.json`，不要再改 `package.json` 里的 check 长命令）
-- 新增武将时在 `general-archetypes.ts` 对应流派下补一行（`checks/engine/_archetypes-check.ts` 会核对人数、id、副标签合法性（含「有子流派的大类不许只写裸大类」）与主分类指纹；副标签写法见文件头注释，口径变更需同步 `EXPECTED` / `EXPECTED_EXTRA` / `PRIMARY_FINGERPRINT`。技能形态与标签口径不符的个例走 `position-score.ts` 的 `GENERAL_TRAIT_ADJUST`（武将级能力向量）与 `local-ai.ts` 的 `SKILL_SCORE`（武将评分；未登记的技能一律按 6 分算），改完重跑 `npm run report:strength`）
+- 新增武将时在 `general-archetypes.ts` 对应流派下补一行（`checks/engine/_archetypes-check.ts` 会核对人数、id、副标签合法性（含「有子流派的大类不许只写裸大类」）与主分类指纹；副标签写法见文件头注释，口径变更需同步 `EXPECTED` / `EXPECTED_EXTRA` / `PRIMARY_FINGERPRINT`。技能形态与标签口径不符的个例走 `position-score.ts` 的 `GENERAL_TRAIT_ADJUST`（武将级能力向量）；武将评分 `scoreGeneral` 以 `generals-tags.xlsx` 的统率三军六位置最高位置分为准（`tagGeneralScore`），表内暂无标签的武将才回退 `local-ai.ts` 的 `SKILL_SCORE` 加权启发式（未登记的技能一律按 6 分算），改完重跑 `npm run report:strength`）
 - 新武将 / 分类改判时，`general-archetypes.ts` 的主分类与 `general-meta.ts` 的 `GENERAL_ROLES` 要同步（两处口径不该分叉）。`position-roles.ts` 的 `POSITION_ROLE_BY_ID` 是**覆盖表**：布阵职责默认由 `GENERAL_ROLES` 主定位经 `LEGACY_ROLE_MAP` 派生，只有「坐位职责确实偏离派生」或「`GENERAL_ROLES` 缺主定位」时才加条目，并在行尾注明主定位 / 派生值 / 此处取值。
 - 新增「视为使用【无懈可击】」的替代响应，接入 `card-utils.ts` 的 `canRespondNegate` + `respond-batch.ts` 的 `handleNegateRespondImpl`，否则无懈窗口不会为它留着（穷途是现成范式）。
 - 不引入后端或联网依赖；单机可离线运行是 1.0 的硬性目标

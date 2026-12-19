@@ -60,6 +60,24 @@ export function respondChooseTarget(
 ): void {
     const skillId = ctx.skillId as string
     const candidates = (ctx.candidateIndices as number[]) ?? []
+    // 惩凶（张布）：优先牌最多的敌人，没有再退到牌最多的候选。
+    if (skillId === 'zhangbu_chengxiong') {
+        const cxArea = (g: { hand: unknown[]; equip?: Record<string, unknown> }) =>
+            g.hand.length + Object.values(g.equip ?? {}).filter(Boolean).length
+        const cxPool = candidates
+            .map((i) => ({ i, g: state.generals[i] }))
+            .filter(({ g }) => !!g?.alive)
+        const cxFoes = cxPool.filter(({ g }) => isEnemy(state, g!, playerId))
+        const cxPick = (cxFoes.length > 0 ? cxFoes : cxPool)
+            .sort((a, b) => cxArea(b.g! as never) - cxArea(a.g! as never) || a.i - b.i)[0]
+        if (cxPick) {
+            payload.targetIndex = cxPick.i
+            payload.targetIndices = [cxPick.i]
+        } else {
+            payload.action = 'decline'
+        }
+        return
+    }
     // 称象（SP曹冲）：成为他人用牌的目标后要取消哪些目标——先保自己和队友，敌方的目标不替他取消
     if (skillId === 'caochong_sp_chengxiang_targets') {
         const cxPool = candidates
@@ -203,8 +221,8 @@ export function respondChooseTarget(
         }
         return
     }
-    // 问计（刘琦）：目标是敌人、手牌越多越值钱（问计就是抢一张牌）
-    if (skillId === 'liuqi_wenji_target') {
+    // 问计（SP刘琦）：目标是敌人、手牌越多越值钱（问计就是抢一张牌）
+    if (skillId === 'liuqi_sp_wenji_target') {
         const wjPool = candidates
             .map((i) => ({ i, g: state.generals[i] }))
             .filter(({ g }) => !!g?.alive)
@@ -1632,7 +1650,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         if (target !== undefined) payload.targetIndex = target
         return
     }
-    if (skillId === 'gongsunyuan_huaiyi' || skillId === 'gongsunyuan_jie_huaiyi') {
+    if (skillId === 'gongsunyuan_jie_huaiyi') {
         const max = Math.max(1, (ctx.maxPicks as number) ?? 1)
         const self = state.generals[targetIndex]
         // 获得多于一张要失去 1 点体力，换牌净收益为负，始终只取一张
@@ -2580,6 +2598,17 @@ if (skillId_pick === 'weiyan_shi_yinzhan_discard') {
     }
     return
 }
+// 抑挫（仓慈）：候选牌在目标区域里，优先拿目标最贵的牌
+if (skillId_pick === 'cangci_yicuo_take') {
+    const ycTarget = state.generals[(ctx.cangci_yicuo_target as number) ?? -1]
+    if (ycTarget) {
+        const ycCards = [...ycTarget.hand, ...Object.values(ycTarget.equip ?? {}).filter((c): c is Card => !!c)]
+            .filter((c) => candidates.includes(c.id))
+        const ycPick = [...ycCards].sort((a, b) => keepValue(b) - keepValue(a))[0]
+        if (ycPick) payload.cardIds = [ycPick.id]
+    }
+    return
+}
 if (skillId_pick === 'zhongyao_sp_huomo') {    const hmBlack = [...pool]
         .filter((c) => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)
         .sort((a, b) => keepValue(a) - keepValue(b))[0]
@@ -2956,7 +2985,7 @@ if (skillId_pick === 'xunchen_zu_sankuang_give') {
     if (payload.cardIds.length === 0) payload.action = 'decline'
     return
 }
-if (skillId_pick === 'doudizhu_feiyang') {
+if (skillId_pick === 'doudizhu_feiyang' || skillId_pick === 'huanle_feiyang') {
     // 飞扬：弃两张最没用的手牌。手牌在确认之后可能已被前面的结算
     // 用掉，凑不满两张时只能放弃——给不足张数的负载会被引擎整条拒绝。
     if (pool.length < 2) {

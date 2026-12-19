@@ -1394,10 +1394,9 @@ function pickSkillOptionRaw(
             if (has('gain') && canGain) return 'gain'
             return has('miji') ? 'miji' : 'gain'
         }
-        case 'gongsunyuan_huaiyi':
         case 'gongsunyuan_jie_huaiyi': {
-            const red = (ctx.gongsunyuan_huaiyi_redCount as number) ?? 0
-            const black = (ctx.gongsunyuan_huaiyi_blackCount as number) ?? 0
+            const red = (ctx.gongsunyuan_jie_huaiyi_redCount as number) ?? 0
+            const black = (ctx.gongsunyuan_jie_huaiyi_blackCount as number) ?? 0
             if (red === 0 && has('black')) return 'black'
             if (black === 0 && has('red')) return 'red'
             if (red === 1 && has('red')) return 'red'
@@ -2074,8 +2073,8 @@ function pickSkillOptionRaw(
             if (zsHp >= 3 && has('lose1')) return 'lose1'
             return has('lose0') ? 'lose0' : safeSkillFallback(options)
         }
-        case 'liuqi_wenji_choice': {
-            // 问计（刘琦）：牌少的角色（尤其被集火的一血）宁可隐身——不交牌、还不能被打；
+        case 'liuqi_sp_wenji_choice': {
+            // 问计（SP刘琦）：牌少的角色（尤其被集火的一血）宁可隐身——不交牌、还不能被打；
             // 手牌充裕就交一张最便宜的，隐身并不妨碍对手继续打别人。
             const wjHp = self?.hp ?? 0
             const wjHand = self?.hand?.length ?? 0

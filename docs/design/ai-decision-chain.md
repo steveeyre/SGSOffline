@@ -22,7 +22,7 @@
 
 `ai-draft.ts` 一条链：`draftScore`（单将综合分）→ `scoreGeneralForRole` / `deployRoleTerm`（座位适配与部署加成）→ `predictRivalPick`（按对手已抓信息预测竞争）→ `decidePickYield`（值不值得抢）→ `aiDraftRaw` / `aiDraft`（落成动作）。
 
-位置分本身不在 AI 里算：`general-tags.ts`（由 `generals-tags.xlsx` 生成）给十维向量，`tag-score.ts` 按 13 个座位权重算 `tagSlotFit`，`position-score.ts` 再叠 `Synergy` / `Matchup`。AI 只消费结果，口径见 [data-position-score.md](data-position-score.md)。表里没有的武将会走 `position-roles.ts` 的八维回退，`source` 标 `'tags'` / `'traits'`，两种来源不混算。
+位置分本身不在 AI 里算：`general-tags.ts`（由 `generals-tags.xlsx` 生成）给十维向量，`tag-score.ts` 按 13 个座位权重算 `tagSlotFit`，`position-score.ts` 再叠 `Synergy` / `Matchup`。AI 只消费结果，口径见 [data-position-score.md](data-position-score.md)。选将 `base`（武将评分 `scoreGeneral`）同样以标签表为准：有标签的武将取 `tagGeneralScore`（统率三军六位置最高位置分，0–100 表口径），表内暂无标签的武将才回退 `legacyScoreGeneral` 并乘换算系数对齐口径。位置分方面，表里没有的武将会走 `position-roles.ts` 的八维回退，`source` 标 `'tags'` / `'traits'`，两种来源不混算。
 
 ## 3. 集火与威胁
 

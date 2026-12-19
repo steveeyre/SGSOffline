@@ -82,6 +82,7 @@ export const PRESELECT_CARD_SKILL_IDS: ReadonlySet<string> = new Set([
     'chenqun_zu_mingdian',
     'dongzhuo_xing_baoxi',
     'doudizhu_feiyang',
+    'huanle_feiyang',
     'ganning_jie_qixi_recover',
     'guojia_mou_tiandu',
     'haozhao_zhengbei',

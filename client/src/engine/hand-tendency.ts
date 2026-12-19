@@ -1053,9 +1053,9 @@ export const TENDENCY_RULES: TendencyRule[] = [
         weight: { slash: 0.95 },
     },
     {
-        // 怀异（公孙渊）：展示手牌后弃掉**一种颜色的全部**，弃得越多拿得越多 ——
+        // 怀异（界公孙渊）：展示手牌后弃掉**一种颜色的全部**，弃得越多拿得越多 ——
         // 两色都要有（单一色会被整色弃光），且牌多才换得多
-        skills: ['gongsunyuan_huaiyi', 'gongsunyuan_jie_huaiyi'],
+        skills: ['gongsunyuan_jie_huaiyi'],
         weight: { colorPair: 0.9, other: 1.05 },
     },
     {

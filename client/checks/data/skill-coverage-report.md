@@ -267,7 +267,6 @@
 | 虎啸（guanyinping_huxiao） | guanyinping | · | 1 | 1 | · | · | · | · | · | · | · | 2 |
 | 怀兵（liufeng_sp_huaibing） | liufeng_sp | 1 | · | · | · | · | · | · | · | · | 1 | 2 |
 | 怀橘（luji_huaiyu） | luji | · | · | · | · | · | · | · | · | · | 1 | 1 |
-| 怀异（gongsunyuan_huaiyi） | gongsunyuan | · | 1 | · | · | · | · | · | · | · | 1 | 2 |
 | 怀异（gongsunyuan_jie_huaiyi） | gongsunyuan_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 怀远（yanghu_huaiyuan） | yanghu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 缓释（zhugejin_huanshi） | zhugejin | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -696,7 +695,7 @@
 | 侻失（pengyang_tuishi） | pengyang | · | · | · | · | · | · | · | · | · | · | 0 |
 | 蜕骨（simayi_shan_tuigu） | simayi_shan | · | · | · | · | · | · | · | · | · | · | 0 |
 | 屯储（lifeng_tunchu） | lifeng | · | · | · | · | · | · | · | · | · | 1 | 1 |
-| 屯江（liuqi_tunjiang） | liuqi | · | · | · | · | · | · | · | 1 | · | · | 1 |
+| 屯江（liuqi_sp_tunjiang） | liuqi_sp | · | · | · | · | · | · | · | 1 | · | · | 1 |
 | 屯田（dengai_tuntian） | dengai | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 托孤（caoshuang_tuogu） | caoshuang | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 完杀（jiaxu_wansha） | jiaxu | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -719,7 +718,7 @@
 | 卫境（luzhi_weijing） | luzhi | · | 1 | · | · | · | · | · | · | 1 | · | 2 |
 | 卫戍（yanghu_weishu） | yanghu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 文灿（xizheng_wenkan） | xizheng | · | 1 | · | · | · | · | · | · | · | 1 | 2 |
-| 问计（liuqi_wenji） | liuqi | · | 1 | · | · | 1 | 1 | · | · | · | · | 3 |
+| 问计（liuqi_sp_wenji） | liuqi_sp | · | 1 | · | · | 1 | 1 | · | · | · | · | 3 |
 | 无谋（lvbu_shen_wumou） | lvbu_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 无前（lvbu_shen_wuqian） | lvbu_shen | · | · | · | · | · | · | · | · | · | · | 0 |
 | 无双（lvbu_wushuang） | lvbu | · | · | · | 1 | · | · | · | · | · | · | 1 |

@@ -56,6 +56,9 @@ declare module 'sgsoffline-shared' {
         /** 同协（赵俨）：这张【杀】的唯一目标，结算结束后触发同协后续 */
         __tongxieTarget?: number
         /** 誓仇（SP马超）：这张【杀】的使用者下标与已造成的伤害 */
+        __shichou?: { user: number; damage: number }
+        /** 绮胄（势贺齐）：此牌被标记为“应机”牌 */
+        yingji?: boolean
     }
 
     interface GeneralInstance {
@@ -96,5 +99,33 @@ declare module 'sgsoffline-shared' {
         jiangwan_jing_shengxi_count?: number
         /** 应援（马良）：本回合已交给过其他角色的牌名 */
         yingyuanNames?: string[]
+        /** 问计（刘琦）：本回合获得牌后，使用同类别牌不能被响应的类别列表 */
+        liuqiWenjiCategories?: string[]
+        /** 问计（刘琦）：类别列表对应的回合序号 */
+        liuqiWenjiTurn?: number
+        /** 问计（刘琦）：已弹过出牌阶段开始询问的出牌阶段序号 */
+        liuqiWenjiStartSerial?: number
+        /** 问卦（徐氏）：已发动过的「出牌阶段 + 当前角色」键（每名角色出牌阶段限一次） */
+        xushiWenguaPhaseKeys?: string[]
+        /** 奉贽（SP朱治）：本回合已对哪些角色发动过（键为 `${turnSerial}:${目标下标}`） */
+        zhuzhiSpFengzhiKeys?: string[]
+        /** 抑挫（仓慈）：本回合已发动过的回合序号 */
+        cangciYicuoTurn?: number
+        /** 清约（仓慈）：本回合已发动过的回合序号 */
+        cangciQingyueTurn?: number
+        /** 抑盈（董和）：本回合使用牌后须弃手牌否则无效的回合序号 */
+        dongheYiyingTaxTurn?: number
+        /** 抑盈（董和）：施加上一条标记的董和下标（记日志用） */
+        dongheYiyingTaxOwner?: number
+        /** 抚恤（董和）：该角色于本回合摸牌阶段外获得过牌的回合序号 */
+        gainedOutsideDrawTurn?: number
+        /** 装备区武器最近一次于本回合装备的回合序号（连弩信号用） */
+        weaponEquipTurn?: number
+        /** 闪袭（势贺齐）：已发动过的出牌阶段键（出牌阶段每名角色限一次） */
+        heqiShiShanxiPhaseKey?: string
+        /** 绮胄（势贺齐）：已标记过“应机”牌后，下次发动是否摸两张并标记（上次标到【杀】） */
+        heqiShiQizhouBonus?: boolean
+        /** 督佐（势程普）：因本技能交给角色的牌 id（这些牌获得时不触发督佐） */
+        chengpuShiDuzuoIgnoreIds?: string[]
     }
 }

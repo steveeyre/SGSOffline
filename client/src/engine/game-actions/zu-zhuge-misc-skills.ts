@@ -235,7 +235,6 @@ registerDamageAftershock('afterDamageAliveAsk', 48, ({ state, attacker, target, 
     if (owner.hand.length === 0 && equipCardsOf(owner).length === 0) return
     const candidates = state.generals.map((g, i) => (g.alive ? i : -1)).filter(i => i >= 0)
     if (candidates.length === 0) return
-    owner.fuyuTurn = state.turnSerial
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, owner),
@@ -257,6 +256,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhugedan_zu_fuyu', (
     const action = String(data.action ?? 'decline')
     state.pendingResponseQueue.shift()
     if (action !== 'fuyu') return
+    // 可选技能：只有确认发动才消耗本回合次数，放弃后仍可再次询问
+    general.fuyuTurn = state.turnSerial
     const candidates = (ctxOf(pending).zhugedan_zu_fuyu_candidates as number[] | undefined) ?? []
     if (candidates.length === 0 || !general.alive) return
     askChooseTarget(state, general, 'zhugedan_zu_fuyu_target', '抚驭', '选择交给其一张牌的角色', candidates)

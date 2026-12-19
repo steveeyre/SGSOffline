@@ -2310,6 +2310,11 @@ console.log('[泽烈：同族角色失去场上最后一张牌 → 令其下次�
     const handBefore = lj.hand.length
     const [zlDrop] = lj.hand.splice(0, 1)
     discardCardsOf(s, lj, [zlDrop])
+    const extraPick = findPending(s, 'zelie_extra_discard')
+    check('泽烈：额外弃置哪张牌由本人选择（不是引擎代选）', !!extraPick, queue(s))
+    if (extraPick && lj.hand.length > 0) {
+        handleRespond(s, lj.playerId, { cardIds: [lj.hand[0].id] } as any)
+    }
     check('泽烈：那一次弃牌后额外再弃一张', lj.hand.length === handBefore - 2, lj.hand.length)
 }
 
@@ -3425,8 +3430,8 @@ console.log('[箜声②：界周妃失去体力时，可将当前回合角色（
     loseHp(s, zf, 1)
     const loseAsk = findPending(s, 'zhoufei_kongsheng')
     check('箜声②：失去体力时询问是否发动，指向当前回合角色（曹操）',
-        !!loseAsk && (loseAsk.context as any).kongshengHolderIndex === 1 && zf.hp === 1,
-        JSON.stringify({ queue: queue(s), holder: (loseAsk?.context as any)?.kongshengHolderIndex, hp: zf.hp }))
+        !!loseAsk && (loseAsk.context as any).zhoufei_kongsheng_holderIndex === 1 && zf.hp === 1,
+        JSON.stringify({ queue: queue(s), holder: (loseAsk?.context as any)?.zhoufei_kongsheng_holderIndex, hp: zf.hp }))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     const ask2 = findPending(s, 'zhoufei_kongsheng')
     check('箜声②：候选是当前回合角色的牌而非界周妃自己的牌',
@@ -3454,7 +3459,7 @@ console.log('[箜声③：界周妃回复体力时同样可发动]')
     cc.hand = [card('ks-c2', BasicCardName.DODGE, CardSuit.HEART, 6)]
     recoverHp(s, zf, 1)
     const healAsk = findPending(s, 'zhoufei_kongsheng')
-    check('箜声③：回复体力时询问是否发动', !!healAsk && zf.hp === 2 && (healAsk.context as any).kongshengHolderIndex === 1,
+    check('箜声③：回复体力时询问是否发动', !!healAsk && zf.hp === 2 && (healAsk.context as any).zhoufei_kongsheng_holderIndex === 1,
         JSON.stringify({ queue: queue(s), hp: zf.hp }))
     s.pendingResponseQueue = []
 }

@@ -762,7 +762,7 @@ export function respondSkillChooseTarget(
         return
     }
 
-    if (skillId === 'gongsunyuan_huaiyi' || skillId === 'gongsunyuan_jie_huaiyi') {
+    if (skillId === 'gongsunyuan_jie_huaiyi') {
         const picks = [...new Set((multiIdx ?? (singleIdx !== undefined ? [singleIdx] : []))
             .filter(idx => candidates.includes(idx)))]
         if (picks.length === 0) return { error: '请选择至少一名角色' }
@@ -1772,13 +1772,13 @@ export function respondSkillPickCard(
         return
     }
 
-    // 箜声（界周妃）：将「当前回合角色」（kongshengHolderIndex）的任意张牌扣置于其武将牌上
+    // 箜声（界周妃）：将「当前回合角色」（zhoufei_kongsheng_holderIndex）的任意张牌扣置于其武将牌上
     if (ctx.skillId === 'zhoufei_kongsheng') {
         state.pendingResponseQueue.shift()
         const pickerIdx = indexOfGeneral(state, targetGeneral)
-        const holderIdx = (ctx.kongshengHolderIndex as number | undefined) ?? pickerIdx
+        const holderIdx = (ctx.zhoufei_kongsheng_holderIndex as number | undefined) ?? pickerIdx
         const holder = state.generals[holderIdx]
-        const resume = (ctx.kongshengResume as string | undefined) ?? 'prep'
+        const resume = (ctx.zhoufei_kongsheng_resume as string | undefined) ?? 'prep'
         const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
         const placed: Card[] = []
         if (action !== 'decline' && holder) {
@@ -2169,6 +2169,35 @@ export function respondSkillPickCard(
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【飞扬】，弃置2张手牌`
             + (judgeCard ? `，并弃置判定区的${cardFullName(judgeCard)}` : ''))
         continueTurnFromJudge(state, false, false, false)
+        return
+    }
+    // 飞扬（欢乐成双 4 号位限定技）：准备阶段，弃2张手牌后，弃置判定区第一张牌
+    if (ctx.skillId === 'huanle_feiyang') {
+        if (action === 'decline' || ids.length === 0) {
+            state.pendingResponseQueue.shift()
+            addLog(state, `【${getGeneralName(targetGeneral)}】放弃发动【飞扬】`)
+            continueFromPrepPhase(state)
+            return
+        }
+        if (ids.length !== 2) return { error: '须选择2张手牌' }
+        if (ids.some((id) => !targetGeneral.hand.some((c) => c.id === id))) {
+            return { error: '只能弃置手牌' }
+        }
+        // 与斗地主【飞扬】相同：先 shift 再弃牌，避免弃最后一张手牌触发连营等 unshift 后误删新询问
+        state.pendingResponseQueue.shift()
+        for (const id of ids) {
+            const removed = removeCardFromHandOrEquip(state, targetGeneral, id)
+            if ('error' in removed) return removed
+        }
+        const judgeCard = targetGeneral.judgeZone[0]
+        if (judgeCard) {
+            targetGeneral.judgeZone = targetGeneral.judgeZone.filter((c) => c.id !== judgeCard.id)
+            state.discard.push(judgeCard)
+        }
+        targetGeneral.usedLimitedSkills.push('huanle_feiyang')
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【飞扬】，弃置2张手牌`
+            + (judgeCard ? `，并弃置判定区的${cardFullName(judgeCard)}` : ''))
+        continueFromPrepPhase(state)
         return
     }
     // 鸿举（毌丘俭）：不替换手牌也要继续觉醒

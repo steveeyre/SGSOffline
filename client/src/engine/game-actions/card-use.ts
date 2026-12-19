@@ -24,6 +24,7 @@ import { jieyongLastRed } from './card-play-tail'
 import { yujinBlocks } from './luxun-mou-skills'
 import { maybeWangchenZhongliu } from './wangchen-zu-skills'
 import { noteXiaceHandCardUsed, xiaceHandCardBlocked } from './chengong-sp-skills'
+import { maybeYiyingTaxDefer } from './brawl-hand-skills'
 import {
     grantWuyiSkills, maybeDangchenExtra, maybeHongyaDefer, maybeYihunDraw, noteGuquUsed,
     noteWuyiBasic, noteZhenyiUsedName, quHandCardBlocked,
@@ -303,7 +304,7 @@ export function handleUseCardImpl(
         return { error: '【军屯】：本回合不能使用牌' }
     }
 
-    // 问计（刘琦）②的隐身：不能使用牌
+    // 问计（SP刘琦）②的隐身：不能使用牌
     if (general.wenjiShadow) {
         return { error: '【问计】：隐身上榜期间不能使用牌' }
     }
@@ -373,6 +374,9 @@ export function handleUseCardImpl(
     if (general.onlySelfTargetPhase && targets.some(t => t !== general)) {
         return { error: '【龙临】：本阶段使用牌只能指定自己为目标' }
     }
+
+    // 抑盈（董和）：本回合每使用一张牌后须弃置一张手牌，否则此牌无效
+    if (maybeYiyingTaxDefer(state, general, card, data.targetIndices ?? [], data.extra)) return
 
     // 狭策（SP陈宫）：这一张就是本阶段唯一的一次用牌（技能转化同样算“使用手牌”）
     noteXiaceHandCardUsed(state, general, card)

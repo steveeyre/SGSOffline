@@ -90,8 +90,8 @@ export function maybeAskZhoufeiKongshengOnHp(state: GameState, owner: GeneralIns
             skillId: 'zhoufei_kongsheng',
             skillName: '箜声',
             description: `将【${getGeneralName(holder)}】的任意张牌扣置于其武将牌上`,
-            kongshengHolderIndex: indexOfGeneral(state, holder),
-            kongshengResume: resume,
+            zhoufei_kongsheng_holderIndex: indexOfGeneral(state, holder),
+            zhoufei_kongsheng_resume: resume,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【箜声】`)
@@ -117,7 +117,7 @@ export function maybeAskZhoufeiKongshengEnd(state: GameState, holder: GeneralIns
             skillId: 'zhoufei_kongsheng_end',
             skillName: '箜声',
             description: `结束阶段：你可以使用【${getGeneralName(holder)}】武将牌上的一张牌，然后其获得其余的牌`,
-            kongshengHolderIndex: indexOfGeneral(state, holder),
+            zhoufei_kongsheng_holderIndex: indexOfGeneral(state, holder),
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【箜声】`)
@@ -157,8 +157,8 @@ export function useKongshengCard(
                 skillName: '箜声',
                 description: `选择${cardFullName(card)}的目标`,
                 candidateIndices: info.targets,
-                kongshengCardId: cardId,
-                kongshengHolderIndex: indexOfGeneral(state, holder),
+                zhoufei_kongsheng_cardId: cardId,
+                zhoufei_kongsheng_holderIndex: indexOfGeneral(state, holder),
             },
         })
         return 'deferred'
@@ -197,7 +197,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhoufei_kongsheng_en
     (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
-        const holder = state.generals[(ctx.kongshengHolderIndex as number) ?? -1]
+        const holder = state.generals[(ctx.zhoufei_kongsheng_holderIndex as number) ?? -1]
         if (!general.alive || !holder?.alive || kongshengPileCards(holder).length === 0) {
             advanceTurnGuarded(state)
             return
@@ -219,7 +219,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhoufei_kongsheng_en
         askPickCard(state, general, 'zhoufei_kongsheng_use', '箜声',
             `选择一张牌使用，然后【${getGeneralName(holder)}】获得其余的牌`,
             { count: 1, mode: 'kongsheng_use', candidateCardIds: options, immediate: true,
-                extra: { kongshengHolderIndex: indexOfGeneral(state, holder) } })
+                extra: { zhoufei_kongsheng_holderIndex: indexOfGeneral(state, holder) } })
     })
 
 // ── 结束阶段：选牌使用 ──
@@ -228,7 +228,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhoufei_kongsheng_use',
         const ctx = pendingCtx(pending)
         const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId] : [])
         const action = data.action
-        const holder = state.generals[(ctx.kongshengHolderIndex as number) ?? -1]
+        const holder = state.generals[(ctx.zhoufei_kongsheng_holderIndex as number) ?? -1]
         const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
         const cardId = ids[0]
         // 校验在出队之前
@@ -251,9 +251,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhoufei_kongsheng_use_t
     (state, general, pending, data) => {
         const ctx = pendingCtx(pending)
         const targetIdx = data.targetIndex as number | undefined
-        const holderIdx = ctx.kongshengHolderIndex as number | undefined
+        const holderIdx = ctx.zhoufei_kongsheng_holderIndex as number | undefined
         const holder = holderIdx !== undefined ? state.generals[holderIdx] : undefined
-        const cardId = ctx.kongshengCardId as string | undefined
+        const cardId = ctx.zhoufei_kongsheng_cardId as string | undefined
         const cands = (ctx.candidateIndices as number[] | undefined) ?? []
         if (targetIdx === undefined || !cands.includes(targetIdx) || !state.generals[targetIdx]?.alive) {
             return { error: '请选择一名合法目标' }

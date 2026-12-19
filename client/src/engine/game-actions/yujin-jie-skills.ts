@@ -28,6 +28,7 @@ import { askChooseTarget, askSkill, drawForGeneral } from './damage'
 import { discardRandomHandCardOf } from './respond'
 import { askPickCard } from './skill-primitives'
 import { registerDamagePreventHook } from './damage-prevent-hooks'
+import { registerCardUseUnavoidableHook } from './card-use-unavoidable'
 
 export const ZHENJUN = 'yujin_jie_zhenjun'
 export const YIZHONG = 'yujin_jie_yizhong'
@@ -195,7 +196,7 @@ registerDamagePreventHook('weimu', 5, (ctx) => {
 
 /**
  * ②你使用黑色【杀】指定手牌数不大于你的角色为目标后 → 此牌不能被响应。
- * 由 `card-play.ts` 在【杀】目标确定后调用（牌级口径，见文件头）。
+ * 牌级口径（见文件头）：通过 `card-use-unavoidable` 钩子在合法性校验后挂到牌上。
  */
 export function maybeYizhongUnavoidable(state: GameState, general: GeneralInstance, card: Card, targets: GeneralInstance[]): void {
     if (!general.alive || !hasSkill(general, YIZHONG)) return
@@ -205,6 +206,10 @@ export function maybeYizhongUnavoidable(state: GameState, general: GeneralInstan
     card.unavoidable = true
     addLog(state, `【${getGeneralName(general)}】【毅重】令${cardFullName(card)}不能被响应`)
 }
+
+registerCardUseUnavoidableHook((state, general, card, targets) => {
+    maybeYizhongUnavoidable(state, general, card, targets)
+})
 
 /** 供【杀】结算复用的判定（无日志版本，供候选层使用） */
 export function yizhongBlocksDodge(general: GeneralInstance, card: Card): boolean {

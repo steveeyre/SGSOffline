@@ -690,44 +690,40 @@
         "note": "阮籍 · 同醉 / 咏怀（第三十四批，2026-12-16）。"
     },
     {
-        "entry": "checks/engine/_checks-zu35.ts",
-        "note": "第三十五批 13 将（宗族与新将）定义 / 池成员 / 分钗·耽道·忠允钩子。"
+        "entry": "checks/engine/_checks-brawl-defs.ts",
+        "note": "乱斗池机制断言·定义与将池：武将定义、技能 id、乱斗池成员与可达性。"
     },
     {
-        "entry": "checks/engine/_checks-zu36.ts",
-        "note": "第三十六批 3 将（吕岱 / SP公孙瓒 / 诸葛尚）：定义、池成员与勤国·趫猛·驰阵·死地·捐生断言。"
+        "entry": "checks/engine/_checks-brawl-active.ts",
+        "note": "乱斗池机制断言·出牌阶段主动技能：发动条件、次数限制与结算效果。"
     },
     {
-        "entry": "checks/engine/_checks-zu37.ts",
-        "note": "第三十七批 5 将（枣祗 / 徐夫人 / 马钧 / 霍弋 / 霍峻）：定义、池成员与积粟·至柔·动刚·巧思·继锋·竭御·伺攻断言。"
+        "entry": "checks/engine/_checks-brawl-phase.ts",
+        "note": "乱斗池机制断言·回合阶段与轮次触发：轮/阶段开始结束与额外阶段。"
     },
     {
-        "entry": "checks/engine/_checks-zu38.ts",
-        "note": "第三十八批 1 将（廖化）：定义、池成员与当先·伏枥断言。"
+        "entry": "checks/engine/_checks-brawl-card.ts",
+        "note": "乱斗池机制断言·用牌目标响应与牌堆装备：使用/打出/目标/响应/次数/转化/装备牌堆。"
     },
     {
-        "entry": "checks/engine/_checks-zu39.ts",
-        "note": "第三十九批 2 将（乐綝 / 张虎）：定义、池成员与破锐·共护·摧坚·同援断言。"
+        "entry": "checks/engine/_checks-brawl-damage.ts",
+        "note": "乱斗池机制断言·伤害体力与濒死回复：伤害修正、失去体力、回复与濒死。"
     },
     {
-        "entry": "checks/engine/_checks-zu40.ts",
-        "note": "第四十批 1 将（甘夫人）：定义、池成员与智诫·淑慎断言。"
+        "entry": "checks/engine/_checks-brawl-hand.ts",
+        "note": "乱斗池机制断言·手牌摸弃交牌与手牌数变化：摸牌、弃牌、交牌、交换与获得。"
     },
     {
-        "entry": "checks/engine/_checks-zu41.ts",
-        "note": "第四十一批 1 将（SP太史慈）：定义、池成员与振锋·饮战断言。"
-    },
-    {
-        "entry": "checks/engine/_checks-zu42.ts",
-        "note": "第四十二批（丁夫人/SP陈登/胡烈/徐妏/SP文聘）与吴懿、界陈群改动断言。"
-    },
-    {
-        "entry": "checks/engine/_checks-zu43.ts",
-        "note": "第四十三批（神庞统/乐就）：鸾锁、凤燎、鹍浴、催进断言。"
+        "entry": "checks/engine/_checks-brawl-state.ts",
+        "note": "乱斗池机制断言·标记计数状态与技能限制：标记、记录、转换技、翻面横置与失效。"
     },
     {
         "entry": "checks/engine/_checks-liuqi.ts",
-        "note": "刘琦 · 问计 / 屯江（第二十七批，2026-12-14）。"
+        "note": "刘琦（乱斗池）：问计 / 屯江定义、自选交牌、同类别牌不可被响应与结束阶段摸牌断言。"
+    },
+    {
+        "entry": "checks/engine/_checks-liuqi-sp.ts",
+        "note": "SP刘琦 · 问计 / 屯江（第二十七批，2026-12-14）。"
     },
     {
         "entry": "checks/engine/_checks-nigu.ts",
@@ -1102,4 +1098,3 @@
         "note": "引擎代选审计：规则要求玩家自选的牌/目标不得用 lowValueCard 等 helper 代选；剩余调用按文件计数建只减不增基线。"
     }
 ]
-

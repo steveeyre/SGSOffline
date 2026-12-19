@@ -1,4 +1,4 @@
-import { triggerHulieChuanyuRoundEnd, triggerHulieChuanyuRoundStart } from './game-actions/brawl-batch42-skills'
+import { triggerHulieChuanyuRoundEnd, triggerHulieChuanyuRoundStart } from './game-actions/brawl-phase-skills'
 import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
 import {
     GameState,
@@ -20,7 +20,7 @@ import { addLog, getActiveGeneral, getHandLimit, getAttackRange, resetActedFlags
 import { getGeneralById, getGeneralName, getSkillDefById, skillMatches } from './generals'
 import { DUFENG_SLOTS, initTurnActionPhase, beginActionPhase, beginExtraActionPhase, resetActionPhaseQuota, isHpMaxOverall } from './turn-action-phase'
 import { initTurnPhaseFlow, finishJudgePhaseAndContinue, finishDrawPhaseTail, drawForTurn, notifyDrawPhaseSkipped, hasYingziSkill, isHandMaxOverall } from './turn-phase-flow'
-import { initTurnStartPhase, runTurnStart, triggerFrontFlipSkills } from './turn-start-phase'
+import { initTurnStartPhase, maybeHuanleFeiyang, runTurnStart, triggerFrontFlipSkills } from './turn-start-phase'
 import { initTurnAdvance, executeCurrentStep, advanceStep, takeSpecialAction, restoreAfterSpecialAction, specialExcludedSeats, getUnitCandidates, advanceAfterTurn, resumeAdvanceAfterTurn, resumeStalledTurn, expireYuheng, advanceLandlordTurn, advancePairTurn, triggerDianjun, triggerTuweiReturn, maybeTianfengGanggengEnd } from './turn-advance'
 import { finishTurn, finishTurnTail, initTurnFinish } from './turn-finish'
 export { finishTurn } from './turn-finish'
@@ -551,6 +551,9 @@ export function continueFromPrepPhase(state: GameState): void {
         })
         return // 等待神速响应，后续由 handler 继续推进回合
     }
+
+    // 飞扬（欢乐成双 4 号位限定技）：准备阶段的询问放在准备工作收尾处
+    if (maybeHuanleFeiyang(state, general)) return
 
     // 说盟（孙乾）/ 偏宠（闪郭照）：准备阶段结束的检查点
     if (maybePianchongPhaseEnd(state, 'prep') || maybeShuomengPhaseEnd(state, 'prep')) return

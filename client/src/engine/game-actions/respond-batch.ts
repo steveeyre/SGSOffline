@@ -24,7 +24,7 @@ import { maybeLiubaLiuzhuanMark } from './weizi-skills'
 import { applyMengmoSwap } from './mengmo-swap'
 import { maybeZhujunShanJujiang } from './wangyun-zu-skills'
 import { maybeZhangliaoMouTuxi } from './zhangliao-mou-skills'
-import { runCardGainHooks } from './card-gain-hooks'
+import { runCardGainHooks, runHandIncreaseHooks } from './card-gain-hooks'
 import { handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
 
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, IntentUseSkill, isSpireVariant } from 'sgsoffline-shared'
@@ -582,6 +582,7 @@ export function resolveTrickArrows(a: TrickCaseArgs): { error: string } | void {
                 trickCardName: card.name,
                 trickTargetName: getGeneralName(others[i]),
                 quyi_fuqi_noRespond: fuqiBlocksResponse(state, gIdx, tIdx) || undefined,
+                unavoidable: card.unavoidable === true || undefined,
             },
         })
     }
@@ -678,12 +679,14 @@ export function processAutoExecutePendingImpl(state: GameState): void {
         }
 
         // 伏骑（麹义）：距离为1的目标不能响应此牌，无懈窗口结束后不必询问，直接受到 1 点伤害
-        if (ctx?.quyi_fuqi_noRespond && !ctx.needsNegate && !state.negateWindow) {
+        if ((ctx?.quyi_fuqi_noRespond || ctx?.unavoidable) && !ctx.needsNegate && !state.negateWindow) {
             state.pendingResponseQueue.shift()
             const fuqiTarget = state.generals[pending.targetGeneralIndex]
             const fuqiSource = state.generals[ctx.sourceGeneralIndex as number]
             if (fuqiTarget?.alive && fuqiSource?.alive) {
-                addLog(state, `【${getGeneralName(fuqiSource)}】发动【伏骑】，【${getGeneralName(fuqiTarget)}】不能响应${cardDisplayName({ name: ctx.trickCardName ?? '' })}`)
+                addLog(state, ctx.unavoidable
+                    ? `【${getGeneralName(fuqiSource)}】的${cardDisplayName({ name: ctx.trickCardName ?? '' })}不能被响应，【${getGeneralName(fuqiTarget)}】直接受到1点伤害`
+                    : `【${getGeneralName(fuqiSource)}】发动【伏骑】，【${getGeneralName(fuqiTarget)}】不能响应${cardDisplayName({ name: ctx.trickCardName ?? '' })}`)
                 dealDamage(state, fuqiSource, fuqiTarget, 1, ctx.sourceCardId)
             }
             continue
@@ -1466,6 +1469,8 @@ export function noteGainedHandCards(state: GameState): void {
         maybeZhangliaoMouTuxi(state, owner, added)
         // 获得牌钩子（萦香等）：其他角色从某人处获得牌（顺手牵羊 / 突袭 / 装备区被拿走等）
         if (prevOwn) runCardGainHooks(state, owner, added, prevOwn, curOwn)
+        // 手牌数增加：奉贽等「一名其他角色手牌数增加时」技能；只认张数真正变多，换牌不触发
+        if (ids.size > before.size) runHandIncreaseHooks(state, owner, added)
         // 同一张牌从队友手牌/装备区进入该角色手牌：交给队友的牌
         let transferred = 0
         const enyuanDonors = new Map<number, number>()

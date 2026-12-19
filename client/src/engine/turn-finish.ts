@@ -43,6 +43,7 @@ import { maybeRuanjiYonghuaiEnd } from './game-actions/ruanji-skills'
 import { returnPojunCards } from './game-actions/xusheng-skills'
 import { duduanAtTurnEnd } from './turn-duduan'
 import { maybeLiaohuaFuxiEnd } from './game-actions/liaohua-skills'
+import { clearHeqiYingjiAtTurnEnd } from './game-actions/brawl-card-skills'
 import { maybeShuomengPhaseEnd } from './shuomeng'
 import { maybePianchongPhaseEnd } from './pianchong'
 import { maybeJianlouGain } from './game-actions/wangjun-shan-skills'
@@ -538,6 +539,8 @@ export function finishTurnTail(state: GameState): void {
 
 /** 回合结束的记账与推进：跳过结束阶段的回合（秘会）也走这里 */
 export function finishTurnMeta(state: GameState): void {
+    // 绮胄（势贺齐）：每名角色的回合结束后，所有角色将手牌中的“应机”牌置入弃牌堆
+    clearHeqiYingjiAtTurnEnd(state)
     // 延时拼点：本回合仍未公开的拼点作废，拼点牌移回弃牌堆且不执行后续
     expireDelayedPindians(state)
     // 莽伏（SP陈宫）：此回合结束时移去剩余“伏兵”并失去等量体力

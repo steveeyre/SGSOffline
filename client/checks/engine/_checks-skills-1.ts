@@ -1145,8 +1145,8 @@ console.log('[技能发动时一并选目标/选牌]')
 
 {
     // 界公孙渊：一种颜色 → 摸一张并把本阶段上限改为 2；两种颜色 → 弃色拿牌，多拿失 1 体力
-    check('乱斗池已换入界公孙渊', BRAWL_POOL_IDS.includes('gongsunyuan_jie')
-        && !BRAWL_POOL_IDS.includes('gongsunyuan'))
+    check('公孙渊本体已删除，乱斗池保留界公孙渊',
+        BRAWL_POOL_IDS.includes('gongsunyuan_jie') && getGeneralById('gongsunyuan') === undefined)
     const s = build(['gongsunyuan_jie', 'huatuo', 'caocao'], ['guojia', 'zhenji', 'xiahoudun'], 76)
     const gs = s.generals[3]
     gs.hand = [
@@ -1164,8 +1164,8 @@ console.log('[技能发动时一并选目标/选牌]')
     check('怀异限两次：第二次仍可发动', !(second && 'error' in second), second)
     const hyCtx = pendingCtx(findPending(s, 'gongsunyuan_jie_huaiyi'))
     check('怀异两种颜色：询问弃哪种颜色',
-        hyCtx.gongsunyuan_huaiyi_redCount === 2 && hyCtx.gongsunyuan_huaiyi_blackCount === 1,
-        { red: hyCtx.gongsunyuan_huaiyi_redCount, black: hyCtx.gongsunyuan_huaiyi_blackCount })
+        hyCtx.gongsunyuan_jie_huaiyi_redCount === 2 && hyCtx.gongsunyuan_jie_huaiyi_blackCount === 1,
+        { red: hyCtx.gongsunyuan_jie_huaiyi_redCount, black: hyCtx.gongsunyuan_jie_huaiyi_blackCount })
     // 种子 3280522102 同型：这条询问带 options（弃红/弃黑），选色前不该要求先点目标，
     // 否则两个颜色按钮会一直置灰（=星张郃【知略】那类「选项点不动」）。
     const hyViewCtx = pendingCtx(toClientView(s, HUMAN_PLAYER_ID).pendingResponse)

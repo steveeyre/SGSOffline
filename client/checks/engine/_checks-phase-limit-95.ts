@@ -186,12 +186,6 @@ console.log('[出牌阶段限次·陷阵（gaoshun_xianzhen）]')
     check('陷阵：出牌阶段限一次——本阶段满额后再按被文本档拒绝', p.capOk && !p.belowBlocked && p.atMaxBlocked, JSON.stringify(p))
     check('陷阵：出牌阶段限一次——换一个出牌阶段次数重新计算', !p.nextBlocked, JSON.stringify(p))
 }
-console.log('[出牌阶段限次·怀异（gongsunyuan_huaiyi）]')
-{
-    const p = probe('gongsunyuan_huaiyi', 1)
-    check('怀异：出牌阶段限一次——本阶段满额后再按被文本档拒绝', p.capOk && !p.belowBlocked && p.atMaxBlocked, JSON.stringify(p))
-    check('怀异：出牌阶段限一次——换一个出牌阶段次数重新计算', !p.nextBlocked, JSON.stringify(p))
-}
 console.log('[出牌阶段限次·虎啸（guanyinping_huxiao）]')
 {
     const p = probe('guanyinping_huxiao', 1)

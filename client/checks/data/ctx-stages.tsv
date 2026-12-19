@@ -225,8 +225,8 @@ ganning_jie_fenwei_sourceIndex	询问+结算
 ganning_jie_fenwei_trickName	询问+结算
 ganning_shen_poxi_targetIndex	询问+结算
 gaolan_jungong_cost	询问+结算
-gongsunyuan_huaiyi_blackCount	询问+结算
-gongsunyuan_huaiyi_redCount	询问+结算
+gongsunyuan_jie_huaiyi_blackCount	询问+结算
+gongsunyuan_jie_huaiyi_redCount	询问+结算
 gongsunzan_mou_baojing_target	结算
 gongsunzan_mou_jiaodi_baseTargets	询问+结算
 gongsunzan_mou_jiaodi_cardId	询问+结算

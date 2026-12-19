@@ -110,6 +110,10 @@ console.log('[选将]')
         decidePickYield(picks(['dengai', 'zhangliao', 'wenpin', 'sunqian'])).yield === false)
     check('两个以上核心时让先',
         decidePickYield(picks(['guojia', 'liubei', 'huatuo', 'huangyueying'])).yield === true)
+    // 评分类改用标签表口径后（郭嘉 46.8，华佗/张飞/马超 25–30），池里只有郭嘉一个明显核心 → 先选；
+    // 旧技能加权口径下这四人核心分 74/70/71/64 全在 CORE_GAP 内，曾判让先（把郭嘉白送对手）。
+    check('表评分下单一强核心先选',
+        decidePickYield(picks(['guojia', 'huatuo', 'zhangfei', 'machao'])).yield === false)
     check('让先后暖方连拿第2、3抓',
         pickSequenceFor({ pickState: { yieldedPick: true } }).slice(0, 3).join()
             === [Faction.COOL, Faction.WARM, Faction.WARM].join())

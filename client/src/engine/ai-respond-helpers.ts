@@ -17,6 +17,7 @@ import {
     GameState,
     GeneralDefinition,
     SeatRole,
+    TrickCardName,
     TrickType,
 } from 'sgsoffline-shared'
 import { currentRound } from './game-actions/base'
@@ -24,13 +25,14 @@ import { chizhangBlocksCard, xiahuiLocksCard } from './game-actions/legal-gates'
 import { wanshaSpApplies, wanshaSpConvertsCard } from './game-actions/jiaxu-sp-skills'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
 import { positionScore, type TagSlot } from './position-score'
-import { enemyRankScore } from './ai-policy'
+import { enemyRankScore, equipmentScore, type Tempo } from './ai-policy'
 import { threatLevel } from './ai-taunt'
 import { isBlackCard, canPlayAsNegate } from './card-utils'
 import { damageSeverity } from './ai-damage'
 import { chainSplashValue, predictSlash, slashDamageAgainst, slashNature } from './ai-forecast'
 import { handDodgeChance } from './ai-memory'
 import { getAttackRange } from './game-state'
+import { getGeneralById } from './generals'
 import { damageBackfire, cardNeedScore } from './ai-synergy'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 import { keepValue } from './ai-keep-context'
@@ -130,8 +132,10 @@ export const RIVAL_STEP_WEIGHT = 0.4
  */
 export const CORE_PARTNER_WEIGHT = 5
 export const CORE_PARTNER_BONUS = 4
+// 口径：武将评分已改为标签表「统率三军六位置最高位置分」（0–100）。原 60 是旧技能加权口径
+// （均值约 66）的明显核心线；新口径四池均值约 35，45 相当于同一相对位置（约 +1.4σ）。
 export const CORE_GAP = 12
-export const CORE_FLOOR = 60
+export const CORE_FLOOR = 45
 
 /** 核心度：自身强度 + 与池内其他武将的强协同密度（能和多数武将组队的人才是核心） */
 /**
@@ -170,6 +174,81 @@ export function slashTargetValue(
         score += chainSplashValue(state, source, state.generals.indexOf(g), damage, slashNature(slash)) * 0.6
     }
     return score
+}
+
+/** 武器落到指定角色手里的价值：攻击范围增量、爆发计划与目标装备一起交给 equipmentScore。
+ *  连弩自带“手里至少两张杀即可连发”的爆发语义，不依赖当前回合节奏标志（题23）。 */
+export function weaponValueForGeneral(
+    state: GameState,
+    index: number,
+    weapon: Card | undefined,
+    opts: { hand?: Card[]; tempo?: Tempo; burst?: boolean } = {},
+): number {
+    if (!weapon) return 0
+    const g = state.generals[index]
+    if (!g) return 0
+    const hand = opts.hand ?? g.hand
+    const slashes = hand.filter((c) => isSlash(c)).length
+    const equipped = { ...g, equip: { ...g.equip, weapon } }
+    const simGenerals = state.generals.map((x) => (x === g ? equipped : x))
+    const foes = state.generals.filter((x) => x.alive && isEnemy(state, x, g.playerId))
+    const reachGain = foes.some((x) => {
+        const before = getAttackRange(g, x, state.generals).inRange
+        const after = getAttackRange(equipped, x, simGenerals).inRange
+        return !before && after
+    })
+    const fangtianReady = weapon.name !== EquipmentCardName.FANGTIAN_HALBERD || (
+        slashes > 0 && (
+            state.weaponEnhance === true
+                ? state.generals.filter((x) => x.alive && x.faction === g.faction).length
+                    < state.generals.filter((x) => x.alive && x.faction !== g.faction).length
+                : hand.length === 1 && hand.some(isSlash)
+        )
+    )
+    const burst = fangtianReady
+        && (opts.burst === true || (weapon.name === EquipmentCardName.CROSSBOW && slashes >= 2))
+    return equipmentScore(weapon, {
+        active: g,
+        tempo: opts.tempo ?? { aggressive: false, burst: 0, control: 0, output: 0, defense: 0, hold: 0 },
+        slashes,
+        reachGain,
+        burst,
+        enemyFire: false,
+        aoeHeavy: false,
+        needFire: false,
+        targetArmor: foes.some((x) => !!x.equip.armor),
+        targetHorse: foes.some((x) => !!(x.equip.plus_horse || x.equip.minus_horse)),
+        targetBare: foes.some((x) => x.hand.length === 0),
+        targetOppositeGender: foes.some((x) =>
+            getGeneralById(x.generalId)?.gender !== getGeneralById(g.generalId)?.gender),
+    })
+}
+
+/** 借刀找队友持刀者：把队友武器交给我方使用者后，武器在我方增值 vs 队友出杀收益。
+ *  只有队友应放弃出杀、且武器转给我方确实更值钱时才建议放弃；否则维持原来的出杀判断。 */
+export function evaluateBorrowAlly(
+    state: GameState,
+    holderIndex: number,
+    userIndex: number,
+    victimIndex: number,
+    opts: { userHand?: Card[]; tempo?: Tempo; burst?: boolean } = {},
+): { refuse: boolean; transferGain: number; slashValue: number } {
+    const holder = state.generals[holderIndex]
+    const user = state.generals[userIndex]
+    const victim = state.generals[victimIndex]
+    const weapon = holder?.equip.weapon
+    if (!holder?.alive || !user?.alive || !victim?.alive || !weapon) {
+        return { refuse: false, transferGain: 0, slashValue: 0 }
+    }
+    const transferGain = weaponValueForGeneral(state, userIndex, weapon, {
+        hand: opts.userHand ?? user.hand,
+        tempo: opts.tempo,
+        burst: opts.burst,
+    }) - weaponValueForGeneral(state, holderIndex, weapon)
+    const slashId = pickSlash(state, holderIndex)
+    const slashCard = slashId ? holder.hand.find((c) => c.id === slashId) : undefined
+    const slashValue = slashCard ? Math.max(0, slashTargetValue(state, victim, slashCard)) : 0
+    return { refuse: transferGain > 0 && transferGain > slashValue, transferGain, slashValue }
 }
 
 /** 敌方按威胁降序；传入集火目标时给它加权，避免伤害摊薄 */
@@ -414,6 +493,48 @@ export function canWeijing(g: GeneralView | undefined, state: GameState): boolea
     // 提交时被引擎以「本轮已发动过【卫境】」拒绝，本该出【闪】/【杀】的场合白丢一次防御。
     const roundNo = currentRound(state)
     return g.weijingRound === undefined || g.weijingRound !== roundNo
+}
+
+/**
+ * 顺队友手牌的唯一场景：队友拿着【南蛮入侵】/【万箭齐发】，
+ * 由更健康的己方角色来放能少吃一次群体伤害（例如 A2 血、B4 血、双方都不能响应）。
+ * 返回最值得拿的那张牌与收益差；收益不够就不拿 peach/dodge 这类队友保命牌。
+ */
+export function pickAllyStealCard(
+    state: GameState,
+    playerId: string,
+    pickerIndex: number,
+    holderIndex: number,
+): { card: Card; gain: number } | undefined {
+    const picker = state.generals[pickerIndex]
+    const holder = state.generals[holderIndex]
+    if (!picker?.alive || !holder?.alive || pickerIndex === holderIndex) return undefined
+    if (holder.faction !== picker.faction || isEnemy(state, holder, playerId)) return undefined
+    const canAnswer = (g: GeneralView, card: Card, skipId?: string): boolean => {
+        const isDodgeKind = card.name === TrickCardName.ARROWS
+        return g.hand.some((c) => c.id !== skipId && (isDodgeKind ? isDodge(c) : isSlash(c)))
+    }
+    const hitCost = (g: GeneralView, card: Card): number => {
+        const severity = damageSeverity(g, { state, card })
+        if (severity <= 0) return 0
+        const wounded = Math.max(0, 12 * (1 - g.hp / Math.max(1, g.maxHp)))
+        const danger = g.hp <= 2 ? 10 : 0
+        const commander = g.seatRole === SeatRole.COMMANDER ? 10 : 0
+        return severity + wounded + danger + commander
+    }
+    let best: { card: Card; gain: number } | undefined
+    for (const card of holder.hand) {
+        if (card.name !== TrickCardName.BARBARIANS && card.name !== TrickCardName.ARROWS) continue
+        if (picker.hand.some((c) => c.name === card.name)) continue
+        const allyUsesCost = canAnswer(picker, card) ? 0 : hitCost(picker, card)
+        const pickerUsesCost = canAnswer(holder, card, card.id) ? 0 : hitCost(holder, card)
+        const gain = allyUsesCost - pickerUsesCost
+        if (gain <= 4) continue
+        if (!best || gain > best.gain || (gain === best.gain && keepValue(card) > keepValue(best.card))) {
+            best = { card, gain }
+        }
+    }
+    return best
 }
 
 export const EQUIP_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE] as const

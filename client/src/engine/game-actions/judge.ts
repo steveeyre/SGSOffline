@@ -549,11 +549,11 @@ export function resolveSkillJudge(
                 { attackerIndex: number; targetIndex: number; amount: number; cardId?: string; opts?: Record<string, unknown> } | undefined
             const hyAttacker = hyResume ? state.generals[hyResume.attackerIndex] : undefined
             const hyTarget = hyResume ? state.generals[hyResume.targetIndex] : undefined
-            const gongsunyuan_huaiyi_redCount = judgeSuit === CardSuit.HEART || judgeSuit === CardSuit.DIAMOND
+            const hongyiJudgeRed = judgeSuit === CardSuit.HEART || judgeSuit === CardSuit.DIAMOND
             checkTiandu(state, judgingGeneral, judgeCard)
             if (!hyResume || !hyTarget) break
             let hyAmount = hyResume.amount
-            if (gongsunyuan_huaiyi_redCount) {
+            if (hongyiJudgeRed) {
                 if (hyTarget.alive) {
                     const hyDrawn = drawForGeneral(state, hyTarget, 1)
                     hyTarget.hand.push(...hyDrawn)

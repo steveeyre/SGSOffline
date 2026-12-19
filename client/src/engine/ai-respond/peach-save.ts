@@ -6,10 +6,11 @@
 import { zhenyuReady } from './shared'
 import { isEnemy, xiaofanResponseCandidates } from './deps'
 import { keepValue } from '../ai-keep-context'
+import { doomedFlankInfo } from '../ai-forecast'
 import { planPeachSave } from '../ai-respond-helpers'
 import type { PendingContext } from '../pending-context'
 import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
-import { CardCategory } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory } from 'sgsoffline-shared'
 import type { GameState, PendingResponse } from 'sgsoffline-shared'
 
 /** 求桃（PEACH_SAVE_ASK）：挑付款人、方法与牌，返回应记入 trace 的候选 key */
@@ -28,6 +29,36 @@ export function respondPeachSave(
 ): string | undefined {
     let traceChosenKey: string | undefined
     const declineKey = `${pending.type}:decline`
+    // 统率三军：己方边锋已被队友收掉并进入濒死，且判定下次行动前必死——不救：
+    // 桃留给能继续行动的队友；击杀奖励由队友拿（摸 2 张），避免敌方收掉后摸牌。
+    {
+        const dyingIndex = typeof ctx.dyingGeneralIndex === 'number' ? ctx.dyingGeneralIndex : -1
+        const dying = dyingIndex >= 0 ? state.generals[dyingIndex] : undefined
+        const attackerIndex = typeof ctx.attackerGeneralIndex === 'number' ? ctx.attackerGeneralIndex : -1
+        const attacker = attackerIndex >= 0 ? state.generals[attackerIndex] : undefined
+        const asker = state.generals[targetIndex]
+        const hasPeach = !!asker?.hand.some(
+            (c) => c.category === CardCategory.BASIC && c.name === BasicCardName.PEACH,
+        )
+        const hasSaveSkill = !!asker && (
+            knowsSkill(asker, 'chunyuqiong_mou_lingshu')
+            || knowsSkill(asker, 'wangmingshan_zu_shengmo')
+            || knowsSkill(asker, 'pengyang_xiaofan')
+            || zhenyuReady(state, asker)
+        )
+        if (dying?.alive && dyingIndex !== targetIndex && attacker?.alive
+            && attacker.faction === dying.faction && attackerIndex !== dyingIndex
+            && !isEnemy(state, attacker, playerId) && (hasPeach || hasSaveSkill)
+            && doomedFlankInfo(state, playerId, dyingIndex)?.doomed) {
+            traceCandidates.push({
+                key: declineKey, score: 96,
+                note: '不救必死边锋：留住【桃】',
+                act: { payload: { action: 'decline' } },
+            })
+            payload.action = 'decline'
+            return declineKey
+        }
+    }
     // 领戍（谋淳于琼）：本回合未受伤时把非基本手牌当【桃】救己方
     const lsPeachSelf = state.generals[targetIndex]
     const lsDying = typeof ctx.dyingGeneralIndex === 'number' ? state.generals[ctx.dyingGeneralIndex] : undefined

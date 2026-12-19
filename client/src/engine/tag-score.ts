@@ -81,6 +81,29 @@ export function tagSlotFit(id: string, slot: TagSlot): number | undefined {
     return 10 * tagDot(tags, slot) / TAG_FIT_UNIT
 }
 
+/**
+ * 武将评分的座位口径：统率三军六个座位（冷主/冷边先/冷边后、暖主/暖边先/暖边后）。
+ * 选将 base 用「六位置最高位置分」代表武将本身强度，不再用技能加权表（SKILL_SCORE）拼分。
+ */
+export const GENERAL_SCORE_SLOTS: readonly TagSlot[] = [
+    'coldCommander', 'coldFlankA', 'coldFlankB',
+    'warmCommander', 'warmFlankA', 'warmFlankB',
+]
+
+/**
+ * 武将评分（标签表口径，0–100）：统率三军六个位置分里最高的那一个。
+ * 表内没有标签的武将（尚未补表的批次 / 池外武将）返回 undefined，由调用方回退旧公式。
+ */
+export function tagGeneralScore(id: string): number | undefined {
+    if (!hasTags(id)) return undefined
+    let best: number | undefined
+    for (const slot of GENERAL_SCORE_SLOTS) {
+        const score = tagSlotScore(id, slot)
+        if (score !== undefined && (best === undefined || score > best)) best = score
+    }
+    return best
+}
+
 /** 对位计算用的四项能力；有标签走标签，没有则回退旧八维向量（由调用方提供） */
 export function tagAbilityOf(id: string): TagAbility | undefined {
     const tags = GENERAL_TAGS[id]

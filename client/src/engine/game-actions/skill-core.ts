@@ -54,8 +54,8 @@ import { maybeBuzhiHongde } from './buzhi-skills'
 import { maybeJuntun } from './dengai-sp-skills'
 import { maybeLiubaZhubi, maybeLiubaLiuzhuanCapture } from './weizi-skills'
 import { syncGuoyiLostKinds } from './luoxian-sp-skills'
-import { syncPoisonCardLoss } from './poison-skills'
 import { noteHandEmptied } from './luxun-mou-skills'
+import { runCardStateSyncHooks } from './card-state-sync-hooks'
 import './target-registry'
 import './responses'
 // 选项类技能的第二阶段处理器在 ./options；依赖由这个模块注入，保持 index → options 单向
@@ -407,6 +407,7 @@ export function checkAndOpenNegateWindow(state: GameState): void {
         undefined,
         true,  // hasFollowUpResponse
         ctx.sourceCardId,
+        ctx.unavoidable === true,
     )
 }
 
@@ -1077,8 +1078,8 @@ export function syncCardState(state: GameState, activeIdx: number = state.active
     // 逐武将计量放在最前：要在 noteGainedHandCards 消费摸牌归属之前读牌堆来源
     syncGeneralMetrics(state, activeIdx)
     syncCardLosses(state, activeIdx)
-    // 毒（加强版牌堆）：正面失去【毒】→ 获得一枚“毒”标记
-    syncPoisonCardLoss(state)
+    // 毒（加强版牌堆）：正面失去【毒】→ 获得一枚“毒”标记（由 poison-skills 登记在钩子里）
+    runCardStateSyncHooks(state)
     syncXuanfengLosses(state)
     syncCardLossCounts(state)
     // 果毅（SP罗宪）：本回合失去过的牌类型数

@@ -322,7 +322,7 @@ export interface Card {
     qiaoduiVoid?: boolean
     /** 刚谏（田丰）：此【杀】由刚谏生成，造成伤害时要撤掉使用者的「不能用锦囊」 */
     gangjianOwnerIndex?: number
-    /** 问计（刘琦）：这张牌是经「问计」从哪名角色手里交过来的——屯江按它继承来源角色的技能 */
+    /** 问计（SP刘琦）：这张牌是经「问计」从哪名角色手里交过来的——屯江按它继承来源角色的技能 */
     wenjiSourceGeneralId?: string
     /** 叛侵（孟获）：这张虚拟【南蛮入侵】由几张“蛮”转化而来 */
     panqinManCount?: number

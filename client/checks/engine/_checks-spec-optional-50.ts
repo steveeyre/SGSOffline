@@ -44,10 +44,6 @@ function notInvoked(genId: string, id: string, seed: number) {
     check('峻攻：不发动（不点技能）→ 不被系统代发、不弃牌不失体力、无残留询问', r.ok, r.detail)
 }
 {
-    const r = notInvoked('gongsunyuan', 'gongsunyuan_huaiyi', 2753)
-    check('怀异：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问', r.ok, r.detail)
-}
-{
     const r = notInvoked('gongsunyuan_jie', 'gongsunyuan_jie_huaiyi', 2754)
     check('怀异（界）：不发动（不点技能）→ 不被系统代发、不消耗次数、手牌体力装备不变、无残留询问', r.ok, r.detail)
 }

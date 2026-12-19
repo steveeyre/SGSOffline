@@ -306,7 +306,8 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
                 candidateCardIds: self.hand.map(c => c.id),
             }
         }
-        case 'doudizhu_feiyang': {
+        case 'doudizhu_feiyang':
+        case 'huanle_feiyang': {
             if (self.hand.length < 2) return null
             return { cardSelectOnActivate: true, minCards: 2, maxCards: 2, candidateCardIds: self.hand.map(c => c.id) }
         }
@@ -613,7 +614,7 @@ export function getSeatDistance(
     to: { alive: boolean },
     allGenerals: ReadonlyArray<{ alive: boolean; wenjiShadow?: boolean }>
 ): number {
-    // 问计（刘琦）的「隐身」不计入座次：既不算在距离里，也够不到别人
+    // 问计（SP刘琦）的「隐身」不计入座次：既不算在距离里，也够不到别人
     const aliveSeats = allGenerals.filter((g) => g.alive && !g.wenjiShadow)
     const fromIdx = aliveSeats.indexOf(from)
     const toIdx = aliveSeats.indexOf(to)

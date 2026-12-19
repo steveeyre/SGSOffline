@@ -20,7 +20,7 @@ import { getGeneralPool, getGeneralById } from '../../../src/engine/generals'
 import {
     dealDamage, handleRespond, handleUseCard, negateWindowTimeout, syncCardState,
 } from '../../../src/engine/game-actions'
-import { handleDiscard, handleEndTurn } from '../../../src/engine/turn-manager'
+import { handleDiscard, handleEndTurn, runTurnStart } from '../../../src/engine/turn-manager'
 import { listPlayOptions } from '../../../src/engine/local-ai'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../../src/engine/local-match'
 import { buildPairPools, getPairGeneralPool, getPairPointPickPool, pairSeatsOf } from '../../../src/modes/HappyPair/pair-draft'
@@ -99,7 +99,7 @@ assert(warmRows.mySeats.join(',') === '1,2' && warmRows.oppSeats.join(',') === '
     '执暖：上排 1/4 号位，下排 2/3 号位')
 assert(!warmRows.mineOnTop, '执暖时己方行显示在下方')
 
-console.log('[欢乐成双：1 号位初始手牌 -1]')
+console.log('[欢乐成双：1 号位初始手牌 -1、4 号位初始手牌 +1]')
 // 固定四名无摸牌阶段加成的武将，便于核对初始手牌数
 const fixed = createPairMatch(Faction.COOL, 777, false)
 const fixedDefs = ['guanyu', 'zhangfei', 'sunquan', 'huatuo'].map((id) => getGeneralById(id)!)
@@ -107,10 +107,16 @@ fixed.pairPick!.pools = fixedDefs.map((def) => [def])
 fixed.pairPick!.picked = fixedDefs.map((def) => def.id)
 setupPairPlay(fixed)
 assert(fixed.log.some((l) => l.text.includes('初始手牌 -1')), '日志记录 1 号位初始手牌 -1')
+assert(fixed.log.some((l) => l.text.includes('初始手牌 +1')), '日志记录 4 号位初始手牌 +1')
 assert(fixed.generals[0].hand.length === 5, `1 号位起手 3 张 + 首回合摸 2 张（实际 ${fixed.generals[0].hand.length}）`)
-assert(fixed.generals.slice(1).every((g) => g.hand.length === 4),
-    `其余三席各 4 张（实际 ${fixed.generals.slice(1).map((g) => g.hand.length).join('/')}）`)
-assert(fixed.deck.length === 143, `160 张牌堆扣除起手 17 张（实际 ${fixed.deck.length}）`)
+assert(fixed.generals[1].hand.length === 4 && fixed.generals[2].hand.length === 4,
+    `2、3 号位各 4 张（实际 ${fixed.generals[1].hand.length}/${fixed.generals[2].hand.length}）`)
+assert(fixed.generals[3].hand.length === 5, `4 号位起手 5 张（实际 ${fixed.generals[3].hand.length}）`)
+assert(fixed.deck.length === 142, `160 张牌堆扣除起手 16 张与 1 号位首回合摸 2 张（实际 ${fixed.deck.length}）`)
+assert(fixed.generals[3].acquiredSkills.includes('huanle_feiyang'), '4 号位获得限定技【飞扬】')
+assert(!fixed.generals[0].acquiredSkills.includes('huanle_feiyang')
+    && !fixed.generals[1].acquiredSkills.includes('huanle_feiyang')
+    && !fixed.generals[2].acquiredSkills.includes('huanle_feiyang'), '仅 4 号位拥有【飞扬】')
 
 console.log('[欢乐成双：述志开局]')
 const shuzhiState = createPairMatch(Faction.COOL, 778, false)
@@ -377,6 +383,62 @@ console.log('[欢乐成双：麒麟弓两匹马]')
     handleRespond(kb, HUMAN_PLAYER_ID, { action: 'minus' })
     assert(!cp.equip.minus_horse && !!cp.equip.plus_horse, '只弃掉所选的-1马')
     assert(cp.hp === 3, `被弃坐骑后仍然造成1点伤害（实际 ${cp.hp}）`)
+}
+
+console.log('[欢乐成双：4 号位限定技【飞扬】]')
+{
+    const delayedLe: Card = {
+        id: 'probe_huanle_le', suit: CardSuit.SPADE, value: 6, category: CardCategory.TRICK,
+        name: TrickCardName.OVERINDULGENCE, trickType: TrickType.DELAYED,
+    }
+    const enterSeat4Prep = (st: ReturnType<typeof fixedPairState>) => {
+        st.pendingResponseQueue = []
+        st.negateWindow = undefined
+        st.attackUsedThisTurn = 0
+        st.activeGeneralIndex = 3
+        st.activePlayerFaction = st.generals[3].faction
+        st.turnPhase = TurnPhase.TURN_START
+    }
+
+    const fy = fixedPairState(['guanyu', 'zhangfei', 'sunquan', 'huatuo'], 9110)
+    enterSeat4Prep(fy)
+    const fySeat4 = fy.generals[3]
+    fySeat4.judgeZone = [delayedLe]
+    runTurnStart(fy)
+    let fyPend = fy.pendingResponseQueue[0]
+    assert(fyPend?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && pendingCtx(fyPend).skillId === 'huanle_feiyang'
+        && fyPend.targetGeneralIndex === 3, '4 号位准备阶段询问限定技【飞扬】')
+    handleRespond(fy, HUMAN_PLAYER_ID, { action: 'confirm' })
+    fyPend = fy.pendingResponseQueue[0]
+    assert(fyPend?.type === ResponseType.SKILL_PICK_CARD
+        && pendingCtx(fyPend).skillId === 'huanle_feiyang', '确认【飞扬】后进入选牌')
+    const fyPicked = fySeat4.hand.slice(0, 2).map((c) => c.id)
+    handleRespond(fy, HUMAN_PLAYER_ID, { cardIds: fyPicked })
+    assert(fySeat4.judgeZone.length === 0, '【飞扬】弃置判定区一张牌')
+    assert(fyPicked.every((id) => !fySeat4.hand.some((c) => c.id === id)
+        && (fy.discard.some((c) => c.id === id)
+            || fy.generals.some((g) => (g.generalPile ?? []).some((c) => c.id === id)))), '【飞扬】弃置两张手牌')
+    assert(fySeat4.usedLimitedSkills.includes('huanle_feiyang'), '【飞扬】记入限定技已用')
+
+    // 限定技：下一回合即使再次满足条件也不再询问
+    enterSeat4Prep(fy)
+    fySeat4.judgeZone = [{ ...delayedLe, id: 'probe_huanle_le_2' }]
+    runTurnStart(fy)
+    assert(!fy.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'huanle_feiyang'),
+        '限定技使用后不再询问【飞扬】')
+
+    // 放弃不消耗限定技
+    const fyDecline = fixedPairState(['guanyu', 'zhangfei', 'sunquan', 'huatuo'], 9111)
+    enterSeat4Prep(fyDecline)
+    const declineSeat4 = fyDecline.generals[3]
+    declineSeat4.judgeZone = [{ ...delayedLe, id: 'probe_huanle_le_3' }]
+    runTurnStart(fyDecline)
+    assert(fyDecline.pendingResponseQueue[0]
+        && pendingCtx(fyDecline.pendingResponseQueue[0]).skillId === 'huanle_feiyang', '放弃前先询问【飞扬】')
+    handleRespond(fyDecline, HUMAN_PLAYER_ID, { action: 'decline' })
+    assert(fyDecline.log.some((l) => l.text.includes('放弃发动【飞扬】')), '日志记录放弃【飞扬】')
+    assert(!declineSeat4.usedLimitedSkills.includes('huanle_feiyang'), '放弃【飞扬】不记入限定技已用')
 }
 
 console.log('[选将：场上不重复]')

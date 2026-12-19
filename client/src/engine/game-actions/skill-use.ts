@@ -1741,8 +1741,8 @@ function useCaseGongsunyuanJieHuaiyi(a: SkillUseCaseArgs): { error: string } | v
             skillId: 'gongsunyuan_jie_huaiyi',
             skillName: '怀异',
             description: `弃置一种颜色的所有手牌（红${hyRed}张 / 黑${hyBlack}张），然后获得等量其他角色的各一张牌`,
-            gongsunyuan_huaiyi_redCount: hyRed,
-            gongsunyuan_huaiyi_blackCount: hyBlack,
+            gongsunyuan_jie_huaiyi_redCount: hyRed,
+            gongsunyuan_jie_huaiyi_blackCount: hyBlack,
             options: [
                 { action: 'red', label: `弃置所有红色手牌（${hyRed}张）` },
                 { action: 'black', label: `弃置所有黑色手牌（${hyBlack}张）` },
@@ -1751,41 +1751,6 @@ function useCaseGongsunyuanJieHuaiyi(a: SkillUseCaseArgs): { error: string } | v
     })
     return
 }
-
-/** gongsunyuan_huaiyi 的主动技结算（自 handleUseSkillImpl 的 switch 提取） */
-function useCaseGongsunyuanHuaiyi(a: SkillUseCaseArgs): { error: string } | void {
-    const {
-        state, general, data, name, targets, cardIds,
-        checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
-    } = a
-    if (!hasSkill(general, 'gongsunyuan_huaiyi')) return { error: '你没有此技能' }
-    const errHy = checkOncePerTurn('gongsunyuan_huaiyi')
-    if (errHy) return errHy
-    if (general.hand.length === 0) return { error: '没有手牌可展示' }
-    const gongsunyuan_huaiyi_redCount = general.hand.filter(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
-    const gongsunyuan_huaiyi_blackCount = general.hand.length - gongsunyuan_huaiyi_redCount
-    if (gongsunyuan_huaiyi_redCount === 0 || gongsunyuan_huaiyi_blackCount === 0) return { error: '手牌须包含两种颜色' }
-    markUsed('gongsunyuan_huaiyi')
-    addLog(state, `【${name}】发动【怀异】，展示${general.hand.length}张手牌`)
-    markDaili(state, general, [...general.hand])
-    state.pendingResponseQueue.unshift({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: state.generals.indexOf(general),
-        context: {
-            skillId: 'gongsunyuan_huaiyi',
-            skillName: '怀异',
-            description: `弃置一种颜色的所有手牌（红${gongsunyuan_huaiyi_redCount}张 / 黑${gongsunyuan_huaiyi_blackCount}张），然后获得等量其他角色的各一张牌`,
-            gongsunyuan_huaiyi_redCount,
-            gongsunyuan_huaiyi_blackCount,
-            options: [
-                { action: 'red', label: `弃置所有红色手牌（${gongsunyuan_huaiyi_redCount}张）` },
-                { action: 'black', label: `弃置所有黑色手牌（${gongsunyuan_huaiyi_blackCount}张）` },
-            ],
-        },
-    })
-    return
-}
-
 
 /** caifuren_xianzhou 的主动技结算（自 handleUseSkillImpl 的 switch 提取） */
 function useCaseCaifurenXianzhou(a: SkillUseCaseArgs): { error: string } | void {
@@ -2544,11 +2509,7 @@ export function handleUseSkillImpl(
         case 'xiahoushi_yanyu':
             return useCaseXiahoushiYanyu(caseArgs)
 
-        // ── 怀异（公孙渊）：展示手牌，弃一种颜色，获得等量其他角色的各一张牌
-        case 'gongsunyuan_huaiyi':
-            return useCaseGongsunyuanHuaiyi(caseArgs)
-
-        // ── 怀异（界公孙渊）：一种颜色 → 摸一张且本阶段改为限两次；两种颜色 → 同本体
+        // ── 怀异（界公孙渊）：一种颜色 → 摸一张且本阶段改为限两次；两种颜色 → 弃色拿牌
         case 'gongsunyuan_jie_huaiyi':
             return useCaseGongsunyuanJieHuaiyi(caseArgs)
 

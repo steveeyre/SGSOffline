@@ -36,7 +36,9 @@ import { isWithinDistanceOne } from './game-actions/base'
 import { maybeRestoreDuorui } from './game-actions/huanjie-skills'
 import { maybeCaozhenZhendi } from './game-actions/caozhen-skills'
 import { maybeGanfurenZhijieActionStart } from './game-actions/ganfuren-skills'
-import { maybeHulieYitouActionStart } from './game-actions/brawl-batch42-skills'
+import { maybeLiuqiWenjiStart } from './game-actions/liuqi-skills'
+import { maybeXushiWenguaGive } from './game-actions/brawl-hand-skills'
+import { maybeHulieYitouActionStart } from './game-actions/brawl-phase-skills'
 import { maybeWeiyanZhuangshi } from './game-actions/weiyan-shi-skills'
 import { maybeYangciQieyiStart, maybeYangbiaoJiannanStart } from './game-actions/wang-yang-zu-skills'
 import { maybeLutanKuquStart } from './game-actions/zu-xun-lu-skills'
@@ -326,6 +328,10 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     general.cardsUsedPhaseCount = 0
     // 智诫（甘夫人）：一名角色的出牌阶段开始时，可展示其一张手牌
     maybeGanfurenZhijieActionStart(state, general)
+    // 问计（刘琦）：出牌阶段开始时，令一名其他角色交给你一张牌
+    maybeLiuqiWenjiStart(state, general)
+    // 问卦（徐氏）：每名角色的出牌阶段限一次，交给徐氏一张牌
+    maybeXushiWenguaGive(state, general)
     // 倚投（胡烈）：其他角色的出牌阶段开始时
     maybeHulieYitouActionStart(state, general)
     // 抚循（族王浑）：记录本阶段开始时各角色的手牌数，用于“仅以此法变化过”的判定

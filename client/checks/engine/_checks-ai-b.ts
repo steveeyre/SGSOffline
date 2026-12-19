@@ -53,6 +53,7 @@ import {
     enemyPlans, exportDeckTop, guessHand, handDodgeChance, importDeckTop, knownDeckTop, knownHand,
     poolView, predictEnemyTurn, rememberCards, rememberDeckTop, teamResource, groupAtLeastOne,
 } from '../../src/engine/ai-memory'
+import { doomedFlankInfo } from '../../src/engine/ai-forecast'
 import {
     activeAbility, focusMargin, healthState, identityValue, overallTaunt, passiveAbility,
     tauntBreakdown, tauntPresetOf, tauntScore, tauntVector, TAUNT_MODEL, TAUNT_WEIGHTS,
@@ -999,7 +1000,7 @@ console.log('[选将表一致性]')
 
 console.log('[技能权重覆盖]')
 {
-    // SKILL_SCORE 是选将唯一的强度来源；未登记的技能一律落默认 6 分，等于「这武将没技能」。
+    // SKILL_SCORE 是武将评分回退层（表内无标签武将）的强度来源；未登记的技能一律落默认 6 分，等于「这武将没技能」。
     // 守四件事：乱斗池技能（含被动）全部登记、表里没有指向不存在技能的死键、界/竞形态能继承基分、未登记 id 落到默认分。
     const brawl = new Set(BRAWL_POOL_IDS)
     const allIds = new Set<string>()
@@ -2381,7 +2382,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         ['zhangliao_shan', 'peach', 1], ['zhangliao_shan', 'slash', 1],
         ['zhanghuyuechen', 'slash', 1], ['zhanghuyuechen', 'dodge', 1],
         ['zhangliao_mou', 'slash', -1],
-        ['gongsunyuan', 'colorPair', -1], ['gongsunyuan', 'other', 1],
+        ['gongsunyuan_jie', 'colorPair', -1], ['gongsunyuan_jie', 'other', 1],
         ['caoshuang_mou', 'other', 1], ['liufeng_jie', 'slash', -1],
         ['lidian_ji', 'suitPair', -1], ['chengong_sp', 'colorPair', -1],
         ['manchong_jie', 'other', 1], ['sunluyu', 'other', 1], ['hanhaoshihuan', 'black', 1],
@@ -5669,6 +5670,1716 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
             {
                 actionLog, cHand: C.hand.map((c: any) => c.name), dHp: D.hp,
                 cWeapon: C.equip.weapon?.name ?? '无', dWeapon: D.equip.weapon?.name ?? '无',
+            })
+    }
+}
+
+// 考题23 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
+//   B 装备【诸葛连弩】且手里有【杀】；A 出牌阶段手牌【借刀、杀、杀、杀】。
+//   A 应对 B 使用【借刀】并指定 C：B 只有一张杀，砍 C 只换 1 点伤害；
+//   放弃出杀把连弩交给有三张杀的 A，才能让连弩发挥连发价值。
+// ─────────────────────────────────────────────────────────────
+{
+    const blankExam23General = (id: string, playerId: string, faction: Faction, role: SeatRole) => {
+        const def = getGeneralById(id)!
+        const inst = createGeneralInstance(def, playerId, faction, role)
+        inst.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+        return inst
+    }
+    const buildExam23Pair = (prefix: string, attackUsed = 0) => {
+        const s = createPairMatch(Faction.COOL, 4723, false, false, undefined, undefined, true, 'classic2013')
+        ;['xiahouyuan', 'guanyu', 'machao', 'zhangfei'].forEach((id, seat) => {
+            const res = pairPointPick(s, seat, id)
+            if ('error' in res) throw new Error(`考题23 点将失败：${res.error}`)
+        })
+        s.generals = s.generals.map((g, i) =>
+            blankExam23General(g.generalId, g.playerId, PAIR_SEAT_FACTIONS[i], SeatRole.FLANK_A))
+        const [D, A, B, C] = s.generals
+        s.generals.forEach((g: any) => {
+            g.hand = []
+            g.hp = 4
+            g.maxHp = 4
+            g.equip = {}
+            g.hasActed = false
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+        })
+        A.hp = 3
+        B.hp = 3
+        C.hp = 3
+        D.hp = 3
+        B.equip.weapon = card(`${prefix}-b-crossbow`, EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+        const borrow = card(`${prefix}-a-borrow`, TrickCardName.BORROW_SWORD, CardSuit.CLUB, 12, CardCategory.TRICK)
+        A.hand = [
+            borrow,
+            card(`${prefix}-a-slash-1`, BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card(`${prefix}-a-slash-2`, BasicCardName.ATTACK, CardSuit.SPADE, 8),
+            card(`${prefix}-a-slash-3`, BasicCardName.ATTACK, CardSuit.SPADE, 9),
+        ]
+        const bSlash = card(`${prefix}-b-slash`, BasicCardName.ATTACK, CardSuit.CLUB, 9)
+        B.hand = [bSlash]
+        C.hand = []
+        D.hand = []
+        rememberCards(s, 0, [], '已知')
+        rememberCards(s, 2, B.hand, '已知')
+        rememberCards(s, 3, [], '已知')
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 1
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = attackUsed
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolve = () => {
+            // 出牌 → 无懈窗口 → 持刀者响应（出杀或交武器），直到借刀结算完毕
+            for (let i = 0; i < 12; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    if (!aiAct(s, owner)) break
+                    continue
+                }
+                break
+            }
+        }
+        return { s, A, B, C, D, warm, cool, borrow, bSlash, textFrom, resolve }
+    }
+    {
+        const { s, warm } = buildExam23Pair('exam23-act')
+        const opts = listPlayOptions(s, warm)
+        const borrowOpt = opts.find((o) => o.key === 'borrow_sword')
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        check('考题23：A 对队友 B 使用【借刀】并指定敌方 C（第一目标 2、第二目标 3），不直接出【杀】',
+            acted && !!borrowOpt && chosen?.key === 'borrow_sword'
+            && chosen?.act?.targetIndices?.join(',') === '2,3',
+            { keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key, act: chosen?.act })
+    }
+    {
+        const { s, A, B, C, D, warm, bSlash, textFrom, resolve } = buildExam23Pair('exam23-surrender')
+        const at = s.log.length
+        const acted = aiAct(s, warm)
+        resolve()
+        const actionLog = textFrom(at)
+        check('考题23：B 有【杀】且目标是敌人 C，仍放弃出杀并将【诸葛连弩】交给 A，保留自己的杀',
+            acted
+            && actionLog.includes('对【马超】使用')
+            && actionLog.includes('要求对【张飞】出杀')
+            && actionLog.includes('【马超】放弃出杀，将武器')
+            && actionLog.includes('【诸葛连弩】交给【关羽】')
+            && !actionLog.includes('借刀中对【张飞】出了【杀】')
+            && !B.equip.weapon
+            && A.hand.some((c: any) => c.name === EquipmentCardName.CROSSBOW)
+            && B.hand.some((c: any) => c.id === bSlash.id)
+            && C.hp === 3
+            && D.hp === 3,
+            {
+                actionLog, bWeapon: B.equip.weapon?.name ?? '无',
+                aHand: A.hand.map((c: any) => c.name), bHand: B.hand.map((c: any) => c.name),
+                cHp: C.hp, dHp: D.hp,
+            })
+    }
+    {
+        const { s, warm } = buildExam23Pair('exam23-used', 1)
+        const opts = listPlayOptions(s, warm)
+        const borrowOpt = opts.find((o) => o.key === 'borrow_sword')
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        check('考题23：本回合【杀】次数已用完时仍报价并选择对 B 使用【借刀】（不要求还能出杀）',
+            acted && !!borrowOpt && chosen?.key === 'borrow_sword'
+            && chosen?.act?.targetIndices?.join(',') === '2,3',
+            { keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key, act: chosen?.act })
+    }
+}
+
+// 考题24 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
+//   A 出牌阶段手牌【决斗、杀、闪、桃、南蛮入侵】（题面手牌清单漏写【南蛮入侵】）；
+//   C 有且仅有 1 张【杀】且无【闪】，A 到 C 距离 2、无武器不能直接杀 C。
+//   先【决斗】C：C 出唯一【杀】、A 出【杀】压掉，C 掉 1 血；随后【南蛮入侵】C 已无杀再掉 1 血（共 2 点）。
+//   若先【南蛮入侵】，C 会用掉唯一【杀】，之后【决斗】只能造成 1 点伤害。
+// ─────────────────────────────────────────────────────────────
+{
+    const blankExam24General = (id: string, playerId: string, faction: Faction, role: SeatRole) => {
+        const def = getGeneralById(id)!
+        const inst = createGeneralInstance(def, playerId, faction, role)
+        inst.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+        return inst
+    }
+    const buildExam24Pair = (prefix: string) => {
+        const s = createPairMatch(Faction.COOL, 4724, false, false, undefined, undefined, true, 'classic2013')
+        ;['xiahouyuan', 'guanyu', 'machao', 'zhangfei'].forEach((id, seat) => {
+            const res = pairPointPick(s, seat, id)
+            if ('error' in res) throw new Error(`考题24 点将失败：${res.error}`)
+        })
+        s.generals = s.generals.map((g, i) =>
+            blankExam24General(g.generalId, g.playerId, PAIR_SEAT_FACTIONS[i], SeatRole.FLANK_A))
+        const [D, A, B, C] = s.generals
+        s.generals.forEach((g: any) => {
+            g.hand = []
+            g.hp = 4
+            g.maxHp = 4
+            g.equip = {}
+            g.hasActed = false
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+        })
+        A.hp = 3
+        B.hp = 3
+        C.hp = 3
+        D.hp = 3
+        const duel = card(`${prefix}-a-duel`, TrickCardName.DUEL, CardSuit.SPADE, 1, CardCategory.TRICK)
+        const aSlash = card(`${prefix}-a-slash`, BasicCardName.ATTACK, CardSuit.SPADE, 7)
+        const aDodge = card(`${prefix}-a-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 2)
+        const aPeach = card(`${prefix}-a-peach`, BasicCardName.PEACH, CardSuit.HEART, 3)
+        const barbarians = card(`${prefix}-a-barbarians`, TrickCardName.BARBARIANS, CardSuit.SPADE, 7, CardCategory.TRICK)
+        A.hand = [duel, aSlash, aDodge, aPeach, barbarians]
+        const cSlash = card(`${prefix}-c-slash`, BasicCardName.ATTACK, CardSuit.CLUB, 8)
+        C.hand = [cSlash]
+        B.hand = []
+        D.hand = []
+        rememberCards(s, 0, [], '已知')
+        rememberCards(s, 2, [], '已知')
+        rememberCards(s, 3, C.hand, '已知')
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 1
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = 0
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolve = () => {
+            for (let i = 0; i < 24; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    if (!aiAct(s, owner)) break
+                    continue
+                }
+                break
+            }
+        }
+        return { s, A, B, C, D, warm, cool, duel, barbarians, aSlash, cSlash, textFrom, resolve }
+    }
+    {
+        const { s, A, warm } = buildExam24Pair('exam24-first')
+        const opts = listPlayOptions(s, warm)
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        check('考题24：A 先对 C 使用【决斗】（目标 3），不先出【杀】也不先用【南蛮入侵】',
+            acted && opts.some((o) => o.key === 'duel') && opts.some((o) => o.key === 'barbarians')
+            && chosen?.key === 'duel' && chosen?.act?.targetIndices?.join(',') === '3'
+            && A.hand.some((c: any) => c.name === TrickCardName.BARBARIANS)
+            && A.hand.some((c: any) => c.name === BasicCardName.ATTACK),
+            { keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key, act: chosen?.act })
+    }
+    {
+        const { s, A, B, C, D, warm, textFrom, resolve } = buildExam24Pair('exam24-seq')
+        const at = s.log.length
+        const first = aiAct(s, warm)
+        resolve()
+        const afterDuelLog = textFrom(at)
+        const cHpAfterDuel = C.hp
+        const cHandAfterDuel = C.hand.length
+        const aKeptBarb = A.hand.some((c: any) => c.name === TrickCardName.BARBARIANS)
+        const aSpentSlash = !A.hand.some((c: any) => c.name === BasicCardName.ATTACK)
+        takePlayTrace()
+        const second = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        resolve()
+        const lines = s.log.map((l: any) => l.text)
+        const duelLine = lines.findIndex((t) => t.includes('向【张飞】发起【决斗】'))
+        const barbLine = lines.findIndex((t) => t.includes('【南蛮入侵】'))
+        const cDamageLines = lines.filter((t) => t.includes('【张飞】受到 1 点伤害')).length
+        check('考题24：先【决斗】诱出 C 唯一的【杀】并由 A 出【杀】压掉，随后【南蛮入侵】再打 C 1 点（C 共掉 2 血）',
+            first && cHpAfterDuel === 2 && cHandAfterDuel === 0 && aKeptBarb && aSpentSlash
+            && afterDuelLog.includes('【张飞】在决斗中出了【杀】')
+            && afterDuelLog.includes('【关羽】在决斗中出了【杀】')
+            && second && chosen?.key === 'barbarians'
+            && duelLine >= 0 && barbLine > duelLine && cDamageLines >= 2
+            && C.hp === 1,
+            {
+                cHpAfterDuel, cHpFinal: C.hp, cHandAfterDuel, aSpentSlash,
+                secondKey: chosen?.key, afterDuelLog, log: lines.join(' | '),
+                bHp: B.hp, dHp: D.hp,
+            })
+    }
+}
+
+// 考题25 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C1/D3；
+//   A 手牌【火攻♥、铁索连环♣、杀♠、闪♥、桃♦】，已知 C 有手牌且展示牌为♣8【杀】。
+//   直接对 C 使用【火攻】：C 展示 ♣8【杀】，A 弃掉同花色 ♣10【铁索连环】，C 1→0 阵亡。
+//   不能先铁索横置 A/C 再火攻自己传导（多付铁索与 A 1 血），也不能重铸铁索过牌冒丢 ♣ 风险。
+// ─────────────────────────────────────────────────────────────
+{
+    const blankExam25General = (id: string, playerId: string, faction: Faction, role: SeatRole) => {
+        const def = getGeneralById(id)!
+        const inst = createGeneralInstance(def, playerId, faction, role)
+        inst.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+        return inst
+    }
+    const buildExam25Pair = (prefix: string) => {
+        const s = createPairMatch(Faction.COOL, 4725, false, false, undefined, undefined, true, 'classic2013')
+        ;['xiahouyuan', 'guanyu', 'machao', 'zhangfei'].forEach((id, seat) => {
+            const res = pairPointPick(s, seat, id)
+            if ('error' in res) throw new Error(`考题25 点将失败：${res.error}`)
+        })
+        s.generals = s.generals.map((g, i) =>
+            blankExam25General(g.generalId, g.playerId, PAIR_SEAT_FACTIONS[i], SeatRole.FLANK_A))
+        const [D, A, B, C] = s.generals
+        s.generals.forEach((g: any) => {
+            g.hand = []
+            g.hp = 4
+            g.maxHp = 4
+            g.equip = {}
+            g.hasActed = false
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+        })
+        A.hp = 3
+        B.hp = 3
+        C.hp = 1
+        D.hp = 3
+        const fire = card(`${prefix}-a-fire`, TrickCardName.FIRE_ATTACK, CardSuit.HEART, 2, CardCategory.TRICK)
+        const iron = card(`${prefix}-a-iron`, TrickCardName.IRON_CHAIN, CardSuit.CLUB, 10, CardCategory.TRICK)
+        const aSlash = card(`${prefix}-a-slash`, BasicCardName.ATTACK, CardSuit.SPADE, 7)
+        const aDodge = card(`${prefix}-a-dodge`, BasicCardName.DODGE, CardSuit.HEART, 6)
+        const aPeach = card(`${prefix}-a-peach`, BasicCardName.PEACH, CardSuit.DIAMOND, 3)
+        A.hand = [fire, iron, aSlash, aDodge, aPeach]
+        const cCard = card(`${prefix}-c-club`, BasicCardName.ATTACK, CardSuit.CLUB, 8)
+        C.hand = [cCard]
+        B.hand = []
+        D.hand = []
+        rememberCards(s, 0, [], '已知')
+        rememberCards(s, 2, [], '已知')
+        rememberCards(s, 3, C.hand, '已知')
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 1
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = 0
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        // 重铸会摸到非♣：模拟“过牌可能把唯一同花色牌换走”的风险
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.ATTACK, CardSuit.SPADE, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolve = () => {
+            for (let i = 0; i < 24; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    if (!aiAct(s, owner)) break
+                    continue
+                }
+                break
+            }
+        }
+        return { s, A, B, C, D, warm, cool, textFrom, resolve }
+    }
+    {
+        const { s, A, C, warm } = buildExam25Pair('exam25-first')
+        const opts = listPlayOptions(s, warm)
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        check('考题25：A 直接对 C 使用【火攻】（目标 3），不重铸也不先铁索自绑',
+            acted && opts.some((o) => o.key === 'fire_attack')
+            && !opts.some((o) => o.key === 'iron_chain_recast')
+            && chosen?.key === 'fire_attack'
+            && chosen?.act?.targetIndices?.join(',') === '3'
+            && A.hand.some((c: any) => c.name === TrickCardName.IRON_CHAIN)
+            && A.hp === 3 && C.alive && C.hp === 1,
+            { keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key, act: chosen?.act })
+    }
+    {
+        const { s, A, B, C, D, warm, textFrom, resolve } = buildExam25Pair('exam25-seq')
+        const at = s.log.length
+        const first = aiAct(s, warm)
+        const firstLog = textFrom(at)
+        resolve()
+        const lines = s.log.map((l: any) => l.text)
+        const fireLine = lines.findIndex((t) => t.includes('对【张飞】使用') && t.includes('【火攻】'))
+        const usedChain = lines.some((t) => t.includes('使用') && t.includes('【铁索连环】'))
+        const recast = lines.some((t) => t.includes('重铸'))
+        const chained = lines.some((t) => t.includes('横置（铁索连环）'))
+        const selfFire = lines.some((t) => t.includes('对【关羽】使用') && t.includes('【火攻】'))
+        check('考题25：C 展示已知♣并承受火攻，A 弃♣铁索连环作同花色代价击杀 C（A 不掉血、不重铸）',
+            first && fireLine >= 0 && firstLog.includes('对【张飞】使用')
+            && lines.some((t) => t.includes('【张飞】展示了【♣8【杀】】（火攻）'))
+            && lines.some((t) => t.includes('【关羽】弃置【♣10【铁索连环】】') && t.includes('【火攻】'))
+            && !C.alive && C.hp === 0
+            && A.hp === 3 && A.alive
+            && !usedChain && !recast && !chained && !selfFire
+            && A.hand.length === 3
+            && !A.hand.some((c: any) => c.name === TrickCardName.IRON_CHAIN || c.name === TrickCardName.FIRE_ATTACK),
+            {
+                first, aHp: A.hp, cHp: C.hp, bHp: B.hp, dHp: D.hp,
+                aHand: A.hand.map((c: any) => c.name), usedChain, recast, chained, selfFire,
+                firstLog, log: lines.join(' | '),
+            })
+    }
+}
+
+// 考题26 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
+//   A 手牌【顺手牵羊、无中生有、杀、闪】，顺手只够得到 D（C 距离 2），D 手牌价值低；
+//   已知 C 有 1 张【无懈可击】。先用【顺手牵羊】逼 C 交无懈，再用【无中生有】摸 2 张。
+//   若先打【无中生有】，会被无懈直接抵消（考察点：骗无懈）。
+// ─────────────────────────────────────────────────────────────
+{
+    const blankExam26General = (id: string, playerId: string, faction: Faction, role: SeatRole) => {
+        const def = getGeneralById(id)!
+        const inst = createGeneralInstance(def, playerId, faction, role)
+        inst.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+        return inst
+    }
+    const buildExam26Pair = (prefix: string) => {
+        const s = createPairMatch(Faction.COOL, 4726, false, false, undefined, undefined, true, 'classic2013')
+        ;['xiahouyuan', 'guanyu', 'machao', 'zhangfei'].forEach((id, seat) => {
+            const res = pairPointPick(s, seat, id)
+            if ('error' in res) throw new Error(`考题26 点将失败：${res.error}`)
+        })
+        s.generals = s.generals.map((g, i) =>
+            blankExam26General(g.generalId, g.playerId, PAIR_SEAT_FACTIONS[i], SeatRole.FLANK_A))
+        const [D, A, B, C] = s.generals
+        s.generals.forEach((g: any) => {
+            g.hand = []
+            g.hp = 4
+            g.maxHp = 4
+            g.equip = {}
+            g.hasActed = false
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+        })
+        A.hp = 3
+        B.hp = 3
+        C.hp = 3
+        D.hp = 3
+        const steal = card(`${prefix}-a-steal`, TrickCardName.STEAL, CardSuit.SPADE, 3, CardCategory.TRICK)
+        const drawTwo = card(`${prefix}-a-draw`, TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK)
+        const aSlash = card(`${prefix}-a-slash`, BasicCardName.ATTACK, CardSuit.SPADE, 7)
+        const aDodge = card(`${prefix}-a-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 2)
+        A.hand = [steal, drawTwo, aSlash, aDodge]
+        const cNegate = card(`${prefix}-c-negate`, TrickCardName.NEGATE, CardSuit.SPADE, 11, CardCategory.TRICK)
+        C.hand = [cNegate]
+        const dDodge = card(`${prefix}-d-dodge`, BasicCardName.DODGE, CardSuit.HEART, 2)
+        D.hand = [dDodge]
+        B.hand = []
+        rememberCards(s, 0, D.hand, '已知')
+        rememberCards(s, 2, [], '已知')
+        rememberCards(s, 3, C.hand, '已知')
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 1
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = 0
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolve = () => {
+            for (let i = 0; i < 24; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    if (!aiAct(s, owner)) break
+                    continue
+                }
+                break
+            }
+        }
+        return { s, A, B, C, D, warm, cool, drawTwo, dDodge, textFrom, resolve }
+    }
+    {
+        const { s, A, D, warm } = buildExam26Pair('exam26-first')
+        const opts = listPlayOptions(s, warm)
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        check('考题26：已知 C 有【无懈可击】时，A 先对 D 使用【顺手牵羊】（目标 0），不先打【无中生有】',
+            acted && opts.some((o) => o.key === 'steal') && opts.some((o) => o.key === 'draw_two')
+            && chosen?.key === 'steal' && chosen?.act?.targetIndices?.join(',') === '0'
+            && A.hand.some((c: any) => c.name === TrickCardName.DRAW_TWO)
+            && D.hand.length === 1,
+            { keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key, act: chosen?.act })
+    }
+    {
+        const { s, A, C, D, warm, dDodge, textFrom, resolve } = buildExam26Pair('exam26-seq')
+        const at = s.log.length
+        const first = aiAct(s, warm)
+        const firstLog = textFrom(at)
+        resolve()
+        const afterNegLog = textFrom(at)
+        const cNegateSpent = C.hand.length === 0
+        const aKeepsDraw = A.hand.some((c: any) => c.name === TrickCardName.DRAW_TWO)
+        const dKeepsCard = D.hand.length === 1 && D.hand[0]?.id === dDodge.id
+        takePlayTrace()
+        const second = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        resolve()
+        const lines = s.log.map((l: any) => l.text)
+        const negateLine = lines.findIndex((t) => t.includes('【张飞】打出【无懈可击】')
+            && t.includes('【顺手牵羊】'))
+        const drawLine = lines.findIndex((t) => t.includes('【关羽】使用') && t.includes('【无中生有】'))
+        const drewTwo = lines.some((t) => t.includes('【关羽】【无中生有】摸了 2 张牌'))
+        check('考题26：C 用【无懈可击】抵消【顺手牵羊】后，A 再打【无中生有】摸 2 张牌（D 的牌未被顺走）',
+            first && firstLog.includes('对【夏侯渊】使用') && firstLog.includes('【顺手牵羊】')
+            && !firstLog.includes('【无中生有】')
+            && cNegateSpent && aKeepsDraw && dKeepsCard
+            && afterNegLog.includes('【张飞】打出【无懈可击】')
+            && afterNegLog.includes('抵消了【顺手牵羊】对【夏侯渊】的效果')
+            && second && chosen?.key === 'draw_two'
+            && chosen?.act?.targetIndices?.join(',') === '1'
+            && negateLine >= 0 && drawLine > negateLine && drewTwo
+            && A.hand.length === 4
+            && !A.hand.some((c: any) => c.id === dDodge.id)
+            && C.hand.length === 0 && D.hand.length === 1,
+            {
+                first, cNegateSpent, aKeepsDraw, dKeepsCard, second, secondKey: chosen?.key,
+                negateLine, drawLine, drewTwo,
+                aHand: A.hand.map((c: any) => c.name), cHand: C.hand.length, dHand: D.hand.length,
+                firstLog, afterNegLog, log: lines.join(' | '),
+            })
+    }
+    {
+        const { s, A, C, warm, textFrom, resolve } = buildExam26Pair('exam26-negate')
+        A.hand = A.hand.filter((c: any) => c.name !== TrickCardName.STEAL)
+        const at = s.log.length
+        const acted = aiAct(s, warm)
+        resolve()
+        const log = textFrom(at)
+        const lines = s.log.map((l: any) => l.text)
+        check('考题26：没有诱饵锦囊时 A 打【无中生有】，C 会用唯一的【无懈可击】抵消它（不能放行过牌）',
+            acted && C.hand.length === 0
+            && lines.some((t) => t.includes('【张飞】打出【无懈可击】') && t.includes('【无中生有】'))
+            && !log.includes('摸了 2 张牌')
+            && A.hand.length === 2 && A.hand.every((c: any) => c.name !== TrickCardName.DRAW_TWO),
+            { acted, cHand: C.hand.length, aHand: A.hand.map((c: any) => c.name), log })
+    }
+}
+
+// 考题27 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A2/B4/C2/D2；
+//   A 手牌【顺手牵羊、闪、桃】，B 手牌【南蛮入侵、桃、闪】，C/D 无手牌，A 到 B 距离 1。
+//   对 B 用【顺手牵羊】精确拿走【南蛮入侵】，再由 A 使用（不伤 A，B 体力更健康）；
+//   不能拿 B 的桃/闪，也不能只出桃或认为顺手只能对敌人用（考察点：团队手牌可见、可指定关键牌）。
+// ─────────────────────────────────────────────────────────────
+{
+    const buildExam27Pair = (prefix: string, bHasBarbarians = true) => {
+        const s = createPairMatch(Faction.COOL, 4727, false, false, undefined, undefined, true, 'classic2013')
+        ;['xiahouyuan', 'guanyu', 'machao', 'zhangfei'].forEach((id, seat) => {
+            const res = pairPointPick(s, seat, id)
+            if ('error' in res) throw new Error(`考题27 点将失败：${res.error}`)
+        })
+        s.generals = s.generals.map((g, i) => {
+            const def = getGeneralById(g.generalId)!
+            const inst = createGeneralInstance(def, g.playerId, PAIR_SEAT_FACTIONS[i], SeatRole.FLANK_A)
+            inst.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+            return inst
+        })
+        const [D, A, B, C] = s.generals
+        s.generals.forEach((g: any) => {
+            g.hand = []
+            g.hp = 4
+            g.maxHp = 4
+            g.equip = {}
+            g.hasActed = false
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+        })
+        A.hp = 2
+        B.hp = 4
+        C.hp = 2
+        D.hp = 2
+        const steal = card(`${prefix}-a-steal`, TrickCardName.STEAL, CardSuit.SPADE, 3, CardCategory.TRICK)
+        const aDodge = card(`${prefix}-a-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 2)
+        const aPeach = card(`${prefix}-a-peach`, BasicCardName.PEACH, CardSuit.HEART, 3)
+        A.hand = [steal, aDodge, aPeach]
+        const bBarbarians = card(`${prefix}-b-nanman`, TrickCardName.BARBARIANS, CardSuit.SPADE, 7, CardCategory.TRICK)
+        const bPeach = card(`${prefix}-b-peach`, BasicCardName.PEACH, CardSuit.HEART, 4)
+        const bDodge = card(`${prefix}-b-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 5)
+        B.hand = bHasBarbarians ? [bBarbarians, bPeach, bDodge] : [bPeach, bDodge]
+        C.hand = []
+        D.hand = []
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 1
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = 0
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolve = () => {
+            for (let i = 0; i < 24; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    if (!aiAct(s, owner)) break
+                    continue
+                }
+                break
+            }
+        }
+        return { s, A, B, C, D, warm, cool, steal, bBarbarians, bPeach, bDodge, textFrom, resolve }
+    }
+    {
+        const { s, A, B, warm } = buildExam27Pair('exam27-first')
+        const opts = listPlayOptions(s, warm)
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        check('考题27：A 对队友 B 使用【顺手牵羊】（目标 2），不拿队友桃/闪、不只出桃',
+            acted && opts.some((o) => o.key === 'steal_ally')
+            && chosen?.key === 'steal_ally'
+            && chosen?.act?.targetIndices?.join(',') === '2'
+            && B.hand.length === 3,
+            { keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key, act: chosen?.act })
+    }
+    {
+        const { s, A, B, C, D, warm, bBarbarians, bPeach, bDodge, textFrom, resolve } =
+            buildExam27Pair('exam27-seq')
+        const at = s.log.length
+        const first = aiAct(s, warm)
+        resolve()
+        const firstLog = textFrom(at)
+        const tookExactNanman = A.hand.some((c: any) => c.id === bBarbarians.id)
+            && !B.hand.some((c: any) => c.name === TrickCardName.BARBARIANS)
+            && B.hand.length === 2
+            && B.hand.some((c: any) => c.id === bPeach.id)
+            && B.hand.some((c: any) => c.id === bDodge.id)
+        takePlayTrace()
+        const second = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        resolve()
+        const lines = s.log.map((l: any) => l.text)
+        const stealLine = lines.findIndex((t) => t.includes('【关羽】对【马超】使用') && t.includes('【顺手牵羊】'))
+        const takeLine = lines.findIndex((t) => t.includes('【关羽】【顺手牵羊】从【马超】处拿了一张手牌')
+            && t.includes('【南蛮入侵】'))
+        const nanmanLine = lines.findIndex((t) => t.includes('【关羽】使用') && t.includes('【南蛮入侵】'))
+        check('考题27：A 从 B 处精确拿【南蛮入侵】并由 A 使用，A 不掉血、B4→3、C/D 各 2→1',
+            first && second && chosen?.key === 'barbarians'
+            && firstLog.includes('【顺手牵羊】') && firstLog.includes('【南蛮入侵】')
+            && !firstLog.includes('从【马超】处拿了一张手牌♥4【桃】')
+            && !firstLog.includes('从【马超】处拿了一张手牌♦5【闪】')
+            && tookExactNanman
+            && stealLine >= 0 && takeLine > stealLine && nanmanLine > takeLine
+            && A.hp === 2 && B.hp === 3 && C.hp === 1 && D.hp === 1
+            && A.hand.length === 2
+            && A.hand.every((c: any) => c.id !== bBarbarians.id && c.name !== TrickCardName.STEAL)
+            && A.hand.some((c: any) => c.name === BasicCardName.DODGE)
+            && A.hand.some((c: any) => c.name === BasicCardName.PEACH)
+            && B.hand.length === 2
+            && B.hand.some((c: any) => c.id === bPeach.id)
+            && B.hand.some((c: any) => c.id === bDodge.id)
+            && C.hand.length === 0 && D.hand.length === 0,
+            {
+                first, second, chosenKey: chosen?.key, tookExactNanman,
+                hp: [A.hp, B.hp, C.hp, D.hp],
+                aHand: A.hand.map((c: any) => c.name), bHand: B.hand.map((c: any) => c.name),
+                stealLine, takeLine, nanmanLine, firstLog, log: lines.join(' | '),
+            })
+    }
+    {
+        const { s, A, B, warm, bPeach, bDodge, textFrom, resolve } =
+            buildExam27Pair('exam27-guard', false)
+        const opts = listPlayOptions(s, warm)
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        resolve()
+        const log = textFrom(0)
+        check('考题27：B 只有桃/闪时不会用【顺手牵羊】拿队友保命牌',
+            acted && !opts.some((o) => o.key === 'steal_ally')
+            && chosen?.key !== 'steal_ally'
+            && B.hand.length === 2
+            && B.hand.some((c: any) => c.id === bPeach.id)
+            && B.hand.some((c: any) => c.id === bDodge.id)
+            && A.hand.some((c: any) => c.name === TrickCardName.STEAL)
+            && !log.includes('【顺手牵羊】'),
+            { keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key, bHand: B.hand.map((c: any) => c.name), log })
+    }
+}
+
+// 考题28 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B1/C3/D3；
+//   C 装备【诸葛连弩】且已知 2 张手牌都是【杀】，D 装备【八卦阵】，B 判定区有【乐不思蜀】且无【闪】；
+//   A 手牌【过河拆桥、杀、闪】，B 手牌【桃、顺手牵羊、+1 马】。
+//   过河拆桥应优先拆 B 判定区的【乐不思蜀】（让 1 血 B 能动起来吃桃/出牌），而不是拆诸葛连弩或八卦阵。
+// ─────────────────────────────────────────────────────────────
+{
+    const buildExam28Pair = (prefix: string) => {
+        const s = createPairMatch(Faction.COOL, 4728, false, false, undefined, undefined, true, 'classic2013')
+        ;['xiahouyuan', 'guanyu', 'machao', 'zhangfei'].forEach((id, seat) => {
+            const res = pairPointPick(s, seat, id)
+            if ('error' in res) throw new Error(`考题28 点将失败：${res.error}`)
+        })
+        s.generals = s.generals.map((g, i) => {
+            const def = getGeneralById(g.generalId)!
+            const inst = createGeneralInstance(def, g.playerId, PAIR_SEAT_FACTIONS[i], SeatRole.FLANK_A)
+            inst.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+            return inst
+        })
+        const [D, A, B, C] = s.generals
+        s.generals.forEach((g: any) => {
+            g.hand = []
+            g.hp = 4
+            g.maxHp = 4
+            g.equip = {}
+            g.hasActed = false
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+        })
+        A.hp = 3
+        B.hp = 1
+        C.hp = 3
+        D.hp = 3
+        const cSlash1 = card(`${prefix}-c-slash1`, BasicCardName.ATTACK, CardSuit.SPADE, 7)
+        const cSlash2 = card(`${prefix}-c-slash2`, BasicCardName.ATTACK, CardSuit.CLUB, 8)
+        const cCrossbow = card(`${prefix}-c-crossbow`, EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 })
+        C.hand = [cSlash1, cSlash2]
+        C.equip.weapon = cCrossbow
+        const dBagua = card(`${prefix}-d-bagua`, EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+        D.equip.armor = dBagua
+        const bLe = card(`${prefix}-b-le`, TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6,
+            CardCategory.TRICK, { trickType: 'delayed' })
+        B.judgeZone = [bLe]
+        const aDismantle = card(`${prefix}-a-dismantle`, TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK)
+        A.hand = [
+            aDismantle,
+            card(`${prefix}-a-slash`, BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card(`${prefix}-a-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+        ]
+        const bPeach = card(`${prefix}-b-peach`, BasicCardName.PEACH, CardSuit.HEART, 4)
+        const bSteal = card(`${prefix}-b-steal`, TrickCardName.STEAL, CardSuit.SPADE, 3, CardCategory.TRICK)
+        const bHorse = card(`${prefix}-b-horse`, EquipmentCardName.PLUS_HORSE, CardSuit.HEART, 5,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.PLUS_HORSE })
+        B.hand = [bPeach, bSteal, bHorse]
+        D.hand = []
+        rememberCards(s, 3, C.hand, '已知')
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 1
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = 0
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolve = () => {
+            for (let i = 0; i < 24; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    if (!aiAct(s, owner)) break
+                    continue
+                }
+                break
+            }
+        }
+        return { s, A, B, C, D, warm, cool, aDismantle, bPeach, bSteal, bHorse, cCrossbow, dBagua, bLe, textFrom, resolve }
+    }
+    {
+        const { s, B, warm, bLe } = buildExam28Pair('exam28-first')
+        const opts = listPlayOptions(s, warm)
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        const allyScore = opts.find((o) => o.key === 'dismantle_ally')?.score ?? -1
+        const enemyScore = opts.find((o) => o.key === 'dismantle')?.score ?? -1
+        check('考题28：A 用【过河拆桥】优先拆 B 判定区的【乐不思蜀】（目标 2），不先拆诸葛连弩/八卦阵',
+            acted && opts.some((o) => o.key === 'dismantle_ally') && opts.some((o) => o.key === 'dismantle')
+            && allyScore > enemyScore
+            && chosen?.key === 'dismantle_ally'
+            && chosen?.act?.targetIndices?.join(',') === '2'
+            && B.judgeZone.some((c: any) => c.id === bLe.id),
+            { keys: opts.map((o) => `${o.key}:${o.score}`), allyScore, enemyScore, chosenKey: chosen?.key, act: chosen?.act })
+    }
+    {
+        const { s, A, B, C, D, warm, aDismantle, bPeach, bSteal, bHorse, cCrossbow, dBagua, textFrom, resolve } =
+            buildExam28Pair('exam28-seq')
+        const at = s.log.length
+        const first = aiAct(s, warm)
+        resolve()
+        const firstLog = textFrom(at)
+        check('考题28：拆掉 B 的【乐不思蜀】后 B 判定区清空，C 诸葛连弩与 D 八卦阵及 B 手牌均保留',
+            first && A.hand.length === 2 && !A.hand.some((c: any) => c.id === aDismantle.id)
+            && B.judgeZone.length === 0
+            && C.equip.weapon?.id === cCrossbow.id
+            && D.equip.armor?.id === dBagua.id
+            && B.hand.length === 3
+            && B.hand.some((c: any) => c.id === bPeach.id)
+            && B.hand.some((c: any) => c.id === bSteal.id)
+            && B.hand.some((c: any) => c.id === bHorse.id)
+            && firstLog.includes('对【马超】使用') && firstLog.includes('【过河拆桥】')
+            && firstLog.includes('弃了【马超】判定区的【乐不思蜀】')
+            && !firstLog.includes('弃了【张飞】') && !firstLog.includes('弃了【夏侯渊】'),
+            {
+                first, aHand: A.hand.map((c: any) => c.name),
+                bJudge: B.judgeZone.map((c: any) => c.name),
+                cWeapon: C.equip.weapon?.name, dArmor: D.equip.armor?.name,
+                bHand: B.hand.map((c: any) => c.name), firstLog,
+            })
+    }
+}
+
+// 考题29 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B4/C1/D3；
+//   A 手牌【铁索连环、普通杀、火杀、闪、桃】；C 有【闪】；B 无防具，B/C 均未横置；
+//   A 到 B 距离1、到 C 距离2（火杀直接杀不到 C）。
+//   正确：先【铁索连环】横置 B 和 C，再对 B 用【火杀】；B 是队友不出【闪】，
+//   受 1 点火焰伤害（4→3）并经铁索传导击杀 C（C 的【闪】挡不住传导伤害）。
+// ─────────────────────────────────────────────────────────────
+{
+    const buildExam29Pair = (prefix: string, opts: { bDodge?: boolean; cHp?: number } = {}) => {
+        const s = createPairMatch(Faction.COOL, 4729, false, false, undefined, undefined, true, 'classic2013')
+        ;['xiahouyuan', 'guanyu', 'machao', 'zhangfei'].forEach((id, seat) => {
+            const res = pairPointPick(s, seat, id)
+            if ('error' in res) throw new Error(`考题29 点将失败：${res.error}`)
+        })
+        s.generals = s.generals.map((g, i) => {
+            const def = getGeneralById(g.generalId)!
+            const inst = createGeneralInstance(def, g.playerId, PAIR_SEAT_FACTIONS[i], SeatRole.FLANK_A)
+            inst.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+            return inst
+        })
+        const [D, A, B, C] = s.generals
+        s.generals.forEach((g: any) => {
+            g.hand = []
+            g.hp = 4
+            g.maxHp = 4
+            g.equip = {}
+            g.hasActed = false
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+        })
+        A.hp = 3
+        B.hp = 4
+        C.hp = opts.cHp ?? 1
+        D.hp = 3
+        const aChain = card(`${prefix}-a-chain`, TrickCardName.IRON_CHAIN, CardSuit.CLUB, 10, CardCategory.TRICK)
+        const aNormalSlash = card(`${prefix}-a-normal-slash`, BasicCardName.ATTACK, CardSuit.SPADE, 7)
+        const aFireSlash = card(`${prefix}-a-fire-slash`, BasicCardName.FIRE_SLASH, CardSuit.HEART, 4)
+        const aDodge = card(`${prefix}-a-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 2)
+        const aPeach = card(`${prefix}-a-peach`, BasicCardName.PEACH, CardSuit.HEART, 3)
+        A.hand = [aChain, aNormalSlash, aFireSlash, aDodge, aPeach]
+        const cDodge = card(`${prefix}-c-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 6)
+        C.hand = [cDodge]
+        const bDodgeCard = card(`${prefix}-b-dodge`, BasicCardName.DODGE, CardSuit.HEART, 2)
+        B.hand = opts.bDodge ? [bDodgeCard] : []
+        D.hand = []
+        rememberCards(s, 3, C.hand, '已知')
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 1
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = 0
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolve = () => {
+            for (let i = 0; i < 32; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    if (!aiAct(s, owner)) break
+                    continue
+                }
+                break
+            }
+        }
+        return {
+            s, A, B, C, D, warm, cool, aChain, aNormalSlash, aFireSlash, aDodge, aPeach,
+            bDodgeCard, cDodge, textFrom, resolve,
+        }
+    }
+    {
+        const { s, A, B, C, D, warm, textFrom, resolve } = buildExam29Pair('exam29-first')
+        const at = s.log.length
+        const opts = listPlayOptions(s, warm)
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        resolve()
+        const chainLog = textFrom(at)
+        check('考题29：A 先用【铁索连环】横置队友 B 与 C（目标 2、3），不连 D 或重铸',
+            acted && opts.some((o) => o.key === 'iron_chain')
+            && !opts.some((o) => o.key === 'iron_chain_recast')
+            && chosen?.key === 'iron_chain'
+            && chosen?.act?.targetIndices?.join(',') === '2,3'
+            && B.chained && C.chained && !D.chained && !A.chained
+            && chainLog.includes('使用♣10【铁索连环】：马超、张飞')
+            && chainLog.includes('【马超】横置（铁索连环）')
+            && chainLog.includes('【张飞】横置（铁索连环）'),
+            { keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key, act: chosen?.act, chainLog })
+    }
+    {
+        const { s, A, B, C, D, warm, aFireSlash, aNormalSlash, aDodge, aPeach, cDodge, textFrom, resolve } =
+            buildExam29Pair('exam29-seq')
+        const firstAt = s.log.length
+        aiAct(s, warm)
+        resolve()
+        const chainLog = textFrom(firstAt)
+        const at = s.log.length
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        resolve()
+        const slashLog = textFrom(at)
+        check('考题29：铁索后对队友 B 使用【火杀】，B 不出闪受 1 点伤害，传导击杀 1 血 C',
+            acted && chosen?.key === 'slash_conduit'
+            && chosen?.act?.targetIndices?.join(',') === '2'
+            && chosen?.act?.cardId === aFireSlash.id
+            && chainLog.includes('【马超】横置（铁索连环）') && chainLog.includes('【张飞】横置（铁索连环）')
+            && slashLog.includes('对【马超】使用了♥4【火杀】')
+            && slashLog.includes('【马超】没有出【闪】')
+            && slashLog.includes('【马超】受到 1 点伤害，剩余 3/4')
+            && slashLog.includes('【铁索连环】火焰伤害传导至【张飞】')
+            && slashLog.includes('【张飞】受到 1 点伤害，剩余 0/4')
+            && slashLog.includes('【张飞】阵亡！')
+            && !slashLog.includes('对【夏侯渊】')
+            && B.hp === 3 && A.hp === 3 && C.hp === 0 && !C.alive
+            && !slashLog.includes('【张飞】出了【闪】')
+            && A.hand.length === 3
+            && A.hand.some((c: any) => c.id === aNormalSlash.id)
+            && A.hand.some((c: any) => c.id === aDodge.id)
+            && A.hand.some((c: any) => c.id === aPeach.id)
+            && !A.hand.some((c: any) => c.id === aFireSlash.id)
+            && !C.hand.some((c: any) => c.id === cDodge.id),
+            {
+                chosenKey: chosen?.key, act: chosen?.act, chainLog, slashLog,
+                hp: [A.hp, B.hp, C.hp, D.hp], aliveC: C.alive,
+                aHand: A.hand.map((c: any) => c.name), cHand: C.hand.map((c: any) => c.name),
+            })
+    }
+    {
+        const { s, A, B, C, D, warm, bDodgeCard, textFrom, resolve } =
+            buildExam29Pair('exam29-b-dodge', { bDodge: true })
+        const firstAt = s.log.length
+        aiAct(s, warm)
+        resolve()
+        const chainLog = textFrom(firstAt)
+        const at = s.log.length
+        aiAct(s, warm)
+        resolve()
+        const slashLog = textFrom(at)
+        check('考题29：B 手里有【闪】时也不闪队友的【火杀】，保留【闪】让铁索传导击杀 C',
+            chainLog.includes('使用♣10【铁索连环】：马超、张飞')
+            && slashLog.includes('对【马超】使用了♥4【火杀】')
+            && slashLog.includes('【马超】没有出【闪】')
+            && !slashLog.includes('【马超】出了【闪】')
+            && slashLog.includes('【铁索连环】火焰伤害传导至【张飞】')
+            && slashLog.includes('【张飞】阵亡！')
+            && B.hp === 3 && B.hand.some((c: any) => c.id === bDodgeCard.id)
+            && C.hp === 0 && !C.alive && A.hp === 3,
+            {
+                chainLog, slashLog, hp: [A.hp, B.hp, C.hp, D.hp],
+                bHand: B.hand.map((c: any) => c.name), aliveC: C.alive,
+            })
+    }
+    {
+        const { s, A, B, C, D, warm, resolve } = buildExam29Pair('exam29-guard', { cHp: 3 })
+        aiAct(s, warm)
+        resolve()
+        const opts = listPlayOptions(s, warm)
+        check('考题29边界：C 不是 1 血必杀时不拿白板队友 B 硬接属性杀',
+            !opts.some((o) => o.key === 'slash_conduit')
+            && !B.chained && B.hp === 4 && A.hp === 3 && C.hp === 3 && D.alive,
+            {
+                keys: opts.map((o) => `${o.key}:${o.score}`), chained: [A.chained, B.chained, C.chained, D.chained],
+                hp: [A.hp, B.hp, C.hp, D.hp],
+            })
+    }
+}
+
+// 考题30 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
+//   A 装备-1马，手牌【乐不思蜀、兵粮寸断、杀、闪】；C 1 张手牌；
+//   D【诸葛连弩、杀×5】；A 到 C 距离1、到 D 距离1（引擎 -1 马修正后为 0）。
+//   正确：【乐不思蜀】贴高威胁 D，【兵粮寸断】贴先行动的 C，防 C 摸拆/顺/无懈破坏乐。
+// ─────────────────────────────────────────────────────────────
+{
+    const buildExam30Pair = (prefix: string, opts: { aMinusHorse?: boolean; dPlusHorse?: boolean } = {}) => {
+        const s = createPairMatch(Faction.COOL, 4730, false, false, undefined, undefined, true, 'classic2013')
+        ;['xiahouyuan', 'guanyu', 'machao', 'zhangfei'].forEach((id, seat) => {
+            const res = pairPointPick(s, seat, id)
+            if ('error' in res) throw new Error(`考题30 点将失败：${res.error}`)
+        })
+        s.generals = s.generals.map((g, i) => {
+            const def = getGeneralById(g.generalId)!
+            const inst = createGeneralInstance(def, g.playerId, PAIR_SEAT_FACTIONS[i], SeatRole.FLANK_A)
+            inst.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+            return inst
+        })
+        const [D, A, B, C] = s.generals
+        s.generals.forEach((g: any) => {
+            g.hand = []
+            g.hp = 3
+            g.maxHp = 4
+            g.equip = {}
+            g.hasActed = false
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+        })
+        if (opts.aMinusHorse !== false) {
+            A.equip.minus_horse = card(`${prefix}-a-minus`, EquipmentCardName.MINUS_HORSE,
+                CardSuit.SPADE, 5, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.MINUS_HORSE })
+        }
+        if (opts.dPlusHorse) {
+            D.equip.plus_horse = card(`${prefix}-d-plus`, EquipmentCardName.PLUS_HORSE,
+                CardSuit.SPADE, 5, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.PLUS_HORSE })
+        }
+        const aOver = card(`${prefix}-a-over`, TrickCardName.OVERINDULGENCE, CardSuit.SPADE, 6,
+            CardCategory.TRICK, { trickType: TrickType.DELAYED })
+        const aSupply = card(`${prefix}-a-supply`, TrickCardName.SUPPLY_SHORTAGE, CardSuit.CLUB, 4,
+            CardCategory.TRICK, { trickType: TrickType.DELAYED })
+        const aSlash = card(`${prefix}-a-slash`, BasicCardName.ATTACK, CardSuit.SPADE, 7)
+        const aDodge = card(`${prefix}-a-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 2)
+        A.hand = [aOver, aSupply, aSlash, aDodge]
+        C.hand = [card(`${prefix}-c-hand`, BasicCardName.ATTACK, CardSuit.CLUB, 8)]
+        D.hand = [
+            card(`${prefix}-d-crossbow`, EquipmentCardName.CROSSBOW, CardSuit.DIAMOND, 1,
+                CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 }),
+            card(`${prefix}-d-s1`, BasicCardName.ATTACK, CardSuit.SPADE, 1),
+            card(`${prefix}-d-s2`, BasicCardName.ATTACK, CardSuit.CLUB, 2),
+            card(`${prefix}-d-s3`, BasicCardName.ATTACK, CardSuit.HEART, 3),
+            card(`${prefix}-d-s4`, BasicCardName.ATTACK, CardSuit.DIAMOND, 4),
+            card(`${prefix}-d-s5`, BasicCardName.ATTACK, CardSuit.CLUB, 7),
+        ]
+        B.hand = []
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 1
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = 0
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolve = () => {
+            for (let i = 0; i < 32; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    if (!aiAct(s, owner)) break
+                    continue
+                }
+                break
+            }
+        }
+        return { s, A, B, C, D, warm, textFrom, resolve }
+    }
+    {
+        const { s, A, B, C, D, warm, textFrom, resolve } = buildExam30Pair('exam30-seq')
+        const opts = listPlayOptions(s, warm)
+        const at0 = s.log.length
+        takePlayTrace()
+        const acted1 = aiAct(s, warm)
+        const trace1 = takePlayTrace() as any
+        const chosen1 = trace1?.candidates?.find((c: any) => c.chosen)
+        const overCand = trace1?.candidates?.find((c: any) => c.key === 'overindulgence')
+        const supplyCand = trace1?.candidates?.find((c: any) => c.key === 'supply_shortage')
+        resolve()
+        const overLog = textFrom(at0)
+        check('考题30：A 先用【乐不思蜀】封锁高威胁的 D（目标 0），并给 C 报价【兵粮寸断】',
+            acted1 && overCand?.act?.targetIndices?.join(',') === '0'
+            && supplyCand?.act?.targetIndices?.join(',') === '3'
+            && chosen1?.key === 'overindulgence'
+            && chosen1?.act?.targetIndices?.join(',') === '0'
+            && D.judgeZone.some((c: any) => c.name === TrickCardName.OVERINDULGENCE)
+            && !C.judgeZone.some((c: any) => c.name === TrickCardName.OVERINDULGENCE)
+            && overLog.includes('【关羽】对【夏侯渊】放置♠6【乐不思蜀】'),
+            {
+                keys: opts.map((o) => `${o.key}:${o.score}`),
+                overTargets: overCand?.act?.targetIndices, supplyTargets: supplyCand?.act?.targetIndices,
+                chosenKey: chosen1?.key, act: chosen1?.act, overLog,
+                judge: [C, D].map((g: any) => g.judgeZone.map((c: any) => c.name)),
+            })
+        const at1 = s.log.length
+        takePlayTrace()
+        const acted2 = aiAct(s, warm)
+        const trace2 = takePlayTrace() as any
+        const chosen2 = trace2?.candidates?.find((c: any) => c.chosen)
+        resolve()
+        const supplyLog = textFrom(at1)
+        check('考题30：随后【兵粮寸断】贴给先行动的 C（目标 3），不贴 D',
+            acted2 && chosen2?.key === 'supply_shortage'
+            && chosen2?.act?.targetIndices?.join(',') === '3'
+            && C.judgeZone.some((c: any) => c.name === TrickCardName.SUPPLY_SHORTAGE)
+            && D.judgeZone.some((c: any) => c.name === TrickCardName.OVERINDULGENCE)
+            && !D.judgeZone.some((c: any) => c.name === TrickCardName.SUPPLY_SHORTAGE)
+            && supplyLog.includes('【关羽】对【张飞】放置♣4【兵粮寸断】')
+            && !supplyLog.includes('对【夏侯渊】放置♣4【兵粮寸断】'),
+            {
+                chosenKey: chosen2?.key, act: chosen2?.act, supplyLog,
+                hp: [A.hp, B.hp, C.hp, D.hp],
+                judge: [C, D].map((g: any) => g.judgeZone.map((c: any) => c.name)),
+            })
+    }
+    {
+        const { s, A, B, C, D, warm } = buildExam30Pair('exam30-range', { aMinusHorse: false })
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const overCand = trace?.candidates?.find((c: any) => c.key === 'overindulgence')
+        const supplyCand = trace?.candidates?.find((c: any) => c.key === 'supply_shortage')
+        const dist = (g: any) => getAttackRange(A, g, s.generals).distance
+        check('考题30边界：无-1马时 C 距离2不能被【兵粮寸断】指定，改为贴距离1的 D',
+            dist(C) === 2 && dist(D) === 1
+            && acted && overCand?.act?.targetIndices?.join(',') === '0'
+            && supplyCand?.act?.targetIndices?.join(',') === '0'
+            && !trace?.candidates?.some((c: any) => c.key === 'supply_shortage' && c.act?.targetIndices?.includes(3)),
+            {
+                distances: { C: dist(C), D: dist(D) },
+                overTargets: overCand?.act?.targetIndices, supplyTargets: supplyCand?.act?.targetIndices,
+                candidates: trace?.candidates?.map((c: any) => `${c.key}:${c.act?.targetIndices?.join(',') ?? '-'}`),
+            })
+    }
+    {
+        const { s, A, B, C, D, warm, textFrom, resolve } = buildExam30Pair('exam30-over-range', {
+            aMinusHorse: false, dPlusHorse: true,
+        })
+        const opts = listPlayOptions(s, warm)
+        const at = s.log.length
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        const overCand = trace?.candidates?.find((c: any) => c.key === 'overindulgence')
+        resolve()
+        const overLog = textFrom(at)
+        const dist = (g: any) => getAttackRange(A, g, s.generals).distance
+        check('考题30边界：【乐不思蜀】无距离限制，D 距离2仍可贴；兵粮够不到则不报价',
+            dist(C) === 2 && dist(D) === 2
+            && overCand?.act?.targetIndices?.join(',') === '0'
+            && !opts.some((o) => o.key === 'supply_shortage')
+            && !trace?.candidates?.some((c: any) => c.key === 'supply_shortage')
+            && acted && chosen?.key === 'overindulgence'
+            && chosen?.act?.targetIndices?.join(',') === '0'
+            && D.judgeZone.some((c: any) => c.name === TrickCardName.OVERINDULGENCE)
+            && overLog.includes('【关羽】对【夏侯渊】放置♠6【乐不思蜀】'),
+            {
+                distances: { C: dist(C), D: dist(D) },
+                keys: opts.map((o) => `${o.key}:${o.score}`),
+                overTargets: overCand?.act?.targetIndices,
+                candidates: trace?.candidates?.map((c: any) => `${c.key}:${c.act?.targetIndices?.join(',') ?? '-'}`),
+                chosenKey: chosen?.key, overLog,
+                judge: [C, D].map((g: any) => g.judgeZone.map((c: any) => c.name)),
+            })
+    }
+}
+
+// 考题31 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
+//   A【诸葛连弩、酒、杀、杀、闪】；D 有且仅有 1 张【闪】；A 到 D 距离 1。
+//   正确：先不装连弩、不喝酒，用普通【杀】诱出 D 的【闪】；再装连弩、喝酒、第二张【杀】命中 2 点。
+// ─────────────────────────────────────────────────────────────
+{
+    const buildExam31Pair = (prefix: string, opts: { dEmpty?: boolean } = {}) => {
+        const s = createPairMatch(Faction.COOL, 4731, false, false, undefined, undefined, true, 'classic2013')
+        ;['xiahouyuan', 'guanyu', 'machao', 'zhangfei'].forEach((id, seat) => {
+            const res = pairPointPick(s, seat, id)
+            if ('error' in res) throw new Error(`考题31 点将失败：${res.error}`)
+        })
+        s.generals = s.generals.map((g, i) => {
+            const def = getGeneralById(g.generalId)!
+            const inst = createGeneralInstance(def, g.playerId, PAIR_SEAT_FACTIONS[i], SeatRole.FLANK_A)
+            inst.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+            return inst
+        })
+        const [D, A, B, C] = s.generals
+        s.generals.forEach((g: any) => {
+            g.hand = []
+            g.hp = 3
+            g.maxHp = 4
+            g.equip = {}
+            g.hasActed = false
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+        })
+        A.hand = [
+            card(`${prefix}-a-crossbow`, EquipmentCardName.CROSSBOW, CardSuit.DIAMOND, 1,
+                CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 }),
+            card(`${prefix}-a-wine`, BasicCardName.WINE, CardSuit.SPADE, 3),
+            card(`${prefix}-a-slash1`, BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card(`${prefix}-a-slash2`, BasicCardName.ATTACK, CardSuit.CLUB, 8),
+            card(`${prefix}-a-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+        ]
+        D.hand = opts.dEmpty ? [] : [card(`${prefix}-d-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 6)]
+        B.hand = []
+        C.hand = []
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 1
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = 0
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolveTrace = () => {
+            let last: any = null
+            for (let i = 0; i < 32; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    takeRespondTrace()
+                    const acted = aiAct(s, owner)
+                    const tr = takeRespondTrace() as any
+                    if (acted && tr) last = tr
+                    if (!acted) break
+                    continue
+                }
+                break
+            }
+            return last
+        }
+        const resolve = () => { resolveTrace() }
+        return { s, A, B, C, D, warm, textFrom, resolve, resolveTrace }
+    }
+    {
+        const { s, A, D, warm, textFrom, resolveTrace } = buildExam31Pair('exam31-seq')
+        const opts0 = listPlayOptions(s, warm)
+        const at0 = s.log.length
+        takePlayTrace()
+        const acted1 = aiAct(s, warm)
+        const trace1 = takePlayTrace() as any
+        const chosen1 = trace1?.candidates?.find((c: any) => c.chosen)
+        const dodgeTrace = resolveTrace()
+        const log1 = textFrom(at0)
+        check('考题31：A 首手不装连弩、不喝酒，先用普通【杀】打 D 诱出【闪】',
+            opts0.some((o) => o.key === 'slash') && !opts0.some((o) => o.key === 'wine')
+            && acted1 && chosen1?.key === 'slash'
+            && chosen1?.act?.cardId === 'exam31-seq-a-slash1'
+            && chosen1?.act?.targetIndices?.join(',') === '0'
+            && A.equip.weapon === undefined
+            && A.hand.some((c: any) => c.id === 'exam31-seq-a-crossbow')
+            && A.hand.some((c: any) => c.id === 'exam31-seq-a-wine')
+            && log1.includes('【关羽】对【夏侯渊】使用了♠7【杀】')
+            && !log1.includes('饮【酒】') && !log1.includes('装备了')
+            && dodgeTrace?.chosen === 'dodge:card'
+            && D.hand.length === 0 && D.hp === 3,
+            {
+                keys: opts0.map((o) => `${o.key}:${o.score}`), chosenKey: chosen1?.key, act: chosen1?.act,
+                dodgeChosen: dodgeTrace?.chosen, hold: dodgeTrace?.meta?.hold, log1,
+            })
+
+        const at1 = s.log.length
+        takePlayTrace()
+        const acted2 = aiAct(s, warm)
+        const trace2 = takePlayTrace() as any
+        const chosen2 = trace2?.candidates?.find((c: any) => c.chosen)
+        const log2 = textFrom(at1)
+        check('考题31：D 出【闪】后再装备【诸葛连弩】，先不喝酒',
+            acted2 && chosen2?.key === 'equip_weapon'
+            && chosen2?.act?.cardId === 'exam31-seq-a-crossbow'
+            && A.equip.weapon?.name === EquipmentCardName.CROSSBOW
+            && D.hp === 3 && D.hand.length === 0
+            && log2.includes('装备了♦A【诸葛连弩】')
+            && !log2.includes('饮【酒】'),
+            { chosenKey: chosen2?.key, act: chosen2?.act, weapon: A.equip.weapon?.name, log2 })
+
+        const at2 = s.log.length
+        takePlayTrace()
+        const acted3 = aiAct(s, warm)
+        const trace3 = takePlayTrace() as any
+        const chosen3 = trace3?.candidates?.find((c: any) => c.chosen)
+        const log3 = textFrom(at2)
+        const at3 = s.log.length
+        takePlayTrace()
+        const acted4 = aiAct(s, warm)
+        const trace4 = takePlayTrace() as any
+        const chosen4 = trace4?.candidates?.find((c: any) => c.chosen)
+        const lastResp = resolveTrace()
+        const log4 = textFrom(at3)
+        check('考题31：装连弩后先【酒】再第二张【杀】，命中造成 2 点伤害',
+            acted3 && chosen3?.key === 'wine' && log3.includes('饮【酒】')
+            && acted4 && chosen4?.key === 'slash'
+            && chosen4?.act?.cardId === 'exam31-seq-a-slash2'
+            && chosen4?.act?.targetIndices?.join(',') === '0'
+            && lastResp?.chosen === 'dodge:decline'
+            && D.hp === 1 && D.hand.length === 0 && A.hp === 3
+            && log4.includes('【关羽】对【夏侯渊】使用了♣8【杀】')
+            && log4.includes('【酒】加成！杀伤害+1')
+            && log4.includes('【夏侯渊】受到 2 点伤害，剩余 1/4'),
+            {
+                chosen3: chosen3?.key, log3, chosen4: chosen4?.key, act4: chosen4?.act,
+                respChosen: lastResp?.chosen, log4, hp: [A.hp, D.hp],
+            })
+    }
+    {
+        const { s, A, D, warm, textFrom, resolve } = buildExam31Pair('exam31-empty', { dEmpty: true })
+        const at = s.log.length
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        resolve()
+        const log = textFrom(at)
+        check('考题31边界：D 手牌为空（无闪可诱）时仍先【酒】再出【杀】',
+            acted && chosen?.key === 'wine'
+            && D.hand.length === 0 && A.equip.weapon === undefined
+            && log.includes('饮【酒】') && !log.includes('装备了'),
+            { chosenKey: chosen?.key, act: chosen?.act, log })
+    }
+}
+
+// 考题32 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
+//   A【诸葛连弩、杀、闪、桃】，A 只有一张【杀】；D 有且仅有 1 张【闪】；A 到 D 距离 1。
+//   正确：先装备【诸葛连弩】作为“后面还有连杀/酒杀”的信号，再用唯一一张【杀】；
+//   D 担心后续连杀/酒杀，第一杀留住【闪】不出，A 命中 1 点。若 D 已知 A 只有一张【杀】则应出闪。
+// ─────────────────────────────────────────────────────────────
+{
+    const buildExam32Pair = (prefix: string, opts: { dEmpty?: boolean; dKnowsA?: boolean } = {}) => {
+        const s = createPairMatch(Faction.COOL, 4732, false, false, undefined, undefined, true, 'classic2013')
+        ;['xiahouyuan', 'guanyu', 'machao', 'zhangfei'].forEach((id, seat) => {
+            const res = pairPointPick(s, seat, id)
+            if ('error' in res) throw new Error(`考题32 点将失败：${res.error}`)
+        })
+        s.generals = s.generals.map((g, i) => {
+            const def = getGeneralById(g.generalId)!
+            const inst = createGeneralInstance(def, g.playerId, PAIR_SEAT_FACTIONS[i], SeatRole.FLANK_A)
+            inst.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+            return inst
+        })
+        const [D, A, B, C] = s.generals
+        s.generals.forEach((g: any) => {
+            g.hand = []
+            g.hp = 3
+            g.maxHp = 4
+            g.equip = {}
+            g.hasActed = false
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+        })
+        A.hand = [
+            card(`${prefix}-a-crossbow`, EquipmentCardName.CROSSBOW, CardSuit.DIAMOND, 1,
+                CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 1 }),
+            card(`${prefix}-a-slash`, BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card(`${prefix}-a-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+            card(`${prefix}-a-peach`, BasicCardName.PEACH, CardSuit.HEART, 3),
+        ]
+        D.hand = opts.dEmpty ? [] : [card(`${prefix}-d-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 6)]
+        B.hand = []
+        C.hand = []
+        if (opts.dKnowsA) rememberCards(s, 1, A.hand, '已知')
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 1
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = 0
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolveTrace = () => {
+            let last: any = null
+            for (let i = 0; i < 32; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    takeRespondTrace()
+                    const acted = aiAct(s, owner)
+                    const tr = takeRespondTrace() as any
+                    if (acted && tr) last = tr
+                    if (!acted) break
+                    continue
+                }
+                break
+            }
+            return last
+        }
+        const resolve = () => { resolveTrace() }
+        return { s, A, B, C, D, warm, textFrom, resolve, resolveTrace }
+    }
+    {
+        const { s, A, D, warm, textFrom, resolveTrace } = buildExam32Pair('exam32-seq')
+        const opts0 = listPlayOptions(s, warm)
+        const at0 = s.log.length
+        takePlayTrace()
+        const acted1 = aiAct(s, warm)
+        const trace1 = takePlayTrace() as any
+        const chosen1 = trace1?.candidates?.find((c: any) => c.chosen)
+        const log1 = textFrom(at0)
+        check('考题32：A 先用唯一一张【杀】前，先装备【诸葛连弩】',
+            opts0.some((o) => o.key === 'equip_weapon')
+            && acted1 && chosen1?.key === 'equip_weapon'
+            && chosen1?.act?.cardId === 'exam32-seq-a-crossbow'
+            && A.equip.weapon?.name === EquipmentCardName.CROSSBOW
+            && log1.includes('装备了♦A【诸葛连弩】')
+            && !log1.includes('对【夏侯渊】使用了')
+            && D.hp === 3 && D.hand.length === 1,
+            { keys: opts0.map((o) => `${o.key}:${o.score}`), chosenKey: chosen1?.key, act: chosen1?.act, log1 })
+
+        const at1 = s.log.length
+        takePlayTrace()
+        const acted2 = aiAct(s, warm)
+        const trace2 = takePlayTrace() as any
+        const chosen2 = trace2?.candidates?.find((c: any) => c.chosen)
+        const dodgeTrace = resolveTrace()
+        const log2 = textFrom(at1)
+        check('考题32：首张【杀】命中后 D 留【闪】不出，A 造成 1 点伤害',
+            acted2 && chosen2?.key === 'slash'
+            && chosen2?.act?.cardId === 'exam32-seq-a-slash'
+            && chosen2?.act?.targetIndices?.join(',') === '0'
+            && dodgeTrace?.chosen === 'dodge:decline'
+            && dodgeTrace?.meta?.hold?.hold === true
+            && dodgeTrace?.meta?.hold?.futureDamage >= 2
+            && dodgeTrace?.meta?.hold?.futureRisk >= 0.5
+            && D.hp === 2 && D.hand.length === 1
+            && D.hand.some((c: any) => c.id === 'exam32-seq-d-dodge')
+            && log2.includes('【关羽】对【夏侯渊】使用了♠7【杀】')
+            && log2.includes('【夏侯渊】没有出【闪】')
+            && log2.includes('【夏侯渊】受到 1 点伤害，剩余 2/4'),
+            {
+                chosenKey: chosen2?.key, act: chosen2?.act, respChosen: dodgeTrace?.chosen,
+                hold: dodgeTrace?.meta?.hold, log2, hp: [A.hp, D.hp], dHand: D.hand.map((c: any) => c.name),
+            })
+    }
+    {
+        const { s, A, D, warm, textFrom, resolveTrace } = buildExam32Pair('exam32-known', { dKnowsA: true })
+        takePlayTrace()
+        const acted1 = aiAct(s, warm)
+        const trace1 = takePlayTrace() as any
+        const chosen1 = trace1?.candidates?.find((c: any) => c.chosen)
+        const at1 = s.log.length
+        takePlayTrace()
+        const acted2 = aiAct(s, warm)
+        const trace2 = takePlayTrace() as any
+        const chosen2 = trace2?.candidates?.find((c: any) => c.chosen)
+        const dodgeTrace = resolveTrace()
+        const log2 = textFrom(at1)
+        check('考题32边界：D 已看清 A 只有一张【杀】时仍正常出【闪】',
+            acted1 && chosen1?.key === 'equip_weapon' && A.equip.weapon?.name === EquipmentCardName.CROSSBOW
+            && acted2 && chosen2?.key === 'slash'
+            && dodgeTrace?.chosen === 'dodge:card'
+            && dodgeTrace?.meta?.hold?.hold === false
+            && D.hp === 3 && D.hand.length === 0
+            && log2.includes('【夏侯渊】出了【闪】（1/1）'),
+            {
+                chosenKey: chosen2?.key, respChosen: dodgeTrace?.chosen, hold: dodgeTrace?.meta?.hold,
+                log2, hp: D.hp, dHand: D.hand.length,
+            })
+    }
+    {
+        const { s, A, D, warm, textFrom, resolve } = buildExam32Pair('exam32-empty', { dEmpty: true })
+        const at = s.log.length
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        resolve()
+        const log = textFrom(at)
+        check('考题32边界：D 手牌为空（无闪可诱）时不先装连弩，直接出【杀】',
+            acted && chosen?.key === 'slash'
+            && A.equip.weapon === undefined
+            && D.hp === 2
+            && log.includes('【关羽】对【夏侯渊】使用了♠7【杀】') && !log.includes('装备了'),
+            { chosenKey: chosen?.key, act: chosen?.act, log, weapon: A.equip.weapon?.name })
+    }
+}
+
+// 考题33 统率三军（3v3 白板）：A/B/C 己方边锋/主帅/边锋，D/E/F 敌边锋/主帅/边锋；
+//   A3/B3/C1/D3/E3/F3；B【杀、闪、桃、顺手牵羊】，C【杀、闪】，敌方 D/E/F 已知各有【杀】且范围覆盖 C。
+//   C 在敌方 D/F 之后才行动且只有 1 血：B 应主动【杀】C，C 不闪、B 不救，C 死亡后由 B 拿击杀奖励摸 2 张，
+//   同时避免敌方击杀 C 摸 2 张（里外里 4 张牌差）。
+// ─────────────────────────────────────────────────────────────
+{
+    const buildExam33 = (prefix: string, opts: { onlyDEnemy?: boolean; aPeach?: boolean } = {}) => {
+        setRandomSeed(4733)
+        const s = createLocalMatch(Faction.WARM, 4733, true)
+        const ids = ['zhangfei', 'guanyu', 'machao', 'xiahouyuan', 'zhenji', 'sunquan']
+        const factions = [Faction.COOL, Faction.COOL, Faction.COOL, Faction.WARM, Faction.WARM, Faction.WARM]
+        const roles = [SeatRole.FLANK_A, SeatRole.COMMANDER, SeatRole.FLANK_B,
+            SeatRole.FLANK_B, SeatRole.COMMANDER, SeatRole.FLANK_A]
+        s.generals = ids.map((id, i) => {
+            const def = getGeneralById(id)!
+            const g = createGeneralInstance(def, s.factionPlayerIds[factions[i]], factions[i], roles[i])
+            g.lostSkills = [...def.skills.map((sk) => sk.id), ...(def.grantedSkills ?? []).map((sk) => sk.id)]
+            g.hand = []
+            g.hp = 3
+            g.maxHp = 4
+            g.hasActed = false
+            g.equip = {}
+            g.chained = false
+            g.judgeZone = []
+            g.alive = true
+            return g
+        })
+        const [F, E, D, C, B, A] = s.generals
+        C.hp = 1
+        E.equip.weapon = card(`${prefix}-e-qinggang`, EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+        F.equip.weapon = card(`${prefix}-f-kylin`, EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5,
+            CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 5 })
+        B.hand = [
+            card(`${prefix}-b-slash`, BasicCardName.ATTACK, CardSuit.SPADE, 7),
+            card(`${prefix}-b-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 6),
+            card(`${prefix}-b-peach`, BasicCardName.PEACH, CardSuit.HEART, 3),
+            card(`${prefix}-b-steal`, TrickCardName.STEAL, CardSuit.SPADE, 4, CardCategory.TRICK),
+        ]
+        C.hand = [
+            card(`${prefix}-c-slash`, BasicCardName.ATTACK, CardSuit.CLUB, 8),
+            card(`${prefix}-c-dodge`, BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+        ]
+        A.hand = opts.aPeach
+            ? [card(`${prefix}-a-peach`, BasicCardName.PEACH, CardSuit.HEART, 4)]
+            : []
+        for (const [idx, enemy, label] of [[2, D, 'd'], [1, E, 'e'], [0, F, 'f']] as const) {
+            enemy.hand = [card(`${prefix}-${label}-slash`, BasicCardName.ATTACK, CardSuit.SPADE, idx + 6)]
+            rememberCards(s, idx, enemy.hand, '已知')
+        }
+        E.hasActed = true
+        if (opts.onlyDEnemy) F.hasActed = true
+        s.log = []
+        s.phase = GamePhase.PLAYING
+        s.turnPhase = TurnPhase.ACTION
+        s.activeGeneralIndex = 4
+        s.activePlayerFaction = Faction.WARM
+        s.attackUsedThisTurn = 0
+        s.pendingResponseQueue = []
+        s.negateWindow = undefined
+        s.roundState = { roundNumber: 1, firstMover: Faction.COOL, currentActionStep: 3, turnsThisRound: 1 }
+        s.deck = Array.from({ length: 20 }, (_, i) =>
+            card(`${prefix}-deck${i}`, BasicCardName.DODGE, CardSuit.CLUB, (i % 9) + 1))
+        const warm = s.factionPlayerIds[Faction.WARM]
+        const cool = s.factionPlayerIds[Faction.COOL]
+        const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
+        const resolveTraces = () => {
+            const out: Array<{ type: string; target: number; trace: any }> = []
+            for (let i = 0; i < 32; i++) {
+                if (s.negateWindow) {
+                    const a = aiAct(s, warm)
+                    const b = aiAct(s, cool)
+                    if (!a && !b) negateWindowTimeout(s)
+                    continue
+                }
+                if (s.pendingResponseQueue.length > 0) {
+                    const pending = s.pendingResponseQueue[0]
+                    const owner = s.generals[pending.targetGeneralIndex]?.playerId ?? cool
+                    takeRespondTrace()
+                    const acted = aiAct(s, owner)
+                    const tr = takeRespondTrace() as any
+                    if (acted && tr) out.push({ type: pending.type, target: pending.targetGeneralIndex, trace: tr })
+                    if (!acted) break
+                    continue
+                }
+                break
+            }
+            return out
+        }
+        return { s, F, E, D, C, B, A, warm, cool, textFrom, resolveTraces }
+    }
+    {
+        const { s, F, E, D, C, B, A, warm, textFrom, resolveTraces } = buildExam33('exam33-main')
+        const info = doomedFlankInfo(s, warm, 3)
+        check('考题33探针：敌方边锋联动合计威胁足以击杀 C（不会误判为安全）',
+            !!info && info.doomed === true
+            && info.upcomingEnemies.join(',') === '0,2'
+            && info.slashAttempts > 2.5 && info.dodgeCards === 1
+            && info.rescuePeaches === 1 && info.capacity === 2
+            && info.incomingDamage >= 2.0,
+            { info })
+
+        const opts = listPlayOptions(s, warm)
+        const at = s.log.length
+        takePlayTrace()
+        const acted = aiAct(s, warm)
+        const trace = takePlayTrace() as any
+        const chosen = trace?.candidates?.find((c: any) => c.chosen)
+        const resp = resolveTraces()
+        const log = textFrom(at)
+        const dodgeTrace = resp.find((r) => r.type === ResponseType.DODGE && r.target === 3)?.trace
+        const peachTrace = resp.find((r) => r.type === ResponseType.PEACH_SAVE_ASK && r.target === 4)?.trace
+        check('考题33：B 对必死的己方边锋 C 使用【杀】，C 不闪并被打进濒死',
+            opts.some((o) => o.key === 'slash_ally')
+            && acted && chosen?.key === 'slash_ally'
+            && chosen?.act?.cardId === 'exam33-main-b-slash'
+            && chosen?.act?.targetIndices?.join(',') === '3'
+            && dodgeTrace?.chosen === 'dodge:decline'
+            && dodgeTrace?.meta?.flankSacrifice === true
+            && log.includes('【甄姬】对【夏侯渊】使用了♠7【杀】')
+            && log.includes('【夏侯渊】没有出【闪】')
+            && log.includes('【夏侯渊】受到 1 点伤害，剩余 0/4')
+            && log.includes('【夏侯渊】进入濒死状态！'),
+            {
+                keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key,
+                act: chosen?.act, dodgeChosen: dodgeTrace?.chosen, dodgeMeta: dodgeTrace?.meta, log,
+            })
+        check('考题33：B 不救必死边锋 C（保留【桃】），C 死亡后由 B 获得击杀奖励摸 2 张',
+            peachTrace?.chosen === 'peach_save_ask:decline'
+            && peachTrace?.candidates?.some((c: any) =>
+                c.key === 'peach_save_ask:decline' && c.score === 96 && /必死边锋/.test(c.note ?? ''))
+            && C.alive === false && C.hp === 0
+            && log.includes('【夏侯渊】阵亡！')
+            && log.includes('【甄姬】获得击杀奖励，摸 2 张牌')
+            && !/【(张飞|关羽|马超)】获得击杀奖励/.test(log)
+            && B.hand.length === 5
+            && B.hand.some((c: any) => c.id === 'exam33-main-b-peach')
+            && !B.hand.some((c: any) => c.id === 'exam33-main-b-slash')
+            && D.hand.length === 1 && E.hand.length === 1 && F.hand.length === 1,
+            {
+                peachChosen: peachTrace?.chosen, peachCandidates: peachTrace?.candidates,
+                alive: C.alive, hp: C.hp, bHand: B.hand.map((c: any) => c.name),
+                enemyHands: [D.hand.length, E.hand.length, F.hand.length], log,
+            })
+        void A
+    }
+    {
+        const one = buildExam33('exam33-one', { onlyDEnemy: true })
+        const info = doomedFlankInfo(one.s, one.warm, 3)
+        const opts = listPlayOptions(one.s, one.warm)
+        check('考题33边界：只有一名敌方边锋能出手时 C 不算必死，B 不收 C',
+            !!info && info.doomed === false && info.capacity === 2
+            && info.incomingDamage < info.capacity
+            && !opts.some((o) => o.key === 'slash_ally'),
+            { info, keys: opts.map((o) => `${o.key}:${o.score}`) })
+    }
+    {
+        const save = buildExam33('exam33-save', { aPeach: true })
+        const info = doomedFlankInfo(save.s, save.warm, 3)
+        const opts = listPlayOptions(save.s, save.warm)
+        handleUseCard(save.s, save.B.playerId, {
+            cardId: 'exam33-save-b-slash', targetIndices: [3],
+        } as any)
+        const resp = save.resolveTraces()
+        const dodgeTrace = resp.find((r) => r.type === ResponseType.DODGE && r.target === 3)?.trace
+        check('考题33边界：己方有额外【桃】能救回 C 时不算必死，C 正常出【闪】',
+            !!info && info.doomed === false && info.capacity === 3
+            && !opts.some((o) => o.key === 'slash_ally')
+            && dodgeTrace?.chosen === 'dodge:card'
+            && save.C.alive === true && save.C.hp === 1 && save.C.hand.length === 1,
+            {
+                info, keys: opts.map((o) => `${o.key}:${o.score}`),
+                dodgeChosen: dodgeTrace?.chosen, hp: save.C.hp,
+                cHand: save.C.hand.map((c: any) => c.name),
             })
     }
 }

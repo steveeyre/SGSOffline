@@ -32,6 +32,7 @@ import { AI_PLAYER_ID, currentPickFaction, handlePickYield, localDeployGenerals,
 import { getRandomCursor, randomInt, setRandomCursor } from './rng'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
 import { bestDeployment, pickValue, positionScore, rankDeployments, type TagSlot } from './position-score'
+import { hasTags, tagGeneralScore } from './tag-score'
 import { expectedSlashes } from './deck-meta'
 import {
     BASE_SCORE, NEGATE_THRESHOLD, PASS_SCORE, PLAN_BONUS, choosePlan, deckInfo, equipmentScore,
@@ -135,7 +136,11 @@ export function predictRivalPick(
     return best
 }
 
-export function scoreGeneral(def: GeneralDefinition): number {
+/**
+ * 旧启发式评分（体力×10 + 技能权重/类型，3 血 −6）。只给标签表里还没有行的武将兜底，
+ * 数值口径与标签表（0–100 位置分）不同，必须乘 LEGACY_GENERAL_SCORE_SCALE 再回传。
+ */
+export function legacyScoreGeneral(def: GeneralDefinition): number {
     if (!def) return 0
     let score = def.maxHp * 10
     // 衍生技（觉醒/发动后获得）也是武将战力的一部分，只算原生技能会把界邓艾这类武将算低
@@ -150,6 +155,23 @@ export function scoreGeneral(def: GeneralDefinition): number {
     // 3 血武将容错更低，适当扣分
     if (def.maxHp <= 3) score -= 6
     return score
+}
+
+/**
+ * 旧启发式 → 标签表口径的换算系数：四池标签将旧口径均值约 66、标签口径均值约 35，
+ * ×0.5 后两者同量纲（约 33 vs 35），未补表的新批次武将不会因口径不同被系统性抬高或压低。
+ */
+export const LEGACY_GENERAL_SCORE_SCALE = 0.5
+
+/**
+ * 武将评分：有标签表的武将取 generals-tags.xlsx 的「统率三军六位置最高位置分」（0–100）；
+ * 表内暂无标签的武将回退旧启发式并按 LEGACY_GENERAL_SCORE_SCALE 对齐口径。
+ */
+export function scoreGeneral(def: GeneralDefinition): number {
+    if (!def) return 0
+    const tagged = tagGeneralScore(def.id)
+    if (tagged !== undefined) return tagged
+    return legacyScoreGeneral(def) * LEGACY_GENERAL_SCORE_SCALE
 }
 
 /**

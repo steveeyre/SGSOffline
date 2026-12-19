@@ -1367,7 +1367,7 @@ export interface GeneralBrawlMarks {
     /** 明伐（曹真）：技能失效期间的目标下标 / 该目标被明伐后的体力，目标死亡或回复体力即解除 */
     mingfaLockTargetIndex?: number
     mingfaLockTargetHp?: number
-    /** 问计（刘琦）：选了「隐身」——不计入距离和座次、不能使用牌、不能成为任何牌的目标，直到其回合开始 */
+    /** 问计（SP刘琦）：选了「隐身」——不计入距离和座次、不能使用牌、不能成为任何牌的目标，直到其回合开始 */
     wenjiShadow?: boolean
     /** 壮誓（势魏延）①：本阶段还剩几张牌可以「无距离限制且不可被响应」 */
     zhuangshiNoRange?: number

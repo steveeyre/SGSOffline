@@ -41,6 +41,8 @@ export interface DamageOpts {
     skipWangzu?: boolean
     /** 恪守（陆抗）已结算过的方向 */
     keshouDone?: string[]
+    /** 清约（仓慈）已放弃，避免重复询问 */
+    skipQingyue?: boolean
     /** 竭缘放弃后继续结算时沿用的选项 */
     lingju_jieyuan_resumeOpts?: DamageOpts
     /**

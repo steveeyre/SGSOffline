@@ -17,7 +17,7 @@ export const PHASE_SUFFIXES = new Set([
     'move', 'mouyi', 'name', 'negate', 'next', 'opp', 'option', 'other', 'penalty', 'pick', 'place', 'range',
     'recast', 'record', 'red', 'remove', 'remove_pick', 'respond', 'resume', 'return', 'reveal', 'reuse', 'reuse_target', 'reward', 'self', 'settle', 'sha',
     'secret', 'show', 'skip', 'slash', 'slash_target', 'start', 'start_give', 'suit', 'swap', 'target', 'targets',
-    'top', 'trick_target', 'use', 'use_next', 'victim', 'wine', 'wuzhong', 'yin',
+    'top', 'trick_target', 'use', 'use_next', 'use_target', 'attacker', 'victim', 'wine', 'wuzhong', 'yin',
     // SP诸葛亮【燔心】：令他人获得“狂暴”“无谋”后，移去其“暴怒”并摸牌的子阶段
     'take',
     // 吴懿【识变】②：额外指定目标那张牌的结算（与主询问分开，避免覆盖原牌的目标结算）
@@ -68,6 +68,7 @@ export const MECHANIC_IDS = new Map<string, string>([
     ['caiwenji_jie_beige_pay', '界蔡文姬·悲歌：弃一张牌的选牌询问'],
     ['qingxi_discard', '轻袭：弃到手牌数与目标相同的选牌询问'],
     ['chenqun_shi_faen_extra_discard', '法恩追加项：令持有者弃一张牌的选牌询问'],
+    ['zelie_extra_discard', '泽烈：额外弃置一张牌的选牌询问'],
     ['xunyu_funing_discard', '抚宁：手牌调整至体力上限的选牌询问'],
 ])
 

@@ -227,7 +227,7 @@
    "reason": "missing-id"
   },
   {
-   "id": "liuqi_tunjiang",
+   "id": "liuqi_sp_tunjiang",
    "name": "屯江",
    "reason": "missing-id"
   },
@@ -239,11 +239,6 @@
   {
    "id": "liuzan_fenyin",
    "name": "奋音",
-   "reason": "missing-id"
-  },
-  {
-   "id": "liyixiejing_douzhen",
-   "name": "斗阵",
    "reason": "missing-id"
   },
   {
@@ -552,11 +547,6 @@
    "reason": "missing-id"
   },
   {
-   "id": "wuyi_shibian",
-   "name": "识变",
-   "reason": "missing-id"
-  },
-  {
    "id": "xiahoushi_yanyu",
    "name": "燕语",
    "reason": "missing-id"
@@ -844,7 +834,7 @@
   {
    "id": "zhurong_juxiang",
    "name": "巨象",
-   "reason": "both"
+   "reason": "missing-id"
   },
   {
    "id": "zhurong_mou_yalian",
@@ -858,4 +848,3 @@
   }
  ]
 }
-

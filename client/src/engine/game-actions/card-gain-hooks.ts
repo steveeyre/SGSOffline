@@ -21,6 +21,26 @@ export type CardGainHook = (
 
 const hooks: CardGainHook[] = []
 
+/** 手牌数实际增加（增加后的张数大于增加前）时回调，用于「当一名角色手牌数增加时」类技能 */
+export type HandIncreaseHook = (
+    state: GameState,
+    receiver: GeneralInstance,
+    addedCardIds: string[],
+) => void
+const handIncreaseHooks: HandIncreaseHook[] = []
+
+export function registerHandIncreaseHook(hook: HandIncreaseHook): void {
+    handIncreaseHooks.push(hook)
+}
+
+export function runHandIncreaseHooks(
+    state: GameState,
+    receiver: GeneralInstance,
+    addedCardIds: string[],
+): void {
+    for (const hook of [...handIncreaseHooks]) hook(state, receiver, addedCardIds)
+}
+
 export function registerCardGainHook(hook: CardGainHook): void {
     hooks.push(hook)
 }

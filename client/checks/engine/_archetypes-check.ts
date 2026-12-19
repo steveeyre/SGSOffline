@@ -28,7 +28,7 @@ import { derivedRolesOf, GENERAL_ROLES } from '../../src/engine/general-meta'
 /** 设计稿给出的主分类分档人数，改分类时同步改这里 */
 const EXPECTED: Record<string, number> = {
     特殊: 5,
-    辅助: 89,
+    辅助: 90,
     牌差: 110,
     菜刀: 88,
     直伤: 50,
@@ -38,7 +38,7 @@ const EXPECTED: Record<string, number> = {
 }
 
 /** 已登记副标签的武将数与副标签总数，增减副标签时同步改这里 */
-const EXPECTED_TAGS = { generals: 96, tags: 140 }
+const EXPECTED_TAGS = { generals: 95, tags: 139 }
 
 /**
  * 主分类指纹：按列表顺序把 `id|大类|子流派` 拼起来做 FNV-1a。
@@ -47,7 +47,7 @@ const EXPECTED_TAGS = { generals: 96, tags: 140 }
  * 主分类 / 顺序变动后按新表重算此常量：增删武将、改主分类或改武将 id 都会让它变，
  * 具体是哪一次变的不写在源码里，看 git log。
  */
-const PRIMARY_FINGERPRINT = '4d1cb504'
+const PRIMARY_FINGERPRINT = '32590190'
 
 /**
  * 校验报告 §3.3 的 29 条「缺失」：逐条落到登记值上。
@@ -166,7 +166,6 @@ const EXPECTED_EXTRA: Readonly<Record<string, readonly ArchetypeTag[]>> = {
     dongzhuo_xing: ['额外摸牌', '直伤/决斗', '菜刀/多刀', '3血无防'],
     kanze: ['给牌', '防御/团队保护'],
     zhenghun: ['直伤/技能直伤', '额外摸牌'],
-    gongsunyuan: ['卖血'],
     zhanghuyuechen: ['牌差/偷牌'],
     jiangwei_jie: ['牌堆顶'],
     haozhao: ['补牌'],
@@ -204,7 +203,7 @@ function fnv1a(text: string): string {
 const generalIds = new Set(GENERALS.map((g) => g.id))
 const ids = GENERAL_ARCHETYPE_LIST.map(([id]) => id)
 
-check('流派表条数 493', GENERAL_ARCHETYPE_LIST.length === 493, GENERAL_ARCHETYPE_LIST.length)
+check('流派表条数 494', GENERAL_ARCHETYPE_LIST.length === 494, GENERAL_ARCHETYPE_LIST.length)
 check('武将 id 不重复', new Set(ids).size === ids.length)
 
 const unknown = ids.filter((id) => !generalIds.has(id))

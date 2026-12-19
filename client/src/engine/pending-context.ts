@@ -78,11 +78,11 @@ export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' 
 export type PendingContext = {
     allowEquip?: boolean
     /** 箜声（界周妃）：当前回合角色（「声」扣置在其武将牌上）的下标；缺省为发动者自己 */
-    kongshengHolderIndex?: number
+    zhoufei_kongsheng_holderIndex?: number
     /** 箜声：触发来源（prep=准备阶段 / lose=失去体力 / heal=回复体力） */
-    kongshengResume?: string
+    zhoufei_kongsheng_resume?: string
     /** 箜声：结束阶段选中的「声」牌 id */
-    kongshengCardId?: string
+    zhoufei_kongsheng_cardId?: string
     bulianshi_anxu_receiverIndex?: number
     anyEquip?: boolean
     zhugeke_aocai_tried?: boolean
@@ -353,8 +353,8 @@ export type PendingContext = {
     huban_huiyun_use_recastShown?: boolean
     huban_huiyun_shownCardId?: string
     huban_huiyun_targetIndex?: number
-    gongsunyuan_huaiyi_blackCount?: number
-    gongsunyuan_huaiyi_redCount?: number
+    gongsunyuan_jie_huaiyi_blackCount?: number
+    gongsunyuan_jie_huaiyi_redCount?: number
     iceTargetIndex?: number
     /** 弃目标两张牌的来源标签：寒冰剑 / 冰杀 */
     iceLabel?: string
@@ -1353,6 +1353,64 @@ export type PendingContext = {
     lejiu_cuijin_targetIndices?: number[]
     lejiu_cuijin_card?: Card
     lejiu_cuijin_extra?: Record<string, unknown>
+
+    // ── 乱斗池第四十四批（2026-12-19）──
+    /** 问卦（徐氏）：阶段键、徐氏/交牌者下标与待放置的牌 */
+    xushi_phase_key?: string
+    xushi_holder_index?: number
+    xushi_giver_index?: number
+    xushi_card_id?: string
+    /** 伏诛（徐氏）：发动者、目标与依次使用的【杀】 */
+    xushi_fuzhu_owner?: number
+    xushi_fuzhu_target?: number
+    xushi_fuzhu_cards?: Card[]
+    xushi_fuzhu_next?: number
+    /** 惩凶（张布）：X、锦囊颜色与选择的目标 */
+    zhangbu_chengxiong_x?: number
+    zhangbu_chengxiong_color?: string
+    zhangbu_chengxiong_target?: number
+    /** 奉贽（SP朱治）：手牌增加的角色、SP朱治下标与本回合限次键 */
+    zhuzhi_sp_fengzhi_target?: number
+    zhuzhi_sp_fengzhi_owner?: number
+    zhuzhi_sp_fengzhi_key?: string
+
+    // ── 乱斗池第四十五批（2026-12-19）──
+    /** 抑挫（仓慈）：仓慈下标、手牌超过仓慈的角色下标 */
+    cangci_yicuo_owner?: number
+    cangci_yicuo_target?: number
+    /** 清约（仓慈）：伤害值、伤害来源下标、伤害牌 id 与恢复用 opts */
+    cangci_qingyue_amount?: number
+    cangci_qingyue_attacker?: number
+    cangci_qingyue_cardId?: string
+    cangci_qingyue_resumeOpts?: Record<string, unknown>
+    /** 抑盈（董和）：董和下标、于摸牌阶段外获得不少于三张牌的角色下标 */
+    donghe_yiying_owner?: number
+    donghe_yiying_target?: number
+    /** 抑盈（董和）：被挂起的那次用牌（含原样回传的 targetIndices 与 extra） */
+    donghe_yiying_use?: {
+        playerId: string
+        cardId: string
+        targetIndices: number[]
+        extra?: Record<string, unknown>
+    }
+    /** 抚恤（董和）：董和下标、回合结束的角色下标与阶段（''=首次询问，'give'=交给一张牌） */
+    donghe_fuxu_owner?: number
+    donghe_fuxu_target?: number
+    donghe_fuxu_stage?: string
+    /** 绮胄（势贺齐）：势贺齐下标、被标记者下标、来源牌 id 与阶段 */
+    heqi_shi_qizhou_owner?: number
+    heqi_shi_qizhou_target?: number
+    heqi_shi_qizhou_card_id?: string
+    /** 督佐（势程普）：势程普下标与目标下标 */
+    chengpu_shi_duzuo_owner?: number
+    chengpu_shi_duzuo_target?: number
+    /** 蔽扦（势程普）：势程普下标、受伤者下标、原伤害值、伤害牌 id、恢复 opts 与选项 */
+    chengpu_shi_biqian_owner?: number
+    chengpu_shi_biqian_attacker?: number
+    chengpu_shi_biqian_target?: number
+    chengpu_shi_biqian_amount?: number
+    chengpu_shi_biqian_card_id?: string
+    chengpu_shi_biqian_opts?: Record<string, unknown>
 }
 
 /**

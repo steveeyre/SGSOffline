@@ -55,7 +55,7 @@ import { maybeTongshangRoundStart } from './game-actions/wukuang-skills'
 import { maybeWangbiZhini } from './game-actions/wangbi-skills'
 import { maybeTianfengGangjian } from './game-actions/tianfeng-skills'
 import { maybeLiaohuaDangxian, maybeLiaohuaFuxiPrep } from './game-actions/liaohua-skills'
-import { maybeClearWenjiShadow } from './game-actions/liuqi-skills'
+import { maybeClearWenjiShadow } from './game-actions/liuqi-sp-skills'
 import { maybeClearLixingAsked } from './game-actions/yujin-sp-skills'
 import { maybeWuyiShibian } from './game-actions/wuyi-skills'
 import { maybeCaozhangJiangchi, maybeLijueXiongsuan } from './game-actions/xuhuang-sp-skills'
@@ -64,7 +64,7 @@ import { noteGaodingTurnStart } from './game-actions/gaoding-skills'
 import { resetFenyinTurn } from './game-actions/liuzan-skills'
 import { noteDouzhenTurnStart } from './game-actions/liyixiejing-skills'
 import { recordZhuolinTurnStart } from './game-actions/dengai-shan-skills'
-import { maybePangtongShenLuansuoTurnStart } from './game-actions/brawl-batch43-skills'
+import { maybePangtongShenLuansuoTurnStart } from './game-actions/brawl-phase-skills'
 import { maybeChengliuTurnStartAsk } from './game-actions/wangjun-shan-skills'
 import { maybeTuiguTurnStart } from './game-actions/simayi-shan-skills'
 import { maybeJingleiAsk } from './game-actions/zhangjiao-shan-skills'
@@ -216,6 +216,31 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhugeliang_guanxing'
     })
     addLog(state, `【${getGeneralName(general)}】发动【观星】，观看了${cards.length}张牌`)
 }) as ResponseHandler)
+
+/**
+ * 飞扬（欢乐成双 4 号位限定技）：准备阶段，若判定区内有牌且手牌不少于两张，
+ * 可弃置两张手牌，然后弃置判定区内的一张牌。整局限一次（记入 usedLimitedSkills）；
+ * 询问过即记入 skillsUsedThisTurn，避免同一回合经不同准备阶段入口重复询问。
+ */
+export function maybeHuanleFeiyang(state: GameState, general: GeneralInstance): boolean {
+    if (state.mode !== GameMode.HUANLE_SHUANG) return false
+    if (!hasSkillById(general, 'huanle_feiyang')) return false
+    if (general.usedLimitedSkills.includes('huanle_feiyang')) return false
+    if (general.skillsUsedThisTurn.includes('huanle_feiyang')) return false
+    if (general.judgeZone.length === 0 || general.hand.length < 2) return false
+    general.skillsUsedThisTurn.push('huanle_feiyang')
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(general),
+        context: {
+            skillId: 'huanle_feiyang',
+            skillName: '飞扬',
+            description: '弃置两张手牌，然后弃置自己判定区内的一张牌',
+        },
+    })
+    addLog(state, `【${getGeneralName(general)}】可发动【飞扬】`)
+    return true
+}
 
 export function runTurnStart(state: GameState): void {
     const general = getActiveGeneral(state)
@@ -1077,7 +1102,7 @@ export function runTurnStart(state: GameState): void {
     maybeQinxue(state, general)
 
     // 英魂（孙坚）：准备阶段→选一名其他角色+选模式（摸X弃1 / 摸1弃X，X=损失体力）
-    // 刚到自己的回合：问计（刘琦）②的隐身结束
+    // 刚到自己的回合：问计（SP刘琦）②的隐身结束
     maybeClearWenjiShadow(state, general)
     maybeClearLixingAsked(state)
     // 识变（吴懿）：每轮开始时选一名其他角色（按轮去重）
@@ -1240,8 +1265,8 @@ export function runTurnStart(state: GameState): void {
                 skillId: 'zhoufei_kongsheng',
                 skillName: '箜声',
                 description: '将当前回合角色的任意张牌扣置于其武将牌上，本回合结束阶段你可以使用其中一张，然后其获得其余的牌',
-                kongshengHolderIndex: state.activeGeneralIndex,
-                kongshengResume: 'prep',
+                zhoufei_kongsheng_holderIndex: state.activeGeneralIndex,
+                zhoufei_kongsheng_resume: 'prep',
             },
         })
         return
@@ -1336,6 +1361,9 @@ export function runTurnStart(state: GameState): void {
 
     // 当先（廖化）：回合开始选择并执行两个阶段
     if (maybeLiaohuaDangxian(state, general)) return
+
+    // 飞扬（欢乐成双 4 号位限定技）：准备阶段，若判定区有牌，可弃2张手牌再弃置判定区一张牌
+    if (maybeHuanleFeiyang(state, general)) return
 
     // 秘会（SP貂蝉）：六阶段计划接管后续阶段，否则照常进入判定阶段
     planResumeOrJudge(state)

@@ -299,7 +299,7 @@ PickScore(g) =
 
 - `position`：统率三军取「加入后最佳三人部署的提升」（`pickValue().deployGain`）；
   欢乐成双 / 斗地主座位固定、不部署，直接取该座位的标签位置分（0–35）。
-- `Base`：`scoreGeneral`，体力 ×10 + 技能权重 + 技能类型，3 血额外 −6；衍生技（觉醒/获得）也计入。
+- `Base`：`scoreGeneral`。标签表里有该武将时，直接取 `tagGeneralScore`——统率三军六个座位（冷主 / 冷边先 / 冷边后、暖主 / 暖边先 / 暖边后）里**最高的表内位置分**（0–100 口径，公式同 `tagSlotScore`）；表内暂无标签的武将才回退旧启发式（`legacyScoreGeneral`：体力 ×10 + 技能权重 + 技能类型，3 血额外 −6，衍生技也计入），并乘 `LEGACY_GENERAL_SCORE_SCALE`（0.5）换算到同一口径。
 - `Synergy`：`synergyWeight` 累加，封顶 12。
 - `Denial`：对手已有搭档时，抢走其缺的一半；`min(10, round(best × 1.2))`。
 - `Composition`：缺输出/辅助时 +14；同定位堆叠每项 −3。

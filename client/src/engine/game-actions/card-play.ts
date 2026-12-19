@@ -32,6 +32,7 @@ import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEq
 import { fenshiExtraAllowed } from './fenshi-predicates'
 import { askChooseTarget, askSkill, chainGeneral, compensateGreenDragon, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { maybeJieQingxiOnUse } from './caoxiu-skills'
+import { runCardUseUnavoidableHooks } from './card-use-unavoidable'
 import { askJizhiOnTrickUse, jizhiDrawOnce } from './damage'
 import './damage'
 import './dying'
@@ -51,7 +52,7 @@ import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXu
 import { maybeXujingShangyuPass, noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
 import { armorDisabledByWuqian } from './lvbu-shen-skills'
 import { maybeHanyong, maybeQiaoduiIncoming, maybeQiaoduiOnUse } from './wutugu-skills'
-import { runCardUsedHooks, runSlashTargetsHooks } from './card-used-hooks'
+import { runCardDeclaredHooks, runCardUsedHooks, runSlashTargetsHooks } from './card-used-hooks'
 import { noteCardUseTracked } from './card-use-tracker'
 import { maybeMiaoxianRedDraw } from './ruanyu-skills'
 import './skill-packs-load'
@@ -68,7 +69,6 @@ import { huanshiWineBlocked, maybeJiezhuResolved, noteHuanshiSlash } from './zhu
 import { noteCardTargets, noteTargetedCardRecord } from './target-registry'
 import { findFangzongBlock } from './huaman-skills'
 import { maybeCezhengUse } from './sunliang-jie-skills'
-import { maybeYizhongUnavoidable } from './yujin-jie-skills'
 import { consumeZhuangshiForCard, zhuangshiNoLimitActive, zhuangshiNoRangeActive } from './weiyan-shi-skills'
 import { wuyiShibianActive, wuyiShibianCovers } from './wuyi-skills'
 import { isRedCard, lechenGonghuEmpowered, zhanghuTongyuanEmpowered } from './lechen-zhanghu-state'
@@ -881,8 +881,8 @@ export function dispatchCardUse(
     // 芳踪（花鬘）：伤害类牌不能指定攻击范围内（含己）的角色，结算层与候选层同一判据
     const fangzongBlock = findFangzongBlock(state, general, card, targets)
     if (fangzongBlock) return { error: fangzongBlock }
-    // 毅重②（界于禁）：手牌数不大于你的目标，此牌不能被响应
-    maybeYizhongUnavoidable(state, general, card, targets)
+    // 毅重②（界于禁）/ 问计（刘琦）：使此牌不能被响应的判定由技能包登记在钩子里
+    runCardUseUnavoidableHooks(state, general, card, targets)
     // 共护（乐綝）/ 同援（张虎）最终增益：红色基本牌 / 红色普通锦囊不能被响应
     if (isRedCard(card)) {
         if (card.category === CardCategory.BASIC && lechenGonghuEmpowered(general)) {
@@ -1046,6 +1046,8 @@ export function dispatchCardUse(
     triggerJianying(state, general, card)
     // 行图 / 蒺藜 / 止息 / 戮连 / 默识
     noteExpansionCardUsed(state, general, card, targets.map(t => state.generals.indexOf(t)), attackRangeBeforeUse, false, usedFromClanHand)
+    // 惩凶（张布）：使用锦囊牌仅指定其他角色为目标后（阶段用牌数已含此牌）
+    runCardDeclaredHooks(state, general, card, targets)
     // 和衷（费祎）：本回合使用下一张点数大于/小于展示牌的普通锦囊牌时额外结算一次
     if (general.hezhongValue !== undefined && general.hezhongMode
         && card.category === CardCategory.TRICK && card.trickType === TrickType.INSTANT

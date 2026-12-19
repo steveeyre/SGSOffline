@@ -34,6 +34,129 @@ export function respondSkillActivateConfirm(
     // 默认放弃；下列分支只在确有收益时改为 confirm
     payload.action = 'decline'
 
+    // 问卦（徐氏）：己方角色（含徐氏本人）有牌就交给徐氏；敌方角色不给。
+    if (skillId === 'xushi_wengua') {
+        if (!self?.alive) return
+        const wgHolder = state.generals[(ctx.xushi_holder_index as number) ?? -1]
+        const wgHasCard = self.hand.length > 0 || Object.values(self.equip ?? {}).some(Boolean)
+        if (wgHolder?.alive && !isEnemy(state, wgHolder, playerId) && wgHasCard) payload.action = 'confirm'
+        return
+    }
+    // 问卦置顶/置底：默认置底，避免把牌立刻送回牌堆顶给下一手摸走。
+    if (skillId === 'xushi_wengua_place') {
+        if (self?.alive) payload.action = 'bottom'
+        return
+    }
+    // 伏诛（徐氏）：对敌方男性角色结束阶段依次用牌堆中的【杀】，纯收益。
+    if (skillId === 'xushi_fuzhu') {
+        if (!self?.alive) return
+        const fzTarget = state.generals[(ctx.xushi_fuzhu_target as number) ?? -1]
+        if (fzTarget?.alive && isEnemy(state, fzTarget, playerId)) payload.action = 'confirm'
+        return
+    }
+    // 惩凶（张布）：有牌数不小于 X 的其他角色就发动。
+    if (skillId === 'zhangbu_chengxiong') {
+        if (!self?.alive) return
+        const cxX = Number(ctx.zhangbu_chengxiong_x ?? 1)
+        const cxHasTarget = state.generals.some((g) => g.alive && g !== self
+            && g.hand.length + Object.values(g.equip ?? {}).filter(Boolean).length >= cxX)
+        if (cxHasTarget) payload.action = 'confirm'
+        return
+    }
+    if (skillId === 'zhangbu_chengxiong_discard') {
+        if (!self?.alive) return
+        const cxTarget = state.generals[(ctx.zhangbu_chengxiong_target as number) ?? -1]
+        if (cxTarget?.alive && (cxTarget.hand.length > 0 || Object.values(cxTarget.equip ?? {}).some(Boolean))) {
+            payload.action = 'confirm'
+        }
+        return
+    }
+    // 妄专（张布）：伤害来源/受伤角色为张布时摸一张并令当前回合角色本回合非锁定技失效；
+    // 当前回合角色是己方且不是张布时会误伤队友，放弃。
+    if (skillId === 'zhangbu_wangzhuan') {
+        if (!self?.alive) return
+        const wzCurrent = state.generals[state.activeGeneralIndex]
+        if (!wzCurrent || wzCurrent === self || isEnemy(state, wzCurrent, playerId)) payload.action = 'confirm'
+        return
+    }
+    // 奉贽（SP朱治）：对敌人优先令其弃两张牌（不足两张则交一张牌）；对己方只让其交一张牌。
+    if (skillId === 'zhuzhi_sp_fengzhi') {
+        if (!self?.alive) return
+        const ejOpts = (ctx.options as { action: string }[] | undefined) ?? []
+        const ejTarget = state.generals[(ctx.zhuzhi_sp_fengzhi_target as number) ?? -1]
+        const ejEnemy = !!ejTarget?.alive && isEnemy(state, ejTarget, playerId)
+        if (ejEnemy && ejOpts.some((o) => o.action === 'discard')) payload.action = 'discard'
+        else if (ejOpts.some((o) => o.action === 'take')) payload.action = 'take'
+        else if (ejOpts.length > 0) payload.action = ejOpts[0].action
+        return
+    }
+
+    // 抑挫（仓慈）：对敌人获得其一张牌（2 牌差）；对己方不发动。
+    if (skillId === 'cangci_yicuo') {
+        if (!self?.alive) return
+        const ycOpts = ((ctx.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+        const ycTarget = state.generals[(ctx.cangci_yicuo_target as number) ?? -1]
+        if (ycTarget?.alive && isEnemy(state, ycTarget, playerId)) {
+            if (ycOpts.includes('take')) payload.action = 'take'
+            else if (ycOpts.includes('discard')) payload.action = 'discard'
+        }
+        return
+    }
+    // 清约（仓慈）：能发动时已满足弃 2 条件，防止伤害一律发动。
+    if (skillId === 'cangci_qingyue') {
+        if (self?.alive) payload.action = 'confirm'
+        return
+    }
+    // 抑盈（董和）：对敌人挂用牌税，对己方将手牌调整至体力上限。
+    if (skillId === 'donghe_yiying') {
+        if (!self?.alive) return
+        const yyOpts = ((ctx.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+        const yyTarget = state.generals[(ctx.donghe_yiying_target as number) ?? -1]
+        if (yyTarget?.alive && isEnemy(state, yyTarget, playerId)) {
+            payload.action = yyOpts.includes('tax') ? 'tax' : (yyOpts[0] ?? 'adjust')
+        } else {
+            payload.action = yyOpts.includes('adjust') ? 'adjust' : (yyOpts[0] ?? 'tax')
+        }
+        return
+    }
+    // 抚恤（董和）：回合结束角色为己方（含自己）就发动；给牌阶段默认给己方，敌方不给。
+    if (skillId === 'donghe_fuxu') {
+        if (!self?.alive) return
+        const fxTarget = state.generals[(ctx.donghe_fuxu_target as number) ?? -1]
+        const fxStage = String(ctx.donghe_fuxu_stage ?? 'ask')
+        const fxAlly = !!fxTarget?.alive && !isEnemy(state, fxTarget, playerId)
+        if (fxStage === 'give') {
+            const fxHasCard = self.hand.length > 0 || Object.values(self.equip ?? {}).some(Boolean)
+            if (fxAlly && fxTarget !== self && fxHasCard) payload.action = 'confirm'
+            return
+        }
+        if (fxAlly) payload.action = 'confirm'
+        return
+    }
+
+    // 绮胄（势贺齐）：标记“应机”牌并累积后续摸牌，有目标就发动
+    if (skillId === 'heqi_shi_qizhou') {
+        if (self?.alive) payload.action = 'confirm'
+        return
+    }
+    // 督佐（势程普）：不因此技能获得牌后可令一名角色获得火【杀】，一律发动
+    if (skillId === 'chengpu_shi_duzuo') {
+        if (self?.alive) payload.action = 'confirm'
+        return
+    }
+    // 蔽扦（势程普）：令敌方受伤角色弃牌至体力值并减伤最优；其次令自己弃牌减伤
+    if (skillId === 'chengpu_shi_biqian') {
+        if (!self?.alive) return
+        const bqOpts = ((ctx.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+        const bqTarget = state.generals[(ctx.chengpu_shi_biqian_target as number) ?? -1]
+        const bqTargetEnemy = !!bqTarget?.alive && isEnemy(state, bqTarget, playerId)
+        if (bqTargetEnemy && bqOpts.includes('target')) payload.action = 'target'
+        else if (bqOpts.includes('self')) payload.action = 'self'
+        else if (bqOpts.includes('target')) payload.action = 'target'
+        else if (bqOpts.includes('confirm')) payload.action = 'confirm'
+        return
+    }
+
     // 催进（乐就）：弃一张牌令【杀】/【决斗】伤害+1，被抵消/防止时还能摸二反伤；有牌就发动
     if (skillId === 'lejiu_cuijin' && self?.alive) {
         const hasCost = self.hand.length + Object.values(self.equip ?? {}).filter(Boolean).length > 0
@@ -772,7 +895,7 @@ export function respondSkillActivateConfirm(
         }
         return
     }
-    if (skillId === 'doudizhu_feiyang') {
+    if (skillId === 'doudizhu_feiyang' || skillId === 'huanle_feiyang') {
         // 飞扬：用两张最废的手牌换掉一张判定牌；濒死时不能把最后一张桃当废牌弃掉
         const fySelf = self
         if (fySelf && fySelf.judgeZone.length > 0 && fySelf.hand.length >= 2) {

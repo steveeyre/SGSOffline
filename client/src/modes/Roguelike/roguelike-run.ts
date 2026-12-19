@@ -1855,7 +1855,7 @@ export const CAMPAIGN_FOES: Partial<Record<SpecialCampaignId, string[]>> = {
     jingzhou_lvmeng: ['guanyu', 'guanping_jie', 'zhoucang', 'mizhu', 'zhangfei', 'zhaoyun_jing'],
     jingzhou_guanyu: ['lvmeng_jie', 'luxun_jie', 'zhuran_jie', 'jiangqin', 'handang_jie', 'zhoutai'],
     nanzhong_kongming: ['menghuo_sp', 'zhurong_sp', 'zhurong_jie', 'shamoke', 'yanyan', 'mengda'],
-    liaodong_simayi: ['gongsunyuan', 'guotu_jie', 'tianfeng_shi', 'yanliangwenchou_jie', 'chunyuqiong_mou', 'quyi'],
+    liaodong_simayi: ['gongsunyuan_jie', 'guotu_jie', 'tianfeng_shi', 'yanliangwenchou_jie', 'chunyuqiong_mou', 'quyi'],
     huainan_simazhao: ['wangling_zu', 'guanqiujian', 'zhongyu_zu', 'dingfeng', 'quancong', 'sunchen'],
     huainan_zhugedan: ['wangji', 'wangji_jie', 'zhonghui_zu', 'zhongyu_zu', 'chentai_zu', 'wenyang'],
     xincheng_zhugeke: ['wangji', 'wangji_jie', 'guanqiujian', 'zhongyu_zu', 'zhonghui_zu', 'chentai_zu'],
