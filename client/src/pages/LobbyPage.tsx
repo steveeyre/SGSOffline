@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../store/gameStore'
-import { getResumeInfo, resumeLocalMatch, startLocalHotseatMatch, startLocalLandlordHotseatMatch, startLocalLandlordMatch, startLocalMatch, startLocalPairHotseatMatch, startLocalPairMatch, type ResumeInfo } from '../engine/local-dispatch'
+import { getResumeInfo, resumeLocalMatch, startLocalFourHotseatMatch, startLocalFourMatch, startLocalHotseatMatch, startLocalLandlordHotseatMatch, startLocalLandlordMatch, startLocalMatch, startLocalPairHotseatMatch, startLocalPairMatch, type ResumeInfo } from '../engine/local-dispatch'
 import type { LandlordSide } from '../modes/FightTheLandlord/landlord-match'
 import { DIFFICULTY_DESC, type Difficulty } from '../modes/Roguelike/roguelike-run'
 import { getDeckPreference, setDeckPreference, type DeckType } from '../engine/cards'
@@ -18,17 +18,18 @@ const ODDITY_KEY = 'sgsoffline.oddityMode'
 const SKILL_LIMIT_KEY = 'sgsoffline.skillLimitRule'
 const WEAPON_ENHANCE_KEY = 'sgsoffline.weaponEnhance'
 
-/** 三种对局模式的展示信息：卡片与一句话规则共用一份 */
+/** 四种对局模式的展示信息：卡片与一句话规则共用一份 */
 const MODE_CARDS: { mode: GameMode; name: string; meta: string; desc: string }[] = [
     { mode: GameMode.DOUDIZHU, name: '斗地主', meta: '1v2', desc: '一名地主对两名农民，先出完手牌者胜' },
     { mode: GameMode.HUANLE_SHUANG, name: '欢乐成双', meta: '2v2', desc: '冷方与暖方各执两席，击杀对方全员' },
+    { mode: GameMode.FOUR_VS_FOUR, name: '4v4', meta: '4v4', desc: '四人一队互相明牌，主将阵亡即败' },
     { mode: GameMode.CLASSIC, name: '统率三军', meta: '3v3', desc: '主帅与前锋编队，逐位调度到终局' },
 ]
 
 function getModePreference(): GameMode {
     try {
         const stored = typeof localStorage !== 'undefined' ? localStorage.getItem(MODE_KEY) : null
-        if (stored === GameMode.DOUDIZHU || stored === GameMode.HUANLE_SHUANG || stored === GameMode.CLASSIC) {
+        if (stored === GameMode.DOUDIZHU || stored === GameMode.HUANLE_SHUANG || stored === GameMode.FOUR_VS_FOUR || stored === GameMode.CLASSIC) {
             return stored
         }
     } catch {
@@ -235,7 +236,8 @@ export default function LobbyPage() {
     function resumeLabel(info: ResumeInfo): string {
         const modeName = info.mode === GameMode.DOUDIZHU ? '斗地主'
             : info.mode === GameMode.HUANLE_SHUANG ? '欢乐成双'
-                : '统率三军'
+                : info.mode === GameMode.FOUR_VS_FOUR ? '4v4'
+                    : '统率三军'
         const stage = info.phase === GamePhase.PLAYING
             ? `第 ${info.round} 回合`
             : info.phase === GamePhase.DEPLOY ? '部署中' : '选将中'
@@ -274,6 +276,10 @@ export default function LobbyPage() {
                 startLocalPairHotseatMatch(seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
                 return
             }
+            if (mode === GameMode.FOUR_VS_FOUR) {
+                startLocalFourHotseatMatch(seed, skillLimitRule, weaponEnhance, poolVersion)
+                return
+            }
             startLocalHotseatMatch(seed, skillLimitRule, weaponEnhance)
             return
         }
@@ -289,6 +295,13 @@ export default function LobbyPage() {
                 : side === 'warm' ? Faction.WARM
                     : (Math.random() < 0.5 ? Faction.COOL : Faction.WARM)
             startLocalPairMatch(faction, seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
+            return
+        }
+        if (mode === GameMode.FOUR_VS_FOUR) {
+            const faction = side === 'cool' ? Faction.COOL
+                : side === 'warm' ? Faction.WARM
+                    : (Math.random() < 0.5 ? Faction.COOL : Faction.WARM)
+            startLocalFourMatch(faction, seed, skillLimitRule, weaponEnhance, poolVersion)
             return
         }
         const faction = side === 'cool' ? Faction.COOL
@@ -319,7 +332,14 @@ export default function LobbyPage() {
                 { value: 'warm', label: '执暖 2·3 号位' },
                 { value: 'hotseat', label: '本地对战' },
             ]
-            : [
+            : mode === GameMode.FOUR_VS_FOUR
+                ? [
+                    { value: 'random', label: '随机' },
+                    { value: 'cool', label: '执冷' },
+                    { value: 'warm', label: '执暖' },
+                    { value: 'hotseat', label: '本地对战' },
+                ]
+                : [
                 { value: 'random', label: '随机' },
                 { value: 'cool', label: '执冷' },
                 { value: 'warm', label: '执暖' },
@@ -352,7 +372,7 @@ export default function LobbyPage() {
                     <div className="error-toast" onClick={() => setError(null)}>{error}</div>
                 )}
 
-                {/* 三张模式卡即模式选择：点一下切换，再按「开始」确认 */}
+                {/* 模式卡即模式选择：点一下切换，再按「开始」确认 */}
                 <div className="lobby-mode-grid">
                     {MODE_CARDS.map((card) => (
                         <button

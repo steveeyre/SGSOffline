@@ -496,6 +496,7 @@ export function dealDamage(
     opts?: DamageOpts
 ): void {
     if (!target.alive) return
+    if (opts?.noDamageSource) attacker = null
     for (const hook of damageHooks) {
         amount = hook(state, attacker, target, amount, {
             cardId: damageCardId,
@@ -1101,6 +1102,7 @@ export function dealDamage(
     if (amount > 0 && damageCardId) {
         const tuishiCard = findCardAnywhere(state, damageCardId) ?? virtualCardRegistry.get(damageCardId)
         if (tuishiCard?.__tuishiPending) tuishiCard.__tuishiHit = true
+        if (tuishiCard) tuishiCard.dealtDamageTurn = state.turnSerial
     }
     if (amount > 0) {
         // 金烬：记录下次受伤的回合，该回合结束时归还移出牌与技能

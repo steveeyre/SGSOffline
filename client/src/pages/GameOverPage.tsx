@@ -69,7 +69,10 @@ export default function GameOverPage() {
         if (!isWin) return
         // 胜利台词：胜方主将优先，其次第一名存活武将（一局只播一句，和 QS 结算一致）
         const winners = (statsState?.generals ?? []).filter((g) => g.faction === winnerFaction)
-        const speaker = winners.find((g) => g.seatRole === SeatRole.COMMANDER && g.alive)
+        const lordRole = (statsState?.mode ?? mode) === GameMode.FOUR_VS_FOUR
+            ? SeatRole.FOUR_LORD
+            : SeatRole.COMMANDER
+        const speaker = winners.find((g) => g.seatRole === lordRole && g.alive)
             ?? winners.find((g) => g.alive)
             ?? winners[0]
         if (speaker) playWinVoice(speaker.generalId)

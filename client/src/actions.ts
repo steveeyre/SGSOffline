@@ -14,6 +14,9 @@ import {
     dispatchLocalDeployGenerals,
     dispatchLocalDiscard,
     dispatchLocalEndTurn,
+    dispatchLocalFourBan,
+    dispatchLocalFourDeploy,
+    dispatchLocalFourPick,
     dispatchLocalLandlordConfirmPick,
     dispatchLocalLandlordPick,
     dispatchLocalLandlordPointPick,
@@ -50,6 +53,12 @@ export const emit = {
 
     pairPointPick: (data: { seat: number; generalId: string; oddityId?: string }) =>
         dispatchLocalPairPointPick(data.seat, data.generalId, data.oddityId),
+
+    fourBan: (generalId: string) => dispatchLocalFourBan(generalId),
+
+    fourPick: (generalId: string) => dispatchLocalFourPick(generalId),
+
+    fourDeploy: (generalId: string) => dispatchLocalFourDeploy(generalId),
 
     deployGenerals: (data: IntentDeployGenerals) =>
         dispatchLocalDeployGenerals(data.commander, data.flankA, data.flankB),

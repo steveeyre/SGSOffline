@@ -13,6 +13,7 @@ import {
 import type { Card, Faction, GameState, GeneralInstance, PendingResponse } from 'sgsoffline-shared'
 import { getAttackRange, getHandLimit } from './game-state'
 import { getGeneralById } from './generals'
+import { isLordRole } from './lord-role'
 import { isWeak } from './ai-policy'
 import { buildKeepContext, keepValue, payCostList } from './ai-keep-context'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
@@ -437,7 +438,7 @@ if (skillId === 'malun_bianmei_target') {
         const jyAlly = jyPool.filter(({ g }) => !isEnemy(state, g, playerId))
         const jyPick = (jyAlly.length > 0 ? jyAlly : jyPool)
             .sort((a, b) => a.g.hp - b.g.hp
-                || Number(b.g.seatRole === SeatRole.COMMANDER) - Number(a.g.seatRole === SeatRole.COMMANDER)
+                || Number(isLordRole(b.g.seatRole)) - Number(isLordRole(a.g.seatRole))
                 || a.i - b.i)[0]
         if (jyPick) payload.targetIndex = jyPick.i
         else payload.action = 'decline'
@@ -2595,6 +2596,20 @@ if (skillId_pick === 'weiyan_shi_yinzhan_discard') {
         // 优先拆装备（武器/防具最贵），其次挑手牌里最便宜的
         const yzPick = yzCards.sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (yzPick) payload.cardIds = [yzPick.id]
+    }
+    return
+}
+// 评骘（庞宏）：候选牌在目标角色手牌里，不在自己手上，必须排在通用池之前处理
+if (skillId_pick === 'panghong_pingzhi_pick') {
+    const phTarget = state.generals[Number((ctx as any).panghong_pingzhi_target ?? -1)]
+    if (phTarget) {
+        const phCards = phTarget.hand.filter((c) => candidates.includes(c.id))
+        const phYang = (ctx as any).panghong_pingzhi_yang !== false
+        // 阳：弃置目标的最贵手牌；阴：令其使用最不值钱的手牌
+        const phPick = [...phCards].sort((a, b) => phYang
+            ? keepValue(b) - keepValue(a)
+            : keepValue(a) - keepValue(b))[0]
+        if (phPick) payload.cardIds = [phPick.id]
     }
     return
 }

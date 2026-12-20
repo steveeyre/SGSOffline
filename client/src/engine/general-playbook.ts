@@ -10,6 +10,7 @@
  */
 import { BasicCardName, Card, CardSuit, EquipSlot, EquipmentCardName, Faction, GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
 import { hasSkillOf } from './ai-synergy'
+import { isLordRole } from './lord-role'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -152,8 +153,8 @@ export function pickQingnangPlan(
             const aAlly = a.g.faction === playerFaction
             const bAlly = b.g.faction === playerFaction
             if (aAlly !== bAlly) return aAlly ? -1 : 1
-            const aCmd = a.g.seatRole === SeatRole.COMMANDER ? 1 : 0
-            const bCmd = b.g.seatRole === SeatRole.COMMANDER ? 1 : 0
+            const aCmd = isLordRole(a.g.seatRole) ? 1 : 0
+            const bCmd = isLordRole(b.g.seatRole) ? 1 : 0
             if (aCmd !== bCmd) return bCmd - aCmd
             const aLost = a.g.maxHp - a.g.hp
             const bLost = b.g.maxHp - b.g.hp
@@ -202,7 +203,7 @@ export function pickYijiReceiver(
         .map((g, index) => ({ g, index }))
         .filter(({ g }) => g.alive && g.faction === faction)
     const need = ({ g, index }: { g: GeneralView; index: number }): number =>
-        (g.seatRole === SeatRole.COMMANDER ? 30 : 0) +
+        (isLordRole(g.seatRole) ? 30 : 0) +
         Math.max(0, 3 - g.hand.length) * 6 +
         (g.maxHp - g.hp) * 8 +
         (index === selfIndex ? -6 : 0)
@@ -251,7 +252,7 @@ export function pickJiefanTarget(
         .map(({ g, index }) => ({ g, index, enemies: enemiesInRange(index) }))
         .filter(({ enemies }) => enemies >= 2)
         .sort((a, b) => b.enemies - a.enemies
-            || (b.g.seatRole === SeatRole.COMMANDER ? 1 : 0) - (a.g.seatRole === SeatRole.COMMANDER ? 1 : 0)
+            || (isLordRole(b.g.seatRole) ? 1 : 0) - (isLordRole(a.g.seatRole) ? 1 : 0)
             || a.g.hand.length - b.g.hand.length
             || a.index - b.index)
     const best = plans[0]

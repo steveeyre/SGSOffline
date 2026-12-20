@@ -21521,3 +21521,219 @@ pm run check:regression：exit 0，6 例全部完成、mistakes 各项均为 0�
 - 
 pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi_sp 的定位来源与档案表），与本次两将无关；本次两将自身缺口已清零。
 - 未提交 commit。
+
+### 2026-12-20 F-651 乱斗池新增陈式/凌烈/张让/星张让/SP杜预/公孙度/刘永/薛灵芸/张璇/荀勖/任婉，界公孙渊【怀异】改为大于两张才失去体力
+
+#### 文本依据
+
+- 陈式【擎北】；凌烈【狩虎】【凝准】；张让【滔乱】；星张让【蠹害】【令色】；SP杜预【谏国】【倾势】；公孙度【震泽】【安辽】；刘永【诛佞】【封乡】；薛灵芸【霞泪】【暗织】；张璇【同礼】【奢葬】；荀勖【笛音】【博洽】；任婉【狷急】【纫霜】（文本以 client/src/engine/generals.ts 为准）。
+- 界公孙渊【怀异】：然后若你获得的牌大于两张，你失去1点体力。
+
+#### 修复前现象
+
+- 乱斗池缺少本批 11 名武将定义、将池成员、技能结算与 AI 主动技接线，无相关断言与文本基线。
+- 界公孙渊【怀异】仍按“获得的牌大于一张”扣除体力，与调整后的文本不一致。
+- 首轮实现中【谏国】弃牌分支、【博洽】超上限弃牌、【狷急】第二/三项弃牌仅调用 discardCardsOf 而未先从手牌/装备区移除，导致弃牌后手牌数不变（已在本条内修正）。
+
+#### 改动位置
+
+- client/src/engine/generals.ts、general-archetypes.ts：11 将定义、BRAWL_POOL_IDS 与定位档案；【怀异】描述改为“大于两张”。
+- client/src/engine/game-actions/respond-target-pick.ts：怀异扣体力阈值 1→2，日志同步。
+- client/src/engine/game-actions/brawl-active-new-skills.ts、brawl-passive-new-skills.ts：本批 20 个技能结算与响应；skill-packs-load.ts 接入。
+- client/src/engine/transient-marks.ts、pending-context.ts、base.ts、game-state.ts、skill-use.ts、turn-start-phase.ts、turn-finish.ts、turn-discard-phase.ts：标记字段、pending 键、擎北禁花色、狩虎/凝准距离与范围、诛佞第二次发动例外、回合钩子与震泽弃牌阶段询问。
+- client/src/engine/local-ai-play-candidates.ts：9 个新主动技 AI 报价。
+- client/checks/engine/_checks-skills-1.ts、_checks-brawl-state.ts：更新怀异阈值断言，新增 11 将核心结算与定义断言。
+- client/checks/engine/ai-wiring-baseline.ts、checks/data/skill-spec.tsv、checks/data/skill-text-baseline.json：探针名单与池内主动技 235→243，补 20 技能条款和文本基线（含怀异新条款）。
+
+#### 验证
+
+- node scripts/run-engine-checks.mjs checks/engine/_checks-brawl-state.ts：全部通过。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts：全部通过（条款表 1202 条 / 653 技能，待补 40）。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts：全部通过（1033 技能，变更 0 / 新增 0 / 残留 0）。
+- npm run probe:general -- --generals=chenshi,linglie,zhangrang,zhangrang_xing,duyu_sp,gongsundu,liuyong,xuelingyun,zhangxuan,xunxu,renwan --games=1：11 将 0 失败，主动技全部有触发。
+
+### 2026-12-20 F-652 新增 4v4 模式（禁选布阵、主公奖惩、主公阵亡判负与主公 AI 判断）
+
+#### 文本依据
+
+- 4v4 规则（用户确认）：一名玩家操控同势力 4 名武将（同势力手牌互相明牌）；暖方对冷方，每方 1 主公主公体力上限与体力 +1、位置公开；8 号位起始手牌 +1，7/8 号位可置换一次起始手牌。
+- 主公击杀己方忠臣弃置自己的全部手牌与装备区牌（判定区牌不属于角色所有）；击杀敌方忠臣摸 `2+X`，X 为包含刚击杀者在内敌方比己方多存活的人数；一方主公死亡即游戏结束。
+- 阵型五种（暖23联动×3 / 暖45联动 / 无联动）；禁将 `1-1-1-1-1-1`（暖先手，24 候选）；选将 `1-2-2-2-2-2-2-2-2-1`；布阵 `1-2-2-2-1`（暖先手，按己方最小空位）。
+- 【无中生有】在 4v4 中不启用“己方存活人数少于对方多摸 1 张”。
+
+#### 新增现状
+
+- 新增 `GameMode.FOUR_VS_FOUR`、`SeatRole.FOUR_LORD`、`FourDraftState`、`ResponseType.FOUR_MULLIGAN`。
+- 建局流程 `createFourMatch → 禁选布阵 → setupFourPlay → 7/8 号位置换 → runFourStartOfGame → 首回合`；回合按 1→8 座位跳过阵亡推进，不沿用 3v3 行动单位。
+- 主公奖惩、主公阵亡判负与同势力手牌可见均已接入客户端视图。
+- AI 通用价值判断引入 `isLordRole` 同时识别主帅与 4v4 主公；技能文本里的 commanderOnly 仍只认 3v3 主帅。
+- 同步修复：补齐 `liuqi` / `xushi` / `zhangbu` / `zhuzhi_sp` 定位流派与档案计数指纹；补 `chengwang`/`fuyao`/`fengliao` 转状态映射；更新契约变更后的两条旧断言（技能确认 tooltip 标记、踏浪多步选目标）。
+
+#### 改动位置
+
+- shared/src/types/{state,cards,protocol,general}.ts：模式、身份、禁选态、置换响应类型。
+- client/src/modes/FourVFour/{four-match,four-draft,four-formations,four-turn,four-start}.ts：建局、禁选布阵、阵型、回合与开局。
+- client/src/engine/lord-role.ts：`isLordRole`，并在 AI 通用判断调用点替换 COMMANDER 单判。
+- client/src/engine/game-actions/{dying,respond,lethal}.ts、game-state.ts、turn-advance.ts、local-dispatch.ts、pending-context.ts、transient-marks.ts：奖励惩罚、置换响应、判负与回合推进。
+- client/src/pages/FourDraftPage.tsx / .css、LobbyPage、App、GamePage、display-parts、view-card、dock 响应组件等：禁选布阵界面与 4v4 视图。
+- client/checks/modes/FourVFour/_checks-four.ts、client/checks-manifest.json：4v4 断言分片。
+- client/src/engine/conversion-skill.ts、local-ai.ts、local-ai-play-candidates.ts、ai-experiment-graduation.ts、game-actions/wangchen-zu-skills.ts、general-archetypes.ts、client/checks/engine/{_archetypes-check,_checks-engine-rules,_checks-ai}.ts、checks/modes/FightTheLandlord/_checks-ddz.ts：基线修复（含补齐池内技能 SKILL_SCORE 登记、力激报价补 act、两个并行实验开关入待删清单、限定族王沈专属中流避免误清族王凌、斗地主牌堆张数与邓艾夹具缓存刷新）。
+- docs/design/mode-four-v-four.md、docs/README.md：设计文档与索引。
+
+#### 验证
+
+- npm run check -- four：4v4 断言全部通过。
+- npm run check:regression：exit 0。
+- npm run check:selfplay:fast：退出码 1，失败点均来自并行新增武将的 AI 报价（`zhangrang_taoluan`、`ganfuren_zhijie_discard`、`zhenghun_qiangzhi_pick` 共 24 次拒绝），与 4v4 无关。
+- npm run check：4v4 与基线断言均通过；检查期间并行会话持续往池内新增武将，当前仅剩其新入池 sunyi / caoyi / xuxin / caozhen_shi 的定位来源与档案表缺口。
+
+### 2026-12-20 F-653 乱斗池新增SP朱绩（事尊/承业/☆胆卫）与SP薛灵芸（思泣/巧织），补齐AI接线、断言与条款表
+
+#### 文本依据
+
+- SP朱绩【事尊】：每回合限一次，其他角色使用的目标不包括你的基本或普通锦囊牌结算后，你可选择一项执行：1、弃置1张装备牌，然后令此牌额外结算1次；2、失去1点体力，然后你视为使用此牌；3、回复1点体力，然后令此牌目标视为对你使用此牌。
+- SP朱绩【承业】：觉醒技，每个回合结束时，若你装备区的牌数不是场上唯一最多且你已受伤，你加1点体力上限并回复1点体力，然后从牌堆或弃牌堆中随机使用装备牌至你装备区的牌数为场上最多，然后你获得“胆卫”。
+- SP朱绩【☆胆卫】：每回合你首次成为一名角色使用的牌的目标时，你可摸此牌目标数张牌。
+- SP薛灵芸【思泣】：①当你的红色牌进入弃牌堆后，你将之置于牌堆底；②当你受到伤害后，你可以亮出牌堆底的至多三张连续的红色牌，然后可以使用其中的【桃】、【无中生有】和装备牌（你可以将以此法使用的牌的目标改为一名其他角色）。若如此做，你摸其中无法使用的牌数张牌。
+- SP薛灵芸【巧织】：出牌阶段，你可以弃置一张牌，亮出牌堆顶的两张牌并获得其中一张，然后此技能失效直到你失去此牌。
+
+#### 修复前现象
+
+- 乱斗池缺少 SP朱绩（4体力、吴、男）与 SP薛灵芸（3体力、魏、女）定义、将池成员、流派定位与技能结算；【巧织】无 AI 主动技报价，探针名单与池内主动技基线未覆盖。
+- 初版【巧织】在亮牌时直接 `shift` 出牌堆顶两张，响应选牌时再从牌堆查找导致选中的牌丢失（初版断言「巧织：获得其中一张并记录所得牌」失败）；已改为先从牌堆预览并保持在牌堆，待选牌响应时再取走并放回其余牌。
+- 初版【事尊】「弃置装备牌额外结算」分支把整份 pending context 展开进 `askPickCard` 的 extra，覆盖了新询问的 `skillId`，导致选装备牌询问被当作原选择询问而无法推进（初版断言「事尊：选择弃置装备牌令此牌额外结算」失败）；已改为显式拷贝所需字段。
+- 上一批新增的凌烈/张让/星张让/SP杜预/公孙度/刘永/张璇/任婉等流派子项未在 `ARCHETYPE_CATEGORIES` 声明，且流派表条数/人数/指纹基线未随 11 将+本批 2 将更新，`_archetypes-check.ts` 红；已改为已声明子流派并同步基线。
+- 技能挂载点地图锚点表因新增批次文件与技能未刷新，`_skill-map-check.ts` 红；已运行 `npm run map:anchors`。
+
+#### 改动位置
+
+- client/src/engine/generals.ts、general-archetypes.ts：SP朱绩/SP薛灵芸定义、BRAWL_POOL_IDS 与定位档案；修正上一批未声明子流派。
+- client/src/engine/transient-marks.ts、pending-context.ts：本批标记字段与 pending 键。
+- client/src/engine/game-actions/card-used-hooks.ts、card-play.ts、card-play-tail.ts：牌结算后钩子传入目标列表并记录 `resolvedTargetIndices`。
+- client/src/engine/game-actions/brawl-active-new-skills.ts：SP薛灵芸【巧织】。
+- client/src/engine/game-actions/brawl-passive-new-skills.ts：SP朱绩【事尊】【承业】【☆胆卫】、SP薛灵芸【思泣】及【巧织】失去牌后的恢复逻辑。
+- client/src/engine/local-ai-play-candidates.ts：新增【巧织】AI 报价。
+- client/checks/engine/_checks-brawl-state.ts：新增 19 条 SP朱绩/SP薛灵芸断言。
+- client/checks/engine/ai-wiring-baseline.ts、_archetypes-check.ts、checks/data/skill-spec.tsv、skill-text-baseline.json：探针名单与池内主动技 243→244、流派基线、新增 16 条条款与文本基线；docs/design/arch-trigger-model.md 刷新锚点表。
+
+#### 验证
+
+- node scripts/run-engine-checks.mjs checks/engine/_checks-brawl-state.ts：全部通过。
+- npm run check -- brawl：全部 7 项检查通过。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts：全部通过（条款表 1219 条 / 658 技能，待补 40）。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts：全部通过（1038 技能，变更 0 / 新增 0 / 残留 0）。
+- node scripts/run-engine-checks.mjs checks/engine/_wiring-gate-check.ts、checks/engine/_archetypes-check.ts、checks/engine/_checks-brawl-defs.ts、checks/repo/_skill-map-check.ts、checks/repo/_skill-assert-coverage-check.ts、checks/engine/_checks-skills-1.ts：全部通过。
+- node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=zhuji_sp,xuelingyun_sp --games=1：2 将 0 失败（事尊×27、承业×1、思泣×14、巧织×8）。
+- 未提交 GitHub。
+
+### 2026-12-20 F-654 乱斗池新增孙翊【激峭】【凶疑】、曹轶【蜜饴】【寅君】、徐馨【育贤】【愍善】、势曹真【伺锋】，补齐断言与条款表
+
+#### 文本依据
+
+- 孙翊（5体力）【激峭】：①出牌阶段开始时，你可以将牌堆顶的体力上限数张牌置于你的武将牌上直到此阶段结束；②当你使用一张牌后，若你的武将牌上有“激峭”牌，你获得其中一张，若剩余其中两种颜色的牌数量相等，则你回复1点体力，否则你失去1点体力。
+- 孙翊【凶疑】：限定技，当你处于濒死状态时，若“徐氏”不在场，则你可以将体力值回复至3点并将武将牌替换为“徐氏”（体力上限不变），否则你可以将体力值回复至1点并获得技能“魂姿”。
+- 孙翊【☆魂姿】：觉醒技，准备阶段，若你的体力值为1，你减1点体力上限，获得技能“英姿”和“英魂”。【英姿】复用界周瑜 `zhouyu_jie_yingzi`（锁定技，摸牌阶段你多摸一张牌；弃牌阶段，你改为调整手牌至三张）；【英魂】复用孙坚 `sunjian_yinghun`。
+- 曹轶（4体力）【蜜饴】：准备阶段，你可以选择任意名角色并选择一项：1.令这些角色回复1点体力；2.对这些角色造成1点伤害。然后本回合的结束阶段，你执行另一项。
+- 曹轶【寅君】：当你对其他角色使用手牌结算结束后，若其为此牌的唯一目标，你可以视为对其使用一张无次数限制且无伤害来源的【杀】。若此技能本回合发动次数大于你的体力值，此技能本回合失效。
+- 徐馨（3体力）【育贤】：①每轮开始时，你可依次选择至多四张手牌，展示并依次记录花色直到下一轮开始时；②当其他角色于其出牌阶段内使用牌时，若你记录的第X个花色与此牌相同（X为其本阶段使用的牌数），你可以与其各摸一张牌。
+- 徐馨【愍善】：当你受到1点伤害后，你可以令一名角色随机获得两张牌堆中的牌（优先获得“育贤”记录的花色）。
+- 势曹真（4体力）【伺锋】：①结束阶段，你可以将牌堆顶三张牌以任意顺序置为“伺锋”，然后将这些牌分配并扣置在任意名其他角色的武将牌上。②其于回合内使用牌后，你移去其武将牌上的首张“伺锋”，若此牌与移去的“伺锋”颜色不同，其弃置一张手牌；③其回合结束时，若有“伺锋”未被移去，你选择一项：【1】获得其武将牌上的“伺锋”；【2】移去其剩余的“伺锋”，然后对该角色造成1点伤害。
+
+#### 修复前现象
+
+- 乱斗池缺少孙翊（5体力、吴、男）、曹轶（4体力、魏、女）、徐馨（3体力、吴、女）、势曹真（4体力、魏、男）定义、将池成员、流派定位与技能结算；四种新将探针未覆盖，技能条款表与文本基线缺失。
+- 仓库无“武将牌替换”机制，【凶疑】需在濒死队列询问后直接改写 `generalId` 并保持体力上限不变；若场上有存活徐氏则回复至1点并授予魂姿。
+- `Card` 缺少“是否由手牌使用”与“无伤害来源”标记，【寅君】需在 `dispatchCardUse` 记录 `usedFromHand`，虚拟【杀】通过 `onCreated` 写入 `noDamageSource`，伤害结算时清空来源。
+- 【激峭】的“直到此阶段结束”清牌与【蜜饴】的结束阶段“另一项”分别在出牌阶段结束入口和结束阶段执行入口接入；【伺锋】需要按角色武将牌保存扣置牌数组并接入用牌后/回合结束钩子。
+
+#### 改动位置
+
+- client/src/engine/generals.ts、general-archetypes.ts：新增孙翊/曹轶/徐馨/势曹真、授予技能与乱斗池登记及流派定位。
+- client/src/engine/transient-marks.ts、pending-context.ts：新增激峭/蜜饴/寅君/育贤/伺锋字段与 pending 键，`Card.usedFromHand`、`Card.noDamageSource`、`Card.caoyiYinjunVirtual`。
+- client/src/engine/turn-start-phase.ts：接入【蜜饴】准备阶段、【育贤】每轮记录与【魂姿】觉醒判定。
+- client/src/engine/turn-action-phase.ts、turn-discard-phase.ts、turn-end-phase.ts：接入【激峭】出牌阶段开始/结束清理、【蜜饴】结束阶段、【伺锋】结束阶段与目标回合结束。
+- client/src/engine/game-actions/brawl-passive-new-skills.ts：孙翊【激峭】【凶疑】【魂姿】、曹轶【蜜饴】【寅君】、徐馨【育贤】【愍善】、势曹真【伺锋】完整结算。
+- client/src/engine/game-actions/card-play.ts、damage.ts、damage-opts.ts：记录手牌使用标记、支持无伤害来源伤害。
+- client/src/engine/local-ai.ts、checks/engine/ai-wiring-baseline.ts、checks/engine/_archetypes-check.ts：新增技能评分、探针名单与流派基线（513→517，指纹 b99693ab）。
+- client/checks/engine/_checks-brawl-state.ts：新增本批断言；client/checks/data/skill-spec.tsv 新增 31 条断言条款；client/checks/data/skill-text-baseline.json 接受 8 个新技能；docs/design/arch-trigger-model.md 刷新锚点表（299 行）。
+
+#### 验证
+
+- node scripts/run-engine-checks.mjs checks/engine/_checks-brawl-state.ts：全部通过（含本批新增断言）。
+- npm run check -- brawl：全部 7 项检查通过。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts：全部通过（条款表 1250 条 / 666 技能，待补 40）。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts：全部通过（1046 技能，变更 0 / 新增 0 / 残留 0）。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-map-check.ts、checks/engine/_wiring-gate-check.ts、checks/engine/_archetypes-check.ts、checks/engine/_checks-brawl-defs.ts：全部通过。
+- node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=sunyi,caoyi,xuxin,caozhen_shi --games=1：4 将 0 失败（激峭×2、凶疑×2、蜜饴×1、寅君×8、育贤×22、愍善×3、伺锋×7）。
+- 未提交 GitHub。
+
+### 2026-12-20 F-655 乱斗池新增吕玲绮/陶谦/谋张绣/曹嵩/曹宪/管宁，补齐断言、条款表与文本基线
+
+#### 文本依据
+
+- 吕玲绮（4体力）【帼武】：出牌阶段开始时，你可以展示所有手牌，若包含的类别数不小于：1，你从弃牌堆中获得一张【杀】；2，你本阶段使用牌无距离限制；3，你本阶段使用【杀】或普通锦囊牌可以多指定至多两个目标。
+- 吕玲绮【妆戎】：觉醒技，一名角色的回合结束时，若你的手牌数或体力值为1，你减1点体力上限，将体力值回复至体力上限并将手牌摸至体力上限，然后你获得技能“神威”和“无双”。【☆神威】摸牌阶段多摸两张、手牌上限+2；【☆无双】复用统一无双判定。
+- 陶谦（3体力）【招祸】【义襄】【揖让】：其他角色濒死时自减体力上限至1并摸牌；其他角色出牌阶段第一张牌伤害-1、第二张黑色牌对陶谦无效；出牌阶段开始交出全部非基本牌并可增至目标体力上限并回复X点体力。
+- 谋张绣（4体力）【附袭】【豪义】：其他角色出牌阶段开始手牌最多时给牌摸两或弃牌视为杀；结束阶段获得本回合进入弃牌堆且未造成伤害的伤害牌。
+- 曹嵩（4体力）【礼赂】【翊正】：摸牌阶段改为摸至体力上限（至多五张）并交给其他角色牌，给出数大于上次则加体力上限并回复；结束阶段指定其他角色，其造成伤害或回复体力时若其体力上限小于曹嵩则曹嵩减上限并使数值+1。
+- 曹宪（3体力）【灵犀】【知否】：出牌阶段开始/结束将至多体力上限张手牌置于武将牌上称为“翼”，翼被移去后调整手牌至翼花色数两倍；使用牌结算结束后可移去至少X张翼令目标执行本回合未选过的选项。
+- 管宁（3体力、7体力上限）【遁世】：每回合限一次视为使用或打出一张【杀】/【闪】/【桃】/【酒】，当前回合角色下次造成伤害时选择两项（防止并授予“仁义礼智信”技能、减上限摸X张、删除本次牌名）。
+
+#### 修复前现象
+
+- 乱斗池缺少上述 6 名武将定义、将池成员、流派定位、AI 评分、探针名单与技能结算；条款表、文本基线、锚点表与 CHANGELOG 均未覆盖本批技能。
+- 管宁【遁世】作为主动技使池内主动技数量由 244 变为 245，`ai-wiring-baseline.ts` 需同步更新。
+- 本批新增 14 个技能文本未登记 `skill-text-baseline.json`，且 `skill-spec.tsv` 缺少对应条款与断言标签。
+
+#### 改动位置
+
+- client/src/engine/generals.ts、general-archetypes.ts：新增 6 将定义、授予技能与乱斗池登记、流派定位。
+- client/src/engine/transient-marks.ts、pending-context.ts：新增本批字段与 pending 上下文键。
+- client/src/engine/turn-phase-flow.ts、turn-action-phase.ts、turn-end-phase.ts、turn-start-phase.ts、turn-discard-phase.ts、game-state.ts：接入各阶段钩子与神威手牌上限/摸牌。
+- client/src/engine/game-actions/base.ts、brawl-passive-new-skills.ts、card-play.ts、card-play-tricks.ts、damage.ts 及无双响应相关文件：新增 `hasWushuangSkill` 统一判定、义襄过滤与 14 个技能实现。
+- client/src/engine/local-ai.ts、client/checks/engine/ai-wiring-baseline.ts、_archetypes-check.ts：新增技能评分、6 将探针名单、池内主动技 244→245 与流派基线（523 条，指纹 91574d4c）。
+- client/checks/engine/_checks-brawl-state.ts：新增本批 6 将断言；client/checks/data/skill-spec.tsv 新增 42 条断言条款；client/checks/data/skill-text-baseline.json 接受 14 个新技能；docs/design/arch-trigger-model.md 刷新锚点表（304 行）。
+
+#### 验证
+
+- node scripts/run-engine-checks.mjs checks/engine/_checks-brawl-state.ts：全部通过（含本批新增断言）。
+- npm run check -- brawl：全部 7 项检查通过（9.0 秒）。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts：全部通过（条款表 1292 条 / 680 技能，已断言 1248，待补 40）。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts：全部通过（1060 技能，变更 0 / 新增 0 / 残留 0）。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-map-check.ts、checks/engine/_wiring-gate-check.ts、checks/engine/_archetypes-check.ts、checks/repo/_skill-assert-coverage-check.ts：全部通过。
+- node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=lvlingqi,taoqian,zhangxiu_mou,caosong,caoxian,guanning --games=1：6 将 0 失败（帼武×4、妆戎×1、揖让×2、附袭×42、豪义×2、礼赂×2、翊正×2、灵犀×5、知否×6、遁世×34；陶谦锁定技本局未触发）。
+- 全量 `npm run check` 在既有的 `checks/modes/HappyPair/_checks-pair.ts`“开武器加强&新增宝物后 165 张”处中断，与本批改动无关。
+- 未提交 GitHub。
+### 2026-12-20 F-656 乱斗池新增庞宏【评骘】【刚简】与夏侯杰【裂胆】【壮胆】，补齐AI接线、断言与条款表
+
+#### 文本依据
+
+- 庞宏（3体力）【评骘】：转换技，出牌阶段限一次，你可以观看一名角色的手牌并展示其中一张，阳：你弃置此牌，视为其对你使用一张【火攻】，若未造成伤害，此技能本回合可再次发动；阴：若该角色可以使用此牌，其使用此牌，然后若此牌造成伤害，此技能本回合可再次发动。
+- 庞宏【刚简】：锁定技，一名角色的回合结束时，若你本回合未受到过伤害，你摸X张牌（X为本回合被展示过的牌数，至多为5）。
+- 夏侯杰（5体力）【裂胆】：锁定技，其他角色的准备阶段，你摸X张牌（X为你的手牌数、体力值、装备区里的牌数中大于其的数值的个数）。若X为：3，你加1点体力上限（至多加至8）；0，你失去1点体力并获得1个“裂”标记（准备阶段，若你的“裂”标记数不小于5，你死亡）。
+- 夏侯杰【壮胆】：锁定技，其他角色的回合结束时，若你的手牌数是全场唯一最大，“裂胆”失效直到你的下个回合结束。
+
+#### 修复前现象
+
+- 乱斗池缺少庞宏（3体力、蜀、男）与夏侯杰（5体力、魏、男）定义、将池成员、流派定位、AI 评分、探针名单与技能结算；条款表、文本基线、锚点表与 CHANGELOG 均未覆盖本批 4 个技能。
+- 【评骘】为转换技且“若未造成伤害/若造成伤害，本回合可再次发动”需要跨火攻/展示牌结算窗口观察结果，原池内无对应形态字段与观察钩子；【刚简】需按回合记录被展示过的牌数并与受伤标记联动。
+- 【裂胆】需在准备阶段区分自身“裂”标记死亡判定与其他角色准备阶段的三维比较，并在 X=3 时成长、X=0 时失去体力并获得标记；【壮胆】在回合结束检测手牌唯一最大并控制【裂胆】失效周期。
+
+#### 改动位置
+
+- client/src/engine/generals.ts、general-archetypes.ts：新增庞宏/夏侯杰定义与乱斗池登记（控制/特殊控制、牌差/多摸牌）。
+- client/src/engine/transient-marks.ts、pending-context.ts、conversion-skill.ts、shared/src/types/protocol.ts、client/src/engine/game-state.ts：新增评骘/刚简/裂胆/壮胆状态字段、3 个评骘 pending 键、转换技形态读取与客户端视图映射。
+- client/src/engine/game-actions/panghong-xiahoujie-skills.ts（新建）、skill-packs-load.ts：实现【评骘】展示选牌、阳/阴形态结算、火攻伤害观察与再次发动判定，以及【刚简】【裂胆】【壮胆】结算。
+- client/src/engine/turn-start-phase.ts、turn-end-phase.ts、skill-state.ts：接入裂胆准备阶段钩子、刚简/壮胆回合结束钩子与评骘本阶段发动次数限制。
+- client/src/engine/local-ai.ts、local-ai-play-candidates.ts、ai-respond-targets.ts、checks/engine/ai-wiring-baseline.ts：新增 4 个技能评分、评骘主动技报价与选牌分支，探针名单追加 2 将，池内主动技 245→246。
+- client/checks/engine/_checks-brawl-state.ts：新增本批 20 条断言；client/checks/data/skill-spec.tsv 新增 17 条断言条款；client/checks/data/skill-text-baseline.json 接受 4 个新技能；docs/design/arch-trigger-model.md 刷新锚点表（306 行）。
+
+#### 验证
+
+- npm run check -- brawl：全部 7 项检查通过（9.4 秒），含本批新增断言。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts：全部通过（条款表 1309 条 / 684 技能，已断言 1265，引擎档 4，待补 40）。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts：全部通过（1064 技能，变更 0 / 新增 0 / 残留 0）。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-map-check.ts、checks/engine/_wiring-gate-check.ts、checks/engine/_archetypes-check.ts、checks/engine/_checks-brawl-defs.ts、checks/repo/_skill-assert-coverage-check.ts：全部通过（流派基线 525 条，指纹 8ede4597）。
+- node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=panghong,xiahoujie --games=3：2 将 0 失败（评骘×95、刚简×10、裂胆×23、壮胆×21；高置信主动技零触发 0/2，低置信零触发 0/2）。
+- npx tsc --noEmit：改动相关文件无新增类型错误（既有无关错误不在本批改动内）。
+- 未提交 GitHub。

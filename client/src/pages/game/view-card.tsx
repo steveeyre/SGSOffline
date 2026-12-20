@@ -22,6 +22,7 @@ export interface ViewCardProps {
     activeGeneral: GeneralClientView | null
     isDdz: boolean
     isPair: boolean
+    isFour: boolean
     rogueMode: boolean
     /** 当前手牌上限（由页面按 getHandLimit 算好，含结营/巨贾等加成） */
     handLimit: number
@@ -29,19 +30,23 @@ export interface ViewCardProps {
 }
 
 /** 同一名武将在不同模式下叫法不同：地主/农民 → 暖色方/冷色方 → 我方上阵/敌方 → 主将/前锋 */
-function roleLabelOf(general: GeneralClientView, mode: { isDdz: boolean; isPair: boolean; rogueMode: boolean }): string {
+function roleLabelOf(general: GeneralClientView, mode: { isDdz: boolean; isPair: boolean; isFour: boolean; rogueMode: boolean }): string {
     if (mode.isDdz) return general.faction === Faction.WARM ? '地主' : '农民'
     if (mode.isPair) return general.faction === Faction.WARM ? '暖色方' : '冷色方'
+    if (mode.isFour) {
+        const side = general.faction === Faction.WARM ? '暖方' : '冷方'
+        return general.seatRole === SeatRole.FOUR_LORD ? `${side}主公` : `${side}忠臣`
+    }
     if (mode.rogueMode) return general.faction === Faction.WARM ? '我方上阵' : '敌方'
     return general.seatRole === SeatRole.COMMANDER ? '主将' : '前锋'
 }
 
-export function ViewCard({ general, activeGeneral, isDdz, isPair, rogueMode, handLimit, children }: ViewCardProps) {
+export function ViewCard({ general, activeGeneral, isDdz, isPair, isFour, rogueMode, handLimit, children }: ViewCardProps) {
     if (!general) return <>{children}</>
     const name = GENERAL_NAMES[general.generalId] ?? general.generalId
     const image = GENERAL_IMAGE[general.generalId]
     const isActing = general === activeGeneral
-    const roleLabel = roleLabelOf(general, { isDdz, isPair, rogueMode })
+    const roleLabel = roleLabelOf(general, { isDdz, isPair, isFour, rogueMode })
     const handCount = general.hand?.length ?? general.handCount ?? 0
     return (
         <>

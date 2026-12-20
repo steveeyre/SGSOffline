@@ -148,10 +148,10 @@
     color: var(--vermilion-600);
 }
 
-/* ── 三张模式卡（本身就是模式选择） ── */
+/* ── 模式卡（本身就是模式选择） ── */
 .lobby-mode-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-3);
 }
 

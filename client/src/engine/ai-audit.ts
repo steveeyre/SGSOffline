@@ -10,6 +10,7 @@ import {
 import { getActiveGeneral, getAttackRange } from './game-state'
 import { isSlashCard } from './card-utils'
 import { PASS_SCORE } from './ai-policy'
+import { isLordRole } from './lord-role'
 
 export type DecisionKind = 'play' | 'respond' | 'discard' | 'skill' | 'negate' | 'unit' | 'draft'
 export type FeatureValue = number | boolean
@@ -89,8 +90,8 @@ export function extractFeatures(state: GameState, playerId: string, extras: Feat
     const active = getActiveGeneral(state)
     const me = active && active.playerId === playerId ? active : mineAlive.find((g) => g.playerId === playerId)
     const hand = me?.hand ?? []
-    const commander = mine.find((g) => g.seatRole === SeatRole.COMMANDER)
-    const enemyCommander = foes.find((g) => g.seatRole === SeatRole.COMMANDER)
+    const commander = mine.find((g) => isLordRole(g.seatRole))
+    const enemyCommander = foes.find((g) => isLordRole(g.seatRole))
     const firstMover = state.roundState?.firstMover
     const inRange = me
         ? foes.filter((g) => {

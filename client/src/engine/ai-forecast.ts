@@ -16,6 +16,7 @@ import { currentRound, hasWeimu } from './game-actions/base'
 import { experimentOn, noteExperiment } from './ai-variant'
 import { focusMargin } from './ai-taunt'
 import { hasBaguaArmor, isBlackCard, isSlashCard } from './card-utils'
+import { isLordRole } from './lord-role'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -507,7 +508,7 @@ export function evaluateAoe(
     state.generals.forEach((g, index) => {
         if (!g.alive || index === sourceIndex) return
         const ally = g.faction === faction
-        const commander = g.seatRole === SeatRole.COMMANDER
+        const commander = isLordRole(g.seatRole)
         const immune = aoeImmune(state, g, kind, card)
         if (!immune) allImmune = false
         const answerChance = immune ? 1 : aoeAnswerChance(state, playerId, index, kind, ally)

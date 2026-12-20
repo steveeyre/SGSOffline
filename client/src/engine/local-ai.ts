@@ -23,6 +23,7 @@ import { xiaofanCardUsable } from './game-actions/xiaofan-usable'
 import { DiscardTrace } from './local-ai-play'
 import { aiState } from './local-ai-state'
 import { getActiveGeneral, checkGameOver, getAttackRange, getHandLimit } from './game-state'
+import { isLordRole } from './lord-role'
 import { getGeneralById, getSkillDefById, skillBaseId, skillMatches } from './generals'
 import { canPlayAsNegate, canUseChengqiAsNegate, isBlackCard, isDodgeCard, isPeachCard, isRedCard, isSlashCard } from './card-utils'
 import { cardNameLength } from './card-name-length'
@@ -946,6 +947,38 @@ export const SKILL_SCORE: Record<string, number> = {
     donghe_yiying: 16,
     // 抚恤（董和）：回合结束未额外获牌则双方各摸二，并可再交一张
     donghe_fuxu: 12,
+    // 并行批次补登记（守「乱斗池技能全部登记」）
+    liuqi_wenji: 12, liuqi_tunjiang: 12,
+    xushi_wengua: 12, xushi_fuzhu: 14,
+    zhangbu_chengxiong: 12, zhangbu_wangzhuan: 12,
+    zhuzhi_sp_anguo: 12, zhuzhi_sp_fengzhi: 14,
+    heqi_shi_shanxi: 14, heqi_shi_qizhou: 12,
+    chengpu_shi_duzuo: 12, chengpu_shi_biqian: 12,
+    chenshi_qingbei: 12,
+    linglie_shouhu: 14, linglie_ningzhun: 12,
+    zhangrang_taoluan: 14,
+    zhangrang_xing_duhai: 12, zhangrang_xing_lingse: 12,
+    duyu_sp_jianguo: 12, duyu_sp_qingshi: 12,
+    gongsundu_zhenze: 12, gongsundu_anliao: 12,
+    liuyong_zhuning: 12, liuyong_fengxiang: 12,
+    xuelingyun_xialei: 12, xuelingyun_anzhi: 12,
+    zhangxuan_tongli: 14, zhangxuan_shezang: 10,
+    xunxu_diyin: 12, xunxu_boqia: 12,
+    renwan_juanji: 12, renwan_renshuang: 12,
+    zhuji_sp_shizun: 12, zhuji_sp_chengye: 14, zhuji_sp_danwei: 12,
+    xuelingyun_sp_siqi: 12, xuelingyun_sp_qiaozhi: 14,
+    sunyi_jiqiao: 12, sunyi_xiongyi: 12, sunyi_hunzi: 12,
+    caoyi_miyi: 12, caoyi_yinjun: 12,
+    xuxin_yuxian: 12, xuxin_minshan: 12,
+    caozhen_shi_sifeng: 12,
+    lvlingqi_guowu: 12, lvlingqi_zhuangrong: 12, lvlingqi_shenwei: 12, lvlingqi_wushuang: 12,
+    taoqian_zhaohe: 12, taoqian_yixiang: 12, taoqian_yirang: 12,
+    mouzhangxiu_fuxi: 12, mouzhangxiu_haoyi: 12,
+    caosong_lilu: 12, caosong_yizheng: 12,
+    caoxian_lingxi: 12, caoxian_zhifou: 12,
+    guanning_dunshi: 12,
+    panghong_pingzhi: 12, panghong_gangjian: 12,
+    xiahoujie_liedan: 12, xiahoujie_zhuangdan: 12,
 }
 
 /** 未登记技能的中性分：选将时不能让它与「有差异评分的技能」同权 */
@@ -1326,7 +1359,7 @@ function maybeRolloutCardResponse(
     if (g.hp <= incoming) return null
     // 濒危、主帅、或手牌见底时才值得为一张响应牌做推演；
     // 手里有牌可换时，规则分已经足够稳定。
-    const critical = g.hp <= 2 || g.seatRole === SeatRole.COMMANDER || g.hand.length <= 2
+    const critical = g.hp <= 2 || isLordRole(g.seatRole) || g.hand.length <= 2
     if (!critical) return null
     const knownIds = state.generals.map((_, index) =>
         new Set(knownHand(state, index).map((c) => c.id)))
@@ -2012,7 +2045,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
         const enemyTrick = !!trickUser && trickUser.faction !== aiFaction
         const myNegates = negateTeam.reduce((sum, option) => sum + option.cards.length, 0)
         const commanderLow = myGenerals(state, playerId).some(
-            ({ g }) => g.seatRole === SeatRole.COMMANDER && g.alive && g.hp <= 2)
+            ({ g }) => isLordRole(g.seatRole) && g.alive && g.hp <= 2)
         // 无懈窗口的「反制方向」必须按**打出前**的状态判定：handleNegateRespond 会把
         // isCurrentlyNegated 翻一次，writeNegateTrace 在其后才记录，所以 trace 里现成的
         // isCurrentlyNegated 是打完后的值，不能拿来判方向。
@@ -2031,7 +2064,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
                 equippedCards(target!).length >= 2 || target!.hp <= 2)
         const mediumOnAllyFlag = !!allyTarget &&
             (name === TrickCardName.DUEL || name === TrickCardName.FIRE_ATTACK) &&
-            (target!.hp <= 2 || target!.seatRole === SeatRole.COMMANDER)
+            (target!.hp <= 2 || isLordRole(target!.seatRole))
         const enemyLowHandDrawFlag = !ownTrick && !allyTarget && name === TrickCardName.DRAW_TWO &&
             enemyTrick && (trickUser?.hand.length ?? 9) <= 1
         const enemyGreedyValueFlag = !ownTrick && !allyTarget && name === TrickCardName.DRAW_TWO && enemyTrick
@@ -2238,9 +2271,10 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
         return aiRespond(state, playerId)
     }
 
-    // 斗地主/欢乐成双/爬塔没有统率三军的行动单元概念，直接由座次轮转
+    // 斗地主/欢乐成双/4v4/爬塔没有统率三军的行动单元概念，直接由座次轮转
     if (!isSpireVariant(state.variant)
         && state.mode !== GameMode.DOUDIZHU && state.mode !== GameMode.HUANLE_SHUANG
+        && state.mode !== GameMode.FOUR_VS_FOUR
         && aiChooseUnit(state, playerId)) return true
 
     if (aiPlayOne(state, playerId)) return true

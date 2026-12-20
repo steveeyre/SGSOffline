@@ -18,7 +18,7 @@ import { randomInt } from '../rng'
 import { applyCardNullifiedHooks, applyNegateResolvedHooks } from '../rule-hooks'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
-import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason } from './base'
+import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { askJizhiAfterNegate, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { maybeLiubaLiuzhuanMark } from './weizi-skills'
 import { applyMengmoSwap } from './mengmo-swap'
@@ -1027,7 +1027,7 @@ export function resolveZhuzhiAnguoSlashChoice(
                 targetGeneralIndex: victimIdx,
                 context: {
                     attackerGeneralIndex: targetIdx,
-                    requiredDodges: hasSkill(target, 'lvbu_wushuang') ? 2 : 1,
+                    requiredDodges: hasWushuangSkill(target) ? 2 : 1,
                     dodgesReceived: 0,
                     attackCard: slash,
                 },
@@ -1203,7 +1203,7 @@ export function useCaseEquipZhangbaSpear(a: SkillUseCaseArgs): { error: string }
 
     const targetIdx = state.generals.indexOf(target)
     const attackerIdx = state.generals.indexOf(general)
-    const requiredDodges = hasSkill(general, 'lvbu_wushuang') ? 2 : 1
+    const requiredDodges = hasWushuangSkill(general) ? 2 : 1
 
     // 推 DODGE
     state.pendingResponseQueue.unshift({

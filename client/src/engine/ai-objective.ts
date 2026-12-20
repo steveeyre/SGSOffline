@@ -7,6 +7,7 @@
 import { GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
 import type { EnemyTurnPlan } from './ai-memory'
 import type { AiObjectiveHint } from './ai-objective-hint'
+import { isLordRole } from './lord-role'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -105,7 +106,7 @@ export function detectObjective(ctx: ObjectiveContext): ObjectivePlan | null {
     if (delayedAlly) {
         candidates.push({
             kind: 'break-ally-delayed',
-            priority: delayedAlly.g.seatRole === SeatRole.COMMANDER ? 105 : 95,
+            priority: isLordRole(delayedAlly.g.seatRole) ? 105 : 95,
             targetIndex: delayedAlly.index,
             sequence: ['dismantle_ally', 'steal_ally'],
             reason: '解除队友判定区的延时锦囊',

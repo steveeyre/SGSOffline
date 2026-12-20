@@ -357,6 +357,20 @@ const USAGE_EXHAUSTED_BLOCKERS: Array<{
         reason: (g, ctx) => g.pozhouDisabledTurn !== undefined && g.pozhouDisabledTurn === ctx.turnSerial
             ? '本回合【破竹】已失效' : undefined,
     },
+    {
+        // 评骘（庞宏）：出牌阶段限一次；阳未造成伤害 / 阴造成伤害时本回合可再次发动
+        skillId: 'panghong_pingzhi',
+        reason: (g, ctx) => {
+            const key = phaseKeyOf(ctx)
+            if (key === undefined || g.panghongPingzhiLastPhaseKey !== key) return undefined
+            const turn = ctx.turnSerial ?? 0
+            const canAgain = g.panghongPingzhiWatchTurn === turn
+                && !(ctx.state && (ctx.state.pendingResponseQueue.length > 0 || ctx.state.negateWindow))
+                && ((g.panghongPingzhiWatchMode === 'yang' && g.panghongPingzhiWatchDamaged !== true)
+                    || (g.panghongPingzhiWatchMode === 'yin' && g.panghongPingzhiWatchDamaged === true))
+            return canAgain ? undefined : '本阶段【评骘】已发动'
+        },
+    },
     { skillId: 'caimao_zuolian', reason: (g) => (g.zuolianUsesPhase ?? 0) > 0 ? '本阶段【佐练】已发动' : undefined },
     { skillId: 'yangqiu_saojian', reason: (g) => g.saojianUsed === true ? '本阶段【扫奸】已发动' : undefined },
     {

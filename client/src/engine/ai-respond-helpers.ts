@@ -34,6 +34,7 @@ import { handDodgeChance } from './ai-memory'
 import { getAttackRange } from './game-state'
 import { getGeneralById } from './generals'
 import { damageBackfire, cardNeedScore } from './ai-synergy'
+import { isLordRole } from './lord-role'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 import { keepValue } from './ai-keep-context'
 import { pickYijiReceiver } from './general-playbook'
@@ -160,7 +161,7 @@ export function slashTargetValue(
     else if (g.hand.length === 1) score += 8
     // 一击必杀优先：主帅倒地直接赢，边锋倒地有击杀奖励（摸2张），
     // 价值高于继续压一个血还厚的目标
-    if (g.hp <= damage) score += g.seatRole === SeatRole.COMMANDER ? 70 : 50
+    if (g.hp <= damage) score += isLordRole(g.seatRole) ? 70 : 50
     else if (g.hp === 2) score += 10
     if (g.equip.armor?.name === EquipmentCardName.EIGHT_TRIGRAMS) score -= 5
     if (g.hp > damage) {
@@ -519,7 +520,7 @@ export function pickAllyStealCard(
         if (severity <= 0) return 0
         const wounded = Math.max(0, 12 * (1 - g.hp / Math.max(1, g.maxHp)))
         const danger = g.hp <= 2 ? 10 : 0
-        const commander = g.seatRole === SeatRole.COMMANDER ? 10 : 0
+        const commander = isLordRole(g.seatRole) ? 10 : 0
         return severity + wounded + danger + commander
     }
     let best: { card: Card; gain: number } | undefined
@@ -834,7 +835,7 @@ export function hongyuanPicks(
     const valid = candidates.filter((i) => state.generals[i]?.alive)
     const need = (i: number): number => {
         const g = state.generals[i]
-        return (g.seatRole === SeatRole.COMMANDER ? 10 : 0)
+        return (isLordRole(g.seatRole) ? 10 : 0)
             + Math.max(0, 3 - g.hand.length) * 6
             + Math.max(0, g.maxHp - g.hp) * 4
     }

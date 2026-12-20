@@ -12,6 +12,7 @@ import type { PendingContext } from '../pending-context'
 import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
 import { ResponseType, SeatRole } from 'sgsoffline-shared'
 import type { GameState, PendingResponse } from 'sgsoffline-shared'
+import { isLordRole } from '../lord-role'
 
 /** 杀响应（决斗 / 南蛮 / 万箭）：出杀、转化杀与各技能的替代响应 */
 export function respondSlashOrAoe(
@@ -71,7 +72,7 @@ export function respondSlashOrAoe(
             const teamPeaches = teamView(state, playerId).peaches
             // 主帅吃这一刀就阵亡时无条件出【杀】：统率三军 / 斗地主里主帅阵亡直接判负，
             // 一张【杀】换掉整局没有可比性（其余情况按上面两条例外判断）
-            const commanderDying = me.seatRole === SeatRole.COMMANDER && me.hp <= 1
+            const commanderDying = isLordRole(me.seatRole) && me.hp <= 1
             const shieldAlly = (me.hp <= 2 && duelOpp.hp >= 3 && (me.hp > 1 || teamPeaches > 0))
                 || commanderDying
             if (!(shieldAlly && slashOwned >= slashNeeded)) {

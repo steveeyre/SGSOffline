@@ -22,6 +22,8 @@
 export const UNEXERCISED_EXPERIMENTS: Readonly<Record<string, string>> = {
     pay_intent: '2026-12-09 合并时由并行流程带入：无 A/B 证据，checks/scripts 里也没有打开过',
     junk_line_70: '同上，随 pay_intent 一带引入',
+    play_rollout_deep: '2026-12-20 由并行流程带入：无 A/B 证据，checks/scripts 里也没有打开过',
+    focus_finish_first: '2026-12-20 由并行流程带入：无 A/B 证据，checks/scripts 里也没有打开过',
     value_guard: '2026-12-11 已测（F-376）：完整档成对 A/B 111 局 51.35%，p=0.78，判 REJECT；'
         + '默认关，代码留着给「搜索低置信时复核」这一思路复用，下一轮不做就删',
     // negate_posterior 不进这张表：它不是空开关——`_negate-margin.ts` 会用

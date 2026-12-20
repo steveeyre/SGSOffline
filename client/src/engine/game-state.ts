@@ -437,6 +437,7 @@ export function toClientView(
             juzhanYang: g.juzhanYang,
             fenyueYang: g.fenyueYang,
             douzhenYang: g.douzhenYang,
+            panghongPingzhiYang: g.panghongPingzhiYang,
             acquiredSkills: g.acquiredSkills,
             tempSkills: g.tempSkills,
             lostSkills: g.lostSkills,
@@ -510,6 +511,8 @@ export function toClientView(
         landlordHumanSide: state.landlordHumanSide,
         pairPick: state.pairPick,
         pairHumanSide: state.pairHumanSide,
+        fourDraft: state.fourDraft,
+        fourHumanSide: state.fourHumanSide,
         myPlayerId,
         myFaction,
         pickState: state.pickState,
@@ -826,6 +829,11 @@ export function getAttackRange(
         apply('龙烬', 1 - effectiveDist)
     }
 
+    // 狩虎（凌烈）：本回合计算与目标角色的距离+1
+    if ((attacker as any).linglieShouhuDistTargets?.some((d: { idx: number }) => d.idx === allGenerals.indexOf(target))) {
+        apply('狩虎', 1)
+    }
+
     // 千驹（曹休）：计算与其他角色的距离-X（X为已损失的体力值）
     if ((bits & RB_QIANJU) !== 0) {
         apply('千驹', -Math.min(Math.max(0, attacker.maxHp - attacker.hp), effectiveDist))
@@ -892,10 +900,11 @@ export function getAttackRange(
 
     const qinguoRange = attacker.qinguoRangeBonus ?? 0
     const huojunRange = attacker.huojunBonus ?? 0
+    const ningzhunRange = (attacker as any).linglieNingzhunRange ?? 0
     const baseRange = jiaodiRange > 0
-        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange)
+        ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange)
         : Math.max(1, Math.max(weaponRange, shanduanRange)
-            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange)
+            + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange)
     return {
         inRange: effectiveDist <= baseRange,
         distance: effectiveDist,
@@ -974,6 +983,8 @@ export function getHandLimit(general: GeneralInstance): number {
         return Math.max(0, (general.generalPile?.length ?? 0) + delta)
     }
     // 英姿（界周瑜）：弃牌阶段改为把手牌调整至三张（不再按体力/体力上限计）
+    // 神威②（吕玲绮）：你的手牌上限+2
+    if (hasSkillOnGeneral(general, 'lvlingqi_shenwei')) delta += 2
     let limit = hasSkillOnGeneral(general, 'zhouyu_jie_yingzi')
         ? 3
         : hasSkillOnGeneral(general, 'dongzhuo_xing_zhenbian')
@@ -1060,6 +1071,19 @@ export function checkGameOver(
         const farmers = state.generals.filter((g) => g.faction === Faction.COOL)
         if (farmers.length > 0 && farmers.every((g) => !g.alive)) {
             return { over: true, winnerFaction: Faction.WARM, reason: '农民全部阵亡' }
+        }
+        return { over: false }
+    }
+
+    // 4v4：任一方主公阵亡即结束，另一方获胜
+    if (state.mode === GameMode.FOUR_VS_FOUR) {
+        const warmLord = state.generals.find((g) => g.faction === Faction.WARM && g.seatRole === SeatRole.FOUR_LORD)
+        const coolLord = state.generals.find((g) => g.faction === Faction.COOL && g.seatRole === SeatRole.FOUR_LORD)
+        if (!warmLord?.alive) {
+            return { over: true, winnerFaction: Faction.COOL, reason: '暖方主公阵亡' }
+        }
+        if (!coolLord?.alive) {
+            return { over: true, winnerFaction: Faction.WARM, reason: '冷方主公阵亡' }
         }
         return { over: false }
     }

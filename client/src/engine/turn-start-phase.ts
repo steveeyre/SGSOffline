@@ -58,6 +58,8 @@ import { maybeLiaohuaDangxian, maybeLiaohuaFuxiPrep } from './game-actions/liaoh
 import { maybeClearWenjiShadow } from './game-actions/liuqi-sp-skills'
 import { maybeClearLixingAsked } from './game-actions/yujin-sp-skills'
 import { maybeWuyiShibian } from './game-actions/wuyi-skills'
+import { maybeChenshiQingbeiRoundStart, clearNewBatchTurnState, maybeCaoyiMiyiStart, maybeXuxinYuxianRoundStart, maybeCaosongYizhengOwnerTurnStart } from './game-actions/brawl-passive-new-skills'
+import { maybeXiahoujieLiedanOwnPrep, maybeXiahoujieLiedanOtherPrep } from './game-actions/panghong-xiahoujie-skills'
 import { maybeCaozhangJiangchi, maybeLijueXiongsuan } from './game-actions/xuhuang-sp-skills'
 import { maybeYanjingPrep } from './game-actions/huangfusong-skills'
 import { noteGaodingTurnStart } from './game-actions/gaoding-skills'
@@ -318,6 +320,10 @@ export function runTurnStart(state: GameState): void {
     state.roundSeen = [...(state.roundSeen ?? []), roundSelfIdx]
     // 同裳（向宠）：每轮开始自动指定共享装备的伙伴（不弹询问，避免在回合开始插队）
     maybeTongshangRoundStart(state)
+    clearNewBatchTurnState(state)
+    maybeChenshiQingbeiRoundStart(state)
+    // 育贤（徐馨）：每轮开始时记录花色
+    maybeXuxinYuxianRoundStart(state)
     state.attackUsedThisTurn = 0
     state.slashUsedThisTurn = 0
     // 戚乱（何太后）的 X 是「本回合」杀死的角色数×2 + 本回合死亡的角色数；
@@ -1068,7 +1074,8 @@ export function runTurnStart(state: GameState): void {
 
     // 魂姿（孙策觉醒技）：标版体力1→减1上限；界版体力1→加1上限、获得界英姿+英魂，随即二选一
     const hunziJie = hasSkillById(general, 'sunce_jie_hunzi')
-    if ((hasSkillById(general, 'sunce_hunzi') || hunziJie) && !general.awakened
+    const sunyiHunzi = hasSkillById(general, 'sunyi_hunzi')
+    if ((hasSkillById(general, 'sunce_hunzi') || hunziJie || sunyiHunzi) && !general.awakened
         && general.hp === 1) {
         general.awakened = true
         if (hunziJie) {
@@ -1077,7 +1084,7 @@ export function runTurnStart(state: GameState): void {
             general.maxHp -= 1
             if (general.hp > general.maxHp) general.hp = general.maxHp
         }
-        general.acquiredSkills.push(hunziJie ? 'zhouyu_jie_yingzi' : 'zhouyu_yingzi', 'sunjian_yinghun')
+        general.acquiredSkills.push(hunziJie || sunyiHunzi ? 'zhouyu_jie_yingzi' : 'zhouyu_yingzi', 'sunjian_yinghun')
         addLog(state, `【${name}】发动【魂姿】觉醒！${hunziJie ? '加1' : '减1'}体力上限，获得【英姿】和【英魂】`)
         // 界版文本是「然后你选择一项」，觉醒当场就问，不再拖到结束阶段
         if (hunziJie) {
@@ -1122,6 +1129,11 @@ export function runTurnStart(state: GameState): void {
             })
         }
     }
+
+    // 裂胆（夏侯杰）：自己准备阶段检查“裂”标记死亡；其他角色的准备阶段摸牌并成长/获得标记
+    maybeXiahoujieLiedanOwnPrep(state, general)
+    if (!general.alive) return
+    maybeXiahoujieLiedanOtherPrep(state, general)
 
     // 刚谏（田丰）：其他角色的准备阶段，可令其视为对田丰使用一张【杀】
     maybeTianfengGangjian(state, general)
@@ -1223,6 +1235,10 @@ export function runTurnStart(state: GameState): void {
         addLog(state, `【${name}】可发动【驭衡】`)
     }
 
+    // 蜜饴（曹轶）：准备阶段
+    maybeCaoyiMiyiStart(state, general)
+    // 翊正（曹嵩）：直到曹嵩下回合开始，到期清除
+    maybeCaosongYizhengOwnerTurnStart(state, general)
     // ── 如果准备阶段有待处理的技能（洛神/观星/英魂等），等待完成后再继续
     // 完成后由各响应 handler 中的 continueFromPrepPhase() 推进到判定阶段
     if (state.pendingResponseQueue.length > 0) {

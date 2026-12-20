@@ -1925,7 +1925,11 @@ function notifySlashSettled(state: GameState, card: Card): void {
     runSlashSettledHooks(state, card)
     const userIdx = (card.__hejiUser as number | undefined) ?? card.usedByIndex
     const user = userIdx === undefined ? undefined : state.generals[userIdx]
-    if (user?.alive) runCardUsedHooks(state, user, card)
+    if (user?.alive) {
+        const targetIdxs = card.resolvedTargetIndices ?? (card.__hejiTargets as number[] | undefined) ?? []
+        const targets = targetIdxs.map(i => state.generals[i]).filter((g): g is GeneralInstance => !!g)
+        runCardUsedHooks(state, user, card, targets)
+    }
 }
 
 

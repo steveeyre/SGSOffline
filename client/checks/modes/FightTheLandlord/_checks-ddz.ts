@@ -89,7 +89,7 @@ const ids = pools.flat().map((g) => g.id)
 assert(new Set(ids).size === 16, '三池互不重复（16 名）')
 const deck = createDeck165('tongshuai161', false)
 assert(deck.length === 160, `斗地主未开宝物 160 张（实际 ${deck.length}）`)
-assert(createDeck165('tongshuai161').length === 165, '开「武器加强&新增宝物」后 165 张（含 5 张宝物）')
+assert(createDeck165('tongshuai161').length === 167, '开「武器加强&新增宝物」后 167 张（含 7 张宝物/毒）')
 const lightnings = deck.filter((c) => c.name === TrickCardName.LIGHTNING)
 assert(lightnings.length === 2, '牌堆含 2 张闪电')
 assert(lightnings.some((c) => c.suit === CardSuit.SPADE && c.value === 1), '闪电♠A')
@@ -264,6 +264,8 @@ console.log('[斗地主：强易拿牌时先触发屯田，再交给其一张牌
     const lord = qyDeng.generals[0]
     const deng = qyDeng.generals[1]
     deng.generalId = 'dengai'
+    // 直接改 generalId 不会失效按对象缓存的技能查询，换一个数组引用触发缓存刷新
+    deng.acquiredSkills = []
     deng.hp = deng.maxHp
     lord.hand = [card('qy-deng-pay', BasicCardName.PEACH, CardSuit.HEART, 2)]
     deng.hand = [card('qy-deng-take', BasicCardName.ATTACK, CardSuit.SPADE, 7)]

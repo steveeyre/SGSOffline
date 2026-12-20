@@ -6,7 +6,7 @@ import { cardDisplayName, cardFullName } from '../../card-utils'
 import { addLog } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
-import { cardKeepValue, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, expAliveIdx, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
+import { cardKeepValue, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, expAliveIdx, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji , hasWushuangSkill } from '../base'
 import { dealDamage, removeCardFromHandOrEquip } from '../damage'
 import { IntentRespond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { expChenqingSave } from './shared'
@@ -583,7 +583,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             targetGeneralIndex: targetIdx as number,
             context: {
                 attackCard: slash, attackerGeneralIndex: selfIdx,
-                requiredDodges: hasSkill(general, 'lvbu_wushuang') ? 2 : 1,
+                requiredDodges: hasWushuangSkill(general) ? 2 : 1,
                 dodgesReceived: 0, virtual: true,
             },
         })

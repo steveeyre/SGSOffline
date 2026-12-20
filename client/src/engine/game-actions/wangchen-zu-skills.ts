@@ -16,7 +16,7 @@ import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { askChooseTarget, drawForGeneral, loseHp } from './damage'
-import { clanSkillIdOf, hasSkill, indexOfGeneral, sameClan } from './base'
+import { hasSkill, indexOfGeneral, sameClan } from './base'
 
 export interface WangchenZuSkillDeps {
     /** 告变：受伤角色使用那张【杀】（由 index.ts 注入 useVirtualSlash） */
@@ -258,7 +258,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangchen_zu_gaobian_tar
 
 /** 中流：使用一张手牌后，武将牌上的技能视为未发动过 */
 export function maybeWangchenZhongliu(state: GameState, general: GeneralInstance, card: { id: string }): void {
-    if (!general.alive || !clanSkillIdOf(general, '_zhongliu')) return
+    if (!general.alive || !hasSkill(general, 'wangchen_zu_zhongliu')) return
     // 「不为同族角色的手牌」：引擎里没有可靠的牌来源记录，按「自己手牌」简化——
     // 自己手里的牌必然不是同族角色给的（同族给牌会被移到手牌并留下来源标记）。
     const fromClan = state.generals.some(g => g !== general && g.alive

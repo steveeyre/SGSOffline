@@ -22,6 +22,8 @@ export enum SeatRole {
     FLANK_B = 'flank_b',
     /** 爬塔等非统率三军模式的主将位：不是 3v3 主帅，不享受主帅专属规则 */
     LEADER = 'leader',
+    /** 4v4 主公：阵营核心，主公阵亡即败，不享受 3v3 主帅专属规则 */
+    FOUR_LORD = 'four_lord',
 }
 
 /** 游戏阶段 */
@@ -38,6 +40,7 @@ export enum GameMode {
     CLASSIC = 'classic',
     DOUDIZHU = 'doudizhu',
     HUANLE_SHUANG = 'huanle_shuang',
+    FOUR_VS_FOUR = 'four_vs_four',
 }
 
 /** 开局技能规则：limited=同一武将技能/武器效果每回合至多发动五次，unlimited=无限制 */

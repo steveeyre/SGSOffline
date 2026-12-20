@@ -132,6 +132,26 @@ export function runDrawPhase(
     }
     if (!skipDraw) {
         state.turnPhase = TurnPhase.DRAW
+        // 礼赂（曹嵩）：摸牌阶段改为将手牌摸至体力上限（至多五张），然后交给一名其他角色至少一张手牌
+        if (hasSkillById(general, 'caosong_lilu')) {
+            state.pendingResponseQueue.push({
+                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                targetGeneralIndex: state.generals.indexOf(general),
+                context: {
+                    skillId: 'caosong_lilu',
+                    skillName: '礼赂',
+                    description: `改为将手牌摸至${Math.min(5, general.maxHp)}张，然后交给一名其他角色至少一张手牌？`,
+                    options: [
+                        { action: 'confirm', label: '发动礼赂' },
+                        { action: 'decline', label: '不发动' },
+                    ],
+                    caosong_lilu_owner: state.generals.indexOf(general),
+                    caosong_lilu_skipAction: skipAction,
+                },
+            })
+            addLog(state, `【${name}】可发动【礼赂】`)
+            return
+        }
         // 输粮①（��丰）：其他角色的摸牌阶段开始时，可令其改为获得“粮”
         if (maybeShuliangDraw(state, general, skipAction)) return
         // 善断（周处）：摸牌阶段开始时分配摸牌数
@@ -310,6 +330,8 @@ export function runDrawPhase(
             if (hasYingziSkill(general)) {
                 drawCount = 3
             }
+            // 神威①（吕玲绮）：摸牌阶段多摸两张
+            if (hasSkillById(general, 'lvlingqi_shenwei')) drawCount += 2
             // 军屯（SP邓艾）：额定摸牌数被技能调整后取代基础值
             if (general.juntunDrawCount !== undefined) drawCount = general.juntunDrawCount
             // 善断（周处）：本阶段分配的摸牌数取代基础值

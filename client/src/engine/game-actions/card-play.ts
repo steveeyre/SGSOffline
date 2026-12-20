@@ -28,7 +28,7 @@ import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect, type TrickEffectExtra } from '../negate'
 import { applyCardNullifiedHooks, applyCardTargetedHooks, applySlashPreHooks } from '../rule-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, expAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
+import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, expAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit , hasWushuangSkill, taoqianYixiangBlocksCard } from './base'
 import { fenshiExtraAllowed } from './fenshi-predicates'
 import { askChooseTarget, askSkill, chainGeneral, compensateGreenDragon, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { maybeJieQingxiOnUse } from './caoxiu-skills'
@@ -444,7 +444,7 @@ export function slashDamageOpts(attacker: GeneralInstance | null, attackCard?: C
         || attackCard?.ignoreArmor === true
         // 忠义（关羽）：武将有“忠义”牌时使用【杀】无视目标防具
         || (attacker?.zhongyiCards?.length ?? 0) > 0
-    return { nature, fromSlash: true, ignoresArmor }
+    return { nature, fromSlash: true, ignoresArmor, ...(attackCard?.noDamageSource ? { noDamageSource: true } : {}) }
 }
 
 
@@ -909,6 +909,21 @@ export function dispatchCardUse(
         }
     }
     let outcome: { error: string } | void
+    // 义襄②（陶谦）：其他角色本阶段使用的第二张黑色牌对陶谦无效
+    if (targets.some(t => taoqianYixiangBlocksCard(state, general, card, t))) {
+        const filtered = targets.filter(t => !taoqianYixiangBlocksCard(state, general, card, t))
+        for (const t of targets) {
+            if (filtered.includes(t)) continue
+            addLog(state, `【${getGeneralName(t)}】【义襄】使${cardFullName(card)}对其无效`)
+        }
+        if (filtered.length === 0) {
+            general.cardsUsedThisTurn = (general.cardsUsedThisTurn ?? 0) + 1
+            return
+        }
+        targets = filtered
+    }
+    card.resolvedTargetIndices = targets.map(t => indexOfGeneral(state, t))
+    card.usedFromHand = cardIdx >= 0
     if (card.category === CardCategory.BASIC) {
         outcome = handleBasicCard(state, general, card, cardIdx, targets)
         // 分敌（闪朱儁）：必须排在目标的【闪】询问之前（展示后才决定能否用【闪】），
@@ -1087,7 +1102,7 @@ export function dispatchCardUse(
     // 赏誉②（SP许靖）：标记的【杀】结算后进入弃牌堆
     maybeXujingShangyuPass(state)
     // 「此牌被使用后」通知（萦香等）：结算完成后再触发
-    runCardUsedHooks(state, general, card)
+    runCardUsedHooks(state, general, card, targets)
     return outcome
 }
 
@@ -1387,6 +1402,8 @@ export function slashMaxTargets(state: GameState, general: GeneralInstance, card
     if (xianzhenExtraTarget(state, general)) maxTargets += 1
     // 覆阵（SP文鸯）：视为使用的【杀】自带目标列表（至多3个）
     if (card.fuzhenTargets) maxTargets = Math.max(maxTargets, card.fuzhenTargets.length)
+    // 帼武③（吕玲绮）：本阶段使用【杀】可多指定至多两个目标
+    if ((general.lvlingqiGuowuExtraTargets ?? 0) > 0) maxTargets += general.lvlingqiGuowuExtraTargets!
     return maxTargets
 }
 
@@ -1758,7 +1775,7 @@ export function handleSlashUse(
 
         // 吕布无双：需要 2 张闪；短兵：距离1的目标需 2 张闪
         let requiredDodges = qinggangDodgeRequirement(state, general,
-            hasSkill(general, 'lvbu_wushuang') || hasSkill(general, 'lvbu_mou_wushuang') ? 2 : 1)
+            hasWushuangSkill(general) ? 2 : 1)
         if (hasSkill(general, 'dingfeng_duanbing')
             && getAttackRange(general, target, state.generals).distance <= 1) {
             const beforeDuanbing = requiredDodges
@@ -2288,6 +2305,7 @@ export function handleWushengAttack(
         maxTargets += 1
     }
     if (zhanshenEffect(general, 3)) maxTargets += 1
+    if ((general.lvlingqiGuowuExtraTargets ?? 0) > 0) maxTargets += general.lvlingqiGuowuExtraTargets!
     if (targets.length < 1 || targets.length > maxTargets) {
         return { error: maxTargets > 1 ? `方天画戟最多指定${maxTargets}个目标` : '【杀】需要指定一个目标' }
     }
@@ -2360,7 +2378,7 @@ export function handleWushengAttack(
 
         // 仁王盾：黑色杀无效（武圣杀一定是红色，不会触发）
         const requiredDodges = qinggangDodgeRequirement(state, general,
-            hasSkill(general, 'lvbu_wushuang') || hasSkill(general, 'lvbu_mou_wushuang') ? 2 : 1)
+            hasWushuangSkill(general) ? 2 : 1)
 
         // 流离（谋大乔）：每回合限一次，弃一牌转移目标
         if (maybeDaqiaoMouLiuli(state, target, general, card, requiredDodges)) {

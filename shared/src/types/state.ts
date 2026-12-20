@@ -68,6 +68,42 @@ export interface LandlordPickState {
     oddityPicked?: (string | null)[]
 }
 
+/** 4v4 阵型 id */
+export type FourFormationId = 'warm23_cold45' | 'warm23_cold67' | 'warm23' | 'warm45' | 'none'
+
+export type FourDraftPhase = 'ban' | 'pick' | 'deploy'
+
+export interface FourPickRecord {
+    faction: Faction
+    generalId: string
+}
+
+export interface FourDeployRecord {
+    faction: Faction
+    seat: number
+    generalId: string
+}
+
+/** 4v4 顺序禁将 / 选将 / 布阵态 */
+export interface FourDraftState {
+    formationId: FourFormationId
+    /** 1–8 号位阵营（下标 0 = 1 号位） */
+    seatFactions: Faction[]
+    /** [暖方主公座位下标, 冷方主公座位下标] */
+    lordSeats: number[]
+    phase: FourDraftPhase
+    /** 翻开供禁选的 24 个候选武将 id */
+    candidates: string[]
+    /** 按顺序记录的已禁武将 id（暖冷交替各 3 个） */
+    banned: string[]
+    /** 按顺序记录的选将结果（每方 9 将） */
+    picks: FourPickRecord[]
+    /** 8 个座位最终上阵武将 id，null 表示尚未布阵 */
+    deploy: (string | null)[]
+    /** 按顺序记录的布阵结果 */
+    deployLog: FourDeployRecord[]
+}
+
 /** 欢乐成双选将态：四个座位各一个池，同时进行 */
 export interface PairPickState {
     /** [1号位池, 2号位池, 3号位池, 4号位池] */
@@ -176,6 +212,12 @@ export interface GameState {
     pairPick?: PairPickState
     /** 欢乐成双：本地玩家执哪个阵营（两个座位同属该阵营） */
     pairHumanSide?: Faction
+    /** 4v4 顺序禁选布阵态 */
+    fourDraft?: FourDraftState
+    /** 4v4：本地玩家执哪个阵营（四个座位同属该阵营） */
+    fourHumanSide?: Faction
+    /** 4v4：7/8 号位手牌置换尚未结束，队列清空后补跑开局技能与首回合 */
+    fourSetupResume?: boolean
 
     players: Record<string, Player>
     /** 各阵营当前的操作玩家 id（本地玩家 / AI / 热座） */

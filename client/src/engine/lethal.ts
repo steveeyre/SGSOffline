@@ -142,6 +142,10 @@ export function lethalLine(
 export function killEndsGame(state: GameState, targetIndex: number): boolean {
     const target = state.generals[targetIndex]
     if (!target?.alive) return false
+    // 4v4：只有主公阵亡结束对局
+    if (state.mode === GameMode.FOUR_VS_FOUR) {
+        return target.seatRole === SeatRole.FOUR_LORD
+    }
     // 欢乐成双：某方全员阵亡才结束，单个角色阵亡不决定胜负
     if (state.mode === GameMode.HUANLE_SHUANG) {
         return state.generals.every((g) => g.faction !== target.faction || g === target || !g.alive)

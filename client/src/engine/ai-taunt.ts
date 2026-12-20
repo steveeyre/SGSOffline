@@ -17,6 +17,7 @@ import {
 import { getAttackRange } from './game-state'
 import { getGeneralById } from './generals'
 import { synergyWeight } from './general-meta'
+import { isLordRole } from './lord-role'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -521,7 +522,7 @@ function passiveDetail(state: GameState, g: GeneralView): TauntDimension {
  * 距离按「有多少敌人根本够不到」折算，而不是只看最近的一名敌人。
  */
 function healthDetail(state: GameState, g: GeneralView): TauntDimension {
-    const commander = g.seatRole === SeatRole.COMMANDER
+    const commander = isLordRole(g.seatRole)
     const terms: TauntTerm[] = []
 
     const hpPart = (commander ? TAUNT_MODEL.hpCommander : TAUNT_MODEL.hpFlank)
@@ -580,7 +581,7 @@ export function healthState(state: GameState, g: GeneralView): number {
 
 /** 身份：主帅直接决定胜负，单独视为最高一档 */
 export function identityValue(g: GeneralView): number {
-    return g.seatRole === SeatRole.COMMANDER ? 100 : 0
+    return isLordRole(g.seatRole) ? 100 : 0
 }
 
 export function tauntVector(state: GameState, g: GeneralView): TauntVector {

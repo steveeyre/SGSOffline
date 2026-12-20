@@ -303,12 +303,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const { generals, turnPhase, activePlayerFaction, activeGeneralIndex, pendingResponse, log, roundState, attackUsedThisTurn } = gameState
     const isDdz = gameState.mode === 'doudizhu'
     const isPair = gameState.mode === 'huanle_shuang'
+    const isFour = gameState.mode === 'four_vs_four'
     // 模式判定以对局状态为准：刷新 / 会话丢失时 getRogueBattleStatus() 会返回 undefined，
     // 不能因此退回统率三军的行动单元面板。
     const rogueMode = isSpireVariant(gameState.variant)
     // 座位角标写什么由模式决定：只有统率三军有「主帅 / 前锋」这层身份，
-    // 斗地主与欢乐成双只分阵营，写「帅 / 锋」是错的（那是统率的词）。
-    const seatBadge: 'role' | 'faction' | 'none' = rogueMode ? 'none' : (isDdz || isPair) ? 'faction' : 'role'
+    // 斗地主与欢乐成双只分阵营，写「帅 / 锋」是错的（那是统率的词）；4v4 另标座位号与主公。
+    const seatBadge: 'role' | 'faction' | 'none' | 'four' = rogueMode ? 'none'
+        : isFour ? 'four'
+            : (isDdz || isPair) ? 'faction' : 'role'
 
     // 统率三军暖色方在 generals 数组中是 暖B→暖主→暖A，需要反转为 暖A→暖主→暖B 以形成环形座次；
     // 爬塔的 allyIds 是 主将→队友 的顺序，不适用这套环形反转。
@@ -319,11 +322,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const pairRows = isPair && myFaction ? pairBoardSeats(myFaction) : null
     const myGenerals = pairRows
         ? pairRows.mySeats.map((i) => generals[i]).filter((g): g is GeneralClientView => !!g)
-        : myFaction === Faction.WARM && !rogueMode ? [...myRaw].reverse() : myRaw
+        : isFour ? myRaw
+            : myFaction === Faction.WARM && !rogueMode ? [...myRaw].reverse() : myRaw
     const oppGenerals = pairRows
         ? pairRows.oppSeats.map((i) => generals[i]).filter((g): g is GeneralClientView => !!g)
-        // 斗地主与爬塔：我方在下方时，首先行动的二号位应在右上（见 board-rows.ts）
-        : oppRowOrder(oppRaw, gameState.mode, gameState.variant, myFaction)
+        : isFour ? oppRaw
+            // 斗地主与爬塔：我方在下方时，首先行动的二号位应在右上（见 board-rows.ts）
+            : oppRowOrder(oppRaw, gameState.mode, gameState.variant, myFaction)
     const mineOnTop = !!pairRows?.mineOnTop
 
     const isMyTurn = !isSpectator && activePlayerFaction === myFaction
@@ -361,7 +366,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 是否需要选择行动单元（3v3 座次制）：step=0（先手选）或 step=2（后手选）或 step=4/5（剩余边锋选顺序），且轮到我方
     // 让先选择期间不显示；爬塔没有主帅/边锋与行动单元，按座次逐个行动，始终不显示这套面板。
-    const needChooseUnit = !isPair && !rogueMode && roundState &&
+    const needChooseUnit = !isPair && !isFour && !rogueMode && roundState &&
         !roundState.waitingForYield &&
         (roundState.currentActionStep === 0 || roundState.currentActionStep === 2 ||
             roundState.currentActionStep === 4 || roundState.currentActionStep === 5) &&
@@ -913,7 +918,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 计算AOE方向标签：使用相邻武将名称
     const aoeDirectionLabels = (() => {
-        if (isPair || isDdz || rogueMode || !isAoeCard || activeGeneralIndex < 0) return null
+        if (isPair || isDdz || isFour || rogueMode || !isAoeCard || activeGeneralIndex < 0) return null
         const alive = generals.filter(g => g.alive)
         const caster = generals[activeGeneralIndex]
         if (!caster) return null
@@ -931,7 +936,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 默认方向：增益牌（桃园/五谷）让己方先结算，伤害牌让敌方先结算
     useEffect(() => {
-        if (isPair || isDdz || rogueMode || !isAoeCard || !selectedCard || activeGeneralIndex < 0) return
+        if (isPair || isDdz || isFour || rogueMode || !isAoeCard || !selectedCard || activeGeneralIndex < 0) return
         const allyFirst = selectedCard.name === 'peach_garden' || selectedCard.name === 'harvest'
         const alive = generals.filter(g => g.alive)
         const caster = generals[activeGeneralIndex]
@@ -945,7 +950,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         if (selectedCardIds.length === 0) return
         // 只有统率三军询问群体锦囊方向；欢乐成双 / 斗地主 / 爬塔固定逆时针
         let extra: any = isAoeCard
-            ? { direction: isPair || isDdz || rogueMode ? 'counterclockwise' : aoeDirection }
+            ? { direction: isPair || isDdz || isFour || rogueMode ? 'counterclockwise' : aoeDirection }
             : undefined
         // 武圣模式：通知服务端红色牌当杀
         if (activeSkillId === 'guanyu_wusheng') {
@@ -1477,7 +1482,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     emit.useCard({
                         cardId: card.id,
                         targetIndices: [],
-                        extra: { direction: isPair || isDdz || rogueMode ? 'counterclockwise' : aoeDirectionRef.current },
+                        extra: { direction: isPair || isDdz || isFour || rogueMode ? 'counterclockwise' : aoeDirectionRef.current },
                     })
                     clearSelection()
                     flyGhost(zonePoint ?? firstPoint, 0.4)
@@ -1593,7 +1598,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 操作坞的统一入参：一次打包，别让 59 个响应块各自设计 props（见 game/dock/context.ts 的约定）
     const dockCtx: DockCtx = {
-        gameState, generals, myFaction, isDdz, isPair, rogueMode,
+        gameState, generals, myFaction, isDdz, isPair, isFour, rogueMode,
         needChooseUnit,
         isMyTurn, isActionPhase, isDiscardPhase,
         displayGeneral, activeGeneral, activeGeneralIndex, isViewingActive, isViewingResponding,
@@ -1623,7 +1628,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     return (
         <>
-        <div className={isPair ? 'game-page layout-pair' : 'game-page'}>
+        <div className={isPair || isFour ? 'game-page layout-pair' : 'game-page'}>
           <div className={`game-main${mineOnTop ? ' pair-mine-top' : ''}`}>
             {/* 塔防单层战斗的顶部信息条：只读单局会话的战场快照，不复制一份塔防界面 */}
             {(() => {
@@ -1714,7 +1719,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             <div className="game-center ask-overlay">
 
                 {/* 让先选择（仅冷色方、仅第1大回合前） */}
-                {!isPair && !rogueMode && roundState?.waitingForYield && myFaction === Faction.COOL && (
+                {!isPair && !isFour && !rogueMode && roundState?.waitingForYield && myFaction === Faction.COOL && (
                     <div className="action-unit-choice">
                         <div className="action-choice-label action-choice-warn">
                             请选择：先手 或 让先
@@ -1727,7 +1732,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         </button>
                     </div>
                 )}
-                {!isPair && !rogueMode && roundState?.waitingForYield && myFaction === Faction.WARM && (
+                {!isPair && !isFour && !rogueMode && roundState?.waitingForYield && myFaction === Faction.WARM && (
                     <div className="action-unit-choice">
                         <div className="action-choice-label">等待冷色方选择先手/让先...</div>
                     </div>
@@ -2111,6 +2116,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         activeGeneral={activeGeneral}
                         isDdz={isDdz}
                         isPair={isPair}
+                        isFour={isFour}
                         rogueMode={rogueMode}
                         handLimit={viewHandLimit}
                     >

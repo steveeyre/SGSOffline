@@ -151,6 +151,8 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     if (myPendingResponse && pendingResponse) {
         const ctx = pendingCtx(pendingResponse)
         const atLeast1 = (v: unknown) => Math.max(1, Number(v) || 1)
+        // 4v4 开局置换：任意张手牌都可以选（也可以一张不选直接跳过）
+        if (pendingResponse.type === ResponseType.FOUR_MULLIGAN) return MANY
         if (pendingResponse.type === ResponseType.SKILL_ACTIVATE_CONFIRM && ctx?.skillId === 'equip_stone_axe') return TWO
         if (pendingResponse.type === ResponseType.SKILL_GANGLIE_CHOICE) return TWO
         if (pendingResponse.type === ResponseType.SKILL_YIJI_DISTRIBUTE) return atLeast1(ctx?.remaining)

@@ -8,6 +8,7 @@
 import { BasicCardName, Card, EquipSlot, Faction, GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
 import { DECK_SIZE } from './deck-meta'
 import { PUBLIC_VALUE_FEATURES, publicValueFeatures } from './ai-value-public'
+import { isLordRole } from './lord-role'
 
 export const VALUE_FEATURES = [
     'bias',
@@ -132,7 +133,7 @@ export function valueFeatures(state: GameState, faction: Faction): number[] {
             foePressure += Math.max(0, g.hand.length - Math.max(0, g.hp))
             if (g.equip.armor) foeArmor++
         }
-        if (g.seatRole === SeatRole.COMMANDER) {
+        if (isLordRole(g.seatRole)) {
             const armor = g.equip.armor ? 1 : -1
             if (mine) {
                 myCommanderHp += g.hp
@@ -403,7 +404,7 @@ export function leafScore(
         }
         // 残血角色既是对手的斩杀窗口，也是己方随时会掉人的风险点
         if (g.hp <= 1) score += ally ? -8 : 8
-        if (g.seatRole === SeatRole.COMMANDER) {
+        if (isLordRole(g.seatRole)) {
             score += sign * g.hp * 10
             // 主帅的手牌就是下一轮的保命资源；裸装主帅更脆弱
             score += sign * Math.min(g.hand.length, 8) * 2

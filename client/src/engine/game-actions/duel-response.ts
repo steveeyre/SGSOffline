@@ -10,7 +10,7 @@ import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
 import { pendingCtx, type PendingContext } from '../pending-context'
-import { currentRound, hasSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
+import { currentRound, hasSkill, hasWushuangSkill, markZhenyuUsed, pickZhenyuChainTarget, tryResetChain, zhenyuBlockedReason } from './base'
 import { wanshaSpAllowsSlash } from './jiaxu-sp-skills'
 import { chainGeneral, checkMingzhe, dealDamage } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
@@ -68,7 +68,7 @@ export function handleDuelResponse(
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
-            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
             state.pendingResponseQueue.shift()
             state.pendingResponseQueue.unshift({
                 type: ResponseType.ATTACK_DUEL,
@@ -98,7 +98,7 @@ export function handleDuelResponse(
         ctx.attacksReceived = (ctx.attacksReceived || 0) + 1
         noteDuelResponded()
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
-            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
             state.pendingResponseQueue.shift()
             state.pendingResponseQueue.unshift({
                 type: ResponseType.ATTACK_DUEL,
@@ -133,7 +133,7 @@ export function handleDuelResponse(
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【卫境】，视为打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
-            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
             state.pendingResponseQueue.shift()
             state.pendingResponseQueue.unshift({
                 type: ResponseType.ATTACK_DUEL,
@@ -166,7 +166,7 @@ export function handleDuelResponse(
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【镇御】，横置【${getGeneralName(zyChain)}】，视为打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
-            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
             state.pendingResponseQueue.shift()
             state.pendingResponseQueue.unshift({
                 type: ResponseType.ATTACK_DUEL,
@@ -198,7 +198,7 @@ export function handleDuelResponse(
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【娴婉】，重置武将牌，视为打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
-            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
             state.pendingResponseQueue.shift()
             state.pendingResponseQueue.unshift({
                 type: ResponseType.ATTACK_DUEL,
@@ -228,7 +228,7 @@ export function handleDuelResponse(
         noteDuelResponded()
         addLog(state, `【${getGeneralName(targetGeneral)}】在决斗中打出【杀】（${ctx.attacksReceived}/${ctx.requiredAttacks}）`)
         if (ctx.attacksReceived >= ctx.requiredAttacks) {
-            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
             state.pendingResponseQueue.shift()
             state.pendingResponseQueue.unshift({
                 type: ResponseType.ATTACK_DUEL,
@@ -315,7 +315,7 @@ export function handleDuelResponse(
             // 完成本轮出杀，切换到对方
             // 计算对方需要出几张杀（吕布无双：若刚出完杀的人有无双，对方需出2杀）
             const opponent = state.generals[opponentIdx]
-            const nextRequired = (hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang')) ? 2 : 1
+            const nextRequired = (hasWushuangSkill(targetGeneral)) ? 2 : 1
 
             // 先移除当前，再推入新的
             state.pendingResponseQueue.shift()

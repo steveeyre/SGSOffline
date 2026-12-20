@@ -36,7 +36,7 @@ import '../damage-opts'
 import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
-import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
+import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, compensateGreenDragon, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -776,8 +776,8 @@ export function respondSkillChooseTarget(
             if (gainRandomCardFrom(state, targetGeneral, victim)) hyGained++
         }
         addLog(state, `【${getGeneralName(targetGeneral)}】发动【怀异】，获得${hyGained}张牌`)
-        if (hyGained > 1) {
-            addLog(state, `【${getGeneralName(targetGeneral)}】【怀异】获得的牌大于一张，失去1点体力`)
+        if (hyGained > 2) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】【怀异】获得的牌大于两张，失去1点体力`)
             loseHp(state, targetGeneral, 1)
         }
         return
@@ -1205,7 +1205,7 @@ export function respondSkillChooseTarget(
             targetGeneralIndex: singleIdx,
             context: {
                 attackerGeneralIndex: state.generals.indexOf(targetGeneral),
-                requiredDodges: hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang') ? 2 : 1,
+                requiredDodges: hasWushuangSkill(targetGeneral) ? 2 : 1,
                 dodgesReceived: 0,
                 attackCard: jjCard,
             },

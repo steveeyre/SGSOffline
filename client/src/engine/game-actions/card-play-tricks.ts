@@ -253,7 +253,11 @@ export function handleTrickCard(
         const xianzhenExtra = xianzhenTrickExtra && targets.length === 2 && targets.includes(xianzhenTrickExtra)
             ? xianzhenTrickExtra : undefined
         const extraTargetGeneral = qiaoshuoExtra ?? xianzhenExtra
-        if (targets.length !== 1 && !extraTargetGeneral) return { error: '需要指定一名目标' }
+        // 帼武③（吕玲绮）：本阶段使用普通锦囊牌可以多指定至多两个目标
+        const guowuExtraCount = (general.lvlingqiGuowuExtraTargets ?? 0)
+        const guowuExtras = !extraTargetGeneral && guowuExtraCount > 0 && targets.length > 1
+            ? targets.slice(1, 1 + guowuExtraCount) : []
+        if (targets.length !== 1 && !extraTargetGeneral && guowuExtras.length === 0) return { error: '需要指定一名目标' }
         if (extraTargetGeneral) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -268,6 +272,22 @@ export function handleTrickCard(
                 },
             })
             targets = [targets.find(t => t !== extraTargetGeneral) ?? targets[0]]
+        } else if (guowuExtras.length > 0) {
+            for (const et of guowuExtras) {
+                state.pendingResponseQueue.push({
+                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                    targetGeneralIndex: state.generals.indexOf(et),
+                    context: {
+                        autoExecute: true,
+                        skillId: 'extra_target_use',
+                        skillName: '帼武',
+                        extraCardId: card.id,
+                        extraSourceIndex: state.generals.indexOf(general),
+                        extraTargetIndex: state.generals.indexOf(et),
+                    },
+                })
+            }
+            targets = [targets[0]]
         }
         const target = targets[0]
         // 帷幕：不能被黑色锦囊指定
@@ -287,6 +307,7 @@ export function handleTrickCard(
                 || limuNoLimit(state, general, [target])
                 || wenkanNoLimit(state, general, [target])
                 || xianzhenNoLimit(state, general, [target])
+                || general.infiniteRangePhase === true
             if (!tuixinFree && getAttackRange(general, target, state.generals).distance > 1) {
                 return { error: '【推心置腹】的目标距离太远（需距离1以内）' }
             }
@@ -308,6 +329,7 @@ export function handleTrickCard(
             && !limuNoLimit(state, general, [targets[0]])
             && !wenkanNoLimit(state, general, [targets[0]])
             && !xianzhenNoLimit(state, general, [targets[0]])
+            && !general.infiniteRangePhase
             && !(general.huxiaoNoRangeTurn !== undefined && general.huxiaoNoRangeTurn === state.turnSerial)
             && !card.noRange
             && !extra?.__sheyanAdded) {

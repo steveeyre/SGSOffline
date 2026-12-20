@@ -2684,7 +2684,8 @@ export function handleUseSkill(
         // 反而放行超发；「每回合」也没有现成的回合级键可记。
         const isPhaseScoped = !!desc && desc.includes('出牌阶段限')
         // null = 理论上无限发动（动态上限/文本没写次数），这里不拦，交给技能自己的字段裁决
-        if (isPhaseScoped && max !== null && skillUsesInPhase(actor, phaseKeyAtStart, base) >= max) {
+        const liuyongDouble = base === 'liuyong_zhuning' && actor.liuyongZhuningDoublePhaseKey === phaseKeyAtStart
+        if (isPhaseScoped && max !== null && !liuyongDouble && skillUsesInPhase(actor, phaseKeyAtStart, base) >= max) {
             return { error: '本阶段已发动过，次数已用完' }
         }
     }

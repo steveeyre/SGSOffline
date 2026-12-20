@@ -52,5 +52,7 @@ export interface DamageOpts {
      * 公清等每次都满足条件的修正会在每次恢复时再叠加一遍。
      */
     staticApplied?: string[]
+    /** 寅君（曹轶）：无伤害来源的【杀】伤害 */
+    noDamageSource?: boolean
 }
 

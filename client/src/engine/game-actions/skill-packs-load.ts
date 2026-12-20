@@ -233,6 +233,9 @@ import './brawl-card-skills'
 import './brawl-damage-skills'
 import './brawl-hand-skills'
 import './brawl-state-skills'
+import './brawl-active-new-skills'
+import './brawl-passive-new-skills'
+import './panghong-xiahoujie-skills'
 // 刘琦（问计 / 屯江）
 import './liuqi-skills'
 // 乱斗池分类技能包（active / phase / card / damage / hand / state）

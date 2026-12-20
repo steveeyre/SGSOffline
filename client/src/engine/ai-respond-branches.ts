@@ -219,6 +219,17 @@ export function respondSkillInteractions(
             }
             break
         }
+        case ResponseType.FOUR_MULLIGAN: {
+            const self = state.generals[targetIndex]
+            const low = (self?.hand ?? []).filter(c => keepValue(c) < 70)
+            if (low.length > 0) {
+                payload.action = 'mulligan'
+                payload.cardIds = low.map(c => c.id)
+            } else {
+                payload.action = 'skip'
+            }
+            break
+        }
         case ResponseType.SKILL_PICK_CARD: {
             respondSkillPickCard(state, playerId, ctx, targetIndex, payload)
             break

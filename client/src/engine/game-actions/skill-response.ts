@@ -26,7 +26,7 @@ import type { DamageOpts } from '../damage-opts'
 import '../negate'
 import '../rule-hooks'
 import { finishTurn, beginExtraActionPhase } from '../turn-manager'
-import { KINGDOM_NAMES, detachCardFromHandOrEquip, hasSkill, indexOfGeneral, kingdomOf, wenkanNoLimit } from './base'
+import { KINGDOM_NAMES, detachCardFromHandOrEquip, hasSkill, indexOfGeneral, kingdomOf, wenkanNoLimit , hasWushuangSkill } from './base'
 import { dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip } from './damage'
 import './damage'
 import './damage'
@@ -830,7 +830,7 @@ export const respondTongxieSlash: ResponseHandler = (state, general, pending, da
         context: {
             attackerGeneralIndex: pending.targetGeneralIndex,
             attackCard: card,
-            requiredDodges: hasSkill(general, 'lvbu_wushuang') || hasSkill(general, 'lvbu_mou_wushuang') ? 2 : 1,
+            requiredDodges: hasWushuangSkill(general) ? 2 : 1,
             dodgesReceived: 0,
         },
     })

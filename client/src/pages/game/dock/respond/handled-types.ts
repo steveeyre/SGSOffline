@@ -16,6 +16,7 @@ export const HANDLED_RESPONSE_TYPES: ReadonlySet<ResponseType> = new Set([
     ResponseType.EQUIP_ICE_SWORD_PICK, // respond-equip-ice-sword-pick
     ResponseType.EQUIP_KYLIN_BOW_CHOICE, // respond-equip-kylin-bow-choice
     ResponseType.FIRE_ATTACK_SHOW, // respond-fire-attack-show
+    ResponseType.FOUR_MULLIGAN, // respond-four-mulligan
     ResponseType.HARVEST_PICK, // respond-harvest-pick
     ResponseType.JUDGE_INTERVENE, // respond-judge-intervene
     ResponseType.LANDLORD_REWARD, // respond-landlord-reward

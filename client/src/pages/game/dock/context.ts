@@ -35,6 +35,7 @@ export interface DockCtx {
     myFaction: Faction | null
     isDdz: boolean
     isPair: boolean
+    isFour: boolean
     rogueMode: boolean
     isMyTurn: boolean
     isActionPhase: boolean

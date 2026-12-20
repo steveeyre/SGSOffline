@@ -15,6 +15,7 @@ import { generalHasSkill as hasSkill } from './skill-state'
 import { experimentOn, noteExperiment } from './ai-variant'
 import { slashDamageBonus } from './general-playbook'
 import { isBlackCard, isRedCard, isSlashCard } from './card-utils'
+import { isLordRole } from './lord-role'
 
 export type GeneralView = GameState['generals'][number]
 export type HandKind = 'slash' | 'dodge' | 'peach' | 'negate'
@@ -754,7 +755,7 @@ export function predictEnemyTurn(
     const actsThisRound = !g.hasActed
     const threat = Math.round(
         (damage * 10 + guess.size * 1.5 + (crossbow || paoxiao ? 4 : 0) +
-            (g.seatRole === SeatRole.COMMANDER ? 3 : 0) + (actsThisRound ? 4 : 0)) * 10,
+            (isLordRole(g.seatRole) ? 3 : 0) + (actsThisRound ? 4 : 0)) * 10,
     ) / 10
     return {
         index, rawDamage, damage, skillDamage: burst.damage,
@@ -766,7 +767,7 @@ export function predictEnemyTurn(
 export function enemyPlans(state: GameState, playerId: string): EnemyTurnPlan[] {
     const faction = state.players[playerId]?.faction
     const commanderIndex = state.generals.findIndex(
-        (g) => g.alive && g.faction === faction && g.seatRole === SeatRole.COMMANDER,
+        (g) => g.alive && g.faction === faction && isLordRole(g.seatRole),
     )
     return state.generals
         .map((g, index) => ({ g, index }))

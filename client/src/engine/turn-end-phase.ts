@@ -127,9 +127,23 @@ import { maybePhaseEndBatchSkills } from './game-actions/zu-zhuge-misc-skills'
 import { maybeLechenPoruiEnd } from './game-actions/lechen-zhanghu-skills'
 import { maybeXuwenMohuaTurnEnd, maybeWenpinSpJintangTurnEnd } from './game-actions/brawl-phase-skills'
 import { maybeDongheFuxuTurnEnd } from './game-actions/brawl-hand-skills'
+import { maybeCaoyiMiyiEnd, maybeCaozhenShiSifengEndPhase, maybeCaozhenShiSifengTargetTurnEnd, maybeLvlingqiZhuangrongTurnEnd, maybeMouzhangxiuHaoyiEnd, maybeCaosongYizhengEnd } from './game-actions/brawl-passive-new-skills'
+import { maybePanghongGangjianTurnEnd, maybeXiahoujieZhuangdanTurnEnd } from './game-actions/panghong-xiahoujie-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
+    // 蜜饴（曹轶）：结束阶段执行另一项
+    maybeCaoyiMiyiEnd(state, general)
+    // 伺锋（势曹真）：结束阶段分配“伺锋” / 目标回合结束时有“伺锋”未移去
+    maybeCaozhenShiSifengEndPhase(state, general)
+    maybeCaozhenShiSifengTargetTurnEnd(state)
+    // 妆戎（吕玲绮）/ 豪义（谋张绣）/ 翊正（曹嵩）
+    maybeLvlingqiZhuangrongTurnEnd(state)
+    maybeMouzhangxiuHaoyiEnd(state, general)
+    maybeCaosongYizhengEnd(state, general)
+    // 刚简（庞宏）/ 壮胆（夏侯杰）
+    maybePanghongGangjianTurnEnd(state)
+    maybeXiahoujieZhuangdanTurnEnd(state, general)
     // 谏直（族杨赐）/ 义叱（族杨彪）：结束阶段
     maybeYangciJiandzhiEnd(state, general)
     maybeYangbiaoYichiEnd(state, general)

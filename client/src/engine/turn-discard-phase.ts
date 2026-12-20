@@ -43,7 +43,9 @@ import { maybeXiamingEnd } from './game-actions/liubian-skills'
 import { maybeGanfurenZhijiePhaseEnd } from './game-actions/ganfuren-skills'
 import { maybeZhaoguMirrorEnd } from './game-actions/treasures'
 import { maybeZongshiDiscard } from './game-actions/liubiao-skills'
+import { clearSunyiJiqiaoPhaseEnd, maybeCaoxianLingxiEndPhase } from './game-actions/brawl-passive-new-skills'
 import { registerSkillResponse, type ResponseHandler } from './skill-registry'
+import { loseHp } from './game-actions/damage'
 
 export interface TurnDiscardPhaseDeps {
     finishTurn: typeof import('./turn-finish').finishTurn
@@ -130,6 +132,10 @@ export function maybeSkipDiscardPhase(state: GameState, general: GeneralInstance
 }
 
 export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstance): void {
+    // 激峭（孙翊）：置于武将牌上的“激峭”牌直到此阶段结束
+    clearSunyiJiqiaoPhaseEnd(state)
+    // 灵犀（曹宪）：出牌阶段结束时将至多体力上限张牌置于武将牌上
+    maybeCaoxianLingxiEndPhase(state, general)
     // 独断（谋鲁肃）：出牌阶段结束，按本回合的阶段计划决定下一步
     if (duduanAtBoundary(state, general, 'discard')) return
     // 贵相（族吴苋）：出牌阶段被替换进别处后重新开出的额外出牌阶段结束时，
@@ -450,6 +456,8 @@ export function enterDiscardPhase(state: GameState, general: GeneralInstance): v
     if (maybeZongshiDiscard(state, general)) return
     // ☆庸肆②（李严）：弃牌阶段开始时弃置X张牌（X为场上势力数），结算后回到本函数
     if (triggerYongsiDiscard(state, general)) return
+    // 震泽（公孙度）：弃牌阶段开始时二选一
+    if (askGongsunduZhenze(state, general)) return
     // 润微 / 锦帆：弃牌阶段开始时的可选技能，先询问；确认后由 resumeDiscardPhase 续接
     if (askDiscardStartSkills(state, general)) return
     continueDiscardPhase(state, general)
@@ -966,4 +974,56 @@ export function isEquipMaxOverall(state: GameState, general: GeneralInstance): b
 export function equipCountOf(general: GeneralInstance): number {
     return Object.values(general.equip).filter(Boolean).length
 }
+
+// ── 震泽（公孙度）──
+function zhenzeRelation(g: GeneralInstance): number {
+    if (g.hand.length > g.hp) return 1
+    if (g.hand.length < g.hp) return -1
+    return 0
+}
+
+function askGongsunduZhenze(state: GameState, general: GeneralInstance): boolean {
+    if (!hasSkillById(general, 'gongsundu_zhenze')) return false
+    if (general.skillsUsedThisTurn.includes('gongsundu_zhenze_asked')) return false
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: state.generals.indexOf(general),
+        context: {
+            skillId: 'gongsundu_zhenze',
+            skillName: '震泽',
+            description: '弃牌阶段开始时，你可以选择一项：1.令所有手牌数和体力值的大小关系与你不同的角色失去1点体力；2.令所有手牌数和体力值的大小关系与你相同的角色回复1点体力。',
+            options: [
+                { action: 'damage', label: '令大小关系不同的角色失去1点体力' },
+                { action: 'heal', label: '令大小关系相同的角色回复1点体力' },
+                { action: 'decline', label: '不发动' },
+            ],
+            gongsundu_zhenze_owner: state.generals.indexOf(general),
+        },
+    })
+    return true
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'gongsundu_zhenze', (state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const ctx = pendingCtx(pending)
+    const owner = state.generals[Number(ctx.gongsundu_zhenze_owner ?? -1)] ?? general
+    const action = String((data as { action?: string }).action ?? 'decline')
+    if (owner?.alive && (action === 'damage' || action === 'heal')) {
+        const mine = zhenzeRelation(owner)
+        for (const g of state.generals) {
+            if (!g.alive) continue
+            const r = zhenzeRelation(g)
+            if (action === 'damage' && r !== mine) {
+                loseHp(state, g, 1)
+                addLog(state, `【${getGeneralName(owner)}】【震泽】令【${getGeneralName(g)}】失去1点体力`)
+            } else if (action === 'heal' && r === mine) {
+                recoverHp(state, g, 1)
+                addLog(state, `【${getGeneralName(owner)}】【震泽】令【${getGeneralName(g)}】回复1点体力`)
+            }
+        }
+        owner.skillsUsedThisTurn.push('gongsundu_zhenze_asked')
+    }
+    const active = getActiveGeneral(state) ?? owner
+    if (active?.alive) resumeDiscardPhase(state, active)
+})
 

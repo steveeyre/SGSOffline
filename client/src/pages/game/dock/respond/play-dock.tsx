@@ -33,7 +33,7 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
         </span>
     )}
     {/* AOE方向选择：显示相邻武将名表示方向 */}
-    {!dock.isPair && !dock.isDdz && !dock.rogueMode && dock.isAoeCard && dock.aoeDirectionLabels && (
+    {!dock.isPair && !dock.isDdz && !dock.isFour && !dock.rogueMode && dock.isAoeCard && dock.aoeDirectionLabels && (
         <>
             <button className={`btn ${dock.aoeDirection === 'clockwise' ? 'btn-skill aoe-dir-active' : 'btn-secondary aoe-dir-idle'}`}
                 onClick={() => dock.setAoeDirection('clockwise')}>

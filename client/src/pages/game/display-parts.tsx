@@ -167,9 +167,10 @@ export function GeneralPanel({
      * 左上角那枚座位角标写什么：
      * - 'role'：统率三军的主帅/前锋（帅 / 锋）
      * - 'faction'：斗地主与欢乐成双只分阵营，写暖 / 冷（写帅/锋是错的——这两个模式没有主将）
+     * - 'four'：4v4 标出阵营、座位序号与主公（暖1主 / 冷5）
      * - 'none'：肉鸽或分屏里不显示
      */
-    seatBadge?: 'role' | 'faction' | 'none'
+    seatBadge?: 'role' | 'faction' | 'none' | 'four'
     /**
      * 座位卡上是否画装备区。己方席位不画：装备统一挪到桌面左下角的装备栏，
      * 点哪个己方武将，那一栏就换谁的装备（同一时刻只展示当前视角的那一副）。
@@ -354,6 +355,11 @@ export function GeneralPanel({
                 {seatBadge === 'faction' && (
                     <span className={general.faction === Faction.WARM ? 'commander-badge' : 'flank-badge'}>
                         {general.faction === Faction.WARM ? '暖' : '冷'}
+                    </span>
+                )}
+                {seatBadge === 'four' && (
+                    <span className={`four-seat-badge ${general.faction === Faction.WARM ? 'warm' : 'cool'} ${general.seatRole === SeatRole.FOUR_LORD ? 'lord' : ''}`}>
+                        {general.faction === Faction.WARM ? '暖' : '冷'}{index + 1}{general.seatRole === SeatRole.FOUR_LORD ? '主' : ''}
                     </span>
                 )}
                 {/* 横置的视觉只靠斜挂铁链（由 .general-card-img 裁剪），不旋转牌面、不覆膜 */}

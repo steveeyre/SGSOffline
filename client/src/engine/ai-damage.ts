@@ -5,6 +5,7 @@
 import { Card, EquipmentCardName, GameState, SeatRole } from 'sgsoffline-shared'
 import { generalHasSkillMaybe as hasSkill } from './skill-state'
 import { isRedCard as isRed } from './card-utils'
+import { isLordRole } from './lord-role'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -23,7 +24,7 @@ export function bestHp(g: GeneralView): number {
 
     // 英魂按已损失体力结算，低体力是收益来源；主帅仍保留 3 体力的安全底线。
     if (hasSkill(g, 'sunjian_yinghun')) {
-        const floor = g.seatRole === SeatRole.COMMANDER ? 3 : 2
+        const floor = isLordRole(g.seatRole) ? 3 : 2
         return Math.min(max, Math.max(floor, max - 2))
     }
 
@@ -162,7 +163,7 @@ export function damageSeverity(g: GeneralView, ctx: DamageContext = {}): number 
     if (!g.alive || g.hp <= 0) return 0
     const count = effectiveDamage(g, ctx)
     if (count <= 0) return 0
-    if (g.hp <= count) return g.seatRole === SeatRole.COMMANDER ? 500 : 100
+    if (g.hp <= count) return isLordRole(g.seatRole) ? 500 : 100
 
     const trigger = damageTriggerValue(g, ctx)
     const appetite = damageAppetite(g)

@@ -1411,6 +1411,92 @@ export type PendingContext = {
     chengpu_shi_biqian_amount?: number
     chengpu_shi_biqian_card_id?: string
     chengpu_shi_biqian_opts?: Record<string, unknown>
+    // ── 乱斗池新批次 ──
+    chenshi_qingbei_owner?: number
+    linglie_ningzhun_owner?: number
+    linglie_ningzhun_options?: string[]
+    zhangrang_taoluan_owner?: number
+    zhangrang_taoluan_target?: number
+    zhangrang_taoluan_category?: string
+    zhangrang_xing_duhai_owner?: number
+    zhangrang_xing_duhai_user?: number
+    zhangrang_xing_lingse_owner?: number
+    duyu_sp_qingshi_owner?: number
+    duyu_sp_qingshi_target?: number
+    duyu_sp_anzhi_owner?: number
+    xuelingyun_xialei_owner?: number
+    xuelingyun_xialei_cards?: string[]
+    xuelingyun_xialei_count?: number
+    xuelingyun_anzhi_owner?: number
+    zhangxuan_tongli_owner?: number
+    zhangxuan_tongli_name?: string
+    zhangxuan_tongli_targets?: number[]
+    zhangxuan_tongli_times?: number
+    zhangxuan_tongli_card_id?: string
+    zhangxuan_shezang_owner?: number
+    zhangxuan_shezang_dying?: number
+    renwan_renshuang_owner?: number
+    gongsundu_zhenze_owner?: number
+    // ── 乱斗池新批次（SP朱绩 / SP薛灵芸）──
+    zhuji_sp_shizun_owner?: number
+    zhuji_sp_shizun_card_id?: string
+    zhuji_sp_shizun_card_name?: string
+    zhuji_sp_shizun_card_suit?: string
+    zhuji_sp_shizun_card_value?: number
+    zhuji_sp_shizun_card_category?: string
+    zhuji_sp_shizun_card_trick_type?: string
+    zhuji_sp_shizun_card_nature?: string
+    zhuji_sp_shizun_targets?: number[]
+    zhuji_sp_shizun_mode?: string
+    zhuji_sp_danwei_owner?: number
+    zhuji_sp_danwei_target_count?: number
+    xuelingyun_sp_siqi_owner?: number
+    xuelingyun_sp_siqi_cards?: string[]
+    xuelingyun_sp_siqi_unusable?: number
+    xuelingyun_sp_siqi_used?: boolean
+    xuelingyun_sp_siqi_card_id?: string
+    xuelingyun_sp_qiaozhi_owner?: number
+    xuelingyun_sp_qiaozhi_top_ids?: string[]
+    xuelingyun_sp_qiaozhi_discard_id?: string
+    // ── 乱斗池新批次（孙翊 / 曹轶 / 徐馨 / 势曹真）──
+    sunyi_jiqiao_owner?: number
+    sunyi_xiongyi_owner?: number
+    sunyi_xiongyi_dying?: number
+    caoyi_miyi_owner?: number
+    caoyi_miyi_targets?: number[]
+    cy_miyi_option?: number
+    caoyi_yinjun_owner?: number
+    caoyi_yinjun_target?: number
+    xuxin_yuxian_owner?: number
+    xuxin_minshan_owner?: number
+    xuxin_minshan_target?: number
+    caozhen_shi_sifeng_owner?: number
+    caozhen_shi_sifeng_target?: number
+    caozhen_shi_sifeng_cards?: string[]
+    // ── 乱斗池新批次（吕玲绮 / 陶谦 / 谋张绣 / 曹嵩 / 曹宪 / 管宁）──
+    lvlingqi_guowu_owner?: number
+    taoqian_yirang_owner?: number
+    mouzhangxiu_fuxi_owner?: number
+    mouzhangxiu_fuxi_target?: number
+    mouzhangxiu_haoyi_owner?: number
+    mouzhangxiu_haoyi_cards?: string[]
+    caosong_lilu_owner?: number
+    caosong_lilu_skipAction?: boolean
+    caosong_yizheng_owner?: number
+    caoxian_lingxi_owner?: number
+    caoxian_zhifou_owner?: number
+    caoxian_zhifou_target?: number
+    caoxian_zhifou_option?: number
+    caoxian_zhifou_remove?: number
+    guanning_dunshi_owner?: number
+    guanning_dunshi_name?: string
+    guanning_dunshi_attacker?: number
+    guanning_dunshi_target?: number
+    guanning_dunshi_amount?: number
+    guanning_dunshi_card_name?: string
+    panghong_pingzhi_target?: number
+    panghong_pingzhi_yang?: boolean
+    panghong_pingzhi_phaseKey?: string
 }
 
 /**

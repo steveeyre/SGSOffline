@@ -52,6 +52,8 @@ import {
 } from '../modes/HappyPair/pair-match'
 import { aiPairDraft } from '../modes/HappyPair/pair-draft'
 import { pairSeatsOf } from '../modes/HappyPair/pair-draft'
+import { advanceFourAiDraft, fourBanGeneral, fourCurrentSide, fourDeployGeneral, fourPickGeneral } from '../modes/FourVFour/four-draft'
+import { createFourMatch, setupFourPlay } from '../modes/FourVFour/four-match'
 import { readStorageItem, removeStorageItem, safeStorage, writeStorageItem } from './storage-keys'
 import { clearLastResult, recordLastResult } from './match-result'
 import { getSettings, saveSettings } from './settings'
@@ -69,6 +71,8 @@ let activeGame: GameState | null = null
 let activeLandlordSide: LandlordSide | null = null
 /** 欢乐成双：本地玩家执哪个阵营（其他模式为 null） */
 let activePairSide: Faction | null = null
+/** 4v4：本地玩家执哪个阵营（其他模式为 null） */
+let activeFourSide: Faction | null = null
 /** 左右手对弈：两边都是本地玩家，不跑 AI */
 let hotseatMode = false
 /** 爬塔战斗：规则钩子与胜负条件都在模式层，这里只负责逐步驱动并把结果交回去 */
@@ -276,6 +280,7 @@ export function startLocalRoguelikeBattle(session: BattleSession, onEnd: (result
     hotseatMode = false
     activeLandlordSide = null
     activePairSide = null
+    activeFourSide = null
     rogueSession = { session, onEnd }
     activeGame = session.state
     initMatchStore({ mode: GameMode.CLASSIC, hotseat: false, landlordSide: null, myFaction: Faction.WARM, nickname: '我方' })
@@ -307,6 +312,7 @@ export function startLocalMatch(humanFaction: Faction, seed?: number, skillLimit
     hotseatMode = false
     activeLandlordSide = null
     activePairSide = null
+    activeFourSide = null
     activeGame = createLocalMatch(humanFaction, seed, false, undefined, skillLimitRule, weaponEnhance)
     beginMatchLog(activeGame, getRandomSeed(), 'classic', { humanFaction })
     initMatchStore({ mode: GameMode.CLASSIC, hotseat: false, landlordSide: null, myFaction: humanFaction, nickname: '我' })
@@ -317,9 +323,21 @@ export function startLocalHotseatMatch(seed?: number, skillLimitRule?: SkillLimi
     hotseatMode = true
     activeLandlordSide = null
     activePairSide = null
+    activeFourSide = null
     activeGame = createLocalMatch(Faction.WARM, seed, true, undefined, skillLimitRule, weaponEnhance)
     beginMatchLog(activeGame, getRandomSeed(), 'hotseat', { hotseat: true })
     initMatchStore({ mode: GameMode.CLASSIC, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '暖方' })
+}
+
+/** 4v4 本地对战：暖方 HUMAN_PLAYER_ID、冷方 HUMAN2_PLAYER_ID，双方同屏操作 */
+export function startLocalFourHotseatMatch(seed?: number, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean, poolVersion?: GeneralPoolVersion): void {
+    hotseatMode = true
+    activeLandlordSide = null
+    activePairSide = null
+    activeFourSide = null
+    activeGame = createFourMatch(Faction.WARM, seed, false, skillLimitRule, weaponEnhance, true, poolVersion)
+    beginMatchLog(activeGame, getRandomSeed(), 'four_vs_four', { hotseat: true, humanFaction: Faction.WARM })
+    initMatchStore({ mode: GameMode.FOUR_VS_FOUR, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
 }
 
 /** 欢乐成双本地对战：暖方 HUMAN_PLAYER_ID、冷方 HUMAN2_PLAYER_ID，双方同屏操作 */
@@ -327,6 +345,7 @@ export function startLocalPairHotseatMatch(seed?: number, oddityMode = false, sk
     hotseatMode = true
     activeLandlordSide = null
     activePairSide = null
+    activeFourSide = null
     activeGame = createPairMatch(Faction.WARM, seed, false, oddityMode, skillLimitRule, weaponEnhance, true, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'huanle_shuang', { hotseat: true, humanFaction: Faction.WARM })
     initMatchStore({ mode: GameMode.HUANLE_SHUANG, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
@@ -337,6 +356,7 @@ export function startLocalLandlordHotseatMatch(seed?: number, oddityMode = false
     hotseatMode = true
     activeLandlordSide = null
     activePairSide = null
+    activeFourSide = null
     activeGame = createLandlordMatch('landlord', seed, false, oddityMode, skillLimitRule, weaponEnhance, true, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'doudizhu', { hotseat: true, humanFaction: Faction.WARM })
     initMatchStore({ mode: GameMode.DOUDIZHU, hotseat: true, landlordSide: null, myFaction: Faction.WARM, nickname: '本地对战' })
@@ -347,6 +367,7 @@ export function startLocalLandlordMatch(side: LandlordSide, seed?: number, oddit
     hotseatMode = false
     activeLandlordSide = side
     activePairSide = null
+    activeFourSide = null
     // 玩家先选将，AI 等人类席位全部确定后再补
     activeGame = createLandlordMatch(side, seed, false, oddityMode, skillLimitRule, weaponEnhance, false, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'doudizhu', {
@@ -366,6 +387,7 @@ export function startLocalPairMatch(side: Faction, seed?: number, oddityMode = f
     hotseatMode = false
     activeLandlordSide = null
     activePairSide = side
+    activeFourSide = null
     // 玩家先选将，AI 等人类席位全部确定后再补
     activeGame = createPairMatch(side, seed, false, oddityMode, skillLimitRule, weaponEnhance, false, poolVersion)
     beginMatchLog(activeGame, getRandomSeed(), 'huanle_shuang', { humanFaction: side })
@@ -376,6 +398,77 @@ export function startLocalPairMatch(side: Faction, seed?: number, oddityMode = f
         myFaction: side,
         nickname: side === Faction.WARM ? '暖方' : '冷方',
     })
+}
+
+/** 4v4：本地玩家执冷色或暖色，AI 补全另一方的禁选与布阵 */
+export function startLocalFourMatch(side: Faction, seed?: number, skillLimitRule?: SkillLimitRule, weaponEnhance?: boolean, poolVersion?: GeneralPoolVersion): void {
+    hotseatMode = false
+    activeLandlordSide = null
+    activePairSide = null
+    activeFourSide = side
+    const game = createFourMatch(side, seed, false, skillLimitRule, weaponEnhance, false, poolVersion)
+    activeGame = game
+    advanceFourAiDraft(game, side, () => setupFourPlay(game))
+    beginMatchLog(game, getRandomSeed(), 'four_vs_four', { humanFaction: side })
+    initMatchStore({
+        mode: GameMode.FOUR_VS_FOUR,
+        hotseat: false,
+        landlordSide: null,
+        myFaction: side,
+        nickname: side === Faction.WARM ? '暖方' : '冷方',
+    })
+}
+
+function fourDraftSideForActor(state: GameState): Faction | undefined {
+    const draft = state.fourDraft
+    if (!draft) return undefined
+    return hotseatMode ? fourCurrentSide(draft) : state.fourHumanSide
+}
+
+function advanceFourDraftAfterHuman(state: GameState): void {
+    if (hotseatMode || state.mode !== GameMode.FOUR_VS_FOUR || !state.fourDraft) return
+    if (state.phase === GamePhase.PLAYING || state.phase === GamePhase.GAME_OVER) return
+    advanceFourAiDraft(state, state.fourHumanSide, () => setupFourPlay(state))
+}
+
+export function dispatchLocalFourBan(generalId: string): void {
+    const state = activeGame
+    if (!state) return
+    const side = fourDraftSideForActor(state)
+    if (!side) return useGameStore.getState().setError('当前不是 4v4 禁将阶段')
+    const result = fourBanGeneral(state, side, generalId)
+    if ('error' in result) return useGameStore.getState().setError(result.error)
+    advanceFourDraftAfterHuman(state)
+    useGameStore.getState().setError(null)
+    publish()
+}
+
+export function dispatchLocalFourPick(generalId: string): void {
+    const state = activeGame
+    if (!state) return
+    const side = fourDraftSideForActor(state)
+    if (!side) return useGameStore.getState().setError('当前不是 4v4 选将阶段')
+    const result = fourPickGeneral(state, side, generalId)
+    if ('error' in result) return useGameStore.getState().setError(result.error)
+    advanceFourDraftAfterHuman(state)
+    useGameStore.getState().setError(null)
+    publish()
+}
+
+export function dispatchLocalFourDeploy(generalId: string): void {
+    const state = activeGame
+    if (!state) return
+    const side = fourDraftSideForActor(state)
+    if (!side) return useGameStore.getState().setError('当前不是 4v4 布阵阶段')
+    const result = fourDeployGeneral(state, side, generalId)
+    if ('error' in result) return useGameStore.getState().setError(result.error)
+    if (hotseatMode) {
+        if (result.done) setupFourPlay(state)
+    } else {
+        advanceFourDraftAfterHuman(state)
+    }
+    useGameStore.getState().setError(null)
+    publish()
 }
 
 /** 人类席位是否已全部选好武将（奇技模式下奇技也要选） */
@@ -497,6 +590,7 @@ export function exitLocalMatch(): void {
     hotseatMode = false
     activeLandlordSide = null
     activePairSide = null
+    activeFourSide = null
     const store = useGameStore.getState()
     store.setGameState(null)
     store.setWinnerFaction(null)
@@ -641,6 +735,10 @@ export function rematchLocalMatch(opts: LocalRematchOptions = {}): void {
     const poolVersion = state?.poolVersion
     if (hotseatMode) {
         const mode = state?.mode
+        if (mode === GameMode.FOUR_VS_FOUR) {
+            startLocalFourHotseatMatch(opts.seed, skillLimitRule, weaponEnhance, poolVersion)
+            return
+        }
         if (mode === GameMode.HUANLE_SHUANG) {
             startLocalPairHotseatMatch(opts.seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
             return
@@ -657,6 +755,13 @@ export function rematchLocalMatch(opts: LocalRematchOptions = {}): void {
             ? (activeLandlordSide === 'landlord' ? 'farmers' : 'landlord')
             : activeLandlordSide
         startLocalLandlordMatch(side, opts.seed, oddity, skillLimitRule, weaponEnhance, poolVersion)
+        return
+    }
+    if (activeFourSide) {
+        const side = opts.swapSide
+            ? (activeFourSide === Faction.WARM ? Faction.COOL : Faction.WARM)
+            : activeFourSide
+        startLocalFourMatch(side, opts.seed, skillLimitRule, weaponEnhance, poolVersion)
         return
     }
     if (activePairSide) {
@@ -676,6 +781,12 @@ export function rematchLocalMatch(opts: LocalRematchOptions = {}): void {
 
 /** 斗地主 / 欢乐成双的 AI 席位没有推进循环兜底，局面停在选将时要由规则 AI 补齐 */
 function fillAiDraftByRule(state: GameState): void {
+    if (state.mode === GameMode.FOUR_VS_FOUR) {
+        if (hotseatMode || !state.fourDraft) return
+        if (state.phase !== GamePhase.GENERAL_PICK && state.phase !== GamePhase.DEPLOY) return
+        advanceFourAiDraft(state, state.fourHumanSide, () => setupFourPlay(state))
+        return
+    }
     if (hotseatMode || state.phase !== GamePhase.GENERAL_PICK) return
     if (state.mode === GameMode.DOUDIZHU) aiLandlordDraft(state, () => setupLandlordPlay(state))
     else if (state.mode === GameMode.HUANLE_SHUANG) aiPairDraft(state, () => setupPairPlay(state))
@@ -820,6 +931,14 @@ function pushViewToStore(state: GameState): void {
     const warmView = toClientView(state, state.factionPlayerIds[Faction.WARM])
     const coolView = toClientView(state, state.factionPlayerIds[Faction.COOL])
     store.setHotseatViews({ warm: warmView, cool: coolView })
+    // 4v4 禁选/布阵与选将/部署阶段是单人操作，主视图跟随当前操作的阵营
+    if (state.mode === GameMode.FOUR_VS_FOUR && state.fourDraft
+        && (state.phase === GamePhase.GENERAL_PICK || state.phase === GamePhase.DEPLOY)) {
+        const faction = fourCurrentSide(state.fourDraft) ?? Faction.WARM
+        store.setMyFaction(faction)
+        store.setGameState(faction === Faction.COOL ? coolView : warmView)
+        return
+    }
     // 选将/部署阶段是单人操作，主视图跟随当前操作的阵营
     if (state.phase === GamePhase.GENERAL_PICK && !state.pickState?.waitingForPickYield) {
         const faction = currentPickFaction(state) ?? Faction.WARM
@@ -1066,7 +1185,7 @@ export const RESUME_KEY = 'sgsoffline.resumeMatch.v1'
  * 存档契约版本：`pending.context` / state 字段改名、增删都要 bump，旧存档按版本校验直接丢弃。
  * 导出给检查用——检查里写死版本号会在下一次 bump 时静默变成「过期契约」测试。
  */
-export const RESUME_VERSION = 23
+export const RESUME_VERSION = 24
 
 export interface ResumeSave {
     version: number
@@ -1077,6 +1196,7 @@ export interface ResumeSave {
     hotseat: boolean
     landlordSide: LandlordSide | null
     pairSide: Faction | null
+    fourSide: Faction | null
     humanFaction: Faction | null
     matchLog: MatchLogRecord | null
     /** AI 的公开明牌记忆：不随存档接回的话，读档后 AI 会“忘牌” */
@@ -1156,6 +1276,7 @@ function flushResumeSave(): void {
         hotseat: hotseatMode,
         landlordSide: activeLandlordSide,
         pairSide: activePairSide,
+        fourSide: activeFourSide,
         humanFaction: state.players[HUMAN_PLAYER_ID]?.faction ?? null,
         matchLog: exportCurrentMatchLog(),
         aiMemory: exportMemory(state),
@@ -1216,6 +1337,7 @@ export function resumeLocalMatch(): boolean {
     hotseatMode = save.hotseat
     activeLandlordSide = save.landlordSide
     activePairSide = save.pairSide
+    activeFourSide = save.fourSide ?? null
     // 种子固定、游标续接：恢复后的摸牌与 AI 决策和存档时完全一致
     setRandomSeed(save.seed)
     setRandomCursor(save.cursor)
@@ -1238,6 +1360,7 @@ function nicknameForResume(save: ResumeSave): string {
     if (save.hotseat) return '本地对战'
     if (save.mode === GameMode.DOUDIZHU) return save.landlordSide === 'farmers' ? '农民' : '地主'
     if (save.mode === GameMode.HUANLE_SHUANG) return save.humanFaction === Faction.COOL ? '冷方' : '暖方'
+    if (save.mode === GameMode.FOUR_VS_FOUR) return save.humanFaction === Faction.COOL ? '冷方' : '暖方'
     return '我'
 }
 

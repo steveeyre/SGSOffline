@@ -25,6 +25,7 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { getAttackRange, getHandLimit } from './game-state'
+import { isLordRole } from './lord-role'
 import { isBlackCard, isRedCard } from './card-utils'
 // 必须起别名：wangbi / card-play-tail 也各导出一份同名 isDamageCard，
 // 打包时同名导出会被改名，裸名引用在批量子进程里会变成 `isDamageCard is not defined`。
@@ -738,6 +739,100 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 undefined, skillAction('heqi_shi_shanxi', [sxTarget.index], [yingjiCard.id]), false)
         }
     }
+    // 乱斗池新批次主动技（按技能 id 直接报价，具体结算由技能包负责）
+    if (knowsSkill(active, 'linglie_shouhu') && !onceUsed('linglie_shouhu') && inRangeFoes[0]) {
+        const foe = inRangeFoes[0]
+        offer('linglie_shouhu', 58, ['burst'], () => useSkill('linglie_shouhu', [foe.index]),
+            undefined, skillAction('linglie_shouhu', [foe.index]), false)
+    }
+    if (knowsSkill(active, 'zhangrang_taoluan') && !onceUsed('zhangrang_taoluan')) {
+        const low = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const foe = inRangeFoes[0] ?? enemies[0]
+        if (low && foe && active.zhangrangTaoluanDisabledTurn !== (state.turnSerial ?? 0)) {
+            offer('zhangrang_taoluan', 45, ['value'], () => useSkill('zhangrang_taoluan', [foe.index], [low.id], { taoluanName: BasicCardName.ATTACK }),
+                undefined, skillAction('zhangrang_taoluan', [foe.index], [low.id], { taoluanName: BasicCardName.ATTACK }), false)
+        }
+    }
+    if (knowsSkill(active, 'zhangrang_xing_lingse') && !onceUsed('zhangrang_xing_lingse')) {
+        const low = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const foe = enemies.find(({ g }) => g.hand.length > 0) ?? enemies[0]
+        if (low && foe) {
+            offer('zhangrang_xing_lingse', 38, ['value'], () => useSkill('zhangrang_xing_lingse', [foe.index], [low.id]),
+                undefined, skillAction('zhangrang_xing_lingse', [foe.index], [low.id]), false)
+        }
+    }
+    if (knowsSkill(active, 'duyu_sp_jianguo') && !onceUsed('duyu_sp_jianguo')) {
+        const foe = enemies.find(({ g }) => g.hand.length > 0)
+        if (foe) {
+            offer('duyu_sp_jianguo', 36, ['value'], () => useSkill('duyu_sp_jianguo', [foe.index], [], { jianguoMode: 'discard' }),
+                undefined, skillAction('duyu_sp_jianguo', [foe.index], [], { jianguoMode: 'discard' }), false)
+        } else if (hand.length > 0) {
+            offer('duyu_sp_jianguo', 30, ['value'], () => useSkill('duyu_sp_jianguo', [self], [], { jianguoMode: 'draw' }),
+                undefined, skillAction('duyu_sp_jianguo', [self], [], { jianguoMode: 'draw' }), false)
+        }
+    }
+    if (knowsSkill(active, 'gongsundu_anliao') && !onceUsed('gongsundu_anliao')) {
+        const low = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (low) {
+            offer('gongsundu_anliao', 32, ['value'], () => useSkill('gongsundu_anliao', [self], [low.id]),
+                undefined, skillAction('gongsundu_anliao', [self], [low.id]), false)
+        }
+    }
+    if (knowsSkill(active, 'liuyong_zhuning') && !onceUsed('liuyong_zhuning')) {
+        const low = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const foe = inRangeFoes[0] ?? enemies[0]
+        if (low && foe) {
+            offer('liuyong_zhuning', 46, ['value'], () => useSkill('liuyong_zhuning', [foe.index, foe.index], [low.id], { zhuningUse: 'slash' }),
+                undefined, skillAction('liuyong_zhuning', [foe.index, foe.index], [low.id], { zhuningUse: 'slash' }), false)
+        }
+    }
+    if (knowsSkill(active, 'xunxu_boqia') && !onceUsed('xunxu_boqia') && hand.length >= 3) {
+        const three = [...hand].sort((a, b) => keepValue(a) - keepValue(b)).slice(0, 3)
+        const foe = inRangeFoes[0] ?? enemies[0]
+        if (three.length === 3 && foe) {
+            const ids = three.map(c => c.id)
+            offer('xunxu_boqia', 44, ['value'], () => useSkill('xunxu_boqia', [foe.index], ids, { boqiaName: BasicCardName.ATTACK }),
+                undefined, skillAction('xunxu_boqia', [foe.index], ids, { boqiaName: BasicCardName.ATTACK }), false)
+        }
+    }
+    if (knowsSkill(active, 'renwan_juanji') && !onceUsed('renwan_juanji')) {
+        offer('renwan_juanji', 34, ['value'], () => useSkill('renwan_juanji', [], [], { juanjiMode: '3' }),
+            undefined, skillAction('renwan_juanji', [], [], { juanjiMode: '3' }), false)
+    }
+    if (knowsSkill(active, 'xuelingyun_anzhi') && !onceUsed('xuelingyun_anzhi')
+        && active.xuelingyunAnzhiDisabledTurn !== (state.turnSerial ?? 0)) {
+        offer('xuelingyun_anzhi', 26, ['value'], () => useSkill('xuelingyun_anzhi', [], []),
+            undefined, skillAction('xuelingyun_anzhi', [], []), false)
+    }
+    if (knowsSkill(active, 'xuelingyun_sp_qiaozhi')) {
+        const gained = active.xuelingyunSpQiaozhiGainedId
+        const stillOwns = !!gained && (
+            active.hand.some(c => c.id === gained)
+            || Object.values(active.equip).some(c => c?.id === gained)
+            || (active.judgeZone ?? []).some(c => c.id === gained)
+        )
+        const low = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (!stillOwns && low) {
+            offer('xuelingyun_sp_qiaozhi', 30, ['value'], () => useSkill('xuelingyun_sp_qiaozhi', [], [low.id], { qiaozhiDiscardCardId: low.id }),
+                undefined, skillAction('xuelingyun_sp_qiaozhi', [], [low.id], { qiaozhiDiscardCardId: low.id }), false)
+        }
+    }
+    // 评骘（庞宏）：转换技，能再发动时同样报价（按上一次结算结果判断）
+    if (knowsSkill(active, 'panghong_pingzhi')) {
+        const phaseKey = currentPhaseKey(state)
+        const turn = state.turnSerial ?? 0
+        const canAgain = active.panghongPingzhiWatchTurn === turn
+            && state.pendingResponseQueue.length === 0 && !state.negateWindow
+            && ((active.panghongPingzhiWatchMode === 'yang' && active.panghongPingzhiWatchDamaged !== true)
+                || (active.panghongPingzhiWatchMode === 'yin' && active.panghongPingzhiWatchDamaged === true))
+        const canUse = active.panghongPingzhiLastPhaseKey !== phaseKey || canAgain
+        const pingzhiFoe = enemies.find(({ g }) => g.alive && g.hand.length > 0)
+        if (canUse && pingzhiFoe) {
+            offer('panghong_pingzhi', 42, ['value'],
+                () => useSkill('panghong_pingzhi', [pingzhiFoe.index], []),
+                undefined, skillAction('panghong_pingzhi', [pingzhiFoe.index], []), false)
+        }
+    }
     // 杀通常最后出：此时对手的防御结构已被前面的牌改变。
     // 例外是“破坏手牌窗口”（disruptFoe）：先杀逼出闪，再让拆/顺收掉剩下的牌。
     // 疠火②（程普）：把普通【杀】改成火【杀】，对藤甲/连环目标收益明显。
@@ -891,7 +986,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 ? Math.min(8, Math.round(slashPlan.threat * 0.8))
                 : 0
             const killBonus = lethalChance *
-                (slashTarget.g.seatRole === SeatRole.COMMANDER ? 40 : 12) + urgency * lethalChance
+                (isLordRole(slashTarget.g.seatRole) ? 40 : 12) + urgency * lethalChance
             // 酒与铁索是杀的前置动作，未完成时压后出杀；藏弩诱闪时这一张先用普通杀
             const needsWineFirst = wineReady && !baitBeforeCrossbow(slashTarget.g)
                 && wineWorthTarget(slashTarget.g)
@@ -1834,7 +1929,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             .find(({ g }) => g.judgeZone.some((c) => c.name === TrickCardName.OVERINDULGENCE
                 || c.name === TrickCardName.SUPPLY_SHORTAGE))
         if (qxTrouble) {
-            offer('ganning_jie_qixi_ally', 76 + (qxTrouble.g.seatRole === SeatRole.COMMANDER ? 8 : 0)
+            offer('ganning_jie_qixi_ally', 76 + (isLordRole(qxTrouble.g.seatRole) ? 8 : 0)
                 + (qxTrouble.index === self ? 6 : 0), ['control'], () =>
                 useSkill('ganning_jie_qixi', [qxTrouble.index]))
         } else {
@@ -2107,7 +2202,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         const ljFoe = enemies.filter(({ g }) => g.alive).sort((a, b) => a.g.hp - b.g.hp || a.index - b.index)[0]
         if (ljUsed < ljLimit && ljFoe) {
             offer('liuzan_liji', 52 + (ljFoe.g.hp <= 2 ? 8 : 0), ['burst'], () =>
-                useSkill('liuzan_liji', [ljFoe.index]))
+                useSkill('liuzan_liji', [ljFoe.index]), skillAction('liuzan_liji', [ljFoe.index]))
         }
     }
     // 尾段（排序 / 执行 / 记账）在 local-ai-play-tail.ts：这里只把局面快照交过去

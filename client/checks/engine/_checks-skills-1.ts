@@ -1182,7 +1182,7 @@ console.log('[技能发动时一并选目标/选牌]')
     const gsHand = gs.hand.length
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0, 1] } as any)
     check('怀异拿到两张牌', gs.hand.length === gsHand + 2, `hand=${gs.hand.length}`)
-    check('怀异获得大于一张：失去 1 点体力', gs.hp === gsHp - 1, `hp=${gs.hp} 队列=${queue(s)}`)
+    check('怀异出牌阶段：获得两张不失去体力（改为大于两张才失去）', gs.hp === gsHp, `hp=${gs.hp} 队列=${queue(s)}`)
     const third = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'gongsunyuan_jie_huaiyi' } as any)
     check('怀异本阶段最多两次', !!third && 'error' in third, third)
 }

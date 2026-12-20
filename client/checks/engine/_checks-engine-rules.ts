@@ -2802,7 +2802,7 @@ console.log('[无懈窗口独占响应提示]')
     const skillConfirm = readFileSync(
         join(process.cwd(), 'src/pages/game/dock/respond/respond-skill-activate-confirm.tsx'), 'utf8')
     check('技能询问的选项把技能原文挂到悬停上',
-        skillConfirm.includes('optionSkillDescOf(') && skillConfirm.includes('title={optTitle}'),
+        skillConfirm.includes('optionSkillDescOf(') && skillConfirm.includes('tooltipEnter(e, optTip)'),
         'respond-skill-activate-confirm.tsx 的选项没有 title')
 
     // 条件付不出的选项只置灰、不隐藏：藏起来玩家会以为技能只有一条路（作者要求）

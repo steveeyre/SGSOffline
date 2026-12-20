@@ -97,6 +97,7 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
         // 横征：从对方「区域」拿一张，同一句 description 由引擎给（含角色名）
         [ResponseType.SKILL_AREA_PICK]: ctx?.description ? `${whoName}：${ctx.description}` : `${whoName}：选择对方区域内的一张牌`,
         [ResponseType.LANDLORD_REWARD]: `${whoName}：${isPair ? '同阵营阵亡补偿' : '阵亡奖励'} — 摸两张牌或回复1点体力`,
+        [ResponseType.FOUR_MULLIGAN]: ctx?.description ? `${whoName}：${ctx.description}` : `等待${whoName}置换起始手牌`,
     }
     return descMap[pendingResponse.type] ?? `等待${whoName}响应`
 }

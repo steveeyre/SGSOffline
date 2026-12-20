@@ -269,7 +269,7 @@ export function discardOneCardOf(state: GameState, victim: GeneralInstance): Car
  * 统率三军 / 欢乐成双中，己方存活人数少于对方时额外摸 1 张；斗地主模式不适用。
  */
 export function drawTwoCount(state: GameState, user: GeneralInstance): number {
-    if (state.mode === GameMode.DOUDIZHU) return 2
+    if (state.mode === GameMode.DOUDIZHU || state.mode === GameMode.FOUR_VS_FOUR) return 2
     const myAlive = state.generals.filter(g => g.faction === user.faction && g.alive).length
     const oppAlive = state.generals.filter(g => g.faction !== user.faction && g.alive).length
     return oppAlive > myAlive ? 3 : 2

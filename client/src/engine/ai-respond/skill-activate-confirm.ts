@@ -13,6 +13,7 @@ import { isWeak } from '../ai-policy'
 import { hongyuanDrawWorth, hongyuanPicks } from '../ai-respond-helpers'
 import { pickSkillOption } from '../ai-skill-option'
 import { xiahuiLocksCard } from '../game-actions/legal-gates'
+import { isLordRole } from '../lord-role'
 import { chengxiangAiPlan } from '../game-actions/caochong-sp-skills'
 import { getAttackRange, getHandLimit } from '../game-state'
 import { getGeneralById } from '../generals'
@@ -1604,7 +1605,7 @@ export function respondSkillActivateConfirm(
             // 贯石斧：弃2张牌让杀命中，只在能斩杀或打主帅时值得
             const axeTarget = state.generals[ctx.targetIndex ?? -1]
             if (!self || !axeTarget?.alive) break
-            const worthIt = axeTarget.hp <= 2 || axeTarget.seatRole === SeatRole.COMMANDER
+            const worthIt = axeTarget.hp <= 2 || isLordRole(axeTarget.seatRole)
             if (!worthIt) break
             const axeId = self.equip.weapon?.id
             const cardIds = lowestValueCardsWithEquip(self, 2, axeId ? [axeId] : [])

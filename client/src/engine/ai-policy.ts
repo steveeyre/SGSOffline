@@ -12,6 +12,7 @@ import {
 import { deckMetaOf, KEY_CARD_COUNTS } from './deck-meta'
 import { isDodgeCard as isDodge, isPeachCard as isPeach, isSlashCard } from './card-utils'
 import { spendCostOf } from './ai-keep'
+import { isLordRole } from './lord-role'
 
 export type GeneralView = GameState['generals'][number]
 export type PlanKind = 'value' | 'control' | 'burst' | 'defense'
@@ -102,7 +103,7 @@ export function matchTempo(
 ): Tempo {
     const faction = state.players[playerId]?.faction
     const aggressive = !!faction && state.roundState?.firstMover === faction
-    const commander = state.generals.find((g) => g.playerId === playerId && g.seatRole === SeatRole.COMMANDER)
+    const commander = state.generals.find((g) => g.playerId === playerId && isLordRole(g.seatRole))
     const tempo: Tempo = {
         aggressive,
         burst: aggressive ? 30 : 0,
@@ -180,7 +181,7 @@ export interface TargetTerms {
 }
 
 export function targetScore(g: GeneralView, terms: TargetTerms): number {
-    const isKing = g.seatRole === SeatRole.COMMANDER
+    const isKing = isLordRole(g.seatRole)
     const raw =
         100 * (isKing ? 1 : 0) +
         30 * (isKing ? 0 : (terms.edgeGain ?? 0)) +
@@ -217,7 +218,7 @@ export interface EnemyRankTerms {
  * ai-strategy 的集火目标与 local-ai 的敌人排序都从这里出发，各自只再加动作特有项。
  */
 export function enemyRankScore(g: GeneralView, t: EnemyRankTerms = {}): number {
-    let score = g.seatRole === SeatRole.COMMANDER ? 40 : 0
+    let score = isLordRole(g.seatRole) ? 40 : 0
     score += 12 * (t.threat ?? 0)
     score += 6 * Math.max(0, g.maxHp - g.hp)
     // 一击必杀的窗口比“威胁”更值钱：先减员，威胁自然消失

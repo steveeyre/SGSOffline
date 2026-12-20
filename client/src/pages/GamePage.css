@@ -685,6 +685,37 @@ html[data-fx="0"] .target-lock .tl-shine {
     box-shadow: 0 0 8px rgba(185, 198, 210, 0.45);
 }
 
+/* 4v4 座位角标：阵营 + 座位号 + 主公标记，胶囊形才装得下 */
+.four-seat-badge {
+    position: absolute;
+    z-index: 3;
+    top: 4px;
+    left: 4px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.general-panel.faction-warm .four-seat-badge {
+    background: linear-gradient(180deg, var(--vermilion-500), var(--vermilion-700));
+    color: var(--paper-50);
+    border: 1px solid var(--paper-150);
+}
+
+.general-panel.faction-cool .four-seat-badge {
+    background: linear-gradient(180deg, var(--indigo-500), var(--indigo-600));
+    color: var(--paper-pure);
+    border: 1px solid var(--paper-pure);
+}
+
+.four-seat-badge.lord {
+    box-shadow: 0 0 10px rgba(232, 192, 90, 0.85), inset 0 0 0 1px rgba(255, 226, 150, 0.9);
+}
+
 /* 目标提示：可选（呼吸描边） / 不可选（压暗） */
 .general-panel.targetable {
     animation: fxTargetableBreath var(--t8) ease-in-out infinite;

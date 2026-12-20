@@ -7,7 +7,12 @@
  */
 import type { Card, GameState, GeneralInstance } from 'sgsoffline-shared'
 
-export type CardUsedHook = (state: GameState, user: GeneralInstance, card: Card) => void
+export type CardUsedHook = (
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targets?: GeneralInstance[],
+) => void
 
 const hooks: CardUsedHook[] = []
 
@@ -15,8 +20,13 @@ export function registerCardUsedHook(fn: CardUsedHook): void {
     if (!hooks.includes(fn)) hooks.push(fn)
 }
 
-export function runCardUsedHooks(state: GameState, user: GeneralInstance, card: Card): void {
-    for (const fn of hooks) fn(state, user, card)
+export function runCardUsedHooks(
+    state: GameState,
+    user: GeneralInstance,
+    card: Card,
+    targets?: GeneralInstance[],
+): void {
+    for (const fn of hooks) fn(state, user, card, targets)
 }
 
 /** 「一张牌被使用、目标已确定」的通知（在牌的结算开始之前触发） */

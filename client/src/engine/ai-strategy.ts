@@ -10,6 +10,7 @@ import { damageBackfire } from './ai-synergy'
 import { threatLevel } from './ai-taunt'
 import { enemyRankScore } from './ai-policy'
 import { experimentOn, noteExperiment } from './ai-variant'
+import { isLordRole } from './lord-role'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -138,7 +139,7 @@ export function analyzeStrategy(state: GameState, playerId: string): StrategyVie
         }
     }
     if (finishFirst && focusIndex >= 0 && state.generals[focusIndex]?.hp <= 1
-        && state.generals[focusIndex]?.seatRole !== SeatRole.COMMANDER) {
+        && !isLordRole(state.generals[focusIndex]?.seatRole)) {
         noteExperiment('focus_finish_first')
     }
 
@@ -146,7 +147,7 @@ export function analyzeStrategy(state: GameState, playerId: string): StrategyVie
     const carryScore = (e: { g: GeneralView; index: number }): number =>
         e.g.hp * 3 + e.g.hand.length * 2 +
         (rolesOf(e.g.generalId).includes('core') ? 8 : 0) +
-        (e.g.seatRole === SeatRole.COMMANDER ? 4 : 0)
+        (isLordRole(e.g.seatRole) ? 4 : 0)
     let enemyCarryIndex = -1
     let carryBest = -Infinity
     for (const enemy of enemies) {

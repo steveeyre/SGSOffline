@@ -41,6 +41,7 @@
 | 模式 | [mode-roguelike-tower-defense.md](design/mode-roguelike-tower-defense.md) | 塔防模式设计稿（波次表 + 星级 + 牵制值，已接线到 TowerDefense 页面） |
 | 模式 | [mode-oddity.md](design/mode-oddity.md) | 奇技模式（斗地主 / 欢乐成双） |
 | 模式 | [mode-point-pick.md](design/mode-point-pick.md) | 点将（斗地主 / 欢乐成双） |
+| 模式 | [mode-four-v-four.md](design/mode-four-v-four.md) | 4v4 模式（阵型、禁选布阵、主公奖惩与胜负） |
 | 验证 | [test-selfplay.md](design/test-selfplay.md) | 自对弈验证口径（三层验证、失误分类、回归节奏）；实验流水见 log |
 | 验证 | [test-decision-ab.md](design/test-decision-ab.md) | 决策 A/B：单决策配对比较（同一局面只换根动作，秒级产错手清单）与它的局限 |
 | 验证 | [test-skill-rule-baseline.md](design/test-skill-rule-baseline.md) | 技能规则口径库与变更联动：权威文本→条款表→断言三层、各份棘轮基线、改文本/改代码的固定动作 |

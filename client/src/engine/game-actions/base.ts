@@ -568,6 +568,7 @@ export function slashIgnoresQuota(
     targets: GeneralInstance[],
 ): boolean {
     if (card.noAttackLimit === true) return true
+    if (card.linglieFreeUse === true) return true
     // 清政（桓阶）：X=3 的本回合使用手牌不限次数（手牌里的【杀】不占次数）
     if (!card.virtual && qingzhengHandFreeThisTurn(state, general)) return true
     // 承帆（志孙权）/ 镇舷：点数不在区间的牌
@@ -900,10 +901,31 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
         + (hasSkill(general, 'lvbu_shen_wuqian') ? wushuangHolderCount(state) : 0)
 }
 
+/** 是否拥有任意形态的【无双】（吕布 / 谋吕布 / 吕玲绮） */
+export function hasWushuangSkill(general: GeneralInstance): boolean {
+    return hasSkill(general, 'lvbu_wushuang') || hasSkill(general, 'lvbu_mou_wushuang')
+        || hasSkill(general, 'lvlingqi_wushuang')
+}
+
+/** 义襄②（陶谦）：其他角色出牌阶段内使用的第二张黑色牌对其无效 */
+export function taoqianYixiangBlocksCard(
+    state: GameState,
+    user: GeneralInstance | null | undefined,
+    card: Card,
+    target: GeneralInstance | null | undefined,
+): boolean {
+    if (!state || !user || !target || user === target) return false
+    if (!hasSkill(target, 'taoqian_yixiang')) return false
+    if (state.turnPhase !== TurnPhase.ACTION) return false
+    const active = state.generals[state.activeGeneralIndex]
+    if (active !== user) return false
+    if ((user.cardsUsedPhaseCount ?? 0) !== 1) return false
+    return card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
+}
+
 /** 当前拥有【无双】的存活角色数（无前②的 X；神吕布自己有「☆无双」，通常为 1） */
 export function wushuangHolderCount(state: GameState): number {
-    return state.generals.filter(g => g.alive
-        && (hasSkill(g, 'lvbu_wushuang') || hasSkill(g, 'lvbu_mou_wushuang'))).length
+    return state.generals.filter(g => g.alive && hasWushuangSkill(g)).length
 }
 
 /**
@@ -1073,6 +1095,9 @@ export function baozuSkillOf(general: GeneralInstance): string | undefined {
 /** 止息：判断此牌能否使用。出牌前查询（legal-actions）与实际结算共用这一份判据 */
 export function expansionCardUseBlocked(general: GeneralInstance, _card?: Card): string | undefined {
     if (general.zhixiPhase || general.meibuZhixi) return '【止息】：本阶段不能再使用牌'
+    if (_card && hasSkill(general, 'chenshi_qingbei') && general.chenshiQingbeiSuits?.includes(_card.suit)) {
+        return '【擎北】：本轮不能使用此花色的牌'
+    }
     return undefined
 }
 

@@ -24,6 +24,7 @@ import {
 } from 'sgsoffline-shared'
 import { getActiveGeneral, checkGameOver, getAttackRange, getHandLimit } from './game-state'
 import { getGeneralById, getSkillDefById, skillBaseId, skillMatches } from './generals'
+import { isLordRole } from './lord-role'
 import { canPlayAsNegate, canUseChengqiAsNegate, isBlackCard, isDodgeCard, isPeachCard, isRedCard, isSlashCard } from './card-utils'
 import { cardNameLength } from './card-name-length'
 import { targetedThisTurn } from './game-actions/target-registry'
@@ -351,12 +352,12 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     const useIsmcts = experimentOn(aiFaction, 'ismcts_root')
     const useNeedGift = experimentOn(aiFaction, 'gift_need_model', true)
     // 受威胁程度：主帅血线优先，其次残血边锋与人数差
-    const commander = myGenerals(state, playerId).find(({ g }) => g.seatRole === SeatRole.COMMANDER)?.g
+    const commander = myGenerals(state, playerId).find(({ g }) => isLordRole(g.seatRole))?.g
     const underThreat = (commander?.hp ?? 9) <= 2 || allies.some(({ g }) => g.hp <= 1) || enemies.length > allies.length
     // 搜索档位（normal/critical）用的信号，和 underThreat 分开：人数劣势在斗地主里是常态
     // （地主天然 1v2），拿它当「关键决策」会让每次出牌都按 critical 预算搜 3800 步。
     const searchCritical = (commander?.hp ?? 9) <= 2 || active.hp <= 2 || allies.some(({ g }) => g.hp <= 1)
-    const enemyCommander = enemies.find(({ g }) => g.seatRole === SeatRole.COMMANDER)
+    const enemyCommander = enemies.find(({ g }) => isLordRole(g.seatRole))
     const commanderKill = !!enemyCommander && lethalOf(enemyCommander.index).lethal
     // 目标层：先定“这一回合最该达成的一件事”，再让候选围绕它排序
     objective = detectObjective({
@@ -376,7 +377,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 对手正在针对谁：主帅被压就转防守，自己被压就提前穿防具
     if (strategy.pressureIndex >= 0) {
         const pressed = state.generals[strategy.pressureIndex]
-        if (pressed?.seatRole === SeatRole.COMMANDER) tempo.defense += 10
+        if (pressed && isLordRole(pressed.seatRole)) tempo.defense += 10
         if (strategy.pressureIndex === self) tempo.defense += 8
     }
     // 对手在攒牌：他们大概率握着杀/无懈，决斗与关键锦囊都要打折
@@ -443,7 +444,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 .filter((g, index) => index !== self && g.alive
                     && !isEnemy(state, g, playerId) && g.hp <= 2)
                 .map((g) => ({ g, worth: survivalWorth({
-                    commander: g.seatRole === SeatRole.COMMANDER,
+                    commander: isLordRole(g.seatRole),
                     hp: g.hp, maxHp: g.maxHp, hand: g.hand.length,
                 }) }))
                 .sort((a, b) => b.worth - a.worth)[0]
@@ -461,7 +462,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 allyLowHp: !!worstAlly,
                 incoming: incomingSelf,
                 selfWorth: survivalWorth({
-                    commander: active.seatRole === SeatRole.COMMANDER,
+                    commander: isLordRole(active.seatRole),
                     hp: active.hp, maxHp: active.maxHp, hand: hand.length,
                 }),
                 allyWorth: worstAlly?.worth ?? 0,
@@ -827,7 +828,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         // 己方濒死时才允许顶到过牌之上（封顶 74）。过牌已经让位（cyclePending）时
         // 这段报价根本不会挂上，所以这里的上限只决定它和别的技能之间的次序。
         const qnBase = (qnTarget.faction === aiFaction ? 30 : 0) +
-            (qnTarget.seatRole === SeatRole.COMMANDER ? 16 : 0) +
+            (isLordRole(qnTarget.seatRole) ? 16 : 0) +
             (qnTarget.maxHp - qnTarget.hp) * 4
         const qnHeal = Math.min(qnBase, 74) + Math.min(tempo.defense, 12)
         offer('skill:qingnang', qnHeal,
@@ -1343,7 +1344,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             const trouble = [{ index: self, g: active }, ...otherAllies.map((index) => ({ index, g: state.generals[index] }))]
                 .find(({ g }) => g.judgeZone.some(isDelayedTrickInJudgeZone) && !blockedByWeimu(g, blackJunk))
             if (trouble) {
-                offer('skill:qixi_ally', 78 + (trouble.g.seatRole === SeatRole.COMMANDER ? 8 : 0)
+                offer('skill:qixi_ally', 78 + (isLordRole(trouble.g.seatRole) ? 8 : 0)
                     + (trouble.index === self ? 6 : 0), ['control'],
                     () => {
                         const used = useSkill('ganning_qixi', [trouble.index], [blackJunk.id])
@@ -1500,7 +1501,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     if (knowsSkill(active, 'daqiao_mou_guose') && mgGuoseUses < 2) {
         const mgLeOwners = [{ index: self, g: active }, ...otherAllies.map((index) => ({ index, g: state.generals[index] }))]
             .filter(({ g }) => g.alive && g.judgeZone.some((c) => c.name === TrickCardName.OVERINDULGENCE))
-            .sort((a, b) => Number(b.g.seatRole === SeatRole.COMMANDER) - Number(a.g.seatRole === SeatRole.COMMANDER)
+            .sort((a, b) => Number(isLordRole(b.g.seatRole)) - Number(isLordRole(a.g.seatRole))
                 || Number(b.index === self) - Number(a.index === self) || a.index - b.index)
         const mgJunk = [...hand]
             .filter((c) => !isPeach(c) && keepValue(c) <= 85)
@@ -1508,7 +1509,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         const mgLeTarget = enemies.find(({ g }) => g.alive && !g.abolishedJudgeZone
             && !g.judgeZone.some((c) => c.name === TrickCardName.OVERINDULGENCE))
         if (mgLeOwners.length > 0) {
-            offer('skill:guose_mou_discard', 72 + (mgLeOwners[0].g.seatRole === SeatRole.COMMANDER ? 8 : 0)
+            offer('skill:guose_mou_discard', 72 + (isLordRole(mgLeOwners[0].g.seatRole) ? 8 : 0)
                 + (mgLeOwners[0].index === self ? 6 : 0), ['control'],
                 () => useSkill('daqiao_mou_guose', [mgLeOwners[0].index]),
                 skillAction('daqiao_mou_guose', [mgLeOwners[0].index]))
@@ -1593,7 +1594,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         const jyTarget = alliesButSelf
             .filter(({ g }) => getGeneralById(g.generalId)?.gender === 'male' && g.hp < g.maxHp)
             .sort((a, b) =>
-                Number(b.g.seatRole === SeatRole.COMMANDER) - Number(a.g.seatRole === SeatRole.COMMANDER)
+                Number(isLordRole(b.g.seatRole)) - Number(isLordRole(a.g.seatRole))
                 || (b.g.maxHp - b.g.hp) - (a.g.maxHp - a.g.hp)
                 || a.g.hp - b.g.hp || a.index - b.index)[0]
         const payPool = hand.filter((c) => !isPeach(c)).sort((a, b) => keepValue(a) - keepValue(b))
@@ -1601,7 +1602,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             const paid = payPool.slice(0, 2)
             const selfWounded = active.hp < active.maxHp
             const score = 48 + (selfWounded ? 14 : 0)
-                + (jyTarget.g.seatRole === SeatRole.COMMANDER ? 8 : 0)
+                + (isLordRole(jyTarget.g.seatRole) ? 8 : 0)
                 + Math.min(8, (jyTarget.g.maxHp - jyTarget.g.hp) * 4)
                 + (jyTarget.g.hp <= 1 ? 6 : 0)
                 - (hand.length <= 2 ? 8 : 0)
@@ -2572,7 +2573,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 层 1：即时的拆顺手跟在延时控制之后——拆桥不受距离限制，通常先打
     // 保护主帅：主帅残血（≤2）时，能打到主帅的敌方武器（尤其连弩）比拆手牌/防具更紧急，
     // 拆掉它直接消除下一回合的连续杀威胁（题 8）。
-    const commanderSeat = allies.find(({ g }) => g.seatRole === SeatRole.COMMANDER)
+    const commanderSeat = allies.find(({ g }) => isLordRole(g.seatRole))
     const commanderWeaponThreat = (g: GeneralView): number => {
         if (!commanderSeat || commanderSeat.g.hp > 2 || !g.equip.weapon) return 0
         if (!getAttackRange(g, commanderSeat.g, state.generals).inRange) return 0

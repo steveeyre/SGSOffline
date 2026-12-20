@@ -59,6 +59,7 @@ import { RespondEquipDoubleSwordsChoiceBlock } from './respond-equip-double-swor
 import { RespondEquipKylinBowChoiceBlock } from './respond-equip-kylin-bow-choice'
 import { RespondEquipIceSwordPickBlock } from './respond-equip-ice-sword-pick'
 import { RespondLandlordRewardBlock } from './respond-landlord-reward'
+import { RespondFourMulliganBlock } from './respond-four-mulligan'
 import { RespondFallbackBlock } from './respond-fallback'
 
 export const RESPOND_BLOCKS = [
@@ -122,5 +123,6 @@ export const RESPOND_BLOCKS = [
     RespondEquipKylinBowChoiceBlock, // 原 4362 行
     RespondEquipIceSwordPickBlock, // 原 4399 行
     RespondLandlordRewardBlock, // 原 4443 行
+    RespondFourMulliganBlock,
     RespondFallbackBlock, // 原 4453 行
 ]

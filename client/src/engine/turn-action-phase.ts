@@ -38,6 +38,7 @@ import { maybeCaozhenZhendi } from './game-actions/caozhen-skills'
 import { maybeGanfurenZhijieActionStart } from './game-actions/ganfuren-skills'
 import { maybeLiuqiWenjiStart } from './game-actions/liuqi-skills'
 import { maybeXushiWenguaGive } from './game-actions/brawl-hand-skills'
+import { maybeSunyiJiqiaoActionStart, maybeLvlingqiGuowuActionStart, maybeTaoqianYirangActionStart, maybeMouzhangxiuFuxiActionStart, maybeCaoxianLingxiStartPhase, maybeGuanningDunshiActionStart } from './game-actions/brawl-passive-new-skills'
 import { maybeHulieYitouActionStart } from './game-actions/brawl-phase-skills'
 import { maybeWeiyanZhuangshi } from './game-actions/weiyan-shi-skills'
 import { maybeYangciQieyiStart, maybeYangbiaoJiannanStart } from './game-actions/wang-yang-zu-skills'
@@ -326,10 +327,19 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     general.shanjiaNoRangePhase = false
     general.guanweiSuits = []
     general.cardsUsedPhaseCount = 0
+    general.lvlingqiGuowuExtraTargets = 0
     // 智诫（甘夫人）：一名角色的出牌阶段开始时，可展示其一张手牌
     maybeGanfurenZhijieActionStart(state, general)
     // 问计（刘琦）：出牌阶段开始时，令一名其他角色交给你一张牌
     maybeLiuqiWenjiStart(state, general)
+    // 激峭（孙翊）：出牌阶段开始时
+    maybeSunyiJiqiaoActionStart(state, general)
+    // 帼武（吕玲绮）/ 揖让（陶谦）/ 附袭（谋张绣）/ 灵犀（曹宪）/ 遁世（管宁）
+    maybeLvlingqiGuowuActionStart(state, general)
+    maybeTaoqianYirangActionStart(state, general)
+    maybeMouzhangxiuFuxiActionStart(state, general)
+    maybeCaoxianLingxiStartPhase(state, general)
+    maybeGuanningDunshiActionStart(state, general)
     // 问卦（徐氏）：每名角色的出牌阶段限一次，交给徐氏一张牌
     maybeXushiWenguaGive(state, general)
     // 倚投（胡烈）：其他角色的出牌阶段开始时

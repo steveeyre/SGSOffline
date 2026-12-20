@@ -1011,6 +1011,9 @@ console.log('[牌序]')
                 },
             } as any]
             aiRespond(s, AI_PLAYER_ID)
+            for (let i = 0; i < 4 && s.pendingResponseQueue[0]?.type === ResponseType.SKILL_CHOOSE_TARGET; i++) {
+                aiRespond(s, AI_PLAYER_ID)
+            }
             grew = s.generals[2].hand.length > 1
         })
         return grew

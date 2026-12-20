@@ -32,10 +32,12 @@ import { maybeShensuTurnEnd } from './game-actions/xiahouyuan-sp-skills'
 import { consumeFangquanDraw, maybeDongzhaoYingjia } from './game-actions/dongzhao-skills'
 import { bumpLandlordRound, nextLandlordSeat } from '../modes/FightTheLandlord/landlord-turn'
 import { bumpPairRound, nextPairSeat } from '../modes/HappyPair/pair-turn'
+import { bumpFourRound, nextFourSeat } from '../modes/FourVFour/four-turn'
 import { bumpRogueRound, nextRogueSeat } from '../modes/Roguelike/rogue-turn'
 import { bumpTdRound, isTdBattle, nextTdSeat } from '../modes/TowerDefense/td-turn'
 import { duduanContinue } from './turn-duduan'
 import { continueYangyiQueues } from './game-actions/yangyi-skills'
+import { runFourStartOfGame } from '../modes/FourVFour/four-start'
 
 export interface TurnAdvanceDeps {
     startNewRound: typeof import('./turn-manager').startNewRound
@@ -348,6 +350,12 @@ export function resumeAdvanceAfterTurn(state: GameState): void {
         return
     }
 
+    // 4v4：不按行动单元轮转，按 1→8 号位依次各走一个完整回合
+    if (state.mode === GameMode.FOUR_VS_FOUR) {
+        advanceFourTurn(state)
+        return
+    }
+
     const faction = state.activePlayerFaction
     const unit = state.currentActionUnit!
 
@@ -377,6 +385,12 @@ export function resumeStalledTurn(state: GameState): boolean {
     if (state.negateWindow) return false
     const general = getActiveGeneral(state)
     if (!general) return false
+    // 4v4 开局先等 7/8 号位置换手牌，再补跑全部“游戏开始时”钩子与准备阶段
+    if (state.mode === GameMode.FOUR_VS_FOUR && state.fourSetupResume) {
+        state.fourSetupResume = false
+        runFourStartOfGame(state)
+        return true
+    }
     // 开局被“游戏开始时”技能（藏拙等）的询问挡住，结算完要补跑准备阶段
     if (state.turnPhase === TurnPhase.TURN_START && state.turnStartResume) {
         state.turnStartResume = false
@@ -449,6 +463,18 @@ export function advancePairTurn(state: GameState): void {
     const seat = nextPairSeat(state)
     if (!seat) return
     if (seat.wrapped) bumpPairRound(state)
+    const next = state.generals[seat.index]
+    if (!next?.alive) return
+    state.activeGeneralIndex = seat.index
+    state.activePlayerFaction = next.faction
+    state.currentActionUnit = undefined
+    runTurnStart(state)
+}
+
+export function advanceFourTurn(state: GameState): void {
+    const seat = nextFourSeat(state)
+    if (!seat) return
+    if (seat.wrapped) bumpFourRound(state)
     const next = state.generals[seat.index]
     if (!next?.alive) return
     state.activeGeneralIndex = seat.index

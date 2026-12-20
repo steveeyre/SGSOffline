@@ -278,6 +278,10 @@
         "note": "欢乐成双"
     },
     {
+        "entry": "checks/modes/FourVFour/_checks-four.ts",
+        "note": "4v4：阵型、禁选布阵、开局置换、主公奖惩与胜负"
+    },
+    {
         "entry": "checks/modes/_checks-oddity.ts",
         "note": "奇偶"
     },

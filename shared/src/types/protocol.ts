@@ -3,7 +3,7 @@
  * 特效与日志条目、客户端意图（`Intent*`：本地对局里玩家这一步要做什么，由 dispatch 消费）。
  */
 import { ActionUnitType, CardCategory, EquipSlot, Faction, GameMode, GamePhase, SeatRole, TurnPhase, type Card, type EquipZone } from './cards'
-import type { DeployState, GameVariant, GeneralPoolVersion, GeneralPickState, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
+import type { DeployState, FourDraftState, GameVariant, GeneralPoolVersion, GeneralPickState, LandlordPickState, NegateWindowClientView, PairPickState, RoundState } from './state'
 
 export interface GeneralClientView {
     generalId: string
@@ -52,6 +52,8 @@ export interface GeneralClientView {
     fenyueYang?: boolean
     /** 斗阵（李异谢旌）：true/undefined=阳，false=阴（UI 标记用） */
     douzhenYang?: boolean
+    /** 评骘（庞宏）：true/undefined=阳，false=阴（UI 标记用） */
+    panghongPingzhiYang?: boolean
     /** 觉醒/转化获得的技能 id（UI 技能列表用） */
     acquiredSkills?: string[]
     /** 已失去的技能 id（UI 技能列表用） */
@@ -156,6 +158,8 @@ export interface GameStateClientView {
     landlordHumanSide?: 'landlord' | 'farmers'
     pairPick?: PairPickState
     pairHumanSide?: Faction
+    fourDraft?: FourDraftState
+    fourHumanSide?: Faction
     myPlayerId: string
     myFaction: Faction
     pickState?: GeneralPickState
@@ -264,6 +268,8 @@ export enum ResponseType {
     SKILL_AREA_PICK = 'skill_area_pick',                    // 通用：从指定角色区域内（手牌/装备/判定）选一张获得
     // ── 斗地主 ──
     LANDLORD_REWARD = 'landlord_reward',                    // 农民阵亡奖励：存活农民二选一（摸2张 / 回复1点体力）
+    // ── 4v4 ──
+    FOUR_MULLIGAN = 'four_mulligan',                        // 7/8 号位：可选任意张手牌置换一次
 }
 
 export interface PendingResponse {

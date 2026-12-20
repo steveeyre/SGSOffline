@@ -147,7 +147,7 @@ function normalizeMeta(meta: { size: number; counts: Record<string, number> }): 
  */
 export function deckMetaOf(state?: Pick<GameState, 'mode' | 'deckMeta'> | null): DeckMeta {
     if (state?.deckMeta) return normalizeMeta(state.deckMeta)
-    if (state?.mode === GameMode.HUANLE_SHUANG || state?.mode === GameMode.DOUDIZHU) return DECK_META_JUNZHENG165
+    if (state?.mode === GameMode.HUANLE_SHUANG || state?.mode === GameMode.DOUDIZHU || state?.mode === GameMode.FOUR_VS_FOUR) return DECK_META_JUNZHENG165
     return DECK_META_TONGSHUAI161
 }
 

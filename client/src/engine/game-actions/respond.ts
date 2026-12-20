@@ -13,7 +13,7 @@ import { getGeneralById, getGeneralName, getSkillDefById, skillBaseId } from '..
 import '../position-score'
 import { rememberCards } from '../ai-memory'
 import { noteDecline } from '../public-events'
-import { randomInt } from '../rng'
+import { randomInt, shuffleInPlace } from '../rng'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { noteDeckDraws, noteSkillUsed } from '../combat-stats'
 import '../general-metrics'
@@ -28,7 +28,7 @@ import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
 import { xiahuiLocksCard } from './legal-gates'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
-import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
+import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, compensateGreenDragon, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import { runGiveCardsHooks } from './give-hooks'
 import './damage'
@@ -1804,7 +1804,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 targetGeneralIndex: lwTargetIdx,
                 context: {
                     attackerGeneralIndex: state.generals.indexOf(lwUser),
-                    requiredDodges: hasSkill(lwUser, 'lvbu_wushuang') || hasSkill(lwUser, 'lvbu_mou_wushuang') ? 2 : 1,
+                    requiredDodges: hasWushuangSkill(lwUser) ? 2 : 1,
                     dodgesReceived: 0,
                 },
             })
@@ -2086,7 +2086,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                     attackerGeneralIndex: state.generals.indexOf(targetGeneral),
                     attackCard: ctx.attackCard,
                     // 与 SKILL_LUANWU_RESPONSE 一致：乱武的【杀】需尊重出杀者的【无双】
-                    requiredDodges: hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang') ? 2 : 1,
+                    requiredDodges: hasWushuangSkill(targetGeneral) ? 2 : 1,
                     dodgesReceived: 0,
                 },
             })
@@ -2774,6 +2774,31 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             return
         }
 
+        // ── 4v4：7/8 号位开局置换手牌 ──
+        case ResponseType.FOUR_MULLIGAN: {
+            const rawIds = Array.isArray(data.cardIds) ? data.cardIds as string[] : []
+            const ids = [...new Set(rawIds)]
+            const skip = data.action === 'skip' || data.action === 'decline' || ids.length === 0
+            if (skip) {
+                state.pendingResponseQueue.shift()
+                addLog(state, `【${getGeneralName(targetGeneral)}】放弃置换起始手牌`)
+                return
+            }
+            const chosen = targetGeneral.hand.filter((c) => ids.includes(c.id))
+            if (chosen.length !== ids.length) {
+                return { error: '选择的牌不在手牌中' }
+            }
+            state.pendingResponseQueue.shift()
+            const idSet = new Set(ids)
+            targetGeneral.hand = targetGeneral.hand.filter((c) => !idSet.has(c.id))
+            const fresh = drawCards(state, chosen.length)
+            targetGeneral.hand.push(...fresh)
+            state.deck.push(...chosen)
+            state.deck = shuffleInPlace(state.deck)
+            addLog(state, `【${getGeneralName(targetGeneral)}】置换${chosen.length}张起始手牌`)
+            return
+        }
+
         case ResponseType.SKILL_PICK_CARD: {
             return respondSkillPickCard(state, targetGeneral, pending, data)
         }
@@ -3063,7 +3088,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 targetGeneralIndex: slashTargetIdx,
                 context: {
                     attackerGeneralIndex: selfIdx,
-                    requiredDodges: hasSkill(targetGeneral, 'lvbu_wushuang') || hasSkill(targetGeneral, 'lvbu_mou_wushuang') ? 2 : 1,
+                    requiredDodges: hasWushuangSkill(targetGeneral) ? 2 : 1,
                     dodgesReceived: 0,
                     attackCard: slashCard,
                 },

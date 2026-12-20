@@ -13,7 +13,7 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { PendingContext, SkillJudgeType, pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
-import { checkTuntian, clearEquipSlot, findCardInHandOrEquip, hasSkill, indexOfGeneral, spendRenjie, triggerLianying, triggerXiaoji } from './base'
+import { checkTuntian, clearEquipSlot, findCardInHandOrEquip, hasSkill, indexOfGeneral, spendRenjie, triggerLianying, triggerXiaoji , hasWushuangSkill } from './base'
 import { dealDamage, loseHp, maybeZongxuan, removeCardFromHandOrEquip } from './damage'
 import { markDaili } from './expansion-cards'
 import { noteMiaoyanShown, resolveMiaoyanNoDamage } from './wangyun-zu-skills'
@@ -943,7 +943,7 @@ export function resolveLuanwuSlashUse(
                 attackerGeneralIndex: userIndex,
                 attackCard: card,
                 // 乱武视为该角色打出的【杀】，需尊重其【无双】
-                requiredDodges: hasSkill(targetGeneral, 'lvbu_wushuang') ? 2 : 1,
+                requiredDodges: hasWushuangSkill(targetGeneral) ? 2 : 1,
                 dodgesReceived: 0,
             },
         })

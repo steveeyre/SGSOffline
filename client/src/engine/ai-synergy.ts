@@ -12,6 +12,7 @@ import { isSlashCard, isSlashName } from './card-utils'
 /** 兼容旧调用名：唯一实现在 skill-state（含失去技能与义绝失效） */
 export const hasSkillOf = generalHasSkillMaybe
 import { synergyWeight } from './general-meta'
+import { isLordRole } from './lord-role'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -110,7 +111,7 @@ export function cardNeedScore(g: GeneralView | undefined, card?: Card): number {
     // 空城：手里有牌才安全；给他一张牌等于亲手拆掉防线
     if (has('zhugeliang_kongcheng') && g.hand.length === 0) return -80
 
-    let need = (g.seatRole === SeatRole.COMMANDER ? 12 : 0)
+    let need = (isLordRole(g.seatRole) ? 12 : 0)
         + Math.max(0, 3 - g.hand.length) * 6
         + Math.max(0, g.maxHp - g.hp) * 4
         + cardFit(g, card) * 3

@@ -10,7 +10,7 @@ import { addFx, addLog, getActiveGeneral } from '../game-state'
 import { getGeneralById, getGeneralName, getSkillDefById } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { generalHasSkill, isSkillSuppressedByWansha } from '../skill-state'
-import { clearEquipSlot, indexOfGeneral, maybeTianfengSijian, recoverHp, triggerXiaoji } from './base'
+import { clearEquipSlot, discardCardsOf, indexOfGeneral, maybeTianfengSijian, recoverHp, triggerXiaoji } from './base'
 import { askJiushiDyingWine, markXieshuDisabled, maybeBaozu, maybeHuaiyuanDeathTransfer, triggerChenqing, triggerDamagePassiveSkills, triggerLingjuFenxin } from './damage-triggers'
 import {
     resolveDyingWansha, resolveMingdingActivation, runDeathAfterDiscardHooks, runDeathAskHooks,
@@ -461,6 +461,39 @@ export function handleDeath(
                 },
             })
             addLog(state, `【${getGeneralName(survivor)}】因同阵营阵亡，可选择摸两张牌或回复1点体力`)
+        }
+        return
+    }
+
+    // 4v4：主公击杀忠臣的奖惩
+    if (state.mode === GameMode.FOUR_VS_FOUR) {
+        if (attacker && attacker.alive && attacker.seatRole === SeatRole.FOUR_LORD
+            && target.seatRole !== SeatRole.FOUR_LORD) {
+            if (target.faction === attacker.faction) {
+                // 主公击杀本方忠臣：弃置自己的手牌与装备区全部牌（判定区不归角色所有）
+                const lost = [...attacker.hand]
+                attacker.hand = []
+                for (const slot of Object.values(EquipSlot)) {
+                    if (attacker.equip[slot]) {
+                        const eq = clearEquipSlot(state, attacker, slot)
+                        if (eq) lost.push(eq)
+                    }
+                }
+                if (lost.length > 0) {
+                    discardCardsOf(state, attacker, lost)
+                    addLog(state, `【${getGeneralName(attacker)}】误杀本方忠臣，弃置自己的${lost.length}张牌（手牌与装备区）`)
+                } else {
+                    addLog(state, `【${getGeneralName(attacker)}】误杀本方忠臣，没有可弃置的牌（手牌与装备区）`)
+                }
+            } else {
+                // 击杀敌方忠臣：摸 2+X，X = 包括刚阵亡者在内的敌方存活数 − 己方存活数（至少 0）
+                const enemyAlive = state.generals.filter((g) => g.alive && g.faction === target.faction).length + 1
+                const ownAlive = state.generals.filter((g) => g.alive && g.faction === attacker.faction).length
+                const x = Math.max(0, enemyAlive - ownAlive)
+                const reward = drawCards(state, 2 + x)
+                attacker.hand.push(...reward)
+                addLog(state, `【${getGeneralName(attacker)}】击杀敌方忠臣，摸${reward.length}张牌（2+${x}）`)
+            }
         }
         return
     }

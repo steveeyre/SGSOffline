@@ -15,7 +15,7 @@ import { noteDecline } from '../public-events'
 import { randomInt } from '../rng'
 import { applyIronChainHooks } from '../rule-hooks'
 import { isSkillSuppressedByWansha } from '../skill-state'
-import { checkTuntian, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason } from './base'
+import { checkTuntian, clearEquipSlot, clearZhenyuOnHandBasic, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markZhenyuUsed, pickZhenyuChainTarget, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, zhenyuBlockedReason , hasWushuangSkill } from './base'
 import { shushangCandidates } from './rogue-skills'
 import { runDyingDeathInterceptHooks } from './dying-hooks'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, loseHp, maybeZongxuan, removeCardFromHandOrEquip, triggerDamagePassiveSkills, triggerJuejing, triggerNishou } from './damage'
@@ -1276,7 +1276,7 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
                     dealDamage(state, user, target, 1, effect.extra?.duelCardId)
                     break
                 }
-                const requiredAttacks = hasSkill(user, 'lvbu_wushuang') ? 2 : 1
+                const requiredAttacks = hasWushuangSkill(user) ? 2 : 1
                 state.pendingResponseQueue.unshift({
                     type: ResponseType.ATTACK_DUEL,
                     targetGeneralIndex: effect.targetIndex,
