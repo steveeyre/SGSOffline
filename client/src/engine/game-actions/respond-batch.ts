@@ -1272,6 +1272,9 @@ export function useCaseLiubeiRende(a: SkillUseCaseArgs): { error: string } | voi
         }
         if (general.hp < general.maxHp) rendeOptions.push({ action: 'peach', label: '视为使用【桃】' })
         if (!general.wineDrunk) rendeOptions.push({ action: 'wine', label: '视为使用【酒】' })
+        const rendeSelfIdx0 = state.generals.indexOf(general)
+        const jiedaoHolders = state.generals.filter((g, idx) => g.alive && idx !== rendeSelfIdx0 && !!g.equip.weapon)
+        if (jiedaoHolders.length > 0) rendeOptions.push({ action: 'jiedao', label: '视为使用【借刀杀人】' })
         if (rendeOptions.length > 0) {
             rendeOptions.push({ action: 'decline', label: '不发动' })
             state.pendingResponseQueue.unshift({
@@ -1280,7 +1283,7 @@ export function useCaseLiubeiRende(a: SkillUseCaseArgs): { error: string } | voi
                 context: {
                     skillId: 'liubei_jie_rende_use',
                     skillName: '仁德',
-                    description: '你本阶段给出了第二张“仁德”牌，可视为使用一张基本牌',
+                    description: '你本阶段给出了第二张“仁德”牌，可视为使用一张基本牌或一张【借刀杀人】',
                     options: rendeOptions,
                 },
             })

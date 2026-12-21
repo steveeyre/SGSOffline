@@ -1729,7 +1729,7 @@ function pickSkillOptionRaw(
             if (!yyFoe) {
                 return options.some((o) => o.action === 'decline') ? 'decline' : safeSkillFallback(options)
             }
-            const yyLimit = getHandLimit(yySelf)
+            const yyLimit = getHandLimit(yySelf, state.generals)
             if (has('yingying_up')) {
                 // 摸到上限是纯赚：补「上限 − 手牌」张牌，再白送一刀
                 return 'yingying_up'
@@ -1805,7 +1805,7 @@ function pickSkillOptionRaw(
             const zrWounded = state.generals
                 .filter((g) => g.alive && !isEnemy(state, g, playerId) && g.hp < g.maxHp).length
             const zrFoes = state.generals.filter((g) => g.alive && isEnemy(state, g, playerId))
-            const { peach, chuyi } = fanceScores(zrSelf, zrWounded, zrFoes, getHandLimit(zrSelf))
+            const { peach, chuyi } = fanceScores(zrSelf, zrWounded, zrFoes, getHandLimit(zrSelf, state.generals))
             if (has('fance_peach') && peach > 0) return 'fance_peach'
             if (has('fance_chuyi') && chuyi > 0) return 'fance_chuyi'
             // 洞烛先机只吃场上一张牌（判定区废牌优先），报价没算它，面板给了就发

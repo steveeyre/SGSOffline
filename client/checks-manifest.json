@@ -454,8 +454,8 @@
         "note": "乱斗池第十四批：神君/八龙/蹈节（族荀淑）、遁迹/云影/蹈节（族荀灌）、灼然（荀粲）、相赴/一心（刘兰芝）、暮锐/鏖刃（张翼改版）、弘德/定叛（步骘改版）"
     },
     {
-        "entry": "checks/engine/_checks-yuanshao.ts",
-        "note": "乱斗池第十三批：会盟/雄望（袁绍）、义从（公孙瓒）、倾鼎（袁术）"
+        "entry": "checks/engine/_checks-yuanshao-sp.ts",
+        "note": "乱斗池第十三批：会盟/雄望（SP袁绍）、义从（公孙瓒）、倾鼎（袁术）"
     },
     {
         "entry": "checks/engine/_checks-zhongyao-sp.ts",

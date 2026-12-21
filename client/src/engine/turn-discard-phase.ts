@@ -1,4 +1,5 @@
 import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
+import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
 /**
  * 弃牌阶段：进入/跳过判断、弃牌结算、弃牌后的收尾与续接。
  *
@@ -127,6 +128,7 @@ export function maybeSkipDiscardPhase(state: GameState, general: GeneralInstance
     if (!general.skipDiscardPhase) return false
     general.skipDiscardPhase = false
     addLog(state, `【${getGeneralName(general)}】的【星卜】生效，跳过弃牌阶段`)
+    notifyLordJucaiOnSkip(state, general, 'phase')
     finishTurn(state)
     return true
 }
@@ -394,6 +396,7 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
         && state.attackUsedThisTurn === 0
         && !(general.basicUsedThisTurn ?? []).includes('attack')) {
         addLog(state, `【${getGeneralName(general)}】发动【克己】，跳过弃牌阶段`)
+        notifyLordJucaiOnSkip(state, general, 'phase')
         finishTurn(state)
         return
     }
@@ -418,7 +421,7 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
     }
     if (maybeSkipDiscardPhase(state, general)) return
     enterDiscardPhase(state, general)
-    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general)) {
+    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general, state.generals)) {
         finishTurn(state)
     }
 }
@@ -429,7 +432,7 @@ export function continueAfterYanyu(state: GameState): void {
     if (state.pendingResponseQueue.length > 0) return
     if (maybeSkipDiscardPhase(state, general)) return
     enterDiscardPhase(state, general)
-    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general)) finishTurn(state)
+    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general, state.generals)) finishTurn(state)
 }
 
 export function continueAfterZhouxuan(state: GameState): void {
@@ -438,7 +441,7 @@ export function continueAfterZhouxuan(state: GameState): void {
     if (state.pendingResponseQueue.length > 0) return
     if (maybeSkipDiscardPhase(state, general)) return
     enterDiscardPhase(state, general)
-    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general)) finishTurn(state)
+    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general, state.generals)) finishTurn(state)
 }
 
 export function proceedAfterShuomeng(state: GameState): void {
@@ -446,7 +449,7 @@ export function proceedAfterShuomeng(state: GameState): void {
     if (!general) return
     if (maybeSkipDiscardPhase(state, general)) return
     enterDiscardPhase(state, general)
-    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general)) finishTurn(state)
+    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general, state.generals)) finishTurn(state)
 }
 
 export function enterDiscardPhase(state: GameState, general: GeneralInstance): void {
@@ -481,7 +484,7 @@ export function resumeDiscardPhase(state: GameState, general: GeneralInstance): 
 function continueDiscardPhase(state: GameState, general: GeneralInstance): boolean {
     syncJinfanLing(state)
     // 贪惰（糜芳）：需要弃牌的弃牌阶段改为摸牌阶段（摸牌阶段的基础 2 张）
-    if (tryMifangTanduo(state, general, getHandLimit(general), () => drawCards(state, 2))) {
+    if (tryMifangTanduo(state, general, getHandLimit(general, state.generals), () => drawCards(state, 2))) {
         finishTurn(state)
         return true
     }
@@ -655,7 +658,7 @@ export function handleDiscard(
     if (!general || general.playerId !== playerId) return { error: '不是你的回合' }
     if (state.turnPhase !== TurnPhase.DISCARD) return { error: '现在不是弃牌阶段' }
 
-    const handLimit = getHandLimit(general)
+    const handLimit = getHandLimit(general, state.generals)
     const mustDiscard = general.hand.length - handLimit
 
     if (mustDiscard <= 0) {
@@ -847,7 +850,7 @@ export function finishDiscardPhaseIfSettled(state: GameState): boolean {
     if (state.pendingResponseQueue.length > 0) return false
     const general = getActiveGeneral(state)
     if (!general || !general.alive) return false
-    if (general.hand.length > getHandLimit(general)) return false
+    if (general.hand.length > getHandLimit(general, state.generals)) return false
     finishDiscardPhaseTail(state)
     return true
 }

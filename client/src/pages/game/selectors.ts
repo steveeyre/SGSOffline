@@ -139,6 +139,13 @@ const SKILL_SELECT_LIMIT: Record<string, number> = {
     chenlin_songci: TWO,
     // 野破（刘繇）：「至少一张牌」当【桃】或【杀】，不限张数
     liuyao_yepo: MANY,
+    // 乱击（界袁绍）：两张花色相同的手牌当【万箭齐发】
+    yuanshao_jie_luanji_pick: TWO,
+    // 神魅（神貂蝉）：双方各弃置任意张手牌
+    diaochan_shen_shenmei_my_pick: MANY,
+    diaochan_shen_shenmei_his_pick: MANY,
+    // 谗逆（SP严夫人）：交给一名其他角色任意张手牌
+    yanfuren_sp_channi: MANY,
 }
 
 /**

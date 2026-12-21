@@ -15,6 +15,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from './game-state'
 import { yangjuDrawBonus } from './game-actions/machao-shan-skills'
+import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
 import { drawCards } from './deck'
 import { generalHasSkill as hasSkillById, skillKingdomAllowed } from './skill-state'
 import { getGeneralName } from './generals'
@@ -43,6 +44,9 @@ import { maybeHulieYitouActionStart } from './game-actions/brawl-phase-skills'
 import { maybeWeiyanZhuangshi } from './game-actions/weiyan-shi-skills'
 import { maybeYangciQieyiStart, maybeYangbiaoJiannanStart } from './game-actions/wang-yang-zu-skills'
 import { maybeLutanKuquStart } from './game-actions/zu-xun-lu-skills'
+import { maybeBatch1220ActionStart } from './game-actions/laiyinger-skills'
+import { maybeJiangweiSpActionStart } from './game-actions/jiangwei-sp-skills'
+import { maybeFozongActionStart } from './game-actions/zhugeguo-skills'
 
 /** 独锋废除装备栏的顺序（武器/防具/+马/-马/宝物） */
 export const DUFENG_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE] as const
@@ -130,6 +134,11 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     state.actionPhaseSerial = (state.actionPhaseSerial ?? 0) + 1
     // 移荣（族吴苋）：每阶段限两次，进入新的出牌阶段即重新计数
     general.yirongUsesPhase = 0
+    // 神魅（神貂蝉）：一名角色的出牌阶段开始时
+    maybeBatch1220ActionStart(state, general)
+    maybeJiangweiSpActionStart(state, general)
+  // 佛宗（笮融）：出牌阶段开始时，手牌大于 7 则置于武将牌上
+  maybeFozongActionStart(state, general)
     // 「出牌阶段限一次」的裸布尔标记必须在这里重置，否则额度跟着整局走：
     // 扫奸（阳球）原来只在首次发动时置 true，再没有任何地方清掉，等于整局一次；
     // 佐练（蔡瑁）原先只在回合开始时重置，额外出牌阶段（殿军/贵相/观微）拿不到第二次。
@@ -143,6 +152,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     if (general.shensuSkipActionPending) {
         general.shensuSkipActionPending = false
         addLog(state, `【${getGeneralName(general)}】【神速】跳过出牌阶段`)
+        notifyLordJucaiOnSkip(state, general, 'phase')
         state.turnPhase = TurnPhase.ACTION
         enterDiscardPhaseOrSkip(state, general)
         return

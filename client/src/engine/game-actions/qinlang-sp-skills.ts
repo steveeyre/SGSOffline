@@ -27,7 +27,7 @@ function maybeQinlangSpJinjin(state: GameState, owner: GeneralInstance, other: G
     const ownerIdx = indexOfGeneral(state, owner)
     if (state.pendingResponseQueue.some(p => p.targetGeneralIndex === ownerIdx
         && pendingCtx(p).skillId === 'qinlang_sp_jinjin')) return
-    const limit = getHandLimit(owner)
+    const limit = getHandLimit(owner, state.generals)
     const x = Math.max(1, Math.abs(limit - owner.hp))
     const sourceIdx = other?.alive ? indexOfGeneral(state, other) : -1
     const sourceName = other?.alive ? getGeneralName(other) : '伤害来源'

@@ -899,7 +899,7 @@ export function runWuxianZuYirong(
 ): { error: string } | void {
     if (!hasSkill(general, 'wuxian_zu_yirong')) return { error: '你没有此技能' }
     if ((general.yirongUsesPhase ?? 0) >= 2) return { error: '本阶段已发动过两次【移荣】' }
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     const options: { action: string; label: string }[] = []
     if (general.hand.length < limit) {
         options.push({ action: 'draw', label: `摸至${limit}张，然后手牌上限-1` })

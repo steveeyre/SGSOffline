@@ -28,8 +28,8 @@ console.log('[可选：鞬出 / 谋铁骑 / 恢拓 / 烈弓 / 解围 点不发�
         st.pendingResponseQueue = [ask]
         handleRespond(st, HUMAN_PLAYER_ID, { action: 'decline' } as any)
         check('鞬出：点「不发动」→ 不弃目标牌、目标手牌不变',
-            target.hand.some(c => c.id === 'op7-jc-h') && !findPending(st, 'pangde_jianchu'),
-            `hand=${target.hand.map(c => c.id).join(',')} queue ${queue(st).join('|')}`)
+            target.hand.some((c: any) => c.id === 'op7-jc-h') && !findPending(st, 'pangde_jianchu'),
+            `hand=${target.hand.map((c: any) => c.id).join(',')} queue ${queue(st).join('|')}`)
     }
 }
 
@@ -52,9 +52,9 @@ console.log('[可选：鞬出 / 谋铁骑 / 恢拓 / 烈弓 / 解围 点不发�
         const handBefore = target.hand.length
         handleRespond(st, HUMAN_PLAYER_ID, { action: 'decline' } as any)
         check('铁骑（谋）：点「不发动」→ 不展示牌、不获得目标牌',
-            target.hand.length === handBefore && target.hand.some(c => c.id === 'op7-tq-h')
-            && mc.hand.some(c => c.id === 'op7-tq-x') && !findPending(st, 'machao_mou_tieqi'),
-            `targetHand=${target.hand.map(c => c.id).join(',')} selfHand=${mc.hand.map(c => c.id).join(',')} queue ${queue(st).join('|')}`)
+            target.hand.length === handBefore && target.hand.some((c: any) => c.id === 'op7-tq-h')
+            && mc.hand.some((c: any) => c.id === 'op7-tq-x') && !findPending(st, 'machao_mou_tieqi'),
+            `targetHand=${target.hand.map((c: any) => c.id).join(',')} selfHand=${mc.hand.map((c: any) => c.id).join(',')} queue ${queue(st).join('|')}`)
     }
 }
 

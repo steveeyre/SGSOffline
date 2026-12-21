@@ -721,7 +721,7 @@ export const SKILL_SCORE: Record<string, number> = {
     xunshu_zu_shenjun: 12, xunshu_zu_balong: 10, xunshu_zu_daojie: 7,
     xunguan_zu_dunji: 9, xunguan_zu_yunying: 13, xunguan_zu_daojie: 7,
     changxi_fance: 12, liulanzhi_xiangfu: 12, liulanzhi_yixin: 8,
-    yuanshao_huimeng: 12, yuanshao_xiongwang: 10, gongsunzan_yicong: 10, yuanshu_qingding: 8,
+    yuanshao_sp_huimeng: 12, yuanshao_sp_xiongwang: 10, gongsunzan_yicong: 10, yuanshu_qingding: 8,
     chengji_chuming: 12, zhangliao_shen_duorui: 12, zhoutai_buqu: 12, luyusheng_cangxin: 12,
     menghuo_jie_huoshou: 12,
     wukuang_lianzhu: 10, zhugeliang_shi_kongcheng: 14, zhugeliang_shi_yuanlv: 10,
@@ -1876,7 +1876,7 @@ function aiDiscard(state: GameState, playerId: string): boolean {
     const active = getActiveGeneral(state)
     if (!active || active.playerId !== playerId) return false
     if (state.turnPhase !== TurnPhase.DISCARD) return false
-    const handLimit = getHandLimit(active)
+    const handLimit = getHandLimit(active, state.generals)
     const excess = (active.hand?.length ?? 0) - handLimit
     // 没超出上限也要把弃牌阶段走完，否则回合会停在这里
     if (excess <= 0) return handleDiscard(state, playerId, []) === undefined
@@ -2123,7 +2123,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
             }
             if (frontIndex < 0) return false
             const front = state.generals[frontIndex]
-            const excess = Math.max(0, front.hand.length - getHandLimit(front))
+            const excess = Math.max(0, front.hand.length - getHandLimit(front, state.generals))
             return excess >= 2 || (excess >= 1 && (!!front.equip.weapon || !!front.equip.armor)) || front.hand.length >= 5
         })()
         // 目标自己手里是【无懈+桃】时，用他自己的无懈挡拆/顺会把他的手牌压到只剩【桃】；

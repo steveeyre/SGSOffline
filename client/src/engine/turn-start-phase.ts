@@ -17,6 +17,7 @@ import { addLog, getActiveGeneral, getAttackRange } from './game-state'
 import { cardFullName } from './card-utils'
 import { drawCards, ensureDeck } from './deck'
 import { getGeneralName, getSkillDefById } from './generals'
+import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
 import { generalHasSkill as hasSkillById } from './skill-state'
 import { resetSkillUses } from './skill-limit'
 import { findJudgeIntervenor, judgeInterveneSkillName, maybeGuixiang, maybeQinxue, startJudgePhase } from './turn-judge-phase'
@@ -59,6 +60,9 @@ import { maybeClearWenjiShadow } from './game-actions/liuqi-sp-skills'
 import { maybeClearLixingAsked } from './game-actions/yujin-sp-skills'
 import { maybeWuyiShibian } from './game-actions/wuyi-skills'
 import { maybeChenshiQingbeiRoundStart, clearNewBatchTurnState, maybeCaoyiMiyiStart, maybeXuxinYuxianRoundStart, maybeCaosongYizhengOwnerTurnStart } from './game-actions/brawl-passive-new-skills'
+import { maybeBatch1220RoundStart, maybeBatch1220TurnStart, maybeBatch1220PrepPhase } from './game-actions/laiyinger-skills'
+import { maybeCansiPrep } from './game-actions/zhugeguo-skills'
+import { maybeJiangweiSpTurnStart } from './game-actions/jiangwei-sp-skills'
 import { maybeXiahoujieLiedanOwnPrep, maybeXiahoujieLiedanOtherPrep } from './game-actions/panghong-xiahoujie-skills'
 import { maybeCaozhangJiangchi, maybeLijueXiongsuan } from './game-actions/xuhuang-sp-skills'
 import { maybeYanjingPrep } from './game-actions/huangfusong-skills'
@@ -279,6 +283,7 @@ export function runTurnStart(state: GameState): void {
         }
         state.turnPhase = TurnPhase.TURN_END
         addLog(state, `【${name}】从背面翻回正面，跳过本回合`)
+        notifyLordJucaiOnSkip(state, general, 'turn')
         triggerFrontFlipSkills(state, general)
         if (state.pendingResponseQueue.length === 0) advanceAfterTurn(state)
         return
@@ -322,6 +327,10 @@ export function runTurnStart(state: GameState): void {
     maybeTongshangRoundStart(state)
     clearNewBatchTurnState(state)
     maybeChenshiQingbeiRoundStart(state)
+    // 绯祸（神貂蝉）：每轮开始发“迷朦”；矜名/先略：回合开始询问
+    maybeBatch1220RoundStart(state)
+    maybeBatch1220TurnStart(state, general)
+    maybeJiangweiSpTurnStart(state, general)
     // 育贤（徐馨）：每轮开始时记录花色
     maybeXuxinYuxianRoundStart(state)
     state.attackUsedThisTurn = 0
@@ -867,6 +876,18 @@ export function runTurnStart(state: GameState): void {
         }
     }
 
+    // 若愚（界刘禅主公技·觉醒技）：准备阶段若体力值最小 → 加1体力上限并回复1点体力，获得【激将】
+    if (hasSkillById(general, 'liushan_jie_ruoyu') && !general.awakened) {
+        const aliveForRuoyu = state.generals.filter(g => g.alive)
+        const minHpForRuoyu = aliveForRuoyu.length > 0 ? Math.min(...aliveForRuoyu.map(g => g.hp)) : general.hp
+        if (general.hp <= minHpForRuoyu) {
+            general.awakened = true
+            general.maxHp += 1
+            general.hp = Math.min(general.maxHp, general.hp + 1)
+            general.acquiredSkills.push('liubei_jijiang')
+            addLog(state, `【${name}】发动【若愚】觉醒！体力上限+1，回复1点体力，获得【激将】`)
+        }
+    }
     // 鸿举（毌丘俭觉醒技）：准备阶段“荣”≥3 且已有角色阵亡 → 摸等量牌、可替换“荣”，减1体力上限并获得【清侧】
     if (hasSkillById(general, 'guanqiujian_hongju') && !general.awakened
         && (general.generalPile?.length ?? 0) >= 3
@@ -1348,6 +1369,11 @@ export function runTurnStart(state: GameState): void {
 
     // 并驱（SP诸葛亮）：准备阶段与一名其他角色各声明一种普通锦囊牌
     if (maybeBingquPrep(state, general)) return
+
+    // 诛宦（何进）：准备阶段展示并弃置所有【杀】，令一名其他角色二选一
+    maybeBatch1220PrepPhase(state, general)
+    // 残肆（笮融）：准备阶段回复体力并令一名其他角色依次承受杀/决斗/火攻
+    maybeCansiPrep(state, general)
 
     // 役魂（界左慈）：准备阶段获得一张指定花色的牌（可能连带触发“新生”）
     if (hasSkillById(general, 'zuoci_jie_yihun') && general.yihunSuit) {

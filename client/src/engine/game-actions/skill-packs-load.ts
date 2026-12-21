@@ -26,7 +26,7 @@ import './changxi-skills'
 import './zhangyi-skills'
 import './wutugu-skills'
 import './zhongyan-zu-skills'
-import './yuanshao-skills'
+import './yuanshao-sp-skills'
 import './wukuang-skills'
 import './zhongyao-sp-skills'
 import './lusu-sp-skills'
@@ -236,9 +236,17 @@ import './brawl-state-skills'
 import './brawl-active-new-skills'
 import './brawl-passive-new-skills'
 import './panghong-xiahoujie-skills'
+// 乱斗池 2026-12-20 批次：来莺儿 / SP董昭 / 界袁绍 / 神貂蝉 / 何进 / 阎柔 / 谋袁术
+import './laiyinger-skills'
+// 乱斗池 2026-12-21 批次：SP姜维 / 何晏 / 伍孚 / 黄承彦 / SP严夫人 / 庞德公 / 张曼成 / 胡遵 / 魏讽
+import './jiangwei-sp-skills'
+// 乱斗池 2026-12-21 第二批：诸葛果 / 星文丑 / 星颜良 / 朱佩兰 / 笮融
+import './zhugeguo-skills'
+// 主公技调整：举才（界曹丕）/ 激将改版（刘备、界刘备）/ 任能（孙权、孙权-竞、SP孙权）
+import './lord-skills'
 // 刘琦（问计 / 屯江）
 import './liuqi-skills'
 // 乱斗池分类技能包（active / phase / card / damage / hand / state）
 // 加强版牌堆「毒」规则（直接 value import 的模块，也需登记在唯一加载清单，防漏装配）
 import './poison-skills'
-
+import './lord-more-skills'

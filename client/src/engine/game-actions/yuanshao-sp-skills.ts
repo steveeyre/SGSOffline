@@ -1,5 +1,5 @@
 /**
- * 技能实现：袁绍 / 公孙瓒 / 袁术。
+ * 技能实现：SP袁绍 / 公孙瓒 / 袁术。
  *
  * 口径说明（与 generals.ts 的技能文本一一对应，差异处单独标注）：
  *
@@ -7,16 +7,16 @@
  *   本来就是“因技能公开亮出、对所有角色可见的手牌 id”。本次实现只补两件事：
  *   ① 用牌 / 离手后按手牌即时清理（`revealedInHand`），② 客户端手牌上加“明置”标记。
  *
- * 会盟（袁绍）：在 dispatchCardUse 的最前面用拦截钩子接管（`card-use-intercept.ts`），
- *   条件是被指定的唯一目标为袁绍、牌不是【无懈可击】也不是视为牌。接管后询问袁绍
- *   是否明置一张牌，答完再问使用者；两边都有相同花色时，袁绍可选“重铸所有明置牌”
+ * 会盟（SP袁绍）：在 dispatchCardUse 的最前面用拦截钩子接管（`card-use-intercept.ts`），
+ *   条件是被指定的唯一目标为SP袁绍、牌不是【无懈可击】也不是视为牌。接管后询问SP袁绍
+ *   是否明置一张牌，答完再问使用者；两边都有相同花色时，SP袁绍可选“重铸所有明置牌”
  *   或“转移此牌的唯一目标”。转移用同一张牌带 `__huimengResume` 重新进入 dispatchCardUse，
  *   换成新目标——不做“视为令此牌对你无效”。
  *   【简化】“任意张牌”落地为双方各明置 1 张（多选明置会在“转移唯一目标”时把
  *   交互拉成两段长询问，收益与 1 张几乎相同）；使用者为电脑时由引擎代选：
- *   优先明置一张与袁绍明置牌花色都不同的牌，做不到就不明置。
+ *   优先明置一张与SP袁绍明置牌花色都不同的牌，做不到就不明置。
  *
- * 雄望（袁绍）：锁定技。用 card-used 钩子记“使用基本牌的次数”，用摸牌完成钩子记
+ * 雄望（SP袁绍）：锁定技。用 card-used 钩子记“使用基本牌的次数”，用摸牌完成钩子记
  *   “摸两张牌的次数”，两者相等时：① slashQuota 里放开【杀】次数（base.ts 已接）；
  *   ② 普通锦囊在使用前被拦下，改为一张虚拟【无中生有】（`card-use-intercept` 第二个钩子）。
  *   【差异】相等判定包含 0；【无懈可击】与延时锦囊不转化，视为使用的锦囊也不再转化。
@@ -58,8 +58,8 @@ import { registerCardUsedHook } from './card-used-hooks'
 import { registerDrawAmountHook, registerDrawDoneHook } from './draw-event-hooks'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 
-export const HUIMENG = 'yuanshao_huimeng'
-export const XIONGWANG = 'yuanshao_xiongwang'
+export const HUIMENG = 'yuanshao_sp_huimeng'
+export const XIONGWANG = 'yuanshao_sp_xiongwang'
 export const YICONG = 'gongsunzan_yicong'
 export const QINGDING = 'yuanshu_qingding'
 
@@ -139,7 +139,7 @@ function recastCard(state: GameState, general: GeneralInstance, card: Card): boo
 }
 
 // ═════════════════════════════════════
-// 袁绍：会盟 / 雄望
+// SP袁绍：会盟 / 雄望
 // ═════════════════════════════════════
 
 /** 明置的牌一旦离手就不再是明置（用牌 / 弃置 / 交给别人都走“牌离手”这条） */
@@ -204,7 +204,7 @@ function resumeHuimengUse(
     deps.dispatchCardUse(state, user, card, idx, [finalTarget], { __huimengResume: true })
 }
 
-/** 会盟：袁绍是否明置一张 */
+/** 会盟：SP袁绍是否明置一张 */
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HUIMENG, ((state, general, pending, data) => {
     const ctx = pendingCtx(pending) as Record<string, unknown>
     if (data.action === 'decline') {
@@ -232,7 +232,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HUIMENG, ((state, gen
     })
 }) as ResponseHandler)
 
-/** 会盟：袁绍选完，接着问使用者（电脑代选） */
+/** 会盟：SP袁绍选完，接着问使用者（电脑代选） */
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUIMENG, ((state, general, pending, data) => {
     const ctx = pendingCtx(pending) as Record<string, unknown>
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]

@@ -49,7 +49,7 @@ export const VARIANT_TEXT_DIFFS: readonly VariantTextDiff[] = [
     { id: 'lidian_jie_wangxi', base: 'lidian_wangxi', verdict: 'wording', baseHash: 'ab3b9c290557', textHash: 'c40395b82fc6' },
     { id: 'lingtong_jie_xuanfeng', base: 'lingtong_xuanfeng', verdict: 'rewrite', baseHash: '9151e5d24ff1', textHash: '8dcb1dd17230' },
     { id: 'litong_jie_tuifeng', base: 'litong_tuifeng', verdict: 'wording', baseHash: 'a986bc678bd4', textHash: 'cbde0968e6c3' },
-    { id: 'liubei_jie_rende', base: 'liubei_rende', verdict: 'rewrite', baseHash: '942a9ec8f665', textHash: '5a75868c94e8' },
+    { id: 'liubei_jie_rende', base: 'liubei_rende', verdict: 'rewrite', baseHash: '942a9ec8f665', textHash: '33916f879095' },
     { id: 'lvbu_jing_wushuang', base: 'lvbu_wushuang', verdict: 'rewrite', baseHash: '977948a9b671', textHash: '66e8e04c1d34' },
     { id: 'machao_jie_tieqi', base: 'machao_tieqi', verdict: 'rewrite', baseHash: '2e602535e0f5', textHash: 'eed0e38bfd42' },
     { id: 'pangde_jie_jianchu', base: 'pangde_jianchu', verdict: 'wording', baseHash: '19db10429d6f', textHash: 'd8c25c667dd5' },

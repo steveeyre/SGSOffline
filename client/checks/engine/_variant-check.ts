@@ -35,9 +35,12 @@ import { classifyVerdict, hashDesc } from './_variant-text-util'
  * 技能、只是文本不同，那正确做法是改用基 id 共享实现，并逐条确认差异。
  */
 const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
+    'yuanshao_jie_luanji',
     'caocao_jie_qingzheng', 'caocao_jie_shuzhi',
-    // 行殇 / 放逐只有界曹丕有（普通曹丕未实装），潜龙按 id 授予这两条
-    'caopi_jie_xingshang', 'caopi_jie_fangzhu',
+    // 行殇 / 放逐 / 举才只有界曹丕有（普通曹丕未实装），潜龙按 id 授予这两条
+    'caopi_jie_xingshang', 'caopi_jie_fangzhu', 'caopi_jie_jucai',
+    // 若愚 / 黄天 / 诏缚 / 血裔 只有界版有（对应基武将没有同名技能）
+    'liushan_jie_ruoyu', 'zhangjiao_jie_huangtian', 'sunxiu_jie_zhaofu', 'yuanshao_jie_xueyi',
     'caozhi_jie_chengzhang', 'caozhi_jie_jiushi', 'caozhi_jie_luoying',
     // 祸首 / 再起只有界孟获有（本体孟获未实装）
     'menghuo_jie_huoshou', 'menghuo_jie_zaiqi',

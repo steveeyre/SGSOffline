@@ -4,7 +4,7 @@
  * 成略：文本「转换技，出牌阶段限一次」——转换技走 skillMaxUses 的动态上限（null，无限），
  * 中央阶段护栏不接管，技能自己必须按阶段实例计数；同回合第二个出牌阶段要能再发。
  */
-import { BasicCardName, CardSuit, CardType, CardCategory, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardSuit, CardCategory, TurnPhase } from 'sgsoffline-shared'
 import { handleUseSkill } from '../../src/engine/game-actions'
 import { beginActionPhase } from '../../src/engine/turn-action-phase'
 import { buildMatch as build, card, check, finishChecks } from '../harness'
@@ -22,7 +22,7 @@ console.log('[出牌阶段限次·成略（xuyou_chenglue）]')
     actor.hand = [
         card('cl-1', BasicCardName.DODGE, CardSuit.HEART, 2),
         card('cl-2', BasicCardName.PEACH, CardSuit.HEART, 3),
-        card('cl-3', BasicCardName.SLASH, CardSuit.SPADE, 4),
+        card('cl-3', BasicCardName.ATTACK, CardSuit.SPADE, 4),
         card('cl-4', BasicCardName.DODGE, CardSuit.CLUB, 5),
     ]
     // 先手：本阶段第一次能发

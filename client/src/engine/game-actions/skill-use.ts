@@ -1678,7 +1678,7 @@ function useCaseCenhunJishe(a: SkillUseCaseArgs): { error: string } | void {
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'cenhun_jishe')) return { error: '你没有此技能' }
-    if (getHandLimit(general) <= 0) return { error: '手牌上限为0，不能发动【极奢】' }
+    if (getHandLimit(general, state.generals) <= 0) return { error: '手牌上限为0，不能发动【极奢】' }
     const jsheDrawn = drawForGeneral(state, general, 1)
     general.hand.push(...jsheDrawn)
     general.handLimitDelta = (general.handLimitDelta ?? 0) - 1

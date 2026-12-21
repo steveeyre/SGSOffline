@@ -73,7 +73,7 @@ export type ShefuResumeContext =
  * - eight_trigrams: 八卦阵
  * - leiji: 雷击（张角）——判定牌归属被指定的角色
  */
-export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'thunder' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi' | 'lixun' | 'hongyi' | 'dingpin_sp' | 'tiandu_mou'
+export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'thunder' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi' | 'lixun' | 'hongyi' | 'dingpin_sp' | 'tiandu_mou' | 'baonue'
 
 export type PendingContext = {
     allowEquip?: boolean
@@ -398,6 +398,37 @@ export type PendingContext = {
     liubei_jie_jijiang_targetIndex?: number
     /** 激将：还没问过的边锋下标 */
     liubei_jie_jijiang_restFlanks?: number[]
+    /** 举才（界曹丕）：获得摸牌的主公下标 */
+    caopi_jie_jucai_lord_index?: number
+    /** 若愚 / 勤王 / 兴衰 / 助势 / 制霸 / 黄天 / 暴虐：主公技上下文键 */
+    liuchen_qinwang_stage?: string
+    liuchen_qinwang_owner_index?: number
+    liuchen_qinwang_allies?: number[]
+    liuchen_qinwang_target_index?: number
+    liuchen_qinwang_opponent_index?: number
+    liuchen_qinwang_next_required?: number
+    liuchen_qinwang_initiator_index?: number
+    liuchen_qinwang_duel_target_index?: number
+    liuchen_qinwang_duel_card_id?: string
+    caorui_xingshuai_stage?: string
+    caorui_xingshuai_owner_index?: number
+    caorui_xingshuai_wei?: number[]
+    caorui_xingshuai_rest?: number[]
+    caorui_xingshuai_payers?: number[]
+    caomao_zhushi_lord_index?: number
+    caomao_zhushi_target_index?: number
+    sunce_zhiba_stage?: string
+    sunce_zhiba_lord_index?: number
+    sunce_zhiba_slash_id?: string
+    sunce_zhiba_user_index?: number
+    zhangjiao_jie_huangtian_lord_index?: number
+    dongzhuo_baonue_lord_index?: number
+    /** 激将（刘备 / 界刘备）：阶段、发动者 / 受托者与所选【杀】 */
+    liubei_jijiang_stage?: string
+    liubei_jijiang_owner_index?: number
+    liubei_jijiang_slash_card_id?: string
+    /** 任能（孙权系列）：接收装备的主公下标 */
+    sunquan_renneng_lord_index?: number
     yujin_mou_jieyue_ownerIndex?: number
     lingju_jieyuan_amount?: number
     lingju_jieyuan_attackerIndex?: number
@@ -461,7 +492,10 @@ export type PendingContext = {
     lukang_keshou_targetIndex?: number
     killDamage?: number
     killTargetIndex?: number
+    /** 款塞（牵招）：阶段（owner=牵招决定是否发动 / target=目标二选一）与目标下标 */
     qianzhao_kuansai_ownerIndex?: number
+    qianzhao_kuansai_targetIndex?: number
+    qianzhao_kuansai_stage?: string
     label?: string
     wuyan_lanjiang_asked?: number[]
     wuyan_lanjiang_eligible?: number[]
@@ -573,6 +607,10 @@ export type PendingContext = {
     zhanghe_qiaobian_draw_skipAction?: boolean
     xiahoushi_qiaoshi_partnerIndex?: number
     xunyou_qice_targetIndices?: number[]
+    /** 偕举（文钦）：依次视为使用【杀】的角色队列、当前位置与技能拥有者下标 */
+    xiejuUsers?: number[]
+    xiejuPos?: number
+    xiejuOwnerIndex?: number
     quhuang_qiejian_targetIndex?: number
     hetaihou_qiluan_count?: number
     xiahoudun_qingjian_cardId?: string
@@ -904,8 +942,11 @@ export type PendingContext = {
     wuxian_zu_yirong_limit?: number
     hanhaoshihuan_yonglue_ownerIndex?: number
     hanhaoshihuan_yonglue_targetIndex?: number
+    /** 御策（满宠）：阶段（owner=满宠决定是否发动 / target=伤害来源二选一）、发动者与伤害来源下标、伤害牌类别 */
     manchong_yuce_category?: CardCategory
     manchong_yuce_ownerIndex?: number
+    manchong_yuce_attackerIndex?: number
+    manchong_yuce_stage?: string
     zhanjueUserIndex?: number
     zhaoyun_shan_zhendan_drawCount?: number
     hetaihou_zhendu_targetIndex?: number
@@ -1497,6 +1538,74 @@ export type PendingContext = {
     panghong_pingzhi_target?: number
     panghong_pingzhi_yang?: boolean
     panghong_pingzhi_phaseKey?: string
+    // ── 乱斗池新批次（来莺儿 / SP董昭 / 界袁绍 / 神貂蝉 / 何进 / 阎柔 / 谋袁术）──
+    laiyinger_xiaowu_dirList?: number[]
+    laiyinger_xiaowu_owner?: number
+    laiyinger_xiaowu_participants?: number[]
+    laiyinger_xiaowu_pos?: number
+    laiyinger_xiaowu_you?: number
+    laiyinger_xiaowu_self?: number
+    laiyinger_xiaowu_selfDrawers?: number[]
+    laiyinger_huaping_dead?: number
+    laiyinger_shawu_target?: number
+    dongzhao_sp_xianlve_drawn?: string[]
+    diaochan_shen_active?: number
+    diaochan_shen_mimeng_user?: number
+    diaochan_shen_mimeng_need?: number
+    diaochan_shen_mimeng_cardId?: string
+    diaochan_shen_shenmei_owner?: number
+    diaochan_shen_shenmei_active?: number
+    hejin_zhuhuan_x?: number
+    hejin_zhuhuan_owner?: number
+    hejin_zhaobing_owner?: number
+    hejin_zhaobing_remaining?: number
+    hejin_zhaobing_chosen?: number[]
+    hejin_zhaobing_target?: number
+    yanrou_choutao_user?: number
+    yanrou_choutao_cardId?: string
+    yanrou_choutao_self?: boolean
+    yuanshu_mou_jinming_choice?: number
+    yuanshu_mou_xiaoshi_targets?: number[]
+    yuanshu_mou_xiaoshi_cardId?: string
+    // ── 乱斗池 2026-12-21 批次 ──
+    jiangwei_sp_youfu_owner?: number
+    jiangwei_sp_youfu_actor?: number
+    jiangwei_sp_youfu_target?: number
+    jiangwei_sp_youfu_round?: number
+    heyan_qingtan_owner?: number
+    heyan_qingtan_participants?: number[]
+    heyan_qingtan_pos?: number
+    heyan_yaichai_owner?: number
+    wufu_zhonge_owner?: number
+    wufu_zhonge_target?: number
+    wufu_zhonge_selfChoice?: string
+    yanfuren_sp_channi_owner?: number
+    yanfuren_sp_channi_recipient?: number
+    yanfuren_sp_channi_count?: number
+    pangdegong_heqia_owner?: number
+    pangdegong_heqia_target?: number
+    pangdegong_heqia_mode?: string
+    zhangmancheng_luecheng_owner?: number
+    weifeng_huozhong_owner?: number
+    weifeng_huozhong_targets?: number[]
+    // ── 2026-12-21 第二批 ──
+    wenchou_xing_lianzhan_card_id?: string
+    wenchou_xing_lianzhan_base_target?: number
+    wenchou_xing_lianzhan_extra?: Record<string, unknown>
+    yanliang_xing_xiaojue_target?: number
+    zhupeilan_cilv_card_id?: string
+    zhupeilan_cilv_target_idx?: number
+    zhupeilan_cilv_remain?: number[]
+    zhupeilan_tongdao_owner?: number
+    zerong_cansi_owner?: number
+    zerong_fozong_owner?: number
+    caocao_hujia_lord_index?: number
+    caocao_hujia_candidates?: number[]
+    caocao_hujia_dodge_ctx?: Record<string, unknown>
+    liubei_jijiang_lord_index?: number
+    liubei_jijiang_candidates?: number[]
+    liubei_jijiang_next_pending?: Record<string, unknown>
+    liubei_jie_rende_jiedao_holder?: number
 }
 
 /**

@@ -297,7 +297,7 @@ export function confirmLiyanYongsiDiscard(
     addLog(state, `【${getGeneralName(general)}】【☆庸肆】弃置${cards.length}张牌`)
     if (!general.alive) return
     enterDiscardPhase(state, general)
-    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general)) {
+    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general, state.generals)) {
         finishTurn(state)
     }
 }

@@ -215,7 +215,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LVMENG_SP_KEJI}_us
     state.pendingResponseQueue.shift()
     if (action !== 'keji_yes') {
         // 放弃：回到正常弃牌阶段，弃哪几张由玩家自己选
-        const limit = getHandLimit(general)
+        const limit = getHandLimit(general, state.generals)
         const excess = general.hand.length - limit
         if (excess > 0) {
             askPickCard(state, general, `${LVMENG_SP_KEJI}_discard`, '克己',
@@ -275,7 +275,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LVMENG_SP_KEJI}_pick`, ((
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LVMENG_SP_KEJI}_discard`, ((state, general, _pending, data) => {
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     const excess = Math.max(0, general.hand.length - limit)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length !== excess) return { error: `请选择${excess}张手牌` }

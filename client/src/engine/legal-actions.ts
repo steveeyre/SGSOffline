@@ -275,7 +275,29 @@ export function cardUseInfoOutsideAction(state: GameState, active: GeneralInstan
     return { ...info, targets: kept }
 }
 
-function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card): CardUseInfo {
+/** 目标查询选项：按某名角色视角取「这张牌能指定谁」时，跳过使用者自身的用牌禁令与【杀】次数限制 */
+interface CardTargetQueryOpts {
+    skipUseBlock?: boolean
+    skipSlashQuota?: boolean
+}
+
+/**
+ * 以 `active` 为使用者视角，返回这张牌当前能指定的合法目标座位。
+ *
+ * 用于【迷朦】这类「改由另一名角色选择合法目标」的技能：按神貂蝉的攻击范围 / 距离、
+ * 空城 / 帷幕 / 智迟等目标限制以及顺手牵羊 / 兵粮寸断的距离限制筛选；与使用者此刻
+ * 能否出牌、是否已用完【杀】次数无关。
+ */
+export function cardLegalTargets(state: GameState, active: GeneralInstance, card: Card): number[] {
+    return cardUseInfoCore(state, active, card, { skipUseBlock: true, skipSlashQuota: true }).targets
+}
+
+function cardUseInfoCore(
+    state: GameState,
+    active: GeneralInstance,
+    card: Card,
+    opts: CardTargetQueryOpts = {},
+): CardUseInfo {
     // 鸾锁（神庞统）：本回合该角色的手牌视为【铁索连环】（同花色牌进入弃牌堆后恢复原牌）
     if (active.hand.some(c => c.id === card.id) && luansuoCardAsIronChain(state, card)) {
         const iron: Card = {
@@ -292,7 +314,7 @@ function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card):
             ? { usable: true, targets }
             : { usable: false, targets: [], reason: '没有可选角色' }
     }
-    const blocked = useBlockReason(state, active, card)
+    const blocked = opts.skipUseBlock ? undefined : useBlockReason(state, active, card)
     if (blocked) return { usable: false, targets: [], reason: blocked }
 
     // 无谋（神吕布）：普通锦囊牌只能当普通【杀】使用。目标按【杀】的距离与次数算。
@@ -308,7 +330,7 @@ function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card):
         if (targets.length === 0) {
             return { usable: false, targets: [], reason: '【无谋】：攻击范围内没有可选目标' }
         }
-        const quotaLeft = state.attackUsedThisTurn < slashQuota(state, active)
+        const quotaLeft = opts.skipSlashQuota || state.attackUsedThisTurn < slashQuota(state, active)
         const usableTargets = quotaLeft
             ? targets
             : targets.filter((i) => slashIgnoresQuota(state, active, slash, [state.generals[i]]))
@@ -372,7 +394,7 @@ function cardUseInfoCore(state: GameState, active: GeneralInstance, card: Card):
         // 其中大半是**看目标**的豁免（雄乱 / 立牧 / 文灿 / 武圣② / 逐北 / 掠城 / 陷阵），
         // 必须按单个目标评估：拿全部候选目标去问，只要有一个享受豁免就整张牌报「可用」，
         // 选中另一个目标时结算层按该目标算却说超限。
-        const quotaLeft = state.attackUsedThisTurn < slashQuota(state, active)
+        const quotaLeft = opts.skipSlashQuota || state.attackUsedThisTurn < slashQuota(state, active)
         const usableTargets = quotaLeft
             ? targets
             : targets.filter((i) => slashIgnoresQuota(state, active, card, [state.generals[i]]))

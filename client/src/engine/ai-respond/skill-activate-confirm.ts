@@ -469,17 +469,41 @@ export function respondSkillActivateConfirm(
         if (self?.alive && jjSrc?.alive && isEnemy(state, jjSrc, playerId)) payload.action = 'confirm'
         return
     }
-    // 激将（界刘备）：主帅已选好目标，边锋出一张【杀】来视为其使用；目标残血或自己牌多时才出
-    if (skillId === 'liubei_jie_jijiang') {
-        const jjOwner = state.generals[(ctx.liubei_jie_jijiang_ownerIndex as number) ?? -1]
-        const jjTarget = state.generals[(ctx.liubei_jie_jijiang_targetIndex as number) ?? -1]
-        const jjSlash = self?.hand.find((c) => isSlash(c) && !xiahuiLocksCard(self, c))
-        if (!self?.alive || !jjOwner?.alive || !jjTarget?.alive || !jjSlash) return
-        const worthIt = jjTarget.hp <= 2 || self.hand.length >= 3
-            || jjTarget.seatRole === SeatRole.COMMANDER
-        if (!worthIt) return
-        payload.cardId = jjSlash.id
-        payload.action = 'confirm'
+    // 举才（界曹丕）：其他魏势力角色跳过阶段/回合时，令主公摸一张牌，白赚
+    if (skillId === 'caopi_jie_jucai') {
+        if (self?.alive) payload.action = 'confirm'
+        return
+    }
+    // 激将（刘备 / 界刘备）：选择有【杀】且有敌方可达目标的蜀势力角色；其再决定对敌方使用【杀】
+    if (skillId === 'liubei_jijiang') {
+        const jjOptions = ((ctx.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+        const jjStage = String(ctx.liubei_jijiang_stage ?? '')
+        if (jjStage === 'owner') {
+            const pick = jjOptions.find((a) => {
+                if (!a.startsWith('target:')) return false
+                const g = state.generals[Number(a.slice('target:'.length))]
+                return !!g?.alive && g.hand.some(c => c.name === BasicCardName.ATTACK)
+            })
+            const fallback = jjOptions.find(a => a.startsWith('target:'))
+            if (pick ?? fallback) payload.action = pick ?? fallback
+            return
+        }
+        if (jjStage === 'ally_use') {
+            const slashOption = jjOptions.find((a) => {
+                if (!a.startsWith('slash:')) return false
+                const v = state.generals[Number(a.slice('slash:'.length))]
+                return !!v?.alive && isEnemy(state, v, playerId)
+            }) ?? jjOptions.find(a => a.startsWith('slash:'))
+            if (slashOption) payload.action = slashOption
+            else if (jjOptions.includes('skip')) payload.action = 'skip'
+            return
+        }
+        return
+    }
+    // 任能（孙权系列）：把装备区一张牌交给主公，选第一项即可
+    if (skillId === 'sunquan_renneng') {
+        const rnOptions = ((ctx.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+        if (rnOptions[0]) payload.action = rnOptions[0]
         return
     }
     // 清俭（谋夏侯惇）：被弃者收回牌、自己摸一张，纯收益
@@ -502,7 +526,7 @@ export function respondSkillActivateConfirm(
             if (self?.alive && state.deck.length > 0) payload.action = 'confirm'
             return
         }
-        if (ctx.huangyueying_jizhi_cardId && self?.alive && self.hand.length > getHandLimit(self)) {
+        if (ctx.huangyueying_jizhi_cardId && self?.alive && self.hand.length > getHandLimit(self, state.generals)) {
             payload.action = 'confirm'
         }
         return
@@ -902,7 +926,7 @@ export function respondSkillActivateConfirm(
         if (fySelf && fySelf.judgeZone.length > 0 && fySelf.hand.length >= 2) {
             const junk = [...fySelf.hand].sort((a, b) => keepValue(a) - keepValue(b))
             const peaches = fySelf.hand.filter(isPeach).length
-            const overflow = fySelf.hand.length - getHandLimit(fySelf)
+            const overflow = fySelf.hand.length - getHandLimit(fySelf, state.generals)
             const wouldDiscardPeach = junk.slice(0, 2).some(isPeach)
             if (!isWeak(fySelf) || !wouldDiscardPeach || peaches > 1 || overflow > 1) {
                 payload.action = 'confirm'
@@ -2108,6 +2132,23 @@ export function respondSkillActivateConfirm(
             if (xsOffense) payload.action = xsOffense
             break
         }
+        case 'laiyinger_xiaowu_dir': {
+            // 绡舞：方向优先下家（首个目标常为敌方，可争「令自己摸牌较多」分支）
+            payload.action = 'next'
+            break
+        }
+        case 'laiyinger_xiaowu_pick': {
+            // 绡舞：每名被选中的角色为自己选择；同阵营让来莺儿摸，敌方自己摸（体力>1 时）
+            if (!self?.alive) break
+            const xwOwner = state.generals[Number(ctx.laiyinger_xiaowu_owner ?? -1)]
+            const xwSameSide = !!xwOwner && (xwOwner.faction === self.faction || xwOwner.playerId === self.playerId)
+            payload.action = xwSameSide ? 'you' : (self.hp > 1 ? 'self' : 'you')
+            break
+        }
+        case 'yuanshao_jie_luanji_skip': {
+            payload.action = 'full'
+            break
+        }
         case 'ganfuren_zhijie': {
             // 智诫：展示当前出牌阶段角色一张手牌，之后其使用同类别牌会摸一弃X；只对己方发动
             if (!self?.alive) break
@@ -2146,7 +2187,76 @@ export function respondSkillActivateConfirm(
                 payload.action = 'discard'
             }
             break
-        }        default: {
+        }
+        case 'jiangwei_sp_youfu_ask': {
+            payload.action = 'confirm'
+            break
+        }
+        case 'jiangwei_sp_youfu_tiaoxin': {
+            if (!self?.alive) break
+            payload.action = self.hand.some((c) => isSlash(c)) ? 'slash' : 'discard'
+            break
+        }
+        case 'heyan_yaichai_choice': {
+            if (!self?.alive) break
+            payload.action = self.hand.length >= 3 ? 'forbid' : 'discard'
+            break
+        }
+        case 'heyan_qingtan_suit': {
+            const qtOwner = state.generals[Number(ctx.heyan_qingtan_owner ?? -1)]
+            const qtCounts = new Map<string, number>()
+            for (const sel of qtOwner?.heyanQingtanSelections ?? []) {
+                const c = state.generals[sel.index]?.hand.find((h) => h.id === sel.cardId)
+                if (c) qtCounts.set(String(c.suit), (qtCounts.get(String(c.suit)) ?? 0) + 1)
+            }
+            const qtBest = [...qtCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
+            if (qtBest) payload.action = qtBest
+            break
+        }
+        case 'wufu_zhonge_self':
+        case 'wufu_zhonge_other': {
+            payload.action = '1'
+            break
+        }
+        case 'huangchengyan_zecai_ask': {
+            payload.action = 'confirm'
+            break
+        }
+        case 'yanfuren_sp_channi_duel': {
+            payload.action = 'use'
+            break
+        }
+        case 'pangdegong_heqia_ask': {
+            payload.action = self && self.hand.length > 0 ? 'give' : 'decline'
+            break
+        }
+        case 'pangdegong_heqia_use': {
+            if (!self?.alive || self.hand.length === 0) break
+            if (self.hp < self.maxHp) payload.action = 'peach'
+            else if (aliveEnemies(state, playerId).length > 0) payload.action = 'attack'
+            else if (!self.wineDrunk && !(self.basicUsedThisTurn ?? []).includes(BasicCardName.WINE)) payload.action = 'wine'
+            break
+        }
+        case 'zhangmancheng_luecheng_end': {
+            payload.action = 'use'
+            break
+        }
+        case 'zhangmancheng_zhongji_ask': {
+            payload.action = 'confirm'
+            break
+        }
+        case 'weifeng_huozhong_choice': {
+            if (!self?.alive) break
+            const wfOwner = state.generals[Number(ctx.weifeng_huozhong_owner ?? -1)]
+            if (self.hand.length > 0) payload.action = 'give'
+            else {
+                const donor = state.generals.find((g) => g.alive && g !== self && g !== wfOwner
+                    && (g.hand.length > 0 || Object.values(g.equip).some(Boolean)))
+                payload.action = donor ? 'gain' : 'give'
+            }
+            break
+        }
+        default: {
             // 没有专属分支的选项型技能：交给选项打分（能判出正收益才发动）
             const aiOptions = ctx.options as { action: string; label: string }[] | undefined
             if (aiOptions && aiOptions.length > 0) {

@@ -872,7 +872,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     // 执行门槛先于计划评分：不打算执行的动作不能给同计划的其他动作抬分。
     // 手牌溢出：出牌阶段结束时超出手牌上限的牌会被迫弃掉，能现在用掉就别留着。
     // 溢出越多门槛越低，避免「手里一堆牌只能丢」却还主动空过。
-    const handOverflow = Math.max(0, active.hand.length - getHandLimit(active))
+    const handOverflow = Math.max(0, active.hand.length - getHandLimit(active, state.generals))
     // 手牌余量抬门槛（原 hand_pressure_slack）已删除：成对实测 --swing --games 200（400 局，
     // 命中 1916 次）胜率 49.8%、95%CI [44.9%, 54.6%]、p=0.92，看不到效果。
     // 空城：手里只剩一两张时，出掉最后一张就能重新获得空城保护，门槛略降。

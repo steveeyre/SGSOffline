@@ -1,4 +1,6 @@
 import { triggerHulieChuanyuRoundEnd, triggerHulieChuanyuRoundStart } from './game-actions/brawl-phase-skills'
+import { triggerHuangchengyanZecaiRoundEnd } from './game-actions/jiangwei-sp-skills'
+import { clearZhugeguoPackRound } from './game-actions/zhugeguo-skills'
 import { runPhaseEndHooks } from './game-actions/phase-end-hooks'
 import {
     GameState,
@@ -29,6 +31,7 @@ export { runTurnStart } from './turn-start-phase'
 export { finishJudgePhaseAndContinue, notifyDrawPhaseSkipped } from './turn-phase-flow'
 export { beginActionPhase, beginExtraActionPhase } from './turn-action-phase'
 import { initTurnDiscardPhase, maybeSkipDiscardPhase, enterDiscardPhaseOrSkip, continueAfterYanyu, continueAfterZhouxuan, proceedAfterShuomeng, enterDiscardPhase, handleDiscard, finishDiscardPhaseTail, maybeQiaobian, resolveNishouSwaps, swapQingzhongHands, isEquipMaxOverall, equipCountOf } from './turn-discard-phase'
+import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
 export { enterDiscardPhaseOrSkip, continueAfterYanyu, continueAfterZhouxuan, proceedAfterShuomeng, enterDiscardPhase, handleDiscard, finishDiscardPhaseTail, finishDiscardPhaseIfSettled, swapQingzhongHands } from './turn-discard-phase'
 import { initTurnJudgePhase, maybeChigang, startJudgePhase, maybeGuixiang, runJudgePhase, processNextJudge, continueDelayedTrickJudge, nextJudgeReceiver, maybeQinxue, resolveJudge, hasBlackCard, judgeInterveneSkillName, findJudgeIntervenor, continueJudgePhase, checkTiandu } from './turn-judge-phase'
 export { startJudgePhase, continueDelayedTrickJudge, judgeInterveneSkillName, findJudgeIntervenor, continueJudgePhase } from './turn-judge-phase'
@@ -141,6 +144,8 @@ export function startNewRound(state: GameState): void {
     triggerYuzhiRoundEnd(state)
     // 传舆（胡烈）：每轮结束
     triggerHulieChuanyuRoundEnd(state)
+  triggerHuangchengyanZecaiRoundEnd(state)
+    clearZhugeguoPackRound(state)
     rs.turnsThisRound = 0
     rs.roundNumber++
     rs.currentActionStep = 0
@@ -354,7 +359,7 @@ export function finishDrawPhaseAfterXunxun(
     }
     if (maybeSkipDiscardPhase(state, general)) return
     enterDiscardPhase(state, general)
-    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general)) finishTurn(state)
+    if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general, state.generals)) finishTurn(state)
 }
 
 const DUFENG_SLOT_NAMES: Record<string, string> = {
@@ -420,6 +425,7 @@ export function continueTurnFromJudge(
     if (yanjing.judge) skipJudge = true
     if (yanjing.draw) extraSkipDraw = true
     if (yanjing.action) extraSkipAction = true
+    if (skipJudge) notifyLordJucaiOnSkip(state, general, 'phase')
 
     // 独断（谋鲁肃）：回合开始时摸牌并重排本回合的阶段
     if (maybeDuduanTurnStart(state)) return

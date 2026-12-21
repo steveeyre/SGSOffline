@@ -74,6 +74,7 @@ import { handleConfirmDecline, respondTrickTargetCardPick, respondPeachSaveAsk }
 import { handleNegateRespondImpl, tryAoeVirtualDodge, confirmCaseZhangliaoTuxi, confirmCaseDaqiaoLiuli, applyZhenshanResponse } from './respond-batch'
 import { advanceTurnGuarded, applyKaigongSwap, cannotUseHandCards, continueXingxue, maybeShize, negateWindowTimeoutImpl, pushFenchengStep, resumeLuanwuIfIdle, syncCardState, triggerChongzhen, triggerFenji, triggerJianying, triggerLiangyin } from './skill-core'
 import { countTuishiFailures, dispatchCardUse, gainRandomCardFrom, handleBasicCard, handleEquipCard, handleSlashUse, handleTrickCard, isCardUsableAsAttack, markBasicUsed, maybeDoubleSwords, maybeZhongyong, noteSlashTargetResolved, pushToGeneralPile, resumeSheyanUse, slashConvertSkill, slashDamageOpts, useVirtualSlash } from './card-play'
+import { executeVirtualTrick } from './respond-tail'
 import {
     confirmCaseSunceJiangJie,
     confirmCaseHanhaoshihuanShenduan,
@@ -1189,6 +1190,40 @@ export function respondSkillChooseTarget(
         return
     }
 
+    // 界刘备【仁德】新版本：视为使用【借刀杀人】（先选有武器的角色，再选其攻击范围内的角色）
+    if (skillId === 'liubei_jie_rende_jiedao_first') {
+        const holder = chosen
+        if (!holder?.equip.weapon) return { error: '该角色没有武器牌' }
+        const holderIdx = state.generals.indexOf(holder)
+        const secondCandidates = state.generals
+            .map((g, idx) => ({ g, idx }))
+            .filter(({ g, idx }) => g.alive && idx !== holderIdx
+                && getAttackRange(holder, g, state.generals).inRange)
+            .map(({ idx }) => idx)
+        if (secondCandidates.length === 0) return { error: '其攻击范围内没有合法目标' }
+        state.pendingResponseQueue.shift()
+        state.pendingResponseQueue.unshift({
+            type: ResponseType.SKILL_CHOOSE_TARGET,
+            targetGeneralIndex: state.generals.indexOf(targetGeneral),
+            context: {
+                skillId: 'liubei_jie_rende_jiedao_second',
+                skillName: '仁德',
+                description: '选择【借刀杀人】的【杀】目标（受其攻击范围限制）',
+                candidateIndices: secondCandidates,
+                liubei_jie_rende_jiedao_holder: holderIdx,
+            },
+        })
+        return
+    }
+    if (skillId === 'liubei_jie_rende_jiedao_second') {
+        const holderIdx = Number((ctx as any).liubei_jie_rende_jiedao_holder ?? -1)
+        state.pendingResponseQueue.shift()
+        addLog(state, `【${getGeneralName(targetGeneral)}】发动【仁德】，视为使用【借刀杀人】`)
+        executeVirtualTrick(state, targetGeneral, TrickCardName.BORROW_SWORD, CardSuit.CLUB, 12,
+            [holderIdx, singleIdx], false)
+        return
+    }
+
     // 谏计：目标用刚摸到的【杀】指定攻击范围内的角色
     if (skillId === 'huangquan_jianji') {
         const jjCardId = ctx.huangquan_jianji_cardId as string
@@ -1823,7 +1858,7 @@ export function respondSkillPickCard(
         // 弃牌阶段的回合在纵玄询问处停住，结算完在这里收尾
         if (state.turnPhase === TurnPhase.DISCARD && state.pendingResponseQueue.length === 0) {
             const discarder = getActiveGeneral(state)
-            if (discarder && discarder.hand.length <= getHandLimit(discarder)) finishTurn(state)
+            if (discarder && discarder.hand.length <= getHandLimit(discarder, state.generals)) finishTurn(state)
         }
         return
     }

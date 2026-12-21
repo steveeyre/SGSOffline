@@ -77,6 +77,44 @@ declare module 'sgsoffline-shared' {
         caoyiYinjunVirtual?: boolean
         /** 豪义（谋张绣）：此牌本回合实际造成过伤害（伤害结算时写入回合号） */
         dealtDamageTurn?: number
+        /** 迷朦（神貂蝉）：被迷朦改换目标后记下神貂蝉下标，结算后由其摸一张牌 */
+        mimengOwnerIdx?: number
+        /** 仇讨（阎柔）：此【杀】的目标不能响应 */
+        choutaoNoRespond?: boolean
+        /** 仇讨：此【杀】的使用者已因仇讨免去次数限制（防重复扣减） */
+        choutaoRefunded?: boolean
+        /** 枭噬（谋袁术）：此牌经由枭噬追加过额外目标 */
+        xiaoshiUsed?: boolean
+        /** 枭噬：使用此牌的角色下标（结算后检查是否造成过伤害） */
+        xiaoshiUserIdx?: number
+        /** 枭噬：本次使用已结算过“未造成伤害”的后续 */
+        xiaoshiSettled?: boolean
+        /** 迷朦：此牌结算后神貂蝉已摸过牌 */
+        mimengDrawn?: boolean
+        /** 界袁绍乱击：此牌已处理过“少选一个目标”的确认 */
+        luanjiAsked?: boolean
+        /** 祈禳（诸葛果）：此普通锦囊本回合使用时可多选择一个目标 */
+        zhugeguoQirangExtraTarget?: boolean
+        /** 连战（星文丑）：此牌对目标造成伤害的次数 */
+        lianzhanDamageCount?: number
+        /** 连战：此牌被标记了连战额外结算 */
+        lianzhanExtraResolve?: boolean
+        /** 连战：此牌的使用者、唯一目标与结算去重标记 */
+        lianzhanOwnerIdx?: number
+        lianzhanTargetIdx?: number
+        lianzhanResolved?: boolean
+        lianzhanResolvePending?: boolean
+        lianzhanExtraDone?: boolean
+        /** 骁决 / 连战重铸牌：本回合只能使用或打出的牌 id */
+        xiaojueLockTurn?: number
+        /** 辞虑（朱佩兰）：此牌在这些目标处无效 */
+        cilvInvalidTargets?: number[]
+        /** 辞虑：此牌对这些目标造成的伤害被防止 */
+        cilvPreventTargets?: number[]
+        /** 辞虑：此牌结算后由这些角色获得 */
+        cilvObtainTargets?: number[]
+        /** 辞虑：已对这些目标询问过 */
+        cilvAskedTargets?: number[]
     }
 
     interface GeneralInstance {
@@ -269,5 +307,117 @@ declare module 'sgsoffline-shared' {
         xiahoujieLieMarks?: number
         /** 壮胆（夏侯杰）：裂胆失效直到夏侯杰下个回合结束 */
         xiahoujieLiedanDisabled?: boolean
+        // ── 乱斗池新批次（来莺儿 / SP董昭 / 界袁绍 / 神貂蝉 / 何进 / 阎柔 / 谋袁术）──
+        /** 来莺儿：沙标记数（可被化萍移交给其他角色） */
+        laiyingerSha?: number
+        /** 来莺儿：化萍是否已发动（限定技） */
+        laiyingerHuapingUsed?: boolean
+        /** 绡舞（来莺儿）：本阶段已发动过的阶段键 */
+        laiyingerXiaowuPhaseKey?: string
+        /** 先略（SP董昭）：记录的普通锦囊牌名 */
+        dongzhaoSpXianlveName?: string
+        /** 先略②：最近触发摸牌分配回合号（每回合限一次） */
+        dongzhaoSpXianlveTurn?: number
+        /** 造王（SP董昭）：是否已发动（限定技） */
+        dongzhaoSpZaowangUsed?: boolean
+        /** 造王：获得加成角色的下标（4v4 身份效果用） */
+        dongzhaoSpZaowangTarget?: number
+        /** 造王：己方忠臣标记（己方主公阵亡时与其交换身份牌） */
+        zaowangSuccessorFaction?: string
+        /** 造王：敌方忠臣标记（被此方主公或忠臣击杀时，此方立即获胜） */
+        zaowangRewardFaction?: string
+        /** 迷朦（神貂蝉授予）：可发动次数（绯祸/神魅/受伤累加） */
+        mimengCount?: number
+        /** 迷朦：本回合首次对神貂蝉造成伤害的回合号 */
+        mimengDamageTurn?: number
+        /** 神魅（神貂蝉）：本轮已发动的轮次 */
+        diaochanShenShenmeiRound?: number
+        /** 绯祸（神貂蝉）：最近一次发放迷朦的轮次 */
+        diaochanShenFeihuoRound?: number
+        /** 襄戌（阎柔）：限定技是否已发动 */
+        yanrouXiangxuUsed?: boolean
+        /** 矜名（谋袁术）：上一次记录的数值（回合结束摸牌数） */
+        jinmingRecord?: number
+        /** 矜名：本回合选择的选项序号 1-4 */
+        jinmingChosen?: number
+        /** 矜名：已移除的选项序号 */
+        jinmingRemoved?: number[]
+        /** 矜名：本回合计量 */
+        jinmingTurn?: number
+        jinmingHeal?: number
+        jinmingDiscard?: number
+        jinmingTypes?: string[]
+        /** 枭噬（谋袁术）：本阶段已发动过的阶段键 */
+        xiaoshiPhaseKey?: string
+        /** 矜名（谋袁术）：本回合造成的伤害值 */
+        jinmingTurnDamage?: number
+        /** 襄戌（阎柔）：本回合造成的伤害值 */
+        yanrouDamageTurn?: number
+        yanrouDamage?: number
+        /** 延祸（何进）：死亡时是否已触发过光环 */
+        hejinYanhuoTriggered?: boolean
+        // ── 乱斗池 2026-12-21 批次 ──
+        jiangweiSpYoufuTurn?: number
+        jiangweiSpYoufuCards?: string[]
+        jiangweiSpAnjiTurn?: number
+        heyanQingtanSelections?: Array<{ index: number; cardId: string }>
+        heyanQingtanParticipants?: number[]
+        heyanQingtanCardCategory?: string
+        wufuJuekaiPhaseKey?: string
+        wufuJuekaiLocked?: number[]
+        huangchengyanJiezhen?: Array<{ target: number; lostSkills: string[]; turn: number }>
+        huangchengyanZecaiJizhiUntilRound?: number
+        huangchengyanZecaiJizhiOwner?: number
+        yanfurenSpChanniTurn?: number
+        yanfurenSpChanniTarget?: number
+        yanfurenSpChanniX?: number
+        yanfurenSpChanniOwner?: number
+        pangdegongHeqiaTurn?: number
+        pangdegongHeqiaCount?: number
+        pangdegongHeqiaOwner?: number
+        pangdegongYinyiTurn?: number
+        zhangmanchengZhongjiTurn?: number
+        zhangmanchengZhongjiCount?: number
+        zhangmanchengLuechengEndTurn?: number
+        huzunAnjingTurn?: number
+        huzunAnjingCount?: number
+        weifengZhuguoTurn?: number
+        weifengZhuguoCount?: number
+        weifengHuozhongCardId?: string
+        weifengHuozhongTargets?: number[]
+        weifengHuozhongPos?: number
+        // ── 乱斗池 2026-12-21 第二批 ──
+        /** 祈禳（诸葛果）：本轮已因祈禳获得的锦囊无额外状态（牌上标记） */
+        zhugeguoQirangTurn?: number
+        /** 羽化（诸葛果）：结束阶段是否已询问 */
+        zhugeguoYuhuaTurn?: number
+        /** 连战（星文丑）：本回合是否已触发过？按牌标记即可 */
+        wenchouXingLianzhanTurn?: number
+        /** 威名（星文丑）/ 促狭（星颜良）：本轮受到过该角色伤害的来源下标（按角色记录） */
+        roundDamagedByIndices?: number[]
+        /** 骁决（星颜良）：本阶段已发动次数与阶段键 */
+        yanliangXingXiaojuePhaseKey?: string
+        yanliangXingXiaojueCount?: number
+        /** 骁决：因重铸获得、本回合只能使用或打出的牌 id */
+        xiaojueAllowedCardIds?: string[]
+        xiaojueRestrictTurn?: number
+        /** 辞虑（朱佩兰）：已移除的选项序号 1/2/3 */
+        zhupeilanCilvRemoved?: number[]
+        /** 辞虑：本轮/本回合已询问计数防重复（按牌 id 记录在牌上即可） */
+        /** 痛悼（朱佩兰）：限定技已发动 */
+        zhupeilanTongdaoUsed?: boolean
+        /** 残肆（笮融）：本回合因残肆造成的伤害后摸牌计数 */
+        zerongCansiTurn?: number
+        zerongCansiDrawPending?: number
+        /** 残肆：本轮/本回合残肆已发动 */
+        zerongCansiUsedTurn?: number
+        /** 佛宗（笮融）：置于武将牌上的“佛”牌 */
+        zerongFozongCards?: Card[]
+        zerongFozongPhaseKey?: string
+        /** 通绝（刘焉）：本回合不能成为刘焉使用牌目标的角色下标 */
+        liuyanTongjueLocked?: number[]
+        liuyanTongjueLockTurn?: number
+        liuyanTongjuePhaseKey?: string
+        liuyanTongjueCount?: number
     }
 }

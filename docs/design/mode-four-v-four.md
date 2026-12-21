@@ -39,13 +39,23 @@
 - 一方主公阵亡（`FOUR_LORD`）立即结束，另一方获胜。
 - 同势力手牌与身份对同阵营可见（`toClientView` 按 `g.faction === myFaction` 展开）。
 
+## 4v4 专属武将
+
+`four-draft.ts` 的 `FOUR_EXCLUSIVE_GENERAL_IDS` 登记仅在本模式选将池出现的武将；`getFourGeneralPool()` 在 4v4 基础池（默认乱斗池）之后追加专属武将。专属武将不进 `BRAWL_POOL_IDS`，也不会出现在其他模式的选将池。
+
+| 武将 | 专属技能与 4v4 规则 |
+| --- | --- |
+| SP 董昭（`dongzhao_sp`） | `先略`①只在己方主公回合开始时记录普通锦囊牌名；②其他角色使用同名牌结算后可摸两张并逐张分配给任意角色，然后重新记录。`造王`为限定技：令一名角色加 1 点体力上限、回复 1 点体力并摸三张；对己方忠臣发动后，己方主公阵亡时由该忠臣与主公交换身份（继位为主公）；对敌方忠臣发动后，该敌方忠臣被己方主公或己方忠臣击杀时己方立即获胜。 |
+
+造王继位与击杀获胜分别落在 `dying.ts` 的 4v4 死亡流程与 `game-state.ts checkGameOver()` 的 4v4 分支；相关状态字段为武将上的 `zaowangSuccessorFaction` / `zaowangRewardFaction` 与对局上的 `fourZaowangWinFaction`。
+
 ## 实现位置
 
 | 文件 | 职责 |
 | --- | --- |
 | `shared/src/types/{state,cards,protocol,general}.ts` | `GameMode.FOUR_VS_FOUR`、`SeatRole.FOUR_LORD`、`FourDraftState`、`ResponseType.FOUR_MULLIGAN` |
 | `client/src/modes/FourVFour/four-formations.ts` | 五种阵型、座位势力与主公抽签 |
-| `client/src/modes/FourVFour/four-draft.ts` | 禁选布阵序列、轮次归属、AI 禁选、候选池 |
+| `client/src/modes/FourVFour/four-draft.ts` | 禁选布阵序列、轮次归属、AI 禁选、候选池、4v4 专属将池 |
 | `client/src/modes/FourVFour/four-match.ts` | 建局、落座主公加成、发牌、置换询问入队 |
 | `client/src/modes/FourVFour/four-start.ts` | 双方置换完成后启动首回合 |
 | `client/src/modes/FourVFour/four-turn.ts` | 4v4 座位推进与轮次计数 |

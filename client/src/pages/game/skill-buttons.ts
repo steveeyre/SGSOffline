@@ -22,6 +22,15 @@ export interface SkillDef {
 
 // ── 各武将出牌阶段可主动发动的技能（顺序即按钮顺序；名称与描述统一取 generals.ts）──
 export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
+    laiyinger: ['laiyinger_xiaowu'],
+    heyan: ['heyan_qingtan'],
+    wufu: ['wufu_zhonge', 'wufu_juekai'],
+    huangchengyan: ['huangchengyan_jiezhen'],
+    yanfuren_sp: ['yanfuren_sp_channi'],
+    zhangmancheng: ['zhangmancheng_luecheng'],
+    weifeng: ['weifeng_huozhong'],
+    dongzhao_sp: ['dongzhao_sp_zaowang'],
+    yuanshao_jie: ['yuanshao_jie_luanji'],
     taishici_sp: ['taishici_sp_yinzhan'],
     dingfuren: ['dingfuren_fengyan'],
     chendeng_sp: ['chendeng_sp_yingshuo'],
@@ -51,7 +60,7 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     diaochan: ['diaochan_lijian'],
     zhouyu: ['zhouyu_fanjian'],
     liubei: ['liubei_rende'],
-    liubei_jie: ['liubei_rende', 'liubei_jie_jijiang'],
+    liubei_jie: ['liubei_rende'],
     guanyu: ['guanyu_wusheng', 'guanyu_zhongyi'],
     jiaxu: ['jiaxu_luanwu'],
     jiaxu_sp: ['jiaxu_luanwu'],
@@ -349,6 +358,50 @@ export function panelSkillDefsOf(general: GeneralClientView): SkillDef[] {
 
 /** 被授予但不进按钮栏的技能：飞扬、跋扈是地主的地主技，由引擎自动询问/结算 */
 export const HIDDEN_ACQUIRED_SKILLS = new Set(['doudizhu_feiyang', 'doudizhu_bahu'])
+
+const RENNENG_SKILL_IDS = ['sunquan_renneng', 'sunquan_jing_renneng', 'sunquan_sp_renneng']
+
+/**
+ * 任能（孙权 / 孙权-竞 / SP孙权 主公技）：
+ * 拥有该技能的吴势力主公的“其他吴势力角色”，在出牌阶段可以主动点按钮把装备区一张牌交给主公。
+ * 该技能定义在主公身上，因此按当前视角角色与场上主公动态补一个按钮。
+ */
+export function rennengSkillDefsFor(generals: GeneralClientView[], activeIndex: number): SkillDef[] {
+    const active = generals[activeIndex]
+    if (!active || !active.alive || active.kingdom !== 'wu') return []
+    const hasLord = generals.some((g, idx) => {
+        if (idx === activeIndex || !g.alive || g.kingdom !== 'wu') return false
+        const lost = new Set(g.lostSkills ?? [])
+        const ownIds = (getGeneralById(g.generalId)?.skills ?? []).map(s => s.id)
+        const ids = [...ownIds, ...(g.acquiredSkills ?? [])]
+        return ids.some(id => RENNENG_SKILL_IDS.includes(id) && !lost.has(id))
+    })
+    if (!hasLord) return []
+    const def = getSkillDefById('sunquan_renneng')
+    if (!def) return []
+    return [{ id: def.id, name: def.name, desc: def.description, type: def.type }]
+}
+
+/**
+ * 黄天（界张角主公技）：其他群势力角色出牌阶段限一次，可交给主公一张【闪】或【闪电】。
+ * 技能定义在主公身上，按当前视角是否为群势力且场上存在界张角主公动态补按钮。
+ */
+export function huangtianSkillDefsFor(generals: GeneralClientView[], activeIndex: number): SkillDef[] {
+    const active = generals[activeIndex]
+    if (!active || !active.alive || active.kingdom !== 'qun') return []
+    const hasLord = generals.some((g, idx) => {
+        if (idx === activeIndex || !g.alive) return false
+        const lost = new Set(g.lostSkills ?? [])
+        const ownIds = (getGeneralById(g.generalId)?.skills ?? []).map(s => s.id)
+        const ids = [...ownIds, ...(g.acquiredSkills ?? [])]
+        return ids.includes('zhangjiao_jie_huangtian') && !lost.has('zhangjiao_jie_huangtian')
+    })
+    if (!hasLord) return []
+    if (!(active.hand ?? []).some((c: any) => c.name === 'dodge' || c.name === 'lightning')) return []
+    const def = getSkillDefById('zhangjiao_jie_huangtian')
+    if (!def) return []
+    return [{ id: def.id, name: def.name, desc: def.description, type: def.type }]
+}
 
 
 /** 因其他武将（灵鹎焚心等）获得的主动技：只有主动技才占按钮，锁定/被动技由引擎在对应时机结算 */

@@ -44,7 +44,7 @@ import { initZhongyanZuSkills } from './zhongyan-zu-skills'
 import { initRuanyuSkills } from './ruanyu-skills'
 import { initXunshuZuSkills } from './xunshu-zu-skills'
 import { initChangxiSkills } from './changxi-skills'
-import { initYuanshaoSkills } from './yuanshao-skills'
+import { initYuanshaoSkills } from './yuanshao-sp-skills'
 import { initYujinSpSkills } from './yujin-sp-skills'
 import { initWukuangSkills } from './wukuang-skills'
 import { initZhongyaoSpSkills } from './zhongyao-sp-skills'
@@ -79,6 +79,7 @@ import { initBatch37Skills } from './zaozhi-skills'
 import { initLiaohuaSkills } from './liaohua-skills'
 import { initLechenZhanghuSkills } from './lechen-zhanghu-skills'
 import { initTaishiciSpSkills } from './taishici-sp-skills'
+import { initBrawlBatch1220Skills } from './laiyinger-skills'
 import { initBrawlHandSkills } from './brawl-hand-skills'
 
 
@@ -144,6 +145,7 @@ export type SkillPackageDeps =
     & Parameters<typeof initLiaohuaSkills>[0]
     & Parameters<typeof initLechenZhanghuSkills>[0]
     & Parameters<typeof initTaishiciSpSkills>[0]
+    & Parameters<typeof initBrawlBatch1220Skills>[0]
     & Parameters<typeof initBrawlHandSkills>[0]
 
 export function registerSkillPackages(deps: SkillPackageDeps): void {
@@ -214,6 +216,7 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initLiaohuaSkills(deps)
     initLechenZhanghuSkills(deps)
     initTaishiciSpSkills(deps)
+    initBrawlBatch1220Skills(deps)
 }
 
 

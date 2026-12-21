@@ -2866,7 +2866,7 @@ export function confirmCaseQinlangSpJinjin({
     }
     if ((owner.jinjinUses ?? 0) >= 2) return
     owner.jinjinUses = (owner.jinjinUses ?? 0) + 1
-    const limit = getHandLimit(owner)
+    const limit = getHandLimit(owner, state.generals)
     const x = Math.max(1, Number(ctx.qinlang_sp_jinjin_handLimitGap ?? Math.max(1, Math.abs(limit - owner.hp))))
     owner.handLimitDelta = (owner.handLimitDelta ?? 0) + (owner.hp - limit)
     const srcIdx = (ctx.qinlang_sp_jinjin_sourceIndex as number) ?? -1

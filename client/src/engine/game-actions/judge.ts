@@ -6,6 +6,7 @@
  * 用 initJudge 注入，保持 index → judge 单向（依赖方向守卫会检查）。
  */
 import { extraJudgeSuit, noteJudgeFinishedHooks } from './judge-extra-hooks'
+import { maybeHuangchengyanBaguaJudge } from './jiangwei-sp-skills'
 
 import { Card, CardSuit, GameState, GeneralInstance, ResponseType, type IntentRespond, type PendingResponse } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
@@ -140,6 +141,19 @@ export function resolveSkillJudge(
     noteJudgeFinishedHooks(state, judgingGeneral)
 
     switch (judgeType) {
+        case 'baonue': {
+            const baonueLord = state.generals[Number(extraContext.dongzhuo_baonue_lord_index ?? -1)]
+            if (baonueLord?.alive) {
+                if (judgeSuit === CardSuit.SPADE) {
+                    const healed = recoverHp(state, baonueLord, 1)
+                    addLog(state, `【${getGeneralName(baonueLord)}】【暴虐】判定为♠️，回复${healed}点体力`)
+                } else {
+                    addLog(state, `【${getGeneralName(baonueLord)}】【暴虐】判定不为♠️，不回复体力`)
+                }
+            }
+            checkTiandu(state, judgingGeneral, judgeCard)
+            break
+        }
         case 'weifu': {
             const weifuCostCategory = extraContext.weifuCostCategory as string
             judgingGeneral.weifuCategory = judgeCard.category
@@ -355,6 +369,7 @@ export function resolveSkillJudge(
                 addLog(state, `【${name}】【八卦阵】判定黑色，判定失败`)
                 // 玩家仍可继续出闪或放弃
             }
+            maybeHuangchengyanBaguaJudge(state, judgingGeneral, judgeCard)
             checkTiandu(state, judgingGeneral, judgeCard)
             break
         }

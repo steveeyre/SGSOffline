@@ -148,7 +148,7 @@ export function handleConfirmDecline(
         // 弃牌阶段里弃【杀】触发的屯田：玩家放弃判定也要把弃牌阶段收尾
         if (ctx.dengai_tuntian_discardPhase && state.pendingResponseQueue.length === 0) {
             const discarder = getActiveGeneral(state)
-            if (discarder && discarder.alive && discarder.hand.length <= getHandLimit(discarder)) {
+            if (discarder && discarder.alive && discarder.hand.length <= getHandLimit(discarder, state.generals)) {
                 finishDiscardPhaseTail(state)
             }
         } else if (state.turnPhase === TurnPhase.TURN_START) {

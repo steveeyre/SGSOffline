@@ -1421,7 +1421,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         // 先 shift 再报错会让兜底 decline 落到「当前没有待响应的事件」而被迫强制跳过。
             if (action === 'peach' && general.hp >= general.maxHp) return { error: '你已满血，不能使用【桃】' }
             if (action === 'wine' && !wineUsableThisTurn(state, general)) return { error: '本回合已饮过酒' }
-            const rendeSlash = action !== 'decline' && action !== 'peach' && action !== 'wine'
+            const rendeSlash = action !== 'decline' && action !== 'peach' && action !== 'wine' && action !== 'jiedao'
             const rendeCandidates = rendeSlash
                 ? state.generals
                     .map((g, idx) => ({ g, idx }))
@@ -1431,9 +1431,30 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                     .map(({ idx }) => idx)
                 : []
             if (rendeSlash && rendeCandidates.length === 0) return { error: '攻击范围内没有合法目标' }
+            const rendeJiedaoHolders = action === 'jiedao'
+                ? state.generals
+                    .map((g, idx) => ({ g, idx }))
+                    .filter(({ g, idx }) => g.alive && idx !== selfIdx && !!g.equip.weapon
+                        && state.generals.some(t => t.alive && t !== g))
+                    .map(({ idx }) => idx)
+                : []
+            if (action === 'jiedao' && rendeJiedaoHolders.length === 0) return { error: '没有装备武器的合法目标' }
             state.pendingResponseQueue.shift()
             if (action === 'decline') {
-                addLog(state, `【${name}】放弃以【仁德】视为使用基本牌`)
+                addLog(state, `【${name}】放弃以【仁德】视为使用基本牌或【借刀杀人】`)
+                return
+            }
+            if (action === 'jiedao') {
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.SKILL_CHOOSE_TARGET,
+                    targetGeneralIndex: selfIdx,
+                    context: {
+                        skillId: 'liubei_jie_rende_jiedao_first',
+                        skillName: '仁德',
+                        description: '选择装备区里有武器牌的角色（【借刀杀人】第一目标）',
+                        candidateIndices: rendeJiedaoHolders,
+                    },
+                })
                 return
             }
             if (action === 'peach') {

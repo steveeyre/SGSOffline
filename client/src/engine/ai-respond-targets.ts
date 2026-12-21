@@ -2550,7 +2550,37 @@ if (skillId === 'dongzhao_yingjia_target') {
     } else payload.action = 'decline'
     return
 }
-const enemies = candidates.filter((idx) => isEnemy(state, state.generals[idx], playerId))
+if (skillId === 'huangchengyan_zecai_target' || skillId === 'pangdegong_heqia_target') {
+        const allyCands = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        const allyPick = allyCands.filter(({ g }) => !isEnemy(state, g, playerId))
+            .sort((a, b) => (b.g.hand.length - a.g.hand.length) || (a.i - b.i))[0]
+            ?? allyCands.sort((a, b) => a.i - b.i)[0]
+        if (allyPick) {
+            payload.targetIndex = allyPick.i
+            payload.targetIndices = [allyPick.i]
+        } else payload.action = 'decline'
+        return
+    }
+    if (skillId === 'jiangwei_sp_youfu_first' || skillId === 'jiangwei_sp_youfu_second'
+        || skillId === 'wufu_zhonge_target' || skillId === 'huangchengyan_jiezhen_target'
+        || skillId === 'yanfuren_sp_channi_target' || skillId === 'yanfuren_sp_channi_duel_target'
+        || skillId === 'zhangmancheng_luecheng_target') {
+        const nwCands = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        if (skillId === 'jiangwei_sp_youfu_second') {
+            const firstIdx = Number((ctx as any).jiangwei_sp_youfu_actor ?? -1)
+            const filtered = nwCands.filter(({ i }) => i !== firstIdx)
+            const nwPick = filtered.filter(({ g }) => isEnemy(state, g, playerId))[0] ?? filtered[0]
+            if (nwPick) { payload.targetIndex = nwPick.i; payload.targetIndices = [nwPick.i] } else payload.action = 'decline'
+            return
+        }
+        const nwPick = nwCands.filter(({ g }) => isEnemy(state, g, playerId))[0] ?? nwCands[0]
+        if (nwPick) {
+            payload.targetIndex = nwPick.i
+            payload.targetIndices = [nwPick.i]
+        } else payload.action = 'decline'
+        return
+    }
+    const enemies = candidates.filter((idx) => isEnemy(state, state.generals[idx], playerId))
     const pick = (enemies.length > 0 ? enemies : candidates)[0]
     if (pick !== undefined) payload.targetIndex = pick
     else payload.action = 'decline'
@@ -2579,6 +2609,18 @@ const rawPool = candidates.length > 0
 // 表现就是技能白扔、再强制跳过（悲歌梅花「弃两张」踩过）。
 const pool = rawPool.filter((c, i) => rawPool.findIndex((o) => o.id === c.id) === i)
 const pickCount = (ctx.count as number) ?? 1
+// 乱击（界袁绍）：必须选两张花色相同的手牌，按花色分组后挑最便宜的一对
+if (skillId_pick === 'yuanshao_jie_luanji_pick') {
+    const ljBySuit = new Map<string, Card[]>()
+    for (const c of pool) {
+        if (!ljBySuit.has(c.suit)) ljBySuit.set(c.suit, [])
+        ljBySuit.get(c.suit)!.push(c)
+    }
+    const ljPair = [...ljBySuit.values()].filter((cs) => cs.length >= 2)
+        .map((cs) => cs.sort((a, b) => keepValue(a) - keepValue(b)).slice(0, 2))[0]
+    if (ljPair) payload.cardIds = ljPair.map((c) => c.id)
+    return
+}
 // 义绝（界关羽）：目标自己决定展示哪张。红色只是丢一张牌（关羽拿走、可能给他回血），
 // 黑色要付「非锁定技失效 + 本回合不能用打手牌 + 关羽♥杀伤害+1」，所以宁可交红色里最贵的一张。
 if (skillId_pick === 'guanyu_jie_yijue_show') {

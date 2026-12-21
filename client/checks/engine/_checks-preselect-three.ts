@@ -46,8 +46,8 @@ console.log('[天妒（谋郭嘉）]')
         { minCards: ctx?.minCards, maxCards: ctx?.maxCards, cand: ctx?.candidateCardIds })
     const r = handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['td-a', 'td-b'] } as never)
     check('天妒（阳）：确认时一并提交两张牌即结算（不再弹选牌询问）',
-        !r && !!queue(s).find((q) => q === 'skill_qice_pick/guojia_mou_tiandu')
-        && !queue(s).find((q) => q.startsWith('skill_pick_card')),
+        !r && !!queue(s).find((q: string) => q === 'skill_qice_pick/guojia_mou_tiandu')
+        && !queue(s).find((q: string) => q.startsWith('skill_pick_card')),
         queue(s))
     check('天妒（阳）：提交的两张手牌已弃置',
         me.hand.map((c) => c.id).join(',') === 'td-c'
@@ -94,7 +94,7 @@ console.log('[猝袭（神张辽）]')
     const r = handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['cx-eq'] } as never)
     check('猝袭：确认时一并提交代价牌即落到对方二选一（不再弹自己的选牌询问）',
         !r && queue(s)[0] === 'skill_activate_confirm/zhangliao_shen_cuxi_choice'
-        && !queue(s).find((q) => q.startsWith('skill_pick_card')),
+        && !queue(s).find((q: string) => q.startsWith('skill_pick_card')),
         queue(s))
     check('猝袭：提交的装备区牌已进弃牌堆',
         !me.equip[EquipSlot.WEAPON] && s.discard.some((c) => c.id === 'cx-eq'),

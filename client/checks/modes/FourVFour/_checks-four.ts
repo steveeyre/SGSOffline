@@ -14,10 +14,11 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { checkGameOver, toClientView } from '../../../src/engine/game-state'
-import { handleRespond, handleUseCard, negateWindowTimeout } from '../../../src/engine/game-actions'
+import { handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout } from '../../../src/engine/game-actions'
 import { drawTwoCount } from '../../../src/engine/game-actions/skill-core'
 import { handleDeath } from '../../../src/engine/game-actions/dying'
 import { killEndsGame } from '../../../src/engine/lethal'
+import { maybeBatch1220TurnStart } from '../../../src/engine/game-actions/laiyinger-skills'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../../src/engine/local-match'
 import { aiRespond } from '../../../src/engine/local-ai'
 import { resumeStalledTurn } from '../../../src/engine/turn-manager'
@@ -25,7 +26,7 @@ import { advanceFourTurn } from '../../../src/engine/turn-advance'
 import { bumpFourRound, nextFourSeat } from '../../../src/modes/FourVFour/four-turn'
 import { runSelfPlayLoop } from '../../../src/engine/selfplay-loop'
 import { loadPatchBank } from '../../../src/engine/ai-variant'
-import { getGeneralById } from '../../../src/engine/generals'
+import { BRAWL_POOL_IDS, getGeneralById } from '../../../src/engine/generals'
 import {
     FOUR_BAN_SEQUENCE,
     FOUR_DEPLOY_SEQUENCE,
@@ -61,28 +62,28 @@ function probeCard(
 const PROBE_IDS = ['guanyu', 'zhangfei', 'sunquan', 'huatuo', 'caocao', 'guojia', 'machao', 'xiahoudun']
 
 /** 固定无联动阵型、固定主公座位：暖方主公 2 号位，冷方主公 1 号位 */
-function makeFourState(seed = 4000, humanFaction: Faction = C) {
+function makeFourState(seed = 4000, humanFaction: Faction = C, deployIds: string[] = PROBE_IDS) {
     const st = createFourMatch(humanFaction, seed, false)
     const draft = st.fourDraft!
     draft.formationId = 'none'
     draft.seatFactions = [C, W, C, W, C, W, C, W]
     draft.lordSeats = [1, 0]
     draft.phase = 'deploy'
-    draft.deploy = [...PROBE_IDS]
-    draft.picks = PROBE_IDS.map((id, i) => ({ faction: draft.seatFactions[i], generalId: id }))
+    draft.deploy = [...deployIds]
+    draft.picks = deployIds.map((id, i) => ({ faction: draft.seatFactions[i], generalId: id }))
     draft.deployLog = draft.deploy.map((id, seat) => ({
         faction: draft.seatFactions[seat],
         seat,
         generalId: id!,
     }))
-    draft.candidates = [...PROBE_IDS]
+    draft.candidates = [...deployIds]
     st.phase = GamePhase.DEPLOY
     setupFourPlay(st)
     return st
 }
 
-function activeFourState(seed = 4000, humanFaction: Faction = C) {
-    const st = makeFourState(seed, humanFaction)
+function activeFourState(seed = 4000, humanFaction: Faction = C, deployIds: string[] = PROBE_IDS) {
+    const st = makeFourState(seed, humanFaction, deployIds)
     st.pendingResponseQueue = []
     st.fourSetupResume = false
     st.negateWindow = undefined
@@ -127,7 +128,7 @@ console.log('[4v4：候选池与随机主公]')
     const d = st.fourDraft!
     assert(d.candidates.length === 24 && new Set(d.candidates).size === 24, '翻开 24 个互不重复的候选武将')
     const poolIds = new Set(getFourGeneralPool().map((g) => g.id))
-    assert(d.candidates.every((id) => poolIds.has(id)), '候选武将来乱斗池')
+    assert(d.candidates.every((id) => poolIds.has(id)), '候选武将来自 4v4 将池（乱斗池 + 专属）')
     const f = getFourFormation(d.formationId)
     assert(d.seatFactions.join(',') === f.seatFactions.join(','), '座位阵营与阵型一致')
     assert(d.lordSeats.length === 2 && d.lordSeats[0] !== d.lordSeats[1], '双方主公座位不同')
@@ -575,6 +576,56 @@ console.log('[4v4：AI 草稿与完整 AI 对局]')
     assert(!result.winner || result.winner === C || result.winner === W, '4v4 全 AI 对局产生合法胜方')
     assert(st.log.filter((l) => /置换(\d+)张起始手牌|放弃置换起始手牌/.test(l.text)).length >= 2,
         '全 AI 对局完成 7/8 号位两次置换决策')
+}
+
+console.log('[4v4：SP董昭 4v4 专属（先略/造王）]')
+{
+    const ids = [...PROBE_IDS]
+    ids[2] = 'dongzhao_sp'
+    assert(!BRAWL_POOL_IDS.includes('dongzhao_sp'), 'SP董昭不在乱斗池')
+    assert(getFourGeneralPool().some((g) => g.id === 'dongzhao_sp'), 'SP董昭在 4v4 选将池')
+
+    // 冷方阵容：0 主公 / 1 忠臣（SP董昭）；暖方：1 主公 / 3 忠臣
+    const st = activeFourState(4901, C, ids)
+    const dz = st.generals[2]
+    st.pendingResponseQueue = []
+    maybeBatch1220TurnStart(st, dz)
+    assert(!st.pendingResponseQueue.some((p) => (p.context as any)?.skillId === 'dongzhao_sp_xianlve_record'),
+        '先略①：非己方主公回合不触发')
+    st.pendingResponseQueue = []
+    maybeBatch1220TurnStart(st, st.generals[0])
+    const xlAsk = st.pendingResponseQueue.find((p) => (p.context as any)?.skillId === 'dongzhao_sp_xianlve_record')
+    assert(!!xlAsk && xlAsk.targetGeneralIndex === 2, '先略①：己方主公回合开始时由己方 SP董昭记录牌名')
+    st.pendingResponseQueue = []
+    maybeBatch1220TurnStart(st, st.generals[1])
+    assert(!st.pendingResponseQueue.some((p) => (p.context as any)?.skillId === 'dongzhao_sp_xianlve_record'),
+        '先略①：敌方主公回合不触发')
+    st.pendingResponseQueue = []
+
+    // 造王己方忠臣：己方主公阵亡时交换身份牌（继位）
+    st.turnPhase = TurnPhase.ACTION
+    st.activeGeneralIndex = 2
+    const zwUse = handleUseSkill(st, dz.playerId, { skillId: 'dongzhao_sp_zaowang', targetIndices: [2] } as any)
+    assert(!zwUse || !('error' in zwUse), '造王可以发动')
+    assert(dz.zaowangSuccessorFaction === C, '造王：己方忠臣记录继位标记')
+    const coolLord = st.generals[0]
+    handleDeath(st, null, coolLord)
+    assert(dz.seatRole === SeatRole.FOUR_LORD && coolLord.seatRole !== SeatRole.FOUR_LORD,
+        '造王：己方主公阵亡后己方忠臣与其交换身份牌')
+    assert(!checkGameOver(st).over, '造王继位后冷方不因原主公阵亡判负')
+
+    // 造王敌方忠臣：被己方主公/忠臣击杀时己方获胜
+    const st2 = activeFourState(4902, C, ids)
+    const dz2 = st2.generals[2]
+    st2.turnPhase = TurnPhase.ACTION
+    st2.activeGeneralIndex = 2
+    const zwUse2 = handleUseSkill(st2, dz2.playerId, { skillId: 'dongzhao_sp_zaowang', targetIndices: [3] } as any)
+    assert(!zwUse2 || !('error' in zwUse2), '造王可以指定敌方忠臣')
+    assert(st2.generals[3].zaowangRewardFaction === C, '造王：敌方忠臣记录击杀获胜标记')
+    handleDeath(st2, st2.generals[0], st2.generals[3])
+    const go = checkGameOver(st2)
+    assert(go.over && go.winnerFaction === C && st2.fourZaowangWinFaction === C,
+        '造王：敌方忠臣被己方主公击杀时己方立即获胜')
 }
 
 finishChecks('4v4 检查')

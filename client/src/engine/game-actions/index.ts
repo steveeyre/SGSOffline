@@ -120,7 +120,7 @@ import { initCaorenSkills } from './caoren-skills'
 // 侧效应导入：阮瑀（兴作 / 妙弦）
 // 侧效应导入：兀突骨（燃殇/悍勇）、谋黄权（巧对/推诚）、族荀莳（清绝/萦香/蹈节）
 // 侧效应导入：孟获（蛮王/叛侵）、族钟琰（观骨/啸咏/保族）、张芝（笔心/洗墨/飞白）
-// 侧效应导入：袁绍（会盟/雄望）、公孙瓒（义从）、袁术（倾鼎）
+// 侧效应导入：SP袁绍（会盟/雄望）、公孙瓒（义从）、袁术（倾鼎）
 // 侧效应导入：吴匡（联诛）、势诸葛亮（空城/远虑）、向宠（维律/同裳）
 import { initLiufengSp } from './liufeng-sp-skills'
 import { initYanfurenSkills } from './yanfuren-skills'

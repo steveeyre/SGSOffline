@@ -900,6 +900,13 @@ export function dealDamage(
     const hpBeforeDamage = target.hp
     target.hp -= amount
     recordDamage(state, attacker, target, amount)
+    if (attacker) {
+        const attackerIdx = state.generals.indexOf(attacker)
+        if (attackerIdx >= 0) {
+            const damagedBy = target.roundDamagedByIndices ?? []
+            if (!damagedBy.includes(attackerIdx)) target.roundDamagedByIndices = [...damagedBy, attackerIdx]
+        }
+    }
     notifyHpChanged(state, target, hpBeforeDamage)
     // 扣血后效（潜龙 / 放逐 / 请君 / 隐锋 / 覆火）：各技能包登记，顺序由 damage-aftershock 的 order 固定
     runDamageAftershocks('afterHp', { state, attacker, target, amount, damageCardId, nature })
@@ -911,7 +918,10 @@ export function dealDamage(
     // 吴景【流兵②】与结算后效：先标记「此牌造成过伤害」，再把牌交给各技能包（覆阵 / 竭逐 / 烬灭）
     if (damageCardId) {
         const dmgCard = findCardAnywhere(state, damageCardId) ?? virtualCardRegistry.get(damageCardId)
-        if (dmgCard) dmgCard.didDamage = true
+        if (dmgCard) {
+            dmgCard.didDamage = true
+            dmgCard.lianzhanDamageCount = (dmgCard.lianzhanDamageCount ?? 0) + 1
+        }
         runDamageAftershocks('afterDamageCard', {
             state, attacker, target, amount, damageCardId, nature, card: dmgCard,
         })

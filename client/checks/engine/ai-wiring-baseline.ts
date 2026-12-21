@@ -100,7 +100,7 @@ export const PROBED_GENERALS: readonly string[] = [
     'xuyou_sp', 'yanfuren', 'yangfeng_mou', 'yanghu',
     'yanghuiyu', 'yangqiu', 'yangxiu_zu', 'yangyan',
     'yangyi', 'yangzhong_zu', 'yanliangwenchou_jie', 'yanyan_jie',
-    'yuanshao', 'yuanshu', 'yuejin_jie', 'yufan_jie',
+    'yuanshao_sp', 'yuanshu', 'yuejin_jie', 'yufan_jie',
     'yujin_jie', 'yujin_mou', 'zhangchunhua_jie', 'zhangfei_jie',
     'zhanghe_jie', 'zhanghe_shan', 'zhanghe_sp', 'zhanghe_xing',
     'zhanghua', 'zhanghuyuechen', 'zhangjiao_jie', 'zhangjiao_shan',
@@ -131,10 +131,14 @@ export const PROBED_GENERALS: readonly string[] = [
     'sunyi', 'caoyi', 'xuxin', 'caozhen_shi',
     'lvlingqi', 'taoqian', 'zhangxiu_mou', 'caosong', 'caoxian', 'guanning',
     'panghong', 'xiahoujie',
+    'laiyinger', 'yuanshao_jie', 'diaochan_shen', 'hejin', 'yanrou', 'yuanshu_mou',
+    'jiangwei_sp', 'heyan', 'wufu', 'huangchengyan', 'yanfuren_sp',
+    'pangdegong', 'zhangmancheng', 'huzun', 'weifeng',
+    'zhugeguo', 'wenchou_xing', 'yanliang_xing', 'zhupeilan', 'zerong',
 ]
 
 /** 池内主动技（type === active）总数：给老武将加一个主动技就会变，逼着重跑探针 */
-export const POOL_ACTIVE_SKILLS = 246
+export const POOL_ACTIVE_SKILLS = 255
 
 /**
  * 探针实测报出的「主动技零触发」技能 id（原样记录，分诊表不得多也不得少）。

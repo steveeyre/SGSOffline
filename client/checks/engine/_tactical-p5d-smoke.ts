@@ -28,7 +28,7 @@ runSelfPlayGame(1000, Faction.WARM, {
     },
 })
 if (!snapshot) throw new Error('未取到快照')
-const state = snapshot
+const state: GameState = snapshot
 const ownerEntry = Object.entries(state.players as Record<string, { faction: Faction }>)
     .find(([, p]) => p.faction === Faction.WARM)
 if (!ownerEntry) throw new Error('未找到 WARM 玩家')

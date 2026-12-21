@@ -428,7 +428,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         // 高体力（≥3）自保压力小，不为了多留牌吃桃（考题 2）。
         let eatForCards = false
         if (!eat && peach && active.hp <= 2) {
-            const excess = hand.length - getHandLimit(active)
+            const excess = hand.length - getHandLimit(active, state.generals)
             if (excess > 0) {
                 const saved = hand
                     .filter((c) => c !== peach)
@@ -457,7 +457,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
                 hp: active.hp,
                 maxHp: active.maxHp,
                 hand: hand.length,
-                handLimit: getHandLimit(active),
+                handLimit: getHandLimit(active, state.generals),
                 teamPeaches: team.peaches,
                 allyLowHp: !!worstAlly,
                 incoming: incomingSelf,
@@ -1234,21 +1234,6 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
             offer('skill:mingce', 54 + cardFit(receiver.g, gift) * 4 + (slashTarget ? 6 : 0), ['value'],
                 () => useSkill('chengong_mingce', targetIndices, [gift.id]),
                 undefined, skillAction('chengong_mingce', targetIndices, [gift.id]), false)
-        }
-    }
-    // 激将（界刘备）：主帅请边锋出一张【杀】，视为自己使用一张无距离限制的普通【杀】。
-    // 边锋手里有杀、目标在打击范围内（刘备无距离限制），残血/主帅目标优先
-    if (knowsSkill(active, 'liubei_jie_jijiang') && active.seatRole === SeatRole.COMMANDER
-        && !onceUsed('liubei_jie_jijiang') && canAttack) {
-        const jjFlankHasSlash = allies.some(({ g }) => g !== active && g.seatRole !== SeatRole.COMMANDER
-            && g.hand.some(c => isSlash(c)))
-        const jjTarget = jjFlankHasSlash
-            ? enemies.filter(({ g }) => g.alive && !blockedByKongcheng(g) && !zhichiImmuneNow(state, state.generals.indexOf(g)))
-                .sort((a, b) => a.g.hp - b.g.hp || b.g.hand.length - a.g.hand.length)[0]
-            : undefined
-        if (jjTarget) {
-            offer('skill:jijiang', 50 + terms(jjTarget.g, { defense: 0.4 }), ['burst'],
-                () => useSkill('liubei_jie_jijiang', [jjTarget.index]), skillAction('liubei_jie_jijiang', [jjTarget.index]))
         }
     }
     // 乱武：敌方普遍没牌且我方总血量占优才发动
@@ -2132,7 +2117,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     }
     // 移荣（族吴苋）：手牌偏离上限时调整
     if (knowsSkill(active, 'wuxian_zu_yirong') && (active.yirongUsesPhase ?? 0) < 2
-        && hand.length !== getHandLimit(active)) {
+        && hand.length !== getHandLimit(active, state.generals)) {
         offer('skill:yirong', 40, ['value'], () => useSkill('wuxian_zu_yirong', []), skillAction('wuxian_zu_yirong', []))
     }
     // 蛮王（孟获）：无次数限制，但每次置 X 张只换回前 X 项（第 2/4 项才摸牌，净手牌只会减少）。
@@ -2391,7 +2376,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         }
     }
     if (knowsSkill(active, 'cenhun_jishe') && active.hp > 1 && hand.length <= active.hp
-        && getHandLimit(active) > 0) {
+        && getHandLimit(active, state.generals) > 0) {
         offer('skill:jishe', 30, ['value'], () => useSkill('cenhun_jishe', []), skillAction('cenhun_jishe', []))
     }
     if (knowsSkill(active, 'xiahoushi_yanyu') && (active.yanyuRecast ?? 0) < 2
@@ -2728,7 +2713,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     if (knowsSkill(active, 'changxi_fance') && active.fancePhase !== currentPhaseKey(state)) {
         const zrWounded = alliesButSelf.filter(({ g }) => g.hp < g.maxHp).length
             + (active.hp < active.maxHp ? 1 : 0)
-        if (fanceQuoteScore(active, zrWounded, enemies.map(({ g }) => g), getHandLimit(active)) > 0) {
+        if (fanceQuoteScore(active, zrWounded, enemies.map(({ g }) => g), getHandLimit(active, state.generals)) > 0) {
             offer('skill:changxi_fance', 50, ['value'],
                 () => useSkill('changxi_fance'), skillAction('changxi_fance'))
         }

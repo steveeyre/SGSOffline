@@ -19,6 +19,7 @@ import { yujinBlocks } from './luxun-mou-skills'
 import { chainGeneral, checkMingzhe, dealDamage, drawForGeneral } from './damage'
 import { noteExpansionCardUsed } from './expansion-cards'
 import { maybeTriggerLeiji, performSkillJudge } from './judge'
+import { tryHujiaForDodge } from './zhugeguo-skills'
 
 /** 闪响应用到的 index.ts 私有函数 */
 export interface DodgeResponseDeps {
@@ -289,6 +290,14 @@ export function handleDodgeResponse(
                 addLog(state, `【${getGeneralName(targetGeneral)}】成功防御【杀】`)
                 handleDodgeSucceeded(state, targetGeneral, ctx)
             }
+        }
+        return
+    }
+
+    // ── 护驾（曹操 / 界曹操）：主公需要【闪】时，请魏势力其他角色代为打出【闪】
+    if (action === 'hujia') {
+        if (!tryHujiaForDodge(state, targetGeneral, ctx as unknown as Record<string, unknown>)) {
+            return { error: '没有可发动【护驾】的魏势力角色' }
         }
         return
     }

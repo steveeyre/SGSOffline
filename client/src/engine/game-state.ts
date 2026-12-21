@@ -11,6 +11,7 @@ import {
     TurnPhase,
     SkillDefinition,
     CardSuit,
+    CardCategory,
     Card,
     ResponseType,
     PendingResponse,
@@ -144,12 +145,6 @@ function activationInputsFor(state: GameState, pending: PendingResponse): Activa
     const otherIndices = others.map(({ i }) => i)
 
     switch (ctx.skillId) {
-        case 'liubei_jie_jijiang': {
-            // 激将：边锋先点一张能当【杀】用的牌，再点「发动」
-            const slashes = self.hand.filter(c => isSlashLikeCard(c)).map(c => c.id)
-            if (slashes.length === 0) return null
-            return { cardSelectOnActivate: true, minCards: 1, maxCards: 1, candidateCardIds: slashes }
-        }
         case 'cuiyan_yajun':
         case 'luxun_mou_yujin': {
             // 雅俊 / 诱进：开拼点前就点好对手与自己的拼点牌，确认后直接进拼点
@@ -905,6 +900,22 @@ export function getAttackRange(
         ? Math.max(1, jiaodiRange + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange)
         : Math.max(1, Math.max(weaponRange, shanduanRange)
             + huaiyuanRange + zhenqiaoRange + zuozhanRange - langanPenalty + baojingRange + qinguoRange + huojunRange + ningzhunRange)
+    // 诏缚（界孙休主公技·锁定技）：拥有者距离为1的角色视为在其他吴势力角色的攻击范围内
+    const zhaofuOwner = allGenerals.find(g => g.alive && g !== attacker && generalHasSkill(g, 'sunxiu_jie_zhaofu'))
+    if (zhaofuOwner && ((attacker as any).kingdomOverride ?? getGeneralById(attacker.generalId)?.kingdom ?? 'qun') === 'wu') {
+        const zhaofuNear = getSeatDistance(zhaofuOwner, target, allGenerals) === 1
+        if (zhaofuNear) {
+            const zhaofuRange = Math.max(baseRange, effectiveDist)
+            modifiers.push({ label: '诏缚', value: zhaofuRange - baseRange })
+            return {
+                inRange: true,
+                distance: effectiveDist,
+                baseDistance: baseDist,
+                range: zhaofuRange,
+                modifiers,
+            }
+        }
+    }
     return {
         inRange: effectiveDist <= baseRange,
         distance: effectiveDist,
@@ -924,12 +935,17 @@ export const hasSkillOnGeneral = generalHasSkill
  * 手牌上限
  * 默认等于当前体力值；界周瑜【英姿】改为等于体力上限
  */
-export function getHandLimit(general: GeneralInstance): number {
+export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInstance[]): number {
     // 怀兵（SP刘封）：本回合弃牌阶段的手牌上限「改为」红色牌数量
     if (general.huaibingCount !== undefined) return Math.max(0, general.huaibingCount)
     // 亢锐（SP张翼）：本回合造成伤害后手牌上限为0
     if (general.kangruiHandLimitZero) return 0
     let delta = general.handLimitDelta ?? 0
+    // 血裔（界袁绍主公技·锁定技）：每有一个其他群势力角色，手牌上限+2
+    if (allGenerals && hasSkillOnGeneral(general, 'yuanshao_jie_xueyi')) {
+        delta += 2 * allGenerals.filter(g => g.alive && g !== general
+            && (g.kingdomOverride ?? getGeneralById(g.generalId)?.kingdom ?? 'qun') === 'qun').length
+    }
     // 整兵（闪张辽）：重铸【杀】累计获得的手牌上限
     if (hasSkillOnGeneral(general, 'zhangliao_shan_zhengbing')) delta += general.zhengbinHandLimit ?? 0
     // 佐军（谋沮授）：被标记的牌不计入手牌上限
@@ -937,6 +953,10 @@ export function getHandLimit(general: GeneralInstance): number {
     // 黠慧①（董白）：黑色牌不计入手牌上限
     if (hasSkillOnGeneral(general, 'dongbai_xiahui')) {
         delta += general.hand.filter(c => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB).length
+    }
+    // 羽化①（诸葛果）：非基本牌不计入手牌上限
+    if (hasSkillOnGeneral(general, 'zhugeguo_yuhua')) {
+        delta += general.hand.filter(c => c.category !== CardCategory.BASIC).length
     }
     // 黠慧②（董白）：他人拿到的“黠慧”黑牌在体力值减少前连弃置都不允许，
     // 所以也不能计入弃牌阶段的超量要求 —— 否则会出现「必须弃、又不许弃」的死锁。
@@ -1075,8 +1095,11 @@ export function checkGameOver(
         return { over: false }
     }
 
-    // 4v4：任一方主公阵亡即结束，另一方获胜
+    // 4v4：任一方主公阵亡即结束，另一方获胜；造王击杀敌方忠臣可提前判胜
     if (state.mode === GameMode.FOUR_VS_FOUR) {
+        if (state.fourZaowangWinFaction) {
+            return { over: true, winnerFaction: state.fourZaowangWinFaction, reason: '造王：敌方忠臣被击杀' }
+        }
         const warmLord = state.generals.find((g) => g.faction === Faction.WARM && g.seatRole === SeatRole.FOUR_LORD)
         const coolLord = state.generals.find((g) => g.faction === Faction.COOL && g.seatRole === SeatRole.FOUR_LORD)
         if (!warmLord?.alive) {

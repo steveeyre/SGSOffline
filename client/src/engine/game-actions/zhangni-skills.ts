@@ -102,7 +102,7 @@ function drawCards(state: GameState, general: GeneralInstance, n: number): numbe
 
 /** 放弃技能时回到正常弃牌阶段：弃哪几张由玩家自己选 */
 function discardDownToLimit(state: GameState, general: GeneralInstance): void {
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     const excess = general.hand.length - limit
     if (excess <= 0) {
         deps.finishTurn(state)
@@ -120,7 +120,7 @@ function discardDownToLimit(state: GameState, general: GeneralInstance): void {
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'wangjun_chengliu_discard', ((state, general, pending, data) => {
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     const excess = Math.max(0, general.hand.length - limit)
     if (ids.length !== excess) return { error: `请选择${excess}张手牌` }
     if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择手牌' }
@@ -347,7 +347,7 @@ const runYingying: SkillHandler = (state, general) => {
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== indexOfGeneral(state, general)) {
         return { error: '只能在你的出牌阶段发动' }
     }
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     const hand = general.hand.length
     if (hand === limit) return { error: '手牌数已等于手牌上限' }
     const drawn = general.yingyingDraw ?? 0
@@ -366,7 +366,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${MALUN_YINGYING}_us
     const action = String(data.action ?? '')
     state.pendingResponseQueue.shift()
     if (!action.startsWith('yingying_')) return
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     if (action === 'yingying_down') {
         const excess = general.hand.length - limit
         askPickCard(state, general, `${MALUN_YINGYING}_down`, '营盈',
@@ -398,7 +398,7 @@ function askYingyingSlashTarget(state: GameState, general: GeneralInstance): voi
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MALUN_YINGYING}_down`, ((state, general, pending, data) => {
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     const excess = Math.max(0, general.hand.length - limit)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length !== excess) return { error: `请选择${excess}张手牌` }
@@ -502,7 +502,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WANGJUN_TALANG}_targe
 /** 弃牌阶段入口：乘流（返回 true 表示已接管弃牌阶段） */
 export function maybeWangjunChengliu(state: GameState, general: GeneralInstance): boolean {
     if (!hasSkill(general, WANGJUN_CHENGLIU)) return false
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     if (general.hand.length <= limit) return false
     const candidates = state.generals.filter((g) => g.alive && g !== general && g.hand.length < general.hand.length)
     if (candidates.length === 0) return false
@@ -533,7 +533,7 @@ function askChengliuNext(
     lostIndices: number[],
     rounds: number,
 ): void {
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     const candidates = state.generals
         .filter((g) => g.alive && g !== general && g.hand.length < general.hand.length)
         .sort((a, b) => a.hand.length - b.hand.length)

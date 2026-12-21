@@ -16,6 +16,8 @@ import { fourLordSeatOf, fourSeatsOf, fourSlotOfSeat, getFourFormation, randomFo
 
 export const FOUR_DEFAULT_POOL: GeneralPoolVersion = 'brawl'
 export const FOUR_CANDIDATE_COUNT = 24
+/** 4v4 模式专属武将：不进乱斗池，只在 4v4 选将池出现 */
+export const FOUR_EXCLUSIVE_GENERAL_IDS: readonly string[] = ['dongzhao_sp']
 
 function expandBlocks(blocks: number[], first: Faction): Faction[] {
     const result: Faction[] = []
@@ -35,7 +37,13 @@ export const FOUR_PICK_SEQUENCE: Faction[] = expandBlocks([1, 2, 2, 2, 2, 2, 2, 
 export const FOUR_DEPLOY_SEQUENCE: Faction[] = expandBlocks([1, 2, 2, 2, 1], Faction.WARM)
 
 export function getFourGeneralPool(version: GeneralPoolVersion = FOUR_DEFAULT_POOL): GeneralDefinition[] {
-    return getGeneralPool(version)
+    const base = getGeneralPool(version)
+    const ids = new Set(base.map((g) => g.id))
+    const exclusive = FOUR_EXCLUSIVE_GENERAL_IDS
+        .filter((id) => !ids.has(id))
+        .map((id) => getGeneralById(id))
+        .filter((g): g is GeneralDefinition => g !== undefined)
+    return [...base, ...exclusive]
 }
 
 export function createFourDraft(version: GeneralPoolVersion = FOUR_DEFAULT_POOL): FourDraftState {

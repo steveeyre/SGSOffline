@@ -121,7 +121,7 @@ const runFance: SkillHandler = (state, general, data) => {
     if (general.hp >= general.maxHp && half > 0) {
         options.push({ action: 'fance_peach', label: `将${half}张手牌当【桃园结义】使用` })
     }
-    if (general.hand.length === getHandLimit(general) && half > 0) {
+    if (general.hand.length === getHandLimit(general, state.generals) && half > 0) {
         options.push({ action: 'fance_chuyi', label: `将${half}张手牌当【出其不意】使用` })
     }
     if (options.length === 0) return { error: '当前没有满足条件的【反侧】用法' }

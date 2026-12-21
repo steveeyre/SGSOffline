@@ -157,6 +157,11 @@ export function generalHasSkill(general: SkillHolder, skillId: string): boolean 
     if (general.generalId === 'liuqi_sp' || (general.acquiredSkills ?? []).includes('liuqi_sp_tunjiang')) {
         if (tunjiangGrants(general, getGeneralById(general.generalId), skillId)) return true
     }
+    // 绯祸（神貂蝉）：角色“迷朦”可用次数大于2时，其所有非锁定技失效
+    const mimengHolder = general as { mimengCount?: number; acquiredSkills?: string[] }
+    if ((mimengHolder.mimengCount ?? 0) > 2
+        && (mimengHolder.acquiredSkills ?? []).includes('diaochan_shen_mimeng')
+        && isNonLockedSkill(general, skillId)) return false
     const entry = skillCheckEntry(general)
     const hit = entry.results.get(skillId)
     if (hit !== undefined) return hit

@@ -140,9 +140,9 @@ console.log('[可选：触发型询问点不发动后的副作用检查]')
         st.pendingResponseQueue = [ask]
         handleRespond(st, HUMAN_PLAYER_ID, { action: 'draw' } as any)
         check('进趋（界）：选择摸牌分支 → 伤害牌留在弃牌堆、摸等同张数',
-            wj.hand.length === 1 && st.discard.some(c => c.id === 'op5-jq-dm')
+            wj.hand.length === 1 && st.discard.some((c: any) => c.id === 'op5-jq-dm')
             && !findPending(st, 'wangji_jie_jinqu_target'),
-            `hand=${wj.hand.length} | discard=${st.discard.map(c => c.id).join(',')} | queue ${queue(st).join('|')}`)
+            `hand=${wj.hand.length} | discard=${st.discard.map((c: any) => c.id).join(',')} | queue ${queue(st).join('|')}`)
     }
 }
 

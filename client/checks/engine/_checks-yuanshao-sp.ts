@@ -1,8 +1,8 @@
 /**
- * 技能实现：袁绍 / 公孙瓒 / 袁术。
+ * 技能实现：SP袁绍 / 公孙瓒 / 袁术。
  *
  * 断言目标：每条技能至少一条「修复前会失败」的行为断言，而不是只查文本。
- * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-yuanshao.ts
+ * 运行：node scripts/run-engine-checks.mjs checks/engine/_checks-yuanshao-sp.ts
  */
 import { BasicCardName, CardCategory, CardSuit, ResponseType, TrickCardName, TrickType, TurnPhase } from 'sgsoffline-shared'
 import { card, check, buildMatch as build, finishChecks } from '../harness'
@@ -11,15 +11,15 @@ import { dealDamage, dispatchCardUse, handleRespond } from '../../src/engine/gam
 import { drawForGeneral } from '../../src/engine/game-actions/damage'
 import { recoverHp, slashQuota, virtualCardRegistry } from '../../src/engine/game-actions/base'
 import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
-import { HUIMENG, QINGDING, XIONGWANG, YICONG } from '../../src/engine/game-actions/yuanshao-skills'
+import { HUIMENG, QINGDING, XIONGWANG, YICONG } from '../../src/engine/game-actions/yuanshao-sp-skills'
 
-console.log('[袁绍 / 公孙瓒 / 袁术]')
+console.log('[SP袁绍 / 公孙瓒 / 袁术]')
 
 {
-    const ys = getGeneralById('yuanshao')
-    check('袁绍登记为 4 血群势力男性', !!ys && ys.maxHp === 4 && ys.kingdom === 'qun' && ys.gender === 'male',
+    const ys = getGeneralById('yuanshao_sp')
+    check('SP袁绍登记为 4 血群势力男性', !!ys && ys.maxHp === 4 && ys.kingdom === 'qun' && ys.gender === 'male',
         ys && `${ys.maxHp}/${ys.kingdom}/${ys.gender}`)
-    check('袁绍原生技能为会盟/雄望',
+    check('SP袁绍原生技能为会盟/雄望',
         !!ys && [HUIMENG, XIONGWANG].every(id => ys.skills.some(s => s.id === id)),
         ys?.skills.map(s => s.id))
     const gsz = getGeneralById('gongsunzan')
@@ -31,12 +31,12 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
         ysh && `${ysh.maxHp}/${ysh.kingdom}/${ysh.gender}`)
     check('袁术原生技能为倾鼎', !!ysh && ysh.skills.some(s => s.id === QINGDING), ysh?.skills.map(s => s.id))
     check('三名武将都在乱斗池',
-        ['yuanshao', 'gongsunzan', 'yuanshu'].every(id => BRAWL_POOL_IDS.includes(id)))
+        ['yuanshao_sp', 'gongsunzan', 'yuanshu'].every(id => BRAWL_POOL_IDS.includes(id)))
 }
 
 {
     // ── 雄望：使用基本牌与摸两张牌的次数相同 ⇒ 【杀】无次数限制 ──
-    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao', 'huatuo', 'sunquan'], 3401)
+    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao_sp', 'huatuo', 'sunquan'], 3401)
     const ys = s.generals[0]
     check('雄望：0 == 0 时即放开【杀】次数', slashQuota(s, ys) >= 99, slashQuota(s, ys))
     ys.xiongwangBasic = 1
@@ -47,7 +47,7 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
 
 {
     // ── 雄望：锦囊视为【无中生有】 ──
-    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao', 'huatuo', 'sunquan'], 3402)
+    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao_sp', 'huatuo', 'sunquan'], 3402)
     s.pendingResponseQueue = []
     const ys = s.generals[0]
     s.deck = [
@@ -70,10 +70,10 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
 }
 
 {
-    // ── 会盟：成为唯一目标时接管用牌，袁绍不发动 → 原目标继续 ──
-    // AI 席 0–2：袁绍 / 华佗 / 孙权；人类席 3–5：曹操 / 郭嘉 / 甄姬
-    // 华佗（1）与袁绍（0）相邻，可以在攻击范围内出【杀】
-    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao', 'huatuo', 'sunquan'], 3403)
+    // ── 会盟：成为唯一目标时接管用牌，SP袁绍不发动 → 原目标继续 ──
+    // AI 席 0–2：SP袁绍 / 华佗 / 孙权；人类席 3–5：曹操 / 郭嘉 / 甄姬
+    // 华佗（1）与SP袁绍（0）相邻，可以在攻击范围内出【杀】
+    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao_sp', 'huatuo', 'sunquan'], 3403)
     s.pendingResponseQueue = []
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 1
@@ -95,7 +95,7 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
 
 {
     // ── 会盟：使用者是电脑也走同一询问，不再由引擎代选 ──
-    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao', 'huatuo', 'sunquan'], 3404)
+    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao_sp', 'huatuo', 'sunquan'], 3404)
     s.pendingResponseQueue = []
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 1
@@ -107,12 +107,12 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
     dispatchCardUse(s, user, slash, 0, [ys])
     handleRespond(s, ys.playerId, { action: 'activate' } as any)
     const selfPick = s.pendingResponseQueue[0]
-    check('会盟：袁绍确认后询问明置哪张牌',
+    check('会盟：SP袁绍确认后询问明置哪张牌',
         (selfPick?.context as any)?.skillId === HUIMENG
         && ((selfPick?.context as any)?.candidateCardIds ?? []).includes('hm2-s1'),
         (selfPick?.context as any)?.candidateCardIds)
     handleRespond(s, ys.playerId, { cardId: 'hm2-s1' } as any)
-    check('会盟：袁绍的牌进入明置', (ys.revealedCardIds ?? []).includes('hm2-s1'), ys.revealedCardIds)
+    check('会盟：SP袁绍的牌进入明置', (ys.revealedCardIds ?? []).includes('hm2-s1'), ys.revealedCardIds)
     const userPick = s.pendingResponseQueue[0]
     check('会盟：电脑使用者也必须自己选明置牌（不是引擎代选）',
         (userPick?.context as any)?.skillId === `${HUIMENG}_user`
@@ -127,7 +127,7 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
 
 {
     // ── 会盟：人类使用者明置同花色 → 转移目标 ──
-    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao', 'huatuo', 'sunquan'], 3405)
+    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao_sp', 'huatuo', 'sunquan'], 3405)
     s.pendingResponseQueue = []
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 5
@@ -162,7 +162,7 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
 
 {
     // ── 会盟：重铸所有明置牌 ──
-    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao', 'huatuo', 'sunquan'], 3406)
+    const s = build(['caocao', 'guojia', 'zhenji'], ['yuanshao_sp', 'huatuo', 'sunquan'], 3406)
     s.pendingResponseQueue = []
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 5
@@ -289,7 +289,7 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
 
 {
     // ── 明置：牌离手后不再算明置 ──
-    const s = build(['yuanshao', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3411)
+    const s = build(['yuanshao_sp', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3411)
     s.pendingResponseQueue = []
     const ys = s.generals[3]
     const c1 = card('rv-1', BasicCardName.PEACH, CardSuit.HEART, 4)
@@ -302,7 +302,7 @@ console.log('[袁绍 / 公孙瓒 / 袁术]')
         ys.revealedCardIds)
 }
 
-finishChecks('袁绍 / 公孙瓒 / 袁术检查')
+finishChecks('SP袁绍 / 公孙瓒 / 袁术检查')
 
 
 

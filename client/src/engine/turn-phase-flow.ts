@@ -39,6 +39,7 @@ import { duduanAtBoundary, duduanContinue } from './turn-duduan'
 import { kingdomCount } from './game-actions/base'
 import { yuxiDrawBonus } from './game-actions/treasures'
 import { maybeTansheng } from './game-actions/yujin-sp-skills'
+import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
 
 export interface TurnPhaseFlowDeps {
     finishTurn: typeof import('./turn-finish').finishTurn
@@ -448,13 +449,16 @@ export function finishDrawPhaseTail(
         beginActionPhase(state, general)
     } else if (general.duduanPlan) {
         // 出牌阶段已被判定效果（乐不思蜀）跳过，继续按计划走剩下的阶段
+        notifyLordJucaiOnSkip(state, general, 'phase')
         duduanContinue(state, general)
     } else {
+        // 举才（界曹丕）：跳过出牌阶段
+        notifyLordJucaiOnSkip(state, general, 'phase')
         // 贵相（族吴苋）：出牌阶段被跳过也要按位判定弃牌阶段是否被改写
         if (maybeGuixiang(state, general, 'discard')) return
         if (maybeSkipDiscardPhase(state, general)) return
         enterDiscardPhase(state, general)
-        if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general)) {
+        if (state.pendingResponseQueue.length === 0 && general.hand.length <= getHandLimit(general, state.generals)) {
             finishTurn(state)
         }
     }
@@ -526,6 +530,8 @@ export function drawForTurn(state: GameState, general: GeneralInstance, count: n
 }
 
 export function notifyDrawPhaseSkipped(state: GameState, general: GeneralInstance): void {
+    // 举才（界曹丕）：跳过摸牌阶段
+    notifyLordJucaiOnSkip(state, general, 'phase')
     for (const owner of state.generals) {
         if (!owner.alive || owner === general) continue
         if (!hasSkillById(owner, 'xuhuang_jiezi')) continue

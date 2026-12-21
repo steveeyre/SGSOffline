@@ -21737,3 +21737,265 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=panghong,xiahoujie --games=3：2 将 0 失败（评骘×95、刚简×10、裂胆×23、壮胆×21；高置信主动技零触发 0/2，低置信零触发 0/2）。
 - npx tsc --noEmit：改动相关文件无新增类型错误（既有无关错误不在本批改动内）。
 - 未提交 GitHub。
+
+### 2026-12-20 F-657 基建：袁绍改名 SP袁绍，武将 id / 技能 id / 原画资源同步迁移
+
+#### 文本依据
+
+- 作者要求：袁绍改名「SP袁绍」，武将 id 同步修改。
+- 按仓库 SP 武将约定（`<名>_sp` + 技能 id `<武将id>_<技能>`），武将 id `yuanshao` → `yuanshao_sp`，技能 id `yuanshao_huimeng` / `yuanshao_xiongwang` → `yuanshao_sp_huimeng` / `yuanshao_sp_xiongwang`；技能文本与实现口径均未改动。
+
+#### 修复前现象
+
+- 乱斗池武将定义为 `id: 'yuanshao', name: '袁绍'`，技能 id 为 `yuanshao_huimeng` / `yuanshao_xiongwang`，与 SP 武将命名约定不一致；标签表、原画映射、流派 / 定位 / AI 评分、激活预选、条款表、断言基线与检查文件也都挂在旧 id 上。
+
+#### 改动位置
+
+- client/src/engine/generals.ts：武将改 `id: 'yuanshao_sp', name: 'SP袁绍'`，两个技能 id 改 `yuanshao_sp_huimeng` / `yuanshao_sp_xiongwang`，`BRAWL_POOL_IDS` 同步替换。
+- client/src/engine/game-actions/yuanshao-skills.ts → `yuanshao-sp-skills.ts`：常量 `HUIMENG` / `XIONGWANG` 改新 id，注释改 SP袁绍；`skill-packages.ts`、`skill-packs-load.ts`、`index.ts` 同步。
+- client/src/engine/base.ts（`slashQuota` 的技能 id）、activation-preselect.ts（`yuanshao_sp_huimeng` / `yuanshao_sp_huimeng_choice`）、local-ai.ts、general-meta.ts、general-archetypes.ts（含流派指纹同步）、general-tags.ts（`yuanshao_sp` 行 + 标签表新哈希）、client/src/data/generalImages.ts、shared/src/types/general.ts 注释：全部改新 id / 新名。
+- client/public/generals/yuanshao.webp → `yuanshao_sp.webp`；docs/武将标签/generals-tags.xlsx「武将标签」第 396 行武将名「袁绍」→「SP袁绍」（备份在 client/.batch/generals-tags.before-sp-yuanshao.xlsx）。
+- client/checks/engine/_checks-yuanshao.ts → `_checks-yuanshao-sp.ts`（manifests 同步），断言夹具与标签改新 id / SP袁绍；ai-wiring-baseline.ts、checks-manifest.json、checks/data/skill-spec.tsv、skill-text-baseline.json、skill-assert-baseline.json、skill-smoke-baseline.json、skill-coverage-report.md、skill-smoke-report.md 同步；docs/design/arch-trigger-model.md 锚点表路径改 `game-actions/yuanshao-sp-skills.ts`。
+
+#### 验证
+
+- node scripts/run-engine-checks.mjs checks/engine/_checks-yuanshao-sp.ts：全部通过（SP袁绍 / 公孙瓒 / 袁术）。
+- node scripts/run-checks.mjs yuanshao：通过；_skill-text-lock-check、_skill-spec-check、_skill-assert-coverage-check、_variant-check、_legal-check、_wiring-gate-check、_checks-brawl-defs、_legal-check、import-guard、_archetypes-check：全部通过（流派指纹已更新为 4e3e3283）。
+- _images-check 原画部分：SP袁绍映射与文件对齐（其余失败为并行批次遗留的 caifuren 等未登记 png/jpg）；_position-check 的「标签表哈希 = 源 xlsx 当前哈希」通过（其余 2 条失败为并行批次新增武将尚无标签，与本条无关）。
+- _skill-id-check / _skill-smoke-check 的失败项均为并行批次新增技能（xuxin_yuxian_trigger、chenshi_qingbei 等），与 SP袁绍无关；npx tsc -b 改动相关文件无报错。
+- `npm run tags:gen` 被既有并行数据漂移挡住（xlsx 为「荀粲」而 generals.ts 为「族荀粲」），general-tags.ts 已按新 xlsx 哈希与 `yuanshao_sp` 行手工同步。
+- 未提交 GitHub。
+### 2026-12-20 F-658 乱斗池新增来莺儿、SP董昭、界袁绍、神貂蝉、何进、阎柔、谋袁术，落地技能、断言与 AI 接线
+
+#### 文本依据
+
+- 作者提供 7 名武将技能原文：来莺儿（3 体力，绡舞/化萍/☆沙舞）、SP董昭（3 体力，先略/造王）、界袁绍（4 体力，乱击）、神貂蝉（3 体力，绯祸/神魅/迷朦）、何进（4 体力，诏兵/诛宦/延祸）、阎柔（4 体力，仇讨/襄戌）、谋袁术（4 体力，矜名/枭噬/伪帝）。
+- 自对弈无身份系统，按文件头注释做简化：造王只加体力上限/回血/摸牌；伪帝为空锁定技；迷朦目标以神貂蝉以外存活角色近似；绡舞依次选择由操作者逐个代选；先略①按董昭自己的回合开始触发。
+
+#### 修复前现象
+
+- 乱斗池缺少以上 7 将定义、流派登记、将池成员、技能实现与检查覆盖；条款表、技能文本基线、UI 主动技按钮与选牌上限均未登记本批 17 个技能。
+- 探针初跑发现绡舞、乱击零触发（AI 未报价与未处理选方向/选牌），池内主动技数 246 少于新池 248。
+
+#### 改动位置
+
+- client/src/engine/generals.ts、general-archetypes.ts：新增 7 将定义并加入 `BRAWL_POOL_IDS`；流派与指纹同步（辅助/菜刀/直伤/控制计数与表条数）。
+- client/src/engine/transient-marks.ts、pending-context.ts、shared/src/types/state.ts：新增本批回合/技能标记、牌上标记与 `hejinYanhuoAura`。
+- client/src/engine/game-actions/brawl-batch1220-skills.ts（新建）：实现 17 个技能与阶段钩子；skill-packs-load.ts、skill-packages.ts 接入。
+- turn-start-phase.ts、turn-end-phase.ts、turn-action-phase.ts、skill-state.ts：接入绯祸/先略/矜名/诛宦/襄戌等阶段钩子与迷朦非锁定技失效判定。
+- pages/game/skill-buttons.ts、selectors.ts：主动技按钮与选牌上限登记。
+- local-ai-play-candidates.ts、ai-respond/skill-activate-confirm.ts、ai-respond-targets.ts：补齐绡舞、乱击 AI 报价与询问响应/同花色选牌。
+- checks/engine/_variant-check.ts、_archetypes-check.ts、_checks-brawl-state.ts、ai-wiring-baseline.ts；checks/data/skill-spec.tsv、skill-text-baseline.json：登记 17 个技能条款与断言，探针名单加入 7 将，池内主动技 246→248。
+
+#### 验证
+
+- npm run check -- brawl：7 项全部通过（含本批新增断言；含造王出牌阶段询问目标）。
+- node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts、_skill-text-lock-check.ts、_skill-assert-coverage-check.ts：全部通过。
+- node scripts/run-checks.mjs wiring-gate：全部通过；checks/engine/_archetypes-check.ts 通过。
+- 探针：node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=laiyinger,dongzhao_sp,yuanshao_jie,diaochan_shen,hejin,yanrou,yuanshu_mou --games=3 --fast：7 将 0 失败，高置信主动技零触发 0/7（绡舞×11、乱击×5、先略×32、绯祸×19、诏兵×8、诛宦×5、襄戌×3、矜名×18、迷朦×4）。
+- 本批断言文件无新增类型错误（既有 642-694、1357、1605 行并行问题不在本批范围）。
+- 后续 5 张原画 png/jpg 与 2 张缺失原画尚未转 webp/登记映射；未提交 GitHub。
+
+### 2026-12-20 F-659 【先略】【造王】【绡舞】【沙舞】及本批技能调整：SP董昭移入 4v4 专属、绡舞逐人自选、摸牌入手缺陷修正
+
+#### 文本依据
+
+- 作者补充：SP 董昭为 4v4 模式专属，4v4 实现见仓库已有 `client/src/modes/FourVFour/`；来莺儿【绡舞】应由角色自己选择；【先略】②为摸两张后将其中任意张分配给任意角色并重新记录牌名。
+- 4v4 身份口径：每方 1 主公 + 3 忠臣；己方主公阵亡判负。造王对己方忠臣发动后主公阵亡时继位；对敌方忠臣发动后其被己方主公/忠臣击杀时己方获胜。
+
+#### 修复前现象
+
+- `dongzhao_sp` 被放进乱斗池，4v4 专属将池没有专属入口；先略①按本人回合开始触发、但造王在非 4v4 也能发动，且没有 4v4 继位/击杀获胜效果。
+- 绡舞询问语义不清：实现为逐人 pushAsk，但断言按“由操作者代选”验证；AI 没有绡舞自身响应分支。
+- 本批技能内多处 `drawForGeneral` 返回值未加入手牌（只从牌堆取牌），导致摸牌类效果刷新手牌为空，先略②与造王摸三、矜名等实际收益不正确；先略②也未落逐张分配断言。
+- 技能包文件名 `brawl-batch1220-skills.ts` 带批次数字，触发技能地图命名门禁；4v4 设计文档未说明专属将池与 SP 董昭效果。
+
+#### 改动位置
+
+- `client/src/engine/generals.ts`：`BRAWL_POOL_IDS` 移除 `dongzhao_sp`。
+- `client/src/modes/FourVFour/four-draft.ts`：新增 `FOUR_EXCLUSIVE_GENERAL_IDS = ['dongzhao_sp']`，`getFourGeneralPool()` 在基础池后追加专属武将。
+- `client/src/engine/game-actions/laiyinger-skills.ts`（由 `brawl-batch1220-skills.ts` 重命名，同步 7 处引用）：新增 `drawToHand` 助手并替换本批全部摸牌调用；先略①仅 4v4 中己方主公（`SeatRole.FOUR_LORD`）的回合开始为同势力 SP 董昭记录；先略②结算后摸两张并逐张询问「交给一名角色/保留」，任意存活角色可为目标，处理完重新记录牌名；造王非 4v4 返回错误，4v4 对忠臣写入继位/击杀获胜归属；绡舞头注释明确逐人询问非代选。
+- `client/src/engine/transient-marks.ts`、`shared/src/types/state.ts`：新增 `zaowangSuccessorFaction` / `zaowangRewardFaction` / `GameState.fourZaowangWinFaction`。
+- `client/src/engine/game-actions/dying.ts`、`client/src/engine/game-state.ts`：4v4 主公阵亡时按造王标记交换 `seatRole` 继位；击杀造王标记的敌方忠臣时立即判胜；普通主公奖惩加 `!wasFourLord` 防误触发。
+- `client/src/engine/ai-respond/skill-activate-confirm.ts`、`local-ai-play-candidates.ts`、`ai-respond-targets.ts`：绡舞逐人自选（同阵营 `you`、敌方体力 >1 选 `self` 否则 `you`），乱击报价/同花色选牌。
+- `client/checks/engine/_checks-brawl-state.ts`：绡舞断言改为逐人待响应（下家 4 号位本人自选）；新增先略②逐张分配/保留/重新记录断言。
+- `client/checks/modes/FourVFour/_checks-four.ts`：新增 SP 董昭专属池、先略①阵营主公限制、造王继位与击杀获胜断言；文案改为“候选武将来自 4v4 将池（乱斗池 + 专属）”。
+- `client/checks/engine/ai-wiring-baseline.ts`：探针名单移除 `dongzhao_sp`；`POOL_ACTIVE_SKILLS = 248`（造王为 LIMITED 不计入主动技）。
+- `docs/design/mode-four-v-four.md`、`docs/design/arch-trigger-model.md`（`map:anchors` 刷新）：补充 4v4 专属将池与造王规则、更新技能文件路径。
+
+#### 验证
+
+- `node scripts/run-checks.mjs brawl`：全部 7 项通过（含先略②任意张分配、绡舞逐人自选、造王询问目标）。
+- `node scripts/run-checks.mjs four`：4v4 检查全部通过（含 SP 董昭专属、造王继位与击杀获胜）。
+- `node scripts/run-checks.mjs wiring-gate`、`skill-map`、`skill-packages`、`archetypes`、`variant`、`_checks-skill-text`：全部通过。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`、`checks/repo/_skill-assert-coverage-check.ts`：全部通过。
+- 探针：7 将 × 3 局（fast）0 失败，高置信主动技零触发 0/7。
+- `npx tsc -b`：本批改动文件（`laiyinger-skills.ts`、`four-draft.ts`、`dying.ts`、`game-state.ts`、`_checks-four.ts`）无报错；`_checks-brawl-state.ts` 仅剩既有并行行（642-694 隐式 any、1357、1605），非本批新增。
+- `_skill-id-check` 失败为并行批次 `xuxin_yuxian_trigger`，与本批无关；未提交 GitHub。
+
+### 2026-12-20 F-660 【迷朦】目标候选改为神貂蝉视角的合法目标
+
+#### 文本依据
+
+- 作者修正：【迷朦】改为由神貂蝉选择「其视角内等量名此牌的合法的目标」，目标是否合法应按角色神貂蝉判断，而不是列出神貂蝉以外的全部存活角色。
+
+#### 修复前现象
+
+- `laiyinger-skills.ts` 的【迷朦】拦截钩子把候选目标写死为 `state.generals.filter(g => g.alive && g !== owner)`，只看「神貂蝉以外的存活角色」，忽略神貂蝉与目标之间的距离/攻击范围、空城/帷幕/智迟等目标限制，以及顺手牵羊/兵粮寸断的距离限制。
+- 头部注释也把该行为记为近似实现，条款表【迷朦】仍挂在「锁定技定义存在」断言上。
+
+#### 改动位置
+
+- `client/src/engine/legal-actions.ts`：`cardUseInfoCore` 增加 `CardTargetQueryOpts`（跳过使用者用牌禁令与【杀】次数限制）；新增导出 `cardLegalTargets(state, active, card)`，按 `active` 的视角复用完整目标合法性判定（距离/范围、空城/帷幕/智迟、单体锦囊目标条件等）。
+- `client/src/engine/game-actions/laiyinger-skills.ts`：【迷朦】候选目标由全部其他存活角色改为 `cardLegalTargets(state, owner, card)`，候选数量不足目标数时不改换目标；更新头部口径注释。
+- `client/checks/engine/_checks-brawl-state.ts`：新增【迷朦】断言：孙权（4 号位）对神貂蝉（3 号位）使用【顺手牵羊】触发询问，确认后神貂蝉的候选目标只含其距离 1 内的 2、4 号位，不含 0、1、5 号位。
+- `client/checks/data/skill-spec.tsv`：【迷朦】条款断言锚点更新为 `迷朦：候选目标为神貂蝉视角的合法目标`。
+
+#### 验证
+
+- `node scripts/run-checks.mjs brawl`：全部 7 项通过（含新增【迷朦】候选目标断言）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`、`checks/repo/_skill-assert-coverage-check.ts`：全部通过。
+- `npx tsc -b`：`legal-actions.ts`、`laiyinger-skills.ts` 无报错；`_checks-brawl-state.ts` 仅剩既有并行行（642-694、1357、1605），非本次新增。
+- 未提交 GitHub。
+
+### 2026-12-21 F-661 基建：乱斗池新增 9 将（SP姜维 / 何晏 / 伍孚 / 黄承彦 / SP严夫人 / 庞德公 / 张曼成 / 胡遵 / 魏讽）与 19 个技能
+
+#### 文本依据
+
+- 作者提供 9 名乱斗池武将及 19 个技能的完整原文；要求在乱斗池落地技能实现、接入检查/条款表/台账，复用既有【掠城】字段与提示链路，不自动提交 GitHub。
+
+#### 修复前现象
+
+- 乱斗池缺少 SP姜维【幽复】【暗计】、何晏【崖柴】【清谈】、伍孚【忠锷】【绝忾】、黄承彦【解阵】【择才】【隐世】、SP严夫人【谗逆】【匿伏】、庞德公【和洽】【隐逸】、张曼成【掠城】【螽集】、胡遵【斩涛】【安境】、魏讽【惑众】【蛀国】共 19 个技能实现与武将定义。
+- 流派表、AI 接线基线、主动技按钮、条款表、技能文本基线与乱斗池断言均未登记这 9 名武将。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/jiangwei-sp-skills.ts`：新增 9 将 19 技能主实现（主动技/响应/相位/判定/伤害后效/用牌与牌堆增长钩子）；主文件按首将命名，避免 batch/数字。
+- `client/src/engine/game-actions/skill-packs-load.ts`：侧载新技能包。
+- `client/src/engine/generals.ts`：新增 9 将及 19 技能定义，追加到 `BRAWL_POOL_IDS`。
+- `client/src/engine/general-archetypes.ts`、`client/checks/engine/_archetypes-check.ts`：登记 9 将流派，更新分档人数、条数与主分类指纹。
+- `client/src/engine/turn-action-phase.ts`、`turn-end-phase.ts`、`turn-start-phase.ts`、`turn-manager.ts`、`game-actions/judge.ts`：挂载出牌阶段开始/结束、回合开始、轮结束与八卦阵判定钩子。
+- `client/src/engine/local-ai-play-candidates.ts`、`ai-respond/skill-activate-confirm.ts`、`ai-respond-targets.ts`：补充主动技报价、确认选项、目标与选牌响应分支。
+- `client/src/pages/game/skill-buttons.ts`：补充 6 个主动技按钮映射（清谈/忠锷·绝忾/解阵/谗逆/掠城/惑众）。
+- `client/checks/engine/ai-wiring-baseline.ts`：探针名单增加 9 将，池内主动技基线 248 → 254。
+- `client/checks/engine/_checks-brawl-state.ts`：新增 19 技能定义断言及清谈/忠锷/绝忾/解阵/幽复/谗逆/掠城/惑众/和洽最小触发断言；和洽转化基本牌覆盖【杀】/火【杀】/雷【杀】/【桃】/【酒】。
+- `client/checks/data/skill-spec.tsv`、`skill-text-baseline.json`：补 19 技能条款与文本基线。
+- `docs/design/arch-trigger-model.md`：运行 `npm run map:anchors` 刷新挂载点锚点表。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-brawl-state.ts`：全部通过（含本批新增断言）。
+- `node scripts/run-checks.mjs archetypes`、`wiring-gate`：通过。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-packages-check.ts`、`_skill-map-check.ts`、`_skill-spec-check.ts`、`_skill-text-lock-check.ts`、`checks/engine/_variant-check.ts`：通过。
+- `npx tsc --noEmit`：本批新增/改动文件无新增报错；`_checks-brawl-state.ts` 既有并行行与 `local-ai-play-candidates.ts:759` 的 yuanshao_jie `aoe` 报错为已有并行问题。
+- `_skill-id-check`、`_context-keys-check`、`_skill-smoke-check` 剩余失败均来自并行批次（xuxin/caozhen_shi/caoxian/等）；未提交 GitHub。
+
+### 2026-12-21 F-662 基建：乱斗池新增 5 将（诸葛果 / 星文丑 / 星颜良 / 朱佩兰 / 笮融）与 10 个技能，曹操/刘备系列补主公技、界刘备仁德改版、刘焉加通绝
+
+#### 文本依据
+
+- 作者提供的 5 名新武将原文（祈禳/羽化、连战/威名、骁决/促狭、辞虑/痛悼、残肆/佛宗），以及调整要求：曹操/界曹操【护驾】、刘备/界刘备【激将】、界刘备【仁德】新版（第二张仁德牌后可视为使用基本牌或【借刀杀人】）、刘焉【通绝】。
+- 同类先例：既有主公技字段 `commanderOnly`；装备入场/目标后/濒死/伤害前/用牌后钩子统一走技能包注册。
+
+#### 修复前现象
+
+- 乱斗池缺少诸葛果/星文丑/星颜良/朱佩兰/笮融的定义与 10 个技能实现。
+- 曹操/界曹操没有【护驾】（魏势力其他角色代出【闪】）；刘备没有【激将】；界刘备【激将】仍是旧版主帅技且【仁德】只列基本牌选项、无【借刀杀人】；刘焉没有【通绝】。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/zhugeguo-skills.ts`：新增 5 将 10 技能主实现、曹操/界曹操护驾与刘备/界刘备激将响应辅助、刘焉通绝主动技；并补充 `REGISTERED_SKILL_IDS`。
+- `client/src/engine/game-actions/equip-enter-hooks.ts`：新增装备牌进入装备区后的通用钩子（祈禳）；在 `card-play-tricks.ts` 的 `handleEquipCard` 调用。
+- `client/src/engine/game-state.ts`：`getHandLimit` 增加羽化①非基本牌不计入手牌上限。
+- `client/src/engine/game-actions/card-use.ts`、`skill-wiring.ts`：注入连战用牌前延后询问，并加入通绝目标封锁校验。
+- `client/src/engine/game-actions/card-play-tricks.ts`、`card-play.ts`：祈禳普通锦囊多目标复用了 `extra_target_use` 链路；辞虑①令此牌对目标无效；使用后清除祈禳多目标标记。
+- `client/src/engine/game-actions/damage.ts`：记录按牌累计伤害次数（连战）与本轮伤害来源（威名/促狭）。
+- `client/src/engine/game-actions/dodge-response.ts`、`duel-response.ts`：护驾（`hujia`）与激将（`jijiang`）响应分支。
+- `client/src/engine/game-actions/options.ts`、`respond-batch.ts`、`respond-target-pick.ts`：界刘备【仁德】第二张牌后的选项增加【借刀杀人】及两段目标选择。
+- `client/src/engine/turn-end-phase.ts`、`turn-action-phase.ts`、`turn-start-phase.ts`、`turn-manager.ts`：挂载羽化结束、佛宗出牌开始、残肆准备、轮次清理钩子。
+- `client/src/engine/transient-marks.ts`、`pending-context.ts`：补充乱斗池本批状态字段与以技能 id 开头的待响应上下文键。
+- `client/src/engine/generals.ts`：新增诸葛果/星文丑/星颜良/朱佩兰/笮融定义与 `BRAWL_POOL_IDS`；曹操/界曹操补【护驾】，刘备/界刘备补【激将】，界刘备【仁德】改新描述，刘焉补【通绝】。
+- `client/src/engine/general-archetypes.ts`、`client/checks/engine/_archetypes-check.ts`：登记 5 将流派，分档人数与条数 541→546，主分类指纹更新为 `31921d5b`。
+- `client/src/engine/local-ai-play-candidates.ts`、`client/checks/engine/ai-wiring-baseline.ts`：新增骁决/通绝报价，探针名单补 5 将，池内主动技 254→255。
+- `client/checks/data/skill-spec.tsv`、`client/checks/data/skill-text-baseline.json`：补/改条款与文本基线；`_variant-text-data.ts` 重生成；`docs/design/arch-trigger-model.md` 重跑 `npm run map:anchors`。
+- `client/checks/engine/_checks-brawl-state.ts`：新增 10 技能定义断言与骁决/通绝/连战/辞虑/佛宗/残肆/羽化最小触发断言；补充主公技定义断言。
+
+#### 验证
+
+- `node scripts/run-checks.mjs brawl`：全部 7 项通过（含新增定义与流程断言）。
+- `node scripts/run-engine-checks.mjs`：`_archetypes-check`、`_wiring-gate-check`、`_skill-packages-check`、`_skill-map-check`、`_skill-spec-check`、`_skill-text-lock-check`、`_variant-check`、`_skill-buttons-check`、`_skill-name-consistency-check`、`_skill-confirm-policy` 全部通过。
+- `_skill-id-check`、`_context-keys-check`、`_skill-smoke-check`、`_skill-optional-check`、`_skill-otherwise-check`、`_orphan-ask-check` 剩余失败均来自并行会话既有条目（xuxin/caozhen_shi/caoxian/caosong/panghong 等），本批新增键与 id 未新增失败。
+- `npx tsc --noEmit`：本批新增/改动文件无新增报错；`local-ai-play-candidates.ts` 既有 759 行 `aoe` 与其他并行文件报错保留。
+- 说明：祈禳获得牌堆锦囊/羽化观看排序目前采用确定性自动结算（按牌堆顺序检索/置顶）；连战额外结算按同牌效果再次执行近似；骁决的“只能使用或打出重铸牌”限制字段已记录，完整出牌限制留待后续补齐。
+- 未提交 GitHub。
+### 2026-12-21 F-663 基建：主公技补充（界曹丕【举才】、刘备/界刘备【激将】新版、孙权系列【任能】）
+
+#### 文本依据
+
+- 用户提供：曹丕增加【举才】「主公技，其他魏势力角色跳过阶段或回合时，可以令你摸一张牌。」；刘备、界刘备【激将】改为「主公技，回合结束时，若你本回合未使用过【杀】，你可以选择一名其他蜀势力角色，其可以使用一张【杀】。」；孙权、界孙权、SP孙权增加【任能】「主公技，其他吴势力角色的出牌阶段，其可以将装备区的一张牌交给你。」
+
+#### 修复前现象
+
+- 普通曹丕未实装，仅界曹丕存在，缺少【举才】；界孙权已删除，由孙权-竞（`sunquan_jing`）承接，缺少【任能】；刘备/界刘备旧【激将】仍是旧版主动/响应式实现；吴势力角色没有把装备交给主公的动态按钮与 AI 报价。
+
+#### 只读探针输出
+
+- `node scripts/run-checks.mjs brawl`：全部 7 项通过；`举才：确认后主公摸一张牌`、`激将：蜀势力角色使用【杀】后进入目标响应`、`任能：所选装备交给主公` 均 ok。
+- `_skill-spec-check`：通过（1364 条 / 739 技能）；`_skill-text-lock-check`、`_variant-check`、`_skill-map-check` 通过。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/lord-skills.ts`：新建举才/新版激将/任能主实现、响应与 `registerSkillUseCase`。
+- `client/src/engine/turn-end-phase.ts`、`turn-start-phase.ts`、`turn-phase-flow.ts`、`turn-manager.ts`、`turn-action-phase.ts`、`turn-discard-phase.ts`：接入举才跳过阶段/回合询问与激将回合结束询问。
+- `client/src/engine/game-actions/duel-response.ts`、`classic-extra-skills.ts`、`local-ai-play.ts`、`local-ai-play-candidates.ts`、`ai-respond/skill-activate-confirm.ts`、`game-state.ts`、`skill-buttons.ts`、`GamePage.tsx`：清理旧激将入口，补任能 AI 报价/动态按钮/activiInputs。
+- `client/src/engine/game-actions/skill-packs-load.ts`：加载 `lord-skills`。
+- `client/src/engine/generals.ts`、`pending-context.ts`、`checks/data/skill-spec.tsv`、`checks/data/skill-text-baseline.json`、`checks/engine/_variant-check.ts`、`checks/engine/_checks-brawl-state.ts`：定义、上下文键、条款、文本基线、变体登记与流程断言。
+
+#### 验证
+
+- `node scripts/run-checks.mjs brawl`：全部 7 项通过。
+- `_skill-spec-check`、`_skill-text-lock-check`、`_variant-check`、`_skill-map-check`：通过。
+- 说明：普通曹丕与界孙权在当前仓库未实装，分别落在 `caopi_jie_jucai` 与 `sunquan_renneng` / `sunquan_jing_renneng` / `sunquan_sp_renneng`。
+- 未提交 GitHub。
+
+### 2026-12-21 F-664 基建：乱斗池 9 个主公技/锁定技（若愚 / 勤王 / 兴衰 / 助势 / 制霸 / 诏缚 / 黄天 / 血裔 / 暴虐）
+
+#### 文本依据
+
+- 用户提供：界刘禅【若愚】、界刘谌【勤王】、界曹叡【兴衰】、曹髦与 SP曹髦【助势】、孙策与界孙策【制霸】、界孙休【诏缚】、界张角【黄天】、界袁绍【血裔】、界董卓【暴虐】原文（详见 `generals.ts` 技能定义）。
+
+#### 修复前现象
+
+- 上述 9 个主公技/锁定技此前仅有 `generals.ts` 定义，没有技能实现与接线：界刘禅不会准备阶段觉醒获得【激将】；界刘谌无法在需要【杀】时召集其他蜀势力角色；界曹叡无濒死限定技询问；曹髦/SP曹髦无法在魏势力角色回复体力时摸牌；孙策系列无法在吴势力角色使用【杀】后回收并令其摸牌；界孙休不改变距离为 1 角色的攻击范围；界张角无【闪】/【闪电】接收按钮与主动技；界袁绍手牌上限不加成；界董卓无伤害后判定询问。
+
+#### 只读探针输出
+
+- `node scripts/run-checks.mjs brawl`：全部 7 项通过，用时 10.7 秒；新增 11 条定义断言与若愚/勤王/兴衰/助势/制霸/诏缚/黄天/血裔/暴虐流程断言全部 ok。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：通过（1375 条 / 750 技能；已断言 1324）。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts`：通过（1129 个技能；变更 0 / 新增 0 / 残留 0，本批 11 个新技能已用 `--accept` 写入基线）。
+- `checks/engine/_variant-check.ts`：通过（技能定义 1092 个 / 武将 546 名）。
+- `npm run map:anchors` 刷新 `docs/design/arch-trigger-model.md` 锚点表（342 行），`checks/repo/_skill-map-check.ts` 通过。
+- `checks/repo/_skill-buttons-check.ts`、`_skill-packages-check.ts`、`_skill-name-consistency-check.ts`、`_doc-links-check.ts`、`_wiring-gate-check.ts`：通过。
+- `npx tsc --noEmit`：本批新增/改动源码无新增报错；剩余源码报错来自并行文件（`responses/control.ts`、`responses/slash.ts`、`wenqin-skills.ts`、`local-ai-play-candidates.ts`）与既有检查文件类型问题。
+- `_skill-id-check` 剩余失败仅并行文件 `brawl-passive-new-skills.ts` 的 `xuxin_yuxian_trigger` / `caozhen_shi_sifeng_turnend` / `caoxian_zhifou_trigger`；本批 `lord-more-skills.ts` 已无新增 id 失败。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/lord-more-skills.ts`：新建若愚、勤王、兴衰、助势、制霸、黄天、暴虐实现；若愚提供 `maybeLiushanRuoyuStart`，勤王提供 `startQinwangDuel`，暴虐提供 `resolveBaonueJudge`。
+- `client/src/engine/game-actions/skill-packs-load.ts`：加载 `lord-more-skills`。
+- `client/src/engine/turn-start-phase.ts`：准备阶段接入界刘禅【若愚】觉醒。
+- `client/src/engine/game-actions/duel-response.ts`：决斗响应接入【勤王】`action === 'qinwang'`。
+- `client/src/engine/game-actions/judge.ts`、`pending-context.ts`：新增 `baonue` 判定类型与♠️回复结算；声明本批主公技上下文键并规范命名。
+- `client/src/engine/game-state.ts`：`getAttackRange` 增加【诏缚】；`getHandLimit(general, allGenerals?)` 支持【血裔】并按调用点传入 `state.generals`。
+- `client/src/pages/game/skill-buttons.ts`、`src/pages/GamePage.tsx`：新增【黄天】动态按钮。
+- `client/checks/engine/_variant-check.ts`：登记 `liushan_jie_ruoyu`、`zhangjiao_jie_huangtian`、`sunxiu_jie_zhaofu`、`yuanshao_jie_xueyi`。
+- `client/checks/engine/_checks-brawl-state.ts`：新增 11 条定义断言与 9 个技能流程断言。
+- `client/checks/data/skill-spec.tsv`、`checks/data/skill-text-baseline.json`、`docs/design/arch-trigger-model.md`：条款、文本基线与锚点表刷新。
+
+#### 验证
+
+- `node scripts/run-checks.mjs brawl`：全部 7 项通过。
+- `_skill-spec-check`、`_skill-text-lock-check`、`_variant-check`、`_skill-map-check`、`_skill-buttons-check`、`_skill-packages-check`、`_skill-name-consistency-check`、`_doc-links-check`、`_wiring-gate-check`：通过。
+- 说明：【勤王】当前覆盖出牌阶段主动发动与决斗响应入口；【制霸】以出牌阶段【杀】结算钩子触发，使用牌实体回查 `usedByIndex`；【暴虐】判定走 `performSkillJudge` 的 `baonue` 分支。
+- 未提交 GitHub。

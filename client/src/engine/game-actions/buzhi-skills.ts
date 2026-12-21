@@ -335,7 +335,7 @@ export function maybeZhandingHit(state: GameState, damageCardId: string | undefi
         general.zhandingCardIds = ids.filter(id => id !== damageCardId)
         if (!general.alive) continue
         state.attackUsedThisTurn = (state.attackUsedThisTurn ?? 0) + 1
-        const limit = getHandLimit(general)
+        const limit = getHandLimit(general, state.generals)
         if (general.hand.length < limit) {
             const drawn = drawForGeneral(state, general, limit - general.hand.length)
             general.hand.push(...drawn)

@@ -123,7 +123,7 @@ export function maybeGuixiang(state: GameState, general: GeneralInstance, phaseK
     general.guixiangPhases = Math.max(general.guixiangPhases ?? 0, slot)
     // 出牌阶段本身就是出牌阶段，改写无意义；仍然计入序数
     if (phaseKey === 'action') return false
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     if (limit <= 0 || slot !== limit) return false
     addLog(state, `【${getGeneralName(general)}】【贵相】本回合第${slot}个阶段改为出牌阶段`)
     general.guixiangResumePhase = phaseKey as GeneralInstance['guixiangResumePhase']

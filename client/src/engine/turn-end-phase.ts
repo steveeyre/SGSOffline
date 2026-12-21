@@ -23,6 +23,8 @@ import { pendingCtx } from './pending-context'
 import { getGeneralName } from './generals'
 import { chainGeneral } from './game-actions/damage'
 import { clearEquipSlot, isWithinDistanceOne, pushReplacedEquip } from './game-actions/base'
+import { maybeBatch1220EndPhase } from './game-actions/laiyinger-skills'
+import { maybeJiangweiSpEndPhase } from './game-actions/jiangwei-sp-skills'
 import { expTakeAreaCard } from './game-actions/skill-primitives'
 import { maybeQiaoshiEndPhase, triggerCaoyingFujian } from './game-actions/caoying-skills'
 import { maybeWangbiYingying } from './game-actions/wangbi-skills'
@@ -129,11 +131,18 @@ import { maybeXuwenMohuaTurnEnd, maybeWenpinSpJintangTurnEnd } from './game-acti
 import { maybeDongheFuxuTurnEnd } from './game-actions/brawl-hand-skills'
 import { maybeCaoyiMiyiEnd, maybeCaozhenShiSifengEndPhase, maybeCaozhenShiSifengTargetTurnEnd, maybeLvlingqiZhuangrongTurnEnd, maybeMouzhangxiuHaoyiEnd, maybeCaosongYizhengEnd } from './game-actions/brawl-passive-new-skills'
 import { maybePanghongGangjianTurnEnd, maybeXiahoujieZhuangdanTurnEnd } from './game-actions/panghong-xiahoujie-skills'
+import { maybeZhugeguoYuhuaEnd } from './game-actions/zhugeguo-skills'
+import { maybeJijiangEndPhase } from './game-actions/lord-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
     // 蜜饴（曹轶）：结束阶段执行另一项
     maybeCaoyiMiyiEnd(state, general)
+    // 2026-12-20 批次：矜名结算 / 诏兵 / 襄戌
+    maybeBatch1220EndPhase(state, general)
+    maybeJiangweiSpEndPhase(state, general)
+    // 羽化（诸葛果）：结束阶段观看牌堆顶
+    maybeZhugeguoYuhuaEnd(state, general)
     // 伺锋（势曹真）：结束阶段分配“伺锋” / 目标回合结束时有“伺锋”未移去
     maybeCaozhenShiSifengEndPhase(state, general)
     maybeCaozhenShiSifengTargetTurnEnd(state)
@@ -1103,6 +1112,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
 
     // 抚恤（董和）：一名角色的回合结束时，若其未于摸牌阶段外获得牌
     if (general.alive) maybeDongheFuxuTurnEnd(state, general)
+    // 激将（刘备 / 界刘备）：回合结束时，若本回合未使用过【杀】
+    maybeJijiangEndPhase(state, general)
 }
 
 function isHandMinOverall(state: GameState, general: GeneralInstance): boolean {

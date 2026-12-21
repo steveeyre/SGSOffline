@@ -159,7 +159,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         const owner = state.generals[ctx.manchong_yuce_ownerIndex as number]
-        const category = ctx.manchong_yuce_category as string
+        const category = ctx.manchong_yuce_category as CardCategory
         // 第一阶段：满宠本人决定是否发动
         if (ctx.manchong_yuce_stage === 'owner') {
             if (action !== 'confirm' || !owner) return
@@ -468,7 +468,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         state.pendingResponseQueue.shift()
         if (action === 'confirm') {
-            const pitianLimit = getHandLimit(general)
+            const pitianLimit = getHandLimit(general, state.generals)
             const pitianNeed = Math.min(5, Math.max(0, pitianLimit - general.hand.length))
             if (pitianNeed > 0) {
                 const pitianDrawn = drawForGeneral(state, general, pitianNeed)

@@ -101,10 +101,10 @@ export function triggerMuyinTurnStart(state: GameState, general: GeneralInstance
     if (!hasSkill(general, 'wuxian_zu_muyin') && !hasSkill(general, 'wuban_zu_muyin')) return
     const alive = state.generals.filter(g => g.alive)
     if (alive.length === 0) return
-    const maxLimit = Math.max(...alive.map(g => getHandLimit(g)))
+    const maxLimit = Math.max(...alive.map(g => getHandLimit(g, state.generals)))
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g }) => g.alive && sameClan(general, g) && getHandLimit(g) < maxLimit)
+        .filter(({ g }) => g.alive && sameClan(general, g) && getHandLimit(g, state.generals) < maxLimit)
         .map(({ i }) => i)
     if (candidates.length === 0) return
     askChooseTarget(state, general, 'wuxian_zu_muyin_target', '穆荫',
@@ -725,7 +725,7 @@ export function triggerMoshi(state: GameState, general: GeneralInstance): void {
 /** 辟田（郑浑）：结束阶段可摸至手牌上限（至多五张），然后失去因此获得的上限加值 */
 export function triggerPitian(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'zhenghun_pitian')) return
-    if (general.hand.length >= getHandLimit(general)) {
+    if (general.hand.length >= getHandLimit(general, state.generals)) {
         general.pitianBonus = 0
         return
     }

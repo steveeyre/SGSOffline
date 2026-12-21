@@ -156,7 +156,8 @@ const report = {
 }
 console.log(`有效点=${validCount}/${seeds.length} 处理选择被中位数确认=${confirmedTreatment}`)
 for (const r of rows.filter((x) => typeof x.meanCardMinusDecline === 'number')) {
-    console.log(`seed ${r.seed} ${r.pendingType}: 对照=${r.chosenBy.control} 处理=${r.chosenBy.treatment} | card中位=${(r.cardMedian as number).toFixed(1)} decline中位=${(r.declineMedian as number).toFixed(1)} 均值差(card-decline)=${(r.meanCardMinusDecline as number).toFixed(2)} 放弃更优世界=${r.declineBetterWorlds}/${r.worlds} 处理匹配=${r.treatmentMatchesBest}`)
+    const chosenBy = r.chosenBy as { control: string; treatment: string }
+    console.log(`seed ${r.seed} ${r.pendingType}: 对照=${chosenBy.control} 处理=${chosenBy.treatment} | card中位=${(r.cardMedian as number).toFixed(1)} decline中位=${(r.declineMedian as number).toFixed(1)} 均值差(card-decline)=${(r.meanCardMinusDecline as number).toFixed(2)} 放弃更优世界=${r.declineBetterWorlds}/${r.worlds} 处理匹配=${r.treatmentMatchesBest}`)
 }
 console.log(`判定=${report.verdict}`)
 if (outPath) {

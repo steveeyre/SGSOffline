@@ -48,7 +48,7 @@ import { oppRowOrder } from './game/board-rows'
 import { GENERAL_NAMES, GeneralPanel, PlayingCard, equipTooltipContent } from './game/display-parts'
 import { LogRow } from './game/log-row'
 import { noteRender } from '../perf/render-count'
-import { ACTIVE_SKILLS_FOR, acquiredSkillDefs, panelSkillDefsOf } from './game/skill-buttons'
+import { ACTIVE_SKILLS_FOR, acquiredSkillDefs, panelSkillDefsOf, rennengSkillDefsFor, huangtianSkillDefsFor } from './game/skill-buttons'
 import { respondPromptAllowed } from './game/respond-prompt'
 import { discardNeedOf, equipSelectFilterOf, handCardMetricsOf, handSelectionLimitOf, sortHandCards } from './game/selectors'
 import { ArrangePanel } from './game/panels/arrange-panel'
@@ -426,7 +426,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     // 视角卡上的技能：主动技画成按钮（点不了就灰），锁定 / 觉醒 / 限定 / 被动画成带角标的标签。
     // 「武将只要拥有技能就显示」——所以技能行不再只在出牌阶段出现，回合外也照常列出来。
     const viewSkillDefs = displayGeneral
-        ? [...ACTIVE_SKILLS_FOR(displayGeneral.generalId), ...acquiredSkillDefs(displayGeneral)]
+        ? [...ACTIVE_SKILLS_FOR(displayGeneral.generalId), ...acquiredSkillDefs(displayGeneral),
+            ...rennengSkillDefsFor(generals, displayGeneralIdx), ...huangtianSkillDefsFor(generals, displayGeneralIdx)]
             .filter((s) => !(displayGeneral.lostSkills ?? []).includes(s.id))
             .filter((s) => !(s.commanderOnly && displayGeneral.seatRole !== SeatRole.COMMANDER))
         : []

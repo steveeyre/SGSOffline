@@ -804,7 +804,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoshuang_shanzhuan_
 /** 昊宠（SP秦朗）：使用一张牌后，摸至/弃至手牌上限并调整手牌上限 */
 export function maybeQinlangSpHaochong(state: GameState, general: GeneralInstance): void {
     if (!hasSkill(general, 'qinlang_sp_haochong')) return
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     // 两项都列出来：摸不到上限 / 没有手牌可弃时置灰并写明原因
     const options: { action: string; label: string; disabled?: boolean; disabledReason?: string }[] = []
     if (general.hand.length < limit && state.deck.length > 0) {
@@ -840,7 +840,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'qinlang_sp_haochong'
     // 原来只认 confirm，导致选了摸牌反而什么都不发生。这里按 action 分派，confirm 保留旧行为。
     const action = String(data.action ?? '')
     if (action !== 'draw' && action !== 'discard' && action !== 'confirm') return
-    const limit = getHandLimit(general)
+    const limit = getHandLimit(general, state.generals)
     const wantDiscard = action === 'discard'
         || (action === 'confirm' && general.hand.length >= limit)
     if (!wantDiscard) {

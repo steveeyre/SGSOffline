@@ -880,8 +880,8 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
     const enhancedCrossbow = state.weaponEnhance === true
         && general.equip.weapon?.name === EquipmentCardName.CROSSBOW
     let quota = 1
-    // 雄望（袁绍）：使用基本牌与摸两张牌的次数相同 ⇒ 使用【杀】无次数限制
-    if (hasSkill(general, 'yuanshao_xiongwang')
+    // 雄望（SP袁绍）：使用基本牌与摸两张牌的次数相同 ⇒ 使用【杀】无次数限制
+    if (hasSkill(general, 'yuanshao_sp_xiongwang')
         && (general.xiongwangBasic ?? 0) === (general.xiongwangDrawTwo ?? 0)) quota = unlimitedCap
     else if (hasSkill(general, 'zhangfei_paoxiao')) quota = unlimitedCap
     else if (general.equip.weapon?.name === EquipmentCardName.CROSSBOW) {

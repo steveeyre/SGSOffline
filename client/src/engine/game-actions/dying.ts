@@ -465,9 +465,28 @@ export function handleDeath(
         return
     }
 
-    // 4v4：主公击杀忠臣的奖惩
+    // 4v4：造王（SP董昭）身份效果与主公击杀忠臣的奖惩
     if (state.mode === GameMode.FOUR_VS_FOUR) {
-        if (attacker && attacker.alive && attacker.seatRole === SeatRole.FOUR_LORD
+        const wasFourLord = target.seatRole === SeatRole.FOUR_LORD
+        // 己方忠臣：己方主公阵亡时与其交换身份牌（由该忠臣继位为主公，避免判负）
+        if (wasFourLord) {
+            const successor = state.generals.find((g) => g.alive && g.faction === target.faction
+                && g.seatRole !== SeatRole.FOUR_LORD
+                && g.zaowangSuccessorFaction === target.faction)
+            if (successor) {
+                target.seatRole = SeatRole.FLANK_A
+                successor.seatRole = SeatRole.FOUR_LORD
+                addLog(state, `【造王】${getGeneralName(target)}阵亡，${getGeneralName(successor)}与其交换身份牌，成为${target.faction === Faction.WARM ? '暖' : '冷'}方主公`)
+            }
+        }
+        // 敌方忠臣：被造王者一方的主公或忠臣击杀时，该方立即获胜
+        const zaowangRewardFaction = target.zaowangRewardFaction
+        if (zaowangRewardFaction && attacker && attacker.alive
+            && String(attacker.faction) === String(zaowangRewardFaction)) {
+            state.fourZaowangWinFaction = zaowangRewardFaction as Faction
+            addLog(state, `【造王】敌方忠臣${getGeneralName(target)}被${attacker.faction === Faction.WARM ? '暖' : '冷'}方${getGeneralName(attacker)}击杀，${attacker.faction === Faction.WARM ? '暖' : '冷'}方获胜`)
+        }
+        if (!wasFourLord && attacker && attacker.alive && attacker.seatRole === SeatRole.FOUR_LORD
             && target.seatRole !== SeatRole.FOUR_LORD) {
             if (target.faction === attacker.faction) {
                 // 主公击杀本方忠臣：弃置自己的手牌与装备区全部牌（判定区不归角色所有）

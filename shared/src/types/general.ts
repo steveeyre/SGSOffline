@@ -2371,11 +2371,11 @@ export interface GeneralCommonMarks {
     weifuTurn?: number
     /** 因技能公开亮出、对所有角色可见的手牌 id（火攻、会盟的“明置”等） */
     revealedCardIds?: string[]
-    /** 会盟（袁绍）：本次成为目标时的明置牌与回合序号 */
+    /** 会盟（SP袁绍）：本次成为目标时的明置牌与回合序号 */
     huimengTurn?: number
     huimengSelfReveal?: string[]
     huimengUserReveal?: string[]
-    /** 雄望（袁绍）：使用基本牌的次数、摸两张牌的次数 */
+    /** 雄望（SP袁绍）：使用基本牌的次数、摸两张牌的次数 */
     xiongwangBasic?: number
     xiongwangDrawTwo?: number
     /** 义从（公孙瓒）：三个可执行项的数值（0 / 1 / 2） */

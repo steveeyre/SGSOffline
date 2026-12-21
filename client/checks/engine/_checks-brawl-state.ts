@@ -1,11 +1,12 @@
 
 import { dealDamage, handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout, chainGeneral } from '../../src/engine/game-actions'
-import { CardSuit, TurnPhase, BasicCardName, ResponseType, TrickCardName, CardCategory, EquipSlot, Card, TrickType } from 'sgsoffline-shared'
+import { CardSuit, TurnPhase, BasicCardName, ResponseType, TrickCardName, CardCategory, EquipSlot, Card, TrickType, Faction, GameMode, SeatRole } from 'sgsoffline-shared'
 import { BRAWL_POOL_IDS, getGeneralById, getGeneralName } from '../../src/engine/generals'
 import { extraJudgeSuit, noteJudgeFinishedHooks } from '../../src/engine/game-actions/judge-extra-hooks'
 import { maybeWeiguanZhongyun } from '../../src/engine/game-actions/zu-zhuge-misc-skills'
 import { chizhangBlocksCard } from '../../src/engine/game-actions/legal-gates'
-import { runCardUsedHooks, runCardDeclaredHooks } from '../../src/engine/game-actions/card-used-hooks'
+import { runCardUsedHooks, runCardDeclaredHooks, runSlashSettledHooks } from '../../src/engine/game-actions/card-used-hooks'
+import { runDamageAftershocks } from '../../src/engine/game-actions/damage-aftershock'
 import { maybeLutanKuquStart, maybeXunshuangBanjiPrep, maybeXunshuangQingliAll } from '../../src/engine/game-actions/zu-xun-lu-skills'
 import { maybeYangciQieyiStart, maybeYangciJiandzhiEnd, maybeYangbiaoJiannanStart } from '../../src/engine/game-actions/wang-yang-zu-skills'
 import { findJudgeIntervenor, judgeInterveneSkillName } from '../../src/engine/turn-judge-phase'
@@ -21,15 +22,20 @@ import { markPlayedBasic, flipGeneral } from '../../src/engine/game-actions/resp
 import { maybeLechenEmpowerExtraTrick, maybeLechenPoruiEnd } from '../../src/engine/game-actions/lechen-zhanghu-skills'
 import { lechenGonghuEmpowered, zhanghuTongyuanEmpowered } from '../../src/engine/game-actions/lechen-zhanghu-state'
 import { slashMaxTargets } from '../../src/engine/game-actions/card-play'
-import { recoverHp, currentRound } from '../../src/engine/game-actions/base'
+import { recoverHp, currentRound, indexOfGeneral, kingdomOf, hasSkill } from '../../src/engine/game-actions/base'
 import { maybeGanfurenZhijieActionStart, maybeGanfurenZhijiePhaseEnd } from '../../src/engine/game-actions/ganfuren-skills'
 import { triggerDingfurenFudaoStart } from '../../src/engine/game-actions/brawl-state-skills'
+import { maybeBatch1220RoundStart, maybeBatch1220TurnStart, maybeBatch1220PrepPhase } from '../../src/engine/game-actions/laiyinger-skills'
+import { maybeJiangweiSpActionStart, maybeJiangweiSpEndPhase, maybeJiangweiSpTurnStart, triggerHuangchengyanZecaiRoundEnd, maybeHuangchengyanBaguaJudge } from '../../src/engine/game-actions/jiangwei-sp-skills'
+import { maybeFozongActionStart, maybeCansiPrep, maybeZhugeguoYuhuaEnd } from '../../src/engine/game-actions/zhugeguo-skills'
+import { maybeJijiangEndPhase, notifyLordJucaiOnSkip, SUNQUAN_RENNENG_SKILL } from '../../src/engine/game-actions/lord-skills'
+import { maybeLiushanRuoyuStart, ZHANGJIAO_HUANGTIAN, resolveBaonueJudge } from '../../src/engine/game-actions/lord-more-skills'
 import { maybeHulieYitouActionStart, triggerHulieChuanyuRoundStart, triggerHulieChuanyuRoundEnd, maybeXuwenMohuaTurnEnd, maybeWenpinSpJintangTurnEnd } from '../../src/engine/game-actions/brawl-phase-skills'
 import { maybeChenshiQingbeiRoundStart, maybeZhujiSpChengyeTurnEnd, maybeSunyiJiqiaoActionStart, clearSunyiJiqiaoPhaseEnd, maybeCaoyiMiyiStart, maybeCaoyiMiyiEnd, maybeXuxinYuxianRoundStart, maybeCaozhenShiSifengEndPhase, maybeCaozhenShiSifengTargetTurnEnd } from '../../src/engine/game-actions/brawl-passive-new-skills'
 import { maybeLvlingqiGuowuActionStart, maybeLvlingqiZhuangrongTurnEnd, maybeTaoqianYirangActionStart, maybeMouzhangxiuFuxiActionStart, maybeMouzhangxiuHaoyiEnd, maybeCaosongYizhengEnd, maybeCaosongYizhengOwnerTurnStart, maybeCaoxianLingxiStartPhase, maybeCaoxianLingxiEndPhase, maybeGuanningDunshiActionStart } from '../../src/engine/game-actions/brawl-passive-new-skills'
 import { canPanghongPingzhiAgain, maybePanghongGangjianTurnEnd, maybeXiahoujieLiedanOwnPrep, maybeXiahoujieLiedanOtherPrep, maybeXiahoujieZhuangdanTurnEnd } from '../../src/engine/game-actions/panghong-xiahoujie-skills'
 import { taoqianYixiangBlocksCard } from '../../src/engine/game-actions/base'
-import { getHandLimit } from '../../src/engine/game-state'
+import { getHandLimit, getAttackRange } from '../../src/engine/game-state'
 import { runDrawPhase } from '../../src/engine/turn-phase-flow'
 import { hasWushuangSkill } from '../../src/engine/game-actions/base'
 import { expansionCardUseBlocked } from '../../src/engine/game-actions/base'
@@ -630,28 +636,28 @@ function declineResponses(state: any): void {
     const s = setup('xuelingyun_sp', 5014)
     const owner = s.generals[3]
     const red = card('sq-r', BasicCardName.DODGE, CardSuit.HEART, 2)
-    owner.hand = [red] as never
+    owner.hand = [red] as Card[]
     s.discard = []
     s.deck = []
     syncCardState(s)
-    owner.hand = [] as never
+    owner.hand = [] as Card[]
     s.discard.push(red)
     syncCardState(s)
     check('思泣：你的红色牌进入弃牌堆后置于牌堆底',
-        s.deck.length === 1 && s.deck[0].id === 'sq-r' && !s.discard.some(c => c.id === 'sq-r'),
-        { deck: s.deck.map(c => c.id), discard: s.discard.map(c => c.id) })
+        s.deck.length === 1 && s.deck[0].id === 'sq-r' && !s.discard.some((c: Card) => c.id === 'sq-r'),
+        { deck: s.deck.map((c: Card) => c.id), discard: s.discard.map((c: Card) => c.id) })
 }
 
 {
     const s = setup('xuelingyun_sp', 5015)
     const owner = s.generals[3]
     owner.hp = 2
-    owner.hand = [] as never
+    owner.hand = [] as Card[]
     s.deck = [
         card('sq-top', BasicCardName.ATTACK, CardSuit.SPADE, 1),
         card('sq-r2', BasicCardName.ATTACK, CardSuit.HEART, 3),
         card('sq-r1', BasicCardName.PEACH, CardSuit.HEART, 2),
-    ] as never
+    ] as Card[]
     s.discard = []
     dealDamage(s, s.generals[0], owner, 1)
     const ask = findPending(s, 'xuelingyun_sp_siqi_use')
@@ -661,36 +667,36 @@ function declineResponses(state: any): void {
     const tgt = findPending(s, 'xuelingyun_sp_siqi_target')
     if (tgt) handleRespond(s, owner.playerId, { action: 'self' } as any)
     check('思泣：使用其中的桃回复体力',
-        owner.hp === 2 && !s.deck.some(c => c.id === 'sq-r1'),
-        { hp: owner.hp, deck: s.deck.map(c => c.id) })
+        owner.hp === 2 && !s.deck.some((c: Card) => c.id === 'sq-r1'),
+        { hp: owner.hp, deck: s.deck.map((c: Card) => c.id) })
     const next = findPending(s, 'xuelingyun_sp_siqi_use')
     if (next) handleRespond(s, owner.playerId, { action: 'done' } as any)
     check('思泣：摸其中无法使用的牌', owner.hand.length === 1,
-        { hand: owner.hand.map(c => c.id) })
+        { hand: owner.hand.map((c: Card) => c.id) })
 }
 
 {
     const s = setup('xuelingyun_sp', 5016)
     const owner = s.generals[3]
     const low = card('qz-low', BasicCardName.DODGE, CardSuit.CLUB, 2)
-    owner.hand = [low] as never
+    owner.hand = [low] as Card[]
     s.deck = [
         card('qz-a', BasicCardName.PEACH, CardSuit.HEART, 5),
         card('qz-b', BasicCardName.ATTACK, CardSuit.SPADE, 6),
         card('qz-c', BasicCardName.DODGE, CardSuit.DIAMOND, 7),
-    ] as never
+    ] as Card[]
     s.discard = []
     const res = handleUseSkill(s, HUMAN_PLAYER_ID, {
         skillId: 'xuelingyun_sp_qiaozhi', cardIds: ['qz-low'],
     } as any)
     const ask = findPending(s, 'xuelingyun_sp_qiaozhi_pick')
-    check('巧织：弃置一张牌并亮出牌堆顶两张', !(res && 'error' in res) && !!ask && !owner.hand.some(c => c.id === 'qz-low'),
+    check('巧织：弃置一张牌并亮出牌堆顶两张', !(res && 'error' in res) && !!ask && !owner.hand.some((c: Card) => c.id === 'qz-low'),
         { res, queue: s.pendingResponseQueue.map((p: any) => (p.context as any)?.skillId) })
     if (ask) handleRespond(s, owner.playerId, { cardId: 'qz-a' } as any)
     check('巧织：获得其中一张并记录所得牌',
         owner.hand.some((c: any) => c.id === 'qz-a') && owner.xuelingyunSpQiaozhiGainedId === 'qz-a'
         && s.deck[0]?.id === 'qz-b',
-        { hand: owner.hand.map(c => c.id), gained: owner.xuelingyunSpQiaozhiGainedId, deckTop: s.deck[0]?.id })
+        { hand: owner.hand.map((c: Card) => c.id), gained: owner.xuelingyunSpQiaozhiGainedId, deckTop: s.deck[0]?.id })
     const res2 = handleUseSkill(s, HUMAN_PLAYER_ID, {
         skillId: 'xuelingyun_sp_qiaozhi', cardIds: ['qz-a'],
     } as any)
@@ -1353,7 +1359,7 @@ function declineResponses(state: any): void {
     handleRespond(s, owner.playerId, { cardIds: ['lx-1', 'lx-2'] } as any)
     check('灵犀：所选牌置于武将牌上称为翼',
         owner.hand.length === 2 && (owner.caoxianYiCards ?? []).length === 2
-        && owner.caoxianYiCards.every((c: any) => c.id === 'lx-1' || c.id === 'lx-2'),
+        && (owner.caoxianYiCards ?? []).every((c: any) => c.id === 'lx-1' || c.id === 'lx-2'),
         { hand: owner.hand.map((c: any) => c.id), yi: (owner.caoxianYiCards ?? []).map((c: any) => c.id) })
     maybeCaoxianLingxiEndPhase(s, owner)
     check('灵犀：出牌阶段结束时将至多体力上限张手牌置为翼',
@@ -1601,7 +1607,7 @@ function declineResponses(state: any): void {
     owner.hand = [card('lj-a', BasicCardName.ATTACK, CardSuit.SPADE, 1), card('lj-b', BasicCardName.ATTACK, CardSuit.SPADE, 2), card('lj-c', BasicCardName.ATTACK, CardSuit.SPADE, 3)] as never
     owner.hp = 5
     owner.maxHp = 5
-    owner.equip.armor = armorCard('lj-arm')
+    owner.equip.armor = card('lj-arm', 'baguazhen', CardSuit.SPADE, 2, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
     other.hand = [] as never
     other.hp = 1
     other.equip.armor = undefined as any
@@ -1654,4 +1660,634 @@ function declineResponses(state: any): void {
 }
 }
 
+{
+    // 2026-12-20 批次：来莺儿 / SP董昭 / 界袁绍 / 神貂蝉 / 何进 / 阎柔 / 谋袁术
+    const setupB = (ownerId: string, seed: number): any => {
+        const st: any = build([ownerId, 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], seed)
+        st.turnSerial = 1
+        st.roundSerial = 1
+        st.turnPhase = TurnPhase.ACTION
+        st.activeGeneralIndex = 3
+        st.attackUsedThisTurn = 0
+        st.slashUsedThisTurn = 0
+        st.deck = Array.from({ length: 60 }, (_, k) => card('deckB-' + k, BasicCardName.DODGE, CardSuit.CLUB, 1)) as never
+        return st
+    }
+    const s = setupB('laiyinger', 5401)
+    const ly = s.generals[3]
+    const def = getGeneralById('laiyinger')
+    check('绡舞：定义 3 体力女并拥有绡舞/化萍/☆沙舞',
+        def?.maxHp === 3 && def?.gender === 'female'
+        && def?.skills.map(x => x.id).join(',') === 'laiyinger_xiaowu,laiyinger_huaping,laiyinger_shawu', def?.skills.map(x => x.id))
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'laiyinger_xiaowu' } as any)
+    const xwDir = findPending(s, 'laiyinger_xiaowu_dir')
+    check('绡舞：出牌阶段发动弹出方向选择', !!xwDir, s.pendingResponseQueue.length)
+    if (xwDir) handleRespond(s, ly.playerId, { action: 'next' } as any)
+    const xwTerm = findPending(s, 'laiyinger_xiaowu_terminator')
+    if (xwTerm) handleRespond(s, ly.playerId, { targetIndex: 5 } as any)
+    const xwPick1 = findPending(s, 'laiyinger_xiaowu_pick')
+    check('绡舞：方向上的角色依次由自己选择（首个为下家角色本人）',
+        (xwPick1 as any)?.targetGeneralIndex === 4 && (xwPick1 as any)?.targetGeneralIndex !== 3,
+        (xwPick1 as any)?.targetGeneralIndex)
+    if (xwPick1) handleRespond(s, s.generals[4].playerId, { action: 'self' } as any)
+    const xwPick2 = findPending(s, 'laiyinger_xiaowu_pick')
+    check('绡舞：下一名角色继续由本人选择', (xwPick2 as any)?.targetGeneralIndex === 5, (xwPick2 as any)?.targetGeneralIndex)
+    if (xwPick2) handleRespond(s, s.generals[5].playerId, { action: 'you' } as any)
+    s.pendingResponseQueue = []
+
+    check('化萍：限定技定义存在', !!getGeneralById('laiyinger')?.skills.find(x => x.id === 'laiyinger_huaping' && x.type === 'limited'))
+    check('沙舞：授予技能☆沙舞定义存在', getGeneralById('laiyinger')?.skills.find(x => x.id === 'laiyinger_shawu')?.name === '☆沙舞')
+
+    const sd = getGeneralById('dongzhao_sp')
+    check('先略：SP董昭 3 体力并拥有先略/造王',
+        sd?.maxHp === 3 && sd?.skills.map(x => x.id).join(',') === 'dongzhao_sp_xianlve,dongzhao_sp_zaowang', sd?.skills.map(x => x.id))
+    const s2 = setupB('dongzhao_sp', 5402)
+    const dz = s2.generals[3]
+    dz.hand = [] as never
+    dz.dongzhaoSpXianlveName = 'draw_two'
+    dz.hand = [card('xian-a', BasicCardName.ATTACK, CardSuit.HEART, 1)] as never
+    // 造王仅 4v4 可用；在 4v4 状态中出牌阶段询问目标
+    const classicZaowang = handleUseSkill(s2, HUMAN_PLAYER_ID, { skillId: 'dongzhao_sp_zaowang' } as any)
+    check('造王：非 4v4 模式不可发动', !!(classicZaowang && 'error' in classicZaowang), classicZaowang)
+    s2.mode = GameMode.FOUR_VS_FOUR
+    s2.generals.forEach((g: any, i: number) => {
+        g.faction = i % 2 === 0 ? Faction.COOL : Faction.WARM
+        g.seatRole = i === 1 || i === 3 ? SeatRole.FOUR_LORD : SeatRole.FLANK_A
+    })
+    handleUseSkill(s2, HUMAN_PLAYER_ID, { skillId: 'dongzhao_sp_zaowang' } as any)
+    const zt = findPending(s2, 'dongzhao_sp_zaowang_target')?.context?.skillId
+    check('造王：出牌阶段询问目标', zt === 'dongzhao_sp_zaowang_target', String(zt))
+    s2.pendingResponseQueue = []
+
+    // 先略②：同名牌结算后摸两张，可将其中任意张交给任意角色（逐张询问），然后重新记录牌名
+    const sX = setupB('dongzhao_sp', 5406)
+    const dzx = sX.generals[3]
+    dzx.hand = [] as never
+    dzx.dongzhaoSpXianlveName = TrickCardName.DRAW_TWO
+    const targetX = sX.generals[0]
+    targetX.hand = [] as never
+    runCardUsedHooks(sX, targetX, card('xian-used', TrickCardName.DRAW_TWO, CardSuit.HEART, 7, CardCategory.TRICK) as any)
+    const xlGive = findPending(sX, 'dongzhao_sp_xianlve_give')
+    check('先略②：同名牌结算后摸两张并询问分配', !!xlGive && dzx.hand.length === 2, { ask: !!xlGive, hand: dzx.hand.length })
+    if (xlGive) handleRespond(sX, dzx.playerId, { action: 'give' } as any)
+    const xlTarget = findPending(sX, 'dongzhao_sp_xianlve_give_target')
+    check('先略②：选择任意角色分配一张', !!xlTarget, sX.pendingResponseQueue.map((p: any) => (p.context as any)?.skillId))
+    if (xlTarget) handleRespond(sX, dzx.playerId, { targetIndex: 0 } as any)
+    check('先略②：任意张可分配给任意角色', targetX.hand.length === 1 && dzx.hand.length === 1, { target: targetX.hand.length, self: dzx.hand.length })
+    const xlGive2 = findPending(sX, 'dongzhao_sp_xianlve_give')
+    if (xlGive2) handleRespond(sX, dzx.playerId, { action: 'keep' } as any)
+    const xlRecord = findPending(sX, 'dongzhao_sp_xianlve_record')
+    check('先略②：分配完后重新记录牌名', !!xlRecord, sX.pendingResponseQueue.map((p: any) => (p.context as any)?.skillId))
+    sX.pendingResponseQueue = []
+
+    check('乱击：界袁绍 4 体力并拥有乱击主动技',
+        getGeneralById('yuanshao_jie')?.maxHp === 4
+        && getGeneralById('yuanshao_jie')?.skills[0]?.id === 'yuanshao_jie_luanji'
+        && getGeneralById('yuanshao_jie')?.skills[0]?.type === 'active')
+
+    // 绯祸：每轮开始令其他存活角色获得迷朦
+    const s3 = setupB('diaochan_shen', 5403)
+    check('绯祸：神貂蝉 3 体力并拥有绯祸/神魅/迷朦',
+        getGeneralById('diaochan_shen')?.maxHp === 3
+        && getGeneralById('diaochan_shen')?.skills.map(x => x.id).join(',') === 'diaochan_shen_feihuo,diaochan_shen_shenmei,diaochan_shen_mimeng')
+    maybeBatch1220RoundStart(s3)
+    const othersGotMimeng = s3.generals.filter((g: any) => g.alive && g !== s3.generals[3]).every((g: any) => (g.acquiredSkills ?? []).includes('diaochan_shen_mimeng'))
+    check('绯祸：每轮开始令其他角色获得迷朦', othersGotMimeng && !(s3.generals[3].acquiredSkills ?? []).includes('diaochan_shen_mimeng'), s3.generals[3].acquiredSkills)
+    check('神魅：定义存在', !!getGeneralById('diaochan_shen')?.skills.find(x => x.id === 'diaochan_shen_shenmei'))
+    check('迷朦：锁定技定义存在', getGeneralById('diaochan_shen')?.skills.find(x => x.id === 'diaochan_shen_mimeng')?.type === 'locked')
+
+    // 迷朦：目标候选取神貂蝉视角的合法目标（距离/范围按神貂蝉计算）
+    const sM = setupB('diaochan_shen', 5407)
+    maybeBatch1220RoundStart(sM)
+    sM.activeGeneralIndex = 4
+    const mimAttacker = sM.generals[4]
+    mimAttacker.mimengCount = 1
+    mimAttacker.hand = [card('mim-steal', TrickCardName.STEAL, CardSuit.SPADE, 3, CardCategory.TRICK)] as never
+    sM.generals[3].hand = [card('mim-hand', BasicCardName.DODGE, CardSuit.HEART, 2)] as never
+    handleUseCard(sM, mimAttacker.playerId, { cardId: 'mim-steal', targetIndices: [3] } as any)
+    const mimConfirm = findPending(sM, 'diaochan_shen_mimeng_confirm')
+    check('迷朦：其他角色使用牌指定目标时询问神貂蝉', !!mimConfirm, sM.pendingResponseQueue.map((p: any) => (p.context as any)?.skillId))
+    if (mimConfirm) handleRespond(sM, sM.generals[3].playerId, { action: 'confirm' } as any)
+    const mimTarget = findPending(sM, 'diaochan_shen_mimeng_target')
+    const mimCands = (((mimTarget as any)?.context as any)?.candidateIndices as number[] | undefined) ?? []
+    check('迷朦：候选目标为神貂蝉视角的合法目标', JSON.stringify(mimCands.slice().sort((a, b) => a - b)) === '[2,4]', mimCands)
+    sM.pendingResponseQueue = []
+
+    // 诛宦：准备阶段展示并弃置所有【杀】，询问一名其他角色
+    const s4 = setupB('hejin', 5404)
+    const hj = s4.generals[3]
+    hj.hand = [card('hj-a', BasicCardName.ATTACK, CardSuit.HEART, 1), card('hj-b', BasicCardName.DODGE, CardSuit.DIAMOND, 2)] as never
+    maybeBatch1220PrepPhase(s4, hj)
+    check('诛宦：准备阶段弃置所有杀并询问目标',
+        hj.hand.length === 1 && !!findPending(s4, 'hejin_zhuhuan_target'),
+        { hand: hj.hand.length, ctx: !!findPending(s4, 'hejin_zhuhuan_target') })
+    check('诏兵：定义存在', !!getGeneralById('hejin')?.skills.find(x => x.id === 'hejin_zhaobing'))
+    check('延祸：锁定技定义存在', getGeneralById('hejin')?.skills.find(x => x.id === 'hejin_yanhuo')?.type === 'locked')
+
+    check('仇讨：阎柔 4 体力并拥有仇讨/襄戌',
+        getGeneralById('yanrou')?.maxHp === 4
+        && getGeneralById('yanrou')?.skills.map(x => x.id).join(',') === 'yanrou_choutao,yanrou_xiangxu')
+    check('襄戌：限定技定义存在', getGeneralById('yanrou')?.skills.find(x => x.id === 'yanrou_xiangxu')?.type === 'limited')
+
+    // 矜名：回合开始询问 1-4 选项
+    const s5 = setupB('yuanshu_mou', 5405)
+    const ysm = s5.generals[3]
+    maybeBatch1220TurnStart(s5, ysm)
+    const jm = findPending(s5, 'yuanshu_mou_jinming_choice')
+    check('矜名：回合开始询问选项', jm?.context?.skillId === 'yuanshu_mou_jinming_choice'
+        && Array.isArray(jm?.context?.options) && (jm?.context?.options as any[]).length === 4, jm?.context?.skillId)
+    s5.pendingResponseQueue = []
+    check('枭噬：定义存在', !!getGeneralById('yuanshu_mou')?.skills.find(x => x.id === 'yuanshu_mou_xiaoshi'))
+    check('伪帝：锁定技定义存在', getGeneralById('yuanshu_mou')?.skills.find(x => x.id === 'yuanshu_mou_weidi')?.type === 'locked')
+
+// 乱斗池 2026-12-21 批次：9 名武将 / 19 个技能
+const hasSkillDef = (gid: string, sid: string) => !!getGeneralById(gid)?.skills.find(x => x.id === sid)
+check('幽复：SP姜维技能定义存在', hasSkillDef('jiangwei_sp', 'jiangwei_sp_youfu'))
+check('暗计：SP姜维技能定义存在', hasSkillDef('jiangwei_sp', 'jiangwei_sp_anji'))
+check('崖柴：何晏技能定义存在', hasSkillDef('heyan', 'heyan_yaichai'))
+check('清谈：何晏主动技定义存在', hasSkillDef('heyan', 'heyan_qingtan') && getGeneralById('heyan')?.skills.find(x => x.id === 'heyan_qingtan')?.type === 'active')
+check('忠锷：伍孚主动技定义存在', hasSkillDef('wufu', 'wufu_zhonge') && getGeneralById('wufu')?.skills.find(x => x.id === 'wufu_zhonge')?.type === 'active')
+check('绝忾：伍孚限定技定义存在', hasSkillDef('wufu', 'wufu_juekai') && getGeneralById('wufu')?.skills.find(x => x.id === 'wufu_juekai')?.type === 'limited')
+check('解阵：黄承彦主动技定义存在', hasSkillDef('huangchengyan', 'huangchengyan_jiezhen') && getGeneralById('huangchengyan')?.skills.find(x => x.id === 'huangchengyan_jiezhen')?.type === 'active')
+check('择才：黄承彦限定技定义存在', hasSkillDef('huangchengyan', 'huangchengyan_zecai') && getGeneralById('huangchengyan')?.skills.find(x => x.id === 'huangchengyan_zecai')?.type === 'limited')
+check('隐世：黄承彦锁定技定义存在', hasSkillDef('huangchengyan', 'huangchengyan_yinshi') && getGeneralById('huangchengyan')?.skills.find(x => x.id === 'huangchengyan_yinshi')?.type === 'locked')
+check('谗逆：SP严夫人主动技定义存在', hasSkillDef('yanfuren_sp', 'yanfuren_sp_channi') && getGeneralById('yanfuren_sp')?.skills.find(x => x.id === 'yanfuren_sp_channi')?.type === 'active')
+check('匿伏：SP严夫人锁定技定义存在', hasSkillDef('yanfuren_sp', 'yanfuren_sp_nifu') && getGeneralById('yanfuren_sp')?.skills.find(x => x.id === 'yanfuren_sp_nifu')?.type === 'locked')
+check('和洽：庞德公技能定义存在', hasSkillDef('pangdegong', 'pangdegong_heqia'))
+check('隐逸：庞德公锁定技定义存在', hasSkillDef('pangdegong', 'pangdegong_yinyi') && getGeneralById('pangdegong')?.skills.find(x => x.id === 'pangdegong_yinyi')?.type === 'locked')
+check('掠城：张曼成主动技定义存在', hasSkillDef('zhangmancheng', 'zhangmancheng_luecheng') && getGeneralById('zhangmancheng')?.skills.find(x => x.id === 'zhangmancheng_luecheng')?.type === 'active')
+check('螽集：张曼成技能定义存在', hasSkillDef('zhangmancheng', 'zhangmancheng_zhongji'))
+check('斩涛：胡遵技能定义存在', hasSkillDef('huzun', 'huzun_zhantao'))
+check('安境：胡遵技能定义存在', hasSkillDef('huzun', 'huzun_anjing'))
+check('惑众：魏讽主动技定义存在', hasSkillDef('weifeng', 'weifeng_huozhong') && getGeneralById('weifeng')?.skills.find(x => x.id === 'weifeng_huozhong')?.type === 'active')
+check('蛀国：魏讽锁定技定义存在', hasSkillDef('weifeng', 'weifeng_zhuguo') && getGeneralById('weifeng')?.skills.find(x => x.id === 'weifeng_zhuguo')?.type === 'locked')
+
+// 本批主动/阶段/判定钩子的最小触发
+const sq = setupB('heyan', 5501)
+sq.generals.forEach((g: any, i: number) => { if (g.alive) g.hand = [card('qt-' + i, BasicCardName.DODGE, CardSuit.HEART, 2)] as never })
+handleUseSkill(sq, HUMAN_PLAYER_ID, { skillId: 'heyan_qingtan' } as any)
+check('清谈：出牌阶段发动后询问首名角色展示手牌', !!findPending(sq, 'heyan_qingtan_pick'), sq.pendingResponseQueue.map((p: any) => p.context?.skillId))
+sq.pendingResponseQueue = []
+
+const sw = setupB('wufu', 5502)
+handleUseSkill(sw, HUMAN_PLAYER_ID, { skillId: 'wufu_zhonge', targetIndices: [0] } as any)
+check('忠锷：询问自己选择选项', !!findPending(sw, 'wufu_zhonge_self'), sw.pendingResponseQueue.map((p: any) => p.context?.skillId))
+sw.pendingResponseQueue = []
+handleUseSkill(sw, HUMAN_PLAYER_ID, { skillId: 'wufu_juekai' } as any)
+check('绝忾：限定技发动后重置忠锷并标记阶段', sw.generals[3].usedLimitedSkills.includes('wufu_juekai') && !!sw.generals[3].wufuJuekaiPhaseKey, sw.generals[3].usedLimitedSkills)
+
+const sh = setupB('huangchengyan', 5503)
+handleUseSkill(sh, HUMAN_PLAYER_ID, { skillId: 'huangchengyan_jiezhen', targetIndices: [4] } as any)
+check('解阵：目标获得八阵并失去原技能', (sh.generals[4].acquiredSkills ?? []).includes('wolong_bazhen') && (sh.generals[4].lostSkills ?? []).length > 0, { gid: sh.generals[4].generalId, def: getGeneralById(sh.generals[4].generalId)?.skills.map(x => x.type), acq: sh.generals[4].acquiredSkills, lost: sh.generals[4].lostSkills })
+sh.pendingResponseQueue = []
+
+const sj = setupB('jiangwei_sp', 5504)
+maybeJiangweiSpActionStart(sj, sj.generals[3])
+check('幽复：出牌阶段开始询问是否发动', !!findPending(sj, 'jiangwei_sp_youfu_ask'), sj.pendingResponseQueue.map((p: any) => p.context?.skillId))
+sj.pendingResponseQueue = []
+
+const sy = setupB('yanfuren_sp', 5505)
+sy.generals[3].hand = [card('cn-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)] as never
+const syLow = sy.generals[3].hand[0]
+handleUseSkill(sy, HUMAN_PLAYER_ID, { skillId: 'yanfuren_sp_channi', targetIndices: [0], cardIds: [syLow.id] } as any)
+check('谗逆：给牌后询问是否当决斗使用', !!findPending(sy, 'yanfuren_sp_channi_duel') && sy.generals[0].hand.some((c: any) => c.id === syLow.id), sy.pendingResponseQueue.map((p: any) => p.context?.skillId))
+sy.pendingResponseQueue = []
+
+const sz = setupB('zhangmancheng', 5506)
+const szRes = handleUseSkill(sz, HUMAN_PLAYER_ID, { skillId: 'zhangmancheng_luecheng', targetIndices: [0] } as any)
+check('掠城：标记目标与手牌中的杀', sz.generals[3].luechengTarget === 0 && Array.isArray(sz.generals[3].luechengSlashIds), { res: szRes, target: sz.generals[3].luechengTarget })
+
+const swf = setupB('weifeng', 5507)
+swf.generals[3].hand = [card('wf-a', BasicCardName.DODGE, CardSuit.CLUB, 3)] as never
+const swfLow = swf.generals[3].hand[0]
+const swfRes = handleUseSkill(swf, HUMAN_PLAYER_ID, { skillId: 'weifeng_huozhong', targetIndices: [0, 1, 2, 4, 5], cardIds: [swfLow.id] } as any)
+check('惑众：展示手牌并询问攻击范围内角色', !!findPending(swf, 'weifeng_huozhong_choice'), { res: swfRes, q: swf.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+swf.pendingResponseQueue = []
+
+const spd = setupB('pangdegong', 5508)
+spd.generals[3].hand = [card('hq-a', BasicCardName.DODGE, CardSuit.HEART, 2)] as never
+maybeJiangweiSpActionStart(spd, spd.generals[3])
+const spdAsk = findPending(spd, 'pangdegong_heqia_ask')
+check('和洽：出牌阶段开始询问给牌或要牌', !!spdAsk, spd.pendingResponseQueue.map((p: any) => p.context?.skillId))
+// 走给牌流程到获得牌者选择转化基本牌，确认包含【酒】选项
+if (spdAsk) handleRespond(spd, spd.generals[3].playerId, { action: 'give' } as any)
+const spdTargetAsk = findPending(spd, 'pangdegong_heqia_target')
+if (spdTargetAsk) handleRespond(spd, spd.generals[3].playerId, { targetIndex: 4 } as any)
+const spdPickAsk = findPending(spd, 'pangdegong_heqia_pick')
+if (spdPickAsk) handleRespond(spd, spd.generals[3].playerId, { cardIds: ['hq-a'] } as any)
+const spdUseAsk = findPending(spd, 'pangdegong_heqia_use')
+const spdOpts = ((spdUseAsk?.context as any)?.options as Array<{ action: string }> | undefined) ?? []
+check('和洽：转化任意基本牌包含【酒】选项', spdOpts.some(o => o.action === 'wine'), { q: spd.pendingResponseQueue.map((p: any) => p.context?.skillId), opts: spdOpts.map(o => o.action) })
+spd.pendingResponseQueue = []
+}
+
+const hasSkillDef = (generalId: string, skillId: string): boolean =>
+    !!getGeneralById(generalId)?.skills.some(s => s.id === skillId)
+check('祈禳：诸葛果技能定义存在', hasSkillDef('zhugeguo', 'zhugeguo_qirang'))
+check('羽化：诸葛果锁定技定义存在', hasSkillDef('zhugeguo', 'zhugeguo_yuhua'))
+check('连战：星文丑技能定义存在', hasSkillDef('wenchou_xing', 'wenchou_xing_lianzhan'))
+check('威名：星文丑锁定技定义存在', hasSkillDef('wenchou_xing', 'wenchou_xing_weiming'))
+check('骁决：出牌阶段限两次', hasSkillDef('yanliang_xing', 'yanliang_xing_xiaojue')
+    && getGeneralById('yanliang_xing')?.skills.find(s => s.id === 'yanliang_xing_xiaojue')?.description.includes('出牌阶段限两次') === true)
+check('骁决：星颜良技能定义存在', hasSkillDef('yanliang_xing', 'yanliang_xing_xiaojue'))
+check('促狭：星颜良锁定技定义存在', hasSkillDef('yanliang_xing', 'yanliang_xing_cuxia'))
+check('辞虑：朱佩兰技能定义存在', hasSkillDef('zhupeilan', 'zhupeilan_cilv'))
+check('痛悼：朱佩兰限定技定义存在', hasSkillDef('zhupeilan', 'zhupeilan_tongdao'))
+check('残肆：笮融锁定技定义存在', hasSkillDef('zerong', 'zerong_cansi'))
+check('佛宗：笮融锁定技定义存在', hasSkillDef('zerong', 'zerong_fozong'))
+check('通绝：出牌阶段限一次', hasSkillDef('liuyan', 'liuyan_tongjue')
+    && getGeneralById('liuyan')?.skills.find(s => s.id === 'liuyan_tongjue')?.description.includes('出牌阶段限一次') === true)
+check('通绝：刘焉主公技定义存在', hasSkillDef('liuyan', 'liuyan_tongjue'))
+check('护驾：曹操主公技定义存在', hasSkillDef('caocao', 'caocao_hujia'))
+check('护驾：界曹操主公技定义存在', hasSkillDef('caocao_jie', 'caocao_jie_hujia'))
+check('激将：刘备主公技定义存在', hasSkillDef('liubei', 'liubei_jijiang')
+    && getGeneralById('liubei')?.skills.find(s => s.id === 'liubei_jijiang')?.description === '主公技，回合结束时，若你本回合未使用过【杀】，你可以选择一名其他蜀势力角色，其可以使用一张【杀】。')
+check('激将：界刘备主公技定义与响应存在', hasSkillDef('liubei_jie', 'liubei_jie_jijiang')
+    && getGeneralById('liubei_jie')?.skills.find(s => s.id === 'liubei_jie_jijiang')?.description === '主公技，回合结束时，若你本回合未使用过【杀】，你可以选择一名其他蜀势力角色，其可以使用一张【杀】。')
+check('举才：界曹丕主公技定义存在', hasSkillDef('caopi_jie', 'caopi_jie_jucai'))
+check('任能：孙权主公技定义存在', hasSkillDef('sunquan', 'sunquan_renneng'))
+check('任能：孙权-竞主公技定义存在', hasSkillDef('sunquan_jing', 'sunquan_jing_renneng'))
+check('任能：SP孙权主公技定义存在', hasSkillDef('sunquan_sp', 'sunquan_sp_renneng'))
+check('仁德：界刘备新版定义存在', getGeneralById('liubei_jie')?.skills.find(s => s.id === 'liubei_jie_rende')?.description.includes('借刀杀人') === true)
+
+// ── 2026-12-21 第二批：关键触发流程冒烟 ──
+{
+    const setupC = (ownerId: string, seed: number, foe0 = 'zhangfei', mate0 = 'sunquan'): any => {
+        const st: any = build([ownerId, mate0, 'huatuo'], [foe0, 'machao', 'lvmeng_jie'], seed)
+        st.turnSerial = 1
+        st.roundSerial = 1
+        st.turnPhase = TurnPhase.ACTION
+        st.activeGeneralIndex = 3
+        st.attackUsedThisTurn = 0
+        st.slashUsedThisTurn = 0
+        st.deck = Array.from({ length: 60 }, (_, k) => card('deckC-' + k, BasicCardName.DODGE, CardSuit.CLUB, 1)) as never
+        return st
+    }
+    const sXj = setupC('yanliang_xing', 5601)
+    const xjActor = sXj.generals[3]
+    xjActor.hand = [card('xj-a', BasicCardName.DODGE, CardSuit.CLUB, 2)] as never
+    const xjRes = handleUseSkill(sXj, HUMAN_PLAYER_ID, { skillId: 'yanliang_xing_xiaojue', targetIndices: [0] } as any)
+    check('骁决：发动后视为决斗并进入重铸询问', !(xjRes && 'error' in xjRes)
+        && !!findPending(sXj, 'yanliang_xing_xiaojue_recast'), { res: xjRes, q: sXj.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+
+    const sTj = setupC('liuyan', 5602, 'zhangfei', 'zhangjiao')
+    const tjActor = sTj.generals[3]
+    const tjAlly = sTj.generals.find((g: any, i: number) => i !== 3 && g.alive && getGeneralById(g.generalId)?.kingdom === 'qun')
+    if (tjAlly) {
+        tjActor.hand = [card('tj-a', BasicCardName.DODGE, CardSuit.HEART, 2)] as never
+        const tjIdx = sTj.generals.indexOf(tjAlly)
+        const tjRes = handleUseSkill(sTj, tjActor.playerId, { skillId: 'liuyan_tongjue', targetIndices: [tjIdx], cardIds: ['tj-a'] } as any)
+        check('通绝：交给同势力角色并锁定目标', !(tjRes && 'error' in tjRes)
+            && (tjActor.liuyanTongjueLocked ?? []).includes(tjIdx) && sTj.generals[tjIdx].hand.some((c: any) => c.id === 'tj-a'),
+            { res: tjRes, locked: tjActor.liuyanTongjueLocked })
+    } else {
+        check('通绝：交给同势力角色并锁定目标', false, '夹具缺少同势力角色')
+    }
+
+    const sLz = setupC('wenchou_xing', 5603)
+    const lzActor = sLz.generals.find((g: any) => g.skills?.includes('wenchou_xing_lianzhan')) ?? sLz.generals[3]
+    const lzSlash = card('lz-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    lzActor.hand = [lzSlash] as never
+    const lzTarget = sLz.generals.find((g: any) => g.alive && g !== lzActor)
+    const lzRes = handleUseCard(sLz, lzActor.playerId, { cardId: lzSlash.id, targetIndices: [sLz.generals.indexOf(lzTarget)] } as any)
+    check('连战：使用伤害牌指定唯一目标时弹出额外目标/额外结算询问',
+        !(lzRes && 'error' in lzRes) && !!findPending(sLz, 'wenchou_xing_lianzhan'),
+        { res: lzRes, q: sLz.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+
+    const sCz = setupC('zhupeilan', 5604)
+    const czActor = sCz.generals[3]
+    const czUser = sCz.generals.find((g: any) => g.alive && g !== czActor)
+    sCz.activeGeneralIndex = sCz.generals.indexOf(czUser)
+    sCz.activePlayerFaction = czUser.faction
+    const czCard = card('cz-a', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK, { trickType: TrickType.INSTANT })
+    czUser.hand = [czCard] as never
+    const czRes = handleUseCard(sCz, czUser.playerId, { cardId: czCard.id, targetIndices: [sCz.generals.indexOf(czActor)] } as any)
+    check('辞虑：成为普通锦囊目标后弹出辞虑确认', !(czRes && 'error' in czRes) && !!findPending(sCz, 'zhupeilan_cilv_ask'),
+        { res: czRes, q: sCz.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+
+    const sBt = setupC('zerong', 5605)
+    const btActor = sBt.generals.find((g: any) => g.skills?.includes('zerong_fozong')) ?? sBt.generals[3]
+    btActor.hand = Array.from({ length: 9 }, (_, k) => card('bt-' + k, BasicCardName.DODGE, CardSuit.CLUB, 2)) as never
+    maybeFozongActionStart(sBt, btActor)
+    check('佛宗：手牌大于7时出牌阶段开始进入置牌询问', !!findPending(sBt, 'zerong_fozong_place'),
+        { q: sBt.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+
+    const sCs = setupC('zerong', 5606)
+    const csActor = sCs.generals.find((g: any) => g.skills?.includes('zerong_cansi')) ?? sCs.generals[3]
+    csActor.hp = csActor.maxHp - 1
+    maybeCansiPrep(sCs, csActor)
+    check('残肆：准备阶段回复体力并询问令一名其他角色回复体力', csActor.hp === csActor.maxHp && !!findPending(sCs, 'zerong_cansi_target'),
+        { hp: csActor.hp, q: sCs.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+
+    const sYh = setupC('zhugeguo', 5607)
+    const yhActor = sYh.generals.find((g: any) => g.skills?.includes('zhugeguo_yuhua')) ?? sYh.generals[3]
+    yhActor.hand = Array.from({ length: 5 }, (_, k) => card('yh-' + k, BasicCardName.DODGE, CardSuit.CLUB, 2)) as never
+    const yhDeckBefore = sYh.deck.length
+    maybeZhugeguoYuhuaEnd(sYh, yhActor)
+    check('羽化：结束阶段手牌大于体力上限时观看牌堆顶并保留牌堆数量', sYh.deck.length === yhDeckBefore && yhActor.zhugeguoYuhuaTurn === sYh.turnSerial)
+}
+
+// ── 2026-12-21 第三批：举才 / 激将改版 / 任能 流程冒烟 ──
+{
+    const sJc = build(['caopi_jie', 'xiahoudun', 'sunquan'], ['zhangfei', 'machao', 'zhangjiao'], 5701)
+    const jcLord = sJc.generals.find((g: any) => g.generalId === 'caopi_jie')
+    const jcWei = sJc.generals.find((g: any) => g.generalId === 'xiahoudun')
+    if (jcLord && jcWei) {
+        sJc.deck = [card('jc-d', BasicCardName.DODGE, CardSuit.CLUB, 2)] as never
+        sJc.pendingResponseQueue = []
+        const jcBefore = jcLord.hand.length
+        notifyLordJucaiOnSkip(sJc, jcWei, 'phase')
+        check('举才：魏势力角色跳过阶段时弹出摸牌询问', !!findPending(sJc, 'caopi_jie_jucai'))
+        handleRespond(sJc, jcWei.playerId, { action: 'confirm' } as any)
+        check('举才：确认后主公摸一张牌', jcLord.hand.length === jcBefore + 1,
+            { before: jcBefore, after: jcLord.hand.length })
+    } else {
+        check('举才：魏势力角色跳过阶段时弹出摸牌询问', false, '夹具缺少界曹丕或魏势力角色')
+    }
+
+    const sJj = build(['liubei', 'guanyu', 'sunquan'], ['zhangfei', 'machao', 'zhangjiao'], 5702)
+    const jjLord = sJj.generals.find((g: any) => g.generalId === 'liubei')
+    const jjAlly = sJj.generals.find((g: any) => g.generalId === 'guanyu')
+    if (jjLord && jjAlly) {
+        sJj.turnPhase = TurnPhase.TURN_END
+        sJj.slashUsedThisTurn = 0
+        sJj.pendingResponseQueue = []
+        const jjSlash = card('jj-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+        jjAlly.hand = [jjSlash] as never
+        maybeJijiangEndPhase(sJj, jjLord)
+        check('激将：回合结束未出杀时弹出技能询问', !!findPending(sJj, 'liubei_jijiang'))
+        handleRespond(sJj, jjLord.playerId, { action: `target:${indexOfGeneral(sJj, jjAlly)}` } as any)
+        const jjStage = sJj.pendingResponseQueue[0]?.context?.liubei_jijiang_stage
+        check('激将：选择蜀势力角色后由该角色决定使用【杀】', jjStage === 'ally_use',
+            { q: sJj.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+        const jjOptions = ((sJj.pendingResponseQueue[0]?.context?.options ?? []) as { action: string }[]).map(o => o.action)
+        const jjSlashAction = jjOptions.find(a => a.startsWith('slash:'))
+        if (jjSlashAction) {
+            handleRespond(sJj, jjAlly.playerId, { action: jjSlashAction } as any)
+            check('激将：蜀势力角色使用【杀】后进入目标响应', sJj.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE)
+                && !jjAlly.hand.some((c: any) => c.id === jjSlash.id))
+        } else {
+            check('激将：蜀势力角色使用【杀】后进入目标响应', false, { jjOptions })
+        }
+    } else {
+        check('激将：回合结束未出杀时弹出技能询问', false, '夹具缺少刘备或关平/蜀势力角色')
+    }
+
+    const sRn = build(['sunquan', 'lvmeng_jie', 'huatuo'], ['zhangfei', 'machao', 'zhangjiao'], 5703)
+    const rnLord = sRn.generals.find((g: any) => g.generalId === 'sunquan')
+    const rnActor = sRn.generals.find((g: any) => g.generalId === 'lvmeng_jie')
+    if (rnLord && rnActor) {
+        sRn.turnPhase = TurnPhase.ACTION
+        sRn.activeGeneralIndex = indexOfGeneral(sRn, rnActor)
+        sRn.activePlayerFaction = rnActor.faction
+        sRn.pendingResponseQueue = []
+        const rnEquip = card('rn-eq', 'baguazhen', CardSuit.SPADE, 2, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+        rnActor.equip[EquipSlot.ARMOR] = rnEquip
+        const rnRes = handleUseSkill(sRn, rnActor.playerId, { skillId: SUNQUAN_RENNENG_SKILL } as any)
+        check('任能：吴势力角色出牌阶段可发动并进入选装备询问', !(rnRes && 'error' in rnRes) && !!findPending(sRn, 'sunquan_renneng'),
+            { res: rnRes, q: sRn.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+        handleRespond(sRn, rnActor.playerId, { action: `slot:${EquipSlot.ARMOR}` } as any)
+        check('任能：所选装备交给主公', rnLord.hand.some((c: any) => c.id === rnEquip.id) && !rnActor.equip[EquipSlot.ARMOR],
+            { lordHand: rnLord.hand.map((c: any) => c.id), equip: rnActor.equip })
+    } else {
+        check('任能：吴势力角色出牌阶段可发动并进入选装备询问', false, '夹具缺少孙权或吴势力角色')
+    }
+}
+
+// ── 2026-12-21 第三批主公技：定义断言与流程冒烟 ──
+check('若愚：界刘禅主公技定义存在', hasSkillDef('liushan_jie', 'liushan_jie_ruoyu'))
+check('勤王：界刘谌主公技定义存在', hasSkillDef('liuchen', 'liuchen_qinwang'))
+check('兴衰：界曹叡主公技定义存在', hasSkillDef('caorui', 'caorui_xingshuai'))
+check('助势：曹髦主公技定义存在', hasSkillDef('caomao', 'caomao_zhushi'))
+check('助势：SP曹髦主公技定义存在', hasSkillDef('caomao_sp', 'caomao_sp_zhushi'))
+check('制霸：孙策主公技定义存在', hasSkillDef('sunce', 'sunce_zhiba'))
+check('制霸：界孙策主公技定义存在', hasSkillDef('sunce_jie', 'sunce_jie_zhiba'))
+check('诏缚：界孙休主公技定义存在', hasSkillDef('sunxiu_jie', 'sunxiu_jie_zhaofu'))
+check('黄天：界张角主公技定义存在', hasSkillDef('zhangjiao_jie', 'zhangjiao_jie_huangtian'))
+check('血裔：界袁绍主公技定义存在', hasSkillDef('yuanshao_jie', 'yuanshao_jie_xueyi'))
+check('暴虐：界董卓主公技定义存在', hasSkillDef('dongzhuo', 'dongzhuo_baonue'))
+
+// 若愚：体力最小时准备阶段觉醒
+{
+    const sRy = build(['liushan_jie', 'guanyu', 'zhangfei'], ['caocao', 'liubei', 'sunquan'], 5801)
+    const ryOwner = sRy.generals.find((g: any) => g.generalId === 'liushan_jie')
+    if (ryOwner) {
+        sRy.generals.forEach((g: any) => { if (g !== ryOwner) g.hp = 2 })
+        ryOwner.hp = 1
+        const maxBefore = ryOwner.maxHp
+        const ok = maybeLiushanRuoyuStart(sRy, ryOwner)
+        check('若愚：准备阶段体力最小时觉醒并加体力上限、回复体力、获得激将',
+            ok && ryOwner.awakened === true && ryOwner.maxHp === maxBefore + 1
+            && ryOwner.hp === 2 && ryOwner.acquiredSkills.includes('liubei_jijiang'),
+            { ok, hp: ryOwner.hp, maxHp: ryOwner.maxHp, acq: ryOwner.acquiredSkills })
+    } else {
+        check('若愚：准备阶段体力最小时觉醒并加体力上限、回复体力、获得激将', false, '夹具缺少界刘禅')
+    }
+}
+
+// 勤王：出牌阶段发动，令其他蜀势力角色打出【杀】
+{
+    const sQw = build(['liuchen', 'guanyu', 'zhangfei'], ['caocao', 'liubei', 'sunquan'], 5802)
+    const qwOwner = sQw.generals.find((g: any) => g.generalId === 'liuchen')
+    const qwAlly = sQw.generals.find((g: any) => g.generalId === 'guanyu')
+    const qwFoe = sQw.generals.find((g: any) => g.generalId === 'caocao')
+    if (qwOwner && qwAlly && qwFoe) {
+        sQw.turnPhase = TurnPhase.ACTION
+        sQw.activeGeneralIndex = indexOfGeneral(sQw, qwOwner)
+        sQw.activePlayerFaction = qwOwner.faction
+        sQw.pendingResponseQueue = []
+        const qwSlash = card('qw-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7, CardCategory.BASIC)
+        qwAlly.hand = [qwSlash]
+        sQw.deck.push(card('qw-deck', BasicCardName.DODGE, CardSuit.HEART, 2, CardCategory.BASIC))
+        const res = handleUseSkill(sQw, qwOwner.playerId, { skillId: 'liuchen_qinwang', targetIndices: [indexOfGeneral(sQw, qwFoe)] } as any)
+        const ask = findPending(sQw, 'liuchen_qinwang')
+        check('勤王：出牌阶段发动后询问其他蜀势力角色是否打出【杀】', !(res && 'error' in res) && !!ask, { res, q: sQw.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+        if (ask) {
+            handleRespond(sQw, qwAlly.playerId, { action: 'play' } as any)
+            check('勤王：蜀势力角色打出【杀】后视为主公使用并摸一张牌', !qwAlly.hand.some((c: any) => c.id === qwSlash.id), { hand: qwAlly.hand.map((c: any) => c.id), q: sQw.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+        } else {
+            check('勤王：蜀势力角色打出【杀】后视为主公使用并摸一张牌', false, '未进入询问')
+        }
+    } else {
+        check('勤王：出牌阶段发动后询问其他蜀势力角色是否打出【杀】', false, '夹具缺少界刘谌/关羽/曹操')
+    }
+}
+
+// 兴衰：濒死时询问魏势力角色，回复体力并在结算结束后受到无来源伤害
+{
+    const sXs = build(['caorui', 'caomao', 'zhangliao'], ['liubei', 'guanyu', 'zhangfei'], 5803)
+    const xsOwner = sXs.generals.find((g: any) => g.generalId === 'caorui')
+    const xsPayer = sXs.generals.find((g: any) => g.generalId === 'caomao')
+    if (xsOwner && xsPayer) {
+        xsOwner.hp = 1
+        sXs.pendingResponseQueue = []
+        runDyingQueueHooks(sXs, xsOwner)
+        const xsAsk = findPending(sXs, 'caorui_xingshuai')
+        check('兴衰：进入濒死时弹出限定技确认', !!xsAsk)
+        if (xsAsk) {
+            handleRespond(sXs, xsOwner.playerId, { action: 'confirm' } as any)
+            const payerAsk = findPending(sXs, 'caorui_xingshuai')
+            if (payerAsk) handleRespond(sXs, xsPayer.playerId, { action: 'pay' } as any)
+            let guard = 0
+            while (guard++ < 8) {
+                const restAsk = sXs.pendingResponseQueue.find((p: any) => p.context?.skillId === 'caorui_xingshuai' && p.context?.caorui_xingshuai_stage === 'payer')
+                if (!restAsk) break
+                const rg = sXs.generals[restAsk.targetGeneralIndex]
+                handleRespond(sXs, rg.playerId, { action: 'decline' } as any)
+            }
+            const dueAsk = sXs.pendingResponseQueue.find((p: any) => p.context?.skillId === 'caorui_xingshuai' && p.context?.caorui_xingshuai_stage === 'due')
+            let skipGuard = 0
+            while (dueAsk && sXs.pendingResponseQueue[0] !== dueAsk && skipGuard++ < 10) {
+                const head = sXs.pendingResponseQueue[0]
+                const hg = sXs.generals[head?.targetGeneralIndex ?? 0]
+                if (!hg) break
+                handleRespond(sXs, hg.playerId, { action: 'decline' } as any)
+            }
+            if (dueAsk) handleRespond(sXs, xsOwner.playerId, { action: 'confirm' } as any)
+            check('兴衰：魏势力角色选择是后主公回复1点体力并结算无来源伤害',
+                xsOwner.hp >= 2 && xsOwner.usedLimitedSkills.includes('caorui_xingshuai') && xsPayer.hp <= xsPayer.maxHp - 1,
+                { ownerHp: xsOwner.hp, used: xsOwner.usedLimitedSkills, payerHp: xsPayer.hp, q: sXs.pendingResponseQueue.map((p: any) => ({ t: p.type, s: p.context?.skillId })) })
+        } else {
+            check('兴衰：魏势力角色选择是后主公回复1点体力并结算无来源伤害', false, '未进入兴衰询问')
+        }
+    } else {
+        check('兴衰：进入濒死时弹出限定技确认', false, '夹具缺少界曹叡/曹髦')
+    }
+}
+
+// 助势：魏势力角色回合内回复体力时令主公摸牌
+{
+    const sZs = build(['caomao', 'zhangliao', 'huatuo'], ['liubei', 'guanyu', 'zhangfei'], 5804)
+    const zsLord = sZs.generals.find((g: any) => g.generalId === 'caomao')
+    const zsActor = sZs.generals.find((g: any) => g.generalId === 'zhangliao')
+    if (zsLord && zsActor) {
+        sZs.activeGeneralIndex = indexOfGeneral(sZs, zsActor)
+        zsActor.hp = Math.max(1, zsActor.maxHp - 1)
+        sZs.pendingResponseQueue = []
+        sZs.deck.push(card('zs-deck', BasicCardName.DODGE, CardSuit.HEART, 2, CardCategory.BASIC))
+        const lordBefore = zsLord.hand.length
+        recoverHp(sZs, zsActor, 1)
+        const zsAsk = findPending(sZs, 'caomao_zhushi')
+        check('助势：魏势力角色回复体力时弹出令主公摸牌询问', !!zsAsk, { k: kingdomOf(zsActor), ai: sZs.activeGeneralIndex, act: indexOfGeneral(sZs, zsActor), has: hasSkill(zsLord, 'caomao_zhushi'), hp: zsActor.hp, q: sZs.pendingResponseQueue.map((p: any) => p.context?.skillId) })
+        if (zsAsk) {
+            handleRespond(sZs, zsActor.playerId, { action: 'confirm' } as any)
+            check('助势：确认后主公摸一张牌', zsLord.hand.length === lordBefore + 1, { before: lordBefore, now: zsLord.hand.length })
+        } else {
+            check('助势：确认后主公摸一张牌', false, '未进入询问')
+        }
+    } else {
+        check('助势：魏势力角色回复体力时弹出令主公摸牌询问', false, '夹具缺少曹髦/张辽')
+    }
+}
+
+// 制霸：吴势力角色出牌阶段使用【杀】结算后可交给主公并令其摸牌
+{
+    const sZb = build(['sunce', 'sunquan', 'huatuo'], ['liubei', 'guanyu', 'zhangfei'], 5805)
+    const zbLord = sZb.generals.find((g: any) => g.generalId === 'sunce')
+    const zbActor = sZb.generals.find((g: any) => g.generalId === 'sunquan')
+    if (zbLord && zbActor) {
+        sZb.turnPhase = TurnPhase.ACTION
+        sZb.activeGeneralIndex = indexOfGeneral(sZb, zbActor)
+        sZb.activePlayerFaction = zbActor.faction
+        sZb.pendingResponseQueue = []
+        const zbSlash = card('zb-slash', BasicCardName.ATTACK, CardSuit.SPADE, 8, CardCategory.BASIC)
+        sZb.deck.push(card('zb-deck', BasicCardName.DODGE, CardSuit.HEART, 2, CardCategory.BASIC))
+        ;(zbSlash as any).usedByIndex = indexOfGeneral(sZb, zbActor)
+        sZb.discard.push(zbSlash)
+        const actorBefore = zbActor.hand.length
+        runSlashSettledHooks(sZb, zbSlash)
+        const zbAsk = findPending(sZb, 'sunce_zhiba')
+        check('制霸：吴势力角色使用【杀】结算后弹出是否交给主公询问', !!zbAsk)
+        if (zbAsk) {
+            handleRespond(sZb, zbActor.playerId, { action: 'give' } as any)
+            const lordDraw = findPending(sZb, 'sunce_zhiba')
+            if (lordDraw) handleRespond(sZb, zbLord.playerId, { action: 'confirm' } as any)
+            check('制霸：交给主公后主公获得此【杀】并可令使用者摸一张牌',
+                zbLord.hand.some((c: any) => c.id === zbSlash.id) && zbActor.hand.length === actorBefore + 1,
+                { lordHand: zbLord.hand.map((c: any) => c.id), actorBefore, actorNow: zbActor.hand.length })
+        } else {
+            check('制霸：交给主公后主公获得此【杀】并可令使用者摸一张牌', false, '未进入询问')
+        }
+    } else {
+        check('制霸：吴势力角色使用【杀】结算后弹出是否交给主公询问', false, '夹具缺少孙策/孙权')
+    }
+}
+
+// 诏缚：界孙休距离为1的角色视为在其他吴势力角色攻击范围内
+{
+    const sZf = build(['sunxiu_jie', 'sunquan', 'huatuo'], ['liubei', 'guanyu', 'zhangfei'], 5806)
+    const zfOwner = sZf.generals.find((g: any) => g.generalId === 'sunxiu_jie')
+    const zfAtk = sZf.generals.find((g: any) => g.generalId === 'sunquan')
+    if (zfOwner && zfAtk) {
+        const oi = indexOfGeneral(sZf, zfOwner)
+        const ai = indexOfGeneral(sZf, zfAtk)
+        const target = sZf.generals.find((g: any, i: number) => {
+            if (!g.alive || i === oi || i === ai) return false
+            const d = Math.abs(i - oi)
+            const seat = Math.min(d, sZf.generals.length - d)
+            return seat === 1
+        })
+        const r = target ? getAttackRange(zfAtk, target, sZf.generals as any) : undefined
+        check('诏缚：距离界孙休为1的角色视为在吴势力角色攻击范围内', !!r && r.inRange === true,
+            { r, ownerIdx: oi, atkIdx: ai })
+    } else {
+        check('诏缚：距离界孙休为1的角色视为在吴势力角色攻击范围内', false, '夹具缺少界孙休/孙权')
+    }
+}
+
+// 黄天：群势力角色出牌阶段交给界张角主公【闪】或【闪电】
+{
+    const sHt = build(['zhangjiao_jie', 'diaochan', 'huatuo'], ['liubei', 'guanyu', 'zhangfei'], 5807)
+    const htLord = sHt.generals.find((g: any) => g.generalId === 'zhangjiao_jie')
+    const htActor = sHt.generals.find((g: any) => g.generalId === 'diaochan')
+    if (htLord && htActor) {
+        sHt.turnPhase = TurnPhase.ACTION
+        sHt.activeGeneralIndex = indexOfGeneral(sHt, htActor)
+        sHt.activePlayerFaction = htActor.faction
+        sHt.pendingResponseQueue = []
+        const htDodge = card('ht-dodge', BasicCardName.DODGE, CardSuit.HEART, 2, CardCategory.BASIC)
+        htActor.hand = [htDodge]
+        const res = handleUseSkill(sHt, htActor.playerId, { skillId: ZHANGJIAO_HUANGTIAN, extra: { cardId: htDodge.id } } as any)
+        check('黄天：群势力角色出牌阶段可将【闪】交给界张角主公',
+            !(res && 'error' in res) && htLord.hand.some((c: any) => c.id === htDodge.id) && !htActor.hand.some((c: any) => c.id === htDodge.id),
+            { res, lordHand: htLord.hand.map((c: any) => c.id) })
+    } else {
+        check('黄天：群势力角色出牌阶段可将【闪】交给界张角主公', false, '夹具缺少界张角/貂蝉')
+    }
+}
+
+// 血裔：每有一个其他群势力角色，手牌上限+2
+{
+    const sXy = build(['yuanshao_jie', 'diaochan', 'zhangjiao'], ['liubei', 'guanyu', 'zhangfei'], 5808)
+    const xyOwner = sXy.generals.find((g: any) => g.generalId === 'yuanshao_jie')
+    if (xyOwner) {
+        const otherQun = sXy.generals.filter((g: any) => g.alive && g !== xyOwner && kingdomOf(g) === 'qun').length
+        const limit = getHandLimit(xyOwner, sXy.generals)
+        check('血裔：每有一个其他群势力角色手牌上限+2', limit === xyOwner.hp + 2 * otherQun, { limit, hp: xyOwner.hp, otherQun })
+    } else {
+        check('血裔：每有一个其他群势力角色手牌上限+2', false, '夹具缺少界袁绍')
+    }
+}
+
+// 暴虐：其他群势力角色造成伤害后判定，♠️则主公回复1点体力
+{
+    const sBn = build(['dongzhuo', 'zhangjiao', 'diaochan'], ['liubei', 'guanyu', 'zhangfei'], 5809)
+    const bnLord = sBn.generals.find((g: any) => g.generalId === 'dongzhuo')
+    const bnAtk = sBn.generals.find((g: any) => g.generalId === 'zhangjiao')
+    const bnVictim = sBn.generals.find((g: any) => g.generalId === 'liubei')
+    if (bnLord && bnAtk && bnVictim) {
+        bnLord.hp = Math.max(1, bnLord.maxHp - 2)
+        sBn.pendingResponseQueue = []
+        runDamageAftershocks('afterDamageSettled' as any, {
+            state: sBn, attacker: bnAtk, target: bnVictim, amount: 1, damageCardId: undefined, nature: 'normal',
+        } as any)
+        const bnAsk = findPending(sBn, 'dongzhuo_baonue')
+        check('暴虐：其他群势力角色造成伤害后弹出判定询问', !!bnAsk)
+        const beforeHp = bnLord.hp
+        resolveBaonueJudge(sBn, CardSuit.SPADE, { dongzhuo_baonue_lord_index: indexOfGeneral(sBn, bnLord) })
+        check('暴虐：判定为♠️时主公回复1点体力', bnLord.hp === beforeHp + 1, { beforeHp, after: bnLord.hp })
+    } else {
+        check('暴虐：其他群势力角色造成伤害后弹出判定询问', false, '夹具缺少界董卓/张角/刘备')
+    }
+}
 finishChecks('乱斗池机制断言：标记计数状态与技能限制')

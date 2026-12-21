@@ -537,7 +537,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             .sort((a, b) => keepValue(a) - keepValue(b))
             .slice(0, 2)
         const worthCycling = junk.length > 0
-            && (keepValue(junk[0]) <= 55 || hand.length >= getHandLimit(active))
+            && (keepValue(junk[0]) <= 55 || hand.length >= getHandLimit(active, state.generals))
         if (worthCycling) {
             const value = estimateAction({ preset: BASE_SCORE.shushang, gain: 8, risk: 0, strategic: 0 })
             offer('shushang', value.immediate, ['value'], () => use(shushang, []), value)
@@ -622,7 +622,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
 
     // 层 2：斩杀准备——酒只在下一张杀值得加伤时喝，分数高于杀以保证先喝。
     // 集火目标且酒杀大概率命中时不再限制对方体力；手牌溢出时酒本来也要弃，喝掉换伤害。
-    const handLimit = getHandLimit(active)
+    const handLimit = getHandLimit(active, state.generals)
     const wineWorthTarget = (g: GeneralView): boolean => {
         // 没有武器时攻击范围只有 1：够不到的目标这一刀落空，酒就是白喝。
         // 集火目标也一样——够不到就是够不到，交给下面的命中率判断没有意义。
@@ -739,6 +739,69 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 undefined, skillAction('heqi_shi_shanxi', [sxTarget.index], [yingjiCard.id]), false)
         }
     }
+    // 绡舞（来莺儿）：出牌阶段限一次，依次令上/下家选择摸牌；走自定义询问，AI 在确认层选方向
+    if (knowsSkill(active, 'laiyinger_xiaowu') && !onceUsed('laiyinger_xiaowu')) {
+        offer('laiyinger_xiaowu', 30, ['value'], () => useSkill('laiyinger_xiaowu', []),
+            undefined, skillAction('laiyinger_xiaowu', []), false)
+    }
+    // 乱击（界袁绍）：两张同花色手牌当【万箭齐发】，手上有对子且场上有敌人时报价
+    if (knowsSkill(active, 'yuanshao_jie_luanji') && !onceUsed('yuanshao_jie_luanji')) {
+        const bySuit = new Map<string, Card[]>()
+        for (const c of hand) {
+            if (!bySuit.has(c.suit)) bySuit.set(c.suit, [])
+            bySuit.get(c.suit)!.push(c)
+        }
+        const pair = [...bySuit.values()].filter((cs) => cs.length >= 2)
+            .map((cs) => cs.sort((a, b) => keepValue(a) - keepValue(b)).slice(0, 2))
+            .sort((a, b) => (keepValue(a[0]) + keepValue(a[1])) - (keepValue(b[0]) + keepValue(b[1])))[0]
+        if (pair && enemies.length > 0) {
+            const ids = pair.map((c) => c.id)
+            offer('yuanshao_jie_luanji', 52, ['value'], () => useSkill('yuanshao_jie_luanji', [], ids),
+                undefined, skillAction('yuanshao_jie_luanji', [], ids), false)
+        }
+    }
+    // 乱斗池 2026-12-21 批次主动技
+    if (knowsSkill(active, 'heyan_qingtan') && !onceUsed('heyan_qingtan')) {
+        offer('heyan_qingtan', 30, ['value'], () => useSkill('heyan_qingtan', []),
+            undefined, skillAction('heyan_qingtan', []), false)
+    }
+    if (knowsSkill(active, 'wufu_zhonge') && !onceUsed('wufu_zhonge') && (enemies[0] ?? inRangeFoes[0])) {
+        const zt = enemies[0] ?? inRangeFoes[0]
+        offer('wufu_zhonge', 46, ['value'], () => useSkill('wufu_zhonge', [zt.index]),
+            undefined, skillAction('wufu_zhonge', [zt.index]), false)
+    }
+    if (knowsSkill(active, 'wufu_juekai') && !onceUsed('wufu_juekai')) {
+        offer('wufu_juekai', 36, ['value'], () => useSkill('wufu_juekai', []),
+            undefined, skillAction('wufu_juekai', []), false)
+    }
+    if (knowsSkill(active, 'huangchengyan_jiezhen') && !onceUsed('huangchengyan_jiezhen') && enemies[0]) {
+        const jt = enemies[0]
+        offer('huangchengyan_jiezhen', 34, ['value'], () => useSkill('huangchengyan_jiezhen', [jt.index]),
+            undefined, skillAction('huangchengyan_jiezhen', [jt.index]), false)
+    }
+    if (knowsSkill(active, 'yanfuren_sp_channi') && !onceUsed('yanfuren_sp_channi') && enemies[0] && hand.length > 0) {
+        const ct = enemies[0]
+        const lowCard = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        if (lowCard) {
+            offer('yanfuren_sp_channi', 40, ['value'], () => useSkill('yanfuren_sp_channi', [ct.index], [lowCard.id]),
+                undefined, skillAction('yanfuren_sp_channi', [ct.index], [lowCard.id]), false)
+        }
+    }
+    if (knowsSkill(active, 'zhangmancheng_luecheng') && !onceUsed('zhangmancheng_luecheng') && (inRangeFoes[0] ?? enemies[0])) {
+        const lt = inRangeFoes[0] ?? enemies[0]
+        offer('zhangmancheng_luecheng', 42, ['value'], () => useSkill('zhangmancheng_luecheng', [lt.index]),
+            undefined, skillAction('zhangmancheng_luecheng', [lt.index]), false)
+    }
+    if (knowsSkill(active, 'weifeng_huozhong') && !onceUsed('weifeng_huozhong') && hand.length > 0) {
+        const targets = inRangeFoes.length > 0 ? inRangeFoes.map((f) => f.index) : []
+        if (targets.length > 0) {
+            const lowCard = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+            if (lowCard) {
+                offer('weifeng_huozhong', 38, ['value'], () => useSkill('weifeng_huozhong', targets, [lowCard.id]),
+                    undefined, skillAction('weifeng_huozhong', targets, [lowCard.id]), false)
+            }
+        }
+    }
     // 乱斗池新批次主动技（按技能 id 直接报价，具体结算由技能包负责）
     if (knowsSkill(active, 'linglie_shouhu') && !onceUsed('linglie_shouhu') && inRangeFoes[0]) {
         const foe = inRangeFoes[0]
@@ -798,6 +861,22 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     if (knowsSkill(active, 'renwan_juanji') && !onceUsed('renwan_juanji')) {
         offer('renwan_juanji', 34, ['value'], () => useSkill('renwan_juanji', [], [], { juanjiMode: '3' }),
             undefined, skillAction('renwan_juanji', [], [], { juanjiMode: '3' }), false)
+    }
+    // 乱斗池 2026-12-21 第二批主动技：骁决 / 通绝
+    if (knowsSkill(active, 'yanliang_xing_xiaojue') && (enemies[0] ?? inRangeFoes[0])) {
+        const xjFoe = enemies[0] ?? inRangeFoes[0]
+        offer('yanliang_xing_xiaojue', 44, ['value'], () => useSkill('yanliang_xing_xiaojue', [xjFoe.index]),
+            undefined, skillAction('yanliang_xing_xiaojue', [xjFoe.index]), false)
+    }
+    if (knowsSkill(active, 'liuyan_tongjue') && !onceUsed('liuyan_tongjue') && hand.length > 0) {
+        const low = [...hand].sort((a, b) => keepValue(a) - keepValue(b))[0]
+        const qunAlly = state.generals
+            .map((g, index) => ({ g, index }))
+            .find(({ g, index }) => g.alive && g !== active && g.faction === active.faction)
+        if (low && qunAlly) {
+            offer('liuyan_tongjue', 22, ['value'], () => useSkill('liuyan_tongjue', [qunAlly.index], [low.id]),
+                undefined, skillAction('liuyan_tongjue', [qunAlly.index], [low.id]), false)
+        }
     }
     if (knowsSkill(active, 'xuelingyun_anzhi') && !onceUsed('xuelingyun_anzhi')
         && active.xuelingyunAnzhiDisabledTurn !== (state.turnSerial ?? 0)) {
@@ -1739,7 +1818,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     // 调低＝把溢出的牌当【杀】打出去，两者都划算。杀的目标由引擎弹面板（`malun_yingying_target`），
     // 出牌阶段只报「有敌人可打」这一条闸，真正的集火目标在回应面板里挑。
     if (knowsSkill(active, 'malun_yingying')) {
-        const yyLimit = getHandLimit(active)
+        const yyLimit = getHandLimit(active, state.generals)
         if (enemies.some(({ g }) => g.alive) && hand.length !== yyLimit) {
             const yyDrawn = active.yingyingDraw ?? 0
             const yyDumped = active.yingyingDiscard ?? 0
@@ -1887,24 +1966,20 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         }
         break
     }
-    // 激将（界刘备·主帅技）：让边锋打出一张【杀】，视为自己使用一张无距离限制的普通【杀】。
-    // 只有「自己够不到」或「自己手里没有【杀】」时才值——否则自己出更省队友的牌。
-    // 它同样占【杀】的次数额度（引擎按普通杀结算），额度用完就不报。
-    if (knowsSkill(active, 'liubei_jie_jijiang') && active.seatRole === SeatRole.COMMANDER
-        && !onceUsed('liubei_jie_jijiang') && state.attackUsedThisTurn < slashQuota(state, active)) {
-        const jjFlankHasSlash = state.generals.some((g) => g.alive && g !== active
-            && g.faction === active.faction && g.seatRole !== SeatRole.COMMANDER && g.hand.some(isSlash))
-        if (jjFlankHasSlash) {
-            const jjOutOfRange = enemies.filter(({ g }) => g.alive
-                && !getAttackRange(active, g, state.generals).inRange)
-            const jjNoSlash = !hand.some(isSlash)
-            const jjPool = jjOutOfRange.length > 0 ? jjOutOfRange : (jjNoSlash ? enemies.filter(({ g }) => g.alive) : [])
-            const jjTarget = jjPool
-                .sort((a, b) => a.g.hp - b.g.hp || a.index - b.index)[0]
-            if (jjTarget) {
-                offer('liubei_jie_jijiang', 38 + (jjTarget.g.hp <= 2 ? 6 : 0), ['control'], () =>
-                    useSkill('liubei_jie_jijiang', [jjTarget.index]))
-            }
+    // 任能（孙权系列主公技）：吴势力其他角色在出牌阶段将一张装备交给主公。
+    // 只报最低价值的装备，避免拆掉关键装备；没有主公或没有装备则不报。
+    if (kingdomOf(active) === 'wu') {
+        const rnLord = state.generals.find((g) => g.alive && g !== active
+            && (knowsSkill(g, 'sunquan_renneng') || knowsSkill(g, 'sunquan_jing_renneng')
+                || knowsSkill(g, 'sunquan_sp_renneng')))
+        const rnSlots = Object.values(EquipSlot).filter((slot) => !!active.equip[slot])
+        const rnSlot = rnSlots.length > 0
+            ? rnSlots.sort((a, b) => keepValue(active.equip[a]!) - keepValue(active.equip[b]!))[0]
+            : undefined
+        if (rnLord && rnSlot) {
+            offer('sunquan_renneng', 24, ['value'], () =>
+                useSkill('sunquan_renneng', [], [], { equipSlot: rnSlot }),
+                undefined, skillAction('sunquan_renneng', [], []), false)
         }
     }
     // 制衡（SP孙权）：本回合弃牌堆张数比手牌还多时，发动就是纯白摸（摸至弃牌堆张数）。

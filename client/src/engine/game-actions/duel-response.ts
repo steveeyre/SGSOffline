@@ -39,6 +39,7 @@ export function initDuelResponse(d: DuelResponseDeps): void {
     deps = d
 }
 
+import { startQinwangDuel } from './lord-more-skills'
 export function handleDuelResponse(
     state: GameState,
     targetGeneral: GeneralInstance,
@@ -59,7 +60,19 @@ export function handleDuelResponse(
     const noteDuelResponded = () => {
         if (initiator?.alive) deps.maybeShize(state, initiator)
     }
-    // ── 镇胆①（闪赵云）：非基本手牌当【杀】打出
+    // ── 勤王（界刘谌）：令其他蜀势力角色依次打出一张【杀】
+    if (data.action === 'qinwang') {
+        if (!hasSkill(targetGeneral, 'liuchen_qinwang')) return { error: '你没有【勤王】' }
+        const started = startQinwangDuel(state, targetGeneral, ctx.requiredAttacks, {
+            opponentIdx,
+            initiatorGeneralIndex: ctx.initiatorGeneralIndex,
+            duelTargetIdx,
+            duelCardId: ctx.duelCardId,
+        })
+        if (!started) return { error: '没有能打出【杀】的其他蜀势力角色' }
+        state.pendingResponseQueue.shift()
+        return
+    }    // ── 镇胆①（闪赵云）：非基本手牌当【杀】打出
     if (data.action === 'zhendan') {
         const zdCard = data.cardId ? targetGeneral.hand.find((c) => c.id === data.cardId) : undefined
         const outcome = deps.applyZhendanRespond(state, targetGeneral, data.cardId, BasicCardName.ATTACK)

@@ -50,6 +50,7 @@ export interface CardUseDeps {
     maybeJuewei: (...args: any[]) => any
     maybeXuanqiu: (...args: any[]) => any
     maybeYidianDefer: (...args: any[]) => any
+    maybeXingwenchouLianzhanDefer: (...args: any[]) => any
     maybeKuangaoDefer: (...args: any[]) => any
     maybeJiaodiDefer: (...args: any[]) => any
     maybeChengxiangSpDefer: (...args: any[]) => any
@@ -121,6 +122,13 @@ export function handleUseCardImpl(
         return { error: '【复难】：本回合不能使用或打出此牌' }
     }
     const targets = resolveTargets(state, data)
+    // 通绝（刘焉）：以此法交给牌的其他群势力角色本回合不能成为刘焉使用牌的目标
+    if (general.liuyanTongjueLockTurn === state.turnSerial) {
+        const locked = general.liuyanTongjueLocked ?? []
+        if (targets.some(t => locked.includes(state.generals.indexOf(t)))) {
+            return { error: '【通绝】：本回合不能选择这些角色为你使用牌的目标' }
+        }
+    }
     // 黠慧（董白）：其他角色拿到“黠慧”牌后，体力值减少前不能使用
     if (xiahuiBlocksCard(general, card)) {
         return { error: '【黠慧】：这张牌在你的体力值减少前不能使用' }
@@ -165,6 +173,9 @@ export function handleUseCardImpl(
     // 佚典（孙邵）：使用基本牌或普通锦囊指定目标后，若弃牌堆没有同名牌，可额外选择一个目标
     if (!data.extra?.__yidianResume
         && deps.maybeYidianDefer(state, general, card, targets, data.extra)) return
+    // 连战（星文丑）：使用伤害牌指定唯一目标时，可额外选择一个目标或令此牌额外结算一次
+    if (!data.extra?.__lianzhanResume
+        && deps.maybeXingwenchouLianzhanDefer(state, general, card, targets, data.extra)) return
     // 犷骜（文钦）：用【杀】前先确认是否追加目标、以及令其对哪些目标无效
     if (!data.extra?.__kuangaoResume
         && deps.maybeKuangaoDefer(state, general, card, targets, data.extra, data.targetIndices ?? [])) return
@@ -221,7 +232,7 @@ export function handleUseCardImpl(
     // 弼昏（张华）：使用牌指定其他角色为目标时，若手牌数大于手牌上限，取消之
     if (hasSkill(general, 'zhanghua_bihun')
         && targets.some(t => t !== general)
-        && general.hand.length > getHandLimit(general)) {
+        && general.hand.length > getHandLimit(general, state.generals)) {
         const onlyTarget = targets.length === 1 ? targets[0] : undefined
         general.hand.splice(cardIdx, 1)
         if (onlyTarget && onlyTarget !== general) {

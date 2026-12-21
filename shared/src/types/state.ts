@@ -218,6 +218,8 @@ export interface GameState {
     fourHumanSide?: Faction
     /** 4v4：7/8 号位手牌置换尚未结束，队列清空后补跑开局技能与首回合 */
     fourSetupResume?: boolean
+    /** 4v4 造王：敌方忠臣被己方击杀后，立即判此阵营获胜 */
+    fourZaowangWinFaction?: Faction
 
     players: Record<string, Player>
     /** 各阵营当前的操作玩家 id（本地玩家 / AI / 热座） */
@@ -418,6 +420,8 @@ export interface GameState {
     cardUseInterceptAsked?: { cardId: string; hooks: number[] }
     /** 厉行②：已问过「取消目标」的（使用者:牌 id:目标集合）键，避免同一动作被反复询问 */
     lixingAskedKeys?: string[]
+    /** 延祸（何进）：本局内全场【杀】伤害 +1 的光环效果 */
+    hejinYanhuoAura?: boolean
 }
 
 /** 单方（暖/冷）的本局累计战绩 */

@@ -537,6 +537,7 @@ import { initDuelResponse } from './duel-response'
 import { resolveChengbianDuel } from './liubei-sp-skills'
 import { triggerChongzhen, drawTwoCount, resolveXiantuCost, cannotUseHandCards, triggerJianying, ZHENLIE_TRICK_NAMES, fuqiBlocksResponse, equippedCount, isZhichiImmune, maybeCongjian, resolveNegateWindow } from './skill-core'
 import { triggerWujingDuelResolved, maybeXuanqiu, maybeYidianDefer, maybePangtongLianhuanDefer, maybeHongyuan, maybeWeishuDraw, maybeYingtuTrigger } from './skill-hooks'
+import { maybeXingwenchouLianzhanDefer } from './zhugeguo-skills'
 import { afterDodgeCancelled, initDodgeResponse } from './dodge-response'
 import { initAutoExecute } from './auto-execute'
 import { juetaoStep, lanjiangDrawStep, maybeXianyingEnd, resumeAfterBizheng, xiaofanAfter, consumeTuishiBuff } from './skill-asks'
@@ -599,7 +600,7 @@ initCardUse({
         return outcome
     },
     handleTrickCard, handleUseSkillImpl, handleWushengAttack, isCardUsableAsAttack, maybeJuewei,
-    maybeXuanqiu, maybeYidianDefer, maybePangtongLianhuanDefer, triggerJianying,
+    maybeXuanqiu, maybeYidianDefer, maybeXingwenchouLianzhanDefer, maybePangtongLianhuanDefer, triggerJianying,
     maybeKuangaoDefer, maybeJiaodiDefer, maybeChengxiangSpDefer,
 })
 

@@ -22,6 +22,8 @@ export const PHASE_SUFFIXES = new Set([
     'take',
     // 吴懿【识变】②：额外指定目标那张牌的结算（与主询问分开，避免覆盖原牌的目标结算）
     'extra_resolve',
+    // 界刘备【仁德】：视为使用【借刀杀人】的两段目标选择
+    'jiedao_first', 'jiedao_second',
 ])
 
 /** 不属于任何武将技能的机制 id */

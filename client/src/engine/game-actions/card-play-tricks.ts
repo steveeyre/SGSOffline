@@ -23,6 +23,7 @@ import type { MoukuiJingMark } from '../transient-marks'
 import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import { applySlashPreHooks } from '../rule-hooks'
+import { runEquipEnterHooks } from './equip-enter-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
 import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, expAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
 import { askChooseTarget, askSkill, chainGeneral, compensateGreenDragon, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
@@ -252,7 +253,9 @@ export function handleTrickCard(
         const xianzhenTrickExtra = xianzhenExtraTarget(state, general)
         const xianzhenExtra = xianzhenTrickExtra && targets.length === 2 && targets.includes(xianzhenTrickExtra)
             ? xianzhenTrickExtra : undefined
-        const extraTargetGeneral = qiaoshuoExtra ?? xianzhenExtra
+        // 祈禳（诸葛果）：本回合使用因祈禳获得的普通锦囊可多选择一个目标
+        const qirangExtra = card.zhugeguoQirangExtraTarget && targets.length === 2 ? targets[1] : undefined
+        const extraTargetGeneral = qiaoshuoExtra ?? xianzhenExtra ?? qirangExtra
         // 帼武③（吕玲绮）：本阶段使用普通锦囊牌可以多指定至多两个目标
         const guowuExtraCount = (general.lvlingqiGuowuExtraTargets ?? 0)
         const guowuExtras = !extraTargetGeneral && guowuExtraCount > 0 && targets.length > 1
@@ -265,7 +268,7 @@ export function handleTrickCard(
                 context: {
                     autoExecute: true,
                     skillId: 'extra_target_use',
-                    skillName: qiaoshuoExtra ? '巧说' : '陷阵',
+                    skillName: qiaoshuoExtra ? '巧说' : xianzhenExtra ? '陷阵' : '祈禳',
                     extraCardId: card.id,
                     extraSourceIndex: state.generals.indexOf(general),
                     extraTargetIndex: state.generals.indexOf(extraTargetGeneral),
@@ -290,6 +293,11 @@ export function handleTrickCard(
             targets = [targets[0]]
         }
         const target = targets[0]
+        // 辞虑①（朱佩兰）：令此牌对其无效
+        if (card.cilvInvalidTargets?.includes(state.generals.indexOf(target))) {
+            addLog(state, `【${getGeneralName(target)}】【辞虑】令${cardFullName(card)}对其无效`)
+            return
+        }
         // 帷幕：不能被黑色锦囊指定
         if (hasWeimu(target) && isBlackCard) {
             return { error: '目标发动【帷幕】，不能被黑色锦囊指定' }
@@ -770,6 +778,7 @@ export function handleEquipCard(
     if (slot === EquipSlot.WEAPON) general.weaponEquipTurn = state.turnSerial ?? 0
     addLog(state, `【${getGeneralName(general)}】装备了${cardFullName(card)}`)
     triggerCongshi(state, general)
+    runEquipEnterHooks(state, general, card)
 }
 
 

@@ -1091,6 +1091,8 @@ export function dispatchCardUse(
     if (general.qiaoshuoWin && (card.category === CardCategory.BASIC || card.category === CardCategory.TRICK)) {
         general.qiaoshuoWin = false
     }
+    // 祈禳（诸葛果）：多选目标的效果只作用于这一张牌
+    if (card.zhugeguoQirangExtraTarget) card.zhugeguoQirangExtraTarget = false
     // 使用牌结算结束后的技能触发
     triggerUseCardResolvedHooks(state, general, card, targets.map(t => state.generals.indexOf(t)))
     // 飏驹（闪马超）：本回合每对其他角色使用一张牌，与其他角色的距离 -1

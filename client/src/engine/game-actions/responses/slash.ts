@@ -318,7 +318,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             general.hp = general.maxHp
             addLog(state, `【${getGeneralName(general)}】【燃己】将体力值回复至${general.maxHp}`)
         } else {
-            const rjLimit = getHandLimit(general)
+            const rjLimit = getHandLimit(general, state.generals)
             const rjNeed = rjLimit - general.hand.length
             if (rjNeed > 0) {
                 const rjDrawn = drawForGeneral(state, general, rjNeed)
