@@ -117,7 +117,7 @@
 }
 
 .four-seat.just-deployed {
-    animation: fourSeatFlash 1.2s ease-out 1;
+    animation: fourSeatFlash var(--t7) ease-out 1;
 }
 
 @keyframes fourSeatFlash {
@@ -254,6 +254,13 @@
 .four-draft-badge.ban {
     background: rgba(38, 30, 24, 0.88);
     color: var(--paper-100);
+}
+
+.four-draft-badge.lord-skill {
+    left: 3px;
+    right: auto;
+    background: rgba(180, 128, 28, 0.94);
+    color: var(--paper-50);
 }
 
 .four-draft-badge.warm {

@@ -81,6 +81,7 @@ import { initLechenZhanghuSkills } from './lechen-zhanghu-skills'
 import { initTaishiciSpSkills } from './taishici-sp-skills'
 import { initBrawlBatch1220Skills } from './laiyinger-skills'
 import { initBrawlHandSkills } from './brawl-hand-skills'
+import { initZhangfeiSpSkills } from './zhangfei-sp-skills'
 
 
 /** 各包需要的引擎回调并集：每个 init 只取自己那几个键，其余键会被忽略 */
@@ -147,6 +148,7 @@ export type SkillPackageDeps =
     & Parameters<typeof initTaishiciSpSkills>[0]
     & Parameters<typeof initBrawlBatch1220Skills>[0]
     & Parameters<typeof initBrawlHandSkills>[0]
+    & Parameters<typeof initZhangfeiSpSkills>[0]
 
 export function registerSkillPackages(deps: SkillPackageDeps): void {
     initWenqinSkills(deps)
@@ -217,6 +219,7 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initLechenZhanghuSkills(deps)
     initTaishiciSpSkills(deps)
     initBrawlBatch1220Skills(deps)
+    initZhangfeiSpSkills(deps)
 }
 
 

@@ -103,7 +103,7 @@ console.log('[神吕布]')
 }
 
 {
-    // 无谋：借刀当【杀】用，目标数应等于原锦囊的 2 个。
+    // 无谋：借刀杀人当【杀】用，目标数应等于原锦囊的 2 个。
     // 修复前 handleSlashUse 按【杀】默认上限（1 个）判定，必然返回「需要指定一个目标」，
     // 自对弈里表现为 AI 报价被拒（seed 3005）。
     const s = build(['lvbu_shen', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'zhangfei'])
@@ -122,11 +122,11 @@ console.log('[神吕布]')
         CardCategory.TRICK, { trickType: 'instant' })
     lvbu.hand = [borrow]
     const used = handleUseCard(s, lvbu.playerId, { cardId: 'wm-borrow', targetIndices: [0, 1] } as any)
-    check('无谋：借刀当【杀】用可指定两个目标', used === undefined, used)
+    check('无谋：借刀杀人当【杀】用可指定两个目标', used === undefined, used)
     check('无谋：两个目标各自进入【闪】响应',
         s.pendingResponseQueue.filter((p) => p.type === ResponseType.DODGE).length === 2, queue(s))
 
-    // 借刀→杀 的报价口径：两名目标都要落在【杀】的距离内；「被杀者在持刀者范围内」不再相关。
+    // 借刀杀人→杀 的报价口径：两名目标都要落在【杀】的距离内；「被杀者在持刀者范围内」不再相关。
     // 修复前这里对神吕布返回 true，AI 会报价一个引擎必然拒绝的组合（seed 3005）。
     const s2 = build(['lvbu_shen', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'zhangfei'])
     const lvbu2 = s2.generals[3]
@@ -134,12 +134,12 @@ console.log('[神吕布]')
         CardCategory.EQUIPMENT, { equipSlot: 'weapon', attackRange: 1 })
     const borrow2 = card('wm-borrow2', TrickCardName.BORROW_SWORD, CardSuit.SPADE, 7,
         CardCategory.TRICK, { trickType: 'instant' })
-    check('无谋：够不着持刀者时借刀不能报价',
+    check('无谋：够不着持刀者时借刀杀人不能报价',
         borrowSwordPairOk(s2, lvbu2, borrow2, 0, 1) === false,
         borrowSwordPairOk(s2, lvbu2, borrow2, 0, 1))
     lvbu2.equip.weapon = card('wm-kylin2', EquipmentCardName.KYLIN_BOW, CardSuit.HEART, 5,
         CardCategory.EQUIPMENT, { equipSlot: 'weapon', attackRange: 5 })
-    check('无谋：够得着时借刀的两个目标都可报价',
+    check('无谋：够得着时借刀杀人的两个目标都可报价',
         borrowSwordPairOk(s2, lvbu2, borrow2, 0, 1) === true,
         borrowSwordPairOk(s2, lvbu2, borrow2, 0, 1))
 }

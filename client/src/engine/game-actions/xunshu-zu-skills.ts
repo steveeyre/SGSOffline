@@ -102,7 +102,7 @@ const CARD_NAME_LABEL: Partial<Record<string, string>> = {
     [TrickCardName.HARVEST]: '五谷丰登',
     [TrickCardName.FIRE_ATTACK]: '火攻',
     [TrickCardName.IRON_CHAIN]: '铁索连环',
-    [TrickCardName.BORROW_SWORD]: '借刀',
+    [TrickCardName.BORROW_SWORD]: '借刀杀人',
 }
 
 const labelOfName = (name: string) => CARD_NAME_LABEL[name] ?? name

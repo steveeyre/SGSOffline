@@ -560,7 +560,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
             .filter((c) => c.discardTurn === state.turnSerial && !tlUsed.includes(c.id)
                 && c.name !== TrickCardName.NEGATE)
         // 探乱拿出来的牌走 handleBasicCard / handleTrickCard 结算，合法性必须与「从手里打出」同口径：
-        // quoteVirtualUse 统一算次数、距离与目标是否合法；借刀（要两名目标）与延时锦囊
+        // quoteVirtualUse 统一算次数、距离与目标是否合法；借刀杀人（要两名目标）与延时锦囊
         // （判定区还有额外限制）单目标技能给不全，那里直接判不可用
         const tlInfo = (c: Card) => quoteVirtualUse(state, active, c)
         const tlCard = tlCands.find((c) => tlInfo(c).usable)

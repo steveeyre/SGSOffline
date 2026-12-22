@@ -54,7 +54,7 @@ export interface DockCtx {
     pendingResponse: PendingResponse | null | undefined
     myPendingResponse: boolean
     hasPendingOptions: boolean
-    /** 界面上该提示谁的“间”——借刀/奸灭这类第三方提示 */
+    /** 界面上该提示谁的“间”——借刀杀人/奸灭这类第三方提示 */
     jianmiePromptOwner: string | null | undefined
 
     // ── 选牌与选目标 ──

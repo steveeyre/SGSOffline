@@ -532,14 +532,14 @@ export function respondSkillInteractions(
                 const txVictim = state.generals[(ctx.killTargetIndex as number) ?? -1]
                 if (txVictim && !isEnemy(state, txVictim, playerId)) break
             }
-            // 借刀：被借刀的人要砍「被砍者」，砍不到（距离不够）时只能放弃——
+            // 借刀杀人：被借刀杀人的人要砍「被砍者」，砍不到（距离不够）时只能放弃——
             // 硬交【杀】会被引擎判「距离太远」整条拒掉（seed 3496 的 2 次拒绝）。
             const bkVictimIndex = ctx.killTargetIndex as number | undefined
             if (ctx.skillId !== 'zhaoyan_tongxie_slash' && typeof bkVictimIndex === 'number') {
                 const bkVictim = state.generals[bkVictimIndex]
                 const bkSelf = state.generals[targetIndex]
                 if (bkVictim && bkSelf && !getAttackRange(bkSelf, bkVictim, state.generals).inRange) break
-                // 借刀找的是队友：武器交给使用者更有价值时，队友应放弃出杀交出武器，
+                // 借刀杀人找的是队友：武器交给使用者更有价值时，队友应放弃出杀交出武器，
                 // 而不是手里有杀就无条件砍敌方（题23：B 的诸葛连弩交给有三张杀的 A）。
                 if (pending.type === ResponseType.BORROW_SWORD_RESPONSE
                     && typeof ctx.userIndex === 'number' && bkVictim && bkSelf) {
@@ -772,6 +772,7 @@ export function respondSkillInteractions(
                     ['armor', victim?.equip.armor],
                     ['minus_horse', victim?.equip.minus_horse],
                     ['plus_horse', victim?.equip.plus_horse],
+                    ['treasure', victim?.equip.treasure],
                 ]
                 const allowed = ctx.equipSlots as string[] | undefined
                 const hand = [...(self?.hand ?? [])]

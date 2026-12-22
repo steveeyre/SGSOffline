@@ -100,7 +100,7 @@
 | 沉雅（wanghun_zu_chenya） | wanghun_zu | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 陈情（caiwenji_sp_chenqing） | caiwenji_sp | · | 1 | 1 | · | · | · | · | · | · | 1 | 3 |
 | 称贤（zhenji_shan_chengxian） | zhenji_shan | · | 1 | · | · | · | · | · | · | · | · | 1 |
-| 称象（caochong_sp_chengxiang） | caochong_sp | 1 | · | · | · | · | · | · | · | · | · | 1 |
+| 称象（caochong_shu_chengxiang） | caochong_shu | 1 | · | · | · | · | · | · | · | · | · | 1 |
 | 称象（caochong_chengxiang） | caochong_jie | · | · | · | · | · | · | · | · | · | 1 | 1 |
 | 成略（xuyou_chenglue） | xuyou | · | 1 | · | · | · | · | · | · | · | · | 1 |
 | 成章（caozhi_jie_chengzhang） | caozhi_jie | · | · | · | · | · | · | · | · | · | · | 0 |
@@ -686,7 +686,7 @@
 | 仁德（liubei_rende） | liubei | · | · | · | · | · | · | · | · | · | · | 0 |
 | 仁德（liubei_jie_rende） | liubei_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 仁善（liuzhang_mou_renshan） | liuzhang_mou | · | 1 | · | · | · | · | · | · | · | · | 1 |
-| 仁心（caochong_sp_renxin） | caochong_sp | · | · | · | · | · | · | · | · | · | · | 0 |
+| 仁心（caochong_shu_renxin） | caochong_shu | · | · | · | · | · | · | · | · | · | · | 0 |
 | 仁心（caochong_renxin） | caochong_jie | · | · | · | · | · | · | · | · | · | · | 0 |
 | 仁政（luotong_renzheng） | luotong | · | · | · | · | · | · | · | · | · | · | 0 |
 | 忍戒（simayi_shen_renjie） | simayi_shen | · | · | · | · | · | · | · | · | · | · | 0 |

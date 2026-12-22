@@ -96,6 +96,59 @@ import { maybeXushiWenguaGive } from '../../src/engine/game-actions/brawl-hand-s
     check('鸱张：使用者本人不受限', !chizhangBlocksCard(s, 'cz-src', hz, card('cz-red2', 'shan', CardSuit.DIAMOND, 3)))
 }
 
+// 鸱张：使用伤害牌指定目标后由黄祖自选若干张（至少 1 张）手牌弃置（不再自动全弃）
+{
+    const s = build(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 461)
+    const hz = s.generals[3]
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    hz.hand = [
+        card('cz2-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('cz2-red', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('cz2-black', BasicCardName.DODGE, CardSuit.CLUB, 3),
+    ]
+    const useRes = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'cz2-slash', targetIndices: [4] } as any)
+    check('鸱张：使用伤害牌指定目标后先询问是否弃牌（不自动全弃）',
+        !(useRes && 'error' in (useRes as any)) && !!findPending(s, 'huangzu_chizhang'),
+        `${JSON.stringify(useRes ?? null)} queue=${queue(s)}`)
+    const pick = findPending(s, 'huangzu_chizhang') as any
+    const czCands: string[] = pick?.context?.candidateCardIds ?? []
+    check('鸱张：由黄祖自选若干张（至少 1 张），候选不含打出的伤害牌',
+        pick?.type === ResponseType.SKILL_PICK_CARD && pick.context?.minCount === 1
+        && czCands.includes('cz2-red') && czCands.includes('cz2-black') && !czCands.includes('cz2-slash'),
+        JSON.stringify(pick?.context ?? null))
+    const zero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+    check('鸱张：若干张≥1，选 0 张被拒绝且询问仍在',
+        !!zero && 'error' in zero && !!findPending(s, 'huangzu_chizhang'), JSON.stringify(zero))
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['cz2-red'] } as any)
+    check('鸱张：按所选只弃置 1 张，并记录红色封锁',
+        !hz.hand.some((c: any) => c.id === 'cz2-red') && hz.hand.some((c: any) => c.id === 'cz2-black')
+        && s.discard.some((c: any) => c.id === 'cz2-red')
+        && s.chizhangBan?.cardId === 'cz2-slash' && s.chizhangBan?.colors.join(',') === 'red',
+        { hand: hz.hand.map((c: any) => c.id), ban: s.chizhangBan })
+    check('鸱张：弃牌续跑后伤害牌照常进入响应窗口',
+        s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE), queue(s))
+}
+
+// 鸱张：点「放弃」→ 不弃牌、不记颜色封锁，伤害牌照常结算
+{
+    const s = build(['huangzu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 462)
+    const hz = s.generals[3]
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    hz.hand = [
+        card('cz3-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('cz3-red', BasicCardName.DODGE, CardSuit.HEART, 2),
+    ]
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'cz3-slash', targetIndices: [4] } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    check('鸱张：放弃则不弃牌且无颜色封锁',
+        hz.hand.some((c: any) => c.id === 'cz3-red') && !s.chizhangBan,
+        { hand: hz.hand.map((c: any) => c.id), ban: s.chizhangBan })
+    check('鸱张：放弃后伤害牌照常进入响应窗口',
+        s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE), queue(s))
+}
+
 // 神品（卫瓘）：判定牌生效前改判与颜色校验
 {
     const s = build(['weiguan', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 55)

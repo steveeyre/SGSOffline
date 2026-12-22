@@ -117,10 +117,10 @@ function giveReach(g: any) {
     }
 }
 
-// ── E. 称象：成为目标先摸一张 → 输入算式 → 逐张要牌（同点数自选）→ 取消目标 ──
+// ── E. 称象：成为目标 → 弃至少两张牌（各用一次四则运算凑此牌点数）→ 取消目标 → 摸两张 ──
 {
-    // 攻方是人类（3），SP曹冲是 AI（1）
-    const st = build(['caocao', 'zhenji', 'guojia'], ['liubei', 'caochong_sp', 'sunquan'], 1305)
+    // 攻方是人类（3），数曹冲是 AI（1）
+    const st = build(['caocao', 'zhenji', 'guojia'], ['liubei', 'caochong_shu', 'sunquan'], 1305)
     const cx = st.generals[1]
     const atk = st.generals[3]
     st.activeGeneralIndex = 3
@@ -129,48 +129,34 @@ function giveReach(g: any) {
     atk.hand = [card('cx-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
     cx.hp = 2
     cx.hand = [
-        card('cx-cost3', BasicCardName.DODGE, CardSuit.SPADE, 3), // 点数 3 的代价
-        card('cx-keep', BasicCardName.PEACH, CardSuit.CLUB, 1),
+        card('cx-cost3', BasicCardName.DODGE, CardSuit.SPADE, 3),
+        card('cx-cost4', BasicCardName.DODGE, CardSuit.CLUB, 4),
+        card('cx-cost5', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
     ]
-    // 牌堆放一张点数 4 的牌，供「摸一张」抽到，用来凑算式 3+4
-    st.deck = [card('cx-d4', BasicCardName.PEACH, CardSuit.CLUB, 4)]
-    const handBefore = cx.hand.length
+    st.deck = [
+        card('cx-d1', BasicCardName.PEACH, CardSuit.CLUB, 1),
+        card('cx-d2', BasicCardName.PEACH, CardSuit.CLUB, 2),
+    ]
     const useOut = handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'cx-slash', targetIndices: [1] } as any) as any
-    const ask = findPending(st, 'caochong_sp_chengxiang')
+    const ask = findPending(st, 'caochong_shu_chengxiang')
     check('称象：成为目标时询问', !!ask, `${JSON.stringify(useOut)} | ${queue(st)}`)
-    check('称象：询问前已先摸一张（净 +1）', cx.hand.length === handBefore + 1,
-        `hand=${cx.hand.map((c: any) => c.id)}`)
     if (ask) {
         st.pendingResponseQueue = [ask]
-        // 算式写错：结果不是 7，询问必须留在队首
-        const bad = handleRespond(st, AI_PLAYER_ID, { action: 'calc', expr: '3+3' } as any) as any
-        check('称象：算式结果不符时拒绝且询问保留',
-            !!(bad && bad.error) && (st.pendingResponseQueue[0] as any) === ask, JSON.stringify(bad))
-        // 3+4 正确：先要一张点数 3 的牌
-        handleRespond(st, AI_PLAYER_ID, { action: 'calc', expr: '3+4' } as any)
-        const pick3 = findPending(st, 'caochong_sp_chengxiang_pick')
-        check('称象：算式通过后逐张要牌（先要点数 3）',
-            !!pick3 && (pick3.context as any).caochong_sp_chengxiang_pick_value === 3, queue(st))
-        if (pick3) {
-            st.pendingResponseQueue = [pick3]
-            handleRespond(st, AI_PLAYER_ID, { cardIds: ['cx-cost3'] } as any)
-        }
-        const pick4 = findPending(st, 'caochong_sp_chengxiang_pick')
-        check('称象：再要点数 4 的牌（同点数有多张时靠自己挑）',
-            !!pick4 && (pick4.context as any).caochong_sp_chengxiang_pick_value === 4, queue(st))
-        if (pick4) {
-            st.pendingResponseQueue = [pick4]
-            handleRespond(st, AI_PLAYER_ID, { cardIds: ['cx-d4'] } as any)
-        }
-        const targets = findPending(st, 'caochong_sp_chengxiang_targets')
-        check('称象：算式里的牌都弃掉后进入「取消目标」', !!targets, queue(st))
+        // 只给一张牌：不足两张须拒绝且询问保留
+        const bad = handleRespond(st, AI_PLAYER_ID, { action: 'confirm', cardIds: ['cx-cost3'] } as any) as any
+        check('称象：少于两张牌不能发动', !!(bad && bad.error) && (st.pendingResponseQueue[0] as any) === ask,
+            JSON.stringify(bad))
+        // 3×4-5=7：三张牌恰好各用一次
+        handleRespond(st, AI_PLAYER_ID, { action: 'confirm', expr: '3*4-5', cardIds: ['cx-cost3', 'cx-cost4', 'cx-cost5'] } as any)
+        const targets = findPending(st, 'caochong_shu_chengxiang_targets')
+        check('称象：弃运算牌后进入「取消目标」', !!targets, queue(st))
         if (targets) {
             st.pendingResponseQueue = [targets]
             handleRespond(st, AI_PLAYER_ID, { targetIndices: [1] } as any)
         }
-        check('称象：按算式弃掉对应点数的牌（不再额外摸牌，净 -1）',
-            !cx.hand.some((c: any) => c.id === 'cx-cost3') && !cx.hand.some((c: any) => c.id === 'cx-d4')
-            && cx.hand.length === handBefore - 1,
+        check('称象：取消目标后摸两张牌',
+            !cx.hand.some((c: any) => c.id.startsWith('cx-cost'))
+            && cx.hand.length === 2,
             `hand=${cx.hand.map((c: any) => c.id)}`)
         check('称象：取消自己后不再向自己索要【闪】、体力不变',
             cx.hp === 2 && st.pendingResponseQueue.length === 0,
@@ -180,26 +166,28 @@ function giveReach(g: any) {
 
 // ── F. 称象：唯一目标被取消 → 这张牌离手进弃牌堆（防 AI 拿同一张牌反复触发） ──
 {
-    const st = build(['caocao', 'zhenji', 'guojia'], ['liubei', 'caochong_sp', 'sunquan'], 1306)
+    const st = build(['caocao', 'zhenji', 'guojia'], ['liubei', 'caochong_shu', 'sunquan'], 1306)
     const cx = st.generals[1]
     const atk = st.generals[3]
     st.activeGeneralIndex = 3
     st.turnSerial = 1
     atk.hand = [card('cx-dismantle', TrickCardName.DISMANTLE, CardSuit.SPADE, 3, CardCategory.TRICK)]
-    cx.hand = [card('cx-c3', BasicCardName.DODGE, CardSuit.HEART, 3)]
-    st.deck = [card('cx-x', BasicCardName.PEACH, CardSuit.CLUB, 9)]
+    cx.hand = [
+        card('cx-c3', BasicCardName.DODGE, CardSuit.HEART, 3),
+        card('cx-c1', BasicCardName.DODGE, CardSuit.CLUB, 1),
+    ]
+    st.deck = [
+        card('cx-x1', BasicCardName.PEACH, CardSuit.CLUB, 9),
+        card('cx-x2', BasicCardName.PEACH, CardSuit.CLUB, 8),
+    ]
     const useOut = handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'cx-dismantle', targetIndices: [1] } as any) as any
-    const ask = findPending(st, 'caochong_sp_chengxiang')
+    const ask = findPending(st, 'caochong_shu_chengxiang')
     check('称象：过河拆桥也能触发', !!ask, `${JSON.stringify(useOut)} | ${queue(st)}`)
     if (ask) {
         st.pendingResponseQueue = [ask]
-        handleRespond(st, AI_PLAYER_ID, { action: 'calc', expr: '3' } as any)
-        const pick = findPending(st, 'caochong_sp_chengxiang_pick')
-        if (pick) {
-            st.pendingResponseQueue = [pick]
-            handleRespond(st, AI_PLAYER_ID, { cardIds: ['cx-c3'] } as any)
-        }
-        const targets = findPending(st, 'caochong_sp_chengxiang_targets')
+        // 3×1=3：两张牌各用一次
+        handleRespond(st, AI_PLAYER_ID, { action: 'confirm', expr: '3*1', cardIds: ['cx-c3', 'cx-c1'] } as any)
+        const targets = findPending(st, 'caochong_shu_chengxiang_targets')
         if (targets) {
             st.pendingResponseQueue = [targets]
             handleRespond(st, AI_PLAYER_ID, { targetIndices: [1] } as any)
@@ -213,7 +201,7 @@ function giveReach(g: any) {
 
 // ── G. 仁心（SP曹冲）：翻面并弃装备，把体力回复至 1 点 ──
 {
-    const st = build(['caocao', 'huatuo', 'caochong_sp'], ['liubei', 'guojia', 'zhenji'], 1307)
+    const st = build(['caocao', 'huatuo', 'caochong_shu'], ['liubei', 'guojia', 'zhenji'], 1307)
     st.turnSerial = 1
     const cc = st.generals[5]
     const d = st.generals[4]
@@ -221,12 +209,12 @@ function giveReach(g: any) {
         CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
     d.hp = -2
     enterDyingState(st, st.generals[3], d)
-    const rxAsk = findPending(st, 'caochong_sp_renxin')
+    const rxAsk = findPending(st, 'caochong_shu_renxin')
     check('仁心（SP）：其他角色进入濒死时询问', !!rxAsk && rxAsk.targetGeneralIndex === 5, queue(st))
     if (rxAsk) {
         st.pendingResponseQueue = [rxAsk]
         handleRespond(st, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
-        const pick = findPending(st, 'caochong_sp_renxin')
+        const pick = findPending(st, 'caochong_shu_renxin')
         if (pick) {
             st.pendingResponseQueue = [pick]
             handleRespond(st, HUMAN_PLAYER_ID, { cardIds: ['rx-w'] } as any)

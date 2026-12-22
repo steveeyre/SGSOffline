@@ -34,7 +34,8 @@ import { getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { runJudgePhase, startJudgePhase } from '../turn-judge-phase'
-import { hasSkill, indexOfGeneral, notifyHpChanged, recoverHp } from './base'
+import { hasSkill, indexOfGeneral, notifyHpChanged, recoverHp, registerHealPreHook } from './base'
+import { drawCards } from '../deck'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 
 export const XUMOU = 'simayi_sp_xumou'
@@ -339,6 +340,40 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XUYING}_target`, ((st
     const result = runJudgePhase(state, target)
     if (state.pendingResponseQueue.length === 0 && !state.negateWindow) {
         addLog(state, `【${getGeneralName(target)}】的额外判定阶段结束（跳过出牌=${result.skipAction}）`)
+    }
+}) as ResponseHandler)
+
+// 蓄逆①：回复体力时，可以改为蓄谋牌堆顶的两张牌（先拦下回复，确认后再决定是否改为蓄谋）
+const XUYING_HEAL = 'simayi_sp_xuying_heal'
+registerHealPreHook((state, target, amount) => {
+    if (amount <= 0 || !target.alive) return amount
+    if (!hasSkill(target, XUYING) || target.xuyingHealBypass) return amount
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, target),
+        context: {
+            skillId: XUYING_HEAL, skillName: '蓄逆',
+            description: '你回复体力时，可以改为蓄谋牌堆顶的两张牌？',
+            options: [{ action: 'xumou', label: '改为蓄谋牌堆顶两张' }, { action: 'decline', label: '照常回复体力' }],
+            xuyingHealAmount: amount,
+        },
+    })
+    return 0
+})
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUYING_HEAL, ((state, general, pending, data) => {
+    state.pendingResponseQueue.shift()
+    const amount = Number((pending.context as Record<string, any>).xuyingHealAmount ?? 1)
+    if (String(data.action ?? '') === 'xumou') {
+        const top = drawCards(state, Math.min(2, state.deck.length))
+        placeXumou(state, general, top)
+        addLog(state, `【${getGeneralName(general)}】【蓄逆】改为蓄谋牌堆顶的${top.length}张牌`)
+        return
+    }
+    general.xuyingHealBypass = true
+    try {
+        recoverHp(state, general, amount)
+    } finally {
+        general.xuyingHealBypass = false
     }
 }) as ResponseHandler)
 

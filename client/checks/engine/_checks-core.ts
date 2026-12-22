@@ -1278,7 +1278,7 @@ console.log('[骁果]')
 
 console.log('[出杀次数：只约束当前回合角色自己的出牌阶段]')
 {
-    // 借刀：被要求出杀的武将不在自己的出牌阶段，这一刀既不占额度，也不该被额度挡住
+    // 借刀杀人：被要求出杀的武将不在自己的出牌阶段，这一刀既不占额度，也不该被额度挡住
     const state = build(['zhangfei', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3310)
     const active = state.generals[3]
     const holder = state.generals[0]
@@ -1294,16 +1294,16 @@ console.log('[出杀次数：只约束当前回合角色自己的出牌阶段]')
     ]
     state.activeGeneralIndex = 3
     const borrow = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'bd1', targetIndices: [0, 1] } as any)
-    check('借刀可以使用', !(borrow && 'error' in borrow), borrow)
+    check('借刀杀人可以使用', !(borrow && 'error' in borrow), borrow)
     // 无懈可击窗口：无人响应后进入持刀者的出杀询问
     negateWindowTimeout(state)
     const ask = state.pendingResponseQueue.find((p: any) => p.type === ResponseType.BORROW_SWORD_RESPONSE)
-    check('借刀询问持刀者出杀', !!ask, queue(state))
+    check('借刀杀人询问持刀者出杀', !!ask, queue(state))
     if (ask) {
         state.pendingResponseQueue = [ask]
         handleRespond(state, AI_PLAYER_ID, { cardId: 'sl1' } as any)
-        check('借刀出的杀不占出牌阶段额度', state.attackUsedThisTurn === 0, state.attackUsedThisTurn)
-        check('借刀的杀照常进入闪响应',
+        check('借刀杀人出的杀不占出牌阶段额度', state.attackUsedThisTurn === 0, state.attackUsedThisTurn)
+        check('借刀杀人的杀照常进入闪响应',
             state.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE), queue(state))
         state.pendingResponseQueue = []
         const used = handleUseCard(state, HUMAN_PLAYER_ID, { cardId: 'sl2', targetIndices: [2] } as any)

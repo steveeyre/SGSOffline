@@ -13,6 +13,7 @@ import { createDeck165, shuffleDeck } from '../../engine/cards'
 import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { drawCards } from '../../engine/deck'
 import { addLog, createGeneralInstance } from '../../engine/game-state'
+import { applyLordSkillModeRule } from '../../engine/lord-skill-rules'
 import { initGameActions } from '../../engine/game-actions/lifecycle'
 import { getGeneralById, type GeneralPoolVersion } from '../../engine/generals'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID } from '../../engine/local-match'
@@ -90,6 +91,7 @@ export function setupFourPlay(state: GameState): void {
         const faction = draft.seatFactions[seat]
         const playerId = state.factionPlayerIds[faction]
         const general = createGeneralInstance(def, playerId, faction, fourRoleOfSeat(draft, seat))
+        applyLordSkillModeRule(general, GameMode.FOUR_VS_FOUR)
         if (general.seatRole === SeatRole.FOUR_LORD) {
             general.maxHp += 1
             general.hp += 1

@@ -56,7 +56,10 @@ import { maybeTongshangRoundStart } from './game-actions/wukuang-skills'
 import { maybeWangbiZhini } from './game-actions/wangbi-skills'
 import { maybeTianfengGangjian } from './game-actions/tianfeng-skills'
 import { maybeLiaohuaDangxian, maybeLiaohuaFuxiPrep } from './game-actions/liaohua-skills'
-import { maybeClearWenjiShadow } from './game-actions/liuqi-sp-skills'
+import { maybeClearWenjiShadow, clearDiaohuShadows } from './game-actions/liuqi-sp-skills'
+import { maybeJiaohaoPrepare } from './game-actions/zhangfei-sp-skills'
+import { maybeZhangrenFuniRoundStart } from './game-actions/zhangren-caofang-skills'
+import { maybeSimazhaoZhaoxiongPrepare } from './game-actions/simazhao-skills'
 import { maybeClearLixingAsked } from './game-actions/yujin-sp-skills'
 import { maybeWuyiShibian } from './game-actions/wuyi-skills'
 import { maybeChenshiQingbeiRoundStart, clearNewBatchTurnState, maybeCaoyiMiyiStart, maybeXuxinYuxianRoundStart, maybeCaosongYizhengOwnerTurnStart } from './game-actions/brawl-passive-new-skills'
@@ -898,7 +901,7 @@ export function runTurnStart(state: GameState): void {
             context: {
                 skillId: 'guanqiujian_hongju',
                 skillName: '鸿举',
-                description: `“荣”${general.generalPile!.length}张：摸等量牌，可用任意张手牌替换等量“荣”，然后减1点体力上限并获得【清侧】`,
+                description: `“荣”${general.generalPile!.length}张：摸等量牌，可用若干张手牌替换等量“荣”（至少1张），然后减1点体力上限并获得【清侧】`,
             },
         })
         addLog(state, `【${name}】可发动【鸿举】`)
@@ -1132,6 +1135,11 @@ export function runTurnStart(state: GameState): void {
     // 英魂（孙坚）：准备阶段→选一名其他角色+选模式（摸X弃1 / 摸1弃X，X=损失体力）
     // 刚到自己的回合：问计（SP刘琦）②的隐身结束
     maybeClearWenjiShadow(state, general)
+    maybeJiaohaoPrepare(state, general)
+    maybeZhangrenFuniRoundStart(state)
+    maybeSimazhaoZhaoxiongPrepare(state, general)
+    // 调虎离山只持续到上一回合结束：任何新回合开始时统一清除
+    clearDiaohuShadows(state)
     maybeClearLixingAsked(state)
     // 识变（吴懿）：每轮开始时选一名其他角色（按轮去重）
     maybeWuyiShibian(state, general)

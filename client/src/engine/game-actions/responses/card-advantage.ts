@@ -126,21 +126,21 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|lifeng_tunchu': (state, general, pending, data) => {
         const action = data.action as string | undefined
         const cardIds = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
-        state.pendingResponseQueue.shift()
-        if (action === 'decline') {
-            addLog(state, `【${getGeneralName(general)}】【屯储】未将手牌置于武将牌上`)
-            continuePlayPhaseEnd(state, general)
-            return
+        // 文本是「将若干张手牌置于武将牌上」：若干张 = 至少 1 张；不想发动已在确认阶段点不发动
+        if (action === 'decline' || cardIds.length === 0) {
+            return { error: '请选择至少一张手牌置于武将牌上（不想发动请点不发动）' }
         }
+        if (cardIds.some(id => !general.hand.some(c => c.id === id))) {
+            return { error: '只能选择手牌' }
+        }
+        state.pendingResponseQueue.shift()
         const placed: Card[] = []
         for (const id of cardIds) {
             const taken = detachCardFromHandOrEquip(state, general, id)
             if (!('error' in taken)) placed.push(taken)
         }
         general.liangCards = [...(general.liangCards ?? []), ...placed]
-        if (placed.length > 0) {
-            addLog(state, `【${getGeneralName(general)}】【屯储】将${placed.length}张手牌置于武将牌上称为“粮”`)
-        }
+        addLog(state, `【${getGeneralName(general)}】【屯储】将${placed.length}张手牌置于武将牌上称为“粮”`)
         // 屯储在出牌阶段结束时询问：结算完继续进入弃牌阶段
         continuePlayPhaseEnd(state, general)
         return
@@ -228,8 +228,8 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         askPickCard(state, general, 'lifeng_tunchu', '屯储',
-            '将任意张手牌置于武将牌上称为“粮”',
-            { count: general.hand.length, mode: 'tunchu', extra: { tunchuPlace: true } })
+            '选择若干张手牌置于武将牌上称为“粮”（至少 1 张）',
+            { count: general.hand.length, mode: 'tunchu', extra: { tunchuPlace: true, minCount: 1, mandatory: true } })
         return
     },
 

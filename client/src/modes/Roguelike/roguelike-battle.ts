@@ -23,6 +23,7 @@ import {
 import { drawCards as drawCardsRaw } from '../../engine/deck'
 import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { addLog, createGeneralInstance, getAttackRange, hasSkillOnGeneral } from '../../engine/game-state'
+import { applyLordSkillModeRule } from '../../engine/lord-skill-rules'
 import { chainGeneral, dealDamage, registerDamageHook } from '../../engine/game-actions/damage'
 import { performSkillJudge } from '../../engine/game-actions/judge'
 import {
@@ -657,7 +658,9 @@ export function createRoguelikeBattle(opts: BattleOptions): GameState {
         ids.forEach((id, i) => {
             const def = getGeneralById(id)
             if (!def) return
-            state.generals.push(createGeneralInstance(def, playerId, faction, roles[i] ?? SeatRole.FLANK_B))
+            const rg = createGeneralInstance(def, playerId, faction, roles[i] ?? SeatRole.FLANK_B)
+            applyLordSkillModeRule(rg, GameMode.CLASSIC)
+            state.generals.push(rg)
         })
     }
 
@@ -2248,6 +2251,7 @@ export function spawnNextWave(state: GameState, ctx: RogueContext): boolean {
     const def = getGeneralById(waveId)
     if (!def) return spawnNextWave(state, ctx)
     const enemy = createGeneralInstance(def, AI_PLAYER_ID, Faction.COOL, SeatRole.FLANK_A)
+    applyLordSkillModeRule(enemy, GameMode.CLASSIC)
     enemy.hand = drawCards(state, ctx.waveHand)
     state.generals.push(enemy)
     ctx.enemyAlive = 1

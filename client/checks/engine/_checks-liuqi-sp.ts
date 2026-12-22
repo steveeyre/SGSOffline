@@ -1,9 +1,9 @@
 /**
- * SP刘琦 · 问计 / 屯江（第二十七批，2026-12-14）。
+ * SP刘琦 · 问计 / 屯江。
  *
- * 覆盖：定义与池成员；问计限出牌阶段、限两次；选「交牌」→ 目标自选一张交过来并打上「问计」来源标记；
- * 选「隐身」→ 不计座次（距离被拉平成 999 或跳过其座位）、不能用牌、不能被指定为目标；
- * 隐身在其自己回合开始时清除；屯江在持有「问计」牌期间视为拥有来源角色的技能。
+ * 覆盖：定义与池成员；问计限出牌阶段、限一次；目标先交一张牌并打上「问计」来源标记，
+ * 再由 SP刘琦选择「同类别不可响应」或「目标隐身」；隐身不计座次（距离被拉平成 999）、不能用牌、
+ * 不能被指定为目标，到下个回合开始时清除；屯江在持有「问计」牌期间视为拥有来源角色的技能。
  */
 import { BasicCardName, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
@@ -49,9 +49,9 @@ const setup = (seed: number) => {
     check('问计：出牌阶段可用', wenjiAvailable(s, lq))
 }
 
-// ── ③：发起 → 选目标 → 目标进入二选一 ──────────────────────
+// ── ③：发起 → 选目标 → 无牌目标进入二选一 ──────────────────
 {
-    const { s, lq, foe } = setup(9502)
+    const { s, lq } = setup(9502)
     const r = handleUseSkill(s, lq.playerId, { skillId: 'liuqi_sp_wenji', cardIds: [], targetIndices: [] } as any)
     check('问计：可以发动', !r || !(r as any).error, r)
     const pick = s.pendingResponseQueue[0]
@@ -59,13 +59,12 @@ const setup = (seed: number) => {
         && (pick.context as any)?.skillId === 'liuqi_sp_wenji_target', queue(s))
     handleRespond(s, lq.playerId, { targetIndex: 0 } as any)
     const choice = s.pendingResponseQueue[0]
-    check('问计：目标收到二选一', choice?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+    check('问计：目标没有牌时直接进入二选一', choice?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
         && (choice.context as any)?.skillId === 'liuqi_sp_wenji_choice', queue(s))
-    check('问计：选项含交牌与隐身',
-        ((choice.context as any)?.options ?? []).map((o: any) => o.action).join(',') === 'give,hide',
+    check('问计：选项含不可响应与隐身',
+        ((choice.context as any)?.options ?? []).map((o: any) => o.action).join(',') === 'no_respond,hide',
         (choice.context as any)?.options)
     check('问计：已记一次发动', (lq.skillsUsedThisTurn ?? []).includes('liuqi_sp_wenji'))
-    void foe
 }
 
 // ── ④：交牌 → 目标自选一张、牌带「问计」来源标记 ───────────
@@ -74,7 +73,6 @@ const setup = (seed: number) => {
     foe.hand = [slash('wj-a'), slash('wj-b', CardSuit.HEART, 3)]
     handleUseSkill(s, lq.playerId, { skillId: 'liuqi_sp_wenji', cardIds: [], targetIndices: [] } as any)
     handleRespond(s, lq.playerId, { targetIndex: 0 } as any)
-    handleRespond(s, foe.playerId, { action: 'give' } as any)
     const pickOwn = s.pendingResponseQueue[0]
     check('问计：交出方收到自选牌询问', pickOwn?.type === ResponseType.SKILL_PICK_CARD
         && (pickOwn.context as any)?.skillId === 'liuqi_sp_wenji_give', queue(s))
@@ -86,15 +84,21 @@ const setup = (seed: number) => {
     const got = lq.hand.find(c => c.id === 'wj-b')
     check('问计：拿到的牌被标记来源角色', got?.wenjiSourceGeneralId === 'caocao', got?.wenjiSourceGeneralId)
     check('问计：交出方手牌 -1', foe.hand.length === 1, foe.hand.length)
+    const choice = s.pendingResponseQueue[0]
+    check('问计：交牌后由 SP刘琦选择二选一', choice?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && (choice.context as any)?.skillId === 'liuqi_sp_wenji_choice', queue(s))
+    check('问计：二选一携带交牌类别',
+        (choice?.context as any)?.wenjiCategory === 'basic', (choice?.context as any)?.wenjiCategory)
 }
 
 // ── ⑤：隐身 → 不计座次、不能用牌、不能被指定 ───────────────
 {
     const { s, lq, foe } = setup(9504)
-    foe.hand = [slash('wj-c')]
+    foe.hand = [slash('wj-c'), slash('wj-d', CardSuit.HEART, 8)]
     handleUseSkill(s, lq.playerId, { skillId: 'liuqi_sp_wenji', cardIds: [], targetIndices: [] } as any)
     handleRespond(s, lq.playerId, { targetIndex: 0 } as any)
-    handleRespond(s, foe.playerId, { action: 'hide' } as any)
+    handleRespond(s, foe.playerId, { cardIds: ['wj-c'] } as any)
+    handleRespond(s, lq.playerId, { action: 'hide' } as any)
     check('问计：隐身标记已写', foe.wenjiShadow === true, foe.wenjiShadow)
     check('问计：隐身期间不能被指定为目标', kongchengBlocksTarget(foe))
     // 隐身的 4 号不计座次：3 与 5 之间隔着它，但两人直接相邻（距离 1）
@@ -110,7 +114,7 @@ const setup = (seed: number) => {
         getSeatDistance(foe, s.generals[3], s.generals))
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 0
-    const denied = handleUseCard(s, foe.playerId, { cardId: 'wj-c' } as any)
+    const denied = handleUseCard(s, foe.playerId, { cardId: 'wj-d' } as any)
     check('问计：隐身期间不能用牌', !!denied && /问计/.test(String(denied.error)), denied)
 }
 
@@ -123,17 +127,14 @@ const setup = (seed: number) => {
     check('问计：清除后可以重新被指定', !kongchengBlocksTarget(foe))
 }
 
-// ── ⑦：两次上限 ────────────────────────────────────────────
+// ── ⑦：每回合限一次 ────────────────────────────────────────
 {
     const { s, lq } = setup(9506)
     handleUseSkill(s, lq.playerId, { skillId: 'liuqi_sp_wenji', cardIds: [], targetIndices: [] } as any)
     s.pendingResponseQueue = []
-    check('问计：一次后仍可再发', wenjiAvailable(s, lq))
-    handleUseSkill(s, lq.playerId, { skillId: 'liuqi_sp_wenji', cardIds: [], targetIndices: [] } as any)
-    s.pendingResponseQueue = []
-    check('问计：两次后不可再发', !wenjiAvailable(s, lq))
+    check('问计：一次后不可再发', !wenjiAvailable(s, lq))
     const r = handleUseSkill(s, lq.playerId, { skillId: 'liuqi_sp_wenji', cardIds: [], targetIndices: [] } as any)
-    check('问计：第三次调用被拒', !!r && /次数已用完|两次/.test(String(r.error)), r)
+    check('问计：第二次调用被拒', !!r && /已发动过/.test(String(r.error)), r)
 }
 
 // ── ⑧：屯江 —— 持有「问计」牌时视为拥有来源角色的技能 ───────

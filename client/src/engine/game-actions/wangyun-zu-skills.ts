@@ -20,6 +20,7 @@ import {
 } from './base'
 import { askSkill, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
+import { POKER_CATEGORY_NAMES, pokerCategory, pokerCategoryName } from './calc-puzzle'
 
 export interface WangyunZuDeps {
     handleBasicCard: (...args: any[]) => any
@@ -292,7 +293,16 @@ const respondSunjianShanPingtao: ResponseHandler = (state, general, pending, dat
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunjian_shan_pingtao_choice', respondSunjianShanPingtao)
 
-/** 绝烈（闪孙坚）：使用【杀】指定目标后，可弃置至多X张牌，令目标角色共弃置等量牌；体力值或手牌数最小时此【杀】伤害+1 */
+/**
+ * 绝烈（闪孙坚）：当你使用【杀】指定目标后，你可以弃置至多五张牌，令目标角色弃置等量的牌，
+ * 比较两组牌的牌型：同花顺＞四条＞葫芦＞同花＞顺子＞三条＞两对＞一对＞高牌。
+ * 若你的牌型较大，此【杀】伤害 +1；相同，你摸一张牌。
+ * 若你因此【杀】杀死一名角色，你将手牌摸至体力上限（kill 钩子在 sunjian-shan-skills.ts）。
+ */
+const JUELIE_PICK = 'sunjian_shan_juelie_pick'
+const JUELIE_TARGET_PICK = 'sunjian_shan_juelie_target_pick'
+const JUELIE_MAX = 5
+
 export function maybeSunjianShanJuelie(
     state: GameState,
     general: GeneralInstance,
@@ -302,14 +312,13 @@ export function maybeSunjianShanJuelie(
     if (!hasSkill(general, 'sunjian_shan_juelie') || !isSlashLikeCard(card)) return
     const alive = targets.filter(t => t.alive && t !== general)
     if (alive.length === 0) return
-    const x = Math.min(general.hp, general.hand.length
-        + Object.values(general.equip).filter(Boolean).length)
-    if (x <= 0) return
+    const pool = [...general.hand, ...Object.values(general.equip).filter((c): c is Card => !!c)]
+    if (pool.length === 0) return
     askSkill(state, general, 'sunjian_shan_juelie', '绝烈',
-        `弃置至多${x}张牌，令目标角色共弃置等量牌；若你的体力值或手牌数最小，此【杀】伤害+1`,
+        `弃置至多${JUELIE_MAX}张牌，令目标角色弃置等量的牌并比较牌型：你较大则此【杀】伤害+1，相同则你摸一张牌`,
         {
             sunjian_shan_juelie_cardId: card.id,
-            sunjian_shan_juelie_max: x,
+            sunjian_shan_juelie_max: JUELIE_MAX,
             sunjian_shan_juelie_targetIndices: alive.map(t => state.generals.indexOf(t)),
         })
 }
@@ -320,24 +329,30 @@ const ctxOf = (pending: unknown): Record<string, unknown> =>
 const confirmSunjianShanJuelie: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
-    const max = (ctx.sunjian_shan_juelie_max as number | undefined) ?? 0
+    if (data?.action === 'decline') return
+    const max = Math.min(JUELIE_MAX, (ctx.sunjian_shan_juelie_max as number | undefined) ?? JUELIE_MAX)
     const ids = [
         ...general.hand.map(c => c.id),
         ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
     ]
     if (max <= 0 || ids.length === 0) return
     // 「是否发动」上已经点好要弃的牌：直接结算，不再弹一次选牌
-    const prePicked = ((data?.cardIds as string[] | undefined) ?? []).filter(id => ids.includes(id))
+    const prePicked = [...new Set((data?.cardIds as string[] | undefined) ?? [])].filter(id => ids.includes(id))
     if (prePicked.length > 0) {
-        applySunjianShanJuelie(state, general, ctx, prePicked.slice(0, max))
+        startJuelie(state, general, String(ctx.sunjian_shan_juelie_cardId ?? ''),
+            (ctx.sunjian_shan_juelie_targetIndices as number[] | undefined) ?? [],
+            prePicked.slice(0, max))
         return
     }
-    deps.askPickCard(state, general, 'sunjian_shan_juelie_pick', '绝烈',
-        `弃置至多${max}张牌`, {
+    deps.askPickCard(state, general, JUELIE_PICK, '绝烈',
+        `选择至多${max}张牌弃置（令目标角色弃置等量的牌并比较牌型）`, {
             count: max,
             mode: 'discard',
             candidateCardIds: ids,
             extra: {
+                minCount: 1,
+                maxCount: max,
+                allowEquip: true,
                 sunjian_shan_juelie_cardId: ctx.sunjian_shan_juelie_cardId,
                 sunjian_shan_juelie_max: max,
                 sunjian_shan_juelie_targetIndices: ctx.sunjian_shan_juelie_targetIndices,
@@ -346,46 +361,152 @@ const confirmSunjianShanJuelie: ResponseHandler = (state, general, pending, data
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunjian_shan_juelie', confirmSunjianShanJuelie)
 
-/** 绝烈：弃自己的牌、令目标共弃等量牌，并按体力/手牌是否最小决定本【杀】伤害+1 */
-function applySunjianShanJuelie(
+/** 绝烈：弃掉自己的牌后，逐个目标令其弃等量牌并比较牌型 */
+function startJuelie(
     state: GameState,
     general: GeneralInstance,
-    ctx: Record<string, unknown>,
+    cardId: string,
+    targetIndices: number[],
     ids: string[],
 ): void {
-    const max = (ctx.sunjian_shan_juelie_max as number | undefined) ?? 0
-    let discarded = 0
-    for (const id of ids.slice(0, max)) {
-        const removed = removeCardFromHandOrEquip(state, general, id)
-        if (!('error' in removed)) discarded++
+    const removed: Card[] = []
+    for (const id of [...new Set(ids)].slice(0, JUELIE_MAX)) {
+        const r = removeCardFromHandOrEquip(state, general, id)
+        if (!('error' in r)) removed.push(r)
     }
-    let left = discarded
-    for (const idx of (ctx.sunjian_shan_juelie_targetIndices as number[] | undefined) ?? []) {
+    if (removed.length === 0) return
+    const myCat = pokerCategory(removed)
+    general.juelieUsedCardId = cardId || undefined
+    general.juelieBonusCardId = undefined
+    general.juelieBonusTargets = []
+    addLog(state, `【${getGeneralName(general)}】【绝烈】弃置${removed.length}张牌（牌型：${pokerCategoryName(removed)}）`)
+    const aliveIdx = targetIndices.filter(i => state.generals[i]?.alive && state.generals[i] !== general)
+    proceedJuelie(state, general, cardId, myCat, removed.length, aliveIdx)
+}
+
+function proceedJuelie(
+    state: GameState,
+    general: GeneralInstance,
+    cardId: string,
+    myCat: number,
+    count: number,
+    targetIndices: number[],
+): void {
+    while (targetIndices.length > 0) {
+        const idx = targetIndices[0]
+        const rest = targetIndices.slice(1)
         const target = state.generals[idx]
-        if (!target?.alive) continue
-        while (left > 0) {
-            const pick = [...target.hand, ...Object.values(target.equip).filter((c): c is Card => !!c)]
-                .sort((a, b) => (a.value ?? 0) - (b.value ?? 0))[0]
-            if (!pick) break
-            const removed = removeCardFromHandOrEquip(state, target, pick.id)
-            if ('error' in removed) break
-            left--
+        if (!target?.alive) { targetIndices = rest; continue }
+        const pool = [...target.hand, ...Object.values(target.equip).filter((c): c is Card => !!c)]
+        if (pool.length === 0) {
+            // 没有牌可弃：视作“高牌”（0 张）
+            resolveJuelieCompare(state, general, myCat, idx, [], rest, count)
+            return
+        }
+        const pickCount = Math.min(count, pool.length)
+        // 由目标角色的玩家选择要弃置的牌
+        deps.askPickCard(state, target, JUELIE_TARGET_PICK, '绝烈',
+            `【${getGeneralName(general)}】发动【绝烈】：弃置${pickCount}张牌`, {
+                count: pickCount,
+                mode: 'discard',
+                candidateCardIds: pool.map(c => c.id),
+                extra: {
+                    exactCount: pickCount,
+                    minCount: pickCount,
+                    maxCount: pickCount,
+                    allowEquip: true,
+                    sunjian_shan_juelie_owner: indexOfGeneral(state, general),
+                    sunjian_shan_juelie_cardId: cardId,
+                    sunjian_shan_juelie_myCategory: myCat,
+                    sunjian_shan_juelie_count: count,
+                    sunjian_shan_juelie_targetIdx: idx,
+                    sunjian_shan_juelie_remaining: rest,
+                },
+            })
+        return
+    }
+    // 全部目标比完：清掉挂起
+    addLog(state, `【${getGeneralName(general)}】【绝烈】结算完毕`)
+}
+
+function resolveJuelieCompare(
+    state: GameState,
+    general: GeneralInstance,
+    myCat: number,
+    targetIdx: number,
+    targetCards: Card[],
+    rest: number[],
+    count: number,
+): void {
+    const target = state.generals[targetIdx]
+    if (general.alive && target?.alive) {
+        const tCat = pokerCategory(targetCards)
+        if (myCat > tCat) {
+            const bonus = general.juelieBonusTargets ?? []
+            if (!bonus.includes(targetIdx)) general.juelieBonusTargets = [...bonus, targetIdx]
+            addLog(state, `【${getGeneralName(general)}】【绝烈】牌型${POKER_NAME(myCat)}＞【${getGeneralName(target)}】${POKER_NAME(tCat)}，此【杀】对其伤害+1`)
+        } else if (myCat === tCat) {
+            const drawn = drawForGeneral(state, general, 1)
+            general.hand.push(...drawn)
+            addLog(state, `【${getGeneralName(general)}】【绝烈】与【${getGeneralName(target)}】牌型相同（${POKER_NAME(myCat)}），摸${drawn.length}张牌`)
+        } else {
+            addLog(state, `【${getGeneralName(general)}】【绝烈】牌型${POKER_NAME(myCat)}＜【${getGeneralName(target)}】${POKER_NAME(tCat)}，未生效`)
         }
     }
-    const aliveGens = state.generals.filter(g => g.alive)
-    const minHp = Math.min(...aliveGens.map(g => g.hp))
-    const minHand = Math.min(...aliveGens.map(g => g.hand.length))
-    const bonus = general.hp <= minHp || general.hand.length <= minHand
-    if (bonus && ctx.sunjian_shan_juelie_cardId) general.juelieBonusCardId = ctx.sunjian_shan_juelie_cardId as string
-    addLog(state, `【${getGeneralName(general)}】【绝烈】弃置${discarded}张牌，目标共弃置等量牌${bonus ? '，此【杀】伤害+1' : ''}`)
+    if (general.alive) proceedJuelie(state, general, general.juelieUsedCardId ?? '', myCat, count, rest)
 }
+
+const POKER_NAME = (cat: number): string => POKER_CATEGORY_NAMES[cat] ?? '高牌'
 
 const pickSunjianShanJuelie: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
+    const owner = state.generals[indexOfGeneral(state, general)]
+    const ids = [...new Set((data.cardIds ?? []) as string[])]
+    const pool = [
+        ...general.hand.map(c => c.id),
+        ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
+    ]
+    const valid = ids.filter(id => pool.includes(id))
+    if (valid.length < 1) return { error: '至少弃置一张牌' }
+    if (valid.length > JUELIE_MAX) return { error: `至多弃置${JUELIE_MAX}张牌` }
+    if (valid.length !== ids.length) return { error: '该牌不可选' }
     state.pendingResponseQueue.shift()
-    applySunjianShanJuelie(state, general, ctx, (data.cardIds ?? []) as string[])
+    if (!owner?.alive) return
+    startJuelie(state, owner, String(ctx.sunjian_shan_juelie_cardId ?? ''),
+        (ctx.sunjian_shan_juelie_targetIndices as number[] | undefined) ?? [],
+        valid)
 }
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'sunjian_shan_juelie_pick', pickSunjianShanJuelie)
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, JUELIE_PICK, pickSunjianShanJuelie)
+
+const pickJuelieTargetCards: ResponseHandler = (state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    const ownerIdx = ctx.sunjian_shan_juelie_owner as number | undefined
+    const owner = ownerIdx === undefined ? undefined : state.generals[ownerIdx]
+    const targetIdx = ctx.sunjian_shan_juelie_targetIdx as number | undefined
+    const myCat = (ctx.sunjian_shan_juelie_myCategory as number | undefined) ?? 0
+    const count = (ctx.sunjian_shan_juelie_count as number | undefined) ?? 0
+    const rest = (ctx.sunjian_shan_juelie_remaining as number[] | undefined) ?? []
+    const cardId = String(ctx.sunjian_shan_juelie_cardId ?? '')
+    const pool = [
+        ...general.hand.map(c => c.id),
+        ...Object.values(general.equip).filter((c): c is Card => !!c).map(c => c.id),
+    ]
+    const pickCount = Math.min(count, pool.length)
+    const ids = [...new Set((data.cardIds ?? []) as string[])]
+    if (ids.length !== pickCount) return { error: `须弃置${pickCount}张牌` }
+    if (!ids.every(id => pool.includes(id))) return { error: '该牌不可选' }
+    state.pendingResponseQueue.shift()
+    const removed: Card[] = []
+    for (const id of ids) {
+        const r = removeCardFromHandOrEquip(state, general, id)
+        if (!('error' in r)) removed.push(r)
+    }
+    addLog(state, `【${getGeneralName(general)}】【绝烈】弃置${removed.length}张牌（牌型：${pokerCategoryName(removed)}）`)
+    if (!owner?.alive) return
+    if (targetIdx === undefined) return
+    resolveJuelieCompare(state, owner, myCat, targetIdx, removed, rest, count)
+}
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, JUELIE_TARGET_PICK, pickJuelieTargetCards)
 
 // ─────────────────────────────────────────────────────────────
 // 闪朱儁

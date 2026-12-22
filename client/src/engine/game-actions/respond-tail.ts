@@ -27,7 +27,7 @@ import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
 import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, AOE_VIRTUAL_TRICKS, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
-import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, compensateGreenDragon, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
+import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import './damage'
 import './damage'
 import './dying'
@@ -197,11 +197,9 @@ export function handleDodgeSucceededAfterRemoval(
         }
     }
 
-    // 青龙偃月刀：加强版改为补一次出杀次数；标准版可继续出杀
+    // 青龙偃月刀：使用【杀】被【闪】抵消时，可再对相同目标使用一张【杀】
     if (attacker?.equip.weapon?.name === EquipmentCardName.GREEN_DRAGON) {
-        if (state.weaponEnhance === true) {
-            compensateGreenDragon(state, attacker)
-        } else if (consumeSkillUse(state, attacker, 'weapon:green_dragon')) {
+        if (consumeSkillUse(state, attacker, 'weapon:green_dragon')) {
             state.pendingResponseQueue.unshift({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: state.generals.indexOf(attacker),
@@ -809,7 +807,7 @@ export function resolveFunan(
 }
 
 /**
- * 响应阶段真正打出牌的动效：闪 / 决斗·南蛮·借刀·挑衅·乱武里的杀 / 救人的桃。
+ * 响应阶段真正打出牌的动效：闪 / 决斗·南蛮·借刀杀人·挑衅·乱武里的杀 / 救人的桃。
  *
  * 这类牌不走 use_card，日志也不写成「使用」，界面原先只靠日志反查，
  * 于是出【闪】整片没有演出（闪的逐帧素材等于白放，手牌数一变就什么都没有）。
@@ -879,7 +877,7 @@ export function handleRespond(
 }
 
 /**
- * 借刀的“出【杀】”结算。
+ * 借刀杀人的“出【杀】”结算。
  * 设伏询问插在上面时牌还留在手里；放弃后由 shefu_resume 的 autoExecute 调用这里续接。
  */
 export function resolveBorrowSwordSlashUse(
@@ -897,7 +895,7 @@ export function resolveBorrowSwordSlashUse(
     const killTarget = state.generals[killTargetIdx]
     targetGeneral.hand.splice(cardIdx, 1)
     state.discard.push(card)
-    addLog(state, `【${getGeneralName(targetGeneral)}】借刀中对【${getGeneralName(killTarget)}】出了【杀】`)
+    addLog(state, `【${getGeneralName(targetGeneral)}】借刀杀人中对【${getGeneralName(killTarget)}】出了【杀】`)
     // 士则（族陈群 / 族陈泰）：使用牌被响应
     maybeShize(state, user)
     // 目标需要出闪
@@ -912,7 +910,7 @@ export function resolveBorrowSwordSlashUse(
                 dodgesReceived: 0,
             },
         })
-        // 借刀属于回合外出的杀，同样应触发雌雄双股剑
+        // 借刀杀人属于回合外出的杀，同样应触发雌雄双股剑
         maybeDoubleSwords(state, userIdx, killTargetIdx, card)
     }
 }

@@ -1369,6 +1369,41 @@ export interface GeneralBrawlMarks {
     mingfaLockTargetHp?: number
     /** 问计（SP刘琦）：选了「隐身」——不计入距离和座次、不能使用牌、不能成为任何牌的目标，直到其回合开始 */
     wenjiShadow?: boolean
+    /** 暴喝（SP张飞）：出牌阶段结束已询问的阶段键 */
+    baoheEndKey?: string
+    /** 虚势（SP张飞）：本阶段已发动的阶段键 */
+    xushiUsedPhaseKey?: string
+    /** 闺忌（星孙尚香）：本回合已发动的回合序号 */
+    guijiUsedTurn?: number
+    /** 闺忌：待在其下个出牌阶段结束时再次交换手牌的原发动者下标 */
+    guijiPendingOwnerIdx?: number
+    /** 闺忌：其出牌阶段结束已询问的阶段键 */
+    guijiBackAskedKey?: string
+    /** 伏匿（张任）：每轮开始已发放影的轮次 */
+    funiRound?: number
+    /** 穿心（张任）：结束阶段已询问的阶段键 */
+    chuanxinEndKey?: string
+    /** 诏图（曹芳）：本轮已发动的轮次 */
+    zhaotuUsedRound?: number
+    /** 蓄逆（SP司马懿）：本次回复跳过改为蓄谋 */
+    xuyingHealBypass?: boolean
+    /** 谦吞（司马昭）：本阶段已发动的阶段键 */
+    qiantunUsedPhaseKey?: string
+    /** 挟征（司马昭）：是否发动过 */
+    xiezhengUsed?: boolean
+    xiezhengEndKey?: string
+    /** 昭凶（司马昭）：限定技是否已发动 */
+    zhaoxiongUsed?: boolean
+    /** 威肆（司马昭）：本阶段已发动的阶段键 */
+    weisiUsedPhaseKey?: string
+    /** 荡异（司马昭）：剩余可加伤次数 */
+    dangyiLeft?: number
+    /** 谦吞（司马昭）：已选中的拼点牌 id */
+    qiantunOwnerCardId?: string
+    /** 威肆（司马昭）：移出游戏直到回合结束的手牌 */
+    weisiExiled?: Card[]
+    /** 调虎离山：不计入距离和座次、不能使用牌、不能成为任何牌的目标，直到当前回合结束（下回合开始时清除） */
+    diaohuShadow?: boolean
     /** 壮誓（势魏延）①：本阶段还剩几张牌可以「无距离限制且不可被响应」 */
     zhuangshiNoRange?: number
     /** 壮誓②：本阶段还剩几张牌可以「不计入次数」 */
@@ -2889,6 +2924,34 @@ export interface GeneralCommonMarks {
     guanluJiyiEffectCardId?: string
     /** 稽疑：闪电判定已组出的花色 */
     guanluJiyiJudgeSuit?: CardSuit
+
+    // ── 2026-12-21 第三批（吉平 / 数张梁 / 王荣 / 数曹冲 / 闪孙坚）──
+    /** 指誓（吉平）：“指”标记数量 */
+    zhishiMarks?: number
+    /** 丰姿（王荣）：本阶段已发动过的阶段键 */
+    wangrongFengziPhaseKey?: string
+    /** 丰姿（王荣）：本次用牌结算后需额外结算一次的牌 id */
+    fengziExtraCardId?: string
+    /** 吉占（王荣）：本次摸牌阶段已展示、尚未获得的牌 */
+    wangrongJizhanCards?: Card[]
+    /** 吉占：已展示牌的点数和 */
+    wangrongJizhanSum?: number
+    /** 称象（数曹冲）：出牌阶段主动项已发动过的阶段键 */
+    chengxiangActivePhaseKey?: string
+    /** 绝烈（闪孙坚）：本次发动绝烈的【杀】牌 id */
+    juelieUsedCardId?: string
+    /** 绝烈：因牌型小于你而伤害 +1 的目标下标 */
+    juelieBonusTargets?: number[]
+
+    // ── 2026-12-21 第四批（王凌 / 辛宪英）──
+    /** 秘备（王凌）：本阶段已发动过的阶段键（获胜时清除视为未发动） */
+    mibeiUsedPhaseKey?: string
+    /** 诫节（辛宪英）：生效对象下标 */
+    jiejiTargetIdx?: number
+    /** 诫节：'deal' 造成伤害后其弃两张 / 'take' 受到伤害后其摸两张 */
+    jiejiMode?: 'deal' | 'take'
+    /** 诫节：生效的回合序号（到你的下个回合开始失效） */
+    jiejiCastTurn?: number
 }
 
 /** 回合的六个阶段（秘会的阶段分摊以此为准） */

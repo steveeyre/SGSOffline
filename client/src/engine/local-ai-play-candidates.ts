@@ -646,9 +646,9 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         if (hand.length > handLimit) return true
         return g.hp <= 3 && g.hand.length === 0 && !g.equip.armor && hit >= 0.99
     }
-    // 藏连弩诱闪（考题31）：连弩还在手里未装备、手里有【酒】和至少两张【杀】、
-    // 首张杀未出且目标手里有牌时，先打普通杀（不装连弩、不喝酒）诱出【闪】；
-    // 被闪后再装连弩、喝酒、用第二张杀命中，避免酒加成被第一张【闪】白吃。
+    // 藏诸葛连弩诱闪（考题31）：诸葛连弩还在手里未装备、手里有【酒】和至少两张【杀】、
+    // 首张杀未出且目标手里有牌时，先打普通杀（不装诸葛连弩、不喝酒）诱出【闪】；
+    // 被闪后再装诸葛连弩、喝酒、用第二张杀命中，避免酒加成被第一张【闪】白吃。
     const baitBeforeCrossbow = (g: GeneralView): boolean =>
         hand.some((c) => c.name === EquipmentCardName.CROSSBOW)
         && active.equip.weapon?.name !== EquipmentCardName.CROSSBOW
@@ -702,7 +702,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 undefined, skillAction('taishici_sp_yinzhan', [], [yc.id]), false)
         }
     }
-    // 讽言 / 营说 / 赋绘（第四十二批主动技）
+    // 讽言 / 营说 / 赋绘（主动技）
     if (canAttack && knowsSkill(active, 'dingfuren_fengyan')) {
         offer('dingfuren_fengyan', 40, ['value'], () => useSkill('dingfuren_fengyan', [], []),
             undefined, skillAction('dingfuren_fengyan', [], []), false)
@@ -760,7 +760,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
                 undefined, skillAction('yuanshao_jie_luanji', [], ids), false)
         }
     }
-    // 乱斗池 2026-12-21 批次主动技
+    // 乱斗池主动技
     if (knowsSkill(active, 'heyan_qingtan') && !onceUsed('heyan_qingtan')) {
         offer('heyan_qingtan', 30, ['value'], () => useSkill('heyan_qingtan', []),
             undefined, skillAction('heyan_qingtan', []), false)
@@ -802,7 +802,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
             }
         }
     }
-    // 乱斗池新批次主动技（按技能 id 直接报价，具体结算由技能包负责）
+    // 乱斗池主动技（按技能 id 直接报价，具体结算由技能包负责）
     if (knowsSkill(active, 'linglie_shouhu') && !onceUsed('linglie_shouhu') && inRangeFoes[0]) {
         const foe = inRangeFoes[0]
         offer('linglie_shouhu', 58, ['burst'], () => useSkill('linglie_shouhu', [foe.index]),
@@ -862,7 +862,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         offer('renwan_juanji', 34, ['value'], () => useSkill('renwan_juanji', [], [], { juanjiMode: '3' }),
             undefined, skillAction('renwan_juanji', [], [], { juanjiMode: '3' }), false)
     }
-    // 乱斗池 2026-12-21 第二批主动技：骁决 / 通绝
+    // 乱斗池主动技：骁决 / 通绝
     if (knowsSkill(active, 'yanliang_xing_xiaojue') && (enemies[0] ?? inRangeFoes[0])) {
         const xjFoe = enemies[0] ?? inRangeFoes[0]
         offer('yanliang_xing_xiaojue', 44, ['value'], () => useSkill('yanliang_xing_xiaojue', [xjFoe.index]),
@@ -930,7 +930,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     }
     if (canAttack) {
         // 与 predictSlash / slashDamageOpts 同一口径：只有非普通性质的【杀】能穿藤甲；
-        // 朱雀羽扇只在开启武器加强且牌面为普通【杀】时把普通杀视为火杀
+        // 朱雀羽扇只在开启牌堆优化且牌面为普通【杀】时把普通杀视为火杀
         const bypassVineBySlash = (c?: Card): boolean => !!c && (slashNature(c) !== 'normal' ||
             (state.weaponEnhance === true && active.equip.weapon?.name === EquipmentCardName.ZHUQUE_FAN
                 && c.name === BasicCardName.ATTACK))
@@ -1244,12 +1244,12 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         }
     }
 
-    // 借刀：在持刀者→被杀者配对里挑收益最高的一对。
+    // 借刀杀人：在持刀者→被杀者配对里挑收益最高的一对。
     // 被拒绝时我方得到持刀者的武器；要让武器由我方拿到，所以按我方装备后的实际用途估价，
     // 而不是只看敌人武器攻击范围。方天画戟的特效要求最后一张手牌为【杀】（加强版敌众我寡），
-    // 借刀支付后当前手牌不满足时只剩攻击范围，不能按爆发武器计价（题22）。
+    // 借刀杀人支付后当前手牌不满足时只剩攻击范围，不能按爆发武器计价（题22）。
     // 持刀者也可以是队友：队友的武器交给我方能发挥更大价值、且队友不该为这点伤害出杀时，
-    // 同样用【借刀】把武器传过来（题23：B 的诸葛连弩交给有三张杀的 A）。
+    // 同样用【借刀杀人】把武器传过来（题23：B 的诸葛连弩交给有三张杀的 A）。
     const borrowWeaponValue = (weapon: Card | undefined, paying: Card): number =>
         weaponValueForGeneral(state, self, weapon, {
             hand: hand.filter((c) => c.id !== paying.id),
@@ -1312,7 +1312,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         }
     }
 
-    // 帷幕（SP贾诩）：手里没有【借刀】时，把黑色非锦囊牌当【借刀】用
+    // 帷幕（SP贾诩）：手里没有【借刀杀人】时，把黑色非锦囊牌当【借刀杀人】用
     if (!borrowSword && knowsSkill(active, 'jiaxu_sp_weimu')) {
         const wmCard = [...hand]
             .filter((c) => (c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB)
@@ -1347,7 +1347,7 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
     const over = hand.find((c) => c.name === TrickCardName.OVERINDULGENCE)
     let overTarget: (typeof delayedFoes)[number] | undefined
     if (over) {
-        // 贴给下一回合最危险的那个人：手里的杀、连弩、能否够到主帅都算在内
+        // 贴给下一回合最危险的那个人：手里的杀、诸葛连弩、能否够到主帅都算在内
         overTarget = delayedFoes
             .filter(({ g }) => !hasJudge(g, TrickCardName.OVERINDULGENCE) && !blockedByWeimu(g, over))
             .sort(byThreat)[0]
@@ -1417,7 +1417,8 @@ export function playCandidates(deps: PlayCandidateDeps): boolean | undefined {
         const allyHpRate = allies.length > 0 ? allies.reduce((sum, { g }) => sum + g.hp, 0) / allies.length : 0
         const enemyHpRate = enemies.length > 0 ? enemies.reduce((sum, { g }) => sum + g.hp, 0) / enemies.length : 0
         if (selfIdx >= 0 && !selfHasLightning && enemyHpRate > allyHpRate) {
-            offer('lightning', 54, ['control'], () => use(lightning, [selfIdx]))
+            offer('lightning', 54, ['control'], () => use(lightning, [selfIdx]), undefined,
+                { kind: 'card', cardId: lightning.id, targetIndices: [selfIdx] })
         }
     }
 

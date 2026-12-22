@@ -26,6 +26,7 @@ import { join } from 'node:path'
 import { ResponseType } from 'sgsoffline-shared'
 import '../../src/engine/game-actions'
 import { getSkillHandler, getSkillOption, getSkillResponse } from '../../src/engine/skill-registry'
+import { registeredSkillUseCases } from '../../src/engine/game-actions/use-case-registry'
 import { check, finishChecks } from '../harness'
 
 const BASELINE = join(process.cwd(), 'checks', 'data', 'skill-orphan-ask.json')
@@ -82,10 +83,11 @@ const TYPES = [
     ResponseType.SKILL_GIVE_CARDS,
 ]
 
+const useCases = new Set(registeredSkillUseCases())
 const orphan: Array<{ id: string; file: string }> = []
 for (const [id, file] of asked) {
     const hasHandler = TYPES.some((t) => !!getSkillResponse(t, id))
-    if (hasHandler || getSkillOption(id) || getSkillHandler(id) || switchCases.has(id)) continue
+    if (hasHandler || getSkillOption(id) || getSkillHandler(id) || useCases.has(id) || switchCases.has(id)) continue
     orphan.push({ id, file })
 }
 orphan.sort((a, b) => a.id.localeCompare(b.id))

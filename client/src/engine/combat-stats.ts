@@ -204,6 +204,15 @@ export function recordSkillMeta(state: GameState, meta: LogMeta): void {
 export type DeckDrawInfo = { base?: boolean; cause?: 'card'; skill?: boolean }
 const drawnCardInfo = new WeakMap<GameState, Map<string, DeckDrawInfo>>()
 
+export function exportDeckDrawInfo(state: GameState): Array<[string, DeckDrawInfo]> {
+    return [...(drawnCardInfo.get(state) ?? new Map<string, DeckDrawInfo>())]
+        .map(([id, info]) => [id, { ...info }])
+}
+
+export function importDeckDrawInfo(state: GameState, entries: Array<[string, DeckDrawInfo]> | null | undefined): void {
+    drawnCardInfo.set(state, new Map((entries ?? []).map(([id, info]) => [id, { ...info }])))
+}
+
 export function noteDeckDraws(
     state: GameState,
     cards: Card[],

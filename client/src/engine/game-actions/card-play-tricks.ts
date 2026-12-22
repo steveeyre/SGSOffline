@@ -26,7 +26,7 @@ import { applySlashPreHooks } from '../rule-hooks'
 import { runEquipEnterHooks } from './equip-enter-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
 import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, expAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
-import { askChooseTarget, askSkill, chainGeneral, compensateGreenDragon, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
+import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { askJizhiOnTrickUse, jizhiDrawOnce } from './damage'
 import './damage'
 import './dying'
@@ -81,7 +81,7 @@ import { fuyinVoidsCard, kongchengBlocksTarget, xiangzhenNamanImmune } from '../
 import { maybeWuyiShibianExtraTrick } from './wuyi-skills'
 import { maybeLechenEmpowerExtraTrick } from './lechen-zhanghu-skills'
 import { noteDongzhaoYingjiaTrick } from './dongzhao-skills'
-import { maybeQianxun, maybeQianya, dispatchCardUse, maybeHaoshiGuard, maybeSheyanDefer, TrickCaseArgs, resolveTrickDrawTwo, resolveTrickDismantle, resolveTrickSteal, resolveTrickCandle, resolveTrickNearFar, resolveTrickBinglin, resolveTrickChuyi, resolveTrickShushang, resolveTrickShuiyan, resolveTrickChenhuo, resolveTrickTuixin, resolveTrickMantian, resolveTrickHarvest, resolveTrickFireAttack, resolveTrickIronChain, resolveTrickBorrowSword, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, fenweiOptions, getDirectionalTargets, triggerJianjiang, markJianETargets, maybeDanyi, triggerCongshi } from './card-play'
+import { maybeQianxun, maybeQianya, dispatchCardUse, maybeHaoshiGuard, maybeSheyanDefer, TrickCaseArgs, resolveTrickDrawTwo, resolveTrickDismantle, resolveTrickSteal, resolveTrickCandle, resolveTrickNearFar, resolveTrickBinglin, resolveTrickChuyi, resolveTrickShushang, resolveTrickShuiyan, resolveTrickChenhuo, resolveTrickTuixin, resolveTrickMantian, resolveTrickHarvest, resolveTrickFireAttack, resolveTrickIronChain, resolveTrickBorrowSword, resolveTrickDiaohu, resolveTrickYiyi, yiyiTargetIndices, triggerMoukuiJingOnUse, moukuiJingUseTargets, pushMoukuiJingSettle, fenweiOptions, getDirectionalTargets, triggerJianjiang, markJianETargets, maybeDanyi, triggerCongshi } from './card-play'
 
 
 export function handleTrickCard(
@@ -106,6 +106,13 @@ export function handleTrickCard(
             return { error: `【${getGeneralName(g)}】发动【謇谔】，本回合不能成为牌的目标` }
         }
     }
+    // 问计 / 调虎离山：不能成为任何牌的目标
+    for (const t of targets) {
+        if (t === general) continue
+        if (t.wenjiShadow || t.diaohuShadow) {
+            return { error: `【${getGeneralName(t)}】当前不能成为牌的目标` }
+        }
+    }
 
     // 仪法（钟琰）：其他角色使用黑色普通锦囊牌指定你为目标后，其本回合手牌上限-1
     if ((card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB)
@@ -122,6 +129,7 @@ export function handleTrickCard(
         const aoeNames: string[] = [
             TrickCardName.BARBARIANS, TrickCardName.ARROWS,
             TrickCardName.PEACH_GARDEN, TrickCardName.HARVEST, TrickCardName.IRON_CHAIN,
+            TrickCardName.YIYI_DAILAO,
         ]
         if (aoeNames.includes(name)) {
             return { error: `【${general.useOnlySelfSkillName ?? '惴恐'}】：本回合使用牌只能指定自己为目标` }
@@ -197,13 +205,16 @@ export function handleTrickCard(
 
     // 奋威（界甘宁/甘宁-竞）：令多目标锦囊对任意个目标无效
     let fenweiPending: PendingResponse | undefined
-    // 群体锦囊在各自结算里展开目标：南蛮/万箭不含自己，桃园/五谷含自己
+    // 群体锦囊在各自结算里展开目标：南蛮/万箭不含自己，桃园/五谷/以逸待劳含自己
     const fenweiSelfIncluded = name === TrickCardName.PEACH_GARDEN || name === TrickCardName.HARVEST
+        || name === TrickCardName.YIYI_DAILAO
     const fenweiIsAoe = fenweiSelfIncluded
         || name === TrickCardName.BARBARIANS || name === TrickCardName.ARROWS
-    const fenweiRecipients = fenweiIsAoe
-        ? state.generals.filter(g => g.alive && (fenweiSelfIncluded || g !== general))
-        : targets
+    const fenweiRecipients = name === TrickCardName.YIYI_DAILAO
+        ? yiyiTargetIndices(state, general, card, aoeExclude).map(i => state.generals[i])
+        : fenweiIsAoe
+            ? state.generals.filter(g => g.alive && (fenweiSelfIncluded || g !== general))
+            : targets
     // 群体锦囊的目标由各结算分支自行展开，dispatchCardUse 拿不到这份名单，
     // 謇谔①与耽意要在这里补记一次
     if (fenweiIsAoe) {
@@ -321,9 +332,9 @@ export function handleTrickCard(
             }
         }
     }
-    // 借刀是双目标锦囊：持武器者 + 被要求出杀者，两者都受帷幕约束
+    // 借刀杀人是双目标锦囊：持武器者 + 被要求出杀者，两者都受帷幕约束
     if (name === TrickCardName.BORROW_SWORD) {
-        if (targets.length !== 2) return { error: '借刀需要指定两名目标' }
+        if (targets.length !== 2) return { error: '借刀杀人需要指定两名目标' }
         if (targets.some((t) => hasWeimu(t) && isBlackCard)) {
             return { error: '目标发动【帷幕】，不能被黑色锦囊指定' }
         }
@@ -367,6 +378,25 @@ export function handleTrickCard(
         }
     }
 
+    // 调虎离山：目标合法性必须在移除手牌之前校验，避免报错时牌已从手里消失
+    if (name === TrickCardName.DIAOHU_LISHAN) {
+        if (targets.length === 0 || targets.length > 2) {
+            return { error: '【调虎离山】需要指定一至两名其他角色' }
+        }
+        if (new Set(targets).size !== targets.length) {
+            return { error: '【调虎离山】的目标不能重复' }
+        }
+        for (const t of targets) {
+            if (t === general) return { error: '【调虎离山】不能对自己使用' }
+            if (!t.alive) return { error: '【调虎离山】的目标须为存活角色' }
+            if (t.wenjiShadow || t.diaohuShadow) {
+                return { error: `【${getGeneralName(t)}】当前不能成为牌的目标` }
+            }
+            if (hasWeimu(t) && isBlackCard) {
+                return { error: `【${getGeneralName(t)}】发动【帷幕】，不能被黑色锦囊指定` }
+            }
+        }
+    }
     // 舍宴（董允）：成为普通锦囊牌的目标时，可令此牌额外指定或取消一名目标。
     // 目标在结算前即已确定，故这里先询问、整张牌延迟结算（与求援同一模式）
     if (card.trickType === TrickType.INSTANT && !extra?.__sheyanResume
@@ -406,7 +436,8 @@ export function handleTrickCard(
     // 牌堆展开目标的四个群体锦囊在各自分支内按名义目标询问（这里拿不到展开后的名单）。
     if (card.trickType === TrickType.INSTANT
         && name !== TrickCardName.BARBARIANS && name !== TrickCardName.ARROWS
-        && name !== TrickCardName.HARVEST && name !== TrickCardName.PEACH_GARDEN) {
+        && name !== TrickCardName.HARVEST && name !== TrickCardName.PEACH_GARDEN
+        && name !== TrickCardName.YIYI_DAILAO) {
         for (const t of targets) maybeQianya(state, t)
     }
 
@@ -477,6 +508,16 @@ export function handleTrickCard(
         }
         case TrickCardName.MANTIAN_GUOHAI: {
             const err = resolveTrickMantian(trickArgs)
+            if (err) return err
+            break
+        }
+        case TrickCardName.DIAOHU_LISHAN: {
+            const err = resolveTrickDiaohu(trickArgs)
+            if (err) return err
+            break
+        }
+        case TrickCardName.YIYI_DAILAO: {
+            const err = resolveTrickYiyi(trickArgs)
             if (err) return err
             break
         }

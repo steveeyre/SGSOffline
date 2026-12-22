@@ -2,8 +2,9 @@
  * 跨线程对局上下文：把「不在 `GameState` 里、却会影响 AI 决策」的模块级状态收成一个可序列化包。
  *
  * 为什么需要它：`GameState` 只装得下局面本身。AI 还依赖几份挂在模块上的东西——
- * 随机游标、公开明牌记忆、牌堆顶记忆、翦灭暂存色、对手出牌/弃牌事件、示教表。
- * 这些一旦在跨线程（或读档）时丢掉，AI 会「忘牌」，决策随之改变——棋力被悄悄削弱，
+ * 随机游标、公开明牌记忆、牌堆顶记忆、翦灭暂存色、对手出牌/弃牌事件、手牌基线、
+ * 摸牌归属记录、局面引用的虚拟牌对象、示教表。
+ * 这些一旦在跨线程（或读档）时丢掉，AI 会「忘牌」或改变结算判定——棋力被悄悄削弱，
  * 而且看不出来。所以凡是要把局面搬到别处执行的地方，都必须带上这一包。
  *
  * 用法（顺序很重要）：
@@ -21,6 +22,10 @@ import {
     type DeclineSnapshot, type SurplusSnapshot,
 } from './public-events'
 import { activeTeachTable, setActiveTeachTable, type TeachTable } from './ai-teach'
+import { exportHandBaselines, importHandBaselines } from './game-actions/respond-helpers'
+import { exportDeckDrawInfo, importDeckDrawInfo, type DeckDrawInfo } from './combat-stats'
+import { exportVirtualCardsFor, importVirtualCardsFor } from './game-actions/base'
+import type { Card } from 'sgsoffline-shared'
 import { getRandomCursor, getRandomSeed, setRandomCursor, setRandomSeed } from './rng'
 
 export interface SessionContext {
@@ -36,6 +41,15 @@ export interface SessionContext {
     declines: DeclineSnapshot[]
     /** 弃牌阶段弃掉关键牌的公开事件 */
     surplus: SurplusSnapshot[]
+    /** 响应链手牌增量基线（获得牌 / 辅助摸牌判定） */
+    handBaselines: {
+        gained: Array<[number, string[]]>
+        owned: Array<[number, string[]]>
+    }
+    /** 牌堆摸牌归属记录（摸牌阶段保底 / 牌本身效果 / 技能过牌） */
+    deckDrawInfo: Array<[string, DeckDrawInfo]>
+    /** 本局仍被局面引用的虚拟牌（跨线程克隆后保持同一对象语义） */
+    virtualCards: Array<[string, Card]>
     /** 示教表（全局一份，跨局保留） */
     teach: TeachTable | null
 }
@@ -49,6 +63,9 @@ export function exportSessionContext(state: GameState): SessionContext {
         jianmie: exportJianmieColors(state),
         declines: exportDeclines(state),
         surplus: exportSurplus(state),
+        handBaselines: exportHandBaselines(state),
+        deckDrawInfo: exportDeckDrawInfo(state),
+        virtualCards: exportVirtualCardsFor(state),
         teach: activeTeachTable(),
     }
 }
@@ -63,6 +80,9 @@ export function importSessionContext(state: GameState, context: SessionContext |
     importJianmieColors(state, context.jianmie)
     importDeclines(state, context.declines)
     importSurplus(state, context.surplus)
+    importHandBaselines(state, context.handBaselines)
+    importDeckDrawInfo(state, context.deckDrawInfo)
+    importVirtualCardsFor(state, context.virtualCards)
     setActiveTeachTable(context.teach ?? null)
 }
 
@@ -71,6 +91,6 @@ export function sameSessionContext(a: SessionContext, b: SessionContext): boolea
     return a.seed === b.seed
         && a.cursor === b.cursor
         && a.teach === b.teach
-        && JSON.stringify([a.memory, a.deckTop, a.jianmie, a.declines, a.surplus])
-            === JSON.stringify([b.memory, b.deckTop, b.jianmie, b.declines, b.surplus])
+        && JSON.stringify([a.memory, a.deckTop, a.jianmie, a.declines, a.surplus, a.handBaselines, a.deckDrawInfo, a.virtualCards])
+            === JSON.stringify([b.memory, b.deckTop, b.jianmie, b.declines, b.surplus, b.handBaselines, b.deckDrawInfo, b.virtualCards])
 }

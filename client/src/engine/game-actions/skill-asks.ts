@@ -1199,10 +1199,15 @@ export function pickLisuKuizhuDiscard(
     const ctx = pendingCtx(pending)
     const owner = state.generals[(ctx.lisu_kuizhu_kuizhuOwnerIndex as number) ?? -1]
     const maxCount = Math.max(0, (ctx.count as number) ?? 0)
-    const ids = [...new Set((data.cardIds as string[] | undefined)
+    const rawIds = [...new Set((data.cardIds as string[] | undefined)
         ?? (data.cardId ? [data.cardId as string] : []))]
+    const ids = String((data as any).action ?? '') === 'decline' ? [] : rawIds
         .filter(id => targetGeneral.hand.some(c => c.id === id))
         .slice(0, maxCount)
+    // 文本是「可以弃置若干张手牌」：若干张 = 至少 1 张；不弃用 action=decline 表达
+    if (String((data as any).action ?? '') !== 'decline' && ids.length === 0) {
+        return { error: '请选择至少一张手牌（或放弃）' }
+    }
     state.pendingResponseQueue.shift()
     const discarded: Card[] = []
     for (const id of ids) {
@@ -1561,7 +1566,7 @@ function juetaoUsableCard(card: Card): boolean {
             || card.name === BasicCardName.WINE
             || card.name === BasicCardName.PEACH
     }
-    // 无懈可击只能响应；借刀需要额外条件，决讨也只能指定一人
+    // 无懈可击只能响应；借刀杀人需要额外条件，决讨也只能指定一人
     if (card.name === TrickCardName.NEGATE) return false
     if (card.name === TrickCardName.BORROW_SWORD) return false
     return true

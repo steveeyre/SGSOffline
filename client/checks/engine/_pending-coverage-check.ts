@@ -3,7 +3,7 @@
  *
  * pendingResponseQueue 里的每个询问都靠 skillId 找到结算分支，写法有五种：
  *   1. 响应表 key：`'TYPE|skillId': ...`；
- *   2. 注册表：`registerSkillHandler / Option / Response(Matched)`；
+ *   2. 注册表：`registerSkillHandler / Option / UseCase / Response(Matched)`；
  *   3. 选项表：`SKILL_OPTION_HANDLERS` / `AUTO_EXECUTE_HANDLERS`；
  *   4. `handleSkillActivateConfirm` 等 switch 里的 `case 'skillId':`；
  *   5. 通用分支里的 `skillId === 'skillId'` 链。
@@ -41,7 +41,7 @@ const ASK_RE = /skillId\s*:\s*(['"])([a-z][a-z0-9_]{2,})\1/g
 /** 处理器的五种书写位置 */
 const HANDLER_RES: RegExp[] = [
     /(['"])([A-Z_]+)\|([a-z0-9_]+)\1\s*:/g,
-    /registerSkill(?:Handler|Option)\(\s*(['"])([a-z0-9_]+)\1/g,
+    /registerSkill(?:Handler|Option|UseCase)\(\s*(['"])([a-z0-9_]+)\1/g,
     /registerSkillResponse(?:Matched)?\(\s*[A-Za-z0-9_.]+\s*,\s*(['"])([a-z0-9_]+)\1/g,
     /registerAutoExecute\(\s*(['"])([a-z0-9_]+)\1/g,
     /case\s+(['"])([a-z0-9_]+)\1\s*:/g,
@@ -83,7 +83,7 @@ for (const file of files) {
     }
 }
 const ALIAS_REGISTRATION_RES: RegExp[] = [
-    /registerSkill(?:Handler|Option)\(\s*([A-Z][A-Z0-9_]*)/g,
+    /registerSkill(?:Handler|Option|UseCase)\(\s*([A-Z][A-Z0-9_]*)/g,
     /registerSkillResponse(?:Matched)?\(\s*[A-Za-z0-9_.]+\s*,\s*([A-Z][A-Z0-9_]*)/g,
 ]
 

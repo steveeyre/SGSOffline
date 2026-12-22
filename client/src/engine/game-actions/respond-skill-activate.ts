@@ -27,7 +27,7 @@ import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
 import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason } from './base'
-import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, compensateGreenDragon, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
+import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import './damage'
 import './damage'
 import './dying'
@@ -462,7 +462,7 @@ export function handleSkillActivateConfirm(
             return confirmCaseFuhuanghouZhuikong({ state, targetGeneral, pending, data, ctx, action, name })
         // ── 仁心（界曹冲 / SP曹冲）：翻面并弃置一张装备牌，令濒死角色回复
         case 'caochong_renxin':
-        case 'caochong_sp_renxin':
+        case 'caochong_shu_renxin':
             return confirmCaseCaochongRenxin({ state, targetGeneral, pending, data, ctx, action, name })
         // ── 矜谨（SP秦朗）：调整手牌上限后，由伤害来源选择弃置张数
         case 'qinlang_sp_jinjin':

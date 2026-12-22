@@ -502,6 +502,7 @@ export function toClientView(
         mode: state.mode,
         oddityMode: state.oddityMode,
         poolVersion: state.poolVersion,
+        weaponEnhance: state.weaponEnhance === true,
         landlordPick: state.landlordPick,
         landlordHumanSide: state.landlordHumanSide,
         pairPick: state.pairPick,
@@ -610,10 +611,10 @@ export function getActiveGeneral(state: GameState): GeneralInstance | undefined 
 export function getSeatDistance(
     from: { alive: boolean },
     to: { alive: boolean },
-    allGenerals: ReadonlyArray<{ alive: boolean; wenjiShadow?: boolean }>
+    allGenerals: ReadonlyArray<{ alive: boolean; wenjiShadow?: boolean; diaohuShadow?: boolean }>
 ): number {
-    // 问计（SP刘琦）的「隐身」不计入座次：既不算在距离里，也够不到别人
-    const aliveSeats = allGenerals.filter((g) => g.alive && !g.wenjiShadow)
+    // 问计（SP刘琦）/ 调虎离山的「隐身」不计入座次：既不算在距离里，也够不到别人
+    const aliveSeats = allGenerals.filter((g) => g.alive && !g.wenjiShadow && !g.diaohuShadow)
     const fromIdx = aliveSeats.indexOf(from)
     const toIdx = aliveSeats.indexOf(to)
     if (fromIdx === -1 || toIdx === -1) return 999
@@ -759,6 +760,11 @@ export function getAttackRange(
     target: RangeSubject,
     allGenerals: RangeSubject[]
 ): { inRange: boolean; distance: number; baseDistance: number; range: number; modifiers: DistanceModifier[] } {
+    // 伏匿（张任）：攻击范围始终为 0
+    if ((attacker as { generalId?: string }).generalId === 'zhangren') {
+        const baseDist = getSeatDistance(attacker, target, allGenerals)
+        return { inRange: false, distance: baseDist, baseDistance: baseDist, range: 0, modifiers: [] }
+    }
     const bits = rangeSkillBits(attacker)
     const baseDist = getSeatDistance(attacker, target, allGenerals)
     // 记录每一处距离修正，出杀被拒时可以把账算给玩家看
@@ -948,6 +954,8 @@ export function getHandLimit(general: GeneralInstance, allGenerals?: GeneralInst
     }
     // 整兵（闪张辽）：重铸【杀】累计获得的手牌上限
     if (hasSkillOnGeneral(general, 'zhangliao_shan_zhengbing')) delta += general.zhengbinHandLimit ?? 0
+    // 称象（数曹冲）：你的手牌上限 +2
+    if (hasSkillOnGeneral(general, 'caochong_shu_chengxiang')) delta += 2
     // 佐军（谋沮授）：被标记的牌不计入手牌上限
     delta += general.hand.filter(c => c.zuojunTagged).length
     // 黠慧①（董白）：黑色牌不计入手牌上限

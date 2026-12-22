@@ -222,12 +222,16 @@ const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 13) =>
     // 每回合每名角色限一次：自己已经摸过 → 直接进入后续二选一
     const s = build(['xunyu_zu', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 4108)
     s.turnSerial = 13
-    s.deck = [dodge('dk1'), dodge('dk2')]
-    const xz = s.generals[3]
-    xz.xunyu_zu_dingan_drewIndices = [3]
-    xz.dinganDrewTurn = 13
+    s.deck = [dodge('dk1'), dodge('dk2'), dodge('dk3'), dodge('dk4')]
     maybeDinganNameUsed(s, slash('m1'), [1])
     maybeDinganNameUsed(s, slash('m2'), [1])
+    const first = findPending(s, 'xunyu_zu_dingan')
+    check('定安：本回合首次触发询问摸牌对象', !!first, queue(s))
+    if (first) handleRespond(s, HUMAN_PLAYER_ID, { targetIndices: [0] } as any)
+    const firstFollow = findPending(s, 'xunyu_zu_dingan_2')
+    if (firstFollow) handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    maybeDinganNameUsed(s, dodge('m3'), [1])
+    maybeDinganNameUsed(s, dodge('m4'), [1])
     check('定安：自己本回合已摸过则跳过摸牌', !findPending(s, 'xunyu_zu_dingan')
         && !!findPending(s, 'xunyu_zu_dingan_2'), queue(s))
 }

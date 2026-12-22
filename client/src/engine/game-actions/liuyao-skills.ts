@@ -1,5 +1,5 @@
 /**
- * 刘繇（第三十三批，2026-12-16）。3 体力 · 群 · 男。
+ * 刘繇。3 体力 · 群 · 男。
  *
  * 野破：每回合限一次，若已受伤角色数等于你的手牌数，你可以将至少一张牌当【桃】或【杀】使用。
  *   然后若仍等于，你可以再重铸另一牌名的任意张牌，以分配等量点伤害。
@@ -313,7 +313,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_XIAJU_DISCARD, ((state, 
     askXiajuUseCard(state, owner)
 }) as ResponseHandler)
 
-/** 弃牌堆里仍可被狭局「使用」的牌：只挑刘繇真能用出去的（【闪】/【无懈】/延时锦囊/借刀不在此列） */
+/** 弃牌堆里仍可被狭局「使用」的牌：只挑刘繇真能用出去的（【闪】/【无懈】/延时锦囊/借刀杀人不在此列） */
 const XIAJU_INSTANT_TRICKS: ReadonlySet<string> = new Set<string>([
     TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DUEL, TrickCardName.FIRE_ATTACK,
     TrickCardName.DRAW_TWO, TrickCardName.PEACH_GARDEN, TrickCardName.HARVEST,

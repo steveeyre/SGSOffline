@@ -40,8 +40,8 @@
 | 述志 | caocao_jie_shuzhi | ✓ | ✓ |
 | 称象 | caochong_chengxiang | ✓ | ✓ |
 | 仁心 | caochong_renxin | ✓ | ✓ |
-| 称象 | caochong_sp_chengxiang | ✓ | ✓ |
-| 仁心 | caochong_sp_renxin | ✓ | ✓ |
+| 称象 | caochong_shu_chengxiang | ✓ | ✓ |
+| 仁心 | caochong_shu_renxin | ✓ | ✓ |
 | 缮甲 | caochun_shanjia | ✓ | ✓ |
 | 决讨 | caomao_juetao | ✓ | ✓ |
 | 潜龙 | caomao_qianlong | ✓ | ✓ |

@@ -1226,14 +1226,13 @@ export function useCaseLiubeiRende(a: SkillUseCaseArgs): { error: string } | voi
     } = a
     const isJieRende = hasSkill(general, 'liubei_jie_rende')
     if (!hasSkill(general, 'liubei_rende') && !isJieRende) return { error: '你没有此技能' }
-    if (cardIds.length === 0) return { error: '请选择要给出的手牌' }
+    // 口径：描述写「任意张手牌」= 至少 0 张，写「若干张手牌」= 至少 1 张。
+    // 基础刘备是「任意张手牌」允许给 0 张；界刘备是「若干张手牌」必须至少给 1 张。
+    if (isJieRende && cardIds.length === 0) return { error: '请选择要给出的手牌' }
     if (targets.length !== 1) return { error: '请选择1名其他角色' }
     const target = targets[0]
     if (target === general) return { error: '不能给自己' }
     const targetIdx = state.generals.indexOf(target)
-    if (isJieRende && (general.rendeReceivedThisPhase ?? []).includes(targetIdx)) {
-        return { error: `【${getGeneralName(target)}】本阶段已获得过“仁德”牌` }
-    }
     const result = removeCardsFromHand(cardIds)
     if ('error' in result) return result
     target.hand.push(...result)
@@ -1241,9 +1240,6 @@ export function useCaseLiubeiRende(a: SkillUseCaseArgs): { error: string } | voi
     const prevGiven = general.rendeGivenThisTurn
     const newGiven = prevGiven + cardIds.length
     general.rendeGivenThisTurn = newGiven
-    if (isJieRende) {
-        general.rendeReceivedThisPhase = [...(general.rendeReceivedThisPhase ?? []), targetIdx]
-    }
     // 每回合最多回复1点体力：累计给出≥2张且本回合未回过血
     let healed = false
     if (!isJieRende && !general.rendeHealedThisTurn && newGiven >= 2 && general.hp < general.maxHp) {
@@ -1272,9 +1268,6 @@ export function useCaseLiubeiRende(a: SkillUseCaseArgs): { error: string } | voi
         }
         if (general.hp < general.maxHp) rendeOptions.push({ action: 'peach', label: '视为使用【桃】' })
         if (!general.wineDrunk) rendeOptions.push({ action: 'wine', label: '视为使用【酒】' })
-        const rendeSelfIdx0 = state.generals.indexOf(general)
-        const jiedaoHolders = state.generals.filter((g, idx) => g.alive && idx !== rendeSelfIdx0 && !!g.equip.weapon)
-        if (jiedaoHolders.length > 0) rendeOptions.push({ action: 'jiedao', label: '视为使用【借刀杀人】' })
         if (rendeOptions.length > 0) {
             rendeOptions.push({ action: 'decline', label: '不发动' })
             state.pendingResponseQueue.unshift({
@@ -1283,7 +1276,7 @@ export function useCaseLiubeiRende(a: SkillUseCaseArgs): { error: string } | voi
                 context: {
                     skillId: 'liubei_jie_rende_use',
                     skillName: '仁德',
-                    description: '你本阶段给出了第二张“仁德”牌，可视为使用一张基本牌或一张【借刀杀人】',
+                    description: '你此次给出了本阶段的第二张“仁德”牌，可视为使用一张基本牌',
                     options: rendeOptions,
                 },
             })

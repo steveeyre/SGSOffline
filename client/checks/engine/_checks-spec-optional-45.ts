@@ -1,7 +1,7 @@
 /**
  * 「可选」维度补强第四十五批（F-552）：镇骨（郝昭）/ 屯储（李丰）的「点不发动」。
  */
-import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
+import { BasicCardName, CardSuit, ResponseType, TurnPhase } from 'sgsoffline-shared'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 import { handleRespond } from '../../src/engine/game-actions'
 import { triggerTunchu } from '../../src/engine/game-actions/skill-hooks'
@@ -53,6 +53,33 @@ console.log('[可选：镇骨 / 屯储 点不发动后的副作用检查]')
             && !(st.pendingResponseQueue as any[]).some((p: any) => String(p.context?.skillId ?? '').startsWith('lifeng_tunchu')),
             `hand=${lf.hand.map((c: any) => c.id).join('|')} pile=${lf.generalPile?.length ?? 0} queue ${queue(st)}`)
     }
+}
+
+// 屯储（李丰）：描述写「若干张手牌」= 至少 1 张；确认后选 0 张被拒绝
+{
+    const st: any = build(['lifeng', 'sunquan', 'huatuo'], ['caocao', 'zhenji', 'xiahoudun'], 2718)
+    const lf = st.generals[3]
+    st.pendingResponseQueue = []
+    lf.hand = [
+        card('op45-tc0-1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('op45-tc0-2', BasicCardName.PEACH, CardSuit.CLUB, 3),
+    ]
+    lf.generalPile = []
+    triggerTunchu(st, lf)
+    handleRespond(st, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const pick = findPending(st, 'lifeng_tunchu')
+    check('屯储：确认后进入选牌且至少 1 张（若干张）',
+        pick?.type === ResponseType.SKILL_PICK_CARD && (pick.context as any)?.minCount === 1
+        && (pick.context as any)?.mandatory === true, JSON.stringify(pick?.context ?? null))
+    const zero = handleRespond(st, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+    check('屯储：若干张≥1，选 0 张被拒绝', !!zero && 'error' in zero, JSON.stringify(zero))
+    check('屯储：拒绝 0 张后手牌不动且询问仍在',
+        lf.hand.length === 2 && !!findPending(st, 'lifeng_tunchu'),
+        `hand=${lf.hand.length} queue=${queue(st)}`)
+    const ok = handleRespond(st, HUMAN_PLAYER_ID, { cardIds: ['op45-tc0-1'] } as any)
+    check('屯储：至少置 1 张后正常结算',
+        ok === undefined && (lf.liangCards ?? []).length === 1 && lf.hand.length === 1,
+        { res: JSON.stringify(ok), pile: lf.generalPile?.length ?? 0, hand: lf.hand.length })
 }
 
 finishChecks('可选维度第四十五批：镇骨 / 屯储 点不发动后的副作用检查')

@@ -813,7 +813,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         if (action.startsWith('jiedao:')) {
             const killTarget = state.generals[Number(action.slice('jiedao:'.length))]
             if (!killTarget?.alive || killTarget === owner || !owner.equip.weapon) return
-            addLog(state, `【${getGeneralName(owner)}】【畜鸣】${getGeneralName(general)}将${cardFullName(card)}当【借刀】令【${getGeneralName(owner)}】对【${getGeneralName(killTarget)}】使用【杀】`)
+            addLog(state, `【${getGeneralName(owner)}】【畜鸣】${getGeneralName(general)}将${cardFullName(card)}当【借刀杀人】令【${getGeneralName(owner)}】对【${getGeneralName(killTarget)}】使用【杀】`)
             resolveTrickBorrowSword({
                 state, general,
                 card: asTrick(TrickCardName.BORROW_SWORD),

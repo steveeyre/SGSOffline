@@ -130,7 +130,7 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
                 // 够不到的敌人出不了杀
                 if (!getAttackRange(g, self, state.generals).inRange) continue
                 let slashes = enemySlashAttempts(g, deckMetaOf(state))
-                // 已知手牌里的【杀】不是猜测：连弩/咆哮能突破每回合一张的限制，
+                // 已知手牌里的【杀】不是猜测：诸葛连弩/咆哮能突破每回合一张的限制，
                 // 手里攥着多张杀时不能只按手牌张数的期望值算威胁。
                 const knownSlashes = knownHand(state, index).filter(isSlash).length
                 if (knownSlashes > 0) {
@@ -218,7 +218,7 @@ export function applyKeepContext(
         else if (quiet && self.hp >= 3) v -= 14
     } else if (isSlash(card)) {
         if (ctx.killWindow) {
-            // 一回合只能出一张杀（除非连弩）：斩杀窗口的加成按手里杀数摊薄，
+            // 一回合只能出一张杀（除非诸葛连弩）：斩杀窗口的加成按手里杀数摊薄，
             // 否则第二张普通杀也会压过残血时的闪，弃牌阶段反而把闪丢掉。
             const slashCount = self.hand.filter(isSlash).length
             v += Math.round(23 / Math.max(1, slashCount))
@@ -291,7 +291,7 @@ export function kongchengFocusDelta(
 /**
  * 制衡（孙权 / 界孙权）该交哪几张：废牌优先，其次「本回合目标下不值钱」的余量。
  *
- * 老口径只交 `keepValue < 60` 的真废牌，而底价最低就是闪电 56 / 借刀 58，等于几乎从不发动。
+ * 老口径只交 `keepValue < 60` 的真废牌，而底价最低就是闪电 56 / 借刀杀人 58，等于几乎从不发动。
  * 这里补上目标修正后的支付料（多余的桃/无懈），但**永不交当下能造成伤害的牌**：
  * 杀、决斗、火攻、南蛮、万箭换掉就是自断这一刀。
  */

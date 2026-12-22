@@ -178,7 +178,7 @@ export function slashTargetValue(
 }
 
 /** 武器落到指定角色手里的价值：攻击范围增量、爆发计划与目标装备一起交给 equipmentScore。
- *  连弩自带“手里至少两张杀即可连发”的爆发语义，不依赖当前回合节奏标志（题23）。 */
+ *  诸葛连弩自带“手里至少两张杀即可连发”的爆发语义，不依赖当前回合节奏标志（题23）。 */
 export function weaponValueForGeneral(
     state: GameState,
     index: number,
@@ -225,7 +225,7 @@ export function weaponValueForGeneral(
     })
 }
 
-/** 借刀找队友持刀者：把队友武器交给我方使用者后，武器在我方增值 vs 队友出杀收益。
+/** 借刀杀人找队友持刀者：把队友武器交给我方使用者后，武器在我方增值 vs 队友出杀收益。
  *  只有队友应放弃出杀、且武器转给我方确实更值钱时才建议放弃；否则维持原来的出杀判断。 */
 export function evaluateBorrowAlly(
     state: GameState,

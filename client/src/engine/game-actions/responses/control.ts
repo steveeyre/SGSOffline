@@ -270,6 +270,11 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         const ids = [...new Set((data.cardIds as string[] | undefined)
             ?? (data.cardId ? [data.cardId as string] : []))]
+        // 文本是「弃置若干张手牌」：若干张 = 至少 1 张，且只能弃手牌；校验通过前不能 shift
+        if (ids.length === 0) return { error: '至少弃置一张手牌' }
+        if (ids.some(id => !general.hand.some(c => c.id === id))) {
+            return { error: '只能弃置手牌' }
+        }
         state.pendingResponseQueue.shift()
         const picked: Card[] = []
         for (const id of ids) {

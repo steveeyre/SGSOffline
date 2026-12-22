@@ -195,7 +195,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         if (active.hand.some((c) => c.id === card.id)) {
             const info = cardUseInfo(state, playerId, card.id)
             if (!info.usable && !info.responseOnly) return false
-            // 借刀（含帷幕把黑牌当借刀）：两个目标都要能成为这张牌的目标、且被杀者在
+            // 借刀杀人（含帷幕把黑牌当借刀杀人）：两个目标都要能成为这张牌的目标、且被杀者在
             // 持刀者攻击范围内。流转（刘巴）会让结算层静默剔除目标，剔完只剩一名时引擎
             // 报「需要两名目标」——必须先在这里挡住。
             const borrowLike = card.name === TrickCardName.BORROW_SWORD || extra?.weimu === true
@@ -305,7 +305,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         ({ g, index }) => !blockedByKongcheng(g) && index !== juzhanBlocked
             && getAttackRange(active, g, state.generals).inRange
     )
-    // 用配额判定而不是「首张杀」：连弩第 5 张、天义落败后的杀都会被引擎拒绝，
+    // 用配额判定而不是「首张杀」：诸葛连弩第 5 张、天义落败后的杀都会被引擎拒绝，
     // 一次被拒就整回合空过（配额口径与引擎、界面提示共用 legal-actions.ts）。
     // 「不计入次数限制」的【杀】不占额度，但豁免多半看目标（逐北/雄乱/立牧…），
     // 必须逐目标问一遍：拿全体敌人一起问会在「只有一个目标受豁免」时误判为可出杀。
@@ -768,6 +768,42 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         }
     }
 
+    // 以逸待劳：己方所有角色各摸两张再弃两张，纯过牌且不损己方牌数，己方人数越多收益越大
+    const yiyi = hand.find((c) => c.name === TrickCardName.YIYI_DAILAO)
+    if (yiyi && !selfOnly) {
+        const yiyiInfo = cardUseInfo(state, playerId, yiyi.id)
+        if (yiyiInfo.usable) {
+            offer('yiyi_dailao', BASE_SCORE.yiyi_dailao + allyIndices.length * 8, ['value'],
+                () => use(yiyi, [], { direction: pickDirection(state, self, true) }), undefined,
+                { kind: 'card', cardId: yiyi.id, targetIndices: [], extra: { direction: 'auto' } })
+        }
+    }
+    // 调虎离山：令至多两名敌人暂时离场（不能出牌/不能用牌/不能被指定），自己摸一张。
+    // 优先封住手里已知握有【桃】/【无懈可击】的敌人，拆掉对方的救援与反制能力。
+    const diaohu = hand.find((c) => c.name === TrickCardName.DIAOHU_LISHAN)
+    if (diaohu && !selfOnly) {
+        const diaohuInfo = cardUseInfo(state, playerId, diaohu.id)
+        if (diaohuInfo.usable) {
+            const legalFoes = enemies
+                .filter(({ index }) => diaohuInfo.targets.includes(index))
+                .sort((a, b) => enemyTargetScore(state, b.g) - enemyTargetScore(state, a.g)
+                    || a.index - b.index)
+            const chosenFoes = legalFoes.slice(0, 2)
+            if (chosenFoes.length > 0) {
+                const silenceBonus = chosenFoes.reduce((sum, { index }) => {
+                    const known = guessByIndex.get(index)?.known ?? []
+                    const hasPeach = known.some((c) => c.name === BasicCardName.PEACH)
+                    const hasNegate = known.some((c) => c.name === TrickCardName.NEGATE)
+                    return sum + (hasPeach ? 12 : 0) + (hasNegate ? 8 : 0)
+                }, 0)
+                const chosenIndices = chosenFoes.map(({ index }) => index)
+                offer('diaohu_lishan', BASE_SCORE.diaohu_lishan + silenceBonus, ['control'],
+                    () => use(diaohu, chosenIndices), undefined,
+                    { kind: 'card', cardId: diaohu.id, targetIndices: chosenIndices })
+            }
+        }
+    }
+
     // ── 技能：每个技能单独进候选池，按“收益 − 代价 − 目标质量”评分 ──
     // 给牌类按 cardFit（这名队友能拿这张牌做什么）与两人配合权重选人。
     const alliesButSelf = allies.filter(({ index }) => index !== self)
@@ -839,7 +875,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     }
 
     // 制衡（孙权 / 界孙权）：换掉一张牌换来一张新牌，净收益只在「付出的是真废牌」时成立。
-    // 之前只认 keepValue <= 60 的废牌，而实际底价最低就是闪电 56 / 借刀 58，等于几乎从不发动。
+    // 之前只认 keepValue <= 60 的废牌，而实际底价最低就是闪电 56 / 借刀杀人 58，等于几乎从不发动。
     // 现在按「本回合目标」定价：能砍到残血敌人时，多余的桃（第 2 张起）与多余的无懈也可作支付料
     // ——把防守余量换成能打出去的牌正是这类换牌技的用法；杀、闪、第一张桃仍然不碰（<80 才行）。
     const zhihengSkill = knowsSkill(active, 'sunquan_jing_zhiheng') ? 'sunquan_jing_zhiheng' : 'sunquan_zhiheng'
@@ -1289,7 +1325,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
     // 忠义（关羽）：给至多两名能用出【杀】的己方各放一张“忠义”牌——
     // 既是把废牌换成等量新牌的牌差，也给这些角色一次无视防具、伤害+1 的【杀】
     if (knowsSkill(active, 'guanyu_zhongyi') && !limitedUsed('guanyu_zhongyi')) {
-        // 该角色接下来大概能打出几次杀（连弩/咆哮按两张封顶，转化技按可用牌数估）
+        // 该角色接下来大概能打出几次杀（诸葛连弩/咆哮按两张封顶，转化技按可用牌数估）
         const slashPower = (g: GeneralView): number => {
             let count = g.hand.filter(isSlash).length
             if (knowsSkill(g, 'guanyu_wusheng') || knowsSkill(g, 'zhaoyun_shen_longhun')) {
@@ -2556,7 +2592,7 @@ export function aiPlayOne(state: GameState, playerId: string, collectOnly = fals
         : undefined
 
     // 层 1：即时的拆顺手跟在延时控制之后——拆桥不受距离限制，通常先打
-    // 保护主帅：主帅残血（≤2）时，能打到主帅的敌方武器（尤其连弩）比拆手牌/防具更紧急，
+    // 保护主帅：主帅残血（≤2）时，能打到主帅的敌方武器（尤其诸葛连弩）比拆手牌/防具更紧急，
     // 拆掉它直接消除下一回合的连续杀威胁（题 8）。
     const commanderSeat = allies.find(({ g }) => isLordRole(g.seatRole))
     const commanderWeaponThreat = (g: GeneralView): number => {

@@ -5,7 +5,7 @@
  * 改名与减肥记录：原叫 `skill-asks-b.ts`（`-b` 只是个拆出来的后缀，没有语义）；
  * 2026-12-08 把这几个不属于任何武将的通用判断搬走了——
  * `equipCountOf` / `reduceMaxHp` / `gainArmorPoints` → `base.ts`，
- * 虚拟锦囊/借刀的目标候选 → `skill-candidates.ts`。
+ * 虚拟锦囊/借刀杀人的目标候选 → `skill-candidates.ts`。
  *
  * 新技能不要往这里加：按武将建包（`<武将 id>-skills.ts`），这里只收"按阶段分家时
  * 必须跟 skill-asks.ts 放在同一层的询问分支"。
@@ -447,7 +447,7 @@ export const chooseVirtualTrickSingleTarget: ResponseHandler = (state, general, 
     if (data.action === 'decline') return
     const info = virtualTrickCtx(pending)
     if (!info) return
-    // 借刀：第二段目标（持刀者已保存在上下文里）
+    // 借刀杀人：第二段目标（持刀者已保存在上下文里）
     const ctx = pendingCtx(pending)
     const holderField = info.kind === 'jinjin' ? 'jinjinHolderIndex' : 'zhoubuyi_shiji_holderIndex'
     const holderIdx = ctx[holderField] as number | undefined
@@ -1733,7 +1733,7 @@ export const chooseXiaofanCard: ResponseHandler = (state, general, pending, data
 }
 
 
-/** 嚣翻：选择目标 / 借刀目标角色后使用 */
+/** 嚣翻：选择目标 / 借刀杀人目标角色后使用 */
 export const chooseXiaofanTarget: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -1763,7 +1763,7 @@ export const chooseXiaofanTarget: ResponseHandler = (state, general, pending, da
 }
 
 
-/** 嚣翻：借刀选择承担【杀】的目标 */
+/** 嚣翻：借刀杀人选择承担【杀】的目标 */
 export const chooseXiaofanHolder: ResponseHandler = (state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
@@ -1914,7 +1914,7 @@ export const confirmWankang: ResponseHandler = (state, general, pending, data) =
     state.pendingResponseQueue = state.pendingResponseQueue.filter(p => {
         const ctx = pendingCtx(p)
         if (p.type === ResponseType.PEACH_SAVE_ASK) return ctx.dyingGeneralIndex !== dyingIdx
-        if (ctx.caochong_renxin_targetIndex === dyingIdx || ctx.caochong_sp_renxin_targetIndex === dyingIdx
+        if (ctx.caochong_renxin_targetIndex === dyingIdx || ctx.caochong_shu_renxin_targetIndex === dyingIdx
             || ctx.baozuTargetIndex === dyingIdx
             || ctx.caiwenji_sp_chenqing_dyingIndex === dyingIdx) return false
         return true

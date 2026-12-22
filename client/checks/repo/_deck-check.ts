@@ -1,10 +1,12 @@
 /**
- * 牌堆构成检查：把「统率三军 163 / 军争 167」两张牌表逐张写进断言。
+ * 牌堆构成检查：把「标准 + EX + 军争」统一竞技牌表逐张写进断言。
  *
- * 牌堆是纯数据，写错花色点数不会报错、单局也未必暴露（要正好摸到那张才看得见），
- * 2026-12-04 就因为火杀♦10、闪/桃的旧军争分配、南蛮♣K、寒冰剑♠A、青釭剑♠2
- * 一串错项长期无人发现。这里按「牌名 → 该牌名的全部 花色+点数」逐项比对，
- * 163 与 167 共用同一份基准，167 = 163 + 军争独有 4 张（加强版关闭时剔除宝物 5 张与毒 2 张）。
+ * 全部竞技模式（统率三军 / 欢乐成双 / 斗地主 / 4v4，不含肉鸽）共用同一牌堆：
+ *  - 关闭「牌堆优化」：160 张（基本 87 / 锦囊 48 / 装备 25），每花色 40 张；
+ *  - 打开该开关：追加 5 张宝物 + 5 张毒 + 2 张 EX 锦囊 = 172 张
+ *    （基本 92 / 锦囊 50 / 装备 30），每花色 43 张。
+ *
+ * 牌堆是纯数据，写错花色点数不会报错、单局也未必暴露，所以按「牌名 → 全部花色点数」逐项比对。
  */
 import {
     BasicCardName,
@@ -51,36 +53,35 @@ function deckTokens(cards: Card[]): string[] {
     return cards.map((c) => `${SUIT_SYMBOL[c.suit]}${c.value}`)
 }
 
-/** 统率三军 163 张（用户 2026-12-04 牌表 + 2026-12-12 的 5 张宝物 + 2026-12-17 的 2 张毒） */
-const TONGSHUAI_161: Record<string, string> = {
+/** 常驻 160 张（开关关闭）：每花色 40 张，其中 ♣2 / ♠2 / ♥Q / ♦Q 各 4 张，其余各 3 张 */
+const BASE_TABLE: Record<string, string> = {
     [BasicCardName.ATTACK]:
-        '♦6 ♦7 ♦8 ♦9 ♦10 ♦K ♣3 ♣4 ♣5 ♣6 ♣7 ♣8 ♣8 ♣9 ♣9 ♣10 ♣10 ♣J ♣J ♥10 ♥10 ♥J ♠A ♠7 ♠8 ♠8 ♠9 ♠9 ♠10 ♠10',
+        '♦6 ♦7 ♦8 ♦9 ♦10 ♦K ♣2 ♣3 ♣4 ♣5 ♣6 ♣7 ♣7 ♣8 ♣8 ♣9 ♣9 ♣10 ♣10 ♣J ♣J ♥10 ♥10 ♥J ♠7 ♠7 ♠8 ♠8 ♠9 ♠9 ♠10 ♠10',
     [BasicCardName.FIRE_SLASH]: '♦4 ♦5 ♥4 ♥7 ♥10',
-    [BasicCardName.THUNDER_SLASH]: '♠4 ♠5 ♠6 ♠7 ♠8 ♣5 ♣6 ♣7 ♣8',
+    [BasicCardName.THUNDER_SLASH]: '♣5 ♣6 ♣7 ♣8 ♠4 ♠5 ♠6 ♠7 ♠8',
     [BasicCardName.DODGE]:
         '♦2 ♦2 ♦3 ♦4 ♦5 ♦6 ♦6 ♦7 ♦7 ♦8 ♦8 ♦9 ♦10 ♦10 ♦J ♦J ♦J ♥2 ♥2 ♥8 ♥9 ♥J ♥Q ♥K',
     [BasicCardName.PEACH]: '♥3 ♥4 ♥5 ♥6 ♥6 ♥7 ♥8 ♥9 ♥Q ♦2 ♦3 ♦Q',
     [BasicCardName.WINE]: '♦9 ♣3 ♣9 ♠3 ♠9',
-    // 毒 2 张（加强版牌堆专属）
-    [BasicCardName.POISON]: '♠5 ♠10',
     [TrickCardName.PEACH_GARDEN]: '♥A',
     [TrickCardName.ARROWS]: '♥A',
-    [TrickCardName.BORROW_SWORD]: '♣Q ♣K',
+    [TrickCardName.NEGATE]: '♦Q ♣Q ♣K ♥A ♥K ♠J ♠K',
+    [TrickCardName.LIGHTNING]: '♥Q ♠A',
+    [TrickCardName.FIRE_ATTACK]: '♦Q ♥2 ♥3',
     [TrickCardName.HARVEST]: '♥3 ♥4',
-    [TrickCardName.BARBARIANS]: '♣7 ♠7 ♠K',
-    [TrickCardName.DUEL]: '♦A ♣A ♠A',
-    [TrickCardName.FIRE_ATTACK]: '♥2 ♥3 ♦Q',
+    [TrickCardName.OVERINDULGENCE]: '♣6 ♥6 ♠6',
     [TrickCardName.DRAW_TWO]: '♥7 ♥8 ♥9 ♥J',
-    [TrickCardName.STEAL]: '♦3 ♦4 ♠3 ♠4 ♠J',
-    [TrickCardName.DISMANTLE]: '♥Q ♣3 ♣4 ♠3 ♠4 ♠Q',
+    [TrickCardName.DISMANTLE]: '♣3 ♣4 ♥Q ♠3 ♠4 ♠Q',
     [TrickCardName.IRON_CHAIN]: '♣10 ♣J ♣Q ♣K ♠J ♠Q',
-    [TrickCardName.NEGATE]: '♣Q ♣K ♥A ♥K ♠J ♠K',
+    [TrickCardName.DUEL]: '♦A ♣A ♠A',
+    [TrickCardName.STEAL]: '♦3 ♦4 ♠3 ♠4 ♠J',
     [TrickCardName.SUPPLY_SHORTAGE]: '♣4 ♠10',
-    [TrickCardName.OVERINDULGENCE]: '♥6 ♠6 ♣6',
-    [EquipmentCardName.CROSSBOW]: '♣A ♦A',
+    [TrickCardName.BORROW_SWORD]: '♣Q ♣K',
+    [TrickCardName.BARBARIANS]: '♠K',
+    [EquipmentCardName.CROSSBOW]: '♦A ♣A',
+    [EquipmentCardName.DOUBLE_SWORDS]: '♠2',
     [EquipmentCardName.ICE_SWORD]: '♠2',
     [EquipmentCardName.QINGGANG_SWORD]: '♠6',
-    [EquipmentCardName.DOUBLE_SWORDS]: '♠2',
     [EquipmentCardName.GUDING_BLADE]: '♠A',
     [EquipmentCardName.GREEN_DRAGON]: '♠5',
     [EquipmentCardName.STONE_AXE]: '♦5',
@@ -89,31 +90,31 @@ const TONGSHUAI_161: Record<string, string> = {
     [EquipmentCardName.ZHUQUE_FAN]: '♦A',
     [EquipmentCardName.KYLIN_BOW]: '♥5',
     [EquipmentCardName.SILVER_LION]: '♣A',
+    [EquipmentCardName.EIGHT_TRIGRAMS]: '♣2 ♠2',
     [EquipmentCardName.NIOH_SHIELD]: '♣2',
-    [EquipmentCardName.VINE]: '♣2',
-    [EquipmentCardName.EIGHT_TRIGRAMS]: '♠2 ♣2',
+    [EquipmentCardName.VINE]: '♣2 ♠2',
+    // 进攻马：赤兔♥5、紫骍♦K、大宛♠K；防御马：的卢♣5、绝影♠5、爪黄飞电♥K、骅骝♦K
     [EquipmentCardName.MINUS_HORSE]: '♥5 ♠K ♦K',
     [EquipmentCardName.PLUS_HORSE]: '♣5 ♠5 ♥K ♦K',
-    // 宝物 5 张
-    [EquipmentCardName.MUNIU_LIUMA]: '♦5',
-    [EquipmentCardName.YUXI]: '♣A',
-    [EquipmentCardName.DINGLAN_PEARL]: '♠2',
-    [EquipmentCardName.LIULONG_CANJIA]: '♥K',
-    [EquipmentCardName.ZHAOGU_MIRROR]: '♦A',
 }
 
-/** 军争 167 = 163 + 闪电♠A/♥Q、无懈♦Q、藤甲♠2 */
-const JUNZHENG_EXTRA: Record<string, string[]> = {
-    [TrickCardName.LIGHTNING]: ['♠A', '♥Q'],
-    [TrickCardName.NEGATE]: ['♦Q'],
-    [EquipmentCardName.VINE]: ['♠2'],
+/** 打开「牌堆优化」追加的 12 张：5 宝物 + 5 毒 + 2 EX 锦囊 */
+const ENHANCE_EXTRA: Record<string, string[]> = {
+    [EquipmentCardName.YUXI]: ['♥2'],
+    [EquipmentCardName.DINGLAN_PEARL]: ['♦2'],
+    [EquipmentCardName.MUNIU_LIUMA]: ['♦5'],
+    [EquipmentCardName.LIULONG_CANJIA]: ['♥K'],
+    [EquipmentCardName.ZHAOGU_MIRROR]: ['♦K'],
+    [BasicCardName.POISON]: ['♥5', '♣5', '♠5', '♣K', '♠K'],
+    [TrickCardName.YIYI_DAILAO]: ['♣Q'],
+    [TrickCardName.DIAOHU_LISHAN]: ['♠Q'],
 }
 
-const expected161 = new Map(Object.entries(TONGSHUAI_161).map(([name, text]) => [name, normalize(tokensOf(text))]))
-const expected165 = new Map(
-    [...new Set([...Object.keys(TONGSHUAI_161), ...Object.keys(JUNZHENG_EXTRA)])].map((name) => [
+const expectedBase = new Map(Object.entries(BASE_TABLE).map(([name, text]) => [name, normalize(tokensOf(text))]))
+const expectedFull = new Map(
+    [...new Set([...Object.keys(BASE_TABLE), ...Object.keys(ENHANCE_EXTRA)])].map((name) => [
         name,
-        normalize([...tokensOf(TONGSHUAI_161[name] ?? ''), ...(JUNZHENG_EXTRA[name] ?? [])]),
+        normalize([...tokensOf(BASE_TABLE[name] ?? ''), ...(ENHANCE_EXTRA[name] ?? [])]),
     ]),
 )
 
@@ -141,43 +142,60 @@ function compareDeck(label: string, deck: Card[], expected: Map<string, string>,
         counts.every((n, i) => n === categoryCounts[i]),
         [`实际 ${counts.join(':')}`],
     )
+    const suitCounts = (['♠', '♥', '♣', '♦'] as const).map((s) =>
+        deck.filter((c) => SUIT_SYMBOL[c.suit] === s).length)
+    check(`${label}：四花色张数一致（${suitCounts[0]} 张/花色）`,
+        suitCounts.every((n) => n === suitCounts[0]),
+        suitCounts.join(' '))
 }
 
-const deck161 = createDeck('tongshuai161')
-check('统率三军牌堆 163 张', deck161.length === 163, [`实际 ${deck161.length}`])
-compareDeck('统率三军 163', deck161, expected161, [87, 47, 29])
+// 关闭「牌堆优化」：160 张，不含宝物 / 毒 / EX 锦囊
+const deckBase = createDeck('tongshuai161', false)
+check('关闭加强版开关：统一牌堆 160 张', deckBase.length === 160, [`实际 ${deckBase.length}`])
+compareDeck('统一牌堆 160', deckBase, expectedBase, [87, 48, 25])
+check('关闭加强版开关：无宝物、无毒、无 EX 锦囊',
+    !deckBase.some((c) => c.equipSlot === EquipSlot.TREASURE)
+    && !deckBase.some((c) => c.name === BasicCardName.POISON)
+    && !deckBase.some((c) => c.name === TrickCardName.DIAOHU_LISHAN || c.name === TrickCardName.YIYI_DAILAO),
+    [`实际 ${deckBase.length}`])
 
-// 「加强版武器、宝物、毒」关闭时五张宝物与两张毒都不入堆：163 → 156，167 → 160
-const deckNoTreasure = createDeck('tongshuai161', false)
-check('关闭加强版开关：统率牌堆 156 张且无宝物/毒',
-    deckNoTreasure.length === 156
-    && !deckNoTreasure.some((c) => c.equipSlot === EquipSlot.TREASURE)
-    && !deckNoTreasure.some((c) => c.name === BasicCardName.POISON),
-    [`实际 ${deckNoTreasure.length}`])
-check('关闭加强版开关：军争牌堆 160 张',
-    createDeck165('tongshuai161', false).length === 160,
-    [`实际 ${createDeck165('tongshuai161', false).length}`])
+// 打开开关：172 张
+const deckFull = createDeck('tongshuai161', true)
+check('打开加强版开关：统一牌堆 172 张', deckFull.length === 172, [`实际 ${deckFull.length}`])
+compareDeck('统一牌堆 172', deckFull, expectedFull, [92, 50, 30])
+check('打开加强版开关：5 宝物 + 5 毒 + 2 EX 锦囊齐全',
+    deckFull.filter((c) => c.equipSlot === EquipSlot.TREASURE).length === 5
+    && deckFull.filter((c) => c.name === BasicCardName.POISON).length === 5
+    && deckFull.filter((c) => c.name === TrickCardName.DIAOHU_LISHAN).length === 1
+    && deckFull.filter((c) => c.name === TrickCardName.YIYI_DAILAO).length === 1,
+    [`实际 ${deckFull.length}`])
 
-const deck165 = createDeck165('tongshuai161')
-check('军争牌堆 167 张', deck165.length === 167, [`实际 ${deck165.length}`])
-compareDeck('军争 167', deck165, expected165, [87, 50, 30])
+// 全部竞技模式同表：createDeck 忽略 deckType，createDeck165 是同一牌堆的别名
+check('所有模式共用同一牌堆：createDeck 忽略 deckType',
+    createDeck('standard108' as any, true).length === 172
+    && createDeck('junzheng167' as any, false).length === 160,
+    [`actual ${createDeck('standard108' as any, true).length} / ${createDeck('junzheng167' as any, false).length}`])
+check('createDeck165 别名返回同一牌堆',
+    createDeck165('tongshuai161', false).length === 160
+    && createDeck165('tongshuai161', true).length === 172,
+    [`actual ${createDeck165('tongshuai161', false).length} / ${createDeck165('tongshuai161', true).length}`])
 
 // ── AI 概率基准（按模式取本局牌堆）──
-const meta161 = deckMetaFromDeck(deck161)
-const meta165 = deckMetaFromDeck(deck165)
-const wrong161 = Object.entries(KEY_CARD_COUNTS)
-    .filter(([kind, n]) => meta161.counts[kind as keyof typeof KEY_CARD_COUNTS] !== n)
-    .map(([kind, n]) => `${kind}: 期望 ${n}，实际 ${meta161.counts[kind as keyof typeof KEY_CARD_COUNTS]}`)
-check('基线：统率 163 的统计口径与牌堆一致', meta161.size === 163 && wrong161.length === 0, wrong161)
-check('基线：军争 167 多一张无懈可击（7 张）', meta165.size === 167 && meta165.counts.negate === 7,
-    [`size ${meta165.size}，negate ${meta165.counts.negate}`])
-check('基线：欢乐成双回退到军争 167', deckMetaOf({ mode: GameMode.HUANLE_SHUANG }).size === 167)
-check('基线：斗地主回退到军争 167', deckMetaOf({ mode: GameMode.DOUDIZHU }).counts.negate === 7)
-check('基线：缺省按统率 163', deckMetaOf(undefined).counts.negate === 6 && deckMetaOf(undefined).size === 163)
+const metaBase = deckMetaFromDeck(deckBase)
+const metaFull = deckMetaFromDeck(deckFull)
+const wrongFull = Object.entries(KEY_CARD_COUNTS)
+    .filter(([kind, n]) => metaFull.counts[kind as keyof typeof KEY_CARD_COUNTS] !== n)
+    .map(([kind, n]) => `${kind}: 期望 ${n}，实际 ${metaFull.counts[kind as keyof typeof KEY_CARD_COUNTS]}`)
+check('基线：172 张的统计口径与牌堆一致', metaFull.size === 172 && wrongFull.length === 0, wrongFull)
+const wrongBase = Object.entries(KEY_CARD_COUNTS)
+    .filter(([kind, n]) => metaBase.counts[kind as keyof typeof KEY_CARD_COUNTS] !== n)
+    .map(([kind, n]) => `${kind}: 期望 ${n}，实际 ${metaBase.counts[kind as keyof typeof KEY_CARD_COUNTS]}`)
+check('基线：160 张的统计口径与牌堆一致', metaBase.size === 160 && wrongBase.length === 0, wrongBase)
+check('基线：欢乐成双回退到统一牌堆 172', deckMetaOf({ mode: GameMode.HUANLE_SHUANG }).size === 172)
+check('基线：斗地主回退到统一牌堆 172 且无懈 7 张',
+    deckMetaOf({ mode: GameMode.DOUDIZHU }).size === 172 && deckMetaOf({ mode: GameMode.DOUDIZHU }).counts.negate === 7)
+check('基线：缺省按统一牌堆 172', deckMetaOf(undefined).counts.negate === 7 && deckMetaOf(undefined).size === 172)
 check('基线：优先用本局实际牌堆', deckMetaOf({ mode: GameMode.DOUDIZHU, deckMeta: { size: 108, counts: { negate: 4 } } }).size === 108)
-const meta108 = deckMetaFromDeck(createDeck('standard108'))
-check('基线：标准 108 按自身构成（不套 163 的密度）', meta108.size === 108 && meta108.counts.slash < meta161.counts.slash,
-    [`size ${meta108.size}，slash ${meta108.counts.slash} vs 163 的 ${meta161.counts.slash}`])
 
 // ── 花色基准：AI 判断「黑牌当闪/当无懈」要看未知牌池里还剩多少黑牌 ──
 // 这里对着实体牌堆逐张统计，把 deck-meta 里的常量钉死，改牌堆时立刻发现基准过期。
@@ -189,8 +207,8 @@ check('基线：标准 108 按自身构成（不套 163 的密度）', meta108.s
         check(`${label}：黑牌占比与基准一致`, Math.abs(actual - baseline) < 1e-9,
             [`期望 ${baseline}，实际 ${actual.toFixed(4)}（${blackOf(deck)}/${deck.length}）`])
     }
-    blackCheck('统率 163', deck161, DECK_BLACK_RATIO)
-    blackCheck('军争 167', deck165, JUNZHENG_BLACK_RATIO)
+    blackCheck('统一 160', deckBase, DECK_BLACK_RATIO)
+    blackCheck('统一 172', deckFull, JUNZHENG_BLACK_RATIO)
     const kindBlackShare = (deck: Card[]): Record<string, number> => {
         const stats = new Map<string, { total: number; black: number }>()
         for (const c of deck) {
@@ -205,15 +223,17 @@ check('基线：标准 108 按自身构成（不套 163 的密度）', meta108.s
         for (const [kind, slot] of stats) out[kind] = slot.black / slot.total
         return out
     }
-    const actualShare = kindBlackShare(deck161)
-    const wrongShare = (Object.keys(KEY_CARD_COUNTS) as (keyof typeof KEY_CARD_COUNTS)[])
-        .filter((kind) => {
-            const expected = KIND_BLACK_SHARE[kind]
-            const actual = actualShare[kind] ?? 0
-            return Math.abs(expected - actual) > 1e-9
-        })
-        .map((kind) => `${kind}: 期望 ${KIND_BLACK_SHARE[kind].toFixed(3)}，实际 ${(actualShare[kind] ?? 0).toFixed(3)}`)
-    check('基线：每类关键牌的黑牌占比与牌堆一致', wrongShare.length === 0, wrongShare)
+    for (const [label, deck] of [['160', deckBase], ['172', deckFull]] as const) {
+        const actualShare = kindBlackShare(deck)
+        const wrongShare = (Object.keys(KEY_CARD_COUNTS) as (keyof typeof KEY_CARD_COUNTS)[])
+            .filter((kind) => {
+                const expected = KIND_BLACK_SHARE[kind]
+                const actual = actualShare[kind] ?? 0
+                return Math.abs(expected - actual) > 1e-9
+            })
+            .map((kind) => `${kind}: 期望 ${KIND_BLACK_SHARE[kind].toFixed(3)}，实际 ${(actualShare[kind] ?? 0).toFixed(3)}`)
+        check(`基线：${label} 每类关键牌的黑牌占比与牌堆一致`, wrongShare.length === 0, wrongShare)
+    }
 }
 
 finishChecks('牌堆构成检查')

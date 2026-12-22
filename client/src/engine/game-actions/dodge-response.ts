@@ -51,7 +51,7 @@ export function initDodgeResponse(d: DodgeResponseDeps): void {
 
 /**
  * “没出闪”的证据强度：能出闪却硬吃，通常是为了把闪留给更痛的一刀。
- * 连弩/咆哮下目标还有体力时留闪最合理，证据最弱；被逼出过一张闪后仍闪不了，证据最强。
+ * 诸葛连弩/咆哮下目标还有体力时留闪最合理，证据最弱；被逼出过一张闪后仍闪不了，证据最强。
  * 潜袭封色时手里可能有一张用不出的闪，一并压低。
  */
 export function dodgeDeclineWeight(
@@ -457,7 +457,7 @@ function maybeKylinBowAfterDamage(
     if (skillUseBlocked(state, attacker, 'weapon:kylin_bow')) return
     // 奇才（界黄月英）：其他角色不能弃置其防具牌
     const armorLocked = target.generalId === 'huangyueying_jie' && hasSkill(target, 'huangyueying_qicai')
-    const slots = (['weapon', 'armor', 'plus_horse', 'minus_horse'] as const)
+    const slots = (['weapon', 'armor', 'plus_horse', 'minus_horse', 'treasure'] as const)
         .filter((s) => {
             if (s === 'armor' && armorLocked) return false
             const equipCard = target.equip[s]

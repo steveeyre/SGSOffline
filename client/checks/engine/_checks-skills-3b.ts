@@ -627,6 +627,9 @@ console.log('[P1：奇才② / 评鉴 / 谦雅 / 洛神提示 / 咆哮② / 苦�
     check('决斗指定界孙乾时触发谦雅', !!findPending(s, 'sunqian_qianya'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
     handleRespond(s, HUMAN_PLAYER_ID, { targetIndex: 4 } as any)
+    const qyZero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+    check('界孙乾谦雅：若干张≥1，给 0 张被拒绝',
+        !!qyZero && 'error' in qyZero && sq.hand.length === 1, `${JSON.stringify(qyZero)}/${sq.hand.length}`)
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['qy-give'] } as any)
     check('界孙乾交光手牌后询问是否摸牌',
         !!findPending(s, 'sunqian_jie_qianya_draw') && sq.hand.length === 0, queue(s))

@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { EquipmentCardName } from 'sgsoffline-shared'
-import { CARD_IMAGE } from '../../src/data/cardImages'
+import { CARD_IMAGE, SILENT_CARD_NAMES } from '../../src/data/cardImages'
 import {
     cardVoiceId,
     cardVoicePaths,
@@ -59,7 +59,7 @@ if (existsSync(audioDir)) {
     const femaleFiles = new Set(readdirSync(join(audioDir, 'card', 'female')))
     const cardMissing: string[] = []
     for (const name of Object.keys(CARD_IMAGE)) {
-        if (isEquipCard(name)) continue
+        if (isEquipCard(name) || SILENT_CARD_NAMES.has(name)) continue
         for (const [gender, files] of [['male', maleFiles], ['female', femaleFiles]] as const) {
             const path = cardVoicePaths(gender, name)[0]
             if (!path || !files.has(path.split('/').pop()!)) cardMissing.push(`${gender}:${name}`)
@@ -74,7 +74,7 @@ if (existsSync(audioDir)) {
     })
     check('装备音覆盖所有装备（±1 马回退 horse）', equipMissing.length === 0, equipMissing)
 
-    const cardIdMissing = Object.keys(CARD_IMAGE).filter((name) => !isEquipCard(name) && !cardVoiceId(name))
+    const cardIdMissing = Object.keys(CARD_IMAGE).filter((name) => !isEquipCard(name) && !SILENT_CARD_NAMES.has(name) && !cardVoiceId(name))
     check('出牌语音牌 id 可从牌面插画映射取得', cardIdMissing.length === 0, cardIdMissing)
 
     // ── 重铸语音：走 @recast.ogg，不能复用被重铸牌（如铁索连环）的牌名台词 ──

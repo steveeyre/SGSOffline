@@ -46,6 +46,7 @@ export const ENGINE_TARGET_TRICKS = new Set<string>([
     TrickCardName.CANDLE,
     TrickCardName.SHUSHANG,
     TrickCardName.LIGHTNING,
+    TrickCardName.YIYI_DAILAO,
 ])
 
 /** 目标由引擎内部展开、但「只能指定自己」时仍会被整张拒绝的群体锦囊 */
@@ -55,6 +56,7 @@ const SELF_ONLY_FORBIDDEN_TRICKS = new Set<string>([
     TrickCardName.PEACH_GARDEN,
     TrickCardName.HARVEST,
     TrickCardName.IRON_CHAIN,
+    TrickCardName.YIYI_DAILAO,
 ])
 
 /** 需要指定「其他角色」为目标的锦囊 */
@@ -72,6 +74,7 @@ const OTHER_TARGET_TRICKS = new Set<string>([
     TrickCardName.CHENHUO,
     TrickCardName.TUIXIN,
     TrickCardName.MANTIAN_GUOHAI,
+    TrickCardName.DIAOHU_LISHAN,
 ])
 
 /**
@@ -163,6 +166,8 @@ function targetAllowed(state: GameState, active: GeneralInstance, card: Card, in
     // 謇谔②（陆凯）：抵消牌后本回合不能再成为所有角色使用牌的目标。
     // 结算层（handleSlashUse / handleTrickCard / 视为决斗）一致拒绝，候选层必须同步
     if (target !== active && target.jianEImmuneThisTurn === true) return false
+    // 问计 / 调虎离山：不计入座次、不能使用牌且不能成为任何牌的目标
+    if (target !== active && (target.wenjiShadow || target.diaohuShadow)) return false
     // 智迟（陈宫）：本回合【杀】与普通锦囊牌对其无效
     if (zhichiImmuneNow(state, index)
         && (isSlashLikeCard(card)
@@ -184,7 +189,7 @@ function targetAllowed(state: GameState, active: GeneralInstance, card: Card, in
 
 /** 供候选层复用：「这张牌能否指定该角色」的全部静态限制。
  *  流转（刘巴）这类「只作用于锦囊目标」的限制登记在 `trickTarget` stage，
- *  与 `targetAllowed` 分开，避免顺带改掉借刀的双目标语义。 */
+ *  与 `targetAllowed` 分开，避免顺带改掉借刀杀人的双目标语义。 */
 export function trickTargetAllowed(
     state: GameState,
     active: GeneralInstance,
@@ -195,9 +200,9 @@ export function trickTargetAllowed(
         && runLegalTargetGuards('trickTarget', state, active, card, index)
 }
 
-/** 借刀的双目标校验：持刀者 + 被杀者。
+/** 借刀杀人的双目标校验：持刀者 + 被杀者。
  *  结算层要求第一名有武器、第二名在其攻击范围内，且两者都要能成为这张牌的目标；
- *  帷幕把黑牌当借刀用时传原牌即可（结算层也是 spread 原牌后改牌名）。 */
+ *  帷幕把黑牌当借刀杀人用时传原牌即可（结算层也是 spread 原牌后改牌名）。 */
 export function borrowSwordPairOk(
     state: GameState,
     active: GeneralInstance,
@@ -214,8 +219,8 @@ export function borrowSwordPairOk(
     if (!holder?.alive || !victim?.alive || holderIndex === victimIndex) return false
     if (holderIndex === selfIndex || victimIndex === selfIndex) return false
     // 无谋（神吕布）：这张牌会当成【杀】结算，「持刀者必须在自己的攻击范围」之类的
-    // 借刀语义都不再生效，只要求两名目标都是【杀】的合法目标（受【杀】的距离限制）。
-    // 否则 AI 会报价一个引擎必然拒绝的「借刀→杀」（seed 3005）。
+    // 借刀杀人语义都不再生效，只要求两名目标都是【杀】的合法目标（受【杀】的距离限制）。
+    // 否则 AI 会报价一个引擎必然拒绝的「借刀杀人→杀」（seed 3005）。
     const wmSlash = slashConversionFor(active, borrow)
     if (wmSlash) {
         const noRange = active.huxiaoNoRangeTurn !== undefined
@@ -424,7 +429,7 @@ function cardUseInfoCore(
     }
     if (ENGINE_TARGET_TRICKS.has(card.name)) return { usable: true, targets: [] }
 
-    // 借刀是双目标锦囊：候选里只报「持刀者」（第一目标），被杀者由 AI/玩家自己再挑。
+    // 借刀杀人是双目标锦囊：候选里只报「持刀者」（第一目标），被杀者由 AI/玩家自己再挑。
     // 没有这一支时它会落到文末的「未列入的锦囊」兜底（targets 为空），
     // 候选层就完全看不到目标合法性。
     if (card.name === TrickCardName.BORROW_SWORD) {
@@ -434,7 +439,7 @@ function cardUseInfoCore(
                 && borrowSwordPairOk(state, active, card, i, j)))
         return holders.length > 0
             ? { usable: true, targets: holders }
-            : { usable: false, targets: [], reason: '没有可被借刀的持武器角色' }
+            : { usable: false, targets: [], reason: '没有可被借刀杀人的持武器角色' }
     }
 
     if (card.name === TrickCardName.IRON_CHAIN) {
@@ -494,7 +499,7 @@ function cardUseInfoCore(
  *
  * 从弃牌堆取出、或用技能造出的虚拟牌，也要按「从手里打出」的口径算次数、距离与
  * 目标是否合法（【杀】的额度、【火攻】目标须有手牌、帷幕/空城/智迟不能指定…）。
- * 单目标技能给不全目标的牌（借刀要两名目标、延时锦囊另有判定区限制）直接判不可用，
+ * 单目标技能给不全目标的牌（借刀杀人要两名目标、延时锦囊另有判定区限制）直接判不可用，
  * 免得报出必定被引擎拒绝的候选。
  */
 export function quoteVirtualUse(

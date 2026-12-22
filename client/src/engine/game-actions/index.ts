@@ -335,6 +335,8 @@ const SKILL_PACKAGE_DEPS: SkillPackageDeps = {
     pindianStartWithCard,
     resumeActionPhase: (state, general) => beginActionPhase(state, general),
     endTurnAfterDailao: (state, general) => enterDiscardPhaseOrSkip(state, general),
+    // 暴喝 / 闺忌（SP张飞 / 星孙尚香）：询问结束后回到当前出牌阶段结束流程
+    resumeActionEnd: (state, general) => enterDiscardPhaseOrSkip(state, general),
     // 辖命②/虚尊（刘辩）：结束出牌阶段、进入弃牌阶段
     enterDiscardPhase: (state, general) => enterDiscardPhaseOrSkip(state, general),
     useVirtualSlashMulti,

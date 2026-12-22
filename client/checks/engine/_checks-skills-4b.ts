@@ -214,8 +214,17 @@ console.log('[毌丘俭：征荣 / 鸿举 / 清侧]')
         const hjPick = findPending(s2, 'guanqiujian_hongju')
         check('鸿举：先摸“荣”数张牌再询问替换', !!hjPick && gq2.hand.length === 5,
             { hand: gq2.hand.length })
+        check('鸿举：替换询问要求至少 1 张（若干张）',
+            hjPick?.type === ResponseType.SKILL_PICK_CARD && (hjPick.context as any)?.minCount === 1,
+            JSON.stringify(hjPick?.context ?? null))
         if (hjPick) {
             s2.pendingResponseQueue = [hjPick]
+            const hjZero = handleRespond(s2, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+            check('鸿举：若干张≥1，选 0 张被拒绝（不替换须点放弃）',
+                !!hjZero && 'error' in hjZero, JSON.stringify(hjZero))
+            check('鸿举：拒绝 0 张后询问仍在、未觉醒',
+                !!findPending(s2, 'guanqiujian_hongju') && !gq2.awakened,
+                `queue=${queue(s2)} awakened=${gq2.awakened}`)
             handleRespond(s2, HUMAN_PLAYER_ID, { cardIds: ['hj-a'] } as any)
             check('鸿举：替换后觉醒并获得清侧',
                 gq2.awakened === true && gq2.maxHp === 3 && gq2.acquiredSkills.includes('guanqiujian_qingce')
@@ -230,6 +239,41 @@ console.log('[毌丘俭：征荣 / 鸿举 / 清侧]')
     check('清侧：移去一张“荣”并询问弃置场上的牌',
         !(qcRes && 'error' in qcRes) && (gq2.generalPile?.length ?? 0) === 2
         && !!findPending(s2, 'guanqiujian_qingce'), { qcRes: qcRes as any, pile: gq2.generalPile?.length })
+}
+
+{
+    // 鸿举：点「放弃」不替换手牌 → 直接觉醒，不能再次摸牌/再次询问
+    const s3 = build(['guanqiujian', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 927)
+    s3.turnSerial = 1
+    s3.activeGeneralIndex = 3
+    const gq3 = s3.generals[3]
+    gq3.hand = [card('hj3-a', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    gq3.generalPile = [
+        card('hj3-r1', BasicCardName.PEACH, CardSuit.HEART, 4),
+        card('hj3-r2', BasicCardName.PEACH, CardSuit.HEART, 5),
+        card('hj3-r3', BasicCardName.PEACH, CardSuit.HEART, 6),
+    ]
+    s3.deck = Array.from({ length: 8 }, (_, i) => card('hj3d' + i, BasicCardName.PEACH, CardSuit.HEART, (i % 9) + 1))
+    s3.generals[0].alive = false
+    runTurnStart(s3)
+    const hj3Ask = findPending(s3, 'guanqiujian_hongju')
+    if (hj3Ask) {
+        s3.pendingResponseQueue = [hj3Ask]
+        handleRespond(s3, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        const hj3Pick = findPending(s3, 'guanqiujian_hongju')
+        if (hj3Pick) {
+            s3.pendingResponseQueue = [hj3Pick]
+            const hjDecline = handleRespond(s3, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+            check('鸿举：放弃替换直接觉醒且不再重复摸牌/询问',
+                hjDecline === undefined && gq3.awakened === true && gq3.hand.length === 4
+                && !findPending(s3, 'guanqiujian_hongju'),
+                { res: JSON.stringify(hjDecline), hand: gq3.hand.length, awakened: gq3.awakened, queue: queue(s3) })
+        } else {
+            check('鸿举：确认后挂出替换询问', false, queue(s3))
+        }
+    } else {
+        check('鸿举：准备阶段挂出觉醒询问', false, queue(s3))
+    }
 }
 
 console.log('[界朱治：安国连续执行]')
@@ -681,13 +725,25 @@ console.log('[新增武将]')
 }
 
 {
-    // 绝烈（闪孙坚）：由发动者选择弃几张牌；体力值最小时，本【杀】伤害+1
+    // 绝烈（闪孙坚）：弃至多五张，目标弃等量；牌型较大（同花顺 > 高牌）→ 此【杀】伤害+1
     const s = build(['sunjian_shan', 'sunquan', 'zhenji'], ['huatuo', 'caocao', 'guojia'], 1212)
     const p = s.generals[3]
     p.hp = 1
-    p.hand = [card('jl-1', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    p.hand = [
+        card('jl-1', BasicCardName.PEACH, CardSuit.HEART, 5),
+        card('jl-2', BasicCardName.PEACH, CardSuit.HEART, 6),
+        card('jl-3', BasicCardName.PEACH, CardSuit.HEART, 7),
+        card('jl-4', BasicCardName.PEACH, CardSuit.HEART, 8),
+        card('jl-5', BasicCardName.PEACH, CardSuit.HEART, 9),
+    ]
     const target = s.generals[0]
-    target.hand = [card('jl-t1', BasicCardName.DODGE, CardSuit.DIAMOND, 2)]
+    target.hand = [
+        card('jl-t1', BasicCardName.DODGE, CardSuit.SPADE, 1),
+        card('jl-t2', BasicCardName.DODGE, CardSuit.CLUB, 3),
+        card('jl-t3', BasicCardName.DODGE, CardSuit.SPADE, 7),
+        card('jl-t4', BasicCardName.DODGE, CardSuit.CLUB, 9),
+        card('jl-t5', BasicCardName.DODGE, CardSuit.SPADE, 12),
+    ]
     const jlSha = card('jl-sha', BasicCardName.ATTACK, CardSuit.SPADE, 8)
     maybeSunjianShanJuelie(s, p, jlSha, [target])
     check('绝烈：使用【杀】指定目标后询问是否弃牌', !!findPending(s, 'sunjian_shan_juelie'), queue(s))
@@ -696,8 +752,13 @@ console.log('[新增武将]')
         q.type === ResponseType.SKILL_PICK_CARD
         && pendingCtx(q).skillId === 'sunjian_shan_juelie_pick')
     check('绝烈：确认后进入选牌', !!jlPick, queue(s))
-    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['jl-1'] } as any)
-    check('绝烈：体力值最小时此【杀】伤害+1', p.juelieBonusCardId === jlSha.id, p.juelieBonusCardId)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['jl-1', 'jl-2', 'jl-3', 'jl-4', 'jl-5'] } as any)
+    const tPick = findPending(s, 'sunjian_shan_juelie_target_pick')
+    check('绝烈：目标需弃置等量牌', !!tPick, queue(s))
+    if (tPick) {
+        handleRespond(s, AI_PLAYER_ID, { cardIds: ['jl-t1', 'jl-t2', 'jl-t3', 'jl-t4', 'jl-t5'] } as any)
+    }
+    check('绝烈：你的牌型较大则此【杀】伤害+1', (p.juelieBonusTargets ?? []).includes(0), String(p.juelieBonusTargets))
     check('绝烈：目标共弃置等量牌', target.hand.length === 0, target.hand.length)
 }
 
@@ -717,7 +778,9 @@ console.log('[新增武将]')
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardIds: ['jl2-1'] } as any)
     check('绝烈：确认时带牌即直接结算，不再进入选牌',
         !findPending(s, 'sunjian_shan_juelie_pick'), queue(s))
-    check('绝烈：带牌确认后仍按最低体力加伤', p.juelieBonusCardId === jl2Sha.id, p.juelieBonusCardId)
+    check('绝烈：牌型相同（均为高牌）则不加伤、改摸一张',
+        (p.juelieBonusTargets ?? []).length === 0 && p.juelieBonusCardId === undefined,
+        `${p.juelieBonusTargets} | ${p.juelieBonusCardId}`)
 }
 
 {
@@ -1623,11 +1686,12 @@ console.log('[技能实现：SP许靖 / 摧破 / 体力与改名]')
         xjs.maxHp === 3 && xjs.skills.length === 2
         && xjs.skills[0].id === 'xujing_sp_shangyu' && xjs.skills[0].type === SkillType.LOCKED
         && xjs.skills[1].id === 'xujing_sp_caixia', xjs.skills.map((s) => `${s.id}/${s.type}`))
-    check('SP许靖 / SP赵俨在乱斗池；李通 / 丁奉 移出但保留实现；界曹彰 / 张曼成 已删除',
+    check('SP许靖 / SP赵俨在乱斗池；李通 / 丁奉 移出但保留实现；界曹彰 已删除；张曼成 为新技能',
         BRAWL_POOL_IDS.includes('xujing_sp') && BRAWL_POOL_IDS.includes('zhaoyan_sp')
         && ['litong', 'dingfeng']
             .every((id) => !BRAWL_POOL_IDS.includes(id) && !!getGeneralById(id))
-        && ['caozhang_jie', 'zhangmancheng'].every((id) => !getGeneralById(id)))
+        && !getGeneralById('caozhang_jie')
+        && !!getGeneralById('zhangmancheng') && BRAWL_POOL_IDS.includes('zhangmancheng'))
     check('SP赵俨：武将 id 与技能 id 一并改名，旧 id 不再存在',
         getGeneralById('zhaoyan_sp')!.name === 'SP赵俨'
         && !!getSkillDefById('zhaoyan_sp_funing') && !!getSkillDefById('zhaoyan_sp_bingji')

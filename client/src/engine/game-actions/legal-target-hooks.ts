@@ -4,8 +4,8 @@
  * `legal-actions.ts` 是核心文件，不能直接认武将 id。这里开两张表：
  *
  *  - `target` / `trickTarget`：守卫返回 false 表示「该角色不能被这张牌指定」。
- *    分成两个 stage 是因为两者落点不同：`targetAllowed` 也服务于借刀的双目标校验，
- *    而流转只作用于 `trickTargetAllowed`——把流转塞进 `targetAllowed` 会顺带改掉借刀语义。
+ *    分成两个 stage 是因为两者落点不同：`targetAllowed` 也服务于借刀杀人的双目标校验，
+ *    而流转只作用于 `trickTargetAllowed`——把流转塞进 `targetAllowed` 会顺带改掉借刀杀人语义。
  *  - `rangeFree`：返回 true 表示「本回合使用牌不受距离限制」（奇才① 等）。
  *
  * 守卫必须是纯查询：只读状态、不写状态、不弹询问。`legal-actions` 会被候选层与 AI 反复调用。

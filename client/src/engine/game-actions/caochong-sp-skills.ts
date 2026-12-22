@@ -1,16 +1,22 @@
 /**
- * SP曹冲（2 体力 / 魏）：称象 + 仁心。
+ * 数曹冲（2 体力 / 魏；原 SP 曹冲改名）：称象 + 仁心（仁心沿用界曹冲的实现）。
  *
- * 称象：当你成为其他角色使用牌的目标时，你摸一张牌，然后你可以弃置至少一张
- * 「能四则运算出此牌点数」的牌来取消任意个目标。
- *   - 时机落在「用牌指定目标之后、逐目标结算之前」，沿用【犷骜】的挂起—恢复写法：
- *     把这次用牌存进 `pendingChengxiangSpUse`，问完算式与要取消的目标，再带
- *     `__chengxiangSpResume` / `__chengxiangSpInvalid` 重新进入 `handleUseCardImpl`；
- *     `card-use` 在逐目标结算前把无效目标剔除。
- *   - 摸一张是发动时机自带的、不可拒绝的部分：一进入挂起就先摸，再问要不要弃牌。
- *   - 代价由玩家**输入算式**决定：算式里的每个数字就是一张要弃的牌（各用一次），
- *     引擎按四则运算与括号校验结果是否等于此牌点数；同点数有多张时逐张让玩家挑。
- *   - AI 没有输入框，由 `chengxiangAiPlan` 反解出一条等价算式连同具体牌一起提交。
+ * 称象：
+ *   ① 你的手牌上限 +2（getHandLimit 里按技能 id 加）。
+ *   ② 当你成为其他角色使用牌的目标时，你可以弃置至少两张能通过加、减、乘、除和括号
+ *      （每张牌恰好使用一次）算出此牌点数的牌，以取消此牌的任意个目标，然后你摸两张牌。
+ *      - 时机落在「用牌指定目标之后、逐目标结算之前」，沿用【犷骜】的挂起—恢复写法：
+ *        把这次用牌存进 `pendingChengxiangSpUse`，问完算式与要取消的目标，再带
+ *        `__chengxiangSpResume` / `__chengxiangSpInvalid` 重新进入 `handleUseCardImpl`；
+ *        `card-use` 在逐目标结算前把无效目标剔除。
+ *      - 代价由玩家**输入算式**决定：算式里的每个数字就是一张要弃的牌（各用一次，至少两张），
+ *        引擎按四则运算与括号校验结果是否等于此牌点数；同点数有多张时逐张让玩家挑。
+ *      - 取消目标后摸两张牌（在恢复用牌之前结算）。
+ *      - AI 没有输入框，由 `chengxiangAiPlan` 反解出一条等价算式连同具体牌一起提交。
+ *   ③ 出牌阶段限一次：你可以弃置四张手牌并摸四张牌，然后展示你以此法弃置的牌。
+ *      若这些牌的点数能通过四则运算（每张牌恰好使用一次）算出 2 / 10 / 24 / 36：
+ *        2  → 摸一张牌；10 → 对一名角色造成 1 点伤害；24 → 摸两张牌；36 → 对一名角色造成 2 点伤害。
+ *      （原文截断处按与数张梁【演算】相同的奖励口径补全。）
  *
  * 仁心：当其他角色进入濒死状态时，你可以翻面并弃置一张装备牌，令其将体力回复至1点。
  *   - 询问与结算跟界曹冲共用（caochong-skills.ts 的濒死钩子 + respond-confirm-cases / respond-target-pick）。
@@ -22,15 +28,19 @@ import {
 import { cardDisplayName } from '../card-utils'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
+import { drawCards } from '../deck'
 import { pendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { handleUseCardImpl } from './card-use'
+import { hasComputableSubset } from './calc-puzzle'
 
-export const CHENGXIANG_SP = 'caochong_sp_chengxiang'
-const CX_TARGETS = 'caochong_sp_chengxiang_targets'
-const CX_PICK = 'caochong_sp_chengxiang_pick'
+export const CHENGXIANG_SP = 'caochong_shu_chengxiang'
+const CX_TARGETS = 'caochong_shu_chengxiang_targets'
+const CX_PICK = 'caochong_shu_chengxiang_pick'
+const CX_ACTIVE_PICK = 'caochong_shu_chengxiang_active_pick'
+const CX_ACTIVE_DMG = 'caochong_shu_chengxiang_active_dmg'
 
 // ── 分数运算：避免浮点误差（1/3 这类中间值只在内部使用） ──
 interface Frac { n: number; d: number }
@@ -156,16 +166,18 @@ function pickableCardsOf(g: GeneralInstance): Card[] {
     ]
 }
 
-/** AI 的代价方案：挑最不亏的一组牌，并给出等价算式 */
+/** AI 的代价方案：挑最不亏的一组牌（至少两张），并给出等价算式 */
 export function chengxiangAiPlan(g: GeneralInstance, value: number): { expr: string; cardIds: string[] } | null {
-    const cards = pickableCardsOf(g)
-    if (cards.length === 0) return null
+    const cards = pickableCardsOf(g).filter(c => (c.value ?? 0) >= 1)
+    if (cards.length < 2) return null
     const total = Math.min(cards.length, 8)
     const combos: Card[][] = []
     for (let mask = 1; mask < (1 << total); mask++) {
+        let cnt = 0
+        for (let k = 0; k < total; k++) if (mask & (1 << k)) cnt++
+        if (cnt < 2 || cnt > 4) continue
         const combo: Card[] = []
         for (let k = 0; k < total; k++) if (mask & (1 << k)) combo.push(cards[k])
-        if (combo.length > 4) continue
         combos.push(combo)
     }
     // 张数优先、其次少丢大点数
@@ -199,7 +211,7 @@ function discardChengxiangCards(state: GameState, general: GeneralInstance, ids:
 
 /**
  * 用牌前的挂起：需要询问时返回 true（本次用牌中止，等询问结束后恢复）。
- * 与【犷骜】同一套写法：目标数组里出现了带【称象】的其他角色就挂起。
+ * 与【犷骜】同一套写法：目标数组里出现了带【称象】且满足弃牌条件的其他角色就挂起。
  */
 export function maybeChengxiangSpDefer(
     state: GameState,
@@ -215,7 +227,8 @@ export function maybeChengxiangSpDefer(
     if (user.chengxiangSkipTurn !== undefined && user.chengxiangSkipTurn === state.turnSerial) return false
     if (!card.value || card.value <= 0) return false
     if (targets.length === 0) return false
-    const owner = targets.find((t) => t !== user && t.alive && hasSkill(t, CHENGXIANG_SP))
+    const owner = targets.find((t) => t !== user && t.alive && hasSkill(t, CHENGXIANG_SP)
+        && hasComputableSubset(pickableCardsOf(t).map(c => c.value ?? 0), card.value, 2, 4))
     if (!owner) return false
     state.pendingChengxiangSpUse = {
         playerId: user.playerId,
@@ -226,10 +239,6 @@ export function maybeChengxiangSpDefer(
         ownerIndex: indexOfGeneral(state, owner),
         value: card.value,
     }
-    // 锁定部分：成为目标就先摸一张（不可拒绝，也不依赖后面是否真的弃牌）
-    const drawn = drawForGeneral(state, owner, 1)
-    owner.hand.push(...drawn)
-    addLog(state, `【${getGeneralName(owner)}】【称象】摸${drawn.length}张牌`)
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, owner),
@@ -237,8 +246,12 @@ export function maybeChengxiangSpDefer(
             skillId: CHENGXIANG_SP,
             skillName: '称象',
             description: `成为【${getGeneralName(user)}】的${cardDisplayName(card)}（点数${card.value}）的目标：`
-                + '输入一个能算出该点数的算式，弃掉算式里每个数字对应的牌，取消任意个目标',
-            caochong_sp_chengxiang_value: card.value,
+                + '可弃置至少两张能算出该点数的牌，取消任意个目标，然后摸两张牌',
+            options: [
+                { action: 'confirm', label: '发动【称象】' },
+                { action: 'decline', label: '不发动' },
+            ],
+            caochong_shu_chengxiang_value: card.value,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【称象】`)
@@ -273,6 +286,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CHENGXIANG_SP, ((
         // 先校验后出队：错误要留在队首，玩家还能改算式重交
         return { error: plan && 'error' in plan ? plan.error : '请先输入算式' }
     }
+    if (plan.nums.length < 2) return { error: '至少弃置两张牌' }
     const pickable = pickableCardsOf(general)
     const valuesNeeded = [...plan.nums].sort((a, b) => a - b)
     const needCounts = new Map<number, number>()
@@ -334,7 +348,7 @@ function stepChengxiangPick(state: GameState, general: GeneralInstance): void {
             mode: 'discard',
             allowEquip: true,
             candidateCardIds: candidates.map((c) => c.id),
-            caochong_sp_chengxiang_pick_value: v,
+            caochong_shu_chengxiang_pick_value: v,
         },
     })
 }
@@ -349,7 +363,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, CX_PICK, ((
     const plan = use?.payPlan
     if (!use || !plan) { state.pendingResponseQueue.shift(); return }
     const ctx = pendingCtx(pending)
-    const value = Number(ctx.caochong_sp_chengxiang_pick_value ?? 0)
+    const value = Number(ctx.caochong_shu_chengxiang_pick_value ?? 0)
     const id = (data.cardIds ?? [])[0] ?? data.cardId ?? ''
     const card = id ? pickableCardsOf(general).find((c) => c.id === id) : undefined
     if (!card) return { error: '请选择一张点数对应的牌' }
@@ -389,7 +403,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, CX_TARGETS, ((
     const picks = ((data.targetIndices as number[] | undefined) ?? [])
         .filter((i, k, arr) => arr.indexOf(i) === k && allowed.includes(i))
     if (picks.length === 0) return { error: '至少取消一名目标' }
-    addLog(state, `【${getGeneralName(general)}】【称象】取消${picks.length}名目标`)
+    addLog(state, `【${getGeneralName(general)}】【称象】取消${picks.length}名目标，摸两张牌`)
+    // 取消目标后摸两张牌（在恢复用牌之前结算）
+    const drawn = drawCards(state, 2)
+    general.hand.push(...drawn)
     resumeChengxiangSpUse(state, picks)
 }) as ResponseHandler)
 
@@ -413,3 +430,4 @@ function resumeChengxiangSpUse(state: GameState, invalid: number[]): void {
         addLog(state, `【称象】恢复用牌被拒（${outcome.error}）`)
     }
 }
+

@@ -1,5 +1,5 @@
 /**
- * 技能实现：SP司马懿（蓄谋 / 伏枭 / 蓄逆）。
+ * 技能实现：SP司马懿（蓄谋规则 / 伏枭 / 蓄逆）。
  *
  * buildMatch 的席位：第一个参数落在 3–5 号位；本片把 SP司马懿 放在 3 号位。
  *
@@ -21,8 +21,9 @@ console.log('[SP司马懿]')
         !!smy && smy.maxHp === 4 && (smy as any).startingHp === 2
         && smy.kingdom === 'wei' && smy.gender === 'male',
         smy && `${smy.maxHp}/${(smy as any).startingHp}/${smy.kingdom}`)
-    check('SP司马懿原生技能为蓄谋/伏枭/蓄逆',
-        !!smy && [XUMOU, FUXIAO, XUYING].every(id => smy.skills.some(s => s.id === id)),
+    check('SP司马懿原生技能为伏枭/蓄逆（蓄谋为被动规则）',
+        !!smy && [FUXIAO, XUYING].every(id => smy.skills.some(s => s.id === id))
+        && !smy.skills.some(s => s.id === XUMOU),
         smy?.skills.map(s => s.id))
     check('SP司马懿在乱斗池', BRAWL_POOL_IDS.includes('simayi_sp'))
 }
@@ -82,7 +83,9 @@ console.log('[SP司马懿]')
     ]
     maybeXumouJudge(s, smy)
     handleRespond(s, smy.playerId, { action: 'use' } as any)
-    check('蓄谋：使用蓄谋牌回血', smy.hp === 3, smy.hp)
+    const healAsk = s.pendingResponseQueue.find(p => (p.context as any)?.skillId === 'simayi_sp_xuying_heal')
+    if (healAsk) handleRespond(s, smy.playerId, { action: 'decline' } as any)
+    check('蓄谋：使用蓄谋牌回血（蓄逆询问照常回复）', smy.hp === 3, smy.hp)
     check('蓄谋：用过的牌名被记下', (smy.xumouUsedNames ?? []).includes(BasicCardName.PEACH), smy.xumouUsedNames)
     check('蓄谋：剩余蓄谋牌一并置入弃牌堆',
         (smy.xumouCards ?? []).length === 0 && s.discard.some(c => c.id === 'xm-old'),
@@ -116,7 +119,9 @@ console.log('[SP司马懿]')
     smy.hp = 2
     smy.flipped = true
     maybeFuxiaoTurnEnd(s)
-    check('伏枭：回合结束回 1 点体力', smy.hp === 3, smy.hp)
+    const healAsk = s.pendingResponseQueue.find(p => (p.context as any)?.skillId === 'simayi_sp_xuying_heal')
+    if (healAsk) handleRespond(s, smy.playerId, { action: 'decline' } as any)
+    check('伏枭：回合结束回 1 点体力（蓄逆询问照常回复）', smy.hp === 3, smy.hp)
     smy.hp = 2
     smy.flipped = false
     maybeFuxiaoTurnEnd(s)

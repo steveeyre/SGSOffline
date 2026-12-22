@@ -132,7 +132,7 @@ function mouyiDrawWorth(g: GeneralInstance | undefined): number {
     return worth
 }
 
-/** 连弩不按普通武器算：不管在手里还是挂在对面身上，拿到就是一波带走 */
+/** 诸葛连弩不按普通武器算：不管在手里还是挂在对面身上，拿到就是一波带走 */
 function mouyiCardWorth(card: Card, fallback: (c: Card) => number): number {
     return card.name === EquipmentCardName.CROSSBOW ? 100 : fallback(card)
 }

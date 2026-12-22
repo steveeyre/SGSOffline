@@ -654,7 +654,7 @@ export function runLiuxieMizhao(
 // 主动技注册表处理器（二）
 // ═════════════════════════════════════════════════════════════
 
-// ── 峻刑（满宠）：弃任意张手牌，令一名其他角色弃等量牌并失1血，或翻面摸等量牌
+// ── 峻刑（满宠）：弃若干张手牌（至少一张），令一名其他角色弃等量牌并失1血，或翻面摸等量牌
 export function runManchongJunxing(
     state: GameState,
     general: GeneralInstance,
@@ -670,10 +670,10 @@ export function runManchongJunxing(
     if (!target) return { error: '请选择一名其他角色' }
     general.skillsUsedThisTurn.push('manchong_junxing')
     addLog(state, `【${name}】发动【峻刑】，令【${getGeneralName(target)}】选择`)
-    askPickCard(state, general, 'manchong_junxing', '峻刑', '弃置任意张手牌（至少一张）', {
+    askPickCard(state, general, 'manchong_junxing', '峻刑', '弃置若干张手牌（至少一张）', {
         count: general.hand.length,
         mode: 'discard',
-        extra: { manchong_junxing_targetIndex: state.generals.indexOf(target) },
+        extra: { manchong_junxing_targetIndex: state.generals.indexOf(target), minCount: 1, mandatory: true },
     })
     return
 }
@@ -2039,7 +2039,7 @@ export function resolveBaozu(
 /**
  * 承启可转化出的牌名：基本牌（除【闪】）与普通锦囊。
  * 【无懈可击】没有主动使用时机（只能在无懈窗口响应），保留在名单外；
- * 【借刀】需要「持武器者 + 被要求出杀者」两名目标，走两步选目标；
+ * 【借刀杀人】需要「持武器者 + 被要求出杀者」两名目标，走两步选目标；
  * 【铁索连环】按 1 名目标横置/重置，与普通单目标结算一致。
  */
 export const CHENGQI_NAMES: string[] = [
@@ -2091,7 +2091,7 @@ export function performChengqiUse(
         }
         addLog(state, `【${getGeneralName(owner)}】【承启】视为使用【酒】，本回合下一张【杀】伤害+1`)
     } else {
-        // 借刀：先持有武器者、后被杀目标，两个都选定才能结算
+        // 借刀杀人：先持有武器者、后被杀目标，两个都选定才能结算
         if (name === TrickCardName.BORROW_SWORD && victimIdx === undefined) {
             const holder = state.generals[targetIdx]
             if (!holder?.alive || !holder.equip.weapon) {

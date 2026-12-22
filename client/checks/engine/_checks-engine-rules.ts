@@ -33,6 +33,7 @@ import {
     triggerKingdomChoose,
     resolveJueweiRepeat,
 } from '../../src/engine/game-actions'
+import { slashDamageOpts } from '../../src/engine/game-actions/card-play'
 import { recoverHp, slashQuota } from '../../src/engine/game-actions/base'
 import { triggerXianfuChooseAll } from '../../src/engine/game-actions/setup'
 import { enterDyingState, handleDeath } from '../../src/engine/game-actions/dying'
@@ -441,7 +442,7 @@ console.log('[结算修复]')
 }
 
 {
-    // 铁骑：借刀逼着砍队友时不发动
+    // 铁骑：借刀杀人逼着砍队友时不发动
     const s = build(['machao_mou', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'guojia'])
     s.turnPhase = TurnPhase.ACTION
     s.activeGeneralIndex = 0
@@ -1413,7 +1414,7 @@ console.log('[濒死询问：种子 2989436278 的黄盖局，顺序从濒死者
 
 console.log('[藤甲：普通【杀】无效，不询问【闪】]')
 {
-    // 种子 1568478628 的实战：借刀令郭嘉对穿【藤甲】的诸葛亮出普通【杀】，
+    // 种子 1568478628 的实战：借刀杀人令郭嘉对穿【藤甲】的诸葛亮出普通【杀】，
     // 引擎却先要诸葛亮出【闪】再走伤害，等于让藤甲只挡伤害不挡结算。
     const s = build(['caocao', 'sunquan', 'huatuo'], ['guojia', 'zhenji', 'machao'], 1568)
     s.activeGeneralIndex = 3
@@ -1626,7 +1627,7 @@ console.log('[开局技能规则：限五次]')
 
 console.log('[武器牌加强]')
 {
-    // 青釭剑：目标需连续两张闪
+    // 青釭剑：去除加强版后，开启「牌堆优化」也仍只需 1 张闪
     const s = build(['huanggai', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 524)
     s.weaponEnhance = true
     const atk = s.generals[3]
@@ -1635,13 +1636,32 @@ console.log('[武器牌加强]')
     s.pendingResponseQueue = []
     const qgRes = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'qg-slash', targetIndices: [2] } as any)
     const qgDodge = s.pendingResponseQueue.find(p => p.type === ResponseType.DODGE)
-    check('加强青釭：需连续两张闪',
-        !(qgRes && 'error' in qgRes) && pendingCtx(qgDodge).requiredDodges === 2,
+    check('牌堆优化不强化青釭剑：仍只需 1 张闪',
+        !(qgRes && 'error' in qgRes) && pendingCtx(qgDodge).requiredDodges === 1,
         `${JSON.stringify(qgRes)} ${queue(s)}`)
 }
 
 {
-    // 连弩（加强）：锁定技，出牌阶段【杀】的上限改为体力上限（看上限，不看当前体力）
+    // 青龙偃月刀：去除加强版后，开启「牌堆优化」仍走标准追杀询问，不补出杀次数
+    const s = build(['huanggai', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 5241)
+    s.weaponEnhance = true
+    const atk = s.generals[3]
+    atk.equip.weapon = card('gd-eq', EquipmentCardName.GREEN_DRAGON, CardSuit.SPADE, 5)
+    atk.hand = [card('gd-slash', BasicCardName.ATTACK, CardSuit.CLUB, 7)]
+    const victim = s.generals[2]
+    victim.hand = [card('gd-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.pendingResponseQueue = []
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'gd-slash', targetIndices: [2] } as any)
+    handleRespond(s, AI_PLAYER_ID, { cardId: 'gd-dodge' } as any)
+    const gdAsk = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && pendingCtx(p).skillId === 'equip_green_dragon')
+    check('牌堆优化不强化青龙偃月刀：被闪后仍询问标准追杀、不补出杀次数',
+        !!gdAsk && (atk.extraSlashCount ?? 0) === 0,
+        `ask=${!!gdAsk} extra=${atk.extraSlashCount ?? 0} ${queue(s)}`)
+}
+
+{
+    // 诸葛连弩（加强）：锁定技，出牌阶段【杀】的上限改为体力上限（看上限，不看当前体力）
     const s = build(['huanggai', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 525)
     s.weaponEnhance = true
     const atk = s.generals[3]
@@ -1652,24 +1672,24 @@ console.log('[武器牌加强]')
         card('cb-s2', BasicCardName.ATTACK, CardSuit.HEART, 8),
     ]
     s.attackUsedThisTurn = atk.maxHp - 1
-    check('加强连弩：额度=体力上限（残血也一样）', slashQuota(s, atk) === atk.maxHp,
+    check('加强诸葛连弩：额度=体力上限（残血也一样）', slashQuota(s, atk) === atk.maxHp,
         `quota=${slashQuota(s, atk)} maxHp=${atk.maxHp} hp=${atk.hp}`)
     s.pendingResponseQueue = []
     const first = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'cb-s1', targetIndices: [2] } as any)
     const second = handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'cb-s2', targetIndices: [2] } as any)
-    check('加强连弩：体力上限张数可用、第 N+1 张被拒',
+    check('加强诸葛连弩：体力上限张数可用、第 N+1 张被拒',
         !(first && 'error' in first) && !!(second && 'error' in second),
         `${JSON.stringify(first)} / ${JSON.stringify(second)}`)
 }
 
 {
-    // 连弩（加强）遇到「无次数限制」技能：不生效，仍按无限制算
+    // 诸葛连弩（加强）遇到「无次数限制」技能：不生效，仍按无限制算
     const s = build(['huanggai', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 5251)
     s.weaponEnhance = true
     const atk = s.generals[3]
     atk.equip.weapon = card('cb2-eq', EquipmentCardName.CROSSBOW, CardSuit.CLUB, 1)
     atk.acquiredSkills = ['zhangfei_paoxiao']
-    check('加强连弩遇到咆哮：不生效（仍不限次数）', slashQuota(s, atk) === 999, slashQuota(s, atk))
+    check('加强诸葛连弩遇到咆哮：不生效（仍不限次数）', slashQuota(s, atk) === 999, slashQuota(s, atk))
 }
 
 {
@@ -1751,6 +1771,28 @@ console.log('[武器牌加强]')
         !s.pendingResponseQueue.some(p => pendingCtx(p).equip_kylin_bow_afterDamage === true),
         queue(s))
     check('加强麒麟：不询问也照常造成伤害', victim.hp === victim.maxHp - 1, `hp=${victim.hp}/${victim.maxHp}`)
+}
+
+{
+    // 朱雀羽扇（牌堆优化）：普通【杀】视为【火杀】，可穿藤甲；目标未横置时询问是否横置
+    const s = build(['huanggai', 'huatuo', 'sunquan'], ['guojia', 'zhenji', 'xiahoudun'], 5271)
+    s.weaponEnhance = true
+    const atk = s.generals[3]
+    atk.equip.weapon = card('zq-eq', EquipmentCardName.ZHUQUE_FAN, CardSuit.DIAMOND, 1,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 4 })
+    const zqSlash = card('zq-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    atk.hand = [zqSlash]
+    const victim = s.generals[2]
+    victim.hand = []
+    victim.equip.armor = card('zq-vine', EquipmentCardName.VINE, CardSuit.SPADE, 2,
+        CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    s.pendingResponseQueue = []
+    handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'zq-slash', targetIndices: [2] } as any)
+    const zqChainAsk = s.pendingResponseQueue.find(p => p.type === ResponseType.SKILL_ACTIVATE_CONFIRM
+        && pendingCtx(p).skillId === 'equip_zhuque_chain')
+    check('牌堆优化·朱雀羽扇：普通杀转火杀且可令未横置目标横置',
+        !!zqChainAsk && slashDamageOpts(atk, zqSlash, true).nature === 'fire',
+        `chainAsk=${!!zqChainAsk} ${queue(s)}`)
 }
 
 {
@@ -2840,7 +2882,7 @@ console.log('[无懈窗口独占响应提示]')
 }
 
 {
-    // 响应牌动效：闪 / 决斗·南蛮·借刀里的杀 / 救人的桃 都要发 respond 事件。
+    // 响应牌动效：闪 / 决斗·南蛮·借刀杀人里的杀 / 救人的桃 都要发 respond 事件。
     // 之前只发 use/skill/damage/death，出【闪】在界面上整片没有演出（闪的逐帧素材白放）。
     const s = build(['caocao', 'zhenji', 'guojia'], ['sunquan', 'huatuo', 'machao'], 601)
     const defender = s.generals[3]

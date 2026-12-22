@@ -5,6 +5,9 @@
  * 新模块不能引桶，由 initTurnEndPhase(deps) 注入；能直接 import 的
  * （chainGeneral / clearEquipSlot / pushReplacedEquip）走具体子模块。
  */
+import { discardWenjiCardsAtTurnEnd } from './game-actions/liuqi-sp-skills'
+import { maybeZhangrenChuanxinEnd } from './game-actions/zhangren-caofang-skills'
+import { maybeSimazhaoXiezhengEnd, returnWeisiExiledAtTurnEnd } from './game-actions/simazhao-skills'
 import {
     BasicCardName,
     Card,
@@ -133,12 +136,15 @@ import { maybeCaoyiMiyiEnd, maybeCaozhenShiSifengEndPhase, maybeCaozhenShiSifeng
 import { maybePanghongGangjianTurnEnd, maybeXiahoujieZhuangdanTurnEnd } from './game-actions/panghong-xiahoujie-skills'
 import { maybeZhugeguoYuhuaEnd } from './game-actions/zhugeguo-skills'
 import { maybeJijiangEndPhase } from './game-actions/lord-skills'
+import { maybeJibenZhishiEnd } from './game-actions/jiping-skills'
 
 export function runEndPhaseSkills(state: GameState, general: GeneralInstance): void {
     const name = getGeneralName(general)
+    // 指誓（吉平）：回合结束时按剩余【杀】次数摸牌或摸至手牌上限并获得一个“指”
+    maybeJibenZhishiEnd(state, general)
     // 蜜饴（曹轶）：结束阶段执行另一项
     maybeCaoyiMiyiEnd(state, general)
-    // 2026-12-20 批次：矜名结算 / 诏兵 / 襄戌
+    // 矜名结算 / 诏兵 / 襄戌
     maybeBatch1220EndPhase(state, general)
     maybeJiangweiSpEndPhase(state, general)
     // 羽化（诸葛果）：结束阶段观看牌堆顶
@@ -1112,6 +1118,14 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
 
     // 抚恤（董和）：一名角色的回合结束时，若其未于摸牌阶段外获得牌
     if (general.alive) maybeDongheFuxuTurnEnd(state, general)
+    // 威肆（司马昭）：回合结束归还移出游戏的手牌
+    returnWeisiExiledAtTurnEnd(state)
+    // 挟征（司马昭）：结束阶段可发动
+    if (maybeSimazhaoXiezhengEnd(state, general)) { /* 已挂起询问 */ }
+    // 穿心（张任）：任意角色结束阶段可发动
+    if (maybeZhangrenChuanxinEnd(state, general)) { /* 已挂起询问 */ }
+    // 屯江（SP刘琦）：回合结束时弃置“问计”牌
+    if (general.alive) discardWenjiCardsAtTurnEnd(state, general)
     // 激将（刘备 / 界刘备）：回合结束时，若本回合未使用过【杀】
     maybeJijiangEndPhase(state, general)
 }

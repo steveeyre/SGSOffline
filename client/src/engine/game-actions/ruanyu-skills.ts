@@ -3,8 +3,8 @@
  *
  * 口径说明（与 generals.ts 的技能文本一一对应，差异处单独标注）：
  *
- * 兴作①（出牌阶段开始）：观看牌堆底三张，然后用任意张手牌替换其中等量的牌。
- *   - 替换数 k = 选中的手牌数（0~3，选 0 等于只看不换）；
+ * 兴作①（出牌阶段开始）：观看牌堆底三张，然后用若干张手牌替换其中等量的牌。
+ *   - 描述写「若干张手牌」= 至少 1 张：替换数 k = 选中的手牌数（1~3；不想替换在确认阶段点不发动）；
  *   - 换回的手牌取观看的三张里**靠牌堆顶方向的 k 张**（`viewed.slice(0, k)`）；
  *     原文只说「其中等量」，没有点选顺序，这里是本实现约定的取法；
  *   - 选中的手牌依次压到牌堆底（先选的更靠上）。
@@ -20,7 +20,7 @@
  * 妙弦②：每回合限一次，将「最后一张黑色手牌」当任意一种普通锦囊使用。
  *   - 「最后一张黑色手牌」按字面取「手里恰有一张黑色牌」；转化前该牌进弃牌堆；
  *   - 锦囊在奇策同款面板里选，选定后再选目标（无中/南蛮/万箭/桃园/五谷/铁索不需要点目标）；
- *   - 借刀需要两个目标，本实现暂不开放（见 CHANGELOG 的文字依据与差异说明）。
+ *   - 借刀杀人需要两个目标，本实现暂不开放（见 CHANGELOG 的文字依据与差异说明）。
  */
 import {
     Card, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName,
@@ -79,7 +79,7 @@ export function maybeXingzuoStart(state: GameState, general: GeneralInstance): v
         context: {
             skillId: XINGZUO,
             skillName: '兴作',
-            description: '观看牌堆底的三张牌，用任意张手牌替换其中等量的牌；本回合结束阶段可令一名有手牌的角色用所有手牌替换牌堆底的三张牌',
+            description: '观看牌堆底的三张牌，用若干张手牌替换其中等量的牌（至少 1 张）；本回合结束阶段可令一名有手牌的角色用所有手牌替换牌堆底的三张牌',
             xingzuoStage: 'start',
         },
     })
@@ -101,9 +101,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XINGZUO, ((state, gen
         context: {
             skillId: XINGZUO,
             skillName: '兴作',
-            description: `选择任意张手牌替换牌堆底的牌（至多 ${Math.min(3, handIds.length)} 张，可不选）`,
+            description: `选择若干张手牌替换牌堆底的牌（至少 1 张，至多 ${Math.min(3, handIds.length)} 张）`,
             count: Math.min(3, handIds.length),
-            minCount: 0,
+            // 文本是「用若干张手牌替换」：若干张 = 至少 1 张；不替换应在确认阶段点不发动
+            minCount: 1,
+            mandatory: true,
             candidateCardIds: handIds,
             ruanyu_xingzuo_viewedIds: viewed.map(c => c.id),
         },
@@ -119,11 +121,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, XINGZUO, ((state, general, p
         if (!general.hand.some(c => c.id === id)) return { error: '手牌中没有此牌' }
     }
     if (state.deck.length < 3) return { error: '牌堆不足三张' }
+    if (ids.length === 0) return { error: '请选择至少一张手牌替换' }
     state.pendingResponseQueue.shift()
-    if (ids.length === 0) {
-        addLog(state, `【${getGeneralName(general)}】【兴作】不替换牌堆底的牌`)
-        return
-    }
     const chosen: Card[] = []
     for (const id of ids) {
         const i = general.hand.findIndex(c => c.id === id)
@@ -225,7 +224,7 @@ export function maybeMiaoxianRedDraw(
     addLog(state, `【${getGeneralName(general)}】【妙弦】使用最后一张红色手牌${cardFullName(card)}，摸${drawn.length}张牌`)
 }
 
-/** 妙弦②可当的普通锦囊：借刀需要两个目标，这版面板只支持单目标，暂不开放 */
+/** 妙弦②可当的普通锦囊：借刀杀人需要两个目标，这版面板只支持单目标，暂不开放 */
 const MIAOXIAN_TRICKS: TrickCardName[] = [
     TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DUEL,
     TrickCardName.FIRE_ATTACK, TrickCardName.IRON_CHAIN,

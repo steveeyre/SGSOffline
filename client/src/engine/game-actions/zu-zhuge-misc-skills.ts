@@ -1,5 +1,5 @@
 /**
- * 乱斗池新将批次（三十五）：族诸葛诞 / 族诸葛瞻 / 族诸葛果 / 卫瓘 / 谋诸葛瑾 / 黄祖。
+ * 乱斗池：族诸葛诞 / 族诸葛瞻 / 族诸葛果 / 卫瓘 / 谋诸葛瑾 / 黄祖。
  *
  * 族诸葛诞（4 体力 · 魏 · 男）
  *   矫节：当你使用牌后，你可以获得其他目标角色各一张牌。每有一张获得牌与本回合被使用的首张牌
@@ -30,7 +30,7 @@
  *   ☆自矜：锁定技，当你使用牌后，若此牌未造成过伤害，你弃置一张牌或失去1点体力。
  * 黄祖（4 体力 · 群 · 男）
  *   鸱张：你使用伤害类卡牌无距离限制。当你使用手牌中除闪电外的伤害类卡牌指定目标后，
- *         你可以弃置任意张手牌，令其他角色不能使用或者打出与你以此法弃置牌颜色相同的牌响应此牌。
+ *         你可以弃置若干张手牌（至少 1 张），令其他角色不能使用或者打出与你以此法弃置牌颜色相同的牌响应此牌。
  *   断鞅：每回合限一次，当你不因使用失去手牌后，你可以将其中随机一张【杀】置于武将牌上，
  *         并于本阶段结束时使用之（无次数限制）；当你以此法使用【杀】造成伤害后，
  *         你可以重铸受伤角色区域里的至多两张牌，然后你摸四张牌。
@@ -49,7 +49,8 @@
  * - 厚德：走用牌拦截通道；发动时自选弃置自己/使用者一张牌（无牌则弃置使用者一张牌），重放时把厚德持有者移出目标。
  * - 讨州：技能发动后本局失效（简化：不按轮恢复）；「其下X次受到的伤害+1」未落地到伤害结算，
  *   仅当 X≥2 时授予☆自矜；☆自矜由 acquiredSkills 驱动，按非伤害牌近似判定触发。
- * - 鸱张：仅实现「指定目标后弃置手牌并记录颜色」，禁响应（颜色封锁）未接入响应过滤。
+ * - 鸱张：使用手牌中伤害类牌指定目标后询问是否发动，发动后由黄祖本人选若干张（至少 1 张）其他手牌弃置并记录颜色；
+ *   放弃则不弃牌；弃置牌的颜色封锁接入响应过滤（chizhangBlocks）。
  * - 断鞅：在结束阶段使用记下的【杀】（目标取首名其他存活角色）；造成伤害后重铸目标哪至多两张牌由黄祖手选
  *   （SKILL_PICK_CARD），选完摸四张。
  */
@@ -81,6 +82,7 @@ void kingdomOf
 
 export interface ZhugeMiscSkillDeps {
     dispatchCardUse: typeof import('./card-play').dispatchCardUse
+    resumeCardUse: (state: GameState, playerId: string, data: unknown) => unknown
 }
 
 let deps: ZhugeMiscSkillDeps
@@ -922,18 +924,75 @@ registerCardUseInterceptHook((state, user, card, cardIdx, targets, extra) => {
     if (hi < 0) return false
     const discards = user.hand.filter(c => c.id !== card.id)
     if (discards.length === 0) return false
-    for (const c of discards) {
-        const i = user.hand.findIndex(h => h.id === c.id)
-        if (i >= 0) user.hand.splice(i, 1)
-    }
-    discardCardsOf(state, user, discards)
-    const colors = [...new Set(discards.map(c => (isRedCard(c) ? 'red' : 'black')))]
-    state.chizhangBan = { cardId: card.id, userIndex: indexOfGeneral(state, user), colors, turn: state.turnSerial }
-    addLog(state, `【${getGeneralName(user)}】【鸱张】弃置${discards.map(c => cardFullName(c)).join('、')}，令其他角色不能使用或打出${colors.map(c => (c === 'red' ? '红色' : '黑色')).join('/')}牌响应此牌`)
-    const outcome = deps.dispatchCardUse(state, user, card, hi, targets as GeneralInstance[], { ...(extra ?? {}), __huangzuChizhangResume: true })
-    if (outcome && 'error' in outcome) addLog(state, `【鸱张】失败：${outcome.error}`)
+    const userIdx = indexOfGeneral(state, user)
+    // 文本是「可以弃置若干张手牌」：若干张 = 至少 1 张，由本人选牌；放弃则不发动
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_PICK_CARD,
+        targetGeneralIndex: userIdx,
+        context: {
+            skillId: CHIZHANG,
+            skillName: '鸱张',
+            description: `弃置若干张手牌（至少 1 张，至多 ${discards.length} 张），令其他角色不能使用或打出与弃置牌颜色相同的牌响应此牌（放弃则不发动）`,
+            mode: 'discard',
+            count: discards.length,
+            minCount: 1,
+            mandatory: false,
+            candidateCardIds: discards.map(c => c.id),
+            huangzu_chizhang_use: {
+                playerId: user.playerId,
+                cardId: card.id,
+                targetIndices: (targets as GeneralInstance[]).map(t => indexOfGeneral(state, t)),
+                extra: { ...(extra ?? {}) },
+            },
+        },
+    })
+    addLog(state, `【${getGeneralName(user)}】可发动【鸱张】，选择若干张手牌弃置`)
     return true
 })
+
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, CHIZHANG, ((state, general, pending, data) => {
+    const ctx = ctxOf(pending)
+    const use = ctx.huangzu_chizhang_use as {
+        playerId: string
+        cardId: string
+        targetIndices: number[]
+        extra?: Record<string, unknown>
+    } | undefined
+    if (!use) {
+        state.pendingResponseQueue.shift()
+        return
+    }
+    const action = String((data as any)?.action ?? '')
+    const resume = () => deps.resumeCardUse(state, use.playerId, {
+        cardId: use.cardId,
+        targetIndices: use.targetIndices,
+        extra: { ...(use.extra ?? {}), __huangzuChizhangResume: true },
+    })
+    if (action === 'decline') {
+        state.pendingResponseQueue.shift()
+        addLog(state, `【${getGeneralName(general)}】【鸱张】不发动`)
+        resume()
+        return
+    }
+    const ids = [...new Set<string>(((data as any)?.cardIds as string[] | undefined)
+        ?? ((data as any)?.cardId ? [(data as any).cardId as string] : []))]
+    if (ids.length === 0) return { error: '请选择至少一张手牌弃置（不发动请选择放弃）' }
+    if (ids.includes(use.cardId)) return { error: '不能弃置正在使用的手牌' }
+    if (ids.some(id => !general.hand.some(c => c.id === id && c.id !== use.cardId))) {
+        return { error: '只能弃置其他手牌' }
+    }
+    state.pendingResponseQueue.shift()
+    const picked: Card[] = []
+    for (const id of ids) {
+        const i = general.hand.findIndex(c => c.id === id)
+        if (i >= 0) picked.push(general.hand.splice(i, 1)[0])
+    }
+    discardCardsOf(state, general, picked)
+    const colors = [...new Set(picked.map(c => (isRedCard(c) ? 'red' : 'black')))]
+    state.chizhangBan = { cardId: use.cardId, userIndex: indexOfGeneral(state, general), colors, turn: state.turnSerial }
+    addLog(state, `【${getGeneralName(general)}】【鸱张】弃置${picked.map(c => cardFullName(c)).join('、')}，令其他角色不能使用或打出${colors.map(c => (c === 'red' ? '红色' : '黑色')).join('/')}牌响应此牌`)
+    resume()
+}) as ResponseHandler)
 
 
 registerCardLostHook((state, owner, cards) => {

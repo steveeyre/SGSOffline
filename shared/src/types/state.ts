@@ -1,7 +1,7 @@
 /**
  * 对局状态：玩家、选将与布阵、回合、战场统计、无懈窗口。
  */
-import { ActionUnitType, Faction, GameMode, GamePhase, SkillType, TurnPhase, type Card, type GeneralDefinition, type SkillLimitRule } from './cards'
+import { ActionUnitType, CardCategory, Faction, GameMode, GamePhase, SkillType, TurnPhase, type Card, type GeneralDefinition, type SkillLimitRule } from './cards'
 import type { GeneralInstance } from './general'
 import type { FxEvent, LogEntry, PendingResponse } from './protocol'
 
@@ -202,7 +202,7 @@ export interface GameState {
     oddityMode?: boolean
     /** 开局技能规则：缺省按无限制处理 */
     skillLimitRule?: SkillLimitRule
-    /** 武器加强&新增宝物：开启后七件武器按加强版规则结算，五张宝物牌才进入牌堆 */
+    /** 牌堆优化：开启后五把强化武器按 EX 规则结算，五张宝物、五张【毒】与两张 EX 锦囊进入牌堆 */
     weaponEnhance?: boolean
     /** 斗地主选将态 */
     landlordPick?: LandlordPickState
@@ -375,6 +375,40 @@ export interface GameState {
     }
     /** 龙吟（SP关平）：本回合结束阶段要结算的摸牌欠账（回合结束后清空） */
     longyinSpEndDraws?: { index: number; count: number }[]
+    /** 丰姿（王荣）：用牌被暂时挂起、等待「弃同类型手牌」确认的那次用牌 */
+    pendingWangrongFengziUse?: {
+        playerId: string
+        userIndex: number
+        cardId: string
+        baseTargets: number[]
+        extra?: Record<string, unknown>
+        ownerIndex: number
+        category: CardCategory
+    }
+    /** 秘备（王凌）：扣置的手牌与“密”牌（结算完毕即清空） */
+    /** 问计（SP刘琦）选项1：本回合使用此类别牌不能被其他角色响应 */
+    wenjiNoRespond?: { ownerIdx: number; category: string; turnSerial: number }
+    /** 谦吞（司马昭）：展示与拼点过程 */
+    pendingSimazhaoQiantun?: { ownerIdx: number; targetIdx: number; shownIds: string[]; ownerCardId?: string }
+    /** 威肆（司马昭）：移出游戏的手牌与结算 */
+    pendingSimazhaoWeisi?: { ownerIdx: number; targetIdx: number; removed: Card[] }
+    pendingWanglingMibei?: {
+        ownerIdx: number
+        targetIdx: number
+        ownerCard?: Card
+        targetCard?: Card
+        miCard?: Card
+        stage?: string
+    }
+    /** 才鉴（辛宪英）：双方扣置的手牌与当前轮到谁猜 */
+    pendingXinxianyingCaijian?: {
+        ownerIdx: number
+        targetIdx: number
+        ownerCard?: Card
+        targetCard?: Card
+        turn?: 'owner' | 'target'
+        round?: number
+    }
     /** 本回合成为过牌的目标的角色下标（彗企 / 偕举判定用） */
     targetedIndices?: number[]
     /** 上面那组记录对应的回合序号 */

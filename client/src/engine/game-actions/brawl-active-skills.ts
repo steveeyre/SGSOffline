@@ -260,7 +260,7 @@ const FUHUI_TRICK_NAMES: Array<{ name: string; label: string }> = [
     { name: TrickCardName.ARROWS, label: '【万箭齐发】' },
     { name: TrickCardName.PEACH_GARDEN, label: '【桃园结义】' },
     { name: TrickCardName.HARVEST, label: '【五谷丰登】' },
-    { name: TrickCardName.BORROW_SWORD, label: '【借刀】' },
+    { name: TrickCardName.BORROW_SWORD, label: '【借刀杀人】' },
     { name: TrickCardName.FIRE_ATTACK, label: '【火攻】' },
     { name: TrickCardName.IRON_CHAIN, label: '【铁索连环】' },
 ]

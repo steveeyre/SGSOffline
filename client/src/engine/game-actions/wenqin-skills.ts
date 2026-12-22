@@ -105,9 +105,9 @@ function askXiejuSlashTarget(
         }
         askChooseTarget(state, user, 'wenqin_xieju_slash', '偕举',
             `选择【${getGeneralName(user)}】视为使用的【杀】的目标`, candidates, {
-                xiejuUsers: users,
-                xiejuPos: at,
-                xiejuOwnerIndex: ownerIdx,
+                wenqin_xieju_users: users,
+                wenqin_xieju_pos: at,
+                wenqin_xieju_owner_index: ownerIdx,
             })
         return
     }
@@ -119,13 +119,13 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wenqin_xieju_slash', ((
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !allowed.includes(idx)) return { error: '请选择一名合法目标' }
     state.pendingResponseQueue.shift()
-    const users = (ctx.xiejuUsers as number[] | undefined) ?? []
-    const pos = Number(ctx.xiejuPos ?? 0)
-    const owner = state.generals[Number(ctx.xiejuOwnerIndex)]
+    const users = (ctx.wenqin_xieju_users as number[] | undefined) ?? []
+    const pos = Number(ctx.wenqin_xieju_pos ?? 0)
+    const owner = state.generals[Number(ctx.wenqin_xieju_owner_index)]
     const target = state.generals[idx]
     if (deps && general.alive && target?.alive) {
         addLog(state, `【${getGeneralName(owner ?? general)}】【偕举】令【${getGeneralName(general)}】视为对【${getGeneralName(target)}】使用一张【杀】`)
         deps.useVirtualSlash(state, general, idx, { label: '【偕举】' })
     }
-    askXiejuSlashTarget(state, Number(ctx.xiejuOwnerIndex), users, pos + 1)
+    askXiejuSlashTarget(state, Number(ctx.wenqin_xieju_owner_index), users, pos + 1)
 }) as ResponseHandler)

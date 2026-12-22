@@ -623,7 +623,11 @@
     },
     {
         "entry": "checks/engine/_checks-b24.ts",
-        "note": "加强版牌堆·毒（♠5/♠10）：出牌阶段自用得标记、正面失去得标记（被获得不触发）、回合结束全体弃毒失去等量体力"
+        "note": "加强版牌堆·毒（♥5/♣5/♠5/♣K/♠K）：出牌阶段自用得标记、正面失去得标记（被获得不触发）、回合结束全体弃毒失去等量体力"
+    },
+    {
+        "entry": "checks/engine/_checks-ex-tricks.ts",
+        "note": "EX 锦囊【调虎离山】【以逸待劳】：离场效果、不能用牌/不能被指定、摸牌与己方群体摸二弃二"
     },
     {
         "entry": "checks/repo/_max-uses-sync-check.ts",
@@ -1100,5 +1104,13 @@
     {
         "entry": "checks/repo/_engine-auto-pick-check.ts",
         "note": "引擎代选审计：规则要求玩家自选的牌/目标不得用 lowValueCard 等 helper 代选；剩余调用按文件计数建只减不增基线。"
+    },
+    {
+        "entry": "checks/engine/_checks-zhangfei-sp.ts",
+        "note": "乱斗池断言：影牌、SP张飞（暴喝/虚势）、星孙尚香（闺忌/骄豪）、界刘备（仁德）、SP刘琦（问计/屯江）、张任/曹芳/司马昭技能。"
+    },
+    {
+        "entry": "checks/engine/_checks-brawl-1221.ts",
+        "note": "乱斗池断言：吉平（酖毒/指誓）、数张梁（集军）、王荣（吉占/丰姿/赋颂）、王凌（秘备）、辛宪英（才鉴/诫节）、数曹冲（称象）、闪孙坚（绝烈）。"
     }
 ]

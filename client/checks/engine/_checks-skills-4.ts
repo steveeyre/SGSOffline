@@ -88,7 +88,7 @@ console.log('[成济：畜鸣]')
         zj.chumingDebts)
     triggerChumingTurnEnd(s)
     const pend = s.pendingResponseQueue.find((p) => pendingCtx(p).skillId === 'chengji_chuming_end')
-    check('畜鸣：回合结束时询问当借刀/拆桥使用', !!pend && pend.targetGeneralIndex === 2, queue(s))
+    check('畜鸣：回合结束时询问当借刀杀人/拆桥使用', !!pend && pend.targetGeneralIndex === 2, queue(s))
     if (pend) {
         const r = handleRespond(s, AI_PLAYER_ID, { action: 'guohe' } as any)
         check('畜鸣：可当【过河拆桥】对成济使用', !(r && 'error' in r), r)
@@ -103,7 +103,7 @@ console.log('[成济：畜鸣]')
 }
 
 {
-    // 持武器时可当【借刀】令成济对其指定的角色出杀
+    // 持武器时可当【借刀杀人】令成济对其指定的角色出杀
     const s = build(['chengji', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 654)
     s.turnSerial = 1
     const cj = s.generals[3]
@@ -116,15 +116,15 @@ console.log('[成济：畜鸣]')
     triggerChumingTurnEnd(s)
     const pend = s.pendingResponseQueue.find((p) => pendingCtx(p).skillId === 'chengji_chuming_end')
     const options = (pendingCtx(pend).options as { action: string }[] | undefined) ?? []
-    check('畜鸣：持武器时提供借刀选项',
+    check('畜鸣：持武器时提供借刀杀人选项',
         options.some((o) => o.action.startsWith('jiedao:')), options.map((o) => o.action))
     if (pend) {
         const jiedao = options.find((o) => o.action.startsWith('jiedao:'))?.action
         const r = handleRespond(s, AI_PLAYER_ID, { action: jiedao } as any)
-        check('畜鸣：可当【借刀】使用', !(r && 'error' in r), r)
+        check('畜鸣：可当【借刀杀人】使用', !(r && 'error' in r), r)
         negateWindowTimeout(s)
         const borrow = s.pendingResponseQueue.find((p) => p.type === ResponseType.BORROW_SWORD_RESPONSE)
-        check('畜鸣：借刀询问成济出杀', !!borrow && borrow.targetGeneralIndex === 3, queue(s))
+        check('畜鸣：借刀杀人询问成济出杀', !!borrow && borrow.targetGeneralIndex === 3, queue(s))
     }
 }
 

@@ -16,6 +16,14 @@ export const GENERAL_ART_FALLBACK: Readonly<Record<string, string>> = {
     /** 界郝昭（id 沿用 haozhao）：补图时直接落了界版原画 haozhao_jie.webp */
     haozhao: 'haozhao_jie',
     /** SP 曹冲 / SP 关平：暂无专属原画，先借界版（补图后改回自己的 id 并删掉这两行） */
-    caochong_sp: 'caochong_jie',
+    caochong_shu: 'caochong_jie',
     guanping_sp: 'guanping_jie',
+    /** 2026-12-21 第三/四批：吉平 / 数张梁 / 王凌等暂无专属原画，先借已有原画 */
+    jiping: 'caochong_jie',
+    shu_zhangliang: 'zhugejin',
+    wangling: 'xunyu',
+    zhangfei_sp: 'zhangfei',
+    zhangren: 'zhangliao',
+    simazhao: 'simayi',
 }
+

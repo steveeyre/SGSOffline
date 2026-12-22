@@ -1,5 +1,5 @@
 /**
- * 判定扩展钩子（乱斗池 13 将批次）：族荀爽【耽道】/ 族荀粲【分钗】。
+ * 判定扩展钩子（乱斗池）：族荀爽【耽道】/ 族荀粲【分钗】。
  * 独立于 judge.ts 之外，避免循环依赖；由 judge.ts / turn-judge-phase.ts 在判定结算时调用。
  */
 import { Card, CardSuit, GameState, GeneralInstance } from 'sgsoffline-shared'

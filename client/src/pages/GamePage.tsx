@@ -73,7 +73,7 @@ function tacticTip(label: string): string {
     return TACTICS.find(t => t.label === label)?.desc ?? label
 }
 
-/** 只需要一名目标、且目标唯一时可以自动选中的牌（借刀是两段目标，不在此列） */
+/** 只需要一名目标、且目标唯一时可以自动选中的牌（借刀杀人是两段目标，不在此列） */
 const SINGLE_TARGET_CARD_NAMES: string[] = [
     BasicCardName.ATTACK, BasicCardName.FIRE_SLASH, BasicCardName.THUNDER_SLASH,
     TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DUEL,
@@ -338,7 +338,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         ? [...ACTIVE_SKILLS_FOR(activeGeneral.generalId), ...acquiredSkillDefs(activeGeneral)]
             .filter((s) => !(activeGeneral.lostSkills ?? []).includes(s.id))
             // 主帅技只有主帅位能发动（激将），边锋位不给按钮
-            .filter((s) => !(s.commanderOnly && activeGeneral.seatRole !== SeatRole.COMMANDER))
+            .filter((s) => !(s.commanderOnly && activeGeneral.seatRole !== SeatRole.COMMANDER && activeGeneral.seatRole !== SeatRole.FOUR_LORD))
         : []
     const isActionPhase = turnPhase === TurnPhase.ACTION
     const isDiscardPhase = turnPhase === TurnPhase.DISCARD
@@ -429,7 +429,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         ? [...ACTIVE_SKILLS_FOR(displayGeneral.generalId), ...acquiredSkillDefs(displayGeneral),
             ...rennengSkillDefsFor(generals, displayGeneralIdx), ...huangtianSkillDefsFor(generals, displayGeneralIdx)]
             .filter((s) => !(displayGeneral.lostSkills ?? []).includes(s.id))
-            .filter((s) => !(s.commanderOnly && displayGeneral.seatRole !== SeatRole.COMMANDER))
+            .filter((s) => !(s.commanderOnly && displayGeneral.seatRole !== SeatRole.COMMANDER && displayGeneral.seatRole !== SeatRole.FOUR_LORD))
         : []
     const viewSkillTags = displayGeneral ? panelSkillDefsOf(displayGeneral) : []
 
@@ -691,6 +691,17 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     // 顺手牵羊 / 兵粮寸断只能指定距离 1 以内的其他角色（奇才无视距离限制）
     const canTargetWithSelectedCard = (idx: number, card: Card | undefined = selectedCard): boolean => {
+        const targetView = generals[idx] as any
+        // 调虎离山 / 问计（已离场）：不能成为牌的目标
+        if (card?.name === TrickCardName.DIAOHU_LISHAN) {
+            if (!targetView || !targetView.alive || targetView === activeGeneral) return false
+            if (targetView.wenjiShadow || targetView.diaohuShadow) return false
+            if (targetView.jianEImmuneThisTurn) return false
+            const isBlack = card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
+            const weimu = isBlack && ['jiaxu_weimu', 'jiaxu_jie_weimu', 'jiaxu_sp_weimu']
+                .some(id => generalHasSkillMaybe(targetView, id))
+            return !weimu
+        }
         const needsNear = card?.name === TrickCardName.STEAL
             || card?.name === TrickCardName.SUPPLY_SHORTAGE
         if (!needsNear || !activeGeneral) return true
@@ -743,7 +754,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     /** 引擎口径的「唯一合法目标」：只对单目标牌生效，选中牌即锁上目标，但仍需点「出牌」 */
     const soleLegalTargetFor = (card: Card | undefined): number | null => {
         if (!card || !activeGeneral || displayGeneral !== activeGeneral) return null
-        // 群体锦囊没有目标可选；借刀（两段目标）/铁索（1-2 人）都不算「唯一目标」
+        // 群体锦囊没有目标可选；借刀杀人（两段目标）/铁索（1-2 人）都不算「唯一目标」
         if (isAoeCardName(card.name)) return null
         if (card.name === TrickCardName.BORROW_SWORD || card.name === TrickCardName.IRON_CHAIN) return null
         // 只有【杀】可能因武器/技能合法指定多人；其余牌的 targets 由引擎给出，唯一即锁
@@ -759,21 +770,30 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         return info.targets[0]
     }
 
-    // 铁索连环必须指定 1-2 名角色，不能空目标使用
+    // 铁索连环 / 调虎离山必须指定 1-2 名角色，不能空目标使用
     const isIronChainSelected = selectedCard?.name === TrickCardName.IRON_CHAIN
-    const ironChainTargetReady = !isIronChainSelected || selectedTargets.length > 0
+    const isDiaohuSelected = selectedCard?.name === TrickCardName.DIAOHU_LISHAN
+    const ironChainTargetReady = !(isIronChainSelected || isDiaohuSelected) || selectedTargets.length > 0
     const cardOwnerHasSkill = (id: string) => generalHasSkillMaybe(displayGeneral, id)
     /** 某张牌最多可指定的目标数：杀受武器/技能加成，其余单目标牌固定 1 */
     function maxTargetsForCard(card: Card | undefined): number {
         if (!card) return Infinity
+        // 调虎离山与铁索连环一样最多指定 2 名角色
+        if (card.name === TrickCardName.DIAOHU_LISHAN) return 2
+        if (card.name === TrickCardName.IRON_CHAIN) return Infinity
         const isSlash = card.name === BasicCardName.ATTACK
             || card.name === BasicCardName.FIRE_SLASH
             || card.name === BasicCardName.THUNDER_SLASH
         if (!isSlash) return SINGLE_TARGET_CARD_NAMES.includes(card.name as string) ? 1 : Infinity
         if (!displayGeneral) return 1
         let max = 1
-        if (displayGeneral.equip.weapon?.name === EquipmentCardName.FANGTIAN_HALBERD
-            && (displayGeneral.hand?.length ?? 0) === 1) max = 3
+        if (displayGeneral.equip.weapon?.name === EquipmentCardName.FANGTIAN_HALBERD) {
+            const fangtianReady = gameState?.weaponEnhance === true
+                ? generals.filter(g => g.alive && g.faction === displayGeneral.faction).length
+                    < generals.filter(g => g.alive && g.faction !== displayGeneral.faction).length
+                : (displayGeneral.hand?.length ?? 0) === 1
+            if (fangtianReady) max = 3
+        }
         if (cardOwnerHasSkill('dingfeng_duanbing')) max = Math.max(max, 2)
         if (cardOwnerHasSkill('chengpu_lihuo')
             && card.nature === 'fire') max = Math.max(max, 2)
@@ -822,9 +842,18 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             toggleTargetSelection(i)
             return
         }
+        // 群体锦囊目标由引擎内部展开，不通过点选添加
+        if (selectedCard && isAoeCardName(selectedCard.name)) return
         if (!canTargetWithSelectedCard(i)) {
-            // 距离 / 攻击范围只在卡面上以半透明表达，不在报错里报数值
-            setError(`【${cardNameOf(selectedCard?.name ?? '')}】够不到该角色`)
+            if (selectedCard?.name === TrickCardName.DIAOHU_LISHAN) {
+                const tv = generals[i] as any
+                if (i === activeGeneralIndex) setError('【调虎离山】不能对自己使用')
+                else if (!tv?.alive) setError('【调虎离山】的目标须为存活角色')
+                else setError('【调虎离山】不能指定该角色')
+            } else {
+                // 距离 / 攻击范围只在卡面上以半透明表达，不在报错里报数值
+                setError(`【${cardNameOf(selectedCard?.name ?? '')}】够不到该角色`)
+            }
             return
         }
         // 自动选中的唯一合法目标不能单击取消（仍需点「确认」出牌）
@@ -979,7 +1008,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         clearSelection()
     }
 
-    // 帷幕（SP贾诩）：黑色非锦囊牌当【借刀】使用
+    // 帷幕（SP贾诩）：黑色非锦囊牌当【借刀杀人】使用
     function handleWeimuUse() {
         if (!selectedCard) return
         const targets = selectedTargets.filter(i => i !== activeGeneralIndex && generals[i]?.alive)
@@ -1053,7 +1082,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     } | null>(null)
 
     const isAoeCardName = (name: string) =>
-        ['barbarians', 'arrows', 'peach_garden', 'harvest'].includes(name)
+        ['barbarians', 'arrows', 'peach_garden', 'harvest', 'yiyi_dailao'].includes(name)
 
     /** 出牌阶段是否能用这张牌、以及它要求哪些目标；统一问引擎，界面不另存规则 */
     function dragInfoFor(card: Card) {
@@ -1116,7 +1145,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         const allowedSet = new Set(allowed)
         const mayPickTarget = mode === 'play' && (info?.targets.length ?? 0) > 0
         let maxTargets = maxTargetsForCard(card)
-        if (card.name === TrickCardName.IRON_CHAIN) maxTargets = Math.min(maxTargets, 2)
+        if (card.name === TrickCardName.IRON_CHAIN || card.name === TrickCardName.DIAOHU_LISHAN) {
+            maxTargets = Math.min(maxTargets, 2)
+        }
         const toneColor = LINE_TONE_COLOR[lineToneOf(card.name)]
         const state = {
             card,

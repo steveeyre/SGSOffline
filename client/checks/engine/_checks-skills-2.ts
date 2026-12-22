@@ -132,6 +132,13 @@ console.log('[界徐庶：荐言]')
     const jxTarget = jx.generals[0]
     jxTarget.hand = [card('jxt1', BasicCardName.PEACH, CardSuit.HEART, 3)]
     handleUseSkill(jx, HUMAN_PLAYER_ID, { skillId: 'manchong_junxing', targetIndices: [0] } as any)
+    const jxPick = findPending(jx, 'manchong_junxing')
+    check('峻刑：弃牌询问要求至少 1 张（若干张）',
+        jxPick?.type === ResponseType.SKILL_PICK_CARD && pendingCtx(jxPick).minCount === 1
+        && pendingCtx(jxPick).mandatory === true, JSON.stringify(jxPick?.context ?? null))
+    const jxZero = handleRespond(jx, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+    check('峻刑：若干张≥1，选 0 张被拒绝', !!jxZero && 'error' in jxZero, JSON.stringify(jxZero))
+    check('峻刑：拒绝 0 张后询问仍在队列', !!findPending(jx, 'manchong_junxing'), queue(jx))
     handleRespond(jx, HUMAN_PLAYER_ID, { cardIds: ['jx1'] } as any)
     check('峻刑询问目标', !!findPending(jx, 'manchong_junxing_choice'), queue(jx))
     handleRespond(jx, AI_PLAYER_ID, { action: 'flip' } as any)
@@ -560,7 +567,27 @@ console.log('[界徐庶：荐言]')
         { before: gd2KingdomBefore, after: kingdomOf(gd2Meng) })
 }
 
-console.log('[界刘备仁德 / 司马懿-竞]')
+console.log('[刘备仁德：任意张手牌≥0]')
+    {
+        const s = build(['liubei', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 430)
+        s.activeGeneralIndex = 3
+        s.turnPhase = TurnPhase.ACTION
+        const liu = s.generals[3]
+        const ally = s.generals[4]
+        ally.hand = []
+        liu.hand = [card('rd0', BasicCardName.DODGE, CardSuit.HEART, 2)]
+        const r0 = handleUseSkill(s, HUMAN_PLAYER_ID, {
+            skillId: 'liubei_rende',
+            targetIndices: [4],
+            cardIds: [],
+        } as any)
+        check('仁德：任意张≥0，给 0 张手牌也可发动',
+            !(r0 && 'error' in r0) && liu.hand.length === 1 && ally.hand.length === 0,
+            { res: JSON.stringify(r0 ?? null), hand: liu.hand.length, ally: ally.hand.length })
+        check('仁德：给 0 张不触发回复体力', liu.hp === liu.maxHp, `${liu.hp}/${liu.maxHp}`)
+    }
+
+    console.log('[界刘备仁德 / 司马懿-竞]')
 {
     const s = build(['liubei_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 431)
     s.activeGeneralIndex = 3
@@ -592,12 +619,12 @@ console.log('[界刘备仁德 / 司马懿-竞]')
         handleRespond(s, HUMAN_PLAYER_ID, { action: 'peach' } as any)
     }
     check('界刘备仁德选择桃回复1点体力', liu.hp === 3, { hp: liu.hp })
-    const rdDup = handleUseSkill(s, HUMAN_PLAYER_ID, {
+    const rdZero = handleUseSkill(s, HUMAN_PLAYER_ID, {
         skillId: 'liubei_jie_rende',
         targetIndices: [s.generals.indexOf(allyA)],
-        cardIds: ['rd3'],
+        cardIds: [],
     } as any)
-    check('界刘备同一角色本阶段不能重复获得仁德牌', !!rdDup && 'error' in rdDup, rdDup)
+    check('界刘备仁德：若干张手牌≥1，给 0 张被拒绝', !!rdZero && 'error' in rdZero, rdZero)
 
     const s2 = build(['simayi_jing', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 432)
     const sim = s2.generals[3]
@@ -615,45 +642,11 @@ console.log('[界刘备仁德 / 司马懿-竞]')
         s2.pendingResponseQueue.some(p => p.type === ResponseType.SKILL_FANKUI_PICK), queue(s2))
 }
 
-console.log('[界刘备：激将（主帅技）]')
+console.log('[界刘备：激将（主公技）]')
 {
-    const s = build(['huatuo', 'liubei_jie', 'caocao'], ['zhangfei', 'guanyu', 'zhenji'], 434)
-    s.activeGeneralIndex = 4
-    s.turnPhase = TurnPhase.ACTION
-    const liu = s.generals[4]
-    const flank = s.generals[3]
-    const foe = s.generals[0]
-    check('激将登记为主帅技', getSkillDefById('liubei_jie_jijiang')?.commanderOnly === true,
-        getSkillDefById('liubei_jie_jijiang'))
-    flank.hand = [card('jj-slash', BasicCardName.ATTACK, CardSuit.SPADE, 7)]
-    foe.hand = []
-    foe.hp = 4
-    liu.seatRole = SeatRole.FLANK_A
-    const notCommander = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'liubei_jie_jijiang', targetIndices: [0] } as any)
-    check('激将：非主帅位不能发动', !!notCommander && 'error' in notCommander, notCommander)
-    liu.seatRole = SeatRole.COMMANDER
-    // 刘备（4 号位）与目标（0 号位）距离 2，超出默认攻击范围 1：能打中即证明无距离限制
-    const start = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'liubei_jie_jijiang', targetIndices: [0] } as any)
-    const ask = findPending(s, 'liubei_jie_jijiang')
-    check('激将：主帅发动后询问边锋打出【杀】',
-        !(start && 'error' in start) && !!ask && ask.targetGeneralIndex === 3,
-        `${JSON.stringify(start)} queue=${queue(s)}`)
-    const foeHpBefore = foe.hp
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm', cardId: 'jj-slash' } as any)
-    // 刘备（4 号位）到目标（0 号位）距离 2，超出默认攻击范围 1：能进入【闪】响应即证明无距离限制
-    const dodgeAsk = s.pendingResponseQueue.find((p: any) =>
-        p.type === ResponseType.DODGE && p.targetGeneralIndex === 0)
-    check('激将：边锋打出【杀】后视为刘备对目标使用（无视距离）',
-        !!dodgeAsk && !flank.hand.some(c => c.id === 'jj-slash'),
-        `hand=${flank.hand.map(c => c.id).join(',')} queue=${queue(s)}`)
-    if (dodgeAsk) handleRespond(s, AI_PLAYER_ID, {} as any)
-    check('激将：目标放弃出【闪】后受到1点伤害', foe.hp === foeHpBefore - 1,
-        `hp=${foe.hp} log=${s.log.slice(-2).map(l => l.text).join(' | ')}`)
-    const again = handleUseSkill(s, HUMAN_PLAYER_ID,
-        { skillId: 'liubei_jie_jijiang', targetIndices: [1] } as any)
-    check('激将：出牌阶段限一次', !!again && 'error' in again, again)
+    const def = getSkillDefById('liubei_jie_jijiang')
+    check('激将登记为主帅技', def?.commanderOnly === true, def)
+    check('激将已改为回合结束被动主公技', def?.type === 'passive' && def?.trigger === 'on_turn_end', def)
 }
 
 console.log('[关羽：武圣 / 忠义]')
@@ -1708,6 +1701,19 @@ console.log('[文鸯]')
     check('椎锋：本阶段失效', wy.zhuifengDisabledTurn === 1, wy.zhuifengDisabledTurn)
     const again = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'wenyang_zhuifeng', targetIndices: [2] } as any)
     check('椎锋：失效后再用被拒', !!again && 'error' in again, again)
+}
+
+{
+    // 长标：若干张手牌 ≥1，选 0 张被拒绝
+    const s = build(['zhurong_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 86)
+    const zr = s.generals[0]
+    zr.hand = [card('zb1', BasicCardName.ATTACK, CardSuit.SPADE, 8)]
+    s.activeGeneralIndex = 0
+    s.turnPhase = TurnPhase.ACTION
+    s.turnSerial = 1
+    const cbZero = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'zhurong_changbiao', targetIndices: [3], cardIds: [] } as any)
+    check('长标：若干张≥1，选 0 张被拒绝', !!cbZero && 'error' in cbZero && zr.hand.length === 1,
+        `${JSON.stringify(cbZero)}/${zr.hand.length}`)
 }
 
 finishChecks('检查')

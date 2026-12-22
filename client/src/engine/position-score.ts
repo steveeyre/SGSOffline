@@ -5,8 +5,7 @@
  * 1. **标签层**（默认）：`docs/武将标签/generals-tags.xlsx` 的十维能力向量 + 13 个座位权重，
  *    由 `npm run tags:gen` 生成到 `general-tags.ts`。位置分 = 10 × Σ(w·d) / 40，
  *    分母统一到 40 是为了让不同座位的位置分可以直接相加（布阵要枚举三人 × 三座位）。
- * 2. **回退层**：标签层只接乱斗池（330 名）。统率三军三池的武将在表里有行（2026-12-06 补齐到 382 行），
- *    但那 52 行的十维取自同源变体、没按本体重估，暂未接入评分，仍按七类定位 + 八维向量估算
+ * 2. **回退层**：四池之外的武将（表内没有标签行）按七类定位 + 八维向量估算
  *    （`position-roles.ts` 的 `ROLE_TRAITS` / `SLOT_OVERRIDE`）。回退层只在 `hasTags(id)` 为假时生效，
  *    不会和标签层混算。
  *
@@ -334,7 +333,7 @@ function positionFit(
         traitFit = (tagSlotFit(def.id, slot) ?? 0) * TAG_POSITION_SCALE
         reasons.push(`标签位置分 ${tagScore!.toFixed(1)}/100（${TAG_SLOT_LABELS[slot]}）`)
     } else {
-        // 回退层：表里没有的武将（2013 / 平衡池）按定位八维估算
+        // 回退层：四池之外、表里没有的武将按定位八维估算
         const legacySlot = slotOf(ctx.faction, position)
         const traits = traitsOf(def)
         const weights = POSITION_WEIGHTS[legacySlot]

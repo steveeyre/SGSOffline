@@ -92,7 +92,7 @@ function setup() {
     check('怀兵：摸牌数改为红色牌数量', drawn.length === 4, drawn.length)
 }
 
-// ── ⑤：「改为」覆盖连弩等加值
+// ── ⑤：「改为」覆盖诸葛连弩等加值
 {
     const { s, lf, zj, gj } = setup()
     zj.hp = 3

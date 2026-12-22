@@ -74,7 +74,7 @@ console.log('[阮瑀]')
 }
 
 {
-    // 兴作①：选 0 张 = 只看不换，手牌与牌堆都不动
+    // 兴作①：描述写「若干张手牌」= 至少 1 张；选 0 张被拒绝，不想替换应在确认阶段点不发动
     const s = build(['ruanyu', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'zhangfei'])
     const ry = s.generals[3]
     s.actionPhaseSerial = 1
@@ -88,13 +88,23 @@ console.log('[阮瑀]')
     ry.hand = [h1]
     maybeXingzuoStart(s, ry)
     handleRespond(s, ry.playerId, { action: 'confirm' } as any)
+    const xzPick = findPending(s, 'ruanyu_xingzuo') as any
+    check('兴作：选牌询问要求至少 1 张（若干张）',
+        xzPick?.type === ResponseType.SKILL_PICK_CARD && xzPick.context?.minCount === 1
+        && xzPick.context?.mandatory === true, JSON.stringify(xzPick?.context ?? null))
     const res = handleRespond(s, ry.playerId, { cardIds: [] } as any)
-    check('兴作：选 0 张可以放弃替换', res === undefined, JSON.stringify(res))
-    check('兴作：放弃替换时手牌不动', ry.hand.length === 1 && ry.hand[0].id === h1.id, ry.hand.map((c) => c.id))
-    check('兴作：放弃替换时牌堆不动',
+    check('兴作：若干张≥1，选 0 张被拒绝', !!res && 'error' in res, JSON.stringify(res))
+    check('兴作：拒绝 0 张时手牌不动', ry.hand.length === 1 && ry.hand[0].id === h1.id, ry.hand.map((c) => c.id))
+    check('兴作：拒绝 0 张时牌堆不动',
         JSON.stringify(s.deck.map((c) => c.id)) === JSON.stringify([b1.id, b2.id, b3.id]),
         s.deck.map((c) => c.id))
-    check('兴作：放弃替换后仍记下本回合发动过（结束阶段还能用）', ry.xingzuoActiveTurn === s.turnSerial,
+    check('兴作：拒绝 0 张后询问仍在队列里', !!findPending(s, 'ruanyu_xingzuo'), queue(s))
+    const ok = handleRespond(s, ry.playerId, { cardIds: [h1.id] } as any)
+    check('兴作：至少换 1 张后正常结算', ok === undefined, JSON.stringify(ok))
+    check('兴作：换 1 张后手牌与牌堆正确',
+        ry.hand.length === 1 && ry.hand[0].id === b1.id && s.deck[s.deck.length - 1]?.id === h1.id,
+        { hand: ry.hand.map(c => c.id), deck: s.deck.map(c => c.id) })
+    check('兴作：替换后仍记下本回合发动过（结束阶段还能用）', ry.xingzuoActiveTurn === s.turnSerial,
         `${ry.xingzuoActiveTurn}/${s.turnSerial}`)
 }
 
@@ -251,7 +261,7 @@ console.log('[妙弦]')
 }
 
 {
-    // 妙弦②：手里不止一张黑牌时不能转化；借刀（需两目标）不在开放列表里
+    // 妙弦②：手里不止一张黑牌时不能转化；借刀杀人（需两目标）不在开放列表里
     const s = build(['ruanyu', 'caocao', 'zhenji'], ['sunquan', 'huatuo', 'zhangfei'])
     const ry = s.generals[3]
     s.turnPhase = TurnPhase.ACTION
@@ -274,7 +284,7 @@ console.log('[妙弦]')
     ry2.hand = [kb]
     handleUseSkill(s2, ry2.playerId, { skillId: 'ruanyu_miaoxian', cardIds: [kb.id] } as any)
     const borrow = handleRespond(s2, ry2.playerId, { action: 'borrow_sword' } as any)
-    check('妙弦②：借刀暂不开放', !!borrow && (borrow as any).error, JSON.stringify(borrow))
+    check('妙弦②：借刀杀人暂不开放', !!borrow && (borrow as any).error, JSON.stringify(borrow))
 }
 
 {

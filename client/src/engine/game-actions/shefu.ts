@@ -131,7 +131,7 @@ const NAME_OPTIONS: { action: string; label: string }[] = [
     { action: 'harvest', label: '五谷丰登' },
     { action: 'iron_chain', label: '铁索连环' },
     { action: 'negate', label: '无懈可击' },
-    { action: 'borrow_sword', label: '借刀' },
+    { action: 'borrow_sword', label: '借刀杀人' },
     { action: 'fire_attack', label: '火攻' },
 ]
 
@@ -183,7 +183,7 @@ function findNegateIndex(
 }
 
 /**
- * 非统一用牌入口（乱武 / 借刀）触发的设伏：放弃或无效后由 autoExecute 续接原流程。
+ * 非统一用牌入口（乱武 / 借刀杀人）触发的设伏：放弃或无效后由 autoExecute 续接原流程。
  * 这些入口没有可重放的 IntentUseCard，只能把结算所需的编号带在 context 里。
  */
 export type ShefuResume = ShefuResumeContext
@@ -201,7 +201,7 @@ export function shefuNegateOnUse(
     return enqueueNegatePrompt(state, user, card, useData, undefined)
 }
 
-/** 乱武 / 借刀等入口：放弃时把 resume 交给 autoExecute 续接 */
+/** 乱武 / 借刀杀人等入口：放弃时把 resume 交给 autoExecute 续接 */
 export function shefuNegateOnUseWithResume(
     state: GameState,
     user: GeneralInstance,
@@ -246,7 +246,7 @@ function enqueueNegatePrompt(
                 shefuName: String(card.name),
                 // 统一用牌入口：放弃时用原始请求重放，否则这张牌会凭空消失
                 ...(useData ? { shefuUserId: user.playerId, shefuUseData: useData } : {}),
-                // 乱武 / 借刀：用 autoExecute 续接
+                // 乱武 / 借刀杀人：用 autoExecute 续接
                 ...(resume ? { shefuResume: resume } : {}),
             },
         })
@@ -311,7 +311,7 @@ const makeNegateHandler = (id: ShefuSkillId): ResponseHandler => (state, general
         const useData = ctx.shefuUseData as IntentUseCard | undefined
         const resume = ctx.shefuResume as ShefuResume | undefined
         if (String(data.action ?? '') !== 'confirm') {
-            // 乱武 / 借刀：按原流程续接（牌还在手里）
+            // 乱武 / 借刀杀人：按原流程续接（牌还在手里）
             if (resume) {
                 scheduleShefuResume(state, resume, false)
                 return
@@ -349,7 +349,7 @@ const makeNegateHandler = (id: ShefuSkillId): ResponseHandler => (state, general
         } else {
             addLog(state, `【${getGeneralName(general)}】发动【设伏】，移去颜色与类别相同的“伏兵”令此牌无效`)
         }
-        // 乱武 / 借刀：牌已被无效并弃置，只推进原流程的收尾
+        // 乱武 / 借刀杀人：牌已被无效并弃置，只推进原流程的收尾
         if (resume) scheduleShefuResume(state, resume, true)
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengyu_shefu_negate', makeNegateHandler('chengyu_shefu'))

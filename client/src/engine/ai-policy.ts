@@ -46,6 +46,8 @@ export const BASE_SCORE = {
     barbarians: 45,
     arrows: 45,
     borrow_sword: 40,
+    diaohu_lishan: 62,
+    yiyi_dailao: 50,
     // 爬塔模式专属锦囊（加牌池）
     binglin: 58,
     chuyi: 46,
@@ -84,7 +86,7 @@ export const EQUIP_BASE: Record<string, number> = {
 
 export interface Tempo {
     aggressive: boolean
-    /** 铁索/酒/属性杀/连弩计划 */
+    /** 铁索/酒/属性杀/诸葛连弩计划 */
     burst: number
     /** 延时控制与保留计划 */
     control: number

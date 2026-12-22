@@ -4,7 +4,6 @@ import { useGameStore } from '../store/gameStore'
 import { getResumeInfo, resumeLocalMatch, startLocalFourHotseatMatch, startLocalFourMatch, startLocalHotseatMatch, startLocalLandlordHotseatMatch, startLocalLandlordMatch, startLocalMatch, startLocalPairHotseatMatch, startLocalPairMatch, type ResumeInfo } from '../engine/local-dispatch'
 import type { LandlordSide } from '../modes/FightTheLandlord/landlord-match'
 import { DIFFICULTY_DESC, type Difficulty } from '../modes/Roguelike/roguelike-run'
-import { getDeckPreference, setDeckPreference, type DeckType } from '../engine/cards'
 import { getGeneralPool, getPoolPreference, setPoolPreference, type GeneralPoolVersion } from '../engine/generals'
 import { downloadMatchLogs, listMatchLogs } from '../engine/match-log'
 import { getSettings, saveSettings } from '../engine/settings'
@@ -19,11 +18,11 @@ const SKILL_LIMIT_KEY = 'sgsoffline.skillLimitRule'
 const WEAPON_ENHANCE_KEY = 'sgsoffline.weaponEnhance'
 
 /** 四种对局模式的展示信息：卡片与一句话规则共用一份 */
-const MODE_CARDS: { mode: GameMode; name: string; meta: string; desc: string }[] = [
-    { mode: GameMode.DOUDIZHU, name: '斗地主', meta: '1v2', desc: '一名地主对两名农民，先出完手牌者胜' },
-    { mode: GameMode.HUANLE_SHUANG, name: '欢乐成双', meta: '2v2', desc: '冷方与暖方各执两席，击杀对方全员' },
-    { mode: GameMode.FOUR_VS_FOUR, name: '4v4', meta: '4v4', desc: '四人一队互相明牌，主将阵亡即败' },
-    { mode: GameMode.CLASSIC, name: '统率三军', meta: '3v3', desc: '主帅与前锋编队，逐位调度到终局' },
+const MODE_CARDS: { mode: GameMode; name: string; meta: string }[] = [
+    { mode: GameMode.DOUDIZHU, name: '斗地主', meta: '1v2' },
+    { mode: GameMode.HUANLE_SHUANG, name: '欢乐成双', meta: '2v2' },
+    { mode: GameMode.CLASSIC, name: '统率三军', meta: '3v3' },
+    { mode: GameMode.FOUR_VS_FOUR, name: '王者之战', meta: '4v4' },
 ]
 
 function getModePreference(): GameMode {
@@ -127,7 +126,6 @@ export default function LobbyPage() {
     const navigate = useNavigate()
     const { gameState, error, setError } = useGameStore()
 
-    const [deckType, setDeckType] = useState<DeckType>(() => getDeckPreference())
     const [poolVersion, setPoolVersion] = useState<GeneralPoolVersion>(() => getPoolPreference())
     const [mode, setMode] = useState<GameMode>(() => getModePreference())
     const [seedText, setSeedText] = useState('')
@@ -141,7 +139,7 @@ export default function LobbyPage() {
     const [oddity, setOddity] = useState<boolean>(() => getOddityPreference())
     /** 开局技能规则：同一武将技能/武器效果每回合至多发动五次，或不受限制 */
     const [skillLimitRule, setSkillLimitRule] = useState<SkillLimitRule>(() => getSkillLimitPreference())
-    /** 加强版武器、宝物、毒：开启后七件武器按加强版规则结算，五张宝物与两张【毒】才会进入牌堆（统率 163 张） */
+    /** 牌堆优化：开启后强化武器按 EX 规则结算，5 张宝物、5 张【毒】与 2 张 EX 锦囊进入牌堆（160 → 172 张） */
     const [weaponEnhance, setWeaponEnhance] = useState<boolean>(() => getWeaponEnhancePreference())
     const [muted, setMuted] = useState<boolean>(() => getSettings().muted)
     /** 高级设置默认收起：首屏只留模式、阵营、种子与开始 */
@@ -153,19 +151,7 @@ export default function LobbyPage() {
     // 进大厅时读一次未打完的对局；没有存档时不显示入口
     const [resumeInfo] = useState<ResumeInfo | null>(() => getResumeInfo())
 
-    // 斗地主 / 欢乐成双固定「标准+军争」牌堆，不开放牌堆开关；
-    // 统率三军里平衡版 / 平衡扩展版 / 乱斗版含军争牌技能，只能配 161 张（军争）牌堆
-    const poolForces156 = mode === GameMode.CLASSIC && poolVersion !== 'classic2013'
-    const deckLocked = mode !== GameMode.CLASSIC || poolForces156
-    const effectiveDeck: DeckType = deckLocked ? 'tongshuai161' : deckType
-
-    // 已存下的偏好若与武将池冲突（例如上次选了乱斗版 + 108 张），进页面就纠正
-    useEffect(() => {
-        if (!poolForces156 || deckType === 'tongshuai161') return
-        setDeckType('tongshuai161')
-        setDeckPreference('tongshuai161')
-    }, [poolForces156, deckType])
-
+    // 所有竞技模式统一使用同一份「标准 + EX + 军争」牌堆；肉鸽模式走自己的牌堆
     useEffect(() => {
         if (!gameState) return
         if (gameState.phase === GamePhase.GENERAL_PICK || gameState.phase === GamePhase.DEPLOY) {
@@ -197,19 +183,9 @@ export default function LobbyPage() {
         setOddityPreference(on)
     }
 
-    function selectDeck(t: DeckType) {
-        setDeckType(t)
-        setDeckPreference(t)
-    }
-
     function selectPool(v: GeneralPoolVersion) {
         setPoolVersion(v)
         setPoolPreference(v)
-        // 平衡版 / 平衡扩展版 / 乱斗版只能配 161 张牌堆
-        if (v !== 'classic2013') {
-            setDeckType('tongshuai161')
-            setDeckPreference('tongshuai161')
-        }
     }
 
     function selectSkillLimitRule(rule: SkillLimitRule) {
@@ -228,7 +204,6 @@ export default function LobbyPage() {
             setError('种子必须是 0~4294967295 之间的整数')
             return null
         }
-        setDeckPreference(effectiveDeck)
         setPoolPreference(poolVersion)
         return raw === '' ? undefined : Number(raw) % 4294967296
     }
@@ -236,7 +211,7 @@ export default function LobbyPage() {
     function resumeLabel(info: ResumeInfo): string {
         const modeName = info.mode === GameMode.DOUDIZHU ? '斗地主'
             : info.mode === GameMode.HUANLE_SHUANG ? '欢乐成双'
-                : info.mode === GameMode.FOUR_VS_FOUR ? '4v4'
+                : info.mode === GameMode.FOUR_VS_FOUR ? '王者之战'
                     : '统率三军'
         const stage = info.phase === GamePhase.PLAYING
             ? `第 ${info.round} 回合`
@@ -353,7 +328,6 @@ export default function LobbyPage() {
                 <header className="lobby-header">
                     <div className="lobby-brand">
                         <h1 className="page-title">三国杀</h1>
-                        <p className="lobby-subtitle">单机版 · 纸本朱墨</p>
                     </div>
                     {resumeInfo && (
                         <button
@@ -383,7 +357,6 @@ export default function LobbyPage() {
                         >
                             <span className="lobby-mode-meta">{card.meta}</span>
                             <span className="lobby-mode-name">{card.name}</span>
-                            <span className="lobby-mode-desc">{card.desc}</span>
                         </button>
                     ))}
                 </div>
@@ -459,9 +432,9 @@ export default function LobbyPage() {
                     >
                         <span>高级设置</span>
                         <span className="lobby-adv-summary">
-                            {getGeneralPool(poolVersion).length} 将 · {effectiveDeck === 'tongshuai161' ? (weaponEnhance ? '163 张' : '156 张') : '108 张'}
+                            {getGeneralPool(poolVersion).length} 将 · {weaponEnhance ? '172 张' : '160 张'}
                             {skillLimitRule === 'limited' ? ' · 限次' : ''}
-                            {weaponEnhance ? ' · 加强版武器+宝物+毒' : ''}
+                            {weaponEnhance ? ' · 牌堆优化' : ''}
                             {muted ? ' · 静音' : ''}
                         </span>
                         <span className="lobby-adv-chevron" aria-hidden>{advOpen ? '收起' : '展开'}</span>
@@ -493,8 +466,7 @@ export default function LobbyPage() {
                             </div>
 
                             <div className="lobby-switch-grid">
-                                {/* 开关固定两列：斗地主 / 欢乐成双是奇技、限次、武器、音效，
-                                    统率三军没有奇技模式，换成军争篇占第一排 */}
+                                {/* 开关固定两列：斗地主 / 欢乐成双是奇技、限次、武器、音效 */}
                                 {(mode === GameMode.DOUDIZHU || mode === GameMode.HUANLE_SHUANG) && (
                                     <div className="lobby-switch-row">
                                         <span className="lobby-switch-title">奇技模式</span>
@@ -511,26 +483,9 @@ export default function LobbyPage() {
                                     />
                                 </div>
 
-                                {mode === GameMode.CLASSIC && (
-                                    <div className="lobby-switch-row">
-                                        <span className="lobby-switch-title"
-                                            title={poolForces156
-                                                ? '当前武将池含军争牌技能，只能使用 163 张（军争）牌堆'
-                                                : '开启为 163 张军争牌堆，关闭为 108 张标准牌堆'}>
-                                            军争篇
-                                        </span>
-                                        <ToggleSwitch
-                                            on={effectiveDeck === 'tongshuai161'}
-                                            onChange={(on) => selectDeck(on ? 'tongshuai161' : 'standard108')}
-                                            label="军争篇"
-                                            disabled={poolForces156}
-                                        />
-                                    </div>
-                                )}
-
                                 <div className="lobby-switch-row">
-                                    <span className="lobby-switch-title">加强版武器、宝物、毒</span>
-                                    <ToggleSwitch on={weaponEnhance} onChange={selectWeaponEnhance} label="加强版武器、宝物、毒" />
+                                    <span className="lobby-switch-title">牌堆优化</span>
+                                    <ToggleSwitch on={weaponEnhance} onChange={selectWeaponEnhance} label="牌堆优化" />
                                 </div>
 
                                 <div className="lobby-switch-row">

@@ -320,7 +320,7 @@ export function clearDyingRescuePrompts(state: GameState, dyingIdx: number): voi
         if (p.type === ResponseType.PEACH_SAVE_ASK) return ctx.dyingGeneralIndex !== dyingIdx
         if (p.type !== ResponseType.SKILL_ACTIVATE_CONFIRM) return true
         if (ctx.caochong_renxin_targetIndex === dyingIdx) return false
-        if (ctx.caochong_sp_renxin_targetIndex === dyingIdx) return false
+        if (ctx.caochong_shu_renxin_targetIndex === dyingIdx) return false
         if (ctx.wuguotai_jie_buyi_dyingIndex === dyingIdx) return false
         if (ctx.baozuTargetIndex === dyingIdx) return false
         if (ctx.caiwenji_sp_chenqing_dyingIndex === dyingIdx) return false

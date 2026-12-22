@@ -251,7 +251,7 @@ export const GENERAL_ROLES: Record<string, GeneralRole[]> = {
     // 闪郭照：偏宠按阶段弃牌量摸牌，尊位三项各一次
     guozhao_shan: ['support', 'tank'],
     // SP曹冲：称象受伤后补牌，仁心替他人挡伤害，是典型的辅助+装甲
-    caochong_sp: ['support', 'tank'],
+    caochong_shu: ['support', 'tank'],
     // SP关平：义继把红牌当【杀】打，龙吟替别人的【杀】减次数，输出兼辅助
     guanping_sp: ['damage', 'support'],
 }

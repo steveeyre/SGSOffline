@@ -208,7 +208,7 @@ export const TD_EXTRA_HAND_POOL: ReadonlyArray<BasicCardName | TrickCardName> = 
 ]
 
 const EQUIPMENT_LABEL: Record<EquipmentCardName, string> = {
-    [EquipmentCardName.CROSSBOW]: '连弩',
+    [EquipmentCardName.CROSSBOW]: '诸葛连弩',
     [EquipmentCardName.DOUBLE_SWORDS]: '雌雄双股剑',
     [EquipmentCardName.QINGGANG_SWORD]: '青釭剑',
     [EquipmentCardName.ICE_SWORD]: '寒冰剑',

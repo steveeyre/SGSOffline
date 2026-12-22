@@ -3,10 +3,10 @@
  *
  * 按牌名的中文字数计算：
  *   杀 / 火杀 / 雷杀 / 闪 / 桃 / 酒        = 1
- *   决斗 / 火攻 / 闪电 / 借刀               = 2
+ *   决斗 / 火攻 / 闪电                     = 2
  *   过河拆桥 / 顺手牵羊 / 无中生有 / 南蛮入侵 / 万箭齐发 /
  *   桃园结义 / 五谷丰登 / 乐不思蜀 / 兵粮寸断 /
- *   铁索连环 / 无懈可击                    = 4
+ *   铁索连环 / 无懈可击 / 借刀杀人          = 4
  *   装备牌按装备名文字数（八卦阵=3、赤兔=2、诸葛连弩=4、青龙偃月刀=5 …）
  *
  * 基本牌的火杀/雷杀按 1 计（规则里「牌名字数」只看字数，火/雷是一字前缀）。
@@ -21,12 +21,12 @@ const CARD_NAME_LENGTH: Record<string, number> = {
     attack: 1, fire_slash: 1, thunder_slash: 1,
     dodge: 1, peach: 1, wine: 1, poison: 1,
     // ── 两字锦囊 ──
-    duel: 2, fire_attack: 2, lightning: 2, borrow_sword: 2,
+    duel: 2, fire_attack: 2, lightning: 2,
     // ── 四字锦囊 ──
     draw_two: 4, dismantle: 4, steal: 4, barbarians: 4, arrows: 4,
     peach_garden: 4, harvest: 4, negate: 4,
     overindulgence: 4, supply_shortage: 4, iron_chain: 4,
-    mantian_guohai: 4,
+    borrow_sword: 4, mantian_guohai: 4, diaohu_lishan: 4, yiyi_dailao: 4,
     // ── 装备（按装备名文字数）──
     crossbow: 4,            // 诸葛连弩
     green_dragon: 5,        // 青龙偃月刀

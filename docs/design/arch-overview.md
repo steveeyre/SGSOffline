@@ -1,6 +1,6 @@
 # 三国杀单机版 — 开发文档
 
-> 最后更新：2026-12-06 ｜ 对应版本 1.0
+> 对应版本 1.0（描述当前实现，数字与行号以 HEAD 为准）
 > 计数不写死：武将 / 技能数由 `node scripts/audit/skills-inventory.mjs` 产出，检查片数以 `client/checks-manifest.json` 为准
 
 本项目是纯前端的三国杀单机版：规则引擎、规则 AI 与界面全部运行在浏览器里，没有后端服务、没有联机模式，也不依赖任何本地大模型。
@@ -31,7 +31,7 @@ SGSOffline/
 │       ├── engine/           规则引擎、规则 AI、本地对局调度
 │       ├── modes/            统率三军（引擎内建 3v3）、欢乐成双（HappyPair）、斗地主（FightTheLandlord）、肉鸽（Roguelike）、塔防（TowerDefense）
 │       ├── pages/            大厅、选将、对战（pages/game）、本地对战、结算
-│       ├── fx/               出牌/受击/技能特效与音画同步（8 个模块）
+│       ├── fx/               出牌/受击/技能特效与音画同步模块
 │       ├── store/            Zustand 状态
 │       ├── actions.ts        页面操作 → 本地引擎的派发层
 │       └── main.tsx / App.tsx
@@ -45,7 +45,7 @@ SGSOffline/
 
 | 模块 | 职责 |
 |------|------|
-| `game-actions/` | 使用牌/技能、响应链、判定、伤害与濒死结算。`index.ts` 是入口调度与对外导出（2026-12-09 起只剩再导出、`SKILL_PACKAGE_DEPS` 注入表与 6 个逐技能收尾函数，共 527 行；拆分过程与事故见 [2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) §15、§34）——翦灭暂存色收在 `jianmie-colors.ts`（WeakMap 挂在对局对象上，既不是 `GameState` 字段也不是待响应上下文），响应表合并与重复登记检查收在 `response-assembly.ts`（`registerResponseTables` / `buildResponseTables` 必须运行时调用，模块体拼表会在 `responses/*` 环里读到 `undefined`），少数没有独立武将包的收尾函数收在 `skill-side-effects.ts`（新增技能请优先放进对应 `<武将>-skills.ts`），"处理器在别的模块"的登记集中在 `skill-wiring.ts`（2026-12-09 起，index 模块体里 45 条只引用外部实现的 `register*` / `init*` 调用也并入这里），只被注入使用的响应链小工具集中在 `respond-helpers.ts`；按主题分成八层：`skill-asks.ts`（确认/选目标/取牌询问，按体量切出的后半在 `skill-asks-branches.ts`）、`skill-hooks.ts`（回合与结算时点的 `maybe*`/`trigger*`）、`skill-response.ts`（技能自己的响应）、`skill-resolve.ts`（技能结算细则与虚拟牌使用）、`skill-use.ts`（发动入口与 `useCase`）、`respond.ts`（闪响应链、无懈窗口、选目标/选牌受理）、`card-play.ts`（使用卡牌入口与基本/锦囊/装备结算）、`skill-core.ts`（武将通用工具与通用判定）；依赖单向下行，只在同层内互相调用。技能包（`*-skills.ts`）在模块求值时往 `skill-registry` 登记；加载清单**只有一处**——`skill-packs-load.ts`（目录里每个包都在这里列一行，其他包文件只写一句 `import './skill-packs-load'`），需要回调注入的包再由 `skill-packages.ts` 统一 `init*Skills(deps)`；目录、清单、注入三者的关系由 `checks/repo/_skill-packages-check.ts` 守：目录里每个包都必须在唯一清单里、除清单外无人侧载、`init` 都被分发（收敛历史见 [2026-12-08-git-history-audit.md](../log/2026-12-08-git-history-audit.md) §9）。`damage.ts` 收 `dealDamage` 与伤害类钩子；`base.ts` 是公共底座（失去牌/回复体力等结算 + 牌查找、区域判定、势力座次等通用工具；`equipCountOf` / `reduceMaxHp` / `gainArmorPoints` / `AOE_VIRTUAL_TRICKS` 也收在这里；`skill-candidates.ts` 是它之上的小模块，只回答「虚拟锦囊 / 借刀现在能指到谁」，不算单独一层；`skill-primitives.ts` 收「塞一次选牌询问、取走区域里的一张牌」这类原子动作与共享选项表，位于 base 与 skill-asks 之间，技能包可以直接 import 而不成环；`stage-impls.ts` 收响应链各阶段被 Deps 注入的实现（修备/平鉴/旋丘/摄伏/灵枢/东虚/佐军）；`response-impls.ts` 收响应表要用、但实现上不属于表的结算小件（`CHENGQI_SELF_NAMES`、击力/先主/闪道/军功/惠民/割治的判定），从 index 搬出来是为了让 `responses/*` 不再回指 index）；`options.ts` 放**大部分**选项类技能第二阶段处理器（59 条，其余仍在 `index.ts`；依赖由 `index.ts` 注入，保持单向依赖）；`pindian.ts` 收**全部**拼点流程（发起、选牌提示、急辩/天辩/酣战前置、结算与各技能结果分支、AI 自动拼点），结算依赖由 `index.ts` 用 `initPindian` 注入，保持 index → pindian 单向；`responses/` 存放**全部**响应表，按武将流派分文件（特殊/辅助/牌差/菜刀/直伤/控制/防御），`shared.ts` 放跨流派共用的辅助。响应表的结算依赖直接指向真源模块（`skill-resolve` / `card-play` / `response-impls` 等），不再回指 `index`；装配是两段式——`index` 模块体只登记 `onGameActionsInit` 回调，`initGameActions()` 在 `createLocalMatch` / `checks/harness.ts` / 自对弈入口运行时执行，见 [2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) §13 |
+| `game-actions/` | 使用牌/技能、响应链、判定、伤害与濒死结算。`index.ts` 是入口调度与对外导出（2026-12-09 起只剩再导出、`SKILL_PACKAGE_DEPS` 注入表与逐技能收尾函数；拆分过程与事故见 [2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) §15、§34）——翦灭暂存色收在 `jianmie-colors.ts`（WeakMap 挂在对局对象上，既不是 `GameState` 字段也不是待响应上下文），响应表合并与重复登记检查收在 `response-assembly.ts`（`registerResponseTables` / `buildResponseTables` 必须运行时调用，模块体拼表会在 `responses/*` 环里读到 `undefined`），少数没有独立武将包的收尾函数收在 `skill-side-effects.ts`（新增技能请优先放进对应 `<武将>-skills.ts`），"处理器在别的模块"的登记集中在 `skill-wiring.ts`（2026-12-09 起，index 模块体里只引用外部实现的 `register*` / `init*` 调用也并入这里），只被注入使用的响应链小工具集中在 `respond-helpers.ts`；按主题分成八层：`skill-asks.ts`（确认/选目标/取牌询问，按体量切出的后半在 `skill-asks-branches.ts`）、`skill-hooks.ts`（回合与结算时点的 `maybe*`/`trigger*`）、`skill-response.ts`（技能自己的响应）、`skill-resolve.ts`（技能结算细则与虚拟牌使用）、`skill-use.ts`（发动入口与 `useCase`）、`respond.ts`（闪响应链、无懈窗口、选目标/选牌受理）、`card-play.ts`（使用卡牌入口与基本/锦囊/装备结算）、`skill-core.ts`（武将通用工具与通用判定）；依赖单向下行，只在同层内互相调用。技能包（`*-skills.ts`）在模块求值时往 `skill-registry` 登记；加载清单**只有一处**——`skill-packs-load.ts`（目录里每个包都在这里列一行，其他包文件只写一句 `import './skill-packs-load'`），需要回调注入的包再由 `skill-packages.ts` 统一 `init*Skills(deps)`；目录、清单、注入三者的关系由 `checks/repo/_skill-packages-check.ts` 守：目录里每个包都必须在唯一清单里、除清单外无人侧载、`init` 都被分发（收敛历史见 [2026-12-08-git-history-audit.md](../log/2026-12-08-git-history-audit.md) §9）。`damage.ts` 收 `dealDamage` 与伤害类钩子；`base.ts` 是公共底座（失去牌/回复体力等结算 + 牌查找、区域判定、势力座次等通用工具；`equipCountOf` / `reduceMaxHp` / `gainArmorPoints` / `AOE_VIRTUAL_TRICKS` 也收在这里；`skill-candidates.ts` 是它之上的小模块，只回答「虚拟锦囊 / 借刀杀人现在能指到谁」，不算单独一层；`skill-primitives.ts` 收「塞一次选牌询问、取走区域里的一张牌」这类原子动作与共享选项表，位于 base 与 skill-asks 之间，技能包可以直接 import 而不成环；`stage-impls.ts` 收响应链各阶段被 Deps 注入的实现（修备/平鉴/旋丘/摄伏/灵枢/东虚/佐军）；`response-impls.ts` 收响应表要用、但实现上不属于表的结算小件（`CHENGQI_SELF_NAMES`、击力/先主/闪道/军功/惠民/割治的判定），从 index 搬出来是为了让 `responses/*` 不再回指 index）；`options.ts` 放**大部分**选项类技能第二阶段处理器（其余仍在 `index.ts`；依赖由 `index.ts` 注入，保持单向依赖）；`pindian.ts` 收**全部**拼点流程（发起、选牌提示、急辩/天辩/酣战前置、结算与各技能结果分支、AI 自动拼点），结算依赖由 `index.ts` 用 `initPindian` 注入，保持 index → pindian 单向；`responses/` 存放**全部**响应表，按武将流派分文件（特殊/辅助/牌差/菜刀/直伤/控制/防御），`shared.ts` 放跨流派共用的辅助。响应表的结算依赖直接指向真源模块（`skill-resolve` / `card-play` / `response-impls` 等），不再回指 `index`；装配是两段式——`index` 模块体只登记 `onGameActionsInit` 回调，`initGameActions()` 在 `createLocalMatch` / `checks/harness.ts` / 自对弈入口运行时执行，见 [2026-12-09-index-wiring.md](../log/2026-12-09-index-wiring.md) §13 |
 | `turn-manager.ts` | 回合阶段、弃牌、行动单元与响应队列推进 |
 | `game-state.ts` | 状态工具、距离、客户端视图（`toClientView`）与胜负判定 |
 | `generals.ts` / `general-meta.ts` / `general-playbook.ts` | 武将定义、定位与角色标签、技能专用决策手册 |
@@ -77,6 +77,7 @@ AI 只读取公开信息与自己的手牌，不读取对手暗牌。
 
 - **FightTheLandlord**：`landlord-match.ts` 建局与落座，`landlord-draft.ts` 三方选将，`landlord-turn.ts` 地主专技与回合差异
 - **HappyPair**：`pair-match.ts` 四方落座，`pair-draft.ts` 四池选将与固定座次（1/4 冷、2/3 暖）
+- **FourVFour**（4v4）：`four-formations.ts` 阵型、`four-draft.ts` 禁选布阵与 AI 代选、`four-match.ts` 建局落座、`four-start.ts` 开局置换、`four-turn.ts` 座次推进；规则说明见 `docs/design/mode-four-v-four.md`
 - **Roguelike**（肉鸽）：`roguelike-run.ts` 爬塔进度与战利品、`roguelike-battle.ts` 战斗接入、其余文件负责事件/敌人/遗物与存档；规则说明见 `docs/design/mode-roguelike-spire.md`，自对弈入口 `checks/engine/_selfplay-roguelike.ts`
 - **TowerDefense**（塔防）：`td-turn.ts` 接管座次与回合、波次与商店经济、战斗接入 `roguelike-battle`；规则说明见 `docs/design/mode-roguelike-tower-defense.md`，自对弈入口 `scripts/batch-tower-defense.mjs` → `checks/modes/TowerDefense/_selfplay-td.ts`
 
@@ -85,7 +86,7 @@ AI 只读取公开信息与自己的手牌，不读取对手暗牌。
 ## 五、界面与状态
 
 - `pages/LobbyPage.tsx`：选择模式、武将池、牌堆、阵营与随机种子后开本地对局
-- `pages/GeneralPickPage.tsx`：统率三军选将与部署
+- `pages/GeneralPickPage.tsx`：统率三军选将与部署；`pages/FourDraftPage.tsx`：4v4 禁选与布阵
 - `modes/ModePickPage.tsx`：斗地主 / 欢乐成双共用的选将页；`modes/*/LandlordPickPage.tsx`、`PairPickPage.tsx` 只保留席位配置与派发映射
 - `pages/GamePage.tsx`：主对局界面（含 AI 出牌节奏切换、日志与复盘入口）。**派生值一律走 `pages/game/selectors.ts`**
   （手牌排序、手牌压缩度量、弃牌缺口、可选张数上限），别在组件体里再写一份 IIFE；
@@ -107,14 +108,18 @@ AI 只读取公开信息与自己的手牌，不读取对手暗牌。
 ## 六、自检、复盘与审计
 
 ```bash
-npm run check               # 统率三军 + 斗地主 + 欢乐成双 + 复盘/位置检查
+npm run check               # 全量检查（engine / modes / repo 清单）
 npm run selfplay:bug        # 轻量自对弈：关搜索跑批量种子，找崩溃/卡死/拒绝动作
 npm run selfplay:review     # 自对弈复盘：全搜索跑少量种子，出失误分类与样本
+npm run check:selfplay:fast # 统率三军快速自对弈
 npm run check:selfplay      # 统率三军自对弈
 npm run check:selfplay-pair # 欢乐成双自对弈
 npm run check:selfplay-ddz  # 斗地主自对弈（地主/农民分开统计）
+npm run selfplay:pair:calib # 欢乐成双武将标签校准自对弈
+npm run selfplay:roguelike  # 爬塔批量自对弈
 npm run check:regression    # 固定种子回归，对比 scripts/baselines/selfplay.json
 npm run check:audit         # 决策审计
+npm run tags:gen            # 由 generals-tags.xlsx 生成 general-tags.ts
 npm run report:position     # 位置评分报表
 npm run review              # 复盘本机导出的对局日志
 npm run audit               # 规则审计流水线
@@ -163,6 +168,6 @@ npm run check:ci
 
 - 技能挂载点（五种挂法、锚点与 `order`、锚点总表）：[arch-trigger-model.md](arch-trigger-model.md)
 - 验证命令与自对弈口径：[test-selfplay.md](test-selfplay.md)
-- 模式实现：[mode-roguelike-spire.md](mode-roguelike-spire.md)（爬塔）、[mode-oddity.md](mode-oddity.md) / [mode-point-pick.md](mode-point-pick.md)（选将附加规则）
+- 模式实现：[mode-roguelike-spire.md](mode-roguelike-spire.md)（爬塔）、[mode-four-v-four.md](mode-four-v-four.md)（4v4）、[mode-oddity.md](mode-oddity.md) / [mode-point-pick.md](mode-point-pick.md)（选将附加规则）
 - 模式设计稿：[mode-roguelike-tower-defense.md](mode-roguelike-tower-defense.md)（塔防）
 - 位置评分链路：[data-position-score.md](data-position-score.md) → [data-general-calibration.md](data-general-calibration.md)

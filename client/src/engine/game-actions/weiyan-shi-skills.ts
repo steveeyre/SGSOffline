@@ -1,5 +1,5 @@
 /**
- * 技能实现：势魏延（第二十八批，2026-12-14）。4 体力 · 蜀。
+ * 技能实现：势魏延。4 体力 · 蜀。
  *
  * 壮誓：出牌阶段开始时，可执行任意项——
  *   ①弃任意张手牌 → 本阶段使用的前等量张牌无距离限制且不可被响应；
@@ -104,10 +104,10 @@ export function handleZhuangshiAsk(
     data: { action?: string },
 ): { error: string } | void {
     const ctx = pending.context as Record<string, any>
-    state.pendingResponseQueue.shift()
     const action = String(data.action ?? '')
     const step = String(ctx.skillId ?? '')
     if (step === ASK_DISCARD) {
+        state.pendingResponseQueue.shift()
         if (action !== 'execute') {
             // 放弃①直接进②
             return askZhuangshiHp(state, general)
@@ -120,7 +120,8 @@ export function handleZhuangshiAsk(
                 skillId: ASK_CARDS, skillName: '壮誓',
                 description: '弃置任意张手牌（本阶段前等量张牌无距离限制且不可被响应）',
                 count: general.hand.length,
-                minCount: 1,
+                // 描述是「弃置任意张手牌」：任意张 = 至少 0 张，可以一张都不弃
+                minCount: 0,
                 exactCount: false,
                 allowEquip: false,
                 mandatory: false,
@@ -130,10 +131,14 @@ export function handleZhuangshiAsk(
         return
     }
     if (step === ASK_CARDS) {
-        const ids: string[] = [...new Set<string>(
+        const rawIds: string[] = [...new Set<string>(
             ((data as any).cardIds as string[] | undefined) ?? ((data as any).cardId ? [(data as any).cardId as string] : []),
-        )].filter((id: string) => general.hand.some(c => c.id === id))
-        if (ids.length === 0) return { error: '至少弃置一张手牌' }
+        )]
+        if (rawIds.some((id: string) => !general.hand.some(c => c.id === id))) {
+            return { error: '手牌中没有指定的牌' }
+        }
+        const ids = action === 'decline' ? [] : rawIds
+        state.pendingResponseQueue.shift()
         const discarded: Card[] = []
         for (const id of ids) {
             const i = general.hand.findIndex(c => c.id === id)
@@ -146,16 +151,18 @@ export function handleZhuangshiAsk(
     }
     if (step === ASK_HP) {
         const n = Math.max(0, Number(String(action).replace(/^lose/, '')) || 0)
+        if (n > general.hp) return { error: '失去的体力不能超过当前体力值' }
+        state.pendingResponseQueue.shift()
         if (n <= 0) {
             addLog(state, `【${getGeneralName(general)}】【壮誓】不失去体力`)
             return
         }
-        if (n > general.hp) return { error: '失去的体力不能超过当前体力值' }
         general.zhuangshiNoLimit = n
         addLog(state, `【${getGeneralName(general)}】【壮誓】失去${n}点体力，本阶段前${n}张牌不计入次数`)
         loseHp(state, general, n)
         return
     }
+    state.pendingResponseQueue.shift()
 }
 
 function askZhuangshiHp(state: GameState, general: GeneralInstance): void {

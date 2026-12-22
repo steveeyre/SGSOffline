@@ -189,10 +189,71 @@ export function respondSkillActivateConfirm(
         return
     }
 
+    // 指誓（吉平）：回合结束时纯收益（摸牌并获得“指”/摸剩余次数张牌），永远发动
+    if (skillId === 'jiping_zhishi') {
+        if (self?.alive) payload.action = 'confirm'
+        return
+    }
+    // 吉占（王荣）：摸牌阶段改为翻牌累加点数；替代正常摸 2 张，通常值得发动
+    if (skillId === 'wangrong_jizhan_draw') {
+        if (self?.alive) payload.action = 'confirm'
+        return
+    }
+    // 吉占续翻：点数和 ≤ 16 时继续（再翻一张爆 21 的风险低），否则见好就收
+    if (skillId === 'wangrong_jizhan_choice') {
+        if (self?.alive) {
+            const zs = self.wangrongJizhanSum ?? 0
+            payload.action = zs <= 16 ? 'continue' : 'stop'
+        }
+        return
+    }
+    // 吉占点数和 = 21：对敌人造成 1 点伤害是纯收益
+    if (skillId === 'wangrong_jizhan_damage') {
+        if (self?.alive) payload.action = 'confirm'
+        return
+    }
+    // 丰姿（王荣）：弃一张同类型手牌换此牌额外结算一次，通常值得
+    if (skillId === 'wangrong_fengzi') {
+        if (self?.alive && self.hand.length >= 2) payload.action = 'confirm'
+        return
+    }
+    // 赋颂（王荣）：死亡时给体力上限更大的角色传技，队友优先吃吉占、敌人给丰姿
+    if (skillId === 'wangrong_fusong') {
+        payload.action = 'confirm'
+        return
+    }
+    if (skillId === 'wangrong_fusong_choice') {
+        if (self?.alive) payload.action = 'jizhan'
+        return
+    }
+    // 秘备（王凌）：对方选择收回/换“密”——手里有牌就收回重扣（避免被对方按明牌压点）
+    if (skillId === 'wangling_mibei_target_choice' || skillId === 'wangling_mibei_owner_choice') {
+        if (!self?.alive) return
+        const opts = ((ctx.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+        payload.action = self.hand.length > 0 && opts.includes('reclaim') ? 'reclaim' : 'replace'
+        return
+    }
+    // 才鉴（辛宪英）：按候选顺序逐次猜（错了引擎会再问下一轮），保证最终猜中
+    if (skillId === 'xinxianying_caijian_owner_guess') {
+        const opts = ((ctx.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+        if (opts.length > 0) {
+            const t = Number(ctx.xinxianying_caijian_try ?? 0)
+            payload.action = opts[t % opts.length]
+        }
+        return
+    }
+    // 诫节（辛宪英）：给敌人选“造成伤害后弃牌”（压其爆发），给自己/队友选“受伤后摸牌”
+    if (skillId === 'xinxianying_jieji_mode') {
+        if (!self?.alive) return
+        const jjTarget = state.generals[Number((ctx as any).xinxianying_jieji_target ?? -1)]
+        payload.action = jjTarget?.alive && isEnemy(state, jjTarget, playerId) ? 'deal' : 'take'
+        return
+    }
+
     // 称象（SP曹冲）：摸一张已经到手（不可拒绝），要不要再弃牌换「取消目标」。
     // 只在能凑出算式、且代价不超过两张小牌时才弃；算式与具体牌一起提交。
-    if (skillId === 'caochong_sp_chengxiang') {
-        const cxValue = Number(ctx.caochong_sp_chengxiang_value ?? 0)
+    if (skillId === 'caochong_shu_chengxiang') {
+        const cxValue = Number(ctx.caochong_shu_chengxiang_value ?? 0)
         const cxPlan = cxValue > 0 && self?.alive ? chengxiangAiPlan(self, cxValue) : null
         if (!cxPlan) return
         if (cxPlan.cardIds.length > 2) return
@@ -1069,7 +1130,7 @@ export function respondSkillActivateConfirm(
         }
         case 'xiahoudun_ganglie': {
             // 刚烈：判定非♥则伤害来源弃2牌或受1伤。判定本身无代价，但收益只对着敌方，
-            // 队友误伤（万箭、借刀）时发动等于逼队友弃牌，所以按来源敌对与否放行。
+            // 队友误伤（万箭、借刀杀人）时发动等于逼队友弃牌，所以按来源敌对与否放行。
             const attacker = state.generals[ctx.attackerGeneralIndex ?? -1]
             if (state.deck.length > 0 && attacker?.alive && isEnemy(state, attacker, playerId)) {
                 payload.action = 'confirm'
@@ -1078,7 +1139,7 @@ export function respondSkillActivateConfirm(
         }
         case 'machao_tieqi':
         case 'machao_jie_tieqi': {
-            // 铁骑：判定成功则目标不能出闪，只对敌方有利；被借刀逼着砍队友时不应发动
+            // 铁骑：判定成功则目标不能出闪，只对敌方有利；被借刀杀人逼着砍队友时不应发动
             const tieqiTarget = state.generals[ctx.machao_tieqi_targetIndex ?? -1]
             if (state.deck.length > 0 && tieqiTarget?.alive && isEnemy(state, tieqiTarget, playerId)) {
                 payload.action = 'confirm'
@@ -1861,7 +1922,7 @@ export function respondSkillActivateConfirm(
         }
         case 'pangde_jianchu': {
             // 鞬出：弃杀的目标一张牌，非基本牌则其不能闪；基本牌则其获得此【杀】。
-            // 目标可能是被【借刀】逼着砍的队友，那等于替对方拆牌，所以按敌我分流。
+            // 目标可能是被【借刀杀人】逼着砍的队友，那等于替对方拆牌，所以按敌我分流。
             const jcTarget = state.generals[ctx.pangde_jianchu_targetIndex as number]
             if (jcTarget && isEnemy(state, jcTarget, playerId)
                 && (jcTarget.hand.length > 0 || equippedCards(jcTarget).length > 0)) {

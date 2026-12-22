@@ -13,6 +13,7 @@ import { createDeck165, shuffleDeck } from '../../engine/cards'
 import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { drawCards } from '../../engine/deck'
 import { addLog, createGeneralInstance, hasSkillOnGeneral } from '../../engine/game-state'
+import { applyLordSkillModeRule } from '../../engine/lord-skill-rules'
 import { triggerKingdomChoose, triggerShuzhiChoose, triggerXianfuChooseAll, triggerHongyanChoose } from '../../engine/game-actions/setup'
 import { initCangzhuoRecords } from '../../engine/game-actions/wangyun-zu-skills'
 import { initXujingShangyu } from '../../engine/game-actions/xujing-sp-skills'
@@ -211,6 +212,7 @@ export function setupPairPlay(state: GameState): void {
         const faction = PAIR_SEAT_FACTIONS[i]
         const playerId = state.factionPlayerIds[faction]
         const general = createGeneralInstance(def, playerId, faction, SeatRole.FLANK_A)
+        applyLordSkillModeRule(general, GameMode.HUANLE_SHUANG)
         const oddity = pick.oddityPicked?.[i]
         if (oddity) {
             general.acquiredSkills.push(oddity)

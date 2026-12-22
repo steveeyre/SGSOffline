@@ -133,15 +133,15 @@ export function respondLisuKuizhuTarget(
         context: {
             skillId: 'lisu_kuizhu_discard',
             skillName: '馈珠',
-            description: `观看【${getGeneralName(targetGeneral)}】的手牌：弃置任意张手牌，然后获得等量张其手牌`,
+            description: `观看【${getGeneralName(targetGeneral)}】的手牌：弃置若干张手牌（至少 1 张；放弃则不弃），然后获得等量张其手牌`,
             mode: 'discard',
             count: maxDiscard,
-            minCount: 0,
+            minCount: 1,
             candidateCardIds: target.hand.map(c => c.id),
             lisu_kuizhu_kuizhuOwnerIndex: state.generals.indexOf(targetGeneral),
         },
     })
-    addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】令【${getGeneralName(target)}】弃置任意张手牌并获得其等量张手牌`)
+    addLog(state, `【${getGeneralName(targetGeneral)}】【馈珠】令【${getGeneralName(target)}】弃置若干张手牌并获得其等量张手牌`)
     return
 }
 

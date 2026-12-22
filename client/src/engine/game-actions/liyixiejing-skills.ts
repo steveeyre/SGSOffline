@@ -5,7 +5,7 @@
  *   阳：黑色基本牌不再按原牌面使用，改为当作【决斗】使用；使用时获得目标区域里的一张牌
  *       （代选第一张手牌，没有手牌则取第一张装备）。
  *   阴：红色基本牌改为当作【杀】使用（useVirtualSlash，noLimit）；打出侧由
- *       `registerSlashConversion` 登记，响应【决斗】/【南蛮】/【借刀】时同样认作【杀】。
+ *       `registerSlashConversion` 登记，响应【决斗】/【南蛮】/【借刀杀人】时同样认作【杀】。
  *   每次接管用牌后切换形态。
  */
 import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'

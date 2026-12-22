@@ -8,7 +8,7 @@
  * 三个数值都是「改为」而不是加值，所以不走 drawPhaseBonus / extraSlashCount /
  * handLimitDelta 这些加值路径：直接由 drawForTurn、slashQuotaThisTurn、getHandLimit
  * 读 huaibingCount 覆盖，并在该角色回合结束时清除（clearHuaibing）。
- * 这样才符合「改为」——被改写的角色哪怕有雅俊、连弩，也按红色牌数量结算。
+ * 这样才符合「改为」——被改写的角色哪怕有雅俊、诸葛连弩，也按红色牌数量结算。
  *
  * 依赖方向：只用状态位与询问，不 import index.ts（准备阶段续接由 index.ts 注入）。
  */

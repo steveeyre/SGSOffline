@@ -396,7 +396,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ZHUZHI_SP_FENGZHI_DISCARD, (
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
-// 乱斗池第 45 批：仓慈（抑挫 / 清约）、董和（抑盈 / 抚恤）
+// 仓慈（抑挫 / 清约）、董和（抑盈 / 抚恤）
 // ═════════════════════════════════════════════════════════════
 
 const CANGCI_YICUO = 'cangci_yicuo'

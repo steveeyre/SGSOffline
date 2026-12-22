@@ -196,7 +196,7 @@ const DISPLAY_NAMES: Record<string, string> = {
     闪: 'dodge', 桃: 'peach', 酒: 'wine',
     无中生有: 'draw_two', 过河拆桥: 'dismantle', 顺手牵羊: 'steal', 决斗: 'duel',
     南蛮入侵: 'barbarians', 万箭齐发: 'arrows', 桃园结义: 'peach_garden', 五谷丰登: 'harvest',
-    无懈可击: 'negate', 借刀: 'borrow_sword', 乐不思蜀: 'overindulgence',
+    无懈可击: 'negate', 借刀杀人: 'borrow_sword', 乐不思蜀: 'overindulgence',
     兵粮寸断: 'supply_shortage', 火攻: 'fire_attack', 铁索连环: 'iron_chain', 闪电: 'lightning',
     水淹七军: 'shuiyan',
     // 爬塔扩展锦囊：素材库没有逐帧，落到「牌名横额 + 落点冲击波」；反查先补上，
@@ -266,7 +266,7 @@ export function preloadCommonClips(): void {
     framesOf(REVIVE_CLIP)
     framesOf(EQUIP_LAND)
     framesOf(NULLIFY_CLIP)
-    // 最常用的两个武器（连弩、青龙刀）先解码，其余第一次用到时再加载
+    // 最常用的两个武器（诸葛连弩、青龙刀）先解码，其余第一次用到时再加载
     for (const id of ['crossbow', 'green_dragon']) {
         const def = WEAPON_CLIPS[id]
         if (def) framesOf(def)

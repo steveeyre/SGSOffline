@@ -22,9 +22,10 @@ export const PROBE_SEAT = 'auto'
 
 /** 探针覆盖到的乱斗池武将（顺序无关，检查按集合比对） */
 export const PROBED_GENERALS: readonly string[] = [
+    'jiping', 'shu_zhangliang', 'wangling', 'wangrong', 'xinxianying', 'zhangfei_sp', 'sunshangxiang_xing', 'zhangren', 'caofang', 'simazhao',
     'baoxin', 'bianyue', 'bulianshi_jie', 'buzhi',
     'caifuren_jie', 'caimao', 'caiwenji_jie', 'caiwenji_sp', 'cangci',
-    'caoang', 'caocao_jie', 'caochong_jie', 'caochong_sp', 'caochun',
+    'caoang', 'caocao_jie', 'caochong_jie', 'caochong_shu', 'caochun',
     'caomao', 'caomao_sp', 'caopi_jie', 'caoren',
     'caoren_mou', 'caoren_sp', 'caorui', 'caoshuang',
     'caoshuang_mou', 'caoxing', 'caoxiu_jie', 'caoying',
@@ -138,7 +139,7 @@ export const PROBED_GENERALS: readonly string[] = [
 ]
 
 /** 池内主动技（type === active）总数：给老武将加一个主动技就会变，逼着重跑探针 */
-export const POOL_ACTIVE_SKILLS = 255
+export const POOL_ACTIVE_SKILLS = 270
 
 /**
  * 探针实测报出的「主动技零触发」技能 id（原样记录，分诊表不得多也不得少）。

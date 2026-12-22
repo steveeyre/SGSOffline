@@ -265,7 +265,7 @@ export let keepCtx: KeepContext | null = null
 /** 出牌入口最近一次建上下文用的状态签名，避免同一阶段被重入时反复重建 */
 let playCtxKey = ''
 
-/** 敌方一回合最多能出几张杀：连弩、咆哮会突破一张的限制 */
+/** 敌方一回合最多能出几张杀：诸葛连弩、咆哮会突破一张的限制 */
 export function enemySlashAttempts(g: GeneralView, meta: DeckMeta = DECK_META_TONGSHUAI161): number {
     const base = expectedSlashes(g.hand.length, meta)
     if (knowsSkill(g, 'zhangfei_paoxiao')) return Math.max(base, 2)
@@ -420,7 +420,7 @@ export function surplusCardIds(hand: Card[]): string[] {
 
 /** 可安全弃置的“废牌”（价值低，不影响桃/闪/杀等核心；传入武将时按其花色偏好排序） */
 export function junkCardIds(hand: Card[], max: number, g?: GeneralView, line?: number): string[] {
-    // 「废牌」线默认 60，但实测底价最低就是闪电 56 / 借刀 58：60 以下几乎无牌。
+    // 「废牌」线默认 60，但实测底价最低就是闪电 56 / 借刀杀人 58：60 以下几乎无牌。
     // `experiments.junk_line_70` 把它抬到 70（把铁索 64 这类「能重铸但换不来收益」的牌算作废牌），
     // 由 KeepContext 带下来，方便用竞技场做 A/B。
     const score = (c: Card) => keepValue(c, g) + suitAffinity(g, c)
@@ -622,7 +622,7 @@ export const SKILL_SCORE: Record<string, number> = {
     zhangyu_xiangchen: 18,
     // 竭逐（朱绩）：弃到唯一手牌数后视为使用一张多目标【杀】，全命中再摸回来
     zhuji_jiezhu: 14,
-    // 乱斗池缺口补齐（2026-12-05）：此前这些技能与界/竞形态都落到默认 6 分，选将时与「没有技能的武将」同权。
+    // 乱斗池缺口补齐：此前这些技能与界/竞形态都落到默认 6 分，选将时与「没有技能的武将」同权。
     // 档位沿用本表口径：8 = 弱 / 10–12 = 中 / 14–16 = 强 / 18–24 = 顶；分组后单行 3–4 个。
     // 8：一牌换一牌或净亏（翻面换基本牌、弃两张以上换一张随机牌、随机换牌、换位失血）
     liujinliupei_jiusi: 8, peixiu_juezhi: 8, caimao_zuolian: 8, jiangwan_jing_jincui: 8,
@@ -654,7 +654,7 @@ export const SKILL_SCORE: Record<string, number> = {
     zhangfei_tishen: 14, taishici_tianyi: 14, jiangwei_mou_ranji: 14, duyu_sanchen: 14,
     wenyang_zhuifeng: 14, liuchen_zhanjue: 14, zhurong_changbiao: 14, menghuo_sp_manwang: 14,
     daqiao_mou_guose: 14, zhanghe_xing_zhilue: 14, caomao_juetao: 14, caoren_mou_jushou: 14,
-    // 第三十批（乱斗池新增六将）：按本表口径给分，锁定技也要给（不报价但始终生效）
+    // 乱斗池新增六将：按本表口径给分，锁定技也要给（不报价但始终生效）
     tianfeng_guijie: 10, yujin_sp_tansheng: 10, liuqi_sp_tunjiang: 10,
     tianfeng_gangjian: 12, caozhen_zhendi: 12, liuqi_sp_wenji: 12, wuyi_benxi: 12,
     weiyan_shi_yinzhan: 14, caozhen_mingfa: 14,
@@ -669,7 +669,7 @@ export const SKILL_SCORE: Record<string, number> = {
     liuyao_yepo: 14, liuyao_xiaju: 12,
     // 阮籍：同醉翻面蹭他人仅指定自己的牌；咏怀把本回合唯一成为目标的牌改写成牌名字数和为5的虚拟牌
     ruanji_tongzui: 12, ruanji_yonghuai: 14,
-    // 第三十五批：宗族与新将
+    // 宗族与新将
     wangmingshan_zu_dianque: 12, wangmingshan_zu_shengmo: 12, wangmingshan_zu_zhongliu: 12,
     wangchang_zu_kaiji: 12, wangchang_zu_zhongliu: 12,
     yangci_zu_qieyi: 12, yangci_zu_jiandzhi: 12, yangci_zu_quhuo: 12,
@@ -699,7 +699,7 @@ export const SKILL_SCORE: Record<string, number> = {
     yanghuiyu_quanfeng: 16,
     // 18：顶档（一次性获得两名武将的技能并回满）
     liyan_fuhan: 18,
-    // 锁定技补齐（2026-12-05）：锁定技不报价，但始终生效，仍要按强度给分；6 分只留给纯负面或纯信息类。
+    // 锁定技补齐：锁定技不报价，但始终生效，仍要按强度给分；6 分只留给纯负面或纯信息类。
     // 6：纯负面或只改摸牌位置（中流、寸目、止息、崩坏、嗜血式负面）
     pengyang_cunmu: 6, wangchen_zu_zhongliu: 6, wangyun_zu_zhongliu: 6, cenhun_lianhuo: 6,
     caoying_fujian: 6, zhanghua_bihun: 6, sunluyu_zhixi: 6, xuyou_cunmu: 6,
@@ -728,7 +728,7 @@ export const SKILL_SCORE: Record<string, number> = {
     xiangchong_weilv: 10, xiangchong_tongshang: 8,
     zhongyao_sp_huomo: 12, zhongyao_sp_zuoding: 12, zhongyao_sp_huihao: 6,
     lusu_sp_zhenji: 12, lusu_sp_mengmo: 10,
-    simayi_sp_xumou: 6, simayi_sp_fuxiao: 14, simayi_sp_xuying: 10,
+    simayi_sp_fuxiao: 14, simayi_sp_xuying: 10,
     wangbi_zhini: 12, wangbi_yingying: 8,
     feishi_zanhe: 9, feishi_anzuo: 12,
     xumu_xiaohuang: 8, xumu_shegeng: 8, xumu_yanjiao: 10, tiaoxin: 8,
@@ -752,7 +752,7 @@ export const SKILL_SCORE: Record<string, number> = {
     luxun_mou_zhubei: 16,
     // 18：顶档（无双、潜龙多技能解锁）
     caomao_sp_qianlong: 18, lvbu_mou_wushuang: 18,
-    // 被动技补齐（2026-12-05）：被动技不报价，但触发次数决定强度；按「触发频率 × 单次收益」分档。
+    // 被动技补齐：被动技不报价，但触发次数决定强度；按「触发频率 × 单次收益」分档。
     // 6：几乎不影响战力（开局改写一次限定技、同族手牌上限+1）
     caocao_jie_shuzhi: 6, wuban_zu_muyin: 6,
     // 8：小收益且触发窄（条件摸一、防伤给补牌、换牌型）
@@ -823,14 +823,14 @@ export const SKILL_SCORE: Record<string, number> = {
     dingfeng_xing_dangchen: 12, dingfeng_xing_jianyu: 10,
     zhugejin_xing_zunjian: 14, zhugejin_xing_hongya: 10,
     zhaoyun_shi_wuyi: 16, zhaoyun_shi_zhenyi: 12,
-    // 2026-12-06 技能实现：神吕布 / 郝昭·整备
+    // 神吕布 / 郝昭·整备
     shenlvbu_kuangbao: 16, lvbu_shen_wumou: 12, lvbu_shen_wuqian: 14, lvbu_shen_shenfen: 16,
     haozhao_zhengbei: 12,
-    // 2026-12-07 技能实现：孟获 / 族钟琰 / 张芝
+    // 孟获 / 族钟琰 / 张芝
     menghuo_manwang: 16, menghuo_panqin: 14,
     zhongyan_zu_guangu: 16, zhongyan_zu_xiaoyong: 10, zhongyan_zu_baozu: 20,
     zhangzhi_bixin: 16, zhangzhi_ximuo: 12, zhangzhi_feibai: 14,
-    // 2026-12-10 乱斗池第十九批：闪将（黄忠 / 刘备 / 司马懿 / 张角 / 陆抗 / 马超 / 张辽）
+    // 闪将（黄忠 / 刘备 / 司马懿 / 张角 / 陆抗 / 马超 / 张辽）
     // 摧锋：限定技换一张无距离次数限制的唯一目标伤害牌（决斗 / 杀 / 火攻），是一次硬解
     huangzhong_shan_cuifeng: 18,
     // 登难：限定技换一张非伤害锦囊（无中 / 拆 / 顺 / 桃园 / 五谷），收益随局势但都是真牌差
@@ -859,7 +859,7 @@ export const SKILL_SCORE: Record<string, number> = {
     lukang_shan_kuangjian: 14,
     // 飏驹：摸牌阶段多摸「与全场最远距离」张，本回合每用一张牌距离 -1（越打越近）
     machao_shan_yangju: 14,
-    // 2026-12-10 闪将续批：邓艾 / 王濬 / 诸葛诞 / 甄姬 / 郭照（并行批次补登记，口径同上）
+    // 闪将续批：邓艾 / 王濬 / 诸葛诞 / 甄姬 / 郭照
     // 辟奇：出牌阶段限两次，视为对两人各用一次【顺手牵羊】，结算完再视为对其及协防者使用【杀】
     dengai_shan_piqi: 16,
     // 骤临：锁定技，若本回合开始时不在受伤者的攻击范围内，【杀】伤害 +1（位置越好越疼）
@@ -892,14 +892,14 @@ export const SKILL_SCORE: Record<string, number> = {
     yangfeng_mou_xieshi: 18,
     // 歧抉：限定技，救人回两血摸两张，并把逐波改成「受到」或自身无代价版
     yangfeng_mou_qijue: 20,
-    // 2026-12-12 乱斗池第二十批：SP罗宪 / 刘辩
+    // SP罗宪 / 刘辩
     // 果毅：回合结束时按本回合失去过的牌类型数依次卜算3 / 摸2 / 伤害1，最多三项全给，是复合收益
     luoxian_sp_guoyi: 16,
     // 辖命：出牌阶段开始与结束各一次「给队友一张」，配合虚尊的用牌摸两张做手牌流转
     liubian_xiaming: 12,
     // 虚尊：出牌阶段每用一张牌就摸两张，超过上限两倍才结束出牌阶段，是极强的续牌引擎
     liubian_xuzun: 20,
-    // 2026-12-13 乱斗池第二十一批：界于禁 / 界孙亮 / 司马朗 / 孙峻 / SP夏侯渊 / 花鬘 / 谋公孙瓒
+    // 界于禁 / 界孙亮 / 司马朗 / 孙峻 / SP夏侯渊 / 花鬘 / 谋公孙瓒
     // 镇军：准备阶段按「手牌数 - 体力值」拆牌，再选自己弃等量或让其结束阶段摸等量，净拆 1~3 张
     yujin_jie_zhenjun: 16,
     // 毅重：低体力角色对自己用黑【杀】直接无效，反过来自己不响应条件时对方【闪】也无效
@@ -926,16 +926,16 @@ export const SKILL_SCORE: Record<string, number> = {
     gongsunzan_mou_jiaodi: 18,
     // 保京：出牌阶段限一次，调一名其他角色攻击范围 ±1 直到自己下个出牌阶段
     gongsunzan_mou_baojing: 8,
-    // 2026-12-14 乱斗池第二十二批：SP曹冲 / SP关平
+    // SP曹冲 / SP关平
     // 称象：受到伤害后按伤害点数摸牌，卖血将的续航来源
-    caochong_sp_chengxiang: 14,
+    caochong_shu_chengxiang: 14,
     // 仁心：替其他角色挡伤害（弃一张牌），是团队保护
-    caochong_sp_renxin: 16,
+    caochong_shu_renxin: 16,
     // 义继：红牌当【杀】使用或打出，无距离限制的菜刀转化
     guanping_sp_yiji: 12,
     // 龙吟：弃一张牌令此【杀】不计入次数，红【杀】/同色弃牌还有回合结束的补牌
     guanping_sp_longyin: 12,
-    // 刘表（乱斗池同批补录）：自守获得牌堆里同花色点数的全部牌，代价是本回合不能对其他角色用牌
+    // 刘表：自守获得牌堆里同花色点数的全部牌，代价是本回合不能对其他角色用牌
     liubiao_zishou: 14,
     // 宗室：防止本回合自己造成的伤害，换判定/弃牌阶段改重铸——收益低，主要是防御姿态
     liubiao_zongshi: 6,
@@ -947,7 +947,16 @@ export const SKILL_SCORE: Record<string, number> = {
     donghe_yiying: 16,
     // 抚恤（董和）：回合结束未额外获牌则双方各摸二，并可再交一张
     donghe_fuxu: 12,
-    // 并行批次补登记（守「乱斗池技能全部登记」）
+    // 吉平 / 数张梁 / 王荣 / 王凌 / 辛宪英
+    jiping_dandu: 10, jiping_zhishi: 12,
+    shu_zhangliang_jijun: 14,
+    wangrong_jizhan: 14, wangrong_fengzi: 14, wangrong_fusong: 6,
+    wangling_mibei: 12,
+    xinxianying_caijian: 12, xinxianying_jieji: 12,
+    zhangfei_sp_baohe: 12, zhangfei_sp_xushi: 8, sunshangxiang_xing_guiji: 10, sunshangxiang_xing_jiaohao: 8,
+    zhangren_chuanxin: 10, caofang_zhaotu: 12, caofang_jingju: 8, caofang_weizhui: 6,
+    simazhao_qiantun: 12, simazhao_xiezheng: 10, simazhao_zhaoxiong: 14, simazhao_weisi: 10, simazhao_dangyi: 10,
+    // 乱斗池补登记（守「乱斗池技能全部登记」）
     liuqi_wenji: 12, liuqi_tunjiang: 12,
     xushi_wengua: 12, xushi_fuzhu: 14,
     zhangbu_chengxiong: 12, zhangbu_wangzhuan: 12,
@@ -979,6 +988,33 @@ export const SKILL_SCORE: Record<string, number> = {
     guanning_dunshi: 12,
     panghong_pingzhi: 12, panghong_gangjian: 12,
     xiahoujie_liedan: 12, xiahoujie_zhuangdan: 12,
+    // 乱斗池补登记（守「乱斗池技能全部登记」）
+    caocao_jie_hujia: 8, sunce_jie_zhiba: 8, caorui_xingshuai: 12, liushan_jie_ruoyu: 12,
+    yuanshu_mou_jinming: 12, yuanshu_mou_xiaoshi: 14, yuanshu_mou_weidi: 8,
+    pangdegong_heqia: 12, pangdegong_yinyi: 12,
+    caomao_sp_zhushi: 8, caomao_zhushi: 8,
+    laiyinger_xiaowu: 12, laiyinger_huaping: 12, laiyinger_shawu: 10,
+    zhugeguo_qirang: 12, zhugeguo_yuhua: 12,
+    sunquan_sp_renneng: 8, sunquan_jing_renneng: 8, liuyan_tongjue: 10,
+    yanrou_choutao: 14, yanrou_xiangxu: 12,
+    jiangwei_sp_youfu: 12, jiangwei_sp_anji: 10,
+    wufu_zhonge: 14, wufu_juekai: 12,
+    zhangmancheng_luecheng: 12, zhangmancheng_zhongji: 12,
+    huzun_zhantao: 12, huzun_anjing: 12,
+    wenchou_xing_lianzhan: 14, wenchou_xing_weiming: 12,
+    zhangren_funi: 12, zhangjiao_jie_huangtian: 8,
+    hejin_zhaobing: 12, hejin_zhuhuan: 12, hejin_yanhuo: 12,
+    zerong_cansi: 14, zerong_fozong: 12,
+    yuanshao_jie_luanji: 14, yuanshao_jie_xueyi: 10, liuchen_qinwang: 10,
+    yanfuren_sp_channi: 12, yanfuren_sp_nifu: 10,
+    yanliang_xing_xiaojue: 12, yanliang_xing_cuxia: 12,
+    caopi_jie_jucai: 8, sunxiu_jie_zhaofu: 8,
+    heyan_yaichai: 12, heyan_qingtan: 12,
+    weifeng_huozhong: 12, weifeng_zhuguo: 10,
+    diaochan_shen_feihuo: 12, diaochan_shen_shenmei: 12, diaochan_shen_mimeng: 10,
+    huangchengyan_jiezhen: 12, huangchengyan_zecai: 10, huangchengyan_yinshi: 12,
+    zhupeilan_cilv: 12, zhupeilan_tongdao: 12,
+    dongzhuo_baonue: 8,
 }
 
 /** 未登记技能的中性分：选将时不能让它与「有差异评分的技能」同权 */
@@ -1029,7 +1065,7 @@ export const COMMANDER_FIT: Record<string, number> = {
     sunjian_jie: 8, zhoufei_jie: 6, bulianshi_jie: 6, caoren_mou: 6, zhangzhaozhanghong_jie: 6,
     zhugeliang_jie: 8, sunce_jie: 2, xiahouyuan_jie: 0, guanyinping: 2, taishici_jie: 4,
     gaoshun_jie: 2, dongzhuo: -4, pangtong: 6, liushan_jie: 10, zhoufang: 4,
-    // 乱斗池主帅候选补齐（2026-12-05）：定位含 support / tank 但此前没有先验的武将。
+    // 乱斗池主帅候选补齐：定位含 support / tank 但此前没有先验的武将。
     // 口径同表头：支援核心 12–18、一般辅助 8–12、坦克 4–10、输出/坦克混合 2–6。
     guojia_mou: 18, lusu_mou: 14, guyong_jie: 12, fazheng_jie: 12, liwan: 12,
     zhangsong_jie: 12, caorui: 12, chendeng: 12, xunyu_zu: 12, sundeng_jie: 12,
@@ -1048,9 +1084,9 @@ export const COMMANDER_FIT: Record<string, number> = {
     zumao: 4, zhoucang_jie: 4, zhuhuan: 4, wangai: 4, xiahoudun_mou: 4,
     huaxiong_jie: 2, zhaoyun_jie: 2, menghuo_jie: 2,
     zhugeliang_sp: 6, zuoci_jie: 2, zhugejin_xing: 8,
-    // 2026-12-07 技能实现：谋黄权 / 族荀莳都是辅助定位
+    // 谋黄权 / 族荀莳都是辅助定位
     huangquan_mou: 8, xunshi_zu: 10,
-    // 2026-12-07 技能实现：族荀淑 / 昌豨 / 刘兰芝都是辅助定位
+    // 族荀淑 / 昌豨 / 刘兰芝都是辅助定位
     xunshu_zu: 12, changxi: 10, liulanzhi: 10,
     menghuo: 6, zhongyan_zu: 8, zhangzhi: 10,
     // 向宠是辅助定位（废栏换装备+共享装备）
@@ -1741,6 +1777,8 @@ const OPTION_LABELS: Record<string, string> = {
     barbarians: '使用【南蛮入侵】',
     peach_garden: '使用【桃园结义】',
     harvest: '使用【五谷丰登】',
+    diaohu_lishan: '使用【调虎离山】',
+    yiyi_dailao: '使用【以逸待劳】',
     iron_chain: '使用【铁索连环】',
     iron_chain_recast: '重铸【铁索连环】',
     equip_weapon: '装备武器',
@@ -1809,6 +1847,10 @@ export function optionKeyOfCard(
             return 'peach_garden'
         case TrickCardName.HARVEST:
             return 'harvest'
+        case TrickCardName.DIAOHU_LISHAN:
+            return 'diaohu_lishan'
+        case TrickCardName.YIYI_DAILAO:
+            return 'yiyi_dailao'
         case TrickCardName.IRON_CHAIN:
             return 'iron_chain'
         case TrickCardName.NEGATE:

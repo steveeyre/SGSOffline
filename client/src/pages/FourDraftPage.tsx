@@ -3,6 +3,7 @@ import { Faction, type FourDraftState, type GeneralDefinition } from 'sgsoffline
 import { useGameStore } from '../store/gameStore'
 import { emit } from '../actions'
 import { getGeneralById } from '../engine/generals'
+import { generalHasLordSkill } from '../engine/lord-skill-rules'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from '../components/Tooltip'
 import { KingdomSeal } from '../components/KingdomSeal'
@@ -198,10 +199,11 @@ export default function FourDraftPage() {
                                 : !isDeployed
                     )
                     const selected = selectedId === g.id
+                    const hasLordSkill = generalHasLordSkill(g)
                     return (
                         <div
                             key={g.id}
-                            className={`landlord-pick-card four-draft-card ${isBanned ? 'picked banned' : ''} ${isPickedByOwn ? 'picked' : ''} ${isPickedByOther ? 'picked-other' : ''} ${isDeployed ? 'picked' : ''} ${selected ? 'pending' : ''} ${selectable ? 'selectable' : ''} ${!selectable && !isBanned && !pickRecord ? 'disabled' : ''}`}
+                            className={`landlord-pick-card four-draft-card ${hasLordSkill ? 'has-lord-skill' : ''} ${isBanned ? 'picked banned' : ''} ${isPickedByOwn ? 'picked' : ''} ${isPickedByOther ? 'picked-other' : ''} ${isDeployed ? 'picked' : ''} ${selected ? 'pending' : ''} ${selectable ? 'selectable' : ''} ${!selectable && !isBanned && !pickRecord ? 'disabled' : ''}`}
                             style={{ animationDelay: `${Math.min(i, 12) * 0.02}s` }}
                             onClick={() => { if (selectable) clickCard(g.id) }}
                             onMouseEnter={(e) => onEnter(e, generalTooltipContent(g))}
@@ -216,6 +218,7 @@ export default function FourDraftPage() {
                                     : <span className="lpc-avatar">{g.name[0]}</span>}
                                 <span className="lpc-name">{g.name}</span>
                                 <span className="lpc-hp">{'♥'.repeat(Math.max(1, g.maxHp))}</span>
+                                {hasLordSkill && <div className="four-draft-badge lord-skill" title="该武将带有主公技，仅主公位可发动">主公技</div>}
                                 {isBanned && <div className="four-draft-badge ban">已禁</div>}
                                 {pickRecord && !isBanned && (
                                     <div className={`four-draft-badge ${pickRecord.faction === Faction.WARM ? 'warm' : 'cool'}`}>

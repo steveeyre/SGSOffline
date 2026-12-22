@@ -505,8 +505,8 @@ export function skillBlockedReason(
     // 主帅技：边锋位拿不到（激将这类要求「令你的边锋……」的技能只能由主帅发动）
     const needCommander = def?.skills.find((s) => skillMatches(general.generalId, s.id, skillId))?.commanderOnly
         ?? (def?.grantedSkills ?? []).find((s) => skillMatches(general.generalId, s.id, skillId))?.commanderOnly
-    if (needCommander && general.seatRole !== SeatRole.COMMANDER) {
-        return '主帅技：需主帅位'
+    if (needCommander && general.seatRole !== SeatRole.COMMANDER && general.seatRole !== SeatRole.FOUR_LORD) {
+        return '主公技：需主公位'
     }
 
     const base = skillBaseId(skillId)

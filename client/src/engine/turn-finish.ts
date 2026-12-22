@@ -238,7 +238,7 @@ export function finishTurnTail(state: GameState): void {
         // 将驰（界曹彰）/ 陷阵（界高顺）：「本回合【杀】不计入手牌上限」只在本回合有效。
         // 回合开始才清会让它在其他角色的回合里继续生效（穆荫会拿它比较全场手牌上限）
         general.slashNotInHandLimit = false
-        // 畜鸣（成济）：本回合由实体牌造成的伤害，另一方须于回合结束时当【借刀】/【拆桥】使用
+        // 畜鸣（成济）：本回合由实体牌造成的伤害，另一方须于回合结束时当【借刀杀人】/【拆桥】使用
         triggerChumingTurnEnd(state)
         // 谦逊（界陆逊）：当前回合结束时，取回因谦逊置于武将牌上的手牌
         for (const g of state.generals) {

@@ -48,8 +48,8 @@ const setup = (seed: number) => {
         && (ask.context as any)?.skillId === 'weiyan_shi_zhuangshi_discard', queue(s))
     handleRespond(s, wy.playerId, { action: 'execute' } as any)
     const pick = s.pendingResponseQueue[0]
-    check('壮誓：进自选牌（1 张起、不封顶）', pick?.type === ResponseType.SKILL_PICK_CARD
-        && (pick.context as any)?.minCount === 1 && (pick.context as any)?.exactCount === false, queue(s))
+    check('壮誓：进自选牌（0张起、不封顶）', pick?.type === ResponseType.SKILL_PICK_CARD
+        && (pick.context as any)?.minCount === 0 && (pick.context as any)?.exactCount === false, queue(s))
     handleRespond(s, wy.playerId, { cardIds: ['zs-a', 'zs-b'] } as any)
     check('壮誓：弃牌进弃牌堆', s.discard.length === discardBefore + 2, s.discard.length - discardBefore)
     check('壮誓：得到 2 张「无距离且不可被响应」额度', wy.zhuangshiNoRange === 2, wy.zhuangshiNoRange)
@@ -74,6 +74,24 @@ const setup = (seed: number) => {
     check('壮誓：全放弃后无任何额度',
         !wy.zhuangshiNoRange && !wy.zhuangshiNoLimit, `${wy.zhuangshiNoRange}/${wy.zhuangshiNoLimit}`)
     check('壮誓：全放弃不扣体力与手牌', wy.hp === hp && wy.hand.length === 2, `${wy.hp}/${wy.hand.length}`)
+}
+
+// ── ③b：壮誓①「弃置任意张手牌」= 至少 0 张，选 0 张合法 ─────
+{
+    const { s, wy } = setup(9606)
+    wy.hand = [slash('zs-z1'), slash('zs-z2')]
+    const hp = wy.hp
+    maybeWeiyanZhuangshi(s, wy)
+    handleRespond(s, wy.playerId, { action: 'execute' } as any)
+    const zero = handleRespond(s, wy.playerId, { cardIds: [] } as any)
+    check('壮誓：任意张≥0，选 0 张弃牌合法', zero === undefined, JSON.stringify(zero))
+    check('壮誓：选 0 张不弃牌、额度为 0', wy.hand.length === 2 && !wy.zhuangshiNoRange,
+        `${wy.hand.length}/${wy.zhuangshiNoRange}`)
+    check('壮誓：选 0 张后仍进入第二步询问',
+        (s.pendingResponseQueue[0]?.context as any)?.skillId === 'weiyan_shi_zhuangshi_hp', queue(s))
+    handleRespond(s, wy.playerId, { action: 'lose0' } as any)
+    check('壮誓：选 0 张并放弃②后体力与额度不变', wy.hp === hp && !wy.zhuangshiNoLimit,
+        `${wy.hp}/${wy.zhuangshiNoLimit}`)
 }
 
 // ── ④：额度生效 —— 超距【杀】能打、不可被响应、额度递减 ─────

@@ -1,20 +1,13 @@
 /**
- * 牌表花色点数分布检查（第二十三批新增，配合刘表【自守】的数据前置）。
+ * 牌表花色点数分布检查（统一竞技牌堆：160 / 172）。
  *
- * 【自守】按「花色 + 点数」整组拿牌：牌堆里同花色点数的份数直接决定一次拿几张，
- * 所以牌表必须保证——每种花色 13 个点数都在（不能有一个点数一张都没有），
- * 各花色张数大体相等，且同花色点数的份数不能堆到离谱（否则一次自守等于摸半副牌）。
- *
- * 口径（163 / 167 / 160 / 156 / 108 都跑）：
- *   ① 每个花色的 13 个点数都必须有牌（缺号 = 0）；
- *   ② 四个花色的张数差不超过 2；
- *   ③ 同花色点数最多 4 份（163：♠2/♠5/♠10/♦5/♣A/♥K/♦A 七组各 4 张）；167 在 ♠2 有 5 份
- *      （定澜夜明珠 + 藤甲 + 基础 3 张），单列豁免；
- *   ④ 统率 156（163 去掉 5 张宝物与 2 张毒）必须每组合正好 3 张——52 组 × 3 = 156，
- *      【自守】整组拿牌的口径就靠这一条，任何一张牌挪花色点数都会先在这里报出来；
- *   ⑤ 标准+军争 160 必须只有四组是 4 张（♠A / ♥Q / ♦Q / ♠2，正好是军争独有的四张落点）。
+ * 口径：
+ *  - 160 张（关闭「牌堆优化」）：四个花色各 40 张；48 组花色点数各 3 张，
+ *    仅 ♣2 / ♠2 / ♥Q / ♦Q 四组各 4 张（共 48×3 + 4×4 = 160）；
+ *  - 172 张（打开开关）：四个花色各 43 张；在 160 的基础上，5 宝物 + 5 毒 + 2 EX 锦囊
+ *    落在 12 个不同组合上，共 16 组各 4 张、36 组各 3 张（16×4 + 36×3 = 172）。
  */
-import { createDeck, createDeck165 } from '../../src/engine/cards'
+import { createDeck } from '../../src/engine/cards'
 import { check, finishChecks } from '../harness'
 
 const SUIT_NAME: Record<string, string> = { spade: '♠', heart: '♥', club: '♣', diamond: '♦' }
@@ -36,74 +29,36 @@ function distOf(deck: ReturnType<typeof createDeck>): Dist {
     return { total: deck.length, suitTotal, pair }
 }
 
-function assertUniform(label: string, deck: ReturnType<typeof createDeck>, maxCopies: number, maxSpread = 2) {
+function assertExactPattern(label: string, deck: ReturnType<typeof createDeck>, wantTotal: number, wantSuit: number, extraPairs: string[]) {
     const d = distOf(deck)
     const suits = Object.keys(d.suitTotal)
-    const counts = suits.map((s) => d.suitTotal[s])
-    const spread = Math.max(...counts) - Math.min(...counts)
-    check(`${label}：四个花色张数差不超过 ${maxSpread}`,
-        spread <= maxSpread,
-        suits.map((s) => `${s}${d.suitTotal[s]}`).join(' ') + ` ｜ 差 ${spread}`)
+    check(`${label}：四个花色各 ${wantSuit} 张`,
+        deck.length === wantTotal && suits.every((s) => d.suitTotal[s] === wantSuit),
+        `${deck.length} 张 ｜ ` + suits.map((s) => `${s}${d.suitTotal[s]}`).join(' '))
     const missing: string[] = []
     for (const s of suits) {
         for (let v = 1; v <= 13; v++) {
             if ((d.pair[`${s}${v}`] ?? 0) === 0) missing.push(`${s}${v}`)
         }
     }
-    check(`${label}：每种花色 13 个点数都有牌`,
-        missing.length === 0,
-        missing.length === 0 ? '无缺号' : `缺 ${missing.join(' ')}`)
-    const heavy = Object.entries(d.pair)
-        .filter(([, n]) => n > maxCopies)
-        .sort((a, b) => b[1] - a[1])
-    check(`${label}：同花色点数份数不超过 ${maxCopies}`,
-        heavy.length === 0,
-        heavy.length === 0
-            ? `最多的几组：${Object.entries(d.pair).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => `${k}×${n}`).join(' ')}`
-            : heavy.map(([k, n]) => `${k}×${n}`).join(' '))
+    check(`${label}：每种花色 13 个点数都有牌`, missing.length === 0, `缺 ${missing.join(' ')}`)
+    const off = Object.entries(d.pair).filter(([k, n]) => n !== (extraPairs.includes(k) ? 4 : 3))
+    check(`${label}：只有 ${extraPairs.length} 组为 4 张、其余 52-${extraPairs.length} 组为 3 张`,
+        Object.keys(d.pair).length === 52 && off.length === 0,
+        off.length === 0 ? '分布正确' : off.map(([k, n]) => `${k}×${n}`).join(' '))
+    const heavy = Object.entries(d.pair).filter(([, n]) => n > 4)
+    check(`${label}：同花色点数最多 4 份`, heavy.length === 0, heavy.map(([k, n]) => `${k}×${n}`).join(' '))
 }
 
-assertUniform('统率 163', createDeck('tongshuai161'), 4)
-// 167 = 163 + 军争四张：♠2（闪电♠A、藤甲♠2）♥1（闪电♥Q）♦1（无懈♦Q）；
-// 加上统率里 ♠ 本就多背了 2 张毒，四个花色实为 ♠44 ♥41 ♣40 ♦42（差 4，不是 2）
-assertUniform('军争 167', createDeck165(), 5, 4)
-assertUniform('标准 108', createDeck('standard108'), 3)
+// 160：关闭「牌堆优化」
+assertExactPattern('统一 160', createDeck('tongshuai161', false), 160, 40, ['♣2', '♠2', '♥12', '♦12'])
 
-/** 163 的偏差必须正好是 5 张宝物 + 2 张毒的七个落点：七组各 4 张，其余全是 3 张 */
-{
-    const d = distOf(createDeck('tongshuai161'))
-    // 键用「花色 + 原始点数」（1 / 13 即 A / K）
-    const EXTRA_PAIRS = ['♦5', '♣1', '♠2', '♥13', '♦1', '♠5', '♠10']
-    const off = Object.entries(d.pair).filter(([k, n]) => n !== 3)
-    const okOff = off.length === EXTRA_PAIRS.length
-        && off.every(([k, n]) => n === 4 && EXTRA_PAIRS.includes(k))
-    check('统率 163：只有宝物与毒的七个落点是 4 张', d.total === 163 && okOff,
-        off.map(([k, n]) => `${k}×${n}`).join(' ') || '无偏差')
-}
-
-/** 每组合固定份数：用来钉住「整齐」这件事，而不只是钉上限 */
-function assertExactCopies(label: string, deck: ReturnType<typeof createDeck>, want: number) {
-    const d = distOf(deck)
-    const off = Object.entries(d.pair).filter(([, n]) => n !== want)
-    check(`${label}：每个花色点数恰好 ${want} 张`,
-        off.length === 0,
-        off.length === 0
-            ? `${d.total} 张 / ${Object.keys(d.pair).length} 组`
-            : off.map(([k, n]) => `${k}×${n}`).join(' '))
-}
-
-assertExactCopies('统率 156（不含宝物与毒）', createDeck('tongshuai161', false), 3)
-
-/** 160 的偏差必须正好是军争独有的四张：多出来的四组各 4 张，其余全是 3 张 */
-{
-    const d = distOf(createDeck165('tongshuai161', false))
-    // 键用「花色 + 原始点数」（1 / 12 即 A / Q）
-    const EXTRA_PAIRS = ['♠1', '♥12', '♦12', '♠2']
-    const off = Object.entries(d.pair).filter(([k, n]) => n !== 3)
-    const okOff = off.length === EXTRA_PAIRS.length
-        && off.every(([k, n]) => n === 4 && EXTRA_PAIRS.includes(k))
-    check('标准+军争 160：只有军争独有落点的四组是 4 张', d.total === 160 && okOff,
-        off.map(([k, n]) => `${k}×${n}`).join(' ') || '无偏差')
-}
+// 172：打开开关 = 160 的四个 4 张格 + 12 个新增落点（宝物 5 / 毒 5 / EX 2）
+assertExactPattern('统一 172', createDeck('tongshuai161', true), 172, 43, [
+    '♣2', '♠2', '♥12', '♦12',
+    '♥2', '♦2', '♦5', '♥13', '♦13',
+    '♥5', '♣5', '♠5', '♣13', '♠13',
+    '♣12', '♠12',
+])
 
 finishChecks('牌表花色点数分布')

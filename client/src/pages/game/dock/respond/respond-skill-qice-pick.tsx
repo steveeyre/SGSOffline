@@ -9,7 +9,7 @@ export function RespondSkillQicePickBlock({ ctx: page }: { ctx: DockCtx }) {
     if (!(dock.myPendingResponse && dock.isViewingResponding && dock.pendingResponse?.type === ResponseType.SKILL_QICE_PICK)) return null
     const qiceCtx = pendingCtx(dock.pendingResponse)
     const skillId = String(qiceCtx.skillId ?? '')
-    // 妙弦②（阮瑀）复用奇策面板；借刀需要两个目标，这版面板只支持单目标，暂不开放
+    // 妙弦②（阮瑀）复用奇策面板；借刀杀人需要两个目标，这版面板只支持单目标，暂不开放
     const isMiaoxian = skillId === 'ruanyu_miaoxian'
     const isDeclare = skillId === 'zhugeliang_sp_bingqu_declare' || /声明/.test(String(qiceCtx.description ?? ''))
     const skillNames: Record<string, string> = {
@@ -24,7 +24,7 @@ export function RespondSkillQicePickBlock({ ctx: page }: { ctx: DockCtx }) {
     const qiceOptions: [string, string][] = [
         ['draw_two', '无中生有'], ['duel', '决斗'], ['dismantle', '过河拆桥'],
         ['steal', '顺手牵羊'], ['barbarians', '南蛮入侵'], ['arrows', '万箭齐发'],
-        ['peach_garden', '桃园结义'], ['harvest', '五谷丰登'], ['borrow_sword', '借刀'],
+        ['peach_garden', '桃园结义'], ['harvest', '五谷丰登'], ['borrow_sword', '借刀杀人'],
         ['fire_attack', '火攻'], ['iron_chain', '铁索连环'],
     ]
     const shown = isMiaoxian ? qiceOptions.filter(([action]) => action !== 'borrow_sword') : qiceOptions

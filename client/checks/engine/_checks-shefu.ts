@@ -159,7 +159,7 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
         shefuNegateOnUse(s, user, redSlash, {} as any) === false)
 }
 
-// ── 设伏覆盖乱武／借刀：回合外「使用【杀】」也要询问，放弃/无效后原流程续接
+// ── 设伏覆盖乱武／借刀杀人：回合外「使用【杀】」也要询问，放弃/无效后原流程续接
 // build 的第一个数组是暖色方（后 2 个座位），用 4 将阵容保证双方主帅都在场，
 // 否则乱武续接会先被判成胜负已分
 {

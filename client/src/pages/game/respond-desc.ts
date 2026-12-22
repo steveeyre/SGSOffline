@@ -66,7 +66,7 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
         [ResponseType.TRICK_TARGET_CARD_PICK]: `${whoName}：${ctx.trickType === 'xuanbei'
             ? '选择令其当【杀】对你使用的牌（选备）'
             : `${ctx.label ? `【${ctx.label}】` : ''}选择${ctx.trickType === 'dismantle' ? '弃' : '拿'}目标的哪张牌`}`,
-        [ResponseType.BORROW_SWORD_RESPONSE]: `${whoName}：出杀或交出武器（借刀）`,
+        [ResponseType.BORROW_SWORD_RESPONSE]: `${whoName}：出杀或交出武器（借刀杀人）`,
         [ResponseType.SKILL_TUXI_CHOOSE]: `${whoName}：选择至多2名角色获取手牌（突袭）`,
         [ResponseType.SKILL_SHENSU_TARGET]: `${whoName}：选择神速杀的目标`,
         [ResponseType.SKILL_SHENSU_EQUIP]: `${whoName}：选择弃哪件装备（神速二）`,

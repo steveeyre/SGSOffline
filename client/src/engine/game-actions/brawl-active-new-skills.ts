@@ -1,5 +1,5 @@
 /**
- * 乱斗池新批次 · 出牌阶段主动技 / 转化技。
+ * 乱斗池 · 出牌阶段主动技 / 转化技。
  * 技能文本以 generals.ts 为准。
  */
 import {
@@ -195,7 +195,6 @@ registerSkillHandler(ZHANGRANG_TAOLUAN, (state, general, data) => {
                 { action: 'disable', label: '令“滔乱”本回合失效' },
             ],
             zhangrang_taoluan_owner: indexOfGeneral(state, general),
-            zhangrang_taoluan_target: tIdx,
             zhangrang_taoluan_category: String(category),
         },
         true,
@@ -230,7 +229,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_TAOLUAN_AFTER, ((
         candidateCardIds: cands,
         extra: {
             zhangrang_taoluan_owner: indexOfGeneral(state, owner),
-            zhangrang_taoluan_target: indexOfGeneral(state, general),
         },
         immediate: true,
     })
@@ -704,7 +702,6 @@ export function useCaseXuelingyunSpQiaozhi(a: {
             extra: {
                 xuelingyun_sp_qiaozhi_owner: indexOfGeneral(state, general),
                 xuelingyun_sp_qiaozhi_top_ids: top.map(c => c.id),
-                xuelingyun_sp_qiaozhi_discard_id: removed.id,
             },
             immediate: true,
         })

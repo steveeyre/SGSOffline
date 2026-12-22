@@ -69,7 +69,7 @@ import { syncWangjiJieDiscardOwners } from './wangji-jie-skills'
 import './responses/slash'
 import './responses/support'
 import './respond-simple'
-import { executeDeferredTrickEffect } from './respond-confirm'
+import { advanceDiaohuSequence, executeDeferredTrickEffect } from './respond-confirm'
 import { kongchengBlocksTarget } from '../target-predicates'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
 import { processAutoExecutePendingImpl, noteGainedHandCards } from './respond-batch'
@@ -236,7 +236,7 @@ export const ZHENLIE_TRICK_NAMES: Record<string, string> = {
     steal: '顺手牵羊',
     duel: '决斗',
     fire_attack: '火攻',
-    borrow_sword: '借刀',
+    borrow_sword: '借刀杀人',
 }
 
 
@@ -355,6 +355,10 @@ export function resolveNegateWindow(state: GameState): void {
         if (nw.hasFollowUpResponse) {
             // 移除后续的 AOE 响应（AOE_DODGE / AOE_ATTACK / HARVEST_PICK 等）
             state.pendingResponseQueue.shift()
+        }
+        // 调虎离山：当前目标被无懈后，仍要继续为下一个目标开无懈窗口
+        if (nw.deferredEffect?.type === 'diaohu') {
+            advanceDiaohuSequence(state, nw.deferredEffect, false)
         }
         // deferredEffect 不执行
     } else {
@@ -1075,6 +1079,8 @@ function noteDiscardTurns(state: GameState): void {
 
 
 export function syncCardState(state: GameState, activeIdx: number = state.activeGeneralIndex): void {
+    // 影：进入弃牌堆后销毁（游戏外无限供应，不回到任何牌堆）
+    if (state.discard.some(c => c.isShadow)) state.discard = state.discard.filter(c => !c.isShadow)
     // 逐武将计量放在最前：要在 noteGainedHandCards 消费摸牌归属之前读牌堆来源
     syncGeneralMetrics(state, activeIdx)
     syncCardLosses(state, activeIdx)

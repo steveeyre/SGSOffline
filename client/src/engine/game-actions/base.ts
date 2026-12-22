@@ -481,7 +481,7 @@ export function wenkanNoLimit(state: GameState, general: GeneralInstance, target
 /**
  * 陷阵（界高顺）：拼点赢后，本回合对该角色使用牌无距离与次数限制。
  * 三个标记在拼点结算里写入、回合开始时清空，这里再用 xianzhenTurn 卡住生效回合 ——
- * 否则标记会漏到其他角色的回合里（借刀的响应等）继续生效。
+ * 否则标记会漏到其他角色的回合里（借刀杀人的响应等）继续生效。
  */
 export function xianzhenNoLimit(
     state: GameState,
@@ -873,7 +873,7 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
     if (general.cannotSlashTurn) return 0
     // 武翊（势赵云）：基本牌牌名数达到 2 后使用基本牌无次数限制
     if (general.wuyiNoLimit) return state.skillLimitRule === 'limited' ? 5 : 999
-    // 怀兵（SP刘封）：「改为」红色牌数量——连弩 / 咆哮 / 其它加成都在这之下
+    // 怀兵（SP刘封）：「改为」红色牌数量——诸葛连弩 / 咆哮 / 其它加成都在这之下
     if (general.huaibingCount !== undefined) return Math.max(0, general.huaibingCount)
     // 诸葛连弩 / 咆哮都是“不限次数”；开启“限五次”规则时统一按 5 张计
     const unlimitedCap = state.skillLimitRule === 'limited' ? 5 : 999
@@ -886,7 +886,7 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
     else if (hasSkill(general, 'zhangfei_paoxiao')) quota = unlimitedCap
     else if (general.equip.weapon?.name === EquipmentCardName.CROSSBOW) {
         // 加强版是锁定技：出牌阶段使用【杀】的上限改为**体力上限**（不是当前体力）。
-        // 上面几条已经给出“无次数限制”的技能先行命中，连弩这条就不再生效。
+        // 上面几条已经给出“无次数限制”的技能先行命中，诸葛连弩这条就不再生效。
         quota = enhancedCrossbow ? Math.max(0, general.maxHp) : unlimitedCap
     }
     return quota + (general.dufengBonus ?? 0) + (general.extraSlashCount ?? 0)
@@ -899,6 +899,8 @@ export function slashQuota(state: GameState, general: GeneralInstance): number {
         + (general.yingMark ? 1 : 0)
         // 无前②（神吕布）：使用【杀】的次数 +X，X 为当前拥有【无双】的角色数
         + (hasSkill(general, 'lvbu_shen_wuqian') ? wushuangHolderCount(state) : 0)
+        // 指誓（吉平）：出牌阶段使用【杀】的次数上限 +X（X 为“指”的数量）
+        + (hasSkill(general, 'jiping_zhishi') ? (general.zhishiMarks ?? 0) : 0)
 }
 
 /** 是否拥有任意形态的【无双】（吕布 / 谋吕布 / 吕玲绮） */
@@ -957,6 +959,34 @@ export function canResetChainTarget(general: GeneralInstance | null | undefined)
  * findCardAnywhere 找不到它，会漏掉 didDamage 标记（谋溃、侵凌按“是否造成过伤害”结算都依赖它）。
  */
 export const virtualCardRegistry = new Map<string, Card>()
+
+export function exportVirtualCardsFor(state: GameState): Array<[string, Card]> {
+    const stateJson = JSON.stringify(state)
+    return [...virtualCardRegistry]
+        .filter(([id]) => stateJson.includes(id))
+        .map(([id, card]) => [id, { ...card }])
+}
+
+export function importVirtualCardsFor(state: GameState, entries: Array<[string, Card]> | null | undefined): void {
+    for (const [id, card] of entries ?? []) {
+        const embedded = findEmbeddedCard(state, id)
+        virtualCardRegistry.set(id, embedded ?? { ...card })
+    }
+}
+
+function findEmbeddedCard(node: unknown, id: string, seen = new Set<object>()): Card | undefined {
+    if (!node || typeof node !== 'object' || seen.has(node)) return undefined
+    seen.add(node)
+    const record = node as Record<string, unknown>
+    if (record.id === id && typeof record.name === 'string' && typeof record.category === 'string') {
+        return node as Card
+    }
+    for (const value of Array.isArray(node) ? node : Object.values(record)) {
+        const found = findEmbeddedCard(value, id, seen)
+        if (found) return found
+    }
+    return undefined
+}
 
 /** 镇御（谋朱然）：本轮已用过同名牌且还没用同名牌的手牌解除失效 */
 export function zhenyuBlockedReason(state: GameState, general: GeneralInstance): string | undefined {

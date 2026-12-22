@@ -1,0 +1,155 @@
+/**
+ * EX 锦囊【调虎离山】【以逸待劳】检查片。
+ *
+ * 调虎离山：一至两名其他角色不计距离/座次、不能使用牌、不能成为牌的目标，直到回合结束；使用者摸一张。
+ * 以逸待劳：己方所有角色逐个摸两张牌，然后由本人选择并弃置两张牌。
+ */
+import {
+    BasicCardName,
+    CardCategory,
+    CardSuit,
+    ResponseType,
+    TrickCardName,
+} from 'sgsoffline-shared'
+import { buildMatch, card, check, finishChecks, queue } from '../harness'
+import { handleRespond, handleUseCard, negateWindowTimeout, syncCardState } from '../../src/engine/game-actions'
+import { getSeatDistance } from '../../src/engine/game-state'
+import { clearDiaohuShadows } from '../../src/engine/game-actions/liuqi-sp-skills'
+import { resolveNegateWindow } from '../../src/engine/game-actions/skill-core'
+import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+
+const trick = (id: string, name: TrickCardName, suit: CardSuit, value: number) =>
+    card(id, name, suit, value, CardCategory.TRICK)
+
+/** buildMatch(['liubei','huatuo','machao'], ['xiahoudun','guojia','zhangfei'])：0..2 冷方 AI，3..5 暖方人类 */
+function setup(seed: number) {
+    const st = buildMatch(['liubei', 'huatuo', 'machao'], ['xiahoudun', 'guojia', 'zhangfei'], seed)
+    st.deck = []
+    for (const g of st.generals) g.hand = []
+    const me = st.generals[3]
+    st.activeGeneralIndex = 3
+    return { st, me }
+}
+
+// ── A. 调虎离山 ──────────────────────────────────────────────
+{
+    const { st, me } = setup(2601)
+    me.hand = [trick('dh', TrickCardName.DIAOHU_LISHAN, CardSuit.SPADE, 12)]
+    st.deck = [card('dh-draw', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    st.generals[0].hand = [trick('dm0', TrickCardName.DISMANTLE, CardSuit.CLUB, 3)]
+    syncCardState(st)
+    const res = handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'dh', targetIndices: [0, 1] } as any)
+    const firstWindowTarget = st.negateWindow?.trickTargetIndex
+    negateWindowTimeout(st)
+    const secondWindowTarget = st.negateWindow?.trickTargetIndex
+    const midShadows = st.generals.map((g) => !!g.diaohuShadow)
+    negateWindowTimeout(st)
+    check('调虎离山：对两名角色使用走两次无懈可击窗口',
+        !res?.error && firstWindowTarget === 0 && secondWindowTarget === 1
+        && midShadows[0] === true && midShadows[1] === false,
+        `first=${firstWindowTarget} second=${secondWindowTarget} mid=${midShadows.map((v, i) => `${i}:${v}`).join(' ')}`)
+    check('调虎离山：使用成功并令两名目标离场',
+        !res?.error && st.generals[0].diaohuShadow === true && st.generals[1].diaohuShadow === true
+        && !st.generals[2].diaohuShadow,
+        `${JSON.stringify(res)} | ${st.generals.map((g, i) => `${i}:${!!g.diaohuShadow}`).join(' ')}`)
+    check('调虎离山：使用者摸一张牌',
+        me.hand.length === 1 && me.hand[0].id === 'dh-draw',
+        me.hand.map((c) => c.id).join(','))
+    check('调虎离山：离场角色不计入距离与座次',
+        getSeatDistance(me, st.generals[0], st.generals) === 999
+        && getSeatDistance(st.generals[0], st.generals[2], st.generals) === 999,
+        `${getSeatDistance(me, st.generals[0], st.generals)} / ${getSeatDistance(st.generals[0], st.generals[2], st.generals)}`)
+
+    // 离场角色不能成为任何牌的目标；报错时手牌不能被吞掉
+    me.hand = [trick('dm-now', TrickCardName.DISMANTLE, CardSuit.CLUB, 4)]
+    syncCardState(st)
+    const deniedTarget = handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'dm-now', targetIndices: [0] } as any)
+    check('调虎离山：离场角色不能成为牌的目标',
+        !!deniedTarget?.error && me.hand.some((c) => c.id === 'dm-now'),
+        `${JSON.stringify(deniedTarget)} | hand=${me.hand.map((c) => c.id).join(',')}`)
+
+    // 离场角色不能使用牌
+    st.generals[0].hand = [card('dh-peach', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    st.generals[0].hp = 2
+    st.activeGeneralIndex = 0
+    syncCardState(st)
+    const deniedUse = handleUseCard(st, AI_PLAYER_ID, { cardId: 'dh-peach' } as any)
+    check('调虎离山：离场角色不能使用牌',
+        !!deniedUse?.error && /调虎离山/.test(String(deniedUse.error)),
+        JSON.stringify(deniedUse))
+
+    // 新回合开始清除
+    clearDiaohuShadows(st)
+    check('调虎离山：新回合开始清除离场标记',
+        !st.generals[0].diaohuShadow && !st.generals[1].diaohuShadow)
+}
+
+// ── A2. 调虎离山：第一名目标被无懈后仍打开第二次窗口 ──────────
+{
+    const { st, me } = setup(2603)
+    me.hand = [trick('dh-n', TrickCardName.DIAOHU_LISHAN, CardSuit.SPADE, 12)]
+    st.deck = [card('dh-n-draw', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    syncCardState(st)
+    const res = handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'dh-n', targetIndices: [0, 1] } as any)
+    st.negateWindow!.isCurrentlyNegated = true
+    resolveNegateWindow(st)
+    const secondWindowTarget = st.negateWindow?.trickTargetIndex
+    const afterFirst = st.generals.map((g) => !!g.diaohuShadow)
+    negateWindowTimeout(st)
+    check('调虎离山：第一名目标被无懈后仍对第二名目标开无懈窗口',
+        !res?.error && secondWindowTarget === 1
+        && afterFirst[0] === false && afterFirst[1] === false
+        && st.generals[0].diaohuShadow !== true && st.generals[1].diaohuShadow === true
+        && me.hand.length === 1 && me.hand[0].id === 'dh-n-draw',
+        `second=${secondWindowTarget} afterFirst=${afterFirst.map((v, i) => `${i}:${v}`).join(' ')} final=${st.generals.map((g, i) => `${i}:${!!g.diaohuShadow}`).join(' ')} hand=${me.hand.map((c) => c.id).join(',')}`)
+}
+
+// ── B. 以逸待劳 ──────────────────────────────────────────────
+{
+    const { st, me } = setup(2602)
+    const ally = st.generals[4]
+    const hidden = st.generals[5]
+    me.hand = [trick('yy', TrickCardName.YIYI_DAILAO, CardSuit.CLUB, 12)]
+    ally.hand = [card('keep', BasicCardName.ATTACK, CardSuit.CLUB, 5)]
+    hidden.diaohuShadow = true
+    st.deck = [
+        card('d1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('d2', BasicCardName.DODGE, CardSuit.DIAMOND, 2),
+        card('d3', BasicCardName.PEACH, CardSuit.HEART, 3),
+        card('d4', BasicCardName.PEACH, CardSuit.DIAMOND, 3),
+        card('d5', BasicCardName.ATTACK, CardSuit.SPADE, 7),
+        card('d6', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+    ]
+    syncCardState(st)
+    const res = handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'yy', targetIndices: [] } as any)
+    if (st.negateWindow) negateWindowTimeout(st)
+    const firstAsk = st.pendingResponseQueue[0]
+    check('以逸待劳：自己先摸两张并进入本人弃牌询问',
+        !res?.error && me.hand.length === 2 && me.hand.map((c) => c.id).sort().join(',') === 'd1,d2'
+        && firstAsk?.type === ResponseType.SKILL_PICK_CARD
+        && firstAsk.targetGeneralIndex === 3
+        && (firstAsk.context as any)?.skillId === 'ex_yiyi_dailao'
+        && (firstAsk.context as any)?.count === 2,
+        `${JSON.stringify(res)} | hand=${me.hand.map((c) => c.id)} | ${queue(st)}`)
+
+    const r1 = handleRespond(st, HUMAN_PLAYER_ID, { cardIds: ['d1', 'd2'] } as any)
+    const secondAsk = st.pendingResponseQueue[0]
+    check('以逸待劳：自己弃两张后轮到最后一名存活队友',
+        !r1?.error && me.hand.length === 0
+        && secondAsk?.type === ResponseType.SKILL_PICK_CARD
+        && secondAsk.targetGeneralIndex === 4
+        && (secondAsk.context as any)?.skillId === 'ex_yiyi_dailao'
+        && ally.hand.length === 3,
+        `${JSON.stringify(r1)} | me=${me.hand.length} | ally=${ally.hand.map((c) => c.id)} | ${queue(st)}`)
+
+    const r2 = handleRespond(st, HUMAN_PLAYER_ID, { cardIds: ['d3', 'd4'] } as any)
+    check('以逸待劳：队友自选保留牌并弃两张；离场队友被跳过',
+        !r2?.error && ally.hand.length === 1 && ally.hand[0].id === 'keep'
+        && hidden.hand.length === 0 && st.deck.length === 2
+        && st.pendingResponseQueue.length === 0
+        && ['d1', 'd2', 'd3', 'd4'].every((id) => st.discard.some((c) => c.id === id))
+        && st.log.some((line: any) => String(line?.text ?? line).includes('以逸待劳')),
+        `${JSON.stringify(r2)} | ally=${ally.hand.map((c) => c.id)} | hidden=${hidden.hand.length} | deck=${st.deck.length} | ${queue(st)}`)
+}
+
+finishChecks('EX 锦囊：调虎离山 / 以逸待劳')

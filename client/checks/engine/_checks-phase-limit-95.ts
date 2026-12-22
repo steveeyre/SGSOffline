@@ -252,12 +252,6 @@ console.log('[出牌阶段限次·灭计（liru_mieji）]')
     check('灭计：出牌阶段限一次——本阶段满额后再按被文本档拒绝', p.capOk && !p.belowBlocked && p.atMaxBlocked, JSON.stringify(p))
     check('灭计：出牌阶段限一次——换一个出牌阶段次数重新计算', !p.nextBlocked, JSON.stringify(p))
 }
-console.log('[出牌阶段限次·激将（liubei_jie_jijiang）]')
-{
-    const p = probe('liubei_jie_jijiang', 1)
-    check('激将：出牌阶段限一次——本阶段满额后再按被文本档拒绝', p.capOk && !p.belowBlocked && p.atMaxBlocked, JSON.stringify(p))
-    check('激将：出牌阶段限一次——换一个出牌阶段次数重新计算', !p.nextBlocked, JSON.stringify(p))
-}
 console.log('[出牌阶段限次·密诏（liuxie_mizhao）]')
 {
     const p = probe('liuxie_mizhao', 1)

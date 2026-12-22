@@ -404,7 +404,7 @@ console.log('[牌序]')
         })
         return log.includes('【杀】') && !log.includes('乐不思蜀')
     })())
-    check('未开武器加强时朱雀扇普通杀不能穿藤甲', (() => {
+    check('未开牌堆优化时朱雀扇普通杀不能穿藤甲', (() => {
         let used = false
         const log = actionState([
             card('s-vine', BasicCardName.ATTACK, CardSuit.SPADE, 8),
@@ -1233,7 +1233,7 @@ console.log('[牌序]')
     })())
     // 队友手上都没牌时不能挑自己（myGenerals 把自己也算在内）——发给「自己」会被引擎判成
     // 「请选择一名有手牌的其他角色」，候选整条作废（seed 3404 连拒）。
-    // 这里让手牌只剩一张「打不出去的借刀」（场上没人装备武器），崇信就是唯一可执行候选。
+    // 这里让手牌只剩一张「打不出去的借刀杀人」（场上没人装备武器），崇信就是唯一可执行候选。
     check('【崇信】不会把目标选成自己', (() => {
         let log = ''
         actionState([

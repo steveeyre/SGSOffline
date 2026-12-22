@@ -62,7 +62,7 @@ import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import { applyIronChainHooks, applyNegateResolvedHooks, applySlashDodgedHooks, applySlashPreHooks } from '../rule-hooks'
 import { continueJudgePhase, continueTurnFromJudge, continueFromPrepPhase, findJudgeIntervenor, judgeInterveneSkillName, finishTurn, continueDelayedTrickJudge, beginActionPhase, beginExtraActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, finishDrawPhaseAfterXunxun, proceedAfterShuomeng, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, notifyDrawPhaseSkipped, enterDiscardPhaseOrSkip, enterDiscardPhase, startJudgePhase, continueEndPhase, runTurnStart, finishDiscardPhaseTail, finishDiscardPhaseIfSettled, resumeShuomengPhase } from '../turn-manager'
 import { GOUDE_DISCARD_HAND, GOUDE_DRAW, KINGDOM_NAMES, applyFieldMove, baozuSkillOf, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, expAliveIdx, expansionCardUseBlocked, expAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, isWithinDistanceOne, kingdomCount, kingdomOf, lowValueCard, markGoude, maybeTianfengSijian, movableFieldCards, noteCardLoss, noteFenjiActiveLoss, recoverHp, registerDiscardBatchHook, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit, zhenyuBlockedReason , hasWushuangSkill } from './base'
-import { askChooseTarget, askJiushiAfterDamage, askLuoying, askSkill, chainGeneral, checkKuanshiPrevent, checkMingzhe, compensateGreenDragon, dealDamage, drawForGeneral, expireXushaoJiePassive, handleDeath, loseHp, maybeHuaiyuanDeathTransfer, maybePingjian, maybeShanduanDamage, maybeShangshi, maybeWeishuDiscard, maybeZongxuan, mingdianCandidates, pingjianSkillPool, pushTongxieDamageAsk, registerDamageHook, registerDamageInterceptHook, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerChenqing, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerNishou, triggerXianfuDamage, triggerYimou, triggerZhendanDraw, type TongxieDamageQueue } from './damage'
+import { askChooseTarget, askJiushiAfterDamage, askLuoying, askSkill, chainGeneral, checkKuanshiPrevent, checkMingzhe, dealDamage, drawForGeneral, expireXushaoJiePassive, handleDeath, loseHp, maybeHuaiyuanDeathTransfer, maybePingjian, maybeShanduanDamage, maybeShangshi, maybeWeishuDiscard, maybeZongxuan, mingdianCandidates, pingjianSkillPool, pushTongxieDamageAsk, registerDamageHook, registerDamageInterceptHook, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerChenqing, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerNishou, triggerXianfuDamage, triggerYimou, triggerZhendanDraw, type TongxieDamageQueue } from './damage'
 import { askJizhiOnTrickUse, jizhiDrawOnce, triggerDamagePassiveSkills } from './damage'
 import { initDamageJudge } from './damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
@@ -2829,7 +2829,7 @@ export function confirmCaseFuhuanghouZhuikong({
 export function confirmCaseCaochongRenxin({
     state, targetGeneral, pending, data, ctx, action, name,
 }: ConfirmCaseArgs): { error: string } | void {
-    const rxTargetIdx = Number(ctx.caochong_renxin_targetIndex ?? ctx.caochong_sp_renxin_targetIndex ?? -1)
+    const rxTargetIdx = Number(ctx.caochong_renxin_targetIndex ?? ctx.caochong_shu_renxin_targetIndex ?? -1)
     const rxTarget = state.generals[rxTargetIdx]
     if (!rxTarget || !rxTarget.alive) return
     const rxEquips: Card[] = [
@@ -2846,8 +2846,8 @@ export function confirmCaseCaochongRenxin({
         count: 1,
         mode: 'discard',
         candidateCardIds: rxEquips.map(c => c.id),
-        extra: rxSkillId === 'caochong_sp_renxin'
-            ? { caochong_sp_renxin_targetIndex: rxTargetIdx }
+        extra: rxSkillId === 'caochong_shu_renxin'
+            ? { caochong_shu_renxin_targetIndex: rxTargetIdx }
             : { caochong_renxin_targetIndex: rxTargetIdx },
     })
     // 先让曹冲选牌，再进入求桃询问

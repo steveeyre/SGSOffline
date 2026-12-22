@@ -9,7 +9,7 @@ import { noteDeckDraws } from '../combat-stats'
 import { drawCards } from '../deck'
 import { addLog, getActiveGeneral, getAttackRange, getHandLimit } from '../game-state'
 import { getGeneralName } from '../generals'
-import { DeferredTrickEffect } from '../negate'
+import { DeferredTrickEffect, pushNegateCheck } from '../negate'
 import { PendingContext, pendingCtx } from '../pending-context'
 import { noteDecline } from '../public-events'
 import { randomInt } from '../rng'
@@ -26,6 +26,7 @@ import { maybeHuatuoJiePuji } from './huatuo-jie-skills'
 import { respondXuanbeiPick } from './respond-simple'
 import { executeDeferredMantian } from './dongzhao-skills'
 import { restoreOriginalCard } from './responses/shared'
+import { startYiyiSequence } from './ex-tricks'
 import { noteRecoverUseTracked } from './card-use-tracker'
 import { startDouzhenDuel } from './liyixiejing-skills'
 import { continueKaijiAfterDiscard } from './wang-yang-zu-skills'
@@ -1147,6 +1148,54 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'simayi_shen_wansha',
     } as IntentRespond)
 }) as ResponseHandler)
 
+/**
+ * 调虎离山逐个目标推进：当前目标结算（applyCurrent=true）或已被无懈/奋威抵消（false）后，
+ * 对剩余每个目标各开一次无懈可击窗口；全部处理完后使用者摸一张牌。
+ */
+export function advanceDiaohuSequence(state: GameState, effect: DeferredTrickEffect, applyCurrent: boolean): void {
+    const user = state.generals[effect.userIndex]
+    const queue = (effect.extra?.targetIndices ?? [effect.targetIndex]).filter((i): i is number => typeof i === 'number')
+    let rest = queue
+    if (rest[0] === effect.targetIndex) {
+        if (applyCurrent) {
+            const t = state.generals[effect.targetIndex]
+            if (t && t.alive && t !== user && !t.diaohuShadow) {
+                t.diaohuShadow = true
+                addLog(state, `【${getGeneralName(user)}】【调虎离山】令【${getGeneralName(t)}】暂时离场，不计入距离和座次`)
+            }
+        }
+        rest = rest.slice(1)
+    }
+    if (rest.length > 0) {
+        const next = rest[0]
+        const nextEffect: DeferredTrickEffect = {
+            ...effect,
+            targetIndex: next,
+            extra: { ...effect.extra, targetIndices: rest },
+        }
+        const nextTarget = state.generals[next]
+        const opened = pushNegateCheck(
+            state,
+            TrickCardName.DIAOHU_LISHAN,
+            effect.userIndex,
+            next,
+            nextTarget ? getGeneralName(nextTarget) : '',
+            nextEffect,
+            undefined,
+            effect.extra?.sourceCardId,
+            effect.extra?.unavoidable === true,
+        )
+        if (!opened) executeDeferredTrickEffect(state, nextEffect)
+        return
+    }
+    if (!user?.alive) return
+    const drawn = drawCards(state, 1)
+    noteDeckDraws(state, drawn, { cause: 'card' })
+    user.hand.push(...drawn)
+    addLog(state, `【${getGeneralName(user)}】【调虎离山】摸了 ${drawn.length} 张牌`)
+    triggerQingjian(state, user)
+}
+
 export function executeDeferredTrickEffect(state: GameState, effect: DeferredTrickEffect): void {
     const user = state.generals[effect.userIndex]
     const target = effect.targetIndex >= 0 ? state.generals[effect.targetIndex] : null
@@ -1465,6 +1514,17 @@ export function executeDeferredTrickEffect(state: GameState, effect: DeferredTri
         case 'mantian': {
             // 瞒天过海（董昭）：取一张 → 交一张，逐个目标进行
             executeDeferredMantian(state, user, effect.targetIndex, effect.extra?.mantianRest ?? [])
+            break
+        }
+        case 'diaohu': {
+            // 调虎离山：逐目标各开一次无懈窗口；当前目标结算/被抵消后推进下一个，全部结束后摸一张牌
+            advanceDiaohuSequence(state, effect, true)
+            break
+        }
+        case 'yiyi': {
+            // 以逸待劳：己方所有目标逐个摸两张牌并弃置两张牌
+            const targetIndices = effect.extra?.targetIndices ?? (effect.targetIndex >= 0 ? [effect.targetIndex] : [])
+            startYiyiSequence(state, effect.userIndex, targetIndices, 0)
             break
         }
     }

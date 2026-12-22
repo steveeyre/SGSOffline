@@ -40,6 +40,7 @@ import { kingdomCount } from './game-actions/base'
 import { yuxiDrawBonus } from './game-actions/treasures'
 import { maybeTansheng } from './game-actions/yujin-sp-skills'
 import { notifyLordJucaiOnSkip } from './game-actions/lord-skills'
+import { maybeWangrongDrawPhase } from './game-actions/wangrong-skills'
 
 export interface TurnPhaseFlowDeps {
     finishTurn: typeof import('./turn-finish').finishTurn
@@ -133,6 +134,8 @@ export function runDrawPhase(
     }
     if (!skipDraw) {
         state.turnPhase = TurnPhase.DRAW
+        // 吉卜 / 吉占（王荣）：摸牌阶段改为吉卜（21点）或吉占（猜大小），或正常摸牌
+        if (maybeWangrongDrawPhase(state, general, skipAction)) return
         // 礼赂（曹嵩）：摸牌阶段改为将手牌摸至体力上限（至多五张），然后交给一名其他角色至少一张手牌
         if (hasSkillById(general, 'caosong_lilu')) {
             state.pendingResponseQueue.push({

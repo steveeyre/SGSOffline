@@ -61,6 +61,36 @@ export function respondChooseTarget(
 ): void {
     const skillId = ctx.skillId as string
     const candidates = (ctx.candidateIndices as number[]) ?? []
+    // 乱斗池新增主动技的目标选择
+    if (skillId === 'shu_zhangliang_jijun_damage' || skillId === 'wangrong_jizhan_target'
+        || skillId === 'xinxianying_caijian_target' || skillId === 'xinxianying_jieji_target'
+        || skillId === 'wangling_mibei') {
+        const bPool = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        const bFoes = bPool.filter(({ g }) => isEnemy(state, g!, playerId))
+        const bPick = (bFoes.length > 0 ? bFoes : bPool)
+            .sort((a, b) => (a.g!.hp ?? 0) - (b.g!.hp ?? 0) || a.i - b.i)[0]
+        if (bPick) {
+            payload.targetIndex = bPick.i
+            payload.targetIndices = [bPick.i]
+        } else {
+            payload.action = 'decline'
+        }
+        return
+    }
+    // 赋颂（王荣）：把技能传给体力上限更大的己方角色
+    if (skillId === 'wangrong_fusong_target') {
+        const fsPool = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
+        const fsAlly = fsPool.filter(({ g }) => !isEnemy(state, g!, playerId))
+        const fsPick = (fsAlly.length > 0 ? fsAlly : fsPool)
+            .sort((a, b) => (b.g!.maxHp ?? 0) - (a.g!.maxHp ?? 0) || a.i - b.i)[0]
+        if (fsPick) {
+            payload.targetIndex = fsPick.i
+            payload.targetIndices = [fsPick.i]
+        } else {
+            payload.action = 'decline'
+        }
+        return
+    }
     // 惩凶（张布）：优先牌最多的敌人，没有再退到牌最多的候选。
     if (skillId === 'zhangbu_chengxiong') {
         const cxArea = (g: { hand: unknown[]; equip?: Record<string, unknown> }) =>
@@ -80,7 +110,7 @@ export function respondChooseTarget(
         return
     }
     // 称象（SP曹冲）：成为他人用牌的目标后要取消哪些目标——先保自己和队友，敌方的目标不替他取消
-    if (skillId === 'caochong_sp_chengxiang_targets') {
+    if (skillId === 'caochong_shu_chengxiang_targets') {
         const cxPool = candidates
             .map((i) => ({ i, g: state.generals[i] }))
             .filter(({ g }) => !!g?.alive)
@@ -2095,7 +2125,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         else payload.action = 'decline'
         return
     }
-    // 观骨（族钟琰）·借刀：优先让队友持刀（砍敌人），没有队友再挑敌人
+    // 观骨（族钟琰）·借刀杀人：优先让队友持刀（砍敌人），没有队友再挑敌人
     if (skillId === 'zhongyan_zu_guangu_holder' || skillId === 'zhongyan_zu_guangu_use') {
         const guPool = candidates
             .map((i) => ({ i, g: state.generals[i] }))
@@ -2125,7 +2155,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         else payload.action = 'decline'
         return
     }
-    // 嚣翻（彭羕）·借刀：优先让队友持刀（砍敌人），没有队友再挑敌人
+    // 嚣翻（彭羕）·借刀杀人：优先让队友持刀（砍敌人），没有队友再挑敌人
     if (skillId === 'pengyang_xiaofan_holder') {
         const holders = candidates
             .map((i) => ({ i, g: state.generals[i] }))

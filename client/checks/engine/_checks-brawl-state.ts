@@ -385,7 +385,9 @@ function declineResponses(state: any): void {
     maybeChenshiQingbeiRoundStart(s)
     const ask = findPending(s, 'chenshi_qingbei_suit')
     handleRespond(s, cs.playerId, { action: CardSuit.HEART } as any)
-    check('擎北：回合开始询问并可选择花色', !!ask && !!cs.chenshiQingbeiSuits?.includes(CardSuit.HEART),
+    check('擎北：回合开始询问并可选择花色',
+        !!getGeneralById('chenshi')?.skills.some(x => x.id === 'chenshi_qingbei')
+        && !!ask && !!cs.chenshiQingbeiSuits?.includes(CardSuit.HEART),
         { ask: !!ask, suits: cs.chenshiQingbeiSuits })
     const blocked = expansionCardUseBlocked(cs, heart)
     check('擎北：本轮不能使用所选花色牌', !!blocked && blocked.includes('擎北'), blocked)
@@ -1493,7 +1495,8 @@ function declineResponses(state: any): void {
     ] as never
     check('庞宏：定义 3 体力且拥有评骘/刚简',
         getGeneralById('panghong')?.maxHp === 3
-        && getGeneralById('panghong')?.skills.map(x => x.id).join(',') === 'panghong_pingzhi,panghong_gangjian')
+        && getGeneralById('panghong')?.skills.map(x => x.id).join(',') === 'panghong_pingzhi,panghong_gangjian'
+        && !!getGeneralById('panghong')?.skills.some(x => x.id === 'panghong_gangjian'))
     const res = handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'panghong_pingzhi', targetIndices: [0] } as any)
     check('评骘：可观看目标手牌并展示其中一张', !(res && 'error' in res) && !!findPending(s, 'panghong_pingzhi_pick'),
         s.pendingResponseQueue.map((p: any) => p.context?.skillId))
@@ -1602,7 +1605,9 @@ function declineResponses(state: any): void {
     s.turnSerial = 5304
     check('夏侯杰：定义 5 体力且拥有裂胆/壮胆',
         getGeneralById('xiahoujie')?.maxHp === 5
-        && getGeneralById('xiahoujie')?.skills.map(x => x.id).join(',') === 'xiahoujie_liedan,xiahoujie_zhuangdan')
+        && getGeneralById('xiahoujie')?.skills.map(x => x.id).join(',') === 'xiahoujie_liedan,xiahoujie_zhuangdan'
+        && !!getGeneralById('xiahoujie')?.skills.some(x => x.id === 'xiahoujie_liedan')
+        && !!getGeneralById('xiahoujie')?.skills.some(x => x.id === 'xiahoujie_zhuangdan'))
     // X=3：手牌数/体力值/装备数都大于其 -> 摸3并加体力上限（至多8）
     owner.hand = [card('lj-a', BasicCardName.ATTACK, CardSuit.SPADE, 1), card('lj-b', BasicCardName.ATTACK, CardSuit.SPADE, 2), card('lj-c', BasicCardName.ATTACK, CardSuit.SPADE, 3)] as never
     owner.hp = 5
@@ -1700,7 +1705,8 @@ function declineResponses(state: any): void {
 
     const sd = getGeneralById('dongzhao_sp')
     check('先略：SP董昭 3 体力并拥有先略/造王',
-        sd?.maxHp === 3 && sd?.skills.map(x => x.id).join(',') === 'dongzhao_sp_xianlve,dongzhao_sp_zaowang', sd?.skills.map(x => x.id))
+        sd?.maxHp === 3 && sd?.skills.map(x => x.id).join(',') === 'dongzhao_sp_xianlve,dongzhao_sp_zaowang'
+        && !!sd?.skills.some(x => x.id === 'dongzhao_sp_xianlve'), sd?.skills.map(x => x.id))
     const s2 = setupB('dongzhao_sp', 5402)
     const dz = s2.generals[3]
     dz.hand = [] as never
@@ -1749,7 +1755,8 @@ function declineResponses(state: any): void {
     const s3 = setupB('diaochan_shen', 5403)
     check('绯祸：神貂蝉 3 体力并拥有绯祸/神魅/迷朦',
         getGeneralById('diaochan_shen')?.maxHp === 3
-        && getGeneralById('diaochan_shen')?.skills.map(x => x.id).join(',') === 'diaochan_shen_feihuo,diaochan_shen_shenmei,diaochan_shen_mimeng')
+        && getGeneralById('diaochan_shen')?.skills.map(x => x.id).join(',') === 'diaochan_shen_feihuo,diaochan_shen_shenmei,diaochan_shen_mimeng'
+        && !!getGeneralById('diaochan_shen')?.skills.some(x => x.id === 'diaochan_shen_feihuo'))
     maybeBatch1220RoundStart(s3)
     const othersGotMimeng = s3.generals.filter((g: any) => g.alive && g !== s3.generals[3]).every((g: any) => (g.acquiredSkills ?? []).includes('diaochan_shen_mimeng'))
     check('绯祸：每轮开始令其他角色获得迷朦', othersGotMimeng && !(s3.generals[3].acquiredSkills ?? []).includes('diaochan_shen_mimeng'), s3.generals[3].acquiredSkills)
@@ -1779,14 +1786,16 @@ function declineResponses(state: any): void {
     hj.hand = [card('hj-a', BasicCardName.ATTACK, CardSuit.HEART, 1), card('hj-b', BasicCardName.DODGE, CardSuit.DIAMOND, 2)] as never
     maybeBatch1220PrepPhase(s4, hj)
     check('诛宦：准备阶段弃置所有杀并询问目标',
-        hj.hand.length === 1 && !!findPending(s4, 'hejin_zhuhuan_target'),
+        !!getGeneralById('hejin')?.skills.some(x => x.id === 'hejin_zhuhuan')
+        && hj.hand.length === 1 && !!findPending(s4, 'hejin_zhuhuan_target'),
         { hand: hj.hand.length, ctx: !!findPending(s4, 'hejin_zhuhuan_target') })
     check('诏兵：定义存在', !!getGeneralById('hejin')?.skills.find(x => x.id === 'hejin_zhaobing'))
     check('延祸：锁定技定义存在', getGeneralById('hejin')?.skills.find(x => x.id === 'hejin_yanhuo')?.type === 'locked')
 
     check('仇讨：阎柔 4 体力并拥有仇讨/襄戌',
         getGeneralById('yanrou')?.maxHp === 4
-        && getGeneralById('yanrou')?.skills.map(x => x.id).join(',') === 'yanrou_choutao,yanrou_xiangxu')
+        && getGeneralById('yanrou')?.skills.map(x => x.id).join(',') === 'yanrou_choutao,yanrou_xiangxu'
+        && !!getGeneralById('yanrou')?.skills.some(x => x.id === 'yanrou_choutao'))
     check('襄戌：限定技定义存在', getGeneralById('yanrou')?.skills.find(x => x.id === 'yanrou_xiangxu')?.type === 'limited')
 
     // 矜名：回合开始询问 1-4 选项
@@ -1794,7 +1803,8 @@ function declineResponses(state: any): void {
     const ysm = s5.generals[3]
     maybeBatch1220TurnStart(s5, ysm)
     const jm = findPending(s5, 'yuanshu_mou_jinming_choice')
-    check('矜名：回合开始询问选项', jm?.context?.skillId === 'yuanshu_mou_jinming_choice'
+    check('矜名：回合开始询问选项', !!getGeneralById('yuanshu_mou')?.skills.some(x => x.id === 'yuanshu_mou_jinming')
+        && jm?.context?.skillId === 'yuanshu_mou_jinming_choice'
         && Array.isArray(jm?.context?.options) && (jm?.context?.options as any[]).length === 4, jm?.context?.skillId)
     s5.pendingResponseQueue = []
     check('枭噬：定义存在', !!getGeneralById('yuanshu_mou')?.skills.find(x => x.id === 'yuanshu_mou_xiaoshi'))
@@ -1853,6 +1863,20 @@ handleUseSkill(sy, HUMAN_PLAYER_ID, { skillId: 'yanfuren_sp_channi', targetIndic
 check('谗逆：给牌后询问是否当决斗使用', !!findPending(sy, 'yanfuren_sp_channi_duel') && sy.generals[0].hand.some((c: any) => c.id === syLow.id), sy.pendingResponseQueue.map((p: any) => p.context?.skillId))
 sy.pendingResponseQueue = []
 
+// 谗逆：描述写「交给一名其他角色若干张手牌」= 至少 1 张，选 0 张被拒绝
+const syZero = setupB('yanfuren_sp', 5509)
+syZero.generals[3].hand = [card('cn2-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)] as never
+handleUseSkill(syZero, HUMAN_PLAYER_ID, { skillId: 'yanfuren_sp_channi', targetIndices: [0] } as any)
+const cnZeroPick = syZero.pendingResponseQueue.find((p: any) => p.context?.skillId === 'yanfuren_sp_channi_pick') as any
+check('谗逆：选牌询问要求至少 1 张（若干张）',
+    cnZeroPick?.context?.minCount === 1 && cnZeroPick?.context?.mandatory === true,
+    JSON.stringify(cnZeroPick?.context ?? null))
+const cnZeroRes = handleRespond(syZero, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+check('谗逆：若干张≥1，选 0 张被拒绝',
+    !!cnZeroRes && 'error' in cnZeroRes && syZero.generals[3].hand.length === 1,
+    JSON.stringify(cnZeroRes))
+syZero.pendingResponseQueue = []
+
 const sz = setupB('zhangmancheng', 5506)
 const szRes = handleUseSkill(sz, HUMAN_PLAYER_ID, { skillId: 'zhangmancheng_luecheng', targetIndices: [0] } as any)
 check('掠城：标记目标与手牌中的杀', sz.generals[3].luechengTarget === 0 && Array.isArray(sz.generals[3].luechengSlashIds), { res: szRes, target: sz.generals[3].luechengTarget })
@@ -1908,7 +1932,10 @@ check('举才：界曹丕主公技定义存在', hasSkillDef('caopi_jie', 'caopi
 check('任能：孙权主公技定义存在', hasSkillDef('sunquan', 'sunquan_renneng'))
 check('任能：孙权-竞主公技定义存在', hasSkillDef('sunquan_jing', 'sunquan_jing_renneng'))
 check('任能：SP孙权主公技定义存在', hasSkillDef('sunquan_sp', 'sunquan_sp_renneng'))
-check('仁德：界刘备新版定义存在', getGeneralById('liubei_jie')?.skills.find(s => s.id === 'liubei_jie_rende')?.description.includes('借刀杀人') === true)
+check('仁德：界刘备新版定义存在', (() => {
+    const d = getGeneralById('liubei_jie')?.skills.find(s => s.id === 'liubei_jie_rende')?.description ?? ''
+    return d.includes('若干张手牌') && d.includes('第二张“仁德”牌') && d.includes('视为使用一张基本牌')
+})())
 
 // ── 2026-12-21 第二批：关键触发流程冒烟 ──
 {
@@ -1936,6 +1963,8 @@ check('仁德：界刘备新版定义存在', getGeneralById('liubei_jie')?.skil
     if (tjAlly) {
         tjActor.hand = [card('tj-a', BasicCardName.DODGE, CardSuit.HEART, 2)] as never
         const tjIdx = sTj.generals.indexOf(tjAlly)
+        const tjZero = handleUseSkill(sTj, tjActor.playerId, { skillId: 'liuyan_tongjue', targetIndices: [tjIdx], cardIds: [] } as any)
+        check('通绝：若干张≥1，给 0 张被拒绝', !!tjZero && 'error' in tjZero, tjZero)
         const tjRes = handleUseSkill(sTj, tjActor.playerId, { skillId: 'liuyan_tongjue', targetIndices: [tjIdx], cardIds: ['tj-a'] } as any)
         check('通绝：交给同势力角色并锁定目标', !(tjRes && 'error' in tjRes)
             && (tjActor.liuyanTongjueLocked ?? []).includes(tjIdx) && sTj.generals[tjIdx].hand.some((c: any) => c.id === 'tj-a'),

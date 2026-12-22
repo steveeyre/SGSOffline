@@ -11,6 +11,7 @@
 export const PHASE_SUFFIXES = new Set([
     '1', '2', '3', '4', 'action', 'adjust', 'after', 'again', 'apply', 'ask', 'atk', 'backfire', 'black',
     'buff', 'choice', 'choose', 'cleanup', 'continue', 'convert', 'cost', 'damage', 'declare',
+    'trigger', 'turnend',
     'death', 'def', 'discard', 'draw', 'draw4', 'duel', 'dying', 'effect', 'end', 'end_card', 'end_finish', 'end_holder',
     'end_target', 'equal', 'expire', 'extra', 'field', 'finish', 'flip', 'free', 'front', 'gain', 'after_slash',
     'give', 'guard', 'heal', 'holder', 'in', 'invalid', 'item', 'jie', 'join', 'keep', 'kind', 'limit', 'lose', 'mode',
@@ -41,7 +42,7 @@ export const MECHANIC_IDS = new Map<string, string>([
     ['pindian_pick', '拼点：选牌'],
     ['stab_discard', '刺【杀】：被闪抵消后弃一张手牌（弃不出则此闪无效）'],
     ['tie_chain_transmit', '铁索连环：属性伤害的传导结算（濒死之后执行）'],
-    ['shefu_resume', '设伏打断乱武/借刀后的流程续接'],
+    ['shefu_resume', '设伏打断乱武/借刀杀人后的流程续接'],
     // 宝物牌【玉玺】：视为使用【知己知彼】时的选目标询问，属于装备效果而不是武将技能
     ['yuxi_zhibi_target', '玉玺：视为使用【知己知彼】的选目标询问'],
     // Roguelike 模式的扩展牌（树上开花 / 水淹七军 / 趁火打劫 / 推心置腹 / 兵临城下）的

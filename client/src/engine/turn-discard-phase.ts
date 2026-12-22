@@ -41,6 +41,7 @@ import { maybeMenghuoJieZaiqi } from './game-actions/weizi-skills'
 import { maybeLvmengSpKeji } from './game-actions/sunquan-sp-skills'
 import { maybeWangjunChengliu } from './game-actions/zhangni-skills'
 import { maybeXiamingEnd } from './game-actions/liubian-skills'
+import { maybeBaoheEnd, maybeGuijiBackEnd } from './game-actions/zhangfei-sp-skills'
 import { maybeGanfurenZhijiePhaseEnd } from './game-actions/ganfuren-skills'
 import { maybeZhaoguMirrorEnd } from './game-actions/treasures'
 import { maybeZongshiDiscard } from './game-actions/liubiao-skills'
@@ -155,6 +156,10 @@ export function enterDiscardPhaseOrSkip(state: GameState, general: GeneralInstan
     if (state.pendingResponseQueue.length > 0) return
     // 智诫（甘夫人）：出牌阶段结束时结算本阶段获得与弃置张数
     maybeGanfurenZhijiePhaseEnd(state, general)
+    // 暴喝（SP张飞）：任意角色出牌阶段结束时可发动
+    if (maybeBaoheEnd(state, general)) return
+    // 闺忌（星孙尚香）：其下个出牌阶段结束时可再次交换手牌
+    if (maybeGuijiBackEnd(state, general)) return
     // 辖命（刘辩）：出牌阶段结束时可交给一名其他角色一张手牌
     if (maybeXiamingEnd(state, general)) return
     // 屯储（李丰）：出牌阶段结束时，可将任意张手牌置于武将牌上称为“粮”
@@ -578,7 +583,7 @@ const pickLuyushengRunwei: ResponseHandler = (state, general, pending, data) => 
     resumeDiscardPhase(state, general)
 }
 
-/** 锦帆①（星甘宁）：弃牌阶段开始时，可将至多三张手牌（每种花色一张）置于武将牌上 */
+/** 锦帆①（星甘宁）：弃牌阶段开始时，可将若干张手牌（每种花色一张，至少 1 张、至多三张）置于武将牌上 */
 function askJinfan(state: GameState, general: GeneralInstance): boolean {
     if (!general.alive || !hasSkillById(general, 'xingganning_jinfan')) return false
     if (general.skillsUsedThisTurn.includes('xingganning_jinfan_discard')) return false
@@ -591,7 +596,7 @@ function askJinfan(state: GameState, general: GeneralInstance): boolean {
         context: {
             skillId: 'xingganning_jinfan',
             skillName: '锦帆',
-            description: '将至多三张手牌置于武将牌上，称为“铃”（每种花色至多一张）',
+            description: '将若干张手牌置于武将牌上，称为“铃”（至少一张，至多三张，每种花色至多一张）',
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【锦帆】`)
@@ -615,9 +620,10 @@ const confirmJinfan: ResponseHandler = (state, general, pending, data) => {
         context: {
             skillId: 'xingganning_jinfan_pick',
             skillName: '锦帆',
-            description: '选择至多三张手牌（每种花色至多一张）置于武将牌上',
+            description: '选择若干张手牌（至少一张、至多三张，每种花色至多一张）置于武将牌上',
             count: Math.min(3, cands.length),
             minCount: 1,
+            mandatory: true,
             candidateCardIds: cands.map(c => c.id),
         },
     })

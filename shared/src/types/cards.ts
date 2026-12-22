@@ -96,10 +96,12 @@ export enum BasicCardName {
     PEACH = 'peach',
     WINE = 'wine',
     /**
-     * 毒（加强版牌堆专属，♠5/♠10）：出牌阶段，对你使用，你获得一枚“毒”；
+     * 毒（加强版牌堆专属，♥5 / ♣5 / ♠5 / ♣K / ♠K）：出牌阶段，对你使用，你获得一枚“毒”；
      * 当你正面失去【毒】时，你获得一枚“毒”；每个回合结束时，所有角色各弃置其所有“毒”并失去等量的体力
      */
     POISON = 'poison',
+    /** 影：无效果的牌，属于基本牌，花色均为 ♠A；只能从游戏外获得，进弃牌堆后销毁 */
+    SHADOW = 'shadow',
 }
 
 /** 锦囊牌子类型 */
@@ -143,6 +145,10 @@ export enum TrickCardName {
     TUIXIN = 'tuixin',
     /** 瞒天过海（董昭·妙略的衍生牌）：对一至两名区域内有牌的其他角色，依次获得其一张牌再交给其一张牌 */
     MANTIAN_GUOHAI = 'mantian_guohai',
+    /** 调虎离山（EX 牌）：出牌阶段，对一至两名其他角色使用；目标不计入距离和座次、不能使用牌且不能成为牌的目标直到回合结束，你摸一张牌 */
+    DIAOHU_LISHAN = 'diaohu_lishan',
+    /** 以逸待劳（EX 牌）：出牌阶段，对己方所有角色使用；每名目标角色各摸两张牌，然后弃置两张牌 */
+    YIYI_DAILAO = 'yiyi_dailao',
 }
 
 /** 装备区槽位（5 个：武器 / 防具 / +1马 / -1马 / 宝物） */
@@ -166,7 +172,7 @@ export const EQUIP_SLOT_ORDER: readonly EquipSlot[] = [
 /** 装备牌名 */
 export enum EquipmentCardName {
     // 武器
-    CROSSBOW = 'crossbow',               // 连弩
+    CROSSBOW = 'crossbow',               // 诸葛连弩
     DOUBLE_SWORDS = 'double_swords',     // 雌雄双股剑
     QINGGANG_SWORD = 'qinggang_sword',   // 青釭剑
     ICE_SWORD = 'ice_sword',             // 寒冰剑
@@ -248,6 +254,8 @@ export interface Card {
     originalTrickType?: TrickType
     /** 虚视为的牌（如神速/长标），不进入弃牌堆 */
     virtual?: boolean
+    /** 【影】：从游戏外生成的牌，进入弃牌堆后销毁 */
+    isShadow?: boolean
     /** 进入弃牌堆的回合序号（俭衣：本回合因弃置置入的防具牌） */
     discardTurn?: number
     /** 舰楼（闪王濬）已检视过这张进入弃牌堆的装备牌 */
@@ -327,6 +335,8 @@ export interface Card {
     gangjianOwnerIndex?: number
     /** 问计（SP刘琦）：这张牌是经「问计」从哪名角色手里交过来的——屯江按它继承来源角色的技能 */
     wenjiSourceGeneralId?: string
+    /** 问计（SP刘琦）：标记为“问计”牌，回合结束由屯江弃置 */
+    wenjiCard?: boolean
     /** 叛侵（孟获）：这张虚拟【南蛮入侵】由几张“蛮”转化而来 */
     panqinManCount?: number
     /** 叛侵：发动者下标 */
@@ -335,7 +345,7 @@ export interface Card {
     panqinDone?: boolean
     /**
      * 目标数上限覆盖：无谋（神吕布）把普通锦囊当【杀】使用时，
-     * 目标数等于转化前锦囊指定的目标数（借刀 2 个、南蛮/万箭对全场），
+     * 目标数等于转化前锦囊指定的目标数（借刀杀人 2 个、南蛮/万箭对全场），
      * 不能被方天画戟那套「默认 1 个目标」的上限卡住。
      */
     slashMaxTargetsOverride?: number
@@ -348,6 +358,10 @@ export interface Card {
     attackCountedThisTurn?: boolean
     /** 饮战（SP太史慈）：本【杀】的伤害修正（下一张-1 / 下下张+1） */
     taishiciSpYinzhanDelta?: number
+    /** 酖毒（吉平）：此牌是在摸牌阶段之外被其持有者获得的 */
+    jipingGainedOutsideDraw?: boolean
+    /** 酖毒（吉平）：被“视为【毒】”前的原牌名；进入弃牌堆时恢复 */
+    jipingDanduOriginalName?: BasicCardName | TrickCardName | EquipmentCardName
 }
 
 // ─────────────────────────────────────────────────────────────

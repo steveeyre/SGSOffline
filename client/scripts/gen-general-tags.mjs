@@ -83,8 +83,6 @@ const poolOf = (name) => {
 const POOL_NAMES = ['CLASSIC_POOL_IDS', 'BALANCE_POOL_IDS', 'BALANCE_EXT_POOL_IDS', 'BRAWL_POOL_IDS']
 const poolIds = [...new Set(POOL_NAMES.flatMap(poolOf))]
 if (poolIds.length === 0) fail('没从 generals.ts 解析出将池名单')
-/** 引擎标签层当前只接乱斗池，见下面 `scored` 的说明 */
-const BRAWL_POOL_IDS = poolOf('BRAWL_POOL_IDS')
 
 // ── 读表 ────────────────────────────────────────────────────────────────
 const workbook = readXlsx(xlsxPath)
@@ -183,7 +181,6 @@ if (extra.length > 0) {
     fail(`有 ${extra.length} 行标签既不在乱斗池、也不在统率三军的三张将池里：${extra.map((item) => `${item.name}(${item.id})`).join(' ')}`)
 }
 
-// 三池 52 行已按本体重估（F-326），冷主帅 O 权重改负（-4，主帅够不到人、纯输出是负资产），
 // 四池并集全部写进代码，只有一套口径。
 const scored = generals
 

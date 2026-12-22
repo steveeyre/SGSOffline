@@ -1,5 +1,5 @@
 /**
- * 乱斗池新批次 · 轮次 / 阶段 / 牌区状态触发与标记技能。
+ * 乱斗池 · 轮次 / 阶段 / 牌区状态触发与标记技能。
  * 技能文本以 generals.ts 为准。
  */
 import {
@@ -343,7 +343,6 @@ registerCardDeclaredHook((state, general, card, targets) => {
             zhangxuan_tongli_name: String(card.name),
             zhangxuan_tongli_targets: aliveTargets,
             zhangxuan_tongli_times: x,
-            zhangxuan_tongli_card_id: card.id,
         },
         false,
     )
@@ -397,7 +396,6 @@ registerDyingStartHook(120, (state, dying) => {
                     { action: 'decline', label: '不发动' },
                 ],
                 zhangxuan_shezang_owner: ownerIdx,
-                zhangxuan_shezang_dying: indexOfGeneral(state, dying),
             },
             false,
         )
@@ -918,7 +916,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_ZHUJI_SHIZUN, ((s
                     zhuji_sp_shizun_card_trick_type: ctx.zhuji_sp_shizun_card_trick_type,
                     zhuji_sp_shizun_card_nature: ctx.zhuji_sp_shizun_card_nature,
                     zhuji_sp_shizun_targets: ctx.zhuji_sp_shizun_targets,
-                    zhuji_sp_shizun_mode: 'extra',
                 },
                 immediate: true,
             })
@@ -1332,7 +1329,6 @@ registerDyingQueueHook(35, (state, target) => {
                 { action: 'decline', label: '不发动' },
             ],
             sunyi_xiongyi_owner: indexOfGeneral(state, target),
-            sunyi_xiongyi_dying: indexOfGeneral(state, target),
         },
     })
     addLog(state, `【${getGeneralName(target)}】可发动【凶疑】`)
@@ -2450,7 +2446,7 @@ registerDamageAftershock('afterDamageAny', 270, ({ state, attacker, target, amou
 })
 
 const GUANNING_RYZQ_SKILLS = [
-    'liubei_jie_rende', 'caochong_sp_renxin', 'caochong_renxin', 'liuzhang_mou_renshan', 'luotong_renzheng',
+    'liubei_jie_rende', 'caochong_shu_renxin', 'caochong_renxin', 'liuzhang_mou_renshan', 'luotong_renzheng',
     'guanyu_zhongyi', 'zhouchu_yilie', 'guanyu_jie_yijue', 'guanyu_sp_yijue', 'taishici_tianyi',
     'gongsunzan_yicong', 'jiangqin_shangyi', 'mouzhangxiu_haoyi', 'taoqian_yixiang',
     'zhangxuan_tongli', 'caosong_lilu',

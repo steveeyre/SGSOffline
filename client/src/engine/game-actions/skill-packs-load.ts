@@ -184,7 +184,6 @@ import './yangfeng-mou-skills'
 import './luoxian-sp-skills'
 import './liubian-skills'
 
-// 第二十一批（2026-12-13）
 import './yujin-jie-skills'
 import './sunliang-jie-skills'
 import './simalang-skills'
@@ -193,14 +192,14 @@ import './xiahouyuan-sp-skills'
 import './huaman-skills'
 import './gongsunzan-mou-skills'
 
-// 界程普调整（2026-12-14）：移除【疠火】，换入【殷鉴】
+// 界程普（殷鉴）
 import './chengpu-jie-skills'
-// 第二十二批（2026-12-14）：SP曹冲 / SP关平
+// SP曹冲 / SP关平
 import './guanping-sp-skills'
 import './caochong-sp-skills'
-// 第二十三批（2026-12-14）：刘表
+// 刘表
 import './liubiao-skills'
-// 第二十四批（2026-12-14）：田丰
+// 田丰
 import './tianfeng-skills'
 import './caozhen-skills'
 import './yujin-sp-skills'
@@ -208,15 +207,15 @@ import './liuqi-sp-skills'
 import './weiyan-shi-skills'
 import './wuyi-skills'
 import './guanqiujian-skills'
-// 第二十五批（2026-12-15）：董昭（妙略 / 迎驾 / 衍生锦囊【瞒天过海】）
+// 董昭（妙略 / 迎驾 / 衍生锦囊【瞒天过海】）
 import './dongzhao-skills'
-// 第二十六批（2026-12-15）：管辂（稽疑 / 观象）
+// 管辂（稽疑 / 观象）
 import './guanlu-skills'
-// 第三十二批（2026-12-16）：SP邓艾（军屯）
+// SP邓艾（军屯）
 import './dengai-sp-skills'
-// 第三十三批（2026-12-16）：刘繇（野破 / 狭局）
+// 刘繇（野破 / 狭局）
 import './liuyao-skills'
-// 第三十四批（2026-12-16）：阮籍（同醉 / 咏怀）
+// 阮籍（同醉 / 咏怀）
 import './ruanji-skills'
 import './wang-yang-zu-skills'
 import './zu-xun-lu-skills'
@@ -236,17 +235,25 @@ import './brawl-state-skills'
 import './brawl-active-new-skills'
 import './brawl-passive-new-skills'
 import './panghong-xiahoujie-skills'
-// 乱斗池 2026-12-20 批次：来莺儿 / SP董昭 / 界袁绍 / 神貂蝉 / 何进 / 阎柔 / 谋袁术
+// 来莺儿 / SP董昭 / 界袁绍 / 神貂蝉 / 何进 / 阎柔 / 谋袁术
 import './laiyinger-skills'
-// 乱斗池 2026-12-21 批次：SP姜维 / 何晏 / 伍孚 / 黄承彦 / SP严夫人 / 庞德公 / 张曼成 / 胡遵 / 魏讽
+// SP姜维 / 何晏 / 伍孚 / 黄承彦 / SP严夫人 / 庞德公 / 张曼成 / 胡遵 / 魏讽
 import './jiangwei-sp-skills'
-// 乱斗池 2026-12-21 第二批：诸葛果 / 星文丑 / 星颜良 / 朱佩兰 / 笮融
+// 诸葛果 / 星文丑 / 星颜良 / 朱佩兰 / 笮融
 import './zhugeguo-skills'
 // 主公技调整：举才（界曹丕）/ 激将改版（刘备、界刘备）/ 任能（孙权、孙权-竞、SP孙权）
 import './lord-skills'
 // 刘琦（问计 / 屯江）
 import './liuqi-skills'
-// 乱斗池分类技能包（active / phase / card / damage / hand / state）
 // 加强版牌堆「毒」规则（直接 value import 的模块，也需登记在唯一加载清单，防漏装配）
 import './poison-skills'
 import './lord-more-skills'
+// 吉平 / 数张梁 / 王荣
+import './jiping-skills'
+import './shu-zhangliang-skills'
+import './wangrong-skills'
+// 王凌 / 辛宪英
+import './wangling-xinxianying-skills'
+import './zhangfei-sp-skills'
+import './zhangren-caofang-skills'
+import './simazhao-skills'

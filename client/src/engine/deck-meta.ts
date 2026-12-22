@@ -1,28 +1,28 @@
 /**
  * 牌堆比例基准：AI 用它估计“未知牌里有什么”。只做概率估计，不读取牌堆内容。
  *
- * 不同模式的牌堆构成不同，基准必须按本局牌堆取：
- * - 统率三军 163（`tongshuai161`，含 5 张宝物 + 2 张毒；关掉加强版开关是 156）
- * - 欢乐成双 / 斗地主 167（统率 163 + 闪电♠A/♥Q + 无懈♦Q + 藤甲♠2；关掉加强版开关是 160）
- * - 标准 108、肉鸽自定义牌堆
+ * 所有竞技模式统一使用「标准 + EX + 军争」牌堆：
+ * - 加强版开关开启：172 张（常驻 160 + 宝物 5 + 毒 5 + EX 锦囊 2；基本 92 / 锦囊 50 / 装备 30）
+ * - 加强版开关关闭：160 张（基本 87 / 锦囊 48 / 装备 25）
+ * 爬塔模式使用自己的自定义牌堆。
  * 对局建局时把实际牌堆交给 `deckMetaFromDeck` 算出 `state.deckMeta`；
- * 没算出来的旧存档/中间局面按模式回退（见 `deckMetaOf`）。
+ * 没算出来的旧存档/中间局面回退到满编竞技牌堆（172 张）。
  */
-import { BasicCardName, Card, EquipmentCardName, GameMode, GameState, TrickCardName } from 'sgsoffline-shared'
+import { BasicCardName, Card, EquipmentCardName, GameState, TrickCardName } from 'sgsoffline-shared'
 
-/** 统率三军 163 张牌堆（含 5 宝物 + 2 毒）的常见比例（社区统计），也是缺省回退值 */
-export const DECK_SIZE = 163
+/** 统一竞技牌堆（加强版开启，172 张）的常见比例，也是缺省回退值 */
+export const DECK_SIZE = 172
 
 export const KEY_CARD_COUNTS = {
-    slash: 44,
+    slash: 46,
     dodge: 24,
     wine: 5,
     peach: 12,
-    negate: 6,
+    negate: 7,
     overindulgence: 3,
     supply_shortage: 2,
     crossbow: 2,
-    barbarians: 3,
+    barbarians: 1,
     arrows: 1,
     harvest: 2,
     peach_garden: 1,
@@ -33,29 +33,30 @@ export const KEY_CARD_COUNTS = {
 export type KeyCardKind = keyof typeof KEY_CARD_COUNTS
 
 /**
- * 全牌堆的黑牌占比：统率 163 是 82/163（161 的 80/161 + 两张黑桃毒）。
+ * 全牌堆的黑牌占比：172 张中 ♠♣ 各 43 张 = 86 黑 / 86 红；关闭加强版开关的 160 张中
+ * ♠♣ 各 40 张 = 80 黑 / 80 红，两种口径均为 1/2。
  *
  * 「黑牌当闪」（倾国）、「黑牌当无懈」（看破）这类技能的推断要看花色，
  * 而未知牌池里还剩多少黑牌只能由「牌堆黑牌总数 − 已公开黑牌」反推，
  * 所以这个基准必须和牌堆构成一致（`checks/repo/_deck-check.ts` 校验）。
  */
-export const DECK_BLACK_RATIO = 82 / 163
+export const DECK_BLACK_RATIO = 1 / 2
 
-/** 军争 167 张牌堆的黑牌占比：82 黑 81 红 + 藤甲♠2 黑、闪电♠A 黑、闪电♥Q/无懈♦Q 红 = 84/167 */
-export const JUNZHENG_BLACK_RATIO = 84 / 167
+/** 军争 / 竞技牌堆与统率共用同一份 172 张牌表，黑牌占比同为 1/2 */
+export const JUNZHENG_BLACK_RATIO = 1 / 2
 
 /**
- * 每类关键牌里的黑牌占比（按统率 156 实体牌堆统计，由 `_deck-check.ts` 对着
+ * 每类关键牌里的黑牌占比（按常驻 160 张实体牌堆统计，由 `_deck-check.ts` 对着
  * `createDeck()` 逐类校验）。用它把「这张牌更可能是黑牌」折算成该类牌的权重：
- * 同一类牌里黑红混编（杀 30/44、无懈 4/6），只按牌型加权会把花色偏好摊平。
+ * 同一类牌里黑红混编（杀 32/46、无懈 4/7），只按牌型加权会把花色偏好摊平。
  */
 export const KIND_BLACK_SHARE: Record<KeyCardKind, number> = {
-    slash: 30 / 44,
+    slash: 32 / 46,
     // 闪与桃在牌堆里全是红牌（24/24、12/12），任何花色偏好都不该改变它们的权重
     dodge: 0,
     peach: 0,
     wine: 4 / 5,
-    negate: 4 / 6,
+    negate: 4 / 7,
     overindulgence: 2 / 3,
     supply_shortage: 1,
     crossbow: 1 / 2,
@@ -77,7 +78,7 @@ export interface DeckMeta {
 /**
  * 牌名 → 统计口径。
  *
- * 【杀】按全部杀统计（普通杀 30 + 雷杀 9 + 火杀 5 = 44）：KEY_CARD_COUNTS.slash 就是这个口径。
+ * 【杀】按全部杀统计（普通杀 32 + 雷杀 9 + 火杀 5 = 46）：KEY_CARD_COUNTS.slash 就是这个口径。
  * 牌池扣减、明牌统计与 `predictEnemyTurn` 都只走这一份 `keyKindOf`：另立一份「只认普通杀」
  * 的映射会让弃牌堆里的火杀/雷杀不扣减 `left('slash')`，剩余杀数被系统性高估。
  */
@@ -111,17 +112,14 @@ function zeroCounts(): Record<KeyCardKind, number> {
     return counts
 }
 
-/** 统率三军 163 张（= KEY_CARD_COUNTS；毒不计入关键牌类） */
+/** 统一竞技牌堆（加强版开启 172 张；毒与宝物不计入关键牌类） */
 export const DECK_META_TONGSHUAI161: DeckMeta = {
     size: DECK_SIZE,
     counts: { ...KEY_CARD_COUNTS },
 }
 
-/** 军争 167 张：163 张之上多一张无懈可击♦Q（另有闪电×2、藤甲♠2 不计入关键牌类） */
-export const DECK_META_JUNZHENG165: DeckMeta = {
-    size: 167,
-    counts: { ...KEY_CARD_COUNTS, negate: 7 },
-}
+/** 兼容旧名字：所有竞技模式现在使用同一份牌堆基准 */
+export const DECK_META_JUNZHENG165: DeckMeta = DECK_META_TONGSHUAI161
 
 /** 从实际牌堆算出基准；建局时调用，之后随对局沿用 */
 export function deckMetaFromDeck(deck: Card[]): DeckMeta {
@@ -143,11 +141,10 @@ function normalizeMeta(meta: { size: number; counts: Record<string, number> }): 
 
 /**
  * 本局基准：优先用建局时算出的 `state.deckMeta`；
- * 没有时按模式回退——欢乐成双/斗地主是军争 165，其余按统率 161。
+ * 没有时统一回退到满编竞技牌堆（172 张）。
  */
 export function deckMetaOf(state?: Pick<GameState, 'mode' | 'deckMeta'> | null): DeckMeta {
     if (state?.deckMeta) return normalizeMeta(state.deckMeta)
-    if (state?.mode === GameMode.HUANLE_SHUANG || state?.mode === GameMode.DOUDIZHU || state?.mode === GameMode.FOUR_VS_FOUR) return DECK_META_JUNZHENG165
     return DECK_META_TONGSHUAI161
 }
 

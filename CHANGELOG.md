@@ -4236,7 +4236,7 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
 
 ---
 
-### 2026-12-17 F-591 基建（UI 材质续三）：按钮与徽章接入宣纸纤维 / 洒金纸 / 印泥斑驳真实贴图，大厅与结算标题下补墨笔横扫
+### 2026-12-17 F-591 基建：UI 材质续三 —按钮与徽章接入宣纸纤维 / 洒金纸 / 印泥斑驳真实贴图，大厅与结算标题下补墨笔横扫
 
 #### 文本依据
 
@@ -4267,7 +4267,7 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
 
 ---
 
-### 2026-12-17 F-602 基建（UI 对局底部）：装备栏字号收到 12 档显示全「白银狮子」/ 手牌按实测高度撑满按钮下方空档 / 技能次数取消 99 哨兵改 null 表示无限发动
+### 2026-12-17 F-602 基建：UI 对局底部 —装备栏字号收到 12 档显示全「白银狮子」/ 手牌按实测高度撑满按钮下方空档 / 技能次数取消 99 哨兵改 null 表示无限发动
 
 #### 文本依据
 
@@ -4299,7 +4299,7 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
 
 ---
 
-### 2026-12-17 F-605 基建（UI 对局询问）：奇策/天妒/妙弦/并驱的普通锦囊选择改悬浮牌面面板 / 中央文案改为「你：视为使用一张普通锦囊牌」
+### 2026-12-17 F-605 基建：UI 对局询问 —奇策/天妒/妙弦/并驱的普通锦囊选择改悬浮牌面面板 / 中央文案改为「你：视为使用一张普通锦囊牌」
 
 #### 文本依据
 
@@ -4326,7 +4326,7 @@ P0 已全部落地。下一步按 P1 顺序推进：`useSkill` 预检 → 弃牌
 
 ---
 
-### 2026-12-19 F-649 基建（AI 选将）：武将评分改按 generals-tags.xlsx 统率三军六位置最高位置分
+### 2026-12-19 F-649 基建：AI 选将 —武将评分改按 generals-tags.xlsx 统率三军六位置最高位置分
 
 #### 文本依据
 
@@ -13706,7 +13706,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - 新增：奋剑视为使用【桃】时先弹取消；取消后不回血、扣 1 枚“忍”；不取消则正常回血且不扣“忍”。
 - `tsc --noEmit` 干净；`simayi`、`skills-2b`、`checks-core` 全绿。
 
-### 2026-12-14 F-414 【自守】【宗室】乱斗池新增刘表，并给牌表花色点数分布加上常驻断言
+### 2026-12-14 F-414 基建： 【自守】【宗室】乱斗池新增刘表，并给牌表花色点数分布加上常驻断言
 
 #### 修复前现象
 
@@ -13788,7 +13788,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - 128 个主动技的 `maxUses=99`（文本没写次数上限），界面按钮不再变灰。其中「文本漏写次数」的那些要靠条款表逐批登记，不能靠这层兜住。
 - 界面仍按**回合**读 `skillsUsedThisTurn`，引擎已按**阶段**裁决：同一回合出现第二个出牌阶段时，按钮不会重新亮（偏严，不会超发）。
 
-### 2026-12-14 F-417 【矜谨】技能名用字与实现不一致，12 条断言被判零；卫境 / 款塞 / 陈情 补条款断言
+### 2026-12-14 F-417 基建： 【矜谨】技能名用字与实现不一致，12 条断言被判零；卫境 / 款塞 / 陈情 补条款断言
 
 #### 修复前现象
 
@@ -13922,7 +13922,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 
 - 剩 5 条全是「限次」：鲁肃谋断「每阶段限跳过一次」、李婉别郡「每名其他角色的出牌阶段限一次」、马良迎援「每种牌名每回合限一次」、陈宫铭策「出牌阶段限一次」、荀谌英襄「每轮限一次」。可照 F-419（称贤）的手法批量做——先看是走引擎文本档还是技能自有字段，前者读 `skillUsesByPhase` 记账，后者做闸门两侧。
 
-### 2026-12-14 F-422 【酒色】【横征】【崩坏】界董卓 8 体力三技整组重做
+### 2026-12-14 F-422 基建： 【酒色】【横征】【崩坏】界董卓 8 体力三技整组重做
 
 #### 修复前现象
 
@@ -14176,7 +14176,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - 剩余 105 个未登记：`每回合限` / `每轮限` 共 33 个（要逐条断言，走 N 的分批），其余是限定技、按牌名、按目标、`limit X` 动态上限一类，需要先判定算不算「次数」再决定登记还是从扫描里排除。
 - `max >= 99` 的技能（动态上限、视为未发动过）被排除在 engine 档之外，仍在队列里；它们是「按钮亮着但文本说限次」的另一类风险，探针 `probe:limit` 只覆盖主动技，被动触发型还没手段。
 
-### 2026-12-14 F-431 闪朱儁【拒降】：点"不发动"仍会弃牌并占掉本回合那一次
+### 2026-12-14 F-431 基建： 闪朱儁【拒降】：点"不发动"仍会弃牌并占掉本回合那一次
 
 #### 修复前现象
 
@@ -14199,7 +14199,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - `SKILL_ACTIVATE_CONFIRM` 一共 296 处注册，本轮只按条款表抽到的这一个验过"拒绝不改状态"。其余里肯定还有同款：handler 不判 `data.action`，decline 直接当 confirm 执行。下一步该做的是通用样例——对每个可拒绝的主动技，走一遍"拒绝后状态逐字段不变"，而不是继续靠条款表碰运气。
 - N 的「每回合 / 每轮限」还有 29 个没补断言（27 → 这批做了 4 个，剩 23 个另加其他组）。
 
-### 2026-12-14 F-432 界卧龙诸葛亮【藏拙】：点"不发动"会把 decline 当牌名记下
+### 2026-12-14 F-432 基建： 界卧龙诸葛亮【藏拙】：点"不发动"会把 decline 当牌名记下
 
 #### 修复前现象
 
@@ -14223,7 +14223,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - 1 个崩溃：`wangyuanji_shiyu_pick` 读 `undefined.generalId`，多半是手工上下文缺字段，需按真实触发路径复核。
 - 探针的询问是手工造的，不带触发时的目标/牌 id，所以「缺失 → 默认值」已过滤，但"流程因此推进到下一回合"的一类（`turnSerial 9→10`）仍是噪声，得用真实路径才能定论。
 
-### 2026-12-14 F-433 族左慈【役魂】、SP秦朗【昊宠】：点"不发动"仍会选定花色 / 改手牌上限
+### 2026-12-14 F-433 基建： 族左慈【役魂】、SP秦朗【昊宠】：点"不发动"仍会选定花色 / 改手牌上限
 
 #### 修复前现象
 
@@ -14300,7 +14300,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - `respond-skill-activate-confirm.tsx` 里还有 10 处技能专属分支（称象、英魂、密计、两助、弘援、石斧、青龙偃月刀、流离、天香、谋溃）把「放弃」硬写在分支里，不看 mandatory。这些对应的技能文本都含"可以"，行为正确，暂不改；等哪天其中某个技能需要标 mandatory，得先把那处按钮一起包进判断。
 - `wangyuanji_shiyu_pick` 的拒绝路径崩溃仍未查。
 
-### 2026-12-14 F-436 王元姬【识预】盲选取牌：上下文缺目标时拿 undefined 去取武将名，拒绝路径直接抛异常
+### 2026-12-14 F-436 基建： 王元姬【识预】盲选取牌：上下文缺目标时拿 undefined 去取武将名，拒绝路径直接抛异常
 
 #### 修复前现象
 
@@ -14321,7 +14321,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-26.ts`：4 条断言全绿。
 - `npx tsc -b` 干净，六片常驻全绿。
 
-### 2026-12-14 F-437 谋关羽【威临】、界刘封【侵凌】：补「每回合限一次」的换回合断言，未登记限次技能从 101 降到 99
+### 2026-12-14 F-437 基建： 谋关羽【威临】、界刘封【侵凌】：补「每回合限一次」的换回合断言，未登记限次技能从 101 降到 99
 
 #### 修复前现象
 
@@ -14364,7 +14364,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - `npx tsc -b` 干净（JSX 嵌套全部合法）。
 - `_checks-skills-26` 4 条全绿，六片常驻全绿。
 
-### 2026-12-14 F-439 SP钟繇【活墨】：扣置黑牌后点「放弃」，牌留在牌堆顶、手牌少一张
+### 2026-12-14 F-439 基建： SP钟繇【活墨】：扣置黑牌后点「放弃」，牌留在牌堆顶、手牌少一张
 
 #### 修复前现象
 
@@ -14388,7 +14388,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 
 - 探针的手工上下文缺字段会走安全分支，真实路径的泄漏会被漏掉。要彻底覆盖，得让探针按真实触发路径造询问（已知遗留，见 F-434）。
 
-### 2026-12-14 F-440 条款补断第十一批：SP钟繇【活墨】、朱绩【竭逐】，未登记限次技能 99 → 97
+### 2026-12-14 F-440 基建： 条款补断第十一批：SP钟繇【活墨】、朱绩【竭逐】，未登记限次技能 99 → 97
 
 #### 修复前现象
 
@@ -14409,7 +14409,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - `npm run check -- skill-spec`：已登记限次技能 142 个，未登记 97 个（基线 97）。
 - `npx tsc -b` 干净，六片常驻全绿，拒绝路径 4 条全绿。
 
-### 2026-12-14 F-441 族陆景【绝围】：一次排查误判——响应其实写在 `responses/slash.ts` 的表里，手写的重复实现已回滚
+### 2026-12-14 F-441 基建： 族陆景【绝围】：一次排查误判——响应其实写在 `responses/slash.ts` 的表里，手写的重复实现已回滚
 
 #### 修复前现象
 
@@ -14429,7 +14429,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - 反向实验：把 `responses/slash.ts` 里的表键改成 `'...|lujing_zu_juewei_TEMPEXP'` → 绝围 6 条立刻红；还原后恢复。
 - `npx tsc -b` 干净，六片常驻全绿。
 
-### 2026-12-14 F-442 条款补断第十二批：族陆景【绝围】，未登记限次技能 97 → 96
+### 2026-12-14 F-442 基建： 条款补断第十二批：族陆景【绝围】，未登记限次技能 97 → 96
 
 #### 修复前现象
 
@@ -14467,7 +14467,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - 反向实验：把 `responses/slash.ts` 里绝围的 `'SKILL_ACTIVATE_CONFIRM|lujing_zu_juewei':` 表键改名 → 立刻红并点名叫「`lujing_zu_juewei`（game-actions\card-play-tail.ts）」；还原后恢复全绿。这条实验同时验证了「新增一条只 push 不接的询问」会被当场抓住。
 - `npm run check -- skill-spec|skill-assert|max-uses-sync|skill-dualkey|skill-name-consistency|ledger-recurrence` 六片全绿；`npx tsc -b` 干净。
 
-### 2026-12-14 F-444 星诸葛瑾【弘雅】：文本写「每回合限一次」，实现按**轮**记次——一轮只有一个人能挡，其余全漏
+### 2026-12-14 F-444 基建： 星诸葛瑾【弘雅】：文本写「每回合限一次」，实现按**轮**记次——一轮只有一个人能挡，其余全漏
 
 #### 修复前现象
 
@@ -14489,7 +14489,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：条款表 176 条 / 145 技能，未登记限次 96 → 94。
 - `npm run check -- skill-spec|skill-assert|max-uses-sync|skill-dualkey|skill-name-consistency` 全绿；`npx tsc -b` 干净。
 
-### 2026-12-14 F-445 谋孟获【再砺】：记次与「击虚」重置写在弹询问之前——点取消就白烧一次机会
+### 2026-12-14 F-445 基建： 谋孟获【再砺】：记次与「击虚」重置写在弹询问之前——点取消就白烧一次机会
 
 #### 修复前现象
 
@@ -14513,7 +14513,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：条款表 182 条 / 147 技能，未登记限次 94 → 92。
 - `npm run check -- skill-spec|skill-assert|max-uses-sync|skill-dualkey|skill-name-consistency` 全绿；`npx tsc -b` 干净。
 
-### 2026-12-14 F-446 周处【义烈】：把「行动单元大回合」当成「每轮」——一轮内会被重置多次
+### 2026-12-14 F-446 基建： 周处【义烈】：把「行动单元大回合」当成「每轮」——一轮内会被重置多次
 
 #### 修复前现象
 
@@ -14746,7 +14746,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - 九项常驻检查全绿：`_ledger-recurrence`、`_assert-setup`、`_skill-spec`、`_round-basis`、`_skill-assert-coverage`、`_max-uses-sync`、`_orphan-ask`、`_skill-dualkey`、`_skill-name-consistency`。
 - `npx tsc -b` 干净。
 
-### 2026-12-14 F-448 乱斗池修改项：界孙坚【英魂】、刘表【自守】、徐盛【破军】整组重做（删【疑城】）
+### 2026-12-14 F-448 基建： 乱斗池修改项：界孙坚【英魂】、刘表【自守】、徐盛【破军】整组重做（删【疑城】）
 
 #### 修复前现象
 
@@ -14776,7 +14776,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - 「你交给该角色 X 张『军』，获得剩余的『军』」：取牌上限就是 X，所以按 `min(X, 军数)` 必然全部交还，「获得剩余的军」这一分支当前打不出来；保留实现以备文本再改（例如改成「至多 2X 张」）。
 - 六名新将（吴懿 / 势魏延 / 刘琦 / SP 于禁 / 曹真 / 田丰）尚未落盘，另条记录。
 
-### 2026-12-14 F-454 乱斗池新增六将【问计】【屯江】（吴懿 / 势魏延 / 刘琦 / SP于禁 / 曹真 / 田丰）
+### 2026-12-14 F-454 基建： 乱斗池新增六将【问计】【屯江】（吴懿 / 势魏延 / 刘琦 / SP于禁 / 曹真 / 田丰）
 
 #### 修复前现象
 
@@ -14842,7 +14842,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 
 - 镇敌的「受到伤害后」入口在 `_checks-caozhen.ts` 里没有独立断言，条款 206 目前只引用了「出牌阶段开始询问」；补一条受伤入口断言后再把 clause 的覆盖补全。
 - 克己的「手牌上限+X」属数值条款，未入表（本批只补限次与觉醒封锁两条）。
-### 2026-12-14 F-457 【厉行】同一次用牌只问一次：修 SP于禁 单局不终局（8000 步 / 厉行 11686 次）
+### 2026-12-14 F-457 基建： 【厉行】同一次用牌只问一次：修 SP于禁 单局不终局（8000 步 / 厉行 11686 次）
 
 #### 修复前现象
 
@@ -14894,7 +14894,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 
 - `dengai_shan_piqi`（辟奇）需要真实连发两次的断言，当前 `_checks-shan18.ts` 那版是手塞计数。
 - `_assert-setup-check` 的启发式放过了一种情况：手塞发生在最后一次真实调用**之前**时会被当成「输入参数」。辟奇就是这种形态（`piqiCount = 2` 写在发动之前）。这条启发式要不要收紧（把「与限次字段同名的赋值」一律视为可疑），需要单独评估，否则同类断言还会混进来。
-### 2026-12-15 F-459 【辟奇】次数断言去注水：真实连发两次替换手塞计数
+### 2026-12-15 F-459 基建： 【辟奇】次数断言去注水：真实连发两次替换手塞计数
 
 #### 修复前现象
 
@@ -15075,7 +15075,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - 条款表「可选」维度未开工。做的话优先挑已经有测试文件的技能，避免为了写断言再造一套场景。
 - 界克己式的「文本写可以、实现强制」目前仍需人工发现；`_max-uses-sync-check` 管的是次数，`_skill-polarity-check` 管的是有询问时的极性，两者都不覆盖这一层。
 
-### 2026-12-15 F-461 势魏延【饮战】「乘势」改双条件 + 吴懿【识变】②补齐普通锦囊
+### 2026-12-15 F-461 基建： 势魏延【饮战】「乘势」改双条件 + 吴懿【识变】②补齐普通锦囊
 
 #### 修复前现象
 
@@ -15245,7 +15245,7 @@ huban / huban_huiyun                wukuang / wukuang_lianzhu
 - 缺口候选仍有约 260 条未处理，多数是片段与断言语义对不上（例如「技能在某阶段不触发」被配上了「出牌阶段限一次」这种泛片段）。下一轮应先扩 `kind` 语义规则，再批量落，不能只靠关键词匹配。
 - 武将卡属性检查（「体力上限 4、势力魏」）会混进技能名匹配，必须在探针里按 id 是否属于技能来过滤。
 
-### 2026-12-15 F-469 乱斗池：界孙策【魂姿】改体力 1 当场觉醒、毌丘俭【征荣】改伤害牌指定目标、新增董昭（妙略 / 迎驾 / 【瞒天过海】）
+### 2026-12-15 F-469 基建： 乱斗池：界孙策【魂姿】改体力 1 当场觉醒、毌丘俭【征荣】改伤害牌指定目标、新增董昭（妙略 / 迎驾 / 【瞒天过海】）
 
 #### 修复前现象
 
@@ -16152,7 +16152,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `_skill-confirm-policy` 的刚烈一条仍是红的（并行改动 `ai-respond/skill-activate-confirm.ts` 引起）。
 
 
-### 2026-12-15 F-485 【芳踪】花鬘三技（芳踪 / 象阵 / 嬉战），零断言 51 → 48；红项根因是无懈窗口没结算（非产品 bug）
+### 2026-12-15 F-485 基建： 【芳踪】花鬘三技（芳踪 / 象阵 / 嬉战），零断言 51 → 48；红项根因是无懈窗口没结算（非产品 bug）
 
 #### 修复前现象
 
@@ -16205,7 +16205,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 零断言还剩 **48 个**，下一批候选：`sunluyu_meibu / mumu / zhixi`、`xizhicai_chouce`、`bulianshi_anxu`、`hetaihou_zhendu`。
 
 
-### 2026-12-15 F-486 【魅步】孙鲁育三技（魅步 / 穆穆 / ☆止息），零断言 48 → 45；修掉「距离视为1」只写不读与「打出【杀】」漏拦
+### 2026-12-15 F-486 基建： 【魅步】孙鲁育三技（魅步 / 穆穆 / ☆止息），零断言 48 → 45；修掉「距离视为1」只写不读与「打出【杀】」漏拦
 
 #### 修复前现象
 
@@ -16264,7 +16264,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
   `gaoshun_jinjiu`、`guohuai_jingce`。
 
 
-### 2026-12-15 F-487 【鸩毒】筹策 / 安恤 / 鸩毒三技，零断言 45 → 42；修掉鸩毒三处不一致
+### 2026-12-15 F-487 基建： 【鸩毒】筹策 / 安恤 / 鸩毒三技，零断言 45 → 42；修掉鸩毒三处不一致
 
 #### 修复前现象
 
@@ -16326,7 +16326,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 零断言还剩 **42 个**，下一批候选：`gaoshun_jinjiu`、`guohuai_jingce`、`lidiam_ji_duanjin`、
   `lingju_fenxin`、`liru_fencheng`。
 
-### 2026-12-15 F-488 【禁酒】禁酒 / 精策 / 断津三技，零断言 42 → 39；手牌上限改成永久加值、断津改成两步选牌
+### 2026-12-15 F-488 基建： 【禁酒】禁酒 / 精策 / 断津三技，零断言 42 → 39；手牌上限改成永久加值、断津改成两步选牌
 
 第三批零断言技能：**禁酒（界高顺）/ 精策（界郭淮）/ 断津（骥李典）**。
 三者都在「结算细节」上，文本一句话，实现藏在三个不同的公共通道里，因此三处不一致都属于
@@ -16393,7 +16393,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 零断言还剩 **39 个**，下一批候选：`lingju_fenxin`、`liru_fencheng`、`maliang_zishu`、
   `mizhu_jujia`、`panjun_guanwei`。
 
-### 2026-12-15 F-489 【焚心】焚心 / 焚城 / 自书三技，零断言 39 → 36；修掉焚心「限一次」、自书丢错人的牌
+### 2026-12-15 F-489 基建： 【焚心】焚心 / 焚城 / 自书三技，零断言 39 → 36；修掉焚心「限一次」、自书丢错人的牌
 
 第四批零断言技能：**焚心（灵雎）/ 焚城（界李儒）/ 自书（马良）**。
 这三个都是「文本一句话、实现散在三处」的技能，其中两个的 bug 属于「跑一百局也未必撞上一次」。
@@ -16463,7 +16463,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 零断言还剩 **36 个**，下一批候选：`mizhu_jujia`、`panjun_guanwei`、
   `peixiu_xingtu`、`qinlang_xianying`。
 
-### 2026-12-15 F-490 【观微】巨贾 / 观微 / 行图三技，零断言 36 → 33；观微从来没触发过、行图「不计次数」只写了日志
+### 2026-12-15 F-490 基建： 【观微】巨贾 / 观微 / 行图三技，零断言 36 → 33；观微从来没触发过、行图「不计次数」只写了日志
 
 第五批零断言技能：**巨贾（糜竺）/ 观微（潘濬）/ 行图（裴秀）**。
 这一批的两个 bug 都是同一种形态：**字段只读不写**。读的地方写得好好的，写的地方根本不存在，
@@ -16535,7 +16535,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 零断言还剩 **33 个**，下一批候选：`peixiu_xingtu` 已做、`qinlang_xianying`、`quhuang_qiejian`、
   `simalang_quji`、`simalang_xinghua`。
 
-### 2026-12-15 F-491 【切谏】贤膺 / 去疾 / 切谏三技，零断言 33 → 30；切谏的弃牌不再替玩家挑
+### 2026-12-15 F-491 基建： 【切谏】贤膺 / 去疾 / 切谏三技，零断言 33 → 30；切谏的弃牌不再替玩家挑
 
 第六批零断言技能：**贤膺（秦朗）/ 去疾（司马朗）/ 切谏（屈晃）**。
 去疾基本对得上，贤膺与切谏各修一处：都是「该玩家做的两个决定被压成一个」。
@@ -16597,7 +16597,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 零断言还剩 **30 个**，下一批候选：`simalang_xinghua`、`sunjun_beizhu`、`sunliang_jie_chezheng`、
   `wangguan_miaoyan`、`yang_zu_quhuo`。
 
-### 2026-12-15 F-492 【兴化】+【备诛】+【掣政】零断言清零（第七批）
+### 2026-12-15 F-492 基建： 【兴化】+【备诛】+【掣政】零断言清零（第七批）
 
 #### 修复前现象
 
@@ -16646,7 +16646,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 零断言还剩 **27 个**，下一批候选：`wangguan_miaoyan`、`yang_zu_quhuo`、`zhanghua_jianhe`、
   `lu_zu_zelie`、`zhoufei_kongsheng`。
 
-### 2026-12-15 F-493 【剑合】+【谬焰】+【去惑】零断言清零（第八批，修三个真 bug）
+### 2026-12-15 F-493 基建： 【剑合】+【谬焰】+【去惑】零断言清零（第八批，修三个真 bug）
 
 #### 修复前现象
 
@@ -16701,7 +16701,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 零断言还剩 **24 个**，下一批候选：`lu_zu_zelie`（泽烈）、`zhoufei_kongsheng`（箜声）、
   `huaxiong_shizhan`（恃战）、`taishici_hanzhan`（酣战）、`yanliang_shuangxiong`（双雄）。
 
-### 2026-12-15 F-494 【泽烈】+【势斩】+【双雄】零断言清零（第九批，补两条实现缺口）
+### 2026-12-15 F-494 基建： 【泽烈】+【势斩】+【双雄】零断言清零（第九批，补两条实现缺口）
 
 #### 修复前现象
 
@@ -16749,7 +16749,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 零断言还剩 **21 个**，下一批候选：`zhoufei_kongsheng`（箜声）、`taishici_hanzhan`（酣战）、
   `zhaoyun_shen_juejing`（绝境）、`yujin_jie_yizhong`（毅重）、`yujin_jie_zhenjun`（镇军）。
 
-### 2026-12-15 F-495 【绝境】+【镇军】+【毅重】零断言清零（第十批）
+### 2026-12-15 F-495 基建： 【绝境】+【镇军】+【毅重】零断言清零（第十批）
 
 #### 修复前现象
 
@@ -16796,7 +16796,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 零断言还剩 **18 个**，下一批候选：`zhoufei_kongsheng`（箜声）、`taishici_hanzhan`（酣战）、
   `zhaoyan_tongxie`（通携）、`zhangzhao_guzheng`（固政）、`zhoufei_liangyin`（良姻）。
 
-### 2026-12-15 F-496 【固政】+【良姻】+【酣战】零断言清零（第十一批，修 3 个真 bug）
+### 2026-12-15 F-496 基建： 【固政】+【良姻】+【酣战】零断言清零（第十一批，修 3 个真 bug）
 
 #### 修复前现象
 
@@ -16862,7 +16862,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
   与天辩①同一类问题，已一并记入待修。
 - 零断言还剩 **15 个**，下一批候选：`zhoufei_kongsheng`（箜声）、`zhaoyan_tongxie`（同协）。
 
-### 2026-12-15 F-498 【解悬】+【铭戒】+【溃诛】零断言清零（第十二批，修 2 个真 bug）
+### 2026-12-15 F-498 基建： 【解悬】+【铭戒】+【溃诛】零断言清零（第十二批，修 2 个真 bug）
 
 #### 修复前现象
 
@@ -16919,7 +16919,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
   `guanyu_mou_duoshou`、`huanjie_shi_gongmou`、`liushan_jie_xiangle`、`lusu_jing_tamo`、
   `lvbu_jing_xiaoxiong`、`qinlang_sp_haochong`、`zhaoyan_tongxie`、`zhoufei_kongsheng`、`zhurong_mou_renche`。
 
-### 2026-12-15 F-497 【稽疑】管辂（稽疑 / 观象）进乱斗池：拼点循环 + 目标×效果组合 + 只算伤害的【闪电】
+### 2026-12-15 F-497 基建： 【稽疑】管辂（稽疑 / 观象）进乱斗池：拼点循环 + 目标×效果组合 + 只算伤害的【闪电】
 
 #### 修复前现象
 
@@ -17000,7 +17000,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 仍余唯一红项 `_position-check`：`docs/武将标签/generals-tags.xlsx` 缺 8 名武将
   （`tianfeng caozhen yujin_sp liuqi weiyan_shi wuyi dongzhao guanlu`）的十维标签，
   需作者补表后 `npm run tags:gen`（非代码缺口）。
-### 2026-12-15 F-499 【昊宠】+【榻谟】+【享乐】零断言清零（第十三批）
+### 2026-12-15 F-499 基建： 【昊宠】+【榻谟】+【享乐】零断言清零（第十三批）
 
 #### 修复前现象
 
@@ -17049,7 +17049,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
   `guanyu_mou_duoshou`、`huanjie_shi_gongmou`、`lusu_jing_tamo` 已清、`lvbu_jing_xiaoxiong`、
   `qinlang_sp_haochong` 已清、`zhaoyan_tongxie`、`zhoufei_kongsheng`、`zhurong_mou_renche`。
 
-### 2026-12-15 F-500 【保京】+【骤临】+【夺首】+【虓雄】零断言清零（第十四批，仅补断言）
+### 2026-12-15 F-500 基建： 【保京】+【骤临】+【夺首】+【虓雄】零断言清零（第十四批，仅补断言）
 
 **修复前现象**
 
@@ -17071,7 +17071,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `node scripts/run-checks.mjs checks/repo/` → 全部 32 项通过
 - `npx tsc -b` → 通过
 
-### 2026-12-15 F-501 【剿狄】+【刃掣】零断言清零（第十五批，修刃掣 4 个真 bug）
+### 2026-12-15 F-501 基建： 【剿狄】+【刃掣】零断言清零（第十五批，修刃掣 4 个真 bug）
 
 **修复前现象**
 
@@ -17099,7 +17099,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `node scripts/run-checks.mjs checks/repo/` → 全部 32 项通过
 - `npx tsc -b` → 通过
 
-### 2026-12-15 F-502 【共谋】+【同协】零断言清零（第十六批，修共谋 1 个真 bug、同协 2 个真 bug）
+### 2026-12-15 F-502 基建： 【共谋】+【同协】零断言清零（第十六批，修共谋 1 个真 bug、同协 2 个真 bug）
 
 **修复前现象**
 
@@ -17129,7 +17129,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `node scripts/run-checks.mjs checks/repo/` → 全部 32 项通过
 - `npx tsc -b` → 通过
 
-### 2026-12-16 F-503 【箜声】零断言清零（第十七批，重写箜声触发与结束阶段；零断言 81 → 0）
+### 2026-12-16 F-503 基建： 【箜声】零断言清零（第十七批，重写箜声触发与结束阶段；零断言 81 → 0）
 
 **修复前现象**
 
@@ -17167,7 +17167,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `node scripts/run-checks.mjs checks/repo/` → 全部 32 项通过
 - `npx tsc -b` → 通过
 
-### 2026-12-16 F-504 【军屯】SP邓艾进乱斗池：失去牌累计换摸牌数成长、上限增厚、本回合封牌
+### 2026-12-16 F-504 基建： 【军屯】SP邓艾进乱斗池：失去牌累计换摸牌数成长、上限增厚、本回合封牌
 
 #### 修复前现象
 
@@ -17347,7 +17347,11 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - 可选缺口基线还剩 173 个。带 options 的「你可以选择一项」类技能（如解烦、焚城）属于目标角色强制选择，不按 decline 硬套，另行定口径。
 
-### 2026-12-16 F-509 新将刘繇进乱斗池：野破（牌当【桃】/【杀】→重铸另一牌名换等量伤害）+ 狭局（摸弃后大小关系不变则用弃置牌并结束本回合）
+### 2026-12-16 F-509 基建： 新将刘繇进乱斗池：【野破】（牌当【桃】/【杀】→重铸另一牌名换等量伤害）+【狭局】（摸弃后大小关系不变则用弃置牌并结束本回合）
+
+#### 修复前现象
+
+- 乱斗池没有刘繇，`liuyao_yepo` / `liuyao_xiaju` 未实现；`card-use-tracker` 不存在，无法追踪回复牌 / 伤害牌的上一名使用者。
 
 #### 做了什么
 
@@ -17908,7 +17912,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - 可选缺口基线还剩 78 个。
 
-### 2026-12-16 F-531 乱斗池新将：阮籍（同醉 / 咏怀）
+### 2026-12-16 F-531 基建： 乱斗池新将：阮籍（【同醉】 / 【咏怀】）
 
 #### 做了什么
 
@@ -18590,7 +18594,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 待核对：**秉正（董允）**文本写「出牌阶段结束时」，但实现（`skill-use.ts` useCaseDongyunBingzheng）是出牌阶段主动技 + `checkOncePerTurn`；本批只断言「不点技能不消耗」，未改其触发时机，记录为文本-实现待对齐项。
 
 
-### 2026-12-16 F-558 P0：限次条款未登记队列清零 + 成略多出牌阶段限次修复 + 袭爵「否则」补齐 + 覆盖率表
+### 2026-12-16 F-558 基建：限次条款未登记队列清零 + 【成略】多出牌阶段限次修复 + 【袭爵】「否则」补齐 + 覆盖率表
 
 #### 修复前现象
 
@@ -18614,7 +18618,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `_checks-otherwise.ts` 全过
 - 10 个技能基线类 repo 检查（spec/otherwise/polarity/yesno/optional/dualkey/offer-impl/beishui/assert-coverage/max-uses）全过
 
-### 2026-12-16 F-559 P1：通用 decline 快照 diff 检查器 + 全量快照重扫（修隐锋缺 mandatory）
+### 2026-12-16 F-559 基建：通用 decline 快照 diff 检查器 + 全量快照重扫（修【隐锋】缺 mandatory）
 
 #### 修复前现象
 
@@ -18634,7 +18638,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `_checks-skills-26.ts` 全过（198 个注册，不变 169，变化 29，flow 15/noise 4/fallback 5/once 5，崩溃 0）
 - `_checks-decline-snapshot.ts` 全过（正/负对照 + 守御零副作用）
 
-### F-560 AI 斩杀线/预测/杀牌统计口径修复（P6f–P7b，已修复）
+### 2026-12-16 F-560 基建：AI 斩杀线/预测/杀牌统计口径修复（P6f–P7b，已修复）
 
 #### 文本依据
 
@@ -18657,7 +18661,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` 新增「藤甲让普通伤害属性的冰杀失效」「teamView.slashes 统计属性杀」断言并通过。
 - 默认快速自对弈种子 1000–1001 冒烟 4 局：2胜2负，失败 0。
 
-### 2026-12-16 F-561 P2：技能触发 smoke 表——927 个技能纳入「触发 + 断言」覆盖基线
+### 2026-12-16 F-561 基建：技能触发 smoke 表——927 个技能纳入「触发 + 断言」覆盖基线
 
 #### 修复前现象
 
@@ -18677,7 +18681,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `node scripts/run-engine-checks.mjs checks/repo/_skill-smoke-check.ts` → 全过（技能 927，已覆盖 755，未覆盖 172，基线 172）
 - `--write-baseline --write-report` → 生成 `client/checks/data/skill-smoke-baseline.json` 与 `client/checks/data/skill-smoke-report.md`
 
-### 2026-12-16 F-562 AI 群体锦囊净收益预测补齐免疫表（P7c，已修复）
+### 2026-12-16 F-562 基建：AI 群体锦囊净收益预测补齐免疫表（P7c，已修复）
 
 #### 文本依据
 
@@ -18698,7 +18702,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
 
-### 2026-12-16 F-563 P3：运行时 invariant 监控 + invariant 违例最小回放生成器（并修擅专/遁迹/灭计/神君牌区重复、9 个锁定技缺 mandatory）
+### 2026-12-16 F-563 基建：P3：运行时 invariant 监控 + invariant 违例最小回放生成器（并修擅专/遁迹/灭计/神君牌区重复、9 个锁定技缺 mandatory）
 
 #### 文本依据
 
@@ -18732,7 +18736,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - 自对弈仍有 1 个超时（seed=2144）和既有拒绝（主要是 `jiaxu_jie_luanwu` 的 AI 报价/响应错配），留待后续批次。
 
-### 2026-12-16 F-564 多副本同名锦囊按目标选择合法颜色副本（P7d，已修复）
+### 2026-12-16 F-564 基建：多副本同名锦囊按目标选择合法颜色副本（P7d，已修复）
 
 #### 文本依据
 
@@ -18752,7 +18756,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
 
-### 2026-12-16 F-565 AI 侧【帷幕】显式列出界贾诩形态（P7e，复核后为冗余）
+### 2026-12-16 F-565 基建： AI 侧【帷幕】显式列出界贾诩形态（P7e，复核后为冗余）
 
 #### 文本依据
 
@@ -18773,7 +18777,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
 
-### 2026-12-16 F-566 P4：技能文本锁 + 规则口径库文档 + 技能变更→断言联动守卫
+### 2026-12-16 F-566 基建：P4：技能文本锁 + 规则口径库文档 + 技能变更→断言联动守卫
 
 #### 文本依据
 
@@ -18805,7 +18809,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `_skill-text-lock-check.ts` 目前只锁 `generals.ts`；技能文本若在其他数据源也有副本，需后续并入同一基线。
 - 变更守卫按「断言标签命中文件」映射，公共引擎机制改动（识别不到技能 id）仍需人工跑 `_checks-engine-rules` / `_checks-ai`。
 
-### 2026-12-16 F-567 响应阶段【杀】转化与穆穆封杀对齐引擎（P7f，已修复）
+### 2026-12-16 F-567 基建： 响应阶段【杀】转化与穆穆封杀对齐引擎（P7f，已修复）
 
 #### 文本依据
 
@@ -18828,7 +18832,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - 作者确认 SP关羽【武圣】为“任意手牌当【杀】使用或打出”，已由 F-568（P7g）统一修复响应、使用、预测与 AI 候选四处。
 
-### 2026-12-16 F-568 SP关羽【武圣】任意手牌当杀对齐引擎与 AI（P7g，已修复）
+### 2026-12-16 F-568 基建： SP关羽【武圣】任意手牌当杀对齐引擎与 AI（P7g，已修复）
 
 #### 文本依据
 
@@ -18854,11 +18858,15 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
 - `node scripts/run-engine-checks.mjs checks/engine/_legal-check.ts` → 出牌可用性对照全部通过。
 
-### 2026-12-16 F-569 更正：锦囊牌「借刀杀人」正名为「借刀」
+### 2026-12-16 F-569 基建：更正：锦囊牌「借刀杀人」正名为「借刀」
 
 #### 文本依据
 
 - 用户指出：锦囊牌名称是「借刀」，不是「借刀杀人」。
+
+#### 修复前现象
+
+- 牌名与多处技能文本、日志、UI 仍写作「借刀杀人」，与权威牌名「借刀」不一致。
 
 #### 做了什么
 
@@ -18868,7 +18876,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 #### 验证
 
 - `_checks-core` / `_checks-engine-rules` / `_checks-skill-text` / `_checks-skills-4` / `_checks-skills-6` / `_checks-ruanyu` / `_checks-lvbu-shen` / `_checks-ruanji` / `_checks-ai-b` / `_skill-name-consistency-check` / `_checks-skills-3` / `_checks-skills-28` / `_checks-spec-optional-15/17/50` / `_checks-virtual-limits` / `_legal-check` / `_checks-zhongyao-sp` → 全过
-### 2026-12-16 F-569 响应转化审计补漏：龙魂方块当火杀 + 龙胆预测口径修正（P7h，已修复）
+### 2026-12-16 F-670 基建：响应转化审计补漏：龙魂方块当火杀 + 龙胆预测口径修正（P7h，已修复）
 
 #### 文本依据
 
@@ -18892,7 +18900,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
 - `node scripts/run-engine-checks.mjs checks/engine/_legal-check.ts` → 出牌可用性对照全部通过。
 
-### 2026-12-16 F-570 候选杀对藤甲/朱雀羽扇的判定对齐结算（P7i，已修复）
+### 2026-12-16 F-570 基建：候选杀对藤甲/朱雀羽扇的判定对齐结算（P7i，已修复）
 
 #### 文本依据
 
@@ -18911,7 +18919,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
 
-### 2026-12-16 F-571 多张不同【杀】时按防具选择有效牌（P7j，已修复）
+### 2026-12-16 F-571 基建： 多张不同【杀】时按防具选择有效牌（P7j，已修复）
 
 #### 文本依据
 
@@ -18930,7 +18938,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` → 检查全部通过。
 
-### 2026-12-16 F-572 种子 1179 公共循环复核已恢复正常（P7k，无代码改动）
+### 2026-12-16 F-572 基建：种子 1179 公共循环复核已恢复正常（P7k，无代码改动）
 
 #### 修复前现象
 
@@ -18946,7 +18954,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - `node scripts/run-engine-checks.mjs checks/engine/_tactical-p4c.ts --seeds=1179 --out=../docs/reports/tactical-p7-seed1179.json`
 
-### 2026-12-16 F-573 青釭剑无视仁王盾：AI 出杀候选补齐青釭剑豁免（P7l）
+### 2026-12-16 F-573 基建：青釭剑无视仁王盾：AI 出杀候选补齐青釭剑豁免（P7l）
 
 #### 文本依据
 
@@ -18969,11 +18977,14 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts` 全部通过（日志见 `docs/log/2026-12-16-ai-strength-p7-ai-check.log`）。
 
-### 2026-12-16 F-574 更名：荀粲（灼然）→ 昌豨（反侧）
-
+### 基建：更名：荀粲（灼然）→ 昌豨（反侧）
 #### 文本依据
 
 - 用户指出：「荀粲」（灼然）改名为「昌豨」，技能名改为「反侧」。
+
+#### 修复前现象
+
+- 武将仍以旧名「荀粲」/ id `xuncan` 入库，技能名「灼然」与现名「昌豨」/「反侧」不一致。
 
 #### 做了什么
 
@@ -18987,7 +18998,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - `_checks-xunshu-zu` / `_archetypes-check` / `_checks-preselect-options` / `_skill-buttons-check` / `_skill-assert-coverage-check` / `_checks-skill-text` / `_skill-map-check` / `_wiring-gate-check` / `_skill-packages-check` / `_skill-access-check` / `_skill-dualkey-check` / `_skill-name-consistency-check` / `_skill-spec-check` / `_skill-polarity-check` / `_skill-optional-check` / `_selectors-check` / `_legal-check` / `_checks-ai-b` → 全过
 - `_images-check`：昌豨原画相关项已通过，仅剩他人并行的 `huangzu.jpeg`；`tsc -b`：更名相关文件无新增报错
 
-### 2026-12-17 F-575 乱斗池第三十五批 13 将：宗族武将（族王明山/族王昶/族杨赐/族杨彪/族荀爽/族荀粲/族陆昙/族诸葛诞/族诸葛瞻/族诸葛果/卫瓘/谋诸葛瑾/黄祖）
+### 2026-12-17 F-575 基建：乱斗池第三十五批 13 将：宗族武将（族王明山/族王昶/族杨赐/族杨彪/族荀爽/族荀粲/族陆昙/族诸葛诞/族诸葛瞻/族诸葛果/卫瓘/谋诸葛瑾/黄祖）
 
 #### 文本依据
 
@@ -19012,7 +19023,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 运行期冒烟：3 套阵容 × 2 阵营（含全部 13 将）自对弈 `maxSteps=500`，6/6 正常终局，0 卡死 0 崩溃。
 - 未处理：13 将原画 webp 映射（`generalImages.ts` / 原画文件）待并行遗留的 `lutan_zu.jpg` / `huangzu.jpeg` 与 `xuncan_zu.webp` 收口后另行补；条款表 33 条 pending 断言待后续批次补。
 
-### 2026-12-17 F-576 第三十五批修复：义叱拼点 / 讨州轮数与伤害+1 / 鸱张同色禁响应 / 断鞅任意阶段结束 / 佯疾 / 剩墨 / 扶摇 / 族诸葛诞势力技
+### 2026-12-17 F-576 基建：第三十五批修复：义叱拼点 / 讨州轮数与伤害+1 / 鸱张同色禁响应 / 断鞅任意阶段结束 / 佯疾 / 剩墨 / 扶摇 / 族诸葛诞势力技
 
 #### 文本依据
 
@@ -19048,7 +19059,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 未处理：原画 webp 映射与 33 条 pending 条款断言仍为历史遗留项；部分简化口径（矫节自动取牌、抚驭取最低价值牌等）保持 F-575 记录。
 
 
-### 2026-12-17 F-577 乱斗池第三十六批 3 将：吕岱（勤国）/ SP公孙瓒（趫猛）/ 诸葛尚（驰阵·死地·捐生）；顺带修复鸱张响应 AI 候选
+### 2026-12-17 F-577 基建：乱斗池第三十六批 3 将：吕岱（勤国）/ SP公孙瓒（趫猛）/ 诸葛尚（驰阵·死地·捐生）；顺带修复鸱张响应 AI 候选
 
 #### 文本依据
 
@@ -19080,7 +19091,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 自对弈冒烟：`npm run selfplay:bug -- --from=2200 --count=6 --jobs=2`，6/6 完成，0 卡死 / 0 异常 / 0 超时 / 0 崩溃 / 0 拒绝（修复前 seed 2204 有 2 次鸱张响应拒绝）。
 - 未处理：三将原画 webp 映射与 5 条 pending 条款断言待后续批次；趫猛「明置牌」与驰阵「背水」按文本近似口径实现。
 
-### 2026-12-17 F-578 乱斗池第三十七批 5 将：枣祗（积粟）/ 徐夫人（至柔·动刚）/ 马钧（巧思）/ 霍弋（继锋）/ 霍峻（竭御·伺攻）
+### 2026-12-17 F-578 基建：乱斗池第三十七批 5 将：枣祗（积粟）/ 徐夫人（至柔·动刚）/ 马钧（巧思）/ 霍弋（继锋）/ 霍峻（竭御·伺攻）
 
 #### 文本依据
 
@@ -19200,7 +19211,7 @@ F-482 的「遗留」里点名的下一批就是蒋干四技。这四个技能�
 - 无头 Chrome 样张：`.batch/ui-verify-1217-e.png`（纸本技能选项块 / 倾国龙魂龙胆转化按钮 / 标记徽章 12 色 / 行动单元提示 / 回到首页确认弹窗）。
 - 说明：`.action-choice-label.action-choice-warn` 在 `.game-center.ask-overlay` 内会被 overlay 标题规则（朱砂 700）覆盖，与浮层其它标题同色。
 
-### 2026-12-17 F-582 考题1内化：`reachGain` 恒为假，规则电脑不先装武器扩距而直接杀满血近敌
+### 2026-12-17 F-582 基建：考题1内化：`reachGain` 恒为假，规则电脑不先装武器扩距而直接杀满血近敌
 
 #### 文本依据
 
@@ -19231,7 +19242,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npx tsc -b --pretty false`：改动文件 0 报错。
 - 说明（存量红项，非本条引入）：`check:selfplay:fast` 在 HEAD 也失败（种子 1000–1019 有 2 次 `huaman_xizhan_ask` 芳踪距离拒绝）；本条修复改变 AI 轨迹后另暴露 2 次 `weiyan_shi_yinzhan_discard`「需要选择一张牌」（饮战弃牌询问入队后目标已死亡被清空，AI 无牌可选，属既有的技能/应答缺口，待确认后另修）。`_ai-experiments-check` 的 `play_rollout_deep, focus_finish_first` 空开关失败同样在 HEAD 存在，与本条无关。
 
-### 2026-12-17 F-583 基建（UI P1）：十二个选牌询问收进中央牌面面板 / 分敌与承启改用同一面板 / 技能选项说明改自绘提示
+### 2026-12-17 F-583 基建：UI P1 —十二个选牌询问收进中央牌面面板 / 分敌与承启改用同一面板 / 技能选项说明改自绘提示
 
 #### 修复前现象
 
@@ -19264,7 +19275,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npm run check -- dock-registry selectors-check hand-band design-token naming-origin doc-links client-view gameover-result`：8 项全过。
 - 无头 Chrome 样张：`.batch/ui-verify-1217-f.png`（金烬选中 + 禁用压暗 / 分敌真实牌背多选 / 寒冰剑手牌摞 + 装备牌面 / 承启选牌字数签 / 技能选项包裹层）。
 
-### 2026-12-17 F-584 考题2内化：低体力为多留牌吃桃 / 小优不出闪电（回合结束留牌）
+### 2026-12-17 F-584 基建：考题2内化：低体力为多留牌吃桃 / 小优不出闪电（回合结束留牌）
 
 #### 文本依据
 
@@ -19301,7 +19312,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `_checks-ai.ts`、`_checks-ai-legality.ts`、`_decision-ab-check.ts`：全部通过。
 - `npx tsc -b --pretty false`：改动文件 0 报错（存量脏项在 checks/ 与 engine 其它文件，与 F-582 说明一致）。
 
-### 2026-12-17 F-585 基建（UI P2）：原生 title 改自绘提示 / 日志栏与观战小签去 emoji 与类名 / 底栏快捷键键帽 / 濒死求桃文案 / 三张版面补 @media / 清零行内样式
+### 2026-12-17 F-585 基建：UI P2 —原生 title 改自绘提示 / 日志栏与观战小签去 emoji 与类名 / 底栏快捷键键帽 / 濒死求桃文案 / 三张版面补 @media / 清零行内样式
 
 #### 修复前现象
 
@@ -19330,7 +19341,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npx vite build`：通过（44.3s）。
 - `npm run check -- dock-registry selectors-check hand-band design-token naming-origin doc-links client-view gameover-result`：8 项全部通过。
 - 样张 `.batch/ui-verify-1217-g.png`：日志栏「观战中」描金小签 + 5 颗纸本按钮、底栏键帽（空格 / Esc，不换行）。
-### 2026-12-17 F-586 基建（UI 材质）：按钮统一为「墨漆描金 / 朱砂印 / 素纸 / 金纸 / 绛朱砂」材质，去掉平涂色块
+### 2026-12-17 F-586 基建：UI 材质 —按钮统一为「墨漆描金 / 朱砂印 / 素纸 / 金纸 / 绛朱砂」材质，去掉平涂色块
 
 #### 修复前现象
 
@@ -19354,7 +19365,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npm run check -- design-token selectors-check dock-registry hand-band naming-origin`：5 项全部通过。
 - `npx vite build`：通过（37.5s）。
 - 样张 `.batch/ui-verify-1217-h.png`：纸本面板与墨色操作坞里五种材质按钮、禁用态、日志栏小按钮同框对比。
-### 2026-12-17 F-587 基建（UI 材质续）：AOE 方向选中块改金纸签 / 大厅主 CTA 与副入口 / 开关 / 对局内小印统一成渐层描金材质
+### 2026-12-17 F-587 基建：UI 材质续 —AOE 方向选中块改金纸签 / 大厅主 CTA 与副入口 / 开关 / 对局内小印统一成渐层描金材质
 
 #### 修复前现象
 
@@ -19373,7 +19384,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npm run check -- design-token selectors-check dock-registry hand-band naming-origin client-view gameover-result`：7 项全部通过。
 - `npx vite build`：通过（77s）。
 
-### 2026-12-17 F-588 考题3内化（回归锁定）：高体力【酒】用于加伤，先酒后杀残血 C 而非先杀 D / 对 C 决斗
+### 2026-12-17 F-588 基建： 考题3内化（回归锁定）：高体力【酒】用于加伤，先酒后杀残血 C 而非先杀 D / 对 C 决斗
 
 #### 文本依据
 
@@ -19396,7 +19407,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：全部通过（含新增考题 3 五条断言）。
 - `npx tsc -b --pretty false`：改动文件 0 报错（存量脏项为其它文件，与 F-582/F-584 说明一致）。
 - 样张 `.batch/ui-verify-1217-i.png`：大厅主按钮 / 副入口 / 药丸 / 开关，与操作坞 AOE 金纸选中签、行动中印、拼点印、结算小签同框。
-### 2026-12-17 F-589 基建（UI 材质续二）：选将页徽章 / 布阵位置选中 / 分屏角标 / 复盘页标签与评分条统一为印泥与金纸材质
+### 2026-12-17 F-589 基建：UI 材质续二 —选将页徽章 / 布阵位置选中 / 分屏角标 / 复盘页标签与评分条统一为印泥与金纸材质
 
 #### 修复前现象
 
@@ -19416,7 +19427,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npx vite build`：通过（88s）。
 - 样张 `.batch/ui-verify-1217-j.png`：选将页徽章与布阵按钮、分屏角标、复盘页标签 / 评分条 / 选中行同框。
 
-### 2026-12-17 F-590 考题4 / 4.1内化：AOE 团队收益漏算「1 血队友濒死的回合与救桃成本」
+### 2026-12-17 F-590 基建：考题4 / 4.1内化：AOE 团队收益漏算「1 血队友濒死的回合与救桃成本」
 
 #### 文本依据
 
@@ -19447,7 +19458,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-legality.ts`、`checks/engine/_decision-ab-check.ts`：通过。
 - `npx tsc -b --pretty false`：改动文件 0 报错（存量报错为其它文件，与 F-582/F-584/F-588 一致）。
 
-### 2026-12-17 F-592 考题4 / 4.1 续：AOE 队友濒死成本改为按「行动次序 + 生存能力 + 敌人输出」估算
+### 2026-12-17 F-592 基建：考题4 / 4.1 续：AOE 队友濒死成本改为按「行动次序 + 生存能力 + 敌人输出」估算
 
 #### 文本依据
 
@@ -19484,7 +19495,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npx tsc -b --pretty false`：改动文件 0 报错（存量报错为其它文件，与 F-582/F-584/F-588 一致）。
 
 - 说明：题4 题面手牌没有武器，A(1 号位) 到 C(3 号位) 距离 2、空手攻击范围 1 只够到 D(0 号位)，所以精确题面夹具里规则电脑改用【杀】压的是最近敌 D（核心期望「不放 AOE、留桃留双 AOE」成立）；若按题面期望补足攻击范围覆盖 C（同 Q1 青釭剑 / Q3 前提），则【杀】目标为 C。
-### 2026-12-17 F-593 乱斗池第三十八批 1 将：廖化（【当先】/【伏枥】）
+### 2026-12-17 F-593 基建： 乱斗池第三十八批 1 将：廖化（【当先】/【伏枥】）
 
 #### 文本依据
 
@@ -19529,7 +19540,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts`：新增技能已登记；仅存量并行脏项 `changxi_fance / chengji_chuming / jiaxu_sp_weimu` 未过。
 - `npx tsc -p tsconfig.json --noEmit`：新增文件 0 报错（其余为存量脏项）。
 
-### 2026-12-17 F-594 考题5内化（回归锁定）：无懈用于阻止致命【决斗】，不等队友濒死再耗桃
+### 2026-12-17 F-594 基建： 考题5内化（回归锁定）：无懈用于阻止致命【决斗】，不等队友濒死再耗桃
 
 #### 文本依据
 
@@ -19556,7 +19567,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs .batch/exam-q5-probe.ts`：确认 `negate:play`、A 保留桃、B 保持 1 血。
 - 本轮仅新增检查断言，未改引擎规则；前序 `_checks-ai.ts`、`_checks-ai-legality.ts`、`_decision-ab-check.ts`、`npm run check:regression`、`npm run check -- doc-links` 均通过（改动文件 tsc 0 报错）。
 
-### 2026-12-17 F-595 考题5.1内化：敌方明牌【乐不思蜀】且己方有【桃】时，保留【无懈可击】不救【决斗】
+### 2026-12-17 F-595 基建： 考题5.1内化：敌方明牌【乐不思蜀】且己方有【桃】时，保留【无懈可击】不救【决斗】
 
 #### 文本依据
 
@@ -19593,7 +19604,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs .batch/exam-q5-1-flow-probe.ts`：完整流程日志 `【张飞】对【马超】发起【决斗】 | … | 【关羽】使用【桃】，【马超】回复至 1/4`；结算后 A 手牌 `negate,crossbow,attack,attack,attack`，B `alive=true hp=1`。
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`checks/engine/_checks-ai-legality.ts`、`checks/engine/_legal-check.ts`、`npm run check:regression`（3v3-warm/cool、pair-warm/cool、ddz-landlord/farmers 全部完成，exit 0）、`npm run check -- doc-links`：全部通过；`npx tsc -b --pretty false` 改动文件 0 报错（仓库其余为既有无关报错）；`_decision-ab-check.ts` 既有无关失败 `缺 act 的决策 2 个：2000:skill:jianhe、2004:zhoufang_duanfa`。
 
-### 2026-12-17 F-596 考题6内化：手里同时有拆/顺时，先顺手目标装备再拆手牌
+### 2026-12-17 F-596 基建：考题6内化：手里同时有拆/顺时，先顺手目标装备再拆手牌
 
 #### 文本依据
 
@@ -19627,7 +19638,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`checks/engine/_checks-ai-legality.ts`：全部通过。
 - `npm run check:regression`：exit 0；`npm run check -- doc-links`：通过；`npx tsc -b --pretty false` 改动文件 0 报错。
 
-### 2026-12-17 F-597 考题6变体（回归锁定）：敌人无装备、2 张手牌含【无懈可击】时先拆后顺
+### 2026-12-17 F-597 基建： 考题6变体（回归锁定）：敌人无装备、2 张手牌含【无懈可击】时先拆后顺
 
 #### 文本依据
 
@@ -19656,7 +19667,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs .batch/exam-q6-variant-probe.ts --seed=1 --hands=2/3/4/5/6/8`：各手牌数下初始候选均为 `dismantle > steal`，首张实际使用【过河拆桥】。
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts`：考题 6 的 5 条与变体的 7 条断言全部通过；该片仍有 1 项与本次无关的并行改动失败（`lechen` / `zhanghu` 乱斗池技能未登记，未触碰）。
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai.ts`、`checks/engine/_checks-ai-legality.ts`、`checks/engine/_legal-check.ts`、`npm run check -- doc-links`：全部通过；`npx tsc -b --pretty false` 改动文件 0 报错；`npm run check:regression` exit 0。
-### 2026-12-17 F-598 乱斗池第三十九批 2 将：乐綝（【破锐】/【共护】）/ 张虎（【摧坚】/【同援】）
+### 2026-12-17 F-598 基建： 乱斗池第三十九批 2 将：乐綝（【破锐】/【共护】）/ 张虎（【摧坚】/【同援】）
 
 #### 文本依据
 
@@ -19732,7 +19743,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `_checks-ai-b.ts`、`_checks-ai.ts`、`_checks-core.ts`、`_variant-check.ts`、`_legal-check.ts`、`_media-check.ts` 全绿；`_selfplay 20 --fast`：failures=0、rejected=0、hashAgg=`f791373ea317715f`。
 - 并行存量（非本批）：`_images-check`「原画目录只保留 webp」；`_context-keys-check` 的 `kongsheng*`；`_checks-engine-rules` 的转换技映射与技能选项 title；`npx tsc -b` 的 checks 旧错。
 
-### 2026-12-17 F-600 考题6变体（无懈陷阱）：目标自己【无懈+桃】面对敌方【顺手牵羊】且明有无懈时放行
+### 2026-12-17 F-600 基建： 考题6变体（无懈陷阱）：目标自己【无懈+桃】面对敌方【顺手牵羊】且明有无懈时放行
 
 #### 文本依据
 
@@ -19765,8 +19776,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts --format=text`：全部通过（含新增 3 条与考题 1-6 全部断言）。
 - `npm run check -- doc-links`、`npx tsc -b --pretty false`（改动文件 0 报错）通过；`npm run check:regression`：exit 0。
 
-### 2026-12-17 F-601 英魂弃牌触发屯田时先结算屯田再进入判定阶段（已修复）
-
+### 【英魂】：弃牌触发屯田时先结算屯田再进入判定阶段（已修复）
 #### 文本依据
 
 - 【英魂】（界孙坚）：准备阶段，你可以令一名其他角色选择一项：1.摸X张牌，然后弃置一张牌；2.摸1张牌，然后弃置X张牌。
@@ -19791,7 +19801,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 修复后：同命令通过（含新增「英魂弃牌后先问屯田、不进判定阶段」「英魂先于判定：屯田结算后才进入判定阶段」）。
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-skills-4b.ts` → 屯田相关断言全部通过（含弃牌阶段屯田收尾）。
 
-### 2026-12-17 F-603 考题7（回归锁定）：先换【青釭剑】再黑【杀】仁王盾目标
+### 2026-12-17 F-603 基建： 考题7（回归锁定）：先换【青釭剑】再黑【杀】仁王盾目标
 
 #### 文本依据
 
@@ -19821,7 +19831,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts --format=text`：全部通过（含新增 3 条与考题 1-6 全部断言）。
 - `checks/engine/_checks-ai.ts`、`checks/engine/_checks-ai-legality.ts`、`checks/engine/_legal-check.ts`、`npm run check -- doc-links`：全部通过；`npx tsc -b --pretty false` 改动文件 0 报错；`npm run check:regression`：exit 0。
 
-### 2026-12-17 F-604 强易拿牌时先触发界邓艾屯田，再交给其一张牌
+### 2026-12-17 F-604 基建：强易拿牌时先触发界邓艾屯田，再交给其一张牌
 
 #### 文本依据
 
@@ -19843,8 +19853,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/modes/FightTheLandlord/_checks-ddz.ts`：新增 5 条断言全过；该片另有一条既有失败「开『武器加强&新增宝物』后 165 张（含 5 张宝物）」与本改动无关。
 - 该片 `强易按目标各限一次` 原有断言 6 条保持通过。
 
-### 2026-12-17 F-605 潜龙改为玩家自选获得的牌并按所选顺序置于牌堆底
-
+### 【潜龙】：改为玩家自选获得的牌并按所选顺序置于牌堆底
 #### 文本依据
 
 - 【潜龙】（曹髦）：当你受到伤害后，你可以展示牌堆顶的三张牌，获得其中任意张牌（至多为你已损失的体力值），然后将其余的牌以任意顺序置于牌堆底。
@@ -19869,7 +19878,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-core.ts`：全部通过。
 - `npx tsc -b`：本次修改文件无新增 TS 错误（仓库另有多处并行会话既有错误）。
 
-### 2026-12-17 F-606 「可直接发起」第三批：颂词 / 猝袭 / 谋郭嘉【天妒】——提前选好目标与手牌，确认一次即结算
+### 2026-12-17 F-606 基建： 「可直接发起」第三批：颂词 / 猝袭 / 谋郭嘉【天妒】——提前选好目标与手牌，确认一次即结算
 
 #### 文本依据
 
@@ -19904,7 +19913,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-preselect-options.ts`、`_checks-guojia-mou.ts`、`_checks-zhangliao-shen.ts`、`_checks-ai-b.ts`、`checks/repo/_selectors-check.ts`：全部通过。
 - `npx tsc --noEmit`：本次修改的文件无新增类型错误（`src/` 其余报错来自并行会话未完成的甘夫人 / 满宠 / 牵招改动，与本条无关）。
 
-### 2026-12-17 F-607 乱斗池第四十批 1 将：甘夫人（【智诫】/【淑慎】）
+### 2026-12-17 F-607 基建： 乱斗池第四十批 1 将：甘夫人（【智诫】/【淑慎】）
 
 #### 文本依据
 
@@ -19932,7 +19941,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=ganfuren --games=6`：6 局 0 失败，智诫×236、淑慎×114，零触发 0/1。
 - `checks/engine/_checks-core.ts`、`_checks-zu39.ts`、`_checks-ai-b.ts`、`_wiring-gate-check.ts`、`_archetypes-check.ts`、`checks/repo/_skill-spec-check.ts`、`_skill-polarity-check.ts`、`_skill-optional-check.ts`、`_skill-yesno-check.ts`、`_skill-text-lock-check.ts`（新增 0 / 残留 0；仅并行改动 3 个技能文本待接受）、`_doc-links-check.ts`、`_response-tables-check.ts`、`_max-uses-sync-check.ts`、`_skill-map-check.ts`（仅 poison-skills 既有残留）均通过或无本批新增失败；`npx tsc -p tsconfig.json --noEmit` 本批文件无类型错误。
 
-### 2026-12-17 F-608 全面排查「引擎代选」：应由玩家选择的牌 / 目标 / 数量改走真实询问，并建只减不增基线
+### 2026-12-17 F-608 基建：全面排查「引擎代选」：应由玩家选择的牌 / 目标 / 数量改走真实询问，并建只减不增基线
 
 #### 文本依据
 
@@ -19979,7 +19988,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `checks/repo/_engine-auto-pick-check.ts`：通过（基线 16 个文件 46 处，只减不增）。
 - 待收口：剩余 46 处按 `engine-auto-pick-baseline.json` 逐批改造。
 
-### 2026-12-18 F-609 考题8（统率三军）：主帅残血时优先拆能打到主帅的敌方武器
+### 2026-12-18 F-609 基建：考题8（统率三军）：主帅残血时优先拆能打到主帅的敌方武器
 
 #### 文本依据
 
@@ -20016,7 +20025,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
   - 当前 `checks/engine/_checks-ai.ts` 有 1 项失败「【踏浪】有队友可换时选择发动（手牌变多）」：并行改动把 `zhangni-skills.ts` 的踏浪从自动换手改成 `askChooseTarget` 交互询问，该旧断言仍只调一次 `aiRespond` 即检查手牌变多（此时正确停在新询问 `skill_choose_target:wangjun_talang_target`），不是本题改动引入。
   - `npm run check:selfplay:fast` 的 7 次拒绝来自 `zhongyao_zuoding`/`zhuhuan_fenli_action` 的芳踪目标拒绝与 `weiyan_shi_yinzhan_discard` 弃牌应答缺口，CHANGELOG 19197 行已记为 HEAD 存量/并行技能缺口，与本题拆牌目标改动无关。
 
-### 2026-12-18 F-610 引擎代选排查第二批：从风 / 相濡 / 对辩 / 火厄 / 胆守 / 蛮后 / 捷思等改自选，代选基线 46 → 6
+### 2026-12-18 F-610 基建：引擎代选排查第二批：从风 / 相濡 / 对辩 / 火厄 / 胆守 / 蛮后 / 捷思等改自选，代选基线 46 → 6
 
 #### 文本依据
 
@@ -20059,7 +20068,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `checks/repo/_engine-auto-pick-check.ts`：通过（3 个文件 6 处，只减不增）。
 - 既有/并行失败：`_checks-skills-3.ts` 中流 1 项、`_checks-engine-rules.ts` 2 项（转换技映射与询问选项 title）、`_context-keys-check.ts` 的 kongsheng* 3 个未登记键、`_skill-text-lock-check.ts` 3 条，均非本批文件。
 
-### 2026-12-18 F-611 考题9（欢乐成双）：先铁索横置藤甲队友，再火杀/雷杀触发连环传导
+### 2026-12-18 F-611 基建：考题9（欢乐成双）：先铁索横置藤甲队友，再火杀/雷杀触发连环传导
 
 #### 文本依据
 
@@ -20103,8 +20112,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
   - `npx tsc -b` 全局存量报错集中在 `_checks-preselect-three.ts`、`_checks-spec-limit-1.ts`、`_checks-spec-optional-5/7.ts`、`_checks-zu38.ts`、`_tactical-p4e.ts`、`_tactical-p5d-smoke.ts`、`game-actions/responses/control.ts`、`responses/slash.ts`、`wenqin-skills.ts`、`xunyu-zu-luxun-skills.ts`、`zhangjiao-shan-skills.ts`，不在本题修改范围。
   - `_checks-ai.ts` 的【踏浪】断言失败与 `check:selfplay:fast` 的既有 7 次拒绝均为 HEAD/并行改动存量，与本题铁索传导无关。
 
-### 2026-12-18 F-612 乱斗池第四十一批：SP太史慈（振锋 / 饮战）
-
+### 乱斗池第四十一批：SP太史慈（【振锋】 / 【饮战】）
 #### 文本依据
 
 - `client/src/engine/generals.ts` 新增 `taishici_sp`（SP太史慈，4 体力·吴·男），技能描述逐字采用用户本轮原文：
@@ -20142,7 +20150,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `checks/engine/_import-guard-check.ts`：本批未新增受保护文件对具体技能包的导入；剩余失败为并行改动的 `skill-core.ts`、`card-play.ts`（含并行 `poison-skills` / `lechen-zhanghu-state` 导入）、`card-play-tricks.ts` 计数超基线。
 - `npx tsc -p tsconfig.json --noEmit`：本批改动文件无报错；全局存量报错集中在并行/历史文件（`_checks-preselect-three.ts`、`_checks-spec-limit-1.ts`、`responses/control.ts`、`responses/slash.ts`、`wenqin-skills.ts` 等）。
 
-### 2026-12-18 F-613 考题10（回归锁定）：白银狮子把酒+古锭刀的理论3点伤害压回1，不判斩杀也不浪费酒
+### 2026-12-18 F-613 基建：考题10（回归锁定）：白银狮子把酒+古锭刀的理论3点伤害压回1，不判斩杀也不浪费酒
 
 #### 文本依据
 
@@ -20178,7 +20186,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts --format=text`：全部通过（含考题 10 八条断言）。
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-legality.ts`、`checks/engine/_legal-check.ts`、`npm run check -- doc-links`：通过；`git diff --check -- client/checks/engine/_checks-ai-b.ts` exit 0；`npx tsc -b --pretty false` 无 `_checks-ai-b.ts` 报错。
 - 本题未改引擎/AI 生产代码，仅新增回归断言；`npm run check:regression` 不重复跑（F-611 已验证同批工作树 6 种子无漂移）。既有/并行红项同 F-611 说明，与本题无关。
-### 2026-12-18 F-614 引擎代选清零：强峙 / 祸首 / 抚驭 / 自矜 / 断鞅 改由本人自选，代选基线 6 → 0
+### 2026-12-18 F-614 基建：引擎代选清零：强峙 / 祸首 / 抚驭 / 自矜 / 断鞅 改由本人自选，代选基线 6 → 0
 
 #### 文本依据
 
@@ -20215,7 +20223,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `_checks-weizi.ts`、`_checks-zu35.ts`、`_checks-skills-1b.ts`、`_checks-phase-limit-95.ts`、`_checks-core.ts`、`_checks-skills-4b.ts`：通过。
 - `npx tsc --noEmit` 对本次改动文件无新增错误（仅剩 `control.ts` 既有错误）。
 - `_context-keys-check.ts` 仅剩并行会话的 `kongsheng*` 3 个未登记键，本次新增上下文键全部通过校验。
-### 2026-12-18 F-615 考题11（欢乐成双）：寒冰剑非斩杀选拆牌，能击杀时改为造成伤害
+### 2026-12-18 F-615 基建：考题11（欢乐成双）：寒冰剑非斩杀选拆牌，能击杀时改为造成伤害
 
 #### 文本依据
 
@@ -20253,7 +20261,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `_context-keys-check.ts` 仅剩并行会话的 `kongshengCardId/kongshengHolderIndex/kongshengResume`；`_import-guard-check.ts` 仅剩并行会话的 `skill-core.ts` / `card-play.ts` / `card-play-tricks.ts` 计数差；`npx tsc -b --pretty false` exit 1 仅并行文件报错，本次三文件无报错；`git diff --check` 对本次三文件 exit 0。
 - `_checks-engine-rules.ts` 的 2 项失败（转换技形态映射缺 `zhugezhan_zu_chengwang/zhugeguo_zu_fuyao`、询问选项缺 hover `title`）与 `_checks-ai.ts` 的 1 项失败（【踏浪】）均为并行未提交项，与本次无关；`_variant-check.ts`、`_checks-core.ts` 通过。
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q9-regression.log` 对比，`3v3-cool` 完全一致，`3v3-warm` 胜方/选将/首出牌一致（步数 452→707）；`pair-*`、`ddz-*` 的选将与结果变化来自并行未提交的新武将/将池与共享 AI 改动（如 `zhanghuyuechen`、`ganning_sp`、`xuncai_zu`、`zhongyao_zu`、`weiguan` 等新面孔进入同种子选将），未出现新增失误项。
-### 2026-12-18 F-616 考题12（欢乐成双）：铁索自绑 + 火攻自己，展示并弃同花色牌传导击杀
+### 2026-12-18 F-616 基建：考题12（欢乐成双）：铁索自绑 + 火攻自己，展示并弃同花色牌传导击杀
 
 #### 文本依据
 
@@ -20292,7 +20300,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 引擎既有火攻断言 `_checks-engine-rules.ts:2907-2959` 全通过（火攻可指定自己、自己展示询问、1 点火焰伤害、孤张火攻支付后无牌展示被拒）；本次未改引擎，无新增引擎断言。
 - `_context-keys-check.ts` 仅剩并行会话的 `kongsheng*` 3 个键；`_checks-engine-rules.ts` 仅剩并行 2 项失败（转换技形态映射缺 `zhugezhan_zu_chengwang/zhugeguo_zu_fuyao`、询问选项缺 `title`）；`_checks-ai.ts` 仅剩并行失败（【踏浪】）。`npx tsc -b --pretty false` exit 1 为既有并行文件报错，本次四文件无报错；`git diff --check` 对本次四文件 exit 0。
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q11-regression.log` 对比，`3v3-warm`、`pair-warm`、`pair-cool`、`ddz-landlord`、`ddz-farmers` 的胜方/步数/选将/首出牌完全一致；`3v3-cool` 胜方 cool、选将、首出牌均一致，步数 174→177（共享 AI 行为变化，无新增失误项）。
-### 2026-12-18 F-617 考题13（斗地主）：地主飞扬/跋扈改变寒冰剑评估，拆牌压手牌断飞扬保 B
+### 2026-12-18 F-617 基建：考题13（斗地主）：地主飞扬/跋扈改变寒冰剑评估，拆牌压手牌断飞扬保 B
 
 #### 文本依据
 
@@ -20332,7 +20340,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-ai-b.ts --format=text`：全部通过（含考题 13 五条断言）。
 - `_checks-ai-legality.ts`、`_legal-check.ts`、`checks/repo/_doc-links-check.ts`：通过；`npx tsc -b --pretty false` 过滤 `_checks-ai-b` 无报错；`git diff --check -- client/checks/engine/_checks-ai-b.ts` exit 0。
 - 本题未改生产代码，未重复跑固定种子回归（F-616 刚在同一生产工作树跑完 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0）；未提交 commit。
-### 2026-12-18 F-618 考题14（欢乐成双）：无防具优先打出普通杀、保留属性杀（火杀优先于雷杀）
+### 2026-12-18 F-618 基建：考题14（欢乐成双）：无防具优先打出普通杀、保留属性杀（火杀优先于雷杀）
 
 #### 文本依据
 
@@ -20370,7 +20378,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `_checks-ai.ts` 仅剩并行既有失败【踏浪】；`_checks-engine-rules.ts` 既有并行 2 项失败与本次无关。
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q12-regression.log` 对比，6 例的胜方/选将/首出牌/失误一致，`pair-warm`、`ddz-landlord`、`ddz-farmers` 步数完全一致，`3v3-warm` 707→238、`3v3-cool` 177→174、`pair-cool` 123→124（选牌行为变化带来步数差，无新增失误项）。
 - 未提交 commit。
-### 2026-12-18 F-619 考题15（欢乐成双）：按防具不对称过滤选杀与保留，藤甲反制
+### 2026-12-18 F-619 基建：考题15（欢乐成双）：按防具不对称过滤选杀与保留，藤甲反制
 
 #### 文本依据
 
@@ -20415,7 +20423,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q14-regression.log` 对比 6 例胜方/步数/选将/首出牌完全一致（`3v3-warm` 238、`3v3-cool` 174、`pair-warm` 75、`pair-cool` 124、`ddz-landlord` 122、`ddz-farmers` 165）。
 - 未提交 commit。
 
-### 2026-12-18 F-620 考题16（欢乐成双）：保留几张【闪】——已知连弩多杀提高来袭压力
+### 2026-12-18 F-620 基建： 考题16（欢乐成双）：保留几张【闪】——已知连弩多杀提高来袭压力
 
 #### 文本依据
 
@@ -20449,7 +20457,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q15-regression.log` 对比 JSON 结果完全一致（`3v3-warm` 238、`3v3-cool` 174、`pair-warm` 75、`pair-cool` 124、`ddz-landlord` 122、`ddz-farmers` 165）。
 - 未提交 commit。
 
-### 2026-12-18 F-621 考题17（欢乐成双）：【桃】保留几张，与【无懈可击】【杀】的取舍
+### 2026-12-18 F-621 基建： 考题17（欢乐成双）：【桃】保留几张，与【无懈可击】【杀】的取舍
 
 #### 文本依据
 
@@ -20481,7 +20489,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q16-regression.log` 对比 JSON 结果完全一致（`3v3-warm` 238、`3v3-cool` 174、`pair-warm` 75、`pair-cool` 124、`ddz-landlord` 122、`ddz-farmers` 165）。
 - 未提交 commit。
 
-### 2026-12-18 F-622 考题18（欢乐成双）：濒死优先用【酒】还是【桃】
+### 2026-12-18 F-622 基建： 考题18（欢乐成双）：濒死优先用【酒】还是【桃】
 
 #### 文本依据
 
@@ -20522,7 +20530,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0；与 `.batch/q17-regression.log` 对比 JSON 结果完全一致（`3v3-warm` 238、`3v3-cool` 174、`pair-warm` 75、`pair-cool` 124、`ddz-landlord` 122、`ddz-farmers` 165）。
 - 未提交 commit。
 
-### 2026-12-18 F-623 考题19（欢乐成双）：【桃园结义】是否用——回复人数与实际击杀线
+### 2026-12-18 F-623 基建： 考题19（欢乐成双）：【桃园结义】是否用——回复人数与实际击杀线
 
 #### 文本依据
 
@@ -20558,7 +20566,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0（`.batch/q19-regression.log`）。与 `.batch/q18-regression.log` 对比：`3v3-warm`（warm/238）、`3v3-cool`（cool/174）完全一致；`pair-warm` warm/75→cool/104、`pair-cool` warm/124→cool/159、`ddz-landlord` warm/122→cool/214、`ddz-farmers` cool/165→warm/75，差异来自桃园“实际回复人数 + 击杀线”口径改变后 AI 出牌选择变化，回归无失误项、无异常。
 - 未提交 commit。
 
-### 2026-12-18 F-624 乱斗池第四十二批：丁夫人 / SP陈登 / 胡烈 / 徐妏 / SP文聘；吴懿与界陈群调整
+### 2026-12-18 F-624 基建：乱斗池第四十二批：丁夫人 / SP陈登 / 胡烈 / 徐妏 / SP文聘；吴懿与界陈群调整
 
 #### 文本依据
 
@@ -20610,7 +20618,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `checks/repo/_skill-assert-coverage-check.ts`：移除已删技能 `wuyi_pibu` 的基线残留后通过。
 - 未提交 commit（用户本轮未要求提交 GitHub）。
 
-### 2026-12-18 F-625 考题20（欢乐成双）：【万箭齐发】【南蛮入侵】敌我伤害人数相等时是否用——队友血线与补刀线
+### 2026-12-18 F-625 基建： 考题20（欢乐成双）：【万箭齐发】【南蛮入侵】敌我伤害人数相等时是否用——队友血线与补刀线
 
 #### 文本依据
 
@@ -20648,7 +20656,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0（`.batch/q20-regression.log`）。与 `.batch/q19-regression.log` 对比：`3v3-cool`（cool/174）、`pair-warm`（cool/104）、`pair-cool`（cool/159）、`ddz-landlord`（cool/214）、`ddz-farmers`（warm/75）完全一致；`3v3-warm` 胜方仍为 warm，步数 238→810，系新补刀线惩罚改变团队 AOE 取舍后的预期行为漂移，无失误、无异常。
 - 未提交 commit。
 
-### 2026-12-18 F-626 考题21（欢乐成双）：己方拿牌量与敌方相等时【五谷丰登】是否用——使用者支付成本
+### 2026-12-18 F-626 基建： 考题21（欢乐成双）：己方拿牌量与敌方相等时【五谷丰登】是否用——使用者支付成本
 
 #### 文本依据
 
@@ -20683,7 +20691,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 固定种子回归 `npm run check:regression`：exit 0，6 例全部完成且失误分类全 0（`.batch/q21-regression.log`）。与 `.batch/q20-regression.log` 对比：`3v3` 点将相同、胜方相同（3v3-warm：warm，810→660 步；3v3-cool：cool，174 步不变）；`pair-warm`（cool，104→229）、`pair-cool`（cool，159→68）、`ddz-landlord`（cool，214→80）、`ddz-farmers`（warm/75→cool/41）出现步数/胜负漂移，且这 4 例的点将名单与上轮不同，系并行未提交批次新增武将/改动与本次五谷策略叠加所致；无失误、无异常、无拒绝。
 - 未提交 commit。
 
-### 2026-12-18 F-627 考题22（欢乐成双）：【借刀】持刀者与攻击目标选择——按我方可得武器价值配对
+### 2026-12-18 F-627 基建： 考题22（欢乐成双）：【借刀】持刀者与攻击目标选择——按我方可得武器价值配对
 
 #### 文本依据
 
@@ -20721,7 +20729,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npm run check:regression`（`.batch/q24-regression.log`，累计覆盖考题22–24未提交改动）：6 例全部完成、exit 0，`mistakes` 各项均为 0；3v3-warm warm 460 步 / 3v3-cool cool 174 步 / pair-warm cool 70 步 / pair-cool warm 150 步 / ddz-landlord cool 84 步 / ddz-farmers cool 55 步。
 - 未提交 commit。
 
-### 2026-12-18 F-628 乱斗池第四十三批：神庞统【鸾锁】【凤燎】【鹍浴】/ 乐就【催进】
+### 2026-12-18 F-628 基建： 乱斗池第四十三批：神庞统【鸾锁】【凤燎】【鹍浴】/ 乐就【催进】
 
 #### 文本依据
 
@@ -20763,7 +20771,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npm run check:regression`：因并行会话占用 CPU，本轮首例 `3v3-warm` 耗时 21.5 分钟完成（胜方 warm，607 步），后续用例未等待到结束；本轮改动只将直连改成等价中立钩子并把权重死键修正，未改对局行为。
 - 已提交并推送 GitHub origin/main（f02ff76）。
 
-### 2026-12-19 F-631 考题23（欢乐成双）：【借刀】对队友使用——队友有杀也应放弃出杀交武器
+### 2026-12-19 F-631 基建： 考题23（欢乐成双）：【借刀】对队友使用——队友有杀也应放弃出杀交武器
 
 #### 文本依据
 
@@ -20807,7 +20815,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 未提交 commit。
 
 
-### 2026-12-19 F-629 补入 20 张新原画：转 webp 并接入映射（乐綝 yuechen → lechen）
+### 2026-12-19 F-629 基建：补入 20 张新原画：转 webp 并接入映射（乐綝 yuechen → lechen）
 
 #### 文本依据
 
@@ -20863,7 +20871,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-zu35.ts / _checks-zu37.ts / _checks-zu39.ts / _checks-zu42.ts / _checks-wuyi.ts / _checks-zero-assert.ts / _checks-skills-4.ts / _checks-skills-6.ts`：全部通过。
 - `node scripts/run-checks.mjs repo` 仍被并行会话的 `_images-check.ts` 阻断（`caifuren.webp` / `caifuren_jie.webp` 尚未生成、目录残留 `caifuren.png` / `caifuren_jie.jpg`）；该组文件不在本批改动范围内，未触碰。
 
-### 2026-12-19 F-632 考题24（欢乐成双）：【决斗】与【南蛮入侵】顺序——先决斗耗掉 C 唯一的【杀】，再南蛮命中
+### 2026-12-19 F-632 基建： 考题24（欢乐成双）：【决斗】与【南蛮入侵】顺序——先决斗耗掉 C 唯一的【杀】，再南蛮命中
 
 #### 文本依据
 
@@ -20894,7 +20902,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npm run check:regression`（`.batch/q24-regression.log`，累计覆盖考题22–24未提交改动）：6 例全部完成、exit 0，`mistakes` 各项均为 0；3v3-warm warm 460 步 / 3v3-cool cool 174 步 / pair-warm cool 70 步 / pair-cool warm 150 步 / ddz-landlord cool 84 步 / ddz-farmers cool 55 步。
 - 未提交 commit。
 
-### 2026-12-19 F-633 刘琦改名 SP刘琦：武将 id 与技能 id 同步
+### 2026-12-19 F-633 基建：刘琦改名 SP刘琦：武将 id 与技能 id 同步
 
 #### 文本依据
 
@@ -20924,7 +20932,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 并行会话 / 存量红项（非本次改名引入、未触碰）：`_skill-id-check` 报 `zelie_extra_discard` / `weizi_liejie_attacker` / `zhoufei_kongsheng_use_target`；`_skill-assert-coverage-check` 报 `gongsunyuan_jie_huaiyi`；`_position-check` 标签缺口名单仍为 42 名（原 `liuqi` 位现为 `liuqi_sp`）。
 - 未提交 commit。
 
-### 2026-12-19 F-634 考题25（欢乐成双）：【火攻】必中时机——已知目标展示花色时直接火攻，不重铸铁索也不自绑传导
+### 2026-12-19 F-634 基建： 考题25（欢乐成双）：【火攻】必中时机——已知目标展示花色时直接火攻，不重铸铁索也不自绑传导
 
 #### 文本依据
 
@@ -20957,8 +20965,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npm run check:regression`（`.batch/q25-regression.log`）：6 例全部完成、exit 0，`mistakes` 各项均为 0；3v3-warm warm 460 步 / 3v3-cool cool 174 步 / pair-warm cool 70 步 / pair-cool warm 150 步 / ddz-landlord cool 84 步 / ddz-farmers cool 55 步（与考题24回归逐项一致）。
 - 未提交 commit。
 
-### 2026-12-19 F-635 乱斗池新将刘琦（问计 / 屯江）+ 用牌不可响应/牌区同步钩子收口
-
+### 乱斗池新将刘琦（【问计】 / 【屯江】）+ 用牌不可响应/牌区同步钩子收口
 #### 文本依据
 
 - 用户 2026-12-19 乱斗池新增基础武将：**刘琦（3 体力、群、男）**
@@ -20996,7 +21003,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npx tsc -b --pretty false`：过滤本条目涉及文件无报错（全局仍有并行/历史存量报错）。
 - 未提交 commit。
 
-### 2026-12-19 F-636 考题26（欢乐成双）：先拿【顺手牵羊】逼【无懈可击】，再打【无中生有】摸 2 张
+### 2026-12-19 F-636 基建： 考题26（欢乐成双）：先拿【顺手牵羊】逼【无懈可击】，再打【无中生有】摸 2 张
 
 #### 文本依据
 
@@ -21031,7 +21038,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npm run check:regression`（`.batch/q26-regression.log`）：6 例全部完成、exit 0，`mistakes` 各项均为 0；3v3-warm warm 460 步 / 3v3-cool cool 174 步 / pair-warm warm 297 步 / pair-cool warm 140 步 / ddz-landlord cool 37 步 / ddz-farmers cool 36 步；pair/ddz 的选将名单与考题25基线不同（并行将池/选将变更所致，选将阶段早于本题 AI 用牌改动），本题未引入卡死、崩溃或失误计数。
 - 未提交 commit。
 
-### 2026-12-19 F-637 考题27（欢乐成双）：用【顺手牵羊】拿队友的关键手牌【南蛮入侵】
+### 2026-12-19 F-637 基建： 考题27（欢乐成双）：用【顺手牵羊】拿队友的关键手牌【南蛮入侵】
 
 #### 文本依据
 
@@ -21065,7 +21072,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npm run check:regression`（`.batch/q27-regression.log`）：6 例全部完成、exit 0，`mistakes` 各项均为 0；3v3-warm warm 460 步 / 3v3-cool cool 174 步 / pair-warm warm 297 步 / pair-cool warm 140 步 / ddz-landlord cool 37 步 / ddz-farmers cool 36 步（与考题26回归逐项一致）。
 - 未提交 commit。
 
-### 2026-12-19 F-638 考题28（欢乐成双）：复杂局势下【过河拆桥】优先拆队友判定区【乐不思蜀】
+### 2026-12-19 F-638 基建： 考题28（欢乐成双）：复杂局势下【过河拆桥】优先拆队友判定区【乐不思蜀】
 
 #### 文本依据
 
@@ -21093,7 +21100,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 本题无生产行为改动，未重复运行 6 分钟回归；当前生产逻辑已由 F-637 的 `npm run check:regression`（`.batch/q27-regression.log`，6 例 exit 0、`mistakes` 全 0）覆盖。
 - 未提交 commit。
 
-### 2026-12-19 F-639 乱斗池新将徐氏/张布/SP朱治（【问卦】【伏诛】【惩凶】【妄专】【安国】）+ 已用钩子与 AI 接线
+### 2026-12-19 F-639 基建： 乱斗池新将徐氏/张布/SP朱治（【问卦】【伏诛】【惩凶】【妄专】【安国】）+ 已用钩子与 AI 接线
 
 #### 文本依据
 
@@ -21126,7 +21133,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npx tsc -p tsconfig.json --noEmit --pretty false`：过滤本批与改动文件无新增报错（全局仍有并行/历史存量报错）。
 - 未提交 commit。
 
-### 2026-12-19 F-640 乱斗池 SP朱治【恩纪】补齐（手牌数增加后二选一）
+### 2026-12-19 F-640 基建： 乱斗池 SP朱治【恩纪】补齐（手牌数增加后二选一）
 
 #### 文本依据
 
@@ -21155,7 +21162,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `checks/repo/_skill-text-lock-check.ts`、`checks/repo/_skill-spec-check.ts`、`checks/repo/_skill-smoke-check.ts`、`checks/engine/_context-keys-check.ts`、`checks/engine/_wiring-gate-check.ts`：均通过；技能总数 1005，条款表限次技能登记 625。
 - 未提交 commit。
 
-### 2026-12-19 F-641 考题29（欢乐成双）：【铁索连环】横置健康队友与残血敌人，火杀队友传导击杀
+### 2026-12-19 F-641 基建： 考题29（欢乐成双）：【铁索连环】横置健康队友与残血敌人，火杀队友传导击杀
 
 #### 文本依据
 
@@ -21192,7 +21199,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 回归：`npm run check:regression`（`.batch/q29-regression.log`）exit 0，6 例全部完成、`mistakes` 各项均为 0：3v3-warm 460 步（胜方 warm）、3v3-cool 190 步（cool）、pair-warm 243 步（cool）、pair-cool 149 步（cool）、ddz-landlord 107 步（cool）、ddz-farmers 74 步（cool）；与 F-637 基线的步数/胜方有差异，工作区同时存在并行未收口改动（F-639/F-640 等将池/选将/AI 接线），本题改动只影响铁索队友传导场景；回归无卡死、崩溃、超时或失误。
 - 未提交 commit。
 
-### 2026-12-19 F-642 SP朱治【奉贽】更名（原【恩纪】）：技能名与技能 id 同步
+### 2026-12-19 F-642 基建： SP朱治【奉贽】更名（原【恩纪】）：技能名与技能 id 同步
 
 #### 文本依据
 
@@ -21218,7 +21225,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 探针：`node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=zhuzhi_sp --games=4`：失败 0，安国×24、奉贽×89；高/低置信零触发均为 0。
 - 未提交 commit。
 
-### 2026-12-19 F-643 乱斗池张布体力由 3 调整为 4
+### 2026-12-19 F-643 基建：乱斗池张布体力由 3 调整为 4
 
 #### 文本依据
 
@@ -21239,7 +21246,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts`：技能文本锁全部通过（1005 个技能，变更 0 / 新增 0 / 残留 0）。
 - 未提交 commit。
 
-### 2026-12-19 F-644 考题30（欢乐成双）：【乐不思蜀】贴高威胁 D，【兵粮寸断】贴先行动的 C
+### 2026-12-19 F-644 基建： 考题30（欢乐成双）：【乐不思蜀】贴高威胁 D，【兵粮寸断】贴先行动的 C
 
 #### 文本依据
 
@@ -21275,7 +21282,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 回归：`npm run check:regression`（`.batch/q30-regression.log`）exit 0，6 例全部完成、`mistakes` 各项均为 0：3v3-warm 460 步（胜方 warm）、3v3-cool 190 步（cool）、pair-warm 243 步（cool）、pair-cool 149 步（cool）、ddz-landlord 107 步（cool）、ddz-farmers 74 步（cool）；步数与胜方同 F-641 基线，无卡死、崩溃、超时或失误。
 - 未提交 commit。
 
-### 2026-12-19 F-645 乱斗池新将仓慈（【抑挫】【清约】）与董和（【抑盈】【抚恤】）
+### 2026-12-19 F-645 基建： 乱斗池新将仓慈（【抑挫】【清约】）与董和（【抑盈】【抚恤】）
 
 #### 文本依据
 
@@ -21316,7 +21323,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npx tsc --noEmit`：改动文件无报错（全局剩余为并行/历史存量）。
 - 未提交 commit。
 
-### 2026-12-19 F-646 考题31（欢乐成双）：藏【诸葛连弩】先打普通【杀】诱出【闪】，再装弩、【酒】、第二张【杀】
+### 2026-12-19 F-646 基建： 考题31（欢乐成双）：藏【诸葛连弩】先打普通【杀】诱出【闪】，再装弩、【酒】、第二张【杀】
 
 #### 文本依据
 
@@ -21353,7 +21360,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 回归：`npm run check:regression`（`.batch/q31-regression.log`）exit 0，6 例全部完成、`mistakes` 各项均为 0：3v3-warm 460 步（胜方 warm）、3v3-cool 190 步（cool）、pair-warm 140 步（cool）、pair-cool 312 步（cool）、ddz-landlord 78 步（warm）、ddz-farmers 198 步（warm）；无卡死、崩溃、超时或失误。
 - 未提交 commit。
 
-### 2026-12-19 F-647 欢乐成双：4 号位初始手牌 +1 与限定技【飞扬】
+### 2026-12-19 F-647 基建： 欢乐成双：4 号位初始手牌 +1 与限定技【飞扬】
 
 #### 文本依据
 
@@ -21382,7 +21389,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - `npx tsc -b --pretty false`：改动文件无报错（全局仍有并行/存量报错）。
 - 未提交 commit。
 
-### 2026-12-19 F-648 考题32（欢乐成双）：先装备【诸葛连弩】作信号，再用唯一【杀】诱使敌方留闪
+### 2026-12-19 F-648 基建： 考题32（欢乐成双）：先装备【诸葛连弩】作信号，再用唯一【杀】诱使敌方留闪
 
 #### 文本依据
 
@@ -21425,7 +21432,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 回归：`npm run check:regression`（`.batch/q32-regression.log`）exit 0，6 例全部完成、`mistakes` 各项均为 0：3v3-warm 460 步（胜方 warm）、3v3-cool 190 步（cool）、pair-warm 139 步（cool）、pair-cool 265 步（cool）、ddz-landlord 78 步（warm）、ddz-farmers 202 步（warm）；无卡死、崩溃、超时或失误。
 - 未提交 commit。
 
-### 2026-12-19 F-649 考题33（统率三军）：主动收掉必死己方边锋，边锋不闪、不救，击杀奖励留己方
+### 2026-12-19 F-672 基建：考题33（统率三军）：主动收掉必死己方边锋，边锋不闪、不救，击杀奖励留己方
 
 #### 文本依据
 
@@ -21469,7 +21476,7 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - 未改动任何武将技能实现（考题33 为白板无技能）；保留既有未提交的考题32（F-648）及并行工作区改动。
 - 未提交 commit。
 
-### 2026-12-19 F-650 乱斗池新增势贺齐【闪袭】【绮胄】与势程普【督佐】【蔽扦】
+### 2026-12-19 F-650 基建： 乱斗池新增势贺齐【闪袭】【绮胄】与势程普【督佐】【蔽扦】
 
 #### 文本依据
 
@@ -21492,9 +21499,11 @@ end: 【关羽】回合结束，手牌【闪、桃】2 张 ≤ 体力 3 不弃�
 - client/src/engine/transient-marks.ts：Card 增加 yingji?: boolean；GeneralInstance 增加闪袭阶段键、绮胄下次加成、督佐来源忽略牌 id 字段。
 - client/src/engine/pending-context.ts：补充绮胄、督佐、蔽扦的 pending 上下文键。
 - client/src/engine/game-actions/brawl-active-skills.ts：实现闪袭（限出牌阶段一次，消耗“应机”牌当【决斗】使用）。
-- client/src/engine/game-actions/brawl-card-skills.ts：实现绮胄①（用通用 egisterCardStateSyncHook 检测判定区/装备区进牌）、②（摸牌阶段额外摸二并标记）、标记为【杀】后的下次发动加成，以及 clearHeqiYingjiAtTurnEnd 回合结束清理所有角色手牌中的“应机”牌。
+- client/src/engine/game-actions/brawl-card-skills.ts：实现绮胄①（用通用 
+egisterCardStateSyncHook 检测判定区/装备区进牌）、②（摸牌阶段额外摸二并标记）、标记为【杀】后的下次发动加成，以及 clearHeqiYingjiAtTurnEnd 回合结束清理所有角色手牌中的“应机”牌。
 - client/src/engine/game-actions/brawl-hand-skills.ts：实现督佐（获得牌钩子，排除本技能来源；从牌堆优先、否则弃牌堆取火【杀】）。
-- client/src/engine/game-actions/brawl-damage-skills.ts：实现蔽扦（egisterDamagePreHook 拦截【杀】伤害，按手牌数大于体力值筛选自己/受伤者，弃牌至体力值后伤害减 1）。
+- client/src/engine/game-actions/brawl-damage-skills.ts：实现蔽扦（
+egisterDamagePreHook 拦截【杀】伤害，按手牌数大于体力值筛选自己/受伤者，弃牌至体力值后伤害减 1）。
 - client/src/engine/turn-phase-flow.ts：摸牌阶段接入绮胄②。
 - client/src/engine/turn-finish.ts：inishTurnMeta 接入“应机”牌回合结束清理。
 - client/src/engine/ai-respond/skill-activate-confirm.ts、client/src/engine/local-ai-play-candidates.ts：补四技能 AI 发动/选项目与闪袭主动报价。
@@ -21522,7 +21531,7 @@ pm run check:regression：exit 0，6 例全部完成、mistakes 各项均为 0�
 pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi_sp 的定位来源与档案表），与本次两将无关；本次两将自身缺口已清零。
 - 未提交 commit。
 
-### 2026-12-20 F-651 乱斗池新增陈式/凌烈/张让/星张让/SP杜预/公孙度/刘永/薛灵芸/张璇/荀勖/任婉，界公孙渊【怀异】改为大于两张才失去体力
+### 2026-12-20 F-651 基建： 乱斗池新增陈式/凌烈/张让/星张让/SP杜预/公孙度/刘永/薛灵芸/张璇/荀勖/任婉，界公孙渊【怀异】改为大于两张才失去体力
 
 #### 文本依据
 
@@ -21552,7 +21561,7 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts：全部通过（1033 技能，变更 0 / 新增 0 / 残留 0）。
 - npm run probe:general -- --generals=chenshi,linglie,zhangrang,zhangrang_xing,duyu_sp,gongsundu,liuyong,xuelingyun,zhangxuan,xunxu,renwan --games=1：11 将 0 失败，主动技全部有触发。
 
-### 2026-12-20 F-652 新增 4v4 模式（禁选布阵、主公奖惩、主公阵亡判负与主公 AI 判断）
+### 2026-12-20 F-652 基建：新增 4v4 模式（禁选布阵、主公奖惩、主公阵亡判负与主公 AI 判断）
 
 #### 文本依据
 
@@ -21560,6 +21569,10 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - 主公击杀己方忠臣弃置自己的全部手牌与装备区牌（判定区牌不属于角色所有）；击杀敌方忠臣摸 `2+X`，X 为包含刚击杀者在内敌方比己方多存活的人数；一方主公死亡即游戏结束。
 - 阵型五种（暖23联动×3 / 暖45联动 / 无联动）；禁将 `1-1-1-1-1-1`（暖先手，24 候选）；选将 `1-2-2-2-2-2-2-2-2-1`；布阵 `1-2-2-2-1`（暖先手，按己方最小空位）。
 - 【无中生有】在 4v4 中不启用“己方存活人数少于对方多摸 1 张”。
+
+#### 修复前现象（改动前现状）
+
+- 仅有 1v1 / 3v3 / 斗地主 / 欢乐成双等模式，没有 4v4 禁选布阵、主公奖惩与主公阵亡判负。
 
 #### 新增现状
 
@@ -21587,7 +21600,7 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - npm run check:selfplay:fast：退出码 1，失败点均来自并行新增武将的 AI 报价（`zhangrang_taoluan`、`ganfuren_zhijie_discard`、`zhenghun_qiangzhi_pick` 共 24 次拒绝），与 4v4 无关。
 - npm run check：4v4 与基线断言均通过；检查期间并行会话持续往池内新增武将，当前仅剩其新入池 sunyi / caoyi / xuxin / caozhen_shi 的定位来源与档案表缺口。
 
-### 2026-12-20 F-653 乱斗池新增SP朱绩（事尊/承业/☆胆卫）与SP薛灵芸（思泣/巧织），补齐AI接线、断言与条款表
+### 2026-12-20 F-653 基建：乱斗池新增SP朱绩（事尊/承业/☆胆卫）与SP薛灵芸（思泣/巧织），补齐AI接线、断言与条款表
 
 #### 文本依据
 
@@ -21626,7 +21639,7 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=zhuji_sp,xuelingyun_sp --games=1：2 将 0 失败（事尊×27、承业×1、思泣×14、巧织×8）。
 - 未提交 GitHub。
 
-### 2026-12-20 F-654 乱斗池新增孙翊【激峭】【凶疑】、曹轶【蜜饴】【寅君】、徐馨【育贤】【愍善】、势曹真【伺锋】，补齐断言与条款表
+### 2026-12-20 F-654 基建： 乱斗池新增孙翊【激峭】【凶疑】、曹轶【蜜饴】【寅君】、徐馨【育贤】【愍善】、势曹真【伺锋】，补齐断言与条款表
 
 #### 文本依据
 
@@ -21667,7 +21680,7 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=sunyi,caoyi,xuxin,caozhen_shi --games=1：4 将 0 失败（激峭×2、凶疑×2、蜜饴×1、寅君×8、育贤×22、愍善×3、伺锋×7）。
 - 未提交 GitHub。
 
-### 2026-12-20 F-655 乱斗池新增吕玲绮/陶谦/谋张绣/曹嵩/曹宪/管宁，补齐断言、条款表与文本基线
+### 2026-12-20 F-655 基建：乱斗池新增吕玲绮/陶谦/谋张绣/曹嵩/曹宪/管宁，补齐断言、条款表与文本基线
 
 #### 文本依据
 
@@ -21704,7 +21717,7 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - node scripts/run-engine-checks.mjs checks/engine/_general-probe.ts --generals=lvlingqi,taoqian,zhangxiu_mou,caosong,caoxian,guanning --games=1：6 将 0 失败（帼武×4、妆戎×1、揖让×2、附袭×42、豪义×2、礼赂×2、翊正×2、灵犀×5、知否×6、遁世×34；陶谦锁定技本局未触发）。
 - 全量 `npm run check` 在既有的 `checks/modes/HappyPair/_checks-pair.ts`“开武器加强&新增宝物后 165 张”处中断，与本批改动无关。
 - 未提交 GitHub。
-### 2026-12-20 F-656 乱斗池新增庞宏【评骘】【刚简】与夏侯杰【裂胆】【壮胆】，补齐AI接线、断言与条款表
+### 2026-12-20 F-656 基建： 乱斗池新增庞宏【评骘】【刚简】与夏侯杰【裂胆】【壮胆】，补齐AI接线、断言与条款表
 
 #### 文本依据
 
@@ -21765,7 +21778,7 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - _skill-id-check / _skill-smoke-check 的失败项均为并行批次新增技能（xuxin_yuxian_trigger、chenshi_qingbei 等），与 SP袁绍无关；npx tsc -b 改动相关文件无报错。
 - `npm run tags:gen` 被既有并行数据漂移挡住（xlsx 为「荀粲」而 generals.ts 为「族荀粲」），general-tags.ts 已按新 xlsx 哈希与 `yuanshao_sp` 行手工同步。
 - 未提交 GitHub。
-### 2026-12-20 F-658 乱斗池新增来莺儿、SP董昭、界袁绍、神貂蝉、何进、阎柔、谋袁术，落地技能、断言与 AI 接线
+### 2026-12-20 F-658 基建：乱斗池新增来莺儿、SP董昭、界袁绍、神貂蝉、何进、阎柔、谋袁术，落地技能、断言与 AI 接线
 
 #### 文本依据
 
@@ -21796,7 +21809,7 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - 本批断言文件无新增类型错误（既有 642-694、1357、1605 行并行问题不在本批范围）。
 - 后续 5 张原画 png/jpg 与 2 张缺失原画尚未转 webp/登记映射；未提交 GitHub。
 
-### 2026-12-20 F-659 【先略】【造王】【绡舞】【沙舞】及本批技能调整：SP董昭移入 4v4 专属、绡舞逐人自选、摸牌入手缺陷修正
+### 2026-12-20 F-659 基建： 【先略】【造王】【绡舞】【沙舞】及本批技能调整：SP董昭移入 4v4 专属、绡舞逐人自选、摸牌入手缺陷修正
 
 #### 文本依据
 
@@ -21833,7 +21846,7 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - `npx tsc -b`：本批改动文件（`laiyinger-skills.ts`、`four-draft.ts`、`dying.ts`、`game-state.ts`、`_checks-four.ts`）无报错；`_checks-brawl-state.ts` 仅剩既有并行行（642-694 隐式 any、1357、1605），非本批新增。
 - `_skill-id-check` 失败为并行批次 `xuxin_yuxian_trigger`，与本批无关；未提交 GitHub。
 
-### 2026-12-20 F-660 【迷朦】目标候选改为神貂蝉视角的合法目标
+### 2026-12-20 F-660 基建： 【迷朦】目标候选改为神貂蝉视角的合法目标
 
 #### 文本依据
 
@@ -21998,4 +22011,209 @@ pm run check：仅剩 2 条既有并行缺口（liuqi / xushi / zhangbu / zhuzhi
 - `node scripts/run-checks.mjs brawl`：全部 7 项通过。
 - `_skill-spec-check`、`_skill-text-lock-check`、`_variant-check`、`_skill-map-check`、`_skill-buttons-check`、`_skill-packages-check`、`_skill-name-consistency-check`、`_doc-links-check`、`_wiring-gate-check`：通过。
 - 说明：【勤王】当前覆盖出牌阶段主动发动与决斗响应入口；【制霸】以出牌阶段【杀】结算钩子触发，使用牌实体回查 `usedByIndex`；【暴虐】判定走 `performSkillJudge` 的 `baonue` 分支。
+- 未提交 GitHub。
+
+### 2026-12-21 F-665 基建： 卡牌正名：【借刀】改为【借刀杀人】
+
+#### 文本依据
+
+- 用户要求：牌堆中的【借刀】改为【借刀杀人】；撤销 2026-12-16 F-569「借刀杀人正名为借刀」的改名。
+
+#### 修复前现象
+
+- `borrow_sword` 在 `card-utils.ts` / `tooltipData.ts` 中显示为「借刀」，牌名字数登记为 2；技能文本、日志、报错、选项标签、检查断言与条款表均写作「借刀」/【借刀】。
+- 界刘备【仁德】相关文案已是「借刀杀人」，与牌堆牌名不一致。
+
+#### 只读探针输出
+
+- 改前 `client/src/engine/card-utils.ts`：`borrow_sword: '借刀'`；`card-name-length.ts`：`borrow_sword: 2`。
+- 改后扫描 `client/src`、`client/checks`、`shared/src`、`docs/design`：不存在未跟「杀人」的「借刀」残留；`borrow_sword` 统一为「借刀杀人」，`CARD_NAME_LENGTH.borrow_sword = 4`。
+
+#### 改动位置
+
+- `client/src/engine/card-utils.ts`、`client/src/data/tooltipData.ts`：牌名映射改为「借刀杀人」。
+- `client/src/engine/card-name-length.ts`：`borrow_sword` 由两字锦囊移到四字锦囊（2 → 4）。
+- `client/src/engine/generals.ts`：反侧（常熙）、畜鸣（成济）、帷幕（SP贾诩）描述中的【借刀】改为【借刀杀人】；`client/checks/data/skill-text-baseline.json` 用 `--accept` 同步这三条文本基线。
+- `client/src/engine/log-meta.ts`、`effect-clips.ts`、`skill-core.ts`、`shefu.ts`、`xunshu-zu-skills.ts`、`zhugeliang-sp-skills.ts` 及各技能日志 / 报错 / UI 文案统一改名。
+- `client/checks/data/skill-spec.tsv`、`client/checks/engine/*` 检查文案与断言同步改名；`docs/design` 相关表述同步。
+- 注释与说明文字中的牌名一并改为「借刀杀人」。
+
+#### 验证
+
+- `npx tsc -b --pretty false`：通过。
+- `node scripts/run-engine-checks.mjs checks/engine/_checks-core.ts ...（受影响的 9 片）`：通过。
+- `checks/repo/_deck-check.ts`：通过；`checks/repo/_skill-text-lock-check.ts` 本批 3 个技能文本基线已同步（其余失败来自并行会话新增/改动技能）。
+- `checks/repo/_skill-spec-check.ts`：本批条款逐字匹配无新增失败（既有失败来自并行会话新增技能 `caomao_qianlong` 等）。
+
+### 2026-12-21 F-666 基建：统一竞技牌堆为「标准 + EX + 军争」并实现【调虎离山】【以逸待劳】
+
+#### 文本依据
+
+- 用户牌表：标准 + EX + 军争，适用于所有竞技模式（统率三军 / 欢乐成双 / 斗地主 / 4v4，不含肉鸽）；宝物 / 毒 / EX 牌由大厅开关「加强版武器、宝物、毒」控制是否加入（关 160 张，开 172 张）。
+- 【调虎离山】：出牌阶段，对一至两名其他角色使用。目标角色不计入距离和座次计算，不能使用牌且不能成为任何牌的目标，直到回合结束。你摸一张牌。
+- 【以逸待劳】：出牌阶段，对己方所有角色使用。每名目标角色各摸两张牌，然后弃置两张牌。
+
+#### 修复前现象
+
+- 统率 163 / 军争 167 / 标准 108 三套牌并存，各模式按 `deckType` 取不同牌表；大厅还保留「军争篇」牌堆开关；毒仅有 ♠5 / ♠10 两张。
+- 牌表缺少【调虎离山】【以逸待劳】两张 EX 锦囊；引擎没有对应结算、AI 出牌候选与界面目标交互。
+
+#### 只读探针输出
+
+- 改后 `_deck-check.ts` / `_deck-dist-check.ts`：关闭开关 160 张（基本 87 / 锦囊 48 / 装备 25，四花色各 40 张，仅 ♣2 / ♠2 / ♥Q / ♦Q 四组各 4 张）；打开开关 172 张（基本 92 / 锦囊 50 / 装备 30，四花色各 43 张，5 宝物 + 5 毒 + 2 EX 锦囊落在 12 个不同组合上）。`createDeck` 忽略 `deckType`，`createDeck165` 返回同一牌堆。
+- 新毒落点：♥5 / ♣5 / ♠5 / ♣K / ♠K。
+
+#### 改动位置
+
+- `client/src/engine/cards.ts`：重写统一牌堆（160 / 172），删除 `standard108` 构建器与牌堆偏好存储；`createDeck` 忽略 `deckType`，`createDeck165` 作别名。
+- `client/src/pages/LobbyPage.tsx`、`client/src/engine/local-match.ts`：去掉「军争篇」牌堆开关，只保留「加强版武器、宝物、毒」控制宝物 / 毒 / EX 齐入堆，摘要显示 160 / 172。
+- `client/src/engine/deck-meta.ts`：172 基准、`DECK_BLACK_RATIO` / `JUNZHENG_BLACK_RATIO` 与 `KEY_CARD_COUNTS` / `KIND_BLACK_SHARE` 同步新牌表。
+- `shared/src/types/cards.ts`、`shared/src/types/general.ts`：新增 `DIAOHU_LISHAN`、`YIYI_DAILAO` 与 `GeneralInstance.diaohuShadow`。
+- `client/src/engine/card-utils.ts`、`card-name-length.ts`、`client/src/data/cardImages.ts`、`tooltipData.ts`：两牌牌名、字数、插画与说明。
+- `client/src/engine/game-state.ts`、`target-predicates.ts`、`legal-actions.ts`、`game-actions/card-use.ts`、`card-play-tail.ts`、`turn-start-phase.ts`、`liuqi-sp-skills.ts`：接入 `diaohuShadow` 的距离 / 座次 / 目标 / 禁牌 / 新回合清除。
+- `client/src/engine/game-actions/card-play.ts`、`card-play-tricks.ts`、`respond-confirm.ts`、`ex-tricks.ts`、`respond.ts`：实现【调虎离山】整张牌一次无懈窗口、离场标记与摸一；【以逸待劳】己方群体展开、逐个摸两张后 `SKILL_PICK_CARD` 自选弃两张，并支持奋威剔除目标。
+- `client/src/engine/ai-policy.ts`、`ai-keep.ts`、`local-ai.ts`、`local-ai-play.ts`：两牌评分、保留值、候选报价（调虎离山优先封堵已知握桃/无懈的敌人；以逸待劳按己方人数评估）。
+- `client/src/pages/GamePage.tsx`、`client/src/pages/game/dock/respond/play-dock.tsx`：调虎离山 1-2 目标点选 / 拖拽 / 合法性提示，以逸待劳按群体锦囊处理。
+- `client/checks/repo/_deck-check.ts`、`_deck-dist-check.ts`、`checks/engine/_checks-b24.ts`、`checks/modes/HappyPair/_checks-pair.ts`、`checks/modes/FightTheLandlord/_checks-ddz.ts`：按 160 / 172 新牌表更新断言。
+- `client/checks/engine/_checks-ex-tricks.ts`（新增，已登记 `checks-manifest.json`）：覆盖调虎离山的离场、距离 / 座次、禁目标、禁牌、新回合清除，以及以逸待劳的摸二弃二、离场队友跳过与留牌选择。
+
+#### 验证
+
+- `npx tsc -b --pretty false`：通过。
+- `npm run check -- deck`：2 片全部通过。
+- `npm run check -- ex-tricks`：9 条断言全部通过。
+- `npm run check -- b24 _checks-pair _checks-ddz`：3 片全部通过。
+- 未提交 GitHub。
+### 2026-12-21 F-667 基建：【调虎离山】对两名目标使用改为逐个目标各走一次无懈可击窗口
+
+#### 文本依据
+
+- 【调虎离山】：出牌阶段，对一至两名其他角色使用。目标角色不计入距离和座次计算，不能使用牌且不能成为任何牌的目标，直到回合结束。你摸一张牌。
+- 一名角色对应一次无懈可击窗口：选择两名目标时须连续询问两次，前一名目标被无懈不影响后一名目标的窗口。
+
+#### 修复前现象
+
+- `resolveTrickDiaohu` 把两名目标放进同一个 `targetIndices`，整张牌只打开一次无懈窗口；一次无懈即可同时取消两名目标，且界面只询问一次。
+
+#### 只读探针输出
+
+- 改后用 `_checks-ex-tricks.ts` 断言：第一次窗口 `trickTargetIndex=0`，第一次结算后仍存在第二次窗口 `trickTargetIndex=1`；第二名目标窗口结算完后两名目标均离场、使用者只摸 1 张牌。
+- 第一名目标被无懈后，第二次窗口仍打开且第二名目标正常离场，使用者仍摸 1 张牌。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/card-play.ts`：`resolveTrickDiaohu` 的延迟效果记录 `targetIndices` 与 `sourceCardId`，首个目标单独开窗。
+- `client/src/engine/game-actions/respond-confirm.ts`：新增 `advanceDiaohuSequence`，逐目标结算/跳过并依次调用 `pushNegateCheck`，全部处理完后统一摸一张牌；`executeDeferredTrickEffect` 的 `diaohu` 分支改为调用该推进函数。
+- `client/src/engine/game-actions/skill-core.ts`：`resolveNegateWindow` 在 `diaohu` 被无懈时调用 `advanceDiaohuSequence(..., false)` 继续打开下一个目标的无懈窗口。
+- `client/checks/engine/_checks-ex-tricks.ts`：新增“两次无懈窗口”与“第一名目标被无懈后仍对第二名开窗”断言。
+
+#### 验证
+
+- `npx tsc -b --pretty false`：通过。
+- `npm run check -- ex-tricks _checks-engine-rules`：全部通过。
+- 未提交 GitHub。
+
+### 2026-12-21 F-668 基建：大厅开关改名「牌堆优化」，去除青釭剑/青龙偃月刀加强版并对齐装备 EX 与宝物文案
+
+#### 文本依据
+
+- 用户要求：开关文案改为「牌堆优化」；各模式统一称「诸葛连弩」；去除青釭剑、青龙偃月刀加强版；五把强化武器按新效果结算；五张宝物按指定文案落地。
+- 青釭剑保持标准效果（无视防具，仍只需 1 张【闪】）；青龙偃月刀保持标准效果（被【闪】抵消时询问是否对相同目标再使用一张【杀】，不再补出杀次数）。
+- 五把强化武器：诸葛连弩上限等于体力上限；雌雄双股剑对非黑色【杀】触发、目标弃 1 手牌或令使用者摸 1 牌；方天画戟在己方存活少于敌方时额外指定 2 个目标；朱雀羽扇将普通【杀】转火【杀】并可令未横置目标横置；麒麟弓造成伤害后弃 1 手牌拆目标同花色装备（含宝物栏）。
+- 木牛流马 / 玉玺 / 定澜夜明珠 / 六龙骖驾 / 照骨镜文案按用户原文核对，木牛流马 tooltip 补上「如手牌般使用或打出」（沿用既有落地口径：可将扣置牌取回手牌后使用或打出）。
+
+#### 修复前现象
+
+- 大厅开关仍显示「加强版武器、宝物、毒」，高级设置摘要写「加强版武器+宝物+毒+EX」；塔防牌表仍显示「连弩」。
+- 开启「牌堆优化」后青釭剑要求 2 张【闪】、青龙偃月刀被无效/抵消时直接补一次出杀次数。
+- 武圣路径的方天画戟仍按普通版「最后一张手牌为【杀】」计算目标数，未按敌众我寡规则；界面目标数预览也只看最后一张手牌。
+- 麒麟弓强化版拆装备候选未列出宝物栏。
+
+#### 只读探针输出
+
+- `_checks-engine-rules.ts`：「牌堆优化不强化青釭剑：仍只需 1 张闪」「牌堆优化不强化青龙偃月刀：被闪后仍询问标准追杀、不补出杀次数」通过；「牌堆优化·朱雀羽扇：普通杀转火杀且可令未横置目标横置」通过。
+- `_checks-engine-rules.ts` 原有「雌雄双股剑（牌堆优化）」「方天画戟（敌众我寡）」「麒麟弓（同花色拆装备）」「诸葛连弩（上限=体力上限）」断言全部通过。
+- `_checks-treasures.ts`：五张宝物断言全部通过。
+
+#### 改动位置
+
+- `client/src/pages/LobbyPage.tsx`：开关与摘要文案改为「牌堆优化」。
+- `client/src/data/tooltipData.ts`：木牛流马描述补上「如手牌般使用或打出」。
+- `client/checks/engine/_checks-engine-rules.ts`：青釭/青龙加强版断言改为验证标准效果，补朱雀羽扇强化版断言。
+- `client/src/engine/game-actions/card-play.ts`：删除 `qinggangDodgeRequirement`；武圣路径复用 `slashMaxTargets`；调用处改为标准 `requiredDodges`。
+- `client/src/engine/game-actions/damage.ts`、`respond-tail.ts` 及相关 import：删除 `compensateGreenDragon` 与青龙加强版分支。
+- `client/src/engine/game-actions/dodge-response.ts`、`respond.ts`、`client/src/engine/ai-respond-branches.ts`、`respond-equip-kylin-bow-choice.tsx`：麒麟弓强化版候选加入宝物栏。
+- `shared/src/types/protocol.ts`、`client/src/engine/game-state.ts`：客户端视图透出 `weaponEnhance`；`GamePage.tsx` 的方天画戟目标数预览同步敌众我寡条件。
+- `client/src/modes/TowerDefense/td-cards.ts` 等源码/检查：「连弩」统一为「诸葛连弩」。
+- `client/src/engine/cards.ts`、`shared/src/types/state.ts` 等注释同步为「牌堆优化」。
+
+#### 验证
+
+- `npx tsc -b --pretty false`：通过。
+- `npm run check -- _checks-engine-rules _checks-treasures _checks-ai.ts _checks-ai-legality`：4 项全部通过。
+- `npm run check -- deck _checks-pair _checks-ddz ex-tricks _checks-treasures`：6 项全部通过。
+- `npm run check:regression`：通过。
+- 未提交 GitHub。
+
+### 2026-12-21 F-669 基建：规范「任意张手牌」≥0 张与「若干张手牌」≥1 张的选牌边界
+
+#### 文本依据
+
+- 用户口径：`generals.ts` 中「任意张手牌」指 ≥0 张，「若干张手牌」指 ≥1 张。
+- 涉及 17 个技能：
+  - 「任意张手牌」（≥0）：基础刘备【仁德】、利熏②、下书、壮誓①、讨州。
+  - 「若干张手牌」（≥1）：界刘备【仁德】、界孙乾【谦雅】、兴作、馈珠②、屯储、锦帆①、通绝、鸱张、长标、峻刑、鸿举、SP严夫人【谗逆】。
+- `generals.ts` 描述为权威文本，本次未改任何技能描述。
+
+#### 修复前现象
+
+- 基础刘备【仁德】原本无条件拒绝 `cardIds.length === 0`，给 0 张无法发动，与「任意张」≥0 不符；界刘备【仁德】仍需保持 ≥1 张。
+- 壮誓①选牌 `minCount` 为 1 且拒绝空选，无法弃 0 张；`pendingResponseQueue.shift()` 又在校验前，报错会吞掉询问。
+- 兴作、馈珠②、屯储确认后的选牌允许 0 张或空选通过，与「若干张」≥1 不符。
+- 鸿举替换询问允许 0 张，且点「放弃」误调 `startHongju` 导致重复摸牌/重复询问；选 0 张未被拒绝。
+- 鸱张原本自动弃置所有其他手牌、不可选择也不可放弃，与「你可以弃置若干张手牌」不符。
+- 峻刑原本有 ≥1 校验但排在 `shift()` 之后，空选报错会丢询问。
+- 界孙乾【谦雅】、通绝、长标缺少「若干张≥1，给/选 0 张被拒绝」的显式断言；部分选牌询问未标 `minCount/mandatory`。
+- 界刘备【仁德】旧描述断言仍检查已删除的「借刀杀人」字样；`_variant-text-data.ts` 的 `liubei_jie_rende`、`sunqian_jie_qianya` 哈希因文本规范化漂移。
+
+#### 只读探针输出
+
+- `_checks-weiyan-shi.ts`：「壮誓：进自选牌（0张起、不封顶）」「壮誓：任意张≥0，选 0 张弃牌合法」「壮誓：选 0 张不弃牌、额度为 0」「壮誓：选 0 张后仍进入第二步询问」「壮誓：选 0 张并放弃②后体力与额度不变」全部通过。
+- `_checks-skills-1b.ts`：「利熏：弃牌询问允许 0 张（任意张）」「利熏：任意张≥0，选 0 张弃牌合法」「利熏：选 0 张后手牌保留、失去 2 点体力」通过；「馈珠：弃牌询问要求至少 1 张（若干张）」「馈珠：若干张≥1，选 0 张被拒绝」「馈珠：拒绝 0 张后弃牌询问仍在队列」通过。
+- `_checks-ruanyu.ts`：兴作 `minCount===1 && mandatory===true`、空选被拒且询问保留、手牌/牌堆不动、至少换 1 张后正常结算全部通过。
+- `_checks-spec-optional-45.ts`：屯储确认后选牌至少 1 张、选 0 张被拒、拒绝后手牌不动且询问仍在、至少置 1 张正常结算全部通过。
+- `_checks-skills-4b.ts`：鸿举 `minCount===1`、选 0 张被拒、拒绝后询问仍在且未觉醒、点放弃直接觉醒且不再重复摸牌/询问全部通过（该文件另有并行武将与池名单断言失败，非本条）。
+- `_checks-skills-2.ts`：「仁德：任意张≥0，给 0 张手牌也可发动」「仁德：给 0 张不触发回复体力」「界刘备仁德：若干张手牌≥1，给 0 张被拒绝」「长标：若干张≥1，选 0 张被拒绝」全部通过（该文件另有「激将」3 条并行失败，非本条）。
+- `_checks-brawl-card.ts`：鸱张改为本人选至少 1 张且可放弃、候选不含打出的伤害牌、拒绝 0 张询问保留、按所选弃牌并记录红色封锁、弃牌后伤害牌进入响应窗口、放弃则不弃且无封锁全部通过。
+- `_checks-brawl-state.ts`：「通绝：若干张≥1，给 0 张被拒绝」「通绝：交给同势力角色并锁定目标」及全片通过。
+- `_checks-skills-3b.ts`：「界孙乾谦雅：若干张≥1，给 0 张被拒绝」及全片通过。
+- `_checks-xingganning.ts`：「锦帆②：选牌询问要求至少 1 张（若干张）」「锦帆②：若干张≥1，选 0 张被拒绝」及全片通过。
+- 静态契约：`_skill-spec-check.ts`、`_variant-check.ts`、`_legal-check.ts`、`_import-guard-check.ts` 全部通过；`check:regression` 通过。
+
+#### 改动位置
+
+- `client/src/engine/game-actions/respond-batch.ts`：基础刘备【仁德】允许给 0 张，界刘备保持 ≥1。
+- `client/src/engine/game-actions/weiyan-shi-skills.ts`：壮誓各分支校验移到 `shift()` 前，ASK_CARDS `minCount: 0`。
+- `client/src/engine/game-actions/ruanyu-skills.ts`：兴作选牌要求至少 1 张且不可空选（可在确认阶段放弃）。
+- `client/src/engine/game-actions/skill-response.ts`、`skill-asks.ts`：馈珠弃牌询问 `minCount: 1`，空选拒绝、`decline` 视为不弃。
+- `client/src/engine/game-actions/responses/card-advantage.ts`、`skill-hooks.ts`：屯储确认后选牌至少 1 张，拒绝空选/放弃后保留 pending。
+- `client/src/engine/game-actions/respond.ts`、`respond-target-pick.ts`、`turn-start-phase.ts`：鸿举选牌 `minCount: 1`，空选拒绝；放弃改为 `finishHongju(state, targetGeneral, [])`，修复重复摸牌/询问。
+- `client/src/engine/turn-discard-phase.ts`、`skill-resolve.ts`、`responses/control.ts`：锦帆/峻刑选牌至少 1 张且不可空选，峻刑校验移到 `shift()` 前。
+- `client/src/engine/game-actions/jiangwei-sp-skills.ts`：谗逆选牌询问补 `minCount: 1`、`mandatory: true` 与描述。
+- `client/src/engine/game-actions/zu-zhuge-misc-skills.ts`：鸱张改为 `SKILL_PICK_CARD` 由黄祖本人选至少 1 张、可放弃，经 `resumeCardUse` 续跑，不再自动全弃。
+- `client/checks/engine/_checks-ruanyu.ts`、`_checks-weiyan-shi.ts`、`_checks-skills-1b.ts`、`_checks-spec-optional-45.ts`、`_checks-skills-4b.ts`、`_checks-skills-2.ts`、`_checks-brawl-card.ts`、`_checks-brawl-state.ts`、`_checks-xingganning.ts`、`_checks-skills-3b.ts`：补/改对应的 0 张与 ≥1 张边界断言。
+- `client/checks/data/skill-spec.tsv`：同步新描述条款并补选牌边界条款（含通绝、长标、界孙乾）。
+- `client/checks/data/skill-text-baseline.json`：`--accept` 本批 15 个描述哈希（含用户本轮规范化的界刘备、潜龙、献图、切议、抑盈等）。
+- `client/checks/engine/_variant-text-data.ts`：重跑 `_variant-text-gen.ts` 更新变体文本哈希（69 条）。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-spec-check.ts`：通过。
+- `node scripts/run-engine-checks.mjs checks/repo/_skill-text-lock-check.ts`：本批 `--accept` 后通过；复查期间并行会话删除 `simayi_sp_xumou` 导致残留项 1，属并行漂移。
+- `node scripts/run-engine-checks.mjs checks/engine/_variant-check.ts`：通过。
+- `node scripts/run-engine-checks.mjs checks/engine/_legal-check.ts`、`_import-guard-check.ts`：通过。
+- `node scripts/run-engine-checks.mjs` 上述 10 个检查片：本线新增断言全部通过；`_checks-skills-4b.ts` 1 项并行武将池失败、`_checks-skills-2.ts` 3 条并行「激将」失败与 `_checks-skills-2` 之外无关项均非本条。
+- `npm run check:regression`：通过。
+- `npx tsc --noEmit -p tsconfig.json`：仅并行文件 `zhangren-caofang-skills.ts` 报错，本线条目无类型错误。
+- `npm run check`：在 `_checks-ai-b.ts` 被并行项阻断（60/1083 技能权重未登记、`simayi_sp_xumou` 死键），未跑完后续片。
 - 未提交 GitHub。

@@ -27,7 +27,7 @@ import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import { applySlashPreHooks } from '../rule-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
 import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, expAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
-import { askChooseTarget, askSkill, chainGeneral, compensateGreenDragon, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
+import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { askJizhiOnTrickUse, jizhiDrawOnce } from './damage'
 import './damage'
 import './dying'
@@ -1659,7 +1659,7 @@ export function getDirectionalTargets(
     caster: GeneralInstance,
     direction: string
 ): GeneralInstance[] {
-    const alive = state.generals.filter(g => g.alive)
+    const alive = state.generals.filter(g => g.alive && !g.wenjiShadow && !g.diaohuShadow)
     const casterIdx = alive.indexOf(caster)
     if (casterIdx === -1) return alive.filter(g => g !== caster)
 
@@ -2113,6 +2113,7 @@ export function isAoeTrickCard(card: Card): boolean {
     if (card.category !== CardCategory.TRICK) return false
     return card.name === TrickCardName.BARBARIANS || card.name === TrickCardName.ARROWS
         || card.name === TrickCardName.PEACH_GARDEN || card.name === TrickCardName.HARVEST
+        || card.name === TrickCardName.YIYI_DAILAO
 }
 
 

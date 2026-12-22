@@ -84,6 +84,8 @@ export function trickKeepValue(card: Card): number {
         case TrickCardName.PEACH_GARDEN: return 66
         case TrickCardName.FIRE_ATTACK: return 64
         case TrickCardName.BORROW_SWORD: return 58
+        case TrickCardName.DIAOHU_LISHAN: return 82
+        case TrickCardName.YIYI_DAILAO: return 70
         case TrickCardName.IRON_CHAIN: return 64
         case TrickCardName.LIGHTNING: return 56
         default: return 70
@@ -141,6 +143,8 @@ export const USE_VALUE: Record<string, number> = {
     [TrickCardName.OVERINDULGENCE]: 70,
     [TrickCardName.SUPPLY_SHORTAGE]: 65,
     [TrickCardName.BORROW_SWORD]: 40,
+    [TrickCardName.DIAOHU_LISHAN]: 62,
+    [TrickCardName.YIYI_DAILAO]: 50,
     [TrickCardName.IRON_CHAIN]: 20,
     [TrickCardName.NEGATE]: 45,
     [TrickCardName.LIGHTNING]: 40,

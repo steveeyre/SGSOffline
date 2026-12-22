@@ -37,7 +37,7 @@ import '../negate'
 import { applySlashDodgedHooks } from '../rule-hooks'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
 import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
-import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, compensateGreenDragon, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
+import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import './damage'
 import './damage'
 import './dying'
@@ -200,7 +200,6 @@ import {
     confirmCaseFuhuanghouSpQianliuGain,
 } from './respond-confirm-cases'
 import {
-    startHongju,
     finishHongju,
     discardRandomHandCardOf,
     recastAllHand,
@@ -2235,10 +2234,10 @@ export function respondSkillPickCard(
         continueFromPrepPhase(state)
         return
     }
-    // 鸿举（毌丘俭）：不替换手牌也要继续觉醒
+    // 鸿举（毌丘俭）：放弃替换也要直接觉醒（不再重复 startHongju 摸牌）
     if (action === 'decline' && ctx.skillId === 'guanqiujian_hongju') {
         state.pendingResponseQueue.shift()
-        startHongju(state, targetGeneral)
+        finishHongju(state, targetGeneral, [])
         return
     }
     // 清侧（毌丘俭）：放弃弃置场上的牌
@@ -2266,10 +2265,14 @@ export function respondSkillPickCard(
         }
         return
     }
-    // 鸿举（毌丘俭）：替换手牌与“荣”
+    // 鸿举（毌丘俭）：替换手牌与“荣”（若干张 = 至少 1 张；不替换走 action=decline）
     if (ctx.skillId === 'guanqiujian_hongju') {
         const hjMax = (ctx.count as number) ?? 0
+        if (ids.length === 0) return { error: '请选择至少一张手牌替换（不替换请选择放弃）' }
         if (ids.length > hjMax) return { error: `最多替换 ${hjMax} 张牌` }
+        if (ids.some(id => !targetGeneral.hand.some(c => c.id === id))) {
+            return { error: '手牌中没有指定的牌' }
+        }
         state.pendingResponseQueue.shift()
         finishHongju(state, targetGeneral, ids)
         return
@@ -2430,8 +2433,8 @@ export function respondSkillPickCard(
         return
     }
     // 仁心（界曹冲 / SP曹冲）：弃置一张装备牌，令濒死角色将体力回复至 1 点
-    if (ctx.skillId === 'caochong_renxin' || ctx.skillId === 'caochong_sp_renxin') {
-        const rxIdx = Number(ctx.caochong_renxin_targetIndex ?? ctx.caochong_sp_renxin_targetIndex ?? -1)
+    if (ctx.skillId === 'caochong_renxin' || ctx.skillId === 'caochong_shu_renxin') {
+        const rxIdx = Number(ctx.caochong_renxin_targetIndex ?? ctx.caochong_shu_renxin_targetIndex ?? -1)
         state.pendingResponseQueue.shift()
         // 弃置装备牌是发动代价。之前只把体力改回 1 点、从不真正弃牌，
         // 界曹冲的装备永远留着，就能无限次发动【仁心】把濒死角色反复救回，

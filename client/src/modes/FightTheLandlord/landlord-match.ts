@@ -13,6 +13,7 @@ import { createDeck165, shuffleDeck } from '../../engine/cards'
 import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { drawCards } from '../../engine/deck'
 import { addLog, createGeneralInstance, hasSkillOnGeneral } from '../../engine/game-state'
+import { applyLordSkillModeRule } from '../../engine/lord-skill-rules'
 import { triggerKingdomChoose, triggerShuzhiChoose, triggerXianfuChooseAll, triggerHongyanChoose } from '../../engine/game-actions/setup'
 import { initCangzhuoRecords } from '../../engine/game-actions/wangyun-zu-skills'
 import { initXujingShangyu } from '../../engine/game-actions/xujing-sp-skills'
@@ -200,6 +201,7 @@ export function setupLandlordPlay(state: GameState): void {
         const seatRole = i === 0 ? SeatRole.COMMANDER : i === 1 ? SeatRole.FLANK_A : SeatRole.FLANK_B
         const playerId = state.factionPlayerIds[faction]
         const general = createGeneralInstance(def, playerId, faction, seatRole)
+        applyLordSkillModeRule(general, GameMode.DOUDIZHU)
         const oddity = pick.oddityPicked?.[i]
         if (oddity) {
             general.acquiredSkills.push(oddity)

@@ -29,7 +29,7 @@ import { applySlashDodgedHooks } from '../rule-hooks'
 import { xiahuiLocksCard } from './legal-gates'
 import { continueTurnFromJudge, continueFromPrepPhase, finishTurn, beginActionPhase, advanceAfterTurn, resolveDufeng, swapQingzhongHands, resolveXiaoguo, continueAfterYanyu, continueAfterZhouxuan, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, resumeShuomengPhase } from '../turn-manager'
 import { GOUDE_DISCARD_HAND, applyFieldMove, changeMaxHp, discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, equipCardsOf, findCardAnywhere, findCardInHandOrEquip, hasSkill, indexOfGeneral, luansuoBlocksHandDiscard, markGoude, movableFieldCards, noteFenjiActiveLoss, recoverHp, renjieMarksOf, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, clearZhenyuOnHandBasic, limuNoLimit, markZhenyuUsed, pickZhenyuChainTarget, xianzhenIgnoresArmor, zhenyuBlockedReason , hasWushuangSkill } from './base'
-import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, compensateGreenDragon, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
+import { askChooseTarget, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeWeishuDiscard, maybeZongxuan, removeCardFromHandOrEquip, resolvePangtongNiepan, triggerNishou } from './damage'
 import { runGiveCardsHooks } from './give-hooks'
 import './damage'
 import './damage'
@@ -254,7 +254,10 @@ export function startHongju(state: GameState, general: GeneralInstance): void {
             skillName: '鸿举',
             mode: 'discard',
             count: Math.min(general.hand.length, pile),
-            description: '选择任意张手牌替换等量“荣”（不选则直接觉醒）',
+            // 文本是「可以用若干张手牌替换」：若干张 = 至少 1 张；不替换用 放弃(action=decline)
+            minCount: 1,
+            mandatory: false,
+            description: '选择若干张手牌替换等量“荣”（至少 1 张；放弃则直接觉醒）',
         },
     })
 }
@@ -826,6 +829,14 @@ export function applyFenweiNegate(state: GameState, chosenIdx: number, trickName
             if (jieyingOwnerAlive(state)) g.jieyingBonus = true
         }
         return
+    }
+    if (trickName === TrickCardName.DIAOHU_LISHAN || trickName === TrickCardName.YIYI_DAILAO) {
+        const deferred = state.negateWindow?.deferredEffect
+        if (deferred && (deferred.type === 'diaohu' || deferred.type === 'yiyi')) {
+            const idxs = deferred.extra?.targetIndices ?? []
+            deferred.extra = { ...deferred.extra ?? {}, targetIndices: idxs.filter((i: number) => i !== chosenIdx) }
+            return
+        }
     }
     for (let i = state.pendingResponseQueue.length - 1; i >= 0; i--) {
         const p = state.pendingResponseQueue[i]
@@ -2093,7 +2104,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             return
         }
 
-        // ── 借刀：出杀或交武器
+        // ── 借刀杀人：出杀或交武器
         // ── 火攻：目标展示手牌 → 使用者弃同花色牌造成火焰伤害
         case ResponseType.FIRE_ATTACK_SHOW: {
             return respondFireAttackShow(state, targetGeneral, pending, data)
@@ -2115,7 +2126,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
 
                 state.pendingResponseQueue.shift()
                 const forcedKillerIdx = state.generals.indexOf(targetGeneral)
-                // 设伏（程昱 / ☆设伏）：借刀的【杀】也是“使用”，出牌阶段外同样要问
+                // 设伏（程昱 / ☆设伏）：借刀杀人的【杀】也是“使用”，出牌阶段外同样要问
                 if (shefuNegateOnUseWithResume(state, targetGeneral, card, {
                     kind: 'borrow_slash',
                     userIndex: forcedKillerIdx,
@@ -2424,7 +2435,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                 if (!data.cardId) return { error: '请先选择一张要弃置的手牌' }
                 const kbHandIdx = targetGeneral.hand.findIndex(c => c.id === data.cardId)
                 if (kbHandIdx < 0) return { error: '手牌中找不到此牌' }
-                const kbSlots = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const
+                const kbSlots = ['weapon', 'armor', 'plus_horse', 'minus_horse', 'treasure'] as const
                 const kbSlot = kbSlots.find(s => s === kbAction)
                 const kbEquip = kbSlot ? kbTarget.equip[kbSlot] : undefined
                 if (!kbSlot || !kbEquip) return { error: '目标该装备栏没有牌' }
@@ -2456,7 +2467,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
 
             if (kbTarget?.alive) {
                 if (ctx.anyEquip) {
-                    const slots = ['weapon', 'armor', 'plus_horse', 'minus_horse'] as const
+                    const slots = ['weapon', 'armor', 'plus_horse', 'minus_horse', 'treasure'] as const
                     const slot = slots.find(s => s === horseChoice)
                     const equipCard = slot ? kbTarget.equip[slot] : undefined
                     if (slot && equipCard) {

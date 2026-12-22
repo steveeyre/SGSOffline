@@ -26,6 +26,7 @@ export const CARD_IMAGE: Record<string, string> = {
     wine: `${FULL}/jiu.jpg`,
     // 毒（用间篇）：全彩版没有，沿用仓库里已有的用间篇素材
     poison: '/image/card/yj_poison.jpg',
+    shadow: '/image/card/_kezhuan_ying.jpg',
 
     // ── 锦囊牌 ──
     draw_two: `${FULL}/wuzhongshengyou.jpg`,
@@ -53,6 +54,9 @@ export const CARD_IMAGE: Record<string, string> = {
     tuixin: '/image/card/yj_tuixinzhifu.jpg',
     // 瞒天过海（董昭）：扩展牌按 QS 素材 id 命名，与 binglin 同一条口径
     mantian_guohai: '/image/card/_ov_mantianguohai.jpg',
+    // EX 锦囊（加强版开关开启时入堆）
+    diaohu_lishan: `${FULL}/diaohulishan.jpg`,
+    yiyi_dailao: `${FULL}/yiyidailao.jpg`,
 
     // ── 装备牌 ──
     crossbow: `${FULL}/zhugeliannu.jpg`,
@@ -115,6 +119,8 @@ export const CARD_MEDIA_ID: Record<string, string> = {
     near_far: 'zhujinqiyuan',
     binglin: '_ov_binglinchengxia',
     mantian_guohai: '_ov_mantianguohai',
+    diaohu_lishan: 'diaohulishan',
+    yiyi_dailao: 'yiyidailao',
     chuyi: 'chuqibuyi',
     shushang: 'yj_shushangkaihua',
     shuiyan: 'drowning',
@@ -168,6 +174,12 @@ export function cardImageOf(name: string, suit?: CardSuit, value?: number): stri
 }
 
 /** QS 素材 id：语音/装备音按这套 id 取文件，与插画文件名无关 */
+export const SILENT_CARD_NAMES: ReadonlySet<string> = new Set([
+    'shadow',
+    'diaohu_lishan',
+    'yiyi_dailao',
+])
+
 export function cardMediaIdOf(name: string): string | undefined {
     return CARD_MEDIA_ID[name]
 }

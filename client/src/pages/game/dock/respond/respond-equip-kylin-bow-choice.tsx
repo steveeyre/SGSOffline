@@ -5,8 +5,8 @@ import { emit } from '../../../../actions'
 import { pendingCtx } from '../../../../engine/pending-context'
 import { CardPickFace, CardPickPanel } from '../../panels/card-pick-panel'
 
-type Slot = 'weapon' | 'armor' | 'plus_horse' | 'minus_horse'
-const SLOT_LABEL: Record<Slot, string> = { weapon: '武器', armor: '防具', plus_horse: '+1马', minus_horse: '-1马' }
+type Slot = 'weapon' | 'armor' | 'plus_horse' | 'minus_horse' | 'treasure'
+const SLOT_LABEL: Record<Slot, string> = { weapon: '武器', armor: '防具', plus_horse: '+1马', minus_horse: '-1马', treasure: '宝物' }
 
 /** 麒麟弓：选择弃哪匹马 / 加强版伤害后弃手牌拆同花色装备——候选铺在中央牌面面板 */
 export function RespondEquipKylinBowChoiceBlock({ ctx: page }: { ctx: DockCtx }) {
@@ -21,6 +21,7 @@ export function RespondEquipKylinBowChoiceBlock({ ctx: page }: { ctx: DockCtx })
         ['armor', equip?.armor],
         ['plus_horse', equip?.plus_horse],
         ['minus_horse', equip?.minus_horse],
+        ['treasure', equip?.treasure],
     ]
     if (kbCtx.equip_kylin_bow_afterDamage) {
         // 加强版：先在自己的手牌里点一张（手牌区），再在面板里选目标装备区里同花色的那张

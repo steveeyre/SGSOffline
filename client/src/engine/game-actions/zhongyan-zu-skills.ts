@@ -18,7 +18,7 @@
  *
  * 观骨（族钟琰）：转换技，出牌阶段限一次。阳看牌堆顶至多四张、阴看一名角色
  *   至多四张手牌，随后可使用其中一张。实现与【嚣翻】同路：把这张牌从观看区取出、
- *   临时收进手牌，再走正常的用牌流程 `dispatchCardUse`（杀/锦囊/借刀/延时按需询问目标），
+ *   临时收进手牌，再走正常的用牌流程 `dispatchCardUse`（杀/锦囊/借刀杀人/延时按需询问目标），
  *   用不出去就按原下标放回原处。可选项先用 `cardUsableNow`（与嚣翻同一判定）过滤，
  *   一张都用不出去时只记录观看张数、不弹询问。
  *
@@ -129,7 +129,7 @@ interface ZhongyanZuDeps {
     isUsableAsAttack: (general: GeneralInstance, card: Card) => boolean
     /** 观骨：普通锦囊的合法目标下标 */
     trickTargetIndices: (state: GameState, general: GeneralInstance, name: TrickCardName) => number[]
-    /** 观骨：【借刀】的持刀者候选 */
+    /** 观骨：【借刀杀人】的持刀者候选 */
     borrowHolders: (state: GameState, general: GeneralInstance) => number[]
     /** 观骨：无需选择目标的群体锦囊 */
     aoeTricks: TrickCardName[]
@@ -480,7 +480,7 @@ function pushGuanguPick(
     })
 }
 
-/** 观骨：借刀选定持刀者后，再选被砍的角色 */
+/** 观骨：借刀杀人选定持刀者后，再选被砍的角色 */
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_holder`, ((state, general, pending, data) => {
     const ctx = pendingCtx(pending)
     const holderIdx = ((data.targetIndices as number[] | undefined) ?? [])[0]
@@ -513,7 +513,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUANGU}_holder`, ((st
     }
     state.pendingResponseQueue.shift()
     deps.askChooseTarget(state, general, `${GUANGU}_use`, '观骨',
-        '选择【借刀】中被攻击的角色', victims,
+        '选择【借刀杀人】中被攻击的角色', victims,
         { ...restore, zhongyan_zu_guangu_useCardId: card.id, zhongyan_zu_guangu_holderIndex: holderIdx })
     return
 }) as ResponseHandler)

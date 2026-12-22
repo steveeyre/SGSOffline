@@ -72,7 +72,7 @@ export interface DoomedFlankInfo {
  * 统率三军（3v3）里己方边锋是否在下次行动前必死。
  *
  * 口径：把所有会在目标下次行动前出手的敌人**合起来**算——已知/期望【杀】次数
- * （受连弩/咆哮次数上限与【乐】影响）减去目标手里的【闪】只扣一次，再加上
+ * （受诸葛连弩/咆哮次数上限与【乐】影响）减去目标手里的【闪】只扣一次，再加上
  * 这些敌人下回合摸牌的【杀】期望与伤害锦囊期望。体力 + 己方已知【桃】 +
  * 目标自己的【酒】撑不住这份伤害时，目标就属于「必死且无行动价值」，
  * 可以主动收掉，拿击杀奖励（摸 2 张）并避免敌方收掉后摸牌。
@@ -710,7 +710,7 @@ export function dodgeHoldValue(
     if (attacker) {
         const guess = guessHand(state, playerId, attackerIndex)
         const crossbow = attacker.equip.weapon?.name === EquipmentCardName.CROSSBOW
-        // 一回合一张杀是常态；要再出第二刀得有硬证据：连弩、咆哮，或明牌的【酒】
+        // 一回合一张杀是常态；要再出第二刀得有硬证据：诸葛连弩、咆哮，或明牌的【酒】
         const multiSlash = crossbow || hasSkill(attacker, 'zhangfei_paoxiao')
         const knownWine = guess.known.some((c) => c.name === BasicCardName.WINE)
         // 酒杀要花「酒 + 杀」两张牌，手里还得有余牌撑住这个消耗
@@ -719,7 +719,7 @@ export function dodgeHoldValue(
 
         if (multiSlash) futureRisk += 0.6
         if (knownWine) futureRisk += 0.4
-        // 既没有连弩也没有明牌酒时，“也许会有”不足以拿体力去赌
+        // 既没有诸葛连弩也没有明牌酒时，“也许会有”不足以拿体力去赌
         if (!multiSlash && !knownWine) {
             futureRisk += Math.max(0, guess.atLeastOne('slash') - 0.5) * 0.4
         }

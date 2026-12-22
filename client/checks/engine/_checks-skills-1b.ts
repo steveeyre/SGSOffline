@@ -197,6 +197,23 @@ console.log('[利熏与馈珠]')
 }
 
 {
+    // 利熏②：描述写「弃置任意张手牌」= 至少 0 张，选 0 张合法，失去全部“珠”数体力
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['lisu', 'zhenji', 'xiahoudun'], 801)
+    const lisu = s.generals[0]
+    lisu.pearlMarks = 2
+    lisu.hp = 3
+    lisu.hand = [card('lx0', BasicCardName.ATTACK, CardSuit.SPADE, 8)]
+    s.deck = [card('lxj0', BasicCardName.DODGE, CardSuit.CLUB, 1)]
+    performSkillJudge(s, lisu, 'lixun', '利熏', {})
+    const lx0Pick = findPending(s, 'lisu_lixun_discard')
+    check('利熏：弃牌询问允许 0 张（任意张）', !!lx0Pick && pendingCtx(lx0Pick).minCount === 0, queue(s))
+    const lx0Res = handleRespond(s, AI_PLAYER_ID, { cardIds: [] } as any)
+    check('利熏：任意张≥0，选 0 张弃牌合法', lx0Res === undefined, JSON.stringify(lx0Res))
+    check('利熏：选 0 张后手牌保留、失去 2 点体力',
+        lisu.hand.length === 1 && lisu.hp === 1, `hand=${lisu.hand.length} hp=${lisu.hp}`)
+}
+
+{
     // 利熏②：判定点数不小于“珠”数时不弃牌、不失去体力
     const s = build(['sunquan', 'huatuo', 'caocao'], ['lisu', 'zhenji', 'xiahoudun'], 80)
     const lisu = s.generals[0]
@@ -244,6 +261,11 @@ console.log('[利熏与馈珠]')
         lisu.hand.length === 3, `lisuHand=${lisu.hand.map(c => c.id).join(',')}`)
     const kzDiscard = findPending(s, 'lisu_kuizhu_discard')
     check('馈珠由目标选择要弃置的手牌', !!kzDiscard, queue(s))
+    check('馈珠：弃牌询问要求至少 1 张（若干张）', pendingCtx(kzDiscard!).minCount === 1,
+        String(pendingCtx(kzDiscard!).minCount))
+    const kzZero = handleRespond(s, HUMAN_PLAYER_ID, { cardIds: [] } as any)
+    check('馈珠：若干张≥1，选 0 张被拒绝', !!kzZero && 'error' in kzZero, JSON.stringify(kzZero))
+    check('馈珠：拒绝 0 张后弃牌询问仍在队列', !!findPending(s, 'lisu_kuizhu_discard'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['kz2', 'kz3'] } as any)
     const kzGain = findPending(s, 'lisu_kuizhu_gain')
     check('馈珠弃置两张后获得李肃两张手牌',
@@ -440,7 +462,7 @@ console.log('[留闪]')
         const v = dodgeHoldValue(s, HUMAN_PLAYER_ID, s.generals.indexOf(me), 3)
         check('酒杀这一刀必须闪', !v.hold && v.currentDamage === 2, v)
     }
-    // 体力厚、对方手里还留着酒 + 连弩，且自己有桃兜底：留闪给之后的酒杀
+    // 体力厚、对方手里还留着酒 + 诸葛连弩，且自己有桃兜底：留闪给之后的酒杀
     {
         const { s, me } = slashSetup({ hp: 4, wineCard: true, crossbow: true })
         me.hand.push(card('me-peach', BasicCardName.PEACH, CardSuit.HEART, 3))
@@ -453,7 +475,7 @@ console.log('[留闪]')
         const v = dodgeHoldValue(s, HUMAN_PLAYER_ID, s.generals.indexOf(me), 3)
         check('没有救援资源时不拿命留闪', !v.hold, v)
     }
-    // 1 血、对方连弩 + 明牌酒，但自己有桃：先吃这一刀，濒死用桃救，闪留给下一刀
+    // 1 血、对方诸葛连弩 + 明牌酒，但自己有桃：先吃这一刀，濒死用桃救，闪留给下一刀
     {
         const { s, me } = slashSetup({ hp: 1, wineCard: true, crossbow: true })
         me.hand.push(card('me-peach-low', BasicCardName.PEACH, CardSuit.HEART, 3))
@@ -466,7 +488,7 @@ console.log('[留闪]')
         const v = dodgeHoldValue(s, HUMAN_PLAYER_ID, s.generals.indexOf(me), 3)
         check('体力不足时不冒险留闪', !v.hold, v)
     }
-    // 对方只有一张杀、没连弩、没明牌酒：没有能再出一刀的证据，照常出闪
+    // 对方只有一张杀、没诸葛连弩、没明牌酒：没有能再出一刀的证据，照常出闪
     {
         const { s, me } = slashSetup({ hp: 4 })
         const v = dodgeHoldValue(s, HUMAN_PLAYER_ID, s.generals.indexOf(me), 3)

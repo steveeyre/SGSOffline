@@ -1,5 +1,5 @@
 /**
- * 虚拟锦囊 / 借刀的目标候选层：回答"这张牌现在能不能指到他"。
+ * 虚拟锦囊 / 借刀杀人的目标候选层：回答"这张牌现在能不能指到他"。
  *
  * 为什么单独一个文件：这些判断要读 `isZhichiImmune`（skill-core），
  * 放进 `base.ts` 会与 skill-core 成环；而留在 `skill-asks*` 里又会让
@@ -18,7 +18,7 @@ function hasCardInAnyArea(general: GeneralInstance): boolean {
         || general.judgeZone.length > 0
 }
 
-/** 借刀的持刀者候选：有武器，且存在可被要求出杀的合法目标 */
+/** 借刀杀人的持刀者候选：有武器，且存在可被要求出杀的合法目标 */
 export function borrowHolderCandidates(state: GameState, user: GeneralInstance, noSelf: boolean): number[] {
     const out: number[] = []
     for (const g of state.generals) {

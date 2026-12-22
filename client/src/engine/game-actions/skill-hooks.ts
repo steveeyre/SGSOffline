@@ -433,7 +433,7 @@ export function triggerXianfuChoose(state: GameState, general: GeneralInstance):
 
 // ── 李丰 ──────────────────────────────────────────────
 
-/** 屯储（李丰）：出牌阶段结束时，可将任意张手牌置于武将牌上称为“粮” */
+/** 屯储（李丰）：出牌阶段结束时，可将若干张手牌置于武将牌上称为“粮”（若干张 = 至少 1 张） */
 export function triggerTunchu(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'lifeng_tunchu')) return
     if (general.hand.length === 0) return
@@ -444,7 +444,7 @@ export function triggerTunchu(state: GameState, general: GeneralInstance): void 
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
             skillId: 'lifeng_tunchu', skillName: '屯储',
-            description: '将任意张手牌置于你的武将牌上，称为“粮”',
+            description: '将若干张手牌置于你的武将牌上，称为“粮”（至少 1 张）',
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【屯储】`)
@@ -759,7 +759,7 @@ export function maybeBolanActionPhasePrompt(state: GameState, current: GeneralIn
 
 /**
  * 畜鸣（成济）：回合结束时结算本回合由实体牌造成的伤害，由伤害的另一方
- * 将那张牌当【借刀】或【过河拆桥】对成济使用。由回合结束流程调用。
+ * 将那张牌当【借刀杀人】或【过河拆桥】对成济使用。由回合结束流程调用。
  */
 export function triggerChumingTurnEnd(state: GameState): void {
     for (let holderIdx = 0; holderIdx < state.generals.length; holderIdx++) {
@@ -800,7 +800,7 @@ export function triggerChumingTurnEnd(state: GameState): void {
             for (const kIdx of killTargets) {
                 options.push({
                     action: `jiedao:${kIdx}`,
-                    label: `将${cardFullName(card)}当【借刀】令【${getGeneralName(owner)}】对【${getGeneralName(state.generals[kIdx])}】使用【杀】`,
+                    label: `将${cardFullName(card)}当【借刀杀人】令【${getGeneralName(owner)}】对【${getGeneralName(state.generals[kIdx])}】使用【杀】`,
                 })
             }
             state.pendingResponseQueue.push({
@@ -809,7 +809,7 @@ export function triggerChumingTurnEnd(state: GameState): void {
                 context: {
                     skillId: 'chengji_chuming_end',
                     skillName: '畜鸣',
-                    description: `你本回合以${cardFullName(card)}对【${getGeneralName(owner)}】造成伤害，须将其当【借刀】或【过河拆桥】对【${getGeneralName(owner)}】使用`,
+                    description: `你本回合以${cardFullName(card)}对【${getGeneralName(owner)}】造成伤害，须将其当【借刀杀人】或【过河拆桥】对【${getGeneralName(owner)}】使用`,
                     options,
                     mandatory: true,
                     chengji_chuming_end_sourceIndex: debt.sourceIndex,

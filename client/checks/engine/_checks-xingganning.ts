@@ -72,6 +72,14 @@ const setup = () => {
     check('锦帆②：弃牌阶段已进入', s.turnPhase === TurnPhase.DISCARD, s.turnPhase)
     handleRespond(s, AI_PLAYER_ID, { action: 'confirm' } as any)
     check('锦帆②：确认后进入选牌', s.pendingResponseQueue[0]?.context?.skillId === 'xingganning_jinfan_pick', queue(s))
+    check('锦帆②：选牌询问要求至少 1 张（若干张）',
+        s.pendingResponseQueue[0]?.context?.minCount === 1
+        && s.pendingResponseQueue[0]?.context?.mandatory === true,
+        JSON.stringify(s.pendingResponseQueue[0]?.context ?? null))
+    const jfZero = handleRespond(s, AI_PLAYER_ID, { cardIds: [] } as any)
+    check('锦帆②：若干张≥1，选 0 张被拒绝',
+        !!jfZero && 'error' in jfZero && (xg.lingCards ?? []).length === 0,
+        JSON.stringify(jfZero))
     handleRespond(s, AI_PLAYER_ID, { cardIds: ['a1', 'a2'] } as any)
     check('锦帆②：确认并选牌后置“铃”', (xg.lingCards ?? []).length === 2, (xg.lingCards ?? []).length)
 }

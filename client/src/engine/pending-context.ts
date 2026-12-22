@@ -43,7 +43,7 @@ export type PendingSkillOption = {
 }
 
 /**
- * 设伏打断乱武 / 借刀后的续接描述。
+ * 设伏打断乱武 / 借刀杀人后的续接描述。
  * 这两个入口没有可重放的 IntentUseCard，只把结算所需编号带进 context。
  */
 export type ShefuResumeContext =
@@ -149,7 +149,7 @@ export type PendingContext = {
     cardSelectOnActivate?: boolean
     /** 承帆（志孙权）：准备阶段可移除的“志”上限 */
     zhongyao_zu_chengqi_costIds?: string[]
-    /** 承启（族钟繇）：借刀的持武器者 */
+    /** 承启（族钟繇）：借刀杀人的持武器者 */
     zhongyao_zu_chengqi_victim_holderIndex?: number
     zhongyao_zu_chengqi_name?: string
     zhongyao_zu_chengqi_nameLength?: number
@@ -392,12 +392,6 @@ export type PendingContext = {
     zhongyao_zu_jieli_maxNameLength?: number
     xunyu_jieming_candidates?: number[]
     xunyu_jieming_mode?: number
-    /** 激将（界刘备）：发动者的座位下标 */
-    liubei_jie_jijiang_ownerIndex?: number
-    /** 激将：视为使用【杀】的目标下标 */
-    liubei_jie_jijiang_targetIndex?: number
-    /** 激将：还没问过的边锋下标 */
-    liubei_jie_jijiang_restFlanks?: number[]
     /** 举才（界曹丕）：获得摸牌的主公下标 */
     caopi_jie_jucai_lord_index?: number
     /** 若愚 / 勤王 / 兴衰 / 助势 / 制霸 / 黄天 / 暴虐：主公技上下文键 */
@@ -608,9 +602,9 @@ export type PendingContext = {
     xiahoushi_qiaoshi_partnerIndex?: number
     xunyou_qice_targetIndices?: number[]
     /** 偕举（文钦）：依次视为使用【杀】的角色队列、当前位置与技能拥有者下标 */
-    xiejuUsers?: number[]
-    xiejuPos?: number
-    xiejuOwnerIndex?: number
+    wenqin_xieju_users?: number[]
+    wenqin_xieju_pos?: number
+    wenqin_xieju_owner_index?: number
     quhuang_qiejian_targetIndex?: number
     hetaihou_qiluan_count?: number
     xiahoudun_qingjian_cardId?: string
@@ -692,11 +686,11 @@ export type PendingContext = {
     liubei_jie_rende_slash_nature?: string
     caochong_renxin_targetIndex?: number
     /** 仁心（SP曹冲）：濒死角色的下标（与界曹冲分开记，回复口径不同） */
-    caochong_sp_renxin_targetIndex?: number
+    caochong_shu_renxin_targetIndex?: number
     /** 称象（SP曹冲）：这次要算出的点数（版面上给玩家提示用） */
-    caochong_sp_chengxiang_value?: number
+    caochong_shu_chengxiang_value?: number
     /** 称象（SP曹冲）：逐张要牌时这一步要求的点数 */
-    caochong_sp_chengxiang_pick_value?: number
+    caochong_shu_chengxiang_pick_value?: number
     /** 自守（刘表）：触发它的那张牌的花色 / 点数（按它在牌堆里找同花色点数的牌） */
     liubiao_zishou_suit?: CardSuit
     liubiao_zishou_value?: number
@@ -726,7 +720,7 @@ export type PendingContext = {
     shefuUseData?: IntentUseCard
     shefuUserId?: string
     shefuUserIndex?: number
-    /** 设伏打断乱武 / 借刀后的续接描述（见 ShefuResumeContext） */
+    /** 设伏打断乱武 / 借刀杀人后的续接描述（见 ShefuResumeContext） */
     shefuResume?: ShefuResumeContext
     /** 设伏续接时的结果：true = 牌已被无效 */
     shefuNegated?: boolean
@@ -1046,7 +1040,7 @@ export type PendingContext = {
     xizhicai_mou_jinjin_value?: number
     zhoubuyi_shiji_suit?: CardSuit
     zhoubuyi_shiji_value?: number
-    /** 借刀：已选定的持刀角色下标 */
+    /** 借刀杀人：已选定的持刀角色下标 */
     jinjinHolderIndex?: number
     zhoubuyi_shiji_holderIndex?: number
     /** 金烬 / 十计：被声明的虚拟锦囊是否禁止指定自己 */
@@ -1127,10 +1121,10 @@ export type PendingContext = {
     pengyang_xiaofan_cardIds?: string[]
     pengyang_xiaofan_lostCategoryCount?: number
     pengyang_xiaofan_pickedId?: string
-    /** 嚣翻：借刀结算时持有武器的角色下标 */
+    /** 嚣翻：借刀杀人结算时持有武器的角色下标 */
     pengyang_xiaofan_holderIndex?: number
     /** 侻失（彭羕）：发动者下标与本次使用的牌 id */
-    /** 玄注（陆凯）：当前形态、视为使用的牌名/花色/点数与借刀的持刀者 */
+    /** 玄注（陆凯）：当前形态、视为使用的牌名/花色/点数与借刀杀人的持刀者 */
     lukai_xuanzhu_yangForm?: boolean
     lukai_xuanzhu_cardName?: string
     lukai_xuanzhu_suit?: CardSuit
@@ -1306,7 +1300,7 @@ export type PendingContext = {
     zhongyan_zu_guangu_restoreKind?: string
     zhongyan_zu_guangu_restoreSource?: number
     zhongyan_zu_guangu_restoreIndex?: number
-    /** 观骨：正在使用的临时手牌 id，以及已选定的借刀持刀者下标 */
+    /** 观骨：正在使用的临时手牌 id，以及已选定的借刀杀人持刀者下标 */
     zhongyan_zu_guangu_useCardId?: string
     zhongyan_zu_guangu_holderIndex?: number
     /** 笔心：本次声明的类别、洗墨进度、参与转化的手牌 id */
@@ -1354,7 +1348,7 @@ export type PendingContext = {
     /** 振锋：手牌差 0 时「对一名其他角色造成伤害」的发起者下标 */
     taishici_sp_zhenfeng_owner?: number
 
-    // ── 乱斗池第四十二批（2026-12-18）──
+    // ── 丁夫人 / SP陈登 / 胡烈 / 徐妏 / SP文聘 / 乐就 ──
     /** 讽言（丁夫人）：选择的模式与目标 */
     dingfuren_fengyan_mode?: string
     dingfuren_fengyan_target?: number
@@ -1395,7 +1389,7 @@ export type PendingContext = {
     lejiu_cuijin_card?: Card
     lejiu_cuijin_extra?: Record<string, unknown>
 
-    // ── 乱斗池第四十四批（2026-12-19）──
+    // ── 徐氏 / 张布 / SP朱治 ──
     /** 问卦（徐氏）：阶段键、徐氏/交牌者下标与待放置的牌 */
     xushi_phase_key?: string
     xushi_holder_index?: number
@@ -1415,7 +1409,7 @@ export type PendingContext = {
     zhuzhi_sp_fengzhi_owner?: number
     zhuzhi_sp_fengzhi_key?: string
 
-    // ── 乱斗池第四十五批（2026-12-19）──
+    // ── 仓慈 / 董和 ──
     /** 抑挫（仓慈）：仓慈下标、手牌超过仓慈的角色下标 */
     cangci_yicuo_owner?: number
     cangci_yicuo_target?: number
@@ -1452,19 +1446,15 @@ export type PendingContext = {
     chengpu_shi_biqian_amount?: number
     chengpu_shi_biqian_card_id?: string
     chengpu_shi_biqian_opts?: Record<string, unknown>
-    // ── 乱斗池新批次 ──
+    // ── 乱斗池 ──
     chenshi_qingbei_owner?: number
     linglie_ningzhun_owner?: number
-    linglie_ningzhun_options?: string[]
     zhangrang_taoluan_owner?: number
-    zhangrang_taoluan_target?: number
     zhangrang_taoluan_category?: string
     zhangrang_xing_duhai_owner?: number
     zhangrang_xing_duhai_user?: number
-    zhangrang_xing_lingse_owner?: number
     duyu_sp_qingshi_owner?: number
     duyu_sp_qingshi_target?: number
-    duyu_sp_anzhi_owner?: number
     xuelingyun_xialei_owner?: number
     xuelingyun_xialei_cards?: string[]
     xuelingyun_xialei_count?: number
@@ -1473,12 +1463,10 @@ export type PendingContext = {
     zhangxuan_tongli_name?: string
     zhangxuan_tongli_targets?: number[]
     zhangxuan_tongli_times?: number
-    zhangxuan_tongli_card_id?: string
     zhangxuan_shezang_owner?: number
-    zhangxuan_shezang_dying?: number
     renwan_renshuang_owner?: number
     gongsundu_zhenze_owner?: number
-    // ── 乱斗池新批次（SP朱绩 / SP薛灵芸）──
+    // ── 乱斗池（SP朱绩 / SP薛灵芸）──
     zhuji_sp_shizun_owner?: number
     zhuji_sp_shizun_card_id?: string
     zhuji_sp_shizun_card_name?: string
@@ -1488,7 +1476,6 @@ export type PendingContext = {
     zhuji_sp_shizun_card_trick_type?: string
     zhuji_sp_shizun_card_nature?: string
     zhuji_sp_shizun_targets?: number[]
-    zhuji_sp_shizun_mode?: string
     zhuji_sp_danwei_owner?: number
     zhuji_sp_danwei_target_count?: number
     xuelingyun_sp_siqi_owner?: number
@@ -1498,23 +1485,17 @@ export type PendingContext = {
     xuelingyun_sp_siqi_card_id?: string
     xuelingyun_sp_qiaozhi_owner?: number
     xuelingyun_sp_qiaozhi_top_ids?: string[]
-    xuelingyun_sp_qiaozhi_discard_id?: string
-    // ── 乱斗池新批次（孙翊 / 曹轶 / 徐馨 / 势曹真）──
+    // ── 乱斗池（孙翊 / 曹轶 / 徐馨 / 势曹真）──
     sunyi_jiqiao_owner?: number
     sunyi_xiongyi_owner?: number
-    sunyi_xiongyi_dying?: number
     caoyi_miyi_owner?: number
-    caoyi_miyi_targets?: number[]
-    cy_miyi_option?: number
     caoyi_yinjun_owner?: number
     caoyi_yinjun_target?: number
     xuxin_yuxian_owner?: number
     xuxin_minshan_owner?: number
-    xuxin_minshan_target?: number
     caozhen_shi_sifeng_owner?: number
     caozhen_shi_sifeng_target?: number
-    caozhen_shi_sifeng_cards?: string[]
-    // ── 乱斗池新批次（吕玲绮 / 陶谦 / 谋张绣 / 曹嵩 / 曹宪 / 管宁）──
+    // ── 乱斗池（吕玲绮 / 陶谦 / 谋张绣 / 曹嵩 / 曹宪 / 管宁）──
     lvlingqi_guowu_owner?: number
     taoqian_yirang_owner?: number
     mouzhangxiu_fuxi_owner?: number
@@ -1526,11 +1507,8 @@ export type PendingContext = {
     caosong_yizheng_owner?: number
     caoxian_lingxi_owner?: number
     caoxian_zhifou_owner?: number
-    caoxian_zhifou_target?: number
-    caoxian_zhifou_option?: number
     caoxian_zhifou_remove?: number
     guanning_dunshi_owner?: number
-    guanning_dunshi_name?: string
     guanning_dunshi_attacker?: number
     guanning_dunshi_target?: number
     guanning_dunshi_amount?: number
@@ -1538,7 +1516,7 @@ export type PendingContext = {
     panghong_pingzhi_target?: number
     panghong_pingzhi_yang?: boolean
     panghong_pingzhi_phaseKey?: string
-    // ── 乱斗池新批次（来莺儿 / SP董昭 / 界袁绍 / 神貂蝉 / 何进 / 阎柔 / 谋袁术）──
+    // ── 乱斗池（来莺儿 / SP董昭 / 界袁绍 / 神貂蝉 / 何进 / 阎柔 / 谋袁术）──
     laiyinger_xiaowu_dirList?: number[]
     laiyinger_xiaowu_owner?: number
     laiyinger_xiaowu_participants?: number[]
@@ -1567,7 +1545,7 @@ export type PendingContext = {
     yuanshu_mou_jinming_choice?: number
     yuanshu_mou_xiaoshi_targets?: number[]
     yuanshu_mou_xiaoshi_cardId?: string
-    // ── 乱斗池 2026-12-21 批次 ──
+    // ── SP姜维 / 何晏 / 伍孚 / 黄承彦 / SP严夫人 / 庞德公 / 张曼成 / 魏讽 ──
     jiangwei_sp_youfu_owner?: number
     jiangwei_sp_youfu_actor?: number
     jiangwei_sp_youfu_target?: number
@@ -1588,7 +1566,7 @@ export type PendingContext = {
     zhangmancheng_luecheng_owner?: number
     weifeng_huozhong_owner?: number
     weifeng_huozhong_targets?: number[]
-    // ── 2026-12-21 第二批 ──
+    // ── 星文丑 / 星颜良 / 朱佩兰 / 笮融 / 主公技 ──
     wenchou_xing_lianzhan_card_id?: string
     wenchou_xing_lianzhan_base_target?: number
     wenchou_xing_lianzhan_extra?: Record<string, unknown>
@@ -1606,6 +1584,22 @@ export type PendingContext = {
     liubei_jijiang_candidates?: number[]
     liubei_jijiang_next_pending?: Record<string, unknown>
     liubei_jie_rende_jiedao_holder?: number
+
+    // ── 吉平 / 数张梁 / 王荣 / 数曹冲 / 闪孙坚 ──
+    jiping_zhishi_owner?: number
+    shu_zhangliang_jijun_owner?: number
+    shu_zhangliang_jijun_ownerIdx?: number
+    shu_zhangliang_jijun_remaining?: number[]
+    shu_zhangliang_jijun_step?: number
+    wangrong_jizhan_owner?: number
+    wangrong_jizhan_skipAction?: boolean
+    wangrong_fusong_target?: number
+    sunjian_shan_juelie_remaining?: number[]
+    sunjian_shan_juelie_count?: number
+    sunjian_shan_juelie_owner?: number
+    sunjian_shan_juelie_myCategory?: number
+    sunjian_shan_juelie_targetIdx?: number
+    xinxianying_caijian_try?: number
 }
 
 /**

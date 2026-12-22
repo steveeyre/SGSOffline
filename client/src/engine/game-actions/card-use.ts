@@ -25,6 +25,7 @@ import { yujinBlocks } from './luxun-mou-skills'
 import { maybeWangchenZhongliu } from './wangchen-zu-skills'
 import { noteXiaceHandCardUsed, xiaceHandCardBlocked } from './chengong-sp-skills'
 import { maybeYiyingTaxDefer } from './brawl-hand-skills'
+import { maybeWangrongFengziDefer } from './wangrong-skills'
 import {
     grantWuyiSkills, maybeDangchenExtra, maybeHongyaDefer, maybeYihunDraw, noteGuquUsed,
     noteWuyiBasic, noteZhenyiUsedName, quHandCardBlocked,
@@ -179,6 +180,8 @@ export function handleUseCardImpl(
     // 犷骜（文钦）：用【杀】前先确认是否追加目标、以及令其对哪些目标无效
     if (!data.extra?.__kuangaoResume
         && deps.maybeKuangaoDefer(state, general, card, targets, data.extra, data.targetIndices ?? [])) return
+    // 丰姿（王荣）：使用基本牌或普通锦囊牌时，可弃一张同类型手牌令此牌额外结算一次
+    if (maybeWangrongFengziDefer(state, general, card, targets, data.extra)) return
     // 称象（SP曹冲）：成为他人用牌的目标时，挂起这次用牌，问「弃牌 + 取消哪些目标」
     if (!data.extra?.__chengxiangSpResume
         && deps.maybeChengxiangSpDefer(state, general, card, targets, data.extra)) return
@@ -273,6 +276,15 @@ export function handleUseCardImpl(
         addLog(state, `【${getGeneralName(kuansaiOwner)}】可发动【款塞】`)
     }
 
+    // 问计（SP刘琦）选项1：本回合使用与被问计牌类别相同的牌不能被其他角色响应
+    if (state.wenjiNoRespond
+        && state.wenjiNoRespond.turnSerial === (state.turnSerial ?? 0)
+        && state.wenjiNoRespond.ownerIdx === state.generals.indexOf(general)
+        && state.wenjiNoRespond.category === card.category) {
+        card.unavoidable = true
+        state.wenjiNoRespond = undefined
+        addLog(state, `【${getGeneralName(general)}】【问计】此牌不能被其他角色响应`)
+    }
     // 作威（势孙綝）：回合内使用牌时按手牌数与装备数 X 结算
     if (hasSkill(general, 'sunchen_zuowei')
         && state.activeGeneralIndex === state.generals.indexOf(general)) {
@@ -315,9 +327,12 @@ export function handleUseCardImpl(
         return { error: '【军屯】：本回合不能使用牌' }
     }
 
-    // 问计（SP刘琦）②的隐身：不能使用牌
+    // 问计（SP刘琦）②的隐身 / 调虎离山：不能使用牌
     if (general.wenjiShadow) {
         return { error: '【问计】：隐身上榜期间不能使用牌' }
+    }
+    if (general.diaohuShadow) {
+        return { error: '【调虎离山】：受到影响的角色当前不能使用牌' }
     }
 
     // 穆穆（孙鲁育）：本阶段不能使用【杀】
@@ -398,7 +413,7 @@ export function handleUseCardImpl(
     // 重铸不算「使用」，无谋管不到它，必须放过去（否则铁索连环会带着空目标撞进【杀】的距离判定）。
     if (!data.extra?.recast && wumouConvertsToSlash(general, card)) {
         const wmSlash = asWumouSlash(card)
-        // 无谋：目标数等于转化前锦囊指定的目标数（借刀 2 个），不能被【杀】默认 1 个的上限卡住
+        // 无谋：目标数等于转化前锦囊指定的目标数（借刀杀人 2 个），不能被【杀】默认 1 个的上限卡住
         wmSlash.slashMaxTargetsOverride = Math.max(1, targets.length)
         const wmOutcome = deps.handleBasicCard(state, general, wmSlash, cardIdx, targets)
         if (wmOutcome && 'error' in wmOutcome) return wmOutcome
@@ -579,12 +594,12 @@ export function handleUseCardImpl(
         return { error: '【矫诏】声明的牌当前无法使用' }
     }
 
-    // 帷幕（SP贾诩）：将一张黑色非锦囊牌当【借刀】使用
+    // 帷幕（SP贾诩）：将一张黑色非锦囊牌当【借刀杀人】使用
     if (data.extra?.weimu) {
         if (!hasSkill(general, 'jiaxu_sp_weimu')) return { error: '你没有【帷幕】' }
         const wmBlack = card.suit === CardSuit.SPADE || card.suit === CardSuit.CLUB
         if (!wmBlack || card.category === CardCategory.TRICK) {
-            return { error: '【帷幕】须将一张黑色非锦囊牌当【借刀】使用' }
+            return { error: '【帷幕】须将一张黑色非锦囊牌当【借刀杀人】使用' }
         }
         const wmConverted: Card = {
             ...card,
@@ -595,7 +610,7 @@ export function handleUseCardImpl(
         }
         const wmOutcome = deps.handleTrickCard(state, general, wmConverted, cardIdx, targets, data.extra)
         if (wmOutcome && 'error' in wmOutcome) return wmOutcome
-        addLog(state, `【${getGeneralName(general)}】发动【帷幕】，将${cardFullName(card)}当【借刀】使用`)
+        addLog(state, `【${getGeneralName(general)}】发动【帷幕】，将${cardFullName(card)}当【借刀杀人】使用`)
         general.cardsUsedThisTurn = (general.cardsUsedThisTurn ?? 0) + 1
         noteXujingSpCaixiaCardUsed(general)
         return wmOutcome

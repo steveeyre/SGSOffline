@@ -25,11 +25,11 @@ function optionKeys(): string[] {
 }
 
 /**
- * 裴秀坐 AI 侧（generals[0]），手牌贵贱刻意排成「借刀 < 铁索 < 桃园 < 闪」：
- * 借刀(8) / 铁索(5) / 桃园(3) / 闪(2)。
- * 牌堆只留一张点数为 11 的【桃】：能落到它的组合是「桃园+借刀」(3+8)。
- * 而按代价表挑最便宜的两张是「借刀+铁索」(8+5=13) —— 牌堆里没有 13，两张牌就白扔了。
- * 于是这手牌同时能验两件事：报价该报，交牌该交「桃园+借刀」这一对。
+ * 裴秀坐 AI 侧（generals[0]），手牌贵贱刻意排成「借刀杀人 < 铁索 < 桃园 < 闪」：
+ * 借刀杀人(8) / 铁索(5) / 桃园(3) / 闪(2)。
+ * 牌堆只留一张点数为 11 的【桃】：能落到它的组合是「桃园+借刀杀人」(3+8)。
+ * 而按代价表挑最便宜的两张是「借刀杀人+铁索」(8+5=13) —— 牌堆里没有 13，两张牌就白扔了。
+ * 于是这手牌同时能验两件事：报价该报，交牌该交「桃园+借刀杀人」这一对。
  */
 function board(seed: number, deck: any[]) {
     const s = build(['caocao', 'sunquan', 'zhenji'], ['peixiu', 'guojia', 'machao'], seed)
@@ -99,10 +99,10 @@ function board(seed: number, deck: any[]) {
         s.pendingResponseQueue[0]?.context?.skillId === 'peixiu_juezhi',
         s.pendingResponseQueue.map((p: any) => p.context?.skillId))
     aiRespond(s, AI_PLAYER_ID)
-    check('爵制：按「点数之和 11」交出桃园与借刀，换到牌堆里那张点数为 11 的桃',
+    check('爵制：按「点数之和 11」交出桃园与借刀杀人，换到牌堆里那张点数为 11 的桃',
         logText(s).includes('获得点数为11的') && owner.hand.some((c: any) => c.id === 'jz-peach11c'),
         logText(s))
-    check('爵制：交出去的正好是这一对（最便宜的两张是借刀+铁索，点数 13 落空）',
+    check('爵制：交出去的正好是这一对（最便宜的两张是借刀杀人+铁索，点数 13 落空）',
         !owner.hand.some((c: any) => c.id === 'jz-garden' || c.id === 'jz-borrow')
         && owner.hand.some((c: any) => c.id === 'jz-iron')
         && owner.hand.some((c: any) => c.id === 'jz-dodge'),

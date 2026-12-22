@@ -9,7 +9,7 @@ import { getGeneralById, getSkillDefById } from './generals'
  * 新增文案或改文案不会让别处悄悄失效。
  */
 
-const KEY_TRICKS = ['桃园结义', '五谷丰登', '万箭齐发', '南蛮入侵', '决斗', '借刀', '铁索连环', '无懈可击', '火攻']
+const KEY_TRICKS = ['桃园结义', '五谷丰登', '万箭齐发', '南蛮入侵', '决斗', '借刀杀人', '铁索连环', '无懈可击', '火攻']
 
 function seatByName(state: GameState, name: string | undefined): number | undefined {
     if (!name) return undefined

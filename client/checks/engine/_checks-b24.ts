@@ -9,7 +9,7 @@
  * 座位：`buildMatch(humanIds, aiIds)` 的 AI 在前（0..2）、人类在后（3..5），主视角放 humanIds[0] → generals[3]。
  */
 import {
-    BasicCardName, CardCategory, CardSuit,
+    BasicCardName, CardCategory, CardSuit, EquipSlot,
 } from 'sgsoffline-shared'
 import { buildMatch, card, check, finishChecks } from '../harness'
 import { discardCardsOf, handleUseCard, syncCardState } from '../../src/engine/game-actions'
@@ -28,19 +28,24 @@ function setup(seed: number) {
 
 // ── A. 牌堆：加强版含两张毒，关闭开关时不进牌堆 ──
 {
-    const full = createDeck('tongshuai161')
+    const full = createDeck('tongshuai161', true)
     const poisons = full.filter((c) => c.name === BasicCardName.POISON)
-    check('毒入堆：统率 163 含 ♠5 / ♠10 两张毒（基本牌）',
-        poisons.length === 2
-        && poisons.every((c) => c.category === CardCategory.BASIC && c.suit === CardSuit.SPADE)
-        && poisons.map((c) => c.value).sort((a, b) => a - b).join(',') === '5,10',
-        poisons.map((c) => `${c.suit}${c.value}`).join(' '))
+    const poisonTokens = poisons.map((c) => `${c.suit}:${c.value}`).sort().join(' ')
+    check('毒入堆：统一 172 含 5 张毒（♥5 / ♣5 / ♠5 / ♣K / ♠K，基本牌）',
+        full.length === 172 && poisons.length === 5
+        && poisons.every((c) => c.category === CardCategory.BASIC)
+        && poisonTokens === [
+            `${CardSuit.HEART}:5`, `${CardSuit.CLUB}:5`, `${CardSuit.SPADE}:5`,
+            `${CardSuit.CLUB}:13`, `${CardSuit.SPADE}:13`,
+        ].sort().join(' '),
+        `${full.length} 张 | ${poisonTokens}`)
     const off = createDeck('tongshuai161', false)
-    check('毒入堆：关闭加强版开关时毒与宝物都不进牌堆（156）',
-        off.length === 156 && !off.some((c) => c.name === BasicCardName.POISON),
+    check('毒入堆：关闭加强版开关时毒与宝物都不进牌堆（160）',
+        off.length === 160 && !off.some((c) => c.name === BasicCardName.POISON)
+        && !off.some((c) => c.equipSlot === EquipSlot.TREASURE),
         `size ${off.length}`)
-    const std = createDeck('standard108')
-    check('毒入堆：标准 108 不含毒', !std.some((c) => c.name === BasicCardName.POISON))
+    const alias = createDeck('standard108' as any, true)
+    check('毒入堆：所有竞技模式共用同一牌堆（含毒）', alias.some((c) => c.name === BasicCardName.POISON))
 }
 
 // ── B. 出牌阶段，对你使用：获得一枚“毒”，且不再因「正面失去」叠一枚 ──

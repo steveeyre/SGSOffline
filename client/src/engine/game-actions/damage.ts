@@ -25,6 +25,7 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { type DamageOpts } from '../damage-opts'
+import { baoheBonusAgainst } from './shadow-cards'
 import { addFx, addLog, getActiveGeneral, getAttackRange, getHandLimit, maybeChunlaoPickup } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { cardNameLength } from '../card-name-length'
@@ -93,14 +94,6 @@ export function initDiaochanSpSizhi(fn: SizhiAskHook): void {
 export { askLuoying, chainGeneral, checkKuanshiPrevent, expDrawTo, maybeHuaiyuanDeathTransfer, maybeShanduanDamage, maybeWeishuDiscard, maybeZongxuan, triggerChenqing, triggerDamagePassiveSkills, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerXianfuDamage, triggerYimou, triggerZhendanDraw } from './damage-triggers'
 export { duanchangSkillOptions, resolvePangtongNiepan } from './dying'
 
-/** 武器牌加强：青龙偃月刀在【杀】被无效或抵消后补一次出杀次数 */
-function compensateGreenDragon(state: GameState, attacker: GeneralInstance | null | undefined): void {
-    if (state.weaponEnhance !== true) return
-    if (!attacker?.alive) return
-    if (attacker.equip.weapon?.name !== EquipmentCardName.GREEN_DRAGON) return
-    attacker.extraSlashCount = (attacker.extraSlashCount ?? 0) + 1
-    addLog(state, `【${getGeneralName(attacker)}】【青龙偃月刀】此【杀】被抵消，本回合使用【杀】的次数+1`)
-}
 
 // ─────────────────────────────────────────────────────────────
 // 明哲（诸葛瑾 / 界诸葛瑾）辅助：非自己回合使用/打出红色牌时摸1牌
@@ -757,13 +750,30 @@ export function dealDamage(
     amount = runDamageModifyHooks('wushuang', {
         state, attacker, target, damageCardId, nature, opts, staticDone,
     }, amount)
-    if (amount > 0 && attacker && damageCardId && attacker.juelieBonusCardId === damageCardId) {
-        // 不对标记做清除：【杀】可能有多个目标，每个目标的伤害都要 +1
+    if (amount > 0 && attacker && damageCardId && attacker.juelieUsedCardId === damageCardId) {
+        // 本次【杀】发动过【绝烈】：记下回合，若因此【杀】杀死角色由击杀钩子摸至体力上限
+        // 不对标记做清除：【杀】可能有多个目标，每个目标的伤害都要单独判定
         attacker.juelieKillTurn = state.turnSerial
-        amount += 1
-        addLog(state, `【${getGeneralName(attacker)}】【绝烈】此【杀】伤害+1`)
+        // 只有「牌型较大」的目标才 +1 伤害
+        const juelieBonusTargets = attacker.juelieBonusTargets ?? []
+        if (juelieBonusTargets.includes(state.generals.indexOf(target))) {
+            amount += 1
+            addLog(state, `【${getGeneralName(attacker)}】【绝烈】此【杀】伤害+1`)
+        }
     }
 
+    // ── 荡异（司马昭）：造成伤害时 +1，本局限 X 次
+    if (amount > 0 && attacker && (attacker.dangyiLeft ?? 0) > 0
+        && ((attacker.acquiredSkills ?? []).includes('simazhao_dangyi') || (attacker.tempSkills ?? []).includes('simazhao_dangyi'))) {
+        attacker.dangyiLeft = (attacker.dangyiLeft ?? 1) - 1
+        amount += 1
+        addLog(state, `【${getGeneralName(attacker)}】【荡异】此伤害+1（剩余${attacker.dangyiLeft}次）`)
+    }
+    // ── 暴喝（SP张飞）：有目标响应此【杀】后，对其余目标伤害+1
+    if (amount > 0 && damageCardId && baoheBonusAgainst(damageCardId, state.generals.indexOf(target))) {
+        amount += 1
+        addLog(state, `【暴喝】有目标响应了此【杀】，伤害+1`)
+    }
     // ── 恪守（陆抗）：见 `lukang-skills.ts`。位置在绝烈之后、竭缘之前
     if (runDamagePreventHooks('keshou', preventCtx())) { if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId); return }
 
@@ -820,8 +830,7 @@ export function dealDamage(
             if (opts?.fromSlash && nature === 'normal') {
                 addLog(state, `【${getGeneralName(target)}】的【藤甲】使普通【杀】无效`)
                 if (damageCardId) notifyDamagePrevented(state, attacker, target, damageCardId)
-                if (opts?.fromSlash) compensateGreenDragon(state, attacker)
-                return
+                                return
             }
             if (nature === 'fire') {
                 amount += 1
@@ -1246,7 +1255,7 @@ function askChooseTarget(
 /** 同协②：目标受到伤害时，其他未失去过体力的“协”角色可防止；返回是否已暂停伤害结算 */
 /** 受到伤害后：询问贤膺 */
 export type { TongxieDamageQueue }
-export { BAOZU_SKILL_IDS, CLAN_PREFIXES, GOUDE_DISCARD_HAND, GOUDE_DRAW, askChooseTarget, askJiushiAfterDamage, askJiushiDyingWine, askSkill, baozuSkillOf, cardCategoryLabel, checkMingzhe, clanOf, compensateGreenDragon, currentPhaseKey, drawForGeneral, enterDyingState, equipCardsOf, expAliveIdx, expAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, handleDeath, handleZhongshiDamageHooks, handleZuDamageHooks, hasCardInArea, indexOfGeneral, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, markXieshuDisabled, maybeBaozu, maybeBingyiDiscard, maybeGezhi, maybeHuanghan, maybeShangshi, maybeSilunDamage, maybeTanfengDamage, maybeTongxieDamage, maybeXianyingDamage, maybeXieshu, expireXuehenCards, mingdianAvailableNames, mingdianCandidates, noteFenjiActiveLoss, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, sameClan, sameColorPairAvailable, seatOrderFrom, tongxieMarkActive, triggerExpansionDamageHooks, askJizhiAfterNegate, askJizhiOnTrickUse, jizhiDrawOnce, virtualCardRegistry, zhanshenEffect }
+export { BAOZU_SKILL_IDS, CLAN_PREFIXES, GOUDE_DISCARD_HAND, GOUDE_DRAW, askChooseTarget, askJiushiAfterDamage, askJiushiDyingWine, askSkill, baozuSkillOf, cardCategoryLabel, checkMingzhe, clanOf, currentPhaseKey, drawForGeneral, enterDyingState, equipCardsOf, expAliveIdx, expAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, handleDeath, handleZhongshiDamageHooks, handleZuDamageHooks, hasCardInArea, indexOfGeneral, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, markXieshuDisabled, maybeBaozu, maybeBingyiDiscard, maybeGezhi, maybeHuanghan, maybeShangshi, maybeSilunDamage, maybeTanfengDamage, maybeTongxieDamage, maybeXianyingDamage, maybeXieshu, expireXuehenCards, mingdianAvailableNames, mingdianCandidates, noteFenjiActiveLoss, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, sameClan, sameColorPairAvailable, seatOrderFrom, tongxieMarkActive, triggerExpansionDamageHooks, askJizhiAfterNegate, askJizhiOnTrickUse, jizhiDrawOnce, virtualCardRegistry, zhanshenEffect }
 
 initDamageTriggers({
     askChooseTarget,

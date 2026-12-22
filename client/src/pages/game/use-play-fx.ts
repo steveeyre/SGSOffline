@@ -203,7 +203,7 @@ export function usePlayFx({
                 if (at) {
                     const weapon = lastWeapon.current
                     if (weapon) {
-                        // 持武器打出的杀：落点直接放武器本身的动作（连弩溅火星、青龙刀龙形…）
+                        // 持武器打出的杀：落点直接放武器本身的动作（诸葛连弩溅火星、青龙刀龙形…）
                         fxRef.current?.clipAt(at, weapon, 0)
                         void fxRef.current?.hit(at, 'damage', flavorOf(lastCardName.current))
                     } else {
@@ -231,7 +231,7 @@ export function usePlayFx({
                 continue
             }
             if (e.actor === undefined) continue
-            // 响应阶段打出的牌（闪 / 决斗·南蛮·借刀里的杀 / 救人的桃）：不走引导线，
+            // 响应阶段打出的牌（闪 / 决斗·南蛮·借刀杀人里的杀 / 救人的桃）：不走引导线，
             // 直接在打出者面板上放这组牌自己的帧；救人的桃落在被救者身上
             if (e.kind === 'respond' && e.cardName) {
                 const at = (target >= 0 ? panelPoint(target) : null) ?? panelPoint(e.actor)

@@ -690,7 +690,7 @@ function extraThreatDamage(
 }
 
 /**
- * 预测敌方下一回合的行动：手里还估得出多少张杀、有没有连弩/咆哮，
+ * 预测敌方下一回合的行动：手里还估得出多少张杀、有没有诸葛连弩/咆哮，
  * 加上直伤技能与决斗火攻，以及判定区里已有的乐/兵会削弱多少。
  * 连续多回合的威胁按同一套估计外推。
  */
@@ -710,7 +710,7 @@ export function predictEnemyTurn(
         getAttackRange(g, commander, state.generals).inRange
     const has = (id: string) => hasSkill(g, id)
     // 诸葛连弩默认不限次数（按 99 估算）；开启“限五次”规则时按 5 张；咆哮同样不限；否则 1 张。
-    // 加强版连弩是「上限改为体力上限」的锁定技，遇到咆哮这类无限制技能时不生效。
+    // 加强版诸葛连弩是「上限改为体力上限」的锁定技，遇到咆哮这类无限制技能时不生效。
     const unlimitedCap = state.skillLimitRule === 'limited' ? 5 : 99
     const slashCap = paoxiao ? unlimitedCap
         : crossbow ? (state.weaponEnhance === true ? Math.max(1, g.maxHp) : unlimitedCap)

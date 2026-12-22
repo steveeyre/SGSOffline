@@ -79,6 +79,7 @@
 | `registerCardGainHook` | — | — | `game-actions/dongbai-skills.ts` |
 | `registerCardGainHook` | — | — | `game-actions/ganfuren-skills.ts` |
 | `registerCardGainHook` | — | — | `game-actions/jiangwei-sp-skills.ts` |
+| `registerCardGainHook` | — | — | `game-actions/jiping-skills.ts` |
 | `registerCardGainHook` | — | — | `game-actions/wutugu-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/chengpu-jie-skills.ts` |
 | `registerCardLostHook` | — | — | `game-actions/feishi-skills.ts` |
@@ -92,12 +93,14 @@
 | `registerCardPlayedHook` | — | — | `game-actions/lechen-zhanghu-skills.ts` |
 | `registerCardStateSyncHook` | — | — | `game-actions/brawl-card-skills.ts` |
 | `registerCardStateSyncHook` | — | — | `game-actions/brawl-passive-new-skills.ts` ×2 |
+| `registerCardStateSyncHook` | — | — | `game-actions/jiping-skills.ts` |
 | `registerCardStateSyncHook` | — | — | `game-actions/poison-skills.ts` |
 | `registerCardTargetedHook` | — | — | `game-actions/brawl-card-skills.ts` |
 | `registerCardTargetedHook` | — | — | `game-actions/zhugeguo-skills.ts` ×3 |
 | `registerCardUsedHook` | — | — | `game-actions/brawl-passive-new-skills.ts` ×7 |
 | `registerCardUsedHook` | — | — | `game-actions/changxi-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/ganfuren-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/jiping-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/laiyinger-skills.ts` ×4 |
 | `registerCardUsedHook` | — | — | `game-actions/lechen-zhanghu-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/liubian-skills.ts` |
@@ -187,6 +190,7 @@
 | `registerDamageAftershock` | `afterDamageAny` | 25 | `game-actions/zu-xun-lu-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAny` | 60 | `game-actions/lvbu-shen-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAny` | 65 | `game-actions/wangyun-zu-skills.ts` |
+| `registerDamageAftershock` | `afterDamageAny` | 90 | `game-actions/wangling-xinxianying-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAny` | 110 | `game-actions/panghong-xiahoujie-skills.ts` |
 | `registerDamageAftershock` | `afterDamageAny` | 270 | `game-actions/brawl-passive-new-skills.ts` |
 | `registerDamageAftershock` | `afterDamageBoth` | 10 | `game-actions/fazheng-skills.ts` |
@@ -302,6 +306,7 @@
 | `registerDeathRecordedHook` | — | 40 | `game-actions/brawl-state-skills.ts` |
 | `registerDeathSelfAskHook` | — | 10 | `game-actions/caiwenji-jie-skills.ts` |
 | `registerDeathSelfAskHook` | — | 20 | `game-actions/bulianshi-skills.ts` |
+| `registerDeathSelfAskHook` | — | 40 | `game-actions/wangrong-skills.ts` |
 | `registerDeckGrowHook` | — | — | `game-actions/jiangwei-sp-skills.ts` |
 | `registerDelayedPindian` | `jianggan_sp_duibian` | — | `game-actions/jianggan-sp-skills.ts` |
 | `registerDiscardBatchHook` | — | — | `game-actions/laiyinger-skills.ts` |
@@ -362,6 +367,7 @@
 | `registerHealHook` | — | — | `game-actions/zhoufei-kongsheng.ts` |
 | `registerHealHook` | — | — | `game-actions/zu-xun-lu-skills.ts` |
 | `registerHealPreHook` | — | — | `game-actions/brawl-passive-new-skills.ts` |
+| `registerHealPreHook` | — | — | `game-actions/simayi-sp-skills.ts` |
 | `registerHealPreHook` | — | — | `game-actions/yuanshao-sp-skills.ts` |
 | `registerHongyiOwnerLookup` | — | — | `game-actions/yanghuiyu-hongyi-skills.ts` |
 | `registerHpChangeHook` | — | — | `game-actions/feishi-skills.ts` |
@@ -397,6 +403,7 @@
 | `registerSlashDodgedHook` | — | — | `game-actions/brawl-card-skills.ts` |
 | `registerSlashDodgedHook` | — | — | `game-actions/mazhong-skills.ts` |
 | `registerSlashDodgedHook` | — | — | `game-actions/wukuang-skills.ts` |
+| `registerSlashDodgedHook` | — | — | `game-actions/zhangfei-sp-skills.ts` |
 | `registerSlashSettledHook` | — | — | `game-actions/lechen-zhanghu-skills.ts` |
 | `registerSlashSettledHook` | — | — | `game-actions/lord-more-skills.ts` |
 | `registerSlashSettledHook` | — | — | `game-actions/taishici-sp-skills.ts` |
@@ -449,7 +456,7 @@ npm run map:anchors                     # 刷新本文第三节
 - `-tail` 的意思是"从同名文件里拆出来的一半"（`respond-tail.ts`、`card-play-tail.ts`），是搬迁过程的临时命名，
   新文件按职责命名，不要沿用。同类里已经收拾过一例：`skill-asks-b.ts` 的 `-b` 只表示"第二个文件"，
   2026-12-08 改名 `skill-asks-branches.ts`（说的是内容：询问分支），并把 `equipCountOf` / `reduceMaxHp` /
-  `gainArmorPoints` 归到 `base.ts`、虚拟锦囊与借刀的目标候选归到 `skill-candidates.ts`。
+  `gainArmorPoints` 归到 `base.ts`、虚拟锦囊与借刀杀人的目标候选归到 `skill-candidates.ts`。
 
 ## 七、三个容易踩的坑
 

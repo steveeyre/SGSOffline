@@ -340,7 +340,7 @@ registerSkillHandler('zhangjiao_zhi_tianqi', (state, general) => {
     })
 })
 
-// 设伏之后续接乱武 / 借刀：放弃则按原流程执行，无效则只推进收尾
+// 设伏之后续接乱武 / 借刀杀人：放弃则按原流程执行，无效则只推进收尾
 registerAutoExecute('shefu_resume', (state, _general, _pending, ctx) => {
     const resume = ctx.shefuResume as ShefuResume | undefined
     if (!resume) return

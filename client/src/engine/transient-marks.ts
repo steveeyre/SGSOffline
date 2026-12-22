@@ -175,7 +175,7 @@ declare module 'sgsoffline-shared' {
         dongheYiyingTaxOwner?: number
         /** 抚恤（董和）：该角色于本回合摸牌阶段外获得过牌的回合序号 */
         gainedOutsideDrawTurn?: number
-        /** 装备区武器最近一次于本回合装备的回合序号（连弩信号用） */
+        /** 装备区武器最近一次于本回合装备的回合序号（诸葛连弩信号用） */
         weaponEquipTurn?: number
         /** 闪袭（势贺齐）：已发动过的出牌阶段键（出牌阶段每名角色限一次） */
         heqiShiShanxiPhaseKey?: string
@@ -183,7 +183,7 @@ declare module 'sgsoffline-shared' {
         heqiShiQizhouBonus?: boolean
         /** 督佐（势程普）：因本技能交给角色的牌 id（这些牌获得时不触发督佐） */
         chengpuShiDuzuoIgnoreIds?: string[]
-        // ── 乱斗池新批次 ──
+        // ── 乱斗池 ──
         chenshiQingbeiRound?: number
         chenshiQingbeiSuits?: string[]
         linglieShouhuPhaseKey?: string
@@ -225,7 +225,7 @@ declare module 'sgsoffline-shared' {
         renwanJuanjiUsed?: string[]
         renwanRenshuangLastHp?: number
         renwanRenshuangRoundNames?: string[]
-        // ── 乱斗池新批次（SP朱绩 / SP薛灵芸）──
+        // ── 乱斗池（SP朱绩 / SP薛灵芸）──
         /** 事尊（SP朱绩）：本回合已触发/已使用的回合序号 */
         zhujiSpShizunTurn?: number
         /** 事尊：当前是否已有待响应的确认，避免同回合重复入队 */
@@ -234,7 +234,7 @@ declare module 'sgsoffline-shared' {
         zhujiSpDanweiTurn?: number
         /** 巧织（SP薛灵芸）：以此法获得的牌 id；仍拥有此牌时技能失效 */
         xuelingyunSpQiaozhiGainedId?: string
-        // ── 乱斗池新批次（孙翊 / 曹轶 / 徐馨 / 势曹真）──
+        // ── 乱斗池（孙翊 / 曹轶 / 徐馨 / 势曹真）──
         /** 激峭（孙翊）：置于武将牌上的“激峭”牌，直到出牌阶段结束 */
         sunyiJiqiaoCards?: Card[]
         /** 蜜饴（曹轶）：本回合已发动并记录的回合序号 */
@@ -257,7 +257,7 @@ declare module 'sgsoffline-shared' {
         caozhenShiSifeng?: Card[]
         /** 伺锋：该角色回合结束时已询问过，防止重复 */
         caozhenShiSifengEndTurn?: number
-        // ── 乱斗池新批次（吕玲绮 / 陶谦 / 谋张绣 / 曹嵩 / 曹宪 / 管宁）──
+        // ── 乱斗池（吕玲绮 / 陶谦 / 谋张绣 / 曹嵩 / 曹宪 / 管宁）──
         /** 帼武（吕玲绮）：本阶段可额外指定的目标数（0/2） */
         lvlingqiGuowuExtraTargets?: number
         /** 义襄（陶谦）：已因第一张牌减免过伤害的回合序号/牌 id */
@@ -288,7 +288,7 @@ declare module 'sgsoffline-shared' {
         /** 遁世：选择过选项3的次数、已删除的牌名 */
         guanningDunshiOpt3Count?: number
         guanningDunshiDeletedNames?: string[]
-        // ── 乱斗池新批次（庞宏 / 夏侯杰）──
+        // ── 乱斗池（庞宏 / 夏侯杰）──
         /** 评骘（庞宏）：转换技形态，true/undefined=阳，false=阴 */
         panghongPingzhiYang?: boolean
         /** 评骘：上次发动所在阶段键与回合序号 */
@@ -307,7 +307,7 @@ declare module 'sgsoffline-shared' {
         xiahoujieLieMarks?: number
         /** 壮胆（夏侯杰）：裂胆失效直到夏侯杰下个回合结束 */
         xiahoujieLiedanDisabled?: boolean
-        // ── 乱斗池新批次（来莺儿 / SP董昭 / 界袁绍 / 神貂蝉 / 何进 / 阎柔 / 谋袁术）──
+        // ── 乱斗池（来莺儿 / SP董昭 / 界袁绍 / 神貂蝉 / 何进 / 阎柔 / 谋袁术）──
         /** 来莺儿：沙标记数（可被化萍移交给其他角色） */
         laiyingerSha?: number
         /** 来莺儿：化萍是否已发动（限定技） */
@@ -356,7 +356,7 @@ declare module 'sgsoffline-shared' {
         yanrouDamage?: number
         /** 延祸（何进）：死亡时是否已触发过光环 */
         hejinYanhuoTriggered?: boolean
-        // ── 乱斗池 2026-12-21 批次 ──
+        // ── SP姜维 / 何晏 / 伍孚 / 黄承彦 / SP严夫人 / 庞德公 / 张曼成 / 胡遵 / 魏讽 ──
         jiangweiSpYoufuTurn?: number
         jiangweiSpYoufuCards?: string[]
         jiangweiSpAnjiTurn?: number
@@ -386,7 +386,7 @@ declare module 'sgsoffline-shared' {
         weifengHuozhongCardId?: string
         weifengHuozhongTargets?: number[]
         weifengHuozhongPos?: number
-        // ── 乱斗池 2026-12-21 第二批 ──
+        // ── 诸葛果 / 星文丑 / 星颜良 / 朱佩兰 / 笮融 ──
         /** 祈禳（诸葛果）：本轮已因祈禳获得的锦囊无额外状态（牌上标记） */
         zhugeguoQirangTurn?: number
         /** 羽化（诸葛果）：结束阶段是否已询问 */

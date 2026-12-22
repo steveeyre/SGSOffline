@@ -1,5 +1,5 @@
 /**
- * 乱斗池 2026-12-21 批次：SP姜维 / 何晏 / 伍孚 / 黄承彦 / SP严夫人 / 庞德公 / 张曼成 / 胡遵 / 魏讽。
+ * 乱斗池：SP姜维 / 何晏 / 伍孚 / 黄承彦 / SP严夫人 / 庞德公 / 张曼成 / 胡遵 / 魏讽。
  *
  * 19 个技能：
  * - SP姜维：幽复（出牌阶段开始令两名角色依次对对方发动挑衅，结束阶段获得以此法使用/弃置的牌）、
@@ -855,11 +855,13 @@ registerSkillUseCase(YANFUREN_SP_CHANNI, ((a: { state: GameState; general: Gener
         executeChanniGive(state, general, state.generals[ti], picked)
         return
     }
-    askPickCard(state, general, ASK_CHANNI_PICK, '谗逆', '选择交给其任意张手牌', {
+    askPickCard(state, general, ASK_CHANNI_PICK, '谗逆', '选择交给其若干张手牌（至少 1 张）', {
         count: general.hand.length,
         mode: 'yanfuren_sp_channi_pick',
         candidateCardIds: general.hand.map((c) => c.id),
         extra: {
+            minCount: 1,
+            mandatory: true,
             yanfuren_sp_channi_owner: indexOfGeneral(state, general),
             yanfuren_sp_channi_recipient: ti,
             yanfuren_sp_channi_count: general.hand.length,
@@ -873,11 +875,13 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_CHANNI_TARGET, ((sta
     if (!recipient?.alive || recipient === general) return { error: '请选择一名其他存活角色' }
     state.pendingResponseQueue.shift()
     if (general.hand.length === 0) return
-    askPickCard(state, general, ASK_CHANNI_PICK, '谗逆', '选择交给其任意张手牌', {
+    askPickCard(state, general, ASK_CHANNI_PICK, '谗逆', '选择交给其若干张手牌（至少 1 张）', {
         count: general.hand.length,
         mode: 'yanfuren_sp_channi_pick',
         candidateCardIds: general.hand.map((c) => c.id),
         extra: {
+            minCount: 1,
+            mandatory: true,
             yanfuren_sp_channi_owner: indexOfGeneral(state, general),
             yanfuren_sp_channi_recipient: ti,
             yanfuren_sp_channi_count: general.hand.length,

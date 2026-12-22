@@ -108,7 +108,7 @@ console.log('[完杀：红色基本牌可当【杀】响应，贾诩摸两张]')
         s.log.slice(-3).map(l => l.text).join(' | '))
 }
 
-console.log('[帷幕：黑色锦囊牌无效 + 黑色非锦囊牌当【借刀】]')
+console.log('[帷幕：黑色锦囊牌无效 + 黑色非锦囊牌当【借刀杀人】]')
 {
     const s = build(['jiaxu_sp', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 9606)
     s.turnSerial = 1
@@ -119,7 +119,7 @@ console.log('[帷幕：黑色锦囊牌无效 + 黑色非锦囊牌当【借刀】
     check('帷幕：黑色锦囊牌不能指定 SP贾诩',
         !!r && 'error' in r && r.error.includes('帷幕'), r)
 
-    // 转【借刀】：曹操持武器，令其杀郭嘉
+    // 转【借刀杀人】：曹操持武器，令其杀郭嘉
     const s2 = build(['jiaxu_sp', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 9607)
     s2.turnSerial = 1
     s2.deck = deckOf(30)
@@ -129,9 +129,9 @@ console.log('[帷幕：黑色锦囊牌无效 + 黑色非锦囊牌当【借刀】
     s2.generals[3].hand = [card('wm-black-basic', BasicCardName.ATTACK, CardSuit.SPADE, 5)]
     const r2 = handleUseCard(s2, HUMAN_PLAYER_ID,
         { cardId: 'wm-black-basic', targetIndices: [0, 1], extra: { weimu: true } } as any)
-    check('帷幕：黑色手牌当【借刀】使用', !r2 || !('error' in r2), r2)
-    check('帷幕：日志记录【借刀】',
-        s2.log.some(l => l.text.includes('帷幕') && l.text.includes('借刀')),
+    check('帷幕：黑色手牌当【借刀杀人】使用', !r2 || !('error' in r2), r2)
+    check('帷幕：日志记录【借刀杀人】',
+        s2.log.some(l => l.text.includes('帷幕') && l.text.includes('借刀杀人')),
         s2.log.slice(-4).map(l => l.text).join(' | '))
 
     // 红色牌 / 锦囊牌不能走帷幕
@@ -142,7 +142,7 @@ console.log('[帷幕：黑色锦囊牌无效 + 黑色非锦囊牌当【借刀】
     s3.generals[3].hand = [card('wm-red-basic', BasicCardName.ATTACK, CardSuit.HEART, 5)]
     const r3 = handleUseCard(s3, HUMAN_PLAYER_ID,
         { cardId: 'wm-red-basic', targetIndices: [0, 1], extra: { weimu: true } } as any)
-    check('帷幕：红色牌不能当【借刀】', !!r3 && 'error' in r3, r3)
+    check('帷幕：红色牌不能当【借刀杀人】', !!r3 && 'error' in r3, r3)
 }
 
 finishChecks('SP贾诩检查')

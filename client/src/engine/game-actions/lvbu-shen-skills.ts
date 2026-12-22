@@ -8,7 +8,7 @@
  *
  * 无谋（神吕布）：普通锦囊牌只能当普通【杀】使用或打出。转化在 card-use.ts 的
  *   dispatch 之前完成（与龙怒同一处），可用性在 legal-actions.ts 里按【杀】的距离与
- *   次数给出；目标数按转化前的锦囊目标数（借刀 2 个）通过 slashMaxTargetsOverride 放行。
+ *   次数给出；目标数按转化前的锦囊目标数（借刀杀人 2 个）通过 slashMaxTargetsOverride 放行。
  *   注意：这是新技能 id（lvbu_shen_wumou），燔心授予的旧版「无谋」
  *   （shenlvbu_wumou：弃 1 枚暴怒否则无效）保持原样，两者互不影响。
  *

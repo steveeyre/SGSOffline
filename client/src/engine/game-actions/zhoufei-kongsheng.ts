@@ -7,7 +7,7 @@
  * 实现口径：
  * - 取得牌是「当前回合角色」的手牌 + 装备区里的牌（detachCardFromHandOrEquip，照常触发枭姬等）；
  * - 扣置在「当前回合角色」的 generalPile 上，kongshengCardIds 记录属于「声」的牌，kongshengOwnerIndex 记录界周妃；
- * - 结束阶段由界周妃决定是否使用其中一张（quoteVirtualUse 判可用性：借刀 / 延时锦囊不列为选项），
+ * - 结束阶段由界周妃决定是否使用其中一张（quoteVirtualUse 判可用性：借刀杀人 / 延时锦囊不列为选项），
  *   使用后 holder 获得其余的牌；若选择不使用，牌留在武将牌上，下次结束阶段仍可再选。
  */
 import {

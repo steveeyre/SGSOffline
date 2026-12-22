@@ -27,7 +27,7 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
     // 称象：玩家手写算式。hooks 必须在任何提前 return 之前调用
     const [cxExpr, setCxExpr] = useState('')
     // 称象没有 options，也不一定要切到响应者视角：显式放行，避免输入框被视角条件藏掉
-    const cxExprAsk = pendingCtx(dock.pendingResponse ?? ({} as never)).skillId === 'caochong_sp_chengxiang'
+    const cxExprAsk = pendingCtx(dock.pendingResponse ?? ({} as never)).skillId === 'caochong_shu_chengxiang'
     if (!(dock.myPendingResponse && (dock.isViewingResponding || dock.hasPendingOptions || cxExprAsk)
         && !dock.gameState.negateWindow && dock.pendingResponse?.type === ResponseType.SKILL_ACTIVATE_CONFIRM)) return null
     return (
@@ -138,9 +138,9 @@ export function RespondSkillActivateConfirmBlock({ ctx: page }: { ctx: DockCtx }
         </>
             )
         })()
-    ) : pendingCtx(dock.pendingResponse!).skillId === 'caochong_sp_chengxiang' ? (() => {
+    ) : pendingCtx(dock.pendingResponse!).skillId === 'caochong_shu_chengxiang' ? (() => {
         // 称象：输入算式 → 引擎按算式里的每个数字逐张要牌 → 取消任意个目标
-        const cxValue = Number(pendingCtx(dock.pendingResponse!).caochong_sp_chengxiang_value ?? 0)
+        const cxValue = Number(pendingCtx(dock.pendingResponse!).caochong_shu_chengxiang_value ?? 0)
         return (
             <>
                 <span className="skill-confirm-label">

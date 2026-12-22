@@ -22,6 +22,29 @@ export const gainedHandBaseline = new WeakMap<GameState, Map<number, Set<string>
  */
 export const ownershipBaseline = new WeakMap<GameState, Map<number, Set<string>>>()
 
+export function exportHandBaselines(state: GameState): {
+    gained: Array<[number, string[]]>
+    owned: Array<[number, string[]]>
+} {
+    const dump = (map: Map<number, Set<string>> | undefined) =>
+        [...(map ?? new Map<number, Set<string>>())].map(([idx, ids]) => [idx, [...ids]] as [number, string[]])
+    return {
+        gained: dump(gainedHandBaseline.get(state)),
+        owned: dump(ownershipBaseline.get(state)),
+    }
+}
+
+export function importHandBaselines(
+    state: GameState,
+    data: { gained: Array<[number, string[]]>; owned: Array<[number, string[]]> } | null | undefined,
+): void {
+    if (!data) return
+    const load = (pairs: Array<[number, string[]]>) =>
+        new Map(pairs.map(([idx, ids]) => [idx, new Set(ids)]))
+    gainedHandBaseline.set(state, load(data.gained))
+    ownershipBaseline.set(state, load(data.owned))
+}
+
 /**
  * 突袭拿到的牌要不要写进日志：拿的是自己人的牌时牌面本来就在我方视野里，
  * 敌方互相偷牌则只记“一张手牌”。

@@ -269,7 +269,7 @@ function cardNameOfTrick(trick: TrickCardName): string {
         [TrickCardName.ARROWS]: '【万箭齐发】',
         [TrickCardName.PEACH_GARDEN]: '【桃园结义】',
         [TrickCardName.HARVEST]: '【五谷丰登】',
-        [TrickCardName.BORROW_SWORD]: '【借刀】',
+        [TrickCardName.BORROW_SWORD]: '【借刀杀人】',
         [TrickCardName.FIRE_ATTACK]: '【火攻】',
         [TrickCardName.IRON_CHAIN]: '【铁索连环】',
     }

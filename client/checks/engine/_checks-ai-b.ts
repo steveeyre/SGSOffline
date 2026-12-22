@@ -1318,10 +1318,10 @@ console.log('[情境牌值]')
         check('无威胁时闪低于杀', value(s, dodgeCard()) < value(s, slashCard()),
             `${value(s, dodgeCard())} vs ${value(s, slashCard())}`)
     }
-    // 对方连弩压境：闪重新变成硬通货
+    // 对方诸葛连弩压境：闪重新变成硬通货
     {
         const { s } = setup({ hp: 4, enemyHand: 4, crossbow: true })
-        check('连弩压境时闪高于杀', value(s, dodgeCard()) > value(s, slashCard()),
+        check('诸葛连弩压境时闪高于杀', value(s, dodgeCard()) > value(s, slashCard()),
             `${value(s, dodgeCard())} vs ${value(s, slashCard())}`)
     }
     // 手里已有的闪会抵消压力：两张闪配一个普通敌人，压力归零
@@ -1897,9 +1897,9 @@ console.log('[嘲讽向量]')
     check('逐北：对受过伤的目标照常出杀', !mzOk, mzOk)
 }
 
-// ── 借刀双目标与追击拆牌 ────────────────────
+// ── 借刀杀人双目标与追击拆牌 ────────────────────
 {
-    // 借刀要两名目标（持刀者 + 被杀者），先被流转（刘巴）静默剔掉一人就只剩一名，
+    // 借刀杀人要两名目标（持刀者 + 被杀者），先被流转（刘巴）静默剔掉一人就只剩一名，
     // 引擎报「需要两名目标」。候选层必须先把流转目标扣掉
     const s = build(['liuba', 'huatuo', 'sunquan'], ['sunquan', 'huatuo', 'caocao'], 4341)
     const actor = s.generals[0]
@@ -1916,19 +1916,19 @@ console.log('[嘲讽向量]')
     } as any
     ;(borrow as any).liubaBlockTurn = 51
     const blocked = cardUseInfo(s, AI_PLAYER_ID, 'f93-borrow')
-    check('借刀：被流转封锁的刘巴不作为持刀者候选',
+    check('借刀杀人：被流转封锁的刘巴不作为持刀者候选',
         !blocked.targets.includes(3), blocked)
     const blockedPair = borrowSwordPairOk(s, actor, borrow, 3, 4)
     ;(borrow as any).liubaBlockTurn = undefined
     const open = cardUseInfo(s, AI_PLAYER_ID, 'f93-borrow')
     const openPair = borrowSwordPairOk(s, actor, borrow, 3, 4)
-    check('借刀：同局面下没被流转封锁时刘巴照常报为持刀者',
+    check('借刀杀人：同局面下没被流转封锁时刘巴照常报为持刀者',
         open.usable && open.targets.includes(3), open)
-    check('借刀：持刀者+被杀者的搭档判据与流转封锁同口径',
+    check('借刀杀人：持刀者+被杀者的搭档判据与流转封锁同口径',
         !blockedPair && openPair, { blockedPair, openPair })
     ;(borrow as any).liubaBlockTurn = 51
     const deniedBorrow = handleUseCard(s, AI_PLAYER_ID, { cardId: 'f93-borrow', targetIndices: [3, 4] } as any)
-    check('借刀：结算层确实会把流转目标剔成一人并拒绝，候选层不能报这张牌',
+    check('借刀杀人：结算层确实会把流转目标剔成一人并拒绝，候选层不能报这张牌',
         !!deniedBorrow && String((deniedBorrow as any).error).includes('两名目标'), deniedBorrow)
 }
 {
@@ -3590,7 +3590,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
 // 考题7 欢乐成双（白板）：武器替换与防具克制
 //   A 已装备【诸葛连弩】，手牌【青釭剑、黑杀、黑杀、闪】；C 距离 1，装备【仁王盾】。
 //   黑杀会被仁王盾抵消（仁王盾不挡青釭剑）：必须先换【青釭剑】再黑杀 C，
-//   不能保留连弩连打黑杀，也不能先打黑杀再换武器。
+//   不能保留诸葛连弩连打黑杀，也不能先打黑杀再换武器。
 //   座次：0=C(敌) 1=A(我/暖) 2=B(队友/暖) 3=D(敌)，使 C 距离 1、D 距离 2。
 // ─────────────────────────────────────────────────────────────
 {
@@ -3639,7 +3639,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
     }
     const { s, A, C, warm, cool, textFrom } = buildExam7('exam7')
     const options = listPlayOptions(s, warm)
-    check('考题7：连弩在场时黑杀对仁王盾无效，不提供杀候选，首选替换武器',
+    check('考题7：诸葛连弩在场时黑杀对仁王盾无效，不提供杀候选，首选替换武器',
         options.every((o: any) => o.key !== 'slash')
         && options.some((o: any) => o.key === 'equip_weapon'),
         options.map((o: any) => `${o.key}(${Math.round(o.score)})`).join(' | '))
@@ -3729,7 +3729,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
     }
     {
         const { s, A, B, C, D, E, F, warm, cool, textFrom } = buildExam8('exam8')
-        check('考题8：座次满足 A/C 到 D 距离 2、A 到 F 距离 1，E 的-1马使其连弩够得到 B',
+        check('考题8：座次满足 A/C 到 D 距离 2、A 到 F 距离 1，E 的-1马使其诸葛连弩够得到 B',
             getSeatDistance(A, D, s.generals) === 2
             && getSeatDistance(C, D, s.generals) === 2
             && getSeatDistance(A, F, s.generals) === 1
@@ -3752,7 +3752,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         aiAct(s, cool)
         aiAct(s, warm)
         const endLog = textFrom(at)
-        check('考题8：拆掉连弩后用【杀】压距离 1 的 F，保留【桃】【闪】不吃桃',
+        check('考题8：拆掉诸葛连弩后用【杀】压距离 1 的 F，保留【桃】【闪】不吃桃',
             slashLog.includes('对【张飞】使用了♠7【杀】')
             && endLog.includes('【张飞】受到 1 点伤害')
             && !endLog.includes('对【关羽】使用') && !endLog.includes('【仁王盾】')
@@ -4093,7 +4093,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
 // 考题11 欢乐成双（白板）：寒冰剑——拆牌还是造成伤害
 //   座次 D(敌,1)-A(我,2)-B(队友,3)-C(敌,4)：0=D 1=A 2=B 3=C。
 //   A 装寒冰剑【杀、闪、桃】，D 装诸葛连弩+4手牌且判定区有乐不思蜀；B 2血，C 3血。
-//   正确：非斩杀时命中后发动寒冰剑弃 D 的连弩+一张手牌，不造成伤害、不碰判定区；
+//   正确：非斩杀时命中后发动寒冰剑弃 D 的诸葛连弩+一张手牌，不造成伤害、不碰判定区；
 //   这一刀足以击杀时放弃寒冰剑改为造成伤害收掉目标。C 加+1马仅用于固定 A 只杀 D。
 // ─────────────────────────────────────────────────────────────
 {
@@ -5531,8 +5531,8 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
 }
 
 // 考题22 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
-//   C 装备【青釭剑】，D 装备【方天画戟】【八卦阵】；A 出牌阶段手牌【借刀、杀、闪】。
-//   应对 C 使用【借刀】并指定 D：C 不出杀则【青釭剑】交给 A；C 出杀则敌方内耗并消耗 C 的杀。
+//   C 装备【青釭剑】，D 装备【方天画戟】【八卦阵】；A 出牌阶段手牌【借刀杀人、杀、闪】。
+//   应对 C 使用【借刀杀人】并指定 D：C 不出杀则【青釭剑】交给 A；C 出杀则敌方内耗并消耗 C 的杀。
 //   D 也有武器，但 A 当前手牌不满足【方天画戟】最后一张手牌为【杀】的特效条件，
 //   按我方拿到武器后的实际用途估价，青釭剑（克制 D 的八卦阵）比方天画戟更有用。
 // ─────────────────────────────────────────────────────────────
@@ -5599,7 +5599,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const cool = s.factionPlayerIds[Faction.COOL]
         const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
         const resolve = () => {
-            // 出牌 → 无懈窗口 → 持刀者响应（出杀或交武器），直到借刀结算完毕
+            // 出牌 → 无懈窗口 → 持刀者响应（出杀或交武器），直到借刀杀人结算完毕
             for (let i = 0; i < 12; i++) {
                 if (s.negateWindow) {
                     const a = aiAct(s, warm)
@@ -5627,7 +5627,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const trace = takePlayTrace() as any
         const chosen = trace?.candidates?.find((c: any) => c.chosen)
             ?? trace?.candidates?.find((c: any) => c.key === 'borrow_sword')
-        check('考题22：【借刀】报价第一目标为持青釭剑的 C、第二目标为持方天画戟+八卦阵的 D',
+        check('考题22：【借刀杀人】报价第一目标为持青釭剑的 C、第二目标为持方天画戟+八卦阵的 D',
             acted && !!borrowOpt && chosen?.act?.targetIndices?.join(',') === '3,0',
             { keys: opts.map((o) => `${o.key}:${o.score}`), act: chosen?.act })
     }
@@ -5637,7 +5637,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const acted = aiAct(s, warm)
         resolve()
         const actionLog = textFrom(at)
-        check('考题22：对 C 使用【借刀】指定 D，C 不出杀时把【青釭剑】交给 A（不选 D 交方天画戟）',
+        check('考题22：对 C 使用【借刀杀人】指定 D，C 不出杀时把【青釭剑】交给 A（不选 D 交方天画戟）',
             acted
             && actionLog.includes('对【张飞】使用')
             && actionLog.includes('要求对【夏侯渊】出杀')
@@ -5661,7 +5661,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const actionLog = textFrom(at)
         check('考题22：C 有【杀】时对 D 出【杀】内耗并消耗 C 的杀，青釭剑无视八卦阵令 D 掉血',
             acted
-            && actionLog.includes('【张飞】借刀中对【夏侯渊】出了【杀】')
+            && actionLog.includes('【张飞】借刀杀人中对【夏侯渊】出了【杀】')
             && actionLog.includes('【夏侯渊】受到 1 点伤害')
             && !C.hand.some((c: any) => c.id === cSlash.id)
             && C.equip.weapon?.name === EquipmentCardName.QINGGANG_SWORD
@@ -5675,9 +5675,9 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
 }
 
 // 考题23 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
-//   B 装备【诸葛连弩】且手里有【杀】；A 出牌阶段手牌【借刀、杀、杀、杀】。
-//   A 应对 B 使用【借刀】并指定 C：B 只有一张杀，砍 C 只换 1 点伤害；
-//   放弃出杀把连弩交给有三张杀的 A，才能让连弩发挥连发价值。
+//   B 装备【诸葛连弩】且手里有【杀】；A 出牌阶段手牌【借刀杀人、杀、杀、杀】。
+//   A 应对 B 使用【借刀杀人】并指定 C：B 只有一张杀，砍 C 只换 1 点伤害；
+//   放弃出杀把诸葛连弩交给有三张杀的 A，才能让诸葛连弩发挥连发价值。
 // ─────────────────────────────────────────────────────────────
 {
     const blankExam23General = (id: string, playerId: string, faction: Faction, role: SeatRole) => {
@@ -5739,7 +5739,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const cool = s.factionPlayerIds[Faction.COOL]
         const textFrom = (from: number) => s.log.slice(from).map((l: any) => l.text).join(' | ')
         const resolve = () => {
-            // 出牌 → 无懈窗口 → 持刀者响应（出杀或交武器），直到借刀结算完毕
+            // 出牌 → 无懈窗口 → 持刀者响应（出杀或交武器），直到借刀杀人结算完毕
             for (let i = 0; i < 12; i++) {
                 if (s.negateWindow) {
                     const a = aiAct(s, warm)
@@ -5766,7 +5766,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const acted = aiAct(s, warm)
         const trace = takePlayTrace() as any
         const chosen = trace?.candidates?.find((c: any) => c.chosen)
-        check('考题23：A 对队友 B 使用【借刀】并指定敌方 C（第一目标 2、第二目标 3），不直接出【杀】',
+        check('考题23：A 对队友 B 使用【借刀杀人】并指定敌方 C（第一目标 2、第二目标 3），不直接出【杀】',
             acted && !!borrowOpt && chosen?.key === 'borrow_sword'
             && chosen?.act?.targetIndices?.join(',') === '2,3',
             { keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key, act: chosen?.act })
@@ -5783,7 +5783,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
             && actionLog.includes('要求对【张飞】出杀')
             && actionLog.includes('【马超】放弃出杀，将武器')
             && actionLog.includes('【诸葛连弩】交给【关羽】')
-            && !actionLog.includes('借刀中对【张飞】出了【杀】')
+            && !actionLog.includes('借刀杀人中对【张飞】出了【杀】')
             && !B.equip.weapon
             && A.hand.some((c: any) => c.name === EquipmentCardName.CROSSBOW)
             && B.hand.some((c: any) => c.id === bSlash.id)
@@ -5803,7 +5803,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const acted = aiAct(s, warm)
         const trace = takePlayTrace() as any
         const chosen = trace?.candidates?.find((c: any) => c.chosen)
-        check('考题23：本回合【杀】次数已用完时仍报价并选择对 B 使用【借刀】（不要求还能出杀）',
+        check('考题23：本回合【杀】次数已用完时仍报价并选择对 B 使用【借刀杀人】（不要求还能出杀）',
             acted && !!borrowOpt && chosen?.key === 'borrow_sword'
             && chosen?.act?.targetIndices?.join(',') === '2,3',
             { keys: opts.map((o) => `${o.key}:${o.score}`), chosenKey: chosen?.key, act: chosen?.act })
@@ -6877,7 +6877,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
 
 // 考题31 欢乐成双：0=D(敌) 1=A(主/暖) 2=B(队友/暖) 3=C(敌)，A3/B3/C3/D3；
 //   A【诸葛连弩、酒、杀、杀、闪】；D 有且仅有 1 张【闪】；A 到 D 距离 1。
-//   正确：先不装连弩、不喝酒，用普通【杀】诱出 D 的【闪】；再装连弩、喝酒、第二张【杀】命中 2 点。
+//   正确：先不装诸葛连弩、不喝酒，用普通【杀】诱出 D 的【闪】；再装诸葛连弩、喝酒、第二张【杀】命中 2 点。
 // ─────────────────────────────────────────────────────────────
 {
     const buildExam31Pair = (prefix: string, opts: { dEmpty?: boolean } = {}) => {
@@ -6963,7 +6963,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const chosen1 = trace1?.candidates?.find((c: any) => c.chosen)
         const dodgeTrace = resolveTrace()
         const log1 = textFrom(at0)
-        check('考题31：A 首手不装连弩、不喝酒，先用普通【杀】打 D 诱出【闪】',
+        check('考题31：A 首手不装诸葛连弩、不喝酒，先用普通【杀】打 D 诱出【闪】',
             opts0.some((o) => o.key === 'slash') && !opts0.some((o) => o.key === 'wine')
             && acted1 && chosen1?.key === 'slash'
             && chosen1?.act?.cardId === 'exam31-seq-a-slash1'
@@ -7008,7 +7008,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const chosen4 = trace4?.candidates?.find((c: any) => c.chosen)
         const lastResp = resolveTrace()
         const log4 = textFrom(at3)
-        check('考题31：装连弩后先【酒】再第二张【杀】，命中造成 2 点伤害',
+        check('考题31：装诸葛连弩后先【酒】再第二张【杀】，命中造成 2 点伤害',
             acted3 && chosen3?.key === 'wine' && log3.includes('饮【酒】')
             && acted4 && chosen4?.key === 'slash'
             && chosen4?.act?.cardId === 'exam31-seq-a-slash2'
@@ -7197,7 +7197,7 @@ console.log('[乱斗·控制/辅助/防御/回复/特殊]')
         const chosen = trace?.candidates?.find((c: any) => c.chosen)
         resolve()
         const log = textFrom(at)
-        check('考题32边界：D 手牌为空（无闪可诱）时不先装连弩，直接出【杀】',
+        check('考题32边界：D 手牌为空（无闪可诱）时不先装诸葛连弩，直接出【杀】',
             acted && chosen?.key === 'slash'
             && A.equip.weapon === undefined
             && D.hp === 2

@@ -10,9 +10,10 @@ import {
     SkillLimitRule,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { createDeck, getDeckPreference, shuffleDeck } from './cards'
+import { createDeck, shuffleDeck } from './cards'
 import { deckMetaFromDeck } from './deck-meta'
 import { addLog, createGeneralInstance } from './game-state'
+import { applyLordSkillModeRule } from './lord-skill-rules'
 import { initGameActions } from './game-actions/lifecycle'
 import { triggerDingfurenFudaoStart } from './game-actions/brawl-state-skills'
 import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerZhugeliangSpGameStart, triggerHongyanChoose } from './game-actions/setup'
@@ -235,7 +236,9 @@ export function localDeployGenerals(
     ]
     for (const { id, role } of roles) {
         const def = picked.find((g) => g.id === id) as GeneralDefinition
-        state.generals.push(createGeneralInstance(def, playerId, faction, role))
+        const g = createGeneralInstance(def, playerId, faction, role)
+        applyLordSkillModeRule(g, GameMode.CLASSIC)
+        state.generals.push(g)
     }
     if (faction === Faction.WARM) deployState.warmDeployed = true
     else deployState.coolDeployed = true
@@ -249,7 +252,7 @@ export function localDeployGenerals(
                 g.hp += 1
             }
         }
-        const deck = createDeck(getDeckPreference(), state.weaponEnhance === true)
+        const deck = createDeck('tongshuai161', state.weaponEnhance === true)
         state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }
         state.deck = shuffleDeck(deck)
         // 怀橘（陆绩）：游戏开始时获得3个“橘”

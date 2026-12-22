@@ -44,9 +44,9 @@ caocao_jie_qingzheng_targetIndex	询问+结算
 caocao_jie_shuzhi_start	询问+结算
 caochong_chengxiang_sumLimit	询问+结算
 caochong_renxin_targetIndex	询问+结算
-caochong_sp_chengxiang_pick_value	询问+结算
-caochong_sp_chengxiang_value	询问+结算
-caochong_sp_renxin_targetIndex	询问+结算
+caochong_shu_chengxiang_pick_value	询问+结算
+caochong_shu_chengxiang_value	询问+结算
+caochong_shu_renxin_targetIndex	询问+结算
 caochun_shanjia_discardCount	结算
 caomao_juetao_candidates	询问+结算
 caomao_juetao_next_castIndex	询问+结算
