@@ -182,8 +182,3 @@ export function maybeWangbiYingying(state: GameState, general: GeneralInstance):
     }
     addLog(state, `【${getGeneralName(general)}】【炴营】重铸 ${chosen.length} 张牌`)
 }
-
-/** 未使用：保证卡牌价值函数引用不被裁掉 */
-export const CARD_VALUE_OF = (c: Card) => cardKeepValue(c)
-/** 未使用：阶段常量占位 */
-export type WangbiPhase = typeof TurnPhase.ACTION

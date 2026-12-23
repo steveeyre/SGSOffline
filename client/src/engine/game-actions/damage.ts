@@ -41,6 +41,7 @@ import {
     xianzhenIgnoresArmor,
 } from './base'
 import { consumeSkillUse } from '../skill-limit'
+import { consumeXushaoJieGrant } from './xushao-jie-grants'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { runDrawAmountHooks, runDrawDoneHooks, runDrawExtraHooks, runDrawGainedHooks, runDrawSourceHooks } from './draw-event-hooks'
 import { runEquipLossVeto } from './equip-loss-hooks'
@@ -51,7 +52,7 @@ import { noteDeckDraws, recordDamage, recordKill } from '../combat-stats'
 import { pendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { BAOZU_SKILL_IDS, CLAN_PREFIXES, clanOf, sameColorPairAvailable } from './base'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, baozuSkillOf, cardCategoryLabel, currentPhaseKey, currentRound, equipCardsOf, expAliveIdx, expAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, noteFenjiActiveLoss, notifyHpChanged, renjieMarksOf, sameClan, seatOrderFrom, spendRenjie, tryResetChain, virtualCardRegistry, zhanshenEffect } from './base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, baozuSkillOf, cardCategoryLabel, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, indexOfGeneral, isHongyanHeart, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, noteFenjiActiveLoss, notifyHpChanged, renjieMarksOf, sameClan, seatOrderFrom, spendRenjie, tryResetChain, virtualCardRegistry, zhanshenEffect } from './base'
 import { runDamageAftershocks, type DamageAftershockCtx } from './damage-aftershock'
 import { runDamagePreventHooks, type DamagePreventCtx } from './damage-prevent-hooks'
 import { notifyDamagePrevented } from './damage-prevented-hooks'
@@ -91,7 +92,7 @@ export function initDiaochanSpSizhi(fn: SizhiAskHook): void {
 
 // 原先在本文件以 export function 声明、现已下沉到 damage-triggers 的符号，
 // 保留出口以维持既有的 import 路径。
-export { askLuoying, chainGeneral, checkKuanshiPrevent, expDrawTo, maybeHuaiyuanDeathTransfer, maybeShanduanDamage, maybeWeishuDiscard, maybeZongxuan, triggerChenqing, triggerDamagePassiveSkills, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerXianfuDamage, triggerYimou, triggerZhendanDraw } from './damage-triggers'
+export { askLuoying, chainGeneral, checkKuanshiPrevent, drawCardsForGeneral, drawCardsToHand, drawToHand, maybeHuaiyuanDeathTransfer, maybeShanduanDamage, maybeWeishuDiscard, maybeZongxuan, triggerChenqing, triggerDamagePassiveSkills, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerXianfuDamage, triggerYimou, triggerZhendanDraw } from './damage-triggers'
 export { duanchangSkillOptions, resolvePangtongNiepan } from './dying'
 
 
@@ -356,8 +357,8 @@ export function maybePingjian(
 
 
 /**
- * 评鉴（界许劭）：从“访客”获得的技能发动一次即失效。
- * 主动技能在 handleUseSkill 成功后清理，被动/锁定技在对应时机钩子末尾清理。
+ * 评鉴（界许劭）：从“访客”临时选定的技能在对应时机实际发动后，
+ * 消耗该临时技能并询问移去哪一张“访客”（不是获得技能）。
  */
 export function expireXushaoJiePassive(
     state: GameState,
@@ -368,9 +369,8 @@ export function expireXushaoJiePassive(
     const granted = grants.find(id => getSkillDefById(id)?.trigger === trigger)
     if (!granted) return
     const def = getSkillDefById(granted)
-    general.acquiredSkills = (general.acquiredSkills ?? []).filter(id => id !== granted)
-    general.xushaoJieGrants = grants.filter(id => id !== granted)
-    addLog(state, `【${getGeneralName(general)}】【评鉴】发动【${def?.name ?? granted}】后失去之`)
+    if (def) addLog(state, `【${getGeneralName(general)}】【评鉴】发动【${def.name}】`)
+    consumeXushaoJieGrant(state, general, granted)
 }
 
 /**
@@ -413,11 +413,6 @@ export function registerDamageHook(hook: DamageHook): () => void {
         const i = damageHooks.indexOf(hook)
         if (i >= 0) damageHooks.splice(i, 1)
     }
-}
-
-/** 清空全部伤害钩子（自对弈/检查脚本收尾用） */
-export function clearDamageHooks(): void {
-    damageHooks.length = 0
 }
 
 /**
@@ -1059,6 +1054,9 @@ export function dealDamage(
         })
     }
 
+    // 评鉴（界许劭）：从“访客”获得的造成伤害时机技能（如畜鸣），实际造成伤害后消耗
+    if (attacker?.alive) expireXushaoJiePassive(state, attacker, SkillTrigger.ON_DAMAGE_DEALT)
+
     // ── 「造成或受到伤害后」段：恩怨(10) → 权计(20) → 称象(30) → 恢拓(40) → 明鉴·恢拓(50)
     // 各技能包登记在 afterDamageBoth；这一段落原在「存活且未濒死段」之外，目标濒死时仍会跑
     runDamageAftershocks('afterDamageBoth', { state, attacker, target, amount, damageCardId, nature })
@@ -1255,7 +1253,7 @@ function askChooseTarget(
 /** 同协②：目标受到伤害时，其他未失去过体力的“协”角色可防止；返回是否已暂停伤害结算 */
 /** 受到伤害后：询问贤膺 */
 export type { TongxieDamageQueue }
-export { BAOZU_SKILL_IDS, CLAN_PREFIXES, GOUDE_DISCARD_HAND, GOUDE_DRAW, askChooseTarget, askJiushiAfterDamage, askJiushiDyingWine, askSkill, baozuSkillOf, cardCategoryLabel, checkMingzhe, clanOf, currentPhaseKey, drawForGeneral, enterDyingState, equipCardsOf, expAliveIdx, expAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, handleDeath, handleZhongshiDamageHooks, handleZuDamageHooks, hasCardInArea, indexOfGeneral, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, markXieshuDisabled, maybeBaozu, maybeBingyiDiscard, maybeGezhi, maybeHuanghan, maybeShangshi, maybeSilunDamage, maybeTanfengDamage, maybeTongxieDamage, maybeXianyingDamage, maybeXieshu, expireXuehenCards, mingdianAvailableNames, mingdianCandidates, noteFenjiActiveLoss, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, sameClan, sameColorPairAvailable, seatOrderFrom, tongxieMarkActive, triggerExpansionDamageHooks, askJizhiAfterNegate, askJizhiOnTrickUse, jizhiDrawOnce, virtualCardRegistry, zhanshenEffect }
+export { BAOZU_SKILL_IDS, CLAN_PREFIXES, GOUDE_DISCARD_HAND, GOUDE_DRAW, askChooseTarget, askJiushiAfterDamage, askJiushiDyingWine, askSkill, baozuSkillOf, cardCategoryLabel, checkMingzhe, clanOf, currentPhaseKey, drawForGeneral, enterDyingState, equipCardsOf, aliveGeneralIndices, generalAttackRange, fenjiActiveLoss, findCardAnywhere, findCardInHandOrEquip, handleDeath, handleZhongshiDamageHooks, handleZuDamageHooks, hasCardInArea, indexOfGeneral, isLimitedSkillSpent, isUniqueHandMax, lowValueCard, markGoude, markXieshuDisabled, maybeBaozu, maybeBingyiDiscard, maybeGezhi, maybeHuanghan, maybeShangshi, maybeSilunDamage, maybeTanfengDamage, maybeTongxieDamage, maybeXianyingDamage, maybeXieshu, expireXuehenCards, mingdianAvailableNames, mingdianCandidates, noteFenjiActiveLoss, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, sameClan, sameColorPairAvailable, seatOrderFrom, tongxieMarkActive, triggerExpansionDamageHooks, askJizhiAfterNegate, askJizhiOnTrickUse, jizhiDrawOnce, virtualCardRegistry, zhanshenEffect }
 
 initDamageTriggers({
     askChooseTarget,

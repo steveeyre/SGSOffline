@@ -7,10 +7,10 @@ import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { type PendingContext } from '../../pending-context'
 import { continueFromPrepPhase, finishTurn } from '../../turn-manager'
-import { KINGDOM_NAMES, cardCategoryLabel, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, expAliveIdx, hasCardInArea, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
+import { KINGDOM_NAMES, cardCategoryLabel, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, aliveGeneralIndices, hasCardInArea, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji } from '../base'
 import { removeCardFromHandOrEquip, dealDamage } from '../damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from '../pick-card-ask'
-import { expTakeAreaCard } from '../skill-primitives'
+import { takeCardFromArea } from '../skill-primitives'
 import { markCardStateBaseline } from '../responses/shared'
 import { BasicCardName, CardCategory, CardSuit, GameState, GeneralInstance } from 'sgsoffline-shared'
 import { cardNameLength } from '../../card-name-length'
@@ -23,7 +23,7 @@ import { dispatchCardUse, gainRandomCardFrom } from '../card-play'
 import { flipGeneral, putDelayedTrickAs } from '../respond-tail'
 import { runQiuxinTrick } from '../skill-resolve'
 import { useVirtualSlash } from '../card-play-tail'
-import { expEquipCount } from '../responses/shared'
+import { equipCountOf } from '../responses/shared'
 import { Card, EquipSlot, ResponseType, TrickCardName } from 'sgsoffline-shared'
 
 /** 开局可选势力：目前势力技武将都是群/魏双形态，这里按四种势力统一校验 */
@@ -218,8 +218,8 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action !== 'discard' && action !== 'gainArmor') return
         const cands = action === 'discard'
-            ? expAliveIdx(state, g => expEquipCount(g) > 0)
-            : expAliveIdx(state, g => !!g.equip[EquipSlot.ARMOR])
+            ? aliveGeneralIndices(state, g => equipCountOf(g) > 0)
+            : aliveGeneralIndices(state, g => !!g.equip[EquipSlot.ARMOR])
         if (cands.length === 0) return
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -359,7 +359,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (ids.length === 0 || !owner) return
         const inHand = owner.hand.find(c => c.id === ids[0])
-        const taken = inHand ?? expTakeAreaCard(state, owner, ids[0])
+        const taken = inHand ?? takeCardFromArea(state, owner, ids[0])
         if (!taken) return
         if (inHand) {
             owner.hand.splice(owner.hand.indexOf(inHand), 1)
@@ -612,7 +612,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (ids.length === 0 || !holder) return
         const inHand = holder.hand.find(c => c.id === ids[0])
-        const taken = inHand ?? expTakeAreaCard(state, holder, ids[0])
+        const taken = inHand ?? takeCardFromArea(state, holder, ids[0])
         if (!taken) return
         if (inHand) {
             holder.hand.splice(holder.hand.indexOf(inHand), 1)

@@ -137,6 +137,59 @@ npm run selfplay:roguelike -- --from=1000 --count=8
 
 ---
 
+## 玩家报 bug（界面「报bug」导出的现场包）
+
+对局里发现结算顺序不对、技能没按描述发动时，玩家在游戏内操作：
+
+- 点一下出问题那条日志（把它所在的操作步设为焦点；不点则取最近一步）→ 点日志侧栏的「报bug」
+  → 浏览器下载 `sgsoffline-bug-<对局ID>-a<步>.json`（默认在 `Downloads/`）。
+
+助手侧（仓库内执行，`client/` 或根目录均可）：
+
+```bash
+npm run bug -- <文件>            # 省略路径 = 取 Downloads / .batch 里最新的 sgsoffline-bug-*.json
+npm run bug -- <文件> --apply    # 在「该步执行前」的局面上重放该步，比对结算日志并打印重放后盘面
+npm run bug -- <文件> --list     # 列包内全部操作步
+npm run bug -- <文件> --step=23  # 换焦点步
+npm run bug -- <文件> --skills=all
+```
+
+- 输出已含：对局与阵容、焦点步日志与前几步、步前盘面（待响应队列 / 无懈窗口 / 各座位手牌 / 装备 / 判定 / 标记）、
+  行动者与日志提及武将的技能文本、本包日志范围内的技能「提及 / 发动」计数。先读它，再决定改哪。
+- 玩家只需一句话说「应该先 X 后 Y」或「XX 应该发动」；局面细节从包里拿，不要让玩家复述。
+- 修复后把复现场景写成 `checks/` 断言：照 `checks/engine/_bug-report-check.ts` 的写法，用
+  `bundle.before.state` 做 JSON 往返 + `importSessionContext(state, bundle.before.context)`，再调与当时相同的入口。
+- 现场包只读；快照只留最近 80 步，第 1 步没有步前局面，对局结束后不能导出（口径见 `docs/design/test-bug-bundle.md`）。
+
+---
+
+## 技能规则审计（不开对局，自主盘查）
+
+```bash
+npm run audit:rules -- --from=2400 --count=200   # 快档自对弈，按技能文本硬条款对账（检测器 A）
+npm run audit:rules -- --seeds=2474 --verbose     # 单批复跑，逐条打印违例（带 seed/step/座位/技能 id）
+npm run audit:skills                              # 检测器 D：静态盘点条款/挂载/断言/自对弈零出现缺口
+npm run audit:skills -- --skill=张裕             # 单技能详情卡（文本、条款、实现片段、断言、覆盖）
+npm run audit:mutate -- --kind=order              # 检测器 C：列出同时机锚点与可对调 order 序对（静态）
+npm run audit:mutate -- --kind=order --run --pick=0   # 对调一对 order 跑关联检查片，判断是否被断言锁住
+npm run audit:mutate -- --kind=value              # 检测器 B：列出可生成的数值 / 次数变异（静态）
+npm run audit:mutate -- --kind=value --run --skill=<id> --limit=3   # 应用数值变异跑检查片
+```
+
+- 已落地检测器 A 的「限次 / 限定技」：`src/engine/rule-reconciler.ts` + `checks/engine/_rule-audit.ts`，
+  产物 `.batch/rule-audit-<时间戳>/summary.txt` 与 `violations.jsonl`，有违例退出码 1。
+- 检测器 D（逐将条款）：`checks/engine/_skill-audit.ts`，缺口分类 pending / unlisted / unmounted /
+  unchecked / zero；`zero` 读最近一份带 `--coverage` 的 rule-audit 产物（没有就先跑一次）。
+- 检测器 B / C（变异审计）：`scripts/audit/mutation-audit.mjs`；`--run` 会临时改写源码并在退出前还原，
+  **不要与其他会话同时改同一批源码**；`GAP` 表示变异后断言仍全绿（该数值 / 顺序没有被断言锁住）。
+- 计数来自 `noteSkillUsed` 真正发动钩子（`combat-stats.ts`，**不数日志行**）；作用域取实时状态
+  （`turnSerial` / `roundSerial` / `turnPhase` + `actionPhaseSerial`）。
+- **新增「视为未发动过 / 复原技能 / 重置」的代码时，在清掉已发动标记的同一位置调用
+  `noteSkillUsesReset(state, general, skillId | 技能名 | '*')`**，否则该技能会被误报成超发。
+- 覆盖面边界见 `docs/design/test-skill-audit.md`。
+
+---
+
 ## 修复纪律（每轮都适用）
 
 来源是历史返工统计：同类问题在两周内以不同武将、

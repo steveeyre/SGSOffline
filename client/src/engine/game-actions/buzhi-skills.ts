@@ -21,6 +21,7 @@ import { addLog, getHandLimit } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
@@ -97,32 +98,33 @@ export function maybeBuzhiHongde(state: GameState): void {
                     { action: 'hongde_discard', label: '令其弃置一张牌' },
                     { action: 'decline', label: '不发动' },
                 ],
-                hongdeCandidates: others,
+                buzhi_hongde_candidates: others,
             },
         })
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'buzhi_hongde', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'buzhi_hongde')
     state.pendingResponseQueue.shift()
     const action = String(data.action ?? 'decline')
     if (action !== 'hongde_draw' && action !== 'hongde_discard') return
-    const candidates = (ctx.hongdeCandidates as number[]) ?? []
+    const candidates = ctx.buzhi_hongde_candidates ?? []
     if (candidates.length === 0) return
     askChooseTarget(state, general, 'buzhi_hongde_target', '弘德',
-        action === 'hongde_draw' ? '令一名角色摸一张牌' : '令一名角色弃置一张牌', candidates, { hongdeAction: action })
+        action === 'hongde_draw' ? '令一名角色摸一张牌' : '令一名角色弃置一张牌', candidates,
+        { buzhi_hongde_action: action })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'buzhi_hongde_target', ((state, general, pending, data) => {
     const idx = data.targetIndex as number | undefined
-    const ctx = pending.context as Record<string, any>
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const ctx = skillPendingCtx(pending, 'buzhi_hongde')
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }
     state.pendingResponseQueue.shift()
-    if (String(ctx.hongdeAction ?? '') === 'hongde_discard') {
+    if ((ctx.buzhi_hongde_action ?? '') === 'hongde_discard') {
         // 「令其弃置一张牌」：弃哪张由该角色自己挑，引擎只负责把询问推给他
         if (!hasCardInArea(target)) {
             addLog(state, `【${getGeneralName(general)}】【弘德】令【${getGeneralName(target)}】弃置一张牌，但其没有牌可弃`)
@@ -182,16 +184,16 @@ const runDingpan: SkillHandler = (state, general, data) => {
     addLog(state, `【${getGeneralName(general)}】发动【定叛】（本阶段第${general.dingpanCount}次，上限${limit}）`)
     askChooseTarget(state, general, 'buzhi_dingpan_target', '定叛',
         '令一名装备区有牌的角色摸一张牌，然后其选择一项：1.你弃置其两张牌；2.收回装备区所有牌，然后你对其造成1点伤害',
-        candidates, { dingpanOwner: index })
+        candidates, { buzhi_dingpan_ownerIndex: index })
     return
 }
 
 registerSkillHandler('buzhi_dingpan', runDingpan)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'buzhi_dingpan_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'buzhi_dingpan')
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
     if (!target?.alive || !hasAnyEquip(target)) return { error: '目标装备区没有牌' }
@@ -210,14 +212,14 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'buzhi_dingpan_target', 
                 { action: 'dingpan_discard', label: '令其弃置你两张牌' },
                 { action: 'dingpan_recall', label: '收回装备区所有牌并受到1点伤害' },
             ],
-            dingpanOwner: ctx.dingpanOwner,
+            buzhi_dingpan_ownerIndex: ctx.buzhi_dingpan_ownerIndex,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'buzhi_dingpan_choice', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const owner = state.generals[ctx.dingpanOwner as number]
+    const ctx = skillPendingCtx(pending, 'buzhi_dingpan')
+    const owner = state.generals[ctx.buzhi_dingpan_ownerIndex ?? -1]
     state.pendingResponseQueue.shift()
     if (data.action === 'dingpan_recall') {
         const recalled: Card[] = []
@@ -252,15 +254,15 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'buzhi_dingpan_choice
                 allowEquip: true,
                 exactCount: true,
                 mandatory: true,
-                dingpanTargetIndex: indexOfGeneral(state, general),
+                buzhi_dingpan_targetIndex: indexOfGeneral(state, general),
             },
         })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'buzhi_dingpan_discard', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const target = state.generals[ctx.dingpanTargetIndex as number]
-    const count = Math.max(1, Number(ctx.count ?? 1))
+    const ctx = skillPendingCtx(pending, 'buzhi_dingpan')
+    const target = state.generals[ctx.buzhi_dingpan_targetIndex ?? -1]
+    const count = Math.max(1, ctx.count ?? 1)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (!target?.alive) {
         state.pendingResponseQueue.shift()

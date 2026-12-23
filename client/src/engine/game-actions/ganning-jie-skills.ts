@@ -51,6 +51,7 @@ registerSkillHandler(GANNING_JIE_QIXI, ((state, general, data) => {
     if (targets.length !== 1) return { error: '请选择一名角色' }
     const target = targets[0]
     if (!target.alive) return { error: '目标无效' }
+    if (target === general) return { error: '不能拆自己区域内的牌' }
     const areaCards = target.hand.length + (target.judgeZone?.length ?? 0)
         + Object.values(target.equip ?? {}).filter(Boolean).length
     if (areaCards === 0) return { error: '该角色区域内没有牌' }

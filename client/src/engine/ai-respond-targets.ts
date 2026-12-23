@@ -44,7 +44,7 @@ import { isBlackCard, isSlashCard } from './card-utils'
 import { damageBackfire, lossBenefit } from './ai-synergy'
 import { experimentOn, noteExperiment } from './ai-variant'
 import { rememberDeckTop } from './ai-memory'
-import { pickYijiReceiver } from './general-playbook'
+import { kongchengGiftBlocked, pickYijiReceiver } from './general-playbook'
 import { stealableEquipSlots } from './general-playbook'
 import { EquipSlot } from 'sgsoffline-shared'
 import type { PendingContext } from './pending-context'
@@ -346,7 +346,7 @@ export function respondChooseTarget(
     if (skillId === 'liubian_xiaming_target') {
         const xmPool = candidates
             .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => !!g?.alive && !isEnemy(state, g!, playerId))
+            .filter(({ i, g }) => !!g?.alive && !isEnemy(state, g!, playerId) && !kongchengGiftBlocked(state, i))
             .sort((a, b) => (a.g!.hand.length - b.g!.hand.length) || (a.i - b.i))
         if (xmPool[0]) payload.targetIndices = [xmPool[0].i]
         else payload.action = 'decline'
@@ -365,7 +365,7 @@ export function respondChooseTarget(
     // 维律（向宠）：装备+回血是给队友的补给，先挑受伤的队友，其次任意队友；绝不送给敌人。
 if (skillId === 'xiangchong_weilv_target') {
     const wlPool = candidates.map((i) => ({ i, g: state.generals[i] }))
-        .filter(({ g }) => !!g?.alive && !isEnemy(state, g!, playerId))
+        .filter(({ i, g }) => !!g?.alive && !isEnemy(state, g!, playerId) && !kongchengGiftBlocked(state, i))
     const wlPick = wlPool.sort((a, b) => (a.g!.maxHp - a.g!.hp) - (b.g!.maxHp - b.g!.hp) || a.i - b.i).pop()
     if (wlPick) payload.targetIndex = wlPick.i
     else payload.action = 'decline'
@@ -386,8 +386,8 @@ if (skillId === 'malun_bianmei_target') {
         const skSelf = state.generals[targetIndex]
         const skPool = candidates.map((i) => ({ i, g: state.generals[i] })).filter(({ g }) => !!g?.alive)
         const skFoe = skPool.filter(({ g }) => isEnemy(state, g, playerId))
-        // 神君转出来的若是【杀】（`shenjunTrick` 为空串），同样受攻击范围约束，否则会被判「距离太远」
-        const skNeedRange = skillId === 'xunshu_zu_shenjun_target' && !(ctx as Record<string, unknown>).shenjunTrick
+        // 神君转出来的若是【杀】（`xunshu_zu_shenjun_trick` 为空串），同样受攻击范围约束，否则会被判「距离太远」
+        const skNeedRange = skillId === 'xunshu_zu_shenjun_target' && !ctx.xunshu_zu_shenjun_trick
         const skLegal = (pool: typeof skPool) => (skNeedRange
             ? pool.filter(({ g }) => !!skSelf && getAttackRange(skSelf, g, state.generals).inRange)
             : pool)
@@ -842,7 +842,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
     if (skillId === 'bulianshi_zhuiyi') {
         const zyMates = candidates
             .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive && !isEnemy(state, g, playerId))
+            .filter(({ i, g }) => g?.alive && !isEnemy(state, g, playerId) && !kongchengGiftBlocked(state, i))
             .sort((a, b) => (a.g.hp - a.g.maxHp) - (b.g.hp - b.g.maxHp)
                 || a.g.hand.length - b.g.hand.length || a.i - b.i)
         if (zyMates.length > 0) payload.targetIndex = zyMates[0].i
@@ -854,7 +854,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
     if (skillId === 'caorui_huituo') {
         const htMates = candidates
             .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive && !isEnemy(state, g, playerId))
+            .filter(({ i, g }) => g?.alive && !isEnemy(state, g, playerId) && !kongchengGiftBlocked(state, i))
             .sort((a, b) => (a.g.hp - a.g.maxHp) - (b.g.hp - b.g.maxHp) || a.i - b.i)
         if (htMates.length > 0) payload.targetIndex = htMates[0].i
         else payload.action = 'decline'
@@ -865,7 +865,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
     if (skillId === 'sunqian_qianya') {
         const qyMates = candidates
             .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive && !isEnemy(state, g, playerId))
+            .filter(({ i, g }) => g?.alive && !isEnemy(state, g, playerId) && !kongchengGiftBlocked(state, i))
             .sort((a, b) => a.g.hand.length - b.g.hand.length || a.g.hp - b.g.hp || a.i - b.i)
         if (qyMates.length > 0) payload.targetIndex = qyMates[0].i
         else payload.action = 'decline'
@@ -1327,11 +1327,13 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
     }
     // 素俭（邓芝）：逐张交给手牌最少的队友
     if (skillId === 'dengzhi_sujian_give') {
-        const allies = candidates
+        const eligible = candidates
             .map(i => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive && !isEnemy(state, g, playerId))
+            .filter(({ i, g }) => g?.alive && !kongchengGiftBlocked(state, i))
+        const allies = eligible
+            .filter(({ g }) => !isEnemy(state, g, playerId))
             .sort((a, b) => a.g.hand.length - b.g.hand.length)
-        const sjPick = allies[0]?.i ?? candidates[0]
+        const sjPick = allies[0]?.i ?? eligible[0]?.i
         if (sjPick !== undefined) payload.targetIndex = sjPick
         else payload.action = 'decline'
         return
@@ -1501,14 +1503,15 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         const jbPool = candidates
             .map((idx) => ({ idx, g: state.generals[idx] }))
             .filter(({ g }) => g?.alive)
-        const jbMates = jbPool.filter(({ g }) => !isEnemy(state, g, playerId))
-        const jbTarget = (jbMates.length > 0 ? jbMates : jbPool)[0]
+        const jbMates = jbPool.filter(({ idx, g }) => !isEnemy(state, g, playerId) && !kongchengGiftBlocked(state, idx))
+        const jbEligible = jbPool.filter(({ idx }) => !kongchengGiftBlocked(state, idx))
+        const jbTarget = (jbMates.length > 0 ? jbMates : jbEligible)[0]
         if (jbTarget) payload.targetIndex = jbTarget.idx
         return
     }
     if (skillId === 'kanze_kuanshi') {
         const friend = candidates
-            .filter(idx => { const g = state.generals[idx]; return g?.alive && !isEnemy(state, g, playerId) })
+            .filter(idx => { const g = state.generals[idx]; return g?.alive && !isEnemy(state, g, playerId) && !kongchengGiftBlocked(state, idx) })
             .sort((a, b) => state.generals[a].hp - state.generals[b].hp)[0]
         if (friend !== undefined) payload.targetIndex = friend
         return
@@ -1537,9 +1540,12 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
     }
     if (skillId === 'lusu_haoshi') {
         // 好施：候选都是手牌最少者，优先交给队友
-        const ally = candidates
-            .filter(idx => state.generals[idx] && !isEnemy(state, state.generals[idx], playerId))[0]
-        const pickIdx = ally ?? candidates[0]
+        const eligible = candidates.filter(idx => {
+            const g = state.generals[idx]
+            return g?.alive && !kongchengGiftBlocked(state, idx)
+        })
+        const ally = eligible.filter(idx => !isEnemy(state, state.generals[idx], playerId))[0]
+        const pickIdx = ally ?? eligible[0]
         if (pickIdx !== undefined) payload.targetIndex = pickIdx
         return
     }
@@ -1619,6 +1625,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
     if (skillId === 'liushan_jie_fangquan') {
         // 放权：把额外回合交给最适合爆发/最缺牌的队友
         const friend = candidates
+            .filter((idx) => !kongchengGiftBlocked(state, idx))
             .map((idx) => state.generals[idx])
             .filter((g) => g?.alive && !isEnemy(state, g, playerId))
             .sort((a, b) => (b.hand.length - b.hp) - (a.hand.length - a.hp))[0]
@@ -1777,7 +1784,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         // 馈珠：给队友补牌，挑手牌最多的队友（摸牌量最大）
         const ally = candidates
             .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive && !isEnemy(state, g, playerId))
+            .filter(({ i, g }) => g?.alive && !isEnemy(state, g, playerId) && !kongchengGiftBlocked(state, i))
             .sort((a, b) => b.g.hand.length - a.g.hand.length)[0]
         if (ally) payload.targetIndex = ally.i
         else payload.action = 'decline'
@@ -1798,11 +1805,13 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         return
     }
     if (skillId === 'zhangxiu_congjian') {
-        const ally = candidates
+        const eligible = candidates
             .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive && !isEnemy(state, g, playerId))
+            .filter(({ i, g }) => g?.alive && !kongchengGiftBlocked(state, i))
+        const ally = eligible
+            .filter(({ g }) => !isEnemy(state, g, playerId))
             .sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
-        const pick = ally ?? candidates.map((i) => ({ i }))[0]
+        const pick = ally ?? eligible[0]
         if (pick) payload.targetIndex = pick.i
         else payload.action = 'decline'
         return
@@ -1918,7 +1927,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         // 巧变：装备牌给自己或队友
         const dest = candidates
             .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive && !isEnemy(state, g, playerId))
+            .filter(({ i, g }) => g?.alive && !isEnemy(state, g, playerId) && !kongchengGiftBlocked(state, i))
             .sort((a, b) => Number(b.i === targetIndex) - Number(a.i === targetIndex))[0]
         if (dest) payload.targetIndex = dest.i
         else payload.action = 'decline'
@@ -1941,9 +1950,9 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
             .filter(({ g }) => g?.alive)
         if (ctx.lvfan_diaodu_stage === 'recipient') {
             const dest = pool
-                .filter(({ g }) => !isEnemy(state, g, playerId))
+                .filter(({ i, g }) => !isEnemy(state, g, playerId) && !kongchengGiftBlocked(state, i))
                 .sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
-            const pickDest = dest ?? pool[0]
+            const pickDest = dest ?? pool.filter(({ i }) => !kongchengGiftBlocked(state, i))[0]
             if (pickDest) payload.targetIndex = pickDest.i
             else payload.action = 'decline'
         } else {
@@ -1959,7 +1968,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
     if (skillId === 'sunshao_bizheng') {
         const dest = candidates
             .map((i) => ({ i, g: state.generals[i] }))
-            .filter(({ g }) => g?.alive)
+            .filter(({ i, g }) => g?.alive && !kongchengGiftBlocked(state, i))
             .sort((a, b) => Number(isEnemy(state, a.g, playerId)) - Number(isEnemy(state, b.g, playerId))
                 || a.g.hand.length - b.g.hand.length)[0]
         if (dest) payload.targetIndex = dest.i
@@ -2501,7 +2510,7 @@ if (skillId === 'zhangliao_jie_tuxi_target') {
         return
     }
     if (skillId === 'zhangjiao_shan_jinglei_group') {
-        const targetIdx = (ctx.jinglei_targetIndex as number) ?? -1
+        const targetIdx = ctx.zhangjiao_shan_jinglei_targetIndex ?? -1
         const targetHand = state.generals[targetIdx]?.hand.length ?? 0
         let budget = targetHand
         const picked: number[] = []
@@ -2662,7 +2671,7 @@ if (skillId_pick === 'guanyu_jie_yijue_show') {
 }
 // 饮战（势魏延）：候选牌在**对方**区域里，不在自己身上，必须排在通用池之前处理
 if (skillId_pick === 'weiyan_shi_yinzhan_discard') {
-    const yzTarget = state.generals[Number((ctx as any).yinzhanTargetIndex ?? -1)]
+    const yzTarget = state.generals[Number((ctx as any).weiyan_shi_yinzhan_targetIndex ?? -1)]
     if (yzTarget) {
         const yzCards = [...yzTarget.hand, ...Object.values(yzTarget.equip ?? {}).filter((c): c is Card => !!c)]
         // 优先拆装备（武器/防具最贵），其次挑手牌里最便宜的
@@ -2852,10 +2861,9 @@ if (skillId_pick === 'taishici_sp_zhenfeng_discard') {
     if (zfdPick) payload.cardIds = [zfdPick.id]
     return
 }if (skillId_pick === 'zhouyu_mou_zuifeng_pick') {
-    const zfCtx = ctx as unknown as Record<string, unknown>
-    const zfTarget = state.generals[(zfCtx.zuifengTargetIndex as number) ?? -1]
+    const zfTarget = state.generals[ctx.zhouyu_mou_zuifeng_targetIndex ?? -1]
     const zfHand = zfTarget?.hand ?? []
-    const zfSuit = zfCtx.zuifengSuit as unknown as (typeof zfHand)[number]['suit']
+    const zfSuit = ctx.zhouyu_mou_zuifeng_suit
     const zfSameSuit = zfHand.filter((c) => c.suit === zfSuit)
     const zfPick = (zfSameSuit.length > 0 ? zfSameSuit : zfHand)[0]
     if (zfPick) payload.cardIds = [zfPick.id]
@@ -2889,7 +2897,7 @@ if (skillId_pick === 'zhangliao_mou_dengfeng_pick') {
 // 不特判就会发出空负载被引擎以「请选择一张牌」驳回，放弃也被驳回（探针里成对出现的拒绝即此）。
 // 移牌的目的地通常是自己，所以拿来源最值钱的那件。
 if (skillId_pick === 'lukang_shan_zhuwei_card') {
-    const zwCardSrc = state.generals[(ctx.zhuwei_src as number) ?? -1]
+    const zwCardSrc = state.generals[ctx.lukang_shan_zhuwei_src ?? -1]
     const zwCardPool = (zwCardSrc ? Object.values(zwCardSrc.equip).filter((c): c is Card => !!c) : [])
         .filter((c) => candidates.includes(c.id))
         .sort((a, b) => equipCardValue(b) - equipCardValue(a))
@@ -3557,14 +3565,14 @@ if (skillId_pick === 'huangfusong_fenyue_pick') {
 //   self＝我们交出去的那张：能响应这张伤害牌的最便宜牌优先（交换牌里出现响应牌就摸两张），否则给最便宜的；
 //   foe＝从目标手里拿的那张：拿他最有价值的。
 if (skillId_pick === 'menghuo_mou_jixu_swap') {
-    const jxStage = String((ctx as any).jixuSwapStage ?? 'self')
+    const jxStage = String(ctx.menghuo_mou_jixu_swapStage ?? 'self')
     if (jxStage === 'foe') {
         const jxBest = [...pool].sort((a, b) => keepValue(b) - keepValue(a))[0]
         if (jxBest) payload.cardIds = [jxBest.id]
         else payload.action = 'decline'
         return
     }
-    const jxName = String((ctx as any).jixuDamageName ?? '')
+    const jxName = String(ctx.menghuo_mou_jixu_damageName ?? '')
     const jxSlashNames = [BasicCardName.ATTACK, BasicCardName.FIRE_SLASH, BasicCardName.THUNDER_SLASH,
         BasicCardName.ICE_SLASH, BasicCardName.ASSASSINATE].map(String)
     const jxResponder = (c: Card): boolean => {

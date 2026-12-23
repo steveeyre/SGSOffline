@@ -42,6 +42,11 @@
    "note": ""
   },
   {
+   "id": "zhugeke_aocai",
+   "file": "game-actions\\dodge-response.ts",
+   "note": "第 8 类：ResponseType.SKILL_GUANXING_ARRANGE + mode='aocai' 的通用分支（respond-simple.ts / aocai-panel）"
+  },
+  {
    "id": "zhugeliang_sp_bingqu_declare",
    "file": "game-actions\\zhugeliang-sp-skills.ts",
    "note": ""

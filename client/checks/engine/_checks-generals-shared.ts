@@ -461,7 +461,7 @@ console.log('[狷狭：结束阶段给出确认与合法目标]')
     maybeXiaanEnd(s, yy)
     const pend = findPending(s, XIAAN)
     check('狷狭：结束阶段询问发动', !!pend, queue(s))
-    const cands = ((pendingCtx(pend!) as any).xiaanCands as number[] | undefined) ?? []
+    const cands = ((pendingCtx(pend!) as any).yangyi_xiaan_cands as number[] | undefined) ?? []
     check('狷狭：候选不含自己', cands.length > 0 && !cands.includes(3), JSON.stringify(cands))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'xiaan' } as any)
     const targetPend = findPending(s, `${XIAAN}_target`)

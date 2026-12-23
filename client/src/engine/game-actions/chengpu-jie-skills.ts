@@ -13,7 +13,7 @@
 import { ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerCardLostHook } from './card-loss-hooks'
 import { hasSkill } from './base'
@@ -44,7 +44,7 @@ registerCardLostHook((state, _owner, cards) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, YINJIAN, ((state, general, pending, data) => {
-    const count = Number(pendingCtx(pending).chengpu_jie_yinjian_count ?? 0)
+    const count = Number(skillPendingCtx(pending, YINJIAN).chengpu_jie_yinjian_count ?? 0)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'accept') return
     if (!general.alive || !hasSkill(general, YINJIAN)) return

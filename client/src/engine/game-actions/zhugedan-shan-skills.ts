@@ -15,7 +15,7 @@ import {
 import { addLog, getAttackRange } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerDeathAskHook } from './dying-hooks'
 import {
@@ -81,8 +81,8 @@ export function maybeZuozhanSetup(state: GameState): boolean {
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZUOZHAN}_first`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZUOZHAN)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()
@@ -97,8 +97,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZUOZHAN}_first`, ((st
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZUOZHAN}_second`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZUOZHAN)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()
@@ -141,8 +141,8 @@ registerDeathAskHook(26, (state, dead) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZUOZHAN}_partner`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZUOZHAN)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()

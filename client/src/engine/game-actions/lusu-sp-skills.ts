@@ -25,7 +25,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { swapAreas } from './mengmo-swap'
@@ -93,7 +93,7 @@ export function maybeZhenji(state: GameState, general: GeneralInstance, skipActi
                 { action: 'decline', label: '不发动' },
             ],
             skipAction,
-            zhenjiStage: 'ask',
+            lusu_sp_zhenji_stage: 'ask',
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【赈济】`)
@@ -101,9 +101,9 @@ export function maybeZhenji(state: GameState, general: GeneralInstance, skipActi
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHENJI, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const skipAction = !!ctx.skipAction
-    const stage = (ctx.zhenjiStage as string | undefined) ?? 'ask'
+    const ctx = skillPendingCtx(pending, ZHENJI)
+    const skipAction = !!pendingCtx(pending).skipAction
+    const stage = ctx.lusu_sp_zhenji_stage ?? 'ask'
     state.pendingResponseQueue.shift()
 
     if (stage === 'gain') {
@@ -141,7 +141,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHENJI, ((state, gene
                 { action: 'decline', label: '不获得' },
             ],
             skipAction,
-            zhenjiStage: 'gain',
+            lusu_sp_zhenji_stage: 'gain',
         },
     })
 }) as ResponseHandler)
@@ -173,7 +173,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${MENGMO}_target`, ((st
     if (excess > 0) {
         deps.askPickCard(state, general, `${MENGMO}_discard`, '盟谟',
             `弃置 ${excess} 张手牌，与【${getGeneralName(target)}】手牌等量`,
-            { count: excess, mode: 'discard', extra: { mengmoTargetIndex: targetIdx } })
+            { count: excess, mode: 'discard', extra: { lusu_sp_mengmo_targetIndex: targetIdx } })
         return
     }
     swapAreas(state, general, target)
@@ -186,8 +186,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${MENGMO}_discard`, ((state
         const i = general.hand.findIndex(c => c.id === id)
         if (i >= 0) state.discard.push(general.hand.splice(i, 1)[0])
     }
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const targetIdx = ctx.mengmoTargetIndex as number | undefined
+    const ctx = skillPendingCtx(pending, MENGMO)
+    const targetIdx = ctx.lusu_sp_mengmo_targetIndex
     if (targetIdx !== undefined) {
         const target = state.generals[targetIdx]
         if (target?.alive) swapAreas(state, general, target)

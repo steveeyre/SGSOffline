@@ -133,7 +133,7 @@ export function handleSkillActivateConfirm(
     const name = getGeneralName(targetGeneral);
     // 统一钩子：确认型技能走到这里就是发动了（放弃在前面已返回）。
     // 只用能解析成真实技能定义的 id，合成 id（_draw/_apply/_choice 等二次确认）不重复计数。
-    noteSkillUsed(state, targetGeneral, confirmSkillName(ctx));
+    noteSkillUsed(state, targetGeneral, confirmSkillName(ctx), 'confirm');
     maybeShengzhiAfterSkill(state, targetGeneral, ctx.skillId as string | undefined);
     switch (ctx.skillId) {
         // 激昂②（界孙策）：失去1点体力，获得因弃置进弃牌堆的红色【杀】/【决斗】

@@ -1,7 +1,7 @@
 import { Faction, GameState } from 'sgsoffline-shared'
 import type { GeneralPoolVersion } from './generals'
 import { createLocalMatch } from './local-match'
-import { runSelfPlayLoop, type SelfPlayDecision, type SelfPlayLoopResult } from './selfplay-loop'
+import { runSelfPlayLoop, type SelfPlayDecision, type SelfPlayLoopResult, type SelfPlayStepInfo } from './selfplay-loop'
 
 export type SelfPlayResult = SelfPlayLoopResult
 export type SelfPlayTrace = SelfPlayDecision
@@ -14,6 +14,8 @@ export interface SelfPlayGameOptions {
     onSnapshot?: (state: GameState) => void
     /** 响应/无懈决策前的局面快照（只给离线审计探针用） */
     onBeforeRespond?: (state: GameState) => void
+    /** 每步推进后回调（只读观测，规则对账器等审计脚本用）；不传时零开销 */
+    onStep?: (state: GameState, info: SelfPlayStepInfo) => void
     /** 额外记录每步动作的 6 维特征（训练动作条件价值模型用；会给每步多拍两张快照） */
     withActionPrior?: boolean
 }
@@ -66,6 +68,7 @@ export function runSelfPlayGame(
             onBeforeRespond: options.onBeforeRespond,
         },
         onDecision: options.onDecision,
+        onStep: options.onStep,
         onStuck: (stuck, steps) => dump(stuck, steps, seed),
     })
 }

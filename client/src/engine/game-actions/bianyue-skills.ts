@@ -14,7 +14,7 @@ import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral, recoverHp } from './base'
 
@@ -94,8 +94,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'bianyue_wuxie', ((state
         addLog(state, `【${getGeneralName(general)}】放弃发动【无胁】`)
         return
     }
-    const ctx = pendingCtx(pending)
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, 'bianyue_wuxie')
+    const allowed = ctx.candidateIndices ?? []
     const pickIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (pickIdx === undefined || !allowed.includes(pickIdx)) return
     const other = state.generals[pickIdx]

@@ -11,11 +11,11 @@ import {
     triggerXianfuChooseAll,
     triggerZhugeliangSpGameStart,
 } from '../../engine/game-actions/setup'
-import { initDongzhaoMiaolue } from '../../engine/game-actions/dongzhao-skills'
-import { initCangzhuoRecords } from '../../engine/game-actions/wangyun-zu-skills'
-import { initXujingShangyu } from '../../engine/game-actions/xujing-sp-skills'
-import { initChengfanMarks } from '../../engine/game-actions/sunquan-zhi-skills'
-import { initQianlong } from '../../engine/game-actions/caomao-sp-skills'
+import { initDongzhaoMiaolueState } from '../../engine/game-actions/dongzhao-skills'
+import { initCangzhuoRecordsState } from '../../engine/game-actions/wangyun-zu-skills'
+import { initXujingShangyuState } from '../../engine/game-actions/xujing-sp-skills'
+import { initChengfanMarksState } from '../../engine/game-actions/sunquan-zhi-skills'
+import { initQianlongState } from '../../engine/game-actions/caomao-sp-skills'
 import { getGeneralById } from '../../engine/generals'
 import { runTurnStart } from '../../engine/turn-start-phase'
 
@@ -62,13 +62,13 @@ export function runFourStartOfGame(state: GameState): void {
     triggerXianfuChooseAll(state)
     triggerZhugeliangSpGameStart(state)
     triggerKingdomChoose(state)
-    initCangzhuoRecords(state)
+    initCangzhuoRecordsState(state)
     for (const general of state.generals) refillYingmenVisitors(state, general)
-    initXujingShangyu(state)
-    initChengfanMarks(state)
-    initQianlong(state)
+    initXujingShangyuState(state)
+    initChengfanMarksState(state)
+    initQianlongState(state)
     triggerHongyanChoose(state)
-    initDongzhaoMiaolue(state)
+    initDongzhaoMiaolueState(state)
 
     if (state.pendingResponseQueue.length === 0) runTurnStart(state)
     else state.turnStartResume = true

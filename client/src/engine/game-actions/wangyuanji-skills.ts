@@ -15,7 +15,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
-    cardKeepValue, detachCardFromHandOrEquip, expEquipCount, hasSkill, indexOfGeneral, recoverHp,
+    cardKeepValue, detachCardFromHandOrEquip, equipCountOf, hasSkill, indexOfGeneral, recoverHp,
 } from './base'
 import { randomInt } from '../rng'
 import { dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
@@ -311,7 +311,7 @@ export function resolveWangyuanjiShiyuAtTurnEnd(state: GameState): boolean {
 type ShuaijianArea = 'hand' | 'equip'
 
 const areaCount = (g: GeneralInstance, area: ShuaijianArea): number =>
-    area === 'hand' ? g.hand.length : expEquipCount(g)
+    area === 'hand' ? g.hand.length : equipCountOf(g)
 
 /** 该区域内牌数为全场最多的角色（并列都算），下标数组 */
 export function shuaijianCandidates(state: GameState, area: ShuaijianArea): number[] {

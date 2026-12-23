@@ -73,7 +73,7 @@ export type ShefuResumeContext =
  * - eight_trigrams: 八卦阵
  * - leiji: 雷击（张角）——判定牌归属被指定的角色
  */
-export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'thunder' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi' | 'lixun' | 'hongyi' | 'dingpin_sp' | 'tiandu_mou' | 'baonue'
+export type SkillJudgeType = 'ganglie' | 'ganglie_jing' | 'tieqi' | 'tieqi_jie' | 'luoshen' | 'eight_trigrams' | 'leiji' | 'leiji_jie' | 'thunder' | 'huituo' | 'chouce' | 'beige' | 'weifu' | 'keshou' | 'zundi' | 'lixun' | 'hongyi' | 'dingpin_sp' | 'tiandu_mou' | 'baonue' | 'zhangliang_jijun'
 
 export type PendingContext = {
     allowEquip?: boolean
@@ -86,6 +86,9 @@ export type PendingContext = {
     bulianshi_anxu_receiverIndex?: number
     anyEquip?: boolean
     zhugeke_aocai_tried?: boolean
+    /** 傲才：观看牌堆顶后可用的【闪】id 列表 / 面板来源（杀响应或群体锦囊） */
+    zhugeke_aocai_usableIds?: string[]
+    zhugeke_aocai_source?: 'dodge' | 'aoe'
     areaOwnerIndex?: number
     attackCard?: Card
     attackCardId?: string
@@ -592,6 +595,8 @@ export type PendingContext = {
     caomao_qianlong_jueMax?: number
     /** 岸然（族王沈）：这次询问来自「出牌阶段开始」还是「受到伤害后」 */
     wangchen_zu_anran_kind?: string
+    /** 告变（族王沈）：本回合进入弃牌堆待使用的【杀】牌 id */
+    wangchen_zu_gaobian_slashId?: string
     /** 潜流（SP伏皇后）：观看的牌与发动者下标 */
     fuhuanghou_sp_qianliu_gain_cards?: Card[]
     madai_qianxi_candidates?: number[]
@@ -760,16 +765,16 @@ export type PendingContext = {
     sunqian_shuomeng_skipAction?: boolean
     sunqian_shuomeng_skipDraw?: boolean
     /** 偏宠（闪郭照）：本次询问来自哪个阶段结束的检查点，结算完按此续接 */
-    pianchong_resume?: string
-    pianchong_skipAction?: boolean
-    pianchong_skipDraw?: boolean
+    guozhao_shan_pianchong_resume?: string
+    guozhao_shan_pianchong_skipAction?: boolean
+    guozhao_shan_pianchong_skipDraw?: boolean
     /** 尊位（闪郭照）：已选中的其他角色下标 */
-    zunwei_target?: number
+    guozhao_shan_zunwei_target?: number
     /** 称贤（闪甄姬）：选中的手牌 id / 当作的锦囊名与花色点数 */
-    cx_card?: string
-    cx_name?: string
-    cx_suit?: string
-    cx_value?: number
+    zhenji_shan_chengxian_cardId?: string
+    zhenji_shan_chengxian_name?: TrickCardName
+    zhenji_shan_chengxian_suit?: CardSuit
+    zhenji_shan_chengxian_value?: number
     /** 辟奇（闪邓艾）：顺手牵羊的原目标，以及以此法打出【闪】的角色 */
     dengai_shan_piqi_target?: number
     dengai_shan_piqi_extra?: number[]
@@ -845,6 +850,12 @@ export type PendingContext = {
     machao_jie_tieqi_keep_suit?: CardSuit
     lujing_zu_tanfeng_missOwner?: number
     zhangfei_tishen_recoverCount?: number
+    /** 暴喝（SP张飞）：出牌阶段结束者下标、可攻击目标与续接出牌阶段结束的角色下标 */
+    zhangfei_sp_baohe_actor?: number
+    zhangfei_sp_baohe_targets?: number[]
+    zhangfei_sp_baohe_resumeActor?: number
+    /** 闺忌（星孙尚香）：再次交换时出牌阶段结束者下标 */
+    sunshangxiang_xing_guiji_actor?: number
     toIndex?: number
     toJudgeCardIds?: string[]
     trickCardName?: CardName
@@ -993,6 +1004,11 @@ export type PendingContext = {
     stab_discard_attackerIndex?: number
     /** 亢锐（SP张翼）：本回合首次受伤的角色下标 */
     zhangyi_sp_kangrui_targetIndex?: number
+    /** 暮锐（张翼）：本次询问的时机（1 每轮开始 / 2 死亡回合结束 / 3 回合开始）与待使用牌 */
+    zhangyi_murui_slot?: number
+    zhangyi_murui_cardId?: string
+    /** 鏖刃（张翼）：待收回的实体基本牌 id */
+    zhangyi_aoren_cardId?: string
     /** 突围（闪张辽）：获得牌的角色下标 / 回合结束时其归还一张牌 */
     /** 整兵（闪张辽）：本次重铸的牌 id */
     /** 突袭（界张辽）：弃牌后是否跳过出牌阶段 */
@@ -1184,12 +1200,13 @@ export type PendingContext = {
     yanfuren_baocheng_targetIndex?: number
     yanfuren_baocheng_casterIndex?: number
     /** 保城（严夫人）：【兵临城下】当前亮出的牌 */
-    yanfuren_baocheng_cards?: unknown[]
+    yanfuren_baocheng_cards?: Card[]
     /** 火厄（糜芳）：发动者下标 / 目标序列 / 当前进度 / 展示区 / 点数之和 */
     mifang_huoe_ownerIndex?: number
     mifang_huoe_targets?: number[]
+    mifang_huoe_targetIndex?: number
     mifang_huoe_cursor?: number
-    mifang_huoe_pool?: unknown[]
+    mifang_huoe_pool?: Card[]
     mifang_huoe_pips?: number
     /** 定安（族荀彧）：本次使用的牌的目标下标 / 本回合已摸过牌的角色下标 */
     xunyu_zu_dingan_drewIndices?: number[]
@@ -1230,11 +1247,11 @@ export type PendingContext = {
     jianggan_sp_duibian_opts?: unknown
 
     /** 积善（闪刘备）：被救者下标 / 伤害来源下标 / 伤害值 / 伤害牌 id / 恢复结算参数 */
-    jishan_targetIndex?: number
-    jishan_attackerIndex?: number
-    jishan_amount?: number
-    jishan_cardId?: string
-    jishan_opts?: unknown
+    liubei_shan_jishan_targetIndex?: number
+    liubei_shan_jishan_attackerIndex?: number
+    liubei_shan_jishan_amount?: number
+    liubei_shan_jishan_cardId?: string
+    liubei_shan_jishan_opts?: unknown
 
     /** 怀橘（陆绩）：受伤者下标（=“橘”的持有者）/ 伤害来源下标 / 伤害值 / 伤害牌 id / 放弃后继续结算的参数 */
     luji_huaiyu_targetIndex?: number
@@ -1244,12 +1261,11 @@ export type PendingContext = {
     luji_huaiyu_resumeOpts?: unknown
 
     // ── 相濡 / 惊雷（闪张角） ──
-    xiangru_targetIndex?: number
-    xiangru_payerIndex?: number
-    xiangru_attackerIndex?: number
-    xiangru_amount?: number
-    xiangru_self?: boolean
-    xiangru_opts?: unknown
+    zhangjiao_shan_xiangru_targetIndex?: number
+    zhangjiao_shan_xiangru_payerIndex?: number
+    zhangjiao_shan_xiangru_attackerIndex?: number
+    zhangjiao_shan_xiangru_amount?: number
+    zhangjiao_shan_xiangru_opts?: unknown
     zhangjiao_shan_xiangru_giftReceiverIndex?: number
     zhangjiao_shan_xiangru_giftContributors?: number[]
     zhangjiao_shan_xiangru_giftPos?: number
@@ -1262,20 +1278,70 @@ export type PendingContext = {
     menghuo_jie_huoshou_sourceIndex?: number
     menghuo_jie_huoshou_targetIndex?: number
     menghuo_jie_huoshou_cardId?: string
+    // ── 卫兹 / 界孟获（窄读取补齐）──
+    weizi_yuanzi_targetIndex?: number
+    weizi_liejie_attackerIndex?: number
+    weizi_liejie_red?: number
+    menghuo_jie_zaiqi_count?: number
+    // ── 乐綝 / 张虎（窄读取补齐）──
+    lechen_porui_candidates?: number[]
+    lechen_porui_give_target?: number
+    lechen_porui_give_count?: number
+    zhanghu_cuijian_give_target?: number
+    zhanghu_cuijian_give_count?: number
+    lechen_empower_extra_cardId?: string
+    lechen_empower_extra_casterIndex?: number
+    lechen_empower_extra_baseTargets?: number[]
+    lechen_empower_extra_extra?: Record<string, unknown>
+    lechen_empower_extra_targetIndex?: number
+    // ── 族荀淑 / 族荀灌（窄读取补齐）──
+    xunshu_zu_shenjun_ids?: string[]
+    xunshu_zu_shenjun_name?: string
+    xunshu_zu_shenjun_names?: string[]
+    xunshu_zu_shenjun_trick?: string
+    xunshu_zu_shenjun_suit?: CardSuit
+    xunshu_zu_shenjun_value?: number
+    xunguan_zu_dunji_cardId?: string
+    xunguan_zu_dunji_ownerIdx?: number
+    // ── 步骘（窄读取补齐）──
+    buzhi_hongde_candidates?: number[]
+    buzhi_hongde_action?: string
+    buzhi_dingpan_ownerIndex?: number
+    buzhi_dingpan_targetIndex?: number
+    // ── 昌豨 / 刘兰芝（窄读取补齐）──
+    changxi_fance_action?: string
+    changxi_fance_suit?: CardSuit
+    changxi_fance_value?: number
+    liulanzhi_xiangfu_generalIndex?: number
+    liulanzhi_xiangfu_targetIndex?: number
+    liulanzhi_xiangfu_d0?: number
+    liulanzhi_xiangfu_remain?: number[]
+    liulanzhi_xiangfu_receiverIndex?: number
+    // ── 界孙鲁班（窄读取补齐）──
+    sunluban_jie_zengling_ownerIndex?: number
+    sunluban_jie_zengling_chooserIndex?: number
+    sunluban_jie_zengling_targetIndices?: number[]
+    sunluban_jie_zengling_cardId?: string
+    sunluban_jie_zengling_extra?: Record<string, unknown>
+    sunluban_jie_jiaojin_ownerIndex?: number
+    sunluban_jie_jiaojin_userIndex?: number
+    sunluban_jie_jiaojin_cardId?: string
+    sunluban_jie_jiaojin_targetIndices?: number[]
+    sunluban_jie_jiaojin_extra?: Record<string, unknown>
     zhugedan_zu_fuyu_candidates?: number[]
     zhugedan_zu_fuyu_targetIndex?: number
     zhugedan_zu_fuyu_givenId?: string
     huangzu_duanyang_victimIndex?: number
-    jinglei_cands?: number[]
-    jinglei_targetIndex?: number
+    zhangjiao_shan_jinglei_cands?: number[]
+    zhangjiao_shan_jinglei_targetIndex?: number
 
     // ── 筑围 / 匡谏（闪陆抗） ──
-    zhuwei_cands?: number[]
+    lukang_shan_zhuwei_cands?: number[]
     // ── 殷鉴（界程普） ──
     chengpu_jie_yinjian_count?: number
-    zhuwei_src?: number
-    zhuwei_dest?: number
-    kj_cardId?: string
+    lukang_shan_zhuwei_src?: number
+    lukang_shan_zhuwei_dest?: number
+    lukang_shan_kuangjian_cardId?: string
 
     // ── 乱斗技能实现：兀突骨 / 谋黄权 / 族荀莳 ──
     /** 悍勇：询问中的牌 id 与目标数（伤害 +1 按目标数记次数） */
@@ -1305,7 +1371,7 @@ export type PendingContext = {
     zhongyan_zu_guangu_holderIndex?: number
     /** 笔心：本次声明的类别、洗墨进度、参与转化的手牌 id */
     /** 笔心：挂起时所在的阶段（prep / end），用于答完后续跑 */
-    zhangzhi_bixin_cardIds?: string[]
+    zhangzhi_bixin_cardIds?: string
     zhangzhi_bixin_category?: string
     zhangzhi_bixin_stage?: number
     zhangzhi_bixin_phase?: string
@@ -1335,9 +1401,25 @@ export type PendingContext = {
     guanlu_guanxiang_side?: 'initiator' | 'opponent'
     /** 稽疑（管辂）：闪电判定的归属者索引 */
     guanlu_jiyi_owner?: number
+    /** 诱阙（管亥）：拼点发起者下标、对手下标与管亥出的“饵”牌 id */
+    guanhai_youque_ownerIndex?: number
+    guanhai_youque_targetIndex?: number
+    guanhai_youque_erId?: string
+    /** 照骨镜（宝物）：视为使用的【杀】伤害属性 / 普通锦囊牌名、花色与点数 */
+    zhaogu_mirror_nature?: 'normal' | 'fire' | 'thunder'
+    zhaogu_mirror_trick?: TrickCardName
+    zhaogu_mirror_suit?: CardSuit
+    zhaogu_mirror_value?: number
+    /** 问计（SP刘琦）：发起者下标、交牌者下标与交出的牌类别 */
+    liuqi_sp_wenji_owner?: number
+    liuqi_sp_wenji_target?: number
+    liuqi_sp_wenji_category?: CardCategory
 
     /** 智诫（甘夫人）：本阶段被展示手牌的出牌角色下标 */
     ganfuren_zhijie_target?: number
+    /** 智诫（甘夫人）：弃牌结算归属的甘夫人下标与应弃牌数 */
+    ganfuren_zhijie_owner?: number
+    ganfuren_zhijie_count?: number
     /** 淑慎（甘夫人）：触发分支（heal / gain）与可选的其他角色下标 */
     ganfuren_shushen_kind?: 'heal' | 'gain'
     ganfuren_shushen_candidates?: number[]
@@ -1600,6 +1682,113 @@ export type PendingContext = {
     sunjian_shan_juelie_myCategory?: number
     sunjian_shan_juelie_targetIdx?: number
     xinxianying_caijian_try?: number
+    // ── 张梁（集军 / 方统）──
+    zhangliang_jijun_ownerIndex?: number
+    zhangliang_jijun_placeId?: string
+    zhangliang_fangtong_targetIndex?: number
+    zhangliang_fangtong_removedSum?: number
+    zhangliang_fangtong_removedCount?: number
+    // ── SP貂蝉 / 董白 / 高定 / 闪黄忠 / 谋孟获（窄读取补齐）──
+    diaochan_sp_mihui_partnerIndex?: number
+    dongbai_lianzhu_cardId?: string
+    dongbai_lianzhu_choice?: boolean
+    dongbai_lianzhu_ownerIndex?: number
+    dongbai_lianzhu_phaseKey?: string
+    gaoding_pantan_cardId?: string
+    gaoding_manyi_damageCands?: number[]
+    gaoding_manyi_drawCands?: number[]
+    gaoding_manyi_startKingdom?: string
+    gaoding_manyi_both?: boolean
+    huangzhong_shan_cuifeng_cands?: number[]
+    menghuo_mou_jixu_swapStage?: string
+    menghuo_mou_jixu_targetIndex?: number
+    menghuo_mou_jixu_damageName?: string
+    // ── 皇甫嵩 / 孙资刘放 / 杨仪（窄读取补齐）──
+    huangfusong_yanjing_cands?: number[]
+    huangfusong_fenyue_form?: string
+    sunziliufang_qinshen_count?: number
+    sunziliufang_weidang_x?: number
+    sunziliufang_weidang_useCardId?: string
+    yangyi_xiaan_cands?: number[]
+    yangyi_xiaan_slashCount?: number
+    yangyi_xiaan_ownerIndex?: number
+    // ── SP鲁肃 / 吴匡 / 势诸葛亮 / 向宠（窄读取补齐）──
+    lusu_sp_zhenji_stage?: string
+    lusu_sp_mengmo_targetIndex?: number
+    wukuang_lianzhu_target?: number
+    zhugeliang_shi_kongcheng_cardId?: string
+    zhugeliang_shi_kongcheng_userIndex?: number
+    zhugeliang_shi_kongcheng_targetIndex?: number
+    xiangchong_weilv_slot?: EquipSlot
+    // ── SP袁绍 / SP钟繇（窄读取补齐）──
+    yuanshao_sp_huimeng_cardId?: string
+    yuanshao_sp_huimeng_userIndex?: number
+    yuanshao_sp_huimeng_targetIndex?: number
+    zhongyao_sp_huomo_pickCardId?: string
+    zhongyao_sp_huomo_name?: string
+    zhongyao_sp_zuoding_cardId?: string
+    zhongyao_sp_zuoding_userIndex?: number
+    zhongyao_sp_zuoding_targetIndex?: number
+    // ── SP司马懿（窄读取补齐）──
+    simayi_sp_xumou_cardId?: string
+    simayi_sp_fuxiao_cardId?: string
+    simayi_sp_fuxiao_userIndex?: number
+    simayi_sp_fuxiao_targetIndices?: number[]
+    simayi_sp_xuying_heal_amount?: number
+    // ── SP诸葛亮 / 谋周瑜 / 界左慈 / SP甘宁 / 星丁奉 / 星诸葛瑾 / 势赵云（窄读取补齐）──
+    zhugeliang_sp_bingqu_ownerIndex?: number
+    zhugeliang_sp_bingqu_stage?: 'self' | 'other'
+    zhugeliang_sp_bingqu_trick?: TrickCardName
+    zhugeliang_sp_bingqu_targetIndices?: number[]
+    zhugeliang_sp_fanxin_candidates?: number[]
+    zhugeliang_sp_fanxin_victimIndex?: number
+    zhouyu_mou_zuifeng_suit?: CardSuit
+    zhouyu_mou_zuifeng_targetIndex?: number
+    zhouyu_mou_zuifeng_wineCardId?: string
+    zuoci_jie_xinsheng_skillIds?: string[]
+    ganning_sp_fenwei_count?: number
+    ganning_sp_fenwei_remaining?: number
+    dingfeng_xing_dangchen_ownerIndex?: number
+    dingfeng_xing_dangchen_max?: number
+    dingfeng_xing_dangchen_targetIndex?: number
+    dingfeng_xing_dangchen_cardName?: string
+    dingfeng_xing_dangchen_cardSuit?: CardSuit
+    dingfeng_xing_dangchen_cardValue?: number
+    dingfeng_xing_dangchen_isSlash?: boolean
+    zhugejin_xing_zunjian_ownerIndex?: number
+    zhugejin_xing_hongya_use?: unknown
+    // ── SP文鸯（窄读取补齐）──
+    wenyang_sp_fuzhen_candidates?: number[]
+    wenyang_sp_fuzhen_picks?: number[]
+    // ── SP关羽（窄读取补齐）──
+    guanyu_sp_wusheng_candidates?: number[]
+    guanyu_sp_yijue_ownerIndex?: number
+    guanyu_sp_yijue_queue?: number[]
+    guanyu_sp_yijue_at?: number
+    // ── 朱绩（窄读取补齐）──
+    zhuji_jiezhu_x?: number
+    // ── 曹真（窄读取补齐）──
+    caozhen_zhendi_from?: string
+    // ── SP于禁（窄读取补齐）──
+    yujin_sp_lixing_cardId?: string
+    yujin_sp_lixing_cardIdx?: number
+    yujin_sp_lixing_userIndex?: number
+    yujin_sp_lixing_targetIndices?: number[]
+    yujin_sp_lixing_voidIndices?: number[]
+    yujin_sp_lixing_resumeExtra?: Record<string, unknown>
+    yujin_sp_tansheng_skipperIndex?: number
+    // ── 徐盛（窄读取补齐）──
+    xusheng_pojun_targetIndex?: number
+    xusheng_pojun_limit?: number
+    // ── 势魏延（窄读取补齐）──
+    weiyan_shi_yinzhan_targetIndex?: number
+    weiyan_shi_yinzhan_chenshi?: boolean
+    // ── 张任（窄读取补齐）──
+    zhangren_chuanxin_actor?: number
+    // ── 田丰（窄读取补齐）──
+    tianfeng_gangjian_activeIndex?: number
+    // ── 轻袭（窄读取补齐）──
+    qingxi_discard_targetIndex?: number
 }
 
 /**
@@ -1613,6 +1802,28 @@ export function pendingCtx<T extends PendingContext = PendingContext>(
     if (!pending) return {} as PendingContext & T
     if (!pending.context) pending.context = {}
     return pending.context as PendingContext & T
+}
+
+const SHARED_PENDING_KEYS = [
+    'skillId', 'skillName', 'description', 'count', 'mode', 'candidateCardIds', 'candidateIndices', 'targetIndices', 'options',
+] as const
+type SharedPendingKey = typeof SHARED_PENDING_KEYS[number]
+
+/** 技能私有上下文的窄视图：只暴露公共协议键与该技能前缀的字段 */
+export type SkillPendingContext<K extends string> = Pick<
+    PendingContext,
+    Extract<keyof PendingContext, SharedPendingKey | `${K}_${string}`>
+>
+
+/**
+ * 按技能 id 收窄上下文字段；运行时仍复用 pendingCtx()，不改变字段形状。
+ * 用于已按 `<skillId>_<语义>` 前缀化的技能族，字段拼错或串到别的技能会在编译期报错。
+ */
+export function skillPendingCtx<K extends string>(
+    pending: { context?: Record<string, unknown> } | null | undefined,
+    _skillId: K,
+): SkillPendingContext<K> {
+    return pendingCtx(pending) as SkillPendingContext<K>
 }
 
 

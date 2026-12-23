@@ -29,6 +29,7 @@ export function RespondFallbackBlock({ ctx: page }: { ctx: DockCtx }) {
         const hasAocai = (rGeneral?.generalId === 'zhugeke'
             || rGeneral?.generalId === 'zhugeke_jie')
             && dock.gameState.activeGeneralIndex !== dock.pendingResponse.targetGeneralIndex
+            && !pendingCtx(dock.pendingResponse).zhugeke_aocai_tried
         const hasHuomo = rGeneral?.generalId === 'zhongyao'
         const hasXuanzhu = generalIdHasSkill(rGeneral?.generalId ?? '', 'lukai_xuanzhu')
             && rGeneral?.xuanzhuYang !== false && !rGeneral?.xuanzhuUsed

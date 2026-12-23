@@ -30,8 +30,9 @@ function triggerShibei(state: GameState, target: GeneralInstance): void {
 
 registerDamageAftershock('beforeDamageTakenAccrual', 10, (ctx) => {
     const { state, target, amount } = ctx
-    // 原内联门槛原样保留：0 点伤害、已阵亡、已在濒死（hp<=0）都不触发
-    if (!(amount > 0 && target.alive && target.hp > 0)) return
+    // 0 点伤害、已阵亡不触发；受到致命伤害进入濒死前也要先把第一次伤害的回复结算掉，
+    // 否则界沮授被一击打到 0 血时会跳过矢北直接进濒死。
+    if (!(amount > 0 && target.alive)) return
     if (!hasSkill(target, 'jushou_shibei') && !hasSkill(target, 'jushou_jie_shibei')) return
     triggerShibei(state, target)
     if (target.hp <= 0) ctx.dyingQueued = true

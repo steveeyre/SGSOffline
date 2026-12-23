@@ -115,6 +115,10 @@ declare module 'sgsoffline-shared' {
         cilvObtainTargets?: number[]
         /** 辞虑：已对这些目标询问过 */
         cilvAskedTargets?: number[]
+        /** 骄矜（界孙鲁班）：此牌结算后由此下标的角色获得 */
+        sunlubanJieJiaojinOwner?: number
+        /** 谮毁（界孙鲁班）：本牌额外追加了一个目标，需临时放宽目标数上限 */
+        sunlubanJieExtraTarget?: boolean
     }
 
     interface GeneralInstance {

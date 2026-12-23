@@ -8,7 +8,7 @@
 import { drawCards } from '../deck'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { SkillOptionHandler, registerSkillOption } from '../skill-registry'
 import { hasCardInArea } from './base'
 import { MOUYI_OPTIONS, applyMouyiSlashDamage } from './respond'
@@ -19,9 +19,10 @@ export const mouyiChoices = new WeakMap<GameState, { self?: string; other?: stri
 
 /** machao_mou_tieqi_mouyi 的选项结算（谋马超铁骑的谋弈） */
 export const machaoMouyiOption: SkillOptionHandler = (state, general, pending, action) => {
-    const ctx = pendingCtx(pending)
-    const attackerIdx = (ctx.machao_mou_tieqi_mouyi_attackerIndex as number) ?? -1
-    const victimIdx = (ctx.machao_mou_tieqi_mouyi_victimIndex as number) ?? -1
+    const ctx = skillPendingCtx(pending, 'machao_mou_tieqi_mouyi')
+    const attackCardId = pendingCtx(pending).attackCardId
+    const attackerIdx = ctx.machao_mou_tieqi_mouyi_attackerIndex ?? -1
+    const victimIdx = ctx.machao_mou_tieqi_mouyi_victimIndex ?? -1
     const attacker = state.generals[attackerIdx]
     const victim = state.generals[victimIdx]
     const pick = action === 'mouyi_gain' ? 'gain' : 'draw'
@@ -43,7 +44,7 @@ export const machaoMouyiOption: SkillOptionHandler = (state, general, pending, a
                 machao_mou_tieqi_mouyi_side: 'other',
                 machao_mou_tieqi_mouyi_attackerIndex: attackerIdx,
                 machao_mou_tieqi_mouyi_victimIndex: victimIdx,
-                attackCardId: ctx.attackCardId,
+                attackCardId,
             },
         })
         return
@@ -66,7 +67,7 @@ export const machaoMouyiOption: SkillOptionHandler = (state, general, pending, a
                     machao_mou_tieqi_mouyi_gain: true,
                     machao_mou_tieqi_mouyi_attackerIndex: attackerIdx,
                     machao_mou_tieqi_mouyi_victimIndex: victimIdx,
-                    attackCardId: ctx.attackCardId,
+                    attackCardId,
                 },
             })
             return
@@ -77,7 +78,7 @@ export const machaoMouyiOption: SkillOptionHandler = (state, general, pending, a
         attacker.hand.push(...drawn)
         addLog(state, `【谋弈】【${getGeneralName(attacker)}】执行【扰阵疲敌】，摸${drawn.length}张牌`)
     }
-    applyMouyiSlashDamage(state, attackerIdx, victimIdx, ctx.attackCardId as string | undefined)
+    applyMouyiSlashDamage(state, attackerIdx, victimIdx, attackCardId)
 }
 
 registerSkillOption('machao_mou_tieqi_mouyi', machaoMouyiOption)

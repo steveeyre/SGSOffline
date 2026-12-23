@@ -9,6 +9,7 @@ import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/g
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { maybeCaozhenZhendi, mingfaAvailable, zhendiBlocks } from '../../src/engine/game-actions/caozhen-skills'
 import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
+import { pendingCtx } from '../../src/engine/pending-context'
 
 const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 9) =>
     card(id, BasicCardName.ATTACK, suit, value)
@@ -43,8 +44,8 @@ const setup = (seed: number) => {
     const ask = s.pendingResponseQueue[0]
     check('镇敌：出牌阶段开始询问', ask?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
         && (ask.context as any)?.skillId === 'caozhen_zhendi', queue(s))
-    check('镇敌：询问里记下了来源（phase）', (ask.context as any)?.caozhenZhendiFrom === 'phase',
-        (ask.context as any)?.caozhenZhendiFrom)
+    check('镇敌：询问里记下了来源（phase）', !!ask && pendingCtx(ask).caozhen_zhendi_from === 'phase',
+        ask && pendingCtx(ask).caozhen_zhendi_from)
 }
 
 // ── ③：确认后选目标 → 目标摸一张并被封出牌 ─────────────────

@@ -18,7 +18,7 @@ import {
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral, recoverHp } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp, registerDamageInterceptHook } from './damage'
@@ -105,14 +105,14 @@ registerDamageInterceptHook(({ state, attacker, target, amount, damageCardId, re
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHOBO, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZHOBO)
     state.pendingResponseQueue.shift()
-    const attacker = state.generals[(ctx.yangfeng_mou_zhuobo_attackerIndex as number) ?? -1] ?? null
-    const target = state.generals[(ctx.yangfeng_mou_zhuobo_targetIndex as number) ?? -1]
-    const other = state.generals[(ctx.yangfeng_mou_zhuobo_otherIndex as number) ?? -1] ?? null
-    const amount = (ctx.yangfeng_mou_zhuobo_amount as number) ?? 1
-    const cardId = ctx.yangfeng_mou_zhuobo_cardId as string | undefined
-    const resumeOpts = ((ctx.yangfeng_mou_zhuobo_opts as DamageOptsLike | undefined) ?? {})
+    const attacker = state.generals[ctx.yangfeng_mou_zhuobo_attackerIndex ?? -1] ?? null
+    const target = state.generals[ctx.yangfeng_mou_zhuobo_targetIndex ?? -1]
+    const other = state.generals[ctx.yangfeng_mou_zhuobo_otherIndex ?? -1] ?? null
+    const amount = ctx.yangfeng_mou_zhuobo_amount ?? 1
+    const cardId = ctx.yangfeng_mou_zhuobo_cardId
+    const resumeOpts = ctx.yangfeng_mou_zhuobo_opts ?? {}
     const resume = (boost: boolean) => {
         if (!target?.alive) return
         dealDamage(state, attacker, target, amount + (boost ? 1 : 0), cardId,
@@ -223,8 +223,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XIESHI, ((state, gene
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIESHI_TARGET, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, XIESHI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法目标' }
     const cardId = general.xieshiCardId
@@ -275,9 +275,9 @@ registerDyingQueueHook(30, (state, target) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QIJUE, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, QIJUE)
     state.pendingResponseQueue.shift()
-    const dyingIdx = (ctx.yangfeng_mou_qijue_dyingIndex as number) ?? -1
+    const dyingIdx = ctx.yangfeng_mou_qijue_dyingIndex ?? -1
     const dying = state.generals[dyingIdx]
     if (String(data.action ?? '') !== 'confirm' || !dying) {
         addLog(state, `【${getGeneralName(general)}】放弃发动【歧抉】`)
@@ -289,9 +289,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QIJUE, ((state, gener
     const dyingAsk = state.pendingResponseQueue.find((p) => p.type === ResponseType.PEACH_SAVE_ASK
         && pendingCtx(p).dyingGeneralIndex === dyingIdx)
     const dctx = dyingAsk ? pendingCtx(dyingAsk) : undefined
-    const attacker = ((dctx?.attackerGeneralIndex as number) ?? -1) >= 0
-        ? state.generals[dctx!.attackerGeneralIndex as number]
-        : null
+    const attackerIdx = dctx?.attackerGeneralIndex ?? -1
+    const attacker = attackerIdx >= 0 ? state.generals[attackerIdx] : null
     const healed = recoverHp(state, dying, 2)
     const drawn = drawForGeneral(state, dying, 2)
     dying.hand.push(...drawn)
@@ -306,12 +305,12 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QIJUE, ((state, gener
     if (dying.hp > 0) {
         if (dctx && dctx.dyingFromDamage !== false) {
             triggerDamagePassiveSkills(state, attacker, dying,
-                dctx.damageCardId as string | undefined, (dctx.damageAmount as number) ?? 1, !!dctx.damageFlippedAt)
+                dctx.damageCardId, dctx.damageAmount ?? 1, !!dctx.damageFlippedAt)
         }
         return
     }
     // 回复两点仍不满血线：交回濒死流程（歧抉已记入限定技，不会再问）
     addLog(state, `【${getGeneralName(dying)}】仍处于濒死状态`)
-    enterDyingState(state, attacker, dying, dctx?.damageCardId as string | undefined,
-        (dctx?.damageAmount as number) ?? 1, dctx?.dyingFromDamage !== false, !!dctx?.damageFlippedAt)
+    enterDyingState(state, attacker, dying, dctx?.damageCardId,
+        dctx?.damageAmount ?? 1, dctx?.dyingFromDamage !== false, !!dctx?.damageFlippedAt)
 }) as ResponseHandler)

@@ -14,6 +14,7 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralName, getGeneralById } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { currentPhaseKey, currentRound, hasSkill, indexOfGeneral } from './base'
 import { gainShadowCards } from './shadow-cards'
 import { cardFullName } from '../card-utils'
@@ -57,16 +58,16 @@ export function maybeZhangrenChuanxinEnd(state: GameState, actor: GeneralInstanc
             skillId: CHUANXIN_CONFIRM, skillName: '穿心',
             description: `【${getGeneralName(actor)}】结束阶段：将一张手牌当伤害值+1的【杀】使用？`,
             options: [{ action: 'yes', label: '发动穿心' }, { action: 'decline', label: '不发动' }],
-            chuanxinActor: indexOfGeneral(state, actor),
+            zhangren_chuanxin_actor: indexOfGeneral(state, actor),
         },
     })
     return true
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CHUANXIN_CONFIRM, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, ZHANGREN_CHUANXIN)
     state.pendingResponseQueue.shift()
-    const actor = state.generals[Number(ctx.chuanxinActor ?? -1)]
+    const actor = state.generals[ctx.zhangren_chuanxin_actor ?? -1]
     if (String(data.action ?? '') === 'yes' && general.hand.length > 0) {
         const card = general.hand.shift()!
         state.discard.push(card)

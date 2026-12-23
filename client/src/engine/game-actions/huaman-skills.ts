@@ -21,7 +21,7 @@ import {
 import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     clearEquipSlot, discardCardsOf, drinkVirtualWine, hasSkill,
@@ -196,7 +196,7 @@ export function maybeXizhanTurnStart(state: GameState, activeIndex: number): voi
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${XIZHAN}_ask`, ((state, general, pending, data) => {
-    const idx = Number(pendingCtx(pending).huaman_xizhan_target ?? -1)
+    const idx = Number(skillPendingCtx(pending, XIZHAN).huaman_xizhan_target ?? -1)
     state.pendingResponseQueue.shift()
     if (!general.alive) return
     const action = String(data.action ?? '')
@@ -217,9 +217,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${XIZHAN}_ask`, ((st
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIZHAN}_pick`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, XIZHAN)
     const idx = Number(ctx.huaman_xizhan_target ?? -1)
-    const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
+    const cands = ctx.candidateCardIds ?? []
     const picked = ((data.cardIds as string[] | undefined) ?? []).filter((id) => cands.includes(id))
     const id = picked[0]
     if (!id) return { error: '请选择一张牌' }

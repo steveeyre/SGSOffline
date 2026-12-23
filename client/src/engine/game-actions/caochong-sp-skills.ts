@@ -29,7 +29,7 @@ import { cardDisplayName } from '../card-utils'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { drawCards } from '../deck'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { drawForGeneral, removeCardFromHandOrEquip } from './damage'
@@ -39,8 +39,6 @@ import { hasComputableSubset } from './calc-puzzle'
 export const CHENGXIANG_SP = 'caochong_shu_chengxiang'
 const CX_TARGETS = 'caochong_shu_chengxiang_targets'
 const CX_PICK = 'caochong_shu_chengxiang_pick'
-const CX_ACTIVE_PICK = 'caochong_shu_chengxiang_active_pick'
-const CX_ACTIVE_DMG = 'caochong_shu_chengxiang_active_dmg'
 
 // ── 分数运算：避免浮点误差（1/3 这类中间值只在内部使用） ──
 interface Frac { n: number; d: number }
@@ -362,7 +360,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, CX_PICK, ((
     const use = state.pendingChengxiangSpUse
     const plan = use?.payPlan
     if (!use || !plan) { state.pendingResponseQueue.shift(); return }
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENGXIANG_SP)
     const value = Number(ctx.caochong_shu_chengxiang_pick_value ?? 0)
     const id = (data.cardIds ?? [])[0] ?? data.cardId ?? ''
     const card = id ? pickableCardsOf(general).find((c) => c.id === id) : undefined
@@ -396,10 +394,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, CX_TARGETS, ((
     pending: PendingResponse,
     data: IntentRespond,
 ) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENGXIANG_SP)
     const use = state.pendingChengxiangSpUse
     state.pendingResponseQueue.shift()
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const allowed = ctx.candidateIndices ?? []
     const picks = ((data.targetIndices as number[] | undefined) ?? [])
         .filter((i, k, arr) => arr.indexOf(i) === k && allowed.includes(i))
     if (picks.length === 0) return { error: '至少取消一名目标' }

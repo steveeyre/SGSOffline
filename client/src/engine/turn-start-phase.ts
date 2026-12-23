@@ -63,7 +63,8 @@ import { maybeSimazhaoZhaoxiongPrepare } from './game-actions/simazhao-skills'
 import { maybeClearLixingAsked } from './game-actions/yujin-sp-skills'
 import { maybeWuyiShibian } from './game-actions/wuyi-skills'
 import { maybeChenshiQingbeiRoundStart, clearNewBatchTurnState, maybeCaoyiMiyiStart, maybeXuxinYuxianRoundStart, maybeCaosongYizhengOwnerTurnStart } from './game-actions/brawl-passive-new-skills'
-import { maybeBatch1220RoundStart, maybeBatch1220TurnStart, maybeBatch1220PrepPhase } from './game-actions/laiyinger-skills'
+import { maybeLiyanFuhanStart } from './game-actions/skill-hooks'
+import { maybeFeihuoRoundStart, maybeJinmingXianlveTurnStart, maybeZhuhuanPrepPhase } from './game-actions/laiyinger-skills'
 import { maybeCansiPrep } from './game-actions/zhugeguo-skills'
 import { maybeJiangweiSpTurnStart } from './game-actions/jiangwei-sp-skills'
 import { maybeXiahoujieLiedanOwnPrep, maybeXiahoujieLiedanOtherPrep } from './game-actions/panghong-xiahoujie-skills'
@@ -331,8 +332,8 @@ export function runTurnStart(state: GameState): void {
     clearNewBatchTurnState(state)
     maybeChenshiQingbeiRoundStart(state)
     // 绯祸（神貂蝉）：每轮开始发“迷朦”；矜名/先略：回合开始询问
-    maybeBatch1220RoundStart(state)
-    maybeBatch1220TurnStart(state, general)
+    maybeFeihuoRoundStart(state)
+    maybeJinmingXianlveTurnStart(state, general)
     maybeJiangweiSpTurnStart(state, general)
     // 育贤（徐馨）：每轮开始时记录花色
     maybeXuxinYuxianRoundStart(state)
@@ -344,6 +345,7 @@ export function runTurnStart(state: GameState): void {
     state.turnKillCounts = undefined
     resetSkillUses(general)
     general.wineDrunk = false
+    general.wineUsedPhaseKey = undefined
     general.wineBonusAttackNo = undefined
     general.skillsUsedThisTurn = []
     // 技能实现：奇袭 / 荡尘 / 顾曲 的回合级记录
@@ -627,13 +629,14 @@ export function runTurnStart(state: GameState): void {
         addLog(state, `【${name}】发动【劫营】，获得“营”标记`)
     }
 
-    // 评鉴（界许劭）：上一回合获得、仍在身上的访客技能到此失效
+    // 评鉴（界许劭）：上一回合选定但一直未到对应时机发动的访客技能到此失效；
+    // 既然没实际发动过，就不移去访客。
     const xushaoGrants = general.xushaoJieGrants ?? []
     if (xushaoGrants.length > 0) {
-        general.acquiredSkills = (general.acquiredSkills ?? []).filter(id => !xushaoGrants.includes(id))
         general.xushaoJieGrants = []
+        general.xushaoJieGrantVisitor = []
         const grantsText = xushaoGrants.map(id => getSkillDefById(id)?.name ?? id).join('、')
-        addLog(state, `【${name}】【评鉴】上一回合获得的【${grantsText}】已失效`)
+        addLog(state, `【${name}】【评鉴】待发动的【${grantsText}】已失效`)
     }
     // 盈门（界许劭）：回合开始时将“访客”补至四张
     refillYingmenVisitors(state, general)
@@ -1266,6 +1269,8 @@ export function runTurnStart(state: GameState): void {
 
     // 蜜饴（曹轶）：准备阶段
     maybeCaoyiMiyiStart(state, general)
+    // ☆辅汉（李严）：限定技，准备阶段从五张蜀势力武将牌中选两张各获得一个技能
+    maybeLiyanFuhanStart(state, general)
     // 翊正（曹嵩）：直到曹嵩下回合开始，到期清除
     maybeCaosongYizhengOwnerTurnStart(state, general)
     // ── 如果准备阶段有待处理的技能（洛神/观星/英魂等），等待完成后再继续
@@ -1379,7 +1384,7 @@ export function runTurnStart(state: GameState): void {
     if (maybeBingquPrep(state, general)) return
 
     // 诛宦（何进）：准备阶段展示并弃置所有【杀】，令一名其他角色二选一
-    maybeBatch1220PrepPhase(state, general)
+    maybeZhuhuanPrepPhase(state, general)
     // 残肆（笮融）：准备阶段回复体力并令一名其他角色依次承受杀/决斗/火攻
     maybeCansiPrep(state, general)
 

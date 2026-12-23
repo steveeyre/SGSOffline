@@ -18,6 +18,7 @@
 import { GameState, GeneralInstance, ResponseType, SeatRole, SkillType } from 'sgsoffline-shared'
 import { pendingCtx, type PendingContext } from './pending-context'
 import { getGeneralById, skillBaseId, skillMatches } from './generals'
+import { skillUsesInPhase } from './skill-limit'
 
 /**
  * 判断「有没有这个技能」只需要这几项：武将 id、失去/获得/失效标记。
@@ -217,7 +218,10 @@ function computeGeneralHasSkill(general: SkillHolder, skillId: string): boolean 
     const acquired = general.acquiredSkills?.some((id) => skillMatches(gid, id, skillId)) ?? false
     // 诈夺：结算期临时继承的技能按已有技能处理
     const temp = general.tempSkills?.some((id) => skillMatches(gid, id, skillId)) ?? false
-    if (!native && !acquired && !temp) return false
+    // 评鉴（界许劭）：待发动的访客技能只在引擎判定里视为拥有，不写入 acquiredSkills，UI 不会当成已有技能
+    const pingjianGrant = (general as { xushaoJieGrants?: string[] }).xushaoJieGrants
+        ?.some((id) => skillMatches(gid, id, skillId)) ?? false
+    if (!native && !acquired && !temp && !pingjianGrant) return false
     // 「本回合非锁定技失效」：义绝（界关羽）、反间（界周瑜）、铁骑（界马超）共用此标记，
     // 回合开始时统一清理。
     if (general.yijueNoSkillTurn !== undefined && isNonLockedSkill(general, skillId)) return false
@@ -347,6 +351,23 @@ const USAGE_EXHAUSTED_BLOCKERS: Array<{
     skillId: string
     reason: (g: GeneralInstance, ctx: SkillTurnContext) => string | undefined
 }> = [
+    {
+        // 国色（界大乔）：出牌阶段每项各限一次，两项分别按阶段桶计数
+        skillId: 'daqiao_jie_guose',
+        reason: (g, ctx) => {
+            const key = phaseKeyOf(ctx)
+            return key !== undefined && skillUsesInPhase(g, key, 'daqiao_guose') >= 1
+                ? '本阶段【国色】此项已发动' : undefined
+        },
+    },
+    {
+        skillId: 'daqiao_jie_guose_discard',
+        reason: (g, ctx) => {
+            const key = phaseKeyOf(ctx)
+            return key !== undefined && skillUsesInPhase(g, key, 'daqiao_guose_discard') >= 1
+                ? '本阶段【国色】此项已发动' : undefined
+        },
+    },
     {
         // 三陈（杜预）：出牌阶段限一次；弃牌类别均不同时由结算分支退回次数
         skillId: 'duyu_sanchen',

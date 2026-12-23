@@ -16,7 +16,7 @@ import { CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-s
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { registerSkillResponse } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
@@ -106,8 +106,8 @@ function applyToLowestHp(state: GameState, general: GeneralInstance, picked: num
 
 /** 怀兵：确认发动 → 选两名角色 → 各取一张手牌 → 展示手牌 */
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liufeng_sp_huaibing', (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const ctx = skillPendingCtx(pending, 'liufeng_sp_huaibing')
+    const candidates = ctx.candidateIndices ?? []
     if (String(data.action ?? '') === 'decline') {
         state.pendingResponseQueue.shift()
         addLog(state, `【${getGeneralName(general)}】放弃发动【怀兵】`)
@@ -135,8 +135,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liufeng_sp_huaibing', (
 
 /** 怀兵：体力值并列时挑一个 */
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liufeng_sp_huaibing_choose', (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const ctx = skillPendingCtx(pending, 'liufeng_sp_huaibing')
+    const candidates = ctx.candidateIndices ?? []
     const pick = data.targetIndex as number | undefined
     if (String(data.action ?? '') === 'decline') {
         state.pendingResponseQueue.shift()

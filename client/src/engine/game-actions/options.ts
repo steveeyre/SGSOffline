@@ -17,7 +17,7 @@ import { drawCards } from '../deck'
 import { addLog, getActiveGeneral, getAttackRange, maybeChunlaoPickup } from '../game-state'
 import { cardFullName, SUIT_SYMBOL } from '../card-utils'
 import { continueFromPrepPhase, enterDiscardPhaseOrSkip, finishJudgePhaseAndContinue, finishTurn, runTurnStart } from '../turn-manager'
-import { checkTuntian, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji, wineUsableThisTurn } from './base'
+import { checkTuntian, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, findCardInHandOrEquip, currentPhaseKey, hasCardInArea, hasSkill, indexOfGeneral, pushReplacedEquip, recoverHp, spendRenjie, triggerLianying, triggerXiaoji, wineUsableThisTurn, markWineUsed } from './base'
 import { askPickCard } from './responses/shared'
 import { checkMingzhe, dealDamage, drawForGeneral, loseHp, maybeShangshi, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { settleJianbaiKeep } from './expansion-cards'
@@ -202,8 +202,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 markBasicUsed(general, BasicCardName.PEACH)
                 addLog(state, `【${name}】发动【渐营】，将${cardFullName(jyCard)}当【桃】使用，回复至 ${general.hp}/${general.maxHp}`)
             } else {
-                general.wineDrunk = true
-                markBasicUsed(general, BasicCardName.WINE)
+                markWineUsed(state, general)
                 addLog(state, `【${name}】发动【渐营】，将${cardFullName(jyCard)}当【酒】使用，下一张【杀】伤害+1`)
             }
             triggerJianying(state, general, { ...jyCard, suit: usedSuit })
@@ -1420,7 +1419,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         // 先校验后出队：返回 error 时 pending 必须仍在队首，调用方才能改发 decline；
         // 先 shift 再报错会让兜底 decline 落到「当前没有待响应的事件」而被迫强制跳过。
             if (action === 'peach' && general.hp >= general.maxHp) return { error: '你已满血，不能使用【桃】' }
-            if (action === 'wine' && !wineUsableThisTurn(state, general)) return { error: '本回合已饮过酒' }
+            if (action === 'wine' && !wineUsableThisTurn(state, general)) return { error: '本阶段已饮过酒' }
             const rendeSlash = action !== 'decline' && action !== 'peach' && action !== 'wine' && action !== 'jiedao'
             const rendeCandidates = rendeSlash
                 ? state.generals
@@ -1464,8 +1463,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
                 return
             }
             if (action === 'wine') {
-                general.wineDrunk = true
-                markBasicUsed(general, BasicCardName.WINE)
+                markWineUsed(state, general)
                 addLog(state, `【${name}】发动【仁德】，视为使用【酒】，下一张【杀】伤害+1`)
                 return
             }
@@ -1546,7 +1544,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             }
             // 【酒】的每回合一张限制先查，避免报错时把镇胆自己的每轮额度也占掉
             if (zdName === BasicCardName.WINE && !wineUsableThisTurn(state, general)) {
-                return { error: '本回合已饮过酒' }
+                return { error: '本阶段已饮过酒' }
             }
             // 镇胆「本轮使用过的基本牌」：轮 = roundSerial
             const zdRound = state.roundSerial ?? 0
@@ -1564,8 +1562,7 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             if (zdName === BasicCardName.WINE) {
                 const zdRemoved = removeCardFromHandOrEquip(state, general, zdCard.id)
                 if ('error' in zdRemoved) return zdRemoved
-                general.wineDrunk = true
-                markBasicUsed(general, BasicCardName.WINE)
+                markWineUsed(state, general)
                 addLog(state, `【${name}】发动【镇胆】，将一张非基本牌当【酒】使用`)
                 return
             }
@@ -2047,7 +2044,6 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
         // ── 评鉴（界许劭）：获得一名“访客”的技能，然后二选一移去“访客”
 
         'xushao_jie_pingjian': (state, general, pending, action) => {
-            const selfIdx = state.generals.indexOf(general)
             const name = getGeneralName(general)
             state.pendingResponseQueue.shift()
             if (action === 'decline') return
@@ -2058,26 +2054,14 @@ export function createOptionHandlers(deps: OptionDeps): Record<string, SkillOpti
             const pjjVisitors = general.yingmenVisitors ?? []
             if (!pjjVisitors.includes(pjjVisitorId)) return
             if (!pingjianVisitorSkills(pjjVisitorId).some(s => s.id === pjjSkillId)) return
-            general.acquiredSkills = [...(general.acquiredSkills ?? []).filter(s => s !== pjjSkillId), pjjSkillId]
-            general.xushaoJieGrants = [...(general.xushaoJieGrants ?? []).filter(s => s !== pjjSkillId), pjjSkillId]
+            // 评鉴只是临时选定一名“访客”的技能，不进入 acquiredSkills（界许劭不能真正拥有这些技能）。
+            // 同一时间只保留一个待发动的访客技能；等对应时机实际发动后，才询问移去哪一张访客。
+            if ((general.xushaoJieGrants ?? []).length > 0) return
+            general.xushaoJieGrants = [pjjSkillId]
+            general.xushaoJieGrantVisitor = [pjjVisitorId]
             const pjjSkillName = getSkillDefById(pjjSkillId)?.name ?? pjjSkillId
             const pjjVisitorName = getGeneralById(pjjVisitorId)?.name ?? pjjVisitorId
-            addLog(state, `【${name}】【评鉴】获得访客【${pjjVisitorName}】的【${pjjSkillName}】（发动一次后失效）`)
-            const pjjOthers = pjjVisitors.filter(id => id !== pjjVisitorId)
-            const pjjOptions = [{ action: 'removeSelf', label: `移去“访客”【${pjjVisitorName}】并摸一张牌` }]
-            if (pjjOthers.length > 0) {
-                pjjOptions.push({ action: 'removeOther', label: '移去另一张“访客”' })
-            }
-            state.pendingResponseQueue.unshift({
-                type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-                targetGeneralIndex: selfIdx,
-                context: {
-                    skillId: 'xushao_jie_pingjian_remove', skillName: '评鉴',
-                    description: '选择一项：移去该“访客”并摸一张牌，或移去另一张“访客”',
-                    options: pjjOptions,
-                    xushao_jie_pingjian_visitorId: pjjVisitorId,
-                },
-            })
+            addLog(state, `【${name}】【评鉴】选定访客【${pjjVisitorName}】的【${pjjSkillName}】（不获得技能，于对应时机发动）`)
             return
         },
 

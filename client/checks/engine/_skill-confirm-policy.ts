@@ -14,7 +14,7 @@ import { respondSkillActivateConfirm } from '../../src/engine/ai-respond/skill-a
 import { respondChooseTarget } from '../../src/engine/ai-respond-targets'
 import { pickSkillOption } from '../../src/engine/ai-skill-option'
 import { maybeQianya } from '../../src/engine/game-actions/card-play'
-import { CardCategory } from 'sgsoffline-shared'
+import { BasicCardName, CardCategory, CardSuit, EquipSlot, EquipmentCardName } from 'sgsoffline-shared'
 
 const state = buildMatch(['liubei', 'zhangfei', 'zhenji'], ['sunquan', 'caocao', 'machao'])
 const seat = 0
@@ -333,5 +333,149 @@ check('悲歌：受伤的是队友应发动',
 check('悲歌：受伤的是敌人不发动',
     askCtx('caiwenji_jie_beige', { caiwenji_jie_beige_victimIndex: FOE_A }).action === 'decline',
     '别给对面回血')
+
+
+
+// ── 王者之战 / 新校准规则：激将、任能、护驾、制霸、魂姿、激昂②、奸雄 ──
+function confirmAt(st: any, seatIdx: number, ctx: any): any {
+    const payload: any = {}
+    respondSkillActivateConfirm(st, st.generals[seatIdx].playerId, ctx, seatIdx, payload)
+    return payload
+}
+
+console.log('[激将 / 任能 / 护驾 / 制霸 / 孙策 / 奸雄]')
+{
+    // 激将：刘备主公选「有杀且出杀收益最大」的蜀势力忠臣，而不是列表里第一个有杀的
+    const jj = buildMatch(['caocao', 'sunquan', 'machao'], ['liubei', 'guanyu', 'zhangfei'])
+    const jjSlashG = card('jj-sg', BasicCardName.ATTACK, CardSuit.SPADE, 7)
+    const jjSlashZ = card('jj-sz', BasicCardName.ATTACK, CardSuit.CLUB, 6)
+    jj.generals[1].hand = [jjSlashG]
+    jj.generals[2].hand = [jjSlashZ]
+    jj.generals[3].hand = []
+    jj.generals[3].hp = 1
+    jj.generals[3].maxHp = 4
+    jj.generals[4].hand = [card('jj-h4a', BasicCardName.DODGE, CardSuit.HEART, 2), card('jj-h4b', BasicCardName.DODGE, CardSuit.HEART, 3)]
+    jj.generals[5].hand = [card('jj-h5a', BasicCardName.DODGE, CardSuit.HEART, 4), card('jj-h5b', BasicCardName.DODGE, CardSuit.HEART, 5)]
+    const jjOwner = confirmAt(jj, 0, {
+        skillId: 'liubei_jijiang', liubei_jijiang_stage: 'owner',
+        options: [
+            { action: 'target:1', label: '关羽' },
+            { action: 'target:2', label: '张飞' },
+            { action: 'decline', label: '不发动' },
+        ],
+    })
+    check('激将：主公选有杀且能打到敌方残血目标的忠臣（不是第一个有杀者）',
+        jjOwner.action === 'target:2', `实际 ${jjOwner.action}`)
+    const jjAlly = confirmAt(jj, 2, {
+        skillId: 'liubei_jijiang', liubei_jijiang_stage: 'ally_use',
+        liubei_jijiang_owner_index: 0, liubei_jijiang_slash_card_id: jjSlashZ.id,
+        options: [
+            { action: 'slash:3', label: '残血空手敌人' },
+            { action: 'slash:4', label: '满手闪敌人' },
+            { action: 'slash:5', label: '满手闪敌人2' },
+            { action: 'skip', label: '不使用' },
+        ],
+    })
+    check('激将：忠臣优先杀残血空手的敌方目标', jjAlly.action === 'slash:3', `实际 ${jjAlly.action}`)
+    const jjSkip = confirmAt(jj, 2, {
+        skillId: 'liubei_jijiang', liubei_jijiang_stage: 'ally_use',
+        liubei_jijiang_owner_index: 0, liubei_jijiang_slash_card_id: jjSlashZ.id,
+        options: [
+            { action: 'slash:0', label: '只能打到主公' },
+            { action: 'skip', label: '不使用' },
+        ],
+    })
+    check('激将：攻击范围内只有己方角色时不出杀', jjSkip.action === 'skip', `实际 ${jjSkip.action}`)
+
+    // 任能：玩装备的忠臣优先送出高价值的装备；敌方主公不送
+    const rn = buildMatch(['caocao', 'guanyu', 'zhangfei'], ['sunshangxiang_jie', 'sunquan', 'lingtong'])
+    rn.generals[0].equip.weapon = card('rn-w', EquipmentCardName.QINGGANG_SWORD, CardSuit.SPADE, 6, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.WEAPON, attackRange: 2 })
+    rn.generals[0].equip.armor = card('rn-a', EquipmentCardName.EIGHT_TRIGRAMS, CardSuit.SPADE, 2, CardCategory.EQUIPMENT, { equipSlot: EquipSlot.ARMOR })
+    rn.generals[1].hand = []
+    rn.generals[1].hp = 1
+    const rnPick = confirmAt(rn, 0, {
+        skillId: 'sunquan_renneng', sunquan_renneng_lord_index: 1,
+        options: [{ action: 'slot:weapon' }, { action: 'slot:armor' }],
+    })
+    check('任能：界孙尚香优先交出主公最需要的八卦阵（不是列表第一项）',
+        rnPick.action === 'slot:armor', `实际 ${rnPick.action}`)
+    const rnFoePick = confirmAt(rn, 0, {
+        skillId: 'sunquan_renneng', sunquan_renneng_lord_index: 3,
+        options: [{ action: 'slot:weapon' }, { action: 'slot:armor' }],
+    })
+    check('任能：敌方拥有任能主公时不把装备送过去', rnFoePick.action === 'decline', `实际 ${rnFoePick.action}`)
+
+    // 护驾：忠臣只在主公濒危或自己有余裕时替主公出闪
+    const hj = buildMatch(['guanyu', 'machao', 'sunquan'], ['zhangliao', 'caocao', 'xiahoudun'])
+    const hjDodge = card('hj-d', BasicCardName.DODGE, CardSuit.HEART, 2)
+    hj.generals[0].hand = [hjDodge]
+    hj.generals[0].hp = 1
+    hj.generals[1].hp = 1
+    const hjPlay = confirmAt(hj, 0, {
+        skillId: 'hujia_play', caocao_hujia_lord_index: 1, candidateCardIds: [hjDodge.id],
+    })
+    check('护驾：主公濒危时忠臣交出闪', hjPlay.action === 'play' && hjPlay.cardId === hjDodge.id, hjPlay)
+    hj.generals[1].hp = 3
+    const hjHold = confirmAt(hj, 0, {
+        skillId: 'hujia_play', caocao_hujia_lord_index: 1, candidateCardIds: [hjDodge.id],
+    })
+    check('护驾：自己残血且只剩最后一张闪时留闪', hjHold.action === 'decline', `实际 ${hjHold.action}`)
+
+    // 制霸：同阵营吴势力队友给孙策杀并令自己摸牌；敌方孙策不给
+    const zb = buildMatch(['caocao', 'guanyu', 'zhangfei'], ['ganning', 'sunce', 'zhouyu'])
+    const zbGive = confirmAt(zb, 0, {
+        skillId: 'sunce_zhiba', sunce_zhiba_stage: 'giver', sunce_zhiba_lord_index: 1,
+        options: [{ action: 'give' }, { action: 'decline' }],
+    })
+    check('制霸：吴势力队友把结算后的杀交给同阵营孙策', zbGive.action === 'give', `实际 ${zbGive.action}`)
+    const zbFoe = confirmAt(zb, 0, {
+        skillId: 'sunce_zhiba', sunce_zhiba_stage: 'giver', sunce_zhiba_lord_index: 3,
+        options: [{ action: 'give' }, { action: 'decline' }],
+    })
+    check('制霸：敌方孙策不给杀', zbFoe.action === 'decline', `实际 ${zbFoe.action}`)
+    const zbDraw = confirmAt(zb, 1, {
+        skillId: 'sunce_zhiba', sunce_zhiba_stage: 'lord_draw', sunce_zhiba_user_index: 0,
+        options: [{ action: 'confirm' }, { action: 'decline' }],
+    })
+    check('制霸：孙策令同阵营出杀者摸一张', zbDraw.action === 'confirm', `实际 ${zbDraw.action}`)
+
+    // 魂姿（界孙策）：觉醒二选一不能默认 decline；安全且有桃摸牌，否则回复体力
+    const hz = buildMatch(['caocao', 'sunquan', 'machao'], ['sunce_jie', 'huatuo', 'zhouyu'])
+    hz.generals[0].hp = 1
+    hz.generals[0].hand = []
+    hz.generals[1].hand = []
+    const hzRecover = confirmAt(hz, 0, { skillId: 'sunce_jie_hunzi', mandatory: true,
+        options: [{ action: 'draw' }, { action: 'recover' }] })
+    check('魂姿（界孙策）：没有保命牌时回复体力而不是摸牌', hzRecover.action === 'recover', `实际 ${hzRecover.action}`)
+    hz.generals[1].hand = [card('hz-p', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    hz.generals[0].hand = [card('hz-d', BasicCardName.DODGE, CardSuit.HEART, 7)]
+    const hzDraw = confirmAt(hz, 0, { skillId: 'sunce_jie_hunzi', mandatory: true,
+        options: [{ action: 'draw' }, { action: 'recover' }] })
+    check('魂姿（界孙策）：队友有桃且手里有闪时摸牌', hzDraw.action === 'draw', `实际 ${hzDraw.action}`)
+
+    // 激昂②（界孙策）：残血不卖血拿牌，体力安全才发动
+    const jjDiscard = card('jj-red', BasicCardName.ATTACK, CardSuit.HEART, 8)
+    hz.discard = [jjDiscard]
+    hz.generals[0].hp = 1
+    const jjLow = confirmAt(hz, 0, { skillId: 'sunce_jiang_jie', sunce_jiang_jieCardId: jjDiscard.id })
+    check('激昂②（界孙策）：1血时不卖血拿牌', jjLow.action === 'decline', `实际 ${jjLow.action}`)
+    hz.generals[0].hp = 3
+    const jjSafe = confirmAt(hz, 0, { skillId: 'sunce_jiang_jie', sunce_jiang_jieCardId: jjDiscard.id })
+    check('激昂②（界孙策）：体力安全时失去1点体力拿红杀/决斗', jjSafe.action === 'confirm', `实际 ${jjSafe.action}`)
+
+    // 奸雄（界曹操）：没有特定伤害牌时也能拿本回合弃牌堆的牌
+    const jx = buildMatch(['sunquan', 'guanyu', 'machao'], ['caocao_jie', 'zhangliao', 'xiahoudun'])
+    const jxCard = card('jx-1', BasicCardName.PEACH, CardSuit.HEART, 3)
+    jxCard.discardTurn = jx.turnSerial
+    jx.discard = [jxCard]
+    const jxJie = confirmAt(jx, 0, { skillId: 'caocao_jianxiong' })
+    check('奸雄（界曹操）：无伤害牌时仍发动以拿本回合弃牌堆的牌', jxJie.action === 'confirm', `实际 ${jxJie.action}`)
+    const jxBase = buildMatch(['sunquan', 'guanyu', 'machao'], ['caocao', 'zhangliao', 'xiahoudun'])
+    const jxBaseCard = card('jx-b', BasicCardName.PEACH, CardSuit.HEART, 3)
+    jxBaseCard.discardTurn = jxBase.turnSerial
+    jxBase.discard = [jxBaseCard]
+    const jxBaseAct = confirmAt(jxBase, 0, { skillId: 'caocao_jianxiong' })
+    check('奸雄（标曹操）：没有造成伤害的牌时不空发', jxBaseAct.action === 'decline', `实际 ${jxBaseAct.action}`)
+}
 
 finishChecks('skill-confirm-policy')

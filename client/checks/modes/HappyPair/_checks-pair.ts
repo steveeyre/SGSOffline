@@ -14,7 +14,7 @@ import {
     TurnPhase,
 } from 'sgsoffline-shared'
 import { pendingCtx } from '../../../src/engine/pending-context'
-import { createDeck165 } from '../../../src/engine/cards'
+import { createDeck } from '../../../src/engine/cards'
 import { checkGameOver, toClientView } from '../../../src/engine/game-state'
 import { getGeneralPool, getGeneralById } from '../../../src/engine/generals'
 import {
@@ -36,9 +36,9 @@ assert(pool.some((g) => g.id === 'wenpin_jing') && pool.some((g) => g.id === 'zh
 const pools = buildPairPools()
 assert(pools.length === 4 && pools.every((p) => p.length === 5), '四池各 5 名')
 assert(new Set(pools.flat().map((g) => g.id)).size === 20, '四池互不重复（20 名）')
-const fullDeck = createDeck165('tongshuai161', false)
+const fullDeck = createDeck('tongshuai161', false)
 assert(fullDeck.length === 160, `关闭加强版开关的统一牌堆 160 张（实际 ${fullDeck.length}）`)
-assert(createDeck165('tongshuai161').length === 172, '打开「牌堆优化」后 172 张（含 5 宝物 + 5 毒 + 2 EX 锦囊）')
+assert(createDeck('tongshuai161').length === 172, '打开「牌堆优化」后 172 张（含 5 宝物 + 5 毒 + 2 EX 锦囊）')
 const lightnings = fullDeck.filter((c) => c.name === TrickCardName.LIGHTNING)
 assert(lightnings.length === 2, '牌堆含 2 张闪电')
 assert(lightnings.some((c) => c.suit === CardSuit.SPADE && c.value === 1), '闪电♠A')

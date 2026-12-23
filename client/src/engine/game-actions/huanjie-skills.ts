@@ -294,39 +294,6 @@ export function maybeLiuliMarkTurnStart(state: GameState, general: GeneralInstan
     addLog(state, `【${getGeneralName(general)}】的“流离”标记：本回合额外执行一个出牌阶段`)
 }
 
-// ─────────────────────────────────────────────────────────────
-// 谋吕布 · 利驭（无双向伤害+1 在 damage.ts 内联）
-// ─────────────────────────────────────────────────────────────
-
-/** 利驭（谋吕布）：使用【杀】造成伤害后，可获得其至多伤害数张牌 */
-export function maybeLvbuMouLiyu(
-    state: GameState,
-    attacker: GeneralInstance | null,
-    target: GeneralInstance,
-    amount: number,
-    fromSlash: boolean,
-): void {
-    if (!attacker || attacker === target || !attacker.alive || !target.alive) return
-    if (!fromSlash || !hasSkill(attacker, 'lvbu_mou_liyu')) return
-    if (!hasCardInArea(target)) return
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: indexOfGeneral(state, attacker),
-        context: {
-            skillId: 'lvbu_mou_liyu',
-            skillName: '利驭',
-            description: `获得【${getGeneralName(target)}】区域里至多${amount}张牌；若不含装备牌，其摸一张，否则视为你对其指定的另一名其他角色使用一张【决斗】`,
-            lvbu_liyu_targetIndex: indexOfGeneral(state, target),
-            liyuGainCount: amount,
-            options: [
-                { action: 'confirm', label: '发动【利驭】' },
-                { action: 'decline', label: '不发动' },
-            ],
-        },
-    })
-    addLog(state, `【${getGeneralName(attacker)}】可发动【利驭】`)
-}
-
 const confirmLvbuMouLiyu: ResponseHandler = (state, general, pending, data) => {
     const ctx = ctxOf(pending)
     state.pendingResponseQueue.shift()
@@ -993,28 +960,6 @@ export function zhangliaoShenZhitiDrawBonus(state: GameState): number {
     return Math.min(5, n)
 }
 
-/** 止啼②：其他角色的弃牌阶段结束时，若其有被废除的装备栏，弃置其区域内的等量张牌 */
-export function triggerZhangliaoShenZhiti(state: GameState, ending: GeneralInstance): void {
-    const owner = state.generals.find(g => g.alive && g !== ending
-        && hasSkill(g, 'zhangliao_shen_zhiti'))
-    if (!owner) return
-    const count = ((ending.abolishedSlots ?? []) as string[]).length
-    if (count <= 0) return
-    let discarded = 0
-    for (let i = 0; i < count; i++) {
-        const pool = [...ending.hand, ...equipCardsOf(ending)]
-        if (pool.length === 0) break
-        const card = pool[0]
-        const detached = detachCardFromHandOrEquip(state, ending, card.id)
-        if ('error' in detached) break
-        state.discard.push(detached)
-        discarded += 1
-    }
-    if (discarded > 0) {
-        addLog(state, `【${getGeneralName(owner)}】【止啼】弃置【${getGeneralName(ending)}】的${discarded}张牌`)
-    }
-}
-
 // ─────────────────────────────────────────────────────────────
 // 文聘 / 文聘-竞 · 守御
 // ─────────────────────────────────────────────────────────────
@@ -1100,15 +1045,6 @@ const confirmWenpinShouyu: ResponseHandler = (state, general, pending, data) => 
     }
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wenpin_yushou', confirmWenpinShouyu)
-
-// ─────────────────────────────────────────────────────────────
-// 界徐庶 · 荐言的追加维度（颜色/类别各限一次）
-// ─────────────────────────────────────────────────────────────
-
-/** 荐言已用维度：类别（basic/trick/equip）与颜色（red/black）各限一次 */
-export function jianyanUsedLabel(general: GeneralInstance, label: string): boolean {
-    return (general.jianyanUsed ?? []).includes(label)
-}
 
 // ─────────────────────────────────────────────────────────────
 // 谋吕布 · 无双②（伤害值修正）

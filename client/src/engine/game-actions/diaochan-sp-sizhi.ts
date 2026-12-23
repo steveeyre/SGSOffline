@@ -14,7 +14,7 @@
 import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse } from '../skill-registry'
 import { sizhiDrawAndAsk } from './jiaxu-sp-skills'
 import { pindianStart } from './pindian'
@@ -26,9 +26,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'diaochan_sp_sizhi', 
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'diaochan_sp_sizhi_target', (state: GameState, general: GeneralInstance, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'diaochan_sp_sizhi')
     const foeIdx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (foeIdx === undefined || !candidates.includes(foeIdx)) {
         return { error: '请选择一名有手牌的其他角色拼点' }
     }

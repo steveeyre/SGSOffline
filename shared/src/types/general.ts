@@ -267,8 +267,13 @@ export interface GeneralBalanceExtMarks {
 export interface GeneralBrawlMarks {
     /** 盈门（界许劭）：“访客”武将 id 列表（游戏开始时置 4 张，回合开始时补至 4 张） */
     yingmenVisitors?: string[]
-    /** 评鉴（界许劭）：以此法获得、尚未失效的“访客”技能 id（每项发动一次即移除） */
+    /** 评鉴（界许劭）：已选定、等待于对应时机发动的“访客”技能 id（不进入 acquiredSkills，最多一个） */
     xushaoJieGrants?: string[]
+    /** 评鉴（界许劭）：本轮已选定、尚未发动的“访客”技能来源武将 id（用于触发后移去该访客） */
+    xushaoJieGrantVisitor?: string[]
+
+    /** 谮毁（界孙鲁班）：本回合已因选项2失效 */
+    sunlubanJieZenglingInvalidTurn?: number
 
     /** 评荐（许劭）：已获得过的技能 ID */
     pingjianGained?: string[]
@@ -362,6 +367,9 @@ export interface GeneralBrawlMarks {
 
     /** 活墨（钟繇）：本回合已使用过的基本牌牌名（属性杀归并为 attack） */
     basicUsedThisTurn?: string[]
+
+    /** 【酒】的「每阶段限一次」记账键：	urnSerial:turnPhase:actionPhaseSerial（换出牌阶段即重新给额度） */
+    wineUsedPhaseKey?: string
 
     /** 品第：本回合发动次数、已选角色与已用类别 */
     pindiCount?: number
@@ -1402,6 +1410,10 @@ export interface GeneralBrawlMarks {
     qiantunOwnerCardId?: string
     /** 威肆（司马昭）：移出游戏直到回合结束的手牌 */
     weisiExiled?: Card[]
+    /** 集军（张梁）：置于武将牌上的判定牌，称为“方” */
+    zhangliangFang?: Card[]
+    /** 方统（张梁）：结束阶段已询问的阶段键 */
+    zhangliangFangtongEndKey?: string
     /** 调虎离山：不计入距离和座次、不能使用牌、不能成为任何牌的目标，直到当前回合结束（下回合开始时清除） */
     diaohuShadow?: boolean
     /** 壮誓（势魏延）①：本阶段还剩几张牌可以「无距离限制且不可被响应」 */
@@ -2174,7 +2186,7 @@ export interface GeneralBrawlMarks {
     jiaojieFirstTypeTurn?: number
     /** 矫节：首张牌类型 */
     jiaojieFirstType?: string
-    /** 矫节：本回合已触发 */
+    /** 矫节：本回合已触发（文本无每回合限一次，已不使用；保留字段兼容旧存档） */
     jiaojieUsedTurn?: number
     /** 抚驭（族诸葛诞）：本回合已发动 */
     fuyuTurn?: number
@@ -2182,9 +2194,13 @@ export interface GeneralBrawlMarks {
     fenshiTurn?: number
     /** 承望（族诸葛瞻）：转换态（true=阳） */
     chengwangYang?: boolean
-    /** 承望：本回合已用过的花色 */
+    /** 承望：本轮已用过的花色（文本「每轮你首次使用一个花色的牌后」） */
+    chengwangSuitsRound?: string[]
+    /** 承望：本轮记录（roundSerial；旧存档字段 chengwangTurn / chengwangSuitsTurn 不再读取） */
+    chengwangRound?: number
+    /** @deprecated 旧「按回合」字段，改按轮后不再读写 */
     chengwangSuitsTurn?: string[]
-    /** 承望：本回合已触发 */
+    /** @deprecated 旧「按回合」字段，改按轮后不再读写 */
     chengwangTurn?: number
     /** 扶摇（族诸葛果）：转换态（true=阳） */
     fuyaoYang?: boolean

@@ -35,6 +35,7 @@ import { classifyVerdict, hashDesc } from './_variant-text-util'
  * 技能、只是文本不同，那正确做法是改用基 id 共享实现，并逐条确认差异。
  */
 const VARIANT_ONLY_SKILL_IDS: ReadonlySet<string> = new Set([
+    'sunluban_jie_zengling', 'sunluban_jie_jiaojin',
     'yuanshao_jie_luanji',
     'caocao_jie_qingzheng', 'caocao_jie_shuzhi',
     // 行殇 / 放逐 / 举才只有界曹丕有（普通曹丕未实装），潜龙按 id 授予这两条

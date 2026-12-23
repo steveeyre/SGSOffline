@@ -14,7 +14,7 @@ import { registerHandCardGate } from './legal-gates'
 import { BasicCardName, Card, CardCategory, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { registerSkillResponse } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
@@ -116,8 +116,10 @@ export function maybeChengongSpMangfu(state: GameState, active: GeneralInstance)
         if (!hasSkill(owner, 'chengong_sp_mangfu')) continue
         // 同一个回合只发动一次
         if (owner.chengongMangfuTurn === state.turnSerial) continue
-        if (state.pendingResponseQueue.some((p) => pendingCtx(p).skillId === 'chengong_sp_mangfu'
-            && pendingCtx(p).chengong_sp_mangfu_victimIndex === activeIdx)) continue
+        if (state.pendingResponseQueue.some((p) => {
+            const ctx = skillPendingCtx(p, 'chengong_sp_mangfu')
+            return ctx.skillId === 'chengong_sp_mangfu' && ctx.chengong_sp_mangfu_victimIndex === activeIdx
+        })) continue
         // 获得张数由发动者选择（至多两张），不能默认拿满
         const mangfuOptions = active.hand.length >= 2
             ? [
@@ -144,9 +146,9 @@ export function maybeChengongSpMangfu(state: GameState, active: GeneralInstance)
 
 /** 莽伏：确认后按所选张数随机获得手牌（与突袭同一口径），再发动等量次“设伏” */
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'chengong_sp_mangfu', (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'chengong_sp_mangfu')
     state.pendingResponseQueue.shift()
-    const victim = state.generals[(ctx.chengong_sp_mangfu_victimIndex as number) ?? -1]
+    const victim = state.generals[ctx.chengong_sp_mangfu_victimIndex ?? -1]
     const action = String(data.action ?? '')
     const want = action === 'take2' ? 2 : action === 'take1' ? 1 : 0
     if (want === 0 || !victim?.alive || victim.hand.length === 0) {
@@ -210,9 +212,9 @@ export function initChengongSpSkills(deps: {
 
 /** 狭策：选定目标后挂上限用标记，目标下个回合开始时生效 */
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'chengong_sp_xiace', (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'chengong_sp_xiace')
     const targetIdx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (targetIdx === undefined || !candidates.includes(targetIdx)) {
         if (String(data.action ?? '') === 'decline') {
             state.pendingResponseQueue.shift()

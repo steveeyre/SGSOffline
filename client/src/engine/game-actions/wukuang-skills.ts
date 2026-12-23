@@ -47,7 +47,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral, isSlashLikeCard } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral, recoverHp } from './base'
 import { drawForGeneral, loseHp, registerDamageHook } from './damage'
@@ -156,7 +156,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIANZHU, ((state, gen
     if (excess > 0) {
         deps.askPickCard(state, general, `${LIANZHU}_discard`, '联诛',
             `手牌超出 ${size} 张，弃置 ${excess} 张`,
-            { count: excess, mode: 'discard', extra: { lianzhuTarget: size } })
+            { count: excess, mode: 'discard', extra: { wukuang_lianzhu_target: size } })
         return
     }
     drawToSize(state, general, size)
@@ -165,8 +165,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIANZHU, ((state, gen
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LIANZHU}_discard`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const size = (ctx.lianzhuTarget as number | undefined) ?? general.hand.length
+    const ctx = skillPendingCtx(pending, LIANZHU)
+    const size = ctx.wukuang_lianzhu_target ?? general.hand.length
     const ids = ((data.cardIds as string[] | undefined) ?? []).slice(0, Math.max(1, general.hand.length - size))
     state.pendingResponseQueue.shift()
     for (const id of ids) {
@@ -206,23 +206,29 @@ registerCardUseInterceptHook((state, user, card, cardIdx, targets, extra) => {
                 { action: 'activate', label: '伤害+1' },
                 { action: 'decline', label: '不发动' },
             ],
-            kongchengCardId: card.id,
-            kongchengUserIndex: indexOfGeneral(state, user),
-            kongchengTargetIndex: zglIdx,
+            zhugeliang_shi_kongcheng_cardId: card.id,
+            zhugeliang_shi_kongcheng_userIndex: indexOfGeneral(state, user),
+            zhugeliang_shi_kongcheng_targetIndex: zglIdx,
         },
     })
     return true
 })
 
+type KongchengContext = {
+    zhugeliang_shi_kongcheng_cardId?: string
+    zhugeliang_shi_kongcheng_userIndex?: number
+    zhugeliang_shi_kongcheng_targetIndex?: number
+}
+
 /** 重新走一遍这次用牌（可能去掉势诸葛亮） */
 function resumeKongcheng(
     state: GameState,
-    ctx: Record<string, unknown>,
+    ctx: KongchengContext,
     removeTarget: boolean,
 ): void {
-    const cardId = ctx.kongchengCardId as string | undefined
-    const userIdx = ctx.kongchengUserIndex as number | undefined
-    const targetIdx = ctx.kongchengTargetIndex as number | undefined
+    const cardId = ctx.zhugeliang_shi_kongcheng_cardId
+    const userIdx = ctx.zhugeliang_shi_kongcheng_userIndex
+    const targetIdx = ctx.zhugeliang_shi_kongcheng_targetIndex
     const user = userIdx !== undefined ? state.generals[userIdx] : undefined
     if (!cardId || !user || targetIdx === undefined) return
     const idx = user.hand.findIndex(c => c.id === cardId)
@@ -245,36 +251,37 @@ function resumeKongcheng(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, KONGCHENG, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, KONGCHENG)
     state.pendingResponseQueue.shift()
     if (data.action !== 'activate') {
         resumeKongcheng(state, ctx, false)
         return
     }
-    general.kongchengCardId = ctx.kongchengCardId as string
-    general.kongchengUserId = ctx.kongchengUserIndex as number
+    general.kongchengCardId = ctx.zhugeliang_shi_kongcheng_cardId
+    general.kongchengUserId = ctx.zhugeliang_shi_kongcheng_userIndex
     general.kongchengHit = false
     addLog(state, `【${getGeneralName(general)}】【空城】令此牌伤害+1，交由使用者选择`)
-    const userIdx = ctx.kongchengUserIndex as number
+    const userIdx = ctx.zhugeliang_shi_kongcheng_userIndex as number
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: userIdx,
         context: {
-            ...ctx,
+            zhugeliang_shi_kongcheng_cardId: ctx.zhugeliang_shi_kongcheng_cardId,
+            zhugeliang_shi_kongcheng_userIndex: userIdx,
+            zhugeliang_shi_kongcheng_targetIndex: ctx.zhugeliang_shi_kongcheng_targetIndex,
             skillId: `${KONGCHENG}_choice`, skillName: '空城',
             description: '此牌伤害+1：1.此牌无效 2.不无效（若其未受伤则你失去1点体力）',
             options: [
                 { action: 'negate', label: '此牌无效' },
                 { action: 'accept', label: '不无效' },
             ],
-            kongchengStage: 'choice',
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KONGCHENG}_choice`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const targetIdx = ctx.kongchengTargetIndex as number | undefined
+    const ctx = skillPendingCtx(pending, KONGCHENG)
+    const targetIdx = ctx.zhugeliang_shi_kongcheng_targetIndex
     const zgl = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     state.pendingResponseQueue.shift()
     if (data.action === 'negate') {
@@ -338,13 +345,11 @@ export function maybeYuanlvTurnEnd(state: GameState): void {
                 count: 1,
                 mode: 'yuanlv',
                 candidateCardIds: candidates.map(c => c.id),
-                extra: { yuanlvRound: round },
             })
     }
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${YUANLV}_pick`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (data.action === 'decline' || ids.length === 0) {
         state.pendingResponseQueue.shift()
@@ -361,8 +366,6 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${YUANLV}_pick`, ((state, g
     general.hand.push(card)
     general.yuanlvNames = [...(general.yuanlvNames ?? []), String(card.name)]
     addLog(state, `【${getGeneralName(general)}】【远虑】获得本回合进入弃牌堆的【${card.name}】`)
-    // 保留 ctx 读取，提醒这里与询问时的轮次一致
-    void ctx
 }) as ResponseHandler)
 
 // ═════════════════════════════════════
@@ -410,13 +413,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, WEILV, ((state, gener
         .map(({ i }) => i)
     if (cands.length === 0) return
     deps.askChooseTarget(state, general, `${WEILV}_target`, '维律',
-        '选择获得装备牌并回复体力的角色', cands, { weilvSlot: slot })
+        '选择获得装备牌并回复体力的角色', cands, { xiangchong_weilv_slot: slot })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WEILV}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const slot = ctx.weilvSlot as EquipSlot | undefined
-    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
+    const ctx = skillPendingCtx(pending, WEILV)
+    const slot = ctx.xiangchong_weilv_slot
+    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? pendingCtx(pending).targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx as number] : undefined
     if (!slot || !target?.alive) return
@@ -450,13 +453,13 @@ export function maybeTongshangRoundStart(state: GameState): void {
         if (candidates.length === 0) continue
         // 指定谁共享装备由向宠自己选，不再由引擎取第一个其他角色
         deps.askChooseTarget(state, general, `${TONGSHANG}_target`, '同裳',
-            '选择一名其他角色，本轮与你共享装备效果', candidates, { tongshangRound: round })
+            '选择一名其他角色，本轮与你共享装备效果', candidates)
     }
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${TONGSHANG}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, TONGSHANG)
+    const candidates = ctx.candidateIndices ?? []
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (targetIdx === undefined || !candidates.includes(targetIdx)) return { error: '请选择一名其他角色' }
     const partner = state.generals[targetIdx]

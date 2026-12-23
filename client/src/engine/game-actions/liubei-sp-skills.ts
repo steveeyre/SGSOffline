@@ -13,7 +13,7 @@ import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { liubei_sp_chengbian_bonus } from './liubei-sp-trigger'
@@ -22,7 +22,7 @@ import { revealDelayedPindian } from './delayed-pindian'
 import { startDelayedPindian } from './delayed-pindian-start'
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liubei_sp_chengbian', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'liubei_sp_chengbian')
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm' || !general.alive) return
     const candidates = state.generals
@@ -44,10 +44,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liubei_sp_chengbian'
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liubei_sp_chengbian_target', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'liubei_sp_chengbian')
     state.pendingResponseQueue.shift()
     if (!general.alive) return
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const allowed = ctx.candidateIndices ?? []
     const pickIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (pickIdx === undefined || !allowed.includes(pickIdx)) return
     const target = state.generals[pickIdx]
@@ -55,7 +55,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liubei_sp_chengbian_tar
     const drawn = drawCards(state, 1)
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【乘变】摸${drawn.length}张牌`)
-    const bonus = (ctx.liubei_sp_chengbian_bonus as number | undefined) ?? liubei_sp_chengbian_bonus(state)
+    const bonus = ctx.liubei_sp_chengbian_bonus ?? liubei_sp_chengbian_bonus(state)
     startDelayedPindian(state, general, target, 'liubei_sp_chengbian', '乘变', {
         initiatorValueBonus: bonus,
     })
@@ -106,16 +106,4 @@ export function resolveChengbianDuel(state: GameState, initiatorIndex: number, t
     const drawn = drawCards(state, need)
     winner.hand.push(...drawn)
     addLog(state, `【${getGeneralName(winner)}】【乘变】拼点赢，将手牌摸至体力上限（摸${drawn.length}张）`)
-}
-
-/** 把一张手牌当【杀】打出（供 duel-response 的 liubei_sp_chengbian_active 分支调用） */
-export function convertCardAsSlash(
-    state: GameState,
-    general: GeneralInstance,
-    card: Card,
-): void {
-    const idx = general.hand.findIndex(c => c.id === card.id)
-    if (idx >= 0) general.hand.splice(idx, 1)
-    state.discard.push(card)
-    addLog(state, `【${getGeneralName(general)}】【乘变】将${cardFullName(card)}当【杀】打出`)
 }

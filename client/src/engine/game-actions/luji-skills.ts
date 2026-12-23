@@ -16,7 +16,7 @@
 import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { indexOfGeneral } from './base'
 import { dealDamage } from './damage'
@@ -58,21 +58,21 @@ registerDamagePreventHook('huaiyu', 10, (ctx: DamagePreventCtx) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HUAIYU, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, HUAIYU)
     state.pendingResponseQueue.shift()
-    const target = state.generals[(ctx.luji_huaiyu_targetIndex as number) ?? -1] ?? general
+    const target = state.generals[ctx.luji_huaiyu_targetIndex ?? -1] ?? general
     if (!target?.alive) return
     if (data.action === 'confirm' && (target.orangeMarks ?? 0) > 0) {
         target.orangeMarks = (target.orangeMarks ?? 1) - 1
-        addLog(state, `【${getGeneralName(target)}】的“橘”防止了${(ctx.luji_huaiyu_amount as number) ?? 1}点伤害`
+        addLog(state, `【${getGeneralName(target)}】的“橘”防止了${ctx.luji_huaiyu_amount ?? 1}点伤害`
             + `（剩余 ${target.orangeMarks} 个）`)
         return
     }
     // 放弃：把同一笔伤害原样结算回去（参数里已带 skipHuaiyu，不会再问一次）
-    const attacker = state.generals[(ctx.luji_huaiyu_attackerIndex as number) ?? -1] ?? null
+    const attacker = state.generals[ctx.luji_huaiyu_attackerIndex ?? -1] ?? null
     const opts = (ctx.luji_huaiyu_resumeOpts as Record<string, unknown> | undefined) ?? {}
-    dealDamage(state, attacker, target, (ctx.luji_huaiyu_amount as number) ?? 1,
-        ctx.luji_huaiyu_cardId as string | undefined, { ...opts, skipHuaiyu: true } as any)
+    dealDamage(state, attacker, target, ctx.luji_huaiyu_amount ?? 1,
+        ctx.luji_huaiyu_cardId, { ...opts, skipHuaiyu: true } as any)
 }) as ResponseHandler)
 
 /** 整论可发动的条件：有技能、且“橘”数小于体力上限 */

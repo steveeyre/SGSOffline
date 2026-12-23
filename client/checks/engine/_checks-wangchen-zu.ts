@@ -61,7 +61,7 @@ console.log('[族王沈：岸然 / 告变 / 中流]')
     handleRespond(s2, HUMAN_PLAYER_ID, { action: 'anran_team' } as any)
     const anranPick = findPending(s2, 'wangchen_zu_anran_target')
     check('岸然②：至多 X 名角色由发动者自己选（不是引擎代选）',
-        !!anranPick && ((anranPick.context as any).maxPicks === 2), queue(s2))
+        !!anranPick && pendingCtx(anranPick).maxPicks === 2, queue(s2))
     handleRespond(s2, HUMAN_PLAYER_ID, { targetIndices: [4] } as any)
     check('岸然：第二次 X=2，令所选角色各摸一张',
         s2.generals[4].hand.length === before2 + 1, [before2, s2.generals[4].hand.length])

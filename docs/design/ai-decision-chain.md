@@ -1,6 +1,6 @@
 # AI 决策链路（模块与判据）
 
-> 状态：有效 ｜ 基线：HEAD `bc1eeba` + 2026-12-06 工作区 ｜ 核对：2026-12-06
+> 状态：有效（描述当前实现；按文件与函数名定位，不写行号）
 > 上游：[ai-play-scoring.md](ai-play-scoring.md)（出牌评分）、[ai-opponent-model.md](ai-opponent-model.md)（手牌推断）、[ai-keep-tendency.md](ai-keep-tendency.md)（留牌）、[ai-taunt-vector.md](ai-taunt-vector.md)（威胁）
 > 下游：`client/src/engine/local-ai*.ts`、`ai-*.ts`
 > 写法约定：**只写文件与函数名，不写行号**。模块会被拆、行号必然失效；2026-12-05 那次拆分让 1,028 个行号指针一夜作废，原稿归档在 `docs/log/2026-12-05-ai-chain/`。

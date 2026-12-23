@@ -12,7 +12,7 @@ import type { GameState, GeneralInstance } from 'sgsoffline-shared'
 import { ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse } from '../skill-registry'
 import { hasCardInArea, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -53,8 +53,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JUEQING, (state, gene
     state.pendingResponseQueue.shift()
     if (!general?.alive) return
     if (String(data.action ?? '') === 'decline') return
-    const ctx = pendingCtx(pending)
-    const idxList = ((ctx.zhangchunhua_jueqing_targetIndices as number[] | undefined) ?? [])
+    const ctx = skillPendingCtx(pending, JUEQING)
+    const idxList = (ctx.zhangchunhua_jueqing_targetIndices ?? [])
         .filter((idx) => {
             const target = state.generals[idx]
             return !!target?.alive && hasCardInArea(target)

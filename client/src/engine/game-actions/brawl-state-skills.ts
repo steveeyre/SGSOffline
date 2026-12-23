@@ -14,7 +14,7 @@ import { registerDamageModifyHook } from './damage-modify-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathRecordedHook } from './dying-hooks'
 import { engineDeps } from './generals-shared'
-import { askChooseTarget, askSkill, dealDamage, drawForGeneral } from './damage'
+import { askChooseTarget, askSkill, dealDamage, drawForGeneral, drawCardsToHand } from './damage'
 import { askPickCard } from './skill-primitives'
 import { clearEquipSlot, currentRound, discardCardsOf, hasSkill, indexOfGeneral, isWithinDistanceOne, recoverHp } from './base'
 
@@ -55,13 +55,6 @@ function isBlackCard(card: Card): boolean {
 
 function isRedCard(card: Card): boolean {
     return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-}
-
-function drawCardsTo(state: GameState, general: GeneralInstance, n: number): number {
-    if (n <= 0 || !general.alive) return 0
-    const drawn = drawForGeneral(state, general, n)
-    general.hand.push(...drawn)
-    return drawn.length
 }
 
 function moveHandCard(state: GameState, from: GeneralInstance, to: GeneralInstance, cardId: string): Card | undefined {
@@ -437,7 +430,7 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
         const res = engineDeps().useVirtualSlash(state, actor, targetIdx, { label: '【摹画】', noRange: true, noLimit: true })
         if (res && 'error' in res) { addLog(state, `【摹画】${res.error}`); return }
         if (aliveTargets.includes(targetIdx)) {
-            const n = drawCardsTo(state, owner, 1)
+            const n = drawCardsToHand(state, owner, 1)
             addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
         }
         return
@@ -445,7 +438,7 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
     if (rec.category === String(CardCategory.BASIC)) {
         if (rec.name === String(BasicCardName.PEACH)) {
             if (actor.hp < actor.maxHp) recoverHp(state, actor, 1)
-            const n = drawCardsTo(state, owner, 1)
+            const n = drawCardsToHand(state, owner, 1)
             addLog(state, `【${getGeneralName(owner)}】【摹画】视为【${getGeneralName(actor)}】使用【桃】，摸${n}张牌`)
         }
         return
@@ -456,14 +449,14 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
         || name === TrickCardName.ARROWS) {
         engineDeps().executeVirtualTrick(state, actor, name, rec.suit as CardSuit, rec.value, [], false)
         if (aliveTargets.length > 0) {
-            const n = drawCardsTo(state, owner, aliveTargets.length)
+            const n = drawCardsToHand(state, owner, aliveTargets.length)
             addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
         }
         return
     }
     if (aliveTargets.length === 0) return
     engineDeps().executeVirtualTrick(state, actor, name, rec.suit as CardSuit, rec.value, [aliveTargets[0]], false)
-    const n = drawCardsTo(state, owner, 1)
+    const n = drawCardsToHand(state, owner, 1)
     addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
 }
 
@@ -535,8 +528,8 @@ registerCardUseInterceptHook((state, user, card, _cardIdx, targets) => {
         if (!isPair) continue
         if (owner.fudaoPairTurn === turn) continue
         owner.fudaoPairTurn = turn
-        const d1 = drawCardsTo(state, owner, 2)
-        const d2 = drawCardsTo(state, partner, 2)
+        const d1 = drawCardsToHand(state, owner, 2)
+        const d2 = drawCardsToHand(state, partner, 2)
         addLog(state, `【${getGeneralName(owner)}】【抚悼】：与【${getGeneralName(partner)}】互相指定，各摸${d1}/${d2}张牌`)
     }
     // 2) 决裂：拥有决裂标记的角色使用黑色牌指定丁夫人后本回合不能再使用牌

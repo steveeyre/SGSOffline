@@ -22,7 +22,7 @@ export const PROBE_SEAT = 'auto'
 
 /** 探针覆盖到的乱斗池武将（顺序无关，检查按集合比对） */
 export const PROBED_GENERALS: readonly string[] = [
-    'jiping', 'shu_zhangliang', 'wangling', 'wangrong', 'xinxianying', 'zhangfei_sp', 'sunshangxiang_xing', 'zhangren', 'caofang', 'simazhao',
+    'jiping', 'shu_zhangliang', 'zhangliang', 'wangling', 'wangrong', 'xinxianying', 'zhangfei_sp', 'sunshangxiang_xing', 'zhangren', 'caofang', 'simazhao',
     'baoxin', 'bianyue', 'bulianshi_jie', 'buzhi',
     'caifuren_jie', 'caimao', 'caiwenji_jie', 'caiwenji_sp', 'cangci',
     'caoang', 'caocao_jie', 'caochong_jie', 'caochong_shu', 'caochun',
@@ -33,7 +33,7 @@ export const PROBED_GENERALS: readonly string[] = [
     'chengji', 'chengong_jie', 'chengong_sp', 'chengpu_jie', 'chengpu_shi',
     'chengui', 'chengyu', 'chenlin', 'chenqun',
     'chenqun_shi', 'chenqun_sp', 'chenqun_zu', 'chentai_zu',
-    'chunyuqiong_mou', 'cuiyan', 'daqiao_mou', 'dengai',
+    'chunyuqiong_mou', 'cuiyan', 'daqiao_jie', 'sunluban_jie', 'dengai',
     'dengai_shan', 'dengzhi', 'dianwei_jie', 'diaochan_jie',
     'diaochan_sp', 'dingfeng_jie', 'dingfeng_xing', 'dongbai',
     'dongcheng', 'donghe', 'dongyun', 'dongzhuo', 'dongzhuo_xing',

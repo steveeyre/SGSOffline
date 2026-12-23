@@ -138,7 +138,7 @@ export function syncQianlongCardGains(state: GameState): void {
 }
 
 /** 给“获得牌”统计打基线（开局手牌不算获得） */
-export function initQianlong(state: GameState): void {
+export function initQianlongState(state: GameState): void {
     const baseline = new Map<number, Set<string>>()
     state.generals.forEach((g, i) => baseline.set(i, areaCardIds(g)))
     gainBaseline.set(state, baseline)

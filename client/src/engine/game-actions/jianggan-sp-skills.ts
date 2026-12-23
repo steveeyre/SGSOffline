@@ -11,7 +11,7 @@ import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { dealDamage, loseHp, registerDamageInterceptHook, removeCardFromHandOrEquip } from './damage'
@@ -64,14 +64,14 @@ export function maybeJiangganSpDuibian(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_sp_duibian', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'jianggan_sp_duibian')
     state.pendingResponseQueue.shift()
-    const attacker = state.generals[(ctx.jianggan_sp_duibian_attackerIndex as number) ?? -1]
+    const attacker = state.generals[ctx.jianggan_sp_duibian_attackerIndex ?? -1]
     if (data.action !== 'confirm') {
         // 放弃：把这次伤害原样结算回去
         if (attacker?.alive && general.alive) {
-            dealDamage(state, attacker, general, (ctx.jianggan_sp_duibian_amount as number) ?? 1,
-                ctx.jianggan_sp_duibian_cardId as string | undefined,
+            dealDamage(state, attacker, general, ctx.jianggan_sp_duibian_amount ?? 1,
+                ctx.jianggan_sp_duibian_cardId,
                 { ...(ctx.jianggan_sp_duibian_opts as Record<string, unknown> | undefined), skipDuibian: true } as any)
         }
         return
@@ -82,10 +82,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_sp_duibian'
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_sp_duibian_reveal', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'jianggan_sp_duibian')
     state.pendingResponseQueue.shift()
-    const attacker = state.generals[(ctx.jianggan_sp_duibian_attackerIndex as number) ?? -1]
-    const target = state.generals[(ctx.jianggan_sp_duibian_targetIndex as number) ?? -1]
+    const attacker = state.generals[ctx.jianggan_sp_duibian_attackerIndex ?? -1]
+    const target = state.generals[ctx.jianggan_sp_duibian_targetIndex ?? -1]
     if (data.action !== 'confirm' || !attacker?.alive || !target?.alive) return
     const pool = [
         ...attacker.hand.map(c => c.id),
@@ -108,8 +108,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'jianggan_sp_duibian_
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'jianggan_sp_duibian_pick', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const attacker = state.generals[(ctx.jianggan_sp_duibian_attackerIndex as number) ?? -1]
+    const ctx = skillPendingCtx(pending, 'jianggan_sp_duibian')
+    const attacker = state.generals[ctx.jianggan_sp_duibian_attackerIndex ?? -1]
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '请选择一张牌' }
     if (!attacker?.alive) { state.pendingResponseQueue.shift(); return }

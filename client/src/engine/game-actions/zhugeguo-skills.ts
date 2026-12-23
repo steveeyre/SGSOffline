@@ -24,7 +24,7 @@ import { cardFullName } from '../card-utils'
 import { drawCards } from '../deck'
 import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerSkillUseCase } from './use-case-registry'
@@ -32,7 +32,7 @@ import { askPickCard } from './skill-primitives'
 import {
     currentRound, discardCardsOf, hasSkill, indexOfGeneral, kingdomOf, recoverHp,
 } from './base'
-import { currentPhaseKey, drawForGeneral, loseHp } from './damage'
+import {currentPhaseKey, loseHp, drawToHand} from './damage'
 import { engineDeps, isDamageCard } from './generals-shared'
 import { registerCardTargetedHook } from '../rule-hooks'
 import { registerEquipEnterHook } from './equip-enter-hooks'
@@ -90,13 +90,6 @@ function pushAsk(
     }
     if (unshift) state.pendingResponseQueue.unshift(pending)
     else state.pendingResponseQueue.push(pending)
-}
-
-function drawToHand(state: GameState, general: GeneralInstance, count: number): Card[] {
-    if (!general.alive || count <= 0) return []
-    const drawn = drawForGeneral(state, general, count) ?? []
-    if (drawn.length > 0) general.hand.push(...drawn)
-    return drawn
 }
 
 function removeFromHand(general: GeneralInstance, cardId: string): Card | undefined {
@@ -161,23 +154,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_QIRANG, ((state, 
     }
 }) as ResponseHandler)
 
-/** 祈禳②：普通锦囊多选择一个目标时的候选目标 */
-export function qirangExtraTrickCandidates(
-    state: GameState,
-    general: GeneralInstance,
-    card: Card,
-    baseTargets: GeneralInstance[],
-): number[] {
-    if (!card.zhugeguoQirangExtraTarget) return []
-    if (card.category !== CardCategory.TRICK || card.trickType !== TrickType.INSTANT) return []
-    const selfIdx = indexOfGeneral(state, general)
-    const baseIds = baseTargets.map(t => indexOfGeneral(state, t))
-    return state.generals
-        .map((g, idx) => ({ g, idx }))
-        .filter(({ g, idx }) => g.alive && idx !== selfIdx && !baseIds.includes(idx))
-        .map(({ idx }) => idx)
-}
-
 export function maybeZhugeguoYuhuaEnd(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, ZHUGEGUO_YUHUA)) return
     if (general.zhugeguoYuhuaTurn === state.turnSerial) return
@@ -241,7 +217,7 @@ export function maybeXingwenchouLianzhanDefer(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_LIANZHAN, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, 'wenchou_xing')
     state.pendingResponseQueue.shift()
     const card = general.hand.find(c => c.id === ctx.wenchou_xing_lianzhan_card_id)
         ?? state.discard.find(c => c.id === ctx.wenchou_xing_lianzhan_card_id)
@@ -251,7 +227,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_LIANZHAN, ((state
     const resume = (targetIndices: number[]) => handleUseCardImpl(state, general.playerId, {
             cardId: card.id,
             targetIndices,
-            extra: { ...((ctx.wenchou_xing_lianzhan_extra as Record<string, unknown>) ?? {}), __lianzhanResume: true },
+            extra: { ...(ctx.wenchou_xing_lianzhan_extra ?? {}), __lianzhanResume: true },
         } as any)
     if (action === 'decline') {
         resume([baseIdx])
@@ -416,8 +392,8 @@ registerSkillUseCase(YANLIANG_XING_XIAOJUE, ((a: any) => {
 }) as any)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'yanliang_xing_xiaojue_recast', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as any
-    const target = state.generals[Number(ctx.yanliang_xing_xiaojue_target ?? -1)]
+    const ctx = skillPendingCtx(pending, 'yanliang_xing')
+    const target = state.generals[ctx.yanliang_xing_xiaojue_target ?? -1]
     state.pendingResponseQueue.shift()
     if (!general.alive) return
     const selfPick = pickedIdsOf(data).filter(id => general.hand.some(c => c.id === id))
@@ -464,10 +440,10 @@ registerCardTargetedHook((state, user, card, targets) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CILV, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, 'zhupeilan')
     state.pendingResponseQueue.shift()
     if (actionOf(data) === 'decline') return
-    const remain = (ctx.zhupeilan_cilv_remain as number[] | undefined) ?? zhupeilan_cilv_remaining(general)
+    const remain = ctx.zhupeilan_cilv_remain ?? zhupeilan_cilv_remaining(general)
     const drawn = drawToHand(state, general, remain.length)
     addLog(state, `【${getGeneralName(general)}】【辞虑】摸了${drawn.length}张牌`)
     if (general.hand.length > general.maxHp) {
@@ -487,12 +463,12 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CILV, ((state, ge
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CILV_CHOICE, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, 'zhupeilan')
     state.pendingResponseQueue.shift()
     const action = actionOf(data)
     if (!action.startsWith('opt:')) return
     const opt = Number(action.slice(4))
-    const remain = (ctx.zhupeilan_cilv_remain as number[] | undefined) ?? []
+    const remain = ctx.zhupeilan_cilv_remain ?? []
     if (!remain.includes(opt)) return
     general.zhupeilanCilvRemoved = [...(general.zhupeilanCilvRemoved ?? []), opt]
     const card = state.discard.find(c => c.id === ctx.zhupeilan_cilv_card_id)
@@ -567,8 +543,8 @@ registerDyingEntryHook(50, ({ state, dying }) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_TONGDAO_TARGET, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as any
-    const owner = state.generals[Number(ctx.zhupeilan_tongdao_owner ?? -1)] ?? general
+    const ctx = skillPendingCtx(pending, 'zhupeilan')
+    const owner = state.generals[ctx.zhupeilan_tongdao_owner ?? -1] ?? general
     const chosenIdx = Number(data?.targetIndex ?? data?.targetIndices?.[0] ?? -1)
     const chosen = state.generals[chosenIdx]
     state.pendingResponseQueue.shift()
@@ -618,8 +594,8 @@ export function maybeCansiPrep(state: GameState, general: GeneralInstance): bool
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_CANSI_TARGET, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as any
-    const owner = state.generals[Number(ctx.zerong_cansi_owner ?? -1)] ?? general
+    const ctx = skillPendingCtx(pending, 'zerong')
+    const owner = state.generals[ctx.zerong_cansi_owner ?? -1] ?? general
     const idx = Number(data?.targetIndex ?? data?.targetIndices?.[0] ?? -1)
     const target = state.generals[idx]
     state.pendingResponseQueue.shift()
@@ -678,7 +654,6 @@ export function maybeFozongActionStart(state: GameState, general: GeneralInstanc
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_FOZONG_PLACE, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as any
     state.pendingResponseQueue.shift()
     if (!general.alive) return
     const ids = pickedIdsOf(data)
@@ -710,8 +685,8 @@ function pushFozongOthers(state: GameState, owner: GeneralInstance): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FOZONG_CHOOSE, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as any
-    const owner = state.generals[Number(ctx.zerong_fozong_owner ?? -1)]
+    const ctx = skillPendingCtx(pending, 'zerong')
+    const owner = state.generals[ctx.zerong_fozong_owner ?? -1]
     state.pendingResponseQueue.shift()
     if (!owner?.alive || !general.alive) return
     const pile = owner.zerongFozongCards ?? []
@@ -776,8 +751,8 @@ export function tryHujiaForDodge(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HUJIA_PLAY, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as any
-    const lord = state.generals[Number(ctx.caocao_hujia_lord_index ?? -1)]
+    const ctx = skillPendingCtx(pending, 'caocao')
+    const lord = state.generals[ctx.caocao_hujia_lord_index ?? -1]
     state.pendingResponseQueue.shift()
     if (!lord?.alive) return
     const action = actionOf(data)
@@ -796,7 +771,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HUJIA_PLAY, ((sta
             return
         }
     }
-    const rest = ((ctx.caocao_hujia_candidates as number[] | undefined) ?? []).filter(i => i !== indexOfGeneral(state, general))
+    const rest = (ctx.caocao_hujia_candidates ?? []).filter(i => i !== indexOfGeneral(state, general))
     const next = rest.map(i => state.generals[i]).find(g => g?.alive && g.hand.some(c => c.name === BasicCardName.DODGE))
     if (next) {
         pushAsk(state, next, ASK_HUJIA_PLAY, '护驾',
@@ -814,40 +789,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HUJIA_PLAY, ((sta
     }
 }) as ResponseHandler)
 
-/** 激将：主公需要打出【杀】时，询问蜀势力其他角色 */
-export function tryJijiangForSlash(
-    state: GameState,
-    lord: GeneralInstance,
-    pendingForNext: { type: ResponseType; targetGeneralIndex: number; context: Record<string, unknown> },
-    onProvided: (slasher: GeneralInstance, card: Card) => void,
-): boolean {
-    const hasJijiang = LIUBEI_JIJIANG_IDS.some(id => hasSkill(lord, id))
-    if (!hasJijiang) return false
-    const candidates = findLordAllyCandidates(state, lord, 'shu', false)
-    if (candidates.length === 0) return false
-    const ids = candidates.map(g => indexOfGeneral(state, g))
-    state.pendingResponseQueue.shift()
-    const ask = (who: GeneralInstance, rest: number[]) => {
-        pushAsk(state, who, ASK_JIJIANG_PLAY, '激将',
-            `主公【${getGeneralName(lord)}】需要【杀】：是否为其打出【杀】？`,
-            {
-                liubei_jijiang_lord_index: indexOfGeneral(state, lord),
-                liubei_jijiang_candidates: rest,
-                liubei_jijiang_next_pending: pendingForNext,
-                candidateCardIds: who.hand.filter(c => c.name === BasicCardName.ATTACK).map(c => c.id),
-            },
-            [{ action: 'play', label: '打出【杀】' }, { action: 'decline', label: '不打出' }],
-        )
-    }
-    ask(candidates[0], ids.slice(1))
-    addLog(state, `【${getGeneralName(lord)}】发动【激将】，请蜀势力角色打出【杀】`)
-    // 由响应处理器在确认后执行 onProvided；这里仅返回 true
-    return true
-}
-
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JIJIANG_PLAY, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as any
-    const lord = state.generals[Number(ctx.liubei_jijiang_lord_index ?? -1)]
+    const ctx = skillPendingCtx(pending, 'liubei')
+    const lord = state.generals[ctx.liubei_jijiang_lord_index ?? -1]
     state.pendingResponseQueue.shift()
     if (!lord?.alive) return
     if (actionOf(data) === 'play') {
@@ -865,7 +809,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JIJIANG_PLAY, ((s
             return
         }
     }
-    const rest = ((ctx.liubei_jijiang_candidates as number[] | undefined) ?? [])
+    const rest = ctx.liubei_jijiang_candidates ?? []
     const nextIdx = rest.find(i => state.generals[i]?.alive && state.generals[i].hand.some(c => c.name === BasicCardName.ATTACK))
     if (nextIdx !== undefined) {
         const next = state.generals[nextIdx]
@@ -939,10 +883,3 @@ registerSkillUseCase(LIUYAN_TONGJUE, ((a: any) => {
     }
     addLog(state, `【${getGeneralName(general)}】发动【通绝】，交给${givenTargets.map(t => `【${getGeneralName(t)}】`).join('')}各一张手牌；本回合不能选择其为自己使用牌的目标`)
 }) as any)
-
-// 供检查脚本确认技能注册已加载
-export const REGISTERED_SKILL_IDS = [
-    ZHUGEGUO_QIRANG, ZHUGEGUO_YUHUA, WENCHOU_XING_LIANZHAN, WENCHOU_XING_WEIMING,
-    YANLIANG_XING_XIAOJUE, YANLIANG_XING_CUXIA, ZHUPEILAN_CILV, ZHUPEILAN_TONGDAO,
-    ZERONG_CANSI, ZERONG_FOZONG,
-]

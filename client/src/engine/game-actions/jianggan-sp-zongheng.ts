@@ -13,7 +13,7 @@ import { Card, GameState, GeneralInstance, ResponseType } from 'sgsoffline-share
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
@@ -54,8 +54,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'jianggan_sp_zongheng', 
         addLog(state, `【${getGeneralName(general)}】放弃发动【纵横】`)
         return
     }
-    const ctx = pendingCtx(pending)
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, 'jianggan_sp_zongheng')
+    const allowed = ctx.candidateIndices ?? []
     const picks = ((data.targetIndices as number[] | undefined) ?? [])
         .filter((i, k, arr) => arr.indexOf(i) === k && allowed.includes(i))
     if (picks.length !== 2) return { error: '请选择两名不同的其他角色' }
@@ -77,10 +77,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'jianggan_sp_zongheng', 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'jianggan_sp_zongheng_gain', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'jianggan_sp_zongheng')
     state.pendingResponseQueue.shift()
     if (!general.alive) return
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const allowed = ctx.candidateIndices ?? []
     const pickIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (pickIdx === undefined || !allowed.includes(pickIdx)) return
     const source = state.generals[pickIdx]

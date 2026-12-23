@@ -118,8 +118,6 @@ export const DECK_META_TONGSHUAI161: DeckMeta = {
     counts: { ...KEY_CARD_COUNTS },
 }
 
-/** 兼容旧名字：所有竞技模式现在使用同一份牌堆基准 */
-export const DECK_META_JUNZHENG165: DeckMeta = DECK_META_TONGSHUAI161
 
 /** 从实际牌堆算出基准；建局时调用，之后随对局沿用 */
 export function deckMetaFromDeck(deck: Card[]): DeckMeta {

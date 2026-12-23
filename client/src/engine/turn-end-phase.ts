@@ -7,6 +7,7 @@
  */
 import { discardWenjiCardsAtTurnEnd } from './game-actions/liuqi-sp-skills'
 import { maybeZhangrenChuanxinEnd } from './game-actions/zhangren-caofang-skills'
+import { maybeZhangliangFangtongEnd } from './game-actions/zhangliang-skills'
 import { maybeSimazhaoXiezhengEnd, returnWeisiExiledAtTurnEnd } from './game-actions/simazhao-skills'
 import {
     BasicCardName,
@@ -19,6 +20,7 @@ import {
     ResponseType,
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange, isSlashLikeCard } from './game-state'
+import { noteSkillUsesReset } from './rule-reconciler'
 import { drawCards } from './deck'
 import { cardDisplayName, cardFullName, isSlashCard } from './card-utils'
 import { generalHasSkill as hasSkillById, skillBlockedReason } from './skill-state'
@@ -26,9 +28,9 @@ import { pendingCtx } from './pending-context'
 import { getGeneralName } from './generals'
 import { chainGeneral } from './game-actions/damage'
 import { clearEquipSlot, isWithinDistanceOne, pushReplacedEquip } from './game-actions/base'
-import { maybeBatch1220EndPhase } from './game-actions/laiyinger-skills'
+import { maybeJinmingZhaobingXiangxuEndPhase } from './game-actions/laiyinger-skills'
 import { maybeJiangweiSpEndPhase } from './game-actions/jiangwei-sp-skills'
-import { expTakeAreaCard } from './game-actions/skill-primitives'
+import { takeCardFromArea } from './game-actions/skill-primitives'
 import { maybeQiaoshiEndPhase, triggerCaoyingFujian } from './game-actions/caoying-skills'
 import { maybeWangbiYingying } from './game-actions/wangbi-skills'
 import { maybeXujingBoming, sweepXujingEjianLoss } from './game-actions/zhanghe-xing-skills'
@@ -145,7 +147,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     // 蜜饴（曹轶）：结束阶段执行另一项
     maybeCaoyiMiyiEnd(state, general)
     // 矜名结算 / 诏兵 / 襄戌
-    maybeBatch1220EndPhase(state, general)
+    maybeJinmingZhaobingXiangxuEndPhase(state, general)
     maybeJiangweiSpEndPhase(state, general)
     // 羽化（诸葛果）：结束阶段观看牌堆顶
     maybeZhugeguoYuhuaEnd(state, general)
@@ -230,6 +232,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         if (g.jiefanRestoreTurn === undefined || g.jiefanRestoreTurn !== state.turnSerial) continue
         g.jiefanRestoreTurn = undefined
         g.usedLimitedSkills = g.usedLimitedSkills.filter((id) => id !== 'handang_jiefan')
+        noteSkillUsesReset(state, g, 'handang_jiefan')
         addLog(state, `【${getGeneralName(g)}】的【解烦】于回合结束时复原`)
     }
     const aliveOthers = state.generals.filter(g => g.alive && g !== general)
@@ -1042,7 +1045,7 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
         for (const slot of Object.values(EquipSlot)) {
             const zsEquip = zsOwner.equip[slot]
             if (!zsEquip || !zsGained.has(zsEquip.id)) continue
-            if (expTakeAreaCard(state, zsOwner, zsEquip.id)) zsMoved.push(zsEquip.id)
+            if (takeCardFromArea(state, zsOwner, zsEquip.id)) zsMoved.push(zsEquip.id)
         }
         if (zsMoved.length > 0) {
             zsOwner.gainedCardIdsThisTurn = (zsOwner.gainedCardIdsThisTurn ?? [])
@@ -1124,6 +1127,8 @@ export function runEndPhaseSkills(state: GameState, general: GeneralInstance): v
     if (maybeSimazhaoXiezhengEnd(state, general)) { /* 已挂起询问 */ }
     // 穿心（张任）：任意角色结束阶段可发动
     if (maybeZhangrenChuanxinEnd(state, general)) { /* 已挂起询问 */ }
+    // 方统（张梁）：结束阶段
+    if (general.alive) maybeZhangliangFangtongEnd(state, general)
     // 屯江（SP刘琦）：回合结束时弃置“问计”牌
     if (general.alive) discardWenjiCardsAtTurnEnd(state, general)
     // 激将（刘备 / 界刘备）：回合结束时，若本回合未使用过【杀】

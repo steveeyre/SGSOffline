@@ -33,6 +33,7 @@ import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
 import { randomInt } from '../rng'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerCardGainHook } from './card-gain-hooks'
 import { askChooseTarget, askSkill, drawForGeneral } from './damage'
@@ -68,8 +69,8 @@ export function maybeGanfurenZhijieActionStart(state: GameState, active: General
         if (!gf.alive || !hasSkill(gf, ZHIJIE)) continue
         if (gf.ganfurenZhijieRound === currentRound(state)) continue
         if (active.hand.length === 0) continue
-        if (state.pendingResponseQueue.some(p => (p.context as Record<string, unknown>)?.skillId === ZHIJIE
-            && (p.context as Record<string, unknown>)?.ganfuren_zhijie_target === activeIdx)) continue
+        if (state.pendingResponseQueue.some(p => p.context?.skillId === ZHIJIE
+            && p.context?.ganfuren_zhijie_target === activeIdx)) continue
         askSkill(state, gf, ZHIJIE, '智诫',
             `展示【${getGeneralName(active)}】一张手牌；其于此阶段使用同类别牌后摸一张并弃X张牌（X为本回合同类使用次数-1）`,
             { ganfuren_zhijie_target: activeIdx }, false)
@@ -81,8 +82,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHIJIE, ((state, gene
     state.pendingResponseQueue.shift()
     if ((data as { action?: string }).action === 'decline') return
     if (!general.alive || !hasSkill(general, ZHIJIE)) return
-    const ctx = pending.context as Record<string, any>
-    const idx = Number(ctx.ganfuren_zhijie_target ?? -1)
+    const ctx = skillPendingCtx(pending, ZHIJIE)
+    const idx = ctx.ganfuren_zhijie_target ?? -1
     const target = state.generals[idx]
     if (!target?.alive || target.hand.length === 0) return
     general.ganfurenZhijieRound = currentRound(state)
@@ -134,14 +135,14 @@ function triggerZhijieOnUse(
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_ZHIJIE_DISCARD, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, ZHIJIE)
     const ids = ((data as { cardIds?: string[]; cardId?: string }).cardIds
         ?? ((data as { cardId?: string }).cardId ? [(data as { cardId?: string }).cardId!] : []))
         .filter((id, i, arr) => arr.indexOf(id) === i)
     const rows = ids
         .map(id => general.hand.find(c => c.id === id))
         .filter((c): c is Card => !!c)
-    const need = Math.min(Number(ctx.ganfuren_zhijie_count ?? 1), general.hand.length)
+    const need = Math.min(ctx.ganfuren_zhijie_count ?? 1, general.hand.length)
     if (need > 0 && rows.length !== need) return { error: `请选择${need}张牌弃置` }
     state.pendingResponseQueue.shift()
     const dropped: Card[] = []
@@ -152,7 +153,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_ZHIJIE_DISCARD, ((state,
     }
     if (dropped.length > 0) {
         discardCardsOf(state, general, dropped)
-        const owner = state.generals[Number(ctx.ganfuren_zhijie_owner ?? -1)]
+        const owner = state.generals[ctx.ganfuren_zhijie_owner ?? -1]
         if (owner) {
             owner.ganfurenZhijieDiscardCount = (owner.ganfurenZhijieDiscardCount ?? 0) + dropped.length
             addLog(state, `【${getGeneralName(owner)}】【智诫】：【${getGeneralName(general)}】弃置${dropped.length}张牌`)
@@ -268,11 +269,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SHUSHEN, ((state, gen
     state.pendingResponseQueue.shift()
     if ((data as { action?: string }).action === 'decline') return
     if (!general.alive || !hasSkill(general, SHUSHEN)) return
-    const ctx = pending.context as Record<string, any>
-    const kind = String(ctx.ganfuren_shushen_kind ?? 'heal') === 'gain' ? 'gain' : 'heal'
-    const cands = (ctx.ganfuren_shushen_candidates as number[] | undefined)?.length
-        ? (ctx.ganfuren_shushen_candidates as number[])
-        : shushenCandidates(state, general)
+    const ctx = skillPendingCtx(pending, SHUSHEN)
+    const kind = ctx.ganfuren_shushen_kind === 'gain' ? 'gain' : 'heal'
+    const rawCands = ctx.ganfuren_shushen_candidates
+    const cands = rawCands?.length ? rawCands : shushenCandidates(state, general)
     const live = cands.filter(i => state.generals[i]?.alive && i !== indexOfGeneral(state, general))
     if (live.length === 0) return
     askChooseTarget(state, general, ASK_SHUSHEN_TARGET, '淑慎',
@@ -282,8 +282,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SHUSHEN, ((state, gen
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_SHUSHEN_TARGET, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, SHUSHEN)
+    const allowed = ctx.candidateIndices ?? []
     const raw = (data as { targetIndex?: number; targetIndices?: number[] }).targetIndex
         ?? (data as { targetIndices?: number[] }).targetIndices?.[0]
     const idx = Number(raw)
@@ -291,7 +291,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_SHUSHEN_TARGET, ((st
     state.pendingResponseQueue.shift()
     const target = state.generals[idx]
     if (!target?.alive) return
-    if (String(ctx.ganfuren_shushen_kind ?? 'heal') === 'gain') {
+    if (ctx.ganfuren_shushen_kind === 'gain') {
         recoverHp(state, target, 1)
         addLog(state, `【${getGeneralName(general)}】【淑慎】：令【${getGeneralName(target)}】回复1点体力`)
     } else {

@@ -34,6 +34,7 @@ import { addLog } from '../game-state'
 import { cardFullName, isBlackCard } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { registerCardLostHook } from './card-loss-hooks'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerHpChangeHook, findCardAnywhere, hasSkill, indexOfGeneral } from './base'
@@ -122,16 +123,19 @@ registerCardUsedHook((state: GameState, user: GeneralInstance, card: Card): void
         if (same.length === 0) continue
         askSkill(state, g, SHENJUN, '神君',
             `【${getGeneralName(user)}】使用了${cardFullName(card)}：可将手里${same.length}张同名牌记为“神君”`,
-            { shenjunIds: same.map(c => c.id), shenjunName: String(card.name) })
+            {
+                xunshu_zu_shenjun_ids: same.map(c => c.id),
+                xunshu_zu_shenjun_name: String(card.name),
+            })
     }
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SHENJUN, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, SHENJUN)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'confirm') return
-    const ids = (ctx.shenjunIds as string[] | undefined) ?? []
-    const name = String(ctx.shenjunName ?? '')
+    const ids = ctx.xunshu_zu_shenjun_ids ?? []
+    const name = ctx.xunshu_zu_shenjun_name ?? ''
     if (!name) return
     const kept = ids.filter(id => general.hand.some(c => c.id === id))
     if (kept.length === 0) return
@@ -154,21 +158,22 @@ const runShenjun: SkillHandler = (state, general, data) => {
         action: `shenjun_${i}`,
         label: `将${marks.length}张“神君”牌当【${labelOfName(n)}】使用`,
     }))
-    options.push({ action: 'decline', label: '不发动' } as any)
+    options.push({ action: 'decline', label: '不发动' })
     askSkill(state, general, `${SHENJUN}_use`, '神君',
-        `选择要转化的牌名（本次将消耗${marks.length}张“神君”牌）`, { shenjunNames: names, options })
+        `选择要转化的牌名（本次将消耗${marks.length}张“神君”牌）`,
+        { xunshu_zu_shenjun_names: names, options })
     return
 }
 
 registerSkillHandler(SHENJUN, runShenjun)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${SHENJUN}_use`, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, SHENJUN)
     state.pendingResponseQueue.shift()
     const action = String(data.action ?? '')
     if (!action.startsWith('shenjun_')) return
     const idx = Number(action.slice('shenjun_'.length))
-    const names = (ctx.shenjunNames as string[] | undefined) ?? []
+    const names = ctx.xunshu_zu_shenjun_names ?? []
     const name = names[idx]
     if (!name) return
     const marks = (general.shenjunCards ?? []).filter(id => general.hand.some(c => c.id === id))
@@ -193,7 +198,9 @@ function resolveShenjunUse(state: GameState, general: GeneralInstance, name: str
             return
         }
         askChooseTarget(state, general, `${SHENJUN}_target`, '神君', '选择【杀】的目标', cands, {
-            shenjunTrick: '', shenjunSuit: sample.suit, shenjunValue: sample.value,
+            xunshu_zu_shenjun_trick: '',
+            xunshu_zu_shenjun_suit: sample.suit,
+            xunshu_zu_shenjun_value: sample.value,
         })
         return
     }
@@ -206,7 +213,9 @@ function resolveShenjunUse(state: GameState, general: GeneralInstance, name: str
         }
         askChooseTarget(state, general, `${SHENJUN}_target`, '神君',
             `选择【${labelOfName(name)}】的目标`, cands, {
-                shenjunTrick: trick, shenjunSuit: sample.suit, shenjunValue: sample.value,
+                xunshu_zu_shenjun_trick: trick,
+                xunshu_zu_shenjun_suit: sample.suit,
+                xunshu_zu_shenjun_value: sample.value,
             })
         return
     }
@@ -214,8 +223,8 @@ function resolveShenjunUse(state: GameState, general: GeneralInstance, name: str
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${SHENJUN}_target`, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, SHENJUN)
+    const cands = ctx.candidateIndices ?? []
     if (String(data.action ?? '') === 'decline') {
         state.pendingResponseQueue.shift()
         return
@@ -223,9 +232,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${SHENJUN}_target`, ((s
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
-    const trick = String(ctx.shenjunTrick ?? '')
-    const suit = (ctx.shenjunSuit as CardSuit | undefined) ?? CardSuit.SPADE
-    const value = (ctx.shenjunValue as number | undefined) ?? 1
+    const trick = ctx.xunshu_zu_shenjun_trick ?? ''
+    const suit = ctx.xunshu_zu_shenjun_suit ?? CardSuit.SPADE
+    const value = ctx.xunshu_zu_shenjun_value ?? 1
     if (!trick) {
         const result = deps.useVirtualSlash(state, general, idx, { label: '（神君）' })
         if (result && 'error' in result) addLog(state, `【${getGeneralName(general)}】【神君】${result.error}`)
@@ -275,13 +284,13 @@ registerCardUsedHook((state: GameState, user: GeneralInstance, card: Card): void
     if (candidates.length === 0) return
     addLog(state, `【${getGeneralName(user)}】【遁迹】可令一名角色用一张手牌与${cardFullName(card)}交换`)
     askChooseTarget(state, user, DUNJI, '遁迹', `令一名角色用一张手牌与${cardFullName(card)}交换`, candidates, {
-        dunjiCardId: card.id,
+        xunguan_zu_dunji_cardId: card.id,
     })
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, DUNJI, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, DUNJI)
+    const cands = ctx.candidateIndices ?? []
     const idx = data.targetIndex as number | undefined
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
@@ -296,7 +305,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, DUNJI, ((state, general,
         return
     }
     const target = state.generals[pick]
-    const cardId = String(ctx.dunjiCardId ?? '')
+    const cardId = ctx.xunguan_zu_dunji_cardId ?? ''
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
         targetGeneralIndex: pick,
@@ -307,21 +316,21 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, DUNJI, ((state, general,
             count: 1,
             minCount: 1,
             candidateCardIds: target.hand.map(c => c.id),
-            dunjiCardId: cardId,
-            dunjiOwnerIdx: indexOfGeneral(state, general),
+            xunguan_zu_dunji_cardId: cardId,
+            xunguan_zu_dunji_ownerIdx: indexOfGeneral(state, general),
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, DUNJI, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, DUNJI)
     const ids = (data.cardIds as string[] | undefined) ?? []
     if (ids.length !== 1) return { error: '请选择一张手牌' }
     const picked = general.hand.find(c => c.id === ids[0])
     if (!picked) return { error: '手牌中没有此牌' }
-    const ownerIdx = Number(ctx.dunjiOwnerIdx ?? -1)
+    const ownerIdx = ctx.xunguan_zu_dunji_ownerIdx ?? -1
     const owner = state.generals[ownerIdx]
-    const cardId = String(ctx.dunjiCardId ?? '')
+    const cardId = ctx.xunguan_zu_dunji_cardId ?? ''
     if (!owner?.alive) {
         state.pendingResponseQueue.shift()
         return
@@ -413,8 +422,8 @@ export function maybeYunyingEnd(state: GameState): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, YUNYING, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, YUNYING)
+    const cands = ctx.candidateIndices ?? []
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择【杀】的目标' }
     state.pendingResponseQueue.shift()

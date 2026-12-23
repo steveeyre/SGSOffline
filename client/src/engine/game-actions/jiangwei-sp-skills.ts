@@ -44,7 +44,7 @@ import { cardFullName } from '../card-utils'
 import { drawCards } from '../deck'
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { getGeneralById, getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerSkillUseCase } from './use-case-registry'
 import { askPickCard } from './skill-primitives'
@@ -53,7 +53,7 @@ import {
     lowValueCard, recoverHp, wineUsableThisTurn,
 } from './base'
 import {
-    currentPhaseKey, drawForGeneral, virtualCardRegistry,
+    currentPhaseKey, drawToHand, virtualCardRegistry,
 } from './damage'
 import { registerDamagePreventHook } from './damage-prevent-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -168,13 +168,6 @@ function pickedIdsOf(data: any): string[] {
     return (data?.cardIds as string[] | undefined) ?? (data?.cardId ? [String(data.cardId)] : [])
 }
 
-function drawToHand(state: GameState, general: GeneralInstance, count: number): Card[] {
-    if (!general.alive || count <= 0) return []
-    const drawn = drawForGeneral(state, general, count) ?? []
-    if (drawn.length > 0) general.hand.push(...drawn)
-    return drawn
-}
-
 function sendToDiscard(state: GameState, cards: Card[]): void {
     for (const c of cards) state.discard.push(c)
 }
@@ -265,6 +258,16 @@ function youfuRecord(state: GameState, ownerIdx: number, card: Card | undefined)
 function startYoufuTiaoxin(state: GameState, ownerIdx: number, actorIdx: number, targetIdx: number, round: number): void {
     const target = state.generals[targetIdx]
     if (!target?.alive) return
+    // 只列出目标真正做得到的选项：手里没有【杀】就不给「出杀」，无牌可弃就不给「弃牌」。
+    // 两者都没有时本次挑衅无事发生（标准「挑衅」：不能出杀则弃其一张牌，无牌可弃则无效果），直接进入对方的挑衅。
+    const options: { action: string; label: string }[] = []
+    if (target.hand.some((c) => isSlashLikeCard(c))) options.push({ action: 'slash', label: '对对方使用一张【杀】' })
+    if (lowAreaCard(target)) options.push({ action: 'discard', label: '令其弃置你一张牌' })
+    if (options.length === 0) {
+        addLog(state, `【${getGeneralName(target)}】既没有【杀】也没有牌可弃置，【挑衅】无事发生`)
+        nextYoufuRound(state, ownerIdx, actorIdx, targetIdx, round)
+        return
+    }
     pushAsk(state, target, ASK_YOUFU_TIAOXIN, '挑衅',
         `【幽复】：${getGeneralName(state.generals[actorIdx])}对你发动挑衅，出【杀】或令其弃置你一张牌`,
         {
@@ -273,7 +276,7 @@ function startYoufuTiaoxin(state: GameState, ownerIdx: number, actorIdx: number,
             jiangwei_sp_youfu_target: targetIdx,
             jiangwei_sp_youfu_round: round,
         },
-        [{ action: 'slash', label: '对对方使用一张【杀】' }, { action: 'discard', label: '令其弃置你一张牌' }])
+        options)
 }
 
 function nextYoufuRound(state: GameState, ownerIdx: number, actorIdx: number, targetIdx: number, round: number): void {
@@ -347,14 +350,14 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_YOUFU_SECOND, ((stat
     if (si === undefined || !state.generals[si]?.alive) return { error: '请选择一名存活角色' }
     state.pendingResponseQueue.shift()
     const ownerIdx = indexOfGeneral(state, general)
-    const aIdx = (pendingCtx(_pending).jiangwei_sp_youfu_actor as number) ?? -1
+    const aIdx = skillPendingCtx(_pending, JIANGWEI_SP_YOUFU).jiangwei_sp_youfu_actor ?? -1
     if (aIdx < 0 || aIdx === si) return { error: '请选择不同的角色' }
     addLog(state, `【${getGeneralName(general)}】【幽复】令${getGeneralName(state.generals[aIdx])}与${getGeneralName(state.generals[si])}依次对对方发动挑衅`)
     startYoufuTiaoxin(state, ownerIdx, aIdx, si, 0)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_YOUFU_TIAOXIN, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, JIANGWEI_SP_YOUFU)
     const ownerIdx = Number(ctx.jiangwei_sp_youfu_owner ?? -1)
     const actorIdx = Number(ctx.jiangwei_sp_youfu_actor ?? -1)
     const targetIdx = Number(ctx.jiangwei_sp_youfu_target ?? -1)
@@ -421,7 +424,7 @@ registerDamageAftershock('afterDamageBoth', 900, (ctx) => {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_YAICHAI_CHOICE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, HEYAN_YAICHAI)
     const owner = state.generals[Number(ctx.heyan_yaichai_owner ?? -1)]
     if (!general.alive || !owner?.alive) return
     const act = actionOf(data)
@@ -508,7 +511,7 @@ registerSkillUseCase(HEYAN_QINGTAN, ((a: { state: GameState; general: GeneralIns
 }) as any)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_QINGTAN_PICK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, HEYAN_QINGTAN)
     const ids = pickedIdsOf(data)
     const card = general.hand.find((c) => c.id === ids[0])
     if (!card) return { error: '请选择一张手牌' }
@@ -516,7 +519,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_QINGTAN_PICK, ((state, g
     const owner = state.generals[Number(ctx.heyan_qingtan_owner ?? -1)]
     if (!owner?.alive) return
     const pos = Number(ctx.heyan_qingtan_pos ?? 0)
-    const participants = (ctx.heyan_qingtan_participants as number[] | undefined) ?? []
+    const participants = ctx.heyan_qingtan_participants ?? []
     owner.heyanQingtanSelections = [...(owner.heyanQingtanSelections ?? []), {
         index: indexOfGeneral(state, general), cardId: card.id,
     }]
@@ -624,7 +627,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_ZHONGE_TARGET, ((sta
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_ZHONGE_SELF, ((state, general, _pending, data) => {
-    const ctx = pendingCtx(_pending)
+    const ctx = skillPendingCtx(_pending, WUFU_ZHONGE)
     const act = actionOf(data)
     if (act !== '1' && act !== '2') return { error: '请选择一项' }
     state.pendingResponseQueue.shift()
@@ -639,7 +642,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_ZHONGE_SELF, ((st
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_ZHONGE_OTHER, ((state, general, _pending, data) => {
-    const ctx = pendingCtx(_pending)
+    const ctx = skillPendingCtx(_pending, WUFU_ZHONGE)
     const act = actionOf(data)
     if (act !== '1' && act !== '2') return { error: '请选择一项' }
     state.pendingResponseQueue.shift()
@@ -890,7 +893,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_CHANNI_TARGET, ((sta
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_CHANNI_PICK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, YANFUREN_SP_CHANNI)
     const ids = pickedIdsOf(data)
     const picked = ids.map((id) => general.hand.find((c) => c.id === id)).filter((c): c is Card => !!c)
     if (picked.length === 0) return { error: '请至少选择一张手牌' }
@@ -902,7 +905,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_CHANNI_PICK, ((state, ge
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CHANNI_DUEL, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, YANFUREN_SP_CHANNI)
     const owner = state.generals[Number(ctx.yanfuren_sp_channi_owner ?? -1)]
     const count = Number(ctx.yanfuren_sp_channi_count ?? 0)
     if (!general.alive || !owner?.alive || count <= 0) return
@@ -917,7 +920,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CHANNI_DUEL, ((st
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_CHANNI_DUEL_TARGET, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, YANFUREN_SP_CHANNI)
     const ti = targetIdxOf(data)
     const target = ti === undefined ? undefined : state.generals[ti]
     if (!target?.alive || target === general) return { error: '请选择一名其他存活角色' }
@@ -992,7 +995,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HEQIA_ASK, ((stat
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_HEQIA_TARGET, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, PANGDEGONG_HEQIA)
     const ti = targetIdxOf(data)
     const target = ti === undefined ? undefined : state.generals[ti]
     const mode = String(ctx.pangdegong_heqia_mode ?? 'give')
@@ -1014,7 +1017,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_HEQIA_TARGET, ((stat
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_HEQIA_PICK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, PANGDEGONG_HEQIA)
     const ids = pickedIdsOf(data)
     const picked = ids.map((id) => general.hand.find((c) => c.id === id)).filter((c): c is Card => !!c)
     if (picked.length === 0) return { error: '请至少选择一张手牌' }
@@ -1051,9 +1054,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_HEQIA_PICK, ((state, gen
         ])
 }) as ResponseHandler)
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HEQIA_USE, ((state, general, pending, data) => {
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HEQIA_USE, ((state, general, _pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
     if (!general.alive || general.hand.length === 0) return
     if (general.pangdegongHeqiaTurn !== state.turnSerial) return
     const act = actionOf(data)
@@ -1088,7 +1090,6 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HEQIA_USE, ((stat
     general.pangdegongHeqiaTurn = undefined
     general.pangdegongHeqiaCount = undefined
     general.pangdegongHeqiaOwner = undefined
-    void ctx
 }) as ResponseHandler)
 
 // 隐逸：每回合限一次，防止普通伤害
@@ -1208,7 +1209,7 @@ export function maybeJiangweiSpEndPhase(state: GameState, active: GeneralInstanc
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_LUECHENG_END, ((state, general, _pending, data) => {
     state.pendingResponseQueue.shift()
     if (!general.alive || actionOf(data) !== 'use') return
-    const ownerIdx = Number(pendingCtx(_pending).zhangmancheng_luecheng_owner ?? -1)
+    const ownerIdx = Number(skillPendingCtx(_pending, ZHANGMANCHENG_LUECHENG).zhangmancheng_luecheng_owner ?? -1)
     const owner = state.generals[ownerIdx]
     if (!owner?.alive) return
     const slashes = general.hand.filter((c) => isSlashLikeCard(c))
@@ -1382,18 +1383,18 @@ registerSkillUseCase(WEIFENG_HUOZHONG, ((a: { state: GameState; general: General
 }) as any)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_HUOZHONG_CARD, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, WEIFENG_HUOZHONG)
     const ids = pickedIdsOf(data)
     const card = general.hand.find((c) => c.id === ids[0])
     if (!card) return { error: '请选择一张手牌' }
     state.pendingResponseQueue.shift()
     if (!general.alive) return
-    const targets = (ctx.weifeng_huozhong_targets as number[] | undefined) ?? []
+    const targets = ctx.weifeng_huozhong_targets ?? []
     beginHuozhong(state, general, card.id, targets)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HUOZHONG_CHOICE, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, WEIFENG_HUOZHONG)
     const owner = state.generals[Number(ctx.weifeng_huozhong_owner ?? -1)]
     if (!general.alive || !owner?.alive) {
         state.pendingResponseQueue.shift()

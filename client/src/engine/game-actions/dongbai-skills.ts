@@ -20,7 +20,7 @@ import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { cardFullName, isBlackCard } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { registerCardGainHook } from './card-gain-hooks'
 import { askChooseTarget, askSkill, chainGeneral, drawForGeneral } from './damage'
@@ -71,18 +71,18 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LIANZHU}_pick`, ((state, 
     general.lianzhuCardId = card.id
     askChooseTarget(state, general, `${LIANZHU}_target`, '连诛',
         `展示并交给一名角色${cardFullName(card)}，其选择一项：1.你摸两张牌；2.其弃置两张牌`, cands,
-        { lianzhuCardId: card.id })
+        { dongbai_lianzhu_cardId: card.id })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${LIANZHU}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, LIANZHU)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
     state.pendingResponseQueue.shift()
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }
-    const cardId = String((ctx as any).lianzhuCardId ?? general.lianzhuCardId ?? '')
+    const cardId = String(ctx.dongbai_lianzhu_cardId ?? general.lianzhuCardId ?? '')
     const cardIdx = general.hand.findIndex((c) => c.id === cardId)
     if (cardIdx < 0) {
         addLog(state, `【${getGeneralName(general)}】【连诛】那张牌已不在手牌里，流程结束`)
@@ -101,8 +101,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${LIANZHU}_target`, ((s
             skillId: LIANZHU,
             skillName: '连诛',
             description: '选择一项：1.令董白摸两张牌；2.你弃置两张牌',
-            lianzhuChoice: true,
-            lianzhuOwnerIndex: indexOfGeneral(state, general),
+            dongbai_lianzhu_choice: true,
+            dongbai_lianzhu_ownerIndex: indexOfGeneral(state, general),
             options: [
                 { action: 'draw', label: '令董白摸两张牌' },
                 { action: 'discard', label: '自己弃置两张牌' },
@@ -112,9 +112,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${LIANZHU}_target`, ((s
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIANZHU, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    if (!(ctx as any).lianzhuChoice) return { error: '当前不是连诛的选项询问' }
-    const ownerIdx = Number((ctx as any).lianzhuOwnerIndex ?? indexOfGeneral(state, general))
+    const ctx = skillPendingCtx(pending, LIANZHU)
+    if (!ctx.dongbai_lianzhu_choice) return { error: '当前不是连诛的选项询问' }
+    const ownerIdx = ctx.dongbai_lianzhu_ownerIndex ?? indexOfGeneral(state, general)
     const owner = state.generals[ownerIdx]
     state.pendingResponseQueue.shift()
     general.lianzhuAwaitChoice = false
@@ -177,8 +177,8 @@ export function maybeXiahuiTurnEnd(state: GameState): void {
         askSkill(state, owner, `${LIANZHU}_free`, '黠慧',
             '本回合有角色的“黠慧”牌减少：是否发动【连诛】？',
             {
-                lianzhuFree: true,
-                lianzhuPhaseKey: currentPhaseKey(state),
+                dongbai_lianzhu_free: true,
+                dongbai_lianzhu_phaseKey: currentPhaseKey(state),
                 options: [{ action: 'lianzhu_free', label: '发动【连诛】' }],
             },
             false)
@@ -187,10 +187,10 @@ export function maybeXiahuiTurnEnd(state: GameState): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LIANZHU}_free`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, LIANZHU)
     if (String(data.action ?? '') !== 'lianzhu_free') return
     state.pendingResponseQueue.shift()
-    const phaseKey = String((ctx as any).lianzhuPhaseKey ?? currentPhaseKey(state))
+    const phaseKey = String(ctx.dongbai_lianzhu_phaseKey ?? currentPhaseKey(state))
     // 黠慧发动的连诛不占用「本阶段限一次」的记录
     general.lianzhuPhaseKey = undefined
     const resumed = startLianzhu(state, general, phaseKey)
@@ -215,11 +215,6 @@ registerCardGainHook((state, receiver, addedIds, prevOwn) => {
         addLog(state, `【${getGeneralName(dongbai)}】【黠慧】${cardFullName(card)}成为“黠慧”牌（持有者【${getGeneralName(receiver)}】）`)
     }
 })
-
-/** 黠慧①：体力值减少前不能使用；体力一旦低于打标值就永久解锁（判定见 legal-gates 的 xiahuiLocksCard） */
-export function xiahuiLocked(holder: GeneralInstance, card: CardLike): boolean {
-    return xiahuiLocksCard(holder, card)
-}
 
 /** 其它模块（card-use / respond / 弃置）用的出口 */
 export function xiahuiBlocksCard(holder: GeneralInstance | null | undefined, card: CardLike | null | undefined): boolean {

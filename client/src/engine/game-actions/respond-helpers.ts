@@ -62,6 +62,23 @@ export function tuxiPickCap(general: GeneralInstance, skipAllDraw: boolean): num
     return yingzi ? 3 : 2
 }
 
+/**
+ * 突袭指定要拿的手牌：只允许己方明牌（队友手牌在竞技模式可见）或已公开的牌，
+ * 避免客户端借“指定牌”读取敌方暗牌。
+ */
+export function validateTuxiRequestedCard(
+    taker: GeneralInstance,
+    victim: GeneralInstance,
+    cardId: string,
+): { error: string } | { card: Card } {
+    const card = victim.hand.find((c) => c.id === cardId)
+    if (!card) return { error: `【${getGeneralName(victim)}】手里没有指定的牌` }
+    const revealed = victim.revealedCardIds?.length ? victim.revealedCardIds : victim.dailiCardIds
+    const visible = taker.faction === victim.faction || (revealed ?? []).includes(cardId)
+    if (!visible) return { error: '不能指定未公开的手牌' }
+    return { card }
+}
+
 /** 抽出改判替换牌身上由弃牌逻辑提前排队的落英询问 */
 export function dropLuoyingAskFor(state: GameState, cardId: string): void {
     for (let i = state.pendingResponseQueue.length - 1; i >= 0; i--) {

@@ -16,9 +16,9 @@ import { getGeneralById, getGeneralName } from '../generals'
 import { pendingCtx, type SkillJudgeType } from '../pending-context'
 import { findJudgeIntervenor, judgeInterveneSkillName } from '../turn-manager'
 import { checkTiandu } from '../turn-judge-phase'
-import { cardCategoryLabel, expAliveIdx, findCardAnywhere, hasSkill, hongyanSuit, lowValueCard, recoverHp, virtualCardRegistry } from './base'
+import { cardCategoryLabel, aliveGeneralIndices, findCardAnywhere, hasSkill, hongyanSuit, lowValueCard, recoverHp, virtualCardRegistry } from './base'
 import { askLuoying, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
-import { expHasAnyCard } from './responses/shared'
+import { hasAnyCardInAreas } from './responses/shared'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { ownPickableIds, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 
@@ -478,7 +478,7 @@ export function resolveSkillJudge(
             const chouceOwner = (extraContext.chouceIndex as number)
             const isBlack = judgeSuit === CardSuit.SPADE || judgeSuit === CardSuit.CLUB
             if (isBlack) {
-                const cands = expAliveIdx(state, g => expHasAnyCard(g))
+                const cands = aliveGeneralIndices(state, g => hasAnyCardInAreas(g))
                 if (cands.length > 0) {
                     state.pendingResponseQueue.unshift({
                         type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -492,7 +492,7 @@ export function resolveSkillJudge(
                 }
                 addLog(state, `【${name}】【筹策】判定黑色：弃置一名角色区域里的一张牌`)
             } else {
-                const cands = expAliveIdx(state)
+                const cands = aliveGeneralIndices(state)
                 if (cands.length > 0) {
                     state.pendingResponseQueue.unshift({
                         type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -616,6 +616,28 @@ export function resolveSkillJudge(
                 addLog(state, `【${getGeneralName(judgingGeneral)}】【定品】判定${cardFullName(judgeCard)}为红色，`
                     + `【${getGeneralName(dpOwner)}】翻面`)
                 deps.flipGeneral(state, dpOwner, '定品判定为红色')
+            }
+            break
+        }
+        case 'zhangliang_jijun': {
+            // 集军（张梁）：判定牌生效后，可选择获得或置于武将牌上作为“方”
+            const zlIdx = Number(extraContext.zhangliang_jijun_ownerIndex ?? -1)
+            const zlOwner = state.generals[zlIdx]
+            if (zlOwner?.alive) {
+                state.pendingResponseQueue.unshift({
+                    type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+                    targetGeneralIndex: zlIdx,
+                    context: {
+                        skillId: 'zhangliang_jijun_place',
+                        skillName: '集军',
+                        description: '获得判定牌，或将判定牌置于武将牌上，称为“方”',
+                        options: [
+                            { action: 'gain', label: '获得判定牌' },
+                            { action: 'fang', label: '置于武将牌上，称为“方”' },
+                        ],
+                        zhangliang_jijun_placeId: judgeCard.id,
+                    },
+                })
             }
             break
         }

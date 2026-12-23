@@ -15,7 +15,7 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { drawCards } from '../deck'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { indexOfGeneral, hasSkill } from './base'
 import { dealDamage, removeCardFromHandOrEquip } from './damage'
@@ -99,11 +99,11 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, DMG_ID, ((
     data,
 ) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const ownerIdx = (ctx.shu_zhangliang_jijun_ownerIdx as number | undefined) ?? indexOfGeneral(state, general)
+    const ctx = skillPendingCtx(pending, SHU_ZHANGLIANG_JIJUN)
+    const ownerIdx = ctx.shu_zhangliang_jijun_ownerIdx ?? indexOfGeneral(state, general)
     const owner = state.generals[ownerIdx]
-    const amount = (ctx.shu_zhangliang_jijun_step as number | undefined) ?? 1
-    const rest = (ctx.shu_zhangliang_jijun_remaining as number[] | undefined) ?? []
+    const amount = ctx.shu_zhangliang_jijun_step ?? 1
+    const rest = ctx.shu_zhangliang_jijun_remaining ?? []
     const targetIdx = data.targetIndex as number | undefined
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
     if (!owner?.alive || !target?.alive) {
@@ -131,7 +131,7 @@ export const useCaseShuliangYansuan: SkillHandler = (state, general, data) => {
         return
     }
     if (state.pendingResponseQueue.some(p => {
-        const ctx = (p.context ?? {}) as Record<string, unknown>
+        const ctx = skillPendingCtx(p, SHU_ZHANGLIANG_JIJUN)
         return ctx.skillId === PICK_ID && ctx.shu_zhangliang_jijun_owner === indexOfGeneral(state, general)
     })) return { error: '正在选择要弃置的牌' }
     askPickCard(state, general, PICK_ID, '演算', '选择至少两张牌弃置（点数能四则运算凑出 2/10/24/36 时获得额外效果）', {
@@ -153,8 +153,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, PICK_ID, ((
     pending,
     data,
 ) => {
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[(ctx.shu_zhangliang_jijun_owner as number | undefined) ?? indexOfGeneral(state, general)]
+    const ctx = skillPendingCtx(pending, SHU_ZHANGLIANG_JIJUN)
+    const owner = state.generals[ctx.shu_zhangliang_jijun_owner ?? indexOfGeneral(state, general)]
     if (!owner?.alive) { state.pendingResponseQueue.shift(); return }
     const ids = [...new Set((data.cardIds ?? []) as string[])]
     const pickable = pickableOf(owner)

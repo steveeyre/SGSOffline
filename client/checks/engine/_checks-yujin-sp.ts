@@ -11,6 +11,7 @@ import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { notifyDrawPhaseSkipped } from '../../src/engine/turn-phase-flow'
 import { runCardUseInterceptHooks } from '../../src/engine/game-actions/card-use-intercept'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
+import { pendingCtx } from '../../src/engine/pending-context'
 
 const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 9) =>
     card(id, BasicCardName.ATTACK, suit, value)
@@ -82,8 +83,8 @@ const setup = (seed: number) => {
     handleUseCard(s, foe.playerId, { cardId: 'lx-slash-h', targetIndices: [1] } as any)
     const ask = s.pendingResponseQueue.find(p => (p.context as any)?.skillId === 'yujin_sp_lixing')
     check('厉行②：同色判定区会询问于禁是否取消', !!ask, queue(s))
-    check('厉行②：询问里带上被取消的目标下标', ((ask?.context as any)?.lixingVoidIndices ?? []).includes(1),
-        (ask?.context as any)?.lixingVoidIndices)
+    check('厉行②：询问里带上被取消的目标下标', !!ask && (pendingCtx(ask).yujin_sp_lixing_voidIndices ?? []).includes(1),
+        ask && pendingCtx(ask).yujin_sp_lixing_voidIndices)
     handleRespond(s, s.generals[3].playerId, { action: 'confirm' } as any)
     check('厉行②：取消后不再排【闪】询问',
         !s.pendingResponseQueue.some(p => p.type === ResponseType.DODGE), queue(s))

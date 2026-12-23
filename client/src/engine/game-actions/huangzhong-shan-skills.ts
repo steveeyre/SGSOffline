@@ -21,12 +21,13 @@ import {
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { registerDamageAftershock } from './damage-aftershock'
 import { indexOfGeneral, hasSkill } from './base'
 import { askChooseTarget, dealDamage } from './damage'
 import { engineDeps, othersAlive } from './generals-shared'
+import { noteSkillUsesReset } from '../rule-reconciler'
 
 export const CUIZHONG = 'huangzhong_shan_cuifeng'
 export const DENNAN = 'huangzhong_shan_dennan'
@@ -54,8 +55,10 @@ function markLimited(general: GeneralInstance, id: string): void {
     general.usedLimitedSkills = [...(general.usedLimitedSkills ?? []), id]
 }
 
-function resetLimited(general: GeneralInstance, id: string): void {
+function resetLimited(state: GameState, general: GeneralInstance, id: string): void {
+    if (!(general.usedLimitedSkills ?? []).includes(id)) return
     general.usedLimitedSkills = (general.usedLimitedSkills ?? []).filter((s) => s !== id)
+    noteSkillUsesReset(state, general, id)
 }
 
 function trickLabel(name: TrickCardName): string {
@@ -82,7 +85,7 @@ registerSkillHandler(CUIZHONG, ((state, general) => {
                 { action: `cuifeng:${BasicCardName.ATTACK}`, label: '视为使用【杀】' },
                 { action: `cuifeng:${TrickCardName.FIRE_ATTACK}`, label: '视为使用【火攻】' },
             ],
-            cuifengCands: cands,
+            huangzhong_shan_cuifeng_cands: cands,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【摧锋】`)
@@ -93,8 +96,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CUIZHONG, ((state, ge
     state.pendingResponseQueue.shift()
     if (!action.startsWith('cuifeng:')) return
     const name = action.slice('cuifeng:'.length)
-    const ctx = pendingCtx(pending)
-    const all = ((ctx as any).cuifengCands as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, CUIZHONG)
+    const all = ctx.huangzhong_shan_cuifeng_cands ?? []
     const cands = name === String(TrickCardName.FIRE_ATTACK)
         ? all.filter((i) => (state.generals[i]?.hand.length ?? 0) > 0)
         : all
@@ -108,8 +111,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CUIZHONG, ((state, ge
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${CUIZHONG}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, CUIZHONG)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的目标' }
     state.pendingResponseQueue.shift()
@@ -178,8 +181,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DENNAN, ((state, gene
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${DENNAN}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, DENNAN)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的目标' }
     state.pendingResponseQueue.shift()
@@ -222,7 +225,7 @@ export function maybeXianguoEnd(state: GameState, general: GeneralInstance): voi
     const dealt = general.damageDealtThisTurn ?? 0
     if (dealt === 0 || dealt > 1) {
         if (limitedUsed(general, CUIZHONG)) {
-            resetLimited(general, CUIZHONG)
+            resetLimited(state, general, CUIZHONG)
             addLog(state, `【${getGeneralName(general)}】【献馘】本回合造成伤害${dealt}点，重置【摧锋】`)
         }
     }
@@ -230,22 +233,12 @@ export function maybeXianguoEnd(state: GameState, general: GeneralInstance): voi
     const hit = general.dennanHit ?? []
     if (targets.length > 0 && targets.every((i) => hit.includes(i))) {
         if (limitedUsed(general, DENNAN)) {
-            resetLimited(general, DENNAN)
+            resetLimited(state, general, DENNAN)
             addLog(state, `【${getGeneralName(general)}】【献馘】登难目标均已受伤，重置【登难】`)
         }
     }
     general.dennanTargets = []
     general.dennanHit = []
-}
-
-/** 与摧锋/登难共用的“本局已用”判断，供 AI 报价复用 */
-export function huangzhongShanLimitedUsed(general: GeneralInstance, id: string): boolean {
-    return limitedUsed(general, id)
-}
-
-/** 供断言使用：摧锋可选的伤害牌名 */
-export function cuizhongNames(): TrickCardName[] {
-    return [...CUIZHONG_NAMES, TrickCardName.FIRE_ATTACK]
 }
 
 /** 供断言使用：登难可选的锦囊名 */

@@ -16,6 +16,7 @@ import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type
 import { currentPhaseKey, detachCardFromHandOrEquip, equipCardsOf, hasCardInArea, hasSkill, indexOfGeneral, recoverHp, wineUsableThisTurn } from './base'
 import { askChooseTarget, askSkill, drawForGeneral, loseHp } from './damage'
 import { askPickCard } from './skill-primitives'
+import { noteSkillUsesReset } from '../rule-reconciler'
 
 export interface LiujinliupeiSkillDeps {
     handleBasicCard: (...args: any[]) => any
@@ -321,6 +322,7 @@ export function maybeZhurongSpTanluanHit(state: GameState, attacker: GeneralInst
     if (attacker.tanluanHitTurn === state.turnSerial) return
     attacker.tanluanHitTurn = state.turnSerial
     attacker.manhouTurn = undefined
+    noteSkillUsesReset(state, attacker, 'zhurong_sp_manhou')
     addLog(state, `【${getGeneralName(attacker)}】【探乱】对其他角色造成伤害，“蛮后”视为未发动过`)
 }
 
@@ -342,6 +344,7 @@ export function maybeZhurongSpTanluanNegated(state: GameState, userIndex: number
     user.tanluanCardTurn = undefined
     if (user.manhouTurn === undefined) return
     user.manhouTurn = undefined
+    noteSkillUsesReset(state, user, 'zhurong_sp_manhou')
     addLog(state, `【${getGeneralName(user)}】【探乱】使用的牌被【无懈可击】抵消，“蛮后”视为未发动过`)
 }
 

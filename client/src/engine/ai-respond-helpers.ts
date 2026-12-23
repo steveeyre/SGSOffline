@@ -20,24 +20,24 @@ import {
     TrickCardName,
     TrickType,
 } from 'sgsoffline-shared'
-import { currentRound } from './game-actions/base'
-import { chizhangBlocksCard, xiahuiLocksCard } from './game-actions/legal-gates'
+import { currentRound, kingdomOf } from './game-actions/base'
+import { chizhangBlocksCard, handCardGateReason, xiahuiLocksCard } from './game-actions/legal-gates'
 import { wanshaSpApplies, wanshaSpConvertsCard } from './game-actions/jiaxu-sp-skills'
 import { hasRole, rolesOf, synergyWeight } from './general-meta'
 import { positionScore, type TagSlot } from './position-score'
 import { enemyRankScore, equipmentScore, type Tempo } from './ai-policy'
-import { threatLevel } from './ai-taunt'
-import { isBlackCard, canPlayAsNegate } from './card-utils'
+import { tauntPresetOf, threatLevel } from './ai-taunt'
+import { isBlackCard, canPlayAsNegate, isDodgeCard, isSlashCard } from './card-utils'
 import { damageSeverity } from './ai-damage'
 import { chainSplashValue, predictSlash, slashDamageAgainst, slashNature } from './ai-forecast'
-import { handDodgeChance } from './ai-memory'
+import { guessHand, handDodgeChance } from './ai-memory'
 import { getAttackRange } from './game-state'
 import { getGeneralById } from './generals'
 import { damageBackfire, cardNeedScore } from './ai-synergy'
 import { isLordRole } from './lord-role'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
 import { keepValue } from './ai-keep-context'
-import { pickYijiReceiver } from './general-playbook'
+import { pickYijiReceiver, sunceSlashColorBonus } from './general-playbook'
 import type { PendingContext } from './pending-context'
 
 export interface AiRespondHelperDeps {
@@ -295,6 +295,22 @@ export function blockedByQianxiView(g: GeneralView, c: Card): boolean {
 }
 
 /**
+ * 手牌「使用 / 打出」被封锁（AI 候选层用，与 respond.ts / card-use.ts 的拒绝口径对齐）：
+ * - 整手封锁：雄乱（handForbiddenTurn）、镇敌（zhendiBlockedTurn，体力未变）、军屯（juntunBlockedTurn）
+ * - 单牌封锁：潜袭颜色、黠慧标记、复难封牌、诱进 / 狭策 / 顾躯手牌门控
+ * 候选层不滤掉的话，AI 报出的 payload 会被引擎整张拒绝并兜底成「放弃」。
+ */
+export function handCardBlocked(state: GameState, g: GeneralView, c: Card): boolean {
+    if (g.handForbiddenTurn !== undefined && g.handForbiddenTurn === state.turnSerial) return true
+    if (g.zhendiBlockedTurn !== undefined && g.zhendiBlockedTurn === state.turnSerial && g.hp === g.zhendiHpMark) return true
+    if (g.juntunBlockedTurn !== undefined && g.juntunBlockedTurn === state.turnSerial) return true
+    if (blockedByQianxiView(g, c) || xiahuiLocksCard(g, c)) return true
+    if (g.funanSealedTurn === state.turnSerial && !!g.funanSealedCards?.includes(c.id)) return true
+    return !!(handCardGateReason('yujin', state, g, c) || handCardGateReason('xiace', state, g, c)
+        || handCardGateReason('guqu', state, g, c))
+}
+
+/**
  * 分敌（闪朱儁）：展示期间，只有展示过的牌能当【闪】使用或打出。
  *
  * 返回 `null` 表示这次响应不受分敌限制；返回数组表示「只允许这些牌 id」，
@@ -375,7 +391,7 @@ export function pickYiliePair(
     // 义烈的每轮限次以 roundSerial 为基准（实现侧同口径）
     const round = state.roundSerial ?? 0
     if (g.yilieRound === round && (g.yilieNames ?? []).includes(name)) return undefined
-    const usable = (c: Card) => !blockedByQianxiView(g, c)
+    const usable = (c: Card) => !handCardBlocked(state, g, c)
     const reds = g.hand.filter((c) => isRedCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
     const blacks = g.hand.filter((c) => isBlackCard(c) && usable(c)).sort((a, b) => keepValue(a) - keepValue(b))
     // 义烈变出的虚拟牌继承所选两张牌的颜色。完杀（SP贾诩）回合里红色基本牌一律视为【杀】，
@@ -447,7 +463,7 @@ export function pickSlash(state: GameState, index: number): string | undefined {
     return undefined
 }
 
-/** 遗计（郭嘉）给牌：按“这两张牌对谁最有用”选人，而不是只看谁手牌少 */
+/** 遗计（郭嘉）给牌：沿用 general-playbook 的超时选人（行动顺序 / 生存压力 / 牌型需求） */
 export function pickYijiReceiverByNeed(
     state: GameState, selfIndex: number, faction: Faction | undefined, cardIds: string[],
 ): number {
@@ -458,15 +474,7 @@ export function pickYijiReceiverByNeed(
             if (found) { cards.push(found); break }
         }
     }
-    if (cards.length === 0) return pickYijiReceiver(state.generals, selfIndex, faction)
-    const receivers = state.generals
-        .map((g, index) => ({ g, index }))
-        .filter(({ g }) => g.alive && g.faction === faction)
-    const value = ({ g, index }: { g: GeneralView; index: number }) =>
-        cards.reduce((sum, card) => sum + cardNeedScore(g, card), 0) / cards.length +
-        (index === selfIndex ? -6 : 0)
-    const best = receivers.sort((a, b) => value(b) - value(a) || a.index - b.index)[0]
-    return best ? best.index : -1
+    return pickYijiReceiver(state.generals, selfIndex, faction, { state, cards })
 }
 
 /** 赈赡（界全琮）：可交换手牌的最优对象（己方手牌最少者优先，其次敌方手牌最少者） */
@@ -536,6 +544,159 @@ export function pickAllyStealCard(
         }
     }
     return best
+}
+
+const TUXI_EXTRA_CARD_VALUES: Record<string, number> = {
+    wine: 62,
+    overindulgence: 82,
+    supply_shortage: 80,
+    crossbow: 60,
+    barbarians: 72,
+    arrows: 72,
+    harvest: 68,
+    peach_garden: 68,
+    duel: 76,
+    fire_attack: 74,
+}
+
+function tuxiExpectedCardValue(guess: ReturnType<typeof guessHand>): number {
+    if (guess.size <= 0) return 0
+    let total = guess.expected.slash * 72
+        + guess.expected.dodge * 88
+        + guess.expected.peach * 96
+        + guess.expected.negate * 94
+    for (const [kind, value] of Object.entries(TUXI_EXTRA_CARD_VALUES)) {
+        total += ((guess.keyCardOdds as Record<string, number>)[kind] ?? 0) * value
+    }
+    return total / guess.size
+}
+
+function tuxiPublicCardIds(g: GeneralView): string[] {
+    return g.revealedCardIds?.length ? g.revealedCardIds : (g.dailiCardIds ?? [])
+}
+
+function tuxiReachGain(state: GameState, index: number, card: Card, playerId: string): boolean {
+    const g = state.generals[index]
+    const slot = card.equipSlot
+    if (!g || !slot) return false
+    const equip = { ...g.equip }
+    if (slot === EquipSlot.WEAPON) equip.weapon = card
+    else if (slot === EquipSlot.ARMOR) equip.armor = card
+    else if (slot === EquipSlot.PLUS_HORSE) equip.plus_horse = card
+    else if (slot === EquipSlot.MINUS_HORSE) equip.minus_horse = card
+    else if (slot === EquipSlot.TREASURE) equip.treasure = card
+    const equipped = { ...g, equip }
+    const simGenerals = state.generals.map((x) => (x === g ? equipped : x))
+    return aliveEnemies(state, playerId).some(({ g: foe }) => {
+        const before = getAttackRange(g, foe, state.generals).inRange
+        const after = getAttackRange(equipped, foe, simGenerals).inRange
+        return !before && after
+    })
+}
+
+export interface TuxiPlanPick {
+    targetIndex: number
+    cardId?: string
+    score: number
+}
+
+/**
+ * 突袭目标优先级：未行动的敌方好牌 → 集火目标防御牌 → 用牌能力强的敌方手牌 →
+ * 队友手里的关键牌（距离/杀，竞技模式可见，可精确指定）。
+ */
+export function planTuxi(
+    state: GameState,
+    playerId: string,
+    takerIndex: number,
+    opts: { excludeIndices?: number[]; maxPicks?: number } = {},
+): TuxiPlanPick[] {
+    const taker = state.generals[takerIndex]
+    if (!taker?.alive) return []
+    const excluded = new Set(opts.excludeIndices ?? [])
+    const maxPicks = Math.max(0, opts.maxPicks ?? 2)
+    if (maxPicks === 0) return []
+    const focusIndex = rankEnemies(state, playerId)[0]?.index ?? -1
+    const picks: TuxiPlanPick[] = []
+    state.generals.forEach((target, index) => {
+        if (!target.alive || index === takerIndex || target.hand.length === 0 || excluded.has(index)) return
+        const allyPick = target.faction === taker.faction
+            ? planTuxiAllyPick(state, playerId, takerIndex, index)
+            : planTuxiEnemyPick(state, playerId, index, focusIndex)
+        if (allyPick) picks.push(allyPick)
+    })
+    return picks
+        .sort((a, b) => b.score - a.score || a.targetIndex - b.targetIndex)
+        .slice(0, maxPicks)
+}
+
+function planTuxiEnemyPick(
+    state: GameState,
+    playerId: string,
+    targetIndex: number,
+    focusIndex: number,
+): TuxiPlanPick | undefined {
+    const target = state.generals[targetIndex]
+    if (!target?.alive || target.hand.length === 0 || !isEnemy(state, target, playerId)) return undefined
+    const guess = guessHand(state, playerId, targetIndex)
+    const expectedDefense = guess.expected.dodge + guess.expected.peach + guess.expected.negate
+    const unactedBonus = target.hasActed ? 0 : 18
+    const freshBonus = Math.min(12, guess.unknown * 2)
+    const cardBonus = (tuxiExpectedCardValue(guess) - 70) * 0.6
+    const focusBonus = targetIndex === focusIndex && expectedDefense > 0.15
+        ? 12 + expectedDefense * 16
+        : 0
+    const strongBonus = Math.min(18, Math.max(0, target.hand.length - 1) * 5)
+        + Math.max(0, enemyTargetScore(state, target) - 30) * 0.25
+    const score = 35 + unactedBonus + freshBonus + cardBonus + focusBonus + strongBonus
+    const publicIds = tuxiPublicCardIds(target)
+    const publicBest = publicIds.length > 0
+        ? target.hand
+            .filter((c) => publicIds.includes(c.id))
+            .sort((a, b) => keepValue(b) - keepValue(a) || a.id.localeCompare(b.id))[0]
+        : undefined
+    return { targetIndex, cardId: publicBest?.id, score }
+}
+
+function planTuxiAllyPick(
+    state: GameState,
+    playerId: string,
+    takerIndex: number,
+    allyIndex: number,
+): TuxiPlanPick | undefined {
+    const taker = state.generals[takerIndex]
+    const ally = state.generals[allyIndex]
+    if (!taker?.alive || !ally?.alive || taker.faction !== ally.faction) return undefined
+    const hasSlash = taker.hand.some(isSlashCard)
+    let best: { card: Card; score: number } | undefined
+    const consider = (card: Card, score: number) => {
+        if (score <= 0) return
+        if (!best || score > best.score
+            || (score === best.score && keepValue(card) > keepValue(best.card))
+            || (score === best.score && keepValue(card) === keepValue(best.card) && card.id.localeCompare(best.card.id) < 0)) {
+            best = { card, score }
+        }
+    }
+    for (const card of ally.hand) {
+        if (isSlashCard(card)) {
+            if (!hasSlash) consider(card, 45)
+            continue
+        }
+        if (card.category !== CardCategory.EQUIPMENT) continue
+        if (card.equipSlot === EquipSlot.WEAPON) {
+            if (taker.equip.weapon) continue
+            let score = 10 + Math.max(0, weaponValueForGeneral(state, takerIndex, card, { hand: taker.hand }))
+            if (tuxiReachGain(state, takerIndex, card, playerId)) score += 30
+            if (card.name === EquipmentCardName.CROSSBOW
+                && taker.hand.filter(isSlashCard).length >= 2) score += 25
+            if (tuxiReachGain(state, allyIndex, card, playerId)) score -= 15
+            consider(card, score)
+        } else if (card.equipSlot === EquipSlot.MINUS_HORSE) {
+            if (!taker.equip.minus_horse && tuxiReachGain(state, takerIndex, card, playerId)) {
+                consider(card, tuxiReachGain(state, allyIndex, card, playerId) ? 22 : 40)
+            }
+        }
+    }
+    return best ? { targetIndex: allyIndex, cardId: best.card.id, score: best.score } : undefined
 }
 
 export const EQUIP_SLOTS = [EquipSlot.WEAPON, EquipSlot.ARMOR, EquipSlot.PLUS_HORSE, EquipSlot.MINUS_HORSE, EquipSlot.TREASURE] as const
@@ -624,7 +785,7 @@ export function bestSaveMethod(
     const methods: SaveMethod[] = []
 
     // 桃：多出来的第二、三张桃机会成本递减
-    const peaches = asker.hand.filter(isPeach)
+    const peaches = asker.hand.filter((c) => isPeach(c) && !handCardBlocked(state, asker, c))
     if (peaches.length > 0) {
         const peach = [...peaches].sort((a, b) => keepValue(a) - keepValue(b))[0]
         methods.push({
@@ -635,9 +796,9 @@ export function bestSaveMethod(
         })
     }
     // 酒只能自救，常规比桃便宜；只有手里有明确酒杀击杀窗口时保留价值才反超桃。
-    // 黠慧的黑酒不能打出，别拿它去凑自救（引擎会整张拒绝）。
+    // 黠慧的黑酒不能打出，别拿它去凑自救（引擎会整张拒绝）；雄乱等整手封锁同理。
     if (askerIndex === dyingIndex) {
-        const wine = asker.hand.find((c) => c.name === BasicCardName.WINE && !xiahuiLocksCard(asker, c))
+        const wine = asker.hand.find((c) => c.name === BasicCardName.WINE && !handCardBlocked(state, asker, c))
         if (wine) {
             const cost = peaches.length > 0 ? wineKeepCost(state, asker, playerId) : 46
             methods.push({ action: 'peach', cardId: wine.id, label: '酒', cost })
@@ -647,7 +808,7 @@ export function bestSaveMethod(
     if (knowsSkill(asker, 'zhaoyun_shen_longhun')) {
         const heart = asker.hand
             .filter((c) => c.suit === CardSuit.HEART && !isPeach(c) && c.name !== BasicCardName.WINE
-                && !xiahuiLocksCard(asker, c))
+                && !handCardBlocked(state, asker, c))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (heart) methods.push({ action: 'peach', cardId: heart.id, label: '龙魂', cost: keepValue(heart) + 10 })
     }
@@ -667,33 +828,39 @@ export function bestSaveMethod(
             : [BasicCardName.PEACH])
             .find((n) => !(asker.basicUsedThisTurn ?? []).includes(n))
         const black = asker.hand
-            .filter((c) => c.category !== CardCategory.BASIC && isBlackCard(c) && !xiahuiLocksCard(asker, c))
+            .filter((c) => c.category !== CardCategory.BASIC && isBlackCard(c) && !handCardBlocked(state, asker, c))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (hmName && black) {
             methods.push({ action: 'huomo', cardId: black.id, label: '活墨', cost: keepValue(black) + 10 })
         }
     }
-    // 救主：失去 1 体力再弃 1 牌；体力见底时这一下可能把自己送进濒死
+    // 救主：失去 1 体力再弃 1 牌。亏一张牌，但能保住己方核心——主帅/主公阵亡即负，
+    // 边锋阵亡还会白送对面击杀奖励 2 张（见 dying.ts）。代价是「失去体力」而不是伤害：
+    // 不产生击杀者，不存在「被击杀收人头牌」，且引擎要求体力 > 1（失去后至少剩 1 点），
+    // 所以别因为赵云体力低就重罚、把救主让给更贵的桃。
     if (knowsSkill(asker, 'zhaoyun_jiuzhu') && askerIndex !== dyingIndex && asker.hp > 1) {
         const cardId = lowestValueCardsWithEquip(asker, 2)
             .find((id) => {
                 const c = asker.hand.find((h) => h.id === id)
-                return !c || !xiahuiLocksCard(asker, c)
+                return !c || !handCardBlocked(state, asker, c)
             })
         if (cardId) {
             const card = [...asker.hand, ...equippedCards(asker)].find((c) => c.id === cardId)
+            const coreDiscount = isLordRole(dying.seatRole) ? 22 : 8
             methods.push({
                 action: 'jiuzhu',
                 cardId,
                 label: '救主',
-                cost: 74 + (card ? keepValue(card) : 70) * 0.25 + (asker.hp <= 2 ? 16 : 0),
+                cost: 62 + (card ? keepValue(card) : 70) * 0.2 + (asker.hp <= 2 ? 4 : 0) - coreDiscount,
             })
         }
     }
-    // 急救：回合外红色牌当桃
+    // 急救：回合外红色牌当桃（手牌须未被封锁，装备牌不受手牌封锁影响）
     if (knowsSkill(asker, 'huatuo_jijiu') && state.activeGeneralIndex !== askerIndex) {
+        const handIds = new Set(asker.hand.map((h) => h.id))
         const red = [...asker.hand, ...equippedCards(asker)]
-            .filter((c) => isRedCard(c) && !isPeach(c))
+            .filter((c) => isRedCard(c) && !isPeach(c)
+                && (!handIds.has(c.id) || !handCardBlocked(state, asker, c)))
             .sort((a, b) => keepValue(a) - keepValue(b))[0]
         if (red) methods.push({ action: 'jijiu', cardId: red.id, label: '急救', cost: keepValue(red) + 12 })
     }
@@ -858,6 +1025,68 @@ export function hongyuanDrawWorth(state: GameState, playerId: string, selfIndex:
         i !== selfIndex && g.alive && !isEnemy(state, g, playerId) && !isKongchengEmpty(g)).length
 }
 
+/**
+ * 弘援（诸葛瑾）是否发动：
+ * - 己方 3 人以上：把一张牌让给队友，只要还有能正常受益的队友就发动；
+ * - 己方仅 2 人：少摸一张换队友摸一张，只有另一名队友的用牌能力强于自己（把牌交给更会用牌的人）才发动；
+ * - 受益者为 0（只剩空手空城队友）时不发动，否则白白少摸一张。
+ * 用牌能力强弱取嘲讽表的 `hand` 系数：用牌型武将更高。
+ */
+export function hongyuanShouldActivate(state: GameState, playerId: string, selfIndex: number): boolean {
+    const self = state.generals[selfIndex]
+    if (!self?.alive) return false
+    const eligible = state.generals.filter((g, i) =>
+        i !== selfIndex && g.alive && !isEnemy(state, g, playerId) && !isKongchengEmpty(g))
+    if (eligible.length === 0) return false
+    const ownAlive = state.generals.filter((g) => g.alive && !isEnemy(state, g, playerId)).length
+    if (ownAlive >= 3) return true
+    if (ownAlive < 2) return false
+    const selfAbility = tauntPresetOf(self.generalId).hand
+    return eligible.some((g) => tauntPresetOf(g.generalId).hand > selfAbility)
+}
+
+/**
+ * 反馈（司马懿/藏器）对队友发动时只拿真正需要的牌：
+ * - 缺防御牌：没有【闪】时优先拿【闪】；连【酒】也没有（完全没有防御牌）时也可以拿【酒】；
+ * - 杀多缺连弩：手里有至少两张【杀】且没有【诸葛连弩】时，拿队友的【诸葛连弩】。
+ * 其余情况返回 undefined，让确认阶段放弃，避免为了拿牌而拆队友。
+ */
+export function pickFankuiTransferCardId(
+    state: GameState,
+    selfIndex: number,
+    sourceIndex: number,
+): string | undefined {
+    const self = state.generals[selfIndex]
+    const source = state.generals[sourceIndex]
+    if (!self?.alive || !source?.alive || sourceIndex === selfIndex) return undefined
+    const pool = [
+        ...source.hand,
+        ...Object.values(source.equip).filter((c): c is Card => !!c),
+    ]
+    if (pool.length === 0) return undefined
+    const hasDodge = self.hand.some(isDodgeCard)
+    const hasWine = self.hand.some((c) => c.name === BasicCardName.WINE)
+    const hasCrossbow = self.equip.weapon?.name === EquipmentCardName.CROSSBOW
+        || self.hand.some((c) => c.name === EquipmentCardName.CROSSBOW)
+    const slashCount = self.hand.filter(isSlashCard).length
+    const score = (card: Card): number => {
+        let value = 0
+        if (!hasDodge && isDodgeCard(card)) value = Math.max(value, 30)
+        if (!hasDodge && !hasWine && card.name === BasicCardName.WINE) value = Math.max(value, 25)
+        if (slashCount >= 2 && !hasCrossbow && card.name === EquipmentCardName.CROSSBOW) {
+            value = Math.max(value, 8 + Math.min(4, slashCount))
+        }
+        return value
+    }
+    const best = pool
+        .map((card) => ({ card, value: score(card) }))
+        .filter((entry) => entry.value > 0)
+        .sort((a, b) => b.value - a.value
+            || keepValue(b.card) - keepValue(a.card)
+            || a.card.id.localeCompare(b.card.id))[0]
+    return best?.card.id
+}
+
 /** 群体锦囊的响应牌（用于判断卖血收益） */
 export function aoeSourceCard(state: GameState, ctx: PendingContext): Card | undefined {
     const id = ctx.sourceCardId
@@ -886,4 +1115,122 @@ export function holdsLastHandForAoe(state: GameState, targetIndex: number, cardI
     if (!g || g.hand.length !== 1) return false
     const only = g.hand[0]
     return only.id === cardId && keepValue(only, g) >= 70
+}
+
+
+/** 激将：敌方目标价值（给忠臣选杀谁用；与 slashTargetValue 口径保持一致的关键项） */
+export function jijiangVictimScore(state: GameState, allyIndex: number, ownerIndex: number, victimIndex: number, slash: Card): number {
+    const victim = state.generals[victimIndex]
+    const ally = state.generals[allyIndex]
+    if (!victim?.alive || !ally || victimIndex === allyIndex) return -Infinity
+    if (victim.faction === ally.faction) return -Infinity
+    const dmg = slashDamageAgainst(state, ally, victim, slash)
+    let score = slashTargetValue(state, victim, slash, dmg)
+    score += Math.min(dmg, 2) * 20
+    score += sunceSlashColorBonus(state, allyIndex, victimIndex, slash)
+    return score
+}
+
+/** 激将：忠臣是否出杀以及杀谁；没有值得的敌方目标就返回 undefined（应 skip） */
+export function jijiangVictimChoice(
+    state: GameState, allyIndex: number, ownerIndex: number, slashId?: string,
+): number | undefined {
+    const ally = state.generals[allyIndex]
+    const owner = state.generals[ownerIndex]
+    if (!ally?.alive || !owner?.alive || kingdomOf(ally) !== 'shu') return undefined
+    const slash = (slashId ? ally.hand.find((c) => c.id === slashId) : undefined)
+        ?? ally.hand.find((c) => c.name === BasicCardName.ATTACK)
+    if (!slash) return undefined
+    let best: { index: number; score: number } | undefined
+    for (let i = 0; i < state.generals.length; i++) {
+        const victim = state.generals[i]
+        if (!victim?.alive || i === allyIndex) continue
+        if (!getAttackRange(ally, victim, state.generals).inRange) continue
+        const score = jijiangVictimScore(state, allyIndex, ownerIndex, i, slash)
+        if (!Number.isFinite(score) || score <= -50) continue
+        if (!best || score > best.score) best = { index: i, score }
+    }
+    return best?.index
+}
+
+/** 激将：主公选哪个有【杀】的蜀势力忠臣，出杀收益最大 */
+export function jijiangOwnerChoice(state: GameState, ownerIndex: number): number | undefined {
+    const owner = state.generals[ownerIndex]
+    if (!owner?.alive) return undefined
+    let best: { index: number; score: number } | undefined
+    for (let i = 0; i < state.generals.length; i++) {
+        const ally = state.generals[i]
+        if (!ally?.alive || i === ownerIndex) continue
+        if (kingdomOf(ally) !== 'shu') continue
+        if (!ally.hand.some((c) => c.name === BasicCardName.ATTACK)) continue
+        const victimIndex = jijiangVictimChoice(state, i, ownerIndex)
+        if (victimIndex === undefined) continue
+        const slash = ally.hand.find((c) => c.name === BasicCardName.ATTACK)!
+        const score = jijiangVictimScore(state, i, ownerIndex, victimIndex, slash)
+        if (!best || score > best.score) best = { index: i, score }
+    }
+    return best?.index
+}
+
+/** 护驾：找一个能实际打出【闪】的同阵营魏势力队友（引擎只接受真【闪】） */
+export function hujiaDodgeCandidate(
+    state: GameState, lordIndex: number,
+): { allyIndex: number; dodgeId: string } | undefined {
+    const lord = state.generals[lordIndex]
+    if (!lord?.alive) return undefined
+    let best: { allyIndex: number; dodgeId: string; score: number } | undefined
+    for (let i = 0; i < state.generals.length; i++) {
+        const ally = state.generals[i]
+        if (!ally?.alive || i === lordIndex || ally.faction !== lord.faction) continue
+        if (kingdomOf(ally) !== 'wei') continue
+        const dodges = ally.hand.filter((c) => c.name === BasicCardName.DODGE)
+        if (dodges.length === 0) continue
+        const chosen = dodges.slice().sort((a, b) => keepValue(a, ally) - keepValue(b, ally))[0]
+        const score = dodges.length * 12 - keepValue(chosen, ally) + (ally.hp >= 2 ? 4 : 0)
+        if (!best || score > best.score) best = { allyIndex: i, dodgeId: chosen.id, score }
+    }
+    return best ? { allyIndex: best.allyIndex, dodgeId: best.dodgeId } : undefined
+}
+
+/** 护驾：队友是否值得替主公打出【闪】——主公濒危必出；自己只剩最后一张闪且也残血时留闪 */
+export function hujiaAllyShouldPlay(
+    state: GameState, allyIndex: number, lordIndex: number, candidateCardIds?: readonly string[],
+): string | undefined {
+    const ally = state.generals[allyIndex]
+    const lord = state.generals[lordIndex]
+    if (!ally?.alive || !lord?.alive) return undefined
+    const ids = new Set(candidateCardIds ?? [])
+    const dodges = ally.hand.filter((c) => c.name === BasicCardName.DODGE
+        && (ids.size === 0 || ids.has(c.id)))
+    if (dodges.length === 0) return undefined
+    const chosen = dodges.slice().sort((a, b) => keepValue(a, ally) - keepValue(b, ally))[0]
+    const lordCritical = lord.hp <= 1
+    const allyOnlyDodge = ally.hand.length <= 1 && ally.hp <= 1
+    if (!lordCritical && allyOnlyDodge) return undefined
+    return chosen.id
+}
+
+/**
+ * 卖血主动放弃响应：曹操（奸雄拿高价值牌）、夏侯惇（刚烈反伤）面对敌方伤害牌时，
+ * 在体力安全且响应牌有代价的前提下，宁可吃伤害换技能收益。
+ */
+export function intentionalDamageDecline(
+    state: GameState, targetIndex: number, sourceIndex: number, card: Card | undefined,
+): boolean {
+    const self = state.generals[targetIndex]
+    if (!self?.alive || self.hp <= 1) return false
+    const source = sourceIndex >= 0 ? state.generals[sourceIndex] : undefined
+    if (!source?.alive || source.faction === self.faction) return false
+    const safe = self.hp >= 2 && (self.hp > 2 || self.equip.armor?.name === EquipmentCardName.SILVER_LION)
+    if (!safe) return false
+    if (knowsSkill(self, 'caocao_jianxiong') || knowsSkill(self, 'caocao_jie_jianxiong')) {
+        if (card && keepValue(card, self) >= 74) return true
+    }
+    if (knowsSkill(self, 'xiahoudun_ganglie')) {
+        if (self.hp > 1 && state.deck.length > 0) return true
+    }
+    if (knowsSkill(self, 'xiahoudun_jing_ganglie')) {
+        if (self.hp > 1 && state.deck.length > 0) return true
+    }
+    return false
 }

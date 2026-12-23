@@ -15,7 +15,7 @@ import {
 import { addLog } from '../game-state'
 import { cardFullName, isBlackCard } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import {
     registerSkillHandler, registerSkillResponse, type ResponseHandler,
 } from '../skill-registry'
@@ -99,8 +99,8 @@ registerSkillHandler(QUJI, guardSkill(QUJI, (state, general) => {
 }))
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${QUJI}_pay`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, QUJI)
+    const cands = ctx.candidateCardIds ?? []
     const picked = ((data.cardIds as string[] | undefined) ?? []).filter((id) => cands.includes(id))
     if (picked.length !== 2) return { error: '请弃置两张牌' }
     if (general.qujiPhaseKey === currentPhaseKey(state)) return { error: '本阶段已发动过【去疾】' }
@@ -130,8 +130,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${QUJI}_pay`, ((state, gene
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${QUJI}_heal`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, QUJI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     state.pendingResponseQueue.shift()
     if (idx === undefined || !cands.includes(idx)) {

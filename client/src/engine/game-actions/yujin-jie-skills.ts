@@ -19,7 +19,7 @@ import {
 import { addLog, isSlashLikeCard } from '../game-state'
 import { cardFullName, isBlackCard } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     cardKeepValue, clearEquipSlot, discardCardsOf, findCardAnywhere, hasSkill,
@@ -88,8 +88,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHENJUN}_ask`, ((s
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHENJUN}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZHENJUN)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     const target = state.generals[idx]
@@ -127,7 +127,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHENJUN}_target`, ((s
 
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHENJUN}_mode`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZHENJUN)
     const idx = Number(ctx.yujin_jie_zhenjun_target ?? -1)
     const nonEquip = Number(ctx.yujin_jie_zhenjun_nonEquip ?? 0)
     state.pendingResponseQueue.shift()
@@ -153,9 +153,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHENJUN}_mode`, ((
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ZHENJUN}_selfDiscard`, ((state, general, pending, data) => {
-    const cands = (pendingCtx(pending).candidateCardIds as string[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZHENJUN)
+    const cands = ctx.candidateCardIds ?? []
     const picked = ((data.cardIds as string[] | undefined) ?? []).filter((id) => cands.includes(id))
-    const need = Math.min(Number(pendingCtx(pending).count ?? 1), cands.length)
+    const need = Math.min(Number(ctx.count ?? 1), cands.length)
     if (picked.length < need) return { error: `需要弃置 ${need} 张牌` }
     state.pendingResponseQueue.shift()
     const gone = picked.slice(0, need)
@@ -210,8 +211,3 @@ export function maybeYizhongUnavoidable(state: GameState, general: GeneralInstan
 registerCardUseUnavoidableHook((state, general, card, targets) => {
     maybeYizhongUnavoidable(state, general, card, targets)
 })
-
-/** 供【杀】结算复用的判定（无日志版本，供候选层使用） */
-export function yizhongBlocksDodge(general: GeneralInstance, card: Card): boolean {
-    return hasSkill(general, YIZHONG) && isSlashLikeCard(card) && isBlackCard(card)
-}

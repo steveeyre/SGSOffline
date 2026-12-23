@@ -1128,6 +1128,7 @@ console.log('[乱斗扩充：谋曹爽 / 神刘备]')
     // 渐专②：第二次发动 X=2，已用过的选项不再列出
     cs.wineDrunk = false
     cs.basicUsedThisTurn = []
+    cs.wineUsedPhaseKey = undefined // 【酒】次数改为按出牌阶段记账，模拟新阶段额度
     cs.hand = [
         card('jz_wine2', BasicCardName.WINE, CardSuit.CLUB, 6),
         card('jz_x1', BasicCardName.ATTACK, CardSuit.CLUB, 3),
@@ -1679,7 +1680,7 @@ console.log('[乱斗扩充：神司马懿 / 界许劭]')
 }
 
 {
-    // 评鉴（界许劭）：获得一名“访客”的锁定技，然后移去该“访客”并摸一张牌
+    // 评鉴（界许劭）：只临时选定一名“访客”的技能，不真正获得技能、不立刻移去访客
     const s = build(['xushao_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 856)
     const xs = s.generals[3]
     s.activeGeneralIndex = 3
@@ -1693,26 +1694,32 @@ console.log('[乱斗扩充：神司马懿 / 界许劭]')
     const pjAsk = findPending(s, 'xushao_jie_pingjian')
     check('评鉴列出“访客”的锁定技/无触发标签技能', !!pjAsk, queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'pingjian:machao:machao_mashu' } as any)
-    check('评鉴获得访客【马超】的锁定技【马术】',
-        (xs.acquiredSkills ?? []).includes('machao_mashu'), xs.acquiredSkills)
-    check('评鉴之后询问移去哪一张“访客”',
-        !!findPending(s, 'xushao_jie_pingjian_remove'), queue(s))
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'removeSelf' } as any)
-    check('评鉴移去该“访客”并摸一张牌',
-        !(xs.yingmenVisitors ?? []).includes('machao') && xs.hand.length === 1,
-        `${xs.yingmenVisitors}/${xs.hand.length}`)
-    // 回合结束后失去该技能
+    check('评鉴不写入 acquiredSkills（界许劭不能获得访客技能）',
+        !(xs.acquiredSkills ?? []).includes('machao_mashu'), xs.acquiredSkills)
+    check('评鉴只记录待发动的访客技能',
+        (xs.xushaoJieGrants ?? []).includes('machao_mashu')
+        && (xs.xushaoJieGrantVisitor ?? []).includes('machao'), `${xs.xushaoJieGrants}/${xs.xushaoJieGrantVisitor}`)
+    check('尚未发动时不询问移去“访客”',
+        !findPending(s, 'xushao_jie_pingjian_remove'), queue(s))
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xushao_jie_pingjian' } as any)
+    check('同一时间只能保留一个待发动的访客技能',
+        !findPending(s, 'xushao_jie_pingjian'), queue(s))
+    // 未到对应时机发动：下个回合开始只清空待发动技能，不移去访客
     s.pendingResponseQueue = []
     s.activeGeneralIndex = 3
     s.turnPhase = TurnPhase.TURN_START
     s.deck = Array.from({ length: 30 }, (_, i) => card('pjd2' + i, BasicCardName.PEACH, CardSuit.HEART, 3))
+    const visitorsBefore = [...(xs.yingmenVisitors ?? [])]
     runTurnStart(s)
-    check('评鉴获得的技能在该回合结束后失效',
-        !(xs.acquiredSkills ?? []).includes('machao_mashu'), xs.acquiredSkills)
+    check('未发动的评鉴技能失效，且不移去访客、不写入 acquiredSkills',
+        (xs.xushaoJieGrants ?? []).length === 0
+        && (xs.yingmenVisitors ?? []).join(',') === visitorsBefore.join(',')
+        && !(xs.acquiredSkills ?? []).includes('machao_mashu'),
+        `${xs.xushaoJieGrants}/xs.yingmenVisitors=${xs.yingmenVisitors}/acq=${xs.acquiredSkills}`)
 }
 
 {
-    // 评鉴（界许劭）：不限次数，且“移去另一张访客”由玩家选择
+    // 评鉴（界许劭）：对应时机实际发动后才移去访客，且“移去另一张访客”由玩家选择
     const s = build(['xushao_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 857)
     const xs = s.generals[3]
     s.activeGeneralIndex = 3
@@ -1723,35 +1730,28 @@ console.log('[乱斗扩充：神司马懿 / 界许劭]')
     xs.yingmenVisitors = ['machao', 'sunquan', 'guojia', 'zhenji']
     xs.hand = []
     handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xushao_jie_pingjian' } as any)
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'pingjian:machao:machao_mashu' } as any)
-    handleRespond(s, HUMAN_PLAYER_ID, { action: 'removeSelf' } as any)
-    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xushao_jie_pingjian' } as any)
-    check('评鉴不限次数：同一出牌阶段可再次发动',
-        !!findPending(s, 'xushao_jie_pingjian'), queue(s))
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'pingjian:guojia:guojia_yiji' } as any)
+    check('评鉴选定【遗计】后不立刻询问移去访客',
+        !findPending(s, 'xushao_jie_pingjian_remove')
+        && !(xs.acquiredSkills ?? []).includes('guojia_yiji'), queue(s))
+    dealDamage(s, s.generals[0], xs, 1)
+    const removeAsk = findPending(s, 'xushao_jie_pingjian_remove')
+    check('评鉴技能受伤时机实际发动后才询问移去访客', !!removeAsk, queue(s))
+    check('评鉴技能发动后清掉待发动记录',
+        (xs.xushaoJieGrants ?? []).length === 0, xs.xushaoJieGrants)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'removeOther' } as any)
     const pickAsk = findPending(s, 'xushao_jie_pingjian_remove_pick')
     const pickActions = ((pickAsk?.context?.options ?? []) as { action: string }[]).map(o => o.action)
     check('移去另一张访客改为玩家选择', pickActions.length > 0, queue(s))
-    check('选择项不含刚发动的那张访客', !pickActions.includes('remove:guojia'), pickActions)
+    check('选择项不含刚发动的访客', !pickActions.includes('remove:guojia'), pickActions)
     handleRespond(s, HUMAN_PLAYER_ID, { action: 'remove:zhenji' } as any)
-    check('按玩家选择移去指定访客',
+    check('按玩家选择移去指定访客且不移去刚发动的访客',
         !(xs.yingmenVisitors ?? []).includes('zhenji') && (xs.yingmenVisitors ?? []).includes('guojia'),
         xs.yingmenVisitors)
-    check('评鉴：两次评鉴获得的技能并存',
-        (xs.acquiredSkills ?? []).includes('machao_mashu') && (xs.acquiredSkills ?? []).includes('guojia_yiji'),
-        xs.acquiredSkills)
-    dealDamage(s, s.generals[0], xs, 1)
-    check('评鉴：受伤触发【遗计】后只失去【遗计】',
-        !(xs.acquiredSkills ?? []).includes('guojia_yiji')
-        && (xs.acquiredSkills ?? []).includes('machao_mashu'), xs.acquiredSkills)
+    // 清空遗留询问后，可以再次评鉴下一个访客技能
     s.pendingResponseQueue = []
-    s.activeGeneralIndex = 3
-    s.turnPhase = TurnPhase.TURN_START
-    s.deck = Array.from({ length: 30 }, (_, i) => card('pjp2' + i, BasicCardName.PEACH, CardSuit.HEART, 3))
-    runTurnStart(s)
-    check('评鉴：未触发的授予技能在下个回合开始时失效',
-        !(xs.acquiredSkills ?? []).includes('machao_mashu'), xs.acquiredSkills)
+    handleUseSkill(s, HUMAN_PLAYER_ID, { skillId: 'xushao_jie_pingjian' } as any)
+    check('上一个访客技能消耗后可再次发动评鉴', !!findPending(s, 'xushao_jie_pingjian'), queue(s))
 }
 
 console.log('[陈琳：笔伐 / 颂词]')

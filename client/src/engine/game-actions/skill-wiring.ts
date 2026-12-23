@@ -249,7 +249,7 @@ import { registerAutoExecute } from './auto-execute'
 import { resolveLuanwuSlashUse, initRespondSimple } from './respond-simple'
 import { confirmShanduanChoice, gainArmorPoints } from './skill-asks'
 import { resolveYuzhiReveal } from './skill-resolve'
-import { dropLuoyingAskFor, pushHuiyunOptions, tuxiShownCard } from './respond-helpers'
+import { dropLuoyingAskFor, pushHuiyunOptions, tuxiShownCard, validateTuxiRequestedCard } from './respond-helpers'
 import { initLiufengSp } from './liufeng-sp-skills'
 import { setJudgeRunner } from './guojia-mou-skills'
 import { zhangyuPreventDamage } from './zhangyu-skills'
@@ -432,6 +432,7 @@ initRespondSimple({
     pushHuiyunOptions,
     startXiaofanResponse,
     tuxiShownCard,
+    validateTuxiRequestedCard,
     continueAfterBusuan: (state, general, ctx) =>
         continueGuoyiAfterBusuan(state, general, Number(ctx.luoxian_sp_guoyi_kinds ?? 0)),
 })
@@ -528,7 +529,7 @@ registerSkillHandler('lukang_zu_gucheng', guardSkill('lukang_zu_gucheng', useLuk
 
 registerSkillHandler('yangxiu_zu_jiewu', guardSkill('yangxiu_zu_jiewu', useYangxiuJiewu))
 import { initPindian } from './pindian'
-import { applyXiubeiGain, dropSlashDodgePrompts, applyLingshuResponse, applyDongxuDodge, expirePingjian, resumeXuanqiuExtra, zuojunCleanupUse, zuojunUseNextStep, expShefuNegateAvailable } from './stage-impls'
+import { applyXiubeiGain, dropSlashDodgePrompts, applyLingshuResponse, applyDongxuDodge, expirePingjian, resumeXuanqiuExtra, zuojunCleanupUse, zuojunUseNextStep, shefuNegateApplies } from './stage-impls'
 import { handAndEquipOf, resumeMituPindian, applyXuanzhuResponse, applyZhendanRespond, blockedByQianxi, markPlayedBasic, discardRandomHandCardOf, useVirtualDuel, confirmCaseYangzhongJueTuKeep, resolveSkillOption, zhenshanRequiredBasic } from './respond'
 import { gainRandomCardFrom, maybeZhongyong, noteSlashTargetResolved, resolveMoukuiJingAfter, resumeSheyanExtra, binglinResume, dispatchCardUse, handleBasicCard, maybeXiaceExtraResolve, handleWushengAttack, maybeJuewei, markBasicUsed, maybeDoubleSwords, maybeWenyangQuedi, startBinglin, triggerJianjiang, consumeWineBonus, getDirectionalTargets } from './card-play'
 import { recordYujinRestriction } from './luxun-mou-skills'
@@ -591,7 +592,7 @@ initAutoExecute({
 
 // 用牌入口在 ./card-use；下游分发在这里注入
 initCardUse({
-    cannotUseHandCards, consumeTuishiBuff, dispatchCardUse, expShefuNegateAvailable,
+    cannotUseHandCards, consumeTuishiBuff, dispatchCardUse, shefuNegateApplies,
     // 狭策（SP陈宫）：武圣 / 龙怒 / 朱雀羽扇等转化牌分支直接调这个入口，不经 dispatchCardUse，
     // 额外结算在这里补齐
     handleBasicCard: (state: GameState, general: GeneralInstance, card: Card, cardIdx: number, targets: GeneralInstance[]) => {
@@ -663,6 +664,7 @@ initRespondBatch({
     triggerJianjiang,
     tuxiPickCap,
     tuxiShownCard,
+    validateTuxiRequestedCard,
     zhenshanRequiredBasic,
 })
 

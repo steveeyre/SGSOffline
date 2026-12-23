@@ -162,6 +162,8 @@
   --text-26: 26px;
   --text-34: 34px;
   --text-46: 46px;
+--text-30: 30px;   /* 觉醒 / 击杀特效副标题 */
+--text-72: 72px;   /* 觉醒 / 击杀特效主标题 */
 
   /* ── 字体 ── */
   --font-body:    'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;

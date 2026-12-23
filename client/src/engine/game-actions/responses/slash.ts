@@ -6,10 +6,10 @@ import { cardDisplayName, cardFullName } from '../../card-utils'
 import { addLog } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
-import { cardKeepValue, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, expAliveIdx, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji , hasWushuangSkill } from '../base'
+import { cardKeepValue, clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, aliveGeneralIndices, hasSkill, indexOfGeneral, lowValueCard, recoverHp, triggerXiaoji , hasWushuangSkill, markWineUsed } from '../base'
 import { dealDamage, removeCardFromHandOrEquip } from '../damage'
 import { IntentRespond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
-import { expChenqingSave } from './shared'
+import { healByChenqing } from './shared'
 import { getAttackRange, getHandLimit } from '../../game-state'
 import { getGeneralById } from '../../generals'
 import { drawForGeneral, loseHp, triggerNishou } from '../damage'
@@ -21,7 +21,7 @@ import { handleLingjuJieyuanConfirm, resolveFenjianChoice } from '../skill-resol
 import { handleUseCardImpl } from '../card-use'
 import { markBasicUsed, resolveJueweiRepeat, useVirtualSlash, virtualSlashTargetIndices } from '../card-play-tail'
 import { noteExpansionCardUsed } from '../expansion-cards'
-import { askPickCard, expDrawTo } from '../responses/shared'
+import { askPickCard, drawCardsForGeneral } from '../responses/shared'
 import { BasicCardName, IntentUseCard, EquipSlot, TrickCardName, TrickType } from 'sgsoffline-shared'
 export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|caiwenji_sp_chenqing_discard': (state, general, pending, data) => {
@@ -39,7 +39,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const dying = state.generals[ctx.caiwenji_sp_chenqing_dyingIndex as number]
         const healer = state.generals[ctx.caiwenji_sp_chenqing_ownerIndex as number]
         if (allDiff && dying?.alive && healer?.alive) {
-            expChenqingSave(state, dying, healer)
+            healByChenqing(state, dying, healer)
         }
         return
     },
@@ -84,7 +84,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             context: {
                 skillId: 'caiwenji_sp_moshi_use', skillName: '默识',
                 description: '为该牌选择目标',
-                candidateIndices: expAliveIdx(state, g => g !== general),
+                candidateIndices: aliveGeneralIndices(state, g => g !== general),
                 caiwenji_sp_moshi_cardId: card.id,
                 caiwenji_sp_moshi_stage: ctx.caiwenji_sp_moshi_stage,
             },
@@ -106,7 +106,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
             }
         }
         addLog(state, `【${getGeneralName(general)}】【缮甲】弃置${discarded.length}张牌`)
-        expApplyShanjia(state, general, discarded)
+        applyShanjiaBonus(state, general, discarded)
         return
     },
 
@@ -151,7 +151,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         // 陈情文本是「每轮限一次」，轮 = roundSerial；roundNumber 是行动单元大回合，粒度不对
         general.chenqingRound = state.roundSerial ?? 0
         const dyingIdx = ctx.caiwenji_sp_chenqing_dyingIndex as number
-        const cands = expAliveIdx(state, g => g !== general && indexOfGeneral(state, g) !== dyingIdx)
+        const cands = aliveGeneralIndices(state, g => g !== general && indexOfGeneral(state, g) !== dyingIdx)
         if (cands.length === 0) return
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -188,7 +188,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const drawn = expDrawTo(state, general, 3)
+        const drawn = drawCardsForGeneral(state, general, 3)
         addLog(state, `【${getGeneralName(general)}】发动【缮甲】，摸${drawn}张牌`)
         const x = (ctx.caochun_shanjia_discardCount as number) ?? 0
         if (x > 0 && general.hand.length > 0) {
@@ -197,7 +197,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
                 count: cnt, mode: 'discard', extra: { caochun_shanjia_discardCount: cnt },
             })
         } else {
-            expApplyShanjia(state, general, [])
+            applyShanjiaBonus(state, general, [])
         }
         return
     },
@@ -207,7 +207,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const selfIdx = indexOfGeneral(state, general)
         state.pendingResponseQueue.shift()
         if (action !== 'use' && action !== 'confirm') return
-        const cands = expAliveIdx(state, g => g !== general)
+        const cands = aliveGeneralIndices(state, g => g !== general)
         if (cands.length === 0) return
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -531,7 +531,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline' || !chosen) return
-        const n = expDrawTo(state, chosen, 4)
+        const n = drawCardsForGeneral(state, chosen, 4)
         const cnt = Math.min(4, chosen.hand.length)
         addLog(state, `【${getGeneralName(general)}】【陈情】令【${getGeneralName(chosen)}】摸${n}张牌`)
         state.pendingResponseQueue.unshift({
@@ -730,7 +730,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
                 const removed = detachCardFromHandOrEquip(state, general, c.id)
                 if (!('error' in removed)) owner.hand.push(removed)
             }
-            general.wineDrunk = true
+            markWineUsed(state, general)
             addLog(state, `【${getGeneralName(general)}】【驳龙】交给【${getGeneralName(owner)}】${cards.length}张牌，视为使用一张【酒】`)
             return
         }
@@ -881,7 +881,7 @@ function pushNextMoshiStage(state: GameState, general: GeneralInstance, stage: n
 }
 
 /** 缮甲：根据弃置的牌给予本阶段加成 */
-export function expApplyShanjia(state: GameState, general: GeneralInstance, discarded: Card[]): void {
+export function applyShanjiaBonus(state: GameState, general: GeneralInstance, discarded: Card[]): void {
     const hasBasic = discarded.some(c => c.category === CardCategory.BASIC)
     const hasTrick = discarded.some(c => c.category === CardCategory.TRICK)
     const hasNonEquip = discarded.some(c => c.category !== CardCategory.EQUIPMENT)

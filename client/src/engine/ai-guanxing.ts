@@ -1,6 +1,6 @@
 /**
  * 观星类“观看牌堆顶若干张牌并分配顶/底”的排列模型。
- * 顺序假设：本人判定区（后放先判）→ 本人摸牌 → 下家判定区 → 其余置底。
+ * 顺序假设：本人判定区（后放先判）→ 本人摸牌 → 下家判定区 → 下家摸牌 → 其余置底。
  * 只做排列建议，不参与引擎结算。
  */
 import { Card, CardSuit, GameState, TrickCardName } from 'sgsoffline-shared'
@@ -21,6 +21,8 @@ export interface GuanxingInput {
     score: (card: Card) => number
     /** 摸到手里的价值：默认同 score */
     drawScore?: (card: Card) => number
+    /** 下家摸到这张牌的价值（越高越适合给下家）；默认同 score */
+    nextDrawScore?: (card: Card, nextIndex: number) => number
     /** 结束阶段再次观星：本人本回合不会再判定或摸牌 */
     endPhase?: boolean
 }
@@ -113,10 +115,26 @@ export function planGuanxing(input: GuanxingInput): GuanxingPlan {
         const slots: string[] = []
         if (lightningTransfers) slots.push(TrickCardName.LIGHTNING)
         for (const delayed of [...next.judgeZone].reverse()) slots.push(delayed.name)
+        let nextSkipDraw = false
         for (const name of slots) {
             const chosen = take((c) => judgeFavorable(name, c) === friendly) ?? take(() => true)
             if (!chosen) break
             top.push(chosen)
+            if (name === TrickCardName.SUPPLY_SHORTAGE && !judgeFavorable(name, chosen)) {
+                nextSkipDraw = true
+            }
+        }
+        // 下家摸牌也在观星控制范围内：队友给需要的牌，敌人塞废牌。
+        const nextIndex = state.generals.indexOf(next)
+        const nextScore = input.nextDrawScore ?? ((c: Card) => score(c))
+        const nextDraws = estimateDrawCount(next, nextSkipDraw)
+        const rankedNext = pool
+            .filter((c) => !taken.has(c.id))
+            .map((c) => ({ c, v: nextScore(c, nextIndex) }))
+            .sort((a, b) => (friendly ? b.v - a.v : a.v - b.v))
+        for (let i = 0; i < nextDraws && i < rankedNext.length; i++) {
+            taken.add(rankedNext[i].c.id)
+            top.push(rankedNext[i].c)
         }
     }
 

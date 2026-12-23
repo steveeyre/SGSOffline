@@ -15,11 +15,12 @@ import { GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-
 import { addLog } from '../game-state'
 import { cardFullName, isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { askChooseTarget, askSkill, drawForGeneral, registerDamageHook } from './damage'
 import { askPickCard } from './skill-primitives'
 import { hasSkill, indexOfGeneral } from './base'
+import { noteSkillUsesReset } from '../rule-reconciler'
 import {
     JIXU,
     ZAILI,
@@ -55,8 +56,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXU}_pick`, ((state, gen
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIXU}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, JIXU)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
     state.pendingResponseQueue.shift()
@@ -77,18 +78,23 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIXU}_target`, ((stat
         count: 0,
         mode: 'swap',
         candidateCardIds: ownCands,
-        extra: { minCount: 0, jixuSwapStage: 'self', jixuTargetIndex: idx, jixuDamageName: cardName },
+        extra: {
+            minCount: 0,
+            menghuo_mou_jixu_swapStage: 'self',
+            menghuo_mou_jixu_targetIndex: idx,
+            menghuo_mou_jixu_damageName: cardName,
+        },
     })
 }) as ResponseHandler)
 
 /** 击虚的交换：先选自己的牌，再选目标手牌中的一张，完成后进入用牌 */
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXU}_swap`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const stage = String((ctx as any).jixuSwapStage ?? 'self')
+    const ctx = skillPendingCtx(pending, JIXU)
+    const stage = String(ctx.menghuo_mou_jixu_swapStage ?? 'self')
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
-    const targetIdx = Number((ctx as any).jixuTargetIndex ?? general.jixuTargetIndex ?? -1)
+    const targetIdx = Number(ctx.menghuo_mou_jixu_targetIndex ?? general.jixuTargetIndex ?? -1)
     const target = state.generals[targetIdx]
-    const cardName = String((ctx as any).jixuDamageName ?? '')
+    const cardName = String(ctx.menghuo_mou_jixu_damageName ?? '')
     if (stage === 'self') {
         const card = ids.length > 0 ? general.hand.find((c) => c.id === ids[0]) : undefined
         if (!card) {
@@ -106,9 +112,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXU}_swap`, ((state, gen
                 candidateCardIds: (target?.hand ?? []).map((c) => c.id),
                 extra: {
                     minCount: 0,
-                    jixuSwapStage: 'foe',
-                    jixuTargetIndex: targetIdx,
-                    jixuDamageName: cardName,
+                    menghuo_mou_jixu_swapStage: 'foe',
+                    menghuo_mou_jixu_targetIndex: targetIdx,
+                    menghuo_mou_jixu_damageName: cardName,
                 },
             })
         return
@@ -219,8 +225,8 @@ function askJixuDuelTarget(state: GameState, general: GeneralInstance): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIXU}_duel_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, JIXU)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
     state.pendingResponseQueue.shift()
@@ -257,8 +263,8 @@ registerSkillHandler(ZAILI, ((state, general) => {
 }) as SkillHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZAILI}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZAILI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     // 点「取消」= 不发动：询问直接撤掉，不记次、不动【击虚】
     if (idx === undefined) {
@@ -281,5 +287,6 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZAILI}_target`, ((sta
     // 真正交出【杀】之后才算用掉本回合这一次，并把【击虚】恢复成未发动
     general.zailiTurn = state.turnSerial
     general.jixuTurn = undefined
+    noteSkillUsesReset(state, general, JIXU)
     addLog(state, `【${getGeneralName(general)}】【再砺】把${slashes.length}张【杀】交给【${getGeneralName(target)}】，【击虚】视为未发动过`)
 }) as ResponseHandler)

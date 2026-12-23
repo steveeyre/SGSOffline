@@ -30,7 +30,7 @@ export interface ViewCardProps {
 }
 
 /** 同一名武将在不同模式下叫法不同：地主/农民 → 暖色方/冷色方 → 我方上阵/敌方 → 主将/前锋 */
-function roleLabelOf(general: GeneralClientView, mode: { isDdz: boolean; isPair: boolean; isFour: boolean; rogueMode: boolean }): string {
+export function roleLabelOf(general: GeneralClientView, mode: { isDdz: boolean; isPair: boolean; isFour: boolean; rogueMode: boolean }): string {
     if (mode.isDdz) return general.faction === Faction.WARM ? '地主' : '农民'
     if (mode.isPair) return general.faction === Faction.WARM ? '暖色方' : '冷色方'
     if (mode.isFour) {

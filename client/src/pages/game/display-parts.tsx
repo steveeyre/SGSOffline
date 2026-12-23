@@ -151,7 +151,7 @@ export function HandPeek({ cards, revealedIds, count, absolute = true }: {
 }
 
 export function GeneralPanel({
-    general, index, isActive, isTarget, isDragAllowed, onSelect, isViewing, fx, seatBadge = 'role', showEquip = true,
+    general, index, isActive, isTarget, isDragAllowed, onSelect, isViewing, fx, seatBadge = 'role', identityLabel, showEquip = true,
     isCandidate = false, isUnreachable = false,
     onTooltipEnter, onTooltipMove, onTooltipLeave, onEquipTooltip, onTextTooltip,
 }: {
@@ -170,7 +170,9 @@ export function GeneralPanel({
      * - 'four'：4v4 标出阵营、座位序号与主公（暖1主 / 冷5）
      * - 'none'：肉鸽或分屏里不显示
      */
-    seatBadge?: 'role' | 'faction' | 'none' | 'four'
+    seatBadge?: 'role' | 'faction' | 'none' | 'four' | 'ddz'
+    /** 身份文案（地主 / 农民、暖色方 / 冷色方…）：座位角标与阵亡印章共用，保证每张卡都能一眼认出阵营 */
+    identityLabel?: string
     /**
      * 座位卡上是否画装备区。己方席位不画：装备统一挪到桌面左下角的装备栏，
      * 点哪个己方武将，那一栏就换谁的装备（同一时刻只展示当前视角的那一副）。
@@ -316,6 +318,22 @@ export function GeneralPanel({
                         粮{general.liangCards}
                     </span>
                 )}
+                {(general.zhishiMarks ?? 0) > 0 && (
+                    <span className="chain-badge mark-zhishi"
+                        {...tip(`指誓：持有 ${general.zhishiMarks} 个“指”（出牌阶段使用【杀】的次数上限 +${general.zhishiMarks}）`)}>
+                        指{general.zhishiMarks}
+                    </span>
+                )}
+                {(general.zhangliangFang?.length ?? 0) > 0 && (() => {
+                    const fangCards = general.zhangliangFang!
+                    const fangNames = fangCards.map((c) => `${suitSymbol(c.suit)}${valueName(c.value)}${cardNameOf(c.name)}`).join('、')
+                    return (
+                        <span className="chain-badge mark-fang"
+                            {...tip(`集军：武将牌上有 ${fangCards.length} 张“方”——${fangNames}（方统可移去造成雷电伤害）`)}>
+                            方{fangCards.length}
+                        </span>
+                    )
+                })()}
                 </div>
                 {/* 别人挂上来的标记（武烈的“烈”、关羽“忠义”交出的牌）：胶囊形、贴在右下，
                     与左下角自己攒的方角标记分开——"这是我的" 与 "这是别人给我的" 必须一眼分得开 */}
@@ -347,7 +365,12 @@ export function GeneralPanel({
                 {(general.armorPoints ?? 0) > 0 && (
                     <span className="hp-badge armor-only"
                         {...tip(`体力 ${general.hp}/${general.maxHp}，护甲 ${general.armorPoints}`)}>
-                        <em className="armor-tag">+{general.armorPoints}</em>
+                        <span className="armor-icon" aria-label={`护甲 ${general.armorPoints}`}>
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M12 2.2 20 5.4v6.1c0 5.2-3.4 8.7-8 11.3-4.6-2.6-8-6.1-8-11.3V5.4L12 2.2Z" />
+                            </svg>
+                            <b>{general.armorPoints}</b>
+                        </span>
                     </span>
                 )}
                 {seatBadge === 'role' && general.seatRole === SeatRole.COMMANDER && <span className="commander-badge">帅</span>}
@@ -362,6 +385,11 @@ export function GeneralPanel({
                         {general.faction === Faction.WARM ? '暖' : '冷'}{index + 1}{general.seatRole === SeatRole.FOUR_LORD ? '主' : ''}
                     </span>
                 )}
+                {seatBadge === 'ddz' && (
+                    <span className={`ddz-role-badge ${general.faction === Faction.WARM ? 'landlord' : 'farmer'}`}>
+                        {identityLabel ?? (general.faction === Faction.WARM ? '地主' : '农民')}
+                    </span>
+                )}
                 {/* 横置的视觉只靠斜挂铁链（由 .general-card-img 裁剪），不旋转牌面、不覆膜 */}
                 {general.chained && (
                     <div className="chain-overlay" {...tip('横置：受到火焰或雷电伤害时会传导给其他横置角色')} />
@@ -369,6 +397,11 @@ export function GeneralPanel({
                 {/* 挂在立绘右下：装备栏常驻后，信息条底部已经没有空位放它。
                     当前行动者写「行动中」（所有模式都标）；「已行动」只有统率三军有行动单元概念，别的模式不挂 */}
                 {general.alive && isActive && <div className="general-active-badge" {...tip('当前行动者')}>行动中</div>}
+                {general.alive && isActive && (
+                    <div className="general-turn-bar" aria-hidden="true">
+                        <span className="general-turn-bar-fill" />
+                    </div>
+                )}
                 {general.alive && !isActive && seatBadge === 'role' && general.hasActed && <div className="general-acted-badge">已行动</div>}
                 {/* 判定区压在立绘顶沿：判定牌是压在身上、下个判定阶段就会响的东西，比装备高一级。
                     没有判定牌时整块不渲染，完全不占位、也不留任何痕迹；
@@ -441,7 +474,12 @@ export function GeneralPanel({
                 </div>
                 )}
             </div>
-            {!general.alive && <div className="general-dead-overlay">阵亡</div>}
+            {!general.alive && (
+                <div className="general-dead-overlay">
+                    <span className="dead-seal">阵亡</span>
+                    {identityLabel && <span className="dead-role">{identityLabel}</span>}
+                </div>
+            )}
             {/* 选中目标：四角准星 + 卡内红晕，比一道细边框显眼 */}
             {isTarget && (
                 <span className="target-lock" aria-hidden="true">

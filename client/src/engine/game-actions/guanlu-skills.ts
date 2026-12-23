@@ -36,8 +36,6 @@ import { registerSkillUseCase } from './use-case-registry'
 
 export const JIYI = 'guanlu_jiyi'
 export const GUANXIANG = 'guanlu_guanxiang'
-
-const ASK_START = 'guanlu_jiyi_start'
 const ASK_AGAIN = 'guanlu_jiyi_again'
 const ASK_TARGET = 'guanlu_jiyi_target'
 const ASK_EFFECT = 'guanlu_jiyi_effect'

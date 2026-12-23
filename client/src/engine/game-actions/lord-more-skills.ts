@@ -16,7 +16,7 @@ import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import {
     currentPhaseKey,
     hasSkill,
@@ -128,12 +128,12 @@ registerSkillUseCase(LIUCHEN_QINWANG, ((a: any) => {
 }) as any)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIUCHEN_QINWANG, ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, LIUCHEN_QINWANG)
     state.pendingResponseQueue.shift()
-    const owner = state.generals[Number(ctx.liuchen_qinwang_owner_index ?? -1)]
+    const owner = state.generals[ctx.liuchen_qinwang_owner_index ?? -1]
     if (!owner?.alive) return
     const stage = String(ctx.liuchen_qinwang_stage ?? 'use')
-    const rest = ((ctx.liuchen_qinwang_allies as number[] | undefined) ?? []).slice()
+    const rest = (ctx.liuchen_qinwang_allies ?? []).slice()
     if (String(data.action ?? '') === 'play') {
         const slash = general.hand.find((c: Card) => c.name === BasicCardName.ATTACK)
         if (slash) {
@@ -142,14 +142,14 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIUCHEN_QINWANG, ((st
             drawToHand(state, general, 1)
             addLog(state, `【${getGeneralName(general)}】为【${getGeneralName(owner)}】【勤王】打出${cardFullName(slash)}，摸一张牌`)
             if (stage === 'use') {
-                const targetIdx = Number(ctx.liuchen_qinwang_target_index ?? -1)
+                const targetIdx = ctx.liuchen_qinwang_target_index ?? -1
                 const target = state.generals[targetIdx]
                 if (target?.alive) {
                     engineDeps().useVirtualSlash(state, owner, targetIdx, { label: '（勤王）' })
                 }
             } else if (stage === 'duel') {
-                const opponentIdx = Number(ctx.liuchen_qinwang_opponent_index ?? -1)
-                const nextRequired = Number(ctx.liuchen_qinwang_next_required ?? 1)
+                const opponentIdx = ctx.liuchen_qinwang_opponent_index ?? -1
+                const nextRequired = ctx.liuchen_qinwang_next_required ?? 1
                 state.pendingResponseQueue.unshift({
                     type: ResponseType.ATTACK_DUEL,
                     targetGeneralIndex: opponentIdx,
@@ -265,10 +265,10 @@ registerDyingQueueHook(95, (state: GameState, target: GeneralInstance) => {
     addLog(state, `【${getGeneralName(target)}】进入濒死，可发动【兴衰】`)
 })
 
-registerSkillResponseMatched(ResponseType.SKILL_ACTIVATE_CONFIRM, CAORUI_XINGSHUAI, (p: any) => pendingCtx(p)?.caorui_xingshuai_stage !== 'due', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
-    const ctx = pendingCtx(pending) as any
+registerSkillResponseMatched(ResponseType.SKILL_ACTIVATE_CONFIRM, CAORUI_XINGSHUAI, (p: any) => skillPendingCtx(p, CAORUI_XINGSHUAI).caorui_xingshuai_stage !== 'due', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
+    const ctx = skillPendingCtx(pending, CAORUI_XINGSHUAI)
     state.pendingResponseQueue.shift()
-    const owner = state.generals[Number(ctx.caorui_xingshuai_owner_index ?? indexOfGeneral(state, general))]
+    const owner = state.generals[ctx.caorui_xingshuai_owner_index ?? indexOfGeneral(state, general)]
     const stage = String(ctx.caorui_xingshuai_stage ?? 'activate')
     if (stage === 'activate') {
         if (String(data.action ?? '') === 'decline') return
@@ -276,13 +276,13 @@ registerSkillResponseMatched(ResponseType.SKILL_ACTIVATE_CONFIRM, CAORUI_XINGSHU
         if (owner.usedLimitedSkills.includes(CAORUI_XINGSHUAI)) return
         owner.usedLimitedSkills.push(CAORUI_XINGSHUAI)
         addLog(state, `【${getGeneralName(owner)}】发动限定技【兴衰】`)
-        const wei = ((ctx.caorui_xingshuai_wei as number[] | undefined) ?? []).slice()
+        const wei = (ctx.caorui_xingshuai_wei ?? []).slice()
         xingshuaiAskNext(state, owner, wei, [])
         return
     }
     if (stage === 'payer') {
-        const payers = ((ctx.caorui_xingshuai_payers as number[] | undefined) ?? []).slice()
-        const rest = ((ctx.caorui_xingshuai_rest as number[] | undefined) ?? []).slice()
+        const payers = (ctx.caorui_xingshuai_payers ?? []).slice()
+        const rest = (ctx.caorui_xingshuai_rest ?? []).slice()
         if (!owner?.alive) return
         if (String(data.action ?? '') === 'pay') {
             if (!payers.includes(indexOfGeneral(state, general))) payers.push(indexOfGeneral(state, general))
@@ -293,10 +293,10 @@ registerSkillResponseMatched(ResponseType.SKILL_ACTIVATE_CONFIRM, CAORUI_XINGSHU
     }
 }) as any)
 
-registerSkillResponseMatched(ResponseType.SKILL_ACTIVATE_CONFIRM, CAORUI_XINGSHUAI, (p: any) => pendingCtx(p)?.caorui_xingshuai_stage === 'due', ((state: GameState, general: GeneralInstance, pending: any) => {
-    const ctx = pendingCtx(pending) as any
+registerSkillResponseMatched(ResponseType.SKILL_ACTIVATE_CONFIRM, CAORUI_XINGSHUAI, (p: any) => skillPendingCtx(p, CAORUI_XINGSHUAI).caorui_xingshuai_stage === 'due', ((state: GameState, general: GeneralInstance, pending: any) => {
+    const ctx = skillPendingCtx(pending, CAORUI_XINGSHUAI)
     state.pendingResponseQueue.shift()
-    const payers = ((ctx.caorui_xingshuai_payers as number[] | undefined) ?? []).slice()
+    const payers = (ctx.caorui_xingshuai_payers ?? []).slice()
     for (const idx of payers) {
         const g = state.generals[idx]
         if (!g?.alive) continue
@@ -339,11 +339,11 @@ registerHealHook((state: GameState, target: GeneralInstance, healed: number) => 
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caomao_zhushi', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, 'caomao_zhushi')
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
-    const lord = state.generals[Number(ctx.caomao_zhushi_lord_index ?? -1)]
-    const target = state.generals[Number(ctx.caomao_zhushi_target_index ?? indexOfGeneral(state, general))]
+    const lord = state.generals[ctx.caomao_zhushi_lord_index ?? -1]
+    const target = state.generals[ctx.caomao_zhushi_target_index ?? indexOfGeneral(state, general)]
     if (!lord?.alive || !target?.alive) return
     if (!CAOMAO_ZHUSHI_IDS.some(id => hasSkill(lord, id))) return
     const usedMap = (((target as any).__zhushiUsed ?? {}) as Record<string, number>)
@@ -395,12 +395,12 @@ registerSlashSettledHook((state: GameState, card: Card) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunce_zhiba', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, 'sunce_zhiba')
     state.pendingResponseQueue.shift()
     const stage = String(ctx.sunce_zhiba_stage ?? 'giver')
     if (stage === 'giver') {
         if (String(data.action ?? '') === 'decline') return
-        const lord = state.generals[Number(ctx.sunce_zhiba_lord_index ?? -1)]
+        const lord = state.generals[ctx.sunce_zhiba_lord_index ?? -1]
         const slashId = String(ctx.sunce_zhiba_slash_id ?? '')
         if (!lord?.alive) return
         const i = state.discard.findIndex((c: Card) => c.id === slashId)
@@ -427,7 +427,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'sunce_zhiba', ((stat
     }
     if (stage === 'lord_draw') {
         if (String(data.action ?? '') === 'decline') return
-        const user = state.generals[Number(ctx.sunce_zhiba_user_index ?? -1)]
+        const user = state.generals[ctx.sunce_zhiba_user_index ?? -1]
         if (!user?.alive) return
         const drawn = drawToHand(state, user, 1)
         addLog(state, `【${getGeneralName(general)}】【制霸】令【${getGeneralName(user)}】摸${drawn.length}张牌`)
@@ -486,11 +486,11 @@ registerSkillUseCase(ZHANGJIAO_HUANGTIAN, ((a: any) => {
 }) as any)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHANGJIAO_HUANGTIAN, ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, ZHANGJIAO_HUANGTIAN)
     const action = String(data.action ?? '')
     state.pendingResponseQueue.shift()
     if (!action.startsWith('card:')) return
-    const lord = state.generals[Number(ctx.zhangjiao_jie_huangtian_lord_index ?? -1)]
+    const lord = state.generals[ctx.zhangjiao_jie_huangtian_lord_index ?? -1]
     if (!lord?.alive) return
     doHuangtianGive(state, general, lord, action.slice('card:'.length))
 }) as any)
@@ -522,10 +522,10 @@ registerDamageAftershock('afterDamageSettled', 61, ({ state, attacker, amount }:
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dongzhuo_baonue', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, 'dongzhuo_baonue')
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
-    const lord = state.generals[Number(ctx.dongzhuo_baonue_lord_index ?? -1)]
+    const lord = state.generals[ctx.dongzhuo_baonue_lord_index ?? -1]
     if (!lord?.alive) return
     performSkillJudge(state, general, 'baonue', '暴虐', {
         dongzhuo_baonue_lord_index: indexOfGeneral(state, lord),

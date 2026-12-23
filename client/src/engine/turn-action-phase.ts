@@ -44,7 +44,7 @@ import { maybeHulieYitouActionStart } from './game-actions/brawl-phase-skills'
 import { maybeWeiyanZhuangshi } from './game-actions/weiyan-shi-skills'
 import { maybeYangciQieyiStart, maybeYangbiaoJiannanStart } from './game-actions/wang-yang-zu-skills'
 import { maybeLutanKuquStart } from './game-actions/zu-xun-lu-skills'
-import { maybeBatch1220ActionStart } from './game-actions/laiyinger-skills'
+import { maybeShenmeiActionStart } from './game-actions/laiyinger-skills'
 import { maybeJiangweiSpActionStart } from './game-actions/jiangwei-sp-skills'
 import { maybeFozongActionStart } from './game-actions/zhugeguo-skills'
 
@@ -135,7 +135,7 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     // 移荣（族吴苋）：每阶段限两次，进入新的出牌阶段即重新计数
     general.yirongUsesPhase = 0
     // 神魅（神貂蝉）：一名角色的出牌阶段开始时
-    maybeBatch1220ActionStart(state, general)
+    maybeShenmeiActionStart(state, general)
     maybeJiangweiSpActionStart(state, general)
   // 佛宗（笮融）：出牌阶段开始时，手牌大于 7 则置于武将牌上
   maybeFozongActionStart(state, general)
@@ -193,8 +193,6 @@ export function beginActionPhase(state: GameState, general: GeneralInstance): vo
     if (maybeGuanyuSpWushengPhaseStart(state, general)) return
     // 天妒（谋郭嘉）：出牌阶段开始时的转换技（阳：弃两张当普通锦囊；阴：判定）
     if (maybeGuojiaMouTiandu(state, general)) return
-    // ☆辅汉（李严）：限定技，出牌阶段开始时从五张蜀势力武将牌中选两张各获得一个技能
-    if (maybeLiyanFuhanStart(state, general)) return
     // 界刘备：仁德按“本阶段”统计受牌者与第二张奖励
     if (hasSkillById(general, 'liubei_jie_rende')) {
         general.rendeGivenThisTurn = 0

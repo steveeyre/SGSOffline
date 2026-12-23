@@ -39,6 +39,20 @@ zhangjiao_zhi_zhongxin_ownerIndex?: number  // 志张角众信：牌主
 
 新增共享字段要在本表登记后再放宽，否则按新字段处理。
 
+### 技能私有上下文的窄读取
+
+已按 `<skillId>_<语义>` 前缀化的技能，读取私有字段时用 `skillPendingCtx(pending, '<skillId>')`（定义在
+`pending-context.ts`），不再直接 `pendingCtx(pending) as ...` 或逐字段断言：
+
+```ts
+const ctx = skillPendingCtx(pending, LAIYINGER_XIAOWU)
+const dirList = ctx.laiyinger_xiaowu_dirList // 只会匹配公共协议键与 laiyinger_xiaowu_ 前缀
+```
+
+`SkillPendingContext<K>` 是 `PendingContext` 的 `Pick` 窄视图，只暴露 `SHARED_PENDING_KEYS` 与 `${K}_` 前缀字段；
+运行时仍复用 `pendingCtx()`，不改变上下文形状，也不影响 `_context-keys-check` 与 `map:ctx` 的扫描。
+迁移按技能族逐个进行，未前缀化或跨技能共享的字段继续走 `pendingCtx()`。
+
 ## 存量
 
 一次性把几百个字段全改名会让 review 不可读，所以存量走基线文件：

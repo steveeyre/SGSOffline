@@ -18,7 +18,7 @@ import { Card, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoff
 import { addLog } from '../game-state'
 import { cardFullName, isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { cardKeepValue, equipCardsOf, hasSkill, indexOfGeneral } from './base'
 
@@ -141,9 +141,9 @@ export function maybeXingganningSheque(state: GameState, active: GeneralInstance
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xingganning_sheque', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'xingganning_sheque')
     state.pendingResponseQueue.shift()
-    const victimIdx = (ctx.xingganning_sheque_victimIndex as number) ?? -1
+    const victimIdx = ctx.xingganning_sheque_victimIndex ?? -1
     const victim = state.generals[victimIdx]
     general.shequeVictims = [...(general.shequeVictims ?? []), victimIdx]
     if (String(data.action ?? '') !== 'confirm') return

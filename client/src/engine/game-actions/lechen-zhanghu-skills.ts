@@ -45,6 +45,7 @@ import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { registerAutoExecute } from './auto-execute'
 import { registerCardUsedHook, registerCardPlayedHook, registerSlashSettledHook } from './card-used-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -189,24 +190,23 @@ export function maybeLechenPoruiEnd(state: GameState, ended: GeneralInstance): v
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LECHEN_PORUI, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline' || !general.alive) return
-    const ctx = pending.context as Record<string, any>
-    const turn = state.turnSerial ?? 0
+    const ctx = skillPendingCtx(pending, LECHEN_PORUI)
     const round = currentRound(state)
     const used = general.lechenPoruiRound === round ? (general.lechenPoruiCount ?? 0) : 0
     const limit = general.lechenGonghuBasicDone ? 2 : 1
     if (used >= limit) return
     const pool = handAndEquipCards(general).map(c => c.id)
     if (pool.length === 0) return
-    const cands = (ctx.lechen_porui_candidates as number[] | undefined) ?? []
+    const cands = ctx.lechen_porui_candidates ?? []
     askPickCard(state, general, ASK_PORUI_COST, '破锐', '弃置一张牌以发动【破锐】', {
         count: 1, mode: 'discard', candidateCardIds: pool,
-        extra: { allowEquip: true, exactCount: true, lechen_porui_candidates: cands, lechen_porui_turn: turn },
+        extra: { allowEquip: true, exactCount: true, lechen_porui_candidates: cands },
         immediate: true,
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_PORUI_COST, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, LECHEN_PORUI)
     if (String(data.action ?? '') === 'decline') {
         state.pendingResponseQueue.shift()
         return
@@ -231,7 +231,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_PORUI_COST, ((state, gen
     const turn = state.turnSerial ?? 0
     const selfIdx = indexOfGeneral(state, general)
     const activeIdx = state.activeGeneralIndex
-    const cands = ((ctx.lechen_porui_candidates as number[] | undefined) ?? [])
+    const cands = (ctx.lechen_porui_candidates ?? [])
         .filter(i => i !== selfIdx && i !== activeIdx
             && state.generals[i]?.alive
             && state.generals[i].cardLossTurn === turn
@@ -249,12 +249,12 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_PORUI_COST, ((state, gen
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_PORUI_TARGET, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, LECHEN_PORUI)
     if (String(data.action ?? '') === 'decline') {
         state.pendingResponseQueue.shift()
         return
     }
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? data.targetIndex
     if (idx === undefined || !cands.includes(idx) || !state.generals[idx]?.alive) {
         return { error: '请选择一名合法的目标' }
@@ -312,20 +312,20 @@ function continueLechenPoruiAfterSlash(state: GameState, card: Card): void {
     askPickCard(state, owner, ASK_PORUI_GIVE, '破锐',
         `交给【${getGeneralName(target)}】${give}张手牌`, {
             count: give, mode: 'give', candidateCardIds: owner.hand.map(c => c.id),
-            extra: { lechen_give_target: info.targetIndex, lechen_give_count: give, exactCount: true },
+            extra: { lechen_porui_give_target: info.targetIndex, lechen_porui_give_count: give, exactCount: true },
             immediate: true,
         })
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_PORUI_GIVE, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, LECHEN_PORUI)
     if (String(data.action ?? '') === 'decline') {
         state.pendingResponseQueue.shift()
         return
     }
-    const targetIdx = Number(ctx.lechen_give_target ?? -1)
+    const targetIdx = ctx.lechen_porui_give_target ?? -1
     const target = state.generals[targetIdx]
-    const expected = Number(ctx.lechen_give_count ?? 0)
+    const expected = ctx.lechen_porui_give_count ?? 0
     const ids = [...new Set(pickIds(data))]
     if (ids.length !== expected) return { error: `请选择${expected}张手牌` }
     if (ids.some(id => !general.hand.some(c => c.id === id))) return { error: '只能交出手牌' }
@@ -416,12 +416,12 @@ registerSkillHandler(ZHANGHU_CUIJIAN, (state: GameState, general: GeneralInstanc
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_CUIJIAN_TARGET, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, ZHANGHU_CUIJIAN)
     if (String(data.action ?? '') === 'decline') {
         state.pendingResponseQueue.shift()
         return
     }
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? data.targetIndex
     if (idx === undefined || !cands.includes(idx) || !state.generals[idx]?.alive) {
         return { error: '请选择一名有手牌的角色' }
@@ -467,20 +467,20 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_CUIJIAN_TARGET, ((st
     askPickCard(state, general, ASK_CUIJIAN_GIVE, '摧坚',
         `交给【${getGeneralName(target)}】${give}张牌`, {
             count: give, mode: 'give', candidateCardIds: general.hand.map(c => c.id),
-            extra: { zhanghu_give_target: idx, zhanghu_give_count: give, exactCount: true },
+            extra: { zhanghu_cuijian_give_target: idx, zhanghu_cuijian_give_count: give, exactCount: true },
             immediate: true,
         })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_CUIJIAN_GIVE, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, ZHANGHU_CUIJIAN)
     if (String(data.action ?? '') === 'decline') {
         state.pendingResponseQueue.shift()
         return
     }
-    const targetIdx = Number(ctx.zhanghu_give_target ?? -1)
+    const targetIdx = ctx.zhanghu_cuijian_give_target ?? -1
     const target = state.generals[targetIdx]
-    const expected = Number(ctx.zhanghu_give_count ?? 0)
+    const expected = ctx.zhanghu_cuijian_give_count ?? 0
     const ids = [...new Set(pickIds(data))]
     if (ids.length !== expected) return { error: `请选择${expected}张牌` }
     if (ids.some(id => !general.hand.some(c => c.id === id))) return { error: '只能交出手牌' }
@@ -600,10 +600,10 @@ export function maybeLechenEmpowerExtraTrick(
             skillId: ASK_LECHEN_EXTRA, skillName: '共护',
             description: '可以为此红色普通锦囊额外指定一名目标',
             candidateIndices: cands,
-            lechen_extra_cardId: card.id,
-            lechen_extra_casterIndex: casterIdx,
-            lechen_extra_baseTargets: targets.map(t => indexOfGeneral(state, t)),
-            lechen_extra_extra: extra ?? {},
+            lechen_empower_extra_cardId: card.id,
+            lechen_empower_extra_casterIndex: casterIdx,
+            lechen_empower_extra_baseTargets: targets.map(t => indexOfGeneral(state, t)),
+            lechen_empower_extra_extra: extra ?? {},
         },
     })
     addLog(state, `【${getGeneralName(caster)}】【共护】可为此红色普通锦囊额外指定一名目标`)
@@ -611,22 +611,22 @@ export function maybeLechenEmpowerExtraTrick(
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_LECHEN_EXTRA, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, ASK_LECHEN_EXTRA)
     state.pendingResponseQueue.shift()
-    const caster = state.generals[Number(ctx.lechen_extra_casterIndex ?? -1)]
+    const caster = state.generals[ctx.lechen_empower_extra_casterIndex ?? -1]
     if (!caster?.alive) return
-    const cardId = String(ctx.lechen_extra_cardId ?? '')
+    const cardId = ctx.lechen_empower_extra_cardId ?? ''
     const cardIdx = caster.hand.findIndex(c => c.id === cardId)
     if (cardIdx < 0) return
     const card = caster.hand[cardIdx]
-    const baseIndices = ((ctx.lechen_extra_baseTargets as number[] | undefined) ?? [])
+    const baseIndices = ctx.lechen_empower_extra_baseTargets ?? []
     const baseTargets = baseIndices.map(i => state.generals[i]).filter((g): g is GeneralInstance => !!g?.alive)
     const decline = String(data.action ?? '') === 'decline'
     const chosenIdx = decline ? undefined : ((data.targetIndices ?? [])[0] ?? data.targetIndex)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const cands = ctx.candidateIndices ?? []
     const chosen = chosenIdx !== undefined && cands.includes(chosenIdx) && state.generals[chosenIdx]?.alive
         ? state.generals[chosenIdx] : undefined
-    const resumeExtra = { ...((ctx.lechen_extra_extra as Record<string, unknown>) ?? {}), __lechenExtra: true }
+    const resumeExtra = { ...(ctx.lechen_empower_extra_extra ?? {}), __lechenExtra: true }
     if (chosen) {
         addLog(state, `【${getGeneralName(caster)}】【共护】令此锦囊对【${getGeneralName(chosen)}】也生效`)
         state.pendingResponseQueue.push({
@@ -635,10 +635,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_LECHEN_EXTRA, ((stat
             context: {
                 autoExecute: true,
                 skillId: AUTO_LECHEN_EXTRA_RESOLVE,
-                lechen_extra_casterIndex: ctx.lechen_extra_casterIndex,
-                lechen_extra_targetIndex: state.generals.indexOf(chosen),
-                lechen_extra_cardId: cardId,
-                lechen_extra_extra: ctx.lechen_extra_extra ?? {},
+                lechen_empower_extra_casterIndex: ctx.lechen_empower_extra_casterIndex,
+                lechen_empower_extra_targetIndex: state.generals.indexOf(chosen),
+                lechen_empower_extra_cardId: cardId,
+                lechen_empower_extra_extra: ctx.lechen_empower_extra_extra ?? {},
             },
         })
     }
@@ -646,16 +646,16 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_LECHEN_EXTRA, ((stat
     if (outcome && 'error' in outcome) addLog(state, `【${getGeneralName(caster)}】【共护】${outcome.error}`)
 }) as ResponseHandler)
 
-registerAutoExecute(AUTO_LECHEN_EXTRA_RESOLVE, (state, _general, _pending, rawCtx) => {
-    const ctx = rawCtx as Record<string, any>
-    const caster = state.generals[Number(ctx.lechen_extra_casterIndex ?? -1)]
-    const target = state.generals[Number(ctx.lechen_extra_targetIndex ?? -1)]
+registerAutoExecute(AUTO_LECHEN_EXTRA_RESOLVE, (state, _general, pending) => {
+    const ctx = skillPendingCtx(pending, 'lechen_empower_extra')
+    const caster = state.generals[ctx.lechen_empower_extra_casterIndex ?? -1]
+    const target = state.generals[ctx.lechen_empower_extra_targetIndex ?? -1]
     if (!caster?.alive || !target?.alive) return
-    const cardId = String(ctx.lechen_extra_cardId ?? '')
+    const cardId = ctx.lechen_empower_extra_cardId ?? ''
     const card = state.discard.find(c => c.id === cardId) ?? caster.hand.find(c => c.id === cardId)
     if (!card) return
     const outcome = deps.handleTrickCard(state, caster, card, -1, [target], {
-        ...((ctx.lechen_extra_extra as Record<string, unknown>) ?? {}),
+        ...(ctx.lechen_empower_extra_extra ?? {}),
         __lechenExtra: true,
         __lechenExtraResolve: true,
         __sheyanSecond: true,
@@ -663,8 +663,3 @@ registerAutoExecute(AUTO_LECHEN_EXTRA_RESOLVE, (state, _general, _pending, rawCt
     })
     if (outcome && 'error' in outcome) addLog(state, `【${getGeneralName(caster)}】【共护】${outcome.error}`)
 })
-
-// 保留导出防止未使用告警（帮助测试直接调用）
-export const LECHEN_ZHANGHU_SKILL_IDS = [
-    LECHEN_PORUI, LECHEN_GONGHU, ZHANGHU_CUIJIAN, ZHANGHU_TONGYUAN,
-] as const

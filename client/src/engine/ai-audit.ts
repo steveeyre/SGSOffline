@@ -332,17 +332,9 @@ export function stopAudit(): void {
     buffer = []
 }
 
-export function auditEnabled(): boolean {
-    return !!options?.record
-}
-
 /** 推演期间关闭决策录制：所有 begin/end 立即变成空操作 */
 export function setAuditMuted(next: boolean): void {
     muted = next
-}
-
-export function interventionEnabled(): boolean {
-    return !!options?.intervention
 }
 
 export function startAuditGame(meta: { seed: number; game: number }): void {

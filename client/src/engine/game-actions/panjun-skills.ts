@@ -11,14 +11,14 @@
  */
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { expAttackRange, hasSkill } from './base'
+import { generalAttackRange, hasSkill } from './base'
 import { registerDamageModifyHook } from './damage-modify-hooks'
 
 registerDamageModifyHook('gongqing', 10, ({ state, attacker, target, amount, staticDone }) => {
     if (amount <= 0 || !attacker || attacker === target || !attacker.alive) return 0
     if (!hasSkill(target, 'panjun_gongqing') || staticDone.has('gongqing')) return 0
     staticDone.add('gongqing')
-    const range = expAttackRange(state, attacker)
+    const range = generalAttackRange(state, attacker)
     if (range < 3) {
         if (amount === 1) return 0
         addLog(state, `【${getGeneralName(target)}】【公清】伤害来源攻击范围${range}，此伤害调整为1`)

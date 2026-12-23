@@ -18,6 +18,7 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { askSkill } from './damage'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { useVirtualSlash } from './card-play-tail'
@@ -40,16 +41,16 @@ export function maybeTianfengGangjian(state: GameState, active: GeneralInstance)
         g.gangjianAskedKey = key
         askSkill(state, g, GANGJIAN, '刚谏',
             `你可以令【${getGeneralName(active)}】视为对你使用一张【杀】；若此【杀】未造成伤害，其本回合不能使用锦囊牌`,
-            { gangjianActiveIndex: activeIdx })
+            { tianfeng_gangjian_activeIndex: activeIdx })
         addLog(state, `【${getGeneralName(g)}】可发动【刚谏】`)
     }
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GANGJIAN, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, GANGJIAN)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
-    const activeIdx = Number(ctx.gangjianActiveIndex ?? -1)
+    const activeIdx = ctx.tianfeng_gangjian_activeIndex ?? -1
     const active = state.generals[activeIdx]
     if (!active?.alive) return
     const ownerIdx = indexOfGeneral(state, general)
@@ -69,11 +70,3 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GANGJIAN, ((state, ge
     }
     addLog(state, `【${getGeneralName(general)}】【刚谏】令【${getGeneralName(active)}】视为对其使用【杀】`)
 }) as ResponseHandler)
-
-/** 瑰杰是否可用：手牌里有两张同色牌 */
-export function canGuijie(general: GeneralInstance): boolean {
-    if (!hasSkill(general, GUIJIE)) return false
-    const reds = general.hand.filter(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
-    const blacks = general.hand.filter(c => c.suit === CardSuit.SPADE || c.suit === CardSuit.CLUB).length
-    return reds >= 2 || blacks >= 2
-}

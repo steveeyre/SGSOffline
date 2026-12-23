@@ -1788,6 +1788,19 @@ console.log('[失去体力与受伤前锚点：矢北 / 诈降]')
     dealDamage(sb, sb.generals[0], js, 1)
     check('矢北：本回合首次受伤回复1点（净不变）', js.hp === 3, `hp=${js.hp}`)
 
+    // 界沮授：致命伤害（hp 1 → 0）也必须触发矢北回复，不能因为扣血后 hp 已为 0 被门槛跳过
+    const sbj = build(['jushou_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3675)
+    const jsj = sbj.generals[3]
+    jsj.maxHp = 3
+    jsj.hp = 1
+    jsj.armorPoints = 0
+    jsj.damageTakenThisTurn = 0
+    dealDamage(sbj, sbj.generals[0], jsj, 1)
+    const jiePeach = sbj.pendingResponseQueue.filter((p: any) => p.type === ResponseType.PEACH_SAVE_ASK).length
+    check('矢北（界沮授）：首次受到致命伤害后回复1点体力且不进入濒死',
+        jsj.hp === 1 && jsj.alive && jiePeach === 0,
+        `hp=${jsj.hp} alive=${jsj.alive} peach=${jiePeach} ${queue(sbj)}`)
+
     const sb2 = build(['jushou', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 3672)
     const js2 = sb2.generals[3]
     js2.maxHp = 4

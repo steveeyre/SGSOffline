@@ -9,7 +9,7 @@ import { Card, GameState, IntentRespond, PendingResponse, ResponseType } from 's
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { checkTuntian, clearEquipSlot, hasSkill, triggerLianying, triggerXiaoji } from './base'
@@ -22,10 +22,11 @@ export function respondZhengrongPick(
     pending: PendingResponse,
     data: IntentRespond,
 ): { error: string } | void {
-    const ctx = pendingCtx(pending)
-    const ownerIdx = (ctx.guanqiujian_zhengrong_owner as number) ?? state.activeGeneralIndex
+    const ctx = skillPendingCtx(pending, 'guanqiujian_zhengrong')
+    const ownerIdx = ctx.guanqiujian_zhengrong_owner ?? state.activeGeneralIndex
     const owner = state.generals[ownerIdx]
-    const victim = state.generals[(ctx.targetIndex as number) ?? -1]
+    // targetIndex 是共享协议里的历史无前缀字段，不在窄视图内
+    const victim = state.generals[pendingCtx(pending).targetIndex ?? -1]
     if (!owner?.alive || !victim?.alive || !hasSkill(owner, 'guanqiujian_zhengrong')) {
         state.pendingResponseQueue.shift()
         return

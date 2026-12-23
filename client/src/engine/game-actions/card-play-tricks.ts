@@ -21,11 +21,11 @@ import '../legal-actions'
 import { pindianStart } from './pindian'
 import type { MoukuiJingMark } from '../transient-marks'
 import type { DamageOpts } from '../damage-opts'
-import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
+import { pushNegateCheck, isExtraTrickResolution, type DeferredTrickEffect } from '../negate'
 import { applySlashPreHooks } from '../rule-hooks'
 import { runEquipEnterHooks } from './equip-enter-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, expAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
+import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { askJizhiOnTrickUse, jizhiDrawOnce } from './damage'
 import './damage'
@@ -59,7 +59,7 @@ import './responses'
 import './options'
 import './responses/card-advantage'
 import './responses/control'
-import { askPickCard, expHasAnyCard } from './responses/shared'
+import { askPickCard, hasAnyCardInAreas } from './responses/shared'
 import './shefu'
 import { xiaceExtraTimes } from './chengong-sp-skills'
 import { maybeMiehaiSlashResolved } from './huatuo-sp-skills'
@@ -138,7 +138,7 @@ export function handleTrickCard(
 
     // 黄月英集智：使用普通锦囊时立即摸 1 牌（在无懈可击询问之前，这样摸到无懈可击可以立即使用）
     const triggerJizhi = card.trickType === TrickType.INSTANT && hasSkill(general, 'huangyueying_jizhi')
-        && !extra?.__sheyanSecond && !extra?.__hezhongSecond && !extra?.__jizhiSkip
+        && !isExtraTrickResolution(extra) && !extra?.__jizhiSkip
         && (general.generalId !== 'huangyueying_jie' || !card.virtual)
 
     // 延时锦囊
@@ -266,7 +266,9 @@ export function handleTrickCard(
             ? xianzhenTrickExtra : undefined
         // 祈禳（诸葛果）：本回合使用因祈禳获得的普通锦囊可多选择一个目标
         const qirangExtra = card.zhugeguoQirangExtraTarget && targets.length === 2 ? targets[1] : undefined
-        const extraTargetGeneral = qiaoshuoExtra ?? xianzhenExtra ?? qirangExtra
+        // 谮毁（界孙鲁班）：选项2令另一名角色也成为此牌的目标
+        const sunlubanExtra = card.sunlubanJieExtraTarget && targets.length === 2 ? targets[1] : undefined
+        const extraTargetGeneral = qiaoshuoExtra ?? xianzhenExtra ?? qirangExtra ?? sunlubanExtra
         // 帼武③（吕玲绮）：本阶段使用普通锦囊牌可以多指定至多两个目标
         const guowuExtraCount = (general.lvlingqiGuowuExtraTargets ?? 0)
         const guowuExtras = !extraTargetGeneral && guowuExtraCount > 0 && targets.length > 1
@@ -279,7 +281,7 @@ export function handleTrickCard(
                 context: {
                     autoExecute: true,
                     skillId: 'extra_target_use',
-                    skillName: qiaoshuoExtra ? '巧说' : xianzhenExtra ? '陷阵' : '祈禳',
+                    skillName: qiaoshuoExtra ? '巧说' : xianzhenExtra ? '陷阵' : sunlubanExtra ? '谮毁' : '祈禳',
                     extraCardId: card.id,
                     extraSourceIndex: state.generals.indexOf(general),
                     extraTargetIndex: state.generals.indexOf(extraTargetGeneral),
@@ -419,7 +421,8 @@ export function handleTrickCard(
     // 咏怀（阮籍）：即时锦囊登记本牌的显式目标（虚拟牌直接走这里的路径也覆盖；群体锦囊在各自分支补记）
     noteTargetedCardRecord(state, targets, card)
     if (cardIdx >= 0) general.hand.splice(cardIdx, 1)
-    if (!extra?.__sheyanSecond && !extra?.__hezhongSecond) {
+    // 额外结算不重复入弃牌堆（主结算已入过；否则同一张牌会在弃牌堆出现两次）
+    if (!isExtraTrickResolution(extra)) {
         card.usedTurnSerial = state.turnSerial
         card.usedByIndex = indexOfGeneral(state, general)
         state.discard.push(card)

@@ -23,6 +23,7 @@ import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerDamageHook, askChooseTarget, askSkill, drawForGeneral } from './damage'
 import { hasSkill, indexOfGeneral } from './base'
@@ -79,7 +80,7 @@ export function maybeMurui(state: GameState, general: GeneralInstance, slot: num
     if (general.muruiAsked === key) return
     general.muruiAsked = key
     askSkill(state, general, MURUI, '暮锐', `【${SLOT_LABEL[slot]}】你可以使用一张牌`,
-        { muruiSlot: slot, options: [{ action: 'murui_use', label: '使用一张牌' }, { action: 'decline', label: '不发动' }] })
+        { zhangyi_murui_slot: slot, options: [{ action: 'murui_use', label: '使用一张牌' }, { action: 'decline', label: '不发动' }] })
 }
 
 /** 每轮开始（由 turn-manager 调用） */
@@ -99,10 +100,10 @@ export function maybeMuruiTurnStart(state: GameState, general: GeneralInstance):
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MURUI, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, MURUI)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'murui_use') return
-    const slot = Number(ctx.muruiSlot ?? 0)
+    const slot = ctx.zhangyi_murui_slot ?? 0
     if (!slot) return
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_PICK_CARD,
@@ -114,19 +115,19 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MURUI, ((state, gener
             count: 1,
             minCount: 1,
             candidateCardIds: general.hand.map(c => c.id),
-            muruiSlot: slot,
+            zhangyi_murui_slot: slot,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, MURUI, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, MURUI)
     const ids = (data.cardIds as string[] | undefined) ?? []
     if (ids.length !== 1) return { error: '请选择一张牌' }
     const cardIdx = general.hand.findIndex(c => c.id === ids[0])
     if (cardIdx < 0) return { error: '手牌中没有此牌' }
     const card = general.hand[cardIdx]
-    const slot = Number(ctx.muruiSlot ?? 0)
+    const slot = ctx.zhangyi_murui_slot ?? 0
     state.pendingResponseQueue.shift()
     // 需要目标：杀 / 指定目标的锦囊
     if (SLASH_NAMES.has(String(card.name))) {
@@ -136,7 +137,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, MURUI, ((state, general, pen
             return
         }
         askChooseTarget(state, general, MURUI, '暮锐', '选择【杀】的目标', cands,
-            { muruiCardId: card.id, muruiSlot: slot })
+            { zhangyi_murui_cardId: card.id, zhangyi_murui_slot: slot })
         return
     }
     if (card.category === CardCategory.TRICK && TRICKS_NEED_TARGET.has(String(card.name))) {
@@ -146,20 +147,20 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, MURUI, ((state, general, pen
             return
         }
         askChooseTarget(state, general, MURUI, '暮锐', '选择锦囊的目标', cands,
-            { muruiCardId: card.id, muruiSlot: slot })
+            { zhangyi_murui_cardId: card.id, zhangyi_murui_slot: slot })
         return
     }
     useMuruiCard(state, general, card.id, [], slot)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, MURUI, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, MURUI)
+    const cands = ctx.candidateIndices ?? []
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
-    const cardId = String(ctx.muruiCardId ?? '')
-    useMuruiCard(state, general, cardId, [idx], Number(ctx.muruiSlot ?? 0))
+    const cardId = ctx.zhangyi_murui_cardId ?? ''
+    useMuruiCard(state, general, cardId, [idx], ctx.zhangyi_murui_slot ?? 0)
 }) as ResponseHandler)
 
 function useMuruiCard(state: GameState, general: GeneralInstance, cardId: string, targetIdxs: number[], slot: number): void {
@@ -225,16 +226,16 @@ registerCardUsedHook((state: GameState, user: GeneralInstance, card: Card): void
     askSkill(state, user, AOREN, '鏖刃',
         `可将${cardFullName(card)}收回手牌（本轮第${(user.aorenCount ?? 0) + 1}/${limit}次）`,
         {
-            aorenCardId: card.id,
+            zhangyi_aoren_cardId: card.id,
             options: [{ action: 'aoren_take', label: '收回此牌' }, { action: 'decline', label: '不收回' }],
         })
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, AOREN, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, AOREN)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'aoren_take') return
-    const cardId = String(ctx.aorenCardId ?? '')
+    const cardId = ctx.zhangyi_aoren_cardId ?? ''
     const di = state.discard.findIndex(c => c.id === cardId)
     if (di < 0) return
     const card = state.discard.splice(di, 1)[0]

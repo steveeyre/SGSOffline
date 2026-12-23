@@ -46,14 +46,6 @@ export function hasTags(id: string): boolean {
     return GENERAL_TAGS[id] !== undefined
 }
 
-export function slotLabel(slot: TagSlot): string {
-    return TAG_SLOT_LABELS[slot]
-}
-
-export function slotWeights(slot: TagSlot): TagVector {
-    return TAG_SLOT_WEIGHTS[slot]
-}
-
 /** Σ|w|：表内位置分列的分母 */
 export function slotWeightSum(slot: TagSlot): number {
     return TAG_SLOT_WEIGHTS[slot].reduce((sum, weight) => sum + Math.abs(weight), 0)

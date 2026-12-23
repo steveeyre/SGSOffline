@@ -8,7 +8,7 @@ import { Card, CardCategory, Faction, GameState, GeneralInstance, ResponseType }
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { changeMaxHp, hasSkill, indexOfGeneral, isWithinDistanceOne } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -52,12 +52,12 @@ export function maybeMadaiXingYinfeng(
 }
 
 const confirmYinfeng: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'madai_xing_yinfeng')
     state.pendingResponseQueue.shift()
     const action = (data.action as string | undefined) ?? 'noHeal'
-    const atkIdx = (ctx.madai_xing_yinfeng_attackerIndex as number) ?? -1
-    const tgtIdx = (ctx.madai_xing_yinfeng_targetIndex as number) ?? -1
-    const cardId = ctx.madai_xing_yinfeng_cardId as string | undefined
+    const atkIdx = ctx.madai_xing_yinfeng_attackerIndex ?? -1
+    const tgtIdx = ctx.madai_xing_yinfeng_targetIndex ?? -1
+    const cardId = ctx.madai_xing_yinfeng_cardId
     if (action === 'maxHp') {
         const tgt = state.generals[tgtIdx]
         if (!tgt?.alive) return

@@ -12,7 +12,7 @@ import { Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType 
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { equipCardsOf, hasSkill, indexOfGeneral, recoverHp, registerHpChangeHook } from './base'
 import { dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
@@ -124,7 +124,7 @@ function askDinganFollowUp(state: GameState, owner: GeneralInstance): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xunyu_zu_dingan', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'xunyu_zu_dingan')
     state.pendingResponseQueue.shift()
     if (!general.alive) return
     const turn = state.turnSerial ?? 0
@@ -138,7 +138,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xunyu_zu_dingan', ((sta
     }
     const partnerIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     const partner = partnerIdx !== undefined ? state.generals[partnerIdx] : undefined
-    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (partner?.alive && partner !== general && (candidates.length === 0 || candidates.includes(partnerIdx!))) {
         drawnIdx.push(partnerIdx!)
         const drawn = drawForGeneral(state, partner, 1)
@@ -151,9 +151,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xunyu_zu_dingan', ((sta
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xunyu_zu_dingan_2', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'xunyu_zu_dingan')
     state.pendingResponseQueue.shift()
-    const victim = state.generals[(ctx.xunyu_zu_dingan_targetIndex as number) ?? -1]
+    const victim = state.generals[ctx.xunyu_zu_dingan_targetIndex ?? -1]
     if (!victim?.alive) return
     const action = (data.action as string | undefined) ?? 'decline'
     if (action === 'damage') {
@@ -216,10 +216,10 @@ function maybeFuning(state: GameState, general: GeneralInstance): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xunyu_zu_funing', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'xunyu_zu_funing')
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm') return
-    const min = (ctx.xunyu_zu_funing_min as number) ?? 0
+    const min = ctx.xunyu_zu_funing_min ?? 0
     if (!general.alive || min <= 0 || general.hand.length < min) return
     const candidates = state.generals.map((g, idx) => ({ g, idx })).filter(({ g }) => g.alive).map(({ idx }) => idx)
     state.pendingResponseQueue.unshift({
@@ -236,9 +236,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xunyu_zu_funing', ((
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xunyu_zu_funing_target', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'xunyu_zu_funing')
     state.pendingResponseQueue.shift()
-    const min = (ctx.xunyu_zu_funing_min as number) ?? 0
+    const min = ctx.xunyu_zu_funing_min ?? 0
     const pickIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     const recipient = pickIdx !== undefined ? state.generals[pickIdx] : undefined
     if (!recipient?.alive) return
@@ -260,10 +260,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xunyu_zu_funing_target'
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xunyu_zu_funing_pick', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'xunyu_zu_funing')
     state.pendingResponseQueue.shift()
-    const min = (ctx.xunyu_zu_funing_min as number) ?? 0
-    const recipient = state.generals[(ctx.xunyu_zu_funing_recipientIndex as number) ?? -1]
+    const min = ctx.xunyu_zu_funing_min ?? 0
+    const recipient = state.generals[ctx.xunyu_zu_funing_recipientIndex ?? -1]
     if (!recipient?.alive || !general.alive) return
     const ids = (data.cardIds ?? []).filter(id => general.hand.some(c => c.id === id))
     const uniq = ids.filter((id, k, arr) => arr.indexOf(id) === k)
@@ -380,12 +380,12 @@ const runChanju = (state: GameState, general: GeneralInstance, data: { targetInd
 registerSkillHandler('luxun_sp_chanju', runChanju)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luxun_sp_chanju', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'luxun_sp_chanju')
     state.pendingResponseQueue.shift()
     const action = data.action as string | undefined
     if (!action || action === 'decline') return
-    const w = state.generals[(ctx.luxun_sp_chanju_winnerIndex as number) ?? -1]
-    const l = state.generals[(ctx.luxun_sp_chanju_loserIndex as number) ?? -1]
+    const w = state.generals[ctx.luxun_sp_chanju_winnerIndex ?? -1]
+    const l = state.generals[ctx.luxun_sp_chanju_loserIndex ?? -1]
     if (!w?.alive || !l?.alive) return
     const pred = (c: Card) => {
         if (action === 'red') return isRed(c)
@@ -455,11 +455,11 @@ export function maybeCongfeng(state: GameState, user: GeneralInstance, card: Car
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luxun_sp_congfeng', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'luxun_sp_congfeng')
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm' || !general.alive) return
     const yang = ctx.luxun_sp_congfeng_yang !== false
-    const user = state.generals[(ctx.luxun_sp_congfeng_userId as number) ?? -1]
+    const user = state.generals[ctx.luxun_sp_congfeng_userId ?? -1]
     general.luxun_sp_congfeng_yang = !yang
     if (yang) {
         const selfDrawn = drawForGeneral(state, general, 1)
@@ -490,8 +490,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luxun_sp_congfeng', 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'luxun_sp_congfeng_pick', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const user = state.generals[(ctx.luxun_sp_congfeng_userId as number) ?? -1]
+    const ctx = skillPendingCtx(pending, 'luxun_sp_congfeng')
+    const user = state.generals[ctx.luxun_sp_congfeng_userId ?? -1]
     if (!user?.alive) {
         state.pendingResponseQueue.shift()
         return

@@ -16,7 +16,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha } from '../skill-state'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { indexOfGeneral, hasSkill, recoverHp, renjieMarksOf, spendRenjie } from './base'
@@ -141,8 +141,8 @@ function applyFenjianPeach(state: GameState, general: GeneralInstance, dyingIdx:
 
 /** 奋剑②的确认：先让神司马懿的【完杀】决定是否取消这张“视为使用”的【桃】 */
 const confirmFenjianPeach: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const dyingIdx = ctx.xiahourong_fenjian_dyingIndex as number | undefined
+    const ctx = skillPendingCtx(pending, 'xiahourong_fenjian')
+    const dyingIdx = ctx.xiahourong_fenjian_dyingIndex
     const turn = state.turnSerial ?? 0
     if (data.action !== 'confirm' || dyingIdx === undefined) {
         state.pendingResponseQueue.shift()
@@ -180,9 +180,10 @@ const confirmFenjianPeach: ResponseHandler = (state, general, pending, data) => 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'xiahourong_fenjian', confirmFenjianPeach)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'simayi_shen_wansha_fenjian', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const dyingIdx = ctx.xiahourong_fenjian_dyingIndex as number | undefined
-    const userIdx = ctx.xiahourong_fenjian_userIndex as number | undefined
+    // 询问的 skillId 是完杀的，字段前缀仍属奋剑
+    const ctx = skillPendingCtx(pending, 'xiahourong_fenjian')
+    const dyingIdx = ctx.xiahourong_fenjian_dyingIndex
+    const userIdx = ctx.xiahourong_fenjian_userIndex
     state.pendingResponseQueue.shift()
     if (dyingIdx === undefined || userIdx === undefined) return
     const user = state.generals[userIdx]

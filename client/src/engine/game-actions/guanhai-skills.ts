@@ -13,6 +13,7 @@ import { addLog } from '../game-state'
 import { cardFullName, valueName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { askChooseTarget, drawForGeneral } from './damage'
 import { detachCardFromHandOrEquip, equipCardsOf, hasSkill, indexOfGeneral } from './base'
 
@@ -69,9 +70,9 @@ const runXiewan: SkillHandler = (state, general, data) => {
 registerSkillHandler('guanhai_xiewan', runXiewan)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guanhai_xiewan_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'guanhai_xiewan')
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     state.pendingResponseQueue.shift()
     const outcome = deps.useVirtualSlash(state, general, idx, { label: '卸尾' })
@@ -105,9 +106,9 @@ const runYouque: SkillHandler = (state, general) => {
 registerSkillHandler('guanhai_youque', runYouque)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guanhai_youque_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'guanhai_youque')
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const opponent = state.generals[idx]
     if (!opponent?.alive || opponent.hand.length === 0) return { error: '目标没有手牌' }
@@ -136,9 +137,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guanhai_youque_target',
             mandatory: true,
             description: `选择一张${oppUseEquip ? '装备区的牌' : '手牌'}与【${getGeneralName(general)}】拼点`,
             candidateCardIds: pool.map(c => c.id),
-            guanhaiOwnerIndex: indexOfGeneral(state, general),
-            guanhaiTargetIndex: idx,
-            guanhaiErId: er.id,
+            guanhai_youque_ownerIndex: indexOfGeneral(state, general),
+            guanhai_youque_targetIndex: idx,
+            guanhai_youque_erId: er.id,
         },
     })
 }) as ResponseHandler)
@@ -187,14 +188,16 @@ function finishYouque(
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'guanhai_youque_pick', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'guanhai_youque')
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     if (ids.length !== 1) return { error: '请选择一张牌拼点' }
-    const picked = opponentCardOf(state, Number(ctx.guanhaiTargetIndex), ids[0])
+    const targetIdx = ctx.guanhai_youque_targetIndex ?? -1
+    const picked = opponentCardOf(state, targetIdx, ids[0])
     if (!picked) return { error: '只能选择自己的牌拼点' }
-    const owner = state.generals[Number(ctx.guanhaiOwnerIndex)]
-    const er = (owner?.erCards ?? []).find(c => c.id === ctx.guanhaiErId)
-        ?? general.erCards?.find(c => c.id === ctx.guanhaiErId)
+    const owner = state.generals[ctx.guanhai_youque_ownerIndex ?? -1]
+    const erId = ctx.guanhai_youque_erId
+    const er = (owner?.erCards ?? []).find(c => c.id === erId)
+        ?? general.erCards?.find(c => c.id === erId)
     if (!owner?.alive || !er) {
         state.pendingResponseQueue.shift()
         return
@@ -203,7 +206,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'guanhai_youque_pick', ((sta
     owner.erCards = (owner.erCards ?? []).filter(c => c.id !== er.id)
     const detached = detachCardFromHandOrEquip(state, general, picked.id)
     if ('error' in detached) return { error: detached.error }
-    finishYouque(state, owner, general, Number(ctx.guanhaiTargetIndex), er, detached)
+    finishYouque(state, owner, general, targetIdx, er, detached)
 }) as ResponseHandler)
 
 function opponentCardOf(state: GameState, idx: number, id: string): Card | undefined {

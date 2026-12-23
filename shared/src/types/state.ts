@@ -521,6 +521,12 @@ export interface NegateWindow {
         skipAction: boolean
         skipDraw: boolean
     }
+    /**
+     * 同一张牌的后续结算窗口（额外结算一次 / 两次：和衷、纷势、丰姿、狭策）。
+     * 每张牌的无懈窗口是单槽；主结算窗口未决时再次为同一张牌开窗会覆盖前一个窗口，
+     * 导致主牌 deferredEffect 丢失。改为把后续结算窗口排在这里，主窗口结算完再逐个激活。
+     */
+    chainedWindows?: NegateWindow[]
 }
 
 /** 无懈可击窗口（客户端脱敏版） */

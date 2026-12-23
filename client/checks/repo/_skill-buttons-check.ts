@@ -16,6 +16,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { check, finishChecks } from '../harness'
+import { ACTIVE_SKILL_IDS, ACTIVE_SKILLS_FOR, panelSkillDefsOf } from '../../src/pages/game/skill-buttons'
+import { getGeneralById, skillBaseId } from '../../src/engine/generals'
 
 const root = process.cwd()
 const read = (...parts: string[]) => readFileSync(join(root, 'src', ...parts), 'utf8')
@@ -34,6 +36,9 @@ const MUST_HAVE_BUTTON: Array<[string, string]> = [
     // 种子 3280522102 举一反三：这些技能在 skill-use.ts 里都有直接入口（点一下就能发动），
     // 但按钮表长期漏登记，玩家只能看到只读技能标签。逐条补登记后在此钉住防回归。
     ['ganning_jie', 'ganning_jie_qixi'],   // 奇袭（界甘宁，原表误指基础界面的 ganning_qixi）
+    // 界黄盖：原表指向基础 huanggai_kurou，点按钮走「直接结算」通道、跳过弃牌步骤必报错，
+    // 装备区也进不了可选状态，界面还会同时渲染两个「苦肉」
+    ['huanggai_jie', 'huanggai_jie_kurou'], // 苦肉（界黄盖）
     ['lusu_jie', 'lusu_jie_dimeng'],       // 缔盟（界鲁肃，需两名其他角色）
     ['ganning_shen', 'ganning_shen_poxi'], // 魄袭（神甘宁）
     ['jianyong', 'jianyong_qiaoshuo'],     // 巧说（界简雍）
@@ -119,6 +124,40 @@ check(
     '被授予的技能按「type=ACTIVE 或 trigger=ACTIVE」进按钮栏',
     /def\.type === SkillType\.ACTIVE \|\| def\.trigger === SkillTrigger\.ACTIVE/.test(buttonsText),
     '`acquiredSkillDefs` 只判 type 时，评荐授予的限定技/被动型主动技不会出按钮'
+)
+
+// 变体武将（_jie / _jing）的按钮 id 必须是该武将自己的变体形态技能 id：
+// 登记同名的基础 id 会让界面把变体技能再当只读标签画一遍（出现两个同名技能），
+// 还容易走进基础技能的界面分支（界苦肉就是被「点了直接结算」吞掉弃牌步骤、装备区点不动）。
+const wrongVariantForm: string[] = []
+for (const [generalId, ids] of Object.entries(ACTIVE_SKILL_IDS)) {
+    const def = getGeneralById(generalId)
+    if (!def) continue
+    const own = new Set(def.skills.map((s) => s.id))
+    for (const id of ids) {
+        if (own.has(id)) continue
+        const counterpart = def.skills.find((s) => skillBaseId(s.id) === skillBaseId(id))
+        if (counterpart) wrongVariantForm.push(`${generalId}: 登记 ${id}，应为 ${counterpart.id}`)
+    }
+}
+check(
+    '变体武将的主动技按钮登记变体形态 id（不写同名基础 id）',
+    wrongVariantForm.length === 0,
+    wrongVariantForm.join('；')
+)
+
+// 同一武将的按钮与只读标签不能同名（界黄盖右下角出现两个「苦肉」就是这个症状）
+const sameNameButtonAndTag: string[] = []
+for (const generalId of Object.keys(ACTIVE_SKILL_IDS)) {
+    if (!getGeneralById(generalId)) continue
+    const buttonNames = new Set(ACTIVE_SKILLS_FOR(generalId).map((s) => s.name))
+    const tags = panelSkillDefsOf({ generalId, acquiredSkills: [], lostSkills: [], equip: {} } as any)
+    for (const t of tags) if (buttonNames.has(t.name)) sameNameButtonAndTag.push(`${generalId}: ${t.name}`)
+}
+check(
+    '技能区不出现同名按钮与标签（按钮 + 只读标签各画一遍）',
+    sameNameButtonAndTag.length === 0,
+    sameNameButtonAndTag.join('；')
 )
 
 finishChecks('技能按钮表检查')

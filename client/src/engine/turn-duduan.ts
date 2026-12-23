@@ -182,15 +182,6 @@ export function planResumeOrJudge(state: GameState): void {
     startJudgePhase(state)
 }
 
-/** 回合已被引擎推进但计划还没跑完时的兜底（advanceAfterTurn 入口） */
-export function duduanResumeTurn(state: GameState): boolean {
-    const general = getActiveGeneral(state)
-    if (!general?.alive) return false
-    if (!general.duduanPlan) return false
-    duduanContinue(state, general)
-    return true
-}
-
 /** 执行计划里的下一个阶段；计划已跑完则直接收尾（跳过阶段后没有后续阶段时用） */
 export function duduanContinue(state: GameState, general: GeneralInstance): void {
     const plan = general.duduanPlan

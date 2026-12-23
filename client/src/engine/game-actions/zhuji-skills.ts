@@ -23,6 +23,7 @@ import { BasicCardName, Card, GameState, GeneralInstance, ResponseType, TurnPhas
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, registerSkillHandler, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { askChooseTarget, dealDamage, drawForGeneral } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
 import {
@@ -103,14 +104,14 @@ const runJiezhu: SkillHandler = (state, general) => {
             skillName: '竭逐',
             description: `弃置 ${count} 张手牌（手牌数将变为 ${target}，即为全场唯一值）`,
             count,
-            jiezhuX: count,
+            zhuji_jiezhu_x: count,
         },
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhuji_jiezhu', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const count = Math.max(0, (ctx.count as number) ?? 0)
+    const ctx = skillPendingCtx(pending, 'zhuji_jiezhu')
+    const count = Math.max(0, ctx.count ?? 0)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length !== count) return { error: `须弃置 ${count} 张手牌` }
     const cards: Card[] = []
@@ -132,14 +133,14 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhuji_jiezhu', ((state, gen
     if (candidates.length === 0) return
     askChooseTarget(state, general, 'zhuji_jiezhu_target', '竭逐',
         `选择【杀】的目标（至多${X}名，无距离限制）`, candidates,
-        { multi: true, maxPicks: Math.min(X, candidates.length), mandatory: true, jiezhuX: X })
+        { multi: true, maxPicks: Math.min(X, candidates.length), mandatory: true, zhuji_jiezhu_x: X })
 }) as ResponseHandler)
 registerSkillHandler('zhuji_jiezhu', runJiezhu)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhuji_jiezhu_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const candidates = (ctx.candidateIndices as number[]) ?? []
-    const X = (ctx.jiezhuX as number) ?? 0
+    const ctx = skillPendingCtx(pending, 'zhuji_jiezhu')
+    const candidates = ctx.candidateIndices ?? []
+    const X = ctx.zhuji_jiezhu_x ?? 0
     const raw = (data.targetIndices as number[] | undefined)
         ?? (data.targetIndex !== undefined ? [data.targetIndex as number] : [])
     const picks = [...new Set(raw)].filter(i => candidates.includes(i)).slice(0, Math.max(1, X))

@@ -93,6 +93,16 @@ export function inferLogMeta(state: GameState, text: string): LogMeta | undefine
         }
     }
 
+    // 觉醒技：日志形如「【角色】发动【技能】觉醒！」，带上技能名供界面播放觉醒动画
+    if (flags.includes('awaken') && !meta.visual) {
+        const awaken = /^【([^】]+)】(?:发动)?(?:【([^】]+)】)?/.exec(text)
+        if (awaken) {
+            meta.visual = 'skill'
+            meta.actorSeat = meta.actorSeat ?? seatByName(state, awaken[1])
+            if (awaken[2]) meta.skillName = meta.skillName ?? awaken[2]
+        }
+    }
+
     // 动效：只覆盖界面此前就会根据日志播放的几类，保持观感不变
     const targeted = /^【(.+?)】对(.+?)使用了?(.+)$/.exec(text)
     if (targeted) {

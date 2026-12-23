@@ -237,6 +237,7 @@ export const ZHENLIE_TRICK_NAMES: Record<string, string> = {
     duel: '决斗',
     fire_attack: '火攻',
     borrow_sword: '借刀杀人',
+    iron_chain: '铁索连环',
 }
 
 
@@ -380,6 +381,16 @@ export function resolveNegateWindow(state: GameState): void {
         // processAutoExecutePending 会处理当前 pending 后，checkAndOpenNegateWindow 自然为下一个目标开窗口
     }
 
+    // 同一张牌的额外结算（和衷 / 纷势 / 丰姿 / 狭策）：主窗口结算完再逐个激活后续窗口，各自仍可被无懈
+    const chained = nw.chainedWindows
+    if (chained && chained.length > 0 && !state.negateWindow) {
+        const [next, ...rest] = chained
+        if (rest.length > 0) next.chainedWindows = [...(next.chainedWindows ?? []), ...rest]
+        state.negateWindow = next
+        addLog(state, `询问无懈可击...（${cardDisplayName({ name: next.trickCardName })} → ${next.trickTargetName}）`)
+        return
+    }
+
     // 递归检查下一个 pending 是否也需要无懈
     checkAndOpenNegateWindow(state)
 }
@@ -481,17 +492,6 @@ export function checkZhuwei(state: GameState, general: GeneralInstance, judgeCar
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【筑围】获得判定牌`)
-}
-
-
-/** 天妒（郭嘉 / 戏志才）：判定牌生效后，获得判定牌 */
-// ─────────────────────────────────────────────────────────────
-// 雷击（张角）：使用【闪】选择目标后 / 打出【闪】后，可令一名角色判定
-// ─────────────────────────────────────────────────────────────
-
-function equipmentCount(general: GeneralInstance): number {
-    return (['weapon', 'armor', 'plus_horse', 'minus_horse'] as const)
-        .filter(s => general.equip[s]).length
 }
 
 
@@ -772,7 +772,7 @@ export function fuqiBlocksResponse(state: GameState, sourceIndex: number, target
 
 /**
  * 视为使用【决斗】时目标侧的限制，与 handleTrickCard 里 DUEL 分支的拒绝条件保持一致。
- * 离间用它把非法目标挡在付代价之前——虚拟【决斗】恒为♠，帷幕一律生效。
+ * 离间用它把非法目标挡在付代价之前——离间产生的是无色【决斗】，【帷幕】不拦它。
  */
 export function duelTargetBlockReason(
     state: GameState,
@@ -785,9 +785,6 @@ export function duelTargetBlockReason(
     }
     if (isZhichiImmune(state, target)) {
         return `【${getGeneralName(target)}】发动【智迟】，【决斗】对其无效`
-    }
-    if (hasWeimu(target)) {
-        return '目标发动【帷幕】，不能被黑色锦囊指定'
     }
     if (kongchengBlocksTarget(target)) {
         return '目标发动【空城】，不能被【决斗】指定'

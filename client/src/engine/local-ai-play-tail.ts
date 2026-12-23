@@ -26,7 +26,7 @@ import {
 } from 'sgsoffline-shared'
 import { getAttackRange, getHandLimit, isSlashLikeCard } from './game-state'
 import './generals'
-import './card-utils'
+import { isDodgeCard, isSlashCard } from './card-utils'
 import { cardNameLength } from './card-name-length'
 import { targetedThisTurn } from './game-actions/target-registry'
 import { canResetChainTarget } from './game-actions/base'
@@ -130,7 +130,7 @@ import {
     respondSlashOrAoe,
 } from './ai-respond-branches'
 import './general-playbook'
-import { isSlash, isDodge, isDamageCardLike, isEnemy, myGenerals, equippedCards, junkCardIds, medianOf, skillAction, getPlayPlanBias } from './local-ai'
+import { isDamageCardLike, isEnemy, myGenerals, equippedCards, junkCardIds, medianOf, skillAction, getPlayPlanBias } from './local-ai'
 import { ganggengPayCards, jiusiSlashTarget, slashDamageBonus } from './general-playbook'
 import type { PlayOption, PlayTrace } from './local-ai-play'
 import type { GeneralInstance } from 'sgsoffline-shared'
@@ -503,7 +503,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     }
     // 刃掣（谋祝融）：弃牌逼敌人弃牌，非【杀】还能补牌
     if (knowsSkill(active, 'zhurong_mou_renche') && hand.length >= 2) {
-        const rcSlash = state.discard.filter((c) => isSlash(c) && c.discardTurn === state.turnSerial).length
+        const rcSlash = state.discard.filter((c) => isSlashCard(c) && c.discardTurn === state.turnSerial).length
         const rcLimit = Math.max(1, rcSlash)
         const rcUsed = active.renchePhaseKey === currentPhaseKey(state) ? (active.renchePhaseUses ?? 0) : 0
         const rcFoe = [...enemies].filter(({ g }) => g.alive && (g.hand.length > 0 || equippedCards(g).length > 0))[0]
@@ -591,7 +591,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
         const jsTarget = jiusiSlashTarget(
             inRangeFoes.map(({ g, index }) => ({ index, hp: g.hp })),
             jsDamage,
-            hand.some(isSlash))
+            hand.some(isSlashCard))
         if (jsTarget !== undefined) {
             offer('skill:jiusi', 55 + (jsDamage >= 2 ? 4 : 0), ['burst'],
                 () => useSkill('liujinliupei_jiusi', [jsTarget]), skillAction('liujinliupei_jiusi', [jsTarget]))
@@ -686,7 +686,7 @@ export function playTail(deps: PlayTailDeps): boolean | undefined {
     // 选备（杨艳）：令目标用区域内一张牌当【杀】杀自己，未受伤摸1张、受伤摸2张
     const xbPhaseKey = currentPhaseKey(state)
     if (knowsSkill(active, 'yangyan_xuanbei') && active.xuanbeiPhaseKey !== xbPhaseKey
-        && (active.hp >= 2 || hand.some(isDodge))) {
+        && (active.hp >= 2 || hand.some(isDodgeCard))) {
         const xbFoe = [...enemies]
             .filter(({ g }) => g.hand.length > 0 || equippedCards(g).length > 0 || g.judgeZone.length > 0)
             .sort((a, b) => (b.g.hand.length + equippedCards(b.g).length)

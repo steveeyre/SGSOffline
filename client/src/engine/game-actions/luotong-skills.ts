@@ -15,7 +15,7 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { hasSkill, indexOfGeneral } from './base'
 import { dealDamage, drawForGeneral, initRenzhengHook } from './damage'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx, type SkillPendingContext } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerDamagePreHook, type DamagePreCtx } from './damage-pre-hooks'
 
@@ -95,22 +95,22 @@ initRenzhengHook((state: GameState, done: Set<string>) => {
 /** 进谏（骆统）：确认/放弃后带标记继续原伤害结算，避免静态修正重跑 */
 function resumeLuotongJinjian(
     state: GameState,
-    ctx: Record<string, unknown>,
+    ctx: SkillPendingContext<'luotong_jinjian'>,
     side: 'atk' | 'def',
     activate: boolean,
 ): void {
-    const ljAttacker = state.generals[ctx.luotong_jinjian_attackerIndex as number ?? -1]
-    const ljTarget = state.generals[(ctx.luotong_jinjian_targetIndex as number) ?? -1]
+    const ljAttacker = state.generals[ctx.luotong_jinjian_attackerIndex ?? -1]
+    const ljTarget = state.generals[ctx.luotong_jinjian_targetIndex ?? -1]
     if (!ljTarget?.alive) return
-    const ljAmount = Math.max(1, Number(ctx.luotong_jinjian_amount ?? 1))
-    const ljOpts = { ...((ctx.luotong_jinjian_opts as Record<string, unknown> | undefined) ?? {}) }
-    const ljApplied = new Set((ljOpts.staticApplied as string[] | undefined) ?? [])
+    const ljAmount = Math.max(1, ctx.luotong_jinjian_amount ?? 1)
+    const ljOpts = { ...(ctx.luotong_jinjian_opts ?? {}) }
+    const ljApplied = new Set(ljOpts.staticApplied ?? [])
     ljApplied.add(side === 'atk' ? 'jinjian_atk' : 'jinjian_def')
     if (activate && side === 'atk' && ljAttacker?.alive) {
         ljAttacker.jinjianPenalty = 'atk'
         ljAttacker.jinjianTurn = state.turnSerial ?? 0
         addLog(state, `【${getGeneralName(ljAttacker)}】【进谏】此伤害+1，本回合下次造成伤害时-1`)
-        dealDamage(state, ljAttacker, ljTarget, ljAmount + 1, ctx.luotong_jinjian_cardId as string | undefined,
+        dealDamage(state, ljAttacker, ljTarget, ljAmount + 1, ctx.luotong_jinjian_cardId,
             { ...ljOpts, staticApplied: [...ljApplied] })
         return
     }
@@ -119,21 +119,21 @@ function resumeLuotongJinjian(
         ljTarget.jinjianTurn = state.turnSerial ?? 0
         addLog(state, `【${getGeneralName(ljTarget)}】【进谏】此伤害-1，本回合下次受到伤害时+1`)
         dealDamage(state, ljAttacker?.alive ? ljAttacker : null, ljTarget, Math.max(1, ljAmount - 1),
-            ctx.luotong_jinjian_cardId as string | undefined, { ...ljOpts, staticApplied: [...ljApplied] })
+            ctx.luotong_jinjian_cardId, { ...ljOpts, staticApplied: [...ljApplied] })
         return
     }
     dealDamage(state, ljAttacker?.alive ? ljAttacker : null, ljTarget, ljAmount,
-        ctx.luotong_jinjian_cardId as string | undefined, { ...ljOpts, staticApplied: [...ljApplied] })
+        ctx.luotong_jinjian_cardId, { ...ljOpts, staticApplied: [...ljApplied] })
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luotong_jinjian_atk', ((state, _general, pending, data) => {
-    const ljCtx = pendingCtx(pending)
+    const ljCtx = skillPendingCtx(pending, 'luotong_jinjian')
     state.pendingResponseQueue.shift()
     resumeLuotongJinjian(state, ljCtx, 'atk', String(data.action ?? '') !== 'decline')
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luotong_jinjian_def', ((state, _general, pending, data) => {
-    const ljCtx = pendingCtx(pending)
+    const ljCtx = skillPendingCtx(pending, 'luotong_jinjian')
     state.pendingResponseQueue.shift()
     resumeLuotongJinjian(state, ljCtx, 'def', String(data.action ?? '') !== 'decline')
 }) as ResponseHandler)

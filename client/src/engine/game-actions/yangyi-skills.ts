@@ -28,7 +28,7 @@ import {
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { askChooseTarget, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -80,24 +80,24 @@ export function maybeXiaanEnd(state: GameState, general: GeneralInstance): void 
             skillName: '狷狭',
             description: '选择一名其他角色，视为依次使用至多三张牌名各不相同的仅指定唯一目标的普通锦囊牌',
             options: [{ action: 'xiaan', label: '选择一名其他角色并开始视为使用普通锦囊' }],
-            xiaanCands: cands,
+            yangyi_xiaan_cands: cands,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【狷狭】`)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XIAAN, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, XIAAN)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'xiaan') return
-    const cands = ((ctx as any).xiaanCands as number[] | undefined) ?? []
+    const cands = ctx.yangyi_xiaan_cands ?? []
     if (cands.length === 0) return
     askChooseTarget(state, general, `${XIAAN}_target`, '狷狭', '选择一名其他角色', cands)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XIAAN}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, XIAAN)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
     state.pendingResponseQueue.shift()
@@ -207,19 +207,19 @@ export function maybeXiaanDebtEnd(state: GameState, general: GeneralInstance): v
             skillName: '狷狭',
             description: `你可以视为对【${getGeneralName(owner)}】使用${debt}张【杀】`,
             options: [{ action: 'xiaan_slash', label: `视为对【${getGeneralName(owner)}】使用${debt}张【杀】` }],
-            xiaanSlashCount: debt,
-            xiaanOwnerIndex: ownerIdx,
+            yangyi_xiaan_slashCount: debt,
+            yangyi_xiaan_ownerIndex: ownerIdx,
         },
     })
     addLog(state, `【${getGeneralName(general)}】的【狷狭】欠账到期：${debt}张【杀】`)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${XIAAN}_slash`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, XIAAN)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'xiaan_slash') return
-    const count = ((ctx as any).xiaanSlashCount as number | undefined) ?? 0
-    const ownerIdx = (ctx as any).xiaanOwnerIndex as number | undefined
+    const count = ctx.yangyi_xiaan_slashCount ?? 0
+    const ownerIdx = ctx.yangyi_xiaan_ownerIndex
     if (count <= 0 || ownerIdx === undefined) return
     if (!state.generals[ownerIdx]?.alive) return
     general.xiaanSlashLeft = count

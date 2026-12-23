@@ -407,9 +407,3 @@ export function finishGeneralMetrics(state: GameState): GeneralMetric[] {
     })
     return entry.ledgers.map((ledger) => ({ ...ledger, skillNames: { ...ledger.skillNames } }))
 }
-
-/** 只读快照，供批量入口落盘 */
-export function readGeneralMetrics(state: GameState): GeneralMetric[] {
-    const entry = ensure(state)
-    return entry.ledgers.map((ledger) => ({ ...ledger, skillNames: { ...ledger.skillNames } }))
-}

@@ -5,7 +5,7 @@
  */
 import { Card, ResponseType } from 'sgsoffline-shared'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { indexOfGeneral } from './base'
 import { registerSkillResponseMatched, ResponseHandler } from '../skill-registry'
 
@@ -33,5 +33,5 @@ const chenlinBifaMatched: ResponseHandler = (state, general, pending, data) => {
 }
 
 registerSkillResponseMatched(ResponseType.SKILL_CHOOSE_TARGET, 'chenlin_bifa',
-    (pending) => { const ctx = pendingCtx(pending); return ctx.chenlin_bifa_stage === 'target' },
+    (pending) => skillPendingCtx(pending, 'chenlin_bifa').chenlin_bifa_stage === 'target',
     chenlinBifaMatched)

@@ -8,9 +8,15 @@
  * 已登记：奇才（拆牌目标过滤）、杀伤害加成来源、青囊（主动治疗）、拆牌位选择、
  * 断粮（合法目标）、解烦（目标阵营）、崩坏与将驰（选项取舍）、胆守（牌差取舍）。
  */
-import { BasicCardName, Card, CardSuit, EquipSlot, EquipmentCardName, Faction, GameState, SeatRole, TrickCardName } from 'sgsoffline-shared'
-import { hasSkillOf } from './ai-synergy'
+import { BasicCardName, Card, CardCategory, CardSuit, EquipSlot, EquipmentCardName, Faction, GameState, SeatRole, TrickCardName, TrickType } from 'sgsoffline-shared'
+import { cardNeedScore } from './ai-synergy'
+import { damageAppetite, damageSeverity, effectiveDamage } from './ai-damage'
+import { generalHasSkillMaybe } from './skill-state'
+import { activeAbility, focusMargin } from './ai-taunt'
+import { getAttackRange } from './game-state'
+import { isSlashName } from './card-utils'
 import { isLordRole } from './lord-role'
+import { kingdomOf } from './game-actions/base'
 
 export type GeneralView = GameState['generals'][number]
 
@@ -22,7 +28,7 @@ export type GeneralView = GameState['generals'][number]
  * 手册按更宽的那条走，否则 AI 选防具会被引擎拒绝，整张拆/顺锦囊白费。
  */
 function hasQicaiArmorShield(g: GeneralView): boolean {
-    return hasSkillOf(g, 'huangyueying_qicai')
+    return generalHasSkillMaybe(g, 'huangyueying_qicai')
 }
 
 /**
@@ -119,7 +125,7 @@ export function slashDamageBonus(
  * 通用出牌表此前没有为它生成候选，自对弈 400 局里华佗 1354 次出牌决策一次都没发动过青囊。
  */
 export function canUseQingnang(general: GeneralView, currentTurn?: number): boolean {
-    if (!hasSkillOf(general, 'huatuo_qingnang') || general.hand.length === 0) return false
+    if (!generalHasSkillMaybe(general, 'huatuo_qingnang') || general.hand.length === 0) return false
     // 界华佗：弃置红色牌才能在本阶段再发动一次，否则本回合已用掉
     if (general.generalId === 'huatuo_jie') {
         return !(general.qingnangTurn === currentTurn && !general.qingnangRepeat)
@@ -133,8 +139,24 @@ export interface QingnangPlan {
 }
 
 /**
- * 选出青囊的最优目标：优先己方，其中主帅权重最高（统率三军里主帅阵亡即负），
- * 其次看已损失体力。敌方满血外不救——替对手回血是净亏。
+ * 青囊给敌人回血的极少数例外：对方 1 点体力且未觉醒，回成 2 点正好阻止其觉醒
+ * （魂姿：准备阶段体力值为 1 时觉醒获得英姿+英魂——孙策/界孙策/孙翊）。
+ * 其余给敌人回血一律视为净亏。
+ */
+function qingnangEnemyHealDeniesBenefit(g: GeneralView): boolean {
+    if (g.hp !== 1 || g.awakened) return false
+    return generalHasSkillMaybe(g, 'sunce_hunzi')
+        || generalHasSkillMaybe(g, 'sunce_jie_hunzi')
+        || generalHasSkillMaybe(g, 'sunyi_hunzi')
+}
+
+/**
+ * 选出青囊的最优目标（用户校准）：
+ * - 通常只对己方使用；敌方仅「给他回血反而能阻止他获得收益」时例外（魂姿 1 血将觉醒）。
+ * - 自己不加血就要弃牌（手牌 > 体力，回合结束要弃牌、留不住更多用于急救的红牌）时，自己优先。
+ * - 然后己方优先，其中主帅/主公优先（统率三军里主帅阵亡即负）。
+ * - 同为己方非主公时，体力最低的优先（最危险的人先回）。
+ * - 先过牌再青囊由出牌评分侧（cyclePending / 报价上限）保证，这里只选目标与弃牌。
  */
 export function pickQingnangPlan(
     general: GeneralView,
@@ -146,69 +168,360 @@ export function pickQingnangPlan(
     if (!canUseQingnang(general, currentTurn) || !playerFaction) return null
     // 界华佗本回合已青囊过的角色不能再选（引擎按 qingnangTurn + qingnangTargets 拦截）
     const treated = general.qingnangTurn === currentTurn ? (general.qingnangTargets ?? []) : []
+    const selfOverflow = (index: number): boolean => index === selfIndex
+        && general.hp < general.maxHp && general.hand.length > general.hp
     const wounded = generals
         .map((g, index) => ({ g, index }))
-        .filter(({ g, index }) => g.alive && g.hp < g.maxHp && !treated.includes(index))
+        .filter(({ g, index }) => g.alive && g.hp < g.maxHp && !treated.includes(index)
+            && (g.faction === playerFaction || qingnangEnemyHealDeniesBenefit(g)))
         .sort((a, b) => {
+            const aSelf = selfOverflow(a.index) ? 1 : 0
+            const bSelf = selfOverflow(b.index) ? 1 : 0
+            if (aSelf !== bSelf) return bSelf - aSelf
             const aAlly = a.g.faction === playerFaction
             const bAlly = b.g.faction === playerFaction
             if (aAlly !== bAlly) return aAlly ? -1 : 1
             const aCmd = isLordRole(a.g.seatRole) ? 1 : 0
             const bCmd = isLordRole(b.g.seatRole) ? 1 : 0
             if (aCmd !== bCmd) return bCmd - aCmd
-            const aLost = a.g.maxHp - a.g.hp
-            const bLost = b.g.maxHp - b.g.hp
-            if (aLost !== bLost) return bLost - aLost
+            if (a.g.hp !== b.g.hp) return a.g.hp - b.g.hp
             return a.index === selfIndex ? -1 : b.index === selfIndex ? 1 : a.index - b.index
         })
     const best = wounded[0]
     if (!best) return null
-    // 对手只有在濒死边缘（1 点体力）时才值得用青囊续住，避免误伤己方阵型
-    if (best.g.faction !== playerFaction && best.g.hp > 1) return null
     const card = [...general.hand].sort((a, b) => a.value - b.value)[0]
     if (!card) return null
     return { targetIndex: best.index, cardId: card.id }
 }
 
-export interface RendeOpportunity {
-    trigger: boolean
-    wantHeal: boolean
+export interface JieyinPaymentOptions {
+    /** 敌方场上是否有【古锭刀】（目标空手时杀伤害 +1） */
+    enemyHasGuding: boolean
+    selfHp: number
+    selfMaxHp: number
 }
 
 /**
- * 仁德（刘备）：给两张牌换回血或牌差。
- * 受伤时优先回血；手牌明显溢出或队友手牌见底时也值得给牌。
+ * 结姻（经典孙尚香）：弃两张手牌，自己与一名已受伤男性各回复 1 点。
+ *
+ * 支付按当前局面的保留值取最低的两张——用户口径：
+ * 「非桃低价值牌」的说法很怪，低价值是相对的，特定时候桃也可能是低价值牌
+ * （例如自己满血、队友桃够分时，桃并不比其他牌更该留）。所以不再一律排除【桃】。
+ * 通常 2 牌换 2 血是赚的，但要避免因此严重削弱防御：
+ *   - 敌方有【古锭刀】时，付完若自己空手，下一刀杀伤害 +1（见 slashDamageBonus）；
+ *   - 付完一张手牌都不剩且自己体力 ≤ 2（残血裸奔）。
+ * 命中防御红线时返回 null（不发动）。
+ */
+export function pickJieyinPayment(
+    hand: readonly Card[],
+    keepOf: (card: Card) => number,
+    options: JieyinPaymentOptions,
+): Card[] | null {
+    if (hand.length < 2) return null
+    const paid = [...hand].sort((a, b) => keepOf(a) - keepOf(b)).slice(0, 2)
+    const remaining = hand.length - 2
+    if (remaining === 0 && options.enemyHasGuding) return null
+    if (remaining === 0 && options.selfHp <= 2) return null
+    return paid
+}
+
+export interface RendeOpportunityOptions {
+    state?: GameState
+    selfIndex?: number
+    /** 与 allies 对齐的座位下标（用于行动顺序与集火判断） */
+    allyIndices?: number[]
+}
+
+export interface RendeOpportunity {
+    trigger: boolean
+    wantHeal: boolean
+    wantRelief: boolean
+    /** 刘备不是集火目标时，被集火且手牌厚度不足的队友 */
+    focusAllyIndex?: number
+    /** 下一位连续行动的队友：可将延时锦囊交给他决定何时使用 */
+    deferAllyIndex?: number
+    deferCardIds: string[]
+}
+
+function nextAliveAfter(state: GameState, selfIndex: number): number | undefined {
+    const n = state.generals.length
+    for (let step = 1; step < n; step++) {
+        const i = (selfIndex + step) % n
+        if (state.generals[i]?.alive) return i
+    }
+    return undefined
+}
+
+
+/**
+ * 队友给牌 / 给资源的对象限制：
+ * 空城诸葛亮在没有轮到他行动时会因收到牌而失去空城，除非他马上行动（当前行动者或下一位存活角色）。
+ */
+export function kongchengGiftBlocked(state: GameState | undefined, receiverIndex: number): boolean {
+    if (!state || receiverIndex < 0) return false
+    const g = state.generals[receiverIndex]
+    if (!g?.alive || g.hand.length !== 0 || !generalHasSkillMaybe(g, 'zhugeliang_kongcheng')) return false
+    const active = state.activeGeneralIndex
+    if (typeof active !== 'number' || receiverIndex === active) return false
+    return nextAliveAfter(state, active) !== receiverIndex
+}
+
+function isDeferrableCard(card: Card): boolean {
+    return card.trickType === TrickType.DELAYED
+        || card.name === TrickCardName.OVERINDULGENCE
+        || card.name === TrickCardName.SUPPLY_SHORTAGE
+        || card.name === TrickCardName.LIGHTNING
+}
+
+/**
+ * 仁德（刘备）：给牌换回血 / 牌差 / 保护集火队友 / 把后发牌交给连续行动的队友。
+ *
+ * 给牌按需分配，不把【桃】特殊排除；手牌超过体力时给出以避免弃牌，
+ * 集火队友手牌厚度不足时即使废牌也能挡一次拆顺。
  */
 export function rendeOpportunity(
     active: GeneralView,
     allies: GeneralView[],
     healedThisTurn: boolean,
+    options: RendeOpportunityOptions = {},
 ): RendeOpportunity {
+    const { state, selfIndex } = options
     const wantHeal = active.hp < active.maxHp && !healedThisTurn
-    const wantRelief = active.hand.length > active.hp + 1
+    const wantRelief = active.hand.length > active.hp
     const allyShort = allies.some((g) => g.alive && g.hand.length <= 1)
-    return { trigger: wantHeal || wantRelief || allyShort, wantHeal }
+    const selfFocused = !!state && selfIndex !== undefined && focusMargin(state, selfIndex) > 0
+    const allyEntries = allies.map((g, i) => ({ g, index: options.allyIndices?.[i] ?? -1 }))
+    const focusAllyIndex = state && !selfFocused
+        ? allyEntries
+            .filter(({ g, index }) => index >= 0 && g.alive
+                && focusMargin(state, index) > 0 && g.hand.length <= 2)
+            .sort((a, b) => focusMargin(state, b.index) - focusMargin(state, a.index)
+                || a.g.hand.length - b.g.hand.length || a.index - b.index)[0]?.index
+        : undefined
+    const nextIndex = state && selfIndex !== undefined ? nextAliveAfter(state, selfIndex) : undefined
+    const nextAlly = nextIndex !== undefined
+        ? allyEntries.find(({ g, index }) => index === nextIndex && g.alive)
+        : undefined
+    const deferCards = active.hand.filter(isDeferrableCard)
+    const deferAllyIndex = nextAlly && deferCards.length > 0 ? nextAlly.index : undefined
+    const canGive = active.hand.length >= 2
+    return {
+        trigger: canGive && (wantHeal || wantRelief || allyShort
+            || focusAllyIndex !== undefined || deferAllyIndex !== undefined),
+        wantHeal,
+        wantRelief,
+        focusAllyIndex,
+        deferAllyIndex,
+        deferCardIds: deferCards.map((card) => card.id),
+    }
+}
+
+export interface YijiPickerOptions {
+    state?: GameState
+    cards?: readonly Card[]
+}
+
+function isYijiUsableBySelf(card: Card): boolean {
+    return isSlashName(card.name)
+        || card.category === CardCategory.EQUIPMENT
+        || card.name === BasicCardName.DODGE
+        || card.name === BasicCardName.PEACH
+        || card.name === BasicCardName.WINE
+}
+
+/** 正在行动 +24；下一位存活角色 +14；再下一位 +6。 */
+function yijiActionOrderBonus(state: GameState | undefined, index: number): number {
+    if (!state?.generals?.length) return 0
+    const active = state.activeGeneralIndex
+    if (index === active) return 24
+    const n = state.generals.length
+    let rank = 0
+    for (let step = 1; step < n; step++) {
+        const i = (active + step) % n
+        if (!state.generals[i]?.alive) continue
+        rank++
+        if (i === index) return rank === 1 ? 14 : rank === 2 ? 6 : 0
+    }
+    return 0
+}
+
+function yijiLordUnderPressure(state: GameState | undefined, g: GeneralView, index: number): boolean {
+    if (!isLordRole(g.seatRole)) return false
+    if (g.hp <= 2) return true
+    if (g.hp < g.maxHp && g.hand.length <= 2) return true
+    return !!state && focusMargin(state, index) > 0 && g.hand.length <= 2
+}
+
+function yijiFocusThicknessBonus(state: GameState | undefined, g: GeneralView, index: number): number {
+    if (!state || focusMargin(state, index) <= 0) return 0
+    return Math.max(0, 3 - g.hand.length) * 6
 }
 
 /**
  * 遗计（郭嘉）：摸到的两张牌交给需求最高的人。
- * 主帅优先，其次缺牌与已受伤；自己只有在确实最缺牌时才留牌。
+ * 正在/即将行动的队友优先；主帅只在面临生存压力时优先；
+ * 缺牌和手牌厚度不足（尤其是集火目标）都算需求，郭嘉自己只留能用上的牌。
  */
 export function pickYijiReceiver(
     generals: GameState['generals'],
     selfIndex: number,
     faction: Faction | undefined,
+    options: YijiPickerOptions = {},
 ): number {
+    const { state, cards } = options
     const receivers = generals
         .map((g, index) => ({ g, index }))
-        .filter(({ g }) => g.alive && g.faction === faction)
-    const need = ({ g, index }: { g: GeneralView; index: number }): number =>
-        (isLordRole(g.seatRole) ? 30 : 0) +
-        Math.max(0, 3 - g.hand.length) * 6 +
-        (g.maxHp - g.hp) * 8 +
-        (index === selfIndex ? -6 : 0)
-    const best = [...receivers].sort((a, b) => need(b) - need(a))[0]
+        .filter(({ g, index }) => g.alive && g.faction === faction && !kongchengGiftBlocked(state, index))
+    const pickedCards = cards ?? []
+    const hasCards = pickedCards.length > 0
+    const selfUsable = hasCards && pickedCards.some(isYijiUsableBySelf)
+    const need = ({ g, index }: { g: GeneralView; index: number }): number => {
+        const base = hasCards
+            ? pickedCards.reduce((sum, card) =>
+                sum + cardNeedScore(g, card) - (isLordRole(g.seatRole) ? 12 : 0), 0) / pickedCards.length
+            : Math.max(0, 3 - g.hand.length) * 6 + (g.maxHp - g.hp) * 8
+        const lordBonus = yijiLordUnderPressure(state, g, index) ? 28 : 0
+        const orderBonus = yijiActionOrderBonus(state, index)
+        const focusBonus = yijiFocusThicknessBonus(state, g, index)
+        const selfPenalty = index === selfIndex ? (hasCards ? (selfUsable ? 0 : -14) : -6) : 0
+        return base + lordBonus + orderBonus + focusBonus + selfPenalty
+    }
+    const best = [...receivers].sort((a, b) => need(b) - need(a) || a.index - b.index)[0]
     return best ? best.index : -1
+}
+
+/**
+ * 天香（小乔/界小乔）：把伤害转移给谁，以及界天香的后续二选一。
+ *
+ * 经典版：转移后目标「受到这份伤害」并「摸X张牌」（X=目标已损失体力）——
+ * 受伤与摸牌是两个连续、都会发生的动作，不存在二选一；小乔只要有♥牌通常都会转移伤害保自己的血线。
+ * 界天香是防止伤害后二选一：
+ *   damage：来源对其造成 1 点伤害（结算防具/受伤技能），存活则摸已损失体力张（至多 5）；
+ *   lose：失去 1 点体力（不触发受伤技能、不摸牌），并获得小乔弃置的牌。
+ * 界版对敌方通常选 lose 绕开卖血与摸牌；能击杀或避免送高价值牌时选 damage；
+ * 卖血队友（郭嘉/曹操等）则相反，damage 触发卖血与摸牌，通常优于 lose。
+ */
+const TIANXIANG_CARD_VALUE = 7
+
+export interface TianxiangTargetOptions {
+    attackerIndex?: number
+    damageAmount?: number
+    jie?: boolean
+    discardedCard?: Card
+}
+
+export interface TianxiangTargetChoice {
+    targetIndex: number
+    score: number
+}
+
+function tianxiangDamageScore(
+    target: GeneralView,
+    isEnemyTarget: boolean,
+    state: GameState | undefined,
+    attacker: GeneralView | null | undefined,
+    amount: number,
+    ignoresArmor: boolean,
+    drawCap?: number,
+): number {
+    const ctx = {
+        state,
+        source: attacker ?? undefined,
+        amount,
+        ...(ignoresArmor ? { ignoresArmor: true } : {}),
+    }
+    const severity = damageSeverity(target, ctx)
+    const damage = ignoresArmor ? Math.max(0, amount) : effectiveDamage(target, ctx)
+    let score = isEnemyTarget ? severity : -severity
+    if (target.hp > damage) {
+        let lost = Math.max(0, target.maxHp - (target.hp - damage))
+        if (drawCap !== undefined) lost = Math.min(drawCap, lost)
+        const drawValue = lost * TIANXIANG_CARD_VALUE
+        score += isEnemyTarget ? -drawValue : drawValue
+    }
+    return score
+}
+
+function tianxiangHpLossScore(target: GeneralView, isEnemyTarget: boolean): number {
+    const loss = target.hp <= 1
+        ? (isLordRole(target.seatRole) ? 500 : 100)
+        : 14 * (1 - 0.45 * damageAppetite(target))
+    return isEnemyTarget ? loss : -loss
+}
+
+function tianxiangOptionScores(
+    state: GameState,
+    self: GeneralView,
+    target: GeneralView,
+    options: { attackerIndex?: number; discardedCard?: Card } = {},
+): { damage: number; lose: number } {
+    const isEnemyTarget = target.faction !== self.faction
+    const attacker = options.attackerIndex !== undefined && options.attackerIndex >= 0
+        ? state.generals[options.attackerIndex]
+        : undefined
+    const damage = tianxiangDamageScore(target, isEnemyTarget, state, attacker, 1, false, 5)
+    const cardValue = options.discardedCard ? TIANXIANG_CARD_VALUE : 0
+    const lose = tianxiangHpLossScore(target, isEnemyTarget)
+        + (isEnemyTarget ? -cardValue : cardValue)
+    return { damage, lose }
+}
+
+export function tianxiangTargetScore(
+    state: GameState,
+    self: GeneralView,
+    target: GeneralView,
+    options: TianxiangTargetOptions = {},
+): number {
+    const isEnemyTarget = target.faction !== self.faction
+    const amount = Math.max(1, options.damageAmount ?? 1)
+    const attacker = options.attackerIndex !== undefined && options.attackerIndex >= 0
+        ? state.generals[options.attackerIndex]
+        : undefined
+    if (!options.jie) {
+        return tianxiangDamageScore(target, isEnemyTarget, state, attacker, amount, true)
+    }
+    const scores = tianxiangOptionScores(state, self, target, {
+        attackerIndex: options.attackerIndex,
+        discardedCard: options.discardedCard,
+    })
+    return Math.max(scores.damage, scores.lose)
+}
+
+export function pickTianxiangTarget(
+    state: GameState,
+    selfIndex: number,
+    options: TianxiangTargetOptions = {},
+): TianxiangTargetChoice | null {
+    const self = state.generals[selfIndex]
+    if (!self?.alive) return null
+    const candidates = state.generals
+        .map((g, index) => ({ g, index }))
+        .filter(({ g, index }) => g.alive && index !== selfIndex)
+        .map(({ g, index }) => ({
+            g,
+            index,
+            score: tianxiangTargetScore(state, self, g, options),
+        }))
+    if (candidates.length === 0) return null
+    const best = [...candidates].sort((a, b) =>
+        b.score - a.score
+        || (a.g.faction !== self.faction ? 0 : 1) - (b.g.faction !== self.faction ? 0 : 1)
+        || a.index - b.index)[0]
+    return { targetIndex: best.index, score: best.score }
+}
+
+export function pickTianxiangOption(
+    state: GameState,
+    selfIndex: number,
+    chosenIndex: number,
+    options: { attackerIndex?: number; discardedCard?: Card } = {},
+): 'damage' | 'lose' {
+    const self = state.generals[selfIndex]
+    const target = state.generals[chosenIndex]
+    if (!self || !target) return 'lose'
+    const { damage, lose } = tianxiangOptionScores(state, self, target, options)
+    if (target.faction !== self.faction) return lose >= damage ? 'lose' : 'damage'
+    return damage >= lose ? 'damage' : 'lose'
 }
 
 /**
@@ -220,12 +533,12 @@ export function pickYijiReceiver(
 export function duanliangTargetLegal(active: GeneralView, target: GeneralView, distance: number): boolean {
     if (!target.alive || target.abolishedJudgeZone) return false
     if (target.judgeZone.some((c) => c.name === TrickCardName.SUPPLY_SHORTAGE)) return false
-    if (hasSkillOf(active, 'huangyueying_qicai')) return true
+    if (generalHasSkillMaybe(active, 'huangyueying_qicai')) return true
     // 界徐晃：基 id 查询同样命中，先按形态分流
-    if (hasSkillOf(active, 'xuhuang_jie_duanliang')) {
+    if (generalHasSkillMaybe(active, 'xuhuang_jie_duanliang')) {
         return target.hand.length >= active.hand.length || distance <= 1
     }
-    if (hasSkillOf(active, 'xuhuang_duanliang')) return distance <= 2
+    if (generalHasSkillMaybe(active, 'xuhuang_duanliang')) return distance <= 2
     return distance <= 1
 }
 
@@ -311,7 +624,7 @@ export function pickDanshouChoice(
  * 按【酒】喝掉必然报「请选择【杀】的目标」。自对弈 80 局里有 2 次整回合因此空过。
  */
 export function jinjiuTurnsWineIntoSlash(general: GeneralView): boolean {
-    return hasSkillOf(general, 'gaoshun_jinjiu')
+    return generalHasSkillMaybe(general, 'gaoshun_jinjiu')
 }
 
 /**
@@ -424,3 +737,190 @@ export function shenxingComboPay(hand: readonly Card[]): Card[] | null {
     return null
 }
 
+/**
+ * 拆牌目标（过河拆桥 / 奇袭 / 顺手的敌方目标）优先级。
+ * 己方集火目标的防御牌（手牌、防具）最先；其次是能打到己方残血角色、打断敌方集火的距离牌；
+ * 再次是用牌能力强的敌方武将。
+ */
+export function dismantleTargetScore(state: GameState, selfIndex: number, targetIndex: number): number {
+    const g = state.generals[targetIndex]
+    const self = state.generals[selfIndex]
+    if (!g?.alive || !self) return -Infinity
+    let score = 0
+    if (focusMargin(state, targetIndex) > 0) {
+        if (g.hand.length > 0) score += 30 + Math.min(12, g.hand.length * 4)
+        if (g.equip.armor) score += 28
+        if (g.equip.plus_horse) score += 12
+        if (g.equip.weapon) score += 8
+    }
+    const allies = state.generals.filter((a) => a.alive && a.faction === self.faction)
+    const lowAllies = allies.filter((a) => a.hp <= 2)
+    const weapon = g.equip.weapon
+    if (weapon) {
+        if (lowAllies.some((a) => getAttackRange(g, a, state.generals).inRange)) {
+            score += weapon.name === EquipmentCardName.CROSSBOW ? 55 : 38
+        } else if (allies.some((a) => getAttackRange(g, a, state.generals).inRange)) {
+            score += 10
+        }
+    } else if (g.equip.minus_horse
+        && lowAllies.some((a) => getAttackRange(g, a, state.generals).inRange)) {
+        score += 30
+    }
+    score += activeAbility(state, g) * 0.45
+    const equipped = Object.values(g.equip ?? {}).filter(Boolean).length
+    score += Math.min(18, (g.hand.length + equipped) * 2.5)
+    return score
+}
+
+/** 摸牌阶段预计多摸的张数（不含固定摸 2）：用来判断断粮该兵谁、是否值得先兵。 */
+export function drawPhaseDrawEstimate(state: GameState, g: GeneralView): number {
+    const raw = g as any
+    if (numberField(raw.juntunDrawCount) > 0) return numberField(raw.juntunDrawCount)
+    if (numberField(raw.shanduanDraw) > 0) return numberField(raw.shanduanDraw)
+    if (numberField(raw.huaibingCount) > 0) return numberField(raw.huaibingCount)
+    let extra = numberField(raw.drawPhaseBonus)
+    if (generalHasSkillMaybe(g, 'zhouyu_yingzi') || generalHasSkillMaybe(g, 'zhouyu_jie_yingzi')) extra += 1
+    if (generalHasSkillMaybe(g, 'lvlingqi_shenwei')) extra += 2
+    if (generalHasSkillMaybe(g, 'lvbu_jing_zhanshen') && Array.isArray(raw.zhanshenEffects)
+        && raw.zhanshenEffects.includes(1)) extra += 1
+    if (generalHasSkillMaybe(g, 'cuiyan_yajun')) extra += 1
+    if (generalHasSkillMaybe(g, 'heqi_shi_qizhou')) extra += 2
+    extra += numberField(raw.duliangDrawBonusCount)
+    extra += numberField(raw.yingMark)
+    extra += numberField(raw.yinglueDrawBonus)
+    if (generalHasSkillMaybe(g, 'liyan_yongsi')) {
+        const kingdom = kingdomLabel(g)
+        extra += state.generals.filter((x) => x.alive && x.faction === g.faction
+            && kingdomLabel(x) === kingdom).length
+    }
+    return Math.max(0, extra)
+}
+
+function numberField(v: unknown): number {
+    return typeof v === 'number' && Number.isFinite(v) ? v : 0
+}
+
+function kingdomLabel(g: GeneralView): string {
+    return kingdomOf(g)
+}
+
+/** 断粮目标优先：手牌越少越优先，摸牌阶段有额外收益的再加权。 */
+export function duanliangTargetPriority(state: GameState, targetIndex: number): number {
+    const g = state.generals[targetIndex]
+    if (!g?.alive) return -Infinity
+    const handScore = Math.max(0, 8 - g.hand.length * 2)
+    const drawBonus = Math.min(6, drawPhaseDrawEstimate(state, g))
+    return handScore + drawBonus * 4
+}
+
+/** 英魂（孙坚/界孙坚，孙策觉醒后也获得）：选择目标与模式。 */
+export interface YinghunPlan {
+    action: 'modeA' | 'modeB' | 'skip'
+    targetIndex?: number
+}
+
+/**
+ * 英魂（孙坚/界孙坚，孙策觉醒后也获得）：准备阶段，若已受伤令一名其他角色
+ *   模式A：目标摸 X 张然后弃 1 张（净 +(X-1) 张）
+ *   模式B：目标摸 1 张然后弃 X 张（净 -(X-1) 张）
+ * X = 孙坚已损失体力；界孙坚满血 X=0 也能发动（模式B 摸1弃0，纯赚一张）。
+ *
+ * 口径（用户校准）：
+ * 1. 优先给队友：模式A 让队友净赚 X-1 张，X=0 时模式B 让队友白摸一张；
+ *    空城诸葛亮在不能马上行动时不能被塞牌。
+ * 2. 让敌人摸1弃2（X=2）并不赚——敌人挑两张废牌弃掉就规避了；
+ *    只有当 X≥3（摸1弃3、摸1弃4）才明显赚，且只在没有可给队友时才转给敌人。
+ * 3. 敌人目标选牌最多的那位：弃牌数取 min(X, 手牌+装备)，牌多才弃得满。
+ */
+export function pickYinghunPlan(state: GameState, selfIndex: number, lostHp: number): YinghunPlan {
+    const self = state.generals[selfIndex]
+    if (!self?.alive) return { action: 'skip' }
+    const x = Math.max(0, lostHp)
+    const allies = state.generals
+        .map((g, index) => ({ g, index }))
+        .filter(({ g, index }) => g.alive && index !== selfIndex && g.faction === self.faction
+            && !kongchengGiftBlocked(state, index))
+        .sort((a, b) => a.g.hand.length - b.g.hand.length || a.index - b.index)
+    if (allies.length > 0) {
+        const pick = allies[0]
+        // X=0 时模式A 是「摸0弃1」（纯亏），只能走模式B 的摸1弃0
+        return { action: x >= 1 ? 'modeA' : 'modeB', targetIndex: pick.index }
+    }
+    if (x < 3) return { action: 'skip' }
+    const enemies = state.generals
+        .map((g, index) => ({ g, index }))
+        .filter(({ g, index }) => g.alive && index !== selfIndex && g.faction !== self.faction)
+        .sort((a, b) => {
+            const ac = a.g.hand.length + Object.values(a.g.equip ?? {}).filter(Boolean).length
+            const bc = b.g.hand.length + Object.values(b.g.equip ?? {}).filter(Boolean).length
+            return bc - ac || a.index - b.index
+        })
+    if (enemies.length === 0) return { action: 'skip' }
+    return { action: 'modeB', targetIndex: enemies[0].index }
+}
+
+/** 任能：找到当前角色可给的主公（其他拥有任能的吴势力/同阵营角色）。 */
+export function findRennengLord(state: GameState, giverIndex: number): GeneralView | undefined {
+    const giver = state.generals[giverIndex]
+    if (!giver?.alive) return undefined
+    return state.generals.find((g) => g.alive && g !== giver && g.faction === giver.faction
+        && (generalHasSkillMaybe(g, 'sunquan_renneng')
+            || generalHasSkillMaybe(g, 'sunquan_jing_renneng')
+            || generalHasSkillMaybe(g, 'sunquan_sp_renneng')))
+}
+
+/**
+ * 任能给哪件装备的收益：玩装备的吴势力忠臣（枭姬/旋风）优先把装备送出去触发技能；
+ * 其他忠臣只传主公真需要的装备，最低也接受「给主公加一张手牌」的保底收益。
+ * 献州（蔡夫人）不算：献州是把装备「交出去」的技能、且蔡夫人是群势力，不能发动吴势力主公技任能。
+ */
+export function rennengEquipScore(state: GameState, giverIndex: number, lordIndex: number, card: Card): number {
+    const giver = state.generals[giverIndex]
+    const lord = state.generals[lordIndex]
+    if (!giver || !lord) return -Infinity
+    let score = cardNeedScore(lord, card)
+    if (lord.hand.length <= 1) score += 6
+    else if (lord.hand.length <= 2) score += 3
+    if (generalHasSkillMaybe(giver, 'sunshangxiang_jie_xiaoji')) score += 18
+    else if (generalHasSkillMaybe(giver, 'sunshangxiang_xiaoji')) score += 14
+    if (generalHasSkillMaybe(giver, 'lingtong_xuanfeng')) score += 12
+    return score
+}
+
+/** 任能候选装备排序（返回牌位与分数，便于报价与确认共用）。 */
+export function rennengSlotRanking(
+    state: GameState, giverIndex: number, lordIndex: number,
+): Array<{ slot: EquipSlot; card: Card; score: number }> {
+    const giver = state.generals[giverIndex]
+    if (!giver) return []
+    const out: Array<{ slot: EquipSlot; card: Card; score: number }> = []
+    for (const slot of Object.values(EquipSlot)) {
+        const card = giver.equip[slot]
+        if (!card) continue
+        out.push({ slot, card, score: rennengEquipScore(state, giverIndex, lordIndex, card) })
+    }
+    return out.sort((a, b) => b.score - a.score || cardNeedScore(state.generals[lordIndex], b.card) - cardNeedScore(state.generals[lordIndex], a.card))
+}
+
+function cardIsRed(card: Card): boolean {
+    return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
+}
+
+/**
+ * 激昂（孙策 / 界孙策）：队友用【杀】打孙策时优先红杀（孙策摸牌），
+ * 敌人用【杀】打孙策时优先黑杀（不让孙策摸牌）。
+ */
+export function sunceSlashColorBonus(
+    state: GameState, attackerIndex: number, targetIndex: number, card: Card | undefined,
+): number {
+    if (!card || !isSlashName(card.name)) return 0
+    const attacker = state.generals[attackerIndex]
+    const target = state.generals[targetIndex]
+    if (!attacker || !target) return 0
+    const hasJiang = generalHasSkillMaybe(target, 'sunce_jiang')
+        || generalHasSkillMaybe(target, 'sunce_jie_jiang')
+    if (!hasJiang) return 0
+    const friendly = attacker.faction === target.faction
+    const red = cardIsRed(card)
+    return friendly ? (red ? 8 : -8) : (red ? -8 : 8)
+}

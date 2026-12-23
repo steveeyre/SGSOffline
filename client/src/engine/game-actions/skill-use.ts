@@ -28,7 +28,7 @@ import '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import { enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, recoverHp, triggerXiaoji, pushReplacedEquip } from './base'
+import { discardCardsOf, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, recoverHp, triggerXiaoji, pushReplacedEquip, wineUsableThisTurn } from './base'
 import { askSkill, checkMingzhe, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import './damage'
 import './damage'
@@ -59,6 +59,7 @@ import './responses/support'
 import { useCaseSimayiJieJiaozhao } from './respond-simple'
 import { executeDeferredTrickEffect } from './respond-confirm'
 import { applySkillUseInputs } from './respond-tail'
+import { consumeXushaoJieGrant } from './xushao-jie-grants'
 import { getSkillUseCase } from './use-case-registry'
 // 爬塔模式专属锦囊的响应处理器：注册表是模块级副作用，import 即生效
 import { useCaseZhuzhiAnguo, useCaseEquipZhangbaSpear, useCaseLiubeiRende } from './respond-batch'
@@ -98,8 +99,9 @@ export function pingjianVisitorSkills(generalId: string): { id: string; name: st
 }
 
 
-/** 评鉴（界许劭）：选择一名“访客”，获得其锁定技/被动技，然后移去一张“访客” */
+/** 评鉴（界许劭）：选择一名“访客”的技能临时授予，等待对应时机发动；不写入 acquiredSkills */
 export function startXushaoJiePingjian(state: GameState, general: GeneralInstance): { error: string } | void {
+    if ((general.xushaoJieGrants ?? []).length > 0) return { error: '已有待发动的“访客”技能' }
     const visitors = general.yingmenVisitors ?? []
     const options: PendingSkillOption[] = []
     for (const gid of visitors) {
@@ -107,7 +109,7 @@ export function startXushaoJiePingjian(state: GameState, general: GeneralInstanc
         for (const s of pingjianVisitorSkills(gid)) {
             options.push({
                 action: `pingjian:${gid}:${s.id}`,
-                label: `获得【${s.name}】（访客：${visitorName}）`,
+                label: `使用【${s.name}】（访客：${visitorName}）`,
                 // 悬停看技能原文：这些技能平时不在自己将面上，光看名字记不住机制
                 desc: getSkillDefById(s.id)?.description ?? '',
             })
@@ -115,7 +117,7 @@ export function startXushaoJiePingjian(state: GameState, general: GeneralInstanc
     }
     if (options.length === 0) return { error: '没有可以评鉴的“访客”技能' }
     askSkill(state, general, 'xushao_jie_pingjian', '评鉴',
-        '选择一名“访客”的技能获得，发动一次后失效', { options })
+        '选择一名“访客”的技能，于对应时机发动；发动后移去该访客或另一张访客', { options })
 }
 
 
@@ -440,8 +442,9 @@ function useCaseDaqiaoJieGuose(a: SkillUseCaseArgs): { error: string } | void {
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'daqiao_jie_guose')) return { error: '你没有此技能' }
-    const err = checkOncePerTurn('daqiao_jie_guose')
-    if (err) return err
+    if (skillUsesInPhase(general, currentPhaseKey(state), 'daqiao_guose') >= 1) {
+        return { error: '本阶段已发动过【国色】此项' }
+    }
     if (cardIds.length !== 1) return { error: '请选择1张♦牌' }
     if (targets.length !== 1) return { error: '请选择1名目标' }
     const card = findCardInHandOrEquip(general, cardIds[0])
@@ -477,8 +480,9 @@ function useCaseDaqiaoJieGuoseDiscard(a: SkillUseCaseArgs): { error: string } | 
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'daqiao_jie_guose')) return { error: '你没有此技能' }
-    const err = checkOncePerTurn('daqiao_jie_guose')
-    if (err) return err
+    if (skillUsesInPhase(general, currentPhaseKey(state), 'daqiao_guose_discard') >= 1) {
+        return { error: '本阶段已发动过【国色】此项' }
+    }
     if (cardIds.length !== 1) return { error: '请选择1张♦牌弃置' }
     const card = findCardInHandOrEquip(general, cardIds[0])
     if (!card) return { error: '找不到该牌' }
@@ -502,7 +506,7 @@ function useCaseDaqiaoJieGuoseDiscard(a: SkillUseCaseArgs): { error: string } | 
         state.discard.push(delayed)
         addLog(state, `【${name}】发动【国色】，弃置${cardFullName(removedCard)}，并弃置【${getGeneralName(chosen!)}】判定区的【乐不思蜀】`)
     }
-    markUsed('daqiao_jie_guose')
+    markUsed('daqiao_jie_guose_discard')
     const gsDrawn2 = drawForGeneral(state, general, 1)
     general.hand.push(...gsDrawn2)
     addLog(state, `【国色】结算结束，${name}摸了${gsDrawn2.length}张牌`)
@@ -701,7 +705,7 @@ function useCaseJushouJieJianying(a: SkillUseCaseArgs): { error: string } | void
         )
     }
     if (general.hp < general.maxHp) jyOptions.push({ action: 'peach', label: '视为使用【桃】' })
-    if (!general.wineDrunk) jyOptions.push({ action: 'wine', label: '视为使用【酒】' })
+    if (wineUsableThisTurn(state, general)) jyOptions.push({ action: 'wine', label: '视为使用【酒】' })
     if (jyOptions.length === 0) return { error: '没有可以视为使用的基本牌' }
     jyOptions.push({ action: 'decline', label: '不发动' })
     state.pendingResponseQueue.unshift({
@@ -1003,6 +1007,7 @@ function useCaseGanningQixi(a: SkillUseCaseArgs): { error: string } | void {
     if (!card) return { error: '找不到该牌' }
     if (card.suit !== CardSuit.SPADE && card.suit !== CardSuit.CLUB) return { error: '须为黑色牌' }
     const target = targets[0]
+    if (target === general) return { error: '不能对自己使用【过河拆桥】' }
     // 帷幕检查（过河拆桥是黑色锦囊）
     if (hasWeimu(target)) return { error: '目标发动【帷幕】' }
     // 移除牌
@@ -1163,7 +1168,7 @@ function useCaseDaqiaoGuose(a: SkillUseCaseArgs): { error: string } | void {
         checkOncePerTurn, markUsed, checkLimited, markLimited, removeCardsFromHand,
     } = a
     if (!hasSkill(general, 'daqiao_guose')) return { error: '你没有此技能' }
-    // 界版【国色】是出牌阶段限一次、且结算后摸一张牌（另有 daqiao_jie_guose_discard 的拆乐分支），
+    // 界版【国色】每项各限一次、每项结算后摸一张牌（另有 daqiao_jie_guose_discard 的拆乐分支），
     // handleUseSkillImpl 会把 daqiao_jie_guose 归一成基础 id 再分派，必须在这里转交。
     if (hasSkill(general, 'daqiao_jie_guose')) return useCaseDaqiaoJieGuose(a)
     if (cardIds.length !== 1) return { error: '请选择1张♦牌' }
@@ -2697,7 +2702,7 @@ export function handleUseSkill(
     // 统一钩子：主动技在结算前先记一次，让技能内部的「发动【技能】」被识别为同一次；
     // 结算报错时撤销
     const undoSkillUse = actor && skillKey
-        ? noteSkillUsed(state, actor, getSkillDefById(skillKey)?.name)
+        ? noteSkillUsed(state, actor, getSkillDefById(skillKey)?.name, 'active')
         : undefined
     const result = handleUseSkillImpl(state, playerId, data)
     if (result && 'error' in result) undoSkillUse?.()
@@ -2731,9 +2736,9 @@ export function handleUseSkill(
         const pjjGrantedDef = getSkillDefById(pjjGrantedId)
         if (pjjGrantedDef
             && (pjjGrantedDef.type === SkillType.ACTIVE || pjjGrantedDef.trigger === SkillTrigger.ACTIVE)) {
-            actor.acquiredSkills = (actor.acquiredSkills ?? []).filter(id => id !== pjjGrantedId)
-            actor.xushaoJieGrants = (actor.xushaoJieGrants ?? []).filter(id => id !== pjjGrantedId)
-            addLog(state, `【${getGeneralName(actor)}】【评鉴】发动【${pjjGrantedDef.name}】后失去之`)
+            const pjjName = pjjGrantedDef.name
+            consumeXushaoJieGrant(state, actor, pjjGrantedId)
+            addLog(state, `【${getGeneralName(actor)}】【评鉴】发动【${pjjName}】`)
         }
     }
     // 新生（界左慈）：从“未登场武将”获得的技能只能发动一次，发动后失去

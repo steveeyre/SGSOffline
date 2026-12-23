@@ -69,8 +69,8 @@ console.log('[SP鲁肃]')
         { queue: s.pendingResponseQueue.map(x => x.type), deck: s.deck.length })
     check('赈济：五谷结算后留了「获得弃牌堆牌」的确认',
         s.pendingResponseQueue.some(x => (x.context as any)?.skillId === ZHENJI
-            && (x.context as any)?.zhenjiStage === 'gain'),
-        s.pendingResponseQueue.map(x => ({ t: x.type, st: (x.context as any)?.zhenjiStage })))
+            && (x.context as any)?.lusu_sp_zhenji_stage === 'gain'),
+        s.pendingResponseQueue.map(x => ({ t: x.type, st: (x.context as any)?.lusu_sp_zhenji_stage })))
 }
 
 {
@@ -99,7 +99,7 @@ console.log('[SP鲁肃]')
     check('盟谟：手牌多 2 张，要求弃两张',
         discard?.type === ResponseType.SKILL_PICK_CARD
         && (discard?.context as any)?.count === 2
-        && (discard?.context as any)?.mengmoTargetIndex === 4,
+        && (discard?.context as any)?.lusu_sp_mengmo_targetIndex === 4,
         { type: discard?.type, ctx: discard?.context })
     handleRespond(s, ls.playerId, { cardIds: ['m-1', 'm-2'] } as any)
     check('盟谟：弃牌进了弃牌堆',
@@ -153,7 +153,7 @@ console.log('[SP鲁肃]')
             skillId: ZHENJI, skillName: '赈济',
             description: '获得本回合置入弃牌堆的所有牌？',
             options: [{ action: 'activate' }, { action: 'decline' }],
-            zhenjiStage: 'gain',
+            lusu_sp_zhenji_stage: 'gain',
             skipAction: false,
         } as any,
     })

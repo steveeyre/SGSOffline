@@ -17,6 +17,7 @@ import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { askChooseTarget, drawForGeneral } from './damage'
 import { cardKeepValue, hasSkill, indexOfGeneral } from './base'
 
@@ -63,7 +64,7 @@ export function maybeGuanyuSpWushengPhaseStart(state: GameState, general: Genera
             skillId: 'guanyu_sp_wusheng',
             skillName: '武圣',
             description: '令一名其他角色展示手牌：此阶段你对其使用的前 X 张【杀】无距离及次数限制且结算后摸一张牌（X 为其红色手牌数）？',
-            wushengCandidates: candidates,
+            guanyu_sp_wusheng_candidates: candidates,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【武圣】指定目标`)
@@ -71,13 +72,13 @@ export function maybeGuanyuSpWushengPhaseStart(state: GameState, general: Genera
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanyu_sp_wusheng', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'guanyu_sp_wusheng')
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') {
         deps.resumeActionPhase(state, general)
         return
     }
-    const candidates = (ctx.wushengCandidates as number[]) ?? []
+    const candidates = ctx.guanyu_sp_wusheng_candidates ?? []
     if (candidates.length === 0) {
         deps.resumeActionPhase(state, general)
         return
@@ -87,9 +88,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanyu_sp_wusheng', 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guanyu_sp_wusheng_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'guanyu_sp_wusheng')
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
     state.pendingResponseQueue.shift()
@@ -146,17 +147,17 @@ function pushYijueAsk(state: GameState, owner: GeneralInstance, queue: number[],
             skillId: 'guanyu_sp_yijue_give',
             skillName: '义绝',
             description: `是否交给【${getGeneralName(owner)}】一张牌？（交了的角色本回合首次受到其【杀】伤害时，其防止此伤害）`,
-            yijueOwnerIndex: indexOfGeneral(state, owner),
-            yijueQueue: queue,
-            yijueAt: at,
+            guanyu_sp_yijue_ownerIndex: indexOfGeneral(state, owner),
+            guanyu_sp_yijue_queue: queue,
+            guanyu_sp_yijue_at: at,
         },
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanyu_sp_yijue_give', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'guanyu_sp_yijue')
     state.pendingResponseQueue.shift()
-    const owner = state.generals[ctx.yijueOwnerIndex as number]
+    const owner = state.generals[ctx.guanyu_sp_yijue_ownerIndex ?? -1]
     if (data.action !== 'decline' && owner?.alive && general.hand.length > 0) {
         const card = [...general.hand].sort((a, b) => cardKeepValue(a) - cardKeepValue(b))[0]
         general.hand = general.hand.filter(c => c.id !== card.id)
@@ -164,8 +165,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'guanyu_sp_yijue_give
         owner.yijueGivers = [...new Set([...(owner.yijueGivers ?? []), state.generals.indexOf(general)])]
         addLog(state, `【${getGeneralName(general)}】【义绝】将${cardFullName(card)}交给【${getGeneralName(owner)}】`)
     }
-    const queue = (ctx.yijueQueue as number[]) ?? []
-    pushYijueAsk(state, owner, queue, ((ctx.yijueAt as number) ?? 0) + 1)
+    const queue = ctx.guanyu_sp_yijue_queue ?? []
+    pushYijueAsk(state, owner, queue, (ctx.guanyu_sp_yijue_at ?? 0) + 1)
 }) as ResponseHandler)
 
 /** 义绝：交过牌的角色本回合首次受到关羽【杀】的伤害时防止之（由 index.ts 注册为伤害钩子） */

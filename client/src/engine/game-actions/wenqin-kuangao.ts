@@ -13,7 +13,7 @@ import { addLog, getAttackRange } from '../game-state'
 import { drawCards } from '../deck'
 import { isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { kongchengBlocksTarget } from '../target-predicates'
@@ -31,10 +31,6 @@ function canJoinAsTarget(state: GameState, user: GeneralInstance, card: Card, wq
     if (kongchengBlocksTarget(wq)) return false
     const noRange = user.infiniteRangePhase || card.noRange === true
     return noRange || getAttackRange(user, wq, state.generals).inRange
-}
-
-export interface KuangaoDeps {
-    /** 本次用牌是否已经因为别的原因拒绝（保持签名简单，暂不使用） */
 }
 
 /**
@@ -155,11 +151,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wenqin_kuangao_join'
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wenqin_kuangao_invalid', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, KUANGAO)
     state.pendingResponseQueue.shift()
     const use = state.pendingKuangaoUse
     if (!use) return
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const allowed = ctx.candidateIndices ?? []
     const picks = ((data.targetIndices as number[] | undefined) ?? [])
         .filter((i, k, arr) => arr.indexOf(i) === k && allowed.includes(i))
     use.invalid = picks

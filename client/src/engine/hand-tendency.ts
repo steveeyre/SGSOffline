@@ -6,7 +6,7 @@
  *
  * 四类维度：
  * - 牌型（杀/闪/桃/无懈/其它）：技能把某类牌变成资源，这类牌就更容易被留下；
- * - 花色（红/黑）：倾国、洛神、鬼道这类「按颜色吃牌」的技能会让红黑价值分叉。
+ * - 花色（红/黑）：倾国、鬼道、武圣这类「按颜色转化」的技能会让红黑价值分叉。
  *   闪与桃在牌堆里全是红牌，颜色偏好对它们不生效（否则会把「全是红牌」当成证据）。
  * - 单花色（♠/♥/♣/♦）：只有**某一种**花色算资源的技能（红颜♠当♥、龙魂♣=闪、国色只有♦）
  *   用这一维；它和红黑是两件事，红黑管「颜色类别」，单花色管「具体哪一种花色」。
@@ -16,7 +16,7 @@
  */
 import { BasicCardName, Card, CardCategory, CardSuit, GameState, TrickCardName } from 'sgsoffline-shared'
 import { cardNameLength } from './card-name-length'
-import { hasSkillOf } from './ai-synergy'
+import { generalHasSkillMaybe } from './skill-state'
 import { isBlackCard, isDodgeCard, isPeachCard, isSlashCard } from './card-utils'
 import {
     archetypeOf,
@@ -36,8 +36,10 @@ export interface HandTendency {
     other: number
     /** 红色花色的额外乘子（红颜、武圣、火计） */
     red: number
-    /** 黑色花色的额外乘子（倾国、洛神、鬼道、看破） */
+    /** 黑色花色的额外乘子（倾国、鬼道、看破） */
     black: number
+    /** 黑色且非锦囊的额外乘子（断粮：黑基本/装备当兵粮，黑锦囊不能转化） */
+    blackNonTrick: number
     /** 同花色成组的偏好：手里已有同花色牌时，这张同花色的牌更值得留 */
     suitPair: number
     /** 同点数成组（渐营「同花色或同点数」） */
@@ -57,7 +59,7 @@ export interface HandTendency {
 
 /** 中性留牌倾向（全 1）：没有技能规则与流派基线时用它，也供「按牌池密度发牌」的调用点复用 */
 export const NEUTRAL_HAND_TENDENCY: HandTendency = {
-    slash: 1, dodge: 1, peach: 1, negate: 1, other: 1, red: 1, black: 1,
+    slash: 1, dodge: 1, peach: 1, negate: 1, other: 1, red: 1, black: 1, blackNonTrick: 1,
     suitPair: 1, valuePair: 1, namePair: 1, colorPair: 1, nameLen: 1,
     spade: 1, heart: 1, club: 1, diamond: 1,
 }
@@ -85,7 +87,7 @@ interface TendencyRule {
 export const TENDENCY_CLAMP = { min: 0.75, max: 1.6 }
 
 export const TENDENCY_KEYS: readonly (keyof HandTendency)[] =
-    ['slash', 'dodge', 'peach', 'negate', 'other', 'red', 'black',
+    ['slash', 'dodge', 'peach', 'negate', 'other', 'red', 'black', 'blackNonTrick',
         'suitPair', 'valuePair', 'namePair', 'colorPair', 'nameLen',
         'spade', 'heart', 'club', 'diamond']
 
@@ -173,7 +175,7 @@ export const TENDENCY_RULES: TendencyRule[] = [
         // （庞德-鞬出：杀指定目标后弃其一张牌，非基本牌则不能闪 —— 同属"有杀才有回合"）
         // 界典韦-强袭不在这里：他靠弃武器牌/失体力直接造成伤害，杀并不是回合的唯一出路（见下方强袭规则）
         skills: [
-            'zhangfei_paoxiao', 'zhangfei_tishen', 'guanyu_wusheng', 'lvbu_wushuang',
+            'zhangfei_paoxiao', 'zhangfei_tishen', 'lvbu_wushuang',
             'lvbu_jing_zhanshen', 'machao_tieqi', 'machao_mou_tieqi', 'xuchu_jie_luoyi',
             'fuwan_moukui', 'huangzhong_liegong', 'zhangxiu_xiongluan',
             'quyi_jiaozi', 'taishici_hanzhan', 'caoxiu_jie_qingxi', 'dingfeng_duanbing', 'dingfeng_jie_duanbing',
@@ -195,9 +197,9 @@ export const TENDENCY_RULES: TendencyRule[] = [
         weight: { dodge: 1.25 },
     },
     {
-        // 武圣：红牌可当杀 —— 红锦囊/红装备在他手里也是输出，红牌整体更该留
+        // 武圣：红牌可当杀、闪也可当杀 —— 红牌整体更该留，闪在他手里还是输出资源
         skills: ['guanyu_wusheng'],
-        weight: { red: 1.1 },
+        weight: { slash: 1.15, dodge: 1.2, red: 1.15 },
     },
     {
         // 龙胆：杀与闪互为备份（杀当闪、闪当杀），所以两类都该拿得住
@@ -241,9 +243,14 @@ export const TENDENCY_RULES: TendencyRule[] = [
         weight: { black: 1.15, other: 1.05 },
     },
     {
-        // 断粮：黑色非锦囊牌当兵粮寸断 —— 黑基本牌、黑装备是控制燃料
+        // 断粮：黑色非锦囊牌当兵粮寸断 —— 黑基本牌、黑装备是控制燃料，黑锦囊不能转化
         skills: ['xuhuang_duanliang'],
-        weight: { black: 1.15 },
+        weight: { blackNonTrick: 1.15 },
+    },
+    {
+        // 界徐晃：断粮同口径只吃黑色非锦囊牌
+        skills: ['xuhuang_jie_duanliang'],
+        weight: { blackNonTrick: 1.15 },
     },
     {
         // 闪可转化/可触发防御技：赵云龙胆、小乔红颜
@@ -251,20 +258,22 @@ export const TENDENCY_RULES: TendencyRule[] = [
         weight: { dodge: 1.3, peach: 1.1 },
     },
     {
-        // 倾国/洛神：黑牌既是闪、也是洛神的收益来源，红牌除了闪桃之外更容易打出去
-        // （用户口径：甄姬倾向于留黑牌）
-        skills: ['zhenji_qingguo', 'zhenji_luoshen', 'zhenji_jie_luoshen'],
+        // 倾国：黑牌可当闪，黑杀还能同时当杀用；洛神是准备阶段判定，与留牌颜色无关
+        // （用户口径：甄姬通常留黑牌只方便倾国，对洛神无影响）
+        skills: ['zhenji_qingguo'],
         weight: { black: 1.3, red: 0.85, dodge: 1.1 },
     },
     {
-        // 卖血/受击收益：需要留闪桃保证自己不死，才吃得到收益
-        // （孙坚-英魂：已受伤才有效，受伤后更怕再掉一点）
+        // 卖血/受击收益：桃要留着保证自己活着吃得到收益；【闪】不因卖血抬高——
+        // 卖血将本来就愿意吃这一下（曹操奸雄、夏侯惇刚烈、孙策激昂、孙坚英魂），
+        // 把闪抬成必留等于劝他们别卖血，AI 还会为了保闪错过受击收益。
+        // （用户口径：孙策、孙坚这类卖血武将的留闪倾向不应升高）
         skills: [
             'caocao_jianxiong', 'caocao_jie_jianxiong',
             'xiahoudun_ganglie', 'xiahoudun_jing_ganglie', 'sunce_jiang', 'sunce_jie_jiang',
             'sunjian_yinghun',
         ],
-        weight: { dodge: 1.15, peach: 1.15 },
+        weight: { peach: 1.15 },
     },
     {
         // 遗计：受点伤本身就有收益，所以不像其他人那样靠【闪】躲；但必须活着继续卖，桃要留
@@ -274,12 +283,15 @@ export const TENDENCY_RULES: TendencyRule[] = [
     },
     {
         // 治疗核心：桃的边际价值高于普通武将
-        skills: ['huatuo_jijiu', 'huatuo_qingnang', 'sunshangxiang_jieyin'],
+        // （孙尚香不在内：用户口径「对孙尚香来说，留牌是桃没有特别倾向」——
+        //  桃只是结姻可选支付料之一，特定时候桃也可能是低价值牌）
+        skills: ['huatuo_jijiu', 'huatuo_qingnang'],
         weight: { peach: 1.35 },
     },
     {
-        // 装备流：装备既是收益也是后续技能的燃料
-        skills: ['sunshangxiang_xiaoji', 'lingtong_xuanfeng', 'caifuren_xianzhou'],
+        // 装备流：装备既是收益也是后续技能的燃料（枭姬：失去装备区的牌摸两张，
+        // 拿到装备即爆发，被乐也要留着装备等下一回合）
+        skills: ['sunshangxiang_xiaoji', 'sunshangxiang_jie_xiaoji', 'lingtong_xuanfeng', 'caifuren_xianzhou'],
         weight: { other: 1.2 },
     },
     {
@@ -310,9 +322,15 @@ export const TENDENCY_RULES: TendencyRule[] = [
         weight: { other: 1.15 },
     },
     {
-        // 改判/手牌流动：红黑牌都有用途，倾向留结构牌
-        skills: ['simayi_guicai', 'luxun_jie_lianying'],
+        // 连营（界陆逊）：失去最后手牌可摸牌，红黑牌都有用途，倾向留散牌
+        skills: ['luxun_jie_lianying'],
         weight: { other: 1.1 },
+    },
+    {
+        // 鬼才（司马懿）：和郭嘉类似，卖血有收益，桃比闪更该留；改判还要看乐不思蜀/兵粮寸断：
+        // ♥ 帮队友过【乐不思蜀】、♣ 帮队友过【兵粮寸断】，也能让敌人的对应判定失败，故比♠♦更值得留
+        skills: ['simayi_guicai'],
+        weight: { peach: 1.3, dodge: 0.85, heart: 1.15, club: 1.15 },
     },
     {
         // 矫诏（司马懿-竞）：任意一张牌当任意基本牌/普通锦囊用 —— 万能转化让「手里有没有杀」
@@ -511,11 +529,8 @@ export const TENDENCY_RULES: TendencyRule[] = [
         skills: ['diaochan_lijian'],
         weight: { other: 0.95 },
     },
-    {
-        // 明哲：回合外失去红牌就摸一张 —— 红牌被打出去有补偿，留在手里的意愿下降
-        skills: ['zhugejin_mingzhe'],
-        weight: { red: 0.9 },
-    },
+    // 明哲：只在自己回合外「使用/打出/弃置红色牌」时摸一张——回合内把红牌打出去不触发，
+    // 所以红牌在留牌阶段不因明哲贬值，也不需要单独压权重。
     {
         // 乱武：逼全场互相出杀，之后由他收残血 —— 手里的杀仍是跟进的输出手段
         skills: ['jiaxu_luanwu'],
@@ -1256,7 +1271,7 @@ export function handTendencyOf(g: GeneralView | undefined, ctx?: TendencyContext
     }
     const focus = ctx?.focus
     for (const rule of TENDENCY_RULES) {
-        if (!rule.skills.some((id) => hasSkillOf(g, id))) continue
+        if (!rule.skills.some((id) => generalHasSkillMaybe(g, id))) continue
         // 有 focus 分支的规则：给了上下文就按「他是不是被集火对象」选一支
         const branch = rule.focus && focus !== undefined
             ? (focus > 0 ? rule.focus.focused : rule.focus.sheltered)
@@ -1298,6 +1313,13 @@ export function cardColorWeight(card: Card, tendency: HandTendency): number {
     const kind = cardTendencyKind(card)
     if (kind === 'dodge' || kind === 'peach') return 1
     return isBlackCard(card) ? tendency.black : tendency.red
+}
+
+/** 黑色非锦囊偏好：断粮只把黑基本牌/黑装备当燃料，黑锦囊不能兵住对手 */
+export function cardBlackNonTrickWeight(card: Card, tendency: HandTendency): number {
+    if (tendency.blackNonTrick === 1) return 1
+    const category = card.originalCategory ?? card.category
+    return isBlackCard(card) && category !== CardCategory.TRICK ? tendency.blackNonTrick : 1
 }
 
 /** 转化牌按原始牌名比较（国色把方块当乐不思蜀，花色仍是方块） */
@@ -1365,6 +1387,7 @@ export function cardTendencyWeight(
 ): number {
     return tendency[cardTendencyKind(card)]
         * cardColorWeight(card, tendency)
+        * cardBlackNonTrickWeight(card, tendency)
         * cardSuitWeight(card, tendency)
         * cardConcentrationWeight(card, tendency, siblings)
         * cardNameLenWeight(card, tendency)
@@ -1408,7 +1431,7 @@ export interface DodgeAliasRule {
     /**
      * 愿意把替代牌当【闪】打掉的比例（0..1）。
      *
-     * 规则上「能闪」不等于「会闪」：甄姬的黑锦囊同时是洛神与输出资源，
+     * 规则上「能闪」不等于「会闪」：甄姬的黑锦囊同时是倾国与输出资源，
      * 手里牌多时常常宁可吃这一下；赵云把【杀】当【闪】也会削掉自己的进攻手段。
      * 取 0.6~0.7 让她的闪避估计从「几乎必闪」回落到「明显高于常人」。
      */
@@ -1423,6 +1446,6 @@ export const DODGE_ALIAS_RULES: DodgeAliasRule[] = [
 
 export function dodgeAliasOf(g: GeneralView | undefined): DodgeAliasRule | null {
     if (!g) return null
-    return DODGE_ALIAS_RULES.find((rule) => rule.skills.some((id) => hasSkillOf(g, id))) ?? null
+    return DODGE_ALIAS_RULES.find((rule) => rule.skills.some((id) => generalHasSkillMaybe(g, id))) ?? null
 }
 

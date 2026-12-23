@@ -26,7 +26,7 @@ import { DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import { continueJudgePhase, continueTurnFromJudge, continueFromPrepPhase, findJudgeIntervenor, judgeInterveneSkillName, finishTurn, beginActionPhase, finishDrawPhaseAfterXunxun, proceedAfterShuomeng, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, startJudgePhase, continueEndPhase, finishDiscardPhaseTail, resumeShuomengPhase } from '../turn-manager'
 import { KINGDOM_NAMES, applyFieldMove, discardCardsOf, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, kingdomOf, maybeTianfengSijian, registerDiscardBatchHook, renjieMarksOf, sameClan, spendRenjie, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, wineUsableThisTurn } from './base'
-import { dropLuoyingAskFor, gainedHandBaseline, ownershipBaseline, pushHuiyunOptions, tuxiPickCap, tuxiShownCard } from './respond-helpers'
+import { dropLuoyingAskFor, gainedHandBaseline, ownershipBaseline, pushHuiyunOptions, tuxiPickCap, tuxiShownCard, validateTuxiRequestedCard } from './respond-helpers'
 import { askChooseTarget, askLuoying, chainGeneral, checkKuanshiPrevent, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybeHuaiyuanDeathTransfer, maybePingjian, maybeShanduanDamage, maybeWeishuDiscard, maybeZongxuan, registerDamageHook, registerDamageInterceptHook, removeCardFromHandOrEquip, triggerChenqing, triggerJiangJieDiscard, triggerJuejing, triggerLingjuFenxin, triggerNishou, triggerXianfuDamage, triggerYimou, triggerZhendanDraw } from './damage'
 import { triggerDamagePassiveSkills } from './damage'
 import { initDamageJudge, initDiaochanSpSizhi } from './damage'
@@ -106,10 +106,10 @@ import { createOptionHandlers } from './options'
 import { triggerBifaTurnStart } from './responses/card-advantage'
 import './responses/control'
 import { markCardStateBaseline } from './responses/shared'
-import { guardSkill, LIESHI_OPTIONS, askPickCard, expTakeAreaCard } from './skill-primitives'
+import { guardSkill, LIESHI_OPTIONS, askPickCard, takeCardFromArea } from './skill-primitives'
 import { continueYingtuGive } from './chengui-skills'
-export { applyXiubeiGain, isRedCardSuit, expirePingjian, resumeXuanqiuExtra, expShefuNegateAvailable, dropSlashDodgePrompts, applyLingshuResponse, applyDongxuDodge, zuojunCleanupUse, scheduleZuojunCleanup, zuojunTryUse, zuojunTargetsFor, zuojunPickEnemy, zuojunUseNextStep } from './stage-impls'
-import { applyXiubeiGain, isRedCardSuit, expirePingjian, resumeXuanqiuExtra, expShefuNegateAvailable, dropSlashDodgePrompts, applyLingshuResponse, applyDongxuDodge, zuojunCleanupUse, scheduleZuojunCleanup, zuojunTryUse, zuojunTargetsFor, zuojunPickEnemy, zuojunUseNextStep } from './stage-impls'
+export { applyXiubeiGain, isRedCardSuit, expirePingjian, resumeXuanqiuExtra, shefuNegateApplies, dropSlashDodgePrompts, applyLingshuResponse, applyDongxuDodge, zuojunCleanupUse, scheduleZuojunCleanup, zuojunTryUse, zuojunTargetsFor, zuojunPickEnemy, zuojunUseNextStep } from './stage-impls'
+import { applyXiubeiGain, isRedCardSuit, expirePingjian, resumeXuanqiuExtra, shefuNegateApplies, dropSlashDodgePrompts, applyLingshuResponse, applyDongxuDodge, zuojunCleanupUse, scheduleZuojunCleanup, zuojunTryUse, zuojunTargetsFor, zuojunPickEnemy, zuojunUseNextStep } from './stage-impls'
 import { initShefu, shefuNegateOnUse, ShefuResume } from './shefu'
 import { initChengongSpSkills } from './chengong-sp-skills'
 import { initLvboshe } from './lvboshe-skills'
@@ -315,7 +315,7 @@ const SKILL_PACKAGE_DEPS: SkillPackageDeps = {
     continueFromPrepPhase,
     loseHp,
     duduanContinue,
-// 长醉②：装备牌当【酒】——与酒池同一入口，次数与「本回合已饮过酒」都由 handleBasicCard 卡
+// 长醉②：装备牌当【酒】——与酒池同一入口，次数与「本阶段已饮过酒」都由 handleBasicCard 卡
         useCardAsWine: (state, general, card) => {
         const idx = general.hand.indexOf(card)
         if (idx < 0) return { error: '手牌中没有此牌' }

@@ -251,6 +251,8 @@ import './lord-more-skills'
 // 吉平 / 数张梁 / 王荣
 import './jiping-skills'
 import './shu-zhangliang-skills'
+import './zhangliang-skills'
+import './sunluban-jie-skills'
 import './wangrong-skills'
 // 王凌 / 辛宪英
 import './wangling-xinxianying-skills'

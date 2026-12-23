@@ -9,14 +9,14 @@ import {
     SkillLimitRule,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { createDeck165, shuffleDeck } from '../../engine/cards'
+import { createDeck, shuffleDeck } from '../../engine/cards'
 import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { drawCards } from '../../engine/deck'
 import { addLog, createGeneralInstance, hasSkillOnGeneral } from '../../engine/game-state'
 import { applyLordSkillModeRule } from '../../engine/lord-skill-rules'
-import { triggerKingdomChoose, triggerShuzhiChoose, triggerXianfuChooseAll, triggerHongyanChoose } from '../../engine/game-actions/setup'
-import { initCangzhuoRecords } from '../../engine/game-actions/wangyun-zu-skills'
-import { initXujingShangyu } from '../../engine/game-actions/xujing-sp-skills'
+import { refillYingmenVisitors, triggerKingdomChoose, triggerShuzhiChoose, triggerXianfuChooseAll, triggerHongyanChoose } from '../../engine/game-actions/setup'
+import { initCangzhuoRecordsState } from '../../engine/game-actions/wangyun-zu-skills'
+import { initXujingShangyuState } from '../../engine/game-actions/xujing-sp-skills'
 import { getGeneralById, type GeneralPoolVersion } from '../../engine/generals'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID, HUMAN2_PLAYER_ID, isHotseatState } from '../../engine/local-match'
 import { newRandomSeed, setRandomSeed } from '../../engine/rng'
@@ -216,7 +216,7 @@ export function setupLandlordPlay(state: GameState): void {
     landlord.hp += 1
     landlord.acquiredSkills.push('doudizhu_feiyang', 'doudizhu_bahu', 'doudizhu_qiangyi')
 
-    const deck = createDeck165('tongshuai161', state.weaponEnhance === true)
+    const deck = createDeck('tongshuai161', state.weaponEnhance === true)
     state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }
     state.deck = shuffleDeck(deck)
 
@@ -262,9 +262,11 @@ export function setupLandlordPlay(state: GameState): void {
     // 势力技武将（闪张辽 / 闪张郃 / SP许攸）：开局选定势力
     triggerKingdomChoose(state)
     // 藏拙（界卧龙诸葛）：游戏开始时记录牌名
-    initCangzhuoRecords(state)
+    initCangzhuoRecordsState(state)
+    // 盈门（界许劭）：游戏开始时将四张武将牌置于武将牌上，称为“访客”
+    for (const general of state.generals) refillYingmenVisitors(state, general)
     // 赏誉（SP许靖）：游戏开始时获得并标记一张【杀】，然后交给一名角色
-    initXujingShangyu(state)
+    initXujingShangyuState(state)
     // 红颜（界小乔）：游戏开始时选择获得其他男性角色的一个含颜色或花色的技能
     triggerHongyanChoose(state)
     if (state.pendingResponseQueue.length === 0) runTurnStart(state)

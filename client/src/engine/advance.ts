@@ -214,36 +214,3 @@ export interface AdvanceLoopResult {
     over: boolean
     steps: number
 }
-
-/**
- * 连续推进到「出现可见事件 / 需要人类 / 分出胜负」为止。
- * 与 `local-dispatch.runSteps` 的内循环同口径，只是不含节奏、store 与模式钩子；
- * Worker 侧跑的就是它。
- */
-export function advanceUntilVisible(
-    state: GameState,
-    ctx: AdvanceContext,
-    options: AdvanceLoopOptions,
-): AdvanceLoopResult {
-    const maxSteps = options.maxSteps ?? 500
-    let advanced = false
-    let steps = 0
-    for (; steps < maxSteps; steps++) {
-        if (checkGameOver(state).over) {
-            return { advanced, visible: state.log.length > options.logFrom, fx: (state.fxSeq ?? 0) > options.fxFrom, over: true, steps }
-        }
-        const moved = advanceOnce(state, ctx)
-        if (!moved) break
-        advanced = true
-        if (state.log.length > options.logFrom) {
-            return { advanced, visible: true, fx: (state.fxSeq ?? 0) > options.fxFrom, over: false, steps: steps + 1 }
-        }
-    }
-    return {
-        advanced,
-        visible: state.log.length > options.logFrom,
-        fx: (state.fxSeq ?? 0) > options.fxFrom,
-        over: checkGameOver(state).over,
-        steps,
-    }
-}

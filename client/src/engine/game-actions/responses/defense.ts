@@ -10,7 +10,7 @@ import { Card } from 'sgsoffline-shared'
 import { xianzhuReuseTargets } from '../response-impls'
 import { handleUseCard } from '../skill-resolve'
 import { handleUseCardImpl } from '../card-use'
-import { askPickCard, expDrawTo } from '../responses/shared'
+import { askPickCard, drawCardsForGeneral } from '../responses/shared'
 import { IntentUseCard } from 'sgsoffline-shared'
 export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
     'SKILL_PICK_CARD|chengyu_benyu_discard': (state, general, pending, data) => {
@@ -67,7 +67,7 @@ export const DEFENSE_RESPONSES: Record<string, ResponseHandler> = {
         const x = (ctx.chengyu_benyu_attackerHandCount as number) ?? 0
         const need = Math.min(5, Math.max(0, x - general.hand.length))
         if (need > 0) {
-            const n = expDrawTo(state, general, need)
+            const n = drawCardsForGeneral(state, general, need)
             addLog(state, `【${getGeneralName(general)}】发动【贲育】，摸${n}张牌`)
         }
         return

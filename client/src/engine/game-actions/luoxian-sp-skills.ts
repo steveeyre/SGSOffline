@@ -15,7 +15,7 @@
 import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { askChooseTarget, dealDamage, drawForGeneral } from './damage'
 import { hasSkill, indexOfGeneral } from './base'
@@ -97,8 +97,8 @@ export function maybeGuoyiEnd(state: GameState, general: GeneralInstance): void 
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GUOYI, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const n = Math.min(3, Math.max(0, Number((ctx as Record<string, unknown>).luoxian_sp_guoyi_kinds ?? 0)))
+    const ctx = skillPendingCtx(pending, GUOYI)
+    const n = Math.min(3, Math.max(0, ctx.luoxian_sp_guoyi_kinds ?? 0))
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'guoyi_yes') return
     runGuoyiStep(state, general, 1, n)
@@ -160,8 +160,8 @@ export function continueGuoyiAfterBusuan(
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${GUOYI}_damage`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as Record<string, unknown>).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, GUOYI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()

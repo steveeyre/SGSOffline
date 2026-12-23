@@ -257,6 +257,84 @@
     justify-content: center;
 }
 
+/* ── 结算页按钮：去掉斑驳贴图与颗粒噪点 ──────────────────────────
+   通用 .btn 的印泥斑驳 / 纸纤维贴图 + SVG 颗粒在浅纸色背景上会显出一块块
+   深浅不一的印子，像没擦干净；改纯白又太跳。这里用与统计卡同色的干净
+   墨漆渐层（次级）与朱砂渐层（主按钮）：只有柔和的上下受光与细金线，
+   不加任何纹理叠加，深色不脏、有分量又不刺眼。 */
+.gameover-page .btn::after {
+    display: none;
+}
+
+.gameover-page .btn {
+    padding: 9px 22px;
+    border-color: var(--line-900);
+    background: linear-gradient(180deg, rgba(74, 59, 39, 0.98) 0%, rgba(43, 34, 22, 0.98) 50%, rgba(24, 18, 11, 1) 100%);
+    color: var(--paper-100);
+    text-shadow: 0 1px 1px rgba(8, 5, 2, 0.55);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 236, 200, 0.26),
+        inset 0 0 0 1px rgba(201, 162, 83, 0.34),
+        0 1px 3px rgba(20, 14, 8, 0.32),
+        0 2px 8px rgba(20, 14, 8, 0.16);
+}
+
+.gameover-page .btn:hover:not(:disabled) {
+    border-color: var(--gold-500);
+    background: linear-gradient(180deg, rgba(92, 74, 49, 1) 0%, rgba(54, 43, 28, 1) 50%, rgba(30, 23, 15, 1) 100%);
+    color: var(--paper-pure);
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 240, 210, 0.34),
+        inset 0 0 0 1px rgba(232, 192, 90, 0.46),
+        0 3px 10px rgba(20, 14, 8, 0.32),
+        0 0 12px rgba(232, 192, 90, 0.14);
+}
+
+.gameover-page .btn-primary {
+    border-color: var(--vermilion-700);
+    background: linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 46%, var(--vermilion-600) 100%);
+    color: var(--paper-50);
+    text-shadow: 0 1px 1px rgba(74, 18, 10, 0.45);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 206, 0.45),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.5),
+        0 2px 6px rgba(80, 22, 14, 0.32);
+}
+
+.gameover-page .btn-primary:hover:not(:disabled) {
+    border-color: var(--gold-500);
+    background: linear-gradient(180deg, var(--vermilion-400) 0%, var(--vermilion-500) 52%, var(--vermilion-600) 100%);
+    color: var(--paper-pure);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 236, 216, 0.55),
+        inset 0 0 0 1px rgba(240, 215, 156, 0.68),
+        0 4px 12px rgba(140, 40, 26, 0.32);
+}
+
+.gameover-page .btn-secondary {
+    border-color: var(--line-900);
+    background: linear-gradient(180deg, rgba(74, 59, 39, 0.98) 0%, rgba(43, 34, 22, 0.98) 50%, rgba(24, 18, 11, 1) 100%);
+    color: var(--paper-100);
+    text-shadow: 0 1px 1px rgba(8, 5, 2, 0.55);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 236, 200, 0.26),
+        inset 0 0 0 1px rgba(201, 162, 83, 0.34),
+        0 1px 3px rgba(20, 14, 8, 0.32),
+        0 2px 8px rgba(20, 14, 8, 0.16);
+}
+
+.gameover-page .btn-secondary:hover:not(:disabled) {
+    border-color: var(--gold-500);
+    background: linear-gradient(180deg, rgba(92, 74, 49, 1) 0%, rgba(54, 43, 28, 1) 50%, rgba(30, 23, 15, 1) 100%);
+    color: var(--paper-pure);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 240, 210, 0.34),
+        inset 0 0 0 1px rgba(232, 192, 90, 0.46),
+        0 3px 10px rgba(20, 14, 8, 0.32),
+        0 0 12px rgba(232, 192, 90, 0.14);
+}
+
 /* 窗口矮（笔记本分屏、浏览器缩放到 150%~200%）时收紧一档：
    标题原本把首屏占满，本局统计被推到两屏之外，缩放越大越难看清 */
 @media (max-height: 560px) {

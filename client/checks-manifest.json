@@ -152,6 +152,10 @@
         "note": "设伏（程昱版 / ☆设伏）"
     },
     {
+        "entry": "checks/engine/_checks-zhenlie-aocai.ts",
+        "note": "贞烈响应铁索连环 / 傲才面板 / 觉醒日志标记"
+    },
+    {
         "entry": "checks/engine/_checks-qingjun.ts",
         "note": "请君（吕伯奢）"
     },
@@ -340,6 +344,10 @@
     {
         "entry": "checks/engine/_review-check.ts",
         "note": "复盘"
+    },
+    {
+        "entry": "checks/engine/_bug-report-check.ts",
+        "note": "报 bug 现场包：抓快照 → 打包 → 恢复步前局面 → 重放该步日志一致"
     },
     {
         "entry": "checks/engine/_position-check.ts",
@@ -1090,6 +1098,10 @@
         "note": "运行时 invariant 监控自检：牌区重复/体力越界/询问越界/锁定技缺 mandatory/子询问不误报/开关与错误信息。"
     },
     {
+        "entry": "checks/engine/_rule-reconcile-check.ts",
+        "note": "规则对账器自检：限次条款的文本判据（每回合/每轮/每阶段/限定技该认的认、按牌名/目标/多段/动态上限该跳的跳）与日志计数的作用域隔离。"
+    },
+    {
         "entry": "checks/engine/_checks-invariant-replay.ts",
         "note": "由 scripts/invariant-to-check.mjs 从 failing.jsonl 生成的最小 invariant 回放（5 条：擅专/遁迹/灭计牌区重复、蹈节/夺锐缺 mandatory）。"
     },
@@ -1112,5 +1124,9 @@
     {
         "entry": "checks/engine/_checks-brawl-1221.ts",
         "note": "乱斗池断言：吉平（酖毒/指誓）、数张梁（集军）、王荣（吉占/丰姿/赋颂）、王凌（秘备）、辛宪英（才鉴/诫节）、数曹冲（称象）、闪孙坚（绝烈）。"
+    },
+    {
+        "entry": "checks/engine/_checks-sunluban-jie.ts",
+        "note": "乱斗池断言：界孙鲁班（谮毁/骄矜）。"
     }
 ]

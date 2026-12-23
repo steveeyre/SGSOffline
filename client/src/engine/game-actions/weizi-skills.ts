@@ -21,6 +21,7 @@ import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { currentRound, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp } from './base'
 import { dealDamage, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -44,22 +45,23 @@ export function maybeWeiziYuanzi(state: GameState, active: GeneralInstance): voi
             skillId: 'weizi_yuanzi',
             skillName: '援资',
             description: `将全部${owner.hand.length}张手牌交给【${getGeneralName(active)}】？其本回合造成伤害后，若你手牌数不大于其，你可以摸两张牌`,
-            yuanziTargetIndex: targetIdx,
+            weizi_yuanzi_targetIndex: targetIdx,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【援资】`)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'weizi_yuanzi', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'weizi_yuanzi')
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const target = state.generals[ctx.yuanziTargetIndex as number]
+    const targetIdx = ctx.weizi_yuanzi_targetIndex ?? -1
+    const target = state.generals[targetIdx]
     if (!target?.alive) return
     const given = general.hand.splice(0, general.hand.length)
     if (given.length === 0) return
     target.hand.push(...given)
-    general.weiziYuanziTarget = ctx.yuanziTargetIndex as number
+    general.weiziYuanziTarget = targetIdx
     general.weiziYuanziTurn = state.turnSerial
     general.weiziYuanziRound = currentRound(state)
     general.weiziYuanziDone = false
@@ -111,7 +113,7 @@ export function maybeWeiziLieJie(
 ): void {
     if (!target.alive || !hasSkill(target, 'weizi_liejie')) return
     if (target.hand.length === 0 && !Object.values(target.equip).some((c) => !!c)) return
-    if (state.pendingResponseQueue.some(p => (p.context as Record<string, any>).skillId === 'weizi_liejie')) return
+    if (state.pendingResponseQueue.some(p => pendingCtx(p).skillId === 'weizi_liejie')) return
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),
@@ -119,14 +121,14 @@ export function maybeWeiziLieJie(
             skillId: 'weizi_liejie',
             skillName: '烈节',
             description: '弃置至多三张牌并摸等量牌，然后弃置伤害来源至多X张牌（X为以此法弃置的红色牌数）？',
-            liejieAttackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
+            weizi_liejie_attackerIndex: attacker ? state.generals.indexOf(attacker) : -1,
         },
     })
     addLog(state, `【${getGeneralName(target)}】可发动【烈节】`)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'weizi_liejie', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'weizi_liejie')
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const pool = [
@@ -144,13 +146,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'weizi_liejie', ((sta
                 allowEquip: true,
                 minCount: 1,
                 mandatory: true,
-                liejieAttackerIndex: ctx.liejieAttackerIndex,
+                weizi_liejie_attackerIndex: ctx.weizi_liejie_attackerIndex,
             },
         })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'weizi_liejie_pick', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'weizi_liejie')
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '至少选择一张牌' }
     if (ids.length > 3) return { error: '至多选择三张牌' }
@@ -165,7 +167,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'weizi_liejie_pick', ((state
     const drawn = drawForGeneral(state, general, picked.length)
     general.hand.push(...drawn)
     addLog(state, `【${getGeneralName(general)}】【烈节】弃置${picked.length}张牌（其中红色${red}张）并摸${drawn.length}张牌`)
-    const attacker = state.generals[Number(ctx.liejieAttackerIndex)]
+    const attacker = state.generals[ctx.weizi_liejie_attackerIndex ?? -1]
     if (red <= 0 || !attacker?.alive) return
     const pool = [
         ...attacker.hand.map(c => c.id),
@@ -181,19 +183,19 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'weizi_liejie_pick', ((state
             extra: {
                 allowEquip: true,
                 minCount: 1,
-                liejieAttackerIndex: ctx.liejieAttackerIndex,
-                liejieRed: red,
+                weizi_liejie_attackerIndex: ctx.weizi_liejie_attackerIndex,
+                weizi_liejie_red: red,
             },
         })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'weizi_liejie_attacker', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'weizi_liejie')
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const attacker = state.generals[Number(ctx.liejieAttackerIndex)]
+    const attacker = state.generals[ctx.weizi_liejie_attackerIndex ?? -1]
     if (!attacker?.alive) return
-    const red = Number(ctx.liejieRed ?? 0)
+    const red = ctx.weizi_liejie_red ?? 0
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '至少选择一张牌' }
     if (ids.length > red) return { error: `至多选择${red}张牌` }
@@ -268,13 +270,12 @@ export function resolveHuoshouDamage(
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'menghuo_jie_huoshou_pick', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const srcIdx = Number(ctx.menghuo_jie_huoshou_sourceIndex ?? -1)
-    const tgtIdx = Number(ctx.menghuo_jie_huoshou_targetIndex ?? -1)
+    const ctx = skillPendingCtx(pending, 'menghuo_jie_huoshou')
+    const srcIdx = ctx.menghuo_jie_huoshou_sourceIndex ?? -1
+    const tgtIdx = ctx.menghuo_jie_huoshou_targetIndex ?? -1
     const source = srcIdx >= 0 ? state.generals[srcIdx] ?? null : null
     const target = state.generals[tgtIdx]
-    const sourceCardId = typeof ctx.menghuo_jie_huoshou_cardId === 'string' && ctx.menghuo_jie_huoshou_cardId
-        ? ctx.menghuo_jie_huoshou_cardId : undefined
+    const sourceCardId = ctx.menghuo_jie_huoshou_cardId || undefined
     if (!target?.alive) {
         state.pendingResponseQueue.shift()
         return
@@ -314,7 +315,7 @@ export function maybeMenghuoJieZaiqi(state: GameState, active: GeneralInstance):
             skillId: 'menghuo_jie_zaiqi',
             skillName: '再起',
             description: `本回合置入弃牌堆的红色牌${x}张：令至多${x}名角色各选择「摸一张牌」或「令你回复1点体力」？`,
-            zaiqiCount: x,
+            menghuo_jie_zaiqi_count: x,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【再起】（X=${x}）`)
@@ -322,10 +323,10 @@ export function maybeMenghuoJieZaiqi(state: GameState, active: GeneralInstance):
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'menghuo_jie_zaiqi', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'menghuo_jie_zaiqi')
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const count = Math.max(0, (ctx.zaiqiCount as number) ?? 0)
+    const count = Math.max(0, ctx.menghuo_jie_zaiqi_count ?? 0)
     if (count === 0) return
     // 引擎代选：友方优先、手牌少优先；界孟获已受伤时友方选「回复」否则选「摸一张」
     const picks = state.generals

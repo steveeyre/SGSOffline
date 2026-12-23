@@ -32,7 +32,7 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName, isSlashName } from '../card-utils'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { askChooseTarget, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -94,8 +94,8 @@ export function maybeYuxiZhibi(state: GameState, general: GeneralInstance): void
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'yuxi_zhibi_target', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, 'yuxi_zhibi')
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
     state.pendingResponseQueue.shift()
@@ -213,7 +213,7 @@ export function maybeZhaoguMirrorEnd(state: GameState, general: GeneralInstance)
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
-            skillId: ZHAOGU_ID,
+            skillId: 'zhaogu_mirror',
             skillName: '照骨镜',
             description: '出牌阶段结束时：展示一张基本牌或普通锦囊牌，然后视为使用之？',
             options: [
@@ -275,7 +275,7 @@ function resolveZhaoguUse(state: GameState, general: GeneralInstance, card: Card
                 return
             }
             askChooseTarget(state, general, `${ZHAOGU_ID}_slash_target`, '照骨镜',
-                '选择【杀】的目标', cands, { zhaogu_nature: card.nature ?? 'normal' })
+                '选择【杀】的目标', cands, { zhaogu_mirror_nature: card.nature ?? 'normal' })
             return
         }
         if (card.name === BasicCardName.PEACH) {
@@ -298,7 +298,7 @@ function resolveZhaoguUse(state: GameState, general: GeneralInstance, card: Card
     if (singleTarget) {
         askChooseTarget(state, general, `${ZHAOGU_ID}_trick_target`, '照骨镜',
             `选择【${cardFullName(card)}】的目标`, cands,
-            { zhaogu_trick: trick, zhaogu_suit: card.suit, zhaogu_value: card.value })
+            { zhaogu_mirror_trick: trick, zhaogu_mirror_suit: card.suit, zhaogu_mirror_value: card.value })
         return
     }
     let targets: number[] = []
@@ -314,26 +314,26 @@ function resolveZhaoguUse(state: GameState, general: GeneralInstance, card: Card
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHAOGU_ID}_slash_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZHAOGU_ID)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一个合法目标' }
     state.pendingResponseQueue.shift()
-    const nature = String(ctx.zhaogu_nature ?? 'normal') as 'normal' | 'fire' | 'thunder'
+    const nature = ctx.zhaogu_mirror_nature ?? 'normal'
     const res = useVirtualSlash(state, general, idx, { label: '【照骨镜】', nature })
     if (res && 'error' in res) addLog(state, `【${getGeneralName(general)}】【照骨镜】的【杀】无法使用：${res.error}`)
     resumeDiscard(state, general)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHAOGU_ID}_trick_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZHAOGU_ID)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一个合法目标' }
     state.pendingResponseQueue.shift()
-    const trick = String(ctx.zhaogu_trick ?? '') as TrickCardName
-    const suit = ctx.zhaogu_suit as Card['suit']
-    const value = Number(ctx.zhaogu_value ?? 1)
+    const trick = ctx.zhaogu_mirror_trick ?? ('' as TrickCardName)
+    const suit = ctx.zhaogu_mirror_suit as Card['suit']
+    const value = ctx.zhaogu_mirror_value ?? 1
     executeVirtualTrick(state, general, trick, suit, value, [idx], true)
     resumeDiscard(state, general)
 }) as ResponseHandler)

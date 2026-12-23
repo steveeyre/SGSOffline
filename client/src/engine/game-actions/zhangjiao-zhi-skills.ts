@@ -8,7 +8,7 @@
 import { cardDisplayName, cardFullName } from '../card-utils'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillOption, registerSkillResponse } from '../skill-registry'
 import { indexOfGeneral } from './base'
 import { zhongxinAvailableOf } from './card-play'
@@ -42,8 +42,8 @@ export function pushZhongxinDelete(state: GameState, owner: GeneralInstance): vo
 
 registerSkillOption('zhangjiao_zhi_zhongxin', (state, recipient, pending, action) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[(ctx.zhangjiao_zhi_zhongxin_ownerIndex as number) ?? -1]
+    const ctx = skillPendingCtx(pending, 'zhangjiao_zhi_zhongxin')
+    const owner = state.generals[ctx.zhangjiao_zhi_zhongxin_ownerIndex ?? -1]
     const usedName = String(ctx.zhangjiao_zhi_zhongxin_cardName ?? '')
     const opt = Number(action)
     if (!owner?.alive || !recipient.alive || ![1, 2, 3, 4].includes(opt)) return
@@ -103,8 +103,8 @@ registerSkillOption('zhangjiao_zhi_zhongxin', (state, recipient, pending, action
 
 registerSkillOption('zhangjiao_zhi_zhongxin_name', (state, recipient, pending, action) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[(ctx.zhangjiao_zhi_zhongxin_ownerIndex as number) ?? -1]
+    const ctx = skillPendingCtx(pending, 'zhangjiao_zhi_zhongxin')
+    const owner = state.generals[ctx.zhangjiao_zhi_zhongxin_ownerIndex ?? -1]
     if (!owner?.alive || !recipient.alive) return
     owner.zhongxinNames = [...new Set([...(owner.zhongxinNames ?? []), String(action)])]
     addLog(state, `【${getGeneralName(recipient)}】【众信】强攻：记录基本牌名【${cardDisplayName({ name: action })}】`)
@@ -139,10 +139,10 @@ registerSkillOption('zhangjiao_zhi_zhongxin_name', (state, recipient, pending, a
 })
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhangjiao_zhi_zhongxin_pick', (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'zhangjiao_zhi_zhongxin')
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     const picked = ids.length > 0 ? general.hand.find(c => c.id === ids[0]) : undefined
-    const owner = state.generals[(ctx.zhangjiao_zhi_zhongxin_ownerIndex as number) ?? -1]
+    const owner = state.generals[ctx.zhangjiao_zhi_zhongxin_ownerIndex ?? -1]
     if (!picked) return { error: '请选择一张手牌' }
     if (!owner?.alive) {
         state.pendingResponseQueue.shift()

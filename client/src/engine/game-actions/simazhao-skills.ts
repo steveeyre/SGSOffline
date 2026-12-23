@@ -8,6 +8,7 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { dealDamage, loseHp } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -69,7 +70,7 @@ function startQiantun(state: GameState, owner: GeneralInstance, target: GeneralI
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, SIMAZHAO_QIANTUN, ((state, general, pending, data) => {
     const idx = data.targetIndex as number | undefined
-    const cands = ((pending.context as any)?.candidateIndices as number[]) ?? []
+    const cands = skillPendingCtx(pending, SIMAZHAO_QIANTUN).candidateIndices ?? []
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名有手牌的其他角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标已死亡' }
@@ -254,7 +255,7 @@ registerSkillHandler(SIMAZHAO_WEISI, (state, general, data) => {
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, SIMAZHAO_WEISI, ((state, general, pending, data) => {
     const idx = data.targetIndex as number | undefined
-    const cands = ((pending.context as any)?.candidateIndices as number[]) ?? []
+    const cands = skillPendingCtx(pending, SIMAZHAO_WEISI).candidateIndices ?? []
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名其他角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标已死亡' }

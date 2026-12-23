@@ -73,4 +73,8 @@ const logFiles = readdirSync(logDir).filter((n) => n.endsWith('.md'))
 const badLog = logFiles.filter((n) => !/^\d{4}-\d{2}(-\d{2})?-\S+\.md$/.test(n))
 check('log 文件名以日期开头（YYYY-MM-DD-<主题>.md）', badLog.length === 0, badLog)
 
+// ── 6. README 索引覆盖全部 log 文档 ──────────────────────────────
+const unindexedLog = logFiles.filter((n) => !readmeText.includes(`log/${n}`))
+check('README 索引覆盖全部 log 文档', unindexedLog.length === 0, unindexedLog)
+
 finishChecks('文档链接')

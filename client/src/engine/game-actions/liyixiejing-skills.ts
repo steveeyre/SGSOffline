@@ -99,8 +99,3 @@ export function useDouzhenCard(
 export function startDouzhenDuel(state: GameState, general: GeneralInstance, targetIdx: number): { error: string } | void {
     return engineDeps().useVirtualDuel(state, general, targetIdx, '斗阵')
 }
-
-/** 界面用：当前形态 */
-export function douzhenForm(general: GeneralInstance): string {
-    return general.douzhenYang === false ? '阴' : '阳'
-}

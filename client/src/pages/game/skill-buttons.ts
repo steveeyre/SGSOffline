@@ -56,11 +56,11 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     wuban_zu: ['wuban_zu_zhanding'],
     zhuji: ['zhuji_jiezhu', 'zhuji_huanshi'],
     jiangwei: ['jiangwei_tiaoxin'],
-    jiangwei_jie: ['jiangwei_tiaoxin'],
+    jiangwei_jie: ['jiangwei_jie_tiaoxin'],
     diaochan: ['diaochan_lijian'],
     zhouyu: ['zhouyu_fanjian'],
     liubei: ['liubei_rende'],
-    liubei_jie: ['liubei_rende'],
+    liubei_jie: ['liubei_jie_rende'],
     guanyu: ['guanyu_wusheng', 'guanyu_zhongyi'],
     jiaxu: ['jiaxu_luanwu'],
     jiaxu_sp: ['jiaxu_luanwu'],
@@ -135,10 +135,12 @@ export const ACTIVE_SKILL_IDS: Record<string, string[]> = {
     kuailiangkuaiyue: ['kuailiang_shenshi'],
     gaoshun_jie: ['gaoshun_xianzhen'],
     zhoufang: ['zhoufang_duanfa'],
-    huanggai_jie: ['huanggai_kurou'],
-    chengong_jie: ['chengong_mingce'],
-    huatuo_jie: ['huatuo_qingnang'],
-    jiaxu_jie: ['jiaxu_luanwu'],
+    // 界黄盖：苦肉是独立技能（先弃一张牌再失去体力），必须用界版 id 进「激活选牌」通道；
+    // 填基础 huanggai_kurou 会被当成「点了直接结算」，既不能选牌也选不了装备区，还会与界版技能重复显示两个「苦肉」
+    huanggai_jie: ['huanggai_jie_kurou'],
+    chengong_jie: ['chengong_jie_mingce'],
+    huatuo_jie: ['huatuo_jie_qingnang'],
+    jiaxu_jie: ['jiaxu_jie_luanwu'],
     diaochan_jie: ['diaochan_lijian', 'diaochan_jie_lihun'],
     liufeng_jie: ['liufeng_qinling'],
     xuhuang_jie: ['xuhuang_jie_duanliang'],
@@ -287,7 +289,7 @@ export const EXTRA_SKILL_ACTIONS: Record<string, SkillDef[]> = {
         { id: 'diaochan_jie_lihun', name: '离魂', desc: '限一次：弃1张牌并翻面，获得一名男性角色的所有手牌；该阶段结束时交还其体力值张牌（需巧计获得）', requireAcquired: true },
     ],
     daqiao_jie: [
-        { id: 'daqiao_jie_guose_discard', name: '国色·拆乐', desc: '限一次：弃一张♦牌，并弃置场上的一张【乐不思蜀】，然后摸一张（需选择目标）', usedWith: ['daqiao_jie_guose'] },
+        { id: 'daqiao_jie_guose_discard', name: '国色·拆乐', desc: '每项限一次：弃一张♦牌，并弃置场上的一张【乐不思蜀】，然后摸一张（需选择目标）' },
     ],
     simayi_jing: [
         { id: 'simayi_jing_jiaozhao_mod1', name: '矫诏·修改一', desc: '每轮限一次：将一张牌当任意基本牌或普通锦囊牌使用', jzLevel: 1, roundField: 'jiaozhaoMod1Round' },
@@ -314,6 +316,17 @@ export const BUTTON_REQUIRES_ACQUIRED: Record<string, string[]> = {
     caomao_sp: ['caomao_sp_juejin'],
 }
 
+/**
+ * 引擎按基础 id 记「本回合已发动」时的别名表（按钮 id 是变体形态，记录却落在基础 id 上）。
+ * 不登记的话，界黄盖用完一次【苦肉】按钮仍亮着，再点只会被引擎回「本回合已使用过此技能」。
+ */
+const ACTIVE_SKILL_USED_WITH: Record<string, string[]> = {
+    huanggai_jie_kurou: ['huanggai_kurou'],
+    jiangwei_jie_tiaoxin: ['jiangwei_tiaoxin'],
+    chengong_jie_mingce: ['chengong_mingce'],
+    jiaxu_jie_luanwu: ['jiaxu_luanwu'],
+}
+
 /** 各武将在出牌阶段可主动发动的技能 */
 export function ACTIVE_SKILLS_FOR(generalId: string): SkillDef[] {
     const ids = ACTIVE_SKILL_IDS[generalId] ?? []
@@ -324,6 +337,7 @@ export function ACTIVE_SKILLS_FOR(generalId: string): SkillDef[] {
         if (!def) continue
         fromDefs.push({
             id, name: def.name, desc: def.description,
+            usedWith: ACTIVE_SKILL_USED_WITH[id],
             requireAcquired: requireAcquired.has(id) || undefined,
             commanderOnly: def.commanderOnly,
             kingdomOnly: def.kingdomOnly,

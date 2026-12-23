@@ -17,6 +17,7 @@ import '../skill-limit'
 import '../combat-stats'
 import '../general-metrics'
 import { registerSkillResponse, resolveTargets, SkillHandler, type ResponseHandler } from '../skill-registry'
+import { noteSkillUsesReset } from '../rule-reconciler'
 import { skillBlockedReason, skillKingdomAllowed } from '../skill-state'
 import { pendingCtx, PendingContext } from '../pending-context'
 import type { PendingSkillOption } from '../pending-context'
@@ -27,7 +28,7 @@ import '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import '../rule-hooks'
 import '../turn-manager'
-import { baozuSkillOf, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, drinkVirtualWine, equipCardsOf, expAliveIdx, expansionCardUseBlocked, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomOf, markGoude, recoverHp, seatOrderFrom, triggerXiaoji, tryResetChain, virtualCardRegistry, wineUsableThisTurn } from './base'
+import { baozuSkillOf, cardKeepValue, clearEquipSlot, currentPhaseKey, currentRound, detachCardFromHandOrEquip, drinkVirtualWine, equipCardsOf, aliveGeneralIndices, expansionCardUseBlocked, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomOf, markGoude, recoverHp, seatOrderFrom, triggerXiaoji, tryResetChain, virtualCardRegistry, wineUsableThisTurn, markWineUsed } from './base'
 import { askChooseTarget, chainGeneral, dealDamage, drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
 import { triggerQingjian } from './xiahoudun-skills'
 import './damage'
@@ -53,7 +54,7 @@ import './responses'
 import './options'
 import './responses/card-advantage'
 import './responses/control'
-import { askPickCard, expDrawTo, expEquipCount } from './responses/shared'
+import { askPickCard, drawCardsForGeneral, equipCountOf } from './responses/shared'
 import './shefu'
 import './responses/slash'
 import './responses/support'
@@ -197,7 +198,7 @@ export function resolveJiaozhaoVirtual(
         return
     }
     if (name === 'wine') {
-        owner.wineDrunk = true
+        markWineUsed(state, owner)
         addLog(state, `【${ownerName}】【矫诏】视为使用【酒】，本回合下一张【杀】伤害+1`)
         return
     }
@@ -473,7 +474,7 @@ export function runChenlinSongci(
     if (target.hand.length === target.hp) return { error: '目标手牌数等于体力值，无法发动【颂词】' }
     general.songciUsedSeats = [...used, tIdx]
     if (target.hand.length < target.hp) {
-        const n = expDrawTo(state, target, 2)
+        const n = drawCardsForGeneral(state, target, 2)
         addLog(state, `【${name}】发动【颂词】，【${getGeneralName(target)}】摸${n}张牌`)
     } else {
         const cnt = Math.min(2, target.hand.length)
@@ -511,7 +512,7 @@ export function runLushuJingTamo(
         context: {
             skillId: 'lusu_jing_tamo', skillName: '榻谟',
             description: '选择第一名要换位的角色（统率三军模式中，换位不影响行动顺序）',
-            candidateIndices: expAliveIdx(state),
+            candidateIndices: aliveGeneralIndices(state),
             lusu_jing_tamo_stage: 1,
         },
     })
@@ -533,7 +534,7 @@ export function runLushuJingDingzhou(
     if (targets.length !== 1) return { error: '请选择一名场上有牌的其他角色' }
     const dzTarget = targets[0]
     if (dzTarget === general) return { error: '不能选择自己' }
-    const dzCount = expEquipCount(dzTarget) + dzTarget.judgeZone.length
+    const dzCount = equipCountOf(dzTarget) + dzTarget.judgeZone.length
     if (dzCount <= 0) return { error: '该角色场上没有牌' }
     if (general.hand.length < dzCount) return { error: `需要交给其${dzCount}张牌` }
     general.skillsUsedThisTurn.push('lusu_jing_dingzhou')
@@ -1217,7 +1218,7 @@ export function runZhangliaoShanZhengbing(
             recoverHp(state, general, 1)
             addLog(state, `【${getGeneralName(general)}】【整兵】重铸${cardFullName(removed)}，视为使用【桃】回复1点体力`)
         } else {
-            general.wineDrunk = true
+            markWineUsed(state, general)
             addLog(state, `【${getGeneralName(general)}】【整兵】重铸${cardFullName(removed)}，视为使用【酒】`)
         }
         if (!options.includes('peach_jiu')) options.push('peach_jiu')
@@ -1961,10 +1962,11 @@ export function useWanglingBolong(state: GameState, general: GeneralInstance): {
 
 
 /** 族杨修 / 族杨众 / 族王凌技能响应：技能响应处理器，键为 `响应类型|skillId` */
-/** 复原技能：清除限定技的消耗标记（惶汗②“复原技能保族”） */
-function restoreLimitedSkill(general: GeneralInstance, skillId: string): void {
-    if (!general.usedLimitedSkills.includes(skillId)) return
+/** 复原技能：清除限定技的消耗标记（惶汗②“复原技能保族”）；返回是否真的复原了 */
+function restoreLimitedSkill(general: GeneralInstance, skillId: string): boolean {
+    if (!general.usedLimitedSkills.includes(skillId)) return false
     general.usedLimitedSkills = general.usedLimitedSkills.filter(id => id !== skillId)
+    return true
 }
 
 
@@ -2011,7 +2013,7 @@ export function resolveHuanghan(state: GameState, owner: GeneralInstance, x: num
     if ((owner.huanghanCount ?? 0) > 1) {
         const baozu = baozuSkillOf(owner)
         if (baozu) {
-            restoreLimitedSkill(owner, baozu)
+            if (restoreLimitedSkill(owner, baozu)) noteSkillUsesReset(state, owner, baozu)
             addLog(state, `【${getGeneralName(owner)}】【惶汗】复原技能【保族】`)
         }
     }

@@ -15,7 +15,7 @@ import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
-    currentPhaseKey, currentRound, detachCardFromHandOrEquip, expAttackRange, hasCardInArea,
+    currentPhaseKey, currentRound, detachCardFromHandOrEquip, generalAttackRange, hasCardInArea,
     hasSkill, indexOfGeneral, isLimitedSkillSpent, sameClan,
 } from './base'
 import { askSkill, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
@@ -840,20 +840,6 @@ registerDamageAftershock('afterDamageAny', 65, ({ state, attacker, amount, damag
     resolveMiaoyanDamaged(state, attacker)
 })
 
-// ──────────────────────────────────────────────────────────────
-// 王皑
-// ─────────────────────────────────────────────────────────────
-
-/** 勤励（王皑）：摸一张牌并标记为“勤励”牌 */
-export function maybeWangaiQinliDraw(state: GameState, general: GeneralInstance, reason: string): void {
-    if (!hasSkill(general, 'wangai_qinli') || !general.alive) return
-    if (state.deck.length === 0) return
-    const drawn = drawForGeneral(state, general, 1)
-    general.hand.push(...drawn)
-    general.qinliCardIds = [...(general.qinliCardIds ?? []), ...drawn.map(c => c.id)]
-    addLog(state, `【${getGeneralName(general)}】【勤励】${reason}，摸一张牌（“勤励”牌${general.qinliCardIds.length}张）`)
-}
-
 /** 勤励（王皑）：受到1点伤害后摸一张牌并标记为“勤励”牌（每次伤害最多 3 张） */
 registerDamageAftershock('afterDamageAliveEarly', 30, ({ state, target, amount }) => {
     if (!target.alive || !hasSkill(target, 'wangai_qinli')) return
@@ -996,7 +982,7 @@ const CANGZHUO_NAMES = [
 ]
 
 /** 藏拙（界卧龙诸葛）：游戏开始时记录至多 X 个牌名（X 为己方阵营人数） */
-export function initCangzhuoRecords(state: GameState): void {
+export function initCangzhuoRecordsState(state: GameState): void {
     for (let i = 0; i < state.generals.length; i++) {
         const general = state.generals[i]
         if (!general.alive || !hasSkill(general, 'wolong_jie_cangzhuo')) continue

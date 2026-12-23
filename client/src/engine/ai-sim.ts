@@ -131,10 +131,6 @@ export type RespondOverride = (
 
 let respondOverride: RespondOverride | null = null
 
-export function setRespondOverride(fn: RespondOverride | null): void {
-    respondOverride = fn
-}
-
 export function respondKeyOf(pendingType: string, payload: Record<string, unknown>): string {
     if (typeof payload.cardId === 'string') return `${pendingType}:card`
     if (typeof payload.skillId === 'string') return `${pendingType}:skill:${payload.skillId}`
@@ -328,13 +324,6 @@ function flankOrder(state: GameState, faction: Faction): number[] {
 
 export function distanceTo(state: GameState, from: GeneralView, to: GeneralView): number {
     return getAttackRange(from, to, state.generals).distance
-}
-
-function enemyIndices(state: GameState, playerId: string): number[] {
-    return state.generals
-        .map((g, index) => ({ g, index }))
-        .filter(({ g }) => g.alive && deps.isEnemy(state, g, playerId))
-        .map(({ index }) => index)
 }
 
 /** 结算方向：从施放者出发，让指定一方紧接其后先结算（逆时针 = 下标递增） */

@@ -85,12 +85,3 @@ export function importSessionContext(state: GameState, context: SessionContext |
     importVirtualCardsFor(state, context.virtualCards)
     setActiveTeachTable(context.teach ?? null)
 }
-
-/** 检查用：两包上下文是否等价（示教表比引用，其余比内容） */
-export function sameSessionContext(a: SessionContext, b: SessionContext): boolean {
-    return a.seed === b.seed
-        && a.cursor === b.cursor
-        && a.teach === b.teach
-        && JSON.stringify([a.memory, a.deckTop, a.jianmie, a.declines, a.surplus, a.handBaselines, a.deckDrawInfo, a.virtualCards])
-            === JSON.stringify([b.memory, b.deckTop, b.jianmie, b.declines, b.surplus, b.handBaselines, b.deckDrawInfo, b.virtualCards])
-}

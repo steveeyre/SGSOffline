@@ -82,7 +82,7 @@ function makeMantianCard(state: GameState, n: number): Card {
 }
 
 /** 妙略①：游戏开始时获得两张【瞒天过海】 */
-export function initDongzhaoMiaolue(state: GameState): void {
+export function initDongzhaoMiaolueState(state: GameState): void {
     for (const general of state.generals) {
         if (!general.alive || !hasMiaolue(general)) continue
         const cards = [makeMantianCard(state, 0), makeMantianCard(state, 1)]

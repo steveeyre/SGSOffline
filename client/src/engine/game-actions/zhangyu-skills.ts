@@ -20,7 +20,7 @@ import { randomInt } from '../rng'
 import { loseHp, drawForGeneral, askChooseTarget } from './damage'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral, registerHpChangeHook } from './base'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha } from '../skill-state'
 import { registerDyingQueueHook, registerMingdingResolver } from './dying-hooks'
 
@@ -64,9 +64,9 @@ const runXiangchen: SkillHandler = (state, general) => {
 registerSkillHandler('zhangyu_xiangchen', runXiangchen)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhangyu_xiangchen_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'zhangyu_xiangchen')
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }
@@ -107,9 +107,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhangyu_xiangchen_targe
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhangyu_xiangchen_pick', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'zhangyu_xiangchen')
     state.pendingResponseQueue.shift()
-    const options = ((ctx.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+    const options = (ctx.options ?? []).map(o => o.action)
     const picked = options.includes(String(data.action)) ? String(data.action) : options[0]
     if (!picked) return
     if (data.action === 'decline') return

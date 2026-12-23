@@ -9,7 +9,7 @@ import {
     SkillLimitRule,
     TurnPhase,
 } from 'sgsoffline-shared'
-import { createDeck165, shuffleDeck } from '../../engine/cards'
+import { createDeck, shuffleDeck } from '../../engine/cards'
 import { deckMetaFromDeck } from '../../engine/deck-meta'
 import { drawCards } from '../../engine/deck'
 import { addLog, createGeneralInstance } from '../../engine/game-state'
@@ -100,7 +100,7 @@ export function setupFourPlay(state: GameState): void {
         return general
     })
 
-    const deck = createDeck165('tongshuai161', state.weaponEnhance === true)
+    const deck = createDeck('tongshuai161', state.weaponEnhance === true)
     state.deckMeta = { size: deck.length, counts: { ...deckMetaFromDeck(deck).counts } }
     state.deck = shuffleDeck(deck)
 

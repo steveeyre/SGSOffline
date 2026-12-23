@@ -18,9 +18,8 @@ export const GENERAL_ART_FALLBACK: Readonly<Record<string, string>> = {
     /** SP 曹冲 / SP 关平：暂无专属原画，先借界版（补图后改回自己的 id 并删掉这两行） */
     caochong_shu: 'caochong_jie',
     guanping_sp: 'guanping_jie',
-    /** 2026-12-21 第三/四批：吉平 / 数张梁 / 王凌等暂无专属原画，先借已有原画 */
+    /** 2026-12-21 第三/四批：吉平 / 王凌等暂无专属原画，先借已有原画（数张梁 12-22 已补专属图 shu_zhangliang.webp，移出本表） */
     jiping: 'caochong_jie',
-    shu_zhangliang: 'zhugejin',
     wangling: 'xunyu',
     zhangfei_sp: 'zhangfei',
     zhangren: 'zhangliao',

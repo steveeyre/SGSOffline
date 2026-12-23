@@ -19,7 +19,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     clearEquipSlot, discardCardsOf, hasSkill,
@@ -201,7 +201,7 @@ function discardBeizhu(state: GameState, owner: GeneralInstance, cardId: string)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${BEIZHU}_ask`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, BEIZHU)
     state.pendingResponseQueue.shift()
     if (!general.alive) return
     const action = String(data.action ?? '')
@@ -209,7 +209,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${BEIZHU}_ask`, ((st
     const p = Number(action.slice(5))
     if (![0, 1, 2].includes(p)) return
     const plan = Array.isArray(ctx.sunjun_beizhu_plan) && ctx.sunjun_beizhu_plan.length === 3
-        ? [...ctx.sunjun_beizhu_plan as number[]]
+        ? [...ctx.sunjun_beizhu_plan]
         : planOf(general)
     const { cands } = beizhuCandidates(state, general)
     if (!cands.includes(p)) return { error: '该项与已满足的条件不相邻' }
@@ -227,12 +227,12 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${BEIZHU}_ask`, ((st
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${BEIZHU}_other`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, BEIZHU)
     const plan = Array.isArray(ctx.sunjun_beizhu_plan) && ctx.sunjun_beizhu_plan.length === 3
-        ? [...ctx.sunjun_beizhu_plan as number[]]
+        ? [...ctx.sunjun_beizhu_plan]
         : planOf(general)
     const p = Number(ctx.sunjun_beizhu_count ?? 0)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()
@@ -243,10 +243,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${BEIZHU}_other`, ((sta
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${BEIZHU}_discard`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, BEIZHU)
     const idx = Number(ctx.sunjun_beizhu_discardee ?? -1)
     const owner = state.generals[idx]
-    const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
+    const cands = ctx.candidateCardIds ?? []
     const picked = ((data.cardIds as string[] | undefined) ?? []).filter((id) => cands.includes(id))
     state.pendingResponseQueue.shift()
     if (!owner?.alive) return

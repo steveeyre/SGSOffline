@@ -18,7 +18,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { indexOfGeneral, hasSkill } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, registerDamageInterceptHook } from './damage'
@@ -56,11 +56,11 @@ export function maybeJishanIntercept(
                 { action: 'confirm', label: '发动：失去 1 点体力，防止此伤害' },
                 { action: 'decline', label: '不发动' },
             ],
-            jishan_targetIndex: indexOfGeneral(state, target),
-            jishan_attackerIndex: attacker ? indexOfGeneral(state, attacker) : -1,
-            jishan_amount: amount,
-            jishan_cardId: damageCardId,
-            jishan_opts: resumeOpts,
+            liubei_shan_jishan_targetIndex: indexOfGeneral(state, target),
+            liubei_shan_jishan_attackerIndex: attacker ? indexOfGeneral(state, attacker) : -1,
+            liubei_shan_jishan_amount: amount,
+            liubei_shan_jishan_cardId: damageCardId,
+            liubei_shan_jishan_opts: resumeOpts,
         },
     })
     addLog(state, `【${getGeneralName(savior)}】可发动【积善】替【${getGeneralName(target)}】挡下此伤害`)
@@ -71,16 +71,16 @@ registerDamageInterceptHook(({ state, attacker, target, amount, damageCardId, re
     maybeJishanIntercept(state, attacker, target, amount, damageCardId, resumeOpts as Record<string, unknown>))
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JISHAN, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, JISHAN)
     state.pendingResponseQueue.shift()
-    const target = state.generals[(ctx.jishan_targetIndex as number) ?? -1]
-    const attacker = state.generals[(ctx.jishan_attackerIndex as number) ?? -1] ?? null
+    const target = state.generals[ctx.liubei_shan_jishan_targetIndex ?? -1]
+    const attacker = state.generals[ctx.liubei_shan_jishan_attackerIndex ?? -1] ?? null
     if (data.action !== 'confirm' || !target?.alive || !general.alive) {
         // 放弃：把这次伤害原样结算回去
         if (target?.alive && attacker) {
-            dealDamage(state, attacker, target, (ctx.jishan_amount as number) ?? 1,
-                ctx.jishan_cardId as string | undefined,
-                { ...(ctx.jishan_opts as Record<string, unknown> | undefined), skipJishan: true } as any)
+            dealDamage(state, attacker, target, ctx.liubei_shan_jishan_amount ?? 1,
+                ctx.liubei_shan_jishan_cardId,
+                { ...(ctx.liubei_shan_jishan_opts as Record<string, unknown> | undefined), skipJishan: true } as any)
         }
         return
     }
@@ -110,8 +110,8 @@ export function maybeJishanHeal(state: GameState, source: GeneralInstance): void
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JISHAN}_heal`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, JISHAN)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的目标' }
     state.pendingResponseQueue.shift()
@@ -150,8 +150,6 @@ export function maybeZhenqiaoRepeat(state: GameState, card: any): void {
     })
     if (res && 'error' in res) addLog(state, `【${getGeneralName(owner)}】【振鞘】${res.error}`)
 }
-
-export const JISHAN_SKILL_IDS = [JISHAN, ZHENQIAO] as const
 
 // 积善②挂在伤害后：造成伤害的人自己发（钩子的 target 是「被打的人」）
 registerDamageAftershock('afterDamageAliveAsk', 47, ({ state, attacker }) => {

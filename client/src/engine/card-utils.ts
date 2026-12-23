@@ -65,11 +65,6 @@ export function isRedCard(card: Pick<Card, 'suit'>): boolean {
     return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
 }
 
-/** 无色（凭空视为使用的虚拟牌）：既不黑也不红，任何按颜色的判定都不成立 */
-export function isColorlessCard(card: Pick<Card, 'suit'>): boolean {
-    return card.suit === CardSuit.NONE
-}
-
 /** 实体【闪】 */
 export function isDodgeCard(card: Pick<Card, 'name' | 'category'>): boolean {
     return card.category === CardCategory.BASIC && card.name === BasicCardName.DODGE

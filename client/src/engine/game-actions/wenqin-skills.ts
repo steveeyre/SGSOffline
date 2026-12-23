@@ -12,7 +12,7 @@
 import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget } from './damage'
@@ -72,9 +72,9 @@ const runXieju: SkillHandler = (state, general) => {
 registerSkillHandler('wenqin_xieju', runXieju)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wenqin_xieju', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'wenqin_xieju')
     state.pendingResponseQueue.shift()
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const allowed = ctx.candidateIndices ?? []
     const picks = ((data.targetIndices as number[] | undefined) ?? [])
         .filter((i, k, arr) => arr.indexOf(i) === k && allowed.includes(i))
     if (picks.length === 0 || !deps) return
@@ -114,18 +114,19 @@ function askXiejuSlashTarget(
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wenqin_xieju_slash', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, 'wenqin_xieju')
+    const allowed = ctx.candidateIndices ?? []
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !allowed.includes(idx)) return { error: '请选择一名合法目标' }
     state.pendingResponseQueue.shift()
-    const users = (ctx.wenqin_xieju_users as number[] | undefined) ?? []
-    const pos = Number(ctx.wenqin_xieju_pos ?? 0)
-    const owner = state.generals[Number(ctx.wenqin_xieju_owner_index)]
+    const users = ctx.wenqin_xieju_users ?? []
+    const pos = ctx.wenqin_xieju_pos ?? 0
+    const ownerIdx = ctx.wenqin_xieju_owner_index ?? -1
+    const owner = state.generals[ownerIdx]
     const target = state.generals[idx]
     if (deps && general.alive && target?.alive) {
         addLog(state, `【${getGeneralName(owner ?? general)}】【偕举】令【${getGeneralName(general)}】视为对【${getGeneralName(target)}】使用一张【杀】`)
         deps.useVirtualSlash(state, general, idx, { label: '【偕举】' })
     }
-    askXiejuSlashTarget(state, Number(ctx.wenqin_xieju_owner_index), users, pos + 1)
+    askXiejuSlashTarget(state, ownerIdx, users, pos + 1)
 }) as ResponseHandler)

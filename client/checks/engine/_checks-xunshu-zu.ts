@@ -13,6 +13,7 @@ import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import { dealDamage, handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
 import { maybeBuzhiHongde } from '../../src/engine/game-actions/buzhi-skills'
+import { pendingCtx } from '../../src/engine/pending-context'
 import {
     DUNJI, SHENJUN, maybeYunyingEnd,
 } from '../../src/engine/game-actions/xunshu-zu-skills'
@@ -334,7 +335,7 @@ console.log('[族荀淑 / 族荀灌 / 昌豨 / 刘兰芝]')
     ]
     maybeMuruiTurnStart(s, zhangyi)
     const mrAsk = findPending(s, MURUI)
-    check('暮锐：回合开始时询问（slot=3）', (mrAsk?.context as any)?.muruiSlot === 3, (mrAsk?.context as any)?.muruiSlot)
+    check('暮锐：回合开始时询问（slot=3）', !!mrAsk && pendingCtx(mrAsk).zhangyi_murui_slot === 3, mrAsk && pendingCtx(mrAsk).zhangyi_murui_slot)
     handleRespond(s, zhangyi.playerId, { action: 'murui_use' } as any)
     check('暮锐：确认后进入选牌', !!findPending(s, MURUI), s.pendingResponseQueue.map(q => (q.context as any)?.skillId))
     handleRespond(s, zhangyi.playerId, { cardIds: ['mr-w'] } as any)
@@ -574,7 +575,7 @@ console.log('[AI 报价：神君 / 暮锐 会主动发动]')
         [
             { action: 'shenjun_0', label: '将1张“神君”牌当【无中生有】使用' },
             { action: 'decline', label: '不发动' },
-        ], { shenjunNames: ['draw_two'] })
+        ], { xunshu_zu_shenjun_names: ['draw_two'] })
     check('神君：记录里有【无中生有】时 AI 会折牌发动', sjPick === 'shenjun_0', sjPick)
 }
 

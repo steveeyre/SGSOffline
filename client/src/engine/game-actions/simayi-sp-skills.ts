@@ -31,7 +31,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { runJudgePhase, startJudgePhase } from '../turn-judge-phase'
 import { hasSkill, indexOfGeneral, notifyHpChanged, recoverHp, registerHealPreHook } from './base'
@@ -130,7 +130,7 @@ export function maybeXumouJudge(state: GameState, general: GeneralInstance): boo
             options: usable
                 ? [{ action: 'use', label: '使用此牌' }, { action: 'dump', label: '全部置入弃牌堆' }]
                 : [{ action: 'dump', label: '全部置入弃牌堆' }],
-            xumouCardId: last.id,
+            simayi_sp_xumou_cardId: last.id,
         },
     })
     return true
@@ -155,8 +155,8 @@ function useXumouCard(state: GameState, general: GeneralInstance, card: Card, ta
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUMOU, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const cardId = ctx.xumouCardId as string | undefined
+    const ctx = skillPendingCtx(pending, XUMOU)
+    const cardId = ctx.simayi_sp_xumou_cardId
     state.pendingResponseQueue.shift()
     const cards = general.xumouCards ?? []
     const card = cardId ? cards.find(c => c.id === cardId) : undefined
@@ -166,7 +166,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUMOU, ((state, gener
             const cands = deps.slashTargetIndices(state, general)
             if (cands.length > 0) {
                 deps.askChooseTarget(state, general, `${XUMOU}_target`, '蓄谋', '选择【杀】的目标',
-                    cands, { xumouCardId: card.id })
+                    cands, { simayi_sp_xumou_cardId: card.id })
                 return
             }
             addLog(state, `【${getGeneralName(general)}】【蓄谋】没有合法的【杀】目标`)
@@ -180,9 +180,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUMOU, ((state, gener
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XUMOU}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const cardId = ctx.xumouCardId as string | undefined
-    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
+    const ctx = skillPendingCtx(pending, XUMOU)
+    const cardId = ctx.simayi_sp_xumou_cardId
+    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? pendingCtx(pending).targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     const card = cardId ? (general.xumouCards ?? []).find(c => c.id === cardId) : undefined
@@ -210,22 +210,21 @@ registerCardUseInterceptHook((state, user, card, _cardIdx, targets, extra) => {
             skillId: FUXIAO, skillName: '伏枭',
             description: `【${getGeneralName(user)}】的${card.name}指定你为目标：翻面并令此牌无效？`,
             options: [{ action: 'activate', label: '翻面并令此牌无效' }, { action: 'decline', label: '不发动' }],
-            fuxiaoCardId: card.id,
-            fuxiaoUserIndex: indexOfGeneral(state, user),
-            fuxiaoTargetIndex: indexOfGeneral(state, sima),
-            fuxiaoTargetIndices: targets.map(t => indexOfGeneral(state, t)),
+            simayi_sp_fuxiao_cardId: card.id,
+            simayi_sp_fuxiao_userIndex: indexOfGeneral(state, user),
+            simayi_sp_fuxiao_targetIndices: targets.map(t => indexOfGeneral(state, t)),
         },
     })
     return true
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, FUXIAO, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, FUXIAO)
     state.pendingResponseQueue.shift()
-    const cardId = ctx.fuxiaoCardId as string | undefined
-    const userIdx = ctx.fuxiaoUserIndex as number | undefined
+    const cardId = ctx.simayi_sp_fuxiao_cardId
+    const userIdx = ctx.simayi_sp_fuxiao_userIndex
     const user = userIdx !== undefined ? state.generals[userIdx] : undefined
-    const original = (ctx.fuxiaoTargetIndices as number[] | undefined) ?? []
+    const original = ctx.simayi_sp_fuxiao_targetIndices ?? []
     // 无论发不发动，牌都要重新进入用牌流程（拦截钩子已经把这次用牌拦停了）
     if (!cardId || !user?.alive) return
     const idx = user.hand.findIndex(c => c.id === cardId)
@@ -300,7 +299,6 @@ export function maybeXuyingFlipUp(state: GameState, general: GeneralInstance): b
                 ? `获得 ${xumou.length} 张蓄谋牌并令一名角色执行一个额外的判定阶段？`
                 : '令一名判定区内有牌的角色执行一个额外的判定阶段？',
             options: [{ action: 'activate', label: '发动' }, { action: 'decline', label: '不发动' }],
-            xuyingCount: xumou.length,
         },
     })
     return true
@@ -329,8 +327,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUYING, ((state, gene
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XUYING}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
+    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? pendingCtx(pending).targetIndex
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     if (!target?.alive) return
@@ -355,14 +352,15 @@ registerHealPreHook((state, target, amount) => {
             skillId: XUYING_HEAL, skillName: '蓄逆',
             description: '你回复体力时，可以改为蓄谋牌堆顶的两张牌？',
             options: [{ action: 'xumou', label: '改为蓄谋牌堆顶两张' }, { action: 'decline', label: '照常回复体力' }],
-            xuyingHealAmount: amount,
+            simayi_sp_xuying_heal_amount: amount,
         },
     })
     return 0
 })
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XUYING_HEAL, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const amount = Number((pending.context as Record<string, any>).xuyingHealAmount ?? 1)
+    const ctx = skillPendingCtx(pending, XUYING_HEAL)
+    const amount = ctx.simayi_sp_xuying_heal_amount ?? 1
     if (String(data.action ?? '') === 'xumou') {
         const top = drawCards(state, Math.min(2, state.deck.length))
         placeXumou(state, general, top)

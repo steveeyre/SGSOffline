@@ -375,15 +375,6 @@ export function expectimaxBudget(
  */
 export type OpponentModel = 'average' | 'conservative' | 'aggressive' | 'worst'
 
-export const OPPONENT_MODELS: readonly OpponentModel[] = ['average', 'conservative', 'aggressive', 'worst']
-
-export const OPPONENT_MODEL_LABELS: Record<OpponentModel, string> = {
-    average: '规则对手',
-    conservative: '保守对手',
-    aggressive: '激进对手',
-    worst: '最坏响应',
-}
-
 /**
  * 两支的权重 [响应, 放弃]。
  *

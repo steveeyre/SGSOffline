@@ -32,7 +32,10 @@ console.log('[第 1 环：固定种子跑完]')
 
     const rounds = runRing(state, fighter, autoDeploy)
 
-    check('波次表里的每一轮都推进到了（第 1 环 4 轮）', rounds === state.waves.length, `rounds=${rounds}`)
+    // 每波敌人按自己的速度逐层推进；某波在最后一轮没被拦下时会带进下一轮才漏到帅旗，
+    // 所以整环实际轮数可以 ≥ 波次数（ringIsCleared 按「全部波次到场且场上无存活敌人」收束）。
+    // 敌方武将按卡池随机抽，卡池变化会改变固定种子抽到的敌人与战斗结果，这里不锁死等于波次数。
+    check(`波次表里的每一轮都推进到了（第 1 环 ${state.waves.length} 波）`, rounds >= state.waves.length, `rounds=${rounds}`)
     check('结局只有通关或帅旗失败两种',
         state.phase === 'cleared' || state.phase === 'failed', state.phase)
     check('帅旗耐久没有变成负数', state.flagHp >= 0, String(state.flagHp))
@@ -40,9 +43,9 @@ console.log('[第 1 环：固定种子跑完]')
         `after=${state.publicDeck.length}`)
     check('第 1 轮敌袭前做过一次开场部署', state.log.some(l => l.includes('开场部署')), '无')
     check('每一轮都记了敌袭与部署日志',
-        state.log.filter(l => l.includes('敌袭')).length === state.waves.length
-        && state.log.filter(l => l.includes('· 部署')).length === state.waves.length,
-        `敌袭 ${state.log.filter(l => l.includes('敌袭')).length} / 部署 ${state.log.filter(l => l.includes('· 部署')).length}`)
+        state.log.filter(l => l.includes('敌袭')).length === rounds
+        && state.log.filter(l => l.includes('· 部署')).length === rounds,
+        `rounds=${rounds} 敌袭 ${state.log.filter(l => l.includes('敌袭')).length} / 部署 ${state.log.filter(l => l.includes('· 部署')).length}`)
 
     if (state.phase === 'cleared') {
         check('通关时场上没有存活敌人',

@@ -7,14 +7,14 @@ import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralName, getGeneralById } from '../generals'
 import { cardFullName, isSlashName, isSlashCard } from '../card-utils'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerDamagePreventHook } from './damage-prevent-hooks'
 import { registerDamageModifyHook } from './damage-modify-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathRecordedHook } from './dying-hooks'
 import { engineDeps } from './generals-shared'
-import { askChooseTarget, askSkill, dealDamage, drawForGeneral, currentPhaseKey, findCardAnywhere, virtualCardRegistry } from './damage'
+import { askChooseTarget, askSkill, dealDamage, drawForGeneral, currentPhaseKey, findCardAnywhere, virtualCardRegistry, drawCardsToHand } from './damage'
 import { askPickCard } from './skill-primitives'
 import { clearEquipSlot, currentRound, discardCardsOf, hasSkill, indexOfGeneral, isWithinDistanceOne, recoverHp, detachCardFromHandOrEquip } from './base'
 import { shuffleInPlace } from '../rng'
@@ -62,13 +62,6 @@ function isBlackCard(card: Card): boolean {
 
 function isRedCard(card: Card): boolean {
     return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-}
-
-function drawCardsTo(state: GameState, general: GeneralInstance, n: number): number {
-    if (n <= 0 || !general.alive) return 0
-    const drawn = drawForGeneral(state, general, n)
-    general.hand.push(...drawn)
-    return drawn.length
 }
 
 function moveHandCard(state: GameState, from: GeneralInstance, to: GeneralInstance, cardId: string): Card | undefined {
@@ -444,7 +437,7 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
         const res = engineDeps().useVirtualSlash(state, actor, targetIdx, { label: '【摹画】', noRange: true, noLimit: true })
         if (res && 'error' in res) { addLog(state, `【摹画】${res.error}`); return }
         if (aliveTargets.includes(targetIdx)) {
-            const n = drawCardsTo(state, owner, 1)
+            const n = drawCardsToHand(state, owner, 1)
             addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
         }
         return
@@ -452,7 +445,7 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
     if (rec.category === String(CardCategory.BASIC)) {
         if (rec.name === String(BasicCardName.PEACH)) {
             if (actor.hp < actor.maxHp) recoverHp(state, actor, 1)
-            const n = drawCardsTo(state, owner, 1)
+            const n = drawCardsToHand(state, owner, 1)
             addLog(state, `【${getGeneralName(owner)}】【摹画】视为【${getGeneralName(actor)}】使用【桃】，摸${n}张牌`)
         }
         return
@@ -463,14 +456,14 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
         || name === TrickCardName.ARROWS) {
         engineDeps().executeVirtualTrick(state, actor, name, rec.suit as CardSuit, rec.value, [], false)
         if (aliveTargets.length > 0) {
-            const n = drawCardsTo(state, owner, aliveTargets.length)
+            const n = drawCardsToHand(state, owner, aliveTargets.length)
             addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
         }
         return
     }
     if (aliveTargets.length === 0) return
     engineDeps().executeVirtualTrick(state, actor, name, rec.suit as CardSuit, rec.value, [aliveTargets[0]], false)
-    const n = drawCardsTo(state, owner, 1)
+    const n = drawCardsToHand(state, owner, 1)
     addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
 }
 
@@ -511,8 +504,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FENGYAN_MODE, ((s
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_FENGYAN_TARGET, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const mode = (ctx.dingfuren_fengyan_mode as string) === 'hand' ? 'hand' : 'slash'
+    const ctx = skillPendingCtx(pending, DING_FENGYAN)
+    const mode = ctx.dingfuren_fengyan_mode === 'hand' ? 'hand' : 'slash'
     const tIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     const target = tIdx === undefined ? undefined : state.generals[tIdx]
     if (!target?.alive) return { error: '请选择一名其他角色' }
@@ -540,8 +533,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_FENGYAN_TARGET, ((st
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_FENGYAN_GIVE, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[Number(ctx.dingfuren_fengyan_target ?? -1)]
+    const ctx = skillPendingCtx(pending, DING_FENGYAN)
+    const owner = state.generals[ctx.dingfuren_fengyan_target ?? -1]
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [String(data.cardId)] : [])
     const id = ids[0]
     const card = id ? general.hand.find(c => c.id === id) : undefined
@@ -554,8 +547,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_FENGYAN_GIVE, ((state, g
 
 registerSkillHandler(CHENDENG_YINGSHUO, runYingshuo)
 
-registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_YINGSHUO_TARGET, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_YINGSHUO_TARGET, ((state, general, _pending, data) => {
     const tIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     const target = tIdx === undefined ? undefined : state.generals[tIdx]
     if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
@@ -574,12 +566,12 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_YINGSHUO_TARGET, ((s
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_YINGSHUO_GIVE, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENDENG_YINGSHUO)
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [String(data.cardId)] : [])
     const id = ids[0]
     const card = id ? general.hand.find(c => c.id === id) : undefined
     if (!card) return { error: '请选择一张牌交给目标' }
-    const tIdx = Number(ctx.chendeng_sp_yingshuo_target ?? -1)
+    const tIdx = ctx.chendeng_sp_yingshuo_target ?? -1
     const target = state.generals[tIdx]
     state.pendingResponseQueue.shift()
     if (!target?.alive) return
@@ -601,9 +593,9 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_YINGSHUO_GIVE, ((state, 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_YINGSHUO_OPTION, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENDENG_YINGSHUO)
     const action = String((data as { action?: string }).action ?? '')
-    const owner = state.generals[Number(ctx.chendeng_sp_yingshuo_owner ?? -1)]
+    const owner = state.generals[ctx.chendeng_sp_yingshuo_owner ?? -1]
     state.pendingResponseQueue.shift()
     if (!owner?.alive) return
     if (action === 'give') {
@@ -625,8 +617,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_YINGSHUO_OPTION, 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_YINGSHUO_BACK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[Number(ctx.chendeng_sp_yingshuo_owner ?? -1)]
+    const ctx = skillPendingCtx(pending, CHENDENG_YINGSHUO)
+    const owner = state.generals[ctx.chendeng_sp_yingshuo_owner ?? -1]
     const ids = ((data.cardIds as string[] | undefined) ?? (data.cardId ? [String(data.cardId)] : []))
         .filter((id, i, arr) => arr.indexOf(id) === i)
     const rows = ids.map(id => general.hand.find(c => c.id === id)).filter((c): c is Card => !!c)
@@ -665,7 +657,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_FUHUI_PICK, ((state, gen
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FUHUI_CATEGORY, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, XUWEN_FUHUI)
     const action = String((data as { action?: string }).action ?? '')
     if (action !== 'basic' && action !== 'trick') return { error: '请选择牌类别' }
     state.pendingResponseQueue.shift()
@@ -684,26 +676,26 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FUHUI_CATEGORY, (
             skillId: ASK_FUHUI_NAME, skillName: '赋绘',
             description: '选择转化成的牌名（每种牌名每回合限一次）',
             options: avail,
-            xuwen_fuhui_cardIds: (ctx.xuwen_fuhui_cardIds as string[] | undefined) ?? [],
+            xuwen_fuhui_cardIds: ctx.xuwen_fuhui_cardIds ?? [],
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FUHUI_NAME, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, XUWEN_FUHUI)
     const name = String((data as { action?: string }).action ?? '')
     if (!name) return { error: '请选择牌名' }
     state.pendingResponseQueue.shift()
-    const cardIds = (ctx.xuwen_fuhui_cardIds as string[] | undefined) ?? []
+    const cardIds = ctx.xuwen_fuhui_cardIds ?? []
     if (cardIds.length !== 2) return
     beginFuhuiName(state, general, name, cardIds)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_FUHUI_TARGET, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, XUWEN_FUHUI)
     const tIdx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     const name = String(ctx.xuwen_fuhui_name ?? '')
-    const cardIds = (ctx.xuwen_fuhui_cardIds as string[] | undefined) ?? []
+    const cardIds = ctx.xuwen_fuhui_cardIds ?? []
     if (!name || cardIds.length !== 2) { state.pendingResponseQueue.shift(); return }
     if (tIdx === undefined || !state.generals[tIdx]?.alive) return { error: '请选择目标' }
     state.pendingResponseQueue.shift()
@@ -713,7 +705,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_FUHUI_TARGET, ((stat
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_FUHUI_DRAW, ((state, general, _pending, data) => {
     state.pendingResponseQueue.shift()
     if (String((data as { action?: string }).action ?? '') !== 'confirm') return
-    const n = drawCardsTo(state, general, 1)
+    const n = drawCardsToHand(state, general, 1)
     addLog(state, `【${getGeneralName(general)}】【赋绘】花色组合为本回合首次，摸${n}张牌`)
 }) as ResponseHandler)
 

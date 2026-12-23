@@ -17,6 +17,8 @@
     "selfplay:review": "npm run selfplay:review --workspace=client --",
     "selfplay:pair:calib": "npm run selfplay:pair:calib --workspace=client --",
     "selfplay:roguelike": "npm run selfplay:roguelike --workspace=client --",
+    "bug": "npm run bug --workspace=client --",
+    "audit:rules": "npm run audit:rules --workspace=client --",
     "audit:inventory": "npm run audit:inventory --workspace=client",
     "budget": "npm run budget --workspace=client",
     "budget:perf": "npm run budget:perf --workspace=client"

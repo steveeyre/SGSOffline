@@ -19,7 +19,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { cardKeepValue, hasSkill, indexOfGeneral, kingdomCount, recoverHp } from './base'
 import { askChooseTarget, drawForGeneral } from './damage'
@@ -65,7 +65,6 @@ export function maybeYingshiFlip(state: GameState, general: GeneralInstance): vo
 // ── 蜕骨 ────────────────────────────────────────────────────
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUIGU, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm' || !general.alive) return
     // 翻面（蜕骨的翻面是自己选择，直接置位即可，无需走 flipGeneral 的通用口径）
@@ -86,14 +85,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUIGU, ((state, gener
         .filter(({ g }) => g.alive && (Object.values(g.equip).filter(Boolean).length > 0))
         .map(({ i }) => i)
     if (cands.length === 0) return
-    const keep = (ctx as any).tuiguCands as number[] | undefined
     askChooseTarget(state, general, `${TUIGU}_target`, '蜕骨',
-        '选择一名装备区有牌的角色，令其获得其装备区的所有牌', keep ?? cands)
+        '选择一名装备区有牌的角色，令其获得其装备区的所有牌', cands)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${TUIGU}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, TUIGU)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的目标' }
     state.pendingResponseQueue.shift()

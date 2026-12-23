@@ -332,6 +332,23 @@ function positionFit(
         tagScore = tagSlotScore(def.id, slot)
         traitFit = (tagSlotFit(def.id, slot) ?? 0) * TAG_POSITION_SCALE
         reasons.push(`标签位置分 ${tagScore!.toFixed(1)}/100（${TAG_SLOT_LABELS[slot]}）`)
+        // 文聘（镇卫）：通常当主帅，敌方没有距离就够不着己方 3 人；
+        // 特别情况下当边锋保护脆弱主帅（敌方更难打到主帅，代价是文聘会被敌方边锋打到）。
+        if (def.id === 'wenpin' || def.id === 'wenpin_jing') {
+            if (shape === 'commander') {
+                override += 6
+                reasons.push('镇卫主帅：通常站主帅位，敌方无距离够不着己方三人')
+            } else {
+                const fragileCore = (ctx.team ?? []).some((mate) => {
+                    if (mate.id === def.id) return false
+                    return mate.maxHp <= 3
+                })
+                if (fragileCore) {
+                    override += 3
+                    reasons.push('镇卫边锋：保护脆弱主帅，敌方更难打到主帅')
+                }
+            }
+        }
     } else {
         // 回退层：四池之外、表里没有的武将按定位八维估算
         const legacySlot = slotOf(ctx.faction, position)

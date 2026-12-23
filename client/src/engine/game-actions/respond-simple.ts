@@ -19,6 +19,8 @@ import { markDaili } from './expansion-cards'
 import { noteMiaoyanShown, resolveMiaoyanNoDamage } from './wangyun-zu-skills'
 import { shefuNegateOnUseWithResume } from './shefu'
 import { resolveSkillJudge } from './judge'
+import { handleDodgeSucceeded, markJianENegate } from './dodge-response'
+import { maybeShize } from './skill-core'
 import { IntentUseSkill } from 'sgsoffline-shared'
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipSlot, GameState, GeneralInstance, PendingResponse, ResponseType, TurnPhase } from 'sgsoffline-shared'
 
@@ -57,6 +59,7 @@ export interface RespondSimpleDeps {
     pushHuiyunOptions: typeof import('./respond-helpers').pushHuiyunOptions
     startXiaofanResponse: typeof import('./respond-tail').startXiaofanResponse
     tuxiShownCard: typeof import('./respond-helpers').tuxiShownCard
+    validateTuxiRequestedCard: typeof import('./respond-helpers').validateTuxiRequestedCard
     /** 卜算排列完成后接着结算的技能（果毅「依次执行」的第 2/3 项） */
     continueAfterBusuan?: (state: GameState, general: GeneralInstance, ctx: Record<string, unknown>) => void
 }
@@ -81,6 +84,7 @@ let resumeShuomengPhase: RespondSimpleDeps['resumeShuomengPhase']
 let pushHuiyunOptions: RespondSimpleDeps['pushHuiyunOptions']
 let startXiaofanResponse: RespondSimpleDeps['startXiaofanResponse']
 let tuxiShownCard: RespondSimpleDeps['tuxiShownCard']
+let validateTuxiRequestedCard: RespondSimpleDeps['validateTuxiRequestedCard']
 let continueAfterBusuan: RespondSimpleDeps['continueAfterBusuan']
 
 export function initRespondSimple(deps: RespondSimpleDeps): void {
@@ -104,6 +108,7 @@ export function initRespondSimple(deps: RespondSimpleDeps): void {
     pushHuiyunOptions = deps.pushHuiyunOptions
     startXiaofanResponse = deps.startXiaofanResponse
     tuxiShownCard = deps.tuxiShownCard
+    validateTuxiRequestedCard = deps.validateTuxiRequestedCard
     continueAfterBusuan = deps.continueAfterBusuan
 }
 
@@ -336,6 +341,48 @@ export function respondSkillGuanxingArrange(
     data: IntentRespond,
 ): { error: string } | void {
     const ctx = pendingCtx(pending)
+
+    // 傲才面板（mode='aocai'）：玩家从观看到的牌堆顶若干张里选一张可用的【闪】；不选则留在原响应
+    if (ctx.mode === 'aocai') {
+        state.pendingResponseQueue.shift()
+        const usableIds = ctx.zhugeke_aocai_usableIds ?? []
+        const pickedId = data.cardId
+        const picked = pickedId && usableIds.includes(pickedId)
+            ? state.deck.find(c => c.id === pickedId)
+            : undefined
+        if (!picked) {
+            addLog(state, `【${getGeneralName(targetGeneral)}】发动【傲才】，未打出【闪】`)
+            return
+        }
+        const deckIdx = state.deck.findIndex(c => c.id === picked.id)
+        if (deckIdx >= 0) state.deck.splice(deckIdx, 1)
+        state.discard.push(picked)
+        if (ctx.zhugeke_aocai_source === 'aoe') {
+            const underlying = state.pendingResponseQueue[0]
+            if (underlying) {
+                const srcIdx = pendingCtx(underlying).sourceGeneralIndex as number | undefined
+                const source = srcIdx !== undefined ? state.generals[srcIdx] : undefined
+                state.pendingResponseQueue.shift()
+                addLog(state, `【${getGeneralName(targetGeneral)}】发动【傲才】，视为打出【闪】抵挡万箭齐发`)
+                markJianENegate(state, targetGeneral)
+                maybeShize(state, source)
+            }
+            return
+        }
+        const underlying = state.pendingResponseQueue[0]
+        if (underlying && underlying.type === ResponseType.DODGE) {
+            const dctx = pendingCtx(underlying)
+            dctx.dodgeCards = [...(dctx.dodgeCards ?? []), picked]
+            dctx.dodgesReceived = (dctx.dodgesReceived || 0) + 1
+            addLog(state, `【${getGeneralName(targetGeneral)}】发动【傲才】，视为打出【闪】（${dctx.dodgesReceived}/${dctx.requiredDodges}）`)
+            if (dctx.dodgesReceived >= (dctx.requiredDodges ?? 1)) {
+                addLog(state, `【${getGeneralName(targetGeneral)}】成功防御【杀】`)
+                handleDodgeSucceeded(state, targetGeneral, dctx as any)
+            }
+        }
+        return
+    }
+
     const guanxingCards = ctx.guanxingCards ?? []
     const topIds = data.topCardIds ?? []
     const bottomIds = data.bottomCardIds ?? []
@@ -589,18 +636,37 @@ export function respondSkillTuxiChoose(
         const uniqueSet = new Set(targetIndices)
         if (uniqueSet.size !== targetIndices.length) return { error: '不能选择相同的角色' }
 
-        for (const tIdx of targetIndices) {
+        const requestedIds = Array.isArray(data.cardIds) ? data.cardIds
+            : (typeof data.cardId === 'string' && targetIndices.length === 1 ? [data.cardId] : [])
+        if (requestedIds.length > targetIndices.length) return { error: '指定的牌数超过目标数' }
+        const requestedCards: Array<Card | undefined> = []
+        for (let i = 0; i < targetIndices.length; i++) {
+            const tIdx = targetIndices[i]
             const victim = state.generals[tIdx]
             if (!victim?.alive || victim.hand.length === 0) return { error: `【${getGeneralName(victim)}】没有手牌` }
             if (ctx.zhangliao_tuxi_pickedIndices.includes(tIdx)) return { error: '已经选过此角色' }
             if (tIdx === pending.targetGeneralIndex) return { error: '不能选自己' }
+            const reqId = requestedIds[i] || undefined
+            if (reqId) {
+                const resolved = validateTuxiRequestedCard(targetGeneral, victim, reqId)
+                if ('error' in resolved) return resolved
+                requestedCards[i] = resolved.card
+            }
         }
 
         // 逐个获取手牌
-        for (const tIdx of targetIndices) {
+        for (let i = 0; i < targetIndices.length; i++) {
+            const tIdx = targetIndices[i]
             const victim = state.generals[tIdx]
-            const randIdx = randomInt(victim.hand.length)
-            const tuxiTaken = victim.hand.splice(randIdx, 1)[0]
+            const requested = requestedCards[i]
+            let tuxiTaken: Card
+            if (requested) {
+                const idx = victim.hand.findIndex((c) => c.id === requested.id)
+                tuxiTaken = victim.hand.splice(idx, 1)[0]
+            } else {
+                const randIdx = randomInt(victim.hand.length)
+                tuxiTaken = victim.hand.splice(randIdx, 1)[0]
+            }
             targetGeneral.hand.push(tuxiTaken)
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【突袭】，获取了【${getGeneralName(victim)}】的${tuxiShownCard(state, targetGeneral, victim, tuxiTaken)}`)
             ctx.zhangliao_tuxi_pickedIndices.push(tIdx)

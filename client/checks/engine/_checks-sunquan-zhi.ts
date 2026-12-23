@@ -9,7 +9,7 @@ import { BasicCardName, CardCategory, CardSuit, SkillType, TurnPhase } from 'sgs
 import { handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
 import { beginActionPhase, handleEndTurn } from '../../src/engine/turn-manager'
 import {
-    ZHI_CAP, applyZhenxianPhaseEnd, chengfanNoLimit, chengfanRange, initChengfanMarks,
+    ZHI_CAP, applyZhenxianPhaseEnd, chengfanNoLimit, chengfanRange, initChengfanMarksState,
     resetZhenxianPhase, resolveChengfanDrawPhase,
 } from '../../src/engine/game-actions/sunquan-zhi-skills'
 import { getGeneralById } from '../../src/engine/generals'
@@ -54,10 +54,10 @@ function setup(marks = 2) {
 // ── ② 开局获得 2 个“志”，上限 8
 {
     const { s, g } = setup(0)
-    initChengfanMarks(s)
+    initChengfanMarksState(s)
     check('开局获得2个“志”', g.zhiMarks === 2, g.zhiMarks)
     g.zhiMarks = ZHI_CAP
-    initChengfanMarks(s)
+    initChengfanMarksState(s)
     check('“志”不会超过上限 8', g.zhiMarks === ZHI_CAP && ZHI_CAP === 8, g.zhiMarks)
 }
 

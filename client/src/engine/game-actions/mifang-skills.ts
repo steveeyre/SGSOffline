@@ -15,7 +15,7 @@ import { Card, GameState, GeneralInstance, ResponseType, type IntentRespond, typ
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
@@ -75,8 +75,8 @@ function resumeEndPhase(state: GameState): void {
 
 /** 选完目标：开始逐个结算展示 */
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'mifang_huoe', (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const ctx = skillPendingCtx(pending, 'mifang_huoe')
+    const candidates = ctx.candidateIndices ?? []
     if (String(data.action ?? '') === 'decline') {
         state.pendingResponseQueue.shift()
         addLog(state, `【${getGeneralName(general)}】放弃发动【火厄】`)
@@ -125,12 +125,12 @@ function huoeShowStep(
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'mifang_huoe_show', (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const ownerIdx = (ctx.mifang_huoe_ownerIndex as number) ?? -1
+    const ctx = skillPendingCtx(pending, 'mifang_huoe')
+    const ownerIdx = ctx.mifang_huoe_ownerIndex ?? -1
     const owner = state.generals[ownerIdx]
-    const targets = (ctx.mifang_huoe_targets as number[] | undefined) ?? []
-    const cursor = (ctx.mifang_huoe_cursor as number) ?? 0
-    const pool = ((ctx.mifang_huoe_pool as Card[] | undefined) ?? []).slice()
+    const targets = ctx.mifang_huoe_targets ?? []
+    const cursor = ctx.mifang_huoe_cursor ?? 0
+    const pool = (ctx.mifang_huoe_pool ?? []).slice()
     state.pendingResponseQueue.shift()
     if (!owner?.alive) {
         // 糜芳已阵亡：展示区直接进弃牌堆
@@ -196,9 +196,9 @@ function huoeDistribute(state: GameState, owner: GeneralInstance, pool: Card[], 
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'mifang_huoe_give', (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const pool = ((ctx.mifang_huoe_pool as Card[] | undefined) ?? []).slice()
-    const pips = (ctx.mifang_huoe_pips as number) ?? 0
+    const ctx = skillPendingCtx(pending, 'mifang_huoe')
+    const pool = (ctx.mifang_huoe_pool ?? []).slice()
+    const pips = ctx.mifang_huoe_pips ?? 0
     state.pendingResponseQueue.shift()
     if (pool.length === 0) {
         resumeEndPhase(state)
@@ -246,15 +246,15 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'mifang_huoe_discard', ((
 ) => {
     const picked = takePickedCardIds(general, pending, data, false)
     if ('error' in picked) return picked
-    const ctx = (pending.context ?? {}) as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'mifang_huoe')
     state.pendingResponseQueue.shift()
     const at = general.hand.findIndex((c) => c.id === picked.ids[0])
     if (at < 0) return { error: '手牌中没有此牌' }
     const [cost] = general.hand.splice(at, 1)
     state.discard.push(cost)
     addLog(state, `【${getGeneralName(general)}】【火厄】弃置${cardFullName(cost)}，取消剩余目标`)
-    const victim = state.generals[(ctx.mifang_huoe_targetIndex as number) ?? -1]
-    const pool = ((ctx.mifang_huoe_pool as Card[] | undefined) ?? [])
+    const victim = state.generals[ctx.mifang_huoe_targetIndex ?? -1]
+    const pool = ctx.mifang_huoe_pool ?? []
     if (victim?.alive) deps.dealDamage(state, general, victim, 1, undefined, { nature: 'fire' })
     huoeDistribute(state, general, pool, pool.reduce((n, c) => n + (c.value ?? 0), 0))
 }) as ResponseHandler)

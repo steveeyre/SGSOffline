@@ -29,7 +29,7 @@ import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget } from './damage'
@@ -113,7 +113,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XINGZUO, ((state, gen
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, XINGZUO, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, XINGZUO)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? [])]
     if (ids.length > 3) return { error: `至多替换 3 张（当前选了${ids.length}张）` }
     // 先整批校验，避免校验到一半把手牌拿掉
@@ -129,7 +129,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, XINGZUO, ((state, general, p
         chosen.push(general.hand.splice(i, 1)[0])
     }
     // 观看的三张在入队后可能被动过（摸牌 / 判定），这里按入队时记录 id 取；取不到就退回当前牌堆底三张
-    const viewedIds = (ctx.ruanyu_xingzuo_viewedIds as string[] | undefined) ?? []
+    const viewedIds = ctx.ruanyu_xingzuo_viewedIds ?? []
     const bottom: Card[] = []
     for (const id of viewedIds) {
         const i = state.deck.findIndex(c => c.id === id)
@@ -182,9 +182,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XINGZUO, ((state, genera
         addLog(state, `【${getGeneralName(general)}】放弃【兴作】的结束阶段效果`)
         return
     }
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, XINGZUO)
     const idx = data.targetIndex as number | undefined
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const cands = ctx.candidateIndices ?? []
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名有手牌的角色' }
     const target = state.generals[idx]
     if (!target?.alive || target.hand.length === 0) return { error: '该角色没有手牌' }
@@ -265,12 +265,12 @@ function miaoxianCandidates(state: GameState, general: GeneralInstance, trick: s
 }
 
 registerSkillResponse(ResponseType.SKILL_QICE_PICK, MIAOXIAN, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, MIAOXIAN)
     const trick = String(data.action ?? '') as TrickCardName
     if (!MIAOXIAN_TRICKS.includes(trick)) return { error: '请选择要使用的普通锦囊' }
     state.pendingResponseQueue.shift()
-    const suit = (ctx.ruanyu_miaoxian_suit as CardSuit | undefined) ?? CardSuit.SPADE
-    const value = (ctx.ruanyu_miaoxian_value as number | undefined) ?? 1
+    const suit = ctx.ruanyu_miaoxian_suit ?? CardSuit.SPADE
+    const value = ctx.ruanyu_miaoxian_value ?? 1
     const label = TRICK_LABEL[trick] ?? '锦囊'
     if (TRICK_NEEDS_TARGET.has(trick)) {
         const cands = miaoxianCandidates(state, general, trick)
@@ -290,8 +290,8 @@ registerSkillResponse(ResponseType.SKILL_QICE_PICK, MIAOXIAN, ((state, general, 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, MIAOXIAN, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, MIAOXIAN)
+    const cands = ctx.candidateIndices ?? []
     if (String(data.action ?? '') === 'decline') {
         state.pendingResponseQueue.shift()
         addLog(state, `【${getGeneralName(general)}】放弃【妙弦】的锦囊目标`)
@@ -301,8 +301,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, MIAOXIAN, ((state, gener
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
     const trick = String(ctx.ruanyu_miaoxian_trick ?? '') as TrickCardName
-    const suit = (ctx.ruanyu_miaoxian_suit as CardSuit | undefined) ?? CardSuit.SPADE
-    const value = (ctx.ruanyu_miaoxian_value as number | undefined) ?? 1
+    const suit = ctx.ruanyu_miaoxian_suit ?? CardSuit.SPADE
+    const value = ctx.ruanyu_miaoxian_value ?? 1
     const target = state.generals[idx]
     addLog(state, `【${getGeneralName(general)}】【妙弦】视为对【${getGeneralName(target)}】使用${TRICK_LABEL[trick] ?? '锦囊'}`)
     deps.executeVirtualTrick(state, general, trick, suit, value, [idx], true)

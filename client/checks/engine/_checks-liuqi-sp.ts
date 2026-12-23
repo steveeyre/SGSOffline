@@ -13,6 +13,7 @@ import { kongchengBlocksTarget } from '../../src/engine/target-predicates'
 import { generalHasSkill } from '../../src/engine/skill-state'
 import { maybeClearWenjiShadow, wenjiAvailable } from '../../src/engine/game-actions/liuqi-sp-skills'
 import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
+import { pendingCtx } from '../../src/engine/pending-context'
 
 const slash = (id: string, suit: CardSuit = CardSuit.SPADE, value = 7) =>
     card(id, BasicCardName.ATTACK, suit, value)
@@ -88,7 +89,7 @@ const setup = (seed: number) => {
     check('问计：交牌后由 SP刘琦选择二选一', choice?.type === ResponseType.SKILL_ACTIVATE_CONFIRM
         && (choice.context as any)?.skillId === 'liuqi_sp_wenji_choice', queue(s))
     check('问计：二选一携带交牌类别',
-        (choice?.context as any)?.wenjiCategory === 'basic', (choice?.context as any)?.wenjiCategory)
+        !!choice && pendingCtx(choice).liuqi_sp_wenji_category === 'basic', choice && pendingCtx(choice).liuqi_sp_wenji_category)
 }
 
 // ── ⑤：隐身 → 不计座次、不能用牌、不能被指定 ───────────────

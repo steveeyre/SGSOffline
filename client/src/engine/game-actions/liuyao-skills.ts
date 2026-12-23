@@ -519,29 +519,3 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_XIAJU_USE_TARGET, ((
     }
     askXiajuUseCard(state, owner)
 }) as ResponseHandler)
-
-// ─────────────────────────────────────────────────────────────
-// 供 AI / 检查使用的小工具
-// ─────────────────────────────────────────────────────────────
-
-/** 野破当前是否满足发动条件（已受伤角色数 = 手牌数，且本回合未用过） */
-export function liuyaoYepoReady(state: GameState, general: GeneralInstance): boolean {
-    if (!hasSkill(general, YEPO)) return false
-    if (general.skillsUsedThisTurn.includes(YEPO)) return false
-    if (general.hand.length === 0) return false
-    return liuyaoWoundedCount(state) === general.hand.length
-}
-
-/** 狭局当前是否可发动（有上一名回复/伤害牌使用者，且伤害牌使用者有牌可弃） */
-export function liuyaoXiajuReady(state: GameState, general: GeneralInstance): boolean {
-    if (!hasSkill(general, XIAJU)) return false
-    const heal = state.lastRecoverCardUserIndex === undefined ? undefined : state.generals[state.lastRecoverCardUserIndex]
-    const dmg = state.lastDamageCardUserIndex === undefined ? undefined : state.generals[state.lastDamageCardUserIndex]
-    if (!heal?.alive || !dmg?.alive) return false
-    return dmg.hand.length + equipCardsOfGeneral(dmg).length > 0
-}
-
-/** 方便 AI 报价时判断某张手牌当【杀】是否有合法目标 */
-export function liuyaoYepoSlashTargets(state: GameState, general: GeneralInstance): number[] {
-    return deps.slashTargetsInRange(state, general)
-}

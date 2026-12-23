@@ -17,7 +17,7 @@ import {
 import { addLog, getAttackRange } from '../game-state'
 import { cardFullName, isSlashCard } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerDamageModifyHook } from './damage-modify-hooks'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral, virtualCardRegistry } from './base'
@@ -80,8 +80,8 @@ registerSkillHandler(PIQI, ((state: GameState, general: GeneralInstance) => {
 }) as any)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${PIQI}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, PIQI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
     state.pendingResponseQueue.shift()
@@ -104,31 +104,11 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${PIQI}_target`, ((stat
     }
 }) as ResponseHandler)
 
-/** 辟奇后半段：此牌结算结束后，视为对原目标及一名如此做的角色使用【杀】 */
-export function pushPiqiSlashAsk(state: GameState, user: GeneralInstance, targetIdx: number): void {
-    if (!user.alive) return
-    const responders = user.piqiResponder !== undefined && user.piqiResponder !== targetIdx
-        ? [user.piqiResponder] : []
-    user.piqiResponder = undefined
-    state.pendingResponseQueue.push({
-        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
-        targetGeneralIndex: indexOfGeneral(state, user),
-        context: {
-            skillId: `${PIQI}_slash`,
-            skillName: '辟奇',
-            description: '视为对原目标及一名以此法打出【闪】的角色使用【杀】',
-            autoExecute: true,
-            dengai_shan_piqi_target: targetIdx,
-            dengai_shan_piqi_extra: responders,
-        },
-    })
-}
-
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${PIQI}_slash`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, PIQI)
     state.pendingResponseQueue.shift()
     if (!general.alive) return
-    const targets = [Number(ctx.dengai_shan_piqi_target ?? -1), ...((ctx.dengai_shan_piqi_extra as number[] | undefined) ?? [])]
+    const targets = [Number(ctx.dengai_shan_piqi_target ?? -1), ...(ctx.dengai_shan_piqi_extra ?? [])]
         .filter((i) => i >= 0 && state.generals[i]?.alive)
     if (targets.length === 0) return
     for (const idx of [...new Set(targets)]) {

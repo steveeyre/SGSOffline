@@ -35,9 +35,10 @@ import { addLog, getHandLimit } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralById, getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerCardGainHook } from './card-gain-hooks'
-import { currentPhaseKey, hasSkill, recoverHp } from './base'
+import { currentPhaseKey, hasSkill, recoverHp, markWineUsed } from './base'
 import {
     askChooseTarget, askSkill, indexOfGeneral,
 } from './damage'
@@ -162,7 +163,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${FANCE}_use`, ((sta
         count: general.hand.length,
         mode: 'discard',
         candidateCardIds: general.hand.map(c => c.id),
-        extra: { minCount: need, mandatory: true, fanceAction: action },
+        extra: { minCount: need, mandatory: true, changxi_fance_action: action },
     })
 }) as ResponseHandler)
 
@@ -192,8 +193,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${FANCE}_field`, ((state, g
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${FANCE}_pay`, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const action = String(ctx.fanceAction ?? '')
+    const ctx = skillPendingCtx(pending, FANCE)
+    const action = ctx.changxi_fance_action ?? ''
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length === 0) return { error: '请选择手牌' }
     if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择自己的手牌' }
@@ -220,17 +221,17 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${FANCE}_pay`, ((state, gen
     }
     addLog(state, `【${getGeneralName(general)}】【反侧】将${paid.length}张手牌当【出其不意】使用`)
     askChooseTarget(state, general, `${FANCE}_target`, '反侧', '选择【出其不意】的目标', cands,
-        { fanceSuit: suit, fanceValue: value })
+        { changxi_fance_suit: suit, changxi_fance_value: value })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${FANCE}_target`, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, FANCE)
+    const cands = ctx.candidateIndices ?? []
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
-    const suit = (ctx.fanceSuit as CardSuit | undefined) ?? CardSuit.HEART
-    const value = (ctx.fanceValue as number | undefined) ?? 1
+    const suit = ctx.changxi_fance_suit ?? CardSuit.HEART
+    const value = ctx.changxi_fance_value ?? 1
     deps.executeVirtualTrick(state, general, TrickCardName.CHUYI, suit, value, [idx], true)
 }) as ResponseHandler)
 
@@ -293,11 +294,11 @@ function startXiangfuGive(
             candidateCardIds: giver.hand.map(c => c.id),
             immediate: true,
             extra: {
-                xiangfuGeneralIndex: ownerIdx,
-                xiangfuTargetIndex: targetIdx,
-                xiangfuD0: d0,
-                xiangfuRemain: givers.slice(1),
-                xiangfuReceiverIndex: receiverIdx,
+                liulanzhi_xiangfu_generalIndex: ownerIdx,
+                liulanzhi_xiangfu_targetIndex: targetIdx,
+                liulanzhi_xiangfu_d0: d0,
+                liulanzhi_xiangfu_remain: givers.slice(1),
+                liulanzhi_xiangfu_receiverIndex: receiverIdx,
                 mandatory: true,
             },
         })
@@ -342,7 +343,7 @@ function finishXiangfu(state: GameState, ownerIdx: number, targetIdx: number, d0
         return
     }
     if (item === 2) {
-        general.wineDrunk = true
+        markWineUsed(state, general)
         addLog(state, `【${getGeneralName(general)}】【相赴】视为使用【酒】，本回合下一张【杀】伤害+1`)
         return
     }
@@ -359,7 +360,8 @@ function finishXiangfu(state: GameState, ownerIdx: number, targetIdx: number, d0
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIANGFU, ((state, general, pending, data) => {
-    const cands = ((pending.context as Record<string, any>).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, XIANGFU)
+    const cands = ctx.candidateIndices ?? []
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名其他男性角色' }
     const target = state.generals[idx]
@@ -375,29 +377,30 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, XIANGFU, ((state, genera
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIANGFU}_give`, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, XIANGFU)
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     if (ids.length !== 1) return { error: '请选择一张手牌' }
     const card = general.hand.find(c => c.id === ids[0])
     if (!card) return { error: '只能选择自己的手牌' }
-    const receiver = state.generals[ctx.xiangfuReceiverIndex as number]
+    const receiver = state.generals[ctx.liulanzhi_xiangfu_receiverIndex ?? -1]
     if (!receiver?.alive) return { error: '对方已阵亡' }
     state.pendingResponseQueue.shift()
     general.hand.splice(general.hand.indexOf(card), 1)
     receiver.hand.push(card)
     addLog(state, `【${getGeneralName(general)}】将${cardFullName(card)}交给【${getGeneralName(receiver)}】`)
-    const ownerIdx = Number(ctx.xiangfuGeneralIndex)
-    const targetIdx = Number(ctx.xiangfuTargetIndex)
-    const remain = (ctx.xiangfuRemain as number[] | undefined) ?? []
+    const ownerIdx = ctx.liulanzhi_xiangfu_generalIndex ?? -1
+    const targetIdx = ctx.liulanzhi_xiangfu_targetIndex ?? -1
+    const remain = ctx.liulanzhi_xiangfu_remain ?? []
     if (remain.length > 0) {
-        startXiangfuGive(state, ownerIdx, targetIdx, Number(ctx.xiangfuD0 ?? 0), remain)
+        startXiangfuGive(state, ownerIdx, targetIdx, ctx.liulanzhi_xiangfu_d0 ?? 0, remain)
         return
     }
-    finishXiangfu(state, ownerIdx, targetIdx, Number(ctx.xiangfuD0 ?? 0))
+    finishXiangfu(state, ownerIdx, targetIdx, ctx.liulanzhi_xiangfu_d0 ?? 0)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XIANGFU}_slash`, ((state, general, pending, data) => {
-    const cands = ((pending.context as Record<string, any>).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, XIANGFU)
+    const cands = ctx.candidateIndices ?? []
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择【杀】的目标' }
     state.pendingResponseQueue.shift()

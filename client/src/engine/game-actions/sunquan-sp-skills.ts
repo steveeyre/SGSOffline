@@ -353,11 +353,3 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LVMENG_SP_JIEJIANG
     if (general.hp > general.maxHp) general.hp = general.maxHp
     addLog(state, `【${getGeneralName(general)}】发动【揭江】，减 1 点体力上限，“克己”“博图”中的“1”改为“2”`)
 }) as ResponseHandler)
-
-/** 技能类型表：供 skill-packages / 文本检查引用 */
-export const SUNQUAN_SP_SKILL_TYPES: Record<string, SkillType> = {
-    [SUNQUAN_SP_ZHIHENG]: SkillType.ACTIVE,
-    [LVMENG_SP_KEJI]: SkillType.ACTIVE,
-    [LVMENG_SP_BOTU]: SkillType.ACTIVE,
-    [LVMENG_SP_JIEJIANG]: SkillType.LIMITED,
-}

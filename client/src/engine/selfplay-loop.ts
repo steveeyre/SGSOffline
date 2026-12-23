@@ -75,8 +75,23 @@ export interface SelfPlayLoopOptions {
     ignoreGameOver?: boolean
     step?: SelfPlayStepOptions
     onDecision?: (decision: SelfPlayDecision) => void
+    /**
+     * 每步推进后回调一次（含被跳过、卡死的步），带本步开始前的回合/阶段与日志长度。
+     * 只读观测用（规则对账器 `rule-reconciler.ts` 靠它把新日志归到对应回合），不传时零开销。
+     */
+    onStep?: (state: GameState, info: SelfPlayStepInfo) => void
     /** 判定卡死时被调用，用于打印局面快照 */
     onStuck?: (state: GameState, steps: number) => void
+}
+
+/** 一步开始前的上下文：本步产生的日志归到这一步起点的回合与阶段 */
+export interface SelfPlayStepInfo {
+    seed: number
+    step: number
+    turnSerialBefore: number | undefined
+    turnPhaseBefore: GameState['turnPhase']
+    /** 本步开始前 `state.log.length`，本步新产生的日志是 `state.log.slice(logLengthBefore)` */
+    logLengthBefore: number
 }
 
 export interface SelfPlayLoopResult {
@@ -105,6 +120,8 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
         if (state.phase === GamePhase.GAME_OVER) return { ok: true, steps, state, seed }
         // 步开始时的回合阶段：技能发动（观星/突袭/洛神…）按它归桶
         const phaseBefore = state.turnPhase
+        const turnSerialBefore = state.turnSerial
+        const logLengthBefore = state.log.length
         // 动作条件特征要前后对比：只在训练口径下采，避免给普通对局加开销
         const trainSample = !!opts.step?.withActionPrior
         const beforeSnap = trainSample ? actionSnapshot(state) : undefined
@@ -124,6 +141,7 @@ export function runSelfPlayLoop(seed: number, state: GameState, opts: SelfPlayLo
         })
         // 开发/检查构建的运行时 invariant 监控（SGS_INVARIANT_MONITOR=1 时开启；关闭时零开销）
         assertStateInvariants(state, { seed, step: steps })
+        opts.onStep?.(state, { seed, step: steps, turnSerialBefore, turnPhaseBefore: phaseBefore, logLengthBefore })
         const skill = takeSkillTrace() ?? undefined
         if (step.outcome === 'stuck') {
             // 模式已自行判定胜负时，卡死只说明无行动可做，不算失败

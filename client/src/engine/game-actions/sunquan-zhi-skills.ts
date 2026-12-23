@@ -16,6 +16,7 @@ import { ensureDeck } from '../deck'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { pendingCtx } from '../pending-context'
 import { ZHI_CAP, chengfanNoLimit, chengfanRange, currentPhaseKey, hasSkill, inChengfanRange, indexOfGeneral } from './base'
 import {
     askChooseTarget, askSkill, dealDamage, drawForGeneral, lowValueCard, removeCardFromHandOrEquip,
@@ -59,7 +60,7 @@ const draw = (state: GameState, general: GeneralInstance, n: number): number => 
 export { ZHI_CAP, chengfanRange, inChengfanRange, chengfanNoLimit }
 
 /** 游戏开始时获得 2 个“志”（锁定技部分） */
-export function initChengfanMarks(state: GameState): void {
+export function initChengfanMarksState(state: GameState): void {
     for (const general of state.generals) {
         if (!general.alive || !hasSkill(general, 'sunquan_zhi_chengfan')) continue
         if ((general.zhiMarks ?? 0) > 0) continue
@@ -296,7 +297,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'liwan_biejun', ((sta
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'liwan_biejun_give', ((state, general, pending, data) => {
     const picked = takePickedCardIds(general, pending, data, false)
     if ('error' in picked) return picked
-    const holder = state.generals[(pending.context as Record<string, any>)?.liwan_biejun_ownerIndex ?? -1]
+    const holder = state.generals[pendingCtx(pending).liwan_biejun_ownerIndex ?? -1]
     if (!holder?.alive) return
     state.pendingResponseQueue.shift()
     const idx = general.hand.findIndex((c) => c.id === picked.ids[0])

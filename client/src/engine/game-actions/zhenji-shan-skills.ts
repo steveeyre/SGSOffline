@@ -17,7 +17,7 @@ import {
 import { addLog } from '../game-state'
 import { cardDisplayName, cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     AOE_VIRTUAL_TRICKS, VIRTUAL_TRICK_NAMES, clearEquipSlot, currentPhaseKey, hasSkill, indexOfGeneral,
@@ -92,19 +92,19 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${CHENGXIAN}_card`, ((state
         `将${cardDisplayName(card)}当作哪张普通锦囊使用（本回合未以此法使用过）`,
         {
             options: names.map((n) => ({ action: `cx:${n}`, label: `【${cardDisplayName({ name: n })}】` })),
-            cx_card: card.id,
+            zhenji_shan_chengxian_cardId: card.id,
         }, true)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${CHENGXIAN}_name`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENGXIAN)
     state.pendingResponseQueue.shift()
     const action = String(data.action ?? '')
     if (!action.startsWith('cx:')) return { error: '请选择要使用的锦囊' }
     const name = action.slice(3) as TrickCardName
     if (!TRICK_POOL.includes(name)) return { error: '这个牌名不能作为称贤的锦囊' }
     if ((general.chengxianUsedNames ?? []).includes(name)) return { error: '本回合已用称贤使用过此牌名' }
-    const cardId = String(ctx.cx_card ?? '')
+    const cardId = ctx.zhenji_shan_chengxian_cardId ?? ''
     const card = general.hand.find((c) => c.id === cardId)
     if (!card) return { error: '那张手牌已不在手里' }
     // 成本：这张手牌置入弃牌堆
@@ -124,21 +124,23 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${CHENGXIAN}_name`, 
         return
     }
     askChooseTarget(state, general, `${CHENGXIAN}_target`, '称贤', `选择${label}的目标`, cands, {
-        cx_name: name,
-        cx_suit: card.suit,
-        cx_value: card.value,
+        zhenji_shan_chengxian_name: name,
+        zhenji_shan_chengxian_suit: card.suit,
+        zhenji_shan_chengxian_value: card.value,
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${CHENGXIAN}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, CHENGXIAN)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一个合法的目标' }
     state.pendingResponseQueue.shift()
-    const name = String(ctx.cx_name ?? '') as TrickCardName
-    if (!TRICK_POOL.includes(name)) return
-    executeVirtualTrick(state, general, name, ctx.cx_suit as any, Number(ctx.cx_value ?? 1), [idx], false)
+    const name = ctx.zhenji_shan_chengxian_name
+    if (!name || !TRICK_POOL.includes(name)) return
+    executeVirtualTrick(state, general, name,
+        ctx.zhenji_shan_chengxian_suit ?? CardSuit.SPADE,
+        ctx.zhenji_shan_chengxian_value ?? 1, [idx], false)
 }) as ResponseHandler)
 
 // ── 济乡：他人代打基本牌 ──────────────────────────────────────
@@ -226,14 +228,14 @@ export function maybeJixiangHelp(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${JIXIANG}_ask`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, JIXIANG)
     state.pendingResponseQueue.shift()
-    const targetIdx = Number(ctx.zhenji_shan_jixiang_target ?? -1)
+    const targetIdx = ctx.zhenji_shan_jixiang_target ?? -1
     const needed = String(ctx.zhenji_shan_jixiang_needed ?? '') as BasicCardName
     // 不发动：把被帮助角色原本的放弃意图原样重放（此时队首已恢复为那条响应询问）
     if (String(data.action ?? '') !== 'accept') {
-        const passPlayerId = String(ctx.zhenji_shan_jixiang_pass_playerId ?? '')
-        const pass = (ctx.zhenji_shan_jixiang_pass ?? {}) as Record<string, unknown>
+        const passPlayerId = ctx.zhenji_shan_jixiang_pass_playerId ?? ''
+        const pass = ctx.zhenji_shan_jixiang_pass ?? {}
         if (passPlayerId) handleRespondImpl(state, passPlayerId, pass as any)
         return
     }
@@ -260,10 +262,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${JIXIANG}_ask`, ((s
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIXIANG}_discard`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, JIXIANG)
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     if (ids.length !== 1) return { error: '请弃置一张牌' }
-    const targetIdx = Number(ctx.zhenji_shan_jixiang_target ?? -1)
+    const targetIdx = ctx.zhenji_shan_jixiang_target ?? -1
     const needed = String(ctx.zhenji_shan_jixiang_needed ?? '') as BasicCardName
     const target = state.generals[targetIdx]
     if (!target?.alive) return { error: '需要响应的角色已不在场' }

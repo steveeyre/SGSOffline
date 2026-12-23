@@ -13,7 +13,7 @@
  *   3. 结算额外收益：摸一张牌 / 没有。
  *
  * 依赖方向：本文件不 import index.ts 之外的结算入口，由 index.ts 侧的 triggerShefu /
- * expShefuNegateAvailable 委托进来，避免再用一份重复实现。
+ * shefuNegateApplies 委托进来，避免再用一份重复实现。
  */
 import { IntentUseCard, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { cardDisplayName, cardFullName } from '../card-utils'
@@ -189,7 +189,7 @@ function findNegateIndex(
 export type ShefuResume = ShefuResumeContext
 
 /**
- * 其他角色使用牌时的设伏询问（由 card-use.ts 的 expShefuNegateAvailable 钩子委托）。
+ * 其他角色使用牌时的设伏询问（由 card-use.ts 的 shefuNegateApplies 钩子委托）。
  * 返回 true 表示本次用牌已被扣住，等设伏的响应处理完再继续。
  */
 export function shefuNegateOnUse(
@@ -286,9 +286,10 @@ const makePlaceHandler = (id: ShefuSkillId): ResponseHandler => (state, general,
         }
         const name = isNameShefu(id) ? String(ctx.fubingName ?? '') : ''
         general.fubing = [...(general.fubing ?? []), { card: taken, name }]
+        // 扣置的牌与记录的牌名是仅设伏拥有者可见的私密信息，只写入其私有日志
         addLog(state, isNameShefu(id)
             ? `【${getGeneralName(general)}】【设伏】扣置${cardFullName(taken)}，记录牌名${cardDisplayName({ name } as Card)}`
-            : `【${getGeneralName(general)}】【设伏】扣置${cardFullName(taken)}为“伏兵”`)
+            : `【${getGeneralName(general)}】【设伏】扣置${cardFullName(taken)}为“伏兵”`, undefined, general.playerId)
         // 莽伏（SP陈宫）的“发动等量次设伏”
         const remain = ((ctx.fubingCount as number) ?? 1) - 1
         if (remain > 0) {

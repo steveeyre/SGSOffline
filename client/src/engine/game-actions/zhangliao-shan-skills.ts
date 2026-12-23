@@ -9,7 +9,7 @@
 import { GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { gainRandomCardFrom } from './card-play'
@@ -58,8 +58,8 @@ registerSkillHandler(TUWEI, ((state: GameState, general: GeneralInstance) => {
 }) as any)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${TUWEI}_pick`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, `${TUWEI}_pick`)
+    const cands = ctx.candidateIndices ?? []
     const picked = (data.targetIndices ?? []) as number[]
     if (picked.length === 0) return { error: '至少选择一名角色' }
     if (picked.some((i) => !cands.includes(i))) return { error: '选择了不合法的角色' }

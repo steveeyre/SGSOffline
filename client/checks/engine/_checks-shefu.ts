@@ -10,7 +10,8 @@ import { BasicCardName, CardCategory, CardSuit, ResponseType, TrickCardName } fr
 import { handleRespond, processAutoExecutePending, triggerShefu } from '../../src/engine/game-actions'
 import { shefuNegateOnUse, shefuNegateOnUseWithResume } from '../../src/engine/game-actions/shefu'
 import { pendingCtx } from '../../src/engine/pending-context'
-import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
+import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
+import { toClientView } from '../../src/engine/game-state'
 import { buildMatch as build, card, check, findPending, finishChecks } from '../harness'
 
 console.log('[设伏：程昱版 / ☆设伏]')
@@ -38,6 +39,10 @@ const deckOf = (n: number, tag: string) => Array.from({ length: n }, (_, i) =>
     check('程昱：伏兵记录的是牌名', cy.fubing?.length === 1 && cy.fubing[0].name === 'attack',
         cy.fubing)
     check('程昱：扣置后手牌减少', cy.hand.length === 0, cy.hand.length)
+    const ownerLog = toClientView(s, HUMAN_PLAYER_ID).log.map(e => e.text).join('\n')
+    const otherLog = toClientView(s, AI_PLAYER_ID).log.map(e => e.text).join('\n')
+    check('程昱：设伏扣置牌与牌名只对程昱可见', ownerLog.includes('记录牌名') && !otherLog.includes('记录牌名'),
+        { ownerLog: ownerLog.slice(-80), otherLog: otherLog.slice(-80) })
 }
 
 // ── 程昱②：按牌名令此牌无效，并摸一张牌

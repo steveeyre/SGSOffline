@@ -17,7 +17,7 @@ import { addLog } from '../game-state'
 import { cardDisplayName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { drawCards } from '../deck'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { dealDamage, loseHp, removeCardFromHandOrEquip } from './damage'
@@ -82,8 +82,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DRAW_CONFIRM, ((
     data,
 ) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[(ctx.wangrong_jizhan_owner as number | undefined) ?? indexOfGeneral(state, general)]
+    const ctx = skillPendingCtx(pending, 'wangrong_jizhan')
+    const owner = state.generals[ctx.wangrong_jizhan_owner ?? indexOfGeneral(state, general)]
     const skipAction = Boolean(ctx.wangrong_jizhan_skipAction)
     const action = String((data as { action?: string }).action ?? 'decline')
     if (!owner?.alive) return
@@ -141,8 +141,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIZHAN_CHOICE, ((
     data,
 ) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[(ctx.wangrong_jizhan_owner as number | undefined) ?? indexOfGeneral(state, general)]
+    const ctx = skillPendingCtx(pending, 'wangrong_jizhan')
+    const owner = state.generals[ctx.wangrong_jizhan_owner ?? indexOfGeneral(state, general)]
     const skipAction = Boolean(ctx.wangrong_jizhan_skipAction)
     if (!owner?.alive) return
     const action = String((data as { action?: string }).action ?? 'stop')
@@ -198,8 +198,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIZHAN_DAMAGE, ((
     data,
 ) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[(ctx.wangrong_jizhan_owner as number | undefined) ?? indexOfGeneral(state, general)]
+    const ctx = skillPendingCtx(pending, 'wangrong_jizhan')
+    const owner = state.generals[ctx.wangrong_jizhan_owner ?? indexOfGeneral(state, general)]
     const skipAction = Boolean(ctx.wangrong_jizhan_skipAction)
     if (!owner?.alive) return
     const action = String((data as { action?: string }).action ?? 'decline')
@@ -232,8 +232,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, JIZHAN_TARGET, ((
     data,
 ) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[(ctx.wangrong_jizhan_owner as number | undefined) ?? indexOfGeneral(state, general)]
+    const ctx = skillPendingCtx(pending, 'wangrong_jizhan')
+    const owner = state.generals[ctx.wangrong_jizhan_owner ?? indexOfGeneral(state, general)]
     const skipAction = Boolean(ctx.wangrong_jizhan_skipAction)
     if (!owner?.alive) return
     const target = data.targetIndex === undefined ? undefined : state.generals[data.targetIndex]
@@ -416,10 +416,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, FUSONG_TARGET, ((
     data,
 ) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'wangrong_fusong')
     const targetIdx = data.targetIndex as number | undefined
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const allowed = ctx.candidateIndices ?? []
     if (!target?.alive || targetIdx === undefined || !allowed.includes(targetIdx)) return
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -446,8 +446,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, FUSONG_CHOICE, ((
     data,
 ) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const target = state.generals[(ctx.wangrong_fusong_target as number | undefined) ?? indexOfGeneral(state, general)]
+    const ctx = skillPendingCtx(pending, 'wangrong_fusong')
+    const target = state.generals[ctx.wangrong_fusong_target ?? indexOfGeneral(state, general)]
     if (!target) return
     const action = String((data as { action?: string }).action ?? 'fengzi')
     const gain = action === 'jizhan' ? WANGRONG_JIZHAN : WANGRONG_FENGZI

@@ -18,14 +18,14 @@ import { randomInt } from '../rng'
 import { applyCardNullifiedHooks, applyNegateResolvedHooks } from '../rule-hooks'
 import { consumeSkillUse, skillUseBlocked } from '../skill-limit'
 import { AUTO_EXECUTE_HANDLERS } from './auto-execute'
-import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill } from './base'
+import { clearEquipSlot, currentRound, detachCardFromHandOrEquip, findCardInHandOrEquip, hasSkill, hasWeimu, markZhenyuUsed, pickZhenyuChainTarget, pushReplacedEquip, recoverHp, triggerXiaoji, xianzhenIgnoresArmor, zhanshenEffect, zhenyuBlockedReason , hasWushuangSkill, wineUsableThisTurn } from './base'
 import { askJizhiAfterNegate, askSkill, chainGeneral, checkMingzhe, dealDamage, drawForGeneral, handleDeath, removeCardFromHandOrEquip, triggerNishou } from './damage'
 import { maybeLiubaLiuzhuanMark } from './weizi-skills'
 import { applyMengmoSwap } from './mengmo-swap'
 import { maybeZhujunShanJujiang } from './wangyun-zu-skills'
 import { maybeZhangliaoMouTuxi } from './zhangliao-mou-skills'
 import { runCardGainHooks, runHandIncreaseHooks } from './card-gain-hooks'
-import { handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate } from './dodge-response'
+import { handleDodgeResponse, handleDodgeSucceeded, isCardUsableAsDodge, jianECannotNegate, markJianENegate, startAocaiPanel } from './dodge-response'
 
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, EquipmentCardName, GameMode, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TrickType, TurnPhase, IntentUseSkill, isSpireVariant } from 'sgsoffline-shared'
 
@@ -67,7 +67,7 @@ interface SkillUseCaseArgs {
     removeCardsFromHand: (ids: string[]) => { error: string } | Card[]
 }
 
-export interface initRespondBatchDeps {
+export interface InitRespondBatchDeps {
     applyDongxuDodge: typeof import('./index').applyDongxuDodge
     applyLingshuResponse: typeof import('./index').applyLingshuResponse
     applyXuanzhuResponse: typeof import('./respond-tail').applyXuanzhuResponse
@@ -95,39 +95,41 @@ export interface initRespondBatchDeps {
     triggerJianjiang: typeof import('./card-play-tail').triggerJianjiang
     tuxiPickCap: typeof import('./respond-helpers').tuxiPickCap
     tuxiShownCard: typeof import('./respond-helpers').tuxiShownCard
+    validateTuxiRequestedCard: typeof import('./respond-helpers').validateTuxiRequestedCard
     zhenshanRequiredBasic: typeof import('./respond-tail').zhenshanRequiredBasic
 }
 
-let applyDongxuDodge: initRespondBatchDeps['applyDongxuDodge']
-let applyLingshuResponse: initRespondBatchDeps['applyLingshuResponse']
-let applyXuanzhuResponse: initRespondBatchDeps['applyXuanzhuResponse']
-let applyZhendanRespond: initRespondBatchDeps['applyZhendanRespond']
-let blockedByQianxi: initRespondBatchDeps['blockedByQianxi']
-let cannotUseHandCards: initRespondBatchDeps['cannotUseHandCards']
-let consumeWineBonus: initRespondBatchDeps['consumeWineBonus']
-let continueFromPrepPhase: initRespondBatchDeps['continueFromPrepPhase']
-let equippedCount: initRespondBatchDeps['equippedCount']
-let finishTurn: initRespondBatchDeps['finishTurn']
-let fuqiBlocksResponse: initRespondBatchDeps['fuqiBlocksResponse']
-let gainedHandBaseline: initRespondBatchDeps['gainedHandBaseline']
-let getDirectionalTargets: initRespondBatchDeps['getDirectionalTargets']
-let isZhichiImmune: initRespondBatchDeps['isZhichiImmune']
+let applyDongxuDodge: InitRespondBatchDeps['applyDongxuDodge']
+let applyLingshuResponse: InitRespondBatchDeps['applyLingshuResponse']
+let applyXuanzhuResponse: InitRespondBatchDeps['applyXuanzhuResponse']
+let applyZhendanRespond: InitRespondBatchDeps['applyZhendanRespond']
+let blockedByQianxi: InitRespondBatchDeps['blockedByQianxi']
+let cannotUseHandCards: InitRespondBatchDeps['cannotUseHandCards']
+let consumeWineBonus: InitRespondBatchDeps['consumeWineBonus']
+let continueFromPrepPhase: InitRespondBatchDeps['continueFromPrepPhase']
+let equippedCount: InitRespondBatchDeps['equippedCount']
+let finishTurn: InitRespondBatchDeps['finishTurn']
+let fuqiBlocksResponse: InitRespondBatchDeps['fuqiBlocksResponse']
+let gainedHandBaseline: InitRespondBatchDeps['gainedHandBaseline']
+let getDirectionalTargets: InitRespondBatchDeps['getDirectionalTargets']
+let isZhichiImmune: InitRespondBatchDeps['isZhichiImmune']
 let isCardUsableAsAttack: (general: GeneralInstance, card: Card) => boolean
-let maybeCongjian: initRespondBatchDeps['maybeCongjian']
-let maybeDoubleSwords: initRespondBatchDeps['maybeDoubleSwords']
-let maybeHongyuan: initRespondBatchDeps['maybeHongyuan']
-let maybeQianya: initRespondBatchDeps['maybeQianya']
-let maybeWeishuDraw: initRespondBatchDeps['maybeWeishuDraw']
-let maybeYingtuTrigger: initRespondBatchDeps['maybeYingtuTrigger']
-let ownershipBaseline: initRespondBatchDeps['ownershipBaseline']
-let resolveNegateWindow: initRespondBatchDeps['resolveNegateWindow']
-let slashLimitReached: initRespondBatchDeps['slashLimitReached']
-let triggerJianjiang: initRespondBatchDeps['triggerJianjiang']
-let tuxiPickCap: initRespondBatchDeps['tuxiPickCap']
-let tuxiShownCard: initRespondBatchDeps['tuxiShownCard']
-let zhenshanRequiredBasic: initRespondBatchDeps['zhenshanRequiredBasic']
+let maybeCongjian: InitRespondBatchDeps['maybeCongjian']
+let maybeDoubleSwords: InitRespondBatchDeps['maybeDoubleSwords']
+let maybeHongyuan: InitRespondBatchDeps['maybeHongyuan']
+let maybeQianya: InitRespondBatchDeps['maybeQianya']
+let maybeWeishuDraw: InitRespondBatchDeps['maybeWeishuDraw']
+let maybeYingtuTrigger: InitRespondBatchDeps['maybeYingtuTrigger']
+let ownershipBaseline: InitRespondBatchDeps['ownershipBaseline']
+let resolveNegateWindow: InitRespondBatchDeps['resolveNegateWindow']
+let slashLimitReached: InitRespondBatchDeps['slashLimitReached']
+let triggerJianjiang: InitRespondBatchDeps['triggerJianjiang']
+let tuxiPickCap: InitRespondBatchDeps['tuxiPickCap']
+let tuxiShownCard: InitRespondBatchDeps['tuxiShownCard']
+let validateTuxiRequestedCard: InitRespondBatchDeps['validateTuxiRequestedCard']
+let zhenshanRequiredBasic: InitRespondBatchDeps['zhenshanRequiredBasic']
 
-export function initRespondBatch(deps: initRespondBatchDeps): void {
+export function initRespondBatch(deps: InitRespondBatchDeps): void {
     applyDongxuDodge = deps.applyDongxuDodge
     applyLingshuResponse = deps.applyLingshuResponse
     applyXuanzhuResponse = deps.applyXuanzhuResponse
@@ -155,6 +157,7 @@ export function initRespondBatch(deps: initRespondBatchDeps): void {
     triggerJianjiang = deps.triggerJianjiang
     tuxiPickCap = deps.tuxiPickCap
     tuxiShownCard = deps.tuxiShownCard
+    validateTuxiRequestedCard = deps.validateTuxiRequestedCard
     zhenshanRequiredBasic = deps.zhenshanRequiredBasic
 }
 
@@ -627,13 +630,21 @@ export function processAutoExecutePendingImpl(state: GameState): void {
 
         // 仁王盾：目标有仁王盾 + 攻击牌为黑色 + 攻击者无青釭剑 → 自动防御
         if (pending.type === ResponseType.DODGE) {
-            const dodgeCtx = ctx as { attackerGeneralIndex: number; attackCard?: Card }
+            const dodgeCtx = ctx as { attackerGeneralIndex: number; attackCard?: Card; unavoidable?: boolean }
             const target = state.generals[pending.targetGeneralIndex]
             const attacker = dodgeCtx.attackerGeneralIndex >= 0 ? state.generals[dodgeCtx.attackerGeneralIndex] : null
             // 智迟（陈宫）：本回合受到伤害后，【杀】对其无效 → 直接取消（统一拦截所有“代为出杀”入口）
             if (target && isZhichiImmune(state, target)) {
                 addLog(state, `【${getGeneralName(target)}】的【智迟】使【杀】对其无效`)
                 state.pendingResponseQueue.shift()
+                continue
+            }
+            // 不可被响应的【杀】（问计 / 伏骑 / 烈弓 / 诈降等）：不再询问出闪，直接按未出闪结算伤害。
+            // 不能落到下面伏骑/自动结算分支——那里的 context 读的是 sourceGeneralIndex（锦囊），
+            // 杀用的是 attackerGeneralIndex，会把 DODGE 出队后什么也不做（表现为「此杀未结算」）。
+            if (target?.alive && dodgeCtx.unavoidable) {
+                addLog(state, `【${getGeneralName(target)}】不能响应此【杀】`)
+                handleDodgeResponse(state, target, pending, {} as any)
                 continue
             }
             if (target?.equip.armor?.name === EquipmentCardName.NIOH_SHIELD
@@ -716,7 +727,7 @@ export function tryAoeVirtualDodge(
     targetGeneral: GeneralInstance,
     action: string | undefined,
     data: IntentRespond,
-): { handled?: boolean; error?: string } {
+): { handled?: boolean; error?: string; awaitingPanel?: boolean } {
     if (!action) return {}
     if (action === 'zhendan') {
         const outcome = applyZhendanRespond(state, targetGeneral, data.cardId, BasicCardName.DODGE)
@@ -778,21 +789,9 @@ export function tryAoeVirtualDodge(
         if (state.activeGeneralIndex === state.generals.indexOf(targetGeneral)) {
             return { error: '【傲才】只能在回合外发动' }
         }
-        if (state.deck.length === 0) return { error: '牌堆为空' }
-        // 界傲才：无手牌时改为观看四张
-        const aocaiCount = hasSkill(targetGeneral, 'zhugeke_jie_aocai') && targetGeneral.hand.length === 0 ? 4 : 2
-        const top = state.deck.splice(0, Math.min(aocaiCount, state.deck.length))
-        const usable = top.find(c => isCardUsableAsDodge(targetGeneral, c) && !blockedByQianxi(targetGeneral, c))
-        if (!usable) {
-            state.deck.unshift(...top)
-            addLog(state, `【${getGeneralName(targetGeneral)}】发动【傲才】未找到可用的【闪】`)
-            // 翻不到闪是技能的合法结果，留在同一个 pending 上让调用方按「没闪」放弃。
-            return {}
-        }
-        state.deck.unshift(...top.filter(c => c !== usable))
-        state.discard.push(usable)
-        addLog(state, `【${getGeneralName(targetGeneral)}】发动【傲才】，视为打出【闪】抵挡万箭齐发`)
-        return { handled: true }
+        const started = startAocaiPanel(state, targetGeneral, state.pendingResponseQueue[0], 'aoe')
+        if (started && 'error' in started) return { error: started.error }
+        return { handled: true, awaitingPanel: true }
     }
     if (action === 'shifei') {
         if (!hasSkill(targetGeneral, 'guotu_shifei')) return { error: '你没有此技能' }
@@ -846,15 +845,34 @@ export function confirmCaseZhangliaoTuxi({
         const zhangliao_tuxi_cap = tuxiPickCap(targetGeneral, tuxiSkipAllDraw)
         if (tuxiUnique.length > zhangliao_tuxi_cap) return { error: `最多选择${zhangliao_tuxi_cap}名角色` }
         const tuxiSelfIdx = state.generals.indexOf(targetGeneral)
-        for (const tIdx of tuxiUnique) {
+        const requestedIds = Array.isArray(data.cardIds) ? data.cardIds
+            : (typeof data.cardId === 'string' && tuxiUnique.length === 1 ? [data.cardId] : [])
+        if (requestedIds.length > tuxiUnique.length) return { error: '指定的牌数超过目标数' }
+        const requestedCards: Array<Card | undefined> = []
+        for (let i = 0; i < tuxiUnique.length; i++) {
+            const tIdx = tuxiUnique[i]
             const victim = state.generals[tIdx]
             if (!victim?.alive || victim.hand.length === 0) return { error: `【${getGeneralName(victim)}】没有手牌` }
             if (tIdx === tuxiSelfIdx) return { error: '不能选自己' }
+            const reqId = requestedIds[i] || undefined
+            if (reqId) {
+                const resolved = validateTuxiRequestedCard(targetGeneral, victim, reqId)
+                if ('error' in resolved) return resolved
+                requestedCards[i] = resolved.card
+            }
         }
-        for (const tIdx of tuxiUnique) {
+        for (let i = 0; i < tuxiUnique.length; i++) {
+            const tIdx = tuxiUnique[i]
             const victim = state.generals[tIdx]
-            const randIdx = randomInt(victim.hand.length)
-            const tuxiTaken = victim.hand.splice(randIdx, 1)[0]
+            const requested = requestedCards[i]
+            let tuxiTaken: Card
+            if (requested) {
+                const idx = victim.hand.findIndex((c) => c.id === requested.id)
+                tuxiTaken = victim.hand.splice(idx, 1)[0]
+            } else {
+                const randIdx = randomInt(victim.hand.length)
+                tuxiTaken = victim.hand.splice(randIdx, 1)[0]
+            }
             targetGeneral.hand.push(tuxiTaken)
             addLog(state, `【${getGeneralName(targetGeneral)}】发动【突袭】，获取了【${getGeneralName(victim)}】的${tuxiShownCard(state, targetGeneral, victim, tuxiTaken)}`)
         }
@@ -1267,7 +1285,8 @@ export function useCaseLiubeiRende(a: SkillUseCaseArgs): { error: string } | voi
             )
         }
         if (general.hp < general.maxHp) rendeOptions.push({ action: 'peach', label: '视为使用【桃】' })
-        if (!general.wineDrunk) rendeOptions.push({ action: 'wine', label: '视为使用【酒】' })
+        // 「本阶段已饮过酒」由 wineUsableThisTurn 统一判（wineDrunk 被【杀】消耗后仍可能本回合已用过【酒】），与 options.ts 校验同口径
+        if (wineUsableThisTurn(state, general)) rendeOptions.push({ action: 'wine', label: '视为使用【酒】' })
         if (rendeOptions.length > 0) {
             rendeOptions.push({ action: 'decline', label: '不发动' })
             state.pendingResponseQueue.unshift({

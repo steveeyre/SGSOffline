@@ -17,7 +17,7 @@ import { GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerCardUsedHook } from './card-used-hooks'
 import { askChooseTarget, drawForGeneral } from './damage'
@@ -102,7 +102,7 @@ export function maybeXiamingEnd(state: GameState, general: GeneralInstance): boo
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XIAMING, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, XIAMING)
     const at = String(ctx.liubian_xiaming_at ?? 'start') === 'end' ? 'end' : 'start'
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'xiaming_yes' || general.hand.length === 0) {
@@ -125,9 +125,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XIAMING, ((state, gen
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XIAMING}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, XIAMING)
     const at = String(ctx.liubian_xiaming_at ?? 'start') === 'end' ? 'end' : 'start'
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
     state.pendingResponseQueue.shift()
@@ -146,7 +146,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${XIAMING}_target`, ((s
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIAMING}_card`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, XIAMING)
     const at = String(ctx.liubian_xiaming_at ?? 'start') === 'end' ? 'end' : 'start'
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     const card = general.hand.find((c) => c.id === ids[0])

@@ -527,30 +527,46 @@ export function qingzhengHandFreeThisTurn(state: GameState, general: GeneralInst
 }
 
 /**
- * 本回合还能不能再使用一张【酒】。
+ * 【酒】次数的作用域键：每个阶段各一份额度——`turnSerial:turnPhase:actionPhaseSerial`。
+ * 不只看出牌阶段：结束阶段（如 SP 蔡文姬【默识】在结束阶段使用【酒】）、同回合的额外出牌阶段
+ * （殿军 / 贵相 / 观微，actionPhaseSerial 会 +1）都是新的作用域。
+ */
+function winePhaseKeyOf(state: GameState): string {
+    return `${state.turnSerial ?? 0}:${state.turnPhase}:${state.actionPhaseSerial ?? 0}`
+}
+
+/**
+ * 本阶段还能不能再使用一张【酒】（规则：**每阶段**限一次——同阶段用过即不能再喝；
+ * 进入下一个阶段即重新给一次额度，与是否仍处于酒状态无关）。
  * 豁免：承帆（志孙权）点数在区间外、清政（桓阶）的手牌免限。
  * 酒色（界董卓）只提供转化来源，并没有「无次数限制」，所以不在此豁免。
  */
 export function wineUsableThisTurn(state: GameState, general: GeneralInstance, card?: Card): boolean {
     if (card && chengfanNoLimit(general, card)) return true
     if (qingzhengHandFreeThisTurn(state, general)) return true
-    return !general.wineDrunk && !(general.basicUsedThisTurn ?? []).includes(BasicCardName.WINE)
+    return general.wineUsedPhaseKey !== winePhaseKeyOf(state)
 }
 
-/**
- * 技能“视为使用【酒】”的统一落点：先过「每回合一张」的额度，再记账。
- *
- * 口径：只有技能原文点名了这张牌的目标角色（或写明“无距离/不计次数”）才不吃次数，
- * 【酒】不指定目标，所以无论虚拟还是实体，都受每回合一张的限制、并计入次数上限。
- * 返回 false 表示本回合已经喝过酒、这次视为使用不成立。
- */
-export function drinkVirtualWine(state: GameState, general: GeneralInstance): boolean {
-    if (!wineUsableThisTurn(state, general)) return false
+/** 记一次「使用【酒】」（实体【酒】、视为使用【酒】共用）：进入酒状态 + 记本阶段额度 + 记基本牌使用 */
+export function markWineUsed(state: GameState, general: GeneralInstance): void {
     general.wineDrunk = true
+    general.wineUsedPhaseKey = winePhaseKeyOf(state)
     const used = general.basicUsedThisTurn ?? []
     if (!used.includes(BasicCardName.WINE)) general.basicUsedThisTurn = [...used, BasicCardName.WINE]
     const actual = general.basicUsedActualThisTurn ?? []
     if (!actual.includes(BasicCardName.WINE)) general.basicUsedActualThisTurn = [...actual, BasicCardName.WINE]
+}
+
+/**
+ * 技能“视为使用【酒】”的统一落点：先过「每阶段一张」的额度，再记账。
+ *
+ * 口径：只有技能原文点名了这张牌的目标角色（或写明“无距离/不计次数”）才不吃次数，
+ * 【酒】不指定目标，所以无论虚拟还是实体，都受每阶段一张的限制、并计入次数上限。
+ * 返回 false 表示本阶段已经使用过【酒】、这次视为使用不成立。
+ */
+export function drinkVirtualWine(state: GameState, general: GeneralInstance): boolean {
+    if (!wineUsableThisTurn(state, general)) return false
+    markWineUsed(state, general)
     return true
 }
 
@@ -1046,20 +1062,14 @@ export function lowValueCard(general: GeneralInstance, filter: (c: Card) => bool
 
 // ── 通用工具：牌查找、区域判定、势力/座次、牌的保留价值 ──
 
-/**
- * 下面几个 exp* 是「新增武将技能」时期的临时前缀，本身不含语义（exp 不是 expansion）。
- * 读作普通工具函数即可：expAliveIdx=存活下标、expAttackRange=攻击范围、expCategoryName=牌类别名。
- * 新代码不要再加 exp 前缀；改名要连同 10 个文件的调用点一起改，留到技能实现搬家时统一处理。
- */
-
-export function expAliveIdx(state: GameState, filter?: (g: GeneralInstance) => boolean): number[] {
+export function aliveGeneralIndices(state: GameState, filter?: (g: GeneralInstance) => boolean): number[] {
     return state.generals
         .map((g, i) => ({ g, i }))
         .filter(({ g }) => g.alive && (!filter || filter(g)))
         .map(({ i }) => i)
 }
 
-export function expAttackRange(state: GameState, general: GeneralInstance): number {
+export function generalAttackRange(state: GameState, general: GeneralInstance): number {
     const other = state.generals.find((g) => g !== general) ?? general
     return getAttackRange(general, other, state.generals).range
 }
@@ -1135,11 +1145,6 @@ export function expansionCardUseBlocked(general: GeneralInstance, _card?: Card):
 export function pushReplacedEquip(state: GameState, card: Card): void {
     card.replacedEquipTurn = state.turnSerial
     state.discard.push(card)
-}
-
-/** 装备区牌数（区域计数的通用口径） */
-export function expEquipCount(general: GeneralInstance): number {
-    return Object.values(general.equip).filter(Boolean).length
 }
 
 // ─────────────────────────────────────────────────────────────

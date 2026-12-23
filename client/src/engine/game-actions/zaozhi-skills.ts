@@ -24,19 +24,19 @@ import { addLog, isSlashLikeCard } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { currentRound, hasSkill, indexOfGeneral, slashQuota, virtualCardRegistry } from './base'
+import { currentRound, hasSkill, indexOfGeneral, slashQuota, virtualCardRegistry, wineUsableThisTurn } from './base'
 import { drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 
-export interface Batch37SkillDeps {
+export interface ZaozhiSkillDeps {
     dispatchCardUse: typeof import('./card-play').dispatchCardUse
 }
 
-let deps: Batch37SkillDeps
+let deps: ZaozhiSkillDeps
 
-export function initBatch37Skills(d: Batch37SkillDeps): void {
+export function initZaozhiSkills(d: ZaozhiSkillDeps): void {
     deps = d
 }
 
@@ -516,7 +516,7 @@ export function huoyiNameNeededNow(state: GameState, general: GeneralInstance, n
     if (state.turnPhase !== TurnPhase.ACTION || state.activeGeneralIndex !== selfIdx) return false
     if (name === BasicCardName.DODGE || name === TrickCardName.NEGATE) return false
     if (name === BasicCardName.PEACH) return general.hp < general.maxHp
-    if (name === BasicCardName.WINE) return !general.wineDrunk
+    if (name === BasicCardName.WINE) return wineUsableThisTurn(state, general)
     if (isSlashLikeName(name)) {
         return slashQuota(state, general) > (state.attackUsedThisTurn ?? 0)
     }

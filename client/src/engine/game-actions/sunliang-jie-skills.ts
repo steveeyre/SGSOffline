@@ -18,7 +18,7 @@ import {
 import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     clearEquipSlot, discardCardsOf, findCardAnywhere, hasSkill,
@@ -91,7 +91,7 @@ export function maybeKuizhuPhaseEnd(state: GameState, general: GeneralInstance |
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KUIZHU}_ask`, ((state, general, pending, data) => {
-    const count = Number(pendingCtx(pending).sunliang_jie_kuizhu_count ?? 0)
+    const count = Number(skillPendingCtx(pending, KUIZHU).sunliang_jie_kuizhu_count ?? 0)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'accept') return
     if (!general.alive || count <= 0) return
@@ -106,7 +106,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KUIZHU}_ask`, ((st
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KUIZHU}_mode`, ((state, general, pending, data) => {
-    const count = Number(pendingCtx(pending).sunliang_jie_kuizhu_count ?? 0)
+    const count = Number(skillPendingCtx(pending, KUIZHU).sunliang_jie_kuizhu_count ?? 0)
     state.pendingResponseQueue.shift()
     if (!general.alive || count <= 0) return
     const action = String(data.action ?? '')
@@ -127,8 +127,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KUIZHU}_mode`, ((s
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${KUIZHU}_draw`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, KUIZHU)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()
@@ -141,8 +141,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${KUIZHU}_draw`, ((stat
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${KUIZHU}_damage`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, KUIZHU)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()
@@ -199,8 +199,8 @@ export function maybeCezhengUse(
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${CHEZHENG}_discard`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, CHEZHENG)
+    const cands = ctx.candidateCardIds ?? []
     const picked = ((data.cardIds as string[] | undefined) ?? []).filter((id) => cands.includes(id))
     state.pendingResponseQueue.shift()
     const id = picked[0]
@@ -239,10 +239,10 @@ registerDamageAftershock('afterDamageAliveTail', 15, (ctx) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${CHEZHENG}_victim`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHEZHENG)
     const idx = Number(ctx.sunliang_jie_chezheng_target ?? -1)
     const victim = state.generals[idx]
-    const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
+    const cands = ctx.candidateCardIds ?? []
     const picked = ((data.cardIds as string[] | undefined) ?? []).filter((id) => cands.includes(id))
     state.pendingResponseQueue.shift()
     const id = picked[0]

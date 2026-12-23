@@ -21,9 +21,10 @@ import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { askChooseTarget } from './damage'
 import { currentPhaseKey, equipCardsOf, hasSkill, indexOfGeneral } from './base'
-import { askPickCard, expTakeAreaCard } from './skill-primitives'
+import { askPickCard, takeCardFromArea } from './skill-primitives'
 
 export const POJUN = 'xusheng_pojun'
 
@@ -54,9 +55,9 @@ const runPojun: SkillHandler = (state, general) => {
 registerSkillHandler(POJUN, runPojun)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xusheng_pojun_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, POJUN)
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }
@@ -74,15 +75,15 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'xusheng_pojun_target', 
             count: Math.min(limit, pool.length),
             mode: 'pojun',
             candidateCardIds: pool.map(c => c.id),
-            extra: { allowEquip: true, minCount: 1, mandatory: true, pojunTargetIndex: idx, pojunLimit: limit },
+            extra: { allowEquip: true, minCount: 1, mandatory: true, xusheng_pojun_targetIndex: idx, xusheng_pojun_limit: limit },
         })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xusheng_pojun_pick', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const idx = Number(ctx.pojunTargetIndex)
+    const ctx = skillPendingCtx(pending, POJUN)
+    const idx = ctx.xusheng_pojun_targetIndex ?? -1
     const target = state.generals[idx]
-    const limit = Math.max(0, Number(ctx.pojunLimit ?? 0))
+    const limit = Math.max(0, ctx.xusheng_pojun_limit ?? 0)
     if (!target?.alive) {
         state.pendingResponseQueue.shift()
         return
@@ -95,7 +96,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'xusheng_pojun_pick', ((stat
     for (const id of ids) {
         const inEquip = equipCardsOf(target).find(c => c.id === id)
         if (inEquip) {
-            const got = expTakeAreaCard(state, target, id, false)
+            const got = takeCardFromArea(state, target, id, false)
             if (got) picked.push(got)
             continue
         }

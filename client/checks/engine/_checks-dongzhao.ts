@@ -12,7 +12,7 @@ import { dealDamage, handleRespond, handleUseCard, negateWindowTimeout } from '.
 import { getHandLimit } from '../../src/engine/game-state'
 import { BRAWL_POOL_IDS, getGeneralById } from '../../src/engine/generals'
 import {
-    consumeFangquanDraw, initDongzhaoMiaolue, maybeDongzhaoYingjia, noteDongzhaoYingjiaTrick,
+    consumeFangquanDraw, initDongzhaoMiaolueState, maybeDongzhaoYingjia, noteDongzhaoYingjiaTrick,
 } from '../../src/engine/game-actions/dongzhao-skills'
 import { buildMatch as build, card, check, finishChecks, queue } from '../harness'
 
@@ -46,7 +46,7 @@ const setup = (seed: number) => {
 {
     const { s, dz } = setup(9801)
     dz.hand = []
-    initDongzhaoMiaolue(s)
+    initDongzhaoMiaolueState(s)
     const gained = dz.hand.filter(c => c.name === TrickCardName.MANTIAN_GUOHAI)
     check('妙略①：开局获得两张【瞒天过海】', gained.length === 2, dz.hand.map(c => c.name).join(','))
 }

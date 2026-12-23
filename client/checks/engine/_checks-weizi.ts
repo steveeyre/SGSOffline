@@ -147,8 +147,8 @@ console.log('[界孟获：祸首 / 再起]')
     mh2.hp = mh2.maxHp - 1
     check('再起：弃牌阶段结束时排上询问', maybeMenghuoJieZaiqi(s2, mh2) === true, true)
     const pending = findPending(s2, 'menghuo_jie_zaiqi') as any
-    check('再起：X 取本回合红色弃牌数 2', pending?.context?.zaiqiCount === 2,
-        pending?.context?.zaiqiCount)
+    check('再起：X 取本回合红色弃牌数 2', pending?.context?.menghuo_jie_zaiqi_count === 2,
+        pending?.context?.menghuo_jie_zaiqi_count)
     const hpBefore = mh2.hp
     handleRespond(s2, HUMAN_PLAYER_ID, { action: 'activate' } as any)
     check('再起：已受伤时友方选择令其回复体力', mh2.hp > hpBefore, [hpBefore, mh2.hp])

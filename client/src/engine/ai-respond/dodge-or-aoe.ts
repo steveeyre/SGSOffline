@@ -8,7 +8,7 @@ import { isEnemy, lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWo
 import { chainSplashValue, dodgeHoldValue, doomedFlankInfo, slashDamageAgainst, slashNature } from '../ai-forecast'
 import { damageSeverity } from '../ai-damage'
 import { keepValue } from '../ai-keep-context'
-import { canWeijing, fendiDodgeLimit, holdsLastHandForAoe, pickDodge, pickGuijiePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
+import { aoeSourceCard, canWeijing, fendiDodgeLimit, holdsLastHandForAoe, hujiaDodgeCandidate, intentionalDamageDecline, pickDodge, pickGuijiePair, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
 import { xianzhenIgnoresArmor } from '../game-actions/base'
 import { armorIgnoredByHook } from '../game-actions/damage-hooks'
 import type { PendingContext } from '../pending-context'
@@ -91,10 +91,37 @@ export function respondDodgeOrAoe(
         ? (ctx.attackCard as Card | undefined)?.id
         : (ctx.sourceCardId as string | undefined)
     const cardId = pickDodge(state, targetIndex, fendiLimited, chizhangSourceCardId)
+    // 卖血主动放弃响应：奸雄拿高价值牌 / 刚烈反伤，在体力安全时吃下这一下
+    if (cardId && !ctx.unavoidable) {
+        const incSourceIndex = (pending.type === ResponseType.DODGE
+            ? ctx.attackerGeneralIndex : ctx.sourceGeneralIndex) ?? -1
+        const incCard = pending.type === ResponseType.DODGE
+            ? ctx.attackCard as Card | undefined
+            : aoeSourceCard(state, ctx)
+        if (intentionalDamageDecline(state, targetIndex, incSourceIndex, incCard)) {
+            traceMeta.intentionalDamage = true
+            traceCandidates.push({ key: declineKey, score: 86, note: '卖血收益：主动吃伤害发动技能' })
+            return
+        }
+    }
     // 留闪：之后大概率吃到酒杀等更痛的一刀时，宁可硬吃这一下
     const hold = cardId && pending.type === ResponseType.DODGE
         ? dodgeHoldValue(state, playerId, targetIndex, ctx.attackerGeneralIndex ?? -1)
         : null
+    // 护驾（曹操 / 界曹操）：自己没闪、想留闪或濒危时，请同阵营魏势力队友代出【闪】
+    if (pending.type === ResponseType.DODGE && !ctx.unavoidable) {
+        const hjSelf = state.generals[targetIndex]
+        if (hjSelf?.alive && (knowsSkill(hjSelf, 'caocao_hujia') || knowsSkill(hjSelf, 'caocao_jie_hujia'))
+            && (!cardId || hold?.hold || hjSelf.hp <= 1)) {
+            const hjCand = hujiaDodgeCandidate(state, targetIndex)
+            if (hjCand) {
+                traceCandidates.push({ key: `${pending.type}:hujia`, score: 87, note: '护驾：令魏势力队友代出闪' })
+                traceCandidates.push({ key: declineKey, score: 15 })
+                payload.action = 'hujia'
+                return
+            }
+        }
+    }
     // 队友主动用属性杀触发铁索传导：不闪，吃下伤害让铁索把同点数伤害传给敌人（藤甲或健康队友均可）。
     if (pending.type === ResponseType.DODGE && cardId && !ctx.unavoidable) {
         const attackCard = ctx.attackCard

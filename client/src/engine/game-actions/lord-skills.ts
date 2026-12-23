@@ -17,7 +17,7 @@ import { addLog, getAttackRange } from '../game-state'
 import { drawCards } from '../deck'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import {
     detachCardFromHandOrEquip,
     hasSkill,
@@ -66,10 +66,10 @@ export function notifyLordJucaiOnSkip(state: GameState, skipper: GeneralInstance
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caopi_jie_jucai', ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, 'caopi_jie_jucai')
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
-    const lord = state.generals[Number(ctx.caopi_jie_jucai_lord_index ?? -1)]
+    const lord = state.generals[ctx.caopi_jie_jucai_lord_index ?? -1]
     if (!lord?.alive) return
     const drawn = drawCards(state, 1)
     lord.hand.push(...drawn)
@@ -159,7 +159,7 @@ function askJijiangAllySlash(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIJIANG_RESPONSE_SKILL, ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, JIJIANG_RESPONSE_SKILL)
     const action = String(data.action ?? '')
     const stage = String(ctx.liubei_jijiang_stage ?? '')
     if (stage === 'owner') {
@@ -176,7 +176,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIJIANG_RESPONSE_SKIL
     if (stage === 'ally_use') {
         state.pendingResponseQueue.shift()
         const ally = general
-        const owner = state.generals[Number(ctx.liubei_jijiang_owner_index ?? -1)]
+        const owner = state.generals[ctx.liubei_jijiang_owner_index ?? -1]
         if (!owner?.alive || !action.startsWith('slash:')) return
         const victimIdx = Number(action.slice('slash:'.length))
         const victim = state.generals[victimIdx]
@@ -235,8 +235,6 @@ function giveEquipToLord(
     addLog(state, `【${getGeneralName(giver)}】发动【任能】，将装备区的${cardFullName(detached)}交给【${getGeneralName(lord)}】`)
 }
 
-export const SUNQUAN_RENNENG = SUNQUAN_RENNENG_SKILL
-
 registerSkillUseCase(SUNQUAN_RENNENG_SKILL, ((a: any) => {
     const { state, general, data } = a
     if (!general?.alive) return { error: '角色已阵亡' }
@@ -266,13 +264,11 @@ registerSkillUseCase(SUNQUAN_RENNENG_SKILL, ((a: any) => {
 }) as any)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, SUNQUAN_RENNENG_SKILL, ((state: GameState, general: GeneralInstance, pending: any, data: any) => {
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, SUNQUAN_RENNENG_SKILL)
     const action = String(data.action ?? '')
     state.pendingResponseQueue.shift()
     if (!action.startsWith('slot:')) return
-    const lord = state.generals[Number(ctx.sunquan_renneng_lord_index ?? -1)]
+    const lord = state.generals[ctx.sunquan_renneng_lord_index ?? -1]
     if (!lord?.alive) return
     giveEquipToLord(state, general, lord, action.slice('slot:'.length))
 }) as any)
-
-export const LORD_SKILLS_REGISTERED = ['caopi_jie_jucai', 'liubei_jijiang', 'liubei_jie_jijiang', ...SUNQUAN_RENNENG_IDS]

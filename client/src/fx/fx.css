@@ -237,6 +237,147 @@
 .fx-skill-call.draw { color: var(--gold-500); }
 .fx-skill-call.control { color: var(--buff); }
 
+/* ── 觉醒技：全屏金光 + 扩散光环 + 「觉醒 · 技能名」大字 ── */
+.fx-awaken-veil {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 44%,
+        rgba(255, 236, 168, 0.72),
+        rgba(255, 176, 52, 0.32) 34%,
+        rgba(255, 120, 20, 0.08) 58%,
+        transparent 76%);
+    mix-blend-mode: screen;
+}
+
+.fx-awaken-ring {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    border: 4px solid rgba(255, 216, 122, 0.95);
+    box-shadow:
+        0 0 46px rgba(255, 176, 52, 0.9),
+        inset 0 0 34px rgba(255, 214, 110, 0.6);
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+.fx-awaken-title {
+    position: absolute;
+    left: 50%;
+    top: 29%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display, var(--font-title, serif));
+    font-size: var(--text-72);
+    font-weight: 900;
+    letter-spacing: 16px;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--gold-200);
+    text-shadow:
+        0 0 22px rgba(255, 150, 30, 0.95),
+        0 3px 0 var(--gold-700),
+        0 12px 34px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.fx-awaken-sub {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display, var(--font-title, serif));
+    font-size: var(--text-30);
+    font-weight: 800;
+    letter-spacing: 8px;
+    white-space: nowrap;
+    color: var(--gold-100);
+    text-shadow:
+        0 0 16px rgba(255, 170, 50, 0.9),
+        0 2px 0 rgba(90, 36, 0, 0.85);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+/* ── 觉醒 / 击杀 武将原画 ──
+   觉醒：居中偏下、金框暖光，慢速淡入淡出；
+   击杀：略小一点、朱红边与斜切光带，从右侧切入、向左滑出。 */
+.fx-awaken-art {
+    position: absolute;
+    left: 50%;
+    top: 57%;
+    height: 54%;
+    max-height: 500px;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform, opacity;
+    filter:
+        drop-shadow(0 0 28px rgba(255, 184, 64, 0.85))
+        drop-shadow(0 16px 32px rgba(18, 10, 4, 0.6));
+}
+
+.fx-awaken-art img {
+    height: 100%;
+    width: auto;
+    max-width: 46vw;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 2px solid rgba(255, 228, 156, 0.88);
+    box-shadow:
+        0 0 32px rgba(255, 176, 52, 0.6),
+        inset 0 0 20px rgba(255, 238, 190, 0.35);
+}
+
+.fx-kill-art {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    height: 50%;
+    max-height: 460px;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform, opacity;
+    filter:
+        drop-shadow(0 0 22px rgba(206, 42, 28, 0.82))
+        drop-shadow(0 14px 28px rgba(10, 4, 2, 0.68));
+}
+
+.fx-kill-art img {
+    height: 100%;
+    width: auto;
+    max-width: 42vw;
+    object-fit: contain;
+    border-radius: 4px;
+    border: 2px solid rgba(224, 82, 54, 0.9);
+    box-shadow:
+        0 0 26px rgba(190, 28, 18, 0.6),
+        inset 0 0 16px rgba(255, 196, 150, 0.25);
+}
+
+/* 击杀原画上斜切一道刀光：和觉醒的柔和金光一眼分得开 */
+.fx-kill-art::after {
+    content: '';
+    position: absolute;
+    inset: -6% -14%;
+    background: linear-gradient(115deg,
+        rgba(255, 226, 186, 0) 41%,
+        rgba(255, 232, 200, 0.72) 48%,
+        rgba(196, 36, 24, 0.62) 52%,
+        rgba(255, 226, 186, 0) 59%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
 /* 被动技能触发：武将面板旁的纸签，比横额轻一档 */
 .fx-skill-tag {
     position: absolute;

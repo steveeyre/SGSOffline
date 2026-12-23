@@ -1,0 +1,263 @@
+/**
+ * 规则对账器（离线审计用）：自对弈每步结束后，把「这一步真正发动过的技能」按 generals.ts
+ * 文本里的硬条款对账。
+ *
+ * 与 invariant-monitor 的分工：invariant 查「状态本身是否合法」（牌区重复、体力越界……），
+ * 对账器查「结算过程是否符合技能文本」。首批只做能从文本机械判定、且宁少勿误报的两类：
+ *
+ *   1. skill-turn-limit / skill-round-limit / skill-phase-limit
+ *      文本写「每回合 / 每轮 / 每阶段（出牌阶段）限 N 次」的技能，同一作用域内
+ *      发动次数不得超过 N。
+ *   2. skill-game-limit
+ *      限定技整局游戏只能发动一次（被【惶汗】「复原技能」等显式复原的除外）。
+ *
+ * 计数口径：订阅 `noteSkillUsed`（combat-stats.ts 的真正发动钩子），**不数日志行**——
+ * 一次发动可能写多条「发动【X】」文案（伪溃/奇策/奇谋/博图都踩过），日志行数会把 1 次读成 2 次。
+ * 钩子撤销（主动技实现校验失败退回）时同步回滚计数与已记录的违例。
+ *
+ * 作用域键取实时状态（不读日志 meta）：
+ *   - 每回合 → `state.turnSerial`
+ *   - 每轮   → `state.roundSerial`（「每名存活角色各行动一次记为一轮」，不是行动单元大回合的 roundNumber；
+ *              博图等技能自己的每轮计数用的就是它）
+ *   - 每阶段 → `turnSerial:turnPhase:actionPhaseSerial`（同回合第二个出牌阶段重新计数）
+ *   - 整局   → `game`
+ *
+ * 判据收窄（都是为了不误报，宁可漏报）：
+ *   - 只看描述第一句里的限次：①②/分号多段技能里限次往往只修饰其中一段
+ *     （界沮授【渐营】① 触发摸牌不限次，② 才是「出牌阶段限一次」，只看第一句就跳过）；
+ *   - 跳过按目标 / 牌名 / 类别计数的（「每种牌名每回合限一次」的 N 不是回合总额）；
+ *   - 跳过动态上限（与 skill-max-uses.ts 的 `hasDynamicSkillLimit` 同一口径）；
+ *   - 同一技能挂在多个定义上（原生 + 觉醒/授予）按 id 去重，不重复计数；
+ *   - 缺 `turnSerial` / `roundSerial` 的夹局（无回合状态）直接跳过，不猜。
+ *
+ * 入口：
+ *   - `assertStateInvariants`（SGS_INVARIANT_MONITOR=1 时生效）会调用它，违例以 InvariantViolation 抛出，
+ *     batch-selfplay 的 failing.jsonl 与 scripts/invariant-to-check.mjs 可直接接住；
+ *   - `npm run audit:rules`（checks/engine/_rule-audit.ts）在自对弈 `onStep` 里调用它收集疑点，不抛错。
+ */
+import type { GameState, GeneralInstance, SkillDefinition } from 'sgsoffline-shared'
+import { SkillType } from 'sgsoffline-shared'
+import { getGeneralById, getSkillDefById } from './generals'
+import { currentPhaseKey } from './game-actions/base'
+import { hasDynamicSkillLimit } from './skill-max-uses'
+import { addSkillUseListener } from './combat-stats'
+import type { InvariantViolation } from './invariant-monitor'
+
+export type SkillLimitScope = 'turn' | 'round' | 'phase' | 'game'
+
+export interface SkillUseLimit {
+    scope: SkillLimitScope
+    max: number
+    /** 命中的文本片段，排查时用 */
+    source: string
+}
+
+const CN_DIGIT: Record<string, number> = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }
+const toNumber = (ch: string): number => (/^\d+$/.test(ch) ? Number(ch) : CN_DIGIT[ch])
+
+/** 「每回合限N次」的 N 是每个维度各自的限额而不是回合总额：整条跳过 */
+const PER_KEY_QUALIFIER = /每名角色|每种牌名|每种类别|每个目标|每项|每个选项|各限|每种花色/
+
+/**
+ * 从技能描述里读出「可机械对账的次数上限」；读不准就返回 null（宁可不查，也不误报）。
+ * `type` 传技能定义上的 SkillType（限定技识别用）。
+ */
+export function parseSkillUseLimit(description: string | undefined, type?: string): SkillUseLimit | null {
+    if (!description) return null
+    if (type === SkillType.LIMITED) {
+        // 能被重置 / 再次发动的「限定技」不适用整局一次
+        if (/重置|视为未发动|再次发动|重新发动/.test(description)) return null
+        return { scope: 'game', max: 1, source: '限定技' }
+    }
+    if (hasDynamicSkillLimit(description)) return null
+    if (PER_KEY_QUALIFIER.test(description)) return null
+    // 只看第一句：①②/分号多段技能里限次往往只修饰其中一段
+    const head = description.split(/[。；]/)[0] ?? ''
+    if (/[①②③④⑤⑥]/.test(head)) return null
+    let m = head.match(/每回合限([一二两三四五六七八九\d])次/)
+    if (m) return { scope: 'turn', max: toNumber(m[1]), source: m[0] }
+    m = head.match(/每轮限([一二两三四五六七八九\d])次/)
+    if (m) return { scope: 'round', max: toNumber(m[1]), source: m[0] }
+    m = head.match(/每阶段限([一二两三四五六七八九\d])次/)
+    if (m) return { scope: 'phase', max: toNumber(m[1]), source: m[0] }
+    m = head.match(/出牌阶段限([一二两三四五六七八九\d])次/)
+    if (m) return { scope: 'phase', max: toNumber(m[1]), source: m[0] }
+    return null
+}
+
+/** 该角色当前拥有的、名字为 name 的全部技能定义（原生 + 授予 + 觉醒等已获得），按 id 去重 */
+function ownedSkillsNamed(general: GeneralInstance, name: string): SkillDefinition[] {
+    const def = getGeneralById(general.generalId)
+    const candidates: Array<SkillDefinition | undefined> = [
+        ...(def?.skills ?? []),
+        ...(def?.grantedSkills ?? []),
+    ]
+    for (const id of general.acquiredSkills ?? []) candidates.push(getSkillDefById(id))
+    const out: SkillDefinition[] = []
+    const seen = new Set<string>()
+    for (const skill of candidates) {
+        if (!skill || skill.name !== name || seen.has(skill.id)) continue
+        seen.add(skill.id)
+        out.push(skill)
+    }
+    return out
+}
+
+interface LimitBucket {
+    seat: number
+    generalId: string
+    skillId: string
+    skillName: string
+    scope: SkillLimitScope
+    scopeKey: string
+    max: number
+    count: number
+    flagged: boolean
+}
+
+interface ReconcileState {
+    buckets: Map<string, LimitBucket>
+    /** 尚未被 checkRuleReconcile 取走的违例（观察者同步写入，undo 时可撤回） */
+    violations: InvariantViolation[]
+    /**
+     * 主动技入口（origin='active'）已打点、等待同 id 确认询问（origin='confirm'）来合账的次数。
+     * 主动技处理器常先 `noteSkillUsed` 再由确认询问（skillId 就是真技能 id）再打一次点——
+     * 那是同一次发动的两步（谄谀/摧锋都是），confirm 到来时消耗一次额度、不重复计数。
+     */
+    activeCredits: Map<string, number>
+}
+
+const reconcileByState = new WeakMap<GameState, ReconcileState>()
+
+function reconcileStateOf(state: GameState): ReconcileState {
+    let rs = reconcileByState.get(state)
+    if (!rs) {
+        rs = { buckets: new Map(), violations: [], activeCredits: new Map() }
+        reconcileByState.set(state, rs)
+    }
+    return rs
+}
+
+/** 作用域键取实时状态；缺字段返回 undefined（整局不限） */
+function liveScopeKey(state: GameState, scope: SkillLimitScope): string | undefined {
+    if (scope === 'game') return 'game'
+    if (scope === 'turn') return state.turnSerial === undefined ? undefined : String(state.turnSerial)
+    if (scope === 'round') return state.roundSerial === undefined ? undefined : String(state.roundSerial)
+    if (state.turnSerial === undefined || state.turnPhase === undefined) return undefined
+    // 阶段键统一走 currentPhaseKey（出牌阶段带 actionPhaseSerial，第二个出牌阶段重新计数）
+    return currentPhaseKey(state)
+}
+
+const SCOPE_LABEL: Record<SkillLimitScope, string> = {
+    turn: '每回合',
+    round: '每轮',
+    phase: '每阶段',
+    game: '整局',
+}
+
+/** 订阅 noteSkillUsed：每真正发动一次技能记一次；返回的撤销函数把这一次的计数与违例撤回 */
+addSkillUseListener((state, actor, skillName, origin) => {
+    const seat = state.generals.indexOf(actor)
+    if (seat < 0) return
+    const rs = reconcileStateOf(state)
+    const undo: Array<() => void> = []
+    for (const skill of ownedSkillsNamed(actor, skillName)) {
+        const limit = parseSkillUseLimit(skill.description, skill.type)
+        if (!limit) continue
+        const creditKey = `${seat}|${skill.id}`
+        // 主动技入口打点后，同 id 的确认询问只是这次发动的第二步：消耗额度、不重复计数
+        if (origin === 'confirm') {
+            const credit = rs.activeCredits.get(creditKey) ?? 0
+            if (credit > 0) {
+                if (credit > 1) rs.activeCredits.set(creditKey, credit - 1)
+                else rs.activeCredits.delete(creditKey)
+                undo.push(() => rs.activeCredits.set(creditKey, (rs.activeCredits.get(creditKey) ?? 0) + 1))
+                continue
+            }
+        }
+        const scopeKey = liveScopeKey(state, limit.scope)
+        if (scopeKey === undefined) continue
+        const key = `${seat}|${skill.id}|${limit.scope}|${scopeKey}`
+        let bucket = rs.buckets.get(key)
+        if (!bucket) {
+            bucket = {
+                seat,
+                generalId: actor.generalId,
+                skillId: skill.id,
+                skillName,
+                scope: limit.scope,
+                scopeKey,
+                max: limit.max,
+                count: 0,
+                flagged: false,
+            }
+            rs.buckets.set(key, bucket)
+        }
+        bucket.count += 1
+        if (origin === 'active') rs.activeCredits.set(creditKey, (rs.activeCredits.get(creditKey) ?? 0) + 1)
+        let pushed: InvariantViolation | undefined
+        if (bucket.count > bucket.max && !bucket.flagged) {
+            bucket.flagged = true
+            const generalName = getGeneralById(actor.generalId)?.name ?? actor.generalId
+            pushed = {
+                name: `skill-${bucket.scope}-limit`,
+                message: `【${generalName}】(${bucket.generalId}, 座位${seat}) 【${bucket.skillName}】(${bucket.skillId}) `
+                    + `${SCOPE_LABEL[bucket.scope]}限 ${bucket.max} 次，${bucket.scope} 作用域 ${bucket.scopeKey} 内已发动 ${bucket.count} 次`,
+            }
+            rs.violations.push(pushed)
+        }
+        undo.push(() => {
+            bucket!.count = Math.max(0, bucket!.count - 1)
+            if (origin === 'active') {
+                const left = (rs.activeCredits.get(creditKey) ?? 1) - 1
+                if (left > 0) rs.activeCredits.set(creditKey, left)
+                else rs.activeCredits.delete(creditKey)
+            }
+            if (pushed) {
+                const at = rs.violations.indexOf(pushed)
+                if (at >= 0) rs.violations.splice(at, 1)
+                bucket!.flagged = false
+            }
+        })
+    }
+    if (undo.length === 0) return
+    return () => {
+        for (const fn of undo) fn()
+    }
+})
+
+/**
+ * 技能「视为未发动过 / 复原 / 重置」时通知对账器，把该角色对应技能的计数清零。
+ *
+ * 这类复原往往写在**别的**技能里（再砺→击虚、惶汗→保族、献馘→摧锋/登难、中流→全部技能……），
+ * 单看被复原技能自己的文本看不出来，必须由复原处的代码显式告知，否则会被误报成超发。
+ *
+ * @param skillRef 技能 id、技能名，或 `'*'`（该角色全部技能，对应「武将牌上的技能视为未发动过」）
+ */
+export function noteSkillUsesReset(state: GameState, general: GeneralInstance, skillRef: string): void {
+    const rs = reconcileByState.get(state)
+    if (!rs) return
+    const seat = state.generals.indexOf(general)
+    if (seat < 0) return
+    for (const bucket of rs.buckets.values()) {
+        if (bucket.seat !== seat) continue
+        if (skillRef !== '*' && bucket.skillId !== skillRef && bucket.skillName !== skillRef) continue
+        bucket.count = 0
+        bucket.flagged = false
+    }
+}
+
+/**
+ * 取走上次调用以来新记录的违例（观察者同步写入，这里只负责取出并清空）。
+ * 同一个 GameState 每步调用一次（`assertStateInvariants` 或自对弈 `onStep`）。
+ */
+export function checkRuleReconcile(state: GameState): InvariantViolation[] {
+    const rs = reconcileStateOf(state)
+    if (rs.violations.length === 0) return []
+    return rs.violations.splice(0, rs.violations.length)
+}
+
+/** 清掉某个 GameState 的对账进度（检查脚本造完假日志想重跑时用） */
+export function resetRuleReconcile(state: GameState): void {
+    reconcileByState.delete(state)
+}

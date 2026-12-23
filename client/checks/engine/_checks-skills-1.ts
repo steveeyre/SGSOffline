@@ -39,6 +39,31 @@ console.log('[界黄盖]')
     check('诈降后红色【杀】无距离限制', !(redSlash && 'error' in redSlash), redSlash)
     const zdDodge = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.DODGE)
     check('诈降后红色【杀】不可被【闪】响应', pendingCtx(zdDodge).unavoidable === true, zdDodge?.context)
+
+    // 界面按钮：界黄盖的【苦肉】必须是界版 id（才能进激活选牌/装备区可选通道），且不能与标签区重复出现
+    const jieKurouButtons = ACTIVE_SKILLS_FOR('huanggai_jie')
+    const kurouButton = jieKurouButtons.find(b => b.name === '苦肉')
+    check('界黄盖只有一个【苦肉】按钮且指向 huanggai_jie_kurou（引擎按基础 id 记已用）',
+        jieKurouButtons.filter(b => b.name === '苦肉').length === 1
+        && kurouButton?.id === 'huanggai_jie_kurou'
+        && kurouButton?.usedWith?.includes('huanggai_kurou') === true,
+        JSON.stringify(jieKurouButtons))
+    const jieKurouTags = panelSkillDefsOf({ generalId: 'huanggai_jie', acquiredSkills: [], lostSkills: [], equip: {} } as any)
+    check('界黄盖的【苦肉】不会在技能标签区重复出现',
+        !jieKurouTags.some(t => t.name === '苦肉'), JSON.stringify(jieKurouTags))
+}
+
+{
+    // 界苦肉：弃置装备区的牌（白银狮子）也能发动；界面提交的就是 huanggai_jie_kurou + 装备牌 id
+    const s = build(['huanggai_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 311)
+    const hg = s.generals[3]
+    hg.equip = { ...hg.equip, armor: card('hg-armor', EquipmentCardName.SILVER_LION, CardSuit.CLUB, 1, CardCategory.EQUIPMENT) }
+    s.deck = Array.from({ length: 6 }, (_, i) => card('hgd' + i, BasicCardName.PEACH, CardSuit.CLUB, 3))
+    const res = handleUseSkill(s, HUMAN_PLAYER_ID,
+        { skillId: 'huanggai_jie_kurou', targetIndices: [], cardIds: ['hg-armor'] } as any)
+    check('界苦肉可弃装备区的白银狮子（用界技能 id 提交）',
+        !(res && 'error' in res) && hg.equip.armor == null && hg.hp === 3 && hg.hand.length === 3,
+        `${JSON.stringify(res)} armor=${hg.equip.armor?.id} hp=${hg.hp} hand=${hg.hand.length}`)
 }
 
 {

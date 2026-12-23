@@ -7,7 +7,7 @@
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { ResponseType } from 'sgsoffline-shared'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral, renjieMarksOf } from './base'
 import { askChooseTarget } from './damage'
@@ -71,11 +71,11 @@ registerDamageAftershock('afterDamageAliveCard', 50, ({ state, target }) => {
  * 并且对「已经不可执行」的 action 退回到摸牌——AI 或旧存档带着 discard 进来也不会空转。
  */
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'simayi_shen_fangzhu', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'simayi_shen_fangzhu')
     if (ctx.simayi_shen_fangzhu_stage !== 'choice') return
     state.pendingResponseQueue.shift()
-    const lost = Math.max(0, (ctx.simayi_shen_fangzhu_lost as number) ?? 0)
-    const ownerIdx = (ctx.simayi_shen_fangzhu_ownerIndex as number) ?? -1
+    const lost = Math.max(0, ctx.simayi_shen_fangzhu_lost ?? 0)
+    const ownerIdx = ctx.simayi_shen_fangzhu_ownerIndex ?? -1
     const owner = state.generals[ownerIdx]
     if (String(data.action) === 'discard' && fangzhuDiscardPlayable(general, lost)) {
         // 弃哪 X 张由被放逐者自己点（原先是引擎自动代选）

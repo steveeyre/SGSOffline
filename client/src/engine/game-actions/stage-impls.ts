@@ -51,7 +51,7 @@ export function resumeXuanqiuExtra(state: GameState, ctx: PendingContext): void 
 }
 
 /** 设伏②：其他角色于你的回合外使用牌时，可令此牌无效（两版共用，差异见 shefu.ts） */
-export function expShefuNegateAvailable(
+export function shefuNegateApplies(
     state: GameState,
     user: GeneralInstance,
     card: Card,

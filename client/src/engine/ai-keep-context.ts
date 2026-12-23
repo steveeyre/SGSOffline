@@ -27,7 +27,7 @@ import {
 } from 'sgsoffline-shared'
 import { getActiveGeneral, checkGameOver, getAttackRange, getHandLimit } from './game-state'
 import { getGeneralById, getSkillDefById, skillBaseId, skillMatches } from './generals'
-import { canPlayAsNegate, isBlackCard, isSlashCard } from './card-utils'
+import { canPlayAsNegate, isBlackCard, isDodgeCard, isPeachCard, isSlashCard } from './card-utils'
 import { cardNameLength } from './card-name-length'
 import { chooseActionUnit, handleDiscard, handleEndTurn, handleYieldChoice } from './turn-manager'
 import { AI_PLAYER_ID, currentPickFaction, handlePickYield, localDeployGenerals, localPickGeneral } from './local-match'
@@ -49,7 +49,7 @@ import { analyzeStrategy } from './ai-strategy'
 import { chainSplashValue, dodgeHoldValue, delayedSuccessChance, evaluateAoe, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView } from './ai-forecast'
 import { damageAppetite, damageSeverity } from './ai-damage'
 import { planGuanxing } from './ai-guanxing'
-import { duplicateEquipPenalty, duplicateKeepDelta, isAttributeSlash, keepBaseOf, keepTieBreak, skillKeepDelta, situationalKeepDelta } from './ai-keep'
+import { duplicateEquipPenalty, duplicateKeepDelta, isAttributeSlash, keepBaseOf, keepTieBreak, longdanTheftDelta, skillKeepDelta, situationalKeepDelta } from './ai-keep'
 import { macroBudget, macroScore, macroSearchPlan, pickMacroReps, sequentialStop, macroOf, MACRO_MARGIN, MACRO_REP_SPREAD, MACRO_SEQUENTIAL_FLOOR, expectimaxBudget, opponentWeights, combineBranches, responseBeliefKind, ismctsBudget, type MacroRepFunnel, type OpponentModel } from './ai-pimc'
 import { ismcts, type IsmctsResult } from './ai-ismcts'
 import { leafScore, valueOf } from './ai-value'
@@ -59,7 +59,7 @@ import { handTendencyOf, type HandTendency } from './hand-tendency'
 import { lethalLine, responseOdds } from './lethal'
 import { determinizeUnknown, publicViolations } from './ai-determinize'
 // 旧的导出位置保持不变：checks 与批处理脚本仍从 local-ai 取这两个函数
-import { GeneralView, discardContext, discardContextDelta, enemySlashAttempts, isDamageCardLike, isDodge, isPeach, isSlash, junkCardIds, keepCtx, surplusCardIds } from './local-ai'
+import { GeneralView, discardContext, discardContextDelta, enemySlashAttempts, isDamageCardLike, junkCardIds, keepCtx, surplusCardIds } from './local-ai'
 
 /**
  * 保留价值的静态底价：只由牌本身决定。
@@ -89,6 +89,11 @@ export interface KeepContext {
     allyJudgeNeedsNegate: boolean
     qianxiPressure: boolean
     /**
+     * 敌方整体更想要【杀】(>0) 还是更想要【闪】(<0)：按敌人手牌倾向 slash − dodge 求和。
+     * 只给龙胆武将做杀/闪等价取舍用：杀闪在自己手里一样，就别留敌人更想拿走的那张。
+     */
+    theftBias: number
+    /**
      * 队内集火余量：>0 自己最该挨打，<0 队友更该挨打。
      * 只用于「留牌会不会自毁」的判断（空城留无懈、将来类似的空手型技能）。
      */
@@ -112,11 +117,12 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
     let killWindow = false
     let allyJudgeNeedsNegate = false
     let qianxiPressure = false
+    let theftBias = 0
     if (faction) {
         for (const g of state.generals) {
             if (!g.alive) continue
             if (g.faction === faction) {
-                teamPeaches += g.hand.filter(isPeach).length
+                teamPeaches += g.hand.filter(isPeachCard).length
                 continue
             }
             if (self && getAttackRange(self, g, state.generals).inRange && g.hp <= 1) killWindow = true
@@ -132,7 +138,7 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
                 let slashes = enemySlashAttempts(g, deckMetaOf(state))
                 // 已知手牌里的【杀】不是猜测：诸葛连弩/咆哮能突破每回合一张的限制，
                 // 手里攥着多张杀时不能只按手牌张数的期望值算威胁。
-                const knownSlashes = knownHand(state, index).filter(isSlash).length
+                const knownSlashes = knownHand(state, index).filter(isSlashCard).length
                 if (knownSlashes > 0) {
                     const multiSlash = g.equip.weapon?.name === EquipmentCardName.CROSSBOW
                         || knowsSkill(g, 'zhangfei_paoxiao')
@@ -140,7 +146,7 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
                 }
                 attempts += slashes
             }
-            hpPressure = Math.max(0, attempts - self.hand.filter(isDodge).length)
+            hpPressure = Math.max(0, attempts - self.hand.filter(isDodgeCard).length)
             if (skillModel) {
                 const judgedAllies = state.generals.filter((g) =>
                     g.alive && g.faction === faction && (g.judgeZone?.length ?? 0) > 0)
@@ -149,6 +155,15 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
                 qianxiPressure = state.generals.some((g) =>
                     g.alive && g.faction !== faction && knowsSkill(g, 'madai_qianxi')
                     && getAttackRange(g, self, state.generals).distance <= 1)
+                // 龙胆武将（杀/闪等价）：看敌人整体更想要【杀】还是【闪】，
+                // 别把敌人更想拿走利用的那张留在手里（见 longdanTheftDelta）
+                if (knowsSkill(self, 'zhaoyun_longdan')) {
+                    for (const g of state.generals) {
+                        if (!g.alive || g.faction === faction) continue
+                        const t = handTendencyOf(g)
+                        theftBias += t.slash - t.dodge
+                    }
+                }
             }
         }
     }
@@ -168,6 +183,7 @@ export function buildKeepContext(state: GameState, playerId: string, selfIndex?:
         duplicateModel,
         allyJudgeNeedsNegate,
         qianxiPressure,
+        theftBias,
         teamFocus: selfIndex !== undefined && selfIndex >= 0 ? focusMargin(state, selfIndex) : 0,
         payIntent: faction ? experimentOn(faction, 'pay_intent', false) : false,
         junkLine: faction && experimentOn(faction, 'junk_line_70', false) ? 70 : 60,
@@ -207,20 +223,20 @@ export function applyKeepContext(
     const pressured = ctx.hpPressure >= 0.9
     const quiet = ctx.hpPressure < 0.4
     let v = base
-    if (isPeach(card)) {
+    if (isPeachCard(card)) {
         // 残血且队里只有这一张桃：比什么都金贵
         if (lowHp && ctx.teamPeaches <= 1) v += 8
         // 满血、队里桃够分：这张桃可以当成普通资源弃掉
         else if (fullHp && ctx.teamPeaches >= 2) v -= 12
-    } else if (isDodge(card)) {
+    } else if (isDodgeCard(card)) {
         if (lowHp) v += 8
         if (pressured) v += 10
         else if (quiet && self.hp >= 3) v -= 14
-    } else if (isSlash(card)) {
+    } else if (isSlashCard(card)) {
         if (ctx.killWindow) {
             // 一回合只能出一张杀（除非诸葛连弩）：斩杀窗口的加成按手里杀数摊薄，
             // 否则第二张普通杀也会压过残血时的闪，弃牌阶段反而把闪丢掉。
-            const slashCount = self.hand.filter(isSlash).length
+            const slashCount = self.hand.filter(isSlashCard).length
             v += Math.round(23 / Math.max(1, slashCount))
         }
         // 自己穿【藤甲】时，属性杀留在手里可能被【顺手牵羊】顺走反破自己的藤甲：
@@ -254,6 +270,7 @@ export function contextualKeepValue(card: Card, subject: GeneralView | undefined
             // 延时锦囊/潜袭威胁只看自己手里的牌，替别人选弃牌时不套用
             if (subject === ctx.self) {
                 value += situationalKeepDelta(card, ctx)
+                value += longdanTheftDelta(card, subject, ctx)
                 value += kongchengFocusDelta(card, subject, ctx)
             }
         }
@@ -289,16 +306,54 @@ export function kongchengFocusDelta(
 }
 
 /**
- * 制衡（孙权 / 界孙权）该交哪几张：废牌优先，其次「本回合目标下不值钱」的余量。
+ * 制衡（孙权 / 界孙权）该交哪几张。
  *
- * 老口径只交 `keepValue < 60` 的真废牌，而底价最低就是闪电 56 / 借刀杀人 58，等于几乎从不发动。
- * 这里补上目标修正后的支付料（多余的桃/无懈），但**永不交当下能造成伤害的牌**：
- * 杀、决斗、火攻、南蛮、万箭换掉就是自断这一刀。
+ * - 桃、无懈是团队牌：受压/残血（或队友被判延时锦囊）保留；安全进攻窗口只留一张保底，
+ *   多余份可以换掉。
+ * - 闪通常换掉：只在被压制或残血时保留，否则优先作为支付料。
+ * - 废牌与超量核心牌优先；制衡张数已经较大（至少两张）时，可再拿低价值【杀】补足——
+ *   大过牌拿回【杀】的概率高，不必死攥。伤害锦囊（决斗/火攻/AOE）仍不交。
  */
-export function zhihengPayCards(hand: Card[], ctx: KeepContext, subject: GeneralView): string[] {
-    const keepIds = hand.filter((card) => isDamageCardLike(card)).map((card) => card.id)
-    const payIds = payCostList(hand, ctx, 3, subject, keepIds, 80).map((card) => card.id)
-    return [...new Set([...junkCardIds(hand, 3, subject), ...surplusCardIds(hand), ...payIds])].slice(0, 3)
+export function zhihengPayCards(hand: Card[], ctx: KeepContext, subject?: GeneralView): string[] {
+    const who = subject ?? ctx.self
+    const pressured = ctx.hpPressure > 0 || (who ? who.hp <= 2 : false)
+    const safeWindow = !pressured && ctx.killWindow
+    const byKeep = (cards: Card[]) => [...cards].sort((a, b) =>
+        contextualKeepValue(b, who, ctx) - contextualKeepValue(a, who, ctx))
+    const keepIds = new Set<string>()
+
+    const peaches = byKeep(hand.filter(isPeachCard))
+    const keepPeach = pressured ? peaches.length : Math.min(1, peaches.length)
+    peaches.slice(0, keepPeach).forEach((c) => keepIds.add(c.id))
+
+    const negates = byKeep(hand.filter((c) => c.name === TrickCardName.NEGATE))
+    const keepNegate = pressured || ctx.allyJudgeNeedsNegate || !safeWindow
+        ? negates.length : Math.min(1, negates.length)
+    negates.slice(0, keepNegate).forEach((c) => keepIds.add(c.id))
+
+    if (pressured) {
+        for (const c of hand.filter(isDodgeCard)) keepIds.add(c.id)
+    }
+    // 伤害锦囊不是普通牌差：换掉就是自断一刀；【杀】只在大制衡时补位
+    for (const c of hand.filter((card) => isDamageCardLike(card) && !isSlashCard(card))) {
+        keepIds.add(c.id)
+    }
+
+    const payIds = payCostList(hand, ctx, 3, who, [...keepIds], 80).map((card) => card.id)
+    const paid = new Set<string>([
+        ...junkCardIds(hand, 3, who),
+        ...surplusCardIds(hand),
+        ...payIds.filter((id) => !keepIds.has(id)),
+    ])
+    let result = [...paid].slice(0, 3)
+    if (result.length >= 2) {
+        const slashes = byKeep(hand.filter(isSlashCard))
+        for (const slash of slashes) {
+            if (result.length >= 3) break
+            if (!result.includes(slash.id)) result.push(slash.id)
+        }
+    }
+    return result.slice(0, 3)
 }
 
 export function keepValueInContext(state: GameState, playerId: string, selfIndex: number, card: Card): number {
@@ -326,14 +381,19 @@ export function payCostList(
 ): Card[] {
     const who = subject ?? ctx.self
     const seen = new Map<string, number>()
+    const ordinals = new Map<string, number>()
+    for (const card of hand) {
+        const nth = (seen.get(card.name) ?? 0) + 1
+        seen.set(card.name, nth)
+        ordinals.set(card.id, nth)
+    }
     const scored = hand
         .filter((card) => !excludeIds.includes(card.id))
         .map((card) => {
-            const nth = (seen.get(card.name) ?? 0) + 1
-            seen.set(card.name, nth)
+            const nth = ordinals.get(card.id) ?? 1
             let value = contextualKeepValue(card, who, ctx)
             if (ctx.killWindow && nth >= 2 && ctx.hpPressure === 0) {
-                if (isPeach(card)) value -= 24
+                if (isPeachCard(card)) value -= 24
                 else if (card.name === TrickCardName.NEGATE && !ctx.allyJudgeNeedsNegate) value -= 18
             }
             return { card, value }

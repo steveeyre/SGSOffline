@@ -7,7 +7,9 @@ import { maybeWeiguanZhongyun } from '../../src/engine/game-actions/zu-zhuge-mis
 import { chizhangBlocksCard } from '../../src/engine/game-actions/legal-gates'
 import { runCardUsedHooks } from '../../src/engine/game-actions/card-used-hooks'
 import { maybeLutanKuquStart, maybeXunshuangBanjiPrep, maybeXunshuangQingliAll } from '../../src/engine/game-actions/zu-xun-lu-skills'
-import { maybeYangciQieyiStart, maybeYangciJiandzhiEnd, maybeYangbiaoJiannanStart } from '../../src/engine/game-actions/wang-yang-zu-skills'
+import { maybeYangciQieyiStart, maybeYangciJiandzhiEnd, maybeYangbiaoJiannanStart, maybeYangbiaoJiannanCheck, maybeYangbiaoYichiEnd, applyYangbiaoYichiWin } from '../../src/engine/game-actions/wang-yang-zu-skills'
+import { noteExpansionCardUsed } from '../../src/engine/game-actions/expansion-cards'
+import { fenshiExtraAllowed } from '../../src/engine/game-actions/fenshi-predicates'
 import { findJudgeIntervenor, judgeInterveneSkillName } from '../../src/engine/turn-judge-phase'
 import { HUMAN_PLAYER_ID, AI_PLAYER_ID } from '../../src/engine/local-match'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
@@ -660,6 +662,355 @@ function baseSetup(humanIds: string[], seed: number, activeIdx = 3) {
             && (s.log ?? []).some((l: any) => String(l?.text ?? l).includes('【伏诛】洗牌')),
         { deck: s.deck.map((c: any) => c.id), log: (s.log ?? []).slice(-6) })
 }
+}
+
+// ── 第三十五批 pending 条款补断（中流 / 去惑 / 间难 / 义叱 / 蹈节 / 矫节 / 纷势 / 承望） ──
+
+// 中流（族王昶 / 族王明山）：使用的牌不来自同族手牌 ⇒ 武将牌上的技能视为未发动过
+{
+    const runZhongliu = (gid: string, seed: number) => {
+        const s = build([gid, 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], seed)
+        const g = s.generals[3]
+        s.turnSerial = seed
+        g.skillsUsedThisTurn = ['some_skill']
+        g.dianqueTurn = seed
+        g.shengmoRound = 1
+        g.kaijiTargetsRound = { '0': 1 }
+        noteExpansionCardUsed(s, g, card('zl-1', BasicCardName.ATTACK, CardSuit.SPADE, 7), [], undefined, false, true)
+        const keptOnClan = (g.skillsUsedThisTurn ?? []).includes('some_skill')
+        noteExpansionCardUsed(s, g, card('zl-2', BasicCardName.ATTACK, CardSuit.SPADE, 8), [], undefined, false, false)
+        return keptOnClan && (g.skillsUsedThisTurn ?? []).length === 0 && g.dianqueTurn === undefined
+            && g.shengmoRound === undefined && g.kaijiTargetsRound === undefined
+            && (s.log ?? []).some((l: any) => String(l?.text ?? l).includes('【中流】'))
+    }
+    const wc = runZhongliu('wangchang_zu', 611)
+    const wms = runZhongliu('wangmingshan_zu', 612)
+    check('中流：族王昶使用的牌不来自同族手牌 ⇒ 武将牌上的技能视为未发动过', wc, wc)
+    check('中流：族王明山使用的牌不来自同族手牌 ⇒ 武将牌上的技能视为未发动过', wms, wms)
+}
+
+// 佯疾（族荀爽）：未造成伤害时可将一张牌当【乐不思蜀】对当前回合角色使用
+{
+    const s = build(['xunshuang_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 655)
+    const xs = s.generals[3]
+    s.turnSerial = 655
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.pendingResponseQueue = []
+    xs.hand = [
+        card('bj-draw', TrickCardName.DRAW_TWO, CardSuit.HEART, 8, CardCategory.TRICK, { trickType: 'instant' }),
+        card('bj-le', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+    ]
+    s.deck = Array.from({ length: 6 }, (_, i) => card(`bjd-${i}`, BasicCardName.PEACH, CardSuit.CLUB, 4))
+    maybeXunshuangBanjiPrep(s, xs)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['bj-draw'] } as any)
+    negateWindowTimeout(s)
+    const leAsk = findPending(s, 'xunshuang_zu_banji_le')
+    check('佯疾：使用的牌未造成伤害后可当【乐不思蜀】使用', !!leAsk, queue(s))
+    if (leAsk) {
+        s.pendingResponseQueue = [leAsk, ...s.pendingResponseQueue.filter((p: any) => p !== leAsk)]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+        s.pendingResponseQueue = s.pendingResponseQueue.filter((p: any) => p.context?.skillId === 'xunshuang_zu_banji_le_pick')
+        handleRespond(s, HUMAN_PLAYER_ID, { cardIds: ['bj-le'] } as any)
+        check('佯疾：将一张牌当【乐不思蜀】置于当前回合角色判定区且原牌进弃牌堆',
+            xs.judgeZone.some((c: any) => c.name === TrickCardName.OVERINDULGENCE)
+            && s.discard.some((c: any) => c.id === 'bj-le') && !xs.hand.some((c: any) => c.id === 'bj-le'),
+            { queue: queue(s), judge: xs.judgeZone.map((c: any) => c.name), discard: s.discard.map((c: any) => c.id), hand: xs.hand.map((c: any) => c.id) })
+    }
+}
+
+// 去惑（族杨赐 / 族杨彪）：每回合第一次不因使用/打出/弃置失去手牌中的【酒】或装备牌后，令同族回复1点体力
+{
+    const runQuhuo = (gid: string, sid: string, seed: number) => {
+        const s = build([gid, 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], seed)
+        const g = s.generals[3]
+        s.turnSerial = seed
+        g.hp = g.maxHp - 1
+        g.hand = [card('qh-wine', BasicCardName.WINE, CardSuit.SPADE, 9)]
+        s.pendingResponseQueue = []
+        syncCardState(s)
+        g.hand = []
+        syncCardState(s)
+        const ask = findPending(s, sid)
+        if (!ask) return false
+        s.pendingResponseQueue = [ask]
+        const hpBefore = g.hp
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'quhuo_3' } as any)
+        return g.hp === hpBefore + 1 && g.quhuoTurn === seed
+            && (s.log ?? []).some((l: any) => String(l?.text ?? l).includes('【去惑】'))
+    }
+    const yc = runQuhuo('yangci_zu', 'yangci_zu_quhuo', 621)
+    const yb = runQuhuo('yangbiao_zu', 'yangbiao_zu_quhuo', 622)
+    check('去惑：族杨赐失去【酒】后询问同族并令其回复1点体力', yc, yc)
+    check('去惑：族杨彪失去【酒】后询问同族并令其回复1点体力', yb, yb)
+}
+
+// 间难（族杨彪）：摸两张记为“间难”牌；阶段内角色失去所有间难牌后询问执行一项（每回合每项限一次）
+{
+    const s = build(['yangbiao_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 651)
+    const yb = s.generals[3]
+    s.turnSerial = 651
+    s.activeGeneralIndex = 3
+    s.turnPhase = TurnPhase.ACTION
+    s.pendingResponseQueue = []
+    s.deck = [
+        card('jn-a', BasicCardName.ATTACK, CardSuit.HEART, 2),
+        card('jn-b', BasicCardName.DODGE, CardSuit.SPADE, 3),
+        card('jn-c', BasicCardName.PEACH, CardSuit.CLUB, 4),
+        card('jn-d', BasicCardName.PEACH, CardSuit.CLUB, 5),
+        card('jn-e', BasicCardName.PEACH, CardSuit.CLUB, 6),
+    ]
+    maybeYangbiaoJiannanStart(s, yb)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    check('间难：出牌阶段开始摸两张牌并记为“间难”牌',
+        yb.hand.length === 2 && (yb.jiannanCardIds ?? []).length === 2 && yb.jiannanCountTurn === 1,
+        { hand: yb.hand.map(c => c.id), ids: yb.jiannanCardIds, count: yb.jiannanCountTurn })
+    yb.hand = []
+    syncCardState(s)
+    const ask = findPending(s, 'yangbiao_zu_jiannan_trigger')
+    check('间难：一名角色失去所有“间难”牌后询问执行一项',
+        !!ask && ((ask as any).context?.options ?? []).length === 4, queue(s))
+    if (ask) {
+        s.pendingResponseQueue = [ask]
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'jn2' } as any)
+        check('间难：选「摸两张牌」→ 当前回合角色摸两张、该项记入本回合已选',
+            yb.hand.length === 2 && (yb.jiannanOptionsTurn ?? []).includes(2),
+            { hand: yb.hand.length, opts: yb.jiannanOptionsTurn })
+        if (typeof yb.jiannanActivePhaseKey === 'string') {
+            yb.jiannanActivePhaseKey = yb.jiannanActivePhaseKey.replace(/\|done$/, '')
+        }
+        s.pendingResponseQueue = []
+        maybeYangbiaoJiannanCheck(s)
+        const again = findPending(s, 'yangbiao_zu_jiannan_trigger')
+        const actions = ((again as any)?.context?.options ?? []).map((o: any) => o.action)
+        check('间难：每回合每个选项限一次（已选过的项不再出现）',
+            !!again && actions.length === 3 && !actions.includes('jn2'), actions)
+    }
+}
+
+// 义叱（族杨彪）：结束阶段拼点；赢 ⇒ 没赢的角色依次执行“间难”前 X 个选项
+{
+    const s = build(['yangbiao_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 641)
+    const yb = s.generals[3]
+    const foe = s.generals[0]
+    s.turnSerial = 641
+    yb.jiannanCountTurn = 2
+    yb.hand = [card('yc-a', BasicCardName.ATTACK, CardSuit.SPADE, 13)]
+    foe.hand = [card('yc-b', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    s.pendingResponseQueue = []
+    maybeYangbiaoYichiEnd(s, yb)
+    check('义叱：结束阶段可发起拼点（X 取本回合间难次数）',
+        s.pindian?.skillId === 'yangbiao_zu_yichi' && s.pindian?.extra?.yangbiaoYichiX === 2, s.pindian)
+    s.pindian = undefined
+    s.pendingResponseQueue = []
+
+    const s2 = build(['yangbiao_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 642)
+    const yb2 = s2.generals[3]
+    const foe2 = s2.generals[0]
+    foe2.hand = [
+        card('yi-1', BasicCardName.DODGE, CardSuit.HEART, 3),
+        card('yi-2', BasicCardName.DODGE, CardSuit.HEART, 4),
+        card('yi-3', BasicCardName.DODGE, CardSuit.DIAMOND, 5),
+    ]
+    s2.deck = Array.from({ length: 4 }, (_, i) => card(`yid-${i}`, BasicCardName.PEACH, CardSuit.CLUB, 6))
+    applyYangbiaoYichiWin(s2, yb2, foe2, 2)
+    check('义叱：拼点赢后没赢的角色依次执行前 X 个间难选项（弃2再摸2）',
+        foe2.hand.length === 3 && s2.discard.filter(c => /^yi-\d/.test(c.id)).length === 2
+        && foe2.hand.filter(c => String(c.id).startsWith('yid-')).length === 2,
+        { hand: foe2.hand.map(c => c.id), discard: s2.discard.map(c => c.id) })
+}
+
+// 蹈节（族荀爽 / 族荀粲）：每回合第一次使用非伤害普通锦囊后询问失去1点体力或一个锁定技
+{
+    const runDaojie = (gid: string, sid: string, seed: number) => {
+        const s = build([gid, 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], seed)
+        const g = s.generals[3]
+        s.turnSerial = seed
+        s.activeGeneralIndex = 3
+        s.pendingResponseQueue = []
+        g.hand = [card('dj-a', TrickCardName.DRAW_TWO, CardSuit.HEART, 8, CardCategory.TRICK, { trickType: 'instant' })]
+        s.deck = Array.from({ length: 10 }, (_, i) => card(`djd-${seed}-${i}`, BasicCardName.PEACH, CardSuit.CLUB, 3))
+        handleUseCard(s, HUMAN_PLAYER_ID, { cardId: 'dj-a', targetIndices: [] } as any)
+        negateWindowTimeout(s)
+        const ask = findPending(s, sid)
+        if (!ask) return false
+        s.pendingResponseQueue = [ask]
+        const mandatory = (ask as any).context?.mandatory === true
+        const hpBefore = g.hp
+        handleRespond(s, HUMAN_PLAYER_ID, { action: 'loseHp' } as any)
+        return mandatory && g.hp === hpBefore - 1 && g.daojieTurn === seed && g.hand.some(c => c.id === 'dj-a')
+    }
+    const xs = runDaojie('xunshuang_zu', 'xunshuang_zu_daojie', 631)
+    const xc = runDaojie('xuncan_zu', 'xuncan_zu_daojie', 632)
+    check('蹈节：族荀爽使用非伤害普通锦囊后询问失去体力并收回此牌', xs, xs)
+    check('蹈节：族荀粲使用非伤害普通锦囊后询问失去体力并收回此牌', xc, xc)
+}
+
+// 矫节（族诸葛诞）：魏势力技，当你使用牌后，你可以获得其他角色各一张牌；
+// 每有一张获得牌与本回合首张牌类型不同，你便失去1点体力或变更势力至吴。
+{
+    const s = build(['zhugedan_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 661)
+    const zd = s.generals[3]
+    s.turnSerial = 661
+    s.pendingResponseQueue = []
+    const first = card('jj-use', BasicCardName.DODGE, CardSuit.HEART, 2)
+    zd.hand = [first]
+    const sameType = s.generals[0]
+    const diffType = s.generals[1]
+    for (const idx of [2, 4, 5]) s.generals[idx].hand = []
+    sameType.hand = [card('jj-o1', BasicCardName.DODGE, CardSuit.CLUB, 3)]
+    diffType.hand = [card('jj-o2', TrickCardName.DISMANTLE, CardSuit.SPADE, 4, CardCategory.TRICK, { trickType: 'instant' })]
+    // 文本「你可以获得」：先放弃，不拿牌
+    runCardUsedHooks(s, zd, first)
+    let jjAsk = findPending(s, 'zhugedan_zu_jiaojie')
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'decline' } as any)
+    check('矫节：使用牌后可选择不发动（放弃则不获得牌）',
+        !!jjAsk && sameType.hand.length === 1 && diffType.hand.length === 1 && zd.hand.length === 1 && zd.hp === zd.maxHp,
+        { ask: !!jjAsk, same: sameType.hand.length, diff: diffType.hand.length, hp: zd.hp })
+    // 发动：获得其他角色各一张牌；拿到类型不同的牌 → 询问失去1点体力或变更势力至吴
+    runCardUsedHooks(s, zd, first)
+    jjAsk = findPending(s, 'zhugedan_zu_jiaojie')
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'jiaojie' } as any)
+    const jjChoice = findPending(s, 'zhugedan_zu_jiaojie_choice')
+    check('矫节：发动后获得其他角色各一张牌并询问类型不同牌的处理',
+        !!jjAsk && sameType.hand.length === 0 && diffType.hand.length === 0 && zd.hand.length === 3 && !!jjChoice,
+        { zd: zd.hand.map(c => c.id), choice: !!jjChoice, queue: queue(s) })
+    const hpBeforeWu = zd.hp
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'toWu' } as any)
+    check('矫节：选择变更势力至吴 ⇒ 不失去体力',
+        zd.kingdomOverride === 'wu' && zd.hp === hpBeforeWu,
+        { kingdom: zd.kingdomOverride, hp: zd.hp })
+    // 已变更势力至吴后：不再是魏势力，用牌不发动
+    sameType.hand = [card('jj-o3', BasicCardName.DODGE, CardSuit.CLUB, 5)]
+    s.pendingResponseQueue = []
+    runCardUsedHooks(s, zd, first)
+    check('矫节：变更势力至吴后不再发动（魏势力技）',
+        !findPending(s, 'zhugedan_zu_jiaojie') && sameType.hand.length === 1, queue(s))
+}
+// 矫节②：文本无「每回合限一次」——同回合再次使用牌仍会询问；选择失去1点体力
+{
+    const s = build(['zhugedan_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 662)
+    const zd = s.generals[3]
+    s.turnSerial = 662
+    s.pendingResponseQueue = []
+    const first = card('jj2-use', BasicCardName.DODGE, CardSuit.HEART, 2)
+    zd.hand = [first]
+    for (const idx of [2, 4, 5]) s.generals[idx].hand = []
+    s.generals[0].hand = [card('jj2-o1', BasicCardName.DODGE, CardSuit.CLUB, 3)]
+    s.generals[1].hand = []
+    runCardUsedHooks(s, zd, first)
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'jiaojie' } as any)
+    check('矫节：获得牌与首张牌类型相同时不询问失去体力/变更势力',
+        zd.hand.length === 2 && zd.hp === zd.maxHp && zd.kingdomOverride === undefined
+        && !findPending(s, 'zhugedan_zu_jiaojie_choice'),
+        { hand: zd.hand.length, hp: zd.hp, queue: queue(s) })
+    s.generals[0].hand = [card('jj2-o2', TrickCardName.DISMANTLE, CardSuit.SPADE, 4, CardCategory.TRICK, { trickType: 'instant' })]
+    runCardUsedHooks(s, zd, first)
+    const askAgain = findPending(s, 'zhugedan_zu_jiaojie')
+    check('矫节：文本无每回合限一次 ⇒ 同回合再次使用牌仍可发动', !!askAgain, queue(s))
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'jiaojie' } as any)
+    const choice2 = findPending(s, 'zhugedan_zu_jiaojie_choice')
+    const hpBeforeLose = zd.hp
+    handleRespond(s, HUMAN_PLAYER_ID, { action: 'loseHp' } as any)
+    check('矫节：选择失去1点体力 ⇒ 体力-1、势力仍为魏',
+        !!choice2 && zd.hp === hpBeforeLose - 1 && zd.kingdomOverride === undefined,
+        { hp: zd.hp, kingdom: zd.kingdomOverride, choice: !!choice2 })
+}
+
+// 纷势（族诸葛诞 / 族诸葛瞻 / 族诸葛果）：同族手牌数等于势力数（按势力，不是阵营）时锦囊额外结算一次，每回合限一次
+{
+    const s = build(['zhugedan_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 671)
+    const zd = s.generals[3]
+    s.turnSerial = 671
+    const kingdomCount = new Set(s.generals.map(g => getGeneralById(g.generalId)?.kingdom)).size
+    const factionCount = new Set(s.generals.map((g: any) => g.faction)).size
+    zd.hand = Array.from({ length: kingdomCount }, (_, i) => card(`fs-h-${i}`, BasicCardName.DODGE, CardSuit.HEART, 3))
+    check('纷势：同族手牌数等于势力数时锦囊可额外结算（按势力不按阵营）',
+        kingdomCount !== factionCount && fenshiExtraAllowed(s, zd),
+        { kingdomCount, factionCount })
+    zd.hand = zd.hand.slice(0, factionCount)
+    check('纷势：同族手牌数只等于阵营数（不等于势力数）时不可额外结算', !fenshiExtraAllowed(s, zd), factionCount)
+    zd.hand = Array.from({ length: kingdomCount }, (_, i) => card(`fs-h2-${i}`, BasicCardName.DODGE, CardSuit.HEART, 3))
+    zd.fenshiTurn = 671
+    check('纷势：每回合限一次', !fenshiExtraAllowed(s, zd), zd.fenshiTurn)
+
+    const s2 = build(['zhugedan_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 672)
+    const zd2 = s2.generals[3]
+    s2.turnSerial = 672
+    s2.activeGeneralIndex = 3
+    s2.turnPhase = TurnPhase.ACTION
+    s2.pendingResponseQueue = []
+    zd2.hand = [
+        card('fs-draw', TrickCardName.DRAW_TWO, CardSuit.HEART, 8, CardCategory.TRICK, { trickType: 'instant' }),
+        card('fs-x1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('fs-x2', BasicCardName.DODGE, CardSuit.HEART, 3),
+        card('fs-x3', BasicCardName.DODGE, CardSuit.HEART, 4),
+        card('fs-x4', BasicCardName.DODGE, CardSuit.HEART, 5),
+    ]
+    s2.deck = Array.from({ length: 10 }, (_, i) => card(`fsd-${i}`, BasicCardName.PEACH, CardSuit.CLUB, 3))
+    handleUseCard(s2, HUMAN_PLAYER_ID, { cardId: 'fs-draw', targetIndices: [] } as any)
+    for (let i = 0; i < 4; i += 1) negateWindowTimeout(s2)
+    const fsLogs = (s2.log ?? []).map((l: any) => String(l?.text ?? l))
+    check('纷势：使用普通锦囊时额外结算并记本回合已发动（无中生有摸 2+2=4 张）',
+        zd2.fenshiTurn === 672 && zd2.hand.length === 8 && s2.negateWindow === undefined
+        && fsLogs.filter(t => t.includes('【无中生有】摸了 2 张牌')).length === 2
+        && fsLogs.some(t => t.includes('【纷势】：无中生有额外结算一次'))
+        && s2.discard.filter((c: any) => c.id === 'fs-draw').length === 1,
+        { hand: zd2.hand.length, fenshiTurn: zd2.fenshiTurn, discard: s2.discard.map((c: any) => c.id), log: fsLogs.slice(-8) })
+}
+
+// 承望（族诸葛瞻）：转换技，首次使用一个花色的牌后对自己造成伤害并执行阳/阴效果
+{
+    const s = build(['zhugezhan_zu', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 681)
+    const zz = s.generals[3]
+    s.turnSerial = 681
+    s.roundSerial = 681
+    s.pendingResponseQueue = []
+    zz.hp = zz.maxHp - 2
+    for (const g of s.generals) if (g !== zz) g.hand = []
+    zz.hand = [card('cw-use', BasicCardName.ATTACK, CardSuit.HEART, 7)]
+    s.discard = [
+        card('cw-d1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('cw-d2', BasicCardName.DODGE, CardSuit.DIAMOND, 3),
+        card('cw-d3', BasicCardName.PEACH, CardSuit.CLUB, 4),
+        card('cw-d4', BasicCardName.ATTACK, CardSuit.SPADE, 5),
+    ]
+    runCardUsedHooks(s, zz, zz.hand[0])
+    check('承望：阳 · 首次使用一个花色的牌后对自己造成1点伤害并从弃牌堆获得X张花色不同的牌',
+        zz.chengwangYang === false && zz.hand.length === 5
+        && zz.hand.filter(c => String(c.id).startsWith('cw-d')).length === 4
+        && (s.log ?? []).some((l: any) => String(l?.text ?? l).includes('【承望】从弃牌堆获得4张花色不同的牌')),
+        { hp: zz.hp, yang: zz.chengwangYang, hand: zz.hand.map(c => c.id) })
+    check('承望：手牌数变为全场最多/最少时令一名角色回复1点体力',
+        zz.hp === zz.maxHp - 2, { hp: zz.hp, maxHp: zz.maxHp })
+    // 同花色再次使用不触发
+    const hpSame = zz.hp
+    runCardUsedHooks(s, zz, card('cw-same', BasicCardName.ATTACK, CardSuit.HEART, 9))
+    check('承望：同一花色再次使用不触发', zz.hp === hpSame && zz.chengwangYang === false, { hp: zz.hp, yang: zz.chengwangYang })
+    // 另一花色 → 转换阴：对自己造成伤害并重铸同花色牌，转换回阳
+    runCardUsedHooks(s, zz, card('cw-spade', BasicCardName.ATTACK, CardSuit.SPADE, 10))
+    check('承望：阴 · 另一花色触发后重铸至多X张同花色牌并转换回阳',
+        zz.chengwangYang === true && zz.hand.length === 5
+        && (s.log ?? []).some((l: any) => String(l?.text ?? l).includes('【承望】重铸1张同花色牌')),
+        { hp: zz.hp, yang: zz.chengwangYang, hand: zz.hand.map(c => c.id), log: (s.log ?? []).slice(-4).map((l: any) => String(l?.text ?? l)) })
+    // 文本「每轮」：同一轮内换到他人回合（turnSerial 变、roundSerial 不变）同花色不重复触发
+    const logLenBefore = (s.log ?? []).length
+    s.turnSerial = 700
+    const hpSameRound = zz.hp
+    runCardUsedHooks(s, zz, card('cw-spade-same-round', BasicCardName.ATTACK, CardSuit.SPADE, 11))
+    check('承望：每轮每种花色一次（同轮换回合不重置）',
+        zz.hp === hpSameRound && zz.chengwangYang === true
+        && !(s.log ?? []).slice(logLenBefore).some((l: any) => String(l?.text ?? l).includes('【承望】')),
+        { hp: zz.hp, yang: zz.chengwangYang, log: (s.log ?? []).slice(logLenBefore).map((l: any) => String(l?.text ?? l)) })
+    // 进入下一轮（roundSerial 变化）：同花色重新触发
+    s.roundSerial = 682
+    s.turnSerial = 701
+    runCardUsedHooks(s, zz, card('cw-spade-next-round', BasicCardName.ATTACK, CardSuit.SPADE, 12))
+    check('承望：进入下一轮后同花色再次触发',
+        zz.chengwangYang === false
+        && (s.log ?? []).slice(logLenBefore).some((l: any) => String(l?.text ?? l).includes('（阳）对自己造成1点伤害')),
+        { hp: zz.hp, yang: zz.chengwangYang, log: (s.log ?? []).slice(logLenBefore).map((l: any) => String(l?.text ?? l)) })
 }
 
 finishChecks('乱斗池机制断言：回合阶段与轮次触发')

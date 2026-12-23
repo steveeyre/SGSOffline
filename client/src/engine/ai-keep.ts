@@ -16,7 +16,7 @@ import {
     BasicCardName, Card, CardCategory, CardSuit, EquipmentCardName, EquipSlot,
     GameState, TrickCardName,
 } from 'sgsoffline-shared'
-import { hasSkillOf } from './ai-synergy'
+import { generalHasSkillMaybe } from './skill-state'
 import { isBlackCard, isDodgeCard, isPeachCard, isRedCard as isRed, isSlashCard } from './card-utils'
 
 export type GeneralView = GameState['generals'][number]
@@ -185,11 +185,6 @@ export function spendCostOf(card: Card, ctx: SpendContext): number {
     return Math.round(cost * 10) / 10
 }
 
-/** 净打值：>0 说明此刻打出去换回的比留着多，供弃牌/诊断与补丁判断 */
-export function netPlayValue(card: Card): number {
-    return useValueOf(card) - keepBaseOf(card)
-}
-
 // ─────────────────────────────────────────────────────────────
 // 技能带来的额外保留价值
 // ─────────────────────────────────────────────────────────────
@@ -203,7 +198,7 @@ export function netPlayValue(card: Card): number {
  */
 export function skillKeepDelta(card: Card, g: GeneralView | undefined): number {
     if (!g) return 0
-    const has = (id: string) => hasSkillOf(g, id)
+    const has = (id: string) => generalHasSkillMaybe(g, id)
     let delta = 0
 
     // 集智：每张锦囊都能直接换成牌，锦囊密度就是回合上限。
@@ -211,16 +206,34 @@ export function skillKeepDelta(card: Card, g: GeneralView | undefined): number {
         && (has('huangyueying_jizhi') || has('huangyueying_jie_jizhi') || has('simayi_shen_jizhi'))) {
         delta += 5
     }
+    // 枭姬：拿到较多装备可实现爆发（换掉旧装备即摸两张）；
+    // 被乐不思蜀跳过出牌阶段时，弃牌阶段也要优先留住装备等下一回合。
+    if (card.category === CardCategory.EQUIPMENT
+        && (has('sunshangxiang_xiaoji') || has('sunshangxiang_jie_xiaoji'))) {
+        delta += 5
+    }
     // 苦肉：酒既能配合卖血后的斩杀，也能在濒死时当桃；桃是卖血将的命。
     if (has('huanggai_kurou') || has('huanggai_jie_kurou')) {
         if (card.name === BasicCardName.WINE) delta += 7
         if (card.name === BasicCardName.PEACH) delta += 3
     }
+    // 武圣：闪不仅能闪，还能当杀打出去 —— 比普通武将更该留。
+    if (has('guanyu_wusheng') && isDodgeCard(card)) delta += 5
+    // 龙胆（赵云/SP赵云/赵云-竞）：普通【杀】与【闪】等价（杀当闪、闪当杀），
+    // 把普通杀抬到与闪同价（80 → 90）。属性杀不能当闪，不在此列。
+    if (has('zhaoyun_longdan') && card.name === BasicCardName.ATTACK) delta += 10
     // 龙魂：四花色分别可当桃/闪/杀/无懈，非基本牌也变成了响应资源。
     if (has('zhaoyun_shen_longhun') && card.category !== CardCategory.BASIC) delta += 4
     // 火计/看破：红牌可当火攻，黑牌可当无懈；摸到的散牌不是废牌。
     if (has('wolong_huoji') && isRed(card) && card.category !== CardCategory.BASIC) delta += 4
     if (has('wolong_kanpo') && isBlackCard(card) && card.name !== TrickCardName.NEGATE) delta += 4
+    // 激昂（孙策 / 界孙策）：红杀、决斗触发摸牌，桃酒支撑卖血觉醒与续航，留牌时权重上升。
+    if (has('sunce_jiang') || has('sunce_jie_jiang')) {
+        if (isSlashCard(card) && isRed(card)) delta += 9
+        if (card.name === TrickCardName.DUEL) delta += 8
+        if (isPeachCard(card)) delta += 6
+        if (card.name === BasicCardName.WINE) delta += 6
+    }
     return delta
 }
 
@@ -279,6 +292,8 @@ export interface KeepSituation {
     allyJudgeNeedsNegate: boolean
     /** 相邻的敌方马岱可能发动潜袭，封掉一种颜色 */
     qianxiPressure: boolean
+    /** 敌方整体更想要【杀】(>0) 还是更想要【闪】(<0)：按敌人手牌倾向的 slash − dodge 求和 */
+    theftBias?: number
 }
 
 /** 公开威胁带来的额外保留价值：只作用于自己手里的牌 */
@@ -287,4 +302,25 @@ export function situationalKeepDelta(card: Card, sit: KeepSituation): number {
     if (sit.allyJudgeNeedsNegate && card.name === TrickCardName.NEGATE) delta += 12
     if (sit.qianxiPressure && isDodgeCard(card)) delta += 6
     return delta
+}
+
+/**
+ * 龙胆：普通【杀】与【闪】在赵云手里效果一样（互转）。
+ * 若不想让手里的某一张被敌人拿走利用，可相应留另一种——
+ * 敌人整体更想要【杀】（theftBias > 0，如菜刀/武圣）就压低杀、抬闪；
+ * 敌人更想要【闪】（theftBias < 0，如倾国/防御）就压低闪、抬杀。
+ */
+export function longdanTheftDelta(
+    card: Card,
+    g: GeneralView | undefined,
+    sit: { theftBias?: number },
+): number {
+    if (!g || !generalHasSkillMaybe(g, 'zhaoyun_longdan')) return 0
+    const bias = sit.theftBias ?? 0
+    if (bias === 0) return 0
+    const wanted = bias > 0 ? BasicCardName.ATTACK : BasicCardName.DODGE
+    const other = bias > 0 ? BasicCardName.DODGE : BasicCardName.ATTACK
+    if (card.name === wanted) return -8
+    if (card.name === other) return 8
+    return 0
 }

@@ -55,7 +55,7 @@ import {
 import { addLog, isSlashLikeCard } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx, type SkillPendingContext } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     changeMaxHp,
@@ -198,19 +198,19 @@ export function maybeHanyong(
     addLog(state, `【${getGeneralName(general)}】可发动【悍勇】（${cardFullName(card)}）`)
 }
 
-registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HANYONG, ((state, general, _pending, data) => {
-    finalizeHanyong(state, general, String(data.action ?? ''), pendingCtx(_pending) as Record<string, unknown>)
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HANYONG, ((state, general, pending, data) => {
+    finalizeHanyong(state, general, String(data.action ?? ''), skillPendingCtx(pending, HANYONG))
 }) as ResponseHandler)
 
 function finalizeHanyong(
     state: GameState,
     general: GeneralInstance,
     action: string,
-    ctx: Record<string, unknown>,
+    ctx: SkillPendingContext<typeof HANYONG>,
 ): void {
     state.pendingResponseQueue.shift()
     const cardId = String(ctx.wutugu_hanyong_cardId ?? '')
-    const targetCount = Math.max(1, (ctx.wutugu_hanyong_targetCount as number) ?? 1)
+    const targetCount = Math.max(1, ctx.wutugu_hanyong_targetCount ?? 1)
     if (action === 'decline' || !cardId) return
     const card = findCardAnywhere(state, cardId) ?? virtualCardRegistry.get(cardId)
     const drawTwo = action === 'draw' || action === 'beishui'
@@ -312,7 +312,7 @@ export function maybeQiaoduiIncoming(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QIAODUI, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, QIAODUI)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline' || !general.alive) return
     const cardId = String(ctx.huangquan_mou_qiaodui_cardId ?? '')
@@ -324,7 +324,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QIAODUI, ((state, gen
     if (others.length === 0 || !cardId) return
     general.qiaoduiPendingCardId = cardId
     general.qiaoduiPendingKind = kind
-    general.qiaoduiPendingTargets = (ctx.huangquan_mou_qiaodui_targets as number[] | undefined) ?? []
+    general.qiaoduiPendingTargets = ctx.huangquan_mou_qiaodui_targets ?? []
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_CHOOSE_TARGET,
         targetGeneralIndex: indexOfGeneral(state, general),
@@ -448,12 +448,12 @@ registerGiveCardsHook((state, giver, receiver, cards, _skillId) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUICHENG, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, TUICHENG)
     state.pendingResponseQueue.shift()
-    const giver = state.generals[(ctx.huangquan_mou_tuicheng_giverIndex as number) ?? -1]
-    const count = Math.max(0, (ctx.huangquan_mou_tuicheng_count as number) ?? 0)
+    const giver = state.generals[ctx.huangquan_mou_tuicheng_giverIndex ?? -1]
+    const count = Math.max(0, ctx.huangquan_mou_tuicheng_count ?? 0)
     if (!giver?.alive || count <= 0) return
-    const excluded = (ctx.huangquan_mou_tuicheng_excluded as string[] | undefined) ?? []
+    const excluded = ctx.huangquan_mou_tuicheng_excluded ?? []
     const action = String(data.action ?? '')
     const returnable = general.hand.filter(c => !excluded.includes(c.id))
     if (action !== 'return' || returnable.length < count) {
@@ -479,9 +479,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUICHENG, ((state, ge
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, TUICHENG_PICK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const giver = state.generals[(ctx.huangquan_mou_tuicheng_giverIndex as number) ?? -1]
-    const count = Math.max(0, (ctx.huangquan_mou_tuicheng_count as number | undefined) ?? (ctx.count as number | undefined) ?? 0)
+    const ctx = skillPendingCtx(pending, TUICHENG)
+    const giver = state.generals[ctx.huangquan_mou_tuicheng_giverIndex ?? -1]
+    const count = Math.max(0, ctx.huangquan_mou_tuicheng_count ?? ctx.count ?? 0)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? [])]
     if (ids.length !== count) return { error: `需要交回${count}张牌（当前选了${ids.length}张）` }
     if (!giver?.alive) return
@@ -561,10 +561,10 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, QINGJUE, ((state, general, _
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, QINGJUE, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, QINGJUE)
     const targetIdx = data.targetIndex as number | undefined
     const receiver = targetIdx !== undefined ? state.generals[targetIdx] : undefined
-    const ids = (ctx.xunshi_zu_qingjue_cardIds as string[] | undefined) ?? []
+    const ids = ctx.xunshi_zu_qingjue_cardIds ?? []
     state.pendingResponseQueue.shift()
     const cards: Card[] = []
     for (const id of ids) {

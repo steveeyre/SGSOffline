@@ -71,6 +71,45 @@ export function dodgeDeclineWeight(
     return 0.85
 }
 
+/**
+ * 傲才（诸葛恪 / 界诸葛恪）：翻开牌堆顶若干张，唤起类似观星的面板让玩家选择一张可用的【闪】。
+ * 面板是插在响应链队首的 SKILL_GUANXING_ARRANGE（mode='aocai'），原响应留在其后等待结果。
+ */
+export function startAocaiPanel(
+    state: GameState,
+    targetGeneral: GeneralInstance,
+    pending: PendingResponse,
+    source: 'dodge' | 'aoe',
+): { error: string } | void {
+    if (!hasSkill(targetGeneral, 'zhugeke_aocai')) return { error: '你没有此技能' }
+    if (state.activeGeneralIndex === state.generals.indexOf(targetGeneral)) {
+        return { error: '【傲才】只能在回合外发动' }
+    }
+    if (state.deck.length === 0) return { error: '牌堆为空' }
+    const ctx = pendingCtx(pending)
+    if (ctx.zhugeke_aocai_tried) return { error: '本次响应已使用过【傲才】' }
+    ctx.zhugeke_aocai_tried = true
+    // 界傲才：无手牌时改为观看四张
+    const count = hasSkill(targetGeneral, 'zhugeke_jie_aocai') && targetGeneral.hand.length === 0 ? 4 : 2
+    const top = state.deck.slice(0, Math.min(count, state.deck.length)).map(c => ({ ...c }))
+    const usableIds = top
+        .filter(c => isCardUsableAsDodge(targetGeneral, c) && !deps.blockedByQianxi(targetGeneral, c))
+        .map(c => c.id)
+    state.pendingResponseQueue.unshift({
+        type: ResponseType.SKILL_GUANXING_ARRANGE,
+        targetGeneralIndex: state.generals.indexOf(targetGeneral),
+        context: {
+            mode: 'aocai',
+            skillId: 'zhugeke_aocai',
+            skillName: '傲才',
+            description: `观看牌堆顶 ${top.length} 张牌，选择一张可用的【闪】打出`,
+            guanxingCards: top,
+            zhugeke_aocai_usableIds: usableIds,
+            zhugeke_aocai_source: source,
+        },
+    })
+}
+
 export function handleDodgeResponse(
     state: GameState,
     targetGeneral: GeneralInstance,
@@ -216,31 +255,7 @@ export function handleDodgeResponse(
         if (state.activeGeneralIndex === state.generals.indexOf(targetGeneral)) {
             return { error: '【傲才】只能在回合外发动' }
         }
-        if (state.deck.length === 0) return { error: '牌堆为空' }
-        const aocaiCtx = ctx
-        if (aocaiCtx.zhugeke_aocai_tried) return { error: '本次响应已使用过【傲才】' }
-        aocaiCtx.zhugeke_aocai_tried = true
-        // 界傲才：无手牌时改为观看四张
-        const aocaiCount = hasSkill(targetGeneral, 'zhugeke_jie_aocai') && targetGeneral.hand.length === 0 ? 4 : 2
-        const top = state.deck.splice(0, Math.min(aocaiCount, state.deck.length))
-        const usable = top.find(c => isCardUsableAsDodge(targetGeneral, c) && !deps.blockedByQianxi(targetGeneral, c))
-        if (!usable) {
-            state.deck.unshift(...top)
-            addLog(state, `【${getGeneralName(targetGeneral)}】发动【傲才】未找到可用的【闪】`)
-            // 翻不到【闪】是技能的合法结果，不是非法操作；zhugeke_aocai_tried 已置位，
-            // 留在同一个 DODGE pending 上，由调用方按「没闪」继续放弃。
-            return
-        }
-        state.deck.unshift(...top.filter(c => c !== usable))
-        state.discard.push(usable)
-        ctx.dodgeCards = [...(ctx.dodgeCards ?? []), usable]
-        ctx.dodgesReceived = (ctx.dodgesReceived || 0) + 1
-        addLog(state, `【${getGeneralName(targetGeneral)}】发动【傲才】，视为打出【闪】（${ctx.dodgesReceived}/${ctx.requiredDodges}）`)
-        if (ctx.dodgesReceived >= ctx.requiredDodges) {
-            addLog(state, `【${getGeneralName(targetGeneral)}】成功防御【杀】`)
-            handleDodgeSucceeded(state, targetGeneral, ctx)
-        }
-        return
+        return startAocaiPanel(state, targetGeneral, pending, 'dodge')
     }
 
     // ── 活墨（钟繇）：将一张黑色非基本牌置于牌堆顶，视为使用【闪】

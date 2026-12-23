@@ -3,15 +3,18 @@
  * 界刘备（仁德）、SP刘琦（问计/屯江）。
  */
 import { BasicCardName, CardCategory, CardSuit, TurnPhase } from 'sgsoffline-shared'
-import { buildMatch, card, check, finishChecks } from '../harness'
-import { handleUseSkill } from '../../src/engine/game-actions'
+import { buildMatch, card, check, findPending, finishChecks } from '../harness'
+import { handleRespond, handleUseCard, handleUseSkill } from '../../src/engine/game-actions'
 import { createShadowCard, gainShadowCards } from '../../src/engine/game-actions/shadow-cards'
 import { hasSkill, indexOfGeneral } from '../../src/engine/game-actions/base'
 import { maybeJiaohaoPrepare } from '../../src/engine/game-actions/zhangfei-sp-skills'
 import { discardWenjiCardsAtTurnEnd, wenjiAvailable } from '../../src/engine/game-actions/liuqi-sp-skills'
 import { maybeZhangrenFuniRoundStart } from '../../src/engine/game-actions/zhangren-caofang-skills'
+import { maybeZhangliangFangtongEnd } from '../../src/engine/game-actions/zhangliang-skills'
+import { maybeLiyanFuhanStart } from '../../src/engine/game-actions/skill-hooks'
 import { getAttackRange } from '../../src/engine/game-state'
 import { syncCardState } from '../../src/engine/game-actions/skill-core'
+import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 
 // ── 影牌 ──
 {
@@ -126,4 +129,88 @@ check('暴喝：出牌阶段结束时可用弃两张牌发动', hasSkill(buildMa
     check('司马昭：荡异加伤次数', hasSkill(sz, 'simazhao_dangyi'), '荡异')
 }
 
-finishChecks('乱斗池：影牌与SP张飞/星孙尚香/界刘备/SP刘琦')
+// ── 第七批：张梁（集军/方统）、数曹冲3体力、李严辅汉改准备阶段 ──
+{
+    const st = buildMatch(['zhangliang', 'liubei', 'sunquan'], ['caocao', 'zhenji', 'guojia'], 1511)
+    const zl = st.generals[3]
+    check('张梁：4体力群男，拥有集军与方统',
+        zl.maxHp === 4 && zl.generalId === 'zhangliang'
+        && hasSkill(zl, 'zhangliang_jijun') && hasSkill(zl, 'zhangliang_fangtong'), zl.generalId)
+    zl.hp = 3
+    zl.hand = [card('zl-peach', BasicCardName.PEACH, CardSuit.HEART, 3)]
+    st.deck = [card('zl-judge', BasicCardName.DODGE, CardSuit.SPADE, 6)]
+    handleUseCard(st, HUMAN_PLAYER_ID, { cardId: 'zl-peach' } as any)
+    const jjAsk = findPending(st, 'zhangliang_jijun')
+    check('集军：使用牌指定自己为目标后询问是否判定', !!jjAsk, st.pendingResponseQueue.map(p => String(p.context?.skillId)).join(','))
+    if (jjAsk) handleRespond(st, HUMAN_PLAYER_ID, { action: 'yes' } as any)
+    const jjCard = findPending(st, 'zhangliang_jijun_place')
+    check('集军：判定后询问获得或置为“方”', !!jjCard, st.pendingResponseQueue.map(p => String(p.context?.skillId)).join(','))
+    if (jjCard) handleRespond(st, HUMAN_PLAYER_ID, { action: 'fang' } as any)
+    check('集军：将判定牌置于武将牌上称为“方”',
+        (zl.zhangliangFang?.length ?? 0) === 1 && zl.zhangliangFang![0].id === 'zl-judge', JSON.stringify(zl.zhangliangFang?.map(c => c.id)))
+}
+
+{
+    const st = buildMatch(['zhangliang', 'liubei', 'sunquan'], ['caocao', 'zhenji', 'guojia'], 1512)
+    const zl = st.generals[3]
+    const target = st.generals[0]
+    st.activeGeneralIndex = 3
+    st.turnPhase = TurnPhase.TURN_END
+    target.hp = 4
+    zl.hand = [card('zl-h10', BasicCardName.ATTACK, CardSuit.CLUB, 10), card('zl-h2', BasicCardName.DODGE, CardSuit.HEART, 2)]
+    zl.zhangliangFang = [
+        card('zl-f13a', BasicCardName.ATTACK, CardSuit.SPADE, 13),
+        card('zl-f13b', BasicCardName.ATTACK, CardSuit.CLUB, 13),
+    ]
+    maybeZhangliangFangtongEnd(st, zl)
+    const ftAsk = findPending(st, 'zhangliang_fangtong')
+    check('方统：结束阶段可发动', !!ftAsk, st.pendingResponseQueue.map(p => String(p.context?.skillId)).join(','))
+    if (ftAsk) handleRespond(st, HUMAN_PLAYER_ID, { action: 'yes' } as any)
+    const putAsk = findPending(st, 'zhangliang_fangtong_put')
+    check('方统：选择一张手牌置入“方”', !!putAsk, st.pendingResponseQueue.map(p => String(p.context?.skillId)).join(','))
+    if (putAsk) handleRespond(st, HUMAN_PLAYER_ID, { cardIds: ['zl-h10'] } as any)
+    const targetAsk = findPending(st, 'zhangliang_fangtong_target')
+    check('方统：选择一名其他角色', !!targetAsk, st.pendingResponseQueue.map(p => String(p.context?.skillId)).join(','))
+    if (targetAsk) handleRespond(st, HUMAN_PLAYER_ID, { targetIndex: 0 } as any)
+    for (const cid of ['zl-f13a', 'zl-f13b', 'zl-h10']) {
+        const rmAsk = findPending(st, 'zhangliang_fangtong_remove')
+        if (rmAsk) handleRespond(st, HUMAN_PLAYER_ID, { action: `card:${cid}` } as any)
+    }
+    check('方统：移去点数和为36的3张“方”造成3点雷电伤害',
+        target.hp === 1 && (zl.zhangliangFang?.length ?? 0) === 0, `hp=${target.hp} fang=${zl.zhangliangFang?.length}`)
+}
+
+{
+    const st = buildMatch(['caochong_shu', 'liubei', 'sunquan'], ['zhangfei_sp', 'zhenji', 'guojia'], 1513)
+    check('数曹冲：体力改为3', st.generals[3].maxHp === 3, String(st.generals[3].maxHp))
+}
+
+{
+    const st = buildMatch(['liyan', 'liubei', 'sunquan'], ['zhangfei_sp', 'zhenji', 'guojia'], 1514)
+    const ly = st.generals[3]
+    ly.hp = 2
+    ly.acquiredSkills = ['liyan_fuhan']
+    maybeLiyanFuhanStart(st, ly)
+    const fhAsk = findPending(st, 'liyan_fuhan')
+    check('辅汉：准备阶段触发询问', !!fhAsk, st.pendingResponseQueue.map(p => String(p.context?.skillId)).join(','))
+    if (fhAsk) handleRespond(st, HUMAN_PLAYER_ID, { action: 'confirm' } as any)
+    const pick1 = findPending(st, 'liyan_fuhan_pick')
+    const opts = ((pick1?.context?.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+    check('辅汉：呈现五张蜀势力武将牌供选两张', opts.length === 5, opts.join(','))
+    if (pick1 && opts.length >= 2) {
+        handleRespond(st, HUMAN_PLAYER_ID, { action: opts[0] } as any)
+        handleRespond(st, HUMAN_PLAYER_ID, { action: opts[1] } as any)
+        const gain1 = findPending(st, 'liyan_fuhan_gain')
+        const skillOpts1 = ((gain1?.context?.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+        if (gain1 && skillOpts1[0]) {
+            handleRespond(st, HUMAN_PLAYER_ID, { action: skillOpts1[0] } as any)
+            const gain2 = findPending(st, 'liyan_fuhan_gain')
+            const skillOpts2 = ((gain2?.context?.options as { action: string }[] | undefined) ?? []).map(o => o.action)
+            if (gain2 && skillOpts2[0]) handleRespond(st, HUMAN_PLAYER_ID, { action: skillOpts2[0] } as any)
+        }
+    }
+    check('辅汉：获得两个技能并回复体力至上限',
+        ly.hp === ly.maxHp && ly.acquiredSkills.length >= 3, `hp=${ly.hp}/${ly.maxHp} skills=${ly.acquiredSkills.join(',')}`)
+}
+
+finishChecks('乱斗池：影牌与SP张飞/星孙尚香/界刘备/SP刘琦/张梁')

@@ -13,7 +13,7 @@ import { CardSuit, ResponseType } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse } from '../skill-registry'
 import { detachCardFromHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -25,10 +25,6 @@ const DUANCHANG = 'caiwenji_jie_duanchang'
 const DUANCHANG_OPTION = 'caiwenji_jie_duanchang_option'
 const QVZHONG = 'caiwenji_jie_qvzhong'
 const QVZHONG_TARGET = 'caiwenji_jie_qvzhong_target'
-
-export const BEIGE_SUITS: readonly CardSuit[] = [
-    CardSuit.HEART, CardSuit.DIAMOND, CardSuit.CLUB, CardSuit.SPADE,
-]
 
 let useVirtualSlashImpl: (
     state: GameState, source: GeneralInstance, targetIndex: number,
@@ -144,9 +140,9 @@ registerDeathSelfAskHook(10, ({ state, dead, killer, duanchangSkillOptions }) =>
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DUANCHANG_OPTION, (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, DUANCHANG)
     state.pendingResponseQueue.shift()
-    const killerIdx = (ctx.caiwenji_jie_duanchang_killerIndex as number) ?? -1
+    const killerIdx = ctx.caiwenji_jie_duanchang_killerIndex ?? -1
     const killer = state.generals[killerIdx]
     if (!killer?.alive) return
     const action = String(data.action ?? '')
@@ -155,7 +151,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, DUANCHANG_OPTION, (st
         addLog(state, `【${getGeneralName(general)}】【断肠】：【${getGeneralName(killer)}】弃置所有牌（${moved}张）`)
         return
     }
-    const skillOptions = ((ctx.caiwenji_jie_duanchang_killerSkillOptions as { action: string; label: string }[] | undefined) ?? [])
+    const skillOptions = ctx.caiwenji_jie_duanchang_killerSkillOptions ?? []
     if (skillOptions.length === 0) return
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -205,16 +201,16 @@ export function maybeCaiwenjiJieQvzhongEnd(state: GameState, general: GeneralIns
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QVZHONG, (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, QVZHONG)
     state.pendingResponseQueue.shift()
     const action = String(data.action ?? '')
     const cardId = action.startsWith('use:') ? action.slice(4) : undefined
-    const cards = ((ctx.caiwenji_jie_qvzhong_cardIds as string[] | undefined) ?? [])
+    const cards = ctx.caiwenji_jie_qvzhong_cardIds ?? []
     if (!general?.alive || !cardId || !cards.includes(cardId)) {
         advanceTurnImpl(state)
         return
     }
-    const cands = ((ctx.caiwenji_jie_qvzhong_targets as number[] | undefined) ?? [])
+    const cands = (ctx.caiwenji_jie_qvzhong_targets ?? [])
         .filter((i) => state.generals[i]?.alive)
     if (cands.length === 0) {
         advanceTurnImpl(state)
@@ -233,7 +229,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QVZHONG, (state, gene
 })
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, QVZHONG_TARGET, (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, QVZHONG)
     const targetIdx = typeof data.targetIndex === 'number'
         ? data.targetIndex
         : Array.isArray(data.targetIndices) ? data.targetIndices[0] : undefined
@@ -243,7 +239,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, QVZHONG_TARGET, (state, 
         advanceTurnImpl(state)
         return { error: '请选择一名存活角色' }
     }
-    const cardId = ((ctx.caiwenji_jie_qvzhong_cardIds as string[] | undefined) ?? [])[0]
+    const cardId = (ctx.caiwenji_jie_qvzhong_cardIds ?? [])[0]
     const played = state.discard.find((c) => c.id === cardId)
     // 牌已不在弃牌堆（被回收等）：不视为使用，直接收尾
     if (!played) {

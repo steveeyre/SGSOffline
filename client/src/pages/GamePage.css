@@ -627,13 +627,41 @@ html[data-fx="0"] .target-lock .tl-shine {
     box-shadow: 0 1px 4px rgba(60, 45, 20, 0.4);
 }
 
-/* 护甲：追加在体力角标后面（护甲先于体力被伤害消耗） */
+/* 护甲：甲胄图标 + 中间数字（不再是「+N」） */
 .hp-badge .armor-tag {
     margin-left: 3px;
     font-style: normal;
     font-weight: 700;
     color: var(--info-light);
     text-shadow: none;
+}
+.hp-badge .armor-icon {
+    position: relative;
+    width: 17px;
+    height: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--info-light);
+}
+.hp-badge .armor-icon svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+    stroke: rgba(255, 248, 230, 0.75);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+}
+.hp-badge .armor-icon b {
+    position: relative;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--paper-pure);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
 }
 
 .portrait-hand-count {
@@ -715,6 +743,63 @@ html[data-fx="0"] .target-lock .tl-shine {
 .four-seat-badge.lord {
     box-shadow: 0 0 10px rgba(232, 192, 90, 0.85), inset 0 0 0 1px rgba(255, 226, 150, 0.9);
 }
+
+/* 斗地主身份角标：地主金边朱底、农民冷底，每张座位卡都直接写出身份 */
+.ddz-role-badge {
+    position: absolute;
+    z-index: 3;
+    top: 4px;
+    left: 4px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+.ddz-role-badge.landlord {
+    background: linear-gradient(180deg, var(--vermilion-500), var(--vermilion-700));
+    color: var(--paper-50);
+    border: 1px solid var(--gold-300);
+    box-shadow: 0 0 8px rgba(232, 192, 90, 0.65);
+}
+.ddz-role-badge.farmer {
+    background: linear-gradient(180deg, var(--indigo-500), var(--indigo-600));
+    color: var(--paper-pure);
+    border: 1px solid var(--paper-pure);
+}
+
+/* 当前行动者卡底的细进度条：对方在思考时来回流动，我方回合静态金线 */
+.general-turn-bar {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    z-index: 6;
+}
+.general-turn-bar-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background:
+        linear-gradient(90deg, transparent 0%, rgba(255, 214, 130, 0.95) 38%, rgba(255, 244, 210, 0.95) 50%, rgba(255, 214, 130, 0.95) 62%, transparent 100%);
+    background-size: 45% 100%;
+    background-repeat: no-repeat;
+    background-position: 0% 0;
+    animation: turnBarSweep var(--t7) linear infinite;
+}
+@keyframes turnBarSweep {
+    0% { background-position: -50% 0; }
+    100% { background-position: 150% 0; }
+}
+html[data-fx="0"] .general-turn-bar-fill { animation: none; background-position: 50% 0; }
+@media (prefers-reduced-motion: reduce) { .general-turn-bar-fill { animation: none; background-position: 50% 0; } }
 
 /* 目标提示：可选（呼吸描边） / 不可选（压暗） */
 .general-panel.targetable {
@@ -1374,6 +1459,15 @@ html[data-fx="0"] .target-lock .tl-shine {
     letter-spacing: 0;
     opacity: 0.8;
 }
+.view-skills .skill-badge {
+    margin-left: 3px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: rgba(214, 174, 96, 0.22);
+    color: var(--gold-300);
+    font-size: var(--text-num);
+    line-height: 1.25;
+}
 
 .view-face.acting {
     border-color: var(--gold-300);
@@ -1598,8 +1692,103 @@ html[data-fx="0"] .target-lock .tl-shine {
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    gap: 8px;
     min-width: 0;
     flex: 0 1 auto;
+}
+
+/* ── 询问操作带：当前询问摘要 + 已选牌/目标计数，紧贴操作按钮 ── */
+.ask-band {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 320px;
+    height: 28px;
+    padding: 0 10px 2px;
+    overflow: hidden;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 0.3px;
+    color: var(--paper-100);
+    background: linear-gradient(180deg, rgba(44, 36, 26, 0.92), rgba(18, 14, 10, 0.96));
+    border: 1px solid rgba(201, 162, 83, 0.42);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.10);
+}
+.ask-band.asking {
+    border-color: var(--gold-300);
+    box-shadow: 0 0 12px rgba(232, 192, 90, 0.28), inset 0 1px 0 rgba(255, 240, 210, 0.15);
+}
+.ask-band-led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--gold-300);
+}
+.ask-band.asking .ask-band-led {
+    background: var(--vermilion-400);
+    animation: askBandLed var(--t6) ease-in-out infinite;
+}
+.ask-band-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+.ask-band-chip {
+    flex: none;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: var(--text-num);
+    font-weight: 600;
+    color: var(--ink-900);
+    background: linear-gradient(180deg, var(--gold-100), var(--gold-300));
+    border: 1px solid rgba(168, 128, 47, 0.7);
+}
+.ask-band-strip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    overflow: hidden;
+    pointer-events: none;
+}
+.ask-band-strip::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, rgba(255, 214, 130, 0.95), transparent);
+    animation: askBandSweep var(--t7) linear infinite;
+}
+@keyframes askBandLed {
+    0%, 100% { opacity: 0.35; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes askBandSweep {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(260%); }
+}
+html[data-fx="0"] .ask-band.asking .ask-band-led,
+html[data-fx="0"] .ask-band-strip::after {
+    animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .ask-band.asking .ask-band-led,
+    .ask-band-strip::after {
+        animation: none;
+    }
+}
+@container game-page (max-width: 820px) {
+    .ask-band { max-width: 210px; }
 }
 
 /* 顺序敏感（同特异性靠先后决定）：margin-right 要排在 .hand-cards .playing-card:hover, .hand-cards .playing-card.selected 之前 */
@@ -2699,30 +2888,55 @@ html[data-fx="0"] .target-lock .tl-shine {
     z-index: 40;
 }
 
-/* 第 N 轮 · 当前阶段：常驻左上角（原来只有阶段切换时掠一次的 phase-banner，常驻位看不到阶段） */
-.table-round-chip {
+/* 顶部对局状态条：第 N 轮 · 当前阶段 · 当前行动者 · 牌堆余牌 集中在一行 */
+.table-statusbar {
     position: absolute;
     top: 10px;
     left: 12px;
     z-index: 40;
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
+    max-width: calc(100% - 190px);
+    padding: 4px 12px;
     font-family: var(--font-ui);
     font-size: var(--text-12);
     letter-spacing: 1px;
-    padding: 4px 10px;
     white-space: nowrap;
-    color: var(--board-700);
-    background: linear-gradient(180deg, var(--paper-100) 0%, var(--paper-200) 100%);
-    border: 1px solid var(--color-border-light);
-    border-radius: 3px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 6px rgba(70, 52, 22, 0.22);
+    color: var(--paper-100);
+    background: linear-gradient(180deg, rgba(38, 31, 23, 0.88) 0%, rgba(14, 11, 8, 0.94) 100%);
+    border: 1px solid rgba(201, 162, 83, 0.4);
+    border-radius: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.12), 0 2px 8px rgba(15, 10, 6, 0.42);
 }
 
-.table-round-num { font-size: var(--text-14); font-weight: 700; }
+.tsb-item { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.tsb-item b { font-size: var(--text-14); color: var(--gold-200); }
+.tsb-sep { width: 1px; height: 12px; background: rgba(201, 162, 83, 0.28); flex: none; }
+.tsb-phase { color: var(--gold-300); font-weight: 600; }
+.tsb-actor { color: var(--paper-50); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.tsb-actor.mine { color: var(--gold-200); font-weight: 600; }
+.tsb-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--vermilion-400);
+    flex: none;
+    animation: tsbDotPulse var(--t6) ease-in-out infinite;
+}
+.tsb-actor.mine .tsb-dot { background: var(--gold-300); }
+@keyframes tsbDotPulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.15); }
+}
+html[data-fx="0"] .tsb-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tsb-dot { animation: none; } }
 
-.table-round-phase { color: var(--color-warm); font-weight: 600; }
+/* 窄窗口：状态条压缩，别让行动者名字把按钮挤掉 */
+@container game-page (max-width: 1100px) {
+    .table-statusbar { gap: 5px; padding: 3px 8px; font-size: var(--text-12); }
+    .tsb-actor { max-width: 110px; }
+}
 
 /* 顺序敏感（同特异性靠先后决定）：font-size 要排在 .view-stats b 之前 */
 .table-chip b { font-size: var(--text-14); }
@@ -3017,11 +3231,63 @@ html[data-fx="0"] .fx-self-hit {
     animation: logSlideIn var(--t3) ease-out;
     font-size: var(--text-16);
     text-align: left;
-    padding: 4px 4px;
+    padding: 4px 4px 4px 7px;
     word-break: break-word;
     border-bottom: 1px solid rgba(95, 79, 46, 0.14);
+    border-left: 2px solid transparent;
     color: var(--ink-600);
     line-height: 1.65;
+}
+
+/* 日志按事件类型着色：左侧色条 + 极淡底色，扫一眼就能分伤害 / 回复 / 判定 / 技能 / 用牌 */
+.log-tone-damage { border-left-color: var(--vermilion-500); background: rgba(176, 58, 46, 0.045); }
+.log-tone-heal { border-left-color: var(--heal); background: rgba(76, 138, 76, 0.055); }
+.log-tone-judge { border-left-color: var(--indigo-400); background: rgba(80, 90, 150, 0.055); }
+.log-tone-skill { border-left-color: var(--gold-600); background: rgba(201, 162, 83, 0.06); }
+.log-tone-use { border-left-color: rgba(120, 100, 60, 0.45); }
+.log-tone-system { border-left-color: transparent; }
+
+/* 日志筛选条：全部 / 关键 / 我方 + 折叠 */
+.log-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(95, 79, 46, 0.22);
+    background: rgba(255, 255, 255, 0.18);
+}
+.log-filter-btn {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 1.4;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(95, 79, 46, 0.28);
+    background: rgba(255, 252, 244, 0.62);
+    color: var(--ink-600);
+    cursor: pointer;
+}
+.log-filter-btn:hover { border-color: var(--gold-600); color: var(--ink-800); }
+.log-filter-btn.active {
+    color: var(--paper-50);
+    background: linear-gradient(180deg, var(--gold-500), var(--gold-700));
+    border-color: var(--gold-700);
+    box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.35);
+}
+.log-filter-count {
+    margin-left: auto;
+    font-family: var(--font-ui);
+    font-size: var(--text-num);
+    color: var(--ink-400);
+    font-variant-numeric: tabular-nums;
+}
+.log-collapse-btn { margin-left: 2px; }
+.log-empty {
+    padding: 14px 10px;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--ink-400);
 }
 
 .log-entry-clickable:hover {
@@ -3444,6 +3710,56 @@ html[data-fx="0"] .view-skills .btn::after {
 
 @media (prefers-reduced-motion: reduce) {
     .btn-skill.btn-convert-hint { animation: none; }
+}
+
+/* 主动技能发动环节：右下角被点中的技能按钮高亮闪烁，提示「现在在发动这个技能、等你选目标/代价」。
+   激活期间按钮本身是 disabled（防重复点击），所以这里要盖掉普通置灰的滤镜与透明度。 */
+.btn-skill.btn-skill-activating,
+.btn-skill.btn-skill-activating:disabled,
+.btn.btn-skill.btn-skill-activating,
+.btn.btn-skill.btn-skill-activating:disabled {
+    opacity: 1;
+    filter: none;
+    cursor: default;
+    color: var(--ink-900);
+    border-color: var(--gold-100);
+    background:
+        radial-gradient(120% 110% at 50% 0%, rgba(255, 253, 236, 0.95) 0%, rgba(255, 240, 190, 0) 60%),
+        linear-gradient(180deg, var(--gold-100) 0%, var(--gold-300) 56%, var(--gold-400) 100%);
+    text-shadow: 0 1px 0 rgba(255, 252, 240, 0.8);
+    animation: skillActivatingPulse var(--t6) ease-in-out infinite;
+}
+
+@keyframes skillActivatingPulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 245, 0.9),
+            inset 0 0 0 1px rgba(168, 128, 47, 0.65),
+            0 0 8px rgba(255, 200, 80, 0.45),
+            0 2px 6px rgba(70, 52, 22, 0.3);
+    }
+    50% {
+        transform: scale(1.045);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 245, 0.95),
+            inset 0 0 0 1px rgba(168, 128, 47, 0.8),
+            0 0 22px rgba(255, 190, 60, 0.9),
+            0 0 6px rgba(255, 224, 140, 0.75),
+            0 2px 10px rgba(70, 52, 22, 0.38);
+    }
+}
+
+html[data-fx="0"] .btn-skill.btn-skill-activating {
+    animation: none;
+    box-shadow: 0 0 14px rgba(255, 190, 60, 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-skill.btn-skill-activating {
+        animation: none;
+        box-shadow: 0 0 14px rgba(255, 190, 60, 0.75);
+    }
 }
 
 .action-btns .btn {
@@ -4820,15 +5136,40 @@ html[data-fx="0"] body.card-dragging.discard-drag .table-chip-discard {
 
 .game-log-sidebar .log-general { color: var(--gold-300); }
 
-/* 阵亡：深罩 + 白书法字，读作一方印章压在立绘上 */
+/* 阵亡：深罩 + 朱砂方印 + 身份小字，读作一方印章压在立绘上 */
 .general-dead-overlay {
     box-shadow: inset 0 0 0 2px rgba(176, 58, 46, 0.5);
     font-family: var(--font-display);
     font-size: var(--text-34);
     letter-spacing: 0.18em;
-    text-indent: 0.18em;
+    text-indent: 0;
     color: var(--paper-50);
     text-shadow: 0 0 14px rgba(176, 58, 46, 0.85), 0 2px 5px rgba(0, 0, 0, 0.9);
+    flex-direction: column;
+    gap: 3px;
+}
+.general-dead-overlay .dead-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px 2px 11px;
+    border: 2px solid rgba(214, 78, 58, 0.95);
+    border-radius: 4px;
+    color: var(--gold-100);
+    background: rgba(120, 24, 16, 0.55);
+    box-shadow: 0 0 12px rgba(176, 58, 46, 0.65), inset 0 0 0 1px rgba(255, 214, 190, 0.35);
+    font-size: var(--text-20);
+    line-height: 1.15;
+    letter-spacing: 0.12em;
+    text-indent: 0;
+    transform: rotate(-4deg);
+}
+.general-dead-overlay .dead-role {
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    letter-spacing: 1px;
+    color: var(--paper-200);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 /* ================================================================

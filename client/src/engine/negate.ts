@@ -1,4 +1,4 @@
-import { GameState, TrickCardName } from 'sgsoffline-shared'
+import { GameState, TrickCardName, type NegateWindow } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from './game-state'
 import { anyoneHasNegate, canRespondNegate, cardDisplayName } from './card-utils'
 import { getGeneralName } from './generals'
@@ -78,7 +78,7 @@ export function pushNegateCheck(
     }
 
     // 无论有没有人有无懈都要开窗口（没人有时3秒后自动结算）
-    state.negateWindow = {
+    const nextWindow: NegateWindow = {
         trickCardName,
         trickUserIndex,
         trickTargetIndex,
@@ -93,9 +93,26 @@ export function pushNegateCheck(
         trickCardId,
         negateCount: 0,
     }
+    // 同一张牌的额外结算（和衷 / 纷势 / 丰姿 / 狭策）：主结算窗口还开着时不能再占 state.negateWindow，
+    // 否则主牌 deferredEffect 会被覆盖而不结算。排进主窗口的后续链，主窗口结算完再激活。
+    const active = state.negateWindow
+    if (active && trickCardId !== undefined && active.trickCardId === trickCardId) {
+        active.chainedWindows = [...(active.chainedWindows ?? []), nextWindow]
+        return true
+    }
+    state.negateWindow = nextWindow
 
     addLog(state, `询问无懈可击...（${cardDisplayName({ name: trickCardName })} → ${trickTargetName}）`)
     return true
+}
+
+/**
+ * 同一张牌的额外结算（和衷 / 纷势 / 丰姿 / 狭策 / 舍宴追加目标）：
+ * 不再重复扣手牌、不进弃牌堆、不再触发集智等「使用时」效果。
+ */
+export function isExtraTrickResolution(extra?: Record<string, unknown>): boolean {
+    return !!(extra && (extra.__sheyanSecond || extra.__hezhongSecond
+        || extra.__fenshiSecond || extra.__fengziSecond || extra.__xiaceRepeat))
 }
 
 /** 伏骑（麹义）：与使用者距离为1的其他角色下标 */

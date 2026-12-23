@@ -15,7 +15,7 @@ import { GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsoffline-
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { askChooseTarget, drawForGeneral, dealDamage } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -46,18 +46,18 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${PANTAN}_pick`, ((state, g
     askChooseTarget(state, general, `${PANTAN}_target`, '叛探',
         `将${cardFullName(card)}当【知己知彼】使用，观看目标手牌`,
         othersAlive(state, general).map((g) => state.generals.indexOf(g)),
-        { pantanCardId: card.id })
+        { gaoding_pantan_cardId: card.id })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${PANTAN}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, PANTAN)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
     state.pendingResponseQueue.shift()
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }
-    const cardId = String((ctx as any).pantanCardId ?? '')
+    const cardId = String(ctx.gaoding_pantan_cardId ?? '')
     const cardIdx = general.hand.findIndex((c) => c.id === cardId)
     if (cardIdx < 0) return { error: '手牌中没有这张牌' }
     const card = general.hand.splice(cardIdx, 1)[0]
@@ -133,20 +133,20 @@ export function maybeManyiEnd(state: GameState, general: GeneralInstance): void 
             skillName: '蛮异',
             description: '选择一项（或背水）',
             options,
-            manyiDamageCands: damageCands,
-            manyiDrawCands: drawCands,
-            manyiStartKingdom: startKingdom,
+            gaoding_manyi_damageCands: damageCands,
+            gaoding_manyi_drawCands: drawCands,
+            gaoding_manyi_startKingdom: startKingdom,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【蛮异】`)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MANYI, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, MANYI)
     const action = String(data.action ?? '')
-    const damageCands = ((ctx as any).manyiDamageCands as number[] | undefined) ?? []
-    const drawCands = ((ctx as any).manyiDrawCands as number[] | undefined) ?? []
-    const startKingdom = String((ctx as any).manyiStartKingdom ?? '')
+    const damageCands = ctx.gaoding_manyi_damageCands ?? []
+    const drawCands = ctx.gaoding_manyi_drawCands ?? []
+    const startKingdom = String(ctx.gaoding_manyi_startKingdom ?? '')
     state.pendingResponseQueue.shift()
     if (!['damage', 'draw', 'both'].includes(action)) return
     if (action === 'both' || action === 'damage') {
@@ -156,7 +156,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, MANYI, ((state, gener
         }
         if (damageCands.length > 0) {
             askChooseTarget(state, general, `${MANYI}_damage`, '蛮异', '选择一名与高定本回合开始时势力相同的角色',
-                damageCands, { manyiDrawCands: drawCands, manyiBoth: action === 'both' })
+                damageCands, {
+                    gaoding_manyi_drawCands: drawCands,
+                    gaoding_manyi_both: action === 'both',
+                })
         } else if (action === 'both') {
             askManyiDraw(state, general, drawCands)
         }
@@ -171,8 +174,8 @@ function askManyiDraw(state: GameState, general: GeneralInstance, cands: number[
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${MANYI}_damage`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, MANYI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
@@ -181,14 +184,14 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${MANYI}_damage`, ((sta
         addLog(state, `【${getGeneralName(general)}】【蛮异】对【${getGeneralName(target)}】造成1点伤害`)
         dealDamage(state, general, target, 1)
     }
-    if ((ctx as any).manyiBoth) {
-        askManyiDraw(state, general, ((ctx as any).manyiDrawCands as number[] | undefined) ?? [])
+    if (ctx.gaoding_manyi_both) {
+        askManyiDraw(state, general, ctx.gaoding_manyi_drawCands ?? [])
     }
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${MANYI}_draw`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, MANYI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()

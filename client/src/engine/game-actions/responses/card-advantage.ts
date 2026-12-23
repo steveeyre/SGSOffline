@@ -2,13 +2,13 @@
 import type { ResponseHandler } from '../../skill-registry'
 import { registerSkillResponse } from '../../skill-registry'
 import { pushPickOwnCardAsk, takePickedCardIds } from '../pick-card-ask'
-import { expCategoryName } from './shared'
+import { categoryNameOf } from './shared'
 import { cardFullName } from '../../card-utils'
 import { addLog, getAttackRange } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
 import { continueFromPrepPhase } from '../../turn-manager'
-import { GOUDE_DISCARD_HAND, GOUDE_DRAW, detachCardFromHandOrEquip, expAliveIdx, indexOfGeneral, isLimitedSkillSpent, kingdomOf, lowValueCard, recoverHp, sameClan } from '../base'
+import { GOUDE_DISCARD_HAND, GOUDE_DRAW, detachCardFromHandOrEquip, aliveGeneralIndices, indexOfGeneral, isLimitedSkillSpent, kingdomOf, lowValueCard, recoverHp, sameClan } from '../base'
 import { removeCardFromHandOrEquip } from '../damage'
 import { duanchangSkillOptions } from '../damage'
 import { Card, GameState, GeneralInstance, ResponseType, TrickCardName } from 'sgsoffline-shared'
@@ -27,7 +27,7 @@ import { markDaili } from '../expansion-cards'
 import { pindianStart } from '../pindian'
 import { useVirtualSlash } from '../card-play-tail'
 import { weishuSelfDrawIds } from '../skill-hooks'
-import { askPickCard, expDrawTo } from '../responses/shared'
+import { askPickCard, drawCardsForGeneral } from '../responses/shared'
 /** 泽烈确认（族陆郁生/族陆景/族陆康/族陆昙 共用） */
 const handleZelieConfirm: ResponseHandler = (state, general, pending, data) => {
     const action = String(data.action ?? '')
@@ -153,7 +153,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
         // 改版后不再先摸一张牌（generals.ts：结束阶段，你可以将一张牌扣置于…）
-        const cands = expAliveIdx(state, g => g !== general && (g.bifaCards?.length ?? 0) === 0)
+        const cands = aliveGeneralIndices(state, g => g !== general && (g.bifaCards?.length ?? 0) === 0)
         if (cands.length === 0) return
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -213,7 +213,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         state.discard.push(used)
         const target = state.generals[ctx.lifeng_shuliang_targetIndex as number]
         if (target?.alive) {
-            const n = expDrawTo(state, target, 2)
+            const n = drawCardsForGeneral(state, target, 2)
             addLog(state, `【${getGeneralName(general)}】发动【输粮】，移去一张“粮”，【${getGeneralName(target)}】摸${n}张牌`)
         }
         continueEndPhase(state)
@@ -365,7 +365,7 @@ export const CARD_ADVANTAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const n = expDrawTo(state, general, (ctx.shamoke_jili_count as number) ?? 0)
+        const n = drawCardsForGeneral(state, general, (ctx.shamoke_jili_count as number) ?? 0)
         addLog(state, `【${getGeneralName(general)}】发动【蒺藜】，摸${n}张牌`)
         return
     },
@@ -967,7 +967,7 @@ export function triggerBifaTurnStart(state: GameState, general: GeneralInstance)
     if (source?.alive && sameCat.length > 0) {
         options.push({
             action: 'give',
-            label: `交给【${getGeneralName(source)}】一张${expCategoryName(card.category)}手牌，获得此牌`,
+            label: `交给【${getGeneralName(source)}】一张${categoryNameOf(card.category)}手牌，获得此牌`,
         })
     }
     options.push({ action: 'loseHp', label: '移去此牌，失去1点体力' })
@@ -976,7 +976,7 @@ export function triggerBifaTurnStart(state: GameState, general: GeneralInstance)
         targetGeneralIndex: indexOfGeneral(state, general),
         context: {
             skillId: 'chenlin_bifa_start', skillName: '笔伐',
-            description: `观看【笔伐】牌：${cardFullName(card)}（${expCategoryName(card.category)}）`,
+            description: `观看【笔伐】牌：${cardFullName(card)}（${categoryNameOf(card.category)}）`,
             chenlin_bifa_cardId: card.id,
             options,
         },

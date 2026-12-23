@@ -22,7 +22,7 @@ const draw = (state: GameState, general: GeneralInstance, n: number): number => 
 }
 
 /** 赏誉（SP许靖）：游戏开始时获得一张【杀】并标记，然后交给一名角色（由许靖选） */
-export function initXujingShangyu(state: GameState): void {
+export function initXujingShangyuState(state: GameState): void {
     for (let i = 0; i < state.generals.length; i++) {
         const general = state.generals[i]
         if (!general.alive || !hasSkill(general, 'xujing_sp_shangyu')) continue

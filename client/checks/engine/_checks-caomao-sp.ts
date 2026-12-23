@@ -11,7 +11,7 @@
 import { BasicCardName, CardCategory, CardSuit, EquipSlot, TurnPhase } from 'sgsoffline-shared'
 import { handleRespond, handleUseSkill } from '../../src/engine/game-actions'
 import {
-    JUE_CAP, addJue, initQianlong, maybeCaopiXingshangOnDeath, maybeFangzhuAfterDamage,
+    JUE_CAP, addJue, initQianlongState, maybeCaopiXingshangOnDeath, maybeFangzhuAfterDamage,
     maybeQianlongDamage, syncQianlongCardGains,
 } from '../../src/engine/game-actions/caomao-sp-skills'
 import { dealDamage } from '../../src/engine/game-actions/damage'
@@ -64,7 +64,7 @@ function setup() {
 // ── ② 开局没有“决”，上限 20
 {
     const { s, cm } = setup()
-    initQianlong(s)
+    initQianlongState(s)
     check('开局没有“决”', (cm.jueMarks ?? 0) === 0, cm.jueMarks)
     check('没有“决”时没有任何授予技能',
         !generalHasSkill(cm, 'caocao_jie_qingzheng') && !generalHasSkill(cm, 'caomao_sp_juejin'), null)
@@ -75,7 +75,7 @@ function setup() {
 // ── ③ 门槛授予：2 / 5 / 10 / 15
 {
     const { s, cm } = setup()
-    initQianlong(s)
+    initQianlongState(s)
     addJue(s, cm, 2, '测试') // 0 → 2
     check('2 个“决”获得清正', generalHasSkill(cm, 'caocao_jie_qingzheng'), cm.jueMarks)
     addJue(s, cm, 3, '测试') // 2 → 5
@@ -91,7 +91,7 @@ function setup() {
 // ── ④ 造成 / 受到伤害得“决”
 {
     const { s, cm } = setup()
-    initQianlong(s)
+    initQianlongState(s)
     const other = s.generals[0]
     cm.hp = 5
     cm.maxHp = 5
@@ -106,7 +106,7 @@ function setup() {
 // ── ⑤ 获得牌得“决”（一次获得多张只计一次）
 {
     const { s, cm } = setup()
-    initQianlong(s)
+    initQianlongState(s)
     cm.hand = []
     syncQianlongCardGains(s) // 建基线
     const before = cm.jueMarks ?? 0
@@ -121,7 +121,7 @@ function setup() {
 // ── ⑤b 潜龙③：出牌阶段限一次，失去任意个“决”，摸失去数量一半（向下取整）的牌
 {
     const { s, cm } = setup()
-    initQianlong(s)
+    initQianlongState(s)
     addJue(s, cm, 7, '测试') // 7 决：已拿清正(2) 与 酒诗(5)
     cm.hand = []
     s.deck = Array.from({ length: 30 }, (_, i) => dodgeOf(`jd${i}`, (i % 9) + 1))
@@ -150,7 +150,7 @@ function setup() {
 // ── ⑥ 决进：把【闪】【桃】【酒】移出游戏
 {
     const { s, cm } = setup()
-    initQianlong(s)
+    initQianlongState(s)
     addJue(s, cm, 20, '测试')
     s.discard = [
         card('d1', BasicCardName.DODGE, CardSuit.HEART, 3),
@@ -182,7 +182,7 @@ function setup() {
 // ── ⑥b 真实伤害流程：受伤得“决”，跨过 15 时当场拿到放逐并询问
 {
     const { s, cm } = setup()
-    initQianlong(s)
+    initQianlongState(s)
     cm.jueMarks = 14
     cm.hp = 5
     cm.maxHp = 5

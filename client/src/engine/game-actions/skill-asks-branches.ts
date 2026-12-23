@@ -28,7 +28,7 @@ import '../general-metrics'
 import { ResponseHandler } from '../skill-registry'
 import { registerSkillResponse } from '../skill-registry'
 import '../skill-state'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import '../legal-actions'
 import { pindianStart } from './pindian'
 import '../transient-marks'
@@ -36,7 +36,7 @@ import type { DamageOpts } from '../damage-opts'
 import '../negate'
 import '../rule-hooks'
 import { continueFromPrepPhase, finishTurn, beginActionPhase, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, enterDiscardPhase } from '../turn-manager'
-import { discardCardsOf, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, expAliveIdx, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, isHongyanHeart, isWithinDistanceOne, lowValueCard, recoverHp, seatOrderFrom, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, limuNoLimit, wenkanNoLimit, wineUsableThisTurn, equipCountOf, gainArmorPoints, reduceMaxHp } from './base'
+import { discardCardsOf, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, aliveGeneralIndices, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, isHongyanHeart, isWithinDistanceOne, lowValueCard, recoverHp, seatOrderFrom, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, limuNoLimit, wenkanNoLimit, wineUsableThisTurn, equipCountOf, gainArmorPoints, reduceMaxHp, markWineUsed } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, triggerNishou, TongxieDamageQueue } from './damage'
 import { triggerDamagePassiveSkills } from './damage'
 import { pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
@@ -60,7 +60,7 @@ import './responses'
 import './options'
 import './responses/card-advantage'
 import './responses/control'
-import { askPickCard, expCategoryName, expDrawTo } from './responses/shared'
+import { askPickCard, categoryNameOf, drawCardsForGeneral } from './responses/shared'
 import './shefu'
 import './responses/slash'
 import './responses/support'
@@ -116,7 +116,7 @@ export function executeQingxi(
         description: `【轻袭】选择${qxDrop}张手牌弃置（与【${getGeneralName(target)}】手牌数相同）`,
         count: qxDrop,
         allowEquip: false,
-        extraContext: { qingxi_targetIndex: idx },
+        extraContext: { qingxi_discard_targetIndex: idx },
     })) return
     return useVirtualSlash(state, owner, idx, {
         noRange: true,
@@ -137,7 +137,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'qingxi_discard', ((state, g
         if (at < 0) continue
         dropped.push(...general.hand.splice(at, 1))
     }
-    const targetIdx = (pending.context as Record<string, any>)?.qingxi_targetIndex as number | undefined
+    const targetIdx = skillPendingCtx(pending, 'qingxi_discard').qingxi_discard_targetIndex
     if (dropped.length > 0) {
         addLog(state, `【${getGeneralName(general)}】【轻袭】弃置${dropped.map(c => cardFullName(c)).join('、')}`)
     }
@@ -1877,7 +1877,7 @@ export const confirmLingshuPick: ResponseHandler = (state, general, pending, dat
         return { error: '你已满血' }
     }
     if (action === 'wine' && !wineUsableThisTurn(state, general)) {
-        return { error: '本回合已饮过酒' }
+        return { error: '本阶段已饮过酒' }
     }
     state.pendingResponseQueue.shift()
     const removed = removeCardFromHandOrEquip(state, general, id!)
@@ -1893,8 +1893,7 @@ export const confirmLingshuPick: ResponseHandler = (state, general, pending, dat
         markBasicUsed(general, BasicCardName.PEACH)
         return
     }
-    general.wineDrunk = true
-    markBasicUsed(general, BasicCardName.WINE)
+    markWineUsed(state, general)
 }
 
 

@@ -59,10 +59,10 @@ import { addLog } from '../game-state'
 import { cardFullName, isBlackCard, isSlashCard } from '../card-utils'
 import { registerHandCardGate } from './legal-gates'
 import { getGeneralById, getGeneralName, getMatchGeneralPool, getSkillDefById } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { drawCards } from '../deck'
-import { currentPhaseKey, discardCardsOf, hasSkill, indexOfGeneral } from './base'
+import { currentPhaseKey, discardCardsOf, hasSkill, indexOfGeneral, markWineUsed } from './base'
 import { registerDeathAfterDiscardHook } from './dying-hooks'
 
 // ─────────────────────────────────────────────────────────────
@@ -214,15 +214,14 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhugeliang_sp_bingqu_ta
             skillId: 'zhugeliang_sp_bingqu_declare',
             skillName: '并驱',
             description: '声明一种普通锦囊牌',
-            bingquDeclareBy: 'self',
-            bingquOwnerIndex: indexOfGeneral(state, general),
+            zhugeliang_sp_bingqu_ownerIndex: indexOfGeneral(state, general),
         },
     })
 }) as ResponseHandler)
 
 /** 声明面板（复用奇策的锦囊选择 UI；这里只记录牌名，不结算） */
 registerSkillResponse(ResponseType.SKILL_QICE_PICK, 'zhugeliang_sp_bingqu_declare', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, BINGQU)
     const trick = String(data.action ?? '') as TrickCardName
     const allowed: TrickCardName[] = [
         TrickCardName.DISMANTLE, TrickCardName.STEAL, TrickCardName.DUEL,
@@ -233,7 +232,7 @@ registerSkillResponse(ResponseType.SKILL_QICE_PICK, 'zhugeliang_sp_bingqu_declar
     if (!allowed.includes(trick)) return { error: '请选择要声明的普通锦囊牌' }
     state.pendingResponseQueue.shift()
     // 发起人一律从 ctx 取：声明面板会分别发给发起者和对方
-    const owner = state.generals[(ctx.bingquOwnerIndex as number | undefined) ?? -1]
+    const owner = state.generals[ctx.zhugeliang_sp_bingqu_ownerIndex ?? -1]
     if (!owner?.alive) return
     const partnerIdx = owner.bingquTargetIndex ?? -1
     const partner = state.generals[partnerIdx]
@@ -248,8 +247,7 @@ registerSkillResponse(ResponseType.SKILL_QICE_PICK, 'zhugeliang_sp_bingqu_declar
                 skillId: 'zhugeliang_sp_bingqu_declare',
                 skillName: '并驱',
                 description: '声明一种普通锦囊牌（对方将以此为牌使用半数手牌）',
-                bingquDeclareBy: 'other',
-                bingquOwnerIndex: indexOfGeneral(state, owner),
+                zhugeliang_sp_bingqu_ownerIndex: indexOfGeneral(state, owner),
             },
         })
         return
@@ -300,9 +298,9 @@ function beginBingquUse(state: GameState, owner: GeneralInstance, stage: 'self' 
                 skillName: '并驱',
                 description: `将${costCount}张手牌当${cardNameOfTrick(trick)}使用，选择目标`,
                 candidateIndices: others(state, user),
-                bingquStage: stage,
-                bingquTrick: trick,
-                bingquOwnerIndex: indexOfGeneral(state, owner),
+                zhugeliang_sp_bingqu_stage: stage,
+                zhugeliang_sp_bingqu_trick: trick,
+                zhugeliang_sp_bingqu_ownerIndex: indexOfGeneral(state, owner),
             },
         })
         return
@@ -342,23 +340,23 @@ function beginBingquCostPick(
             exactCount: true,
             mode: 'discard',
             candidateCardIds: user.hand.map(c => c.id),
-            bingquStage: stage,
-            bingquTrick: trick,
-            bingquOwnerIndex: indexOfGeneral(state, owner),
-            bingquTargetIndices: targetIndices,
+            zhugeliang_sp_bingqu_stage: stage,
+            zhugeliang_sp_bingqu_trick: trick,
+            zhugeliang_sp_bingqu_ownerIndex: indexOfGeneral(state, owner),
+            zhugeliang_sp_bingqu_targetIndices: targetIndices,
         },
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhugeliang_sp_bingqu_pick', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, any>
-    const owner = state.generals[Number(ctx.bingquOwnerIndex ?? -1)]
-    const trick = ctx.bingquTrick as TrickCardName
-    const stage = (ctx.bingquStage as 'self' | 'other') ?? 'self'
-    const targetIndices = (ctx.bingquTargetIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, BINGQU)
+    const owner = state.generals[ctx.zhugeliang_sp_bingqu_ownerIndex ?? -1]
+    const trick = ctx.zhugeliang_sp_bingqu_trick
+    const stage = ctx.zhugeliang_sp_bingqu_stage ?? 'self'
+    const targetIndices = ctx.zhugeliang_sp_bingqu_targetIndices ?? []
     const costCount = Math.ceil(general.hand.length / 2)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
-    if (!owner?.alive) {
+    if (!owner?.alive || !trick) {
         state.pendingResponseQueue.shift()
         return
     }
@@ -383,16 +381,17 @@ function advanceBingquStage(state: GameState, owner: GeneralInstance, stage: 'se
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'zhugeliang_sp_bingqu_use', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, BINGQU)
     const idx = data.targetIndex as number | undefined
     if (idx === undefined) return { error: '请选择目标' }
     const target = state.generals[idx]
     if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(ctx.bingquOwnerIndex as number | undefined) ?? -1]
-    if (!owner) return
-    beginBingquCostPick(state, owner, (ctx.bingquStage as 'self' | 'other') ?? 'self',
-        ctx.bingquTrick as TrickCardName, [idx])
+    const owner = state.generals[ctx.zhugeliang_sp_bingqu_ownerIndex ?? -1]
+    const trick = ctx.zhugeliang_sp_bingqu_trick
+    if (!owner || !trick) return
+    beginBingquCostPick(state, owner, ctx.zhugeliang_sp_bingqu_stage ?? 'self',
+        trick, [idx])
 }) as ResponseHandler)
 
 function finishBingqu(state: GameState, owner: GeneralInstance): void {
@@ -424,8 +423,7 @@ export function maybeFanxinGameStart(state: GameState): boolean {
                 skillId: FANXIN,
                 skillName: '燔心',
                 description: '令一名其他角色获得【狂暴】【无谋】？',
-                fanxinStart: true,
-                fanxinCandidates: cands,
+                zhugeliang_sp_fanxin_candidates: cands,
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可发动【燔心】`)
@@ -456,7 +454,7 @@ export function maybeFanxinTargetDied(state: GameState, dead: GeneralInstance): 
                 skillId: FANXIN,
                 skillName: '燔心',
                 description: `【${getGeneralName(dead)}】死亡，令另一名角色获得【狂暴】【无谋】？`,
-                fanxinCandidates: cands,
+                zhugeliang_sp_fanxin_candidates: cands,
             },
         })
         addLog(state, `【${getGeneralName(owner)}】的【燔心】对象死亡，可改指其他角色`)
@@ -464,8 +462,8 @@ export function maybeFanxinTargetDied(state: GameState, dead: GeneralInstance): 
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, FANXIN, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const cands = (ctx.fanxinCandidates as number[] | undefined) ?? others(state, general)
+    const ctx = skillPendingCtx(pending, FANXIN)
+    const cands = ctx.zhugeliang_sp_fanxin_candidates ?? others(state, general)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline' || cands.length === 0) return
     state.pendingResponseQueue.push({
@@ -509,7 +507,7 @@ export function maybeFanxinTurnStart(state: GameState, active: GeneralInstance):
                 skillId: 'zhugeliang_sp_fanxin_take',
                 skillName: '燔心',
                 description: `移去【${getGeneralName(active)}】至多${Math.min(5, marks)}枚“暴怒”，摸等量的牌？`,
-                fanxinVictimIndex: activeIdx,
+                zhugeliang_sp_fanxin_victimIndex: activeIdx,
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可发动【燔心】移去“暴怒”`)
@@ -519,9 +517,9 @@ export function maybeFanxinTurnStart(state: GameState, active: GeneralInstance):
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhugeliang_sp_fanxin_take', ((state, general, pending, _data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, FANXIN)
     state.pendingResponseQueue.shift()
-    const victim = state.generals[(ctx.fanxinVictimIndex as number | undefined) ?? -1]
+    const victim = state.generals[ctx.zhugeliang_sp_fanxin_victimIndex ?? -1]
     if (!victim?.alive) return
     const marks = victim.fanxinBaoNu ?? 0
     const take = Math.min(5, marks)
@@ -569,15 +567,15 @@ registerSkillHandler(ZUIFENG, (state, general, data) => {
             skillName: '醉锋',
             description: '展示其一张手牌',
             candidateCardIds: target.hand.map(c => c.id),
-            zuifengSuit: suit,
-            zuifengTargetIndex: idx,
+            zhouyu_mou_zuifeng_suit: suit,
+            zhouyu_mou_zuifeng_targetIndex: idx,
         },
     })
 })
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhouyu_mou_zuifeng_pick', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const targetIdx = (ctx.zuifengTargetIndex as number | undefined) ?? -1
+    const ctx = skillPendingCtx(pending, ZUIFENG)
+    const targetIdx = ctx.zhouyu_mou_zuifeng_targetIndex ?? -1
     const target = state.generals[targetIdx]
     if (!target?.alive || target.hand.length === 0) {
         state.pendingResponseQueue.shift()
@@ -595,7 +593,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhouyu_mou_zuifeng_pick', (
         general.quOwnerIndex = indexOfGeneral(state, general)
         addLog(state, `【${getGeneralName(general)}】【顾曲】此牌称为“阙”`)
     }
-    if (picked.suit === ctx.zuifengSuit) {
+    if (picked.suit === ctx.zhouyu_mou_zuifeng_suit) {
         deps.dealDamage(state, general, target, 1, undefined, { nature: 'fire' })
         addLog(state, `【${getGeneralName(general)}】【醉锋】花色相同，对【${getGeneralName(target)}】造成1点火焰伤害`)
     }
@@ -607,21 +605,21 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhouyu_mou_zuifeng_pick', (
             skillId: 'zhouyu_mou_zuifeng_wine',
             skillName: '醉锋',
             description: `将${cardFullName(picked)}当【酒】使用？`,
-            zuifengWineCardId: picked.id,
+            zhouyu_mou_zuifeng_wineCardId: picked.id,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhouyu_mou_zuifeng_wine', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, ZUIFENG)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'confirm') return
-    const cardId = ctx.zuifengWineCardId as string | undefined
+    const cardId = ctx.zhouyu_mou_zuifeng_wineCardId
     const card = cardId ? general.hand.find(c => c.id === cardId) : undefined
     if (!card) return
     general.hand.splice(general.hand.indexOf(card), 1)
     discardCardsOf(state, general, [card])
-    general.wineDrunk = true
+    markWineUsed(state, general)
     addLog(state, `【${getGeneralName(general)}】【醉锋】将${cardFullName(card)}当【酒】使用`)
 }) as ResponseHandler)
 
@@ -692,7 +690,6 @@ export function maybeYihunChoose(state: GameState): boolean {
                 skillName: '役魂',
                 description: '选择一种花色：游戏开始时、受到伤害后、准备阶段获得一张该花色的牌',
                 options,
-                yihunSetup: true,
             },
         })
         addLog(state, `【${getGeneralName(general)}】选择【役魂】的花色`)
@@ -762,7 +759,7 @@ function maybeXinshengForGained(state: GameState, general: GeneralInstance, suit
             skillName: '新生',
             description: '从三张未登场武将牌中各取一个技能获得之',
             options,
-            xinshengSkillIds: picks.map(p => p.skillId),
+            zuoci_jie_xinsheng_skillIds: picks.map(p => p.skillId),
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【新生】`)
@@ -797,9 +794,9 @@ function xinshengPicks(state: GameState, owner: GeneralInstance): XinshengPick[]
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zuoci_jie_xinsheng', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, 'zuoci_jie_xinsheng')
     state.pendingResponseQueue.shift()
-    const allowed = (ctx.xinshengSkillIds as string[] | undefined) ?? []
+    const allowed = ctx.zuoci_jie_xinsheng_skillIds ?? []
     const action = String(data.action ?? '')
     if (!allowed.includes(action)) return
     general.acquiredSkills = [...(general.acquiredSkills ?? []), action]
@@ -843,6 +840,7 @@ registerSkillHandler(QIXI, (state, general, data) => {
     const idx = data.targetIndices?.[0]
     const target = idx === undefined ? undefined : state.generals[idx]
     if (!target?.alive) return { error: '请选择一名角色' }
+    if (target === general) return { error: '不能拆自己区域内的牌' }
     const hasArea = target.hand.length > 0 || Object.values(target.equip).some(Boolean) || target.judgeZone.length > 0
     if (!hasArea) return { error: '目标没有可以被弃置的牌' }
     if (general.qixiUsedThisTurn === undefined || general.qixiUsedThisTurn === 0) {
@@ -870,7 +868,7 @@ export function maybeFenweiEnd(state: GameState, general: GeneralInstance): bool
             skillId: 'ganning_sp_fenwei',
             skillName: '奋威',
             description: `使用至多${x}张本回合置入弃牌堆的【杀】？`,
-            fenweiCount: x,
+            ganning_sp_fenwei_count: x,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【奋威】（${x}张）`)
@@ -882,13 +880,13 @@ function fenweiSlashes(state: GameState): Card[] {
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'ganning_sp_fenwei', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, 'ganning_sp_fenwei')
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'confirm') {
         deps.advanceTurnGuarded(state)
         return
     }
-    fenweiStep(state, general, (ctx.fenweiCount as number | undefined) ?? 0)
+    fenweiStep(state, general, ctx.ganning_sp_fenwei_count ?? 0)
 }) as ResponseHandler)
 
 function fenweiStep(state: GameState, general: GeneralInstance, remaining: number): void {
@@ -913,13 +911,13 @@ function fenweiStep(state: GameState, general: GeneralInstance, remaining: numbe
             skillName: '奋威',
             description: `选择一张【杀】的目标（剩余${remaining}张）`,
             candidateIndices: cands,
-            fenweiRemaining: remaining,
+            ganning_sp_fenwei_remaining: remaining,
         },
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'ganning_sp_fenwei_target', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, 'ganning_sp_fenwei')
     state.pendingResponseQueue.shift()
     const idx = data.targetIndex as number | undefined
     const target = idx === undefined ? undefined : state.generals[idx]
@@ -941,7 +939,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'ganning_sp_fenwei_targe
     state.discard.splice(di, 1)
     addLog(state, `【${getGeneralName(general)}】【奋威】使用本回合置入弃牌堆的${cardFullName(slash)}，目标【${getGeneralName(target)}】`)
     deps.useVirtualSlash(state, general, idx as number, { label: '（奋威）' })
-    fenweiStep(state, general, ((ctx.fenweiRemaining as number | undefined) ?? 1) - 1)
+    fenweiStep(state, general, (ctx.ganning_sp_fenwei_remaining ?? 1) - 1)
 }) as ResponseHandler)
 
 // ═════════════════════════════════════════════════════════════
@@ -1002,7 +1000,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'dingfeng_xing_dangchen_
             skillName: '荡尘',
             description: `交给【${getGeneralName(general)}】任意张牌`,
             candidateCardIds: target.hand.map(c => c.id),
-            dangchenOwnerIndex: indexOfGeneral(state, general),
+            dingfeng_xing_dangchen_ownerIndex: indexOfGeneral(state, general),
             count: target.hand.length,
             mode: 'give',
         },
@@ -1010,9 +1008,9 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'dingfeng_xing_dangchen_
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'dingfeng_xing_dangchen_give', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, 'dingfeng_xing_dangchen')
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(ctx.dangchenOwnerIndex as number | undefined) ?? -1]
+    const owner = state.generals[ctx.dingfeng_xing_dangchen_ownerIndex ?? -1]
     if (!owner?.alive) return
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     const given: Card[] = []
@@ -1040,16 +1038,16 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'dingfeng_xing_dangchen_give
             candidateCardIds: owner.hand.map(c => c.id),
             count: given.length,
             mode: 'discard',
-            dangchenMax: given.length,
+            dingfeng_xing_dangchen_max: given.length,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'dingfeng_xing_dangchen_discard', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, 'dingfeng_xing_dangchen')
     state.pendingResponseQueue.shift()
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
-    const max = (ctx.dangchenMax as number | undefined) ?? ids.length
+    const max = ctx.dingfeng_xing_dangchen_max ?? ids.length
     if (ids.length > max) return { error: `最多弃置${max}张牌` }
     const cards: Card[] = []
     for (const id of ids) {
@@ -1090,18 +1088,18 @@ export function maybeDangchenExtra(
             skillId: 'dingfeng_xing_dangchen_extra',
             skillName: '荡尘',
             description: `判定：点数为 X（${x}）的倍数则此牌对其额外结算一次？`,
-            dangchenTargetIndex: ti,
-            dangchenCardName: card.name,
-            dangchenCardSuit: card.suit,
-            dangchenCardValue: card.value,
-            dangchenIsSlash: isSlash,
+            dingfeng_xing_dangchen_targetIndex: ti,
+            dingfeng_xing_dangchen_cardName: card.name,
+            dingfeng_xing_dangchen_cardSuit: card.suit,
+            dingfeng_xing_dangchen_cardValue: card.value,
+            dingfeng_xing_dangchen_isSlash: isSlash,
         },
     })
     return true
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dingfeng_xing_dangchen_extra', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, 'dingfeng_xing_dangchen')
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'confirm') return
     const x = general.dangchenX ?? 0
@@ -1113,11 +1111,12 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dingfeng_xing_dangch
     const ok = judge.value % x === 0
     addLog(state, `【${getGeneralName(general)}】【荡尘】判定${cardFullName(judge)}，${ok ? '为' : '不为'} X（${x}）的倍数`)
     if (!ok) return
-    const idx = (ctx.dangchenTargetIndex as number | undefined) ?? -1
+    const idx = ctx.dingfeng_xing_dangchen_targetIndex ?? -1
     const target = state.generals[idx]
     if (!target?.alive) return
-    const name = ctx.dangchenCardName as string
-    if (ctx.dangchenIsSlash) {
+    const name = ctx.dingfeng_xing_dangchen_cardName
+    if (!name) return
+    if (ctx.dingfeng_xing_dangchen_isSlash) {
         addLog(state, `【${getGeneralName(general)}】【荡尘】此【杀】对【${getGeneralName(target)}】额外结算一次`)
         // 额外结算是同一张【杀】的重结算，不该再占一次距离/次数
         deps.useVirtualSlash(state, general, idx, { label: '（荡尘）', noRange: true, noLimit: true })
@@ -1126,8 +1125,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'dingfeng_xing_dangch
     addLog(state, `【${getGeneralName(general)}】【荡尘】${name}对【${getGeneralName(target)}】额外结算一次`)
     deps.executeVirtualTrick(
         state, general, name as TrickCardName,
-        (ctx.dangchenCardSuit as CardSuit) ?? CardSuit.SPADE,
-        (ctx.dangchenCardValue as number) ?? 1,
+        ctx.dingfeng_xing_dangchen_cardSuit ?? CardSuit.SPADE,
+        ctx.dingfeng_xing_dangchen_cardValue ?? 1,
         [idx], true,
     )
 }) as ResponseHandler)
@@ -1176,7 +1175,7 @@ registerSkillHandler(ZUNJIAN, (state, general, data) => {
                 candidateCardIds: target.hand.map(c => c.id),
                 count: 2,
                 mode: 'give',
-                zunjianOwnerIndex: indexOfGeneral(state, general),
+                zhugejin_xing_zunjian_ownerIndex: indexOfGeneral(state, general),
             },
         })
     }
@@ -1184,9 +1183,9 @@ registerSkillHandler(ZUNJIAN, (state, general, data) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhugejin_xing_zunjian_give', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, ZUNJIAN)
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(ctx.zunjianOwnerIndex as number | undefined) ?? -1]
+    const owner = state.generals[ctx.zhugejin_xing_zunjian_ownerIndex ?? -1]
     if (!owner?.alive) return
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
         .slice(0, 2)
@@ -1263,7 +1262,6 @@ function askNextHongya(state: GameState, use: HongyaUse): boolean {
     if (!owner) return false
     // 问过就记一次：放弃也算本回合已问过，同一回合不会重复打扰
     owner.hongyaTurn = turn
-    const cands = owner.hand.filter(c => c.value > use.cardValue)
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, owner),
@@ -1275,8 +1273,7 @@ function askNextHongya(state: GameState, use: HongyaUse): boolean {
                 { action: 'confirm', label: '重铸（令其无效）' },
                 { action: 'decline', label: '不发动' },
             ],
-            hongyaUse: use,
-            hongyaCandidateCount: cands.length,
+            zhugejin_xing_hongya_use: use,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【弘雅】`)
@@ -1312,9 +1309,9 @@ function resumeHongyaUse(state: GameState, use: HongyaUse): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HONGYA, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, HONGYA)
     state.pendingResponseQueue.shift()
-    const use = ctx.hongyaUse as HongyaUse | undefined
+    const use = ctx.zhugejin_xing_hongya_use as HongyaUse | undefined
     if (!use) return
     const cands = general.hand.filter(c => c.value > use.cardValue)
     if (String(data.action ?? '') !== 'confirm' || cands.length === 0) {
@@ -1331,15 +1328,15 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HONGYA, ((state, gene
             candidateCardIds: cands.map(c => c.id),
             count: 1,
             mode: 'discard',
-            hongyaUse: use,
+            zhugejin_xing_hongya_use: use,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, HONGYA_PICK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, HONGYA)
     state.pendingResponseQueue.shift()
-    const use = ctx.hongyaUse as HongyaUse | undefined
+    const use = ctx.zhugejin_xing_hongya_use as HongyaUse | undefined
     if (!use) return
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     const cardId = ids[0]
@@ -1444,11 +1441,11 @@ registerSkillHandler('zhaoyun_shi_zhenyi', (state, general, data) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'zhaoyun_shi_zhenyi_pick', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, 'zhaoyun_shi_zhenyi')
     const cardId = (data.cardIds ?? [])[0] ?? data.cardId
     state.pendingResponseQueue.shift()
     if (!cardId) return { error: '请选择一张牌' }
-    if (!((ctx.candidateCardIds as string[] | undefined) ?? []).includes(cardId)) {
+    if (!(ctx.candidateCardIds ?? []).includes(cardId)) {
         return { error: '这张牌不在候选里' }
     }
     let card = state.deck.find(c => c.id === cardId)

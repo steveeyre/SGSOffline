@@ -570,12 +570,3 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WANGJUN_CHENGLIU}_tar
     addLog(state, `【${getGeneralName(general)}】【乘流】与【${getGeneralName(target)}】交换手牌至${general.hand.length}张`)
     askChengliuNext(state, general, lost, Number(ctx.chengliuRounds ?? 0) + 1)
 }) as ResponseHandler)
-
-export const ZHANGNI_SKILL_TYPES: Record<string, SkillType> = {
-    [ZHANGNI_JUANWANG]: SkillType.ACTIVE,
-    [ZHANGNI_SHIZHI]: SkillType.LOCKED,
-    [MALUN_BIANMEI]: SkillType.ACTIVE,
-    [MALUN_YINGYING]: SkillType.ACTIVE,
-    [WANGJUN_TALANG]: SkillType.ACTIVE,
-    [WANGJUN_CHENGLIU]: SkillType.ACTIVE,
-}

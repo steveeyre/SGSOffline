@@ -15,8 +15,10 @@ import { BasicCardName, GameState, GeneralInstance, ResponseType } from 'sgsoffl
 import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { askChooseTarget, drawForGeneral, loseHp } from './damage'
 import { hasSkill, indexOfGeneral, sameClan } from './base'
+import { noteSkillUsesReset } from '../rule-reconciler'
 
 export interface WangchenZuSkillDeps {
     /** 告变：受伤角色使用那张【杀】（由 index.ts 注入 useVirtualSlash） */
@@ -107,11 +109,12 @@ export function maybeWangchenAnranDamage(state: GameState, target: GeneralInstan
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangchen_zu_anran', ((state, general, pending, data) => {
+    const ctx = skillPendingCtx(pending, 'wangchen_zu_anran')
     state.pendingResponseQueue.shift()
     const action = String(data.action ?? 'decline')
     // 只有「出牌阶段开始时」的询问结算完才把出牌阶段续上；
     // 「受到伤害后」的询问发生在别人的回合/结束阶段，续出牌阶段会让回合流程重跑（seed 1004 的卡死）。
-    const kind = String((pending.context as Record<string, unknown> | undefined)?.wangchen_zu_anran_kind ?? 'start')
+    const kind = ctx.wangchen_zu_anran_kind ?? 'start'
     if (action === 'decline') {
         if (kind === 'start') deps.resumeActionPhase(state, general)
         return
@@ -144,9 +147,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangchen_zu_anran', 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangchen_zu_anran_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
-    const maxPicks = Math.max(1, Number(ctx.maxPicks ?? 1))
+    const ctx = skillPendingCtx(pending, 'wangchen_zu_anran')
+    const allowed = ctx.candidateIndices ?? []
+    const maxPicks = Math.max(1, Number(pendingCtx(pending).maxPicks ?? 1))
     const picks = [...new Set(((data.targetIndices as number[] | undefined)
         ?? (data.targetIndex !== undefined ? [data.targetIndex as number] : [])))]
         .filter(i => allowed.includes(i))
@@ -163,7 +166,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangchen_zu_anran_targe
         total += drawn.length
     }
     addLog(state, `【${getGeneralName(general)}】【岸然】令${picks.length}名角色各摸一张（共${total}张）`)
-    if (String(ctx.wangchen_zu_anran_kind ?? 'start') === 'start') deps.resumeActionPhase(state, general)
+    if ((ctx.wangchen_zu_anran_kind ?? 'start') === 'start') deps.resumeActionPhase(state, general)
 }) as ResponseHandler)
 
 /** 告变：其他角色的回合结束时（由 turn-finish 调用） */
@@ -189,7 +192,7 @@ export function maybeWangchenGaobian(state: GameState, endingGeneral: GeneralIns
                 ...(slash ? [{ action: 'gaobian_slash', label: `使用【杀】（${slash.id}）` }] : []),
                 { action: 'gaobian_lose_hp', label: '失去1点体力' },
             ],
-            gaobianSlashId: slash?.id,
+            wangchen_zu_gaobian_slashId: slash?.id,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】发动【告变】，令【${getGeneralName(victim)}】选择`)
@@ -197,11 +200,11 @@ export function maybeWangchenGaobian(state: GameState, endingGeneral: GeneralIns
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangchen_zu_gaobian', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'wangchen_zu_gaobian')
     state.pendingResponseQueue.shift()
     const action = String(data.action ?? '')
     if (action === 'gaobian_slash') {
-        const slashId = ctx.gaobianSlashId as string | undefined
+        const slashId = ctx.wangchen_zu_gaobian_slashId
         const slash = state.discard.find(c => c.id === slashId)
         if (!slash) {
             loseHp(state, general, 1)
@@ -226,7 +229,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangchen_zu_gaobian'
                 description: '选择本回合进入弃牌堆的【杀】的目标',
                 candidateIndices: candidates,
                 mandatory: true,
-                gaobianSlashId: slashId,
+                wangchen_zu_gaobian_slashId: slashId,
             },
         })
         return
@@ -236,11 +239,11 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wangchen_zu_gaobian'
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wangchen_zu_gaobian_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const allowed = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, 'wangchen_zu_gaobian')
+    const allowed = ctx.candidateIndices ?? []
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !allowed.includes(idx)) return { error: '请选择一名合法目标' }
-    const slashId = ctx.gaobianSlashId as string | undefined
+    const slashId = ctx.wangchen_zu_gaobian_slashId
     const slash = state.discard.find(c => c.id === slashId)
     if (!slash) {
         state.pendingResponseQueue.shift()
@@ -265,6 +268,7 @@ export function maybeWangchenZhongliu(state: GameState, general: GeneralInstance
         && sameClan(g, general) && g.hand.some(c => c.id === card.id))
     if (fromClan) return
     general.skillsUsedThisTurn = []
+    noteSkillUsesReset(state, general, '*')
     general.anranPhaseKey = undefined
     addLog(state, `【${getGeneralName(general)}】【中流】武将牌上的技能视为未发动过`)
 }

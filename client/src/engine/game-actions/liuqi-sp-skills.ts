@@ -23,6 +23,7 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget } from './damage'
 import { findOwnCard, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
@@ -60,23 +61,23 @@ const runWenji: SkillHandler = (state, general) => {
     addLog(state, `【${getGeneralName(general)}】发动【问计】`)
     askChooseTarget(state, general, 'liuqi_sp_wenji_target', '问计',
         '令一名其他角色交给你一张牌',
-        candidates, { wenjiOwner: indexOfGeneral(state, general) })
+        candidates, { liuqi_sp_wenji_owner: indexOfGeneral(state, general) })
     return
 }
 
 registerSkillHandler(WENJI, runWenji)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liuqi_sp_wenji_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, WENJI)
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名其他角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标已死亡' }
     state.pendingResponseQueue.shift()
     const own = [...target.hand, ...Object.values(target.equip ?? {}).filter((c): c is Card => !!c)]
     if (own.length === 0) {
-        askWenjiChoice(state, Number(ctx.wenjiOwner ?? -1), idx, undefined)
+        askWenjiChoice(state, ctx.liuqi_sp_wenji_owner ?? -1, idx, undefined)
         return
     }
     pushPickOwnCardAsk(state, target, {
@@ -84,7 +85,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'liuqi_sp_wenji_target',
         skillName: '问计',
         description: `交给【${getGeneralName(general)}】一张牌`,
         count: 1,
-        extraContext: { wenjiOwner: ctx.wenjiOwner, wenjiTarget: idx },
+        extraContext: { liuqi_sp_wenji_owner: ctx.liuqi_sp_wenji_owner, liuqi_sp_wenji_target: idx },
     })
     return
 }) as ResponseHandler)
@@ -106,18 +107,18 @@ function askWenjiChoice(state: GameState, ownerIdx: number, targetIdx: number, g
                 { action: 'no_respond', label: `本回合使用的${catText}不能被响应` },
                 { action: 'hide', label: '令其不计入距离和座次、不能用牌不能被指定直到回合结束' },
             ],
-            wenjiOwner: ownerIdx,
-            wenjiTarget: targetIdx,
-            wenjiCategory: givenCard?.category,
+            liuqi_sp_wenji_owner: ownerIdx,
+            liuqi_sp_wenji_target: targetIdx,
+            liuqi_sp_wenji_category: givenCard?.category,
         },
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, WENJI_GIVE, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, WENJI)
     const picked = takePickedCardIds(general, pending, data)
     if ('error' in picked) return { error: picked.error }
-    const ownerIdx = Number(ctx.wenjiOwner ?? -1)
+    const ownerIdx = ctx.liuqi_sp_wenji_owner ?? -1
     const owner = state.generals[ownerIdx]
     if (!owner?.alive) return { error: 'SP刘琦已死亡' }
     const id = picked.ids[0]
@@ -139,11 +140,11 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, WENJI_GIVE, ((state, general
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, WENJI_CHOICE, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, WENJI)
     state.pendingResponseQueue.shift()
     const action = String(data.action ?? '')
-    const target = state.generals[Number(ctx.wenjiTarget ?? -1)]
-    const ownerIdx = Number(ctx.wenjiOwner ?? -1)
+    const target = state.generals[ctx.liuqi_sp_wenji_target ?? -1]
+    const ownerIdx = ctx.liuqi_sp_wenji_owner ?? -1
     if (action === 'hide') {
         if (target?.alive) {
             target.wenjiShadow = true
@@ -151,7 +152,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, WENJI_CHOICE, ((state
         }
         return
     }
-    const category = ctx.wenjiCategory
+    const category = ctx.liuqi_sp_wenji_category
     if (category) {
         state.wenjiNoRespond = { ownerIdx, category, turnSerial: state.turnSerial ?? 0 }
         addLog(state, `【${getGeneralName(general)}】【问计】本回合使用相同类别的牌不能被其他角色响应`)

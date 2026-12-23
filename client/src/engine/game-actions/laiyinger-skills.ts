@@ -26,14 +26,14 @@ import {
 import { cardFullName } from '../card-utils'
 import { addLog, isSlashLikeCard } from '../game-state'
 import { getGeneralById, getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerSkillUseCase } from './use-case-registry'
 import {
     discardCardsOf, hasSkill, indexOfGeneral, recoverHp,
 } from './base'
 import {
-    currentPhaseKey, dealDamage, drawForGeneral, loseHp, virtualCardRegistry,
+    currentPhaseKey, dealDamage, loseHp, virtualCardRegistry, drawToHand
 } from './damage'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDamageModifyHook } from './damage-modify-hooks'
@@ -61,7 +61,6 @@ export const YANROU_CHOUTAO = 'yanrou_choutao'
 export const YANROU_XIANGXU = 'yanrou_xiangxu'
 export const YUANSHU_MOU_JINMING = 'yuanshu_mou_jinming'
 export const YUANSHU_MOU_XIAOSHI = 'yuanshu_mou_xiaoshi'
-export const YUANSHU_MOU_WEIDI = 'yuanshu_mou_weidi'
 
 const ASK_XIAOWU_DIR = 'laiyinger_xiaowu_dir'
 const ASK_XIAOWU_TERMINATOR = 'laiyinger_xiaowu_terminator'
@@ -114,7 +113,7 @@ const JINMING_LABELS: Record<number, string> = {
 let dispatchImpl: (state: GameState, general: GeneralInstance, card: Card, cardIdx: number, targets: GeneralInstance[], extra?: Record<string, unknown>) => void = () => {}
 let handleTrickImpl: (state: GameState, general: GeneralInstance, card: Card, cardIdx: number, targets: GeneralInstance[], extra?: Record<string, unknown>) => { error: string } | void = () => {}
 
-export function initBrawlBatch1220Skills(deps: {
+export function initLaiyingerSkills(deps: {
     dispatchCardUse: typeof dispatchImpl
     handleTrickCard: typeof handleTrickImpl
 }): void {
@@ -129,14 +128,6 @@ const activeSlashCards = new Map<string, Card>()
 
 function aliveOthers(state: GameState, self: GeneralInstance): GeneralInstance[] {
     return state.generals.filter(g => g.alive && g !== self)
-}
-
-/** 摸牌并加入手牌：drawForGeneral 只从牌堆取牌，调用方负责把摸到的牌加入手牌 */
-function drawToHand(state: GameState, general: GeneralInstance, count: number): Card[] {
-    if (!general.alive || count <= 0) return []
-    const drawn = drawForGeneral(state, general, count) ?? []
-    if (drawn.length > 0) general.hand.push(...drawn)
-    return drawn
 }
 function pushAsk(
     state: GameState,
@@ -264,8 +255,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIAOWU_DIR, ((sta
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_XIAOWU_TERMINATOR, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const dirList = (ctx.laiyinger_xiaowu_dirList as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, LAIYINGER_XIAOWU)
+    const dirList = ctx.laiyinger_xiaowu_dirList ?? []
     const ti = targetIdxOf(data)
     if (ti === undefined || !dirList.includes(ti)) return { error: '请选择一名终止角色' }
     state.pendingResponseQueue.shift()
@@ -318,12 +309,12 @@ function askXiaowuPick(
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIAOWU_PICK, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const participants = (ctx.laiyinger_xiaowu_participants as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, LAIYINGER_XIAOWU)
+    const participants = ctx.laiyinger_xiaowu_participants ?? []
     const pos = Number(ctx.laiyinger_xiaowu_pos ?? 0)
     let youCount = Number(ctx.laiyinger_xiaowu_you ?? 0)
     let selfCount = Number(ctx.laiyinger_xiaowu_self ?? 0)
-    const selfDrawers = ((ctx.laiyinger_xiaowu_selfDrawers as number[] | undefined) ?? []).slice()
+    const selfDrawers = (ctx.laiyinger_xiaowu_selfDrawers ?? []).slice()
     const ownerAlive = state.generals.find(g => g.alive && hasSkill(g, LAIYINGER_XIAOWU))
     const owner = ownerAlive ?? general
     if (String((data as any)?.action ?? 'you') === 'self') {
@@ -369,7 +360,7 @@ registerDeathAskHook(60, (state, dead) => {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_HUAPING, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, LAIYINGER_HUAPING)
     const dead = state.generals[Number(ctx.laiyinger_huaping_dead ?? -1)]
     if (!dead || !general.alive || !hasSkill(general, LAIYINGER_HUAPING) || general.laiyingerHuapingUsed) return
     if (String((data as any)?.action ?? '') !== 'take') return
@@ -424,7 +415,7 @@ registerSlashTargetsHook((state, general, card, targets) => {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SHAWU, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, LAIYINGER_SHAWU)
     const target = state.generals[Number(ctx.laiyinger_shawu_target ?? -1)]
     if (!general.alive || !target?.alive || !hasSkill(general, LAIYINGER_SHAWU)) return
     const action = String((data as any)?.action ?? 'decline')
@@ -495,9 +486,9 @@ registerCardUsedHook((state, user, card) => {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIANLVE_GIVE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, DONGZHAO_SP_XIANLVE)
     if (!general.alive) return
-    const remaining = ((ctx.dongzhao_sp_xianlve_drawn as string[] | undefined) ?? []).slice()
+    const remaining = (ctx.dongzhao_sp_xianlve_drawn ?? []).slice()
     const action = String((data as any)?.action ?? 'keep')
     if (action === 'give' && remaining.length > 0) {
         const cands = state.generals.map((g, idx) => ({ g, idx })).filter(({ g }) => g.alive).map(({ idx }) => idx)
@@ -514,9 +505,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIANLVE_GIVE, ((s
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_XIANLVE_GIVE_TARGET, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     const ti = targetIdxOf(data)
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, DONGZHAO_SP_XIANLVE)
     if (!general.alive) return
-    const remaining = ((ctx.dongzhao_sp_xianlve_drawn as string[] | undefined) ?? []).slice()
+    const remaining = (ctx.dongzhao_sp_xianlve_drawn ?? []).slice()
     const firstId = remaining[0]
     const t = ti === undefined ? undefined : state.generals[ti]
     if (firstId && t?.alive) {
@@ -644,21 +635,23 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_LUANJI_PICK, ((state, ge
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_LUANJI_SKIP, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, YUANSHAO_JIE_LUANJI)
+    const raw = ctx as unknown as Record<string, unknown>
+    const virtual = raw.__luanjiVirtual as { id: string; suit: CardSuit; value: number } | undefined
     if (!general.alive) return
     const action = String((data as any)?.action ?? 'full')
     const cands = state.generals.filter(g => g.alive && g !== general).map(g => indexOfGeneral(state, g))
-    if (ctx.__luanjiVirtual) {
+    if (virtual) {
         if (action === 'skip' && cands.length > 0) {
             askTarget(state, general, ASK_LUANJI_SKIP_TARGET, '乱击', '选择少选的一个目标', cands, {
-                __luanjiVirtual: ctx.__luanjiVirtual,
+                __luanjiVirtual: virtual,
             })
         } else {
-            finishLuanjiVirtual(state, general, ctx.__luanjiVirtual, undefined)
+            finishLuanjiVirtual(state, general, virtual, undefined)
         }
         return
     }
-    const cardId = String(ctx.__luanjiHandCardId ?? '')
+    const cardId = String(raw.__luanjiHandCardId ?? '')
     const entry = activeLuanjiCards.get(cardId)
     if (!entry) return
     if (action === 'skip' && cands.length > 0) {
@@ -672,15 +665,17 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_LUANJI_SKIP, ((st
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_LUANJI_SKIP_TARGET, ((state, general, pending, data) => {
     const ti = targetIdxOf(data)
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, YUANSHAO_JIE_LUANJI)
+    const raw = ctx as unknown as Record<string, unknown>
+    const virtual = raw.__luanjiVirtual as { id: string; suit: CardSuit; value: number } | undefined
     state.pendingResponseQueue.shift()
     if (!general.alive) return
     const exclude = ti !== undefined && ti >= 0 ? ti : undefined
-    if (ctx.__luanjiVirtual) {
-        finishLuanjiVirtual(state, general, ctx.__luanjiVirtual, exclude)
+    if (virtual) {
+        finishLuanjiVirtual(state, general, virtual, exclude)
         return
     }
-    const cardId = String(ctx.__luanjiHandCardId ?? '')
+    const cardId = String(raw.__luanjiHandCardId ?? '')
     const entry = activeLuanjiCards.get(cardId)
     if (!entry) return
     activeLuanjiCards.delete(cardId)
@@ -716,7 +711,7 @@ function finishLuanjiVirtual(
 // ════════════════════════════════════════════════════════════
 
 /** 每轮开始：绯祸（所有其他存活角色获得“迷朦”） */
-export function maybeBatch1220RoundStart(state: GameState): void {
+export function maybeFeihuoRoundStart(state: GameState): void {
     const round = state.roundSerial ?? 0
     for (const owner of state.generals) {
         if (!owner.alive || !hasSkill(owner, DIAOCHAN_SHEN_FEIHUO)) continue
@@ -733,7 +728,7 @@ export function maybeBatch1220RoundStart(state: GameState): void {
 }
 
 /** 回合开始：谋袁术【矜名】选一项；SP董昭【先略①】记录牌名 */
-export function maybeBatch1220TurnStart(state: GameState, general: GeneralInstance): void {
+export function maybeJinmingXianlveTurnStart(state: GameState, general: GeneralInstance): void {
     if (!general.alive) return
     if (hasSkill(general, YUANSHU_MOU_JINMING)) {
         const removed = general.jinmingRemoved ?? []
@@ -774,7 +769,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JINMING_CHOICE, (
 }) as ResponseHandler)
 
 /** 结束阶段：谋袁术【矜名】结算、何进【诏兵】、阎柔【襄戌】 */
-export function maybeBatch1220EndPhase(state: GameState, general: GeneralInstance): void {
+export function maybeJinmingZhaobingXiangxuEndPhase(state: GameState, general: GeneralInstance): void {
     if (!general.alive) return
     if (hasSkill(general, YUANSHU_MOU_JINMING) && general.jinmingTurn === (state.turnSerial ?? 0) && general.jinmingChosen) {
         const oldRecord = general.jinmingRecord ?? 0
@@ -800,7 +795,7 @@ export function maybeBatch1220EndPhase(state: GameState, general: GeneralInstanc
 }
 
 /** 任意角色出牌阶段开始：神貂蝉【神魅】 */
-export function maybeBatch1220ActionStart(state: GameState, activeGeneral: GeneralInstance): void {
+export function maybeShenmeiActionStart(state: GameState, activeGeneral: GeneralInstance): void {
     if (!activeGeneral?.alive) return
     const round = state.roundSerial ?? 0
     for (const owner of state.generals) {
@@ -818,8 +813,8 @@ export function maybeBatch1220ActionStart(state: GameState, activeGeneral: Gener
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SHENMEI_CONFIRM, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const active = state.generals[Number(ctx.diaochan_shen_active ?? -1)]
+    const ctx = skillPendingCtx(pending, 'diaochan_shen')
+    const active = state.generals[ctx.diaochan_shen_active ?? -1]
     if (!general.alive || !active?.alive) return
     if (general.diaochanShenShenmeiRound === (state.roundSerial ?? 0)) return
     if (String((data as any)?.action ?? '') !== 'confirm') return
@@ -846,8 +841,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_SHENMEI_CONFIRM, 
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_SHENMEI_MY_PICK, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const active = state.generals[Number(ctx.diaochan_shen_shenmei_active ?? -1)]
+    const ctx = skillPendingCtx(pending, 'diaochan_shen')
+    const active = state.generals[ctx.diaochan_shen_shenmei_active ?? -1]
     if (!general.alive || !active?.alive) return
     const ids = ((data as any)?.cardIds as string[] | undefined) ?? ((data as any)?.cardId ? [String((data as any).cardId)] : [])
     const myCards = ids.map(id => general.hand.find(c => c.id === id)).filter((c): c is Card => !!c)
@@ -883,8 +878,9 @@ function askShenmeiHis(state: GameState, owner: GeneralInstance, active: General
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_SHENMEI_HIS_PICK, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[Number(ctx.diaochan_shen_shenmei_owner ?? -1)]
+    const ctx = skillPendingCtx(pending, 'diaochan_shen')
+    const raw = ctx as unknown as Record<string, unknown>
+    const owner = state.generals[ctx.diaochan_shen_shenmei_owner ?? -1]
     if (!owner?.alive || !general.alive) return
     const ids = ((data as any)?.cardIds as string[] | undefined) ?? ((data as any)?.cardId ? [String((data as any).cardId)] : [])
     const hisCards = ids.map(id => general.hand.find(c => c.id === id)).filter((c): c is Card => !!c)
@@ -893,7 +889,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_SHENMEI_HIS_PICK, ((stat
         if (i >= 0) general.hand.splice(i, 1)
     }
     discardCardsOf(state, general, hisCards)
-    const mySuits = ((ctx as any).diaochan_shen_shenmei_mySuits as string[] | undefined) ?? []
+    const mySuits = (raw.diaochan_shen_shenmei_mySuits as string[] | undefined) ?? []
     finishShenmei(state, owner, general, mySuits, hisCards.map(c => c.suit))
 }) as ResponseHandler)
 
@@ -956,13 +952,14 @@ registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra: any
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_MIMENG_CONFIRM, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const user = state.generals[Number(ctx.diaochan_shen_mimeng_user ?? -1)]
+    const ctx = skillPendingCtx(pending, 'diaochan_shen')
+    const raw = ctx as unknown as Record<string, unknown>
+    const user = state.generals[ctx.diaochan_shen_mimeng_user ?? -1]
     if (!general.alive || !user?.alive) return
     if (String((data as any)?.action ?? 'decline') !== 'confirm') return
     if ((user.mimengCount ?? 0) <= 0) return
-    const need = Number(ctx.diaochan_shen_mimeng_need ?? 1)
-    const cands = ((ctx as any).__mimengCands as number[] | undefined) ?? []
+    const need = ctx.diaochan_shen_mimeng_need ?? 1
+    const cands = (raw.__mimengCands as number[] | undefined) ?? []
     if (cands.length === 0) return
     askMimengTarget(state, general, user, need, [], cands, String(ctx.diaochan_shen_mimeng_cardId ?? ''))
 }) as ResponseHandler)
@@ -1002,13 +999,14 @@ function askMimengTarget(
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_MIMENG_TARGET, ((state, general, pending, data) => {
     const ti = targetIdxOf(data)
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending) as any
+    const ctx = skillPendingCtx(pending, 'diaochan_shen')
+    const raw = ctx as unknown as Record<string, unknown>
     if (!general.alive || ti === undefined) return
-    const need = Number(ctx.diaochan_shen_mimeng_need ?? 1)
-    const picked = ((ctx.__mimengPicked as number[] | undefined) ?? []).slice()
-    const cands = (ctx.__mimengCands as number[] | undefined) ?? []
+    const need = ctx.diaochan_shen_mimeng_need ?? 1
+    const picked = ((raw.__mimengPicked as number[] | undefined) ?? []).slice()
+    const cands = (raw.__mimengCands as number[] | undefined) ?? []
     if (!picked.includes(ti)) picked.push(ti)
-    const user = state.generals[Number(ctx.diaochan_shen_mimeng_user ?? -1)]
+    const user = state.generals[ctx.diaochan_shen_mimeng_user ?? -1]
     if (!user?.alive) return
     askMimengTarget(state, general, user, need, picked, cands, String(ctx.diaochan_shen_mimeng_cardId ?? ''))
 }) as ResponseHandler)
@@ -1080,14 +1078,14 @@ function askZhaobingTarget(state: GameState, owner: GeneralInstance, remaining: 
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_ZHAOBING_TARGET, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, HEJIN_ZHAOBING)
     if ((data as any)?.action === 'decline') return
     if (!general.alive) return
     const ti = targetIdxOf(data)
     const target = ti === undefined ? undefined : state.generals[ti]
     if (!target?.alive || target === general) return
-    const chosen = ((ctx.hejin_zhaobing_chosen as number[] | undefined) ?? []).slice()
-    const remaining = Number(ctx.hejin_zhaobing_remaining ?? 0) - 1
+    const chosen = (ctx.hejin_zhaobing_chosen ?? []).slice()
+    const remaining = (ctx.hejin_zhaobing_remaining ?? 0) - 1
     chosen.push(ti as number)
     const hasSlash = target.hand.some(c => c.category === CardCategory.BASIC && isSlashLikeCard(c))
     pushAsk(state, target, ASK_ZHAOBING_CHOICE, '诏兵', '选择一项：展示并交给何进一张【杀】，或失去1点体力', {
@@ -1102,8 +1100,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_ZHAOBING_TARGET, ((s
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_ZHAOBING_CHOICE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[Number(ctx.hejin_zhaobing_owner ?? -1)]
+    const ctx = skillPendingCtx(pending, HEJIN_ZHAOBING)
+    const owner = state.generals[ctx.hejin_zhaobing_owner ?? -1]
     if (!general.alive || !owner?.alive) return
     if (String((data as any)?.action ?? 'losehp') === 'slash') {
         const si = general.hand.findIndex(c => c.category === CardCategory.BASIC && isSlashLikeCard(c))
@@ -1117,13 +1115,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_ZHAOBING_CHOICE, 
     } else {
         loseHp(state, general, 1)
     }
-    const remaining = Number(ctx.hejin_zhaobing_remaining ?? 0)
-    const chosen = ((ctx.hejin_zhaobing_chosen as number[] | undefined) ?? []).slice()
+    const remaining = ctx.hejin_zhaobing_remaining ?? 0
+    const chosen = (ctx.hejin_zhaobing_chosen ?? []).slice()
     if (remaining > 0) askZhaobingTarget(state, owner, remaining, chosen)
 }) as ResponseHandler)
 
 /** 准备阶段：诛宦 */
-export function maybeBatch1220PrepPhase(state: GameState, general: GeneralInstance): void {
+export function maybeZhuhuanPrepPhase(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, HEJIN_ZHUHUAN)) return
     const slashes = general.hand.filter(c => c.category === CardCategory.BASIC && isSlashLikeCard(c))
     if (slashes.length === 0) return
@@ -1146,8 +1144,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_ZHUHUAN_TARGET, ((st
     const target = ti === undefined ? undefined : state.generals[ti]
     if (!target?.alive || target === general) return { error: '请选择一名其他角色' }
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const x = Number(ctx.hejin_zhuhuan_x ?? 0)
+    const ctx = skillPendingCtx(pending, HEJIN_ZHUHUAN)
+    const x = ctx.hejin_zhuhuan_x ?? 0
     pushAsk(state, target, ASK_ZHUHUAN_CHOICE, '诛宦', '选择一项', {
         hejin_zhuhuan_owner: indexOfGeneral(state, general),
         hejin_zhuhuan_x: x,
@@ -1159,10 +1157,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_ZHUHUAN_TARGET, ((st
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_ZHUHUAN_CHOICE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
-    const owner = state.generals[Number(ctx.hejin_zhuhuan_owner ?? -1)]
+    const ctx = skillPendingCtx(pending, HEJIN_ZHUHUAN)
+    const owner = state.generals[ctx.hejin_zhuhuan_owner ?? -1]
     if (!general.alive || !owner?.alive) return
-    const x = Number(ctx.hejin_zhuhuan_x ?? 0)
+    const x = ctx.hejin_zhuhuan_x ?? 0
     if (String((data as any)?.action ?? 'damage') === 'damage') {
         dealDamage(state, owner, general, 1)
         if (general.alive) {
@@ -1226,10 +1224,10 @@ registerSlashTargetsHook((state, general, card, targets) => {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_CHOUTAO, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, YANROU_CHOUTAO)
     if (String((data as any)?.action ?? 'decline') !== 'confirm') return
     if (!general.alive) return
-    const user = state.generals[Number(ctx.yanrou_choutao_user ?? -1)]
+    const user = state.generals[ctx.yanrou_choutao_user ?? -1]
     if (!user?.alive) return
     const cardId = String(ctx.yanrou_choutao_cardId ?? '')
     const victimCardId = allCardIds(user).find(id => id !== cardId)
@@ -1355,7 +1353,7 @@ registerCardUseInterceptHook((state, general, card, cardIdx, targets, extra: any
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIAOSHI_CONFIRM, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, YUANSHU_MOU_XIAOSHI)
     const cardId = String(ctx.yuanshu_mou_xiaoshi_cardId ?? '')
     const entry = activeXiaoshiCards.get(cardId)
     if (!entry || !general.alive) return
@@ -1364,7 +1362,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIAOSHI_CONFIRM, 
         dispatchImpl(state, general, entry.card, entry.cardIdx, entry.targets, { ...(entry.extra ?? {}), __xiaoshiResume: true })
         return
     }
-    const cands = ((ctx.yuanshu_mou_xiaoshi_targets as number[] | undefined) ?? [])
+    const cands = ctx.yuanshu_mou_xiaoshi_targets ?? []
     if (cands.length === 0) {
         general.xiaoshiPhaseKey = currentPhaseKey(state)
         dispatchImpl(state, general, entry.card, entry.cardIdx, entry.targets, { ...(entry.extra ?? {}), __xiaoshiResume: true })
@@ -1377,7 +1375,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIAOSHI_CONFIRM, 
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_XIAOSHI_TARGET, ((state, general, pending, data) => {
     const ti = targetIdxOf(data)
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, YUANSHU_MOU_XIAOSHI)
     const cardId = String(ctx.yuanshu_mou_xiaoshi_cardId ?? '')
     state.pendingResponseQueue.shift()
     const entry = activeXiaoshiCards.get(cardId)
@@ -1422,9 +1420,10 @@ registerCardUsedHook((state, _user, card) => {
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_XIAOSHI_SETTLE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, YUANSHU_MOU_XIAOSHI)
+    const raw = ctx as unknown as Record<string, unknown>
     if (!general.alive) return
-    const targets = (ctx as any).__xiaoshiTargetIdxs as number[] | undefined ?? []
+    const targets = (raw.__xiaoshiTargetIdxs as number[] | undefined) ?? []
     const record = general.jinmingRecord ?? 0
     if (String((data as any)?.action ?? 'losehp') === 'losehp' || record <= 0 || targets.length === 0) {
         loseHp(state, general, 1)

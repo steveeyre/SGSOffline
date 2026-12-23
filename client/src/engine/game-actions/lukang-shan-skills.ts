@@ -15,7 +15,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog, getAttackRange } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     applyFieldMove, cardKeepValue, currentPhaseKey, drinkVirtualWine, hasSkill, indexOfGeneral, movableFieldCards,
@@ -63,24 +63,24 @@ function askZhuweiHpLoss(state: GameState, general: GeneralInstance): void {
                 { action: 'confirm', label: '发动' },
                 { action: 'decline', label: '不发动' },
             ],
-            zhuwei_cands: cands,
+            lukang_shan_zhuwei_cands: cands,
         },
     })
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHUWEI}_ask`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZHUWEI)
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm' || !general.alive) return
-    const cands = ((ctx.zhuwei_cands as number[] | undefined) ?? []).filter((i) => state.generals[i]?.alive)
+    const cands = (ctx.lukang_shan_zhuwei_cands ?? []).filter((i) => state.generals[i]?.alive)
     if (cands.length === 0) return
     askChooseTarget(state, general, `${ZHUWEI}_who`, '筑围',
         '选择一名攻击范围内的角色数为 0 的角色，令其失去 2 点体力', cands)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHUWEI}_who`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZHUWEI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的目标' }
     state.pendingResponseQueue.shift()
@@ -118,8 +118,8 @@ registerSkillHandler(ZHUWEI, ((state: GameState, general: GeneralInstance) => {
 }) as any)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHUWEI}_src`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZHUWEI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()
@@ -131,16 +131,18 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHUWEI}_src`, ((state
         .map(({ i }) => i)
     if (destCands.length === 0) return
     askChooseTarget(state, general, `${ZHUWEI}_dest`, '筑围', '选择装备牌移动到谁的装备区', destCands,
-        { zhuwei_src: idx })
+        {
+            lukang_shan_zhuwei_src: idx,
+        })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHUWEI}_dest`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZHUWEI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()
-    const srcIdx = (ctx.zhuwei_src as number) ?? -1
+    const srcIdx = ctx.lukang_shan_zhuwei_src ?? -1
     const src = state.generals[srcIdx]
     const dest = state.generals[idx]
     if (!src?.alive || !dest?.alive) return
@@ -155,19 +157,19 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHUWEI}_dest`, ((stat
             count: 1,
             candidateCardIds: cards.map((c) => c.id),
             areaOwnerIndex: srcIdx,
-            zhuwei_src: srcIdx,
-            zhuwei_dest: idx,
+            lukang_shan_zhuwei_src: srcIdx,
+            lukang_shan_zhuwei_dest: idx,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ZHUWEI}_card`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZHUWEI)
     const cardIds = (data.cardIds ?? []) as string[]
     if (cardIds.length !== 1) return { error: '请选择一张牌' }
     state.pendingResponseQueue.shift()
-    const ok = applyFieldMove(state, general, (ctx.zhuwei_src as number) ?? -1,
-        (ctx.zhuwei_dest as number) ?? -1, cardIds[0], '筑围')
+    const ok = applyFieldMove(state, general, ctx.lukang_shan_zhuwei_src ?? -1,
+        ctx.lukang_shan_zhuwei_dest ?? -1, cardIds[0], '筑围')
     if (!ok) return { error: '这张牌无法移动' }
     askZhuweiHpLoss(state, general)
 }) as ResponseHandler)
@@ -195,17 +197,17 @@ export function maybeZhuweiMultiTarget(state: GameState, user: GeneralInstance, 
                 { action: 'confirm', label: '发动' },
                 { action: 'decline', label: '不发动' },
             ],
-            zhuwei_cands: srcCands,
+            lukang_shan_zhuwei_cands: srcCands,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【筑围】`)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHUWEI}_multi`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZHUWEI)
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm' || !general.alive) return
-    const cands = ((ctx.zhuwei_cands as number[] | undefined) ?? []).filter((i) => state.generals[i]?.alive)
+    const cands = (ctx.lukang_shan_zhuwei_cands ?? []).filter((i) => state.generals[i]?.alive)
     if (cands.length === 0) return
     askChooseTarget(state, general, `${ZHUWEI}_src`, '筑围', '选择要移动谁的装备牌', cands)
 }) as ResponseHandler)
@@ -271,19 +273,19 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${KUANGJIAN}_card`, ((state
             skillName: '匡谏',
             description: `将${card.name}当作哪张基本牌使用`,
             options: KUANGJIAN_OPTIONS.map((n) => ({ action: `kj:${n}`, label: `当作【${n}】` })),
-            kj_cardId: card.id,
+            lukang_shan_kuangjian_cardId: card.id,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KUANGJIAN}_name`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, KUANGJIAN)
     state.pendingResponseQueue.shift()
     if (!general.alive) return
     const action = String(data.action ?? '')
     if (!action.startsWith('kj:')) return
     const name = action.slice(3) as BasicCardName
-    const card = general.hand.find((c) => c.id === ctx.kj_cardId)
+    const card = general.hand.find((c) => c.id === ctx.lukang_shan_kuangjian_cardId)
     if (!card) return
     // 装备牌离开手牌进入弃牌堆（之后若目标为其他角色则由其使用这张牌）
     general.hand = general.hand.filter((c) => c.id !== card.id)
@@ -318,20 +320,20 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${KUANGJIAN}_name`, 
             skillName: '匡谏',
             description: '选择【杀】的目标',
             candidateIndices: cands,
-            kj_cardId: card.id,
+            lukang_shan_kuangjian_cardId: card.id,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${KUANGJIAN}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, KUANGJIAN)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的目标' }
     state.pendingResponseQueue.shift()
     const target = state.generals[idx]
     if (!target?.alive) return
-    const card = state.discard.find((c) => c.id === ctx.kj_cardId)
+    const card = state.discard.find((c) => c.id === ctx.lukang_shan_kuangjian_cardId)
     addLog(state, `【${getGeneralName(general)}】【匡谏】将装备牌当【杀】对【${getGeneralName(target)}】使用`)
     const res = engineDeps().useVirtualSlash(state, general, idx, {
         noRange: true, noLimit: true, label: '匡谏',

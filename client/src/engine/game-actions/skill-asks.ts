@@ -27,7 +27,7 @@ import type { DamageOpts } from '../damage-opts'
 import '../negate'
 import '../rule-hooks'
 import { continueFromPrepPhase, finishTurn, beginActionPhase, finishJudgePhaseAndContinue, enterDiscardPhaseOrSkip, enterDiscardPhase } from '../turn-manager'
-import { discardCardsOf, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, expAliveIdx, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, isHongyanHeart, isWithinDistanceOne, lowValueCard, recoverHp, seatOrderFrom, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, limuNoLimit, wenkanNoLimit, wineUsableThisTurn } from './base'
+import { discardCardsOf, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, detachCardFromHandOrEquip, aliveGeneralIndices, findCardInHandOrEquip, hasCardInArea, hasSkill, indexOfGeneral, isHongyanHeart, isWithinDistanceOne, lowValueCard, recoverHp, seatOrderFrom, triggerLianying, triggerXiaoji, tryResetChain, pushReplacedEquip, virtualCardRegistry, limuNoLimit, wenkanNoLimit, wineUsableThisTurn, markWineUsed } from './base'
 import { askChooseTarget, dealDamage, drawForGeneral, loseHp, pingjianSkillPool, pushTongxieDamageAsk, removeCardFromHandOrEquip, triggerNishou, TongxieDamageQueue } from './damage'
 import { triggerDamagePassiveSkills } from './damage'
 import './damage'
@@ -50,7 +50,7 @@ import './responses'
 import './options'
 import './responses/card-advantage'
 import './responses/control'
-import { askPickCard, expCategoryName, expDrawTo } from './responses/shared'
+import { askPickCard, categoryNameOf, drawCardsForGeneral } from './responses/shared'
 import './shefu'
 import './responses/slash'
 import './responses/support'
@@ -177,7 +177,7 @@ export function confirmLiyanFuhan(
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm') {
-        beginActionPhase(state, general)
+        continueFromPrepPhase(state)
         return
     }
     general.usedLimitedSkills.push('liyan_fuhan')
@@ -188,6 +188,7 @@ export function confirmLiyanFuhan(
         context: {
             skillId: 'liyan_fuhan_pick', skillName: '☆辅汉',
             description: '选择第一张蜀势力武将牌',
+            prepSkill: true,
             options: pool.map(id => ({ action: id, label: fuhanGeneralLabel(id) })),
             liyan_fuhan_pool: pool, liyan_fuhan_picked: [],
         },
@@ -213,6 +214,7 @@ export function confirmLiyanFuhanPick(
             context: {
                 skillId: 'liyan_fuhan_pick', skillName: '☆辅汉',
                 description: '选择第二张蜀势力武将牌',
+                prepSkill: true,
                 options: pool.filter(id => !picked.includes(id))
                     .map(id => ({ action: id, label: fuhanGeneralLabel(id) })),
                 liyan_fuhan_pool: pool, liyan_fuhan_picked: picked,
@@ -227,6 +229,7 @@ export function confirmLiyanFuhanPick(
         context: {
             skillId: 'liyan_fuhan_gain', skillName: '☆辅汉',
             description: `从【${getGeneralById(first)?.name ?? first}】选择一个技能获得`,
+            prepSkill: true,
             options: fuhanSkillIdsOf(first).map(id => ({
                 action: id, label: `获得【${getSkillDefById(id)?.name ?? id}】`,
             })),
@@ -256,6 +259,7 @@ export function confirmLiyanFuhanSkill(
             context: {
                 skillId: 'liyan_fuhan_gain', skillName: '☆辅汉',
                 description: `从【${getGeneralById(next)?.name ?? next}】选择一个技能获得`,
+                prepSkill: true,
                 options: fuhanSkillIdsOf(next).map(id => ({
                     action: id, label: `获得【${getSkillDefById(id)?.name ?? id}】`,
                 })),
@@ -268,7 +272,7 @@ export function confirmLiyanFuhanSkill(
     general.hp = general.maxHp
     const names = chosen.map(id => `【${getSkillDefById(id)?.name ?? id}】`).join('')
     addLog(state, `【${getGeneralName(general)}】【☆辅汉】获得技能${names}，体力回复至上限`)
-    beginActionPhase(state, general)
+    continueFromPrepPhase(state)
 }
 
 
@@ -1048,7 +1052,7 @@ export function confirmQiaozhouXingbu(
     const red = reveal.filter(c => c.suit === CardSuit.HEART || c.suit === CardSuit.DIAMOND).length
     addLog(state, `【${getGeneralName(targetGeneral)}】发动【星卜】，亮出${reveal.map(c => cardFullName(c)).join('、')}，其中红色牌${red}张`)
     const mode = red >= 3 ? 'three' : red === 2 ? 'two' : 'low'
-    const cands = expAliveIdx(state, g => g !== targetGeneral)
+    const cands = aliveGeneralIndices(state, g => g !== targetGeneral)
     if (cands.length === 0) {
         advanceTurnGuarded(state)
         return
@@ -1079,7 +1083,7 @@ export function confirmLiuyanTushe(
     const action = data.action
     state.pendingResponseQueue.shift()
     if (action === 'decline') return
-    const tusheN = expDrawTo(state, targetGeneral, (ctx.liuyan_tushe_count as number) ?? 0)
+    const tusheN = drawCardsForGeneral(state, targetGeneral, (ctx.liuyan_tushe_count as number) ?? 0)
     addLog(state, `【${getGeneralName(targetGeneral)}】发动【图射】，摸${tusheN}张牌`)
     return
 }
@@ -1534,45 +1538,6 @@ export function startJuetao(state: GameState, caster: GeneralInstance, targetIdx
 }
 
 
-/** 潜龙取牌的价值：优先拿到手里，【杀】【酒】与装备溢出了才考虑留到牌堆底 */
-function qianlongKeepScore(card: Card, general: GeneralInstance): number {
-    const base = cardKeepValue(card)
-    if (card.name === BasicCardName.ATTACK) {
-        const slash = general.hand.filter(c => c.name === BasicCardName.ATTACK).length
-        return base - Math.max(0, slash - 1) * 30
-    }
-    if (card.name === BasicCardName.WINE) {
-        const wine = general.hand.filter(c => c.name === BasicCardName.WINE).length
-        return base - wine * 35 - 5
-    }
-    if (card.category === CardCategory.EQUIPMENT) {
-        const slot = card.equipSlot as keyof GeneralInstance['equip'] | undefined
-        if (slot) {
-            if (general.equip[slot]) return base - 60
-            const dup = general.hand.filter(c => c.category === CardCategory.EQUIPMENT
-                && c.equipSlot === slot).length
-            if (dup > 0) return base - 30
-        }
-    }
-    return base
-}
-
-
-/** 决讨能合法使用的牌（潜龙埋底时把可用的牌压到牌堆底） */
-function juetaoUsableCard(card: Card): boolean {
-    if (card.category === CardCategory.EQUIPMENT) return true
-    if (card.category === CardCategory.BASIC) {
-        return card.name === BasicCardName.ATTACK
-            || card.name === BasicCardName.WINE
-            || card.name === BasicCardName.PEACH
-    }
-    // 无懈可击只能响应；借刀杀人需要额外条件，决讨也只能指定一人
-    if (card.name === TrickCardName.NEGATE) return false
-    if (card.name === TrickCardName.BORROW_SWORD) return false
-    return true
-}
-
-
 export function juetaoStep(
     state: GameState,
     caster: GeneralInstance,
@@ -1595,8 +1560,12 @@ export function juetaoStep(
     const slashUsedBefore = state.attackUsedThisTurn
     const slashLimitBefore = caster.slashLimitDelta ?? 0
     const wineBefore = caster.wineDrunk
+    const wineKeyBefore = caster.wineUsedPhaseKey
     if (card.name === BasicCardName.ATTACK) caster.slashLimitDelta = slashLimitBefore + 1
-    if (card.name === BasicCardName.WINE) caster.wineDrunk = false
+    if (card.name === BasicCardName.WINE) {
+        caster.wineDrunk = false
+        caster.wineUsedPhaseKey = undefined
+    }
     for (const targets of orders) {
         const outcome = dispatchCardUse(state, caster, card, handIdx, targets)
         if (!outcome || !('error' in outcome)) {
@@ -1608,7 +1577,10 @@ export function juetaoStep(
         caster.slashLimitDelta = slashLimitBefore
         if (applied) state.attackUsedThisTurn = Math.min(state.attackUsedThisTurn, slashUsedBefore)
     }
-    if (!applied && card.name === BasicCardName.WINE) caster.wineDrunk = wineBefore
+    if (!applied && card.name === BasicCardName.WINE) {
+        caster.wineDrunk = wineBefore
+        caster.wineUsedPhaseKey = wineKeyBefore
+    }
     if (!applied) {
         const backIdx = caster.hand.findIndex(c => c.id === card.id)
         if (backIdx >= 0) caster.hand.splice(backIdx, 1)
@@ -2236,7 +2208,7 @@ export function confirmZhouchuYiliePick(
     }
     if (action === 'peach' && general.hp >= general.maxHp && general.peachToArmor !== true) return { error: '你已满血' }
     if (action === 'wine' && !wineUsableThisTurn(state, general)) {
-        return { error: '本回合已饮过酒' }
+        return { error: '本阶段已饮过酒' }
     }
     for (const id of ids) {
         const removed = removeCardFromHandOrEquip(state, general, id)
@@ -2254,8 +2226,7 @@ export function confirmZhouchuYiliePick(
         markBasicUsed(general, BasicCardName.PEACH)
         return
     }
-    general.wineDrunk = true
-    markBasicUsed(general, BasicCardName.WINE)
+    markWineUsed(state, general)
 }
 
 
@@ -2311,7 +2282,7 @@ export function finishGezhiDiscard(state: GameState, owner: GeneralInstance, sou
         owner.gezhiLockCategories = categories
         source.gezhiLockTurn = state.turnSerial
         source.gezhiLockCategories = categories
-        addLog(state, `【革制】弃置的牌类别不同：${getGeneralName(owner)}与${getGeneralName(source)}本回合只能使用${categories.map(c => expCategoryName(c)).join('、')}`)
+        addLog(state, `【革制】弃置的牌类别不同：${getGeneralName(owner)}与${getGeneralName(source)}本回合只能使用${categories.map(c => categoryNameOf(c)).join('、')}`)
     }
     owner.gezhiDistributeIds = [ownCard.id, sourceCard.id]
     pushGezhiGive(state, owner, 0)
@@ -2412,7 +2383,7 @@ export const pickLvfanDiaodu: ResponseHandler = (state, general, pending, data) 
         if (afterEnd) resumeAfterActionEnd(state)
         return
     }
-    const card = expTakeAreaCard(state, source, cardIds[0], false)
+    const card = takeCardFromArea(state, source, cardIds[0], false)
     if (!card) {
         if (afterEnd) resumeAfterActionEnd(state)
         return
@@ -2963,7 +2934,7 @@ export { executeQingxi, chooseJinmieTarget, executeJinmie, xiongjinLostHp, confi
 export { equipCountOf, gainArmorPoints, reduceMaxHp } from './base'
 export { borrowHolderCandidates, virtualTrickTargetCandidates, virtualTrickUsable } from './skill-candidates'
 
-// expTakeAreaCard 2026-12-09 下移到 skill-primitives：技能包要 import 它，
+// takeCardFromArea 2026-12-09 下移到 skill-primitives：技能包要 import 它，
 // 经 skill-asks 会连成 包 → skill-asks → index → 包 的环；本文件内部仍在用，故 import + 再导出。
-import { expTakeAreaCard } from './skill-primitives'
-export { expTakeAreaCard }
+import { takeCardFromArea } from './skill-primitives'
+export { takeCardFromArea }

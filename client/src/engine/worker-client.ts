@@ -18,11 +18,6 @@ const waiting = new Map<number, (res: EngineStepResponse | null) => void>()
 /** 关闭开关（调试或某些环境不支持 Worker 时用） */
 let enabled = true
 
-export function setEngineWorkerEnabled(value: boolean): void {
-    enabled = value
-    if (!value) shutdown()
-}
-
 export function engineWorkerReady(): boolean {
     if (!enabled || broken) return false
     if (typeof Worker === 'undefined') return false

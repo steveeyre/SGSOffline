@@ -21,7 +21,7 @@ import { GENERAL_IMAGE } from '../../src/data/generalImages'
 import { getSkillHandler } from '../../src/engine/skill-registry'
 import { maybeCaoshuangShanzhuanEnd, maybeKuangbiEnd, maybeKuangbiStart, maybeSunjianShanJuelie, maybeZhujunCuipo, maybeZhurongMouYalian, maybeZhujunShanJujiang } from '../../src/engine/game-actions/wangyun-zu-skills'
 import { maybeLiujinQixinOnDraw, maybeZhongyuZhidui, maybeZhurongSpTanluanNegated } from '../../src/engine/game-actions/liujinliupei-skills'
-import { initXujingShangyu, maybeXujingShangyuPass, maybeXujingSpCaixia, noteXujingSpCaixiaCardUsed } from '../../src/engine/game-actions/xujing-sp-skills'
+import { initXujingShangyuState, maybeXujingShangyuPass, maybeXujingSpCaixia, noteXujingSpCaixiaCardUsed } from '../../src/engine/game-actions/xujing-sp-skills'
 import { applyPindiChain, maybeCaoyingLingrenUse, maybeQiaoshiEndPhase, noteYanyuSlashLost } from '../../src/engine/game-actions/caoying-skills'
 import { duduanAtBoundary, duduanAtTurnEnd, maybeDuduanTurnStart } from '../../src/engine/turn-duduan'
 import { enterDyingState, handleDeath } from '../../src/engine/game-actions/dying'
@@ -1792,7 +1792,7 @@ console.log('[技能实现：SP许靖 / 摧破 / 体力与改名]')
     ]
     const xs = s.generals[3]
     xs.hand = []
-    initXujingShangyu(s)
+    initXujingShangyuState(s)
     check('赏誉：游戏开始时取出并标记一张【杀】',
         s.shangyuCardId === 'sy-slash' && xs.hand.some((c) => c.id === 'sy-slash'),
         `${s.shangyuCardId}/${xs.hand.map((c) => c.id)}`)
@@ -2978,7 +2978,7 @@ console.log('[界祝融：烈刃改为「使用【杀】指定目标后」拼点
         context: {
             skillId: 'buzhi_hongde', skillName: '弘德',
             options: [{ action: 'hongde_draw', label: '令其摸一张牌' }, { action: 'hongde_discard', label: '令其弃置一张牌' }],
-            hongdeCandidates: [0],
+            buzhi_hongde_candidates: [0],
         },
     }]
     const hdCtx = ((toClientView(s, HUMAN_PLAYER_ID) as any).pendingResponse?.context) ?? {}

@@ -625,6 +625,25 @@ console.log('[刘备仁德：任意张手牌≥0]')
         cardIds: [],
     } as any)
     check('界刘备仁德：若干张手牌≥1，给 0 张被拒绝', !!rdZero && 'error' in rdZero, rdZero)
+    // 界刘备仁德：本回合已用过【酒】（basicUsedThisTurn 含 WINE；wineDrunk 已被【杀】消耗为 false）时，选项不再下发 wine
+    const s3 = build(['liubei_jie', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 433)
+    s3.activeGeneralIndex = 3
+    s3.turnPhase = TurnPhase.ACTION
+    const liu3 = s3.generals[3]
+    liu3.hp = liu3.maxHp
+    liu3.wineDrunk = false
+    liu3.basicUsedThisTurn = [BasicCardName.WINE] as any
+    liu3.wineUsedPhaseKey = `${s3.turnSerial ?? 0}:${s3.turnPhase}:${s3.actionPhaseSerial ?? 0}`
+    liu3.hand = [
+        card('r3-1', BasicCardName.DODGE, CardSuit.HEART, 2),
+        card('r3-2', BasicCardName.DODGE, CardSuit.HEART, 3),
+    ]
+    handleUseSkill(s3, HUMAN_PLAYER_ID, { skillId: 'liubei_jie_rende', targetIndices: [4], cardIds: ['r3-1'] } as any)
+    handleUseSkill(s3, HUMAN_PLAYER_ID, { skillId: 'liubei_jie_rende', targetIndices: [5], cardIds: ['r3-2'] } as any)
+    const r3Ask = findPending(s3, 'liubei_jie_rende_use') as any
+    const r3Acts = (r3Ask?.context?.options ?? []).map((o: any) => o.action)
+    check('界刘备仁德：本阶段已饮过酒时选项不含 wine', r3Acts.length > 0 && !r3Acts.includes('wine'), { acts: r3Acts })
+    s3.pendingResponseQueue = []
 
     const s2 = build(['simayi_jing', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 432)
     const sim = s2.generals[3]
@@ -894,6 +913,10 @@ console.log('[武将调整：孙权/周仓/张角/孙乾]')
         !!getGeneralById('xuhuang')?.skills.some(s => s.id === 'xuhuang_duanliang')
         && !!getGeneralById('xuhuang_jie')?.skills.some(s => s.id === 'xuhuang_jie_duanliang'),
         getGeneralById('xuhuang')?.skills.map(s => s.id))
+    check('徐晃与界徐晃没有奇才',
+        !getGeneralById('xuhuang')?.skills.some(s => s.id.includes('qicai'))
+        && !getGeneralById('xuhuang_jie')?.skills.some(s => s.id.includes('qicai')),
+        getGeneralById('xuhuang')?.skills.map(s => s.id))
     check('已删除界司马懿', !getGeneralById('simayi_jie'))
     check('已删除界孙权（由孙权-竞取代）', !getGeneralById('sunquan_jie'))
     check('新增界张角', !!getGeneralById('zhangjiao_jie'))
@@ -901,11 +924,11 @@ console.log('[武将调整：孙权/周仓/张角/孙乾]')
         BRAWL_POOL_IDS.includes('sunquan_jing') && !BRAWL_POOL_IDS.includes('sunquan_jie')
         && BRAWL_POOL_IDS.includes('zhangjiao_jie')
         && BRAWL_POOL_IDS.includes('xuhuang_jie') && !BRAWL_POOL_IDS.includes('xuhuang'))
-    check('平衡版/平衡扩展版使用界大乔，乱斗版使用谋大乔',
+    check('平衡版/平衡扩展版/乱斗版使用界大乔（乱斗版不再使用谋大乔）',
         BALANCE_POOL_IDS.includes('daqiao_jie') && !BALANCE_POOL_IDS.includes('daqiao')
         && BALANCE_EXT_POOL_IDS.includes('daqiao_jie') && !BALANCE_EXT_POOL_IDS.includes('daqiao')
         && CLASSIC_POOL_IDS.includes('daqiao')
-        && BRAWL_POOL_IDS.includes('daqiao_mou') && !BRAWL_POOL_IDS.includes('daqiao_jie'))
+        && BRAWL_POOL_IDS.includes('daqiao_jie') && !BRAWL_POOL_IDS.includes('daqiao_mou'))
     check('乱斗版使用界甘宁并新增陆抗',
         BRAWL_POOL_IDS.includes('ganning_jie') && !BRAWL_POOL_IDS.includes('ganning_jing')
         && BRAWL_POOL_IDS.includes('lukang')

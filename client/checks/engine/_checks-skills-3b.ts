@@ -722,8 +722,8 @@ console.log('[观星排列]')
     ]
     const plan = planGuanxing({ state: s, selfIndex: 3, cards, score: (c) => c.value })
     check('观星：无♥时用最低价值牌判乐', plan.top[0]?.id === 'gxa', plan.top.map(c => c.id).join(','))
-    check('观星：判乐后仍预留两张摸牌', plan.top.length === 2 + 1 + 1, `top=${plan.top.length}`)
-    const friendJudge = plan.top[plan.top.length - 1]
+    check('观星：判乐后仍预留本人两张摸牌并继续控下家摸牌', plan.top.length === cards.length, `top=${plan.top.length}`)
+    const friendJudge = plan.top[3]
     check('观星：友方下家兵粮寸断安排♣', friendJudge?.suit === CardSuit.CLUB,
         friendJudge ? `${friendJudge.suit}${friendJudge.value}` : 'none')
     check('观星：牌全部被分配', plan.top.length + plan.bottom.length === cards.length)
@@ -744,7 +744,7 @@ console.log('[观星排列]')
     ]
     const plan = planGuanxing({ state: s, selfIndex: 2, cards, score: (c) => c.value })
     check('观星：自己兵粮寸断判♣解除', plan.top[0]?.id === 'gy-a', plan.top[0]?.id)
-    check('观星：判♣后正常摸两张', plan.top.length === 2 + 1 + 1, `top=${plan.top.length}`)
+    check('观星：判♣后正常摸两张并控下家判定/摸牌', plan.top.length === 2 + 1 + 1 + 1, `top=${plan.top.length}`)
     check('观星：敌方下家乐不思蜀安排非♥', plan.top[3]?.suit === CardSuit.SPADE, plan.top[3]?.suit)
 }
 
@@ -763,7 +763,7 @@ console.log('[观星排列]')
     ]
     const plan = planGuanxing({ state: s, selfIndex: 3, cards, score: (c) => c.value })
     check('观星：自己闪电判定避开♠2~9', judgeFavorable(TrickCardName.LIGHTNING, plan.top[0]!), plan.top[0]?.id)
-    const nextJudge = plan.top[plan.top.length - 1]
+    const nextJudge = plan.top[3]
     check('观星：友方下家闪电安排命中牌', nextJudge?.suit === CardSuit.SPADE && nextJudge.value >= 2 && nextJudge.value <= 9,
         nextJudge ? `${nextJudge.suit}${nextJudge.value}` : 'none')
 }
@@ -780,7 +780,8 @@ console.log('[观星排列]')
         card('gw-c', BasicCardName.DODGE, CardSuit.HEART, 3),
     ]
     const plan = planGuanxing({ state: s, selfIndex: 3, cards, score: (c) => c.value, endPhase: true })
-    check('观星②：结束阶段不再安排自己判定', plan.top.length === 1 && plan.top[0].id === 'gw-a',
+    check('观星②：结束阶段不再安排自己判定，仍控制下家判定与摸牌',
+        plan.top.length === 3 && plan.top[0].id === 'gw-a',
         plan.top.map(c => c.id).join(','))
 }
 
@@ -804,6 +805,35 @@ console.log('[观星排列]')
     aiRespond(s, AI_PLAYER_ID)
     check('AI观星把♥判定牌置于牌堆顶', s.deck[0]?.id === 'gxr-b', s.deck[0]?.id)
     check('AI观星未丢失任何牌', s.deck.length === cards.length, `deck=${s.deck.length}`)
+}
+
+{
+    // 下家是队友：观星不仅控判定，还把剩余高价值牌放到牌堆顶给队友摸
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['zhugeliang_jie', 'guojia', 'zhenji'], 406)
+    const cards = [
+        card('nf-a', BasicCardName.PEACH, CardSuit.HEART, 10),
+        card('nf-b', BasicCardName.DODGE, CardSuit.HEART, 9),
+        card('nf-c', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        card('nf-d', BasicCardName.ATTACK, CardSuit.CLUB, 7),
+        card('nf-e', BasicCardName.ATTACK, CardSuit.DIAMOND, 2),
+    ]
+    const plan = planGuanxing({ state: s, selfIndex: 0, cards, score: (c) => c.value })
+    check('观星：下家是队友时摸牌也拿高分牌', plan.top[2]?.value === 8 && plan.top[3]?.value === 7,
+        plan.top.map(c => c.value).join(','))
+}
+{
+    // 下家是敌人：剩余低价值废牌塞到牌堆顶给敌人摸
+    const s = build(['sunquan', 'huatuo', 'caocao'], ['zhugeliang_jie', 'guojia', 'zhenji'], 407)
+    const cards = [
+        card('ne-a', BasicCardName.PEACH, CardSuit.HEART, 10),
+        card('ne-b', BasicCardName.DODGE, CardSuit.HEART, 9),
+        card('ne-c', BasicCardName.ATTACK, CardSuit.SPADE, 8),
+        card('ne-d', BasicCardName.ATTACK, CardSuit.CLUB, 2),
+        card('ne-e', BasicCardName.ATTACK, CardSuit.DIAMOND, 1),
+    ]
+    const plan = planGuanxing({ state: s, selfIndex: 2, cards, score: (c) => c.value })
+    check('观星：下家是敌人时把低价值废牌放牌堆顶', plan.top[2]?.value === 1 && plan.top[3]?.value === 2,
+        plan.top.map(c => c.value).join(','))
 }
 
 console.log('[闪张郃：穷途]')

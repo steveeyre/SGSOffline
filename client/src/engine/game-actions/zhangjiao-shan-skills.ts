@@ -23,7 +23,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     discardCardsOf, hasSkill, indexOfGeneral, recoverHp,
@@ -79,11 +79,11 @@ function askXiangruGiftNext(
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIANGRU}_gift`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const receiver = state.generals[(ctx.zhangjiao_shan_xiangru_giftReceiverIndex as number) ?? -1]
-    const contributors = (ctx.zhangjiao_shan_xiangru_giftContributors as number[] | undefined) ?? []
-    const pos = (ctx.zhangjiao_shan_xiangru_giftPos as number | undefined) ?? 0
-    const given = (ctx.zhangjiao_shan_xiangru_giftGiven as number | undefined) ?? 0
+    const ctx = skillPendingCtx(pending, XIANGRU)
+    const receiver = state.generals[ctx.zhangjiao_shan_xiangru_giftReceiverIndex ?? -1]
+    const contributors = ctx.zhangjiao_shan_xiangru_giftContributors ?? []
+    const pos = ctx.zhangjiao_shan_xiangru_giftPos ?? 0
+    const given = ctx.zhangjiao_shan_xiangru_giftGiven ?? 0
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     state.pendingResponseQueue.shift()
     if (!receiver?.alive) return
@@ -117,13 +117,11 @@ export function maybeXiangruIntercept(
     if (!owner) return false
 
     let payer: GeneralInstance | null = null
-    let selfSave = false
     if (target === owner) {
         // 觉醒后：每回合限一次；未觉醒：不额外限次（改为弃两张）
         if (owner.xiangruAwakened && owner.xiangruSelfTurn === state.turnSerial) return false
         payer = state.generals.find((g) => g.alive && g !== owner && g.hp < g.maxHp
             && g.hand.length >= (owner.xiangruAwakened ? 2 : 1)) ?? null
-        selfSave = true
     } else {
         if (target.hp >= target.maxHp) return false
         if (owner.xiangruAwakened && owner.xiangruTurn === state.turnSerial) return false
@@ -145,12 +143,11 @@ export function maybeXiangruIntercept(
                 { action: 'confirm', label: '发动：防止此伤害' },
                 { action: 'decline', label: '不发动' },
             ],
-            xiangru_targetIndex: indexOfGeneral(state, target),
-            xiangru_payerIndex: indexOfGeneral(state, payer),
-            xiangru_attackerIndex: attacker ? indexOfGeneral(state, attacker) : -1,
-            xiangru_amount: amount,
-            xiangru_self: selfSave,
-            xiangru_opts: resumeOpts,
+            zhangjiao_shan_xiangru_targetIndex: indexOfGeneral(state, target),
+            zhangjiao_shan_xiangru_payerIndex: indexOfGeneral(state, payer),
+            zhangjiao_shan_xiangru_attackerIndex: attacker ? indexOfGeneral(state, attacker) : -1,
+            zhangjiao_shan_xiangru_amount: amount,
+            zhangjiao_shan_xiangru_opts: resumeOpts,
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【相濡】，防止【${getGeneralName(target)}】受到的致命伤害`)
@@ -161,27 +158,27 @@ registerDamageInterceptHook(({ state, attacker, target, amount, resumeOpts }) =>
     maybeXiangruIntercept(state, attacker, target, amount, resumeOpts as Record<string, unknown> | undefined))
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XIANGRU, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, XIANGRU)
     state.pendingResponseQueue.shift()
-    const target = state.generals[(ctx.xiangru_targetIndex as number) ?? -1]
-    const attacker = state.generals[(ctx.xiangru_attackerIndex as number) ?? -1] ?? null
+    const target = state.generals[ctx.zhangjiao_shan_xiangru_targetIndex ?? -1]
+    const attacker = state.generals[ctx.zhangjiao_shan_xiangru_attackerIndex ?? -1] ?? null
     if (data.action !== 'confirm' || !general.alive) {
         // 放弃：把这次致命伤害原样结算回去（拦截钩子已把这次结算吞掉）
         if (target?.alive && attacker) {
-            dealDamage(state, attacker, target, (ctx.xiangru_amount as number) ?? 1, undefined,
-                { ...((ctx.xiangru_opts as Record<string, unknown> | undefined) ?? {}), skipXiangru: true } as any)
+            dealDamage(state, attacker, target, ctx.zhangjiao_shan_xiangru_amount ?? 1, undefined,
+                { ...((ctx.zhangjiao_shan_xiangru_opts as Record<string, unknown> | undefined) ?? {}), skipXiangru: true } as any)
         }
         return
     }
-    const payer = state.generals[(ctx.xiangru_payerIndex as number) ?? -1]
+    const payer = state.generals[ctx.zhangjiao_shan_xiangru_payerIndex ?? -1]
     if (!target?.alive || !payer?.alive) return
 
     const resumeBase = {
-        xiangru_targetIndex: ctx.xiangru_targetIndex,
-        xiangru_payerIndex: ctx.xiangru_payerIndex,
-        xiangru_attackerIndex: ctx.xiangru_attackerIndex,
-        xiangru_amount: ctx.xiangru_amount,
-        xiangru_opts: ctx.xiangru_opts,
+        zhangjiao_shan_xiangru_targetIndex: ctx.zhangjiao_shan_xiangru_targetIndex,
+        zhangjiao_shan_xiangru_payerIndex: ctx.zhangjiao_shan_xiangru_payerIndex,
+        zhangjiao_shan_xiangru_attackerIndex: ctx.zhangjiao_shan_xiangru_attackerIndex,
+        zhangjiao_shan_xiangru_amount: ctx.zhangjiao_shan_xiangru_amount,
+        zhangjiao_shan_xiangru_opts: ctx.zhangjiao_shan_xiangru_opts,
     }
     if (general.xiangruAwakened) {
         // 觉醒后：弃哪两张由付款方自己选
@@ -202,7 +199,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XIANGRU, ((state, gen
     const first = general.xiangruCountTurn !== state.turnSerial
     const need = first ? 1 : 2
     if (payer.hand.length < need) return
-    const source = state.generals[(ctx.xiangru_attackerIndex as number) ?? -1] ?? null
+    const source = state.generals[ctx.zhangjiao_shan_xiangru_attackerIndex ?? -1] ?? null
     const fallback = state.generals.find((g) => g.alive && g !== payer && g !== target) ?? payer
     const receiverIdx = indexOfGeneral(state, source?.alive ? source : fallback)
     askPickCard(state, payer, `${XIANGRU}_pay`, '相濡',
@@ -221,14 +218,14 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, XIANGRU, ((state, gen
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIANGRU}_pay`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const kind = String(ctx.zhangjiao_shan_xiangru_payKind ?? '')
+    const ctx = skillPendingCtx(pending, XIANGRU)
+    const kind = ctx.zhangjiao_shan_xiangru_payKind ?? ''
     const need = kind === 'awakened' || kind === 'discard' ? 2 : 1
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length !== need) return { error: `请选择${need}张手牌` }
     if (!ids.every(id => general.hand.some(c => c.id === id))) return { error: '只能选择自己的手牌' }
-    const target = state.generals[(ctx.xiangru_targetIndex as number) ?? -1]
-    const owner = state.generals[(ctx.zhangjiao_shan_xiangru_ownerIndex as number) ?? -1]
+    const target = state.generals[ctx.zhangjiao_shan_xiangru_targetIndex ?? -1]
+    const owner = state.generals[ctx.zhangjiao_shan_xiangru_ownerIndex ?? -1]
     if (!target?.alive || !owner?.alive) { state.pendingResponseQueue.shift(); return }
     state.pendingResponseQueue.shift()
     const cards: any[] = []
@@ -239,7 +236,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIANGRU}_pay`, ((state, g
     if (cards.length < need) return
     if (kind === 'awakened') {
         discardCardsOf(state, general, cards)
-        if (ctx.xiangru_targetIndex === ctx.xiangru_payerIndex) owner.xiangruSelfTurn = state.turnSerial
+        if (ctx.zhangjiao_shan_xiangru_targetIndex === ctx.zhangjiao_shan_xiangru_payerIndex) owner.xiangruSelfTurn = state.turnSerial
         else owner.xiangruTurn = state.turnSerial
         addLog(state, `【${getGeneralName(owner)}】【相濡】令【${getGeneralName(general)}】弃置两张牌，`
             + `防止了【${getGeneralName(target)}】受到的致命伤害`)
@@ -248,7 +245,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${XIANGRU}_pay`, ((state, g
     }
     if (kind === 'give') {
         owner.xiangruCountTurn = state.turnSerial
-        const receiver = state.generals[(ctx.zhangjiao_shan_xiangru_receiverIndex as number) ?? -1]
+        const receiver = state.generals[ctx.zhangjiao_shan_xiangru_receiverIndex ?? -1]
         if (receiver?.alive && receiver !== general) {
             receiver.hand.push(cards[0])
             addLog(state, `【${getGeneralName(owner)}】【相濡】令【${getGeneralName(general)}】`
@@ -302,25 +299,25 @@ export function maybeJingleiAsk(state: GameState, general: GeneralInstance): voi
                 { action: 'confirm', label: '发动' },
                 { action: 'decline', label: '不发动' },
             ],
-            jinglei_cands: cands,
+            zhangjiao_shan_jinglei_cands: cands,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【惊雷】`)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JINGLEI, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, JINGLEI)
     state.pendingResponseQueue.shift()
     if (data.action !== 'confirm' || !general.alive) return
-    const cands = ((ctx.jinglei_cands as number[] | undefined) ?? [])
+    const cands = (ctx.zhangjiao_shan_jinglei_cands ?? [])
         .filter((i) => state.generals[i]?.alive)
     if (cands.length === 0) return
     askChooseTarget(state, general, `${JINGLEI}_target`, '惊雷', '选择受到雷电伤害的角色', cands)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JINGLEI}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, JINGLEI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的目标' }
     state.pendingResponseQueue.shift()
@@ -337,16 +334,19 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JINGLEI}_target`, ((s
     }
     askChooseTarget(state, general, `${JINGLEI}_group`, '惊雷',
         `选择合计手牌数小于【${getGeneralName(target)}】手牌数（${target.hand.length}）的任意名角色`,
-        group, { maxCount: group.length, jinglei_targetIndex: idx })
+        group, {
+            maxCount: group.length,
+            zhangjiao_shan_jinglei_targetIndex: idx,
+        })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JINGLEI}_group`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, JINGLEI)
+    const cands = ctx.candidateIndices ?? []
     const picked = (data.targetIndices ?? []) as number[]
     if (picked.length === 0) return { error: '至少选择一名角色' }
     if (picked.some((i) => !cands.includes(i))) return { error: '选择了不合法的角色' }
-    const targetIdx = ((ctx as any).jinglei_targetIndex as number | undefined) ?? -1
+    const targetIdx = ctx.zhangjiao_shan_jinglei_targetIndex ?? -1
     const target = state.generals[targetIdx]
     if (!target?.alive) return
     const sum = picked.reduce((acc, i) => acc + (state.generals[i]?.hand.length ?? 0), 0)

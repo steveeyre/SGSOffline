@@ -7,7 +7,7 @@ import { addLog, getAttackRange } from '../game-state'
 import { getGeneralById, getGeneralName } from '../generals'
 import { cardFullName, isSlashCard } from '../card-utils'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { shuffleInPlace } from '../rng'
 import { askChooseTarget, askSkill, currentPhaseKey, dealDamage, drawForGeneral, findCardAnywhere, virtualCardRegistry } from './damage'
 import { detachCardFromHandOrEquip, discardCardsOf, hasSkill, indexOfGeneral } from './base'
@@ -897,10 +897,10 @@ registerCardGainHook((state, receiver, addedCardIds) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CHENGPU_DUZUO, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENGPU_DUZUO)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
-    const owner = state.generals[(ctx.chengpu_shi_duzuo_owner as number) ?? indexOfGeneral(state, general)]
+    const owner = state.generals[ctx.chengpu_shi_duzuo_owner ?? indexOfGeneral(state, general)]
     if (!owner?.alive || !hasSkill(owner, CHENGPU_DUZUO)) return
     const candidates = state.generals
         .map((g, i) => ({ g, i }))
@@ -916,9 +916,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CHENGPU_DUZUO, ((stat
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, CHENGPU_DUZUO_TARGET, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENGPU_DUZUO)
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(ctx.chengpu_shi_duzuo_owner as number) ?? indexOfGeneral(state, general)]
+    const owner = state.generals[ctx.chengpu_shi_duzuo_owner ?? indexOfGeneral(state, general)]
     const idx = Number((data as Record<string, unknown>).targetIndex)
     const target = state.generals[idx]
     if (!owner?.alive || !target?.alive) return

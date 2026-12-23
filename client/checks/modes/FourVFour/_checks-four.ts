@@ -18,7 +18,7 @@ import { handleRespond, handleUseCard, handleUseSkill, negateWindowTimeout } fro
 import { drawTwoCount } from '../../../src/engine/game-actions/skill-core'
 import { handleDeath } from '../../../src/engine/game-actions/dying'
 import { killEndsGame } from '../../../src/engine/lethal'
-import { maybeBatch1220TurnStart } from '../../../src/engine/game-actions/laiyinger-skills'
+import { maybeJinmingXianlveTurnStart } from '../../../src/engine/game-actions/laiyinger-skills'
 import { AI_PLAYER_ID, HUMAN_PLAYER_ID } from '../../../src/engine/local-match'
 import { aiRespond } from '../../../src/engine/local-ai'
 import { resumeStalledTurn } from '../../../src/engine/turn-manager'
@@ -589,15 +589,15 @@ console.log('[4v4：SP董昭 4v4 专属（先略/造王）]')
     const st = activeFourState(4901, C, ids)
     const dz = st.generals[2]
     st.pendingResponseQueue = []
-    maybeBatch1220TurnStart(st, dz)
+    maybeJinmingXianlveTurnStart(st, dz)
     assert(!st.pendingResponseQueue.some((p) => (p.context as any)?.skillId === 'dongzhao_sp_xianlve_record'),
         '先略①：非己方主公回合不触发')
     st.pendingResponseQueue = []
-    maybeBatch1220TurnStart(st, st.generals[0])
+    maybeJinmingXianlveTurnStart(st, st.generals[0])
     const xlAsk = st.pendingResponseQueue.find((p) => (p.context as any)?.skillId === 'dongzhao_sp_xianlve_record')
     assert(!!xlAsk && xlAsk.targetGeneralIndex === 2, '先略①：己方主公回合开始时由己方 SP董昭记录牌名')
     st.pendingResponseQueue = []
-    maybeBatch1220TurnStart(st, st.generals[1])
+    maybeJinmingXianlveTurnStart(st, st.generals[1])
     assert(!st.pendingResponseQueue.some((p) => (p.context as any)?.skillId === 'dongzhao_sp_xianlve_record'),
         '先略①：敌方主公回合不触发')
     st.pendingResponseQueue = []

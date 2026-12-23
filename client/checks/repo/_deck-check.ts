@@ -18,7 +18,7 @@ import {
     EquipSlot,
     TrickCardName,
 } from 'sgsoffline-shared'
-import { createDeck, createDeck165 } from '../../src/engine/cards'
+import { createDeck } from '../../src/engine/cards'
 import { KEY_CARD_COUNTS, DECK_BLACK_RATIO, JUNZHENG_BLACK_RATIO, KIND_BLACK_SHARE, deckMetaFromDeck, deckMetaOf, keyKindOf } from '../../src/engine/deck-meta'
 import { check, finishChecks } from '../harness'
 
@@ -170,15 +170,15 @@ check('打开加强版开关：5 宝物 + 5 毒 + 2 EX 锦囊齐全',
     && deckFull.filter((c) => c.name === TrickCardName.YIYI_DAILAO).length === 1,
     [`实际 ${deckFull.length}`])
 
-// 全部竞技模式同表：createDeck 忽略 deckType，createDeck165 是同一牌堆的别名
+// 全部竞技模式同表：createDeck 忽略 deckType
 check('所有模式共用同一牌堆：createDeck 忽略 deckType',
     createDeck('standard108' as any, true).length === 172
     && createDeck('junzheng167' as any, false).length === 160,
     [`actual ${createDeck('standard108' as any, true).length} / ${createDeck('junzheng167' as any, false).length}`])
-check('createDeck165 别名返回同一牌堆',
-    createDeck165('tongshuai161', false).length === 160
-    && createDeck165('tongshuai161', true).length === 172,
-    [`actual ${createDeck165('tongshuai161', false).length} / ${createDeck165('tongshuai161', true).length}`])
+check('tongshuai161 牌堆：开关关闭 160 / 打开 172',
+    createDeck('tongshuai161', false).length === 160
+    && createDeck('tongshuai161', true).length === 172,
+    [`actual ${createDeck('tongshuai161', false).length} / ${createDeck('tongshuai161', true).length}`])
 
 // ── AI 概率基准（按模式取本局牌堆）──
 const metaBase = deckMetaFromDeck(deckBase)

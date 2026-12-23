@@ -15,7 +15,7 @@ import { Card, GameState, GeneralInstance, ResponseType, TurnPhase } from 'sgsof
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -40,25 +40,25 @@ export function maybeYanjingPrep(state: GameState, general: GeneralInstance): bo
     askSkill(state, general, YANJING, '焰靖',
         '对一名其他角色造成1点火焰伤害，然后跳过本回合下X个阶段、其下回合第X个阶段（X为其体力值）',
         {
-            yanjingCands: cands,
+            huangfusong_yanjing_cands: cands,
             options: [{ action: 'yanjing', label: '发动【焰靖】' }],
         })
     return true
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, YANJING, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, YANJING)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'yanjing') return
-    const cands = ((ctx as any).yanjingCands as number[] | undefined) ?? []
+    const cands = ctx.huangfusong_yanjing_cands ?? []
     if (cands.length === 0) return
     askChooseTarget(state, general, `${YANJING}_target`, '焰靖',
         '对一名其他角色造成1点火焰伤害，然后跳过本回合下X个阶段、其下回合第X个阶段（X为其体力值）', cands)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${YANJING}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, YANJING)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
     state.pendingResponseQueue.shift()
@@ -129,7 +129,7 @@ export function maybeFenyueTurnEnd(state: GameState): void {
         askSkill(state, g, FENYUE, '奋钺',
             `（${yang ? '阳' : '阴'}）${what}：${yang ? '摸两张牌' : '使用一张牌'}？`,
             {
-                fenyueForm: yang ? 'yang' : 'yin',
+                huangfusong_fenyue_form: yang ? 'yang' : 'yin',
                 options: [{ action: 'fenyue', label: yang ? '摸两张牌' : '使用一张牌' }],
             },
             false)
@@ -138,10 +138,10 @@ export function maybeFenyueTurnEnd(state: GameState): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, FENYUE, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, FENYUE)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'fenyue') return
-    const yang = (ctx as any).fenyueForm === 'yang'
+    const yang = ctx.huangfusong_fenyue_form === 'yang'
     if (yang) {
         const drawn = drawForGeneral(state, general, 2)
         general.hand.push(...drawn)
@@ -169,19 +169,15 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${FENYUE}_pick`, ((state, g
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${FENYUE}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, FENYUE)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
-    resolveUseHandCardTarget(state, general, ctx as Record<string, unknown>, idx)
+    resolveUseHandCardTarget(state, general, ctx as unknown as Record<string, unknown>, idx)
 }) as ResponseHandler)
 
 /** 供界面 / 检查引用：当前形态名 */
 export function fenyueForm(general: GeneralInstance): string {
     return general.fenyueYang === false ? '阴' : '阳'
 }
-
-/** 未被引用的占位导出（TurnPhase / Card 仅用于类型收敛） */
-export type HuangfusongSkillCard = Card
-export const YANJING_TURN_PHASE = TurnPhase.TURN_START

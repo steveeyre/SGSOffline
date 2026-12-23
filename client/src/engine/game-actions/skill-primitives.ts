@@ -5,7 +5,7 @@
  * 位置在 `base.ts` 之上、`skill-asks.ts` 之下，只依赖 base / damage / shared 类型，
  * 所以任意 `*-skills.ts` 技能包都能直接 import，不会连成 `包 → 询问层 → index → 包` 的环。
  *
- * 2026-12-09 下移：`askPickCard` 原在 `responses/shared.ts`、`expTakeAreaCard` 原在 `skill-asks.ts`、
+ * 2026-12-09 下移：`askPickCard` 原在 `responses/shared.ts`、`takeCardFromArea` 原在 `skill-asks.ts`、
  * `LIESHI_OPTIONS` 原在 `responses/shared.ts`。三处旧位置都改成原样再导出，调用点不动。
  */
 import { BasicCardName, IntentUseSkill, Card, EquipSlot, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
@@ -40,7 +40,7 @@ export function askPickCard(
 }
 
 /** 取走区域里的一张牌（装备 / 判定区） */
-export function expTakeAreaCard(state: GameState, owner: GeneralInstance, cardId: string, discardIt = true): Card | undefined {
+export function takeCardFromArea(state: GameState, owner: GeneralInstance, cardId: string, discardIt = true): Card | undefined {
     for (const slot of Object.values(EquipSlot)) {
         if (owner.equip[slot]?.id === cardId) {
             const card = owner.equip[slot]!

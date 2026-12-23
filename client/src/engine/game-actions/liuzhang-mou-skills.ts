@@ -10,7 +10,7 @@ import { Card, CardSuit, GameState, GeneralInstance, ResponseType, TurnPhase } f
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { detachCardFromHandOrEquip, discardCardsOf, hasSkill, indexOfGeneral } from './base'
 import { askSkill, dealDamage, drawForGeneral, registerDamageInterceptHook } from './damage'
@@ -54,15 +54,15 @@ registerDamageInterceptHook(({ state, attacker, target, amount, damageCardId, re
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JUTU, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, JUTU)
     state.pendingResponseQueue.shift()
-    const target = state.generals[(ctx.liuzhang_mou_jutu_targetIndex as number) ?? -1]
-    const attacker = state.generals[(ctx.liuzhang_mou_jutu_attackerIndex as number) ?? -1] ?? null
-    const amount = (ctx.liuzhang_mou_jutu_amount as number) ?? 1
+    const target = state.generals[ctx.liuzhang_mou_jutu_targetIndex ?? -1]
+    const attacker = state.generals[ctx.liuzhang_mou_jutu_attackerIndex ?? -1] ?? null
+    const amount = ctx.liuzhang_mou_jutu_amount ?? 1
     const resumeOpts = (ctx.liuzhang_mou_jutu_opts as DamageOptsLike | undefined) ?? {}
     const resume = () => {
         if (!target?.alive) return
-        dealDamage(state, attacker, target, amount, ctx.liuzhang_mou_jutu_cardId as string | undefined,
+        dealDamage(state, attacker, target, amount, ctx.liuzhang_mou_jutu_cardId,
             { ...resumeOpts, skipJutu: true } as any)
     }
     if (String(data.action ?? '') !== 'confirm' || !target?.alive) {
@@ -90,7 +90,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JUTU, ((state, genera
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, JUTU_PICK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, JUTU)
     const ids = (data.cardIds as string[]) ?? (data.cardId ? [data.cardId as string] : [])
     if (ids.length !== 1) return { error: '请选择一张红色牌' }
     const card = general.hand.find((c) => c.id === ids[0])
@@ -101,7 +101,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, JUTU_PICK, ((state, general,
     if ('error' in detached) return detached
     discardCardsOf(state, general, [detached])
     addLog(state, `【${getGeneralName(general)}】【据土】弃置${cardFullName(detached)}，`
-        + `防止了 ${(ctx.liuzhang_mou_jutu_amount as number) ?? 1} 点伤害`)
+        + `防止了 ${ctx.liuzhang_mou_jutu_amount ?? 1} 点伤害`)
 }) as ResponseHandler)
 
 // ── 据土②：每回合结束时，本回合未受伤且手牌数不大于体力值 → 可摸两张 ──

@@ -1085,7 +1085,7 @@ export function respondSkillChooseTarget(
         if (picks.length > 3) return { error: '最多选择三名角色' }
         if (picks.length === 0) return { error: '请选择至少一名角色' }
         state.pendingResponseQueue.shift()
-        noteSkillUsed(state, targetGeneral, '密图')
+        noteSkillUsed(state, targetGeneral, '密图', 'pick')
         targetGeneral.mituParticipants = picks
         targetGeneral.mituCursor = 0
         targetGeneral.mituSkips = 0

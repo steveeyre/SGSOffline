@@ -234,7 +234,7 @@ console.log('[AI 出招合法性]')
             s.generals[3].hp = enemyHp
             const payload: any = {}
             respondSkillActivateConfirm(s, AI_PLAYER_ID,
-                { skillId: 'huangfusong_yanjing', yanjingCands: [3, 4, 5] } as any, 0, payload)
+                { skillId: 'huangfusong_yanjing', huangfusong_yanjing_cands: [3, 4, 5] } as any, 0, payload)
             return payload
         }
         check('焰靖：目标能打到 2 血以下才确认',
@@ -250,7 +250,7 @@ console.log('[AI 出招合法性]')
             s.generals[0].hand = handCards
             const payload: any = {}
             respondSkillActivateConfirm(s, AI_PLAYER_ID,
-                { skillId: 'huangfusong_fenyue', fenyueForm: form } as any, 0, payload)
+                { skillId: 'huangfusong_fenyue', huangfusong_fenyue_form: form } as any, 0, payload)
             return payload
         }
         check('奋钺：阳面（白摸两张）一律确认', fenyueConfirm('yang', []).action === 'fenyue')
@@ -270,7 +270,7 @@ console.log('[AI 出招合法性]')
             const payload: any = {}
             respondSkillActivateConfirm(s, AI_PLAYER_ID, {
                 skillId: 'huangfusong_yanjing',
-                yanjingCands: [3, 4, 5],
+                huangfusong_yanjing_cands: [3, 4, 5],
                 options: [{ action: 'yanjing', label: '发动【焰靖】' }],
             } as any, 0, payload)
             return payload.action === 'yanjing'
@@ -321,7 +321,7 @@ console.log('[杨仪：狷狭 / 定措的 AI 报价]')
         const payload: any = {}
         respondSkillActivateConfirm(s, AI_PLAYER_ID, {
             skillId: 'yangyi_xiaan',
-            xiaanCands: cands,
+            yangyi_xiaan_cands: cands,
             options: [{ action: 'xiaan', label: '选择一名其他角色并开始视为使用普通锦囊' }],
         } as any, 0, payload)
         return payload
@@ -335,7 +335,7 @@ console.log('[杨仪：狷狭 / 定措的 AI 报价]')
         const payload: any = {}
         respondSkillActivateConfirm(s, AI_PLAYER_ID, {
             skillId: 'yangyi_xiaan',
-            xiaanCands: [0, 1],
+            yangyi_xiaan_cands: [0, 1],
             options: [{ action: 'xiaan', label: '选择一名其他角色并开始视为使用普通锦囊' }],
         } as any, 0, payload)
         return payload

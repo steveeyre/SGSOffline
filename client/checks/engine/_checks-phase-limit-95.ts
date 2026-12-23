@@ -135,8 +135,8 @@ console.log('[出牌阶段限次·尊嫡（cuiyan_zundi）]')
 console.log('[出牌阶段限次·国色（daqiao_jie_guose）]')
 {
     const p = probe('daqiao_jie_guose', 1)
-    check('国色：出牌阶段限一次——本阶段满额后再按被文本档拒绝', p.capOk && !p.belowBlocked && p.atMaxBlocked, JSON.stringify(p))
-    check('国色：出牌阶段限一次——换一个出牌阶段次数重新计算', !p.nextBlocked, JSON.stringify(p))
+    check('国色：出牌阶段每项限一次——本阶段该项满额后再按被文本档拒绝', p.capOk && !p.belowBlocked && p.atMaxBlocked, JSON.stringify(p))
+    check('国色：出牌阶段每项限一次——换一个出牌阶段次数重新计算', !p.nextBlocked, JSON.stringify(p))
 }
 console.log('[出牌阶段限次·离魂（diaochan_jie_lihun）]')
 {

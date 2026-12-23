@@ -26,7 +26,7 @@ import '../damage-opts'
 import '../negate'
 import '../rule-hooks'
 import { finishTurn } from '../turn-manager'
-import { KINGDOM_NAMES, currentPhaseKey, currentRound, expAliveIdx, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomCount, kingdomOf, recoverHp, sameClan, limuNoLimit } from './base'
+import { KINGDOM_NAMES, currentPhaseKey, currentRound, aliveGeneralIndices, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isLimitedSkillSpent, kingdomCount, kingdomOf, recoverHp, sameClan, limuNoLimit } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import './damage'
 import './damage'
@@ -49,7 +49,7 @@ import './responses'
 import './options'
 import './responses/card-advantage'
 import './responses/control'
-import { askPickCard, expEquipCount, expHasAnyCard } from './responses/shared'
+import { askPickCard, hasAnyCardInAreas } from './responses/shared'
 import { askShefuPlace } from './shefu'
 import './responses/slash'
 import './responses/support'
@@ -158,7 +158,7 @@ export function triggerFanshiAwaken(state: GameState, general: GeneralInstance):
 
 
 /**
- * ☆辅汉（李严）：限定技，出牌阶段开始时，从五张蜀势力武将牌中选择两张，
+ * ☆辅汉（李严）：限定技，准备阶段，从五张蜀势力武将牌中选择两张，
  * 各获得其一个技能，并将体力回复至体力上限。返回 true 表示已排询问。
  */
 export function maybeLiyanFuhanStart(state: GameState, general: GeneralInstance): boolean {
@@ -177,6 +177,7 @@ export function maybeLiyanFuhanStart(state: GameState, general: GeneralInstance)
         context: {
             skillId: 'liyan_fuhan', skillName: '☆辅汉',
             description: '从五张蜀势力武将牌中选择两张，各获得其一个技能，并将体力回复至体力上限',
+            prepSkill: true,
             liyan_fuhan_pool: shown,
         },
     })
@@ -368,7 +369,7 @@ export function triggerWujingDuelResolved(state: GameState, userIdx: number, tar
 export function triggerZhimeng(state: GameState, ending: GeneralInstance): void {
     if (!ending.alive || !hasSkill(ending, 'lusu_jing_zhimeng')) return
     const limit = ending.hand.length + 1
-    const cands = expAliveIdx(state, g => g !== ending && g.hand.length <= limit)
+    const cands = aliveGeneralIndices(state, g => g !== ending && g.hand.length <= limit)
     if (cands.length === 0) return
     askSkill(state, ending, 'lusu_jing_zhimeng', '智盟',
         `选择一名手牌数不大于${limit}的其他角色，与其交换手牌`,
@@ -389,7 +390,7 @@ export function triggerGuanwei(state: GameState, active: GeneralInstance): void 
         if (!owner.alive) continue
         if (!hasSkill(owner, 'panjun_guanwei')) continue
         if (owner.guanweiTurn === state.turnSerial) continue
-        if (!expHasAnyCard(owner)) continue
+        if (!hasAnyCardInAreas(owner)) continue
         askSkill(state, owner, 'panjun_guanwei', '观微',
             `弃置一张牌，令【${getGeneralName(active)}】摸两张牌并于此阶段结束后执行一个额外的出牌阶段`,
             { panjun_guanwei_targetIndex: activeIdx }, false)
@@ -415,7 +416,7 @@ export function triggerShefu(state: GameState, general: GeneralInstance): void {
 export function triggerXianfuChoose(state: GameState, general: GeneralInstance): boolean {
     if (!general.alive || !hasSkill(general, 'xizhicai_xianfu')) return false
     if (general.xianfuIndex !== undefined) return false
-    const cands = expAliveIdx(state, g => g !== general)
+    const cands = aliveGeneralIndices(state, g => g !== general)
     if (cands.length === 0) return false
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -605,7 +606,7 @@ export function triggerBifa(state: GameState, general: GeneralInstance): void {
     // 改版后不再先摸一张牌：手里与装备区都没有牌时这一问发动不了
     if (general.hand.length === 0 && !Object.values(general.equip).some(Boolean)) return
     const selfIdx = indexOfGeneral(state, general)
-    const cands = expAliveIdx(state, g => indexOfGeneral(state, g) !== selfIdx && (g.bifaCards?.length ?? 0) === 0)
+    const cands = aliveGeneralIndices(state, g => indexOfGeneral(state, g) !== selfIdx && (g.bifaCards?.length ?? 0) === 0)
     if (cands.length === 0) return
     askSkill(state, general, 'chenlin_bifa', '笔伐',
         '将一张牌扣置于一名没有“笔伐”牌的其他角色武将牌上', { endPhaseSkill: true })
@@ -656,7 +657,7 @@ export function triggerMeibu(state: GameState, active: GeneralInstance): void {
     for (const owner of state.generals) {
         if (!owner.alive || owner === active) continue
         if (!hasSkill(owner, 'sunluyu_meibu')) continue
-        if (!expHasAnyCard(owner)) continue
+        if (!hasAnyCardInAreas(owner)) continue
         if (!getAttackRange(active, owner, state.generals).inRange) continue
         askSkill(state, owner, 'sunluyu_meibu', '魅步',
             `弃置一张牌，令【${getGeneralName(active)}】本阶段视为拥有技能“止息”（若弃置的牌不为【杀】或黑色锦囊牌，其本阶段计算与你的距离视为1）`,
@@ -670,7 +671,7 @@ export function triggerMeibu(state: GameState, active: GeneralInstance): void {
 export function triggerMumu(state: GameState, general: GeneralInstance): void {
     if (!general.alive || !hasSkill(general, 'sunluyu_mumu')) return
     const selfIdx = indexOfGeneral(state, general)
-    const hasEquipOnField = state.generals.some(g => g.alive && expEquipCount(g) > 0)
+    const hasEquipOnField = state.generals.some(g => g.alive && equipCountOf(g) > 0)
     const hasArmor = state.generals.some(g => g.alive && !!g.equip[EquipSlot.ARMOR])
     const options: { action: string; label: string }[] = []
     if (hasEquipOnField) options.push({ action: 'discard', label: '弃置场上的一张装备牌' })

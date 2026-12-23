@@ -17,10 +17,10 @@ import {
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
-    cardKeepValue, clearEquipSlot, currentPhaseKey, discardCardsOf, hasSkill, indexOfGeneral,
+    cardKeepValue, clearEquipSlot, currentPhaseKey, discardCardsOf, hasSkill, indexOfGeneral, equipCountOf
 } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -28,11 +28,6 @@ import { engineDeps } from './generals-shared'
 
 export const CHENGLIU = 'wangjun_shan_chengliu'
 export const JIANLOU = 'wangjun_shan_jianlou'
-
-/** 装备区里的牌数 */
-function equipCount(general: GeneralInstance): number {
-    return Object.values(general.equip).filter((c) => !!c).length
-}
 
 /** 装备牌的副类别（按槽位） */
 function equipSlotOf(card: Card): string | undefined {
@@ -48,10 +43,10 @@ function equipSlotOf(card: Card): string | undefined {
 /** 本回合尚未被乘流选择过的合法目标 */
 function chengliuCandidates(state: GameState, general: GeneralInstance): number[] {
     const chosen = general.chengliuChosen ?? []
-    const selfEquip = equipCount(general)
+    const selfEquip = equipCountOf(general)
     return state.generals
         .map((g, i) => ({ g, i }))
-        .filter(({ g, i }) => g.alive && g !== general && !chosen.includes(i) && equipCount(g) < selfEquip)
+        .filter(({ g, i }) => g.alive && g !== general && !chosen.includes(i) && equipCountOf(g) < selfEquip)
         .map(({ i }) => i)
 }
 
@@ -109,8 +104,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${CHENGLIU}_ask`, ((
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${CHENGLIU}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, CHENGLIU)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()
@@ -130,7 +125,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${CHENGLIU}_target`, ((
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${CHENGLIU}_mode`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENGLIU)
     state.pendingResponseQueue.shift()
     const idx = Number(ctx.wangjun_shan_chengliu_target ?? -1)
     const target = state.generals[idx]

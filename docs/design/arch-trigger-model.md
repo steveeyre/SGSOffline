@@ -96,6 +96,7 @@
 | `registerCardStateSyncHook` | — | — | `game-actions/jiping-skills.ts` |
 | `registerCardStateSyncHook` | — | — | `game-actions/poison-skills.ts` |
 | `registerCardTargetedHook` | — | — | `game-actions/brawl-card-skills.ts` |
+| `registerCardTargetedHook` | — | — | `game-actions/zhangliang-skills.ts` |
 | `registerCardTargetedHook` | — | — | `game-actions/zhugeguo-skills.ts` ×3 |
 | `registerCardUsedHook` | — | — | `game-actions/brawl-passive-new-skills.ts` ×7 |
 | `registerCardUsedHook` | — | — | `game-actions/changxi-skills.ts` |
@@ -108,6 +109,7 @@
 | `registerCardUsedHook` | — | — | `game-actions/liuyao-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/liuzan-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/lvdai-zhugeshan-skills.ts` |
+| `registerCardUsedHook` | — | — | `game-actions/sunluban-jie-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/wang-yang-zu-skills.ts` ×2 |
 | `registerCardUsedHook` | — | — | `game-actions/wutugu-skills.ts` |
 | `registerCardUsedHook` | — | — | `game-actions/xuhuang-sp-skills.ts` ×2 |
@@ -125,6 +127,7 @@
 | `registerCardUseInterceptHook` | — | — | `game-actions/laiyinger-skills.ts` ×3 |
 | `registerCardUseInterceptHook` | — | — | `game-actions/ruanji-skills.ts` |
 | `registerCardUseInterceptHook` | — | — | `game-actions/simayi-sp-skills.ts` |
+| `registerCardUseInterceptHook` | — | — | `game-actions/sunluban-jie-skills.ts` ×2 |
 | `registerCardUseInterceptHook` | — | — | `game-actions/wukuang-skills.ts` |
 | `registerCardUseInterceptHook` | — | — | `game-actions/wuyi-skills.ts` |
 | `registerCardUseInterceptHook` | — | — | `game-actions/yuanshao-sp-skills.ts` ×2 |
@@ -422,6 +425,7 @@ npm run map:anchors                     # 刷新本文第三节
 
 `--id` 有两种命中：**完整 id**（如 `caomao_sp_qianlong`）与**后缀片段**（如 `qianlong`——实现里常写成
 `ctx.qianlongMax`、`confirmCaomaoQianlong`）。后者会把 `skill-asks.ts` 这类"按阶段分家"的文件也带出来。
+提及文件会同时列出 `src/engine/` 与 `checks/`：改技能前先看已有断言落在哪一片。
 
 ## 五、新增一个技能的检查清单
 

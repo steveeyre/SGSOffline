@@ -22,6 +22,9 @@
 
 /** 显式覆盖：文本解析不出来的，在这里登记并写明理由；null = 无限发动（没有次数上限） */
 export const MAX_USES_OVERRIDE: Record<string, number | null> = {
+    // 界大乔【国色】写「出牌阶段每项限一次」：两项各 1 次，分别由阶段桶与状态阻断器裁决；
+    // 基础 id 登记 1，供阶段限次探针按「每项上限」读取
+    daqiao_guose: 1,
     // 文本「出牌阶段限两次（每名角色每阶段限一次）」：总两次，按目标再各限一次
     dianwei_jie_qiangxi: 2,
     wenyang_zhuifeng: 2,

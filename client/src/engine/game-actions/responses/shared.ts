@@ -4,8 +4,8 @@
 import { cardFullName } from '../../card-utils'
 import { addLog, isSlashLikeCard } from '../../game-state'
 import { getGeneralName } from '../../generals'
-import { clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, expEquipCount, indexOfGeneral, recoverHp, triggerLianying, triggerXiaoji } from '../base'
-import { dealDamage, expDrawTo } from '../damage'
+import { clearEquipSlot, detachCardFromHandOrEquip, equipCardsOf, equipCountOf, indexOfGeneral, recoverHp, triggerLianying, triggerXiaoji } from '../base'
+import { dealDamage, drawCardsForGeneral } from '../damage'
 import { maybeBeishi } from '../responses/control'
 import { BasicCardName, Card, CardCategory, EquipSlot, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 /**
@@ -32,7 +32,7 @@ export function restoreOriginalCard(card: Card): void {
 }
 
 /** 定州（鲁肃-竞）：把目标场上的所有牌转移到自己手中 */
-export function expDingzhouTake(state: GameState, owner: GeneralInstance, target: GeneralInstance): void {
+export function transferDingzhou(state: GameState, owner: GeneralInstance, target: GeneralInstance): void {
     const taken: Card[] = []
     for (const slot of Object.values(EquipSlot)) {
         const card = target.equip[slot]
@@ -76,23 +76,23 @@ export function markCardStateBaseline(state: GameState, general?: GeneralInstanc
 }
 
 /** 陈情：救回濒死角色（视为使用一张【桃】） */
-export function expChenqingSave(state: GameState, dying: GeneralInstance, healer: GeneralInstance): void {
+export function healByChenqing(state: GameState, dying: GeneralInstance, healer: GeneralInstance): void {
     if (!dying.alive || dying.hp > 0) return
     // 先辅已在 recoverHp 的回复钩子里统一处理，这里不再重复调用
     recoverHp(state, dying, 1)
     addLog(state, `【${getGeneralName(healer)}】视为对【${getGeneralName(dying)}】使用一张【桃】，其回复1点体力（${dying.hp}/${dying.maxHp}）`)
 }
 
-export { expDrawTo, expEquipCount }
+export { drawCardsForGeneral, equipCountOf }
 
-export function expCategoryName(category: CardCategory): string {
+export function categoryNameOf(category: CardCategory): string {
     if (category === CardCategory.BASIC) return '基本牌'
     if (category === CardCategory.TRICK) return '锦囊牌'
     return '装备牌'
 }
 
-export function expHasAnyCard(general: GeneralInstance): boolean {
-    return general.hand.length > 0 || expEquipCount(general) > 0
+export function hasAnyCardInAreas(general: GeneralInstance): boolean {
+    return general.hand.length > 0 || equipCountOf(general) > 0
 }
 
 /** 三恇的条件数：场上有牌 / 已受伤 / 体力值小于手牌数 */

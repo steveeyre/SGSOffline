@@ -12,6 +12,8 @@
  *  - clearLastResult 之后读到 null（开新局要清干净）。
  */
 import { Faction } from 'sgsoffline-shared'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { buildMatch, card, check, finishChecks } from '../harness'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
 import {
@@ -80,6 +82,19 @@ check('结算存档：没有存档时读出 null', getLastResult() === null, get
     check('结算存档：可被下一局覆盖', getLastResult()?.winnerFaction === Faction.COOL, getLastResult()?.winnerFaction)
     clearLastResult()
     check('结算存档：clearLastResult 后读出 null', getLastResult() === null, mem.has(LAST_RESULT_KEY))
+}
+
+// ── E. 结算页底部按钮：去斑驳贴图、改干净墨漆/朱砂渐层（深色不发白） ──
+{
+    const css = readFileSync(join(process.cwd(), 'src', 'pages', 'GameOverPage.css'), 'utf8')
+    check('结算页按钮不使用斑驳贴图/颗粒噪点（改干净墨漆渐层）',
+        css.includes('.gameover-page .btn::after')
+        && css.includes('rgba(74, 59, 39, 0.98) 0%, rgba(43, 34, 22, 0.98) 50%')
+        && css.includes('.gameover-page .btn-primary')
+        && css.includes('.gameover-page .btn-secondary')
+        && !css.includes('paper-fiber')
+        && !css.includes('seal-mottle'),
+        'GameOverPage.css 仍引用纸纤维/印泥斑驳贴图或缺少干净墨漆规则')
 }
 
 finishChecks('结算结果存档')

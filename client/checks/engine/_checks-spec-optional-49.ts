@@ -5,7 +5,7 @@ import { BasicCardName, CardSuit, TurnPhase } from 'sgsoffline-shared'
 import { buildMatch as build, card, check, findPending, finishChecks, queue } from '../harness'
 import { dealDamage, handleRespond } from '../../src/engine/game-actions'
 import { maybeWenpinShouyu } from '../../src/engine/game-actions/huanjie-skills'
-import { initCangzhuoRecords } from '../../src/engine/game-actions/wangyun-zu-skills'
+import { initCangzhuoRecordsState } from '../../src/engine/game-actions/wangyun-zu-skills'
 import { enterDiscardPhase, finishDiscardPhaseTail } from '../../src/engine/turn-discard-phase'
 import { finishTurn } from '../../src/engine/turn-finish'
 import { runTurnStart } from '../../src/engine/turn-manager'
@@ -155,7 +155,7 @@ const noPending = (st: any, id: string) =>
     const wl = st.generals[3]
     st.pendingResponseQueue = []
     wl.cangzhuoNames = []
-    initCangzhuoRecords(st)
+    initCangzhuoRecordsState(st)
     const ask = findPending(st, 'wolong_jie_cangzhuo')
     check('藏拙：游戏开始记录牌名时挂出询问（前置条件成立）', !!ask, queue(st))
     if (ask) {

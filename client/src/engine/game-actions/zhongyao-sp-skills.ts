@@ -33,7 +33,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog, getActiveGeneral } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { drawForGeneral } from './damage'
@@ -146,7 +146,6 @@ function drawFromBottom(state: GameState, general: GeneralInstance): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUMO_SP, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
     const ids = (data.cardIds as string[] | undefined) ?? []
     const card = general.hand.find(c => c.id === ids[0])
     if (!card) return { error: '请选择一张黑色手牌' }
@@ -166,15 +165,15 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUMO_SP, ((state, general, p
             options: HUMO_SP_BASICS.map(b => ({ action: String(b.name), label: b.label })),
             // 牌已经扣到牌堆顶了，这一步没有"不发动"：要么选牌名用出去，要么由 handler 还原
             mandatory: true,
-            humoPickCardId: card.id,
+            zhongyao_sp_huomo_pickCardId: card.id,
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUMO_SP}_use`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, HUMO_SP)
     const action = data.action as string | undefined
-    const picked = ctx.humoPickCardId as string | undefined
+    const picked = ctx.zhongyao_sp_huomo_pickCardId
     state.pendingResponseQueue.shift()
     const option = HUMO_SP_BASICS.find(b => String(b.name) === action)
     if (!option) {
@@ -196,17 +195,17 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUMO_SP}_use`, ((s
         const candidates = deps.slashTargetIndices(state, general)
         if (candidates.length === 0) return { error: '【活墨】没有合法的【杀】目标' }
         deps.askChooseTarget(state, general, `${HUMO_SP}_target`, '活墨',
-            '选择【杀】的目标', candidates, { humoPickCardId: picked, humoName: String(option.name) })
+            '选择【杀】的目标', candidates, { zhongyao_sp_huomo_pickCardId: picked, zhongyao_sp_huomo_name: String(option.name) })
         return
     }
     useHumoAs(state, general, picked, option.name, [general])
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${HUMO_SP}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
-    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? ctx.targetIndex
-    const picked = ctx.humoPickCardId as string | undefined
-    const humoName = ctx.humoName as string | undefined
+    const ctx = skillPendingCtx(pending, HUMO_SP)
+    const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0] ?? pendingCtx(pending).targetIndex
+    const picked = ctx.zhongyao_sp_huomo_pickCardId
+    const humoName = ctx.zhongyao_sp_huomo_name
     state.pendingResponseQueue.shift()
     const target = targetIdx !== undefined ? state.generals[targetIdx as number] : undefined
     if (!target?.alive) return { error: '请选择【杀】的目标' }
@@ -272,22 +271,28 @@ registerCardUseInterceptHook((state, user, card, cardIdx, targets, extra) => {
                 { action: 'activate', label: '发动' },
                 { action: 'decline', label: '不发动' },
             ],
-            zuodingCardId: card.id,
-            zuodingUserIndex: indexOfGeneral(state, user),
-            zuodingTargetIndex: indexOfGeneral(state, targets[0]),
+            zhongyao_sp_zuoding_cardId: card.id,
+            zhongyao_sp_zuoding_userIndex: indexOfGeneral(state, user),
+            zhongyao_sp_zuoding_targetIndex: indexOfGeneral(state, targets[0]),
         },
     })
     return true
 })
 
+type ZuodingContext = {
+    zhongyao_sp_zuoding_cardId?: string
+    zhongyao_sp_zuoding_userIndex?: number
+    zhongyao_sp_zuoding_targetIndex?: number
+}
+
 function resumeZuoding(
     state: GameState,
-    ctx: Record<string, unknown>,
+    ctx: ZuodingContext,
     removeTarget: boolean,
 ): void {
-    const cardId = ctx.zuodingCardId as string | undefined
-    const userIdx = ctx.zuodingUserIndex as number | undefined
-    const targetIdx = ctx.zuodingTargetIndex as number | undefined
+    const cardId = ctx.zhongyao_sp_zuoding_cardId
+    const userIdx = ctx.zhongyao_sp_zuoding_userIndex
+    const targetIdx = ctx.zhongyao_sp_zuoding_targetIndex
     const user = userIdx !== undefined ? state.generals[userIdx] : undefined
     if (!cardId || !user || targetIdx === undefined) return
     const idx = user.hand.findIndex(c => c.id === cardId)
@@ -316,13 +321,13 @@ function checkHuihao(state: GameState, zd: GeneralInstance): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZUODING_SP, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, ZUODING_SP)
     state.pendingResponseQueue.shift()
     if (data.action !== 'activate') {
         resumeZuoding(state, ctx, false)
         return
     }
-    const targetIdx = ctx.zuodingTargetIndex as number | undefined
+    const targetIdx = ctx.zhongyao_sp_zuoding_targetIndex
     const target = targetIdx !== undefined ? state.generals[targetIdx] : undefined
     if (!target?.alive) {
         resumeZuoding(state, ctx, false)
@@ -346,9 +351,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZUODING_SP, ((state, 
             '亮出的牌为红色：弃置一张牌',
             { count: 1, mode: 'discard',
                 extra: {
-                    zuodingCardId: ctx.zuodingCardId,
-                    zuodingUserIndex: ctx.zuodingUserIndex,
-                    zuodingTargetIndex: ctx.zuodingTargetIndex,
+                    zhongyao_sp_zuoding_cardId: ctx.zhongyao_sp_zuoding_cardId,
+                    zhongyao_sp_zuoding_userIndex: ctx.zhongyao_sp_zuoding_userIndex,
+                    zhongyao_sp_zuoding_targetIndex: ctx.zhongyao_sp_zuoding_targetIndex,
                 } })
     } else {
         resumeZuoding(state, ctx, false)
@@ -357,7 +362,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZUODING_SP, ((state, 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ZUODING_SP}_discard`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, ZUODING_SP)
     const ids = ((data.cardIds as string[] | undefined) ?? []).slice(0, 1)
     state.pendingResponseQueue.shift()
     for (const id of ids) {

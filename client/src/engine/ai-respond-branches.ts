@@ -9,25 +9,27 @@
  *
  * 再导出保持既有 import 路径可用（local-ai.ts / checks 仍从本文件取符号）。
  */
-import { aliveEnemies, equippedCards, getRolloutDepth, guanxingDrawValue, isDelayedTrickInJudgeZone, isEnemy, isPeach, isRedCard, isSlash, lowestValueCards, myGenerals, xiaofanResponseCandidates, xiaofanResponseWorth } from './ai-respond/deps'
+import { aliveEnemies, equipCardValue, equippedCards, getRolloutDepth, guanxingDrawValue, isDelayedTrickInJudgeZone, isEnemy, isPeach, isRedCard, isSlash, lowestValueCards, myGenerals, xiaofanResponseCandidates, xiaofanResponseWorth } from './ai-respond/deps'
 import { planGuanxing } from './ai-guanxing'
+import { focusMargin } from './ai-taunt'
+import { analyzeStrategy } from './ai-strategy'
+import { guessHand } from './ai-memory'
 import { keepValue } from './ai-keep-context'
 import { chainSplashValue } from './ai-forecast'
 import { damageSeverity, effectiveDamage } from './ai-damage'
 import { rememberDeckTop } from './ai-memory'
-import { EQUIP_SLOTS, evaluateBorrowAlly, firstFilledSlot, firstHandEquipCard, otherAliveIndex, pickAllyStealCard, pickHarvestCard, pickSlash, pickYijiReceiverByNeed, rankEnemies } from './ai-respond-helpers'
+import { EQUIP_SLOTS, evaluateBorrowAlly, firstFilledSlot, firstHandEquipCard, otherAliveIndex, pickAllyStealCard, pickFankuiTransferCardId, pickHarvestCard, pickSlash, pickYijiReceiverByNeed, planTuxi, rankEnemies } from './ai-respond-helpers'
 import { respondChooseTarget, respondSkillPickCard } from './ai-respond-targets'
-import { stealSlotOf } from './ai-sim'
-import { lossBenefit } from './ai-synergy'
+import { damageBackfire, lossBenefit } from './ai-synergy'
 import { experimentOn, noteExperiment } from './ai-variant'
 import { isBlackCard } from './card-utils'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
 import { getAttackRange } from './game-state'
-import { pickYijiReceiver, stealableEquipSlots } from './general-playbook'
+import { bestStealSlot, kongchengGiftBlocked, pickTianxiangOption, pickTianxiangTarget, pickYijiReceiver, pickYinghunPlan, stealableEquipSlots } from './general-playbook'
 import type { PendingContext } from './pending-context'
 import { randomInt } from './rng'
 import { generalHasSkillMaybe as knowsSkill } from './skill-state'
-import { CardCategory, CardSuit, EquipSlot, ResponseType, TrickCardName } from 'sgsoffline-shared'
+import { CardCategory, CardSuit, EquipSlot, EquipmentCardName, ResponseType, TrickCardName } from 'sgsoffline-shared'
 import type { Card, GameState, PendingResponse } from 'sgsoffline-shared'
 
 export { initAiRespondBranches, type AiRespondBranchDeps } from './ai-respond/deps'
@@ -39,6 +41,17 @@ export { respondDodgeOrAoe } from './ai-respond/dodge-or-aoe'
 export { respondSlashOrAoe } from './ai-respond/slash-or-aoe'
 export { respondPeachSave } from './ai-respond/peach-save'
 export { respondChooseTarget, respondSkillPickCard } from './ai-respond-targets'
+
+/** 拆/顺/寒冰剑选装备位：在牌面价值之外，威胁到残血队友的距离牌优先级最高。 */
+function pickStealSlotForState(state: GameState, playerId: string, victim: GameState['generals'][number]): EquipSlot | undefined {
+    const threatensLowAlly = state.generals.some((g) => g.alive && !isEnemy(state, g, playerId)
+        && g.hp <= 2 && getAttackRange(victim, g, state.generals).inRange)
+    return bestStealSlot(victim, (card) => equipCardValue(card)
+        + (threatensLowAlly && card.name === EquipmentCardName.CROSSBOW ? 45 : 0)
+        + (threatensLowAlly && card.equipSlot === EquipSlot.WEAPON
+            && card.name !== EquipmentCardName.CROSSBOW ? 18 : 0)
+        + (threatensLowAlly && card.equipSlot === EquipSlot.MINUS_HORSE ? 15 : 0))
+}
 
 /** 技能交互类询问（选牌 / 交牌 / 排序 / 拆装 / 改判等），保留原 switch 分派 */
 export function respondSkillInteractions(
@@ -131,9 +144,11 @@ export function respondSkillInteractions(
                     .map(i => ({ i, g: state.generals[i] }))
                     .filter(({ g }) => g && g.alive && g !== giver)
                 const ally = candidates
-                    .filter(({ g }) => !isEnemy(state, g, playerId))
+                    .filter(({ i, g }) => !isEnemy(state, g, playerId) && !kongchengGiftBlocked(state, i))
                     .sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
-                const pick = ally ?? [...candidates].sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
+                const pick = ally ?? [...candidates]
+                    .filter(({ i }) => !kongchengGiftBlocked(state, i))
+                    .sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
                 if (pick) payload.targetIndex = pick.i
                 else payload.action = 'decline'
                 break
@@ -268,7 +283,7 @@ export function respondSkillInteractions(
             if (ctx.zhoucang_zhongyong_allCards) {
                 const allSelf = state.generals[targetIndex]
                 const allRecipient = myGenerals(state, playerId)
-                    .filter(({ g }) => g.alive && g !== allSelf)
+                    .filter(({ index, g }) => g.alive && g !== allSelf && !kongchengGiftBlocked(state, index))
                     .sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
                 payload.action = allRecipient ? 'confirm' : 'decline'
                 if (allRecipient) payload.targetIndex = allRecipient.index
@@ -285,7 +300,7 @@ export function respondSkillInteractions(
             // 忠勇：把牌交给手牌最少的队友，优先给红色牌（可触发追杀）
             const self = state.generals[targetIndex]
             const recipient = myGenerals(state, playerId)
-                .filter(({ g }) => g.alive && g !== self)
+                .filter(({ index, g }) => g.alive && g !== self && !kongchengGiftBlocked(state, index))
                 .sort((a, b) => a.g.hand.length - b.g.hand.length)[0]
             if (!recipient) {
                 payload.action = 'decline'
@@ -343,6 +358,17 @@ export function respondSkillInteractions(
         }
         case ResponseType.SKILL_GUANXING_ARRANGE: {
             const cards: Card[] = ctx.guanxingCards ?? []
+            if (ctx.mode === 'aocai') {
+                // 傲才：从牌堆顶翻开的牌里挑一张可用的【闪】；没有可用的就不出闪
+                const usableIds = new Set((ctx.zhugeke_aocai_usableIds ?? []) as string[])
+                const usable = cards.filter((c) => usableIds.has(c.id))
+                payload.action = 'aocai_pick'
+                if (usable.length > 0) {
+                    const best = [...usable].sort((a, b) => keepValue(b) - keepValue(a))[0]
+                    payload.cardId = best.id
+                }
+                break
+            }
             if (ctx.mode === 'xunxun') {
                 // 恂恂：必须恰好两张置顶，牌堆不足时才减少
                 const ranked = [...cards].sort((a, b) => keepValue(b) - keepValue(a))
@@ -398,6 +424,7 @@ export function respondSkillInteractions(
                 cards,
                 score: (c) => keepValue(c),
                 drawScore: (c) => guanxingDrawValue(state, targetIndex, c),
+                nextDrawScore: (c, nextIndex) => guanxingDrawValue(state, nextIndex, c),
                 endPhase: !!ctx.guanxingEndPhase,
             })
             payload.topCardIds = plan.top.map((c) => c.id)
@@ -409,10 +436,13 @@ export function respondSkillInteractions(
             // 该 pending 会多次询问，必须排除已选过的角色；无新目标时传空数组结束选择
             const max = ctx.remainingPicks ?? 2
             const picked: number[] = ctx.zhangliao_tuxi_pickedIndices ?? []
-            payload.targetIndices = aliveEnemies(state, playerId)
-                .filter(({ g, index }) => g.hand.length > 0 && index !== targetIndex && !picked.includes(index))
-                .slice(0, max)
-                .map(({ index }) => index)
+            const plan = planTuxi(state, playerId, targetIndex, {
+                excludeIndices: picked,
+                maxPicks: max,
+            })
+            payload.targetIndices = plan.map((p) => p.targetIndex)
+            const ids = plan.map((p) => p.cardId ?? '')
+            if (ids.some(Boolean)) payload.cardIds = ids
             break
         }
         case ResponseType.SKILL_FANKUI_PICK: {
@@ -430,6 +460,17 @@ export function respondSkillInteractions(
                     : undefined
                 if (safe) payload.cardId = safe.id
                 else if (equipCard) payload.cardId = equipCard.id
+            } else if (source && !isEnemy(state, source, playerId)) {
+                // 反馈对队友只传递需要的牌（缺闪/酒、杀多缺连弩）；其余情况退而拿最便宜的一张
+                const wanted = pickFankuiTransferCardId(state, targetIndex, ctx.sourceGeneralIndex ?? -1)
+                if (wanted) {
+                    payload.cardId = wanted
+                } else {
+                    const pool = [...source.hand, ...equippedCards(source)]
+                        .sort((a, b) => keepValue(a) - keepValue(b))
+                    if (pool[0]) payload.cardId = pool[0].id
+                    else if (source.hand.length > 0) payload.cardId = '__random_hand__'
+                }
             } else if (source && source.hand.length > 0) {
                 payload.cardId = '__random_hand__'
             } else {
@@ -480,7 +521,7 @@ export function respondSkillInteractions(
             const useNeedGift = experimentOn(myFaction, 'gift_need_model', true)
             const receiver = useNeedGift
                 ? pickYijiReceiverByNeed(state, targetIndex, myFaction, cards)
-                : pickYijiReceiver(state.generals, targetIndex, myFaction)
+                : pickYijiReceiver(state.generals, targetIndex, myFaction, { state })
             if (cards.length > 0 && receiver >= 0) {
                 if (useNeedGift) noteExperiment('gift_need_model')
                 payload.targetIndex = receiver
@@ -489,22 +530,12 @@ export function respondSkillInteractions(
             break
         }
         case ResponseType.SKILL_YINGHUN_CHOOSE: {
-            // 英魂：给己方（非自己）一张牌多的队友用模式A（摸X弃1），否则放弃
-            const self = state.generals[targetIndex]
-            const ally = myGenerals(state, playerId)
-                .filter(({ g }) => g.alive && g !== self)
-                .sort((a, b) => a.g.hand.length - b.g.hand.length || a.index - b.index)[0]
+            // 英魂：优先给队友模式A（摸X弃1，X=0 时模式B 摸1弃0）；
+            // 没有队友可给时，仅 X≥3 才对敌人模式B（摸1弃3/弃4），X=2 的摸1弃2 收益不高
             const sunjian_yinghun_lostHp = (ctx.sunjian_yinghun_lostHp as number) ?? 0
-            if (ally && sunjian_yinghun_lostHp >= 1) {
-                payload.action = 'modeA'
-                payload.targetIndex = ally.index
-            } else if (ally) {
-                // X=0（界孙坚满血）：模式B 是「摸1弃0」，纯赚
-                payload.action = 'modeB'
-                payload.targetIndex = ally.index
-            } else {
-                payload.action = 'skip'
-            }
+            const plan = pickYinghunPlan(state, targetIndex, sunjian_yinghun_lostHp)
+            payload.action = plan.action
+            if (plan.targetIndex !== undefined) payload.targetIndex = plan.targetIndex
             break
         }
         case ResponseType.SKILL_YINGHUN_DISCARD: {
@@ -562,11 +593,32 @@ export function respondSkillInteractions(
             break
         }
         case ResponseType.SKILL_LUANWU_RESPONSE: {
+            const self = state.generals[targetIndex]
             const cardId = pickSlash(state, targetIndex)
-            if (cardId) payload.cardId = cardId
-            else if (knowsSkill(state.generals[targetIndex], 'pengyang_xiaofan')
-                && xiaofanResponseCandidates(state, state.generals[targetIndex]!, 'slash').length > 0
-                && xiaofanResponseWorth(state, state.generals[targetIndex]!)) {
+            if (cardId && self) {
+                const nearest = (ctx.jiaxu_luanwu_nearestIndices ?? [])
+                    .filter((index) => state.generals[index]?.alive)
+                const wushuang = knowsSkill(self, 'lvbu_wushuang') || knowsSkill(self, 'lvbu_mou_wushuang')
+                // 出杀要花掉一张杀、还可能打到自己人；只有比直接失去 1 点体力更划算时才出，
+                // 目标在最近角色里按「对己方最不亏」选（敌人优先，其次打得到闪的队友）。
+                const choices = nearest.map((index) => {
+                    const target = state.generals[index]
+                    const friendly = !isEnemy(state, target, playerId)
+                    const pDodge = guessHand(state, playerId, index).atLeastOne('dodge')
+                    const hitChance = 1 - Math.pow(pDodge, wushuang ? 2 : 1)
+                    const worth = target.hp <= 1 ? 1.5 : 1
+                    const cost = 45 + (friendly ? 1 : -1) * hitChance * 110 * worth
+                    return { index, cost }
+                }).sort((a, b) => a.cost - b.cost || a.index - b.index)
+                const best = choices[0]
+                const loseHpCost = 110 * (self.hp <= 1 ? 1.5 : 1)
+                if (best && best.cost <= loseHpCost) {
+                    payload.cardId = cardId
+                    if (nearest.length > 1) payload.targetIndex = best.index
+                }
+            } else if (knowsSkill(self, 'pengyang_xiaofan')
+                && xiaofanResponseCandidates(state, self!, 'slash').length > 0
+                && xiaofanResponseWorth(state, self!)) {
                 payload.action = 'xiaofan'
             }
             break
@@ -574,24 +626,44 @@ export function respondSkillInteractions(
         case ResponseType.SKILL_LUANWU_PICK_TARGET:
         case ResponseType.SKILL_LUANWU_EXTRA_SLASH:
         case ResponseType.SKILL_LIULI_REDIRECT: {
-            // 优先把杀/伤害导向敌方，其次低血、少牌
+            // 优先把杀/伤害导向敌方；大乔被集火、范围内只剩队友时优先卖血队友。
             const candidates: number[] = ctx.candidateIndices ?? []
+            const liuliFocused = pending.type === ResponseType.SKILL_LIULI_REDIRECT
+                && focusMargin(state, targetIndex) > 0
             const scored = candidates
                 .map((index) => ({ index, g: state.generals[index] }))
                 .filter(({ g }) => !!g?.alive)
                 .sort((a, b) => {
                     const enemyA = isEnemy(state, a.g, playerId) ? 0 : 1
                     const enemyB = isEnemy(state, b.g, playerId) ? 0 : 1
-                    return enemyA - enemyB || a.g.hp - b.g.hp || a.g.hand.length - b.g.hand.length || a.index - b.index
+                    if (enemyA !== enemyB) return enemyA - enemyB
+                    if (liuliFocused && enemyA === 1) {
+                        const backA = damageBackfire(a.g)
+                        const backB = damageBackfire(b.g)
+                        if (backA !== backB) return backB - backA
+                    }
+                    return a.g.hp - b.g.hp || a.g.hand.length - b.g.hand.length || a.index - b.index
                 })
             if (scored.length > 0) payload.targetIndex = scored[0].index
             break
         }
         case ResponseType.SKILL_TIANXIANG_CHOOSE: {
-            // 天香：优先把伤害转移给敌方
-            const enemyPick = rankEnemies(state, playerId).filter(({ index }) => index !== targetIndex)[0]
-            if (enemyPick) {
-                payload.targetIndex = enemyPick.index
+            // 天香：按目标收益选人（优先斩杀；避开卖血/高已损体力会摸牌的敌人；可转给卖血队友）
+            const xqSelf = state.generals[targetIndex]
+            const discardedId = ctx.xiaoqiao_tianxiang_discardedCardId as string | undefined
+            const discardedCard = discardedId
+                ? state.discard.find((c) => c.id === discardedId)
+                : undefined
+            const picked = xqSelf
+                ? pickTianxiangTarget(state, targetIndex, {
+                    attackerIndex: ctx.attackerIndex as number | undefined,
+                    damageAmount: (ctx.damageAmount as number) || 1,
+                    jie: knowsSkill(xqSelf, 'xiaoqiao_jie_tianxiang'),
+                    discardedCard,
+                })
+                : null
+            if (picked) {
+                payload.targetIndex = picked.targetIndex
                 break
             }
             const target = otherAliveIndex(state, targetIndex, playerId)
@@ -604,9 +676,22 @@ export function respondSkillInteractions(
             break
         }
         case ResponseType.SKILL_TIANXIANG_OPTION: {
-            // 天香后续：目标是敌方走伤害选项，否则让其失去体力换回弃牌
-            const chosen = state.generals[ctx.chosenIndex as number]
-            payload.action = chosen && isEnemy(state, chosen, playerId) ? 'damage' : 'lose'
+            // 界天香后续：敌方选失去体力（不触发受伤技能、不摸牌），卖血队友选伤害（触发卖血并摸牌）
+            const xqSelf = state.generals[targetIndex]
+            const chosenIndex = ctx.chosenIndex as number
+            const chosen = state.generals[chosenIndex]
+            const discardedId = ctx.xiaoqiao_tianxiang_discardedCardId as string | undefined
+            const discardedCard = discardedId
+                ? state.discard.find((c) => c.id === discardedId)
+                : undefined
+            if (xqSelf && chosen) {
+                payload.action = pickTianxiangOption(state, targetIndex, chosenIndex, {
+                    attackerIndex: ctx.attackerIndex as number | undefined,
+                    discardedCard,
+                })
+            } else {
+                payload.action = chosen && isEnemy(state, chosen, playerId) ? 'lose' : 'damage'
+            }
             break
         }
         case ResponseType.SKILL_KUANGGU_CHOICE: {
@@ -640,7 +725,7 @@ export function respondSkillInteractions(
             if (ctx.trickType === 'xuanbei') {
                 const xbVictim = state.generals[(ctx.targetIndex as number | undefined) ?? -1]
                 if (xbVictim) {
-                    const slot = stealSlotOf(state, playerId, xbVictim)
+                    const slot = pickStealSlotForState(state, playerId, xbVictim)
                     if (slot) payload.action = slot
                     else if (xbVictim.hand.length > 0) payload.action = 'hand'
                     else if (xbVictim.judgeZone.length > 0) {
@@ -687,10 +772,30 @@ export function respondSkillInteractions(
                 // 装备位只取技能取消不了的那些：奇才②（界黄月英）会取消对手拆其防具，
                 // 选它会被引擎判为无效，整张锦囊白费（自对弈 300 局命中 12 次）。
                 // 牌位按价值挑最高的：八卦阵比 1 点攻击范围的武器更值得拆。
+                const victimIndex = ctx.targetIndex ?? -1
+                const focusIndex = analyzeStrategy(state, playerId).focusIndex
+                const picker = state.generals[targetIndex]
+                const pickerWansha = knowsSkill(picker, 'jiaxu_wansha')
+                    || knowsSkill(picker, 'jiaxu_sp_wansha')
+                const knownPeach = guessHand(state, playerId, victimIndex).known.some(isPeach)
+                // 贾诩有完杀：集火目标濒死时队友的桃进不来，优先拆他自己的手牌；
+                // 没有完杀时则优先拆掉持有明桃的队友，免得到了濒死被救回来。
+                const handPriority = victim.hand.length > 0
+                    && ((pickerWansha && victimIndex === focusIndex) || (!pickerWansha && knownPeach))
                 const slots = stealableEquipSlots(victim)
-                const slot = stealSlotOf(state, playerId, victim)
+                const slot = pickStealSlotForState(state, playerId, victim)
                 const hasOtherCards = victim.hand.length > 0 || slots.length > 0
-                if (!hasOtherCards && delayed.length > 0) {
+                const focusDefense = victimIndex === focusIndex
+                const armorSlot = focusDefense ? slots.find((s) => s === EquipSlot.ARMOR) : undefined
+                if (handPriority) {
+                    payload.action = 'hand'
+                } else if (armorSlot) {
+                    // 己方集火目标的防具优先拆掉；防具受奇才保护时 slots 已过滤。
+                    payload.action = armorSlot
+                } else if (focusDefense && victim.hand.length > 0) {
+                    // 集火目标的另一类防御牌是手牌；没有防具时不先拆武器/坐骑。
+                    payload.action = 'hand'
+                } else if (!hasOtherCards && delayed.length > 0) {
                     payload.action = 'judge'
                     payload.cardId = delayed[0].id
                 } else if (slot) {
@@ -710,7 +815,7 @@ export function respondSkillInteractions(
             const victim = state.generals[ctx.iceTargetIndex ?? -1]
             if (victim) {
                 // 先拆关键装备，再拆手牌；奇才②保护的防具不可选
-                const slot = stealSlotOf(state, playerId, victim)
+                const slot = pickStealSlotForState(state, playerId, victim)
                 if (slot) payload.action = slot
                 else if (victim.hand.length > 0) payload.action = 'hand'
             }
@@ -879,9 +984,14 @@ export function respondSkillInteractions(
             traceMeta.judgeType = judgeType ?? null
             traceMeta.delayed = delayedName ?? null
             traceMeta.critical = !judgeType && (!!delayedName || judging.hp <= 1)
-            // 判定牌已经对己方有利就不再改判，免得白赔一张牌（QSanguosha 的 needRetrial）
+            // 延时锦囊：wantSuit 表示判定者「天过/解除」（对判定者有利）。
+            // 判的是敌人时，我方希望的是反过来的结果：乐/兵粮生效、闪电命中敌人。
+            const enemyDelayedJudge = !judgeType && !!delayedName && judging.faction !== sideGeneral.faction
+            /** 这个判定结果对我方（sideGeneral 一方）是否已经有利 */
+            const favorableForUs = (suit: CardSuit, value?: number): boolean =>
+                enemyDelayedJudge ? !wantSuit(suit, value) : wantSuit(suit, value)
             const currentJudge = ctx.judgeCard as Card | undefined
-            if (currentJudge && wantSuit(currentJudge.suit, currentJudge.value)) {
+            if (currentJudge && favorableForUs(currentJudge.suit, currentJudge.value)) {
                 traceCandidates.push({ key: `${pending.type}:decline`, score: 85, note: '判定已有利' })
                 break
             }
@@ -891,9 +1001,18 @@ export function respondSkillInteractions(
             const isShenGuicai = knowsSkill(asker, 'simayi_shen_guicai') && (asker.renjieMarks ?? 0) > 0
             const isGuicai = knowsSkill(asker, 'simayi_guicai') || isJingGuicai || isShenGuicai
             const isGuidao = knowsSkill(asker, 'zhangjiao_guidao') || knowsSkill(asker, 'zhangjiao_jie_guidao')
-            // AI 策略：鬼才 / 缓释不为敌方改判；鬼道可改任意角色的判定。
+            // 缓释例外（用户口径）：敌人的延时锦囊天过，而诸葛瑾手牌和装备区没有任何牌能让它通过时，
+            // 发动缓释强迫敌人改判（换上的牌必然让乐/兵粮生效）是纯收益。
+            const huanshiForceEnemy = isHuanshi && !isGuicai && enemyDelayedJudge && !!currentJudge
+                && !!huanshiOwner && wantSuit(currentJudge.suit, currentJudge.value)
+                && (() => {
+                    const pickable = [...huanshiOwner.hand, ...Object.values(huanshiOwner.equip)
+                        .filter((c): c is Card => !!c)]
+                    return pickable.length > 0 && !pickable.some((c) => wantSuit(c.suit, c.value))
+                })()
+            // AI 策略：鬼才 / 缓释不为敌方改判（上述强迫改判的例外除外）；鬼道可改任意角色的判定。
             // 按“发问者”所在阵营判断，而不是 AI 自己的阵营——本地对战时两者可能不同。
-            if (!isGuidao && judging.faction !== sideGeneral.faction) {
+            if (!isGuidao && judging.faction !== sideGeneral.faction && !huanshiForceEnemy) {
                 traceCandidates.push({ key: `${pending.type}:decline`, score: 80, note: '不改敌方判定' })
                 break
             }
@@ -911,7 +1030,7 @@ export function respondSkillInteractions(
             if (isHuanshi && ctx.zhugejin_huanshi_stage === 'ask' && huanshiOwner) {
                 const pickable = [...huanshiOwner.hand, ...Object.values(huanshiOwner.equip)
                     .filter((c): c is Card => !!c)]
-                const usable = pickable.some((c) => wantSuit(c.suit, c.value) && cardCost(c) <= maxKeep)
+                const usable = pickable.some((c) => favorableForUs(c.suit, c.value) && cardCost(c) <= maxKeep)
                 if (usable) {
                     traceCandidates.push({ key: `${pending.type}:activate`, score: critical ? 90 : 66 })
                     traceCandidates.push({ key: `${pending.type}:decline`, score: critical ? 25 : 40 })
@@ -930,7 +1049,7 @@ export function respondSkillInteractions(
                         ? [...asker.hand, ...equipCards(asker)]
                         : [...asker.hand]
                 const substitute = pool
-                    .filter((c) => wantSuit(c.suit, c.value) && cardCost(c) <= maxKeep)
+                    .filter((c) => favorableForUs(c.suit, c.value) && cardCost(c) <= maxKeep)
                     .sort((a, b) => cardCost(a) - cardCost(b))[0]
                 if (substitute) {
                     traceCandidates.push({ key: `${pending.type}:card`, score: critical ? 90 : 66, note: substitute.name })

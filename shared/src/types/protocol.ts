@@ -24,6 +24,8 @@ export interface GeneralClientView {
     awakened: boolean
     /** 忠义（关羽）：武将牌上的“忠义”牌 */
     zhongyiCards?: Card[]
+    /** 集军（张梁）：武将牌上的“方” */
+    zhangliangFang?: Card[]
     skillsUsedThisTurn?: string[]
     usedLimitedSkills?: string[]
     /** 强易（斗地主）：已发动过的目标座位（按目标各限一次，UI 判断可否再发动） */
@@ -66,6 +68,10 @@ export interface GeneralClientView {
     flipped?: boolean
     /** 护甲点数（UI 展示用） */
     armorPoints?: number
+    /** 吉平：“指”标记数（UI 武将牌展示用） */
+    zhishiMarks?: number
+    /** 渐营（界沮授）：本阶段最后使用的牌的花色与点数（UI 技能按钮展示用） */
+    lastUsedCard?: { suit: string; value: number }
     /** 本回合造成的伤害值（领戍等时机技的 UI 判断用） */
     damageDealtThisTurn?: number
     /** 本回合受到的伤害值（领戍等时机技的 UI 判断用） */
@@ -295,7 +301,7 @@ export interface PendingResponse {
  * `nullify` 专指「防具把一张牌整个挡掉」（藤甲挡普通【杀】/【万箭齐发】、仁王盾挡黑色【杀】）——
  * 这类牌没有结算、也不产生伤害事件，界面只能在结算前挂一版「无效」演出。
  */
-export type FxEventKind = 'use' | 'skill' | 'damage' | 'death' | 'respond' | 'nullify'
+export type FxEventKind = 'use' | 'skill' | 'damage' | 'death' | 'respond' | 'nullify' | 'awaken'
 
 export interface FxEvent {
     /** 单调递增序号，界面按它消费 */
@@ -331,6 +337,8 @@ export interface LogEntry {
     decisionSeq?: number
     /** 结构化事件：界面动效、复盘标记与赛后统计都读这里，不再解析中文日志 */
     meta?: LogMeta
+    /** 私密日志：只对指定 playerId 的视图可见（如程昱【设伏】扣置的牌与记录的牌名） */
+    privateTo?: string
 }
 
 /** 日志的结构化事件（由日志写入边界统一生成） */

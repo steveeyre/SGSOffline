@@ -24,6 +24,7 @@ import { registerCardUsedHook } from './card-used-hooks'
 import { registerCardGainHook } from './card-gain-hooks'
 import { registerCardStateSyncHook } from './card-state-sync-hooks'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { pendingCtx } from '../pending-context'
 
 export const JIBEN_DANDU = 'jiping_dandu'
 export const JIBEN_ZHISHI = 'jiping_zhishi'
@@ -101,7 +102,7 @@ export function maybeJibenZhishiEnd(state: GameState, general: GeneralInstance):
     if (!general?.alive || !hasSkill(general, JIBEN_ZHISHI)) return
     // 开局技能规则：同一技能每回合至多发动五次；这里每人每回合只会结束一次，用回合序号防重
     if (state.pendingResponseQueue.some(p => {
-        const ctx = (p.context ?? {}) as Record<string, unknown>
+        const ctx = pendingCtx(p)
         return ctx.skillId === JIBEN_ZHISHI && ctx.jiping_zhishi_owner === indexOfGeneral(state, general)
     })) return
     askSkill(
@@ -121,8 +122,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIBEN_ZHISHI, ((
     data,
 ) => {
     state.pendingResponseQueue.shift()
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
-    const ownerIdx = Number(ctx.jiping_zhishi_owner ?? -1)
+    const ctx = pendingCtx(pending)
+    const ownerIdx = ctx.jiping_zhishi_owner ?? -1
     const owner = state.generals[ownerIdx] ?? general
     if (!owner?.alive || !hasSkill(owner, JIBEN_ZHISHI)) return
     const action = String((data as { action?: string }).action ?? 'confirm')

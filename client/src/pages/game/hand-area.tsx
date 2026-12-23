@@ -94,7 +94,7 @@ export function HandArea(props: HandAreaProps) {
                                 {cards.map((card) => {
                                     const chipRed = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
                                     const chipDisabled = !selectable
-                                        || (activeSkillId === 'chengong_mingce' && !isMingceCard(card))
+                                        || ((activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce') && !isMingceCard(card))
                                     return (
                                         <button key={card.id} type="button"
                                             className={`hand-chip ${chipRed ? 'red' : 'black'} ${selectedIds.includes(card.id) ? 'selected' : ''} ${dimmed(card) ? 'dimmed' : ''} ${revealedIds.has(card.id) ? 'revealed' : ''}`}

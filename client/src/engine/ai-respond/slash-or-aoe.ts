@@ -7,7 +7,7 @@ import { zhenyuReady } from './shared'
 import { isEnemy, isSlash, lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWorth } from './deps'
 import { teamView } from '../ai-forecast'
 import { keepValue } from '../ai-keep-context'
-import { canWeijing, holdsLastHandForAoe, pickSlash, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
+import { aoeSourceCard, canWeijing, holdsLastHandForAoe, intentionalDamageDecline, pickSlash, pickYiliePair, pickZhenshanPartner, takeAoeDamageByChoice } from '../ai-respond-helpers'
 import type { PendingContext } from '../pending-context'
 import { generalHasSkillMaybe as knowsSkill } from '../skill-state'
 import { ResponseType, SeatRole } from 'sgsoffline-shared'
@@ -38,6 +38,15 @@ export function respondSlashOrAoe(
     }
     const cardId = pickSlash(state, targetIndex)
     traceMeta.slashAvailable = !!cardId
+    // 卖血主动放弃响应：奸雄拿高价值牌 / 刚烈反伤（南蛮等有杀可响应时）
+    if (cardId && isAoe) {
+        const incSourceIndex = ctx.sourceGeneralIndex ?? ctx.attackerGeneralIndex ?? -1
+        if (intentionalDamageDecline(state, targetIndex, incSourceIndex, aoeSourceCard(state, ctx))) {
+            traceMeta.intentionalDamage = true
+            traceCandidates.push({ key: declineKey, score: 86, note: '卖血收益：主动吃伤害发动技能' })
+            return
+        }
+    }
     // 乘变（SP刘备）：没有【杀】时可以把一张手牌当【杀】打出（双方各有次数上限）
     if (!isAoe && ctx.liubei_sp_chengbian_active && !cardId) {
         const cbSide = targetIndex === ctx.initiatorGeneralIndex ? 0 : 1

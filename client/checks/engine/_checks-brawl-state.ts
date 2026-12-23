@@ -25,7 +25,7 @@ import { slashMaxTargets } from '../../src/engine/game-actions/card-play'
 import { recoverHp, currentRound, indexOfGeneral, kingdomOf, hasSkill } from '../../src/engine/game-actions/base'
 import { maybeGanfurenZhijieActionStart, maybeGanfurenZhijiePhaseEnd } from '../../src/engine/game-actions/ganfuren-skills'
 import { triggerDingfurenFudaoStart } from '../../src/engine/game-actions/brawl-state-skills'
-import { maybeBatch1220RoundStart, maybeBatch1220TurnStart, maybeBatch1220PrepPhase } from '../../src/engine/game-actions/laiyinger-skills'
+import { maybeFeihuoRoundStart, maybeJinmingXianlveTurnStart, maybeZhuhuanPrepPhase } from '../../src/engine/game-actions/laiyinger-skills'
 import { maybeJiangweiSpActionStart, maybeJiangweiSpEndPhase, maybeJiangweiSpTurnStart, triggerHuangchengyanZecaiRoundEnd, maybeHuangchengyanBaguaJudge } from '../../src/engine/game-actions/jiangwei-sp-skills'
 import { maybeFozongActionStart, maybeCansiPrep, maybeZhugeguoYuhuaEnd } from '../../src/engine/game-actions/zhugeguo-skills'
 import { maybeJijiangEndPhase, notifyLordJucaiOnSkip, SUNQUAN_RENNENG_SKILL } from '../../src/engine/game-actions/lord-skills'
@@ -1188,6 +1188,32 @@ function declineResponses(state: any): void {
         && taoqianYixiangBlocksCard(s, attacker, red, owner) === false,
         { black: taoqianYixiangBlocksCard(s, attacker, black, owner), red: taoqianYixiangBlocksCard(s, attacker, red, owner) })
 }
+// 义襄②（陶谦）：第二张黑牌整张被无效时仍算「已使用」——牌离手进弃牌堆、本阶段用牌数 +1。
+// 以前只给 cardsUsedThisTurn +1 就 return，手牌没离手、cardsUsedPhaseCount 停在 1，
+// 「第二张黑牌」判据永远成立 → 同一张黑牌被无限重打（种子 2797 卡死）。
+{
+    const s = build(['taoqian', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 5206)
+    const owner = s.generals[3]
+    const attacker = s.generals[0]
+    s.turnSerial = 5206
+    s.turnPhase = TurnPhase.ACTION
+    s.activeGeneralIndex = 0
+    s.pendingResponseQueue = []
+    owner.hp = 4
+    owner.maxHp = 4
+    owner.hand = [card('yx2-victim', BasicCardName.DODGE, CardSuit.HEART, 2)] as any
+    attacker.cardsUsedPhaseCount = 1
+    attacker.hand = [card('yx2-black', TrickCardName.DISMANTLE, CardSuit.SPADE, 7, CardCategory.TRICK)] as any
+    const res = handleUseCard(s, attacker.playerId, { cardId: 'yx2-black', targetIndices: [3] })
+    check('义襄②：整张黑牌被无效后仍算已使用（离手、阶段用牌数 +1，不会卡在第二张）',
+        res === undefined
+        && attacker.cardsUsedPhaseCount === 2
+        && !attacker.hand.some(c => c.id === 'yx2-black')
+        && s.discard.some(c => c.id === 'yx2-black')
+        && owner.hp === 4,
+        { res, phaseCount: attacker.cardsUsedPhaseCount, hand: attacker.hand.map(c => c.id),
+          discard: s.discard.map(c => c.id), hp: owner.hp })
+}
 // 揖让（陶谦）：交出全部非基本牌并可能提升上限回血
 {
     const s = build(['taoqian', 'sunquan', 'huatuo'], ['zhangfei', 'machao', 'lvmeng_jie'], 5205)
@@ -1757,7 +1783,7 @@ function declineResponses(state: any): void {
         getGeneralById('diaochan_shen')?.maxHp === 3
         && getGeneralById('diaochan_shen')?.skills.map(x => x.id).join(',') === 'diaochan_shen_feihuo,diaochan_shen_shenmei,diaochan_shen_mimeng'
         && !!getGeneralById('diaochan_shen')?.skills.some(x => x.id === 'diaochan_shen_feihuo'))
-    maybeBatch1220RoundStart(s3)
+    maybeFeihuoRoundStart(s3)
     const othersGotMimeng = s3.generals.filter((g: any) => g.alive && g !== s3.generals[3]).every((g: any) => (g.acquiredSkills ?? []).includes('diaochan_shen_mimeng'))
     check('绯祸：每轮开始令其他角色获得迷朦', othersGotMimeng && !(s3.generals[3].acquiredSkills ?? []).includes('diaochan_shen_mimeng'), s3.generals[3].acquiredSkills)
     check('神魅：定义存在', !!getGeneralById('diaochan_shen')?.skills.find(x => x.id === 'diaochan_shen_shenmei'))
@@ -1765,7 +1791,7 @@ function declineResponses(state: any): void {
 
     // 迷朦：目标候选取神貂蝉视角的合法目标（距离/范围按神貂蝉计算）
     const sM = setupB('diaochan_shen', 5407)
-    maybeBatch1220RoundStart(sM)
+    maybeFeihuoRoundStart(sM)
     sM.activeGeneralIndex = 4
     const mimAttacker = sM.generals[4]
     mimAttacker.mimengCount = 1
@@ -1784,7 +1810,7 @@ function declineResponses(state: any): void {
     const s4 = setupB('hejin', 5404)
     const hj = s4.generals[3]
     hj.hand = [card('hj-a', BasicCardName.ATTACK, CardSuit.HEART, 1), card('hj-b', BasicCardName.DODGE, CardSuit.DIAMOND, 2)] as never
-    maybeBatch1220PrepPhase(s4, hj)
+    maybeZhuhuanPrepPhase(s4, hj)
     check('诛宦：准备阶段弃置所有杀并询问目标',
         !!getGeneralById('hejin')?.skills.some(x => x.id === 'hejin_zhuhuan')
         && hj.hand.length === 1 && !!findPending(s4, 'hejin_zhuhuan_target'),
@@ -1801,7 +1827,7 @@ function declineResponses(state: any): void {
     // 矜名：回合开始询问 1-4 选项
     const s5 = setupB('yuanshu_mou', 5405)
     const ysm = s5.generals[3]
-    maybeBatch1220TurnStart(s5, ysm)
+    maybeJinmingXianlveTurnStart(s5, ysm)
     const jm = findPending(s5, 'yuanshu_mou_jinming_choice')
     check('矜名：回合开始询问选项', !!getGeneralById('yuanshu_mou')?.skills.some(x => x.id === 'yuanshu_mou_jinming')
         && jm?.context?.skillId === 'yuanshu_mou_jinming_choice'
@@ -1855,6 +1881,28 @@ const sj = setupB('jiangwei_sp', 5504)
 maybeJiangweiSpActionStart(sj, sj.generals[3])
 check('幽复：出牌阶段开始询问是否发动', !!findPending(sj, 'jiangwei_sp_youfu_ask'), sj.pendingResponseQueue.map((p: any) => p.context?.skillId))
 sj.pendingResponseQueue = []
+// 幽复·挑衅：无【杀】无牌的目标跳过（不下发必然报错的选项）；有牌无【杀】时只给 discard
+const sj2 = setupB('jiangwei_sp', 5510)
+for (const g of sj2.generals) {
+    g.hand = [] as never
+    g.equip = {} as any
+    g.judgeZone = [] as never
+}
+sj2.generals[1].hand = [card('yf-dodge', BasicCardName.DODGE, CardSuit.HEART, 2)] as never
+maybeJiangweiSpActionStart(sj2, sj2.generals[3])
+handleRespond(sj2, sj2.generals[3].playerId, { action: 'confirm' } as any)
+handleRespond(sj2, sj2.generals[3].playerId, { targetIndex: 1 } as any)
+handleRespond(sj2, sj2.generals[3].playerId, { targetIndex: 2 } as any)
+const yfAsk = sj2.pendingResponseQueue.find((p: any) => p.context?.skillId === 'jiangwei_sp_youfu_tiaoxin') as any
+check('幽复·挑衅：无【杀】无牌的目标被跳过，另一个只给合法选项 discard',
+    !!yfAsk && yfAsk.context?.jiangwei_sp_youfu_target === 1
+    && (yfAsk.context?.options ?? []).length === 1
+    && (yfAsk.context?.options ?? [])[0]?.action === 'discard',
+    JSON.stringify(sj2.pendingResponseQueue.map((p: any) => ({ t: p.targetGeneralIndex, s: p.context?.skillId, yt: p.context?.jiangwei_sp_youfu_target, o: p.context?.options }))))
+handleRespond(sj2, sj2.generals[1].playerId, { action: 'discard' } as any)
+check('幽复·挑衅：弃牌结算后队列清空', sj2.pendingResponseQueue.length === 0 && sj2.generals[1].hand.length === 0,
+    JSON.stringify({ q: sj2.pendingResponseQueue.map((p: any) => p.context?.skillId), hand: sj2.generals[1].hand.length }))
+sj2.pendingResponseQueue = []
 
 const sy = setupB('yanfuren_sp', 5505)
 sy.generals[3].hand = [card('cn-a', BasicCardName.ATTACK, CardSuit.SPADE, 7)] as never

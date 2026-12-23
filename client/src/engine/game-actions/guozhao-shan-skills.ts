@@ -18,30 +18,25 @@ import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { ensureDeck } from '../deck'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { PIANCHONG } from '../pianchong'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { resumeShuomengPhase } from '../turn-manager'
 import {
-    applyFieldMove, cardKeepValue, currentPhaseKey, hasSkill, indexOfGeneral, movableFieldCards, recoverHp,
+    applyFieldMove, cardKeepValue, currentPhaseKey, hasSkill, indexOfGeneral, movableFieldCards, recoverHp, equipCountOf
 } from './base'
 import { askChooseTarget, askSkill, drawForGeneral } from './damage'
 import { othersAlive } from './generals-shared'
 
 export const ZUNWEI = 'guozhao_shan_zunwei'
 
-/** 装备区里的牌数 */
-function equipCount(general: GeneralInstance): number {
-    return Object.values(general.equip).filter((c) => !!c).length
-}
-
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, PIANCHONG, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, PIANCHONG)
     state.pendingResponseQueue.shift()
-    const resume = String(ctx.pianchong_resume ?? general.pianchongResume ?? '')
+    const resume = String(ctx.guozhao_shan_pianchong_resume ?? general.pianchongResume ?? '')
     const resumeExtra = {
-        skipAction: !!ctx.pianchong_skipAction,
-        skipDraw: !!ctx.pianchong_skipDraw,
+        skipAction: !!ctx.guozhao_shan_pianchong_skipAction,
+        skipDraw: !!ctx.guozhao_shan_pianchong_skipDraw,
     }
     const action = String(data.action ?? '')
     if (action !== 'yes' || !general.alive) {
@@ -91,7 +86,7 @@ function zunweiOptions(state: GameState, general: GeneralInstance, target: Gener
             label: `摸至与【${getGeneralName(target)}】手牌数相同（最多摸五张）`,
         })
     }
-    if (!removed.includes(2) && equipCount(target) > equipCount(general)
+    if (!removed.includes(2) && equipCountOf(target) > equipCountOf(general)
         && movableFieldCards(target, general).length > 0) {
         out.push({
             action: 'opt2',
@@ -123,8 +118,8 @@ registerSkillHandler(ZUNWEI, ((state: GameState, general: GeneralInstance) => {
 }) as any)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZUNWEI}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = (ctx.candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, ZUNWEI)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的其他角色' }
     state.pendingResponseQueue.shift()
@@ -134,13 +129,13 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZUNWEI}_target`, ((st
     if (options.length === 0) return
     askSkill(state, general, `${ZUNWEI}_opt`, '尊位',
         `对【${getGeneralName(target)}】选择一项执行，然后移除该项`,
-        { options, zunwei_target: idx }, true)
+        { options, guozhao_shan_zunwei_target: idx }, true)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZUNWEI}_opt`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZUNWEI)
     state.pendingResponseQueue.shift()
-    const targetIdx = Number(ctx.zunwei_target ?? -1)
+    const targetIdx = ctx.guozhao_shan_zunwei_target ?? -1
     const target = state.generals[targetIdx]
     if (!general.alive || !target?.alive) return
     const action = String(data.action ?? '')
@@ -160,14 +155,14 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZUNWEI}_opt`, ((st
         }
     } else if (pick === 2) {
         let moved = 0
-        for (let guard = 0; guard < 8 && equipCount(general) < equipCount(target); guard++) {
+        for (let guard = 0; guard < 8 && equipCountOf(general) < equipCountOf(target); guard++) {
             const pool = movableFieldCards(target, general)
                 .sort((a, b) => cardKeepValue(a) - cardKeepValue(b))
             if (pool.length === 0) break
             if (!applyFieldMove(state, general, targetIdx, indexOfGeneral(state, general), pool[0].id, '尊位')) break
             moved += 1
         }
-        addLog(state, `【${name}】【尊位】将【${getGeneralName(target)}】的${moved}张装备牌移至自己的装备区（${equipCount(general)}/${equipCount(target)}）`)
+        addLog(state, `【${name}】【尊位】将【${getGeneralName(target)}】的${moved}张装备牌移至自己的装备区（${equipCountOf(general)}/${equipCountOf(target)}）`)
     } else {
         const delta = Math.max(0, target.hp - general.hp)
         if (delta > 0) {

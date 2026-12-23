@@ -14,7 +14,7 @@ import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { drawCards } from '../deck'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillOption, registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { detachCardFromHandOrEquip, discardCardsOf, equipCardsOf, hasSkill, indexOfGeneral } from './base'
 import { loseHp } from './damage'
@@ -68,7 +68,7 @@ export function maybeZhangliaoMouTuxi(
 const confirmTuxi: ResponseHandler = (state, general, pending, data) => {
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, TUXI)
     const ids = (ctx.zhangliao_mou_tuxi_gainIds ?? []).filter(id => general.hand.some(c => c.id === id))
     if (ids.length === 0) return
     state.pendingResponseQueue.push({
@@ -88,7 +88,7 @@ const confirmTuxi: ResponseHandler = (state, general, pending, data) => {
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUXI, confirmTuxi)
 
 const pickTuxi: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, TUXI)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const allowed = new Set(ctx.zhangliao_mou_tuxi_gainIds ?? [])
@@ -137,7 +137,7 @@ const pickTuxi: ResponseHandler = (state, general, pending, data) => {
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${TUXI}_pick`, pickTuxi)
 
 const chooseTuxiTargets: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, TUXI)
     state.pendingResponseQueue.shift()
     const allowed = new Set(ctx.candidateIndices ?? [])
     const maxPicks = Math.max(0, ctx.zhangliao_mou_tuxi_discardCount ?? 0)
@@ -171,7 +171,7 @@ const chooseTuxiTargets: ResponseHandler = (state, general, pending, data) => {
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${TUXI}_target`, chooseTuxiTargets)
 
 const recastTuxi: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, TUXI)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const allowed = new Set(ctx.zhangliao_mou_tuxi_gainIds ?? [])
@@ -271,7 +271,7 @@ function pushDengfengPick(
 }
 
 const resolveDengfengTarget: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, DENGFENG)
     state.pendingResponseQueue.shift()
     const mode = String(ctx.zhangliao_mou_dengfeng_mode ?? '')
     const targetIdx = data.targetIndex ?? (data.targetIndices ?? [])[0]
@@ -309,7 +309,7 @@ const resolveDengfengTarget: ResponseHandler = (state, general, pending, data) =
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${DENGFENG}_target`, resolveDengfengTarget)
 
 const pickDengfengEquip: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, DENGFENG)
     state.pendingResponseQueue.shift()
     const targetIdx = ctx.zhangliao_mou_dengfeng_targetIndex
     const target = targetIdx === undefined ? undefined : state.generals[targetIdx]

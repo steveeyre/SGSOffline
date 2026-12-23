@@ -21,6 +21,7 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { hasSkill, indexOfGeneral } from './base'
 import { drawForGeneral } from './damage'
 import { registerCardUseInterceptHook } from './card-use-intercept'
@@ -85,12 +86,12 @@ registerCardUseInterceptHook((state, user, card, cardIdx, targets, extra) => {
             skillId: LIXING, skillName: '厉行',
             description: `【${getGeneralName(user)}】使用的牌指定了判定区有同色牌的角色（${voidTargets.map(t => getGeneralName(t)).join('、')}），是否取消之？`,
             options: [{ action: 'confirm', label: '取消之' }, { action: 'decline', label: '不发动' }],
-            lixingCardId: card.id,
-            lixingCardIdx: cardIdx,
-            lixingUserIndex: indexOfGeneral(state, user),
-            lixingTargetIndices: targets.map(t => indexOfGeneral(state, t)),
-            lixingVoidIndices: voidIndices,
-            lixingResumeExtra: extra ? { ...extra } : {},
+            yujin_sp_lixing_cardId: card.id,
+            yujin_sp_lixing_cardIdx: cardIdx,
+            yujin_sp_lixing_userIndex: indexOfGeneral(state, user),
+            yujin_sp_lixing_targetIndices: targets.map(t => indexOfGeneral(state, t)),
+            yujin_sp_lixing_voidIndices: voidIndices,
+            yujin_sp_lixing_resumeExtra: extra ? { ...extra } : {},
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【厉行】取消此牌对${voidTargets.map(t => `【${getGeneralName(t)}】`).join('')}的效果`)
@@ -133,15 +134,15 @@ function resumeLixingUse(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LIXING, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, LIXING)
     state.pendingResponseQueue.shift()
-    const cardId = String(ctx.lixingCardId ?? '')
-    const userIdx = Number(ctx.lixingUserIndex ?? -1)
+    const cardId = ctx.yujin_sp_lixing_cardId ?? ''
+    const userIdx = ctx.yujin_sp_lixing_userIndex ?? -1
     const user = state.generals[userIdx]
-    const cardIdx = Number(ctx.lixingCardIdx ?? -1)
-    const all = (ctx.lixingTargetIndices as number[]) ?? []
-    const voided = (ctx.lixingVoidIndices as number[]) ?? []
-    const extra = (ctx.lixingResumeExtra as Record<string, unknown>) ?? {}
+    const cardIdx = ctx.yujin_sp_lixing_cardIdx ?? -1
+    const all = ctx.yujin_sp_lixing_targetIndices ?? []
+    const voided = ctx.yujin_sp_lixing_voidIndices ?? []
+    const extra = ctx.yujin_sp_lixing_resumeExtra ?? {}
     if (!cardId || !user) return
     if (String(data.action ?? '') === 'decline') {
         resumeLixingUse(state, user.playerId, cardId, cardIdx, all, extra)
@@ -164,7 +165,7 @@ export function maybeTansheng(state: GameState, skipper: GeneralInstance): void 
                 skillId: TANSHENG, skillName: '贪生',
                 description: `【${getGeneralName(skipper)}】跳过了摸牌阶段：你与其各摸一张牌`,
                 options: [{ action: 'confirm', label: '发动' }, { action: 'decline', label: '不发动' }],
-                tanshengSkipperIndex: indexOfGeneral(state, skipper),
+                yujin_sp_tansheng_skipperIndex: indexOfGeneral(state, skipper),
             },
         })
         addLog(state, `【${getGeneralName(owner)}】可发动【贪生】`)
@@ -172,10 +173,10 @@ export function maybeTansheng(state: GameState, skipper: GeneralInstance): void 
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TANSHENG, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, TANSHENG)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
-    const skipper = state.generals[Number(ctx.tanshengSkipperIndex ?? -1)]
+    const skipper = state.generals[ctx.yujin_sp_tansheng_skipperIndex ?? -1]
     const mine = drawForGeneral(state, general, 1)
     general.hand.push(...mine)
     let otherCount = 0
@@ -186,8 +187,3 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TANSHENG, ((state, ge
     }
     addLog(state, `【${getGeneralName(general)}】【贪生】自己摸${mine.length}张牌${skipper?.alive ? `，【${getGeneralName(skipper)}】摸${otherCount}张牌` : ''}`)
 }) as ResponseHandler)
-
-/** 这些牌属于「判定区同色」的判据，导出给检查用 */
-export function lixingAppliesTo(target: GeneralInstance, card: Card): boolean {
-    return judgeZoneHasSameColor(target, card)
-}

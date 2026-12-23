@@ -60,10 +60,6 @@ export function registerSlashDodgedHook(hook: SlashDodgedHook): () => void {
     }
 }
 
-export function clearSlashDodgedHooks(): void {
-    slashDodgedHooks.length = 0
-}
-
 export function applySlashDodgedHooks(
     state: GameState,
     attacker: GeneralInstance | null,
@@ -79,10 +75,6 @@ export function registerNegateResolvedHook(hook: NegateResolvedHook): () => void
         const i = negateResolvedHooks.indexOf(hook)
         if (i >= 0) negateResolvedHooks.splice(i, 1)
     }
-}
-
-export function clearNegateResolvedHooks(): void {
-    negateResolvedHooks.length = 0
 }
 
 export function applyNegateResolvedHooks(state: GameState, user: GeneralInstance): void {
@@ -112,10 +104,6 @@ export function registerIronChainHook(hook: IronChainHook): () => void {
     }
 }
 
-export function clearIronChainHooks(): void {
-    ironChainHooks.length = 0
-}
-
 export function applyIronChainHooks(
     state: GameState,
     user: GeneralInstance,
@@ -130,10 +118,6 @@ export function registerDrawPhaseHook(hook: DrawPhaseHook): () => void {
         const i = drawPhaseHooks.indexOf(hook)
         if (i >= 0) drawPhaseHooks.splice(i, 1)
     }
-}
-
-export function clearDrawPhaseHooks(): void {
-    drawPhaseHooks.length = 0
 }
 
 export function applyDrawPhaseHooks(
@@ -152,10 +136,6 @@ export function registerSlashPreHook(hook: SlashPreHook): () => void {
         const i = slashPreHooks.indexOf(hook)
         if (i >= 0) slashPreHooks.splice(i, 1)
     }
-}
-
-export function clearSlashPreHooks(): void {
-    slashPreHooks.length = 0
 }
 
 export function applySlashPreHooks(

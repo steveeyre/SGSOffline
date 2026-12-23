@@ -105,6 +105,16 @@ console.log('[位置职责校准]')
     check('界甘宁冷主高于冷边锋', cold('ganning_jie', 'commander') > cold('ganning_jie', 'flankB'))
     check('界徐晃冷主高于冷边锋', cold('xuhuang_jie', 'commander') > cold('xuhuang_jie', 'flankB'))
     check('文聘冷主高于暖主', cold('wenpin', 'commander') > warm('wenpin', 'commander'))
+    check('文聘默认主帅位（暖方主帅高于暖方边锋）',
+        warm('wenpin', 'commander') > warm('wenpin', 'flankB'))
+    check('文聘默认主帅位（冷方主帅高于冷方边锋）',
+        cold('wenpin', 'commander') > cold('wenpin', 'flankB'))
+    const flankFragile = positionScore(d('wenpin'), 'flankB',
+        ctx(Faction.WARM, 0, ['wenpin', 'zhenji']))
+    const flankSturdy = positionScore(d('wenpin'), 'flankB',
+        ctx(Faction.WARM, 0, ['wenpin', 'xiahoudun']))
+    check('文聘保护脆弱主帅时边锋分上升', flankFragile.total > flankSturdy.total,
+        `${flankFragile.total.toFixed(2)} / ${flankSturdy.total.toFixed(2)} reasons=${flankFragile.reasons.join('|')}`)
     check('秦宓冷主高于冷边锋', cold('qinmi', 'commander') > cold('qinmi', 'flankB'))
     check('曹昂冷主高于冷边锋', cold('caoang', 'commander') > cold('caoang', 'flankB'))
     check('界郭嘉暖主高于暖边锋', warm('guojia_jie', 'commander') > warm('guojia_jie', 'flankB'))

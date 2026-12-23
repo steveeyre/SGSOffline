@@ -201,10 +201,6 @@ export function loadPatchBank(next: PatchBank | null): string[] {
     return errors
 }
 
-export function variantEnabled(): boolean {
-    return !!bank && (!!bank.warm || !!bank.cool)
-}
-
 function patchFor(faction: string): PatchSet | null {
     if (!bank) return null
     return faction === Faction.WARM ? bank.warm ?? null : bank.cool ?? null

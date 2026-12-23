@@ -518,14 +518,6 @@ export function guessHand(state: GameState, playerId: string, generalIndex: numb
     }
 }
 
-/** 供离线探针复用同一校准公式，避免检查脚本和实现漂移 */
-export function calibrateBeliefProbability(p: number): number {
-    if (!(p > 0 && p < 1)) return p
-    const clamped = Math.max(1e-6, Math.min(1 - 1e-6, p))
-    const z = 0.6074 * Math.log(clamped / (1 - clamped)) + 0.0506
-    return 1 / (1 + Math.exp(-z))
-}
-
 /** 一名角色手里“闪得开”的概率：明牌有闪即 1，否则按未知牌密度（含转化牌）估 */
 export function handDodgeChance(state: GameState, playerId: string, generalIndex: number): number {
     return guessHand(state, playerId, generalIndex).atLeastOne('dodge')

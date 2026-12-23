@@ -155,7 +155,7 @@ export function PlayDockBlock({ ctx: page }: { ctx: DockCtx }) {
                 ? '（依次点选两名其他角色）'
             : dock.activeSkillId === 'huanggai_jie_kurou'
                 ? '（选1张手牌或装备牌弃置）'
-            : dock.activeSkillId === 'chengong_mingce'
+            : dock.activeSkillId === 'chengong_mingce' || dock.activeSkillId === 'chengong_jie_mingce'
                 ? '（选1张装备牌/杀 → 选受牌者 → 可选1名其攻击范围内的杀目标，按此顺序点选，共2个目标）'
                 : dock.activeSkillId === 'tianchou_shandao'
                     ? '（点选任意名有牌的角色，可多选；确认后各取一张牌置顶）'

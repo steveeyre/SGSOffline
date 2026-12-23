@@ -3,19 +3,19 @@
  * 技能文本以 generals.ts 为准。
  */
 import {
-    Card, CardSuit, EquipSlot, GameState, GeneralInstance, ResponseType,
+    Card, CardSuit, GameState, GeneralInstance, ResponseType,
     TrickCardName, TurnPhase,
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerDamageAftershock } from './damage-aftershock'
 import {
-    currentPhaseKey, drawForGeneral, handleDeath, loseHp,
+    currentPhaseKey, handleDeath, loseHp, drawToHand
 } from './damage'
-import { discardCardsOf, hasSkill, indexOfGeneral, isUniqueHandMax } from './base'
+import { discardCardsOf, hasSkill, indexOfGeneral, isUniqueHandMax, equipCountOf } from './base'
 import { engineDeps, useHandCard, resolveUseHandCardTarget } from './generals-shared'
 import { registerSkillUseCase } from './use-case-registry'
 
@@ -23,17 +23,6 @@ const PANGHONG_PINGZHI = 'panghong_pingzhi'
 const PANGHONG_GANGJIAN = 'panghong_gangjian'
 const XIAHOUJIE_LIEDAN = 'xiahoujie_liedan'
 const XIAHOUJIE_ZHUANGDAN = 'xiahoujie_zhuangdan'
-
-function drawTo(state: GameState, general: GeneralInstance, n: number): Card[] {
-    if (!general.alive || n <= 0) return []
-    const drawn = drawForGeneral(state, general, n)
-    general.hand.push(...drawn)
-    return drawn
-}
-
-function equipCount(general: GeneralInstance): number {
-    return Object.values(EquipSlot).filter((slot) => !!general.equip[slot]).length
-}
 
 /** 评骘是否满足“本回合可再次发动”（上一次结算已产生对应结果） */
 export function canPanghongPingzhiAgain(state: GameState, general: GeneralInstance): boolean {
@@ -119,8 +108,8 @@ function beginPingzhiWatch(
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${PANGHONG_PINGZHI}_pick`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const targetIdx = Number(ctx.panghong_pingzhi_target ?? -1)
+    const ctx = skillPendingCtx(pending, PANGHONG_PINGZHI)
+    const targetIdx = ctx.panghong_pingzhi_target ?? -1
     const target = state.generals[targetIdx]
     const chosenId = (data.cardIds ?? [])[0] ?? (data.cardId as string | undefined)
     if (!target?.alive || !chosenId) return { error: '请选择一张牌' }
@@ -204,7 +193,7 @@ export function maybePanghongGangjianTurnEnd(state: GameState): void {
         if (owner.panghongShownTurn !== state.turnSerial) continue
         const x = Math.min(5, owner.panghongShownCount ?? 0)
         if (x <= 0) continue
-        const drawn = drawTo(state, owner, x)
+        const drawn = drawToHand(state, owner, x)
         addLog(state, `【${getGeneralName(owner)}】【刚简】本回合未受到过伤害，摸${drawn.length}张牌`)
     }
 }
@@ -226,8 +215,8 @@ export function maybeXiahoujieLiedanOtherPrep(state: GameState, current: General
         let x = 0
         if (owner.hand.length > current.hand.length) x += 1
         if (owner.hp > current.hp) x += 1
-        if (equipCount(owner) > equipCount(current)) x += 1
-        const drawn = drawTo(state, owner, x)
+        if (equipCountOf(owner) > equipCountOf(current)) x += 1
+        const drawn = drawToHand(state, owner, x)
         addLog(state, `【${getGeneralName(owner)}】【裂胆】在【${getGeneralName(current)}】的准备阶段摸${drawn.length}张牌（X=${x}）`)
         if (x === 3) {
             if (owner.maxHp < 8) {

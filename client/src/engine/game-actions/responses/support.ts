@@ -1,11 +1,11 @@
 /** 辅助类武将的响应条目与结算：按「武将流派」归口，见 general-archetypes.ts */
 import type { ResponseHandler } from '../../skill-registry'
-import { expDingzhouTake, expDrawTo, expHasAnyCard } from './shared'
+import { transferDingzhou, drawCardsForGeneral, hasAnyCardInAreas } from './shared'
 import { cardFullName } from '../../card-utils'
 import { addLog } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
-import { currentRound, detachCardFromHandOrEquip, expAliveIdx, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp, registerHealHook } from '../base'
+import { currentRound, detachCardFromHandOrEquip, aliveGeneralIndices, findCardInHandOrEquip, hasSkill, indexOfGeneral, recoverHp, registerHealHook, markWineUsed } from '../base'
 import { removeCardFromHandOrEquip } from '../damage'
 import { IntentRespond, Card, GameState, GeneralInstance, PendingResponse, ResponseType } from 'sgsoffline-shared'
 import { cardNameLength } from '../../card-name-length'
@@ -26,7 +26,7 @@ import { performSkillJudge } from '../judge'
 import { pushFieldMoveCardPick, pushFieldMoveDest } from '../respond-tail'
 import { recastAllHand } from '../respond'
 import { resolveMingdian } from '../skill-resolve'
-import { askPickCard, expEquipCount } from '../responses/shared'
+import { askPickCard, equipCountOf } from '../responses/shared'
 import { BasicCardName } from 'sgsoffline-shared'
 /** 去惑确认（族杨修/族杨众/族杨赐/族杨彪 共用） */
 const handleQuhuoConfirm: ResponseHandler = (state, general, pending, data) => {
@@ -60,7 +60,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         }
         target.hand.push(...given)
         addLog(state, `【${getGeneralName(general)}】【定州】交给【${getGeneralName(target)}】${given.length}张牌`)
-        expDingzhouTake(state, general, target)
+        transferDingzhou(state, general, target)
         return
     },
 
@@ -75,7 +75,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const target = state.generals[ctx.panjun_guanwei_targetIndex as number]
         if (!target?.alive) return
         general.guanweiTurn = state.turnSerial
-        const n = expDrawTo(state, target, 2)
+        const n = drawCardsForGeneral(state, target, 2)
         target.extraActionPhase = true
         addLog(state, `【${getGeneralName(general)}】发动【观微】，弃置${cardFullName(res)}，令【${getGeneralName(target)}】摸${n}张牌并获得一个额外的出牌阶段`)
         return
@@ -118,7 +118,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             context: {
                 skillId: 'lusu_jing_tamo', skillName: '榻谟',
                 description: '选择第一名要换位的角色（统率三军模式中，换位不影响行动顺序）',
-                candidateIndices: expAliveIdx(state), lusu_jing_tamo_stage: 1,
+                candidateIndices: aliveGeneralIndices(state), lusu_jing_tamo_stage: 1,
             },
         })
         return
@@ -133,7 +133,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         const limit = general.hand.length + 1
-        const cands = expAliveIdx(state, g => g !== general && g.hand.length <= limit)
+        const cands = aliveGeneralIndices(state, g => g !== general && g.hand.length <= limit)
         if (cands.length === 0) {
             continueEndPhase(state)
             return
@@ -211,7 +211,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
                 context: {
                     skillId: 'lusu_jing_tamo', skillName: '榻谟',
                     description: `选择与【${getGeneralName(chosen)}】换位的角色`,
-                    candidateIndices: expAliveIdx(state, g => g !== chosen),
+                    candidateIndices: aliveGeneralIndices(state, g => g !== chosen),
                     lusu_jing_tamo_stage: 2, lusu_jing_tamo_partnerIndex: state.generals.indexOf(chosen),
                 },
             })
@@ -295,7 +295,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         if (!chosen) return
         const isXianfuTarget = state.generals.some(g => g.alive && hasSkill(g, 'xizhicai_xianfu')
             && g.xianfuIndex === targetIdx)
-        const n = expDrawTo(state, chosen, isXianfuTarget ? 2 : 1)
+        const n = drawCardsForGeneral(state, chosen, isXianfuTarget ? 2 : 1)
         addLog(state, `【${getGeneralName(general)}】【筹策】令【${getGeneralName(chosen)}】摸${n}张牌`)
         return
     },
@@ -383,7 +383,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const total = general.hand.length + expEquipCount(general)
+        const total = general.hand.length + equipCountOf(general)
         const cnt = Math.min(2, total)
         if (cnt <= 0) return
         askPickCard(state, general, ctx.skillId as string, '天命',
@@ -397,7 +397,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const total = general.hand.length + expEquipCount(general)
+        const total = general.hand.length + equipCountOf(general)
         const cnt = Math.min(2, total)
         if (cnt <= 0) return
         askPickCard(state, general, ctx.skillId as string, '天命',
@@ -841,8 +841,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
             state.pendingResponseQueue.shift()
             general.hand.splice(general.hand.indexOf(card), 1)
             state.discard.push(card)
-            general.wineDrunk = true
-            markBasicUsed(general, BasicCardName.WINE)
+            markWineUsed(state, general)
             addLog(state, `【${getGeneralName(general)}】【抚循】将${cardFullName(card)}当【酒】使用`)
             return
         }
@@ -906,14 +905,14 @@ export function handleLiuxieTianmingPick(
         const res = removeCardFromHandOrEquip(state, general, id)
         if (!('error' in res)) discarded++
     }
-    const n = expDrawTo(state, general, 2)
+    const n = drawCardsForGeneral(state, general, 2)
     addLog(state, `【${getGeneralName(general)}】【天命】弃置${discarded}张牌，摸${n}张牌`)
     if (ctx.skillId === 'liuxie_tianming') {
         const maxHp = Math.max(...state.generals.filter(g => g.alive && g !== general).map(g => g.hp))
         const candidates = state.generals
             .map((g, i) => ({ g, i }))
             .filter(({ g }) => g.alive && g !== general && g.hp === maxHp)
-        if (candidates.length === 1 && expHasAnyCard(candidates[0].g)) {
+        if (candidates.length === 1 && hasAnyCardInAreas(candidates[0].g)) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
                 targetGeneralIndex: candidates[0].i,

@@ -84,8 +84,3 @@ export function maybeShensuExtraTurnStart(state: GameState, general: GeneralInst
     general.shensuNoRange = true
     addLog(state, `【${getGeneralName(general)}】【神速】额外回合开始：本回合使用牌无距离限制`)
 }
-
-/** 候选层用：这名角色此刻是否处于神速的无限距离回合 */
-export function shensuNoRangeNow(general: GeneralInstance): boolean {
-    return !!general.shensuNoRange
-}

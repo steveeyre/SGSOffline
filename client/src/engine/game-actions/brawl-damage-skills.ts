@@ -7,7 +7,7 @@ import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralName, getGeneralById } from '../generals'
 import { cardFullName, isSlashName, isSlashCard } from '../card-utils'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerDamagePreventHook } from './damage-prevent-hooks'
 import { registerDamagePreHook, type DamagePreCtx } from './damage-pre-hooks'
@@ -15,7 +15,7 @@ import { registerDamageModifyHook } from './damage-modify-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathRecordedHook, registerDyingDeathInterceptHook } from './dying-hooks'
 import { engineDeps } from './generals-shared'
-import { askChooseTarget, askSkill, dealDamage, drawForGeneral, virtualCardRegistry, currentPhaseKey, findCardAnywhere } from './damage'
+import { askChooseTarget, askSkill, dealDamage, drawForGeneral, virtualCardRegistry, currentPhaseKey, findCardAnywhere, drawCardsToHand } from './damage'
 import { askPickCard } from './skill-primitives'
 import { clearEquipSlot, currentRound, discardCardsOf, hasSkill, indexOfGeneral, isWithinDistanceOne, recoverHp, detachCardFromHandOrEquip, luansuoCardAsIronChain } from './base'
 import { randomInt, shuffleInPlace } from '../rng'
@@ -65,13 +65,6 @@ function isBlackCard(card: Card): boolean {
 
 function isRedCard(card: Card): boolean {
     return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-}
-
-function drawCardsTo(state: GameState, general: GeneralInstance, n: number): number {
-    if (n <= 0 || !general.alive) return 0
-    const drawn = drawForGeneral(state, general, n)
-    general.hand.push(...drawn)
-    return drawn.length
 }
 
 function moveHandCard(state: GameState, from: GeneralInstance, to: GeneralInstance, cardId: string): Card | undefined {
@@ -447,7 +440,7 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
         const res = engineDeps().useVirtualSlash(state, actor, targetIdx, { label: '【摹画】', noRange: true, noLimit: true })
         if (res && 'error' in res) { addLog(state, `【摹画】${res.error}`); return }
         if (aliveTargets.includes(targetIdx)) {
-            const n = drawCardsTo(state, owner, 1)
+            const n = drawCardsToHand(state, owner, 1)
             addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
         }
         return
@@ -455,7 +448,7 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
     if (rec.category === String(CardCategory.BASIC)) {
         if (rec.name === String(BasicCardName.PEACH)) {
             if (actor.hp < actor.maxHp) recoverHp(state, actor, 1)
-            const n = drawCardsTo(state, owner, 1)
+            const n = drawCardsToHand(state, owner, 1)
             addLog(state, `【${getGeneralName(owner)}】【摹画】视为【${getGeneralName(actor)}】使用【桃】，摸${n}张牌`)
         }
         return
@@ -466,14 +459,14 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
         || name === TrickCardName.ARROWS) {
         engineDeps().executeVirtualTrick(state, actor, name, rec.suit as CardSuit, rec.value, [], false)
         if (aliveTargets.length > 0) {
-            const n = drawCardsTo(state, owner, aliveTargets.length)
+            const n = drawCardsToHand(state, owner, aliveTargets.length)
             addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
         }
         return
     }
     if (aliveTargets.length === 0) return
     engineDeps().executeVirtualTrick(state, actor, name, rec.suit as CardSuit, rec.value, [aliveTargets[0]], false)
-    const n = drawCardsTo(state, owner, 1)
+    const n = drawCardsToHand(state, owner, 1)
     addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
 }
 
@@ -536,13 +529,13 @@ registerDamagePreventHook('keshou', 60, (ctx) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CHENDENG_WANGZU, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENDENG_WANGZU)
     state.pendingResponseQueue.shift()
     const action = String((data as { action?: string }).action ?? '')
     if (action !== 'confirm' || general.hand.length === 0) {
-        const attacker = state.generals[Number(ctx.chendeng_sp_wangzu_attacker ?? -1)]
-        const target = state.generals[Number(ctx.chendeng_sp_wangzu_target ?? -1)]
-        const amount = Number(ctx.chendeng_sp_wangzu_amount ?? 0)
+        const attacker = state.generals[ctx.chendeng_sp_wangzu_attacker ?? -1]
+        const target = state.generals[ctx.chendeng_sp_wangzu_target ?? -1]
+        const amount = ctx.chendeng_sp_wangzu_amount ?? 0
         if (attacker && target?.alive && amount > 0) {
             dealDamage(state, attacker, target, amount, ctx.chendeng_sp_wangzu_cardId, ctx.chendeng_sp_wangzu_opts)
         }
@@ -564,14 +557,14 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CHENDENG_WANGZU, ((st
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_WANGZU_PICK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENDENG_WANGZU)
     state.pendingResponseQueue.shift()
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [String(data.cardId)] : [])
     const id = ids[0]
     const card = id ? general.hand.find(c => c.id === id) : undefined
-    const attacker = state.generals[Number(ctx.chendeng_sp_wangzu_attacker ?? -1)]
-    const target = state.generals[Number(ctx.chendeng_sp_wangzu_target ?? -1)]
-    const baseAmount = Number(ctx.chendeng_sp_wangzu_amount ?? 0)
+    const attacker = state.generals[ctx.chendeng_sp_wangzu_attacker ?? -1]
+    const target = state.generals[ctx.chendeng_sp_wangzu_target ?? -1]
+    const baseAmount = ctx.chendeng_sp_wangzu_amount ?? 0
     let amount = baseAmount
     if (card) {
         const pos = general.hand.findIndex(c => c.id === card.id)
@@ -971,10 +964,10 @@ registerDamagePreventHook('keshou', 70, (ctx) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CANGCI_QINGYUE, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CANGCI_QINGYUE)
     state.pendingResponseQueue.shift()
     const target = state.generals[pending.targetGeneralIndex ?? state.generals.indexOf(general)] ?? general
-    const amount = Number(ctx.cangci_qingyue_amount ?? 1)
+    const amount = ctx.cangci_qingyue_amount ?? 1
     const action = String((data as { action?: string }).action ?? '')
     if (action === 'confirm' && target?.alive && hasSkill(target, CANGCI_QINGYUE)) {
         target.cangciQingyueTurn = state.turnSerial ?? 0
@@ -999,10 +992,10 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CANGCI_QINGYUE, ((sta
         }
         return
     }
-    const attacker = state.generals[(ctx.cangci_qingyue_attacker as number) ?? -1] ?? null
-    const opts = (ctx.cangci_qingyue_resumeOpts as Record<string, unknown> | undefined) ?? {}
+    const attacker = state.generals[ctx.cangci_qingyue_attacker ?? -1] ?? null
+    const opts = ctx.cangci_qingyue_resumeOpts ?? {}
     dealDamage(state, attacker, target, amount,
-        ctx.cangci_qingyue_cardId as string | undefined, { ...opts, skipQingyue: true } as any)
+        ctx.cangci_qingyue_cardId, { ...opts, skipQingyue: true } as any)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, CANGCI_QINGYUE_DISCARD, ((state, general, pending, data) => {
@@ -1063,23 +1056,23 @@ registerDamagePreHook('jinjian', 20, (ctx: DamagePreCtx) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CHENGPU_BIQIAN, ((state, _general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENGPU_BIQIAN)
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(ctx.chengpu_shi_biqian_owner as number) ?? -1]
-    const target = state.generals[(ctx.chengpu_shi_biqian_target as number) ?? -1]
-    const attacker = state.generals[(ctx.chengpu_shi_biqian_attacker as number) ?? -1]
+    const owner = state.generals[ctx.chengpu_shi_biqian_owner ?? -1]
+    const target = state.generals[ctx.chengpu_shi_biqian_target ?? -1]
+    const attacker = state.generals[ctx.chengpu_shi_biqian_attacker ?? -1]
     if (!target?.alive) return
     const action = String(data.action ?? 'decline')
-    const baseOpts = { ...((ctx.chengpu_shi_biqian_opts as Record<string, unknown> | undefined) ?? {}) }
+    const baseOpts = { ...(ctx.chengpu_shi_biqian_opts ?? {}) }
     const applied = new Set<string>((baseOpts.staticApplied as string[] | undefined) ?? [])
     applied.add('chengpu_biqian')
     const continueDamage = (value: number): void => {
         const finalOpts = { ...baseOpts, staticApplied: [...applied] }
         dealDamage(state, attacker?.alive ? attacker : null, target, value,
-            ctx.chengpu_shi_biqian_card_id as string | undefined, finalOpts as any)
+            ctx.chengpu_shi_biqian_card_id, finalOpts as any)
     }
     if (action === 'decline') {
-        continueDamage(Math.max(0, Number(ctx.chengpu_shi_biqian_amount ?? 1)))
+        continueDamage(Math.max(0, ctx.chengpu_shi_biqian_amount ?? 1))
         return
     }
     let chosen: GeneralInstance | undefined

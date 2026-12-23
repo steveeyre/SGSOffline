@@ -2,7 +2,7 @@
  * 界董卓 · 横征（酒色的转化在 card-play-tail 的 useCaseDongzhuoJiuse）。
  *
  * 横征：摸牌阶段，没有手牌或体力值为 1 时，可放弃摸牌，改为获得每名其他角色**区域内**的一张牌。
- * 「区域」按规则是手牌区 + 装备区 + 判定区，三处都算候选（取装备走 expTakeAreaCard，
+ * 「区域」按规则是手牌区 + 装备区 + 判定区，三处都算候选（取装备走 takeCardFromArea，
  * 会照常触发【枭姬】；判定区直接拿走）。取哪一张由**董卓自己**选，不交给目标。
  *
  * 逐人询问走 SKILL_AREA_PICK：一次问一名角色，选完自动接下一名，全部处理完才收尾摸牌阶段。
@@ -22,10 +22,10 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { randomInt } from '../rng'
 import { cardFullName } from '../card-utils'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
-import { expTakeAreaCard } from './skill-primitives'
+import { takeCardFromArea } from './skill-primitives'
 
 const HENGZHENG = 'dongzhuo_hengzheng'
 const HENGZHENG_PICK = `${HENGZHENG}_pick`
@@ -134,9 +134,9 @@ const confirmHengzheng: ResponseHandler = (state, general, pending, data) => {
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HENGZHENG, confirmHengzheng)
 
 const pickHengzheng: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, HENGZHENG)
     const targetIdx = ctx.dongzhuo_hengzheng_targetIndex
-    const remaining = [...((ctx.dongzhuo_hengzheng_remaining as number[] | undefined) ?? [])]
+    const remaining = [...(ctx.dongzhuo_hengzheng_remaining ?? [])]
     const skipAction = ctx.dongzhuo_hengzheng_skipAction === true
     state.pendingResponseQueue.shift()
     const target = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
@@ -160,7 +160,7 @@ function takeAreaCard(state: GameState, owner: GeneralInstance, cardId: string):
     const inHand = owner.hand.findIndex(c => c.id === cardId)
     if (inHand >= 0) return owner.hand.splice(inHand, 1)[0]
     for (const slot of Object.values(EquipSlot)) {
-        if (owner.equip[slot]?.id === cardId) return expTakeAreaCard(state, owner, cardId, false)
+        if (owner.equip[slot]?.id === cardId) return takeCardFromArea(state, owner, cardId, false)
     }
     const inJudge = owner.judgeZone.findIndex(c => c.id === cardId)
     if (inJudge >= 0) return owner.judgeZone.splice(inJudge, 1)[0]

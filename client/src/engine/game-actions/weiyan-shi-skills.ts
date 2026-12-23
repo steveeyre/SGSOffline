@@ -28,6 +28,7 @@ import { indexOfGeneral } from './base'
 import { loseHp, registerDamageHook } from './damage'
 import { registerDeathKillerRewardHook, registerDyingStartHook } from './dying-hooks'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 
 export const ZHUANGSHI = 'weiyan_shi_zhuangshi'
 export const YINZHAN = 'weiyan_shi_yinzhan'
@@ -100,10 +101,10 @@ export function maybeWeiyanZhuangshi(state: GameState, general: GeneralInstance)
 export function handleZhuangshiAsk(
     state: GameState,
     general: GeneralInstance,
-    pending: { context?: unknown },
+    pending: { context?: Record<string, unknown> },
     data: { action?: string },
 ): { error: string } | void {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, ZHUANGSHI)
     const action = String(data.action ?? '')
     const step = String(ctx.skillId ?? '')
     if (step === ASK_DISCARD) {
@@ -219,8 +220,8 @@ export function pushYinzhanDiscard(
             allowEquip: true,
             mandatory: true,
             candidateCardIds: ids,
-            yinzhanTargetIndex: indexOfGeneral(state, target),
-            yinzhanChenshi: chenshi,
+            weiyan_shi_yinzhan_targetIndex: indexOfGeneral(state, target),
+            weiyan_shi_yinzhan_chenshi: chenshi,
         },
     })
 }
@@ -228,11 +229,11 @@ export function pushYinzhanDiscard(
 export function handleYinzhanDiscard(
     state: GameState,
     general: GeneralInstance,
-    pending: { context?: unknown },
+    pending: { context?: Record<string, unknown> },
     data: { cardIds?: string[]; cardId?: string },
 ): { error: string } | void {
-    const ctx = pending.context as Record<string, any>
-    const target = state.generals[Number(ctx.yinzhanTargetIndex ?? -1)]
+    const ctx = skillPendingCtx(pending, YINZHAN)
+    const target = state.generals[ctx.weiyan_shi_yinzhan_targetIndex ?? -1]
     const id = (data.cardIds ?? (data.cardId ? [data.cardId] : []))[0]
     if (!target || !id) return { error: '需要选择一张牌' }
     state.pendingResponseQueue.shift()
@@ -250,7 +251,7 @@ export function handleYinzhanDiscard(
     if (!card) return { error: '找不到该牌' }
     addLog(state, `【${getGeneralName(general)}】【饮战】弃置【${getGeneralName(target)}】的一张牌`)
     // 「乘势」：只有「体力不大于其」与「牌数不大于其」两条同时成立才触发，回复 1 点体力并获得此牌
-    if (!ctx.yinzhanChenshi) return
+    if (!ctx.weiyan_shi_yinzhan_chenshi) return
     if (general.hp < general.maxHp) {
         general.hp += 1
         addLog(state, `【${getGeneralName(general)}】【乘势】回复1点体力`)

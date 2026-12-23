@@ -42,6 +42,7 @@ import {
     resumeMatchLog, type DecisionCandidate, type DecisionSnapshot, type MatchLogRecord,
 } from './match-log'
 import { rebuildTeachTable, refreshTeachTable } from './teach-store'
+import { buildBugBundle, captureBugStep, downloadBugBundle, type BugAnchor } from './bug-report'
 import { aiLandlordDraft } from '../modes/FightTheLandlord/landlord-draft'
 import {
     createLandlordMatch, landlordConfirmPick, landlordPickGeneral, landlordPointPick,
@@ -77,10 +78,6 @@ let activeFourSide: Faction | null = null
 let hotseatMode = false
 /** 爬塔战斗：规则钩子与胜负条件都在模式层，这里只负责逐步驱动并把结果交回去 */
 let rogueSession: { session: BattleSession; onEnd: (result: BattleResult) => void } | null = null
-
-export function isHotseatMatch(): boolean {
-    return hotseatMode
-}
 
 /**
  * 当前操作的本地玩家 id。
@@ -801,6 +798,8 @@ function runHuman(
     const state = activeGame
     if (!state) return
     const logFrom = state.log.length
+    // 报 bug 快照要记「谁操作的」：必须在动作结算前按结算前的局面算
+    const actorForBug = actorId(state, meta?.payload as { generalIndex?: number } | undefined)
     let result: { error: string } | void
     try {
         result = action(state)
@@ -816,6 +815,7 @@ function runHuman(
             side: hotseatMode ? 'hotseat' : 'human',
             error: result && 'error' in result ? result.error : undefined,
         })
+        captureBugStep(state, actorForBug)
     }
     if (result && 'error' in result) {
         useGameStore.getState().setError(result.error)
@@ -1145,6 +1145,7 @@ function applyWorkerStep(state: GameState, res: EngineStepResponse): boolean {
     for (const input of res.decisions) recordDecision(state, input)
     if (res.matchLogFrom !== null) {
         recordMatchAction(state, 'ai_step', undefined, res.matchLogFrom, { side: 'ai' })
+        captureBugStep(state, AI_PLAYER_ID)
     }
     noteEngineStep(res.ms)
     return res.advanced
@@ -1171,7 +1172,10 @@ function stepOnce(state: GameState): boolean {
         afterAiAct: (next, token, logFrom) => {
             if (token) recordAiDecision(next, token as DecisionSnapshot, logFrom)
         },
-        onAiAction: (next, logFrom) => recordMatchAction(next, 'ai_step', undefined, logFrom, { side: 'ai' }),
+        onAiAction: (next, logFrom) => {
+            recordMatchAction(next, 'ai_step', undefined, logFrom, { side: 'ai' })
+            captureBugStep(next, AI_PLAYER_ID)
+        },
     })
 }
 
@@ -1185,7 +1189,7 @@ export const RESUME_KEY = 'sgsoffline.resumeMatch.v1'
  * 存档契约版本：`pending.context` / state 字段改名、增删都要 bump，旧存档按版本校验直接丢弃。
  * 导出给检查用——检查里写死版本号会在下一次 bump 时静默变成「过期契约」测试。
  */
-export const RESUME_VERSION = 24
+export const RESUME_VERSION = 55
 
 export interface ResumeSave {
     version: number
@@ -1354,6 +1358,18 @@ export function resumeLocalMatch(): boolean {
         nickname: nicknameForResume(save),
     })
     return true
+}
+
+/**
+ * 报 bug：把界面上点中的那条日志所属的操作步（未指定则最近一步）导出成现场包 JSON，
+ * 交给 `npm run bug -- <文件>` 离线复现。返回下载的文件名；没有进行中的对局 / 对局记录时返回 null。
+ */
+export function exportLocalBugBundle(anchor?: BugAnchor | null): string | null {
+    const state = activeGame
+    if (!state) return null
+    const bundle = buildBugBundle(state, exportCurrentMatchLog(), anchor ?? null)
+    if (!bundle) return null
+    return downloadBugBundle(bundle)
 }
 
 function nicknameForResume(save: ResumeSave): string {

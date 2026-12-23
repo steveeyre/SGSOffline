@@ -784,12 +784,28 @@ export const GENERALS: GeneralDefinition[] = [
         skills: [
             {
                 id: 'daqiao_jie_guose', name: '国色',
-                description: '出牌阶段限一次，你可以选择一项：1.将一张♦牌当【乐不思蜀】使用；2.弃置一张♦牌，并弃置场上的一张【乐不思蜀】。选择结束后，你摸一张牌。',
+                description: '出牌阶段每项限一次，你可以：1.将一张♦牌当【乐不思蜀】使用，然后摸一张牌；2.弃置一张♦牌，并弃置场上的一张【乐不思蜀】，然后摸一张牌。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
             },
             {
                 id: 'daqiao_jie_liuli', name: '流离',
                 description: '当你成为其他角色使用【杀】的目标时，你可以弃置一张牌，将此【杀】转移给你攻击范围内的另一名其他角色。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
+            },
+        ],
+    },
+
+    {
+        id: 'sunluban_jie', name: '界孙鲁班', maxHp: 3, gender: 'female', kingdom: 'wu',
+        skills: [
+            {
+                id: 'sunluban_jie_zengling', name: '谮毁',
+                description: '出牌阶段，当你使用【杀】或黑色普通锦囊牌指定唯一目标时，你可令另一名角色选择一项：1.交给你一张牌，然后代替你成为此牌的使用者；2.也成为此牌的目标（然后此技能本回合失效）。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+            },
+            {
+                id: 'sunluban_jie_jiaojin', name: '骄矜',
+                description: '当你成为男性角色使用【杀】或普通锦囊牌的目标后，你可以弃置一张装备牌，然后此牌对你无效并获得此牌。',
                 type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USED_AS_TARGET,
             },
         ],
@@ -2749,7 +2765,7 @@ export const GENERALS: GeneralDefinition[] = [
 
     // ── 辅助 · 团队保护（1 个）──
     {
-        id: 'caochong_shu', name: '数曹冲', maxHp: 2, gender: 'male', kingdom: 'wei',
+        id: 'caochong_shu', name: '数曹冲', maxHp: 3, gender: 'male', kingdom: 'wei',
         skills: [
             {
                 id: 'caochong_shu_chengxiang', name: '称象',
@@ -3666,7 +3682,7 @@ export const GENERALS: GeneralDefinition[] = [
     },
 
     {
-        id: 'xuwen', name: '徐妏', maxHp: 3, gender: 'female', kingdom: 'wu',
+        id: 'xuwen', name: '徐妏', maxHp: 3, gender: 'female', kingdom: 'wei',
         skills: [
             {
                 id: 'xuwen_fuhui', name: '赋绘',
@@ -3958,6 +3974,22 @@ export const GENERALS: GeneralDefinition[] = [
                 id: 'shu_zhangliang_jijun', name: '集军',
                 description: '出牌阶段限一次，你可弃置至少两张牌并摸等量的牌。若弃置牌的点数能通过加、减、乘、除和括号（每张牌恰好使用一次）算出下列数值：2，你摸一张牌；10，对一名角色造成一点伤害；24，你摸两张牌；36，你对角色造成两点伤害。',
                 type: SkillType.ACTIVE, trigger: SkillTrigger.ACTIVE,
+            },
+        ],
+    },
+
+    {
+        id: 'zhangliang', name: '张梁', maxHp: 4, gender: 'male', kingdom: 'qun',
+        skills: [
+            {
+                id: 'zhangliang_jijun', name: '集军',
+                description: '当你使用牌指定自己为目标后，你可以进行一次判定，然后你获得判定牌或将判定牌置于你的武将牌上，称为“方”。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_USE_CARD,
+            },
+            {
+                id: 'zhangliang_fangtong', name: '方统',
+                description: '结束阶段，你可以将一张手牌置入“方”中，然后你可以移去任意张“方”，对一名其他角色造成1点雷电伤害（若移去的“方”的点数之和等于36，改为造成3点雷电伤害）。',
+                type: SkillType.PASSIVE, trigger: SkillTrigger.ON_TURN_END,
             },
         ],
     },
@@ -4407,7 +4439,7 @@ export const GENERALS: GeneralDefinition[] = [
         grantedSkills: [
             {
                 id: 'liyan_fuhan', name: '☆辅汉',
-                description: '限定技，出牌阶段开始时，你可以从五张蜀势力武将牌中选择两张，各获得其一个技能，并将体力回复至体力上限。',
+                description: '限定技，准备阶段，你可以从五张蜀势力武将牌中选择两张，各获得其一个技能，并将体力回复至体力上限。',
                 type: SkillType.LIMITED, trigger: SkillTrigger.ON_TURN_START,
             },
             {
@@ -9637,7 +9669,7 @@ export const BRAWL_POOL_IDS: string[] = [
     'jianggan_mou', 'zhugezhan', 'qinlang_sp', 'lvmeng_sp', 'zhangni', 'wangjun', 'liubiao',
     'caoren', 'liujinliupei', 'zhongyu', 'xunshuang_zu', 'xuwen', 'zuoci_jie', 'menghuo',
     'zhangzhi', 'xunshu_zu', 'yuanshao_sp', 'luoxian_sp', 'liubian', 'sunyi', 'caoxian',
-    'xiahoujie', 'zhugeguo', 'jiping', 'shu_zhangliang', 'wangrong', 'wangling',
+    'xiahoujie', 'zhugeguo', 'jiping', 'shu_zhangliang', 'zhangliang', 'wangrong', 'wangling',
     // 牌差 · 少弃牌（6）
     'zhangzhaozhanghong_jie', 'lvmeng_jie', 'lvmeng_mou', 'dengzhi', 'xingganning', 'xunshi_zu',
     // 牌差 · 利用废牌（14）
@@ -9696,7 +9728,7 @@ export const BRAWL_POOL_IDS: string[] = [
     'wangjun_shan',
     // 控制 · 限制出牌（11）
     'luxun_mou', 'manchong_jie', 'fuhuanghou_jie', 'sunluyu', 'qiaozhou', 'caopi_jie', 'shenpei',
-    'tianfeng', 'daqiao_mou', 'caozhen', 'yujin_sp',
+    'tianfeng', 'daqiao_jie', 'sunluban_jie', 'caozhen', 'yujin_sp',
     // 控制 · 限制摸牌（2）
     'xuhuang_jie', 'hanhaoshihuan',
     // 控制 · 减少手牌（33）

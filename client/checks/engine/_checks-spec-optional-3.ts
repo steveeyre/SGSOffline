@@ -4,7 +4,7 @@
  * 限定技只有一次机会，放弃时最容易出的错是「先记账再问」或漏判 decline 把技能直接吃掉：
  *   - 武烈（界孙坚）：结束阶段点「不发动」→ 不失去体力、不发“烈”、不记限定技；
  *   - 命定（张裕）：濒死点「不发动」→ 体力仍 ≤ 0、不开伤害免疫、不消耗限定技、相谶仍在；
- *   - ☆辅汉（李严）：出牌阶段开始点「不发动」→ 体力不回复、不获得技能、不记限定技；
+ *   - ☆辅汉（李严）：准备阶段点「不发动」→ 体力不回复、不获得技能、不记限定技；
  *   - 劝封（杨徽瑜）：其他角色死亡点「不发动」→ 弘仪仍在、不获得技能、上限与体力不变、不记限定技。
  *
  * 座位：`build(humanIds, aiIds)` 的 AI 在前、人类在后（人类首位 → generals[aiIds.length]）。
@@ -12,7 +12,8 @@
 import { buildMatch as build, check, findPending, finishChecks, queue } from '../harness'
 import { handleRespond, loseHp } from '../../src/engine/game-actions'
 import { runEndPhaseSkills } from '../../src/engine/turn-end-phase'
-import { beginActionPhase } from '../../src/engine/turn-action-phase'
+import { runTurnStart } from '../../src/engine/turn-start-phase'
+import { Faction, TurnPhase } from 'sgsoffline-shared'
 import { handleDeath } from '../../src/engine/game-actions/dying'
 import { hasSkill } from '../../src/engine/game-actions/base'
 import { HUMAN_PLAYER_ID } from '../../src/engine/local-match'
@@ -62,19 +63,22 @@ console.log('[可选：限定技点不发动后的副作用检查]')
     }
 }
 
-// ── ☆辅汉：出牌阶段开始放弃不回复体力、不获得技能、不记限定技 ──
+// ── ☆辅汉：准备阶段放弃不回复体力、不获得技能、不记限定技（文本：「限定技，准备阶段……」）──
 {
     const st = build(['liyan', 'huatuo', 'sunquan'], ['caocao', 'guojia', 'zhenji'], 2422)
     st.pendingResponseQueue = []
     st.turnSerial = 1
+    st.activeGeneralIndex = 3
+    st.activePlayerFaction = Faction.WARM
+    st.turnPhase = TurnPhase.TURN_START
     const ly = st.generals[3]
     ly.acquiredSkills = [...(ly.acquiredSkills ?? []), 'liyan_fuhan']
     ly.hp = 2
     const handBefore = ly.hand.length
     const acquiredBefore = (ly.acquiredSkills ?? []).join(',')
-    beginActionPhase(st, ly)
+    runTurnStart(st)
     const ask = findPending(st, 'liyan_fuhan')
-    check('辅汉：出牌阶段开始挂出询问（前置条件成立）', !!ask, queue(st))
+    check('辅汉：准备阶段挂出询问（前置条件成立）', !!ask, queue(st))
     if (ask) {
         st.pendingResponseQueue = [ask]
         handleRespond(st, HUMAN_PLAYER_ID, { action: 'decline' } as any)

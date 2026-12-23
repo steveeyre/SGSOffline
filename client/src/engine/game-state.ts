@@ -408,6 +408,7 @@ export function toClientView(
             hasActed: g.hasActed,
             awakened: g.awakened,
             zhongyiCards: g.zhongyiCards,
+            zhangliangFang: g.zhangliangFang,
             skillsUsedThisTurn: g.skillsUsedThisTurn,
             usedLimitedSkills: g.usedLimitedSkills,
             qiangyiUsedSeats: g.qiangyiUsedSeats,
@@ -426,6 +427,8 @@ export function toClientView(
             jueMarks: g.jueMarks,
             flipped: g.flipped,
             armorPoints: g.armorPoints ?? 0,
+            zhishiMarks: g.zhishiMarks,
+            lastUsedCard: g.lastUsedCard,
             damageDealtThisTurn: g.damageDealtThisTurn ?? 0,
             damageTakenThisTurn: g.damageTakenThisTurn ?? 0,
             lieMarks: g.lieMarks,
@@ -545,7 +548,7 @@ export function toClientView(
         // 单机/热座的对局日志就是本机内存里的完整记录，不截断；
         // 界面只负责按需渲染最近若干条，早先的日志仍可展开查看
         matchId: state.matchId,
-        log: [...state.log],
+        log: state.log.filter(e => !e.privateTo || e.privateTo === myPlayerId),
         fx: state.fx,
     }
 }
@@ -554,7 +557,7 @@ export function toClientView(
  * 添加日志条目
  * structured 用于已经知道事件语义的生产者；缺省时由写入边界从文案补全。
  */
-export function addLog(state: GameState, text: string, structured?: LogMeta): void {
+export function addLog(state: GameState, text: string, structured?: LogMeta, privateTo?: string): void {
     const seq = (state.logSeq ?? 0) + 1
     state.logSeq = seq
     // 生产者给的字段优先，推断只用来补齐（flags / 技能名等）。
@@ -564,7 +567,10 @@ export function addLog(state: GameState, text: string, structured?: LogMeta): vo
     // 回合号由写入边界统一补：战略层判断「本回合队友打过谁」需要它，
     // 否则暖二连/冷四连的第二个出手者拿不到接力信息。
     const meta = (inferred || structured) ? { ...inferred, round, ...structured } : undefined
-    state.log.push({ timestamp: Date.now(), text, seq, matchId: state.matchId, meta })
+    state.log.push({
+        timestamp: Date.now(), text, seq, matchId: state.matchId, meta,
+        ...(privateTo ? { privateTo } : {}),
+    })
     if (meta) recordSkillMeta(state, meta)
 }
 

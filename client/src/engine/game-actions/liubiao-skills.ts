@@ -26,7 +26,7 @@ import {
 import { cardFullName } from '../card-utils'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { registerCardUsedHook } from './card-used-hooks'
 import { registerDamagePreventHook } from './damage-prevent-hooks'
@@ -92,7 +92,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZISHOU, ((
     pending: PendingResponse,
     data: IntentRespond,
 ) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZISHOU)
     const suit = ctx.liubiao_zishou_suit
     const value = ctx.liubiao_zishou_value
     state.pendingResponseQueue.shift()
@@ -217,8 +217,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, RECAST, ((
     pending: PendingResponse,
     data: IntentRespond,
 ) => {
-    const ctx = pendingCtx(pending)
-    const phase = (ctx.liubiao_zongshi_phase as 'judge' | 'discard' | undefined) ?? 'discard'
+    const ctx = skillPendingCtx(pending, ZONGSHI)
+    const phase = ctx.liubiao_zongshi_phase ?? 'discard'
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'decline' && ids.length > 0 && !recastOne(state, general, ids[0])) {

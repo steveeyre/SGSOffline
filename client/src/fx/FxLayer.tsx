@@ -64,11 +64,15 @@ export type FxHandle = {
         streak?: number
         /** 全局首杀：字换成「首杀」 */
         firstBlood?: boolean
+        /** 击杀者原画：红纹斜切 + 快速滑入淡出，和觉醒的金光淡入区分开 */
+        art?: string
     }) => Promise<void>
     /** 群体锦囊的全桌特效：万箭齐发 / 南蛮入侵 / 桃园结义 / 五谷丰登，其余牌回落为空操作 */
     aoeCast: (cardLabel: string) => void
     /** 技能发动的书法横额：伤害朱砂、回复绿、控制紫、摸牌金 */
     skillCalligraphy: (label: string, category: 'damage' | 'heal' | 'draw' | 'control' | 'skill') => void
+    /** 觉醒技发动：全屏金光 + 扩散光环 + 「觉醒」与技能名大字；art 为武将原画（淡入淡出） */
+    awakenCast: (opts: { at?: Pt; label?: string; art?: string }) => void
     /** 被动触发的技能只在武将面板旁挂一枚小纸签，不抢主画面 */
     skillTag: (at: Pt, label: string) => void
     /** 判定翻牌：牌面由日志还原，翻出来的是这一局真实判定的那张牌 */
@@ -388,9 +392,10 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             })
     }, [])
 
-    const killStrike = useCallback(({ from, at, label, tone = 'kill', streak, firstBlood }: {
+    const killStrike = useCallback(({ from, at, label, tone = 'kill', streak, firstBlood, art }: {
         from?: Pt | null; at: Pt; label?: string; tone?: 'kill' | 'wushuang'
         streak?: number; firstBlood?: boolean
+        art?: string
     }) => {
         const host = nodesRef.current
         if (!host || !fxEnabled()) return Promise.resolve()
@@ -399,6 +404,25 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         // 击杀特写优先级最高：忙碌时也要排进去，并且不会因等待过久被丢弃
         return runFx('high', async () => {
             if (!fxEnabled()) return
+            // 击杀者原画：从右侧带斜角快速切入，红边落定后向左滑出淡走；
+            // 与觉醒的居中缓淡入 + 金光不是同一套节奏（这里的入场更短、更硬）
+            if (art) {
+                const portrait = document.createElement('div')
+                portrait.className = 'fx-kill-art'
+                const img = document.createElement('img')
+                img.src = art
+                img.alt = ''
+                img.draggable = false
+                img.addEventListener('error', () => portrait.remove(), { once: true })
+                portrait.appendChild(img)
+                host.appendChild(portrait)
+                void play(portrait, [
+                    { opacity: 0, transform: 'translate(-50%, -50%) translateX(64px) scale(1.18) skewX(-6deg)' },
+                    { opacity: 1, transform: 'translate(-50%, -50%) translateX(0) scale(1.02) skewX(-2deg)', offset: 0.16 },
+                    { opacity: 1, transform: 'translate(-50%, -50%) translateX(-6px) scale(1) skewX(0deg)', offset: 0.58 },
+                    { opacity: 0, transform: 'translate(-50%, -50%) translateX(-56px) scale(1.06) skewX(3deg)' },
+                ], { ms: 1150, ease: EASE.out, fill: 'forwards' }).then(() => portrait.remove())
+            }
             engineRef.current?.slash({ from: from ?? null, at, tone })
             // 墨点飞溅：朱砂火花之外再甩几团深墨，落点才「砸」得住
             engineRef.current?.ink(at, wushuang ? 11 : 7)
@@ -563,6 +587,79 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         })
     }, [])
 
+    /** 觉醒技发动：全屏金光扫过 + 落点扩散光环 + 「觉醒 · 技能名」书法大字；
+        有原画时在画面中央先淡入、停留、再淡出（金光最盛时原画最清楚） */
+    const awakenCast = useCallback(({ at, label, art }: { at?: Pt; label?: string; art?: string }) => {
+        const host = nodesRef.current
+        if (!host || !fxEnabled()) return
+        void runFx('normal', async () => {
+            if (!fxEnabled()) return
+            const center = at ?? { x: host.clientWidth / 2, y: host.clientHeight / 2 }
+            if (art) {
+                const portrait = document.createElement('div')
+                portrait.className = 'fx-awaken-art'
+                const img = document.createElement('img')
+                img.src = art
+                img.alt = ''
+                img.draggable = false
+                img.addEventListener('error', () => portrait.remove(), { once: true })
+                portrait.appendChild(img)
+                host.appendChild(portrait)
+                void play(portrait, [
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(1.07)' },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.3 },
+                    { opacity: 1, transform: 'translate(-50%, -51%) scale(1.012)', offset: 0.7 },
+                    { opacity: 0, transform: 'translate(-50%, -54%) scale(1.04)' },
+                ], { ms: 1650, ease: EASE.out, fill: 'forwards' }).then(() => portrait.remove())
+            }
+            const veil = document.createElement('div')
+            veil.className = 'fx-awaken-veil'
+            host.appendChild(veil)
+            void play(veil, [
+                { opacity: 0 },
+                { opacity: 1, offset: 0.18 },
+                { opacity: 0.72, offset: 0.55 },
+                { opacity: 0 },
+            ], { ms: 1200, ease: EASE.out, fill: 'forwards' }).then(() => veil.remove())
+
+            const ring = document.createElement('div')
+            ring.className = 'fx-awaken-ring'
+            ring.style.left = `${center.x}px`
+            ring.style.top = `${center.y}px`
+            host.appendChild(ring)
+            void play(ring, [
+                { opacity: 0.95, transform: 'translate(-50%, -50%) scale(0.28)' },
+                { opacity: 0.85, transform: 'translate(-50%, -50%) scale(1.18)', offset: 0.55 },
+                { opacity: 0, transform: 'translate(-50%, -50%) scale(1.7)' },
+            ], { ms: 760, ease: EASE.out, fill: 'forwards' }).then(() => ring.remove())
+
+            const title = document.createElement('div')
+            title.className = 'fx-awaken-title'
+            title.textContent = '觉醒'
+            host.appendChild(title)
+            void play(title, [
+                { opacity: 0, transform: 'translate(-50%, -50%) scale(1.55)', letterSpacing: '30px' },
+                { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', letterSpacing: '16px', offset: 0.26 },
+                { opacity: 1, transform: 'translate(-50%, -58%) scale(1.02)', letterSpacing: '16px', offset: 0.76 },
+                { opacity: 0, transform: 'translate(-50%, -70%) scale(1.05)', letterSpacing: '20px' },
+            ], { ms: 1450, ease: EASE.out, fill: 'forwards' }).then(() => title.remove())
+
+            if (label) {
+                const sub = document.createElement('div')
+                sub.className = 'fx-awaken-sub'
+                sub.textContent = `【${label}】`
+                host.appendChild(sub)
+                void play(sub, [
+                    { opacity: 0, transform: 'translate(-50%, -50%) scale(1.2)' },
+                    { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.28 },
+                    { opacity: 1, transform: 'translate(-50%, -56%) scale(1)', offset: 0.78 },
+                    { opacity: 0, transform: 'translate(-50%, -66%) scale(1)' },
+                ], { ms: 1400, ease: EASE.out, fill: 'forwards' }).then(() => sub.remove())
+            }
+            shakeScene(10, 520)
+        })
+    }, [shakeScene])
+
     const ambient = useCallback((on: boolean) => {
         engineRef.current?.ambient(on)
     }, [])
@@ -652,10 +749,11 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         negateCast,
         aoeCast,
         skillCalligraphy,
+        awakenCast,
         skillTag,
         judgeReveal,
         ambient,
-    }), [cast, clipAt, screenClip, flyCard, drawLine, floatText, hit, killStrike, negateCast, aoeCast, skillCalligraphy, skillTag, judgeReveal, ambient])
+    }), [cast, clipAt, screenClip, flyCard, drawLine, floatText, hit, killStrike, negateCast, aoeCast, skillCalligraphy, awakenCast, skillTag, judgeReveal, ambient])
 
     return (
         <div className="fx-layer" ref={rootRef} aria-hidden="true">

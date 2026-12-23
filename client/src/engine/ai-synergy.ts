@@ -9,8 +9,6 @@ import { getGeneralById } from './generals'
 import { generalHasSkillMaybe } from './skill-state'
 import { isSlashCard, isSlashName } from './card-utils'
 
-/** 兼容旧调用名：唯一实现在 skill-state（含失去技能与义绝失效） */
-export const hasSkillOf = generalHasSkillMaybe
 import { synergyWeight } from './general-meta'
 import { isLordRole } from './lord-role'
 
@@ -19,7 +17,7 @@ export type GeneralView = GameState['generals'][number]
 /** 这张牌在这名角色手里的边际价值 0..3：能转化、能联动、能补缺口 */
 export function cardFit(g: GeneralView | undefined, card: Card | undefined): number {
     if (!g || !card) return 0
-    const has = (id: string) => hasSkillOf(g, id)
+    const has = (id: string) => generalHasSkillMaybe(g, id)
     const red = card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
     let fit = 0
     if (isSlashName(card.name)) {
@@ -31,13 +29,14 @@ export function cardFit(g: GeneralView | undefined, card: Card | undefined): num
         if (has('zhaoyun_longdan') || has('zhenji_qingguo') || has('xiaoqiao_hongyan')) fit += 2
     }
     if (red && (has('guanyu_wusheng') || has('huatuo_jijiu'))) fit += 1
-    if (!red && (has('zhenji_qingguo') || has('zhenji_luoshen'))) fit += 1
+    if (!red && has('zhenji_qingguo')) fit += 1
     if (card.category === CardCategory.TRICK) {
         if (has('huangyueying_jizhi') || has('xunyou_qice')) fit += 1
         if (card.name === TrickCardName.NEGATE && has('zhugeliang_kongcheng')) fit += 1
     }
     if (card.category === CardCategory.EQUIPMENT) {
-        if (has('sunshangxiang_xiaoji') || has('lingtong_xuanfeng') || has('caifuren_xianzhou')) fit += 1
+        if (has('sunshangxiang_xiaoji') || has('sunshangxiang_jie_xiaoji')
+            || has('lingtong_xuanfeng') || has('caifuren_xianzhou')) fit += 1
     }
     if (card.name === BasicCardName.PEACH) fit += 1
     return Math.min(3, fit)
@@ -49,13 +48,17 @@ export function cardFit(g: GeneralView | undefined, card: Card | undefined): num
  */
 export function suitAffinity(g: GeneralView | undefined, card: Card): number {
     if (!g) return 0
-    const has = (id: string) => hasSkillOf(g, id)
+    const has = (id: string) => generalHasSkillMaybe(g, id)
     const suit = card.suit
     const red = suit === CardSuit.HEART || suit === CardSuit.DIAMOND
     const black = suit === CardSuit.SPADE || suit === CardSuit.CLUB
     let bonus = 0
     if (red && has('huatuo_jijiu')) bonus += 8
-    if (black && (has('zhenji_qingguo') || has('zhenji_luoshen'))) bonus += 6
+    if (black && has('zhenji_qingguo')) {
+        bonus += 6
+        // 倾国：黑锦囊/黑装备留着既能当闪，也是未来可能的转化燃料（黑杀另有杀+闪双用）
+        if (card.category !== CardCategory.BASIC) bonus += 4
+    }
     if (black && (has('zhangjiao_guidao') || has('zhangjiao_leiji'))) bonus += 6
     if (has('zhaoyun_shen_longhun') && (suit === CardSuit.HEART || suit === CardSuit.CLUB || suit === CardSuit.SPADE)) bonus += 4
     if (black && has('ganning_qixi')) bonus += 3
@@ -66,10 +69,10 @@ export function suitAffinity(g: GeneralView | undefined, card: Card): number {
 /** 失去牌 / 失去装备时的联动收益 0..3 */
 export function lossBenefit(g: GeneralView | undefined): number {
     if (!g) return 0
-    const has = (id: string) => hasSkillOf(g, id)
+    const has = (id: string) => generalHasSkillMaybe(g, id)
     let value = 0
     if (has('lingtong_xuanfeng')) value += 3
-    if (has('sunshangxiang_xiaoji')) value += 3
+    if (has('sunshangxiang_xiaoji') || has('sunshangxiang_jie_xiaoji')) value += 3
     if (has('luxun_jie_lianying')) value += 2
     if (has('dengai_tuntian')) value += 2
     return Math.min(3, value)
@@ -78,7 +81,7 @@ export function lossBenefit(g: GeneralView | undefined): number {
 /** 打他反而给他收益（卖血 / 反击），非致死时压低目标优先级 */
 export function damageBackfire(g: GeneralView | undefined): number {
     if (!g) return 0
-    const has = (id: string) => hasSkillOf(g, id)
+    const has = (id: string) => generalHasSkillMaybe(g, id)
     let backfire = 0
     if (has('guojia_yiji') || has('guojia_jie_yiji')) backfire += 10
     if (has('caocao_jianxiong') || has('caocao_jie_jianxiong')) backfire += 8
@@ -107,7 +110,7 @@ export function bestGiftTarget(
  */
 export function cardNeedScore(g: GeneralView | undefined, card?: Card): number {
     if (!g?.alive) return -100
-    const has = (id: string) => hasSkillOf(g, id)
+    const has = (id: string) => generalHasSkillMaybe(g, id)
     // 空城：手里有牌才安全；给他一张牌等于亲手拆掉防线
     if (has('zhugeliang_kongcheng') && g.hand.length === 0) return -80
 
@@ -134,12 +137,23 @@ export function cardNeedScore(g: GeneralView | undefined, card?: Card): number {
     }
     if (card.category === CardCategory.EQUIPMENT) {
         const slot = card.equipSlot
-        if (slot) need += g.equip[slot] ? -6 : 10
+        // 枭姬（孙尚香/界孙尚香）：拿到较多装备可爆发——换掉旧装备也会失去装备区的牌触发摸两张，
+        // 所以同栏已有装备时反而不是减分项。
+        if (has('sunshangxiang_xiaoji') || has('sunshangxiang_jie_xiaoji')) {
+            need += slot ? (g.equip[slot] ? 12 : 10) : 10
+        } else if (slot) {
+            need += g.equip[slot] ? -6 : 10
+        }
         if (card.name === EquipmentCardName.CROSSBOW
             && g.hand.filter(isSlashCard).length >= 2) need += 12
         if (card.equipSlot === 'armor' && g.hp <= 2) need += 10
         if (card.equipSlot === 'plus_horse' && g.hp <= 2) need += 8
         if (card.equipSlot === 'minus_horse' && !g.equip.weapon) need += 6
+    }
+    // 集智（黄月英）：锦囊直接换来摸牌，锦囊越多越能爆发（五谷选牌 / 队友给牌都应偏好锦囊）
+    if (card.category === CardCategory.TRICK
+        && (has('huangyueying_jizhi') || has('huangyueying_jie_jizhi') || has('simayi_shen_jizhi'))) {
+        need += 8
     }
     if (red && has('huatuo_jijiu')) need += 8
     need += Math.min(6, suitAffinity(g, card) / 2)

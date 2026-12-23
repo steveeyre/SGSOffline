@@ -10,7 +10,7 @@ import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralById, getGeneralName } from '../generals'
 import { pendingCtx } from '../pending-context'
 import { isSkillSuppressedByWansha, skillBlockedReason } from '../skill-state'
-import { baozuSkillOf, currentPhaseKey, currentRound, equipCardsOf, expAliveIdx, findCardAnywhere, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, isWithinDistanceOne, recoverHp, sameClan, seatOrderFrom } from './base'
+import { baozuSkillOf, currentPhaseKey, currentRound, equipCardsOf, aliveGeneralIndices, findCardAnywhere, hasCardInArea, hasSkill, indexOfGeneral, isLimitedSkillSpent, isWithinDistanceOne, recoverHp, sameClan, seatOrderFrom } from './base'
 import { BasicCardName, Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 import { maybeZhurongSpTanluanHit } from './liujinliupei-skills'
 import { maybeWeiziLieJie, maybeWeiziYuanziDamage } from './weizi-skills'
@@ -396,10 +396,23 @@ export function triggerJuejing(state: GameState, general: GeneralInstance, phase
     addLog(state, `【${getGeneralName(general)}】发动【绝境】，摸${drawn.length}张牌`)
 }
 
-export function expDrawTo(state: GameState, general: GeneralInstance, count: number): number {
+export function drawCardsForGeneral(state: GameState, general: GeneralInstance, count: number): number {
     const drawn = drawForGeneral(state, general, count)
     general.hand.push(...drawn)
     return drawn.length
+}
+
+/** 摸牌并加入手牌；角色已阵亡或张数不大于 0 时不执行，返回实际摸到的牌 */
+export function drawToHand(state: GameState, general: GeneralInstance, count: number): Card[] {
+    if (!general.alive || count <= 0) return []
+    const drawn = drawForGeneral(state, general, count)
+    general.hand.push(...drawn)
+    return drawn
+}
+
+/** 摸牌并加入手牌，返回实际摸到的张数；判定口径与 drawToHand 相同 */
+export function drawCardsToHand(state: GameState, general: GeneralInstance, count: number): number {
+    return drawToHand(state, general, count).length
 }
 
 /** 把雪恨转化的牌恢复原身份（与 responses/shared 的 restoreOriginalCard 同义，避免循环依赖） */
@@ -597,7 +610,7 @@ export function triggerChenqing(state: GameState, dying: GeneralInstance): void 
         if (!owner.alive) continue
         if (!hasSkill(owner, 'caiwenji_sp_chenqing')) continue
         if (owner.chenqingRound === round) continue
-        const others = expAliveIdx(state, g => g !== owner && indexOfGeneral(state, g) !== dyingIdx)
+        const others = aliveGeneralIndices(state, g => g !== owner && indexOfGeneral(state, g) !== dyingIdx)
         if (others.length === 0) continue
         askSkill(state, owner, 'caiwenji_sp_chenqing', '陈情',
             '令另一名其他角色摸四张牌并弃置四张牌，若其弃置的牌花色均不相同，其视为对濒死角色使用一张【桃】',

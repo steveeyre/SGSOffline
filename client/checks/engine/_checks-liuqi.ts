@@ -116,6 +116,7 @@ function setup(seed: number, aiIds: string[] = ['caocao', 'zhenji', 'guojia']) {
     lq.liuqiWenjiCategories = [String(CardCategory.BASIC)]
     lq.hand = [basic('lq-slash', BasicCardName.ATTACK, CardSuit.SPADE)] as never
     target.hand = [basic('t-dodge')] as never
+    const hpBeforeSlash = target.hp
     handleUseCard(s, lq.playerId, { cardId: 'lq-slash', targetIndices: [4] } as any)
     const dodge = s.pendingResponseQueue.find((p: any) => p.type === ResponseType.DODGE)
     check('问计：本回合获得基本牌后使用的【杀】不能被【闪】响应',
@@ -125,6 +126,11 @@ function setup(seed: number, aiIds: string[] = ['caocao', 'zhenji', 'guojia']) {
     const blocked = handleRespond(s, target.playerId, { cardId: 't-dodge' } as any)
     check('问计：目标尝试出【闪】被拒',
         !!blocked && /不能被/.test(String((blocked as any).error ?? '')), blocked)
+    processAutoExecutePending(s)
+    check('问计：不可响应的【杀】跳过出闪后照常结算伤害（不能被自动处理误吞）',
+        target.hp === hpBeforeSlash - 1
+            && !s.pendingResponseQueue.some((p: any) => p.type === ResponseType.DODGE),
+        `hp ${hpBeforeSlash}->${target.hp} queue=${s.pendingResponseQueue.map((p: any) => p.type)}`)
 
     const s2 = setup(9705)
     const lq2 = s2.s.generals[3]

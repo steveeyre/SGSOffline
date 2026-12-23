@@ -8,7 +8,7 @@ import { Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType 
 import { addLog, getActiveGeneral, isSlashLikeCard } from '../game-state'
 import { drawCards } from '../deck'
 import { getGeneralById, getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillOption, registerSkillResponse } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { loseHp } from './damage'
@@ -111,8 +111,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'diaochan_sp_mihui', (st
         return
     }
     const partnerIdx = data.targetIndex as number | undefined
-    const ctx = pendingCtx(pending)
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const ctx = skillPendingCtx(pending, 'diaochan_sp_mihui')
+    const candidates = ctx.candidateIndices ?? []
     if (partnerIdx === undefined || !candidates.includes(partnerIdx)) {
         return { error: '请选择一名男性角色' }
     }
@@ -129,16 +129,16 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'diaochan_sp_mihui', (st
                 action: `take:${self.join(',')}`,
                 label: `你：${phaseNames(self)}｜其：${phaseNames(other)}`,
             })),
-            mihuiPartnerIndex: partnerIdx,
+            diaochan_sp_mihui_partnerIndex: partnerIdx,
         },
     })
 })
 
 /** 秘会：建立两段阶段计划，并先给自己一个额外回合 */
 registerSkillOption('diaochan_sp_mihui', (state, general, pending, action) => {
-    const ctx = pendingCtx(pending) as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'diaochan_sp_mihui')
     state.pendingResponseQueue.shift()
-    const partnerIdx = ctx.mihuiPartnerIndex as number | undefined
+    const partnerIdx = ctx.diaochan_sp_mihui_partnerIndex
     const partner = partnerIdx === undefined ? undefined : state.generals[partnerIdx]
     if (!partner?.alive || !String(action ?? '').startsWith('take:')) return
     const taken = String(action).slice('take:'.length).split(',').filter(Boolean) as PlanPhase[]

@@ -248,13 +248,6 @@ export function createDeck(_deckType: DeckType = 'tongshuai161', withTreasures =
     return withTreasures ? [...deck, ...buildEnhancementExtras()] : deck
 }
 
-/**
- * 兼容旧调用名：欢乐成双 / 斗地主 / 四对四与统率三军共用同一份竞技牌堆，
- * 不再追加军争四张或改写 id（避免同一牌表存在两套落点）。
- */
-export function createDeck165(deckType: DeckType = 'tongshuai161', withTreasures = true): Card[] {
-    return createDeck(deckType, withTreasures)
-}
 
 /** 洗牌（Fisher-Yates） */
 export function shuffleDeck(deck: Card[]): Card[] {

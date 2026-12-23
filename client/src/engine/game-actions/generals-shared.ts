@@ -188,13 +188,3 @@ export function resolveUseHandCardTarget(
     const result = deps.dispatchCardUse(state, general, general.hand[cardIdx], cardIdx, [state.generals[targetIndex]])
     if (result && 'error' in result) addLog(state, `【${getGeneralName(general)}】${result.error}`)
 }
-
-/** 打出「当作某张牌使用」的日志口径 */
-export function logConverted(general: GeneralInstance, from: Card, to: string, extra = ''): string {
-    return `【${getGeneralName(general)}】将${cardFullName(from)}当${to}使用${extra}`
-}
-
-/** 找到某张牌所属区域（调试与断言用） */
-export function locateCard(state: GameState, cardId: string): Card | undefined {
-    return findCardAnywhere(state, cardId)
-}

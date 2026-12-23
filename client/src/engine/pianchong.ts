@@ -72,9 +72,9 @@ export function maybePianchongPhaseEnd(
                     { action: 'yes', label: '发动判定' },
                     { action: 'no', label: '不发动' },
                 ],
-                pianchong_resume: resume,
-                pianchong_skipAction: !!extra.skipAction,
-                pianchong_skipDraw: !!extra.skipDraw,
+                guozhao_shan_pianchong_resume: resume,
+                guozhao_shan_pianchong_skipAction: !!extra.skipAction,
+                guozhao_shan_pianchong_skipDraw: !!extra.skipDraw,
             },
         })
         addLog(state, `【${getGeneralName(general)}】可发动【偏宠】（本阶段失去${lost}张牌，红${red}/黑${black}）`)

@@ -15,7 +15,7 @@ import {
 } from 'sgsoffline-shared'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { randomInt } from '../rng'
 import { cardFullName } from '../card-utils'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
@@ -104,10 +104,10 @@ const confirmTuxi: ResponseHandler = (state, general, pending, data) => {
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, TUXI, confirmTuxi)
 
 const pickTuxi: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, TUXI)
     const skipAction = ctx.zhangliao_jie_tuxi_skipAction === true
     state.pendingResponseQueue.shift()
-    const planned = Math.max(1, (ctx.count as number) ?? 1)
+    const planned = Math.max(1, ctx.count ?? 1)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId] : []))]
         .filter(id => general.hand.some(c => c.id === id))
         .slice(0, planned)
@@ -151,11 +151,12 @@ const pickTuxi: ResponseHandler = (state, general, pending, data) => {
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${TUXI}_pick`, pickTuxi)
 
 const chooseTuxiTargets: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, TUXI)
     const skipAction = ctx.zhangliao_jie_tuxi_skipAction === true
     state.pendingResponseQueue.shift()
-    const allowed = new Set((ctx.candidateIndices as number[] | undefined) ?? [])
-    const maxPicks = Math.max(1, (ctx.maxPicks as number) ?? 1)
+    const allowed = new Set(ctx.candidateIndices ?? [])
+    // maxPicks 是共享询问字段，不在 SHARED_PENDING_KEYS 里，保留通用读取
+    const maxPicks = Math.max(1, pendingCtx(pending).maxPicks ?? 1)
     const raw = (data.targetIndices as number[] | undefined)
         ?? (data.targetIndex !== undefined ? [data.targetIndex] : [])
     const picks = [...new Set(raw)].filter(i => allowed.has(i)).slice(0, maxPicks)

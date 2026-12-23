@@ -10,12 +10,15 @@
  *   2. hp-bounds            体力 > 上限，或体力上限为负
  *   3. pending-index        确认询问的 targetGeneralIndex 越界
  *   4. locked-mandatory     锁定技的 SKILL_ACTIVATE_CONFIRM 没声明 mandatory: true（界面会出现「放弃」）
+ *   5. 规则对账器（rule-reconciler.ts）的条款违例：技能文本写明的「每回合/每轮/每阶段限 N 次」超发、
+ *      限定技发动多次等（只在 assertStateInvariants 里追加，checkStateInvariants 仍是纯状态检查）。
  *
  * 注意：不检查「询问目标是否拥有 context.skillId」——放逐二选一、别君等子询问会问被影响者，
  * 目标本来就不拥有发起者的技能；实测会误报，故不设此 invariant。
  */
 import { GameState, GeneralInstance, ResponseType, SkillType, type PendingResponse } from 'sgsoffline-shared'
 import { getSkillDefById } from './generals'
+import { checkRuleReconcile } from './rule-reconciler'
 
 export interface InvariantViolation {
     name: string
@@ -30,10 +33,6 @@ let monitorEnabled = envMonitorEnabled
 
 export function setInvariantMonitorEnabled(enabled: boolean): void {
     monitorEnabled = enabled
-}
-
-export function isInvariantMonitorEnabled(): boolean {
-    return monitorEnabled
 }
 
 const zoneCards = (state: GameState): Array<{ zone: string; ids: string[] }> => {
@@ -140,6 +139,10 @@ export class InvariantViolationError extends Error {
 /** 开启监控时检查状态并立刻抛出（错误信息带 seed/step/检查名，供批量自对弈抓取） */
 export function assertStateInvariants(state: GameState, meta: InvariantMeta = {}): void {
     if (!monitorEnabled) return
-    const violations = checkStateInvariants(state)
+    const violations = [
+        ...checkStateInvariants(state),
+        // 规则对账器是有状态的（按 state.log 游标增量对账），所以只挂在 assert 这层，不放 checkStateInvariants
+        ...checkRuleReconcile(state),
+    ]
     if (violations.length > 0) throw new InvariantViolationError(violations, meta)
 }

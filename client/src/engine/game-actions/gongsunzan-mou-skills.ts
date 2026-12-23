@@ -19,7 +19,7 @@ import {
 import { addLog, getAttackRange, isSlashLikeCard } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import {
     registerSkillHandler, registerSkillResponse, type ResponseHandler,
 } from '../skill-registry'
@@ -171,10 +171,10 @@ export function maybeJiaodiDefer(
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${JIAODI}_extra`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cardId = ctx.gongsunzan_mou_jiaodi_cardId as string | undefined
-    const base = [...((ctx.gongsunzan_mou_jiaodi_baseTargets as number[] | undefined) ?? [])]
-    const passthrough = { ...((ctx.gongsunzan_mou_jiaodi_extra as Record<string, unknown> | undefined) ?? {}) }
+    const ctx = skillPendingCtx(pending, JIAODI)
+    const cardId = ctx.gongsunzan_mou_jiaodi_cardId
+    const base = [...(ctx.gongsunzan_mou_jiaodi_baseTargets ?? [])]
+    const passthrough = { ...(ctx.gongsunzan_mou_jiaodi_extra ?? {}) }
     state.pendingResponseQueue.shift()
     const card = general.hand.find((c) => c.id === cardId)
     if (!card) return
@@ -217,10 +217,10 @@ registerDamageModifyHook('amount', 60, (ctx) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIAODI}_discard`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, JIAODI)
     const idx = Number(ctx.gongsunzan_mou_jiaodi_target ?? -1)
     const victim = state.generals[idx]
-    const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
+    const cands = ctx.candidateCardIds ?? []
     const picked = ((data.cardIds as string[] | undefined) ?? []).filter((id) => cands.includes(id))
     const id = picked[0]
     if (!id) return { error: '请选择一张牌' }
@@ -243,10 +243,10 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIAODI}_discard`, ((state
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${JIAODI}_gain`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, JIAODI)
     const idx = Number(ctx.gongsunzan_mou_jiaodi_target ?? -1)
     const victim = state.generals[idx]
-    const cands = (ctx.candidateCardIds as string[] | undefined) ?? []
+    const cands = ctx.candidateCardIds ?? []
     const picked = ((data.cardIds as string[] | undefined) ?? []).filter((id) => cands.includes(id))
     const id = picked[0]
     if (!id) return { error: '请选择一张手牌' }
@@ -275,7 +275,7 @@ registerSkillHandler(BAOJING, guardSkill(BAOJING, (state, general) => {
 }))
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${BAOJING}_target`, ((state, general, pending, data) => {
-    const cands = (pendingCtx(pending).candidateIndices as number[] | undefined) ?? []
+    const cands = skillPendingCtx(pending, BAOJING).candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名合法的角色' }
     state.pendingResponseQueue.shift()
@@ -290,7 +290,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${BAOJING}_target`, ((s
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${BAOJING}_mode`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, BAOJING)
     const idx = Number(ctx.gongsunzan_mou_baojing_target ?? -1)
     state.pendingResponseQueue.shift()
     if (!general.alive) return

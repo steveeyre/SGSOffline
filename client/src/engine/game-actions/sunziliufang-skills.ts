@@ -13,7 +13,7 @@ import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { askSkill, drawForGeneral } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -34,16 +34,16 @@ export function maybeQinshenDiscardEnd(state: GameState, general: GeneralInstanc
     if (x <= 0) return
     general.qinshenTurn = state.turnSerial
     askSkill(state, general, QINSHEN, '勤慎', `本回合有${x}种花色没有进入过弃牌堆：摸${x}张牌？`, {
-        qinshenCount: x,
+        sunziliufang_qinshen_count: x,
         options: [{ action: 'qinshen', label: `摸${x}张牌` }],
     }, false)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, QINSHEN, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, QINSHEN)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'qinshen') return
-    const x = Number((ctx as any).qinshenCount ?? 0)
+    const x = ctx.sunziliufang_qinshen_count ?? 0
     if (x <= 0) return
     const drawn = drawForGeneral(state, general, x)
     general.hand.push(...drawn)
@@ -66,16 +66,16 @@ export function maybeWeidangEnd(state: GameState, endedGeneral: GeneralInstance)
                 count: 1,
                 mode: 'top',
                 candidateCardIds: cands.map((c) => c.id),
-                extra: { weidangX: x },
+                extra: { sunziliufang_weidang_x: x },
             })
     }
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${WEIDANG}_pick`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, WEIDANG)
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : [])
     if (ids.length !== 1) return { error: '请选择一张牌' }
-    const x = Number((ctx as any).weidangX ?? 0)
+    const x = ctx.sunziliufang_weidang_x ?? 0
     const cardIdx = general.hand.findIndex((c) => c.id === ids[0])
     if (cardIdx < 0) return { error: '手牌中没有这张牌' }
     const card = general.hand[cardIdx]
@@ -103,26 +103,26 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${WEIDANG}_pick`, ((state, 
             skillId: `${WEIDANG}_use`,
             skillName: '伪谠',
             description: `是否使用${cardFullName(gained)}？`,
-            weidangUseCardId: gained.id,
+            sunziliufang_weidang_useCardId: gained.id,
             options: [{ action: 'weidang_use', label: '使用这张牌' }],
         },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${WEIDANG}_use`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, WEIDANG)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') !== 'weidang_use') return
-    const card = general.hand.find((c) => c.id === String((ctx as any).weidangUseCardId ?? ''))
+    const card = general.hand.find((c) => c.id === String(ctx.sunziliufang_weidang_useCardId ?? ''))
     if (!card) return
     useHandCard(state, general, card, WEIDANG, '伪谠')
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WEIDANG}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const cands = ((ctx as any).candidateIndices as number[] | undefined) ?? []
+    const ctx = skillPendingCtx(pending, WEIDANG)
+    const cands = ctx.candidateIndices ?? []
     const idx = (data.targetIndices ?? [])[0] ?? (data.targetIndex as number | undefined)
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择合法目标' }
     state.pendingResponseQueue.shift()
-    resolveUseHandCardTarget(state, general, ctx as Record<string, unknown>, idx)
+    resolveUseHandCardTarget(state, general, ctx as unknown as Record<string, unknown>, idx)
 }) as ResponseHandler)

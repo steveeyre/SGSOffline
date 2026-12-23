@@ -270,7 +270,6 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, ASK_SHENGMO_TARGET, ((st
 
 const KAIJI = 'wangchang_zu_kaiji'
 const ASK_KAIJI_TARGET = 'wangchang_zu_kaiji_target'
-const ASK_KAIJI_PICK = 'wangchang_zu_kaiji_pick'
 const ASK_KAIJI_USE = 'wangchang_zu_kaiji_use'
 const ASK_KAIJI_TARGET2 = 'wangchang_zu_kaiji_target2'
 

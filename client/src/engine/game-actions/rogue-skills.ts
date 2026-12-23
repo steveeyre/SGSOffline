@@ -23,7 +23,7 @@ import { noteDeckDraws } from '../combat-stats'
 import { drawCards } from '../deck'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse } from '../skill-registry'
 import { checkTuntian, clearEquipSlot, triggerXiaoji } from './base'
 import { dealDamage } from './damage'
@@ -81,8 +81,8 @@ function respondShushang(state: GameState, general: GeneralInstance, pending: Pe
 function respondShuiyan(state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const source = state.generals[(ctx.sourceGeneralIndex as number) ?? -1] ?? null
-    const sourceCardId = ctx.sourceCardId as string | undefined
+    const source = state.generals[ctx.sourceGeneralIndex ?? -1] ?? null
+    const sourceCardId = ctx.sourceCardId
     const equips = ROGUE_EQUIP_SLOTS
         .map(slot => ({ slot, card: general.equip[slot] }))
         .filter((e): e is { slot: typeof ROGUE_EQUIP_SLOTS[number]; card: Card } => !!e.card)
@@ -104,11 +104,13 @@ function respondShuiyan(state: GameState, general: GeneralInstance, pending: Pen
 
 /** 趁火打劫：目标在「交出被展示的那张牌」与「受到 1 点伤害」之间二选一 */
 function respondChenhuo(state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'rogue_chenhuo')
+    // sourceGeneralIndex / sourceCardId 是共享协议里的历史无前缀字段，不在窄视图内
+    const raw = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const source = state.generals[(ctx.sourceGeneralIndex as number) ?? -1]
-    const sourceCardId = ctx.sourceCardId as string | undefined
-    const shownId = ctx.rogue_chenhuo_cardId as string | undefined
+    const source = state.generals[raw.sourceGeneralIndex ?? -1]
+    const sourceCardId = raw.sourceCardId
+    const shownId = ctx.rogue_chenhuo_cardId
     const shownIdx = shownId ? general.hand.findIndex(c => c.id === shownId) : -1
     if (data.action === 'give' && shownIdx >= 0 && source?.alive) {
         const card = general.hand.splice(shownIdx, 1)[0]
@@ -141,13 +143,14 @@ function pushTuixinGive(state: GameState, user: GeneralInstance, victim: General
 
 /** 推心置腹：获得目标区域内一张牌（至多两张，逐张询问） */
 function respondTuixinPick(state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) {
-    const ctx = pendingCtx(pending)
-    const victim = state.generals[(ctx.targetIndex as number) ?? -1]
+    const ctx = skillPendingCtx(pending, 'rogue_tuixin')
+    const raw = pendingCtx(pending)
+    const victim = state.generals[raw.targetIndex ?? -1]
     if (!victim?.alive) {
         state.pendingResponseQueue.shift()
         return
     }
-    const gainedBefore = (ctx.rogue_tuixin_gained as number) ?? 0
+    const gainedBefore = ctx.rogue_tuixin_gained ?? 0
     if (data.action === 'decline') {
         state.pendingResponseQueue.shift()
         pushTuixinGive(state, general, victim, gainedBefore)
@@ -209,8 +212,8 @@ function respondTuixinPick(state: GameState, general: GeneralInstance, pending: 
 function respondTuixinGive(state: GameState, general: GeneralInstance, pending: PendingResponse, data: IntentRespond) {
     const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
-    const victim = state.generals[(ctx.targetIndex as number) ?? -1]
-    const need = Math.max(0, (ctx.count as number) ?? 0)
+    const victim = state.generals[ctx.targetIndex ?? -1]
+    const need = Math.max(0, ctx.count ?? 0)
     const given: Card[] = []
     for (const id of (data.cardIds ?? []).slice(0, need)) {
         const idx = general.hand.findIndex(c => c.id === id)

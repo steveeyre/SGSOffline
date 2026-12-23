@@ -31,7 +31,7 @@ import { addLog, getActiveGeneral } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSlashSettledHook, registerSlashTargetsHook } from './card-used-hooks'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral, loseHp } from './damage'
 import { askPickCard } from './skill-primitives'
@@ -161,7 +161,7 @@ registerSlashTargetsHook((state, general, card, targets) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHENFENG, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZHENFENG)
     state.pendingResponseQueue.shift()
     if (!general.alive) return
     const action = typeof data.action === 'string' ? data.action : ''
@@ -198,7 +198,7 @@ function pickedCardId(data: { cardIds?: string[]; cardId?: string }): string | u
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ZHENFENG}_gain`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZHENFENG)
     state.pendingResponseQueue.shift()
     if (!general.alive) return
     const idx = Number(ctx.taishici_sp_zhenfeng_target ?? -1)
@@ -214,7 +214,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ZHENFENG}_gain`, ((state,
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ZHENFENG}_discard`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZHENFENG)
     state.pendingResponseQueue.shift()
     if (!general.alive) return
     const idx = Number(ctx.taishici_sp_zhenfeng_target ?? -1)
@@ -228,13 +228,13 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${ZHENFENG}_discard`, ((sta
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${ZHENFENG}_damage_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, ZHENFENG)
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     const ownerIdx = Number(ctx.taishici_sp_zhenfeng_owner ?? indexOfGeneral(state, general))
     const owner = state.generals[ownerIdx]
     if (!owner?.alive) return
-    const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
+    const candidates = ctx.candidateIndices ?? []
     const picked = (data.targetIndices ?? [])[0] ?? data.targetIndex
     if (picked === undefined || !candidates.includes(picked)) return { error: '请选择一名其他角色' }
     const target = state.generals[picked]
@@ -306,7 +306,7 @@ const runYinzhan: SkillHandler = (state, general, data) => {
     if (!id) return { error: '请选择一张手牌' }
     const card = general.hand.find((c) => c.id === id)
     if (!card) return { error: '手牌中没有此牌' }
-    if (!wineUsableThisTurn(state, general)) return { error: '本回合已饮过酒' }
+    if (!wineUsableThisTurn(state, general)) return { error: '本阶段已饮过酒' }
     addLog(state, `【${getGeneralName(general)}】【饮战】将${cardFullName(card)}当【酒】使用`)
     const res = deps.useCardAsWine(state, general, card)
     if (res && 'error' in res) return res

@@ -54,7 +54,7 @@ import {
 import { OBJECTIVE_TARGET_BONUS, detectObjective, objectiveFocusIndex, type ObjectivePlan } from './ai-objective'
 import { aiObjectiveHint } from './ai-objective-hint'
 import { decideUnregisteredSkill } from './ai-skill'
-import { threatLevel } from './ai-taunt'
+import { focusMargin, threatLevel } from './ai-taunt'
 import { bestGiftTarget, bestGiftTargetByNeed, cardFit, cardNeedScore, damageBackfire, lossBenefit, suitAffinity } from './ai-synergy'
 import { analyzeStrategy } from './ai-strategy'
 import { chainSplashValue, dodgeHoldValue, delayedSuccessChance, evaluateAoe, aoeImmune, negateRisk, predictAoe, predictDuel, predictSlash, slashDamageAgainst, slashNature, teamView, trickImpactValue, trickLandChance } from './ai-forecast'
@@ -144,11 +144,6 @@ export type { GeneralView } from './ai-respond-helpers'
 import { bestStealSlot, duanliangTargetLegal, isJiaozhaoSealed, jinjiuTurnsWineIntoSlash, juzhanForbiddenIndex, pickBanghuaiChoice, pickDanshouChoice, pickJiefanTarget, pickQingnangPlan, pickYijiReceiver, rendeOpportunity, selfTargetOnly, stealableEquipSlots } from './general-playbook'
 import { xiahuiLocksCard } from './game-actions/legal-gates'
 
-// 判定实现统一放在 card-utils；这里保留旧名字，供 ai-* 依赖注入与 ai-keep-context 使用
-export const isSlash = isSlashCard
-export const isDodge = isDodgeCard
-export const isPeach = isPeachCard
-
 export const DAMAGE_TRICK_NAMES: string[] = [
     TrickCardName.DUEL, TrickCardName.BARBARIANS, TrickCardName.ARROWS, TrickCardName.FIRE_ATTACK,
 ]
@@ -168,7 +163,7 @@ export const KILL_OFFER_KEYS = new Set([
 export const KILL_WINDOW_BOOST = 120
 
 export function isDamageCardLike(card: Card): boolean {
-    return isSlash(card) || DAMAGE_TRICK_NAMES.includes(card.name)
+    return isSlashCard(card) || DAMAGE_TRICK_NAMES.includes(card.name)
 }
 
 export function isEnemy(state: GameState, g: { faction: Faction }, playerId: string): boolean {
@@ -287,13 +282,13 @@ function guanxingDrawValue(state: GameState, selfIndex: number, card: Card): num
     if (!self) return base
     const hand = self.hand
     let bonus = 0
-    if (isSlash(card) && !hand.some(isSlash)) {
+    if (isSlashCard(card) && !hand.some(isSlashCard)) {
         const reachable = aliveEnemies(state, self.playerId)
             .some(({ g }) => getAttackRange(self, g, state.generals).inRange)
         if (reachable) bonus += 12
     }
-    if (isPeach(card) && self.hp < self.maxHp) bonus += 8
-    if (isDodge(card) && !hand.some(isDodge)) bonus += 6
+    if (isPeachCard(card) && self.hp < self.maxHp) bonus += 8
+    if (isDodgeCard(card) && !hand.some(isDodgeCard)) bonus += 6
     if (card.category === CardCategory.EQUIPMENT) bonus += 6
     if (card.category === CardCategory.TRICK) bonus += 3
     return base + bonus
@@ -323,7 +318,7 @@ export function discardContext(state: GameState, playerId: string, selfIndex: nu
     const reachable = alive.some(({ g, index }) => index !== selfIndex && g.faction !== faction
         && getAttackRange(self, g, state.generals).inRange)
     const allyShort = alive.filter(({ g, index }) => index !== selfIndex && g.faction === faction
-        && (g.hand.length === 0 || (g.hp <= 2 && !g.hand.some(isPeach)))).length
+        && (g.hand.length === 0 || (g.hp <= 2 && !g.hand.some(isPeachCard)))).length
     return { enemyRun, reachable, allyShort }
 }
 
@@ -333,9 +328,9 @@ export function discardContext(state: GameState, playerId: string, selfIndex: nu
  */
 export function discardContextDelta(card: Card, ctx: DiscardContext): number {
     let delta = 0
-    if (isDodge(card)) delta += ctx.enemyRun >= 2 ? 8 : 0
-    else if (isPeach(card)) delta += ctx.allyShort > 0 ? 6 : 0
-    else if (isSlash(card)) delta += ctx.reachable ? 6 : -10
+    if (isDodgeCard(card)) delta += ctx.enemyRun >= 2 ? 8 : 0
+    else if (isPeachCard(card)) delta += ctx.allyShort > 0 ? 6 : 0
+    else if (isSlashCard(card)) delta += ctx.reachable ? 6 : -10
     else if (card.category === CardCategory.EQUIPMENT && card.equipSlot === EquipSlot.WEAPON) {
         delta += ctx.reachable ? 4 : -6
     }
@@ -346,7 +341,7 @@ export function discardKeepScore(
     card: Card, active: GeneralView, dctx: DiscardContext, keepAggro: boolean,
 ): number {
     return keepValue(card) + suitAffinity(active, card) + discardContextDelta(card, dctx)
-        + (keepAggro ? (isSlash(card) ? 10 : isDodge(card) ? -8 : 0) : 0)
+        + (keepAggro ? (isSlashCard(card) ? 10 : isDodgeCard(card) ? -8 : 0) : 0)
 }
 
 /** 弃牌阶段的修正量（供回归检查） */
@@ -408,7 +403,7 @@ export function surplusCardIds(hand: Card[]): string[] {
     const counts = new Map<string, number>()
     const out: string[] = []
     for (const c of [...hand].sort((a, b) => keepValue(a) - keepValue(b))) {
-        const key = isPeach(c) ? 'peach' : isDodge(c) ? 'dodge' : isSlash(c) ? 'slash' : ''
+        const key = isPeachCard(c) ? 'peach' : isDodgeCard(c) ? 'dodge' : isSlashCard(c) ? 'slash' : ''
         if (!key) continue
         const limit = key === 'peach' ? 2 : 3
         const seen = counts.get(key) ?? 0
@@ -950,6 +945,7 @@ export const SKILL_SCORE: Record<string, number> = {
     // 吉平 / 数张梁 / 王荣 / 王凌 / 辛宪英
     jiping_dandu: 10, jiping_zhishi: 12,
     shu_zhangliang_jijun: 14,
+    zhangliang_jijun: 14, zhangliang_fangtong: 14,
     wangrong_jizhan: 14, wangrong_fengzi: 14, wangrong_fusong: 6,
     wangling_mibei: 12,
     xinxianying_caijian: 12, xinxianying_jieji: 12,
@@ -1014,6 +1010,7 @@ export const SKILL_SCORE: Record<string, number> = {
     diaochan_shen_feihuo: 12, diaochan_shen_shenmei: 12, diaochan_shen_mimeng: 10,
     huangchengyan_jiezhen: 12, huangchengyan_zecai: 10, huangchengyan_yinshi: 12,
     zhupeilan_cilv: 12, zhupeilan_tongdao: 12,
+    sunluban_jie_zengling: 10, sunluban_jie_jiaojin: 8,
     dongzhuo_baonue: 8,
 }
 
@@ -1128,24 +1125,24 @@ export function enterPlayKeepContext(state: GameState, playerId: string, selfInd
 
 // ─────────────────────────────────────────────────────────────
 // 抓将评分与响应期候选构造已下沉到 ai-respond-helpers.ts。
-// 引擎判定（isSlash / isPeach / isDodge / isRedCard / isEnemy / aliveEnemies /
+// 引擎判定（isSlashCard / isPeachCard / isDodgeCard / isRedCard / isEnemy / aliveEnemies /
 // equippedCards / isDelayedTrickInJudgeZone / lowestValueCardsWithEquip）留在本文件，
 // 由注入交给对方，注入后两边保持单向依赖。
 // ─────────────────────────────────────────────────────────────
 initAiRespondHelpers({
-    aliveEnemies, equippedCards, isDelayedTrickInJudgeZone, isDodge,
-    isEnemy, isPeach, isRedCard, isSlash, lowestValueCardsWithEquip,
+    aliveEnemies, equippedCards, isDelayedTrickInJudgeZone, isDodge: isDodgeCard,
+    isEnemy, isPeach: isPeachCard, isRedCard, isSlash: isSlashCard, lowestValueCardsWithEquip,
 })
 
 initAiSkillOption({
-    equipCardValue, equippedCards, isDodge, isEnemy, isPeach, isRedCard, isSlash,
+    equipCardValue, equippedCards, isDodge: isDodgeCard, isEnemy, isPeach: isPeachCard, isRedCard, isSlash: isSlashCard,
     virtualSlashTargetIndices,
     noteSkillTrace: (trace) => { aiState.lastSkillTrace = trace },
 })
 
 initAiRespondBranches({
     aliveEnemies, myGenerals, equippedCards,
-    isDodge, isEnemy, isPeach, isSlash, lowestValueCardsWithEquip,
+    isDodge: isDodgeCard, isEnemy, isPeach: isPeachCard, isSlash: isSlashCard, lowestValueCardsWithEquip,
     lowestValueCards, equipCardValue,
     lixunWillPrevent, xiaofanResponseCandidates, xiaofanResponseWorth,
     guanxingDrawValue, getRolloutDepth: () => aiState.rolloutDepth,
@@ -2079,9 +2076,9 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
         // 高：己方被判定的乐/兵粮、拆顺己方判定区与关键装备、会致死的一击
         const allyHand = target?.hand ?? []
         const lethalOnAlly = allyTarget && (
-            (name === TrickCardName.ARROWS && target!.hp <= 1 && !allyHand.some(isDodge)) ||
-            (name === TrickCardName.BARBARIANS && target!.hp <= 1 && !allyHand.some(isSlash)) ||
-            (name === TrickCardName.DUEL && target!.hp <= 1 && !allyHand.some(isSlash)) ||
+            (name === TrickCardName.ARROWS && target!.hp <= 1 && !allyHand.some(isDodgeCard)) ||
+            (name === TrickCardName.BARBARIANS && target!.hp <= 1 && !allyHand.some(isSlashCard)) ||
+            (name === TrickCardName.DUEL && target!.hp <= 1 && !allyHand.some(isSlashCard)) ||
             (name === TrickCardName.FIRE_ATTACK && target!.hp <= 1)
         )
         const enemyTrick = !!trickUser && trickUser.faction !== aiFaction
@@ -2104,6 +2101,17 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
             (name === TrickCardName.DISMANTLE || name === TrickCardName.STEAL) &&
             (target!.judgeZone.some(isDelayedTrickInJudgeZone) || target!.hand.length <= 2 ||
                 equippedCards(target!).length >= 2 || target!.hp <= 2)
+        // 帷幕贾诩的防具 / +1 马不会被后续黑色锦囊干扰，能长期兜底；
+        // 被拆顺时用无懈保住它比普通单张装备更值钱，被集火时再加一档。
+        const weimuEquipFlag = !!allyTarget && !ownTrick && !negatedBefore && enemyTrick
+            && (name === TrickCardName.DISMANTLE || name === TrickCardName.STEAL)
+            && !!target && (knowsSkill(target, 'jiaxu_weimu')
+                || knowsSkill(target, 'jiaxu_jie_weimu')
+                || knowsSkill(target, 'jiaxu_sp_weimu'))
+            && !!(target.equip.armor || target.equip.plus_horse)
+        const weimuEquipBonus = weimuEquipFlag
+            ? (focusMargin(state, nw.trickTargetIndex) > 0 ? 12 : 6)
+            : 0
         const mediumOnAllyFlag = !!allyTarget &&
             (name === TrickCardName.DUEL || name === TrickCardName.FIRE_ATTACK) &&
             (target!.hp <= 2 || isLordRole(target!.seatRole))
@@ -2118,7 +2126,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
             isCurrentlyNegated: negatedBefore,
             allyKeyDelayed: allyKeyDelayedFlag,
             lethalOnAlly: !!lethalOnAlly,
-            allyLosingKeyCard: allyLosingKeyCardFlag,
+            allyLosingKeyCard: allyLosingKeyCardFlag || weimuEquipFlag,
             mediumOnAlly: mediumOnAllyFlag,
             enemyLowHandDraw: enemyLowHandDrawFlag,
             enemyGreedyValue: enemyGreedyValueFlag,
@@ -2131,13 +2139,13 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
         const negateImpact = trickImpactValue({
             lethalOnAlly: !!lethalOnAlly,
             allyKeyDelayed: allyKeyDelayedFlag,
-            allyLosingKeyCard: allyLosingKeyCardFlag,
+            allyLosingKeyCard: allyLosingKeyCardFlag || weimuEquipFlag,
             mediumOnAlly: mediumOnAllyFlag,
             enemyLowHandDraw: enemyLowHandDrawFlag,
             enemyGreedyValue: enemyGreedyValueFlag,
             aoeNonLethal: aoeNonLethalFlag,
         })
-        const negateRawValue = experimentOn(aiFaction, 'negate_posterior', false)
+        const negateRawValue = (experimentOn(aiFaction, 'negate_posterior', false)
             && !ownTrick && negateImpact > 0
             ? negatePosteriorScore(
                 trickLandChance(state, playerId, name, nw.trickTargetIndex),
@@ -2145,7 +2153,7 @@ export function aiAct(state: GameState, playerId: string = AI_PLAYER_ID): boolea
                 myNegates,
                 commanderLow || myNegates <= 1,
             )
-            : negateRuleValue
+            : negateRuleValue) + weimuEquipBonus
         // 敌方手里明有【乐不思蜀】且己方有【桃】时，无懈留给大概率会乐前置位队友的乐：
         // 当前致死单点锦囊让目标濒死可以用桃救（目标即使就是前置位队友也一样），而被乐跳过出牌会损失整回合与超出手牌上限的牌。
         const reserveNegateForOverindulgence = (() => {

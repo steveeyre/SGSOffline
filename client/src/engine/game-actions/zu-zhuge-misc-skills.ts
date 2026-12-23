@@ -36,10 +36,11 @@
  *         你可以重铸受伤角色区域里的至多两张牌，然后你摸四张牌。
  *
  * 口径与简化（均写入 CHANGELOG）：
- * - 矫节：目标取首名有牌的其他角色（不逐目标结算「获得」）；「失去1点体力或变更势力至吴」取失去1点体力。
+ * - 矫节：目标取首名有牌的其他角色（不逐目标结算「获得」）；「失去1点体力或变更势力至吴」逐张询问二选一；
+ *   文本无「每回合限一次」，每次使用牌后均询问是否发动（首张牌类型按使用者本回合第一张牌计）。
  * - 抚驭：交给哪张牌、选谁、获得哪 X 张牌均由族诸葛诞本人手选（SKILL_CHOOSE_TARGET / SKILL_PICK_CARD），
  *   「回复1点体力或令其摸一张牌」也由本人选择。
- * - 承望：每回合首次使用一个花色即触发；阳取弃牌堆中各花色最高价值牌（花色不重复）；
+ * - 承望：每轮每种花色首次使用即触发；阳取弃牌堆中各花色最高价值牌（花色不重复）；
  *   阴重铸手牌中与此牌同花色的牌至多 X 张；转换态在每次触发后切换。
  * - 扶摇：不追踪“展示过/未展示过”的具体牌，阳仅记录展示、阴弃置一张最低价值手牌；
  *   可视为使用的单目标普通锦囊限定为【过河拆桥】【顺手牵羊】【无中生有】【决斗】【火攻】，本阶段每个牌名一次。
@@ -140,31 +141,87 @@ registerCardUsedHook((state, user, card) => {
     if (user.jiaojieFirstTypeTurn !== state.turnSerial) {
         user.jiaojieFirstTypeTurn = state.turnSerial
         user.jiaojieFirstType = String(card.category)
-        user.jiaojieUsedTurn = undefined
     }
-    if (user.jiaojieUsedTurn === state.turnSerial) return
-    user.jiaojieUsedTurn = state.turnSerial
-    let gainedAny = false
-    for (const other of state.generals) {
-        if (!user.alive) break
-        if (other === user || !other.alive) continue
-        if (other.hand.length === 0 && equipCardsOf(other).length === 0) continue
-        const gained = takeOneCardTo(state, other, user)
-        if (!gained) continue
-        gainedAny = true
-        addLog(state, `【${getGeneralName(user)}】【矫节】获得【${getGeneralName(other)}】一张牌`)
-        if (String(gained.category) !== (user.jiaojieFirstType ?? '')) {
-            if (kingdomOf(user) === 'wei') {
-                user.kingdomOverride = 'wu'
-                addLog(state, `【${getGeneralName(user)}】【矫节】获得牌类型与首张牌不同，变更势力至吴`)
-            } else {
-                addLog(state, `【${getGeneralName(user)}】【矫节】获得牌类型与首张牌不同，失去1点体力`)
-                loseHp(state, user, 1)
-            }
-        }
-    }
-    if (!gainedAny) user.jiaojieUsedTurn = undefined
+    // 文本没有「每回合限一次」：每次使用牌后都可询问是否发动
+    const hasTarget = state.generals.some(o => o !== user && o.alive
+        && (o.hand.length > 0 || equipCardsOf(o).length > 0))
+    if (!hasTarget) return
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, user),
+        context: {
+            skillId: JIAOJIE,
+            skillName: '矫节',
+            description: '你可以获得其他角色各一张牌；每有一张获得牌与本回合被使用的首张牌类型不同，你便失去1点体力或变更势力至吴',
+            options: [
+                { action: 'jiaojie', label: '发动【矫节】' },
+                { action: 'decline', label: '不发动' },
+            ],
+            zhugedan_zu_jiaojie_firstType: user.jiaojieFirstType ?? String(card.category),
+        },
+    })
+    addLog(state, `【${getGeneralName(user)}】可发动【矫节】`)
 })
+
+/** 矫节：每有一张获得牌与本回合首张牌类型不同，失去1点体力或变更势力至吴（逐张二选一） */
+function askJiaojieMismatch(state: GameState, general: GeneralInstance, remaining: number): void {
+    if (!general.alive || remaining <= 0) return
+    if (kingdomOf(general) !== 'wei') {
+        // 已不是魏势力（矫节是魏势力技）：之后的不同牌只能失去1点体力
+        loseHp(state, general, remaining)
+        addLog(state, `【${getGeneralName(general)}】【矫节】获得牌类型与首张牌不同，失去${remaining}点体力`)
+        return
+    }
+    state.pendingResponseQueue.push({
+        type: ResponseType.SKILL_ACTIVATE_CONFIRM,
+        targetGeneralIndex: indexOfGeneral(state, general),
+        context: {
+            skillId: 'zhugedan_zu_jiaojie_choice',
+            skillName: '矫节',
+            description: `有${remaining}张获得牌与本回合首张牌类型不同：失去1点体力或变更势力至吴`,
+            options: [
+                { action: 'loseHp', label: '失去1点体力' },
+                { action: 'toWu', label: '变更势力至吴' },
+            ],
+            zhugedan_zu_jiaojie_remaining: remaining,
+        },
+    })
+}
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, JIAOJIE, ((state, general, pending, data) => {
+    const action = String(data.action ?? 'decline')
+    state.pendingResponseQueue.shift()
+    if (action !== 'jiaojie') return
+    if (!general.alive || kingdomOf(general) !== 'wei') return
+    const firstType = String(ctxOf(pending).zhugedan_zu_jiaojie_firstType ?? general.jiaojieFirstType ?? '')
+    let mismatches = 0
+    for (const other of state.generals) {
+        if (!general.alive) break
+        if (other === general || !other.alive) continue
+        if (other.hand.length === 0 && equipCardsOf(other).length === 0) continue
+        const gained = takeOneCardTo(state, other, general)
+        if (!gained) continue
+        addLog(state, `【${getGeneralName(general)}】【矫节】获得【${getGeneralName(other)}】一张牌`)
+        if (String(gained.category) !== firstType) mismatches += 1
+    }
+    askJiaojieMismatch(state, general, mismatches)
+}) as ResponseHandler)
+
+registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhugedan_zu_jiaojie_choice', ((state, general, pending, data) => {
+    const action = String(data.action ?? 'loseHp')
+    const remaining = Number(ctxOf(pending).zhugedan_zu_jiaojie_remaining ?? 0)
+    state.pendingResponseQueue.shift()
+    if (!general.alive || remaining <= 0) return
+    if (action === 'toWu' && kingdomOf(general) === 'wei') {
+        general.kingdomOverride = 'wu'
+        addLog(state, `【${getGeneralName(general)}】【矫节】获得牌类型与首张牌不同，变更势力至吴`)
+        askJiaojieMismatch(state, general, remaining - 1)
+        return
+    }
+    loseHp(state, general, 1)
+    addLog(state, `【${getGeneralName(general)}】【矫节】获得牌类型与首张牌不同，失去1点体力`)
+    askJiaojieMismatch(state, general, remaining - 1)
+}) as ResponseHandler)
 
 function finishFuyuEffect(
     state: GameState,
@@ -365,13 +422,15 @@ const CHENGWANG = 'zhugezhan_zu_chengwang'
 registerCardUsedHook((state, user, card) => {
     if (!user.alive || !hasSkill(user, CHENGWANG)) return
     if (card.suit === CardSuit.NONE) return
-    if (user.chengwangTurn !== state.turnSerial) {
-        user.chengwangTurn = state.turnSerial
-        user.chengwangSuitsTurn = []
+    // 文本：「每轮你首次使用一个花色的牌后」——按轮（roundSerial）而非按回合重置
+    const round = currentRound(state)
+    if (user.chengwangRound !== round) {
+        user.chengwangRound = round
+        user.chengwangSuitsRound = []
     }
-    const suits = user.chengwangSuitsTurn ?? []
+    const suits = user.chengwangSuitsRound ?? []
     if (suits.includes(card.suit)) return
-    user.chengwangSuitsTurn = [...suits, card.suit]
+    user.chengwangSuitsRound = [...suits, card.suit]
     if (user.hp < 0) return
     addLog(state, `【${getGeneralName(user)}】【承望】${user.chengwangYang === false ? '（阴）' : '（阳）'}对自己造成1点伤害`)
     dealDamage(state, null, user, 1)
@@ -1013,8 +1072,6 @@ export function maybePhaseEndBatchSkills(state: GameState): void {
         if (hasSkill(g, DUANYANG)) maybeHuangzuDuanyangEnd(state, g)
     }
 }
-
-const BANJI_ID = 'xunshuang_zu_banji'
 
 function drawDuanyangFour(state: GameState, general: GeneralInstance): void {
     if (!general.alive) return

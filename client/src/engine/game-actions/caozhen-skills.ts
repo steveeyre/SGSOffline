@@ -18,6 +18,7 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget, askSkill, dealDamage, drawForGeneral } from './damage'
 
@@ -47,7 +48,7 @@ export function maybeCaozhenZhendi(state: GameState, general: GeneralInstance, f
     if (state.generals.filter(g => g.alive).length === 0) return
     askSkill(state, general, ZHENDI, '镇敌',
         '令一名角色摸一张牌，然后其不能使用和打出牌直到本回合结束或其的体力值改变',
-        { caozhenZhendiFrom: from })
+        { caozhen_zhendi_from: from })
     addLog(state, `【${getGeneralName(general)}】可发动【镇敌】`)
 }
 
@@ -61,13 +62,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ZHENDI, ((state, gene
     if (candidates.length === 0) return
     askChooseTarget(state, general, 'caozhen_zhendi_target', '镇敌',
         '选择一名角色：其摸一张牌，然后其不能使用和打出牌直到本回合结束或其的体力值改变',
-        candidates, { caozhenZhendiOwner: indexOfGeneral(state, general) })
+        candidates)
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caozhen_zhendi_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, ZHENDI)
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标已死亡' }
@@ -122,16 +123,16 @@ const runMingfa: SkillHandler = (state, general) => {
     if (candidates.length === 0) return { error: '没有体力值大于1的角色' }
     askChooseTarget(state, general, 'caozhen_mingfa_target', '明伐',
         '对一名体力值大于1的角色造成1点伤害，然后此技能失效直到其死亡或回复体力',
-        candidates, { mingfaOwner: indexOfGeneral(state, general) })
+        candidates)
     return
 }
 
 registerSkillHandler(MINGFA, runMingfa)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'caozhen_mingfa_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, MINGFA)
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
     if (!target?.alive || target.hp <= 1) return { error: '该角色体力值不大于1' }

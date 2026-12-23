@@ -8,9 +8,9 @@ import { ResponseType } from 'sgsoffline-shared'
 import { cardFullName } from '../card-utils'
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponseMatched, ResponseHandler } from '../skill-registry'
-import { expTakeAreaCard } from './skill-primitives'
+import { takeCardFromArea } from './skill-primitives'
 
 const sunluyuMumuMatched: ResponseHandler = (state, general, pending, data) => {
     const action = data.action as string | undefined
@@ -21,12 +21,12 @@ const sunluyuMumuMatched: ResponseHandler = (state, general, pending, data) => {
     const ownerIdx = ctx.areaOwnerIndex as number
     const owner = state.generals[ownerIdx]
     if (!owner || cardIds.length === 0) return
-    const taken = expTakeAreaCard(state, owner, cardIds[0])
+    const taken = takeCardFromArea(state, owner, cardIds[0])
     if (!taken) return
     addLog(state, `【${getGeneralName(general)}】【穆穆】弃置【${getGeneralName(owner)}】的${cardFullName(taken)}`)
     return
 }
 
 registerSkillResponseMatched(ResponseType.SKILL_PICK_CARD, 'sunluyu_mumu',
-    (pending) => { const ctx = pendingCtx(pending); return ctx.sunluyu_mumu_mode === 'discard' },
+    (pending) => skillPendingCtx(pending, 'sunluyu_mumu').sunluyu_mumu_mode === 'discard',
     sunluyuMumuMatched)

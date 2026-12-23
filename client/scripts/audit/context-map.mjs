@@ -15,7 +15,27 @@ const walk = (d) => {
 walk(join(ROOT, 'src'))
 
 const ctxSrc = readFileSync(join(ROOT, 'src/engine/pending-context.ts'), 'utf8')
-const fields = [...new Set([...ctxSrc.matchAll(/^\s+([A-Za-z_][A-Za-z0-9_]*)\?:/gm)].map((m) => m[1]))]
+// 只取 PendingContext 本体的字段：从类型声明左花括号开始按深度 1 收集，
+// 不把 PendingSkillOption / ShefuResumeContext 的字段算成上下文键（与 _context-keys-check 同口径）。
+const ctxFieldNames = (src) => {
+    const start = src.search(/export type PendingContext = \{/)
+    if (start < 0) return []
+    const open = src.indexOf('{', start)
+    const out = []
+    let depth = 0
+    for (const line of src.slice(open).split('\n')) {
+        const field = /^\s+([A-Za-z_][A-Za-z0-9_]*)\?:/.exec(line)
+        if (depth === 1 && field) out.push(field[1])
+        const code = line.replace(/\/\/.*$/, '').replace(/'(?:[^'\\]|\\.)*'/g, "''")
+        for (const ch of code) {
+            if (ch === '{') depth += 1
+            else if (ch === '}') depth -= 1
+        }
+        if (depth === 0) break
+    }
+    return [...new Set(out)]
+}
+const fields = ctxFieldNames(ctxSrc)
 
 // 技能 id 集合：注册调用里的裸字符串 + skillId: '...'
 const ids = new Set()

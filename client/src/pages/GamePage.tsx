@@ -32,7 +32,7 @@ import { cardNameOf, suitSymbol, valueName } from '../engine/card-utils'
 import { getGeneralById } from '../engine/generals'
 import { TACTICS } from '../modes/Roguelike/roguelike-run'
 import { getTdSession, isTdBattleActive, tdBattleBarInfo } from '../modes/TowerDefense/td-session'
-import { exitLocalMatch, getCoachSuggestions, getLocalPace, getLocalState, getPoolStats, getRogueBattleStatus, isLocalMatchActive, setLocalPace, type CoachSuggestion, type PoolStats } from '../engine/local-dispatch'
+import { exitLocalMatch, exportLocalBugBundle, getCoachSuggestions, getLocalPace, getLocalState, getPoolStats, getRogueBattleStatus, isLocalMatchActive, setLocalPace, type CoachSuggestion, type PoolStats } from '../engine/local-dispatch'
 import { cardUseInfo, usableCardIds } from '../engine/legal-actions'
 import { pairBoardSeats } from '../modes/HappyPair/pair-match'
 import './GamePage.css'
@@ -46,7 +46,7 @@ import { playSfx, type SfxKind } from '../audio/sfx'
 import { LINE_TONE_COLOR, lineToneOf } from './game/card-tones'
 import { oppRowOrder } from './game/board-rows'
 import { GENERAL_NAMES, GeneralPanel, PlayingCard, equipTooltipContent } from './game/display-parts'
-import { LogRow } from './game/log-row'
+import { LogRow, isKeyLogEntry, isMyFactionLogEntry } from './game/log-row'
 import { noteRender } from '../perf/render-count'
 import { ACTIVE_SKILLS_FOR, acquiredSkillDefs, panelSkillDefsOf, rennengSkillDefsFor, huangtianSkillDefsFor } from './game/skill-buttons'
 import { respondPromptAllowed } from './game/respond-prompt'
@@ -56,9 +56,10 @@ import { NegatePanel } from './game/panels/negate-panel'
 import { HandArea } from './game/hand-area'
 import { pendingResponseDescOf } from './game/respond-desc'
 import { ViewSkillRow, ZhenshanRow } from './game/view-skill-row'
-import { ViewCard } from './game/view-card'
+import { ViewCard, roleLabelOf } from './game/view-card'
 import { EquipDock } from './game/equip-dock'
 import { ActionDock } from './game/dock/action-dock'
+import { AskBand } from './game/ask-band'
 import { boardTargetPromptOf } from './game/dock/board-target'
 import type { DockCtx } from './game/dock/context'
 import { ActionUnitPanel } from './game/panels/action-unit-panel'
@@ -231,10 +232,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const [handOrder, setHandOrder] = useState<string[]>([])
     // 日志面板默认只渲染最近若干条，超长对局里前面的日志可手动展开
     const [showAllLog, setShowAllLog] = useState(false)
+    // 日志降噪：按事件类型筛选 + 折叠整个日志流（主视角卡仍常驻右栏底部）
+    const [logFilter, setLogFilter] = useState<'all' | 'key' | 'ally'>('all')
+    const [logCollapsed, setLogCollapsed] = useState(false)
 
     // 复盘：点日志复制 ID，并攒成本机清单，之后一次性粘给分析脚本
     const [reviewNotice, setReviewNotice] = useState('')
     const [reviewCount, setReviewCount] = useState(() => getReviewQueue().length)
+    // 报 bug：点中的日志所在的操作步（报 bug 以它为准；没点过就是最近一步）
+    const [bugAnchor, setBugAnchor] = useState<LogEntry | null>(null)
     const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null)
     const reviewNoticeTimer = useRef<number | null>(null)
     useEffect(() => () => {
@@ -245,6 +251,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     useEffect(() => {
         if (!reviewMatchId) return
         setReviewCount(pruneReviewQueue(reviewMatchId).length)
+        setBugAnchor(null)
     }, [reviewMatchId])
 
     function notifyReview(text: string) {
@@ -254,6 +261,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     }
 
     async function handleLogClick(entry: LogEntry) {
+        setBugAnchor(entry)
         const id = logReviewId(entry)
         if (!id) {
             notifyReview('这条日志没有复盘 ID（在线对局不落在本机记录）')
@@ -261,6 +269,13 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         }
         setReviewCount(pushReviewId(id).length)
         notifyReview(await copyText(id) ? `已复制 ${id}` : `剪贴板不可用，请手动记录 ${id}`)
+    }
+
+    // 报 bug：导出点中日志所在步骤（未点时取最近一步）的现场包 JSON
+    function handleExportBug() {
+        const anchor = bugAnchor ? { actionSeq: bugAnchor.actionSeq, logSeq: bugAnchor.seq } : null
+        const file = exportLocalBugBundle(anchor)
+        notifyReview(file ? `已导出 ${file}，在对话里说一句哪里不对` : '没有可导出的对局现场（本局还没有操作记录）')
     }
 
     // 日志行的点击回调用稳定引用包一层：函数每渲染都新建，直接传给 `memo(LogRow)`
@@ -309,9 +324,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const rogueMode = isSpireVariant(gameState.variant)
     // 座位角标写什么由模式决定：只有统率三军有「主帅 / 前锋」这层身份，
     // 斗地主与欢乐成双只分阵营，写「帅 / 锋」是错的（那是统率的词）；4v4 另标座位号与主公。
-    const seatBadge: 'role' | 'faction' | 'none' | 'four' = rogueMode ? 'none'
+    const seatBadge: 'role' | 'faction' | 'none' | 'four' | 'ddz' = rogueMode ? 'none'
         : isFour ? 'four'
-            : (isDdz || isPair) ? 'faction' : 'role'
+            : isDdz ? 'ddz'
+                : isPair ? 'faction' : 'role'
+    // 身份文案统一给座位角标和阵亡印章用：斗地主写地主/农民，不再只写暖/冷
+    // 身份文案统一给座位角标和阵亡印章用：文案表只在 view-card 的 roleLabelOf 维护一份；
+    // 爬塔不标身份（座位角标也是 none）。
+    const identityLabelOf = (g: GeneralClientView): string | undefined =>
+        rogueMode ? undefined : roleLabelOf(g, { isDdz, isPair, isFour, rogueMode })
 
     // 统率三军暖色方在 generals 数组中是 暖B→暖主→暖A，需要反转为 暖A→暖主→暖B 以形成环形座次；
     // 爬塔的 allyIds 是 主将→队友 的顺序，不适用这套环形反转。
@@ -418,6 +439,11 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const displayGeneralIdx = viewingGeneralIdx ?? respondingIdx
         ?? (activeGeneral?.faction === myFaction ? activeGeneralIndex : ownFallbackIdx)
     const visibleLog = showAllLog || log.length <= LOG_RECENT_LIMIT ? log : log.slice(-LOG_RECENT_LIMIT)
+    const filteredLog = visibleLog.filter((entry) => {
+        if (logFilter === 'key') return isKeyLogEntry(entry)
+        if (logFilter === 'ally') return isMyFactionLogEntry(entry, generals, myFaction)
+        return true
+    })
     const displayGeneral = displayGeneralIdx >= 0 ? generals[displayGeneralIdx] : null
     const isViewingActive = displayGeneralIdx === activeGeneralIndex
     const isViewingResponding = respondingIdx !== null && displayGeneralIdx === respondingIdx
@@ -444,7 +470,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         && canInteractWithHand
     // 压暗只表示「当前选牌不收这张」；别人的回合（canSelectCards=false）手牌照常展示，不降透明度
     const handCardDimmed = (card: Card) => canSelectCards
-        && activeSkillId === 'chengong_mingce'
+        && (activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce')
         && !isMingceCard(card)
 
     // 手牌一多就压缩间距而不是缩牌面：牌面尺寸固定，逐步叠压直到放得下；
@@ -526,7 +552,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 : '先点选正在行动（或需要响应）的武将，再点它的手牌')
             return
         }
-        if (activeSkillId === 'chengong_mingce') {
+        if (activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce') {
             const card = displayGeneral?.hand?.find(c => c.id === cardId)
             if (!card || !isMingceCard(card)) return
         }
@@ -1683,16 +1709,29 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     </div>
                 )
             })()}
-            {/* 牌堆 / 弃牌堆 / 记牌：牌桌右上角小框 */}
-            {/* 第 N 轮与当前阶段常驻左上角（塔防有自己顶部信息条，不重复挂） */}
-            {!isTdBattleActive() && (
-                <div className="table-round-chip" {...hintTip('当前轮次与阶段')}>
-                    <span className="table-round-num">第 {Math.max(1, roundState?.roundNumber ?? 1)} 轮</span>
-                    <span className="table-round-phase">{PHASE_BANNER_LABEL[turnPhase] ?? ''}</span>
-                </div>
-            )}
+            {/* 顶部对局状态条：轮次 / 当前阶段 / 当前行动者 / 牌堆余牌 集中在一行（塔防有自己顶部信息条，不重复挂） */}
+            {!isTdBattleActive() && (() => {
+                const activeName = activeGeneral
+                    ? (GENERAL_NAMES[activeGeneral.generalId] ?? activeGeneral.generalId)
+                    : ''
+                return (
+                    <div className="table-statusbar" {...hintTip('对局状态：轮次 · 当前阶段 · 当前行动者 · 牌堆余牌')}>
+                        <span className="tsb-item tsb-round">第 <b>{Math.max(1, roundState?.roundNumber ?? 1)}</b> 轮</span>
+                        <span className="tsb-sep" aria-hidden="true" />
+                        <span className="tsb-item tsb-phase">{PHASE_BANNER_LABEL[turnPhase] ?? '—'}</span>
+                        <span className="tsb-sep" aria-hidden="true" />
+                        <span className={`tsb-item tsb-actor${isMyTurn ? ' mine' : ''}`}>
+                            <i className="tsb-dot" aria-hidden="true" />
+                            {activeGeneral
+                                ? `${activeName}${isMyTurn ? '（你）' : aiThinking ? ' · 思考中' : ''}`
+                                : (aiThinking ? '对方思考中' : '等待行动')}
+                        </span>
+                        <span className="tsb-sep" aria-hidden="true" />
+                        <span className="tsb-item table-chip-deck">牌堆 <b>{gameState.deckCount}</b></span>
+                    </div>
+                )
+            })()}
             <div className="table-chips">
-                <div className="table-chip table-chip-deck">牌堆<b>{gameState.deckCount}</b></div>
                 <div className="table-chip click" role="button" tabIndex={0}
                     {...hintTip('查看公开信息下的剩余关键牌')}
                     onClick={openPoolStats}
@@ -1730,6 +1769,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             isTarget={selectedTargets.includes(idx)}
                             isDragAllowed={!!dragVisual?.allowed.includes(idx)}
                             seatBadge={seatBadge}
+                            identityLabel={identityLabelOf(g)}
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
                             isCandidate={isBoardCandidate(idx)}
                             isUnreachable={distanceDimOf(idx)}
@@ -1820,6 +1860,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             isTarget={selectedTargets.includes(idx)}
                             isDragAllowed={!!dragVisual?.allowed.includes(idx)}
                             seatBadge={seatBadge}
+                            identityLabel={identityLabelOf(g)}
                             /* 己方席位的装备照画：斗地主一个人看左下栏就够，但统率三军 / 欢乐成双
                                这类团队模式要一眼看全友方三名武将的装备，座位卡上不能省 */
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
@@ -1906,11 +1947,15 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     /* 询问 / 操作条：不再浮在牌桌上方，而是和「整理手牌」并排——
                        它原来吸在 bottom:190px，会压住下排武将卡的装备栏 */
                     dock={(
-                        <div className="action-btns action-dock">
-                            {/* 行动引导：用一句话回答「现在该我做什么」，不再让人从一堆按钮里猜 */}
-                            {/* 出牌按钮 / 技能询问面板 / 兜底响应：全在登记表里，见 game/dock/action-dock.tsx */}
-                            <ActionDock ctx={dockCtx} />
-                        </div>
+                        <>
+                            {/* 询问操作带：当前在等什么 + 已选牌/目标计数，紧贴按钮左侧 */}
+                            <AskBand ctx={dockCtx} />
+                            <div className="action-btns action-dock">
+                                {/* 行动引导：用一句话回答「现在该我做什么」，不再让人从一堆按钮里猜 */}
+                                {/* 出牌按钮 / 技能询问面板 / 兜底响应：全在登记表里，见 game/dock/action-dock.tsx */}
+                                <ActionDock ctx={dockCtx} />
+                            </div>
+                        </>
                     )}
                 />
             </div>
@@ -1946,6 +1991,12 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             音效：{muted ? '关' : '开'}
                         </button>
                     )}
+                    {!isSpectator && (
+                        <button className="log-sidebar-btn" {...hintTip('导出点中日志所在步骤的现场包（没点过则取最近一步），用于离线复现 bug')}
+                            onClick={handleExportBug}>
+                            报bug{bugAnchor?.actionSeq !== undefined ? `·a${bugAnchor.actionSeq}` : ''}
+                        </button>
+                    )}
                     <button className="log-sidebar-btn" {...hintTip('点击日志复制复盘 ID；Shift+点击清空清单')}
                         onClick={(ev) => { if (ev.shiftKey) handleClearReviewQueue(); else void handleCopyReviewQueue() }}>
                         复盘 {reviewCount}
@@ -1964,6 +2015,41 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                         }}>新开一局</button>
                     )}
                 </div>
+            </div>
+            {/* 日志降噪条：按事件类型着色 + 筛选（全部 / 关键 / 我方）+ 折叠 */}
+            <div className="log-filter-row" role="tablist" aria-label="日志筛选">
+                {([
+                    ['all', '全部'],
+                    ['key', '关键'],
+                    ['ally', '我方'],
+                ] as const).map(([key, label]) => (
+                    <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={logFilter === key}
+                        className={`log-filter-btn${logFilter === key ? ' active' : ''}`}
+                        {...hintTip(key === 'key'
+                            ? '只看关键事件：伤害、阵亡、觉醒、判定、无懈、拼点与技能发动'
+                            : key === 'ally'
+                                ? '只看发起者或目标里有己方阵营的日志'
+                                : '显示全部日志')}
+                        onClick={() => setLogFilter(key)}
+                    >
+                        {label}
+                    </button>
+                ))}
+                <span className="log-filter-count" {...hintTip('当前筛选下的条数 / 已载入条数')}>
+                    {filteredLog.length}/{visibleLog.length}
+                </span>
+                <button
+                    type="button"
+                    className="log-filter-btn log-collapse-btn"
+                    {...hintTip(logCollapsed ? '展开日志' : '折叠日志，只保留主视角武将卡')}
+                    onClick={() => setLogCollapsed((v) => !v)}
+                >
+                    {logCollapsed ? '展开' : '折叠'}
+                </button>
             </div>
             {reviewNotice && <div className="review-notice">{reviewNotice}</div>}
             {rogue && (
@@ -2129,16 +2215,23 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                 </div>,
                 document.body,
             )}
-            <div className="action-log">
-                {[...visibleLog].reverse().map((entry, i) => (
-                    <LogRow key={entry.seq ?? `idx-${i}`} entry={entry} onClick={handleLogRowClick} />
-                ))}
-                {log.length > LOG_RECENT_LIMIT && (
-                    <button className="btn btn-secondary log-expand-btn" onClick={() => setShowAllLog(v => !v)}>
-                        {showAllLog ? `收起，只看最近 ${LOG_RECENT_LIMIT} 条` : `展开更早的日志（共 ${log.length} 条）`}
-                    </button>
-                )}
-            </div>
+            {!logCollapsed && (
+                <div className="action-log">
+                    {filteredLog.length === 0 && (
+                        <div className="log-empty">
+                            {logFilter === 'key' ? '当前没有关键事件日志' : logFilter === 'ally' ? '当前没有我方相关日志' : '暂无日志'}
+                        </div>
+                    )}
+                    {[...filteredLog].reverse().map((entry, i) => (
+                        <LogRow key={entry.seq ?? `idx-${i}`} entry={entry} onClick={handleLogRowClick} />
+                    ))}
+                    {log.length > LOG_RECENT_LIMIT && logFilter === 'all' && (
+                        <button className="btn btn-secondary log-expand-btn" onClick={() => setShowAllLog(v => !v)}>
+                            {showAllLog ? `收起，只看最近 ${LOG_RECENT_LIMIT} 条` : `展开更早的日志（共 ${log.length} 条）`}
+                        </button>
+                    )}
+                </div>
+            )}
 
                 {/* 主视角：跟游戏日志同一列，钉在右栏底部——三国杀 OL 就是「日志在上、武将在下」。
                     立绘、竖排勾玉、「手牌数/上限」、技能行都在这一块里，底边带只剩装备栏与手牌。 */}
@@ -2165,6 +2258,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 generalIndex={displayGeneralIdx}
                                 gameState={gameState}
                                 rogueMode={rogueMode}
+                                activatingSkillId={activeSkillId}
                                 onSkillClick={(skill) => {
                                     clearSelection()
                                     // 经典黄盖【苦肉】不选牌不选目标，点了直接结算，不进「激活中」确认模式

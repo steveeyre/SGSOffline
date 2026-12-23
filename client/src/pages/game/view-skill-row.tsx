@@ -13,8 +13,9 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CardCategory, ResponseType, SkillType, type GameStateClientView, type GeneralClientView, type PendingResponse } from 'sgsoffline-shared'
+import { CardCategory, CardSuit, ResponseType, SkillType, type GameStateClientView, type GeneralClientView, type PendingResponse } from 'sgsoffline-shared'
 import { getGeneralById } from '../../engine/generals'
+import { suitSymbol, valueName } from '../../engine/card-utils'
 import { currentPhaseKey } from '../../engine/game-actions/base'
 import { generalHasSkill, skillBlockedReason } from '../../engine/skill-state'
 import { getLocalState } from '../../engine/local-dispatch'
@@ -29,6 +30,8 @@ export interface SkillButtonState {
     disabledNote: string
     /** 按钮名字后面的后缀：`·失效` / `·已用` / `·1/2` */
     suffix: string
+    /** 按钮内部的小角标：渐营显示上一张牌的花色点数 */
+    badge?: string
     useCount: number
     /** null = 理论无限发动（不显示次数后缀，也不按次数灰按钮） */
     maxUses: number | null
@@ -55,7 +58,10 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
         const st = getLocalState()
         if (!st) return undefined
         const eng = st.generals[generalIndex]
-        if (!eng || !generalHasSkill(eng, skill.id)) return undefined
+        if (!eng) return undefined
+        const hasSkillForButton = generalHasSkill(eng, skill.id)
+            || (skill.id === 'daqiao_jie_guose_discard' && generalHasSkill(eng, 'daqiao_jie_guose'))
+        if (!hasSkillForButton) return undefined
         return skillBlockedReason(eng, skill.id, {
             turnSerial: st.turnSerial,
             // 技能里的「每轮限一次」都以 roundSerial 为基准，别传行动单元大回合 roundNumber
@@ -73,7 +79,8 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
         ? !gameState.generals.some((g) => g.alive && g !== general
             && (g.hand?.length ?? g.handCount ?? 0) > 0
             && !(general.qiangyiUsedSeats ?? []).includes(gameState.generals.indexOf(g)))
-        : general.usedLimitedSkills?.includes(skill.id)
+        // usedIds 含 usedWith：引擎按基础 id 记限定技已用时（界乱武记在 jiaxu_luanwu），变体按钮同样要变灰
+        : general.usedLimitedSkills?.some((id) => usedIds.includes(id))
     const levelLocked = skill.jzLevel !== undefined
         && (general.jiaozhaoUpgrade ?? 0) < skill.jzLevel
     const usedThisRound = skill.roundField !== undefined
@@ -95,7 +102,10 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
     // 无限发动的技能没有次数上限：用过后不显示 `·N/99` 这类伪计数
     const suffix = blockedReason ? '·失效' : (usedThisTurn || usedThisRound ? '·已用' : (maxUses !== null && useCount > 0 ? `·${useCount}/${maxUses}` : ''))
 
-    return { disabled, disabledNote, suffix, useCount, maxUses }
+    const badge = (skill.id === 'jushou_jie_jianying' || skill.id === 'jushou_jianying') && general.lastUsedCard
+        ? `${suitSymbol(general.lastUsedCard.suit as CardSuit)}${valueName(general.lastUsedCard.value)}`
+        : undefined
+    return { disabled, disabledNote, suffix, badge, useCount, maxUses }
 }
 
 /** 类型角标：锁定技、觉醒技、限定技、被动技各一个记号，名字前一眼可辨 */
@@ -121,6 +131,7 @@ interface RowItem {
     disabled?: boolean
     title?: string
     suffix?: string
+    badge?: string
     label?: string
     /** 装备主动入口（丈八蛇矛 / 木牛流马）：点了之后走各自的伪技能 id */
     equipAction?: 'zhangba' | 'muniu'
@@ -134,6 +145,8 @@ export type ViewSkillRowProps = Omit<SkillButtonStateInput, 'skill'> & {    /** 
     interactive: boolean
     /** 点某个技能：页面负责清空选牌，经典黄盖【苦肉】则直接结算 */
     onSkillClick: (skill: SkillDef) => void
+    /** 当前正在发动的主动技能（含装备主动入口的伪技能 id）：对应的按钮高亮闪烁，提示已进入技能发动环节 */
+    activatingSkillId?: string | null
     /** 装备丈八蛇矛时多出来的「两张手牌当杀」入口 */
     onZhangbaClick: () => void
     /** 装备木牛流马时多出来的「扣置 / 移交 / 取回」入口 */
@@ -141,7 +154,7 @@ export type ViewSkillRowProps = Omit<SkillButtonStateInput, 'skill'> & {    /** 
 }
 
 export function ViewSkillRow(props: ViewSkillRowProps) {
-    const { skills, tags, interactive, general, generalIndex, gameState, rogueMode, onSkillClick, onZhangbaClick, onMuniuClick } = props
+    const { skills, tags, interactive, general, generalIndex, gameState, rogueMode, onSkillClick, onZhangbaClick, onMuniuClick, activatingSkillId } = props
     // 势力技只画当前势力的那个：群势力看「整兵」、变更到魏之后才换「突围」
     const visibleSkills = useMemo(() => skills
         .filter((skill) => !skill.requireAcquired
@@ -163,6 +176,7 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 disabled,
                 title: `${skill.desc}${interactive ? st.disabledNote : '（现在不是你出牌阶段，或正在结算中）'}`,
                 suffix: interactive ? st.suffix : '',
+                badge: st.badge,
                 label: skill.name,
             })
         }
@@ -260,11 +274,19 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
 
     const renderButton = (item: RowItem, inPanel = false) => {
         const skill = item.skill
+        // 技能发动环节：玩家点了技能、还需要选目标 / 代价（手牌、装备）或点「确定」，
+        // 原按钮在激活期是置灰态，单靠置灰看不出「正在等谁」，这里高亮闪烁提示当前环节
+        const activating = !!activatingSkillId && (
+            (skill?.id === activatingSkillId)
+            || (item.equipAction === 'zhangba' && activatingSkillId === 'equip_zhangba_spear')
+            || (item.equipAction === 'muniu' && activatingSkillId === 'equip_muniu_liuma')
+        )
         return (
             <button
                 key={item.key}
-                className={`btn btn-skill ${item.disabled ? 'btn-disabled' : ''}`}
+                className={`btn btn-skill ${item.disabled ? 'btn-disabled' : ''} ${activating ? 'btn-skill-activating' : ''}`}
                 disabled={item.disabled}
+                aria-pressed={activating || undefined}
                 onClick={() => {
                     if (inPanel) setOpenPanel(false)
                     if (skill) onSkillClick(skill)
@@ -274,6 +296,7 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 title={item.title}
             >
                 {item.label}{skill ? conversionTag(general, skill.id) : ''}
+                {item.badge ? <span className="skill-badge">{item.badge}</span> : null}
                 {item.suffix ? <span className="skill-use">{item.suffix}</span> : null}
             </button>
         )

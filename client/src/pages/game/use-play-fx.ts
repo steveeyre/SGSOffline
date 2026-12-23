@@ -11,6 +11,7 @@ import {
 import type { ClipDef } from '../../fx/effect-clips'
 import { cardNameOf } from '../../engine/card-utils'
 import { getGeneralById, getSkillDefById } from '../../engine/generals'
+import { GENERAL_IMAGE } from '../../data/generalImages'
 import { lineToneOf, hitTextureOf } from './card-tones'
 import { parseJudge } from './judge-parse'
 import { isDelayedJudge, judgeVerdict } from './judge-verdict'
@@ -41,6 +42,11 @@ function makePointCache(fxRoot: HTMLDivElement) {
         cache.set(i, point)
         return point
     }
+}
+
+/** 武将原画：觉醒 / 击杀演出用；没有原画的武将返回 undefined，动画只播原有部分 */
+function artOf(general: GeneralClientView | undefined): string | undefined {
+    return general ? GENERAL_IMAGE[general.generalId] : undefined
 }
 
 /** 把上手的那张杀记住：引擎的伤害事件不带属性，只能按「最近一次出的杀」近似映射。
@@ -193,6 +199,8 @@ export function usePlayFx({
                     firstBlood,
                     label: wushuang ? `无双 · ${label}` : label,
                     tone: wushuang ? 'wushuang' : 'kill',
+                    // 武将完成击杀时亮出击杀者原画；非击杀的阵亡不放
+                    art: enemyKill && e.actor !== undefined ? artOf(generals[e.actor]) : undefined,
                 })
                 setFx({ kind: 'hit', target, from: e.actor, key: now })
                 sfx('damage')
@@ -288,6 +296,15 @@ export function usePlayFx({
                 // 牌名不再另起一个中央大字：落桌的逐帧素材本身就是牌名，
                 // 两个同样的字叠在正中只会互相盖住（有素材的牌才这样）
                 if (!clip) setPlayBanner({ name, key: Date.now() })
+            } else if (e.kind === 'awaken') {
+                const at = e.actor !== undefined ? panelPoint(e.actor) : (fxRoot ? centerIn(fxRoot, fxRoot) : null)
+                const def = e.skillName ? getSkillDefById(e.skillName) : undefined
+                fxRef.current?.awakenCast({
+                    at: at ?? undefined,
+                    label: def?.name ?? e.skillName,
+                    art: e.actor !== undefined ? artOf(generals[e.actor]) : undefined,
+                })
+                sfx('skill')
             } else if (e.kind === 'skill' && e.skillName) {
                 const def = getSkillDefById(e.skillName)
                 const name = def?.name ?? e.skillName
@@ -345,6 +362,17 @@ export function usePlayFx({
             }
             sfx('play')
             if (!clip) setPlayBanner({ name: meta.cardName, key: Date.now() })
+            return
+        }
+        if (meta.flags?.includes('awaken') && meta.actorSeat !== undefined) {
+            const def = meta.skillName ? getSkillDefById(meta.skillName) : undefined
+            fxRef.current?.awakenCast({
+                at: logPoint(meta.actorSeat) ?? undefined,
+                label: def?.name ?? meta.skillName,
+                art: artOf(generals[meta.actorSeat]),
+            })
+            setFx({ kind: 'pointer', target: -1, from: meta.actorSeat, card: meta.skillName, key: Date.now() })
+            sfx('skill')
             return
         }
         if (meta.visual === 'skill' && meta.actorSeat !== undefined && meta.skillName) {

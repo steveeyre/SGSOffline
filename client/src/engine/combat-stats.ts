@@ -109,6 +109,35 @@ function evidenceOf(state: GameState, faction: Faction, seat: number | undefined
 }
 
 /**
+ * 这次打点来自哪个入口：
+ * - `active`：主动技入口 `handleUseSkill`（出牌阶段点技能按钮）；
+ * - `confirm`：`SKILL_ACTIVATE_CONFIRM` 确认型技能的确认动作（含主动技发起后自带的同 id 二次确认）；
+ * - `pick`：选牌/选目标的后续步骤里补记的发动（如 SP伏皇后【密图】）。
+ * 主动技先 `active` 打点、处理器再推一条同 `skillId` 的确认询问时，确认也会打一次点——
+ * 那是同一次发动的两步，对账器按 origin 去重。
+ */
+export type SkillUseOrigin = 'active' | 'confirm' | 'pick' | 'other'
+
+/**
+ * 「一次技能真正发动」的观察者。`noteSkillUsed` 每次打点时同步通知，
+ * 返回的函数在本次发动被撤销（`undoSkillUsed`）时调用——比如主动技实现校验失败退回。
+ * 离线规则对账器（rule-reconciler.ts）订阅它：日志行数不等于发动次数，
+ * 一次发动可能写多条「发动【X】」文案，真正发动只有这里一处。
+ */
+export type SkillUseListener = (
+    state: GameState,
+    actor: GeneralInstance,
+    skillName: string,
+    origin: SkillUseOrigin,
+) => (() => void) | void
+
+const skillUseListeners: SkillUseListener[] = []
+
+export function addSkillUseListener(listener: SkillUseListener): void {
+    if (!skillUseListeners.includes(listener)) skillUseListeners.push(listener)
+}
+
+/**
  * 技能发动的统一钩子。
  *
  * 技能在“真正发动”的那一刻显式调用（主动技入口、确认型技能入口，或技能实现内部），
@@ -119,9 +148,15 @@ export function noteSkillUsed(
     state: GameState,
     actor: GeneralInstance | undefined,
     skillName: string | undefined,
+    origin: SkillUseOrigin = 'other',
 ): (() => void) | undefined {
     if (!actor || !skillName) return undefined
-    if (STATS_EXEMPT_SKILLS.has(skillName)) return undefined
+    // 观察者在统计豁免判断之前通知：对账只看「是否真的发动」，与战绩是否统计无关
+    const listenerUndos = skillUseListeners.map((cb) => cb(state, actor, skillName, origin))
+    const undoListeners = () => {
+        for (const undo of listenerUndos) undo?.()
+    }
+    if (STATS_EXEMPT_SKILLS.has(skillName)) return undoListeners
     const evidence = evidenceOf(state, actor.faction, state.generals.indexOf(actor), skillName)
     const side = sideOf(ensureBattleStats(state), actor.faction)
     const prev = { activated: evidence.activated, details: evidence.details, hookPending: evidence.hookPending, hookedTurn: evidence.hookedTurn }
@@ -142,6 +177,7 @@ export function noteSkillUsed(
         evidence.details = prev.details
         evidence.hookPending = prev.hookPending
         evidence.hookedTurn = prev.hookedTurn
+        undoListeners()
     }
 }
 

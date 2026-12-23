@@ -42,7 +42,7 @@ export interface CardUseDeps {
     cannotUseHandCards: (...args: any[]) => any
     consumeTuishiBuff: (...args: any[]) => any
     dispatchCardUse: (...args: any[]) => any
-    expShefuNegateAvailable: (...args: any[]) => any
+    shefuNegateApplies: (...args: any[]) => any
     handleBasicCard: (...args: any[]) => any
     handleTrickCard: (...args: any[]) => any
     handleUseSkillImpl: (...args: any[]) => any
@@ -311,7 +311,7 @@ export function handleUseCardImpl(
     general.aoeExclude = Array.isArray(aoeExcludeRaw) ? (aoeExcludeRaw as number[]) : undefined
 
     // 设伏（程昱）：其他角色于你的回合外使用牌时，可移去“伏兵”令此牌无效
-    if (!data.extra?.shefuChecked && deps.expShefuNegateAvailable(state, general, card, data)) return
+    if (!data.extra?.shefuChecked && deps.shefuNegateApplies(state, general, card, data)) return
 
     // 止息（孙鲁育）/ 屯储（李丰）：本阶段不能使用牌
     const expBlocked = expansionCardUseBlocked(general, card)

@@ -7,14 +7,14 @@ import { addLog, getActiveGeneral, getAttackRange } from '../game-state'
 import { getGeneralName, getGeneralById } from '../generals'
 import { cardFullName, isSlashName, isSlashCard } from '../card-utils'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type SkillHandler } from '../skill-registry'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerCardUseInterceptHook } from './card-use-intercept'
 import { registerDamagePreventHook } from './damage-prevent-hooks'
 import { registerDamageModifyHook } from './damage-modify-hooks'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerDeathRecordedHook, registerDyingDeathInterceptHook } from './dying-hooks'
 import { engineDeps } from './generals-shared'
-import { askChooseTarget, askSkill, dealDamage, drawForGeneral, virtualCardRegistry, currentPhaseKey, findCardAnywhere } from './damage'
+import { askChooseTarget, askSkill, dealDamage, drawForGeneral, virtualCardRegistry, currentPhaseKey, findCardAnywhere, drawCardsToHand } from './damage'
 import { askPickCard } from './skill-primitives'
 import { clearEquipSlot, currentRound, discardCardsOf, hasSkill, indexOfGeneral, isWithinDistanceOne, recoverHp, detachCardFromHandOrEquip, luansuoCardAsIronChain } from './base'
 import { randomInt, shuffleInPlace } from '../rng'
@@ -65,13 +65,6 @@ function isBlackCard(card: Card): boolean {
 
 function isRedCard(card: Card): boolean {
     return card.suit === CardSuit.HEART || card.suit === CardSuit.DIAMOND
-}
-
-function drawCardsTo(state: GameState, general: GeneralInstance, n: number): number {
-    if (n <= 0 || !general.alive) return 0
-    const drawn = drawForGeneral(state, general, n)
-    general.hand.push(...drawn)
-    return drawn.length
 }
 
 function moveHandCard(state: GameState, from: GeneralInstance, to: GeneralInstance, cardId: string): Card | undefined {
@@ -447,7 +440,7 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
         const res = engineDeps().useVirtualSlash(state, actor, targetIdx, { label: '【摹画】', noRange: true, noLimit: true })
         if (res && 'error' in res) { addLog(state, `【摹画】${res.error}`); return }
         if (aliveTargets.includes(targetIdx)) {
-            const n = drawCardsTo(state, owner, 1)
+            const n = drawCardsToHand(state, owner, 1)
             addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
         }
         return
@@ -455,7 +448,7 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
     if (rec.category === String(CardCategory.BASIC)) {
         if (rec.name === String(BasicCardName.PEACH)) {
             if (actor.hp < actor.maxHp) recoverHp(state, actor, 1)
-            const n = drawCardsTo(state, owner, 1)
+            const n = drawCardsToHand(state, owner, 1)
             addLog(state, `【${getGeneralName(owner)}】【摹画】视为【${getGeneralName(actor)}】使用【桃】，摸${n}张牌`)
         }
         return
@@ -466,14 +459,14 @@ function performMohua(state: GameState, owner: GeneralInstance, actor: GeneralIn
         || name === TrickCardName.ARROWS) {
         engineDeps().executeVirtualTrick(state, actor, name, rec.suit as CardSuit, rec.value, [], false)
         if (aliveTargets.length > 0) {
-            const n = drawCardsTo(state, owner, aliveTargets.length)
+            const n = drawCardsToHand(state, owner, aliveTargets.length)
             addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
         }
         return
     }
     if (aliveTargets.length === 0) return
     engineDeps().executeVirtualTrick(state, actor, name, rec.suit as CardSuit, rec.value, [aliveTargets[0]], false)
-    const n = drawCardsTo(state, owner, 1)
+    const n = drawCardsToHand(state, owner, 1)
     addLog(state, `【${getGeneralName(owner)}】【摹画】目标相同，摸${n}张牌`)
 }
 
@@ -532,12 +525,12 @@ registerCardUseInterceptHook((state, user, card, _cardIdx, targets) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, CHENDENG_FUYUAN, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, CHENDENG_FUYUAN)
     state.pendingResponseQueue.shift()
     if (String((data as { action?: string }).action ?? '') === 'decline') return
-    const target = state.generals[Number(ctx.chendeng_sp_fuyuan_target ?? -1)]
+    const target = state.generals[ctx.chendeng_sp_fuyuan_target ?? -1]
     if (!target?.alive) return
-    const n = drawCardsTo(state, target, 1)
+    const n = drawCardsToHand(state, target, 1)
     addLog(state, `【${getGeneralName(general)}】【扶援】：【${getGeneralName(target)}】摸${n}张牌`)
 }) as ResponseHandler)
 
@@ -586,7 +579,7 @@ registerCardUseInterceptHook((state, user, card, cardIdx, targets) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_BIBU_CONFIRM, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, WENPIN_BIBU)
     state.pendingResponseQueue.shift()
     const confirm = String((data as { action?: string }).action ?? '') === 'confirm'
     if (!confirm) {
@@ -613,7 +606,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_BIBU_CONFIRM, ((s
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_BIBU_PICK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, WENPIN_BIBU)
     state.pendingResponseQueue.shift()
     const ids = (data.cardIds as string[] | undefined) ?? (data.cardId ? [String(data.cardId)] : [])
     const id = ids[0]
@@ -795,15 +788,15 @@ registerCardUseInterceptHook((state, user, card, _cardIdx, targets, extra) => {
 })
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LEJIU_CUIJIN, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, LEJIU_CUIJIN)
     const action = String(data.action ?? '')
     if (action === 'decline' || !general.alive) {
         state.pendingResponseQueue.shift()
         resumeCuijinCard(state, ctx, false)
         return
     }
-    const ownerIdx = Number(ctx.lejiu_cuijin_ownerIndex ?? -1)
-    const userIdx = Number(ctx.lejiu_cuijin_userIndex ?? -1)
+    const ownerIdx = ctx.lejiu_cuijin_ownerIndex ?? -1
+    const userIdx = ctx.lejiu_cuijin_userIndex ?? -1
     const cardId = String(ctx.lejiu_cuijin_cardId ?? '')
     const pool = handAndEquipCards(general).filter(c => !(ownerIdx === userIdx && c.id === cardId))
     if (pool.length === 0) {
@@ -834,7 +827,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, LEJIU_CUIJIN, ((state
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_LEJIU_CUIJIN_PICK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, LEJIU_CUIJIN)
     const ids: string[] = Array.isArray(data.cardIds) && data.cardIds.length > 0
         ? data.cardIds
         : data.cardId ? [data.cardId] : []
@@ -844,8 +837,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, ASK_LEJIU_CUIJIN_PICK, ((sta
         return
     }
     const cardId = ids[0]
-    const ownerIdx = Number(ctx.lejiu_cuijin_ownerIndex ?? -1)
-    const userIdx = Number(ctx.lejiu_cuijin_userIndex ?? -1)
+    const ownerIdx = ctx.lejiu_cuijin_ownerIndex ?? -1
+    const userIdx = ctx.lejiu_cuijin_userIndex ?? -1
     if (ownerIdx === userIdx && cardId === String(ctx.lejiu_cuijin_cardId ?? '')) {
         return { error: '不能弃置正在使用的牌' }
     }
@@ -1268,7 +1261,7 @@ export function clearHeqiYingjiAtTurnEnd(state: GameState): void {
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HEQI_QIZHOU, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, HEQI_QIZHOU)
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
     if (!general.alive || !hasSkill(general, HEQI_QIZHOU)) return
@@ -1289,7 +1282,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HEQI_QIZHOU, ((state,
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, HEQI_QIZHOU_TARGET, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, HEQI_QIZHOU)
     state.pendingResponseQueue.shift()
     const idx = Number((data as Record<string, unknown>).targetIndex)
     const target = state.generals[idx]
@@ -1314,10 +1307,10 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, HEQI_QIZHOU_TARGET, ((st
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, HEQI_QIZHOU_PICK, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, HEQI_QIZHOU)
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(ctx.heqi_shi_qizhou_owner as number) ?? indexOfGeneral(state, general)]
-    const target = state.generals[(ctx.heqi_shi_qizhou_target as number) ?? -1]
+    const owner = state.generals[ctx.heqi_shi_qizhou_owner ?? indexOfGeneral(state, general)]
+    const target = state.generals[ctx.heqi_shi_qizhou_target ?? -1]
     if (!owner?.alive || !target?.alive) return
     const raw = (data as Record<string, unknown>)
     const id = String(raw.cardId ?? (Array.isArray(raw.cardIds) ? (raw.cardIds as string[])[0] : '') ?? '')

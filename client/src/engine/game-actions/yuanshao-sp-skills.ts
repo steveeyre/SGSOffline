@@ -44,7 +44,7 @@ import {
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import {
     currentRound,
@@ -170,26 +170,31 @@ registerCardUseInterceptHook((state, user, card, cardIdx, targets, extra) => {
                 { action: 'activate', label: '明置一张牌' },
                 { action: 'decline', label: '不发动' },
             ],
-            huimengCardId: card.id,
-            huimengUserIndex: userIdx,
-            huimengTargetIndex: targetIdx,
-            huimengStage: 'self',
+            yuanshao_sp_huimeng_cardId: card.id,
+            yuanshao_sp_huimeng_userIndex: userIdx,
+            yuanshao_sp_huimeng_targetIndex: targetIdx,
         },
     })
     return true
 })
 
+type HuimengContext = {
+    yuanshao_sp_huimeng_cardId?: string
+    yuanshao_sp_huimeng_userIndex?: number
+    yuanshao_sp_huimeng_targetIndex?: number
+}
+
 /** 会盟：把这张牌按原目标（或新目标）继续用完 */
 function resumeHuimengUse(
     state: GameState,
     target: GeneralInstance,
-    ctx: Record<string, unknown>,
+    ctx: HuimengContext,
     newTargetIndex?: number,
 ): void {
-    const cardId = ctx.huimengCardId as string | undefined
-    const userIdx = (ctx.huimengUserIndex as number | undefined) ?? -1
+    const cardId = ctx.yuanshao_sp_huimeng_cardId
+    const userIdx = ctx.yuanshao_sp_huimeng_userIndex ?? -1
     const user = state.generals[userIdx]
-    const origTargetIdx = (ctx.huimengTargetIndex as number | undefined) ?? -1
+    const origTargetIdx = ctx.yuanshao_sp_huimeng_targetIndex ?? -1
     if (!cardId || !user) return
     const idx = user.hand.findIndex(c => c.id === cardId)
     if (idx < 0) {
@@ -206,7 +211,7 @@ function resumeHuimengUse(
 
 /** 会盟：SP袁绍是否明置一张 */
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HUIMENG, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, HUIMENG)
     if (data.action === 'decline') {
         state.pendingResponseQueue.shift()
         addLog(state, `【${getGeneralName(general)}】【会盟】不发动`)
@@ -227,14 +232,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, HUIMENG, ((state, gen
             skillId: HUIMENG, skillName: '会盟',
             description: '明置一张手牌（对所有角色可见）',
             count: 1, mode: 'huimeng', candidateCardIds: general.hand.map(c => c.id),
-            huimengStage: 'self-pick',
         },
     })
 }) as ResponseHandler)
 
 /** 会盟：SP袁绍选完，接着问使用者（电脑代选） */
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUIMENG, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, HUIMENG)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
 
     if (data.action === 'decline' || ids.length === 0) {
@@ -250,7 +254,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUIMENG, ((state, general, p
     general.huimengTurn = state.turnSerial
     revealCards(general, [picked])
     addLog(state, `【${getGeneralName(general)}】【会盟】明置${cardFullName(picked)}`)
-    const user = state.generals[(ctx.huimengUserIndex as number | undefined) ?? -1]
+    const user = state.generals[ctx.yuanshao_sp_huimeng_userIndex ?? -1]
     if (!user) return
     // 无论玩家还是电脑，都走同一套选牌询问，由使用者自己决定明置哪张（或不明置）
     state.pendingResponseQueue.unshift({
@@ -261,7 +265,6 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUIMENG, ((state, general, p
             skillId: `${HUIMENG}_user`, skillName: '会盟',
             description: '与【会盟】同时明置一张手牌（可不明置）',
             count: 1, mode: 'huimeng', candidateCardIds: user.hand.map(c => c.id),
-            huimengStage: 'user-pick',
         },
     })
     return
@@ -269,10 +272,10 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, HUIMENG, ((state, general, p
 
 /** 会盟：使用者明置完毕（人类） */
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${HUIMENG}_user`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, HUIMENG)
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(ctx.huimengTargetIndex as number | undefined) ?? -1]
+    const owner = state.generals[ctx.yuanshao_sp_huimeng_targetIndex ?? -1]
     if (!owner) return
     const picked = ids.length > 0 ? general.hand.find(c => ids.includes(c.id)) : undefined
     if (picked) {
@@ -290,12 +293,12 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${HUIMENG}_user`, ((state, 
 function finishHuimengReveal(
     state: GameState,
     general: GeneralInstance,
-    ctx: Record<string, unknown>,
+    ctx: HuimengContext,
 ): void {
     const selfCards = (general.huimengSelfReveal ?? [])
         .map(id => general.hand.find(c => c.id === id))
         .filter((c): c is Card => !!c)
-    const userIdx = (ctx.huimengUserIndex as number | undefined) ?? -1
+    const userIdx = ctx.yuanshao_sp_huimeng_userIndex ?? -1
     const user = state.generals[userIdx]
     const userCards = (general.huimengUserReveal ?? [])
         .map(id => user?.hand.find(c => c.id === id))
@@ -318,14 +321,13 @@ function finishHuimengReveal(
                 { action: 'transfer', label: '转移目标' },
                 { action: 'decline', label: '都不做' },
             ],
-            huimengStage: 'choice',
         },
     })
 }
 
 /** 会盟：重铸 / 转移 / 都不做 */
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUIMENG}_choice`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, HUIMENG)
     if (data.action === 'recast') {
         state.pendingResponseQueue.shift()
         const cards = revealedInHand(general)
@@ -338,7 +340,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUIMENG}_choice`, 
         return
     }
     if (data.action === 'transfer') {
-        const exclude = new Set([indexOfGeneral(state, general), (ctx.huimengUserIndex as number | undefined) ?? -1])
+        const exclude = new Set([indexOfGeneral(state, general), ctx.yuanshao_sp_huimeng_userIndex ?? -1])
         const cands = state.generals
             .map((g, i) => ({ g, i }))
             .filter(({ g, i }) => g.alive && !exclude.has(i))
@@ -351,9 +353,12 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUIMENG}_choice`, 
         }
         state.pendingResponseQueue.shift()
         // extra 里不能再带 skillId：askChooseTarget 会用 `${HUIMENG}_target` 覆盖，带回去会串成上一段
-        const { skillId: _sid, skillName: _sname, description: _desc, options: _opts, ...rest } = ctx as any
         deps.askChooseTarget(state, general, `${HUIMENG}_target`, '会盟',
-            '选择此牌转移后的唯一目标', cands, { ...rest, huimengStage: 'target' })
+            '选择此牌转移后的唯一目标', cands, {
+                yuanshao_sp_huimeng_cardId: ctx.yuanshao_sp_huimeng_cardId,
+                yuanshao_sp_huimeng_userIndex: ctx.yuanshao_sp_huimeng_userIndex,
+                yuanshao_sp_huimeng_targetIndex: ctx.yuanshao_sp_huimeng_targetIndex,
+            })
         return
     }
     state.pendingResponseQueue.shift()
@@ -364,7 +369,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUIMENG}_choice`, 
 
 /** 会盟：选定转移目标 */
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${HUIMENG}_target`, ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending) as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, HUIMENG)
     const targetIdx = ((data.targetIndices as number[] | undefined) ?? [])[0]
         ?? (data.targetIndex as number | undefined)
     const newTarget = targetIdx !== undefined ? state.generals[targetIdx] : undefined

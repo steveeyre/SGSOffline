@@ -33,6 +33,7 @@ const ROOTS = ['src/engine', 'src/modes', 'src/pages', 'src/components', 'src/st
 const TYPE_DISPATCHED = new Map<string, string>([
     ['zhangjiao_leiji', 'ResponseType.SKILL_LEIJI_TARGET 的专属 case（选判定目标）'],
     ['chengpu_chunlao', 'ResponseType.SKILL_PICK_CARD + mode "pile" 的通用分支'],
+    ['zhugeke_aocai', 'ResponseType.SKILL_GUANXING_ARRANGE + mode "aocai" 的通用分支（respond-simple.ts / aocai-panel）'],
 ])
 
 /** 询问点：`skillId: 'x'` */

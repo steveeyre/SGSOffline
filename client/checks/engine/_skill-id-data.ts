@@ -45,6 +45,7 @@ export const MECHANIC_IDS = new Map<string, string>([
     ['shefu_resume', '设伏打断乱武/借刀杀人后的流程续接'],
     // 宝物牌【玉玺】：视为使用【知己知彼】时的选目标询问，属于装备效果而不是武将技能
     ['yuxi_zhibi_target', '玉玺：视为使用【知己知彼】的选目标询问'],
+    ['zhaogu_mirror', '照骨镜：出牌阶段结束时展示牌并视为使用的询问'],
     // Roguelike 模式的扩展牌（树上开花 / 水淹七军 / 趁火打劫 / 推心置腹 / 兵临城下）的
     // 结算询问，属于牌的效果而不是任何武将的技能
     ['rogue_shushang', '树上开花：结算选牌'],

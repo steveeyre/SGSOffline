@@ -417,7 +417,7 @@ function cardUseInfoCore(
     if (card.name === BasicCardName.WINE) {
         return wineUsableThisTurn(state, active, card)
             ? { usable: true, targets: [] }
-            : { usable: false, targets: [], reason: '本回合已经喝过【酒】' }
+            : { usable: false, targets: [], reason: '本阶段已经使用过【酒】' }
     }
     if (card.name === BasicCardName.DODGE) {
         return { usable: false, targets: [], reason: '【闪】只能在响应时使用', responseOnly: true }

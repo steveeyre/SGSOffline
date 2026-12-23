@@ -263,7 +263,7 @@ function pickSkillOptionRaw(
     // 疑城（徐盛）已随技能删除
     // 刚谏（田丰）：逼对方打自己一刀，换「其本回合不能用锦囊」——血够、自己躲得掉、对方手牌多（很可能是锦囊流）时才发
     if (skillId === 'tianfeng_gangjian') {
-        const gjActive = state.generals[(ctx.gangjianActiveIndex as number) ?? -1]
+        const gjActive = state.generals[(ctx.tianfeng_gangjian_activeIndex as number) ?? -1]
         const selfCanDodge = !!self
             && (self.hand.some(c => c.name === BasicCardName.DODGE) || knowsSkill(self, 'tianfeng_guijie'))
         if (has('confirm') && self && self.hp >= 2 && selfCanDodge
@@ -279,7 +279,7 @@ function pickSkillOptionRaw(
     }
     // 厉行②（SP于禁）：取消此牌对「判定区有同色牌」的角色的效果——只有挨打的己方能救，敌方的牌不拦
     if (skillId === 'yujin_sp_lixing') {
-        const voidIdx = (ctx.lixingVoidIndices as number[]) ?? []
+        const voidIdx = (ctx.yujin_sp_lixing_voidIndices as number[]) ?? []
         const friendly = voidIdx.some(i => {
             const g = state.generals[i]
             return !!g?.alive && !isEnemy(state, g, self?.playerId ?? '')
@@ -413,7 +413,7 @@ function pickSkillOptionRaw(
     // 破军（徐盛）：已改为出牌阶段主动技，发动与否由 local-ai 的权重表决定
     // 援资（卫兹）：只把全部手牌交给己方——交给敌方等于送牌
     if (skillId === 'weizi_yuanzi') {
-        const yzTarget = state.generals[(ctx.yuanziTargetIndex as number) ?? -1]
+        const yzTarget = state.generals[ctx.weizi_yuanzi_targetIndex ?? -1]
         if (!yzTarget?.alive || !self || self.hand.length === 0) return 'decline'
         return isEnemy(state, yzTarget, self.playerId) ? 'decline' : 'activate'
     }
@@ -1757,7 +1757,7 @@ function pickSkillOptionRaw(
             // 需要目标的牌在没有敌人时不选——那种情况牌会先被丢进弃牌堆再报“没有目标”。
             const sjSelf = self
             const sjMarked = (sjSelf?.hand ?? []).filter((c) => (sjSelf?.shenjunCards ?? []).includes(c.id))
-            const sjNames = (ctx.shenjunNames as string[] | undefined) ?? []
+            const sjNames = ctx.xunshu_zu_shenjun_names ?? []
             const sjHasFoe = state.generals.some((g) => g.alive && isEnemy(state, g, playerId))
             const sjWorth = (name: string): number => {
                 if (name === TrickCardName.DRAW_TWO) return 80
@@ -1849,7 +1849,7 @@ function pickSkillOptionRaw(
         case 'yangyi_xiaan': {
             // 狷狭：结束阶段纯白用锦囊（欠账是下个结束阶段才还）。
             // 默认找敌人；没有敌人时，只有「队友吃这一刀能卖血」（受伤有收益且满血）才发。
-            const xaCands = (ctx.xiaanCands as number[] | undefined) ?? []
+            const xaCands: number[] = ctx.yangyi_xiaan_cands ?? []
             const xaPool = xaCands.map((i) => state.generals[i]).filter((g) => !!g?.alive)
             const xaFoe = xaPool.some((g) => isEnemy(state, g, playerId))
             const xaBloodBag = xaPool.some((g) => damageBackfire(g) >= 8 && g.hp >= g.maxHp)
@@ -1864,7 +1864,7 @@ function pickSkillOptionRaw(
         }
         case 'yangyi_xiaan_slash': {
             // 狷狭欠账：视为出【杀】打杨仪，债主是敌人就还账
-            const xsOwner = state.generals[(ctx.xiaanOwnerIndex as number) ?? -1]
+            const xsOwner = state.generals[ctx.yangyi_xiaan_ownerIndex ?? -1]
             if (has('xiaan_slash') && xsOwner?.alive && isEnemy(state, xsOwner, playerId)) return 'xiaan_slash'
             return 'decline'
         }
@@ -1876,7 +1876,7 @@ function pickSkillOptionRaw(
         case 'huangzhong_shan_cuifeng': {
             // 摧锋：三张里挑一张。目标手牌见底时【决斗】必掉血（无【杀】可出）；
             // 否则用【杀】（无距离无次数，目标得有【闪】）。【火攻】要自己再弃同花色，成本最高，放最后。
-            const cfCands = ((ctx.cuifengCands as number[] | undefined) ?? [])
+            const cfCands = ((ctx.huangzhong_shan_cuifeng_cands as number[] | undefined) ?? [])
                 .map((i) => state.generals[i]).filter((g) => !!g?.alive)
             const cfThin = cfCands
                 .filter((g) => isEnemy(state, g, playerId))
@@ -1900,8 +1900,8 @@ function pickSkillOptionRaw(
         case 'liubei_shan_jishan': {
             // 积善：替队友挡刀（失去 1 体力 + 双方各摸一张），不给敌人挡。
             // 队友会死就一定挡；否则自己血够厚（≥3）才挡——挡完还要留得下 1 点体力。
-            const jsTarget = state.generals[(ctx.jishan_targetIndex as number) ?? -1]
-            const jsAmount = (ctx.jishan_amount as number) ?? 1
+            const jsTarget = state.generals[ctx.liubei_shan_jishan_targetIndex ?? -1]
+            const jsAmount = ctx.liubei_shan_jishan_amount ?? 1
             if (!jsTarget || isEnemy(state, jsTarget, playerId)) return 'decline'
             const jsLethal = jsTarget.hp - jsAmount <= 0
             if (has('confirm') && (jsLethal || (self?.hp ?? 0) >= 3)) return 'confirm'
@@ -1909,23 +1909,23 @@ function pickSkillOptionRaw(
         }
         case 'zhangjiao_shan_xiangru': {
             // 相濡：只在救队友或救自己时发；救敌人等于白送一张牌/两张弃牌
-            const xrTarget = state.generals[(ctx.xiangru_targetIndex as number) ?? -1]
+            const xrTarget = state.generals[ctx.zhangjiao_shan_xiangru_targetIndex ?? -1]
             if (!xrTarget) return 'decline'
-            const xrSelf = !!ctx.xiangru_self
+            const xrSelf = !!self && xrTarget === self
             if (!xrSelf && isEnemy(state, xrTarget, playerId)) return 'decline'
             if (has('confirm')) return 'confirm'
             return 'decline'
         }
         case 'zhangjiao_shan_jinglei': {
             // 惊雷：白嫖的雷电伤害，只要场上还有敌人就发
-            const jlCands = ((ctx.jinglei_cands as number[] | undefined) ?? [])
+            const jlCands = ((ctx.zhangjiao_shan_jinglei_cands as number[] | undefined) ?? [])
                 .map((i) => state.generals[i]).filter((g) => !!g?.alive)
             if (has('confirm') && jlCands.some((g) => isEnemy(state, g, playerId))) return 'confirm'
             return 'decline'
         }
         case 'lukang_shan_zhuwei_ask': {
             // 筑围后半段：只有候选（攻击范围内角色数为 0）里有敌人时才发
-            const zwCands = ((ctx.zhuwei_cands as number[] | undefined) ?? [])
+            const zwCands = ((ctx.lukang_shan_zhuwei_cands as number[] | undefined) ?? [])
                 .map((i) => state.generals[i]).filter((g) => !!g?.alive)
             if (has('confirm') && zwCands.some((g) => isEnemy(state, g, playerId))) return 'confirm'
             return 'decline'

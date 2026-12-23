@@ -40,12 +40,3 @@ export function applyMengmoSwap(state: GameState, a: GeneralInstance, b: General
     }
     swapAreas(state, a, b)
 }
-
-/** 盟谟可以交换的对象：手牌数不多于自己的其他存活角色 */
-export function mengmoTargetIndices(state: GameState, selfIndex: number): number[] {
-    const self = state.generals[selfIndex]
-    if (!self) return []
-    return state.generals
-        .map((g, i) => (g.alive && i !== selfIndex && g.hand.length <= self.hand.length ? i : -1))
-        .filter((i) => i >= 0)
-}

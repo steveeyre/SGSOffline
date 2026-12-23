@@ -71,7 +71,7 @@ export function pendingResponseDescOf(input: PendingResponseDescInput): string {
         [ResponseType.SKILL_SHENSU_TARGET]: `${whoName}：选择神速杀的目标`,
         [ResponseType.SKILL_SHENSU_EQUIP]: `${whoName}：选择弃哪件装备（神速二）`,
         [ResponseType.SKILL_FANKUI_PICK]: `${whoName}：选择获取伤害来源的一张牌（反馈）`,
-        [ResponseType.SKILL_GUANXING_ARRANGE]: `${whoName}：${ctx?.mode === 'qianlong' ? '潜龙 — 选择获得的牌并排列牌堆底' : '观星 — 排列牌堆顶/底'}`,
+        [ResponseType.SKILL_GUANXING_ARRANGE]: `${whoName}：${ctx?.mode === 'qianlong' ? '潜龙 — 选择获得的牌并排列牌堆底' : ctx?.mode === 'aocai' ? '傲才 — 观看牌堆顶并选择一张可用的【闪】' : '观星 — 排列牌堆顶/底'}`,
         [ResponseType.SKILL_YINGHUN_CHOOSE]: `${whoName}：英魂 — 选一名角色和模式`,
         [ResponseType.SKILL_TIANXIANG_CHOOSE]: `${whoName}：天香 — 选择转移伤害的目标`,
         [ResponseType.SKILL_TIANXIANG_OPTION]: `${whoName}：天香 — 选择后续效果`,

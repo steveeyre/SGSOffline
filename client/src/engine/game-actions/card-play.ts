@@ -28,7 +28,7 @@ import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect, type TrickEffectExtra } from '../negate'
 import { applyCardNullifiedHooks, applyCardTargetedHooks, applySlashPreHooks } from '../rule-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, expAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit , hasWushuangSkill, taoqianYixiangBlocksCard } from './base'
+import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit , hasWushuangSkill, taoqianYixiangBlocksCard, markWineUsed } from './base'
 import { fenshiExtraAllowed } from './fenshi-predicates'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { maybeJieQingxiOnUse } from './caoxiu-skills'
@@ -79,7 +79,7 @@ import './responses'
 import './options'
 import './responses/card-advantage'
 import './responses/control'
-import { askPickCard, expHasAnyCard } from './responses/shared'
+import { askPickCard, hasAnyCardInAreas } from './responses/shared'
 import './shefu'
 import { xiaceExtraTimes } from './chengong-sp-skills'
 import { maybeMiehaiSlashResolved } from './huatuo-sp-skills'
@@ -857,7 +857,7 @@ export function dispatchCardUse(
     const queueBase = state.pendingResponseQueue.length
     // 蒺藜（沙摩柯）按“使用这张牌时”的攻击范围判断第 X 张：装备牌结算后武器已经换掉，
     // 若那时再取范围，装备麒麟弓（范围5）这类牌会把自己这次触发算到新范围上
-    const attackRangeBeforeUse = expAttackRange(state, general)
+    const attackRangeBeforeUse = generalAttackRange(state, general)
     // 中流（族王凌）：「此牌不为同族角色的手牌」指的是这次用牌没有消耗同族角色的手牌，
     // 驳龙等视为使用的虚拟牌不满足，因此在这里按实体牌是否还在同族手牌里判定
     const usedFromClanHand = state.generals.some((g) => g.alive && sameClan(g, general)
@@ -910,11 +910,23 @@ export function dispatchCardUse(
             if (filtered.includes(t)) continue
             addLog(state, `【${getGeneralName(t)}】【义襄】使${cardFullName(card)}对其无效`)
         }
-        if (filtered.length === 0) {
+        targets = filtered
+        if (targets.length === 0) {
+            // 所有目标都被【义襄】判为无效：这张牌仍算「已使用」，只是不对任何人结算。
+            // 必须把离手 / 进弃牌堆 / 本阶段用牌数（noteExpansionCardUsed 里 cardsUsedPhaseCount +1）都走完：
+            // 以前只加 cardsUsedThisTurn 就 return，手牌没离手、阶段计数不涨，
+            // 「本阶段第二张黑牌」的判据永远成立 → 同一张黑牌被无限重打（种子 2797 卡死）。
+            if (cardIdx >= 0) general.hand.splice(cardIdx, 1)
+            if (!card.virtual) {
+                card.usedTurnSerial = state.turnSerial
+                card.usedByIndex = indexOfGeneral(state, general)
+                state.discard.push(card)
+            }
             general.cardsUsedThisTurn = (general.cardsUsedThisTurn ?? 0) + 1
+            general.usedCardTurnSerial = state.turnSerial
+            noteExpansionCardUsed(state, general, card, [], attackRangeBeforeUse, false, usedFromClanHand)
             return
         }
-        targets = filtered
     }
     card.resolvedTargetIndices = targets.map(t => indexOfGeneral(state, t))
     card.usedFromHand = cardIdx >= 0
@@ -1409,6 +1421,8 @@ export function slashMaxTargets(state: GameState, general: GeneralInstance, card
     maxTargets += card.lianhuanExtraTargets?.length ?? 0
     // 陷阵（界高顺）：拼点赢后可额外指定该角色为目标
     if (xianzhenExtraTarget(state, general)) maxTargets += 1
+    // 谮毁（界孙鲁班）：选项2令另一名角色也成为此牌的目标
+    if (card.sunlubanJieExtraTarget) maxTargets += 1
     // 覆阵（SP文鸯）：视为使用的【杀】自带目标列表（至多3个）
     if (card.fuzhenTargets) maxTargets = Math.max(maxTargets, card.fuzhenTargets.length)
     // 帼武③（吕玲绮）：本阶段使用【杀】可多指定至多两个目标
@@ -1553,11 +1567,16 @@ export function handleSlashUse(
         && !zhuangshiNoRangeActive(general)) {
         // 短兵：额外指定的距离1目标不受攻击范围限制
         const duanbingExtra = (hasDuanbing && targets.length > 1) ? targets[targets.length - 1] : undefined
+        // 谮毁（界孙鲁班）：选项2追加的目标不受原使用者攻击范围限制
+        const sunlubanExtra = card.sunlubanJieExtraTarget && targets.length > 1
+            ? targets[targets.length - 1] : undefined
         for (const t of targets) {
             // 联诛（吴匡）：「最中间的牌」无距离限制
             if (general.wukuangMiddleId === card.id) continue
             // 连环（谋庞统）：额外增加的目标不受距离限制
             if ((card.lianhuanExtraTargets ?? []).includes(state.generals.indexOf(t))) continue
+            // 谮毁（界孙鲁班）：选项2追加的目标不受攻击范围限制
+            if (t === sunlubanExtra) continue
             // 陷阵（界高顺）：拼点赢后对其使用牌无距离限制；额外指定的目标同样不受距离限制
             if (xianzhenNoLimit(state, general, [t]) || t === xianzhenExtraTarget(state, general)) continue
             // 识变①（吴懿）：同伴攻击范围内的角色视为在你的攻击范围内
@@ -1718,7 +1737,7 @@ export function handleSlashUse(
         }
 
         // 天命（刘协）：成为【杀】的目标后，可弃置两张牌并摸两张牌
-        if (hasSkill(target, 'liuxie_tianming') && expHasAnyCard(target)
+        if (hasSkill(target, 'liuxie_tianming') && hasAnyCardInAreas(target)
             && !state.pendingResponseQueue.some(q => pendingCtx(q).skillId === 'liuxie_tianming'
                 && q.targetGeneralIndex === targetIdx)) {
             state.pendingResponseQueue.push({
@@ -2232,15 +2251,14 @@ export function handleBasicCard(
         if (huanshiWineBlocked(general)) return { error: '【还施】：只能在濒死时使用【酒】' }
         // 酒的次数：默认每回合一次；酒池（界董卓）、承帆（志孙权）区间外的【酒】、
         // 清政（桓阶）X=3 的手牌免限都不限次数
-        if (!wineUsableThisTurn(state, general, card)) return { error: '本回合已饮过酒' }
+        if (!wineUsableThisTurn(state, general, card)) return { error: '本阶段已饮过酒' }
         if (cardIdx >= 0) general.hand.splice(cardIdx, 1)
         if (!card.virtual) {
             card.usedTurnSerial = state.turnSerial
             card.usedByIndex = indexOfGeneral(state, general)
             state.discard.push(card)
         }
-        general.wineDrunk = true
-        markBasicUsed(general, BasicCardName.WINE)
+        markWineUsed(state, general)
         if (!card.virtual) clearZhenyuOnHandBasic(general, String(card.name))
         // 咏怀（阮籍）：【酒】只以自己为目标
         noteTargetedCardRecord(state, [general], card)

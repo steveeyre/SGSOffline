@@ -1979,7 +1979,7 @@ console.log('[技能实现：突袭 / 独锋 / 清忠 / 推锋 / 强识 / 弘援
 }
 
 {
-    // 国色（界大乔）：放置后会摸一张牌，且出牌阶段限一次（此前被归一成基础版，没有这两条）
+    // 国色（界大乔）：出牌阶段每项限一次——①♦牌当乐不思蜀后摸一张；②弃♦牌拆场上乐后摸一张
     const s = build(['daqiao_jie', 'sunquan', 'huatuo'], ['caocao', 'guojia', 'zhenji'], 835)
     const dq = s.generals[3]
     s.activeGeneralIndex = 3
@@ -1990,7 +1990,7 @@ console.log('[技能实现：突袭 / 独锋 / 清忠 / 推锋 / 强识 / 弘援
     s.deck = Array.from({ length: 8 }, (_, i) => card('gsd' + i, BasicCardName.PEACH, CardSuit.CLUB, 3))
     const gsRes = handleUseSkill(s, HUMAN_PLAYER_ID,
         { skillId: 'daqiao_jie_guose', targetIndices: [0], cardIds: ['gs_d'] } as any)
-    check('界大乔国色放置乐不思蜀后摸一张牌',
+    check('界大乔国色①放置乐不思蜀后摸一张牌',
         !(gsRes && 'error' in gsRes)
         && s.generals[0].judgeZone.some(c => c.name === TrickCardName.OVERINDULGENCE)
         && dq.hand.length === 1,
@@ -1998,7 +1998,21 @@ console.log('[技能实现：突袭 / 独锋 / 清忠 / 推锋 / 强识 / 弘援
     dq.hand = [card('gs_d2', BasicCardName.DODGE, CardSuit.DIAMOND, 5)]
     const gsAgain = handleUseSkill(s, HUMAN_PLAYER_ID,
         { skillId: 'daqiao_jie_guose', targetIndices: [1], cardIds: ['gs_d2'] } as any)
-    check('界大乔国色出牌阶段限一次', !!gsAgain && 'error' in gsAgain, JSON.stringify(gsAgain))
+    check('界大乔国色①本阶段限一次', !!gsAgain && 'error' in gsAgain, JSON.stringify(gsAgain))
+    dq.hand = [card('gs_d3', BasicCardName.DODGE, CardSuit.DIAMOND, 6)]
+    const gsDiscard = handleUseSkill(s, HUMAN_PLAYER_ID,
+        { skillId: 'daqiao_jie_guose_discard', targetIndices: [0], cardIds: ['gs_d3'] } as any)
+    check('界大乔国色②本阶段独立限一次（①用过后仍可用，拆乐并摸一张）',
+        !(gsDiscard && 'error' in gsDiscard)
+        && !s.generals[0].judgeZone.some(c => c.name === TrickCardName.OVERINDULGENCE)
+        && dq.hand.length === 1,
+        `${JSON.stringify(gsDiscard)} hand=${dq.hand.length}`)
+    dq.hand = [card('gs_d4', BasicCardName.DODGE, CardSuit.DIAMOND, 7)]
+    const gsDiscardAgain = handleUseSkill(s, HUMAN_PLAYER_ID,
+        { skillId: 'daqiao_jie_guose_discard', targetIndices: [0], cardIds: ['gs_d4'] } as any)
+    check('界大乔国色②本阶段限一次',
+        !!gsDiscardAgain && 'error' in gsDiscardAgain,
+        JSON.stringify(gsDiscardAgain))
 }
 
 console.log('[诸葛恪：黩武的失效只看本次伤害]')

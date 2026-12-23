@@ -108,13 +108,16 @@ check(
 // 斗地主与欢乐成双没有这层身份，只有阵营，卡片左上角写「帅」是拿错了词。
 const gamePage = read('pages', 'GamePage.tsx')
 check(
-    '座位角标：斗地主 / 欢乐成双写「暖 / 冷」，统率三军写「帅 / 锋」',
-    /'faction'/.test(gamePage)
-        && /\(isDdz \|\| isPair\)\s*\?\s*'faction'/.test(gamePage)
-        && displayParts.includes("'faction'")
-        && displayParts.includes('暖') && displayParts.includes('冷'),
-    '`seatBadge` 必须按模式给 `role | faction | none`：斗地主/欢乐成双 → faction（暖/冷），' +
-    '统率三军 → role（帅/锋），爬塔 → none'
+    '座位角标：斗地主写「地主 / 农民」，欢乐成双写「暖 / 冷」，4v4 写「暖 / 冷 + 座位号 + 主」，统率三军写「帅 / 锋」，爬塔不标',
+    /rogueMode \? 'none'/.test(gamePage)
+        && /isFour \? 'four'/.test(gamePage)
+        && /isDdz \? 'ddz'/.test(gamePage)
+        && /isPair \? 'faction'/.test(gamePage)
+        && displayParts.includes("'faction'") && displayParts.includes('暖') && displayParts.includes('冷')
+        && displayParts.includes("'four'")
+        && displayParts.includes("'ddz'") && displayParts.includes('地主') && displayParts.includes('农民'),
+    '`seatBadge` 必须按模式给 `role | faction | none | four | ddz`：统率三军 → role（帅/锋），欢乐成双 → faction（暖/冷），' +
+    '斗地主 → ddz（地主/农民），4v4 → four，爬塔 → none'
 )
 
 // ── 已公开亮出的手牌：不上武将卡，改在卡左侧的卡牌简表里标记 ──────────

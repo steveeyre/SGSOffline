@@ -16,6 +16,7 @@ import { BasicCardName, Card, GameState, GeneralInstance, ResponseType } from 's
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { askChooseTarget, drawForGeneral, loseHp } from './damage'
 import { hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -59,7 +60,7 @@ export function maybeWenyangSpFuzhen(state: GameState, general: GeneralInstance)
             skillId: 'wenyang_sp_fuzhen',
             skillName: '覆阵',
             description: '失去1点体力，视为使用一张无距离限制的雷【杀】（可额外指定至多两名目标）？',
-            fuzhenCandidates: candidates,
+            wenyang_sp_fuzhen_candidates: candidates,
         },
     })
     addLog(state, `【${getGeneralName(general)}】可发动【覆阵】`)
@@ -67,10 +68,10 @@ export function maybeWenyangSpFuzhen(state: GameState, general: GeneralInstance)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wenyang_sp_fuzhen', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'wenyang_sp_fuzhen')
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
-    const candidates = (ctx.fuzhenCandidates as number[]) ?? []
+    const candidates = ctx.wenyang_sp_fuzhen_candidates ?? []
     if (!general.alive || candidates.length === 0) return
     askChooseTarget(state, general, 'wenyang_sp_fuzhen_target', '覆阵',
         '选择【杀】的目标（至多3名，无距离限制）', candidates,
@@ -78,8 +79,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'wenyang_sp_fuzhen', 
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wenyang_sp_fuzhen_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const ctx = skillPendingCtx(pending, 'wenyang_sp_fuzhen')
+    const candidates = ctx.candidateIndices ?? []
     const raw = (data.targetIndices as number[] | undefined)
         ?? (data.targetIndex !== undefined ? [data.targetIndex as number] : [])
     const picks = [...new Set(raw)].filter(i => candidates.includes(i)).slice(0, 3)
@@ -89,12 +90,12 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wenyang_sp_fuzhen_targe
     // 秘密选择：公开日志只写“秘密选择了一名目标”，选了谁只有使用者知道
     askChooseTarget(state, general, 'wenyang_sp_fuzhen_secret', '覆阵',
         '秘密选择其中一名目标：若此【杀】未对其造成伤害，你对所有目标再使用一张雷【杀】',
-        picks, { mandatory: true, fuzhenPicks: picks })
+        picks, { mandatory: true, wenyang_sp_fuzhen_picks: picks })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'wenyang_sp_fuzhen_secret', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const picks = (ctx.fuzhenPicks as number[]) ?? []
+    const ctx = skillPendingCtx(pending, 'wenyang_sp_fuzhen')
+    const picks = ctx.wenyang_sp_fuzhen_picks ?? []
     if (picks.length === 0) {
         state.pendingResponseQueue.shift()
         return

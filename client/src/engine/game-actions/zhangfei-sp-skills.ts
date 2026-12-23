@@ -11,6 +11,7 @@ import {
 import { addLog } from '../game-state'
 import { getGeneralById, getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, type ResponseHandler } from '../skill-registry'
+import { skillPendingCtx } from '../pending-context'
 import { hasSkill, indexOfGeneral, currentPhaseKey } from './base'
 import { getAttackRange } from '../game-state'
 import { askChooseTarget } from './damage'
@@ -24,7 +25,6 @@ export const SUNSHANGXIANG_XING_GUIJI = 'sunshangxiang_xing_guiji'
 export const SUNSHANGXIANG_XING_JIAOHAO = 'sunshangxiang_xing_jiaohao'
 
 const BAOHE_CONFIRM = 'zhangfei_sp_baohe_confirm'
-const XUSHI_RESULT = 'zhangfei_sp_xushi_result'
 const GUIJI_TARGET = 'sunshangxiang_xing_guiji_target'
 const GUIJI_BACK = 'sunshangxiang_xing_guiji_back'
 
@@ -67,9 +67,9 @@ export function maybeBaoheEnd(state: GameState, actor: GeneralInstance): boolean
             skillName: '暴喝',
             description: `【${getGeneralName(actor)}】的出牌阶段结束时：弃置两张牌，视为对其攻击范围内包含其的角色使用一张无距离限制的【杀】？`,
             options: [{ action: 'yes', label: '发动暴喝' }, { action: 'decline', label: '不发动' }],
-            baoheActor: indexOfGeneral(state, actor),
-            baoheTargets: targets,
-            baoheResumeActor: indexOfGeneral(state, actor),
+            zhangfei_sp_baohe_actor: indexOfGeneral(state, actor),
+            zhangfei_sp_baohe_targets: targets,
+            zhangfei_sp_baohe_resumeActor: indexOfGeneral(state, actor),
         },
     })
     addLog(state, `【${getGeneralName(zf)}】可发动【暴喝】（【${getGeneralName(actor)}】的出牌阶段结束时）`)
@@ -77,9 +77,9 @@ export function maybeBaoheEnd(state: GameState, actor: GeneralInstance): boolean
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, BAOHE_CONFIRM, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, ZHANGFEI_SP_BAOHE)
     state.pendingResponseQueue.shift()
-    const actor = state.generals[Number(ctx.baoheResumeActor ?? ctx.baoheActor ?? -1)]
+    const actor = state.generals[ctx.zhangfei_sp_baohe_resumeActor ?? ctx.zhangfei_sp_baohe_actor ?? -1]
     if (String(data.action ?? '') !== 'yes') {
         if (actor) resumeEnd(state, actor)
         return
@@ -95,7 +95,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, BAOHE_CONFIRM, ((stat
     }
     state.discard.push(...discarded)
     addLog(state, `【${getGeneralName(general)}】【暴喝】弃置${discarded.map(c => `【${c.name}】`).join('')}`)
-    const targets = (ctx.baoheTargets as number[] ?? [])
+    const targets = (ctx.zhangfei_sp_baohe_targets ?? [])
         .map(i => state.generals[i])
         .filter((g): g is GeneralInstance => !!g && g.alive)
     if (targets.length === 0) {
@@ -116,10 +116,6 @@ registerSlashDodgedHook((state, _attacker, target, card) => {
     if (!card || !card.id.startsWith('baohe_slash_')) return
     noteBaoheSlashDodged(card.id, indexOfGeneral(state, target))
 })
-
-export function releaseBaoheSlash(cardId: string): void {
-    clearBaoheCard(cardId)
-}
 
 // ═════════════════════ 虚势 ═════════════════════
 
@@ -188,9 +184,9 @@ function doSwap(state: GameState, owner: GeneralInstance, target: GeneralInstanc
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, GUIJI_TARGET, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, SUNSHANGXIANG_XING_GUIJI)
     const idx = data.targetIndex as number | undefined
-    const cands = (ctx.candidateIndices as number[]) ?? []
+    const cands = ctx.candidateIndices ?? []
     if (idx === undefined || !cands.includes(idx)) return { error: '请选择一名手牌数小于你的男性角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标已死亡' }
@@ -220,7 +216,7 @@ export function maybeGuijiBackEnd(state: GameState, actor: GeneralInstance): boo
             skillName: '闺忌',
             description: `【${getGeneralName(actor)}】的出牌阶段结束时：是否再次与其交换手牌？`,
             options: [{ action: 'yes', label: '交换手牌' }, { action: 'decline', label: '不交换' }],
-            guijiActor: indexOfGeneral(state, actor),
+            sunshangxiang_xing_guiji_actor: indexOfGeneral(state, actor),
         },
     })
     void pendingIdx
@@ -228,9 +224,9 @@ export function maybeGuijiBackEnd(state: GameState, actor: GeneralInstance): boo
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, GUIJI_BACK, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, SUNSHANGXIANG_XING_GUIJI)
     state.pendingResponseQueue.shift()
-    const actor = state.generals[Number(ctx.guijiActor ?? -1)]
+    const actor = state.generals[ctx.sunshangxiang_xing_guiji_actor ?? -1]
     if (String(data.action ?? '') === 'yes' && actor && actor.alive && general.alive) {
         doSwap(state, general, actor)
     }

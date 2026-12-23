@@ -26,7 +26,7 @@ import type { DamageOpts } from '../damage-opts'
 import { pushNegateCheck, type DeferredTrickEffect } from '../negate'
 import { applySlashPreHooks } from '../rule-hooks'
 import { beginExtraActionPhase, enterDiscardPhaseOrSkip } from '../turn-manager'
-import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, expAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
+import { discardCardsOf, cardCategoryLabel, cardKeepValue, checkTuntian, clearEquipSlot, currentPhaseKey, currentRound, equipCardsOf, expansionCardUseBlocked, generalAttackRange, findCardAnywhere, findCardInHandOrEquip, hasCardInArea, hasSkill, hasWeimu, indexOfGeneral, isHongyanHeart, isUniqueHandMax, isWithinDistanceOne, lowValueCard, markGoude, recoverHp, renjieMarksOf, sameClan, seatOrderFrom, slashQuota, spendRenjie, triggerXiaoji, pushReplacedEquip, virtualCardRegistry, zhanshenEffect, clearZhenyuOnHandBasic, limuNoLimit, slashIgnoresQuota, wenkanNoLimit, wineUsableThisTurn, xianzhenExtraTarget, xianzhenIgnoresArmor, xianzhenNoLimit } from './base'
 import { askChooseTarget, askSkill, chainGeneral, dealDamage, drawForGeneral, expireXushaoJiePassive, loseHp, maybePingjian, maybeShangshi, removeCardFromHandOrEquip, resolvePangtongNiepan, tongxieMarkActive, triggerNishou } from './damage'
 import { askJizhiOnTrickUse, jizhiDrawOnce } from './damage'
 import './damage'
@@ -43,7 +43,7 @@ import { maybeGuanyuMouDuoshouUse, maybeLiujinQixinUse, maybeZhongyuZhidui } fro
 import { applyPindiChain, maybeCaoyingLingrenUse, noteYanyuSlashLost } from './caoying-skills'
 import { applyQiangwuOnSlash, maybeMachaoSpZhuiji, maybeShichouResolved, maybeXujingEjian, maybeZhangliaoXingWeifeng, sweepXujingEjianLoss, noteShichouSlash } from './zhanghe-xing-skills'
 import { maybeXujingShangyuPass, noteXujingSpCaixiaCardUsed } from './xujing-sp-skills'
-import { expTakeAreaCard } from './skill-primitives'
+import { takeCardFromArea } from './skill-primitives'
 import './skill-packs-load'
 import '../turn-phase-flow'
 import { maybeCongfeng, maybeDinganNameUsed } from './xunyu-zu-luxun-skills'
@@ -61,7 +61,7 @@ import './responses'
 import './options'
 import './responses/card-advantage'
 import './responses/control'
-import { askPickCard, expHasAnyCard } from './responses/shared'
+import { askPickCard, hasAnyCardInAreas } from './responses/shared'
 import './shefu'
 import { xiaceExtraTimes } from './chengong-sp-skills'
 import { maybeMiehaiSlashResolved } from './huatuo-sp-skills'
@@ -1143,7 +1143,7 @@ export function useCaseDongzhuoJiuse(a: SkillUseCaseArgs): { error: string } | v
  *
  * 口径（2026-12-14 定）：取走时照常触发【枭姬】（「失去装备区里的一张牌」），
  * 但**不**触发【泥首】—— 这张牌是直接当【酒】用掉的，没有「装备区里的牌进入弃牌堆」
- * 这一步，所以走 `expTakeAreaCard(..., discardIt=false)`。
+ * 这一步，所以走 `takeCardFromArea(..., discardIt=false)`。
  * 返回的牌已离开装备区、尚未进弃牌堆 —— 由当【酒】的结算把它推进去。
  */
 function takeFemaleEquipForJiuse(state: GameState, user: GeneralInstance, cardId: string | undefined, name: string): Card | undefined {
@@ -1156,7 +1156,7 @@ function takeFemaleEquipForJiuse(state: GameState, user: GeneralInstance, cardId
             ? equipCards.find(c => c.id === cardId)
             : [...equipCards].sort((x, y) => x.value - y.value)[0]
         if (!card) continue
-        const taken = expTakeAreaCard(state, owner, card.id, false)
+        const taken = takeCardFromArea(state, owner, card.id, false)
         if (!taken) continue
         addLog(state, `【${name}】取走【${getGeneralName(owner)}】装备区的${cardFullName(taken)}当【酒】使用`)
         return taken

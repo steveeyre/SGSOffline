@@ -35,16 +35,20 @@ const optionValue = (name) => {
 }
 
 // ── 源码扫描 ────────────────────────────────────────────────
+const checksDir = join(clientDir, 'checks')
 const files = []
-const walk = (dir, prefix = '') => {
+const checkFiles = []
+const walk = (dir, prefix = '', out = files) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const rel = prefix ? `${prefix}/${entry.name}` : entry.name
-        if (entry.isDirectory()) walk(join(dir, entry.name), rel)
-        else if (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) files.push({ rel, abs: join(dir, entry.name) })
+        if (entry.isDirectory()) walk(join(dir, entry.name), rel, out)
+        else if (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) out.push({ rel, abs: join(dir, entry.name) })
     }
 }
 walk(engineDir, '')
+walk(checksDir, '', checkFiles)
 const texts = new Map(files.map((f) => [f.rel, readFileSync(f.abs, 'utf8')]))
+const checkTexts = new Map(checkFiles.map((f) => [f.rel, readFileSync(f.abs, 'utf8')]))
 
 /** 技能登记：主动技 / 第二阶段 / 响应（与 _skill-map-check 的口径一致） */
 const registrations = []
@@ -164,6 +168,12 @@ if (query) {
         console.log(`  提及（完整 id）${mentions.length} 个文件：`)
         for (const rel of mentions.slice(0, 12)) console.log(`        ${rel}`)
         if (mentions.length > 12) console.log(`        …另有 ${mentions.length - 12} 个`)
+        const checkMentions = [...checkTexts].filter(([, t]) => t.includes(id)).map(([rel]) => `checks/${rel}`)
+        if (checkMentions.length) {
+            console.log(`  检查提及（完整 id）${checkMentions.length} 个文件：`)
+            for (const rel of checkMentions.slice(0, 12)) console.log(`        ${rel}`)
+            if (checkMentions.length > 12) console.log(`        …另有 ${checkMentions.length - 12} 个`)
+        }
         // 实现里常按技能后缀命名局部变量 / 函数（ctx.qianlongMax、confirmCaomaoQianlong），
         // 只搜完整 id 会漏掉这些文件，所以补一遍后缀检索
         const short = id.split('_').pop()
@@ -176,6 +186,15 @@ if (query) {
                 console.log(`  片段提及（按「${short}」检索）${loose.length} 个文件：`)
                 for (const rel of loose.slice(0, 10)) console.log(`        ${rel}`)
                 if (loose.length > 10) console.log(`        …另有 ${loose.length - 10} 个`)
+            }
+            const checkLoose = [...checkTexts]
+                .filter(([, t]) => t.includes(short))
+                .map(([rel]) => `checks/${rel}`)
+                .filter((rel) => !checkMentions.includes(rel))
+            if (checkLoose.length) {
+                console.log(`  检查片段提及（按「${short}」检索）${checkLoose.length} 个文件：`)
+                for (const rel of checkLoose.slice(0, 10)) console.log(`        ${rel}`)
+                if (checkLoose.length > 10) console.log(`        …另有 ${checkLoose.length - 10} 个`)
             }
         }
     }

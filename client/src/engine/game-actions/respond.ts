@@ -499,7 +499,6 @@ export function applyJianzhuanOption(
  * 技能第二阶段（选项目 / 选牌后的结算）。
  *
  * 与主动技一样走注册表：表项就是原来的 switch case，一个 skillId 一条。
- * exp* 家族必须先跑 —— 它们与这里的部分技能 id 重叠，顺序不能换。
  */
 export function resolveSkillOption(
     state: GameState,
@@ -1335,7 +1334,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
         const respondSkillName = pending.type === ResponseType.SKILL_ACTIVATE_CONFIRM && data.action !== 'decline'
             ? confirmSkillName(pendingCtx(pending))
             : undefined
-        const undoRespondSkill = noteSkillUsed(state, targetGeneral, respondSkillName)
+        const undoRespondSkill = noteSkillUsed(state, targetGeneral, respondSkillName, 'confirm')
         const shengResult = skillResponse(state, targetGeneral, pending, data)
         if (shengResult) undoRespondSkill?.()
         else maybeShengzhiAfterSkill(state, targetGeneral, pendingCtx(pending).skillId as string | undefined)
@@ -2226,6 +2225,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
             const aoeVirtual = tryAoeVirtualDodge(state, targetGeneral, action, data)
             if (aoeVirtual.error) return { error: aoeVirtual.error }
             if (aoeVirtual.handled) {
+                if (aoeVirtual.awaitingPanel) return
                 markJianENegate(state, targetGeneral)
                 state.pendingResponseQueue.shift()
                 // 士则（族陈群 / 族陈泰）：使用牌被响应

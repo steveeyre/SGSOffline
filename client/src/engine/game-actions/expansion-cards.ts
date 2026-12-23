@@ -9,9 +9,10 @@ import { cardDisplayName, cardFullName, SUIT_SYMBOL, suitSymbol } from '../card-
 import { cardNameLength } from '../card-name-length'
 import { getGeneralName } from '../generals'
 import { rememberCards } from '../ai-memory'
-import { clanSkillIdOf, discardCardsOf, expAliveIdx, expAttackRange, expEquipCount, hasSkill, indexOfGeneral } from './base'
+import { clanSkillIdOf, discardCardsOf, aliveGeneralIndices, generalAttackRange, equipCountOf, hasSkill, indexOfGeneral } from './base'
 import { noteWanshaSpCardUsed } from './jiaxu-sp-skills'
-import { askChooseTarget, askSkill, chainGeneral, drawForGeneral, expDrawTo } from './damage'
+import { askChooseTarget, askSkill, chainGeneral, drawForGeneral, drawCardsForGeneral } from './damage'
+import { noteSkillUsesReset } from '../rule-reconciler'
 
 /** 带砺（罗宪）：手牌被展示时，将展示的牌标记为“带砺”牌（对所有人可见） */
 export function markDaili(state: GameState, owner: GeneralInstance | undefined, cards: Card[]): void {
@@ -94,6 +95,7 @@ export function noteExpansionCardUsed(
         if (clanSkillIdOf(general, '_zhongliu')
             && !usedFromClanHand) {
             general.skillsUsedThisTurn = []
+            noteSkillUsesReset(state, general, '*')
             // 中流：本批新宗族技能的自有次数/轮次字段一并视为未发动过
             general.dianqueTurn = undefined
             general.shengmoRound = undefined
@@ -121,7 +123,7 @@ export function noteExpansionCardUsed(
         const prev = general.xingtuLastPoint
         if (prev !== undefined && prev > 0) {
             if (prev % card.value === 0) {
-                const n = expDrawTo(state, general, 1)
+                const n = drawCardsForGeneral(state, general, 1)
                 addLog(state, `【${getGeneralName(general)}】【行图】${card.value} 是 ${prev} 的约数，摸${n}张牌`)
             } else if (card.value % prev === 0) {
                 addLog(state, `【${getGeneralName(general)}】【行图】${card.value} 是 ${prev} 的倍数，此牌不计入次数限制`)
@@ -133,7 +135,7 @@ export function noteExpansionCardUsed(
     // 蒺藜（沙摩柯）：一回合内使用或打出的第X张牌（X为攻击范围）
     if (hasSkill(general, 'shamoke_jili')) {
         // 装备牌会立刻改变自己的攻击范围，必须用“使用这张牌时”的范围
-        const range = attackRange ?? expAttackRange(state, general)
+        const range = attackRange ?? generalAttackRange(state, general)
         if (range > 0 && general.cardsUsedTurnCount === range) {
             const cnt = range
             askSkill(state, general, 'shamoke_jili', '蒺藜',
@@ -152,7 +154,7 @@ export function noteExpansionCardUsed(
             .map(i => state.generals[i])
             .filter(g => g?.alive)
         const hpOk = lulianTargets.some(g => g.hp <= general.hp)
-        const equipOk = lulianTargets.some(g => expEquipCount(g) <= expEquipCount(general))
+        const equipOk = lulianTargets.some(g => equipCountOf(g) <= equipCountOf(general))
         if (hpOk) {
             for (const g of lulianTargets) {
                 if (!g.chained) chainGeneral(state, g, '戮连')
@@ -160,12 +162,12 @@ export function noteExpansionCardUsed(
             addLog(state, `【${getGeneralName(general)}】【戮连】：此牌的所有目标进入连环状态`)
         }
         if (equipOk) {
-            expDrawTo(state, general, 1)
+            drawCardsForGeneral(state, general, 1)
             addLog(state, `【${getGeneralName(general)}】【戮连】：摸一张牌`)
         }
         if (hpOk && equipOk) {
             const minHp = Math.min(...state.generals.filter(g => g.alive).map(g => g.hp))
-            const victims = expAliveIdx(state, g => g.hp > minHp)
+            const victims = aliveGeneralIndices(state, g => g.hp > minHp)
             if (victims.length > 0) {
                 state.pendingResponseQueue.push({
                     type: ResponseType.SKILL_CHOOSE_TARGET,

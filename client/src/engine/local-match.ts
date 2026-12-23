@@ -17,11 +17,11 @@ import { applyLordSkillModeRule } from './lord-skill-rules'
 import { initGameActions } from './game-actions/lifecycle'
 import { triggerDingfurenFudaoStart } from './game-actions/brawl-state-skills'
 import { triggerKingdomChoose, triggerQiaojiChoose, triggerShuzhiChoose, triggerXianfuChooseAll, refillYingmenVisitors, triggerZhugeliangSpGameStart, triggerHongyanChoose } from './game-actions/setup'
-import { initDongzhaoMiaolue } from './game-actions/dongzhao-skills'
-import { initCangzhuoRecords } from './game-actions/wangyun-zu-skills'
-import { initXujingShangyu } from './game-actions/xujing-sp-skills'
-import { initChengfanMarks } from './game-actions/sunquan-zhi-skills'
-import { initQianlong } from './game-actions/caomao-sp-skills'
+import { initDongzhaoMiaolueState } from './game-actions/dongzhao-skills'
+import { initCangzhuoRecordsState } from './game-actions/wangyun-zu-skills'
+import { initXujingShangyuState } from './game-actions/xujing-sp-skills'
+import { initChengfanMarksState } from './game-actions/sunquan-zhi-skills'
+import { initQianlongState } from './game-actions/caomao-sp-skills'
 import { getGeneralById, getGeneralPool, getPoolPreference, type GeneralPoolVersion } from './generals'
 import { drawCards } from './deck'
 import { newRandomSeed, randomInt, setRandomSeed, shuffleInPlace } from './rng'
@@ -327,19 +327,19 @@ export function localDeployGenerals(
         // 势力技武将（闪张辽 / 闪张郃 / SP许攸）：开局选定势力
         triggerKingdomChoose(state)
         // 藏拙（界卧龙诸葛）：游戏开始时记录牌名
-        initCangzhuoRecords(state)
+        initCangzhuoRecordsState(state)
         // 盈门（界许劭）：游戏开始时将四张武将牌置于武将牌上，称为“访客”
         for (const general of state.generals) refillYingmenVisitors(state, general)
         // 赏誉（SP许靖）：游戏开始时获得并标记一张【杀】，然后交给一名角色
-        initXujingShangyu(state)
+        initXujingShangyuState(state)
         // 承帆（志孙权）：游戏开始时获得2个“志”
-        initChengfanMarks(state)
+        initChengfanMarksState(state)
         // 潜龙（SP曹髦）：游戏开始时获得2个“决”
-        initQianlong(state)
+        initQianlongState(state)
         // 红颜（界小乔）：游戏开始时选择获得其他男性角色的一个含颜色或花色的技能
         triggerHongyanChoose(state)
         // 妙略①（董昭）：游戏开始时获得两张【瞒天过海】
-        initDongzhaoMiaolue(state)
+        initDongzhaoMiaolueState(state)
     }
     return { allDeployed }
 }

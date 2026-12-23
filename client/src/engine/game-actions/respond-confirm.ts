@@ -33,7 +33,7 @@ import { continueKaijiAfterDiscard } from './wang-yang-zu-skills'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { BasicCardName, IntentRespond, Card, CardCategory, CardSuit, GameState, GeneralInstance, PendingResponse, ResponseType, TrickCardName, TurnPhase } from 'sgsoffline-shared'
 
-export interface initRespondConfirmDeps {
+export interface InitRespondConfirmDeps {
     ZHENLIE_TRICK_NAMES: typeof import('./skill-core').ZHENLIE_TRICK_NAMES
     advanceTurnGuarded: typeof import('./skill-core').advanceTurnGuarded
     applyXuanzhuResponse: typeof import('./respond-tail').applyXuanzhuResponse
@@ -65,36 +65,36 @@ export interface initRespondConfirmDeps {
     triggerJianjiang: typeof import('./card-play-tail').triggerJianjiang
 }
 
-let ZHENLIE_TRICK_NAMES: initRespondConfirmDeps['ZHENLIE_TRICK_NAMES']
-let advanceTurnGuarded: initRespondConfirmDeps['advanceTurnGuarded']
-let applyXuanzhuResponse: initRespondConfirmDeps['applyXuanzhuResponse']
-let beginActionPhase: initRespondConfirmDeps['beginActionPhase']
-let blockedByQianxi: initRespondConfirmDeps['blockedByQianxi']
-let calcKillDamage: initRespondConfirmDeps['calcKillDamage']
-let confirmCaseYangzhongJueTuKeep: initRespondConfirmDeps['confirmCaseYangzhongJueTuKeep']
-let continueFromPrepPhase: initRespondConfirmDeps['continueFromPrepPhase']
-let continueTurnFromJudge: initRespondConfirmDeps['continueTurnFromJudge']
-let continueYingtuGive: initRespondConfirmDeps['continueYingtuGive']
-let drawTwoCount: initRespondConfirmDeps['drawTwoCount']
-let enterDiscardPhaseOrSkip: initRespondConfirmDeps['enterDiscardPhaseOrSkip']
-let finishDiscardPhaseTail: initRespondConfirmDeps['finishDiscardPhaseTail']
-let finishDrawPhaseAfterXunxun: initRespondConfirmDeps['finishDrawPhaseAfterXunxun']
-let finishJudgePhaseAndContinue: initRespondConfirmDeps['finishJudgePhaseAndContinue']
-let finishTurn: initRespondConfirmDeps['finishTurn']
-let fuqiBlocksResponse: initRespondConfirmDeps['fuqiBlocksResponse']
-let markBasicUsed: initRespondConfirmDeps['markBasicUsed']
-let maybeDoubleSwords: initRespondConfirmDeps['maybeDoubleSwords']
-let maybeWenyangQuedi: initRespondConfirmDeps['maybeWenyangQuedi']
-let proceedAfterShuomeng: initRespondConfirmDeps['proceedAfterShuomeng']
-let resumeShuomengPhase: initRespondConfirmDeps['resumeShuomengPhase']
-let resolveSkillOption: initRespondConfirmDeps['resolveSkillOption']
-let slashDamageOpts: initRespondConfirmDeps['slashDamageOpts']
-let startBinglin: initRespondConfirmDeps['startBinglin']
-let startJudgePhase: initRespondConfirmDeps['startJudgePhase']
-let startXiaofanResponse: initRespondConfirmDeps['startXiaofanResponse']
-let triggerJianjiang: initRespondConfirmDeps['triggerJianjiang']
+let ZHENLIE_TRICK_NAMES: InitRespondConfirmDeps['ZHENLIE_TRICK_NAMES']
+let advanceTurnGuarded: InitRespondConfirmDeps['advanceTurnGuarded']
+let applyXuanzhuResponse: InitRespondConfirmDeps['applyXuanzhuResponse']
+let beginActionPhase: InitRespondConfirmDeps['beginActionPhase']
+let blockedByQianxi: InitRespondConfirmDeps['blockedByQianxi']
+let calcKillDamage: InitRespondConfirmDeps['calcKillDamage']
+let confirmCaseYangzhongJueTuKeep: InitRespondConfirmDeps['confirmCaseYangzhongJueTuKeep']
+let continueFromPrepPhase: InitRespondConfirmDeps['continueFromPrepPhase']
+let continueTurnFromJudge: InitRespondConfirmDeps['continueTurnFromJudge']
+let continueYingtuGive: InitRespondConfirmDeps['continueYingtuGive']
+let drawTwoCount: InitRespondConfirmDeps['drawTwoCount']
+let enterDiscardPhaseOrSkip: InitRespondConfirmDeps['enterDiscardPhaseOrSkip']
+let finishDiscardPhaseTail: InitRespondConfirmDeps['finishDiscardPhaseTail']
+let finishDrawPhaseAfterXunxun: InitRespondConfirmDeps['finishDrawPhaseAfterXunxun']
+let finishJudgePhaseAndContinue: InitRespondConfirmDeps['finishJudgePhaseAndContinue']
+let finishTurn: InitRespondConfirmDeps['finishTurn']
+let fuqiBlocksResponse: InitRespondConfirmDeps['fuqiBlocksResponse']
+let markBasicUsed: InitRespondConfirmDeps['markBasicUsed']
+let maybeDoubleSwords: InitRespondConfirmDeps['maybeDoubleSwords']
+let maybeWenyangQuedi: InitRespondConfirmDeps['maybeWenyangQuedi']
+let proceedAfterShuomeng: InitRespondConfirmDeps['proceedAfterShuomeng']
+let resumeShuomengPhase: InitRespondConfirmDeps['resumeShuomengPhase']
+let resolveSkillOption: InitRespondConfirmDeps['resolveSkillOption']
+let slashDamageOpts: InitRespondConfirmDeps['slashDamageOpts']
+let startBinglin: InitRespondConfirmDeps['startBinglin']
+let startJudgePhase: InitRespondConfirmDeps['startJudgePhase']
+let startXiaofanResponse: InitRespondConfirmDeps['startXiaofanResponse']
+let triggerJianjiang: InitRespondConfirmDeps['triggerJianjiang']
 
-export function initRespondConfirm(deps: initRespondConfirmDeps): void {
+export function initRespondConfirm(deps: InitRespondConfirmDeps): void {
     ZHENLIE_TRICK_NAMES = deps.ZHENLIE_TRICK_NAMES
     advanceTurnGuarded = deps.advanceTurnGuarded
     applyXuanzhuResponse = deps.applyXuanzhuResponse

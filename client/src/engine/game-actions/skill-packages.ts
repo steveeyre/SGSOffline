@@ -75,13 +75,14 @@ import { initWangYangZuSkills } from './wang-yang-zu-skills'
 import { initXunLuZuSkills } from './zu-xun-lu-skills'
 import { initZhugeMiscSkills } from './zu-zhuge-misc-skills'
 import { initLvdaiZhugeshanSkills } from './lvdai-zhugeshan-skills'
-import { initBatch37Skills } from './zaozhi-skills'
+import { initZaozhiSkills } from './zaozhi-skills'
 import { initLiaohuaSkills } from './liaohua-skills'
 import { initLechenZhanghuSkills } from './lechen-zhanghu-skills'
 import { initTaishiciSpSkills } from './taishici-sp-skills'
-import { initBrawlBatch1220Skills } from './laiyinger-skills'
+import { initLaiyingerSkills } from './laiyinger-skills'
 import { initBrawlHandSkills } from './brawl-hand-skills'
 import { initZhangfeiSpSkills } from './zhangfei-sp-skills'
+import { initSunlubanJieSkills } from './sunluban-jie-skills'
 
 
 /** 各包需要的引擎回调并集：每个 init 只取自己那几个键，其余键会被忽略 */
@@ -142,13 +143,14 @@ export type SkillPackageDeps =
     & Parameters<typeof initXunLuZuSkills>[0]
     & Parameters<typeof initZhugeMiscSkills>[0]
     & Parameters<typeof initLvdaiZhugeshanSkills>[0]
-    & Parameters<typeof initBatch37Skills>[0]
+    & Parameters<typeof initZaozhiSkills>[0]
     & Parameters<typeof initLiaohuaSkills>[0]
     & Parameters<typeof initLechenZhanghuSkills>[0]
     & Parameters<typeof initTaishiciSpSkills>[0]
-    & Parameters<typeof initBrawlBatch1220Skills>[0]
+    & Parameters<typeof initLaiyingerSkills>[0]
     & Parameters<typeof initBrawlHandSkills>[0]
     & Parameters<typeof initZhangfeiSpSkills>[0]
+    & Parameters<typeof initSunlubanJieSkills>[0]
 
 export function registerSkillPackages(deps: SkillPackageDeps): void {
     initWenqinSkills(deps)
@@ -214,12 +216,13 @@ export function registerSkillPackages(deps: SkillPackageDeps): void {
     initXunLuZuSkills(deps)
     initZhugeMiscSkills(deps)
     initLvdaiZhugeshanSkills(deps)
-    initBatch37Skills(deps)
+    initZaozhiSkills(deps)
     initLiaohuaSkills(deps)
     initLechenZhanghuSkills(deps)
     initTaishiciSpSkills(deps)
-    initBrawlBatch1220Skills(deps)
+    initLaiyingerSkills(deps)
     initZhangfeiSpSkills(deps)
+    initSunlubanJieSkills(deps)
 }
 
 

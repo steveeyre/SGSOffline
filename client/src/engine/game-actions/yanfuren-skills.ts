@@ -17,7 +17,7 @@ import { Card, CardCategory, CardSuit, GameState, GeneralInstance, ResponseType 
 import { addLog } from '../game-state'
 import { cardFullName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillHandler, registerSkillResponse, type SkillHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral, isWithinDistanceOne } from './base'
 
@@ -79,12 +79,12 @@ export function maybeYanfurenBaocheng(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'yanfuren_baocheng', (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'yanfuren_baocheng')
     state.pendingResponseQueue.shift()
     if (String(data.action ?? '') === 'decline') return
-    const targetIdx = ctx.yanfuren_baocheng_targetIndex as number | undefined
-    const casterIdx = ctx.yanfuren_baocheng_casterIndex as number | undefined
-    const card = ctx.attackCard as Card | undefined
+    const targetIdx = ctx.yanfuren_baocheng_targetIndex
+    const casterIdx = ctx.yanfuren_baocheng_casterIndex
+    const card = pendingCtx(pending).attackCard
     if (targetIdx === undefined || casterIdx === undefined) return
     const target = state.generals[targetIdx]
     const caster = state.generals[casterIdx]
@@ -136,11 +136,11 @@ function baochengHeartAsk(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'yanfuren_baocheng_gain', (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'yanfuren_baocheng')
     state.pendingResponseQueue.shift()
-    const targetIdx = ctx.yanfuren_baocheng_targetIndex as number | undefined
-    const casterIdx = ctx.yanfuren_baocheng_casterIndex as number | undefined
-    const revealed = ((ctx.yanfuren_baocheng_cards as unknown[] | undefined) ?? []) as Card[]
+    const targetIdx = ctx.yanfuren_baocheng_targetIndex
+    const casterIdx = ctx.yanfuren_baocheng_casterIndex
+    const revealed = ctx.yanfuren_baocheng_cards ?? []
     if (targetIdx === undefined || casterIdx === undefined) return
     const target = state.generals[targetIdx]
     const caster = state.generals[casterIdx]

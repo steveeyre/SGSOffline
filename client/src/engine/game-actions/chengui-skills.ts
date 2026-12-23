@@ -8,7 +8,7 @@ import { Card, CardCategory, GameState, GeneralInstance, ResponseType } from 'sg
 import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { cardFullName } from '../card-utils'
-import { pendingCtx } from '../pending-context'
+import { skillPendingCtx } from '../pending-context'
 import { detachCardFromHandOrEquip } from './base'
 import { handleEquipCard } from './card-play'
 import { askPickCard } from './skill-primitives'
@@ -28,8 +28,8 @@ export function continueYingtuGive(state: GameState, chen: GeneralInstance, reci
 }
 
 const giveYingtuCard: ResponseHandler = (state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
-    const recipientIdx = ctx.chengui_yingtu_recipientIndex as number | undefined
+    const ctx = skillPendingCtx(pending, 'chengui_yingtu')
+    const recipientIdx = ctx.chengui_yingtu_recipientIndex
     const recipient = recipientIdx === undefined ? undefined : state.generals[recipientIdx]
     state.pendingResponseQueue.shift()
     const action = data.action as string | undefined

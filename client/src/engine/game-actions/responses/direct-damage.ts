@@ -5,9 +5,9 @@ import { cardFullName } from '../../card-utils'
 import { addLog, getAttackRange } from '../../game-state'
 import { getGeneralName } from '../../generals'
 import { pendingCtx } from '../../pending-context'
-import { cardKeepValue, detachCardFromHandOrEquip, drinkVirtualWine, expAliveIdx, indexOfGeneral, triggerLianying } from '../base'
+import { cardKeepValue, detachCardFromHandOrEquip, drinkVirtualWine, aliveGeneralIndices, indexOfGeneral, triggerLianying } from '../base'
 import { askChooseTarget, dealDamage, removeCardFromHandOrEquip } from '../damage'
-import { expDrawTo } from '../responses/shared'
+import { drawCardsForGeneral } from '../responses/shared'
 import { CardSuit, GameState, GeneralInstance, ResponseType } from 'sgsoffline-shared'
 import { randomInt } from '../../rng'
 import { drawForGeneral } from '../damage'
@@ -211,7 +211,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const [card] = general.hand.splice(handIdx, 1)
         to.hand.push(card)
         triggerLianying(state, general)
-        const drawn = expDrawTo(state, general, 1)
+        const drawn = drawCardsForGeneral(state, general, 1)
         addLog(state, `【${getGeneralName(general)}】【毅谋】将${cardFullName(card)}交给【${getGeneralName(to)}】，摸${drawn}张牌`)
     },
 
@@ -260,7 +260,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         addLog(state, `【${getGeneralName(general)}】【逆固】弃置${cnt}张花色不同的牌`)
-        const cands = expAliveIdx(state, g => g !== general && getAttackRange(general, g, state.generals).inRange)
+        const cands = aliveGeneralIndices(state, g => g !== general && getAttackRange(general, g, state.generals).inRange)
         for (const idx of cands) {
             state.pendingResponseQueue.push({
                 type: ResponseType.SKILL_ACTIVATE_CONFIRM,
@@ -299,7 +299,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
             return
         }
         if (action !== 'giveDraw') return
-        const cands = expAliveIdx(state, g => g !== target)
+        const cands = aliveGeneralIndices(state, g => g !== target)
         if (cands.length === 0) return
         state.pendingResponseQueue.unshift({
             type: ResponseType.SKILL_CHOOSE_TARGET,
@@ -318,7 +318,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const ctx = pendingCtx(pending)
         state.pendingResponseQueue.shift()
         if (action !== 'confirm') return
-        const n = expDrawTo(state, general, (ctx.hetaihou_qiluan_count as number) ?? 0)
+        const n = drawCardsForGeneral(state, general, (ctx.hetaihou_qiluan_count as number) ?? 0)
         addLog(state, `【${getGeneralName(general)}】发动【戚乱】，摸${n}张牌`)
         return
     },

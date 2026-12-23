@@ -15,7 +15,7 @@ import { addLog } from '../game-state'
 import { drawCards } from '../deck'
 import { cardDisplayName, isSlashName } from '../card-utils'
 import { getGeneralName } from '../generals'
-import { pendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { changeMaxHp, hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
@@ -97,11 +97,11 @@ export function maybeCaorenBangbeiTargetAsk(
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'caoren_bangbei', ((state, general, pending, data) => {
-    const ctx = pendingCtx(pending)
+    const ctx = skillPendingCtx(pending, 'caoren_bangbei')
     state.pendingResponseQueue.shift()
     if (data.action === 'decline') return
     // 目标拆解：弃光手牌，佯北本回合失效
-    const ownerIdx = ctx.caoren_bangbei_declineOwner as number | undefined
+    const ownerIdx = ctx.caoren_bangbei_declineOwner
     if (ownerIdx !== undefined) {
         const owner = state.generals[ownerIdx]
         if (!owner || general.hand.length === 0) return
