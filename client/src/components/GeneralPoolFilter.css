@@ -1,0 +1,88 @@
+/* 选将池筛选条：选将页是纸面浅色主题，统一用宣纸底 + 墨字 */
+.gpf {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.24));
+    border: 1px solid var(--line-500);
+}
+
+.gpf-input {
+    flex: 1 1 130px;
+    min-width: 100px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--line-500);
+    background: rgba(255, 252, 244, 0.9);
+    color: var(--ink-700);
+    font-family: var(--font-ui, inherit);
+    font-size: var(--text-14);
+    outline: none;
+}
+
+.gpf-input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.gpf-input:focus {
+    border-color: var(--gold-500);
+    box-shadow: 0 0 0 2px rgba(181, 138, 46, 0.18);
+}
+
+.gpf-kings {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.gpf-king {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line-500);
+    background: rgba(255, 255, 255, 0.35);
+    color: var(--ink-600);
+    font-family: var(--font-ui, inherit);
+    font-size: var(--text-12);
+    cursor: pointer;
+    transition: background var(--t1), border-color var(--t1), color var(--t1);
+}
+
+.gpf-king:hover {
+    border-color: var(--gold-500);
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.gpf-king.active {
+    background: rgba(181, 138, 46, 0.18);
+    border-color: var(--gold-500);
+    color: var(--gold-700);
+    font-weight: 700;
+}
+
+.gpf-king-count {
+    font-size: 10px;
+    opacity: 0.65;
+}
+
+.gpf-king-wei.active { border-color: var(--faction-wei); color: var(--indigo-700); background: rgba(74, 124, 214, 0.18); }
+.gpf-king-shu.active { border-color: var(--vermilion-400); color: var(--vermilion-700); background: rgba(210, 84, 52, 0.18); }
+.gpf-king-wu.active { border-color: var(--jade-600); color: var(--jade-600); background: rgba(52, 156, 104, 0.18); }
+.gpf-king-qun.active { border-color: var(--buff); color: var(--buff); background: rgba(125, 91, 181, 0.18); }
+.gpf-king-shen.active { border-color: var(--gold-500); color: var(--gold-700); background: rgba(210, 160, 40, 0.22); }
+
+.gpf-compact {
+    padding: 4px 6px;
+    gap: 6px;
+}
+
+.gpf-compact .gpf-input {
+    height: 28px;
+}

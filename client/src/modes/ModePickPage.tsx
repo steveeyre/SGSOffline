@@ -13,6 +13,7 @@ import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from '../components/Tooltip'
 import { GeneralPicker } from '../components/GeneralPicker'
 import { KingdomSeal } from '../components/KingdomSeal'
+import { filterGeneralPool } from '../components/GeneralPoolFilter'
 import { OddityPicker } from '../components/OddityPicker'
 import ExitHomeButton from '../components/ExitHomeButton'
 import { oddityCatalog } from '../engine/oddity'
@@ -73,6 +74,8 @@ export default function ModePickPage({
     // 标准模式：一次点击高亮，再点同一张提交；奇技模式：单击只高亮，由“确认”按钮提交
     const [pendingPick, setPendingPick] = useState<Record<number, string>>({})
     const [pendingOddity, setPendingOddity] = useState<Record<number, string>>({})
+    // 每席独立的选将筛选（关键字 / 势力），只影响人类可操作席位的牌池
+    const [filters, setFilters] = useState<Record<number, { q: string; k: string }>>({})
     // 点将弹窗当前服务哪个席位；pointSeats 记录该席位的武将来自点将（确认时走点将提交）
     const [pointSeat, setPointSeat] = useState<number | null>(null)
     const [pointSeats, setPointSeats] = useState<Record<number, boolean>>({})
@@ -180,6 +183,11 @@ export default function ModePickPage({
                     const pendingSkill = mine ? pendingOddity[seat] : undefined
                     const pickedSkill = oddityPicked?.[seat]
                     const options = oddities?.[seat] ?? []
+                    const f = filters[seat] ?? { q: '', k: 'all' }
+                    const visiblePool = mine ? filterGeneralPool(pool, f.q, f.k) : pool
+                    const setFilter = (patch: Partial<{ q: string; k: string }>) => {
+                        setFilters((prev) => ({ ...prev, [seat]: { ...(prev[seat] ?? { q: '', k: 'all' }), ...patch } }))
+                    }
                     return (
                         <div
                             key={seat}
@@ -196,8 +204,33 @@ export default function ModePickPage({
                             </div>
                             {mine ? (
                                 <>
+                                    <div className="landlord-pick-filter">
+                                        <input
+                                            className="lpc-filter-input"
+                                            value={f.q}
+                                            placeholder="搜索武将 / 技能"
+                                            aria-label="搜索武将或技能"
+                                            onChange={(e) => setFilter({ q: e.target.value })}
+                                        />
+                                        <select
+                                            className="lpc-filter-kingdom"
+                                            value={f.k}
+                                            aria-label="按势力筛选"
+                                            onChange={(e) => setFilter({ k: e.target.value })}
+                                        >
+                                            <option value="all">全部</option>
+                                            <option value="wei">魏</option>
+                                            <option value="shu">蜀</option>
+                                            <option value="wu">吴</option>
+                                            <option value="qun">群</option>
+                                            <option value="shen">神</option>
+                                        </select>
+                                        <span className="lpc-filter-count" title="显示 / 全部">
+                                            {visiblePool.length}/{pool.length}
+                                        </span>
+                                    </div>
                                     <div className="landlord-pick-cards">
-                                        {pool.map((g, i) => {
+                                        {visiblePool.map((g, i) => {
                                             const isPicked = pickedId === g.id
                                             const isPending = !pickedId && pendingId === g.id
                                             const selectable = !pickedId && !allPicked
@@ -230,6 +263,9 @@ export default function ModePickPage({
                                                 </div>
                                             )
                                         })}
+                                        {visiblePool.length === 0 && (
+                                            <div className="lpc-filter-empty">没有匹配的武将<br />清空搜索或切回「全部」</div>
+                                        )}
                                     </div>
                                     {oddityMode && (
                                         <div className="oddity-block">

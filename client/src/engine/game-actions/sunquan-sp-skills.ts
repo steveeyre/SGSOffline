@@ -31,6 +31,7 @@ import { registerSkillHandler, registerSkillResponse, type ResponseHandler, type
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { askPickCard } from './skill-primitives'
+import { skillPendingCtx } from '../pending-context'
 
 /** 由 turn-discard-phase 注入：克己把弃牌阶段换成摸牌阶段后要结束本回合 */
 
@@ -151,7 +152,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${SUNQUAN_SP_ZHIHENG
         }
         deps.askPickCard(state, general, `${SUNQUAN_SP_ZHIHENG}_pick`, '制衡',
             `选择弃置 ${n} 张牌（手牌数弃至${pile}）`,
-            { count: n, mode: 'discard', extra: { zhihengCount: n } })
+            { count: n, mode: 'discard', extra: { sunquan_sp_zhiheng_pickCount: n } })
         addLog(state, `【${name}】发动【制衡】，请选择弃置${n}张牌`)
         return
     }
@@ -176,8 +177,8 @@ function discardZhihengCards(state: GameState, general: GeneralInstance, ids: st
 }
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${SUNQUAN_SP_ZHIHENG}_pick`, ((state, general, pending, data) => {
-    const ctx = pending.context as unknown as Record<string, unknown>
-    const need = (ctx.zhihengCount as number | undefined) ?? 0
+    const ctx = skillPendingCtx(pending, SUNQUAN_SP_ZHIHENG)
+    const need = ctx.sunquan_sp_zhiheng_pickCount ?? 0
     const ids = (data.cardIds ?? []) as string[]
     if (ids.length !== need) {
         return { error: `【制衡】需要弃置 ${need} 张牌` }
@@ -247,13 +248,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${LVMENG_SP_KEJI}_us
             mode: 'discard',
             candidateCardIds: pool,
             immediate: true,
-            extra: { allowEquip: true, mandatory: true, exactCount: true, kejiCount: count },
+            extra: { allowEquip: true, mandatory: true, exactCount: true, lvmeng_sp_keji_pickCount: count },
         })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${LVMENG_SP_KEJI}_pick`, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, unknown>
-    const need = Number(ctx.kejiCount ?? 1)
+    const ctx = skillPendingCtx(pending, LVMENG_SP_KEJI)
+    const need = ctx.lvmeng_sp_keji_pickCount ?? 1
     const ids = [...new Set((data.cardIds as string[] | undefined) ?? (data.cardId ? [data.cardId as string] : []))]
     if (ids.length !== need) return { error: `【克己】需要弃置 ${need} 张牌` }
     const owned = new Set([

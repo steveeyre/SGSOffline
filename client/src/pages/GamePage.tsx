@@ -39,7 +39,8 @@ import './GamePage.css'
 import './GamePagePair.css'
 import '../fx/fx.css'
 import { FxLayer, type FxHandle } from '../fx/FxLayer'
-import { fxEnabled, play } from '../fx/track'
+import { fxEnabled, play, syncFxLevel } from '../fx/track'
+import { GENERAL_IMAGE } from '../data/generalImages'
 import { EASE } from '../fx/ease'
 import { centerIn } from '../fx/measure'
 import { playSfx, type SfxKind } from '../audio/sfx'
@@ -174,6 +175,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     const [pace, setPace] = useState(getLocalPace())
     // 静音开关（含背景音乐），持久化在设置里
     const [muted, setMuted] = useState(() => getSettings().muted)
+    const [voiceMuted, setVoiceMuted] = useState(() => getSettings().voiceMuted)
+    const [fxLite, setFxLite] = useState(() => getSettings().fxLite)
+    const [boardRoomy, setBoardRoomy] = useState(() => getSettings().boardRoomy)
 
     // 手牌区宽度：按张数算负间距，牌面尺寸保持不变
     const handRef = useRef<HTMLDivElement | null>(null)
@@ -228,7 +232,8 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         })
     }
     // 整理手牌：点一次只重排一次，牌序记在 handOrder 里，之后不再自动排序
-    const [handSortMode, setHandSortMode] = useState<'default' | 'type' | 'suit'>('default')
+    const [handSortMode, setHandSortMode] = useState<'default' | 'type' | 'suit' | 'rank'>('default')
+    const [handDimUnplayable, setHandDimUnplayable] = useState(true)
     const [handOrder, setHandOrder] = useState<string[]>([])
     // 日志面板默认只渲染最近若干条，超长对局里前面的日志可手动展开
     const [showAllLog, setShowAllLog] = useState(false)
@@ -468,10 +473,25 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         && getGeneralById(displayGeneral?.generalId ?? '')?.gender === 'female'
     const canSelectCards = (isViewingActive || isViewingResponding || isViewingJiuseEquipSource)
         && canInteractWithHand
+    // 出牌阶段（未进技能/响应）可直接使用的牌集合：可用性统一问引擎
+    const canDimUnplayable = isActionPhase && isMyTurn && isViewingActive && !activeSkillId
+        && !gameState.pendingResponse && !gameState.negateWindow
+    const playableCardIdSet = (() => {
+        if (!handDimUnplayable || !canDimUnplayable) return null
+        const st = getLocalState()
+        const engActive = st?.generals[st.activeGeneralIndex]
+        if (!st || !engActive) return null
+        const ids = usableCardIds(st, engActive.playerId)
+        return ids.length > 0 ? new Set(ids) : null
+    })()
     // 压暗只表示「当前选牌不收这张」；别人的回合（canSelectCards=false）手牌照常展示，不降透明度
-    const handCardDimmed = (card: Card) => canSelectCards
-        && (activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce')
-        && !isMingceCard(card)
+    const handCardDimmed = (card: Card) => {
+        if (canSelectCards
+            && (activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce')
+            && !isMingceCard(card)) return true
+        if (playableCardIdSet && !selectedCardIds.includes(card.id) && !playableCardIdSet.has(card.id)) return true
+        return false
+    }
 
     // 手牌一多就压缩间距而不是缩牌面：牌面尺寸固定，逐步叠压直到放得下；
     // 压到牌面读不全时打开左侧窄条信息列，压到窄条也放不下时改显紧凑清单
@@ -521,12 +541,14 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     /**
      * 整理手牌：点一次只做一次顺序调换（快照），之后保持该顺序，不会持续重排。
-     * 顺序循环：类别 → 花色 → 恢复原序
+     * 顺序循环：类别 → 花色 → 点数 → 恢复原序
      */
     function arrangeHand() {
         const hand = displayGeneral?.hand ?? []
-        const next: 'default' | 'type' | 'suit' =
-            handSortMode === 'default' ? 'type' : handSortMode === 'type' ? 'suit' : 'default'
+        const next: 'default' | 'type' | 'suit' | 'rank' =
+            handSortMode === 'default' ? 'type'
+                : handSortMode === 'type' ? 'suit'
+                    : handSortMode === 'suit' ? 'rank' : 'default'
         setHandSortMode(next)
         if (next === 'default') {
             setHandOrder([])
@@ -536,7 +558,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
         const suitRank = (s: CardSuit) => s === CardSuit.SPADE ? 0 : s === CardSuit.HEART ? 1 : s === CardSuit.CLUB ? 2 : 3
         const sorted = [...hand].sort((a, b) => next === 'suit'
             ? (suitRank(a.suit) - suitRank(b.suit)) || (a.value - b.value)
-            : (catRank(a) - catRank(b)) || (suitRank(a.suit) - suitRank(b.suit)) || (a.value - b.value))
+            : next === 'rank'
+                ? (b.value - a.value) || (suitRank(a.suit) - suitRank(b.suit))
+                : (catRank(a) - catRank(b)) || (suitRank(a.suit) - suitRank(b.suit)) || (a.value - b.value))
         setHandOrder(sorted.map(c => c.id))
     }
 
@@ -622,7 +646,16 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     }
 
     // 中央提示：刚刚打出的牌名
-    const [playBanner, setPlayBanner] = useState<{ name: string; key: number } | null>(null)
+    const [playBanner, setPlayBanner] = useState<{ name: string; key: number; actor?: number; variant?: 'center' | 'ticker' } | null>(null)
+    // 出牌播报只停留一拍，过时清掉 DOM，别让旧播报和后续弹窗/提示叠在一起
+    useEffect(() => {
+        if (!playBanner) return
+        const key = playBanner.key
+        const timer = window.setTimeout(() => {
+            setPlayBanner((prev) => (prev && prev.key === key ? null : prev))
+        }, 1700)
+        return () => window.clearTimeout(timer)
+    }, [playBanner?.key])
     // 阶段切换横幅：摸牌 / 出牌 / 弃牌各掠一次墨，轮到自己时补一行「你的回合」
     const [phaseBanner, setPhaseBanner] = useState<{ label: string; sub: string; key: number } | null>(null)
     const lastPhaseMark = useRef('')
@@ -1686,7 +1719,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
 
     return (
         <>
-        <div className={isPair || isFour ? 'game-page layout-pair' : 'game-page'}>
+        <div className={`game-page${isPair || isFour ? ' layout-pair' : ''}${boardRoomy ? ' board-roomy' : ''}`}>
           <div className={`game-main${mineOnTop ? ' pair-mine-top' : ''}`}>
             {/* 塔防单层战斗的顶部信息条：只读单局会话的战场快照，不复制一份塔防界面 */}
             {(() => {
@@ -1934,6 +1967,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     onToggleForceCardRow={() => setHandForceCardRow(v => !v)}
                     onArrange={arrangeHand}
                     sortMode={handSortMode}
+                    dimToggle={canDimUnplayable && !!playableCardIdSet
+                        ? { on: handDimUnplayable, onToggle: () => setHandDimUnplayable((v) => !v) }
+                        : undefined}
                     handRef={handRef}
                     selectable={canSelectCards}
                     activeSkillId={activeSkillId}
@@ -1989,6 +2025,34 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 setMuted(next.muted)
                             }}>
                             音效：{muted ? '关' : '开'}
+                        </button>
+                    )}
+                    {!isSpectator && (
+                        <button className="log-sidebar-btn" {...hintTip('只开关武将语音台词（技能 / 出牌 / 阵亡 / 胜利），音效不受影响')}
+                            onClick={() => {
+                                const next = saveSettings({ voiceMuted: !voiceMuted })
+                                setVoiceMuted(next.voiceMuted)
+                            }}>
+                            语音：{(muted || voiceMuted) ? '关' : '开'}
+                        </button>
+                    )}
+                    {!isSpectator && (
+                        <button className="log-sidebar-btn" {...hintTip('精简动效：关闭震屏、全屏层特效与桌面墨尘，动画组并发降为 1；适合连续快进或低配机器')}
+                            onClick={() => {
+                                const next = saveSettings({ fxLite: !fxLite })
+                                setFxLite(next.fxLite)
+                                syncFxLevel()
+                            }}>
+                            动效：{fxLite ? '精简' : '完整'}
+                        </button>
+                    )}
+                    {!isSpectator && (
+                        <button className="log-sidebar-btn" {...hintTip('牌桌留白：放宽武将行间距与中央出牌区留白，减少贴边拥挤')}
+                            onClick={() => {
+                                const next = saveSettings({ boardRoomy: !boardRoomy })
+                                setBoardRoomy(next.boardRoomy)
+                            }}>
+                            留白：{boardRoomy ? '宽松' : '标准'}
                         </button>
                     )}
                     {!isSpectator && (
@@ -2259,6 +2323,9 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                                 gameState={gameState}
                                 rogueMode={rogueMode}
                                 activatingSkillId={activeSkillId}
+                                activatingPickCounts={activeSkillId
+                                    ? { cards: selectedCardIds.length, targets: selectedTargets.length }
+                                    : undefined}
                                 onSkillClick={(skill) => {
                                     clearSelection()
                                     // 经典黄盖【苦肉】不选牌不选目标，点了直接结算，不进「激活中」确认模式
@@ -2296,7 +2363,24 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                     <span className="dot" />对方思考中
                 </div>
             )}
-            {playBanner && <div className="play-banner" key={playBanner.key}>{playBanner.name}</div>}
+            {playBanner && (() => {
+                const actor = playBanner.actor !== undefined ? generals[playBanner.actor] : undefined
+                const actorDef = actor ? getGeneralById(actor.generalId) : undefined
+                const portrait = actor ? GENERAL_IMAGE[actor.generalId] : undefined
+                return (
+                    <div className={`play-banner ${playBanner.variant === 'ticker' ? 'ticker' : ''}`} key={playBanner.key}>
+                        <div className="play-banner-inner">
+                            {portrait && (
+                                <img className="play-banner-portrait" src={portrait} alt="" draggable={false} />
+                            )}
+                            <div className="play-banner-text">
+                                {actorDef && <span className="play-banner-actor">{actorDef.name}</span>}
+                                <span className="play-banner-card">{playBanner.name}</span>
+                            </div>
+                        </div>
+                    </div>
+                )
+            })()}
             {phaseBanner && (
                 <div className="phase-banner" key={phaseBanner.key}>
                     <b>{phaseBanner.label}</b>

@@ -5,6 +5,7 @@ import { emit } from '../actions'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from '../components/Tooltip'
 import { KingdomSeal } from '../components/KingdomSeal'
+import { GeneralPoolFilter, filterGeneralPool } from '../components/GeneralPoolFilter'
 import {
     GamePhase,
     Faction,
@@ -164,6 +165,8 @@ function DeployPanel({ view, faction }: { view: GameStateClientView; faction: Fa
 function PickPanel({ view, faction }: { view: GameStateClientView; faction: Faction }) {
     const isSpectator = useGameStore((s) => s.isSpectator)
     const { tooltip, onEnter, onMove, onLeave } = useTooltip(400)
+    const [query, setQuery] = useState('')
+    const [kingdom, setKingdom] = useState('all')
     const { phase, pickState } = view
 
     // ── 选将前的先选/让先（暖色方操作，冷色方等待） ──────────────────
@@ -232,6 +235,8 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
             ...pickState.warmPicked.map((g) => g.id),
             ...pickState.coolPicked.map((g) => g.id),
         ])
+        const filteredPool = filterGeneralPool(pickState.pool, query, kingdom)
+        const remainingCount = pickState.pool.length - pickedIds.size
 
         return (
             <div className="pick-page">
@@ -258,8 +263,19 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
                 )}
 
                 <div className="pick-main">
+                    <div className="pick-pool-col">
+                    <div className="pick-filter">
+                        <GeneralPoolFilter
+                            pool={pickState.pool}
+                            query={query}
+                            onQuery={setQuery}
+                            kingdom={kingdom}
+                            onKingdom={setKingdom}
+                        />
+                        <span className="pick-filter-count">可选 {remainingCount} · 显示 {filteredPool.length}</span>
+                    </div>
                     <div className="pick-pool">
-                        {pickState.pool.map((g, gIndex) => {
+                        {filteredPool.map((g, gIndex) => {
                             const isPicked = pickedIds.has(g.id)
                             return (
                                 <div
@@ -293,6 +309,10 @@ function PickPanel({ view, faction }: { view: GameStateClientView; faction: Fact
                                 </div>
                             )
                         })}
+                        {filteredPool.length === 0 && (
+                            <div className="pick-filter-empty">没有匹配的武将，换个关键字或势力试试</div>
+                        )}
+                    </div>
                     </div>
 
                     <div className="pick-sidebar">

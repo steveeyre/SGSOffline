@@ -17,18 +17,20 @@
 
 | 检测器 | 干什么 | 状态 |
 |---|---|---|
-| **A 自对弈规则对账器** | 自对弈每步后按文本硬条款对账（限次 / 数值 / 阶段时机） | 限次 + 限定技 **已落地**；数值、阶段时机待做 |
+| **A 自弈规则对账器** | 自对弈每步后按文本硬条款对账（限次 / 数值 / 阶段时机） | 限次 + 限定技 + 阶段时机 + 摸牌数值 **已落地**；弃置 / 伤害 / 回复数与公式待做 |
 | **B 变异审计** | 机械变异实现并跑对应断言，断言仍全绿 ⇒ 断言抓不住这类错 | **已落地（数值 / 次数层）**：`npm run audit:mutate -- --kind=value [--run --skill=<id>]`，见 §3.7 |
 | **C 顺序专项** | 依 `map:anchors` 的锚点 / order 应序表做同时机组合触发矩阵与 order 对调反测 | **已落地（order 对调反测）**：`npm run audit:mutate -- --kind=order [--run --pick=N]`，见 §3.8 |
 | **D 逐将条款审计** | `audit:skills` 输出文本、条款、挂载点、实现片段、现有断言、自对弈发动率，逐条核差异 | **已落地（静态盘点 + 单技能详情卡）**：`npm run audit:skills [-- --skill=张裕]`，见 §3.9 |
 
-## 3. 检测器 A：限次 / 限定技
+## 3. 检测器 A：限次 / 限定技 / 阶段时机 / 摸牌数值
 
-### 3.1 判据（`src/engine/rule-reconciler.ts` 的 `parseSkillUseLimit`）
+### 3.1 判据（`src/engine/rule-reconciler.ts` 的 `parseSkillUseLimit` / `parseSkillPhaseOpening` / `parseSkillStaticDrawCount`）
 
 - `限定技`（`SkillType.LIMITED`）→ `game` 作用域，上限 1；描述里写「重置 / 视为未发动 / 再次发动 / 重新发动」的跳过。
 - 描述第一句里 `每回合限N次` → `turn`；`每轮限N次` → `round`；`每阶段限N次` / `出牌阶段限N次` → `phase`。
 - 读不准就跳过（宁漏勿误报）：有动态上限（`hasDynamicSkillLimit`，与 `skill-max-uses.ts` 同口径）、按牌名 / 目标 / 类别 / **选项**计数的（`每名角色|每种牌名|每种类别|每个目标|每项|每个选项|各限|每种花色`）、第一句带 ①② 的多段技能。
+- 阶段时机：技能描述第一句以 `出牌阶段 / 准备阶段 / 结束阶段 / 判定阶段 / 摸牌阶段 / 弃牌阶段` 开头（可带「限N次」）且紧跟「你可以 / 你可」时，`noteSkillUsed` 时的 `state.turnPhase` 应等于该阶段，否则报 `skill-phase-mismatch`。首个不是阶段开头的（限定技前缀、每回合限一次、①② 多段）跳过；缺 `turnPhase` 的夹局不猜；同 `turnSerial + 阶段` 重复发动只报一条。按 150 局快档自对弈实测覆盖 97 个触发技能 / 710 次发动，0 失配。
+- 摸牌数值：文本写死「摸N张牌」且 N≥1、文本无 `补至 / 至多 / 最多 / 至少 / 半数 / 一半 / 各摸 / 每种 / 额外 / 翻倍 / 改为 / 随机 / X / 或 / 斜杠 / 分号 / ① / 编号选项`，且全文该句式的数字唯一时，`checkRuleReconcile` 增量扫 `state.log` 里带该技能「【名】」且含「摸了 M 张牌」的行（跳过含 `补至 / 至多 / 最多 / 至少 / 各摸 / 每种 / 新出现 / 额外 / 翻倍 / 改为 / 种花色` 的行），M≠N 报 `skill-value-mismatch`。150 局实测检查 281 行，0 失配。弃置 / 伤害 / 回复数受手牌不足、人数、加成 / 减伤等动态修正，宽口径实测 60 局出 11 条候选全部误报，暂不纳入。
 
 ### 3.2 计数口径：订阅 `noteSkillUsed`，不数日志行
 
@@ -79,13 +81,15 @@ oteSkillUsed 发动 + 日志提及双口径，只看本次自对弈里出场过�
 ### 3.6 当前覆盖面的已知边界
 
 - 只统计经过 `noteSkillUsed` 钩子的发动（主动技入口、确认型技能确认、`pick` 补记）；纯响应型技能（如「打出【闪】时」转换）没有打点，对账器看不到，属漏报不属误报。
-- 文本是第一句的固定句式匹配，改版文本换了表述会变成「跳过」，需要补 `parseSkillUseLimit` 的判据与 `_rule-reconcile-check.ts` 的断言。
+- 文本是第一句的固定句式匹配，改版文本换了表述会变成「跳过」，需要补 `parseSkillUseLimit` / `parseSkillPhaseOpening` / `parseSkillStaticDrawCount` 的判据与 `_rule-reconcile-check.ts` 的断言。
+- 阶段时机只看「阶段开头 + 你可以 / 你可」的主动与阶段触发式，文本里「出牌阶段每名角色…」「出牌阶段，你可以…」中不带「限N次」的也覆盖；但「①…②出牌阶段…」等多段句式跳过，响应型（「当你…时」）不做阶段对账。
+- 摸牌数值只查日志里带技能名且字面「摸了 M 张牌」的行：技能名靠 `【名】` 匹配，同名技能（如闭月与界闭月）都查，公式化摸牌（「摸X张牌」「摸至多两张牌」「补至…」）一律跳过；弃置 / 伤害 / 回复数尚未纳入。
 
 ### 3.7 检测器 B：数值 / 次数变异（`scripts/audit/mutation-audit.mjs --kind=value`）
 
 - 输入：`checks/data/skill-spec.tsv` 中 `state=asserted` 的「数值 / 次数 / 效果」条款里出现的数字 N；在技能实现所在文件（优先非 `ai-*` 文件，`generals.ts` 除外）的 id 命中点上下窗口里找同值的数字字面量。
 - 变异：`N → N-1` / `N+1`；只改那一行的第一个独立数字。跑完立刻还原源码（`finally` + `SIGINT/SIGTERM/SIGHUP` 兜底）。
-- 判定：跑该技能关联的 `_checks-*.ts` 检查片（按技能 id 在 checks 源码里的命中自动定位，也可 `--check=<切片子串>` 覆盖）；全绿 ⇒ `GAP`（该数值没有被断言锁住）；任一红 ⇒ `ok`（已锁住）。
+- 判定：跑该技能关联的 `_checks-*.ts` 检查片（按技能 id 或中文技能名在 checks 源码里的命中自动定位，也可 `--check=<切片子串>` 覆盖）；全绿 ⇒ `GAP`（该数值没有被断言锁住）；任一红 ⇒ `ok`（已锁住）。
 - 退出码：`--run` 存在 GAP 时 1。**只做静态清单时不会改动源码**（默认 `--kind=value` 不带 `--run`）。
 
 ### 3.8 检测器 C：同时机锚点 order 对调反测（`scripts/audit/mutation-audit.mjs --kind=order`）
@@ -111,14 +115,15 @@ oteSkillUsed 发动 + 日志提及双口径，只看本次自对弈里出场过�
 
 `checks/engine/_rule-reconcile-check.ts`（登记在 `client/checks-manifest.json`，紧跟 `_checks-invariants.ts`）：
 
-- 文本判据：该认的认（turn / round / phase / game、每回合限两次）、该跳的跳（按牌名 / 目标 / 选项计数、①②多段、动态上限）。
+- 文本判据：该认的认（turn / round / phase / game、每回合限两次）、该跳的跳（按牌名 / 目标 / 选项计数、①②多段、动态上限）；阶段开头判据与摸牌静态值判据（含「否则可以摸一张或两张」「至多」「X」「各摸」跳过）。
 - 计数与作用域：用真实技能定义 + `noteSkillUsed` 真实钩子验证超发能报、换回合 / 换阶段 / 换轮不误报、同 id 双份定义不重复计数、`undo` 回滚、主动技 `active` + 同 id `confirm` 合账、限定技被 `noteSkillUsesReset` 复原后重新计数、按 id 与 `'*'` 复位。
+- 阶段时机与摸牌数值：闭月在结束阶段发动不报、在出牌阶段发动报 `skill-phase-mismatch`、同回合同阶段热只报一条、缺 `turnPhase` 不报；闭月日志摸 1 张不报、摸 2 张报 `skill-value-mismatch`、「补至」类日志跳过。
 
 ## 5. 修复流水线与后续
 
 每条违例的处理顺序：`audit:rules` 的 `summary.txt` 取 seed/step → `npm run repro -- --seed=... --focus-step=...` 或 `audit:rules -- --seeds=... --verbose` 复核 → 判「误报（口径不全）」还是「真 bug」→ 误报补口径 + 一条断言；真 bug 按仓库修复纪律（一个根因一条断言、记 `CHANGELOG.md`、技能实现改动先等作者确认）走。
 
-后续迭代：A 的数值（摸 / 弃 / 伤害数与文本公式）与阶段时机（技能描述里「出牌阶段 / 准备阶段 / 结束阶段」 vs 实际发动阶段）；B 的边界比较符变异（`<` / `<=`）与 C 的「同时机组合触发矩阵」（多技能同时满足条件时的先后断言）。D 的 pending 条款已清零（`skill-spec.tsv` 全部 `asserted`，`_skill-spec-check.ts` 的 `SPEC_UNASSERTED_BUDGET` 收紧到 0），新条款不再允许以 `pending` 入库。
+后续迭代：A 的弃置 / 伤害 / 回复数与文本公式（受人数、手牌不足、加成 / 减伤影响，需逐类先按自对弈实测收窄口径再落地）；B 的边界比较符变异（`<` / `<=`）与 C 的「同时机组合触发矩阵」（多技能同时满足条件时的先后断言）。D 的 pending 条款已清零（`skill-spec.tsv` 全部 `asserted`，`_skill-spec-check.ts` 的 `SPEC_UNASSERTED_BUDGET` 收紧到 0），新条款不再允许以 `pending` 入库。
 
 ## 相关文档
 

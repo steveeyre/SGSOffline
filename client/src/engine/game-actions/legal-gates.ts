@@ -95,10 +95,11 @@ export function chizhangBlocksCard(state: GameState, cardKey: string | undefined
 }
 
 /** 鸱张（黄祖）：按待响应上下文推断源牌并判断颜色封锁 */
-export function chizhangBlocks(state: GameState, pending: unknown, responder: GeneralInstance, played: Card): boolean {
-    const ctx = pendingCtx(pending as never) as unknown as Record<string, unknown>
-    const attackCard = ctx.attackCard as { id?: string } | undefined
-    const keys = [ctx.sourceCardId, ctx.attackCardId, ctx.duelCardId, ctx.cardId, attackCard?.id]
+export function chizhangBlocks(state: GameState, pending: Parameters<typeof pendingCtx>[0], responder: GeneralInstance, played: Card): boolean {
+    const ctx = pendingCtx(pending)
+    const attackCard = ctx.attackCard
+    const legacyCardId: unknown = Reflect.get(ctx, 'cardId')
+    const keys = [ctx.sourceCardId, ctx.attackCardId, ctx.duelCardId, legacyCardId, attackCard?.id]
         .filter((x): x is string => typeof x === 'string')
     return keys.some(k => chizhangBlocksCard(state, k, responder, played))
 }

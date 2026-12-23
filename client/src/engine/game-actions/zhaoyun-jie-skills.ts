@@ -17,6 +17,7 @@ import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { drawForGeneral } from './damage'
 import { hasSkill, indexOfGeneral } from './base'
 import { registerDyingStartHook } from './dying-hooks'
+import { skillPendingCtx } from '../pending-context'
 
 export interface ZhaoyunJieSkillDeps {
     /** 竭战：对方的【杀】（由 index.ts 注入 useVirtualSlash） */
@@ -53,7 +54,7 @@ export function maybeZhaoyunJieJiezhan(state: GameState, active: GeneralInstance
             skillId: 'zhaoyun_jie_jiezhan',
             skillName: '竭战',
             description: `【${getGeneralName(active)}】在你攻击范围内：摸一张牌，然后其视为对你使用一张无距离限制的【杀】？`,
-            jiezhanActiveIndex: indexOfGeneral(state, active),
+            zhaoyun_jie_jiezhan_activeIndex: indexOfGeneral(state, active),
         },
     })
     addLog(state, `【${getGeneralName(owner)}】可发动【竭战】`)
@@ -61,8 +62,8 @@ export function maybeZhaoyunJieJiezhan(state: GameState, active: GeneralInstance
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'zhaoyun_jie_jiezhan', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const active = state.generals[ctx.jiezhanActiveIndex as number]
+    const ctx = skillPendingCtx(pending, 'zhaoyun_jie_jiezhan')
+    const active = state.generals[ctx.zhaoyun_jie_jiezhan_activeIndex ?? -1]
     state.pendingResponseQueue.shift()
     if (data.action !== 'decline' && active?.alive && general.alive) {
         const drawn = drawForGeneral(state, general, 1)

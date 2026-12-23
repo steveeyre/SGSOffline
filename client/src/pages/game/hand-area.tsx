@@ -32,7 +32,9 @@ export type HandAreaProps = {
     forceCardRow: boolean
     onToggleForceCardRow: () => void
     onArrange: () => void
-    sortMode: 'default' | 'type' | 'suit'
+    sortMode: 'default' | 'type' | 'suit' | 'rank'
+    /** 出牌阶段可用的「压暗不可用牌」开关；非出牌阶段不传 */
+    dimToggle?: { on: boolean; onToggle: () => void }
     /** 手牌区 DOM，用于量宽度 */
     handRef: Ref<HTMLDivElement>
     /** 当前是否允许选牌 */
@@ -57,7 +59,7 @@ export function HandArea(props: HandAreaProps) {
     const {
         general, visible, cards, metrics, listMode, forceCardRow, onToggleForceCardRow,
         onArrange, sortMode, handRef, selectable, activeSkillId, isMingceCard,
-        selectedIds, dimmed, onClickCard, draggingCardId, onDragStart, tooltip, dock,
+        selectedIds, dimmed, onClickCard, draggingCardId, onDragStart, tooltip, dock, dimToggle,
     } = props
     const revealedIds = new Set((general?.revealedCards ?? []).map((rc) => rc.id))
 
@@ -65,13 +67,23 @@ export function HandArea(props: HandAreaProps) {
         <div className="hand-main">
             <div className="hand-tools">
                 <button className="btn btn-tool"
-                    onMouseEnter={(e) => tooltip.onEnter(e, { title: '', items: [{ name: '', desc: '点一次整理一次：按类别 → 按花色 → 恢复原序（之后保持这个顺序，不会自动重排）；数字键 1–0 可直接点选对应手牌，Esc 取消当前选牌' }] })}
+                    onMouseEnter={(e) => tooltip.onEnter(e, { title: '', items: [{ name: '', desc: '点一次整理一次：按类别 → 按花色 → 按点数 → 恢复原序（之后保持这个顺序，不会自动重排）；数字键 1–0 可直接点选对应手牌，Esc 取消当前选牌' }] })}
                     onMouseMove={tooltip.onMove}
                     onMouseLeave={tooltip.onLeave}
                     onClick={onArrange}>
-                    整理手牌{sortMode === 'type' ? '·类别' : sortMode === 'suit' ? '·花色' : ''}
+                    整理手牌{sortMode === 'type' ? '·类别' : sortMode === 'suit' ? '·花色' : sortMode === 'rank' ? '·点数' : ''}
                     {general && <span className="hand-count">（{general.handCount ?? general.hand?.length ?? 0}）</span>}
                 </button>
+                {dimToggle && (
+                    <button className={`btn btn-tool ${dimToggle.on ? 'active' : ''}`}
+                        onMouseEnter={(e) => tooltip.onEnter(e, { title: '', items: [{ name: '', desc: '出牌阶段把当前不能使用的牌压暗，能出的牌保留亮度；点一下可以关掉（比如某些技能可以转化这些牌时）' }] })}
+                        onMouseMove={tooltip.onMove}
+                        onMouseLeave={tooltip.onLeave}
+                        onClick={dimToggle.onToggle}>
+                        压暗不可用牌{dimToggle.on ? '·开' : '·关'}
+                    </button>
+                )}
+                <span className="hand-keys-hint" title="数字键 1–0 选牌，Esc 取消">数字键 1–0 选牌</span>
                 {metrics.listMode && (
                     <button className="btn btn-tool"
                         onMouseEnter={(e) => tooltip.onEnter(e, { title: '', items: [{ name: '', desc: '手牌太多，牌面已压到只剩一条边：在清单视图与牌面视图之间切换（清单里点牌一样能出牌/弃牌）' }] })}

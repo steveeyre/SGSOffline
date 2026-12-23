@@ -401,6 +401,58 @@
   `_checks-skills-20 _checks-spec-optional-28` 通过；`check:selfplay:fast` 20 局 0 失败、
   7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；`check:regression` 6 局结果一致
   （3v3 warm 598 / cool 213、pair cool 118 / cool 93、ddz warm 247 / warm 83）。
+  第五十批迁移（SP孙权 / SP吕蒙窄读取）：`sunquan-sp-skills.ts` 新增并登记 2 个契约字段：
+  制衡 `sunquan_sp_zhiheng_pickCount`、克己 `lvmeng_sp_keji_pickCount`；制衡选牌与克己选牌
+  2 个处理器改用 `skillPendingCtx`，删掉 2 处 `pending.context as Record` 读取，旧键
+  `zhihengCount` / `kejiCount` 改名；本批无兼容别名、无旧键外部引用。上下文键改名同步把
+  `RESUME_VERSION` 从 55 升到 56。验证：`tsc` 通过；基线 5 项通过；目标检查
+  `_checks-sunquan-sp _checks-skills-4b` 通过；`check:selfplay:fast` 20 局 0 失败、
+  7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；`check:regression` 6 局结果一致
+  （3v3 warm 598 / cool 213、pair cool 118 / cool 93、ddz warm 247 / warm 83）。
+  第五十一批迁移（张嶷 / 马伦 / 王濬窄读取）：`zhangni-skills.ts` 新增并登记 9 个契约字段：
+  捐往 `zhangni_juanwang_loserCardId` / `_winnerIndex` / `_opponentIndex`，辩眉
+  `malun_bianmei_opponentIndex` / `_opponentCardId`，踏浪 `wangjun_talang_skipAction` /
+  `_rounds`，乘流 `wangjun_chengliu_lostIndices` / `_rounds`；捐往代价、辩眉选项、踏浪确认、
+  踏浪选目标、乘流选目标 5 个处理器改用 `skillPendingCtx`，删掉 5 处 `pending.context as Record`
+  读取，旧键全部改名；`ai-skill-option.ts` 的辩眉 AI 读取同步改为 `malun_bianmei_opponentCardId`，
+  `_checks-ai.ts` 夹具同步改名；本批无兼容别名、无旧键外部引用。上下文键改名同步把
+  `RESUME_VERSION` 从 56 升到 57。验证：`tsc` 通过；基线 5 项通过；目标检查
+  `_checks-zhangni _checks-ai _checks-phase-limit-95` 通过；`check:selfplay:fast` 20 局 0 失败、
+  7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；`check:regression` 6 局结果一致
+  （3v3 warm 598 / cool 213、pair cool 118 / cool 93、ddz warm 247 / warm 83）。
+  第五十二批迁移（界甘宁 / 谋陆逊 / 刘琦 / 款塞窄读取）：`ganning-jie-skills.ts`
+  奇袭选牌改用 `skillPendingCtx` 读取公共 `count`；`luxun-mou-skills.ts` 诱进选目标改用
+  `skillPendingCtx` 读取公共 `candidateIndices`；`liuqi-skills.ts` 问计选目标与交牌 2 个处理器
+  改用 `skillPendingCtx`，补充登记已有键 `liuqi_wenji_owner`；`responses/slash.ts` 款塞交牌改用
+  `pendingCtx` 读取已登记键 `qianzhao_kuansai_ownerIndex`；共删掉 5 处裸 cast，无键改名、
+  未改 `RESUME_VERSION`。验证：`tsc` 通过；基线 5 项通过；目标检查
+  `_checks-xingganning _checks-luxun-mou _checks-liuqi _checks-engine-rules` 通过；
+  `check:selfplay:fast` 20 局 0 失败、7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；
+  `check:regression` 6 局结果一致（3v3 warm 598 / cool 213、pair cool 118 / cool 93、
+  ddz warm 247 / warm 83）。
+  第五十三批迁移（谋郭嘉 / 界赵云 / 界关羽 / 谋马超 / 鸱张窄读取）：新增并登记
+  `guojia_mou_tiandu_trick`、`zhaoyun_jie_jiezhan_activeIndex`、`guanyu_jie_yijue_ownerIndex`、
+  `machao_mou_tieqi_ownerIndex` 4 个契约字段；天妒选目标、竭战确认、义绝展示、铁骑展示与
+  获得选牌、鸱张判定共 8 处裸 cast / 旧键读取改用 `skillPendingCtx` / `pendingCtx`，旧键
+  `tianduTrick` / `jiezhanActiveIndex` / `tieqiOwnerIndex` 改名，`respond.ts` 天妒选目标写入同步
+  改名；`checks/data/ctx-shared.txt` 移除已不再使用的旧键 `tianduTrick`（白名单 151→150）；
+  鸱张判定对旧协议兜底键 `cardId` 采用 `Reflect.get`，不新增未登记共享键；本批无兼容别名、
+  无旧键外部引用。上下文键改名同步把 `RESUME_VERSION` 从 57 升到 58。验证：`tsc` 通过；
+  基线 5 项通过；目标检查 `_checks-guojia-mou _checks-zhaoyun-jie _checks-engine-rules
+  _checks-brawl-state _checks-brawl-phase _checks-skills-2b _checks-spec-optional-23` 通过；
+  `check:selfplay:fast` 20 局 0 失败、7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；
+  `check:regression` 6 局结果一致（3v3 warm 598 / cool 213、pair cool 118 / cool 93、
+  ddz warm 247 / warm 83）。
+  第五十四批迁移（队列查重与 AI 兜底日志的裸 cast 清理）：`brawl-damage-skills.ts` /
+  `brawl-phase-skills.ts` / `dongzhao-skills.ts` / `liuqi-skills.ts` / `lvdai-zhugeshan-skills.ts` /
+  `xuhuang-sp-skills.ts` 的 7 处 `pendingResponseQueue.some(... p.context as Record ...)` 改用
+  `p.context?.skillId` 直接比较，`ai-sim.ts` 的 2 处响应兜底日志去掉 `context as Record` 强转；
+  共删掉 9 处裸 cast，无键改名、未改 `RESUME_VERSION`。验证：`tsc` 通过；基线 5 项通过；
+  目标检查 `_checks-xuhuang-sp _checks-dongzhao _checks-brawl-phase _checks-brawl-damage
+  _checks-liuqi _checks-ai _checks-brawl-active _checks-brawl-card _checks-brawl-state` 通过；
+  `check:selfplay:fast` 20 局 0 失败、7 次既有拒绝、`hashAgg=28d0aa482f20cc9f` 不变；
+  `check:regression` 6 局结果一致（3v3 warm 598 / cool 213、pair cool 118 / cool 93、
+  ddz warm 247 / warm 83）。
 
 ## 后续阶段（动契约前先满足这些前提）
 

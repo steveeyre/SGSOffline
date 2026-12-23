@@ -20,6 +20,7 @@ import { usableCardIds } from '../legal-actions'
 import { hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget, drawForGeneral } from './damage'
 import { registerDamageHook } from './damage'
+import { skillPendingCtx } from '../pending-context'
 
 /** index.ts 注入的依赖：诱进的拼点结果要用的虚拟杀 */
 export interface LuxunMouSkillDeps {
@@ -149,9 +150,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, 'luxun_mou_yujin', ((
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'luxun_mou_yujin_target', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, 'luxun_mou_yujin')
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标无效' }

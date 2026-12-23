@@ -1189,7 +1189,7 @@ export const RESUME_KEY = 'sgsoffline.resumeMatch.v1'
  * 存档契约版本：`pending.context` / state 字段改名、增删都要 bump，旧存档按版本校验直接丢弃。
  * 导出给检查用——检查里写死版本号会在下一次 bump 时静默变成「过期契约」测试。
  */
-export const RESUME_VERSION = 55
+export const RESUME_VERSION = 59
 
 export interface ResumeSave {
     version: number

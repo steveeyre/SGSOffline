@@ -94,7 +94,7 @@ export function initDongzhaoMiaolueState(state: GameState): void {
 /** 妙略②：受到伤害后，摸两张牌或按牌名从牌堆 / 弃牌堆取一张 */
 registerDamageAftershock('afterDamageAlive', 900, ({ state, target, amount }) => {
     if (amount <= 0 || !target.alive || !hasMiaolue(target)) return
-    if (state.pendingResponseQueue.some(p => (p.context as Record<string, unknown>)?.skillId === ASK_MIAOLUE)) return
+    if (state.pendingResponseQueue.some(p => p.context?.skillId === ASK_MIAOLUE)) return
     state.pendingResponseQueue.unshift({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, target),

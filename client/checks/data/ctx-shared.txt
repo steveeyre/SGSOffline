@@ -122,7 +122,6 @@ targetIndices
 targetSelectOnActivate
 targetSelectOnRespond
 tianduCardId
-tianduTrick
 tianduYang
 toIndex
 toJudgeCardIds

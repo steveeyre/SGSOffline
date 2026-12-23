@@ -13,6 +13,7 @@ import { noteDeckDraws } from '../combat-stats'
 import { cardFullName } from '../card-utils'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { removeCardFromHandOrEquip } from './damage'
+import { skillPendingCtx } from '../pending-context'
 import { ownPickableIds, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 
 export const YIYI_DISCARD_SKILL = 'ex_yiyi_dailao'
@@ -60,12 +61,12 @@ export function startYiyiSequence(
     if (!pushed) startYiyiSequence(state, ownerIndex, targetIndices, next + 1)
 }
 
-registerSkillResponse(ResponseType.SKILL_PICK_CARD, YIYI_DISCARD_SKILL, ((state, general, pending, data) => {
+registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'ex_yiyi_dailao', ((state, general, pending, data) => {
     const picked = takePickedCardIds(general, pending, data as IntentRespond, true)
     if ('error' in picked) return picked
-    const ctx = (pending.context ?? {}) as Record<string, any>
+    const ctx = skillPendingCtx(pending, YIYI_DISCARD_SKILL)
     const ownerIndex = Number(ctx.ex_yiyi_dailao_owner ?? -1)
-    const targets = (ctx.ex_yiyi_dailao_targets as number[] | undefined) ?? []
+    const targets = ctx.ex_yiyi_dailao_targets ?? []
     const pos = Number(ctx.ex_yiyi_dailao_pos ?? -1)
     state.pendingResponseQueue.shift()
 

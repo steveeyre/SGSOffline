@@ -1496,7 +1496,7 @@ export function handleRespondImpl(state: GameState, playerId: string, data: Inte
                     const cands = tianduTrickCandidates(state, targetGeneral, trick)
                     if (cands.length > 0) {
                         askChooseTarget(state, targetGeneral, 'guojia_mou_tiandu_use', '天妒',
-                            `选择${cardDisplayName({ name: trick })}的目标`, cands, { tianduTrick: trick })
+                            `选择${cardDisplayName({ name: trick })}的目标`, cands, { guojia_mou_tiandu_trick: trick })
                         return
                     }
                 }

@@ -15,6 +15,7 @@ import { detachCardFromHandOrEquip, hasSkill, indexOfGeneral, kingdomCount } fro
 import { askChooseTarget, askSkill, cardCategoryLabel, drawForGeneral } from './damage'
 import { ownPickableIds, pushPickOwnCardAsk, takePickedCardIds } from './pick-card-ask'
 import { registerCardUseUnavoidableHook } from './card-use-unavoidable'
+import { skillPendingCtx } from '../pending-context'
 
 export const WENJI = 'liuqi_wenji'
 export const WENJI_TARGET = 'liuqi_wenji_target'
@@ -35,7 +36,7 @@ export function maybeLiuqiWenjiStart(state: GameState, general: GeneralInstance)
     const serial = state.actionPhaseSerial ?? 0
     if (general.liuqiWenjiStartSerial === serial) return
     if (wenjiTargets(state, general).length === 0) return
-    if (state.pendingResponseQueue.some((p) => (p.context as Record<string, any> | undefined)?.skillId === WENJI)) return
+    if (state.pendingResponseQueue.some((p) => p.context?.skillId === WENJI)) return
     general.liuqiWenjiStartSerial = serial
     askSkill(state, general, 'liuqi_wenji', '问计',
         '出牌阶段开始时：你可以令一名其他角色交给你一张牌，然后你本回合使用与此牌类别相同的牌不能被其他角色响应。',
@@ -54,9 +55,9 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, WENJI, ((state, gener
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, WENJI_TARGET, ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, WENJI)
     const idx = data.targetIndex as number | undefined
-    const candidates = (ctx.candidateIndices as number[]) ?? []
+    const candidates = ctx.candidateIndices ?? []
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名其他角色' }
     const target = state.generals[idx]
     if (!target?.alive) return { error: '目标已死亡' }
@@ -78,7 +79,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, WENJI_TARGET, ((state, g
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, WENJI_GIVE, ((state, general, pending, data) => {
     const picked = takePickedCardIds(general, pending, data, true)
     if ('error' in picked) return { error: picked.error }
-    const ctx = pending.context as Record<string, any>
+    const ctx = skillPendingCtx(pending, WENJI)
     const ownerIdx = Number(ctx.liuqi_wenji_owner ?? -1)
     const owner = state.generals[ownerIdx]
     if (!owner?.alive) return { error: '刘琦已死亡' }
@@ -119,7 +120,7 @@ export function maybeLiuqiTunjiangEnd(state: GameState, general: GeneralInstance
     if ((general.damageDealtThisTurn ?? 0) > 0) return
     const x = kingdomCount(state)
     if (x <= 0) return
-    if (state.pendingResponseQueue.some((p) => (p.context as Record<string, any> | undefined)?.skillId === TUNJIANG)) return
+    if (state.pendingResponseQueue.some((p) => p.context?.skillId === TUNJIANG)) return
     askSkill(state, general, 'liuqi_tunjiang', '屯江',
         `结束阶段：若你本回合未造成过伤害，你可以摸${x}张牌（X为全场势力数）`,
         { liuqi_tunjiang_x: x }, false)

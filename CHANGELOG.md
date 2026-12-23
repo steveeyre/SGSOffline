@@ -23869,3 +23869,35 @@ ode scripts/run-engine-checks.mjs checks/repo/_orphan-ask-check.ts：3 条全过
 #### 验证
 
 - `node scripts/run-engine-checks.mjs checks/engine/_checks-spec-optional-3.ts`：10 条全过。
+
+补充（同日 14:14–14:18）：数值变异全量实测（按技能逐个 `--kind=value --run --skill=<id> --limit=9999`，共 261 个技能）：**1512 个变异，1422 个被断言抓住，0 个 GAP**；余 90 个因 `relatedChecks([skillId])` 定位不到关联检查片而跳过（涉及 12 个技能：lvbu_mou_wushuang 16、luzhi_weijing 16、lvbu_jing_xiaoxiong 12、zhongyu_jiesi 10、liubei_shan_jishan / dengai_shan_zhoushuo / zhoutai_buqu / zhaoyun_shen_juejing 各 6、feishi_anzuo / quancong_zhenshan 各 4、simalang_xinghua / wangjun_shan_jianlou 各 2），这些技能需用 `--check=` 指定检查片或补一条含技能 id 的断言后再实测。产物：`.batch/audit-mutate-value-all.txt`、`.batch/audit-mutate-value-gaps.txt`（空）。
+
+补充（同日 14:25）：`scripts/audit/mutation-audit.mjs` 的检测器 B 关联检查片定位补上中文技能名（`skillNameOf(skillId)` 读 `generals.ts` 的 `id → name`），此前只按 skillId 字面量匹配，导致 12 个「检查文件只写中文技能名」的技能被跳过。修后这 12 个技能 90 个变异全部自动定位并被断言抓住：**全量 1512 / 1512 抓住，0 GAP，0 跳过**（dengai_shan_zhoushuo 6、feishi_anzuo 4、liubei_shan_jishan 6、luzhi_weijing 16、lvbu_jing_xiaoxiong 12、lvbu_mou_wushuang 16、quancong_zhenshan 4、simalang_xinghua 2、wangjun_shan_jianlou 2、zhaoyun_shen_juejing 6、zhongyu_jiesi 10、zhoutai_buqu 6）。`docs/design/test-skill-audit.md` §3.7 判定说明同步。
+
+补充（同日 15:05）：检测器 A 补齐「阶段时机」与「摸牌数值」两类对账（`client/src/engine/rule-reconciler.ts`）：
+- 阶段时机：`parseSkillPhaseOpening` 识读技能描述第一句以 `出牌阶段/准备阶段/结束阶段/判定阶段/摸牌阶段/弃牌阶段` 开头且紧跟「你可以/你可」的 212 个技能；`addSkillUseListener` 收到 `noteSkillUsed` 时比对 `state.turnPhase`，不符报 `skill-phase-mismatch`（同 `turnSerial+阶段` 去重、缺 `turnPhase` 不猜、undo 可撤回）。
+- 摸牌数值：`parseSkillStaticDrawCount` 只认文本写死且口径唯一的「摸N张牌」（跳过补至/至多/各摸/额外/翻倍/X/或/①② 等动态句式）；`checkRuleReconcile` 按 `logCursor` 增量扫 `state.log` 中带技能名且含「摸了 M 张牌」的行（跳过补至/至多/各摸/新出现/额外/翻倍/改为/种花色），M≠N 报 `skill-value-mismatch`。
+- 实测：`.batch/explore-a2.ts` 快档 150 局（9000–9149）阶段时机 97 技能 / 710 次发动 0 失配、摸牌日志 281 行 0 失配；`npm run audit:rules -- --from=9200 --count=60 --no-write` 60 局 0 违例。
+- 断言：`_rule-reconcile-check.ts` 新增 20 条（阶段/摸牌文本判据、闭月错阶段报 `skill-phase-mismatch`、去重、缺 `turnPhase` 不报、闭月日志摸 1 不报 / 摸 2 报 `skill-value-mismatch`、「补至」日志不报）。
+- 文档：`docs/design/test-skill-audit.md` §3.1 / §3.6 / §4 / §5 与 `_rule-audit.ts` help 同步；弃置/伤害/回复数受动态修正影响（60 局宽口径 11 条候选全误报），留待后续按类收窄。
+- 验证：`node scripts/run-engine-checks.mjs checks/engine/_rule-reconcile-check.ts`、`checks/repo/_doc-links-check.ts` 全过；`npx tsc --noEmit` 仅剩工作区既有 `liuqi-skills.ts(64,33)` 一处无关报错。
+
+### 2026-12-23 F-722 基建：新一批界面改动带入裸 hex / 散字号 / 散动效时长，`_design-token-check` 红 3 项
+
+#### 修复前现象
+
+- `npm run check` 在 `checks/repo/_design-token-check.ts` 失败 3 项：
+  - 裸 hex：`components/GeneralPoolFilter.css` 21 处（含五个势力按钮的 `active` 色）、`pages/GameOverPage.css` 8 处、`pages/GamePage.css` 13 处、`pages/GeneralPickPage.css` 1 处（`--text-secondary` 未定义且带 hex fallback）、`modes/FightTheLandlord/LandlordPickPage.css` 1 处（`--gold-600` 带 hex fallback）；
+  - 字号：`GeneralPoolFilter.css` 13px，`LandlordPickPage.css` 12/11px 与 `var(--text-12, 12px)`，`GameOverPage.css` 34/26/22/14/12/11px，`GamePage.css` `var(--text-28, 28px)` / `var(--text-16, 16px)` / 11px，`GeneralPickPage.css` `var(--text-12, 12px)`；
+  - 动效时长：`GeneralPoolFilter.css` 三处 `0.15s`，`GamePage.css` `1.6s` / `0.9s`。
+
+#### 改动位置
+
+- `client/src/components/GeneralPoolFilter.css`：`var(--x, #hex)` 去 fallback 并改用最近色阶（`--gold-500` / `--ink-600` / `--color-text-muted`）；势力按钮改用 `--faction-wei` / `--vermilion-400·700` / `--jade-600` / `--buff` / `--gold-500·700`；字号 13→`--text-14`、12→`--text-12`；过渡 `0.15s`→`var(--t1)`。
+- `client/src/pages/GameOverPage.css`：`--gold-600` fallback → `--gold-500`；`#f0d99a`/`#ffeab4`/`#ffe9b0` → `--gold-200`/`--gold-100`，`#ffd76a` → `--gold-300`，`#d8c9ae` → `--paper-300`；字号改 `--text-34/26/20/14/12`。
+- `client/src/pages/GamePage.css`：播报与技能状态点/标签改用 `--gold-*`、`--board-150/300`、`--jade-600`、`--vermilion-400`、`--text-12/16/26`、`var(--t6)` / `var(--t8)`；去掉 `--gold-200/400` 的 hex fallback。
+- `client/src/modes/FightTheLandlord/LandlordPickPage.css`、`client/src/pages/GeneralPickPage.css`：字号与 fallback 同上改为 token。
+
+#### 验证
+
+- `node scripts/run-engine-checks.mjs checks/repo/_design-token-check.ts`：8 条全过。

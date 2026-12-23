@@ -18,6 +18,7 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillHandler, registerSkillResponse, resolveTargets, type ResponseHandler, type SkillHandler } from '../skill-registry'
 import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
+import { skillPendingCtx } from '../pending-context'
 
 export const GANNING_JIE_QIXI = 'ganning_jie_qixi'
 
@@ -102,7 +103,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${GANNING_JIE_QIXI}_
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${GANNING_JIE_QIXI}_pick`, ((state, general, pending, data) => {
     const ids = (data.cardIds as string[]) ?? (data.cardId ? [data.cardId as string] : [])
-    const want = Number((pending.context as Record<string, unknown>).count ?? 1)
+    const ctx = skillPendingCtx(pending, GANNING_JIE_QIXI)
+    const want = Number(ctx.count ?? 1)
     if (ids.length !== want) return { error: `请选择 ${want} 张牌` }
     const card = general.hand.find((c) => c.id === ids[0])
     if (!card) return { error: '手牌中没有这张牌' }

@@ -9,6 +9,7 @@
 import type { Card, GameState, GeneralInstance, IntentRespond, PendingResponse } from 'sgsoffline-shared'
 import { ResponseType } from 'sgsoffline-shared'
 import { indexOfGeneral } from './base'
+import { pendingCtx } from '../pending-context'
 
 /** 该角色能自己挑的牌：手牌 + （可选）装备区 */
 export function ownPickableIds(general: GeneralInstance, allowEquip = true): string[] {
@@ -113,7 +114,7 @@ export function takePickedCardIds(
     data: IntentRespond,
     allowEquip = true,
 ): { ids: string[] } | { error: string } {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const need = Math.max(0, Number(ctx.count ?? 1))
     const ids = [...new Set((data.cardIds as string[] | undefined)
         ?? (data.cardId ? [data.cardId as string] : []))]

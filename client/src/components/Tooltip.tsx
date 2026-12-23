@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { CARD_TOOLTIP, NO_TOOLTIP_CARDS } from '../data/tooltipData'
 import { getGeneralById, getSkillDefById } from '../engine/generals'
+import { OVERLAY_OPEN_EVENT } from './overlay'
 import { conversionTag, type ConversionStateHolder } from '../engine/conversion-skill'
 import type { GeneralDefinition } from 'sgsoffline-shared'
 
@@ -64,6 +65,22 @@ export function useTooltip(delay = 1500) {
 
     // cleanup on unmount
     useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current) }, [])
+
+    // 浮层互斥：弹窗打开、按下鼠标、滚动或 Esc 时立即收起提示，避免提示压在弹窗/菜单上
+    useEffect(() => {
+        const hide = () => clear()
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') hide() }
+        window.addEventListener('pointerdown', hide, true)
+        window.addEventListener('keydown', onKey)
+        window.addEventListener('scroll', hide, true)
+        window.addEventListener(OVERLAY_OPEN_EVENT, hide)
+        return () => {
+            window.removeEventListener('pointerdown', hide, true)
+            window.removeEventListener('keydown', onKey)
+            window.removeEventListener('scroll', hide, true)
+            window.removeEventListener(OVERLAY_OPEN_EVENT, hide)
+        }
+    }, [clear])
 
     return { tooltip, onEnter, onMove, onLeave }
 }

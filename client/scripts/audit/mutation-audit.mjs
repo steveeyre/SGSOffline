@@ -72,6 +72,20 @@ const engineFiles = walk(join(clientDir, 'src', 'engine'))
 const checkFiles = walk(join(clientDir, 'checks'))
 const rel = (abs) => relative(clientDir, abs).replace(/\\/g, '/')
 
+/** skillId → 中文技能名（读 generals.ts：`id: 'xxx', name: '中文'`；找不到返回 undefined） */
+const skillCnCache = new Map()
+let generalsText
+function skillNameOf(skillId) {
+    if (skillCnCache.has(skillId)) return skillCnCache.get(skillId)
+    if (generalsText === undefined) {
+        try { generalsText = readFileSync(join(clientDir, 'src', 'engine', 'generals.ts'), 'utf8') } catch { generalsText = '' }
+    }
+    const m = generalsText.match(new RegExp(`id:\\s*'${skillId}'\\s*,\\s*\\r?\\n?\\s*name:\\s*'([^']+)'`))
+    const name = m?.[1]
+    skillCnCache.set(skillId, name)
+    return name
+}
+
 // ── 还原保护：任何退出路径都把被改文件恢复原样 ─────────────────
 const originals = new Map() // abs -> string
 function restoreAll() {
@@ -313,7 +327,7 @@ if (kind === 'value' || kind === 'all') {
         say('')
         say(`## 数值变异实测（${targets.length} / ${mutants.length}）`)
         for (const m of targets) {
-            const checks = readArg('check') ? [readArg('check')] : relatedChecks([m.skillId]).map(rel)
+            const checks = readArg('check') ? [readArg('check')] : relatedChecks([m.skillId, skillNameOf(m.skillId)]).map(rel)
             if (checks.length === 0) { say(`  - ${m.skillId} ${m.file}:${m.line} ${m.from}→${m.to}：未定位到关联检查片`); continue }
             if (!applyLineMutation(m.abs, m.line, m.from, m.to)) { say(`  - ${m.skillId} ${m.file}:${m.line}：未命中，跳过`); continue }
             let caught = false

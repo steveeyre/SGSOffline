@@ -774,7 +774,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'guanping_jie_longyin_discar
 ) => {
     const picked = takePickedCardIds(general, pending, data)
     if ('error' in picked) return picked
-    const ctx = (pending.context ?? {}) as Record<string, any>
+    const ctx = pendingCtx(pending)
     state.pendingResponseQueue.shift()
     const removed = removeCardFromHandOrEquip(state, general, picked.ids[0])
     if ('error' in removed) return removed

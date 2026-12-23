@@ -4,6 +4,35 @@
     gap: 8px;
 }
 
+.four-draft-filter {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(1280px, 100%);
+}
+
+.four-draft-filter .gpf {
+    flex: 1;
+    min-width: 0;
+}
+
+.four-draft-filter-count {
+    flex-shrink: 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.four-draft-filter-empty {
+    grid-column: 1 / -1;
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--text-14);
+}
+
 .four-draft-title {
     flex: 0 0 auto;
     display: flex;

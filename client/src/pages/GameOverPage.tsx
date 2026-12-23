@@ -4,6 +4,8 @@ import { useGameStore } from '../store/gameStore'
 import { BattleSideStats, Faction, GameMode, SeatRole, isSpireVariant } from 'sgsoffline-shared'
 import { exitLocalMatch, getLocalSeed, getLocalState, isLocalMatchActive, rematchLocalMatch } from '../engine/local-dispatch'
 import { getLastResult } from '../engine/match-result'
+import { getGeneralById } from '../engine/generals'
+import { GENERAL_IMAGE } from '../data/generalImages'
 import { ensureBattleStats } from '../engine/combat-stats'
 import { getTdSession, isTdBattleActive } from '../modes/TowerDefense/td-session'
 import { playResultSfx } from '../audio/sfx'
@@ -86,6 +88,35 @@ export default function GameOverPage() {
     const mySkills = myStats ? sideSkills(myStats) : []
     const foeSkills = foeStats ? sideSkills(foeStats) : []
 
+    // 本局高光武将与分项评分：取我方存活武将（主公优先），评分只用于把「打得怎么样」摊开成看得懂的数字
+    const mvpGeneral = (() => {
+        if (!statsState || !myFaction || hotseat) return null
+        const mine = statsState.generals.filter((g) => g.faction === myFaction)
+        const lordRole = statsState.mode === GameMode.FOUR_VS_FOUR ? SeatRole.FOUR_LORD : SeatRole.COMMANDER
+        return mine.find((g) => g.seatRole === lordRole && g.alive)
+            ?? mine.find((g) => g.alive)
+            ?? mine[0]
+            ?? null
+    })()
+    const mvpDef = mvpGeneral ? getGeneralById(mvpGeneral.generalId) : undefined
+    const mvpScore = myStats
+        ? 5
+            + myStats.kills * 1.5
+            + myStats.damageToEnemy * 0.25
+            + myStats.healing * 0.2
+            + (myStats.assists + myStats.selfDraws) * 0.1
+            + myStats.skillUses * 0.05
+        : 0
+    const mvpChips = myStats
+        ? [
+            { label: '击杀', value: myStats.kills },
+            { label: '对敌伤害', value: myStats.damageToEnemy },
+            { label: '回复', value: myStats.healing },
+            { label: '补牌', value: myStats.assists },
+            { label: '技能发动机', value: myStats.skillUses },
+        ]
+        : []
+
     async function copySeed(): Promise<void> {
         if (seed === null) return
         try {
@@ -134,6 +165,41 @@ export default function GameOverPage() {
             }}>
                 {hotseat ? '对局结束' : isWin ? '胜利' : '败北'}
             </div>
+
+            {mvpGeneral && mvpDef && myStats && (
+                <div className={`gameover-mvp ${myWon ? 'win' : 'lose'}`}>
+                    <div className="mvp-portrait">
+                        {GENERAL_IMAGE[mvpGeneral.generalId]
+                            ? <img
+                                src={GENERAL_IMAGE[mvpGeneral.generalId]}
+                                alt={mvpDef.name}
+                                className="mvp-portrait-img"
+                                loading="lazy"
+                                decoding="async"
+                                onError={(e) => { e.currentTarget.style.display = 'none' }}
+                            />
+                            : <span className="mvp-portrait-fallback">{mvpDef.name[0]}</span>}
+                        <span className="mvp-portrait-tag">{myWon ? '本局高光' : '本方核心'}</span>
+                    </div>
+                    <div className="mvp-info">
+                        <div className="mvp-eyebrow">{mySideLabel()} · 本局高光武将</div>
+                        <div className="mvp-name-row">
+                            <span className="mvp-name">{mvpDef.name}</span>
+                            <span className="mvp-score" title="综合评分 = 5 + 击杀×1.5 + 对敌伤害×0.25 + 回复×0.2 + 补牌/过牌×0.1 + 技能发动×0.05">
+                                综合评分 <b>{mvpScore.toFixed(1)}</b>
+                            </span>
+                        </div>
+                        <div className="mvp-chips">
+                            {mvpChips.map((chip) => (
+                                <span key={chip.label} className="mvp-chip">
+                                    <i>{chip.label}</i>
+                                    <b>{chip.value}</b>
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {myStats && foeStats && (
                 <div className="battle-stats">

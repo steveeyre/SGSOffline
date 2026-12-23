@@ -32,6 +32,11 @@
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent);
 }
 
+.gp-head .gpf {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
 .gp-title {
     flex: 0 0 auto;
     font-family: var(--font-ui);

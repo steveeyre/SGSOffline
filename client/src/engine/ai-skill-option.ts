@@ -1746,7 +1746,7 @@ function pickSkillOptionRaw(
         case 'malun_bianmei_win': {
             // 辩眉：拼点赢了二选一。对方那张拼点牌值钱（≥58）就拿「摸 1」把他这张扣在弃牌堆；
             // 值钱不到这份上就选「摸 2」——多摸一张，代价是把他的废牌还回去。
-            const bmCardId = ctx.bianmeiOpponentCardId as string | undefined
+            const bmCardId = ctx.malun_bianmei_opponentCardId
             const bmCard = bmCardId ? state.discard.find((c) => c.id === bmCardId) : undefined
             if (bmCard && keepValue(bmCard) >= 58 && has('bianmei_draw1')) return 'bianmei_draw1'
             if (has('bianmei_draw2')) return 'bianmei_draw2'

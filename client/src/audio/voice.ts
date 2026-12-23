@@ -163,9 +163,16 @@ let active: HTMLAudioElement | null = null
 let lastPath = ''
 let lastAt = 0
 let token = 0
+/** 重要台词（阵亡 / 胜利）播完前的保护窗：期间普通技能 / 出牌语音让路，不抢话 */
+let highPriorityUntil = 0
+
+function voiceOff(): boolean {
+    const s = getSettings()
+    return s.muted || s.voiceMuted
+}
 
 function startVoice(path: string, volume: number): void {
-    if (getSettings().muted) return
+    if (voiceOff()) return
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
     if (path === lastPath && now - lastAt < 900) return
     lastPath = path
@@ -191,13 +198,18 @@ function startVoice(path: string, volume: number): void {
     active = el
 }
 
-async function playFirst(paths: string[], volume: number): Promise<void> {
-    if (paths.length === 0 || getSettings().muted) return
+async function playFirst(paths: string[], volume: number, priority: 'normal' | 'high' = 'normal'): Promise<void> {
+    if (paths.length === 0 || voiceOff()) return
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (priority === 'normal' && now < highPriorityUntil) return
     const mine = ++token
     for (const path of paths) {
         const ok = await probeAudio(path)
         if (mine !== token) return
         if (!ok) continue
+        if (priority === 'high') {
+            highPriorityUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 2200
+        }
         startVoice(path, volume)
         return
     }
@@ -227,9 +239,9 @@ export function playEquipVoice(cardName: string): void {
 }
 
 export function playDeathVoice(generalId: string): void {
-    void playFirst(deathVoicePaths(generalId), VOICE_VOLUME)
+    void playFirst(deathVoicePaths(generalId), VOICE_VOLUME, 'high')
 }
 
 export function playWinVoice(generalId: string): void {
-    void playFirst(winVoicePaths(generalId), VOICE_VOLUME)
+    void playFirst(winVoicePaths(generalId), VOICE_VOLUME, 'high')
 }

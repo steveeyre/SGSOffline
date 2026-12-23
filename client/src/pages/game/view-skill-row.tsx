@@ -23,11 +23,16 @@ import { conversionTag } from '../../engine/conversion-skill'
 import type { SkillDef } from './skill-buttons'
 import { BUTTON_PRIORITY, foldOrderOf, tagPriorityOf } from './skill-fold'
 import { skillMaxUses } from '../../engine/skill-max-uses'
+import { announceOverlayOpen } from '../../components/overlay'
+
+export type SkillStateKind = 'ready' | 'used' | 'limited-used' | 'blocked'
 
 export interface SkillButtonState {
     disabled: boolean
     /** 灰色按钮的 title 追加语（为什么不能点）；能点时为空串 */
     disabledNote: string
+    /** 状态点：可用 / 本回合已用 / 限定技已用 / 被引擎禁用 */
+    stateKind: SkillStateKind
     /** 按钮名字后面的后缀：`·失效` / `·已用` / `·1/2` */
     suffix: string
     /** 按钮内部的小角标：渐营显示上一张牌的花色点数 */
@@ -105,7 +110,12 @@ export function skillButtonStateOf(input: SkillButtonStateInput): SkillButtonSta
     const badge = (skill.id === 'jushou_jie_jianying' || skill.id === 'jushou_jianying') && general.lastUsedCard
         ? `${suitSymbol(general.lastUsedCard.suit as CardSuit)}${valueName(general.lastUsedCard.value)}`
         : undefined
-    return { disabled, disabledNote, suffix, badge, useCount, maxUses }
+    const stateKind: SkillStateKind = !disabled
+        ? 'ready'
+        : usedLimited
+            ? 'limited-used'
+            : (usedThisRound || usedThisTurn) ? 'used' : 'blocked'
+    return { disabled, disabledNote, stateKind, suffix, badge, useCount, maxUses }
 }
 
 /** 类型角标：锁定技、觉醒技、限定技、被动技各一个记号，名字前一眼可辨 */
@@ -129,10 +139,14 @@ interface RowItem {
     skill?: SkillDef
     tag?: SkillDef
     disabled?: boolean
+    /** 状态点：ready 可用 / used 本回合已用 / limited-used 限定技已用 / blocked 被禁 */
+    state?: SkillStateKind
     title?: string
     suffix?: string
     badge?: string
     label?: string
+    /** 技能标签上的状态点：限定技未用 / 已用、觉醒技未满足 */
+    tagState?: 'limited-unused' | 'limited-used' | 'awaken'
     /** 装备主动入口（丈八蛇矛 / 木牛流马）：点了之后走各自的伪技能 id */
     equipAction?: 'zhangba' | 'muniu'
 }
@@ -147,6 +161,8 @@ export type ViewSkillRowProps = Omit<SkillButtonStateInput, 'skill'> & {    /** 
     onSkillClick: (skill: SkillDef) => void
     /** 当前正在发动的主动技能（含装备主动入口的伪技能 id）：对应的按钮高亮闪烁，提示已进入技能发动环节 */
     activatingSkillId?: string | null
+    /** 发动环节已选的牌数 / 目标数：显示在闪烁的技能按钮里 */
+    activatingPickCounts?: { cards: number; targets: number }
     /** 装备丈八蛇矛时多出来的「两张手牌当杀」入口 */
     onZhangbaClick: () => void
     /** 装备木牛流马时多出来的「扣置 / 移交 / 取回」入口 */
@@ -154,7 +170,7 @@ export type ViewSkillRowProps = Omit<SkillButtonStateInput, 'skill'> & {    /** 
 }
 
 export function ViewSkillRow(props: ViewSkillRowProps) {
-    const { skills, tags, interactive, general, generalIndex, gameState, rogueMode, onSkillClick, onZhangbaClick, onMuniuClick, activatingSkillId } = props
+    const { skills, tags, interactive, general, generalIndex, gameState, rogueMode, onSkillClick, onZhangbaClick, onMuniuClick, activatingSkillId, activatingPickCounts } = props
     // 势力技只画当前势力的那个：群势力看「整兵」、变更到魏之后才换「突围」
     const visibleSkills = useMemo(() => skills
         .filter((skill) => !skill.requireAcquired
@@ -168,13 +184,17 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
         for (const skill of visibleSkills) {
             const st = skillButtonStateOf({ skill, general, generalIndex, gameState, rogueMode })
             const disabled = st.disabled || !interactive
+            const reason = st.disabledNote.replace(/^（|）$/g, '')
             out.push({
                 key: `b:${skill.id}`,
                 priority: BUTTON_PRIORITY,
                 kind: 'button',
                 skill,
                 disabled,
-                title: `${skill.desc}${interactive ? st.disabledNote : '（现在不是你出牌阶段，或正在结算中）'}`,
+                state: st.stateKind,
+                title: interactive
+                    ? (st.disabled ? `${skill.desc}\n不可用：${reason}` : skill.desc)
+                    : `${skill.desc}\n（现在不是你出牌阶段，或正在结算中）`,
                 suffix: interactive ? st.suffix : '',
                 badge: st.badge,
                 label: skill.name,
@@ -186,6 +206,7 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 priority: BUTTON_PRIORITY,
                 kind: 'button',
                 disabled: !interactive,
+                state: 'ready',
                 title: interactive ? '选2张手牌+1个目标，弃牌当杀使用' : '选2张手牌+1个目标，弃牌当杀使用（现在不是你出牌阶段）',
                 suffix: '',
                 label: '丈八蛇矛',
@@ -200,6 +221,7 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 priority: BUTTON_PRIORITY,
                 kind: 'button',
                 disabled: !interactive,
+                state: 'ready',
                 title: interactive
                     ? `选1张手牌扣置到【木牛流马】下（可选一名没有宝物的角色一并移交）；不选牌直接确定 = 取回扣置的${under}张牌`
                     : '木牛流马（现在不是你出牌阶段）',
@@ -209,7 +231,11 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
             })
         }
         for (const tag of visibleTags) {
-            out.push({ key: `t:${tag.id}`, priority: tagPriorityOf(tag, general), kind: 'tag', tag })
+            const usedIds = tag.usedWith ? [tag.id, ...tag.usedWith] : [tag.id]
+            const tagState = tag.type === SkillType.LIMITED
+                ? ((general.usedLimitedSkills ?? []).some((id) => usedIds.includes(id)) ? 'limited-used' : 'limited-unused')
+                : tag.type === SkillType.AWAKENED ? 'awaken' : undefined
+            out.push({ key: `t:${tag.id}`, priority: tagPriorityOf(tag, general), kind: 'tag', tag, tagState })
         }
         return out
     }, [visibleSkills, visibleTags, general, generalIndex, gameState, rogueMode, interactive])
@@ -262,6 +288,7 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
     const openFold = () => {
         const rect = chipRef.current?.getBoundingClientRect()
         if (!rect) return
+        if (!openPanel) announceOverlayOpen()
         const width = 196
         const above = rect.top > 200
         setAnchor({
@@ -281,12 +308,31 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
             || (item.equipAction === 'zhangba' && activatingSkillId === 'equip_zhangba_spear')
             || (item.equipAction === 'muniu' && activatingSkillId === 'equip_muniu_liuma')
         )
+        const dotClass = activating
+            ? 'skill-dot-activating'
+            : !interactive
+                ? 'skill-dot-idle'
+                : item.state === 'ready'
+                    ? 'skill-dot-ready'
+                    : item.state === 'used'
+                        ? 'skill-dot-used'
+                        : item.state === 'limited-used'
+                            ? 'skill-dot-limited'
+                            : 'skill-dot-blocked'
+        const pickText = activatingPickCounts && (activatingPickCounts.cards > 0 || activatingPickCounts.targets > 0)
+            ? [
+                activatingPickCounts.cards > 0 ? `牌${activatingPickCounts.cards}` : '',
+                activatingPickCounts.targets > 0 ? `目标${activatingPickCounts.targets}` : '',
+            ].filter(Boolean).join(' · ')
+            : '选牌 / 目标'
         return (
             <button
                 key={item.key}
                 className={`btn btn-skill ${item.disabled ? 'btn-disabled' : ''} ${activating ? 'btn-skill-activating' : ''}`}
                 disabled={item.disabled}
                 aria-pressed={activating || undefined}
+                aria-label={`${item.label ?? ''}${item.suffix ?? ''}${item.disabled ? `（${item.title?.split('不可用：')[1] ?? '不可用'}）` : ''}`}
+                data-skill-state={item.state ?? 'idle'}
                 onClick={() => {
                     if (inPanel) setOpenPanel(false)
                     if (skill) onSkillClick(skill)
@@ -295,17 +341,29 @@ export function ViewSkillRow(props: ViewSkillRowProps) {
                 }}
                 title={item.title}
             >
-                {item.label}{skill ? conversionTag(general, skill.id) : ''}
+                <span className={`skill-state-dot ${dotClass}`} aria-hidden="true" />
+                <span className="skill-btn-label">{item.label}{skill ? conversionTag(general, skill.id) : ''}</span>
                 {item.badge ? <span className="skill-badge">{item.badge}</span> : null}
                 {item.suffix ? <span className="skill-use">{item.suffix}</span> : null}
+                {activating ? <span className="skill-pick-chip">{pickText}</span> : null}
             </button>
         )
     }
 
     const renderTag = (item: RowItem) => {
         const tag = item.tag!
+        const stateNote = item.tagState === 'limited-unused' ? '\n限定技：尚未使用'
+            : item.tagState === 'limited-used' ? '\n限定技：已使用'
+                : item.tagState === 'awaken' ? '\n觉醒技：满足条件后觉醒'
+                    : ''
         return (
-            <span key={item.key} className="view-skill-tag" title={tag.desc}>
+            <span key={item.key} className="view-skill-tag" title={`${tag.desc}${stateNote}`}>
+                {item.tagState && (
+                    <span
+                        className={`skill-tag-state tag-state-${item.tagState}`}
+                        aria-hidden="true"
+                    />
+                )}
                 {tag.type && SKILL_TYPE_MARK[tag.type] && (
                     <span className="view-skill-mark">{SKILL_TYPE_MARK[tag.type]}</span>
                 )}

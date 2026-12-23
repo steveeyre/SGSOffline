@@ -527,7 +527,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         const ctx = pendingCtx(pending)
         const selfIdx = indexOfGeneral(state, general)
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline' || !chosen) return
@@ -553,7 +553,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         const ctx = pendingCtx(pending)
         const selfIdx = indexOfGeneral(state, general)
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (action !== 'confirm' || !chosen) return
@@ -569,7 +569,7 @@ export const SLASH_RESPONSES: Record<string, ResponseHandler> = {
         const chosenIdx = data.targetIndex as number | undefined
         const action = data.action as string | undefined
         const selfIdx = indexOfGeneral(state, general)
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline' || !chosen) return
@@ -932,7 +932,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'qianzhao_kuansai_give', ((s
     const at = general.hand.findIndex((c) => c.id === picked.ids[0])
     if (at < 0) return { error: '手牌中没有此牌' }
     const [gift] = general.hand.splice(at, 1)
-    const owner = state.generals[(pending.context as Record<string, any>)?.qianzhao_kuansai_ownerIndex as number]
+    const ownerIdx = pendingCtx(pending).qianzhao_kuansai_ownerIndex ?? -1
+    const owner = state.generals[ownerIdx]
     if (owner?.alive) owner.hand.push(gift)
     addLog(state, `【${getGeneralName(general)}】【款塞】将${cardFullName(gift)}交给【${getGeneralName(owner)}】`)
 }) as ResponseHandler)

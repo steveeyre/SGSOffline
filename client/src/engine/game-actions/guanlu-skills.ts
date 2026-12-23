@@ -33,6 +33,7 @@ import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
 import { registerDamageAftershock } from './damage-aftershock'
 import { registerSkillUseCase } from './use-case-registry'
+import { pendingCtx } from '../pending-context'
 
 export const JIYI = 'guanlu_jiyi'
 export const GUANXIANG = 'guanlu_guanxiang'
@@ -382,7 +383,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_TARGET_CARD, ((st
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JUDGE_SUIT, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(pendingCtxOf(pending).guanlu_jiyi_owner as number) ?? -1]
+    const owner = state.generals[pendingCtx(pending).guanlu_jiyi_owner ?? -1]
     if (!owner) return
     const suit = data.action as CardSuit
     owner.guanluJiyiJudgeSuit = suit
@@ -398,7 +399,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JUDGE_SUIT, ((sta
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, ASK_JUDGE_VALUE, ((state, general, pending, data) => {
     state.pendingResponseQueue.shift()
-    const owner = state.generals[(pendingCtxOf(pending).guanlu_jiyi_owner as number) ?? -1]
+    const owner = state.generals[pendingCtx(pending).guanlu_jiyi_owner ?? -1]
     if (!owner) return
     const value = Number(data.action)
     resolveJiyiJudge(state, owner, owner.guanluJiyiJudgeSuit ?? CardSuit.NONE, Number.isFinite(value) ? value : 0)
@@ -452,10 +453,6 @@ registerDamageAftershock('afterDamageAlive', 950, ({ state, target, amount }) =>
     })
 })
 
-/** pending.context 的读取：与 pendingCtx 同一口径，但只需读字段 */
-function pendingCtxOf(pending: { context?: unknown }): Record<string, unknown> {
-    return (pending.context ?? {}) as Record<string, unknown>
-}
 
 // 出牌阶段的分派走登记表：核心的 skill-use.ts 不认具体武将包
 registerSkillUseCase(JIYI, useCaseGuanluJiyi)

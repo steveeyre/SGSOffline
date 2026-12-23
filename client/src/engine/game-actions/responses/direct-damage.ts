@@ -439,7 +439,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
         const chosenIdx = data.targetIndex as number | undefined
         const action = data.action as string | undefined
         const ctx = pendingCtx(pending)
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline' || !chosen) return
@@ -460,7 +460,7 @@ export const DIRECT_DAMAGE_RESPONSES: Record<string, ResponseHandler> = {
 
     'SKILL_CHOOSE_TARGET|sunchen_shi_lulian': (state, general, pending, data) => {
         const chosenIdx = data.targetIndex as number | undefined
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         if (!chosen) return { error: '请选择一名体力值不为最小的角色' }
         state.pendingResponseQueue.shift()

@@ -128,7 +128,7 @@ export function maybeLvdaiQinguo(state: GameState): void {
             continue
         }
         // 有未回答的询问时不重复发问
-        if (state.pendingResponseQueue.some(p => (p.context as Record<string, unknown> | undefined)?.skillId === ASK_QINGUO)) continue
+        if (state.pendingResponseQueue.some(p => p.context?.skillId === ASK_QINGUO)) continue
         const cur = {
             hp: general.hp,
             hand: general.hand.length,

@@ -52,7 +52,7 @@ import { claimDeckDraws, noteDeckDraws, noteSkillUsed, recordDamage, recordDraws
 import { syncGeneralMetrics } from '../general-metrics'
 import { getSkillHandler, registerSkillHandler, resolveTargets, getSkillResponse, resolveSkillResponse, registerSkillResponse, registerSkillResponseMatched, getSkillOption, registerSkillOption, type ResponseHandler, type SkillHandler, type SkillOptionHandler } from '../skill-registry'
 import { generalHasSkill, isSkillSuppressedByWansha, skillBlockedReason, skillKingdomAllowed } from '../skill-state'
-import { pendingCtx, type PendingContext, type SkillJudgeType } from '../pending-context'
+import { pendingCtx, skillPendingCtx, type PendingContext, type SkillJudgeType } from '../pending-context'
 import { cardUseInfoOutsideAction } from '../legal-actions'
 import { kongshengCandidateIds } from './zhoufei-kongsheng'
 import { askJibianIfNeeded, autoPindian, initPindian, pindianPoolOf, pindianStart, pushPindianInitiatorPick, resolvePindian, respondJibian, tianbianValue } from './pindian'
@@ -1039,7 +1039,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'guanyu_jie_yijue_show', ((s
     const shown = general.hand.find((c) => c.id === ids[0])
     if (!shown) return { error: '手牌中没有这张牌' }
     state.pendingResponseQueue.shift()
-    const ownerIdx = Number((pending.context as Record<string, unknown>).guanyu_jie_yijue_ownerIndex ?? -1)
+    const ctx = skillPendingCtx(pending, 'guanyu_jie_yijue')
+    const ownerIdx = Number(ctx.guanyu_jie_yijue_ownerIndex ?? -1)
     const owner = state.generals[ownerIdx]
     if (!owner?.alive) return
     addLog(state, `【${getGeneralName(general)}】展示${cardFullName(shown)}（【义绝】）`)
@@ -1093,7 +1094,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_self', ((s
             count: 1,
             mode: 'show',
             candidateCardIds: victim.hand.map((c) => c.id),
-            tieqiOwnerIndex: state.generals.indexOf(general),
+            machao_mou_tieqi_ownerIndex: state.generals.indexOf(general),
         },
     })
 }) as ResponseHandler)
@@ -1103,7 +1104,8 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_opp', ((st
     const card = general.hand.find((c) => c.id === ids[0])
     if (!card) return { error: '手牌中没有这张牌' }
     state.pendingResponseQueue.shift()
-    const ownerIdx = Number((pending.context as Record<string, unknown>).tieqiOwnerIndex ?? -1)
+    const ctx = skillPendingCtx(pending, 'machao_mou_tieqi')
+    const ownerIdx = Number(ctx.machao_mou_tieqi_ownerIndex ?? -1)
     const owner = state.generals[ownerIdx]
     if (!owner?.alive) return
     general.tieqiFoeCardId = card.id
@@ -1143,7 +1145,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, 'machao_mou_tieqi_gain', ((s
     const ids = (data.cardIds as string[]) ?? (data.cardId ? [data.cardId as string] : [])
     if (ids.length !== 1) return { error: '请选择 1 张牌' }
     // 响应者是马超；被拿牌的是 machao_mou_tieqi_victimIndex 指向的目标
-    const victimIdx = Number((pending.context as Record<string, unknown>).machao_mou_tieqi_victimIndex ?? -1)
+    const victimIdx = Number(skillPendingCtx(pending, 'machao_mou_tieqi').machao_mou_tieqi_victimIndex ?? -1)
     const victim = state.generals[victimIdx]
     if (!victim?.alive) return { error: '目标不存在' }
     const idx = victim.hand.findIndex((c) => c.id === ids[0])

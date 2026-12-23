@@ -5,7 +5,7 @@
  */
 import { Card, ResponseType } from 'sgsoffline-shared'
 import { getGeneralName } from '../generals'
-import { skillPendingCtx } from '../pending-context'
+import { pendingCtx, skillPendingCtx } from '../pending-context'
 import { indexOfGeneral } from './base'
 import { registerSkillResponseMatched, ResponseHandler } from '../skill-registry'
 
@@ -13,7 +13,7 @@ const chenlinBifaMatched: ResponseHandler = (state, general, pending, data) => {
     const action = data.action as string | undefined
     const selfIdx = indexOfGeneral(state, general)
     const chosenIdx = data.targetIndex as number | undefined
-    const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+    const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
     const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
     state.pendingResponseQueue.shift()
     if (action === 'decline' || !chosen) return

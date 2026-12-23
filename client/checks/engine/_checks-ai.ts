@@ -1456,11 +1456,11 @@ console.log('[牌序]')
             const opts = [{ action: 'bianmei_draw1', label: '摸 1' }, { action: 'bianmei_draw2', label: '摸 2' }]
             s.discard.push(card('bm6', BasicCardName.ATTACK, CardSuit.SPADE, 9))
             picks.push(String(pickSkillOption(s, s.generals[2], AI_PLAYER_ID, 'malun_bianmei_win',
-                opts, { bianmeiOpponentCardId: 'bm6' } as never)))
+                opts, { malun_bianmei_opponentCardId: 'bm6' } as never)))
             s.discard.length = 0
             s.discard.push(card('bm7', TrickCardName.LIGHTNING, CardSuit.SPADE, 5, CardCategory.TRICK))
             picks.push(String(pickSkillOption(s, s.generals[2], AI_PLAYER_ID, 'malun_bianmei_win',
-                opts, { bianmeiOpponentCardId: 'bm7' } as never)))
+                opts, { malun_bianmei_opponentCardId: 'bm7' } as never)))
         })
         return picks[0] === 'bianmei_draw1' && picks[1] === 'bianmei_draw2'
     })())

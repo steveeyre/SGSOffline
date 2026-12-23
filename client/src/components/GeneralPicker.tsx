@@ -3,6 +3,8 @@ import { GeneralDefinition } from 'sgsoffline-shared'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from './Tooltip'
 import { KingdomSeal } from './KingdomSeal'
+import { GeneralPoolFilter, filterGeneralPool } from './GeneralPoolFilter'
+import { announceOverlayOpen } from './overlay'
 import './GeneralPicker.css'
 
 interface GeneralPickerProps {
@@ -18,13 +20,16 @@ interface GeneralPickerProps {
 /** 点将弹窗：按 generals.ts 定义顺序列出模式全池，支持按姓名检索 */
 export function GeneralPicker({ open, title, pool, usedIds, onPick, onClose }: GeneralPickerProps) {
     const [query, setQuery] = useState('')
+    const [kingdom, setKingdom] = useState('all')
     const { tooltip, onEnter, onMove, onLeave } = useTooltip(400)
 
     useEffect(() => {
         if (!open) {
             setQuery('')
+            setKingdom('all')
             return
         }
+        announceOverlayOpen()
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') onClose()
         }
@@ -35,22 +40,20 @@ export function GeneralPicker({ open, title, pool, usedIds, onPick, onClose }: G
     if (!open) return null
 
     const used = new Set(usedIds)
-    const keyword = query.trim()
-    const list = keyword
-        ? pool.filter((g) => g.name.includes(keyword) || g.id.includes(keyword))
-        : pool
+    const list = filterGeneralPool(pool, query, kingdom)
 
     return (
         <div className="gp-mask" onClick={onClose}>
             <div className="gp-panel" onClick={(e) => e.stopPropagation()}>
                 <div className="gp-head">
                     <div className="gp-title">{title}</div>
-                    <input
-                        className="gp-search"
-                        autoFocus
-                        value={query}
-                        placeholder="搜索武将姓名"
-                        onChange={(e) => setQuery(e.target.value)}
+                    <GeneralPoolFilter
+                        pool={pool}
+                        query={query}
+                        onQuery={setQuery}
+                        kingdom={kingdom}
+                        onKingdom={setKingdom}
+                        compact
                     />
                     <button className="btn btn-secondary gp-close" onClick={onClose}>关闭</button>
                 </div>

@@ -642,7 +642,7 @@ registerCardUsedHook((state, user, _card) => {
 registerDamageAftershock('afterDamageSettled', 880, ({ state, attacker, amount }) => {
     if (!attacker?.alive || amount <= 0) return
     if (!hasSkill(attacker, HUOJUN_SIGONG)) return
-    if (state.pendingResponseQueue.some(p => ((p.context ?? {}) as Record<string, unknown>).skillId === ASK_HUOJUN_DOUBLE)) return
+    if (state.pendingResponseQueue.some(p => p.context?.skillId === ASK_HUOJUN_DOUBLE)) return
     state.pendingResponseQueue.push({
         type: ResponseType.SKILL_ACTIVATE_CONFIRM,
         targetGeneralIndex: indexOfGeneral(state, attacker),

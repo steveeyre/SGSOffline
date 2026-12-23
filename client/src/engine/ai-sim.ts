@@ -222,7 +222,7 @@ export function finishRespond(state: GameState, playerId: string, payload: Recor
     if (swapped) payload = swapped
     let result = deps.handleRespond(state, playerId, payload)
     if (result && 'error' in result) {
-        const ctx = pending?.context as Record<string, unknown> | undefined
+        const ctx = pending?.context
         console.warn('[local-ai] 首个负载被拒绝，改发放弃', {
             type: pending?.type,
             skillId: ctx?.skillId,
@@ -239,7 +239,7 @@ export function finishRespond(state: GameState, playerId: string, payload: Recor
     }
     // 兜底：响应未推进任何状态（引擎侧异常分支）时强制跳过该 pending，避免单机卡死
     if (pending && state.pendingResponseQueue[0] === pending && stateDigest(state) === before) {
-        const ctx = pending.context as Record<string, unknown> | undefined
+        const ctx = pending.context
         // 带上 skillId 与阶段：只报 type 时「哪一技能、在哪个阶段卡住」无从定位，
         // 这条警告此前在 200 局竞技场里出现 24 次都没有线索。
         console.warn('[local-ai] 响应未推进状态，强制跳过以避免卡死', {

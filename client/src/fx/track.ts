@@ -18,13 +18,18 @@ export function fxEnabled(): boolean {
     return getLocalPace() > 0 && !prefersReducedMotion()
 }
 
+/** 精简动效：用户设置里的节流开关（关震屏 / 全屏层 / 墨尘，并发降 1） */
+export function fxLite(): boolean {
+    return getSettings().fxLite === true
+}
+
 /** 特效档位变更事件：canvas 层的氛围粒子等常驻效果据此即时开/关 */
 export const FX_LEVEL_EVENT = 'sgsoffline:fxlevel'
 
-/** 把档位写到根元素上：纯 CSS 的动效据此自停（关闭档已移除，恒为满档） */
+/** 把档位写到根元素上：2 = 完整，1 = 精简（纯 CSS 动效可据此降级） */
 export function syncFxLevel(): void {
     if (typeof document === 'undefined') return
-    document.documentElement.dataset.fx = '2'
+    document.documentElement.dataset.fx = fxLite() ? '1' : '2'
     window.dispatchEvent(new CustomEvent(FX_LEVEL_EVENT))
 }
 

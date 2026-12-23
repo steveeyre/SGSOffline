@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { announceOverlayOpen } from './overlay'
 
 /** 页面内的确认请求：替代 window.confirm，风格与纸签弹窗一致 */
 export interface ConfirmRequest {
@@ -16,6 +17,7 @@ export interface ConfirmRequest {
 export function ConfirmDialog({ request, onCancel }: { request: ConfirmRequest | null; onCancel: () => void }) {
     useEffect(() => {
         if (!request) return
+        announceOverlayOpen()
         const onKey = (e: KeyboardEvent) => {
             if (e.key !== 'Escape') return
             e.preventDefault()

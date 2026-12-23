@@ -897,7 +897,7 @@ registerDamageAftershock('afterDamageSettled', 80, ({ state, attacker, target, a
         ? (findCardAnywhere(state, damageCardId) ?? virtualCardRegistry.get(damageCardId))
         : undefined
     if (srcCard && !srcCard.virtual) return
-    if (state.pendingResponseQueue.some((p) => (p.context as Record<string, any> | undefined)?.skillId === ZHANGBU_WANGZHUAN)) return
+    if (state.pendingResponseQueue.some((p) => p.context?.skillId === ZHANGBU_WANGZHUAN)) return
     askSkill(
         state,
         owner,
@@ -1030,7 +1030,7 @@ registerDamagePreHook('jinjian', 20, (ctx: DamagePreCtx) => {
     const canSelf = owner.hand.length > owner.hp
     const canTarget = target.alive && target.hand.length > target.hp
     if (!canSelf && !canTarget) return false
-    if (state.pendingResponseQueue.some((p) => ((p.context ?? {}) as Record<string, unknown>).skillId === CHENGPU_BIQIAN)) return true
+    if (state.pendingResponseQueue.some((p) => p.context?.skillId === CHENGPU_BIQIAN)) return true
     const options: Array<{ action: string; label: string }> = []
     if (canSelf) options.push({ action: 'self', label: `令自己弃置至${owner.hp}张手牌` })
     if (canTarget) options.push({ action: 'target', label: `令【${getGeneralName(target)}】弃置至${target.hp}张手牌` })

@@ -12,6 +12,12 @@ export interface Settings {
     pace: number
     /** 关闭全部音效与语音 */
     muted: boolean
+    /** 只关闭语音台词（技能 / 出牌 / 阵亡 / 胜利），音效仍开 */
+    voiceMuted: boolean
+    /** 精简动效：关闭震屏、全屏层特效与桌面墨尘，动画组并发降为 1 */
+    fxLite: boolean
+    /** 牌桌留白：放宽武将行间距与中央出牌区留白 */
+    boardRoomy: boolean
 }
 
 /**
@@ -23,7 +29,13 @@ export const PAUSE_FAST = 160
 
 const KEY = 'sgsoffline.settings'
 
-export const DEFAULT_SETTINGS: Settings = { pace: PAUSE_NORMAL, muted: false }
+export const DEFAULT_SETTINGS: Settings = {
+    pace: PAUSE_NORMAL,
+    muted: false,
+    voiceMuted: false,
+    fxLite: false,
+    boardRoomy: false,
+}
 
 /** 逐项校验，脏数据回退默认，不让一个坏值把界面拖坏 */
 function sanitize(raw: unknown): Settings {
@@ -32,7 +44,10 @@ function sanitize(raw: unknown): Settings {
         ? src.pace
         : DEFAULT_SETTINGS.pace
     const muted = typeof src.muted === 'boolean' ? src.muted : DEFAULT_SETTINGS.muted
-    return { pace, muted }
+    const voiceMuted = typeof src.voiceMuted === 'boolean' ? src.voiceMuted : DEFAULT_SETTINGS.voiceMuted
+    const fxLite = typeof src.fxLite === 'boolean' ? src.fxLite : DEFAULT_SETTINGS.fxLite
+    const boardRoomy = typeof src.boardRoomy === 'boolean' ? src.boardRoomy : DEFAULT_SETTINGS.boardRoomy
+    return { pace, muted, voiceMuted, fxLite, boardRoomy }
 }
 
 let cached: Settings | null = null

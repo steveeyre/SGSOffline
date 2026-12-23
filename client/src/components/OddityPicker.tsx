@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { OddityOption } from 'sgsoffline-shared'
+import { announceOverlayOpen } from './overlay'
 import './GeneralPicker.css'
 import './OddityPicker.css'
 
@@ -22,6 +23,7 @@ export function OddityPicker({ open, title, pool, usedIds, onPick, onClose }: Od
             setQuery('')
             return
         }
+        announceOverlayOpen()
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') onClose()
         }

@@ -7,6 +7,7 @@ import { generalHasLordSkill } from '../engine/lord-skill-rules'
 import { GENERAL_IMAGE } from '../data/generalImages'
 import { useTooltip, generalTooltipContent, TooltipBubble } from '../components/Tooltip'
 import { KingdomSeal } from '../components/KingdomSeal'
+import { GeneralPoolFilter, filterGeneralPool } from '../components/GeneralPoolFilter'
 import ExitHomeButton from '../components/ExitHomeButton'
 import { FOUR_PICK_SEQUENCE, FOUR_DEPLOY_SEQUENCE, FOUR_BAN_SEQUENCE, fourDraftTurn, fourPickedBy, fourTurnBlockRemaining, fourNextDeploySeat } from '../modes/FourVFour/four-draft'
 import { getFourFormation } from '../modes/FourVFour/four-formations'
@@ -32,6 +33,8 @@ export default function FourDraftPage() {
     const myFaction = useGameStore((s) => s.myFaction)
     const hotseat = useGameStore((s) => s.hotseat)
     const [selectedId, setSelectedId] = useState<string | null>(null)
+    const [query, setQuery] = useState('')
+    const [kingdom, setKingdom] = useState('all')
     const { tooltip, onEnter, onMove, onLeave } = useTooltip(400)
     const draft = gameState?.fourDraft
 
@@ -98,6 +101,9 @@ export default function FourDraftPage() {
         .filter((g): g is GeneralDefinition => !!g)
 
     const displayPool = phase === 'deploy' ? deployPool : phase === 'pick' ? pickCandidates : banCandidates
+    const filteredDisplayPool = phase === 'deploy'
+        ? displayPool
+        : filterGeneralPool(displayPool, query, kingdom)
     const selectedGeneral = selectedId ? getGeneralById(selectedId) : undefined
     const selectedSelectable = !!selectedId && canAct && (
         phase === 'ban'
@@ -184,8 +190,23 @@ export default function FourDraftPage() {
                 </span>
             </div>
 
+            {phase !== 'deploy' && (
+                <div className="four-draft-filter">
+                    <GeneralPoolFilter
+                        pool={candidates}
+                        query={query}
+                        onQuery={setQuery}
+                        kingdom={kingdom}
+                        onKingdom={setKingdom}
+                    />
+                    <span className="four-draft-filter-count">
+                        可选 {displayPool.filter((g) => !bannedSet.has(g.id) && !pickedSet.has(g.id)).length} · 显示 {filteredDisplayPool.length}
+                    </span>
+                </div>
+            )}
+
             <div className={`four-draft-pool four-draft-pool-${phase}`}>
-                {displayPool.map((g, i) => {
+                {filteredDisplayPool.map((g, i) => {
                     const isBanned = bannedSet.has(g.id)
                     const pickRecord = pickedRecords.find((p) => p.generalId === g.id)
                     const isPickedByOwn = phase === 'deploy' ? deployedSet.has(g.id) : pickRecord?.faction === humanSide
@@ -230,6 +251,9 @@ export default function FourDraftPage() {
                         </div>
                     )
                 })}
+                {filteredDisplayPool.length === 0 && (
+                    <div className="four-draft-filter-empty">没有匹配的武将，换个关键字或势力试试</div>
+                )}
             </div>
 
             <div className="four-draft-footer">

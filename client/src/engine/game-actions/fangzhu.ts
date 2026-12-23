@@ -14,6 +14,7 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { indexOfGeneral } from './base'
 import { drawForGeneral, loseHp, removeCardFromHandOrEquip } from './damage'
+import { pendingCtx } from '../pending-context'
 
 export interface FangzhuOption {
     action: string
@@ -137,7 +138,7 @@ export function resolveFangzhuDiscardPick(
     pending: PendingResponse,
     data: IntentRespond,
 ): { error: string } | void {
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const lost = Math.max(0, Number(ctx.count ?? 0))
     const ids = [...new Set((data.cardIds as string[] | undefined)
         ?? (data.cardId ? [data.cardId as string] : []))]

@@ -12,7 +12,7 @@
 import { SkillType, TurnPhase, type GameState } from 'sgsoffline-shared'
 import { GENERALS, getSkillDefById } from '../../src/engine/generals'
 import { noteSkillUsed } from '../../src/engine/combat-stats'
-import { checkRuleReconcile, noteSkillUsesReset, parseSkillUseLimit } from '../../src/engine/rule-reconciler'
+import { checkRuleReconcile, noteSkillUsesReset, parseSkillPhaseOpening, parseSkillStaticDrawCount, parseSkillUseLimit } from '../../src/engine/rule-reconciler'
 import { buildMatch as build, check, finishChecks } from '../harness'
 
 console.log('[规则对账器：限次条款]')
@@ -228,6 +228,78 @@ function use(st: GameState, seat: number, skillName: string, origin: 'active' | 
     const v = checkRuleReconcile(st)
     check('对账：同阶段第二组 active+confirm → skill-phase-limit 且计数为 2',
         v.length === 1 && v[0].name === 'skill-phase-limit' && v[0].message.includes('已发动 2 次'), JSON.stringify(v))
+}
+
+// ── 3. 阶段时机（文本以阶段开头 ⇒ 实际发动阶段一致） ──────────────
+const Ph = (description: string) => parseSkillPhaseOpening(description)
+
+check('阶段时机文本：出牌阶段限一次，你可以… → action',
+    Ph('出牌阶段限一次，你可以摸两张牌。')?.phase === TurnPhase.ACTION)
+check('阶段时机文本：结束阶段，你可以… → turn_end',
+    Ph('结束阶段，你可以摸一张牌。')?.phase === TurnPhase.TURN_END)
+check('阶段时机文本：准备阶段，你可… → turn_start',
+    Ph('准备阶段，你可令一名角色摸一张牌。')?.phase === TurnPhase.TURN_START)
+check('阶段时机文本：每回合限一次… → 跳过（不是阶段开头）',
+    Ph('每回合限一次，当你受到伤害后，你可以摸一张牌。') === null)
+check('阶段时机文本：限定技，出牌阶段… → 跳过（不是首字符阶段开头）',
+    Ph('限定技，出牌阶段，你可令所有其他角色依次选择一项。') === null)
+check('阶段时机文本：①…②出牌阶段… → 跳过（多段技能）',
+    Ph('①当你于你的出牌阶段内使用牌时，你可以摸一张牌；②出牌阶段限一次，你可以将一张牌当任意一张基本牌使用。') === null)
+
+{
+    // 闭月：结束阶段，你可以摸一张牌 → 结束阶段发动不报；出牌阶段发动报 skill-phase-mismatch
+    const { st, seat, skillName } = makeState('diaochan_biyue')
+    st.turnSerial = 100
+    st.roundSerial = 11
+    st.turnPhase = TurnPhase.TURN_END
+    use(st, seat, skillName)
+    check('阶段时机：文本指定阶段的技能在该阶段发动不报', checkRuleReconcile(st).length === 0)
+    st.turnSerial = 101
+    st.turnPhase = TurnPhase.ACTION
+    use(st, seat, skillName)
+    const v = checkRuleReconcile(st)
+    check('阶段时机：文本指定结束阶段的技能在出牌阶段发动 → skill-phase-mismatch',
+        v.length === 1 && v[0].name === 'skill-phase-mismatch' && v[0].message.includes('结束阶段') && v[0].message.includes('出牌阶段'),
+        JSON.stringify(v))
+    // 同一 turnSerial+阶段内重复发动只报一条
+    use(st, seat, skillName)
+    check('阶段时机：同回合同阶段重复发动只报一条', checkRuleReconcile(st).length === 0)
+    // 缺 turnPhase 的夹局不猜
+    const s2 = makeState('diaochan_biyue')
+    s2.st.turnSerial = 102
+    delete (s2.st as Partial<GameState>).turnPhase
+    use(s2.st, s2.seat, s2.skillName)
+    check('阶段时机：缺 turnPhase 时不报', checkRuleReconcile(s2.st).length === 0)
+}
+
+// ── 4. 数值（摸牌数：文本静态值 vs 日志） ────────────────────────
+const Dc = (description: string) => parseSkillStaticDrawCount(description)
+
+check('摸牌数值文本：结束阶段，你可以摸一张牌 → 1', Dc('结束阶段，你可以摸一张牌。') === 1)
+check('摸牌数值文本：你可以摸两张牌 → 2', Dc('出牌阶段限一次，你可以摸两张牌。') === 2)
+check('摸牌数值文本：摸至多两张牌 → 跳过（动态上限）', Dc('出牌阶段限一次，你可以摸至多两张牌。') === null)
+check('摸牌数值文本：摸X张牌 → 跳过（公式）', Dc('你可以摸X张牌。') === null)
+check('摸牌数值文本：一句里1张又2张 → 跳过（读不准）', Dc('若你有手牌，则你可以摸一张牌，否则你可以摸两张牌。') === null)
+check('摸牌数值文本：各摸一张牌 → 跳过（多人分母）', Dc('你可以令所有角色各摸一张牌。') === null)
+
+{
+    // 闭月：文本写摸 1 张；日志写摸了 2 张 → skill-value-mismatch；写 1 张不报
+    const { st, seat, skillName } = makeState('diaochan_biyue')
+    const generalName = GENERALS.find((g) => g.id === st.generals[seat].generalId)!.name
+    const pushLog = (body: string) => st.log.push({ timestamp: 1, text: `【${generalName}】【${skillName}】${body}` })
+    st.turnSerial = 110
+    st.turnPhase = TurnPhase.TURN_END
+    use(st, seat, skillName)
+    check('摸牌数值：无日志时不报', checkRuleReconcile(st).length === 0)
+    pushLog('结束时，摸了 1 张牌')
+    check('摸牌数值：日志张数与文本一致（1=1）不报', checkRuleReconcile(st).length === 0)
+    pushLog('结束时，摸了 2 张牌')
+    const v = checkRuleReconcile(st)
+    check('摸牌数值：日志写摸了 2 张、文本写 1 张 → skill-value-mismatch',
+        v.length === 1 && v[0].name === 'skill-value-mismatch' && v[0].message.includes(skillName) && v[0].message.includes('摸了 2 张牌'),
+        JSON.stringify(v))
+    pushLog('补至 3 张牌后，摸了 2 张牌')
+    check('摸牌数值：「补至」类日志跳过不误报', checkRuleReconcile(st).length === 0)
 }
 
 finishChecks('规则对账器：限次条款')

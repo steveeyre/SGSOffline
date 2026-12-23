@@ -708,7 +708,7 @@ export function maybeHulieYitouActionStart(state: GameState, active: GeneralInst
     for (const owner of state.generals) {
         if (!owner.alive || owner === active || !hasSkill(owner, HULIE_YITOU)) continue
         if (owner.hand.length === 0) continue
-        if (state.pendingResponseQueue.some(p => (p.context as Record<string, unknown>)?.skillId === HULIE_YITOU)) continue
+        if (state.pendingResponseQueue.some(p => p.context?.skillId === HULIE_YITOU)) continue
         askSkill(state, owner, HULIE_YITOU, '倚投',
             `【${getGeneralName(active)}】手牌数为全场最多：可将所有手牌交给其，直到本回合结束，其造成伤害后你摸一张牌`)
         addLog(state, `【${getGeneralName(owner)}】可发动【倚投】（目标：【${getGeneralName(active)}】）`)

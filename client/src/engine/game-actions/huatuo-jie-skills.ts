@@ -20,6 +20,7 @@ import { addLog } from '../game-state'
 import { getGeneralName } from '../generals'
 import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { hasSkill, indexOfGeneral } from './base'
+import { pendingCtx } from '../pending-context'
 
 export const HUATUO_JIE_PUJI = 'huatuo_jie_puji'
 
@@ -66,7 +67,7 @@ function askShowHands(state: GameState, target: GeneralInstance, ownerIndex: num
                 { action: 'show', label: '展示所有手牌' },
                 { action: 'decline', label: '不展示' },
             ],
-            pujiOwnerIndex: ownerIndex,
+            huatuo_jie_puji_ownerIndex: ownerIndex,
         },
     })
 }
@@ -101,7 +102,7 @@ export function maybeHuatuoJiePuji(
                 { action: 'recast', label: '重铸一张黑色牌' },
                 { action: 'decline', label: '不重铸' },
             ],
-            pujiOwnerIndex: indexOfGeneral(state, healer),
+            huatuo_jie_puji_ownerIndex: indexOfGeneral(state, healer),
         },
     })
 }
@@ -119,13 +120,13 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${HUATUO_JIE_PUJI}_r
         count: 1,
         mode: 'discard',
         candidateCardIds: blackIds,
-        extra: { pujiOwnerIndex: ownerIndex },
+        extra: { huatuo_jie_puji_ownerIndex: ownerIndex },
     })
 }) as ResponseHandler)
 
 registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${HUATUO_JIE_PUJI}_pick`, ((state, general, pending, data) => {
     const ids = (data.cardIds as string[]) ?? (data.cardId ? [data.cardId as string] : [])
-    const ctx = (pending.context ?? {}) as Record<string, unknown>
+    const ctx = pendingCtx(pending)
     const want = Number(ctx.count ?? 1)
     if (ids.length !== want) return { error: `请选择 ${want} 张牌` }
     const picked: Card[] = []
@@ -145,7 +146,7 @@ registerSkillResponse(ResponseType.SKILL_PICK_CARD, `${HUATUO_JIE_PUJI}_pick`, (
     }
     const got = drawCards(state, general, 1)
     addLog(state, `【${getGeneralName(general)}】【普济】重铸${picked.length}张黑色牌，摸${got}张牌`)
-    const ownerIndex = Number(ctx.pujiOwnerIndex ?? -1)
+    const ownerIndex = Number(ctx.huatuo_jie_puji_ownerIndex ?? -1)
     askShowHands(state, general, ownerIndex)
 }) as ResponseHandler)
 

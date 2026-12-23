@@ -238,7 +238,7 @@ export const CONTROL_RESPONSES: Record<string, ResponseHandler> = {
         const action = data.action as string | undefined
         const ctx = pendingCtx(pending)
         const selfIdx = indexOfGeneral(state, general)
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline' || !chosen) return

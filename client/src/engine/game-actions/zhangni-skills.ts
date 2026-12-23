@@ -40,6 +40,7 @@ import { currentPhaseKey, hasSkill, indexOfGeneral } from './base'
 import { askChooseTarget, askSkill, drawForGeneral, removeCardFromHandOrEquip } from './damage'
 import { askPickCard } from './skill-primitives'
 import { registerCardLostHook } from './card-loss-hooks'
+import { skillPendingCtx } from '../pending-context'
 
 export const ZHANGNI_JUANWANG = 'zhangni_juanwang'
 export const ZHANGNI_SHIZHI = 'zhangni_shizhi'
@@ -202,22 +203,22 @@ export function resolveJuanwang(
     askSkill(state, initiator, `${ZHANGNI_JUANWANG}_pay`, '捐往',
         '你拼点没赢：使用拼点牌中的伤害牌，或失去 1 点体力（之后继续拼点）', {
         options,
-        juanwangLoserCardId: initiatorCard.id,
-        juanwangWinnerIndex: indexOfGeneral(state, opponent),
-        juanwangOpponentIndex: indexOfGeneral(state, opponent),
+        zhangni_juanwang_loserCardId: initiatorCard.id,
+        zhangni_juanwang_winnerIndex: indexOfGeneral(state, opponent),
+        zhangni_juanwang_opponentIndex: indexOfGeneral(state, opponent),
     })
     addLog(state, `【${getGeneralName(initiator)}】【捐往】拼点没赢，由输家选择代价`)
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHANGNI_JUANWANG}_pay`, ((state, general, pending, data) => {
-    const ctx = pending.context as unknown as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, ZHANGNI_JUANWANG)
     const action = String(data.action ?? '')
     state.pendingResponseQueue.shift()
     if (action === 'juanwang_card') {
-        const cardId = ctx.juanwangLoserCardId as string | undefined
+        const cardId = ctx.zhangni_juanwang_loserCardId as string | undefined
         const i = state.discard.findIndex((c) => c.id === cardId)
         const card = i >= 0 ? state.discard.splice(i, 1)[0] : undefined
-        const winnerIdx = ctx.juanwangWinnerIndex as number
+        const winnerIdx = ctx.zhangni_juanwang_winnerIndex as number
         if (card && state.generals[winnerIdx]) {
             usePindianDamageCard(state, general, card, winnerIdx)
             state.discard.push(card)
@@ -228,7 +229,7 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${ZHANGNI_JUANWANG}_
     }
     // 输家是张嶷本人：继续与同一对手拼点
     const myIdx = indexOfGeneral(state, general)
-    if (myIdx === ctx.juanwangOpponentIndex) {
+    if (myIdx === ctx.zhangni_juanwang_opponentIndex) {
         const target = state.generals[myIdx]
         if (target && general.alive && target.alive) {
             deps.pindianStart(state, general, target, ZHANGNI_JUANWANG, '捐往', {})
@@ -311,12 +312,12 @@ export function resolveBianmei(
             { action: 'bianmei_draw1', label: '摸 1 张牌' },
             { action: 'bianmei_draw2', label: `摸 2 张牌，令【${getGeneralName(opponent)}】收回拼点牌` },
         ],
-        bianmeiOpponentIndex: indexOfGeneral(state, opponent),
-        bianmeiOpponentCardId: opponentCard?.id,
+        malun_bianmei_opponentIndex: indexOfGeneral(state, opponent),
+        malun_bianmei_opponentCardId: opponentCard?.id,
     })
 }
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${MALUN_BIANMEI}_win`, ((state, general, pending, data) => {
-    const ctx = pending.context as unknown as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, MALUN_BIANMEI)
     const action = String(data.action ?? '')
     state.pendingResponseQueue.shift()
     if (action === 'bianmei_draw1') {
@@ -327,8 +328,8 @@ registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${MALUN_BIANMEI}_win
     if (action === 'bianmei_draw2') {
         addLog(state, `【${getGeneralName(general)}】【辩眉】摸 2 张牌，对方收回拼点牌`)
         drawCards(state, general, 2)
-        const target = state.generals[ctx.bianmeiOpponentIndex as number]
-        const cardId = ctx.bianmeiOpponentCardId as string | undefined
+        const target = state.generals[ctx.malun_bianmei_opponentIndex as number]
+        const cardId = ctx.malun_bianmei_opponentCardId as string | undefined
         if (target && cardId) {
             const i = state.discard.findIndex((c) => c.id === cardId)
             if (i >= 0) {
@@ -450,16 +451,16 @@ export function maybeWangjunTalang(state: GameState, general: GeneralInstance, s
             { action: 'talang_yes', label: '发动：交换手牌' },
             { action: 'decline', label: '不发动' },
         ],
-        talangSkipAction: skipAction,
+        wangjun_talang_skipAction: skipAction,
     })
     return true
 }
 
 registerSkillResponse(ResponseType.SKILL_ACTIVATE_CONFIRM, `${WANGJUN_TALANG}_use`, ((state, general, pending, data) => {
-    const ctx = pending.context as unknown as Record<string, unknown>
+    const ctx = skillPendingCtx(pending, WANGJUN_TALANG)
     const action = String(data.action ?? '')
     state.pendingResponseQueue.shift()
-    const skipAction = !!ctx.talangSkipAction
+    const skipAction = !!ctx.wangjun_talang_skipAction
     if (action !== 'talang_yes') {
         drawCards(state, general, 2)
         deps.finishDrawPhaseTail(state, general, skipAction)
@@ -480,11 +481,11 @@ function askTalangNext(state: GameState, general: GeneralInstance, skipAction: b
     }
     askChooseTarget(state, general, `${WANGJUN_TALANG}_target`, '踏浪',
         '选择一名手牌比你多 1 张的角色交换手牌（交换后继续此流程）',
-        candidates, { talangSkipAction: skipAction, talangRounds: rounds })
+        candidates, { wangjun_talang_skipAction: skipAction, wangjun_talang_rounds: rounds })
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WANGJUN_TALANG}_target`, ((state, general, pending, data) => {
-    const ctx = pending.context as unknown as Record<string, any>
+    const ctx = skillPendingCtx(pending, WANGJUN_TALANG)
     const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名合法角色' }
@@ -494,7 +495,7 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WANGJUN_TALANG}_targe
     const before = general.hand.length
     swapHands(general, target)
     addLog(state, `【${getGeneralName(general)}】【踏浪】与【${getGeneralName(target)}】交换手牌（${before} ↔ ${general.hand.length}）`)
-    askTalangNext(state, general, !!ctx.talangSkipAction, Number(ctx.talangRounds ?? 0) + 1)
+    askTalangNext(state, general, !!ctx.wangjun_talang_skipAction, Number(ctx.wangjun_talang_rounds ?? 0) + 1)
 }) as ResponseHandler)
 
 // ─── 乘流 ─────────────────────────────────────────────
@@ -541,8 +542,8 @@ function askChengliuNext(
     if (general.alive && general.hand.length > limit && candidates.length > 0 && rounds < 20) {
         askChooseTarget(state, general, `${WANGJUN_CHENGLIU}_target`, '乘流',
             '选择一名手牌比你少的角色交换手牌', candidates, {
-                chengliuLostIndices: lostIndices,
-                chengliuRounds: rounds,
+                wangjun_chengliu_lostIndices: lostIndices,
+                wangjun_chengliu_rounds: rounds,
             })
         return
     }
@@ -556,7 +557,7 @@ function askChengliuNext(
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WANGJUN_CHENGLIU}_target`, ((state, general, pending, data) => {
-    const ctx = pending.context as unknown as Record<string, any>
+    const ctx = skillPendingCtx(pending, WANGJUN_CHENGLIU)
     const candidates = (ctx.candidateIndices as number[] | undefined) ?? []
     const idx = data.targetIndex as number | undefined
     if (idx === undefined || !candidates.includes(idx)) return { error: '请选择一名合法角色' }
@@ -565,8 +566,8 @@ registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, `${WANGJUN_CHENGLIU}_tar
     state.pendingResponseQueue.shift()
     const before = target.hand.length
     swapHands(general, target)
-    const lost = [...((ctx.chengliuLostIndices as number[] | undefined) ?? [])]
+    const lost = [...((ctx.wangjun_chengliu_lostIndices as number[] | undefined) ?? [])]
     if (target.hand.length < before && !lost.includes(idx)) lost.push(idx)
     addLog(state, `【${getGeneralName(general)}】【乘流】与【${getGeneralName(target)}】交换手牌至${general.hand.length}张`)
-    askChengliuNext(state, general, lost, Number(ctx.chengliuRounds ?? 0) + 1)
+    askChengliuNext(state, general, lost, Number(ctx.wangjun_chengliu_rounds ?? 0) + 1)
 }) as ResponseHandler)

@@ -455,7 +455,7 @@ export type PendingContext = {
     judgeName?: string
     /** 天妒（谋郭嘉）：阳面弃两张后的锦囊选择 / 指定目标阶段 */
     tianduYang?: boolean
-    tianduTrick?: string
+    guojia_mou_tiandu_trick?: string
     judgeType?: SkillJudgeType
     judgingGeneralIndex?: number
     caomao_juetao_candidates?: number[]
@@ -1122,6 +1122,37 @@ export type PendingContext = {
     sunjian_shan_juelie_targetIndices?: number[]
     /** 制衡（SP孙权）：「弃至」这一项要弃几张，界面据此放开手牌多选 */
     sunquan_sp_zhiheng_discardCount?: number
+    /** 制衡（SP孙权）：点选弃牌阶段本次需弃几张 */
+    sunquan_sp_zhiheng_pickCount?: number
+    /** 克己（SP吕蒙）：点选弃牌阶段本次需弃几张 */
+    lvmeng_sp_keji_pickCount?: number
+    /** 问计（刘琦）：发起者下标 */
+    liuqi_wenji_owner?: number
+    /** 以逸待劳（EX）：发起者下标、待结算目标清单、当前目标位置 */
+    ex_yiyi_dailao_owner?: number
+    ex_yiyi_dailao_targets?: number[]
+    ex_yiyi_dailao_pos?: number
+    /** 普济（华佗·界）：发动者下标 */
+    huatuo_jie_puji_ownerIndex?: number
+    /** 竭战（界赵云）：发动者下标 */
+    zhaoyun_jie_jiezhan_activeIndex?: number
+    /** 义绝（界关羽）：发动者下标 */
+    guanyu_jie_yijue_ownerIndex?: number
+    /** 铁骑（谋马超）：发动者下标 */
+    machao_mou_tieqi_ownerIndex?: number
+    /** 捐往（张嶷）：输家的拼点牌、赢家下标、对手下标 */
+    zhangni_juanwang_loserCardId?: string
+    zhangni_juanwang_winnerIndex?: number
+    zhangni_juanwang_opponentIndex?: number
+    /** 辩眉（马伦）：赢后选项要还牌的角色下标与拼点牌 id */
+    malun_bianmei_opponentIndex?: number
+    malun_bianmei_opponentCardId?: string
+    /** 踏浪（王濬）：跳过出牌阶段标记与交换轮次 */
+    wangjun_talang_skipAction?: boolean
+    wangjun_talang_rounds?: number
+    /** 乘流（王濬）：被交换减少手牌的角色的下标与交换轮次 */
+    wangjun_chengliu_lostIndices?: number[]
+    wangjun_chengliu_rounds?: number
     /** 同协（赵俨）：发动者、目标与本次【杀】牌 id */
     zhaoyan_tongxie_damage_targetIndex?: number
     zhaoyan_tongxie_damage_cardId?: string

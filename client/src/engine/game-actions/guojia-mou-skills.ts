@@ -20,6 +20,7 @@ import { registerSkillResponse, type ResponseHandler } from '../skill-registry'
 import { drawForGeneral } from './damage'
 import { discardCardsOf, hasSkill, indexOfGeneral } from './base'
 import { registerDyingTailHook } from './dying-hooks'
+import { skillPendingCtx } from '../pending-context'
 
 export interface GuojiaMouSkillDeps {
     /** 天妒阳：把选中的锦囊当作虚拟锦囊结算（复用奇策那套） */
@@ -173,8 +174,8 @@ export function tianduTrickCandidates(state: GameState, general: GeneralInstance
 }
 
 registerSkillResponse(ResponseType.SKILL_CHOOSE_TARGET, 'guojia_mou_tiandu_use', ((state, general, pending, data) => {
-    const ctx = pending.context as Record<string, any>
-    const trick = String(ctx.tianduTrick ?? '')
+    const ctx = skillPendingCtx(pending, 'guojia_mou_tiandu')
+    const trick = String(ctx.guojia_mou_tiandu_trick ?? '')
     const idx = data.targetIndex as number | undefined
     const target = idx === undefined ? undefined : state.generals[idx]
     if (!target?.alive || target === general) return { error: '请选择一名其他角色' }

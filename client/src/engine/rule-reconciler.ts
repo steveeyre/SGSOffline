@@ -36,8 +36,8 @@
  *   - `npm run audit:rules`（checks/engine/_rule-audit.ts）在自对弈 `onStep` 里调用它收集疑点，不抛错。
  */
 import type { GameState, GeneralInstance, SkillDefinition } from 'sgsoffline-shared'
-import { SkillType } from 'sgsoffline-shared'
-import { getGeneralById, getSkillDefById } from './generals'
+import { SkillType, TurnPhase } from 'sgsoffline-shared'
+import { GENERALS, getGeneralById, getSkillDefById } from './generals'
 import { currentPhaseKey } from './game-actions/base'
 import { hasDynamicSkillLimit } from './skill-max-uses'
 import { addSkillUseListener } from './combat-stats'
@@ -57,6 +57,121 @@ const toNumber = (ch: string): number => (/^\d+$/.test(ch) ? Number(ch) : CN_DIG
 
 /** 「每回合限N次」的 N 是每个维度各自的限额而不是回合总额：整条跳过 */
 const PER_KEY_QUALIFIER = /每名角色|每种牌名|每种类别|每个目标|每项|每个选项|各限|每种花色/
+
+// ─────────────────────────────────────────────────────────────
+// 阶段时机：文本第一句以「出牌阶段 / 准备阶段 / 结束阶段 / 判定阶段 / 摸牌阶段 / 弃牌阶段」开头，
+// 且紧跟「你可以 / 你可」（主动或阶段触发式），实际发动时的 `state.turnPhase` 应与之一致。
+// ─────────────────────────────────────────────────────────────
+
+export interface SkillPhaseOpening {
+    phase: TurnPhase
+    label: string
+    /** 命中的文本片段 */
+    source: string
+}
+
+const PHASE_OPENER_RE = /^(出牌阶段|准备阶段|结束阶段|判定阶段|摸牌阶段|弃牌阶段)(?:限[一二两三四五六七八九\d]+次)?[，,]\s*你?(?:可以|可)/
+const PHASE_BY_WORD: Record<string, TurnPhase> = {
+    出牌阶段: TurnPhase.ACTION,
+    准备阶段: TurnPhase.TURN_START,
+    结束阶段: TurnPhase.TURN_END,
+    判定阶段: TurnPhase.JUDGE,
+    摸牌阶段: TurnPhase.DRAW,
+    弃牌阶段: TurnPhase.DISCARD,
+}
+const PHASE_LABEL: Record<string, string> = {
+    [TurnPhase.TURN_START]: '准备阶段',
+    [TurnPhase.JUDGE]: '判定阶段',
+    [TurnPhase.DRAW]: '摸牌阶段',
+    [TurnPhase.ACTION]: '出牌阶段',
+    [TurnPhase.DISCARD]: '弃牌阶段',
+    [TurnPhase.TURN_END]: '结束阶段',
+}
+
+/** 从技能描述读「阶段开头」的发动时机；读不准（不是阶段开头句式）返回 null */
+export function parseSkillPhaseOpening(description: string | undefined): SkillPhaseOpening | null {
+    if (!description) return null
+    // 只看第一句：①②/分号多段技能后面的阶段描述可能只修饰其中一段
+    const head = description.split(/[。；]/)[0] ?? ''
+    const m = head.match(PHASE_OPENER_RE)
+    if (!m) return null
+    const phase = PHASE_BY_WORD[m[1]]
+    if (!phase) return null
+    return { phase, label: m[1], source: m[0] }
+}
+
+// ─────────────────────────────────────────────────────────────
+// 数值（摸牌数）：文本写死「摸N张牌」，日志里该技能同句却写摸了 M 张（M≠N）⇒ 疑点。
+// 判据收窄（宁漏勿误报，均按 150 局自对弈实测 0 误报后落地）：
+//   - 文本跳过：补至 / 至多 / 最多 / 至少 / 半数 / 一半 / 各摸 / 每种 / 额外 / 翻倍 / 改为 / 随机 / X / 或 / 斜杠 / 分号 / ① / 编号选项；
+//   - 日志跳过：补至 / 至多 / 最多 / 至少 / 各摸 / 每种 / 新出现 / 额外 / 翻倍 / 改为 / 种花色；
+//   - 只看「摸了 N 张牌」句式（N ≥ 1），文本里该句式的多个数字必须一致。
+// 弃置 / 伤害 / 回复数受手牌不足、人数、加成 / 减伤等动态修正，机械对账误报高，暂不纳入。
+// ─────────────────────────────────────────────────────────────
+
+const TEXT_DRAW_SKIP = /补至|至多|最多|至少|半数|一半|各摸|每种|额外|翻倍|改为|随机|X|或|\/|；|①/
+const LOG_DRAW_SKIP = /补至|至多|最多|至少|各摸|每种|新出现|额外|翻倍|改为|种花色/
+const CN_NUM: Record<string, number> = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }
+const parseNum = (ch: string): number => (/^\d+$/.test(ch) ? Number(ch) : CN_NUM[ch])
+
+/** 文本写死的摸牌数（读不准返回 null） */
+export function parseSkillStaticDrawCount(description: string | undefined): number | null {
+    if (!description) return null
+    if (TEXT_DRAW_SKIP.test(description) || /\d\./.test(description)) return null
+    const nums = [...description.matchAll(/摸了?([一二两三四五六七八九\d]+)张牌/g)]
+        .map((m) => parseNum(m[1]))
+        .filter((n) => n !== undefined)
+    if (nums.length === 0 || new Set(nums).size !== 1) return null
+    return nums[0]
+}
+
+let drawSkillDefsByName: Map<string, SkillDefinition[]> | undefined
+function skillDefsByName(): Map<string, SkillDefinition[]> {
+    if (drawSkillDefsByName) return drawSkillDefsByName
+    const map = new Map<string, SkillDefinition[]>()
+    for (const g of GENERALS) {
+        for (const s of g.skills ?? []) {
+            if (!s?.name) continue
+            const list = map.get(s.name) ?? []
+            list.push(s)
+            map.set(s.name, list)
+        }
+    }
+    drawSkillDefsByName = map
+    return map
+}
+
+function scanSkillValueLogs(state: GameState, rs: ReconcileState): void {
+    const logs = state.log ?? []
+    if (logs.length < rs.logCursor) rs.logCursor = 0
+    if (logs.length === rs.logCursor) return
+    const defsByName = skillDefsByName()
+    for (let i = rs.logCursor; i < logs.length; i += 1) {
+        const text = String(logs[i]?.text ?? '')
+        if (!text.includes('张牌') || LOG_DRAW_SKIP.test(text)) continue
+        const logCounts = [...text.matchAll(/摸了?\s*(\d+)\s*张牌/g)].map((m) => Number(m[1])).filter((n) => n >= 1)
+        if (logCounts.length === 0) continue
+        for (const m of text.matchAll(/【([^】]{1,8})】/g)) {
+            const defs = defsByName.get(m[1])
+            if (!defs) continue
+            for (const sk of defs) {
+                const expected = parseSkillStaticDrawCount(sk.description)
+                if (expected === null) continue
+                for (const actual of logCounts) {
+                    if (actual === expected) continue
+                    const key = `${sk.id}|${text}`
+                    if (rs.valueFlagged.has(key)) continue
+                    rs.valueFlagged.add(key)
+                    rs.violations.push({
+                        name: 'skill-value-mismatch',
+                        message: `【${sk.name}】(${sk.id}) 文本写摸 ${expected} 张牌，日志「${text.slice(0, 80)}」写了摸了 ${actual} 张牌`,
+                    })
+                }
+            }
+        }
+    }
+    rs.logCursor = logs.length
+}
 
 /**
  * 从技能描述里读出「可机械对账的次数上限」；读不准就返回 null（宁可不查，也不误报）。
@@ -125,6 +240,12 @@ interface ReconcileState {
      * 那是同一次发动的两步（谄谀/摧锋都是），confirm 到来时消耗一次额度、不重复计数。
      */
     activeCredits: Map<string, number>
+    /** 已报过的「阶段时机不符」：`座位|技能id|turnSerial|实际阶段`，同一次内不重复报 */
+    phaseFlagged: Set<string>
+    /** 已扫到的日志位置（数值类对账按日志增量扫描） */
+    logCursor: number
+    /** 已报过的「数值不符」：`技能id|日志文本` */
+    valueFlagged: Set<string>
 }
 
 const reconcileByState = new WeakMap<GameState, ReconcileState>()
@@ -132,7 +253,14 @@ const reconcileByState = new WeakMap<GameState, ReconcileState>()
 function reconcileStateOf(state: GameState): ReconcileState {
     let rs = reconcileByState.get(state)
     if (!rs) {
-        rs = { buckets: new Map(), violations: [], activeCredits: new Map() }
+        rs = {
+            buckets: new Map(),
+            violations: [],
+            activeCredits: new Map(),
+            phaseFlagged: new Set(),
+            logCursor: 0,
+            valueFlagged: new Set(),
+        }
         reconcileByState.set(state, rs)
     }
     return rs
@@ -162,6 +290,27 @@ addSkillUseListener((state, actor, skillName, origin) => {
     const rs = reconcileStateOf(state)
     const undo: Array<() => void> = []
     for (const skill of ownedSkillsNamed(actor, skillName)) {
+        // ── 阶段时机：文本以阶段开头（出牌阶段/准备阶段/…，你可以…）⇒ 实际发动阶段应与之相符 ──
+        const opening = parseSkillPhaseOpening(skill.description)
+        if (opening && state.turnPhase !== undefined && state.turnPhase !== opening.phase) {
+            const phaseKey = `${seat}|${skill.id}|${state.turnSerial ?? ''}|${state.turnPhase}`
+            if (!rs.phaseFlagged.has(phaseKey)) {
+                rs.phaseFlagged.add(phaseKey)
+                const generalName = getGeneralById(actor.generalId)?.name ?? actor.generalId
+                const pushed: InvariantViolation = {
+                    name: 'skill-phase-mismatch',
+                    message: `【${generalName}】(${actor.generalId}, 座位${seat}) 【${skill.name}】(${skill.id}) `
+                        + `文本「${opening.source}…」应在${opening.label}发动，实际发动阶段为${PHASE_LABEL[state.turnPhase] ?? state.turnPhase}`
+                        + `（turnSerial=${state.turnSerial ?? '-'}）`,
+                }
+                rs.violations.push(pushed)
+                undo.push(() => {
+                    rs.phaseFlagged.delete(phaseKey)
+                    const at = rs.violations.indexOf(pushed)
+                    if (at >= 0) rs.violations.splice(at, 1)
+                })
+            }
+        }
         const limit = parseSkillUseLimit(skill.description, skill.type)
         if (!limit) continue
         const creditKey = `${seat}|${skill.id}`
@@ -253,6 +402,8 @@ export function noteSkillUsesReset(state: GameState, general: GeneralInstance, s
  */
 export function checkRuleReconcile(state: GameState): InvariantViolation[] {
     const rs = reconcileStateOf(state)
+    // 数值类：扫上一轮以来新增的日志行（技能【名】+「摸了N张牌」对照文本静态值）
+    scanSkillValueLogs(state, rs)
     if (rs.violations.length === 0) return []
     return rs.violations.splice(0, rs.violations.length)
 }

@@ -86,8 +86,60 @@
     font-family: inherit;
 }
 
+.review-playbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.review-playbar .btn {
+    padding: 4px 10px;
+    font-size: var(--text-12);
+    white-space: nowrap;
+}
+
+.review-speed {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+}
+
+.review-speed select {
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--text-12);
+}
+
+.review-play-progress {
+    margin-left: auto;
+    font-size: var(--text-12);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
 .review-row-click {
     cursor: pointer;
+    grid-template-columns: 92px 90px 44px 1fr 64px;
+    align-items: center;
+}
+
+.review-row-replay {
+    justify-self: end;
+    font-size: var(--text-12);
+    color: var(--color-gold-deep);
+    white-space: nowrap;
 }
 
 .review-row-click:hover {

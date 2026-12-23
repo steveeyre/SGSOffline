@@ -96,7 +96,7 @@ registerCardUsedHook((state, user, card) => {
     if (user.changquBusy) return
     // 队列里已有长驱的询问时不重复入队（同一次结算里连续用牌不叠框）
     const queued = state.pendingResponseQueue.some(p =>
-        String((p.context as Record<string, unknown> | undefined)?.skillId ?? '').startsWith(CHANGQU))
+        String(p.context?.skillId ?? '').startsWith(CHANGQU))
     if (queued) return
     const selfIdx = indexOfGeneral(state, user)
     const cands = state.generals

@@ -8,6 +8,7 @@
  */
 
 import { T } from './ease'
+import { fxLite } from './track'
 
 export type FxPriority = 'high' | 'normal' | 'low'
 
@@ -37,7 +38,8 @@ const queue: Job[] = []
 let active = 0
 
 function pump(): void {
-    while (active < MAX_ACTIVE && queue.length > 0) {
+    const maxActive = fxLite() ? 1 : MAX_ACTIVE
+    while (active < maxActive && queue.length > 0) {
         queue.sort((a, b) => RANK[a.priority] - RANK[b.priority] || a.queuedAt - b.queuedAt)
         const now = performance.now()
         const job = queue.shift()

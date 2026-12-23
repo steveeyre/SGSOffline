@@ -197,7 +197,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
 
     'SKILL_CHOOSE_TARGET|lusu_jing_tamo': (state, general, pending, data) => {
         const chosenIdx = data.targetIndex as number | undefined
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const action = data.action as string | undefined
         const ctx = pendingCtx(pending)
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
@@ -239,7 +239,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
 
     'SKILL_CHOOSE_TARGET|lusu_jing_zhimeng': (state, general, pending, data) => {
         const chosenIdx = data.targetIndex as number | undefined
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const action = data.action as string | undefined
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
@@ -272,7 +272,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
         const chosenIdx = data.targetIndex as number | undefined
         const action = data.action as string | undefined
         const selfIdx = indexOfGeneral(state, general)
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (action === 'decline' || !chosen) return
@@ -289,7 +289,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
 
     'SKILL_CHOOSE_TARGET|xizhicai_chouce_red': (state, general, pending, data) => {
         const chosenIdx = data.targetIndex as number | undefined
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (!chosen) return
@@ -302,7 +302,7 @@ export const SUPPORT_RESPONSES: Record<string, ResponseHandler> = {
 
     'SKILL_CHOOSE_TARGET|xizhicai_xianfu': (state, general, pending, data) => {
         const chosenIdx = data.targetIndex as number | undefined
-        const targetIdx = chosenIdx ?? (pending.context?.targetIndex as number | undefined)
+        const targetIdx = chosenIdx ?? pendingCtx(pending).targetIndex
         const chosen = typeof targetIdx === 'number' ? state.generals[targetIdx] : undefined
         state.pendingResponseQueue.shift()
         if (!chosen) return

@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 'react'
 import { DUR, EASE, T } from './ease'
-import { FX_LEVEL_EVENT, fxEnabled, play, wait } from './track'
+import { FX_LEVEL_EVENT, fxEnabled, fxLite, play, wait } from './track'
 import { createCanvasFx, type CanvasFx } from './canvas-fx'
 import { resetFxTimeline, runFx } from './timeline'
 import type { Pt } from './measure'
@@ -99,8 +99,8 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         if (!host) return
         const engine = createCanvasFx(host)
         engineRef.current = engine
-        // 桌面墨尘常开（档位开关已去掉），系统关闭动效时自然不出
-        const applyAmbient = () => engine.ambient(fxEnabled())
+        // 桌面墨尘常开（档位开关已去掉），系统关闭动效或精简档时自然不出
+        const applyAmbient = () => engine.ambient(fxEnabled() && !fxLite())
         applyAmbient()
         // 预热最常见的出牌帧，避免第一张牌的特效还在解码
         preloadCommonClips()
@@ -115,7 +115,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
 
     /** 震屏：只推阵营行与手牌区，避让 .game-main 下的固定定位元素 */
     const shakeScene = useCallback((amp: number, ms: number) => {
-        if (amp <= 0) return
+        if (amp <= 0 || fxLite()) return
         const scene = rootRef.current?.closest('.game-main')
         if (!scene) return
         const targets = scene.querySelectorAll<HTMLElement>('.generals-row, .hand-area')
@@ -230,7 +230,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
     /** 全屏级帧特效：把素材拉到盖住整张桌子的大小，居中播（火焰横扫用这个） */
     const screenClip = useCallback((clip: ClipDef, delay = 0, tone?: string) => {
         const host = nodesRef.current
-        if (!host || !fxEnabled()) return
+        if (!host || !fxEnabled() || fxLite()) return
         const size = Math.max(host.clientWidth, host.clientHeight) * 1.25
         engineRef.current?.clip(
             { x: host.clientWidth / 2, y: host.clientHeight / 2 },
@@ -282,7 +282,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
     /** QS 命中贴图：只做一层短促的缩放淡出，canvas 冲击波继续负责力度 */
     const addHitTexture = useCallback((at: Pt, kind: HitTexture, scale = 1) => {
         const host = nodesRef.current
-        if (!host || !fxEnabled()) return
+        if (!host || !fxEnabled() || fxLite()) return
         const img = document.createElement('img')
         img.className = 'fx-hit-tex'
         img.src = HIT_TEXTURE[kind]
@@ -456,7 +456,10 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
             }
 
             if (streak !== undefined) {
-                // 连杀成套：墨盘垫底 → 金印盖章 → 连杀字压上去 → 刀光斜切
+                // 连杀成套：墨盘垫底 → 金印盖章 → 连杀字压上去 → 刀光斜切；精简动效只保留刀光与字牌
+                if (fxLite()) {
+                    if (label) stampLabel(T.t0)
+                } else {
                 const k = wushuang ? 1.08 : 1
                 const word = firstBlood ? FIRST_BLOOD : KILL_WORD[Math.min(4, Math.max(1, streak))]
                 void clipLayer({
@@ -498,6 +501,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
                 })
                 // 无双叠在连杀图层之上：伤害量级仍要说清楚
                 if (wushuang && label) stampLabel(T.t2)
+                }
             } else if (label) {
                 // 没有连杀素材层的（无双、非击杀阵亡）继续用书法字牌
                 stampLabel(T.t0)

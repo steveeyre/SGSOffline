@@ -75,7 +75,7 @@ export function usePlayFx({
     generals: GeneralClientView[]
     log: LogEntry[]
     sfx: (kind: SfxKind) => void
-    setPlayBanner: (banner: { name: string; key: number }) => void
+    setPlayBanner: (banner: { name: string; key: number; actor?: number; variant?: 'center' | 'ticker' }) => void
     /** 自己刚出手的那张手牌：有了它，飞牌就从手牌位置起飞、用真实牌面 */
     handOrigin: { current: HandFlight | null }
     /** 自己（本地视角）在 generals 里的下标 */
@@ -265,8 +265,13 @@ export function usePlayFx({
                     if (from && to) {
                         void fxRef.current?.negateCast({ from, to, counter: e.counter === true })
                     }
+                    setPlayBanner({
+                        name: e.counter ? '反制 · 无懈可击' : '无懈可击',
+                        key: Date.now(),
+                        actor: e.actor,
+                        variant: 'ticker',
+                    })
                     sfx('skill')
-                    if (e.counter) setPlayBanner({ name: '反制 · 无懈可击', key: Date.now() })
                     continue
                 }
                 castVisual(e.actor, target, name, lineToneOf(e.cardName), panelPoint, (() => {
@@ -293,9 +298,13 @@ export function usePlayFx({
                     if (at) fxRef.current?.clipAt(at, EQUIP_LAND, 0)
                 }
                 sfx('play')
-                // 牌名不再另起一个中央大字：落桌的逐帧素材本身就是牌名，
-                // 两个同样的字叠在正中只会互相盖住（有素材的牌才这样）
-                if (!clip) setPlayBanner({ name, key: Date.now() })
+                // 有落桌逐帧素材的牌用顶部小播报（不抢正中动画）；没有素材的牌仍在正中宣牌名
+                setPlayBanner({
+                    name,
+                    key: Date.now(),
+                    actor: e.actor,
+                    variant: clip ? 'ticker' : 'center',
+                })
             } else if (e.kind === 'awaken') {
                 const at = e.actor !== undefined ? panelPoint(e.actor) : (fxRoot ? centerIn(fxRoot, fxRoot) : null)
                 const def = e.skillName ? getSkillDefById(e.skillName) : undefined
@@ -361,7 +370,12 @@ export function usePlayFx({
                 if (at) fxRef.current?.clipAt(at, EQUIP_LAND, 0)
             }
             sfx('play')
-            if (!clip) setPlayBanner({ name: meta.cardName, key: Date.now() })
+            setPlayBanner({
+                name: meta.cardName,
+                key: Date.now(),
+                actor: meta.actorSeat,
+                variant: clip ? 'ticker' : 'center',
+            })
             return
         }
         if (meta.flags?.includes('awaken') && meta.actorSeat !== undefined) {

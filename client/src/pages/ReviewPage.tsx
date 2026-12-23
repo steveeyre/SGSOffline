@@ -133,7 +133,59 @@ function MatchDetail({ record, onBack }: { record: MatchLogRecord; onBack: () =>
 
     // 默认停在最后一手：复盘通常从“哪一步打坏了”倒着看
     const [selected, setSelected] = useState(Math.max(0, timeline.length - 1))
-    useEffect(() => { setSelected(Math.max(0, timeline.length - 1)) }, [record.id, timeline.length])
+    const [playing, setPlaying] = useState(false)
+    const [speed, setSpeed] = useState(1)
+    useEffect(() => {
+        setSelected(Math.max(0, timeline.length - 1))
+        setPlaying(false)
+    }, [record.id, timeline.length])
+
+    // 关键节点（带事件标记的决策）索引，供「上一关键 / 下一关键」跳转
+    const keyIndexes = useMemo(() => timeline
+        .map((entry, index) => (entry.kind === 'decision' && entry.data.events.length > 0 ? index : -1))
+        .filter((index) => index >= 0), [timeline])
+
+    const clampIndex = (index: number) => Math.max(0, Math.min(timeline.length - 1, index))
+    const step = (delta: number) => setSelected((prev) => clampIndex(prev + delta))
+    const jumpKey = (dir: 1 | -1) => {
+        setSelected((prev) => {
+            if (dir === 1) {
+                const next = keyIndexes.find((index) => index > prev)
+                return next !== undefined ? next : prev
+            }
+            const prevKey = [...keyIndexes].reverse().find((index) => index < prev)
+            return prevKey !== undefined ? prevKey : prev
+        })
+    }
+
+    // 自动回放：按倍速推进时间线；播到最后一步自动停
+    useEffect(() => {
+        if (!playing) return
+        const timer = window.setInterval(() => {
+            setSelected((prev) => {
+                if (prev >= timeline.length - 1) return prev
+                return prev + 1
+            })
+        }, 700 / speed)
+        return () => window.clearInterval(timer)
+    }, [playing, speed, timeline.length])
+
+    useEffect(() => {
+        if (playing && selected >= timeline.length - 1) setPlaying(false)
+    }, [playing, selected, timeline.length])
+
+    // 键盘：← → 逐步，空格播放/暂停
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            const target = e.target as HTMLElement | null
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
+            if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
+            else if (e.key === ' ') { e.preventDefault(); setPlaying((v) => !v) }
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [timeline.length])
 
     const win = matchRecordWin(record)
     const item = timeline[Math.min(selected, timeline.length - 1)]
@@ -153,6 +205,30 @@ function MatchDetail({ record, onBack }: { record: MatchLogRecord; onBack: () =>
                 <div className="review-subtitle">
                     {timeLabel(record.startedAt)} · {record.decisions.length} 次决策 · {record.actions.length} 步操作
                 </div>
+            </div>
+            <div className="review-playbar">
+                <button className="btn btn-secondary" title="跳到上一个关键事件" onClick={() => jumpKey(-1)}>⏮ 上一关键</button>
+                <button className="btn btn-secondary" title="上一手（←）" onClick={() => step(-1)}>◀ 上一手</button>
+                <button className={`btn ${playing ? 'btn-primary' : 'btn-secondary'}`}
+                    title={playing ? '暂停自动回放（空格）' : '自动回放（空格）'}
+                    onClick={() => setPlaying((v) => !v)}>
+                    {playing ? '⏸ 暂停' : '▶ 回放'}
+                </button>
+                <button className="btn btn-secondary" title="下一手（→）" onClick={() => step(1)}>下一手 ▶</button>
+                <button className="btn btn-secondary" title="跳到下一个关键事件" onClick={() => jumpKey(1)}>下一关键 ⏭</button>
+                <label className="review-speed">
+                    倍速
+                    <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="回放倍速">
+                        <option value={0.5}>0.5×</option>
+                        <option value={1}>1×</option>
+                        <option value={2}>2×</option>
+                        <option value={4}>4×</option>
+                    </select>
+                </label>
+                <span className="review-play-progress">
+                    {timeline.length > 0 ? `${Math.min(selected, timeline.length - 1) + 1} / ${timeline.length}` : '0 / 0'}
+                    {keyIndexes.length > 0 ? ` · 关键 ${keyIndexes.length}` : ''}
+                </span>
             </div>
             <div className="review-grid">
                 <div className="review-list">
@@ -265,6 +341,7 @@ export default function ReviewPage() {
                             {m.win === true ? '胜' : m.win === false ? '负' : '本地'}
                         </span>
                         <span className="review-general-names">{m.generals.join('、')}</span>
+                        <span className="review-row-replay">回放 ▶</span>
                     </button>
                 ))}
             </div>
