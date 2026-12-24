@@ -9,7 +9,7 @@
  *
  * 不编造倒计时：离线对局没有每步时限，进度感交给 CSS 的流光条。
  */
-import { getGeneralById } from '../../engine/generals'
+import { getGeneralById, getSkillDefById } from '../../engine/generals'
 import type { DockCtx } from './dock/context'
 import { pendingResponseDescOf } from './respond-desc'
 
@@ -37,9 +37,11 @@ export function AskBand({ ctx, onRemoveTarget }: { ctx: DockCtx; onRemoveTarget?
         })
         asking = true
     } else if (ctx.activeSkillId) {
-        // 技能已激活：右下角对应技能按钮已高亮，操作坞里也有确认/取消，
-        // 这里不再重复显示「发动【技能名】+ 已选牌/目标」那一整条
-        return null
+        // 技能已激活且已经点到目标：把已选目标按顺序摆在操作坞旁边，点序号 chip 直接取消该目标；
+        // 没选目标时不铺提示带，避免和右下角高亮的技能按钮重复。
+        if (selectedTargets.length === 0) return null
+        const skillDef = getSkillDefById(ctx.activeSkillId)
+        label = `发动【${skillDef?.name ?? ctx.activeSkillId}】`
     } else {
         // 出牌阶段选牌、弃牌阶段进度等基础状态已由手牌工具行的胶囊呈现，
         // 这里不再重复铺一条提示带

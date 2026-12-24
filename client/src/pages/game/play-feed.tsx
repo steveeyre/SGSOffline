@@ -253,10 +253,12 @@ const TONE_LABEL: Record<string, string> = {
     turn_end: '回合',
 }
 
-export function PlayFeedList({ items, generals, myFaction }: {
+export function PlayFeedList({ items, generals, myFaction, onLocateSeat }: {
     items: PlayFeedItem[]
     generals: GeneralClientView[]
     myFaction: Faction | null | undefined
+    /** 点事件里的角色名 / 整行：短促高亮对应座位，帮助把行动和牌桌对上 */
+    onLocateSeat?: (seat: number) => void
 }) {
     if (items.length === 0) {
         return <div className="log-empty play-feed-empty">还没有行动记录。<br />用牌、发动技能、受到伤害都会按顺序记在这里。</div>
@@ -273,26 +275,45 @@ export function PlayFeedList({ items, generals, myFaction }: {
                     )
                 }
                 const img = row.portraitGeneralId ? GENERAL_IMAGE[row.portraitGeneralId] : undefined
+                const locateActor = item.kind === 'death' && item.targets.length > 0 ? item.targets[0] : item.actor
+                const validActor = locateActor !== undefined && locateActor >= 0 && !!generals[locateActor]
+                const toneLabel = TONE_LABEL[row.tone] ?? '事件'
                 return (
-                    <div key={item.id} className={`play-feed-item tone-${row.tone}${row.isMine ? ' mine' : ''}`}>
+                    <div key={item.id}
+                        className={`play-feed-item tone-${row.tone}${row.isMine ? ' mine' : ''}${validActor ? ' locatable' : ''}`}
+                        onClick={() => { if (validActor) onLocateSeat?.(locateActor) }}>
                         <div className="pf-portrait" aria-hidden="true">
                             {img
                                 ? <img src={img} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.display = 'none' }} />
                                 : <span>{row.actor.slice(0, 1) || '牌'}</span>}
                         </div>
-                        <div className="pf-main">
-                            <div className="pf-head">
-                                <span className={`pf-tone tone-${row.tone}`}>{TONE_LABEL[row.tone] ?? '事件'}</span>
-                                {row.actor && <b className="pf-actor">{row.actor}</b>}
-                                {row.targets.length > 0 && (
-                                    <span className="pf-target">
-                                        <i aria-hidden="true">→</i>{row.targets.join('、')}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="pf-action">{row.action}</div>
+                        <div className="pf-line">
+                            <span className={`pf-tone-dot tone-${row.tone}`} title={toneLabel} aria-label={toneLabel} />
+                            {row.actor && (
+                                <button type="button" className="pf-actor pf-link" disabled={!validActor}
+                                    onClick={(e) => { e.stopPropagation(); if (validActor) onLocateSeat?.(locateActor) }}>
+                                    {row.actor}
+                                </button>
+                            )}
+                            <span className="pf-action">{row.action}</span>
+                            {row.targets.length > 0 && (
+                                <span className="pf-target">
+                                    <i aria-hidden="true">→</i>
+                                    {row.targets.map((name, idx) => {
+                                        const seat = item.targets[idx]
+                                        const canLocate = seat !== undefined && seat >= 0 && !!generals[seat]
+                                        return (
+                                            <button key={`${item.id}-t-${idx}`} type="button"
+                                                className="pf-target-link pf-link" disabled={!canLocate}
+                                                onClick={(e) => { e.stopPropagation(); if (canLocate) onLocateSeat?.(seat) }}>
+                                                {name}
+                                            </button>
+                                        )
+                                    })}
+                                </span>
+                            )}
+                            {row.amount !== undefined && <span className="pf-dmg">-{row.amount}</span>}
                         </div>
-                        {row.amount !== undefined && <span className="pf-dmg">-{row.amount}</span>}
                     </div>
                 )
             })}

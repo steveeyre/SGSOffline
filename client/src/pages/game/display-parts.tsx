@@ -193,7 +193,7 @@ export function HandPeek({ cards, revealedIds, count, absolute = true }: {
 
 export function GeneralPanel({
     general, index, isActive, isTarget, isDragAllowed, onSelect, isViewing, fx, seatBadge = 'role', identityLabel, showEquip = true,
-    isCandidate = false, isUnreachable = false, targetOrder, onRightClick, thinking = false,
+    isCandidate = false, isUnreachable = false, targetOrder, ping = false, onRightClick, thinking = false,
     onTooltipEnter, onTooltipMove, onTooltipLeave, onEquipTooltip, onTextTooltip,
 }: {
     general: GeneralClientView
@@ -227,6 +227,8 @@ export function GeneralPanel({
     isUnreachable?: boolean
     /** 已选目标顺序（1 起）：多目标选择时按点选次序标号，再次点击 / 右键可取消 */
     targetOrder?: number
+    /** 最近行动面板点选定位时的短促脉冲高亮 */
+    ping?: boolean
     onRightClick?: (index: number) => void
     onTooltipEnter?: (e: React.MouseEvent) => void
     onTooltipMove?: (e: React.MouseEvent) => void
@@ -251,7 +253,7 @@ export function GeneralPanel({
     return (
         <div
             data-general-index={index}
-            className={`general-panel faction-${factionCls} ${isActive ? 'active' : ''} ${isTarget ? 'target' : ''} ${isCandidate ? 'targetable' : ''} ${isDragAllowed ? 'drag-allowed' : ''} ${!general.alive ? 'dead' : ''} ${isViewing ? 'viewing' : ''} ${general.chained ? 'chained' : ''} ${isUnreachable ? 'unreachable' : ''} ${fx ? `fx-${fx}` : ''}`}
+            className={`general-panel faction-${factionCls} ${isActive ? 'active' : ''} ${isTarget ? 'target' : ''} ${isCandidate ? 'targetable' : ''} ${isDragAllowed ? 'drag-allowed' : ''} ${!general.alive ? 'dead' : ''} ${isViewing ? 'viewing' : ''} ${general.chained ? 'chained' : ''} ${isUnreachable ? 'unreachable' : ''} ${fx ? `fx-${fx}` : ''} ${ping ? 'seat-ping' : ''}`}
             onClick={() => onSelect?.(index)}
             onContextMenu={(e) => {
                 if (!onRightClick) return
@@ -519,21 +521,7 @@ export function GeneralPanel({
                     {identityLabel && <span className="dead-role">{identityLabel}</span>}
                 </div>
             )}
-            {/* 选中目标：四角准星 + 卡内红晕，比一道细边框显眼 */}
-            {isTarget && (
-                <span className="target-lock" aria-hidden="true">
-                    <span className="tl-veil" />
-                    <span className="tl-shine" />
-                    <i className="tl-corner tl-tl" />
-                    <i className="tl-corner tl-tr" />
-                    <i className="tl-corner tl-bl" />
-                    <i className="tl-corner tl-br" />
-                </span>
-            )}
-            {/* 保留的 OL 座位光框：绿=当前可指定的目标，金=已选入目标集 */}
-            {isCandidate && !isTarget && <span className="seat-select-frame green" aria-hidden="true" />}
-            {isTarget && <span className="seat-select-frame gold" aria-hidden="true" />}
-        </div>
+            </div>
     )
 }
 
@@ -550,12 +538,16 @@ function cardSkin(card: Card): 'basic' | 'trick' | 'equip' | 'delayed' {
 
 /** 牌名字号由 CSS 按字数收（--cf-name-len）：竖排只占一列，字数多的牌自动缩字号 */
 
-export function PlayingCard({ card, selected, dragging, onClick, dimmed, revealed, visual, onTooltipEnter, onTooltipMove, onTooltipLeave, onPointerDown }: {
+export function PlayingCard({ card, selected, dragging, onClick, dimmed, revealed, visual, discardCandidate, discardMark, onTooltipEnter, onTooltipMove, onTooltipLeave, onPointerDown }: {
     card: Card; selected: boolean; dragging?: boolean; onClick?: () => void; dimmed?: boolean;
     /** 该手牌已被技能“明置”（会盟 / 义从）：对所有角色可见 */
     revealed?: boolean;
     /** 出牌阶段牌面状态：可用 / 不可用 / 可经技能转化（光效与置灰分级） */
     visual?: 'usable' | 'unusable' | 'convertible';
+    /** 弃牌阶段：这张牌可被点选弃置 */
+    discardCandidate?: boolean;
+    /** 弃牌阶段：这张牌已被选中，将随确认一起弃置 */
+    discardMark?: boolean;
     onTooltipEnter?: (e: React.MouseEvent) => void;
     onTooltipMove?: (e: React.MouseEvent) => void;
     onTooltipLeave?: () => void;
@@ -571,7 +563,7 @@ export function PlayingCard({ card, selected, dragging, onClick, dimmed, reveale
     const value = valueName(card.value)
     return (
         <div data-card-id={card.id}
-            className={`playing-card cf cf-${skin} ${art ? 'cf-has-art' : ''} ${selected ? 'selected' : ''} ${dragging ? 'dragging-source' : ''} ${red ? 'red' : 'black'} ${dimmed ? 'dimmed' : ''} ${revealed ? 'revealed' : ''} ${visual ? `card-visual-${visual}` : ''}`}
+            className={`playing-card cf cf-${skin} ${art ? 'cf-has-art' : ''} ${selected ? 'selected' : ''} ${dragging ? 'dragging-source' : ''} ${red ? 'red' : 'black'} ${dimmed ? 'dimmed' : ''} ${revealed ? 'revealed' : ''} ${visual ? `card-visual-${visual}` : ''} ${discardCandidate ? 'discard-candidate' : ''} ${discardMark ? 'discard-mark' : ''}`}
             style={{ '--cf-name-len': label.length } as React.CSSProperties}
             onClick={onClick}
             onPointerDown={onPointerDown}
@@ -605,6 +597,7 @@ export function PlayingCard({ card, selected, dragging, onClick, dimmed, reveale
             {revealed && <span className="cf-revealed-tag" title="已明置：对所有角色可见">明置</span>}
             {visual === 'convertible' && <span className="cf-state-tag convertible" title="自身不能直接使用，但可经主动技能转化">转化</span>}
             {visual === 'usable' && <span className="cf-state-glow" aria-hidden="true" />}
+            {discardMark && <span className="cf-discard-tag" title="已选入本次弃牌">弃</span>}
         </div>
     )
 }

@@ -6815,3 +6815,312 @@ html[data-fx="1"] .play-feed-item {
     filter: brightness(0.45) saturate(1.2);
     pointer-events: none;
 }
+
+/* ================================================================
+   第十九轮：焦点收敛 / 三态统一 / 事件流 / 弃牌贴牌
+   ================================================================ */
+
+/* ── 右侧栏降权：页签只留一条金色下划线，不再整块实心金抢焦点 ── */
+.log-side-tabs {
+    gap: 14px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid rgba(201, 162, 83, 0.2);
+    border-radius: 0;
+    background: transparent;
+}
+.log-side-tab {
+    position: relative;
+    flex: 0 0 auto;
+    min-height: 26px;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: rgba(232, 222, 200, 0.62);
+    font-size: var(--text-12);
+    letter-spacing: 0.6px;
+}
+.log-side-tab:hover {
+    color: var(--gold-100);
+    background: transparent;
+}
+.log-side-tab.active {
+    color: var(--gold-100);
+    font-weight: 700;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-shadow: none;
+}
+.log-side-tab.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(201, 162, 83, 0.25), var(--gold-200), rgba(201, 162, 83, 0.25));
+    box-shadow: 0 0 6px rgba(242, 204, 112, 0.35);
+}
+
+/* ── 目标三态：候选=轻呼吸金线；选中=金色呼吸边；不可用=去饱和压暗 ── */
+.general-panel.targetable:not(.target) {
+    border-color: rgba(236, 208, 138, 0.78);
+    box-shadow:
+        0 0 0 1px rgba(231, 192, 101, 0.45),
+        0 0 10px rgba(231, 192, 101, 0.18);
+}
+
+.general-panel.untargetable {
+    opacity: 0.5;
+    filter: grayscale(0.85) brightness(0.82);
+}
+
+.general-panel.unreachable {
+    opacity: 0.42;
+    filter: grayscale(0.75) brightness(0.85);
+}
+
+/* 粗重的 APK 座位光框不再叠加：目标只保留金色边框与呼吸光效 */
+.seat-select-frame { display: none !important; }
+
+/* 最近行动点选定位：短促外扩描边，不覆盖选中目标的呼吸边 */
+.general-panel.seat-ping {
+    outline: 2px solid rgba(255, 218, 120, 0.95);
+    outline-offset: 0;
+    z-index: 5;
+    animation: seatPingOutline 1.2s ease-out both;
+}
+@keyframes seatPingOutline {
+    0% { outline-color: rgba(255, 218, 120, 0.95); outline-offset: 0; }
+    100% { outline-color: rgba(255, 218, 120, 0); outline-offset: 7px; }
+}
+
+/* 目标序号角标贴到右上缘，避开左上座位角标（帅/锋/阵营） */
+.target-order-badge {
+    top: -7px;
+    right: -7px;
+    left: auto;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 4px;
+    font-size: 12px;
+    border-width: 1px;
+}
+
+/* ── 手牌上限 / 弃牌阶段：轻量胶囊 + 细进度条，贴着手牌工具行右端 ── */
+.hand-limit-pill,
+.hand-discard-pill {
+    gap: 5px;
+    padding: 1px 7px;
+    background: rgba(16, 13, 10, 0.5);
+    border-color: rgba(255, 240, 210, 0.2);
+}
+.hand-limit-pill { color: rgba(232, 222, 200, 0.82); }
+.hand-pill-text { display: inline-flex; align-items: center; gap: 3px; }
+.hand-pill-meter {
+    display: inline-block;
+    width: 34px;
+    height: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgba(255, 240, 210, 0.16);
+}
+.hand-pill-meter i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(201, 162, 83, 0.72), var(--gold-100));
+    transition: width 160ms ease-out;
+}
+.hand-limit-pill.over .hand-pill-meter i {
+    background: linear-gradient(90deg, var(--vermilion-500), #ff9a70);
+}
+.hand-discard-pill .hand-pill-meter i {
+    background: linear-gradient(90deg, rgba(230, 162, 60, 0.75), var(--gold-100));
+}
+.hand-discard-pill.ready .hand-pill-meter i {
+    background: linear-gradient(90deg, rgba(110, 200, 120, 0.75), var(--mint-200));
+}
+.hand-cards.discard-stage {
+    box-shadow: inset 0 0 0 1px rgba(230, 162, 60, 0.2);
+    background: linear-gradient(to top, rgba(230, 162, 60, 0.06), transparent 45%);
+}
+
+/* 弃牌候选 / 已选：直接标在牌面角落，不再让玩家对照上方文字数牌 */
+.playing-card.discard-candidate { cursor: pointer; }
+.playing-card.discard-candidate:not(.discard-mark) {
+    box-shadow: inset 0 0 0 1px rgba(230, 162, 60, 0.28);
+}
+.playing-card.discard-mark {
+    border-color: var(--vermilion-400);
+    box-shadow:
+        0 0 0 2px rgba(230, 90, 70, 0.62),
+        0 0 12px rgba(230, 90, 70, 0.28);
+}
+.cf-discard-tag {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 6;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #f08a6a, var(--vermilion-500));
+    border: 1px solid rgba(255, 226, 206, 0.72);
+    color: var(--paper-50);
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+.hand-chip.discard-candidate:not(.discard-mark) {
+    border-color: rgba(230, 162, 60, 0.32);
+}
+.hand-chip.discard-mark {
+    border-color: var(--vermilion-400);
+    box-shadow: 0 0 0 1px rgba(230, 90, 70, 0.45);
+}
+.chip-discard {
+    flex: none;
+    margin-left: 3px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: var(--vermilion-500);
+    color: var(--paper-50);
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
+}
+
+/* ── 操作坞：弃牌未选够=描边提示态，选够=唯一实心金确认态 ── */
+.action-btns.action-dock .btn.btn-dock-primary.discard-pending:not(:disabled),
+.hand-tools .action-btns.action-dock .btn.btn-dock-primary.discard-pending:not(:disabled) {
+    color: var(--gold-100);
+    border-color: rgba(230, 162, 60, 0.72);
+    background: rgba(66, 46, 18, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(230, 162, 60, 0.18);
+}
+.action-btns.action-dock .btn.btn-dock-primary.discard-ready:not(:disabled),
+.hand-tools .action-btns.action-dock .btn.btn-dock-primary.discard-ready:not(:disabled) {
+    color: var(--ink-900);
+    border-color: var(--gold-100);
+    background: linear-gradient(180deg, var(--gold-soft) 0%, var(--gold-300) 55%, var(--gold-500) 100%);
+    box-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.4),
+        0 0 16px rgba(255, 214, 110, 0.48);
+}
+
+/* ── 最近行动：单行事件流，头像 + 色调圆点 + 角色/动作/目标 ── */
+.ask-band { max-width: 420px; }
+.play-feed {
+    gap: 2px;
+    padding: 6px 6px 12px;
+}
+.play-feed-item {
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px 5px 8px;
+    border-radius: 6px;
+    border: 0;
+    border-left-width: 2px;
+    border-left-style: solid;
+    background: rgba(255, 240, 210, 0.035);
+    animation-duration: 160ms;
+}
+.play-feed-item.mine { background: rgba(201, 162, 83, 0.085); }
+.play-feed-item.locatable { cursor: pointer; }
+.play-feed-item.locatable:hover { background: rgba(255, 240, 210, 0.085); }
+.pf-portrait {
+    width: 22px;
+    height: 22px;
+    border-color: rgba(201, 162, 83, 0.28);
+}
+.pf-portrait span { font-size: 10px; }
+.pf-line {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 5px;
+    font-family: var(--font-ui);
+    font-size: var(--text-12);
+    line-height: 1.45;
+}
+.pf-tone-dot {
+    flex: none;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold-300);
+}
+.pf-tone-dot.tone-use { background: var(--gold-300); }
+.pf-tone-dot.tone-skill { background: var(--info); }
+.pf-tone-dot.tone-respond { background: var(--tone-respond-line); }
+.pf-tone-dot.tone-damage { background: var(--vermilion-400); }
+.pf-tone-dot.tone-death { background: var(--tone-death-line); }
+.pf-tone-dot.tone-nullify { background: var(--tone-nullify-line); }
+.pf-tone-dot.tone-awaken { background: var(--tone-awaken-line); }
+.pf-link {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+}
+.pf-link:disabled { cursor: default; opacity: 1; }
+.pf-actor { color: var(--paper-50); font-weight: 700; }
+.pf-actor.pf-link:hover:not(:disabled),
+.pf-target-link:hover:not(:disabled) { color: var(--gold-100); text-decoration: underline; }
+.pf-target {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    color: var(--paper-300);
+    opacity: 1;
+}
+.pf-target i { margin-right: 0; }
+.pf-target-link { color: var(--gold-200); }
+.pf-action {
+    display: inline;
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    color: var(--paper-200);
+}
+.pf-dmg {
+    margin-left: auto;
+    align-self: center;
+    font-size: var(--text-14);
+    line-height: 1;
+}
+
+/* ── 微反馈分档：条目 160ms / 角标 180ms / 候选呼吸 2.8s ── */
+.target-order-badge { animation-duration: 180ms; }
+.cf-state-glow { animation-duration: 2.8s; }
+.hand-limit-pill.over { animation-duration: 2.2s; }
+html[data-fx="1"] .general-panel.seat-ping { animation: none; outline: none; }
+@media (prefers-reduced-motion: reduce) {
+    .general-panel.seat-ping,
+    .play-feed-item,
+    .target-order-badge,
+    .cf-state-glow,
+    .hand-limit-pill.over {
+        animation: none !important;
+    }
+    .hand-pill-meter i { transition: none; }
+}

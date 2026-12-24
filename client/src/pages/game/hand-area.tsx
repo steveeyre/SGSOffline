@@ -69,6 +69,8 @@ export function HandArea(props: HandAreaProps) {
     const revealedIds = new Set((general?.revealedCards ?? []).map((rc) => rc.id))
     const handCount = general?.hand?.length ?? general?.handCount ?? 0
     const overLimit = visible && handCount > handLimit
+    const limitPct = handLimit > 0 ? Math.min(100, Math.round((handCount / handLimit) * 100)) : 100
+    const discardPct = discardNeed > 0 ? Math.min(100, Math.round((selectedIds.length / discardNeed) * 100)) : 100
     const handCardsClass = `hand-cards ${metrics.edge ? 'show-edge' : ''} ${metrics.band ? 'show-band' : ''} ${listMode ? 'list-mode' : ''}${overLimit ? ' over-limit' : ''}${discardStage ? ' discard-stage' : ''}`
 
     return (
@@ -85,12 +87,14 @@ export function HandArea(props: HandAreaProps) {
                     <>
                         <span className={`hand-limit-pill${overLimit ? ' over' : ''}`}
                             title={`手牌 ${handCount} 张，上限 ${handLimit} 张${overLimit ? `，需弃 ${handCount - handLimit} 张` : ''}`}>
-                            手牌 <b>{handCount}</b>/{handLimit}
+                            <span className="hand-pill-text">手牌 <b>{handCount}</b>/{handLimit}</span>
+                            <span className="hand-pill-meter" aria-hidden="true"><i style={{ width: `${limitPct}%` }} /></span>
                         </span>
                         {discardStage && (
                             <span className={`hand-discard-pill${selectedIds.length >= discardNeed ? ' ready' : ''}`}
                                 title="弃牌阶段：点选手牌直到达到需弃张数，再按「确认弃牌」">
-                                需弃 <b>{discardNeed}</b> · 已选 <b>{selectedIds.length}</b>
+                                <span className="hand-pill-text">需弃 <b>{discardNeed}</b> · 已选 <b>{selectedIds.length}</b></span>
+                                <span className="hand-pill-meter" aria-hidden="true"><i style={{ width: `${discardPct}%` }} /></span>
                             </span>
                         )}
                     </>
@@ -119,9 +123,10 @@ export function HandArea(props: HandAreaProps) {
                                     const visual = cardVisual?.(card)
                                     const chipDisabled = !selectable
                                         || ((activeSkillId === 'chengong_mingce' || activeSkillId === 'chengong_jie_mingce') && !isMingceCard(card))
+                                    const chipSelected = selectedIds.includes(card.id)
                                     return (
                                         <button key={card.id} type="button"
-                                            className={`hand-chip ${chipRed ? 'red' : 'black'} ${selectedIds.includes(card.id) ? 'selected' : ''} ${dimmed(card) ? 'dimmed' : ''} ${revealedIds.has(card.id) ? 'revealed' : ''}${visual ? ` card-visual-${visual}` : ''}`}
+                                            className={`hand-chip ${chipRed ? 'red' : 'black'} ${chipSelected ? 'selected' : ''} ${dimmed(card) ? 'dimmed' : ''} ${revealedIds.has(card.id) ? 'revealed' : ''}${visual ? ` card-visual-${visual}` : ''}${discardStage ? ' discard-candidate' : ''}${discardStage && chipSelected ? ' discard-mark' : ''}`}
                                             disabled={chipDisabled}
                                             onClick={() => onClickCard(card.id)}
                                             onMouseEnter={(e) => {
@@ -135,6 +140,7 @@ export function HandArea(props: HandAreaProps) {
                                             <b>{valueName(card.value)}{suitSymbol(card.suit)}</b>
                                             <span>{cardNameOf(card.name)}</span>
                                             {visual === 'convertible' && <em className="chip-conv" title="可经主动技能转化">转</em>}
+                                            {discardStage && chipSelected && <em className="chip-discard">弃</em>}
                                         </button>
                                     )
                                 })}
@@ -150,6 +156,8 @@ export function HandArea(props: HandAreaProps) {
                                     dimmed={dimmed(card)}
                                     visual={cardVisual?.(card)}
                                     revealed={revealedIds.has(card.id)}
+                                    discardCandidate={discardStage}
+                                    discardMark={discardStage && selectedIds.includes(card.id)}
                                     onTooltipEnter={(e) => { const c = cardTooltipContent(card.name); if (c) tooltip.onEnter(e, c) }}
                                     onTooltipMove={tooltip.onMove}
                                     onTooltipLeave={tooltip.onLeave}

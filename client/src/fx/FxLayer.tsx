@@ -238,6 +238,9 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
         if (!host || !fxEnabled()) return
         const def = INK_FX[key]
         if (def.screen && fxLite()) return
+        // 高优先级的牌效 / 技能效果只保留最新一条：新事件开始时立刻收掉尚未播完的旧 InkFX 图集动效，
+        // 避免连续出牌时多层墨效叠在牌桌上互相遮挡。
+        host.querySelectorAll<HTMLCanvasElement>('.fx-ink-clip').forEach((el) => { el.dataset.cancelled = '1' })
         const origin = at ?? { x: host.clientWidth / 2, y: host.clientHeight / 2 }
         void loadInkFx(key).then((loaded) => {
             if (!host.isConnected || !fxEnabled()) return
@@ -273,6 +276,7 @@ export const FxLayer = forwardRef<FxHandle, Record<string, unknown>>(function Fx
 
             const step = (now: number) => {
                 if (!canvas.isConnected) return
+                if (canvas.dataset.cancelled === '1') { canvas.remove(); return }
                 if (now < start) {
                     requestAnimationFrame(step)
                     return

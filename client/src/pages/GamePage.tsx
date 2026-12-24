@@ -454,6 +454,17 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
     // 查看哪个武将的手牌（点击己方武将切换）
     // 优先级：手动选择 > 需要响应的武将 > 当前行动武将
     const [viewingGeneralIdx, setViewingGeneralIdx] = useState<number | null>(null)
+    const [feedPingSeat, setFeedPingSeat] = useState<number | null>(null)
+    const feedPingTimerRef = useRef<number | null>(null)
+    const locateSeatFromFeed = useCallback((seat: number) => {
+        if (seat < 0 || !generals[seat]) return
+        setFeedPingSeat(seat)
+        if (feedPingTimerRef.current !== null) window.clearTimeout(feedPingTimerRef.current)
+        feedPingTimerRef.current = window.setTimeout(() => setFeedPingSeat(null), 1400)
+    }, [generals])
+    useEffect(() => () => {
+        if (feedPingTimerRef.current !== null) window.clearTimeout(feedPingTimerRef.current)
+    }, [])
     // 当 activeGeneralIndex 变化时，重置手动选择的查看目标
     const prevActiveIdx = useRef(activeGeneralIndex)
     useEffect(() => {
@@ -1875,6 +1886,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             isDragAllowed={!!dragVisual?.allowed.includes(idx)}
                             seatBadge={seatBadge}
                             identityLabel={identityLabelOf(g)}
+                            ping={feedPingSeat === idx}
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
                             isCandidate={isBoardCandidate(idx)}
                             isUnreachable={distanceDimOf(idx)}
@@ -1969,6 +1981,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
                             isDragAllowed={!!dragVisual?.allowed.includes(idx)}
                             seatBadge={seatBadge}
                             identityLabel={identityLabelOf(g)}
+                            ping={feedPingSeat === idx}
                             /* 己方席位的装备照画：斗地主一个人看左下栏就够，但统率三军 / 欢乐成双
                                这类团队模式要一眼看全友方三名武将的装备，座位卡上不能省 */
                             fx={fx ? (fx.target === idx ? fx.kind : (fx.from === idx ? 'cast' : null)) : null}
@@ -2256,7 +2269,7 @@ export default function GamePage({ view, faction }: GamePageProps = {}) {
             </div>
             )}
             {sideTab === 'feed' && (
-                <PlayFeedList items={playFeed} generals={generals} myFaction={myFaction} />
+                <PlayFeedList items={playFeed} generals={generals} myFaction={myFaction} onLocateSeat={locateSeatFromFeed} />
             )}
             {reviewNotice && <div className="review-notice">{reviewNotice}</div>}
             {rogue && (

@@ -460,24 +460,41 @@
     }
 }
 
-@keyframes pickFlash {
+/* 选中武将：金色流光描边 + 外发光（不再叠 APK 的黄框素材） */
+.landlord-pick-card.selected {
+    background: rgba(176, 58, 46, 0.08);
+    border-color: var(--gold-400);
+    box-shadow:
+        0 0 0 1px rgba(232, 192, 90, 0.45),
+        0 0 16px rgba(201, 162, 83, 0.34);
 }
-
-/* ── 保留的选将框素材：我方（自己）暖金框 / 对方（其他玩家）暖绿框 ── */
+.oddity-card.selected { background: rgba(176, 58, 46, 0.08); }
 .landlord-pick-card.selected::after {
     content: '';
     position: absolute;
-    inset: 1px;
+    inset: 0;
     border-radius: inherit;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
+    padding: 2px;
     pointer-events: none;
     z-index: 5;
+    background: linear-gradient(115deg,
+        rgba(201, 162, 83, 0.14) 0%,
+        rgba(232, 192, 90, 0.55) 28%,
+        rgba(255, 248, 220, 0.98) 50%,
+        rgba(232, 192, 90, 0.55) 72%,
+        rgba(201, 162, 83, 0.14) 100%) border-box;
+    background-size: 220% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: landlordGoldFlow 2.4s linear infinite;
 }
-.landlord-pick-column.mine .landlord-pick-card.selected::after {
-    background-image: url('/ui/sgsol/select_result/selectGeneral__selectGeneral/select_general_kuang_self_new.png');
+@keyframes landlordGoldFlow {
+    from { background-position: 100% 0; }
+    to { background-position: 0% 0; }
 }
-.landlord-pick-column.rival .landlord-pick-card.selected::after {
-    background-image: url('/ui/sgsol/select_result/selectGeneral__selectGeneral/select_general_kuang_other_new.png');
+html[data-fx="0"] .landlord-pick-card.selected::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .landlord-pick-card.selected::after { animation: none; }
 }

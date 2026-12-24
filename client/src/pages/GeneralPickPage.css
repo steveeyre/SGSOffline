@@ -690,22 +690,33 @@
     background: url('/ui/sgsol/table/Common__baseUI1/general_name_bg.png') center / 100% 100% no-repeat;
 }
 .general-pick-card { position: relative; }
+/* 可选中武将：悬停改为金色流光描边 + 外发光，不再叠 APK 黄色框素材 */
 .general-pick-card.selectable:hover::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: url('/ui/sgsol/select_result/selectGeneral__selectGeneral/select_general_kuang_self_new.png') center / 100% 100% no-repeat;
+    padding: 2px;
     pointer-events: none;
     z-index: 4;
+    background: linear-gradient(115deg,
+        rgba(201, 162, 83, 0.14) 0%,
+        rgba(232, 192, 90, 0.55) 28%,
+        rgba(255, 248, 220, 0.98) 50%,
+        rgba(232, 192, 90, 0.55) 72%,
+        rgba(201, 162, 83, 0.14) 100%) border-box;
+    background-size: 220% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: generalPickGoldFlow 2.4s linear infinite;
 }
-.general-pick-card.picked::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: url('/ui/sgsol/select_result/selectGeneral__selectGeneral/select_general_kuang_other_new.png') center / 100% 100% no-repeat;
-    pointer-events: none;
-    z-index: 4;
-    opacity: 0.7;
+@keyframes generalPickGoldFlow {
+    from { background-position: 100% 0; }
+    to { background-position: 0% 0; }
+}
+html[data-fx="0"] .general-pick-card.selectable:hover::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .general-pick-card.selectable:hover::after { animation: none; }
 }
